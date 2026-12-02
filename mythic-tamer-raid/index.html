@@ -147,7 +147,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
   <div id="fx"><div id="flash"></div></div>
   <div id="ui"></div>
 </div></div>
-<div class="note">試作版：絵はすべてコードで描いた仮の64×64ドットです（本番は画像に差し替え）。地面をタップで移動、建物をタップで入店。</div>
+<div class="note">試作版：絵はすべてコードで描いた仮のドット絵です（キャラ96px・モンスター64px。本番は画像に差し替え）。地面をタップで移動、建物をタップで入店。</div>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -164,14 +164,24 @@ const h2a=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const a2h=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
 const dk=(h,k=.72)=>{const[r,g,b]=h2a(h);return a2h([r*k+(1-k)*30,g*k*.94,b*k+(1-k)*40])};      // 影は少し紫寄り
 const lt=(h,k=.3)=>{const[r,g,b]=h2a(h);return a2h([r+(255-r)*k,g+(255-g)*k,b+(236-b)*k])};    // 光は少し黄寄り
-const px=(p,x,y,c)=>{p.g.fillStyle=c;p.g.fillRect(Math.floor(x),Math.floor(y),1,1)};
-const R=(p,x,y,w,h,c)=>{p.g.fillStyle=c;p.g.fillRect(Math.floor(x),Math.floor(y),Math.round(w),Math.round(h))};
-function E(p,cx,cy,rx,ry,c){p.g.fillStyle=c;for(let y=Math.floor(cy-ry);y<=cy+ry;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++){const dx=(x+.5-cx)/rx,dy=(y+.5-cy)/ry;if(dx*dx+dy*dy<=1)p.g.fillRect(x,y,1,1)}}
-function SE(p,cx,cy,rx,ry,c){const h=lt(c,.35),s=dk(c,.74);for(let y=Math.floor(cy-ry);y<=cy+ry;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++){const dx=(x+.5-cx)/rx,dy=(y+.5-cy)/ry,d=dx*dx+dy*dy;if(d>1)continue;const l=(dx+dy)*.707;p.g.fillStyle=l>.38?s:(l<-.5&&d>.2&&d<.75?h:c);p.g.fillRect(x,y,1,1)}}
-function SR(p,x,y,w,h,c){R(p,x,y,w,h,c);const s=dk(c,.74);R(p,x+w-(w>5?2:1),y,w>5?2:1,h,s);R(p,x,y+h-1,w,1,s);R(p,x,y,w-(w>5?2:1),1,lt(c,.3))}
-function T(p,ax,ay,bx,by,cx,cy,c){p.g.fillStyle=c;const x0=Math.floor(Math.min(ax,bx,cx)),x1=Math.ceil(Math.max(ax,bx,cx)),y0=Math.floor(Math.min(ay,by,cy)),y1=Math.ceil(Math.max(ay,by,cy));const sg=(x1,y1,x2,y2,x3,y3)=>(x1-x3)*(y2-y3)-(x2-x3)*(y1-y3);for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const X=x+.5,Y=y+.5,d1=sg(X,Y,ax,ay,bx,by),d2=sg(X,Y,bx,by,cx,cy),d3=sg(X,Y,cx,cy,ax,ay);if(!((d1<0||d2<0||d3<0)&&(d1>0||d2>0||d3>0)))p.g.fillRect(x,y,1,1)}}
+let K=1; // 描画の拡大率（アバターは64px基準の座標を1.5倍して96pxに描く）
+const px=(p,x,y,c)=>{p.g.fillStyle=c;p.g.fillRect(Math.floor(x*K),Math.floor(y*K),Math.max(1,Math.round(K)),Math.max(1,Math.round(K)))};
+// 色相をずらした5段階の色ランプ：影は青紫へ、光は黄へ（参考：hue shifting）
+function rgb2hsl([r,g,b]){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0;const l=(mx+mn)/2;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=(mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4)*60}return[h,s,l]}
+function hsl2hex(h,s,l){h=((h%360)+360)%360;s=Math.max(0,Math.min(1,s));l=Math.max(0,Math.min(1,l));const f=n=>{const k=(n+h/30)%12,a=s*Math.min(l,1-l);return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))};return a2h([f(0),f(8),f(4)])}
+const hueTo=(h,to,amt)=>{const d=((to-h+540)%360)-180;return h+Math.sign(d)*Math.min(Math.abs(d),amt)};
+const mixc=(a,b,t)=>{const A=h2a(a),Bc=h2a(b);return a2h(A.map((v,i)=>v+(Bc[i]-v)*t))};
+const RAMPC={};function ramp(c){c=c.slice(0,7);if(RAMPC[c])return RAMPC[c];const l=rgb2hsl(h2a(c))[2];return RAMPC[c]=[mixc(c,'#2a1446',.5+(l>.7?.05:0)),mixc(c,'#4a2a6a',.28),c,mixc(c,'#fff4cc',.28),mixc(c,'#fffbe8',.55),mixc(c,'#a8e4ff',.45)]} // 影は紫へ、光は黄白へ混ぜて色相をずらす
+const nrm=v=>{const n=Math.hypot(...v);return v.map(x=>x/n)},LV0=nrm([-.5,-.7,.6]),LVS=nrm([-.3,-.4,.87]);let LV=LV0; // 肌は正面寄りの柔らかい光 // 光源：左上手前
+const R=(p,x,y,w,h,c)=>{p.g.fillStyle=c;p.g.fillRect(Math.floor(x*K),Math.floor(y*K),Math.max(1,Math.round(w*K)),Math.max(1,Math.round(h*K)))};
+function E(p,cx,cy,rx,ry,c){cx*=K;cy*=K;rx*=K;ry*=K;p.g.fillStyle=c;for(let y=Math.floor(cy-ry);y<=cy+ry;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++){const dx=(x+.5-cx)/rx,dy=(y+.5-cy)/ry;if(dx*dx+dy*dy<=1)p.g.fillRect(x,y,1,1)}}
+// 球として法線を求め、光との内積で5段階に塗り分け＋反対側の縁にリムライト
+function SE(p,cx,cy,rx,ry,c){cx*=K;cy*=K;rx*=K;ry*=K;const r=ramp(c);for(let y=Math.floor(cy-ry);y<=cy+ry;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++){const dx=(x+.5-cx)/rx,dy=(y+.5-cy)/ry,d=dx*dx+dy*dy;if(d>1)continue;const nz=Math.sqrt(1-d),dot=dx*LV[0]+dy*LV[1]+nz*LV[2];let i=dot>.86?4:dot>.62?3:dot>.2?2:dot>-.12?1:0;p.g.fillStyle=(d>.78&&dx>.3&&dy>.1&&i<2&&rx>3)?r[5]:r[i];p.g.fillRect(x,y,1,1)}}
+function SR(p,x,y,w,h,c){const r=ramp(c);x=Math.floor(x*K);y=Math.floor(y*K);w=Math.max(1,Math.round(w*K));h=Math.max(1,Math.round(h*K));const g=p.g,f=(a,b,c2,d,col)=>{g.fillStyle=col;g.fillRect(a,b,c2,d)},e=w>5?2:1;f(x,y,w,h,r[2]);f(x+w-e,y,e,h,r[1]);f(x,y+h-1,w,1,r[1]);f(x+w-1,y+h-1,1,1,r[0]);f(x,y,w-e,1,r[3]);if(w>3&&h>3)f(x,y,1,1,r[4])}
+function T(p,ax,ay,bx,by,cx,cy,c){ax*=K;ay*=K;bx*=K;by*=K;cx*=K;cy*=K;p.g.fillStyle=c;const x0=Math.floor(Math.min(ax,bx,cx)),x1=Math.ceil(Math.max(ax,bx,cx)),y0=Math.floor(Math.min(ay,by,cy)),y1=Math.ceil(Math.max(ay,by,cy));const sg=(x1,y1,x2,y2,x3,y3)=>(x1-x3)*(y2-y3)-(x2-x3)*(y1-y3);for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const X=x+.5,Y=y+.5,d1=sg(X,Y,ax,ay,bx,by),d2=sg(X,Y,bx,by,cx,cy),d3=sg(X,Y,cx,cy,ax,ay);if(!((d1<0||d2<0||d3<0)&&(d1>0||d2>0||d3>0)))p.g.fillRect(x,y,1,1)}}
 // 1pxの輪郭線を「隣の塗りの最暗色」で付ける（線の色トレス）
-function OL(p,k=.42){const{g,w,h}=p,id=g.getImageData(0,0,w,h),d=id.data,o=new Uint8ClampedArray(d);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(d[i+3])continue;let b=-1,bs=1e9;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=w||Y>=h)continue;const j=(Y*w+X)*4;if(d[j+3]){const s=d[j]+d[j+1]+d[j+2];if(s<bs){bs=s;b=j}}}if(b>=0){o[i]=d[b]*k+10;o[i+1]=d[b+1]*k*.8+4;o[i+2]=d[b+2]*k*.9+16;o[i+3]=255}}id.data.set(o);g.putImageData(id,0,0);return p}
+// 輪郭線：隣の色を暗くした色で引く（色トレス）。光が当たる上・左側は明るめ、影側の下・右は暗め（選択アウトライン）
+function OL(p,k=.42){const{g,w,h}=p,id=g.getImageData(0,0,w,h),d=id.data,o=new Uint8ClampedArray(d);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(d[i+3])continue;let b=-1,bs=1e9,lit=0;for(const[dx,dy]of[[1,0],[0,1],[-1,0],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=w||Y>=h)continue;const j=(Y*w+X)*4;if(d[j+3]>200){const s2=d[j]+d[j+1]+d[j+2];if(s2<bs){bs=s2;b=j;lit=(dx===1||dy===1)?1:0}}}if(b>=0){const kk=lit?.6:.34;o[i]=d[b]*kk+8;o[i+1]=d[b+1]*kk*.85+4;o[i+2]=d[b+2]*kk*.95+18;o[i+3]=255}}id.data.set(o);g.putImageData(id,0,0);return p}
 const mir=p=>{const q=mk(p.w,p.h);q.g.translate(p.w,0);q.g.scale(-1,1);q.g.drawImage(p.c,0,0);q.g.setTransform(1,0,0,1,0,0);return q};
 const over=(p,q)=>{p.g.drawImage(q.c,0,0);return p};
 function hue(p,deg){const id=p.g.getImageData(0,0,p.w,p.h),d=id.data,a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);const m=[.213+c*.787-s*.213,.715-c*.715-s*.715,.072-c*.072+s*.928,.213-c*.213+s*.143,.715+c*.285+s*.14,.072-c*.072-s*.283,.213-c*.213-s*.787,.715-c*.715+s*.715,.072+c*.928+s*.072];for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];d[i]=m[0]*r+m[1]*g+m[2]*b;d[i+1]=m[3]*r+m[4]*g+m[5]*b;d[i+2]=m[6]*r+m[7]*g+m[8]*b}p.g.putImageData(id,0,0);return p}
@@ -181,7 +191,7 @@ const SKINS=['#ffe2cc','#f6c9a4','#e6ad84','#c98a5e','#9a6440','#6e4630'];
 const HAIRC=['#5a3a32','#8a5426','#d8973a','#f6dc7a','#f4f0ea','#e85a5a','#ff9ac8','#a46cff','#4a8cff','#3fc0a8','#7ad04a','#2e2a40'];
 const EYEC=['#3a7ae8','#3fae5a','#a8642a','#e04a7a','#9a5ae8','#e8b020'];
 const TINTC=['#ece6f4','#ff8a7a','#ffd060','#6ad0ff','#86d860','#b08aff'];
-const PIV={neck:[33,36],sL:[27,37],sR:[40,37],hL:[29,47],hR:[36,47]};
+const AV=96;const PIV={neck:[49.5,54],sL:[40.5,55.5],sR:[60,55.5],hL:[43.5,70.5],hR:[54,70.5]};
 const OUTFITS={
  apprentice:{n:'見習いテイマー服',price:0,
   top(p){SR(p,25,35,14,10,'#5fae4c');R(p,32,35,4,8,'#f0dca2');R(p,25,43,14,2,'#7b4a2a');R(p,34,43,2,2,'#ffd84a');SR(p,25,45,14,3,'#8a6a4a')},
@@ -197,7 +207,7 @@ const OUTFITS={
   sleeve(p,c){SR(p,20,36,5,9,c)},leg(p){SR(p,26,47,4,9,'#3b4a6b');SR(p,25,56,6,4,'#f2f2f2');R(p,25,58,6,1,'#d04848')}}
 };
 // 髪：後ろ髪は左（頭の後ろ側）にボリューム、顔の窓は右寄り
-const capH=(p,c)=>SE(p,30,18,17,11,c),win=p=>p.g.clearRect(27,21,21,16),backH=(p,c)=>SE(p,28,22,17.5,15,c);
+const capH=(p,c)=>SE(p,30,18,17,11,c),win=p=>p.g.clearRect(27*K,21*K,21*K,16*K),backH=(p,c)=>SE(p,28,22,17.5,15,c);
 const bangs=(p,c,deep=3)=>{for(let x=27;x<47;x+=4)T(p,x,20,x+5,20,x+2.5,22+deep,c)};
 const HAIRS={
  short:{n:'ショート',back(p,c){backH(p,c)},front(p,c){capH(p,c);win(p);bangs(p,c);SR(p,13,16,8,16,c);SR(p,46,16,2,6,c)}},
@@ -233,38 +243,42 @@ function eyeSlit(p,[x,w],ec){R(p,x,23,w,1,D);R(p,x,24,w,5,ec);R(p,x+Math.floor(w
 function blush(p,a=1){if(a){R(p,26,30,2,1,'#f6a0a8');R(p,41,30,3,1,'#f6a0a8')}}
 function buildAv(a,weapon){
  const sk=SKINS[a.skin],hc=HAIRC[a.hc],o=OUTFITS[a.outfit],tc=TINTC[a.ot||0],P={};
- const cloth=f=>{const q=mk(64,64);f(q);return OL(q)};
- const dim=(p,k='#1a083040')=>{const q=mk(64,64);q.g.drawImage(p.c,0,0);q.g.globalCompositeOperation='source-atop';q.g.fillStyle=k;q.g.fillRect(0,0,64,64);return q};
- const shift=(p,dx)=>{const q=mk(64,64);q.g.drawImage(p.c,dx,0);return q};
+ K=1.5;try{
+ const cloth=f=>{const q=mk(AV,AV);f(q);return OL(q)};
+ const dim=(p,k='#1a083040')=>{const q=mk(AV,AV);q.g.drawImage(p.c,0,0);q.g.globalCompositeOperation='source-atop';q.g.fillStyle=k;q.g.fillRect(0,0,64,64);return q};
+ const shift=(p,dx)=>{const q=mk(AV,AV);q.g.drawImage(p.c,dx,0);return q};
  // 頭：後頭部を左へふくらませ、あごを右へ。耳は顔の左寄りに見える
- let p=mk(64,64);SE(p,31,23,14.5,13,sk);SE(p,26,21,12,12,sk);SE(p,38,29,8,6.5,sk);px(p,46,27,sk);OL(p);SE(p,24.5,26,2.5,3,sk);R(p,24,26,1,2,dk(sk,.8));P.head=p;
+ let p=mk(AV,AV);LV=LVS;SE(p,26,21,12,12,sk);SE(p,31,23,14.5,13,sk);SE(p,38,29,8,6.5,sk);LV=LV0;px(p,46,27,sk);OL(p);SE(p,24.5,26,2.5,3,sk);R(p,24,26,1,2,dk(sk,.8));{K=1;const g=p.g;g.globalCompositeOperation='source-atop';R(p,40,34,32,3,ramp(sk)[1]);R(p,38,37,30,1,ramp(sk)[1]+'80');g.globalCompositeOperation='source-over';K=1.5}P.head=p;
  // 顔
- p=mk(64,64);const ec=EYEC[a.eye];px(p,45,28,dk(sk,.8));
- ({cheerful(){eyeOpen(p,FE,ec);eyeOpen(p,NE,ec);R(p,38,31,2,1,'#c04060');blush(p)},
-   cool(){eyeHalf(p,FE,ec);eyeHalf(p,NE,ec);R(p,37,31,3,1,D)},
-   smile(){eyeArc(p,FE);eyeArc(p,NE);R(p,36,30,4,1,D);R(p,37,31,2,1,'#e0607a');blush(p)},
-   sparkle(){eyeOpen(p,FE,ec,1);eyeOpen(p,NE,ec,1);px(p,39,26,'#fff');R(p,37,30,3,2,'#c04060');px(p,38,30,'#ff9ab0');blush(p)},
-   sleepy(){for(const[x,w]of[FE,NE])R(p,x,26,w,1,D);E(p,38.5,31,1.5,1,'#c04060')},
-   angry(){eyeOpen(p,FE,ec);eyeOpen(p,NE,ec);for(const[x,y]of[[29,21],[30,22],[31,22],[41,21],[40,22],[39,22],[38,22]])px(p,x,y,D);R(p,37,32,3,1,D);px(p,36,31,D);px(p,40,31,D)},
-   wink(){eyeOpen(p,FE,ec);eyeArc(p,NE,1);R(p,37,30,3,1,D);R(p,38,31,1,1,'#e0607a');blush(p)},
-   cat(){eyeSlit(p,FE,ec);eyeSlit(p,NE,ec);for(const[x,y]of[[36,30],[37,31],[38,30],[39,31],[40,30]])px(p,x,y,D)},
-   smug(){eyeHalf(p,FE,ec);eyeHalf(p,NE,ec);px(p,41,21,D);px(p,40,21,D);R(p,36,31,4,1,D);px(p,40,30,D)}})[a.face]?.();
+ K=1;p=mk(AV,AV);const ec=EYEC[a.eye],RS2=ramp(sk);R(p,67,42,1,2,RS2[1]);
+ // 96pxの瞳：太い上まつげ・瞳のグラデーション・瞳孔・ハイライト2つ（左上大・右下小）
+ const F=[44,5],N=[55,7];
+ const open=([x,w],big)=>{R(p,x-1,33,w+2,2,D);px(p,x+w,32,D);px(p,x+w+1,31,D);R(p,x,35,w,9,dk(ec,.5));R(p,x,37,w,7,ec);R(p,x,41,w,3,lt(ec,.35));R(p,x+Math.floor(w/2)-1,36,2,4,dk(ec,.28));R(p,x+1,35,2,3,'#fff');px(p,x+w-2,42,'#fff');R(p,x,44,w,1,dk(ec,.55));if(big){px(p,x+w-2,36,'#fff');px(p,x+2,40,'#fffbe0');px(p,x+3,41,'#ffffffaa')}};
+ const arc=([x,w])=>{for(let i=0;i<w;i++){const y=38+(i===0||i===w-1?1:0);R(p,x+i,y,1,2,D)}};
+ const half=([x,w])=>{R(p,x-1,36,w+2,3,D);R(p,x,39,w,4,ec);R(p,x,41,w,2,lt(ec,.3));px(p,x+1,39,'#fff')};
+ const slit=([x,w])=>{R(p,x-1,33,w+2,2,D);R(p,x,35,w,9,ec);R(p,x,41,w,3,lt(ec,.35));R(p,x+Math.floor(w/2),35,1,9,D);px(p,x+1,36,'#fff')};
+ const blsh=()=>{R(p,39,46,4,2,'#f6a8b0');R(p,62,46,5,2,'#f6a8b0');px(p,63,46,'#fff0f0')};
+ const mouth=(t)=>({smile:()=>{R(p,56,49,4,1,D);R(p,57,50,2,1,'#e0607a')},open:()=>{R(p,56,48,4,3,'#a0304a');R(p,57,50,2,1,'#ff9ab0');R(p,56,48,4,1,D)},flat:()=>R(p,56,49,4,1,D),cat:()=>{for(const[x,y]of[[55,49],[56,50],[57,49],[58,50],[59,49]])px(p,x,y,D)},smirk:()=>{R(p,55,50,4,1,D);px(p,59,49,D)},frown:()=>{R(p,56,50,4,1,D);px(p,55,49,D);px(p,60,49,D)},o:()=>E(p,57.5,50,1.5,1.5,'#a0304a')})[t]();
+ ({cheerful(){open(F);open(N);mouth('open');blsh()},cool(){half(F);half(N);mouth('flat')},smile(){arc(F);arc(N);mouth('smile');blsh()},sparkle(){open(F,1);open(N,1);mouth('open');blsh()},sleepy(){for(const[x,w]of[F,N])R(p,x,39,w,2,D);mouth('o')},angry(){open(F);open(N);for(const[x,y]of[[43,30],[45,31],[47,32],[62,30],[60,31],[58,32]])R(p,x,y,2,1,D);mouth('frown')},wink(){open(F);arc(N);mouth('smile');blsh()},cat(){slit(F);slit(N);mouth('cat')},smug(){half(F);half(N);R(p,58,31,4,1,D);mouth('smirk')}})[a.face]?.();
+ K=1.5;
  P.face=p;
- const hs=HAIRS[a.hair]||HAIRS.short;p=mk(64,64);hs.back(p,hc);P.hairB=OL(p);p=mk(64,64);hs.front(p,hc);P.hairF=OL(p);
+ const hs=HAIRS[a.hair]||HAIRS.short,HR=ramp(hc);p=mk(AV,AV);hs.back(p,hc);P.hairB=OL(p);p=mk(AV,AV);hs.front(p,hc);
+ {K=1;const g=p.g;g.globalCompositeOperation='source-atop';for(let x=22;x<70;x++){if(x%7>4)continue;const y=Math.round(21+((x-47)/22)**2*9);R(p,x,y,1,2,HR[4]);R(p,x,y+2,1,1,HR[3])}for(let x=44;x<70;x+=6){for(let i=0;i<6;i++)px(p,x+Math.floor(i/3),29+i,HR[1])}g.globalCompositeOperation='source-over';K=1.5}P.hairF=OL(p);
  // 胴：左（奥側）の3列を暗くして体のひねりを出す
- p=mk(64,64);SR(p,25,35,14,13,sk);OL(p);over(p,cloth(q=>o.top(q,tc)));const t2=mk(64,64);t2.g.drawImage(p.c,0,0);t2.g.globalCompositeOperation='source-atop';t2.g.fillStyle='#1a083038';t2.g.fillRect(0,0,28,64);P.torso=t2;
+ p=mk(AV,AV);SR(p,25,35,14,13,sk);OL(p);over(p,cloth(q=>o.top(q,tc)));const t2=mk(AV,AV);t2.g.drawImage(p.c,0,0);t2.g.globalCompositeOperation='source-atop';t2.g.fillStyle='#1a083038';t2.g.fillRect(0,0,42,AV);P.torso=t2;
  // 腕：手前（右）は鏡像、奥（左）は胴の後ろへ寄せて暗く
- p=mk(64,64);SR(p,21,36,4,9,sk);SE(p,22.5,45.5,2.5,2.5,sk);OL(p);over(p,cloth(q=>o.sleeve(q,tc)));P.armR=mir(p);P.armL=dim(shift(p,4),'#1a083050');
+ p=mk(AV,AV);SR(p,21,36,4,9,sk);SE(p,22.5,45.5,2.5,2.5,sk);OL(p);over(p,cloth(q=>o.sleeve(q,tc)));P.armR=mir(p);P.armL=dim(shift(p,6),'#1a083050');
  const bk=BOOKS[weapon]||BOOKS.novice;P.armR=over(P.armR,cloth(q=>{SR(q,37,41,8,9,bk.c);R(q,44,42,1,7,'#f4ecd8');R(q,37,41,1,9,dk(bk.c,.6));R(q,40,44,2,2,'#ffd84a');px(q,40,43,'#fff6a0')}));
  // 脚：つま先を右へ。奥の脚は少し右に寄せて暗く
- p=mk(64,64);SR(p,26,47,4,11,sk);OL(p);over(p,cloth(q=>o.leg(q,tc)));p.g.drawImage(p.c,25,55,8,5,27,55,8,5);P.legR=shift(p,7);P.legL=dim(shift(p,1),'#1a083048');
+ p=mk(AV,AV);SR(p,26,47,4,11,sk);OL(p);over(p,cloth(q=>o.leg(q,tc)));p.g.drawImage(p.c,37,82,12,8,40,82,12,8);P.legR=shift(p,10);P.legL=dim(shift(p,1),'#1a083048');
  P.hat=null;if(a.hat==='feather')P.hat=cloth(q=>{SE(q,30,12,19,4,'#7a4a2a');SR(q,19,1,22,11,'#9a5a30');R(q,19,8,22,2,'#c83a3a');SE(q,14,5,2,6,'#f4f4f4')});
  if(a.hat==='crown')P.hat=cloth(q=>{SR(q,21,6,18,5,'#ffcc33');for(const x of[21,28,35])T(q,x,7,x+4,7,x+2,1,'#ffcc33');R(q,25,8,2,2,'#e03a4a');R(q,33,8,2,2,'#3a8ae0')});
  P.cape=a.cape==='hero'?cloth(q=>{SR(q,19,35,20,21,'#c8392b');R(q,23,34,14,2,'#ffd84a')}):null;
  return P;
+ }finally{K=1}
 }
 function drawAv(g,P,po){
- g.clearRect(0,0,64,64);
+ g.clearRect(0,0,AV,AV);
  const put=(im,pv,ang,dy)=>{if(!im)return;g.save();g.translate(0,dy||0);if(ang){g.translate(pv[0],pv[1]);g.rotate(ang*Math.PI/180);g.translate(-pv[0],-pv[1])}g.drawImage(im.c,0,0);g.restore()};
  const b=po.b||0,hb=b+(po.hb||0);
  put(P.cape,0,0,b);put(P.hairB,0,0,hb);put(P.armL,PIV.sL,po.aL,b);put(P.legL,PIV.hL,po.lL);put(P.legR,PIV.hR,po.lR);put(P.torso,0,0,b);
@@ -475,7 +489,7 @@ function ensureChunks(){const a=AR[B.d.id],L=$('#chunks'),i0=Math.floor(cam[0]/C
 function drawArena(d){bgc.style.display='none';$('#chunks').innerHTML='';chunks=new Map()}
 /* ---------- アクター ---------- */
 let actors=[];
-function addActor(o){const el=document.createElement('div');el.className='act';const sz=o.size||64,cv=mk(sz,sz);cv.c.style.width=sz*U+'px';
+function addActor(o){const el=document.createElement('div');el.className='act';const sz=o.size||(o.cfg?AV:64),cv=mk(sz,sz);cv.c.style.width=sz*U+'px';
  const sh=document.createElement('div');sh.className='shadow';sh.style.width=(sz*.5*U)+'px';sh.style.left=(-sz*.25*U)+'px';sh.style.top=(-4*U)+'px';if(!o.enemy&&o.hp==null&&!o.cfg&&o.atkV)sh.style.background='#3da5ff80';el.append(sh,cv.c);
  const a=Object.assign({el,cv,sz,t:Math.random()*5,mode:'idle',dx:0,dy:0,hurt:0,atk:0,atkD:.35,vx:0},o);
  if(o.cfg)a.P=buildAv(o.cfg,o.weapon);else{const sp=monSprite(o.mid,o.shiny);cv.g.drawImage(sp.c,0,0)}
@@ -492,7 +506,7 @@ function stepActor(a,dt){a.t+=dt;let po={},ox=a.dx,oy=0,rot=0,oyD=0;
  const down=a.hp!=null&&a.hp<=0;
  a.cv.c.style.transform=down?`rotate(${a.enemy?0:-90}deg)`:`translate(0,${oy*U}px) rotate(${rot*fs}deg) scaleX(${fs})`;a.cv.c.style.opacity=down?(a.enemy?0:.5):(a.catching?.85:1);
  a.cv.c.style.filter=a.hurt>0&&a.hurt>.08?'brightness(0) invert(1)':a.catching||a.buffT>0?'drop-shadow(0 0 4px #ffd84a)':a.mark>0?'drop-shadow(0 0 3px #ff5a5a)':'';if(a.mark>0)a.mark-=dt;
- a.cv.c.style.left=(-a.sz/2*U)+'px';a.cv.c.style.top=(-a.sz*U+4*U)+'px';
+ a.cv.c.style.left=(-a.sz/2*U)+'px';a.cv.c.style.top=(-a.sz*15/16*U)+'px';
  a.el.style.left=Math.round(a.x+ox)*U+'px';a.el.style.top=Math.round(a.y+oyD)*U+'px';a.el.style.zIndex=Math.round(a.y)+2000;
  if(a.bar)a.bar.style.width=Math.max(0,a.hp/a.mhp*100)+'%'}
 
@@ -510,8 +524,8 @@ let screen='town',modal=null,preview=null;
 const h=(html)=>{const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstChild};
 function closeModal(){if(modal){modal.remove();modal=null}if(preview){preview=null;refreshHero()}}
 function openModal(title,w=760,ht=430){closeModal();modal=h(`<div class="pn modal" role="dialog" aria-label="${title}" style="left:${(960-w)/2}px;top:${(540-ht)/2+24}px;width:${w}px;height:${ht}px"><div class="ribbon"><span>${title}</span></div><button class="x" aria-label="閉じる">×</button><div class="body"></div></div>`);modal.querySelector('.x').onclick=closeModal;ui.appendChild(modal);return modal.querySelector('.body')}
-function avCanvas(cfg,css=128,weapon){const p=mk(64,64);drawAv(p.g,buildAv(cfg,weapon),{});return cvs(p,css)}
-function portrait(cfg,css){const p=mk(64,64);drawAv(p.g,buildAv(cfg,'novice'),{});const q=mk(40,40);q.g.drawImage(p.c,12,2,40,40,0,0,40,40);return cvs(q,css)}
+function avCanvas(cfg,css=144,weapon){const p=mk(AV,AV);drawAv(p.g,buildAv(cfg,weapon),{});return cvs(p,css)}
+function portrait(cfg,css){const p=mk(AV,AV);drawAv(p.g,buildAv(cfg,'novice'),{});const q=mk(56,56);q.g.drawImage(p.c,20,6,56,56,0,0,56,56);return cvs(q,css)}
 function hud(){let el=$('#hud');if(!el){el=h('<div id="hud"></div>');ui.appendChild(el)}
  const need=expNext(S.lv);el.innerHTML=`<div class="pf"><div class="ring"></div><span class="lvb">Lv.${S.lv}</span></div><div class="who"><div class="nm">テイマー <span class="chip" style="--c:${CL[S.cls].c}">${CL[S.cls].n}</span></div><div class="xp"><i style="width:${S.exp/need*100}%"></i><em>EXP ${fmt(S.exp)} / ${fmt(need)}</em></div></div><span style="flex:1;pointer-events:none"></span><div class="pill"></div><div class="pill"></div>`;
  el.querySelector('.ring').append(portrait(S.av,56));const ps=el.querySelectorAll('.pill');ps[0].append(cvs(icon('coin'),32),fmt(S.coins),h('<b aria-hidden="true">+</b>'));ps[1].append(cvs(icon('gem'),32),fmt(S.gems),h('<b aria-hidden="true">+</b>'))}
@@ -538,7 +552,7 @@ function pay(c){if(S.coins<c){toast('コインが足りません');return false}
 function openUpgrade(){const b=openModal('アップグレード');const it=[['atk','モンスター強化','全モンスターの攻撃 +3% / Lv',l=>Math.round(200*l**1.5),10],['idle','放置効率','放置上限 +1時間・獲得 +10%',l=>Math.round(300*l**1.6),10],['slot','モンスター編成枠','3 → 4 → 5 枠',l=>l===3?1000:3000,5],['box','モンスターBOX','+10 体',l=>200+(l-30)*20,150]];
  const draw=()=>{b.innerHTML='';const g=h('<div class="grid" style="grid-template-columns:1fr 1fr"></div>');it.forEach(([k,n,d,cost,max])=>{const lv=S.up[k],done=lv>=max,c=cost(lv);const cell=h(`<div class="cell" style="text-align:left;cursor:default"><div style="font-size:20px">${n} <span class="small">${k==='slot'?lv+'枠':k==='box'?lv+'体':'Lv.'+lv}</span></div><div class="small">${d}</div><div class="row" style="margin-top:8px"><button class="btn" ${done?'disabled':''}>${done?'最大':'強化 '+fmt(c)}</button></div></div>`);cell.querySelector('.btn').onclick=()=>{if(!done&&pay(c)){S.up[k]=k==='box'?lv+10:lv+1;burst(240,130,['#ffd84a','#fff'],14);draw()}};g.appendChild(cell)});b.appendChild(g)};draw()}
 function openBait(){const b=openModal('餌のショップ');const draw=()=>{b.innerHTML='';const g=h('<div class="grid" style="grid-template-columns:repeat(4,1fr)"></div>');Object.entries(BAITS).forEach(([k,v])=>{const c=h(`<div class="cell" style="cursor:default"><div style="font-size:15px">${v.n}</div><div class="small">×${v.m} ／ ${RAR[v.max].n}まで</div><div class="small">所持 ${S.baits[k]}</div><div class="row" style="justify-content:center;margin-top:4px"><button class="btn" style="font-size:14px;padding:2px 8px">1個 ${v.price}</button><button class="btn" style="font-size:14px;padding:2px 8px">10個 ${v.price*10}</button></div></div>`);c.insertBefore(cvs(icon(...v.ic),48),c.firstChild);const bs=c.querySelectorAll('.btn');bs[0].onclick=()=>{if(pay(v.price)){S.baits[k]++;draw()}};bs[1].onclick=()=>{if(pay(v.price*10)){S.baits[k]+=10;draw()}};g.appendChild(c)});b.appendChild(g)};draw()}
-function openEquip(){const b=openModal('魔導書ショップ',860,470);const draw=()=>{b.innerHTML='';const row=h('<div class="row" style="align-items:flex-start;gap:16px;flex-wrap:nowrap"></div>');const L=S.mons.find(m=>m.uid===S.party[0]);const left=h('<div class="cell" style="cursor:default;width:190px"></div>');left.append(avCanvas(S.av,128,S.weapon),h(`<div class="small" style="margin-top:4px">テイマーは攻撃しません。<br>魔導書で連れているモンスターを強化します。</div>`));if(L)left.append(h(`<div style="margin-top:6px;font-size:13px">${MON[L.id].n}<br>攻撃 <span class="price">${fmt(mAtk(L,S.cls))}</span></div>`));
+function openEquip(){const b=openModal('魔導書ショップ',860,470);const draw=()=>{b.innerHTML='';const row=h('<div class="row" style="align-items:flex-start;gap:16px;flex-wrap:nowrap"></div>');const L=S.mons.find(m=>m.uid===S.party[0]);const left=h('<div class="cell" style="cursor:default;width:190px"></div>');left.append(avCanvas(S.av,144,S.weapon),h(`<div class="small" style="margin-top:4px">テイマーは攻撃しません。<br>魔導書で連れているモンスターを強化します。</div>`));if(L)left.append(h(`<div style="margin-top:6px;font-size:13px">${MON[L.id].n}<br>攻撃 <span class="price">${fmt(mAtk(L,S.cls))}</span></div>`));
  const g=h('<div class="grid" style="grid-template-columns:repeat(3,1fr);flex:1;max-height:370px;overflow:auto;padding-right:4px"></div>');Object.entries(BOOKS).forEach(([k,v])=>{const own=S.ownBook[k],eq=S.weapon===k;const c=h(`<div class="cell ${eq?'sel':''}" style="cursor:default"><div style="font-size:14px">${v.n}</div><div class="small" style="font-size:12px;min-height:32px">${v.d}</div><button class="btn" style="font-size:14px;padding:3px 12px 5px">${eq?'装備中':own?'持つ':'購入 '+fmt(v.price)}</button></div>`);c.prepend(cvs(icon('book2',v.c),40));c.querySelector('.btn').onclick=()=>{if(eq)return;if(!own){if(!pay(v.price))return;S.ownBook[k]=1}S.weapon=k;refreshHero();draw()};g.appendChild(c)});row.append(left,g);b.appendChild(row)};draw()}
 function previewModal(title,builder){const b=openModal(title,800,440);preview={av:{...S.av},weapon:S.weapon};const draw=()=>{b.innerHTML='';const row=h('<div class="row" style="align-items:flex-start;gap:16px"></div>');const left=h('<div class="cell" style="cursor:default;width:200px;padding:10px"></div>');left.append(avCanvas(preview.av,192,S.weapon));const right=h('<div style="flex:1"></div>');builder(right,draw);row.append(left,right);b.appendChild(row)};draw();return b}
 function opts(parent,label,list,cur,onPick){const s=h(`<div style="margin-bottom:10px"><div class="sec">${label}</div><div class="row"></div></div>`);list.forEach(([k,txt,sub])=>{const bt=h(`<button class="btn ${k===cur?'on':'sub'}" style="font-size:15px">${txt}${sub?`<br><span style="font-size:12px">${sub}</span>`:''}</button>`);bt.onclick=()=>onPick(k);s.lastChild.appendChild(bt)});parent.appendChild(s)}
@@ -578,7 +592,7 @@ function openGate(){const b=openModal('ダンジョン入口',860,470);const dra
 let room=[];
 function openRoom(joinHost){const d=DUN[RS.d];room=[{you:1,name:'あなた',cfg:S.av,cls:S.cls,ready:false}];if(joinHost){room.unshift({name:joinHost,cfg:botCfg(),cls:rnd(Object.keys(CL)),ready:true,host:1});room.push({name:rnd(BOTN.filter(n=>n!==joinHost)),cfg:botCfg(),cls:rnd(Object.keys(CL)),ready:true})}else room[0].host=1;
  const b=openModal(`ルーム：${d.n}`,860,440);let timer;const draw=()=>{b.innerHTML='';b.appendChild(h(`<div class="small">難易度 ${RS.diff==='Hard'?'ハード':'ノーマル'}　ステージ ${RS.stage}　最大 ${RS.max}人　制限時間 10:00　全5ウェーブ</div>`));const g=h(`<div class="grid" style="grid-template-columns:repeat(4,1fr);margin:10px 0"></div>`);
- for(let i=0;i<4;i++){const m=room[i];const c=h(`<div class="cell" style="cursor:default;min-height:240px;${i>=RS.max?'opacity:.3':''}"></div>`);if(m){c.append(avCanvas(m.cfg,128,m.you?S.weapon:(m.book=m.book||rnd(Object.keys(BOOKS)))),h(`<div style="margin-top:4px">${m.name}${m.host?' <span class="chip" style="--c:#e0a020">ホスト</span>':''}</div>`),h(`<div style="margin:4px 0"><span class="chip" style="--c:${CL[m.cls].c}">${CL[m.cls].n}</span></div>`),h(`<div class="tag" style="background:${m.ready?'#7ae06a':'#c8c8c8'}">${m.ready?'準備OK':'準備中'}</div>`))}else c.append(h(`<div class="small" style="margin-top:100px">${i<RS.max?'参加待ち…':'—'}</div>`));g.appendChild(c)}b.appendChild(g);
+ for(let i=0;i<4;i++){const m=room[i];const c=h(`<div class="cell" style="cursor:default;min-height:240px;${i>=RS.max?'opacity:.3':''}"></div>`);if(m){c.append(avCanvas(m.cfg,144,m.you?S.weapon:(m.book=m.book||rnd(Object.keys(BOOKS)))),h(`<div style="margin-top:4px">${m.name}${m.host?' <span class="chip" style="--c:#e0a020">ホスト</span>':''}</div>`),h(`<div style="margin:4px 0"><span class="chip" style="--c:${CL[m.cls].c}">${CL[m.cls].n}</span></div>`),h(`<div class="tag" style="background:${m.ready?'#7ae06a':'#c8c8c8'}">${m.ready?'準備OK':'準備中'}</div>`))}else c.append(h(`<div class="small" style="margin-top:100px">${i<RS.max?'参加待ち…':'—'}</div>`));g.appendChild(c)}b.appendChild(g);
  const me=room.find(m=>m.you),all=room.every(m=>m.ready);const r=h('<div class="row"></div>');const rb=h(`<button class="btn ${me.ready?'on':''}">${me.ready?'準備完了！':'準備する'}</button>`);rb.onclick=()=>{me.ready=!me.ready;draw()};r.appendChild(rb);
  if(me.host||room.length){const sb=h(`<button class="btn red" ${all?'':'disabled'}>${me.host?'出撃！':'ホストの開始を待つ（試作では押せます）'}</button>`);sb.onclick=()=>{clearInterval(timer);closeModal();startBattle()};r.appendChild(sb)}b.appendChild(r)};
  draw();timer=setInterval(()=>{if(!modal){clearInterval(timer);return}if(room.length<RS.max&&Math.random()<.5){room.push({name:rnd(BOTN.filter(n=>!room.some(m=>m.name===n))),cfg:botCfg(),cls:rnd(Object.keys(CL)),ready:Math.random()<.5});draw()}else{const nr=room.find(m=>!m.you&&!m.ready);if(nr){nr.ready=true;draw()}}},900)}
@@ -592,10 +606,10 @@ function switchLead(i){if(!B||B.end||i===B.lead||B.elapsed-(B.swT??-9)<3)return;
 function partyBar(){let el=$('#pbar');if(!el){el=h('<div class="pbar" id="pbar"></div>');ui.appendChild(el)}const L=B.mons.find(m=>m.mine);el.innerHTML='<div class="lb">交代<br>3秒毎</div>';if(L&&MSK[L.mid]){const k=h(`<div style="order:9;padding:0 4px"><div style="font-size:12px">${MON[L.mid].n}</div><div class="wzp">技 ${[0,1,2,3,4].map(i=>`<i class="${i<(L.na||0)?'on':''}"></i>`).join('')}</div><div class="wzp">奥義 ${[0,1,2,3,4].map(i=>`<i class="st ${i<(L.nw||0)?'on':''}"></i>`).join('')}</div></div>`);el.appendChild(k)}B.myParty.forEach((m,i)=>{const b=h(`<button class="slot ${i===B.lead?'sel':''}" aria-label="${MON[m.id].n}に交代"></button>`);b.appendChild(cvs(monSprite(m.id,m.shiny),48));b.onclick=ev=>{ev.stopPropagation();switchLead(i)};el.appendChild(b)})}
 function startBattle(){screen='battle';clearWorld();ui.innerHTML='';$('#spots').innerHTML='';const d=DUN[RS.d];drawArena(d);$('#tint').style.background='transparent';
  B={d,t:600,wave:0,allies:[],mons:[],en:[],proj:[],fever:0,feverT:0,speed:1,pause:0,tamed:[],dmg:{},taps:0,tapWin:0,coins:0,exp:0,chance:null,end:false,boss:null,elapsed:0,between:1.5,queue:[],spawnT:0,spawnGap:.3,ax:0,ay:0,tx:0,ty:0,chests:[],dist:0};const CX=B.ax,CY=B.ay;setCam(CX-320,CY-200);ensureChunks();
- const PP=[[-20,-8],[20,-8],[-20,26],[20,26]];
+ const PP=[[-28,-10],[28,-10],[-28,30],[28,30]];
  room.forEach((m,i)=>{const atk=0,hp=pHp();m.book=m.book||(m.you?S.weapon:rnd(Object.keys(BOOKS)));B.allies.push(addActor({cfg:m.cfg,weapon:m.book,x:CX+PP[i][0],y:CY+PP[i][1],fox:PP[i][0]-PP[Math.max(0,room.findIndex(r=>r.you))][0],foy:PP[i][1]-PP[Math.max(0,room.findIndex(r=>r.you))][1],hp,mhp:hp,name:m.name,you:m.you,cls:m.cls,atkV:atk,cd:Math.random(),gauge:0}));B.dmg[m.name]=0});
  const list=[],my=S.party.map(u=>S.mons.find(m=>m.uid===u)).filter(Boolean);B.myParty=my;B.lead=0;room.forEach(m=>(m.you?my.slice(0,1):[{id:rnd(d.mi.slice(0,4)),lv:5,rank:1}]).forEach(mm=>list.push([m,mm])));
- const MO=[[32,6],[-32,6],[0,24],[46,22],[-46,22]],cnt={};list.forEach(([m,mm],j)=>{const k=cnt[m.name]=(cnt[m.name]||0)+1,o=MO[(k-1)%5];B.mons.push(addActor({mid:mm.id,shiny:mm.shiny,x:CX+o[0],y:CY+o[1],offx:o[0],offy:o[1],owner:m.name,mine:!!m.you,atkV:m.you?leadAtk(0):mAtk(mm,m.cls,m.book,0),...(()=>{const q=bookOf(m.book,mm.id);return{bspd:q.spd,bcrit:q.crit,wzN:q.wz}})(),ek:MON[mm.id].el,cd:Math.random()*1.2,cls:m.cls}))});
+ const MO=[[42,8],[-42,8],[0,28],[56,26],[-56,26]],cnt={};list.forEach(([m,mm],j)=>{const k=cnt[m.name]=(cnt[m.name]||0)+1,o=MO[(k-1)%5];B.mons.push(addActor({mid:mm.id,shiny:mm.shiny,x:CX+o[0],y:CY+o[1],offx:o[0],offy:o[1],owner:m.name,mine:!!m.you,atkV:m.you?leadAtk(0):mAtk(mm,m.cls,m.book,0),...(()=>{const q=bookOf(m.book,mm.id);return{bspd:q.spd,bcrit:q.crit,wzN:q.wz}})(),ek:MON[mm.id].el,cd:Math.random()*1.2,cls:m.cls}))});
  const dps=B.mons.reduce((s,a)=>s+a.atkV*(a.bspd||1)/1.1,0)*1.6;B.base=dps*(RS.diff==='Hard'?1.25:1)*(1+.05*(RS.stage-1));
  buildBattleUI();if(B.myParty.length)partyBar();nextWave()}
 function buildBattleUI(){ui.innerHTML='';
