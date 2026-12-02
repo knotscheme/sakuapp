@@ -4,7 +4,7 @@
 - **プラットフォーム**：Roblox（2D UIメイン ＋ 同一サーバー内の協力マルチプレイ）
 - **開発環境**：Claude Code ＋ Rojo ＋ Roblox Studio（Luau）
 - **アートスタイル**：**64×64px ドット絵（ピクセルアート）で世界観を統一**
-- **版**：v1.1（2026-12-02 ドット絵64px統一を反映）
+- **版**：v1.2（2026-12-02 参考記事「64×64サイズのドットのメイキング」の手法を反映）
 
 > **Claude Code へ**：この文書が唯一の正（Single Source of Truth）。数値は「初期値」であり、すべて `Config/` 配下のマスタデータに置き、ロジックへ直書きしないこと。仕様にない判断が必要な場合は、勝手に決めずに `SPEC.md` の「未決事項」に追記して確認を求めること。
 
@@ -45,7 +45,23 @@
 
 ## 2. アートディレクション：64×64px ドット絵統一規格
 
-> 参考品質：ユーザー指定の note 記事（https://note.com/nine_castle/n/n235f9d83ccc8 ）。※この開発環境からは記事を取得できなかったため、記事の要点（色数・頭身・陰影ルール等）が分かり次第、本章に追記して優先すること。
+> **参考品質**：九城真／深紅城「64×64サイズのドットのメイキング、そしてだらだらと語る」（note, 2024-12-21, https://note.com/nine_castle/n/n235f9d83ccc8 ）。『極夜列車ベアズテール』のキャラチップ（64×64）向けメイキング。本章はこの記事の描き方を基準にする（記事も「唯一の正解ではなく一つの描き方」としている）。
+
+### 2.0 参考記事から採用する原則
+
+| # | 記事の要点 | 本プロジェクトでの採用ルール |
+|---|---|---|
+| 1 | 64×64は**デフォルメ強め・頭大きめの約3頭身**にすると、縮小しても潰れない | 頭身を **約3頭身（頭大きめ）** に統一（2.2のテンプレートに反映） |
+| 2 | **混合スタイル**：イラストでラフ → 64×64に縮小 → それを下地にドットを打つ。イラストに慣れた人はポーズ・頭身を決めやすい | AI には**ドット絵ではなくフラット塗りのイラスト**を描かせ、縮小して下地にする（10章）。AIが苦手な「ドットのグリッド」を描かせない |
+| 3 | 縮小直後の周囲の**「ゴミ」（白っぽいジャギ）を背景色／透過色で塗りつぶして消す** | `pixelize.py` で縁の半端な色・孤立ドットを自動除去 |
+| 4 | **線画レイヤーを別に作り**、ラフを見ながら「ここだ」という線をドットで引く | 輪郭線は自動で1px付け、内側の線は手作業で引く（線画レイヤーを分ける） |
+| 5 | 色は最初**ベース色1つに対し影1〜2色**に絞り、スポイトで塗りつぶして「引き算」する | 1素材＝**ベース＋影1〜2色（＋必要ならハイライト1色）** |
+| 6 | 色が絞れたら**ラフを消し、使わない色をパレットから削除** | 完成素材は**インデックスカラー（パレット付きPNG）** で保存。未使用色ゼロ |
+| 7 | パレットの色を変えると画面の色が連動する → 色調整が楽 | 色調整・色違い（Shiny）・属性違いは**パレット差し替え**で行う |
+| 8 | 仕上げ：**色味の調整**（例：全体に赤みを足す、陰影を濃く）、**ドット線の整え**、**線の色トレス**、**アンチエイリアスの整え** | 仕上げ工程を4つ固定（10章 手順4）。最後に全素材を並べて色味をそろえる |
+| 9 | **線の色トレス**：髪の輪郭を髪色になじむ茶色にすると、線の主張が抑えられてやわらかい印象になる | 輪郭線は**純黒禁止**。隣接する塗りの最暗色（髪→濃い茶、肌→濃い赤茶）にする |
+| 10 | 完璧なドットにしようとハードルを上げる必要はない。縮小＋ゴミ消し＋縁取り（カードワース式）でも低解像度感はそろう | 品質を**2段階**に分ける（2.1「品質レベル」）。まず Lv1 で全素材をそろえ、目立つものから Lv2 に仕上げる |
+| 11 | ツールは EDGE / EDGE2（無料／有料）か Aseprite（有料・レイヤー効果あり）。普段のイラストソフトの2値ペンでも可 | 手直しは **EDGE2 または Aseprite** を推奨（パレット連動・インデックス管理ができるもの） |
 
 ### 2.1 基本規格
 
@@ -57,12 +73,14 @@
 | エフェクト | 64×64px／コマ（横並びスプライトシート） |
 | 背景（街・ダンジョン） | **480×270px**（16:9。×4で1920×1080） |
 | 論理解像度 | **480×270**。画面サイズに合わせて整数倍（×2/×3/×4）で拡大。整数倍に収まらない端末（スマホ横持ち等）は小数倍＋Pixelatedを許容し、余白はレターボックス |
-| 頭身 | **約2.5頭身**（頭21px／全高50px） |
-| 輪郭線 | **1px**。純黒ではなく「その部位の最暗色」の濃い色（髪なら濃い茶、肌なら濃い赤茶）。外周のみ太く見せたい場合も1pxを守る |
-| 陰影 | 1素材につき **ベース／影／ハイライトの3階調（最大4階調）**。光源は**左上固定** |
-| アンチエイリアス | 禁止（中間色のぼかしを入れない）。手作業の「ドットAA」は最小限のみ可 |
+| 頭身 | **約3頭身・頭大きめ**（髪込みの頭部が全高の約1/3。2.2参照） |
+| 輪郭線 | **1px**。純黒ではなく隣接する塗りの最暗色（**色トレス**：髪→濃い茶、肌→濃い赤茶） |
+| 陰影 | 1素材につき **ベース＋影1〜2色（＋ハイライト1色まで）**。光源は**左上固定** |
+| アンチエイリアス | 縮小やツールによる**自動のぼかしは禁止**。仕上げ工程で**手打ちのドットAA（中間色を1〜2ドット置く）は可**。輪郭の外側（透過との境目）にはAAを置かない |
 | ディザリング | 原則禁止（背景の空・グラデーションのみ可） |
-| パレット | **全素材共通のマスターパレット（32色）を1つ固定**。Lospec等の公開パレットから1つ選ぶか自作し、`assets/palette/master32.png` に保存。生成後の素材は必ずこのパレットに減色する |
+| 色数 | キャラ1体 **16〜24色程度**、雑魚モンスター16色程度、ボス32色程度が目安（厳密な縛りではなく、使う色を選んで絞る） |
+| パレット | 世界観をそろえるため**共通の基準パレット（64色）** を `assets/palette/master64.png` に置き、各素材はそこから色を選ぶ。素材ごとのパレットは**インデックスPNGに埋め込み**、未使用色を残さない |
+| 品質レベル | **Lv1（カードワース式）**：縮小＋ゴミ消し＋1px縁取り＋減色まで（`pixelize.py` で自動）。仮素材・量産用。**Lv2（仕上げ）**：線画の引き直し・色の引き算・4つの仕上げ工程まで手作業。マイキャラ基本パーツ・ボス・看板衣装は必ず Lv2 |
 | 透過用背景色 | **マゼンタ `#FF00FF` 単色**（白い服・白い肌を使うため白背景は禁止） |
 | 染色パーツ | 髪・肌・一部衣装は**グレースケール（白〜明るいグレー4階調）**で描き、Robloxの `ImageColor3` で乗算着色する |
 
@@ -70,30 +88,34 @@
 
 すべてのアバターパーツは**64×64の同一キャンバス上の絶対位置**に描く（パーツごとにトリミングしない）。これにより重ねるだけで1pxもズレない。座標は左上原点、`x` 右、`y` 下。
 
+約3頭身：髪込みの頭部（y1〜22）≒ 全高60pxの1/3。素の頭（輪郭）は20px、髪で上下左右に2〜3pxふくらむ。
+
 ```
 y= 0 ┌──────────────────────────────┐
-     │      (帽子・髪のはみ出し領域)       │  y 4〜10
-y=11 │        ┌────────┐            │
-     │        │  HEAD   │ 24×21       │  x20〜43, y11〜31
-y=31 │        └──┬─────┘  ← 首ピボット (32,31)
-     │   ┌─┐┌────┴────┐┌─┐          │
-     │   │A││  TORSO   ││A│  胴 16×14 │  x24〜39, y31〜44
-     │   │R││          ││R│  腕 6×13  │  画面左腕 x18〜23 / 右腕 x40〜45
-     │   │M│└──┬──┬───┘│M│          │  肩ピボット (21,32) / (42,32)
-y=45 │   └─┘   │L │L │   └─┘         │  股ピボット (28,45) / (36,45)
-     │         │E │E │  脚 7×16      │  画面左脚 x25〜31 / 右脚 x33〜39
+     │   (髪・帽子のはみ出し領域 y0〜5)     │
+y= 6 │       ┌─────────┐           │
+     │       │  HEAD    │ 22×20      │  x21〜42, y6〜25
+y=25 │       └──┬──────┘  ← 首ピボット (32,25)
+     │   ┌─┐┌───┴────┐┌─┐           │
+     │   │A││ TORSO   ││A│  胴 16×17  │  x24〜39, y25〜41
+     │   │R││         ││R│  腕 6×16   │  画面左腕 x18〜23 / 右腕 x40〜45
+     │   │M│└──┬──┬──┘│M│           │  肩ピボット (21,26) / (42,26)
+y=42 │   └─┘   │L │L │  └─┘          │  股ピボット (28,42) / (36,42)
+     │         │E │E │  脚 7×19       │  画面左脚 x25〜31 / 右脚 x33〜39
 y=60 │         └──┘└──┘  ← 足裏ライン y=60 │
 y=63 └──────────────────────────────┘
 ```
 
 | 部位 | 領域（x, y） | ピボット | 回転 |
 |---|---|---|---|
-| Head（頭） | x20–43, y11–31 | (32,31) 首 | ±8°（うなずき・ボブのみ） |
-| Torso（胴） | x24–39, y31–44 | (32,44) | ±5° |
-| ArmL（画面左の腕） | x18–23, y32–44 | (21,32) 肩 | ±45° |
-| ArmR（画面右の腕） | x40–45, y32–44 | (42,32) 肩 | ±45° |
-| LegL（画面左の脚） | x25–31, y45–60 | (28,45) 股 | ±25° |
-| LegR（画面右の脚） | x33–39, y45–60 | (36,45) 股 | ±25° |
+| Head（頭） | x21–42, y6–25 | (32,25) 首 | ±8°（うなずき・ボブのみ） |
+| Torso（胴） | x24–39, y25–41 | (32,41) | ±5° |
+| ArmL（画面左の腕） | x18–23, y26–41 | (21,26) 肩 | ±45° |
+| ArmR（画面右の腕） | x40–45, y26–41 | (42,26) 肩 | ±45° |
+| LegL（画面左の脚） | x25–31, y42–60 | (28,42) 股 | ±25° |
+| LegR（画面右の脚） | x33–39, y42–60 | (36,42) 股 | ±25° |
+
+- この座標は初期値。A-01（素体）を Lv2 で仕上げた時点で実寸を測り、`PixelTemplate.luau` と本表を更新する。
 
 - 左右の腕・脚は**片側だけ描き、ツールで左右反転コピーを自動生成**する（ランタイムでの反転に依存しない）。
 - ピボットを中心に回転させる計算（Robloxの `Rotation` は要素の中心で回るため補正する）：
@@ -488,12 +510,12 @@ mythic-tamer-raid/
 │     │  └─ Fx/ （Shake, Flash, Particles, DamagePopup, CutIn）
 │     └─ init.client.luau
 ├─ assets/
-│  ├─ palette/master32.png
+│  ├─ palette/master64.png
 │  ├─ raw/          ← AI生成の元画像
 │  ├─ pixel/        ← 64px化・減色・透過済みPNG
 │  └─ atlas/        ← アップロード用アトラス（512×512）
 └─ tools/
-   ├─ pixelize.py   ← 縮小・減色・マゼンタ透過・左右反転コピー
+   ├─ pixelize.py   ← 縮小・ゴミ消し・減色・色トレス輪郭・部位分割・左右反転・パレット差し替え
    └─ pack_atlas.py ← アトラス化＋ AssetIds.luau 用座標出力
 ```
 
@@ -503,39 +525,56 @@ mythic-tamer-raid/
 
 ---
 
-## 10. 素材制作パイプライン（64pxドット絵）
+## 10. 素材制作パイプライン（64pxドット絵・混合スタイル）
 
-AIはそのままでは「ドット風だがグリッドが揃っていない絵」を出しやすい。**生成 → 機械的に64px化 → 減色 → 手直し** の順で品質を揃える。
+参考記事の**混合スタイル**（イラストでラフ → 64×64に縮小 → 下地にしてドットを打つ）を、AI生成＋スクリプトで再現する。AIに「ドット絵」を描かせると、ドット風だがグリッドがそろわない絵になりやすい。そこで**AIにはフラット塗りのイラスト（ラフ）を描かせ、ドット化は縮小とその後の手作業で行う**。
 
-1. **生成**：AI（Gemini / ChatGPT 等）で 1024×1024 で生成（=1ドットが16×16pxのブロックになる想定）。背景はマゼンタ。
-2. **アバター素材は必ず素体を参照（Image-to-Image）**し、「素体に着せた状態の全身」を生成する（パーツ単体で生成しない）。位置が一致する。
-3. **`tools/pixelize.py`**（Claude Code に作成させる）
-   - 最近傍法（Nearest）で 64×64（ボス128×128、アイコン32×32）に縮小
-   - `master32.png` のパレットに減色（ディザなし）
-   - マゼンタ `#FF00FF`（±許容値）を透明化
-   - 足裏ライン・中心に合わせて位置補正
-   - アバター素材は **2.2 の領域マスクで部位ごとに切り分け**（Head/Torso/ArmL/LegL…、衣装は Top/Sleeve/Bottom、髪は HairFront/HairBack）、左右反転コピーを自動生成
-4. **手直し**：Aseprite / LibreSprite / Pixelorama などで、輪郭の途切れ・孤立ドット・左右非対称を修正。
-5. **`tools/pack_atlas.py`** で 512×512 アトラスに配置し、セル座標の一覧を出力。
-6. **アップロード**：Roblox Studio の アセットマネージャー（Asset Manager）で一括アップロード → 発行された `rbxassetid://` を `AssetIds.luau` に記入。
+| 手順 | 作業 | 記事との対応 | 担当 |
+|---|---|---|---|
+| 1. ラフ生成 | AIで 1024×1024 の正方形に**約3頭身・頭大きめ・太い輪郭線・フラット塗り**のイラストを生成。背景はマゼンタ。アバター素材は**必ず素体（A-01）を参照画像に付け**、「素体に着せた全身」で生成する | ラフを描く（正方形に収める・デフォルメ強め・描き込みすぎない） | AI |
+| 2. 縮小 | 64×64（ボス128×128、アイコン32×32）へ縮小。**面積平均で縮小**し、足裏ライン y=60・中心 x=32 に位置合わせ | 64×64サイズに縮小する | `pixelize.py` |
+| 3. ゴミ消し・減色 | マゼンタと縁の半端な色（マゼンタ混じり・白っぽいジャギ）を透明化、孤立ドットを除去。**素材ごとに16〜24色程度へ減色**し、各色を基準パレット `master64.png` の最も近い色に寄せる（ディザなし）。外周に**1pxの色トレス輪郭**を自動で付ける。インデックスPNGで出力 | 周囲のゴミを消す／256色モード・インデックスモードで開く／カードワース式の縁取り | `pixelize.py` →ここまでで**Lv1完成** |
+| 4. 線画 | EDGE2 / Aseprite で線画レイヤーを新規作成し、下地を見ながら内側の線（髪の分け目・服のしわ・目）を1pxで引き直す | 縮小したラフを下地に線を描く | 手作業 |
+| 5. 塗り（引き算） | 1素材ごとに**ベース1色＋影1〜2色**を選び、スポイトで塗りつぶして色を絞る。元絵（1024px）を横に置いてバランスを確認。終わったら**下地を消し、未使用色をパレットから削除** | 下地をベースに色を塗っていく | 手作業 |
+| 6. 仕上げ4工程 | ①**色味の調整**（パレット色を直して全体を一括調整。赤みを足す・陰影を濃くする等）②**ドット線の整え**（ガタつき・二重線・不自然な段差を直す）③**線の色トレス**（輪郭を隣の塗りの最暗色に。髪→茶）④**アンチエイリアスの整え**（内側の角にだけ中間色を1〜2ドット） | 形や色を整えていく | 手作業 →**Lv2完成** |
+| 7. 部位分割 | アバター素材を **2.2 の領域マスクで分割**（Head/Torso/ArmL/LegL…、衣装は Top/Sleeve/Bottom、髪は HairFront/HairBack）、腕・脚の左右反転コピーを生成。**素体（A-01）との差分**から追加パーツだけを抜き出す | — | `pixelize.py` |
+| 8. 色違い | Shiny・属性違いは**パレットだけ差し替えて**書き出す | パレット変更で画面の色が連動 | `pixelize.py` |
+| 9. アトラス化 | `pack_atlas.py` で 512×512 アトラスに配置し、セル座標を出力 | — | スクリプト |
+| 10. アップロード | Roblox Studio のアセットマネージャー（Asset Manager）で一括アップロード → `rbxassetid://` を `AssetIds.luau` に記入 | — | 手作業 |
 
-### 10.1 共通固定プロンプト（全素材の末尾に付ける）
+- **全素材を並べて確認**：仕上げの最後に、同じダンジョンの素材とマイキャラを1枚に並べ、色味・明るさ・線の濃さがそろっているかを見る。
+- AIの出力がすでにきれいなドット絵（グリッドがそろっている）場合は、手順2を**最近傍法（Nearest）**に切り替える（`pixelize.py --mode nearest`）。
+
+### 10.1 共通固定プロンプト（ラフ用イラスト：全素材の末尾に付ける）
+
+縮小で潰れないよう、**描き込みを少なく、輪郭を太く、塗りをフラットに**する指定にしている。
 
 ```
-64x64 pixel art game sprite, 16-bit era fantasy JRPG style, cute chibi proportions (about 2.5 heads tall),
-clean 1-pixel dark colored outline, limited palette, flat cel shading with 3 tones per material,
-light source from the top left, no anti-aliasing, no blur, no gradients, no dithering,
-every pixel aligned to a strict grid where one pixel is a 16x16 block on a 1024x1024 canvas,
-front facing symmetrical view, centered, feet touching the same baseline near the bottom,
+cute chibi fantasy RPG character illustration, super deformed proportions about 3 heads tall with a large head,
+simple readable silhouette, very bold thick dark outlines, flat cel shading with only one base color
+and one or two shadow colors per material, light source from the top left, minimal small details,
+large clear shapes that stay readable when shrunk to 64x64 pixels, front facing symmetrical view,
+full body centered in a square canvas, feet touching the same baseline near the bottom,
 isolated on solid flat magenta background #FF00FF, no ground shadow, no text, no border
 ```
 
 ### 10.2 共通ネガティブプロンプト
 
 ```
-3d render, realistic, painterly, smooth shading, gradient, blur, anti-aliasing, soft edges,
-high resolution detail, noise, jpeg artifacts, background scenery, floor shadow, cropped,
+3d render, realistic, painterly, soft gradient, airbrush, glow, texture, fine detail, thin lines,
+sketchy lines, noise, jpeg artifacts, background scenery, floor shadow, cropped,
 multiple characters, text, watermark, signature, frame, white background
+```
+
+### 10.3 （予備）ドット絵として直接生成する場合
+
+```
+64x64 pixel art game sprite, 16-bit era fantasy JRPG style, chibi about 3 heads tall with a large head,
+1-pixel outline colored with the darkest shade of each adjacent area (no pure black lines),
+one base color and one or two shadow colors per material, light from the top left,
+no blur, no gradients, no dithering, every pixel aligned to a strict grid where one pixel is
+a 16x16 block on a 1024x1024 canvas, front facing symmetrical view, centered,
+isolated on solid flat magenta background #FF00FF, no ground shadow, no text
 ```
 
 ---
@@ -583,7 +622,7 @@ multiple characters, text, watermark, signature, frame, white background
 | M-11 | 融合限定 | エレメンタル・キメラ（火＋草） | 64 | `fusion chimera beast with a blazing lion mane and emerald dragon wings` |
 | M-12 | 融合限定（最上位） | 神聖幻獣ユニコーン・レクス（光＋水） | 64 | `mythical holy unicorn dragon with a rainbow crystal horn, flowing water mane and golden armor plates` |
 
-- ボスは共通プロンプトの `64x64` を `128x128`、`16x16 block on a 1024x1024 canvas` を `8x8 block on a 1024x1024 canvas` に置き換える。
+- ボス・モンスターは共通プロンプトの `chibi fantasy RPG character` を `chibi fantasy RPG monster` に、ボスは `64x64` を `128x128` に置き換える（ボスはやや描き込みを増やしてよい）。
 - 色違い（Shiny）は `pixelize.py` のパレットスワップで生成（追加生成しない）。
 
 ### カテゴリC：アイテム・UI・背景
@@ -602,13 +641,13 @@ multiple characters, text, watermark, signature, frame, white background
 | I-10 | 背景 | 街の広場 | 480×270 | `480x270 pixel art background, cheerful fantasy town square with cobblestone path, wooden shops with colorful awnings, blue sky and fluffy clouds, 16-bit JRPG style, no characters` |
 | I-11〜15 | 背景 | 各ダンジョン | 480×270 | 上記を各ダンジョンの景色に置き換え |
 
-- アイコンは共通プロンプトの `64x64` を `32x32`、`16x16 block` を `32x32 block` に置き換える。
+- アイコンは共通プロンプトの人物向け指定（chibi / 3 heads tall / full body / feet）を外し、`64x64` を `32x32` にする。
 - 演出（I-08/09）は背景をマゼンタでなく**黒 `#000000`** にし、Roblox側で明るく重ねる。
 - 背景（I-10〜15）は共通プロンプトのキャラ用指定（chibi / front facing / magenta）を外す。
 
 ### 11.1 最初のテスト（4枚）
 
-`A-01（素体）` `A-05（ショート髪）` `A-08（見習い服）` `M-01（スライム）` を生成 → `pixelize.py` で64px化 → 重ねて、頭身・位置・輪郭・色味がそろうか確認してから量産する。
+`A-01（素体）` `A-05（ショート髪）` `A-08（見習い服）` `M-01（スライム）` を生成 → `pixelize.py` で Lv1 化 → 重ねて、頭身（約3頭身）・位置・輪郭・色味がそろうか確認 → A-01 だけ Lv2 まで仕上げて 2.2 の座標を確定してから量産する。
 
 ---
 
@@ -625,8 +664,8 @@ multiple characters, text, watermark, signature, frame, white background
 
 ## 13. 未決事項（ユーザー確認待ち）
 
-1. 参考 note 記事の具体的な品質基準（色数・頭身・陰影・コマ数など）。記事本文の要点を共有してもらい、2章に反映する。
-2. マスターパレット（32色）の採用元：公開パレットを使うか自作するか。
+1. 参考記事の後半（「ドット線の整え」「アンチエイリアスの整え」の具体例、完成図）は未確認。分かれば 2.0 と 10章 手順6 を補足する。
+2. 基準パレット（64色）の採用元：公開パレットを使うか、A-01 と M-01 を Lv2 で仕上げた色から自作するか。
 3. 課金（Gems / Developer Products）の範囲と、Gemsで買えるもの。
 4. ルームの最大人数を4人で固定するか、6人まで開放するか。
 5. サーバーをまたぐマッチングを入れる時期。
