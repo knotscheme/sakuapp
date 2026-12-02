@@ -22,7 +22,7 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:cente
 #stage{position:absolute;left:0;top:0;width:960px;height:540px;transform-origin:0 0;overflow:hidden;background:#000;box-shadow:0 0 0 4px #000,0 0 0 8px #3a2c5c,0 20px 60px #000}
 canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 #cam,#bgc,#world,#spots,#wfx,#chunks{position:absolute;left:0;top:0}
-#wfx{pointer-events:none;z-index:1000}
+#wfx{pointer-events:none;z-index:9000}
 #mm{pointer-events:none!important;position:absolute;right:12px;top:52px;width:192px;height:108px;border:3px solid #0b0814;background:#0b0814aa}
 #fx,#ui{position:absolute;inset:0}
 #ui{pointer-events:none}#ui>*{pointer-events:auto}
@@ -341,7 +341,7 @@ function genChunk(a,i,j){const p=mk(CH,CH),save={...bgp};Object.assign(bgp,{c:p.
 const CHEST=o=>prop('chest'+o,26,22,p=>{SR(p,2,9,22,12,'#b8763a');R(p,2,12,22,2,'#ffd84a');if(o){SR(p,2,1,22,6,'#8a5a2a');R(p,5,8,16,3,'#2a1810');E(p,13,6,4,3,'#fff6a0')}else{SR(p,2,4,22,6,'#c8864a');R(p,11,8,4,5,'#ffd84a')}});
 function ensureChunks(){const a=AR[B.d.id],L=$('#chunks'),i0=Math.floor(cam[0]/CH)-1,i1=Math.floor((cam[0]+640)/CH)+1,j0=Math.floor(cam[1]/CH)-1,j1=Math.floor((cam[1]+360)/CH)+1;
  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+','+j;if(chunks.has(k))continue;const c=genChunk(a,i,j);L.appendChild(c);chunks.set(k,{c,i,j});
-  if(!(i===0&&j===0)&&hsh(i+5,j+3)<.35&&inMap(i*CH+128,j*CH+128)){const x=i*CH+40+hsh(j,i+2)*176,y=j*CH+40+hsh(i+2,j)*176;if(!nearRoad(x,y,30)||hsh(i,j)<.5){const el=cvs(CHEST(0),26*U);el.style.cssText+=`;position:absolute;left:${(x-13)*U}px;top:${(y-22)*U}px;z-index:${Math.round(y)}`;world.appendChild(el);B.chests.push({x,y,el,open:false})}}}
+  if(!(i===0&&j===0)&&hsh(i+5,j+3)<.35&&inMap(i*CH+128,j*CH+128)){const x=i*CH+40+hsh(j,i+2)*176,y=j*CH+40+hsh(i+2,j)*176;if(!nearRoad(x,y,30)||hsh(i,j)<.5){const el=cvs(CHEST(0),26*U);el.style.cssText+=`;position:absolute;left:${(x-13)*U}px;top:${(y-22)*U}px;z-index:${Math.round(y)+2000}`;world.appendChild(el);B.chests.push({x,y,el,open:false})}}}
  for(const[k,v]of chunks)if(v.i<i0-2||v.i>i1+2||v.j<j0-2||v.j>j1+2){v.c.remove();chunks.delete(k)}}
 function drawArena(d){bgc.style.display='none';$('#chunks').innerHTML='';chunks=new Map()}
 /* ---------- アクター ---------- */
@@ -363,7 +363,7 @@ function stepActor(a,dt){a.t+=dt;let po={},ox=a.dx,oy=0,rot=0,oyD=0;
  a.cv.c.style.transform=down?`rotate(${a.enemy?0:-90}deg)`:`translate(0,${oy*U}px) rotate(${rot}deg)`;a.cv.c.style.opacity=down?(a.enemy?0:.5):(a.catching?.85:1);
  a.cv.c.style.filter=a.hurt>0&&a.hurt>.08?'brightness(0) invert(1)':a.catching?'drop-shadow(0 0 4px #ffd84a)':'';
  a.cv.c.style.left=(-a.sz/2*U)+'px';a.cv.c.style.top=(-a.sz*U+4*U)+'px';
- a.el.style.left=Math.round(a.x+ox)*U+'px';a.el.style.top=Math.round(a.y+oyD)*U+'px';a.el.style.zIndex=Math.round(a.y);
+ a.el.style.left=Math.round(a.x+ox)*U+'px';a.el.style.top=Math.round(a.y+oyD)*U+'px';a.el.style.zIndex=Math.round(a.y)+2000;
  if(a.bar)a.bar.style.width=Math.max(0,a.hp/a.mhp*100)+'%'}
 
 /* ---------- 演出 ---------- */
@@ -431,7 +431,7 @@ function openFusion(){let sel=[];const b=openModal('融合',820,450);const draw=
  else pv.append(h(`<p class="small">BOXから2体えらんでください。<br>・同じモンスター2体 → ランクアップ<br>・ウルフ＋スライム → キメラ<br>・グリフォン＋タートル → ユニコーン</p>`));
  row.append(g,pv);b.appendChild(row)};draw()}
 function openStatus(){const b=openModal('ステータス・クラス・編成',840,460);const draw=()=>{b.innerHTML='';const g=h('<div class="grid" style="grid-template-columns:repeat(4,1fr)"></div>');Object.entries(CL).forEach(([k,v])=>{const c=h(`<div class="cell ${S.cls===k?'sel':''}"><div style="color:${v.c};font-size:16px">${v.n}</div><div class="small" style="font-size:12px;text-align:left">${v.d}</div></div>`);c.onclick=()=>{S.cls=k;hud();draw()};g.appendChild(c)});b.appendChild(g);
- b.appendChild(h(`<div class="small" style="margin:10px 0 4px">編成（${S.party.length}/${S.up.slot}）— タップで出し入れ。攻撃力はクラス補正込み　｜　あなた：攻撃 ${pAtk()}・HP ${pHp()}</div>`));const g2=h('<div class="grid" style="grid-template-columns:repeat(6,1fr);max-height:190px;overflow:auto"></div>');S.mons.forEach(m=>{const inP=S.party.includes(m.uid);const c=monCell(m,inP);c.appendChild(h(`<div class="small" style="font-size:12px">攻撃 ${mAtk(m,S.cls)}</div>`));c.onclick=()=>{if(inP)S.party=S.party.filter(u=>u!==m.uid);else if(S.party.length<S.up.slot)S.party.push(m.uid);else toast('編成枠がいっぱいです');draw()};g2.appendChild(c)});b.appendChild(g2)};draw();b.parentElement.querySelector('.x').addEventListener('click',()=>enterTown())}
+ b.appendChild(h(`<div class="small" style="margin:10px 0 4px">編成（${S.party.length}/${S.up.slot}）— タップで出し入れ。マップに出るのは1体目だけ（残りは控え：攻撃力の20%を加算、バトル中に交代可）。攻撃力はクラス補正込み　｜　あなた：攻撃 ${pAtk()}・HP ${pHp()}</div>`));const g2=h('<div class="grid" style="grid-template-columns:repeat(6,1fr);max-height:190px;overflow:auto"></div>');S.mons.forEach(m=>{const inP=S.party.includes(m.uid);const c=monCell(m,inP);c.appendChild(h(`<div class="small" style="font-size:12px">攻撃 ${mAtk(m,S.cls)}</div>`));c.onclick=()=>{if(inP)S.party=S.party.filter(u=>u!==m.uid);else if(S.party.length<S.up.slot)S.party.push(m.uid);else toast('編成枠がいっぱいです');draw()};g2.appendChild(c)});b.appendChild(g2)};draw();b.parentElement.querySelector('.x').addEventListener('click',()=>enterTown())}
 function openDex(){const b=openModal('モンスター図鑑');const g=h('<div class="grid" style="grid-template-columns:repeat(7,1fr)"></div>');Object.entries(MON).filter(([,v])=>!v.boss).forEach(([k,v])=>{const got=S.dex[k];const c=h(`<div class="cell" style="cursor:default"><div class="small" style="font-size:12px">${got?v.n:'？？？'}</div></div>`);const cv=cvs(monSprite(k),64);if(!got)cv.style.filter='brightness(0)';c.insertBefore(cv,c.firstChild);g.appendChild(c)});b.append(g,h(`<p class="small">登録 ${Object.keys(S.dex).length} / ${Object.values(MON).filter(v=>!v.boss).length}　コンプリートでボーナス（Phase 4）</p>`))}
 
 /* ---------- ダンジョン入口・ルーム ---------- */
@@ -455,20 +455,23 @@ function openRoom(joinHost){const d=DUN[RS.d];room=[{you:1,name:'あなた',cfg:
 let B=null;
 const norm=(x,y)=>{const d=Math.hypot(x,y)||1;return[x/d,y/d]};
 const WAVEN=[10,14,18,24];
+function leadAtk(i){const P=B.myParty;return Math.round(mAtk(P[i],S.cls)+.2*P.reduce((s,m,j)=>j===i?s:s+mAtk(m,S.cls),0))}
+function switchLead(i){if(!B||B.end||i===B.lead||B.elapsed-(B.swT??-9)<3)return;const old=B.mons.find(m=>m.mine);if(!old)return;const mm=B.myParty[i];B.swT=B.elapsed;B.lead=i;burst(old.x,old.y-20,['#fff','#6ad0ff'],12,50);rmActor(old);B.mons=B.mons.filter(m=>m!==old);const n=addActor({mid:mm.id,shiny:mm.shiny,x:old.x,y:old.y,offx:old.offx,offy:old.offy,owner:old.owner,mine:true,atkV:leadAtk(i),ek:MON[mm.id].el,cd:.5,cls:old.cls});B.mons.push(n);pop(n.x,n.y-70,MON[mm.id].n+' 交代！','crit');partyBar()}
+function partyBar(){let el=$('#pbar');if(!el){el=h('<div class="pn" id="pbar" style="left:10px;bottom:74px;padding:6px 8px;display:flex;gap:6px;align-items:center"></div>');ui.appendChild(el)}el.innerHTML='<div class="small" style="font-size:12px;width:44px">交代<br>(3秒毎)</div>';B.myParty.forEach((m,i)=>{const b=h(`<button class="cell ${i===B.lead?'sel':''}" aria-label="${MON[m.id].n}に交代" style="padding:2px"></button>`);b.appendChild(cvs(monSprite(m.id,m.shiny),44));b.onclick=ev=>{ev.stopPropagation();switchLead(i)};el.appendChild(b)})}
 function startBattle(){screen='battle';clearWorld();ui.innerHTML='';$('#spots').innerHTML='';const d=DUN[RS.d];drawArena(d);$('#tint').style.background='transparent';
  B={d,t:600,wave:0,allies:[],mons:[],en:[],proj:[],fever:0,feverT:0,speed:1,pause:0,tamed:[],dmg:{},taps:0,tapWin:0,coins:0,exp:0,chance:null,end:false,boss:null,elapsed:0,between:1.5,queue:[],spawnT:0,spawnGap:.3,ax:0,ay:0,tx:0,ty:0,chests:[],dist:0};const CX=B.ax,CY=B.ay;setCam(CX-320,CY-200);ensureChunks();
  const PP=[[-20,-8],[20,-8],[-20,26],[20,26]];
  room.forEach((m,i)=>{const atk=m.you?pAtk():Math.round(pAtk()*(.8+Math.random()*.4)),hp=pHp();B.allies.push(addActor({cfg:m.cfg,weapon:m.you?S.weapon:'iron',x:CX+PP[i][0],y:CY+PP[i][1],fox:PP[i][0]-PP[Math.max(0,room.findIndex(r=>r.you))][0],foy:PP[i][1]-PP[Math.max(0,room.findIndex(r=>r.you))][1],hp,mhp:hp,name:m.name,you:m.you,cls:m.cls,atkV:atk,cd:Math.random(),gauge:0}));B.dmg[m.name]=0});
- const list=[],my=S.party.map(u=>S.mons.find(m=>m.uid===u)).filter(Boolean);room.forEach(m=>(m.you?my:[{id:rnd(d.mi),lv:5,rank:1}]).forEach(mm=>list.push([m,mm])));
- const MO=[[32,6],[-32,6],[0,24],[46,22],[-46,22]],cnt={};list.forEach(([m,mm],j)=>{const k=cnt[m.name]=(cnt[m.name]||0)+1,o=MO[(k-1)%5];B.mons.push(addActor({mid:mm.id,shiny:mm.shiny,x:CX+o[0],y:CY+o[1],offx:o[0],offy:o[1],owner:m.name,atkV:mAtk(mm,m.cls),ek:MON[mm.id].el,cd:Math.random()*1.2,cls:m.cls}))});
+ const list=[],my=S.party.map(u=>S.mons.find(m=>m.uid===u)).filter(Boolean);B.myParty=my;B.lead=0;room.forEach(m=>(m.you?my.slice(0,1):[{id:rnd(d.mi),lv:5,rank:1}]).forEach(mm=>list.push([m,mm])));
+ const MO=[[32,6],[-32,6],[0,24],[46,22],[-46,22]],cnt={};list.forEach(([m,mm],j)=>{const k=cnt[m.name]=(cnt[m.name]||0)+1,o=MO[(k-1)%5];B.mons.push(addActor({mid:mm.id,shiny:mm.shiny,x:CX+o[0],y:CY+o[1],offx:o[0],offy:o[1],owner:m.name,mine:!!m.you,atkV:m.you?leadAtk(0):mAtk(mm,m.cls),ek:MON[mm.id].el,cd:Math.random()*1.2,cls:m.cls}))});
  const dps=B.allies.reduce((s,a)=>s+a.atkV*(CL[a.cls].spd||1)/.9,0)+B.mons.reduce((s,a)=>s+a.atkV/1.1,0);B.base=dps*(RS.diff==='Hard'?1.25:1)*(1+.05*(RS.stage-1));
- buildBattleUI();nextWave()}
+ buildBattleUI();if(B.myParty.length)partyBar();nextWave()}
 function buildBattleUI(){ui.innerHTML='';ui.appendChild(h(`<div style="position:absolute;left:0;right:0;top:6px;text-align:center;pointer-events:none"><div id="bw" style="display:inline-block;font-size:30px;color:#fff;background:#0b0814;border:3px solid #fff;padding:0 14px;text-shadow:2px 2px 0 #5f4c96"></div><div id="bt" style="font-size:18px;color:#ffcf4a;text-shadow:2px 2px 0 #0b0814"></div></div>`));
  ui.appendChild(h(`<div class="pn" style="left:10px;top:8px;width:240px;padding:8px 10px;font-size:14px"><div>あなた <span id="bhp"></span></div><div class="gauge" style="margin-top:4px"><i id="bsp" style="background:#ff6a5a"></i></div><div class="small" style="font-size:12px">必殺ゲージ</div></div>`));
  ui.appendChild(h(`<div style="position:absolute;left:300px;right:300px;bottom:12px;text-align:center;font-size:14px;text-shadow:2px 2px 0 #0b0814;pointer-events:none">協力フィーバー<div class="gauge"><i id="bfv" style="background:linear-gradient(90deg,#ff6a5a,#ffd84a,#7ae06a,#6ad0ff,#a65cff)"></i></div></div>`));
  const sk=h(`<button class="btn red" id="bsk" style="position:absolute;right:12px;bottom:12px;font-size:20px" disabled>必殺技</button>`);sk.onclick=special;ui.appendChild(sk);
  const spd=h(`<button class="btn sub" style="position:absolute;right:12px;top:8px;font-size:15px">速度 ×1</button>`);spd.onclick=()=>{B.speed=B.speed===1?2:B.speed===2?4:1;spd.textContent='速度 ×'+B.speed};ui.appendChild(spd);
- ui.appendChild(h(`<div class="small" style="position:absolute;left:12px;bottom:44px;width:280px;font-size:13px;text-shadow:2px 2px 0 #0b0814;pointer-events:none">地面タップ（PCは矢印キー/WASD）で移動。仲間は近くについてくる／敵の近くをタップで応援攻撃</div>`));ui.appendChild(h('<canvas id="mm" width="128" height="72"></canvas>'));
+ ui.appendChild(h(`<div class="small" style="position:absolute;left:12px;bottom:10px;width:280px;font-size:12px;text-shadow:2px 2px 0 #0b0814;pointer-events:none">地面タップ（PCは矢印キー/WASD）で移動。仲間は近くについてくる／敵の近くをタップで応援攻撃</div>`));ui.appendChild(h('<canvas id="mm" width="128" height="72"></canvas>'));
  stage.onpointerdown=e=>{if(screen!=='battle'||!B||B.end||e.target.closest('button,.pn'))return;const r=stage.getBoundingClientRect(),k=r.width/960;tap((e.clientX-r.left)/k/U+cam[0],(e.clientY-r.top)/k/U+cam[1])}}
 function nextWave(){B.wave++;$('#tint').style.background=['transparent','#ffeedd20','#ffd0b030','#d0a0ff30','#a070ff40'][B.wave-1];const d=B.d;
  if(B.wave<=4){const n=WAVEN[B.wave-1],hp=B.base*30/n;for(let i=0;i<n;i++){const id=Math.random()<.85?d.mi[i%2]:d.mi[2],shiny=Math.random()<(RS.diff==='Hard'?.1:.05);B.queue.push({id,shiny,hp:hp*(shiny?1.4:1)})}B.spawnGap=Math.max(.15,3/n);banner(`WAVE ${B.wave}`,d.n,140)}
