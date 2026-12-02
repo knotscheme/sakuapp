@@ -1,0 +1,632 @@
+# ゲーム開発仕様書（SPEC.md）
+
+- **仮タイトル**：『Mythic Tamer Raid（幻獣テイマー・レイド）』
+- **プラットフォーム**：Roblox（2D UIメイン ＋ 同一サーバー内の協力マルチプレイ）
+- **開発環境**：Claude Code ＋ Rojo ＋ Roblox Studio（Luau）
+- **アートスタイル**：**64×64px ドット絵（ピクセルアート）で世界観を統一**
+- **版**：v1.1（2026-12-02 ドット絵64px統一を反映）
+
+> **Claude Code へ**：この文書が唯一の正（Single Source of Truth）。数値は「初期値」であり、すべて `Config/` 配下のマスタデータに置き、ロジックへ直書きしないこと。仕様にない判断が必要な場合は、勝手に決めずに `SPEC.md` の「未決事項」に追記して確認を求めること。
+
+---
+
+## 0. 用語
+
+| 用語 | 意味 |
+|---|---|
+| テイマー / マイキャラ | プレイヤー本人の2Dアバター |
+| モンスター | 手懐けて編成する仲間。敵としても出現 |
+| 街（Town） | ログイン直後の拠点画面。7施設を持つ |
+| ルーム | ダンジョン挑戦用の待機部屋。1〜4人 |
+| ウェーブ | ダンジョン内の戦闘単位。1試合 = 5ウェーブ |
+| 手懐け | 戦闘中に餌を投げてモンスターを仲間にする行為 |
+| フィーバー | ルーム共有ゲージ100%で発動する20秒の強化状態 |
+| ドット / px | 素材上の1ピクセル（画面上ではN倍に拡大表示） |
+
+---
+
+## 1. ゲームコンセプト・基本方針
+
+- **ジャンル**：2D協力型・放置＆半自動バトルRPG（テイマー＆モンスター育成）
+- **ターゲット**：老若男女が直感的に遊べる、明るく親しみやすい王道ファンタジー
+- **コア体験ループ**
+  1. 2Dのマイキャラ（着せ替え・髪型・顔パーツ自由変更）を作成・育成する
+  2. 街の施設で準備（装備・餌購入・アップグレード・融合）を整える
+  3. 5つのダンジョンでルームを作成／参加し、他プレイヤーと協力して3〜10分の短時間バトルに挑む
+  4. 戦闘中に「餌」でモンスターを手懐け、「融合」でさらに強力な幻獣へ進化させる
+  5. 街へ戻り、強化して次の難易度へ
+- **技術的鉄則**
+  - 3D空間・物理演算・地形には依存しない。**全画面・UI・キャラ・バトル演出を `ScreenGui` 配下の 2D（`Frame` / `ImageLabel` / `TextLabel` / `TextButton`）で構築**する。
+  - **マスタデータ（設定値）とロジックを完全分離**。モンスター・装備・衣装・ダンジョンはデータ追加だけで増やせること。
+  - **サーバー権威**：通貨・経験値・ドロップ・手懐け判定・ダメージ計算はすべてサーバーで行う。クライアントは入力送信と表示のみ。
+  - ドット絵は**ぼかさない**：すべての `ImageLabel` に `ResampleMode = Enum.ResamplerMode.Pixelated` を設定する。
+
+---
+
+## 2. アートディレクション：64×64px ドット絵統一規格
+
+> 参考品質：ユーザー指定の note 記事（https://note.com/nine_castle/n/n235f9d83ccc8 ）。※この開発環境からは記事を取得できなかったため、記事の要点（色数・頭身・陰影ルール等）が分かり次第、本章に追記して優先すること。
+
+### 2.1 基本規格
+
+| 項目 | 規格 |
+|---|---|
+| キャラ・雑魚モンスター | **64×64px** キャンバス |
+| ボスモンスター | **128×128px**（ドット密度はキャラと同じ。単に大きく描く） |
+| アイテム・UIアイコン | **32×32px** |
+| エフェクト | 64×64px／コマ（横並びスプライトシート） |
+| 背景（街・ダンジョン） | **480×270px**（16:9。×4で1920×1080） |
+| 論理解像度 | **480×270**。画面サイズに合わせて整数倍（×2/×3/×4）で拡大。整数倍に収まらない端末（スマホ横持ち等）は小数倍＋Pixelatedを許容し、余白はレターボックス |
+| 頭身 | **約2.5頭身**（頭21px／全高50px） |
+| 輪郭線 | **1px**。純黒ではなく「その部位の最暗色」の濃い色（髪なら濃い茶、肌なら濃い赤茶）。外周のみ太く見せたい場合も1pxを守る |
+| 陰影 | 1素材につき **ベース／影／ハイライトの3階調（最大4階調）**。光源は**左上固定** |
+| アンチエイリアス | 禁止（中間色のぼかしを入れない）。手作業の「ドットAA」は最小限のみ可 |
+| ディザリング | 原則禁止（背景の空・グラデーションのみ可） |
+| パレット | **全素材共通のマスターパレット（32色）を1つ固定**。Lospec等の公開パレットから1つ選ぶか自作し、`assets/palette/master32.png` に保存。生成後の素材は必ずこのパレットに減色する |
+| 透過用背景色 | **マゼンタ `#FF00FF` 単色**（白い服・白い肌を使うため白背景は禁止） |
+| 染色パーツ | 髪・肌・一部衣装は**グレースケール（白〜明るいグレー4階調）**で描き、Robloxの `ImageColor3` で乗算着色する |
+
+### 2.2 64×64 キャラクター テンプレート（全パーツ共通座標）
+
+すべてのアバターパーツは**64×64の同一キャンバス上の絶対位置**に描く（パーツごとにトリミングしない）。これにより重ねるだけで1pxもズレない。座標は左上原点、`x` 右、`y` 下。
+
+```
+y= 0 ┌──────────────────────────────┐
+     │      (帽子・髪のはみ出し領域)       │  y 4〜10
+y=11 │        ┌────────┐            │
+     │        │  HEAD   │ 24×21       │  x20〜43, y11〜31
+y=31 │        └──┬─────┘  ← 首ピボット (32,31)
+     │   ┌─┐┌────┴────┐┌─┐          │
+     │   │A││  TORSO   ││A│  胴 16×14 │  x24〜39, y31〜44
+     │   │R││          ││R│  腕 6×13  │  画面左腕 x18〜23 / 右腕 x40〜45
+     │   │M│└──┬──┬───┘│M│          │  肩ピボット (21,32) / (42,32)
+y=45 │   └─┘   │L │L │   └─┘         │  股ピボット (28,45) / (36,45)
+     │         │E │E │  脚 7×16      │  画面左脚 x25〜31 / 右脚 x33〜39
+y=60 │         └──┘└──┘  ← 足裏ライン y=60 │
+y=63 └──────────────────────────────┘
+```
+
+| 部位 | 領域（x, y） | ピボット | 回転 |
+|---|---|---|---|
+| Head（頭） | x20–43, y11–31 | (32,31) 首 | ±8°（うなずき・ボブのみ） |
+| Torso（胴） | x24–39, y31–44 | (32,44) | ±5° |
+| ArmL（画面左の腕） | x18–23, y32–44 | (21,32) 肩 | ±45° |
+| ArmR（画面右の腕） | x40–45, y32–44 | (42,32) 肩 | ±45° |
+| LegL（画面左の脚） | x25–31, y45–60 | (28,45) 股 | ±25° |
+| LegR（画面右の脚） | x33–39, y45–60 | (36,45) 股 | ±25° |
+
+- 左右の腕・脚は**片側だけ描き、ツールで左右反転コピーを自動生成**する（ランタイムでの反転に依存しない）。
+- ピボットを中心に回転させる計算（Robloxの `Rotation` は要素の中心で回るため補正する）：
+  - 画像中心 `C=(32,32)`、ピボット `P`、角度 `θ` のとき、表示位置 = `P + R(θ)·(C − P)`（いずれも素材px × 表示倍率）。`Avatar2D` モジュールに実装する。
+- ドット絵は非90°回転でギザつくため、**回転角は上表の範囲に制限**。より滑らかにしたい場合は Phase 4 で「RotSprite方式の事前回転コマ」を書き出して差し替える。
+
+### 2.3 描画レイヤー（ZIndex）
+
+| ZIndex | レイヤー | 変更施設 | 染色 |
+|---|---|---|---|
+| 1 | Cape（マント） | 服屋 | 一部可 |
+| 2 | HairBack（後ろ髪・ツインテール等） | 美容院 | 髪色 |
+| 3 | LegL / LegR（素体の脚） | — | 肌色 |
+| 4 | Bottom（ズボン・靴：脚ごとに分割） | 服屋 | 一部可 |
+| 5 | Torso（素体の胴） | — | 肌色 |
+| 6 | Top（上着：胴部分） | 服屋 | 一部可 |
+| 7 | ArmL / ArmR（素体の腕） | — | 肌色 |
+| 8 | Sleeve（上着の袖：腕ごとに分割） | 服屋 | 一部可 |
+| 9 | Head（素体の頭） | — | 肌色 |
+| 10 | Face（目・眉・口） | 整形外科 | 瞳色のみ可 |
+| 11 | HairFront（前髪） | 美容院 | 髪色 |
+| 12 | Hat（帽子・王冠） | 服屋 | 固定 |
+| 13 | Weapon（武器：腕に追従） | 装備ショップ | 固定 |
+
+- 見た目パーツ（服・髪・顔）は**おしゃれ専用でステータスに影響しない**。装備（武器・防具・アクセ）のステータスは見た目と分離する（武器のみ見た目表示あり）。
+- 頭グループ（Head / Face / HairFront / HairBack / Hat）は一緒に動く。
+
+### 2.4 モンスター規格
+
+- 雑魚：64×64、足裏ライン y=60、中心 x=32。ボス：128×128、足裏ライン y=124。
+- モンスターはパーツ分割しない**1枚絵**。動きはコード（2.5）＋必要に応じスプライトシート。
+- 色違い（レア個体・属性違い）は**パレットスワップ**（ツールで別色PNGを書き出す）で作る。`ImageColor3` 乗算はモンスターには使わない（ドットの色味が濁るため）。
+
+### 2.5 アニメーション方針（2段階）
+
+**Step 1（必須・全キャラ）：コード駆動アニメ**（`TweenService` / `RunService.Heartbeat`）
+
+| モーション | 内容 | 初期値 |
+|---|---|---|
+| Idle（呼吸） | 頭グループを1px上下 | 0.6秒周期 |
+| Walk（歩行） | 脚を ±20° 交互、腕を逆位相 ±15°、全体を1〜2px上下 | 0.4秒/1歩 |
+| Hop（モンスター移動） | 全体を4px跳ねる＋ ±6°傾き | 0.3秒周期 |
+| Attack（攻撃） | ターゲット方向へ8px突進→武器腕を −45°→0° 振り抜き→戻る | 0.35秒 |
+| Hurt（被弾） | 白フラッシュ1コマ（`ImageColor3`を白に0.05秒）＋2px後退 | 0.15秒 |
+| Down（戦闘不能） | 90°傾けてフェードアウト | 0.5秒 |
+
+- 位置の移動量は**素材px単位（=表示倍率の整数倍）でスナップ**し、サブピクセルのにじみを防ぐ。
+
+**Step 2（任意・主役/ボス/看板衣装のみ）：スプライトシート**
+
+- 横一列に並べる。1コマ64×64（ボスは128×128）。`ImageRectOffset` / `ImageRectSize` で切替。
+- 推奨コマ数：Idle 2〜4、Walk 4、Attack 3〜4、Hurt 1、Skill 4〜6。再生 8〜12fps。
+
+### 2.6 演出（ドット絵に合わせた「ド派手」技演出）
+
+| 演出 | 実装 | 備考 |
+|---|---|---|
+| 画面シェイク | バトルルートFrameを ±2〜4素材px で0.2秒振動 | 整数pxで揺らす |
+| ヒットストップ＋フラッシュ | 0.05秒停止＋全画面を白／属性色で1コマ点滅 | 大技・フィーバー時のみ |
+| 放射パーティクル | **角丸なしの正方形Frame**（2×2〜4×4素材px）を20〜30個、四方へ飛ばしてフェード | ドット感維持のため `UICorner` / `UIGradient` は使わない |
+| ダメージ数値 | ピクセルフォント（`Enum.Font.Arcade` 等）。通常=白・小、クリティカル/スキル=金色・大＋1px縁取り（`UIStroke`）、ポンと跳ねて消える | 例：`999,999!!` |
+| スキルカットイン | 画面横からマイキャラ（拡大表示）＋技名帯がスライドイン（0.3秒）→技発動 | 例：『紅蓮・爆炎連撃！』 |
+| フィーバー | 背景を属性色に点滅＋画面端に光のライン | 20秒間 |
+
+---
+
+## 3. マイキャラクター（2Dアバター＆おしゃれ）
+
+- 常に表示：街では中央、ルームではパーティ欄、バトルでは自陣。
+- いつでも見た目変更可（服屋・美容院・整形外科）。戦闘中は変更不可。
+- 初期解放：素体1／顔3／髪3（全色）／衣装は「見習いテイマー服」のみ。
+- 髪色・肌色・染色衣装色は**プリセットパレット（各12色）から選択**（フリーカラーは不可：ドット絵の世界観を守るため）。
+
+---
+
+## 4. プレイヤー育成・クラス・ステータス
+
+### 4.1 プレイヤーレベル
+
+- 経験値獲得源：ダンジョンクリア、モンスター討伐、手懐け成功、融合実行
+- **必要EXP**：`ExpToNext(L) = floor(50 × L^1.6)`、レベル上限 100
+- **基礎ステータス**
+  - `HP = 100 + 20 × (L − 1)`
+  - `ATK = 10 + 2 × (L − 1)`
+  - `Crit率 = 5% + 0.1% × (L − 1)`（上限 30%）、`Critダメージ倍率 = 1.5`
+  - `コイン倍率 = 1 + 0.005 × (L − 1)`、`手懐け補正 = 1 + 0.002 × (L − 1)`
+
+### 4.2 クラス
+
+街（または待機中のルーム）でいつでも無料で変更可。**戦闘中は変更不可**。
+
+| ClassId | 名称 | 役割 | 出撃モンスター補正 | テイマー自身の特性 |
+|---|---|---|---|---|
+| `BeastTamer` | ビーストテイマー | 攻撃・手懐け | 攻撃力 +30%、クリダメ +25% | 手懐け成功率 +10% |
+| `Guardian` | ガーディアン | 耐久・防衛 | 最大HP +40%、被ダメ軽減 +30% | 味方全体の被ダメ軽減 +10% |
+| `Summoner` | サモナー | 手数・スキル | 攻撃速度 +25%、スキル威力 +30% | 必殺ゲージ上昇 +15% |
+| `Alchemist` | アルケミスト | 支援・報酬 | 全ステータス +10%、属性有利倍率 +20% | ドロップ率・獲得コイン +20% |
+
+- 補正は `Config/Classes.luau` に定義し、`StatCalculator` が乗算で適用する。
+
+---
+
+## 5. モンスター（属性・レアリティ・手懐け・編成・融合）
+
+### 5.1 属性
+
+- `Fire` / `Water` / `Grass` / `Light` / `Dark`
+- 三すくみ：火 → 草 → 水 → 火（矢印の先に有利）。光 ⇄ 闇は互いに有利。
+- **属性倍率**：有利 ×1.5、不利 ×0.75、その他 ×1.0（アルケミスト時の有利倍率は ×1.5 × 1.2 = ×1.8）
+
+### 5.2 レアリティ
+
+| Rarity | 基礎ステ倍率 | 手懐け基礎率 | 初期ランク上限 |
+|---|---|---|---|
+| Common | 1.0 | 40% | ★3 |
+| Rare | 1.3 | 25% | ★4 |
+| Epic | 1.7 | 12% | ★5 |
+| Legendary | 2.2 | 5% | ★5 |
+| Mythic | 3.0 | 2% | ★5 |
+
+### 5.3 モンスターステータス
+
+```
+Stat = BaseStat(マスタ) × RarityMult × (1 + 0.08 × (Lv − 1)) × (1 + 0.15 × (Rank − 1)) × ClassMod
+レベル上限 = 10 + 10 × Rank（★1=20 … ★5=60）
+```
+
+### 5.4 編成
+
+- 初期3枠 → アップグレードで4枠 → 5枠。
+- モンスターBOX 初期30体、アップグレードで拡張（+10/段階、最大150）。
+
+### 5.5 手懐け（餌）
+
+- **発生条件**：①手懐け可能な敵のHPが30%以下になった時、②レア個体（光る・色違い）出現時、③ボス撃破後の「残り火」個体（ボスの子供版、Rare以上）。
+- **捕獲チャンス**：12秒間。ターゲットは戦闘から離脱（攻撃されない）。
+- 各プレイヤーは1チャンスにつき最大3回まで餌を投げられる。判定は**プレイヤーごとに独立**（成功したプレイヤー全員がその個体を獲得。奪い合いなし）。
+- **成功率**
+
+```
+成功率 = 手懐け基礎率(レアリティ)
+       × 餌倍率
+       × (1 + 0.5 × (1 − 残りHP割合))
+       × クラス補正 × レベル補正
+       × 難易度補正(Normal 1.0 / Hard 1.2)
+       + 仲間の投擲ボーナス（他メンバーが投げるたび +5%、最大 +20%）
+上限 95%
+```
+
+| BaitId | 名称 | 倍率 | 対象 |
+|---|---|---|---|
+| `NormalBait` | 通常の木の実 | ×1.0 | Common〜Rare（それ以上には無効） |
+| `GoodBait` | 上質な霜降り肉 | ×1.5 | Common〜Epic |
+| `SuperBait` | 黄金の秘薬 | ×2.5 | 全レアリティ |
+| `FireBait` 等（属性ごと5種） | 属性の結晶エサ | 一致属性 ×2.0 / 不一致 ×1.0 | Common〜Legendary |
+
+- 手懐けた個体はリザルトで確定し BOX に入る。BOX満杯時は「受け取り待ち」に最大20体まで保留。
+
+### 5.6 融合
+
+| 種類 | 素材 | コスト | 結果 |
+|---|---|---|---|
+| 同種ランクアップ（限界突破） | 同じ `MonsterId` を ★n→★n+1 で **n体**（★1→★2は1体、★2→★3は2体…） | `100 × n²` コイン | ランク+1、レベル上限+10。素材のレベルの20%を経験値として継承 |
+| 特殊レシピ融合（新種誕生） | `Config/FusionRecipes.luau` の組み合わせ（2体） | レシピごと | 上位レアリティの新モンスター（★1・Lv1）。図鑑登録 |
+
+- 成功率は初期実装では **100%**（子どもでも損をしない設計）。**10%で「大成功」**（ランク+1おまけ）。成功率は Config で変更可能にしておく。
+- 融合前にプレビュー（融合後ステータス・見た目・必要コイン・大成功率）を表示。
+- 編成中・お気に入りロック中のモンスターは素材にできない。
+
+---
+
+## 6. 街（Town）と7施設
+
+ログイン時は必ず街から開始。背景（480×270）上に施設アイコンボタンを配置し、押すとモーダルウィンドウを開く。
+
+| # | 施設 | 主な機能 |
+|---|---|---|
+| ① | アップグレード | 基礎攻撃力／放置効率（オフライン上限時間・獲得率）／編成枠（3→4→5）／BOX拡張 |
+| ② | 餌のショップ | 1個・10個まとめ買い。ダンジョン進行度で上位餌が並ぶ |
+| ③ | 装備ショップ | 武器・防具・アクセの購入と強化（+1〜+10）。テイマー戦闘力＋モンスター指揮ボーナスに加算 |
+| ④ | 服屋 | 衣装・マント・帽子の購入と着せ替え。試着プレビュー。購入品はクローゼットに保存 |
+| ⑤ | 美容院 | 髪型（前髪＋後ろ髪セット）と髪色（プリセット12色） |
+| ⑥ | 整形外科 | 顔パーツ（目・眉・口）と瞳色。肌色もここで変更 |
+| ⑦ | 融合 | 5.6の融合UI |
+| ＋ | ダンジョン入口 | 7章のルーム一覧・作成 |
+| ＋ | 図鑑・ステータス | 図鑑、クラス変更、編成 |
+
+### 6.1 オフライン（放置）報酬
+
+```
+放置時間 = min(現在時刻 − LastLogoutTime, 上限時間)
+上限時間 = 2時間 + 1時間 × (IdleEfficiencyLv − 1)（最大12時間）
+獲得コイン = 放置分数 × (5 + 2 × 最高クリアステージ合計) × (1 + 0.1 × (IdleEfficiencyLv − 1))
+```
+
+- ログイン時に受け取りポップアップを表示。
+
+---
+
+## 7. ダンジョン＆協力マルチルーム
+
+### 7.1 5つのダンジョン
+
+| DungeonId | 名称 | 主属性 | 雑魚（手懐け可） | ボス | 主なドロップ |
+|---|---|---|---|---|---|
+| `Grassland` | 始まりの緑風草原 | 草 | リーフスライム | エルダー・トレント | 基本餌、入門装備素材 |
+| `Volcano` | 灼熱の溶岩洞窟 | 火 | プチフレイムウルフ | マグマ・イフリート | 武器強化素材 |
+| `AbyssTemple` | 深海の珊瑚神殿 | 水 | バブルタートル | リヴァイアサン・ドラゴン | 防具素材 |
+| `SkyRuins` | 雷鳴の天空遺跡 | 光 | スターグリフォン雛 | セラフィム・ガーディアン | 融合レシピ素材 |
+| `DemonCitadel` | 終焉の魔王城 | 闇（全属性混在） | シャドウインプ | 終焉の魔王バハムート | Mythic・最上位装備素材 |
+
+- 解放条件：前のダンジョンの Stage 5 をクリア（Grassland は最初から）。
+- 各ダンジョン Stage 1〜10。Stage n をクリアすると n+1 が解放。
+- 敵ステータス倍率：`1 + 0.25 × (Stage − 1)`、ダンジョン倍率 `1 / 2 / 4 / 8 / 16`。
+
+### 7.2 ルーム作成（ホスト設定）
+
+| 項目 | 選択肢 |
+|---|---|
+| ダンジョン | 5種から1つ（解放済みのみ） |
+| 難易度 | `Normal` / `Hard`（Hard：敵HP×2.5・攻撃×1.8、レア素材ドロップ×1.5、手懐け補正×1.2、レア個体出現率×2） |
+| ステージ | Stage 1〜10（ホストの解放済みまで） |
+| 最大人数 | 1〜4人（Config で最大6人まで拡張可） |
+| 公開設定 | 公開 / フレンドのみ |
+
+- **ルームの範囲**：初期実装では**同一サーバー内**でルームを管理する（ロビー兼バトルサーバー）。サーバーをまたぐマッチング（`MemoryStoreService` ＋ `TeleportService:ReserveServer`）は将来拡張。
+- 参加者はステージ未解放でも参加可（ホストの設定で遊べる。クリアしても本人の解放はそのステージまで）。
+- 全員「準備完了」でホストが開始。ホストが抜けたら次に古い参加者がホストに昇格。
+- 戦闘中の途中参加は不可。途中退出者には進行度に応じた報酬（7.4と同じ計算）を付与。
+
+### 7.3 戦闘進行（1試合 3〜5分標準・最長10分）
+
+| ウェーブ | 内容 | 目安 |
+|---|---|---|
+| Wave 1〜4 | 雑魚の群れ（3〜6体）。途中で手懐けチャンス | 各30〜60秒 |
+| Wave 5 | ボス（＋取り巻き） | 60〜120秒 |
+
+- **制限時間 600秒**をサーバーで管理（クライアントは表示のみ）。
+- ウェーブごとに背景の色調・BGMを切り替えて「奥へ進む感」を出す。
+- **ボスギミック**
+  - **大技チャージ**：HP 70%/40%/15% で5秒チャージ。チャージ中に一定ダメージ（ボス最大HPの5% × 人数）を与えると**ブレイク**。
+  - **ブレイク**：8秒間 被ダメ×2・行動停止。
+  - ブレイク失敗時：全体大ダメージ（ガーディアンのバリアで軽減可）。
+  - **属性バリア**（Stage 6以上）：特定属性以外のダメージ×0.5。弱点属性で攻撃すると割れる。
+
+### 7.4 バトル中のアクション
+
+| アクション | 内容 | 初期値 |
+|---|---|---|
+| 半自動バトル | テイマーと編成モンスターが自動で通常攻撃・スキル | 攻撃間隔 1.0秒（攻撃速度で短縮） |
+| タップ応援攻撃 | 画面タップで追加ダメージ＋必殺ゲージ加速 | 1タップ = ATK×0.3。サーバー集計は**毎秒10回まで** |
+| 必殺技 | 必殺ゲージ100%でボタン解放。カットイン演出 | ゲージ：自動攻撃+2、タップ+0.5、被弾+1 |
+| 餌投げ | 捕獲チャンス中に餌トレイから選択して投げる | 5.5参照 |
+| 協力フィーバー | 共有ゲージ100%で全員に20秒の強化 | 攻撃力×3、ドロップ率×2、スキルCT −50%。フィーバー中はゲージ増加なし |
+
+- 共有ゲージ増加：自動攻撃+0.3、スキル+3、タップ+0.1、ブレイク成功+15（人数で割って調整：`× 2 / (人数 + 1)`）。
+
+### 7.5 ダメージ計算
+
+```
+与ダメージ = ATK × スキル倍率 × 属性倍率 × クリ倍率 × フィーバー倍率 × 乱数(0.95〜1.05)
+被ダメージ = 与ダメージ × 100 / (100 + DEF) × (1 − 被ダメ軽減合計)   ※軽減合計は最大 60%
+```
+
+- テイマー本人もHPを持ち、戦闘不能になると10秒後に自動復活（HP50%）。全員同時に倒れたら敗北（進行度報酬で終了）。
+
+### 7.6 決着とリザルト
+
+- **クリア**：Wave 5 のボス撃破。満額報酬＋クリアボーナス。
+- **タイムアップ／全滅**：`進行度 = (クリア済みウェーブ数 + 現ウェーブ敵HP削り割合) / 5`。報酬 × 進行度。**手懐けたモンスターは必ず持ち帰れる**。
+- リザルト表示：クリアタイム、各プレイヤーの貢献度（与ダメ・支援回数・ブレイク回数）、獲得コイン、獲得EXP、ドロップ、手懐けたモンスター一覧。
+- ボタン：「街へ戻る」／「同じメンバーで再戦」（全員が押すと同じ設定で再開）。
+
+---
+
+## 8. セーブデータ（DataStore）
+
+- `DataStoreService` の1キー（`Player_<UserId>`）に保存。`UpdateAsync` ＋ セッションロック（`SessionLock = { JobId, Time }`）で多重ログインの上書きを防ぐ。
+- 保存タイミング：60秒ごとの自動保存、施設での購入・融合直後、退出時（`PlayerRemoving`）、`game:BindToClose`。
+- 失敗時は指数バックオフで最大5回リトライ。
+- `SchemaVersion` を持ち、`Migrations.luau` で旧データを変換する。
+
+```lua
+PlayerDataSchema = {
+    SchemaVersion = 1,
+
+    -- 基本・育成
+    Level = 1,
+    Exp = 0,
+    Coins = 100,
+    Gems = 0,
+    CurrentClass = "BeastTamer", -- "BeastTamer" | "Guardian" | "Summoner" | "Alchemist"
+
+    -- 2Dアバター（おしゃれ専用・ステータス影響なし）
+    Avatar = {
+        SkinColor = "Skin_03",     -- プリセットID（Config/Palettes.luau）
+        HairStyle = "Hair_Short",  -- 前髪＋後ろ髪のセットID
+        HairColor = "HairCol_02",
+        FaceStyle = "Face_Cheerful",
+        EyeColor = "EyeCol_01",
+        Top = "Outfit_Apprentice",   -- Top + Sleeve を含む
+        Bottom = "Outfit_Apprentice",
+        OutfitTint = "Tint_None",
+        Cape = "None",
+        Hat = "None",
+        UnlockedCosmetics = { "Hair_Short", "Hair_Spiky", "Hair_Twin",
+                              "Face_Cheerful", "Face_Cool", "Face_Smile",
+                              "Outfit_Apprentice" },
+    },
+
+    -- 装備
+    Equipment = {
+        Weapon = "W_WoodenSword",
+        Armor = "A_ClothTunic",
+        Accessory = "None",
+        Inventory = {
+            -- { UID = "uuid", ItemId = "W_WoodenSword", Plus = 0 }
+        },
+    },
+
+    Upgrades = {
+        BaseAttackLv = 1,
+        IdleEfficiencyLv = 1,
+        PartySlotCount = 3, -- 最大 5
+        BoxCapacity = 30,   -- 最大 150
+    },
+
+    Items = {
+        Baits = { NormalBait = 5, GoodBait = 0, SuperBait = 0,
+                  FireBait = 0, WaterBait = 0, GrassBait = 0, LightBait = 0, DarkBait = 0 },
+        Materials = {}, -- { [MaterialId] = 個数 }
+    },
+
+    Monsters = {
+        -- { UID = "uuid", MonsterId = "M_LeafSlime", Level = 1, Exp = 0, Rank = 1,
+        --   Variant = "Normal" | "Shiny", Locked = false }
+    },
+    PendingMonsters = {},     -- BOX満杯時の受け取り待ち（最大20）
+    EquippedMonsterUIDs = {}, -- 最大 PartySlotCount
+    MonsterDex = {},          -- { [MonsterId] = true }
+
+    UnlockedStages = {
+        Grassland = 1, Volcano = 0, AbyssTemple = 0, SkyRuins = 0, DemonCitadel = 0,
+    }, -- 0 = ダンジョン未解放
+    UnlockedStagesHard = {
+        Grassland = 0, Volcano = 0, AbyssTemple = 0, SkyRuins = 0, DemonCitadel = 0,
+    },
+
+    Stats = { TotalClears = 0, TotalTamed = 0, TotalFusions = 0 },
+    LastLogoutTime = 0, -- os.time()
+}
+```
+
+> 旧版からの変更点：ダンジョンの初期値を「Grasslandのみ解放」に修正、Hard進行度・保留BOX・バージョン番号・セッションロックを追加。`Avatar` を64pxレイヤー構造（前髪/後ろ髪・上下衣装・マント）に合わせて再定義。
+
+---
+
+## 9. 技術構成（Rojo）
+
+```
+mythic-tamer-raid/
+├─ SPEC.md                      ← 本書
+├─ CLAUDE.md                    ← AI向け開発ルール（Phase 1開始時に作成）
+├─ default.project.json
+├─ src/
+│  ├─ shared/                   → ReplicatedStorage.Shared
+│  │  ├─ Config/                  マスタデータ（数値はすべてここ）
+│  │  │  ├─ Classes.luau  Monsters.luau  Elements.luau  Rarities.luau
+│  │  │  ├─ Baits.luau  Equipment.luau  Cosmetics.luau  Palettes.luau
+│  │  │  ├─ Dungeons.luau  Waves.luau  FusionRecipes.luau  Upgrades.luau
+│  │  │  ├─ Balance.luau            （EXP曲線・倍率・タイマー等の共通定数）
+│  │  │  └─ AssetIds.luau           （rbxassetid とアトラス座標の対応表）
+│  │  ├─ Formulas.luau             （ダメージ・手懐け率・EXP等の純関数）
+│  │  ├─ StatCalculator.luau
+│  │  ├─ PixelTemplate.luau        （2.2 の座標・ピボット定義）
+│  │  └─ Remotes.luau              （RemoteEvent/Function 名の一元定義）
+│  ├─ server/                   → ServerScriptService.Server
+│  │  ├─ Services/
+│  │  │  ├─ PlayerDataService.luau   Migrations.luau
+│  │  │  ├─ ShopService.luau  UpgradeService.luau  CosmeticService.luau
+│  │  │  ├─ ClassService.luau  MonsterService.luau  FusionService.luau
+│  │  │  ├─ RoomService.luau          （ルーム作成・参加・準備・開始）
+│  │  │  ├─ BattleService.luau        （ウェーブ・タイマー・AI・ダメージ）
+│  │  │  ├─ TamingService.luau  FeverService.luau  RewardService.luau
+│  │  │  └─ RateLimiter.luau
+│  │  └─ init.server.luau
+│  └─ client/                   → StarterPlayer.StarterPlayerScripts.Client
+│     ├─ UI/
+│     │  ├─ PixelScreen.luau          （論理解像度480×270と整数倍スケール）
+│     │  ├─ Avatar2D.luau             （レイヤー描画・ピボット回転・コード駆動アニメ）
+│     │  ├─ Town/  Facilities/  Rooms/  Battle/  Result/
+│     │  └─ Fx/ （Shake, Flash, Particles, DamagePopup, CutIn）
+│     └─ init.client.luau
+├─ assets/
+│  ├─ palette/master32.png
+│  ├─ raw/          ← AI生成の元画像
+│  ├─ pixel/        ← 64px化・減色・透過済みPNG
+│  └─ atlas/        ← アップロード用アトラス（512×512）
+└─ tools/
+   ├─ pixelize.py   ← 縮小・減色・マゼンタ透過・左右反転コピー
+   └─ pack_atlas.py ← アトラス化＋ AssetIds.luau 用座標出力
+```
+
+- **Remote通信規約**：クライアント→サーバーは「意図」だけ送る（例：`BuyBait(baitId, count)`、`ThrowBait(targetId, baitId)`、`Tap()`）。サーバーは引数を型・範囲・所持数・状態で必ず検証し、`RateLimiter` で連打を制限する。
+- **アセット**：64pxパーツを **512×512アトラス（8×8=64セル）** にまとめてアップロードし、`ImageRectOffset` / `ImageRectSize` で切り出す。アップロード枚数を大幅に減らせる。
+- 画像が未用意の間は `AssetIds` が空のとき**プレースホルダー（単色の四角＋ID文字）**を表示し、ロジック開発を止めない。
+
+---
+
+## 10. 素材制作パイプライン（64pxドット絵）
+
+AIはそのままでは「ドット風だがグリッドが揃っていない絵」を出しやすい。**生成 → 機械的に64px化 → 減色 → 手直し** の順で品質を揃える。
+
+1. **生成**：AI（Gemini / ChatGPT 等）で 1024×1024 で生成（=1ドットが16×16pxのブロックになる想定）。背景はマゼンタ。
+2. **アバター素材は必ず素体を参照（Image-to-Image）**し、「素体に着せた状態の全身」を生成する（パーツ単体で生成しない）。位置が一致する。
+3. **`tools/pixelize.py`**（Claude Code に作成させる）
+   - 最近傍法（Nearest）で 64×64（ボス128×128、アイコン32×32）に縮小
+   - `master32.png` のパレットに減色（ディザなし）
+   - マゼンタ `#FF00FF`（±許容値）を透明化
+   - 足裏ライン・中心に合わせて位置補正
+   - アバター素材は **2.2 の領域マスクで部位ごとに切り分け**（Head/Torso/ArmL/LegL…、衣装は Top/Sleeve/Bottom、髪は HairFront/HairBack）、左右反転コピーを自動生成
+4. **手直し**：Aseprite / LibreSprite / Pixelorama などで、輪郭の途切れ・孤立ドット・左右非対称を修正。
+5. **`tools/pack_atlas.py`** で 512×512 アトラスに配置し、セル座標の一覧を出力。
+6. **アップロード**：Roblox Studio の アセットマネージャー（Asset Manager）で一括アップロード → 発行された `rbxassetid://` を `AssetIds.luau` に記入。
+
+### 10.1 共通固定プロンプト（全素材の末尾に付ける）
+
+```
+64x64 pixel art game sprite, 16-bit era fantasy JRPG style, cute chibi proportions (about 2.5 heads tall),
+clean 1-pixel dark colored outline, limited palette, flat cel shading with 3 tones per material,
+light source from the top left, no anti-aliasing, no blur, no gradients, no dithering,
+every pixel aligned to a strict grid where one pixel is a 16x16 block on a 1024x1024 canvas,
+front facing symmetrical view, centered, feet touching the same baseline near the bottom,
+isolated on solid flat magenta background #FF00FF, no ground shadow, no text, no border
+```
+
+### 10.2 共通ネガティブプロンプト
+
+```
+3d render, realistic, painterly, smooth shading, gradient, blur, anti-aliasing, soft edges,
+high resolution detail, noise, jpeg artifacts, background scenery, floor shadow, cropped,
+multiple characters, text, watermark, signature, frame, white background
+```
+
+---
+
+## 11. 素材リストと個別プロンプト（初期最小セット）
+
+### カテゴリA：マイキャラ（素体参照で生成 → ツールで部位分割）
+
+**生成ルール**：A-01 を最初に作って保存。A-02以降は**必ず A-01 を参照画像に添付**し、「素体と同じポーズ・同じ位置・同じ大きさ」で生成する。
+
+| ID | 種別 | 内容 | 染色 | 個別プロンプト（＋共通固定プロンプト） |
+|---|---|---|---|---|
+| A-01 | 素体 | 男女兼用マネキン（頭・胴・両腕・両脚） | 肌色 | `gender-neutral chibi base mannequin, bald round head with small ears, completely blank face with no eyes and no mouth, wearing a plain light gray sleeveless tank top and light gray shorts, arms hanging straight down slightly apart from the torso with a clear 1-pixel gap between arm and body, legs slightly apart with a gap between them, skin in light neutral gray tones for color tinting` |
+| A-02 | 顔 | 元気な瞳 | 瞳色 | `the same mannequin as the reference image, add ONLY large cheerful eyes, eyebrows and a happy open mouth on the blank face, keep everything else exactly the same` |
+| A-03 | 顔 | クールな瞳 | 瞳色 | `the same mannequin as the reference image, add ONLY sharp cool eyes, angled eyebrows and a small smirk, keep everything else exactly the same` |
+| A-04 | 顔 | にっこり笑顔 | 瞳色 | `the same mannequin as the reference image, add ONLY happy closed curved eyes, gentle eyebrows and a cute cat-like smile, keep everything else exactly the same` |
+| A-05 | 髪 | ショート | 髪色 | `the same mannequin as the reference image wearing ONLY a neat short fluffy hairstyle, hair in light gray grayscale tones for color tinting, keep body and pose exactly the same` |
+| A-06 | 髪 | ツンツン勇者 | 髪色 | `the same mannequin as the reference image wearing ONLY a spiky energetic hero hairstyle, hair in light gray grayscale tones for color tinting, keep body and pose exactly the same` |
+| A-07 | 髪 | ロング＋ツインテール | 髪色 | `the same mannequin as the reference image wearing ONLY long hair with two side twin tails hanging behind the shoulders, hair in light gray grayscale tones for color tinting, keep body and pose exactly the same` |
+| A-08 | 衣装 | 見習いテイマー服 | 一部 | `the same mannequin as the reference image wearing a cute adventurer tunic vest with short sleeves, belt with pouches, shorts and boots, light gray base with gold trim, keep pose exactly the same` |
+| A-09 | 衣装 | ナイトの軽鎧 | 固定 | `the same mannequin as the reference image wearing shiny silver and royal blue knight armor with shoulder guards and armored boots, keep pose exactly the same` |
+| A-10 | 衣装 | 召喚士のローブ | 固定 | `the same mannequin as the reference image wearing a purple and gold wizard summoner robe with star patterns and wide sleeves, keep pose exactly the same` |
+| A-11 | 衣装 | カジュアルパーカー | 衣装色 | `the same mannequin as the reference image wearing an oversized hoodie with long sleeves, pants and sneakers, light gray tones for color tinting, keep pose exactly the same` |
+| A-12 | 帽子 | 冒険者の羽根帽子 | 固定 | `the same mannequin as the reference image wearing ONLY a fantasy adventurer hat with a feather, keep everything else exactly the same` |
+| A-13 | 帽子 | 王冠 | 固定 | `the same mannequin as the reference image wearing ONLY a small golden crown with red gems, keep everything else exactly the same` |
+| A-14 | マント | 勇者のマント | 一部 | `the same mannequin as the reference image wearing ONLY a red hero cape visible behind the body and below the arms, keep everything else exactly the same` |
+| A-15 | 武器 | 木の剣（手持ち） | 固定 | `the same mannequin as the reference image holding ONLY a simple wooden sword in the screen-right hand pointing down, keep everything else exactly the same` |
+
+- 生成後、`pixelize.py` が **素体（A-01）との差分**から追加パーツだけを抽出し、2.2/2.3 のレイヤーに分割する（例：A-08 → Top / Sleeve / Bottom、A-07 → HairFront / HairBack）。
+
+### カテゴリB：モンスター＆ボス
+
+| ID | 登場・属性 | 名称 | サイズ | 個別プロンプト（＋共通固定プロンプト） |
+|---|---|---|---|---|
+| M-01 | 草原・草・雑魚 | リーフスライム | 64 | `cute round green leaf slime monster with a small sprout on top and big shiny eyes` |
+| M-02 | 草原・草・ボス | エルダー・トレント | 128 | `giant ancient tree spirit boss with glowing green runes, mossy bark armor and a crown of leaves, charming but imposing` |
+| M-03 | 洞窟・火・雑魚 | プチフレイムウルフ | 64 | `cute small red and orange fire wolf pup with a flaming tail and fierce cute eyes` |
+| M-04 | 洞窟・火・ボス | マグマ・イフリート | 128 | `powerful lava golem demon boss made of dark volcanic rock with glowing molten cracks and horns` |
+| M-05 | 神殿・水・雑魚 | バブルタートル | 64 | `cute small blue turtle with a glowing coral shell and floating water bubbles` |
+| M-06 | 神殿・水・ボス | リヴァイアサン・ドラゴン | 128 | `majestic sea serpent dragon boss with sapphire scales, coral fins and an aqua aura` |
+| M-07 | 遺跡・光・雑魚 | スターグリフォン雛 | 64 | `cute small white and gold baby griffin with tiny wings and a sparkling star crest` |
+| M-08 | 遺跡・光・ボス | セラフィム・ガーディアン | 128 | `celestial angel knight boss with six golden wings, white marble armor and a radiant halo` |
+| M-09 | 魔王城・闇・雑魚 | シャドウインプ | 64 | `cute mischievous purple and black bat imp with tiny horns and glowing yellow eyes` |
+| M-10 | 魔王城・闇・ボス | 終焉の魔王バハムート | 128 | `epic dark dragon lord final boss with huge black and crimson wings, a glowing violet core and a crown of horns` |
+| M-11 | 融合限定 | エレメンタル・キメラ（火＋草） | 64 | `fusion chimera beast with a blazing lion mane and emerald dragon wings` |
+| M-12 | 融合限定（最上位） | 神聖幻獣ユニコーン・レクス（光＋水） | 64 | `mythical holy unicorn dragon with a rainbow crystal horn, flowing water mane and golden armor plates` |
+
+- ボスは共通プロンプトの `64x64` を `128x128`、`16x16 block on a 1024x1024 canvas` を `8x8 block on a 1024x1024 canvas` に置き換える。
+- 色違い（Shiny）は `pixelize.py` のパレットスワップで生成（追加生成しない）。
+
+### カテゴリC：アイテム・UI・背景
+
+| ID | 用途 | 名称 | サイズ | 個別プロンプト |
+|---|---|---|---|---|
+| I-01 | 餌 | 通常の木の実 | 32 | `item icon of a red and green fantasy berry with a small leaf` |
+| I-02 | 餌 | 上質な霜降り肉 | 32 | `item icon of a cartoon bone-in roasted meat` |
+| I-03 | 餌 | 黄金の秘薬 | 32 | `item icon of a glowing golden heart-shaped potion bottle with tiny wings` |
+| I-04 | 通貨 | ゴールドコイン | 32 | `item icon of a thick gold coin with a paw print emblem` |
+| I-05 | 通貨 | 幻獣ジェム | 32 | `item icon of a sparkling rainbow magic crystal gem` |
+| I-06 | 装備 | 勇者の剣 | 32 | `item icon of a silver broadsword with a blue and gold hilt, tilted 45 degrees` |
+| I-07 | 装備 | 守護の盾 | 32 | `item icon of a heater shield with gold trim and a crest` |
+| I-08 | 演出 | 斬撃・爆発 | 64×4コマ | `4-frame horizontal sprite sheet of an anime slash and star burst explosion in white and yellow, each frame 64x64` |
+| I-09 | 演出 | 魔法陣 | 64×4コマ | `4-frame horizontal sprite sheet of a rotating cyan magic circle with runes, each frame 64x64` |
+| I-10 | 背景 | 街の広場 | 480×270 | `480x270 pixel art background, cheerful fantasy town square with cobblestone path, wooden shops with colorful awnings, blue sky and fluffy clouds, 16-bit JRPG style, no characters` |
+| I-11〜15 | 背景 | 各ダンジョン | 480×270 | 上記を各ダンジョンの景色に置き換え |
+
+- アイコンは共通プロンプトの `64x64` を `32x32`、`16x16 block` を `32x32 block` に置き換える。
+- 演出（I-08/09）は背景をマゼンタでなく**黒 `#000000`** にし、Roblox側で明るく重ねる。
+- 背景（I-10〜15）は共通プロンプトのキャラ用指定（chibi / front facing / magenta）を外す。
+
+### 11.1 最初のテスト（4枚）
+
+`A-01（素体）` `A-05（ショート髪）` `A-08（見習い服）` `M-01（スライム）` を生成 → `pixelize.py` で64px化 → 重ねて、頭身・位置・輪郭・色味がそろうか確認してから量産する。
+
+---
+
+## 12. 開発フェーズ
+
+| Phase | 内容 | 完了条件 |
+|---|---|---|
+| **1. 基盤・データ・街** | Rojo構成、`PlayerDataService`（ロック・リトライ・移行）、オフライン報酬、`PixelScreen`（480×270整数倍）、街HUDと7施設の空ウィンドウ、`Avatar2D`（プレースホルダーでレイヤー描画＋Idle/Walk） | 再ログインでデータが保持され、街で全施設が開閉でき、マイキャラが呼吸・歩行する |
+| **2. 着せ替え・クラス・ショップ** | 服屋・美容院・整形外科のリアルタイム変更と試着、プリセット染色、クラス切替と `StatCalculator`、アップグレード・餌・装備の購入（サーバー検証） | 見た目変更が保存・反映され、クラスで編成モンスターの表示ステータスが変わる |
+| **3. ルーム＆協力バトル** | ルーム作成／参加／準備／開始、サーバー主導のウェーブ・600秒タイマー、半自動バトル、タップ、必殺技、フィーバー、手懐け、ボスギミック、リザルト・再戦、演出（シェイク・フラッシュ・パーティクル・数値・カットイン） | 2人以上で Grassland Stage 1 を3〜5分でクリアでき、タイムアップ時も進行度報酬で終了する |
+| **4. 融合・図鑑・仕上げ** | 融合UIとロジック、図鑑とコンプリートボーナス、効果音・BGM、ドット素材への差し替え、スプライトシート（主役・ボス）、バランス調整 | 5ダンジョンすべてが遊べ、全素材がドット絵に置き換わっている |
+
+---
+
+## 13. 未決事項（ユーザー確認待ち）
+
+1. 参考 note 記事の具体的な品質基準（色数・頭身・陰影・コマ数など）。記事本文の要点を共有してもらい、2章に反映する。
+2. マスターパレット（32色）の採用元：公開パレットを使うか自作するか。
+3. 課金（Gems / Developer Products）の範囲と、Gemsで買えるもの。
+4. ルームの最大人数を4人で固定するか、6人まで開放するか。
+5. サーバーをまたぐマッチングを入れる時期。
