@@ -18,7 +18,8 @@ COLS = [(728, 938), (1048, 1272)]
 ROWS = [(55, 185), (185, 322), (322, 452), (452, 590), (590, 742)]
 # 見本の頭：幅369px（耳込み）、目の間隔143px → 素体の頭（幅46px）では目の間隔18px
 SCALE = 143 / 17.9
-EYE_MID = (51.8, 35.0)  # 96キャンバス上の両目の中点（右向きにした後）
+O = (12, 28)  # 96px基準の座標を128キャンバスのどこに置くか
+EYE_MID = (51.8 + O[0], 35.0 + O[1])  # 両目の中点（96px基準で (51.8, 35)。右向きにした後）
 
 dist = np.abs(im - SKIN).sum(2)
 lum = im.sum(2)
@@ -59,12 +60,12 @@ for r0, r1 in ROWS:
                 patch[py, px_, 3] = 255
         patch = patch[:, ::-1]
         mx, my = pw - 1 - ex / SCALE, ey / SCALE
-        canvas = np.zeros((96, 96, 4), np.uint8)
+        canvas = np.zeros((128, 128, 4), np.uint8)
         ox, oy = round(EYE_MID[0] - mx), round(EYE_MID[1] - my)
         for py in range(ph):
             for px_ in range(pw):
                 Y, X = oy + py, ox + px_
-                if 0 <= Y < 96 and 0 <= X < 96 and patch[py, px_, 3]:
+                if 0 <= Y < 128 and 0 <= X < 128 and patch[py, px_, 3]:
                     canvas[Y, X] = patch[py, px_]
         Image.fromarray(canvas).save(f'{out}/face_{n:02d}.png')
 print('faces', n)

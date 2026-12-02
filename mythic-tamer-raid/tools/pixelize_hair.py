@@ -16,7 +16,8 @@ L = im.sum(2)
 fg = L < 735
 lab, _ = ndimage.label(ndimage.binary_closing(fg, iterations=1))
 SCALE = 4.64
-HEAD_CX, HEAD_TOP = 49, 3  # 96キャンバス上の頭の中心xと、髪のてっぺんのy
+O = (12, 28)  # 96px基準の座標を128キャンバスのどこに置くか
+HEAD_CX, HEAD_TOP = 49 + O[0], 3 + O[1]  # 頭の中心xと髪のてっぺんのy（96px基準で 49, 3）
 # 髪型ごと：(塊を拾う点 x,y, 頭の中心x, 頭頂y)  ※シート上の座標
 # 髪型ごと：(塊を拾う点, 頭頂部（てっぺんの丸み）の中心x, てっぺんのy, こめかみでの頭頂部の幅)  ※シート上の座標
 # 頭頂部の幅が素体の頭（耳を含めて x25〜73）＝49px になる縮小率にする
@@ -27,16 +28,23 @@ HAIR = {
 }
 CAP_W = 49
 # 素体の頭（96px）から、覆うべき頭頂部・見せるべき耳・目の範囲を取る
-base = np.array(Image.open(f'{out}/base_full.png'))[..., 3] > 0
+base = (np.array(Image.open(f'{out}/base_full.png'))[..., 3] > 0)[O[1]:O[1] + 96, O[0]:O[0] + 96]
 skull = np.zeros_like(base); skull[6:27, 29:70] = base[6:27, 29:70]
 ears = np.zeros_like(base)
 for y in range(29, 40):
     for x in range(96):
         if base[y, x] and (x < 29 or x > 69):
             ears[y, x] = True
-eyes = np.array(Image.open(f'{out}/face_01.png'))[..., 3] > 0; eyes[37:] = False  # 目（顔セット1の目の画素）
+eyes = (np.array(Image.open(f'{out}/face_01.png'))[..., 3] > 0)[O[1]:O[1] + 96, O[0]:O[0] + 96].copy(); eyes[37:] = False  # 目（顔セット1の目の画素）
 # 頭の上半分の外周（ここが髪からはみ出すと「髪が小さい」に見える）
 edge = base & ~ndimage.binary_erosion(base, iterations=2); edge[29:] = False
+
+
+def pad(a):
+    z = np.zeros((128, 128), bool); z[O[1]:O[1] + 96, O[0]:O[0] + 96] = a; return z
+
+
+skull, ears, eyes, edge = pad(skull), pad(ears), pad(eyes), pad(edge)
 
 
 def render(m, x0, y0, h, w, scale):
@@ -46,10 +54,10 @@ def render(m, x0, y0, h, w, scale):
         for xx in range(pw):
             ya, yb = int(y0 + yy * scale), int(y0 + (yy + 1) * scale)
             xa, xb = int(x0 + xx * scale), int(x0 + (xx + 1) * scale)
-            mm = m[ya:yb, xa:xb] & fg[ya:yb, xa:xb]
+            mm = m[ya:yb, xa:xb]
             if mm.size == 0 or mm.mean() < .45:
                 continue
-            v = L[ya:yb, xa:xb][mm] / 3
+            v = np.minimum(L[ya:yb, xa:xb][mm] / 3, 245)
             g = np.percentile(v, 35) if mm.mean() < .8 else np.median(v)
             patch[yy, xx] = (g, g, g, 255)
     return patch[:, ::-1], ph, pw
@@ -57,9 +65,9 @@ def render(m, x0, y0, h, w, scale):
 
 def place(patch, ox, oy):
     ph, pw = patch.shape[:2]
-    canvas = np.zeros((96, 96, 4), np.uint8)
+    canvas = np.zeros((128, 128, 4), np.uint8)
     ys0, xs0 = max(0, oy), max(0, ox)
-    ys1, xs1 = min(96, oy + ph), min(96, ox + pw)
+    ys1, xs1 = min(128, oy + ph), min(128, ox + pw)
     if ys1 > ys0 and xs1 > xs0:
         canvas[ys0:ys1, xs0:xs1] = patch[ys0 - oy:ys1 - oy, xs0 - ox:xs1 - ox]
     return canvas
@@ -71,6 +79,12 @@ for n, ((px_, py_), cx, top, capw) in HAIR.items():
     ys, xs = np.where(lab > 0)
     k = lab[ys[((ys - py_) ** 2 + (xs - px_) ** 2).argmin()], xs[((ys - py_) ** 2 + (xs - px_) ** 2).argmin()]]
     m = lab == k
+    # ハイライトの白が背景扱いで抜けた小さな穴は髪として埋める（顔の入る大きな開口部はそのまま）
+    holes, nh = ndimage.label(ndimage.binary_fill_holes(m) & ~m)
+    for hidx, hs in enumerate(ndimage.find_objects(holes)):
+        hm = holes[hs] == hidx + 1
+        if hm.sum() < 600:
+            m[hs] |= hm
     sl = ndimage.find_objects(m.astype(int))[0]
     y0, x0 = sl[0].start, sl[1].start
     h, w = sl[0].stop - y0, sl[1].stop - x0

@@ -4,69 +4,83 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>髪・顔 位置調整エディタ</title>
+<title>髪・顔 調整エディタ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 作業用の道具。迷わず数値を動かせることが最優先
-   IDEA: ドット絵ツールの作業台。大きな拡大プレビューと、その横の調整パネル
-   PICTURE: 96×96の素体に髪と顔を重ねた拡大図（グリッド付き）
+/* VOICE: 作業用の道具。迷わず位置を合わせ、ドットを打ち、保存できることが最優先
+   IDEA: ドット絵ツールの作業台。大きな拡大キャンバスと、その横のツール・調整パネル
+   PICTURE: 128×128の作業キャンバス（素体は左下寄り）に髪と顔を重ねた拡大図
    COLOUR and TYPE: ゲームと同じ夜の紫 #1b1430 に金 #ffcf4a。DotGothic16
-   LAYOUT: 左に拡大プレビュー、右に髪・顔の選択と調整。600px未満では縦に並べる */
+   LAYOUT: 左に拡大キャンバス、右にツール・パーツ選択・調整・保存。860px未満では縦に並べる */
 :root{color-scheme:dark;--bg:#1b1430;--pn:#2b2052;--ln:#5f4c96;--ink:#fff;--gold:#ffcf4a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'DotGothic16',ui-monospace,monospace;overflow-x:clip}
 h1{font-size:24px;font-weight:400;margin:0;color:var(--gold)}
-.wrap{max-width:1240px;margin:0 auto;padding:16px}
-.top{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;margin-bottom:12px}
+.wrap{max-width:1240px;margin:0 auto;padding:14px}
+.top{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px}
 .top p{margin:0;color:#cfc3f0;font-size:14px}
-.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:14px;align-items:start}
 @media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
-.stagebox{background:var(--pn);border:3px solid #120a22;border-radius:12px;box-shadow:inset 0 0 0 2px var(--ln);padding:10px}
-#view{width:100%;aspect-ratio:1;image-rendering:pixelated;display:block;border-radius:8px;touch-action:none;cursor:grab}
+.box{background:var(--pn);border:3px solid #120a22;border-radius:12px;box-shadow:inset 0 0 0 2px var(--ln);padding:10px}
+#view{width:100%;aspect-ratio:1;image-rendering:pixelated;display:block;border-radius:8px;touch-action:none}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .mini{display:flex;gap:12px;align-items:end;margin-top:8px;flex-wrap:wrap;font-size:13px;color:#cfc3f0}
 .mini canvas{image-rendering:pixelated;background:#7ccf5a;border-radius:4px}
-.panel{background:var(--pn);border:3px solid #120a22;border-radius:12px;box-shadow:inset 0 0 0 2px var(--ln);padding:14px}
 .sec{color:var(--gold);font-size:14px;margin:10px 0 6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-button,select{font:inherit;color:#fff;background:#5a46b0;border:2px solid #120a22;border-radius:8px;min-height:44px;padding:4px 12px;cursor:pointer}
+button{font:inherit;color:#fff;background:#5a46b0;border:2px solid #120a22;border-radius:8px;min-height:44px;padding:4px 12px;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
 button.on{background:var(--gold);color:#3a2108}
 button.sm{min-width:44px;padding:4px 8px}
-.tabs{display:flex;gap:6px;margin-bottom:6px}
-.tabs button{flex:1;font-size:18px}
+button[disabled]{opacity:.45;cursor:default}
+.tabs{display:flex;gap:6px}
+.tabs button{flex:1;font-size:16px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
 .row label{width:4.5em;color:#d8cef8;font-size:14px}
 .row output{min-width:4.5em;text-align:right;font-variant-numeric:tabular-nums;color:var(--gold)}
 input[type=range]{flex:1;min-width:120px;accent-color:var(--gold);height:32px}
-textarea{width:100%;height:120px;font:13px ui-monospace,monospace;background:#120a22;color:#e8e0ff;border:2px solid var(--ln);border-radius:8px;padding:8px}
+input[type=color]{width:44px;height:44px;border:2px solid #120a22;border-radius:8px;background:none;padding:0}
+textarea{width:100%;height:110px;font:13px ui-monospace,monospace;background:#120a22;color:#e8e0ff;border:2px solid var(--ln);border-radius:8px;padding:8px}
 .note{font-size:13px;color:#cfc3f0}
-.sw{width:32px;height:32px;min-height:32px;padding:0;border-radius:50%}
+.sw{width:36px;height:36px;min-height:36px;padding:0;border-radius:8px}
+.sw.on{outline:3px solid #fff;outline-offset:1px}
 </style>
 </head>
 <body>
 <div class="wrap">
- <div class="top"><h1>髪・顔 位置調整エディタ</h1><p>髪10種・顔10種それぞれの位置と大きさを、素体の上で調整できます。終わったら下の「設定をコピー」で値を送ってください。</p></div>
+ <div class="top"><h1>髪・顔 調整エディタ</h1><p>位置と大きさの調整、ドットの描き足し・消しゴムができます。終わったら「まとめて保存」の画像と「設定をコピー」の値を送ってください。</p></div>
  <div class="main">
-  <div class="stagebox">
-   <canvas id="view" width="576" height="576" aria-label="拡大プレビュー（ドラッグで移動）"></canvas>
-   <div class="mini"><div><canvas id="m1" width="96" height="96" style="width:96px"></canvas><br>等倍</div><div><canvas id="m2" width="96" height="96" style="width:144px"></canvas><br>ゲーム内の大きさ</div>
-    <div class="chips" style="margin-left:auto"><button id="grid" class="on">グリッド</button><button id="ghost">調整前を薄く表示</button></div></div>
+  <div class="box">
+   <div class="tools" role="toolbar" aria-label="ツール">
+    <button data-tool="move" class="on">✥ 移動</button><button data-tool="pen">✎ ペン</button><button data-tool="erase">⌫ 消しゴム</button><button data-tool="pick">スポイト</button>
+    <button id="undo" class="sm" aria-label="元に戻す">↶</button><button id="redo" class="sm" aria-label="やり直し">↷</button>
+    <span class="note" style="align-self:center">太さ</span><button data-bs="1" class="sm on">1</button><button data-bs="2" class="sm">2</button><button data-bs="3" class="sm">3</button>
+   </div>
+   <canvas id="view" width="768" height="768" aria-label="拡大キャンバス"></canvas>
+   <div class="mini"><div><canvas id="m1" width="128" height="128" style="width:128px"></canvas><br>等倍</div><div><canvas id="m2" width="128" height="128" style="width:192px"></canvas><br>ゲーム内の大きさ</div>
+    <div class="chips" style="margin-left:auto"><button id="grid" class="on">グリッド</button><button id="ghost">調整前を薄く</button><button id="solo">編集中だけ表示</button></div></div>
   </div>
-  <div class="panel">
-   <div class="tabs"><button id="tHair" class="on">髪を調整</button><button id="tFace">顔を調整</button></div>
+  <div class="box">
+   <div class="tabs"><button data-tab="hair" class="on">髪</button><button data-tab="face">顔</button><button data-tab="base">素体</button></div>
    <div class="sec">髪型</div><div class="chips" id="hairs"></div>
    <div class="sec">顔</div><div class="chips" id="faces"></div>
-   <div class="sec">髪色（見た目の確認用）</div><div class="chips" id="cols"></div>
-   <div class="sec" id="tgt">調整中：</div>
-   <div class="row"><label>横 X</label><button class="sm" data-k="x" data-v="-1">←</button><input type="range" id="rx" min="-20" max="20" step="1"><button class="sm" data-k="x" data-v="1">→</button><output id="ox"></output></div>
-   <div class="row"><label>縦 Y</label><button class="sm" data-k="y" data-v="-1">↑</button><input type="range" id="ry" min="-20" max="20" step="1"><button class="sm" data-k="y" data-v="1">↓</button><output id="oy"></output></div>
-   <div class="row"><label>大きさ</label><button class="sm" data-k="s" data-v="-0.02">−</button><input type="range" id="rs" min="0.6" max="1.6" step="0.01"><button class="sm" data-k="s" data-v="0.02">＋</button><output id="os"></output></div>
-   <div class="row"><button id="reset">この項目を元に戻す</button><button id="toAll">この値を全種類に適用</button></div>
-   <p class="note">プレビューはドラッグでも動かせます。キーボード：矢印キーで1px、Shift＋矢印で5px、[ ] で大きさ。大きさは頭の中心を基準に変わります。</p>
-   <div class="sec">設定（送ってもらう値）</div>
-   <textarea id="out" readonly aria-label="設定のJSON"></textarea>
-   <div class="row"><button id="copy">設定をコピー</button><span id="msg" class="note"></span></div>
+   <div class="sec" id="tgt">編集中：</div>
+   <div id="adj">
+    <div class="row"><label>横 X</label><button class="sm" data-k="x" data-v="-1">←</button><input type="range" id="rx" min="-30" max="30" step="1"><button class="sm" data-k="x" data-v="1">→</button><output id="ox"></output></div>
+    <div class="row"><label>縦 Y</label><button class="sm" data-k="y" data-v="-1">↑</button><input type="range" id="ry" min="-30" max="30" step="1"><button class="sm" data-k="y" data-v="1">↓</button><output id="oy"></output></div>
+    <div class="row"><label>大きさ</label><button class="sm" data-k="s" data-v="-0.02">−</button><input type="range" id="rs" min="0.6" max="1.6" step="0.01"><button class="sm" data-k="s" data-v="0.02">＋</button><output id="os"></output></div>
+    <div class="row"><button id="reset">位置・大きさを元に戻す</button><button id="toAll">この位置・大きさを全種類に</button></div>
+   </div>
+   <div class="sec">色（ペン）</div>
+   <div class="chips" id="pal"></div>
+   <div class="row"><input type="color" id="cpick" aria-label="色をえらぶ"><span class="note" id="palnote"></span></div>
+   <div class="row"><button id="clearEdit">この画像の描き込みを全部消す</button></div>
+   <p class="note">移動：ドラッグ・矢印キー（Shiftで5px）・[ ] で大きさ。ペン・消しゴムはキャンバスをなぞります。Ctrl+Z で元に戻す。大きさは頭の中心（ピンクの十字）が基準です。髪はグレーで描くとゲーム内で髪色に染まります。</p>
+   <div class="sec">保存・送る</div>
+   <div class="row"><button id="sheet">まとめて保存（画像）</button><button id="dl1">この画像だけ保存</button></div>
+   <textarea id="out" readonly aria-label="位置と大きさの設定"></textarea>
+   <div class="row"><button id="copy">設定をコピー</button><span id="msg" class="note" role="status"></span></div>
    <details class="note"><summary>設定を貼り付けて読み込む</summary><textarea id="inp" aria-label="読み込む設定"></textarea><button id="load">読み込む</button></details>
   </div>
  </div>
@@ -74,55 +88,92 @@ textarea{width:100%;height:120px;font:13px ui-monospace,monospace;background:#12
 <script>
 {
 const D=/*__DATA__*/null;
+const N=128,Z=6,AX=61,AY=58; // 128キャンバス、拡大6倍、大きさの基準点（頭の中心）
 const HN=['ツンツン','ツインテール','ショート','ロングストレート','ポニーテール','ボブ','ウルフ','サイドポニー','ゆるふわロング','おだんご'];
 const FN=['ぱっちり','キリッと','こまり顔','わくわく','クール','まつげ','ジト目','ねこ口','きらめき瞳','すまし'];
-const COLS=['#5a3a32','#8a5426','#d8973a','#f6dc7a','#f4f0ea','#e85a5a','#ff9ac8','#a46cff','#4a8cff','#3fc0a8','#7ad04a','#2e2a40'];
-const AX=49,AY=30; // 大きさを変える基準点（頭の中心）
-const KEY='mtr_editor_v1';
+const HAIRC='#8a5426';
+const GRAYS=['#141414','#4a4a4a','#7a7a7a','#a6a6a6','#cfcfcf','#f0f0f0'];
+const KEY='mtr_editor_v2';
+const $=s=>document.querySelector(s);
+const mk=()=>{const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;return{c,g}};
+const ld=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=u});
 const blank=()=>({x:0,y:0,s:1});
 let st={hair:Array.from({length:10},blank),face:Array.from({length:10},blank)};
-try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.hair&&v.face)st=v}catch(e){}
-let tab='hair',hi=0,fi=0,col=1,grid=true,ghost=false;
-const $=s=>document.querySelector(s);
-const ld=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=u});
-let IMG={};
+let tab='hair',hi=0,fi=0,tool='move',bs=1,color=GRAYS[0],grid=true,ghost=false,solo=false;
+const L={base:null,hair:[],face:[]},ORIG={base:null,hair:[],face:[]};
+const hist=[],redo=[];
+// 保存されている作業を読み込む
+let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 const h2a=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-function tint(img,hc){const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');g.drawImage(img,0,0);const id=g.getImageData(0,0,96,96),d=id.data,cc=h2a(hc);for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const v=d[i];if(v<70){d[i]=cc[0]*.28;d[i+1]=cc[1]*.24;d[i+2]=cc[2]*.3+10;continue}const k=Math.min(1.3,v/180);let r=cc[0]*k,gg=cc[1]*k,b=cc[2]*k;if(v>228){const t=Math.min(.7,(v-228)/27*.7);r+=(255-r)*t;gg+=(255-gg)*t;b+=(250-b)*t}d[i]=Math.min(255,r);d[i+1]=Math.min(255,gg);d[i+2]=Math.min(255,b)}g.putImageData(id,0,0);return c}
-let tinted={};
-function hairImg(i){const k=i+'_'+col;return tinted[k]||(tinted[k]=tint(IMG.hair[i],COLS[col]))}
-function layer(g,img,o,z,alpha=1){const s=o.s;g.globalAlpha=alpha;g.drawImage(img,0,0,96,96,(AX+o.x-AX*s)*z,(AY+o.y-AY*s)*z,96*s*z,96*s*z);g.globalAlpha=1}
-function compose(g,z){g.imageSmoothingEnabled=false;g.clearRect(0,0,96*z,96*z);g.fillStyle='#7ccf5a';g.fillRect(0,0,96*z,96*z);
- if(ghost){g.globalAlpha=.35;g.drawImage(IMG.base,0,0,96*z,96*z);g.drawImage(IMG.face[fi],0,0,96*z,96*z);g.drawImage(hairImg(hi),0,0,96*z,96*z);g.globalAlpha=1}
- g.drawImage(IMG.base,0,0,96*z,96*z);layer(g,IMG.face[fi],st.face[fi],z);layer(g,hairImg(hi),st.hair[hi],z)}
-function draw(){const v=$('#view'),g=v.getContext('2d'),z=6;compose(g,z);
- if(grid){g.strokeStyle='#0000001c';g.lineWidth=1;for(let i=0;i<=96;i++){g.beginPath();g.moveTo(i*z+.5,0);g.lineTo(i*z+.5,576);g.moveTo(0,i*z+.5);g.lineTo(576,i*z+.5);g.stroke()}g.strokeStyle='#ff5a8a';g.beginPath();g.moveTo(AX*z,AY*z-8);g.lineTo(AX*z,AY*z+8);g.moveTo(AX*z-8,AY*z);g.lineTo(AX*z+8,AY*z);g.stroke()}
+function tint(src,hc){const q=mk();q.g.drawImage(src.c,0,0);const id=q.g.getImageData(0,0,N,N),d=id.data,cc=h2a(hc);for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const v=d[i];if(v<70){d[i]=cc[0]*.28;d[i+1]=cc[1]*.24;d[i+2]=cc[2]*.3+10;continue}const k=Math.min(1.3,v/180);let r=cc[0]*k,gg=cc[1]*k,b=cc[2]*k;if(v>228){const t=Math.min(.7,(v-228)/27*.7);r+=(255-r)*t;gg+=(255-gg)*t;b+=(250-b)*t}d[i]=Math.min(255,r);d[i+1]=Math.min(255,gg);d[i+2]=Math.min(255,b)}q.g.putImageData(id,0,0);return q}
+let tcache={};const hairT=i=>tcache[i]||(tcache[i]=tint(L.hair[i],HAIRC));
+const off=(t,i)=>t==='base'?{x:0,y:0,s:1}:st[t][i];
+const curI=()=>tab==='hair'?hi:tab==='face'?fi:0;
+const curL=()=>tab==='base'?L.base:L[tab][curI()];
+function lay(g,img,o,z,a=1){const s=o.s;g.globalAlpha=a;g.drawImage(img,0,0,N,N,(AX+o.x-AX*s)*z,(AY+o.y-AY*s)*z,N*s*z,N*s*z);g.globalAlpha=1}
+function compose(g,z){g.imageSmoothingEnabled=false;g.fillStyle='#7ccf5a';g.fillRect(0,0,N*z,N*z);
+ if(ghost){g.globalAlpha=.3;g.drawImage(ORIG.base.c,0,0,N*z,N*z);g.drawImage(ORIG.face[fi].c,0,0,N*z,N*z);g.drawImage(tint(ORIG.hair[hi],HAIRC).c,0,0,N*z,N*z);g.globalAlpha=1}
+ const dim=t=>solo&&t!==tab?.25:1;
+ lay(g,L.base.c,off('base'),z,dim('base'));lay(g,L.face[fi].c,off('face',fi),z,dim('face'));lay(g,hairT(hi).c,off('hair',hi),z,dim('hair'))}
+function draw(){const v=$('#view'),g=v.getContext('2d');compose(g,Z);
+ if(grid){g.strokeStyle='#00000020';g.lineWidth=1;g.beginPath();for(let i=0;i<=N;i++){g.moveTo(i*Z+.5,0);g.lineTo(i*Z+.5,N*Z);g.moveTo(0,i*Z+.5);g.lineTo(N*Z,i*Z+.5)}g.stroke();g.strokeStyle='#ff5a8a';g.lineWidth=2;g.beginPath();g.moveTo(AX*Z,AY*Z-10);g.lineTo(AX*Z,AY*Z+10);g.moveTo(AX*Z-10,AY*Z);g.lineTo(AX*Z+10,AY*Z);g.stroke()}
  for(const id of['#m1','#m2'])compose($(id).getContext('2d'),1);
- const o=cur();$('#rx').value=o.x;$('#ry').value=o.y;$('#rs').value=o.s;$('#ox').textContent=(o.x>0?'+':'')+o.x+'px';$('#oy').textContent=(o.y>0?'+':'')+o.y+'px';$('#os').textContent=Math.round(o.s*100)+'%';
- $('#tgt').textContent='調整中：'+(tab==='hair'?'髪 '+String(hi+1).padStart(2,'0')+' '+HN[hi]:'顔 '+String(fi+1).padStart(2,'0')+' '+FN[fi]);
- $('#out').value=JSON.stringify({version:1,anchor:[AX,AY],hair:st.hair.map((o,i)=>({id:i+1,name:HN[i],...o})),face:st.face.map((o,i)=>({id:i+1,name:FN[i],...o}))});
- try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
- document.querySelectorAll('#hairs button').forEach((b,i)=>b.classList.toggle('on',i===hi));document.querySelectorAll('#faces button').forEach((b,i)=>b.classList.toggle('on',i===fi));document.querySelectorAll('#cols button').forEach((b,i)=>b.style.outline=i===col?'3px solid #fff':'none');
- $('#tHair').classList.toggle('on',tab==='hair');$('#tFace').classList.toggle('on',tab==='face')}
-const cur=()=>tab==='hair'?st.hair[hi]:st.face[fi];
+ const o=off(tab,curI());$('#adj').style.display=tab==='base'?'none':'';$('#rx').value=o.x;$('#ry').value=o.y;$('#rs').value=o.s;$('#ox').textContent=(o.x>0?'+':'')+o.x+'px';$('#oy').textContent=(o.y>0?'+':'')+o.y+'px';$('#os').textContent=Math.round(o.s*100)+'%';
+ $('#tgt').textContent='編集中：'+(tab==='hair'?'髪 '+String(hi+1).padStart(2,'0')+' '+HN[hi]:tab==='face'?'顔 '+String(fi+1).padStart(2,'0')+' '+FN[fi]:'素体');
+ document.querySelectorAll('#hairs button').forEach((b,i)=>b.classList.toggle('on',i===hi));document.querySelectorAll('#faces button').forEach((b,i)=>b.classList.toggle('on',i===fi));
+ document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===tool));document.querySelectorAll('[data-bs]').forEach(b=>b.classList.toggle('on',+b.dataset.bs===bs));
+ $('#undo').disabled=!hist.length;$('#redo').disabled=!redo.length;
+ $('#view').style.cursor=tool==='move'?'grab':'crosshair';
+ const edited=[...L.hair.map((l,i)=>isEdited('hair',i)?'髪'+(i+1):''),...L.face.map((l,i)=>isEdited('face',i)?'顔'+(i+1):''),isEdited('base',0)?'素体':''].filter(Boolean);
+ $('#out').value=JSON.stringify({version:2,canvas:N,origin:[12,28],anchor:[AX,AY],hair:st.hair.map((o,i)=>({id:i+1,name:HN[i],...o})),face:st.face.map((o,i)=>({id:i+1,name:FN[i],...o})),edited});
+ palette();save()}
+function palette(){const p=$('#pal');const cols=tab==='hair'?GRAYS:recent;p.innerHTML='';cols.forEach(c=>{const b=document.createElement('button');b.className='sw'+(c===color?' on':'');b.style.background=c;b.setAttribute('aria-label','色 '+c);b.onclick=()=>{color=c;if(tool!=='pen')tool='pen';draw()};p.appendChild(b)});$('#palnote').textContent=tab==='hair'?'髪はグレーで描くと、ゲーム内で髪色に染まります':'右の四角で好きな色をえらべます';$('#cpick').value=color.length===7?color:'#000000'}
+let recent=['#141414','#3a3a5a','#ffffff','#f6a8b0','#c04060','#3a7ae8','#a8642a','#f4dcc4'];
+function isEdited(t,i){const a=(t==='base'?L.base:L[t][i]).g.getImageData(0,0,N,N).data,b=(t==='base'?ORIG.base:ORIG[t][i]).g.getImageData(0,0,N,N).data;for(let k=0;k<a.length;k+=4)if(a[k+3]!==b[k+3]||(a[k+3]&&(a[k]!==b[k]||a[k+1]!==b[k+1]||a[k+2]!==b[k+2])))return true;return false}
+let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{const ed={};for(const t of['hair','face'])L[t].forEach((l,i)=>{if(isEdited(t,i))ed[t+i]=l.c.toDataURL()});if(isEdited('base',0))ed.base0=L.base.c.toDataURL();localStorage.setItem(KEY,JSON.stringify({st,ed}))}catch(e){}},400)}
+// 画面の点 → 編集中の画像の画素
+function toLayer(ev){const r=$('#view').getBoundingClientRect(),k=r.width/N,X=(ev.clientX-r.left)/k,Y=(ev.clientY-r.top)/k,o=off(tab,curI());return[Math.floor((X-AX-o.x)/o.s+AX),Math.floor((Y-AY-o.y)/o.s+AY)]}
+function snap(){hist.push({t:tab,i:curI(),img:curL().g.getImageData(0,0,N,N),o:{...off(tab,curI())}});if(hist.length>60)hist.shift();redo.length=0}
+function plot(x,y){const l=curL(),g=l.g,h=Math.floor(bs/2);for(let dy=0;dy<bs;dy++)for(let dx=0;dx<bs;dx++){const X=x+dx-h,Y=y+dy-h;if(X<0||Y<0||X>=N||Y>=N)continue;if(tool==='erase')g.clearRect(X,Y,1,1);else{g.fillStyle=color;g.fillRect(X,Y,1,1)}}if(tab==='hair')delete tcache[hi]}
+function line(a,b){let[x0,y0]=a;const[x1,y1]=b,dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx+dy;for(;;){plot(x0,y0);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx}if(e2<=dx){e+=dx;y0+=sy}}}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function nudge(k,v){const o=cur();if(k==='s')o.s=Math.round(clamp(o.s+v,.6,1.6)*100)/100;else o[k]=clamp(o[k]+v,-20,20);draw()}
+function nudge(k,v,noSnap){if(tab==='base')return;if(!noSnap)snap();const o=st[tab][curI()];if(k==='s')o.s=Math.round(clamp(o.s+v,.6,1.6)*100)/100;else o[k]=clamp(o[k]+v,-30,30);draw()}
+function undo(){const h=hist.pop();if(!h)return;const l=h.t==='base'?L.base:L[h.t][h.i];redo.push({t:h.t,i:h.i,img:l.g.getImageData(0,0,N,N),o:{...off(h.t,h.i)}});l.g.putImageData(h.img,0,0);if(h.t!=='base')Object.assign(st[h.t][h.i],h.o);if(h.t==='hair')delete tcache[h.i];tab=h.t;if(h.t==='hair')hi=h.i;if(h.t==='face')fi=h.i;draw()}
+function redoF(){const h=redo.pop();if(!h)return;const l=h.t==='base'?L.base:L[h.t][h.i];hist.push({t:h.t,i:h.i,img:l.g.getImageData(0,0,N,N),o:{...off(h.t,h.i)}});l.g.putImageData(h.img,0,0);if(h.t!=='base')Object.assign(st[h.t][h.i],h.o);if(h.t==='hair')delete tcache[h.i];draw()}
+// 入力
 HN.forEach((n,i)=>{const b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+' '+n;b.onclick=()=>{hi=i;tab='hair';draw()};$('#hairs').appendChild(b)});
 FN.forEach((n,i)=>{const b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+' '+n;b.onclick=()=>{fi=i;tab='face';draw()};$('#faces').appendChild(b)});
-COLS.forEach((c,i)=>{const b=document.createElement('button');b.className='sw';b.style.background=c;b.setAttribute('aria-label','髪色'+(i+1));b.onclick=()=>{col=i;draw()};$('#cols').appendChild(b)});
-$('#tHair').onclick=()=>{tab='hair';draw()};$('#tFace').onclick=()=>{tab='face';draw()};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;if(tab==='hair'&&!GRAYS.includes(color))color=GRAYS[0];draw()});
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;draw()});
+document.querySelectorAll('[data-bs]').forEach(b=>b.onclick=()=>{bs=+b.dataset.bs;draw()});
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>nudge(b.dataset.k,+b.dataset.v));
-$('#rx').oninput=e=>{cur().x=+e.target.value;draw()};$('#ry').oninput=e=>{cur().y=+e.target.value;draw()};$('#rs').oninput=e=>{cur().s=+e.target.value;draw()};
-$('#reset').onclick=()=>{Object.assign(cur(),blank());draw()};
-$('#toAll').onclick=()=>{const o={...cur()};st[tab]=st[tab].map(()=>({...o}));$('#msg').textContent='全種類に同じ値を入れました';draw()};
-$('#grid').onclick=e=>{grid=!grid;e.target.classList.toggle('on',grid);draw()};$('#ghost').onclick=e=>{ghost=!ghost;e.target.classList.toggle('on',ghost);draw()};
-$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#out').value);$('#msg').textContent='コピーしました。チャットに貼り付けて送ってください'}catch(e){$('#out').select();$('#msg').textContent='自動コピーできませんでした。上の欄を長押し（Ctrl+C）でコピーしてください'}};
-$('#load').onclick=()=>{try{const v=JSON.parse($('#inp').value);st.hair=v.hair.map(o=>({x:o.x,y:o.y,s:o.s}));st.face=v.face.map(o=>({x:o.x,y:o.y,s:o.s}));$('#msg').textContent='読み込みました';draw()}catch(e){$('#msg').textContent='読み込めませんでした（形式を確認してください）'}};
-addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;const m=e.shiftKey?5:1;const k={ArrowLeft:['x',-m],ArrowRight:['x',m],ArrowUp:['y',-m],ArrowDown:['y',m],'[':['s',-.02],']':['s',.02]}[e.key];if(k){e.preventDefault();nudge(...k)}});
-// ドラッグで移動
-const v=$('#view');let drag=null;v.addEventListener('pointerdown',e=>{const r=v.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,o:{...cur()},k:r.width/96};v.setPointerCapture(e.pointerId);v.style.cursor='grabbing'});
-v.addEventListener('pointermove',e=>{if(!drag)return;const o=cur();o.x=clamp(drag.o.x+Math.round((e.clientX-drag.x)/drag.k),-20,20);o.y=clamp(drag.o.y+Math.round((e.clientY-drag.y)/drag.k),-20,20);draw()});
-addEventListener('pointerup',()=>{drag=null;v.style.cursor='grab'});
-Promise.all([ld(D.base),...D.hair.map(ld),...D.face.map(ld)]).then(([b,...r])=>{IMG={base:b,hair:r.slice(0,10),face:r.slice(10)};draw()});
+for(const[id,k]of[['#rx','x'],['#ry','y'],['#rs','s']]){$(id).addEventListener('pointerdown',()=>snap());$(id).oninput=e=>{st[tab][curI()][k]=+e.target.value;draw()}}
+$('#cpick').oninput=e=>{let c=e.target.value;if(tab==='hair'){const v=Math.round(h2a(c).reduce((a,b)=>a+b)/3);c='#'+v.toString(16).padStart(2,'0').repeat(3)}color=c;if(!recent.includes(c))recent=[c,...recent].slice(0,10);tool='pen';draw()};
+$('#reset').onclick=()=>{snap();Object.assign(st[tab][curI()],blank());draw()};
+$('#toAll').onclick=()=>{snap();const o={...st[tab][curI()]};st[tab]=st[tab].map(()=>({...o}));$('#msg').textContent='全種類に同じ位置・大きさを入れました';draw()};
+$('#clearEdit').onclick=()=>{snap();const l=curL(),o=tab==='base'?ORIG.base:ORIG[tab][curI()];l.g.clearRect(0,0,N,N);l.g.drawImage(o.c,0,0);if(tab==='hair')delete tcache[hi];draw()};
+$('#undo').onclick=undo;$('#redo').onclick=redoF;
+$('#grid').onclick=e=>{grid=!grid;e.target.classList.toggle('on',grid);draw()};$('#ghost').onclick=e=>{ghost=!ghost;e.target.classList.toggle('on',ghost);draw()};$('#solo').onclick=e=>{solo=!solo;e.target.classList.toggle('on',solo);draw()};
+addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT')return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redoF():undo();return}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redoF();return}const m=e.shiftKey?5:1;const k={ArrowLeft:['x',-m],ArrowRight:['x',m],ArrowUp:['y',-m],ArrowDown:['y',m],'[':['s',-.02],']':['s',.02]}[e.key];if(k){e.preventDefault();nudge(...k)}
+ const t={v:'move',b:'pen',e:'erase',i:'pick'}[e.key];if(t){tool=t;draw()}});
+const v=$('#view');let drag=null,last=null;
+v.addEventListener('pointerdown',e=>{v.setPointerCapture(e.pointerId);if(tool==='move'){if(tab==='base')return;snap();const r=v.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,o:{...off(tab,curI())},k:r.width/N}}else if(tool==='pick'){const[x,y]=toLayer(e);const d=curL().g.getImageData(clamp(x,0,N-1),clamp(y,0,N-1),1,1).data;if(d[3]){color='#'+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,'0')).join('');if(!recent.includes(color)&&tab!=='hair')recent=[color,...recent].slice(0,10);tool='pen'}draw()}else{snap();last=toLayer(e);plot(...last);draw()}});
+v.addEventListener('pointermove',e=>{if(drag){const o=st[tab][curI()];o.x=clamp(drag.o.x+Math.round((e.clientX-drag.x)/drag.k),-30,30);o.y=clamp(drag.o.y+Math.round((e.clientY-drag.y)/drag.k),-30,30);draw()}else if(last){const p=toLayer(e);line(last,p);last=p;draw()}});
+addEventListener('pointerup',()=>{drag=null;last=null});
+// 保存
+function dl(name,url){const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}
+$('#dl1').onclick=()=>{const n=tab==='base'?'base_full':tab+'_'+String(curI()+1).padStart(2,'0');dl(n+'_edited.png',curL().c.toDataURL());$('#msg').textContent=n+' を保存しました'};
+$('#sheet').onclick=()=>{// 1枚目：素体／2段目：髪01〜10／3段目：顔01〜10（それぞれ128×128、編集後の画素そのまま）＋位置・大きさは下の設定で送る
+ const c=document.createElement('canvas');c.width=N*10;c.height=N*3;const g=c.getContext('2d');g.drawImage(L.base.c,0,0);L.hair.forEach((l,i)=>g.drawImage(l.c,i*N,N));L.face.forEach((l,i)=>g.drawImage(l.c,i*N,N*2));dl('mtr_edited_sheet.png',c.toDataURL());$('#msg').textContent='まとめて保存しました。この画像と「設定をコピー」の値を送ってください'};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#out').value);$('#msg').textContent='コピーしました。チャットに貼り付けて送ってください'}catch(e){$('#out').select();$('#msg').textContent='自動コピーできませんでした。上の欄を選んでコピーしてください'}};
+$('#load').onclick=()=>{try{const j=JSON.parse($('#inp').value);snap();st.hair=j.hair.map(o=>({x:o.x,y:o.y,s:o.s}));st.face=j.face.map(o=>({x:o.x,y:o.y,s:o.s}));$('#msg').textContent='読み込みました';draw()}catch(e){$('#msg').textContent='読み込めませんでした（形式を確認してください）'}};
+// 起動
+const toL=im=>{const l=mk();l.g.drawImage(im,0,0);return l};
+Promise.all([ld(D.base),...D.hair.map(ld),...D.face.map(ld)]).then(async([b,...r])=>{
+ ORIG.base=toL(b);ORIG.hair=r.slice(0,10).map(toL);ORIG.face=r.slice(10).map(toL);
+ L.base=toL(b);L.hair=r.slice(0,10).map(toL);L.face=r.slice(10).map(toL);
+ if(saved&&saved.st){st=saved.st;for(const[k,u]of Object.entries(saved.ed||{})){const im=await ld(u);const t=k.replace(/\d+$/,''),i=+k.match(/\d+$/)[0];const l=t==='base'?L.base:L[t][i];l.g.clearRect(0,0,N,N);l.g.drawImage(im,0,0)}}
+ draw()});
 }
 </script>
 </body>

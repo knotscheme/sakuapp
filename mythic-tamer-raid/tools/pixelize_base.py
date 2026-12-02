@@ -11,7 +11,8 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-CANVAS, TARGET_H, FOOT_Y, CX = 96, 84, 90, 48
+CANVAS, TARGET_H, FOOT_Y, CX = 128, 84, 90, 48
+O = (12, 28)  # 96px基準の座標を128キャンバスのどこに置くか（髪の上・横のはみ出し用の余白）
 src, out = sys.argv[1], sys.argv[2].rstrip('/')
 im = np.array(Image.open(src).convert('RGB')).astype(int)
 H, W, _ = im.shape
@@ -37,7 +38,7 @@ def shrink(i, sl):
             m = (lab[ya:yb, xa:xb] == i).reshape(-1)
             if m.mean() < .5:
                 continue
-            if blk[m].sum(1).mean() > 735:  # 腕と胴のすき間など、塊の内側の白は背景
+            if (blk[m].sum(1) > 735).mean() > .45:  # 腕と胴・脚の間のすき間など、塊の内側の真っ白は背景（下着の明るい部分は残す）
                 continue
             q = (blk[m] // 24) * 24 + 12
             keys, cnt = np.unique(q, axis=0, return_counts=True)
@@ -76,41 +77,11 @@ full, parts = allq[0], [(p[0], p[1], q) for p, q in zip(parts, allq[1:])]
 full = full[:, ::-1]
 parts = [(i, sl, q[:, ::-1]) for i, sl, q in parts]
 
-# 全身を96キャンバスへ：足裏を FOOT_Y、中心を CX に
+# 全身を128キャンバスへ（96px基準の座標＋O）：足裏を FOOT_Y、中心を CX に
 fh, fw = full.shape[:2]
-ox, oy = CX - fw // 2, FOOT_Y - fh
+ox, oy = CX - fw // 2 + O[0], FOOT_Y - fh + O[1]
 canvas = np.zeros((CANVAS, CANVAS, 4), np.uint8)
 canvas[oy:oy + fh, ox:ox + fw] = full
 Image.fromarray(canvas).save(f'{out}/base_full.png')
 
-# パーツの位置合わせ（不透明マスクの一致が最大になる位置）
-fa = (full[..., 3] > 0).astype(int)
-meta = {}
-for i, sl, q in parts:
-    pa = (q[..., 3] > 0).astype(int)
-    ph, pw = pa.shape
-    best, bxy = -1e9, (0, 0)
-    for y in range(-4, fh - ph + 5):
-        for x in range(-4, fw - pw + 5):
-            ys, xs = max(0, y), max(0, x)
-            ye, xe = min(fh, y + ph), min(fw, x + pw)
-            if ye <= ys or xe <= xs:
-                continue
-            a = fa[ys:ye, xs:xe]
-            b = pa[ys - y:ye - y, xs - x:xe - x]
-            score = (a * b).sum() - 2 * ((1 - a) * b).sum()
-            if score > best:
-                best, bxy = score, (x, y)
-    x, y = bxy
-    layer = np.zeros((CANVAS, CANVAS, 4), np.uint8)
-    for yy in range(ph):
-        for xx in range(pw):
-            Y, X = oy + y + yy, ox + x + xx
-            if 0 <= Y < CANVAS and 0 <= X < CANVAS and q[yy, xx, 3]:
-                layer[Y, X] = q[yy, xx]
-    cy, cx = (sl[0].start + sl[0].stop) / 2, (sl[1].start + sl[1].stop) / 2
-    name = f'part_{int(cx)}_{int(cy)}'
-    Image.fromarray(layer).save(f'{out}/{name}.png')
-    meta[name] = {'box': [ox + x, oy + y, pw, ph], 'sheet_center': [int(cx), int(cy)]}
-json.dump({'scale': scale, 'full_box': [ox, oy, fw, fh], 'parts': meta}, open(f'{out}/base_meta.json', 'w'), ensure_ascii=False, indent=1)
-print(json.dumps({'scale': round(scale, 2), 'full_box': [ox, oy, fw, fh], 'parts': meta}, ensure_ascii=False))
+print('base', {'canvas': CANVAS, 'origin': O, 'box': [ox, oy, fw, fh]})
