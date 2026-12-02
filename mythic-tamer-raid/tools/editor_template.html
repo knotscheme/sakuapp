@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>髪・顔 位置調整エディタ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 作業用の道具。迷わず数値を動かせることが最優先
+   IDEA: ドット絵ツールの作業台。大きな拡大プレビューと、その横の調整パネル
+   PICTURE: 96×96の素体に髪と顔を重ねた拡大図（グリッド付き）
+   COLOUR and TYPE: ゲームと同じ夜の紫 #1b1430 に金 #ffcf4a。DotGothic16
+   LAYOUT: 左に拡大プレビュー、右に髪・顔の選択と調整。600px未満では縦に並べる */
+:root{color-scheme:dark;--bg:#1b1430;--pn:#2b2052;--ln:#5f4c96;--ink:#fff;--gold:#ffcf4a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'DotGothic16',ui-monospace,monospace;overflow-x:clip}
+h1{font-size:24px;font-weight:400;margin:0;color:var(--gold)}
+.wrap{max-width:1240px;margin:0 auto;padding:16px}
+.top{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;margin-bottom:12px}
+.top p{margin:0;color:#cfc3f0;font-size:14px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px;align-items:start}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+.stagebox{background:var(--pn);border:3px solid #120a22;border-radius:12px;box-shadow:inset 0 0 0 2px var(--ln);padding:10px}
+#view{width:100%;aspect-ratio:1;image-rendering:pixelated;display:block;border-radius:8px;touch-action:none;cursor:grab}
+.mini{display:flex;gap:12px;align-items:end;margin-top:8px;flex-wrap:wrap;font-size:13px;color:#cfc3f0}
+.mini canvas{image-rendering:pixelated;background:#7ccf5a;border-radius:4px}
+.panel{background:var(--pn);border:3px solid #120a22;border-radius:12px;box-shadow:inset 0 0 0 2px var(--ln);padding:14px}
+.sec{color:var(--gold);font-size:14px;margin:10px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button,select{font:inherit;color:#fff;background:#5a46b0;border:2px solid #120a22;border-radius:8px;min-height:44px;padding:4px 12px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.on{background:var(--gold);color:#3a2108}
+button.sm{min-width:44px;padding:4px 8px}
+.tabs{display:flex;gap:6px;margin-bottom:6px}
+.tabs button{flex:1;font-size:18px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.row label{width:4.5em;color:#d8cef8;font-size:14px}
+.row output{min-width:4.5em;text-align:right;font-variant-numeric:tabular-nums;color:var(--gold)}
+input[type=range]{flex:1;min-width:120px;accent-color:var(--gold);height:32px}
+textarea{width:100%;height:120px;font:13px ui-monospace,monospace;background:#120a22;color:#e8e0ff;border:2px solid var(--ln);border-radius:8px;padding:8px}
+.note{font-size:13px;color:#cfc3f0}
+.sw{width:32px;height:32px;min-height:32px;padding:0;border-radius:50%}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><h1>髪・顔 位置調整エディタ</h1><p>髪10種・顔10種それぞれの位置と大きさを、素体の上で調整できます。終わったら下の「設定をコピー」で値を送ってください。</p></div>
+ <div class="main">
+  <div class="stagebox">
+   <canvas id="view" width="576" height="576" aria-label="拡大プレビュー（ドラッグで移動）"></canvas>
+   <div class="mini"><div><canvas id="m1" width="96" height="96" style="width:96px"></canvas><br>等倍</div><div><canvas id="m2" width="96" height="96" style="width:144px"></canvas><br>ゲーム内の大きさ</div>
+    <div class="chips" style="margin-left:auto"><button id="grid" class="on">グリッド</button><button id="ghost">調整前を薄く表示</button></div></div>
+  </div>
+  <div class="panel">
+   <div class="tabs"><button id="tHair" class="on">髪を調整</button><button id="tFace">顔を調整</button></div>
+   <div class="sec">髪型</div><div class="chips" id="hairs"></div>
+   <div class="sec">顔</div><div class="chips" id="faces"></div>
+   <div class="sec">髪色（見た目の確認用）</div><div class="chips" id="cols"></div>
+   <div class="sec" id="tgt">調整中：</div>
+   <div class="row"><label>横 X</label><button class="sm" data-k="x" data-v="-1">←</button><input type="range" id="rx" min="-20" max="20" step="1"><button class="sm" data-k="x" data-v="1">→</button><output id="ox"></output></div>
+   <div class="row"><label>縦 Y</label><button class="sm" data-k="y" data-v="-1">↑</button><input type="range" id="ry" min="-20" max="20" step="1"><button class="sm" data-k="y" data-v="1">↓</button><output id="oy"></output></div>
+   <div class="row"><label>大きさ</label><button class="sm" data-k="s" data-v="-0.02">−</button><input type="range" id="rs" min="0.6" max="1.6" step="0.01"><button class="sm" data-k="s" data-v="0.02">＋</button><output id="os"></output></div>
+   <div class="row"><button id="reset">この項目を元に戻す</button><button id="toAll">この値を全種類に適用</button></div>
+   <p class="note">プレビューはドラッグでも動かせます。キーボード：矢印キーで1px、Shift＋矢印で5px、[ ] で大きさ。大きさは頭の中心を基準に変わります。</p>
+   <div class="sec">設定（送ってもらう値）</div>
+   <textarea id="out" readonly aria-label="設定のJSON"></textarea>
+   <div class="row"><button id="copy">設定をコピー</button><span id="msg" class="note"></span></div>
+   <details class="note"><summary>設定を貼り付けて読み込む</summary><textarea id="inp" aria-label="読み込む設定"></textarea><button id="load">読み込む</button></details>
+  </div>
+ </div>
+</div>
+<script>
+{
+const D=/*__DATA__*/null;
+const HN=['ツンツン','ツインテール','ショート','ロングストレート','ポニーテール','ボブ','ウルフ','サイドポニー','ゆるふわロング','おだんご'];
+const FN=['ぱっちり','キリッと','こまり顔','わくわく','クール','まつげ','ジト目','ねこ口','きらめき瞳','すまし'];
+const COLS=['#5a3a32','#8a5426','#d8973a','#f6dc7a','#f4f0ea','#e85a5a','#ff9ac8','#a46cff','#4a8cff','#3fc0a8','#7ad04a','#2e2a40'];
+const AX=49,AY=30; // 大きさを変える基準点（頭の中心）
+const KEY='mtr_editor_v1';
+const blank=()=>({x:0,y:0,s:1});
+let st={hair:Array.from({length:10},blank),face:Array.from({length:10},blank)};
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.hair&&v.face)st=v}catch(e){}
+let tab='hair',hi=0,fi=0,col=1,grid=true,ghost=false;
+const $=s=>document.querySelector(s);
+const ld=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=u});
+let IMG={};
+const h2a=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function tint(img,hc){const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');g.drawImage(img,0,0);const id=g.getImageData(0,0,96,96),d=id.data,cc=h2a(hc);for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const v=d[i];if(v<70){d[i]=cc[0]*.28;d[i+1]=cc[1]*.24;d[i+2]=cc[2]*.3+10;continue}const k=Math.min(1.3,v/180);let r=cc[0]*k,gg=cc[1]*k,b=cc[2]*k;if(v>228){const t=Math.min(.7,(v-228)/27*.7);r+=(255-r)*t;gg+=(255-gg)*t;b+=(250-b)*t}d[i]=Math.min(255,r);d[i+1]=Math.min(255,gg);d[i+2]=Math.min(255,b)}g.putImageData(id,0,0);return c}
+let tinted={};
+function hairImg(i){const k=i+'_'+col;return tinted[k]||(tinted[k]=tint(IMG.hair[i],COLS[col]))}
+function layer(g,img,o,z,alpha=1){const s=o.s;g.globalAlpha=alpha;g.drawImage(img,0,0,96,96,(AX+o.x-AX*s)*z,(AY+o.y-AY*s)*z,96*s*z,96*s*z);g.globalAlpha=1}
+function compose(g,z){g.imageSmoothingEnabled=false;g.clearRect(0,0,96*z,96*z);g.fillStyle='#7ccf5a';g.fillRect(0,0,96*z,96*z);
+ if(ghost){g.globalAlpha=.35;g.drawImage(IMG.base,0,0,96*z,96*z);g.drawImage(IMG.face[fi],0,0,96*z,96*z);g.drawImage(hairImg(hi),0,0,96*z,96*z);g.globalAlpha=1}
+ g.drawImage(IMG.base,0,0,96*z,96*z);layer(g,IMG.face[fi],st.face[fi],z);layer(g,hairImg(hi),st.hair[hi],z)}
+function draw(){const v=$('#view'),g=v.getContext('2d'),z=6;compose(g,z);
+ if(grid){g.strokeStyle='#0000001c';g.lineWidth=1;for(let i=0;i<=96;i++){g.beginPath();g.moveTo(i*z+.5,0);g.lineTo(i*z+.5,576);g.moveTo(0,i*z+.5);g.lineTo(576,i*z+.5);g.stroke()}g.strokeStyle='#ff5a8a';g.beginPath();g.moveTo(AX*z,AY*z-8);g.lineTo(AX*z,AY*z+8);g.moveTo(AX*z-8,AY*z);g.lineTo(AX*z+8,AY*z);g.stroke()}
+ for(const id of['#m1','#m2'])compose($(id).getContext('2d'),1);
+ const o=cur();$('#rx').value=o.x;$('#ry').value=o.y;$('#rs').value=o.s;$('#ox').textContent=(o.x>0?'+':'')+o.x+'px';$('#oy').textContent=(o.y>0?'+':'')+o.y+'px';$('#os').textContent=Math.round(o.s*100)+'%';
+ $('#tgt').textContent='調整中：'+(tab==='hair'?'髪 '+String(hi+1).padStart(2,'0')+' '+HN[hi]:'顔 '+String(fi+1).padStart(2,'0')+' '+FN[fi]);
+ $('#out').value=JSON.stringify({version:1,anchor:[AX,AY],hair:st.hair.map((o,i)=>({id:i+1,name:HN[i],...o})),face:st.face.map((o,i)=>({id:i+1,name:FN[i],...o}))});
+ try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+ document.querySelectorAll('#hairs button').forEach((b,i)=>b.classList.toggle('on',i===hi));document.querySelectorAll('#faces button').forEach((b,i)=>b.classList.toggle('on',i===fi));document.querySelectorAll('#cols button').forEach((b,i)=>b.style.outline=i===col?'3px solid #fff':'none');
+ $('#tHair').classList.toggle('on',tab==='hair');$('#tFace').classList.toggle('on',tab==='face')}
+const cur=()=>tab==='hair'?st.hair[hi]:st.face[fi];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function nudge(k,v){const o=cur();if(k==='s')o.s=Math.round(clamp(o.s+v,.6,1.6)*100)/100;else o[k]=clamp(o[k]+v,-20,20);draw()}
+HN.forEach((n,i)=>{const b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+' '+n;b.onclick=()=>{hi=i;tab='hair';draw()};$('#hairs').appendChild(b)});
+FN.forEach((n,i)=>{const b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+' '+n;b.onclick=()=>{fi=i;tab='face';draw()};$('#faces').appendChild(b)});
+COLS.forEach((c,i)=>{const b=document.createElement('button');b.className='sw';b.style.background=c;b.setAttribute('aria-label','髪色'+(i+1));b.onclick=()=>{col=i;draw()};$('#cols').appendChild(b)});
+$('#tHair').onclick=()=>{tab='hair';draw()};$('#tFace').onclick=()=>{tab='face';draw()};
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>nudge(b.dataset.k,+b.dataset.v));
+$('#rx').oninput=e=>{cur().x=+e.target.value;draw()};$('#ry').oninput=e=>{cur().y=+e.target.value;draw()};$('#rs').oninput=e=>{cur().s=+e.target.value;draw()};
+$('#reset').onclick=()=>{Object.assign(cur(),blank());draw()};
+$('#toAll').onclick=()=>{const o={...cur()};st[tab]=st[tab].map(()=>({...o}));$('#msg').textContent='全種類に同じ値を入れました';draw()};
+$('#grid').onclick=e=>{grid=!grid;e.target.classList.toggle('on',grid);draw()};$('#ghost').onclick=e=>{ghost=!ghost;e.target.classList.toggle('on',ghost);draw()};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#out').value);$('#msg').textContent='コピーしました。チャットに貼り付けて送ってください'}catch(e){$('#out').select();$('#msg').textContent='自動コピーできませんでした。上の欄を長押し（Ctrl+C）でコピーしてください'}};
+$('#load').onclick=()=>{try{const v=JSON.parse($('#inp').value);st.hair=v.hair.map(o=>({x:o.x,y:o.y,s:o.s}));st.face=v.face.map(o=>({x:o.x,y:o.y,s:o.s}));$('#msg').textContent='読み込みました';draw()}catch(e){$('#msg').textContent='読み込めませんでした（形式を確認してください）'}};
+addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;const m=e.shiftKey?5:1;const k={ArrowLeft:['x',-m],ArrowRight:['x',m],ArrowUp:['y',-m],ArrowDown:['y',m],'[':['s',-.02],']':['s',.02]}[e.key];if(k){e.preventDefault();nudge(...k)}});
+// ドラッグで移動
+const v=$('#view');let drag=null;v.addEventListener('pointerdown',e=>{const r=v.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,o:{...cur()},k:r.width/96};v.setPointerCapture(e.pointerId);v.style.cursor='grabbing'});
+v.addEventListener('pointermove',e=>{if(!drag)return;const o=cur();o.x=clamp(drag.o.x+Math.round((e.clientX-drag.x)/drag.k),-20,20);o.y=clamp(drag.o.y+Math.round((e.clientY-drag.y)/drag.k),-20,20);draw()});
+addEventListener('pointerup',()=>{drag=null;v.style.cursor='grab'});
+Promise.all([ld(D.base),...D.hair.map(ld),...D.face.map(ld)]).then(([b,...r])=>{IMG={base:b,hair:r.slice(0,10),face:r.slice(10)};draw()});
+}
+</script>
+</body>
+</html>
