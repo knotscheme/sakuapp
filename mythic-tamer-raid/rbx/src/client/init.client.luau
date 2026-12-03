@@ -1470,7 +1470,13 @@ RunService.RenderStepped:Connect(function(dt)
 		end
 		local mv = math.abs(dx) + math.abs(dy)
 		a.moving = if mv > 1.5 then math.min(1, a.moving + dt * 6) else math.max(0, a.moving - dt * 6)
-		if (a.kind == "player" or a.owner) and math.abs(dx) > 1.5 then
+		if a.owner then
+			-- 街のペット：止まっていても歩いていても主人の方を向く
+			local o = actors[a.owner]
+			if o and math.abs(o.x - a.x) > 3 then
+				setFlip(a, o.x < a.x)
+			end
+		elseif a.kind == "player" and math.abs(dx) > 1.5 then
 			setFlip(a, dx < 0)
 		end
 		-- 動き（試作の stepActor と同じ）：主人公は手足を振るこま、モンスターは弾んで少し傾く

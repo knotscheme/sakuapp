@@ -704,10 +704,11 @@ function Battle:stepOne(dt: number)
 			local s = math.min(d, 90 * dt)
 			m.x += dx / d * s
 			m.y += dy / d * s
-			-- 戦っている間は敵の方を向いたまま（お尻を向けて撃たない）
-			if math.abs(dx) > 2 and (m.faceT or 0) <= 0 then
-				m.f = if dx < 0 then -1 else 1
-			end
+		end
+		-- ふだんも歩くときも主人の方を向く。攻撃した直後（faceT）だけは敵の方を向いたまま
+		local ox = o.x - m.x
+		if (m.faceT or 0) <= 0 and math.abs(ox) > 3 then
+			m.f = if ox < 0 then -1 else 1
 		end
 	end
 	-- 宝箱
