@@ -1,16 +1,14 @@
--- サーバーの入口：リモートを作り、セーブ・街・バトル・たまごを動かす
+-- サーバーの入口：リモートを作り、セーブ・街・ルーム・バトル・お店を動かす
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 Players.CharacterAutoLoads = false -- 3Dのキャラは出さない（2DのUIだけのゲーム）
 
-local Shared = ReplicatedStorage:WaitForChild("Shared")
-local Eggs = require(Shared.Config.Eggs)
-local Monsters = require(Shared.Config.Monsters)
-local F = require(Shared.Formulas)
 local PD = require(script.PlayerData)
 local Battle = require(script.Battle)
+local Rooms = require(script.Rooms)
+local A = require(script.Actions)
 
 -- リモート
 local folder = Instance.new("Folder")
@@ -28,14 +26,19 @@ local function fn(name: string): RemoteFunction
 	return r
 end
 local R = {
-	Profile = ev("Profile"), -- サーバー→クライアント：自分のデータ
-	Move = ev("Move"), -- クライアント→サーバー：行き先
-	Focus = ev("Focus"), -- クライアント→サーバー：狙う敵
-	Sortie = ev("Sortie"), -- 出撃
-	ReturnTown = ev("ReturnTown"), -- 街へ戻る
-	State = ev("State"), -- サーバー→クライアント：みんなの位置・HP など
-	Result = ev("Result"), -- サーバー→クライアント：リザルト
-	Hatch = fn("Hatch"), -- 孵す（結果を返す）
+	Profile = ev("Profile"), -- →クライアント：自分のデータ
+	State = ev("State"), -- →クライアント：街・バトルのみんなの様子
+	Result = ev("Result"), -- →クライアント：リザルト
+	Rooms = ev("Rooms"), -- →クライアント：ルーム一覧と自分のルーム
+	Notice = ev("Notice"), -- →クライアント：お知らせ（放置報酬など）
+	Move = ev("Move"), -- 行き先
+	Focus = ev("Focus"), -- 狙う敵
+	Spell = ev("Spell"), -- 魔導書（秘術）
+	Item = ev("Item"), -- 餌を使う
+	Switch = ev("Switch"), -- モンスター交代
+	ReturnTown = ev("ReturnTown"), -- バトルから街へ（"room" ならルームに残る）
+	Act = fn("Act"), -- 街でのやること（ショップ・着せかえ・融合・孵化など）
+	Room = fn("Room"), -- ルーム（作る・入る・準備・出撃・抜ける）
 }
 folder.Parent = ReplicatedStorage
 
@@ -44,6 +47,7 @@ local mode: { [Player]: string } = {} -- "town" | "battle"
 local townPos: { [Player]: Vector2 } = {}
 local townTgt: { [Player]: Vector2 } = {}
 local lastMove: { [Player]: number } = {}
+local lastAct: { [Player]: number } = {}
 
 local function push(plr: Player)
 	local d = PD.profiles[plr]
@@ -52,21 +56,74 @@ local function push(plr: Player)
 	end
 end
 
+local function avOf(plr: Player)
+	local d = PD.profiles[plr]
+	if not d then
+		return nil
+	end
+	return { av = Battle.avKey(d.av, d.weapon), cls = d.cls }
+end
+
+local function pushRooms()
+	for _, plr in Players:GetPlayers() do
+		if PD.profiles[plr] then
+			R.Rooms:FireClient(plr, Rooms.view(plr, avOf))
+		end
+	end
+end
+Rooms.onChange = pushRooms
+
+local function toTown(plr: Player)
+	mode[plr] = "town"
+	townPos[plr] = Vector2.new(640, 230)
+	townTgt[plr] = townPos[plr]
+	push(plr)
+end
+
+Rooms.onStart = function(r)
+	local members = {}
+	for _, p in r.members do
+		if PD.profiles[p] then
+			table.insert(members, { plr = p, prof = PD.profiles[p] })
+			mode[p] = "battle"
+		end
+	end
+	local b = Battle.new(members, { d = r.d, diff = r.diff, stage = r.stage, room = r })
+	b.room = r
+end
+Battle.onEnd = function(b)
+	if b.room then
+		Rooms.battleEnded(b.room)
+	end
+end
+
 local function onJoin(plr: Player)
 	local d = PD.load(plr)
 	PD.startEggs(d)
+	local c, hours = PD.idleCoins(d)
+	if c >= 10 then
+		d.coins += c
+	end
 	mode[plr] = "town"
-	townPos[plr] = Vector2.new(640 + rng:NextInteger(-40, 40), 470)
+	townPos[plr] = Vector2.new(640 + rng:NextInteger(-40, 40), 330)
 	townTgt[plr] = townPos[plr]
 	push(plr)
+	R.Rooms:FireClient(plr, Rooms.view(plr, avOf))
+	if c >= 10 then
+		R.Notice:FireClient(plr, "idle", c, hours)
+	end
 end
 Players.PlayerAdded:Connect(onJoin)
 
 Players.PlayerRemoving:Connect(function(plr)
-	Battle.leave(plr)
+	local b = Battle.of[plr]
+	if b then
+		b:leave(plr)
+	end
+	Rooms.leave(plr)
 	PD.save(plr)
 	PD.profiles[plr] = nil
-	mode[plr], townPos[plr], townTgt[plr], lastMove[plr] = nil, nil, nil, nil
+	mode[plr], townPos[plr], townTgt[plr], lastMove[plr], lastAct[plr] = nil, nil, nil, nil, nil
 end)
 
 game:BindToClose(function()
@@ -84,9 +141,12 @@ task.spawn(function()
 	end
 end)
 
--- 行き先（連打を間引く）
+local function num(x): boolean
+	return typeof(x) == "number" and x == x and math.abs(x) < 1e6
+end
+
 R.Move.OnServerEvent:Connect(function(plr, x, y)
-	if typeof(x) ~= "number" or typeof(y) ~= "number" or x ~= x or y ~= y then
+	if not num(x) or not num(y) then
 		return
 	end
 	local now = os.clock()
@@ -95,36 +155,89 @@ R.Move.OnServerEvent:Connect(function(plr, x, y)
 	end
 	lastMove[plr] = now
 	if mode[plr] == "town" then
-		townTgt[plr] = Vector2.new(math.clamp(x, 40, 1240), math.clamp(y, 120, 690))
-	elseif mode[plr] == "battle" then
-		Battle.move(plr, x, y)
+		townTgt[plr] = Vector2.new(math.clamp(x, 48, 1232), math.clamp(y, 200, 680))
+	else
+		local b = Battle.of[plr]
+		if b then
+			b:move(plr, x, y)
+		end
 	end
 end)
 
 R.Focus.OnServerEvent:Connect(function(plr, id)
-	if mode[plr] == "battle" and typeof(id) == "number" then
-		Battle.focus(plr, id)
+	local b = Battle.of[plr]
+	if b and num(id) then
+		b:focus(plr, id)
 	end
 end)
 
-R.Sortie.OnServerEvent:Connect(function(plr)
-	if mode[plr] ~= "town" or not PD.profiles[plr] then
-		return
+R.Spell.OnServerEvent:Connect(function(plr)
+	local b = Battle.of[plr]
+	if b then
+		b:spell(plr)
 	end
-	mode[plr] = "battle"
-	Battle.join(plr, PD.profiles[plr])
 end)
 
-R.ReturnTown.OnServerEvent:Connect(function(plr)
-	if mode[plr] ~= "battle" then
-		return
+R.Item.OnServerEvent:Connect(function(plr, k)
+	local b = Battle.of[plr]
+	if b and typeof(k) == "string" and b:item(plr, k) then
+		push(plr)
 	end
-	Battle.leave(plr)
-	mode[plr] = "town"
-	townPos[plr] = Vector2.new(640, 200)
-	townTgt[plr] = townPos[plr]
-	push(plr)
 end)
+
+R.Switch.OnServerEvent:Connect(function(plr, i)
+	local b = Battle.of[plr]
+	if b and num(i) then
+		b:switchLead(plr, i)
+	end
+end)
+
+R.ReturnTown.OnServerEvent:Connect(function(plr, stay)
+	local b = Battle.of[plr]
+	if b then
+		b:leave(plr)
+	end
+	if stay ~= "room" then
+		Rooms.leave(plr)
+	end
+	if mode[plr] == "battle" then
+		toTown(plr)
+	end
+	pushRooms()
+end)
+
+R.Act.OnServerInvoke = function(plr, action, a, b)
+	local d = PD.profiles[plr]
+	if not d or typeof(action) ~= "string" then
+		return { err = "?" }
+	end
+	if mode[plr] ~= "town" then
+		return { err = "バトル中はできません" }
+	end
+	local now = os.clock()
+	if lastAct[plr] and now - lastAct[plr] < 0.15 then
+		return { err = "少し待ってね" }
+	end
+	lastAct[plr] = now
+	local res = A.run(d, action, a, b)
+	if res.ok then
+		push(plr)
+		if action == "avatar" or action == "book" or action == "class" then
+			pushRooms()
+		end
+	end
+	return res
+end
+
+R.Room.OnServerInvoke = function(plr, op, ...)
+	if not PD.profiles[plr] or typeof(op) ~= "string" then
+		return { err = "?" }
+	end
+	if mode[plr] ~= "town" then
+		return { err = "バトル中はできません" }
+	end
+	return Rooms.op(plr, op, ...)
+end
 
 -- バトルが終わったら報酬を入れてリザルトを送る
 Battle.onFinish = function(plr: Player, res)
@@ -133,12 +246,17 @@ Battle.onFinish = function(plr: Player, res)
 		return
 	end
 	d.coins += res.coins
+	local lv0 = d.lv
 	PD.addExp(d, res.exp)
-	local got = {}
+	res.lvup = d.lv - lv0
+	res.lv = d.lv
+	local over = 0
 	for _, r in res.eggs do
-		PD.addEgg(d, r, res.el)
-		table.insert(got, r)
+		if not PD.addEgg(d, r, res.el) then
+			over += 1
+		end
 	end
+	res.over = over
 	R.Result:FireClient(plr, res)
 	push(plr)
 end
@@ -146,59 +264,15 @@ Battle.send = function(plr: Player, st)
 	R.State:FireClient(plr, st)
 end
 
--- 孵す（useGem＝ジェムで今すぐ）
-R.Hatch.OnServerInvoke = function(plr, uid, useGem)
-	local d = PD.profiles[plr]
-	if not d or typeof(uid) ~= "number" then
-		return nil
-	end
-	local idx
-	for i, e in d.eggs do
-		if e.uid == uid then
-			idx = i
-		end
-	end
-	if not idx then
-		return nil
-	end
-	local e = d.eggs[idx]
-	if not e.t0 or e.t0 == 0 then
-		return { err = "孵化器に入っていません" }
-	end
-	local left = Eggs.def[e.r].t - (os.time() - e.t0)
-	if left > 0 then
-		if not useGem then
-			return { err = "まだ孵りません" }
-		end
-		local cost = math.max(1, math.ceil(left / 600))
-		if d.gems < cost then
-			return { err = "ジェムが足りません" }
-		end
-		d.gems -= cost
-	end
-	if #d.mons >= d.box then
-		return { err = "モンスターボックスがいっぱいです" }
-	end
-	local id, shiny = F.hatchRoll(rng, e.r, e.el)
-	table.remove(d.eggs, idx)
-	PD.startEggs(d)
-	local isNew = not d.dex[id]
-	d.dex[id] = true
-	table.insert(d.mons, { uid = d.nextUid, id = id, lv = 1, shiny = shiny or nil })
-	d.nextUid += 1
-	push(plr)
-	return { id = id, shiny = shiny, new = isNew, rank = e.r }
-end
-
 -- 街：みんなの位置を動かして、街にいる人に送る（5回/秒）
 local acc = 0
 RunService.Heartbeat:Connect(function(dt)
 	for plr, p in townPos do
 		local t = townTgt[plr]
-		if t then
+		if t and mode[plr] == "town" then
 			local v = t - p
 			local m = v.Magnitude
-			local step = 140 * dt
+			local step = 80 * dt
 			townPos[plr] = if m <= step then t else p + v.Unit * step
 		end
 	end
@@ -210,8 +284,15 @@ RunService.Heartbeat:Connect(function(dt)
 	acc = 0
 	local list = {}
 	for plr, p in townPos do
-		if mode[plr] == "town" then
-			table.insert(list, { u = plr.UserId, n = plr.DisplayName, x = math.floor(p.X), y = math.floor(p.Y), tx = math.floor(townTgt[plr].X), ty = math.floor(townTgt[plr].Y) })
+		local d = PD.profiles[plr]
+		if mode[plr] == "town" and d then
+			local pet, ps
+			for _, m in d.mons do
+				if m.uid == d.party[1] then
+					pet, ps = m.id, m.shiny
+				end
+			end
+			table.insert(list, { u = plr.UserId, n = plr.DisplayName, x = math.floor(p.X), y = math.floor(p.Y), av = Battle.avKey(d.av, d.weapon), pet = pet, ps = ps })
 		end
 	end
 	for plr, m in mode do

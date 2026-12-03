@@ -1,4 +1,4 @@
--- クライアントの入口：絵を出す・タップで動く・HUD・たまご孵化の演出
+-- クライアントの入口：絵を出す・タップで動く・HUD・バトルの操作
 -- 結果はぜんぶサーバーが決める。ここは見せるだけ
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -8,13 +8,15 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Monsters = require(Shared.Config.Monsters)
-local Eggs = require(Shared.Config.Eggs)
+local G = require(Shared.Config.Game)
+local Dungeons = require(Shared.Config.Dungeons)
 local Bal = require(Shared.Config.Balance)
 local Sprite = require(script.Sprite)
 local UI = require(script.UI)
+local Panels = require(script.Panels)
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local R = {}
-for _, n in { "Profile", "Move", "Focus", "Sortie", "ReturnTown", "State", "Result", "Hatch" } do
+for _, n in { "Profile", "State", "Result", "Rooms", "Notice", "Move", "Focus", "Spell", "Item", "Switch", "ReturnTown", "Act", "Room" } do
 	R[n] = Remotes:WaitForChild(n)
 end
 
@@ -29,12 +31,23 @@ for _, t in { Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.Backpack, Enum.CoreG
 	end)
 end
 
+local function hex(h: string): Color3
+	return Color3.fromHex(h)
+end
+local ELC = {}
+for k, v in G.EL do
+	ELC[k] = hex(v.c)
+end
+
 --------------------------------------------------------------------------------
 -- 状態
 local profile = nil
-local timeOffset = 0 -- サーバーの os.time() - 手元の os.time()
+local profVer = 0
+local timeOffset = 0
 local canSave = false
-local scene = "" -- "town" | "battle"
+local rooms = nil
+local scene = ""
+local sceneKey = ""
 local lastState = nil
 local function now(): number
 	return os.time() + timeOffset
@@ -58,6 +71,7 @@ mapScale.Parent = map
 local ground = UI.frame({ Name = "Ground", BackgroundTransparency = 1, ZIndex = 1, Parent = map })
 local actorsLayer = UI.frame({ Name = "Actors", BackgroundTransparency = 1, ZIndex = 2, Parent = map })
 local fxLayer = UI.frame({ Name = "Fx", BackgroundTransparency = 1, ZIndex = 3, Parent = map })
+local tint = UI.frame({ Name = "Tint", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 40, Parent = view })
 local hit = Instance.new("TextButton")
 hit.Name = "Hit"
 hit.Text = ""
@@ -71,8 +85,8 @@ local BOUNDS = {
 	town = { x0 = 0, x1 = 1280, y0 = 0, y1 = 720 },
 	battle = { x0 = -768, x1 = 768, y0 = -512, y1 = 512 },
 }
-local VIEW_H = 400 -- 画面の縦に入るワールドのピクセル
-local cam = Vector2.new(640, 470)
+local VIEW_H = 380 -- 画面の縦に入るワールドのピクセル
+local cam = Vector2.new(640, 330)
 local s = 1
 
 local loading = UI.text({ Text = "", TextSize = 22, Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromScale(0, 0.45), ZIndex = 60, Parent = view })
@@ -85,8 +99,11 @@ local function clearChildren(f: Instance)
 	end
 end
 
-local function buildGround(sc: string)
+local chestImgs = {}
+local GATE = { id = "gate", n = "ダンジョン入口", r = { 560, 20, 160, 150 } }
+local function buildGround(sc: string, did: string?)
 	clearChildren(ground)
+	chestImgs = {}
 	loading.Text = "読み込み中…"
 	if sc == "town" then
 		for j = 0, 1 do
@@ -98,15 +115,45 @@ local function buildGround(sc: string)
 				task.wait()
 			end
 		end
+		-- 施設の名前
+		local facs = table.clone(G.FAC)
+		table.insert(facs, GATE)
+		for _, f in facs do
+			local t = UI.text({ Text = f.n, TextSize = 13, BackgroundTransparency = 0.35, BackgroundColor3 = Color3.fromRGB(20, 16, 40), AnchorPoint = Vector2.new(0.5, 1), AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 20), Position = UDim2.fromOffset(f.r[1] + f.r[3] / 2, f.r[2] + f.r[4] - 2), ZIndex = 3, Parent = ground })
+			UI.corner(t, 6)
+			local pd = Instance.new("UIPadding")
+			pd.PaddingLeft = UDim.new(0, 6)
+			pd.PaddingRight = UDim.new(0, 6)
+			pd.Parent = t
+		end
 	else
+		for _, d in Dungeons do
+			if d.id ~= did then
+				Sprite.release("Arena" .. d.id .. "/")
+			end
+		end
 		for i = -3, 2 do
 			for j = -2, 1 do
 				local nm = string.gsub("a" .. i .. "_" .. j, "%-", "m")
-				local l = Sprite.new("ArenaGrassland/" .. nm)
+				local l = Sprite.new("Arena" .. did .. "/" .. nm)
 				l.Size = UDim2.fromOffset(257, 257) -- 1px 重ねて継ぎ目を消す
 				l.Position = UDim2.fromOffset(i * 256, j * 256)
 				l.Parent = ground
 				task.wait()
+			end
+		end
+		for _, d in Dungeons do
+			if d.id == did then
+				for k, c in d.chests do
+					local l = Sprite.new("Icon/chest")
+					local _, w, h = Sprite.content("Icon/chest")
+					l.Size = UDim2.fromOffset(w, h)
+					l.AnchorPoint = Vector2.new(0.5, 1)
+					l.Position = UDim2.fromOffset(c[1], c[2])
+					l.ZIndex = 2
+					l.Parent = ground
+					chestImgs[k] = { l = l, open = false }
+				end
 			end
 		end
 	end
@@ -115,54 +162,65 @@ end
 
 --------------------------------------------------------------------------------
 -- キャラ（主人公・モンスター・敵）
-type Actor = { key: string, root: Frame, img: ImageLabel, bar: Frame?, fill: Frame?, name: TextLabel?, x: number, y: number, tx: number, ty: number, sprite: string, flip: boolean, shiny: boolean, kind: string, seen: boolean, moving: number }
-local actors: { [string]: Actor } = {}
+local actors = {}
 
-local function spriteSize(kind: string, w: number, h: number): (number, number, number)
-	if kind == "player" then
-		return 64, 64, 118 / 128
+local function monSize(k: string): (number, number)
+	local _, w, h = Sprite.content("Mon/" .. k)
+	if w == 0 then
+		return 40, 40
 	end
-	return w, h, 0.97
+	local v = Monsters[k]
+	local r = (v and not v.boss and G.RAR[v.r or "Common"]) and ({ Common = 0.92, Rare = 0.96, Epic = 1, Legendary = 1.04, Mythic = 1.08, Ultra = 1 })[v.r] or 1
+	return w * r, h * r
 end
 
-local function newActor(key: string, kind: string, sprite: string, shiny: boolean?, nameText: string?, barCol: Color3?)
+local function newActor(key: string, kind: string, opts)
 	local root = UI.frame({ Name = key, BackgroundTransparency = 1, Size = UDim2.fromOffset(0, 0), Parent = actorsLayer })
 	local shadow = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.7, AnchorPoint = Vector2.new(0.5, 0.5), Parent = root })
 	UI.corner(shadow, 100)
-	local img = Sprite.new(sprite, false, shiny)
-	local _, w, h = Sprite.content(sprite, false, shiny)
-	local dw, dh, ay = spriteSize(kind, w, h)
-	if dw == 0 then
-		dw, dh = 32, 32
+	local img = Instance.new("ImageLabel")
+	img.BackgroundTransparency = 1
+	img.ZIndex = 2
+	img.Parent = root
+	local dw, dh, ay
+	if kind == "player" then
+		Sprite.applyAvatar(img, opts.av)
+		dw, dh, ay = 96, 96, 118 / 128
+	else
+		Sprite.apply(img, "Mon/" .. opts.k, false, opts.shiny)
+		dw, dh = monSize(opts.k)
+		ay = 0.97
 	end
 	img.Size = UDim2.fromOffset(dw, dh)
 	img.AnchorPoint = Vector2.new(0.5, ay)
-	img.ZIndex = 2
-	img.Parent = root
-	shadow.Size = UDim2.fromOffset(dw * 0.6, math.max(6, dw * 0.18))
+	shadow.Size = UDim2.fromOffset(math.min(dw * 0.5, 60), math.max(5, math.min(dw * 0.5, 60) * 0.3))
 	shadow.ZIndex = 1
-	local a: Actor = { key = key, root = root, img = img, x = 0, y = 0, tx = 0, ty = 0, sprite = sprite, flip = false, shiny = shiny == true, kind = kind, seen = true, moving = 0 }
+	local a = { key = key, root = root, img = img, x = opts.x, y = opts.y, tx = opts.x, ty = opts.y, flip = false, kind = kind, seen = true, moving = 0, opts = opts, dh = dh * ay }
 	local top = -(dh * ay) - 4
 	if kind == "player" then
-		top = -50
+		top = -78
 	end
-	if barCol then
-		local bar, fill = UI.bar(root, { Size = UDim2.fromOffset(math.clamp(dw * 0.8, 26, 90), 5), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(0, top), ZIndex = 3 }, barCol)
+	if opts.barCol then
+		local bar, fill = UI.bar(root, { Size = UDim2.fromOffset(math.clamp(dw * 0.6, 26, 90), 5), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(0, top), ZIndex = 3 }, opts.barCol)
 		fill.ZIndex = 4
 		a.bar, a.fill = bar, fill
 		top -= 6
 	end
-	if nameText then
-		a.name = UI.text({ Text = nameText, TextSize = 11, Size = UDim2.fromOffset(120, 14), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(0, top), ZIndex = 5, Parent = root })
+	if opts.name then
+		a.name = UI.text({ Text = opts.name, TextSize = 10, Size = UDim2.fromOffset(140, 13), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(0, top), ZIndex = 5, Parent = root })
 	end
 	actors[key] = a
 	return a
 end
 
-local function setFlip(a: Actor, flip: boolean)
+local function setFlip(a, flip: boolean)
 	if a.flip ~= flip then
 		a.flip = flip
-		Sprite.apply(a.img, a.sprite, flip, a.shiny)
+		if a.kind == "player" then
+			Sprite.applyAvatar(a.img, a.opts.av, flip)
+		else
+			Sprite.apply(a.img, "Mon/" .. a.opts.k, flip, a.opts.shiny)
+		end
 	end
 end
 
@@ -175,31 +233,49 @@ local function clearActors()
 end
 
 --------------------------------------------------------------------------------
--- 演出（ダメージの数字など）
-local function floatText(x: number, y: number, txt: string, col: Color3, size: number)
-	local t = UI.text({ Text = txt, TextColor3 = col, TextSize = size, Size = UDim2.fromOffset(80, 20), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(x + math.random(-8, 8), y - 30), Parent = fxLayer })
-	UI.tween(t, 0.7, { Position = UDim2.fromOffset(x, y - 62), TextTransparency = 0.1 })
-	task.delay(0.55, function()
+-- 演出
+local function floatText(x: number, y: number, txt: string, col: Color3, size: number, rise: number?)
+	local t = UI.text({ Text = txt, TextColor3 = col, TextSize = size, Size = UDim2.fromOffset(160, size + 4), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(x + math.random(-6, 6), y), ZIndex = 5, Parent = fxLayer })
+	UI.tween(t, 0.7, { Position = UDim2.fromOffset(x, y - (rise or 30)) })
+	task.delay(0.6, function()
 		UI.tween(t, 0.25, { TextTransparency = 1 })
 		local st = t:FindFirstChildOfClass("UIStroke")
 		if st then
 			UI.tween(st, 0.25, { Transparency = 1 })
 		end
 	end)
-	task.delay(0.85, function()
+	task.delay(0.9, function()
 		t:Destroy()
 	end)
 end
 
-local function burst(x: number, y: number, col: Color3, r: number)
+local function burst(x: number, y: number, col: Color3, r: number, th: number?)
 	local c = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(4, 4), Parent = fxLayer })
 	UI.corner(c, 999)
-	local st = UI.stroke(c, col, 3, 0)
+	local st = UI.stroke(c, col, th or 3, 0)
 	UI.tween(c, 0.45, { Size = UDim2.fromOffset(r * 2, r * 2 * 0.6) })
 	UI.tween(st, 0.45, { Transparency = 1 })
 	task.delay(0.5, function()
 		c:Destroy()
 	end)
+end
+
+local function sparks(x: number, y: number, col: Color3, n: number, d: number)
+	for _ = 1, n do
+		local p = UI.frame({ BackgroundColor3 = if math.random() < 0.5 then col else Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(4, 4), ZIndex = 4, Parent = fxLayer })
+		local a = math.random() * math.pi * 2
+		local r = d * (0.5 + math.random() * 0.5)
+		UI.tween(p, 0.45, { Position = UDim2.fromOffset(x + math.cos(a) * r, y + math.sin(a) * r * 0.7), BackgroundTransparency = 1 })
+		task.delay(0.5, function()
+			p:Destroy()
+		end)
+	end
+end
+
+local function flashScreen(col: Color3, alpha: number, t: number)
+	tint.BackgroundColor3 = col
+	tint.BackgroundTransparency = 1 - alpha
+	UI.tween(tint, t, { BackgroundTransparency = 1 })
 end
 
 --------------------------------------------------------------------------------
@@ -215,7 +291,7 @@ hud.Parent = pgui
 local root = UI.frame({ Name = "Root", BackgroundTransparency = 1, Parent = hud })
 local uiScale = Instance.new("UIScale")
 uiScale.Parent = root
-local W, H = 800, 400
+local W, H = 800, 420
 local function fitHud()
 	local abs = hud.AbsoluteSize
 	if abs.X < 10 then
@@ -236,14 +312,17 @@ local townHud = layer("Town")
 local battleHud = layer("Battle")
 local modalLayer = layer("Modal")
 modalLayer.ZIndex = 20
+townHud.Visible = false
+battleHud.Visible = false
 
 -- 左上：プロフィール
-local prof = UI.frame({ Size = UDim2.fromOffset(210, 54), Position = UDim2.fromOffset(8, 6), BackgroundTransparency = 0.15, Parent = townHud })
+local prof = UI.frame({ Size = UDim2.fromOffset(220, 58), Position = UDim2.fromOffset(8, 6), BackgroundTransparency = 0.15, Parent = townHud })
 UI.corner(prof, 12)
 UI.stroke(prof, Color3.new(0, 0, 0), 2, 0.4)
-local lvText = UI.text({ Text = "Lv 1", TextSize = 18, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(60, 22), Position = UDim2.fromOffset(10, 5), TextColor3 = UI.C.gold, Parent = prof })
-UI.text({ Text = player.DisplayName, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(130, 22), Position = UDim2.fromOffset(70, 5), TextTruncate = Enum.TextTruncate.AtEnd, Parent = prof })
-local _, expFill = UI.bar(prof, { Size = UDim2.fromOffset(190, 8), Position = UDim2.fromOffset(10, 34) }, UI.C.green)
+local lvText = UI.text({ Text = "Lv 1", TextSize = 17, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(56, 22), Position = UDim2.fromOffset(10, 4), TextColor3 = UI.C.gold, Parent = prof })
+UI.text({ Text = player.DisplayName, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(150, 22), Position = UDim2.fromOffset(66, 4), TextTruncate = Enum.TextTruncate.AtEnd, Parent = prof })
+local clsText = UI.text({ Text = "", TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(200, 14), Position = UDim2.fromOffset(10, 26), Parent = prof })
+local _, expFill = UI.bar(prof, { Size = UDim2.fromOffset(200, 7), Position = UDim2.fromOffset(10, 44) }, UI.C.green)
 
 -- 右上：コイン・ジェム
 local money = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(250, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 6), Parent = townHud })
@@ -256,63 +335,100 @@ local function pill(x: number, icon: string, col: Color3)
 end
 local coinText = pill(0, "🪙", UI.C.gold)
 local gemText = pill(128, "💎", UI.C.gem)
-local saveNote = UI.text({ Text = "", TextSize = 11, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(260, 14), Position = UDim2.new(1, -10, 0, 42), Parent = townHud })
-
-UI.text({ Text = "タップした場所へ歩くよ", TextSize = 13, TextColor3 = UI.C.sub, AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(300, 16), Position = UDim2.new(0.5, 0, 1, -72), Parent = townHud })
-
--- 下：ドック
-local dock = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(330, 56), Position = UDim2.new(0.5, 0, 1, -8), Parent = townHud })
-local eggBtn
-local openEggs -- 後で決める
-eggBtn = UI.button({ Text = "🥚 たまご", Size = UDim2.fromOffset(158, 54), BackgroundColor3 = Color3.fromRGB(240, 170, 60), Parent = dock }, function()
-	openEggs()
+local saveNote = UI.text({ Text = "", TextSize = 11, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(300, 14), Position = UDim2.new(1, -10, 0, 42), Parent = townHud })
+local roomBtn = UI.button({ Text = "🚪 ルームにいます", TextSize = 14, Visible = false, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(170, 34), Position = UDim2.new(1, -8, 0, 60), BackgroundColor3 = UI.C.red, Parent = townHud }, function()
+	Panels.room()
 end)
-local eggBadge = UI.text({ Text = "", TextSize = 13, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(26, 22), Position = UDim2.new(1, 4, 0, -8), BackgroundTransparency = 0, BackgroundColor3 = UI.C.red, Visible = false, Parent = eggBtn })
-UI.corner(eggBadge, 11)
-local sortieBtn = UI.button({ Text = "⚔ 出撃", Size = UDim2.fromOffset(158, 54), Position = UDim2.fromOffset(172, 0), BackgroundColor3 = UI.C.red, Parent = dock }, function()
-	R.Sortie:FireServer()
-end)
-local _ = sortieBtn
+
+UI.text({ Text = "タップした場所へ歩く・建物をタップで入る", TextSize = 12, TextColor3 = UI.C.sub, AnchorPoint = Vector2.new(0, 1), Size = UDim2.fromOffset(300, 16), Position = UDim2.new(0, 10, 1, -10), TextXAlignment = Enum.TextXAlignment.Left, Parent = townHud })
+
+-- 右下：ドック
+local dock = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(5 * 76, 64), Position = UDim2.new(1, -8, 1, -8), Parent = townHud })
+local eggBadge
+do
+	local items = {
+		{ "🐾", "ステータス", function() Panels.status() end },
+		{ "🎒", "バッグ", function() Panels.bag() end },
+		{ "🥚", "たまご", function() Panels.eggs() end },
+		{ "📖", "図鑑", function() Panels.dex() end },
+		{ "⚔", "出撃", function() Panels.gate() end },
+	}
+	for i, it in items do
+		local hot = i == 5
+		local b = UI.button({ Text = "", Size = UDim2.fromOffset(70, 64), Position = UDim2.fromOffset((i - 1) * 76, 0), BackgroundColor3 = if hot then UI.C.red else UI.C.panel2, Parent = dock }, it[3])
+		UI.text({ Text = it[1], TextSize = 24, Size = UDim2.new(1, 0, 0, 34), Position = UDim2.fromOffset(0, 4), Parent = b })
+		UI.text({ Text = it[2], TextSize = 12, Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 40), Parent = b })
+		if i == 3 then
+			eggBadge = UI.text({ Text = "", TextSize = 12, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(22, 20), Position = UDim2.new(1, 4, 0, -6), BackgroundTransparency = 0, BackgroundColor3 = UI.C.red, Visible = false, Parent = b })
+			UI.corner(eggBadge, 10)
+		end
+	end
+end
 
 -- バトル HUD
-local wavePanel = UI.frame({ AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(250, 50), Position = UDim2.new(0.5, 0, 0, 6), BackgroundTransparency = 0.2, Parent = battleHud })
+local wavePanel = UI.frame({ AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(280, 64), Position = UDim2.new(0.5, 0, 0, 6), BackgroundTransparency = 0.2, Parent = battleHud })
 UI.corner(wavePanel, 12)
 UI.stroke(wavePanel, Color3.new(0, 0, 0), 2, 0.4)
-local dunText = UI.text({ Text = "", TextSize = 12, TextColor3 = UI.C.sub, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 4), Parent = wavePanel })
-local waveText = UI.text({ Text = "", TextSize = 18, Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromOffset(0, 21), Parent = wavePanel })
-UI.button({ Text = "街へ戻る", TextSize = 14, Size = UDim2.fromOffset(96, 36), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 6), BackgroundColor3 = Color3.fromRGB(90, 96, 120), Parent = battleHud }, function()
-	R.ReturnTown:FireServer()
+local dunText = UI.text({ Text = "", TextSize = 11, TextColor3 = UI.C.sub, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 3), Parent = wavePanel })
+local waveText = UI.text({ Text = "", TextSize = 17, Size = UDim2.new(1, 0, 0, 22), Position = UDim2.fromOffset(0, 17), Parent = wavePanel })
+local fevLabel = UI.text({ Text = "協力フィーバー", TextSize = 10, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 12), Position = UDim2.fromOffset(0, 40), Parent = wavePanel })
+local _, fevFill = UI.bar(wavePanel, { Size = UDim2.new(1, -24, 0, 7), Position = UDim2.fromOffset(12, 53) }, UI.C.gold)
+UI.button({ Text = "街へ戻る", TextSize = 13, Size = UDim2.fromOffset(90, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 6), BackgroundColor3 = Color3.fromRGB(90, 96, 120), Parent = battleHud }, function()
+	R.ReturnTown:FireServer(nil)
 end)
-local myHp = UI.frame({ Size = UDim2.fromOffset(250, 86), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 8, 1, -8), BackgroundTransparency = 0.2, Parent = battleHud })
-UI.corner(myHp, 12)
-UI.stroke(myHp, Color3.new(0, 0, 0), 2, 0.4)
-local hpLabel = UI.text({ Text = "HP", TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(230, 16), Position = UDim2.fromOffset(10, 4), Parent = myHp })
-local _, hpFill = UI.bar(myHp, { Size = UDim2.fromOffset(230, 10), Position = UDim2.fromOffset(10, 22) }, UI.C.green)
-local partyRow = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(230, 46), Position = UDim2.fromOffset(10, 36), Parent = myHp })
-local downText = UI.text({ Text = "たおれた… すぐに起き上がるよ", TextSize = 20, TextColor3 = UI.C.red, Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromScale(0, 0.3), Visible = false, Parent = battleHud })
-local banner = UI.text({ Text = "", TextSize = 40, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 50), Position = UDim2.fromScale(0, 0.28), TextTransparency = 1, Parent = battleHud })
 
-local function showBanner(txt: string, col: Color3?)
+-- 左下：自分（HP・魔導書ゲージ・パーティ）
+local myCard = UI.frame({ Size = UDim2.fromOffset(300, 112), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 8, 1, -8), BackgroundTransparency = 0.2, Parent = battleHud })
+UI.corner(myCard, 12)
+UI.stroke(myCard, Color3.new(0, 0, 0), 2, 0.4)
+local hpLabel = UI.text({ Text = "HP", TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(200, 14), Position = UDim2.fromOffset(10, 4), Parent = myCard })
+local _, hpFill = UI.bar(myCard, { Size = UDim2.fromOffset(200, 9), Position = UDim2.fromOffset(10, 20) }, UI.C.green)
+local gaugeLabel = UI.text({ Text = "魔導書ゲージ", TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(200, 14), Position = UDim2.fromOffset(10, 32), Parent = myCard })
+local _, gaugeFill = UI.bar(myCard, { Size = UDim2.fromOffset(200, 7), Position = UDim2.fromOffset(10, 47) }, Color3.fromRGB(170, 110, 255))
+local spellBtn = UI.button({ Text = "魔導書", TextSize = 14, Size = UDim2.fromOffset(74, 50), Position = UDim2.fromOffset(218, 4), BackgroundColor3 = UI.C.panel, Parent = myCard }, function()
+	R.Spell:FireServer()
+end)
+local partyRow = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(282, 48), Position = UDim2.fromOffset(10, 60), Parent = myCard })
+local downText = UI.text({ Text = "", TextSize = 20, TextColor3 = UI.C.red, Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromScale(0, 0.3), Visible = false, Parent = battleHud })
+local banner = UI.text({ Text = "", TextSize = 36, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 44), Position = UDim2.fromScale(0, 0.24), TextTransparency = 1, Parent = root })
+local bannerSub = UI.text({ Text = "", TextSize = 15, Size = UDim2.new(1, 0, 0, 20), Position = UDim2.new(0, 0, 0.24, 46), TextTransparency = 1, Parent = root })
+
+-- 右下：餌
+local itemBar = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(8 * 50, 58), Position = UDim2.new(1, -8, 1, -8), Parent = battleHud })
+local itemBtns = {}
+local BAIT_ORDER = { "normal", "good", "super", "Fire", "Water", "Grass", "Light", "Dark" }
+
+local bannerId = 0
+local function showBanner(txt: string, sub: string?, col: Color3?)
+	bannerId += 1
+	local my = bannerId
 	banner.Text = txt
 	banner.TextColor3 = col or UI.C.gold
 	banner.TextTransparency = 0
-	local st = banner:FindFirstChildOfClass("UIStroke")
-	if st then
-		st.Transparency = 0.2
+	bannerSub.Text = sub or ""
+	bannerSub.TextTransparency = 0
+	for _, l in { banner, bannerSub } do
+		local st = l:FindFirstChildOfClass("UIStroke")
+		if st then
+			st.Transparency = 0.2
+		end
 	end
 	UI.pop(banner)
-	task.delay(1.2, function()
-		if banner.Text == txt then
-			UI.tween(banner, 0.4, { TextTransparency = 1 })
-			if st then
-				UI.tween(st, 0.4, { Transparency = 1 })
+	task.delay(1.4, function()
+		if bannerId == my then
+			for _, l in { banner, bannerSub } do
+				UI.tween(l, 0.4, { TextTransparency = 1 })
+				local st = l:FindFirstChildOfClass("UIStroke")
+				if st then
+					UI.tween(st, 0.4, { Transparency = 1 })
+				end
 			end
 		end
 	end)
 end
 
 -- トースト
-local toastLabel = UI.text({ Text = "", TextSize = 15, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(360, 32), Position = UDim2.new(0.5, 0, 0, 64), BackgroundTransparency = 0.2, BackgroundColor3 = UI.C.panel, Visible = false, ZIndex = 40, Parent = root })
+local toastLabel = UI.text({ Text = "", TextSize = 15, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(380, 32), Position = UDim2.new(0.5, 0, 0, 74), BackgroundTransparency = 0.15, BackgroundColor3 = UI.C.panel, Visible = false, ZIndex = 40, Parent = root })
 UI.corner(toastLabel, 10)
 local toastId = 0
 local function toast(txt: string)
@@ -329,362 +445,91 @@ local function toast(txt: string)
 end
 
 --------------------------------------------------------------------------------
--- モーダル（画面からはみ出さない大きさにする）
+-- 窓（画面からはみ出さない大きさにする）
 local modal: Frame? = nil
+local modalOnClose: (() -> ())? = nil
 local function closeModal()
 	if modal then
 		modal:Destroy()
 		modal = nil
 	end
+	local f = modalOnClose
+	modalOnClose = nil
+	if f then
+		f()
+	end
 end
-local function openModal(title: string, wantW: number, wantH: number): (Frame, Frame)
+local function openModal(title: string, wantW: number, wantH: number, onClose: (() -> ())?): (Frame, Frame)
 	closeModal()
 	local shade = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, Size = UDim2.fromScale(1, 1), Active = true, Parent = modalLayer })
 	modal = shade
-	local w = math.min(wantW, W - 20)
-	local h = math.min(wantH, H - 20)
+	modalOnClose = onClose
+	local w = math.min(wantW, W - 16)
+	local h = math.min(wantH + 50, H - 16)
 	local box = UI.frame({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(w, h), Parent = shade })
 	UI.corner(box, 16)
 	UI.stroke(box, Color3.fromRGB(255, 255, 255), 2, 0.75)
-	UI.text({ Text = title, TextSize = 20, Size = UDim2.new(1, -60, 0, 36), Position = UDim2.fromOffset(14, 4), TextXAlignment = Enum.TextXAlignment.Left, Parent = box })
-	UI.button({ Text = "✕", TextSize = 18, Size = UDim2.fromOffset(36, 32), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 6), BackgroundColor3 = UI.C.panel2 }, closeModal).Parent = box
-	local body = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -20, 1, -50), Position = UDim2.fromOffset(10, 42), Parent = box })
+	UI.text({ Text = title, TextSize = 19, Size = UDim2.new(1, -60, 0, 34), Position = UDim2.fromOffset(14, 4), TextXAlignment = Enum.TextXAlignment.Left, Parent = box })
+	UI.button({ Text = "✕", TextSize = 18, Size = UDim2.fromOffset(40, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 6), BackgroundColor3 = UI.C.panel2, Parent = box }, closeModal)
+	local body = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -20, 1, -54), Position = UDim2.fromOffset(10, 44), Parent = box })
 	UI.pop(box)
 	return box, body
 end
 
 --------------------------------------------------------------------------------
--- たまご
-local RANK_TIER = { white = 0, silver = 0, gold = 1, red = 1, pink = 2, rainbow = 3 }
-local RANK_COL = {
-	white = Color3.fromRGB(240, 240, 235),
-	silver = Color3.fromRGB(200, 215, 235),
-	gold = Color3.fromRGB(255, 205, 70),
-	red = Color3.fromRGB(255, 90, 80),
-	pink = Color3.fromRGB(255, 130, 200),
-	rainbow = Color3.fromRGB(150, 255, 230),
-}
-local hatchShow -- 後で決める
-
-local function eggLeft(e): number?
-	if not e.t0 or e.t0 == 0 then
+-- サーバーへのお願い
+local function act(action: string, a, b)
+	local v = profVer
+	local res = R.Act:InvokeServer(action, a, b)
+	if not res then
+		toast("うまくいきませんでした")
 		return nil
 	end
-	return Eggs.def[e.r].t - (now() - e.t0)
-end
-
-local eggRows = {}
-local function tryHatch(e, useGem: boolean)
-	local res = R.Hatch:InvokeServer(e.uid, useGem)
-	if not res then
-		toast("孵せませんでした")
-	elseif res.err then
+	if res.err then
 		toast(res.err)
-	else
-		closeModal()
-		hatchShow(e.r, res)
+		return res
 	end
+	local t0 = os.clock()
+	while profVer == v and os.clock() - t0 < 1.5 do
+		task.wait()
+	end
+	Panels.refresh()
+	return res
+end
+local function roomOp(op: string, ...)
+	local res = R.Room:InvokeServer(op, ...)
+	if res and res.err then
+		toast(res.err)
+	end
+	return res
 end
 
-openEggs = function()
-	if not profile then
-		return
-	end
-	local _, body = openModal("たまご（" .. #profile.eggs .. "/" .. Eggs.MAX .. "）", 460, 360)
-	local list = Instance.new("ScrollingFrame")
-	list.BackgroundTransparency = 1
-	list.BorderSizePixel = 0
-	list.Size = UDim2.fromScale(1, 1)
-	list.CanvasSize = UDim2.new()
-	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	list.ScrollBarThickness = 6
-	list.Parent = body
-	local lay = Instance.new("UIListLayout")
-	lay.Padding = UDim.new(0, 6)
-	lay.SortOrder = Enum.SortOrder.LayoutOrder
-	lay.Parent = list
-	eggRows = {}
-	if #profile.eggs == 0 then
-		UI.text({ Text = "たまごはまだないよ。出撃してボスを倒そう！", TextSize = 15, TextColor3 = UI.C.sub, Size = UDim2.new(1, 0, 0, 60), Parent = list })
-		return
-	end
-	-- 孵化器に入っているもの → 待っているもの の順
-	local sorted = table.clone(profile.eggs)
-	table.sort(sorted, function(a, b)
-		local la, lb = eggLeft(a), eggLeft(b)
-		if (la == nil) ~= (lb == nil) then
-			return la ~= nil
-		end
-		return (la or 0) < (lb or 0)
-	end)
-	for i, e in sorted do
-		local row = UI.frame({ Size = UDim2.new(1, -8, 0, 62), BackgroundColor3 = UI.C.panel2, LayoutOrder = i, Parent = list })
-		UI.corner(row, 10)
-		UI.stroke(row, RANK_COL[e.r], 1.5, 0.5)
-		local img = Sprite.new("Misc/egg_" .. e.r)
-		img.Size = UDim2.fromOffset(42, 48)
-		img.Position = UDim2.fromOffset(8, 7)
-		img.Parent = row
-		UI.text({ Text = Eggs.def[e.r].n, TextSize = 15, TextColor3 = RANK_COL[e.r], TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(170, 20), Position = UDim2.fromOffset(58, 9), Parent = row })
-		local st = UI.text({ Text = "", TextSize = 13, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(190, 18), Position = UDim2.fromOffset(58, 33), Parent = row })
-		local btn = UI.button({ Text = "", TextSize = 15, Size = UDim2.fromOffset(104, 40), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0) }, function()
-			local left = eggLeft(e)
-			if left == nil then
-				toast("孵化器が空くのを待っています")
-				return
-			end
-			tryHatch(e, left > 0)
-		end)
-		btn.Parent = row
-		table.insert(eggRows, { e = e, st = st, btn = btn })
-	end
-end
-
-local function refreshEggRows()
-	for _, r in eggRows do
-		if r.btn.Parent then
-			local left = eggLeft(r.e)
-			if left == nil then
-				r.st.Text = "孵化器の空き待ち"
-				r.btn.Text = "待機中"
-				r.btn.BackgroundColor3 = UI.C.panel
-			elseif left <= 0 then
-				r.st.Text = "孵せるよ！"
-				r.btn.Text = "孵す"
-				r.btn.BackgroundColor3 = UI.C.green
-			else
-				r.st.Text = "あと " .. UI.fmtTime(left)
-				r.btn.Text = "💎" .. math.max(1, math.ceil(left / 600)) .. " で孵す"
-				r.btn.BackgroundColor3 = Color3.fromRGB(60, 120, 200)
-			end
-		end
-	end
-end
-
---------------------------------------------------------------------------------
--- 孵化の演出：3回タップで割れる → 光って生まれる。レア度で派手さが変わる
-local hatchGui = Instance.new("ScreenGui")
-hatchGui.Name = "Hatch"
-hatchGui.IgnoreGuiInset = true
-hatchGui.ScreenInsets = Enum.ScreenInsets.None
-hatchGui.ResetOnSpawn = false
-hatchGui.DisplayOrder = 20
-hatchGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-hatchGui.Parent = pgui
-
-local RTIER = { Common = 0, Rare = 0, Epic = 1, Legendary = 2, Mythic = 3, Ultra = 4 }
-local STAMP = { Legendary = "LEGEND!", Mythic = "MYTHIC!!", Ultra = "ULTRA!!!" }
-local RNAME = { Common = "コモン", Rare = "レア", Epic = "エピック", Legendary = "レジェンド", Mythic = "ミシック", Ultra = "ウルトラ" }
-
-hatchShow = function(rank: string, res)
-	local mon = Monsters[res.id] or { n = res.id, r = "Common" }
-	local rar = mon.r or "Common"
-	local tier = RTIER[rar] or 0
-	local eggTier = RANK_TIER[rank] or 0
-	local glow = RANK_COL[rank] or Color3.new(1, 1, 1)
-	local rcol = UI.RARITY[rar] or Color3.new(1, 1, 1)
-
-	local bg = UI.frame({ BackgroundColor3 = Color3.fromRGB(8, 10, 20), BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = hatchGui })
-	UI.tween(bg, 0.3, { BackgroundTransparency = 0.15 })
-	local scaleK = math.clamp(bg.AbsoluteSize.Y / 420, 0.6, 2)
-	local stage = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(400, 400), Parent = bg })
-	local sk = Instance.new("UIScale")
-	sk.Scale = scaleK
-	sk.Parent = stage
-
-	-- 後ろの光
-	local aura = UI.frame({ BackgroundColor3 = glow, BackgroundTransparency = 0.8, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromOffset(180, 180), Parent = stage })
-	UI.corner(aura, 999)
-	local auraIn = UI.tween(aura, 1.2, { Size = UDim2.fromOffset(210, 210), BackgroundTransparency = 0.7 }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
-	auraIn.Completed:Connect(function() end)
-
-	local egg = Sprite.new("Misc/egg_" .. rank)
-	egg.Size = UDim2.fromOffset(112, 128)
-	egg.AnchorPoint = Vector2.new(0.5, 0.5)
-	egg.Position = UDim2.fromScale(0.5, 0.45)
-	egg.ZIndex = 3
-	egg.Parent = stage
-	local hint = UI.text({ Text = "タップして割ろう！ 0/3", TextSize = 18, Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromScale(0, 0.78), Parent = stage })
-
-	local cracks = {}
-	local function addCrack(n: number)
-		-- ギザギザのひび（3本の線をつなぐ）
-		local y0 = 128 * (0.3 + n * 0.12)
-		local pts = {}
-		for i = 0, 5 do
-			table.insert(pts, Vector2.new(12 + i * 17.6, y0 + (if i % 2 == 0 then -6 else 6)))
-		end
-		for i = 1, #pts - 1 do
-			local a, b = pts[i], pts[i + 1]
-			local mid = (a + b) / 2
-			local d = b - a
-			local ln = UI.frame({ BackgroundColor3 = Color3.fromRGB(30, 20, 10), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(mid.X, mid.Y), Size = UDim2.fromOffset(d.Magnitude + 2, 3), Rotation = math.deg(math.atan2(d.Y, d.X)), ZIndex = 4, Parent = egg })
-			local g = UI.frame({ BackgroundColor3 = glow, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 0, 0, 1), ZIndex = 5, Parent = ln })
-			table.insert(cracks, ln)
-			table.insert(cracks, g)
-		end
-	end
-
-	local taps = 0
-	local busy = false
-	local tapBtn = Instance.new("TextButton")
-	tapBtn.Text = ""
-	tapBtn.BackgroundTransparency = 1
-	tapBtn.Size = UDim2.fromScale(1, 1)
-	tapBtn.ZIndex = 20
-	tapBtn.Parent = bg
-
-	local function flash(alpha: number, t: number, col: Color3?)
-		local f = UI.frame({ BackgroundColor3 = col or Color3.new(1, 1, 1), BackgroundTransparency = 1 - alpha, Size = UDim2.fromScale(1, 1), ZIndex = 15, Parent = bg })
-		UI.tween(f, t, { BackgroundTransparency = 1 })
-		task.delay(t + 0.05, function()
-			f:Destroy()
-		end)
-	end
-	local function shakeStage(amp: number, n: number)
-		task.spawn(function()
-			for i = 1, n do
-				stage.Position = UDim2.new(0.5, math.random(-amp, amp), 0.5, math.random(-amp, amp))
-				task.wait(0.03)
-			end
-			stage.Position = UDim2.fromScale(0.5, 0.5)
-		end)
-	end
-
-	local function reveal()
-		hint.Visible = false
-		-- 割れる：大きくなって白く光る
-		UI.tween(egg, 0.25, { Size = UDim2.fromOffset(140, 160) }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
-		task.wait(0.25)
-		flash(1, 0.6 + tier * 0.15)
-		shakeStage(4 + tier * 3, 8 + tier * 4)
-		egg:Destroy()
-		-- 殻のかけら
-		for i = 1, 10 + tier * 4 do
-			local p = UI.frame({ BackgroundColor3 = glow, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromOffset(8, 8), Rotation = math.random(0, 90), ZIndex = 6, Parent = stage })
-			local ang = math.random() * math.pi * 2
-			local d = math.random(90, 170)
-			UI.tween(p, 0.7, { Position = UDim2.new(0.5, math.cos(ang) * d, 0.45, math.sin(ang) * d), BackgroundTransparency = 1, Rotation = math.random(180, 540) })
-			task.delay(0.75, function()
-				p:Destroy()
+Panels.init({
+	prof = function()
+		return profile
+	end,
+	act = act,
+	room = roomOp,
+	rooms = function()
+		return rooms
+	end,
+	toast = toast,
+	open = openModal,
+	close = closeModal,
+	now = now,
+	myId = myId,
+	banner = showBanner,
+	returnTown = function(stay)
+		R.ReturnTown:FireServer(stay)
+		if stay == "room" then
+			task.delay(0.8, function()
+				if rooms and rooms.mine then
+					Panels.room()
+				end
 			end)
 		end
-		-- 光の筋（レア度が高いほど多い）
-		local rays = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromOffset(10, 10), ZIndex = 2, Parent = stage })
-		local nr = 6 + tier * 3
-		for i = 1, nr do
-			local r = UI.frame({ BackgroundColor3 = if rar == "Ultra" then Color3.fromHSV(i / nr, 0.6, 1) else rcol, BackgroundTransparency = 0.55, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(520, 10 + tier * 3), Rotation = i * 180 / nr, ZIndex = 2, Parent = rays })
-			local gr = Instance.new("UIGradient")
-			gr.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 1) })
-			gr.Parent = r
-		end
-		task.spawn(function()
-			while rays.Parent do
-				rays.Rotation += 0.6 + tier * 0.3
-				task.wait()
-			end
-		end)
-		aura.BackgroundColor3 = rcol
-		-- モンスター
-		local m = Sprite.new("Mon/" .. res.id, false, res.shiny)
-		m.AnchorPoint = Vector2.new(0.5, 0.5)
-		m.Position = UDim2.fromScale(0.5, 0.45)
-		m.Size = UDim2.fromOffset(10, 10)
-		m.ZIndex = 5
-		m.Parent = stage
-		local big = if mon.boss then 200 else 144
-		UI.tween(m, 0.5, { Size = UDim2.fromOffset(big, big) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-		task.wait(0.35)
-		local nm = UI.text({ Text = mon.n, TextSize = 26, TextColor3 = rcol, Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromScale(0, 0.68), ZIndex = 8, Parent = stage })
-		UI.pop(nm)
-		local tags = RNAME[rar] or rar
-		if res.shiny then
-			tags ..= "　✨色違い！"
-		end
-		if res.new then
-			tags ..= "　NEW!"
-		end
-		UI.text({ Text = tags, TextSize = 16, TextColor3 = UI.C.text, Size = UDim2.new(1, 0, 0, 22), Position = UDim2.fromScale(0, 0.77), ZIndex = 8, Parent = stage })
-		if STAMP[rar] then
-			local st = UI.text({ Text = STAMP[rar], TextSize = 44, TextColor3 = rcol, Rotation = -12, Size = UDim2.new(1, 0, 0, 50), Position = UDim2.fromScale(0, 0.05), ZIndex = 9, Parent = stage })
-			local ss = Instance.new("UIScale")
-			ss.Scale = 3
-			ss.Parent = st
-			UI.tween(ss, 0.35, { Scale = 1 }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-			task.delay(0.3, function()
-				shakeStage(6 + tier * 2, 10)
-			end)
-		end
-		task.wait(0.6)
-		local ok = UI.button({ Text = "やったね！", Size = UDim2.fromOffset(170, 46), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.86), BackgroundColor3 = UI.C.green, ZIndex = 30 }, function()
-			bg:Destroy()
-		end)
-		ok.Parent = stage
-		tapBtn:Destroy()
-	end
-
-	tapBtn.Activated:Connect(function()
-		if busy or taps >= 3 then
-			return
-		end
-		taps += 1
-		hint.Text = "タップして割ろう！ " .. taps .. "/3"
-		addCrack(taps)
-		-- 揺れ
-		busy = true
-		task.spawn(function()
-			for i = 1, 6 do
-				egg.Rotation = (if i % 2 == 0 then -1 else 1) * (6 + taps * 3 + eggTier * 2) * (1 - i / 7)
-				task.wait(0.035)
-			end
-			egg.Rotation = 0
-			busy = false
-		end)
-		flash(0.15 + taps * 0.1, 0.25, glow)
-		UI.tween(aura, 0.3, { Size = UDim2.fromOffset(200 + taps * 30, 200 + taps * 30), BackgroundTransparency = 0.75 - taps * 0.1 })
-		if taps >= 3 then
-			busy = true
-			task.delay(0.3, reveal)
-		end
-	end)
-end
-
---------------------------------------------------------------------------------
--- リザルト
-R.Result.OnClientEvent:Connect(function(res)
-	local _, body = openModal(if res.clear then "クリア！" else "おつかれさま", 420, 330)
-	local y = 0
-	local function line(txt: string, col: Color3?, size: number?)
-		UI.text({ Text = txt, TextSize = size or 16, TextColor3 = col or UI.C.text, Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromOffset(0, y), Parent = body })
-		y += 26
-	end
-	line(res.dname .. "　進みぐあい " .. math.floor(res.prog * 100) .. "%", UI.C.sub, 14)
-	line("🪙 +" .. res.coins .. "　　EXP +" .. res.exp, UI.C.gold, 18)
-	line("与えたダメージ " .. math.floor(res.dmg or 0), UI.C.sub, 14)
-	if #res.eggs > 0 then
-		line("たまごをゲット！", UI.C.text, 16)
-		local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 56), Position = UDim2.fromOffset(0, y), Parent = body })
-		local lay = Instance.new("UIListLayout")
-		lay.FillDirection = Enum.FillDirection.Horizontal
-		lay.HorizontalAlignment = Enum.HorizontalAlignment.Center
-		lay.Padding = UDim.new(0, 10)
-		lay.Parent = row
-		for _, r in res.eggs do
-			local img = Sprite.new("Misc/egg_" .. r)
-			img.Size = UDim2.fromOffset(42, 48)
-			img.Parent = row
-			UI.pop(img)
-		end
-		y += 58
-	else
-		line("たまごは 60% 以上進むと出るよ", UI.C.sub, 13)
-	end
-	local b = UI.button({ Text = "街へ戻る", Size = UDim2.fromOffset(170, 44), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4), BackgroundColor3 = UI.C.green }, function()
-		closeModal()
-		R.ReturnTown:FireServer()
-	end)
-	b.Parent = body
-end)
+	end,
+})
 
 --------------------------------------------------------------------------------
 -- プロフィール
@@ -693,13 +538,16 @@ local function refreshProfile()
 		return
 	end
 	lvText.Text = "Lv " .. profile.lv
+	local C = G.CL[profile.cls] or G.CL.BeastTamer
+	clsText.Text = C.n
+	clsText.TextColor3 = hex(C.c)
 	expFill.Size = UDim2.fromScale(math.clamp(profile.exp / Bal.expNext(profile.lv), 0, 1), 1)
-	coinText.Text = tostring(profile.coins)
+	coinText.Text = Panels.fmt(profile.coins)
 	gemText.Text = tostring(profile.gems)
 	saveNote.Text = if canSave then "" else "セーブ：オフ（Studio の API アクセスがオフ）"
 	local ready = 0
 	for _, e in profile.eggs do
-		local l = eggLeft(e)
+		local l = Panels.eggLeft(e)
 		if l and l <= 0 then
 			ready += 1
 		end
@@ -710,96 +558,252 @@ end
 
 R.Profile.OnClientEvent:Connect(function(d, serverTime, cs)
 	profile = d
+	profVer += 1
 	timeOffset = serverTime - os.time()
 	canSave = cs
 	refreshProfile()
+	if Panels.current and Panels.current ~= "result" and Panels.current ~= "room" and Panels.current ~= "gate" then
+		Panels.refresh()
+	end
+end)
+
+R.Rooms.OnClientEvent:Connect(function(v)
+	rooms = v
+	roomBtn.Visible = v.mine ~= nil
+	Panels.onRooms()
+end)
+
+R.Notice.OnClientEvent:Connect(function(kind, a, b)
+	if kind == "idle" then
+		task.delay(1.5, function()
+			if scene == "town" and not modal then
+				Panels.idle(a, b)
+			else
+				toast("放置中に " .. Panels.fmt(a) .. " コインを集めました")
+			end
+		end)
+	end
+end)
+
+R.Result.OnClientEvent:Connect(function(res)
+	if res.clear then
+		showBanner("CLEAR!!")
+	end
+	local top
+	for _, r in res.eggs do
+		if table.find({ "red", "pink", "rainbow" }, r) then
+			top = r
+		end
+	end
+	if top then
+		showBanner(require(Shared.Config.Eggs).def[top].n .. " ドロップ！！")
+	end
+	task.delay(if res.clear then 1.2 else 0.3, function()
+		Panels.result(res)
+	end)
 end)
 
 --------------------------------------------------------------------------------
 -- 画面の切りかえ
 local switching = false
-local function setScene(sc: string)
-	if scene == sc then
+local function setScene(sc: string, did: string?)
+	local key = sc .. (did or "")
+	if sceneKey == key then
 		return
 	end
+	sceneKey = key
 	scene = sc
 	switching = true
-	closeModal()
+	if Panels.current ~= "room" or sc == "battle" then
+		closeModal()
+	end
 	clearActors()
 	townHud.Visible = sc == "town"
 	battleHud.Visible = sc == "battle"
-	buildGround(sc)
+	tint.BackgroundTransparency = 1
+	buildGround(sc, did)
 	switching = false
 end
-townHud.Visible = false
-battleHud.Visible = false
 
--- パーティのアイコン（バトル）
+-- パーティ（バトル）：タップで交代
 local partyIcons = {}
-local function refreshParty(mo)
-	local mine = {}
-	for _, m in mo do
-		if m.o == myId then
-			table.insert(mine, m)
+local function refreshParty(me)
+	if not profile then
+		return
+	end
+	local list = {}
+	for _, uid in profile.party do
+		for _, m in profile.mons do
+			if m.uid == uid then
+				table.insert(list, m)
+			end
 		end
 	end
-	for i, m in mine do
+	for i, m in list do
 		local ic = partyIcons[i]
-		if not ic or ic.k ~= m.k then
+		if not ic or ic.uid ~= m.uid then
 			if ic then
 				ic.f:Destroy()
 			end
-			local f = UI.frame({ Size = UDim2.fromOffset(70, 44), Position = UDim2.fromOffset((i - 1) * 76, 0), BackgroundColor3 = UI.C.panel2, Parent = partyRow })
-			UI.corner(f, 8)
-			local img = Sprite.new("Mon/" .. m.k, false, m.s)
-			img.Size = UDim2.fromOffset(32, 32)
-			img.Position = UDim2.fromOffset(2, 2)
+			local f = UI.cell({ Size = UDim2.fromOffset(52, 46), Position = UDim2.fromOffset((i - 1) * 56, 0), Parent = partyRow }, function()
+				R.Switch:FireServer(i)
+			end)
+			local img = Sprite.new("Mon/" .. m.id, false, m.shiny)
+			img.Size = UDim2.fromOffset(40, 40)
+			img.Position = UDim2.fromOffset(6, 3)
 			img.Parent = f
-			local _, fill = UI.bar(f, { Size = UDim2.fromOffset(32, 6), Position = UDim2.fromOffset(35, 30) }, UI.C.green)
-			local lb = UI.text({ Text = "", TextSize = 11, Size = UDim2.fromOffset(34, 24), Position = UDim2.fromOffset(34, 2), Parent = f })
-			ic = { f = f, k = m.k, fill = fill, lb = lb }
+			ic = { f = f, uid = m.uid }
 			partyIcons[i] = ic
 		end
-		ic.fill.Size = UDim2.fromScale(math.clamp(m.hp / m.mh, 0, 1), 1)
-		ic.lb.Text = if m.dead then "💤" else ""
-		ic.f.BackgroundTransparency = if m.dead then 0.6 else 0
+		UI.select(ic.f, me and me.lead == i)
+		ic.f.BackgroundTransparency = if me and me.lead ~= i and (me.sw or 0) > 0 then 0.6 else 0
 	end
-	for i = #mine + 1, #partyIcons do
+	for i = #list + 1, #partyIcons do
 		partyIcons[i].f:Destroy()
 		partyIcons[i] = nil
 	end
 end
 
+local function refreshItems(me)
+	if not profile then
+		return
+	end
+	for i, k in BAIT_ORDER do
+		local n = profile.baits[k] or 0
+		local b = itemBtns[k]
+		if not b then
+			local f = UI.cell({ Size = UDim2.fromOffset(46, 56), Position = UDim2.fromOffset((i - 1) * 50, 0), Parent = itemBar }, function()
+				R.Item:FireServer(k)
+			end)
+			local ic = Sprite.new("Icon/bait_" .. k)
+			ic.Size = UDim2.fromOffset(34, 34)
+			ic.Position = UDim2.fromOffset(6, 2)
+			ic.Parent = f
+			local t = UI.text({ Text = "", TextSize = 12, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 38), Parent = f })
+			local cdv = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0), ZIndex = 3, Parent = f })
+			UI.corner(cdv, 10)
+			b = { f = f, t = t, cd = cdv }
+			itemBtns[k] = b
+		end
+		b.t.Text = "×" .. n
+		b.f.Visible = n > 0 or k == "normal" or k == "good" or k == "super"
+		b.cd.Size = UDim2.fromScale(1, math.clamp((me and me.cd or 0) / 6, 0, 1))
+	end
+	-- 持っているものだけ詰めて並べる
+	local x = 0
+	for _, k in BAIT_ORDER do
+		local b = itemBtns[k]
+		if b.f.Visible then
+			b.f.Position = UDim2.fromOffset(x, 0)
+			x += 50
+		end
+	end
+	itemBar.Size = UDim2.fromOffset(math.max(x, 50), 58)
+end
+
+local projectiles = {}
+local function shot(x: number, y: number, eid: number, el: string?, big: number?)
+	local col = ELC[el or ""] or Color3.new(1, 1, 1)
+	local sz = if big == 1 then 12 else 7
+	local p = UI.frame({ BackgroundColor3 = col, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(sz, sz), ZIndex = 6, Parent = fxLayer })
+	UI.corner(p, 999)
+	UI.stroke(p, Color3.new(1, 1, 1), 1.5, 0.2)
+	table.insert(projectiles, { p = p, x = x, y = y, eid = eid, t = 0 })
+end
+
 local function applyFx(list)
 	for _, e in list do
-		local kind, x, y, a, b = e[1], e[2], e[3], e[4], e[5]
+		local kind, x, y, a, b, c = e[1], e[2], e[3], e[4], e[5], e[6]
 		if kind == "dmg" then
-			floatText(x, y, tostring(a) .. (if b then "!" else ""), if b then UI.C.gold else Color3.new(1, 1, 1), if b then 20 else 15)
+			local big = b == 2
+			local crit = b == 1
+			floatText(x, y - 36, Panels.fmt(a) .. (if crit then "!" else ""), if big then Color3.fromRGB(255, 120, 60) elseif crit then UI.C.gold else Color3.new(1, 1, 1), if big then 20 elseif crit then 18 else 13)
+			sparks(x, y - 14, if c then ELC[c] or Color3.new(1, 1, 1) else Color3.fromRGB(255, 230, 128), if big then 8 else 3, if big then 40 else 22)
 		elseif kind == "hurt" then
-			floatText(x, y, tostring(a), Color3.fromRGB(255, 110, 110), 14)
-		elseif kind == "kill" then
-			burst(x, y - 14, if a == 1 then UI.C.gold else Color3.new(1, 1, 1), if a == 1 then 120 else 30)
-		elseif kind == "aoe" then
-			burst(x, y, UI.C.red, a or 130)
-		elseif kind == "wave" then
-			if lastState and a > (lastState.waves or 5) - 1 then
-				showBanner("BOSS!", UI.C.red)
-			else
-				showBanner("WAVE " .. tostring(a))
+			floatText(x, y - 60, Panels.fmt(a), Color3.fromRGB(255, 100, 100), 13)
+		elseif kind == "heal" then
+			floatText(x, y - 64, "+" .. tostring(a) .. "%", Color3.fromRGB(140, 255, 130), 14)
+		elseif kind == "txt" then
+			if not b or b == myId then
+				floatText(x, y, tostring(a), UI.C.gold, 13, 20)
 			end
+		elseif kind == "kill" then
+			burst(x, y - 14, if a == 1 then UI.C.gold else (ELC[b or ""] or Color3.new(1, 1, 1)), if a == 1 then 140 else 34)
+			sparks(x, y - 14, ELC[b or ""] or Color3.new(1, 1, 1), if a == 1 then 24 else 8, if a == 1 then 140 else 50)
+		elseif kind == "aoe" then
+			burst(x, y - 10, ELC[b or ""] or UI.C.red, a or 60, 4)
+		elseif kind == "beam" then
+			local len = math.sqrt(a * a + b * b)
+			local bm = UI.frame({ BackgroundColor3 = ELC[c or ""] or Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(len, 10), Rotation = math.deg(math.atan2(b, a)), ZIndex = 6, Parent = fxLayer })
+			UI.tween(bm, 0.35, { BackgroundTransparency = 1, Size = UDim2.fromOffset(len, 2) })
+			task.delay(0.4, function()
+				bm:Destroy()
+			end)
+		elseif kind == "waza" then
+			floatText(x, y - 70, tostring(a), ELC[b or ""] or UI.C.gold, 14, 16)
+			burst(x, y - 20, ELC[b or ""] or UI.C.gold, 26)
+		elseif kind == "ougi" then
+			showBanner(tostring(a), "奥義", ELC[b or ""])
+			flashScreen(ELC[b or ""] or Color3.new(1, 1, 1), 0.45, 0.5)
+			for i = 1, 3 do
+				task.delay(i * 0.12, function()
+					burst(x, y - 20, if i % 2 == 0 then Color3.new(1, 1, 1) else (ELC[b or ""] or UI.C.gold), 120 * i, 5)
+				end)
+			end
+		elseif kind == "spell" then
+			if c == myId then
+				showBanner(tostring(a), "魔導書の秘術", hex(b))
+			else
+				floatText(x, y - 84, "魔導書：" .. tostring(a), hex(b), 14, 18)
+			end
+			flashScreen(hex(b), if c == myId then 0.4 else 0.15, 0.4)
+			burst(x, y - 30, hex(b), if c == myId then 180 else 110, 5)
+		elseif kind == "fever" then
+			showBanner("UNISON FEVER!!", "20秒間 攻撃力×3", UI.C.gold)
+			flashScreen(UI.C.gold, 0.35, 0.4)
+		elseif kind == "wave" then
+			if a >= 5 then
+				showBanner("BOSS", b, UI.C.red)
+			else
+				showBanner("WAVE " .. tostring(a), lastState and lastState.dn or "")
+			end
+		elseif kind == "charge" then
+			showBanner("大技チャージ！", "5秒以内に " .. Panels.fmt(a) .. " ダメージでブレイク", UI.C.red)
+		elseif kind == "break" then
+			showBanner("BREAK!!", "8秒間 被ダメージ×2", Color3.fromRGB(106, 208, 255))
+			flashScreen(Color3.fromRGB(106, 208, 255), 0.35, 0.3)
+		elseif kind == "bigatk" then
+			showBanner("大技！", nil, UI.C.red)
+			flashScreen(UI.C.red, 0.45, 0.5)
+			burst(x, y, UI.C.red, 260, 6)
 		elseif kind == "revive" then
+			floatText(x, y - 60, "復活！", Color3.fromRGB(140, 255, 130), 15)
 			burst(x, y - 20, UI.C.green, 40)
+		elseif kind == "down" then
+			floatText(x, y - 70, "ダウン…", UI.C.sub, 14)
 		elseif kind == "spawn" then
-			burst(x, y - 10, Color3.fromRGB(180, 120, 255), 24)
+			burst(x, y - 10, Color3.fromRGB(180, 120, 255), if a == 1 then 90 else 22)
+		elseif kind == "shot" then
+			shot(x, y, a, b, c)
+		elseif kind == "eatk" then
+			local ea = actors["e" .. tostring(a)]
+			if ea then
+				UI.pop(ea.img)
+			end
 		end
 	end
 end
 
-local function syncActor(key: string, kind: string, sprite: string, x: number, y: number, opts)
+local function syncActor(key: string, kind: string, x: number, y: number, opts)
 	local a = actors[key]
+	if a and kind == "player" and a.opts.av ~= opts.av then
+		a.root:Destroy()
+		actors[key] = nil
+		a = nil
+	end
 	if not a then
-		a = newActor(key, kind, sprite, opts.shiny, opts.name, opts.barCol)
-		a.x, a.y = x, y
+		opts.x, opts.y = x, y
+		a = newActor(key, kind, opts)
 	end
 	a.tx, a.ty = x, y
 	a.seen = true
@@ -809,8 +813,12 @@ local function syncActor(key: string, kind: string, sprite: string, x: number, y
 	if opts.f then
 		setFlip(a, opts.f < 0)
 	end
-	a.img.ImageTransparency = if opts.dead then 0.65 else 0
 	a.img.Rotation = if opts.down then -90 else 0
+	if kind == "enemy" then
+		a.img.ImageColor3 = if opts.br then Color3.fromRGB(150, 200, 255) elseif opts.ch then Color3.fromRGB(255, 150, 150) else Color3.new(1, 1, 1)
+	elseif kind == "mon" then
+		a.img.ImageColor3 = if opts.bf then Color3.fromRGB(255, 240, 170) else Color3.new(1, 1, 1)
+	end
 	return a
 end
 
@@ -818,34 +826,80 @@ R.State.OnClientEvent:Connect(function(st)
 	if switching then
 		return
 	end
-	setScene(st.scene)
+	setScene(st.scene, st.did)
 	lastState = st
 	for _, a in actors do
 		a.seen = false
 	end
 	if st.scene == "town" then
 		for _, p in st.pl do
-			syncActor("p" .. p.u, "player", "Misc/avatar", p.x, p.y, { name = p.n })
+			syncActor("p" .. p.u, "player", p.x, p.y, { name = p.n, av = p.av })
+			if p.pet then
+				local key = "pet" .. p.u
+				local pa = actors[key]
+				if pa and pa.opts.k ~= p.pet then
+					pa.root:Destroy()
+					actors[key] = nil
+					pa = nil
+				end
+				if not pa then
+					pa = newActor(key, "mon", { k = p.pet, shiny = p.ps, x = p.x - 58, y = p.y + 4 })
+				end
+				pa.seen = true
+				pa.owner = "p" .. p.u
+			end
 		end
 	else
+		if st.baits and profile then
+			profile.baits = st.baits
+		end
 		for _, p in st.pl do
-			syncActor("p" .. p.u, "player", "Misc/avatar", p.x, p.y, { name = p.n, hp = p.hp, mh = p.mh, barCol = UI.C.green, down = p.dn })
+			syncActor("p" .. p.u, "player", p.x, p.y, { name = p.n, av = p.av, hp = p.hp, mh = p.mh, barCol = UI.C.green, down = p.dn })
 			if p.u == myId then
-				hpLabel.Text = "HP " .. p.hp .. " / " .. p.mh
+				hpLabel.Text = "HP " .. Panels.fmt(math.max(0, p.hp)) .. " / " .. Panels.fmt(p.mh)
 				hpFill.Size = UDim2.fromScale(math.clamp(p.hp / math.max(1, p.mh), 0, 1), 1)
-				downText.Visible = p.dn == true
 			end
 		end
 		for _, m in st.mo do
-			syncActor("m" .. m.id, "mon", "Mon/" .. m.k, m.x, m.y, { hp = m.hp, mh = m.mh, barCol = Color3.fromRGB(110, 200, 255), f = m.f, dead = m.dead, shiny = m.s })
+			syncActor("m" .. m.id, "mon", m.x, m.y, { k = m.k, f = m.f, shiny = m.s, bf = m.bf })
 		end
 		for _, e in st.en do
-			syncActor("e" .. e.id, "enemy", "Mon/" .. e.k, e.x, e.y, { hp = e.hp, mh = e.mh, barCol = UI.C.red, f = e.f, shiny = e.s, name = if e.boss then (Monsters[e.k] and Monsters[e.k].n) else nil })
+			local nm = if e.boss then (Monsters[e.k] and Monsters[e.k].n) else nil
+			syncActor("e" .. e.id, "enemy", e.x, e.y, { k = e.k, hp = e.hp, mh = e.mh, barCol = if e.boss then Color3.fromRGB(255, 60, 60) else UI.C.red, f = e.f, shiny = e.s, name = nm, ch = e.ch, br = e.br })
 		end
-		dunText.Text = st.dn or ""
-		local wv = if st.wave >= (st.waves or 5) then "BOSS" else ("WAVE " .. st.wave .. "/" .. ((st.waves or 5) - 1))
-		waveText.Text = wv .. "　⏱ " .. UI.fmtTime(st.t)
-		refreshParty(st.mo)
+		for i, c in chestImgs do
+			local open = string.sub(st.cs or "", i, i) == "1"
+			if open and not c.open then
+				c.open = true
+				Sprite.apply(c.l, "Icon/chest_open")
+				burst(c.l.Position.X.Offset, c.l.Position.Y.Offset - 12, UI.C.gold, 30)
+			end
+		end
+		dunText.Text = (st.dn or "") .. "　" .. (if st.diff == "Hard" then "ハード" else "ノーマル") .. " St." .. (st.stage or 1)
+		local wv = if st.wave >= 5 then "BOSS" else ("WAVE " .. st.wave .. "/5")
+		waveText.Text = wv .. "　残り " .. UI.fmtTime(st.t)
+		if st.fevT then
+			fevLabel.Text = "UNISON FEVER!!  残り" .. st.fevT .. "秒"
+			fevFill.Size = UDim2.fromScale(st.fevT / 20, 1)
+			tint.BackgroundColor3 = UI.C.gold
+			tint.BackgroundTransparency = 0.88
+		else
+			fevLabel.Text = "協力フィーバー"
+			fevFill.Size = UDim2.fromScale((st.fev or 0) / 100, 1)
+		end
+		local me = st.me
+		if me then
+			local bk = profile and (G.BOOKS[profile.weapon] or G.BOOKS.novice)
+			gaugeLabel.Text = "魔導書ゲージ " .. me.g .. "%" .. (if bk then "　" .. bk.n else "")
+			gaugeFill.Size = UDim2.fromScale(me.g / 100, 1)
+			local ready = me.g >= 100
+			spellBtn.Text = if ready then "魔導書\nタップ！" else "魔導書\n" .. me.g .. "%"
+			spellBtn.BackgroundColor3 = if ready then Color3.fromRGB(170, 90, 255) else UI.C.panel
+			downText.Visible = me.rev ~= nil
+			downText.Text = if me.rev then "たおれた… " .. me.rev .. "秒で復活" else ""
+			refreshParty(me)
+			refreshItems(me)
+		end
 		applyFx(st.fx or {})
 	end
 	for k, a in actors do
@@ -857,7 +911,7 @@ R.State.OnClientEvent:Connect(function(st)
 end)
 
 --------------------------------------------------------------------------------
--- 入力：押したところへ歩く。敵の近くを押したらその敵を狙う
+-- 入力：押したところへ歩く。敵の近くを押したらその敵を狙う。街では建物を押すと入る
 local holding: InputObject? = nil
 local pointer = Vector2.zero
 local lastSend = 0
@@ -868,23 +922,57 @@ local function toWorld(p: Vector2): Vector2
 	return (l - mp) / s
 end
 
-local function press(p: Vector2)
+local function inRect(w: Vector2, r): boolean
+	return w.X >= r[1] and w.X <= r[1] + r[3] and w.Y >= r[2] and w.Y <= r[2] + r[4]
+end
+
+local OPENERS = {
+	upgrade = function() Panels.upgrade() end,
+	bait = function() Panels.bait() end,
+	equip = function() Panels.equip() end,
+	cloth = function() Panels.cloth() end,
+	hair = function() Panels.hair() end,
+	clinic = function() Panels.clinic() end,
+	fusion = function() Panels.fusion() end,
+	gate = function()
+		if rooms and rooms.mine then
+			Panels.room()
+		else
+			Panels.gate()
+		end
+	end,
+}
+
+local function press(p: Vector2): boolean
 	local w = toWorld(p)
-	if scene == "battle" and lastState then
-		local best, bd = nil, 34
+	if scene == "town" then
+		local facs = table.clone(G.FAC)
+		table.insert(facs, GATE)
+		for _, f in facs do
+			if inRect(w, f.r) then
+				OPENERS[f.id]()
+				return false
+			end
+		end
+	elseif scene == "battle" and lastState then
+		local best, bd = nil, 48
 		for _, e in lastState.en do
-			local d = (Vector2.new(e.x, e.y - 16) - w).Magnitude
+			local a = actors["e" .. e.id]
+			local cy = e.y - (if a then a.dh * 0.45 else 18)
+			local d = (Vector2.new(e.x, cy) - w).Magnitude
 			if d < bd then
 				best, bd = e, d
 			end
 		end
 		if best then
 			R.Focus:FireServer(best.id)
-			burst(best.x, best.y - 10, UI.C.gold, 26)
+			burst(best.x, best.y - 14, UI.C.gold, 26)
+			floatText(best.x, best.y - 60, "ねらえ！", UI.C.gold, 13, 14)
 			return false
 		end
 	end
 	R.Move:FireServer(w.X, w.Y)
+	burst(w.X, w.Y, UI.C.green, 12, 2)
 	lastSend = os.clock()
 	return true
 end
@@ -909,8 +997,8 @@ UserInputService.InputEnded:Connect(function(input)
 end)
 
 --------------------------------------------------------------------------------
--- 毎フレーム：なめらかに動かす・カメラ・タイマー
-local eggTick = 0
+-- 毎フレーム：なめらかに動かす・カメラ・弾・タイマー
+local tickT = 0
 RunService.RenderStepped:Connect(function(dt)
 	local vs = view.AbsoluteSize
 	if vs.Y < 10 then
@@ -920,17 +1008,31 @@ RunService.RenderStepped:Connect(function(dt)
 	mapScale.Scale = s
 	local k = 1 - math.exp(-12 * dt)
 	local me = actors["p" .. myId]
+	-- 街のペット：主人の後ろについていく
+	for _, a in actors do
+		if a.owner then
+			local o = actors[a.owner]
+			if o then
+				local f = if o.flip then -1 else 1
+				local bx, by = o.x - f * 52, o.y + 4
+				if (Vector2.new(bx, by) - Vector2.new(a.tx, a.ty)).Magnitude > 14 then
+					a.tx, a.ty = bx, by
+				end
+			end
+		end
+	end
 	for _, a in actors do
 		local dx, dy = a.tx - a.x, a.ty - a.y
 		if math.abs(dx) > 200 or math.abs(dy) > 200 then
 			a.x, a.y = a.tx, a.ty
 		else
-			a.x += dx * k
-			a.y += dy * k
+			local kk = if a.owner then 1 - math.exp(-4 * dt) else k
+			a.x += dx * kk
+			a.y += dy * kk
 		end
 		local mv = math.abs(dx) + math.abs(dy)
 		a.moving = if mv > 1.5 then math.min(1, a.moving + dt * 6) else math.max(0, a.moving - dt * 6)
-		if a.kind == "player" and math.abs(dx) > 1.5 then
+		if (a.kind == "player" or a.owner) and math.abs(dx) > 1.5 then
 			setFlip(a, dx < 0)
 		end
 		local bob = math.abs(math.sin(os.clock() * 12)) * 3 * a.moving
@@ -938,10 +1040,36 @@ RunService.RenderStepped:Connect(function(dt)
 		a.root.Position = UDim2.fromOffset(a.x, a.y)
 		a.root.ZIndex = 2000 + math.floor(a.y)
 	end
+	-- 弾
+	for i = #projectiles, 1, -1 do
+		local pr = projectiles[i]
+		local tgt = actors["e" .. pr.eid]
+		pr.t += dt
+		local done = pr.t > 1.2
+		if tgt then
+			local tx, ty = tgt.x, tgt.y - tgt.dh * 0.45
+			local dx, dy = tx - pr.x, ty - pr.y
+			local d = math.sqrt(dx * dx + dy * dy)
+			if d < 8 then
+				done = true
+			else
+				local st = math.min(d, 460 * dt)
+				pr.x += dx / d * st
+				pr.y += dy / d * st
+				pr.p.Position = UDim2.fromOffset(pr.x, pr.y)
+			end
+		else
+			done = true
+		end
+		if done then
+			pr.p:Destroy()
+			table.remove(projectiles, i)
+		end
+	end
 	-- カメラ
 	local b = BOUNDS[scene] or BOUNDS.town
 	if me then
-		cam = cam:Lerp(Vector2.new(me.x, me.y - 20), 1 - math.exp(-8 * dt))
+		cam = cam:Lerp(Vector2.new(me.x, me.y - 40), 1 - math.exp(-8 * dt))
 	end
 	local hw, hh = vs.X / s / 2, vs.Y / s / 2
 	local cx = if (b.x1 - b.x0) <= hw * 2 then (b.x0 + b.x1) / 2 else math.clamp(cam.X, b.x0 + hw, b.x1 - hw)
@@ -953,18 +1081,18 @@ RunService.RenderStepped:Connect(function(dt)
 		R.Move:FireServer(w.X, w.Y)
 		lastSend = os.clock()
 	end
-	eggTick += dt
-	if eggTick > 0.5 then
-		eggTick = 0
-		refreshEggRows()
+	tickT += dt
+	if tickT > 0.5 then
+		tickT = 0
+		Panels.tick()
 		refreshProfile()
 	end
 end)
 
 -- 先に絵を読む（固まりを減らす）
 task.spawn(function()
-	local names = { "Misc/avatar" }
-	for _, r in Eggs.order do
+	local names = {}
+	for _, r in require(Shared.Config.Eggs).order do
 		table.insert(names, "Misc/egg_" .. r)
 	end
 	Sprite.preload(names)

@@ -119,10 +119,10 @@ function Sprite.content(name: string, flip: boolean?, shiny: boolean?): (any, nu
 		imgCache[key] = { content = nil, w = 0, h = 0 }
 		return nil, 0, 0
 	end
-	local content = nil
+	local content, img = nil, nil
 	if Sprite.ok then
 		local ok, err = pcall(function()
-			local img = AssetService:CreateEditableImage({ Size = Vector2.new(w, h) })
+			img = AssetService:CreateEditableImage({ Size = Vector2.new(w, h) })
 			img:WritePixelsBuffer(Vector2.zero, Vector2.new(w, h), buf)
 			content = Content.fromObject(img)
 		end)
@@ -132,8 +132,90 @@ function Sprite.content(name: string, flip: boolean?, shiny: boolean?): (any, nu
 			warn("[MTR] EditableImage が使えません。ゲーム設定→セキュリティ→「メッシュ/画像APIを許可」をオンにしてください：", err)
 		end
 	end
-	imgCache[key] = { content = content, w = w, h = h }
+	imgCache[key] = { content = content, w = w, h = h, img = img }
 	return content, w, h
+end
+
+-- いらなくなった絵を捨てる（ダンジョンを変えたときの地面など）。prefix で始まる名前を全部
+function Sprite.release(prefix: string)
+	for k, c in imgCache do
+		if string.sub(k, 1, #prefix) == prefix then
+			if c.img then
+				pcall(function()
+					c.img:Destroy()
+				end)
+			end
+			imgCache[k] = nil
+		end
+	end
+	for k in rawCache do
+		if string.sub(k, 1, #prefix) == prefix then
+			rawCache[k] = nil
+		end
+	end
+end
+
+-- 主人公の見た目：パーツを重ねた1枚の絵にする
+-- key = "skin,hair,hc,face,eye,outfit,ot,hat,cape,weapon"（サーバーの Battle.avKey と同じ）
+local TINTED = { hoodie = true }
+function Sprite.avatarLayers(key: string): { string }
+	local p = string.split(key, ",")
+	local skin, hair, hc, face, eye, outfit, ot, hat, cape, weapon = p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8], p[9], p[10]
+	local L = {}
+	if cape and cape ~= "none" then
+		table.insert(L, "Av/cape_" .. cape)
+	end
+	table.insert(L, "Av/body_" .. skin .. "_" .. outfit .. (if TINTED[outfit] then "_" .. ot else ""))
+	table.insert(L, "Av/book_" .. (weapon or "novice"))
+	table.insert(L, "Av/head_" .. skin)
+	table.insert(L, "Av/face_" .. face .. (if face == "f9" then "" else "_" .. eye))
+	table.insert(L, "Av/hair_" .. hair .. "_" .. hc)
+	if hat and hat ~= "none" then
+		table.insert(L, "Av/hat_" .. hat)
+	end
+	return L
+end
+
+function Sprite.avatar(key: string, flip: boolean?): (any, number, number)
+	local ck = "@av|" .. key .. (if flip then "|f" else "")
+	local c = imgCache[ck]
+	if c then
+		return c.content, 128, 128
+	end
+	local out = buffer.create(128 * 128 * 4)
+	for _, name in Sprite.avatarLayers(key) do
+		local buf, w, h = decode(name, flip == true, false)
+		if buf and w == 128 and h == 128 then
+			for i = 0, 128 * 128 - 1 do
+				local v = buffer.readu32(buf, i * 4)
+				if v ~= 0 then
+					buffer.writeu32(out, i * 4, v)
+				end
+			end
+		end
+	end
+	local content, img = nil, nil
+	if Sprite.ok then
+		pcall(function()
+			img = AssetService:CreateEditableImage({ Size = Vector2.new(128, 128) })
+			img:WritePixelsBuffer(Vector2.zero, Vector2.new(128, 128), out)
+			content = Content.fromObject(img)
+		end)
+	end
+	imgCache[ck] = { content = content, w = 128, h = 128, img = img }
+	return content, 128, 128
+end
+
+function Sprite.applyAvatar(label: ImageLabel, key: string, flip: boolean?)
+	local content = Sprite.avatar(key, flip)
+	label.ResampleMode = Enum.ResamplerMode.Pixelated
+	if content then
+		label.ImageContent = content
+		label.BackgroundTransparency = 1
+	else
+		label.BackgroundTransparency = 0.3
+		label.BackgroundColor3 = Color3.fromRGB(240, 200, 160)
+	end
 end
 
 -- ImageLabel に絵をはる。sizeK＝絵1ドットの大きさ（ピクセル）

@@ -16,25 +16,69 @@ end)
 
 local function default()
 	return {
-		v = 1,
+		v = 2,
 		coins = 1500,
 		gems = 30,
 		lv = 3,
 		exp = 60,
+		cls = "BeastTamer",
+		-- 見た目（数字は 0 から。試作と同じ）
+		av = { skin = 1, hair = "h3", hc = 1, face = "f1", eye = 0, outfit = "apprentice", ot = 0, hat = "none", cape = "none" },
+		own = { apprentice = true, none = true },
+		weapon = "novice",
+		ownBook = { novice = true },
+		up = { atk = 1, idle = 1, slot = 3, box = 30 },
+		baits = { normal = 10, good = 3, super = 1, Fire = 0, Water = 0, Grass = 2, Light = 0, Dark = 0 },
 		mons = {
-			{ uid = 1, id = "slime_Grass", lv = 6 },
-			{ uid = 2, id = "slime_Grass", lv = 3 },
-			{ uid = 3, id = "wolf_Fire", lv = 4 },
-			{ uid = 4, id = "turtle_Water", lv = 2 },
-			{ uid = 5, id = "griffin_Light", lv = 2 },
+			{ uid = 1, id = "slime_Grass", lv = 6, rank = 1 },
+			{ uid = 2, id = "slime_Grass", lv = 3, rank = 1 },
+			{ uid = 3, id = "wolf_Fire", lv = 4, rank = 1 },
+			{ uid = 4, id = "turtle_Water", lv = 2, rank = 1 },
+			{ uid = 5, id = "griffin_Light", lv = 2, rank = 1 },
 		},
 		party = { 1, 2, 3 },
 		eggs = {},
 		dex = { slime_Grass = true, wolf_Fire = true, turtle_Water = true, griffin_Light = true },
 		nextUid = 6,
-		box = 30,
+		lastSeen = 0,
 	}
 end
+
+-- 古いセーブ（v1）に足りない項目を足す
+local function migrate(d)
+	local def = default()
+	for k, v in def do
+		if d[k] == nil then
+			d[k] = v
+		end
+	end
+	for k, v in def.av do
+		if d.av[k] == nil then
+			d.av[k] = v
+		end
+	end
+	for k, v in def.up do
+		if d.up[k] == nil then
+			d.up[k] = v
+		end
+	end
+	for k, v in def.baits do
+		if d.baits[k] == nil then
+			d.baits[k] = v
+		end
+	end
+	if d.box then
+		d.up.box = math.max(d.up.box, d.box)
+		d.box = nil
+	end
+	for _, m in d.mons do
+		m.rank = m.rank or 1
+		m.lv = m.lv or 1
+	end
+	d.v = 2
+	return d
+end
+PD.default = default
 
 function PD.load(plr: Player)
 	local data = nil
@@ -50,12 +94,7 @@ function PD.load(plr: Player)
 			warn("[MTR] セーブデータを読めませんでした（Studioなら、ゲーム設定→セキュリティ→「APIサービスへのStudioアクセスを有効化」）：", res)
 		end
 	end
-	local d = default()
-	if type(data) == "table" then
-		for k, v in data do
-			d[k] = v
-		end
-	end
+	local d = if type(data) == "table" then migrate(data) else default()
 	PD.profiles[plr] = d
 	PD.canSave[plr] = ok
 	return d
@@ -63,6 +102,9 @@ end
 
 function PD.save(plr: Player)
 	local d = PD.profiles[plr]
+	if d then
+		d.lastSeen = os.time()
+	end
 	if not d or not PD.canSave[plr] or not store then
 		return
 	end
@@ -103,6 +145,16 @@ function PD.addEgg(d, rank: string, el: string): boolean
 	d.nextUid += 1
 	PD.startEggs(d)
 	return true
+end
+
+-- 放置の報酬：離れていた時間（上限 1+放置効率Lv 時間）× 1時間あたり 660 コイン × 放置効率
+function PD.idleCoins(d): (number, number)
+	if not d.lastSeen or d.lastSeen == 0 then
+		return 0, 0
+	end
+	local hours = math.min((os.time() - d.lastSeen) / 3600, 1 + d.up.idle)
+	local c = math.floor(660 * (1 + 0.1 * (d.up.idle - 1)) * hours / 10 + 0.5) * 10
+	return c, hours
 end
 
 function PD.addExp(d, n: number)

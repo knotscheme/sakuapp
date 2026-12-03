@@ -1,78 +1,217 @@
--- 協力バトル（サーバーが全部決める）。いまは「始まりの緑風草原」ステージ1だけ。
--- 出撃した人から順に同じバトルに入る（途中参加もできる）。全員が街へ戻るとバトルは消える
+-- 協力バトル（サーバーが全部決める）。ルームごとに1つ。試作の battleStep と同じルール
+--  ・テイマー（プレイヤー）は攻撃しない。歩く・敵をタップして狙わせる・魔導書（秘術）・餌・モンスター交代
+--  ・マップに出るモンスターは編成の1体目だけ（控えは攻撃力の20%を足す）。通常攻撃5回で技、技5回で奥義
+--  ・敵はテイマーだけをねらう。協力フィーバー（ゲージ100で20秒 攻撃×3）
+--  ・ウェーブ4回＋ボス。ボスはHP 70/40/15% で大技チャージ → 5秒で一定ダメージを入れるとブレイク
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Monsters = require(Shared.Config.Monsters)
+local Skills = require(Shared.Config.Skills)
 local Dungeons = require(Shared.Config.Dungeons)
-local Bal = require(Shared.Config.Balance)
+local G = require(Shared.Config.Game)
 local F = require(Shared.Formulas)
 
 local Battle = {}
+Battle.__index = Battle
 Battle.onFinish = function(_plr: Player, _res) end
 Battle.send = function(_plr: Player, _st) end
+Battle.onEnd = function(_b) end -- バトルが終わって全員が抜けたとき
+Battle.of = {} :: { [Player]: any }
+local list = {}
 
-local MAP = { x0 = -740, x1 = 740, y0 = -480, y1 = 490 }
+local MX0, MX1, MY0, MY1 = -740, 740, -470, 490
+local LEASH = 180
 local rng = Random.new()
-local B = nil -- いまのバトル
 
 local function clampPos(x: number, y: number): (number, number)
-	return math.clamp(x, MAP.x0, MAP.x1), math.clamp(y, MAP.y0, MAP.y1)
+	return math.clamp(x, MX0, MX1), math.clamp(y, MY0, MY1)
 end
-
-local function dist(a, b): number
-	local dx, dy = a.x - b.x, a.y - b.y
+local function hyp(dx: number, dy: number): number
 	return math.sqrt(dx * dx + dy * dy)
 end
+local function norm(dx: number, dy: number): (number, number)
+	local d = hyp(dx, dy)
+	if d < 1e-6 then
+		return 0, 0
+	end
+	return dx / d, dy / d
+end
+local function avKey(av, weapon): string
+	return table.concat({ av.skin, av.hair, av.hc, av.face, av.eye, av.outfit, av.ot, av.hat, av.cape, weapon }, ",")
+end
+Battle.avKey = avKey
 
-local function moveTo(e, tx: number, ty: number, speed: number, dt: number, stop: number?)
-	local dx, dy = tx - e.x, ty - e.y
-	local m = math.sqrt(dx * dx + dy * dy)
-	local s = stop or 0
-	if m <= s + 0.5 then
-		return true
+function Battle:fx(kind: string, x: number, y: number, a: any?, b: any?, c: any?)
+	-- nil が途中にあると、リモートで送ったときに配列がくずれるので false にする
+	local function v(z)
+		if z == nil then
+			return false
+		end
+		return z
 	end
-	local step = math.min(speed * dt, m - s)
-	e.x += dx / m * step
-	e.y += dy / m * step
-	if math.abs(dx) > 2 then
-		e.f = if dx < 0 then -1 else 1
-	end
-	e.x, e.y = clampPos(e.x, e.y)
-	return false
+	table.insert(self.fxl, { kind, math.floor(x), math.floor(y), v(a), v(b), v(c) })
 end
 
-local function fx(kind: string, x: number, y: number, a: any?, b: any?)
-	table.insert(B.fx, { kind, math.floor(x), math.floor(y), a, b })
-end
-
-local function newBattle()
-	local d = Dungeons[1]
-	B = {
+-- members: { { plr=Player, prof=セーブデータ } }, cfg: { d=ダンジョン番号, diff, stage }
+function Battle.new(members, cfg)
+	local d = Dungeons[cfg.d] or Dungeons[1]
+	local self = setmetatable({
 		d = d,
-		diff = "Normal",
-		stage = 1,
-		t = Bal.timeLimit,
+		di = cfg.d,
+		diff = cfg.diff,
+		stage = cfg.stage,
+		t = 600,
+		elapsed = 0,
 		wave = 0,
-		players = {}, -- [Player] = { x, y, tx, ty, hp, mh, down, focus, dmg }
-		mons = {}, -- 連れているモンスター
-		en = {}, -- 敵
-		queue = {},
-		between = 1.5,
-		nextId = 1,
-		fx = {},
+		allies = {},
+		order = {},
+		mons = {},
+		en = {},
+		shots = {},
+		fever = 0,
+		feverT = 0,
+		shieldT = 0,
+		coins = 0,
+		exp = 0,
 		over = false,
-		clear = false,
-		bossT = 0,
+		between = 1.5,
+		queue = {},
+		spawnT = 0,
+		spawnGap = 0.3,
+		nextId = 1,
+		fxl = {},
 		acc = 0,
-	}
+		chests = {},
+		n = #members,
+		room = cfg.room,
+	}, Battle)
+	for _, c in d.chests do
+		table.insert(self.chests, { x = c[1], y = c[2], open = false })
+	end
+	local PP = { { -28, -10 }, { 28, -10 }, { -28, 30 }, { 28, 30 } }
+	local MO = { { 62, 8 }, { -62, 8 }, { 0, 36 }, { 80, 30 } }
+	for i, mem in members do
+		local prof = mem.prof
+		local hp = 300 + 40 * (prof.lv - 1)
+		local party = {}
+		for _, uid in prof.party do
+			for _, m in prof.mons do
+				if m.uid == uid and Monsters[m.id] then
+					table.insert(party, m)
+				end
+			end
+		end
+		local al = {
+			plr = mem.plr,
+			prof = prof,
+			name = mem.plr.DisplayName,
+			x = PP[i][1],
+			y = PP[i][2],
+			hp = hp,
+			mhp = hp,
+			gauge = 0,
+			cls = prof.cls,
+			book = prof.weapon,
+			rev = 0,
+			itemCD = 0,
+			dmg = 0,
+			party = party,
+			lead = 1,
+			swT = -9,
+			slot = i,
+			av = avKey(prof.av, prof.weapon),
+			upAtk = prof.up.atk,
+		}
+		al.tx, al.ty = al.x, al.y
+		self.allies[mem.plr] = al
+		table.insert(self.order, al)
+		if #party > 0 then
+			self:addMon(al, 1, al.x + MO[i][1], al.y + MO[i][2], MO[i])
+		end
+		Battle.of[mem.plr] = self
+	end
+	local dps = 0
+	for _, m in self.mons do
+		dps += m.atkV * m.bspd / 1.1
+	end
+	dps *= 1.6
+	self.base = math.max(30, dps) * (if self.diff == "Hard" then 1.25 else 1) * (1 + 0.05 * (self.stage - 1))
+	table.insert(list, self)
+	self:nextWave()
+	return self
 end
 
-local function centroid()
+function Battle:addMon(al, i: number, x: number, y: number, off)
+	local mm = al.party[i]
+	local q = F.bookOf(al.book, mm.id)
+	local m = {
+		id = self.nextId,
+		k = mm.id,
+		owner = al,
+		x = x,
+		y = y,
+		offx = off[1],
+		offy = off[2],
+		atkV = F.leadAtk(al.party, i, al.cls, al.book, al.upAtk),
+		bspd = q.spd,
+		bcrit = q.crit,
+		wzN = q.wz,
+		ek = Monsters[mm.id].el,
+		cd = rng:NextNumber() * 1.2,
+		buffT = 0,
+		buffM = 1,
+		focusT = 0,
+		na = 0,
+		nw = 0,
+		healT = 0,
+		shiny = mm.shiny,
+		cls = al.cls,
+		f = 1,
+	}
+	self.nextId += 1
+	table.insert(self.mons, m)
+	return m
+end
+
+function Battle:spawn(q)
+	local gx, gy = self:groupCenter()
+	local t = if q.boss then 0 else rng:NextNumber() * math.pi * 2
+	local x, y = gx + math.cos(t) * (if q.boss then 380 else 400), gy + math.sin(t) * 250
+	x, y = clampPos(x, y)
+	local e = {
+		id = self.nextId,
+		k = q.id,
+		x = x,
+		y = y,
+		hp = q.hp,
+		mhp = q.hp,
+		cd = 1 + rng:NextNumber(),
+		ek = Monsters[q.id].el,
+		boss = q.boss,
+		spd = if q.boss then 16 else 22 + rng:NextNumber() * 14,
+		th = if q.boss then { 0.7, 0.4, 0.15 } else nil,
+		charge = 0,
+		chargeDmg = 0,
+		brk = 0,
+		stunT = 0,
+		slowT = 0,
+		shiny = q.shiny,
+		f = -1,
+	}
+	self.nextId += 1
+	table.insert(self.en, e)
+	self:fx("spawn", x, y, if q.boss then 1 else 0)
+	return e
+end
+
+function Battle:groupCenter(): (number, number)
 	local sx, sy, n = 0, 0, 0
-	for _, p in B.players do
-		sx += p.x
-		sy += p.y
-		n += 1
+	for _, a in self.order do
+		if a.hp > 0 then
+			sx += a.x
+			sy += a.y
+			n += 1
+		end
 	end
 	if n == 0 then
 		return 0, 0
@@ -80,343 +219,751 @@ local function centroid()
 	return sx / n, sy / n
 end
 
-local function spawnEnemy(id: string, hp: number, atk: number, boss: boolean?)
-	local cx, cy = centroid()
-	local a = rng:NextNumber() * math.pi * 2
-	local r = if boss then 220 else rng:NextNumber(260, 330)
-	local x, y = clampPos(cx + math.cos(a) * r, cy + math.sin(a) * r * 0.7)
-	local e = { id = B.nextId, k = id, x = x, y = y, hp = hp, mh = hp, atk = atk, cd = rng:NextNumber() * 1.2, f = -1, boss = boss or nil, shiny = (not boss and rng:NextNumber() < 0.05) or nil }
-	if e.shiny then
-		e.hp *= 1.4
-		e.mh = e.hp
-	end
-	B.nextId += 1
-	table.insert(B.en, e)
-	fx("spawn", x, y)
-end
-
-local function nextWave()
-	B.wave += 1
-	if B.wave <= #Bal.waves then
-		local n = Bal.waves[B.wave]
+function Battle:nextWave()
+	self.wave += 1
+	local d = self.d
+	if self.wave <= 4 then
+		local n = G.WAVEN[self.wave]
+		local hp = self.base * 30 / n
 		for _ = 1, n do
-			local id = if rng:NextNumber() < 0.85 then B.d.mi[rng:NextInteger(1, 4)] else B.d.mi[5]
-			table.insert(B.queue, { id = id, hp = Bal.enemyHp(B.wave), atk = Bal.enemyAtk(B.wave) })
+			local id = if rng:NextNumber() < 0.85 then d.mi[rng:NextInteger(1, 4)] else d.mi[5]
+			local shiny = rng:NextNumber() < (if self.diff == "Hard" then 0.1 else 0.05)
+			table.insert(self.queue, { id = id, shiny = shiny or nil, hp = hp * (if shiny then 1.4 else 1) })
 		end
+		self.spawnGap = math.max(0.15, 3 / n)
+		self:fx("wave", 0, 0, self.wave)
 	else
-		local np = 0
-		for _ in B.players do
-			np += 1
+		self.boss = self:spawn({ id = d.boss, hp = self.base * 60, boss = true })
+		for i = 1, 16 do
+			table.insert(self.queue, { id = d.mi[(i - 1) % 4 + 1], hp = self.base * 1.2 })
 		end
-		spawnEnemy(B.d.boss, Bal.bossHp(np), Bal.bossAtk, true)
-		B.bossT = Bal.bossAoe.every
+		self.spawnGap = 1.8
+		self:fx("wave", 0, 0, 5, Monsters[d.boss].n)
 	end
-	fx("wave", 0, 0, B.wave)
 end
 
-local function addMons(plr: Player, p, prof)
-	local slot = 0
-	for _, uid in prof.party do
-		for _, m in prof.mons do
-			if m.uid == uid and Monsters[m.id] then
-				slot += 1
-				local atk = Bal.monAtk(Monsters[m.id].atk or 30, m.lv or 1)
-				local mh = 120 + atk * Bal.monHpPerAtk
-				table.insert(B.mons, { id = B.nextId, k = m.id, o = plr, slot = slot, x = p.x - 30 * slot, y = p.y + 20, hp = mh, mh = mh, atk = atk, cd = 0, dead = 0, f = 1, shiny = m.shiny or nil })
-				B.nextId += 1
+function Battle:nearest(x: number, y: number, r: number)
+	local best, bd = nil, r
+	for _, e in self.en do
+		if e.hp > 0 then
+			local d = hyp(e.x - x, e.y - y)
+			if d < bd then
+				best, bd = e, d
 			end
-		end
-	end
-end
-
-function Battle.join(plr: Player, prof)
-	if not B or B.over then
-		newBattle()
-	end
-	if B.players[plr] then
-		return
-	end
-	local cx, cy = centroid()
-	local mh = Bal.playerHp(prof.lv)
-	local p = { x = cx + rng:NextInteger(-30, 30), y = cy + rng:NextInteger(-10, 10), hp = mh, mh = mh, down = 0, dmg = 0, name = plr.DisplayName }
-	p.tx, p.ty = p.x, p.y
-	B.players[plr] = p
-	addMons(plr, p, prof)
-end
-
-function Battle.leave(plr: Player)
-	if not B then
-		return
-	end
-	B.players[plr] = nil
-	for i = #B.mons, 1, -1 do
-		if B.mons[i].o == plr then
-			table.remove(B.mons, i)
-		end
-	end
-	if next(B.players) == nil then
-		B = nil
-	end
-end
-
-function Battle.move(plr: Player, x: number, y: number)
-	local p = B and B.players[plr]
-	if p and not B.over then
-		p.tx, p.ty = clampPos(x, y)
-	end
-end
-
-function Battle.focus(plr: Player, id: number)
-	local p = B and B.players[plr]
-	if p then
-		p.focus = id
-	end
-end
-
-local function hit(src, tgt, base: number, toEnemy: boolean)
-	local crit = toEnemy and rng:NextNumber() < Bal.critRate
-	local dmg = math.floor(base * (if crit then Bal.critMul else 1) * rng:NextNumber(0.9, 1.1))
-	tgt.hp -= dmg
-	if toEnemy and src.o and B.players[src.o] then
-		B.players[src.o].dmg += dmg
-	end
-	fx(if toEnemy then "dmg" else "hurt", tgt.x, tgt.y, dmg, crit or nil)
-end
-
-local function finish(clear: boolean)
-	B.over = true
-	B.clear = clear
-	local prog = if clear then 1 else math.clamp((B.wave - 1) / 5, 0, 1)
-	for plr, p in B.players do
-		local eggs = {}
-		if prog >= 0.6 then
-			table.insert(eggs, F.rollEgg(rng, B.diff, B.stage, nil))
-		end
-		if clear then
-			table.insert(eggs, F.rollEgg(rng, B.diff, B.stage, if B.diff == "Hard" then "gold" else "silver"))
-		end
-		Battle.onFinish(plr, {
-			clear = clear,
-			prog = prog,
-			time = Bal.timeLimit - B.t,
-			coins = Bal.coins(prog, clear),
-			exp = Bal.exp(prog, clear),
-			eggs = eggs,
-			el = B.d.el,
-			dmg = p.dmg,
-			dname = B.d.n,
-		})
-	end
-end
-
-local function nearestEnemy(x: number, y: number, range: number)
-	local best, bd = nil, range
-	for _, e in B.en do
-		local d = math.sqrt((e.x - x) ^ 2 + (e.y - y) ^ 2)
-		if d < bd then
-			best, bd = e, d
 		end
 	end
 	return best
 end
 
-local function enemyById(id: number?)
-	if not id then
-		return nil
-	end
-	for _, e in B.en do
-		if e.id == id then
+function Battle:enemyById(id)
+	for _, e in self.en do
+		if e.id == id and e.hp > 0 then
 			return e
 		end
 	end
 	return nil
 end
 
-local function stepBattle(dt: number)
-	if B.over then
+function Battle:startFever()
+	self.feverT = 20
+	self:fx("fever", 0, 0)
+end
+
+-- ダメージ（試作の hit と同じ式）
+function Battle:hit(src, e, base: number, o)
+	if not e or e.hp <= 0 then
 		return
 	end
-	B.t -= dt
-	if B.t <= 0 then
-		B.t = 0
-		finish(false)
+	o = o or {}
+	local C = G.CL[src.cls] or G.CL.BeastTamer
+	local SK = Skills[src.k]
+	local PS = (SK and SK.p) or {}
+	local em
+	if PS.dual then
+		em = math.max(F.elemM(PS.dual[1], e.ek, src.cls), F.elemM(PS.dual[2], e.ek, src.cls))
+	else
+		em = F.elemM(src.ek, e.ek, src.cls)
+	end
+	local crit = rng:NextNumber() < 0.08 + (o.crit or 0) + (PS.crit or 0) + (src.bcrit or 0)
+	if PS.slow then
+		e.slowT = 3
+	end
+	if PS.stun and not e.boss and rng:NextNumber() < PS.stun then
+		e.stunT = 2
+		self:fx("txt", e.x, e.y - 40, "しびれ")
+	end
+	local dm = base * em * (if crit then 1.5 + (C.cd or 0) else 1) * (if self.feverT > 0 then 3 else 1) * (if e.brk > 0 then 2 else 1) * (if src.buffT > 0 then src.buffM else 1) * (o.m or 1) * rng:NextNumber(0.95, 1.05)
+	e.hp -= dm
+	if e.charge > 0 then
+		e.chargeDmg += dm
+	end
+	src.owner.dmg += dm
+	self:fx("dmg", e.x, e.y, math.floor(dm), if o.big then 2 elseif crit then 1 else 0, if em > 1 then src.ek else nil)
+	if self.feverT <= 0 then
+		self.fever = math.min(100, self.fever + (o.fv or 0.5) * 2 / (self.n + 1))
+		if self.fever >= 100 then
+			self:startFever()
+		end
+	end
+	if e.hp <= 0 then
+		self:kill(e)
+	end
+end
+
+function Battle:kill(e)
+	self.coins += if e.boss then 300 else 8
+	self.exp += if e.boss then 120 else 5
+	self:fx("kill", e.x, e.y, if e.boss then 1 else 0, e.ek)
+	local i = table.find(self.en, e)
+	if i then
+		table.remove(self.en, i)
+	end
+	if e.boss then
+		for _, m in self.en do
+			self:fx("kill", m.x, m.y, 0, m.ek)
+		end
+		self.en = {}
+		self.queue = {}
+		self.clearT = 1.4
+	end
+end
+
+-- 弾を飛ばす（460px/秒で着弾したらダメージ）
+function Battle:shoot(m, e, o, delay: number?)
+	local d = hyp(e.x - m.x, e.y - m.y)
+	table.insert(self.shots, { t = (delay or 0) + d / 460, src = m, e = e, o = o })
+	self:fx("shot", m.x, m.y - 26, e.id, m.ek, if o.big or o.heavy or o.aoe then 1 else 0)
+end
+
+function Battle:waza(m, e)
+	local SK = Skills[m.k]
+	local W = SK and SK.wz
+	if not W then
 		return
 	end
-	-- ウェーブ
-	if B.wave == 0 then
-		nextWave()
-	end
-	if #B.queue > 0 then
-		B.spawnT = (B.spawnT or 0) - dt
-		if B.spawnT <= 0 then
-			local q = table.remove(B.queue, 1)
-			spawnEnemy(q.id, q.hp, q.atk)
-			B.spawnT = 0.35
-		end
-	elseif #B.en == 0 then
-		if B.wave > #Bal.waves then
-			finish(true)
-			return
-		end
-		B.between -= dt
-		if B.between <= 0 then
-			B.between = 1.5
-			nextWave()
-		end
-	end
-	-- 主人公（攻撃はしない。動くだけ。倒れたら少しして起き上がる）
-	local alive = 0
-	for _, p in B.players do
-		if p.down > 0 then
-			p.down -= dt
-			if p.down <= 0 then
-				p.hp = p.mh * 0.5
-				fx("revive", p.x, p.y)
+	self:fx("waza", m.x, m.y, W.n, m.ek)
+	local o = { fv = 1.5, m = W.m, big = true }
+	if W.t == "multi" then
+		local live = {}
+		for _, t in self.en do
+			if t.hp > 0 then
+				table.insert(live, t)
 			end
-		else
-			alive += 1
-			moveTo(p, p.tx, p.ty, Bal.playerSpeed, dt)
 		end
+		table.sort(live, function(a, b)
+			return hyp(a.x - m.x, a.y - m.y) < hyp(b.x - m.x, b.y - m.y)
+		end)
+		for i = 1, math.min(W.k, #live) do
+			self:shoot(m, live[i], o, 0.22)
+		end
+	elseif W.t == "volley" then
+		for i = 1, W.k do
+			self:shoot(m, e, o, 0.22 + (i - 1) * 0.14)
+		end
+	elseif W.t == "single" then
+		self:shoot(m, e, { fv = 1.5, m = W.m, big = true, heavy = true }, 0.22)
+	elseif W.t == "aoe" then
+		self:shoot(m, e, { fv = 1.5, m = W.m, big = true, aoe = W.r > 0 and W.r or W.k }, 0.22)
+	elseif W.t == "line" then
+		local dx, dy = norm(e.x - m.x, e.y - m.y)
+		local n = 0
+		for _, t in self.en do
+			local vx, vy = t.x - m.x, t.y - m.y
+			local along, perp = vx * dx + vy * dy, math.abs(vx * dy - vy * dx)
+			if t.hp > 0 and along > 0 and along < 320 and perp < 26 then
+				table.insert(self.shots, { t = 0.22 + n * 0.06, src = m, e = t, o = o })
+				n += 1
+			end
+		end
+		self:fx("beam", m.x, m.y - 24, math.floor(dx * 320), math.floor(dy * 320), m.ek)
 	end
-	if alive == 0 and next(B.players) ~= nil then
-		-- 全員倒れた：ここまでの報酬で終わる
-		finish(false)
+	m.nw += 1
+	if m.nw >= 5 then
+		m.nw = 0
+		m.ougiT = 0.5
+	end
+end
+
+function Battle:ougi(m)
+	local SK = Skills[m.k]
+	local O = SK and SK.ou
+	if not O then
 		return
 	end
-	-- 連れているモンスター
-	for _, m in B.mons do
-		local o = B.players[m.o]
-		if not o then
+	local ow = m.owner
+	self:fx("ougi", m.x, m.y, O.n, m.ek, ow.plr.UserId)
+	local i = 0
+	for _, e in self.en do
+		if e.hp > 0 and math.abs(e.x - ow.x) < 360 and math.abs(e.y - ow.y) < 230 then
+			if O.pull then
+				local dx, dy = norm(m.x - e.x, m.y - e.y)
+				e.x += dx * 40
+				e.y += dy * 40
+			end
+			if O.push and not e.boss then
+				local dx, dy = norm(e.x - m.x, e.y - m.y)
+				e.x, e.y = clampPos(e.x + dx * 70, e.y + dy * 70)
+			end
+			table.insert(self.shots, { t = 0.2 + i * 0.045, src = m, e = e, o = { m = O.m, big = true, fv = 2 } })
+			i += 1
+		end
+	end
+	if O.heal then
+		for _, a in self.order do
+			if a.hp > 0 then
+				a.hp = math.min(a.mhp, a.hp + a.mhp * O.heal)
+				self:fx("heal", a.x, a.y, math.floor(O.heal * 100))
+			end
+		end
+	end
+end
+
+-- 魔導書（秘術）
+function Battle:spell(plr: Player)
+	local a = self.allies[plr]
+	if not a or self.over or a.hp <= 0 or a.gauge < 100 then
+		return
+	end
+	a.gauge = 0
+	local Sp = G.SPELL[a.cls] or G.SPELL.BeastTamer
+	local bk = G.BOOKS[a.book] or G.BOOKS.novice
+	self:fx("spell", a.x, a.y, Sp.n, bk.c, plr.UserId)
+	for _, m in self.mons do
+		m.buffT = Sp.t or 10
+		m.buffM = Sp.m
+		if Sp.waza and m.owner == a then
+			local e = self:nearest(m.x, m.y, 300)
+			if e then
+				self:waza(m, e)
+			end
+		end
+	end
+	if Sp.shield then
+		self.shieldT = 10
+		for _, b in self.order do
+			if b.hp > 0 then
+				b.hp = math.min(b.mhp, b.hp + b.mhp * 0.3)
+				self:fx("heal", b.x, b.y, 30)
+			end
+		end
+	end
+	if Sp.fev and self.feverT <= 0 then
+		self.fever = math.min(100, self.fever + Sp.fev)
+		if self.fever >= 100 then
+			self:startFever()
+		end
+	end
+end
+
+-- 餌（6秒に1回）
+function Battle:item(plr: Player, k: string): boolean
+	local a = self.allies[plr]
+	local v = G.BAITS[k]
+	if not a or not v or self.over or a.hp <= 0 or a.itemCD > 0 or (a.prof.baits[k] or 0) <= 0 then
+		return false
+	end
+	a.prof.baits[k] -= 1
+	a.itemCD = 6
+	if v.heal then
+		a.hp = math.min(a.mhp, a.hp + a.mhp * v.heal)
+		self:fx("heal", a.x, a.y, math.floor(v.heal * 100))
+	end
+	if v.all then
+		for _, b in self.order do
+			if b.hp > 0 then
+				b.hp = b.mhp
+				self:fx("heal", b.x, b.y, 100)
+			end
+		end
+		a.gauge = math.min(100, a.gauge + v.all)
+	end
+	if v.buff then
+		for _, m in self.mons do
+			if m.owner == a then
+				local hit = not v.el or Monsters[m.k].el == v.el
+				m.buffT = v.bt
+				m.buffM = if hit then v.buff else 1.2
+				self:fx("txt", m.x, m.y - 50, if hit then "パワーアップ！" else "少しパワーアップ！")
+			end
+		end
+	end
+	return true
+end
+
+-- モンスター交代（3秒に1回）
+function Battle:switchLead(plr: Player, i: number)
+	local a = self.allies[plr]
+	if not a or self.over or i == a.lead or not a.party[i] or self.elapsed - a.swT < 3 then
+		return
+	end
+	local old
+	for j, m in self.mons do
+		if m.owner == a then
+			old = m
+			table.remove(self.mons, j)
+			break
+		end
+	end
+	if not old then
+		return
+	end
+	a.swT = self.elapsed
+	a.lead = i
+	local n = self:addMon(a, i, old.x, old.y, { old.offx, old.offy })
+	n.cd = 0.5
+	self:fx("txt", n.x, n.y - 60, Monsters[n.k].n .. " 交代！")
+end
+
+function Battle:move(plr: Player, x: number, y: number)
+	local a = self.allies[plr]
+	if a and not self.over then
+		a.tx, a.ty = clampPos(x, y + 20)
+	end
+end
+
+function Battle:focus(plr: Player, id: number)
+	local a = self.allies[plr]
+	local e = self:enemyById(id)
+	if not a or not e or a.hp <= 0 then
+		return
+	end
+	for _, m in self.mons do
+		if m.owner == a then
+			m.focus = e
+			m.focusT = 4
+			m.cd = math.min(m.cd, 0.15)
+		end
+	end
+	a.gauge = math.min(100, a.gauge + 0.5 * ((G.CL[a.cls] or {}).gm or 1))
+end
+
+function Battle:leave(plr: Player)
+	local a = self.allies[plr]
+	Battle.of[plr] = nil
+	if not a then
+		return
+	end
+	self.allies[plr] = nil
+	table.remove(self.order, table.find(self.order, a))
+	for i = #self.mons, 1, -1 do
+		if self.mons[i].owner == a then
+			table.remove(self.mons, i)
+		end
+	end
+	if #self.order == 0 then
+		local i = table.find(list, self)
+		if i then
+			table.remove(list, i)
+		end
+		Battle.onEnd(self)
+	end
+end
+
+function Battle:finish(clear: boolean, wipe: boolean?)
+	if self.over then
+		return
+	end
+	self.over = true
+	local prog = if clear then 1 else math.min(1, (self.wave - 1 + (if #self.queue > 0 or #self.en > 0 then 0.5 else 1)) / 5)
+	local dmg = {}
+	for _, a in self.order do
+		table.insert(dmg, { n = a.name, v = math.floor(a.dmg), c = (G.CL[a.cls] or G.CL.BeastTamer).c })
+	end
+	for _, a in self.order do
+		local C = G.CL[a.cls] or G.CL.BeastTamer
+		local coins = math.floor((self.coins + (if clear then 200 * self.di * self.stage else 0)) * (C.coin or 1) * (if clear then 1 else prog) + 0.5)
+		local exp = math.floor((self.exp + (if clear then 100 else 0)) * (if clear then 1 else prog) + 0.5)
+		local eggs = {}
+		if prog >= 0.6 then
+			table.insert(eggs, F.rollEgg(rng, self.diff, self.stage, nil, C.tame))
+		end
+		if clear then
+			table.insert(eggs, F.rollEgg(rng, self.diff, self.stage, if self.diff == "Hard" then "gold" else "silver", C.tame))
+		end
+		Battle.onFinish(a.plr, {
+			clear = clear,
+			wipe = wipe,
+			prog = prog,
+			time = 600 - math.max(0, self.t),
+			coins = coins,
+			exp = exp,
+			eggs = eggs,
+			el = self.d.el,
+			dmg = dmg,
+			dname = self.d.n,
+		})
+	end
+end
+
+function Battle:stepOne(dt: number)
+	if self.over then
+		return
+	end
+	if self.clearT then
+		self.clearT -= dt
+		if self.clearT <= 0 then
+			self:finish(true)
+		end
+		return
+	end
+	self.elapsed += dt
+	self.t -= dt
+	if self.t <= 0 then
+		self.t = 0
+		self:finish(false)
+		return
+	end
+	if self.shieldT > 0 then
+		self.shieldT -= dt
+	end
+	if self.feverT > 0 then
+		self.feverT -= dt
+		if self.feverT <= 0 then
+			self.fever = 0
+		end
+	end
+	-- テイマー：行き先へ歩く。ほかの仲間から LEASH 以上は離れられない
+	for _, a in self.order do
+		if a.hp <= 0 then
 			continue
 		end
-		if m.dead > 0 then
-			m.dead -= dt
-			if m.dead <= 0 then
-				m.hp = m.mh
-				m.x, m.y = o.x - 20, o.y + 10
+		local sx, sy, n = 0, 0, 0
+		for _, b in self.order do
+			if b ~= a and b.hp > 0 then
+				sx += b.x
+				sy += b.y
+				n += 1
 			end
-			continue
 		end
-		m.cd -= dt
-		local tgt = enemyById(o.focus)
-		if tgt and dist(tgt, o) > Bal.leash + 120 then
-			tgt = nil
-		end
-		tgt = tgt or nearestEnemy(o.x, o.y, Bal.search)
-		if tgt then
-			if moveTo(m, tgt.x + (if m.x < tgt.x then -1 else 1) * Bal.monRange * 0.8, tgt.y + (m.slot - 2) * 10, Bal.monSpeed, dt, 4) or dist(m, tgt) <= Bal.monRange then
-				m.f = if tgt.x < m.x then -1 else 1
-				if m.cd <= 0 then
-					m.cd = Bal.monCooldown
-					hit(m, tgt, m.atk, true)
-					fx("atk", m.x, m.y, m.id, tgt.id)
+		local tx, ty = a.tx, a.ty
+		if n > 0 then
+			local gx, gy = sx / n, sy / n
+			local lx, ly = tx - gx, ty - gy
+			local ld = hyp(lx, ly)
+			if ld > LEASH then
+				tx, ty = gx + lx / ld * LEASH, gy + ly / ld * LEASH
+				if self.elapsed - (a.leashT or -9) > 2.5 then
+					a.leashT = self.elapsed
+					self:fx("txt", a.x, a.y - 84, "仲間から離れすぎ！", a.plr.UserId)
 				end
 			end
-		else
-			local ang = (m.slot - 2) * 0.9 + math.pi
-			moveTo(m, o.x + math.cos(ang) * 42, o.y + math.sin(ang) * 18 + 6, Bal.monSpeed, dt, 6)
+		end
+		local dx, dy = tx - a.x, ty - a.y
+		local d = hyp(dx, dy)
+		if d > 2 then
+			local s = math.min(d, 70 * dt)
+			a.x += dx / d * s
+			a.y += dy / d * s
+		end
+	end
+	-- モンスターは主人の横についていく
+	for _, m in self.mons do
+		local o = m.owner
+		local dx, dy = o.x + m.offx - m.x, o.y + m.offy - m.y
+		local d = hyp(dx, dy)
+		if d > 2 then
+			local s = math.min(d, 90 * dt)
+			m.x += dx / d * s
+			m.y += dy / d * s
+			if math.abs(dx) > 2 then
+				m.f = if dx < 0 then -1 else 1
+			end
+		end
+	end
+	-- 宝箱
+	for _, c in self.chests do
+		if not c.open then
+			for _, a in self.order do
+				if a.hp > 0 and hyp(c.x - a.x, c.y - a.y - 10) < 44 then
+					c.open = true
+					if rng:NextNumber() < 0.5 then
+						local g = 20 + rng:NextInteger(0, 59)
+						self.coins += g
+						self:fx("txt", c.x, c.y - 30, "宝箱：+" .. g .. "コイン")
+					else
+						local opts = { "normal", "normal", "good", "super", self.d.el }
+						local k = opts[rng:NextInteger(1, #opts)]
+						a.prof.baits[k] = (a.prof.baits[k] or 0) + 1
+						self:fx("txt", c.x, c.y - 30, "宝箱：" .. G.BAITS[k].n .. " +1")
+						a.baitsChanged = true
+					end
+					break
+				end
+			end
+		end
+	end
+	-- 敵を出す・次のウェーブ
+	self.spawnT -= dt
+	if #self.queue > 0 and self.spawnT <= 0 and #self.en < 32 then
+		self.spawnT = self.spawnGap
+		self:spawn(table.remove(self.queue, 1))
+	end
+	if self.wave < 5 and #self.queue == 0 and #self.en == 0 then
+		self.between -= dt
+		if self.between <= 0 then
+			self.between = 1.5
+			self:nextWave()
+		end
+	end
+	-- テイマー：復活・魔導書ゲージ・餌の待ち時間
+	for _, a in self.order do
+		if a.itemCD > 0 then
+			a.itemCD -= dt
+		end
+		if a.hp <= 0 then
+			a.rev -= dt
+			if a.rev <= 0 then
+				a.hp = a.mhp * 0.5
+				a.rev = 0
+				self:fx("revive", a.x, a.y)
+			end
+			continue
+		end
+		a.gauge = math.min(100, a.gauge + dt * 1.2 * ((G.CL[a.cls] or {}).gm or 1))
+	end
+	-- モンスターの攻撃
+	for _, m in self.mons do
+		if m.buffT > 0 then
+			m.buffT -= dt
+		end
+		if m.focusT > 0 then
+			m.focusT -= dt
+		end
+		if m.ougiT then
+			m.ougiT -= dt
+			if m.ougiT <= 0 then
+				m.ougiT = nil
+				self:ougi(m)
+			end
+		end
+		local SK = Skills[m.k]
+		local rg = SK and SK.p and SK.p.regen
+		if rg then
+			m.healT += dt
+			if m.healT >= 10 then
+				m.healT = 0
+				for _, a in self.order do
+					if a.hp > 0 then
+						a.hp = math.min(a.mhp, a.hp + a.mhp * rg)
+						self:fx("heal", a.x, a.y, math.floor(rg * 100))
+					end
+				end
+			end
+		end
+		local C = G.CL[m.cls] or G.CL.BeastTamer
+		m.cd -= dt * (C.spd or 1)
+		if m.cd <= 0 then
+			local e = if m.focusT > 0 and m.focus and m.focus.hp > 0 then m.focus else self:nearest(m.x, m.y, 280)
+			if e then
+				m.cd = 1.1 / (m.bspd * (if m.buffT > 0 then 1.5 else 1))
+				local ow = m.owner
+				if ow.hp > 0 then
+					ow.gauge = math.min(100, ow.gauge + 2 * (C.gm or 1) * (1 + ((SK and SK.p and SK.p.gauge) or 0)))
+				end
+				m.f = if e.x < m.x then -1 else 1
+				self:shoot(m, e, { fv = 0.3, m = C.skm or 1 })
+				m.na += 1
+				if m.na >= (m.wzN or 5) then
+					m.na = 0
+					self:waza(m, e)
+				end
+			end
+		end
+	end
+	-- 弾が届いたらダメージ
+	for i = #self.shots, 1, -1 do
+		local s = self.shots[i]
+		s.t -= dt
+		if s.t <= 0 then
+			table.remove(self.shots, i)
+			local e = s.e
+			if e.hp > 0 then
+				if s.o.aoe then
+					self:fx("aoe", e.x, e.y, s.o.aoe, s.src.ek)
+					for _, t in table.clone(self.en) do
+						if t.hp > 0 and hyp(t.x - e.x, t.y - e.y) < s.o.aoe then
+							self:hit(s.src, t, s.src.atkV, s.o)
+						end
+					end
+				else
+					self:hit(s.src, e, s.src.atkV, s.o)
+				end
+			end
+		end
+	end
+	-- 全滅
+	local live = {}
+	for _, a in self.order do
+		if a.hp > 0 then
+			table.insert(live, a)
+		end
+	end
+	if #live == 0 then
+		self:finish(false, true)
+		return
+	end
+	local gd = 0
+	for _, a in self.order do
+		if a.cls == "Guardian" then
+			gd = 0.1
+		end
+	end
+	local function hurt(a, dm)
+		a.hp -= dm
+		self:fx("hurt", a.x, a.y, math.floor(dm))
+		if a.hp <= 0 then
+			a.hp = 0
+			a.rev = 10
+			self:fx("down", a.x, a.y)
 		end
 	end
 	-- 敵
-	for _, e in B.en do
-		e.cd -= dt
-		local best, bd = nil, if e.boss then 9999 else Bal.enemyAggro
-		for _, p in B.players do
-			if p.down <= 0 then
-				local d = dist(e, p)
-				if d < bd then
-					best, bd = p, d
-				end
-			end
+	for _, e in self.en do
+		if e.hp <= 0 then
+			continue
 		end
-		for _, m in B.mons do
-			if m.dead <= 0 then
-				local d = dist(e, m)
-				if d < bd then
-					best, bd = m, d
-				end
-			end
+		if e.stunT > 0 then
+			e.stunT -= dt
+			continue
 		end
-		if best then
-			local range = if e.boss then 70 else Bal.enemyRange
-			if moveTo(e, best.x, best.y, if e.boss then 45 else Bal.enemySpeed, dt, range * 0.8) or bd <= range then
-				e.f = if best.x < e.x then -1 else 1
-				if e.cd <= 0 then
-					e.cd = Bal.enemyCooldown
-					hit(e, best, e.atk, false)
-				end
-			end
+		if e.slowT > 0 then
+			e.slowT -= dt
 		end
 		if e.boss then
-			B.bossT -= dt
-			if B.bossT <= 0 then
-				B.bossT = Bal.bossAoe.every
-				fx("aoe", e.x, e.y, Bal.bossAoe.radius)
-				for _, p in B.players do
-					if p.down <= 0 and dist(e, p) <= Bal.bossAoe.radius then
-						hit(e, p, Bal.bossAoe.dmg, false)
+			if e.brk > 0 then
+				e.brk -= dt
+				continue
+			end
+			if e.charge > 0 then
+				e.charge -= dt
+				local need = e.mhp * 0.05 * self.n
+				if e.chargeDmg >= need then
+					e.charge = 0
+					e.brk = 8
+					self:fx("break", e.x, e.y)
+					continue
+				end
+				if e.charge <= 0 then
+					self:fx("bigatk", e.x, e.y)
+					for _, a in live do
+						local C = G.CL[a.cls] or {}
+						hurt(a, (if self.shieldT > 0 then 0.5 else 1) * a.mhp * 0.35 * (1 - (C.dr or 0) - gd))
 					end
 				end
-				for _, m in B.mons do
-					if m.dead <= 0 and dist(e, m) <= Bal.bossAoe.radius then
-						hit(e, m, Bal.bossAoe.dmg, false)
+				continue
+			end
+			if #e.th > 0 and e.hp / e.mhp < e.th[1] then
+				table.remove(e.th, 1)
+				e.charge = 5
+				e.chargeDmg = 0
+				self:fx("charge", e.x, e.y, math.floor(e.mhp * 0.05 * self.n))
+				continue
+			end
+		end
+		local tg, td = nil, 1e9
+		for _, a in live do
+			local d = hyp(a.x - e.x, a.y - e.y)
+			if d < td then
+				tg, td = a, d
+			end
+		end
+		local reach = if e.boss then 100 else 30
+		if td > reach then
+			local k = e.spd * (if e.slowT > 0 then 0.7 else 1) * dt / td
+			e.x += (tg.x - e.x) * k
+			e.y += (tg.y - e.y) * k
+			e.f = if tg.x < e.x then -1 else 1
+		else
+			e.cd -= dt
+			if e.cd <= 0 then
+				e.cd = if e.boss then 2.2 else 1.5 + rng:NextNumber() * 0.6
+				local C = G.CL[tg.cls] or {}
+				local guard = 0
+				for _, m in self.mons do
+					local sk = Skills[m.k]
+					if m.owner == tg and sk and sk.p and sk.p.guard then
+						guard = math.max(guard, sk.p.guard)
 					end
 				end
+				local dm = (if self.shieldT > 0 then 0.5 else 1) * tg.mhp * (if e.boss then 0.08 else 0.015) * (if self.diff == "Hard" then 1.4 else 1) * (1 - (C.dr or 0) - gd) * (1 - guard)
+				self:fx("eatk", e.x, e.y, e.id)
+				hurt(tg, dm)
 			end
 		end
 	end
-	-- 倒れたもの
-	for i = #B.en, 1, -1 do
-		local e = B.en[i]
-		if e.hp <= 0 then
-			fx("kill", e.x, e.y, e.boss and 1 or 0)
-			table.remove(B.en, i)
-		end
-	end
-	for _, m in B.mons do
-		if m.dead <= 0 and m.hp <= 0 then
-			m.hp = 0
-			m.dead = Bal.monRespawn
-			fx("down", m.x, m.y)
-		end
-	end
-	for _, p in B.players do
-		if p.down <= 0 and p.hp <= 0 then
-			p.hp = 0
-			p.down = Bal.reviveTime
-			fx("down", p.x, p.y)
+	-- 敵どうしが重ならないように
+	for i = 1, #self.en do
+		for j = i + 1, #self.en do
+			local A, C = self.en[i], self.en[j]
+			if not A.boss and not C.boss then
+				local dx, dy = C.x - A.x, C.y - A.y
+				local d = math.max(hyp(dx, dy), 1)
+				if d < 24 then
+					local p = (24 - d) / 2 / d
+					A.x -= dx * p
+					A.y -= dy * p
+					C.x += dx * p
+					C.y += dy * p
+				end
+			end
 		end
 	end
 end
 
-local function snapshot()
+function Battle:snapshot()
 	local pl, mo, en = {}, {}, {}
-	for plr, p in B.players do
-		table.insert(pl, { u = plr.UserId, n = p.name, x = math.floor(p.x), y = math.floor(p.y), hp = math.floor(p.hp), mh = math.floor(p.mh), dn = p.down > 0 or nil })
+	for _, a in self.order do
+		table.insert(pl, { u = a.plr.UserId, n = a.name, x = math.floor(a.x), y = math.floor(a.y), hp = math.floor(a.hp), mh = math.floor(a.mhp), dn = a.hp <= 0 or nil, av = a.av, c = a.cls })
 	end
-	for _, m in B.mons do
-		table.insert(mo, { id = m.id, k = m.k, o = m.o.UserId, x = math.floor(m.x), y = math.floor(m.y), hp = math.floor(m.hp), mh = math.floor(m.mh), f = m.f, dead = m.dead > 0 or nil, s = m.shiny })
+	for _, m in self.mons do
+		table.insert(mo, { id = m.id, k = m.k, o = m.owner.plr.UserId, x = math.floor(m.x), y = math.floor(m.y), f = m.f, s = m.shiny, bf = m.buffT > 0 or nil })
 	end
-	for _, e in B.en do
-		table.insert(en, { id = e.id, k = e.k, x = math.floor(e.x), y = math.floor(e.y), hp = math.floor(e.hp), mh = math.floor(e.mh), f = e.f, boss = e.boss, s = e.shiny })
+	for _, e in self.en do
+		table.insert(en, { id = e.id, k = e.k, x = math.floor(e.x), y = math.floor(e.y), hp = math.floor(e.hp), mh = math.floor(e.mhp), f = e.f, boss = e.boss, s = e.shiny, ch = e.charge > 0 or nil, br = e.brk > 0 or nil })
 	end
-	return { scene = "battle", t = math.ceil(B.t), wave = B.wave, waves = #Bal.waves + 1, pl = pl, mo = mo, en = en, fx = B.fx, over = B.over or nil, dn = B.d.n }
+	local cs = {}
+	for i, c in self.chests do
+		cs[i] = if c.open then "1" else "0"
+	end
+	return {
+		scene = "battle",
+		did = self.d.id,
+		dn = self.d.n,
+		diff = self.diff,
+		stage = self.stage,
+		t = math.ceil(self.t),
+		wave = self.wave,
+		pl = pl,
+		mo = mo,
+		en = en,
+		fx = self.fxl,
+		cs = table.concat(cs),
+		fev = math.floor(self.fever),
+		fevT = if self.feverT > 0 then math.ceil(self.feverT) else nil,
+		sh = self.shieldT > 0 or nil,
+		over = self.over or nil,
+	}
 end
 
 function Battle.step(dt: number)
-	if not B then
-		return
-	end
-	stepBattle(dt)
-	B.acc += dt
-	if B.acc < 0.1 then
-		return
-	end
-	B.acc = 0
-	local st = snapshot()
-	B.fx = {}
-	for plr in B.players do
-		Battle.send(plr, st)
+	for _, b in table.clone(list) do
+		b:stepOne(dt)
+		b.acc += dt
+		if b.acc >= 0.1 then
+			b.acc = 0
+			local st = b:snapshot()
+			b.fxl = {}
+			for _, a in b.order do
+				local me = { lead = a.lead, g = math.floor(a.gauge), cd = math.max(0, a.itemCD), sw = math.max(0, 3 - (b.elapsed - a.swT)), rev = if a.hp <= 0 then math.ceil(a.rev) else nil }
+				local s2 = table.clone(st)
+				s2.me = me
+				if a.baitsChanged then
+					a.baitsChanged = nil
+					s2.baits = a.prof.baits
+				end
+				Battle.send(a.plr, s2)
+			end
+		end
 	end
 end
 

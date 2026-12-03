@@ -2,6 +2,7 @@
 local Config = script.Parent:WaitForChild("Config")
 local Eggs = require(Config:WaitForChild("Eggs"))
 local Monsters = require(Config:WaitForChild("Monsters"))
+local G = require(Config:WaitForChild("Game"))
 
 local F = {}
 
@@ -31,10 +32,10 @@ local function pickWeighted(rng: Random, keys: { string }, weights: { [string]: 
 	return keys[1]
 end
 
--- ドロップするたまごのランク。minR＝下限（ボス報酬）
-function F.rollEgg(rng: Random, diff: string, stage: number, minR: string?): string
+-- ドロップするたまごのランク。minR＝下限（ボス報酬）、tame＝クラスの「たまごのランク+」
+function F.rollEgg(rng: Random, diff: string, stage: number, minR: string?, tame: number?): string
 	local W = Eggs.dropWeights[diff] or Eggs.dropWeights.Normal
-	local up = 1 + 0.15 * (stage - 1)
+	local up = (1 + 0.15 * (stage - 1)) * (1 + (tame or 0))
 	local keys = {}
 	local started = minR == nil
 	for _, k in Eggs.order do
@@ -77,6 +78,58 @@ function F.hatchRoll(rng: Random, eggRank: string, el: string): (string, boolean
 		p = pool("Common", false)
 	end
 	return p[rng:NextInteger(1, #p)], rng:NextNumber() < 0.02
+end
+
+-- 魔導書の効果（攻撃倍率・攻撃速度・会心・技までの回数）
+function F.bookOf(bk: string?, id: string)
+	local b = G.BOOKS[bk or "novice"] or G.BOOKS.novice
+	local m = Monsters[id]
+	return {
+		atk = 1 + (b.atk or 0) + (if b.el and m and m.el == b.el then b.ea else 0),
+		spd = 1 + (b.spd or 0),
+		crit = b.crit or 0,
+		wz = b.wz or 5,
+	}
+end
+
+-- モンスターの攻撃力（試作の mAtk と同じ式）。upAtk＝アップグレード「モンスター強化」のLv
+function F.mAtk(m, cls: string, bk: string?, upAtk: number?): number
+	local v = Monsters[m.id]
+	if not v or not v.atk then
+		return 0
+	end
+	local r = G.RAR[v.r or "Common"]
+	local C = G.CL[cls] or G.CL.BeastTamer
+	return math.floor(v.atk * r.m * (1 + 0.08 * ((m.lv or 1) - 1)) * (1 + 0.15 * ((m.rank or 1) - 1)) * (C.mA or 1) * F.bookOf(bk, m.id).atk * (1 + 0.03 * ((upAtk or 1) - 1)) + 0.5)
+end
+
+-- マップに出る1体目の攻撃力（控えの攻撃力の20%を足す）
+function F.leadAtk(party, i: number, cls: string, bk: string?, upAtk: number?): number
+	local s = F.mAtk(party[i], cls, bk, upAtk)
+	for j, m in party do
+		if j ~= i then
+			s += 0.2 * F.mAtk(m, cls, bk, upAtk)
+		end
+	end
+	return math.floor(s + 0.5)
+end
+
+-- 属性の相性
+function F.elemM(a: string?, d: string?, cls: string): number
+	if not a or not d then
+		return 1
+	end
+	if G.BEAT[a] == d then
+		return (G.CL[cls] and G.CL[cls].adv) or 1.5
+	elseif G.BEAT[d] == a then
+		return 0.75
+	end
+	return 1
+end
+
+-- "#rrggbb" → Color3
+function F.hex(h: string): Color3
+	return Color3.fromHex(h)
 end
 
 return F

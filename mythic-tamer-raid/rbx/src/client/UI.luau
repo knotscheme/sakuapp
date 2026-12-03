@@ -131,4 +131,117 @@ function UI.fmtTime(s: number): string
 	return string.format("%d:%02d", m, ss)
 end
 
+function UI.hex(h: string): Color3
+	return Color3.fromHex(h)
+end
+
+-- 縦にスクロールする入れ物
+function UI.scroll(parent: Instance, size: UDim2, pos: UDim2?): ScrollingFrame
+	local sf = Instance.new("ScrollingFrame")
+	sf.BackgroundTransparency = 1
+	sf.BorderSizePixel = 0
+	sf.Size = size
+	sf.Position = pos or UDim2.new()
+	sf.CanvasSize = UDim2.new()
+	sf.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	sf.ScrollBarThickness = 6
+	sf.ScrollingDirection = Enum.ScrollingDirection.Y
+	sf.Parent = parent
+	local pad = Instance.new("UIPadding")
+	pad.PaddingRight = UDim.new(0, 8)
+	pad.PaddingTop = UDim.new(0, 2)
+	pad.PaddingBottom = UDim.new(0, 6)
+	pad.Parent = sf
+	return sf
+end
+
+-- 列の数を決めて並べる（幅は親に合わせて割る）
+function UI.grid(parent: Instance, cols: number, cellH: number, gap: number?)
+	local g = Instance.new("UIGridLayout")
+	gap = gap or 6
+	g.CellPadding = UDim2.fromOffset(gap, gap)
+	g.CellSize = UDim2.new(1 / cols, -gap * (cols - 1) / cols, 0, cellH)
+	g.SortOrder = Enum.SortOrder.LayoutOrder
+	g.Parent = parent
+	return g
+end
+
+function UI.vlist(parent: Instance, gap: number?)
+	local l = Instance.new("UIListLayout")
+	l.Padding = UDim.new(0, gap or 6)
+	l.SortOrder = Enum.SortOrder.LayoutOrder
+	l.Parent = parent
+	return l
+end
+
+-- 箱（タップできる）
+function UI.cell(props, onClick): TextButton
+	local b = Instance.new("TextButton")
+	b.Text = ""
+	b.AutoButtonColor = onClick ~= nil
+	b.BorderSizePixel = 0
+	b.BackgroundColor3 = UI.C.panel2
+	for k, v in props do
+		(b :: any)[k] = v
+	end
+	UI.corner(b, 10)
+	if onClick then
+		b.Activated:Connect(onClick)
+	end
+	return b
+end
+
+function UI.select(cell: GuiObject, on: boolean, col: Color3?)
+	local st = cell:FindFirstChild("Sel") :: UIStroke?
+	if on then
+		if not st then
+			local s2 = UI.stroke(cell, col or UI.C.gold, 3, 0)
+			s2.Name = "Sel"
+		end
+	elseif st then
+		st:Destroy()
+	end
+end
+
+-- 「見出し＋えらぶボタンの並び」（折り返す）。opts = { {key, 表示, 小さい字} }
+function UI.chips(parent: Instance, order: number, title: string, opts, sel, onPick)
+	local f = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = order, Parent = parent })
+	UI.text({ Text = title, TextSize = 13, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 18), Parent = f })
+	local row = UI.frame({ BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 20), Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Parent = f })
+	local l = Instance.new("UIListLayout")
+	l.FillDirection = Enum.FillDirection.Horizontal
+	l.Wraps = true
+	l.Padding = UDim.new(0, 5)
+	l.SortOrder = Enum.SortOrder.LayoutOrder
+	l.Parent = row
+	for i, o in opts do
+		local on = o[1] == sel
+		local b = UI.button({ Text = o[2] .. (if o[3] and o[3] ~= "" then "  " .. o[3] else ""), TextSize = 13, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(40, 30), BackgroundColor3 = if on then Color3.fromRGB(230, 160, 40) else UI.C.panel, LayoutOrder = i, Parent = row }, function()
+			onPick(o[1])
+		end)
+		local pd = Instance.new("UIPadding")
+		pd.PaddingLeft = UDim.new(0, 9)
+		pd.PaddingRight = UDim.new(0, 9)
+		pd.Parent = b
+	end
+	local pad = Instance.new("UIPadding")
+	pad.PaddingBottom = UDim.new(0, 6)
+	pad.Parent = f
+	return f
+end
+
+-- 色えらび。cols＝"#rrggbb" の配列、sel＝0から数えた番号
+function UI.swatches(parent: Instance, order: number, title: string, cols, sel: number, onPick)
+	local f = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 62), LayoutOrder = order, Parent = parent })
+	UI.text({ Text = title, TextSize = 13, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 18), Parent = f })
+	for i, h in cols do
+		local b = UI.cell({ Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset((i - 1) * 40, 22), BackgroundColor3 = Color3.fromHex(h), Parent = f }, function()
+			onPick(i - 1)
+		end)
+		UI.stroke(b, Color3.new(0, 0, 0), 1.5, 0.4)
+		UI.select(b, i - 1 == sel, Color3.new(1, 1, 1))
+	end
+	return f
+end
+
 return UI

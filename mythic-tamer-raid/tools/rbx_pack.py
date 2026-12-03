@@ -64,34 +64,55 @@ def module(group, items):
 # 街：1280×720 を 640×360 の4枚に
 town = Image.open('rbx/assets/town.png')
 module('Town', [(f'town_{i}_{j}', town.crop((i * 640, j * 360, i * 640 + 640, j * 360 + 360))) for j in range(2) for i in range(2)])
-# 草原ダンジョン：256×256 の区画（x=-3..2, y=-2..1）
-module('ArenaGrassland', [('a' + os.path.basename(f)[6:-4].replace('-', 'm'), Image.open(f)) for f in sorted(glob.glob('rbx/assets/arena/arena_*.png'))])
+# ダンジョンの地面：256×256 の区画（x=-3..2, y=-2..1）。ダンジョンごとに1グループ（Arena<id>）
+for dd in sorted(glob.glob('rbx/assets/arena/*/')):
+    did = os.path.basename(dd.rstrip('/'))
+    module('Arena' + did, [('a' + os.path.basename(f)[:-4].replace('-', 'm'), Image.open(f)) for f in sorted(glob.glob(dd + '*.png'))])
+# 着せかえのパーツ（128×128。マント→体→本→頭→顔→髪→帽子の順に重ねる）
+module('Av', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/av/*.png'))])
+# アイコン（餌・魔導書・宝箱）
+module('Icon', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/icon/*.png'))])
 # 主人公・たまご
 eggs = Image.open('assets/pixel/item/eggs.png')
 names = ['white', 'silver', 'gold', 'red', 'pink', 'rainbow']
-module('Misc', [('avatar', Image.open('rbx/assets/avatar.png'))] + [(f'egg_{n}', eggs.crop((i * 56, 0, i * 56 + 56, 64))) for i, n in enumerate(names)])
+module('Misc', [(f'egg_{n}', eggs.crop((i * 56, 0, i * 56 + 56, 64))) for i, n in enumerate(names)])
 # モンスター
 module('Mon', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('assets/pixel/mon/*.png'))] + [(os.path.basename(f)[5:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/boss_*.png'))])
 
-# モンスターの設定（名前・属性・レア度・攻撃力）：rbx/assets/mon.json（試作の MON・DUN を書き出したもの）から
-import json
-J = json.load(open('rbx/assets/mon.json'))
-def lua(v):
+# ゲームの数値：rbx/assets/data.json（試作の MON・MSK・CL・BOOKS などを書き出したもの）から
+import json, re
+J = json.load(open('rbx/assets/data.json'))
+CHESTS = json.load(open('rbx/assets/chests.json'))
+IDENT = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
+KW = {'and', 'break', 'do', 'else', 'elseif', 'end', 'false', 'for', 'function', 'if', 'in', 'local', 'nil', 'not', 'or', 'repeat', 'return', 'then', 'true', 'until', 'while', 'continue', 'type'}
+def lua(v, ind=1):
+    if v is None: return 'nil'
     if isinstance(v, bool): return 'true' if v else 'false'
     if isinstance(v, (int, float)): return repr(v)
-    if isinstance(v, str): return '"' + v.replace('"', '\\"') + '"'
-    if isinstance(v, list): return '{ ' + ', '.join(lua(x) for x in v) + ' }'
-    if isinstance(v, dict): return '{ ' + ', '.join(f'{k} = {lua(x)}' for k, x in v.items()) + ' }'
-L = ['-- 自動生成（tools/rbx_pack.py）。試作の MON から', 'return {']
-for k, m in J['MON'].items():
-    keep = {x: m[x] for x in ('n', 'el', 'r', 'sp', 'atk', 'no', 'boss', 'ur') if x in m}
-    L.append(f'\t["{k}"] = {lua(keep)},')
-L.append('}')
+    if isinstance(v, str): return '"' + v.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n') + '"'
+    if isinstance(v, list): return '{ ' + ', '.join(lua(x, ind) for x in v) + ' }'
+    if isinstance(v, dict):
+        def key(k): return k if IDENT.match(k) and k not in KW else '[' + lua(k) + ']'
+        return '{ ' + ', '.join(f'{key(k)} = {lua(x, ind)}' for k, x in v.items()) + ' }'
+def table_module(path, head, d):
+    L = [f'-- 自動生成（tools/rbx_pack.py）。{head}', 'return {']
+    for k, v in d.items():
+        kk = k if IDENT.match(k) and k not in KW else '[' + lua(k) + ']'
+        L.append(f'\t{kk} = {lua(v)},')
+    L.append('}')
+    open(path, 'w').write('\n'.join(L) + '\n')
 os.makedirs('rbx/src/shared/Config', exist_ok=True)
-open('rbx/src/shared/Config/Monsters.luau', 'w').write('\n'.join(L) + '\n')
-D = ['-- 自動生成（tools/rbx_pack.py）。試作の DUN から', 'return {']
+MON = {k: {x: m[x] for x in ('n', 'el', 'r', 'sp', 'atk', 'no', 'boss', 'ur', 'fusion') if x in m} for k, m in J['MON'].items()}
+table_module('rbx/src/shared/Config/Monsters.luau', '試作の MON から', MON)
+table_module('rbx/src/shared/Config/Skills.luau', '試作の MSK から（sk＝スキル、p＝効果、wz＝技、ou＝奥義）', J['MSK'])
+D = ['-- 自動生成（tools/rbx_pack.py）。試作の DUN から（chests＝宝箱の位置）', 'return {']
 for d in J['DUN']:
+    d = dict(d); d['chests'] = CHESTS.get(d['id'], [])
     D.append('\t' + lua(d) + ',')
 D.append('}')
 open('rbx/src/shared/Config/Dungeons.luau', 'w').write('\n'.join(D) + '\n')
+G = {k: J[k] for k in ('CL', 'SPELL', 'BOOKS', 'BAITS', 'OUTFITS', 'HATS', 'CAPES', 'HAIRS', 'FACES', 'SKINS', 'HAIRC', 'EYEC', 'TINTC', 'RAR', 'EL', 'BEAT', 'RECIPE', 'WAVEN', 'FAC')}
+for v in G['BAITS'].values(): v.pop('ic', None)
+G['FAC'] = [{k: f[k] for k in ('id', 'n', 'r')} for f in G['FAC']]
+table_module('rbx/src/shared/Config/Game.luau', '試作のクラス・魔導書・餌・着せかえ・レア度・属性・融合レシピなど', G)
 print('config ok')
