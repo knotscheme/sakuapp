@@ -141,7 +141,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .t-Ultra .ci-rays{background:repeating-conic-gradient(from 0deg,#ff3a3a 0 5deg,transparent 5deg 12deg,#ffd84a 12deg 15deg,transparent 15deg 22deg)}
 .t-Ultra .ci-nm{font-size:66px}
 .ci-black{position:absolute;inset:0;background:#000}
-.hx{position:absolute;inset:0;z-index:60;overflow:hidden}.hx-dim{position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,#2a1d4ae8,#05030cff 75%);opacity:0}
+.hx{position:absolute;inset:0;z-index:60;overflow:hidden;pointer-events:auto;cursor:pointer;touch-action:manipulation}.hx-dim{position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,#2a1d4ae8,#05030cff 75%);opacity:0}
 .hx-cam{position:absolute;inset:0;transform-origin:480px 260px}
 .hx .hx-rays{left:480px;top:240px;opacity:0;translate:-50% -50%;transform:none}
 .hx-bloom{position:absolute;left:480px;top:240px;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--b) 70%,#fff) 0,color-mix(in srgb,var(--b) 35%,transparent) 28%,transparent 65%);opacity:0;transform:translate(-50%,-50%);mix-blend-mode:screen}
@@ -157,6 +157,8 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .hx-mote{position:absolute;width:8px;height:8px;margin:-4px;border-radius:2px;background:#fff;box-shadow:0 0 6px 3px var(--k),0 0 14px 6px var(--k)}
 .hx-info{position:absolute;left:0;right:0;bottom:40px;text-align:center;opacity:0}.hx-nm{font-size:28px;color:#fff;text-shadow:2px 2px 0 #000,0 0 12px var(--k);margin-bottom:10px}.hx-nm i{display:inline-block;font-style:normal}.hx-nm .chip{display:inline-block;vertical-align:middle}
 .hx-sy{display:inline-block;color:#ffe58a}.hx-new{display:inline-block;color:#7ae06a;text-shadow:2px 2px 0 #000,0 0 10px #7ae06a}
+.hx-tap{position:absolute;left:0;right:0;top:372px;text-align:center;opacity:0;pointer-events:none}.hx-tap b{display:inline-block;font-size:26px;color:#fff;text-shadow:2px 2px 0 #000,0 0 12px var(--b)}
+.hx-tap span{display:flex;justify-content:center;gap:10px;margin-top:6px}.hx-tap i{width:14px;height:14px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #000;transition:.15s}.hx-tap i.on{background:var(--b);box-shadow:0 0 0 2px #000,0 0 10px var(--b);transform:scale(1.2)}
 .hx .hx-stamp{right:auto;left:50%;top:56px;margin-left:120px}
 .ci-bolt{position:absolute;inset:0;filter:drop-shadow(0 0 8px #ff3a3a)}
 /* battle HUD */
@@ -976,7 +978,7 @@ function hatchRoll(e){const rt=EGG[e.r].rt;let t=Math.random()*Object.values(rt)
 // 孵ったとき：レア度で奥義のカットインと同じ段階の演出（エピック＝きらめき／レジェンド＝金の光と「LEGEND」の判／ミシック＝虹の光・かけら・「MYTHIC」／ウルトラレア＝暗転・稲妻・シルエットから姿が現れる・「ULTRA RARE」）
 const RPAL={Common:['#ffffff','#e8e8f0','#c8c8d0'],Rare:['#e8f6ff','#8ad0ff','#4ab0ff'],Epic:['#f4e8ff','#c89aff','#9a5aff'],Legendary:['#fff6c0','#ffd84a','#ffb02e'],Mythic:['#ffffff','#ff9ad0','#6ad0ff'],Ultra:['#fff0c0','#ffd84a','#ff3a3a']};
 function hatchShow(e,res,isNew,done){const rk=MON[res.id].r||'Common',ti=RORD.indexOf(rk),ei=EGGO.indexOf(e.r),P=RPAL[rk],EP=e.r==='rainbow'?RPAL.Mythic:e.r==='gold'?RPAL.Legendary:e.r==='silver'?['#ffffff','#e0e8f4','#aebbd0']:['#fff0d8','#f2c494','#c8864a'];
- const shakes=[2,3,4,5][ei],pre=[1500,1900,2400,3000][ei],R=RAR[rk],RBW=['#ff8a8a','#ffe066','#7ae06a','#6ad0ff','#c89aff'];
+ const pre=[1500,1900,2400,3000][ei],R=RAR[rk],RBW=['#ff8a8a','#ffe066','#7ae06a','#6ad0ff','#c89aff'];
  const SM='cubic-bezier(.2,.8,.3,1)',OUT='cubic-bezier(.15,.9,.3,1.25)',IN='cubic-bezier(.6,0,.9,.4)';
  const r=h(`<div class="hx t-${rk}" style="--a:${EP[0]};--b:${EP[1]};--k:${P[1]}"><div class="hx-dim"></div><div class="hx-cam"><div class="hx-bloom"></div><div class="ci-rays hx-rays"></div><div class="hx-pillar"></div><div class="hx-shadow"></div><div class="hx-leak"></div><div class="hx-egg"><div class="hx-eggi"></div></div><div class="hx-mon"></div></div><div class="hx-info"></div><div class="ci-wh"></div></div>`);fx.appendChild(r);
  const $q=s=>r.querySelector(s),cam=$q('.hx-cam'),eggW=$q('.hx-egg'),eggI=$q('.hx-eggi'),leak=$q('.hx-leak'),rays=$q('.hx-rays'),wh=$q('.ci-wh'),bloom=$q('.hx-bloom'),shadow=$q('.hx-shadow'),pillar=$q('.hx-pillar');
@@ -995,19 +997,28 @@ function hatchShow(e,res,isNew,done){const rk=MON[res.id].r||'Common',ti=RORD.in
  // 後ろの光：ゴールド以上は光の筋がゆっくり回る。シルバー以上は後ろがふわっと光る
  if(ei>=1)bloom.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.6)'},{opacity:.35+ei*.15,transform:'translate(-50%,-50%) scale(1)'}],{duration:pre,easing:SM,fill:'forwards'});
  if(ei>=2){rays.animate([{opacity:0,scale:.4},{opacity:.75,scale:1}],{duration:pre*.8,delay:300,fill:'forwards',easing:SM});rays.animate([{rotate:'0deg'},{rotate:'360deg'}],{duration:16000,iterations:Infinity});if(ei>=3)rays.animate([{filter:'hue-rotate(0)'},{filter:'hue-rotate(360deg)'}],{duration:2400,iterations:Infinity})}
- // ゴールド以上：光の粒がたまごに吸い込まれていく
- if(ei>=2){const n=ei>=3?26:14;for(let i=0;i<n;i++)T(()=>suck(cam,ei>=3?RBW[i%5]:EP[i%2],eggW),400+i*(pre-900)/n)}
- // 揺れ：つぶれて溜めてから、だんだん強く揺れる。揺れるたびにひびが広がり、ひびからレア度の色が漏れる
- for(let k=0;k<shakes;k++){const t=750+k*(pre-1050)/shakes,amp=7+k*4;T(()=>{
-  ec.animate([{transform:'rotate(0) scale(1)'},{transform:'rotate(0) scale(1.08,.88)',offset:.15},{transform:`rotate(-${amp}deg)`,offset:.35},{transform:`rotate(${amp*.8}deg)`,offset:.55},{transform:`rotate(-${amp*.45}deg)`,offset:.75},{transform:`rotate(${amp*.2}deg)`,offset:.9},{transform:'rotate(0)'}],{duration:520,easing:'ease-in-out'});
-  T(()=>{const nl=Math.min(3,Math.ceil((k+1)*3/shakes));if(nl!==lvl){lvl=nl;ec=setEgg();ec.animate([{filter:'brightness(2.2)'},{filter:'brightness(1)'}],{duration:220});dust(cam,480+(Math.random()*40-20),210,5+lvl*2,[EP[1],EP[2]||EP[1],'#ffffff'])}
-   camShake(2+k*1.5,200);leak.animate([{opacity:Math.min(1,.25+k*.18),transform:`translate(-50%,-50%) scale(${.5+k*.22})`},{opacity:Math.min(1,.15+k*.15),transform:`translate(-50%,-50%) scale(${.55+k*.22})`}],{duration:600,easing:SM,fill:'forwards'});
-   if(ei>=1)fxStars(cam,ei>=3?RBW:[EP[0],EP[1]],2+ei*2,0,250,110,80)},180)},t)}
- // 割れる直前：真っ白に光りながら膨らんで小刻みに震え、カメラが寄る
- T(()=>{breathe.cancel();ec.animate([{filter:'brightness(1)'},{filter:'brightness(3) saturate(.3)'}],{duration:300,fill:'forwards'});
-  eggI.animate([{transform:'scale(1)'},{transform:'scale(1.12,1.12)'}],{duration:300,easing:SM,fill:'forwards'});
-  eggW.animate(Array.from({length:12},(_,i)=>({translate:i%2?'3px 0':'-3px 0'})),{duration:300,composite:'add'});
-  cam.animate([{scale:1},{scale:1.1}],{duration:300,easing:SM,fill:'forwards'})},pre-300);
+ // ゴールド以上：割れるまで、光の粒がたまごに吸い込まれ続ける
+ let broken=false;if(ei>=2){let i=0;const it=setInterval(()=>{if(!r.isConnected||broken)return clearInterval(it);suck(cam,ei>=3?RBW[i%5]:EP[i%2]);i++},ei>=3?110:190)}
+ // 3回タップで割れる：タップのたびに、つぶれて溜めてから揺れ、ひびが1段階ずつ広がり、ひびからレア度の色が漏れる
+ const hint=h('<div class="hx-tap"><b>タップ！</b><span><i></i><i></i><i></i></span></div>');r.appendChild(hint);
+ hint.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:300,delay:700,easing:SM,fill:'both'});
+ const bob=hint.querySelector('b').animate([{transform:'scale(1)'},{transform:'scale(1.15)'}],{duration:420,direction:'alternate',iterations:Infinity,easing:'ease-in-out'});
+ let taps=0,last=0,ready=false;T(()=>ready=true,700);
+ // しばらくタップしないと、たまごが自分で小さく揺れて誘う
+ const nudge=setInterval(()=>{if(!r.isConnected||broken)return clearInterval(nudge);if(ready&&performance.now()-last>1600)ec.animate([{transform:'rotate(0)'},{transform:'rotate(-5deg)'},{transform:'rotate(5deg)'},{transform:'rotate(0)'}],{duration:360,easing:'ease-in-out'})},1700);
+ const tap=ev=>{if(!ready||broken)return;const now=performance.now();if(now-last<260)return;last=now;const k=taps++,amp=9+k*6+ei*2;
+  hint.querySelectorAll('i')[k].classList.add('on');
+  ec.animate([{transform:'rotate(0) scale(1)'},{transform:'rotate(0) scale(1.1,.86)',offset:.15},{transform:`rotate(-${amp}deg)`,offset:.35},{transform:`rotate(${amp*.8}deg)`,offset:.55},{transform:`rotate(-${amp*.45}deg)`,offset:.75},{transform:`rotate(${amp*.2}deg)`,offset:.9},{transform:'rotate(0)'}],{duration:480,easing:'ease-in-out'});
+  T(()=>{lvl=k+1;ec=setEgg();ec.animate([{filter:'brightness(2.4)'},{filter:'brightness(1)'}],{duration:240});dust(cam,480+(Math.random()*40-20),210,6+lvl*3,[EP[1],EP[2]||EP[1],'#ffffff']);
+   camShake(3+k*2.5+ei,220);ring(cam,EP[1],0,160+k*60);leak.animate([{opacity:Math.min(1,.35+k*.3),transform:`translate(-50%,-50%) scale(${.6+k*.3})`},{opacity:Math.min(1,.25+k*.25),transform:`translate(-50%,-50%) scale(${.65+k*.3})`}],{duration:600,easing:SM,fill:'forwards'});
+   fxStars(cam,ei>=3?RBW:[EP[0],EP[1],'#ffffff'],3+ei*2+k*2,0,250,110,80)},140);
+  if(taps>=3){broken=true;bob.cancel();hint.animate([{opacity:1},{opacity:0}],{duration:250,delay:200,fill:'forwards'});r.removeEventListener('pointerdown',tap);
+   // 割れる直前：真っ白に光りながら膨らんで小刻みに震え、カメラが寄る
+   T(()=>{breathe.cancel();ec.animate([{filter:'brightness(1)'},{filter:'brightness(3) saturate(.3)'}],{duration:300,fill:'forwards'});
+    eggI.animate([{transform:'scale(1)'},{transform:'scale(1.12,1.12)'}],{duration:300,easing:SM,fill:'forwards'});
+    eggW.animate(Array.from({length:12},(_,i)=>({translate:i%2?'3px 0':'-3px 0'})),{duration:300,composite:'add'});
+    cam.animate([{scale:1},{scale:1.1}],{duration:300,easing:SM,fill:'forwards'})},480);T(go,780)}};
+ r.addEventListener('pointerdown',tap);
  const burst=()=>{wh.animate([{opacity:1},{opacity:0}],{duration:500,easing:'ease-out'});flash(P[1],160);
   cam.getAnimations().forEach(a=>{if(a.effect&&a.effect.getKeyframes().some(k=>k.scale))a.cancel()});cam.animate([{scale:1.16},{scale:.96,offset:.4},{scale:1}],{duration:600,easing:SM});camShake(ti>=3?14:8,400);
   // 殻が上下に割れて飛ぶ＋かけら
@@ -1047,13 +1058,13 @@ function hatchShow(e,res,isNew,done){const rk=MON[res.id].r||'Common',ti=RORD.in
   const nw=info.querySelector('.hx-new'),dl=d0+180+(nm_.length+1)*45;if(nw){nw.animate([{transform:'scale(0) rotate(-20deg)',opacity:0},{transform:'scale(1.5) rotate(8deg)',opacity:1,offset:.6},{transform:'scale(1) rotate(0)',opacity:1}],{duration:380,delay:dl,easing:'ease-out',fill:'both'});nw.animate([{transform:'scale(1)'},{transform:'scale(1.12)'}],{duration:500,delay:dl+400,direction:'alternate',iterations:Infinity,composite:'add'})}
   const ok=info.querySelector('.btn');ok.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],{duration:300,delay:dl+200,easing:SM,fill:'both'});
   ok.onclick=ev=>{ev.stopPropagation();r.animate([{opacity:1},{opacity:0}],{duration:220}).onfinish=()=>{r.remove();done&&done()}}};
- T(()=>{if(rk==='Ultra'){// ウルトラ：真っ暗→稲妻の中に赤く縁取られたシルエットが脈打つ→割れる
+ const go=()=>{if(rk==='Ultra'){// ウルトラ：真っ暗→稲妻の中に赤く縁取られたシルエットが脈打つ→割れる
    const bl=document.createElement('div');bl.className='ci-black';r.insertBefore(bl,cam);[eggW,leak,rays,bloom,shadow].forEach(x=>x.style.visibility='hidden');
    const sz=Math.max(150,Math.min(230,MONP[res.id]?MONP[res.id].w*3:180)),sil=cvs(monSprite(res.id,res.shiny),sz);sil.className='hx-sil';$q('.hx-mon').appendChild(sil);
    sil.animate([{opacity:0,scale:.9},{opacity:1,scale:1,offset:.3},{scale:1.04,offset:.6},{scale:1,opacity:1}],{duration:1000,easing:'ease-in-out',fill:'forwards'});
    for(let k=0;k<7;k++){const z=document.createElement('div');z.className='ci-bolt';const x0=80+Math.random()*800;let pts=`${x0},0`,x=x0;for(let y=40;y<=560;y+=40){x+=(Math.random()-.5)*90;pts+=` ${Math.round(x)},${y}`}z.innerHTML=`<svg width="960" height="540"><polyline points="${pts}" fill="none" stroke="${k%2?'#ff3a3a':'#ffd84a'}" stroke-width="${6+k%3*2}"/><polyline points="${pts}" fill="none" stroke="#fff" stroke-width="2"/></svg>`;r.insertBefore(z,cam.nextSibling);z.animate([{opacity:0},{opacity:1,offset:.1},{opacity:.2,offset:.3},{opacity:1,offset:.45},{opacity:0}],{duration:420,delay:k*140,fill:'both'}).onfinish=()=>z.remove();T(()=>{camShake(7,140);wh.animate([{opacity:.25},{opacity:0}],{duration:120})},k*140)}
    T(()=>{sil.remove();bl.remove();[eggW,leak,rays,bloom,shadow].forEach(x=>x.style.visibility='');burst()},1050)}
-  else burst()},pre)}
+  else burst()}}
 // 星のきらめき
 function fxStars(r,cols,n,delay,spread,w,hh){for(let i=0;i<n;i++){const d=document.createElement('i');d.className='ci-sp';d.style.cssText=`left:${480+(Math.random()*2-1)*w}px;top:${240+(Math.random()*2-1)*hh}px;--k:${cols[i%cols.length]};--s:${8+Math.floor(Math.random()*5)*2}px`;r.appendChild(d);
  d.animate([{transform:'scale(0) rotate(0)',opacity:0},{transform:'scale(1.4) rotate(60deg)',opacity:1,offset:.4},{transform:'scale(0) rotate(120deg)',opacity:0}],{duration:560,delay:delay+Math.random()*spread,easing:'ease-out',fill:'both'}).onfinish=()=>d.remove()}}
