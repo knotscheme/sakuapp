@@ -487,9 +487,10 @@ local function dressRoom(name: string, title: string, spec)
 		UI.grad(st, UI.C.det, UI.C.det2)
 		UI.corner(st, 10)
 		UI.stroke(st, UI.C.edge, 1, 0.6)
-		local ped = UI.frame({ BackgroundColor3 = UI.C.on, BackgroundTransparency = 0.85, Size = UDim2.new(0, 130, 0, 22), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 148), Parent = st })
-		UI.corner(ped, 11)
-		local avf = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 160), Position = UDim2.fromOffset(0, 4), Parent = st })
+		-- 足もとの影（キャラの後ろに薄く）
+		local ped = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.7, Size = UDim2.new(0, 84, 0, 12), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 146), ZIndex = 1, Parent = st })
+		UI.corner(ped, 6)
+		local avf = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 160), Position = UDim2.fromOffset(0, 4), ZIndex = 2, Parent = st })
 		avLayers(avf, avKey(cfg, d.weapon), 160)
 		local need = if spec.cost then spec.cost(cfg) else 0
 		UI.text({ Text = if spec.info then spec.info(cfg) else "", RichText = true, TextSize = 13, TextWrapped = true, Size = UDim2.new(1, -16, 0, 34), Position = UDim2.fromOffset(8, 172), Parent = st })
