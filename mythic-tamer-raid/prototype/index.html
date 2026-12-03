@@ -310,6 +310,38 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .bait{width:76px;padding:4px;text-align:center;font-size:13px}
 .bait canvas{width:48px;margin:0 auto}
 @media (prefers-reduced-motion:reduce){.dmg,.pt{transition:none}}
+/* ===== ドット絵ゲーム風のUI（2026-12-03・参考画像の雰囲気）：紺の窓・黒い太ふち・タイトルの帯・赤い四角の× ===== */
+.pn{background:linear-gradient(180deg,#26325cf7,#18203ef7);border:3px solid #06080f;border-radius:8px;box-shadow:inset 0 0 0 2px #768cd6aa,0 4px 0 #0008,0 10px 28px #0009}
+.pn::after{display:none}
+.modal{padding:52px 16px 12px;box-shadow:inset 0 0 0 2px #768cd6aa,0 4px 0 #0008,0 10px 28px #0009,0 0 0 4000px #0b081499}
+.modal .ribbon{left:5px;right:5px;top:5px;transform:none;height:38px;background:linear-gradient(#3e5090,#28345f);border-radius:5px;box-shadow:inset 0 2px 0 #ffffff26,inset 0 -3px 0 #06080f99}
+.modal .ribbon::before,.modal .ribbon::after{display:none}
+.modal .ribbon span,.modal .ribbon.gold span{background:none;border:0;box-shadow:none;padding:5px 12px;font-size:21px;text-align:left;color:#fff;text-shadow:2px 2px 0 #06080f}
+.x{right:9px;top:9px;width:36px;height:32px;border-radius:5px;border:3px solid #06080f;background:linear-gradient(#ff7a6a,#d8302a);box-shadow:inset 0 2px 0 #ffb0a0,inset 0 -4px 0 #8a1a10;font-size:24px}
+.modal .mwallet{left:auto;right:54px;top:13px;z-index:3}
+.modal .mwallet span{background:#06080fd0;border:2px solid #06080f;border-radius:6px}
+.btn{border:3px solid #06080f;border-radius:6px}
+.btn.sub{background:linear-gradient(180deg,#9ab8ff 0,#5f80dc 45%,#3f5cb4 100%);box-shadow:inset 0 2px 0 #d8e4ff,inset 0 -3px 0 #2a3a80,0 3px 0 #06080f;text-shadow:1px 1px 0 #1a2a60}
+.tabs{gap:4px;border-bottom:0;padding-bottom:2px}
+.tab{color:#cfd8ff;background:linear-gradient(#3e5090,#28345f);border:2px solid #06080f;border-radius:5px;padding:4px 12px;margin:0;box-shadow:inset 0 2px 0 #ffffff22}
+.tab:hover{color:#fff;filter:brightness(1.12)}
+.tab.on{color:#4a2a08;background:linear-gradient(#fff0a0,#ffcf4a 55%,#e8a020);border-color:#06080f;box-shadow:inset 0 2px 0 #fffbe0,inset 0 -3px 0 #b87010}
+.card{background:linear-gradient(#32407a,#202a52);border:2px solid #06080f;border-radius:6px;box-shadow:inset 0 0 0 1px #6a80c860,0 2px 0 #0007}
+.card[style*="--rc"]{box-shadow:inset 0 0 0 2px var(--rc),inset 0 14px 10px -8px color-mix(in srgb,var(--rc) 35%,transparent),0 2px 0 #0007}
+.card:hover{filter:brightness(1.1)}
+.card.on{background:linear-gradient(#4458a0,#2c3a70);box-shadow:inset 0 0 0 3px #ffcf4a,0 0 12px #ffcf4a40}
+.pill{background:linear-gradient(#26325ce8,#18203ee8);border:3px solid #06080f;border-radius:8px;box-shadow:0 3px 0 #0006}
+/* 街：左にたて並びの色つき四角ボタン、右下に大きな「出撃」 */
+.dock{left:10px;right:auto;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;gap:8px;padding:0;background:none;border:0;box-shadow:none}
+.dbtn{width:76px;height:70px;border:3px solid #06080f;border-radius:8px;font-size:12px}.dbtn canvas{width:36px}
+.dbtn:nth-child(1){background:linear-gradient(#ffb070,#e87830);box-shadow:inset 0 2px 0 #ffe0c0,inset 0 -4px 0 #a04a10}
+.dbtn:nth-child(2){background:linear-gradient(#80b8ff,#3a78e0);box-shadow:inset 0 2px 0 #d0e4ff,inset 0 -4px 0 #1a4aa0}
+.dbtn:nth-child(3){background:linear-gradient(#ff98c8,#e0509a);box-shadow:inset 0 2px 0 #ffd8ec,inset 0 -4px 0 #9a2060}
+.dbtn:nth-child(4){background:linear-gradient(#b898ff,#8058e0);box-shadow:inset 0 2px 0 #e4d8ff,inset 0 -4px 0 #4a2aa0}
+.gobtn{position:absolute;right:12px;bottom:12px;width:168px;height:66px;border:3px solid #06080f;border-radius:8px;background:linear-gradient(#a0f07a,#40b048);box-shadow:inset 0 3px 0 #e0ffc8,inset 0 -5px 0 #1e7a2a,0 4px 0 #0008;color:#fff;font:inherit;cursor:pointer;display:flex;align-items:center;gap:8px;padding:0 12px;text-shadow:2px 2px 0 #0e4a18;animation:goglow 1.6s steps(8) infinite}
+.gobtn canvas{width:40px;image-rendering:pixelated}.gobtn b{font-weight:400;font-size:28px;line-height:1}.gobtn small{display:block;font-size:11px;color:#e6ffe0}
+.gobtn:hover{filter:brightness(1.08)}.gobtn:active{transform:translateY(3px)}
+@keyframes goglow{50%{box-shadow:inset 0 3px 0 #e0ffc8,inset 0 -5px 0 #1e7a2a,0 4px 0 #0008,0 0 18px #a0f07a}}
 </style>
 </head>
 <body>
@@ -845,7 +877,7 @@ function refreshHero(){if(!hero)return;const cfg=preview?preview.av:S.av,w=previ
 function enterTown(){screen='town';clearWorld();ui.innerHTML='';const sp=$('#spots');sp.innerHTML='';$('#tint').style.background='transparent';drawTown();hud();
  hero=addActor({cfg:S.av,weapon:S.weapon,x:640,y:330,tx:640,ty:330});const pm=S.mons.find(m=>m.uid===S.party[0]);if(pm)pet=addActor({mid:pm.id,shiny:pm.shiny,x:582,y:334,tx:582,ty:334});else pet=null;
  FAC.concat([{id:'gate',n:'ダンジョン入口',r:[560,20,160,150]}]).forEach(f=>{const b=h(`<button class="spot" aria-label="${f.n}" style="left:${f.r[0]*U}px;top:${f.r[1]*U}px;width:${f.r[2]*U}px;height:${f.r[3]*U}px"><span class="lbl">${f.n}</span></button>`);b.onclick=e=>{e.stopPropagation();openFac(f.id)};sp.appendChild(b)});
- const bar=h('<div class="dock"></div>');[['paw','ステータス',openStatus],['bag','バッグ',openBag],['egg','たまご',openEggs],['book','図鑑',openDex],['flag','出撃',openGate,1]].forEach(([ic,n,f,hot])=>{const b=h(`<button class="dbtn ${hot?'hot':''}"><span>${n}</span>${ic==='egg'?'<em class="badge" id="eggb"></em>':''}</button>`);b.prepend(ic==='egg'?cvs(eggSprite('gold','Grass',0),30):cvs(icon(ic),38));b.onclick=e=>{e.stopPropagation();f()};bar.appendChild(b)});ui.appendChild(bar);
+ const bar=h('<div class="dock"></div>');[['paw','ステータス',openStatus],['bag','バッグ',openBag],['egg','たまご',openEggs],['book','図鑑',openDex]].forEach(([ic,n,f,hot])=>{const b=h(`<button class="dbtn ${hot?'hot':''}"><span>${n}</span>${ic==='egg'?'<em class="badge" id="eggb"></em>':''}</button>`);b.prepend(ic==='egg'?cvs(eggSprite('gold','Grass',0),30):cvs(icon(ic),38));b.onclick=e=>{e.stopPropagation();f()};bar.appendChild(b)});ui.appendChild(bar);{const g=h('<button class="gobtn"><div><b>出撃</b><small>ダンジョンへ</small></div></button>');g.prepend(cvs(icon('flag'),40));g.onclick=e=>{e.stopPropagation();openGate()};ui.appendChild(g)}
  townStep(0);
  if(!enterTown.idleShown){enterTown.idleShown=1;const c=Math.round(120*(5+2*3)*(1+.1*(S.up.idle-1))/10)*10;S.coins+=c;hud();setTimeout(()=>{const b=openModal('おかえりなさい！',460,230);b.innerHTML=`<p style="font-size:20px">放置中にモンスターたちが<br><span class="price">${fmt(c)} コイン</span> を集めてくれました（2時間分）。</p><button class="btn">受け取る</button>`;b.querySelector('.btn').onclick=closeModal},300)}}
 function clearWorld(){actors.forEach(a=>a.el.remove());actors=[];world.querySelectorAll(':scope > *').forEach(e=>e.remove()); /* ダンジョンの宝箱などを街に残さない */fx.querySelectorAll(':scope > :not(#flash)').forEach(e=>e.remove());wfx.innerHTML=''}
