@@ -779,6 +779,7 @@ isolated on solid flat magenta background #FF00FF, no ground shadow, no text
 - アイコンは共通プロンプトの人物向け指定（chibi / 3 heads tall / full body / feet）を外し、`64x64` を `32x32` にする。
 - 演出（I-08/09）は背景をマゼンタでなく**黒 `#000000`** にし、Roblox側で明るく重ねる。
 - 背景（I-10〜15）は共通プロンプトのキャラ用指定（chibi / front facing / magenta）を外す。
+- **地面テクスチャ（2026-12-03 受領・組み込み済み）**：`assets/raw/ground_*.jpg`（暗い背景に見本3枚：地面／模様違い／道）を `tools/make_ground.py` で96×96の継ぎ目なしタイルにして `assets/pixel/ground/{town|Grassland|Volcano|SkyRuins|DemonCitadel}_{g|v|r}.png` に置く。継ぎ目は「差がいちばん小さい線」で継ぎ合わせる（ぼかさない）。目地が格子のもの（天空遺跡の大理石）は `--grid 0,1` で目地の間隔の整数倍に切り出す。ゲームでは世界座標のまま敷き詰め、96pxのマスごとに約25〜30%を模様違いにする。道は8px単位で道テクスチャに切り替える。珊瑚神殿（AbyssTemple）は未受領のためコード描画のまま。
 
 ### 11.1 最初のテスト（4枚）
 
