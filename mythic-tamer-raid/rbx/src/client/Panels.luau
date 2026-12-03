@@ -1007,7 +1007,7 @@ end
 P.eggLeft = eggLeft
 
 function P.eggs()
-	open("eggs", "たまご", 520, 420, function(body)
+	open("eggs", "たまご", 520, 124 + math.max(60, math.min(#ctx.prof().eggs, 4) * 68), function(body)
 		local d = ctx.prof()
 		eggRows = {}
 		UI.lhd(body, "持っている数 " .. #d.eggs .. "/" .. Eggs.MAX .. "　孵化器 " .. Eggs.INCUBATORS .. "つ（空くと自動で次が入ります）")
@@ -1196,8 +1196,8 @@ function P.gate()
 			table.insert(st, { i, tostring(i) })
 		end
 		local sfR, nx = detail(R, {
-			hero = artSprite("Mon/" .. dn.boss, 64),
-			heroH = 66,
+			hero = artSprite("Mon/" .. dn.boss, 44),
+			heroH = 46,
 			glow = ec,
 			title = dn.n,
 			chips = { { G.EL[dn.el].n .. "属性", ec }, { "全5ウェーブ・10分", UI.C.dim } },
