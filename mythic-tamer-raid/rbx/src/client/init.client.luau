@@ -469,21 +469,59 @@ local function closeModal()
 		f()
 	end
 end
-local function openModal(title: string, wantW: number, wantH: number, onClose: (() -> ())?): (Frame, Frame)
+local walletBox: Frame? = nil
+local function walletDraw()
+	local wb = walletBox
+	if not (wb and wb.Parent and profile) then
+		return
+	end
+	for _, c in wb:GetChildren() do
+		if not c:IsA("UIListLayout") then
+			c:Destroy()
+		end
+	end
+	for i, k in { "coin", "gem" } do
+		local pill = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.25, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 22), LayoutOrder = i, Parent = wb })
+		UI.corner(pill, 11)
+		UI.stroke(pill, Color3.new(1, 1, 1), 1, 0.9)
+		UI.pad(pill, 6, 0, 9, 0)
+		local pf = UI.price(pill, k, if k == "coin" then profile.coins else profile.gems, 12)
+		pf.Position = UDim2.fromOffset(0, 2)
+	end
+end
+local function openModal(title: string, wantW: number, wantH: number, onClose: (() -> ())?): (Frame, Frame, number, number)
 	closeModal()
-	local shade = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, Size = UDim2.fromScale(1, 1), Active = true, Parent = modalLayer })
+	local shade = UI.frame({ BackgroundColor3 = Color3.fromRGB(11, 8, 20), BackgroundTransparency = 0.3, Size = UDim2.fromScale(1, 1), Active = true, Parent = modalLayer })
 	modal = shade
 	modalOnClose = onClose
 	local w = math.min(wantW, W - 16)
-	local h = math.min(wantH + 50, H - 16)
-	local box = UI.frame({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(w, h), Parent = shade })
-	UI.corner(box, 16)
-	UI.stroke(box, Color3.fromRGB(255, 255, 255), 2, 0.75)
-	UI.text({ Text = title, TextSize = 19, Size = UDim2.new(1, -60, 0, 34), Position = UDim2.fromOffset(14, 4), TextXAlignment = Enum.TextXAlignment.Left, Parent = box })
-	UI.button({ Text = "✕", TextSize = 18, Size = UDim2.fromOffset(40, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 6), BackgroundColor3 = UI.C.panel2, Parent = box }, closeModal)
-	local body = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -20, 1, -54), Position = UDim2.fromOffset(10, 44), Parent = box })
+	local h = math.min(wantH + 52, H - 12)
+	local box = UI.frame({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(w, h), BackgroundColor3 = Color3.new(1, 1, 1), Parent = shade })
+	UI.grad(box, UI.C.win, UI.C.win2)
+	UI.corner(box, 14)
+	UI.stroke(box, Color3.fromRGB(138, 116, 208), 1.5, 0.35)
+	UI.text({ Text = title, TextSize = 17, Size = UDim2.new(1, -250, 0, 32), Position = UDim2.fromOffset(16, 6), TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = box })
+	local x = Instance.new("TextButton")
+	x.Text = "×"
+	x.Font = UI.FONT
+	x.TextSize = 22
+	x.TextColor3 = UI.C.lav
+	x.BackgroundColor3 = UI.C.well
+	x.BackgroundTransparency = 0.3
+	x.Size = UDim2.fromOffset(30, 30)
+	x.AnchorPoint = Vector2.new(1, 0)
+	x.Position = UDim2.new(1, -8, 0, 7)
+	x.Parent = box
+	UI.corner(x, 8)
+	UI.stroke(x, Color3.new(1, 1, 1), 1, 0.85)
+	x.Activated:Connect(closeModal)
+	local wb = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -46, 0, 11), AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 22), Parent = box })
+	UI.hlist(wb, 6)
+	walletBox = wb
+	walletDraw()
+	local body = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -24, 1, -52), Position = UDim2.fromOffset(12, 44), Parent = box })
 	UI.pop(box)
-	return box, body
+	return box, body, w - 24, h - 52
 end
 
 --------------------------------------------------------------------------------
@@ -554,6 +592,7 @@ local function refreshProfile()
 	expFill.Size = UDim2.fromScale(math.clamp(profile.exp / Bal.expNext(profile.lv), 0, 1), 1)
 	coinText.Text = Panels.fmt(profile.coins)
 	gemText.Text = tostring(profile.gems)
+	walletDraw()
 	saveNote.Text = if canSave then "" else "セーブ：オフ（Studio の API アクセスがオフ）"
 	local ready = 0
 	for _, e in profile.eggs do

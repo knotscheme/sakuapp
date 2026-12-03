@@ -47,10 +47,16 @@ function Hatch.show(rank: string, res)
 	sk.Parent = stage
 
 	-- 後ろの光
-	local aura = UI.frame({ BackgroundColor3 = glow, BackgroundTransparency = 0.8, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromOffset(180, 180), Parent = stage })
+	-- やわらかい光：大きさのちがう丸を薄く重ねる（1枚だと平たい白い円に見える）
+	local aura = UI.frame({ BackgroundColor3 = glow, BackgroundTransparency = 0.93, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromOffset(180, 180), Parent = stage })
 	UI.corner(aura, 999)
-	local auraIn = UI.tween(aura, 1.2, { Size = UDim2.fromOffset(210, 210), BackgroundTransparency = 0.7 }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
-	auraIn.Completed:Connect(function() end)
+	local rings = { aura }
+	for i, k in { 0.72, 0.46 } do
+		local r = UI.frame({ BackgroundColor3 = glow, BackgroundTransparency = 0.9 - i * 0.02, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(k, k), Parent = aura })
+		UI.corner(r, 999)
+		table.insert(rings, r)
+	end
+	UI.tween(aura, 1.2, { Size = UDim2.fromOffset(220, 220) }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
 
 	local egg = Sprite.new("Misc/egg_" .. rank)
 	egg.Size = UDim2.fromOffset(112, 128)
@@ -138,7 +144,9 @@ function Hatch.show(rank: string, res)
 				task.wait()
 			end
 		end)
-		aura.BackgroundColor3 = rcol
+		for _, r in rings do
+			r.BackgroundColor3 = rcol
+		end
 		-- モンスター
 		local m = Sprite.new("Mon/" .. res.id, false, res.shiny)
 		m.AnchorPoint = Vector2.new(0.5, 0.5)

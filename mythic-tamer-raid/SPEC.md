@@ -754,6 +754,8 @@ mythic-tamer-raid/
 - **絵**：アップロードを待たずに試せるよう、試作の絵（街1280×720・草原の地面1536×1024・モンスター・ボス・たまご・主人公）を「色の表＋ランレングス」にして base64 で ModuleScript に埋め込み（`tools/rbx_pack.py` が `rbx/src/shared/Sprites/` を作る）、クライアントで `EditableImage` に描いて `ImageLabel.ImageContent` に貼る。ドットがぼけないよう `ResampleMode = Pixelated`。`EditableImage` が使えないときは色の四角で代わりに出す。本番はアトラスをアップロードする方式（上の「アセット」）に切りかえる。
 - **サーバーが全部決める**：位置・ダメージ・会心・報酬・たまごのランク・孵化結果・お店の値段・融合はサーバーで計算し、クライアントは「行き先」「狙う敵」「魔導書」「餌」「交代」「ルームの操作」「お店でしたいこと」だけ送る。サーバーはお金・持ち物・状態を必ず確かめる。状態は1秒に10回（街は5回）送り、クライアントはなめらかに補間する。
 - **画面**：ワールドは `ScreenInsets = None` の全画面に置き、縦に400ワールドピクセルが入る倍率（`UIScale`）で拡大。HUD は `ScreenInsets = CoreUISafeInsets` で上のバーを避け、`UIScale` を画面の高さ÷420（0.62〜1.8）にする。窓は画面より小さく切りつめる。消す標準UI：PlayerList・Backpack・Health・EmotesMenu。
+- **ウィンドウ（2026-12-03・試作の「ウィンドウの型」に合わせた）**：窓は画面の上下まん中、高さは画面−12まで。見出しの右に持っているコイン・ジェム、閉じるは「×」。部品は `UI.luau`（`btn`・`card`・`tabs`・`seg`・`badge`・`chip`・`price`）、型は `Panels.luau`（`mdL`＝左右に分ける、`detail`＝右の板、`cardScroll`＝窓の幅から列の数を決める）。色は試作と同じ紫系（`UI.C.card` など）。試着の候補の絵は、主人公のパーツを ImageLabel で重ねて出す（候補の数だけ絵を作らない）。顔のアップはパーツの (33,26)〜56×56 を切り出す。
+  - Studio で見つけて直したこと：🪙・✕ は Roblox の文字に無くて「▯」になる → コイン・ジェムは絵、閉じるは「×」。`UIGridLayout` の幅を割り算ぴったりにすると端数で1列はみ出す → 1px 小さくする。
 - **セーブ**：DataStore `MTR_PlayerData_v1`（キー `u<UserId>`）。Studio でAPIアクセスがオフのときは初期データで遊べ、保存はしない（右上に「セーブ：オフ」と出る）。
 - **Studio での試し方**：
   1. `MythicTamerRaid.rbxl` を Studio で開き、「テスト」→「プレイ」。

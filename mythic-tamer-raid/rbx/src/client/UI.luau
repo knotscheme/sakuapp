@@ -15,6 +15,23 @@ UI.C = {
 	blue = Color3.fromRGB(70, 140, 255),
 	text = Color3.fromRGB(245, 245, 250),
 	sub = Color3.fromRGB(170, 176, 200),
+	-- 窓の中の色（試作と同じ紫系）
+	win = Color3.fromRGB(38, 30, 72),
+	win2 = Color3.fromRGB(22, 17, 42),
+	card = Color3.fromRGB(52, 42, 98),
+	card2 = Color3.fromRGB(35, 27, 69),
+	cardOn = Color3.fromRGB(65, 53, 122),
+	cardOn2 = Color3.fromRGB(43, 33, 82),
+	det = Color3.fromRGB(44, 35, 84),
+	det2 = Color3.fromRGB(27, 21, 54),
+	edge = Color3.fromRGB(106, 90, 176),
+	on = Color3.fromRGB(255, 207, 74),
+	lav = Color3.fromRGB(207, 196, 240),
+	mute = Color3.fromRGB(169, 156, 200),
+	ok = Color3.fromRGB(63, 154, 58),
+	eq = Color3.fromRGB(216, 138, 24),
+	dim = Color3.fromRGB(74, 66, 112),
+	well = Color3.fromRGB(11, 8, 20),
 }
 UI.RARITY = {
 	Common = Color3.fromRGB(190, 195, 205),
@@ -160,7 +177,7 @@ function UI.grid(parent: Instance, cols: number, cellH: number, gap: number?)
 	local g = Instance.new("UIGridLayout")
 	gap = gap or 6
 	g.CellPadding = UDim2.fromOffset(gap, gap)
-	g.CellSize = UDim2.new(1 / cols, -gap * (cols - 1) / cols, 0, cellH)
+	g.CellSize = UDim2.new(1 / cols, -math.ceil(gap * (cols - 1) / cols) - 1, 0, cellH)
 	g.SortOrder = Enum.SortOrder.LayoutOrder
 	g.Parent = parent
 	return g
@@ -242,6 +259,278 @@ function UI.swatches(parent: Instance, order: number, title: string, cols, sel: 
 		UI.select(b, i - 1 == sel, Color3.new(1, 1, 1))
 	end
 	return f
+end
+
+--------------------------------------------------------------------------------
+-- 窓の部品（試作の「ウィンドウの型」と同じ）
+local Sprite = require(script.Parent.Sprite)
+
+function UI.fmt(n: number): string
+	local s = tostring(math.floor(n))
+	local out = s:reverse():gsub("(%d%d%d)", "%1,"):reverse()
+	return (out:gsub("^,", ""))
+end
+
+function UI.grad(o: Instance, c1: Color3, c2: Color3, rot: number?)
+	local g = Instance.new("UIGradient")
+	g.Color = ColorSequence.new(c1, c2)
+	g.Rotation = rot or 90
+	g.Parent = o
+	return g
+end
+
+function UI.pad(o: Instance, l: number, t: number?, r: number?, b: number?)
+	local p = Instance.new("UIPadding")
+	p.PaddingLeft = UDim.new(0, l)
+	p.PaddingTop = UDim.new(0, t or l)
+	p.PaddingRight = UDim.new(0, r or l)
+	p.PaddingBottom = UDim.new(0, b or t or l)
+	p.Parent = o
+	return p
+end
+
+function UI.hlist(o: Instance, gap: number?, center: boolean?)
+	local l = Instance.new("UIListLayout")
+	l.FillDirection = Enum.FillDirection.Horizontal
+	l.Padding = UDim.new(0, gap or 4)
+	l.VerticalAlignment = Enum.VerticalAlignment.Center
+	if center then
+		l.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	end
+	l.SortOrder = Enum.SortOrder.LayoutOrder
+	l.Parent = o
+	return l
+end
+
+-- 文字のふちを消す（明るい地に暗い字を置くとき）
+function UI.noStroke(t: Instance)
+	local s = t:FindFirstChildOfClass("UIStroke")
+	if s then
+		s.Transparency = 1
+	end
+end
+
+-- 値段（コイン／ジェムの絵＋数）。kind = "coin" | "gem"
+function UI.price(parent: Instance, kind: string, n: number, size: number?, props)
+	size = size or 12
+	local f = UI.frame({ BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, size + 4), Parent = parent })
+	UI.hlist(f, 3)
+	local ic = Sprite.new("Icon/" .. kind)
+	ic.Size = UDim2.fromOffset(size + 3, size + 3)
+	ic.LayoutOrder = 1
+	ic.Parent = f
+	UI.text({ Text = UI.fmt(n), TextSize = size, TextColor3 = if kind == "gem" then UI.C.gem else UI.C.gold, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, size + 4), LayoutOrder = 2, Parent = f })
+	if props then
+		for k, v in props do
+			(f :: any)[k] = v
+		end
+	end
+	return f
+end
+
+-- 右上の小さな札（所持・装備中・×3 など）
+function UI.badge(parent: Instance, txt: string, col: Color3?, left: boolean?)
+	local b = UI.text({ Text = txt, TextSize = 9, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 14), BackgroundTransparency = 0, BackgroundColor3 = col or UI.C.ok, ZIndex = 5, Parent = parent })
+	b.AnchorPoint = if left then Vector2.new(0, 0) else Vector2.new(1, 0)
+	b.Position = if left then UDim2.fromOffset(5, 5) else UDim2.new(1, -5, 0, 5)
+	UI.corner(b, 7)
+	UI.pad(b, 5, 0)
+	return b
+end
+
+-- ボタン。o = { text, kind = "gold"|"sub"|"green"|"red", dis, price = {"coin", n}, ts }
+local BK = {
+	gold = { Color3.fromRGB(255, 226, 122), Color3.fromRGB(240, 168, 40), Color3.fromRGB(74, 42, 8) },
+	sub = { Color3.fromRGB(110, 94, 184), Color3.fromRGB(74, 62, 138), nil },
+	green = { Color3.fromRGB(120, 220, 110), Color3.fromRGB(60, 168, 70), nil },
+	red = { Color3.fromRGB(255, 110, 100), Color3.fromRGB(200, 50, 60), nil },
+	gray = { Color3.fromRGB(70, 64, 96), Color3.fromRGB(52, 46, 76), nil },
+}
+function UI.btn(parent: Instance, o, onClick): TextButton
+	local k = BK[if o.dis then "gray" else (o.kind or "gold")]
+	local b = Instance.new("TextButton")
+	b.Text = ""
+	b.AutoButtonColor = not o.dis
+	b.BorderSizePixel = 0
+	b.BackgroundColor3 = Color3.new(1, 1, 1)
+	b.Size = o.size or UDim2.new(1, 0, 0, 34)
+	if o.pos then
+		b.Position = o.pos
+	end
+	if o.anchor then
+		b.AnchorPoint = o.anchor
+	end
+	b.LayoutOrder = o.order or 0
+	b.Parent = parent
+	UI.grad(b, k[1], k[2])
+	UI.corner(b, 8)
+	UI.stroke(b, Color3.new(0, 0, 0), 1, 0.45)
+	UI.hlist(b, 6, true)
+	local tc = if o.dis then UI.C.mute else (k[3] or UI.C.text)
+	local t = UI.text({ Text = o.text or "", TextSize = o.ts or 14, TextColor3 = tc, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.new(0, 0, 1, 0), LayoutOrder = 1, Parent = b })
+	if k[3] and not o.dis then
+		UI.noStroke(t)
+	end
+	if o.price then
+		local pf = UI.price(b, o.price[1], o.price[2], (o.ts or 14) - 1)
+		pf.LayoutOrder = 2
+		if k[3] and not o.dis then
+			for _, c in pf:GetChildren() do
+				if c:IsA("TextLabel") then
+					c.TextColor3 = k[3]
+					UI.noStroke(c)
+				end
+			end
+		end
+	end
+	if onClick and not o.dis then
+		b.Activated:Connect(function()
+			UI.pop(b)
+			onClick()
+		end)
+	end
+	return b
+end
+
+-- カード。o = { order, art = function(frame), artH, name, nameCol, foot = "文字" | {"coin", n}, badge, bcol, rc, tl, on, dim }
+function UI.card(parent: Instance, o, onClick): TextButton
+	local c = Instance.new("TextButton")
+	c.Text = ""
+	c.AutoButtonColor = false
+	c.BorderSizePixel = 0
+	c.BackgroundColor3 = Color3.new(1, 1, 1)
+	c.LayoutOrder = o.order or 0
+	c.Parent = parent
+	UI.grad(c, if o.on then UI.C.cardOn else UI.C.card, if o.on then UI.C.cardOn2 else UI.C.card2)
+	UI.corner(c, 9)
+	UI.stroke(c, if o.on then UI.C.on else UI.C.edge, if o.on then 2 else 1, if o.on then 0 else 0.55)
+	if o.rc then
+		local rb = UI.frame({ BackgroundColor3 = o.rc, Size = UDim2.new(1, -16, 0, 3), Position = UDim2.fromOffset(8, 4), Parent = c })
+		UI.corner(rb, 2)
+	end
+	local artH = o.artH or 48
+	local art = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, artH), Position = UDim2.fromOffset(0, 9), Parent = c })
+	if o.art then
+		o.art(art)
+	end
+	if o.dim then
+		art.BackgroundTransparency = 1
+		for _, d in art:GetDescendants() do
+			if d:IsA("ImageLabel") then
+				d.ImageColor3 = Color3.new(0, 0, 0)
+				d.ImageTransparency = 0.45
+			end
+		end
+	end
+	local y = 9 + artH + 2
+	if o.name then
+		UI.text({ Text = o.name, TextSize = 11, TextColor3 = o.nameCol or UI.C.text, Size = UDim2.new(1, -6, 0, 14), Position = UDim2.fromOffset(3, y), TextTruncate = Enum.TextTruncate.AtEnd, Parent = c })
+		y += 15
+	end
+	if o.foot then
+		if type(o.foot) == "table" then
+			UI.price(c, o.foot[1], o.foot[2], 11, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, y) })
+		else
+			UI.text({ Text = o.foot, TextSize = 10, TextColor3 = UI.C.lav, Size = UDim2.new(1, -6, 0, 14), Position = UDim2.fromOffset(3, y), TextTruncate = Enum.TextTruncate.AtEnd, RichText = true, Parent = c })
+		end
+	end
+	if o.tl then
+		UI.text({ Text = o.tl, TextSize = 9, TextColor3 = UI.C.on, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 12), Position = UDim2.fromOffset(6, 8), ZIndex = 4, Parent = c })
+	end
+	if o.badge and o.badge ~= "" then
+		UI.badge(c, o.badge, o.bcol)
+	end
+	if onClick then
+		c.Activated:Connect(onClick)
+	end
+	return c
+end
+
+-- タブ。list = { {key, 表示} }
+function UI.tabs(parent: Instance, list, cur, onPick, y: number?)
+	local f = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 26), Position = UDim2.fromOffset(0, y or 0), Parent = parent })
+	UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.9, Size = UDim2.new(1, 0, 0, 1), Position = UDim2.new(0, 0, 1, -1), Parent = f })
+	local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = f })
+	UI.hlist(row, 2)
+	for i, t in list do
+		local on = t[1] == cur
+		local b = Instance.new("TextButton")
+		b.BackgroundTransparency = 1
+		b.Text = t[2]
+		b.Font = UI.FONT
+		b.TextSize = 13
+		b.TextColor3 = if on then UI.C.on else UI.C.mute
+		b.AutomaticSize = Enum.AutomaticSize.X
+		b.Size = UDim2.new(0, 0, 1, 0)
+		b.LayoutOrder = i
+		b.Parent = row
+		UI.pad(b, 10, 0)
+		if on then
+			UI.frame({ BackgroundColor3 = UI.C.on, Size = UDim2.new(1, 0, 0, 2), Position = UDim2.new(0, 0, 1, -2), Parent = b })
+		end
+		b.Activated:Connect(function()
+			onPick(t[1])
+		end)
+	end
+	return f
+end
+
+-- 切りかえスイッチ。list = { {key, 表示, 小さい字} }。cols を指定すると段に分ける
+function UI.seg(parent: Instance, list, cur, onPick, cols: number?, order: number?)
+	cols = cols or #list
+	local rows = math.ceil(#list / cols)
+	local small = false
+	for _, t in list do
+		if t[3] then
+			small = true
+		end
+	end
+	local rh = if small then 30 else 22
+	local f = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.35, Size = UDim2.new(1, 0, 0, rows * rh + (rows - 1) * 2 + 4), LayoutOrder = order or 0, Parent = parent })
+	UI.corner(f, 8)
+	UI.stroke(f, Color3.new(1, 1, 1), 1, 0.92)
+	UI.pad(f, 2)
+	local g = Instance.new("UIGridLayout")
+	g.CellPadding = UDim2.fromOffset(2, 2)
+	g.CellSize = UDim2.new(1 / cols, -math.ceil(2 * (cols - 1) / cols) - 1, 0, rh)
+	g.SortOrder = Enum.SortOrder.LayoutOrder
+	g.Parent = f
+	for i, t in list do
+		local on = t[1] == cur
+		local b = Instance.new("TextButton")
+		b.BorderSizePixel = 0
+		b.AutoButtonColor = false
+		b.Font = UI.FONT
+		b.TextSize = 12
+		b.RichText = true
+		b.Text = t[2] .. (if t[3] then "\n<font size=\"9\">" .. t[3] .. "</font>" else "")
+		b.TextColor3 = if on then Color3.fromRGB(74, 42, 8) else UI.C.lav
+		b.BackgroundTransparency = if on then 0 else 1
+		b.BackgroundColor3 = Color3.new(1, 1, 1)
+		b.LayoutOrder = i
+		b.Parent = f
+		UI.corner(b, 6)
+		if on then
+			UI.grad(b, BK.gold[1], BK.gold[2])
+		end
+		b.Activated:Connect(function()
+			onPick(t[1])
+		end)
+	end
+	return f
+end
+
+-- 小さな見出し
+function UI.lhd(parent: Instance, txt: string, y: number?, order: number?)
+	return UI.text({ Text = txt, TextSize = 11, TextColor3 = UI.C.mute, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, y or 0), LayoutOrder = order or 0, Parent = parent })
+end
+
+-- 色つきの小さな札（クラス名・属性など）
+function UI.chip(parent: Instance, txt: string, col: Color3, order: number?)
+	local t = UI.text({ Text = txt, TextSize = 10, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 16), BackgroundTransparency = 0.55, BackgroundColor3 = col, LayoutOrder = order or 0, Parent = parent })
+	UI.corner(t, 8)
+	UI.pad(t, 7, 0)
+	return t
 end
 
 return UI

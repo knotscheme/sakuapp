@@ -32,14 +32,16 @@ end
 P.avKey = avKey
 
 -- 窓を開く。draw はプロフィールが変わるたびに呼び直す
+local BW, BH = 600, 300
 local function open(name: string, title: string, w: number, h: number, draw: (body: Frame) -> ())
-	local _, body = ctx.open(title, w, h, function()
+	local _, body, bw, bh = ctx.open(title, w, h, function()
 		if P.current == name then
 			P.current = nil
 			redraw = nil
 		end
 	end)
 	P.current = name
+	BW, BH = bw, bh
 	redraw = function()
 		for _, c in body:GetChildren() do
 			c:Destroy()
@@ -65,62 +67,228 @@ local function T(parent: Instance, text: string, size: number?, col: Color3?, pr
 	return t
 end
 
--- モンスターの小さな箱
-local function monCell(parent: Instance, m, sel: boolean, onClick, order: number?, extra: string?)
-	local v = Monsters[m.id] or { n = m.id, r = "Common" }
-	local c = UI.cell({ LayoutOrder = order or 0, Parent = parent }, onClick)
-	UI.stroke(c, UI.RARITY[v.r or "Common"] or Color3.new(1, 1, 1), 1.5, 0.3)
-	UI.select(c, sel)
-	local img = Sprite.new("Mon/" .. m.id, false, m.shiny)
-	img.Size = UDim2.fromOffset(44, 44)
-	img.AnchorPoint = Vector2.new(0.5, 0)
-	img.Position = UDim2.new(0.5, 0, 0, 2)
-	img.Parent = c
-	UI.text({ Text = v.n, TextSize = 10, TextWrapped = true, Size = UDim2.new(1, -4, 0, 22), Position = UDim2.fromOffset(2, 46), Parent = c })
-	UI.text({ Text = "Lv" .. (m.lv or 1) .. " ★" .. (m.rank or 1) .. (if m.shiny then " ✨" else ""), TextSize = 10, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 12), Position = UDim2.fromOffset(0, 68), Parent = c })
-	if extra then
-		UI.text({ Text = extra, TextSize = 10, TextColor3 = UI.C.sub, Size = UDim2.new(1, 0, 0, 12), Position = UDim2.fromOffset(0, 80), Parent = c })
-	end
-	return c
+--------------------------------------------------------------------------------
+-- 窓の型（試作と同じ）：左＝一覧、右＝くわしく見る板。窓の中の大きさ（UI単位）は BW, BH
+local function rgb(c: Color3, k: number): Color3
+	return c:Lerp(Color3.new(0, 0, 0), k)
 end
-P.monCell = monCell
+
+-- 絵を真ん中に置く
+local function artSprite(name: string, sz: number, shiny: boolean?, black: boolean?)
+	return function(f: Frame)
+		local img = Sprite.new(name, false, shiny)
+		img.Size = UDim2.fromOffset(sz, sz)
+		img.AnchorPoint = Vector2.new(0.5, 0.5)
+		img.Position = UDim2.fromScale(0.5, 0.5)
+		if black then
+			img.ImageColor3 = Color3.new(0, 0, 0)
+			img.ImageTransparency = 0.45
+		end
+		img.Parent = f
+		return img
+	end
+end
+
+-- 主人公の絵をパーツの重ねで作る（試着の候補を何枚出しても絵が増えすぎない）。crop=true で顔のアップ
+local function avLayers(parent: Instance, key: string, size: number, crop: boolean?)
+	local f = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(size, size), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Parent = parent })
+	for i, n in Sprite.avatarLayers(key) do
+		local l = Sprite.new(n)
+		l.Size = UDim2.fromScale(1, 1)
+		l.ZIndex = 1 + i
+		if crop then
+			l.ImageRectOffset = Vector2.new(33, 26)
+			l.ImageRectSize = Vector2.new(56, 56)
+		end
+		l.Parent = f
+	end
+	return f
+end
+local function artAv(key: string, size: number, crop: boolean?)
+	return function(f: Frame)
+		avLayers(f, key, size, crop)
+	end
+end
+
+-- 左右に分ける。rw＝右の板の幅
+local function mdL(body: Frame, rw: number): (Frame, Frame, number, number)
+	rw = math.min(rw, math.floor(BW * 0.44))
+	local L = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -rw - 12, 1, 0), Parent = body })
+	local R = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(0, rw, 1, 0), Position = UDim2.new(1, -rw, 0, 0), Parent = body })
+	UI.grad(R, UI.C.det, UI.C.det2)
+	UI.corner(R, 10)
+	UI.stroke(R, UI.C.edge, 1, 0.6)
+	UI.pad(R, 10)
+	return L, R, BW - rw - 12, rw - 20
+end
+
+-- カードを並べるスクロール。y＝上からの位置、lw＝左の幅
+local function cardScroll(L: Frame, y: number, lw: number, minW: number, cellH: number, bottom: number?): ScrollingFrame
+	local sf = UI.scroll(L, UDim2.new(1, 0, 1, -y - (bottom or 0)), UDim2.fromOffset(0, y))
+	local w = lw - 10
+	local cols = math.max(1, math.floor((w + 8) / (minW + 8)))
+	UI.grid(sf, cols, cellH, 8)
+	return sf
+end
+
+-- 右の板の中身。o = { hero = function(frame), heroH, glow, title, titleCol, small, chips = {{文字, 色}}, desc, kv = {{名前, 値 | {"coin", n}, 色}}, note, cta = { {ボタン}, ... } }
+local function detail(R: Frame, o)
+	local ctaH = 0
+	if o.cta and #o.cta > 0 then
+		ctaH = #o.cta * 34 + (#o.cta - 1) * 6
+		local cf = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, ctaH), Parent = R })
+		UI.vlist(cf, 6)
+		for i, b in o.cta do
+			b.order = i
+			UI.btn(cf, b, b.fn)
+		end
+		ctaH += 8
+	end
+	local sf = UI.scroll(R, UDim2.new(1, 0, 1, -ctaH))
+	sf.ScrollBarThickness = 3
+	local pd = sf:FindFirstChildOfClass("UIPadding")
+	if pd then
+		pd.PaddingRight = UDim.new(0, 2)
+	end
+	UI.vlist(sf, 4)
+	local n = 0
+	local function nx()
+		n += 1
+		return n
+	end
+	if o.hero then
+		local h = UI.frame({ BackgroundColor3 = o.glow or UI.C.edge, BackgroundTransparency = 0.78, Size = UDim2.new(1, 0, 0, o.heroH or 110), LayoutOrder = nx(), Parent = sf })
+		UI.corner(h, 8)
+		local gg = Instance.new("UIGradient")
+		gg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 0.9) })
+		gg.Rotation = 90
+		gg.Parent = h
+		o.hero(h)
+	end
+	if o.title then
+		local t = UI.text({ Text = o.title .. (if o.small then "  <font size=\"11\" color=\"#a99cc8\">" .. o.small .. "</font>" else ""), RichText = true, TextSize = 16, TextColor3 = o.titleCol or UI.C.text, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, 20), LayoutOrder = nx(), Parent = sf })
+		t.TextTruncate = Enum.TextTruncate.None
+	end
+	if o.chips and #o.chips > 0 then
+		local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 18), LayoutOrder = nx(), Parent = sf })
+		UI.hlist(row, 5)
+		for i, c in o.chips do
+			UI.chip(row, c[1], c[2], i)
+		end
+	end
+	if o.desc and o.desc ~= "" then
+		UI.text({ Text = o.desc, TextSize = 11, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, 14), LayoutOrder = nx(), Parent = sf })
+	end
+	if o.kv and #o.kv > 0 then
+		local box = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.5, Size = UDim2.new(1, 0, 0, #o.kv * 22 + 4), LayoutOrder = nx(), Parent = sf })
+		UI.corner(box, 8)
+		for i, kv in o.kv do
+			local y = 2 + (i - 1) * 22
+			if i > 1 then
+				UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.93, Size = UDim2.new(1, -16, 0, 1), Position = UDim2.fromOffset(8, y), Parent = box })
+			end
+			UI.text({ Text = kv[1], TextSize = 11, TextColor3 = UI.C.mute, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(0.5, -8, 0, 22), Position = UDim2.fromOffset(8, y), Parent = box })
+			if type(kv[2]) == "table" then
+				UI.price(box, kv[2][1], kv[2][2], 12, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, y + 3) })
+			else
+				UI.text({ Text = kv[2], RichText = true, TextSize = 12, TextColor3 = kv[3] or UI.C.text, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.new(0.6, -8, 0, 22), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, y), Parent = box })
+			end
+		end
+	end
+	if o.note and o.note ~= "" then
+		local nb = UI.text({ Text = o.note, RichText = true, TextSize = 11, TextColor3 = Color3.fromRGB(255, 229, 138), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 0.82, BackgroundColor3 = UI.C.on, Size = UDim2.new(1, 0, 0, 20), LayoutOrder = nx(), Parent = sf })
+		UI.corner(nb, 8)
+		UI.pad(nb, 8, 6)
+	end
+	return sf, nx
+end
+
+local function emptyNote(parent: Instance, txt: string)
+	return UI.text({ Text = txt, TextSize = 12, TextColor3 = UI.C.mute, TextWrapped = true, Size = UDim2.new(1, -20, 0, 60), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Parent = parent })
+end
+
+-- モンスターのカード
+local function monCard(parent: Instance, m, on: boolean, onClick, order: number?, badge: string?, bcol: Color3?)
+	local v = Monsters[m.id] or { n = m.id, r = "Common", el = "Grass" }
+	local el = G.EL[v.el] or G.EL.Grass
+	local rr = G.RAR[v.r or "Common"] or G.RAR.Common
+	return UI.card(parent, {
+		order = order,
+		art = artSprite("Mon/" .. m.id, 48, m.shiny),
+		artH = 48,
+		name = v.n,
+		foot = "<font color=\"" .. el.c .. "\">" .. el.n .. "</font> Lv." .. (m.lv or 1),
+		rc = hex(rr.c),
+		tl = string.rep("★", m.rank or 1),
+		on = on,
+		badge = badge or (if m.shiny then "色違い" else nil),
+		bcol = if badge then bcol else Color3.fromRGB(200, 90, 200),
+	}, onClick)
+end
+P.monCell = function(parent, m, sel, onClick, order)
+	return monCard(parent, m, sel, onClick, order)
+end
 
 local function bottomRow(body: Frame, h: number?): Frame
-	local r = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, h or 44), Parent = body })
-	local l = Instance.new("UIListLayout")
-	l.FillDirection = Enum.FillDirection.Horizontal
-	l.Padding = UDim.new(0, 8)
-	l.VerticalAlignment = Enum.VerticalAlignment.Center
-	l.SortOrder = Enum.SortOrder.LayoutOrder
-	l.Parent = r
+	local r = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, h or 40), Parent = body })
+	UI.hlist(r, 8)
 	return r
 end
 
+local function townLead(d): number
+	local lead, rest = nil, 0
+	for i, u in d.party do
+		for _, m in d.mons do
+			if m.uid == u then
+				local a = F.mAtk(m, d.cls, d.weapon, d.up.atk)
+				if i == 1 then
+					lead = a
+				else
+					rest += a
+				end
+			end
+		end
+	end
+	return math.floor((lead or 0) + 0.2 * rest + 0.5)
+end
+
 --------------------------------------------------------------------------------
--- アップグレード
+-- アップグレード：1行に「絵・名前・今 → 次・目盛り・値段ボタン」
 local UPG = {
-	{ "atk", "モンスター強化", "全モンスターの攻撃 +3% / Lv", function(l) return math.floor(200 * l ^ 1.5 + 0.5) end, 10 },
-	{ "idle", "放置効率", "放置上限 +1時間・獲得 +10%", function(l) return math.floor(300 * l ^ 1.6 + 0.5) end, 10 },
-	{ "slot", "モンスター編成枠", "3 → 4 → 5 枠", function(l) return if l == 3 then 1000 else 3000 end, 5 },
-	{ "box", "モンスターBOX", "+10 体", function(l) return 200 + (l - 30) * 20 end, 150 },
+	{ "atk", "モンスター強化", "sword", "連れているモンスター全員の攻撃力が上がる", function(l) return "攻撃 +" .. 3 * (l - 1) .. "%" end, function(l) return "+" .. 3 * l .. "%" end, function(l) return math.floor(200 * l ^ 1.5 + 0.5) end, 10, 1, 1 },
+	{ "idle", "放置効率", "swirl", "街にいない間にたまるコインが増える", function(l) return "上限 " .. 1 + l .. "時間・+" .. 10 * (l - 1) .. "%" end, function(l) return 2 + l .. "時間・+" .. 10 * l .. "%" end, function(l) return math.floor(300 * l ^ 1.6 + 0.5) end, 10, 1, 1 },
+	{ "slot", "モンスター編成枠", "paw", "一緒に連れていけるモンスターの数", function(l) return l .. "枠" end, function(l) return l + 1 .. "枠" end, function(l) return if l == 3 then 1000 else 3000 end, 5, 3, 1 },
+	{ "box", "モンスターBOX", "bag", "持っておけるモンスターの数", function(l) return l .. "体" end, function(l) return l + 10 .. "体" end, function(l) return 200 + (l - 30) * 20 end, 150, 30, 10 },
 }
 function P.upgrade()
-	open("upgrade", "アップグレード", 620, 330, function(body)
+	open("upgrade", "アップグレード", 600, 4 * 62 + 3 * 6, function(body)
 		local d = ctx.prof()
-		local sf = UI.scroll(body, UDim2.fromScale(1, 1))
-		UI.grid(sf, 2, 120)
+		UI.vlist(body, 6)
 		for i, u in UPG do
-			local k, n, desc, cost, max = u[1], u[2], u[3], u[4], u[5]
+			local k, n, ic, desc, now, nxt, cost, max, min, step = table.unpack(u)
 			local lv = d.up[k]
 			local done = lv >= max
-			local c = UI.cell({ LayoutOrder = i, Parent = sf })
-			local lvt = if k == "slot" then lv .. "枠" elseif k == "box" then lv .. "体" else "Lv." .. lv
-			T(c, n .. "  " .. lvt, 17, nil, { Position = UDim2.fromOffset(4, 8), TextXAlignment = Enum.TextXAlignment.Left })
-			T(c, desc, 12, UI.C.sub, { Position = UDim2.fromOffset(4, 34), TextXAlignment = Enum.TextXAlignment.Left })
-			UI.button({ Text = if done then "最大" else "強化 " .. fmt(cost(lv)), TextSize = 15, Size = UDim2.fromOffset(150, 38), Position = UDim2.fromOffset(10, 70), BackgroundColor3 = if done then UI.C.panel else UI.C.green, Parent = c }, function()
-				if not done then
-					ctx.act("upgrade", k)
-				end
+			local c = cost(lv)
+			local row = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, 0, 0, 62), LayoutOrder = i, Parent = body })
+			UI.grad(row, UI.C.card, UI.C.card2, 0)
+			UI.corner(row, 10)
+			UI.stroke(row, UI.C.edge, 1, 0.6)
+			local well = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.4, Size = UDim2.fromOffset(46, 46), Position = UDim2.fromOffset(8, 8), Parent = row })
+			UI.corner(well, 8)
+			artSprite("Icon/" .. ic, 36)(well)
+			local mid = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -200, 1, 0), Position = UDim2.fromOffset(64, 0), Parent = row })
+			UI.text({ Text = n .. (if k == "slot" or k == "box" then "" else "  <font color=\"#ffcf4a\" size=\"11\">Lv." .. lv .. "</font>"), RichText = true, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 5), Parent = mid })
+			UI.text({ Text = desc, TextSize = 10, TextColor3 = UI.C.mute, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, 0, 0, 13), Position = UDim2.fromOffset(0, 23), Parent = mid })
+			UI.text({ Text = now(lv) .. (if done then "" else "  →  <font color=\"#ffcf4a\">" .. nxt(lv) .. "</font>"), RichText = true, TextSize = 12, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 37), Parent = mid })
+			local tot = (max - min) / step
+			local np = math.min(tot, 12)
+			local lit = math.floor((lv - min) / step / tot * np + 0.5)
+			for j = 1, np do
+				local pip = UI.frame({ BackgroundColor3 = if j <= lit then UI.C.on else UI.C.well, BackgroundTransparency = if j <= lit then 0 else 0.3, Size = UDim2.fromOffset(10, 3), Position = UDim2.fromOffset((j - 1) * 12, 54), Parent = mid })
+				UI.corner(pip, 2)
+			end
+			UI.btn(row, { text = if done then "最大" else "強化", price = if done then nil else { "coin", c }, dis = done or d.coins < c, size = UDim2.fromOffset(120, 36), anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -10, 0.5, 0) }, function()
+				ctx.act("upgrade", k)
 			end)
 		end
 	end)
@@ -129,101 +297,149 @@ end
 --------------------------------------------------------------------------------
 -- 餌のショップ・バッグ
 local BAIT_ORDER = { "normal", "good", "super", "Fire", "Water", "Grass", "Light", "Dark" }
+local BOOK_ORDER = { "novice", "beast", "wind", "star", "fire", "water", "grass", "light", "dark", "sage" }
+local baitSel = "normal"
 function P.bait()
-	open("bait", "餌のショップ", 760, 400, function(body)
+	open("bait", "餌のショップ", 740, 330, function(body)
 		local d = ctx.prof()
-		local sf = UI.scroll(body, UDim2.fromScale(1, 1))
-		UI.grid(sf, 4, 176)
+		local L, R, lw = mdL(body, 240)
+		UI.lhd(L, "バトル中に使える餌。6秒に1回まで投げられます")
+		local sf = cardScroll(L, 20, lw, 100, 100)
 		for i, k in BAIT_ORDER do
 			local v = G.BAITS[k]
-			local c = UI.cell({ LayoutOrder = i, Parent = sf })
-			local ic = Sprite.new("Icon/bait_" .. k)
-			ic.Size = UDim2.fromOffset(40, 40)
-			ic.AnchorPoint = Vector2.new(0.5, 0)
-			ic.Position = UDim2.new(0.5, 0, 0, 4)
-			ic.Parent = c
-			T(c, v.n, 13, nil, { Position = UDim2.fromOffset(4, 46) })
-			T(c, v.d, 10, UI.C.sub, { Position = UDim2.fromOffset(4, 66), Size = UDim2.new(1, -8, 0, 40) })
-			T(c, "所持 " .. (d.baits[k] or 0), 12, UI.C.gold, { Position = UDim2.fromOffset(4, 108) })
-			UI.button({ Text = "1個 " .. v.price, TextSize = 12, Size = UDim2.new(0.5, -6, 0, 32), Position = UDim2.new(0, 4, 0, 136), Parent = c }, function()
-				ctx.act("buyBait", k, 1)
-			end)
-			UI.button({ Text = "10個 " .. v.price * 10, TextSize = 12, Size = UDim2.new(0.5, -6, 0, 32), Position = UDim2.new(0.5, 2, 0, 136), Parent = c }, function()
-				ctx.act("buyBait", k, 10)
+			local cnt = d.baits[k] or 0
+			UI.card(sf, { order = i, art = artSprite("Icon/bait_" .. k, 40), artH = 44, name = v.n, foot = { "coin", v.price }, badge = "×" .. cnt, bcol = if cnt > 0 then UI.C.ok else UI.C.dim, on = baitSel == k }, function()
+				baitSel = k
+				P.refresh()
 			end)
 		end
+		local v = G.BAITS[baitSel]
+		detail(R, {
+			hero = artSprite("Icon/bait_" .. baitSel, 72),
+			heroH = 96,
+			title = v.n,
+			desc = v.d,
+			kv = { { "持っている数", (d.baits[baitSel] or 0) .. "個" }, { "1個の値段", { "coin", v.price } } },
+			cta = {
+				{ text = "1個買う", kind = "sub", price = { "coin", v.price }, dis = d.coins < v.price, fn = function() ctx.act("buyBait", baitSel, 1) end },
+				{ text = "10個買う", price = { "coin", v.price * 10 }, dis = d.coins < v.price * 10, fn = function() ctx.act("buyBait", baitSel, 10) end },
+			},
+		})
 	end)
 end
 
+local bagTab, bagSel = "bait", nil
 function P.bag()
-	open("bag", "バッグ", 640, 300, function(body)
+	open("bag", "バッグ", 700, 320, function(body)
 		local d = ctx.prof()
-		T(body, "餌（バトル中に下のボタンで使えます）", 13, UI.C.sub, { TextXAlignment = Enum.TextXAlignment.Left })
-		local sf = UI.scroll(body, UDim2.new(1, 0, 1, -24), UDim2.fromOffset(0, 24))
-		UI.grid(sf, 4, 96)
-		for i, k in BAIT_ORDER do
-			local v = G.BAITS[k]
-			local c = UI.cell({ LayoutOrder = i, Parent = sf })
-			local ic = Sprite.new("Icon/bait_" .. k)
-			ic.Size = UDim2.fromOffset(40, 40)
-			ic.AnchorPoint = Vector2.new(0.5, 0)
-			ic.Position = UDim2.new(0.5, 0, 0, 4)
-			ic.Parent = c
-			T(c, v.n, 12, nil, { Position = UDim2.fromOffset(4, 46) })
-			T(c, "×" .. (d.baits[k] or 0), 16, UI.C.gold, { Position = UDim2.fromOffset(4, 66) })
+		local L, R, lw = mdL(body, 230)
+		UI.tabs(L, { { "bait", "餌" }, { "book", "魔導書" }, { "egg", "たまご" } }, bagTab, function(k)
+			bagTab = k
+			bagSel = nil
+			P.refresh()
+		end)
+		local items = {}
+		if bagTab == "bait" then
+			for _, k in BAIT_ORDER do
+				local v = G.BAITS[k]
+				table.insert(items, { k = k, art = artSprite("Icon/bait_" .. k, 40), big = artSprite("Icon/bait_" .. k, 72), n = v.n, c = d.baits[k] or 0, d = v.d })
+			end
+		elseif bagTab == "book" then
+			for _, k in BOOK_ORDER do
+				local v = G.BOOKS[k]
+				if d.ownBook[k] then
+					table.insert(items, { k = k, art = artSprite("Icon/book_" .. k, 40), big = artSprite("Icon/book_" .. k, 72), n = v.n, c = if d.weapon == k then "装備中" else "", d = v.d })
+				end
+			end
+		else
+			local cnt = {}
+			for _, e in d.eggs do
+				cnt[e.r] = (cnt[e.r] or 0) + 1
+			end
+			for r, def in Eggs.def do
+				if cnt[r] then
+					table.insert(items, { k = r, art = artSprite("Misc/egg_" .. r, 38), big = artSprite("Misc/egg_" .. r, 64), n = def.n, c = cnt[r], d = "孵化 " .. UI.fmtTime(def.t) .. "。街の「たまご」で孵化器に入れて孵します", t = def.t })
+				end
+			end
+			table.sort(items, function(a, b)
+				return a.t < b.t
+			end)
+		end
+		if not bagSel and #items > 0 then
+			bagSel = items[1].k
+		end
+		local sf = cardScroll(L, 32, lw, 96, 96)
+		local it = nil
+		for i, x in items do
+			local num = type(x.c) == "number"
+			UI.card(sf, { order = i, art = x.art, artH = 44, name = x.n, badge = if num then "×" .. x.c else x.c, bcol = if num then (if x.c > 0 then UI.C.ok else UI.C.dim) else UI.C.eq, on = bagSel == x.k }, function()
+				bagSel = x.k
+				P.refresh()
+			end)
+			if x.k == bagSel then
+				it = x
+			end
+		end
+		if #items == 0 then
+			emptyNote(L, "まだ何もありません")
+		end
+		if it then
+			detail(R, { hero = it.big, heroH = 96, title = it.n, desc = it.d, kv = if type(it.c) == "number" then { { "持っている数", tostring(it.c) } } else {} })
+		else
+			emptyNote(R, "アイテムをえらんでください")
 		end
 	end)
 end
 
 --------------------------------------------------------------------------------
 -- 魔導書ショップ
-local BOOK_ORDER = { "novice", "beast", "wind", "star", "fire", "water", "grass", "light", "dark", "sage" }
+local bookSel = nil
 function P.equip()
-	open("equip", "魔導書ショップ", 760, 400, function(body)
+	open("equip", "魔導書ショップ", 740, 330, function(body)
 		local d = ctx.prof()
-		local left = UI.cell({ Size = UDim2.new(0, 170, 1, 0), Parent = body })
-		local av = Instance.new("ImageLabel")
-		av.BackgroundTransparency = 1
-		av.Size = UDim2.fromOffset(128, 128)
-		av.AnchorPoint = Vector2.new(0.5, 0)
-		av.Position = UDim2.new(0.5, 0, 0, 0)
-		av.Parent = left
-		Sprite.applyAvatar(av, avKey(d.av, d.weapon))
-		T(left, "テイマーは攻撃しません。魔導書で連れているモンスターを強化します。", 11, UI.C.sub, { Position = UDim2.fromOffset(4, 128), Size = UDim2.new(1, -8, 0, 60) })
+		bookSel = bookSel or d.weapon
+		local L, R, lw = mdL(body, 250)
+		UI.lhd(L, "テイマーは戦わず、魔導書で連れているモンスターを強くします")
+		local sf = cardScroll(L, 20, lw, 100, 100)
+		for i, k in BOOK_ORDER do
+			local v = G.BOOKS[k]
+			local own, eq = d.ownBook[k], d.weapon == k
+			UI.card(sf, { order = i, art = artSprite("Icon/book_" .. k, 40), artH = 44, name = v.n, nameCol = hex(v.c):Lerp(Color3.new(1, 1, 1), 0.45), foot = if own then nil else { "coin", v.price }, badge = if eq then "装備中" elseif own then "所持" else nil, bcol = if eq then UI.C.eq else UI.C.ok, on = bookSel == k }, function()
+				bookSel = k
+				P.refresh()
+			end)
+		end
+		local k = bookSel
+		local v = G.BOOKS[k]
+		local own, eq = d.ownBook[k], d.weapon == k
 		local lead
 		for _, m in d.mons do
 			if m.uid == d.party[1] then
 				lead = m
 			end
 		end
+		local kv = {}
 		if lead then
-			T(left, (Monsters[lead.id] and Monsters[lead.id].n or "") .. "\n攻撃 " .. fmt(F.mAtk(lead, d.cls, d.weapon, d.up.atk)), 13, UI.C.gold, { Position = UDim2.fromOffset(4, 192), Size = UDim2.new(1, -8, 0, 40) })
+			local a0 = F.mAtk(lead, d.cls, d.weapon, d.up.atk)
+			local a1 = F.mAtk(lead, d.cls, k, d.up.atk)
+			local col = if a1 > a0 then "#7ae06a" elseif a1 < a0 then "#ff7a7a" else "#ffffff"
+			table.insert(kv, { "リーダー", Monsters[lead.id] and Monsters[lead.id].n or "" })
+			table.insert(kv, { "攻撃力", fmt(a0) .. "  →  <font color=\"" .. col .. "\">" .. fmt(a1) .. "</font>" })
 		end
-		local sf = UI.scroll(body, UDim2.new(1, -180, 1, 0), UDim2.fromOffset(180, 0))
-		UI.grid(sf, 3, 150)
-		for i, k in BOOK_ORDER do
-			local v = G.BOOKS[k]
-			local own, eq = d.ownBook[k], d.weapon == k
-			local c = UI.cell({ LayoutOrder = i, Parent = sf })
-			UI.select(c, eq)
-			local ic = Sprite.new("Icon/book_" .. k)
-			ic.Size = UDim2.fromOffset(36, 36)
-			ic.AnchorPoint = Vector2.new(0.5, 0)
-			ic.Position = UDim2.new(0.5, 0, 0, 4)
-			ic.Parent = c
-			T(c, v.n, 13, hex(v.c):Lerp(Color3.new(1, 1, 1), 0.4), { Position = UDim2.fromOffset(4, 42) })
-			T(c, v.d, 10, UI.C.sub, { Position = UDim2.fromOffset(4, 62), Size = UDim2.new(1, -8, 0, 40) })
-			UI.button({ Text = if eq then "装備中" elseif own then "持つ" else "購入 " .. fmt(v.price), TextSize = 13, Size = UDim2.new(1, -16, 0, 32), Position = UDim2.fromOffset(8, 108), BackgroundColor3 = if eq then UI.C.panel else UI.C.blue, Parent = c }, function()
-				if not eq then
-					ctx.act("book", k)
-				end
-			end)
-		end
+		detail(R, {
+			hero = artSprite("Icon/book_" .. k, 72),
+			heroH = 96,
+			glow = hex(v.c),
+			title = v.n,
+			desc = v.d,
+			kv = kv,
+			cta = { if eq then { text = "装備中", dis = true } elseif own then { text = "装備する", kind = "sub", fn = function() ctx.act("book", k) end } else { text = "購入して装備", price = { "coin", v.price }, dis = d.coins < v.price, fn = function() ctx.act("book", k) end } },
+		})
 	end)
 end
 
 --------------------------------------------------------------------------------
--- 着せかえ（服屋・美容院・整形外科）：左に試着の絵、右でえらぶ
+-- 着せかえ（服屋・美容院・整形外科）：左に試着ステージ、右にタブとカード
 local function keysSorted(t, priceKey: boolean?)
 	local o = {}
 	for k in t do
@@ -245,38 +461,6 @@ local function keysSorted(t, priceKey: boolean?)
 	return o
 end
 
-local function dressRoom(name: string, title: string, build)
-	local cfg = nil
-	open(name, title, 760, 400, function(body)
-		local d = ctx.prof()
-		cfg = cfg or table.clone(d.av)
-		local left = UI.cell({ Size = UDim2.new(0, 200, 1, 0), Parent = body })
-		local av = Instance.new("ImageLabel")
-		av.BackgroundTransparency = 1
-		av.Size = UDim2.fromOffset(192, 192)
-		av.AnchorPoint = Vector2.new(0.5, 0)
-		av.Position = UDim2.new(0.5, 0, 0, 10)
-		av.Parent = left
-		Sprite.applyAvatar(av, avKey(cfg, d.weapon))
-		local sf = UI.scroll(body, UDim2.new(1, -210, 1, -50), UDim2.fromOffset(210, 0))
-		UI.vlist(sf, 4)
-		local btnText, onBuy = build(sf, cfg, function()
-			P.refresh()
-		end)
-		local row = bottomRow(body)
-		row.Position = UDim2.new(0, 210, 1, 0)
-		row.Size = UDim2.new(1, -210, 0, 44)
-		UI.button({ Text = btnText, TextSize = 16, Size = UDim2.fromOffset(240, 40), BackgroundColor3 = UI.C.green, Parent = row }, onBuy)
-		UI.button({ Text = "もとに戻す", TextSize = 14, Size = UDim2.fromOffset(120, 40), BackgroundColor3 = UI.C.panel, Parent = row }, function()
-			cfg = table.clone(ctx.prof().av)
-			P.refresh()
-		end)
-	end)
-	return function()
-		return cfg
-	end
-end
-
 local function buyAvatar(cfg)
 	local res = ctx.act("avatar", cfg)
 	if res and res.ok then
@@ -285,109 +469,191 @@ local function buyAvatar(cfg)
 	end
 end
 
-function P.cloth()
-	dressRoom("cloth", "服屋（試着できます）", function(sf, cfg, pick)
+local function withK(cfg, k, v)
+	local c = table.clone(cfg)
+	c[k] = v
+	return c
+end
+
+-- spec = { tabs = {{key, 表示}}, cost = function(cfg) -> number, info = function(cfg) -> string, body = function(tab, sf, cfg, pick, lw) }
+local function dressRoom(name: string, title: string, spec)
+	local cfg = nil
+	local tab = spec.tabs[1][1]
+	open(name, title, 740, 330, function(body)
 		local d = ctx.prof()
-		local function price(k)
-			return (G.OUTFITS[k] or G.HATS[k] or G.CAPES[k]).price
+		cfg = cfg or table.clone(d.av)
+		local sw = math.min(220, math.floor(BW * 0.36))
+		local st = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(0, sw, 1, 0), Parent = body })
+		UI.grad(st, UI.C.det, UI.C.det2)
+		UI.corner(st, 10)
+		UI.stroke(st, UI.C.edge, 1, 0.6)
+		local ped = UI.frame({ BackgroundColor3 = UI.C.on, BackgroundTransparency = 0.85, Size = UDim2.new(0, 130, 0, 22), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 148), Parent = st })
+		UI.corner(ped, 11)
+		local avf = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 160), Position = UDim2.fromOffset(0, 4), Parent = st })
+		avLayers(avf, avKey(cfg, d.weapon), 160)
+		local need = if spec.cost then spec.cost(cfg) else 0
+		UI.text({ Text = if spec.info then spec.info(cfg) else "", RichText = true, TextSize = 13, TextWrapped = true, Size = UDim2.new(1, -16, 0, 34), Position = UDim2.fromOffset(8, 172), Parent = st })
+		if need > 0 then
+			local tf = UI.frame({ BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 18), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 208), Parent = st })
+			UI.hlist(tf, 4)
+			UI.text({ Text = "合計", TextSize = 12, TextColor3 = UI.C.mute, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 18), Parent = tf }).LayoutOrder = 0
+			UI.price(tf, "coin", need, 14).LayoutOrder = 1
+		else
+			UI.text({ Text = "費用はかかりません", TextSize = 11, TextColor3 = UI.C.mute, Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 208), Parent = st })
 		end
-		local function lab(k)
-			if k == "none" then
-				return ""
-			end
-			return if d.own[k] then "所持" else fmt(price(k)) .. "G"
-		end
-		local o = {}
-		for _, k in keysSorted(G.OUTFITS, true) do
-			table.insert(o, { k, G.OUTFITS[k].n, lab(k) })
-		end
-		UI.chips(sf, 1, "衣装", o, cfg.outfit, function(k)
-			cfg.outfit = k
-			pick()
+		local br = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -16, 0, 34), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 8, 1, -8), Parent = st })
+		UI.btn(br, { text = "もとに戻す", kind = "sub", ts = 12, size = UDim2.new(0.42, -3, 1, 0) }, function()
+			cfg = table.clone(ctx.prof().av)
+			P.refresh()
 		end)
-		if G.OUTFITS[cfg.outfit].tint then
-			UI.swatches(sf, 2, "衣装の色", G.TINTC, cfg.ot, function(i)
-				cfg.ot = i
-				pick()
-			end)
-		end
-		local hats = {}
-		for _, k in keysSorted(G.HATS, true) do
-			table.insert(hats, { k, G.HATS[k].n, lab(k) })
-		end
-		UI.chips(sf, 3, "帽子", hats, cfg.hat, function(k)
-			cfg.hat = k
-			pick()
-		end)
-		local capes = {}
-		for _, k in keysSorted(G.CAPES, true) do
-			table.insert(capes, { k, G.CAPES[k].n, lab(k) })
-		end
-		UI.chips(sf, 4, "背中（マント・羽・しっぽ）", capes, cfg.cape, function(k)
-			cfg.cape = k
-			pick()
-		end)
-		local cost = 0
-		for _, k in { cfg.outfit, cfg.hat, cfg.cape } do
-			if not d.own[k] then
-				cost += price(k)
-			end
-		end
-		return (if cost > 0 then "購入して着る（" .. fmt(cost) .. "G）" else "この服にする"), function()
+		UI.btn(br, { text = if need > 0 then "購入して決定" else "決定", ts = 13, dis = need > d.coins, size = UDim2.new(0.58, -3, 1, 0), pos = UDim2.new(0.42, 3, 0, 0) }, function()
 			buyAvatar(cfg)
-		end
+		end)
+		local R = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -sw - 12, 1, 0), Position = UDim2.fromOffset(sw + 12, 0), Parent = body })
+		UI.tabs(R, spec.tabs, tab, function(k)
+			tab = k
+			P.refresh()
+		end)
+		spec.body(tab, R, cfg, function()
+			P.refresh()
+		end, BW - sw - 12, d)
 	end)
+end
+
+-- 色えらびの丸（タブの上に並べる）
+local function swatchLine(parent: Instance, y: number, label: string, cols, cur: number, onPick)
+	UI.lhd(parent, label, y)
+	for i, h in cols do
+		local b = UI.cell({ Size = UDim2.fromOffset(24, 24), Position = UDim2.fromOffset((i - 1) * 30, y + 16), BackgroundColor3 = Color3.fromHex(h), Parent = parent }, function()
+			onPick(i - 1)
+		end)
+		UI.corner(b, 12)
+		UI.stroke(b, if i - 1 == cur then Color3.new(1, 1, 1) else Color3.new(0, 0, 0), if i - 1 == cur then 2.5 else 1, if i - 1 == cur then 0 else 0.5)
+	end
+end
+
+function P.cloth()
+	local function price(k)
+		local it = G.OUTFITS[k] or G.HATS[k] or G.CAPES[k]
+		return it and it.price or 0
+	end
+	dressRoom("cloth", "服屋", {
+		tabs = { { "outfit", "衣装" }, { "hat", "帽子" }, { "cape", "背中" } },
+		cost = function(cfg)
+			local d = ctx.prof()
+			local c = 0
+			for _, k in { cfg.outfit, cfg.hat, cfg.cape } do
+				if not d.own[k] and k ~= "none" then
+					c += price(k)
+				end
+			end
+			return c
+		end,
+		info = function(cfg)
+			return G.OUTFITS[cfg.outfit].n .. "\n<font size=\"10\" color=\"#a99cc8\">" .. G.HATS[cfg.hat].n .. "・" .. G.CAPES[cfg.cape].n .. "</font>"
+		end,
+		body = function(tab, R, cfg, pick, lw, d)
+			local D = if tab == "outfit" then G.OUTFITS elseif tab == "hat" then G.HATS else G.CAPES
+			local y = 32
+			if tab == "outfit" and G.OUTFITS[cfg.outfit].tint then
+				swatchLine(R, 30, "衣装の色", G.TINTC, cfg.ot, function(i)
+					cfg.ot = i
+					pick()
+				end)
+				y = 74
+			end
+			local sf = cardScroll(R, y, lw, 92, if tab == "hat" then 96 else 118)
+			for i, k in keysSorted(D, true) do
+				local own = d.own[k] or k == "none"
+				local wear = d.av[tab] == k
+				UI.card(sf, {
+					order = i,
+					art = if tab == "hat" then artAv(avKey(withK(cfg, tab, k), d.weapon), 56, true) else artAv(avKey(withK(cfg, tab, k), d.weapon), 80),
+					artH = if tab == "hat" then 52 else 74,
+					name = D[k].n,
+					foot = if own then nil else { "coin", price(k) },
+					badge = if wear then "着用中" elseif own and k ~= "none" then "所持" else nil,
+					bcol = if wear then UI.C.eq else UI.C.ok,
+					on = cfg[tab] == k,
+				}, function()
+					cfg[tab] = k
+					pick()
+				end)
+			end
+		end,
+	})
 end
 
 function P.hair()
-	dressRoom("hair", "美容院", function(sf, cfg, pick)
-		local o = {}
-		for _, k in keysSorted(G.HAIRS) do
-			table.insert(o, { k, G.HAIRS[k].n })
-		end
-		UI.chips(sf, 1, "髪型", o, cfg.hair, function(k)
-			cfg.hair = k
-			pick()
-		end)
-		UI.swatches(sf, 2, "髪色", G.HAIRC, cfg.hc, function(i)
-			cfg.hc = i
-			pick()
-		end)
-		return "この髪型にする", function()
-			buyAvatar(cfg)
-		end
-	end)
+	dressRoom("hair", "美容院", {
+		tabs = { { "hair", "髪型" }, { "hc", "髪色" } },
+		info = function(cfg)
+			return G.HAIRS[cfg.hair].n
+		end,
+		body = function(tab, R, cfg, pick, lw, d)
+			local sf = cardScroll(R, 32, lw, 80, 88)
+			if tab == "hair" then
+				for i, k in keysSorted(G.HAIRS) do
+					UI.card(sf, { order = i, art = artAv(avKey(withK(cfg, "hair", k), d.weapon), 56, true), artH = 52, name = G.HAIRS[k].n, badge = if d.av.hair == k then "いま" else nil, bcol = UI.C.eq, on = cfg.hair == k }, function()
+						cfg.hair = k
+						pick()
+					end)
+				end
+			else
+				for i, h in G.HAIRC do
+					UI.card(sf, { order = i, art = artAv(avKey(withK(cfg, "hc", i - 1), d.weapon), 56, true), artH = 52, name = "<font color=\"" .. h .. "\">●</font> 色" .. i, on = cfg.hc == i - 1 }, function()
+						cfg.hc = i - 1
+						pick()
+					end)
+				end
+			end
+			for _, c in sf:GetDescendants() do
+				if c:IsA("TextLabel") then
+					c.RichText = true
+				end
+			end
+		end,
+	})
 end
 
 function P.clinic()
-	dressRoom("clinic", "整形外科", function(sf, cfg, pick)
-		local o = {}
-		for _, k in keysSorted(G.FACES) do
-			table.insert(o, { k, G.FACES[k] })
-		end
-		UI.chips(sf, 1, "顔パーツ", o, cfg.face, function(k)
-			cfg.face = k
-			pick()
-		end)
-		UI.swatches(sf, 2, "瞳の色", G.EYEC, cfg.eye, function(i)
-			cfg.eye = i
-			pick()
-		end)
-		UI.swatches(sf, 3, "肌の色", G.SKINS, cfg.skin, function(i)
-			cfg.skin = i
-			pick()
-		end)
-		return "この顔にする", function()
-			buyAvatar(cfg)
-		end
-	end)
+	dressRoom("clinic", "整形外科", {
+		tabs = { { "face", "顔" }, { "eye", "瞳の色" }, { "skin", "肌の色" } },
+		info = function(cfg)
+			return G.FACES[cfg.face]
+		end,
+		body = function(tab, R, cfg, pick, lw, d)
+			local sf = cardScroll(R, 32, lw, 80, 88)
+			if tab == "face" then
+				for i, k in keysSorted(G.FACES) do
+					UI.card(sf, { order = i, art = artAv(avKey(withK(cfg, "face", k), d.weapon), 56, true), artH = 52, name = G.FACES[k], badge = if d.av.face == k then "いま" else nil, bcol = UI.C.eq, on = cfg.face == k }, function()
+						cfg.face = k
+						pick()
+					end)
+				end
+			else
+				local L = if tab == "eye" then G.EYEC else G.SKINS
+				for i, h in L do
+					UI.card(sf, { order = i, art = artAv(avKey(withK(cfg, tab, i - 1), d.weapon), 56, true), artH = 52, name = "<font color=\"" .. h .. "\">●</font> " .. i, on = cfg[tab] == i - 1 }, function()
+						cfg[tab] = i - 1
+						pick()
+					end)
+				end
+			end
+			for _, c in sf:GetDescendants() do
+				if c:IsA("TextLabel") then
+					c.RichText = true
+				end
+			end
+		end,
+	})
 end
 
 --------------------------------------------------------------------------------
--- 融合
+-- 融合：左にBOX、右に「素材1＋素材2 → 結果」
 function P.fusion()
 	local sel = {}
-	open("fusion", "融合", 760, 400, function(body)
+	open("fusion", "融合", 740, 330, function(body)
 		local d = ctx.prof()
 		local alive = {}
 		for _, u in sel do
@@ -398,13 +664,15 @@ function P.fusion()
 			end
 		end
 		sel = alive
-		local sf = UI.scroll(body, UDim2.new(1, -230, 1, 0))
-		UI.grid(sf, 5, 84)
+		local L, R, lw = mdL(body, 250)
+		UI.lhd(L, "BOX（" .. #d.mons .. "体）— 素材を2体えらんでください")
+		local sf = cardScroll(L, 20, lw, 86, 96)
 		for i, m in d.mons do
-			monCell(sf, m, table.find(sel, m.uid) ~= nil, function()
-				local j = table.find(sel, m.uid)
-				if j then
-					table.remove(sel, j)
+			local j = table.find(sel, m.uid)
+			monCard(sf, m, j ~= nil, function()
+				local jj = table.find(sel, m.uid)
+				if jj then
+					table.remove(sel, jj)
 				else
 					table.insert(sel, m.uid)
 					if #sel > 2 then
@@ -412,127 +680,211 @@ function P.fusion()
 					end
 				end
 				P.refresh()
-			end, i)
+			end, i, if j then tostring(j) else nil, UI.C.eq)
 		end
-		local pv = UI.cell({ Size = UDim2.new(0, 220, 1, 0), Position = UDim2.new(1, -220, 0, 0), Parent = body })
-		T(pv, "融合プレビュー", 14, UI.C.gold, { Position = UDim2.fromOffset(4, 6) })
-		local res = nil
-		if #sel == 2 then
-			local a, b
+		local ms = {}
+		for _, u in sel do
 			for _, m in d.mons do
-				if m.uid == sel[1] then
-					a = m
-				elseif m.uid == sel[2] then
-					b = m
+				if m.uid == u then
+					table.insert(ms, m)
 				end
 			end
-			if a and b then
-				if a.id == b.id then
-					local base = if (a.rank or 1) >= (b.rank or 1) then a else b
-					local n = base.rank or 1
-					res = { kind = "同種ランクアップ", id = base.id, rank = n + 1, cost = 100 * n * n, shiny = base.shiny }
-				else
-					for _, r in G.RECIPE do
-						if (r[1][1] == a.id and r[1][2] == b.id) or (r[1][1] == b.id and r[1][2] == a.id) then
-							res = { kind = "特殊レシピ融合", id = r[2], rank = 1, cost = 1500 }
-						end
+		end
+		local res = nil
+		if #ms == 2 then
+			local a, b = ms[1], ms[2]
+			if a.id == b.id then
+				local base = if (a.rank or 1) >= (b.rank or 1) then a else b
+				local n = base.rank or 1
+				res = { kind = "同種ランクアップ", id = base.id, rank = n + 1, cost = 100 * n * n, shiny = base.shiny }
+			else
+				for _, r in G.RECIPE do
+					if (r[1][1] == a.id and r[1][2] == b.id) or (r[1][1] == b.id and r[1][2] == a.id) then
+						res = { kind = "特殊レシピ融合", id = r[2], rank = 1, cost = 1500 }
 					end
 				end
 			end
 		end
+		-- 素材の台
+		local forge = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 58), Parent = R })
+		for i = 1, 2 do
+			local s = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.4, Size = UDim2.fromOffset(58, 58), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(if i == 1 then 0.27 else 0.73, 0, 0, 0), Parent = forge })
+			UI.corner(s, 10)
+			UI.stroke(s, UI.C.edge, 1, 0.5)
+			if ms[i] then
+				artSprite("Mon/" .. ms[i].id, 48, ms[i].shiny)(s)
+			else
+				UI.text({ Text = "素材" .. i, TextSize = 11, TextColor3 = UI.C.mute, Size = UDim2.fromScale(1, 1), Parent = s })
+			end
+		end
+		UI.text({ Text = "＋", TextSize = 18, TextColor3 = UI.C.mute, Size = UDim2.new(1, 0, 0, 58), Parent = forge })
+		UI.text({ Text = "▼", TextSize = 12, TextColor3 = UI.C.on, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 60), Parent = R })
+		local inner = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, -76), Position = UDim2.fromOffset(0, 76), Parent = R })
 		if res then
-			T(pv, res.kind, 12, UI.C.sub, { Position = UDim2.fromOffset(4, 28) })
-			local img = Sprite.new("Mon/" .. res.id, false, res.shiny)
-			img.Size = UDim2.fromOffset(110, 110)
-			img.AnchorPoint = Vector2.new(0.5, 0)
-			img.Position = UDim2.new(0.5, 0, 0, 50)
-			img.Parent = pv
-			T(pv, (Monsters[res.id] and Monsters[res.id].n or res.id) .. " ★" .. res.rank, 15, nil, { Position = UDim2.fromOffset(4, 164) })
-			T(pv, "成功率 100%（大成功 10%）\n必要 " .. fmt(res.cost) .. "G", 12, UI.C.sub, { Position = UDim2.fromOffset(4, 188), Size = UDim2.new(1, -8, 0, 36) })
-			UI.button({ Text = "融合する", Size = UDim2.new(1, -20, 0, 40), Position = UDim2.new(0, 10, 1, -50), BackgroundColor3 = Color3.fromRGB(150, 90, 230), Parent = pv }, function()
-				local r = ctx.act("fuse", sel[1], sel[2])
-				if r and r.ok then
-					sel = {}
-					ctx.banner(if r.big then "大成功！！" else "融合成功！", (Monsters[r.id] and Monsters[r.id].n or "") .. " ★" .. r.rank)
-					P.refresh()
-				end
-			end)
+			detail(inner, {
+				hero = artSprite("Mon/" .. res.id, 72, res.shiny),
+				heroH = 76,
+				glow = Color3.fromRGB(166, 92, 255),
+				title = (Monsters[res.id] and Monsters[res.id].n or res.id),
+				small = string.rep("★", res.rank),
+				desc = res.kind,
+				kv = { { "成功率", "100%（大成功 10%）" }, { "費用", { "coin", res.cost } } },
+				cta = { { text = "融合する", dis = d.coins < res.cost, fn = function()
+					local r = ctx.act("fuse", sel[1], sel[2])
+					if r and r.ok then
+						sel = {}
+						ctx.banner(if r.big then "大成功！！" else "融合成功！", (Monsters[r.id] and Monsters[r.id].n or "") .. " ★" .. r.rank)
+						P.refresh()
+					end
+				end } },
+			})
 		else
-			T(pv, "BOXから2体えらんでください。\n・同じモンスター2体 → ランクアップ\n・ウルフ＋スライム → キメラ\n・グリフォン＋タートル → ユニコーン", 12, UI.C.sub, { Position = UDim2.fromOffset(4, 30), Size = UDim2.new(1, -8, 0, 120), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top })
+			detail(inner, { note = (if #ms == 2 then "この組み合わせでは融合できません。\n" else "") .. "<b>融合のルール</b>\n・同じモンスター2体 → ランクアップ\n・フレイムウルフ＋リーフスライム → キメラ\n・グリフォン＋タートル → ユニコーン" })
 		end
 	end)
 end
 
 --------------------------------------------------------------------------------
--- ステータス（クラス・編成）
+-- クラスの館：左にクラスの行、右にくわしく
 local CL_ORDER = { "BeastTamer", "Guardian", "Summoner", "Alchemist", "Hunter", "Elementalist", "TreasureHunter" }
-
--- クラスの館：ここでだけクラスを買う・切りかえる（買ったクラスには無料で切りかえ）
+local function splitDesc(s: string): (string, string)
+	local a, b = s:match("^(.-。)(.*)$")
+	if a then
+		return a, b
+	end
+	return s, ""
+end
+local clsSel = nil
 function P.classShop()
-	open("classShop", "クラスの館", 780, 410, function(body)
+	open("classShop", "クラスの館", 740, 330, function(body)
 		local d = ctx.prof()
-		T(body, "クラスはここでだけ購入・変更できます。一度買ったクラスには、いつでも無料で切りかえられます。", 12, UI.C.sub, { TextXAlignment = Enum.TextXAlignment.Left })
-		local sf = UI.scroll(body, UDim2.new(1, 0, 1, -24), UDim2.fromOffset(0, 24))
-		UI.grid(sf, 4, 196)
+		clsSel = clsSel or d.cls
+		local L, R = mdL(body, 270)
+		UI.lhd(L, "クラスはここでだけ購入・変更できます。買ったクラスにはいつでも無料で切りかえ")
+		local sf = UI.scroll(L, UDim2.new(1, 0, 1, -20), UDim2.fromOffset(0, 20))
+		UI.vlist(sf, 6)
 		for i, k in ipairs(CL_ORDER) do
 			local v = G.CL[k]
-			local sp = G.SPELL[k]
 			local own, cur = d.ownCls[k], d.cls == k
-			local c = UI.cell({ LayoutOrder = i, Parent = sf })
-			UI.select(c, cur, Color3.fromRGB(122, 224, 106))
-			T(c, v.n, 15, hex(v.c), { Position = UDim2.fromOffset(4, 4), TextXAlignment = Enum.TextXAlignment.Left })
-			T(c, v.d, 10, UI.C.sub, { Position = UDim2.fromOffset(4, 26), Size = UDim2.new(1, -8, 0, 54), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top })
-			T(c, "秘術「" .. sp.n .. "」：" .. sp.d, 10, Color3.fromRGB(255, 229, 138), { Position = UDim2.fromOffset(4, 82), Size = UDim2.new(1, -8, 0, 64), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top })
-			UI.button({ Text = if cur then "使用中" elseif own then "切りかえる" else "購入 " .. fmt(v.price or 0), TextSize = 14, Size = UDim2.new(1, -16, 0, 34), Position = UDim2.new(0, 8, 1, -42), BackgroundColor3 = if cur then UI.C.panel elseif own then UI.C.blue else Color3.fromRGB(230, 160, 40), Parent = c }, function()
-				if cur then
-					return
-				end
+			local on = clsSel == k
+			local row = Instance.new("TextButton")
+			row.Text = ""
+			row.AutoButtonColor = false
+			row.BorderSizePixel = 0
+			row.BackgroundColor3 = Color3.new(1, 1, 1)
+			row.Size = UDim2.new(1, 0, 0, 44)
+			row.LayoutOrder = i
+			row.Parent = sf
+			UI.grad(row, hex(v.c):Lerp(UI.C.card2, 0.72), UI.C.card2, 0)
+			UI.corner(row, 9)
+			UI.stroke(row, if on then UI.C.on else UI.C.edge, if on then 2 else 1, if on then 0 else 0.55)
+			local bar = UI.frame({ BackgroundColor3 = hex(v.c), Size = UDim2.new(0, 3, 1, -14), Position = UDim2.fromOffset(6, 7), Parent = row })
+			UI.corner(bar, 2)
+			UI.text({ Text = v.n, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -110, 0, 18), Position = UDim2.fromOffset(16, 4), Parent = row })
+			UI.text({ Text = (splitDesc(v.d)), TextSize = 10, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -110, 0, 14), Position = UDim2.fromOffset(16, 24), Parent = row })
+			if cur then
+				local b = UI.badge(row, "使用中", UI.C.eq)
+				b.AnchorPoint = Vector2.new(1, 0.5)
+				b.Position = UDim2.new(1, -10, 0.5, 0)
+			elseif own then
+				local b = UI.badge(row, "所持", UI.C.ok)
+				b.AnchorPoint = Vector2.new(1, 0.5)
+				b.Position = UDim2.new(1, -10, 0.5, 0)
+			else
+				UI.price(row, "coin", v.price or 0, 12, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0) })
+			end
+			row.Activated:Connect(function()
+				clsSel = k
+				P.refresh()
+			end)
+		end
+		local k = clsSel
+		local v = G.CL[k]
+		local sp = G.SPELL[k]
+		local own, cur = d.ownCls[k], d.cls == k
+		local _, rest = splitDesc(v.d)
+		detail(R, {
+			hero = artAv(avKey(d.av, d.weapon), 104),
+			heroH = 104,
+			glow = hex(v.c),
+			title = v.n,
+			titleCol = hex(v.c):Lerp(Color3.new(1, 1, 1), 0.25),
+			desc = if rest ~= "" then rest else v.d,
+			note = "<b>秘術「" .. sp.n .. "」</b>\n" .. sp.d,
+			cta = { if cur then { text = "使用中", dis = true } elseif own then { text = "このクラスに切りかえる", kind = "sub", fn = function() ctx.act("class", k) end } else { text = "購入して切りかえ", price = { "coin", v.price or 0 }, dis = d.coins < (v.price or 0), fn = function()
 				local res = ctx.act("class", k)
 				if res and res.ok and res.bought then
 					ctx.banner("クラス獲得！", v.n)
 				end
-			end)
-		end
+			end } },
+		})
 	end)
 end
+
+--------------------------------------------------------------------------------
+-- ステータス・編成：上に編成の枠、下にBOX、右にテイマー
 function P.status()
-	open("status", "ステータス・クラス・編成", 760, 400, function(body)
+	open("status", "ステータス・編成", 740, 330, function(body)
 		local d = ctx.prof()
-		local sf = UI.scroll(body, UDim2.fromScale(1, 1))
-		UI.vlist(sf, 6)
-		do
-			local v = G.CL[d.cls] or G.CL.BeastTamer
-			local sp = G.SPELL[d.cls] or G.SPELL.BeastTamer
-			local top = UI.cell({ Size = UDim2.new(1, -4, 0, 66), LayoutOrder = 1, Parent = sf })
-			T(top, v.n, 17, hex(v.c), { Position = UDim2.fromOffset(6, 4), TextXAlignment = Enum.TextXAlignment.Left })
-			T(top, v.d, 12, UI.C.sub, { Position = UDim2.fromOffset(6, 26), TextXAlignment = Enum.TextXAlignment.Left })
-			T(top, "秘術「" .. sp.n .. "」：" .. sp.d .. "　｜　クラスは街の「クラスの館」で購入・変更できます", 11, Color3.fromRGB(255, 229, 138), { Position = UDim2.fromOffset(6, 44), TextXAlignment = Enum.TextXAlignment.Left })
-		end
-		local bk = G.BOOKS[d.weapon] or G.BOOKS.novice
-		T(sf, "編成（" .. #d.party .. "/" .. d.up.slot .. "）タップで出し入れ。マップに出るのは1体目だけ（残りは控え：攻撃力の20%を加算、バトル中に交代可）　魔導書：" .. bk.n, 12, UI.C.sub, { LayoutOrder = 2, Size = UDim2.new(1, -8, 0, 32), TextXAlignment = Enum.TextXAlignment.Left })
-		local g = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 3, Parent = sf })
-		UI.grid(g, 6, 96)
-		local list = {}
-		for _, m in d.mons do
-			table.insert(list, m)
-		end
-		table.sort(list, function(a, b)
-			local ia, ib = table.find(d.party, a.uid) or 99, table.find(d.party, b.uid) or 99
-			if ia ~= ib then
-				return ia < ib
+		local L, R, lw = mdL(body, 230)
+		local function setParty(np)
+			if #np == 0 then
+				ctx.toast("1体はえらんでください")
+				return
 			end
+			ctx.act("party", np)
+		end
+		UI.lhd(L, "編成（" .. #d.party .. "/" .. d.up.slot .. "）— 1体目がリーダーとしてマップに出ます。控えは攻撃力の20%を足します")
+		local pr = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 92), Position = UDim2.fromOffset(0, 18), Parent = L })
+		UI.hlist(pr, 6)
+		local sw = math.min(84, math.floor((lw - 6 * (d.up.slot - 1)) / d.up.slot))
+		for i = 1, d.up.slot do
+			local m
+			for _, x in d.mons do
+				if x.uid == d.party[i] then
+					m = x
+				end
+			end
+			local s = Instance.new("TextButton")
+			s.Text = ""
+			s.AutoButtonColor = false
+			s.BorderSizePixel = 0
+			s.BackgroundColor3 = Color3.new(1, 1, 1)
+			s.BackgroundTransparency = if m then 0 else 1
+			s.Size = UDim2.fromOffset(sw, 92)
+			s.LayoutOrder = i
+			s.Parent = pr
+			UI.corner(s, 9)
+			if m then
+				UI.grad(s, if i == 1 then UI.C.cardOn else UI.C.card, UI.C.card2)
+				UI.stroke(s, if i == 1 then UI.C.on else UI.C.edge, if i == 1 then 2 else 1, if i == 1 then 0 else 0.55)
+				local a = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 48), Position = UDim2.fromOffset(0, 14), Parent = s })
+				artSprite("Mon/" .. m.id, 44, m.shiny)(a)
+				UI.text({ Text = Monsters[m.id] and Monsters[m.id].n or "", TextSize = 10, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -4, 0, 13), Position = UDim2.fromOffset(2, 62), Parent = s })
+				UI.text({ Text = "攻撃 " .. fmt(if i == 1 then townLead(d) else F.mAtk(m, d.cls, d.weapon, d.up.atk)), TextSize = 10, TextColor3 = UI.C.on, Size = UDim2.new(1, 0, 0, 13), Position = UDim2.fromOffset(0, 75), Parent = s })
+				s.Activated:Connect(function()
+					local np = table.clone(d.party)
+					table.remove(np, i)
+					setParty(np)
+				end)
+			else
+				UI.stroke(s, UI.C.edge, 1, 0.4)
+				UI.text({ Text = "＋", TextSize = 22, TextColor3 = UI.C.dim, Size = UDim2.fromScale(1, 1), Parent = s })
+			end
+			UI.badge(s, if i == 1 then "リーダー" else "控え", if i == 1 then UI.C.eq else UI.C.dim, true)
+		end
+		UI.lhd(L, "BOX — タップで編成に入れる／外す", 114)
+		local sf = cardScroll(L, 132, lw, 84, 96)
+		local list = table.clone(d.mons)
+		table.sort(list, function(a, b)
 			return F.mAtk(a, d.cls, d.weapon, d.up.atk) > F.mAtk(b, d.cls, d.weapon, d.up.atk)
 		end)
 		for i, m in list do
-			local pi = table.find(d.party, m.uid)
-			monCell(g, m, pi ~= nil, function()
+			local inP = table.find(d.party, m.uid)
+			monCard(sf, m, inP ~= nil, function()
 				local np = table.clone(d.party)
 				local j = table.find(np, m.uid)
 				if j then
-					if #np <= 1 then
-						ctx.toast("1体はえらんでください")
-						return
-					end
 					table.remove(np, j)
 				elseif #np < d.up.slot then
 					table.insert(np, m.uid)
@@ -540,18 +892,30 @@ function P.status()
 					ctx.toast("編成枠がいっぱいです")
 					return
 				end
-				ctx.act("party", np)
-			end, i, (if pi then "#" .. pi .. " " else "") .. "攻撃 " .. F.mAtk(m, d.cls, d.weapon, d.up.atk))
+				setParty(np)
+			end, i, if inP then "編成中" else nil, UI.C.eq)
 		end
+		local v = G.CL[d.cls] or G.CL.BeastTamer
+		local sp = G.SPELL[d.cls] or G.SPELL.BeastTamer
+		local bk = G.BOOKS[d.weapon] or G.BOOKS.novice
+		detail(R, {
+			hero = artAv(avKey(d.av, d.weapon), 104),
+			heroH = 104,
+			glow = hex(v.c),
+			title = "テイマー Lv." .. d.lv,
+			chips = { { v.n, hex(v.c) } },
+			kv = { { "リーダーの攻撃力", if #d.party > 0 then fmt(townLead(d)) else "—", UI.C.on }, { "魔導書", bk.n }, { "秘術", sp.n }, { "モンスター", #d.mons .. " / " .. d.up.box .. "体" } },
+			note = "クラスは街の「クラスの館」、魔導書は「魔導書ショップ」で変えられます",
+		})
 	end)
 end
 
 --------------------------------------------------------------------------------
--- 図鑑
+-- 図鑑：上に登録の進みぐあい、属性タブ、No.カード。右にスキル・技・奥義
 local WZT = { multi = "近くの敵%d体", volley = "%d連射", single = "単体に大ダメージ", aoe = "着弾地点の周り", line = "直線上を貫く" }
+local dexTab, dexSel = "all", nil
 function P.dex()
-	local picked = nil
-	open("dex", "モンスター図鑑", 760, 400, function(body)
+	open("dex", "モンスター図鑑", 740, 330, function(body)
 		local d = ctx.prof()
 		local ids = {}
 		for k, v in Monsters do
@@ -563,51 +927,71 @@ function P.dex()
 			return (Monsters[a].no or 0) < (Monsters[b].no or 0)
 		end)
 		local got = 0
-		for _ in d.dex do
-			got += 1
+		for _, k in ids do
+			if d.dex[k] then
+				got += 1
+				dexSel = dexSel or k
+			end
 		end
-		local sf = UI.scroll(body, UDim2.new(1, 0, 1, -130))
-		UI.grid(sf, 10, 62, 4)
+		local L, R, lw = mdL(body, 260)
+		UI.text({ Text = "登録 <font color=\"#ffcf4a\">" .. got .. "</font> / " .. #ids, RichText = true, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(110, 16), Parent = L })
+		local _, fill = UI.bar(L, { Size = UDim2.new(1, -116, 0, 5), Position = UDim2.fromOffset(112, 6) }, UI.C.on)
+		fill.Size = UDim2.fromScale(got / math.max(1, #ids), 1)
+		local tl = { { "all", "すべて" } }
+		for _, e in { "Fire", "Water", "Grass", "Light", "Dark" } do
+			table.insert(tl, { e, G.EL[e].n })
+		end
+		UI.tabs(L, tl, dexTab, function(k)
+			dexTab = k
+			P.refresh()
+		end, 20)
+		local sf = cardScroll(L, 52, lw, 60, 72)
 		for i, k in ids do
 			local v = Monsters[k]
-			local c = UI.cell({ LayoutOrder = i, Parent = sf }, function()
-				picked = k
-				P.refresh()
-			end)
-			UI.stroke(c, UI.RARITY[v.r or "Common"], 1, 0.4)
-			UI.select(c, picked == k)
-			local img = Sprite.new("Mon/" .. k)
-			img.Size = UDim2.fromOffset(40, 40)
-			img.AnchorPoint = Vector2.new(0.5, 0)
-			img.Position = UDim2.new(0.5, 0, 0, 2)
-			if not d.dex[k] then
-				img.ImageColor3 = Color3.new(0, 0, 0)
-			end
-			img.Parent = c
-			UI.text({ Text = string.format("No.%03d", v.no or 0), TextSize = 9, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 12), Position = UDim2.fromOffset(0, 46), Parent = c })
-		end
-		local info = UI.cell({ Size = UDim2.new(1, 0, 0, 122), Position = UDim2.new(0, 0, 1, -122), Parent = body })
-		local txt
-		if not picked then
-			txt = "モンスターをえらぶと、スキル・技・奥義を表示します　　登録 " .. got .. " / " .. #ids
-		else
-			local v = Monsters[picked]
-			local rn = G.RAR[v.r or "Common"].n
-			local en = G.EL[v.el].n
-			if not d.dex[picked] then
-				txt = string.format("No.%03d　まだ出会っていないモンスターです（%s・%s属性）", v.no or 0, rn, en)
-			else
-				local M = Skills[picked]
-				txt = v.n .. "　" .. en .. "属性　" .. rn
-				if M then
-					local wz = string.format(WZT[M.wz.t] or "", M.wz.k or 0)
-					txt ..= "\nスキル（常に発動）　" .. M.sk[1] .. "：" .. M.sk[2]
-					txt ..= "\n技（通常攻撃5回ごと）　" .. M.wz.n .. "：攻撃力×" .. M.wz.m .. "（" .. wz .. "）"
-					txt ..= "\n奥義（技5回ごと）　" .. M.ou.n .. "：" .. M.ou.d .. "（攻撃力×" .. M.ou.m .. "）"
-				end
+			if dexTab == "all" or v.el == dexTab then
+				local has = d.dex[k]
+				UI.card(sf, { order = i, art = artSprite("Mon/" .. k, 42), artH = 42, dim = not has, name = string.format("No.%03d", v.no or 0), nameCol = UI.C.on, rc = if has then hex(G.RAR[v.r or "Common"].c) else UI.C.dim, on = dexSel == k }, function()
+					dexSel = k
+					P.refresh()
+				end)
 			end
 		end
-		T(info, txt, 13, nil, { Position = UDim2.fromOffset(8, 6), Size = UDim2.new(1, -16, 1, -12), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top })
+		if not dexSel then
+			emptyNote(R, "モンスターをえらぶと\nスキル・技・奥義を表示します")
+			return
+		end
+		local v = Monsters[dexSel]
+		local has = d.dex[dexSel]
+		local rr = G.RAR[v.r or "Common"]
+		local el = G.EL[v.el]
+		local sfR, nx = detail(R, {
+			hero = artSprite("Mon/" .. dexSel, 84, false, not has),
+			heroH = 92,
+			glow = if has then hex(el.c) else Color3.fromRGB(80, 80, 80),
+			title = if has then v.n else "？？？",
+			small = string.format("No.%03d", v.no or 0),
+			chips = { { rr.n, hex(rr.c) }, { el.n .. "属性", hex(el.c) } },
+		})
+		local M = Skills[dexSel]
+		if not has then
+			UI.text({ Text = "まだ出会っていないモンスターです。\nたまごから生まれると登録されます", TextSize = 11, TextColor3 = UI.C.mute, TextWrapped = true, Size = UDim2.new(1, 0, 0, 34), LayoutOrder = nx(), Parent = sfR })
+		elseif M then
+			local wz = string.format(WZT[M.wz.t] or "", M.wz.k or 0)
+			local blocks = {
+				{ "スキル", "常に発動", M.sk[1], M.sk[2], false },
+				{ "技", "通常攻撃5回ごと", M.wz.n, "攻撃力×" .. M.wz.m .. "（" .. wz .. "）", false },
+				{ "奥義", "技5回ごと", M.ou.n, M.ou.d .. "（攻撃力×" .. M.ou.m .. "）", true },
+			}
+			for _, b in blocks do
+				local f = UI.frame({ BackgroundColor3 = if b[5] then UI.C.on else UI.C.well, BackgroundTransparency = if b[5] then 0.86 else 0.5, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = nx(), Parent = sfR })
+				UI.corner(f, 8)
+				UI.pad(f, 8, 5)
+				UI.vlist(f, 1)
+				UI.text({ Text = b[1] .. "  <font size=\"9\" color=\"#a99cc8\">" .. b[2] .. "</font>", RichText = true, TextSize = 10, TextColor3 = UI.C.on, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 13), LayoutOrder = 1, Parent = f })
+				UI.text({ Text = b[3], TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 15), LayoutOrder = 2, Parent = f })
+				UI.text({ Text = b[4], TextSize = 10, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, 12), LayoutOrder = 3, Parent = f })
+			end
+		end
 	end)
 end
 
@@ -626,7 +1010,7 @@ function P.eggs()
 	open("eggs", "たまご", 520, 420, function(body)
 		local d = ctx.prof()
 		eggRows = {}
-		T(body, "持っている数 " .. #d.eggs .. "/" .. Eggs.MAX .. "　孵化器 " .. Eggs.INCUBATORS .. "つ（空くと自動で次が入ります）", 12, UI.C.sub, { TextXAlignment = Enum.TextXAlignment.Left })
+		UI.lhd(body, "持っている数 " .. #d.eggs .. "/" .. Eggs.MAX .. "　孵化器 " .. Eggs.INCUBATORS .. "つ（空くと自動で次が入ります）")
 		-- 孵化器：台（クッション）→ たまご → ガラスのドーム の順に重ねる
 		local incRow = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 92), Position = UDim2.fromOffset(0, 22), Parent = body })
 		local hl = Instance.new("UIListLayout")
@@ -678,7 +1062,8 @@ function P.eggs()
 			return (la or 0) < (lb or 0)
 		end)
 		for i, e in sorted do
-			local row = UI.frame({ Size = UDim2.new(1, -4, 0, 62), BackgroundColor3 = UI.C.panel2, LayoutOrder = i, Parent = list })
+			local row = UI.frame({ Size = UDim2.new(1, -4, 0, 62), BackgroundColor3 = Color3.new(1, 1, 1), LayoutOrder = i, Parent = list })
+			UI.grad(row, UI.C.card, UI.C.card2, 0)
 			UI.corner(row, 10)
 			UI.stroke(row, Hatch.RANK_COL[e.r], 1.5, 0.5)
 			local img = Sprite.new("Misc/egg_" .. e.r)
@@ -727,45 +1112,12 @@ function P.tick()
 end
 
 --------------------------------------------------------------------------------
--- ダンジョン入口（ルームを作る・公開ルームに入る）
+-- ダンジョン入口：左に行き先と公開ルーム、右にボス・難易度・ステージ・人数
 local RS = { d = 1, diff = "Normal", stage = 1, max = 4 }
 function P.gate()
-	open("gate", "ダンジョン入口", 780, 410, function(body)
-		local sf = UI.scroll(body, UDim2.new(1, 0, 1, -52))
-		UI.vlist(sf, 6)
-		local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 118), LayoutOrder = 1, Parent = sf })
-		UI.grid(row, 5, 118)
-		for i, dn in Dungeons do
-			local c = UI.cell({ LayoutOrder = i, Parent = row }, function()
-				RS.d = i
-				P.refresh()
-			end)
-			UI.select(c, RS.d == i)
-			local img = Sprite.new("Mon/" .. dn.boss)
-			img.Size = UDim2.fromOffset(64, 64)
-			img.AnchorPoint = Vector2.new(0.5, 0)
-			img.Position = UDim2.new(0.5, 0, 0, 2)
-			img.Parent = c
-			T(c, dn.n, 12, nil, { Position = UDim2.fromOffset(4, 68), Size = UDim2.new(1, -8, 0, 30) })
-			T(c, G.EL[dn.el].n .. "属性", 11, hex(G.EL[dn.el].c), { Position = UDim2.fromOffset(4, 98) })
-		end
-		UI.chips(sf, 2, "難易度", { { "Normal", "ノーマル" }, { "Hard", "ハード", "HP×2.5／レア×1.5" } }, RS.diff, function(k)
-			RS.diff = k
-			P.refresh()
-		end)
-		local st = {}
-		for i = 1, 10 do
-			table.insert(st, { i, tostring(i) })
-		end
-		UI.chips(sf, 3, "ステージ", st, RS.stage, function(k)
-			RS.stage = k
-			P.refresh()
-		end)
-		UI.chips(sf, 4, "最大人数", { { 1, "1人" }, { 2, "2人" }, { 3, "3人" }, { 4, "4人" } }, RS.max, function(k)
-			RS.max = k
-			P.refresh()
-		end)
-		-- 公開ルーム
+	open("gate", "ダンジョン入口", 740, 340, function(body)
+		local L, R = mdL(body, 290)
+		-- 公開ルーム（下）
 		local rv = ctx.rooms()
 		local open_ = {}
 		for _, r in (rv and rv.list) or {} do
@@ -773,84 +1125,179 @@ function P.gate()
 				table.insert(open_, r)
 			end
 		end
-		T(sf, "公開ルーム（" .. #open_ .. "）", 13, UI.C.sub, { LayoutOrder = 5, TextXAlignment = Enum.TextXAlignment.Left })
-		for i, r in open_ do
+		local shown = math.min(#open_, 2)
+		local pubH = 18 + (if shown == 0 then 18 else shown * 34)
+		local pub = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, pubH), Parent = L })
+		UI.lhd(pub, "公開ルーム（参加できる部屋 " .. #open_ .. "）")
+		if #open_ == 0 then
+			UI.text({ Text = "いまは誰もルームを作っていません", TextSize = 11, TextColor3 = UI.C.mute, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 18), Parent = pub })
+		end
+		for i = 1, shown do
+			local r = open_[i]
 			local dn = Dungeons[r.d]
-			UI.button({ Text = r.host .. " の部屋：" .. dn.n .. "　" .. (if r.diff == "Hard" then "ハード" else "ノーマル") .. "　St." .. r.stage .. "（" .. r.n .. "/" .. r.max .. "）", TextSize = 14, Size = UDim2.new(1, -8, 0, 36), BackgroundColor3 = UI.C.panel, LayoutOrder = 5 + i, Parent = sf }, function()
+			local row = Instance.new("TextButton")
+			row.Text = ""
+			row.AutoButtonColor = true
+			row.BorderSizePixel = 0
+			row.BackgroundColor3 = UI.C.card2
+			row.Size = UDim2.new(1, 0, 0, 30)
+			row.Position = UDim2.fromOffset(0, 18 + (i - 1) * 34)
+			row.Parent = pub
+			UI.corner(row, 8)
+			UI.stroke(row, UI.C.edge, 1, 0.55)
+			UI.text({ Text = r.host .. "の部屋  <font size=\"10\" color=\"#a99cc8\">" .. dn.n .. "・" .. (if r.diff == "Hard" then "ハード" else "ノーマル") .. "・St." .. r.stage .. "</font>", RichText = true, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -110, 1, 0), Position = UDim2.fromOffset(10, 0), Parent = row })
+			UI.text({ Text = r.n .. "/" .. r.max, TextSize = 11, TextColor3 = UI.C.lav, Size = UDim2.new(0, 34, 1, 0), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -62, 0, 0), Parent = row })
+			UI.btn(row, { text = "参加", kind = "sub", ts = 11, size = UDim2.fromOffset(52, 22), anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -5, 0.5, 0) }, function()
+				local res = ctx.room("join", r.id)
+				if res and res.ok then
+					P.room()
+				end
+			end)
+			row.Activated:Connect(function()
 				local res = ctx.room("join", r.id)
 				if res and res.ok then
 					P.room()
 				end
 			end)
 		end
-		if #open_ == 0 then
-			T(sf, "いまは誰もルームを作っていません", 12, UI.C.sub, { LayoutOrder = 6, TextXAlignment = Enum.TextXAlignment.Left })
+		-- 行き先（上）
+		UI.lhd(L, "行き先")
+		local sf = UI.scroll(L, UDim2.new(1, 0, 1, -18 - pubH - 6), UDim2.fromOffset(0, 18))
+		UI.vlist(sf, 5)
+		for i, dn in Dungeons do
+			local ec = hex(G.EL[dn.el].c)
+			local on = RS.d == i
+			local row = Instance.new("TextButton")
+			row.Text = ""
+			row.AutoButtonColor = false
+			row.BorderSizePixel = 0
+			row.BackgroundColor3 = Color3.new(1, 1, 1)
+			row.Size = UDim2.new(1, 0, 0, 46)
+			row.LayoutOrder = i
+			row.Parent = sf
+			UI.grad(row, ec:Lerp(UI.C.card2, 0.75), UI.C.card2, 0)
+			UI.corner(row, 9)
+			UI.stroke(row, if on then UI.C.on else UI.C.edge, if on then 2 else 1, if on then 0 else 0.55)
+			local th = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.4, Size = UDim2.fromOffset(38, 38), Position = UDim2.fromOffset(5, 4), Parent = row })
+			UI.corner(th, 7)
+			artSprite("Mon/" .. dn.boss, 36)(th)
+			UI.text({ Text = dn.n, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -56, 0, 18), Position = UDim2.fromOffset(50, 5), Parent = row })
+			UI.text({ Text = "<font color=\"" .. G.EL[dn.el].c .. "\">" .. G.EL[dn.el].n .. "属性</font>  ボス：" .. (Monsters[dn.boss] and Monsters[dn.boss].n or ""), RichText = true, TextSize = 10, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -56, 0, 14), Position = UDim2.fromOffset(50, 25), Parent = row })
+			row.Activated:Connect(function()
+				RS.d = i
+				P.refresh()
+			end)
 		end
-		local br = bottomRow(body)
-		UI.button({ Text = "ルームを作成", TextSize = 17, Size = UDim2.fromOffset(200, 42), BackgroundColor3 = UI.C.red, Parent = br }, function()
-			local res = ctx.room("create", RS.d, RS.diff, RS.stage, RS.max)
-			if res and res.ok then
-				P.room()
-			end
-		end)
-		T(br, "ひとりでも出撃できます", 12, UI.C.sub, { Size = UDim2.fromOffset(200, 20), AutomaticSize = Enum.AutomaticSize.X })
+		-- 右
+		local dn = Dungeons[RS.d]
+		local ec = hex(G.EL[dn.el].c)
+		local st = {}
+		for i = 1, 10 do
+			table.insert(st, { i, tostring(i) })
+		end
+		local sfR, nx = detail(R, {
+			hero = artSprite("Mon/" .. dn.boss, 64),
+			heroH = 66,
+			glow = ec,
+			title = dn.n,
+			chips = { { G.EL[dn.el].n .. "属性", ec }, { "全5ウェーブ・10分", UI.C.dim } },
+			cta = { { text = "ルームを作成", fn = function()
+				local res = ctx.room("create", RS.d, RS.diff, RS.stage, RS.max)
+				if res and res.ok then
+					P.room()
+				end
+			end } },
+		})
+		UI.lhd(sfR, "難易度", nil, nx())
+		UI.seg(sfR, { { "Normal", "ノーマル" }, { "Hard", "ハード", "HP×2.5・レア×1.5" } }, RS.diff, function(k)
+			RS.diff = k
+			P.refresh()
+		end, nil, nx())
+		UI.lhd(sfR, "ステージ", nil, nx())
+		UI.seg(sfR, st, RS.stage, function(k)
+			RS.stage = k
+			P.refresh()
+		end, 5, nx())
+		UI.lhd(sfR, "最大人数", nil, nx())
+		UI.seg(sfR, { { 1, "1人" }, { 2, "2人" }, { 3, "3人" }, { 4, "4人" } }, RS.max, function(k)
+			RS.max = k
+			P.refresh()
+		end, nil, nx())
 	end)
 end
 
 -- ルーム（待合室）
 function P.room()
-	open("room", "ルーム", 760, 400, function(body)
+	open("room", "ルーム", 740, 320, function(body)
 		local rv = ctx.rooms()
 		local r = rv and rv.mine
 		if not r then
-			T(body, "ルームから抜けました", 15, UI.C.sub)
+			emptyNote(body, "ルームから抜けました")
 			return
 		end
 		local dn = Dungeons[r.d]
-		T(body, dn.n .. "　難易度 " .. (if r.diff == "Hard" then "ハード" else "ノーマル") .. "　ステージ " .. r.stage .. "　最大 " .. r.max .. "人　制限時間 10:00　全5ウェーブ", 13, UI.C.sub, { TextXAlignment = Enum.TextXAlignment.Left })
-		local g = UI.frame({ BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 26), Size = UDim2.new(1, 0, 1, -80), Parent = body })
-		UI.grid(g, 4, 250)
+		local info = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 18), Parent = body })
+		UI.hlist(info, 5)
+		UI.chip(info, dn.n, UI.C.dim, 1)
+		UI.chip(info, G.EL[dn.el].n .. "属性", hex(G.EL[dn.el].c), 2)
+		UI.chip(info, if r.diff == "Hard" then "ハード" else "ノーマル", if r.diff == "Hard" then UI.C.red else UI.C.dim, 3)
+		UI.chip(info, "ステージ " .. r.stage, UI.C.dim, 4)
+		UI.chip(info, "最大 " .. r.max .. "人", UI.C.dim, 5)
+		UI.chip(info, "制限時間 10:00・全5ウェーブ", UI.C.dim, 6)
+		local g = UI.frame({ BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 26), Size = UDim2.new(1, 0, 1, -26 - 46), Parent = body })
+		local gl = Instance.new("UIGridLayout")
+		gl.CellPadding = UDim2.fromOffset(8, 0)
+		gl.CellSize = UDim2.new(0.25, -7, 1, 0)
+		gl.SortOrder = Enum.SortOrder.LayoutOrder
+		gl.Parent = g
 		local me, all = nil, true
 		for i = 1, 4 do
 			local m = r.mem[i]
-			local c = UI.cell({ LayoutOrder = i, Parent = g, BackgroundTransparency = if i > r.max then 0.7 else 0 })
+			local c = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = if m then 0 else 1, LayoutOrder = i, Parent = g })
+			UI.corner(c, 10)
 			if m then
-				if m.u == ctx.myId then
+				local mine = m.u == ctx.myId
+				if mine then
 					me = m
 				end
 				all = all and m.ready
-				local av = Instance.new("ImageLabel")
-				av.BackgroundTransparency = 1
-				av.Size = UDim2.fromOffset(120, 120)
-				av.AnchorPoint = Vector2.new(0.5, 0)
-				av.Position = UDim2.new(0.5, 0, 0, 2)
-				av.Parent = c
+				UI.grad(c, if mine then UI.C.cardOn else UI.C.card, UI.C.card2)
+				UI.stroke(c, if mine then UI.C.on else UI.C.edge, if mine then 2 else 1, if mine then 0 else 0.55)
+				local a = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 112), Position = UDim2.fromOffset(0, 4), Parent = c })
 				if m.av then
-					Sprite.applyAvatar(av, m.av)
+					avLayers(a, m.av, 112)
 				end
-				T(c, m.n .. (if m.host then "（ホスト）" else ""), 13, nil, { Position = UDim2.fromOffset(4, 122) })
+				UI.text({ Text = m.n, TextSize = 13, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -8, 0, 16), Position = UDim2.fromOffset(4, 118), Parent = c })
 				local C = G.CL[m.c or "BeastTamer"] or G.CL.BeastTamer
-				T(c, C.n, 12, hex(C.c), { Position = UDim2.fromOffset(4, 144) })
-				local tag = UI.text({ Text = if m.ready then "準備OK" else "準備中", TextSize = 13, TextColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0, BackgroundColor3 = if m.ready then Color3.fromRGB(122, 224, 106) else Color3.fromRGB(200, 200, 200), Size = UDim2.new(1, -30, 0, 26), Position = UDim2.fromOffset(15, 172), Parent = c })
-				UI.corner(tag, 8)
+				local cr = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 138), Parent = c })
+				UI.hlist(cr, 4, true)
+				UI.chip(cr, C.n, hex(C.c), 1)
+				if m.host then
+					UI.chip(cr, "ホスト", UI.C.eq, 2)
+				end
+				local tag = UI.text({ Text = if m.ready then "準備OK" else "準備中", TextSize = 12, TextColor3 = if m.ready then Color3.fromRGB(20, 60, 20) else Color3.fromRGB(60, 56, 80), BackgroundTransparency = 0, BackgroundColor3 = if m.ready then Color3.fromRGB(122, 224, 106) else Color3.fromRGB(200, 196, 214), Size = UDim2.new(1, -24, 0, 22), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), Parent = c })
+				UI.noStroke(tag)
+				UI.corner(tag, 11)
 			else
-				T(c, if i <= r.max then "参加待ち…" else "—", 13, UI.C.sub, { Position = UDim2.fromOffset(4, 110) })
+				UI.stroke(c, UI.C.edge, 1, if i <= r.max then 0.4 else 0.8)
+				UI.text({ Text = if i <= r.max then "参加待ち…" else "—", TextSize = 12, TextColor3 = UI.C.mute, Size = UDim2.fromScale(1, 1), Parent = c })
 			end
 		end
-		local br = bottomRow(body)
+		local br = bottomRow(body, 38)
 		if me then
-			UI.button({ Text = if me.ready then "準備完了！" else "準備する", TextSize = 16, Size = UDim2.fromOffset(150, 42), BackgroundColor3 = if me.ready then UI.C.green else UI.C.blue, Parent = br }, function()
+			UI.btn(br, { text = if me.ready then "準備完了！" else "準備する", kind = if me.ready then "green" else "sub", size = UDim2.fromOffset(150, 38), order = 1 }, function()
 				ctx.room("ready", not me.ready)
 			end)
 			if me.host then
-				UI.button({ Text = if r.st ~= "wait" then "バトル中の人がいます" elseif all then "出撃！" else "全員の準備を待つ", TextSize = 16, Size = UDim2.fromOffset(200, 42), BackgroundColor3 = if all and r.st == "wait" then UI.C.red else UI.C.panel, Parent = br }, function()
+				local can = all and r.st == "wait"
+				UI.btn(br, { text = if r.st ~= "wait" then "バトル中の人がいます" elseif all then "出撃！" else "全員の準備を待つ", kind = "red", dis = not can, size = UDim2.fromOffset(210, 38), order = 2 }, function()
 					ctx.room("start")
 				end)
 			else
-				T(br, "ホストの出撃を待っています", 13, UI.C.sub, { Size = UDim2.fromOffset(200, 20) })
+				UI.text({ Text = "ホストの出撃を待っています", TextSize = 12, TextColor3 = UI.C.mute, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 38), LayoutOrder = 2, Parent = br })
 			end
 		end
-		UI.button({ Text = "抜ける", TextSize = 14, Size = UDim2.fromOffset(100, 42), BackgroundColor3 = UI.C.panel, Parent = br }, function()
+		UI.btn(br, { text = "抜ける", kind = "sub", ts = 12, size = UDim2.fromOffset(90, 38), order = 3 }, function()
 			ctx.room("leave")
 			ctx.close()
 		end)
@@ -867,7 +1314,7 @@ end
 -- リザルト
 function P.result(res)
 	local title = if res.clear then "ダンジョンクリア！" elseif res.wipe then "全滅…（ここまでの報酬は持ち帰れます）" else "タイムアップ"
-	open("result", title, 720, 340, function(body)
+	open("result", title, 680, math.max(190, 46 + #res.dmg * 22 + 40) + 48, function(body)
 		local tm = math.floor(res.time or 0)
 		T(body, string.format("クリアタイム %d:%02d　進行度 %d%%", tm // 60, tm % 60, math.floor(res.prog * 100)), 16, nil, { TextXAlignment = Enum.TextXAlignment.Left })
 		T(body, "貢献度（与ダメージ）", 12, UI.C.sub, { Position = UDim2.fromOffset(0, 26), TextXAlignment = Enum.TextXAlignment.Left })
@@ -885,7 +1332,10 @@ function P.result(res)
 		end
 		local y2 = 46 + #res.dmg * 22 + 8
 		T(body, "獲得 " .. fmt(res.coins) .. " コイン　EXP " .. fmt(res.exp) .. (if (res.lvup or 0) > 0 then "　レベルアップ！ Lv." .. res.lv else ""), 16, UI.C.gold, { Position = UDim2.fromOffset(0, y2), Size = UDim2.new(1, -240, 0, 22), TextXAlignment = Enum.TextXAlignment.Left })
-		local eg = UI.cell({ Size = UDim2.new(0, 220, 0, 150), Position = UDim2.new(1, -220, 0, 26), Parent = body })
+		local eg = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(0, 220, 0, 150), Position = UDim2.new(1, -220, 0, 0), Parent = body })
+		UI.grad(eg, UI.C.det, UI.C.det2)
+		UI.corner(eg, 10)
+		UI.stroke(eg, UI.C.edge, 1, 0.6)
 		T(eg, "ドロップしたたまご", 13, nil, { Position = UDim2.fromOffset(4, 4) })
 		local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 56), Position = UDim2.fromOffset(0, 28), Parent = eg })
 		local l = Instance.new("UIListLayout")
@@ -903,11 +1353,11 @@ function P.result(res)
 		end
 		T(eg, if #res.eggs == 0 then "なし（進行度60%以上でドロップ）" else table.concat(names, "・") .. (if (res.over or 0) > 0 then "（いっぱいで" .. res.over .. "個はコインに）" else "\n街の「たまご」で孵化"), 11, UI.C.sub, { Position = UDim2.fromOffset(4, 90), Size = UDim2.new(1, -8, 0, 50) })
 		local br = bottomRow(body)
-		UI.button({ Text = "街へ戻る", Size = UDim2.fromOffset(160, 42), BackgroundColor3 = UI.C.green, Parent = br }, function()
+		UI.btn(br, { text = "街へ戻る", kind = "green", size = UDim2.fromOffset(150, 38), order = 1 }, function()
 			ctx.close()
 			ctx.returnTown(nil)
 		end)
-		UI.button({ Text = "同じルームで再戦", Size = UDim2.fromOffset(200, 42), BackgroundColor3 = UI.C.blue, Parent = br }, function()
+		UI.btn(br, { text = "同じルームで再戦", kind = "sub", size = UDim2.fromOffset(190, 38), order = 2 }, function()
 			ctx.close()
 			ctx.returnTown("room")
 		end)
@@ -919,7 +1369,7 @@ function P.idle(c: number, hours: number)
 	open("idle", "おかえりなさい！", 440, 200, function(body)
 		T(body, string.format("放置中にモンスターたちが\n%s コイン を集めてくれました（%.1f時間分）。", fmt(c), hours), 17, UI.C.gold, { Size = UDim2.new(1, 0, 0, 60) })
 		local br = bottomRow(body)
-		UI.button({ Text = "受け取る", Size = UDim2.fromOffset(160, 42), BackgroundColor3 = UI.C.green, Parent = br }, function()
+		UI.btn(br, { text = "受け取る", size = UDim2.fromOffset(160, 38) }, function()
 			ctx.close()
 		end)
 	end)
