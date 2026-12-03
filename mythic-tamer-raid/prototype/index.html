@@ -49,7 +49,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 /* panels & buttons */
 .pn{position:absolute;background:linear-gradient(180deg,#3f3075 0,#2b2052 55%,#231a44 100%);border:4px solid #120a22;border-radius:14px;box-shadow:inset 0 0 0 3px #8a74d0,inset 0 0 0 6px #1b1236,0 8px 0 #0009,0 16px 40px #000a;padding:18px 20px;color:#fff}
 .pn::after{content:'';position:absolute;inset:7px;border-radius:9px;pointer-events:none;--r:radial-gradient(circle,#fff2b0 0 2px,#d89a2a 2.5px 4px,#120a22 4.5px 5.5px,transparent 6px);background:var(--r) left top/14px 14px no-repeat,var(--r) right top/14px 14px no-repeat,var(--r) left bottom/14px 14px no-repeat,var(--r) right bottom/14px 14px no-repeat}
-.modal{padding:40px 24px 18px}.modal .body{height:100%;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+.modal{padding:40px 24px 18px;z-index:30}.modal .body{height:100%;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
 .ribbon{position:absolute;left:50%;top:-26px;transform:translateX(-50%);white-space:nowrap;z-index:2}
 .ribbon span{display:block;position:relative;z-index:1;background:linear-gradient(#ff9070,#e04a36 60%,#c83a2a);color:#fff;font-size:24px;padding:4px 40px;border:4px solid #120a22;border-radius:8px;box-shadow:inset 0 3px 0 #ffc8b0,inset 0 -4px 0 #9a2418,0 5px 0 #0008;text-shadow:2px 2px 0 #7a1a10}
 .ribbon::before,.ribbon::after{content:'';position:absolute;top:14px;width:34px;height:32px;background:#a8281a;border-top:4px solid #120a22;border-bottom:4px solid #120a22}
@@ -231,8 +231,8 @@ const U=1.5; // 論理解像度640×360（1ドット=1.5CSSpx／960×540の中�
 const stage=$('#stage'),wrap=$('#wrap'),world=$('#world'),fx=$('#fx'),ui=$('#ui'),wfx=$('#wfx');
 const bgc=$('#bgc'),bg=bgc.getContext('2d');bg.imageSmoothingEnabled=false;
 // UIの縮尺：PCなど大きく映るときは0.72でコンパクトに。スマホで画面全体が小さく映るときは、ボタンが約42px（指で押せる大きさ）を下回らないように大きくする（最大1）
-let UIK=.72;
-function fit(){const sm=innerHeight<500;$('.note')&&($('.note').style.display=sm?'none':'');const s=Math.min(innerWidth/960,(innerHeight-(sm?0:34))/540);const k=s>=1?Math.floor(s*2)/2:s;stage.style.transform=`scale(${k})`;wrap.style.width=960*k+'px';wrap.style.height=540*k+'px';UIK=Math.min(1,Math.max(.72,42/(62*k)));stage.style.setProperty('--uiK',UIK);
+let UIK=.72,STK=1;
+function fit(){const sm=innerHeight<500;$('.note')&&($('.note').style.display=sm?'none':'');const s=Math.min(innerWidth/960,(innerHeight-(sm?0:34))/540);const k=s>=1?Math.floor(s*2)/2:s;stage.style.transform=`scale(${k})`;STK=k;wrap.style.width=960*k+'px';wrap.style.height=540*k+'px';UIK=Math.min(1,Math.max(.72,42/(62*k)));stage.style.setProperty('--uiK',UIK);
  // Robloxの上のバー：画面の実際の大きさで高さ58px・左から約180pxを使う（2024年11月から）。試作では1pxの実寸＝1/k。左上のHUDはその右から
  stage.style.setProperty('--dp',(1/k)+'px');stage.style.setProperty('--rbxS',(184/k)+'px')}
 addEventListener('resize',fit);fit();
@@ -721,7 +721,9 @@ function banner(txt,sub='',y=200,ms=1300){const d=document.createElement('div');
 let screen='town',modal=null,preview=null;
 const h=(html)=>{const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstChild};
 function closeModal(){if(modal){modal.remove();modal=null}if(preview){preview=null;refreshHero()}}
-function openModal(title,w=760,ht=430){closeModal();modal=h(`<div class="pn modal" role="dialog" aria-label="${title}" style="left:${(960/UIK-w)/2}px;top:${(540/UIK-ht)/2+24}px;width:${w}px;height:${ht}px"><div class="ribbon"><span>${title}</span></div><button class="x" aria-label="閉じる">×</button><div class="body"></div></div>`);modal.querySelector('.x').onclick=closeModal;ui.appendChild(modal);return modal.querySelector('.body')}
+// 窓は「Robloxの上のバー（実寸58px）＋題のリボン」より下、画面の下端より上に収める。入りきらないときは小さくして中をスクロール
+function openModal(title,w=760,ht=430){closeModal();const k=STK,W=960/UIK,H=540/UIK,top0=58/k/UIK+30,bot=10;w=Math.min(w,W-16);ht=Math.min(ht,H-top0-bot);const tp=Math.max(top0,Math.min((H-ht)/2+24,H-bot-ht));
+ modal=h(`<div class="pn modal" role="dialog" aria-label="${title}" style="left:${(W-w)/2}px;top:${tp}px;width:${w}px;height:${ht}px"><div class="ribbon"><span>${title}</span></div><button class="x" aria-label="閉じる">×</button><div class="body"></div></div>`);modal.querySelector('.x').onclick=closeModal;ui.appendChild(modal);return modal.querySelector('.body')}
 function avCanvas(cfg,css=192,weapon){const p=mk(CW,CW);drawAv(p.g,buildAv(cfg,weapon),{});return cvs(p,css)}
 function portrait(cfg,css){const p=mk(CW,CW);drawAv(p.g,buildAv(cfg,'novice'),{});const q=mk(56,56);q.g.drawImage(p.c,33,26,56,56,0,0,56,56);return cvs(q,css)}
 function hud(){let el=$('#hud');if(!el){el=h('<div id="hud"></div>');ui.appendChild(el)}
@@ -785,7 +787,7 @@ const botCfg=()=>({skin:Math.floor(Math.random()*6),hair:rnd(Object.keys(HAIRS))
 let RS={d:0,diff:'Normal',stage:1,max:4};
 function openGate(){const b=openModal('ダンジョン入口',860,470);const draw=()=>{b.innerHTML='';const g=h('<div class="grid" style="grid-template-columns:repeat(5,1fr)"></div>');DUN.forEach((d,i)=>{const c=h(`<div class="cell ${RS.d===i?'sel':''}"><div style="font-size:14px">${d.n}</div><div class="small"><span style="color:${EL[d.el].c}">${EL[d.el].n}属性</span></div></div>`);c.insertBefore(cvs(monSprite(d.boss),64),c.firstChild);c.onclick=()=>{RS.d=i;draw()};g.appendChild(c)});b.appendChild(g);
  const f=h('<div style="margin-top:8px"></div>');opts(f,'難易度',[['Normal','ノーマル'],['Hard','ハード','HP×2.5／レア×1.5']],RS.diff,k=>{RS.diff=k;draw()});opts(f,'ステージ',[...Array(10)].map((_,i)=>[i+1,String(i+1)]),RS.stage,k=>{RS.stage=k;draw()});opts(f,'最大人数',[[1,'1人'],[2,'2人'],[3,'3人'],[4,'4人']],RS.max,k=>{RS.max=k;draw()});b.appendChild(f);
- const r=h('<div class="row"><button class="btn">ルームを作成</button><span class="small" style="margin-left:12px">公開ルーム：</span></div>');r.firstChild.onclick=()=>openRoom(false);
+ const r=h('<div class="row" style="position:sticky;bottom:-2px;z-index:2;background:#251b48;padding:8px 0 4px;box-shadow:0 -6px 8px #251b48"><button class="btn">ルームを作成</button><span class="small" style="margin-left:12px">公開ルーム：</span></div>');r.firstChild.onclick=()=>openRoom(false);
  [[1,'Hard',3,'ガロ'],[0,'Normal',5,'ルル']].forEach(([d,df,st,host])=>{const bt=h(`<button class="btn sub" style="font-size:14px">${host}の部屋：${DUN[d].n.slice(-4)} ${df} St.${st}（2/4）</button>`);bt.onclick=()=>{RS={d,diff:df,stage:st,max:4};openRoom(host)};r.appendChild(bt)});b.appendChild(r)};draw()}
 let room=[];
 function openRoom(joinHost){const d=DUN[RS.d];room=[{you:1,name:'あなた',cfg:S.av,cls:S.cls,ready:false}];if(joinHost){room.unshift({name:joinHost,cfg:botCfg(),cls:rnd(Object.keys(CL)),ready:true,host:1});room.push({name:rnd(BOTN.filter(n=>n!==joinHost)),cfg:botCfg(),cls:rnd(Object.keys(CL)),ready:true})}else room[0].host=1;
