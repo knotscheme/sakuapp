@@ -118,7 +118,7 @@ def safe_kill(m, kill):
     return kill
 
 
-def unify_outline(c, blend=None):
+def unify_outline(c, blend=None, bgfrac=None):
     """外周の線を取り除いてから、全モンスター共通の1px輪郭線を引き直す（線の太さ・色のばらつきをなくす）。"""
     c = c.copy()
     if CHROMA:  # 外側に接している、背景と同じ色合いの画素（にじみの残り）を外す
@@ -215,7 +215,8 @@ def unify_outline(c, blend=None):
     hl, nh = ndimage.label(ndimage.binary_fill_holes(m | edge) & ~(m | edge))
     for hi_ in range(1, nh + 1):
         hm = hl == hi_
-        if hm.sum() <= 10:
+        # 元の絵でも背景だった所（足の指の間・輪の内側など）は埋めない
+        if hm.sum() <= 10 and (bgfrac is None or bgfrac[hm].mean() < .6):
             edge |= hm
     idx = ndimage.distance_transform_edt(~m, return_distances=False, return_indices=True)
     near = c[idx[0], idx[1], :3].astype(float)
@@ -234,6 +235,7 @@ for k, (mid, m, b) in enumerate(zip(ids, masks, boxes)):
     r_ = max(1, int(round(scale * .6)))
     thin = m & ~ndimage.binary_opening(m, structure=np.ones((2 * r_ + 1, 2 * r_ + 1), bool))
     blend = np.zeros((ph, pw), bool)  # 背景と混ざった縁のブロック
+    pbg = np.ones((ph, pw))  # 元の絵で背景だった割合
     for yy in range(ph):
         for xx in range(pw):
             ya, yb = int(y0 + yy * scale), int(y0 + (yy + 1) * scale)
@@ -241,6 +243,7 @@ for k, (mid, m, b) in enumerate(zip(ids, masks, boxes)):
             mm = m[ya:yb, xa:xb]
             if mm.size == 0:
                 continue
+            pbg[yy, xx] = 1 - mm.mean()
             if mm.mean() < .45 and not (mm.mean() >= .15 and thin[ya:yb, xa:xb].sum() >= scale * .8):
                 continue
             c = im[ya:yb, xa:xb][mm]
@@ -265,6 +268,11 @@ for k, (mid, m, b) in enumerate(zip(ids, masks, boxes)):
     canvas = np.zeros((64, 64, 4), np.uint8)
     cblend = np.zeros((64, 64), bool)
     ox, oy = 32 - pw // 2, 60 - ph
+    cbg = np.ones((64, 64))
+    for yy in range(ph):
+        for xx in range(pw):
+            if 0 <= oy + yy < 64 and 0 <= ox + xx < 64:
+                cbg[oy + yy, ox + xx] = pbg[yy, xx]
     for yy in range(ph):
         for xx in range(pw):
             Y, X = oy + yy, ox + xx
@@ -290,6 +298,6 @@ for k, (mid, m, b) in enumerate(zip(ids, masks, boxes)):
             good = (canvas[..., 3] > 0) & ~cand
             idx = ndimage.distance_transform_edt(~good, return_distances=False, return_indices=True)
             canvas[cand] = canvas[idx[0], idx[1]][cand]
-    canvas = unify_outline(canvas, cblend)
+    canvas = unify_outline(canvas, cblend, cbg)
     Image.fromarray(canvas).save(f'{out}/{mid}.png')
 print('scale', round(scale, 2), 'saved', ids)
