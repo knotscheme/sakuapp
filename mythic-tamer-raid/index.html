@@ -127,6 +127,8 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .dmg.heal{color:#9cff8a}
 .dmg.info{font-size:18px;color:#bfe8ff}
 .pt{position:absolute;width:4px;height:4px}
+.urring{position:absolute;border-radius:50%;pointer-events:none;animation:urr 1.2s steps(6) infinite}
+@keyframes urr{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.25);opacity:0}}
 .banner{position:absolute;left:0;right:0;text-align:center;font-size:56px;color:#ffe066;text-shadow:3px 0 #120a22,-3px 0 #120a22,0 3px #120a22,0 -3px #120a22,0 7px 0 #b8301e,3px 9px 0 #120a22,0 0 24px #ff8a5a;pointer-events:none}
 .banner small{display:inline-block;margin-top:6px;font-size:20px;color:#fff;background:#120a22c0;padding:2px 16px;border-radius:12px;text-shadow:none}
 #flash{position:absolute;inset:0;opacity:0;pointer-events:none}
@@ -147,7 +149,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
   <div id="fx"><div id="flash"></div></div>
   <div id="ui"></div>
 </div></div>
-<div class="note">試作版：絵はすべてコードで描いた仮のドット絵です（キャラ96px・モンスター64px。本番は画像に差し替え）。地面をタップで移動、建物をタップで入店。</div>
+<div class="note">試作版：モンスターは110体ともドット絵に差し替え済み（大きさはレア度で変わり、レア以上は光る）。地面をタップで移動、建物をタップで入店。</div>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -498,12 +500,22 @@ function ensureChunks(){const a=AR[B.d.id],L=$('#chunks'),i0=Math.floor(cam[0]/C
  for(const[k,v]of chunks)if(v.i<i0-2||v.i>i1+2||v.j<j0-2||v.j>j1+2){v.c.remove();chunks.delete(k)}}
 function drawArena(d){bgc.style.display='none';$('#chunks').innerHTML='';chunks=new Map()}
 /* ---------- アクター ---------- */
+// レア度ごとの大きさ（64pxの絵に掛ける）と、まわりのエフェクト（光の色・粒の間隔・粒の色）
+const RSZ={Common:.6,Rare:.68,Epic:.78,Legendary:.86,Mythic:.94,Ultra:1.04};
+const RFX={Rare:{gl:'',iv:1.1,pc:['#bfe6ff','#ffffff']},Epic:{gl:'#b06aff',gs:3,iv:.55,pc:['#d6a8ff','#ffffff']},Legendary:{gl:'#ffb02e',gs:4,iv:.3,pc:['#ffd84a','#fff2b0','#ffffff'],up:1},Mythic:{gl:['#ff5ab0','#8ad8ff','#fff27a'],gs:4,iv:.2,pc:['#ff8ad0','#8ad8ff','#fff27a','#ffffff'],up:1,pulse:1},Ultra:{gl:'#ff3a3a',gl2:'#ffd84a',gs:5,iv:.11,pc:['#ff5a3a','#ffd84a','#ffffff'],up:1,pulse:1,ring:1}};
+function monK(a){return !a.cfg&&a.mid&&!MON[a.mid].boss?(RSZ[MON[a.mid].r]||1):1}
+function auraFx(a,dt){const f=!a.cfg&&!a.enemy&&a.mid&&RFX[MON[a.mid].r];if(!f)return '';
+ a.fxT=(a.fxT||Math.random()*f.iv)-dt;if(a.fxT<=0&&a.cv.c.style.opacity!=='0'){a.fxT=f.iv*(.7+Math.random()*.6);const w=a.sz*a.k,d=document.createElement('div');d.className='pt';const s=(f.up?2+(Math.random()<.4):2)*U;
+  const x=a.x+(Math.random()-.5)*w*.75,y=a.y-Math.random()*w*.8-2;d.style.cssText=`left:${x*U}px;top:${y*U}px;width:${s}px;height:${s}px;background:${f.pc[Math.floor(Math.random()*f.pc.length)]};z-index:${Math.round(a.y)+2001}`;wfx.appendChild(d);
+  const rise=(f.up?18+Math.random()*16:6)*U;d.animate(f.up?[{transform:'translate(0,0)',opacity:1},{transform:`translate(0,${-rise}px)`,opacity:0}]:[{transform:'scale(0)',opacity:1},{transform:'scale(1.6)',opacity:1,offset:.5},{transform:'scale(0)',opacity:0}],{duration:f.up?900:600,easing:'steps(8)'}).onfinish=()=>d.remove()}
+ if(!f.gl)return '';const p=f.pulse?(Math.floor(a.t*4)%2?1:.7):1,g=Math.round(f.gs*p*U/(a.k||1)*10)/10,c=Array.isArray(f.gl)?f.gl[Math.floor(a.t*1.5)%f.gl.length]:f.gl,ds=`drop-shadow(0 0 ${g}px ${c})`;return ds+' '+ds+(f.gl2?` drop-shadow(0 0 ${Math.round(g*.5)}px ${f.gl2})`:'')}
 let actors=[];
 function addActor(o){const el=document.createElement('div');el.className='act';const sz=o.size||(o.cfg?CW:64),cv=mk(sz,sz);cv.c.style.width=sz*U+'px';
- const sh=document.createElement('div');sh.className='shadow';sh.style.width=((o.cfg?48:sz*.5)*U)+'px';sh.style.left=(-(o.cfg?24:sz*.25)*U)+'px';sh.style.top=(-4*U)+'px';if(!o.enemy&&o.hp==null&&!o.cfg&&o.atkV)sh.style.background='#3da5ff80';el.append(sh,cv.c);
- const a=Object.assign({el,cv,sz,t:Math.random()*5,mode:'idle',dx:0,dy:0,hurt:0,atk:0,atkD:.35,vx:0},o);
+ const k0=o.cfg?1:monK(o),sh=document.createElement('div');sh.className='shadow';sh.style.width=((o.cfg?48:sz*.5*k0)*U)+'px';sh.style.left=(-(o.cfg?24:sz*.25*k0)*U)+'px';sh.style.top=(-4*U)+'px';if(!o.enemy&&o.hp==null&&!o.cfg&&o.atkV)sh.style.background='#3da5ff80';el.append(sh,cv.c);
+ const a=Object.assign({el,cv,sz,k:k0,t:Math.random()*5,mode:'idle',dx:0,dy:0,hurt:0,atk:0,atkD:.35,vx:0},o);
  if(o.cfg)a.P=buildAv(o.cfg,o.weapon);else{const sp=monSprite(o.mid,o.shiny);cv.g.drawImage(sp.c,0,0)}
- if(o.hp!=null){const b=document.createElement('div');b.className='hpb'+(o.enemy?' en':'');b.style.width=(sz*.6*U)+'px';b.style.left=(-sz*.3*U)+'px';b.style.top=(-(o.cfg?100:sz+6)*U)+'px';b.innerHTML='<i></i>';el.append(b);a.bar=b.firstChild}
+ if(o.hp!=null){const b=document.createElement('div');b.className='hpb'+(o.enemy?' en':'');b.style.width=(sz*.6*U)+'px';b.style.left=(-sz*.3*U)+'px';b.style.top=(-(o.cfg?100:sz*k0+6)*U)+'px';b.innerHTML='<i></i>';el.append(b);a.bar=b.firstChild}
+ if(!o.cfg&&!o.enemy&&o.mid&&MON[o.mid].r==='Ultra'){const r=document.createElement('div');r.className='urring';const w=sz*.7*k0;r.style.cssText=`width:${w*U}px;height:${w*.32*U}px;left:${-w/2*U}px;top:${-w*.16*U-2*U}px;border:${U}px solid #ffd84a;box-shadow:0 0 ${3*U}px #ff3a3a`;el.insertBefore(r,el.firstChild)}
  world.appendChild(el);actors.push(a);return a}
 function rmActor(a){a.el.remove();actors=actors.filter(x=>x!==a)}
 function stepActor(a,dt){a.t+=dt;let po={},ox=a.dx,oy=0,rot=0,oyD=0;
@@ -514,8 +526,8 @@ function stepActor(a,dt){a.t+=dt;let po={},ox=a.dx,oy=0,rot=0,oyD=0;
  if(a.cfg)drawAv(a.cv.g,a.P,po);
  if(a.lx!=null){const mvx=a.x-a.lx;if(mvx>.05)a.face=1;else if(mvx<-.05)a.face=-1}a.lx=a.x;if(a.atk>0&&a.dir&&Math.abs(a.dir[0])>.2)a.face=Math.sign(a.dir[0]);const fs=(a.face||1)*(a.mid&&MON[a.mid].fl||1);
  const down=a.hp!=null&&a.hp<=0;
- a.cv.c.style.transform=down?`rotate(${a.enemy?0:-90}deg)`:`translate(0,${oy*U}px) rotate(${rot*fs}deg) scaleX(${fs})`;a.cv.c.style.opacity=down?(a.enemy?0:.5):(a.catching?.85:1);
- a.cv.c.style.filter=a.hurt>0&&a.hurt>.08?'brightness(0) invert(1)':a.catching||a.buffT>0?'drop-shadow(0 0 4px #ffd84a)':a.mark>0?'drop-shadow(0 0 3px #ff5a5a)':'';if(a.mark>0)a.mark-=dt;
+ const kk=a.k||1;a.cv.c.style.transformOrigin='50% 94%';a.cv.c.style.transform=(down?`rotate(${a.enemy?0:-90}deg)`:`translate(0,${oy*U}px) rotate(${rot*fs}deg) scaleX(${fs})`)+(kk!==1?` scale(${kk})`:'');const au=down?'':auraFx(a,dt);a.cv.c.style.opacity=down?(a.enemy?0:.5):(a.catching?.85:1);
+ a.cv.c.style.filter=a.hurt>0&&a.hurt>.08?'brightness(0) invert(1)':a.catching||a.buffT>0?'drop-shadow(0 0 4px #ffd84a)':a.mark>0?'drop-shadow(0 0 3px #ff5a5a)':au;if(a.mark>0)a.mark-=dt;
  a.cv.c.style.left=(-(a.cfg?60:a.sz/2)*U)+'px';a.cv.c.style.top=(-(a.cfg?118:a.sz*15/16)*U)+'px';
  a.el.style.left=Math.round(a.x+ox)*U+'px';a.el.style.top=Math.round(a.y+oyD)*U+'px';a.el.style.zIndex=Math.round(a.y)+2000;
  if(a.bar)a.bar.style.width=Math.max(0,a.hp/a.mhp*100)+'%'}
@@ -546,14 +558,14 @@ let hero=null,pet=null,cam=[0,0];
 function setCam(x,y){cam=[Math.round(x),Math.round(y)];$('#cam').style.transform=`translate(${-cam[0]*U}px,${-cam[1]*U}px)`}
 function refreshHero(){if(!hero)return;const cfg=preview?preview.av:S.av,w=preview?.weapon||S.weapon;hero.cfg=cfg;hero.P=buildAv(cfg,w)}
 function enterTown(){screen='town';clearWorld();ui.innerHTML='';const sp=$('#spots');sp.innerHTML='';$('#tint').style.background='transparent';drawTown();hud();
- hero=addActor({cfg:S.av,weapon:S.weapon,x:640,y:330,tx:640,ty:330});const pm=S.mons.find(m=>m.uid===S.party[0]);if(pm)pet=addActor({mid:pm.id,shiny:pm.shiny,x:612,y:336,tx:612,ty:336});else pet=null;
+ hero=addActor({cfg:S.av,weapon:S.weapon,x:640,y:330,tx:640,ty:330});const pm=S.mons.find(m=>m.uid===S.party[0]);if(pm)pet=addActor({mid:pm.id,shiny:pm.shiny,x:582,y:334,tx:582,ty:334});else pet=null;
  FAC.concat([{id:'gate',n:'ダンジョン入口',r:[560,20,160,150]}]).forEach(f=>{const b=h(`<button class="spot" aria-label="${f.n}" style="left:${f.r[0]*U}px;top:${f.r[1]*U}px;width:${f.r[2]*U}px;height:${f.r[3]*U}px"><span class="lbl">${f.n}</span></button>`);b.onclick=e=>{e.stopPropagation();openFac(f.id)};sp.appendChild(b)});
  const bar=h('<div class="dock"></div>');[['paw','ステータス',openStatus],['bag','バッグ',openBag],['book','図鑑',openDex],['flag','出撃',openGate,1]].forEach(([ic,n,f,hot])=>{const b=h(`<button class="dbtn ${hot?'hot':''}"><span>${n}</span></button>`);b.prepend(cvs(icon(ic),38));b.onclick=e=>{e.stopPropagation();f()};bar.appendChild(b)});ui.appendChild(bar);
  townStep(0);
  if(!enterTown.idleShown){enterTown.idleShown=1;const c=Math.round(120*(5+2*3)*(1+.1*(S.up.idle-1))/10)*10;S.coins+=c;hud();setTimeout(()=>{const b=openModal('おかえりなさい！',460,230);b.innerHTML=`<p style="font-size:20px">放置中にモンスターたちが<br><span class="price">${fmt(c)} コイン</span> を集めてくれました（2時間分）。</p><button class="btn">受け取る</button>`;b.querySelector('.btn').onclick=closeModal},300)}}
 function clearWorld(){actors.forEach(a=>a.el.remove());actors=[];fx.querySelectorAll(':scope > :not(#flash)').forEach(e=>e.remove());wfx.innerHTML=''}
 stage.addEventListener('pointerdown',e=>{if(screen!=='town'||modal||e.target.closest('button,.pn'))return;const r=stage.getBoundingClientRect(),k=r.width/960;const x=(e.clientX-r.left)/k/U+cam[0],y=(e.clientY-r.top)/k/U+cam[1];if(hero){hero.tx=Math.max(48,Math.min(MAPW-48,x));hero.ty=Math.max(200,Math.min(MAPH-40,y+10))}});
-function townStep(dt){if(!hero)return;if(keys.x||keys.y){hero.tx=Math.max(48,Math.min(MAPW-48,hero.x+keys.x*30));hero.ty=Math.max(200,Math.min(MAPH-40,hero.y+keys.y*30))}for(const a of[hero,pet]){if(!a)continue;if(a===pet){a.tx=hero.x-28;a.ty=hero.y+6}const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy);if(d>1.5){const sp=(a===pet?90:80)*dt;a.x+=dx/d*Math.min(sp,d);a.y+=dy/d*Math.min(sp,d);a.mode='walk'}else a.mode='idle'}
+function townStep(dt){if(!hero)return;if(keys.x||keys.y){hero.tx=Math.max(48,Math.min(MAPW-48,hero.x+keys.x*30));hero.ty=Math.max(200,Math.min(MAPH-40,hero.y+keys.y*30))}for(const a of[hero,pet]){if(!a)continue;if(a===pet){const f=hero.face||1,ahead=(a.x-hero.x)*f>0;let bx=hero.x-f*58,by=hero.y+4;if(ahead&&Math.abs(a.x-hero.x)<70){bx=a.x;by=a.y+(by-a.y)*.3}/* 向きを変えたら前に回り込まず、主人が通り過ぎるのを待つ */if(Math.hypot(bx-a.x,by-a.y)>14||hero.mode==='walk'){a.tx=bx;a.ty=by}}const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy);if(d>1.5){const sp=(a===pet?90:80)*dt;a.x+=dx/d*Math.min(sp,d);a.y+=dy/d*Math.min(sp,d);a.mode='walk'}else a.mode='idle'}
  setCam(Math.max(0,Math.min(MAPW-640,hero.x-320)),Math.max(0,Math.min(MAPH-360,hero.y-210)))}
 
 /* ---------- 施設 ---------- */
@@ -619,7 +631,7 @@ function startBattle(){screen='battle';clearWorld();ui.innerHTML='';$('#spots').
  const PP=[[-28,-10],[28,-10],[-28,30],[28,30]];
  room.forEach((m,i)=>{const atk=0,hp=pHp();m.book=m.book||(m.you?S.weapon:rnd(Object.keys(BOOKS)));B.allies.push(addActor({cfg:m.cfg,weapon:m.book,x:CX+PP[i][0],y:CY+PP[i][1],fox:PP[i][0]-PP[Math.max(0,room.findIndex(r=>r.you))][0],foy:PP[i][1]-PP[Math.max(0,room.findIndex(r=>r.you))][1],hp,mhp:hp,name:m.name,you:m.you,cls:m.cls,atkV:atk,cd:Math.random(),gauge:0}));B.dmg[m.name]=0});
  const list=[],my=S.party.map(u=>S.mons.find(m=>m.uid===u)).filter(Boolean);B.myParty=my;B.lead=0;room.forEach(m=>(m.you?my.slice(0,1):[{id:rnd(d.mi.slice(0,4)),lv:5,rank:1}]).forEach(mm=>list.push([m,mm])));
- const MO=[[42,8],[-42,8],[0,28],[56,26],[-56,26]],cnt={};list.forEach(([m,mm],j)=>{const k=cnt[m.name]=(cnt[m.name]||0)+1,o=MO[(k-1)%5];B.mons.push(addActor({mid:mm.id,shiny:mm.shiny,x:CX+o[0],y:CY+o[1],offx:o[0],offy:o[1],owner:m.name,mine:!!m.you,atkV:m.you?leadAtk(0):mAtk(mm,m.cls,m.book,0),...(()=>{const q=bookOf(m.book,mm.id);return{bspd:q.spd,bcrit:q.crit,wzN:q.wz}})(),ek:MON[mm.id].el,cd:Math.random()*1.2,cls:m.cls}))});
+ const MO=[[62,8],[-62,8],[0,36],[80,30],[-80,30]],cnt={};list.forEach(([m,mm],j)=>{const k=cnt[m.name]=(cnt[m.name]||0)+1,o=MO[(k-1)%5];B.mons.push(addActor({mid:mm.id,shiny:mm.shiny,x:CX+o[0],y:CY+o[1],offx:o[0],offy:o[1],owner:m.name,mine:!!m.you,atkV:m.you?leadAtk(0):mAtk(mm,m.cls,m.book,0),...(()=>{const q=bookOf(m.book,mm.id);return{bspd:q.spd,bcrit:q.crit,wzN:q.wz}})(),ek:MON[mm.id].el,cd:Math.random()*1.2,cls:m.cls}))});
  const dps=B.mons.reduce((s,a)=>s+a.atkV*(a.bspd||1)/1.1,0)*1.6;B.base=dps*(RS.diff==='Hard'?1.25:1)*(1+.05*(RS.stage-1));
  buildBattleUI();if(B.myParty.length)partyBar();nextWave()}
 function buildBattleUI(){ui.innerHTML='';
