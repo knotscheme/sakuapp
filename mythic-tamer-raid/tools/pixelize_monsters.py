@@ -101,6 +101,23 @@ def rgb2hue(a):
     return np.where(mx - mn == 0, 0, h)
 
 
+def safe_kill(m, kill):
+    """kill を外しても体がちぎれないようにする（ちぎれる所に接する画素は残す）。細い脚やしっぽを守る"""
+    st8 = np.ones((3, 3), int)
+    n0 = ndimage.label(m, structure=st8)[1]
+    for _ in range(4):
+        lb2, n2 = ndimage.label(m & ~kill, structure=st8)
+        if n2 <= n0 or not kill.any():
+            break
+        sz2 = ndimage.sum(np.ones_like(lb2), lb2, range(1, n2 + 1))
+        # ちぎれる部分のうち、4画素以上ある（意味のある脚・しっぽ）ものだけ守る。ゴミの粒は守らない
+        keep_parts = np.isin(lb2, np.where((sz2 < sz2.max()) & (sz2 >= 4))[0] + 1)
+        if not keep_parts.any():
+            break
+        kill = kill & ~ndimage.binary_dilation(keep_parts, structure=st8.astype(bool))
+    return kill
+
+
 def unify_outline(c, blend=None):
     """外周の線を取り除いてから、全モンスター共通の1px輪郭線を引き直す（線の太さ・色のばらつきをなくす）。"""
     c = c.copy()
@@ -117,7 +134,7 @@ def unify_outline(c, blend=None):
             kill = ring & close & (blend if blend is not None else True)
             if not kill.any():
                 break
-            c[kill] = 0
+            c[safe_kill(c[..., 3] > 0, kill)] = 0
     if CHROMA and CONTAM.any():  # 外周で、すぐ内側の画素よりマゼンタ寄りの画素（にじみ）を外す
         for _ in range(3):
             m = c[..., 3] > 0
@@ -128,10 +145,11 @@ def unify_outline(c, blend=None):
             rgb = c[..., :3].astype(int)
             ex = np.minimum(rgb[..., 0], rgb[..., 2]) - rgb[..., 1]
             ix = ndimage.distance_transform_edt(~inner, return_distances=False, return_indices=True)
-            kill = ring & (ex > 35) & (ex > ex[ix[0], ix[1]] + 30)
+            gr = rgb[..., 1] < .65 * np.minimum(rgb[..., 0], rgb[..., 2])  # 緑が少ない＝マゼンタ寄り（ピンクの舌などは残す）
+            kill = ring & gr & (ex > 35) & (ex > ex[ix[0], ix[1]] + 30)
             if not kill.any():
                 break
-            c[kill] = 0
+            c[safe_kill(c[..., 3] > 0, kill)] = 0
     def ring_info(c):
         m = c[..., 3] > 0
         ring = m & ~ndimage.binary_erosion(m)
@@ -143,24 +161,43 @@ def unify_outline(c, blend=None):
             inner = ndimage.binary_erosion(m)
         if inner.any():
             ix = ndimage.distance_transform_edt(~inner, return_distances=False, return_indices=True)
-            return ring, lum, ex, lum[ix[0], ix[1]], ex[ix[0], ix[1]]
-        return ring, lum, ex, lum, ex
+            iex = ex[ix[0], ix[1]]
+        else:
+            iex = ex
+        # 比べる明るさは「すぐ隣の内側の画素」。細い舌やしっぽは内側の画素がないので削られない
+        ilum = ndimage.maximum_filter(np.where(m & ~ring, lum, 0), size=3)
+        return ring, lum, ex, ilum, iex
 
     for _ in range(2):  # 元の線（外周の暗い画素）を最大2pxまで外す
         ring, lum, ex, ilum, iex = ring_info(c)
         dark = ring & ((lum < 120) | ((lum < 230) & (lum < ilum * .8)) | ((lum < 400) & (lum < ilum * .65)))
         if dark.sum() < ring.sum() * .25:
             break
-        c[dark] = 0
+        c[safe_kill(c[..., 3] > 0, dark)] = 0
     # 仕上げ：外周に残った、体の色より暗い画素・マゼンタ寄りの画素（線やにじみの残り）を外す
     for _ in range(2):
         ring, lum, ex, ilum, iex = ring_info(c)
         m = c[..., 3] > 0  # 太い部分の縁だけが対象（細い耳・しっぽは削らない）
         thick = ndimage.binary_dilation(ndimage.binary_erosion(m, iterations=2), iterations=3)
-        kill = ring & thick & (((lum < 400) & (lum < ilum * .65)) | (CHROMA and CONTAM.any()) & (ex > 22) & (ex > iex + 20))
+        kill = ring & thick & (((lum < 400) & (lum < ilum * .65)) | (CHROMA and CONTAM.any()) & (ex > 22) & (ex > iex + 20) & (c[..., 1].astype(int) < .65 * np.minimum(c[..., 0], c[..., 2]).astype(int)))
         if not kill.any():
             break
-        c[kill] = 0
+        c[safe_kill(c[..., 3] > 0, kill)] = 0
+    # 輪郭の外に飛び出した、体より暗い小さなとげ（元の線の残り）を外す。体と同じ暗さの脚先などは残す
+    m = c[..., 3] > 0
+    lum = c[..., :3].astype(int).sum(2)
+    core_ = ndimage.binary_opening(m, structure=np.ones((3, 3), bool))
+    tl, tn = ndimage.label(m & ~core_, structure=np.ones((3, 3), int))
+    for ti in range(1, tn + 1):
+        tm = tl == ti
+        if tm.sum() > 4:
+            continue
+        nb_ = ndimage.binary_dilation(tm, structure=np.ones((3, 3), bool)) & core_
+        if nb_.any() and lum[tm].mean() < 330 and lum[tm].mean() < lum[nb_].mean() * .6:
+            m2 = (c[..., 3] > 0) & ~tm
+            st8 = np.ones((3, 3), int)
+            if ndimage.label(m2, structure=st8)[1] <= ndimage.label(c[..., 3] > 0, structure=st8)[1]:
+                c[tm] = 0  # 外しても体がちぎれないときだけ
     m = c[..., 3] > 0
     # まわりに何もない孤立した1画素だけ取り除く（細い茎などは残す）
     nb = ndimage.convolve(m.astype(int), np.ones((3, 3), int), mode='constant') - m
