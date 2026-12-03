@@ -623,11 +623,47 @@ end
 P.eggLeft = eggLeft
 
 function P.eggs()
-	open("eggs", "たまご", 520, 380, function(body)
+	open("eggs", "たまご", 520, 420, function(body)
 		local d = ctx.prof()
 		eggRows = {}
 		T(body, "持っている数 " .. #d.eggs .. "/" .. Eggs.MAX .. "　孵化器 " .. Eggs.INCUBATORS .. "つ（空くと自動で次が入ります）", 12, UI.C.sub, { TextXAlignment = Enum.TextXAlignment.Left })
-		local list = UI.scroll(body, UDim2.new(1, 0, 1, -24), UDim2.fromOffset(0, 24))
+		-- 孵化器：台（クッション）→ たまご → ガラスのドーム の順に重ねる
+		local incRow = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 92), Position = UDim2.fromOffset(0, 22), Parent = body })
+		local hl = Instance.new("UIListLayout")
+		hl.FillDirection = Enum.FillDirection.Horizontal
+		hl.HorizontalAlignment = Enum.HorizontalAlignment.Center
+		hl.Padding = UDim.new(0, 18)
+		hl.Parent = incRow
+		local inInc = {}
+		for _, e in d.eggs do
+			if eggLeft(e) ~= nil then
+				table.insert(inInc, e)
+			end
+		end
+		for k = 1, Eggs.INCUBATORS do
+			local slot = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(88, 92), LayoutOrder = k, Parent = incRow })
+			local back = Sprite.new("Icon/inc_back")
+			back.Size = UDim2.fromOffset(88, 88)
+			back.Parent = slot
+			local e = inInc[k]
+			if e then
+				local eg = Sprite.new("Misc/egg_" .. e.r)
+				eg.Size = UDim2.fromOffset(30, 34)
+				eg.Position = UDim2.fromOffset(29, 21)
+				eg.ZIndex = 2
+				eg.Parent = slot
+			else
+				back.ImageTransparency = 0.25
+			end
+			local front = Sprite.new("Icon/inc_front")
+			front.Size = UDim2.fromOffset(88, 88)
+			front.ZIndex = 3
+			front.Parent = slot
+			if not e then
+				UI.text({ Text = "空き", TextSize = 11, TextColor3 = UI.C.sub, Size = UDim2.new(1, 0, 0, 12), Position = UDim2.fromOffset(0, 80), ZIndex = 4, Parent = slot })
+			end
+		end
+		local list = UI.scroll(body, UDim2.new(1, 0, 1, -120), UDim2.fromOffset(0, 120))
 		UI.vlist(list, 6)
 		if #d.eggs == 0 then
 			T(list, "たまごはまだないよ。出撃して進みぐあい60%以上かボスを倒そう！", 14, UI.C.sub, { Size = UDim2.new(1, 0, 0, 60) })

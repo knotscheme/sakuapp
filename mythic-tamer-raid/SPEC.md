@@ -870,6 +870,7 @@ isolated on solid flat magenta background #FF00FF, no ground shadow, no text
 - 色違い（Shiny）は `pixelize.py` のパレットスワップで生成（追加生成しない）。
 - **ボス5体の絵（2026-12-03 差し替え）**：ちびキャラの指定ではボス感が出ないため、ボスだけ「迫力のあるカートゥーン調（約4頭身・威圧するポーズ・太い輪郭・ベタ塗り）」で1体ずつ生成し、`tools/pixelize_monsters.py --canvas 128` で128×128のドット絵にした（元絵は `assets/raw/boss_*.jpg`、ドット絵は `assets/pixel/mon/`）。体に紫が多いバハムートは背景を緑（#00FF00）にして切り抜く。プロンプトは「single character sprite of a boss monster for a 2D game … only one creature … plain solid flat magenta background … Absolutely no scenery, no other characters, no game UI, no text」のように、背景・UI・ほかのキャラが入らない指定を必ず入れる。
 - 敵として出るボスは1.5倍の大きさで表示する（図鑑・編成では等倍）。
+- **孵化器の絵**：生成した孵化器（木と真鍮の台・赤いクッション・ガラスのドーム。元絵 `assets/raw/incubator.jpg`）を96×96のドット絵にし、「台とクッション（`inc_back`）」と「ガラスのドーム（`inc_front`。ガラスは薄い水色の半透明）」の2枚に分ける。たまご画面では 台 → たまご → ドーム の順に重ね、たまごがガラスの中にあるように見せる。空いている孵化器は少し薄く表示し「空き」と出す。ガラス越しに背景のマゼンタが透けた部分は、切り抜きのときに水色のガラスへ置き換える。
 
 ### カテゴリC：アイテム・UI・背景
 
