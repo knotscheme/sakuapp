@@ -936,7 +936,7 @@ function stepActor(a,dt){a.t+=dt;let po={},ox=a.dx,oy=0,rot=0,oyD=0;
  else{po.hb=Math.floor(a.t/.35)%2?-1:0;if(!a.cfg&&!MON[a.mid].boss)oy=Math.floor(a.t/.4)%2?-1:0;if(!a.cfg&&MON[a.mid].boss)oy=Math.round(Math.sin(a.t*2)*2)}
  if(a.hurt>0){a.hurt-=dt;if(a.dir){ox-=Math.round(a.dir[0]*2)}}
  if(a.cfg)drawAv(a.cv.g,a.P,po,1);
- if(a.atk>0)a.fh=1.3;else if(a.fh>0)a.fh-=dt;if(a.lx!=null&&!(a.fh>0)){const mvx=a.x-a.lx;if(mvx>.05)a.face=1;else if(mvx<-.05)a.face=-1}a.lx=a.x;if(a.fh>0&&a.dir&&Math.abs(a.dir[0])>.2)a.face=Math.sign(a.dir[0]);const fs=(a.face||1)*(a.mid&&MON[a.mid].fl||1);
+ if(a.atk>0)a.fh=1.3;else if(a.fh>0)a.fh-=dt;if(a.look&&!(a.fh>0)){const lx=a.look.x-a.x;if(Math.abs(lx)>3)a.face=lx>0?1:-1}/* 連れているモンスターは、ふだんも歩くときも主人の方を向く（攻撃中だけ相手の方） */else if(a.lx!=null&&!(a.fh>0)){const mvx=a.x-a.lx;if(mvx>.05)a.face=1;else if(mvx<-.05)a.face=-1}a.lx=a.x;if(a.fh>0&&a.dir&&Math.abs(a.dir[0])>.2)a.face=Math.sign(a.dir[0]);const fs=(a.face||1)*(a.mid&&MON[a.mid].fl||1);
  const down=a.hp!=null&&a.hp<=0;
  const kk=a.k||1;a.cv.c.style.transformOrigin=a.cfg?'50% 94%':`50% ${a.foot/a.sz*100}%`;a.cv.c.style.transform=(down?`rotate(${a.enemy?0:-90}deg)`:`translate(0,${oy*U}px) rotate(${rot*fs}deg) scaleX(${fs})`)+(kk!==1?` scale(${kk})`:'');const au=down?'':auraFx(a,dt);a.cv.c.style.opacity=down?(a.enemy?0:.5):(a.catching?.85:1);
  a.cv.c.style.filter=a.hurt>0&&a.hurt>.08?'brightness(0) invert(1)':a.catching||a.buffT>0?'drop-shadow(0 0 4px #ffd84a)':a.mark>0?'drop-shadow(0 0 3px #ff5a5a)':au;if(a.mark>0)a.mark-=dt;
@@ -1041,7 +1041,7 @@ let hero=null,pet=null,cam=[0,0];
 function setCam(x,y){cam=[Math.round(x),Math.round(y)];$('#cam').style.transform=`translate(${-cam[0]*U}px,${-cam[1]*U}px)`}
 function refreshHero(){if(!hero)return;const cfg=preview?preview.av:S.av,w=preview?.weapon||S.weapon;hero.cfg=cfg;hero.P=buildAv(cfg,w)}
 function enterTown(){screen='town';clearWorld();ui.innerHTML='';const sp=$('#spots');sp.innerHTML='';$('#tint').style.background='transparent';drawTown();hud();
- hero=addActor({cfg:S.av,weapon:S.weapon,x:640,y:330,tx:640,ty:330});const pm=S.mons.find(m=>m.uid===S.party[0]);if(pm)pet=addActor({mid:pm.id,shiny:pm.shiny,x:582,y:334,tx:582,ty:334});else pet=null;
+ hero=addActor({cfg:S.av,weapon:S.weapon,x:640,y:330,tx:640,ty:330});const pm=S.mons.find(m=>m.uid===S.party[0]);if(pm){pet=addActor({mid:pm.id,shiny:pm.shiny,x:582,y:334,tx:582,ty:334});pet.look=hero}else pet=null;
  FAC.concat([{id:'gate',n:'ダンジョン入口',r:[560,20,160,150]}]).forEach(f=>{const b=h(`<button class="spot" aria-label="${f.n}" style="left:${f.r[0]*U}px;top:${f.r[1]*U}px;width:${f.r[2]*U}px;height:${f.r[3]*U}px"></button>`);b.onclick=e=>{e.stopPropagation();openFac(f.id)};sp.appendChild(b)});
  {const K=1.1,gx=700,gy=200,sg=h(`<button class="sgn" aria-label="ダンジョン入口" style="left:${(gx-21*K)*U}px;top:${(gy-46*K)*U}px;width:${42*K*U}px;height:${46*K*U}px"><span style="top:${16*K*U}px">ダンジョン入口</span></button>`);if(MAPP.g_sign)sg.prepend(cvs(MAPP.g_sign,42*K*U));sg.onclick=e=>{e.stopPropagation();openGate()};sp.appendChild(sg)} // ダンジョン入口も店と同じ小さな木の看板（道の右わき）
  townNpcs(sp);
@@ -1625,7 +1625,7 @@ function battleStep(rdt){if(!B)return;if(B.pause>0){B.pause-=rdt;return}if(B.end
   const o=B.allies.filter(b=>b!==a&&b.hp>0);let gx=a.gx,gy=a.gy;if(o.length){const cx=o.reduce((s,b)=>s+b.x,0)/o.length,cy=o.reduce((s,b)=>s+b.y,0)/o.length,lx=gx-cx,ly=gy-cy,ld=Math.hypot(lx,ly);if(ld>LEASH){gx=cx+lx/ld*LEASH;gy=cy+ly/ld*LEASH}}
   gx=Math.max(-MX+50,Math.min(MX-50,gx));gy=Math.max(MY0+70,Math.min(MY1-20,gy));
   a.mode=step(a,gx,gy,66)?'walk':'idle'}
- for(const m of B.mons){const o=B.allies.find(a=>a.name===m.owner)||me;m.mode=step(m,o.x+m.offx*(.7+.4*(m.sz/64)*(m.k||1)),o.y+m.offy,90)?'walk':'idle'}
+ for(const m of B.mons){const o=B.allies.find(a=>a.name===m.owner)||me;m.look=o;m.mode=step(m,o.x+m.offx*(.7+.4*(m.sz/64)*(m.k||1)),o.y+m.offy,90)?'walk':'idle'}
  B.ax=me.x;B.ay=me.y;{const lv=B.allies.filter(a=>a.hp>0);B.gx=lv.length?lv.reduce((s,a)=>s+a.x,0)/lv.length:me.x;B.gy=lv.length?lv.reduce((s,a)=>s+a.y,0)/lv.length:me.y}setCam(Math.max(-MX-40,Math.min(MX+40-640,B.ax-320)),Math.max(MY0-60,Math.min(MY1+40-360,B.ay-200)));ensureChunks();for(const c of B.chests){if(!c.open&&Math.hypot(c.x-B.ax,c.y-B.ay-10)<44){c.open=true;const ch=CHEST(1),o=cvs(ch,ch.w*U);o.style.cssText=c.el.style.cssText;o.style.width=ch.w*U+'px';o.style.left=(c.x-ch.w/2)*U+'px';o.style.top=(c.y-ch.h)*U+'px';c.el.replaceWith(o);c.el=o;burst(c.x,c.y-12,['#ffd84a','#fff'],14,60);const r=Math.random();if(r<.5){const g=20+Math.floor(Math.random()*60);B.coins+=g;pop(c.x,c.y-30,'宝箱：+'+g+'コイン','crit')}else{const k=rnd(['normal','normal','good','super',B.d.el]);S.baits[k]++;pop(c.x,c.y-30,'宝箱：'+BAITS[k].n+' +1','crit')}}}drawMini()}
  B.spawnT-=dt*B.speed;B.waveT+=dt*B.speed;if(B.queue.length&&B.spawnT<=0&&B.en.length<32){B.spawnT=B.spawnGap;spawn(B.queue.shift())}
  if(!B.boss&&!B.queue.length&&(!B.en.length||B.waveT>=25)){B.between-=dt*B.speed;if(B.between<=0){B.between=1.5;nextWave()}}
