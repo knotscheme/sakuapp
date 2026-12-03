@@ -115,6 +115,20 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .itb:active{transform:translateY(2px)}.itb.none{filter:grayscale(1) brightness(.6)}
 .itb .cnt{position:absolute;right:4px;bottom:0;font-size:13px;color:#fff;text-shadow:1px 1px 0 #000,-1px -1px 0 #000;z-index:2}
 .itb .cdv{position:absolute;left:0;right:0;bottom:0;background:#000a;z-index:1;pointer-events:none}
+/* 奥義のカットイン */
+.ci{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.ci-dim{position:absolute;inset:0;background:radial-gradient(ellipse at 40% 50%,#0008,#000d)}
+.ci-rays{position:absolute;left:34%;top:50%;width:1300px;height:1300px;background:repeating-conic-gradient(from 0deg,var(--b) 0 4deg,transparent 4deg 13deg,var(--a) 13deg 15deg,transparent 15deg 24deg);mask:radial-gradient(circle,#000 8%,transparent 55%);-webkit-mask:radial-gradient(circle,#000 8%,transparent 55%)}
+.ci-band{position:absolute;left:-5%;right:-5%;top:150px;height:240px;background:linear-gradient(90deg,var(--d) 0,color-mix(in srgb,var(--c) 80%,#000) 40%,var(--d) 100%);border-top:6px solid var(--a);border-bottom:6px solid var(--a);box-shadow:0 0 0 3px #0b0814,0 0 30px var(--b);transform-origin:50% 50%}
+.ci-lines{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 60px,#ffffff30 60px 64px,transparent 64px 140px,#ffffff18 140px 142px),repeating-linear-gradient(0deg,transparent 0 22px,#0003 22px 24px);opacity:.9}
+.ci-acc{position:absolute;left:-5%;right:-5%;height:10px;background:var(--b);box-shadow:0 0 12px var(--b)}.ci-acc1{top:128px}.ci-acc2{top:406px;background:var(--a)}
+.ci-art{position:absolute;left:40px;top:120px;width:320px;height:300px;display:grid;place-items:end center}
+.ci-im{grid-area:1/1;filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 0 14px var(--b))}.ci-im.ghost{filter:brightness(3) saturate(0) drop-shadow(0 0 8px var(--b));opacity:.4}
+.ci-txt{position:absolute;left:360px;top:205px;right:20px}
+.ci-sub{display:inline-flex;align-items:center;font:20px 'DotGothic16',monospace;color:#fff;text-shadow:2px 2px 0 #000}.ci-sub b{font-weight:400;font-size:16px;color:var(--d);background:linear-gradient(var(--a),var(--b));border:2px solid #0b0814;padding:0 8px;margin-right:10px;box-shadow:3px 3px 0 #0008}
+.ci-nm{margin-top:6px;font:58px 'DotGothic16',monospace;white-space:nowrap;letter-spacing:2px;transform-origin:0 50%}
+.ci-nm span{display:inline-block;color:#fff;text-shadow:4px 0 var(--d),-4px 0 var(--d),0 4px var(--d),0 -4px var(--d),4px 4px var(--d),-4px -4px var(--d),4px -4px var(--d),-4px 4px var(--d),0 8px 0 #0b0814,0 0 26px var(--b)}
+.ci-wh{position:absolute;inset:0;background:#fff;opacity:0}
 /* battle HUD */
 .wv{position:absolute;left:50%;top:30px;transform:translateX(-50%);text-align:center;pointer-events:none}
 .wv .ribbon{position:relative;left:auto;top:auto;transform:none;display:inline-block}.wv .ribbon span{font-size:26px;padding:2px 34px}
@@ -817,6 +831,29 @@ function wazaGo(m,e,W,c,o){
  else if(W.t==='aoe'){shoot(m,e,m.atkV,c,{...o,aoe:W.r},1)}
  else if(W.t==='line'){const[dx,dy]=norm(e.x-m.x,e.y-m.y);live.filter(t=>{const vx=t.x-m.x,vy=t.y-m.y,along=vx*dx+vy*dy,perp=Math.abs(vx*dy-vy*dx);return along>0&&along<320&&perp<26}).forEach((t,i)=>setTimeout(()=>{if(B&&t.hp>0){hit(m,t,m.atkV,o);fxImpact(t.x,t.y-t.sz*.35,m.ek,0)}},i*60));fxBeam(m.x,m.y-24,dx,dy,320,m.ek)}
  if(B.allies.find(a=>a.name===m.owner)?.you)partyBar()}
+// ===== 奥義・秘術のカットイン =====
+// 画面が暗くなり、後ろで光の筋が回る。斜めの帯が流れる線と一緒に滑り込み、キャラが残像つきで大きく入ってくる。
+// 名前は1文字ずつ叩きつけるように出て、最後に白く光って帯が上下に割れて消える（合計約1.4秒）
+function cutIn(o,done){const C=o.cols,dur=1400;const r=h(`<div class="ci" style="--a:${C[0]};--b:${C[2]};--c:${C[3]};--d:${C[5]}">
+ <div class="ci-dim"></div><div class="ci-rays"></div>
+ <div class="ci-band"><div class="ci-lines"></div></div><div class="ci-acc ci-acc1"></div><div class="ci-acc ci-acc2"></div>
+ <div class="ci-art"></div>
+ <div class="ci-txt"><div class="ci-sub"><b>${o.tag}</b>${o.sub}</div><div class="ci-nm">${[...o.name].map(ch=>`<span>${ch}</span>`).join('')}</div></div>
+ <div class="ci-wh"></div></div>`);fx.appendChild(r);
+ const A=r.querySelector('.ci-art');for(let i=2;i>=0;i--){const c=o.art();c.className='ci-im'+(i?' ghost':'');A.appendChild(c);
+  c.animate([{transform:`translateX(${520+i*60}px)`,opacity:i?.45:1},{transform:`translateX(${-i*22}px)`,opacity:i?.35:1,offset:.16+i*.03},{transform:`translateX(${-14-i*30}px)`,opacity:i?0:1,offset:.8},{transform:'translateX(-40px)',opacity:0}],{duration:dur,easing:'steps(28)',fill:'both'})}
+ const an=(sel,kf,opt)=>r.querySelector(sel).animate(kf,{duration:dur,easing:'steps(28)',fill:'both',...opt});
+ an('.ci-dim',[{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.85},{opacity:0}]);
+ an('.ci-rays',[{transform:'translate(-50%,-50%) rotate(0) scale(.4)',opacity:0},{transform:'translate(-50%,-50%) rotate(20deg) scale(1)',opacity:.9,offset:.18},{transform:'translate(-50%,-50%) rotate(70deg) scale(1.1)',opacity:.9,offset:.82},{transform:'translate(-50%,-50%) rotate(85deg) scale(1.3)',opacity:0}]);
+ an('.ci-band',[{transform:'skewY(-7deg) translateX(-105%)'},{transform:'skewY(-7deg) translateX(0)',offset:.13},{transform:'skewY(-7deg) translateX(0) scaleY(1)',offset:.84},{transform:'skewY(-7deg) translateX(0) scaleY(0)'}]);
+ an('.ci-acc1',[{transform:'skewY(-7deg) translateX(110%)'},{transform:'skewY(-7deg) translateX(0)',offset:.17},{transform:'skewY(-7deg) translateX(0)',offset:.84},{transform:'skewY(-7deg) translateY(-60px)',opacity:0}]);
+ an('.ci-acc2',[{transform:'skewY(-7deg) translateX(-110%)'},{transform:'skewY(-7deg) translateX(0)',offset:.2},{transform:'skewY(-7deg) translateX(0)',offset:.84},{transform:'skewY(-7deg) translateY(60px)',opacity:0}]);
+ an('.ci-lines',[{backgroundPosition:'0 0'},{backgroundPosition:'-1400px 0'}],{easing:'linear'});
+ an('.ci-sub',[{transform:'translateX(-60px)',opacity:0},{transform:'translateX(-60px)',opacity:0,offset:.2},{transform:'translateX(0)',opacity:1,offset:.28},{transform:'translateX(0)',opacity:1,offset:.84},{opacity:0}]);
+ r.querySelectorAll('.ci-nm span').forEach((s,i)=>s.animate([{transform:'scale(3) rotate(-8deg)',opacity:0},{transform:'scale(.9)',opacity:1,offset:.5},{transform:'scale(1)',opacity:1}],{duration:160,delay:dur*.26+i*55,easing:'steps(5)',fill:'both'}));
+ an('.ci-nm',[{opacity:1},{opacity:1,offset:.84},{opacity:0,transform:'scale(1.15)'}]);
+ an('.ci-wh',[{opacity:0},{opacity:.9,offset:.02},{opacity:0,offset:.08},{opacity:0,offset:.8},{opacity:.85,offset:.86},{opacity:0}]);
+ setTimeout(()=>shake(4,200),dur*.15);setTimeout(()=>{r.remove();done&&done()},dur)}
 function ougi(m){const O=MSK[m.mid]?.ou;if(!O||m.hp<=0)return;const c=EL[m.ek].c,mine=m.mine;
  const go=()=>{if(!B||B.end)return;flash(c,260);shake(10,800);setTimeout(()=>shake(6,500),300);banner(O.n,'奥義',150,1500);
   for(let i=0;i<3;i++)setTimeout(()=>ringFx(m.x,m.y-20,120+i*120,i%2?'#fff':c),i*120);
@@ -824,8 +861,7 @@ function ougi(m){const O=MSK[m.mid]?.ou;if(!O||m.hp<=0)return;const c=EL[m.ek].c
   const vis=B.en.filter(e=>e.hp>0&&!e.catching&&e.x>cam[0]-40&&e.x<cam[0]+680&&e.y>cam[1]-20&&e.y<cam[1]+420);
   vis.forEach((e,i)=>setTimeout(()=>{if(!B||e.hp<=0)return;if(O.pull){const[dx,dy]=norm(m.x-e.x,m.y-e.y);e.x+=dx*40;e.y+=dy*40}if(O.push&&!e.boss){const[dx,dy]=norm(e.x-m.x,e.y-m.y);e.x+=dx*70;e.y+=dy*70}hit(m,e,m.atkV,{m:O.m,big:1,col:[c,'#fff','#ffd84a'],fv:2})},200+i*45));
   if(O.heal)B.allies.forEach(a=>{if(a.hp>0){a.hp=Math.min(a.mhp,a.hp+a.mhp*O.heal);pop(a.x,a.y-64,'+'+Math.round(O.heal*100)+'%','heal')}})};
- if(mine){B.pause=1.25;const cut=h(`<div class="cut mcut" style="--c:${c}"><div class="nm"><small>${MON[m.mid].n}の奥義</small>${O.n}</div></div>`);const ac=cvs(monSprite(m.mid,m.shiny),256);ac.style.cssText='position:absolute;left:40px;top:2px;width:256px';cut.prepend(ac);fx.appendChild(cut);flash('#fff',120);
-  cut.animate([{transform:'translateX(-100%) skewX(-12deg)'},{transform:'translateX(0) skewX(0)',offset:.18},{transform:'translateX(0) scale(1.03)',offset:.75},{transform:'translateX(110%) skewX(12deg)',opacity:0}],{duration:1200,easing:'steps(24)'}).onfinish=()=>{cut.remove();go()}}
+ if(mine){B.pause=1.45;cutIn({cols:FXC[m.ek]||FXC.Light,tag:'奥義',sub:MON[m.mid].n,name:O.n,art:()=>{const sp=MONP[m.mid];const c=cvs(monSprite(m.mid,m.shiny),Math.round(250*(sp?Math.min(1.3,Math.max(.8,sp.w/90)):1)));return c}},go)}
  else{skillName(m.x,m.y-m.sz*.9-14,O.n,m.ek,'奥義');go()}}
 function nearest(a,r=1e9){let b=null,bd=r;for(const e of B.en){if(e.hp<=0||e.catching)continue;const d=Math.hypot(e.x-a.x,e.y-a.y);if(d<bd){bd=d;b=e}}return b}
 function shoot(a,e,dmg,col,o,big){const ek=a.ek&&FXC[a.ek]?a.ek:null;let el;if(ek){el=cvs(projSpr(ek),13*U*(big?2:.85));el.className='prj'+(ek==='Grass'||ek==='Light'?' spin':'')}else{el=document.createElement('div');el.className='pr'+(big?' big':'');el.style.background=col;el.style.boxShadow=`0 0 6px 2px ${col}`}wfx.appendChild(el);B.proj.push({el,x:a.x,y:a.y-26,e,dmg,src:a,o,ek,big,col,tr:0})}
@@ -847,8 +883,7 @@ const SPELL={BeastTamer:{n:'獣王の号令',d:'味方モンスター全員の�
 function bookSpell(a){const C=CL[a.cls],Sp=SPELL[a.cls],bk=BOOKS[a.weapon]||BOOKS.novice,mine=a.you;const go=()=>{if(!B||B.end)return;a.atk=a.atkD*2;flash(bk.c,mine?200:90);if(mine)shake(5,300);ringFx(a.x,a.y-30,mine?180:110,bk.c);B.mons.forEach(m=>{if(m.owner===a.name||Sp.m>2||mine){m.buffT=Sp.t||10;m.buffM=Sp.m;ringFx(m.x,m.y-20,28,'#ffd84a');burst(m.x,m.y-24,['#ffd84a','#fff',bk.c],10,40);if(Sp.waza&&m.owner===a.name){const e=nearest(m,300);if(e)waza(m,e)}}});
  if(Sp.shield){B.shieldT=10;B.allies.forEach(b=>{if(b.hp>0){b.hp=Math.min(b.mhp,b.hp+b.mhp*.3);pop(b.x,b.y-60,'+30%','heal')}})}if(Sp.fev&&B.feverT<=0){B.fever=Math.min(100,B.fever+Sp.fev);if(B.fever>=100)fever()}
  label(a.x,a.y-84,'魔導書：'+Sp.n,bk.c);if(mine)banner(Sp.n,Sp.d,160,1400)};
- if(!mine){go();return}B.pause=1.1;const cut=h(`<div class="cut mcut" style="--c:${bk.c}"><div class="nm"><small>${bk.n}の秘術</small>${Sp.n}</div></div>`);const ac=avCanvas(S.av,256,S.weapon);ac.style.cssText='position:absolute;left:30px;top:-4px;width:256px';cut.prepend(ac);fx.appendChild(cut);
- cut.animate([{transform:'translateX(-100%)'},{transform:'translateX(0)',offset:.2},{transform:'translateX(0)',offset:.8},{transform:'translateX(100%)',opacity:0}],{duration:1100,easing:'steps(22)'}).onfinish=()=>{cut.remove();go()}}
+ if(!mine){go();return}B.pause=1.45;const bc=bk.c,BC=[lt(bc,.85),lt(bc,.5),bc,dk(bc,.85),dk(bc,.6),dk(bc,.3)];cutIn({cols:BC,tag:'秘術',sub:bk.n,name:Sp.n,art:()=>avCanvas(S.av,300,S.weapon)},go)}
 function special(){const me=B.allies.find(a=>a.you);if(me.gauge<100||B.end||me.hp<=0)return;me.gauge=0;bookSpell(me)}
 // ===== たまご（手懐けの代わり） =====
 // バトル中の手懐けはなし。リザルトでたまごがドロップし、孵化器に入れると時間がたってランダムなモンスターが生まれる。
