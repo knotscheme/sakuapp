@@ -342,6 +342,98 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .gobtn canvas{width:40px;image-rendering:pixelated}.gobtn b{font-weight:400;font-size:28px;line-height:1}.gobtn small{display:block;font-size:11px;color:#e6ffe0}
 .gobtn:hover{filter:brightness(1.08)}.gobtn:active{transform:translateY(3px)}
 @keyframes goglow{50%{box-shadow:inset 0 3px 0 #e0ffc8,inset 0 -5px 0 #1e7a2a,0 4px 0 #0008,0 0 18px #a0f07a}}
+
+/* ===== 参考画像に合わせた画面（2026-12-03） ===== */
+.md-r{background:linear-gradient(#26325c,#18203e);border:3px solid #06080f;border-radius:6px;box-shadow:inset 0 0 0 2px #4a5a9a80}
+.md.rev{flex-direction:row-reverse}
+.ribbon .tic{display:inline-block;width:26px;height:26px;vertical-align:-6px;margin-right:6px}.ribbon .tic canvas{width:26px;image-rendering:pixelated}
+.seg{border:2px solid #06080f;background:#0b0f22}
+.card .ft .prc{background:linear-gradient(#5ad050,#2f9a3a);border:2px solid #06080f;border-radius:5px;padding:0 6px 0 3px;color:#fff}
+.btn.go{color:#fff;background:linear-gradient(180deg,#b8f890 0,#5ad050 45%,#2f9a3a 100%);box-shadow:inset 0 2px 0 #e8ffd8,inset 0 -3px 0 #1e6a24,0 3px 0 #06080f;text-shadow:1px 1px 0 #1a4a10}
+.btn.blue{color:#fff;background:linear-gradient(180deg,#9ad0ff 0,#3a8ae0 45%,#2a64b8 100%);box-shadow:inset 0 2px 0 #d8ecff,inset 0 -3px 0 #1a3a80,0 3px 0 #06080f;text-shadow:1px 1px 0 #0a2a60}
+.btn.big{font-size:20px;padding:8px 18px}
+/* 全画面の窓（クラス・着せ替え） */
+.full{position:absolute;left:0;top:0;z-index:30;box-sizing:border-box;display:flex;flex-direction:column;padding:8px 14px 10px;background:radial-gradient(ellipse at 50% 40%,#2a3a70,#0c1024 75%);color:#fff}
+.full::before{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,#fff9 0 1px,transparent 1.5px),radial-gradient(circle,#fff6 0 1px,transparent 1.5px);background-size:97px 89px,61px 53px;background-position:13px 17px,40px 7px;opacity:.6}
+.fhd{display:flex;align-items:center;gap:10px;height:40px;flex:none;position:relative;z-index:1}
+.fbk{width:36px;height:34px;border:3px solid #06080f;border-radius:6px;background:linear-gradient(#3e5090,#28345f);color:#fff;font:inherit;font-size:24px;line-height:1;cursor:pointer;padding:0}
+.ftt{font-size:24px;text-shadow:2px 2px 0 #06080f}
+.full .x{position:static}.full .mwallet{position:static}
+.fbody{flex:1;min-height:0;display:flex;gap:12px;margin-top:8px;position:relative;z-index:1}
+.fcl{width:230px;flex:none;display:flex;flex-direction:column;gap:6px;overflow-y:auto;scrollbar-width:thin;padding-right:4px}
+.fcr{display:flex;align-items:center;gap:8px;padding:6px 8px;border:3px solid #06080f;border-radius:6px;background:linear-gradient(#32407a,#202a52);color:#fff;font:inherit;cursor:pointer;text-align:left;box-shadow:inset 5px 0 0 var(--cc);flex:none}
+.fcr.on{background:linear-gradient(#f0a848,#c0701e);box-shadow:inset 5px 0 0 #fff}.fcr.dim{opacity:.72}
+.fcr .cic{width:34px;height:34px;border-radius:6px;background:var(--cc);display:grid;place-items:center;flex:none;box-shadow:inset 0 -3px 0 #0006;border:2px solid #06080f;font-size:16px;text-shadow:1px 1px 0 #0008}
+.fcr .cn{font-size:15px;color:#fff;text-shadow:1px 1px 0 #0009}.fcr .cs{font-size:11px;color:#cfe0ff}.fcr.on .cs{color:#fff4d0}
+.fcen{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.glow{position:absolute;left:50%;top:46%;width:320px;height:320px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--cc) 55%,transparent),transparent 65%);pointer-events:none}
+.fcen canvas{position:relative;filter:drop-shadow(0 6px 8px #000a)}
+.fcen .cname{position:relative;font-size:22px;margin-top:-6px;text-shadow:2px 2px 0 #06080f}
+.fcd{width:300px;flex:none;display:flex;flex-direction:column;gap:6px;min-height:0}
+.fcd .t{font-size:26px;line-height:1.1;text-shadow:2px 2px 0 #06080f}.fcd .s{font-size:12px;color:#cfe0ff}
+.skr{display:flex;gap:8px;align-items:center;padding:6px 8px;background:#1a2244;border:2px solid #06080f;border-radius:6px;box-shadow:inset 0 0 0 1px #4a5a9a80}
+.skr .k{width:22px;height:22px;flex:none;display:grid;place-items:center;background:#ffcf4a;color:#4a2a08;border:2px solid #06080f;border-radius:4px;font-size:12px}
+.skr b{font-weight:400;font-size:14px;display:block}.skr p{margin:0;font-size:11px;color:#cfe0ff}
+.fbtns{display:flex;gap:6px;margin-top:auto}.fbtns .btn{flex:1;font-size:15px;padding:6px 8px 8px}
+.fdt{width:150px;flex:none;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.fdt button{height:64px;border:3px solid #06080f;border-radius:6px;background:linear-gradient(#32407a,#202a52);color:#fff;font:inherit;font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.fdt button.on{border-color:#ffcf4a;background:linear-gradient(#3e5090,#2a3870);box-shadow:0 0 10px #ffcf4a80}
+.fdt canvas{width:30px;image-rendering:pixelated}
+.fdc{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative}
+.avw{position:relative;display:flex;align-items:center;gap:8px}.avw canvas{filter:drop-shadow(0 6px 8px #000a)}
+.avw .arr{width:38px;height:44px;border:3px solid #06080f;border-radius:6px;background:linear-gradient(#3e5090,#28345f);color:#fff;font:inherit;font-size:16px;cursor:pointer}
+.fdc .info{position:relative;text-align:center;font-size:15px;text-shadow:2px 2px 0 #06080f}.fdc .sttot{position:relative}
+.fdr{width:340px;flex:none;display:flex;flex-direction:column;min-height:0;background:#141a36d8;border:3px solid #06080f;border-radius:8px;padding:8px;box-shadow:inset 0 0 0 2px #4a5a9a80}
+.fdr .hd{font-size:17px;margin-bottom:6px;color:#ffe58a}.fdr .md-scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}
+/* ルーム作成 */
+.gt{display:flex;gap:14px;height:100%;min-height:0}
+.gtl{width:340px;flex:none;display:flex;flex-direction:column;gap:6px;min-height:0}
+.gprev{position:relative;height:200px;flex:none;border:3px solid #06080f;border-radius:6px;background-size:cover;background-position:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:8px;box-shadow:inset 0 0 0 2px #768cd680}
+.gprev .boss{position:absolute;top:22px;left:50%;transform:translateX(-50%);filter:drop-shadow(0 4px 6px #000a)}
+.gprev .tag{position:absolute;left:6px;top:6px;font-size:11px;background:#2f9a3a;border:2px solid #06080f;border-radius:4px;padding:0 6px}
+.gprev .nm{position:relative;font-size:18px;text-shadow:2px 2px 0 #06080f}.gprev .sub2{position:relative;font-size:11px}
+.gprev .dots{display:flex;gap:5px;margin-top:4px}.gprev .dots i{width:8px;height:8px;background:#ffffff50;border:1px solid #06080f}.gprev .dots i.on{background:#fff}
+.garr{position:absolute;top:50%;transform:translateY(-50%);width:0;height:0;border:0;background:none;cursor:pointer;padding:0;border-top:20px solid transparent;border-bottom:20px solid transparent;filter:drop-shadow(2px 2px 0 #06080f)}
+.garr.l{left:6px;border-right:20px solid #fff}.garr.r{right:6px;border-left:20px solid #fff}
+.gtl .pubr{flex:1;min-height:0;overflow-y:auto}
+.gtr{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.tsz{display:flex;gap:6px}.tsz button{flex:1;height:42px;border:3px solid #06080f;border-radius:6px;background:linear-gradient(#3e5090,#28345f);color:#fff;font:inherit;font-size:20px;cursor:pointer;box-shadow:inset 0 2px 0 #ffffff22}
+.tsz button.on{background:linear-gradient(#fff0a0,#ffcf4a 55%,#e8a020);color:#4a2a08}
+.mmk{margin-top:6px;border:3px solid #06080f;border-radius:6px;background:linear-gradient(#fff0a0,#ffcf4a 55%,#e8a020);color:#4a2a08;font:inherit;font-size:13px;padding:4px 8px;cursor:pointer}.mmk.off{background:linear-gradient(#5a6a9a,#3a4670);color:#cfd8ff}
+/* アップグレード */
+.ulr{display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;border:3px solid #06080f;border-radius:6px;background:linear-gradient(#32407a,#202a52);color:#fff;font:inherit;cursor:pointer;text-align:left;margin-bottom:6px}
+.ulr.on{border-color:#ffcf4a;background:linear-gradient(#3e5090,#2a3870)}
+.ulr .ic canvas{width:32px;image-rendering:pixelated}.ulr .n{font-size:15px}.ulr .s{font-size:11px;color:#cfe0ff}.ulr .lv{margin-left:auto;font-size:13px;color:#ffe58a}
+.cmp{display:flex;align-items:center;justify-content:center;gap:10px;font-size:18px;margin:8px 0 4px;padding:8px;background:#0b0f22;border:2px solid #06080f;border-radius:6px}.cmp .a{color:#cfe0ff}.cmp .b{color:#7ae06a}.cmp .ar{color:#ffcf4a}
+.pips2{display:flex;gap:3px;justify-content:center;margin:4px 0}.pips2 i{width:14px;height:10px;background:#0b0f22;border:2px solid #06080f}.pips2 i.on{background:#ffcf4a}
+/* モンスター */
+.hbar{display:flex;align-items:center;gap:8px;margin-top:6px;padding:6px 8px;background:#0b0f22;border:2px solid #06080f;border-radius:6px;font-size:13px;flex:none}.hbar span{flex:1}.hbar small{display:block;font-size:10px;color:#cfe0ff}.hbar .btn{font-size:14px;padding:4px 12px 6px}
+.pslot.on{box-shadow:inset 0 0 0 3px #ffcf4a}
+/* イベント */
+.evh{text-align:center;font-size:22px;color:#ffe58a;text-shadow:2px 2px 0 #06080f;margin-top:4px}.evs{text-align:center;font-size:11px;color:#cfe0ff;margin:2px 0 8px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{background:linear-gradient(#26325c,#18203e);border:3px solid #06080f;border-radius:6px;text-align:center;padding:4px 2px 6px;box-shadow:inset 0 0 0 1px #4a5a9a80}
+.day .dl{font-size:11px}.day .ck{color:#7ae06a;font-style:normal}.day .di{height:44px;display:grid;place-items:center}.day .di canvas{image-rendering:pixelated}.day .dv{font-size:10px;color:#cfe0ff}
+.day.got{opacity:.55}.day.cur{border-color:#ffcf4a;box-shadow:0 0 12px #ffcf4a80}.day.d7{background:linear-gradient(#6a4a14,#2a1a08)}
+.qrow{display:flex;align-items:center;gap:8px;padding:6px 8px;margin-bottom:6px;background:linear-gradient(#26325c,#18203e);border:3px solid #06080f;border-radius:6px}
+.qi canvas{width:28px;image-rendering:pixelated}.qm{flex:1}.qt{font-size:14px}.qb{position:relative;height:13px;background:#0b0f22;border:2px solid #06080f;margin-top:3px}.qb i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#7ae06a,#3aa83a)}.qb em{position:absolute;inset:0;font-style:normal;font-size:9px;line-height:9px;text-align:center}
+.qr{width:74px;text-align:right}.qrow .btn{font-size:13px;padding:3px 10px 5px}
+/* 街：下の大きな3つのボタン・右のクエスト札 */
+.bbar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:8px}
+.bb{height:48px;min-width:120px;border:3px solid #06080f;border-radius:6px;color:#fff;font:inherit;font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;text-shadow:2px 2px 0 #06080f80}
+.bb canvas{width:28px;image-rendering:pixelated}
+.bb.b1{background:linear-gradient(#80b8ff,#3a78e0);box-shadow:inset 0 2px 0 #d0e4ff,inset 0 -4px 0 #1a4aa0,0 3px 0 #0008}
+.bb.b2{min-width:160px;background:linear-gradient(#a0f07a,#40b048);box-shadow:inset 0 2px 0 #e0ffc8,inset 0 -4px 0 #1e7a2a,0 3px 0 #0008;animation:goglow 1.6s steps(8) infinite}
+.bb.b3{background:linear-gradient(#ffc070,#f08a20);box-shadow:inset 0 2px 0 #ffe4c0,inset 0 -4px 0 #a04a10,0 3px 0 #0008}
+.bb:hover{filter:brightness(1.08)}.bb:active{transform:translateY(3px)}
+.qcard{position:absolute;right:10px;top:46%;transform:translateY(-50%);width:200px;background:#0b0f22d8;border:3px solid #06080f;border-radius:6px;padding:6px 8px;font:inherit;color:#fff;text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1px #4a5a9a80}
+.qcard .h{font-size:12px;color:#ffe58a;display:flex;justify-content:space-between}.qcard .t{font-size:11px;margin-top:2px}.qcard .r{font-size:10px;color:#7ae06a}
+.qcard .qb{height:9px}.qcard .qb em{font-size:8px;line-height:6px}
+.dbtn:nth-child(1){background:linear-gradient(#80b8ff,#3a78e0);box-shadow:inset 0 2px 0 #d0e4ff,inset 0 -4px 0 #1a4aa0}
+.dbtn:nth-child(2){background:linear-gradient(#ff98c8,#e0509a);box-shadow:inset 0 2px 0 #ffd8ec,inset 0 -4px 0 #9a2060}
+.dbtn:nth-child(3){background:linear-gradient(#b898ff,#8058e0);box-shadow:inset 0 2px 0 #e4d8ff,inset 0 -4px 0 #4a2aa0}
+.dbtn:nth-child(4){background:linear-gradient(#ff8a7a,#d8302a);box-shadow:inset 0 2px 0 #ffd0c8,inset 0 -4px 0 #8a1a10}
+.dbtn:nth-child(5){background:linear-gradient(#ffd070,#e09a20);box-shadow:inset 0 2px 0 #fff0c0,inset 0 -4px 0 #9a5a10}
 </style>
 </head>
 <body>
@@ -632,6 +724,8 @@ const ICON={
  book(p){SR(p,5,4,22,24,'#3a8ae0');R(p,7,6,2,20,'#fff');R(p,12,10,12,2,'#ffd84a');R(p,12,14,10,1,'#bfe8ff');R(p,12,17,8,1,'#bfe8ff')},
  bag(p){SE(p,16,20,11,10,'#c8864a');R(p,12,5,8,6,'#a8663a');R(p,9,11,14,3,'#7a4a2a');R(p,14,18,4,4,'#ffd84a')},
  flag(p){R(p,7,3,3,26,'#9a9aaa');T(p,10,4,28,10,10,17,'#ff5a5a');R(p,4,28,10,2,'#5a5a6a')},
+ gift(p){SR(p,5,13,22,15,'#e0404a');R(p,4,10,24,5,'#ff6a6a');R(p,14,10,4,18,'#ffd84a');SE(p,11,8,4,3,'#ffd84a');SE(p,21,8,4,3,'#ffd84a')},
+ crown(p){R(p,5,17,22,9,'#ffcc33');T(p,5,18,5,6,12,18,'#ffcc33');T(p,11,18,16,5,21,18,'#ffcc33');T(p,20,18,27,6,27,18,'#ffcc33');R(p,5,24,22,2,'#e0a020');SE(p,16,21,2,2,'#e0404a')},
  swirl(p){SE(p,16,16,13,13,'#a65cff');SE(p,16,16,8,8,'#ff8ad8');SE(p,16,16,3,3,'#fff')}
 };
 const iconCache={};
@@ -663,7 +757,7 @@ const S={coins:1500,gems:30,lv:3,exp:60,cls:'BeastTamer',
  own:{apprentice:1,none:1},ownCls:{BeastTamer:1},weapon:'novice',ownBook:{novice:1},
  up:{atk:1,idle:1,slot:3,box:30,inc:3},eggs:[],baits:{normal:10,good:3,super:1,Fire:0,Water:0,Grass:2,Light:0,Dark:0},
  mons:[nm('slime_Grass',6),nm('slime_Grass',3),nm('wolf_Fire',4),nm('turtle_Water',2),nm('griffin_Light',2)],party:[],dex:{slime_Grass:1,wolf_Fire:1,turtle_Water:1,griffin_Light:1}};
-S.party=S.mons.slice(0,3).map(m=>m.uid);
+S.party=S.mons.slice(0,3).map(m=>m.uid);S.daily={n:0,last:''};S.q=null;
 const expNext=l=>Math.floor(50*l**1.6);
 const pHp=()=>300+40*(S.lv-1);
 const bookOf=(bk,id)=>{const b=BOOKS[bk]||BOOKS.novice;return{atk:1+(b.atk||0)+(b.el&&MON[id].el===b.el?b.ea:0),spd:1+(b.spd||0),crit:b.crit||0,wz:b.wz||5}};
@@ -858,10 +952,32 @@ const h=(html)=>{const t=document.createElement('template');t.innerHTML=html.tri
 function closeModal(){if(modal){modal.remove();modal=null}if(preview){preview=null;refreshHero()}}
 // 窓は「Robloxの上のバー（実寸58px）＋題のリボン」より下、画面の下端より上に収める。入りきらないときは小さくして中をスクロール
 function openModal(title,w=760,ht=430){closeModal();const k=STK,W=960/UIK,H=540/UIK,bot=8,tb=58/k/UIK,top0=Math.max(30,Math.min(tb+2,H*.25));w=Math.min(w,W-16);ht=Math.min(ht,H-top0-bot);const tp=Math.max(top0,Math.min((H-ht)/2+14,H-bot-ht));
- modal=h(`<div class="pn modal" role="dialog" aria-label="${title}" style="left:${(W-w)/2}px;top:${tp}px;width:${w}px;height:${ht}px"><div class="ribbon"><span>${title}</span></div><button class="x" aria-label="閉じる">×</button><div class="body"></div></div>`);modal.querySelector('.x').onclick=closeModal;modal.insertBefore(h('<div class="mwallet"></div>'),modal.firstChild);ui.appendChild(modal);mwallet();const m=modal,bd=m.querySelector('.body');
+ modal=h(`<div class="pn modal" role="dialog" aria-label="${title}" style="left:${(W-w)/2}px;top:${tp}px;width:${w}px;height:${ht}px"><div class="ribbon"><span>${ticOf(title)?'<i class="tic"></i>':''}${title}</span></div><button class="x" aria-label="閉じる">×</button><div class="body"></div></div>`);{const ti=ticOf(title),tc=modal.querySelector('.tic');if(ti&&tc)tc.append(cvs(icon(ti),26))}modal.querySelector('.x').onclick=closeModal;modal.insertBefore(h('<div class="mwallet"></div>'),modal.firstChild);ui.appendChild(modal);mwallet();keepScroll(modal);const m=modal,bd=m.querySelector('.body');
  // 中身が少ないときはウィンドウを縮めて、上下のまん中に置き直す（中身が増えたら最大 ht までのび、それ以上はスクロール）
- const fitH=()=>{if(modal!==m)return;m.style.height=ht+'px';const o1=m.offsetHeight;m.style.height='auto';const o2=m.offsetHeight;const nh=ht-(o1-Math.min(o1,o2));m.style.height=nh+'px';m.style.top=Math.max(top0,Math.min((H-nh)/2+14,H-bot-nh))+'px'};
+ const fitH=()=>{if(modal!==m)return;const sv=[...m.querySelectorAll('*')].filter(e=>e.scrollTop>0).map(e=>[e,e.scrollTop]);m.style.height=ht+'px';const o1=m.offsetHeight;m.style.height='auto';const o2=m.offsetHeight;const nh=ht-(o1-Math.min(o1,o2));m.style.height=nh+'px';m.style.top=Math.max(top0,Math.min((H-nh)/2+14,H-bot-nh))+'px';sv.forEach(([e,t])=>e.scrollTop=t);m._keep&&m._keep()};
  new MutationObserver(()=>requestAnimationFrame(fitH)).observe(bd,{childList:true,subtree:true});requestAnimationFrame(fitH);return bd}
+// 窓のタイトルの左の絵
+const TIC={'アップグレード':'hammer','餌のショップ':'normal','魔導書ショップ':'book','バッグ':'bag','モンスター図鑑':'book','ダンジョン入口':'flag','たまご':'eggs','融合':'swirl','イベント':'gift','モンスター・編成':'paw'};
+const ticOf=t=>TIC[t]||(t.startsWith('ルーム')?'flag':'');
+// 全画面の窓（クラス・着せ替え）：左上に「‹ 題」、右上にお金と赤い×
+function keepScroll(m){const memo={};const key=e=>{const c=(typeof e.className==='string'&&e.className.split(' ')[0])||'';if(!c)return null;return c+':'+[...m.querySelectorAll('.'+c)].indexOf(e)};m.addEventListener('scroll',e=>{const t=e.target;if(t&&t.nodeType===1&&t!==m){const k=key(t);if(k)memo[k]=t.scrollTop}},true);const restore=()=>{for(const k in memo){const[c,i]=k.split(':');const el=m.querySelectorAll('.'+c)[+i];if(el&&Math.abs(el.scrollTop-memo[k])>1)el.scrollTop=memo[k]}};m._keep=restore;new MutationObserver(()=>requestAnimationFrame(restore)).observe(m,{childList:true,subtree:true})}
+function openFull(title){closeModal();const W=960/UIK,H=540/UIK,tb=58/STK/UIK;modal=h(`<div class="full" role="dialog" aria-label="${title}" style="width:${W}px;height:${H}px;padding-top:${Math.max(8,tb+2)}px"><div class="fhd"><button class="fbk" aria-label="もどる">‹</button><span class="ftt">${title}</span><span style="flex:1"></span><div class="mwallet"></div><button class="x" aria-label="閉じる">×</button></div><div class="fbody"></div></div>`);modal.querySelector('.x').onclick=closeModal;modal.querySelector('.fbk').onclick=closeModal;ui.appendChild(modal);mwallet();keepScroll(modal);return modal.querySelector('.fbody')}
+// デイリー報酬（7日）とデイリークエスト
+const today=()=>new Date().toDateString();
+function qFix(){if(!S.q||S.q.d!==today())S.q={d:today(),b:0,k:0,h:0,got:{}}}
+const DAILY=[['coin','500コイン',()=>S.coins+=500],['coin','1,000コイン',()=>S.coins+=1000],['gem','ジェム10',()=>S.gems+=10],['good','上質な餌×3',()=>S.baits.good+=3],['coin','3,000コイン',()=>S.coins+=3000],['gem','ジェム30',()=>S.gems+=30],['eggs','金のたまご',()=>addEgg('gold',rnd(Object.keys(EL)))]];
+const QUESTS=[['b','ダンジョンに出撃する',1,'coin',500,'flag'],['k','敵を50体たおす',50,'coin',800,'sword'],['h','たまごを1個孵す',1,'gem',5,'eggs']];
+const dailyOK=()=>S.daily.last!==today();
+function evCount(){qFix();return(dailyOK()?1:0)+QUESTS.filter(q=>S.q[q[0]]>=q[2]&&!S.q.got[q[0]]).length}
+function openEvent(tab='daily'){qFix();const b=openModal('イベント',780,400);const draw=()=>{b.innerHTML='';mkTabs(b,[['daily','デイリー報酬'],['quest','デイリークエスト']],tab,k=>{tab=k;draw()});
+ if(tab==='daily'){const n=S.daily.n%7,ok=dailyOK();b.append(h('<div class="evh">デイリー報酬</div>'),h('<div class="evs">毎日ログインして受け取ろう。7日目は金のたまご！</div>'));const row=h('<div class="days"></div>');
+  DAILY.forEach(([ic,t],i)=>{const got=i<n||(i===n&&!ok&&false),cur=i===n&&ok;const d=h(`<div class="day ${i<n?'got':''} ${cur?'cur':''} ${i===6?'d7':''}"><div class="dl">${i+1}日目${i<n?' <i class="ck">✔</i>':''}</div><div class="di"></div><div class="dv">${t}</div></div>`);d.querySelector('.di').append(ic==='eggs'?eggView('gold','Fire',0,0,30):bigCv(icon(ic),30));row.appendChild(d)});b.append(row);
+  const c=h('<div style="text-align:center;margin-top:12px"></div>');c.append(mkBtn(ok?`受け取る（${n+1}日目）`:'今日は受け取り済み（また明日）','go big',()=>{DAILY[n][2]();S.daily.n++;S.daily.last=today();hud();mwallet();burst(cam[0]+320,cam[1]+160,['#ffd84a','#fff','#7ae06a'],16);toast(DAILY[n][1]+' を受け取った！');draw()},!ok));b.append(c)}
+ else{b.append(h('<div class="evs">毎日0時にリセットされます</div>'));QUESTS.forEach(([k,t,need,rk,v,ic])=>{const cur=Math.min(need,S.q[k]),done=cur>=need,got=S.q.got[k];const r=h(`<div class="qrow"><div class="qi"></div><div class="qm"><div class="qt">${t}</div><div class="qb"><i style="width:${cur/need*100}%"></i><em>${cur} / ${need}</em></div></div><div class="qr">${rk==='coin'?coinHTML(v):gemHTML(v)}</div></div>`);r.querySelector('.qi').append(bigCv(icon(ic),28));
+  r.append(got?mkBtn('受け取り済み','sub',()=>{},true):mkBtn('受け取る','go',()=>{S.q.got[k]=1;if(rk==='coin')S.coins+=v;else S.gems+=v;hud();mwallet();toast('報酬を受け取った！');draw()},!done));b.append(r)})}
+ qCard()};draw()}
+// 街の右の「デイリークエスト」の札
+function qCard(){const el=$('#qcard');if(!el)return;qFix();const q=QUESTS.find(q=>!S.q.got[q[0]])||QUESTS[0];const cur=Math.min(q[2],S.q[q[0]]),left=QUESTS.filter(q=>!S.q.got[q[0]]).length;el.innerHTML=`<div class="h"><span>デイリークエスト</span><span>${QUESTS.length-left}/${QUESTS.length} ▸</span></div><div class="t">${q[1]}</div><div class="qb"><i style="width:${cur/q[2]*100}%"></i><em>${cur} / ${q[2]}</em></div><div class="r">報酬 ${q[3]==='coin'?fmt(q[4])+'コイン':'ジェム'+q[4]}</div>`}
 function avCanvas(cfg,css=192,weapon){const p=mk(CW,CW);drawAv(p.g,buildAv(cfg,weapon),{});return cvs(p,css)}
 function portrait(cfg,css,hat){const p=mk(CW,CW);drawAv(p.g,buildAv(cfg,'novice'),{});const r=hat?[30,12,62]:[33,26,56];const q=mk(r[2],r[2]);q.g.drawImage(p.c,r[0],r[1],r[2],r[2],0,0,r[2],r[2]);return cvs(q,css)}
 function mwallet(){const w=modal&&modal.querySelector('.mwallet');if(w)w.innerHTML=`<span><img src="${ciURL('coin')}" alt="">${fmt(S.coins)}</span><span><img src="${ciURL('gem')}" alt="">${fmt(S.gems)}</span>`}
@@ -877,12 +993,14 @@ function refreshHero(){if(!hero)return;const cfg=preview?preview.av:S.av,w=previ
 function enterTown(){screen='town';clearWorld();ui.innerHTML='';const sp=$('#spots');sp.innerHTML='';$('#tint').style.background='transparent';drawTown();hud();
  hero=addActor({cfg:S.av,weapon:S.weapon,x:640,y:330,tx:640,ty:330});const pm=S.mons.find(m=>m.uid===S.party[0]);if(pm)pet=addActor({mid:pm.id,shiny:pm.shiny,x:582,y:334,tx:582,ty:334});else pet=null;
  FAC.concat([{id:'gate',n:'ダンジョン入口',r:[560,20,160,150]}]).forEach(f=>{const b=h(`<button class="spot" aria-label="${f.n}" style="left:${f.r[0]*U}px;top:${f.r[1]*U}px;width:${f.r[2]*U}px;height:${f.r[3]*U}px"><span class="lbl">${f.n}</span></button>`);b.onclick=e=>{e.stopPropagation();openFac(f.id)};sp.appendChild(b)});
- const bar=h('<div class="dock"></div>');[['paw','ステータス',openStatus],['bag','バッグ',openBag],['egg','たまご',openEggs],['book','図鑑',openDex]].forEach(([ic,n,f,hot])=>{const b=h(`<button class="dbtn ${hot?'hot':''}"><span>${n}</span>${ic==='egg'?'<em class="badge" id="eggb"></em>':''}</button>`);b.prepend(ic==='egg'?cvs(eggSprite('gold','Grass',0),30):cvs(icon(ic),38));b.onclick=e=>{e.stopPropagation();f()};bar.appendChild(b)});ui.appendChild(bar);{const g=h('<button class="gobtn"><div><b>出撃</b><small>ダンジョンへ</small></div></button>');g.prepend(cvs(icon('flag'),40));g.onclick=e=>{e.stopPropagation();openGate()};ui.appendChild(g)}
+ const bar=h('<div class="dock"></div>');[['bag','バッグ',openBag],['egg','たまご',openEggs,'eggb'],['book','図鑑',openDex],['gift','イベント',()=>openEvent(),'evb'],['crown','クラス',openClassShop]].forEach(([ic,n,f,bid])=>{const b=h(`<button class="dbtn"><span>${n}</span>${bid?`<em class="badge" id="${bid}"></em>`:''}</button>`);b.prepend(ic==='egg'?cvs(eggSprite('gold','Grass',0),34):cvs(icon(ic),38));b.onclick=e=>{e.stopPropagation();f()};bar.appendChild(b)});ui.appendChild(bar);
+ {const bb=h('<div class="bbar"></div>');[['b1','paw','編成',openStatus],['b2','flag','出撃',openGate],['b3','hammer','強化',openUpgrade]].forEach(([c,ic,n,f])=>{const b=h(`<button class="bb ${c}"><span>${n}</span></button>`);b.prepend(cvs(icon(ic),28));b.onclick=e=>{e.stopPropagation();f()};bb.appendChild(b)});ui.appendChild(bb);
+  const qc=h('<button class="qcard" id="qcard"></button>');qc.onclick=e=>{e.stopPropagation();openEvent('quest')};ui.appendChild(qc);qCard()}
  townStep(0);
  if(!enterTown.idleShown){enterTown.idleShown=1;const c=Math.round(120*(5+2*3)*(1+.1*(S.up.idle-1))/10)*10;S.coins+=c;hud();setTimeout(()=>{const b=openModal('おかえりなさい！',460,230);b.innerHTML=`<p style="font-size:20px">放置中にモンスターたちが<br><span class="price">${fmt(c)} コイン</span> を集めてくれました（2時間分）。</p><button class="btn">受け取る</button>`;b.querySelector('.btn').onclick=closeModal},300)}}
 function clearWorld(){actors.forEach(a=>a.el.remove());actors=[];world.querySelectorAll(':scope > *').forEach(e=>e.remove()); /* ダンジョンの宝箱などを街に残さない */fx.querySelectorAll(':scope > :not(#flash)').forEach(e=>e.remove());wfx.innerHTML=''}
 stage.addEventListener('pointerdown',e=>{if(screen!=='town'||modal||e.target.closest('button,.pn'))return;const r=stage.getBoundingClientRect(),k=r.width/960;const x=(e.clientX-r.left)/k/U+cam[0],y=(e.clientY-r.top)/k/U+cam[1];if(hero){hero.tx=Math.max(48,Math.min(MAPW-48,x));hero.ty=Math.max(200,Math.min(MAPH-40,y+10))}});
-function townStep(dt){if(!hero)return;{const eb=$('#eggb');if(eb){const n=eggsReady();eb.textContent=n;eb.classList.toggle('on',n>0)}}if(keys.x||keys.y){hero.tx=Math.max(48,Math.min(MAPW-48,hero.x+keys.x*30));hero.ty=Math.max(200,Math.min(MAPH-40,hero.y+keys.y*30))}for(const a of[hero,pet]){if(!a)continue;if(a===pet){const f=hero.face||1,ahead=(a.x-hero.x)*f>0;const gap=28+30*(a.sz/64)*(a.k||1);let bx=hero.x-f*gap,by=hero.y+4;if(ahead&&Math.abs(a.x-hero.x)<gap+12){bx=a.x;by=a.y+(by-a.y)*.3}/* 向きを変えたら前に回り込まず、主人が通り過ぎるのを待つ */if(Math.hypot(bx-a.x,by-a.y)>14||hero.mode==='walk'){a.tx=bx;a.ty=by}}const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy);if(d>1.5){const sp=(a===pet?90:80)*dt;a.x+=dx/d*Math.min(sp,d);a.y+=dy/d*Math.min(sp,d);a.mode='walk'}else a.mode='idle'}
+function townStep(dt){if(!hero)return;{const eb=$('#eggb');if(eb){const n=eggsReady();eb.textContent=n;eb.classList.toggle('on',n>0)}const vb=$('#evb');if(vb){const n=evCount();vb.textContent=n;vb.classList.toggle('on',n>0)}}if(keys.x||keys.y){hero.tx=Math.max(48,Math.min(MAPW-48,hero.x+keys.x*30));hero.ty=Math.max(200,Math.min(MAPH-40,hero.y+keys.y*30))}for(const a of[hero,pet]){if(!a)continue;if(a===pet){const f=hero.face||1,ahead=(a.x-hero.x)*f>0;const gap=28+30*(a.sz/64)*(a.k||1);let bx=hero.x-f*gap,by=hero.y+4;if(ahead&&Math.abs(a.x-hero.x)<gap+12){bx=a.x;by=a.y+(by-a.y)*.3}/* 向きを変えたら前に回り込まず、主人が通り過ぎるのを待つ */if(Math.hypot(bx-a.x,by-a.y)>14||hero.mode==='walk'){a.tx=bx;a.ty=by}}const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy);if(d>1.5){const sp=(a===pet?90:80)*dt;a.x+=dx/d*Math.min(sp,d);a.y+=dy/d*Math.min(sp,d);a.mode='walk'}else a.mode='idle'}
  setCam(Math.max(0,Math.min(MAPW-640,hero.x-320)),Math.max(0,Math.min(MAPH-360,hero.y-210)))}
 
 /* ---------- 施設 ---------- */
@@ -905,47 +1023,49 @@ const townLead=()=>{const ms=S.party.map(u=>S.mons.find(m=>m.uid===u)).filter(Bo
 const bigCv=(p,css)=>{const c=cvs(p,css);c.style.imageRendering='pixelated';return c};
 
 /* ---------- アップグレード ---------- */
-function openUpgrade(){const b=openModal('アップグレード',760,430);const it=[
+function openUpgrade(){const b=openModal('アップグレード',820,450);let sel='atk';const it=[
  ['atk','モンスター強化','sword','連れているモンスター全員の攻撃力が上がる',l=>`攻撃 +${3*(l-1)}%`,l=>`+${3*l}%`,l=>Math.round(200*l**1.5),10],
  ['idle','放置効率','swirl','街にいない間にたまるコインが増える',l=>`上限 ${1+l}時間・+${10*(l-1)}%`,l=>`${2+l}時間・+${10*l}%`,l=>Math.round(300*l**1.6),10],
  ['slot','モンスター編成枠','paw','一緒に連れていけるモンスターの数',l=>`${l}枠`,l=>`${l+1}枠`,l=>l===3?1000:3000,5],
  ['box','モンスターBOX','bag','持っておけるモンスターの数',l=>`${l}体`,l=>`${l+10}体`,l=>200+(l-30)*20,150]];
- const draw=()=>{b.innerHTML='';const list=h('<div class="uplist"></div>');it.forEach(([k,n,ic,d,now,next,cost,max])=>{const lv=S.up[k],done=lv>=max,c=cost(lv);const min=k==='slot'?3:k==='box'?30:1,step=k==='box'?10:1,tot=(max-min)/step,cur=(lv-min)/step;
-  const row=h(`<div class="uprow"><div class="upic"></div><div class="upmid"><div class="upn">${n}<span class="lv">${k==='slot'||k==='box'?'':'Lv.'+lv}</span></div><div class="upd">${d}</div><div class="upv">${now(lv)}${done?'':` <span class="arr">▶</span> <b>${next(lv)}</b>`}</div><div class="pips">${Array.from({length:Math.min(tot,12)},(_,i)=>`<i class="${i<Math.round(cur/tot*Math.min(tot,12))?'on':''}"></i>`).join('')}</div></div></div>`);
-  row.querySelector('.upic').append(bigCv(icon(ic),36));row.append(mkBtn(done?'最大':`強化<br>${coinHTML(c)}`,done?'':'',()=>{if(pay(c)){S.up[k]=k==='box'?lv+10:lv+1;burst(240,130,['#ffd84a','#fff'],14);draw()}},done||S.coins<c));list.appendChild(row)});b.appendChild(list)};draw()}
-
+ const draw=()=>{const[L,R]=mdL(b,300);const g=h('<div class="md-scroll"></div>');it.forEach(([k,n,ic,d,now])=>{const lv=S.up[k];const r=h(`<button class="ulr ${sel===k?'on':''}"><span class="ic"></span><span><div class="n">${n}</div><div class="s">${now(lv)}</div></span><span class="lv">${k==='slot'||k==='box'?'':'Lv.'+lv}</span></button>`);r.querySelector('.ic').append(bigCv(icon(ic),32));r.onclick=()=>{sel=k;draw()};g.append(r)});L.append(h('<div class="lhd">強化する項目</div>'),g);
+  const[k,n,ic,d,now,next,cost,max]=it.find(x=>x[0]===sel);const lv=S.up[k],done=lv>=max,c=cost(lv);const min=k==='slot'?3:k==='box'?30:1,step=k==='box'?10:1,tot=(max-min)/step,cur=(lv-min)/step;
+  R.innerHTML='';const hd=h('<div class="hero"></div>');hd.append(bigCv(icon(ic),64));R.append(hd,h(`<div class="ttl">${n}${k==='slot'||k==='box'?'':` <small>Lv.${lv}</small>`}</div>`),h(`<div class="desc">${d}</div>`),h(`<div class="cmp"><span class="a">${now(lv)}</span>${done?'':`<span class="ar">▶</span><span class="b">${next(lv)}</span>`}</div>`),h(`<div class="pips2">${Array.from({length:Math.min(tot,12)},(_,i)=>`<i class="${i<Math.round(cur/tot*Math.min(tot,12))?'on':''}"></i>`).join('')}</div>`));
+  const ct=h('<div class="cta"></div>');ct.append(mkBtn(done?'最大レベル':`強化する　${coinHTML(c)}`,'go big',()=>{if(pay(c)){S.up[k]=k==='box'?lv+10:lv+1;burst(cam[0]+320,cam[1]+160,['#ffd84a','#fff'],14);mwallet();draw()}},done||S.coins<c));R.append(ct)};draw()}
 /* ---------- 餌のショップ ---------- */
 function openBait(){const b=openModal('餌のショップ',860,470);let sel=Object.keys(BAITS)[0];const draw=()=>{const[L,R]=mdL(b);const g=h('<div class="cards md-scroll" style="--cw:104px"></div>');
- Object.entries(BAITS).forEach(([k,v])=>g.appendChild(uiCard({art:bigCv(icon(...v.ic),40),name:v.n,foot:coinHTML(v.price),badge:'×'+S.baits[k],bcls:S.baits[k]?'':'zero',on:sel===k},()=>{sel=k;draw()})));L.append(h('<div class="lhd">バトル中に使える餌。6秒に1回まで投げられます</div>'),g);
- const v=BAITS[sel];mdDetail(R,{hero:bigCv(icon(...v.ic),72),title:v.n,desc:v.d,kv:[['持っている数',S.baits[sel]+'個'],['1個の値段',coinHTML(v.price)]],cta:[mkBtn(`1個買う　${coinHTML(v.price)}`,'sub',()=>{if(pay(v.price)){S.baits[sel]++;draw()}},S.coins<v.price),mkBtn(`10個買う　${coinHTML(v.price*10)}`,'',()=>{if(pay(v.price*10)){S.baits[sel]+=10;draw()}},S.coins<v.price*10)]})};draw()}
+ Object.entries(BAITS).forEach(([k,v])=>g.appendChild(uiCard({art:bigCv(icon(...v.ic),40),name:v.n,foot:coinHTML(v.price),badge:'×'+S.baits[k],bcls:S.baits[k]?'':'zero',on:sel===k,rc:RAR[k==='super'?'Epic':k==='normal'?'Common':'Rare'].c},()=>{sel=k;draw()})));L.append(h('<div class="lhd">バトル中に使える餌。6秒に1回まで投げられます</div>'),g);
+ const v=BAITS[sel];mdDetail(R,{hero:bigCv(icon(...v.ic),72),title:v.n,desc:v.d,kv:[['持っている数',S.baits[sel]+'個'],['1個の値段',coinHTML(v.price)]],cta:[mkBtn(`1個買う　${coinHTML(v.price)}`,'go',()=>{if(pay(v.price)){S.baits[sel]++;draw()}},S.coins<v.price),mkBtn(`10個買う　${coinHTML(v.price*10)}`,'',()=>{if(pay(v.price*10)){S.baits[sel]+=10;draw()}},S.coins<v.price*10)]})};draw()}
 
 /* ---------- 魔導書ショップ ---------- */
 function openEquip(){const b=openModal('魔導書ショップ',860,470);let sel=S.weapon;const draw=()=>{const[L,R]=mdL(b,270);const g=h('<div class="cards md-scroll" style="--cw:104px"></div>');
- Object.entries(BOOKS).forEach(([k,v])=>{const own=S.ownBook[k],eq=S.weapon===k;g.appendChild(uiCard({art:bigCv(icon('book2',v.c),40),name:v.n,foot:own?'':coinHTML(v.price),badge:eq?'装備中':own?'所持':'',bcls:eq?'eq':'',on:sel===k},()=>{sel=k;draw()}))});
+ Object.entries(BOOKS).forEach(([k,v])=>{const own=S.ownBook[k],eq=S.weapon===k;g.appendChild(uiCard({art:bigCv(icon('book2',v.c),40),name:v.n,foot:own?'':coinHTML(v.price),badge:eq?'装備中':own?'所持':'',bcls:eq?'eq':'',on:sel===k,rc:RAR[!v.price?'Common':v.price<1000?'Rare':v.price<2000?'Epic':'Legendary'].c},()=>{sel=k;draw()}))});
  L.append(h('<div class="lhd">テイマーは戦わず、魔導書で連れているモンスターを強くします</div>'),g);
  const v=BOOKS[sel],own=S.ownBook[sel],eq=S.weapon===sel,Ld=S.mons.find(m=>m.uid===S.party[0]);const kv=[];if(Ld){const a0=mAtk(Ld,S.cls),a1=mAtk(Ld,S.cls,sel);kv.push(['リーダー',MON[Ld.id].n],['攻撃力',`${fmt(a0)} <span class="arr">▶</span> <span class="${a1>a0?'up':a1<a0?'dn':''}">${fmt(a1)}</span>`])}
  mdDetail(R,{hero:bigCv(icon('book2',v.c),72),title:v.n,desc:v.d,kv,cta:[eq?mkBtn('装備中','',()=>{},true):mkBtn(own?'装備する':`購入して装備　${coinHTML(v.price)}`,own?'sub':'',()=>{if(!own){if(!pay(v.price))return;S.ownBook[sel]=1}S.weapon=sel;refreshHero();draw()},!own&&S.coins<v.price)]})};draw()}
 
 /* ---------- 試着できる店（服屋・美容院・整形外科） ---------- */
-function previewModal(title,cfg){const b=openModal(title,880,490);preview={av:{...S.av},weapon:S.weapon};let tab=cfg.tabs[0][0];
- const draw=()=>{const st=b.querySelector('.md-scroll')?.scrollTop||0;b.innerHTML='';const M=h('<div class="md" style="min-height:390px"></div>'),St=h('<div class="stage"></div>'),R=h('<div class="md-l"></div>');M.append(St,R);b.appendChild(M);
-  St.append(h('<div class="ped"></div>'));St.firstChild.append(avCanvas(preview.av,176,S.weapon));const P=preview.av,need=(cfg.cost?cfg.cost(P):0);
-  St.append(h(`<div class="stinfo">${cfg.info?cfg.info(P):''}</div>`),h(`<div class="sttot">${need?`合計 ${coinHTML(need)}`:'<span class="small">費用はかかりません</span>'}</div>`));
-  const ft=h('<div class="strow"></div>');ft.append(mkBtn('もとに戻す','sub',()=>{preview.av={...S.av};refreshHero();draw()}),mkBtn(need?`購入して決定`:'決定','',()=>{if(need&&!pay(need))return;cfg.buy&&cfg.buy(P);S.av={...P};preview=null;closeModal();burst(hero.x,hero.y-30,['#ff8ad8','#fff','#ffd84a'],16)},need>S.coins));St.append(ft);
-  mkTabs(R,cfg.tabs,tab,k=>{tab=k;draw()});const sc=h('<div class="md-scroll"></div>');cfg.body(tab,sc,P,()=>{refreshHero();draw()});R.append(sc);sc.scrollTop=st};draw();refreshHero();return b}
+const DIC={outfit:'shirt',hat:'crown',cape:'flag',hair:'scissor',hc:'swirl',face:'mirror',eye:'gem',skin:'paw'};
+function previewModal(title,cfg){const b=openFull(title);preview={av:{...S.av},weapon:S.weapon};let tab=cfg.tabs[0][0];
+ const draw=()=>{const st=b.querySelector('.md-scroll')?.scrollTop||0;b.innerHTML='';const P=preview.av,need=(cfg.cost?cfg.cost(P):0);
+  const T=h('<div class="fdt"></div>');cfg.tabs.forEach(([k,n])=>{const bt=h(`<button class="${k===tab?'on':''}"><span>${n}</span></button>`);bt.prepend(bigCv(icon(DIC[k]||'shirt'),30));bt.onclick=()=>{tab=k;draw()};T.appendChild(bt)});
+  const C=h('<div class="fdc"><div class="glow" style="--cc:#6a8aff"></div></div>'),aw=h('<div class="avw"></div>'),Ls=cfg.list(tab),i0=Math.max(0,Ls.indexOf(P[tab]));const ar=d=>{const bt=h(`<button class="arr" aria-label="${d<0?'前':'次'}">${d<0?'◀':'▶'}</button>`);bt.onclick=()=>{P[tab]=Ls[(i0+d+Ls.length)%Ls.length];refreshHero();draw()};return bt};
+  aw.append(ar(-1),avCanvas(P,230,S.weapon),ar(1));C.append(aw,h(`<div class="info">${cfg.info?cfg.info(P):''}</div>`),h(`<div class="sttot">${need?`合計 ${coinHTML(need)}`:'<span class="small">費用はかかりません</span>'}</div>`));
+  const ft=h('<div class="fbtns" style="width:300px;margin-top:4px;flex:none"></div>');ft.append(mkBtn('もとに戻す','sub',()=>{preview.av={...S.av};refreshHero();draw()}),mkBtn(need?'購入して決定':'決定','go',()=>{if(need&&!pay(need))return;cfg.buy&&cfg.buy(P);S.av={...P};preview=null;closeModal();burst(hero.x,hero.y-30,['#ff8ad8','#fff','#ffd84a'],16)},need>S.coins));C.append(ft);
+  const R=h('<div class="fdr"></div>');R.append(h(`<div class="hd">${cfg.tabs.find(t=>t[0]===tab)[1]}</div>`));const sc=h('<div class="md-scroll"></div>');cfg.body(tab,sc,P,()=>{refreshHero();draw()});R.append(sc);b.append(T,C,R);sc.scrollTop=st};draw();refreshHero();return b}
 function swatchRow(parent,label,cols,cur,onPick){const s=h(`<div class="swr"><div class="lhd">${label}</div><div class="row" style="gap:6px"></div></div>`);cols.forEach((c,i)=>{const d=h(`<button class="sw ${i===cur?'sel':''}" aria-label="${label}${i+1}" style="background:${c}"></button>`);d.onclick=()=>onPick(i);s.lastChild.appendChild(d)});parent.appendChild(s)}
 function swatches(parent,label,cols,cur,onPick){swatchRow(parent,label,cols,cur,onPick)}
 function openCloth(){const price=k=>(OUTFITS[k]||HATS[k]||CAPES[k]).price||0;
- previewModal('服屋',{tabs:[['outfit','衣装'],['hat','帽子'],['cape','背中']],
+ previewModal('服屋',{tabs:[['outfit','衣装'],['hat','帽子'],['cape','背中']],list:t=>Object.keys({outfit:OUTFITS,hat:HATS,cape:CAPES}[t]),
   cost:P=>[P.outfit,P.hat,P.cape].filter(k=>!S.own[k]).reduce((s,k)=>s+price(k),0),
   info:P=>`${OUTFITS[P.outfit].n}<br><span class="small">${HATS[P.hat].n}・${CAPES[P.cape].n}</span>`,
   buy:P=>[P.outfit,P.hat,P.cape].forEach(k=>S.own[k]=1),
   body:(tab,sc,P,re)=>{const D={outfit:OUTFITS,hat:HATS,cape:CAPES}[tab];const g=h('<div class="cards" style="--cw:100px"></div>');
    Object.keys(D).forEach(k=>{const art=tab==='hat'?portrait({...P,hat:k},60,1):avCanvas({...P,[tab]:k},84,S.weapon);const own=S.own[k]||k==='none';g.appendChild(uiCard({art,name:D[k].n,foot:own?'':coinHTML(price(k)),badge:(S.av[tab]===k?'着用中':own&&k!=='none'?'所持':''),bcls:S.av[tab]===k?'eq':'',on:P[tab]===k},()=>{P[tab]=k;re()}))});sc.append(g);
    if(tab==='outfit'&&OUTFITS[P.outfit].tint)swatchRow(sc,'衣装の色',TINTC,P.ot,i=>{P.ot=i;re()})}})}
-function openHair(){previewModal('美容院',{tabs:[['hair','髪型'],['hc','髪色']],info:P=>HAIRS[P.hair].n,
+function openHair(){previewModal('美容院',{tabs:[['hair','髪型'],['hc','髪色']],list:t=>t==='hair'?Object.keys(HAIRS):HAIRC.map((_,i)=>i),info:P=>HAIRS[P.hair].n,
  body:(tab,sc,P,re)=>{if(tab==='hair'){const g=h('<div class="cards" style="--cw:84px"></div>');Object.keys(HAIRS).forEach(k=>g.appendChild(uiCard({art:portrait({...P,hair:k},56),name:HAIRS[k].n,badge:S.av.hair===k?'いま':'',bcls:'eq',on:P.hair===k},()=>{P.hair=k;re()})));sc.append(g)}else{const g=h('<div class="cards" style="--cw:84px"></div>');HAIRC.forEach((c,i)=>g.appendChild(uiCard({art:portrait({...P,hc:i},56),name:`<i class="dot" style="background:${c}"></i>色${i+1}`,on:P.hc===i},()=>{P.hc=i;re()})));sc.append(g)}}})}
-function openClinic(){previewModal('整形外科',{tabs:[['face','顔'],['eye','瞳の色'],['skin','肌の色']],info:P=>FACES[P.face],
+function openClinic(){previewModal('整形外科',{tabs:[['face','顔'],['eye','瞳の色'],['skin','肌の色']],list:t=>t==='face'?Object.keys(FACES):(t==='eye'?EYEC:SKINS).map((_,i)=>i),info:P=>FACES[P.face],
  body:(tab,sc,P,re)=>{const g=h('<div class="cards" style="--cw:84px"></div>');if(tab==='face')Object.keys(FACES).forEach(k=>g.appendChild(uiCard({art:portrait({...P,face:k},56),name:FACES[k],badge:S.av.face===k?'いま':'',bcls:'eq',on:P.face===k},()=>{P.face=k;re()})));
   else{const L=tab==='eye'?EYEC:SKINS;L.forEach((c,i)=>g.appendChild(uiCard({art:portrait({...P,[tab]:i},56),name:`<i class="dot" style="background:${c}"></i>${i+1}`,on:P[tab]===i},()=>{P[tab]=i;re()})))}sc.append(g)}})}
 
@@ -963,12 +1083,12 @@ function openFusion(){let sel=[];const b=openModal('融合',880,490);const draw=
  else R.append(h(`<div class="note2">${ms.length===2?'この組み合わせでは融合できません。':''}<b>融合のルール</b><br>・同じモンスター2体 → ランクアップ<br>・フレイムウルフ＋リーフスライム → キメラ<br>・グリフォン＋タートル → ユニコーン</div>`))};draw()}
 
 /* ---------- クラスの館 ---------- */
-function openClassShop(){const b=openModal('クラスの館',880,490);let sel=S.cls;const draw=()=>{const[L,R]=mdL(b,300);const g=h('<div class="clist md-scroll"></div>');
- Object.entries(CL).forEach(([k,v])=>{const own=S.ownCls[k],cur=S.cls===k;const c=h(`<button class="crow ${sel===k?'on':''} ${own?'':'dim'}" style="--cc:${v.c}"><i class="cbar"></i><div class="cn">${v.n}</div><div class="cs">${v.d.split('。')[0]}</div><div class="cp">${cur?'<span class="bdg eq">使用中</span>':own?'<span class="bdg">所持</span>':`<span class="crate">出る確率 ${v.w}%</span>`}</div></button>`);c.onclick=()=>{sel=k;draw()};g.appendChild(c)});
- L.append(h(`<div class="lhd">クラスロール：1回 ジェム${CLROLL}個。もう持っているクラスはコインに変わる</div>`),g);
- const v=CL[sel],sp=SPELL[sel],own=S.ownCls[sel],cur=S.cls===sel;const av=avCanvas(S.av,120,S.weapon);const hw=h(`<div class="cglow" style="--cc:${v.c}"></div>`);hw.append(av);
- mdDetail(R,{hero:hw,title:`<span style="color:${v.c}">${v.n}</span>`,desc:v.d.split('。').slice(1).join('。')||v.d,kv:v.w?[['ロールで出る確率',v.w+'%'],['もう持っていたら',coinHTML(v.dup)]]:[['入手','最初から持っている']],note:`<b>秘術「${sp.n}」</b><br>${sp.d}`,cta:[cur?mkBtn('使用中','',()=>{},true):own?mkBtn('このクラスに切りかえる','sub',()=>{S.cls=sel;hud();burst(hero.x,hero.y-30,[v.c,'#fff','#ffd84a'],16);draw()}):mkBtn('まだ持っていません','',()=>{},true),
-  mkBtn(`クラスロールを回す　${gemHTML(CLROLL)}`,'',()=>{if(S.gems<CLROLL){toast('ジェムが足りません');return}S.gems-=CLROLL;hud();mwallet();classRoll(k=>{sel=k;draw()})},S.gems<CLROLL)]})};draw()}
+function openClassShop(){const b=openFull('クラス');let sel=S.cls;const draw=()=>{b.innerHTML='';const Lst=h('<div class="fcl"></div>');Lst.append(h(`<div class="lhd">クラスロール：1回 ジェム${CLROLL}個。持っているクラスはコインに変わる</div>`));
+ Object.entries(CL).forEach(([k,v])=>{const own=S.ownCls[k],cur=S.cls===k;const c=h(`<button class="fcr ${sel===k?'on':''} ${own?'':'dim'}" style="--cc:${v.c}"><span class="cic">${v.n[0]}</span><span><div class="cn">${v.n}</div><div class="cs">${cur?'✔ 使用中':own?'所持':`出る確率 ${v.w}%`}</div></span></button>`);c.onclick=()=>{sel=k;draw()};Lst.appendChild(c)});
+ const v=CL[sel],sp=SPELL[sel],own=S.ownCls[sel],cur=S.cls===sel;const C=h(`<div class="fcen"><div class="glow" style="--cc:${v.c}"></div></div>`);C.append(avCanvas(S.av,250,S.weapon),h(`<div class="cname" style="color:${v.c}">${v.n}</div>`));
+ const parts=v.d.split('。').filter(x=>x&&!x.startsWith('秘術'));const D=h(`<div class="fcd"><div class="t" style="color:${v.c}">${v.n}</div><div class="s">${parts[0]||''}${v.w?`　ロールで出る確率 ${v.w}%`:'　最初から持っている'}</div></div>`);
+ (parts.slice(1).join('・').split('・').filter(Boolean)).forEach(x=>D.append(h(`<div class="skr"><span class="k">+</span><span><b>${x}</b></span></div>`)));D.append(h(`<div class="skr"><span class="k">S</span><span><b>秘術「${sp.n}」</b><p>${sp.d}</p></span></div>`));
+ const fb=h('<div class="fbtns" style="flex-direction:column"></div>');fb.append(mkBtn(`クラスロールを回す　${gemHTML(CLROLL)}`,'blue',()=>{if(S.gems<CLROLL){toast('ジェムが足りません');return}S.gems-=CLROLL;hud();mwallet();classRoll(k=>{sel=k;draw()})},S.gems<CLROLL),cur?mkBtn('選択済み','big',()=>{},true):own?mkBtn('このクラスにする','go big',()=>{S.cls=sel;hud();draw()}):mkBtn('まだ持っていません','big',()=>{},true));D.append(fb);b.append(Lst,C,D)};draw()}
 // クラスロール：重み（w）で1つ選ぶ。持っていたらコイン（dup）に変わる。名前がくるくる回って止まる演出
 function classRoll(after){const keys=Object.keys(CL).filter(k=>CL[k].w>0);let r=Math.random()*keys.reduce((a,k)=>a+CL[k].w,0),pick=keys[keys.length-1];for(const k of keys){r-=CL[k].w;if(r<0){pick=k;break}}
  const dup=!!S.ownCls[pick];if(dup){S.coins+=CL[pick].dup}else S.ownCls[pick]=1;
@@ -979,12 +1099,15 @@ function classRoll(after){const keys=Object.keys(CL).filter(k=>CL[k].w>0);let r=
   if(!dup)banner('クラス獲得！',v.n,160);hud();mwallet();const bt=o.querySelector('.crbtn');const close=()=>{o.remove();after&&after(pick)};
   if(!dup&&S.cls!==pick)bt.append(mkBtn('閉じる','sub',close),mkBtn('このクラスにする','',()=>{S.cls=pick;hud();close()}));else bt.append(mkBtn('OK','',close))};step()}
 /* ---------- ステータス・編成 ---------- */
-function openStatus(){const b=openModal('ステータス・編成',880,490);const draw=()=>{const[L,R]=mdL(b,240);
- const pt=h('<div class="party"></div>');for(let i=0;i<S.up.slot;i++){const m=S.mons.find(x=>x.uid===S.party[i]);const s=h(`<button class="pslot ${m?'':'empty'} ${i===0?'lead':''}">${i===0?'<span class="bdg eq">リーダー</span>':'<span class="bdg sub2">控え</span>'}</button>`);if(m){s.append(bigCv(monSprite(m.id,m.shiny),52),h(`<div class="nm">${MON[m.id].n}</div>`),h(`<div class="ft">攻撃 ${fmt(i===0?townLead():mAtk(m,S.cls))}</div>`));s.onclick=()=>{S.party=S.party.filter(u=>u!==m.uid);draw()}}else s.append(h('<span class="plus">＋</span>'));pt.appendChild(s)}
- L.append(h(`<div class="lhd">編成（${S.party.length}/${S.up.slot}）— 1体目がリーダーとしてマップに出ます。控えは攻撃力の20%を足します</div>`),pt,h('<div class="lhd" style="margin-top:6px">BOX — タップで編成に入れる／外す</div>'));
- const g=h('<div class="cards md-scroll" style="--cw:86px"></div>');S.mons.forEach(m=>{const inP=S.party.includes(m.uid);const c=monCell(m,inP);if(inP)c.prepend(h('<span class="bdg eq">編成中</span>'));c.onclick=()=>{if(inP)S.party=S.party.filter(u=>u!==m.uid);else if(S.party.length<S.up.slot)S.party.push(m.uid);else{toast('編成枠がいっぱいです');return}draw()};g.appendChild(c)});L.append(g);
- const v=CL[S.cls],sp=SPELL[S.cls],bk=BOOKS[S.weapon]||BOOKS.novice;mdDetail(R,{hero:avCanvas(S.av,120,S.weapon),title:'テイマー Lv.'+S.lv,sub:`<span class="chip" style="--c:${v.c}">${v.n}</span>`,kv:[['リーダーの攻撃力',S.party.length?fmt(townLead()):'—'],['魔導書',bk.n],['秘術',sp.n],['モンスター',S.mons.length+' / '+S.up.box+'体']],note:'クラスは街の「クラスの館」、魔導書は「魔導書ショップ」で変えられます'})};draw();b.parentElement.querySelector('.x').addEventListener('click',()=>enterTown())}
-
+function openStatus(){const b=openModal('モンスター・編成',900,490);let sel=S.party[0]||(S.mons[0]&&S.mons[0].uid);const draw=()=>{const st=b.querySelector('.md-scroll')?.scrollTop||0;const[L,R]=mdL(b,270);b.querySelector('.md').classList.add('rev');
+ L.append(h(`<div class="lhd">編成（${S.party.length}/${S.up.slot}）— 1体目がリーダーとしてマップに出ます。控えは攻撃力の20%を足します</div>`));
+ const pt=h('<div class="party"></div>');for(let i=0;i<S.up.slot;i++){const m=S.mons.find(x=>x.uid===S.party[i]);const s=h(`<button class="pslot ${m?'':'empty'} ${i===0?'lead':''} ${m&&m.uid===sel?'on':''}">${i===0?'<span class="bdg eq">リーダー</span>':'<span class="bdg sub2">控え</span>'}</button>`);if(m){s.append(bigCv(monSprite(m.id,m.shiny),48),h(`<div class="nm">${MON[m.id].n}</div>`));s.onclick=()=>{sel=m.uid;draw()}}else s.append(h('<span class="plus">＋</span>'));pt.appendChild(s)}L.append(pt);
+ L.append(h(`<div class="lhd" style="margin-top:4px">MY MONSTERS　${S.mons.length} / ${S.up.box}</div>`));const g=h('<div class="cards md-scroll" style="--cw:82px"></div>');S.mons.forEach(m=>{const inP=S.party.includes(m.uid);const c=monCell(m,m.uid===sel);if(inP)c.prepend(h('<span class="bdg eq">編成中</span>'));c.onclick=()=>{sel=m.uid;draw()};g.appendChild(c)});L.append(g);g.scrollTop=st;
+ const hb=h('<div class="hbar"><span>たまごを孵して仲間を増やそう<small>たまごはダンジョンのボスや宝箱から手に入ります</small></span></div>');hb.append(mkBtn('たまごへ ▶','go',()=>openEggs()));L.append(hb);
+ const m=S.mons.find(x=>x.uid===sel);R.innerHTML='';if(!m){R.append(h('<div class="ph">モンスターがいません</div>'));return}const mv=MON[m.id],inP=S.party.includes(m.uid),idx=S.party.indexOf(m.uid);const hw=h(`<div class="cglow" style="--cc:${EL[mv.el].c}"></div>`);hw.append(bigCv(monSprite(m.id,m.shiny),84));
+ R.append(hw,h(`<div class="ttl">${mv.n} <span class="stars">${'★'.repeat(m.rank)}</span></div>`),h(`<div class="sub"><span class="chip" style="--c:${RAR[mv.r].c};color:#120a22;text-shadow:none">${RAR[mv.r].n}</span><span class="elb" style="--ec:${EL[mv.el].c}">${EL[mv.el].n}属性</span><span class="small">Lv.${m.lv}</span></div>`),h(`<div class="kvs"><div class="kv"><span>攻撃力</span><b>${fmt(mAtk(m,S.cls))}</b></div><div class="kv"><span>いまの場所</span><b>${idx===0?'リーダー':inP?'控え':'BOX'}</b></div></div>`));
+ const ct=h('<div class="cta" style="flex-direction:row;gap:6px"></div>');if(inP){if(idx>0)ct.append(mkBtn('リーダーにする','blue',()=>{S.party=[m.uid,...S.party.filter(u=>u!==m.uid)];draw()}));ct.append(mkBtn('編成から外す','sub',()=>{S.party=S.party.filter(u=>u!==m.uid);draw()}))}else ct.append(mkBtn('編成に入れる','go',()=>{if(S.party.length>=S.up.slot){toast('編成枠がいっぱいです');return}S.party.push(m.uid);draw()}));R.append(ct);
+ const sk=h('<div class="md-scroll" style="margin-top:6px"></div>');sk.innerHTML=monInfo(m.id);R.append(sk)};draw();b.parentElement.querySelector('.x').addEventListener('click',()=>enterTown())}
 /* ---------- バッグ ---------- */
 function openBag(){const b=openModal('バッグ',820,450);let tab='bait',sel=null;const draw=()=>{const[L,R]=mdL(b,250);mkTabs(L,[['bait','餌'],['book','魔導書'],['egg','たまご']],tab,k=>{tab=k;sel=null;draw()});const g=h('<div class="cards md-scroll" style="--cw:96px"></div>');let items=[];
  if(tab==='bait')items=Object.entries(BAITS).map(([k,v])=>({k,art:()=>bigCv(icon(...v.ic),40),n:v.n,c:S.baits[k],d:v.d}));
@@ -1005,14 +1128,14 @@ function openDex(){const b=openModal('モンスター図鑑',900,500);let tab='a
 
 /* ---------- ダンジョン入口 ---------- */
 function seg(parent,label,list,cur,onPick){const s=h(`<div class="segw"><div class="lhd">${label}</div><div class="seg"></div></div>`);list.forEach(([k,t,sub])=>{const b=h(`<button class="${k===cur?'on':''}">${t}${sub?`<small>${sub}</small>`:''}</button>`);b.onclick=()=>onPick(k);s.lastChild.appendChild(b)});parent.appendChild(s)}
-function openGate(){const b=openModal('ダンジョン入口',880,490);const draw=()=>{const[L,R]=mdL(b,330);const g=h('<div class="dlist md-scroll"></div>');
- DUN.forEach((d,i)=>{const c=h(`<button class="drow ${RS.d===i?'on':''}" style="--ec:${EL[d.el].c}"><div class="dth"></div><div><div class="dn">${d.n}</div><div class="ds"><span class="elb" style="--ec:${EL[d.el].c}">${EL[d.el].n}属性</span> ボス：${MON[d.boss].n}</div></div></button>`);c.querySelector('.dth').append(bigCv(monSprite(d.boss),40));c.onclick=()=>{RS.d=i;draw()};g.appendChild(c)});
- L.append(h('<div class="lhd">行き先</div>'),g);
- const pr=h('<div class="pubr"><div class="lhd">公開ルーム（参加できる部屋）</div></div>');[[1,'Hard',3,'ガロ'],[0,'Normal',5,'ルル']].forEach(([d,df,st,host])=>{const r=h(`<button class="prow"><span>${host}の部屋</span><span class="small">${DUN[d].n}・${df==='Hard'?'ハード':'ノーマル'}・St.${st}</span><span class="pn2">2/4</span><span class="go">参加 ▶</span></button>`);r.onclick=()=>{RS={d,diff:df,stage:st,max:4};openRoom(host)};pr.appendChild(r)});L.append(pr);
- const d=DUN[RS.d];R.innerHTML='';const hw=h(`<div class="dhero" style="--ec:${EL[d.el].c};background-image:linear-gradient(#0000,#120a22e0),url(${TEX_URI[d.id+'_g']||''})"></div>`);hw.append(bigCv(monSprite(d.boss),84));R.append(hw,h(`<div class="ttl">${d.n}</div>`),h(`<div class="sub"><span class="elb" style="--ec:${EL[d.el].c}">${EL[d.el].n}属性</span><span class="small">全5ウェーブ・制限時間10分</span></div>`));
- seg(R,'難易度',[['Normal','ノーマル'],['Hard','ハード','HP×2.5・レア×1.5']],RS.diff,k=>{RS.diff=k;draw()});seg(R,'ステージ',[...Array(10)].map((_,i)=>[i+1,String(i+1)]),RS.stage,k=>{RS.stage=k;draw()});seg(R,'最大人数',[[1,'1人'],[2,'2人'],[3,'3人'],[4,'4人']],RS.max,k=>{RS.max=k;draw()});
- const c=h('<div class="cta"></div>');c.append(mkBtn('ルームを作成','',()=>openRoom(false)));R.append(c);R.querySelectorAll('.seg')[1].classList.add('st10')};draw()}
-
+function openGate(){const b=openModal('ダンジョン入口',880,470);if(RS.pub==null)RS.pub=true;const draw=()=>{b.innerHTML='';const Wg=h('<div class="gt"></div>'),Lc=h('<div class="gtl"></div>'),Rc=h('<div class="gtr"></div>');Wg.append(Lc,Rc);b.append(Wg);const d=DUN[RS.d];
+ const pv=h(`<div class="gprev" style="background-image:linear-gradient(#0000 35%,#0b0f22e8),url(${TEX_URI[d.id+'_g']||''})"><span class="tag">ボス：${MON[d.boss].n}</span><div class="boss"></div><div class="nm">${d.n}</div><div class="sub2"><span class="elb" style="--ec:${EL[d.el].c}">${EL[d.el].n}属性</span> 全5ウェーブ・制限時間10分</div><div class="dots">${DUN.map((_,i)=>`<i class="${i===RS.d?'on':''}"></i>`).join('')}</div><button class="garr l" aria-label="前のダンジョン"></button><button class="garr r" aria-label="次のダンジョン"></button></div>`);
+ pv.querySelector('.boss').append(bigCv(monSprite(d.boss),92));pv.querySelector('.l').onclick=()=>{RS.d=(RS.d+DUN.length-1)%DUN.length;draw()};pv.querySelector('.r').onclick=()=>{RS.d=(RS.d+1)%DUN.length;draw()};Lc.append(pv);
+ const pr=h('<div class="pubr"><div class="lhd">公開ルーム（参加できる部屋）</div></div>');[[1,'Hard',3,'ガロ'],[0,'Normal',5,'ルル']].forEach(([dd,df,st,host])=>{const r=h(`<button class="prow"><span>${host}の部屋</span><span class="small">${DUN[dd].n}・${df==='Hard'?'ハード':'ノーマル'}・St.${st}</span><span class="pn2">2/4</span><span class="go">参加 ▶</span></button>`);r.onclick=()=>{RS={d:dd,diff:df,stage:st,max:4,pub:true};openRoom(host)};pr.appendChild(r)});Lc.append(pr);
+ seg(Rc,'難易度',[['Normal','ノーマル'],['Hard','ハード','HP×2.5・レア×1.5']],RS.diff,k=>{RS.diff=k;draw()});seg(Rc,'ステージ',[...Array(10)].map((_,i)=>[i+1,String(i+1)]),RS.stage,k=>{RS.stage=k;draw()});
+ Rc.append(h('<div class="lhd" style="margin-top:7px">チームサイズ</div>'));const ts=h('<div class="tsz"></div>');[[1,'ソロ'],[2,'2'],[3,'3'],[4,'4']].forEach(([n,t])=>{const bt=h(`<button class="${RS.max===n?'on':''}">${t}</button>`);bt.onclick=()=>{RS.max=n;draw()};ts.appendChild(bt)});Rc.append(ts);
+ if(RS.max>1){const mm=h(`<button class="mmk ${RS.pub?'':'off'}">公開ルーム：${RS.pub?'オン':'オフ'}</button>`);mm.onclick=()=>{RS.pub=!RS.pub;draw()};Rc.append(mm,h(`<div class="small" style="font-size:10px;color:#cfe0ff">${RS.pub?'ほかのプレイヤーが参加できます':'招待した人だけが入れます'}</div>`))}
+ const fb=h('<div class="fbtns"></div>');fb.append(mkBtn('キャンセル','sub',closeModal),mkBtn('✔ ルームを作成','go',()=>openRoom(false)));Rc.append(fb);Rc.querySelectorAll('.seg')[1].classList.add('st10')};draw()}
 /* ---------- ダンジョン入口・ルーム ---------- */
 const BOTN=['ミナト','ルル','ガロ','ソラ','ニコ','ハル'];
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -1024,7 +1147,7 @@ function openRoom(joinHost){const d=DUN[RS.d];room=[{you:1,name:'あなた',cfg:
  for(let i=0;i<4;i++){const m=room[i];const c=h(`<div class="cell rslot ${m&&m.you?'me':''} ${m?'':'empty'}" style="cursor:default;min-height:240px;${i>=RS.max?'opacity:.3':''}"></div>`);if(m){c.append(avCanvas(m.cfg,128,m.you?S.weapon:(m.book=m.book||rnd(Object.keys(BOOKS)))),h(`<div style="margin-top:4px">${m.name}${m.host?' <span class="chip" style="--c:#e0a020">ホスト</span>':''}</div>`),h(`<div style="margin:4px 0"><span class="chip" style="--c:${CL[m.cls].c}">${CL[m.cls].n}</span></div>`),h(`<div class="tag" style="background:${m.ready?'#7ae06a':'#c8c8c8'}">${m.ready?'準備OK':'準備中'}</div>`))}else c.append(h(`<div class="small" style="margin-top:100px">${i<RS.max?'参加待ち…':'—'}</div>`));g.appendChild(c)}b.appendChild(g);
  const me=room.find(m=>m.you),all=room.every(m=>m.ready);const r=h('<div class="row"></div>');const rb=h(`<button class="btn ${me.ready?'on':''}">${me.ready?'準備完了！':'準備する'}</button>`);rb.onclick=()=>{me.ready=!me.ready;draw()};r.appendChild(rb);
  if(me.host||room.length){const sb=h(`<button class="btn red" ${all?'':'disabled'}>${me.host?'出撃！':'ホストの開始を待つ（試作では押せます）'}</button>`);sb.onclick=()=>{clearInterval(timer);closeModal();startBattle()};r.appendChild(sb)}b.appendChild(r)};
- draw();timer=setInterval(()=>{if(!modal){clearInterval(timer);return}if(room.length<RS.max&&Math.random()<.5){room.push({name:rnd(BOTN.filter(n=>!room.some(m=>m.name===n))),cfg:botCfg(),cls:rnd(Object.keys(CL)),ready:Math.random()<.5});draw()}else{const nr=room.find(m=>!m.you&&!m.ready);if(nr){nr.ready=true;draw()}}},900)}
+ draw();timer=setInterval(()=>{if(!modal){clearInterval(timer);return}if(room.length<RS.max&&RS.pub!==false&&Math.random()<.5){room.push({name:rnd(BOTN.filter(n=>!room.some(m=>m.name===n))),cfg:botCfg(),cls:rnd(Object.keys(CL)),ready:Math.random()<.5});draw()}else{const nr=room.find(m=>!m.you&&!m.ready);if(nr){nr.ready=true;draw()}}},900)}
 
 /* ---------- バトル（見下ろし型：中央の陣形に敵が四方から押し寄せる） ---------- */
 let B=null;
@@ -1033,7 +1156,7 @@ const WAVEN=[10,14,18,24];
 function leadAtk(i){const P=B.myParty;return Math.round(mAtk(P[i],S.cls)+.2*P.reduce((s,m,j)=>j===i?s:s+mAtk(m,S.cls),0))}
 function switchLead(i){if(!B||B.end||i===B.lead||B.elapsed-(B.swT??-9)<3)return;const old=B.mons.find(m=>m.mine);if(!old)return;const mm=B.myParty[i];B.swT=B.elapsed;B.lead=i;burst(old.x,old.y-20,['#fff','#6ad0ff'],12,50);rmActor(old);B.mons=B.mons.filter(m=>m!==old);const n=addActor({mid:mm.id,shiny:mm.shiny,x:old.x,y:old.y,offx:old.offx,offy:old.offy,owner:old.owner,mine:true,atkV:leadAtk(i),ek:MON[mm.id].el,cd:.5,cls:old.cls});B.mons.push(n);pop(n.x,n.y-70,MON[mm.id].n+' 交代！','crit');partyBar()}
 function partyBar(){let el=$('#pbar');if(!el){el=h('<div class="pbar" id="pbar"></div>');ui.appendChild(el)}const L=B.mons.find(m=>m.mine);el.innerHTML='<div class="lb">交代<br>3秒毎</div>';if(L&&MSK[L.mid]){const k=h(`<div style="order:9;padding:0 4px"><div style="font-size:12px">${MON[L.mid].n}</div><div class="wzp">技 ${[0,1,2,3,4].map(i=>`<i class="${i<(L.na||0)?'on':''}"></i>`).join('')}</div><div class="wzp">奥義 ${[0,1,2,3,4].map(i=>`<i class="st ${i<(L.nw||0)?'on':''}"></i>`).join('')}</div></div>`);el.appendChild(k)}B.myParty.forEach((m,i)=>{const b=h(`<button class="slot ${i===B.lead?'sel':''}" aria-label="${MON[m.id].n}に交代"></button>`);b.appendChild(cvs(monSprite(m.id,m.shiny),48));b.onclick=ev=>{ev.stopPropagation();switchLead(i)};el.appendChild(b)})}
-function startBattle(){screen='battle';clearWorld();ui.innerHTML='';$('#spots').innerHTML='';const d=DUN[RS.d];drawArena(d);$('#tint').style.background='transparent';
+function startBattle(){qFix();S.q.b++;screen='battle';clearWorld();ui.innerHTML='';$('#spots').innerHTML='';const d=DUN[RS.d];drawArena(d);$('#tint').style.background='transparent';
  B={d,t:600,wave:0,allies:[],mons:[],en:[],proj:[],fever:0,feverT:0,speed:1,pause:0,dmg:{},taps:0,tapWin:0,coins:0,exp:0,chance:null,end:false,boss:null,elapsed:0,between:1.5,queue:[],spawnT:0,spawnGap:.3,ax:0,ay:0,tx:0,ty:0,chests:[],dist:0};const CX=B.ax,CY=B.ay;setCam(CX-320,CY-200);ensureChunks();
  const PP=[[-28,-10],[28,-10],[-28,30],[28,30]];
  room.forEach((m,i)=>{const atk=0,hp=pHp();m.book=m.book||(m.you?S.weapon:rnd(Object.keys(BOOKS)));B.allies.push(addActor({cfg:m.cfg,weapon:m.book,x:CX+PP[i][0],y:CY+PP[i][1],fox:PP[i][0]-PP[Math.max(0,room.findIndex(r=>r.you))][0],foy:PP[i][1]-PP[Math.max(0,room.findIndex(r=>r.you))][1],hp,mhp:hp,name:m.name,you:m.you,cls:m.cls,atkV:atk,cd:Math.random(),gauge:0}));B.dmg[m.name]=0});
@@ -1182,7 +1305,7 @@ function hit(src,e,base,o={}){if(!e||e.hp<=0)return;const cls=src.cls||'BeastTam
  if(B.feverT<=0){B.fever=Math.min(100,B.fever+(o.fv??.5)*2/(room.length+1))}if(B.fever>=100&&B.feverT<=0)fever();
  
  if(e.hp<=0)kill(e)}
-function kill(e){burst(e.x,e.y-e.sz*.35,['#fff','#ffd84a',EL[e.ek].c],e.boss?40:10,e.boss?160:60);B.coins+=e.boss?300:8;B.exp+=e.boss?120:5;B.en=B.en.filter(x=>x!==e);setTimeout(()=>rmActor(e),250);
+function kill(e){if(S.q)S.q.k++;burst(e.x,e.y-e.sz*.35,['#fff','#ffd84a',EL[e.ek].c],e.boss?40:10,e.boss?160:60);B.coins+=e.boss?300:8;B.exp+=e.boss?120:5;B.en=B.en.filter(x=>x!==e);setTimeout(()=>rmActor(e),250);
  if(e.boss){flash('#fff',250);shake(6,500);B.pause=.3;B.en.slice().forEach(m=>{burst(m.x,m.y-20,'#fff',6);rmActor(m)});B.en=[];B.queue=[];setTimeout(()=>finish(true),1400)}}
 function tap(x,y){const tg=B.en.filter(e=>e.hp>0&&!e.catching&&Math.hypot(e.x-x,e.y-e.sz*.35-y)<48).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];if(!tg){B.tx=x;B.ty=y+20;ringFx(x,y,10,'#7ae06a');return}
  const me=B.allies.find(a=>a.you);if(me.hp<=0)return;const m=B.mons.find(q=>q.mine);if(!m)return;m.focus=tg;m.focusT=4;tg.mark=1.2;ringFx(tg.x,tg.y-tg.sz*.35,20,'#ffcf4a');me.atk=me.atkD;if(B.elapsed-(B.tapWin||-9)>.6){B.tapWin=B.elapsed;label(m.x,m.y-76,'ねらえ！','#ffcf4a');m.cd=Math.min(m.cd,.15)}me.gauge=Math.min(100,me.gauge+.5*(CL[me.cls].gm||1))}
@@ -1365,7 +1488,7 @@ function suck(p,c){const d=document.createElement('i');d.className='hx-mote';con
 // 立ちのぼる光の粒
 function mote(p,c){const d=document.createElement('i');d.className='hx-mote';const x=480+(Math.random()*2-1)*300;d.style.cssText=`left:${x}px;top:${360+Math.random()*80}px;--k:${c}`;p.appendChild(d);const dx=(Math.random()*2-1)*40;
  d.animate([{transform:'translate(0,0) scale(.5)',opacity:0},{opacity:1,offset:.2},{transform:`translate(${dx}px,-${200+Math.random()*160}px) scale(1)`,opacity:0}],{duration:1800+Math.random()*1200,easing:'ease-out',fill:'forwards'}).onfinish=()=>d.remove()}
-function hatch(e){if(S.mons.length>=S.up.box){toast('モンスターボックスがいっぱいです');return}const res=hatchRoll(e);S.eggs=S.eggs.filter(x=>x!==e);startEggs();const m={...nm(res.id,1),shiny:res.shiny};S.mons.push(m);const isNew=!S.dex[res.id];S.dex[res.id]=1;
+function hatch(e){if(S.mons.length>=S.up.box){toast('モンスターボックスがいっぱいです');return}qFix();S.q.h++;const res=hatchRoll(e);S.eggs=S.eggs.filter(x=>x!==e);startEggs();const m={...nm(res.id,1),shiny:res.shiny};S.mons.push(m);const isNew=!S.dex[res.id];S.dex[res.id]=1;
  closeModal();hatchShow(e,res,isNew,()=>openEggs())}
 function openEggs(){const b=openModal('たまご（孵化器 '+S.up.inc+'台）',820,520);const draw=()=>{if(!b.isConnected)return;b.innerHTML='';
  const inc=S.eggs.filter(e=>e.s),wait=S.eggs.filter(e=>!e.s);
