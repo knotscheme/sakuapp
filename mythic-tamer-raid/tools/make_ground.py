@@ -19,6 +19,10 @@ if '--size' in sys.argv:
 GRID = [int(v) for v in sys.argv[sys.argv.index('--grid') + 1].split(',')] if '--grid' in sys.argv else []
 if '--grid' in sys.argv:
     args.remove(sys.argv[sys.argv.index('--grid') + 1])
+# --colors N ：減色の数（既定 20）。小さな色つきの粒（貝がら等）が多い見本は多めにする
+NCOL = int(sys.argv[sys.argv.index('--colors') + 1]) if '--colors' in sys.argv else 20
+if '--colors' in sys.argv:
+    args.remove(str(NCOL))
 src, out, names = args[0], args[1].rstrip('/'), args[2:]
 os.makedirs(out, exist_ok=True)
 im = np.array(Image.open(src).convert('RGB')).astype(int)
@@ -88,7 +92,7 @@ for k_, ((x0, x1), name) in enumerate(zip(segs, names)):
         T = im[y0 + gy[0]:y0 + gy[-1], x0 + gx[0]:x0 + gx[-1]].astype(float)
         n = min(T.shape[0], T.shape[1])
         img = Image.fromarray(T.astype(np.uint8)).resize((SIZE, SIZE), Image.BOX)
-        img = img.quantize(colors=20, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert('RGB')
+        img = img.quantize(colors=NCOL, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert('RGB')
         img.save(f'{out}/{name}.png')
         print(name, 'grid', gx, gy, '->', SIZE)
         continue
@@ -99,6 +103,6 @@ for k_, ((x0, x1), name) in enumerate(zip(segs, names)):
     T = tile_x(A, ov)
     T = tile_x(T.transpose(1, 0, 2), ov).transpose(1, 0, 2)
     img = Image.fromarray(np.clip(T, 0, 255).astype(np.uint8)).resize((SIZE, SIZE), Image.BOX)
-    img = img.quantize(colors=20, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert('RGB')
+    img = img.quantize(colors=NCOL, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert('RGB')
     img.save(f'{out}/{name}.png')
     print(name, 'swatch', n, 'period', n - ov, '->', SIZE)

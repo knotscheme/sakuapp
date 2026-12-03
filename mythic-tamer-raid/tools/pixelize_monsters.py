@@ -11,7 +11,12 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-args = [a for a in sys.argv[1:] if not a.startswith('--')]
+# --canvas N ：出力の大きさ（既定 64）。置き物・建物は大きめにする。高さは N×54/64、幅は N×60/64 に収まる
+CV = int(sys.argv[sys.argv.index('--canvas') + 1]) if '--canvas' in sys.argv else 64
+argv = list(sys.argv[1:])
+if '--canvas' in argv:
+    del argv[argv.index('--canvas') + 1]
+args = [a for a in argv if not a.startswith('--')]
 NODECO = '--nodeco' in sys.argv  # 体から離れた飾り（エンブレム）を捨てる
 src, out, ids = args[0], args[1].rstrip('/'), args[2:]
 os.makedirs(out, exist_ok=True)
@@ -25,7 +30,8 @@ if CHROMA and corner[1] < 100 and corner[0] > 150 and corner[2] > 150:
     # マゼンタ背景：輪郭線とマゼンタが混ざった画素（緑がほぼ0で赤≒青）は背景として扱う。
     # 紫の体（緑が少し入る）は残る
     R_, G_, B_ = im[..., 0], im[..., 1], im[..., 2]
-    CONTAM = (G_ < .22 * np.minimum(R_, B_)) & (np.abs(R_ - B_) < .25 * np.maximum(R_, B_)) & (np.maximum(R_, B_) > 40)
+    # --shadow ：置き物の下に描かれた紫っぽい影（緑が少しある暗いマゼンタ）も背景として扱う
+    CONTAM = (G_ < (.42 if '--shadow' in sys.argv else .22) * np.minimum(R_, B_)) & (np.abs(R_ - B_) < .25 * np.maximum(R_, B_)) & (np.maximum(R_, B_) > 40)
 else:
     CONTAM = np.zeros((H, W), bool)
 fg &= ~CONTAM
@@ -46,7 +52,7 @@ for i in range(n):
     masks[k] |= lab == i + 1
 # 輪郭線の内側を埋めるのは「体の本体」だけ。飾り（炎・芽など）と耳で囲まれたすき間は背景のまま抜く
 L = im.sum(2)
-scale_guess = max((objs[i][0].stop - objs[i][0].start) for i in big) / 54
+scale_guess = max((objs[i][0].stop - objs[i][0].start) for i in big) / (54 * CV / 64)
 lab0, n0 = ndimage.label(fg)
 sz0 = ndimage.sum(np.ones_like(lab0), lab0, range(1, n0 + 1))
 filled = []
@@ -85,9 +91,9 @@ for m in masks:
     filled.append(f_)
 masks = filled
 boxes = [ndimage.find_objects(m.astype(int))[0] for m in masks]
-TARGET = 54
+TARGET = 54 * CV / 64
 scale = max((b[0].stop - b[0].start) for b in boxes) / TARGET
-scale = max(scale, max((b[1].stop - b[1].start) for b in boxes) / 60)
+scale = max(scale, max((b[1].stop - b[1].start) for b in boxes) / (60 * CV / 64))
 L = im.sum(2)
 OUT_RGB = np.array([26, 18, 34])  # 統一する輪郭線の色（ほぼ黒の紫寄り）
 
@@ -265,18 +271,18 @@ for k, (mid, m, b) in enumerate(zip(ids, masks, boxes)):
                         col[ch] = lo + (col[ch] - lo) * .35
             patch[yy, xx, :3] = col
             patch[yy, xx, 3] = 255
-    canvas = np.zeros((64, 64, 4), np.uint8)
-    cblend = np.zeros((64, 64), bool)
-    ox, oy = 32 - pw // 2, 60 - ph
-    cbg = np.ones((64, 64))
+    canvas = np.zeros((CV, CV, 4), np.uint8)
+    cblend = np.zeros((CV, CV), bool)
+    ox, oy = CV // 2 - pw // 2, CV - 4 - ph
+    cbg = np.ones((CV, CV))
     for yy in range(ph):
         for xx in range(pw):
-            if 0 <= oy + yy < 64 and 0 <= ox + xx < 64:
+            if 0 <= oy + yy < CV and 0 <= ox + xx < CV:
                 cbg[oy + yy, ox + xx] = pbg[yy, xx]
     for yy in range(ph):
         for xx in range(pw):
             Y, X = oy + yy, ox + xx
-            if 0 <= Y < 64 and 0 <= X < 64 and patch[yy, xx, 3]:
+            if 0 <= Y < CV and 0 <= X < CV and patch[yy, xx, 3]:
                 canvas[Y, X] = patch[yy, xx]
                 cblend[Y, X] = blend[yy, xx]
     if CHROMA:  # 64pxにしてから残ったマゼンタ混じりの画素は、まわりの色で塗りなおす
