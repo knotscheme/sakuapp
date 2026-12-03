@@ -5,7 +5,7 @@
 - 見本の頭（目の位置に白い丸）から、目と頭の大きさの比を求めて縮小率を決める
 - 右向きにそろえるため左右反転し、96×96キャンバスの目の位置（素体の頭に合わせた座標）へ置く
 """
-import sys
+import sys, json, os
 import numpy as np
 from PIL import Image
 from scipy import ndimage
@@ -24,6 +24,9 @@ EYE_MID = (51.8 + O[0], 35.0 + O[1])  # 両目の中点（96px基準で (51.8, 3
 dist = np.abs(im - SKIN).sum(2)
 lum = im.sum(2)
 n = 0
+_adj = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'adjust.json')
+ADJ = json.load(open(_adj)) if os.path.exists(_adj) else None
+os.makedirs(f'{out}/final', exist_ok=True)
 for r0, r1 in ROWS:
     for c0, c1 in COLS:
         n += 1
@@ -44,28 +47,43 @@ for r0, r1 in ROWS:
         left = xs < w / 2
         ex = (xs[left].mean() + xs[~left].mean()) / 2
         ey = ys.mean()
-        # 縮小（ブロック内の特徴画素が35%以上ならその平均色）
-        pw, ph = int(w / SCALE) + 1, int(h / SCALE) + 1
-        patch = np.zeros((ph, pw, 4), np.uint8)
-        for py in range(ph):
-            for px_ in range(pw):
-                ya, yb = int(py * SCALE), int((py + 1) * SCALE)
-                xa, xb = int(px_ * SCALE), int((px_ + 1) * SCALE)
-                m = feat[ya:yb, xa:xb]
-                if m.size == 0 or m.mean() < .35:
-                    continue
-                c = rgb[ya:yb, xa:xb][m]
-                darkest = c[c.sum(1).argsort()[: max(1, len(c) // 2)]] if m.mean() < .7 else c
-                patch[py, px_, :3] = darkest.mean(0)
-                patch[py, px_, 3] = 255
-        patch = patch[:, ::-1]
-        mx, my = pw - 1 - ex / SCALE, ey / SCALE
-        canvas = np.zeros((128, 128, 4), np.uint8)
-        ox, oy = round(EYE_MID[0] - mx), round(EYE_MID[1] - my)
-        for py in range(ph):
-            for px_ in range(pw):
-                Y, X = oy + py, ox + px_
-                if 0 <= Y < 128 and 0 <= X < 128 and patch[py, px_, 3]:
-                    canvas[Y, X] = patch[py, px_]
-        Image.fromarray(canvas).save(f'{out}/face_{n:02d}.png')
+        def shrink(sc):
+            # 縮小（ブロック内の特徴画素が35%以上ならその平均色）→ 右向きに反転
+            pw, ph = int(w / sc) + 1, int(h / sc) + 1
+            patch = np.zeros((ph, pw, 4), np.uint8)
+            for py in range(ph):
+                for px_ in range(pw):
+                    ya, yb = int(py * sc), int((py + 1) * sc)
+                    xa, xb = int(px_ * sc), int((px_ + 1) * sc)
+                    m = feat[ya:yb, xa:xb]
+                    if m.size == 0 or m.mean() < .35:
+                        continue
+                    c = rgb[ya:yb, xa:xb][m]
+                    darkest = c[c.sum(1).argsort()[: max(1, len(c) // 2)]] if m.mean() < .7 else c
+                    patch[py, px_, :3] = darkest.mean(0)
+                    patch[py, px_, 3] = 255
+            return patch[:, ::-1], pw - 1 - ex / sc, ey / sc
+
+        def put(patch, cxy):
+            canvas = np.zeros((128, 128, 4), np.uint8)
+            ph, pw = patch.shape[:2]
+            ox, oy = round(cxy[0]), round(cxy[1])
+            for py in range(ph):
+                for px_ in range(pw):
+                    Y, X = oy + py, ox + px_
+                    if 0 <= Y < 128 and 0 <= X < 128 and patch[py, px_, 3]:
+                        canvas[Y, X] = patch[py, px_]
+            return canvas
+
+        patch, mx, my = shrink(SCALE)
+        canvas = put(patch, (EYE_MID[0] - mx, EYE_MID[1] - my))
+        Image.fromarray(canvas).save(f'{out}/face_{n:02d}.png')  # エディタ用（調整前）
+        # エディタで調整した値を反映（両目の中点を A+(E-A)*s+d へ、縮小率は s 分の1）
+        a = next((o for o in (ADJ or {}).get('face', []) if o['id'] == n), None)
+        if a and (a['x'] or a['y'] or a['s'] != 1):
+            A = ADJ['anchor']
+            ex2, ey2 = A[0] + (EYE_MID[0] - A[0]) * a['s'] + a['x'], A[1] + (EYE_MID[1] - A[1]) * a['s'] + a['y']
+            patch, mx, my = shrink(SCALE / a['s'])
+            canvas = put(patch, (ex2 - mx, ey2 - my))
+        Image.fromarray(canvas).save(f'{out}/final/face_{n:02d}.png')
 print('faces', n)

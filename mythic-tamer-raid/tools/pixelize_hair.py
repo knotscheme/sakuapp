@@ -5,7 +5,7 @@
 - 髪型ごとに、頭頂部の幅が素体の頭（耳込み49px）になる縮小率にする（髪が頭より小さく見えないように）
 - 頭頂部の中心とてっぺんを素体の頭に合わせ、右向きにそろえるため左右反転
 """
-import sys
+import sys, json, os
 import numpy as np
 from PIL import Image
 from scipy import ndimage
@@ -74,6 +74,9 @@ def place(patch, ox, oy):
 
 
 report = {}
+# エディタで調整した値（元の位置からの差）。あれば final/ に反映版を書き出す
+ADJ = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'adjust.json'))) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'adjust.json')) else None
+os.makedirs(f'{out}/final', exist_ok=True)
 for n, ((px_, py_), cx, top, capw) in HAIR.items():
     # 拾う点に一番近い大きな塊
     ys, xs = np.where(lab > 0)
@@ -99,5 +102,16 @@ for n, ((px_, py_), cx, top, capw) in HAIR.items():
         oy -= 1
     canvas = place(patch, ox, oy)
     report[n] = {'scale': round(scale, 2), 'x': ox, 'y': oy}
-    Image.fromarray(canvas).save(f'{out}/hair_{n:02d}.png')
+    Image.fromarray(canvas).save(f'{out}/hair_{n:02d}.png')  # エディタ用（調整前）
+    # 調整を反映：基準点 R（頭の中心・てっぺん）を エディタと同じ式 A+(R-A)*s+d で動かし、縮小率を s 分の1 にして描き直す
+    a = next((o for o in (ADJ or {}).get('hair', []) if o['id'] == n), None)
+    if a and (a['x'] or a['y'] or a['s'] != 1):
+        A = ADJ['anchor']
+        rx, ry = ox + (pw - 1 - (cx - x0) / scale), oy + (top - y0) / scale
+        nx, ny = A[0] + (rx - A[0]) * a['s'] + a['x'], A[1] + (ry - A[1]) * a['s'] + a['y']
+        sc2 = scale / a['s']
+        patch, ph, pw = render(m, x0, y0, h, w, sc2)
+        canvas = place(patch, round(nx - (pw - 1 - (cx - x0) / sc2)), round(ny - (top - y0) / sc2))
+        report[n]['adjusted'] = a
+    Image.fromarray(canvas).save(f'{out}/final/hair_{n:02d}.png')
 print(report)
