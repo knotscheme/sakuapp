@@ -12,16 +12,22 @@ OUT = 'rbx/src/shared/Sprites'
 os.makedirs(OUT, exist_ok=True)
 
 
-def enc(im):
+def enc(im, semi=False):
     im = im.convert('RGBA')
     w, h = im.size
     px = list(im.get_flattened_data()) if hasattr(im, 'get_flattened_data') else list(im.getdata())
     # 色が255を超えたら減らす（透明はそのまま）
     cols = {c for c in px if c[3] > 0}
     if len(cols) > 255:
-        q = im.convert('RGB').quantize(colors=255, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert('RGB')
-        qp = list(q.get_flattened_data()) if hasattr(q, 'get_flattened_data') else list(q.getdata())
-        px = [(qp[i][0], qp[i][1], qp[i][2], 255) if px[i][3] > 0 else (0, 0, 0, 0) for i in range(len(px))]
+        if semi and any(c[3] < 250 for c in cols):
+            # 半透明がある絵（ガラスなど）は透明度ごと減色する
+            q = im.quantize(colors=255, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).convert('RGBA')
+            qp = list(q.get_flattened_data()) if hasattr(q, 'get_flattened_data') else list(q.getdata())
+            px = [qp[i] if px[i][3] > 0 else (0, 0, 0, 0) for i in range(len(px))]
+        else:
+            q = im.convert('RGB').quantize(colors=255, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert('RGB')
+            qp = list(q.get_flattened_data()) if hasattr(q, 'get_flattened_data') else list(q.getdata())
+            px = [(qp[i][0], qp[i][1], qp[i][2], 255) if px[i][3] > 0 else (0, 0, 0, 0) for i in range(len(px))]
     pal = [(0, 0, 0, 0)]
     idx = {}
     data = bytearray()
@@ -30,7 +36,8 @@ def enc(im):
         if c[3] == 0:
             k = 0
         else:
-            c = (c[0], c[1], c[2], 255)
+            # 半透明はそのまま残す（孵化器のガラスなど）
+            c = (c[0], c[1], c[2], c[3] if semi and c[3] < 250 else 255)
             if c not in idx:
                 idx[c] = len(pal)
                 pal.append(c)
@@ -42,6 +49,7 @@ def enc(im):
                 data += bytes([run - 1, cur])
             cur, run = k, 1
     data += bytes([run - 1, cur])
+    assert len(pal) <= 256, len(pal)
     pb = bytes(v for c in pal for v in c)
     return w, h, base64.b64encode(pb).decode(), base64.b64encode(bytes(data)).decode()
 
@@ -54,7 +62,7 @@ def module(group, items):
         os.remove(f)
     tot = 0
     for name, im in items:
-        w, h, p, d = enc(im)
+        w, h, p, d = enc(im, group in ('Icon', 'Fx'))
         s = f'-- 自動生成（tools/rbx_pack.py）。手で直さない\nreturn {{ w = {w}, h = {h}, p = "{p}", d = "{d}" }}\n'
         open(f'{d_}/{name}.luau', 'w').write(s)
         tot += len(s)

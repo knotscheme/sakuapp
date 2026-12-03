@@ -368,9 +368,9 @@ prof.Visible = false
 -- 右上：コイン・ジェム
 local money = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(188, 26), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 8), Parent = townHud })
 local function pill(x: number, icon: string, col: Color3)
-	local p = UI.frame({ Size = UDim2.fromOffset(90, 26), Position = UDim2.fromOffset(x, 0), BackgroundTransparency = 0.25, Parent = money })
-	UI.corner(p, 13)
-	UI.stroke(p, col, 1.5, 0.35)
+	local p = UI.frame({ Size = UDim2.fromOffset(90, 26), Position = UDim2.fromOffset(x, 0), BackgroundColor3 = UI.C.win2, BackgroundTransparency = 0.1, Parent = money })
+	UI.corner(p, 6)
+	UI.stroke(p, Color3.fromRGB(6, 8, 18), 2.5, 0)
 	local ic = Sprite.new("Icon/" .. icon)
 	ic.Size = UDim2.fromOffset(18, 18)
 	ic.Position = UDim2.fromOffset(5, 4)
@@ -386,33 +386,46 @@ end)
 
 UI.text({ Text = "タップした場所へ歩く・建物をタップで入る", TextSize = 12, TextColor3 = UI.C.sub, AnchorPoint = Vector2.new(0, 1), Size = UDim2.fromOffset(300, 16), Position = UDim2.new(0, 10, 1, -10), TextXAlignment = Enum.TextXAlignment.Left, Parent = townHud })
 
--- 右下：ドック
-local dock = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(5 * 76, 64), Position = UDim2.new(1, -8, 1, -8), Parent = townHud })
+-- 左：色つきの四角いアイコンボタンをたてに並べる／右下：大きな「出撃」ボタン
 local eggBadge
 do
 	local items = {
-		{ "🐾", "ステータス", function() Panels.status() end },
-		{ "🎒", "バッグ", function() Panels.bag() end },
-		{ "🥚", "たまご", function() Panels.eggs() end },
-		{ "📖", "図鑑", function() Panels.dex() end },
-		{ "⚔", "出撃", function() Panels.gate() end },
+		{ "paw", "ステータス", Color3.fromRGB(240, 140, 50), function() Panels.status() end },
+		{ "bag", "バッグ", Color3.fromRGB(70, 140, 240), function() Panels.bag() end },
+		{ "eggs", "たまご", Color3.fromRGB(232, 96, 168), function() Panels.eggs() end },
+		{ "book_novice", "図鑑", Color3.fromRGB(146, 96, 228), function() Panels.dex() end },
 	}
+	local col = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.fromOffset(64, #items * 68 - 8), Position = UDim2.new(0, 8, 0.5, 6), Parent = townHud })
 	for i, it in items do
-		local hot = i == 5
-		local b = UI.button({ Text = "", Size = UDim2.fromOffset(70, 64), Position = UDim2.fromOffset((i - 1) * 76, 0), BackgroundColor3 = if hot then UI.C.red else UI.C.panel2, Parent = dock }, it[3])
-		UI.text({ Text = it[1], TextSize = 24, Size = UDim2.new(1, 0, 0, 34), Position = UDim2.fromOffset(0, 4), Parent = b })
-		UI.text({ Text = it[2], TextSize = 12, Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 40), Parent = b })
+		local b = UI.button({ Text = "", Size = UDim2.fromOffset(62, 60), Position = UDim2.fromOffset(0, (i - 1) * 68), BackgroundColor3 = it[3], Parent = col }, it[4])
+		local ic = Sprite.new("Icon/" .. it[1])
+		ic.Size = UDim2.fromOffset(32, 32)
+		ic.AnchorPoint = Vector2.new(0.5, 0)
+		ic.Position = UDim2.new(0.5, 0, 0, 4)
+		ic.Parent = b
+		UI.text({ Text = it[2], TextSize = 11, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 38), Parent = b })
 		if i == 3 then
-			eggBadge = UI.text({ Text = "", TextSize = 12, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(22, 20), Position = UDim2.new(1, 4, 0, -6), BackgroundTransparency = 0, BackgroundColor3 = UI.C.red, Visible = false, Parent = b })
+			eggBadge = UI.text({ Text = "", TextSize = 12, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(22, 20), Position = UDim2.new(1, 6, 0, -6), BackgroundTransparency = 0, BackgroundColor3 = UI.C.red, Visible = false, ZIndex = 3, Parent = b })
 			UI.corner(eggBadge, 10)
+			UI.stroke(eggBadge, Color3.new(0, 0, 0), 2, 0)
 		end
 	end
+	local go = UI.button({ Text = "", Size = UDim2.fromOffset(156, 62), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -10, 1, -10), BackgroundColor3 = Color3.fromRGB(70, 190, 80), Parent = townHud }, function()
+		Panels.gate()
+	end)
+	UI.grad(go, Color3.fromRGB(130, 230, 110), Color3.fromRGB(50, 160, 70))
+	local sw = Sprite.new("Icon/sword")
+	sw.Size = UDim2.fromOffset(38, 38)
+	sw.Position = UDim2.fromOffset(12, 10)
+	sw.Parent = go
+	UI.text({ Text = "出撃", TextSize = 26, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(90, 34), Position = UDim2.fromOffset(58, 9), Parent = go })
+	UI.text({ Text = "ダンジョンへ", TextSize = 10, TextColor3 = Color3.fromRGB(230, 255, 220), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(90, 12), Position = UDim2.fromOffset(60, 41), Parent = go })
 end
 
 -- バトル HUD
 local wavePanel = UI.frame({ AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(280, 64), Position = UDim2.new(0.5, 0, 0, 6), BackgroundTransparency = 0.2, Parent = battleHud })
-UI.corner(wavePanel, 12)
-UI.stroke(wavePanel, Color3.new(0, 0, 0), 2, 0.4)
+UI.corner(wavePanel, 8)
+UI.stroke(wavePanel, Color3.fromRGB(6, 8, 18), 3, 0.1)
 local dunText = UI.text({ Text = "", TextSize = 11, TextColor3 = UI.C.sub, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 3), Parent = wavePanel })
 local waveText = UI.text({ Text = "", TextSize = 17, Size = UDim2.new(1, 0, 0, 22), Position = UDim2.fromOffset(0, 17), Parent = wavePanel })
 local fevLabel = UI.text({ Text = "協力フィーバー", TextSize = 10, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 12), Position = UDim2.fromOffset(0, 40), Parent = wavePanel })
@@ -425,8 +438,8 @@ end)
 
 -- 左下：自分（HP・魔導書ゲージ・パーティ）
 local myCard = UI.frame({ Size = UDim2.fromOffset(300, 112), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 8, 1, -8), BackgroundTransparency = 0.2, Parent = battleHud })
-UI.corner(myCard, 12)
-UI.stroke(myCard, Color3.new(0, 0, 0), 2, 0.4)
+UI.corner(myCard, 8)
+UI.stroke(myCard, Color3.fromRGB(6, 8, 18), 3, 0.1)
 local hpLabel = UI.text({ Text = "HP", TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(200, 14), Position = UDim2.fromOffset(10, 4), Parent = myCard })
 local _, hpFill = UI.bar(myCard, { Size = UDim2.fromOffset(200, 9), Position = UDim2.fromOffset(10, 20) }, UI.C.green)
 local gaugeLabel = UI.text({ Text = "魔導書ゲージ", TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(200, 14), Position = UDim2.fromOffset(10, 32), Parent = myCard })
@@ -531,33 +544,48 @@ local function openModal(title: string, wantW: number, wantH: number, onClose: (
 	modal = shade
 	modalOnClose = onClose
 	local w = math.min(wantW, W - 16)
-	local h = math.min(wantH + 52, H - 12)
+	local h = math.min(wantH + 54, H - 12)
 	local box = UI.frame({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(w, h), BackgroundColor3 = Color3.new(1, 1, 1), Parent = shade })
 	UI.grad(box, UI.C.win, UI.C.win2)
-	UI.corner(box, 14)
-	UI.stroke(box, Color3.fromRGB(138, 116, 208), 1.5, 0.35)
-	UI.text({ Text = title, TextSize = 17, Size = UDim2.new(1, -250, 0, 32), Position = UDim2.fromOffset(16, 6), TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = box })
+	UI.corner(box, 8)
+	-- ドット絵っぽい窓：黒い太ふち＋内側の明るいふち＋タイトルの帯
+	UI.stroke(box, Color3.fromRGB(6, 8, 18), 3, 0)
+	local rim = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -6, 1, -6), Position = UDim2.fromOffset(3, 3), ZIndex = 0, Parent = box })
+	UI.corner(rim, 6)
+	UI.stroke(rim, UI.C.rim, 2, 0.35)
+	local tbar = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, -10, 0, 36), Position = UDim2.fromOffset(5, 5), ZIndex = 0, Parent = box })
+	UI.grad(tbar, UI.C.bar, UI.C.bar2)
+	UI.corner(tbar, 5)
+	UI.frame({ BackgroundColor3 = Color3.fromRGB(6, 8, 18), BackgroundTransparency = 0.3, Size = UDim2.new(1, 0, 0, 3), AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Parent = tbar })
+	UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.8, Size = UDim2.new(1, -10, 0, 2), Position = UDim2.fromOffset(5, 3), Parent = tbar })
+	UI.text({ Text = title, TextSize = 19, Size = UDim2.new(1, -250, 0, 32), Position = UDim2.fromOffset(16, 6), TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = box })
+	-- 右上：赤い四角の閉じるボタン
 	local x = Instance.new("TextButton")
 	x.Text = "×"
 	x.Font = UI.FONT
-	x.TextSize = 22
-	x.TextColor3 = UI.C.lav
-	x.BackgroundColor3 = UI.C.well
-	x.BackgroundTransparency = 0.3
-	x.Size = UDim2.fromOffset(30, 30)
+	x.TextSize = 26
+	x.TextColor3 = Color3.new(1, 1, 1)
+	x.BackgroundColor3 = Color3.fromRGB(226, 64, 64)
+	x.Size = UDim2.fromOffset(32, 30)
 	x.AnchorPoint = Vector2.new(1, 0)
 	x.Position = UDim2.new(1, -8, 0, 7)
 	x.Parent = box
-	UI.corner(x, 8)
-	UI.stroke(x, Color3.new(1, 1, 1), 1, 0.85)
+	UI.corner(x, 5)
+	UI.stroke(x, Color3.fromRGB(6, 8, 18), 2.5, 0)
+	UI.bevel(x, nil, 4)
+	local xs = Instance.new("UIStroke")
+	xs.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+	xs.Thickness = 1.5
+	xs.Parent = x
+	x.Activated:Connect(UI.click)
 	x.Activated:Connect(closeModal)
-	local wb = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -46, 0, 11), AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 22), Parent = box })
+	local wb = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -50, 0, 11), AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 22), Parent = box })
 	UI.hlist(wb, 6)
 	walletBox = wb
 	walletDraw()
-	local body = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -24, 1, -52), Position = UDim2.fromOffset(12, 44), Parent = box })
+	local body = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -24, 1, -54), Position = UDim2.fromOffset(12, 47), Parent = box })
 	UI.pop(box)
-	return box, body, w - 24, h - 52
+	return box, body, w - 24, h - 54
 end
 
 -- 確認（ワンクッション）。opts = { kind = "gold"|"red"|"sub", price = {"coin"|"gem", n} }
@@ -577,8 +605,8 @@ local function confirm(title: string, msg: string?, okText: string, onOk: () -> 
 	end
 	local box = UI.frame({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(340, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Color3.new(1, 1, 1), Parent = shade })
 	UI.grad(box, UI.C.win, UI.C.win2)
-	UI.corner(box, 14)
-	UI.stroke(box, Color3.fromRGB(138, 116, 208), 1.5, 0.3)
+	UI.corner(box, 8)
+	UI.stroke(box, Color3.fromRGB(6, 8, 18), 3, 0)
 	UI.pad(box, 18, 16)
 	local l = UI.vlist(box, 10)
 	l.HorizontalAlignment = Enum.HorizontalAlignment.Center
@@ -848,16 +876,48 @@ local function refreshItems(me)
 end
 
 local projectiles = {}
+-- キャラを少し動かす：攻撃するモンスターは一度うしろに引いてから前へ、当たった敵は押されて赤く光る
+local function kick(a, kind: string, dx: number, dy: number)
+	if not a then
+		return
+	end
+	local l = math.max(1, math.sqrt(dx * dx + dy * dy))
+	a.kick = { t = 0, dur = if kind == "lunge" then 0.24 else 0.22, dx = dx / l, dy = dy / l, kind = kind }
+end
+
+local function monAt(x: number, y: number)
+	local best, bd = nil, 40
+	for _, a in actors do
+		if a.kind == "mon" then
+			local d = math.abs(a.x - x) + math.abs(a.y - y)
+			if d < bd then
+				best, bd = a, d
+			end
+		end
+	end
+	return best
+end
+
 local function shot(x: number, y: number, eid: number, el: string?, big: number?)
-	-- 属性の弾（火の玉・水の玉・回る葉っぱ・回る星・闇の玉）。大きい弾は1.6倍
-	local sz = if big == 1 then 21 else 13
-	local p = Sprite.new("Fx/pj_" .. (if el and Fx.C[el] then el else "Light"))
-	p.AnchorPoint = Vector2.new(0.5, 0.5)
-	p.Position = UDim2.fromOffset(x, y)
-	p.Size = UDim2.fromOffset(sz, sz)
-	p.ZIndex = 6
-	p.Parent = fxLayer
-	table.insert(projectiles, { p = p, x = x, y = y, eid = eid, t = 0, el = el, big = big == 1, spin = el == "Grass" or el == "Light" })
+	local tgt = actors["e" .. eid]
+	local isBig = big == 1
+	local holder, step, e = Fx.missile(x, y, el, isBig)
+	local tx, ty = x, y
+	if tgt then
+		tx, ty = tgt.x, tgt.y - tgt.dh * 0.45
+	end
+	local T = math.max(0.12, math.sqrt((tx - x) ^ 2 + (ty - y) ^ 2) / 460)
+	local ma = monAt(x, y + 26)
+	if ma then
+		-- 撃つ瞬間に敵の方を向く（サーバーの向きが届くまで固定）
+		setFlip(ma, tx < ma.x)
+		ma.faceHold = os.clock() + 0.6
+	end
+	kick(ma, "lunge", tx - x, ty - y)
+	if e == "Light" then
+		Fx.flash(x, y - 10, "Light", if isBig then 16 else 10)
+	end
+	table.insert(projectiles, { p = holder, step = step, sx = x, sy = y, tx = tx, ty = ty, eid = eid, t = 0, T = T, el = el, big = isBig })
 end
 
 -- その位置にいる敵（数字を頭の上に出すため）
@@ -1021,11 +1081,13 @@ local function syncActor(key: string, kind: string, x: number, y: number, opts)
 		-- 満タンの敵のバーは隠す（画面をすっきりさせる）
 		a.bar.Visible = not (kind == "enemy" and r >= 1)
 	end
-	if opts.f then
+	if opts.f and not (a.faceHold and os.clock() < a.faceHold) then
 		setFlip(a, opts.f < 0)
 	end
 	a.img.Rotation = if opts.down then -90 else 0
-	if kind == "enemy" then
+	if a.kick then
+		-- 当たった赤い光はアニメ側にまかせる
+	elseif kind == "enemy" then
 		a.img.ImageColor3 = if opts.br then Color3.fromRGB(150, 200, 255) elseif opts.ch then Color3.fromRGB(255, 150, 150) else Color3.new(1, 1, 1)
 	elseif kind == "mon" then
 		a.img.ImageColor3 = if opts.bf then Color3.fromRGB(255, 240, 170) else Color3.new(1, 1, 1)
@@ -1267,43 +1329,52 @@ RunService.RenderStepped:Connect(function(dt)
 			else
 				oy = if math.floor(a.t / 0.4) % 2 == 1 then -1 else 0
 			end
-			a.img.Position = UDim2.fromOffset(0, oy)
+			local ox = 0
+			local k = a.kick
+			if k then
+				k.t += dt
+				local p = math.min(1, k.t / k.dur)
+				if k.kind == "lunge" then
+					-- ためて（うしろへ3）→ 前へ9 → もどる
+					local m = Fx.kf(p, { { 0, 0 }, { 0.3, -3 }, { 0.55, 9 }, { 1, 0 } })
+					ox, oy = ox + math.floor(k.dx * m + 0.5), oy + math.floor(k.dy * m * 0.6 + 0.5)
+				else
+					-- 押されて（5）ぶるっとふるえてもどる。赤く光る
+					local m = Fx.kf(p, { { 0, 0 }, { 0.2, 5 }, { 1, 0 } }) + (if p < 0.6 then (math.floor(k.t * 40) % 2) * 1.5 else 0)
+					ox, oy = ox + math.floor(k.dx * m + 0.5), oy + math.floor(k.dy * m * 0.5 + 0.5)
+					local r = Fx.kf(p, { { 0, 0.45 }, { 0.5, 0.2 }, { 1, 0 } })
+					a.img.ImageColor3 = Color3.new(1, 1 - r, 1 - r)
+				end
+				if p >= 1 then
+					a.kick = nil
+					a.img.ImageColor3 = Color3.new(1, 1, 1)
+				end
+			end
+			a.img.Position = UDim2.fromOffset(ox, oy)
 			a.img.Rotation = rot
 		end
 		a.root.Position = UDim2.fromOffset(a.x, a.y)
 		a.root.ZIndex = 2000 + math.floor(a.y)
 	end
-	-- 弾
+	-- 弾（サーバーと同じ時間で飛んで、当たったら属性ごとの演出）
 	for i = #projectiles, 1, -1 do
 		local pr = projectiles[i]
 		local tgt = actors["e" .. pr.eid]
 		pr.t += dt
-		local done = pr.t > 1.2
 		if tgt then
-			local tx, ty = tgt.x, tgt.y - tgt.dh * 0.45
-			local dx, dy = tx - pr.x, ty - pr.y
-			local d = math.sqrt(dx * dx + dy * dy)
-			if d < 8 then
-				done = true
-			else
-				local st = math.min(d, 460 * dt)
-				pr.x += dx / d * st
-				pr.y += dy / d * st
-				pr.p.Position = UDim2.fromOffset(pr.x, pr.y)
-			end
-		else
-			done = true
+			pr.tx, pr.ty = tgt.x, tgt.y - tgt.dh * 0.45
 		end
-		if pr.spin then
-			pr.p.Rotation = math.floor(pr.t * 12) * 45
-		end
-		if done then
+		local p = math.min(1, pr.t / pr.T)
+		local x, y = pr.step(p, pr.sx, pr.sy, pr.tx, pr.ty, dt)
+		if p >= 1 then
 			if tgt then
-				Fx.impact(pr.x, pr.y, pr.el, pr.big)
+				Fx.hit(pr.tx, pr.ty, pr.el, pr.big)
+				kick(tgt, "hit", pr.tx - pr.sx, pr.ty - pr.sy)
 			end
 			pr.p:Destroy()
 			table.remove(projectiles, i)
 		end
+		local _ = x + y
 	end
 	-- カメラ
 	local b = BOUNDS[scene] or BOUNDS.town

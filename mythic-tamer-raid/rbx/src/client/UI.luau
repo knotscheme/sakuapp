@@ -15,23 +15,26 @@ UI.C = {
 	blue = Color3.fromRGB(70, 140, 255),
 	text = Color3.fromRGB(245, 245, 250),
 	sub = Color3.fromRGB(170, 176, 200),
-	-- 窓の中の色（試作と同じ紫系）
-	win = Color3.fromRGB(38, 30, 72),
-	win2 = Color3.fromRGB(22, 17, 42),
-	card = Color3.fromRGB(52, 42, 98),
-	card2 = Color3.fromRGB(35, 27, 69),
-	cardOn = Color3.fromRGB(65, 53, 122),
-	cardOn2 = Color3.fromRGB(43, 33, 82),
-	det = Color3.fromRGB(44, 35, 84),
-	det2 = Color3.fromRGB(27, 21, 54),
-	edge = Color3.fromRGB(106, 90, 176),
+	-- 窓の中の色（ドット絵っぽい紺色。太いふちで囲む）
+	win = Color3.fromRGB(34, 44, 80),
+	win2 = Color3.fromRGB(20, 25, 50),
+	card = Color3.fromRGB(50, 64, 112),
+	card2 = Color3.fromRGB(32, 41, 80),
+	cardOn = Color3.fromRGB(70, 88, 150),
+	cardOn2 = Color3.fromRGB(44, 57, 106),
+	det = Color3.fromRGB(42, 53, 96),
+	det2 = Color3.fromRGB(26, 33, 64),
+	edge = Color3.fromRGB(96, 118, 190),
 	on = Color3.fromRGB(255, 207, 74),
-	lav = Color3.fromRGB(207, 196, 240),
-	mute = Color3.fromRGB(169, 156, 200),
+	lav = Color3.fromRGB(206, 214, 245),
+	mute = Color3.fromRGB(152, 164, 204),
 	ok = Color3.fromRGB(63, 154, 58),
 	eq = Color3.fromRGB(216, 138, 24),
-	dim = Color3.fromRGB(74, 66, 112),
-	well = Color3.fromRGB(11, 8, 20),
+	dim = Color3.fromRGB(62, 72, 112),
+	well = Color3.fromRGB(9, 11, 24),
+	bar = Color3.fromRGB(58, 74, 132),
+	bar2 = Color3.fromRGB(40, 52, 98),
+	rim = Color3.fromRGB(118, 140, 214),
 }
 UI.RARITY = {
 	Common = Color3.fromRGB(190, 195, 205),
@@ -65,6 +68,15 @@ function UI.stroke(p: Instance, col: Color3?, th: number?, tr: number?)
 	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	s.Parent = p
 	return s
+end
+
+-- ドット絵っぽい立体感：上にうすい光、下に暗いふち（中身より下に描く）
+function UI.bevel(p: GuiObject, _col: Color3?, lip: number?)
+	local hl = UI.frame({ Name = "Hi", BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.72, Size = UDim2.new(1, -8, 0, 2), Position = UDim2.fromOffset(4, 3), ZIndex = 0, Parent = p })
+	UI.corner(hl, 1)
+	local lp = UI.frame({ Name = "Lip", BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.62, AnchorPoint = Vector2.new(0, 1), Size = UDim2.new(1, 0, 0, lip or 4), Position = UDim2.fromScale(0, 1), ZIndex = 0, Parent = p })
+	UI.corner(lp, 4)
+	return hl, lp
 end
 
 function UI.frame(props): Frame
@@ -106,8 +118,9 @@ function UI.button(props, onClick): TextButton
 	for k, v in props do
 		(b :: any)[k] = v
 	end
-	UI.corner(b, 10)
-	UI.stroke(b, Color3.new(0, 0, 0), 2, 0.3)
+	UI.corner(b, 6)
+	UI.stroke(b, Color3.new(0, 0, 0), 2.5, 0.1)
+	UI.bevel(b, b.BackgroundColor3)
 	local ts = Instance.new("UIStroke")
 	ts.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
 	ts.Thickness = 1.5
@@ -353,10 +366,10 @@ end
 -- ボタン。o = { text, kind = "gold"|"sub"|"green"|"red", dis, price = {"coin", n}, ts }
 local BK = {
 	gold = { Color3.fromRGB(255, 226, 122), Color3.fromRGB(240, 168, 40), Color3.fromRGB(74, 42, 8) },
-	sub = { Color3.fromRGB(110, 94, 184), Color3.fromRGB(74, 62, 138), nil },
+	sub = { Color3.fromRGB(96, 122, 204), Color3.fromRGB(62, 84, 160), nil },
 	green = { Color3.fromRGB(120, 220, 110), Color3.fromRGB(60, 168, 70), nil },
 	red = { Color3.fromRGB(255, 110, 100), Color3.fromRGB(200, 50, 60), nil },
-	gray = { Color3.fromRGB(70, 64, 96), Color3.fromRGB(52, 46, 76), nil },
+	gray = { Color3.fromRGB(66, 72, 100), Color3.fromRGB(48, 52, 76), nil },
 }
 function UI.btn(parent: Instance, o, onClick): TextButton
 	local k = BK[if o.dis then "gray" else (o.kind or "gold")]
@@ -375,16 +388,19 @@ function UI.btn(parent: Instance, o, onClick): TextButton
 	b.LayoutOrder = o.order or 0
 	b.Parent = parent
 	UI.grad(b, k[1], k[2])
-	UI.corner(b, 8)
-	UI.stroke(b, Color3.new(0, 0, 0), 1, 0.45)
-	UI.hlist(b, 6, true)
+	UI.corner(b, 6)
+	UI.stroke(b, Color3.new(0, 0, 0), 2, 0.15)
+	UI.bevel(b, k[2], 3)
+	-- 中身は別フレームに並べる（立体感のフレームが並びに入らないように）
+	local ct = UI.frame({ Name = "Ct", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, -2), Parent = b })
+	UI.hlist(ct, 6, true)
 	local tc = if o.dis then UI.C.mute else (k[3] or UI.C.text)
-	local t = UI.text({ Text = o.text or "", TextSize = o.ts or 14, TextColor3 = tc, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.new(0, 0, 1, 0), LayoutOrder = 1, Parent = b })
+	local t = UI.text({ Text = o.text or "", TextSize = o.ts or 14, TextColor3 = tc, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.new(0, 0, 1, 0), LayoutOrder = 1, Parent = ct })
 	if k[3] and not o.dis then
 		UI.noStroke(t)
 	end
 	if o.price then
-		local pf = UI.price(b, o.price[1], o.price[2], (o.ts or 14) - 1)
+		local pf = UI.price(ct, o.price[1], o.price[2], (o.ts or 14) - 1)
 		pf.LayoutOrder = 2
 		if k[3] and not o.dis then
 			for _, c in pf:GetChildren() do
@@ -415,11 +431,12 @@ function UI.card(parent: Instance, o, onClick): TextButton
 	c.LayoutOrder = o.order or 0
 	c.Parent = parent
 	UI.grad(c, if o.on then UI.C.cardOn else UI.C.card, if o.on then UI.C.cardOn2 else UI.C.card2)
-	UI.corner(c, 9)
-	UI.stroke(c, if o.on then UI.C.on else UI.C.edge, if o.on then 2 else 1, if o.on then 0 else 0.55)
+	UI.corner(c, 6)
+	-- レア度の色で太くふちどる（選択中は金色）
+	UI.stroke(c, if o.on then UI.C.on elseif o.rc then o.rc else UI.C.edge, if o.on then 3 elseif o.rc then 2 else 1.5, if o.on or o.rc then 0 else 0.4)
 	if o.rc then
-		local rb = UI.frame({ BackgroundColor3 = o.rc, Size = UDim2.new(1, -16, 0, 3), Position = UDim2.fromOffset(8, 4), Parent = c })
-		UI.corner(rb, 2)
+		local rb = UI.frame({ BackgroundColor3 = o.rc, BackgroundTransparency = 0.75, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromScale(0, 0), ZIndex = 0, Parent = c })
+		UI.corner(rb, 6)
 	end
 	local artH = o.artH or 48
 	local art = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, artH), Position = UDim2.fromOffset(0, 9), Parent = c })
@@ -465,26 +482,36 @@ end
 -- タブ。list = { {key, 表示} }
 function UI.tabs(parent: Instance, list, cur, onPick, y: number?)
 	local f = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 26), Position = UDim2.fromOffset(0, y or 0), Parent = parent })
-	UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.9, Size = UDim2.new(1, 0, 0, 1), Position = UDim2.new(0, 0, 1, -1), Parent = f })
 	local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = f })
-	UI.hlist(row, 2)
+	UI.hlist(row, 4)
 	for i, t in list do
 		local on = t[1] == cur
 		local b = Instance.new("TextButton")
-		b.BackgroundTransparency = 1
+		b.BorderSizePixel = 0
+		b.AutoButtonColor = not on
+		b.BackgroundColor3 = Color3.new(1, 1, 1)
 		b.Text = t[2]
 		b.Font = UI.FONT
 		b.TextSize = 13
-		b.TextColor3 = if on then UI.C.on else UI.C.mute
+		b.TextColor3 = if on then Color3.fromRGB(74, 42, 8) else UI.C.lav
 		b.AutomaticSize = Enum.AutomaticSize.X
-		b.Size = UDim2.new(0, 0, 1, 0)
+		b.Size = UDim2.new(0, 0, 1, -2)
 		b.LayoutOrder = i
 		b.Parent = row
-		UI.pad(b, 10, 0)
+		UI.pad(b, 12, 0)
+		UI.corner(b, 5)
+		UI.stroke(b, Color3.new(0, 0, 0), 2, 0.15)
+		-- 選んでいるタブは黄色（色の帯は下の別フレームに。文字に色がうつらないように）
+		b.BackgroundTransparency = 1
+		local bg = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, 24, 1, 0), Position = UDim2.fromOffset(-12, 0), ZIndex = 0, Parent = b })
+		UI.corner(bg, 5)
 		if on then
-			UI.frame({ BackgroundColor3 = UI.C.on, Size = UDim2.new(1, 0, 0, 2), Position = UDim2.new(0, 0, 1, -2), Parent = b })
+			UI.grad(bg, Color3.fromRGB(255, 230, 120), Color3.fromRGB(240, 170, 40))
+		else
+			UI.grad(bg, UI.C.bar, UI.C.bar2)
 		end
 		b.Activated:Connect(function()
+			UI.click()
 			onPick(t[1])
 		end)
 	end

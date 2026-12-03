@@ -685,7 +685,8 @@ function Battle:stepOne(dt: number)
 			local s = math.min(d, 90 * dt)
 			m.x += dx / d * s
 			m.y += dy / d * s
-			if math.abs(dx) > 2 then
+			-- 戦っている間は敵の方を向いたまま（お尻を向けて撃たない）
+			if math.abs(dx) > 2 and (m.faceT or 0) <= 0 then
 				m.f = if dx < 0 then -1 else 1
 			end
 		end
@@ -746,6 +747,9 @@ function Battle:stepOne(dt: number)
 		if m.buffT > 0 then
 			m.buffT -= dt
 		end
+		if (m.faceT or 0) > 0 then
+			m.faceT -= dt
+		end
 		if m.focusT > 0 then
 			m.focusT -= dt
 		end
@@ -781,6 +785,7 @@ function Battle:stepOne(dt: number)
 					ow.gauge = math.min(100, ow.gauge + 2 * (C.gm or 1) * (1 + ((SK and SK.p and SK.p.gauge) or 0)))
 				end
 				m.f = if e.x < m.x then -1 else 1
+				m.faceT = 1.6
 				self:shoot(m, e, { fv = 0.3, m = C.skm or 1 })
 				m.na += 1
 				if m.na >= (m.wzN or 5) then

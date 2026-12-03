@@ -574,4 +574,151 @@ function Fx.cutIn(o)
 	return dur
 end
 
+--------------------------------------------------------------------------------
+-- ふつうの攻撃（安いシューティングに見えないよう、属性ごとに見せ方を変える）
+local function glowDisc(parent: Instance, col: Color3, size: number, tr: number): Frame
+	local g = UI.frame({ BackgroundColor3 = col, BackgroundTransparency = tr, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(size, size), ZIndex = 5, Parent = parent })
+	UI.corner(g, 999)
+	return g
+end
+Fx.glowDisc = glowDisc
+
+-- 弾の後ろに残る粒（火は上へ、水は下へ落ち、草はくるくる、闇はけむりのように広がる）
+function Fx.trail(x: number, y: number, el: string?, big: boolean?)
+	local e = if el and C3[el] then el else "Light"
+	local sz = (if big then 8 else 6) * (0.8 + math.random() * 0.4)
+	local o = img("Fx/pt_" .. e, layer, sz, sz, 6)
+	o.Position = UDim2.fromOffset(x, y)
+	local sc = scaleOf(o)
+	local dy = if e == "Fire" or e == "Light" then -10 elseif e == "Water" then 12 else 0
+	local dx = (math.random() - 0.5) * 6
+	local rot = (math.random() - 0.5) * 360
+	local dur = if e == "Dark" then 0.45 else 0.32
+	run(dur, o, function(t)
+		local p = steps(t / dur, 6)
+		o.Position = UDim2.fromOffset(x + dx * p, y + dy * p)
+		sc.Scale = if e == "Dark" then 1 + p * 1.2 else 1 - p * 0.6
+		o.Rotation = rot * p
+		o.ImageTransparency = if e == "Dark" then 0.2 + p * 0.8 else p
+	end)
+end
+
+-- 光の柱（上から落ちてくる）
+function Fx.pillar(x: number, y: number, el: string?, big: boolean?)
+	local C = C3[el or ""] or C3.Light
+	local h = if big then 170 else 130
+	local w = if big then 18 else 12
+	local b = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(x, y + 4), Size = UDim2.fromOffset(w, 0), ZIndex = 7, Parent = layer })
+	local g = Instance.new("UIGradient")
+	g.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, C[4]), ColorSequenceKeypoint.new(0.35, C[2]), ColorSequenceKeypoint.new(0.5, Color3.new(1, 1, 1)), ColorSequenceKeypoint.new(0.65, C[2]), ColorSequenceKeypoint.new(1, C[4]) })
+	g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 0.2) })
+	g.Parent = b
+	run(0.34, b, function(t)
+		local p = steps(t / 0.34, 7)
+		b.Size = UDim2.fromOffset(w * kf(p, { { 0, 0.4 }, { 0.3, 1.2 }, { 1, 0.1 } }), h * kf(p, { { 0, 0.2 }, { 0.2, 1 } }))
+		b.BackgroundTransparency = kf(p, { { 0, 0 }, { 0.5, 0 }, { 1, 1 } })
+	end)
+end
+
+-- 闇の爪：ななめの3本の線が走る
+function Fx.claw(x: number, y: number, el: string?, big: boolean?)
+	local C = C3[el or ""] or C3.Dark
+	local len = if big then 40 else 28
+	for i = -1, 1 do
+		task.delay((i + 1) * 0.035, function()
+			local bar = UI.frame({ BackgroundColor3 = C[3], AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x + i * 7, y + i * 3), Size = UDim2.fromOffset(0, 3), Rotation = -58, ZIndex = 8, Parent = layer })
+			UI.corner(bar, 2)
+			local st = UI.stroke(bar, C[6], 1, 0)
+			local core = UI.frame({ BackgroundColor3 = C[1], AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -6, 0, 1), ZIndex = 9, Parent = bar })
+			run(0.3, bar, function(t)
+				local p = steps(t / 0.3, 6)
+				bar.Size = UDim2.fromOffset(len * kf(p, { { 0, 0 }, { 0.35, 1 }, { 1, 1.1 } }), kf(p, { { 0, 3 }, { 0.35, 4 }, { 1, 1 } }))
+				local a = kf(p, { { 0.5, 0 }, { 1, 1 } })
+				bar.BackgroundTransparency = a
+				core.BackgroundTransparency = a
+				st.Transparency = a
+			end)
+		end)
+	end
+end
+
+-- 当たったとき（属性ごと）
+function Fx.hit(x: number, y: number, el: string?, big: boolean?)
+	local e = if el and C3[el] then el else nil
+	local C = C3[e or ""] or C3.Light
+	-- 光の玉がふくらんで消える
+	local holder = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(2, 2), ZIndex = 6, Parent = layer })
+	local d = glowDisc(holder, C[2], if big then 34 else 22, 0.2)
+	local core = glowDisc(holder, C[1], if big then 16 else 10, 0)
+	local sc = scaleOf(holder)
+	run(0.26, holder, function(t)
+		local p = steps(t / 0.26, 6)
+		sc.Scale = kf(p, { { 0, 0.3 }, { 0.3, 1 }, { 1, 1.4 } })
+		d.BackgroundTransparency = kf(p, { { 0, 0.2 }, { 0.3, 0.3 }, { 1, 1 } })
+		core.BackgroundTransparency = kf(p, { { 0, 0 }, { 0.5, 0.2 }, { 1, 1 } })
+	end)
+	Fx.flash(x, y, e, if big then 28 else 18)
+	if e == "Fire" then
+		Fx.ring(x, y + 6, if big then 30 else 18, C[3], 3)
+		Fx.parts(x, y, e, if big then 12 else 6, if big then 60 else 34, 18)
+	elseif e == "Water" then
+		Fx.ring(x, y + 8, if big then 32 else 20, C[2], 2)
+		Fx.parts(x, y, e, if big then 12 else 6, if big then 50 else 30, -6)
+	elseif e == "Grass" then
+		Fx.parts(x, y, e, if big then 12 else 7, if big then 60 else 36, 10)
+	elseif e == "Light" then
+		Fx.pillar(x, y + 14, e, big)
+		Fx.parts(x, y, e, if big then 12 else 6, if big then 60 else 34, 14)
+	elseif e == "Dark" then
+		Fx.claw(x, y, e, big)
+		Fx.parts(x, y, e, if big then 10 else 5, if big then 50 else 28, 4)
+	else
+		Fx.parts(x, y, nil, 5, 30, 8)
+	end
+end
+
+-- 弾の見せ方。返り値：毎フレーム位置を決める関数
+-- 飛ぶ時間はサーバーと同じ（距離÷460秒）なので、数字が出るのと当たるのがそろう
+function Fx.missile(x0: number, y0: number, el: string?, big: boolean?)
+	local e = if el and C3[el] then el else "Light"
+	local C = C3[e]
+	local holder = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x0, y0), Size = UDim2.fromOffset(2, 2), ZIndex = 7, Parent = layer })
+	local sz = if big then 22 else 15
+	local glow = glowDisc(holder, C[3], sz * 1.9, 0.6)
+	local spr = img("Fx/pj_" .. e, holder, sz, sz, 7)
+	spr.Position = UDim2.fromScale(0.5, 0.5)
+	if e == "Light" then
+		-- 光は弾を飛ばさず、モンスターの上でためて、相手に光の柱が落ちる
+		spr.Visible = false
+		glow.Visible = false
+	end
+	local arc = ({ Fire = 22, Water = 30, Grass = 0, Light = 0, Dark = 8 })[e] * (if big then 1.3 else 1)
+	local trailT = 0
+	return holder, function(p: number, sx: number, sy: number, tx: number, ty: number, dt: number)
+		local x = sx + (tx - sx) * p
+		local y = sy + (ty - sy) * p - arc * 4 * p * (1 - p)
+		if e == "Grass" then
+			-- 葉っぱはゆらゆら横にゆれて飛ぶ
+			local nx, ny = -(ty - sy), tx - sx
+			local nl = math.max(1, math.sqrt(nx * nx + ny * ny))
+			local w = math.sin(p * math.pi * 3) * 10 * (1 - p)
+			x += nx / nl * w
+			y += ny / nl * w
+		end
+		holder.Position = UDim2.fromOffset(math.floor(x), math.floor(y))
+		if e == "Grass" or e == "Light" then
+			spr.Rotation = math.floor(p * 16) * 45
+		else
+			spr.Rotation = math.deg(math.atan2(ty - sy, tx - sx))
+		end
+		glow.BackgroundTransparency = 0.55 + math.sin(p * 30) * 0.1
+		trailT += dt
+		if e ~= "Light" and trailT > (if big then 0.02 else 0.035) then
+			trailT = 0
+			Fx.trail(x, y, e, big)
+		end
+		return x, y
+	end, e
+end
+
 return Fx
