@@ -4,7 +4,7 @@
 - ひび（3段階）と、割れて殻が上下に分かれる絵はゲームのコードで描く（AIの絵はひびの線が列ごとにばらばらで、
   ゴールドと虹の「割れたあと」も描けていなかったため）。
 - ぶち模様（灰色）は、ゲームで属性の色に塗るので、印の色（R=0・G=255、Bに明るさ）に置き換える。
-- 出力：横に4個（ブロンズ・シルバー・ゴールド・虹）並べた 1枚の PNG（1個 W×H、すき間なし）。
+- 出力：横に6個（白・銀・金・赤・ピンク・虹）並べた 1枚の PNG（1個 W×H、すき間なし）。白は銀の絵、赤とピンクは金の絵の色を変えて作る（ブロンズは使わない）。
 """
 import sys
 import numpy as np
@@ -25,7 +25,7 @@ lab, n = ndimage.label(band)
 objs = [o for o in ndimage.find_objects(lab) if o[0].stop - o[0].start > 40 and o[1].stop - o[1].start > 40]
 left = sorted([o for o in objs if o[1].start < im.shape[1] * .15], key=lambda o: o[0].start)
 assert len(left) == 4, len(left)
-sheet = np.zeros((H, W * 4, 4), np.uint8)
+tiles = []
 for k, o in enumerate(left):
     e = im[o]; m = fg[o]
     h, w = m.shape
@@ -74,6 +74,25 @@ for k, o in enumerate(left):
         lum = q.sum(2)
         rel = lum / np.median(lum[spot])
         tile[spot, 0] = 0; tile[spot, 1] = 255; tile[spot, 2] = np.clip(rel[spot] * 128, 0, 255).astype(np.uint8)
-    sheet[:, k * W:(k + 1) * W] = tile
+    tiles.append(tile)
     print(k, 'spots', int(spot.sum()))
+
+
+# 6ランク（白・銀・金・赤・ピンク・虹）：シートにない白・赤・ピンクは、銀と金の絵の色を変えて作る
+import colorsys
+def recolor(tile, f):
+    t = tile.copy()
+    for y in range(H):
+        for x in range(W):
+            r, g, b, a = t[y, x]
+            if not a or (r, g, b) == (26, 16, 32) or (r == 0 and g == 255):
+                continue
+            h, sat, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+            h, sat, v = f(h, sat, v)
+            t[y, x, :3] = [round(c * 255) for c in colorsys.hsv_to_rgb(h % 1, min(1, max(0, sat)), min(1, max(0, v)))]
+    return t
+white = recolor(tiles[1], lambda h, s_, v: (.11, s_ * .25, .66 + .34 * v))
+red = recolor(tiles[2], lambda h, s_, v: (h - .13, s_ * 1.08 + .05, v * .93))
+pink = recolor(tiles[2], lambda h, s_, v: (h - .21, s_ * .62, min(1, v * 1.02 + .06)))
+sheet = np.concatenate([white, tiles[1], tiles[2], red, pink, tiles[3]], axis=1)
 Image.fromarray(sheet).save(out)
