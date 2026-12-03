@@ -201,10 +201,13 @@ local function newActor(key: string, kind: string, opts)
 		top = -78
 	end
 	if opts.barCol then
-		local bar, fill = UI.bar(root, { Size = UDim2.fromOffset(math.clamp(dw * 0.6, 26, 90), 5), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(0, top), ZIndex = 3 }, opts.barCol)
+		local bar, fill = UI.bar(root, { Size = UDim2.fromOffset(math.clamp(dw * 0.42, 22, 52), 3), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(0, top), ZIndex = 3 }, opts.barCol)
 		fill.ZIndex = 4
+		UI.corner(bar, 2)
+		UI.corner(fill, 2)
+		UI.stroke(bar, Color3.fromRGB(11, 8, 20), 1, 0)
 		a.bar, a.fill = bar, fill
-		top -= 6
+		top -= 5
 	end
 	if opts.name then
 		a.name = UI.text({ Text = opts.name, TextSize = 10, Size = UDim2.fromOffset(140, 13), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(0, top), ZIndex = 5, Parent = root })
@@ -808,7 +811,10 @@ local function syncActor(key: string, kind: string, x: number, y: number, opts)
 	a.tx, a.ty = x, y
 	a.seen = true
 	if opts.hp and a.fill then
-		a.fill.Size = UDim2.fromScale(math.clamp(opts.hp / math.max(1, opts.mh), 0, 1), 1)
+		local r = math.clamp(opts.hp / math.max(1, opts.mh), 0, 1)
+		a.fill.Size = UDim2.fromScale(r, 1)
+		-- 満タンの敵のバーは隠す（画面をすっきりさせる）
+		a.bar.Visible = not (kind == "enemy" and r >= 1)
 	end
 	if opts.f then
 		setFlip(a, opts.f < 0)
