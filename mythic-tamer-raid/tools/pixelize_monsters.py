@@ -11,7 +11,9 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-src, out, ids = sys.argv[1], sys.argv[2].rstrip('/'), sys.argv[3:]
+args = [a for a in sys.argv[1:] if not a.startswith('--')]
+NODECO = '--nodeco' in sys.argv  # 体から離れた飾り（エンブレム）を捨てる
+src, out, ids = args[0], args[1].rstrip('/'), args[2:]
 os.makedirs(out, exist_ok=True)
 im = np.array(Image.open(src).convert('RGB')).astype(int)
 H, W, _ = im.shape
@@ -29,7 +31,7 @@ big = sorted(sorted(big, key=lambda i: -sizes[i])[:len(ids)], key=lambda i: objs
 centers = [(objs[i][1].start + objs[i][1].stop) / 2 for i in big]
 masks = [np.zeros((H, W), bool) for _ in ids]
 for i in range(n):
-    if sizes[i] < 30:
+    if sizes[i] < 30 or (NODECO and i not in big):
         continue
     cx = (objs[i][1].start + objs[i][1].stop) / 2
     k = int(np.argmin([abs(cx - c) for c in centers]))
