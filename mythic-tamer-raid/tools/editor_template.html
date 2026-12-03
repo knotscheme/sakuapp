@@ -45,11 +45,12 @@ textarea{width:100%;height:110px;font:13px ui-monospace,monospace;background:#12
 .note{font-size:13px;color:#cfc3f0}
 .sw{width:36px;height:36px;min-height:36px;padding:0;border-radius:8px}
 .sw.on{outline:3px solid #fff;outline-offset:1px}
+#ov{position:fixed;inset:0;background:#0b0814ee;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;z-index:9}#ov img{max-width:100%;max-height:70vh;image-rendering:pixelated;background:#7ccf5a;border-radius:8px}#ov p{margin:0;text-align:center}
 </style>
 </head>
 <body>
 <div class="wrap">
- <div class="top"><h1>髪・顔 調整エディタ</h1><p>位置と大きさの調整、ドットの描き足し・消しゴムができます。終わったら「まとめて保存」の画像と「設定をコピー」の値を送ってください。</p></div>
+ <div class="top"><h1>髪・顔 調整エディタ</h1><p>位置と大きさの調整、ドットの描き足し・消しゴムができます。終わったら「設定をコピー」を押して、チャットに貼り付けて送ってください（描き込んだ絵も一緒にコピーされます）。</p></div>
  <div class="main">
   <div class="box">
    <div class="tools" role="toolbar" aria-label="ツール">
@@ -78,13 +79,14 @@ textarea{width:100%;height:110px;font:13px ui-monospace,monospace;background:#12
    <div class="row"><button id="clearEdit">この画像の描き込みを全部消す</button></div>
    <p class="note">移動：ドラッグ・矢印キー（Shiftで5px）・[ ] で大きさ。ペン・消しゴムはキャンバスをなぞります。Ctrl+Z で元に戻す。大きさは頭の中心（ピンクの十字）が基準です。髪はグレーで描くとゲーム内で髪色に染まります。</p>
    <div class="sec">保存・送る</div>
-   <div class="row"><button id="sheet">まとめて保存（画像）</button><button id="dl1">この画像だけ保存</button></div>
+   <div class="row"><button id="copy2">設定をコピー（描き込みも含む）</button></div><div class="row"><button id="sheet">まとめて画像で保存</button><button id="dl1">この画像だけ保存</button></div>
    <textarea id="out" readonly aria-label="位置と大きさの設定"></textarea>
    <div class="row"><button id="copy">設定をコピー</button><span id="msg" class="note" role="status"></span></div>
    <details class="note"><summary>設定を貼り付けて読み込む</summary><textarea id="inp" aria-label="読み込む設定"></textarea><button id="load">読み込む</button></details>
   </div>
  </div>
 </div>
+<div id="ov" role="dialog" aria-label="保存する画像"><p>画像を<b>長押し</b>して「写真に保存」などを選んでください</p><img id="ovimg" alt="保存する画像"><button id="ovclose">閉じる</button></div>
 <script>
 {
 const D=/*__DATA__*/null;
@@ -125,7 +127,8 @@ function draw(){const v=$('#view'),g=v.getContext('2d');compose(g,Z);
  $('#undo').disabled=!hist.length;$('#redo').disabled=!redo.length;
  $('#view').style.cursor=tool==='move'?'grab':'crosshair';
  const edited=[...L.hair.map((l,i)=>isEdited('hair',i)?'髪'+(i+1):''),...L.face.map((l,i)=>isEdited('face',i)?'顔'+(i+1):''),isEdited('base',0)?'素体':''].filter(Boolean);
- $('#out').value=JSON.stringify({version:2,canvas:N,origin:[12,28],anchor:[AX,AY],hair:st.hair.map((o,i)=>({id:i+1,name:HN[i],...o})),face:st.face.map((o,i)=>({id:i+1,name:FN[i],...o})),edited});
+ const layers={};for(const t of['hair','face'])L[t].forEach((l,i)=>{if(isEdited(t,i))layers[t+'_'+String(i+1).padStart(2,'0')]=l.c.toDataURL()});if(isEdited('base',0))layers.base=L.base.c.toDataURL();
+ $('#out').value=JSON.stringify({version:3,canvas:N,origin:[12,28],anchor:[AX,AY],hair:st.hair.map((o,i)=>({id:i+1,name:HN[i],...o})),face:st.face.map((o,i)=>({id:i+1,name:FN[i],...o})),edited,layers});
  palette();save()}
 function palette(){const p=$('#pal');const cols=tab==='hair'?GRAYS:recent;p.innerHTML='';cols.forEach(c=>{const b=document.createElement('button');b.className='sw'+(c===color?' on':'');b.style.background=c;b.setAttribute('aria-label','色 '+c);b.onclick=()=>{color=c;if(tool!=='pen')tool='pen';draw()};p.appendChild(b)});$('#palnote').textContent=tab==='hair'?'髪はグレーで描くと、ゲーム内で髪色に染まります':'右の四角で好きな色をえらべます';$('#cpick').value=color.length===7?color:'#000000'}
 let recent=['#141414','#3a3a5a','#ffffff','#f6a8b0','#c04060','#3a7ae8','#a8642a','#f4dcc4'];
@@ -161,10 +164,17 @@ v.addEventListener('pointerdown',e=>{v.setPointerCapture(e.pointerId);if(tool===
 v.addEventListener('pointermove',e=>{if(drag){const o=st[tab][curI()];o.x=clamp(drag.o.x+Math.round((e.clientX-drag.x)/drag.k),-30,30);o.y=clamp(drag.o.y+Math.round((e.clientY-drag.y)/drag.k),-30,30);draw()}else if(last){const p=toLayer(e);line(last,p);last=p;draw()}});
 addEventListener('pointerup',()=>{drag=null;last=null});
 // 保存
-function dl(name,url){const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}
-$('#dl1').onclick=()=>{const n=tab==='base'?'base_full':tab+'_'+String(curI()+1).padStart(2,'0');dl(n+'_edited.png',curL().c.toDataURL());$('#msg').textContent=n+' を保存しました'};
+// 保存：iPhoneなどは共有メニュー（写真に保存・LINEで送る）→ 使えなければダウンロード → それも無理なら画像を表示して長押しで保存
+async function saveImg(name,canvas){const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));const file=new File([blob],name,{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return '共有メニューから保存・送信できます'}catch(e){if(e.name==='AbortError')return '保存をやめました'}}
+ const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ if(!isIOS){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return name+' を保存しました'}
+ $('#ovimg').src=canvas.toDataURL();$('#ov').style.display='flex';return '画像を長押しして保存してください'}
+$('#ovclose').onclick=()=>{$('#ov').style.display='none'};
+$('#dl1').onclick=async()=>{const n=tab==='base'?'base_full':tab+'_'+String(curI()+1).padStart(2,'0');$('#msg').textContent=await saveImg(n+'_edited.png',curL().c)};
 $('#sheet').onclick=()=>{// 1枚目：素体／2段目：髪01〜10／3段目：顔01〜10（それぞれ128×128、編集後の画素そのまま）＋位置・大きさは下の設定で送る
- const c=document.createElement('canvas');c.width=N*10;c.height=N*3;const g=c.getContext('2d');g.drawImage(L.base.c,0,0);L.hair.forEach((l,i)=>g.drawImage(l.c,i*N,N));L.face.forEach((l,i)=>g.drawImage(l.c,i*N,N*2));dl('mtr_edited_sheet.png',c.toDataURL());$('#msg').textContent='まとめて保存しました。この画像と「設定をコピー」の値を送ってください'};
+ const c=document.createElement('canvas');c.width=N*10;c.height=N*3;const g=c.getContext('2d');g.drawImage(L.base.c,0,0);L.hair.forEach((l,i)=>g.drawImage(l.c,i*N,N));L.face.forEach((l,i)=>g.drawImage(l.c,i*N,N*2));saveImg('mtr_edited_sheet.png',c).then(m=>$('#msg').textContent=m)};
+$('#copy2').onclick=()=>$('#copy').click();
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#out').value);$('#msg').textContent='コピーしました。チャットに貼り付けて送ってください'}catch(e){$('#out').select();$('#msg').textContent='自動コピーできませんでした。上の欄を選んでコピーしてください'}};
 $('#load').onclick=()=>{try{const j=JSON.parse($('#inp').value);snap();st.hair=j.hair.map(o=>({x:o.x,y:o.y,s:o.s}));st.face=j.face.map(o=>({x:o.x,y:o.y,s:o.s}));$('#msg').textContent='読み込みました';draw()}catch(e){$('#msg').textContent='読み込めませんでした（形式を確認してください）'}};
 // 起動
