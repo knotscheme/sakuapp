@@ -184,8 +184,20 @@ local function newActor(key: string, kind: string, opts)
 	img.Parent = root
 	local dw, dh, ay
 	if kind == "player" then
-		Sprite.applyAvatar(img, opts.av)
+		Sprite.applyAvatar(img, opts.av, false, "i0")
 		dw, dh, ay = 96, 96, 118 / 128
+		-- 歩きのこまを先に作っておく（初めて歩いたときに固まらないように）
+		task.spawn(function()
+			for _, f in { false, true } do
+				for _, ps in { "i1", "p1", "p2", "n1", "n2" } do
+					task.wait()
+					if not img.Parent then
+						return
+					end
+					Sprite.avatar(opts.av, f, ps)
+				end
+			end
+		end)
 	else
 		Sprite.apply(img, "Mon/" .. opts.k, false, opts.shiny)
 		dw, dh = monSize(opts.k)
@@ -199,7 +211,7 @@ local function newActor(key: string, kind: string, opts)
 	img.AnchorPoint = Vector2.new(0.5, ay)
 	shadow.Size = UDim2.fromOffset(math.min(dw * 0.5, 96), math.max(5, math.min(dw * 0.5, 96) * 0.3))
 	shadow.ZIndex = 1
-	local a = { key = key, root = root, img = img, x = opts.x, y = opts.y, tx = opts.x, ty = opts.y, flip = false, kind = kind, seen = true, moving = 0, opts = opts, dh = dh * ay }
+	local a = { key = key, root = root, img = img, x = opts.x, y = opts.y, tx = opts.x, ty = opts.y, flip = false, kind = kind, seen = true, moving = 0, opts = opts, dh = dh * ay, pose = "i0", t = math.random() * 5, boss = kind ~= "player" and Monsters[opts.k] ~= nil and Monsters[opts.k].boss == true }
 	local top = -(dh * ay) - 4
 	if kind == "player" then
 		top = -78
@@ -224,7 +236,7 @@ local function setFlip(a, flip: boolean)
 	if a.flip ~= flip then
 		a.flip = flip
 		if a.kind == "player" then
-			Sprite.applyAvatar(a.img, a.opts.av, flip)
+			Sprite.applyAvatar(a.img, a.opts.av, flip, a.pose)
 		else
 			Sprite.apply(a.img, "Mon/" .. a.opts.k, flip, a.opts.shiny)
 		end
@@ -1137,8 +1149,29 @@ RunService.RenderStepped:Connect(function(dt)
 		if (a.kind == "player" or a.owner) and math.abs(dx) > 1.5 then
 			setFlip(a, dx < 0)
 		end
-		local bob = math.abs(math.sin(os.clock() * 12)) * 3 * a.moving
-		a.img.Position = UDim2.fromOffset(0, -bob)
+		-- 動き（試作の stepActor と同じ）：主人公は手足を振るこま、モンスターは弾んで少し傾く
+		a.t += dt
+		if a.kind == "player" then
+			local ps = if a.moving > 0.3 then Sprite.WALK[math.floor(a.t / 0.05) % 8 + 1] elseif math.floor(a.t / 0.35) % 2 == 1 then "i1" else "i0"
+			if ps ~= a.pose then
+				a.pose = ps
+				Sprite.applyAvatar(a.img, a.opts.av, a.flip, ps)
+			end
+			a.img.Position = UDim2.new()
+		else
+			local oy, rot = 0, 0
+			if a.moving > 0.3 then
+				local ph = a.t * math.pi / 0.3
+				oy = -math.floor(math.abs(math.sin(ph)) * 4 + 0.5)
+				rot = math.sin(ph) * 6 * (if a.flip then -1 else 1)
+			elseif a.boss then
+				oy = math.floor(math.sin(a.t * 2) * 2 + 0.5)
+			else
+				oy = if math.floor(a.t / 0.4) % 2 == 1 then -1 else 0
+			end
+			a.img.Position = UDim2.fromOffset(0, oy)
+			a.img.Rotation = rot
+		end
 		a.root.Position = UDim2.fromOffset(a.x, a.y)
 		a.root.ZIndex = 2000 + math.floor(a.y)
 	end

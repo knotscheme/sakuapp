@@ -176,20 +176,60 @@ function Sprite.avatarLayers(key: string): { string }
 	return L
 end
 
-function Sprite.avatar(key: string, flip: boolean?): (any, number, number)
-	local ck = "@av|" .. key .. (if flip then "|f" else "")
+-- 歩き・待機のポーズ（試作の drawAv と同じずらし方）。body＝体の絵の後ろにつける名前、book＝本のずれ、head＝頭から上のずれ、cape＝マントのずれ
+local POSE = {
+	i0 = { body = "", book = { 0, 0 }, head = 0, cape = 0 },
+	i1 = { body = "", book = { 0, 0 }, head = -1, cape = 0 },
+	p1 = { body = "_p1", book = { -1, -1 }, head = -1, cape = -1 },
+	p2 = { body = "_p2", book = { -2, -1 }, head = -1, cape = -1 },
+	n1 = { body = "_n1", book = { 1, -2 }, head = -1, cape = -1 },
+	n2 = { body = "_n2", book = { 2, -2 }, head = -1, cape = -1 },
+}
+-- 歩き1周（0.4秒を8こま）
+Sprite.WALK = { "i0", "p1", "p2", "p1", "i0", "n1", "n2", "n1" }
+
+function Sprite.avatar(key: string, flip: boolean?, pose: string?): (any, number, number)
+	pose = pose or "i0"
+	local ck = "@av|" .. key .. (if flip then "|f" else "") .. "|" .. pose
 	local c = imgCache[ck]
 	if c then
 		return c.content, 128, 128
 	end
+	local P = POSE[pose] or POSE.i0
 	local out = buffer.create(128 * 128 * 4)
 	for _, name in Sprite.avatarLayers(key) do
+		local dx, dy = 0, 0
+		local kind = string.match(name, "^Av/(%a+)_")
+		if kind == "body" then
+			name ..= P.body
+		elseif kind == "book" then
+			dx, dy = P.book[1], P.book[2]
+		elseif kind == "cape" then
+			dy = P.cape
+		elseif kind == "head" or kind == "face" or kind == "hair" or kind == "hat" then
+			dy = P.head
+		end
+		if flip then
+			dx = -dx
+		end
 		local buf, w, h = decode(name, flip == true, false)
 		if buf and w == 128 and h == 128 then
-			for i = 0, 128 * 128 - 1 do
-				local v = buffer.readu32(buf, i * 4)
-				if v ~= 0 then
-					buffer.writeu32(out, i * 4, v)
+			if dx == 0 and dy == 0 then
+				for i = 0, 128 * 128 - 1 do
+					local v = buffer.readu32(buf, i * 4)
+					if v ~= 0 then
+						buffer.writeu32(out, i * 4, v)
+					end
+				end
+			else
+				for y = math.max(0, -dy), math.min(127, 127 - dy) do
+					local row, orow = y * 128, (y + dy) * 128
+					for x = math.max(0, -dx), math.min(127, 127 - dx) do
+						local v = buffer.readu32(buf, (row + x) * 4)
+						if v ~= 0 then
+							buffer.writeu32(out, (orow + x + dx) * 4, v)
+						end
+					end
 				end
 			end
 		end
@@ -206,8 +246,8 @@ function Sprite.avatar(key: string, flip: boolean?): (any, number, number)
 	return content, 128, 128
 end
 
-function Sprite.applyAvatar(label: ImageLabel, key: string, flip: boolean?)
-	local content = Sprite.avatar(key, flip)
+function Sprite.applyAvatar(label: ImageLabel, key: string, flip: boolean?, pose: string?)
+	local content = Sprite.avatar(key, flip, pose)
 	label.ResampleMode = Enum.ResamplerMode.Pixelated
 	if content then
 		label.ImageContent = content
