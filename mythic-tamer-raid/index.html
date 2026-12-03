@@ -508,9 +508,9 @@ function drawArena(d){bgc.style.display='none';$('#chunks').innerHTML='';chunks=
 /* ---------- アクター ---------- */
 // レア度ごとの大きさ（64pxの絵に掛ける）と、まわりのエフェクト（光の色・粒の間隔・粒の色）
 // モンスターごとの大きさ（64pxの絵に掛ける。小さい生き物は小さく、大きい生き物は大きく）に、レア度の倍率を少し掛ける
-const SPSZ={slime:.56,rabbit:.58,flower:.58,mushroom:.6,bat:.6,fish:.6,fairy:.6,crab:.64,cat:.64,beetle:.66,owl:.66,imp:.66,ghost:.7,snake:.74,turtle:.82,wolf:.86,griffin:.98,bear:1.1,golem:1.16,dragon:1.08,chimera:1.16,unicorn:1,
- // URは絵の中の大きさがばらばら（変換時に一番背の高いフェニクスに合わせたため）なので、表示の高さで決めた倍率
- ur_phoenix:1.15,ur_ignis:1.53,ur_leviath:1.32,ur_frostia:1.46,ur_sylva:1.19,ur_gaia:1.26,ur_seraphia:1.24,ur_stella:1.29,ur_noctis:1.39,ur_abyss:1.38};
+const SPSZ={slime:.56,rabbit:.58,flower:.58,mushroom:.6,bat:.6,fish:.6,fairy:.6,crab:.64,cat:.64,beetle:.66,owl:.66,imp:.66,ghost:.7,snake:.74,turtle:.95,wolf:1,griffin:1.25,unicorn:1.3,dragon:1.45,bear:1.5,golem:1.6,chimera:1.6,
+ // URは絵の中の大きさがばらばら（変換時に一番背の高いフェニクスに合わせたため）なので、表示の高さ（約95〜100px＝主人より少し大きい）で決めた倍率
+ ur_phoenix:1.8,ur_ignis:2.3,ur_leviath:2,ur_frostia:2.3,ur_sylva:1.85,ur_gaia:1.85,ur_seraphia:1.9,ur_stella:2,ur_noctis:2.15,ur_abyss:2.1};
 const RSZ={Common:.92,Rare:.96,Epic:1,Legendary:1.04,Mythic:1.08,Ultra:1};
 const RFX={Rare:{gl:'',iv:1.1,pc:['#bfe6ff','#ffffff']},Epic:{gl:'#b06aff',gs:3,iv:.55,pc:['#d6a8ff','#ffffff']},Legendary:{gl:'#ffb02e',gs:4,iv:.3,pc:['#ffd84a','#fff2b0','#ffffff'],up:1},Mythic:{gl:['#ff5ab0','#8ad8ff','#fff27a'],gs:4,iv:.2,pc:['#ff8ad0','#8ad8ff','#fff27a','#ffffff'],up:1,pulse:1},Ultra:{gl:'#ff3a3a',gl2:'#ffd84a',gs:5,iv:.11,pc:['#ff5a3a','#ffd84a','#ffffff'],up:1,pulse:1,ring:1}};
 function monK(a){if(a.cfg||!a.mid||MON[a.mid].boss)return 1;const v=MON[a.mid];return (SPSZ[v.ur?a.mid:(v.sp||a.mid)]||.7)*(RSZ[v.r]||1)}
