@@ -1,0 +1,159 @@
+"""服・帽子・背中の小物のシート（素体と同じポーズのマネキン8体：2段×4体）を、
+素体（assets/pixel/base_full.png）にぴったり重なるレイヤーに変換するスクリプト（H-2・H-3 用）。
+
+使い方: python3 -I tools/make_outfits2.py シート画像 出力フォルダ 名前:種類 ×8
+  種類 = body（服）／hat（頭の上）／back（背中：マント・羽・しっぽ。体の後ろに描く）
+例: python3 -I tools/make_outfits2.py assets/raw/outfit_sheet2.jpg assets/pixel/outfit fighter:body sailor:body ...
+
+make_outfits.py（H-1用）との違い：
+- 黒い帽子・暗い灰色の角や羽・忍者服など「暗くて色みのない服」があるので、暗い色をまとめて輪郭線扱いにはしない。
+  代わりに、素体の輪郭線の位置（±1px）にある暗い画素だけを「マネキンの線」として消す
+- 体の判定は、絵を4列×2段のマスに分けて、マスの中の前景をその体のものにする（羽やしっぽの先が離れていても拾える）
+"""
+import sys, os
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+SHIFT_UP = {'horns': 4}
+BACK_ONLY = {'fox'}
+src, out = sys.argv[1], sys.argv[2].rstrip('/')
+items = [a.split(':') for a in sys.argv[3:]]
+assert len(items) == 8, 'names x8'
+os.makedirs(out, exist_ok=True)
+im = np.array(Image.open(src).convert('RGB')).astype(int)
+H, W, _ = im.shape
+R_, G_, B_ = im[..., 0], im[..., 1], im[..., 2]
+magenta = (G_ < .5 * np.minimum(R_, B_)) & (np.minimum(R_, B_) > 60)
+fg = ndimage.binary_opening(~magenta, iterations=1)
+
+
+def skin_of(rgb):
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    return (r > 185) & (g > .68 * r) & (g < .93 * r) & (b > .55 * r) & (b < .86 * r) & (r - b > 30)
+
+
+def under_of(rgb):  # マネキンの下着（クリーム色）
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    return (r > 190) & (g > 180) & (b > 140) & (r - b < 70) & (r - b > 8) & (np.abs(r - g) < 30)
+
+
+base = np.array(Image.open('assets/pixel/base_full.png'))
+ba = base[..., 3] > 0
+bys, bxs = np.where(ba)
+BASE_FOOT = bys.max() + 1
+bh = skin_of(base[..., :3].astype(int)) & ba
+bh[76:] = False
+_, bhx = np.where(bh)
+BASE_HCX = (bhx.min() + bhx.max() + 1) / 2
+BASE_H = BASE_FOOT - bys.min()
+HEAD_BOTTOM = np.where(bh)[0].max()
+bl = ba & (base[..., :3].astype(int).sum(2) < 250)  # 素体の輪郭線
+BOUT = ndimage.binary_dilation(bl, structure=np.ones((3, 3), bool))
+
+# 4列×2段のマス：体の中心の列・段で区切る
+colprof = fg.mean(0)
+rowprof = fg.mean(1)
+info = []
+for k in range(8):
+    r_, c_ = divmod(k, 4)
+    x0, x1 = int(W * c_ / 4), int(W * (c_ + 1) / 4)
+    y0, y1 = int(H * r_ / 2), int(H * (r_ + 1) / 2)
+    m = np.zeros_like(fg)
+    m[y0:y1, x0:x1] = fg[y0:y1, x0:x1]
+    # マスの中のいちばん大きな塊＝体。体に近い（離れて12px以内の）塊もその体のもの
+    lab, n = ndimage.label(m)
+    sz = ndimage.sum(m, lab, range(1, n + 1))
+    main = lab == (np.argmax(sz) + 1)
+    near = ndimage.binary_dilation(main, iterations=12)
+    keep_ids = set(np.unique(lab[near & m])) - {0}
+    m = np.isin(lab, list(keep_ids))
+    sk = skin_of(im) & m
+    ys, xs = np.where(main)
+    up = sk.copy()
+    up[(ys.min() + ys.max()) // 2:] = False
+    hl, hn = ndimage.label(up)
+    hs = ndimage.sum(up, hl, range(1, hn + 1))
+    head = hl == (np.argmax(hs) + 1)
+    hy, hx = np.where(head)
+    # 足裏：体の塊の、体の中心付近の列での最下端（しっぽ等が下に垂れても足を拾う）
+    cx = (hx.min() + hx.max()) // 2
+    band = main[:, max(0, cx - 60):cx + 60]
+    foot = np.where(band.any(1))[0].max() + 1
+    info.append(dict(m=m, top=hy.min(), hcx=(hx.min() + hx.max() + 1) / 2, foot=foot))
+sc = np.median([(d['foot'] - d['top']) / (BASE_H - 2) for d, (nm, kd) in zip(info, items) if kd != 'hat'])
+print('scale', round(sc, 3))
+
+for (name, kind), d in zip(items, info):
+    canvas = np.zeros((128, 128, 4), np.uint8)
+    for y in range(128):
+        for x in range(128):
+            sx0 = d['hcx'] + (BASE_HCX - x - 1) * sc
+            sy0 = d['foot'] - (BASE_FOOT - y) * sc
+            xa, xb, ya, yb = int(sx0), int(sx0 + sc), int(sy0), int(sy0 + sc)
+            if xa < 0 or ya < 0 or xb > W or yb > H:
+                continue
+            mm = d['m'][ya:yb, xa:xb]
+            if mm.mean() < .5:
+                continue
+            blk = im[ya:yb, xa:xb][mm]
+            q = (blk // 24) * 24 + 12
+            keys, cnt = np.unique(q, axis=0, return_counts=True)
+            mode = keys[cnt.argmax()]
+            canvas[y, x, :3] = blk[np.abs(q - mode).sum(1) == 0].mean(0)
+            canvas[y, x, 3] = 255
+    a = canvas[..., 3] > 0
+    rgb = canvas[..., :3].astype(int)
+    lum = rgb.sum(2)
+    sat = rgb.max(2) - rgb.min(2)
+    body = skin_of(rgb) | under_of(rgb)
+    if kind == 'body':  # 服の下に下着は見えないので、服のクリーム色（巫女の白など）は消さない
+        body = skin_of(rgb)
+    dark = (lum < 170) & (sat < 40)
+    skin = skin_of(rgb) | under_of(rgb) if kind != 'body' else skin_of(rgb)
+    # 小物・服の「色のある」画素（暗くなく、肌でも下着でもない）
+    col = a & ~body & ~dark
+    cl, cn = ndimage.label(col)
+    for k in range(1, cn + 1):
+        if (cl == k).sum() < 4:
+            col[cl == k] = False
+    # マネキンの線：肌に接していて、色のある服には接していない暗い画素（素体の線は素体の絵の側にある）
+    S3 = np.ones((3, 3), bool)
+    mline = dark & ndimage.binary_dilation(skin, structure=S3) & ~ndimage.binary_dilation(col, structure=S3)
+    item = (col | dark) & a & ~mline
+    if kind == 'hat':
+        item[HEAD_BOTTOM - 4:] = False
+    elif kind == 'body':
+        item[:HEAD_BOTTOM - 2] = False
+    else:  # back：体の後ろに描くので、素体の外に出る部分だけ使う（体の中の線や下着を拾わない）
+        item &= ~ndimage.binary_dilation(ba, iterations=1)
+        item[:HEAD_BOTTOM - 6] = False
+    # 小さな粒（線のきれはし）は捨てる
+    il, inn = ndimage.label(item, structure=np.ones((3, 3), int))
+    keep = item.copy()
+    for k in range(1, inn + 1):
+        blob = il == k
+        if blob.sum() < (8 if kind == 'body' else 10):
+            keep[blob] = False
+    if kind == 'back':  # 1px幅の線（マントの縁のきれはし）を消す：2×2で開いて残った所と、そのすぐ隣だけ残す
+        core = ndimage.binary_opening(keep, structure=np.ones((2, 2), bool))
+        keep &= ndimage.binary_dilation(core, structure=S3)
+        kl, kn = ndimage.label(keep, structure=np.ones((3, 3), int))
+        for k in range(1, kn + 1):
+            if (kl == k).sum() < 10:
+                keep[kl == k] = False
+    if kind == 'hat':
+        kl, kn = ndimage.label(keep, structure=np.ones((3, 3), int))
+        if kn:
+            szs = ndimage.sum(keep, kl, range(1, kn + 1))
+            keep = np.isin(kl, [i + 1 for i, s in enumerate(szs) if s >= max(6, szs.max() * .15)])
+    if name in BACK_ONLY:  # しっぽ：絵では脚の後ろを回って前側にも先が出ていたが、2本に見えるので背中側（左）だけ残す
+        kl, kn = ndimage.label(keep, structure=np.ones((3, 3), int))
+        for k in range(1, kn + 1):
+            if np.where(kl == k)[1].mean() > BASE_HCX:
+                keep[kl == k] = False
+    canvas[~keep] = 0
+    if name in SHIFT_UP:  # 絵では低めに載っていた帽子を、頭のてっぺん寄りへ
+        canvas = np.roll(canvas, -SHIFT_UP[name], axis=0)
+    Image.fromarray(canvas).save(f'{out}/{name}.png')
+    print(name, kind, int(keep.sum()), 'px')
