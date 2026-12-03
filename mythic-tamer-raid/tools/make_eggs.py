@@ -3,7 +3,7 @@
 使い方: python3 -I tools/make_eggs.py シート画像 出力png
 - ひび（3段階）と、割れて殻が上下に分かれる絵はゲームのコードで描く（AIの絵はひびの線が列ごとにばらばらで、
   ゴールドと虹の「割れたあと」も描けていなかったため）。
-- ぶち模様（灰色）は、ゲームで属性の色に塗るので、印の色（純粋な緑 #00FF00）に置き換える。
+- ぶち模様（灰色）は、ゲームで属性の色に塗るので、印の色（R=0・G=255、Bに明るさ）に置き換える。
 - 出力：横に4個（ブロンズ・シルバー・ゴールド・虹）並べた 1枚の PNG（1個 W×H、すき間なし）。
 """
 import sys
@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-W, H = 28, 32
+W, H = 56, 64
 src, out = sys.argv[1], sys.argv[2]
 im = np.array(Image.open(src).convert('RGB')).astype(int)
 R_, G_, B_ = im[..., 0], im[..., 1], im[..., 2]
@@ -47,10 +47,10 @@ for k, o in enumerate(left):
     pts = rgb[inner]
     from scipy.cluster.vq import kmeans2
     np.random.seed(1)
-    cent, lbl = kmeans2(pts, 7 if k == 3 else 6, minit='++', seed=1)
+    cent, lbl = kmeans2(pts, 12 if k == 3 else 10, minit='++', seed=1)
     q = rgb.copy(); q[inner] = cent[lbl]
-    # ぶち模様（虹以外）：4つの決まった位置にある丸。位置のまわり9×9で「灰色っぽさ」が強い画素の重心を中心にして、
-    # 半径3の丸を印の色にする（元の灰色の丸は、この丸でおおう）
+    # ぶち模様（虹以外）：4つの決まった位置にある丸。位置のまわり17×17で「灰色っぽさ」が強い画素の重心を中心にして、
+    # 半径6の丸を印の色にする（元の灰色の丸は、この丸でおおう）
     spot = np.zeros_like(a)
     if k < 3:
         r, g, b = q[..., 0], q[..., 1], q[..., 2]
@@ -58,18 +58,22 @@ for k, o in enumerate(left):
         yy, xx = np.mgrid[0:H, 0:W]
         for fx, fy in [(.3, .27), (.68, .27), (.3, .76), (.68, .76)]:
             cx, cy = int(fx * W), int(fy * H)
-            win = (abs(xx - cx) <= 4) & (abs(yy - cy) <= 4) & inner
+            win = (abs(xx - cx) <= 8) & (abs(yy - cy) <= 8) & inner
             th = np.percentile(gray[win], 65)
             sel = win & (gray >= th)
             my, mx_ = yy[sel].mean(), xx[sel].mean()
-            spot |= inner & ((xx + .5 - mx_ - .5) ** 2 + (yy + .5 - my - .5) ** 2 <= 3.0 ** 2)
+            spot |= inner & ((xx + .5 - mx_ - .5) ** 2 + (yy + .5 - my - .5) ** 2 <= 6.0 ** 2)
     if k == 3:  # 虹：シートの絵は淡すぎるので、色を少し濃く
         mx = q.max(2, keepdims=True)
         q[inner] = np.clip(mx[inner] - (mx[inner] - q[inner]) * 1.6, 0, 255)
     tile = np.zeros((H, W, 4), np.uint8)
     tile[a, :3] = np.clip(q[a], 0, 255); tile[a, 3] = 255
     tile[edge, :3] = (26, 16, 32)
-    tile[spot, :3] = (0, 255, 0)
+    # 印：R=0・G=255、B に元の明るさの比（128＝ぶちの平均）を入れて、塗るときに陰影を残す
+    if spot.any():
+        lum = q.sum(2)
+        rel = lum / np.median(lum[spot])
+        tile[spot, 0] = 0; tile[spot, 1] = 255; tile[spot, 2] = np.clip(rel[spot] * 128, 0, 255).astype(np.uint8)
     sheet[:, k * W:(k + 1) * W] = tile
     print(k, 'spots', int(spot.sum()))
 Image.fromarray(sheet).save(out)
