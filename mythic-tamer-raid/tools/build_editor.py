@@ -11,6 +11,13 @@ data = {
     'hair': [uri(px / f'hair_{i:02d}.png') for i in range(1, 11)],
     'face': [uri(px / f'face_{i:02d}.png') for i in range(1, 11)],
 }
+adj = json.loads((root / 'assets' / 'adjust.json').read_text(encoding='utf-8'))
+init_st = {t: [{'x': o['x'], 'y': o['y'], 's': o['s']} for o in adj[t]] for t in ('hair', 'face')}
+init_ed = {}
+for k, rel in (adj.get('edits') or {}).items():  # 例 hair_01 → hair0
+    t, n = k.split('_')
+    init_ed[f'{t}{int(n) - 1}'] = uri(root / rel)
+data['init'] = {'st': init_st, 'ed': init_ed}
 tpl = (root / 'tools' / 'editor_template.html').read_text(encoding='utf-8')
 (root / 'editor' / 'index.html').write_text(tpl.replace('/*__DATA__*/null', json.dumps(data)), encoding='utf-8')
 print('ok', (root / 'editor' / 'index.html').stat().st_size)
