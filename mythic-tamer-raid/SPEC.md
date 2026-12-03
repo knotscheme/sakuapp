@@ -868,6 +868,8 @@ isolated on solid flat magenta background #FF00FF, no ground shadow, no text
 
 - ボス・モンスターは共通プロンプトの `chibi fantasy RPG character` を `chibi fantasy RPG monster` に、ボスは `64x64` を `128x128` に置き換える（ボスはやや描き込みを増やしてよい）。
 - 色違い（Shiny）は `pixelize.py` のパレットスワップで生成（追加生成しない）。
+- **ボス5体の絵（2026-12-03 差し替え）**：ちびキャラの指定ではボス感が出ないため、ボスだけ「迫力のあるカートゥーン調（約4頭身・威圧するポーズ・太い輪郭・ベタ塗り）」で1体ずつ生成し、`tools/pixelize_monsters.py --canvas 128` で128×128のドット絵にした（元絵は `assets/raw/boss_*.jpg`、ドット絵は `assets/pixel/mon/`）。体に紫が多いバハムートは背景を緑（#00FF00）にして切り抜く。プロンプトは「single character sprite of a boss monster for a 2D game … only one creature … plain solid flat magenta background … Absolutely no scenery, no other characters, no game UI, no text」のように、背景・UI・ほかのキャラが入らない指定を必ず入れる。
+- 敵として出るボスは1.5倍の大きさで表示する（図鑑・編成では等倍）。
 
 ### カテゴリC：アイテム・UI・背景
 

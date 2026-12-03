@@ -189,11 +189,15 @@ local function newActor(key: string, kind: string, opts)
 	else
 		Sprite.apply(img, "Mon/" .. opts.k, false, opts.shiny)
 		dw, dh = monSize(opts.k)
+		-- 敵のボスは1.5倍で出して迫力を出す（試作と同じ）
+		if kind == "enemy" and Monsters[opts.k] and Monsters[opts.k].boss then
+			dw, dh = dw * 1.5, dh * 1.5
+		end
 		ay = 0.97
 	end
 	img.Size = UDim2.fromOffset(dw, dh)
 	img.AnchorPoint = Vector2.new(0.5, ay)
-	shadow.Size = UDim2.fromOffset(math.min(dw * 0.5, 60), math.max(5, math.min(dw * 0.5, 60) * 0.3))
+	shadow.Size = UDim2.fromOffset(math.min(dw * 0.5, 96), math.max(5, math.min(dw * 0.5, 96) * 0.3))
 	shadow.ZIndex = 1
 	local a = { key = key, root = root, img = img, x = opts.x, y = opts.y, tx = opts.x, ty = opts.y, flip = false, kind = kind, seen = true, moving = 0, opts = opts, dh = dh * ay }
 	local top = -(dh * ay) - 4
