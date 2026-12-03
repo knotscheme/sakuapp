@@ -21,6 +21,14 @@ corner = np.median(np.concatenate([im[:8, :8].reshape(-1, 3), im[:8, -8:].reshap
 bgdist = np.abs(im - corner).sum(2)
 CHROMA = corner.max() - corner.min() > 100  # マゼンタ・緑などの色背景（白背景ではない）
 fg = bgdist > 45
+if CHROMA and corner[1] < 100 and corner[0] > 150 and corner[2] > 150:
+    # マゼンタ背景：輪郭線とマゼンタが混ざった画素（緑がほぼ0で赤≒青）は背景として扱う。
+    # 紫の体（緑が少し入る）は残る
+    R_, G_, B_ = im[..., 0], im[..., 1], im[..., 2]
+    CONTAM = (G_ < .22 * np.minimum(R_, B_)) & (np.abs(R_ - B_) < .25 * np.maximum(R_, B_)) & (np.maximum(R_, B_) > 40)
+else:
+    CONTAM = np.zeros((H, W), bool)
+fg &= ~CONTAM
 lab, n = ndimage.label(ndimage.binary_closing(fg, iterations=1))
 objs = ndimage.find_objects(lab)
 sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
@@ -37,6 +45,8 @@ for i in range(n):
     k = int(np.argmin([abs(cx - c) for c in centers]))
     masks[k] |= lab == i + 1
 # 輪郭線の内側を埋めるのは「体の本体」だけ。飾り（炎・芽など）と耳で囲まれたすき間は背景のまま抜く
+L = im.sum(2)
+scale_guess = max((objs[i][0].stop - objs[i][0].start) for i in big) / 54
 lab0, n0 = ndimage.label(fg)
 sz0 = ndimage.sum(np.ones_like(lab0), lab0, range(1, n0 + 1))
 filled = []
@@ -51,12 +61,15 @@ for m in masks:
     bys = np.where(body.any(1))[0]
     top_lim = bys.min() + (bys.max() - bys.min()) * .4
     whiteish = (bgdist[body] < 30).mean() > .25
+    depth = ndimage.distance_transform_edt(ndimage.binary_fill_holes(m | body))
     gh, ng = ndimage.label(body & ~core)
     for gi, gs in enumerate(ndimage.find_objects(gh)):
         gm = gh[gs] == gi + 1
         area = gm.sum()
         cy = gs[0].start + np.where(gm)[0].mean()
-        if (CHROMA and (bgdist[gs][gm] < 90).mean() > .6) or (not whiteish and cy < top_lim and 120 < area < 6000 and (bgdist[gs][gm] < 30).mean() > .85):
+        bgl = (bgdist[gs][gm] < 90) | CONTAM[gs][gm]
+        deep_gap = depth[gs][gm].min() > scale_guess * 9  # 体の奥（胸の宝石など）は背景ではない
+        if (CHROMA and ((bgl.mean() > .35 and not deep_gap) or (bgdist[gs][gm] < 50).mean() > .5)) or (not whiteish and cy < top_lim and 120 < area < 6000 and (bgdist[gs][gm] < 30).mean() > .85):
             body[gs] &= ~gm
     rest = m & ~body
     # 飾りの中の小さな穴（ハイライト等）だけは埋める
@@ -66,7 +79,10 @@ for m in masks:
         hm = holes[hs] == hi_ + 1
         if hm.sum() < 150:
             small[hs] |= hm
-    filled.append(body | rest | small)
+    f_ = body | rest | small
+    if CHROMA:  # 背景色の画素（細いすき間に残ったもの）は、どこにあっても体に含めない
+        f_ &= ~((((bgdist < 90) | CONTAM) & (depth <= scale_guess * 9)) | (bgdist < 50))
+    filled.append(f_)
 masks = filled
 boxes = [ndimage.find_objects(m.astype(int))[0] for m in masks]
 TARGET = 54
@@ -102,19 +118,68 @@ def unify_outline(c, blend=None):
             if not kill.any():
                 break
             c[kill] = 0
-    for _ in range(2):  # 元の線（外周の暗い画素）を最大2pxまで外す
+    if CHROMA and CONTAM.any():  # 外周で、すぐ内側の画素よりマゼンタ寄りの画素（にじみ）を外す
+        for _ in range(3):
+            m = c[..., 3] > 0
+            ring = m & ~ndimage.binary_erosion(m)
+            inner = m & ~ring
+            if not inner.any():
+                break
+            rgb = c[..., :3].astype(int)
+            ex = np.minimum(rgb[..., 0], rgb[..., 2]) - rgb[..., 1]
+            ix = ndimage.distance_transform_edt(~inner, return_distances=False, return_indices=True)
+            kill = ring & (ex > 35) & (ex > ex[ix[0], ix[1]] + 30)
+            if not kill.any():
+                break
+            c[kill] = 0
+    def ring_info(c):
         m = c[..., 3] > 0
         ring = m & ~ndimage.binary_erosion(m)
-        dark = ring & (c[..., :3].astype(int).sum(2) < 230)
+        rgb = c[..., :3].astype(int)
+        lum = rgb.sum(2)
+        ex = np.minimum(rgb[..., 0], rgb[..., 2]) - rgb[..., 1]
+        inner = ndimage.binary_erosion(m, iterations=2)  # 2px内側＝線ではなく体の色
+        if not inner.any():
+            inner = ndimage.binary_erosion(m)
+        if inner.any():
+            ix = ndimage.distance_transform_edt(~inner, return_distances=False, return_indices=True)
+            return ring, lum, ex, lum[ix[0], ix[1]], ex[ix[0], ix[1]]
+        return ring, lum, ex, lum, ex
+
+    for _ in range(2):  # 元の線（外周の暗い画素）を最大2pxまで外す
+        ring, lum, ex, ilum, iex = ring_info(c)
+        dark = ring & ((lum < 120) | ((lum < 230) & (lum < ilum * .8)) | ((lum < 400) & (lum < ilum * .65)))
         if dark.sum() < ring.sum() * .25:
             break
         c[dark] = 0
+    # 仕上げ：外周に残った、体の色より暗い画素・マゼンタ寄りの画素（線やにじみの残り）を外す
+    for _ in range(2):
+        ring, lum, ex, ilum, iex = ring_info(c)
+        m = c[..., 3] > 0  # 太い部分の縁だけが対象（細い耳・しっぽは削らない）
+        thick = ndimage.binary_dilation(ndimage.binary_erosion(m, iterations=2), iterations=3)
+        kill = ring & thick & (((lum < 400) & (lum < ilum * .65)) | (CHROMA and CONTAM.any()) & (ex > 22) & (ex > iex + 20))
+        if not kill.any():
+            break
+        c[kill] = 0
     m = c[..., 3] > 0
     # まわりに何もない孤立した1画素だけ取り除く（細い茎などは残す）
     nb = ndimage.convolve(m.astype(int), np.ones((3, 3), int), mode='constant') - m
     m &= nb > 0
+    # 体から離れて浮いている小さな粒（きらめき等の残り）も取り除く
+    lb, nl = ndimage.label(m, structure=np.ones((3, 3), int))
+    if nl > 1:
+        sz = ndimage.sum(m, lb, range(1, nl + 1))
+        for li in range(nl):
+            if sz[li] < 12 and sz[li] < sz.max():
+                m[lb == li + 1] = False
     c[~m] = 0
+    # 体の内側にできた、ごく小さなすき間（角と頭の間など）は線の色で埋める。ぽつんと穴が開いて見えないように
     edge = ndimage.binary_dilation(m) & ~m  # 上下左右＋斜めの外側1px
+    hl, nh = ndimage.label(ndimage.binary_fill_holes(m | edge) & ~(m | edge))
+    for hi_ in range(1, nh + 1):
+        hm = hl == hi_
+        if hm.sum() <= 10:
+            edge |= hm
     idx = ndimage.distance_transform_edt(~m, return_distances=False, return_indices=True)
     near = c[idx[0], idx[1], :3].astype(float)
     col = (OUT_RGB * .8 + near * .2).round().astype(np.uint8)
@@ -127,17 +192,25 @@ for k, (mid, m, b) in enumerate(zip(ids, masks, boxes)):
     y0, x0, h, w = b[0].start, b[1].start, b[0].stop - b[0].start, b[1].stop - b[1].start
     ph, pw = int(h / scale) + 1, int(w / scale) + 1
     patch = np.zeros((ph, pw, 4), np.uint8)
+    dep = ndimage.distance_transform_edt(ndimage.binary_fill_holes(m))
+    # 細い部分（しっぽ・脚・角など、縮小すると消えてしまう線）
+    r_ = max(1, int(round(scale * .6)))
+    thin = m & ~ndimage.binary_opening(m, structure=np.ones((2 * r_ + 1, 2 * r_ + 1), bool))
     blend = np.zeros((ph, pw), bool)  # 背景と混ざった縁のブロック
     for yy in range(ph):
         for xx in range(pw):
             ya, yb = int(y0 + yy * scale), int(y0 + (yy + 1) * scale)
             xa, xb = int(x0 + xx * scale), int(x0 + (xx + 1) * scale)
             mm = m[ya:yb, xa:xb]
-            if mm.size == 0 or mm.mean() < .45:
+            if mm.size == 0:
+                continue
+            if mm.mean() < .45 and not (mm.mean() >= .15 and thin[ya:yb, xa:xb].sum() >= scale * .8):
                 continue
             c = im[ya:yb, xa:xb][mm]
             if CHROMA:  # 背景色に近い画素（にじみ）は使わない
                 keep = np.abs(c - corner).sum(1) > 110
+                if dep[ya:yb, xa:xb].min() > scale * 9:  # 体の奥の紫の光はそのまま使う
+                    keep = np.abs(c - corner).sum(1) > 50
                 if keep.mean() < .4:
                     continue
                 c = c[keep]
@@ -161,6 +234,16 @@ for k, (mid, m, b) in enumerate(zip(ids, masks, boxes)):
             if 0 <= Y < 64 and 0 <= X < 64 and patch[yy, xx, 3]:
                 canvas[Y, X] = patch[yy, xx]
                 cblend[Y, X] = blend[yy, xx]
+    if CHROMA:  # 64pxにしてから残ったマゼンタ混じりの画素は、まわりの色で塗りなおす
+        rgb = canvas[..., :3].astype(int)
+        R_, G_, B_ = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+        bad = (canvas[..., 3] > 0) & (G_ < .3 * np.minimum(R_, B_)) & (np.abs(R_ - B_) < .3 * np.maximum(R_, B_)) & (np.maximum(R_, B_) > 40)
+        # 外側の近くだけ（体の奥の紫の光は残す）。奥でも、ほぼ純粋なマゼンタは直す
+        bad &= ndimage.binary_dilation(canvas[..., 3] == 0, iterations=2) | (G_ < .2 * np.minimum(R_, B_))
+        if CONTAM.any() and bad.any():
+            good = (canvas[..., 3] > 0) & ~bad
+            idx = ndimage.distance_transform_edt(~good, return_distances=False, return_indices=True)
+            canvas[bad] = canvas[idx[0], idx[1]][bad]
     canvas = unify_outline(canvas, cblend)
     Image.fromarray(canvas).save(f'{out}/{mid}.png')
 print('scale', round(scale, 2), 'saved', ids)
