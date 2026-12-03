@@ -1,0 +1,577 @@
+-- バトルの演出（試作の dmgNum・fxImpact・fxBlast・fxBeam・fxCharge・skillName・cutIn を移したもの）
+-- 位置はワールドのピクセル（Map の中）。試作の CSS ピクセルは U=1.5 で割ってワールドに直す
+-- 動きは試作と同じく「コマ送り（steps）」にして、ドット絵らしく見せる
+local Sprite = require(script.Parent.Sprite)
+local UI = require(script.Parent.UI)
+
+local Fx = {}
+
+local U = 1.5
+local FXC = {
+	Fire = { "#fff8c0", "#ffd84a", "#ff9a2a", "#ff5a2a", "#c8281a", "#5a1008" },
+	Water = { "#ffffff", "#c8f0ff", "#7ad0ff", "#3da5ff", "#1a6ad8", "#0a2a60" },
+	Grass = { "#f0ffd0", "#b8f070", "#7ad84a", "#4aa83a", "#2a7a2a", "#0e3010" },
+	Light = { "#ffffff", "#fffbd0", "#fff070", "#ffd84a", "#e8a820", "#5a3a08" },
+	Dark = { "#f0e0ff", "#c89aff", "#a65cff", "#6a2ac8", "#3a1470", "#12061e" },
+}
+local C3 = {}
+for k, v in FXC do
+	C3[k] = {}
+	for i, h in v do
+		C3[k][i] = Color3.fromHex(h)
+	end
+end
+Fx.C = C3
+-- 数字の見た目（試作の DST の P＝1ドットの大きさ）
+local DP = { n = 3, crit = 4, big = 5, heal = 3, hurt = 3 }
+-- 奥義のカットインの長さ（秒）
+local CI_DUR = { Common = 1.4, Rare = 1.4, Epic = 1.5, Legendary = 1.75, Mythic = 1.95, Ultra = 2.4 }
+local RORD = { Common = 0, Rare = 1, Epic = 2, Legendary = 3, Mythic = 4, Ultra = 5 }
+
+local layer: Frame = nil -- ワールドの上（Map の中）
+local screen: Frame = nil -- 画面全体
+local anims = {}
+
+function Fx.init(worldLayer: Frame, screenLayer: Frame)
+	layer = worldLayer
+	screen = screenLayer
+end
+
+-- t 秒ごとに fn(経過秒) を呼ぶ。dur を過ぎたら obj を消す
+local function run(dur: number, obj: Instance?, fn: (number) -> ())
+	table.insert(anims, { t = 0, dur = dur, obj = obj, fn = fn })
+end
+
+function Fx.update(dt: number)
+	for i = #anims, 1, -1 do
+		local a = anims[i]
+		a.t += dt
+		local ok = pcall(a.fn, math.min(a.t, a.dur))
+		if not ok or a.t >= a.dur then
+			if a.obj then
+				a.obj:Destroy()
+			end
+			table.remove(anims, i)
+		end
+	end
+end
+
+function Fx.clear()
+	for _, a in anims do
+		if a.obj then
+			a.obj:Destroy()
+		end
+	end
+	anims = {}
+end
+
+-- コマ送り：0..1 を n 段に
+local function steps(p: number, n: number): number
+	return math.min(1, math.floor(p * n + 1e-6) / n)
+end
+-- キーフレーム：{ {位置, 値}, ... } を直線でつなぐ
+local function kf(p: number, k): number
+	if p <= k[1][1] then
+		return k[1][2]
+	end
+	for i = 2, #k do
+		if p <= k[i][1] then
+			local a, b = k[i - 1], k[i]
+			local f = if b[1] > a[1] then (p - a[1]) / (b[1] - a[1]) else 1
+			return a[2] + (b[2] - a[2]) * f
+		end
+	end
+	return k[#k][2]
+end
+Fx.kf = kf
+
+local function img(name: string, parent: Instance, w: number, h: number, z: number?): ImageLabel
+	local l = Sprite.new(name)
+	l.AnchorPoint = Vector2.new(0.5, 0.5)
+	l.Size = UDim2.fromOffset(w, h)
+	l.ZIndex = z or 6
+	l.Parent = parent
+	return l
+end
+
+local function scaleOf(o: Instance): UIScale
+	local s = Instance.new("UIScale")
+	s.Parent = o
+	return s
+end
+
+--------------------------------------------------------------------------------
+-- ダメージの数字（メイプルストーリー風）：1けたずつ上から落ちてきて、少し止まってから上へ消える
+local live = {}
+function Fx.dmg(x: number, y: number, val: number, st: string?)
+	st = st or "n"
+	local P = DP[st] or 3
+	local txt = (if st == "heal" then "+" else "") .. tostring(math.max(0, math.floor(val + 0.5)))
+	local n = #txt
+	local step, gw, gh = 7 * P / U, 9 * P / U, 11 * P / U
+	local W, H = (n * 7 * P + 2 * P) / U, gh
+	-- 同じ相手に出ている数字の分だけ上に積む
+	local lvl = 0
+	local tnow = os.clock()
+	for i = #live, 1, -1 do
+		local d = live[i]
+		if tnow - d.t > 0.62 then
+			table.remove(live, i)
+		elseif math.abs(d.x - x) < 24 and math.abs(d.y - y) < 24 then
+			lvl += 1
+		end
+	end
+	table.insert(live, { x = x, y = y, t = tnow })
+	local cy = y - H / 2 - lvl * (H - P / U)
+	local box = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x, cy), Size = UDim2.fromOffset(W, H), ZIndex = 8, Parent = layer })
+	local bs = scaleOf(box)
+	local glyphs = {}
+	for i = 1, n do
+		local ch = txt:sub(i, i)
+		local g = img("Fx/dg_" .. st .. "_" .. (if ch == "+" then "plus" else ch), box, gw, gh, 10)
+		g.Position = UDim2.fromOffset((i - 1) * step + gw / 2, gh / 2)
+		g.ImageTransparency = 1
+		glyphs[i] = { g = g, s = scaleOf(g) }
+	end
+	local special = st == "crit" or st == "big"
+	local star, ss, lab
+	if special then
+		local r = if st == "big" then math.min(90, math.max(W * U * 0.42, 56)) else math.min(70, math.max(W * U * 0.42, 36))
+		local sz = (r * 2 + 4) / U
+		star = img("Fx/star_" .. st, box, sz, sz, 9)
+		star.Position = UDim2.fromScale(0.5, 0.5)
+		ss = scaleOf(star)
+		lab = UI.text({ Text = if st == "big" then "奥義!!" else "CRITICAL!", TextSize = if st == "big" then 11 else 9, TextColor3 = if st == "big" then Color3.fromHex("#ffe066") else Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, -1), Size = UDim2.fromOffset(80, 12), ZIndex = 11, Parent = box })
+		local ls = lab:FindFirstChildOfClass("UIStroke")
+		if ls then
+			ls.Color = if st == "big" then Color3.fromHex("#1a0a28") else Color3.fromHex("#a8102e")
+			ls.Thickness = 2
+		end
+	end
+	local hold = if st == "big" then 0.9 elseif st == "crit" then 0.62 else 0.43
+	local dur = hold + 0.38 + n * 0.038
+	local rise = (if st == "n" then 26 else 34) / U
+	local sdur = if st == "big" then 0.9 else 0.62
+	run(dur, box, function(t)
+		local p = steps(t / dur, 14)
+		local hp = hold / dur
+		bs.Scale = if special then kf(p, { { 0, 1.5 }, { 0.12, 1 } }) else 1
+		local fade = if p > hp then (p - hp) / (1 - hp) else 0
+		box.Position = UDim2.fromOffset(x, cy - rise * fade)
+		for i, g in glyphs do
+			local q = steps(math.clamp((t - (i - 1) * 0.038) / 0.15, 0, 1), 5)
+			local started = t >= (i - 1) * 0.038
+			g.s.Scale = kf(q, { { 0, 1.7 }, { 0.6, 0.9 }, { 1, 1 } })
+			g.g.Position = UDim2.fromOffset((i - 1) * step + gw / 2, gh / 2 - kf(q, { { 0, 4 * P / U }, { 0.6, 0 } }))
+			g.g.ImageTransparency = if not started then 1 else math.max(kf(q, { { 0, 1 }, { 0.6, 0 } }), fade)
+		end
+		if star then
+			local q = steps(math.min(t / sdur, 1), 10)
+			ss.Scale = kf(q, { { 0, 0.2 }, { 0.25, 1.15 }, { 0.6, 1 }, { 1, 1.3 } })
+			star.Rotation = kf(q, { { 0, 0 }, { 0.25, 20 }, { 0.6, 30 }, { 1, 45 } })
+			star.ImageTransparency = kf(q, { { 0, 0 }, { 0.25, 0 }, { 0.6, 0.1 }, { 1, 1 } })
+			lab.TextTransparency = fade
+			local ls = lab:FindFirstChildOfClass("UIStroke")
+			if ls then
+				ls.Transparency = fade
+			end
+		end
+	end)
+end
+
+--------------------------------------------------------------------------------
+-- 輪（地面に広がる楕円）
+function Fx.ring(x: number, y: number, r: number, col: Color3, th: number?)
+	local c = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(r * 2, r * 1.3), ZIndex = 5, Parent = layer })
+	UI.corner(c, 999)
+	local st = UI.stroke(c, col, th or 3, 0)
+	local s = scaleOf(c)
+	run(0.5, c, function(t)
+		local p = steps(t / 0.5, 10)
+		s.Scale = 0.1 + 0.9 * p
+		st.Transparency = p
+	end)
+end
+
+-- 属性の形の粒が飛び散る（炎・しずく・葉・きらめき・けむり）
+function Fx.parts(x: number, y: number, el: string?, n: number?, pw: number?, up: number?)
+	n = n or 10
+	pw = pw or 60
+	up = up or 0
+	local hasEl = el and C3[el]
+	for i = 1, n :: number do
+		local sz = if i % 3 == 0 then 7 * 1.4 else 7
+		local o: GuiObject
+		if hasEl then
+			o = img("Fx/pt_" .. el, layer, sz, sz, 7)
+		else
+			local s = 2 + math.random(0, 2)
+			o = UI.frame({ BackgroundColor3 = if i % 2 == 0 then Color3.new(1, 1, 1) else Color3.fromHex("#ffe680"), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(s, s), ZIndex = 7, Parent = layer })
+		end
+		o.Position = UDim2.fromOffset(x, y)
+		local sc = scaleOf(o)
+		local a = math.random() * math.pi * 2
+		local r = (0.4 + math.random()) * pw
+		local dx, dy = math.cos(a) * r, math.sin(a) * r * 0.7 - up
+		local fall = if el == "Fire" or el == "Light" then -12 else 14
+		local rot = (math.random() * 2 - 1) * 360
+		local dur = 0.45 + math.random() * 0.35
+		run(dur, o, function(t)
+			local p = steps(t / dur, 9)
+			local m = math.min(p / 0.7, 1)
+			local f = if p > 0.7 then (p - 0.7) / 0.3 else 0
+			o.Position = UDim2.fromOffset(math.floor(x + dx * m), math.floor(y + dy * m + fall * f))
+			sc.Scale = kf(p, { { 0, 1 }, { 0.7, 0.6 }, { 1, 0.3 } })
+			o.Rotation = rot * kf(p, { { 0, 0 }, { 0.7, 1 }, { 1, 1.3 } })
+			local tr = kf(p, { { 0, 0 }, { 0.7, 0.1 }, { 1, 1 } })
+			if o:IsA("ImageLabel") then
+				o.ImageTransparency = tr
+			else
+				o.BackgroundTransparency = tr
+			end
+		end)
+	end
+end
+
+-- 当たったときの光（属性の色の十字の閃光）
+function Fx.flash(x: number, y: number, el: string?, r: number?)
+	r = r or 18
+	local o = img("Fx/fl_" .. (if el and C3[el] then el else "Light"), layer, r * 2, r * 2, 7)
+	o.Position = UDim2.fromOffset(x, y)
+	local s = scaleOf(o)
+	run(0.28, o, function(t)
+		local p = steps(t / 0.28, 6)
+		s.Scale = kf(p, { { 0, 0.3 }, { 0.35, 1 }, { 1, 1.25 } })
+		o.Rotation = kf(p, { { 0, 0 }, { 0.35, 20 }, { 1, 30 } })
+		o.ImageTransparency = kf(p, { { 0, 0 }, { 0.35, 0 }, { 1, 1 } })
+	end)
+end
+
+function Fx.impact(x: number, y: number, el: string?, big: boolean?)
+	Fx.flash(x, y, el, if big then 26 else 14)
+	Fx.parts(x, y, el, if big then 12 else 4, if big then 70 else 34, if big then 20 else 8)
+end
+
+-- 爆発（範囲の技）
+function Fx.blast(x: number, y: number, el: string?, r: number)
+	local C = C3[el or ""] or C3.Light
+	Fx.ring(x, y, r * 0.6, C[1])
+	task.delay(0.09, function()
+		Fx.ring(x, y, r, C[3])
+	end)
+	Fx.flash(x, y, el, r * 0.55)
+	Fx.parts(x, y, el, 18, r * 1.1, 24)
+end
+
+-- ビーム（直線の技）
+function Fx.beam(x: number, y: number, dx: number, dy: number, len: number, el: string?)
+	local C = C3[el or ""] or C3.Light
+	local b = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x + dx * len / 2, y + dy * len / 2), Size = UDim2.fromOffset(len, 2), Rotation = math.deg(math.atan2(dy, dx)), ZIndex = 6, Parent = layer })
+	local g = Instance.new("UIGradient")
+	g.Rotation = 90
+	g.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, C[5]),
+		ColorSequenceKeypoint.new(0.25, C[3]),
+		ColorSequenceKeypoint.new(0.45, C[1]),
+		ColorSequenceKeypoint.new(0.5, Color3.new(1, 1, 1)),
+		ColorSequenceKeypoint.new(0.55, C[1]),
+		ColorSequenceKeypoint.new(0.75, C[3]),
+		ColorSequenceKeypoint.new(1, C[5]),
+	})
+	g.Parent = b
+	run(0.42, b, function(t)
+		local p = steps(t / 0.42, 7)
+		b.Size = UDim2.fromOffset(len, kf(p, { { 0, 1.5 }, { 0.25, 14 }, { 0.6, 10 }, { 1, 0 } }))
+		b.BackgroundTransparency = kf(p, { { 0, 0 }, { 0.6, 0 }, { 1, 1 } })
+	end)
+	for i = 1, 8 do
+		task.delay(i * 0.025, function()
+			Fx.parts(x + dx * i * 36, y + dy * i * 36, el, 2, 22, 6)
+		end)
+	end
+end
+
+-- 力をためる：足元から属性の粒が立ちのぼり、モンスターが光る
+function Fx.charge(x: number, y: number, el: string?, target: ImageLabel?)
+	local C = C3[el or ""] or C3.Light
+	Fx.ring(x, y - 4, 30, C[3])
+	task.delay(0.09, function()
+		Fx.ring(x, y - 4, 18, C[1])
+	end)
+	for i = 0, 7 do
+		local a = i / 8 * math.pi * 2
+		task.delay(i * 0.02, function()
+			local o = img("Fx/pt_" .. (if C3[el or ""] then el else "Light"), layer, 7, 7, 7)
+			local px, py = x + math.cos(a) * 22, y - 4 + math.sin(a) * 8
+			o.Position = UDim2.fromOffset(px, py)
+			run(0.42, o, function(t)
+				local p = steps(t / 0.42, 7)
+				o.Position = UDim2.fromOffset(px, py - 36 * p)
+				o.ImageTransparency = p
+			end)
+		end)
+	end
+	-- 光る：同じ絵を白っぽく重ねて点滅させる
+	if target and target.Parent then
+		local gl = target:Clone()
+		for _, ch in gl:GetChildren() do
+			ch:Destroy()
+		end
+		gl.Position = UDim2.fromScale(0.5, 0.5)
+		gl.AnchorPoint = Vector2.new(0.5, 0.5)
+		gl.Size = UDim2.fromScale(1, 1)
+		gl.ImageColor3 = C[2]
+		gl.ImageTransparency = 1
+		gl.ZIndex = target.ZIndex + 1
+		gl.Parent = target
+		run(0.36, gl, function(t)
+			local p = steps(t / 0.36, 6)
+			gl.ImageTransparency = kf(p, { { 0, 1 }, { 0.4, 0.35 }, { 1, 1 } })
+		end)
+	end
+end
+
+-- 技の名前：属性の色の「技」の札＋ふちの太い文字。横から滑り込む
+function Fx.skillName(x: number, y: number, name: string, el: string?, kind: string?)
+	local C = C3[el or ""] or C3.Light
+	local box = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(0, 15), AutomaticSize = Enum.AutomaticSize.X, ZIndex = 12, Parent = layer })
+	UI.hlist(box, 0)
+	local tag = UI.text({ Text = kind or "技", TextSize = 9, TextColor3 = C[6], Size = UDim2.fromOffset(0, 13), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 0, BackgroundColor3 = Color3.new(1, 1, 1), LayoutOrder = 1, ZIndex = 13, Parent = box })
+	UI.grad(tag, C[2], C[4], 90)
+	UI.pad(tag, 4, 0)
+	-- UIStroke は1つしか効かないので、文字のふちを枠に変えて使う
+	local tst = tag:FindFirstChildOfClass("UIStroke") or UI.stroke(tag)
+	tst.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	tst.Color = C[6]
+	tst.Thickness = 1.5
+	tst.Transparency = 0
+	-- 名前の後ろの帯（右へ行くほど透ける）。UIGradient は文字にもかかるので、帯は別の枠にする
+	local nb = UI.frame({ BackgroundColor3 = C[6], Size = UDim2.fromOffset(0, 15), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 2, ZIndex = 12, Parent = box })
+	local ng = Instance.new("UIGradient")
+	ng.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.7, 0.15), NumberSequenceKeypoint.new(1, 1) })
+	ng.Parent = nb
+	local nm = UI.text({ Text = name, TextSize = 12, TextColor3 = Color3.new(1, 1, 1), Size = UDim2.fromOffset(0, 15), AutomaticSize = Enum.AutomaticSize.X, ZIndex = 13, Parent = nb })
+	UI.pad(nm, 8, 0, 14, 0)
+	local ns = nm:FindFirstChildOfClass("UIStroke")
+	if ns then
+		ns.Color = C[6]
+		ns.Thickness = 1.5
+	end
+	local parts = { { tag, "TextTransparency", 0 }, { tag, "BackgroundTransparency", 0 }, { tst, "Transparency", 0 }, { nm, "TextTransparency", 0 }, { nb, "BackgroundTransparency", 0 } }
+	if ns then
+		table.insert(parts, { ns, "Transparency", 0 })
+	end
+	run(1.2, box, function(t)
+		local p = steps(t / 1.2, 16)
+		local ox = kf(p, { { 0, -22 }, { 0.15, 1 }, { 0.75, 0 } })
+		local oy = kf(p, { { 0, 0 }, { 0.75, 0 }, { 1, -11 } })
+		box.Position = UDim2.fromOffset(x + ox, y + oy)
+		local a = kf(p, { { 0, 1 }, { 0.15, 0 }, { 0.75, 0 }, { 1, 1 } })
+		for _, q in parts do
+			q[1][q[2]] = math.max(q[3], a)
+		end
+	end)
+end
+
+--------------------------------------------------------------------------------
+-- 奥義のカットイン（自分のモンスターのとき）。画面の 960×540 の枠に試作と同じ位置で組む
+-- o = { rar, el, tag, sub, name, mon, shiny }
+function Fx.cutIn(o)
+	local rk = o.rar or "Common"
+	local ti = RORD[rk] or 0
+	local dur = CI_DUR[rk] or 1.4
+	local C = C3[o.el or ""] or C3.Light
+	local ultra = rk == "Ultra"
+	local root = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 50, Parent = screen })
+	local dim = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 50, Parent = root })
+	-- 960×540 の枠（画面の高さに合わせて拡大）
+	local stage = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(960, 540), ZIndex = 51, Parent = root })
+	local sc = scaleOf(stage)
+	local function fit()
+		sc.Scale = root.AbsoluteSize.Y / 540
+	end
+	fit()
+	-- 光の筋（中心から回る）
+	local rays = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(326, 270), Size = UDim2.fromOffset(10, 10), ZIndex = 51, Parent = stage })
+	local rs = scaleOf(rays)
+	local rayBars = {}
+	for i = 0, 11 do
+		local col = if ultra then (if i % 2 == 0 then Color3.fromHex("#ff3a3a") else Color3.fromHex("#ffd84a")) else (if i % 2 == 0 then C[3] else C[1])
+		local bar = UI.frame({ BackgroundColor3 = col, BackgroundTransparency = 0.35, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(1100, if i % 2 == 0 then 34 else 10), Rotation = i * 15, ZIndex = 51, Parent = rays })
+		local g = Instance.new("UIGradient")
+		g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.4, 0.2), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(0.6, 0.2), NumberSequenceKeypoint.new(1, 1) })
+		g.Parent = bar
+		rayBars[i + 1] = bar
+	end
+	-- 帯
+	local bandCol = if ultra then { Color3.fromHex("#1a0004"), Color3.fromHex("#6a0a14") } else { C[6], C[4]:Lerp(Color3.new(0, 0, 0), 0.2) }
+	local edge = if ti >= 3 then Color3.fromHex("#ffd84a") else C[1]
+	local band = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(480, 270), Size = UDim2.fromOffset(2400, 240), Rotation = -7, ZIndex = 52, Parent = stage })
+	local bg = Instance.new("UIGradient")
+	bg.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, bandCol[1]), ColorSequenceKeypoint.new(0.5, bandCol[2]), ColorSequenceKeypoint.new(1, bandCol[1]) })
+	bg.Parent = band
+	for _, yy in { 0, 1 } do
+		UI.frame({ BackgroundColor3 = edge, AnchorPoint = Vector2.new(0, yy), Position = UDim2.fromScale(0, yy), Size = UDim2.new(1, 0, 0, 6), ZIndex = 53, Parent = band })
+	end
+	-- 流れる線
+	local lines = {}
+	for i = 1, 14 do
+		local ln = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = if i % 2 == 0 then 0.8 else 0.9, Size = UDim2.fromOffset(if i % 3 == 0 then 4 else 2, 240), ZIndex = 53, Parent = band })
+		lines[i] = { f = ln, x = i * 171 % 2400 }
+	end
+	local acc1 = UI.frame({ BackgroundColor3 = if ti >= 3 then edge else C[3], AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(480, 140), Size = UDim2.fromOffset(2400, 10), Rotation = -7, ZIndex = 52, Parent = stage })
+	local acc2 = acc1:Clone()
+	acc2.Position = UDim2.fromOffset(480, 400)
+	acc2.Parent = stage
+	-- キャラ（残像つき）
+	local arts = {}
+	for i = 2, 0, -1 do
+		local a = Sprite.new("Mon/" .. tostring(o.mon), false, o.shiny)
+		a.AnchorPoint = Vector2.new(0.5, 1)
+		a.Size = UDim2.fromOffset(260, 260)
+		a.ScaleType = Enum.ScaleType.Fit
+		a.Position = UDim2.fromOffset(200, 420)
+		a.ZIndex = 54
+		a.ImageTransparency = if i > 0 then 0.55 else 0
+		a.Parent = stage
+		arts[i] = a
+	end
+	-- 文字
+	local sub = UI.frame({ BackgroundTransparency = 1, Position = UDim2.fromOffset(360, 196), Size = UDim2.fromOffset(560, 28), ZIndex = 55, Parent = stage })
+	UI.hlist(sub, 8)
+	local tagL = UI.text({ Text = o.tag or "奥義", TextSize = 18, TextColor3 = C[6], BackgroundTransparency = 0, BackgroundColor3 = C[2], Size = UDim2.fromOffset(0, 26), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 1, ZIndex = 55, Parent = sub })
+	UI.noStroke(tagL)
+	UI.pad(tagL, 8, 0)
+	local subL = UI.text({ Text = o.sub or "", TextSize = 20, Size = UDim2.fromOffset(0, 26), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 2, ZIndex = 55, Parent = sub })
+	local name = o.name or ""
+	local letters = {}
+	local lx = 360
+	local fs = if ultra then 62 else 54
+	for _, cp in utf8.codes(name) do
+		local ch = utf8.char(cp)
+		local w = if cp < 128 then fs * 0.55 else fs
+		local l = UI.text({ Text = ch, TextSize = fs, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(lx + w / 2, 262), Size = UDim2.fromOffset(w + 8, fs + 8), TextTransparency = 1, ZIndex = 56, Parent = stage })
+		local ls = l:FindFirstChildOfClass("UIStroke")
+		if ls then
+			ls.Color = C[6]
+			ls.Thickness = 4
+			ls.Transparency = 1
+		end
+		table.insert(letters, { l = l, s = scaleOf(l), st = ls })
+		lx += w + 2
+	end
+	-- 判（レジェンド以上）
+	local stamp, ssc
+	if ti >= 3 then
+		stamp = UI.text({ Text = if ultra then "ULTRA RARE" elseif rk == "Mythic" then "MYTHIC" else "LEGEND", TextSize = if ultra then 34 else 28, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(914, 96), Size = UDim2.fromOffset(0, 44), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 0, BackgroundColor3 = Color3.new(1, 1, 1), Rotation = -12, TextTransparency = 1, ZIndex = 57, Parent = stage })
+		UI.pad(stamp, 16, 0)
+		UI.grad(stamp, if ultra then Color3.fromHex("#ff5a3a") else Color3.fromHex("#ffe066"), if ultra then Color3.fromHex("#a8101e") else Color3.fromHex("#e8a020"), 90)
+		local bs = stamp:FindFirstChildOfClass("UIStroke") or UI.stroke(stamp)
+		bs.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		bs.Color = if ultra then Color3.fromHex("#ffd84a") else Color3.new(1, 1, 1)
+		bs.Thickness = 4
+		ssc = scaleOf(stamp)
+		stamp.BackgroundTransparency = 1
+		bs.Transparency = 1
+	end
+	-- きらめき（エピック以上）
+	local sparks = {}
+	local nsp = ({ 0, 0, 10, 18, 26, 34 })[ti + 1] or 0
+	local spc = if rk == "Mythic" then { "#ff8a8a", "#ffe066", "#7ae06a", "#6ad0ff", "#c89aff" } elseif ultra then { "#ffd84a", "#ff5a3a", "#ffffff" } else { "#ffffff", "#ffe58a" }
+	for i = 1, nsp do
+		local s = (if ti >= 4 then 10 else 7) + math.random(0, 3) * 2
+		local f = UI.frame({ BackgroundColor3 = Color3.fromHex(spc[(i - 1) % #spc + 1]), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(math.random(0, 960), 120 + math.random(0, 300)), Size = UDim2.fromOffset(s, s), Rotation = 45, BackgroundTransparency = 1, ZIndex = 56, Parent = stage })
+		table.insert(sparks, { f = f, d = dur * 0.12 + math.random() * dur * 0.6, sc = scaleOf(f) })
+	end
+	local black = if ultra then UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), Size = UDim2.fromScale(1, 1), ZIndex = 53, Parent = root }) else nil
+	local white = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 60, Parent = root })
+	local stamped = false
+	run(dur, root, function(t)
+		fit()
+		local p = steps(t / dur, 28)
+		dim.BackgroundTransparency = 1 - 0.55 * kf(p, { { 0, 0 }, { 0.1, 1 }, { 0.85, 1 }, { 1, 0 } })
+		rs.Scale = kf(p, { { 0, 0.4 }, { 0.18, 1 }, { 0.82, 1.1 }, { 1, 1.3 } })
+		rays.Rotation = kf(p, { { 0, 0 }, { 0.18, 20 }, { 0.82, 70 }, { 1, 85 } })
+		local ra = kf(p, { { 0, 1 }, { 0.18, 0.35 }, { 0.82, 0.35 }, { 1, 1 } })
+		for i, b in rayBars do
+			b.BackgroundTransparency = ra
+			if rk == "Mythic" then
+				b.BackgroundColor3 = Color3.fromHSV((t / (dur * 0.3) + i * 0.08) % 1, 0.55, 1)
+			end
+		end
+		band.Position = UDim2.fromOffset(480 + kf(p, { { 0, -2500 }, { 0.13, 0 } }), 270)
+		band.Size = UDim2.fromOffset(2400, 240 * kf(p, { { 0, 1 }, { 0.84, 1 }, { 1, 0 } }))
+		for _, ln in lines do
+			ln.f.Position = UDim2.fromOffset((ln.x - t * 1400 / dur * 1.0) % 2400, 0)
+		end
+		acc1.Position = UDim2.fromOffset(480 + kf(p, { { 0, 2600 }, { 0.17, 0 } }), 140 + kf(p, { { 0.84, 0 }, { 1, -60 } }))
+		acc2.Position = UDim2.fromOffset(480 + kf(p, { { 0, -2600 }, { 0.2, 0 } }), 400 + kf(p, { { 0.84, 0 }, { 1, 60 } }))
+		acc1.BackgroundTransparency = kf(p, { { 0.84, 0 }, { 1, 1 } })
+		acc2.BackgroundTransparency = acc1.BackgroundTransparency
+		for i = 0, 2 do
+			local a = arts[i]
+			local ax = kf(p, { { 0, 520 + i * 60 }, { 0.16 + i * 0.03, -i * 22 }, { 0.8, -14 - i * 30 }, { 1, -40 } })
+			a.Position = UDim2.fromOffset(200 + ax, 420)
+			local base = if i > 0 then kf(p, { { 0, 0.55 }, { 0.16 + i * 0.03, 0.65 }, { 0.8, 1 } }) else kf(p, { { 0.8, 0 }, { 1, 1 } })
+			a.ImageTransparency = base
+			if ultra and i == 0 then
+				local v = kf(p, { { 0, 0 }, { 0.3, 0 }, { 0.36, 1 } })
+				a.ImageColor3 = Color3.new(v, v, v)
+			end
+		end
+		local s0, s1 = if ultra then 0.36 else 0.2, if ultra then 0.42 else 0.28
+		local sa = kf(p, { { 0, 1 }, { s0, 1 }, { s1, 0 }, { 0.84, 0 }, { 1, 1 } })
+		sub.Position = UDim2.fromOffset(360 + kf(p, { { s0, -60 }, { s1, 0 } }), 196)
+		tagL.TextTransparency = sa
+		tagL.BackgroundTransparency = sa
+		subL.TextTransparency = sa
+		local sst = subL:FindFirstChildOfClass("UIStroke")
+		if sst then
+			sst.Transparency = sa
+		end
+		local nfade = kf(p, { { 0.84, 0 }, { 1, 1 } })
+		for i, L in letters do
+			local q = steps(math.clamp((t - dur * (if ultra then 0.4 else 0.26) - (i - 1) * 0.055) / 0.16, 0, 1), 5)
+			local started = t >= dur * (if ultra then 0.4 else 0.26) + (i - 1) * 0.055
+			L.s.Scale = kf(q, { { 0, 3 }, { 0.5, 0.9 }, { 1, 1 } }) * (1 + 0.15 * nfade)
+			L.l.Rotation = kf(q, { { 0, -8 }, { 0.5, 0 } })
+			local a = if started then math.max(kf(q, { { 0, 1 }, { 0.5, 0 } }), nfade) else 1
+			L.l.TextTransparency = a
+			if L.st then
+				L.st.Transparency = a
+			end
+		end
+		if stamp then
+			local a0 = if ultra then 0.44 else 0.34
+			local a1 = if ultra then 0.5 else 0.4
+			ssc.Scale = kf(p, { { a0, 4 }, { a1, 0.9 }, { 0.84, 1 } })
+			local sa2 = kf(p, { { a0, 1 }, { a1, 0 }, { 0.84, 0 }, { 1, 1 } })
+			stamp.TextTransparency = sa2
+			stamp.BackgroundTransparency = sa2
+			local bs = stamp:FindFirstChildOfClass("UIStroke")
+			if bs then
+				bs.Transparency = sa2
+			end
+			if not stamped and p >= a1 then
+				stamped = true
+				if Fx.onShake then
+					Fx.onShake(if ultra then 12 else 6, 0.26)
+				end
+			end
+		end
+		for _, s in sparks do
+			local q = steps(math.clamp((t - s.d) / 0.42, 0, 1), 6)
+			local on = t >= s.d and q < 1
+			s.sc.Scale = kf(q, { { 0, 0 }, { 0.5, 1.2 }, { 1, 0 } })
+			s.f.Rotation = 45 + q * 90
+			s.f.BackgroundTransparency = if on then kf(q, { { 0, 1 }, { 0.5, 0 }, { 1, 1 } }) else 1
+		end
+		if black then
+			black.BackgroundTransparency = kf(p, { { 0, 0 }, { 0.3, 0 }, { 0.38, 1 } })
+		end
+		white.BackgroundTransparency = 1 - kf(p, { { 0, 0 }, { 0.02, 0.9 }, { 0.08, 0 }, { 0.8, 0 }, { 0.86, 0.85 }, { 1, 0 } })
+	end)
+	return dur
+end
+
+return Fx

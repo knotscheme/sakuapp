@@ -392,7 +392,8 @@ function Battle:ougi(m)
 		return
 	end
 	local ow = m.owner
-	self:fx("ougi", m.x, m.y, O.n, m.ek, ow.plr.UserId)
+	-- c＝「userId|モンスター|色違い」（自分のモンスターならカットインを出すため）
+	self:fx("ougi", m.x, m.y, O.n, m.ek, ow.plr.UserId .. "|" .. m.k .. "|" .. (if m.shiny then "1" else "0"))
 	local i = 0
 	for _, e in self.en do
 		if e.hp > 0 and math.abs(e.x - ow.x) < 360 and math.abs(e.y - ow.y) < 230 then

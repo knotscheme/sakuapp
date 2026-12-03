@@ -72,6 +72,8 @@ for dd in sorted(glob.glob('rbx/assets/arena/*/')):
 module('Av', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/av/*.png'))])
 # アイコン（餌・魔導書・宝箱）
 module('Icon', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/icon/*.png'))])
+# バトルの演出（ダメージの数字・星・弾・粒・閃光。tools/export_fx.js で試作から書き出す）
+module('Fx', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/fx/*.png'))])
 # 主人公・たまご
 eggs = Image.open('assets/pixel/item/eggs.png')
 names = ['white', 'silver', 'gold', 'red', 'pink', 'rainbow']

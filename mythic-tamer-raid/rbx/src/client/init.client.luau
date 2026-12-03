@@ -14,6 +14,7 @@ local Bal = require(Shared.Config.Balance)
 local Sprite = require(script.Sprite)
 local UI = require(script.UI)
 local Panels = require(script.Panels)
+local Fx = require(script.Fx)
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local R = {}
 for _, n in { "Profile", "State", "Result", "Rooms", "Notice", "Move", "Focus", "Spell", "Item", "Switch", "ReturnTown", "Act", "Room" } do
@@ -71,6 +72,16 @@ mapScale.Parent = map
 local ground = UI.frame({ Name = "Ground", BackgroundTransparency = 1, ZIndex = 1, Parent = map })
 local actorsLayer = UI.frame({ Name = "Actors", BackgroundTransparency = 1, ZIndex = 2, Parent = map })
 local fxLayer = UI.frame({ Name = "Fx", BackgroundTransparency = 1, ZIndex = 3, Parent = map })
+local cutLayer = UI.frame({ Name = "CutIn", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 30, Parent = view })
+Fx.init(fxLayer, cutLayer)
+-- 画面のゆれ（試作の shake）
+local shakeAmt, shakeT = 0, 0
+local function shake(a: number, t: number)
+	if a >= shakeAmt or shakeT <= 0 then
+		shakeAmt, shakeT = a, t
+	end
+end
+Fx.onShake = shake
 local tint = UI.frame({ Name = "Tint", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 40, Parent = view })
 local hit = Instance.new("TextButton")
 hit.Name = "Hit"
@@ -248,7 +259,9 @@ local function clearActors()
 		a.root:Destroy()
 	end
 	actors = {}
+	Fx.clear()
 	clearChildren(fxLayer)
+	clearChildren(cutLayer)
 end
 
 --------------------------------------------------------------------------------
@@ -813,12 +826,38 @@ end
 
 local projectiles = {}
 local function shot(x: number, y: number, eid: number, el: string?, big: number?)
-	local col = ELC[el or ""] or Color3.new(1, 1, 1)
-	local sz = if big == 1 then 12 else 7
-	local p = UI.frame({ BackgroundColor3 = col, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(sz, sz), ZIndex = 6, Parent = fxLayer })
-	UI.corner(p, 999)
-	UI.stroke(p, Color3.new(1, 1, 1), 1.5, 0.2)
-	table.insert(projectiles, { p = p, x = x, y = y, eid = eid, t = 0 })
+	-- 属性の弾（火の玉・水の玉・回る葉っぱ・回る星・闇の玉）。大きい弾は1.6倍
+	local sz = if big == 1 then 21 else 13
+	local p = Sprite.new("Fx/pj_" .. (if el and Fx.C[el] then el else "Light"))
+	p.AnchorPoint = Vector2.new(0.5, 0.5)
+	p.Position = UDim2.fromOffset(x, y)
+	p.Size = UDim2.fromOffset(sz, sz)
+	p.ZIndex = 6
+	p.Parent = fxLayer
+	table.insert(projectiles, { p = p, x = x, y = y, eid = eid, t = 0, el = el, big = big == 1, spin = el == "Grass" or el == "Light" })
+end
+
+-- その位置にいる敵（数字を頭の上に出すため）
+local function enemyAt(x: number, y: number)
+	local best, bd = nil, 40
+	for k, a in actors do
+		if a.kind == "enemy" then
+			local d = math.abs(a.x - x) + math.abs(a.y - y)
+			if d < bd then
+				best, bd = a, d
+			end
+		end
+	end
+	return best
+end
+
+local function ownerOf(c): (number?, string?, boolean)
+	-- 奥義の c は「userId|モンスター|色違い」
+	if type(c) == "string" then
+		local u, k, sh = string.match(c, "^(%d+)|([^|]*)|?(%d?)$")
+		return tonumber(u), k, sh == "1"
+	end
+	return tonumber(c), nil, false
 end
 
 local function applyFx(list)
@@ -827,10 +866,15 @@ local function applyFx(list)
 		if kind == "dmg" then
 			local big = b == 2
 			local crit = b == 1
-			floatText(x, y - 36, Panels.fmt(a) .. (if crit then "!" else ""), if big then Color3.fromRGB(255, 120, 60) elseif crit then UI.C.gold else Color3.new(1, 1, 1), if big then 20 elseif crit then 18 else 13)
-			sparks(x, y - 14, if c then ELC[c] or Color3.new(1, 1, 1) else Color3.fromRGB(255, 230, 128), if big then 8 else 3, if big then 40 else 22)
+			local ea = enemyAt(x, y)
+			local h = if ea then ea.dh else 40
+			Fx.dmg(x + math.random(-5, 5), y - h * 0.75, a, if big then "big" elseif crit then "crit" else "n")
+			Fx.parts(x, y - h * 0.35, c or nil, if big or crit then 8 else 3, if big or crit then 60 else 30)
+			if crit and not big then
+				shake(2, 0.12)
+			end
 		elseif kind == "hurt" then
-			floatText(x, y - 60, Panels.fmt(a), Color3.fromRGB(255, 100, 100), 13)
+			Fx.dmg(x + math.random(-4, 4), y - 70, a, "hurt")
 		elseif kind == "heal" then
 			floatText(x, y - 64, "+" .. tostring(a) .. "%", Color3.fromRGB(140, 255, 130), 14)
 		elseif kind == "txt" then
@@ -841,24 +885,42 @@ local function applyFx(list)
 			burst(x, y - 14, if a == 1 then UI.C.gold else (ELC[b or ""] or Color3.new(1, 1, 1)), if a == 1 then 140 else 34)
 			sparks(x, y - 14, ELC[b or ""] or Color3.new(1, 1, 1), if a == 1 then 24 else 8, if a == 1 then 140 else 50)
 		elseif kind == "aoe" then
-			burst(x, y - 10, ELC[b or ""] or UI.C.red, a or 60, 4)
+			Fx.blast(x, y - 10, b or nil, a or 60)
 		elseif kind == "beam" then
 			local len = math.sqrt(a * a + b * b)
-			local bm = UI.frame({ BackgroundColor3 = ELC[c or ""] or Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(len, 10), Rotation = math.deg(math.atan2(b, a)), ZIndex = 6, Parent = fxLayer })
-			UI.tween(bm, 0.35, { BackgroundTransparency = 1, Size = UDim2.fromOffset(len, 2) })
-			task.delay(0.4, function()
-				bm:Destroy()
-			end)
+			if len > 0 then
+				Fx.beam(x, y, a / len, b / len, len, c or nil)
+			end
 		elseif kind == "waza" then
-			floatText(x, y - 70, tostring(a), ELC[b or ""] or UI.C.gold, 14, 16)
-			burst(x, y - 20, ELC[b or ""] or UI.C.gold, 26)
+			local ma, md = nil, 40
+			for _, ac in actors do
+				local d = math.abs(ac.x - x) + math.abs(ac.y - y)
+				if ac.kind == "mon" and d < md then
+					ma, md = ac, d
+				end
+			end
+			Fx.skillName(x, y - (if ma then ma.dh * 0.9 else 40) - 10, tostring(a), b or nil)
+			Fx.charge(x, y, b or nil, if ma then ma.img else nil)
 		elseif kind == "ougi" then
-			showBanner(tostring(a), "奥義", ELC[b or ""])
-			flashScreen(ELC[b or ""] or Color3.new(1, 1, 1), 0.45, 0.5)
-			for i = 1, 3 do
-				task.delay(i * 0.12, function()
-					burst(x, y - 20, if i % 2 == 0 then Color3.new(1, 1, 1) else (ELC[b or ""] or UI.C.gold), 120 * i, 5)
-				end)
+			local uid, mk, shiny = ownerOf(c)
+			local el = b or nil
+			local col = ELC[el or ""] or UI.C.gold
+			local function go()
+				flashScreen(col, 0.45, 0.5)
+				shake(8, 0.6)
+				for i = 0, 2 do
+					task.delay(i * 0.12, function()
+						Fx.ring(x, y - 20, 120 + i * 120, if i % 2 == 1 then Color3.new(1, 1, 1) else col, 5)
+					end)
+				end
+				Fx.parts(x, y - 30, el, 24, 160, 30)
+			end
+			if uid == myId and mk and Monsters[mk] then
+				local d = Fx.cutIn({ rar = Monsters[mk].r, el = el, tag = "奥義", sub = Monsters[mk].n, name = tostring(a), mon = mk, shiny = shiny })
+				task.delay(d, go)
+			else
+				Fx.skillName(x, y - 70, tostring(a), el, "奥義")
+				go()
 			end
 		elseif kind == "spell" then
 			if c == myId then
@@ -1196,7 +1258,13 @@ RunService.RenderStepped:Connect(function(dt)
 		else
 			done = true
 		end
+		if pr.spin then
+			pr.p.Rotation = math.floor(pr.t * 12) * 45
+		end
 		if done then
+			if tgt then
+				Fx.impact(pr.x, pr.y, pr.el, pr.big)
+			end
 			pr.p:Destroy()
 			table.remove(projectiles, i)
 		end
@@ -1209,7 +1277,13 @@ RunService.RenderStepped:Connect(function(dt)
 	local hw, hh = vs.X / s / 2, vs.Y / s / 2
 	local cx = if (b.x1 - b.x0) <= hw * 2 then (b.x0 + b.x1) / 2 else math.clamp(cam.X, b.x0 + hw, b.x1 - hw)
 	local cy = if (b.y1 - b.y0) <= hh * 2 then (b.y0 + b.y1) / 2 else math.clamp(cam.Y, b.y0 + hh, b.y1 - hh)
-	map.Position = UDim2.fromOffset(math.floor(vs.X / 2 - cx * s), math.floor(vs.Y / 2 - cy * s))
+	local sx, sy = 0, 0
+	if shakeT > 0 then
+		shakeT -= dt
+		sx, sy = (math.random() * 2 - 1) * shakeAmt * s * 0.5, (math.random() * 2 - 1) * shakeAmt * s * 0.5
+	end
+	map.Position = UDim2.fromOffset(math.floor(vs.X / 2 - cx * s + sx), math.floor(vs.Y / 2 - cy * s + sy))
+	Fx.update(dt)
 	-- 押しっぱなしで歩き続ける
 	if holding and os.clock() - lastSend > 0.12 then
 		local w = toWorld(pointer)
