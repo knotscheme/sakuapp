@@ -396,6 +396,30 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .fdt button{height:64px;border:3px solid #06080f;border-radius:6px;background:linear-gradient(#32407a,#202a52);color:#fff;font:inherit;font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .fdt button.on{border-color:#ffcf4a;background:linear-gradient(#3e5090,#2a3870);box-shadow:0 0 10px #ffcf4a80}
 .fdt canvas{width:30px;image-rendering:pixelated}
+/* 試着の店の部屋（壁・床・カーテン・大きな鏡・スポットライト・台・棚・店員） */
+.fdc .room{position:absolute;inset:0;border:3px solid #06080f;border-radius:8px;overflow:hidden;box-shadow:inset 0 0 0 2px #ffffff18,inset 0 -40px 60px #0008;pointer-events:none}
+.room .wall{position:absolute;left:0;right:0;top:0;height:70%;background:repeating-linear-gradient(90deg,var(--w1) 0 22px,var(--w2) 22px 44px)}
+.room .wall::after{content:'';position:absolute;left:0;right:0;bottom:0;height:22%;background:repeating-linear-gradient(90deg,var(--wd) 0 34px,color-mix(in srgb,var(--wd) 80%,#000) 34px 36px);border-top:4px solid var(--trim)}
+.room .floor{position:absolute;left:0;right:0;bottom:0;height:30%;background:repeating-conic-gradient(var(--f1) 0 25%,var(--f2) 0 50%) 0 0/36px 36px;border-top:4px solid #06080f}
+.room .floor::after{content:'';position:absolute;inset:0;background:linear-gradient(#0006,transparent 60%)}
+.room .mir{position:absolute;left:50%;top:7%;width:210px;height:56%;transform:translateX(-50%);border-radius:105px 105px 10px 10px;border:7px solid var(--trim);box-shadow:0 0 0 3px #06080f,inset 0 0 0 3px #06080f,0 0 30px color-mix(in srgb,var(--acc) 60%,transparent);background:linear-gradient(160deg,#ffffff30,color-mix(in srgb,var(--acc) 28%,#0c1024) 40%,#0c1024cc)}
+.room .mir::before{content:'';position:absolute;left:18%;top:10%;width:14%;height:60%;background:linear-gradient(#fff5,#fff0);transform:skewX(-14deg);border-radius:6px}
+.room .lamp{position:absolute;left:50%;top:0;width:340px;height:100%;transform:translateX(-50%);background:linear-gradient(#fff4,#fff0 75%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);opacity:.55;mix-blend-mode:screen}
+.room .cur{position:absolute;top:0;width:13%;height:74%;background:repeating-linear-gradient(90deg,var(--cu) 0 10px,color-mix(in srgb,var(--cu) 70%,#000) 10px 16px);border-bottom:4px solid #06080f;box-shadow:0 4px 0 #0005}
+.room .cur.l{left:0;border-right:3px solid #06080f;border-radius:0 0 40px 0}.room .cur.r{right:0;border-left:3px solid #06080f;border-radius:0 0 0 40px}
+.room .val{position:absolute;left:0;right:0;top:0;height:22px;background:repeating-radial-gradient(circle at 20px -6px,var(--cu) 0 22px,transparent 23px) 0 0/40px 26px;filter:drop-shadow(0 3px 0 #06080f)}
+.room .ped{position:absolute;left:50%;bottom:24%;width:190px;height:34px;transform:translate(-50%,50%);border-radius:50%;background:radial-gradient(ellipse at 50% 35%,var(--trim),color-mix(in srgb,var(--trim) 50%,#000) 70%);border:3px solid #06080f;box-shadow:0 8px 0 color-mix(in srgb,var(--trim) 35%,#000),0 8px 0 3px #06080f}
+.room .shelf{position:absolute;top:30%;width:96px;height:64px;display:flex;align-items:flex-end;justify-content:space-around;border-bottom:6px solid #7a5230;box-shadow:0 3px 0 #06080f}
+.room .shelf.l{left:15%}.room .shelf.r{right:15%}.room .shelf canvas{width:30px;image-rendering:pixelated;filter:drop-shadow(0 2px 0 #0008)}
+.room .spk{position:absolute;width:6px;height:6px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:spk 2.4s ease-in-out infinite}
+@keyframes spk{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.3)}}
+.fdc .clerk{position:absolute;left:8px;bottom:8px;display:flex;align-items:flex-end;gap:4px;pointer-events:none;z-index:2}
+.fdc .clerk canvas{filter:drop-shadow(0 3px 0 #0008)}
+.fdc .clerk .say{position:relative;max-width:150px;margin-bottom:46px;padding:6px 8px;background:#fff;color:#1a1430;font-size:11px;line-height:1.35;border:3px solid #06080f;border-radius:8px}
+.fdc .clerk .say::after{content:'';position:absolute;left:-9px;bottom:8px;border:6px solid transparent;border-right-color:#06080f}
+.fdc .clerk .nm{position:absolute;left:4px;bottom:-2px;font-size:10px;color:#ffe58a;text-shadow:1px 1px 0 #06080f;white-space:nowrap}
+.fdc>*:not(.room):not(.clerk){z-index:1}
+.fdc .info,.fdc .sttot{background:#0b0f22d0;padding:3px 12px;border-radius:6px;border:2px solid #06080f}.fdc .avw::after{content:"";position:absolute;left:50%;bottom:10px;width:110px;height:16px;transform:translateX(-50%);border-radius:50%;background:#0008;z-index:-1}
 .fdc{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative}
 .avw{position:relative;display:flex;align-items:center;gap:8px}.avw canvas{filter:drop-shadow(0 6px 8px #000a)}
 .avw .arr{width:38px;height:44px;border:3px solid #06080f;border-radius:6px;background:linear-gradient(#3e5090,#28345f);color:#fff;font:inherit;font-size:16px;cursor:pointer}
@@ -1092,26 +1116,34 @@ function openEquip(){const b=openModal('魔導書ショップ',860,470);let sel=
 
 /* ---------- 試着できる店（服屋・美容院・整形外科） ---------- */
 const DIC={outfit:'shirt',hat:'crown',cape:'flag',hair:'scissor',hc:'swirl',face:'mirror',eye:'gem',skin:'paw'};
+const ROOMS={
+ cloth:{w1:'#5a2a4a',w2:'#4e2442',wd:'#3a1a30',trim:'#e0b050',acc:'#ff8ad8',cu:'#c0304a',f1:'#6a4a3a',f2:'#58402f',ic:['shirt','crown','flag','shirt'],say:'いらっしゃいませ！新作そろってますよ。'},
+ hair:{w1:'#1f4a54',w2:'#1b414a',wd:'#143238',trim:'#c8d8e0',acc:'#5fe0d0',cu:'#2a8a8a',f1:'#e8e0d0',f2:'#c8beac',ic:['scissor','mirror','swirl','scissor'],say:'今日はどんな髪型にします？'},
+ clinic:{w1:'#d8e8ec',w2:'#c8dce2',wd:'#8ab8c4',trim:'#f0f6f8',acc:'#7ad0ff',cu:'#6aa8c8',f1:'#b8ccd4',f2:'#a4bac4',ic:['mirror','gem','paw','mirror'],say:'お顔のお悩み、なんでもどうぞ。'}};
+function shopRoom(C,id){const t=ROOMS[id];if(!t)return;const r=h(`<div class="room" style="--w1:${t.w1};--w2:${t.w2};--wd:${t.wd};--trim:${t.trim};--acc:${t.acc};--cu:${t.cu};--f1:${t.f1};--f2:${t.f2}"><div class="wall"></div><div class="floor"></div><div class="lamp"></div><div class="mir"></div><div class="shelf l"></div><div class="shelf r"></div><div class="cur l"></div><div class="cur r"></div><div class="val"></div></div>`);
+ const sh=r.querySelectorAll('.shelf');t.ic.forEach((k,i)=>sh[i>>1].append(bigCv(icon(k),30)));
+ for(let i=0;i<9;i++){const sp=h(`<i class="spk" style="left:${30+((i*37)%42)}%;top:${10+((i*23)%55)}%;animation-delay:${(i*0.37)%2.4}s"></i>`);r.append(sp)}
+ C.prepend(r);const fi=FAC.findIndex(f=>f.id===id);if(fi<0)return;const ck=h(`<div class="clerk"><div class="say">${t.say}</div><span class="nm">${NPCN[id]}</span></div>`);ck.prepend(portrait(npcCfg(fi+3),64));C.append(ck)}
 function previewModal(title,cfg){const b=openFull(title);preview={av:{...S.av},weapon:S.weapon};let tab=cfg.tabs[0][0];
  const draw=()=>{const st=b.querySelector('.md-scroll')?.scrollTop||0;b.innerHTML='';const P=preview.av,need=(cfg.cost?cfg.cost(P):0);
   const T=h('<div class="fdt"></div>');cfg.tabs.forEach(([k,n])=>{const bt=h(`<button class="${k===tab?'on':''}"><span>${n}</span></button>`);bt.prepend(bigCv(icon(DIC[k]||'shirt'),30));bt.onclick=()=>{tab=k;draw()};T.appendChild(bt)});
   const C=h('<div class="fdc"><div class="glow" style="--cc:#6a8aff"></div></div>'),aw=h('<div class="avw"></div>'),Ls=cfg.list(tab),i0=Math.max(0,Ls.indexOf(P[tab]));const ar=d=>{const bt=h(`<button class="arr" aria-label="${d<0?'前':'次'}">${d<0?'◀':'▶'}</button>`);bt.onclick=()=>{P[tab]=Ls[(i0+d+Ls.length)%Ls.length];refreshHero();draw()};return bt};
-  aw.append(ar(-1),avCanvas(P,230,S.weapon),ar(1));C.append(aw,h(`<div class="info">${cfg.info?cfg.info(P):''}</div>`),h(`<div class="sttot">${need?`合計 ${coinHTML(need)}`:'<span class="small">費用はかかりません</span>'}</div>`));
+  aw.append(ar(-1),avCanvas(P,230,S.weapon),ar(1));shopRoom(C,cfg.id);C.append(aw,h(`<div class="info">${cfg.info?cfg.info(P):''}</div>`),h(`<div class="sttot">${need?`合計 ${coinHTML(need)}`:'<span class="small">費用はかかりません</span>'}</div>`));
   const ft=h('<div class="fbtns" style="width:300px;margin-top:4px;flex:none"></div>');ft.append(mkBtn('もとに戻す','sub',()=>{preview.av={...S.av};refreshHero();draw()}),mkBtn(need?'購入して決定':'決定','go',()=>{if(need&&!pay(need))return;cfg.buy&&cfg.buy(P);S.av={...P};preview=null;closeModal();burst(hero.x,hero.y-30,['#ff8ad8','#fff','#ffd84a'],16)},need>S.coins));C.append(ft);
   const R=h('<div class="fdr"></div>');R.append(h(`<div class="hd">${cfg.tabs.find(t=>t[0]===tab)[1]}</div>`));const sc=h('<div class="md-scroll"></div>');cfg.body(tab,sc,P,()=>{refreshHero();draw()});R.append(sc);b.append(T,C,R);sc.scrollTop=st};draw();refreshHero();return b}
 function swatchRow(parent,label,cols,cur,onPick){const s=h(`<div class="swr"><div class="lhd">${label}</div><div class="row" style="gap:6px"></div></div>`);cols.forEach((c,i)=>{const d=h(`<button class="sw ${i===cur?'sel':''}" aria-label="${label}${i+1}" style="background:${c}"></button>`);d.onclick=()=>onPick(i);s.lastChild.appendChild(d)});parent.appendChild(s)}
 function swatches(parent,label,cols,cur,onPick){swatchRow(parent,label,cols,cur,onPick)}
 function openCloth(){const price=k=>(OUTFITS[k]||HATS[k]||CAPES[k]).price||0;
- previewModal('服屋',{tabs:[['outfit','衣装'],['hat','帽子'],['cape','背中']],list:t=>Object.keys({outfit:OUTFITS,hat:HATS,cape:CAPES}[t]),
+ previewModal('服屋',{id:'cloth',tabs:[['outfit','衣装'],['hat','帽子'],['cape','背中']],list:t=>Object.keys({outfit:OUTFITS,hat:HATS,cape:CAPES}[t]),
   cost:P=>[P.outfit,P.hat,P.cape].filter(k=>!S.own[k]).reduce((s,k)=>s+price(k),0),
   info:P=>`${OUTFITS[P.outfit].n}<br><span class="small">${HATS[P.hat].n}・${CAPES[P.cape].n}</span>`,
   buy:P=>[P.outfit,P.hat,P.cape].forEach(k=>S.own[k]=1),
   body:(tab,sc,P,re)=>{const D={outfit:OUTFITS,hat:HATS,cape:CAPES}[tab];const g=h('<div class="cards" style="--cw:100px"></div>');
    Object.keys(D).forEach(k=>{const art=tab==='hat'?portrait({...P,hat:k},60,1):avCanvas({...P,[tab]:k},84,S.weapon);const own=S.own[k]||k==='none';g.appendChild(uiCard({art,name:D[k].n,foot:own?'':coinHTML(price(k)),badge:(S.av[tab]===k?'着用中':own&&k!=='none'?'所持':''),bcls:S.av[tab]===k?'eq':'',on:P[tab]===k},()=>{P[tab]=k;re()}))});sc.append(g);
    if(tab==='outfit'&&OUTFITS[P.outfit].tint)swatchRow(sc,'衣装の色',TINTC,P.ot,i=>{P.ot=i;re()})}})}
-function openHair(){previewModal('美容院',{tabs:[['hair','髪型'],['hc','髪色']],list:t=>t==='hair'?Object.keys(HAIRS):HAIRC.map((_,i)=>i),info:P=>HAIRS[P.hair].n,
+function openHair(){previewModal('美容院',{id:'hair',tabs:[['hair','髪型'],['hc','髪色']],list:t=>t==='hair'?Object.keys(HAIRS):HAIRC.map((_,i)=>i),info:P=>HAIRS[P.hair].n,
  body:(tab,sc,P,re)=>{if(tab==='hair'){const g=h('<div class="cards" style="--cw:84px"></div>');Object.keys(HAIRS).forEach(k=>g.appendChild(uiCard({art:portrait({...P,hair:k},56),name:HAIRS[k].n,badge:S.av.hair===k?'いま':'',bcls:'eq',on:P.hair===k},()=>{P.hair=k;re()})));sc.append(g)}else{const g=h('<div class="cards" style="--cw:84px"></div>');HAIRC.forEach((c,i)=>g.appendChild(uiCard({art:portrait({...P,hc:i},56),name:`<i class="dot" style="background:${c}"></i>色${i+1}`,on:P.hc===i},()=>{P.hc=i;re()})));sc.append(g)}}})}
-function openClinic(){previewModal('整形外科',{tabs:[['face','顔'],['eye','瞳の色'],['skin','肌の色']],list:t=>t==='face'?Object.keys(FACES):(t==='eye'?EYEC:SKINS).map((_,i)=>i),info:P=>FACES[P.face],
+function openClinic(){previewModal('整形外科',{id:'clinic',tabs:[['face','顔'],['eye','瞳の色'],['skin','肌の色']],list:t=>t==='face'?Object.keys(FACES):(t==='eye'?EYEC:SKINS).map((_,i)=>i),info:P=>FACES[P.face],
  body:(tab,sc,P,re)=>{const g=h('<div class="cards" style="--cw:84px"></div>');if(tab==='face')Object.keys(FACES).forEach(k=>g.appendChild(uiCard({art:portrait({...P,face:k},56),name:FACES[k],badge:S.av.face===k?'いま':'',bcls:'eq',on:P.face===k},()=>{P.face=k;re()})));
   else{const L=tab==='eye'?EYEC:SKINS;L.forEach((c,i)=>g.appendChild(uiCard({art:portrait({...P,[tab]:i},56),name:`<i class="dot" style="background:${c}"></i>${i+1}`,on:P[tab]===i},()=>{P[tab]=i;re()})))}sc.append(g)}})}
 
