@@ -11,6 +11,7 @@ local Monsters = require(Shared.Config.Monsters)
 local G = require(Shared.Config.Game)
 local Dungeons = require(Shared.Config.Dungeons)
 local Bal = require(Shared.Config.Balance)
+local Daily = require(Shared.Config.Daily)
 local Sprite = require(script.Sprite)
 local UI = require(script.UI)
 local Panels = require(script.Panels)
@@ -451,42 +452,71 @@ local roomBtn = UI.button({ Text = "🚪 ルームにいます", TextSize = 14, 
 	Panels.room()
 end)
 
-UI.text({ Text = "タップした場所へ歩く・建物をタップで入る", TextSize = 12, TextColor3 = UI.C.sub, AnchorPoint = Vector2.new(0, 1), Size = UDim2.fromOffset(300, 16), Position = UDim2.new(0, 10, 1, -10), TextXAlignment = Enum.TextXAlignment.Left, Parent = townHud })
 
--- 左：色つきの四角いアイコンボタンをたてに並べる／右下：大きな「出撃」ボタン
-local eggBadge
+-- 左：ドック（バッグ・たまご・図鑑・イベント・クラス）／右下：編成・出撃・強化のバー／右：デイリークエストの札
+local eggBadge, evBadge
+local qTitle, qText, qFill, qNum, qRew
 do
+	local function badge(b)
+		local t = UI.text({ Text = "", TextSize = 12, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(22, 20), Position = UDim2.new(1, 6, 0, -6), BackgroundTransparency = 0, BackgroundColor3 = UI.C.red, Visible = false, ZIndex = 3, Parent = b })
+		UI.corner(t, 10)
+		UI.stroke(t, Color3.new(0, 0, 0), 2, 0)
+		return t
+	end
 	local items = {
-		{ "paw", "ステータス", Color3.fromRGB(240, 140, 50), function() Panels.status() end },
 		{ "bag", "バッグ", Color3.fromRGB(70, 140, 240), function() Panels.bag() end },
-		{ "eggs", "たまご", Color3.fromRGB(232, 96, 168), function() Panels.eggs() end },
-		{ "book_novice", "図鑑", Color3.fromRGB(146, 96, 228), function() Panels.dex() end },
+		{ "Misc/egg_gold", "たまご", Color3.fromRGB(232, 96, 168), function() Panels.eggs() end },
+		{ "book", "図鑑", Color3.fromRGB(146, 96, 228), function() Panels.dex() end },
+		{ "gift", "イベント", Color3.fromRGB(230, 150, 40), function() Panels.event() end },
+		{ "crown", "クラス", Color3.fromRGB(60, 170, 170), function() Panels.classShop() end },
 	}
-	local col = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.fromOffset(64, #items * 68 - 8), Position = UDim2.new(0, 8, 0.5, 6), Parent = townHud })
+	local col = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.fromOffset(60, #items * 62 - 6), Position = UDim2.new(0, 8, 0.5, 8), Parent = townHud })
 	for i, it in items do
-		local b = UI.button({ Text = "", Size = UDim2.fromOffset(62, 60), Position = UDim2.fromOffset(0, (i - 1) * 68), BackgroundColor3 = it[3], Parent = col }, it[4])
-		local ic = Sprite.new("Icon/" .. it[1])
-		ic.Size = UDim2.fromOffset(32, 32)
+		local b = UI.button({ Text = "", Size = UDim2.fromOffset(58, 56), Position = UDim2.fromOffset(0, (i - 1) * 62), BackgroundColor3 = it[3], Parent = col }, it[4])
+		local ic = Sprite.new(if string.find(it[1], "/") then it[1] else "Icon/" .. it[1])
+		ic.Size = UDim2.fromOffset(30, 30)
 		ic.AnchorPoint = Vector2.new(0.5, 0)
 		ic.Position = UDim2.new(0.5, 0, 0, 4)
 		ic.Parent = b
-		UI.text({ Text = it[2], TextSize = 11, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 38), Parent = b })
-		if i == 3 then
-			eggBadge = UI.text({ Text = "", TextSize = 12, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(22, 20), Position = UDim2.new(1, 6, 0, -6), BackgroundTransparency = 0, BackgroundColor3 = UI.C.red, Visible = false, ZIndex = 3, Parent = b })
-			UI.corner(eggBadge, 10)
-			UI.stroke(eggBadge, Color3.new(0, 0, 0), 2, 0)
+		UI.text({ Text = it[2], TextSize = 11, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 36), Parent = b })
+		if i == 2 then
+			eggBadge = badge(b)
+		elseif i == 4 then
+			evBadge = badge(b)
 		end
 	end
-	local go = UI.button({ Text = "", Size = UDim2.fromOffset(156, 62), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -10, 1, -10), BackgroundColor3 = Color3.fromRGB(70, 190, 80), Parent = townHud }, function()
-		Panels.gate()
+	-- 右下：編成・出撃・強化（出撃がいちばん大きい）
+	local bb = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(320, 62), Position = UDim2.new(1, -10, 1, -10), Parent = townHud })
+	local defs = {
+		{ "paw", "編成", 92, Color3.fromRGB(120, 140, 230), Color3.fromRGB(70, 90, 190), function() Panels.status() end },
+		{ "flag", "出撃", 124, Color3.fromRGB(130, 230, 110), Color3.fromRGB(50, 160, 70), function() Panels.gate() end },
+		{ "hammer", "強化", 92, Color3.fromRGB(255, 200, 90), Color3.fromRGB(220, 140, 40), function() Panels.upgrade() end },
+	}
+	local x = 0
+	for _, d in defs do
+		local big = d[2] == "出撃"
+		local hh = if big then 62 else 52
+		local b = UI.button({ Text = "", Size = UDim2.fromOffset(d[3], hh), Position = UDim2.fromOffset(x, 62 - hh), BackgroundColor3 = d[5], Parent = bb }, d[6])
+		UI.grad(b, d[4], d[5])
+		local ic = Sprite.new("Icon/" .. d[1])
+		ic.Size = UDim2.fromOffset(if big then 34 else 26, if big then 34 else 26)
+		ic.AnchorPoint = Vector2.new(0, 0.5)
+		ic.Position = UDim2.new(0, 8, 0.5, 0)
+		ic.Parent = b
+		UI.text({ Text = d[2], TextSize = if big then 24 else 17, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -40, 1, 0), Position = UDim2.fromOffset(if big then 46 else 38, 0), Parent = b })
+		x += d[3] + 6
+	end
+	-- 右：デイリークエストの札（押すとイベントのクエストを開く）
+	local qc = UI.button({ Text = "", AnchorPoint = Vector2.new(1, 0.5), Size = UDim2.fromOffset(196, 76), Position = UDim2.new(1, -10, 0.46, 0), BackgroundColor3 = Color3.fromRGB(11, 15, 34), BackgroundTransparency = 0.15, Parent = townHud }, function()
+		Panels.event("quest")
 	end)
-	UI.grad(go, Color3.fromRGB(130, 230, 110), Color3.fromRGB(50, 160, 70))
-	local sw = Sprite.new("Icon/sword")
-	sw.Size = UDim2.fromOffset(38, 38)
-	sw.Position = UDim2.fromOffset(12, 10)
-	sw.Parent = go
-	UI.text({ Text = "出撃", TextSize = 26, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(90, 34), Position = UDim2.fromOffset(58, 9), Parent = go })
-	UI.text({ Text = "ダンジョンへ", TextSize = 10, TextColor3 = Color3.fromRGB(230, 255, 220), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(90, 12), Position = UDim2.fromOffset(60, 41), Parent = go })
+	UI.stroke(qc, Color3.fromRGB(6, 8, 15), 3, 0)
+	qTitle = UI.text({ Text = "デイリークエスト", TextSize = 12, TextColor3 = Color3.fromRGB(255, 229, 138), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -16, 0, 16), Position = UDim2.fromOffset(8, 4), Parent = qc })
+	qText = UI.text({ Text = "", TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -16, 0, 14), Position = UDim2.fromOffset(8, 22), Parent = qc })
+	local qbg
+	qbg, qFill = UI.bar(qc, { Size = UDim2.new(1, -16, 0, 10), Position = UDim2.fromOffset(8, 40) }, UI.C.green)
+	qNum = UI.text({ Text = "", TextSize = 9, Size = UDim2.fromScale(1, 1), ZIndex = 3, Parent = qbg })
+	qRew = UI.text({ Text = "", TextSize = 10, TextColor3 = Color3.fromRGB(122, 224, 106), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -16, 0, 14), Position = UDim2.fromOffset(8, 54), Parent = qc })
 end
 
 -- バトル HUD
@@ -800,6 +830,25 @@ local function refreshProfile()
 	end
 	eggBadge.Visible = ready > 0
 	eggBadge.Text = tostring(ready)
+	-- イベント：受け取れる数とクエストの札
+	local ev = Daily.count(profile)
+	evBadge.Visible = ev > 0
+	evBadge.Text = tostring(ev)
+	local q = profile.q
+	local qq, left = nil, 0
+	for _, x in Daily.QUESTS do
+		if not q.got[x[1]] then
+			left += 1
+			qq = qq or x
+		end
+	end
+	qq = qq or Daily.QUESTS[1]
+	local cur = math.min(qq[3], q[qq[1]] or 0)
+	qTitle.Text = "デイリークエスト   " .. (#Daily.QUESTS - left) .. "/" .. #Daily.QUESTS .. " ▸"
+	qText.Text = qq[2]
+	qFill.Size = UDim2.fromScale(cur / qq[3], 1)
+	qNum.Text = cur .. " / " .. qq[3]
+	qRew.Text = "報酬 " .. (if qq[4] == "coin" then Panels.fmt(qq[5]) .. "コイン" else "ジェム" .. qq[5])
 end
 
 R.Profile.OnClientEvent:Connect(function(d, serverTime, cs)

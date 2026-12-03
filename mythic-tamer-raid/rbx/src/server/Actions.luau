@@ -7,6 +7,7 @@ local Eggs = require(Shared.Config.Eggs)
 local Monsters = require(Shared.Config.Monsters)
 local F = require(Shared.Formulas)
 local PD = require(script.Parent.PlayerData)
+local Daily = require(Shared.Config.Daily)
 
 local rng = Random.new()
 local A = {}
@@ -270,6 +271,7 @@ function H.hatch(d, uid, useGem)
 		d.gems -= cost
 	end
 	local id, shiny = F.hatchRoll(rng, e.r, e.el)
+	Daily.fix(d).h += 1
 	table.remove(d.eggs, idx)
 	PD.startEggs(d)
 	local isNew = not d.dex[id]
@@ -277,6 +279,51 @@ function H.hatch(d, uid, useGem)
 	table.insert(d.mons, { uid = d.nextUid, id = id, lv = 1, rank = 1, shiny = shiny or nil })
 	d.nextUid += 1
 	return { ok = true, id = id, shiny = shiny, new = isNew, rank = e.r }
+end
+
+-- イベント：デイリー報酬
+function H.daily(d)
+	Daily.fix(d)
+	if not Daily.canClaim(d) then
+		return { err = "今日は受け取り済みです（また明日）" }
+	end
+	local r = Daily.REWARDS[d.daily.n % 7 + 1]
+	if r[3] == "coin" then
+		d.coins += r[4]
+	elseif r[3] == "gem" then
+		d.gems += r[4]
+	elseif r[3] == "bait" then
+		d.baits.good = (d.baits.good or 0) + r[4]
+	elseif r[3] == "egg" then
+		local els = { "Fire", "Water", "Grass", "Light", "Dark" }
+		PD.addEgg(d, "gold", els[rng:NextInteger(1, 5)]) -- たまごがいっぱいならコインになる
+	end
+	d.daily.n += 1
+	d.daily.last = Daily.today()
+	return { ok = true, msg = r[2] .. " を受け取った！" }
+end
+
+-- イベント：デイリークエストの報酬
+function H.quest(d, k)
+	local q = Daily.fix(d)
+	for _, x in Daily.QUESTS do
+		if x[1] == k then
+			if q.got[k] then
+				return { err = "受け取り済みです" }
+			end
+			if (q[k] or 0) < x[3] then
+				return { err = "まだ終わっていません" }
+			end
+			q.got[k] = true
+			if x[4] == "coin" then
+				d.coins += x[5]
+			else
+				d.gems += x[5]
+			end
+			return { ok = true, msg = "報酬を受け取った！" }
+		end
+	end
+	return { err = "?" }
 end
 
 function A.run(d, action: string, a, b)

@@ -42,6 +42,9 @@ local function default()
 		dex = { slime_Grass = true, wolf_Fire = true, turtle_Water = true, griffin_Light = true },
 		nextUid = 6,
 		lastSeen = 0,
+		daily = { n = 0, last = "" }, -- デイリー報酬（何日目まで受け取ったか・最後に受け取った日）
+		q = { d = "", b = 0, k = 0, h = 0, got = {} }, -- デイリークエストの進み
+		best = {}, -- ダンジョン×難易度ごとの最高WAVE
 	}
 end
 

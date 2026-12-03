@@ -10,6 +10,7 @@ local Skills = require(Shared.Config.Skills)
 local Dungeons = require(Shared.Config.Dungeons)
 local G = require(Shared.Config.Game)
 local F = require(Shared.Formulas)
+local Daily = require(Shared.Config.Daily)
 
 local Battle = {}
 Battle.__index = Battle
@@ -338,6 +339,10 @@ function Battle:hit(src, e, base: number, o)
 end
 
 function Battle:kill(e)
+	-- デイリークエスト「敵を50体たおす」：部屋の全員に1体ずつ数える
+	for _, a in self.order do
+		Daily.fix(a.prof).k += 1
+	end
 	self.coins += if e.boss then 300 else 8
 	self.exp += if e.boss then 120 else 5
 	self:fx("kill", e.x, e.y, if e.boss then 1 else 0, e.ek)

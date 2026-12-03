@@ -9,6 +9,7 @@ local PD = require(script.PlayerData)
 local Battle = require(script.Battle)
 local Rooms = require(script.Rooms)
 local A = require(script.Actions)
+local Daily = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config.Daily)
 
 -- リモート
 local folder = Instance.new("Folder")
@@ -86,6 +87,7 @@ Rooms.onStart = function(r)
 	for _, p in r.members do
 		if PD.profiles[p] then
 			table.insert(members, { plr = p, prof = PD.profiles[p] })
+			Daily.fix(PD.profiles[p]).b += 1 -- デイリークエスト「ダンジョンに出撃する」
 			mode[p] = "battle"
 		end
 	end

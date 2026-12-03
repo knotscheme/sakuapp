@@ -10,6 +10,7 @@ local F = require(Shared.Formulas)
 local Sprite = require(script.Parent.Sprite)
 local UI = require(script.Parent.UI)
 local Hatch = require(script.Parent.Hatch)
+local Daily = require(Shared.Config.Daily)
 
 local P = {}
 local ctx -- init から渡される
@@ -264,39 +265,76 @@ local UPG = {
 	{ "slot", "モンスター編成枠", "paw", "一緒に連れていけるモンスターの数", function(l) return l .. "枠" end, function(l) return l + 1 .. "枠" end, function(l) return if l == 3 then 1000 else 3000 end, 5, 3, 1 },
 	{ "box", "モンスターBOX", "bag", "持っておけるモンスターの数", function(l) return l .. "体" end, function(l) return l + 10 .. "体" end, function(l) return 200 + (l - 30) * 20 end, 150, 30, 10 },
 }
+local upSel = "atk"
 function P.upgrade()
-	open("upgrade", "アップグレード", 600, 4 * 62 + 3 * 6, function(body)
+	open("upgrade", "アップグレード", 760, 340, function(body)
 		local d = ctx.prof()
-		UI.vlist(body, 6)
+		local L, R = mdL(body, 330)
+		UI.lhd(L, "強化する項目")
+		local sf = UI.scroll(L, UDim2.new(1, 0, 1, -20), UDim2.fromOffset(0, 20))
+		UI.vlist(sf, 6)
+		local cur
 		for i, u in UPG do
-			local k, n, ic, desc, now, nxt, cost, max, min, step = table.unpack(u)
+			local k, n, ic, _, now = u[1], u[2], u[3], u[4], u[5]
 			local lv = d.up[k]
-			local done = lv >= max
-			local c = cost(lv)
-			local row = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, 0, 0, 62), LayoutOrder = i, Parent = body })
-			UI.grad(row, UI.C.card, UI.C.card2, 0)
-			UI.corner(row, 10)
-			UI.stroke(row, UI.C.edge, 1, 0.6)
-			local well = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.4, Size = UDim2.fromOffset(46, 46), Position = UDim2.fromOffset(8, 8), Parent = row })
-			UI.corner(well, 8)
-			artSprite("Icon/" .. ic, 36)(well)
-			local mid = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -200, 1, 0), Position = UDim2.fromOffset(64, 0), Parent = row })
-			UI.text({ Text = n .. (if k == "slot" or k == "box" then "" else "  <font color=\"#ffcf4a\" size=\"11\">Lv." .. lv .. "</font>"), RichText = true, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 5), Parent = mid })
-			UI.text({ Text = desc, TextSize = 10, TextColor3 = UI.C.mute, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, 0, 0, 13), Position = UDim2.fromOffset(0, 23), Parent = mid })
-			UI.text({ Text = now(lv) .. (if done then "" else "  →  <font color=\"#ffcf4a\">" .. nxt(lv) .. "</font>"), RichText = true, TextSize = 12, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 37), Parent = mid })
-			local tot = (max - min) / step
-			local np = math.min(tot, 12)
-			local lit = math.floor((lv - min) / step / tot * np + 0.5)
-			for j = 1, np do
-				local pip = UI.frame({ BackgroundColor3 = if j <= lit then UI.C.on else UI.C.well, BackgroundTransparency = if j <= lit then 0 else 0.3, Size = UDim2.fromOffset(10, 3), Position = UDim2.fromOffset((j - 1) * 12, 54), Parent = mid })
-				UI.corner(pip, 2)
+			local on = upSel == k
+			if on then
+				cur = u
 			end
-			UI.btn(row, { text = if done then "最大" else "強化", price = if done then nil else { "coin", c }, dis = done or d.coins < c, size = UDim2.fromOffset(120, 36), anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -10, 0.5, 0) }, function()
-				ctx.confirm(n .. "を強化しますか？", now(lv) .. "  →  <font color=\"#ffcf4a\">" .. nxt(lv) .. "</font>", "強化する", function()
-					ctx.act("upgrade", k)
-				end, { price = { "coin", c } })
+			local row = Instance.new("TextButton")
+			row.Text = ""
+			row.AutoButtonColor = false
+			row.BorderSizePixel = 0
+			row.BackgroundColor3 = Color3.new(1, 1, 1)
+			row.Size = UDim2.new(1, -4, 0, 56)
+			row.LayoutOrder = i
+			row.Parent = sf
+			UI.grad(row, if on then UI.C.card:Lerp(UI.C.on, 0.25) else UI.C.card, UI.C.card2, 0)
+			UI.corner(row, 9)
+			UI.stroke(row, if on then UI.C.on else UI.C.edge, if on then 2 else 1, if on then 0 else 0.55)
+			local well = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.4, Size = UDim2.fromOffset(42, 42), Position = UDim2.fromOffset(7, 7), Parent = row })
+			UI.corner(well, 8)
+			artSprite("Icon/" .. ic, 32)(well)
+			UI.text({ Text = n, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -120, 0, 18), Position = UDim2.fromOffset(58, 8), Parent = row })
+			UI.text({ Text = now(lv), TextSize = 11, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -120, 0, 14), Position = UDim2.fromOffset(58, 30), Parent = row })
+			if k ~= "slot" and k ~= "box" then
+				UI.text({ Text = "Lv." .. lv, TextSize = 14, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0.5), Size = UDim2.fromOffset(60, 18), Position = UDim2.new(1, -12, 0.5, 0), Parent = row })
+			end
+			row.Activated:Connect(function()
+				UI.click()
+				upSel = k
+				P.refresh()
 			end)
 		end
+		-- 右：くわしく（今 → 次・目盛り・大きな緑のボタン）
+		local k, n, ic, desc, now, nxt, cost, max, min, step = table.unpack(cur)
+		local lv = d.up[k]
+		local done = lv >= max
+		local c = cost(lv)
+		local hero = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.4, Size = UDim2.fromOffset(84, 84), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 2), Parent = R })
+		UI.corner(hero, 14)
+		UI.stroke(hero, UI.C.edge, 1, 0.5)
+		artSprite("Icon/" .. ic, 64)(hero)
+		UI.text({ Text = n .. (if k == "slot" or k == "box" then "" else "  <font size=\"13\" color=\"#ffcf4a\">Lv." .. lv .. "</font>"), RichText = true, TextSize = 18, Size = UDim2.new(1, 0, 0, 22), Position = UDim2.fromOffset(0, 92), Parent = R })
+		UI.text({ Text = desc, TextSize = 11, TextColor3 = UI.C.lav, TextWrapped = true, Size = UDim2.new(1, 0, 0, 28), Position = UDim2.fromOffset(0, 116), Parent = R })
+		local cmp = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.45, Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, 148), Parent = R })
+		UI.corner(cmp, 8)
+		UI.text({ Text = now(lv) .. (if done then "" else "   <font color=\"#7ae06a\">▶</font>   <font color=\"#ffcf4a\">" .. nxt(lv) .. "</font>"), RichText = true, TextSize = 14, TextWrapped = true, Size = UDim2.new(1, -12, 1, 0), Position = UDim2.fromOffset(6, 0), Parent = cmp })
+		local tot = (max - min) / step
+		local np = math.min(tot, 12)
+		local lit = math.floor((lv - min) / step / tot * np + 0.5)
+		local pw = math.min(18, math.floor((BW * 0.44 - 30) / np) - 4)
+		local pips = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(np * (pw + 4) - 4, 8), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 196), Parent = R })
+		for jj = 1, np do
+			local pip = UI.frame({ BackgroundColor3 = if jj <= lit then UI.C.green else UI.C.well, BackgroundTransparency = if jj <= lit then 0 else 0.2, Size = UDim2.fromOffset(pw, 8), Position = UDim2.fromOffset((jj - 1) * (pw + 4), 0), Parent = pips })
+			UI.corner(pip, 3)
+		end
+		UI.btn(R, { text = if done then "最大レベル" else "強化する", kind = "green", ts = 17, price = if done then nil else { "coin", c }, dis = done or d.coins < c, size = UDim2.new(1, 0, 0, 46), anchor = Vector2.new(0, 1), pos = UDim2.new(0, 0, 1, 0) }, function()
+			local res = ctx.act("upgrade", k)
+			if res and res.ok then
+				ctx.toast(n .. "を強化した！")
+			end
+		end)
 	end)
 end
 
@@ -483,60 +521,125 @@ local function buyAvatar(cfg)
 	end
 end
 
+local function idxList(t)
+	local o = {}
+	for i = 1, #t do
+		o[i] = i - 1
+	end
+	return o
+end
+
 local function withK(cfg, k, v)
 	local c = table.clone(cfg)
 	c[k] = v
 	return c
 end
 
--- spec = { tabs = {{key, 表示}}, cost = function(cfg) -> number, info = function(cfg) -> string, body = function(tab, sf, cfg, pick, lw) }
+-- 試着できる店（全画面）：左＝タブ（アイコン）、真ん中＝大きなキャラと ◀ ▶、右＝えらぶ一覧
+-- spec = { tabs = {{key, 表示}}, list = function(tab) -> 値の配列, cost = function(cfg) -> number, info = function(cfg) -> string, body = function(tab, sf, cfg, pick, lw) }
+local DIC = { outfit = "shirt", hat = "crown", cape = "flag", hair = "scissor", hc = "swirl", face = "mirror", eye = "gem", skin = "paw" }
 local function dressRoom(name: string, title: string, spec)
 	local cfg = nil
 	local tab = spec.tabs[1][1]
-	open(name, title, 740, 330, function(body)
+	open(name, title, 2000, 2000, function(body)
 		local d = ctx.prof()
 		cfg = cfg or table.clone(d.av)
-		local sw = math.min(220, math.floor(BW * 0.36))
-		local st = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(0, sw, 1, 0), Parent = body })
-		UI.grad(st, UI.C.det, UI.C.det2)
-		UI.corner(st, 10)
-		UI.stroke(st, UI.C.edge, 1, 0.6)
-		-- 足もとの影（キャラの後ろに薄く）
-		local ped = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.7, Size = UDim2.new(0, 84, 0, 12), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 146), ZIndex = 1, Parent = st })
-		UI.corner(ped, 6)
-		local avf = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 160), Position = UDim2.fromOffset(0, 4), ZIndex = 2, Parent = st })
-		avLayers(avf, avKey(cfg, d.weapon), 160)
-		local need = if spec.cost then spec.cost(cfg) else 0
-		UI.text({ Text = if spec.info then spec.info(cfg) else "", RichText = true, TextSize = 13, TextWrapped = true, Size = UDim2.new(1, -16, 0, 34), Position = UDim2.fromOffset(8, 172), Parent = st })
-		if need > 0 then
-			local tf = UI.frame({ BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 18), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 208), Parent = st })
-			UI.hlist(tf, 4)
-			UI.text({ Text = "合計", TextSize = 12, TextColor3 = UI.C.mute, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 18), Parent = tf }).LayoutOrder = 0
-			UI.price(tf, "coin", need, 14).LayoutOrder = 1
-		else
-			UI.text({ Text = "費用はかかりません", TextSize = 11, TextColor3 = UI.C.mute, Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 208), Parent = st })
+		-- 左：タブ
+		local tw = 84
+		local tf = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(0, tw, 1, 0), Parent = body })
+		UI.vlist(tf, 8)
+		for i, t in spec.tabs do
+			local on = t[1] == tab
+			local b = Instance.new("TextButton")
+			b.Text = ""
+			b.AutoButtonColor = not on
+			b.BorderSizePixel = 0
+			b.BackgroundColor3 = Color3.new(1, 1, 1)
+			b.Size = UDim2.fromOffset(tw, 70)
+			b.LayoutOrder = i
+			b.Parent = tf
+			UI.grad(b, if on then Color3.fromRGB(255, 226, 122) else UI.C.card, if on then Color3.fromRGB(240, 168, 40) else UI.C.card2)
+			UI.corner(b, 10)
+			UI.stroke(b, Color3.fromRGB(6, 8, 18), 2, 0.2)
+			local ic = Sprite.new("Icon/" .. (DIC[t[1]] or "shirt"))
+			ic.Size = UDim2.fromOffset(34, 34)
+			ic.AnchorPoint = Vector2.new(0.5, 0)
+			ic.Position = UDim2.new(0.5, 0, 0, 6)
+			ic.Parent = b
+			UI.text({ Text = t[2], TextSize = 12, TextColor3 = if on then Color3.fromRGB(74, 42, 8) else UI.C.text, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 46), Parent = b })
+			b.Activated:Connect(function()
+				UI.click()
+				tab = t[1]
+				P.refresh()
+			end)
 		end
-		local br = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -16, 0, 34), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 8, 1, -8), Parent = st })
-		UI.btn(br, { text = "もとに戻す", kind = "sub", ts = 12, size = UDim2.new(0.42, -3, 1, 0) }, function()
+		-- 右：一覧
+		local rw = math.floor(BW * 0.42)
+		local R = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(0, rw, 1, 0), AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Parent = body })
+		UI.grad(R, UI.C.det, UI.C.det2)
+		UI.corner(R, 10)
+		UI.stroke(R, UI.C.edge, 1, 0.6)
+		UI.pad(R, 8)
+		for _, t in spec.tabs do
+			if t[1] == tab then
+				UI.lhd(R, t[2])
+			end
+		end
+		local RB = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, -20), Position = UDim2.fromOffset(0, 20), Parent = R })
+		spec.body(tab, RB, cfg, function()
+			P.refresh()
+		end, rw - 16, d)
+		-- 真ん中：キャラ
+		local C = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -tw - rw - 24, 1, 0), Position = UDim2.fromOffset(tw + 12, 0), Parent = body })
+		local cw = BW - tw - rw - 24
+		local av = math.clamp(math.min(cw - 90, BH - 130), 120, 260)
+		local glow = UI.frame({ BackgroundColor3 = Color3.fromRGB(106, 138, 255), BackgroundTransparency = 0.5, Size = UDim2.fromOffset(av * 0.9, av * 0.9), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, av / 2 + 4), Parent = C })
+		UI.corner(glow, math.floor(av))
+		local gg = Instance.new("UIGradient")
+		gg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(0.7, 0.85), NumberSequenceKeypoint.new(1, 1) })
+		gg.Parent = glow
+		local ped = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.65, Size = UDim2.fromOffset(av * 0.45, 12), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, av * 0.9), Parent = C })
+		UI.corner(ped, 6)
+		local avf = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, av), Position = UDim2.fromOffset(0, 4), ZIndex = 2, Parent = C })
+		avLayers(avf, avKey(cfg, d.weapon), av)
+		-- ◀ ▶ で順番に切りかえ
+		local Ls = spec.list(tab)
+		local i0 = 1
+		for ii, v in Ls do
+			if v == cfg[tab] then
+				i0 = ii
+			end
+		end
+		for _, dd in { -1, 1 } do
+			local b = UI.button({ Text = if dd < 0 then "◀" else "▶", TextSize = 18, Size = UDim2.fromOffset(36, 44), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, dd * (av / 2 + 10), 0, av / 2 + 4), BackgroundColor3 = UI.C.card, ZIndex = 3, Parent = C }, function()
+				cfg[tab] = Ls[(i0 - 1 + dd) % #Ls + 1]
+				P.refresh()
+			end)
+			UI.corner(b, 8)
+		end
+		local need = if spec.cost then spec.cost(cfg) else 0
+		UI.text({ Text = if spec.info then spec.info(cfg) else "", RichText = true, TextSize = 15, TextWrapped = true, Size = UDim2.new(1, 0, 0, 36), Position = UDim2.fromOffset(0, av + 8), Parent = C })
+		if need > 0 then
+			local tt = UI.frame({ BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 18), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, av + 46), Parent = C })
+			UI.hlist(tt, 4)
+			UI.text({ Text = "合計", TextSize = 12, TextColor3 = UI.C.mute, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 18), Parent = tt }).LayoutOrder = 0
+			UI.price(tt, "coin", need, 14).LayoutOrder = 1
+		else
+			UI.text({ Text = "費用はかかりません", TextSize = 11, TextColor3 = UI.C.mute, Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, av + 46), Parent = C })
+		end
+		local br = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(0, math.min(300, cw), 0, 40), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Parent = C })
+		UI.btn(br, { text = "もとに戻す", kind = "sub", ts = 13, size = UDim2.new(0.4, -3, 1, 0) }, function()
 			cfg = table.clone(ctx.prof().av)
 			P.refresh()
 		end)
-		UI.btn(br, { text = if need > 0 then "購入して決定" else "決定", ts = 13, dis = need > d.coins, size = UDim2.new(0.58, -3, 1, 0), pos = UDim2.new(0.42, 3, 0, 0) }, function()
+		UI.btn(br, { text = if need > 0 then "購入して決定" else "決定", kind = "green", ts = 15, dis = need > d.coins, size = UDim2.new(0.6, -3, 1, 0), pos = UDim2.new(0.4, 3, 0, 0) }, function()
 			local c = table.clone(cfg)
 			if need > 0 then
 				ctx.confirm("購入して着がえますか？", if spec.info then spec.info(c) else nil, "購入して決定", function() buyAvatar(c) end, { price = { "coin", need } })
 			else
-				ctx.confirm("この見た目にしますか？", if spec.info then spec.info(c) else nil, "決定", function() buyAvatar(c) end)
+				buyAvatar(c)
 			end
 		end)
-		local R = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -sw - 12, 1, 0), Position = UDim2.fromOffset(sw + 12, 0), Parent = body })
-		UI.tabs(R, spec.tabs, tab, function(k)
-			tab = k
-			P.refresh()
-		end)
-		spec.body(tab, R, cfg, function()
-			P.refresh()
-		end, BW - sw - 12, d)
 	end)
 end
 
@@ -559,6 +662,9 @@ function P.cloth()
 	end
 	dressRoom("cloth", "服屋", {
 		tabs = { { "outfit", "衣装" }, { "hat", "帽子" }, { "cape", "背中" } },
+		list = function(t)
+			return keysSorted(if t == "outfit" then G.OUTFITS elseif t == "hat" then G.HATS else G.CAPES, true)
+		end,
 		cost = function(cfg)
 			local d = ctx.prof()
 			local c = 0
@@ -574,13 +680,13 @@ function P.cloth()
 		end,
 		body = function(tab, R, cfg, pick, lw, d)
 			local D = if tab == "outfit" then G.OUTFITS elseif tab == "hat" then G.HATS else G.CAPES
-			local y = 32
+			local y = 0
 			if tab == "outfit" and G.OUTFITS[cfg.outfit].tint then
-				swatchLine(R, 30, "衣装の色", G.TINTC, cfg.ot, function(i)
+				swatchLine(R, 0, "衣装の色", G.TINTC, cfg.ot, function(i)
 					cfg.ot = i
 					pick()
 				end)
-				y = 74
+				y = 46
 			end
 			local sf = cardScroll(R, y, lw, 92, if tab == "hat" then 96 else 118)
 			for i, k in keysSorted(D, true) do
@@ -607,11 +713,14 @@ end
 function P.hair()
 	dressRoom("hair", "美容院", {
 		tabs = { { "hair", "髪型" }, { "hc", "髪色" } },
+		list = function(t)
+			return if t == "hair" then keysSorted(G.HAIRS) else idxList(G.HAIRC)
+		end,
 		info = function(cfg)
 			return G.HAIRS[cfg.hair].n
 		end,
 		body = function(tab, R, cfg, pick, lw, d)
-			local sf = cardScroll(R, 32, lw, 80, 88)
+			local sf = cardScroll(R, 0, lw, 80, 88)
 			if tab == "hair" then
 				for i, k in keysSorted(G.HAIRS) do
 					UI.card(sf, { order = i, art = artAv(avKey(withK(cfg, "hair", k), d.weapon), 56, true), artH = 52, name = G.HAIRS[k].n, badge = if d.av.hair == k then "いま" else nil, bcol = UI.C.eq, on = cfg.hair == k }, function()
@@ -639,11 +748,14 @@ end
 function P.clinic()
 	dressRoom("clinic", "整形外科", {
 		tabs = { { "face", "顔" }, { "eye", "瞳の色" }, { "skin", "肌の色" } },
+		list = function(t)
+			return if t == "face" then keysSorted(G.FACES) elseif t == "eye" then idxList(G.EYEC) else idxList(G.SKINS)
+		end,
 		info = function(cfg)
 			return G.FACES[cfg.face]
 		end,
 		body = function(tab, R, cfg, pick, lw, d)
-			local sf = cardScroll(R, 32, lw, 80, 88)
+			local sf = cardScroll(R, 0, lw, 80, 88)
 			if tab == "face" then
 				for i, k in keysSorted(G.FACES) do
 					UI.card(sf, { order = i, art = artAv(avKey(withK(cfg, "face", k), d.weapon), 56, true), artH = 52, name = G.FACES[k], badge = if d.av.face == k then "いま" else nil, bcol = UI.C.eq, on = cfg.face == k }, function()
@@ -852,10 +964,30 @@ end
 
 local CLROLL = 10
 function P.classShop()
-	open("classShop", "クラスの館", 740, 330, function(body)
+	open("classShop", "クラス", 2000, 2000, function(body)
 		local d = ctx.prof()
 		clsSel = clsSel or d.cls
-		local L, R = mdL(body, 270)
+		-- 全画面：左＝一覧、真ん中＝大きなキャラ、右＝くわしく
+		local lw0 = math.floor(BW * 0.3)
+		local rw0 = math.floor(BW * 0.32)
+		local L = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(0, lw0, 1, 0), Parent = body })
+		local R = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(0, rw0, 1, 0), AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Parent = body })
+		UI.grad(R, UI.C.det, UI.C.det2)
+		UI.corner(R, 10)
+		UI.stroke(R, UI.C.edge, 1, 0.6)
+		UI.pad(R, 10)
+		local Cn = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -lw0 - rw0 - 24, 1, 0), Position = UDim2.fromOffset(lw0 + 12, 0), Parent = body })
+		local cw = BW - lw0 - rw0 - 24
+		local cv = G.CL[clsSel]
+		local av = math.clamp(math.min(cw, BH - 40), 120, 280)
+		local glow = UI.frame({ BackgroundColor3 = hex(cv.c), BackgroundTransparency = 0.35, Size = UDim2.fromOffset(av, av), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -14), Parent = Cn })
+		UI.corner(glow, math.floor(av))
+		local gg = Instance.new("UIGradient")
+		gg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(0.7, 0.85), NumberSequenceKeypoint.new(1, 1) })
+		gg.Parent = glow
+		local avf = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(av, av), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -14), ZIndex = 2, Parent = Cn })
+		avLayers(avf, avKey(d.av, d.weapon), av)
+		UI.text({ Text = cv.n, TextSize = 22, TextColor3 = hex(cv.c):Lerp(Color3.new(1, 1, 1), 0.2), Size = UDim2.new(1, 0, 0, 28), AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Parent = Cn })
 		UI.lhd(L, "クラスロール：1回 ジェム" .. CLROLL .. "個。もう持っているクラスはコインに変わる")
 		local sf = UI.scroll(L, UDim2.new(1, 0, 1, -20), UDim2.fromOffset(0, 20))
 		UI.vlist(sf, 6)
@@ -903,9 +1035,6 @@ function P.classShop()
 			table.insert(kv, { "入手", "最初から持っている" })
 		end
 		detail(R, {
-			hero = artAv(avKey(d.av, d.weapon), 104),
-			heroH = 104,
-			glow = hex(v.c),
 			title = v.n,
 			titleCol = hex(v.c):Lerp(Color3.new(1, 1, 1), 0.25),
 			desc = if rest ~= "" then rest else v.d,
@@ -1374,6 +1503,79 @@ function P.eggs()
 			table.insert(eggRows, { e = e, st = st, btn = btn })
 		end
 		P.tick()
+	end)
+end
+
+--------------------------------------------------------------------------------
+-- イベント：デイリー報酬（7日）・デイリークエスト
+local evTab = "daily"
+function P.event(tab: string?)
+	evTab = tab or evTab
+	open("event", "イベント", 780, 330, function(body)
+		local d = ctx.prof()
+		local q = Daily.fix(d)
+		UI.tabs(body, { { "daily", "デイリー報酬" }, { "quest", "デイリークエスト" } }, evTab, function(k)
+			evTab = k
+			P.refresh()
+		end)
+		local B = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, -34), Position = UDim2.fromOffset(0, 34), Parent = body })
+		if evTab == "daily" then
+			local n = d.daily.n % 7
+			local ok = Daily.canClaim(d)
+			UI.text({ Text = "デイリー報酬", TextSize = 18, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 22), Parent = B })
+			UI.text({ Text = "毎日ログインして受け取ろう。7日目は金のたまご！", TextSize = 11, TextColor3 = UI.C.lav, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 24), Parent = B })
+			local gap = 8
+			local cw = math.floor((BW - gap * 6) / 7)
+			for i, r in Daily.REWARDS do
+				local got, cur = i - 1 < n, i - 1 == n and ok
+				local c = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.fromOffset(cw, 120), Position = UDim2.fromOffset((i - 1) * (cw + gap), 46), Parent = B })
+				UI.grad(c, if i == 7 then Color3.fromRGB(120, 90, 30) else UI.C.card, if i == 7 then Color3.fromRGB(70, 50, 20) else UI.C.card2)
+				UI.corner(c, 8)
+				UI.stroke(c, if cur then UI.C.gold elseif i == 7 then Color3.fromRGB(255, 200, 80) else UI.C.edge, if cur then 3 else 1, if cur then 0 else 0.4)
+				UI.text({ Text = i .. "日目" .. (if got then " ✔" else ""), TextSize = 12, TextColor3 = if got then UI.C.green else UI.C.text, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 4), Parent = c })
+				local well = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 56), Position = UDim2.fromOffset(0, 22), Parent = c })
+				if r[3] == "egg" then
+					artSprite("Misc/egg_gold", 48)(well)
+				else
+					artSprite("Icon/" .. r[1], 40)(well)
+				end
+				UI.text({ Text = r[2], TextSize = 10, TextWrapped = true, Size = UDim2.new(1, -4, 0, 30), Position = UDim2.fromOffset(2, 82), Parent = c })
+				if got then
+					c.BackgroundTransparency = 0.4
+				end
+			end
+			UI.btn(B, { text = if ok then "受け取る（" .. (n + 1) .. "日目）" else "今日は受け取り済み（また明日）", kind = "green", ts = 17, dis = not ok, size = UDim2.fromOffset(320, 46), anchor = Vector2.new(0.5, 0), pos = UDim2.new(0.5, 0, 0, 182) }, function()
+				local res = ctx.act("daily")
+				if res and res.ok then
+					ctx.toast(res.msg)
+				end
+			end)
+		else
+			UI.text({ Text = "毎日0時（日本時間）にリセットされます", TextSize = 11, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 14), Parent = B })
+			for i, x in Daily.QUESTS do
+				local k, t, need, rk, v, ic = table.unpack(x)
+				local cur = math.min(need, q[k] or 0)
+				local done, got = cur >= need, q.got[k]
+				local row = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, 0, 0, 62), Position = UDim2.fromOffset(0, 20 + (i - 1) * 70), Parent = B })
+				UI.grad(row, UI.C.card, UI.C.card2, 0)
+				UI.corner(row, 9)
+				UI.stroke(row, if done and not got then UI.C.gold else UI.C.edge, if done and not got then 2 else 1, if done and not got then 0 else 0.55)
+				local well = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.4, Size = UDim2.fromOffset(46, 46), Position = UDim2.fromOffset(8, 8), Parent = row })
+				UI.corner(well, 8)
+				artSprite("Icon/" .. ic, 32)(well)
+				UI.text({ Text = t, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -320, 0, 18), Position = UDim2.fromOffset(64, 8), Parent = row })
+				local bg, fill = UI.bar(row, { Size = UDim2.new(1, -330, 0, 12), Position = UDim2.fromOffset(64, 34) }, UI.C.green)
+				fill.Size = UDim2.fromScale(cur / need, 1)
+				UI.text({ Text = cur .. " / " .. need, TextSize = 10, Size = UDim2.fromScale(1, 1), ZIndex = 3, Parent = bg })
+				UI.price(row, rk, v, 14, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -150, 0.5, 0) })
+				UI.btn(row, { text = if got then "受け取り済み" else "受け取る", kind = if got then "sub" else "green", dis = got or not done, ts = 13, size = UDim2.fromOffset(124, 38), anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -10, 0.5, 0) }, function()
+					local res = ctx.act("quest", k)
+					if res and res.ok then
+						ctx.toast(res.msg)
+					end
+				end)
+			end
+		end
 	end)
 end
 
