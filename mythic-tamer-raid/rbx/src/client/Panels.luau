@@ -90,13 +90,17 @@ local function artSprite(name: string, sz: number, shiny: boolean?, black: boole
 end
 
 -- 主人公の絵をパーツの重ねで作る（試着の候補を何枚出しても絵が増えすぎない）。crop=true で顔のアップ
-local function avLayers(parent: Instance, key: string, size: number, crop: boolean?)
+local function avLayers(parent: Instance, key: string, size: number, crop: (boolean | string)?)
 	local f = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(size, size), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Parent = parent })
 	for i, n in Sprite.avatarLayers(key) do
 		local l = Sprite.new(n)
 		l.Size = UDim2.fromScale(1, 1)
 		l.ZIndex = 1 + i
-		if crop then
+		if crop == "hat" then
+			-- 帽子は上に出るので、少し広く・上から切り出す
+			l.ImageRectOffset = Vector2.new(30, 12)
+			l.ImageRectSize = Vector2.new(62, 62)
+		elseif crop then
 			l.ImageRectOffset = Vector2.new(33, 26)
 			l.ImageRectSize = Vector2.new(56, 56)
 		end
@@ -104,7 +108,7 @@ local function avLayers(parent: Instance, key: string, size: number, crop: boole
 	end
 	return f
 end
-local function artAv(key: string, size: number, crop: boolean?)
+local function artAv(key: string, size: number, crop: (boolean | string)?)
 	return function(f: Frame)
 		avLayers(f, key, size, crop)
 	end
@@ -569,7 +573,7 @@ function P.cloth()
 				local wear = d.av[tab] == k
 				UI.card(sf, {
 					order = i,
-					art = if tab == "hat" then artAv(avKey(withK(cfg, tab, k), d.weapon), 56, true) else artAv(avKey(withK(cfg, tab, k), d.weapon), 80),
+					art = if tab == "hat" then artAv(avKey(withK(cfg, tab, k), d.weapon), 56, "hat") else artAv(avKey(withK(cfg, tab, k), d.weapon), 80),
 					artH = if tab == "hat" then 52 else 74,
 					name = D[k].n,
 					foot = if own then nil else { "coin", price(k) },
