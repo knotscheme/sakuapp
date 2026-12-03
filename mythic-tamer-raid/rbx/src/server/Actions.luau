@@ -83,11 +83,23 @@ function H.upgrade(d, k)
 end
 
 function H.class(d, k)
-	if not G.CL[k] then
+	local v = G.CL[k]
+	if not v then
 		return { err = "ありません" }
 	end
+	if d.cls == k then
+		return { err = "使用中です" }
+	end
+	local bought = false
+	if not d.ownCls[k] then
+		if not pay(d, v.price or 0) then
+			return { err = "コインが足りません" }
+		end
+		d.ownCls[k] = true
+		bought = true
+	end
 	d.cls = k
-	return { ok = true }
+	return { ok = true, bought = bought }
 end
 
 function H.party(d, list)

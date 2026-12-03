@@ -465,24 +465,48 @@ end
 
 --------------------------------------------------------------------------------
 -- ステータス（クラス・編成）
-local CL_ORDER = { "BeastTamer", "Guardian", "Summoner", "Alchemist" }
+local CL_ORDER = { "BeastTamer", "Guardian", "Summoner", "Alchemist", "Hunter", "Elementalist", "TreasureHunter" }
+
+-- クラスの館：ここでだけクラスを買う・切りかえる（買ったクラスには無料で切りかえ）
+function P.classShop()
+	open("classShop", "クラスの館", 780, 410, function(body)
+		local d = ctx.prof()
+		T(body, "クラスはここでだけ購入・変更できます。一度買ったクラスには、いつでも無料で切りかえられます。", 12, UI.C.sub, { TextXAlignment = Enum.TextXAlignment.Left })
+		local sf = UI.scroll(body, UDim2.new(1, 0, 1, -24), UDim2.fromOffset(0, 24))
+		UI.grid(sf, 4, 196)
+		for i, k in ipairs(CL_ORDER) do
+			local v = G.CL[k]
+			local sp = G.SPELL[k]
+			local own, cur = d.ownCls[k], d.cls == k
+			local c = UI.cell({ LayoutOrder = i, Parent = sf })
+			UI.select(c, cur, Color3.fromRGB(122, 224, 106))
+			T(c, v.n, 15, hex(v.c), { Position = UDim2.fromOffset(4, 4), TextXAlignment = Enum.TextXAlignment.Left })
+			T(c, v.d, 10, UI.C.sub, { Position = UDim2.fromOffset(4, 26), Size = UDim2.new(1, -8, 0, 54), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top })
+			T(c, "秘術「" .. sp.n .. "」：" .. sp.d, 10, Color3.fromRGB(255, 229, 138), { Position = UDim2.fromOffset(4, 82), Size = UDim2.new(1, -8, 0, 64), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top })
+			UI.button({ Text = if cur then "使用中" elseif own then "切りかえる" else "購入 " .. fmt(v.price or 0), TextSize = 14, Size = UDim2.new(1, -16, 0, 34), Position = UDim2.new(0, 8, 1, -42), BackgroundColor3 = if cur then UI.C.panel elseif own then UI.C.blue else Color3.fromRGB(230, 160, 40), Parent = c }, function()
+				if cur then
+					return
+				end
+				local res = ctx.act("class", k)
+				if res and res.ok and res.bought then
+					ctx.banner("クラス獲得！", v.n)
+				end
+			end)
+		end
+	end)
+end
 function P.status()
 	open("status", "ステータス・クラス・編成", 760, 400, function(body)
 		local d = ctx.prof()
 		local sf = UI.scroll(body, UDim2.fromScale(1, 1))
 		UI.vlist(sf, 6)
-		local top = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 112), LayoutOrder = 1, Parent = sf })
-		UI.grid(top, 4, 112)
-		for i, k in ipairs(CL_ORDER) do
-			local v = G.CL[k]
-			local c = UI.cell({ LayoutOrder = i, Parent = top }, function()
-				if d.cls ~= k then
-					ctx.act("class", k)
-				end
-			end)
-			UI.select(c, d.cls == k)
-			T(c, v.n, 15, hex(v.c), { Position = UDim2.fromOffset(4, 4) })
-			T(c, v.d, 10, UI.C.sub, { Position = UDim2.fromOffset(4, 26), Size = UDim2.new(1, -8, 0, 82), TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top })
+		do
+			local v = G.CL[d.cls] or G.CL.BeastTamer
+			local sp = G.SPELL[d.cls] or G.SPELL.BeastTamer
+			local top = UI.cell({ Size = UDim2.new(1, -4, 0, 66), LayoutOrder = 1, Parent = sf })
+			T(top, v.n, 17, hex(v.c), { Position = UDim2.fromOffset(6, 4), TextXAlignment = Enum.TextXAlignment.Left })
+			T(top, v.d, 12, UI.C.sub, { Position = UDim2.fromOffset(6, 26), TextXAlignment = Enum.TextXAlignment.Left })
+			T(top, "秘術「" .. sp.n .. "」：" .. sp.d .. "　｜　クラスは街の「クラスの館」で購入・変更できます", 11, Color3.fromRGB(255, 229, 138), { Position = UDim2.fromOffset(6, 44), TextXAlignment = Enum.TextXAlignment.Left })
 		end
 		local bk = G.BOOKS[d.weapon] or G.BOOKS.novice
 		T(sf, "編成（" .. #d.party .. "/" .. d.up.slot .. "）タップで出し入れ。マップに出るのは1体目だけ（残りは控え：攻撃力の20%を加算、バトル中に交代可）　魔導書：" .. bk.n, 12, UI.C.sub, { LayoutOrder = 2, Size = UDim2.new(1, -8, 0, 32), TextXAlignment = Enum.TextXAlignment.Left })

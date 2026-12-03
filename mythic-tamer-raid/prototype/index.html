@@ -513,10 +513,13 @@ const BAITS={normal:{n:'通常の木の実',d:'自分のHPを30%回復',heal:.3,
 
 
 /* ---------- ゲームデータ ---------- */
-const CL={BeastTamer:{n:'ビーストテイマー',d:'攻撃特化。モンスター攻撃+30%・クリダメ+25%・たまごのランク+10%。秘術：獣王の号令',mA:1.3,cd:.25,tame:.1,sk:'紅蓮・爆炎連撃！',c:'#ff6a3d'},
- Guardian:{n:'ガーディアン',d:'耐久型。テイマー被ダメ-30%・味方全体の被ダメ-10%。秘術：守護の結界',mA:1,dr:.3,team:.1,sk:'聖盾・守護の陣！',c:'#3da5ff'},
- Summoner:{n:'サモナー',d:'手数型。攻撃速度+25%・技/奥義の威力+30%・魔導書ゲージ+15%。秘術：星霊の連唱',mA:1,spd:1.25,skm:1.3,gm:1.15,sk:'星霊・召喚連舞！',c:'#a65cff'},
- Alchemist:{n:'アルケミスト',d:'支援型。全ステ+10%・属性有利+20%・コイン+20%。秘術：七彩の祝福',mA:1.1,adv:1.8,coin:1.2,sk:'錬成・七彩の雨！',c:'#5ccf4a'}};
+const CL={BeastTamer:{n:'ビーストテイマー',d:'攻撃特化。モンスター攻撃+30%・クリダメ+25%・たまごのランク+10%。秘術：獣王の号令',mA:1.3,cd:.25,tame:.1,sk:'紅蓮・爆炎連撃！',c:'#ff6a3d',price:0},
+ Guardian:{n:'ガーディアン',d:'耐久型。テイマー被ダメ-30%・味方全体の被ダメ-10%。秘術：守護の結界',mA:1,dr:.3,team:.1,sk:'聖盾・守護の陣！',c:'#3da5ff',price:5000},
+ Summoner:{n:'サモナー',d:'手数型。攻撃速度+25%・技/奥義の威力+30%・魔導書ゲージ+15%。秘術：星霊の連唱',mA:1,spd:1.25,skm:1.3,gm:1.15,sk:'星霊・召喚連舞！',c:'#a65cff',price:10000},
+ Alchemist:{n:'アルケミスト',d:'支援型。全ステ+10%・属性有利+20%・コイン+20%。秘術：七彩の祝福',mA:1.1,adv:1.8,coin:1.2,sk:'錬成・七彩の雨！',c:'#5ccf4a',price:10000},
+ Hunter:{n:'ハンター',d:'会心型。クリティカル率+15%・クリダメ+40%。秘術：狩人の集中',mA:1,crit:.15,cd:.4,sk:'狩猟・必中の一閃！',c:'#ffc23a',price:20000},
+ Elementalist:{n:'エレメンタラー',d:'属性型。属性有利×2.0・不利でも等倍。秘術：四元の共鳴',mA:1,adv:2,noWeak:1,sk:'四元・共鳴の嵐！',c:'#3fd0d0',price:30000},
+ TreasureHunter:{n:'トレジャーハンター',d:'報酬型。コイン+40%・たまごのランク+25%・モンスター攻撃-10%。秘術：黄金の祝祭',mA:.9,coin:1.4,tame:.25,sk:'黄金・財宝の雨！',c:'#ff8ad8',price:50000}};
 const DUN=[
  {id:'Grassland',n:'始まりの緑風草原',el:'Grass',mi:['slime_Grass','rabbit_Grass','mushroom_Grass','flower_Grass','fairy_Grass'],boss:'treant'},
  {id:'Volcano',n:'灼熱の溶岩洞窟',el:'Fire',mi:['wolf_Fire','bat_Fire','crab_Fire','beetle_Fire','imp_Fire'],boss:'ifrit'},
@@ -526,7 +529,7 @@ const DUN=[
 let uidN=1;const nm=(id,lv=1,rank=1)=>({uid:uidN++,id,lv,rank,shiny:false});
 const S={coins:1500,gems:30,lv:3,exp:60,cls:'BeastTamer',
  av:{skin:1,hair:'h3',hc:1,face:'f1',eye:0,outfit:'apprentice',ot:0,hat:'none',cape:'none'},
- own:{apprentice:1,none:1},weapon:'novice',ownBook:{novice:1},
+ own:{apprentice:1,none:1},ownCls:{BeastTamer:1},weapon:'novice',ownBook:{novice:1},
  up:{atk:1,idle:1,slot:3,box:30,inc:3},eggs:[],baits:{normal:10,good:3,super:1,Fire:0,Water:0,Grass:2,Light:0,Dark:0},
  mons:[nm('slime_Grass',6),nm('slime_Grass',3),nm('wolf_Fire',4),nm('turtle_Water',2),nm('griffin_Light',2)],party:[],dex:{slime_Grass:1,wolf_Fire:1,turtle_Water:1,griffin_Light:1}};
 S.party=S.mons.slice(0,3).map(m=>m.uid);
@@ -534,7 +537,7 @@ const expNext=l=>Math.floor(50*l**1.6);
 const pHp=()=>300+40*(S.lv-1);
 const bookOf=(bk,id)=>{const b=BOOKS[bk]||BOOKS.novice;return{atk:1+(b.atk||0)+(b.el&&MON[id].el===b.el?b.ea:0),spd:1+(b.spd||0),crit:b.crit||0,wz:b.wz||5}};
 const mAtk=(m,cls,bk=S.weapon,own=1)=>Math.round(MON[m.id].atk*RAR[MON[m.id].r].m*(1+.08*(m.lv-1))*(1+.15*(m.rank-1))*(CL[cls].mA||1)*bookOf(bk,m.id).atk*(own?1+.03*(S.up.atk-1):1));
-const elemM=(a,d,cls)=>BEAT[a]===d?(CL[cls].adv||1.5):BEAT[d]===a?.75:1;
+const elemM=(a,d,cls)=>BEAT[a]===d?(CL[cls].adv||1.5):BEAT[d]===a?(CL[cls].noWeak?1:.75):1;
 const fmt=n=>Math.round(n).toLocaleString('ja-JP');
 
 /* ---------- 背景（街：見下ろしタイルマップ／バトル：見下ろしアリーナ） ---------- */
@@ -585,16 +588,17 @@ const FAC=[
  {id:'cloth',n:'服屋',wall:'#fbe6ec',roof:'#e05a8a',ic:'shirt'},
  {id:'hair',n:'美容院',wall:'#efe6fb',roof:'#8a5ad8',ic:'scissor'},
  {id:'clinic',n:'整形外科',wall:'#f4f8f8',roof:'#2fb0a0',ic:'mirror'},
- {id:'fusion',n:'融合',wall:'#8a7aaa',roof:'#3a2a5a',ic:'swirl'}];
+ {id:'fusion',n:'融合',wall:'#8a7aaa',roof:'#3a2a5a',ic:'swirl'},
+ {id:'class',n:'クラスの館',wall:'#f6ecd0',roof:'#d8a020',ic:'paw'}];
 function drawTown(){setBg(MAPW,MAPH);
  floor(0,0,MAPW,MAPH,'#7ccf5a','#78ca56',grassDeco);
  road(56,240,1168,48);road(56,624,1168,48);road(616,176,48,496);
  E(bgp,640,420,116,78,'#b89a6a');if(!texShape('town_r',526,346,228,148,q=>E(q,640,420,110,72,'#fff')))E(bgp,640,420,110,72,'#e6d6aa');for(let a=0;a<28;a++){const t=a/28*Math.PI*2;R(bgp,640+Math.cos(t)*96,420+Math.sin(t)*62,7,4,'#cbb684')}
- const pos=[[96,64],[320,64],[800,64],[1024,64],[96,448],[320,448],[864,448]];
+ const pos=[[96,64],[320,64],[800,64],[1024,64],[96,448],[320,448],[864,448],[1080,448]];
  FAC.forEach((f,i)=>{const[x,y]=pos[i];f.r=[x,y,160,164];road(x+58,y+164,44,i<4?12:12)});
- tallGrass(96,300,176,64);tallGrass(996,300,192,72);tallGrass(500,470,96,96);pond(1060,452,180,140);
- for(let i=0;i<(MAPP.t_flower?26:70);i++){const x=40+hsh(i,11)*1200,y=300+hsh(11,i)*400;if((y>612&&y<684)||(x>600&&x<680)||Math.hypot(x-640,(y-420)*1.5)<130||(x>1040&&y>430)||FAC.some(f=>x>f.r[0]-20&&x<f.r[0]+180&&y>f.r[1]&&y<f.r[1]+190))continue;stamp(FLOW(['#ff6a8a','#ffd84a','#ffffff','#b08aff'][i%4]),x,y)}
- for(const x of[1068,1102,1136,1170,1204])stamp(FENCE(),x,452);
+ tallGrass(96,300,176,64);tallGrass(996,300,192,72);tallGrass(500,470,96,96);
+ for(let i=0;i<(MAPP.t_flower?26:70);i++){const x=40+hsh(i,11)*1200,y=300+hsh(11,i)*400;if((y>612&&y<684)||(x>600&&x<680)||Math.hypot(x-640,(y-420)*1.5)<130||FAC.some(f=>x>f.r[0]-20&&x<f.r[0]+180&&y>f.r[1]&&y<f.r[1]+190))continue;stamp(FLOW(['#ff6a8a','#ffd84a','#ffffff','#b08aff'][i%4]),x,y)}
+ 
  gate(540,-2);fountain(640,430);FAC.forEach(f=>house(f,f.r[0],f.r[1]));
  for(const x of[288,520,760,992])stamp(LAMP(),x,242);for(const[x,y]of[[300,610],[560,610],[740,240],[800,610]])stamp(BUSH(),x,y);
  for(let x=0;x<MAPW+40;x+=50){if(x>500&&x<780)continue;stamp(TREE(),x,52)}for(let x=0;x<MAPW+40;x+=50)stamp(TREE(),x+25,742);for(let y=90;y<MAPH;y+=52){stamp(TREE(),18,y);stamp(TREE(),1262,y)}}
@@ -747,7 +751,7 @@ function townStep(dt){if(!hero)return;{const eb=$('#eggb');if(eb){const n=eggsRe
  setCam(Math.max(0,Math.min(MAPW-640,hero.x-320)),Math.max(0,Math.min(MAPH-360,hero.y-210)))}
 
 /* ---------- 施設 ---------- */
-function openFac(id){({upgrade:openUpgrade,bait:openBait,equip:openEquip,cloth:openCloth,hair:openHair,clinic:openClinic,fusion:openFusion,gate:openGate})[id]()}
+function openFac(id){({upgrade:openUpgrade,bait:openBait,equip:openEquip,cloth:openCloth,hair:openHair,clinic:openClinic,fusion:openFusion,class:openClassShop,gate:openGate})[id]()}
 function pay(c){if(S.coins<c){toast('コインが足りません');return false}S.coins-=c;hud();return true}
 function openUpgrade(){const b=openModal('アップグレード');const it=[['atk','モンスター強化','全モンスターの攻撃 +3% / Lv',l=>Math.round(200*l**1.5),10],['idle','放置効率','放置上限 +1時間・獲得 +10%',l=>Math.round(300*l**1.6),10],['slot','モンスター編成枠','3 → 4 → 5 枠',l=>l===3?1000:3000,5],['box','モンスターBOX','+10 体',l=>200+(l-30)*20,150]];
  const draw=()=>{b.innerHTML='';const g=h('<div class="grid" style="grid-template-columns:1fr 1fr"></div>');it.forEach(([k,n,d,cost,max])=>{const lv=S.up[k],done=lv>=max,c=cost(lv);const cell=h(`<div class="cell" style="text-align:left;cursor:default"><div style="font-size:20px">${n} <span class="small">${k==='slot'?lv+'枠':k==='box'?lv+'体':'Lv.'+lv}</span></div><div class="small">${d}</div><div class="row" style="margin-top:8px"><button class="btn" ${done?'disabled':''}>${done?'最大':'強化 '+fmt(c)}</button></div></div>`);cell.querySelector('.btn').onclick=()=>{if(!done&&pay(c)){S.up[k]=k==='box'?lv+10:lv+1;burst(240,130,['#ffd84a','#fff'],14);draw()}};g.appendChild(cell)});b.appendChild(g)};draw()}
@@ -774,7 +778,10 @@ function openFusion(){let sel=[];const b=openModal('融合',820,450);const draw=
  if(res){pv.append(h(`<div class="small">${kind}</div>`),cvs(monSprite(res.id),128),h(`<div>${MON[res.id].n} ★${res.rank}</div>`),h(`<div class="small">成功率 100%（大成功 10%）<br>必要 <span class="price">${fmt(cost)}G</span></div>`));const bt=h('<button class="btn" style="margin-top:6px">融合する</button>');bt.onclick=()=>{if(!pay(cost))return;const big=Math.random()<.1;S.mons=S.mons.filter(m=>!sel.includes(m.uid));const nmn=kind==='同種ランクアップ'?{...res,uid:uidN++,rank:res.rank+(big?1:0)}:{...nm(res.id),rank:big?2:1};S.mons.push(nmn);S.party=S.party.filter(u=>S.mons.some(m=>m.uid===u));S.dex[nmn.id]=1;sel=[];flash('#fff',200);shake(4,250);burst(480/2,100,['#a65cff','#ff8ad8','#fff','#ffd84a'],30,120);banner(big?'大成功！！':'融合成功！',MON[nmn.id].n+' ★'+nmn.rank,180);draw()};pv.append(bt)}
  else pv.append(h(`<p class="small">BOXから2体えらんでください。<br>・同じモンスター2体 → ランクアップ<br>・ウルフ＋スライム → キメラ<br>・グリフォン＋タートル → ユニコーン</p>`));
  row.append(g,pv);b.appendChild(row)};draw()}
-function openStatus(){const b=openModal('ステータス・クラス・編成',840,460);const draw=()=>{b.innerHTML='';const g=h('<div class="grid" style="grid-template-columns:repeat(4,1fr)"></div>');Object.entries(CL).forEach(([k,v])=>{const c=h(`<div class="cell ${S.cls===k?'sel':''}"><div style="color:${v.c};font-size:16px">${v.n}</div><div class="small" style="font-size:12px;text-align:left">${v.d}</div></div>`);c.onclick=()=>{S.cls=k;hud();draw()};g.appendChild(c)});b.appendChild(g);
+function openClassShop(){const b=openModal('クラスの館',860,470);const draw=()=>{b.innerHTML='';b.appendChild(h('<div class="small">クラスはここでだけ購入・変更できます。一度買ったクラスには、いつでも無料で切りかえられます。</div>'));const g=h('<div class="grid" style="grid-template-columns:repeat(4,1fr);margin-top:6px"></div>');
+ Object.entries(CL).forEach(([k,v])=>{const own=S.ownCls[k],cur=S.cls===k,sp=SPELL[k];const c=h(`<div class="cell ${cur?'sel':''}" style="cursor:default;text-align:left"><div style="color:${v.c};font-size:16px">${v.n}</div><div class="small" style="font-size:12px;min-height:48px">${v.d}</div><div class="small" style="font-size:12px;color:#ffe58a;min-height:34px">秘術「${sp.n}」：${sp.d}</div><button class="btn" style="font-size:14px;padding:3px 12px 5px;margin-top:4px" ${cur?'disabled':''}>${cur?'使用中':own?'切りかえる':'購入 '+fmt(v.price)}</button></div>`);
+  c.querySelector('.btn').onclick=()=>{if(cur)return;if(!own){if(!pay(v.price))return;S.ownCls[k]=1;banner('クラス獲得！',v.n,160)}S.cls=k;hud();burst(hero.x,hero.y-30,[v.c,'#fff','#ffd84a'],16);draw()};g.appendChild(c)});b.appendChild(g)};draw()}
+function openStatus(){const b=openModal('ステータス・クラス・編成',840,460);const draw=()=>{b.innerHTML='';{const v=CL[S.cls],sp=SPELL[S.cls];b.appendChild(h(`<div class="cell" style="cursor:default;text-align:left"><div><span style="color:${v.c};font-size:18px">${v.n}</span>　<span class="small">${v.d}</span></div><div class="small" style="margin-top:2px">秘術「${sp.n}」：${sp.d}　｜　クラスは街の「クラスの館」で購入・変更できます</div></div>`))}
  b.appendChild(h(`<div class="small" style="margin:10px 0 4px">編成（${S.party.length}/${S.up.slot}）— タップで出し入れ。マップに出るのは1体目だけ（残りは控え：攻撃力の20%を加算、バトル中に交代可）。攻撃力はクラス補正込み　｜　魔導書：${(BOOKS[S.weapon]||BOOKS.novice).n}（${(BOOKS[S.weapon]||BOOKS.novice).d}）</div>`));const g2=h('<div class="grid" style="grid-template-columns:repeat(6,1fr);max-height:190px;overflow:auto"></div>');S.mons.forEach(m=>{const inP=S.party.includes(m.uid);const c=monCell(m,inP);c.appendChild(h(`<div class="small" style="font-size:12px">攻撃 ${mAtk(m,S.cls)}</div>`));c.onclick=()=>{if(inP)S.party=S.party.filter(u=>u!==m.uid);else if(S.party.length<S.up.slot)S.party.push(m.uid);else toast('編成枠がいっぱいです');draw()};g2.appendChild(c)});b.appendChild(g2)};draw();b.parentElement.querySelector('.x').addEventListener('click',()=>enterTown())}
 function openBag(){const b=openModal('バッグ',720,360);const g=h('<div class="grid" style="grid-template-columns:repeat(4,1fr)"></div>');Object.entries(BAITS).forEach(([k,v])=>{const c=h(`<div class="cell" style="cursor:default"><div style="font-size:14px">${v.n}</div><div class="price" style="font-size:18px">×${S.baits[k]}</div></div>`);c.prepend(cvs(icon(...v.ic),48));g.appendChild(c)});b.append(h('<div class="sec">餌</div>'),g)}
 function monInfo(k){const v=MON[k],M=MSK[k];if(!M)return'';return`<div style="display:flex;gap:14px;align-items:flex-start"><div style="flex:1"><div style="font-size:18px">${v.n} <span class="elb" style="--ec:${EL[v.el].c}">${EL[v.el].n}</span> <span class="chip" style="--c:${RAR[v.r].c};color:#120a22;text-shadow:none">${RAR[v.r].n}</span></div><div class="sec" style="margin-top:6px">スキル（常に発動）</div><div><b style="font-weight:400;color:#bfe8ff">${M.sk[0]}</b>：${M.sk[1]}</div><div class="sec" style="margin-top:6px">技（通常攻撃5回ごと）</div><div><b style="font-weight:400;color:#bfe8ff">${M.wz.n}</b>：攻撃力×${M.wz.m}（${{multi:`近くの敵${M.wz.k}体`,volley:`${M.wz.k}連射`,single:'単体に大ダメージ',aoe:'着弾地点の周り',line:'直線上を貫く'}[M.wz.t]}）</div><div class="sec" style="margin-top:6px">奥義（技5回ごと）</div><div><b style="font-weight:400;color:#ffe58a">${M.ou.n}</b>：${M.ou.d}（攻撃力×${M.ou.m}）</div></div></div>`}
@@ -931,7 +938,7 @@ function ougi(m){const O=MSK[m.mid]?.ou;if(!O||m.hp<=0)return;const c=EL[m.ek].c
 function nearest(a,r=1e9){let b=null,bd=r;for(const e of B.en){if(e.hp<=0||e.catching)continue;const d=Math.hypot(e.x-a.x,e.y-a.y);if(d<bd){bd=d;b=e}}return b}
 function shoot(a,e,dmg,col,o,big){const ek=a.ek&&FXC[a.ek]?a.ek:null;let el;if(ek){el=cvs(projSpr(ek),13*U*(big?2:.85));el.className='prj'+(ek==='Grass'||ek==='Light'?' spin':'')}else{el=document.createElement('div');el.className='pr'+(big?' big':'');el.style.background=col;el.style.boxShadow=`0 0 6px 2px ${col}`}wfx.appendChild(el);B.proj.push({el,x:a.x,y:a.y-26,e,dmg,src:a,o,ek,big,col,tr:0})}
 function ringFx(x,y,r,col){const d=document.createElement('div');d.className='ring';d.style.cssText=`left:${x*U}px;top:${y*U}px;width:${r*2*U}px;height:${r*1.3*U}px;border-color:${col}`;wfx.appendChild(d);d.animate([{transform:'translate(-50%,-50%) scale(.1)',opacity:1},{transform:'translate(-50%,-50%) scale(1)',opacity:0}],{duration:500,easing:'steps(10)'}).onfinish=()=>d.remove()}
-function hit(src,e,base,o={}){if(!e||e.hp<=0)return;const cls=src.cls||'BeastTamer',C=CL[cls];const PS=MSK[src.mid]?.p||{};const em=PS.dual?Math.max(...PS.dual.map(x=>elemM(x,e.ek,cls))):src.ek?elemM(src.ek,e.ek,cls):1;const crit=Math.random()<.08+(o.crit||0)+(PS.crit||0)+(src.bcrit||0);if(PS.slow)e.slowT=3;if(PS.stun&&Math.random()<PS.stun&&!e.boss){e.stunT=2;pop(e.x,e.y-e.sz-4,'しびれ','info')}const d=base*em*(crit?1.5+(C.cd||0):1)*(B.feverT>0?3:1)*(e.brk>0?2:1)*(src.buffT>0?(src.buffM||2):1)*(o.m||1)*(.95+Math.random()*.1);
+function hit(src,e,base,o={}){if(!e||e.hp<=0)return;const cls=src.cls||'BeastTamer',C=CL[cls];const PS=MSK[src.mid]?.p||{};const em=PS.dual?Math.max(...PS.dual.map(x=>elemM(x,e.ek,cls))):src.ek?elemM(src.ek,e.ek,cls):1;const crit=B.critT>0||Math.random()<.08+(o.crit||0)+(PS.crit||0)+(src.bcrit||0)+(C.crit||0);if(PS.slow)e.slowT=3;if(PS.stun&&Math.random()<PS.stun&&!e.boss){e.stunT=2;pop(e.x,e.y-e.sz-4,'しびれ','info')}const d=base*em*(crit?1.5+(C.cd||0):1)*(B.feverT>0?3:1)*(e.brk>0?2:1)*(src.buffT>0?(src.buffM||2):1)*(o.m||1)*(.95+Math.random()*.1);
  e.hp-=d;e.hurt=.15;if(e.charge>0)e.chargeDmg=(e.chargeDmg||0)+d;const who=src.owner||src.name;B.dmg[who]=(B.dmg[who]||0)+d;
  const big=o.big||crit;dmgNum(e,e.x+(Math.random()*10-5),e.y-e.sz*.75,d,o.big?'big':crit?'crit':'n');burst(e.x,e.y-e.sz*.35,o.col||(em>1?EL[src.ek].c:['#fff','#ffe680']),big?12:5,big?80:40);if(crit&&!o.big){shake(2);B.pause=.04}
  if(B.feverT<=0){B.fever=Math.min(100,B.fever+(o.fv??.5)*2/(room.length+1))}if(B.fever>=100&&B.feverT<=0)fever();
@@ -944,9 +951,10 @@ function tap(x,y){const tg=B.en.filter(e=>e.hp>0&&!e.catching&&Math.hypot(e.x-x,
 function fever(){B.feverT=20;banner('UNISON FEVER!!','20秒間 攻撃力×3・ドロップ率×2',170,1600);flash('#ffd84a',200);$('#tint').style.background='#ffd84a30'}
 function skillBurst(a,mult,cx,cy,r){const C=CL[a.cls];flash(C.c,140);shake(6,350);ringFx(cx,cy,r,C.c);ringFx(cx,cy,r*.6,'#fff');B.en.slice().filter(e=>Math.hypot(e.x-cx,e.y-cy)<r).forEach(e=>{hit(a,e,a.atkV*mult*(C.skm||1),{big:1,col:[C.c,'#fff','#ffd84a'],fv:2});const[nx,ny]=norm(e.x-cx,e.y-cy);if(!e.boss){e.x+=nx*24;e.y+=ny*24}});
  if(a.cls==='Guardian')B.allies.forEach(b=>{if(b.hp>0){b.hp=Math.min(b.mhp,b.hp+b.mhp*.3);pop(b.x,b.y-60,'+HP','heal')}})}
-const SPELL={BeastTamer:{n:'獣王の号令',d:'味方モンスター全員の攻撃×2.5（10秒）',m:2.5},Guardian:{n:'守護の結界',d:'攻撃×2（10秒）＋味方の被ダメージ半減＋HP30%回復',m:2,shield:1},Summoner:{n:'星霊の連唱',d:'攻撃×2（10秒）＋全モンスターがすぐ技を出す',m:2,waza:1},Alchemist:{n:'七彩の祝福',d:'攻撃×2（12秒）＋フィーバーゲージ+30',m:2,t:12,fev:30}};
+const SPELL={BeastTamer:{n:'獣王の号令',d:'味方モンスター全員の攻撃×2.5（10秒）',m:2.5},Guardian:{n:'守護の結界',d:'攻撃×2（10秒）＋味方の被ダメージ半減＋HP30%回復',m:2,shield:1},Summoner:{n:'星霊の連唱',d:'攻撃×2（10秒）＋全モンスターがすぐ技を出す',m:2,waza:1},Alchemist:{n:'七彩の祝福',d:'攻撃×2（12秒）＋フィーバーゲージ+30',m:2,t:12,fev:30},Hunter:{n:'狩人の集中',d:'攻撃×2（10秒）＋その間の攻撃がすべてクリティカル',m:2,critAll:1},Elementalist:{n:'四元の共鳴',d:'攻撃×2（10秒）＋ボス以外の敵を3秒しびれさせる',m:2,stunAll:3},TreasureHunter:{n:'黄金の祝祭',d:'攻撃×2（10秒）＋報酬コイン+150＋フィーバーゲージ+20',m:2,bonus:150,fev:20}};
 function bookSpell(a){const C=CL[a.cls],Sp=SPELL[a.cls],bk=BOOKS[a.weapon]||BOOKS.novice,mine=a.you;const go=()=>{if(!B||B.end)return;a.atk=a.atkD*2;flash(bk.c,mine?200:90);if(mine)shake(5,300);ringFx(a.x,a.y-30,mine?180:110,bk.c);B.mons.forEach(m=>{if(m.owner===a.name||Sp.m>2||mine){m.buffT=Sp.t||10;m.buffM=Sp.m;ringFx(m.x,m.y-20,28,'#ffd84a');burst(m.x,m.y-24,['#ffd84a','#fff',bk.c],10,40);if(Sp.waza&&m.owner===a.name){const e=nearest(m,300);if(e)waza(m,e)}}});
  if(Sp.shield){B.shieldT=10;B.allies.forEach(b=>{if(b.hp>0){b.hp=Math.min(b.mhp,b.hp+b.mhp*.3);pop(b.x,b.y-60,'+30%','heal')}})}if(Sp.fev&&B.feverT<=0){B.fever=Math.min(100,B.fever+Sp.fev);if(B.fever>=100)fever()}
+ if(Sp.critAll)B.critT=Sp.t||10;if(Sp.stunAll)B.en.forEach(e=>{if(e.hp>0&&!e.boss){e.stunT=Sp.stunAll;pop(e.x,e.y-e.sz-4,'しびれ','info')}});if(Sp.bonus){B.coins+=Sp.bonus;pop(a.x,a.y-100,'+'+Sp.bonus+'コイン','crit')}
  label(a.x,a.y-84,'魔導書：'+Sp.n,bk.c);if(mine)banner(Sp.n,Sp.d,160,1400)};
  if(!mine){go();return}B.pause=1.45;const bc=bk.c,BC=[lt(bc,.85),lt(bc,.5),bc,dk(bc,.85),dk(bc,.6),dk(bc,.3)];cutIn({cols:BC,tag:'秘術',sub:bk.n,name:Sp.n,art:()=>avCanvas(S.av,300,S.weapon)},go)}
 function special(){const me=B.allies.find(a=>a.you);if(me.gauge<100||B.end||me.hp<=0)return;me.gauge=0;bookSpell(me)}
@@ -1151,7 +1159,7 @@ function finish(clear,wipe){if(B.end)return;B.end=true;$('#itbar')?.remove();B.p
 function drawMini(){const c=$('#mm');if(!c)return;const g=c.getContext('2d'),k=128/1920,X=x=>(x+MX)*k,Y=y=>(y-MY0)*k;g.clearRect(0,0,128,72);g.fillStyle='#ffffff30';g.fillRect(X(cam[0]),Y(cam[1]),640*k,360*k);g.fillStyle='#ffd84a';for(const c of B.chests)if(!c.open)g.fillRect(X(c.x)-1,Y(c.y)-1,2,2);for(const e of B.en){const s=e.boss?4:2;g.fillStyle=e.boss?'#c86aff':e.catching?'#ffd84a':'#ff5a5a';g.fillRect(X(e.x)-s/2,Y(e.y)-s/2,s,s)}for(const a of B.allies){g.fillStyle=a.you?'#ffffff':'#6ad0ff';g.fillRect(X(a.x)-2,Y(a.y)-2,4,4)}}
 function battleStep(rdt){if(!B)return;if(B.pause>0){B.pause-=rdt;return}if(B.end)return;const dt=rdt*B.speed;B.elapsed+=dt;B.t-=dt;if(B.votes){let ch=0;for(const v of Object.values(B.votes))if(!v.on&&B.elapsed>=v.at){v.on=true;ch=1}if(ch)B.updSpd()}
  if(B.t<=0){B.t=0;finish(false);return}
- if(B.shieldT>0)B.shieldT-=dt;if(B.feverT>0){B.feverT-=dt;if(B.feverT<=0){B.fever=0;$('#tint').style.background='transparent'}}
+ if(B.shieldT>0)B.shieldT-=dt;if(B.critT>0)B.critT-=dt;if(B.feverT>0){B.feverT-=dt;if(B.feverT<=0){B.fever=0;$('#tint').style.background='transparent'}}
  {const me=B.allies.find(a=>a.you);if(keys.x||keys.y){B.tx=me.x+keys.x*40;B.ty=me.y+keys.y*40}
  B.tx=Math.max(-MX+50,Math.min(MX-50,B.tx));B.ty=Math.max(MY0+70,Math.min(MY1-20,B.ty));
  const ps=B.allies.filter(a=>a.hp>0&&!a.you),gx=ps.length?ps.reduce((s,a)=>s+a.x,0)/ps.length:me.x,gy=ps.length?ps.reduce((s,a)=>s+a.y,0)/ps.length:me.y,lx=B.tx-gx,ly=B.ty-gy,ld=Math.hypot(lx,ly);

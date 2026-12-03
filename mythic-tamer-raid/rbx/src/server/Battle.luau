@@ -71,6 +71,7 @@ function Battle.new(members, cfg)
 		fever = 0,
 		feverT = 0,
 		shieldT = 0,
+		critT = 0,
 		coins = 0,
 		exp = 0,
 		over = false,
@@ -284,7 +285,7 @@ function Battle:hit(src, e, base: number, o)
 	else
 		em = F.elemM(src.ek, e.ek, src.cls)
 	end
-	local crit = rng:NextNumber() < 0.08 + (o.crit or 0) + (PS.crit or 0) + (src.bcrit or 0)
+	local crit = self.critT > 0 or rng:NextNumber() < 0.08 + (o.crit or 0) + (PS.crit or 0) + (src.bcrit or 0) + (C.crit or 0)
 	if PS.slow then
 		e.slowT = 3
 	end
@@ -446,6 +447,21 @@ function Battle:spell(plr: Player)
 				self:fx("heal", b.x, b.y, 30)
 			end
 		end
+	end
+	if Sp.critAll then
+		self.critT = Sp.t or 10
+	end
+	if Sp.stunAll then
+		for _, e in self.en do
+			if e.hp > 0 and not e.boss then
+				e.stunT = Sp.stunAll
+				self:fx("txt", e.x, e.y - 40, "しびれ")
+			end
+		end
+	end
+	if Sp.bonus then
+		self.coins += Sp.bonus
+		self:fx("txt", a.x, a.y - 100, "+" .. Sp.bonus .. "コイン")
 	end
 	if Sp.fev and self.feverT <= 0 then
 		self.fever = math.min(100, self.fever + Sp.fev)
@@ -615,6 +631,9 @@ function Battle:stepOne(dt: number)
 	end
 	if self.shieldT > 0 then
 		self.shieldT -= dt
+	end
+	if self.critT > 0 then
+		self.critT -= dt
 	end
 	if self.feverT > 0 then
 		self.feverT -= dt

@@ -25,6 +25,7 @@ local function default()
 		-- 見た目（数字は 0 から。試作と同じ）
 		av = { skin = 1, hair = "h3", hc = 1, face = "f1", eye = 0, outfit = "apprentice", ot = 0, hat = "none", cape = "none" },
 		own = { apprentice = true, none = true },
+		ownCls = { BeastTamer = true }, -- 買ったクラス（クラスの館でだけ買う・切りかえる）
 		weapon = "novice",
 		ownBook = { novice = true },
 		up = { atk = 1, idle = 1, slot = 3, box = 30 },
@@ -75,6 +76,8 @@ local function migrate(d)
 		m.rank = m.rank or 1
 		m.lv = m.lv or 1
 	end
+	-- v1 のころに選んでいたクラスは持っていることにする
+	d.ownCls[d.cls] = true
 	d.v = 2
 	return d
 end

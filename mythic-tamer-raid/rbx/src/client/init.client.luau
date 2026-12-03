@@ -934,6 +934,7 @@ local OPENERS = {
 	hair = function() Panels.hair() end,
 	clinic = function() Panels.clinic() end,
 	fusion = function() Panels.fusion() end,
+	class = function() Panels.classShop() end,
 	gate = function()
 		if rooms and rooms.mine then
 			Panels.room()

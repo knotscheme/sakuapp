@@ -122,7 +122,7 @@ function F.elemM(a: string?, d: string?, cls: string): number
 	if G.BEAT[a] == d then
 		return (G.CL[cls] and G.CL[cls].adv) or 1.5
 	elseif G.BEAT[d] == a then
-		return 0.75
+		return if G.CL[cls] and G.CL[cls].noWeak then 1 else 0.75
 	end
 	return 1
 end
