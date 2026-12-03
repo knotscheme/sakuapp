@@ -44,7 +44,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 #tint{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply}
 .note{font-size:13px;color:#a99cc8;text-align:center;padding:0 12px}
 .act{position:absolute;width:0;height:0}
-.act canvas{position:absolute}
+.act canvas{position:absolute}.act{pointer-events:none}#spots{z-index:9000}
 .hpb{position:absolute;height:3px;background:#0b0814b0;border:1px solid #0b0814;border-radius:2px;box-shadow:0 1px 0 #0006;transition:opacity .2s}
 .hpb i{display:block;height:100%;background:linear-gradient(#b8ff9a,#4fc84a);border-radius:1px;transition:width .12s}
 .hpb.en i{background:linear-gradient(#ffb0a0,#ff4a4a)}.hpb.full{opacity:0}
@@ -205,6 +205,10 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .npcb .bub{position:absolute;left:-17px;top:-140px;width:34px;height:34px;display:grid;place-items:center;background:#fff;border:3px solid #06080f;border-radius:8px;box-shadow:inset 0 -3px 0 #c8d0e0;animation:nbob 1.4s ease-in-out infinite;pointer-events:none}
 .npcb .bub::after{content:'';position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);border:6px solid transparent;border-top-color:#06080f}
 .npcb .bub canvas{width:24px;height:24px}.npcb .nn{position:absolute;left:50%;top:6px;transform:translateX(-50%);white-space:nowrap;font:12px 'DotGothic16',monospace;color:#fff;text-shadow:1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000;pointer-events:none}
+.npcb .say{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);width:max-content;max-width:210px;padding:6px 10px;background:#fff;color:#2a2440;border:3px solid #06080f;border-radius:8px;font:13px/1.35 'DotGothic16',monospace;text-align:left;box-shadow:0 3px 0 #0004;animation:sayin .18s ease-out;pointer-events:none;z-index:5}
+.npcb .say::after{content:'';position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);border:7px solid transparent;border-top-color:#06080f}
+@keyframes sayin{from{transform:translateX(-50%) scale(.6);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+.npcb.tlk .nn{color:#e8f0ff;font-size:11px}
 .npcb:hover .bub,.npcb:focus-visible .bub{background:#ffe58a}
 @keyframes nbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 .wnm{position:absolute;white-space:nowrap;transform:translateX(-50%);font:11px 'DotGothic16',monospace;color:#e8f0ff;text-shadow:1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000;pointer-events:none}
@@ -1022,6 +1026,7 @@ function enterTown(){screen='town';clearWorld();ui.innerHTML='';const sp=$('#spo
  townStep(0);
  if(!enterTown.idleShown){enterTown.idleShown=1;const c=Math.round(120*(5+2*3)*(1+.1*(S.up.idle-1))/10)*10;S.coins+=c;hud();setTimeout(()=>{const b=openModal('おかえりなさい！',460,230);b.innerHTML=`<p style="font-size:20px">放置中にモンスターたちが<br><span class="price">${fmt(c)} コイン</span> を集めてくれました（2時間分）。</p><button class="btn">受け取る</button>`;b.querySelector('.btn').onclick=closeModal},300)}}
 /* 街の人：お店の前に店員（タップでお店が開く）＋街を歩く人とモンスター */
+const TALK=['10WAVEごとにボスが出るんだって。','ボスを倒すとたまごが出るよ！','深いWAVEのボスほど、いいたまごを落とすらしい。','みんなでWAVEスキップにチェックすると、敵が早く出てくるよ。','金のたまご、いつか孵してみたいなあ。','噴水の水、きれいでしょ？','餌の店の木の実、回復にべんりだよ。','魔導書を変えると、モンスターがぐっと強くなるよ。','クラスの館でクラスロールができるよ。','今日のデイリークエスト、もう終わった？','色ちがいのモンスターを見たことある？','強化の鍛冶屋さん、腕はたしかだよ。','モンスターはドラッグで編成を入れかえられるよ。','ハードはきびしいけど、レアなたまごが出やすいんだ。','服屋の新作、かわいかったなあ。'];
 const NPCN={upgrade:'鍛冶屋のガンツ',bait:'餌屋のポポ',equip:'司書のミレイ',cloth:'仕立て屋のリリ',hair:'美容師のカミラ',clinic:'先生のノア',fusion:'錬金術師ゼノ',class:'館長オルド'};
 let walkers=[];const WNAME=['ユウ','ミナ','ソラ','レン','ハル','アオイ','リク','ココ','タク','ナナ'];
 function npcCfg(i){let r=i*9301+49297;const q=n=>{r=(r*9301+49297)%233280;return Math.floor(r/233280*n)};const ks=k=>Object.keys(k);return{skin:q(6),hair:ks(HAIRS)[q(ks(HAIRS).length)],hc:q(12),face:ks(FACES)[q(ks(FACES).length)],eye:q(6),outfit:ks(OUTFITS)[q(ks(OUTFITS).length)],ot:q(6),hat:['none','feather','crown','none'][q(4)],cape:'none'}}
@@ -1032,7 +1037,7 @@ function townNpcs(sp){walkers=[];
   // 看板（建物 → 店員 → 看板 の順に並ぶ）。g_sign（42×46に切り抜き済み）を1.1倍にして、板にお店の名前を書く
   const gx=x+46,gy=y+2,K=1.1,sg=h(`<button class="sgn" aria-label="${f.n}" style="left:${(gx-21*K)*U}px;top:${(gy-46*K)*U}px;width:${42*K*U}px;height:${46*K*U}px"><span style="top:${16*K*U}px">${f.n.replace('ショップ','店')}</span></button>`);if(MAPP.g_sign)sg.prepend(cvs(MAPP.g_sign,42*K*U));sg.onclick=e=>{e.stopPropagation();openFac(f.id)};sp.appendChild(sg)});
  const pool=DUN.flatMap(d=>d.mi.slice(0,4));
- const nms=WNAME.slice().sort(()=>Math.random()-.5);[[508,402],[778,398],[700,330],[724,520],[420,430]].forEach(([x,y],i)=>{const a=addActor({cfg:botCfg(),x,y,tx:x,ty:y});a.face=Math.random()<.5?1:-1;const n=h(`<div class="wnm">${nms[i]}</div>`);n.style.left=x*U+'px';n.style.top=(y+4)*U+'px';sp.appendChild(n)}); // 街の人は噴水のまわりにちらばって立っているだけ（道の真ん中には置かない）
+ const nms=WNAME.slice().sort(()=>Math.random()-.5);[[508,402],[778,398],[232,430],[1050,436]].forEach(([x,y],i)=>{const a=addActor({cfg:botCfg(),x,y,tx:x,ty:y});a.face=x<640?1:-1;const b=h(`<button class="npcb tlk" aria-label="${nms[i]}に話しかける" style="left:${x*U}px;top:${y*U}px"><span class="hit"></span><span class="nn">${nms[i]}</span></button>`);let last=-1,tm=0;b.onclick=e=>{e.stopPropagation();let k;do k=Math.floor(Math.random()*TALK.length);while(k===last&&TALK.length>1);last=k;b.querySelector('.say')?.remove();const sb=h(`<span class="say">${TALK[k]}</span>`);b.appendChild(sb);clearTimeout(tm);tm=setTimeout(()=>sb.remove(),3800)};sp.appendChild(b)}); /* 街の人：噴水のまわりは2人まで、あとの2人は花だんのそば。タップするとランダムにしゃべる */
  [[150,360],[250,352],[1110,376],[548,540],[800,586]].forEach(([x,y])=>{const m=addActor({mid:rnd(pool),x,y,tx:x,ty:y});m.face=Math.random()<.5?1:-1}) // 野生のモンスターは草むらでじっとしている
 }
 function walkStep(dt){for(const a of walkers){if(a.owner){const o=a.owner,f=o.face||1;a.tx=o.x-f*34;a.ty=o.y+4;a.spd=o.spd*1.25}else{const d0=Math.hypot(a.tx-a.x,a.ty-a.y);if(d0<2){a.wait-=dt;if(a.wait<=0){a.wait=1.5+Math.random()*(a.wild?5:4);const[x,y]=a.wild&&Math.random()<.6?[a.x+(Math.random()-.5)*160,a.ry-6+Math.random()*16]:roadPt(a.ry);a.tx=Math.max(60,Math.min(MAPW-60,x));a.ty=y}}}
