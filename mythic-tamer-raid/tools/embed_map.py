@@ -18,7 +18,7 @@ def pack(folder, trim):
   return d
 
 
-for name, folder, trim, store in [('MAP_URI', 'map', True, 'MAPP'), ('ITEM_URI', 'item', False, 'ITEMP')]:
+for name, folder, trim, store in [('MAP_URI', 'map', True, 'MAPP'), ('ITEM_URI', 'item', False, 'ITEMP'), ('OUTFIT_URI', 'outfit', False, 'OUTFITP')]:
     d = pack(folder, trim)
     a = s.index(f'const {name}=')
     b = s.index(f';const {store}={{}};', a)
