@@ -316,15 +316,15 @@ function P.upgrade()
 		UI.stroke(hero, UI.C.edge, 1, 0.5)
 		artSprite("Icon/" .. ic, 64)(hero)
 		UI.text({ Text = n .. (if k == "slot" or k == "box" then "" else "  <font size=\"13\" color=\"#ffcf4a\">Lv." .. lv .. "</font>"), RichText = true, TextSize = 18, Size = UDim2.new(1, 0, 0, 22), Position = UDim2.fromOffset(0, 92), Parent = R })
-		UI.text({ Text = desc, TextSize = 11, TextColor3 = UI.C.lav, TextWrapped = true, Size = UDim2.new(1, 0, 0, 28), Position = UDim2.fromOffset(0, 116), Parent = R })
-		local cmp = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.45, Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, 148), Parent = R })
+		UI.text({ Text = desc, TextSize = 11, TextColor3 = UI.C.lav, TextWrapped = true, Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 116), Parent = R })
+		local cmp = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.45, Size = UDim2.new(1, 0, 0, 48), Position = UDim2.fromOffset(0, 150), Parent = R }) -- 2行になっても大きさが変わらない高さ
 		UI.corner(cmp, 8)
 		UI.text({ Text = now(lv) .. (if done then "" else "   <font color=\"#7ae06a\">▶</font>   <font color=\"#ffcf4a\">" .. nxt(lv) .. "</font>"), RichText = true, TextSize = 14, TextWrapped = true, Size = UDim2.new(1, -12, 1, 0), Position = UDim2.fromOffset(6, 0), Parent = cmp })
 		local tot = (max - min) / step
 		local np = math.min(tot, 12)
 		local lit = math.floor((lv - min) / step / tot * np + 0.5)
 		local pw = math.min(18, math.floor((BW * 0.44 - 30) / np) - 4)
-		local pips = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(np * (pw + 4) - 4, 8), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 196), Parent = R })
+		local pips = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(np * (pw + 4) - 4, 8), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 206), Parent = R })
 		for jj = 1, np do
 			local pip = UI.frame({ BackgroundColor3 = if jj <= lit then UI.C.green else UI.C.well, BackgroundTransparency = if jj <= lit then 0 else 0.2, Size = UDim2.fromOffset(pw, 8), Position = UDim2.fromOffset((jj - 1) * (pw + 4), 0), Parent = pips })
 			UI.corner(pip, 3)
