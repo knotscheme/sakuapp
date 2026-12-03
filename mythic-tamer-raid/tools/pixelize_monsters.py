@@ -71,10 +71,61 @@ TARGET = 54
 scale = max((b[0].stop - b[0].start) for b in boxes) / TARGET
 scale = max(scale, max((b[1].stop - b[1].start) for b in boxes) / 60)
 L = im.sum(2)
+OUT_RGB = np.array([26, 18, 34])  # 統一する輪郭線の色（ほぼ黒の紫寄り）
+
+
+def rgb2hue(a):
+    a = np.asarray(a, float)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    mx, mn = np.max(a, -1), np.min(a, -1)
+    d = np.where(mx - mn == 0, 1, mx - mn)
+    h = np.where(mx == r, (g - b) / d % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60
+    return np.where(mx - mn == 0, 0, h)
+
+
+def unify_outline(c, blend=None):
+    """外周の線を取り除いてから、全モンスター共通の1px輪郭線を引き直す（線の太さ・色のばらつきをなくす）。"""
+    c = c.copy()
+    if CHROMA:  # 外側に接している、背景と同じ色合いの画素（にじみの残り）を外す
+        bh = rgb2hue(corner)
+        for _ in range(3):
+            m = c[..., 3] > 0
+            ring = m & ~ndimage.binary_erosion(m)
+            rgb = c[..., :3].astype(float)
+            mx, mn = rgb.max(2), rgb.min(2)
+            sat = (mx - mn) / np.maximum(mx, 1)
+            hue = rgb2hue(rgb)
+            close = (np.abs((hue - bh + 180) % 360 - 180) < 28) & (sat > .3) & (mx > 60)
+            kill = ring & close & (blend if blend is not None else True)
+            if not kill.any():
+                break
+            c[kill] = 0
+    for _ in range(2):  # 元の線（外周の暗い画素）を最大2pxまで外す
+        m = c[..., 3] > 0
+        ring = m & ~ndimage.binary_erosion(m)
+        dark = ring & (c[..., :3].astype(int).sum(2) < 230)
+        if dark.sum() < ring.sum() * .25:
+            break
+        c[dark] = 0
+    m = c[..., 3] > 0
+    # まわりに何もない孤立した1画素だけ取り除く（細い茎などは残す）
+    nb = ndimage.convolve(m.astype(int), np.ones((3, 3), int), mode='constant') - m
+    m &= nb > 0
+    c[~m] = 0
+    edge = ndimage.binary_dilation(m) & ~m  # 上下左右＋斜めの外側1px
+    idx = ndimage.distance_transform_edt(~m, return_distances=False, return_indices=True)
+    near = c[idx[0], idx[1], :3].astype(float)
+    col = (OUT_RGB * .8 + near * .2).round().astype(np.uint8)
+    c[edge, :3] = col[edge]
+    c[edge, 3] = 255
+    return c
+
+
 for k, (mid, m, b) in enumerate(zip(ids, masks, boxes)):
     y0, x0, h, w = b[0].start, b[1].start, b[0].stop - b[0].start, b[1].stop - b[1].start
     ph, pw = int(h / scale) + 1, int(w / scale) + 1
     patch = np.zeros((ph, pw, 4), np.uint8)
+    blend = np.zeros((ph, pw), bool)  # 背景と混ざった縁のブロック
     for yy in range(ph):
         for xx in range(pw):
             ya, yb = int(y0 + yy * scale), int(y0 + (yy + 1) * scale)
@@ -91,6 +142,7 @@ for k, (mid, m, b) in enumerate(zip(ids, masks, boxes)):
             if mm.mean() < .8:  # 縁は暗い側を採って輪郭線を残す
                 c = c[c.sum(1).argsort()[: max(1, len(c) // 3)]]
             col = np.median(c, 0)
+            blend[yy, xx] = mm.mean() < .8 or (CHROMA and keep.mean() < .8)
             if CHROMA and mm.mean() < .8:  # 縁に混ざった背景色を抜く（マゼンタ背景なら赤と青を緑に寄せる）
                 lo = col.min()
                 for ch in range(3):
@@ -99,11 +151,14 @@ for k, (mid, m, b) in enumerate(zip(ids, masks, boxes)):
             patch[yy, xx, :3] = col
             patch[yy, xx, 3] = 255
     canvas = np.zeros((64, 64, 4), np.uint8)
+    cblend = np.zeros((64, 64), bool)
     ox, oy = 32 - pw // 2, 60 - ph
     for yy in range(ph):
         for xx in range(pw):
             Y, X = oy + yy, ox + xx
             if 0 <= Y < 64 and 0 <= X < 64 and patch[yy, xx, 3]:
                 canvas[Y, X] = patch[yy, xx]
+                cblend[Y, X] = blend[yy, xx]
+    canvas = unify_outline(canvas, cblend)
     Image.fromarray(canvas).save(f'{out}/{mid}.png')
 print('scale', round(scale, 2), 'saved', ids)
