@@ -362,23 +362,25 @@ local lvText = UI.text({ Text = "Lv 1", TextSize = 17, TextXAlignment = Enum.Tex
 UI.text({ Text = player.DisplayName, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(150, 22), Position = UDim2.fromOffset(66, 4), TextTruncate = Enum.TextTruncate.AtEnd, Parent = prof })
 local clsText = UI.text({ Text = "", TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(200, 14), Position = UDim2.fromOffset(10, 26), Parent = prof })
 local _, expFill = UI.bar(prof, { Size = UDim2.fromOffset(200, 7), Position = UDim2.fromOffset(10, 44) }, UI.C.green)
+-- 街ではレベル・名前の札は出さない（スマホで Roblox のボタンと重なるため。レベルはステータスの窓で見られる）
+prof.Visible = false
 
 -- 右上：コイン・ジェム
-local money = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(250, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 6), Parent = townHud })
+local money = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(188, 26), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 8), Parent = townHud })
 local function pill(x: number, icon: string, col: Color3)
-	local p = UI.frame({ Size = UDim2.fromOffset(118, 32), Position = UDim2.fromOffset(x, 0), BackgroundTransparency = 0.15, Parent = money })
-	UI.corner(p, 16)
-	UI.stroke(p, col, 2, 0.2)
+	local p = UI.frame({ Size = UDim2.fromOffset(90, 26), Position = UDim2.fromOffset(x, 0), BackgroundTransparency = 0.25, Parent = money })
+	UI.corner(p, 13)
+	UI.stroke(p, col, 1.5, 0.35)
 	local ic = Sprite.new("Icon/" .. icon)
-	ic.Size = UDim2.fromOffset(22, 22)
-	ic.Position = UDim2.fromOffset(7, 5)
+	ic.Size = UDim2.fromOffset(18, 18)
+	ic.Position = UDim2.fromOffset(5, 4)
 	ic.Parent = p
-	return UI.text({ Text = "0", TextSize = 16, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(78, 32), Position = UDim2.fromOffset(32, 0), TextColor3 = col, Parent = p })
+	return UI.text({ Text = "0", TextSize = 13, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(60, 26), Position = UDim2.fromOffset(24, 0), TextColor3 = col, Parent = p })
 end
 local coinText = pill(0, "coin", UI.C.gold)
-local gemText = pill(128, "gem", UI.C.gem)
-local saveNote = UI.text({ Text = "", TextSize = 11, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(300, 14), Position = UDim2.new(1, -10, 0, 42), Parent = townHud })
-local roomBtn = UI.button({ Text = "🚪 ルームにいます", TextSize = 14, Visible = false, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(170, 34), Position = UDim2.new(1, -8, 0, 60), BackgroundColor3 = UI.C.red, Parent = townHud }, function()
+local gemText = pill(98, "gem", UI.C.gem)
+local saveNote = UI.text({ Text = "", TextSize = 10, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(300, 12), Position = UDim2.new(1, -10, 0, 37), Parent = townHud })
+local roomBtn = UI.button({ Text = "🚪 ルームにいます", TextSize = 14, Visible = false, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(150, 30), Position = UDim2.new(1, -8, 0, 52), BackgroundColor3 = UI.C.red, Parent = townHud }, function()
 	Panels.room()
 end)
 
@@ -525,7 +527,7 @@ local function walletDraw()
 end
 local function openModal(title: string, wantW: number, wantH: number, onClose: (() -> ())?): (Frame, Frame, number, number)
 	closeModal()
-	local shade = UI.frame({ BackgroundColor3 = Color3.fromRGB(11, 8, 20), BackgroundTransparency = 0.3, Size = UDim2.fromScale(1, 1), Active = true, Parent = modalLayer })
+	local shade = UI.frame({ BackgroundColor3 = Color3.fromRGB(11, 8, 20), BackgroundTransparency = 0.3, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 800, 1, 800), Active = true, Parent = modalLayer })
 	modal = shade
 	modalOnClose = onClose
 	local w = math.min(wantW, W - 16)
@@ -565,7 +567,7 @@ local function confirm(title: string, msg: string?, okText: string, onOk: () -> 
 	if confirmBox then
 		confirmBox:Destroy()
 	end
-	local shade = UI.frame({ BackgroundColor3 = Color3.fromRGB(11, 8, 20), BackgroundTransparency = 0.4, Size = UDim2.fromScale(1, 1), Active = true, Parent = confirmLayer })
+	local shade = UI.frame({ BackgroundColor3 = Color3.fromRGB(11, 8, 20), BackgroundTransparency = 0.4, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 800, 1, 800), Active = true, Parent = confirmLayer })
 	confirmBox = shade
 	local function close()
 		if confirmBox == shade then
@@ -605,7 +607,7 @@ local function overlay()
 	if confirmBox then
 		confirmBox:Destroy()
 	end
-	local shade = UI.frame({ BackgroundColor3 = Color3.fromRGB(11, 8, 20), BackgroundTransparency = 0.4, Size = UDim2.fromScale(1, 1), Active = true, Parent = confirmLayer })
+	local shade = UI.frame({ BackgroundColor3 = Color3.fromRGB(11, 8, 20), BackgroundTransparency = 0.4, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 800, 1, 800), Active = true, Parent = confirmLayer })
 	confirmBox = shade
 	return shade, function()
 		if confirmBox == shade then
@@ -1065,7 +1067,7 @@ R.State.OnClientEvent:Connect(function(st)
 		for _, p in st.pl do
 			syncActor("p" .. p.u, "player", p.x, p.y, { name = p.n, av = p.av, hp = p.hp, mh = p.mh, barCol = UI.C.green, down = p.dn })
 			if p.u == myId then
-				hpLabel.Text = "HP " .. Panels.fmt(math.max(0, p.hp)) .. " / " .. Panels.fmt(p.mh)
+				hpLabel.Text = (if profile then "Lv " .. profile.lv .. "   " else "") .. "HP " .. Panels.fmt(math.max(0, p.hp)) .. " / " .. Panels.fmt(p.mh)
 				hpFill.Size = UDim2.fromScale(math.clamp(p.hp / math.max(1, p.mh), 0, 1), 1)
 			end
 		end
