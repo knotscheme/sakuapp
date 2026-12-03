@@ -271,7 +271,7 @@ function buildAv(a,weapon){
  P.face=tintEyes(FACEP[a.face]||FACEP.f1,EYEC[a.eye],a.face==='f9');K=1.5;
  P.hairB=null;P.hairF=tintHair(HAIRP[a.hair]||HAIRP.h3,hc);
  // 胴：左（奥側）の3列を暗くして体のひねりを出す
- const OC=OUTFITP[a.outfit]&&splitCloth(OUTFITP[a.outfit],o.tint&&tc,o.long);
+ P.long=!!o.long;const OC=OUTFITP[a.outfit]&&splitCloth(OUTFITP[a.outfit],o.tint&&tc,o.long);
  P.torso=over(tintSkin(BASEP.torso,sk),OC?OC.torso:fitP(cloth(q=>o.top(q,tc)),[37,52,22,21],[40,47,20,27]));
  // 腕：手前（右）は鏡像、奥（左）は胴の後ろへ寄せて暗く
  if(OC){P.armL=over(tintSkin(BASEP.armL,sk),OC.armL);P.armR=over(tintSkin(BASEP.armR,sk),OC.armR)}else{const sl=cloth(q=>o.sleeve(q,tc));P.armL=over(tintSkin(BASEP.armL,sk),fitP(sl,[30,52,9,10],[30,55,10,8]));P.armR=over(tintSkin(BASEP.armR,sk),fitP(sl,[30,52,9,10],[58,51,9,8],1))}
@@ -288,7 +288,8 @@ function drawAv(g,P,po){
  g.clearRect(0,0,CW,CW);
  const put=(im,pv,ang,dy,raw)=>{if(!im)return;g.save();g.translate(raw?0:OG[0],(raw?0:OG[1])+(dy||0));if(ang){g.translate(pv[0],pv[1]);g.rotate(ang*Math.PI/180);g.translate(-pv[0],-pv[1])}g.drawImage(im.c,0,0);g.restore()};
  const b=po.b||0,hb=b+(po.hb||0);
- put(P.cape,0,0,b,P.capeRaw);put(P.hairB,0,0,hb);put(P.legL,PIV.hL,po.lL);put(P.legR,PIV.hR,po.lR);put(P.torso,0,0,b);put(P.armL,PIV.sL,po.aL,b);
+ put(P.cape,0,0,b,P.capeRaw);put(P.hairB,0,0,hb);put(P.legL,PIV.hL,P.long?0:po.lL);put(P.legR,PIV.hR,P.long?0:po.lR); // ローブ・スカートなど長い服は脚を振らない
+ put(P.torso,0,0,b);put(P.armL,PIV.sL,po.aL,b);
  put(P.armR,PIV.sR,po.aR,b);put(P.head,0,0,hb);put(P.face,0,0,hb);put(P.hairF,0,0,hb,1);put(P.hat,0,0,hb,P.hatRaw);
 }
 
