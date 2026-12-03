@@ -35,7 +35,7 @@
    "id": 4,
    "name": "ロングストレート",
    "x": 0,
-   "y": -2,
+   "y": -5,
    "s": 0.9
   },
   {
@@ -156,6 +156,7 @@
  "edits": {
   "hair_01": "assets/edits/hair_01.png",
   "hair_03": "assets/edits/hair_03.png",
+  "hair_04": "assets/edits/hair_04.png",
   "hair_06": "assets/edits/hair_06.png",
   "hair_07": "assets/edits/hair_07.png"
  },
