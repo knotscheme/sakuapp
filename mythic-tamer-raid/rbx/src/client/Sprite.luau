@@ -1,0 +1,171 @@
+-- 絵を出す：コードに埋め込んだ「パレット＋ランレングス」の絵を EditableImage にする
+-- 名前は "Mon/slime_Grass" "Town/town_0_0" "Misc/avatar" のように書く
+-- EditableImage が使えないときは色の四角で代わりに出す
+local AssetService = game:GetService("AssetService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Sprites = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Sprites")
+
+local Sprite = {}
+Sprite.ok = true -- EditableImage が使えるか
+Sprite.err = nil :: string?
+
+local B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+local DEC = {}
+for i = 1, 64 do
+	DEC[string.byte(B64, i)] = i - 1
+end
+
+local function b64decode(s: string): buffer
+	local n = #s
+	local pad = 0
+	if string.sub(s, -2) == "==" then
+		pad = 2
+	elseif string.sub(s, -1) == "=" then
+		pad = 1
+	end
+	local outLen = (n // 4) * 3 - pad
+	local out = buffer.create(math.max(outLen, 0))
+	local o = 0
+	for i = 1, n, 4 do
+		local a, b, c, d = string.byte(s, i, i + 3)
+		local v = bit32.lshift(DEC[a] or 0, 18) + bit32.lshift(DEC[b] or 0, 12) + bit32.lshift(DEC[c] or 0, 6) + (DEC[d] or 0)
+		if o < outLen then
+			buffer.writeu8(out, o, bit32.rshift(v, 16))
+		end
+		if o + 1 < outLen then
+			buffer.writeu8(out, o + 1, bit32.band(bit32.rshift(v, 8), 255))
+		end
+		if o + 2 < outLen then
+			buffer.writeu8(out, o + 2, bit32.band(v, 255))
+		end
+		o += 3
+	end
+	return out
+end
+
+-- 色相をずらす（色違い）
+local function hueShift(r: number, g: number, b: number, deg: number): (number, number, number)
+	local c = Color3.fromRGB(r, g, b)
+	local h, s, v = c:ToHSV()
+	local c2 = Color3.fromHSV((h + deg / 360) % 1, math.min(1, s * 1.1), v)
+	return math.floor(c2.R * 255 + 0.5), math.floor(c2.G * 255 + 0.5), math.floor(c2.B * 255 + 0.5)
+end
+
+local rawCache = {}
+-- 絵の元データ → RGBA のバッファ
+local function decode(name: string, flip: boolean, shiny: boolean): (buffer?, number, number)
+	local key = name .. (if flip then "|f" else "") .. (if shiny then "|s" else "")
+	local hit = rawCache[key]
+	if hit then
+		return hit.buf, hit.w, hit.h
+	end
+	local group, file = string.match(name, "^([^/]+)/(.+)$")
+	local folder = group and Sprites:FindFirstChild(group)
+	local mod = folder and folder:FindFirstChild(file)
+	if not mod then
+		return nil, 0, 0
+	end
+	local data = require(mod)
+	local w, h = data.w, data.h
+	local pal = b64decode(data.p)
+	local rle = b64decode(data.d)
+	local npal = buffer.len(pal) // 4
+	if shiny then
+		for i = 0, npal - 1 do
+			local r, g, b = buffer.readu8(pal, i * 4), buffer.readu8(pal, i * 4 + 1), buffer.readu8(pal, i * 4 + 2)
+			r, g, b = hueShift(r, g, b, 150)
+			buffer.writeu8(pal, i * 4, r)
+			buffer.writeu8(pal, i * 4 + 1, g)
+			buffer.writeu8(pal, i * 4 + 2, b)
+		end
+	end
+	local out = buffer.create(w * h * 4)
+	local px = 0
+	local total = w * h
+	for i = 0, buffer.len(rle) - 2, 2 do
+		local cnt = buffer.readu8(rle, i) + 1
+		local idx = buffer.readu8(rle, i + 1)
+		local col = if idx < npal then buffer.readu32(pal, idx * 4) else 0
+		for _ = 1, cnt do
+			if px >= total then
+				break
+			end
+			if col ~= 0 then
+				local x = px % w
+				local y = px // w
+				if flip then
+					x = w - 1 - x
+				end
+				buffer.writeu32(out, (y * w + x) * 4, col)
+			end
+			px += 1
+		end
+	end
+	rawCache[key] = { buf = out, w = w, h = h }
+	return out, w, h
+end
+
+local imgCache = {}
+-- Content を返す（失敗したら nil）
+function Sprite.content(name: string, flip: boolean?, shiny: boolean?): (any, number, number)
+	local key = name .. (if flip then "|f" else "") .. (if shiny then "|s" else "")
+	local c = imgCache[key]
+	if c then
+		return c.content, c.w, c.h
+	end
+	local buf, w, h = decode(name, flip == true, shiny == true)
+	if not buf then
+		imgCache[key] = { content = nil, w = 0, h = 0 }
+		return nil, 0, 0
+	end
+	local content = nil
+	if Sprite.ok then
+		local ok, err = pcall(function()
+			local img = AssetService:CreateEditableImage({ Size = Vector2.new(w, h) })
+			img:WritePixelsBuffer(Vector2.zero, Vector2.new(w, h), buf)
+			content = Content.fromObject(img)
+		end)
+		if not ok then
+			Sprite.ok = false
+			Sprite.err = tostring(err)
+			warn("[MTR] EditableImage が使えません。ゲーム設定→セキュリティ→「メッシュ/画像APIを許可」をオンにしてください：", err)
+		end
+	end
+	imgCache[key] = { content = content, w = w, h = h }
+	return content, w, h
+end
+
+-- ImageLabel に絵をはる。sizeK＝絵1ドットの大きさ（ピクセル）
+function Sprite.apply(label: ImageLabel, name: string, flip: boolean?, shiny: boolean?)
+	local content, w, h = Sprite.content(name, flip, shiny)
+	label.ResampleMode = Enum.ResamplerMode.Pixelated
+	if content then
+		label.ImageContent = content
+		label.BackgroundTransparency = 1
+	else
+		label.BackgroundTransparency = 0.3
+		label.BackgroundColor3 = Color3.fromRGB(120, 200, 120)
+	end
+	return w, h
+end
+
+function Sprite.new(name: string, flip: boolean?, shiny: boolean?): ImageLabel
+	local l = Instance.new("ImageLabel")
+	l.BackgroundTransparency = 1
+	l.BorderSizePixel = 0
+	Sprite.apply(l, name, flip, shiny)
+	return l
+end
+
+-- 先に読みこんでおく（固まりを散らす）
+function Sprite.preload(names: { string })
+	for i, n in names do
+		Sprite.content(n)
+		if i % 2 == 0 then
+			task.wait()
+		end
+	end
+end
+
+return Sprite
