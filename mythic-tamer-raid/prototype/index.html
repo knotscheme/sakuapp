@@ -284,10 +284,24 @@ function buildAv(a,weapon){
  return P;
  }finally{K=1}
 }
-function drawAv(g,P,po){
+// 街・ダンジョンの主人公は 3/4 の大きさで表示する（AVS）。CSSで縮めると線が細くなるので、部品ごとに一度だけドット絵として縮め（4画素→3画素、輪郭線は残す）、
+// 足元（128キャンバスの (64,118)）を動かさずに組み立てる。メニューの見本・顔アイコンは元の大きさのまま
+const AVS=.75,AVA=[64*(1-AVS),118*(1-AVS)];
+function shrinkPx(src,face){const n=Math.round(CW*AVS),o=mk(CW,CW),d=src.g.getImageData(0,0,CW,CW).data,id=o.g.createImageData(CW,CW),D=id.data,ox=Math.round(AVA[0]),oy=Math.round(AVA[1]);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const sx0=x/AVS,sx1=(x+1)/AVS,sy0=y/AVS,sy1=(y+1)/AVS;let wa=0,best=-1,bw=0,dk=-1,dl=1e9,lsum=0,wh=-1,ww=0;
+  for(let yy=Math.floor(sy0);yy<Math.ceil(sy1);yy++)for(let xx=Math.floor(sx0);xx<Math.ceil(sx1);xx++){const w=(Math.min(xx+1,sx1)-Math.max(xx,sx0))*(Math.min(yy+1,sy1)-Math.max(yy,sy0)),i=(yy*CW+xx)*4;if(!d[i+3])continue;wa+=w;const l=d[i]+d[i+1]+d[i+2];lsum+=l*w;if(w>bw){bw=w;best=i}if(l<dl){dl=l;dk=i}if(l>700){ww+=w;wh=i}}
+  if(wa<.45/(AVS*AVS))continue; // 半分近く覆われていなければ透明
+  const avg=lsum/wa,i=face?(ww>=.6?wh:best):dl<200&&dl<avg*.6?dk:best, // 顔は瞳の白いハイライトを優先して残す
+  j=((y+oy)*CW+x+ox)*4;D[j]=d[i];D[j+1]=d[i+1];D[j+2]=d[i+2];D[j+3]=255}
+ o.g.putImageData(id,0,0);return o}
+function smallAv(P){if(P._s)return P._s;const S={long:P.long,capeRaw:1,hatRaw:1,_raw:1};
+ for(const k of['cape','hairB','legL','legR','torso','armL','armR','head','face','hairF','hat']){const im=P[k];if(!im){S[k]=null;continue}const raw=k==='hairF'||(k==='hat'&&P.hatRaw)||(k==='cape'&&P.capeRaw);const q=mk(CW,CW);q.g.drawImage(im.c,raw?0:OG[0],raw?0:OG[1]);S[k]=shrinkPx(q,k==='face')}
+ return P._s=S}
+function drawAv(g,P,po,small){
+ if(small)P=smallAv(P);const RW=P._raw,pvS=pv=>RW?[(pv[0]+OG[0])*AVS+AVA[0],(pv[1]+OG[1])*AVS+AVA[1]]:pv;
  g.clearRect(0,0,CW,CW);
  // 腕・脚は、小さな角度（歩き）なら回さずに数pxずらすだけにする（ドット絵を回すと1pxの線がガタガタに崩れるため）。大きな角度（攻撃の振りかぶり等）だけ回す
- const put=(im,pv,ang,dy,raw)=>{if(!im)return;g.save();g.translate(raw?0:OG[0],(raw?0:OG[1])+(dy||0));if(ang&&Math.abs(ang)<=25)g.translate(Math.round(ang/9),ang>9?-1:0);else if(ang){g.translate(pv[0],pv[1]);g.rotate(ang*Math.PI/180);g.translate(-pv[0],-pv[1])}g.drawImage(im.c,0,0);g.restore()};
+ const put=(im,pv,ang,dy,raw)=>{if(!im)return;raw=raw||RW;if(pv)pv=pvS(pv);g.save();g.translate(raw?0:OG[0],(raw?0:OG[1])+(dy||0));if(ang&&Math.abs(ang)<=25)g.translate(Math.round(ang/9),ang>9?-1:0);else if(ang){g.translate(pv[0],pv[1]);g.rotate(ang*Math.PI/180);g.translate(-pv[0],-pv[1])}g.drawImage(im.c,0,0);g.restore()};
  const b=po.b||0,hb=b+(po.hb||0);
  put(P.cape,0,0,b,P.capeRaw);put(P.hairB,0,0,hb);put(P.legL,PIV.hL,P.long?0:po.lL);put(P.legR,PIV.hR,P.long?0:po.lR); // ローブ・スカートなど長い服は脚を振らない
  put(P.torso,0,0,b);put(P.armL,PIV.sL,po.aL,b);
@@ -541,10 +555,10 @@ function auraFx(a,dt){const f=!a.cfg&&!a.enemy&&a.mid&&RFX[MON[a.mid].r];if(!f)r
  if(!f.gl)return '';const p=f.pulse?(Math.floor(a.t*4)%2?1:.7):1,g=Math.round(f.gs*p*U/(a.k||1)*10)/10,c=Array.isArray(f.gl)?f.gl[Math.floor(a.t*1.5)%f.gl.length]:f.gl,ds=`drop-shadow(0 0 ${g}px ${c})`;return ds+' '+ds+(f.gl2?` drop-shadow(0 0 ${Math.round(g*.5)}px ${f.gl2})`:'')}
 let actors=[];
 function addActor(o){const el=document.createElement('div');el.className='act';const sp0=!o.cfg&&o.mid&&!o.size&&MONP[o.mid],sz=o.size||(o.cfg?CW:sp0?sp0.w:64),cv=mk(sz,sz);cv.c.style.width=sz*U+'px';
- const k0=o.cfg?1:monK(o),sh=document.createElement('div');sh.className='shadow';sh.style.width=((o.cfg?48:sz*.5*k0)*U)+'px';sh.style.left=(-(o.cfg?24:sz*.25*k0)*U)+'px';sh.style.top=(-4*U)+'px';if(!o.enemy&&o.hp==null&&!o.cfg&&o.atkV)sh.style.background='#3da5ff80';el.append(sh,cv.c);
+ const k0=o.cfg?1:monK(o),sh=document.createElement('div');sh.className='shadow';sh.style.width=((o.cfg?40:sz*.5*k0)*U)+'px';sh.style.left=(-(o.cfg?20:sz*.25*k0)*U)+'px';sh.style.top=(-4*U)+'px';if(!o.enemy&&o.hp==null&&!o.cfg&&o.atkV)sh.style.background='#3da5ff80';el.append(sh,cv.c);
  const a=Object.assign({el,cv,sz,foot:sp0?sz-4:sz*15/16,k:k0,t:Math.random()*5,mode:'idle',dx:0,dy:0,hurt:0,atk:0,atkD:.35,vx:0},o);
  if(o.cfg)a.P=buildAv(o.cfg,o.weapon);else{const sp=monSprite(o.mid,o.shiny);cv.g.drawImage(sp.c,0,0)}
- if(o.hp!=null){const b=document.createElement('div');b.className='hpb'+(o.enemy?' en':'');b.style.width=(sz*.6*U)+'px';b.style.left=(-sz*.3*U)+'px';b.style.top=(-(o.cfg?100:sz*k0+6)*U)+'px';b.innerHTML='<i></i>';el.append(b);a.bar=b.firstChild}
+ if(o.hp!=null){const b=document.createElement('div');b.className='hpb'+(o.enemy?' en':'');b.style.width=(sz*.6*U)+'px';b.style.left=(-sz*.3*U)+'px';b.style.top=(-(o.cfg?78:sz*k0+6)*U)+'px';b.innerHTML='<i></i>';el.append(b);a.bar=b.firstChild}
  if(!o.cfg&&!o.enemy&&o.mid&&MON[o.mid].r==='Ultra'){const r=document.createElement('div');r.className='urring';const w=sz*.7*k0;r.style.cssText=`width:${w*U}px;height:${w*.32*U}px;left:${-w/2*U}px;top:${-w*.16*U-2*U}px;border:${U}px solid #ffd84a;box-shadow:0 0 ${3*U}px #ff3a3a`;el.insertBefore(r,el.firstChild)}
  world.appendChild(el);actors.push(a);return a}
 function rmActor(a){a.el.remove();actors=actors.filter(x=>x!==a)}
@@ -553,7 +567,7 @@ function stepActor(a,dt){a.t+=dt;let po={},ox=a.dx,oy=0,rot=0,oyD=0;
  if(a.mode==='walk'){const ph=a.t/.4*Math.PI*2;po.lL=Math.sin(ph)*20;po.lR=-po.lL;po.aL=Math.sin(ph)*15;po.aR=po.aR??-po.aL;po.b=Math.abs(Math.sin(ph))>.6?-1:0;if(!a.cfg){oy=-Math.round(Math.abs(Math.sin(a.t*Math.PI/.3))*4);rot+=Math.sin(a.t*Math.PI/.3)*6}}
  else{po.hb=Math.floor(a.t/.35)%2?-1:0;if(!a.cfg&&!MON[a.mid].boss)oy=Math.floor(a.t/.4)%2?-1:0;if(!a.cfg&&MON[a.mid].boss)oy=Math.round(Math.sin(a.t*2)*2)}
  if(a.hurt>0){a.hurt-=dt;if(a.dir){ox-=Math.round(a.dir[0]*2)}}
- if(a.cfg)drawAv(a.cv.g,a.P,po);
+ if(a.cfg)drawAv(a.cv.g,a.P,po,1);
  if(a.lx!=null){const mvx=a.x-a.lx;if(mvx>.05)a.face=1;else if(mvx<-.05)a.face=-1}a.lx=a.x;if(a.atk>0&&a.dir&&Math.abs(a.dir[0])>.2)a.face=Math.sign(a.dir[0]);const fs=(a.face||1)*(a.mid&&MON[a.mid].fl||1);
  const down=a.hp!=null&&a.hp<=0;
  const kk=a.k||1;a.cv.c.style.transformOrigin=a.cfg?'50% 94%':`50% ${a.foot/a.sz*100}%`;a.cv.c.style.transform=(down?`rotate(${a.enemy?0:-90}deg)`:`translate(0,${oy*U}px) rotate(${rot*fs}deg) scaleX(${fs})`)+(kk!==1?` scale(${kk})`:'');const au=down?'':auraFx(a,dt);a.cv.c.style.opacity=down?(a.enemy?0:.5):(a.catching?.85:1);
