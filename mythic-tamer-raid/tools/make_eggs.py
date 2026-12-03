@@ -3,7 +3,7 @@
 使い方: python3 -I tools/make_eggs.py シート画像 出力png
 - ひび（3段階）と、割れて殻が上下に分かれる絵はゲームのコードで描く（AIの絵はひびの線が列ごとにばらばらで、
   ゴールドと虹の「割れたあと」も描けていなかったため）。
-- ぶち模様（灰色）は、ゲームで属性の色に塗るので、印の色（R=0・G=255、Bに明るさ）に置き換える。
+- ぶち模様（灰色の4つの丸）は使わないので、まわりの殻の色で埋めて消す。
 - 出力：横に6個（白・銀・金・赤・ピンク・虹）並べた 1枚の PNG（1個 W×H、すき間なし）。白は銀の絵、赤とピンクは金の絵の色を変えて作る（ブロンズは使わない）。
 """
 import sys
@@ -62,18 +62,26 @@ for k, o in enumerate(left):
             th = np.percentile(gray[win], 65)
             sel = win & (gray >= th)
             my, mx_ = yy[sel].mean(), xx[sel].mean()
-            spot |= inner & ((xx + .5 - mx_ - .5) ** 2 + (yy + .5 - my - .5) ** 2 <= 6.0 ** 2)
+            spot |= inner & ((xx + .5 - mx_ - .5) ** 2 + (yy + .5 - my - .5) ** 2 <= 8.5 ** 2)
     if k == 3:  # 虹：シートの絵は淡すぎるので、色を少し濃く
         mx = q.max(2, keepdims=True)
         q[inner] = np.clip(mx[inner] - (mx[inner] - q[inner]) * 1.6, 0, 255)
     tile = np.zeros((H, W, 4), np.uint8)
     tile[a, :3] = np.clip(q[a], 0, 255); tile[a, 3] = 255
     tile[edge, :3] = (26, 16, 32)
-    # 印：R=0・G=255、B に元の明るさの比（128＝ぶちの平均）を入れて、塗るときに陰影を残す
+    # ぶち模様は使わない（2026-12-03）：ぶちの画素を、まわりの殻の色で外側から順に埋め、その たまごの色のどれかにそろえる
+    spot &= ndimage.binary_erosion(inner, iterations=3)  # 縁の近くは消さない（縁の暗い色で埋まらないように）
     if spot.any():
-        lum = q.sum(2)
-        rel = lum / np.median(lum[spot])
-        tile[spot, 0] = 0; tile[spot, 1] = 255; tile[spot, 2] = np.clip(rel[spot] * 128, 0, 255).astype(np.uint8)
+        rgbf = tile[..., :3].astype(float); todo = spot.copy(); ok = inner & ~spot
+        while todo.any():
+            ring = todo & ndimage.binary_dilation(ok, structure=np.ones((3, 3), bool))
+            for y, x in zip(*np.where(ring)):
+                ys, xs = slice(max(0, y - 1), y + 2), slice(max(0, x - 1), x + 2)
+                rgbf[y, x] = rgbf[ys, xs][ok[ys, xs]].mean(0)
+            ok |= ring; todo &= ~ring
+        pal = np.unique(tile[inner & ~spot, :3].reshape(-1, 3), axis=0).astype(float)
+        for y, x in zip(*np.where(spot)):
+            tile[y, x, :3] = pal[np.abs(pal - rgbf[y, x]).sum(1).argmin()]
     tiles.append(tile)
     print(k, 'spots', int(spot.sum()))
 
