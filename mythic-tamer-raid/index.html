@@ -502,8 +502,9 @@ function drawArena(d){bgc.style.display='none';$('#chunks').innerHTML='';chunks=
 /* ---------- アクター ---------- */
 // レア度ごとの大きさ（64pxの絵に掛ける）と、まわりのエフェクト（光の色・粒の間隔・粒の色）
 // モンスターごとの大きさ（64pxの絵に掛ける。小さい生き物は小さく、大きい生き物は大きく）に、レア度の倍率を少し掛ける
-const SPSZ={slime:.56,rabbit:.58,flower:.58,mushroom:.6,bat:.6,fish:.6,fairy:.6,crab:.64,cat:.64,beetle:.66,owl:.66,imp:.66,ghost:.7,snake:.72,turtle:.78,wolf:.8,griffin:.88,bear:.9,golem:.94,dragon:.96,chimera:1,unicorn:.96,
- ur_phoenix:1.02,ur_ignis:1.04,ur_leviath:1.02,ur_frostia:.9,ur_sylva:1.08,ur_gaia:1.1,ur_seraphia:1,ur_stella:1.04,ur_noctis:.98,ur_abyss:1.06};
+const SPSZ={slime:.56,rabbit:.58,flower:.58,mushroom:.6,bat:.6,fish:.6,fairy:.6,crab:.64,cat:.64,beetle:.66,owl:.66,imp:.66,ghost:.7,snake:.74,turtle:.82,wolf:.86,griffin:.98,bear:1.1,golem:1.16,dragon:1.08,chimera:1.16,unicorn:1,
+ // URは絵の中の大きさがばらばら（変換時に一番背の高いフェニクスに合わせたため）なので、表示の高さで決めた倍率
+ ur_phoenix:1.15,ur_ignis:1.53,ur_leviath:1.32,ur_frostia:1.46,ur_sylva:1.19,ur_gaia:1.26,ur_seraphia:1.24,ur_stella:1.29,ur_noctis:1.39,ur_abyss:1.38};
 const RSZ={Common:.92,Rare:.96,Epic:1,Legendary:1.04,Mythic:1.08,Ultra:1};
 const RFX={Rare:{gl:'',iv:1.1,pc:['#bfe6ff','#ffffff']},Epic:{gl:'#b06aff',gs:3,iv:.55,pc:['#d6a8ff','#ffffff']},Legendary:{gl:'#ffb02e',gs:4,iv:.3,pc:['#ffd84a','#fff2b0','#ffffff'],up:1},Mythic:{gl:['#ff5ab0','#8ad8ff','#fff27a'],gs:4,iv:.2,pc:['#ff8ad0','#8ad8ff','#fff27a','#ffffff'],up:1,pulse:1},Ultra:{gl:'#ff3a3a',gl2:'#ffd84a',gs:5,iv:.11,pc:['#ff5a3a','#ffd84a','#ffffff'],up:1,pulse:1,ring:1}};
 function monK(a){if(a.cfg||!a.mid||MON[a.mid].boss)return 1;const v=MON[a.mid];return (SPSZ[v.ur?a.mid:(v.sp||a.mid)]||.7)*(RSZ[v.r]||1)}
@@ -568,7 +569,7 @@ function enterTown(){screen='town';clearWorld();ui.innerHTML='';const sp=$('#spo
  if(!enterTown.idleShown){enterTown.idleShown=1;const c=Math.round(120*(5+2*3)*(1+.1*(S.up.idle-1))/10)*10;S.coins+=c;hud();setTimeout(()=>{const b=openModal('おかえりなさい！',460,230);b.innerHTML=`<p style="font-size:20px">放置中にモンスターたちが<br><span class="price">${fmt(c)} コイン</span> を集めてくれました（2時間分）。</p><button class="btn">受け取る</button>`;b.querySelector('.btn').onclick=closeModal},300)}}
 function clearWorld(){actors.forEach(a=>a.el.remove());actors=[];fx.querySelectorAll(':scope > :not(#flash)').forEach(e=>e.remove());wfx.innerHTML=''}
 stage.addEventListener('pointerdown',e=>{if(screen!=='town'||modal||e.target.closest('button,.pn'))return;const r=stage.getBoundingClientRect(),k=r.width/960;const x=(e.clientX-r.left)/k/U+cam[0],y=(e.clientY-r.top)/k/U+cam[1];if(hero){hero.tx=Math.max(48,Math.min(MAPW-48,x));hero.ty=Math.max(200,Math.min(MAPH-40,y+10))}});
-function townStep(dt){if(!hero)return;if(keys.x||keys.y){hero.tx=Math.max(48,Math.min(MAPW-48,hero.x+keys.x*30));hero.ty=Math.max(200,Math.min(MAPH-40,hero.y+keys.y*30))}for(const a of[hero,pet]){if(!a)continue;if(a===pet){const f=hero.face||1,ahead=(a.x-hero.x)*f>0;let bx=hero.x-f*58,by=hero.y+4;if(ahead&&Math.abs(a.x-hero.x)<70){bx=a.x;by=a.y+(by-a.y)*.3}/* 向きを変えたら前に回り込まず、主人が通り過ぎるのを待つ */if(Math.hypot(bx-a.x,by-a.y)>14||hero.mode==='walk'){a.tx=bx;a.ty=by}}const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy);if(d>1.5){const sp=(a===pet?90:80)*dt;a.x+=dx/d*Math.min(sp,d);a.y+=dy/d*Math.min(sp,d);a.mode='walk'}else a.mode='idle'}
+function townStep(dt){if(!hero)return;if(keys.x||keys.y){hero.tx=Math.max(48,Math.min(MAPW-48,hero.x+keys.x*30));hero.ty=Math.max(200,Math.min(MAPH-40,hero.y+keys.y*30))}for(const a of[hero,pet]){if(!a)continue;if(a===pet){const f=hero.face||1,ahead=(a.x-hero.x)*f>0;const gap=28+30*(a.k||1);let bx=hero.x-f*gap,by=hero.y+4;if(ahead&&Math.abs(a.x-hero.x)<gap+12){bx=a.x;by=a.y+(by-a.y)*.3}/* 向きを変えたら前に回り込まず、主人が通り過ぎるのを待つ */if(Math.hypot(bx-a.x,by-a.y)>14||hero.mode==='walk'){a.tx=bx;a.ty=by}}const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy);if(d>1.5){const sp=(a===pet?90:80)*dt;a.x+=dx/d*Math.min(sp,d);a.y+=dy/d*Math.min(sp,d);a.mode='walk'}else a.mode='idle'}
  setCam(Math.max(0,Math.min(MAPW-640,hero.x-320)),Math.max(0,Math.min(MAPH-360,hero.y-210)))}
 
 /* ---------- 施設 ---------- */
@@ -720,7 +721,7 @@ function battleStep(rdt){if(!B)return;if(B.pause>0){B.pause-=rdt;return}if(B.end
  const step=(a,tx,ty,sp)=>{const dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy);if(d>2){const s=Math.min(d,sp*dt);a.x+=dx/d*s;a.y+=dy/d*s;return true}return false};
  if(me.hp>0)me.mode=step(me,B.tx,B.ty,70)?'walk':'idle';
  for(const a of B.allies){if(a.you||a.hp<=0)continue;a.mode=step(a,me.x+a.fox,me.y+a.foy,62)?'walk':'idle'}
- for(const m of B.mons){const o=B.allies.find(a=>a.name===m.owner)||me;m.mode=step(m,o.x+m.offx,o.y+m.offy,90)?'walk':'idle'}
+ for(const m of B.mons){const o=B.allies.find(a=>a.name===m.owner)||me;m.mode=step(m,o.x+m.offx*(.7+.4*(m.k||1)),o.y+m.offy,90)?'walk':'idle'}
  B.ax=me.x;B.ay=me.y;setCam(Math.max(-MX-40,Math.min(MX+40-640,B.ax-320)),Math.max(MY0-60,Math.min(MY1+40-360,B.ay-200)));ensureChunks();for(const c of B.chests){if(!c.open&&Math.hypot(c.x-B.ax,c.y-B.ay-10)<44){c.open=true;const o=cvs(CHEST(1),26*U);o.style.cssText=c.el.style.cssText;c.el.replaceWith(o);c.el=o;burst(c.x,c.y-12,['#ffd84a','#fff'],14,60);const r=Math.random();if(r<.5){const g=20+Math.floor(Math.random()*60);B.coins+=g;pop(c.x,c.y-30,'宝箱：+'+g+'コイン','crit')}else{const k=rnd(['normal','normal','good','super',B.d.el]);S.baits[k]++;pop(c.x,c.y-30,'宝箱：'+BAITS[k].n+' +1','crit')}}}drawMini()}
  B.spawnT-=dt;if(B.queue.length&&B.spawnT<=0&&B.en.length<32){B.spawnT=B.spawnGap;spawn(B.queue.shift())}
  if(B.wave<5&&!B.queue.length&&!B.en.length){B.between-=dt;if(B.between<=0){B.between=1.5;nextWave()}}
