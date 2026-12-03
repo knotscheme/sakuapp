@@ -33,7 +33,38 @@ for i in range(n):
     cx = (objs[i][1].start + objs[i][1].stop) / 2
     k = int(np.argmin([abs(cx - c) for c in centers]))
     masks[k] |= lab == i + 1
-masks = [ndimage.binary_fill_holes(m) for m in masks]
+# 輪郭線の内側を埋めるのは「体の本体」だけ。飾り（炎・芽など）と耳で囲まれたすき間は背景のまま抜く
+lab0, n0 = ndimage.label(fg)
+sz0 = ndimage.sum(np.ones_like(lab0), lab0, range(1, n0 + 1))
+filled = []
+for m in masks:
+    ids0 = np.unique(lab0[m & (lab0 > 0)])
+    main = max(ids0, key=lambda i: sz0[i - 1])
+    core = lab0 == main
+    body = ndimage.binary_fill_holes(core)
+    # 囲まれたすき間のうち、背景色で中くらいの大きさのもの（耳と飾りの間など）は背景として抜く
+    # ※小さい白＝目のハイライト、とても大きい白＝白い体 は埋めたまま
+    # ※上の方（高さの上40%）のすき間だけが対象。白い体のモンスターは体の白と区別できないので行わない
+    bys = np.where(body.any(1))[0]
+    top_lim = bys.min() + (bys.max() - bys.min()) * .4
+    whiteish = (bgdist[body] < 30).mean() > .25
+    gh, ng = ndimage.label(body & ~core)
+    for gi, gs in enumerate(ndimage.find_objects(gh)):
+        gm = gh[gs] == gi + 1
+        area = gm.sum()
+        cy = gs[0].start + np.where(gm)[0].mean()
+        if not whiteish and cy < top_lim and 120 < area < 6000 and (bgdist[gs][gm] < 30).mean() > .85:
+            body[gs] &= ~gm
+    rest = m & ~body
+    # 飾りの中の小さな穴（ハイライト等）だけは埋める
+    holes, nh = ndimage.label(ndimage.binary_fill_holes(rest) & ~rest)
+    small = np.zeros_like(rest)
+    for hi_, hs in enumerate(ndimage.find_objects(holes)):
+        hm = holes[hs] == hi_ + 1
+        if hm.sum() < 150:
+            small[hs] |= hm
+    filled.append(body | rest | small)
+masks = filled
 boxes = [ndimage.find_objects(m.astype(int))[0] for m in masks]
 TARGET = 54
 scale = max((b[0].stop - b[0].start) for b in boxes) / TARGET
