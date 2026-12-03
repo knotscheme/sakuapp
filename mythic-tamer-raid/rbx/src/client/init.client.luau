@@ -914,9 +914,9 @@ local function shot(x: number, y: number, eid: number, el: string?, big: number?
 		ma.faceHold = os.clock() + 0.6
 	end
 	kick(ma, "lunge", tx - x, ty - y)
-	if e == "Light" then
-		Fx.flash(x, y - 10, "Light", if isBig then 16 else 10)
-	end
+	-- 撃った瞬間の光（敵の方へ少し出したところ）
+	local ang = math.deg(math.atan2(ty - y, tx - x))
+	Fx.muzzle(x + math.cos(math.rad(ang)) * 8, y + math.sin(math.rad(ang)) * 8, e, ang, isBig)
 	table.insert(projectiles, { p = holder, step = step, sx = x, sy = y, tx = tx, ty = ty, eid = eid, t = 0, T = T, el = el, big = isBig })
 end
 
@@ -1004,6 +1004,9 @@ local function applyFx(list)
 					end)
 				end
 				Fx.parts(x, y - 30, el, 24, 160, 30)
+				Fx.boom(x, y - 30, 46, el)
+				Fx.boom(x - 40, y - 10, 28, el)
+				Fx.boom(x + 44, y - 20, 30, el)
 			end
 			if uid == myId and mk and Monsters[mk] then
 				local d = Fx.cutIn({ rar = Monsters[mk].r, el = el, tag = "奥義", sub = Monsters[mk].n, name = tostring(a), mon = mk, shiny = shiny })
@@ -1368,8 +1371,11 @@ RunService.RenderStepped:Connect(function(dt)
 		local x, y = pr.step(p, pr.sx, pr.sy, pr.tx, pr.ty, dt)
 		if p >= 1 then
 			if tgt then
-				Fx.hit(pr.tx, pr.ty, pr.el, pr.big)
+				Fx.hit(pr.tx, pr.ty, pr.el, pr.big, math.deg(math.atan2(pr.ty - pr.sy, pr.tx - pr.sx)))
 				kick(tgt, "hit", pr.tx - pr.sx, pr.ty - pr.sy)
+				if pr.big then
+					shake(2, 0.12)
+				end
 			end
 			pr.p:Destroy()
 			table.remove(projectiles, i)

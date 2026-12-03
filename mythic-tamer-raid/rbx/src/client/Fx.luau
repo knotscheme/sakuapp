@@ -260,6 +260,7 @@ function Fx.blast(x: number, y: number, el: string?, r: number)
 		Fx.ring(x, y, r, C[3])
 	end)
 	Fx.flash(x, y, el, r * 0.55)
+	Fx.boom(x, y, math.max(18, r * 0.45), el)
 	Fx.parts(x, y, el, 18, r * 1.1, 24)
 end
 
@@ -643,7 +644,7 @@ function Fx.claw(x: number, y: number, el: string?, big: boolean?)
 end
 
 -- 当たったとき（属性ごと）
-function Fx.hit(x: number, y: number, el: string?, big: boolean?)
+function Fx.hit(x: number, y: number, el: string?, big: boolean?, ang: number?)
 	local e = if el and C3[el] then el else nil
 	local C = C3[e or ""] or C3.Light
 	-- 光の玉がふくらんで消える
@@ -658,6 +659,10 @@ function Fx.hit(x: number, y: number, el: string?, big: boolean?)
 		core.BackgroundTransparency = kf(p, { { 0, 0 }, { 0.5, 0.2 }, { 1, 1 } })
 	end)
 	Fx.flash(x, y, e, if big then 28 else 18)
+	Fx.sparks(x, y, ang or 0, if big then 8 else 5, C[2])
+	if big then
+		Fx.boom(x, y, 20, e)
+	end
 	if e == "Fire" then
 		Fx.ring(x, y + 6, if big then 30 else 18, C[3], 3)
 		Fx.parts(x, y, e, if big then 12 else 6, if big then 60 else 34, 18)
@@ -677,46 +682,153 @@ function Fx.hit(x: number, y: number, el: string?, big: boolean?)
 	end
 end
 
--- 弾の見せ方。返り値：毎フレーム位置を決める関数
+-- 細い光の線（向き ang、長さ len）。fn(p) で毎フレーム動かす
+local function bar(parent: Instance, len: number, th: number, col: Color3, z: number, tailFade: boolean?): Frame
+	local b = UI.frame({ BackgroundColor3 = col, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(len, th), ZIndex = z, Parent = parent })
+	UI.corner(b, 999)
+	if tailFade then
+		local g = Instance.new("UIGradient")
+		g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.6, 0.2), NumberSequenceKeypoint.new(1, 0) })
+		g.Parent = b
+	end
+	return b
+end
+
+-- 撃った瞬間の光（銃口の光のような十字＋光の玉）
+function Fx.muzzle(x: number, y: number, el: string?, ang: number, big: boolean?)
+	local C = C3[el or ""] or C3.Light
+	local h = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(2, 2), Rotation = ang, ZIndex = 8, Parent = layer })
+	local k = if big then 1.5 else 1
+	local d = glowDisc(h, C[2], 16 * k, 0.25)
+	d.ZIndex = 8
+	local a = bar(h, 22 * k, 4, C[1], 9)
+	a.AnchorPoint = Vector2.new(0, 0.5)
+	local b2 = bar(h, 12 * k, 3, C[1], 9)
+	b2.AnchorPoint = Vector2.new(0.5, 0.5)
+	b2.Rotation = 90
+	local sc = scaleOf(h)
+	run(0.12, h, function(t)
+		local p = steps(t / 0.12, 4)
+		sc.Scale = kf(p, { { 0, 0.5 }, { 0.3, 1.1 }, { 1, 0.6 } })
+		local tr = kf(p, { { 0, 0 }, { 0.5, 0.1 }, { 1, 1 } })
+		a.BackgroundTransparency = tr
+		b2.BackgroundTransparency = tr
+		d.BackgroundTransparency = 0.25 + 0.75 * tr
+	end)
+end
+
+-- 火花：当たった向き（ang）の先へ細い線が散る
+function Fx.sparks(x: number, y: number, ang: number, n: number, col: Color3)
+	for _ = 1, n do
+		local a = ang + (math.random() - 0.5) * 140
+		local r = math.rad(a)
+		local dist = 12 + math.random() * 18
+		local h = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(2, 2), Rotation = a, ZIndex = 8, Parent = layer })
+		local b = bar(h, 5 + math.random() * 5, 2, if math.random() < 0.5 then Color3.new(1, 1, 1) else col, 8)
+		local dur = 0.16 + math.random() * 0.1
+		run(dur, h, function(t)
+			local p = steps(t / dur, 5)
+			h.Position = UDim2.fromOffset(math.floor(x + math.cos(r) * dist * p), math.floor(y + math.sin(r) * dist * p))
+			b.BackgroundTransparency = kf(p, { { 0, 0 }, { 0.6, 0.2 }, { 1, 1 } })
+		end)
+	end
+end
+
+-- けむり：灰色の丸がふくらみながら上へ消える
+function Fx.smoke(x: number, y: number, r: number, n: number?)
+	for i = 1, n or 5 do
+		local ox, oy = (math.random() - 0.5) * r * 1.4, (math.random() - 0.5) * r * 0.8
+		local sz = r * (0.5 + math.random() * 0.5)
+		local shade = 70 + math.random(0, 40)
+		local o = UI.frame({ BackgroundColor3 = Color3.fromRGB(shade, shade, shade + 10), BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x + ox, y + oy), Size = UDim2.fromOffset(sz, sz), ZIndex = 5, Parent = layer })
+		UI.corner(o, 999)
+		local st = UI.stroke(o, Color3.fromRGB(30, 30, 40), 1, 0.6)
+		local sc = scaleOf(o)
+		local dl = 0.08 + i * 0.03
+		local dur = 0.7 + math.random() * 0.3
+		run(dur + dl, o, function(t)
+			local p = steps(math.max(0, t - dl) / dur, 10)
+			if t < dl then
+				return
+			end
+			o.Position = UDim2.fromOffset(math.floor(x + ox), math.floor(y + oy - 14 * p))
+			sc.Scale = 0.6 + 0.7 * p
+			o.BackgroundTransparency = kf(p, { { 0, 0.15 }, { 0.6, 0.35 }, { 1, 1 } })
+			st.Transparency = kf(p, { { 0, 0.5 }, { 1, 1 } })
+		end)
+	end
+end
+
+-- 爆発：白い芯 → 黄 → 橙 → 赤黒と色が変わる火の玉がいくつか＋白い輪＋けむり
+local BOOM = { Color3.new(1, 1, 1), Color3.fromHex("#fff3a0"), Color3.fromHex("#ffc23a"), Color3.fromHex("#ff7a1e"), Color3.fromHex("#c8321a"), Color3.fromHex("#4a1a14") }
+function Fx.boom(x: number, y: number, r: number, el: string?)
+	local C = C3[el or ""]
+	local pal = if C and el ~= "Fire" then { C[1], C[1], C[2], C[3], C[4], C[6] } else BOOM
+	for i = 1, 6 do
+		local ox, oy = if i == 1 then 0 else (math.random() - 0.5) * r * 1.1, if i == 1 then 0 else (math.random() - 0.5) * r * 0.7
+		local sz = if i == 1 then r * 1.2 else r * (0.5 + math.random() * 0.45)
+		local o = UI.frame({ BackgroundColor3 = pal[1], AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x + ox, y + oy), Size = UDim2.fromOffset(sz, sz), ZIndex = 7, Parent = layer })
+		UI.corner(o, 999)
+		local sc = scaleOf(o)
+		local dl = if i == 1 then 0 else math.random() * 0.08
+		local dur = 0.32 + math.random() * 0.12
+		o.Visible = dl == 0
+		run(dur + dl, o, function(t)
+			if t < dl then
+				return
+			end
+			o.Visible = true
+			local p = steps((t - dl) / dur, 8)
+			sc.Scale = kf(p, { { 0, 0.3 }, { 0.25, 1 }, { 1, 1.15 } })
+			local ci = math.clamp(1 + math.floor(p * 5.99), 1, 6)
+			o.BackgroundColor3 = pal[ci]
+			o.BackgroundTransparency = kf(p, { { 0, 0 }, { 0.7, 0.1 }, { 1, 1 } })
+		end)
+	end
+	Fx.ring(x, y, r * 1.3, Color3.new(1, 1, 1), 2)
+	Fx.smoke(x, y - r * 0.2, r * 0.8, 5)
+end
+
+-- 弾の見せ方（参考：速い光の線）。返り値：毎フレーム位置を決める関数
 -- 飛ぶ時間はサーバーと同じ（距離÷460秒）なので、数字が出るのと当たるのがそろう
 function Fx.missile(x0: number, y0: number, el: string?, big: boolean?)
 	local e = if el and C3[el] then el else "Light"
 	local C = C3[e]
 	local holder = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x0, y0), Size = UDim2.fromOffset(2, 2), ZIndex = 7, Parent = layer })
-	local sz = if big then 22 else 15
-	local glow = glowDisc(holder, C[3], sz * 1.9, 0.6)
-	local spr = img("Fx/pj_" .. e, holder, sz, sz, 7)
-	spr.Position = UDim2.fromScale(0.5, 0.5)
-	if e == "Light" then
-		-- 光は弾を飛ばさず、モンスターの上でためて、相手に光の柱が落ちる
-		spr.Visible = false
-		glow.Visible = false
-	end
-	local arc = ({ Fire = 22, Water = 30, Grass = 0, Light = 0, Dark = 8 })[e] * (if big then 1.3 else 1)
+	local k = if big then 1.5 else 1
+	-- 外側の色の光 → 内側の白い芯（後ろへ行くほど薄い）
+	local glow = bar(holder, 34 * k, 7 * k, C[3], 6, true)
+	glow.BackgroundTransparency = 0.35
+	local mid = bar(holder, 28 * k, 4 * k, C[2], 7, true)
+	local core = bar(holder, 20 * k, 2, Color3.new(1, 1, 1), 8, true)
+	-- 先の光の玉（属性の弾の絵を小さく）
+	local head = img("Fx/pj_" .. e, holder, 10 * k, 10 * k, 8)
+	head.Position = UDim2.fromScale(0.5, 0.5)
+	local arc = ({ Fire = 8, Water = 12, Grass = 0, Light = 0, Dark = 0 })[e] * k
+	local lx, ly = x0, y0
 	local trailT = 0
 	return holder, function(p: number, sx: number, sy: number, tx: number, ty: number, dt: number)
 		local x = sx + (tx - sx) * p
 		local y = sy + (ty - sy) * p - arc * 4 * p * (1 - p)
-		if e == "Grass" then
-			-- 葉っぱはゆらゆら横にゆれて飛ぶ
-			local nx, ny = -(ty - sy), tx - sx
-			local nl = math.max(1, math.sqrt(nx * nx + ny * ny))
-			local w = math.sin(p * math.pi * 3) * 10 * (1 - p)
-			x += nx / nl * w
-			y += ny / nl * w
-		end
 		holder.Position = UDim2.fromOffset(math.floor(x), math.floor(y))
-		if e == "Grass" or e == "Light" then
-			spr.Rotation = math.floor(p * 16) * 45
-		else
-			spr.Rotation = math.deg(math.atan2(ty - sy, tx - sx))
+		local vx, vy = x - lx, y - ly
+		if vx * vx + vy * vy > 0.01 then
+			holder.Rotation = math.deg(math.atan2(vy, vx))
+		elseif p == 0 then
+			holder.Rotation = math.deg(math.atan2(ty - sy, tx - sx))
 		end
-		glow.BackgroundTransparency = 0.55 + math.sin(p * 30) * 0.1
+		-- 出たばかりは線が短い（銃口から伸びる）
+		local grow = math.min(1, p * 4)
+		glow.Size = UDim2.fromOffset(34 * k * grow, 7 * k)
+		mid.Size = UDim2.fromOffset(28 * k * grow, 4 * k)
+		core.Size = UDim2.fromOffset(20 * k * grow, 2)
+		head.Rotation = math.floor(p * 12) * 30
 		trailT += dt
-		if e ~= "Light" and trailT > (if big then 0.02 else 0.035) then
+		if trailT > (if big then 0.025 else 0.045) then
 			trailT = 0
 			Fx.trail(x, y, e, big)
 		end
+		lx, ly = x, y
 		return x, y
 	end, e
 end
