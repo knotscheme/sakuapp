@@ -1,0 +1,28 @@
+-- BGM と効果音（Roblox に公開されている音だけを使う）
+-- ・効果音は Roblox のクライアントに最初から入っている音（rbxasset://sounds/…）。どのゲームでも必ず鳴る
+-- ・BGM は Creator Store の公開オーディオの ID。場面ごとに候補を並べ、読めなかったら次の候補を試す（全部だめなら無音）
+--   差しかえ方：Studio の「ツールボックス」→「オーディオ」で探す → 右クリック「アセットIDをコピー」→ 下の表の先頭に入れる
+--   （作者が Roblox や APM Music の曲は、だれでも使える）
+return {
+	bgmVolume = 0.35,
+	sfxVolume = 0.6,
+	bgm = {
+		town = { 9047876673, 9045862826, 5798034500 }, -- 街：明るい冒険
+		battle = { 4770285918, 6337669508 }, -- ダンジョン
+		boss = { 6395361059, 4770285918 }, -- ボス（WAVE 5）
+	},
+	sfx = {
+		click = { "rbxasset://sounds/electronicpingshort.wav", 0.35, 1.6 }, -- { 音, 音量, 速さ }
+		hit = { "rbxasset://sounds/swordslash.wav", 0.25, 1.3 },
+		crit = { "rbxasset://sounds/swordlunge.wav", 0.5, 1.1 },
+		skill = { "rbxasset://sounds/unsheath.wav", 0.5, 1 },
+		ougi = { "rbxasset://sounds/Rocket shot.wav", 0.7, 0.8 },
+		boom = { "rbxasset://sounds/collide.wav", 0.6, 0.9 },
+		kill = { "rbxasset://sounds/electronicpingshort.wav", 0.35, 0.9 },
+		coin = { "rbxasset://sounds/electronicpingshort.wav", 0.4, 2.2 },
+		hurt = { "rbxasset://sounds/collide.wav", 0.35, 1.4 },
+		fanfare = { "rbxasset://sounds/electronicpingshort.wav", 0.6, 1.2 },
+		wave = { "rbxasset://sounds/unsheath.wav", 0.6, 0.8 },
+		jump = { "rbxasset://sounds/action_jump.mp3", 0.4, 1 },
+	},
+}

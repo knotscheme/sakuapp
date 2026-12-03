@@ -42,6 +42,14 @@ UI.RARITY = {
 	Ultra = Color3.fromRGB(120, 255, 230),
 }
 
+-- ボタンを押したときの音（init で UI.onClick を入れる）
+UI.onClick = nil :: (() -> ())?
+function UI.click()
+	if UI.onClick then
+		UI.onClick()
+	end
+end
+
 function UI.corner(p: Instance, r: number?)
 	local c = Instance.new("UICorner")
 	c.CornerRadius = UDim.new(0, r or 10)
@@ -107,6 +115,7 @@ function UI.button(props, onClick): TextButton
 	if onClick then
 		b.Activated:Connect(function()
 			UI.pop(b)
+			UI.click()
 			onClick()
 		end)
 	end
@@ -203,7 +212,10 @@ function UI.cell(props, onClick): TextButton
 	end
 	UI.corner(b, 10)
 	if onClick then
-		b.Activated:Connect(onClick)
+		b.Activated:Connect(function()
+			UI.click()
+			onClick()
+		end)
 	end
 	return b
 end
@@ -386,6 +398,7 @@ function UI.btn(parent: Instance, o, onClick): TextButton
 	if onClick and not o.dis then
 		b.Activated:Connect(function()
 			UI.pop(b)
+			UI.click()
 			onClick()
 		end)
 	end
@@ -441,7 +454,10 @@ function UI.card(parent: Instance, o, onClick): TextButton
 		UI.badge(c, o.badge, o.bcol)
 	end
 	if onClick then
-		c.Activated:Connect(onClick)
+		c.Activated:Connect(function()
+			UI.click()
+			onClick()
+		end)
 	end
 	return c
 end

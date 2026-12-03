@@ -15,6 +15,10 @@ local Sprite = require(script.Sprite)
 local UI = require(script.UI)
 local Panels = require(script.Panels)
 local Fx = require(script.Fx)
+local Audio = require(script.Audio)
+UI.onClick = function()
+	Audio.sfx("click")
+end
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local R = {}
 for _, n in { "Profile", "State", "Result", "Rooms", "Notice", "Move", "Focus", "Spell", "Item", "Switch", "ReturnTown", "Act", "Room" } do
@@ -724,6 +728,7 @@ R.Notice.OnClientEvent:Connect(function(kind, a, b)
 end)
 
 R.Result.OnClientEvent:Connect(function(res)
+	Audio.sfx("fanfare")
 	if res.clear then
 		showBanner("CLEAR!!")
 	end
@@ -751,6 +756,7 @@ local function setScene(sc: string, did: string?)
 	end
 	sceneKey = key
 	scene = sc
+	Audio.bgm(if sc == "battle" then "battle" else "town")
 	switching = true
 	if Panels.current ~= "room" or sc == "battle" then
 		closeModal()
@@ -888,19 +894,24 @@ local function applyFx(list)
 			if crit and not big then
 				shake(2, 0.12)
 			end
+			Audio.sfx(if big then "boom" elseif crit then "crit" else "hit", if big or crit then 0.08 else 0.07)
 		elseif kind == "hurt" then
 			Fx.dmg(x + math.random(-4, 4), y - 70, a, "hurt")
+			Audio.sfx("hurt", 0.15)
 		elseif kind == "heal" then
 			floatText(x, y - 64, "+" .. tostring(a) .. "%", Color3.fromRGB(140, 255, 130), 14)
 		elseif kind == "txt" then
 			if not b or b == myId then
 				floatText(x, y, tostring(a), UI.C.gold, 13, 20)
+				Audio.sfx("coin", 0.1)
 			end
 		elseif kind == "kill" then
 			burst(x, y - 14, if a == 1 then UI.C.gold else (ELC[b or ""] or Color3.new(1, 1, 1)), if a == 1 then 140 else 34)
 			sparks(x, y - 14, ELC[b or ""] or Color3.new(1, 1, 1), if a == 1 then 24 else 8, if a == 1 then 140 else 50)
+			Audio.sfx(if a == 1 then "boom" else "kill", 0.08)
 		elseif kind == "aoe" then
 			Fx.blast(x, y - 10, b or nil, a or 60)
+			Audio.sfx("boom", 0.1)
 		elseif kind == "beam" then
 			local len = math.sqrt(a * a + b * b)
 			if len > 0 then
@@ -916,8 +927,10 @@ local function applyFx(list)
 			end
 			Fx.skillName(x, y - (if ma then ma.dh * 0.9 else 40) - 10, tostring(a), b or nil)
 			Fx.charge(x, y, b or nil, if ma then ma.img else nil)
+			Audio.sfx("skill", 0.1)
 		elseif kind == "ougi" then
 			local uid, mk, shiny = ownerOf(c)
+			Audio.sfx("ougi", 0.2)
 			local el = b or nil
 			local col = ELC[el or ""] or UI.C.gold
 			local function go()
@@ -944,12 +957,16 @@ local function applyFx(list)
 				floatText(x, y - 84, "魔導書：" .. tostring(a), hex(b), 14, 18)
 			end
 			flashScreen(hex(b), if c == myId then 0.4 else 0.15, 0.4)
+			Audio.sfx("ougi", 0.2)
 			burst(x, y - 30, hex(b), if c == myId then 180 else 110, 5)
 		elseif kind == "fever" then
 			showBanner("UNISON FEVER!!", "20秒間 攻撃力×3", UI.C.gold)
+			Audio.sfx("fanfare")
 			flashScreen(UI.C.gold, 0.35, 0.4)
 		elseif kind == "wave" then
+			Audio.sfx("wave")
 			if a >= 5 then
+				Audio.bgm("boss")
 				showBanner("BOSS", b, UI.C.red)
 			else
 				showBanner("WAVE " .. tostring(a), lastState and lastState.dn or "")
@@ -958,9 +975,11 @@ local function applyFx(list)
 			showBanner("大技チャージ！", "5秒以内に " .. Panels.fmt(a) .. " ダメージでブレイク", UI.C.red)
 		elseif kind == "break" then
 			showBanner("BREAK!!", "8秒間 被ダメージ×2", Color3.fromRGB(106, 208, 255))
+			Audio.sfx("crit")
 			flashScreen(Color3.fromRGB(106, 208, 255), 0.35, 0.3)
 		elseif kind == "bigatk" then
 			showBanner("大技！", nil, UI.C.red)
+			Audio.sfx("boom")
 			flashScreen(UI.C.red, 0.45, 0.5)
 			burst(x, y, UI.C.red, 260, 6)
 		elseif kind == "revive" then

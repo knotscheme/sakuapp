@@ -1,0 +1,123 @@
+-- 音を鳴らす（BGM の切りかえ・効果音）。表は Shared/Config/Audio
+local ContentProvider = game:GetService("ContentProvider")
+local SoundService = game:GetService("SoundService")
+local TweenService = game:GetService("TweenService")
+local Cfg = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config.Audio)
+
+local Audio = {}
+Audio.muted = false
+
+local folder = Instance.new("Folder")
+folder.Name = "MTR_Audio"
+folder.Parent = SoundService
+
+-- 効果音：名前ごとに Sound を1つ作っておき、鳴らすたびに PlayOnRemove で複製を鳴らす
+local sfx = {}
+local last = {}
+for name, v in Cfg.sfx do
+	local s = Instance.new("Sound")
+	s.Name = name
+	s.SoundId = v[1]
+	s.Volume = (v[2] or 0.5) * Cfg.sfxVolume
+	s.PlaybackSpeed = v[3] or 1
+	s.Parent = folder
+	sfx[name] = s
+end
+
+function Audio.sfx(name: string, gap: number?)
+	if Audio.muted then
+		return
+	end
+	local s = sfx[name]
+	if not s then
+		return
+	end
+	-- 同じ音が重なりすぎないように間をあける
+	local t = os.clock()
+	if last[name] and t - last[name] < (gap or 0.06) then
+		return
+	end
+	last[name] = t
+	local c = s:Clone()
+	c.PlaybackSpeed = s.PlaybackSpeed * (0.94 + math.random() * 0.12)
+	c.Parent = folder
+	c.PlayOnRemove = true
+	c:Destroy()
+end
+
+-- BGM：候補を順に読み、読めたものを使う（結果は覚えておく）
+local tracks = {} -- 場面 → Sound（読めなかったら false）
+local cur: Sound? = nil
+local want = ""
+
+local function load(scene: string): Sound?
+	if tracks[scene] ~= nil then
+		return tracks[scene] or nil
+	end
+	tracks[scene] = false
+	for _, id in Cfg.bgm[scene] or {} do
+		local s = Instance.new("Sound")
+		s.Name = "BGM_" .. scene
+		s.SoundId = "rbxassetid://" .. tostring(id)
+		s.Looped = true
+		s.Volume = 0
+		s.Parent = folder
+		pcall(function()
+			ContentProvider:PreloadAsync({ s })
+		end)
+		local t0 = os.clock()
+		while not s.IsLoaded and os.clock() - t0 < 4 do
+			task.wait(0.1)
+		end
+		if s.IsLoaded and s.TimeLength > 0 then
+			tracks[scene] = s
+			return s
+		end
+		s:Destroy()
+	end
+	warn("[MTR] BGM「" .. scene .. "」の音が読めませんでした（Config/Audio の ID を公開オーディオに差しかえてください）")
+	return nil
+end
+
+local function fade(s: Sound, vol: number, t: number)
+	TweenService:Create(s, TweenInfo.new(t), { Volume = vol }):Play()
+end
+
+function Audio.bgm(scene: string)
+	if want == scene then
+		return
+	end
+	want = scene
+	task.spawn(function()
+		local s = load(scene)
+		if want ~= scene then
+			return
+		end
+		if cur and cur ~= s then
+			local old = cur
+			fade(old, 0, 0.8)
+			task.delay(0.85, function()
+				if old ~= cur then
+					old:Stop()
+				end
+			end)
+		end
+		cur = s
+		if s then
+			if not s.IsPlaying then
+				s.TimePosition = 0
+				s:Play()
+			end
+			fade(s, if Audio.muted then 0 else Cfg.bgmVolume, 1)
+		end
+	end)
+end
+
+function Audio.setMuted(m: boolean)
+	Audio.muted = m
+	if cur then
+		fade(cur, if m then 0 else Cfg.bgmVolume, 0.3)
+	end
+end
+
+return Audio
