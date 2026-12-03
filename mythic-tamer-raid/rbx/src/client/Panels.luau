@@ -292,7 +292,9 @@ function P.upgrade()
 				UI.corner(pip, 2)
 			end
 			UI.btn(row, { text = if done then "最大" else "強化", price = if done then nil else { "coin", c }, dis = done or d.coins < c, size = UDim2.fromOffset(120, 36), anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -10, 0.5, 0) }, function()
-				ctx.act("upgrade", k)
+				ctx.confirm(n .. "を強化しますか？", now(lv) .. "  →  <font color=\"#ffcf4a\">" .. nxt(lv) .. "</font>", "強化する", function()
+					ctx.act("upgrade", k)
+				end, { price = { "coin", c } })
 			end)
 		end
 	end)
@@ -325,8 +327,14 @@ function P.bait()
 			desc = v.d,
 			kv = { { "持っている数", (d.baits[baitSel] or 0) .. "個" }, { "1個の値段", { "coin", v.price } } },
 			cta = {
-				{ text = "1個買う", kind = "sub", price = { "coin", v.price }, dis = d.coins < v.price, fn = function() ctx.act("buyBait", baitSel, 1) end },
-				{ text = "10個買う", price = { "coin", v.price * 10 }, dis = d.coins < v.price * 10, fn = function() ctx.act("buyBait", baitSel, 10) end },
+				{ text = "1個買う", kind = "sub", price = { "coin", v.price }, dis = d.coins < v.price, fn = function()
+					local k = baitSel
+					ctx.confirm("餌を買いますか？", v.n .. " ×1", "購入する", function() ctx.act("buyBait", k, 1) end, { price = { "coin", v.price } })
+				end },
+				{ text = "10個買う", price = { "coin", v.price * 10 }, dis = d.coins < v.price * 10, fn = function()
+					local k = baitSel
+					ctx.confirm("餌を買いますか？", v.n .. " ×10", "購入する", function() ctx.act("buyBait", k, 10) end, { price = { "coin", v.price * 10 } })
+				end },
 			},
 		})
 	end)
@@ -437,7 +445,9 @@ function P.equip()
 			title = v.n,
 			desc = v.d,
 			kv = kv,
-			cta = { if eq then { text = "装備中", dis = true } elseif own then { text = "装備する", kind = "sub", fn = function() ctx.act("book", k) end } else { text = "購入して装備", price = { "coin", v.price }, dis = d.coins < v.price, fn = function() ctx.act("book", k) end } },
+			cta = { if eq then { text = "装備中", dis = true } elseif own then { text = "装備する", kind = "sub", fn = function() ctx.act("book", k) end } else { text = "購入して装備", price = { "coin", v.price }, dis = d.coins < v.price, fn = function()
+				ctx.confirm("魔導書を買いますか？", v.n .. "を購入して、そのまま装備します", "購入する", function() ctx.act("book", k) end, { price = { "coin", v.price } })
+			end } },
 		})
 	end)
 end
@@ -512,7 +522,12 @@ local function dressRoom(name: string, title: string, spec)
 			P.refresh()
 		end)
 		UI.btn(br, { text = if need > 0 then "購入して決定" else "決定", ts = 13, dis = need > d.coins, size = UDim2.new(0.58, -3, 1, 0), pos = UDim2.new(0.42, 3, 0, 0) }, function()
-			buyAvatar(cfg)
+			local c = table.clone(cfg)
+			if need > 0 then
+				ctx.confirm("購入して着がえますか？", if spec.info then spec.info(c) else nil, "購入して決定", function() buyAvatar(c) end, { price = { "coin", need } })
+			else
+				ctx.confirm("この見た目にしますか？", if spec.info then spec.info(c) else nil, "決定", function() buyAvatar(c) end)
+			end
 		end)
 		local R = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -sw - 12, 1, 0), Position = UDim2.fromOffset(sw + 12, 0), Parent = body })
 		UI.tabs(R, spec.tabs, tab, function(k)
@@ -735,12 +750,14 @@ function P.fusion()
 				desc = res.kind,
 				kv = { { "成功率", "100%（大成功 10%）" }, { "費用", { "coin", res.cost } } },
 				cta = { { text = "融合する", dis = d.coins < res.cost, fn = function()
-					local r = ctx.act("fuse", sel[1], sel[2])
-					if r and r.ok then
-						sel = {}
-						ctx.banner(if r.big then "大成功！！" else "融合成功！", (Monsters[r.id] and Monsters[r.id].n or "") .. " ★" .. r.rank)
-						P.refresh()
-					end
+					ctx.confirm("融合しますか？", "素材の2体はいなくなり、" .. (Monsters[res.id] and Monsters[res.id].n or "") .. " ★" .. res.rank .. " になります", "融合する", function()
+						local r = ctx.act("fuse", sel[1], sel[2])
+						if r and r.ok then
+							sel = {}
+							ctx.banner(if r.big then "大成功！！" else "融合成功！", (Monsters[r.id] and Monsters[r.id].n or "") .. " ★" .. r.rank)
+							P.refresh()
+						end
+					end, { price = { "coin", res.cost } })
 				end } },
 			})
 		else
@@ -817,10 +834,12 @@ function P.classShop()
 			desc = if rest ~= "" then rest else v.d,
 			note = "<b>秘術「" .. sp.n .. "」</b>\n" .. sp.d,
 			cta = { if cur then { text = "使用中", dis = true } elseif own then { text = "このクラスに切りかえる", kind = "sub", fn = function() ctx.act("class", k) end } else { text = "購入して切りかえ", price = { "coin", v.price or 0 }, dis = d.coins < (v.price or 0), fn = function()
-				local res = ctx.act("class", k)
-				if res and res.ok and res.bought then
-					ctx.banner("クラス獲得！", v.n)
-				end
+				ctx.confirm("クラスを買いますか？", v.n .. "を購入して切りかえます。\n一度買えば、いつでも無料で切りかえられます", "購入する", function()
+					local res = ctx.act("class", k)
+					if res and res.ok and res.bought then
+						ctx.banner("クラス獲得！", v.n)
+					end
+				end, { price = { "coin", v.price or 0 } })
 			end } },
 		})
 	end)
@@ -1083,10 +1102,17 @@ function P.eggs()
 					ctx.toast("孵化器が空くのを待っています")
 					return
 				end
-				local res = ctx.act("hatch", e.uid, left > 0)
-				if res and res.ok then
-					ctx.close()
-					Hatch.show(e.r, res)
+				local function go()
+					local res = ctx.act("hatch", e.uid, left > 0)
+					if res and res.ok then
+						ctx.close()
+						Hatch.show(e.r, res)
+					end
+				end
+				if left > 0 then
+					ctx.confirm("ジェムで今すぐ孵しますか？", Eggs.def[e.r].n .. "（あと " .. UI.fmtTime(left) .. "）", "今すぐ孵す", go, { price = { "gem", math.max(1, math.ceil(left / 600)) } })
+				else
+					go()
 				end
 			end)
 			table.insert(eggRows, { e = e, st = st, btn = btn })
@@ -1296,15 +1322,23 @@ function P.room()
 			if me.host then
 				local can = all and r.st == "wait"
 				UI.btn(br, { text = if r.st ~= "wait" then "バトル中の人がいます" elseif all then "出撃！" else "全員の準備を待つ", kind = "red", dis = not can, size = UDim2.fromOffset(210, 38), order = 2 }, function()
-					ctx.room("start")
+					local n = 0
+					for _ in r.mem do
+						n += 1
+					end
+					ctx.confirm("出撃しますか？", dn.n .. "・" .. (if r.diff == "Hard" then "ハード" else "ノーマル") .. "・ステージ" .. r.stage .. "\n" .. n .. "人で出撃します", "出撃！", function()
+						ctx.room("start")
+					end, { kind = "red" })
 				end)
 			else
 				UI.text({ Text = "ホストの出撃を待っています", TextSize = 12, TextColor3 = UI.C.mute, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 38), LayoutOrder = 2, Parent = br })
 			end
 		end
 		UI.btn(br, { text = "抜ける", kind = "sub", ts = 12, size = UDim2.fromOffset(90, 38), order = 3 }, function()
-			ctx.room("leave")
-			ctx.close()
+			ctx.confirm("ルームから抜けますか？", if me and me.host then "ホストが抜けると、ほかの人がホストになります" else nil, "抜ける", function()
+				ctx.room("leave")
+				ctx.close()
+			end, { kind = "red" })
 		end)
 	end)
 end

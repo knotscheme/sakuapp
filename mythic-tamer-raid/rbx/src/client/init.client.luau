@@ -319,6 +319,9 @@ local townHud = layer("Town")
 local battleHud = layer("Battle")
 local modalLayer = layer("Modal")
 modalLayer.ZIndex = 20
+local confirmLayer = layer("Confirm")
+confirmLayer.ZIndex = 40
+local confirmFn: any = nil -- 下で confirm を入れる（先に作るボタンから呼ぶため）
 townHud.Visible = false
 battleHud.Visible = false
 
@@ -384,7 +387,9 @@ local waveText = UI.text({ Text = "", TextSize = 17, Size = UDim2.new(1, 0, 0, 2
 local fevLabel = UI.text({ Text = "協力フィーバー", TextSize = 10, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 12), Position = UDim2.fromOffset(0, 40), Parent = wavePanel })
 local _, fevFill = UI.bar(wavePanel, { Size = UDim2.new(1, -24, 0, 7), Position = UDim2.fromOffset(12, 53) }, UI.C.gold)
 UI.button({ Text = "街へ戻る", TextSize = 13, Size = UDim2.fromOffset(90, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 6), BackgroundColor3 = Color3.fromRGB(90, 96, 120), Parent = battleHud }, function()
-	R.ReturnTown:FireServer(nil)
+	confirmFn("バトルをやめて街へ戻りますか？", "途中で戻ると、ここまでのコイン・EXP・たまごは<b>受け取れません</b>。\nクリア・全滅・時間切れのときは、リザルトで受け取れます。", "街へ戻る", function()
+		R.ReturnTown:FireServer(nil)
+	end, { kind = "red" })
 end)
 
 -- 左下：自分（HP・魔導書ゲージ・パーティ）
@@ -524,6 +529,49 @@ local function openModal(title: string, wantW: number, wantH: number, onClose: (
 	return box, body, w - 24, h - 52
 end
 
+-- 確認（ワンクッション）。opts = { kind = "gold"|"red"|"sub", price = {"coin"|"gem", n} }
+local confirmBox: Frame? = nil
+local function confirm(title: string, msg: string?, okText: string, onOk: () -> (), opts)
+	opts = opts or {}
+	if confirmBox then
+		confirmBox:Destroy()
+	end
+	local shade = UI.frame({ BackgroundColor3 = Color3.fromRGB(11, 8, 20), BackgroundTransparency = 0.4, Size = UDim2.fromScale(1, 1), Active = true, Parent = confirmLayer })
+	confirmBox = shade
+	local function close()
+		if confirmBox == shade then
+			confirmBox = nil
+		end
+		shade:Destroy()
+	end
+	local box = UI.frame({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(340, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Color3.new(1, 1, 1), Parent = shade })
+	UI.grad(box, UI.C.win, UI.C.win2)
+	UI.corner(box, 14)
+	UI.stroke(box, Color3.fromRGB(138, 116, 208), 1.5, 0.3)
+	UI.pad(box, 18, 16)
+	local l = UI.vlist(box, 10)
+	l.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	UI.text({ Text = title, TextSize = 16, TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, 20), LayoutOrder = 1, Parent = box })
+	if msg and msg ~= "" then
+		UI.text({ Text = msg, RichText = true, TextSize = 12, TextColor3 = UI.C.lav, TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, 14), LayoutOrder = 2, Parent = box })
+	end
+	if opts.price then
+		local pr = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.4, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 26), LayoutOrder = 3, Parent = box })
+		UI.corner(pr, 13)
+		UI.pad(pr, 12, 0)
+		local pf = UI.price(pr, opts.price[1], opts.price[2], 15)
+		pf.Position = UDim2.fromOffset(0, 3)
+	end
+	local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 36), LayoutOrder = 4, Parent = box })
+	UI.btn(row, { text = "やめる", kind = "sub", ts = 13, size = UDim2.new(0.4, -4, 1, 0) }, close)
+	UI.btn(row, { text = okText, kind = opts.kind or "gold", ts = 14, size = UDim2.new(0.6, -4, 1, 0), pos = UDim2.new(0.4, 4, 0, 0) }, function()
+		close()
+		onOk()
+	end)
+	UI.pop(box)
+end
+confirmFn = confirm
+
 --------------------------------------------------------------------------------
 -- サーバーへのお願い
 local function act(action: string, a, b)
@@ -562,6 +610,7 @@ Panels.init({
 		return rooms
 	end,
 	toast = toast,
+	confirm = confirm,
 	open = openModal,
 	close = closeModal,
 	now = now,
