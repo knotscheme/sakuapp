@@ -929,7 +929,125 @@ function P.classShop()
 end
 
 --------------------------------------------------------------------------------
--- ステータス・編成：上に編成の枠、下にBOX、右にテイマー
+-- ドラッグ＆ドロップ：マウスは少し動かすと、指は少し長押し（0.25秒）してからつかむ。すぐ動かすとBOXのスクロール
+-- btn をつかんで離した場所を targets（{ gui, key }）から探し、onDrop(key) を呼ぶ。つかんでいる間は scroller のスクロールを止める
+local UIS = game:GetService("UserInputService")
+local dragState = { moved = false }
+local function makeDrag(btn: GuiButton, holdT: number, targets, scroller: ScrollingFrame?, onDrop)
+	btn.InputBegan:Connect(function(input)
+		local t = input.UserInputType
+		if t ~= Enum.UserInputType.MouseButton1 and t ~= Enum.UserInputType.Touch then
+			return
+		end
+		local touch = t == Enum.UserInputType.Touch
+		local p0 = Vector2.new(input.Position.X, input.Position.Y)
+		local t0 = os.clock()
+		local ghost, hot = nil, nil
+		local cons = {}
+		dragState.moved = false
+		local function stop()
+			for _, c in cons do
+				c:Disconnect()
+			end
+			if ghost then
+				ghost:Destroy()
+			end
+			if scroller then
+				scroller.ScrollingEnabled = true
+			end
+			btn.BackgroundTransparency = 0
+			task.defer(function()
+				dragState.moved = false
+			end)
+		end
+		local function find(p: Vector2)
+			for _, tg in targets do
+				local g = tg[1]
+				local a, z = g.AbsolutePosition, g.AbsoluteSize
+				if p.X >= a.X and p.X <= a.X + z.X and p.Y >= a.Y and p.Y <= a.Y + z.Y then
+					return tg
+				end
+			end
+			return nil
+		end
+		local function start(p: Vector2)
+			dragState.moved = true
+			if scroller then
+				scroller.ScrollingEnabled = false
+			end
+			local sg = btn:FindFirstAncestorOfClass("ScreenGui")
+			ghost = btn:Clone()
+			ghost.Size = UDim2.fromOffset(btn.AbsoluteSize.X * 1.08, btn.AbsoluteSize.Y * 1.08)
+			ghost.AnchorPoint = Vector2.new(0.5, 0.5)
+			ghost.Position = UDim2.fromOffset(p.X, p.Y)
+			ghost.Rotation = -3
+			ghost.ZIndex = 200
+			for _, d in ghost:GetDescendants() do
+				if d:IsA("GuiObject") then
+					d.ZIndex = 200 + d.ZIndex
+				end
+			end
+			ghost.Parent = sg
+			btn.BackgroundTransparency = 0.6
+		end
+		local function at(i): Vector2
+			return Vector2.new(i.Position.X, i.Position.Y)
+		end
+		table.insert(cons, UIS.InputChanged:Connect(function(i)
+			if i.UserInputType ~= Enum.UserInputType.MouseMovement and i.UserInputType ~= Enum.UserInputType.Touch then
+				return
+			end
+			local p = at(i)
+			if not ghost then
+				if (p - p0).Magnitude > 8 then
+					if touch and os.clock() - t0 < holdT then
+						stop() -- すぐ動かした：スクロールにまかせる
+						return
+					end
+					start(p)
+				else
+					return
+				end
+			end
+			ghost.Position = UDim2.fromOffset(p.X, p.Y)
+			local tg = find(p)
+			if hot and hot ~= tg then
+				local st = hot[1]:FindFirstChildOfClass("UIStroke")
+				if st then
+					st.Color, st.Thickness = hot.c0, hot.t0
+				end
+			end
+			if tg and tg ~= hot then
+				local st = tg[1]:FindFirstChildOfClass("UIStroke")
+				if st then
+					tg.c0, tg.t0 = st.Color, st.Thickness
+					st.Color, st.Thickness = UI.C.gold, 3
+				end
+			end
+			hot = tg
+		end))
+		if touch and holdT > 0 then
+			task.delay(holdT, function()
+				if not ghost and not dragState.moved and #cons > 0 and cons[1].Connected then
+					start(p0)
+				end
+			end)
+		end
+		table.insert(cons, UIS.InputEnded:Connect(function(i)
+			if i.UserInputType ~= t then
+				return
+			end
+			local tg = ghost and find(at(i))
+			local was = ghost ~= nil
+			stop()
+			if was and tg then
+				onDrop(tg[2])
+			end
+		end))
+	end)
+end
+
+-- ステータス・編成：上に編成の枠、下にBOX、右にテイマー。ドラッグで入れる・入れ替える・外す
 function P.status()
 	open("status", "ステータス・編成", 740, 330, function(body)
 		local d = ctx.prof()
@@ -941,7 +1059,44 @@ function P.status()
 			end
 			ctx.act("party", np)
 		end
-		UI.lhd(L, "編成（" .. #d.party .. "/" .. d.up.slot .. "）— 1体目がリーダーとしてマップに出ます。控えは攻撃力の20%を足します")
+		UI.lhd(L, "編成（" .. #d.party .. "/" .. d.up.slot .. "）— 1体目がリーダー。控えは攻撃力の20%を足します。ドラッグで入れ替え")
+		local slots, drags = {}, {}
+		-- 落とした先で編成を組みなおす（試作の drop と同じ）
+		local function drop(uid, to)
+			local np = table.clone(d.party)
+			local j = table.find(np, uid)
+			if to == "box" then
+				if not j then
+					return
+				end
+				if #np <= 1 then
+					ctx.toast("リーダーは外せません（1体は必要です）")
+					return
+				end
+				table.remove(np, j)
+			else
+				local i = to
+				if j == i then
+					return
+				end
+				if j then
+					if i <= #np then
+						np[i], np[j] = np[j], np[i]
+					else
+						table.remove(np, j)
+						table.insert(np, uid)
+					end
+				elseif i <= #np then
+					np[i] = uid
+				elseif #np >= d.up.slot then
+					ctx.toast("編成枠がいっぱいです")
+					return
+				else
+					table.insert(np, uid)
+				end
+			end
+			setParty(np)
+		end
 		local pr = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 92), Position = UDim2.fromOffset(0, 18), Parent = L })
 		UI.hlist(pr, 6)
 		local sw = math.min(84, math.floor((lw - 6 * (d.up.slot - 1)) / d.up.slot))
@@ -970,17 +1125,22 @@ function P.status()
 				UI.text({ Text = Monsters[m.id] and Monsters[m.id].n or "", TextSize = 10, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -4, 0, 13), Position = UDim2.fromOffset(2, 62), Parent = s })
 				UI.text({ Text = "攻撃 " .. fmt(if i == 1 then townLead(d) else F.mAtk(m, d.cls, d.weapon, d.up.atk)), TextSize = 10, TextColor3 = UI.C.on, Size = UDim2.new(1, 0, 0, 13), Position = UDim2.fromOffset(0, 75), Parent = s })
 				s.Activated:Connect(function()
+					if dragState.moved then
+						return
+					end
 					local np = table.clone(d.party)
 					table.remove(np, i)
 					setParty(np)
 				end)
+				table.insert(drags, { s, m.uid, 0 })
 			else
 				UI.stroke(s, UI.C.edge, 1, 0.4)
 				UI.text({ Text = "＋", TextSize = 22, TextColor3 = UI.C.dim, Size = UDim2.fromScale(1, 1), Parent = s })
 			end
 			UI.badge(s, if i == 1 then "リーダー" else "控え", if i == 1 then UI.C.eq else UI.C.dim, true)
+			table.insert(slots, { s, i })
 		end
-		UI.lhd(L, "BOX — タップで編成に入れる／外す", 114)
+		UI.lhd(L, "BOX — タップで入れる／外す・ドラッグで枠へ", 114)
 		local sf = cardScroll(L, 132, lw, 84, 96)
 		local list = table.clone(d.mons)
 		table.sort(list, function(a, b)
@@ -988,7 +1148,10 @@ function P.status()
 		end)
 		for i, m in list do
 			local inP = table.find(d.party, m.uid)
-			monCard(sf, m, inP ~= nil, function()
+			local cb = monCard(sf, m, inP ~= nil, function()
+				if dragState.moved then
+					return
+				end
 				local np = table.clone(d.party)
 				local j = table.find(np, m.uid)
 				if j then
@@ -1001,6 +1164,16 @@ function P.status()
 				end
 				setParty(np)
 			end, i, if inP then "編成中" else nil, UI.C.eq)
+			if cb then
+				table.insert(drags, { cb, m.uid, 0.25 })
+			end
+		end
+		local targets = table.clone(slots)
+		table.insert(targets, { sf, "box" })
+		for _, dg in drags do
+			makeDrag(dg[1], dg[3], targets, if dg[3] > 0 then sf else nil, function(to)
+				drop(dg[2], to)
+			end)
 		end
 		local v = G.CL[d.cls] or G.CL.BeastTamer
 		local sp = G.SPELL[d.cls] or G.SPELL.BeastTamer
@@ -1226,8 +1399,8 @@ function P.tick()
 end
 
 --------------------------------------------------------------------------------
--- ダンジョン入口：左に行き先と公開ルーム、右にボス・難易度・ステージ・人数
-local RS = { d = 1, diff = "Normal", stage = 1, max = 4 }
+-- ダンジョン入口：左に行き先と公開ルーム、右に大きなボス・難易度・人数（ステージはなし：WAVE 1 からのエンドレス）
+local RS = { d = 1, diff = "Normal", max = 4 }
 function P.gate()
 	open("gate", "ダンジョン入口", 740, 340, function(body)
 		local L, R = mdL(body, 290)
@@ -1259,7 +1432,7 @@ function P.gate()
 			row.Parent = pub
 			UI.corner(row, 8)
 			UI.stroke(row, UI.C.edge, 1, 0.55)
-			UI.text({ Text = r.host .. "の部屋  <font size=\"10\" color=\"#a99cc8\">" .. dn.n .. "・" .. (if r.diff == "Hard" then "ハード" else "ノーマル") .. "・St." .. r.stage .. "</font>", RichText = true, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -110, 1, 0), Position = UDim2.fromOffset(10, 0), Parent = row })
+			UI.text({ Text = r.host .. "の部屋  <font size=\"10\" color=\"#a99cc8\">" .. dn.n .. "・" .. (if r.diff == "Hard" then "ハード" else "ノーマル") .. "</font>", RichText = true, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -110, 1, 0), Position = UDim2.fromOffset(10, 0), Parent = row })
 			UI.text({ Text = r.n .. "/" .. r.max, TextSize = 11, TextColor3 = UI.C.lav, Size = UDim2.new(0, 34, 1, 0), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -62, 0, 0), Parent = row })
 			UI.btn(row, { text = "参加", kind = "sub", ts = 11, size = UDim2.fromOffset(52, 22), anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -5, 0.5, 0) }, function()
 				local res = ctx.room("join", r.id)
@@ -1305,18 +1478,21 @@ function P.gate()
 		-- 右
 		local dn = Dungeons[RS.d]
 		local ec = hex(G.EL[dn.el].c)
-		local st = {}
-		for i = 1, 10 do
-			table.insert(st, { i, tostring(i) })
-		end
 		local sfR, nx = detail(R, {
-			hero = artSprite("Mon/" .. dn.boss, 44),
-			heroH = 46,
+			-- ボスは大きく、上をはみ出させて迫力を出す（出るときにズームイン）
+			hero = function(h)
+				h.ClipsDescendants = true
+				local img = artSprite("Mon/" .. dn.boss, 190)(h)
+				img.Position = UDim2.new(0.5, 0, 0.5, 18)
+				img.Size = UDim2.fromOffset(110, 110)
+				game:GetService("TweenService"):Create(img, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(190, 190) }):Play()
+			end,
+			heroH = 130,
 			glow = ec,
 			title = dn.n,
-			chips = { { G.EL[dn.el].n .. "属性", ec }, { "全5ウェーブ・10分", UI.C.dim } },
+			chips = { { G.EL[dn.el].n .. "属性", ec }, { "エンドレス・10WAVEごとにボス", UI.C.dim } },
 			cta = { { text = "ルームを作成", fn = function()
-				local res = ctx.room("create", RS.d, RS.diff, RS.stage, RS.max)
+				local res = ctx.room("create", RS.d, RS.diff, 1, RS.max)
 				if res and res.ok then
 					P.room()
 				end
@@ -1327,11 +1503,7 @@ function P.gate()
 			RS.diff = k
 			P.refresh()
 		end, nil, nx())
-		UI.lhd(sfR, "ステージ", nil, nx())
-		UI.seg(sfR, st, RS.stage, function(k)
-			RS.stage = k
-			P.refresh()
-		end, 5, nx())
+		UI.text({ Text = "WAVE 1 から始まるエンドレス。10WAVEごとにボスが出て、だんだん強くなる。全員倒れたら終了。", TextSize = 11, TextWrapped = true, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 30), LayoutOrder = nx(), Parent = sfR })
 		UI.lhd(sfR, "最大人数", nil, nx())
 		UI.seg(sfR, { { 1, "1人" }, { 2, "2人" }, { 3, "3人" }, { 4, "4人" } }, RS.max, function(k)
 			RS.max = k
@@ -1355,9 +1527,8 @@ function P.room()
 		UI.chip(info, dn.n, UI.C.dim, 1)
 		UI.chip(info, G.EL[dn.el].n .. "属性", hex(G.EL[dn.el].c), 2)
 		UI.chip(info, if r.diff == "Hard" then "ハード" else "ノーマル", if r.diff == "Hard" then UI.C.red else UI.C.dim, 3)
-		UI.chip(info, "ステージ " .. r.stage, UI.C.dim, 4)
 		UI.chip(info, "最大 " .. r.max .. "人", UI.C.dim, 5)
-		UI.chip(info, "制限時間 10:00・全5ウェーブ", UI.C.dim, 6)
+		UI.chip(info, "エンドレス・10WAVEごとにボス", UI.C.dim, 6)
 		local g = UI.frame({ BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 26), Size = UDim2.new(1, 0, 1, -26 - 46), Parent = body })
 		local gl = Instance.new("UIGridLayout")
 		gl.CellPadding = UDim2.fromOffset(8, 0)
@@ -1409,7 +1580,7 @@ function P.room()
 					for _ in r.mem do
 						n += 1
 					end
-					ctx.confirm("出撃しますか？", dn.n .. "・" .. (if r.diff == "Hard" then "ハード" else "ノーマル") .. "・ステージ" .. r.stage .. "\n" .. n .. "人で出撃します", "出撃！", function()
+					ctx.confirm("出撃しますか？", dn.n .. "・" .. (if r.diff == "Hard" then "ハード" else "ノーマル") .. "\n" .. n .. "人で出撃します", "出撃！", function()
 						ctx.room("start")
 					end, { kind = "red" })
 				end)
@@ -1435,45 +1606,47 @@ end
 --------------------------------------------------------------------------------
 -- リザルト
 function P.result(res)
-	local title = if res.clear then "ダンジョンクリア！" elseif res.wipe then "全滅…（ここまでの報酬は持ち帰れます）" else "タイムアップ"
-	open("result", title, 680, math.max(190, 46 + #res.dmg * 22 + 40) + 48, function(body)
+	open("result", "リザルト", 680, math.max(200, 66 + #res.dmg * 22 + 40) + 48, function(body)
 		local tm = math.floor(res.time or 0)
-		T(body, string.format("クリアタイム %d:%02d　進行度 %d%%", tm // 60, tm % 60, math.floor(res.prog * 100)), 16, nil, { TextXAlignment = Enum.TextXAlignment.Left })
-		T(body, "貢献度（与ダメージ）", 12, UI.C.sub, { Position = UDim2.fromOffset(0, 26), TextXAlignment = Enum.TextXAlignment.Left })
+		T(body, "到達 <font color=\"#ffe58a\">WAVE " .. res.wave .. "</font>" .. (if res.newBest then "  <font size=\"13\" color=\"#7ae06a\">自己ベスト！</font>" else "  <font size=\"12\" color=\"#a99cc8\">ベスト WAVE " .. (res.best or 0) .. "</font>"), 20, nil, { RichText = true, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -240, 0, 24) })
+		T(body, string.format("プレイ時間 %d:%02d　倒したボス %d体", tm // 60, tm % 60, res.bosses or 0), 13, nil, { Position = UDim2.fromOffset(0, 26), TextXAlignment = Enum.TextXAlignment.Left })
+		T(body, "貢献度（与ダメージ）", 12, UI.C.sub, { Position = UDim2.fromOffset(0, 46), TextXAlignment = Enum.TextXAlignment.Left })
 		local tot = 0
 		for _, x in res.dmg do
 			tot += x.v
 		end
 		tot = math.max(tot, 1)
 		for i, x in res.dmg do
-			local y = 46 + (i - 1) * 22
+			local y = 66 + (i - 1) * 22
 			UI.text({ Text = x.n, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(110, 20), Position = UDim2.fromOffset(0, y), TextTruncate = Enum.TextTruncate.AtEnd, Parent = body })
 			local _, fill = UI.bar(body, { Size = UDim2.fromOffset(220, 10), Position = UDim2.fromOffset(114, y + 5) }, hex(x.c))
 			fill.Size = UDim2.fromScale(x.v / tot, 1)
 			UI.text({ Text = fmt(x.v), TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(80, 20), Position = UDim2.fromOffset(340, y), Parent = body })
 		end
-		local y2 = 46 + #res.dmg * 22 + 8
+		local y2 = 66 + #res.dmg * 22 + 8
 		T(body, "獲得 " .. fmt(res.coins) .. " コイン　EXP " .. fmt(res.exp) .. (if (res.lvup or 0) > 0 then "　レベルアップ！ Lv." .. res.lv else ""), 16, UI.C.gold, { Position = UDim2.fromOffset(0, y2), Size = UDim2.new(1, -240, 0, 22), TextXAlignment = Enum.TextXAlignment.Left })
 		local eg = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(0, 220, 0, 150), Position = UDim2.new(1, -220, 0, 0), Parent = body })
 		UI.grad(eg, UI.C.det, UI.C.det2)
 		UI.corner(eg, 10)
 		UI.stroke(eg, UI.C.edge, 1, 0.6)
-		T(eg, "ドロップしたたまご", 13, nil, { Position = UDim2.fromOffset(4, 4) })
+		T(eg, "ボスのたまご", 13, nil, { Position = UDim2.fromOffset(4, 4) })
 		local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 56), Position = UDim2.fromOffset(0, 28), Parent = eg })
 		local l = Instance.new("UIListLayout")
 		l.FillDirection = Enum.FillDirection.Horizontal
 		l.HorizontalAlignment = Enum.HorizontalAlignment.Center
-		l.Padding = UDim.new(0, 10)
+		l.Padding = UDim.new(0, 6)
 		l.Parent = row
 		local names = {}
-		for _, r in res.eggs do
-			local img = Sprite.new("Misc/egg_" .. r)
-			img.Size = UDim2.fromOffset(42, 48)
-			img.Parent = row
-			UI.pop(img)
+		for k, r in res.eggs do
+			if k <= 4 then
+				local img = Sprite.new("Misc/egg_" .. r)
+				img.Size = UDim2.fromOffset(38, 44)
+				img.Parent = row
+				UI.pop(img)
+			end
 			table.insert(names, Eggs.def[r].n)
 		end
-		T(eg, if #res.eggs == 0 then "なし（進行度60%以上でドロップ）" else table.concat(names, "・") .. (if (res.over or 0) > 0 then "（いっぱいで" .. res.over .. "個はコインに）" else "\n街の「たまご」で孵化"), 11, UI.C.sub, { Position = UDim2.fromOffset(4, 90), Size = UDim2.new(1, -8, 0, 50) })
+		T(eg, if #res.eggs == 0 then "なし（WAVE 10ごとのボスを倒すと出ます）" else table.concat(names, "・") .. (if (res.over or 0) > 0 then "（いっぱいで" .. res.over .. "個はコインに）" else "\n街の「たまご」で孵化"), 11, UI.C.sub, { Position = UDim2.fromOffset(4, 90), Size = UDim2.new(1, -8, 0, 50) })
 		local br = bottomRow(body)
 		UI.btn(br, { text = "街へ戻る", kind = "green", size = UDim2.fromOffset(150, 38), order = 1 }, function()
 			ctx.close()

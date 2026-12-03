@@ -85,7 +85,8 @@ module('Fx', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glo
 # 主人公・たまご
 eggs = Image.open('assets/pixel/item/eggs.png')
 names = ['white', 'silver', 'gold', 'red', 'pink', 'rainbow']
-module('Misc', [(f'egg_{n}', eggs.crop((i * 56, 0, i * 56 + 56, 64))) for i, n in enumerate(names)])
+_sign = Image.open('assets/pixel/map/g_sign.png').convert('RGBA')
+module('Misc', [(f'egg_{n}', eggs.crop((i * 56, 0, i * 56 + 56, 64))) for i, n in enumerate(names)] + [('sign', _sign.crop(_sign.getbbox()))])  # sign：街の看板（42×46）
 # モンスター
 module('Mon', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('assets/pixel/mon/*.png'))] + [(os.path.basename(f)[5:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/boss_*.png'))])
 

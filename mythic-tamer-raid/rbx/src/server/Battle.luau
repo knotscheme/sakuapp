@@ -52,15 +52,20 @@ function Battle:fx(kind: string, x: number, y: number, a: any?, b: any?, c: any?
 	table.insert(self.fxl, { kind, math.floor(x), math.floor(y), v(a), v(b), v(c) })
 end
 
--- members: { { plr=Player, prof=セーブデータ } }, cfg: { d=ダンジョン番号, diff, stage }
+-- members: { { plr=Player, prof=セーブデータ } }, cfg: { d=ダンジョン番号, diff }
+-- エンドレス：WAVE 1 から始まり、10WAVEごとにボス。全員が倒れたら終わり（クリアはない）
 function Battle.new(members, cfg)
 	local d = Dungeons[cfg.d] or Dungeons[1]
 	local self = setmetatable({
 		d = d,
 		di = cfg.d,
 		diff = cfg.diff,
-		stage = cfg.stage,
-		t = 600,
+		t = 0, -- 経過時間（制限時間はない）
+		waveT = 0,
+		bossN = 0,
+		lvM = 1,
+		votes = {}, -- WAVEスキップのチェック（[Player]=true）
+		speed = 1, -- 全員チェックで2：敵の出現間隔と次のWAVEまでの時間だけが速くなる
 		elapsed = 0,
 		wave = 0,
 		allies = {},
@@ -122,6 +127,7 @@ function Battle.new(members, cfg)
 			slot = i,
 			av = avKey(prof.av, prof.weapon),
 			upAtk = prof.up.atk,
+			eggs = {},
 		}
 		al.tx, al.ty = al.x, al.y
 		self.allies[mem.plr] = al
@@ -136,7 +142,7 @@ function Battle.new(members, cfg)
 		dps += m.atkV * m.bspd / 1.1
 	end
 	dps *= 1.6
-	self.base = math.max(30, dps) * (if self.diff == "Hard" then 1.25 else 1) * (1 + 0.05 * (self.stage - 1))
+	self.base = math.max(30, dps) * (if self.diff == "Hard" then 1.25 else 1)
 	table.insert(list, self)
 	self:nextWave()
 	return self
@@ -222,25 +228,45 @@ end
 
 function Battle:nextWave()
 	self.wave += 1
-	local d = self.d
-	if self.wave <= 4 then
-		local n = G.WAVEN[self.wave]
-		local hp = self.base * 30 / n
+	self.waveT = 0
+	local L, d = self.wave, self.d
+	self.lvM = 1 + 0.08 * (L - 1)
+	local g = 1.1 ^ (L - 1)
+	if L % 10 ~= 0 then
+		local n = math.min(40, math.floor(9 + L * 1.1 + 0.5))
+		local hp = self.base * 30 / 14 * g
 		for _ = 1, n do
 			local id = if rng:NextNumber() < 0.85 then d.mi[rng:NextInteger(1, 4)] else d.mi[5]
 			local shiny = rng:NextNumber() < (if self.diff == "Hard" then 0.1 else 0.05)
 			table.insert(self.queue, { id = id, shiny = shiny or nil, hp = hp * (if shiny then 1.4 else 1) })
 		end
-		self.spawnGap = math.max(0.15, 3 / n)
-		self:fx("wave", 0, 0, self.wave)
+		self.spawnGap = math.max(0.2, 3.2 / n * math.max(0.5, 1 - L * 0.01))
+		self:fx("wave", 0, 0, L, if L % 10 == 9 then "次はボス！" else nil)
 	else
-		self.boss = self:spawn({ id = d.boss, hp = self.base * 60, boss = true })
+		self.bossN += 1
+		self.boss = self:spawn({ id = d.boss, hp = self.base * 60 * g, boss = true })
 		for i = 1, 16 do
-			table.insert(self.queue, { id = d.mi[(i - 1) % 4 + 1], hp = self.base * 1.2 })
+			table.insert(self.queue, { id = d.mi[(i - 1) % 4 + 1], hp = self.base * 1.2 * g })
 		end
 		self.spawnGap = 1.8
-		self:fx("wave", 0, 0, 5, Monsters[d.boss].n)
+		self:fx("wave", 0, 0, L, Monsters[d.boss].n, true)
 	end
+end
+
+-- WAVEスキップ：全員がチェックしたときだけ×2（一人でも外すと×1）
+function Battle:countVotes()
+	local v = 0
+	for _, a in self.order do
+		if self.votes[a.plr] then
+			v += 1
+		end
+	end
+	self.speed = if #self.order > 0 and v == #self.order then 2 else 1
+	return v
+end
+function Battle:vote(plr: Player, on: boolean)
+	self.votes[plr] = if on then true else nil
+	self:countVotes()
 end
 
 function Battle:nearest(x: number, y: number, r: number)
@@ -325,7 +351,15 @@ function Battle:kill(e)
 		end
 		self.en = {}
 		self.queue = {}
-		self.clearT = 1.4
+		self.boss = nil
+		self.between = 3
+		-- ボスのたまご：一人1個。何体目のボスかで上位が出やすくなる
+		for _, a in self.order do
+			local C = G.CL[a.cls] or G.CL.BeastTamer
+			local r = F.rollEgg(rng, self.diff, self.bossN, if self.diff == "Hard" then "gold" else "silver", C.tame)
+			table.insert(a.eggs, r)
+			self:fx("egg", e.x, e.y, r, a.plr.UserId)
+		end
 	end
 end
 
@@ -561,6 +595,7 @@ function Battle:leave(plr: Player)
 		return
 	end
 	self.allies[plr] = nil
+	self.votes[plr] = nil
 	table.remove(self.order, table.find(self.order, a))
 	for i = #self.mons, 1, -1 do
 		if self.mons[i].owner == a then
@@ -576,38 +611,29 @@ function Battle:leave(plr: Player)
 	end
 end
 
-function Battle:finish(clear: boolean, wipe: boolean?)
+function Battle:finish()
 	if self.over then
 		return
 	end
 	self.over = true
-	local prog = if clear then 1 else math.min(1, (self.wave - 1 + (if #self.queue > 0 or #self.en > 0 then 0.5 else 1)) / 5)
 	local dmg = {}
 	for _, a in self.order do
 		table.insert(dmg, { n = a.name, v = math.floor(a.dmg), c = (G.CL[a.cls] or G.CL.BeastTamer).c })
 	end
 	for _, a in self.order do
 		local C = G.CL[a.cls] or G.CL.BeastTamer
-		local coins = math.floor((self.coins + (if clear then 200 * self.di * self.stage else 0)) * (C.coin or 1) * (if clear then 1 else prog) + 0.5)
-		local exp = math.floor((self.exp + (if clear then 100 else 0)) * (if clear then 1 else prog) + 0.5)
-		local eggs = {}
-		if prog >= 0.6 then
-			table.insert(eggs, F.rollEgg(rng, self.diff, self.stage, nil, C.tame))
-		end
-		if clear then
-			table.insert(eggs, F.rollEgg(rng, self.diff, self.stage, if self.diff == "Hard" then "gold" else "silver", C.tame))
-		end
 		Battle.onFinish(a.plr, {
-			clear = clear,
-			wipe = wipe,
-			prog = prog,
-			time = 600 - math.max(0, self.t),
-			coins = coins,
-			exp = exp,
-			eggs = eggs,
+			wipe = true,
+			wave = self.wave,
+			bosses = self.bossN - (if self.boss then 1 else 0),
+			time = self.t,
+			coins = math.floor(self.coins * (C.coin or 1) + 0.5),
+			exp = math.floor(self.exp + self.wave * 10 + 0.5),
+			eggs = a.eggs,
 			el = self.d.el,
 			dmg = dmg,
 			dname = self.d.n,
+			bk = self.d.id .. self.diff,
 		})
 	end
 end
@@ -616,20 +642,8 @@ function Battle:stepOne(dt: number)
 	if self.over then
 		return
 	end
-	if self.clearT then
-		self.clearT -= dt
-		if self.clearT <= 0 then
-			self:finish(true)
-		end
-		return
-	end
 	self.elapsed += dt
-	self.t -= dt
-	if self.t <= 0 then
-		self.t = 0
-		self:finish(false)
-		return
-	end
+	self.t += dt
 	if self.shieldT > 0 then
 		self.shieldT -= dt
 	end
@@ -714,13 +728,14 @@ function Battle:stepOne(dt: number)
 		end
 	end
 	-- 敵を出す・次のウェーブ
-	self.spawnT -= dt
+	self.spawnT -= dt * self.speed
+	self.waveT += dt * self.speed
 	if #self.queue > 0 and self.spawnT <= 0 and #self.en < 32 then
 		self.spawnT = self.spawnGap
 		self:spawn(table.remove(self.queue, 1))
 	end
-	if self.wave < 5 and #self.queue == 0 and #self.en == 0 then
-		self.between -= dt
+	if not self.boss and #self.queue == 0 and (#self.en == 0 or self.waveT >= 25) then
+		self.between -= dt * self.speed
 		if self.between <= 0 then
 			self.between = 1.5
 			self:nextWave()
@@ -824,7 +839,7 @@ function Battle:stepOne(dt: number)
 		end
 	end
 	if #live == 0 then
-		self:finish(false, true)
+		self:finish()
 		return
 	end
 	local gd = 0
@@ -910,7 +925,7 @@ function Battle:stepOne(dt: number)
 						guard = math.max(guard, sk.p.guard)
 					end
 				end
-				local dm = (if self.shieldT > 0 then 0.5 else 1) * tg.mhp * (if e.boss then 0.08 else 0.015) * (if self.diff == "Hard" then 1.4 else 1) * (1 - (C.dr or 0) - gd) * (1 - guard)
+				local dm = (if self.shieldT > 0 then 0.5 else 1) * tg.mhp * (if e.boss then 0.08 else 0.015) * self.lvM * (if self.diff == "Hard" then 1.4 else 1) * (1 - (C.dr or 0) - gd) * (1 - guard)
 				self:fx("eatk", e.x, e.y, e.id)
 				hurt(tg, dm)
 			end
@@ -955,9 +970,10 @@ function Battle:snapshot()
 		did = self.d.id,
 		dn = self.d.n,
 		diff = self.diff,
-		stage = self.stage,
-		t = math.ceil(self.t),
+		t = math.floor(self.t),
 		wave = self.wave,
+		sv = self:countVotes(), -- WAVEスキップにチェックした人数
+		sn = #self.order,
 		pl = pl,
 		mo = mo,
 		en = en,

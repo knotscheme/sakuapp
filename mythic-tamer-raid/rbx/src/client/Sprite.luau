@@ -5,6 +5,7 @@ local AssetService = game:GetService("AssetService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Sprites = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Sprites")
+local SKINS = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Game")).SKINS
 
 local Sprite = {}
 Sprite.ok = true -- EditableImage が使えるか
@@ -197,9 +198,26 @@ function Sprite.avatar(key: string, flip: boolean?, pose: string?): (any, number
 	end
 	local P = POSE[pose] or POSE.i0
 	local out = buffer.create(128 * 128 * 4)
+	-- 顔パーツは肌に「乗算」：肌色系の画素を肌の色の比率で暗くする（白目・ハイライト・瞳の色はそのまま。試作の faceMul と同じ）
+	local skHex = SKINS[(tonumber(string.split(key, ",")[1]) or 0) + 1] or SKINS[1]
+	local skc = Color3.fromHex(skHex)
+	local fr, fg, fb = skc.R * 255 / 251, skc.G * 255 / 225, skc.B * 255 / 200
+	local function faceMul(v: number): number
+		local r, g, b, a = bit32.band(v, 255), bit32.band(bit32.rshift(v, 8), 255), bit32.band(bit32.rshift(v, 16), 255), bit32.rshift(v, 24)
+		local mx, mn = math.max(r, g, b), math.min(r, g, b)
+		if mn > 228 and mx - mn < 22 then
+			return v
+		end
+		if r >= g and g >= b - 6 then
+			r, g, b = math.min(255, math.floor(r * fr)), math.min(255, math.floor(g * fg)), math.min(255, math.floor(b * fb))
+			return bit32.bor(r, bit32.lshift(g, 8), bit32.lshift(b, 16), bit32.lshift(a, 24))
+		end
+		return v
+	end
 	for _, name in Sprite.avatarLayers(key) do
 		local dx, dy = 0, 0
 		local kind = string.match(name, "^Av/(%a+)_")
+		local mul = kind == "face" and skHex ~= SKINS[1]
 		if kind == "body" then
 			name ..= P.body
 		elseif kind == "book" then
@@ -218,7 +236,7 @@ function Sprite.avatar(key: string, flip: boolean?, pose: string?): (any, number
 				for i = 0, 128 * 128 - 1 do
 					local v = buffer.readu32(buf, i * 4)
 					if v ~= 0 then
-						buffer.writeu32(out, i * 4, v)
+						buffer.writeu32(out, i * 4, if mul then faceMul(v) else v)
 					end
 				end
 			else
@@ -227,7 +245,7 @@ function Sprite.avatar(key: string, flip: boolean?, pose: string?): (any, number
 					for x = math.max(0, -dx), math.min(127, 127 - dx) do
 						local v = buffer.readu32(buf, (row + x) * 4)
 						if v ~= 0 then
-							buffer.writeu32(out, (orow + x + dx) * 4, v)
+							buffer.writeu32(out, (orow + x + dx) * 4, if mul then faceMul(v) else v)
 						end
 					end
 				end

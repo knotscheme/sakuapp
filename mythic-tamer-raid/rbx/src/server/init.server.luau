@@ -37,6 +37,7 @@ local R = {
 	Item = ev("Item"), -- 餌を使う
 	Switch = ev("Switch"), -- モンスター交代
 	ReturnTown = ev("ReturnTown"), -- バトルから街へ（"room" ならルームに残る）
+	Vote = ev("Vote"), -- WAVEスキップのチェック（true/false）
 	Act = fn("Act"), -- 街でのやること（ショップ・着せかえ・融合・孵化など）
 	Room = fn("Room"), -- ルーム（作る・入る・準備・出撃・抜ける）
 }
@@ -88,7 +89,7 @@ Rooms.onStart = function(r)
 			mode[p] = "battle"
 		end
 	end
-	local b = Battle.new(members, { d = r.d, diff = r.diff, stage = r.stage, room = r })
+	local b = Battle.new(members, { d = r.d, diff = r.diff, room = r })
 	b.room = r
 end
 Battle.onEnd = function(b)
@@ -168,6 +169,13 @@ R.Focus.OnServerEvent:Connect(function(plr, id)
 	local b = Battle.of[plr]
 	if b and num(id) then
 		b:focus(plr, id)
+	end
+end)
+
+R.Vote.OnServerEvent:Connect(function(plr, on)
+	local b = Battle.of[plr]
+	if b and typeof(on) == "boolean" then
+		b:vote(plr, on)
 	end
 end)
 
@@ -257,6 +265,13 @@ Battle.onFinish = function(plr: Player, res)
 		end
 	end
 	res.over = over
+	-- 自己ベスト（ダンジョン×難易度ごとの最高WAVE）
+	d.best = d.best or {}
+	res.best = d.best[res.bk] or 0
+	if res.wave > res.best then
+		d.best[res.bk] = res.wave
+		res.newBest = true
+	end
 	R.Result:FireClient(plr, res)
 	push(plr)
 end

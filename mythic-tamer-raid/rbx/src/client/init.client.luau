@@ -21,7 +21,7 @@ UI.onClick = function()
 end
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local R = {}
-for _, n in { "Profile", "State", "Result", "Rooms", "Notice", "Move", "Focus", "Spell", "Item", "Switch", "ReturnTown", "Act", "Room" } do
+for _, n in { "Profile", "State", "Result", "Rooms", "Notice", "Move", "Focus", "Spell", "Item", "Switch", "ReturnTown", "Act", "Room", "Vote" } do
 	R[n] = Remotes:WaitForChild(n)
 end
 
@@ -116,6 +116,34 @@ end
 
 local chestImgs = {}
 local GATE = { id = "gate", n = "ダンジョン入口", r = { 560, 20, 160, 150 } }
+-- 街の人（試作の townNpcs と同じ）：お店は 建物 → 店員 → 看板。店員・看板をタップでお店が開く
+local NPCN = { upgrade = "鍛冶屋のガンツ", bait = "餌屋のポポ", equip = "司書のミレイ", cloth = "仕立て屋のリリ", hair = "美容師のカミラ", clinic = "先生のノア", fusion = "錬金術師ゼノ", class = "館長オルド" }
+local NPCIC = { upgrade = "hammer", bait = "bait_normal", equip = "book_novice", cloth = "shirt", hair = "scissor", clinic = "mirror", fusion = "swirl", class = "paw" }
+local NPCAV = { upgrade = "3,h1,0,f2,1,fighter,0,none,none,novice", bait = "0,h2,7,f4,3,apprentice,0,flower,none,novice", equip = "4,h6,9,f5,2,wizard,0,witch,none,star", cloth = "1,h9,4,f6,4,maid,0,beret,none,novice", hair = "2,h5,11,f1,5,blazer,0,none,none,novice", clinic = "0,h3,1,f10,0,knight,0,none,none,sage", fusion = "5,h7,8,f7,2,ninja,0,horns,cloak,dark", class = "1,h4,6,f3,1,miko,0,crown,hero,beast" }
+-- 噴水のまわりは2人まで。立っているだけで、タップするとランダムにしゃべる
+local FOLK = {
+	{ x = 508, y = 402, n = "ハル", av = "2,h8,3,f4,2,hoodie,2,none,none,novice" },
+	{ x = 778, y = 398, n = "ミナ", av = "4,h2,10,f6,5,apprentice,0,flower,none,novice" },
+	{ x = 232, y = 430, n = "ソラ", av = "0,h1,5,f2,0,knight,0,feather,hero,novice" },
+	{ x = 1050, y = 436, n = "ココ", av = "3,h9,0,f8,3,maid,0,none,none,novice" },
+}
+-- 野生のモンスター：草むらでじっとしている
+local WILD = { { 150, 360, "slime_Grass" }, { 250, 352, "rabbit_Grass" }, { 1110, 376, "turtle_Water" }, { 548, 540, "mushroom_Grass" }, { 800, 586, "beetle_Fire" } }
+local TALK = { "10WAVEごとにボスが出るんだって。", "ボスを倒すとたまごが出るよ！", "深いWAVEのボスほど、いいたまごを落とすらしい。", "みんなでWAVEスキップにチェックすると、敵が早く出てくるよ。", "金のたまご、いつか孵してみたいなあ。", "噴水の水、きれいでしょ？", "餌の店の木の実、回復にべんりだよ。", "魔導書を変えると、モンスターがぐっと強くなるよ。", "クラスの館でクラスロールができるよ。", "色ちがいのモンスターを見たことある？", "強化の鍛冶屋さん、腕はたしかだよ。", "モンスターはドラッグで編成を入れかえられるよ。", "ハードはきびしいけど、レアなたまごが出やすいんだ。", "服屋の新作、かわいかったなあ。" }
+local townHits = {} -- { r = {x,y,w,h}, fn = function }
+local OPENERS -- お店を開く関数（下で入れる）
+local function sign(x: number, y: number, txt: string)
+	-- 木の看板（Misc/sign 42×46 を1.1倍）。足もとが (x, y)
+	local K = 1.1
+	local l = Sprite.new("Misc/sign")
+	l.Size = UDim2.fromOffset(42 * K, 46 * K)
+	l.AnchorPoint = Vector2.new(0.5, 1)
+	l.Position = UDim2.fromOffset(x, y)
+	l.ZIndex = 3
+	l.Parent = ground
+	UI.text({ Text = txt, TextSize = 7, TextColor3 = Color3.fromRGB(255, 246, 220), Size = UDim2.new(1, 0, 0, 10), Position = UDim2.fromOffset(0, 16 * K - 5), ZIndex = 4, Parent = l })
+	return l
+end
 local function buildGround(sc: string, did: string?)
 	clearChildren(ground)
 	chestImgs = {}
@@ -130,16 +158,55 @@ local function buildGround(sc: string, did: string?)
 				task.wait()
 			end
 		end
-		-- 施設の名前
-		local facs = table.clone(G.FAC)
-		table.insert(facs, GATE)
-		for _, f in facs do
-			local t = UI.text({ Text = f.n, TextSize = 13, BackgroundTransparency = 0.35, BackgroundColor3 = Color3.fromRGB(20, 16, 40), AnchorPoint = Vector2.new(0.5, 1), AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 20), Position = UDim2.fromOffset(f.r[1] + f.r[3] / 2, f.r[2] + f.r[4] - 2), ZIndex = 3, Parent = ground })
-			UI.corner(t, 6)
-			local pd = Instance.new("UIPadding")
-			pd.PaddingLeft = UDim.new(0, 6)
-			pd.PaddingRight = UDim.new(0, 6)
-			pd.Parent = t
+		-- お店：店員の頭の上にお店のアイコン、すぐ右に看板（「ショップ」は「店」）
+		townHits = {}
+		for _, f in G.FAC do
+			local x, y = f.r[1] + 112, f.r[2] + 170
+			local bub = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(22, 22), Position = UDim2.fromOffset(x, y - 82), ZIndex = 6, Parent = ground })
+			UI.corner(bub, 5)
+			UI.stroke(bub, Color3.fromRGB(6, 8, 15), 2, 0)
+			local ic = Sprite.new("Icon/" .. NPCIC[f.id])
+			ic.Size = UDim2.fromOffset(16, 16)
+			ic.AnchorPoint = Vector2.new(0.5, 0.5)
+			ic.Position = UDim2.fromScale(0.5, 0.5)
+			ic.ZIndex = 7
+			ic.Parent = bub
+			game:GetService("TweenService"):Create(bub, TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Position = UDim2.fromOffset(x, y - 86) }):Play()
+			UI.text({ Text = NPCN[f.id], TextSize = 8, Size = UDim2.fromOffset(100, 10), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(x, y + 2), ZIndex = 6, Parent = ground })
+			sign(x + 46, y + 2, (string.gsub(f.n, "ショップ", "店")))
+			local id = f.id
+			table.insert(townHits, { r = { x - 24, y - 72, 48, 76 }, fn = function() OPENERS[id]() end })
+			table.insert(townHits, { r = { x + 46 - 24, y - 50, 48, 52 }, fn = function() OPENERS[id]() end })
+		end
+		sign(700, 200, "ダンジョン入口")
+		table.insert(townHits, { r = { 676, 150, 48, 52 }, fn = function() OPENERS.gate() end })
+		-- 住人：名前と、タップでしゃべるふきだし
+		for _, n in FOLK do
+			UI.text({ Text = n.n, TextSize = 8, Size = UDim2.fromOffset(60, 10), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(n.x, n.y + 2), ZIndex = 6, Parent = ground })
+			local last, gen = 0, 0
+			table.insert(townHits, { r = { n.x - 24, n.y - 72, 48, 76 }, fn = function()
+				local k
+				repeat
+					k = math.random(1, #TALK)
+				until k ~= last or #TALK < 2
+				last = k
+				if n.say then
+					n.say:Destroy()
+				end
+				gen += 1
+				local my = gen
+				local b = UI.text({ Text = TALK[k], TextSize = 9, TextWrapped = true, TextColor3 = Color3.fromRGB(42, 36, 64), BackgroundTransparency = 0, BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(130, 30), Position = UDim2.fromOffset(n.x, n.y - 76), ZIndex = 8, Parent = ground })
+				UI.corner(b, 5)
+				UI.stroke(b, Color3.fromRGB(6, 8, 15), 2, 0)
+				UI.pop(b)
+				n.say = b
+				task.delay(3.8, function()
+					if gen == my and b.Parent then
+						b:Destroy()
+						n.say = nil
+					end
+				end)
+			end })
 		end
 	else
 		for _, d in Dungeons do
@@ -431,9 +498,16 @@ local waveText = UI.text({ Text = "", TextSize = 17, Size = UDim2.new(1, 0, 0, 2
 local fevLabel = UI.text({ Text = "協力フィーバー", TextSize = 10, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 12), Position = UDim2.fromOffset(0, 40), Parent = wavePanel })
 local _, fevFill = UI.bar(wavePanel, { Size = UDim2.new(1, -24, 0, 7), Position = UDim2.fromOffset(12, 53) }, UI.C.gold)
 UI.button({ Text = "街へ戻る", TextSize = 13, Size = UDim2.fromOffset(90, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 6), BackgroundColor3 = Color3.fromRGB(90, 96, 120), Parent = battleHud }, function()
-	confirmFn("バトルをやめて街へ戻りますか？", "途中で戻ると、ここまでのコイン・EXP・たまごは<b>受け取れません</b>。\nクリア・全滅・時間切れのときは、リザルトで受け取れます。", "街へ戻る", function()
+	confirmFn("バトルをやめて街へ戻りますか？", "途中で戻ると、ここまでのコイン・EXP・たまごは<b>受け取れません</b>。\n全員が倒れたときは、リザルトで受け取れます。", "街へ戻る", function()
 		R.ReturnTown:FireServer(nil)
 	end, { kind = "red" })
+end)
+-- WAVEスキップ：全員がチェックすると敵の出てくる速さだけが×2（タイマー・動きはそのまま）
+local myVote = false
+local voteBtn
+voteBtn = UI.button({ Text = "☐ WAVEスキップ", TextSize = 13, Size = UDim2.fromOffset(170, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -104, 0, 6), BackgroundColor3 = Color3.fromRGB(40, 52, 96), Parent = battleHud }, function()
+	myVote = not myVote
+	R.Vote:FireServer(myVote)
 end)
 
 -- 左下：自分（HP・魔導書ゲージ・パーティ）
@@ -759,19 +833,9 @@ end)
 
 R.Result.OnClientEvent:Connect(function(res)
 	Audio.sfx("fanfare")
-	if res.clear then
-		showBanner("CLEAR!!")
-	end
-	local top
-	for _, r in res.eggs do
-		if table.find({ "red", "pink", "rainbow" }, r) then
-			top = r
-		end
-	end
-	if top then
-		showBanner(require(Shared.Config.Eggs).def[top].n .. " ドロップ！！")
-	end
-	task.delay(if res.clear then 1.2 else 0.3, function()
+	myVote = false
+	showBanner("全滅…", "WAVE " .. tostring(res.wave) .. " まで到達", UI.C.red)
+	task.delay(1.2, function()
 		Panels.result(res)
 	end)
 end)
@@ -1030,12 +1094,22 @@ local function applyFx(list)
 			flashScreen(UI.C.gold, 0.35, 0.4)
 		elseif kind == "wave" then
 			Audio.sfx("wave")
-			if a >= 5 then
+			if c then
 				Audio.bgm("boss")
-				showBanner("BOSS", b, UI.C.red)
+				showBanner("WAVE " .. tostring(a) .. "  BOSS", b or nil, UI.C.red)
 			else
-				showBanner("WAVE " .. tostring(a), lastState and lastState.dn or "")
+				if a % 10 == 1 and a > 1 then
+					Audio.bgm("battle")
+				end
+				showBanner("WAVE " .. tostring(a), b or (lastState and lastState.dn) or "")
 			end
+		elseif kind == "egg" then
+			if b == myId then
+				local Eggs = require(Shared.Config.Eggs)
+				showBanner((Eggs.def[a] and Eggs.def[a].n or "たまご") .. " ドロップ！", "ボス撃破", UI.C.gold)
+				Audio.sfx("fanfare")
+			end
+			burst(x, y - 30, UI.C.gold, 160, 5)
 		elseif kind == "charge" then
 			showBanner("大技チャージ！", "5秒以内に " .. Panels.fmt(a) .. " ダメージでブレイク", UI.C.red)
 		elseif kind == "break" then
@@ -1098,6 +1172,34 @@ local function syncActor(key: string, kind: string, x: number, y: number, opts)
 	return a
 end
 
+-- 街の人とモンスター（このクライアントだけで出す。サーバーには関係ない）
+local function ensureTown()
+	local function put(key, kind, x, y, o)
+		local a = actors[key]
+		if not a then
+			o.x, o.y = x, y
+			a = newActor(key, kind, o)
+			a.npc = true
+		end
+		a.seen = true
+		return a
+	end
+	for _, f in G.FAC do
+		put("npc_" .. f.id, "player", f.r[1] + 112, f.r[2] + 170, { av = NPCAV[f.id] })
+	end
+	for i, n in FOLK do
+		local a = put("folk" .. i, "player", n.x, n.y, { av = n.av })
+		if a.flip ~= (n.x > 640) then
+			setFlip(a, n.x > 640)
+		end
+	end
+	for i, w in WILD do
+		if Monsters[w[3]] then
+			put("wild" .. i, "mon", w[1], w[2], { k = w[3] })
+		end
+	end
+end
+
 R.State.OnClientEvent:Connect(function(st)
 	if switching then
 		return
@@ -1108,6 +1210,7 @@ R.State.OnClientEvent:Connect(function(st)
 		a.seen = false
 	end
 	if st.scene == "town" then
+		ensureTown()
 		for _, p in st.pl do
 			syncActor("p" .. p.u, "player", p.x, p.y, { name = p.n, av = p.av })
 			if p.pet then
@@ -1151,9 +1254,12 @@ R.State.OnClientEvent:Connect(function(st)
 				burst(c.l.Position.X.Offset, c.l.Position.Y.Offset - 12, UI.C.gold, 30)
 			end
 		end
-		dunText.Text = (st.dn or "") .. "　" .. (if st.diff == "Hard" then "ハード" else "ノーマル") .. " St." .. (st.stage or 1)
-		local wv = if st.wave >= 5 then "BOSS" else ("WAVE " .. st.wave .. "/5")
-		waveText.Text = wv .. "　残り " .. UI.fmtTime(st.t)
+		dunText.Text = (st.dn or "") .. "　" .. (if st.diff == "Hard" then "ハード" else "ノーマル") .. "　次のボスまで " .. (10 - (st.wave - 1) % 10 - 1) .. "WAVE"
+		local wv = "WAVE " .. st.wave .. (if st.wave % 10 == 0 then "  BOSS" else "")
+		waveText.Text = wv .. "　" .. UI.fmtTime(st.t)
+		local sv, sn = st.sv or 0, st.sn or 1
+		voteBtn.Text = (if myVote then "☑" else "☐") .. " WAVEスキップ " .. sv .. "/" .. sn .. (if sv == sn then "  敵×2" else "")
+		voteBtn.BackgroundColor3 = if sv == sn then Color3.fromRGB(150, 110, 20) elseif myVote then Color3.fromRGB(50, 80, 150) else Color3.fromRGB(40, 52, 96)
 		if st.fevT then
 			fevLabel.Text = "UNISON FEVER!!  残り" .. st.fevT .. "秒"
 			fevFill.Size = UDim2.fromScale(st.fevT / 20, 1)
@@ -1202,7 +1308,7 @@ local function inRect(w: Vector2, r): boolean
 	return w.X >= r[1] and w.X <= r[1] + r[3] and w.Y >= r[2] and w.Y <= r[2] + r[4]
 end
 
-local OPENERS = {
+OPENERS = {
 	upgrade = function() Panels.upgrade() end,
 	bait = function() Panels.bait() end,
 	equip = function() Panels.equip() end,
@@ -1223,6 +1329,12 @@ local OPENERS = {
 local function press(p: Vector2): boolean
 	local w = toWorld(p)
 	if scene == "town" then
+		for _, h in townHits do
+			if inRect(w, h.r) then
+				h.fn()
+				return false
+			end
+		end
 		local facs = table.clone(G.FAC)
 		table.insert(facs, GATE)
 		for _, f in facs do
