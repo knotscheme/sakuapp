@@ -1,4 +1,5 @@
--- 絵を出す：コードに埋め込んだ「パレット＋ランレングス」の絵を EditableImage にする
+-- 絵を出す：アップロードしたアトラス画像（Sprites/Atlas）から切り出して EditableImage にする
+-- アトラスがまだないグループは、コードに埋め込んだ「パレット＋ランレングス」の絵を使う
 -- 名前は "Mon/slime_Grass" "Town/town_0_0" "Misc/avatar" のように書く
 -- EditableImage が使えないときは色の四角で代わりに出す
 local AssetService = game:GetService("AssetService")
@@ -53,6 +54,89 @@ local function hueShift(r: number, g: number, b: number, deg: number): (number, 
 	return math.floor(c2.R * 255 + 0.5), math.floor(c2.G * 255 + 0.5), math.floor(c2.B * 255 + 0.5)
 end
 
+-- アトラス（Roblox にアップロードした大きな画像）。1枚ずつ EditableImage に読みこんで、そこから切り出す
+local AtlasMod = Sprites:FindFirstChild("Atlas")
+local Atlas = if AtlasMod then require(AtlasMod) else { ids = {}, at = {} }
+local sheets = {} -- "グループ|番号" → EditableImage | "loading" | false
+local function sheet(group: string, k: number)
+	local key = group .. "|" .. k
+	while sheets[key] == "loading" do
+		task.wait()
+	end
+	local s = sheets[key]
+	if s ~= nil then
+		return s or nil
+	end
+	sheets[key] = "loading"
+	local id = Atlas.ids[group] and Atlas.ids[group][k]
+	local ok, img = pcall(function()
+		return AssetService:CreateEditableImageAsync(Content.fromAssetId(id))
+	end)
+	if ok and img then
+		sheets[key] = img
+		return img
+	end
+	sheets[key] = false
+	warn("[MTR] アトラス画像を読めません（" .. key .. " / " .. tostring(id) .. "）：", img)
+	return nil
+end
+
+-- グループのアトラスを先にまとめて読む（並べて読むので速い）
+function Sprite.warm(groups: { string })
+	local left = 0
+	for _, g in groups do
+		for k in Atlas.ids[g] or {} do
+			left += 1
+			task.spawn(function()
+				sheet(g, k)
+				left -= 1
+			end)
+		end
+	end
+	local t0 = os.clock()
+	while left > 0 and os.clock() - t0 < 20 do
+		task.wait()
+	end
+end
+
+local shinyMemo = {}
+local function fromAtlas(group: string, file: string, flip: boolean, shiny: boolean): (buffer?, number, number)
+	local r = Atlas.at[group] and Atlas.at[group][file]
+	if not r then
+		return nil, 0, 0
+	end
+	local img = sheet(group, r[1])
+	if not img then
+		return nil, 0, 0
+	end
+	local w, h = r[4], r[5]
+	local src = img:ReadPixelsBuffer(Vector2.new(r[2], r[3]), Vector2.new(w, h))
+	if not flip and not shiny then
+		return src, w, h
+	end
+	local out = buffer.create(w * h * 4)
+	for y = 0, h - 1 do
+		for x = 0, w - 1 do
+			local o = (y * w + x) * 4
+			local col = buffer.readu32(src, o)
+			if bit32.rshift(col, 24) ~= 0 then
+				if shiny then
+					local c2 = shinyMemo[col]
+					if not c2 then
+						local rr, gg, bb = hueShift(bit32.band(col, 255), bit32.band(bit32.rshift(col, 8), 255), bit32.band(bit32.rshift(col, 16), 255), 150)
+						c2 = bit32.bor(rr, bit32.lshift(gg, 8), bit32.lshift(bb, 16), bit32.lshift(bit32.rshift(col, 24), 24))
+						shinyMemo[col] = c2
+					end
+					col = c2
+				end
+				local tx = if flip then w - 1 - x else x
+				buffer.writeu32(out, (y * w + tx) * 4, col)
+			end
+		end
+	end
+	return out, w, h
+end
+
 local rawCache = {}
 -- 絵の元データ → RGBA のバッファ
 local function decode(name: string, flip: boolean, shiny: boolean): (buffer?, number, number)
@@ -62,6 +146,13 @@ local function decode(name: string, flip: boolean, shiny: boolean): (buffer?, nu
 		return hit.buf, hit.w, hit.h
 	end
 	local group, file = string.match(name, "^([^/]+)/(.+)$")
+	if group and Atlas.at[group] then
+		local buf, aw, ah = fromAtlas(group, file, flip, shiny)
+		if buf then
+			rawCache[key] = { buf = buf, w = aw, h = ah }
+		end
+		return buf, aw, ah
+	end
 	local folder = group and Sprites:FindFirstChild(group)
 	local mod = folder and folder:FindFirstChild(file)
 	if not mod then
@@ -152,6 +243,17 @@ function Sprite.release(prefix: string)
 	for k in rawCache do
 		if string.sub(k, 1, #prefix) == prefix then
 			rawCache[k] = nil
+		end
+	end
+	local g = string.match(prefix, "^([^/]+)/")
+	if g then
+		for k, sh in sheets do
+			if string.sub(k, 1, #g + 1) == g .. "|" and typeof(sh) == "Instance" then
+				pcall(function()
+					sh:Destroy()
+				end)
+				sheets[k] = nil
+			end
 		end
 	end
 end

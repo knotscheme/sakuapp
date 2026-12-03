@@ -13,6 +13,8 @@ local Dungeons = require(Shared.Config.Dungeons)
 local Bal = require(Shared.Config.Balance)
 local Daily = require(Shared.Config.Daily)
 local Sprite = require(script.Sprite)
+-- アップロードした絵（アトラス）を先に読む。ダンジョンの地面は入るときに読む
+Sprite.warm({ "Town", "Av", "Icon", "Fx", "Misc", "Mon" })
 local UI = require(script.UI)
 local Panels = require(script.Panels)
 local Fx = require(script.Fx)

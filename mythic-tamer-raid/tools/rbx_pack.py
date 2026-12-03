@@ -11,6 +11,13 @@ from PIL import Image
 OUT = 'rbx/src/shared/Sprites'
 os.makedirs(OUT, exist_ok=True)
 
+# アトラス：rbx/atlas/<グループ>_<番号>.png。アップロード済みの番号は rbx/atlas/ids.json（ファイル名 → {sha, id}）
+import hashlib, json as _json
+ATL = 'rbx/atlas'
+os.makedirs(ATL, exist_ok=True)
+IDS = _json.load(open(f'{ATL}/ids.json')) if os.path.exists(f'{ATL}/ids.json') else {}
+UPLOADED_GROUPS = set(IDS.get('_groups', []))  # 前回すべてアップロード済みだったグループ（下で確かめなおす）
+
 
 def enc(im, semi=False):
     im = im.convert('RGBA')
@@ -54,12 +61,25 @@ def enc(im, semi=False):
     return w, h, base64.b64encode(pb).decode(), base64.b64encode(bytes(data)).decode()
 
 
+ALL = {}  # グループ → [(名前, 絵)]。最後にアトラス（1024×1024 までの大きな1枚）にまとめる
+
+
 def module(group, items):
-    """1枚＝1つの ModuleScript（Sprites/グループ/名前）。使う時に読み込むので、街にいる間にダンジョンの絵を読まずにすむ"""
+    """1枚＝1つの ModuleScript（Sprites/グループ/名前）。使う時に読み込むので、街にいる間にダンジョンの絵を読まずにすむ
+    アトラスが Roblox にアップロード済みのグループは、埋め込みを作らない（公開データを小さくするため）"""
+    items = [(n, im.convert('RGBA')) for n, im in items]
+    if group not in ('Icon', 'Fx'):
+        # 半透明を使わない絵は、少しでも色があれば不透明にそろえる（埋め込みと同じ）
+        items = [(n, Image.merge('RGBA', (*im.split()[:3], im.split()[3].point(lambda a: 255 if a > 0 else 0)))) for n, im in items]
+    ALL[group] = items
     d_ = f'{OUT}/{group}'
-    os.makedirs(d_, exist_ok=True)
     for f in glob.glob(d_ + '/*.luau'):
         os.remove(f)
+    if os.path.isdir(d_) and not os.listdir(d_):
+        os.rmdir(d_)
+    if group in UPLOADED_GROUPS:
+        return
+    os.makedirs(d_, exist_ok=True)
     tot = 0
     for name, im in items:
         w, h, p, d = enc(im, group in ('Icon', 'Fx'))
@@ -89,6 +109,72 @@ _sign = Image.open('assets/pixel/map/g_sign.png').convert('RGBA')
 module('Misc', [(f'egg_{n}', eggs.crop((i * 56, 0, i * 56 + 56, 64))) for i, n in enumerate(names)] + [('sign', _sign.crop(_sign.getbbox()))])  # sign：街の看板（42×46）
 # モンスター
 module('Mon', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('assets/pixel/mon/*.png'))] + [(os.path.basename(f)[5:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/boss_*.png'))])
+
+# ---- アトラスを作る（グループごと。棚づめ）
+def pack(items, M=1024):
+    order = sorted(range(len(items)), key=lambda i: (-items[i][1].size[1], -items[i][1].size[0]))
+    sheets, place = [], {}
+    cur = None
+    for i in order:
+        w, h = items[i][1].size
+        assert w <= M and h <= M
+        if cur is None or (cur['x'] + w > M and cur['y'] + cur['sh'] + h > M) or (cur['x'] + w <= M and cur['y'] + h > M):
+            cur = {'x': 0, 'y': 0, 'sh': 0, 'n': len(sheets), 'W': 0, 'H': 0}
+            sheets.append(cur)
+        if cur['x'] + w > M:
+            cur['x'], cur['y'], cur['sh'] = 0, cur['y'] + cur['sh'], 0
+            if cur['y'] + h > M:
+                cur = {'x': 0, 'y': 0, 'sh': 0, 'n': len(sheets), 'W': 0, 'H': 0}
+                sheets.append(cur)
+        place[i] = (cur['n'], cur['x'], cur['y'], w, h)
+        cur['x'] += w
+        cur['sh'] = max(cur['sh'], h)
+        cur['W'] = max(cur['W'], cur['x'])
+        cur['H'] = max(cur['H'], cur['y'] + h)
+    return sheets, place
+
+
+for f in glob.glob(f'{ATL}/*.png'):
+    os.remove(f)
+MAN = {}
+allUp = set()
+for g, items in ALL.items():
+    sheets, place = pack(items)
+    imgs = [Image.new('RGBA', (sh['W'], sh['H']), (0, 0, 0, 0)) for sh in sheets]
+    for i, (n, im) in enumerate(items):
+        k, x, y, w, h = place[i]
+        imgs[k].paste(im, (x, y))
+    files = []
+    ok = True
+    for k, im in enumerate(imgs):
+        fn = f'{g}_{k}.png'
+        im.save(f'{ATL}/{fn}', optimize=True)
+        sha = hashlib.sha1(im.tobytes() + bytes(str(im.size), 'ascii')).hexdigest()
+        files.append({'file': fn, 'sha': sha})
+        e = IDS.get(fn)
+        if not (e and e.get('sha') == sha and e.get('id')):
+            ok = False
+    MAN[g] = {'files': files, 'items': {n: place[i] for i, (n, _) in enumerate(items)}}
+    if ok:
+        allUp.add(g)
+_json.dump(MAN, open(f'{ATL}/manifest.json', 'w'), ensure_ascii=False)
+if allUp != UPLOADED_GROUPS:
+    IDS['_groups'] = sorted(allUp)
+    _json.dump(IDS, open(f'{ATL}/ids.json', 'w'), ensure_ascii=False, indent=1)
+    print('アップロード済みのグループが変わったので、もう一度実行してください:', sorted(allUp))
+# Sprites/Atlas：アップロード済みのグループだけ（画像の番号と、1枚ごとの位置）
+L = ['-- 自動生成（tools/rbx_pack.py）。手で直さない', '-- アップロード済みのアトラス：ids[グループ] = { 画像の番号… }、at[グループ][名前] = { 何枚目, x, y, 幅, 高さ }', 'return {', '\tids = {']
+for g in sorted(UPLOADED_GROUPS & allUp):
+    L.append(f'\t\t{g} = {{ ' + ', '.join(str(IDS[f["file"]]['id']) for f in MAN[g]['files']) + ' },')
+L += ['\t},', '\tat = {']
+for g in sorted(UPLOADED_GROUPS & allUp):
+    L.append(f'\t\t{g} = {{')
+    for n, (k, x, y, w, h) in MAN[g]['items'].items():
+        L.append(f'\t\t\t["{n}"] = {{ {k + 1}, {x}, {y}, {w}, {h} }},')
+    L.append('\t\t},')
+L += ['\t},', '}']
+open(f'{OUT}/Atlas.luau', 'w').write('\n'.join(L) + '\n')
+print('atlas:', sum(len(m['files']) for m in MAN.values()), 'sheets', '／アップロード済み', sorted(UPLOADED_GROUPS & allUp))
 
 # ゲームの数値：rbx/assets/data.json（試作の MON・MSK・CL・BOOKS などを書き出したもの）から
 import json, re
