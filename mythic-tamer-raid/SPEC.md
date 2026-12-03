@@ -646,6 +646,11 @@ mythic-tamer-raid/
 - **Remote通信規約**：クライアント→サーバーは「意図」だけ送る（例：`BuyBait(baitId, count)`、`ThrowBait(targetId, baitId)`、`Tap()`）。サーバーは引数を型・範囲・所持数・状態で必ず検証し、`RateLimiter` で連打を制限する。
 - **アセット**：64pxパーツを **512×512アトラス（8×8=64セル）** にまとめてアップロードし、`ImageRectOffset` / `ImageRectSize` で切り出す。アップロード枚数を大幅に減らせる。
 - 画像が未用意の間は `AssetIds` が空のとき**プレースホルダー（単色の四角＋ID文字）**を表示し、ロジック開発を止めない。
+- **Roblox標準UIとの重なり**：Roblox は画面左上にメニュー（Robloxロゴ）・チャットなどの標準ボタンを必ず出し、ゲーム側では消せない。HUD はここを避ける。
+  - HUD の ScreenGui は `ScreenInsets = CoreUISafeInsets`（標準UIと端末の切り欠きを避ける）。左上のプロフィール（街）・自分のカード（ダンジョン）は、`GuiService.TopbarInset` の右端より右に置く。大きさは端末とRobloxの更新で変わるため、決め打ちせず実行時に読み、変化（`GetPropertyChangedSignal("TopbarInset")`）も拾う。
+  - 使わない標準UIは `StarterGui:SetCoreGuiEnabled` で消す：バックパック（Backpack）、プレイヤー一覧（PlayerList）。右上はこれで空くので、速度ボタン・ミニマップ・コイン/ジェムはそのまま右上に置ける。
+  - スマホの標準の移動スティック（左下）とジャンプボタン（右下）は、パーティ欄と魔導書ボタンに重なる。移動はタップなので、標準操作を出さない設定（`DevTouchMovementMode` をスクリプト操作にし、独自のタップ移動を使う）にする。
+  - 試作HTMLでは左上124px（論理960px幅で）をあけ、標準ボタンの場所を薄い点線で示している（`--rbxL`）。
 
 ---
 
