@@ -82,24 +82,61 @@ function H.upgrade(d, k)
 	return { ok = true }
 end
 
+-- 持っているクラスに切りかえる（無料）
 function H.class(d, k)
 	local v = G.CL[k]
 	if not v then
 		return { err = "ありません" }
 	end
+	if not d.ownCls[k] then
+		return { err = "まだ持っていないクラスです" }
+	end
 	if d.cls == k then
 		return { err = "使用中です" }
 	end
-	local bought = false
-	if not d.ownCls[k] then
-		if not pay(d, v.price or 0) then
-			return { err = "コインが足りません" }
-		end
-		d.ownCls[k] = true
-		bought = true
-	end
 	d.cls = k
-	return { ok = true, bought = bought }
+	return { ok = true }
+end
+
+-- クラスロール：ジェム10個でランダムに1つ。もう持っているクラスが出たらコインに変わる
+local CLROLL = 10
+local rollRng = Random.new()
+function H.classRoll(d)
+	if (d.gems or 0) < CLROLL then
+		return { err = "ジェムが足りません" }
+	end
+	local tot = 0
+	for _, v in G.CL do
+		tot += v.w or 0
+	end
+	if tot <= 0 then
+		return { err = "ありません" }
+	end
+	d.gems -= CLROLL
+	local r = rollRng:NextNumber() * tot
+	local pick = nil
+	-- 表の順番は決まっていないので、名前順に並べてから引く
+	local keys = {}
+	for k, v in G.CL do
+		if (v.w or 0) > 0 then
+			table.insert(keys, k)
+		end
+	end
+	table.sort(keys)
+	for _, k in keys do
+		r -= G.CL[k].w
+		pick = k
+		if r < 0 then
+			break
+		end
+	end
+	if d.ownCls[pick] then
+		local c = G.CL[pick].dup or 0
+		d.coins += c
+		return { ok = true, k = pick, dup = c }
+	end
+	d.ownCls[pick] = true
+	return { ok = true, k = pick, new = true }
 end
 
 function H.party(d, list)

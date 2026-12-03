@@ -596,6 +596,20 @@ local function confirm(title: string, msg: string?, okText: string, onOk: () -> 
 	UI.pop(box)
 end
 confirmFn = confirm
+-- 確認の窓と同じ層に、暗い幕を1枚出す（クラスロールの結果など）
+local function overlay()
+	if confirmBox then
+		confirmBox:Destroy()
+	end
+	local shade = UI.frame({ BackgroundColor3 = Color3.fromRGB(11, 8, 20), BackgroundTransparency = 0.4, Size = UDim2.fromScale(1, 1), Active = true, Parent = confirmLayer })
+	confirmBox = shade
+	return shade, function()
+		if confirmBox == shade then
+			confirmBox = nil
+		end
+		shade:Destroy()
+	end
+end
 
 --------------------------------------------------------------------------------
 -- サーバーへのお願い
@@ -636,6 +650,7 @@ Panels.init({
 	end,
 	toast = toast,
 	confirm = confirm,
+	overlay = overlay,
 	open = openModal,
 	close = closeModal,
 	now = now,

@@ -777,12 +777,86 @@ local function splitDesc(s: string): (string, string)
 	return s, ""
 end
 local clsSel = nil
+-- クラスロールの結果：名前がくるくる回って止まる
+local function classReveal(res)
+	local shade, close = ctx.overlay()
+	local box = UI.frame({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(330, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Color3.new(1, 1, 1), Parent = shade })
+	UI.grad(box, UI.C.win, UI.C.win2)
+	UI.corner(box, 14)
+	UI.stroke(box, Color3.fromRGB(138, 116, 208), 1.5, 0.3)
+	UI.pad(box, 18, 16)
+	local l = UI.vlist(box, 10)
+	l.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	UI.text({ Text = "クラスロール", TextSize = 16, Size = UDim2.new(1, 0, 0, 20), LayoutOrder = 1, Parent = box })
+	local slot = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, 0, 0, 64), LayoutOrder = 2, Parent = box })
+	UI.corner(slot, 10)
+	local sg = UI.grad(slot, UI.C.card, UI.C.card2, 0)
+	local sst = UI.stroke(slot, UI.C.edge, 2, 0)
+	local bar = UI.frame({ BackgroundColor3 = UI.C.gold, Size = UDim2.new(0, 5, 1, -16), Position = UDim2.fromOffset(10, 8), Parent = slot })
+	UI.corner(bar, 3)
+	local nm = UI.text({ Text = "", TextSize = 22, Size = UDim2.new(1, -30, 1, 0), Position = UDim2.fromOffset(22, 0), Parent = slot })
+	local msg = UI.text({ Text = " ", RichText = true, TextSize = 13, TextColor3 = UI.C.lav, TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, 16), LayoutOrder = 3, Parent = box })
+	local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 36), LayoutOrder = 4, Visible = false, Parent = box })
+	UI.pop(box)
+	local keys = {}
+	for _, k in CL_ORDER do
+		if (G.CL[k].w or 0) > 0 then
+			table.insert(keys, k)
+		end
+	end
+	local function show(k)
+		local v = G.CL[k]
+		nm.Text = v.n
+		nm.TextColor3 = hex(v.c):Lerp(Color3.new(1, 1, 1), 0.3)
+		bar.BackgroundColor3 = hex(v.c)
+		sg.Color = ColorSequence.new(hex(v.c):Lerp(UI.C.card2, 0.6), UI.C.card2)
+	end
+	task.spawn(function()
+		-- だんだんゆっくりになって、結果で止まる
+		local i = math.random(1, #keys)
+		local wait_ = 0.045
+		local t0 = os.clock()
+		while os.clock() - t0 < 1.3 do
+			i = i % #keys + 1
+			show(keys[i])
+			task.wait(wait_)
+			wait_ = math.min(0.2, wait_ * 1.12)
+		end
+		if not box.Parent then
+			return
+		end
+		show(res.k)
+		local v = G.CL[res.k]
+		sst.Color = hex(v.c)
+		UI.pop(slot)
+		if res.new then
+			msg.Text = "<font color=\"#ffd84a\"><b>NEW!</b></font>  " .. v.n .. "を手に入れた！\n秘術「" .. G.SPELL[res.k].n .. "」"
+			ctx.banner("クラス獲得！", v.n)
+		else
+			msg.Text = "もう持っているクラスでした…\n<font color=\"#ffd84a\">コイン +" .. UI.fmt(res.dup or 0) .. "</font> に変わりました"
+		end
+		row.Visible = true
+		local d = ctx.prof()
+		if res.new and d.cls ~= res.k then
+			UI.btn(row, { text = "閉じる", kind = "sub", ts = 13, size = UDim2.new(0.4, -4, 1, 0) }, close)
+			UI.btn(row, { text = "このクラスにする", ts = 13, size = UDim2.new(0.6, -4, 1, 0), pos = UDim2.new(0.4, 4, 0, 0) }, function()
+				close()
+				clsSel = res.k
+				ctx.act("class", res.k)
+			end)
+		else
+			UI.btn(row, { text = "OK", ts = 14, size = UDim2.new(0.6, 0, 1, 0), pos = UDim2.new(0.2, 0, 0, 0) }, close)
+		end
+	end)
+end
+
+local CLROLL = 10
 function P.classShop()
 	open("classShop", "クラスの館", 740, 330, function(body)
 		local d = ctx.prof()
 		clsSel = clsSel or d.cls
 		local L, R = mdL(body, 270)
-		UI.lhd(L, "クラスはここでだけ購入・変更できます。買ったクラスにはいつでも無料で切りかえ")
+		UI.lhd(L, "クラスロール：1回 ジェム" .. CLROLL .. "個。もう持っているクラスはコインに変わる")
 		local sf = UI.scroll(L, UDim2.new(1, 0, 1, -20), UDim2.fromOffset(0, 20))
 		UI.vlist(sf, 6)
 		for i, k in ipairs(CL_ORDER) do
@@ -797,23 +871,19 @@ function P.classShop()
 			row.Size = UDim2.new(1, 0, 0, 44)
 			row.LayoutOrder = i
 			row.Parent = sf
-			UI.grad(row, hex(v.c):Lerp(UI.C.card2, 0.72), UI.C.card2, 0)
+			UI.grad(row, hex(v.c):Lerp(UI.C.card2, if own then 0.72 else 0.88), UI.C.card2, 0)
 			UI.corner(row, 9)
 			UI.stroke(row, if on then UI.C.on else UI.C.edge, if on then 2 else 1, if on then 0 else 0.55)
 			local bar = UI.frame({ BackgroundColor3 = hex(v.c), Size = UDim2.new(0, 3, 1, -14), Position = UDim2.fromOffset(6, 7), Parent = row })
 			UI.corner(bar, 2)
-			UI.text({ Text = v.n, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -110, 0, 18), Position = UDim2.fromOffset(16, 4), Parent = row })
+			UI.text({ Text = v.n, TextSize = 14, TextColor3 = if own then Color3.new(1, 1, 1) else UI.C.mute, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -110, 0, 18), Position = UDim2.fromOffset(16, 4), Parent = row })
 			UI.text({ Text = (splitDesc(v.d)), TextSize = 10, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -110, 0, 14), Position = UDim2.fromOffset(16, 24), Parent = row })
-			if cur then
-				local b = UI.badge(row, "使用中", UI.C.eq)
-				b.AnchorPoint = Vector2.new(1, 0.5)
-				b.Position = UDim2.new(1, -10, 0.5, 0)
-			elseif own then
-				local b = UI.badge(row, "所持", UI.C.ok)
+			if cur or own then
+				local b = UI.badge(row, if cur then "使用中" else "所持", if cur then UI.C.eq else UI.C.ok)
 				b.AnchorPoint = Vector2.new(1, 0.5)
 				b.Position = UDim2.new(1, -10, 0.5, 0)
 			else
-				UI.price(row, "coin", v.price or 0, 12, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0) })
+				UI.text({ Text = "出る確率 " .. (v.w or 0) .. "%", TextSize = 10, TextColor3 = UI.C.mute, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.fromOffset(90, 14), Parent = row })
 			end
 			row.Activated:Connect(function()
 				clsSel = k
@@ -825,6 +895,13 @@ function P.classShop()
 		local sp = G.SPELL[k]
 		local own, cur = d.ownCls[k], d.cls == k
 		local _, rest = splitDesc(v.d)
+		local kv = {}
+		if (v.w or 0) > 0 then
+			table.insert(kv, { "ロールで出る確率", (v.w or 0) .. "%" })
+			table.insert(kv, { "もう持っていたら", { "coin", v.dup or 0 } })
+		else
+			table.insert(kv, { "入手", "最初から持っている" })
+		end
 		detail(R, {
 			hero = artAv(avKey(d.av, d.weapon), 104),
 			heroH = 104,
@@ -833,14 +910,20 @@ function P.classShop()
 			titleCol = hex(v.c):Lerp(Color3.new(1, 1, 1), 0.25),
 			desc = if rest ~= "" then rest else v.d,
 			note = "<b>秘術「" .. sp.n .. "」</b>\n" .. sp.d,
-			cta = { if cur then { text = "使用中", dis = true } elseif own then { text = "このクラスに切りかえる", kind = "sub", fn = function() ctx.act("class", k) end } else { text = "購入して切りかえ", price = { "coin", v.price or 0 }, dis = d.coins < (v.price or 0), fn = function()
-				ctx.confirm("クラスを買いますか？", v.n .. "を購入して切りかえます。\n一度買えば、いつでも無料で切りかえられます", "購入する", function()
-					local res = ctx.act("class", k)
-					if res and res.ok and res.bought then
-						ctx.banner("クラス獲得！", v.n)
-					end
-				end, { price = { "coin", v.price or 0 } })
-			end } },
+			kv = kv,
+			cta = {
+				if cur then { text = "使用中", dis = true } elseif own then { text = "このクラスに切りかえる", kind = "sub", fn = function()
+					ctx.act("class", k)
+				end } else { text = "まだ持っていません", dis = true },
+				{ text = "クラスロールを回す", price = { "gem", CLROLL }, dis = (d.gems or 0) < CLROLL, fn = function()
+					ctx.confirm("クラスロールを回しますか？", "ジェム" .. CLROLL .. "個で、ランダムに1つのクラスが出ます。\nもう持っているクラスが出たらコインに変わります", "回す", function()
+						local res = ctx.act("classRoll")
+						if res and res.ok then
+							classReveal(res)
+						end
+					end, { price = { "gem", CLROLL } })
+				end },
+			},
 		})
 	end)
 end

@@ -112,7 +112,9 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 /* クラス */
 .clist{display:flex;flex-direction:column;gap:6px}
 .crow{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;text-align:left;font:inherit;color:#fff;cursor:pointer;background:linear-gradient(90deg,color-mix(in srgb,var(--cc) 22%,#2a2152),#231b45 60%);border:1px solid #0e0820;border-radius:9px;box-shadow:inset 0 0 0 1px #6a5ab040;padding:8px 12px 8px 16px}
-.crow:hover{box-shadow:inset 0 0 0 1px #ffcf4a99}.crow.on{box-shadow:inset 0 0 0 2px #ffcf4a,0 0 10px #ffcf4a40}
+.crow:hover{box-shadow:inset 0 0 0 1px #ffcf4a99}.crow.dim .cn{color:#a99cc8}.crate{font-size:11px;color:#8a7cb0}
+.croll{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:#0b0814a0}.crbox{width:330px;padding:16px 18px;border-radius:14px;background:linear-gradient(#3a2d6e,#241a4a);box-shadow:inset 0 0 0 1.5px #8a74d04d,0 10px 30px #000a;text-align:center;color:#fff}.crt{font-size:16px;margin-bottom:10px}.crslot{position:relative;height:64px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(90deg,color-mix(in srgb,var(--cc,#888) 40%,#231b45),#231b45);box-shadow:inset 0 0 0 2px #6a5ab0}.crslot i{position:absolute;left:10px;top:8px;bottom:8px;width:5px;border-radius:3px;background:var(--cc,#ffd84a)}.crslot b{font-size:22px;font-weight:400;color:color-mix(in srgb,var(--cc,#fff) 70%,#fff)}.crslot.hit{box-shadow:inset 0 0 0 2px var(--cc);animation:crhit .3s steps(4)}@keyframes crhit{0%{transform:scale(1.15)}100%{transform:scale(1)}}.crmsg{margin:10px 0;font-size:13px;color:#c8bce8;line-height:1.5}.crbtn{display:flex;gap:8px;justify-content:center}
+.crow.on{box-shadow:inset 0 0 0 2px #ffcf4a,0 0 10px #ffcf4a40}
 .cbar{position:absolute;left:5px;top:8px;bottom:8px;width:4px;border-radius:2px;background:var(--cc)}
 .cn{font-size:15px;color:var(--cc)}.cs{font-size:11px;color:#a99cc8;grid-column:1}.cp{grid-row:1/3;grid-column:2;align-self:center;font-size:13px;padding-right:4px}.cp .bdg{position:static}
 /* 編成 */
@@ -605,13 +607,14 @@ const BAITS={normal:{n:'通常の木の実',d:'自分のHPを30%回復',heal:.3,
 
 
 /* ---------- ゲームデータ ---------- */
-const CL={BeastTamer:{n:'ビーストテイマー',d:'攻撃特化。モンスター攻撃+30%・クリダメ+25%・たまごのランク+10%。秘術：獣王の号令',mA:1.3,cd:.25,tame:.1,sk:'紅蓮・爆炎連撃！',c:'#ff6a3d',price:0},
- Guardian:{n:'ガーディアン',d:'耐久型。テイマー被ダメ-30%・味方全体の被ダメ-10%。秘術：守護の結界',mA:1,dr:.3,team:.1,sk:'聖盾・守護の陣！',c:'#3da5ff',price:5000},
- Summoner:{n:'サモナー',d:'手数型。攻撃速度+25%・技/奥義の威力+30%・魔導書ゲージ+15%。秘術：星霊の連唱',mA:1,spd:1.25,skm:1.3,gm:1.15,sk:'星霊・召喚連舞！',c:'#a65cff',price:10000},
- Alchemist:{n:'アルケミスト',d:'支援型。全ステ+10%・属性有利+20%・コイン+20%。秘術：七彩の祝福',mA:1.1,adv:1.8,coin:1.2,sk:'錬成・七彩の雨！',c:'#5ccf4a',price:10000},
- Hunter:{n:'ハンター',d:'会心型。クリティカル率+15%・クリダメ+40%。秘術：狩人の集中',mA:1,crit:.15,cd:.4,sk:'狩猟・必中の一閃！',c:'#ffc23a',price:20000},
- Elementalist:{n:'エレメンタラー',d:'属性型。属性有利×2.0・不利でも等倍。秘術：四元の共鳴',mA:1,adv:2,noWeak:1,sk:'四元・共鳴の嵐！',c:'#3fd0d0',price:30000},
- TreasureHunter:{n:'トレジャーハンター',d:'報酬型。コイン+40%・たまごのランク+25%・モンスター攻撃-10%。秘術：黄金の祝祭',mA:.9,coin:1.4,tame:.25,sk:'黄金・財宝の雨！',c:'#ff8ad8',price:50000}};
+// w＝クラスロールで出る重み（合計100＝%）、dup＝もう持っているクラスが出たときのコイン
+const CLROLL=10;const CL={BeastTamer:{n:'ビーストテイマー',d:'攻撃特化。モンスター攻撃+30%・クリダメ+25%・たまごのランク+10%。秘術：獣王の号令',mA:1.3,cd:.25,tame:.1,sk:'紅蓮・爆炎連撃！',c:'#ff6a3d',w:0,dup:0},
+ Guardian:{n:'ガーディアン',d:'耐久型。テイマー被ダメ-30%・味方全体の被ダメ-10%。秘術：守護の結界',mA:1,dr:.3,team:.1,sk:'聖盾・守護の陣！',c:'#3da5ff',w:30,dup:500},
+ Summoner:{n:'サモナー',d:'手数型。攻撃速度+25%・技/奥義の威力+30%・魔導書ゲージ+15%。秘術：星霊の連唱',mA:1,spd:1.25,skm:1.3,gm:1.15,sk:'星霊・召喚連舞！',c:'#a65cff',w:22,dup:1000},
+ Alchemist:{n:'アルケミスト',d:'支援型。全ステ+10%・属性有利+20%・コイン+20%。秘術：七彩の祝福',mA:1.1,adv:1.8,coin:1.2,sk:'錬成・七彩の雨！',c:'#5ccf4a',w:22,dup:1000},
+ Hunter:{n:'ハンター',d:'会心型。クリティカル率+15%・クリダメ+40%。秘術：狩人の集中',mA:1,crit:.15,cd:.4,sk:'狩猟・必中の一閃！',c:'#ffc23a',w:14,dup:2000},
+ Elementalist:{n:'エレメンタラー',d:'属性型。属性有利×2.0・不利でも等倍。秘術：四元の共鳴',mA:1,adv:2,noWeak:1,sk:'四元・共鳴の嵐！',c:'#3fd0d0',w:8,dup:3000},
+ TreasureHunter:{n:'トレジャーハンター',d:'報酬型。コイン+40%・たまごのランク+25%・モンスター攻撃-10%。秘術：黄金の祝祭',mA:.9,coin:1.4,tame:.25,sk:'黄金・財宝の雨！',c:'#ff8ad8',w:4,dup:5000}};
 const DUN=[
  {id:'Grassland',n:'始まりの緑風草原',el:'Grass',mi:['slime_Grass','rabbit_Grass','mushroom_Grass','flower_Grass','fairy_Grass'],boss:'treant'},
  {id:'Volcano',n:'灼熱の溶岩洞窟',el:'Fire',mi:['wolf_Fire','bat_Fire','crab_Fire','beetle_Fire','imp_Fire'],boss:'ifrit'},
@@ -925,11 +928,20 @@ function openFusion(){let sel=[];const b=openModal('融合',880,490);const draw=
 
 /* ---------- クラスの館 ---------- */
 function openClassShop(){const b=openModal('クラスの館',880,490);let sel=S.cls;const draw=()=>{const[L,R]=mdL(b,300);const g=h('<div class="clist md-scroll"></div>');
- Object.entries(CL).forEach(([k,v])=>{const own=S.ownCls[k],cur=S.cls===k;const c=h(`<button class="crow ${sel===k?'on':''}" style="--cc:${v.c}"><i class="cbar"></i><div class="cn">${v.n}</div><div class="cs">${v.d.split('。')[0]}</div><div class="cp">${cur?'<span class="bdg eq">使用中</span>':own?'<span class="bdg">所持</span>':coinHTML(v.price)}</div></button>`);c.onclick=()=>{sel=k;draw()};g.appendChild(c)});
- L.append(h('<div class="lhd">クラスはここでだけ購入・変更できます。買ったクラスにはいつでも無料で切りかえ</div>'),g);
+ Object.entries(CL).forEach(([k,v])=>{const own=S.ownCls[k],cur=S.cls===k;const c=h(`<button class="crow ${sel===k?'on':''} ${own?'':'dim'}" style="--cc:${v.c}"><i class="cbar"></i><div class="cn">${v.n}</div><div class="cs">${v.d.split('。')[0]}</div><div class="cp">${cur?'<span class="bdg eq">使用中</span>':own?'<span class="bdg">所持</span>':`<span class="crate">出る確率 ${v.w}%</span>`}</div></button>`);c.onclick=()=>{sel=k;draw()};g.appendChild(c)});
+ L.append(h(`<div class="lhd">クラスロール：1回 ジェム${CLROLL}個。もう持っているクラスはコインに変わる</div>`),g);
  const v=CL[sel],sp=SPELL[sel],own=S.ownCls[sel],cur=S.cls===sel;const av=avCanvas(S.av,120,S.weapon);const hw=h(`<div class="cglow" style="--cc:${v.c}"></div>`);hw.append(av);
- mdDetail(R,{hero:hw,title:`<span style="color:${v.c}">${v.n}</span>`,desc:v.d.split('。').slice(1).join('。')||v.d,note:`<b>秘術「${sp.n}」</b><br>${sp.d}`,cta:[cur?mkBtn('使用中','',()=>{},true):mkBtn(own?'このクラスに切りかえる':`購入して切りかえ　${coinHTML(v.price)}`,own?'sub':'',()=>{if(!own){if(!pay(v.price))return;S.ownCls[sel]=1;banner('クラス獲得！',v.n,160)}S.cls=sel;hud();burst(hero.x,hero.y-30,[v.c,'#fff','#ffd84a'],16);draw()},!own&&S.coins<v.price)]})};draw()}
-
+ mdDetail(R,{hero:hw,title:`<span style="color:${v.c}">${v.n}</span>`,desc:v.d.split('。').slice(1).join('。')||v.d,kv:v.w?[['ロールで出る確率',v.w+'%'],['もう持っていたら',coinHTML(v.dup)]]:[['入手','最初から持っている']],note:`<b>秘術「${sp.n}」</b><br>${sp.d}`,cta:[cur?mkBtn('使用中','',()=>{},true):own?mkBtn('このクラスに切りかえる','sub',()=>{S.cls=sel;hud();burst(hero.x,hero.y-30,[v.c,'#fff','#ffd84a'],16);draw()}):mkBtn('まだ持っていません','',()=>{},true),
+  mkBtn(`クラスロールを回す　${gemHTML(CLROLL)}`,'',()=>{if(S.gems<CLROLL){toast('ジェムが足りません');return}S.gems-=CLROLL;hud();mwallet();classRoll(k=>{sel=k;draw()})},S.gems<CLROLL)]})};draw()}
+// クラスロール：重み（w）で1つ選ぶ。持っていたらコイン（dup）に変わる。名前がくるくる回って止まる演出
+function classRoll(after){const keys=Object.keys(CL).filter(k=>CL[k].w>0);let r=Math.random()*keys.reduce((a,k)=>a+CL[k].w,0),pick=keys[keys.length-1];for(const k of keys){r-=CL[k].w;if(r<0){pick=k;break}}
+ const dup=!!S.ownCls[pick];if(dup){S.coins+=CL[pick].dup}else S.ownCls[pick]=1;
+ const o=h(`<div class="croll"><div class="crbox"><div class="crt">クラスロール</div><div class="crslot"><i></i><b></b></div><div class="crmsg">&nbsp;</div><div class="crbtn"></div></div></div>`);(modal||ui).appendChild(o);
+ const slot=o.querySelector('.crslot'),show=k=>{slot.style.setProperty('--cc',CL[k].c);slot.querySelector('b').textContent=CL[k].n};let i=Math.floor(Math.random()*keys.length),w=45;const t0=performance.now();
+ const step=()=>{if(performance.now()-t0<1300){i=(i+1)%keys.length;show(keys[i]);w=Math.min(200,w*1.12);setTimeout(step,w);return}
+  show(pick);slot.classList.add('hit');const v=CL[pick];o.querySelector('.crmsg').innerHTML=dup?`もう持っているクラスでした…<br><span style="color:#ffd84a">コイン +${fmt(v.dup)}</span> に変わりました`:`<b style="color:#ffd84a">NEW!</b> ${v.n}を手に入れた！<br>秘術「${SPELL[pick].n}」`;
+  if(!dup)banner('クラス獲得！',v.n,160);hud();mwallet();const bt=o.querySelector('.crbtn');const close=()=>{o.remove();after&&after(pick)};
+  if(!dup&&S.cls!==pick)bt.append(mkBtn('閉じる','sub',close),mkBtn('このクラスにする','',()=>{S.cls=pick;hud();close()}));else bt.append(mkBtn('OK','',close))};step()}
 /* ---------- ステータス・編成 ---------- */
 function openStatus(){const b=openModal('ステータス・編成',880,490);const draw=()=>{const[L,R]=mdL(b,240);
  const pt=h('<div class="party"></div>');for(let i=0;i<S.up.slot;i++){const m=S.mons.find(x=>x.uid===S.party[i]);const s=h(`<button class="pslot ${m?'':'empty'} ${i===0?'lead':''}">${i===0?'<span class="bdg eq">リーダー</span>':'<span class="bdg sub2">控え</span>'}</button>`);if(m){s.append(bigCv(monSprite(m.id,m.shiny),52),h(`<div class="nm">${MON[m.id].n}</div>`),h(`<div class="ft">攻撃 ${fmt(i===0?townLead():mAtk(m,S.cls))}</div>`));s.onclick=()=>{S.party=S.party.filter(u=>u!==m.uid);draw()}}else s.append(h('<span class="plus">＋</span>'));pt.appendChild(s)}
