@@ -281,6 +281,15 @@ for k, (mid, m, b) in enumerate(zip(ids, masks, boxes)):
             good = (canvas[..., 3] > 0) & ~bad
             idx = ndimage.distance_transform_edt(~good, return_distances=False, return_indices=True)
             canvas[bad] = canvas[idx[0], idx[1]][bad]
+    if CHROMA and CONTAM.any():
+        # マゼンタ寄りの色が数画素だけぽつんとある＝背景の残り（紫の体・紫の光が多いモンスターは対象外）
+        rgb = canvas[..., :3].astype(int)
+        R_, G_, B_ = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+        cand = (canvas[..., 3] > 0) & (np.minimum(R_, B_) - G_ > 50) & (G_ < .45 * np.minimum(R_, B_)) & (np.abs(R_ - B_) < .3 * np.maximum(R_, B_))
+        if 0 < cand.sum() <= 4:
+            good = (canvas[..., 3] > 0) & ~cand
+            idx = ndimage.distance_transform_edt(~good, return_distances=False, return_indices=True)
+            canvas[cand] = canvas[idx[0], idx[1]][cand]
     canvas = unify_outline(canvas, cblend)
     Image.fromarray(canvas).save(f'{out}/{mid}.png')
 print('scale', round(scale, 2), 'saved', ids)
