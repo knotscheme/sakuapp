@@ -212,7 +212,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .dnd .pslot{outline:2px dashed #ffe58a80;outline-offset:-4px}.dnd .pslot.dropon{outline:3px solid #ffe58a;background:#ffe58a33}.dnd .dropbox.dropon{box-shadow:inset 0 0 0 3px #ff8a6a;background:#ff8a6a22}
 .pslot,.card{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .sgn{position:absolute;border:0;padding:0;background:none;cursor:pointer;pointer-events:none}.sgn canvas{position:absolute;left:0;top:0;image-rendering:pixelated;filter:drop-shadow(0 3px 0 #0004)}
-.sgn span{position:absolute;left:50%;transform:translate(-50%,-50%);white-space:nowrap;font:12px 'DotGothic16',monospace;color:#fff6dc;text-shadow:1px 1px 0 #4a2a14,-1px 1px 0 #4a2a14,1px -1px 0 #4a2a14,-1px -1px 0 #4a2a14;pointer-events:auto;padding:6px 4px}
+.sgn span{position:absolute;left:50%;transform:translate(-50%,-50%);white-space:nowrap;letter-spacing:-.5px;font:10px 'DotGothic16',monospace;color:#fff6dc;text-shadow:1px 1px 0 #4a2a14,-1px 1px 0 #4a2a14,1px -1px 0 #4a2a14,-1px -1px 0 #4a2a14;pointer-events:auto;padding:6px 4px}
 .sgn:hover span{color:#ffe58a}
 .spot{position:absolute;background:transparent;border:0;cursor:pointer;padding:0;border-radius:10px}
 .spot:hover,.spot:focus-visible{outline:4px solid #ffe58a;outline-offset:-2px;background:#fff2;box-shadow:0 0 24px #ffe58a88}
@@ -1028,8 +1028,8 @@ function roadPt(y0){const y=y0??(Math.random()<.5?264:648);return[80+Math.random
 function townNpcs(sp){walkers=[];
  FAC.forEach((f,i)=>{if(!f.r)return;const x=f.r[0]+112,y=f.r[1]+170; /* 店員は建物の右前、そのすぐ右に看板（右端のお店でもマップに収まる幅） */const a=addActor({cfg:npcCfg(i+3),x,y,tx:x,ty:y});a.face=-1;
   const b=h(`<button class="npcb" aria-label="${NPCN[f.id]}（${f.n}）" style="left:${x*U}px;top:${y*U}px"><span class="hit"></span><span class="bub"></span><span class="nn">${NPCN[f.id]}</span></button>`);b.querySelector('.bub').append(cvs(icon(f.ic),24));b.onclick=e=>{e.stopPropagation();openFac(f.id)};sp.appendChild(b);
-  // 看板（建物 → 店員 → 看板 の順に並ぶ）。g_sign（42×46に切り抜き済み）を2倍にして、板にお店の名前を書く
-  const gx=x+58,gy=y+2,K=1.5,sg=h(`<button class="sgn" aria-label="${f.n}" style="left:${(gx-21*K)*U}px;top:${(gy-46*K)*U}px;width:${42*K*U}px;height:${46*K*U}px"><span style="top:${16*K*U}px">${f.n}</span></button>`);if(MAPP.g_sign)sg.prepend(cvs(MAPP.g_sign,42*K*U));sg.onclick=e=>{e.stopPropagation();openFac(f.id)};sp.appendChild(sg)});
+  // 看板（建物 → 店員 → 看板 の順に並ぶ）。g_sign（42×46に切り抜き済み）を1.1倍にして、板にお店の名前を書く
+  const gx=x+46,gy=y+2,K=1.1,sg=h(`<button class="sgn" aria-label="${f.n}" style="left:${(gx-21*K)*U}px;top:${(gy-46*K)*U}px;width:${42*K*U}px;height:${46*K*U}px"><span style="top:${16*K*U}px">${f.n}</span></button>`);if(MAPP.g_sign)sg.prepend(cvs(MAPP.g_sign,42*K*U));sg.onclick=e=>{e.stopPropagation();openFac(f.id)};sp.appendChild(sg)});
  const pool=DUN.flatMap(d=>d.mi.slice(0,4));
  const nms=WNAME.slice().sort(()=>Math.random()-.5);[[508,402],[778,398],[700,330],[724,520],[420,430]].forEach(([x,y],i)=>{const a=addActor({cfg:botCfg(),x,y,tx:x,ty:y});a.face=Math.random()<.5?1:-1;const n=h(`<div class="wnm">${nms[i]}</div>`);n.style.left=x*U+'px';n.style.top=(y+4)*U+'px';sp.appendChild(n)}); // 街の人は噴水のまわりにちらばって立っているだけ（道の真ん中には置かない）
  [[150,360],[250,352],[1110,376],[548,540],[800,586]].forEach(([x,y])=>{const m=addActor({mid:rnd(pool),x,y,tx:x,ty:y});m.face=Math.random()<.5?1:-1}) // 野生のモンスターは草むらでじっとしている
