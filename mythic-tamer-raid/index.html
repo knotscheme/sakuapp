@@ -1023,7 +1023,7 @@ let walkers=[];const WNAME=['ユウ','ミナ','ソラ','レン','ハル','アオ
 function npcCfg(i){let r=i*9301+49297;const q=n=>{r=(r*9301+49297)%233280;return Math.floor(r/233280*n)};const ks=k=>Object.keys(k);return{skin:q(6),hair:ks(HAIRS)[q(ks(HAIRS).length)],hc:q(12),face:ks(FACES)[q(ks(FACES).length)],eye:q(6),outfit:ks(OUTFITS)[q(ks(OUTFITS).length)],ot:q(6),hat:['none','feather','crown','none'][q(4)],cape:'none'}}
 function roadPt(y0){const y=y0??(Math.random()<.5?264:648);return[80+Math.random()*1120,y-6+Math.random()*16]} // 歩く人は横の大通りだけを行き来する（建物の上を通らない）
 function townNpcs(sp){walkers=[];
- FAC.forEach((f,i)=>{if(!f.r)return;const x=f.r[0]+176,y=f.r[1]+196;const a=addActor({cfg:npcCfg(i+3),x,y,tx:x,ty:y});a.face=-1;
+ FAC.forEach((f,i)=>{if(!f.r)return;const x=f.r[0]+146,y=f.r[1]+168;const a=addActor({cfg:npcCfg(i+3),x,y,tx:x,ty:y});a.face=-1;
   const b=h(`<button class="npcb" aria-label="${NPCN[f.id]}（${f.n}）" style="left:${x*U}px;top:${y*U}px"><span class="hit"></span><span class="bub"></span><span class="nn">${NPCN[f.id]}</span></button>`);b.querySelector('.bub').append(cvs(icon(f.ic),24));b.onclick=e=>{e.stopPropagation();openFac(f.id)};sp.appendChild(b)});
  const pool=DUN.flatMap(d=>d.mi.slice(0,4));
  const nms=WNAME.slice().sort(()=>Math.random()-.5);for(let i=0;i<4;i++){const ry=i%2?648:264,[x,y]=roadPt(ry),cfg=botCfg();const a=addActor({cfg,x,y,tx:x,ty:y});a.ry=ry;a.wait=Math.random()*3;a.spd=34+Math.random()*14;const n=h(`<div class="wnm">${nms[i]}</div>`);sp.appendChild(n);a.lbl=n;walkers.push(a);
