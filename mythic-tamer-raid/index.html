@@ -141,14 +141,23 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .t-Ultra .ci-rays{background:repeating-conic-gradient(from 0deg,#ff3a3a 0 5deg,transparent 5deg 12deg,#ffd84a 12deg 15deg,transparent 15deg 22deg)}
 .t-Ultra .ci-nm{font-size:66px}
 .ci-black{position:absolute;inset:0;background:#000}
-.hx{position:absolute;inset:0;z-index:60;overflow:hidden}.hx-dim{position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,#1d1638e0,#000f);opacity:0}
-.hx .hx-rays{left:50%;top:46%;opacity:0}
-.hx-leak{position:absolute;left:50%;top:44%;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,var(--k) 0,color-mix(in srgb,var(--k) 40%,transparent) 30%,transparent 62%);opacity:0;transform:translate(-50%,-50%) scale(.5);mix-blend-mode:screen}
-.hx-egg{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%)}.hx-egg canvas{display:block;transform-origin:50% 90%}
-.hx-mon{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:grid;place-items:center}.hx-mon canvas{grid-area:1/1;filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 0 16px var(--k))}
-.hx-mon .hx-sil{filter:brightness(0) drop-shadow(0 0 12px #ff3a3a)}
-.hx-info{position:absolute;left:0;right:0;bottom:44px;text-align:center;opacity:0}.hx-nm{font-size:26px;color:#fff;text-shadow:2px 2px 0 #000;margin-bottom:10px}
-.hx .hx-stamp{right:auto;left:50%;top:60px;margin-left:110px}
+.hx{position:absolute;inset:0;z-index:60;overflow:hidden}.hx-dim{position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,#2a1d4ae8,#05030cff 75%);opacity:0}
+.hx-cam{position:absolute;inset:0;transform-origin:480px 260px}
+.hx .hx-rays{left:480px;top:240px;opacity:0;translate:-50% -50%;transform:none}
+.hx-bloom{position:absolute;left:480px;top:240px;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--b) 70%,#fff) 0,color-mix(in srgb,var(--b) 35%,transparent) 28%,transparent 65%);opacity:0;transform:translate(-50%,-50%);mix-blend-mode:screen}
+.hx-pillar{position:absolute;left:480px;top:-40px;width:150px;height:400px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--k) 60%,#fff) 30%,#fff 50%,color-mix(in srgb,var(--k) 60%,#fff) 70%,transparent);opacity:0;transform:translateX(-50%);mask:linear-gradient(transparent,#000 40%);-webkit-mask:linear-gradient(transparent,#000 40%);mix-blend-mode:screen}
+.hx-shadow{position:absolute;left:480px;top:338px;width:150px;height:26px;border-radius:50%;background:radial-gradient(#0009,#0000 70%);transform:translate(-50%,-50%);opacity:0}
+.hx-leak{position:absolute;left:480px;top:240px;width:440px;height:440px;border-radius:50%;background:radial-gradient(circle,#fff 0,var(--k) 12%,color-mix(in srgb,var(--k) 40%,transparent) 32%,transparent 62%);opacity:0;transform:translate(-50%,-50%) scale(.5);mix-blend-mode:screen}
+.hx-egg{position:absolute;left:480px;top:240px;transform:translate(-50%,-50%)}.hx-eggi{transform-origin:50% 100%}.hx-egg canvas{display:block;transform-origin:50% 90%;position:static}
+.hx-shell{display:grid}.hx-shell canvas{grid-area:1/1}
+.hx-mon{position:absolute;left:480px;top:338px;transform:translate(-50%,-100%);display:grid;place-items:end center}.hx-mon>*{grid-area:1/1;transform-origin:50% 100%}.hx-mon canvas{position:static;filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 0 18px var(--k))}
+.hx-mon .hx-sil{filter:brightness(0) drop-shadow(2px 0 0 #ff3a3a) drop-shadow(-2px 0 0 #ff3a3a) drop-shadow(0 2px 0 #ff3a3a) drop-shadow(0 -2px 0 #ff3a3a) drop-shadow(0 0 20px #ff3a3a)}
+.hx-px{position:absolute;box-shadow:0 0 0 2px #1a1020}.hx-chip{box-shadow:0 0 0 2px #1a1020,inset -3px -3px 0 #0003}
+.hx-ring{position:absolute;left:480px;top:250px;border-radius:50%;border:solid var(--k);translate:-50% -50%;box-shadow:0 0 18px var(--k),inset 0 0 18px var(--k)}
+.hx-mote{position:absolute;width:8px;height:8px;margin:-4px;border-radius:2px;background:#fff;box-shadow:0 0 6px 3px var(--k),0 0 14px 6px var(--k)}
+.hx-info{position:absolute;left:0;right:0;bottom:40px;text-align:center;opacity:0}.hx-nm{font-size:28px;color:#fff;text-shadow:2px 2px 0 #000,0 0 12px var(--k);margin-bottom:10px}.hx-nm i{display:inline-block;font-style:normal}.hx-nm .chip{display:inline-block;vertical-align:middle}
+.hx-sy{display:inline-block;color:#ffe58a}.hx-new{display:inline-block;color:#7ae06a;text-shadow:2px 2px 0 #000,0 0 10px #7ae06a}
+.hx .hx-stamp{right:auto;left:50%;top:56px;margin-left:120px}
 .ci-bolt{position:absolute;inset:0;filter:drop-shadow(0 0 8px #ff3a3a)}
 /* battle HUD */
 .wv{position:absolute;left:50%;top:30px;transform:translateX(-50%);text-align:center;pointer-events:none}
@@ -938,7 +947,7 @@ const EGG={
 const EGGO=Object.keys(EGG),EGG_MAX=12;
 let eggUid=1;
 const fmtT=s=>{s=Math.ceil(s);const h_=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h_?`${h_}時間${String(m).padStart(2,'0')}分`:`${m}:${String(x).padStart(2,'0')}`};
-function eggSprite(r,el,crack){const key='egg'+r+el+(crack||0);if(iconCache[key])return iconCache[key];const p=mk(24,30),g=p.g,E=EGG[r],ec=EL[el].c;
+function eggSprite(r,el,crack,gl){const key='egg'+r+el+(crack||0)+(gl||'');if(iconCache[key])return iconCache[key];const p=mk(24,30),g=p.g,E=EGG[r],ec=EL[el].c;
  const inE=(x,y)=>{const dx=(x+.5-12)/10.5,dy=(y+.5-(y<16?16:16))/(y<16?14.5:12.8);return dx*dx+dy*dy<=1};
  const RB=['#ff6a5a','#ffb040','#ffe04a','#7ae06a','#5ac8ff','#7a8aff'];
  for(let y=0;y<30;y++)for(let x=0;x<24;x++){if(!inE(x,y))continue;const edge=!inE(x-1,y)||!inE(x+1,y)||!inE(x,y-1)||!inE(x,y+1);let c;
@@ -948,7 +957,9 @@ function eggSprite(r,el,crack){const key='egg'+r+el+(crack||0);if(iconCache[key]
   if(!edge&&[[8,10],[15,14],[9,21],[16,23],[12,5]].some(([sx,sy])=>Math.hypot(x-sx,(y-sy)*1.1)<(r==='rainbow'?1.6:2.3)))c=r==='rainbow'?'#ffffff':ec;
   if(!edge&&Math.hypot(x-7,y-8)<2.2)c=E.hl;
   g.fillStyle=c;g.fillRect(x,y,1,1)}
- if(crack){g.fillStyle='#1a1020';[[4,13],[6,12],[8,14],[10,12],[12,14],[14,12],[16,14],[18,12],[20,13]].forEach(([x,y])=>g.fillRect(x,y,1,2))}
+ if(crack){const pts=[[4,13],[5,13],[6,12],[7,13],[8,14],[9,13],[10,12],[11,13],[12,14],[13,13],[14,12],[15,13],[16,14],[17,13],[18,12],[19,13],[20,13]],k=crack>=3?pts:crack>=2?pts.filter(([x])=>x>=9):pts.filter(([x])=>x>=14);
+  k.forEach(([x,y])=>{g.fillStyle='#1a1020';g.fillRect(x,y,1,2);if(gl){g.fillStyle=gl;g.fillRect(x,y+1,1,1)}});
+  if(crack>=3){g.fillStyle='#1a1020';[[9,11],[9,10],[15,15],[15,16],[6,15]].forEach(([x,y])=>g.fillRect(x,y,1,1))}}
  return iconCache[key]=p}
 // ドロップするたまごのランク：難易度と段階で上位が出やすくなる。ボス撃破（クリア）の1個は下限つき
 function rollEgg(minR){const W=RS.diff==='Hard'?{bronze:25,silver:50,gold:22,rainbow:3}:{bronze:70,silver:26,gold:4,rainbow:0};const up=(1+.15*(RS.stage-1))*(1+(CL[S.cls].tame||0));
@@ -965,50 +976,109 @@ function hatchRoll(e){const rt=EGG[e.r].rt;let t=Math.random()*Object.values(rt)
 // 孵ったとき：レア度で奥義のカットインと同じ段階の演出（エピック＝きらめき／レジェンド＝金の光と「LEGEND」の判／ミシック＝虹の光・かけら・「MYTHIC」／ウルトラレア＝暗転・稲妻・シルエットから姿が現れる・「ULTRA RARE」）
 const RPAL={Common:['#ffffff','#e8e8f0','#c8c8d0'],Rare:['#e8f6ff','#8ad0ff','#4ab0ff'],Epic:['#f4e8ff','#c89aff','#9a5aff'],Legendary:['#fff6c0','#ffd84a','#ffb02e'],Mythic:['#ffffff','#ff9ad0','#6ad0ff'],Ultra:['#fff0c0','#ffd84a','#ff3a3a']};
 function hatchShow(e,res,isNew,done){const rk=MON[res.id].r||'Common',ti=RORD.indexOf(rk),ei=EGGO.indexOf(e.r),P=RPAL[rk],EP=e.r==='rainbow'?RPAL.Mythic:e.r==='gold'?RPAL.Legendary:e.r==='silver'?['#ffffff','#e0e8f4','#aebbd0']:['#fff0d8','#f2c494','#c8864a'];
- const shakes=[2,3,4,5][ei],pre=[1100,1500,1900,2500][ei],R=RAR[rk];
- const r=h(`<div class="hx t-${rk}" style="--a:${EP[0]};--b:${EP[1]};--k:${P[1]}"><div class="hx-dim"></div><div class="ci-rays hx-rays"></div><div class="hx-leak"></div><div class="hx-egg"></div><div class="hx-mon"></div><div class="hx-info"></div><div class="ci-wh"></div></div>`);fx.appendChild(r);
- const egg=r.querySelector('.hx-egg'),leak=r.querySelector('.hx-leak'),rays=r.querySelector('.hx-rays'),wh=r.querySelector('.ci-wh');
- let ec=cvs(eggSprite(e.r,e.el,0),150);egg.appendChild(ec);
- r.querySelector('.hx-dim').animate([{opacity:0},{opacity:ei>=3?1:.85}],{duration:300,fill:'forwards'});
- egg.animate([{transform:'translateY(-200px)'},{transform:'translateY(10px) scaleY(.85)',offset:.7},{transform:'translateY(0)'}],{duration:350,easing:'steps(7)'});
- if(ei>=3)egg.animate([{translate:'0 0'},{translate:'0 -30px'}],{duration:pre*.6,delay:400,easing:'steps(12)',fill:'forwards'});
- // 後ろの光の筋（ゴールド以上はたまごの色。虹は色が変わる）
- if(ei>=2){rays.animate([{transform:'translate(-50%,-50%) rotate(0) scale(.3)',opacity:0},{transform:'translate(-50%,-50%) rotate(40deg) scale(1)',opacity:.8}],{duration:pre,delay:300,fill:'forwards',easing:'steps(16)'});if(ei>=3)rays.animate([{filter:'hue-rotate(0)'},{filter:'hue-rotate(360deg)'}],{duration:1200,iterations:3,easing:'steps(18)'})}
- // 揺れ：だんだん強く。2回目から、ひびとレア度の色の光が漏れる
- for(let k=0;k<shakes;k++){const t=400+k*(pre-500)/shakes,amp=8+k*4;setTimeout(()=>{if(!r.isConnected)return;egg.firstChild.animate([{transform:'rotate(0)'},{transform:`rotate(-${amp}deg)`},{transform:`rotate(${amp}deg)`},{transform:`rotate(-${amp/2}deg)`},{transform:'rotate(0)'}],{duration:300,easing:'steps(6)'});shake(1+k,160);
-  if(k===1){egg.innerHTML='';egg.appendChild(cvs(eggSprite(e.r,e.el,1),150))}
-  if(k>=1){leak.animate([{opacity:.2+k*.15,transform:`translate(-50%,-50%) scale(${.5+k*.25})`},{opacity:.1+k*.12,transform:`translate(-50%,-50%) scale(${.6+k*.25})`}],{duration:500,fill:'forwards'})}
-  if(ei>=1)fxStars(r,ei>=3?['#ff8a8a','#ffe066','#7ae06a','#6ad0ff']:[EP[0],EP[1]],2+ei*2,180,300,120,90)},t)}
- const reveal=()=>{if(!r.isConnected)return;wh.animate([{opacity:.95},{opacity:0}],{duration:450,easing:'steps(6)'});flash(P[1],200);egg.remove();leak.remove();
-  r.style.setProperty('--a',P[0]);r.style.setProperty('--b',P[1]);rays.getAnimations().forEach(a=>a.cancel());
-  if(ti>=2)rays.animate([{transform:'translate(-50%,-50%) rotate(0) scale(.5)',opacity:0},{transform:'translate(-50%,-50%) rotate(30deg) scale(1.1)',opacity:.95,offset:.2},{transform:'translate(-50%,-50%) rotate(120deg) scale(1.1)',opacity:.85}],{duration:4000,fill:'forwards',easing:'steps(40)'});
-  if(rk==='Mythic')rays.animate([{filter:'hue-rotate(0)'},{filter:'hue-rotate(360deg)'}],{duration:1400,iterations:Infinity,easing:'steps(18)'});
-  const mon=r.querySelector('.hx-mon'),sz=Math.max(150,Math.min(230,MONP[res.id]?MONP[res.id].w*3:180)),mc=cvs(monSprite(res.id,res.shiny),sz);mon.appendChild(mc);
-  mc.animate([{transform:'scale(.1)'},{transform:'scale(1.25)',offset:.6},{transform:'scale(1)'}],{duration:420,easing:'steps(7)'});
-  mc.animate([{translate:'0 0'},{translate:'0 -6px'}],{duration:700,direction:'alternate',iterations:Infinity,easing:'steps(4)',delay:500});
-  fxStars(r,ti>=4?['#ff8a8a','#ffe066','#7ae06a','#6ad0ff','#c89aff']:[P[0],P[1],P[2]],[4,8,14,22,30,40][ti],0,1000,260,180);
-  if(ti>=4)for(let i=0;i<18;i++){const d=document.createElement('i');d.className='ci-sh';const a=Math.random()*Math.PI*2,R_=200+Math.random()*240;d.style.cssText=`left:480px;top:250px;--k:${['#ff8a8a','#ffe066','#7ae06a','#6ad0ff','#ffd84a','#ff3a3a'][i%6]}`;r.appendChild(d);d.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*R_}px,${Math.sin(a)*R_*.7}px) rotate(${Math.random()*720}deg) scale(.5)`,opacity:0}],{duration:900,easing:'steps(12)',fill:'forwards'})}
-  if(ti>=3){const st=h(`<div class="ci-stamp hx-stamp">${rk==='Ultra'?'ULTRA RARE':rk==='Mythic'?'MYTHIC':'LEGEND'}</div>`);r.appendChild(st);st.animate([{transform:'rotate(-12deg) scale(4)',opacity:0},{transform:'rotate(-12deg) scale(.9)',opacity:1,offset:.6},{transform:'rotate(-12deg) scale(1)',opacity:1}],{duration:300,delay:350,easing:'steps(6)',fill:'both'});setTimeout(()=>shake(rk==='Ultra'?12:6,280),550)}
-  const info=r.querySelector('.hx-info');info.innerHTML=`<div class="hx-nm"><span class="chip" style="--c:${R.c}">${R.n}</span> ${res.shiny?'<span style="color:#ffe58a">色違い！</span> ':''}${MON[res.id].n}${isNew?' <span style="color:#7ae06a">NEW!</span>':''}</div><button class="btn">OK</button>`;
-  info.animate([{opacity:0,transform:'translateY(20px)'},{opacity:1,transform:'translateY(0)'}],{duration:300,delay:ti>=3?700:300,easing:'steps(5)',fill:'both'});
-  info.querySelector('.btn').onclick=ev=>{ev.stopPropagation();r.remove();done&&done()}};
- setTimeout(()=>{if(!r.isConnected)return;
-  if(rk==='Ultra'){// ウルトラ：真っ暗→稲妻→シルエット→姿
-   const bl=document.createElement('div');bl.className='ci-black';r.insertBefore(bl,r.children[1]);egg.remove();leak.remove();rays.getAnimations().forEach(a=>a.cancel());
-   const sil=cvs(monSprite(res.id,res.shiny),Math.max(150,Math.min(230,MONP[res.id]?MONP[res.id].w*3:180)));sil.className='hx-sil';r.querySelector('.hx-mon').appendChild(sil);
-   for(let k=0;k<6;k++){const z=document.createElement('div');z.className='ci-bolt';const x0=100+Math.random()*760;let pts=`${x0},0`,x=x0;for(let y=40;y<=560;y+=40){x+=(Math.random()-.5)*90;pts+=` ${Math.round(x)},${y}`}z.innerHTML=`<svg width="960" height="540"><polyline points="${pts}" fill="none" stroke="${k%2?'#ff3a3a':'#ffd84a'}" stroke-width="${6+k%3*2}"/><polyline points="${pts}" fill="none" stroke="#fff" stroke-width="2"/></svg>`;r.appendChild(z);z.animate([{opacity:0},{opacity:1,offset:.2},{opacity:0,offset:.4},{opacity:1,offset:.55},{opacity:0}],{duration:380,delay:k*130,easing:'steps(6)',fill:'both'});setTimeout(()=>shake(5,120),k*130)}
-   setTimeout(()=>{sil.remove();bl.remove();reveal()},900)}
-  else reveal()},pre)}
-// 星のきらめきを、範囲の中にばらまく
-function fxStars(r,cols,n,delay,spread,w,hh){for(let i=0;i<n;i++){const d=document.createElement('i');d.className='ci-sp';d.style.cssText=`left:${480+(Math.random()*2-1)*w}px;top:${250+(Math.random()*2-1)*hh}px;--k:${cols[i%cols.length]};--s:${8+Math.floor(Math.random()*4)*2}px`;r.appendChild(d);
- d.animate([{transform:'scale(0) rotate(0)',opacity:0},{transform:'scale(1.3) rotate(45deg)',opacity:1,offset:.5},{transform:'scale(0) rotate(90deg)',opacity:0}],{duration:460,delay:delay+Math.random()*spread,easing:'steps(6)',fill:'both'}).onfinish=()=>d.remove()}}
+ const shakes=[2,3,4,5][ei],pre=[1500,1900,2400,3000][ei],R=RAR[rk],RBW=['#ff8a8a','#ffe066','#7ae06a','#6ad0ff','#c89aff'];
+ const SM='cubic-bezier(.2,.8,.3,1)',OUT='cubic-bezier(.15,.9,.3,1.25)',IN='cubic-bezier(.6,0,.9,.4)';
+ const r=h(`<div class="hx t-${rk}" style="--a:${EP[0]};--b:${EP[1]};--k:${P[1]}"><div class="hx-dim"></div><div class="hx-cam"><div class="hx-bloom"></div><div class="ci-rays hx-rays"></div><div class="hx-pillar"></div><div class="hx-shadow"></div><div class="hx-leak"></div><div class="hx-egg"><div class="hx-eggi"></div></div><div class="hx-mon"></div></div><div class="hx-info"></div><div class="ci-wh"></div></div>`);fx.appendChild(r);
+ const $q=s=>r.querySelector(s),cam=$q('.hx-cam'),eggW=$q('.hx-egg'),eggI=$q('.hx-eggi'),leak=$q('.hx-leak'),rays=$q('.hx-rays'),wh=$q('.ci-wh'),bloom=$q('.hx-bloom'),shadow=$q('.hx-shadow'),pillar=$q('.hx-pillar');
+ const T=(f,ms)=>setTimeout(()=>{if(r.isConnected)f()},ms);
+ // 画面（この演出の中だけ）を揺らす
+ const camShake=(n,ms)=>{const k=[];for(let i=0;i<10;i++){const d=n*(1-i/10);k.push({translate:`${(Math.random()*2-1)*d}px ${(Math.random()*2-1)*d}px`})}k.push({translate:'0 0'});cam.animate(k,{duration:ms,composite:'add'})};
+ let lvl=0;const setEgg=()=>{eggI.innerHTML='';const c=cvs(eggSprite(e.r,e.el,lvl,lvl?P[0]:0),150);eggI.appendChild(c);return c};let ec=setEgg();
+ $q('.hx-dim').animate([{opacity:0},{opacity:ei>=3?1:.88}],{duration:450,easing:SM,fill:'forwards'});
+ // 落ちてきて、着地でつぶれて、はねる
+ eggI.animate([{transform:'translateY(-420px) scale(.9,1.12)',offset:0,easing:IN},{transform:'translateY(0) scale(.9,1.12)',offset:.45},{transform:'translateY(0) scale(1.28,.72)',offset:.55,easing:SM},{transform:'translateY(-26px) scale(.94,1.08)',offset:.72,easing:'ease-in'},{transform:'translateY(0) scale(1.1,.9)',offset:.86},{transform:'translateY(0) scale(1)'}],{duration:700});
+ shadow.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:0},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.45},{transform:'translate(-50%,-50%) scale(1.15)',offset:.55},{transform:'translate(-50%,-50%) scale(.85)',offset:.72},{transform:'translate(-50%,-50%) scale(1)'}],{duration:700,fill:'forwards'});
+ T(()=>{camShake(6,220);dust(cam,480,330,8,['#ffffff','#d8d0e8'])},320);
+ // 待っている間は、ゆっくり呼吸する
+ const breathe=eggW.animate([{transform:'translate(-50%,-50%) scale(1)'},{transform:'translate(-50%,-50%) scale(1.03,.97)'}],{duration:500,direction:'alternate',iterations:Infinity,easing:'ease-in-out',delay:700});
+ if(ei>=3){eggW.animate([{translate:'0 0'},{translate:'0 -36px'}],{duration:pre-700,delay:700,easing:'ease-in-out',fill:'forwards'});shadow.animate([{scale:1,opacity:1},{scale:.7,opacity:.5}],{duration:pre-700,delay:700,easing:'ease-in-out',fill:'forwards',composite:'add'})}
+ // 後ろの光：ゴールド以上は光の筋がゆっくり回る。シルバー以上は後ろがふわっと光る
+ if(ei>=1)bloom.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.6)'},{opacity:.35+ei*.15,transform:'translate(-50%,-50%) scale(1)'}],{duration:pre,easing:SM,fill:'forwards'});
+ if(ei>=2){rays.animate([{opacity:0,scale:.4},{opacity:.75,scale:1}],{duration:pre*.8,delay:300,fill:'forwards',easing:SM});rays.animate([{rotate:'0deg'},{rotate:'360deg'}],{duration:16000,iterations:Infinity});if(ei>=3)rays.animate([{filter:'hue-rotate(0)'},{filter:'hue-rotate(360deg)'}],{duration:2400,iterations:Infinity})}
+ // ゴールド以上：光の粒がたまごに吸い込まれていく
+ if(ei>=2){const n=ei>=3?26:14;for(let i=0;i<n;i++)T(()=>suck(cam,ei>=3?RBW[i%5]:EP[i%2],eggW),400+i*(pre-900)/n)}
+ // 揺れ：つぶれて溜めてから、だんだん強く揺れる。揺れるたびにひびが広がり、ひびからレア度の色が漏れる
+ for(let k=0;k<shakes;k++){const t=750+k*(pre-1050)/shakes,amp=7+k*4;T(()=>{
+  ec.animate([{transform:'rotate(0) scale(1)'},{transform:'rotate(0) scale(1.08,.88)',offset:.15},{transform:`rotate(-${amp}deg)`,offset:.35},{transform:`rotate(${amp*.8}deg)`,offset:.55},{transform:`rotate(-${amp*.45}deg)`,offset:.75},{transform:`rotate(${amp*.2}deg)`,offset:.9},{transform:'rotate(0)'}],{duration:520,easing:'ease-in-out'});
+  T(()=>{const nl=Math.min(3,Math.ceil((k+1)*3/shakes));if(nl!==lvl){lvl=nl;ec=setEgg();ec.animate([{filter:'brightness(2.2)'},{filter:'brightness(1)'}],{duration:220});dust(cam,480+(Math.random()*40-20),210,5+lvl*2,[EP[1],EP[2]||EP[1],'#ffffff'])}
+   camShake(2+k*1.5,200);leak.animate([{opacity:Math.min(1,.25+k*.18),transform:`translate(-50%,-50%) scale(${.5+k*.22})`},{opacity:Math.min(1,.15+k*.15),transform:`translate(-50%,-50%) scale(${.55+k*.22})`}],{duration:600,easing:SM,fill:'forwards'});
+   if(ei>=1)fxStars(cam,ei>=3?RBW:[EP[0],EP[1]],2+ei*2,0,250,110,80)},180)},t)}
+ // 割れる直前：真っ白に光りながら膨らんで小刻みに震え、カメラが寄る
+ T(()=>{breathe.cancel();ec.animate([{filter:'brightness(1)'},{filter:'brightness(3) saturate(.3)'}],{duration:300,fill:'forwards'});
+  eggI.animate([{transform:'scale(1)'},{transform:'scale(1.12,1.12)'}],{duration:300,easing:SM,fill:'forwards'});
+  eggW.animate(Array.from({length:12},(_,i)=>({translate:i%2?'3px 0':'-3px 0'})),{duration:300,composite:'add'});
+  cam.animate([{scale:1},{scale:1.1}],{duration:300,easing:SM,fill:'forwards'})},pre-300);
+ const burst=()=>{wh.animate([{opacity:1},{opacity:0}],{duration:500,easing:'ease-out'});flash(P[1],160);
+  cam.getAnimations().forEach(a=>{if(a.effect&&a.effect.getKeyframes().some(k=>k.scale))a.cancel()});cam.animate([{scale:1.16},{scale:.96,offset:.4},{scale:1}],{duration:600,easing:SM});camShake(ti>=3?14:8,400);
+  // 殻が上下に割れて飛ぶ＋かけら
+  const full=cvs(eggSprite(e.r,e.el,3,P[0]),150);const zz=[[0,13],[4,13],[6,12],[8,14],[10,12],[12,14],[14,12],[16,14],[18,12],[20,13],[24,13]].map(([x,y])=>`${x/24*100}% ${(y+1)/30*100}%`);
+  const top=full.cloneNode();top.getContext('2d').drawImage(full,0,0);top.style.clipPath=`polygon(0 0,100% 0,${zz.slice().reverse().join(',')})`;
+  full.style.clipPath=`polygon(${zz.join(',')},100% 100%,0 100%)`;eggI.innerHTML='';eggI.style.transform='';const sh=document.createElement('div');sh.className='hx-shell';sh.append(full,top);eggI.appendChild(sh);
+  top.animate([{transform:'translate(0,0) rotate(0)'},{transform:'translate(-70px,-190px) rotate(-40deg)',offset:.45,easing:'ease-in'},{transform:'translate(-130px,120px) rotate(-110deg)',opacity:0}],{duration:900,fill:'forwards'});
+  full.animate([{transform:'translate(0,0) rotate(0)'},{transform:'translate(30px,40px) rotate(18deg) scaleY(.9)',opacity:0}],{duration:600,easing:'ease-in',fill:'forwards'});
+  shell(cam,e.r,EP,ti>=3?22:14);
+  leak.animate([{opacity:1,transform:'translate(-50%,-50%) scale(1.4)'},{opacity:0,transform:'translate(-50%,-50%) scale(2.4)'}],{duration:700,easing:'ease-out',fill:'forwards'});
+  // 衝撃波の輪
+  for(let i=0;i<(ti>=3?3:ti>=1?2:1);i++)ring(cam,i?P[i%3]:'#ffffff',i*110,ti>=3?560:420);
+  // 光の柱（エピック以上）
+  if(ti>=2)pillar.animate([{opacity:0,transform:'translateX(-50%) scaleX(.1)'},{opacity:1,transform:'translateX(-50%) scaleX(1.3)',offset:.15},{opacity:.6,transform:'translateX(-50%) scaleX(1)',offset:.5},{opacity:0,transform:'translateX(-50%) scaleX(.2)'}],{duration:1100,easing:'ease-out'});
+  // 光の筋はレア度の色に
+  r.style.setProperty('--a',P[0]);r.style.setProperty('--b',P[1]);rays.getAnimations().forEach(a=>a.cancel());bloom.getAnimations().forEach(a=>a.cancel());
+  bloom.animate([{opacity:1,transform:'translate(-50%,-50%) scale(1.6)'},{opacity:.45+ti*.08,transform:'translate(-50%,-50%) scale(1)'}],{duration:800,easing:SM,fill:'forwards'});
+  bloom.animate([{scale:1},{scale:1.08}],{duration:900,delay:800,direction:'alternate',iterations:Infinity,easing:'ease-in-out',composite:'add'});
+  if(ti>=2){rays.animate([{opacity:0,scale:.3},{opacity:.95,scale:1.15}],{duration:500,easing:SM,fill:'forwards'});rays.animate([{rotate:'0deg'},{rotate:'360deg'}],{duration:ti>=4?9000:14000,iterations:Infinity})}
+  if(rk==='Mythic')rays.animate([{filter:'hue-rotate(0)'},{filter:'hue-rotate(360deg)'}],{duration:2000,iterations:Infinity});
+  eggW.getAnimations().forEach(a=>a.cancel());shadow.getAnimations().forEach(a=>a.cancel());shadow.style.opacity=1;
+  // モンスター：殻から飛び出して、着地でつぶれて、ふわふわ
+  const mon=$q('.hx-mon'),sz=Math.max(150,Math.min(230,MONP[res.id]?MONP[res.id].w*3:180)),mw=document.createElement('div');mw.className='hx-mw';const mc=cvs(monSprite(res.id,res.shiny),sz);mw.appendChild(mc);mon.appendChild(mw);
+  mw.animate([{transform:'translateY(-40px) scale(.15)',filter:'brightness(4)'},{transform:'translateY(-70px) scale(1.05,1.1)',offset:.4,easing:IN,filter:'brightness(1.6)'},{transform:'translateY(0) scale(1)',offset:.7},{transform:'translateY(0) scale(1.2,.8)',offset:.8,easing:SM},{transform:'translateY(0) scale(.95,1.06)',offset:.9},{transform:'translateY(0) scale(1)',filter:'brightness(1)'}],{duration:900});
+  T(()=>{dust(cam,480,335,10,['#ffffff',P[1]]);camShake(5,180)},630);
+  T(()=>{mw.animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-8px) scale(.98,1.03)'}],{duration:900,direction:'alternate',iterations:Infinity,easing:'ease-in-out'});shadow.animate([{scale:1},{scale:.88}],{duration:900,direction:'alternate',iterations:Infinity,easing:'ease-in-out',composite:'add'})},900);
+  fxStars(cam,ti>=4?RBW:[P[0],P[1],P[2]],[4,8,14,22,30,40][ti],250,1100,260,170);
+  if(ti>=4){for(let i=0;i<20;i++){const d=document.createElement('i');d.className='ci-sh';const a=Math.random()*Math.PI*2,R_=200+Math.random()*260;d.style.cssText=`left:480px;top:240px;--k:${[...RBW,'#ff3a3a'][i%6]}`;cam.appendChild(d);d.animate([{transform:'translate(0,0) scale(1.2)',opacity:1},{transform:`translate(${Math.cos(a)*R_}px,${Math.sin(a)*R_*.7}px) rotate(${Math.random()*720}deg) scale(.4)`,opacity:0}],{duration:1000+Math.random()*400,easing:'cubic-bezier(.1,.8,.3,1)',fill:'forwards'}).onfinish=()=>d.remove()}}
+  // レア以上：光の粒がゆっくり立ちのぼり続ける
+  if(ti>=1){const it=setInterval(()=>{if(!r.isConnected)return clearInterval(it);mote(cam,ti>=4?RBW[Math.random()*5|0]:P[Math.random()*3|0])},ti>=3?90:200)}
+  if(ti>=3){const st=h(`<div class="ci-stamp hx-stamp">${rk==='Ultra'?'ULTRA RARE':rk==='Mythic'?'MYTHIC':'LEGEND'}</div>`);r.appendChild(st);st.animate([{transform:'rotate(-12deg) scale(5)',opacity:0,filter:'blur(4px)'},{transform:'rotate(-12deg) scale(.85)',opacity:1,offset:.55,filter:'blur(0)'},{transform:'rotate(-12deg) scale(1.05)',offset:.8},{transform:'rotate(-12deg) scale(1)',opacity:1}],{duration:420,delay:650,easing:SM,fill:'both'});T(()=>{camShake(rk==='Ultra'?14:8,320);ring(cam,'#ffffff',0,300)},880);
+   T(()=>st.animate([{filter:'brightness(1)'},{filter:'brightness(1.6)'},{filter:'brightness(1)'}],{duration:1400,iterations:Infinity}),1100)}
+  // 名前：レア度→一文字ずつ跳ねて出る→NEW!→OK
+  const info=$q('.hx-info'),nm_=MON[res.id].n;info.innerHTML=`<div class="hx-nm"><span class="chip" style="--c:${R.c}">${R.n}</span> ${res.shiny?'<span class="hx-sy">色違い！</span> ':''}<span class="hx-ch">${[...nm_].map(c=>`<i>${c}</i>`).join('')}</span>${isNew?' <span class="hx-new">NEW!</span>':''}</div><button class="btn">OK</button>`;
+  const d0=ti>=3?1000:550;info.style.opacity=1;const chip=info.querySelector('.chip');chip.animate([{transform:'translateX(-60px)',opacity:0},{transform:'translateX(0)',opacity:1}],{duration:300,delay:d0,easing:OUT,fill:'both'});
+  [...info.querySelectorAll('.hx-sy,.hx-ch i')].forEach((c,i)=>c.animate([{transform:'translateY(-22px) scale(.4)',opacity:0},{transform:'translateY(3px) scale(1.15)',opacity:1,offset:.6},{transform:'translateY(0) scale(1)',opacity:1}],{duration:320,delay:d0+120+i*45,easing:'ease-out',fill:'both'}));
+  const nw=info.querySelector('.hx-new'),dl=d0+180+(nm_.length+1)*45;if(nw){nw.animate([{transform:'scale(0) rotate(-20deg)',opacity:0},{transform:'scale(1.5) rotate(8deg)',opacity:1,offset:.6},{transform:'scale(1) rotate(0)',opacity:1}],{duration:380,delay:dl,easing:'ease-out',fill:'both'});nw.animate([{transform:'scale(1)'},{transform:'scale(1.12)'}],{duration:500,delay:dl+400,direction:'alternate',iterations:Infinity,composite:'add'})}
+  const ok=info.querySelector('.btn');ok.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],{duration:300,delay:dl+200,easing:SM,fill:'both'});
+  ok.onclick=ev=>{ev.stopPropagation();r.animate([{opacity:1},{opacity:0}],{duration:220}).onfinish=()=>{r.remove();done&&done()}}};
+ T(()=>{if(rk==='Ultra'){// ウルトラ：真っ暗→稲妻の中に赤く縁取られたシルエットが脈打つ→割れる
+   const bl=document.createElement('div');bl.className='ci-black';r.insertBefore(bl,cam);[eggW,leak,rays,bloom,shadow].forEach(x=>x.style.visibility='hidden');
+   const sz=Math.max(150,Math.min(230,MONP[res.id]?MONP[res.id].w*3:180)),sil=cvs(monSprite(res.id,res.shiny),sz);sil.className='hx-sil';$q('.hx-mon').appendChild(sil);
+   sil.animate([{opacity:0,scale:.9},{opacity:1,scale:1,offset:.3},{scale:1.04,offset:.6},{scale:1,opacity:1}],{duration:1000,easing:'ease-in-out',fill:'forwards'});
+   for(let k=0;k<7;k++){const z=document.createElement('div');z.className='ci-bolt';const x0=80+Math.random()*800;let pts=`${x0},0`,x=x0;for(let y=40;y<=560;y+=40){x+=(Math.random()-.5)*90;pts+=` ${Math.round(x)},${y}`}z.innerHTML=`<svg width="960" height="540"><polyline points="${pts}" fill="none" stroke="${k%2?'#ff3a3a':'#ffd84a'}" stroke-width="${6+k%3*2}"/><polyline points="${pts}" fill="none" stroke="#fff" stroke-width="2"/></svg>`;r.insertBefore(z,cam.nextSibling);z.animate([{opacity:0},{opacity:1,offset:.1},{opacity:.2,offset:.3},{opacity:1,offset:.45},{opacity:0}],{duration:420,delay:k*140,fill:'both'}).onfinish=()=>z.remove();T(()=>{camShake(7,140);wh.animate([{opacity:.25},{opacity:0}],{duration:120})},k*140)}
+   T(()=>{sil.remove();bl.remove();[eggW,leak,rays,bloom,shadow].forEach(x=>x.style.visibility='');burst()},1050)}
+  else burst()},pre)}
+// 星のきらめき
+function fxStars(r,cols,n,delay,spread,w,hh){for(let i=0;i<n;i++){const d=document.createElement('i');d.className='ci-sp';d.style.cssText=`left:${480+(Math.random()*2-1)*w}px;top:${240+(Math.random()*2-1)*hh}px;--k:${cols[i%cols.length]};--s:${8+Math.floor(Math.random()*5)*2}px`;r.appendChild(d);
+ d.animate([{transform:'scale(0) rotate(0)',opacity:0},{transform:'scale(1.4) rotate(60deg)',opacity:1,offset:.4},{transform:'scale(0) rotate(120deg)',opacity:0}],{duration:560,delay:delay+Math.random()*spread,easing:'ease-out',fill:'both'}).onfinish=()=>d.remove()}}
+// 土ぼこり・かけらの粒（放物線を描いて落ちる）
+function dust(p,x,y,n,cols){for(let i=0;i<n;i++){const d=document.createElement('i');d.className='hx-px';const s=4+(Math.random()*3|0)*2;d.style.cssText=`left:${x}px;top:${y}px;width:${s}px;height:${s}px;background:${cols[i%cols.length]}`;p.appendChild(d);const vx=(Math.random()*2-1)*90,vy=-40-Math.random()*80;
+ d.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${vx*.6}px,${vy}px)`,opacity:1,offset:.45},{transform:`translate(${vx}px,${vy*.3+30}px)`,opacity:0}],{duration:500+Math.random()*300,easing:'ease-out',fill:'forwards'}).onfinish=()=>d.remove()}}
+// たまごの殻のかけら（くるくる回って重力で落ちる）
+function shell(p,r,EP,n){const cs=r==='rainbow'?['#ff6a5a','#ffe04a','#7ae06a','#5ac8ff','#ffffff']:[EGG[r].c,EGG[r].hl,EP[1]];for(let i=0;i<n;i++){const d=document.createElement('i');d.className='hx-px hx-chip';const s=8+(Math.random()*3|0)*4;d.style.cssText=`left:480px;top:230px;width:${s}px;height:${s*.8}px;background:${cs[i%cs.length]}`;p.appendChild(d);
+ const a=-Math.PI*Math.random(),sp=150+Math.random()*220,vx=Math.cos(a)*sp,vy=Math.sin(a)*sp,rot=(Math.random()*2-1)*720;
+ d.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${vx*.5}px,${vy*.75}px) rotate(${rot*.4}deg)`,offset:.3},{transform:`translate(${vx*.85}px,${vy*.5+120}px) rotate(${rot*.8}deg)`,offset:.7},{transform:`translate(${vx}px,${vy*.2+260}px) rotate(${rot}deg)`,opacity:0}],{duration:1100+Math.random()*400,easing:'linear',fill:'forwards'}).onfinish=()=>d.remove()}}
+// 衝撃波の輪
+function ring(p,c,delay,size){const d=document.createElement('i');d.className='hx-ring';d.style.setProperty('--k',c);p.appendChild(d);d.animate([{width:'20px',height:'14px',opacity:1,borderWidth:'14px'},{width:size+'px',height:size*.62+'px',opacity:0,borderWidth:'2px'}],{duration:650,delay,easing:'cubic-bezier(.1,.7,.3,1)',fill:'both'}).onfinish=()=>d.remove()}
+// 外側から、たまごへ吸い込まれる光の粒
+function suck(p,c){const d=document.createElement('i');d.className='hx-mote';const a=Math.random()*Math.PI*2,R_=220+Math.random()*120;d.style.cssText=`left:480px;top:240px;--k:${c}`;p.appendChild(d);
+ d.animate([{transform:`translate(${Math.cos(a)*R_}px,${Math.sin(a)*R_*.7}px) scale(.6)`,opacity:0},{opacity:1,offset:.3},{transform:`translate(${Math.cos(a+.8)*R_*.35}px,${Math.sin(a+.8)*R_*.25}px) scale(1)`,offset:.75},{transform:'translate(0,0) scale(.3)',opacity:0}],{duration:800,easing:'ease-in',fill:'forwards'}).onfinish=()=>d.remove()}
+// 立ちのぼる光の粒
+function mote(p,c){const d=document.createElement('i');d.className='hx-mote';const x=480+(Math.random()*2-1)*300;d.style.cssText=`left:${x}px;top:${360+Math.random()*80}px;--k:${c}`;p.appendChild(d);const dx=(Math.random()*2-1)*40;
+ d.animate([{transform:'translate(0,0) scale(.5)',opacity:0},{opacity:1,offset:.2},{transform:`translate(${dx}px,-${200+Math.random()*160}px) scale(1)`,opacity:0}],{duration:1800+Math.random()*1200,easing:'ease-out',fill:'forwards'}).onfinish=()=>d.remove()}
 function hatch(e){if(S.mons.length>=S.up.box){toast('モンスターボックスがいっぱいです');return}const res=hatchRoll(e);S.eggs=S.eggs.filter(x=>x!==e);startEggs();const m={...nm(res.id,1),shiny:res.shiny};S.mons.push(m);const isNew=!S.dex[res.id];S.dex[res.id]=1;
  closeModal();hatchShow(e,res,isNew,()=>openEggs())}
 function openEggs(){const b=openModal('たまご（孵化器 '+S.up.inc+'台）',820,520);const draw=()=>{if(!b.isConnected)return;b.innerHTML='';
  const inc=S.eggs.filter(e=>e.s),wait=S.eggs.filter(e=>!e.s);
  b.appendChild(h('<div class="sec">孵化器（時間がたつと、何が生まれるかはお楽しみ）</div>'));const g=h(`<div class="grid" style="grid-template-columns:repeat(${Math.max(3,S.up.inc)},1fr)"></div>`);
  for(let i=0;i<S.up.inc;i++){const e=inc[i];if(!e){g.appendChild(h('<div class="cell" style="cursor:default;opacity:.5;min-height:150px;display:grid;place-items:center">空き</div>'));continue}
-  const L=eggLeft(e),c=h(`<div class="cell" style="cursor:default"><div style="font-size:14px">${EGG[e.r].n}</div><div class="small">${EL[e.el].n}属性</div><div class="ed"></div></div>`);c.insertBefore(cvs(eggSprite(e.r,e.el,L<=0?1:0),56),c.children[2]);
+  const L=eggLeft(e),c=h(`<div class="cell" style="cursor:default"><div style="font-size:14px">${EGG[e.r].n}</div><div class="small">${EL[e.el].n}属性</div><div class="ed"></div></div>`);c.insertBefore(cvs(eggSprite(e.r,e.el,L<=0?3:0),56),c.children[2]);
   const ed=c.querySelector('.ed');if(L<=0){const bt=h('<button class="btn" style="margin-top:4px">孵す！</button>');bt.onclick=()=>hatch(e);ed.appendChild(bt)}else{const gem=Math.max(1,Math.ceil(L/600));ed.innerHTML=`<div class="price" style="font-size:16px">あと ${fmtT(L)}</div><div class="bar" style="width:auto;margin:4px 6px"><i style="width:${(1-L/EGG[e.r].t)*100}%"></i></div>`;const bt=h(`<button class="btn sub" style="font-size:13px;padding:2px 10px">ジェム${gem}個ですぐ孵す</button>`);bt.onclick=()=>{if(S.gems<gem){toast('ジェムが足りません');return}S.gems-=gem;e.s=Date.now()-EGG[e.r].t*1000;hud();draw()};ed.appendChild(bt)}
   g.appendChild(c)}
  b.appendChild(g);b.appendChild(h(`<div class="sec" style="margin-top:10px">待っているたまご（${wait.length}個。持てるのは孵化器の分も合わせて${EGG_MAX}個まで）— 孵化器が空くと順に入ります</div>`));
