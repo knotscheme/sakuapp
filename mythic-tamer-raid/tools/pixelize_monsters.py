@@ -17,6 +17,7 @@ im = np.array(Image.open(src).convert('RGB')).astype(int)
 H, W, _ = im.shape
 corner = np.median(np.concatenate([im[:8, :8].reshape(-1, 3), im[:8, -8:].reshape(-1, 3), im[-8:, :8].reshape(-1, 3), im[-8:, -8:].reshape(-1, 3)]), 0)
 bgdist = np.abs(im - corner).sum(2)
+CHROMA = corner.max() - corner.min() > 100  # マゼンタ・緑などの色背景（白背景ではない）
 fg = bgdist > 45
 lab, n = ndimage.label(ndimage.binary_closing(fg, iterations=1))
 objs = ndimage.find_objects(lab)
@@ -53,7 +54,7 @@ for m in masks:
         gm = gh[gs] == gi + 1
         area = gm.sum()
         cy = gs[0].start + np.where(gm)[0].mean()
-        if not whiteish and cy < top_lim and 120 < area < 6000 and (bgdist[gs][gm] < 30).mean() > .85:
+        if (CHROMA and (bgdist[gs][gm] < 90).mean() > .6) or (not whiteish and cy < top_lim and 120 < area < 6000 and (bgdist[gs][gm] < 30).mean() > .85):
             body[gs] &= ~gm
     rest = m & ~body
     # 飾りの中の小さな穴（ハイライト等）だけは埋める
@@ -82,9 +83,20 @@ for k, (mid, m, b) in enumerate(zip(ids, masks, boxes)):
             if mm.size == 0 or mm.mean() < .45:
                 continue
             c = im[ya:yb, xa:xb][mm]
+            if CHROMA:  # 背景色に近い画素（にじみ）は使わない
+                keep = np.abs(c - corner).sum(1) > 110
+                if keep.mean() < .4:
+                    continue
+                c = c[keep]
             if mm.mean() < .8:  # 縁は暗い側を採って輪郭線を残す
-                c = c[L[ya:yb, xa:xb][mm].argsort()[: max(1, len(c) // 3)]]
-            patch[yy, xx, :3] = np.median(c, 0)
+                c = c[c.sum(1).argsort()[: max(1, len(c) // 3)]]
+            col = np.median(c, 0)
+            if CHROMA and mm.mean() < .8:  # 縁に混ざった背景色を抜く（マゼンタ背景なら赤と青を緑に寄せる）
+                lo = col.min()
+                for ch in range(3):
+                    if corner[ch] > 128 and col[ch] > lo + 25:
+                        col[ch] = lo + (col[ch] - lo) * .35
+            patch[yy, xx, :3] = col
             patch[yy, xx, 3] = 255
     canvas = np.zeros((64, 64, 4), np.uint8)
     ox, oy = 32 - pw // 2, 60 - ph
