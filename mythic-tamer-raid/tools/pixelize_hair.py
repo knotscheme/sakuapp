@@ -103,6 +103,8 @@ for n, ((px_, py_), cx, top, capw) in HAIR.items():
     canvas = place(patch, ox, oy)
     report[n] = {'scale': round(scale, 2), 'x': ox, 'y': oy}
     Image.fromarray(canvas).save(f'{out}/hair_{n:02d}.png')  # エディタ用（調整前）
+    orig_canvas = canvas.copy()
+    A, S_, D_ = (ADJ or {}).get('anchor', [0, 0]), 1, (0, 0)
     # 調整を反映：基準点 R（頭の中心・てっぺん）を エディタと同じ式 A+(R-A)*s+d で動かし、縮小率を s 分の1 にして描き直す
     a = next((o for o in (ADJ or {}).get('hair', []) if o['id'] == n), None)
     if a and (a['x'] or a['y'] or a['s'] != 1):
@@ -113,5 +115,19 @@ for n, ((px_, py_), cx, top, capw) in HAIR.items():
         patch, ph, pw = render(m, x0, y0, h, w, sc2)
         canvas = place(patch, round(nx - (pw - 1 - (cx - x0) / sc2)), round(ny - (top - y0) / sc2))
         report[n]['adjusted'] = a
+        S_, D_ = a['s'], (a['x'], a['y'])
+    # エディタでの描き込み：調整前の画像との差分の画素だけを、調整後の位置・大きさへ写して重ねる
+    ep = (ADJ or {}).get('edits', {}).get(f'hair_{n:02d}')
+    if ep:
+        ed = np.array(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', ep)).convert('RGBA'))
+        diff = (ed[..., 3] != orig_canvas[..., 3]) | ((ed[..., 3] > 0) & (np.abs(ed[..., :3].astype(int) - orig_canvas[..., :3]).sum(2) > 0))
+        for y, x in zip(*np.where(diff)):
+            x0_, x1_ = A[0] + (x - A[0]) * S_ + D_[0], A[0] + (x + 1 - A[0]) * S_ + D_[0]
+            y0_, y1_ = A[1] + (y - A[1]) * S_ + D_[1], A[1] + (y + 1 - A[1]) * S_ + D_[1]
+            for yy in range(int(np.floor(y0_ + .5)), max(int(np.floor(y0_ + .5)) + 1, int(np.floor(y1_ + .5)))):
+                for xx in range(int(np.floor(x0_ + .5)), max(int(np.floor(x0_ + .5)) + 1, int(np.floor(x1_ + .5)))):
+                    if 0 <= yy < 128 and 0 <= xx < 128:
+                        canvas[yy, xx] = ed[y, x]
+        report[n]['edits'] = int(diff.sum())
     Image.fromarray(canvas).save(f'{out}/final/hair_{n:02d}.png')
 print(report)
