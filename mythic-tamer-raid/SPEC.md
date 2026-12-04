@@ -1106,4 +1106,5 @@ isolated on solid flat magenta background #FF00FF, no ground shadow, no text
 - **聖夜の雪原のBGM（Roblox）**：`Config/Audio` の `xmas`（「Jingle Bells (Epic Reimagining)」ほか）と `xmasBoss`（「Christmas Tyranny (Epic Film Score)」ほか）。どちらも Creator Store の公開曲（DistrokidOfficial）。読めなければ次の候補、最後はふつうの曲。
 - **宝箱は人ごと（Roblox）**：宝箱は一人ずつ開けられる（`c.by[userId]`）。中身（コイン・餌）は開けた人だけのもの（コインは `a.bc`）。開いた宝箱は、開けた人の画面で3秒後に消える。開いた箱は `me.cs`（人ごと）で送る。拾ったアイコンは本人にだけ出す（`loot` の userId をマイナスにする）。餌のアイコンは右下の餌の欄へ吸いこまれる。
 - **プレゼントも人ごと（Roblox）**：降ってきたプレゼントは一人ずつ拾える（`g.by[userId]`、中身はそれぞれ抽選）。拾った人の画面からだけ消える（`me.gf`＝まだ拾っていないもの）。全員が拾うか25秒で消える。
+- **クリスマスの街（Roblox・2026-12-04〜）**：街の絵（`rbx/assets/town.png`）をクリスマス版にした。地面は雪、まわりの木はクリスマスツリー、茂み→雪だるま、花→プレゼント、背の高い草はなし、建物の屋根に雪（`tools/export_town_xmas.js`）。**ふだんの街は `assets/town_normal.png` に保管**。もとにもどすときは `python3 -I tools/town_theme.py normal` → `rbx_pack.py` → `rbx_upload.py Town` → `rbx_pack.py` を2回 → ビルド・公開。
 - **敵の攻撃（Roblox）**：ザコ敵は42px（前は30）まで近づけば攻撃する（集まって届かないまま立ち止まらないように）。攻撃のとき、相手の方へ前に出る動き（lunge）をする。
