@@ -989,3 +989,4 @@ isolated on solid flat magenta background #FF00FF, no ground shadow, no text
 - **BGM のくり返し（Roblox）**：`Looped` に加え、曲が終わって止まったら（`Ended`）すぐ最初から再生。さらに1秒ごとに見張り、止まっていたら再生し直す。
 - **戦闘 BGM の変更（Roblox）**：ダンジョン＝APM「Heroic Battle」（1837222909。読めなければ Heroic Battle 2 → Medieval Fantasy Cartoon Action → Epic Battle Simulator）。ボス＝APM「Epic Battle Simulator」（1837301451）。APM 公式の曲なのでだれでも使える。
 - **ストアのアイコン（作り直し）**：`rbx/thumbs/0_icon.png`（`tools/poster/icon2.html`）。ロゴなしで1つの絵だけ：虹色の神話のたまごが割れて、ドラゴンが顔を出す（＝たまごから神話のモンスターを生み育てる、がこのゲームの一番の売り）。光の筋とオレンジ〜紫の背景。
+- **アイコン（手持ちの素材版・採用）**：`rbx/thumbs/0_icon.png`（`tools/poster/icon3.html`）。ビーストテイマー（立ち絵）の後ろに、従えた神話のドラゴン＝バハムートのイラスト（`assets/raw/boss_bahamut.jpg` の緑を抜いた `assets/class/bahamut_art.png`）。光る背景・ロゴなし。「神話のモンスターをテイムする」が一目で伝わる。たまご版は `0_icon_egg.png` に残す。
