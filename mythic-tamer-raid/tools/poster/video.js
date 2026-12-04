@@ -1,0 +1,21 @@
+const {chromium}=require('playwright');const S=process.argv[2];
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1920,height:1080},recordVideo:{dir:S+'/vid',size:{width:1920,height:1080}}});
+const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));const T0=Date.now();const M=[];const mark=n=>M.push([n,(Date.now()-T0)/1000]);
+await p.addInitScript(()=>{document.addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='#rbx,.note{display:none!important}html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:#000!important}#stage{position:fixed!important;left:0!important;top:0!important;margin:0!important;transform:scale(2)!important;transform-origin:0 0!important;border:0!important;box-shadow:none!important;border-radius:0!important}#cap{position:absolute;left:0;right:0;bottom:0;height:86px;background:linear-gradient(transparent,rgba(10,5,30,.9) 50%);z-index:99;pointer-events:none;transition:opacity .3s}#cap b{position:absolute;left:28px;bottom:18px;font:900 34px sans-serif;color:#fff;-webkit-text-stroke:2px #3a1a6a;paint-order:stroke;text-shadow:0 0 10px #c79bff}#end{position:absolute;inset:0;z-index:200;background:#000 url(keyart.png) center/cover;opacity:0;transition:opacity .6s}';document.head.appendChild(st)})});
+await p.goto('file://'+S+'/t/vid.html');mark('start');
+const st=await p.$('#stage');console.log(await st.boundingBox());
+await p.waitForTimeout(3400);mark('loaded');
+const cap=async t=>p.evaluate(t=>{let c=document.getElementById('cap');if(!c){c=document.createElement('div');c.id='cap';document.getElementById('stage').appendChild(c)}c.innerHTML=t?'<b>'+t+'</b>':'';c.style.opacity=t?1:0},t);
+const E=s=>p.evaluate(s=>window.__E(s),s);
+await E("closeModal()");
+await E("hero.x=560;hero.y=360;hero.tx=560;hero.ty=360;setCam(260,150)");mark('town');await cap('Build your village & raise mythic pets');
+await p.waitForTimeout(500);await E("hero.tx=760;hero.ty=330");await p.waitForTimeout(2000);await E("hero.tx=660;hero.ty=420");await p.waitForTimeout(2000);
+await E("openClassShop()");mark('class');await cap('7 hero classes with unique powers');
+for(const i of [1,2,4,0]){await p.waitForTimeout(800);const r=(await p.$$('.fcr'))[i];if(r)await r.click()}
+await p.waitForTimeout(800);
+await E("closeModal();openCloth()");mark('cloth');await cap('Dress up your tamer');await p.waitForTimeout(2800);
+await E("closeModal();RS.max=4;room=[{you:1,name:'あなた',cfg:S.av,cls:S.cls},{name:'ガロ',cfg:botCfg(),cls:'Guardian'},{name:'ミナ',cfg:botCfg(),cls:'Summoner'},{name:'レン',cfg:botCfg(),cls:'Hunter'}];startBattle()");mark('battle');await cap('Co-op idle raids with friends');
+await p.waitForTimeout(9500);
+await cap('');await p.evaluate(()=>{const e=document.createElement('div');e.id='end';document.getElementById('stage').appendChild(e);requestAnimationFrame(()=>e.style.opacity=1)});mark('end');
+await p.waitForTimeout(3200);mark('stop');
+console.log(JSON.stringify(M),errs);const v=p.video();await ctx.close();console.log(await v.path());await b.close()})();
