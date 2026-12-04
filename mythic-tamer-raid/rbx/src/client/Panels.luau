@@ -1850,7 +1850,7 @@ end
 
 --------------------------------------------------------------------------------
 -- ダンジョン入口：左に行き先と公開ルーム、右に大きなボス・難易度・人数（ステージはなし：WAVE 1 からのエンドレス）
-local RS = { d = 1, diff = "Normal", max = 4 }
+local RS = { d = 1, diff = "Normal", max = 6 }
 local gateTab = "dun" -- ダンジョン入口の左のタブ（行き先／公開ルーム）
 function P.gate()
 	open("gate", "ダンジョン入口", 740, 340, function(body)
@@ -1987,12 +1987,12 @@ function P.room()
 		UI.chip(info, "エンドレス・10WAVEごとにボス", UI.C.dim, 6)
 		local g = UI.frame({ BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 26), Size = UDim2.new(1, 0, 1, -26 - 46), Parent = body })
 		local gl = Instance.new("UIGridLayout")
-		gl.CellPadding = UDim2.fromOffset(8, 0)
-		gl.CellSize = UDim2.new(0.25, -7, 1, 0)
+		gl.CellPadding = UDim2.fromOffset(6, 0)
+		gl.CellSize = UDim2.new(1 / 6, -5, 1, 0) -- 6人まで並べる
 		gl.SortOrder = Enum.SortOrder.LayoutOrder
 		gl.Parent = g
 		local me, all = nil, true
-		for i = 1, 4 do
+		for i = 1, 6 do
 			local m = r.mem[i]
 			local c = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = if m then 0 else 1, LayoutOrder = i, Parent = g })
 			UI.corner(c, 10)
@@ -2004,19 +2004,22 @@ function P.room()
 				all = all and m.ready
 				UI.grad(c, if mine then UI.C.cardOn else UI.C.card, UI.C.card2)
 				UI.stroke(c, if mine then UI.C.on else UI.C.edge, if mine then 2 else 1, if mine then 0 else 0.55)
-				local a = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 112), Position = UDim2.fromOffset(0, 4), Parent = c })
+				local a = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 100), Position = UDim2.fromOffset(0, 4), Parent = c })
 				if m.av then
-					avLayers(a, m.av, 112)
+					avLayers(a, m.av, 100)
 				end
-				UI.text({ Text = m.n, TextSize = 13, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -8, 0, 16), Position = UDim2.fromOffset(4, 118), Parent = c })
+				UI.text({ Text = m.n, TextSize = 12, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -8, 0, 16), Position = UDim2.fromOffset(4, 106), Parent = c })
 				local C = G.CL[m.c or "BeastTamer"] or G.CL.BeastTamer
-				local cr = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 138), Parent = c })
+				-- 6人並ぶと幅がせまいので、職業とホストは2段に分ける
+				local cr = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 126), Parent = c })
 				UI.hlist(cr, 4, true)
 				UI.chip(cr, C.n, hex(C.c), 1)
 				if m.host then
-					UI.chip(cr, "ホスト", UI.C.eq, 2)
+					local hr = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 146), Parent = c })
+					UI.hlist(hr, 4, true)
+					UI.chip(hr, "ホスト", UI.C.eq, 1)
 				end
-				local tag = UI.text({ Text = if m.ready then "準備OK" else "準備中", TextSize = 12, TextColor3 = if m.ready then Color3.fromRGB(20, 60, 20) else Color3.fromRGB(60, 56, 80), BackgroundTransparency = 0, BackgroundColor3 = if m.ready then Color3.fromRGB(122, 224, 106) else Color3.fromRGB(200, 196, 214), Size = UDim2.new(1, -24, 0, 22), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), Parent = c })
+				local tag = UI.text({ Text = if m.ready then "準備OK" else "準備中", TextSize = 12, TextColor3 = if m.ready then Color3.fromRGB(20, 60, 20) else Color3.fromRGB(60, 56, 80), BackgroundTransparency = 0, BackgroundColor3 = if m.ready then Color3.fromRGB(122, 224, 106) else Color3.fromRGB(200, 196, 214), Size = UDim2.new(1, -12, 0, 22), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), Parent = c })
 				UI.noStroke(tag)
 				UI.corner(tag, 11)
 			else
