@@ -1111,4 +1111,5 @@ isolated on solid flat magenta background #FF00FF, no ground shadow, no text
 - **クリスマスのストア画像**：アイコン `rbx/thumbs/0_icon_xmas.png`（`tools/poster/icon_xmas.html`）、サムネイル `1_keyart_xmas.png`（`thumb_xmas.html`）・`2_town_xmas.png`（`thumb_xmas_town.html`）。`node tools/poster/render_any.js ページ 出力 幅 高さ` で PNG に。ふだんの画像（`0_icon.png` など）はそのまま残してある。
 - **クリスマスのドット絵アイコン**：`rbx/thumbs/0_icon_xmas_pixel.png`（`tools/icon_pixel_xmas.py`）。ふだんのドット絵アイコン（`0_icon.png`）と同じ作りで、メイド服・金のツインテールのアバター（`assets/class/icon_avatar_xmas.png`）と左向きの聖夜竜ノエル（`icon_noel_xmas.png`）、雪の夜。大きさの比はゲームと同じ（アバター96px：ノエル128px＝3:4）。
 - **クリスマスのロード画面**：ロード画面のポスターを `assets/class/poster_xmas.png`（`tools/poster/thumb_xmas.html?poster=1`：雪の夜・7クラス・クリスマスのモンスター。ロゴはロード画面がのせる）に。ふだんのものは `poster_normal.png`。`tools/season.py` で街といっしょに切りかわる（アップロードは LoadingPoster）。
+- **ロングストレートの耳（Roblox）**：髪型「ロングストレート」（h4）の絵に耳が描きこまれていて、髪色を変えると耳まで髪の色（白など）になっていた。`rbx/assets/av/hair_h4_*.png` の耳の部分（x42〜44・y56〜66 の髪色でない画素）を透明にし、下の頭の耳が見えるようにした。
 - **敵の攻撃（Roblox）**：ザコ敵は42px（前は30）まで近づけば攻撃する（集まって届かないまま立ち止まらないように）。攻撃のとき、相手の方へ前に出る動き（lunge）をする。
