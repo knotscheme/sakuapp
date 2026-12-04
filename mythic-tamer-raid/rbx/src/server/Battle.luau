@@ -857,17 +857,16 @@ function Battle:stepOne(dt: number)
 				self:fx("txt", x, y - 60, "プレゼントが降ってきた！")
 			end
 		end
+		-- プレゼントは人ごと：一人ずつ拾える（拾った人の画面からだけ消える）。全員が拾うか、時間切れで消える
 		for i = #self.gifts, 1, -1 do
 			local g = self.gifts[i]
 			g.life -= dt
-			local got = nil
-			for _, a in self.order do
-				if a.hp > 0 and hyp(g.x - a.x, g.y - a.y - 10) < 40 then
-					got = a
-					break
+			g.by = g.by or {}
+			for _, got in self.order do
+				if got.hp <= 0 or g.by[got.plr.UserId] or hyp(g.x - got.x, g.y - got.y - 10) >= 40 then
+					continue
 				end
-			end
-			if got then
+				g.by[got.plr.UserId] = true
 				local k = rng:NextInteger(1, 3)
 				local icon, msg
 				if k == 1 then
@@ -881,10 +880,15 @@ function Battle:stepOne(dt: number)
 					icon, msg = "Icon/ticket_xmas", "+1"
 				end
 				-- 出てきたアイテムのアイコン（拾った本人の画面では、ドロップ表示へ吸いこまれる）
-				self:fx("loot", g.x, g.y - 20, icon, msg, got.plr.UserId)
-				self:fx("kill", g.x, g.y, 0, "Light")
-				table.remove(self.gifts, i)
-			elseif g.life <= 0 then
+				self:fx("loot", g.x, g.y - 20, icon, msg, -got.plr.UserId)
+			end
+			local all = true
+			for _, a in self.order do
+				if not g.by[a.plr.UserId] then
+					all = false
+				end
+			end
+			if all or g.life <= 0 then
 				table.remove(self.gifts, i)
 			end
 		end
@@ -1126,10 +1130,6 @@ function Battle:snapshot()
 	for _, e in self.en do
 		table.insert(en, { id = e.id, k = e.k, x = math.floor(e.x), y = math.floor(e.y), hp = math.floor(e.hp), mh = math.floor(e.mhp), f = e.f, boss = e.boss, s = e.shiny, ch = e.charge > 0 or nil, br = e.brk > 0 or nil })
 	end
-	local gf = {}
-	for _, g in self.gifts do
-		table.insert(gf, { g.id, math.floor(g.x), math.floor(g.y) })
-	end
 	return {
 		scene = "battle",
 		did = self.d.id,
@@ -1143,7 +1143,6 @@ function Battle:snapshot()
 		mo = mo,
 		en = en,
 		fx = self.fxl,
-		gf = if #gf > 0 then gf else nil,
 		fev = math.floor(self.fever),
 		fevT = if self.feverT > 0 then math.ceil(self.feverT) else nil,
 		sh = self.shieldT > 0 or nil,
@@ -1169,6 +1168,14 @@ function Battle.step(dt: number)
 					cs[i] = if c.by and c.by[a.plr.UserId] then "1" else "0"
 				end
 				me.cs = table.concat(cs)
+				-- gf：この人がまだ拾っていないプレゼント
+				local gf = {}
+				for _, g in b.gifts do
+					if not (g.by and g.by[a.plr.UserId]) then
+						table.insert(gf, { g.id, math.floor(g.x), math.floor(g.y) })
+					end
+				end
+				me.gf = if #gf > 0 then gf else nil
 				local s2 = table.clone(st)
 				s2.me = me
 				if a.baitsChanged then

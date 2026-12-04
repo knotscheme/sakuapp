@@ -1904,7 +1904,7 @@ R.State.OnClientEvent:Connect(function(st)
 		end
 		-- クリスマス：降ってくるプレゼント
 		local alive = {}
-		for _, g in st.gf or {} do
+		for _, g in (st.me and st.me.gf) or {} do
 			local id = g[1]
 			alive[id] = true
 			if not giftImgs[id] then
