@@ -1022,7 +1022,7 @@ isolated on solid flat magenta background #FF00FF, no ground shadow, no text
 
 - **呼び名**：ジェム → **ダイヤ**（中身は同じ `gems`）。
 - **アップデートのお知らせ**：`Config/Shop.luau` の `VERSION` と `NOTES`。新しいバージョンで初めて入ったとき、ほかの窓が閉じてから1回出す（`seenVer` に保存）。新しいバージョンを出したら VERSION を上げて NOTES を書きかえる。
-- **ダイヤショップ**：ダイヤの札の「＋」から開く。Roblox の「開発者製品」で売る（`Shop.GEM_PACKS` の id に製品番号を入れる。0 のあいだは「準備中」）。購入はサーバーの `ProcessReceipt` で受け取り、同じ購入を2回数えないよう `receipts`（新しい50件）を保存。
+- **ダイヤショップ**：ダイヤの札の「＋」から開く。Roblox の「開発者製品」で売る（`Shop.GEM_PACKS` の id に製品番号を入れる。0 のあいだは「準備中」。6つとも登録済み：3739499222〜3739500652、アイコンは store_icons/）。購入はサーバーの `ProcessReceipt` で受け取り、同じ購入を2回数えないよう `receipts`（新しい50件）を保存。
 
 | パック | ダイヤ（ボーナス） | 値段 |
 |---|---|---|

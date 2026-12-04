@@ -11,12 +11,12 @@ return {
 	},
 	-- ダイヤのパック：id＝Creator Hub で作った「開発者製品」の番号（0 のあいだは「準備中」）、rb＝その値段（Robux・表示用）
 	GEM_PACKS = {
-		{ id = 0, gems = 100, bonus = 0, rb = 25 },
-		{ id = 0, gems = 500, bonus = 50, rb = 120 },
-		{ id = 0, gems = 1000, bonus = 200, rb = 240 },
-		{ id = 0, gems = 2000, bonus = 500, rb = 480 },
-		{ id = 0, gems = 5000, bonus = 1500, rb = 1150 },
-		{ id = 0, gems = 10000, bonus = 4000, rb = 2300, best = true },
+		{ id = 3739499222, gems = 100, bonus = 0, rb = 25 },
+		{ id = 3739499595, gems = 500, bonus = 50, rb = 120 },
+		{ id = 3739499742, gems = 1000, bonus = 200, rb = 240 },
+		{ id = 3739500051, gems = 2000, bonus = 500, rb = 480 },
+		{ id = 3739500451, gems = 5000, bonus = 1500, rb = 1150 },
+		{ id = 3739500652, gems = 10000, bonus = 4000, rb = 2300, best = true },
 	},
 	-- ミッドナイトガチャ（クリスマス限定）。p＝確率（%）。10回はミシック以上が1体確定。最後の3体はシークレット
 	GACHA = {
