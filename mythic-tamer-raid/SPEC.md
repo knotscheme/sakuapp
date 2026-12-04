@@ -1064,3 +1064,5 @@ isolated on solid flat magenta background #FF00FF, no ground shadow, no text
   - そのあと `python3 -I tools/embed_map.py`、Roblox は pack → Mon・Icon・GachaBg をアップロード → pack。
 
 - ボス5体の絵を描き直し（assets/raw/boss_sheet2.jpg を1体ずつ切り出して128×128のドット絵に。各ボスが枠いっぱいの大きさ）。
+
+- **Robloxへの公開（直接）**：ユニバース 10780729563 ／プレイス 122812667755614。`curl -X POST -H "x-api-key: …" -H "Content-Type: application/octet-stream" --data-binary @rbx/MythicTamerRaid.rbxl "https://apis.roblox.com/universes/v1/10780729563/places/122812667755614/versions?versionType=Published"`（キーに universe-places:write が必要）。Studio を使わずに公開できる。
