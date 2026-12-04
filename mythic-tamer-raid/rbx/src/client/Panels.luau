@@ -973,8 +973,9 @@ function P.classShop()
 		-- 背景の絵（大広間）を窓いっぱいに
 		if Sprite.content("ClassBg/bg") then
 			local bgi = Sprite.new("ClassBg/bg")
-			bgi.Size = UDim2.new(1, 24, 1, 58)
-			bgi.Position = UDim2.fromOffset(-12, -47)
+			-- 見出し（タイトル・お金・✕）の上にかぶらないよう、本文の範囲だけ
+			bgi.Size = UDim2.new(1, 24, 1, 11)
+			bgi.Position = UDim2.fromOffset(-12, 0)
 			bgi.ScaleType = Enum.ScaleType.Crop
 			bgi.ResampleMode = Enum.ResamplerMode.Default
 			bgi.ImageTransparency = 0.15
