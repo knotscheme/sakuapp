@@ -899,7 +899,7 @@ local function classReveal(res)
 	UI.pad(box, 18, 16)
 	local l = UI.vlist(box, 10)
 	l.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	UI.text({ Text = "心の召喚", TextSize = 16, Size = UDim2.new(1, 0, 0, 20), LayoutOrder = 1, Parent = box })
+	UI.text({ Text = "クラスロール", TextSize = 16, Size = UDim2.new(1, 0, 0, 20), LayoutOrder = 1, Parent = box })
 	local slot = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, 0, 0, 64), LayoutOrder = 2, Parent = box })
 	UI.corner(slot, 10)
 	local sg = UI.grad(slot, UI.C.card, UI.C.card2, 0)
@@ -964,7 +964,7 @@ end
 
 local CLROLL = 10
 function P.classShop()
-	open("classShop", "英雄の心", 2000, 2000, function(body)
+	open("classShop", "クラス", 2000, 2000, function(body)
 		local d = ctx.prof()
 		clsSel = clsSel or d.cls
 		-- 全画面：左＝一覧、真ん中＝大きなキャラ、右＝くわしく
@@ -1012,7 +1012,7 @@ function P.classShop()
 			avLayers(avf, avKey(d.av, d.weapon), av)
 		end
 		UI.text({ Text = cv.n .. "の心", TextSize = 22, TextColor3 = hex(cv.c):Lerp(Color3.new(1, 1, 1), 0.2), Size = UDim2.new(1, 0, 0, 28), AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Parent = Cn })
-		UI.lhd(L, "心の召喚：1回 ジェム" .. CLROLL .. "個。心を宿すと、その力（能力・秘術）が使える。持っている心はコインに変わる")
+		UI.lhd(L, "クラスロール：1回 ジェム" .. CLROLL .. "個。心を宿すと、その力（能力・秘術）が使える。持っている心はコインに変わる")
 		local sf = UI.scroll(L, UDim2.new(1, 0, 1, -20), UDim2.fromOffset(0, 20))
 		UI.vlist(sf, 6)
 		for i, k in ipairs(CL_ORDER) do
@@ -1078,8 +1078,8 @@ function P.classShop()
 				if cur then { text = "宿している", dis = true } elseif own then { text = "この心を宿す", kind = "sub", fn = function()
 					ctx.act("class", k)
 				end } else { text = "まだ持っていません", dis = true },
-				{ text = "心を召喚する", price = { "gem", CLROLL }, dis = (d.gems or 0) < CLROLL, fn = function()
-					ctx.confirm("心を召喚しますか？", "ジェム" .. CLROLL .. "個で、ランダムに1つの英雄の心を授かります。\nもう持っている心が出たらコインに変わります", "召喚", function()
+				{ text = "クラスロールを回す", price = { "gem", CLROLL }, dis = (d.gems or 0) < CLROLL, fn = function()
+					ctx.confirm("クラスロールを回しますか？", "ジェム" .. CLROLL .. "個で、ランダムに1つの英雄の心を授かります。\nもう持っている心が出たらコインに変わります", "回す", function()
 						local res = ctx.act("classRoll")
 						if res and res.ok then
 							classReveal(res)
@@ -1348,7 +1348,7 @@ function P.status()
 			title = "テイマー Lv." .. d.lv,
 			chips = { { v.n, hex(v.c) } },
 			kv = { { "リーダーの攻撃力", if #d.party > 0 then fmt(townLead(d)) else "—", UI.C.on }, { "魔導書", bk.n }, { "秘術", sp.n }, { "モンスター", #d.mons .. " / " .. d.up.box .. "体" } },
-			note = "英雄の心は街の「心の神殿」、魔導書は「魔導書ショップ」で変えられます",
+			note = "英雄の心は街の「クラスの館」、魔導書は「魔導書ショップ」で変えられます",
 		})
 	end)
 end
