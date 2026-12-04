@@ -342,32 +342,39 @@ local function stepAura(a, dt: number)
 	end
 end
 
--- プレイヤーの頭の上の札：[クラスのアイコン] 名前 [最高WAVE]
+-- プレイヤーの頭の上の札：1行目 [クラスのアイコン][最高WAVE]、2行目 名前
 local function setTag(a)
 	if a.name then
 		a.name:Destroy()
 		a.name = nil
 	end
 	local o = a.opts
-	local row = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(0, a.tagTop or -78), Size = UDim2.fromOffset(0, 14), AutomaticSize = Enum.AutomaticSize.X, ZIndex = 5, Parent = a.root })
-	UI.hlist(row, 2, true)
-	if o.c and Sprite.content("Class/icon_" .. o.c) then
-		local ic = Sprite.new("Class/icon_" .. o.c)
-		ic.Size = UDim2.fromOffset(13, 13)
-		ic.ZIndex = 5
-		ic.LayoutOrder = 1
-		ic.Parent = row
+	local box = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(0, a.tagTop or -78), Size = UDim2.fromOffset(140, 0), AutomaticSize = Enum.AutomaticSize.Y, ZIndex = 5, Parent = a.root })
+	local vl = Instance.new("UIListLayout")
+	vl.FillDirection = Enum.FillDirection.Vertical
+	vl.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	vl.SortOrder = Enum.SortOrder.LayoutOrder
+	vl.Padding = UDim.new(0, 1)
+	vl.Parent = box
+	local hasIc = o.c ~= nil and Sprite.content("Class/icon_" .. o.c) ~= nil
+	if hasIc or (o.bw or 0) > 0 then
+		local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(0, 14), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 1, ZIndex = 5, Parent = box })
+		UI.hlist(row, 2, true)
+		if hasIc then
+			local ic = Sprite.new("Class/icon_" .. o.c)
+			ic.Size = UDim2.fromOffset(14, 14)
+			ic.ZIndex = 5
+			ic.LayoutOrder = 1
+			ic.Parent = row
+		end
+		if (o.bw or 0) > 0 then
+			local w = UI.text({ Text = "W" .. o.bw, TextSize = 9, TextColor3 = Color3.fromRGB(255, 216, 74), BackgroundTransparency = 0.25, BackgroundColor3 = Color3.fromRGB(20, 14, 40), Size = UDim2.fromOffset(0, 12), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 2, ZIndex = 5, Parent = row })
+			UI.corner(w, 3)
+			UI.pad(w, 3, 0)
+		end
 	end
-	local nm = UI.text({ Text = o.name or "", TextSize = 10, Size = UDim2.fromOffset(0, 13), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 2, ZIndex = 5, Parent = row })
-	if o.c and G.CL[o.c] then
-		nm.TextColor3 = Color3.new(1, 1, 1)
-	end
-	if (o.bw or 0) > 0 then
-		local w = UI.text({ Text = "W" .. o.bw, TextSize = 8, TextColor3 = Color3.fromRGB(255, 216, 74), BackgroundTransparency = 0.25, BackgroundColor3 = Color3.fromRGB(20, 14, 40), Size = UDim2.fromOffset(0, 11), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 3, ZIndex = 5, Parent = row })
-		UI.corner(w, 3)
-		UI.pad(w, 3, 0)
-	end
-	a.name = row
+	UI.text({ Text = o.name or "", TextSize = 10, Size = UDim2.new(1, 0, 0, 13), LayoutOrder = 2, ZIndex = 5, Parent = box })
+	a.name = box
 end
 
 local function newActor(key: string, kind: string, opts)
