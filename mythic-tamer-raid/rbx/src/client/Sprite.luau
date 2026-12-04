@@ -223,6 +223,19 @@ local function rectOf(name: string)
 end
 Sprite.rectOf = rectOf
 
+-- アトラスの絵を普通の画像として貼る（どの端末でも出る）。左右反転は切り出しの幅をマイナスにする
+local function applyRect(label: ImageLabel, rc, flip: boolean?)
+	label.Image = "rbxassetid://" .. rc.id
+	if flip then
+		label.ImageRectOffset = Vector2.new(rc.x + rc.w, rc.y)
+		label.ImageRectSize = Vector2.new(-rc.w, rc.h)
+	else
+		label.ImageRectOffset = Vector2.new(rc.x, rc.y)
+		label.ImageRectSize = Vector2.new(rc.w, rc.h)
+	end
+end
+
+
 -- Content を返す（失敗したら nil）。アトラスの絵は読みこまずに「場所」を返す（あるかどうか・大きさを知るため）
 function Sprite.content(name: string, flip: boolean?, shiny: boolean?): (any, number, number)
 	if not shiny then
@@ -487,18 +500,6 @@ function Sprite.applyAvatar(label: ImageLabel, key: string, flip: boolean?, pose
 end
 
 -- ImageLabel に絵をはる。sizeK＝絵1ドットの大きさ（ピクセル）
--- アトラスの絵を普通の画像として貼る（どの端末でも出る）。左右反転は切り出しの幅をマイナスにする
-local function applyRect(label: ImageLabel, rc, flip: boolean?)
-	label.Image = "rbxassetid://" .. rc.id
-	if flip then
-		label.ImageRectOffset = Vector2.new(rc.x + rc.w, rc.y)
-		label.ImageRectSize = Vector2.new(-rc.w, rc.h)
-	else
-		label.ImageRectOffset = Vector2.new(rc.x, rc.y)
-		label.ImageRectSize = Vector2.new(rc.w, rc.h)
-	end
-end
-
 function Sprite.apply(label: ImageLabel, name: string, flip: boolean?, shiny: boolean?)
 	label.ResampleMode = Enum.ResamplerMode.Pixelated
 	local rc = rectOf(name)
