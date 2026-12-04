@@ -10,6 +10,7 @@ local F = require(Shared.Formulas)
 local Sprite = require(script.Parent.Sprite)
 local UI = require(script.Parent.UI)
 local Hatch = require(script.Parent.Hatch)
+local Fx = require(script.Parent.Fx)
 local Daily = require(Shared.Config.Daily)
 local Shop = require(Shared.Config.Shop)
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -2033,7 +2034,8 @@ gachaInfo = function(body: Frame, id: string, hid: boolean)
 	dim.Activated:Connect(function()
 		dim:Destroy()
 	end)
-	local card = UI.frame({ BackgroundColor3 = UI.C.card2, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(460, math.min(BH - 70, 250)), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 51, Parent = dim })
+	local CH = math.min(BH - 60, 260)
+	local card = UI.frame({ BackgroundColor3 = UI.C.card2, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(560, CH), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 51, Parent = dim })
 	UI.corner(card, 12)
 	UI.stroke(card, if m.sec then Color3.fromRGB(255, 224, 102) else UI.C.edge, 2, 0)
 	local block = Instance.new("TextButton") -- カードの中を押しても閉じないように
@@ -2041,20 +2043,155 @@ gachaInfo = function(body: Frame, id: string, hid: boolean)
 	block.BackgroundTransparency = 1
 	block.Size = UDim2.fromScale(1, 1)
 	block.Parent = card
-	local well = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(110, 110), Position = UDim2.fromOffset(10, 30), Parent = card })
-	artSprite("Mon/" .. id, 104)(well)
+	-- 左：技を見るステージ（モンスターと、的のスライム3体）
+	local SW, SH = 250, CH - 66
+	local stage = UI.frame({ BackgroundColor3 = Color3.fromRGB(14, 18, 40), Size = UDim2.fromOffset(SW, SH), Position = UDim2.fromOffset(10, 22), ClipsDescendants = true, Parent = card })
+	UI.corner(stage, 10)
+	UI.grad(stage, Color3.fromRGB(34, 40, 86), Color3.fromRGB(12, 14, 32))
+	local floorY = SH - 26
+	UI.frame({ BackgroundColor3 = Color3.fromRGB(60, 70, 130), BackgroundTransparency = 0.6, Size = UDim2.new(1, 0, 0, 2), Position = UDim2.fromOffset(0, floorY), Parent = stage })
+	local _, mw, mh = Sprite.content("Mon/" .. id)
+	local k = math.min(96 / math.max(mw, 1), (SH - 40) / math.max(mh, 1), 1.6)
+	local me = Sprite.new("Mon/" .. id)
+	me.Size = UDim2.fromOffset(mw * k, mh * k)
+	me.AnchorPoint = Vector2.new(0.5, 0.97)
+	local meX = 58
+	me.Position = UDim2.fromOffset(meX, floorY)
+	me.ZIndex = 3
+	me.Parent = stage
 	if hid then
-		for _, c in well:GetDescendants() do
-			if c:IsA("ImageLabel") then
-				c.ImageColor3 = Color3.new(0, 0, 0)
-			end
-		end
+		me.ImageColor3 = Color3.new(0, 0, 0)
 	end
+	local foes = {}
+	local foeEl = ({ Fire = "Grass", Water = "Fire", Grass = "Water", Light = "Dark", Dark = "Light" })[m.el] or "Grass"
+	for i = 1, 3 do
+		local f = Sprite.new("Mon/slime_" .. foeEl, true)
+		local _, fw, fh = Sprite.content("Mon/slime_" .. foeEl)
+		f.Size = UDim2.fromOffset(fw * 0.75, fh * 0.75)
+		f.AnchorPoint = Vector2.new(0.5, 0.97)
+		local fx, fy = SW - 30 - (i - 1) % 2 * 34, floorY - (i - 1) * 16 + (if i == 3 then 26 else 0)
+		f.Position = UDim2.fromOffset(fx, fy)
+		f.ZIndex = 2
+		f.Parent = stage
+		foes[i] = { l = f, x = fx, y = fy - fh * 0.3 }
+	end
+	UI.text({ Text = (if hid then "？？？" else m.n), TextSize = 13, TextColor3 = if m.sec then Color3.fromRGB(255, 224, 102) else Color3.new(1, 1, 1), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(SW - 12, 16), Position = UDim2.fromOffset(8, 4), ZIndex = 8, Parent = stage })
 	local rr = G.RAR[m.r] and G.RAR[m.r].n or m.r
 	local el = G.EL[m.el] and G.EL[m.el].n or ""
-	UI.text({ Text = if hid then "？？？" else m.n, TextSize = 16, TextColor3 = if m.sec then Color3.fromRGB(255, 224, 102) else Color3.new(1, 1, 1), Size = UDim2.fromOffset(120, 20), Position = UDim2.fromOffset(5, 142), Parent = card })
-	UI.text({ Text = (if m.sec then "★シークレット" else rr) .. "・" .. (if hid then "？" else el) .. "属性", TextSize = 10, TextColor3 = if m.sec then Color3.fromRGB(255, 224, 102) else (UI.RARITY[m.r] or UI.C.sub), Size = UDim2.fromOffset(120, 14), Position = UDim2.fromOffset(5, 162), Parent = card })
-	local sf = UI.scroll(card, UDim2.new(1, -146, 1, -20), UDim2.fromOffset(136, 10))
+	UI.text({ Text = (if m.sec then "★シークレット" else rr) .. "・" .. (if hid then "？" else el) .. "属性", TextSize = 9, TextColor3 = if m.sec then Color3.fromRGB(255, 224, 102) else (UI.RARITY[m.r] or UI.C.sub), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(SW - 12, 12), Position = UDim2.fromOffset(8, 20), ZIndex = 8, Parent = stage })
+	local cap = UI.text({ Text = "", TextSize = 15, TextColor3 = Color3.fromRGB(255, 236, 150), Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 36), ZIndex = 9, TextTransparency = 1, Parent = stage })
+	local cs = Instance.new("UIStroke")
+	cs.Thickness = 2
+	cs.Color = Color3.fromRGB(10, 8, 24)
+	cs.Parent = cap
+	local flash = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 7, Parent = stage })
+	local ek = string.lower(m.el or "light")
+	local secK = M and M.sec or (if m.sec then string.sub(id, 4) else nil)
+	local function sheetName(kind: string): string
+		local sn = if secK then "sec_" .. secK .. "_" .. kind else nil
+		if sn and Fx.hasSheet(sn) then
+			return sn
+		end
+		return (if kind == "waza" then "hit_" else "ult_") .. ek
+	end
+	local ELC = { fire = Color3.fromRGB(255, 120, 60), water = Color3.fromRGB(90, 170, 255), grass = Color3.fromRGB(110, 220, 100), light = Color3.fromRGB(255, 236, 140), dark = Color3.fromRGB(170, 90, 230) }
+	local busy = false
+	local function say(t: string)
+		cap.Text = t
+		cap.TextTransparency = 0
+		cs.Transparency = 0
+		task.delay(1.4, function()
+			if cap.Parent and cap.Text == t then
+				UI.tween(cap, 0.3, { TextTransparency = 1 })
+				UI.tween(cs, 0.3, { Transparency = 1 })
+			end
+		end)
+	end
+	local function lunge()
+		UI.tween(me, 0.12, { Position = UDim2.fromOffset(meX + 16, floorY - 6) })
+		task.delay(0.14, function()
+			if me.Parent then
+				UI.tween(me, 0.2, { Position = UDim2.fromOffset(meX, floorY) })
+			end
+		end)
+	end
+	local function shake(f)
+		local x0 = f.x
+		for j = 1, 4 do
+			task.delay(j * 0.04, function()
+				if f.l.Parent then
+					f.l.Position = UDim2.fromOffset(x0 + (if j % 2 == 0 then 3 else -3) * (if j == 4 then 0 else 1), f.l.Position.Y.Offset)
+				end
+			end)
+		end
+	end
+	local function playWaza()
+		if busy or not M then
+			return
+		end
+		busy = true
+		say("技：" .. M.wz.n)
+		lunge()
+		local sn = sheetName("waza")
+		local t = M.wz.t
+		local targets = if t == "single" then { foes[1] } elseif t == "aoe" then { foes[2] } else foes
+		local n = if t == "volley" or t == "multi" then math.max(1, math.min(M.wz.k or 3, 6)) else #targets
+		for j = 1, n do
+			task.delay(0.15 + (j - 1) * 0.16, function()
+				if not stage.Parent then
+					return
+				end
+				local f = targets[(j - 1) % #targets + 1]
+				local sz = if t == "aoe" then 170 elseif t == "single" then 140 else 100
+				Fx.sheetUI(sn, stage, f.x, f.y, sz, 6).play(0, 8, 0.45, true)
+				shake(f)
+				if t == "aoe" then
+					for _, g in foes do
+						shake(g)
+					end
+				end
+			end)
+		end
+		task.delay(0.15 + n * 0.16 + 0.4, function()
+			busy = false
+		end)
+	end
+	local function playOugi()
+		if busy or not M then
+			return
+		end
+		busy = true
+		say("奥義：" .. M.ou.n)
+		flash.BackgroundColor3 = ELC[ek] or Color3.new(1, 1, 1)
+		flash.BackgroundTransparency = 0.3
+		UI.tween(flash, 0.5, { BackgroundTransparency = 1 })
+		Fx.sheetUI("charge", stage, meX, floorY, 120, 4, true).play(0, 8, 0.5, true)
+		task.delay(0.45, function()
+			if not stage.Parent then
+				return
+			end
+			lunge()
+			Fx.sheetUI(sheetName("ult"), stage, SW - 60, floorY - 50, 230, 6).play(0, 8, 0.9, true)
+			for _, g in foes do
+				shake(g)
+			end
+			flash.BackgroundColor3 = Color3.new(1, 1, 1)
+			flash.BackgroundTransparency = 0.5
+			UI.tween(flash, 0.35, { BackgroundTransparency = 1 })
+		end)
+		task.delay(1.6, function()
+			busy = false
+		end)
+	end
+	if not hid and M then
+		local bw = (SW - 6) / 2
+		UI.btn(card, { text = "技を見る", kind = "sub", ts = 13, size = UDim2.fromOffset(bw, 32), pos = UDim2.fromOffset(10, CH - 40) }, playWaza)
+		UI.btn(card, { text = "奥義を見る", kind = "gold", ts = 13, size = UDim2.fromOffset(bw, 32), pos = UDim2.fromOffset(16 + bw, CH - 40) }, playOugi)
+		task.delay(0.3, playWaza)
+	else
+		UI.text({ Text = "当てると技が見られます", TextSize = 11, TextColor3 = UI.C.mute, Size = UDim2.fromOffset(SW, 32), Position = UDim2.fromOffset(10, CH - 40), Parent = card })
+	end
+	local sf = UI.scroll(card, UDim2.new(1, -284, 1, -46), UDim2.fromOffset(272, 36))
 	UI.vlist(sf, 5)
 	if hid or not M then
 		UI.text({ Text = if hid then "当てるまでのお楽しみ！\nシークレットだけの専用の技と奥義を持っています。" else "技のデータがありません", TextSize = 12, TextColor3 = UI.C.lav, TextWrapped = true, Size = UDim2.new(1, -6, 0, 60), Parent = sf })
@@ -2089,7 +2226,7 @@ gachaInfo = function(body: Frame, id: string, hid: boolean)
 	x.Activated:Connect(function()
 		dim:Destroy()
 	end)
-	UI.text({ Text = "まわりを押すと閉じる", TextSize = 9, TextColor3 = UI.C.mute, Size = UDim2.fromOffset(120, 12), Position = UDim2.fromOffset(5, 6), Parent = card })
+	UI.text({ Text = "まわりを押すと閉じる", TextSize = 9, TextColor3 = UI.C.mute, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(200, 12), Position = UDim2.fromOffset(12, 6), Parent = card })
 end
 
 -- ミッドナイトガチャ（クリスマス限定）

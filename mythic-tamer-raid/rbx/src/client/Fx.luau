@@ -1000,6 +1000,10 @@ function Fx.secUlt(k: string, list, cx: number, cy: number, mx: number, my: numb
 	end
 end
 
+function Fx.hasSheet(name: string): boolean
+	return SHEETS[name] ~= nil and FXAT[name .. "_0"] ~= nil
+end
+
 -- 画面の UI の中に連番シートを置く（孵化の演出など）。frame(i)＝そのコマを出す、play(from, to, 秒, 消す?)、loop(秒)
 function Fx.sheetUI(name: string, parent: Instance, cx: number, cy: number, sz: number, z: number?, ground: boolean?)
 	local S = SHEETS[name]
