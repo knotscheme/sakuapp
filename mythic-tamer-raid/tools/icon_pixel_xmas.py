@@ -1,9 +1,11 @@
 # Roblox のアイコン（512×512）クリスマス版：tools/icon_pixel.py と同じレトロなドット絵。
 # メイド服・金のツインテールのアバター（assets/class/icon_avatar_xmas.png、試作の drawAv で描いたもの）と、聖夜竜ノエル。
-# 夜空（市松のグラデーション）・雪の地面・雪・月。128×128 で描いて 4倍（ぼかさない）
+
 from PIL import Image, ImageDraw
 import numpy as np
-N = 128
+N = 256  # 256×256 で描いて 2倍（ぼかさない）。キャラをゲームと同じ大きさの比にするため
+# ゲームでは、アバター（128の絵）は96px、ノエル（128の絵）は128pxで出る（比 3:4）。
+# アバターはそのままの大きさ、ノエルは 4/3 倍（171の大きさでドット絵にし直したもの assets/class/icon_noel_xmas.png）
 def load(p, w=None):
     im = Image.open(p).convert('RGBA')
     im = im.crop(im.getbbox())
@@ -15,7 +17,7 @@ def load(p, w=None):
         im = Image.fromarray(a.astype(np.uint8))
     return im
 av = load('assets/class/icon_avatar_xmas.png')
-noel = load('assets/pixel/mon/xm_noel.png', 50).transpose(Image.FLIP_LEFT_RIGHT)
+noel = load('assets/class/icon_noel_xmas.png')  # 左向き（もとの絵のまま）
 # tree = load('assets/pixel/map/x_tree.png', 26)
 bg = Image.new('RGBA', (N, N))
 px = bg.load()
@@ -28,33 +30,34 @@ for y in range(N):
             i += 1
         px[x, y] = C[min(i, len(C) - 1)] + (255,)
 g = ImageDraw.Draw(bg)
-GY = 112
+GY = 224
 # 月
-g.ellipse((96, 8, 116, 28), fill=(255, 246, 214))
-g.ellipse((100, 12, 104, 16), fill=(236, 226, 196))
-g.ellipse((107, 18, 110, 21), fill=(236, 226, 196))
+g.ellipse((192, 16, 232, 56), fill=(255, 246, 214))
+g.ellipse((200, 24, 208, 32), fill=(236, 226, 196))
+g.ellipse((214, 36, 220, 42), fill=(236, 226, 196))
 # 雪の地面（上の縁はぎざぎざ）
 g.rectangle((0, GY, N, N), fill=(236, 244, 255))
-g.rectangle((0, GY + 6, N, N), fill=(200, 218, 244))
-for x in range(0, N, 4):
-    g.rectangle((x, GY - 1 - (x // 4) % 2, x + 1, GY), fill=(236, 244, 255))
+g.rectangle((0, GY + 12, N, N), fill=(200, 218, 244))
+for x in range(0, N, 8):
+    g.rectangle((x, GY - 2 - 2 * ((x // 8) % 2), x + 3, GY), fill=(236, 244, 255))
 def shadow(cx, w):
-    g.ellipse((cx - w // 2, GY - 2, cx + w // 2, GY + 3), fill=(170, 190, 226))
+    g.ellipse((cx - w // 2, GY - 4, cx + w // 2, GY + 6), fill=(170, 190, 226))
 # 奥のツリー（右はし、ノエルの後ろ）
 # （ツリーはノエルに隠れるので置かない）
-x0 = max(0, (N - (av.width - 6 + noel.width)) // 2)
+GAP = -16  # 少し重ねる
+x0 = max(0, (N - (av.width + GAP + noel.width)) // 2)
 shadow(x0 + av.width // 2, av.width - 14)
-shadow(x0 + av.width - 6 + noel.width // 2, noel.width - 14)
+shadow(x0 + av.width + GAP + noel.width // 2, noel.width - 14)
 bg.alpha_composite(av, (x0, GY + 1 - av.height))
-bg.alpha_composite(noel, (x0 + av.width - 6, GY + 2 - noel.height))
+bg.alpha_composite(noel, (x0 + av.width + GAP, GY + 2 - noel.height))
 # 雪（1ドットと十字）
 import random
 random.seed(4)
-for _ in range(40):
+for _ in range(90):
     x, y = random.randrange(N), random.randrange(GY - 4)
     if bg.getpixel((x, y))[:3] in [c for c in C]:
         px[x, y] = (255, 255, 255, 255)
-for x, y in ((24, 30), (70, 14), (88, 44), (12, 62)):
-    for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
-        px[x + dx, y + dy] = (255, 255, 255, 255)
+for x, y in ((48, 60), (140, 28), (176, 88), (24, 124)):
+    for d in range(-2, 3):
+        px[x + d, y] = px[x, y + d] = (255, 255, 255, 255)
 bg.resize((512, 512), Image.NEAREST).save('rbx/thumbs/0_icon_xmas_pixel.png')
