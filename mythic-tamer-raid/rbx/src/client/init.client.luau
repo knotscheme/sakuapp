@@ -260,6 +260,86 @@ local function monSize(k: string): (number, number)
 	return w * r, h * r
 end
 
+-- レア度のオーラ（試作の RFX と同じ）：後ろのやわらかい光・キラキラの粒（レジェンド以上は上へのぼる）・ウルトラは足元の輪
+local RFX = {
+	Rare = { iv = 1.1, pc = { "#bfe6ff", "#ffffff" } },
+	Epic = { gl = { "#b06aff" }, gs = 3, iv = 0.55, pc = { "#d6a8ff", "#ffffff" } },
+	Legendary = { gl = { "#ffb02e" }, gs = 4, iv = 0.3, pc = { "#ffd84a", "#fff2b0", "#ffffff" }, up = true },
+	Mythic = { gl = { "#ff5ab0", "#8ad8ff", "#fff27a" }, gs = 4, iv = 0.2, pc = { "#ff8ad0", "#8ad8ff", "#fff27a", "#ffffff" }, up = true, pulse = true },
+	Ultra = { gl = { "#ff3a3a" }, gs = 5, iv = 0.11, pc = { "#ff5a3a", "#ffd84a", "#ffffff" }, up = true, pulse = true, ring = true },
+}
+local function hexC(h: string): Color3
+	return Color3.fromRGB(tonumber(h:sub(2, 3), 16), tonumber(h:sub(4, 5), 16), tonumber(h:sub(6, 7), 16))
+end
+local function addAura(a, dw: number, dh: number)
+	local v = Monsters[a.opts.k]
+	local f = v and not v.boss and RFX[v.r or "Common"]
+	if not f then
+		return
+	end
+	a.rfx = { f = f, w = dw, h = dh, tm = math.random() * f.iv }
+	if f.gl then
+		local g = Sprite.new("Misc/glow")
+		g.AnchorPoint = Vector2.new(0.5, 0.5)
+		g.Size = UDim2.fromOffset(dw * 1.15 + f.gs * 6, dh * 1.0 + f.gs * 6)
+		g.Position = UDim2.fromOffset(0, -dh * 0.5)
+		g.ImageColor3 = hexC(f.gl[1])
+		g.ImageTransparency = 0.25
+		g.ZIndex = 1
+		g.Parent = a.root
+		a.rfx.glow = g
+	end
+	if f.ring then
+		local w = dw * 0.7
+		local r = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(w, w * 0.32), Position = UDim2.fromOffset(0, -2), ZIndex = 1, Parent = a.root })
+		UI.corner(r, 999)
+		UI.stroke(r, hexC("#ffd84a"), 1.5, 0)
+		local r2 = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.new(1, 4, 1, 3), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 1, Parent = r })
+		UI.corner(r2, 999)
+		UI.stroke(r2, hexC("#ff3a3a"), 2, 0.55)
+	end
+end
+local function stepAura(a, dt: number)
+	local x = a.rfx
+	if not x then
+		return
+	end
+	local f = x.f
+	if x.glow then
+		local p = if f.pulse and math.floor(a.t * 4) % 2 == 1 then 0.45 else 0.25
+		x.glow.ImageTransparency = p
+		if #f.gl > 1 then
+			x.glow.ImageColor3 = hexC(f.gl[math.floor(a.t * 1.5) % #f.gl + 1])
+		end
+	end
+	x.tm -= dt
+	if x.tm > 0 then
+		return
+	end
+	x.tm = f.iv * (0.7 + math.random() * 0.6)
+	local s = if f.up and math.random() < 0.4 then 3 else 2
+	local px, py = (math.random() - 0.5) * x.w * 0.75, -math.random() * x.h * 0.8 - 2
+	local d = UI.frame({ BackgroundColor3 = hexC(f.pc[math.random(1, #f.pc)]), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(s, s), Position = UDim2.fromOffset(px, py), ZIndex = 3, Parent = a.root })
+	if f.up then
+		local rise = 18 + math.random() * 16
+		UI.tween(d, 0.9, { Position = UDim2.fromOffset(px, py - rise), BackgroundTransparency = 1 })
+		task.delay(0.95, function()
+			d:Destroy()
+		end)
+	else
+		d.Size = UDim2.fromOffset(0, 0)
+		UI.tween(d, 0.3, { Size = UDim2.fromOffset(s * 1.6, s * 1.6) })
+		task.delay(0.3, function()
+			if d.Parent then
+				UI.tween(d, 0.3, { Size = UDim2.fromOffset(0, 0), BackgroundTransparency = 1 })
+			end
+		end)
+		task.delay(0.65, function()
+			d:Destroy()
+		end)
+	end
+end
+
 local function newActor(key: string, kind: string, opts)
 	local root = UI.frame({ Name = key, BackgroundTransparency = 1, Size = UDim2.fromOffset(0, 0), Parent = actorsLayer })
 	local shadow = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.7, AnchorPoint = Vector2.new(0.5, 0.5), Parent = root })
@@ -313,6 +393,9 @@ local function newActor(key: string, kind: string, opts)
 	end
 	if opts.name then
 		a.name = UI.text({ Text = opts.name, TextSize = 10, Size = UDim2.fromOffset(140, 13), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(0, top), ZIndex = 5, Parent = root })
+	end
+	if kind == "mon" then
+		addAura(a, dw, dh * ay)
 	end
 	actors[key] = a
 	return a
@@ -1843,6 +1926,7 @@ RunService.RenderStepped:Connect(function(dt)
 		end
 		-- 動き（試作の stepActor と同じ）：主人公は手足を振るこま、モンスターは弾んで少し傾く
 		a.t += dt
+		stepAura(a, dt)
 		if a.kind == "player" then
 			local ps = if a.moving > 0.3 then Sprite.WALK[math.floor(a.t / 0.05) % 8 + 1] elseif math.floor(a.t / 0.35) % 2 == 1 then "i1" else "i0"
 			if ps ~= a.pose then

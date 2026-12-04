@@ -108,7 +108,13 @@ module('FxSheet', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glo
 eggs = Image.open('assets/pixel/item/eggs.png')
 names = ['white', 'silver', 'gold', 'red', 'pink', 'rainbow']
 _sign = Image.open('assets/pixel/map/g_sign.png').convert('RGBA')
-module('Misc', [(f'egg_{n}', eggs.crop((i * 56, 0, i * 56 + 56, 64))) for i, n in enumerate(names)] + [('sign', _sign.crop(_sign.getbbox()))])  # sign：街の看板（42×46）
+# glow：モンスターのレア度のオーラ（白いやわらかい丸。ImageColor3 で色をつける）
+import numpy as _np
+_yy, _xx = _np.mgrid[0:64, 0:64]
+_r = _np.sqrt((_xx - 31.5) ** 2 + (_yy - 31.5) ** 2) / 32
+_ga = _np.zeros((64, 64, 4), 'uint8'); _ga[..., :3] = 255; _ga[..., 3] = (_np.clip(1 - _r, 0, 1) ** 1.8 * 255).astype('uint8')
+_glow = Image.fromarray(_ga, 'RGBA')
+module('Misc', [(f'egg_{n}', eggs.crop((i * 56, 0, i * 56 + 56, 64))) for i, n in enumerate(names)] + [('sign', _sign.crop(_sign.getbbox())), ('glow', _glow)])  # sign：街の看板（42×46）
 # クラスの絵（assets/class。tools/class_art.py で紫を抜いたもの）：立ち絵 art_<ID>・アイコン icon_<ID>、背景は別グループ
 module('Class', [('art_' + os.path.basename(f)[6:-4], Image.open(f)) for f in sorted(glob.glob('assets/class/class_*.png')) if not f.endswith('_bg.png')] + [('icon_' + os.path.basename(f)[10:-4], Image.open(f)) for f in sorted(glob.glob('assets/class/classicon_*.png'))])
 _cbg = Image.open('assets/class/class_bg.png').convert('RGBA')
