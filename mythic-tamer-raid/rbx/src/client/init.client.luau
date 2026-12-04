@@ -437,7 +437,26 @@ local _, expFill = UI.bar(prof, { Size = UDim2.fromOffset(200, 7), Position = UD
 prof.Visible = false
 
 -- 右上：コイン・ダイヤ
-local money = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(188, 26), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 8), Parent = townHud })
+-- コイン・ダイヤは画面の右上（Roblox のボタンと同じ高さの段）に置く
+local topGui = Instance.new("ScreenGui")
+topGui.Name = "TopRight"
+topGui.ResetOnSpawn = false
+topGui.ScreenInsets = Enum.ScreenInsets.TopbarSafeInsets
+topGui.DisplayOrder = 6
+topGui.Enabled = false
+topGui.Parent = pgui
+local money = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(188, 26), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -4, 0.5, 0), Parent = topGui })
+do
+	local ms = Instance.new("UIScale")
+	ms.Parent = money
+	local function sync()
+		ms.Scale = uiScale.Scale
+		topGui.Enabled = townHud.Visible
+	end
+	uiScale:GetPropertyChangedSignal("Scale"):Connect(sync)
+	townHud:GetPropertyChangedSignal("Visible"):Connect(sync)
+	sync()
+end
 local function pill(x: number, icon: string, col: Color3)
 	local p = UI.frame({ Size = UDim2.fromOffset(90, 26), Position = UDim2.fromOffset(x, 0), BackgroundColor3 = UI.C.win2, BackgroundTransparency = 0.1, Parent = money })
 	UI.corner(p, 6)
@@ -450,6 +469,7 @@ local function pill(x: number, icon: string, col: Color3)
 end
 local coinText = pill(0, "coin", UI.C.gold)
 local gemText = pill(98, "gem", UI.C.gem)
+gemText.Size = UDim2.fromOffset(50, 26) -- 右はしの＋と重ならないように
 -- ダイヤの札を押すとダイヤショップ（右はしの＋）
 do
 	local p = gemText.Parent :: Frame
@@ -466,8 +486,8 @@ do
 		Panels.gemShop()
 	end)
 end
-local saveNote = UI.text({ Text = "", TextSize = 10, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(300, 12), Position = UDim2.new(1, -10, 0, 37), Parent = townHud })
-local roomBtn = UI.button({ Text = "🚪 ルームにいます", TextSize = 14, Visible = false, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(150, 30), Position = UDim2.new(1, -8, 0, 52), BackgroundColor3 = UI.C.red, Parent = townHud }, function()
+local saveNote = UI.text({ Text = "", TextSize = 10, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(300, 12), Position = UDim2.new(1, -10, 0, 4), Parent = townHud })
+local roomBtn = UI.button({ Text = "🚪 ルームにいます", TextSize = 14, Visible = false, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(150, 30), Position = UDim2.new(1, -8, 0, 20), BackgroundColor3 = UI.C.red, Parent = townHud }, function()
 	Panels.room()
 end)
 
