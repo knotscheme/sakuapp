@@ -1,5 +1,5 @@
 # 技エフェクトの連番（assets/fx/fx_*.png）を小さくして試作（prototype/index.html）に埋め込む
-# 使い方：python3 tools/fx_embed.py   → index.html の /*FXS*/ ～ /*FXS_END*/ を書きかえる
+# 使い方：python3 tools/fx_embed.py   → index.html の /*FXS*/ ～ /*FXS_END*/ を書きかえる。Roblox 用のコマ（rbx/assets/fxsheet）と Config/FxSheets.luau も作る
 import glob, os, io, base64, json, re
 import numpy as np
 from PIL import Image
@@ -15,6 +15,9 @@ for p in sorted(glob.glob('assets/fx/fx_*.png')):
     ys = np.where(a.any(axis=1))[0]
     sheet = Image.new('RGBA', (F * len(fr), F))
     for i, f in enumerate(fr): sheet.paste(f, (i * F, 0))
+    # Roblox 用：1コマずつ rbx/assets/fxsheet/<名前>_<番号>.png（rbx_pack.py が FxSheet グループのアトラスにまとめる）
+    os.makedirs('rbx/assets/fxsheet', exist_ok=True)
+    for i, f in enumerate(fr): f.save(f'rbx/assets/fxsheet/{name}_{i}.png')
     b = io.BytesIO(); sheet.save(b, 'WEBP', quality=88, method=6)
     out[name] = {'u': 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode(), 'n': len(fr), 'b': round((ys.max() + 1) / F, 3)}
     print(name, len(fr), len(b.getvalue()) // 1024, 'KB', out[name]['b'])
@@ -25,4 +28,8 @@ if '/*FXS*/' in h:
 else:
     h = h.replace('function pxDiv(', js + '\nfunction pxDiv(', 1)
 open(P, 'w').write(h)
+# Roblox 用：コマ数と、足元にそろえる時のシートの下の位置
+L = ['-- 自動生成（tools/fx_embed.py）。描きおこしの技エフェクト：[名前] = { n = コマ数, b = 絵の下の位置（0〜1）}', 'return {']
+for k, v in out.items(): L.append(f'\t{k} = {{ n = {v["n"]}, b = {v["b"]} }},')
+open('rbx/src/shared/Config/FxSheets.luau', 'w').write('\n'.join(L + ['}']) + '\n')
 print('total', sum(len(v['u']) for v in out.values()) // 1024, 'KB')

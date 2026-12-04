@@ -295,10 +295,7 @@ end
 -- 力をためる：足元から属性の粒が立ちのぼり、モンスターが光る
 function Fx.charge(x: number, y: number, el: string?, target: ImageLabel?)
 	local C = C3[el or ""] or C3.Light
-	Fx.ring(x, y - 4, 30, C[3])
-	task.delay(0.09, function()
-		Fx.ring(x, y - 4, 18, C[1])
-	end)
+	Fx.sheet("charge", x, y + 6, math.max(70, (if target then target.Size.Y.Offset else 40) * 1.7), 0.52, { g = true })
 	for i = 0, 7 do
 		local a = i / 8 * math.pi * 2
 		task.delay(i * 0.02, function()
@@ -831,6 +828,119 @@ function Fx.missile(x0: number, y0: number, el: string?, big: boolean?)
 		lx, ly = x, y
 		return x, y
 	end, e
+end
+
+--------------------------------------------------------------------------------
+-- 描きおこしの技エフェクト（連番シート）：アトラス（FxSheet）から1コマずつ切りかえて再生する
+local RS = game:GetService("ReplicatedStorage")
+local SHEETS = require(RS:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("FxSheets"))
+local AtlasMod = RS.Shared:WaitForChild("Sprites"):FindFirstChild("Atlas")
+local ATL = if AtlasMod then require(AtlasMod) else { ids = {}, at = {} }
+local FXIDS = ATL.ids.FxSheet or {}
+local FXAT = ATL.at.FxSheet or {}
+task.spawn(function()
+	local list = {}
+	for _, id in FXIDS do
+		table.insert(list, "rbxassetid://" .. id)
+	end
+	pcall(function()
+		game:GetService("ContentProvider"):PreloadAsync(list)
+	end)
+end)
+
+-- name：シートの名前（hit_Fire など）／x,y：ワールドの位置／sz：大きさ／dur：秒
+-- o.g＝足元（y）に絵の下をそろえる、o.fl＝左右反転、o.at＋o.cb＝その時（0〜1）に cb を呼ぶ、o.dl＝待ってから始める
+function Fx.sheet(name: string, x: number, y: number, sz: number, dur: number, o: any?)
+	o = o or {}
+	local S = SHEETS[name]
+	if not S or not FXAT[name .. "_0"] or not layer then
+		if o.cb then
+			task.delay((o.dl or 0) + dur * (o.at or 0.3), o.cb)
+		end
+		return
+	end
+	local function start()
+		if not layer then
+			return
+		end
+		local l = Instance.new("ImageLabel")
+		l.BackgroundTransparency = 1
+		l.ResampleMode = Enum.ResamplerMode.Pixelated
+		l.Size = UDim2.fromOffset(sz, sz)
+		l.AnchorPoint = Vector2.new(0.5, if o.g then S.b else 0.5)
+		l.Position = UDim2.fromOffset(x, y)
+		l.ZIndex = o.z or 6000
+		l.Parent = layer
+		local last = -1
+		run(dur, l, function(t)
+			local i = math.min(S.n - 1, math.floor(t / dur * S.n))
+			if i ~= last then
+				last = i
+				local r = FXAT[name .. "_" .. i]
+				if r then
+					l.Image = "rbxassetid://" .. FXIDS[r[1]]
+					l.ImageRectOffset = Vector2.new(r[2], r[3])
+					l.ImageRectSize = Vector2.new(r[4], r[5])
+				end
+			end
+		end)
+		if o.cb then
+			task.delay(dur * (o.at or 0.3), o.cb)
+		end
+	end
+	if o.dl and o.dl > 0 then
+		task.delay(o.dl, start)
+	else
+		start()
+	end
+end
+
+-- 技が当たった所（属性ごとの描きおこし）
+function Fx.sig(x: number, y: number, el: string?, k: number?)
+	k = k or 1
+	local e = if el and C3[el] then el else "Light"
+	if e == "Water" then
+		Fx.sheet("hit_water", x, y + 6, 92 * k, 0.46, { g = true })
+	else
+		Fx.sheet("hit_" .. string.lower(e), x, y - 22 * k, 84 * k, 0.44)
+	end
+end
+
+-- 奥義：敵 list（{x,y,dh}）に属性ごとの大技。cx,cy は画面の真ん中
+function Fx.storm(el: string?, list, cx: number, cy: number, onHit: ((any) -> ())?)
+	local e = if el and C3[el] then el else "Light"
+	local function one(name, en, i, gap, sz, dur, at, sh)
+		Fx.sheet(name, en.x, en.y + 8, sz, dur, { g = true, dl = i * gap, at = at, cb = function()
+			if onHit then
+				onHit(en)
+			end
+		end })
+	end
+	if e == "Dark" then
+		Fx.sheet("ult_dark", cx, cy, 440, 1.2, { at = 0.66, cb = function()
+			for i, en in list do
+				Fx.sheet("hit_dark", en.x, en.y - (en.dh or 40) * 0.4, 110, 0.48, { dl = (i - 1) * 0.03 })
+				if onHit then
+					onHit(en)
+				end
+			end
+		end })
+		return
+	end
+	if e == "Water" then
+		table.sort(list, function(a, b)
+			return a.x < b.x
+		end)
+	end
+	local P = ({ Fire = { "ult_fire", 0.08, 160, 0.95, 0.2 }, Water = { "ult_water", 0.07, 165, 0.9, 0.3 }, Grass = { "ult_grass", 0.06, 160, 0.9, 0.3 }, Light = { "ult_light", 0.065, 170, 0.9, 0.25 } })[e]
+	for i, en in list do
+		one(P[1], en, i - 1, P[2], P[3], P[4], P[5])
+	end
+	if e == "Fire" then
+		for i = 0, 4 do
+			Fx.sheet("ult_fire", cx - 260 + math.random() * 520, cy - 80 + math.random() * 220, 110, 0.9, { g = true, dl = 0.12 + i * 0.13 })
+		end
+	end
 end
 
 return Fx

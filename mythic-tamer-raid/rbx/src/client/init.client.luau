@@ -1113,15 +1113,19 @@ local function applyFx(list)
 			local function go()
 				flashScreen(col, 0.45, 0.5)
 				shake(8, 0.6)
-				for i = 0, 2 do
-					task.delay(i * 0.12, function()
-						Fx.ring(x, y - 20, 120 + i * 120, if i % 2 == 1 then Color3.new(1, 1, 1) else col, 5)
-					end)
+				-- 描きおこしの奥義：画面に見えている敵それぞれに属性の大技
+				local list = {}
+				for _, ac in actors do
+					if ac.kind == "enemy" and math.abs(ac.x - cam.X) < 520 and math.abs(ac.y - cam.Y) < 320 then
+						table.insert(list, { x = ac.x, y = ac.y, dh = ac.dh })
+					end
 				end
-				Fx.parts(x, y - 30, el, 24, 160, 30)
-				Fx.boom(x, y - 30, 46, el)
-				Fx.boom(x - 40, y - 10, 28, el)
-				Fx.boom(x + 44, y - 20, 30, el)
+				if #list == 0 then
+					table.insert(list, { x = x, y = y, dh = 40 })
+				end
+				Fx.storm(el, list, cam.X, cam.Y, function()
+					shake(3, 0.1)
+				end)
 			end
 			if uid == myId and mk and Monsters[mk] then
 				local d = Fx.cutIn({ rar = Monsters[mk].r, el = el, tag = "奥義", sub = Monsters[mk].n, name = tostring(a), mon = mk, shiny = shiny })
@@ -1139,6 +1143,13 @@ local function applyFx(list)
 			flashScreen(hex(b), if c == myId then 0.4 else 0.15, 0.4)
 			Audio.sfx("ougi", 0.2)
 			burst(x, y - 30, hex(b), if c == myId then 180 else 110, 5)
+			-- 強化のオーラ（描きおこし）：使った人と、味方のモンスター
+			Fx.sheet("buff", x, y + 6, if c == myId then 110 else 80, 0.76, { g = true })
+			for _, ac in actors do
+				if ac.kind == "mon" and math.abs(ac.x - x) < 600 then
+					Fx.sheet("buff", ac.x, ac.y + 6, math.max(70, ac.dh * 1.7), 0.72, { g = true })
+				end
+			end
 		elseif kind == "fever" then
 			showBanner("UNISON FEVER!!", "20秒間 攻撃力×3", UI.C.gold)
 			Audio.sfx("fanfare")
@@ -1543,6 +1554,7 @@ RunService.RenderStepped:Connect(function(dt)
 				Fx.hit(pr.tx, pr.ty, pr.el, pr.big, math.deg(math.atan2(pr.ty - pr.sy, pr.tx - pr.sx)))
 				kick(tgt, "hit", pr.tx - pr.sx, pr.ty - pr.sy)
 				if pr.big then
+					Fx.sig(tgt.x, tgt.y, pr.el)
 					shake(2, 0.12)
 				end
 			end

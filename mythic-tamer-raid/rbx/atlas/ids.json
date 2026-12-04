@@ -121,6 +121,7 @@
   "Class",
   "ClassBg",
   "Fx",
+  "FxSheet",
   "Icon",
   "Loading",
   "LoadingBg",
@@ -160,5 +161,13 @@
  "LoadingPoster_3.png": {
   "sha": "71fd683a2e1fb5fe5a25757f15496322ff13292d",
   "id": 78305854140611
+ },
+ "FxSheet_0.png": {
+  "sha": "75d79b70df40198e727ec447afd2ec9f03fb16a4",
+  "id": 123418922926678
+ },
+ "FxSheet_1.png": {
+  "sha": "c44828c6ed84740ad34e68dfa262af7292188df9",
+  "id": 74435818654861
  }
 }

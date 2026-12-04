@@ -233,6 +233,10 @@ y=63 └────────────────────────
 | `charge` | 技を出す前のため（魔法陣） |
 | `buff` | 魔導書の秘術で強化された味方・自分 |
 
+Roblox：コマは `rbx/assets/fxsheet/`（112×112）→ アトラス `FxSheet` にアップロード。`Fx.sheet` が `ImageRectOffset` を1コマずつ切りかえて再生（`Fx.sig`＝技の当たり、`Fx.storm`＝奥義、`Fx.charge`＝ため、秘術＝`buff`）。
+
+**たまごの孵化**：ひび割れは使わない。たまごが光をためて揺れる → 足元に魔法陣（`hatch_circle`）→ 光になって弾ける（`hatch_burst`、上位レアは `hatch_rainbow`）→ 光の中からモンスター → 後ろで光の輪（`hatch_aura`、くり返し）。プロンプトは `prompts/hatch_fx.md`。
+
 ---
 
 ## 3. マイキャラクター（2Dアバター＆おしゃれ）
