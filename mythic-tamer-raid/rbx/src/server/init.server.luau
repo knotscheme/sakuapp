@@ -388,12 +388,16 @@ local GC = require(ReplicatedStorage:WaitForChild("Shared").Config.Game)
 local BLOCK = {}
 for _, f in GC.FAC do
 	local r = f.r
-	table.insert(BLOCK, { r[1] + 10, r[2], r[1] + r[3] - 10, r[2] + r[4] - 12 })
+	table.insert(BLOCK, { r[1] + 16, r[2], r[1] + r[3] - 16, r[2] + r[4] - 20 })
 end
 local FOUNT = Vector2.new(640, 418)
+local slideSide = {}
+Players.PlayerRemoving:Connect(function(plr)
+	slideSide[plr] = nil
+end)
 local function walkable(q)
 	local d = q - FOUNT
-	if (d.X / 80) ^ 2 + (d.Y / 48) ^ 2 < 1 then
+	if (d.X / 72) ^ 2 + (d.Y / 42) ^ 2 < 1 then
 		return false
 	end
 	for _, b in BLOCK do
@@ -413,15 +417,32 @@ RunService.Heartbeat:Connect(function(dt)
 			local step = 80 * dt * (if m > 0.5 then dashMul(plr) else 1)
 			local q = if m <= step then t else p + v.Unit * step
 			if not walkable(q) then
-				-- 壁ぞいにすべる：横だけ → 縦だけ → 止まる
-				local qx = Vector2.new(p.X + math.sign(v.X) * math.min(step, math.abs(v.X)), p.Y)
-				local qy = Vector2.new(p.X, p.Y + math.sign(v.Y) * math.min(step, math.abs(v.Y)))
-				q = if math.abs(v.X) > 0.5 and walkable(qx) then qx
-					elseif math.abs(v.Y) > 0.5 and walkable(qy) then qy
-					else p
+				-- まわりこむ：目的地の方向から少しずつ角度をずらして、通れる向きへ進む（左右は一度決めたら続ける）
+				q = p
+				local dir = v.Unit
+				local side = slideSide[plr] or 1
+				for _, sd in { side, -side } do
+					local ok = false
+					for deg = 20, 100, 20 do
+						local a = math.rad(deg) * sd
+						local c, sn = math.cos(a), math.sin(a)
+						local d2 = Vector2.new(dir.X * c - dir.Y * sn, dir.X * sn + dir.Y * c)
+						local q2 = p + d2 * math.min(step, m)
+						if walkable(q2) then
+							q, ok = q2, true
+							slideSide[plr] = sd
+							break
+						end
+					end
+					if ok then
+						break
+					end
+				end
 				if q == p then
 					townTgt[plr] = p
 				end
+			else
+				slideSide[plr] = nil
 			end
 			townPos[plr] = q
 		end
