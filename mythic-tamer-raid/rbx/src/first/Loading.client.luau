@@ -1,4 +1,4 @@
--- ロード画面：背景・7クラスの立ち絵・ロゴ・ロードバー。試作の #load と同じ並び（960×540 の中に置いて画面に合わせて拡大）
+-- ロード画面：ポスター（7クラス＋モンスター＋バハムート）・ロゴ・ロードバー。試作の #load と同じ並び（960×540 の中に置いて画面に合わせて拡大）
 -- クライアントの準備ができたら（プレイヤーの属性 MTRReady）フェードして消える
 local Players = game:GetService("Players")
 local ReplicatedFirst = game:GetService("ReplicatedFirst")
@@ -35,16 +35,45 @@ back.BackgroundColor3 = Color3.fromRGB(12, 16, 36)
 back.BorderSizePixel = 0
 back.Size = UDim2.fromScale(1, 1)
 back.Parent = gui
-local bg = img("bg", back)
-bg.Size = UDim2.fromScale(1, 1)
-bg.ScaleType = Enum.ScaleType.Crop
+-- ポスター（1920×1080 を 960×540 の4枚に分けたもの）を画面いっぱいに（はみ出す分は切る）。最初は少し大きく、ゆっくり引く
+local poster = Instance.new("Frame")
+poster.BackgroundTransparency = 1
+poster.Size = UDim2.fromOffset(960, 540)
+poster.AnchorPoint = Vector2.new(0.5, 0.5)
+poster.Position = UDim2.fromScale(0.5, 0.5)
+poster.Parent = back
+local psc = Instance.new("UIScale")
+psc.Parent = poster
+local tiles = {}
+for i = 0, 3 do
+	local t = img("p" .. i, poster)
+	t.Size = UDim2.fromOffset(480, 270)
+	t.Position = UDim2.fromOffset((i % 2) * 480, (i // 2) * 270)
+	table.insert(tiles, t)
+end
+local zoom = 1.1
 
--- 960×540 の板を画面の真ん中に置いて拡大する
+-- 下を暗くしてバーを読みやすく
+local shade = Instance.new("Frame")
+shade.BorderSizePixel = 0
+shade.BackgroundColor3 = Color3.fromRGB(6, 8, 26)
+shade.AnchorPoint = Vector2.new(0, 1)
+shade.Position = UDim2.fromScale(0, 1)
+shade.Size = UDim2.fromScale(1, 0.24)
+shade.ZIndex = 5
+shade.Parent = back
+local sg = Instance.new("UIGradient")
+sg.Rotation = 90
+sg.Transparency = NumberSequence.new(1, 0.2)
+sg.Parent = shade
+
+-- 960×540 の板を画面の真ん中に置いて拡大する（ロゴとバー）
 local stage = Instance.new("Frame")
 stage.BackgroundTransparency = 1
 stage.Size = UDim2.fromOffset(960, 540)
 stage.AnchorPoint = Vector2.new(0.5, 0.5)
 stage.Position = UDim2.fromScale(0.5, 0.5)
+stage.ZIndex = 10
 stage.Parent = back
 local sc = Instance.new("UIScale")
 sc.Parent = stage
@@ -52,30 +81,15 @@ local function fit()
 	local v = gui.AbsoluteSize
 	if v.X > 0 then
 		sc.Scale = math.min(v.X / 960, v.Y / 540)
+		psc.Scale = math.max(v.X / 960, v.Y / 540) * zoom
 	end
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 
--- 7人：真ん中ほど手前・大きく、外ほど奥・小さく
-local ORD = { "Summoner", "Alchemist", "Guardian", "BeastTamer", "Hunter", "Elementalist", "TreasureHunter" }
-local chars = {}
-for i, k in ORD do
-	local d = math.abs(i - 4)
-	local a = ART["art_" .. k]
-	local hh = 215 - d * 22
-	local c = img("art_" .. k, stage)
-	c.Size = UDim2.fromOffset(math.floor(hh * a[4] / a[5]), hh)
-	c.AnchorPoint = Vector2.new(0.5, 1)
-	c.Position = UDim2.fromOffset(480 + (i - 4) * 122, 540 - 18 - d * 16)
-	c.ZIndex = 10 - d
-	c.ImageTransparency = 1
-	table.insert(chars, { c = c, y = 540 - 18 - d * 16, d = d, ph = i * 0.3 })
-end
-
 local logo = img("logo", stage)
-logo.Size = UDim2.fromOffset(400, math.floor(400 * ART.logo[5] / ART.logo[4]))
+logo.Size = UDim2.fromOffset(430, math.floor(430 * ART.logo[5] / ART.logo[4]))
 logo.AnchorPoint = Vector2.new(0.5, 0)
-logo.Position = UDim2.fromOffset(480, 26)
+logo.Position = UDim2.fromOffset(480, 14)
 logo.ZIndex = 20
 local ls = Instance.new("UIScale")
 ls.Scale = 0.6
@@ -84,9 +98,9 @@ ls.Parent = logo
 local bar = Instance.new("Frame")
 bar.BackgroundColor3 = Color3.fromRGB(11, 15, 34)
 bar.BackgroundTransparency = 0.2
-bar.Size = UDim2.fromOffset(360, 18)
+bar.Size = UDim2.fromOffset(420, 18)
 bar.AnchorPoint = Vector2.new(0.5, 0)
-bar.Position = UDim2.fromOffset(480, 238)
+bar.Position = UDim2.fromOffset(480, 478)
 bar.ZIndex = 20
 bar.Parent = stage
 local bc = Instance.new("UICorner")
@@ -115,9 +129,9 @@ txt.Font = Enum.Font.FredokaOne
 txt.TextSize = 15
 txt.TextColor3 = Color3.new(1, 1, 1)
 txt.Text = "Loading... 0%"
-txt.Size = UDim2.fromOffset(360, 20)
+txt.Size = UDim2.fromOffset(420, 20)
 txt.AnchorPoint = Vector2.new(0.5, 0)
-txt.Position = UDim2.fromOffset(480, 260)
+txt.Position = UDim2.fromOffset(480, 500)
 txt.ZIndex = 20
 txt.Parent = stage
 local ts = Instance.new("UIStroke")
@@ -130,24 +144,16 @@ fit()
 
 -- 絵を先に読む（ロード画面そのものの絵）
 pcall(function()
-	ContentProvider:PreloadAsync({ bg, logo })
+	ContentProvider:PreloadAsync({ tiles[1], tiles[2], tiles[3], tiles[4], logo })
 end)
 -- 出てくる演出
 TweenService:Create(ls, TweenInfo.new(0.6, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
-for _, ch in chars do
-	ch.c.Position = UDim2.fromOffset(ch.c.Position.X.Offset, ch.y + 30)
-	task.delay(0.1 + ch.d * 0.12, function()
-		TweenService:Create(ch.c, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { ImageTransparency = 0, Position = UDim2.fromOffset(ch.c.Position.X.Offset, ch.y) }):Play()
-	end)
-end
 local t0 = os.clock()
+-- ポスターをゆっくり引く（5秒で 1.1倍 → 1倍）
 local bob = RunService.RenderStepped:Connect(function()
-	if os.clock() - t0 < 1 then
-		return
-	end
-	for _, ch in chars do
-		ch.c.Position = UDim2.fromOffset(ch.c.Position.X.Offset, ch.y - math.max(0, math.sin((os.clock() + ch.ph) * math.pi / 1.2)) * 5)
-	end
+	local k = math.min(1, (os.clock() - t0) / 5)
+	zoom = 1 + 0.1 * (1 - k) ^ 2
+	fit()
 end)
 
 -- 進み：ゲームの読みこみ → クライアントの準備（絵のアトラスを読み終わる）。見た目は少しずつ追いかける

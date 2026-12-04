@@ -68,7 +68,7 @@ def module(group, items):
     """1枚＝1つの ModuleScript（Sprites/グループ/名前）。使う時に読み込むので、街にいる間にダンジョンの絵を読まずにすむ
     アトラスが Roblox にアップロード済みのグループは、埋め込みを作らない（公開データを小さくするため）"""
     items = [(n, im.convert('RGBA')) for n, im in items]
-    if group not in ('Icon', 'Fx', 'Class', 'ClassBg', 'Loading', 'LoadingBg'):
+    if group not in ('Icon', 'Fx', 'Class', 'ClassBg') and not group.startswith('Loading'):
         # 半透明を使わない絵は、少しでも色があれば不透明にそろえる（埋め込みと同じ）
         items = [(n, Image.merge('RGBA', (*im.split()[:3], im.split()[3].point(lambda a: 255 if a > 0 else 0)))) for n, im in items]
     ALL[group] = items
@@ -122,6 +122,9 @@ for f in sorted(glob.glob('assets/class/class_*.png')):
 module('Loading', [('logo', _logo.resize((640, round(_logo.height * 640 / _logo.width)), Image.LANCZOS))] + _arts)
 _lbg = Image.open('assets/class/loading_bg.png').convert('RGBA')
 module('LoadingBg', [('bg', _lbg.resize((1024, round(_lbg.height * 1024 / _lbg.width)), Image.LANCZOS))])
+# ロード画面のポスター（tools/poster で作った 1920×1080 を 960×540 の4枚に分ける。左上・右上・左下・右下）
+_pst = Image.open('assets/class/poster.png').convert('RGBA')
+module('LoadingPoster', [(f'p{i}', _pst.crop(((i % 2) * 960, (i // 2) * 540, (i % 2) * 960 + 960, (i // 2) * 540 + 540))) for i in range(4)])
 # モンスター
 module('Mon', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('assets/pixel/mon/*.png'))] + [(os.path.basename(f)[5:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/boss_*.png'))])
 
@@ -192,7 +195,7 @@ open(f'{OUT}/Atlas.luau', 'w').write('\n'.join(L) + '\n')
 # ロード画面用（ReplicatedFirst/LoadArt）：画像の番号と位置
 os.makedirs('rbx/src/first', exist_ok=True)
 L = ['-- 自動生成（tools/rbx_pack.py）。ロード画面の絵：[名前] = { 画像の番号, x, y, 幅, 高さ }', 'return {']
-for g in ('Loading', 'LoadingBg'):
+for g in ('Loading', 'LoadingBg', 'LoadingPoster'):
     for n, (k, x, y, w, h) in MAN[g]['items'].items():
         e = IDS.get(MAN[g]['files'][k]['file'])
         L.append(f'\t["{n}"] = {{ {e["id"] if e and e.get("sha") == MAN[g]["files"][k]["sha"] else 0}, {x}, {y}, {w}, {h} }},')

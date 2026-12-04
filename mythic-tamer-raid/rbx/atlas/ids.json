@@ -124,6 +124,7 @@
   "Icon",
   "Loading",
   "LoadingBg",
+  "LoadingPoster",
   "Misc",
   "Mon",
   "Town"
@@ -143,5 +144,21 @@
  "LoadingBg_0.png": {
   "sha": "89cb686beb58319571f66dec2a90608ec2d6ae67",
   "id": 84833556100077
+ },
+ "LoadingPoster_0.png": {
+  "sha": "0dce27c6907afab9e0c4a588c6cb5597fc768d7f",
+  "id": 134828318524172
+ },
+ "LoadingPoster_1.png": {
+  "sha": "7a29c0dc3eef2b4530b118a1cfae955107069d60",
+  "id": 108954007803759
+ },
+ "LoadingPoster_2.png": {
+  "sha": "34c65a6bc024ecab3b20071031b4b26fd549051a",
+  "id": 76552957020959
+ },
+ "LoadingPoster_3.png": {
+  "sha": "71fd683a2e1fb5fe5a25757f15496322ff13292d",
+  "id": 78305854140611
  }
 }
