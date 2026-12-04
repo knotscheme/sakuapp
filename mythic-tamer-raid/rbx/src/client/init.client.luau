@@ -595,6 +595,19 @@ do
 	-- 右：デイリークエストの札（3つ全部。押すとイベントのクエストを開く）。左のつまみで右に隠せる
 	local CW_, CH_ = 186, 118
 	local holder = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0), Size = UDim2.fromOffset(CW_ + 22, CH_), Position = UDim2.new(0, 10, 0, 6), Parent = townHud })
+	-- Roblox のボタン（左上）の段より下に置く
+	local GuiService = game:GetService("GuiService")
+	local qy = 6
+	local shown = true
+	local function placeQ()
+		local tb = GuiService.TopbarInset
+		local k = math.max(uiScale.Scale, 0.01)
+		qy = math.max(6, (tb.Max.Y - hud.AbsolutePosition.Y) / k + 6)
+		holder.Position = UDim2.new(0, if shown then 10 else -CW_ + 6, 0, qy)
+	end
+	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(placeQ)
+	uiScale:GetPropertyChangedSignal("Scale"):Connect(placeQ)
+	task.defer(placeQ)
 	local qc = UI.button({ Text = "", AnchorPoint = Vector2.new(0, 0), Size = UDim2.fromOffset(CW_, CH_), Position = UDim2.new(0, 0, 0, 0), BackgroundColor3 = Color3.fromRGB(11, 15, 34), BackgroundTransparency = 0.12, Parent = holder }, function()
 		Panels.event("quest")
 	end)
@@ -609,13 +622,12 @@ do
 		local num = UI.text({ Text = "", TextSize = 9, Size = UDim2.fromScale(1, 1), ZIndex = 3, Parent = bg })
 		qRows[i] = { name = name, rew = rew, fill = fill, num = num }
 	end
-	-- つまみ（押すと札が右にすべって隠れる／出てくる）
-	local shown = true
+	-- つまみ（押すと札が左にすべって隠れる／出てくる）
 	local tab
 	tab = UI.button({ Text = "<", TextSize = 16, Size = UDim2.fromOffset(22, 52), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), BackgroundColor3 = Color3.fromRGB(38, 50, 92), Parent = holder }, function()
 		shown = not shown
 		tab.Text = if shown then "<" else ">"
-		UI.tween(holder, 0.25, { Position = UDim2.new(0, if shown then 10 else -CW_ + 6, 0, 6) })
+		UI.tween(holder, 0.25, { Position = UDim2.new(0, if shown then 10 else -CW_ + 6, 0, qy) })
 	end)
 end
 
