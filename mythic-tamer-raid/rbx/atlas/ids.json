@@ -118,10 +118,20 @@
   "ArenaSkyRuins",
   "ArenaVolcano",
   "Av",
+  "Class",
+  "ClassBg",
   "Fx",
   "Icon",
   "Misc",
   "Mon",
   "Town"
- ]
+ ],
+ "Class_0.png": {
+  "sha": "ea7de621114315bcbddfafb2616b2d3ccc14ba49",
+  "id": 128572610413091
+ },
+ "ClassBg_0.png": {
+  "sha": "49c83bd12d30fcac527020cf9c7cf380001add5c",
+  "id": 119017236229262
+ }
 }

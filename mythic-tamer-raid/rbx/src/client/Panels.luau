@@ -968,6 +968,17 @@ function P.classShop()
 		local d = ctx.prof()
 		clsSel = clsSel or d.cls
 		-- 全画面：左＝一覧、真ん中＝大きなキャラ、右＝くわしく
+		-- 背景の絵（大広間）を窓いっぱいに
+		if Sprite.content("ClassBg/bg") then
+			local bgi = Sprite.new("ClassBg/bg")
+			bgi.Size = UDim2.new(1, 24, 1, 58)
+			bgi.Position = UDim2.fromOffset(-12, -47)
+			bgi.ScaleType = Enum.ScaleType.Crop
+			bgi.ResampleMode = Enum.ResamplerMode.Default
+			bgi.ImageTransparency = 0.15
+			bgi.ZIndex = 0
+			bgi.Parent = body
+		end
 		local lw0 = math.floor(BW * 0.3)
 		local rw0 = math.floor(BW * 0.32)
 		local L = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(0, lw0, 1, 0), Parent = body })
@@ -985,8 +996,21 @@ function P.classShop()
 		local gg = Instance.new("UIGradient")
 		gg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(0.7, 0.85), NumberSequenceKeypoint.new(1, 1) })
 		gg.Parent = glow
-		local avf = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(av, av), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -14), ZIndex = 2, Parent = Cn })
-		avLayers(avf, avKey(d.av, d.weapon), av)
+		local artC, aw, ah = Sprite.content("Class/art_" .. clsSel)
+		if artC then
+			-- クラスの立ち絵（ないクラスは主人公の絵）
+			local hh = math.min(BH - 40, 300)
+			local art = Sprite.new("Class/art_" .. clsSel)
+			art.ResampleMode = Enum.ResamplerMode.Default
+			art.Size = UDim2.fromOffset(math.floor(hh * aw / ah), hh)
+			art.AnchorPoint = Vector2.new(0.5, 1)
+			art.Position = UDim2.new(0.5, 0, 1, -30)
+			art.ZIndex = 2
+			art.Parent = Cn
+		else
+			local avf = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(av, av), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -14), ZIndex = 2, Parent = Cn })
+			avLayers(avf, avKey(d.av, d.weapon), av)
+		end
 		UI.text({ Text = cv.n, TextSize = 22, TextColor3 = hex(cv.c):Lerp(Color3.new(1, 1, 1), 0.2), Size = UDim2.new(1, 0, 0, 28), AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Parent = Cn })
 		UI.lhd(L, "クラスロール：1回 ジェム" .. CLROLL .. "個。もう持っているクラスはコインに変わる")
 		local sf = UI.scroll(L, UDim2.new(1, 0, 1, -20), UDim2.fromOffset(0, 20))
@@ -1006,10 +1030,20 @@ function P.classShop()
 			UI.grad(row, hex(v.c):Lerp(UI.C.card2, if own then 0.72 else 0.88), UI.C.card2, 0)
 			UI.corner(row, 9)
 			UI.stroke(row, if on then UI.C.on else UI.C.edge, if on then 2 else 1, if on then 0 else 0.55)
-			local bar = UI.frame({ BackgroundColor3 = hex(v.c), Size = UDim2.new(0, 3, 1, -14), Position = UDim2.fromOffset(6, 7), Parent = row })
-			UI.corner(bar, 2)
-			UI.text({ Text = v.n, TextSize = 14, TextColor3 = if own then Color3.new(1, 1, 1) else UI.C.mute, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -110, 0, 18), Position = UDim2.fromOffset(16, 4), Parent = row })
-			UI.text({ Text = (splitDesc(v.d)), TextSize = 10, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -110, 0, 14), Position = UDim2.fromOffset(16, 24), Parent = row })
+			local ix = 16
+			if Sprite.content("Class/icon_" .. k) then
+				local ic = Sprite.new("Class/icon_" .. k)
+				ic.ResampleMode = Enum.ResamplerMode.Default
+				ic.Size = UDim2.fromOffset(34, 34)
+				ic.Position = UDim2.fromOffset(6, 5)
+				ic.Parent = row
+				ix = 46
+			else
+				local bar = UI.frame({ BackgroundColor3 = hex(v.c), Size = UDim2.new(0, 3, 1, -14), Position = UDim2.fromOffset(6, 7), Parent = row })
+				UI.corner(bar, 2)
+			end
+			UI.text({ Text = v.n, TextSize = 14, TextColor3 = if own then Color3.new(1, 1, 1) else UI.C.mute, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -ix - 94, 0, 18), Position = UDim2.fromOffset(ix, 4), Parent = row })
+			UI.text({ Text = (splitDesc(v.d)), TextSize = 10, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -ix - 94, 0, 14), Position = UDim2.fromOffset(ix, 24), Parent = row })
 			if cur or own then
 				local b = UI.badge(row, if cur then "使用中" else "所持", if cur then UI.C.eq else UI.C.ok)
 				b.AnchorPoint = Vector2.new(1, 0.5)

@@ -68,7 +68,7 @@ def module(group, items):
     """1枚＝1つの ModuleScript（Sprites/グループ/名前）。使う時に読み込むので、街にいる間にダンジョンの絵を読まずにすむ
     アトラスが Roblox にアップロード済みのグループは、埋め込みを作らない（公開データを小さくするため）"""
     items = [(n, im.convert('RGBA')) for n, im in items]
-    if group not in ('Icon', 'Fx'):
+    if group not in ('Icon', 'Fx', 'Class', 'ClassBg'):
         # 半透明を使わない絵は、少しでも色があれば不透明にそろえる（埋め込みと同じ）
         items = [(n, Image.merge('RGBA', (*im.split()[:3], im.split()[3].point(lambda a: 255 if a > 0 else 0)))) for n, im in items]
     ALL[group] = items
@@ -82,7 +82,7 @@ def module(group, items):
     os.makedirs(d_, exist_ok=True)
     tot = 0
     for name, im in items:
-        w, h, p, d = enc(im, group in ('Icon', 'Fx'))
+        w, h, p, d = enc(im, group in ('Icon', 'Fx', 'Class'))
         s = f'-- 自動生成（tools/rbx_pack.py）。手で直さない\nreturn {{ w = {w}, h = {h}, p = "{p}", d = "{d}" }}\n'
         open(f'{d_}/{name}.luau', 'w').write(s)
         tot += len(s)
@@ -107,6 +107,10 @@ eggs = Image.open('assets/pixel/item/eggs.png')
 names = ['white', 'silver', 'gold', 'red', 'pink', 'rainbow']
 _sign = Image.open('assets/pixel/map/g_sign.png').convert('RGBA')
 module('Misc', [(f'egg_{n}', eggs.crop((i * 56, 0, i * 56 + 56, 64))) for i, n in enumerate(names)] + [('sign', _sign.crop(_sign.getbbox()))])  # sign：街の看板（42×46）
+# クラスの絵（assets/class。tools/class_art.py で紫を抜いたもの）：立ち絵 art_<ID>・アイコン icon_<ID>、背景は別グループ
+module('Class', [('art_' + os.path.basename(f)[6:-4], Image.open(f)) for f in sorted(glob.glob('assets/class/class_*.png')) if not f.endswith('_bg.png')] + [('icon_' + os.path.basename(f)[10:-4], Image.open(f)) for f in sorted(glob.glob('assets/class/classicon_*.png'))])
+_cbg = Image.open('assets/class/class_bg.png').convert('RGBA')
+module('ClassBg', [('bg', _cbg.resize((1024, round(_cbg.height * 1024 / _cbg.width)), Image.LANCZOS))])
 # モンスター
 module('Mon', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('assets/pixel/mon/*.png'))] + [(os.path.basename(f)[5:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/boss_*.png'))])
 
