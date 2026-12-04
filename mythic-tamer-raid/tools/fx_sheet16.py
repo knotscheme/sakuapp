@@ -11,7 +11,7 @@ def lines(m):
     idx = np.where(m > .5)[0]
     out = []
     for i in idx:
-        if not out or i - out[-1][-1] > 3:
+        if not out or i - out[-1][-1] > 8:  # 2本の線が近くに並んでいるシートは1本とみなす
             out.append([i])
         else:
             out[-1].append(i)

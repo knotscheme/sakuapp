@@ -967,6 +967,10 @@ function Fx.secWaza(k: string, x: number, y: number)
 	local f = SECFB[k] or SECFB.lilith
 	if k == "nocturne" then
 		Fx.sheet(secSh(k, true), x, y + 8, 150, 0.56, { g = true })
+	elseif k == "lilith" then
+		-- 足もとから氷の柱が立ち、光って砕ける
+		Fx.sheet(secSh(k, true), x, y + 6, 140, 0.8, { g = true })
+		Fx.parts(x, y - 20, f[3], 8, 50, 24)
 	else
 		Fx.sheet(secSh(k, true), x, y + 5, 120, 0.52, { g = true })
 		Fx.parts(x, y - 20, f[3], 8, 50, 24)
@@ -993,8 +997,8 @@ function Fx.secUlt(k: string, list, cx: number, cy: number, mx: number, my: numb
 			Fx.sheet("buff", a.x, a.y + 6, 110, 0.76, { g = true, dl = 0.9 })
 		end
 	elseif k == "lilith" then
-		-- 永遠の銀世界：画面の真ん中から氷が広がり、敵ごとに氷が砕ける
-		Fx.sheet(secSh(k, false), cx, cy + 60, 440, 1.2, { g = true, at = 0.55, cb = function()
+		-- 永遠の銀世界：雪の結晶→氷の魔法陣とオーロラ→氷の柱→氷の蓮が咲いて砕ける。敵ごとに氷の柱が立って砕ける
+		Fx.sheet(secSh(k, false), cx, cy + 60, 520, 1.8, { g = true, at = 0.62, cb = function()
 			each(0.05)
 		end })
 		for i = 0, 23 do
