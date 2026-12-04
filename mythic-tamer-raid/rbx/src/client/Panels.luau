@@ -14,6 +14,7 @@ local Fx = require(script.Parent.Fx)
 local Daily = require(Shared.Config.Daily)
 local FuseAll = require(Shared.Config.FuseAll)
 local Shop = require(Shared.Config.Shop)
+local Sell = require(Shared.Config.Sell)
 local MarketplaceService = game:GetService("MarketplaceService")
 
 local P = {}
@@ -1301,7 +1302,10 @@ local function makeDrag(btn: GuiButton, holdT: number, targets, scroller: Scroll
 end
 
 -- ステータス・編成：上に編成の枠、下にBOX、右にテイマー。ドラッグで入れる・入れ替える・外す
+-- 「売る」を押すと売るモード：BOXをタップしてえらび、右の板で確認してからコインにする
+local sellMode, sellSel = false, {}
 function P.status()
+	sellMode, sellSel = false, {}
 	open("status", "ステータス・編成", 740, 330, function(body)
 		local d = ctx.prof()
 		local L, R, lw = mdL(body, 230)
@@ -1393,7 +1397,24 @@ function P.status()
 			UI.badge(s, if i == 1 then "リーダー" else "控え", if i == 1 then UI.C.eq else UI.C.dim, true)
 			table.insert(slots, { s, i })
 		end
-		UI.lhd(L, "BOX — タップで入れる／外す・ドラッグで枠へ", 114)
+		-- 売ったり外したりで消えたモンスターは、えらんだ中から外す
+		do
+			local alive = {}
+			for _, m in d.mons do
+				if sellSel[m.uid] and not table.find(d.party, m.uid) then
+					alive[m.uid] = true
+				end
+			end
+			sellSel = alive
+		end
+		local bh = UI.lhd(L, if sellMode then "売るモード — タップで売るモンスターをえらぶ（編成中は売れません）" else "BOX — タップで入れる／外す・ドラッグで枠へ", 114)
+		bh.Size = UDim2.new(1, -78, 0, 16)
+		bh.TextColor3 = if sellMode then UI.C.gold else UI.C.mute
+		UI.btn(L, { text = if sellMode then "やめる" else "売る", kind = if sellMode then "sub" else "red", ts = 11, size = UDim2.fromOffset(72, 20), anchor = Vector2.new(1, 0), pos = UDim2.new(1, 0, 0, 111) }, function()
+			sellMode = not sellMode
+			sellSel = {}
+			P.refresh()
+		end)
 		local sf = cardScroll(L, 132, lw, 84, 96)
 		local list = table.clone(d.mons)
 		table.sort(list, function(a, b)
@@ -1401,6 +1422,17 @@ function P.status()
 		end)
 		for i, m in list do
 			local inP = table.find(d.party, m.uid)
+			if sellMode then
+				monCard(sf, m, sellSel[m.uid] == true, function()
+					if inP then
+						ctx.toast("編成中のモンスターは売れません")
+						return
+					end
+					sellSel[m.uid] = if sellSel[m.uid] then nil else true
+					P.refresh()
+				end, i, if inP then "編成中" elseif sellSel[m.uid] then Sell.price(m) .. "G" else nil, if sellSel[m.uid] then UI.C.gold else UI.C.eq)
+				continue
+			end
 			local cb = monCard(sf, m, inP ~= nil, function()
 				if dragState.moved then
 					return
@@ -1427,6 +1459,32 @@ function P.status()
 			makeDrag(dg[1], dg[3], targets, if dg[3] > 0 then sf else nil, function(to)
 				drop(dg[2], to)
 			end)
+		end
+		if sellMode then
+			local uids, total = {}, 0
+			for _, m in d.mons do
+				if sellSel[m.uid] then
+					table.insert(uids, m.uid)
+					total += Sell.price(m)
+				end
+			end
+			detail(R, {
+				title = "モンスターを売る",
+				desc = "えらんだモンスターをコインに変えます。売ったモンスターはもどりません",
+				kv = { { "えらんだ数", #uids .. "体" }, { "もらえるコイン", { "coin", total } } },
+				note = "値段：コモン50・レア100・エピック300・レジェンド800・ミシック2000・ウルトラ5000 × ランク（色違いは3倍）",
+				cta = { { text = if #uids > 0 then #uids .. "体を売る" else "モンスターをえらんでください", kind = "red", dis = #uids == 0, fn = function()
+					ctx.confirm("本当に売りますか？", #uids .. "体のモンスターを売って " .. total .. "コイン にします。\n売ったモンスターはもどりません", "売る", function()
+						local r = ctx.act("sell", uids)
+						if r and r.ok then
+							sellSel = {}
+							ctx.toast(r.msg)
+							P.refresh()
+						end
+					end, { kind = "red" })
+				end } },
+			})
+			return
 		end
 		local v = G.CL[d.cls] or G.CL.BeastTamer
 		local sp = G.SPELL[d.cls] or G.SPELL.BeastTamer

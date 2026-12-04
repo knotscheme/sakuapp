@@ -78,8 +78,10 @@ local map = UI.frame({ Name = "Map", BackgroundTransparency = 1, Size = UDim2.fr
 local mapScale = Instance.new("UIScale")
 mapScale.Parent = map
 local ground = UI.frame({ Name = "Ground", BackgroundTransparency = 1, ZIndex = 1, Parent = map })
-local actorsLayer = UI.frame({ Name = "Actors", BackgroundTransparency = 1, ZIndex = 2, Parent = map })
-local fxLayer = UI.frame({ Name = "Fx", BackgroundTransparency = 1, ZIndex = 3, Parent = map })
+-- オーラは地面の上・キャラの下（人やふきだしにかぶらないように）
+local auraLayer = UI.frame({ Name = "Aura", BackgroundTransparency = 1, ZIndex = 2, Parent = map })
+local actorsLayer = UI.frame({ Name = "Actors", BackgroundTransparency = 1, ZIndex = 3, Parent = map })
+local fxLayer = UI.frame({ Name = "Fx", BackgroundTransparency = 1, ZIndex = 4, Parent = map })
 local cutLayer = UI.frame({ Name = "CutIn", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 30, Parent = view })
 Fx.init(fxLayer, cutLayer)
 -- 画面のゆれ（試作の shake）
@@ -283,12 +285,16 @@ local function addAura(a, dw: number, dh: number)
 		local g = Instance.new("ImageLabel")
 		g.BackgroundTransparency = 1
 		g.AnchorPoint = Vector2.new(0.5, 0.8)
-		local w = math.max(dw * 1.25, 64)
+		-- 輪の幅は足元くらい（大きいモンスターでも大きくしすぎない）。輪は絵の幅の約65%
+		local ring = math.clamp(dw * 0.75, 48, 84)
+		local w = ring / 0.65
 		g.Size = UDim2.fromOffset(w, w * 102 / 120)
-		g.Position = UDim2.fromOffset(0, 2)
-		g.ImageTransparency = if v.r == "Ultra" then 0.45 else 0.35
-		g.ZIndex = 1
-		g.Parent = a.root
+		g.Position = UDim2.fromOffset(a.x, a.y + 2)
+		g.ImageTransparency = if v.r == "Ultra" then 0.45 else 0.3
+		g.Parent = auraLayer
+		a.root.Destroying:Connect(function()
+			g:Destroy()
+		end)
 		a.rfx.aura, a.rfx.ar, a.rfx.fr = g, v.r, -1
 	end
 end
@@ -299,6 +305,8 @@ local function stepAura(a, dt: number)
 	end
 	local f = x.f
 	if x.aura then
+		x.aura.Position = UDim2.fromOffset(a.x, a.y + 2)
+		x.aura.Visible = a.root.Visible
 		local fr = math.floor(a.t / 0.16) % 8
 		if fr ~= x.fr then
 			x.fr = fr

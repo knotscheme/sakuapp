@@ -10,6 +10,7 @@ local PD = require(script.Parent.PlayerData)
 local Daily = require(Shared.Config.Daily)
 local FuseAll = require(Shared.Config.FuseAll)
 local Shop = require(Shared.Config.Shop)
+local Sell = require(Shared.Config.Sell)
 local Codes = require(script.Parent.Codes)
 
 local rng = Random.new()
@@ -248,6 +249,37 @@ function H.fuse(d, ua, ub)
 	d.party = party
 	d.dex[m.id] = true
 	return { ok = true, big = big, id = m.id, rank = m.rank }
+end
+
+-- モンスターを売る（uids：売るモンスターの番号の表）。編成中は売れない
+function H.sell(d, uids)
+	if type(uids) ~= "table" or #uids == 0 or #uids > 1000 then
+		return { err = "モンスターをえらんでください" }
+	end
+	local want = {}
+	for _, u in uids do
+		if typeof(u) ~= "number" then
+			return { err = "?" }
+		end
+		if table.find(d.party, u) then
+			return { err = "編成中のモンスターは売れません" }
+		end
+		want[u] = true
+	end
+	local total, n = 0, 0
+	for i = #d.mons, 1, -1 do
+		local m = d.mons[i]
+		if want[m.uid] then
+			total += Sell.price(m)
+			n += 1
+			table.remove(d.mons, i)
+		end
+	end
+	if n == 0 then
+		return { err = "モンスターがいません" }
+	end
+	d.coins += total
+	return { ok = true, n = n, coins = total, msg = n .. "体を売って " .. total .. "コイン を受け取った！" }
 end
 
 -- 一括融合（ルールは Shared/Config/FuseAll）。大成功（10%）はふつうの融合と同じ

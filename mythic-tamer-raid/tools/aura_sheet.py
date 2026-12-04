@@ -15,8 +15,8 @@ for r, name in enumerate(['Epic', 'Legendary', 'Mythic', 'Ultra']):
     for c in range(8):
         cell = im[ys[r] + 4: ys[r + 1] - 3, xs[c] + 4: xs[c + 1] - 3]
         a = cell.max(axis=2)
-        a = np.clip((a - 18) / (255 - 18), 0, 1)  # 黒の地を透明に
-        rgb = np.clip(cell / np.maximum(a[..., None], 1e-3), 0, 255)  # 黒とまざった色をもどす
+        a = np.clip((a - 30) / (255 - 30), 0, 1) ** 1.4  # 黒の地と、うすいもやを透明に（輪の中が色で塗りつぶされないように）
+        rgb = np.clip(cell / np.maximum(a[..., None] ** (1 / 1.4), 0.25), 0, 255)  # 黒とまざった色をもどす（暗いところは持ち上げすぎない）
         out = np.dstack([rgb, a * 255]).astype('uint8')
         Image.fromarray(out, 'RGBA').resize((OW, OH), Image.LANCZOS).save(f'rbx/assets/aura/aura_{name}_{c}.png')
 print('ok')
