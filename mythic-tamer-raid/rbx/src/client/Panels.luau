@@ -15,6 +15,7 @@ local Shop = require(Shared.Config.Shop)
 local MarketplaceService = game:GetService("MarketplaceService")
 
 local P = {}
+local gachaInfo
 local ctx -- init から渡される
 P.current = nil :: string?
 local redraw: (() -> ())? = nil
@@ -2011,6 +2012,86 @@ function P.gemShop()
 	end)
 end
 
+-- ガチャのモンスターを押したとき：スキル・技・奥義を窓の上に重ねて出す（シークレットは当てるまで秘密）
+local GWZT = { multi = "近くの敵%d体", volley = "%d連射", single = "単体に大ダメージ", aoe = "着弾地点の周り", line = "直線上を貫く" }
+gachaInfo = function(body: Frame, id: string, hid: boolean)
+	local old = body:FindFirstChild("GachaInfo")
+	if old then
+		old:Destroy()
+	end
+	local m = Monsters[id] or { n = id, r = "Common", el = "Light" }
+	local M = Skills[id]
+	local dim = Instance.new("TextButton")
+	dim.Name = "GachaInfo"
+	dim.Text = ""
+	dim.AutoButtonColor = false
+	dim.BackgroundColor3 = Color3.new(0, 0, 0)
+	dim.BackgroundTransparency = 0.35
+	dim.Size = UDim2.new(1, 0, 1, 0)
+	dim.ZIndex = 50
+	dim.Parent = body
+	dim.Activated:Connect(function()
+		dim:Destroy()
+	end)
+	local card = UI.frame({ BackgroundColor3 = UI.C.card2, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(460, math.min(BH - 70, 250)), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 51, Parent = dim })
+	UI.corner(card, 12)
+	UI.stroke(card, if m.sec then Color3.fromRGB(255, 224, 102) else UI.C.edge, 2, 0)
+	local block = Instance.new("TextButton") -- カードの中を押しても閉じないように
+	block.Text = ""
+	block.BackgroundTransparency = 1
+	block.Size = UDim2.fromScale(1, 1)
+	block.Parent = card
+	local well = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(110, 110), Position = UDim2.fromOffset(10, 30), Parent = card })
+	artSprite("Mon/" .. id, 104)(well)
+	if hid then
+		for _, c in well:GetDescendants() do
+			if c:IsA("ImageLabel") then
+				c.ImageColor3 = Color3.new(0, 0, 0)
+			end
+		end
+	end
+	local rr = G.RAR[m.r] and G.RAR[m.r].n or m.r
+	local el = G.EL[m.el] and G.EL[m.el].n or ""
+	UI.text({ Text = if hid then "？？？" else m.n, TextSize = 16, TextColor3 = if m.sec then Color3.fromRGB(255, 224, 102) else Color3.new(1, 1, 1), Size = UDim2.fromOffset(120, 20), Position = UDim2.fromOffset(5, 142), Parent = card })
+	UI.text({ Text = (if m.sec then "★シークレット" else rr) .. "・" .. (if hid then "？" else el) .. "属性", TextSize = 10, TextColor3 = if m.sec then Color3.fromRGB(255, 224, 102) else (UI.RARITY[m.r] or UI.C.sub), Size = UDim2.fromOffset(120, 14), Position = UDim2.fromOffset(5, 162), Parent = card })
+	local sf = UI.scroll(card, UDim2.new(1, -146, 1, -20), UDim2.fromOffset(136, 10))
+	UI.vlist(sf, 5)
+	if hid or not M then
+		UI.text({ Text = if hid then "当てるまでのお楽しみ！\nシークレットだけの専用の技と奥義を持っています。" else "技のデータがありません", TextSize = 12, TextColor3 = UI.C.lav, TextWrapped = true, Size = UDim2.new(1, -6, 0, 60), Parent = sf })
+	else
+		local wz = string.format(GWZT[M.wz.t] or "", M.wz.k or 0)
+		local blocks = {
+			{ "スキル", "常に発動", M.sk[1], M.sk[2], false },
+			{ "技", "通常攻撃5回ごと", M.wz.n, "攻撃力×" .. M.wz.m .. "（" .. wz .. "）" .. (if M.wz.d then "・" .. M.wz.d else ""), false },
+			{ "奥義", "技5回ごと", M.ou.n, M.ou.d .. "（攻撃力×" .. M.ou.m .. "）", true },
+		}
+		for i, b in blocks do
+			local f = UI.frame({ BackgroundColor3 = if b[5] then UI.C.on else UI.C.well, BackgroundTransparency = if b[5] then 0.86 else 0.5, Size = UDim2.new(1, -6, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = i, Parent = sf })
+			UI.corner(f, 8)
+			UI.pad(f, 8, 5)
+			UI.vlist(f, 1)
+			UI.text({ Text = b[1] .. "  <font size=\"9\" color=\"#a99cc8\">" .. b[2] .. "</font>", RichText = true, TextSize = 10, TextColor3 = UI.C.on, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 13), LayoutOrder = 1, Parent = f })
+			UI.text({ Text = b[3], TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 16), LayoutOrder = 2, Parent = f })
+			UI.text({ Text = b[4], TextSize = 10, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, 12), LayoutOrder = 3, Parent = f })
+		end
+	end
+	local x = Instance.new("TextButton")
+	x.Text = "×"
+	x.Font = Enum.Font.GothamBold
+	x.TextSize = 18
+	x.TextColor3 = Color3.new(1, 1, 1)
+	x.BackgroundColor3 = UI.C.red
+	x.Size = UDim2.fromOffset(26, 26)
+	x.AnchorPoint = Vector2.new(1, 0)
+	x.Position = UDim2.new(1, -4, 0, 4)
+	x.Parent = card
+	UI.corner(x, 6)
+	x.Activated:Connect(function()
+		dim:Destroy()
+	end)
+	UI.text({ Text = "まわりを押すと閉じる", TextSize = 9, TextColor3 = UI.C.mute, Size = UDim2.fromOffset(120, 12), Position = UDim2.fromOffset(5, 6), Parent = card })
+end
+
 -- ミッドナイトガチャ（クリスマス限定）
 function P.gacha()
 	local GC = Shop.GACHA
@@ -2075,8 +2156,19 @@ function P.gacha()
 			UI.text({ Text = (if hid then "？？？" else m.n) .. (if d.dex[x.id] then " ○" else ""), TextSize = 13, TextColor3 = if m.sec then SECC else Color3.new(1, 1, 1), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -96, 0, 18), Position = UDim2.fromOffset(48, 2), Parent = row })
 			UI.text({ Text = (if m.sec then "★シークレット" else (G.RAR[m.r] and G.RAR[m.r].n or m.r)) .. "・" .. (if hid then "？" else (G.EL[m.el] and G.EL[m.el].n or "")) .. "属性", TextSize = 10, TextColor3 = if m.sec then SECC else (UI.RARITY[m.r] or UI.C.sub), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -96, 0, 14), Position = UDim2.fromOffset(48, 22), Parent = row })
 			UI.text({ Text = x.p .. "%", TextSize = 15, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(50, 44), Position = UDim2.new(1, -50, 0, 0), Parent = row })
+			-- 押すとそのモンスターのスキル・技・奥義を見られる
+			local hit = Instance.new("TextButton")
+			hit.Text = ""
+			hit.BackgroundTransparency = 1
+			hit.Size = UDim2.fromScale(1, 1)
+			hit.ZIndex = 5
+			hit.Parent = row
+			hit.Activated:Connect(function()
+				UI.click()
+				gachaInfo(body, x.id, hid)
+			end)
 		end
-		UI.text({ Text = "10回まとめて引くと、ミシック以上が1体確定！\n★シークレット3体は当たったら超ラッキー！", TextSize = 10, TextColor3 = UI.C.gold, TextWrapped = true, Size = UDim2.new(1, -12, 0, 30), Position = UDim2.new(0, 6, 1, -36), Parent = R })
+		UI.text({ Text = "モンスターを押すと技が見られます\n10回でミシック以上1体確定・★シークレットは超ラッキー！", TextSize = 10, TextColor3 = UI.C.gold, TextWrapped = true, Size = UDim2.new(1, -12, 0, 30), Position = UDim2.new(0, 6, 1, -36), Parent = R })
 		-- 下：引くボタン
 		local tk = (d.tickets and d.tickets[GC.key]) or 0
 		local bw3 = 210
