@@ -1,0 +1,23 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+/* Roblox のアイコン（512×512）クリスマス版：雪の夜とツリーの前に、ビーストテイマーと聖夜竜ノエル。足もとにプレゼント */
+html,body{margin:0}
+#p{position:relative;width:512px;height:512px;overflow:hidden;background:#141a3a}
+.L{position:absolute}
+#bg{inset:0;background:url(../../assets/class/gacha_xmas_bg.png) 92% 30%/auto 560px no-repeat;filter:saturate(1.15)}
+#glow{left:50%;top:44%;width:520px;height:520px;transform:translate(-50%,-50%);background:radial-gradient(circle,#ffe9a0aa 0,#ffd06a44 30%,transparent 62%)}
+#noel{left:300px;top:40px;width:250px;image-rendering:pixelated;transform:translateX(-50%) scaleX(-1);filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 22px #fff3b0)}
+#hero{left:205px;bottom:-8px;height:340px;transform:translateX(-50%);filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 8px 14px #000a)}
+.gift{image-rendering:pixelated;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 4px 6px #0008)}
+#vig{inset:0;background:radial-gradient(circle at 50% 45%,transparent 60%,#0007 100%)}
+.sn{position:absolute;border-radius:50%;background:#fff;filter:blur(.6px)}
+</style></head><body><div id="p">
+<div class="L" id="bg"></div><div class="L" id="glow"></div>
+<img class="L" id="noel" src="../../assets/pixel/mon/xm_noel.png">
+<img class="L" id="hero" src="../../assets/class/class_BeastTamer.png">
+<img class="L gift" style="left:350px;bottom:14px;width:120px" src="../../rbx/assets/icon/present.png">
+<img class="L gift" style="left:440px;bottom:8px;width:72px" src="../../rbx/assets/icon/present.png">
+<div class="L" id="vig"></div><div id="sn"></div>
+</div><script>
+let r=3;const R=()=>(r=(r*9301+49297)%233280)/233280;const s=document.getElementById('sn');
+for(let i=0;i<60;i++){const e=document.createElement('i');e.className='sn';const z=2+R()*5;e.style.cssText=`left:${R()*512}px;top:${R()*512}px;width:${z}px;height:${z}px;opacity:${.5+R()*.5}`;s.appendChild(e)}
+</script></body></html>

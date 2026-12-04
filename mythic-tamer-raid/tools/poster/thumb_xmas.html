@@ -1,0 +1,39 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+/* サムネイル（1920×1080）クリスマス版：雪の夜にロゴ、後ろにフロスト・クランプス、7クラスとクリスマスのモンスター */
+html,body{margin:0;background:#000}
+#p{position:relative;width:1920px;height:1080px;overflow:hidden;background:#0c1024}
+.L{position:absolute}
+#bg{inset:0;background:url(../../assets/class/gacha_xmas_bg.png) center 40%/cover;filter:brightness(.9) saturate(1.1)}
+#krampus{left:960px;bottom:250px;width:860px;image-rendering:pixelated;transform:translateX(-50%);filter:brightness(.55) saturate(1.2) drop-shadow(0 0 36px #8ad8ffcc) drop-shadow(0 0 8px #cfefff);opacity:.95}
+#fog{left:0;right:0;bottom:240px;height:260px;background:linear-gradient(transparent,#dfeaff66 60%,transparent);filter:blur(20px)}
+.ch{transform:translateX(-50%)}
+.ch img{display:block;height:100%;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 18px var(--c)) drop-shadow(0 14px 14px #000a)}
+.sh{position:absolute;left:50%;bottom:-6px;width:70%;height:26px;transform:translateX(-50%);border-radius:50%;background:#0006;filter:blur(6px)}
+.mon{image-rendering:pixelated;transform:translateX(-50%);filter:drop-shadow(0 0 2px #fff) drop-shadow(0 6px 6px #000a)}
+#vig{inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 55%,#000b 100%)}
+#bot{left:0;right:0;bottom:0;height:260px;z-index:25;background:linear-gradient(transparent,#05081ae8)}
+#logo{left:50%;top:18px;width:660px;transform:translateX(-50%);filter:drop-shadow(0 10px 0 #0007) drop-shadow(0 0 30px #ffffff66)}
+#cap{left:0;right:0;bottom:30px;z-index:40;text-align:center;font:900 54px/1 'Inter Display Black','Inter',sans-serif;color:#fff;letter-spacing:1px;text-shadow:0 0 0 #000,4px 4px 0 #b3122e,0 0 30px #ff5a5a88;-webkit-text-stroke:3px #2a0a14}
+#cap b{color:#ffe27a}
+#tag{left:50%;top:318px;transform:translateX(-50%) rotate(-3deg);padding:10px 34px;border-radius:14px;background:linear-gradient(#e8283c,#a60f24);border:4px solid #fff;font:900 40px/1 'Inter Display Black','Inter',sans-serif;color:#fff;box-shadow:0 8px 0 #0006,0 0 30px #ff5a5a;white-space:nowrap}
+.sn{position:absolute;border-radius:50%;background:#fff;filter:blur(1px)}
+</style></head><body><div id="p">
+<div class="L" id="bg"></div>
+<div class="L" id="fog"></div>
+<div id="chars"></div><div id="mons"></div>
+<div class="L" id="vig"></div><div class="L" id="bot"></div>
+<img class="L" id="logo" src="../../assets/class/logo.png">
+<div class="L" id="tag">🎄 CHRISTMAS EVENT 🎁</div>
+<div class="L" id="cap">Snowy dungeon &amp; <b>limited Christmas pets!</b></div>
+<div id="sn"></div>
+</div>
+<script>
+const C=[['Alchemist',200,350,190,'#5ccf4a'],['TreasureHunter',1720,350,190,'#ff8ad8'],['Summoner',430,410,140,'#a65cff'],['Elementalist',1490,410,140,'#3fd0d0'],['Guardian',680,480,90,'#3da5ff'],['Hunter',1240,480,90,'#ffc23a'],['BeastTamer',960,570,36,'#ff6a3d']];
+const ch=document.getElementById('chars');
+C.forEach(([k,x,h,b,c],i)=>{const d=document.createElement('div');d.className='L ch';d.style.cssText=`left:${x}px;bottom:${b}px;height:${h}px;z-index:${i+1};--c:${c}`;d.innerHTML=`<div class="sh"></div><img src="../../assets/class/class_${k}.png">`;ch.appendChild(d)});
+const M=[['xm_reindeer',790,100,210,0],['xm_mimic',1130,100,150,1],['xm_candle',570,130,130,0],['xm_tree',1360,120,190,1],['xm_noel',1700,600,260,1],['xm_lilith',230,620,190,0]];
+const mo=document.getElementById('mons');
+M.forEach(([n,x,b,w,f])=>{const im=document.createElement('img');im.className='L mon';im.src=`../../assets/pixel/mon/${n}.png`;im.style.cssText=`left:${x}px;bottom:${b}px;width:${w}px;z-index:${b<300?20:0};${f?'transform:translateX(-50%) scaleX(-1)':''}`;mo.appendChild(im)});
+let r=5;const R=()=>(r=(r*9301+49297)%233280)/233280;const s=document.getElementById('sn');
+for(let i=0;i<120;i++){const e=document.createElement('i');e.className='sn';const z=3+R()*8;e.style.cssText=`left:${R()*1920}px;top:${R()*1080}px;width:${z}px;height:${z}px;opacity:${.4+R()*.6};z-index:30`;s.appendChild(e)}
+</script></body></html>
