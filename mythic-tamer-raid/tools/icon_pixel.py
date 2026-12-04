@@ -1,28 +1,45 @@
-# Roblox のアイコン（512×512）：ドット絵のバハムートだけ。128×128 で描いて 4倍（ぼかさない）
-import math
-from PIL import Image
+# Roblox のアイコン（512×512）：レトロなドット絵。ゲームのアバター（試作の drawAv で描いた初期の見た目 assets/class/icon_avatar.png）を
+# 真ん中にぽつんと置き、となりにスライム。128×128 で描いて 4倍（ぼかさない）
+from PIL import Image, ImageDraw
 N = 128
-d = Image.open('assets/pixel/mon/bahamut.png').convert('RGBA')
-d = d.crop(d.getbbox())
-# 元の大きさのまま（ドットをくずさない）
-# 背景：中心から外へ、色を段々に（ドットらしく階段状）
-C = [(255, 214, 110), (255, 160, 60), (226, 88, 70), (150, 40, 90), (70, 20, 80), (34, 12, 54)]
+av = Image.open('assets/class/icon_avatar.png').convert('RGBA')
+av = av.crop(av.getbbox())
+sl = Image.open('assets/pixel/mon/slime_Grass.png').convert('RGBA')
+sl = sl.crop(sl.getbbox())
 bg = Image.new('RGBA', (N, N))
 px = bg.load()
-cx, cy = N / 2, N / 2 - 4
+# 空：上から下へ 4段の色。段の境目は市松でまぜる（レトロゲームのグラデーション）
+C = [(120, 196, 255), (150, 212, 255), (186, 228, 255), (222, 244, 255)]
 for y in range(N):
     for x in range(N):
-        r = math.hypot(x + .5 - cx, y + .5 - cy) / (N * .72)
-        # 2×2 の市松でまぜて段差をやわらげる
-        r += (0.035 if (x // 2 + y // 2) % 2 else 0)
-        px[x, y] = C[min(len(C) - 1, int(r * len(C)))] + (255,)
-# 竜のふち（1ドットの明るい縁どり）
-a = d.split()[3]
-rim = Image.new('RGBA', (d.width + 4, d.height + 4))
-for ox, oy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-    m = Image.new('RGBA', d.size, (255, 240, 190, 255))
-    rim.paste(m, (2 + ox, 2 + oy), a)
-x0, y0 = (N - d.width) // 2, (N - d.height) // 2 + 4
-bg.alpha_composite(rim, (x0 - 2, y0 - 2))
-bg.alpha_composite(d, (x0, y0))
+        t = y / N * len(C)
+        i = int(t)
+        if (t - i) > .75 and (x + y) % 2 and i + 1 < len(C):
+            i += 1
+        px[x, y] = C[min(i, len(C) - 1)] + (255,)
+g = ImageDraw.Draw(bg)
+GY = 112  # 足もと
+# 草の地面（上の縁はぎざぎざ）
+g.rectangle((0, GY, N, N), fill=(96, 184, 72))
+g.rectangle((0, GY + 6, N, N), fill=(70, 150, 56))
+for x in range(0, N, 4):
+    g.rectangle((x, GY - 1 - (x // 4) % 2, x + 1, GY), fill=(96, 184, 72))
+# 雲（ドット）
+def cloud(x, y):
+    for dx, dy, w, h in ((0, 3, 18, 5), (4, 0, 8, 4), (10, 1, 6, 3)):
+        g.rectangle((x + dx, y + dy, x + dx + w - 1, y + dy + h - 1), fill=(255, 255, 255))
+cloud(8, 14)
+cloud(98, 30)
+# 影（だ円）
+def shadow(cx, w):
+    g.ellipse((cx - w // 2, GY - 2, cx + w // 2, GY + 3), fill=(50, 110, 40))
+x0 = (N - (av.width + 4 + sl.width)) // 2
+shadow(x0 + av.width // 2, av.width - 10)
+shadow(x0 + av.width + 4 + sl.width // 2, sl.width - 4)
+bg.alpha_composite(av, (x0, GY + 1 - av.height))
+bg.alpha_composite(sl, (x0 + av.width + 4, GY + 1 - sl.height))
+# きらきら（十字の4ドット）
+for x, y in ((24, 44), (104, 60), (16, 80)):
+    for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+        px[x + dx, y + dy] = (255, 255, 255, 255)
 bg.resize((512, 512), Image.NEAREST).save('rbx/thumbs/0_icon.png')
