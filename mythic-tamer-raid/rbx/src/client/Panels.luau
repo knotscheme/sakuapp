@@ -2475,7 +2475,20 @@ function P.gacha()
 		-- 下：引くボタン
 		local tk = (d.tickets and d.tickets[GC.key]) or 0
 		local bw3 = 210
+		local pull_
 		local function pull(n, useT)
+			-- 押してすぐ引かないように、ひと呼吸おいて確認する
+			local cost = if useT then nil elseif n == 10 then GC.cost10 else GC.cost
+			if not useT and d.gems < cost then
+				ctx.toast("ダイヤが足りません")
+				P.gemShop()
+				return
+			end
+			ctx.confirm(if useT then "チケットで1回引きますか？" else n .. "回引きますか？", if useT then "ガチャチケットを1枚使います（のこり" .. tk .. "枚）" elseif n == 10 then "ダイヤ" .. cost .. "を使います（ミシック以上1体確定）" else "ダイヤ" .. cost .. "を使います", if useT then "1回引く" else n .. "回引く", function()
+				pull_(n, useT)
+			end, if cost then { price = { "gem", cost } } else nil)
+		end
+		function pull_(n, useT)
 			local res = ctx.act("gacha", n, useT)
 			if res and res.ok then
 				ctx.close()
