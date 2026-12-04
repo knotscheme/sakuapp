@@ -10,6 +10,8 @@ return {
 		town = { 9047876673, 9045862826, 5798034500 }, -- 街：明るい冒険
 		battle = { 1837222909, 1837222935, 1836102180, 1837301451 }, -- ダンジョン：APM「Heroic Battle」（勇ましいオーケストラ）。読めなければ次へ
 		boss = { 1837301451, 6395361059, 1837222935 }, -- ボス（WAVE 5）：APM「Epic Battle Simulator」
+		xmas = { 110576190791124, 79533409637944, 124107170090653, 1837222909 }, -- 聖夜の雪原：「Jingle Bells (Epic Reimagining)」→「Orchestral Christmas Epic」→「Christmas Battle Plan」
+		xmasBoss = { 132752951295202, 76960828114989, 1837301451 }, -- 聖夜の雪原のボス：「Christmas Tyranny (Epic Film Score)」→「Carols of Lightning」
 	},
 	sfx = {
 		click = { "rbxasset://sounds/electronicpingshort.wav", 0.35, 1.6 }, -- { 音, 音量, 速さ }

@@ -1408,6 +1408,7 @@ end)
 --------------------------------------------------------------------------------
 -- 画面の切りかえ
 local switching = false
+local xmasBgm = false -- クリスマスのダンジョンはクリスマスの曲
 local function setScene(sc: string, did: string?)
 	local key = sc .. (did or "")
 	if sceneKey == key then
@@ -1415,7 +1416,8 @@ local function setScene(sc: string, did: string?)
 	end
 	sceneKey = key
 	scene = sc
-	Audio.bgm(if sc == "battle" then "battle" else "town")
+	xmasBgm = did == "Xmas"
+	Audio.bgm(if sc == "battle" then (if xmasBgm then "xmas" else "battle") else "town")
 	switching = true
 	if Panels.current ~= "room" or sc == "battle" then
 		closeModal()
@@ -1695,11 +1697,11 @@ local function applyFx(list)
 		elseif kind == "wave" then
 			Audio.sfx("wave")
 			if c then
-				Audio.bgm("boss")
+				Audio.bgm(if xmasBgm then "xmasBoss" else "boss")
 				showBanner("WAVE " .. tostring(a) .. "  BOSS", b or nil, UI.C.red)
 			else
 				if a % 10 == 1 and a > 1 then
-					Audio.bgm("battle")
+					Audio.bgm(if xmasBgm then "xmas" else "battle")
 				end
 				showBanner("WAVE " .. tostring(a), b or (lastState and lastState.dn) or "")
 			end
