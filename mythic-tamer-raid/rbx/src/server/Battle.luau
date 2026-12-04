@@ -820,23 +820,24 @@ function Battle:stepOne(dt: number)
 		end
 	end
 	-- 宝箱
+	-- 宝箱は人ごと（だれかが開けても、ほかの人はまだ開けられる）。中身は開けた人のもの
 	for _, c in self.chests do
-		if not c.open then
+		c.by = c.by or {}
+		do
 			for _, a in self.order do
-				if a.hp > 0 and hyp(c.x - a.x, c.y - a.y - 10) < 44 then
-					c.open = true
+				if a.hp > 0 and not c.by[a.plr.UserId] and hyp(c.x - a.x, c.y - a.y - 10) < 44 then
+					c.by[a.plr.UserId] = true
 					if rng:NextNumber() < 0.5 then
 						local g = 20 + rng:NextInteger(0, 59)
-						self.coins += g
-						self:fx("loot", c.x, c.y - 20, "Icon/coin", "+" .. g, a.plr.UserId)
+						a.bc += g
+						self:fx("loot", c.x, c.y - 20, "Icon/coin", "+" .. g, -a.plr.UserId) -- マイナス：本人にだけ見せる
 					else
 						local opts = { "normal", "normal", "good", "super", self.d.el }
 						local k = opts[rng:NextInteger(1, #opts)]
 						a.prof.baits[k] = (a.prof.baits[k] or 0) + 1
-						self:fx("loot", c.x, c.y - 20, "Icon/bait_" .. k, G.BAITS[k].n .. " +1", a.plr.UserId)
+						self:fx("loot", c.x, c.y - 20, "Icon/bait_" .. k, G.BAITS[k].n .. " +1", -a.plr.UserId)
 						a.baitsChanged = true
 					end
-					break
 				end
 			end
 		end
@@ -1071,7 +1072,7 @@ function Battle:stepOne(dt: number)
 				tg, td = a, d
 			end
 		end
-		local reach = if e.boss then 100 else 30
+		local reach = if e.boss then 100 else 42 -- 敵が集まって届かないまま立ち止まらないように、少し遠くから攻撃する
 		if td > reach then
 			local k = e.spd * (if e.slowT > 0 then 0.7 else 1) * dt / td
 			e.x += (tg.x - e.x) * k
@@ -1129,10 +1130,6 @@ function Battle:snapshot()
 	for _, g in self.gifts do
 		table.insert(gf, { g.id, math.floor(g.x), math.floor(g.y) })
 	end
-	local cs = {}
-	for i, c in self.chests do
-		cs[i] = if c.open then "1" else "0"
-	end
 	return {
 		scene = "battle",
 		did = self.d.id,
@@ -1146,7 +1143,6 @@ function Battle:snapshot()
 		mo = mo,
 		en = en,
 		fx = self.fxl,
-		cs = table.concat(cs),
 		gf = if #gf > 0 then gf else nil,
 		fev = math.floor(self.fever),
 		fevT = if self.feverT > 0 then math.ceil(self.feverT) else nil,
@@ -1167,6 +1163,12 @@ function Battle.step(dt: number)
 				local C = G.CL[a.cls] or G.CL.BeastTamer
 				-- dr：ここまでのドロップ（コイン・ダイヤ・たまご・チケット）。右上に出す
 				local me = { lead = a.lead, g = math.floor(a.gauge), cd = math.max(0, a.itemCD), sw = math.max(0, 3 - (b.elapsed - a.swT)), rev = if a.hp <= 0 then math.ceil(a.rev) else nil, dr = { c = math.floor(b.coins * (C.coin or 1) + 0.5) + a.bc, g = a.gems, t = a.tix, e = a.eggs } }
+				-- cs：この人が開けた宝箱（"1"＝開けた）
+				local cs = {}
+				for i, c in b.chests do
+					cs[i] = if c.by and c.by[a.plr.UserId] then "1" else "0"
+				end
+				me.cs = table.concat(cs)
 				local s2 = table.clone(st)
 				s2.me = me
 				if a.baitsChanged then

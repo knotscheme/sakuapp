@@ -1104,3 +1104,5 @@ isolated on solid flat magenta background #FF00FF, no ground shadow, no text
 - **拾えるもののキラン（Roblox）**：宝箱（開くまで）と降ってくるプレゼントの角で、ときどき星（`Icon/glint`）が光る（0.5秒で大きく→回って消える、1.2〜2.4秒おき）。
 - **拾ったアイテムが吸いこまれる（Roblox）**：宝箱・プレゼントを拾うと、サーバーが `loot`（アイコン・数・拾った人）を送る。その場でアイコン（コイン・ダイヤ・チケット・餌）がぽんと出て光り、数を表示。拾った本人の画面では、WAVEスキップの下のドロップ表示へ吸いこまれて表示がはねる。ほかの人の画面では上へ消える。降ってくるプレゼントの絵は、描きおこしの1個の箱（`assets/raw/xmas_present.jpg` → `Icon/present`）。
 - **聖夜の雪原のBGM（Roblox）**：`Config/Audio` の `xmas`（「Jingle Bells (Epic Reimagining)」ほか）と `xmasBoss`（「Christmas Tyranny (Epic Film Score)」ほか）。どちらも Creator Store の公開曲（DistrokidOfficial）。読めなければ次の候補、最後はふつうの曲。
+- **宝箱は人ごと（Roblox）**：宝箱は一人ずつ開けられる（`c.by[userId]`）。中身（コイン・餌）は開けた人だけのもの（コインは `a.bc`）。開いた宝箱は、開けた人の画面で3秒後に消える。開いた箱は `me.cs`（人ごと）で送る。拾ったアイコンは本人にだけ出す（`loot` の userId をマイナスにする）。餌のアイコンは右下の餌の欄へ吸いこまれる。
+- **敵の攻撃（Roblox）**：ザコ敵は42px（前は30）まで近づけば攻撃する（集まって届かないまま立ち止まらないように）。攻撃のとき、相手の方へ前に出る動き（lunge）をする。

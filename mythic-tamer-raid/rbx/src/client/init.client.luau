@@ -902,6 +902,7 @@ UI.stroke(dropPanel, Color3.fromRGB(6, 8, 18), 2, 0.1)
 UI.pad(dropPanel, 6, 0)
 local dropSig = ""
 -- 拾ったアイテム：その場でアイコンがぽんと出て、自分が拾ったものはドロップ表示へ吸いこまれる
+local baitBar: Frame? = nil -- 右下の餌の欄（あとで作る）。餌は拾うとここへ吸いこまれる
 local function lootFly(x: number, y: number, icon: string, txt: string, mine: boolean)
 	local gui = dropPanel:FindFirstAncestorWhichIsA("ScreenGui")
 	if not gui or not ground then
@@ -948,11 +949,14 @@ local function lootFly(x: number, y: number, icon: string, txt: string, mine: bo
 		if mine and dropPanel.Visible and dropPanel.AbsoluteSize.X > 0 then
 			-- ドロップ表示の左はし（コインの所）へ
 			local to = dropPanel.AbsolutePosition - gui.AbsolutePosition + Vector2.new(16, dropPanel.AbsoluteSize.Y / 2)
+			if string.sub(icon, 1, 10) == "Icon/bait_" and baitBar and baitBar.AbsoluteSize.X > 0 then
+				to = baitBar.AbsolutePosition - gui.AbsolutePosition + baitBar.AbsoluteSize / 2
+			end
 			UI.tween(hold, 0.5, { Position = UDim2.fromOffset(to.X, to.Y) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 			UI.tween(ic, 0.5, { Size = UDim2.fromOffset(18, 18) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 			task.delay(0.5, function()
 				hold:Destroy()
-				UI.pop(dropPanel)
+				UI.pop(if string.sub(icon, 1, 10) == "Icon/bait_" and baitBar then baitBar else dropPanel)
 				Audio.sfx("coin", 0.1)
 			end)
 		else
@@ -1027,6 +1031,7 @@ local bannerSub = UI.text({ Text = "", TextSize = 15, Size = UDim2.new(1, 0, 0, 
 
 -- 右下：餌
 local itemBar = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(8 * 50, 58), Position = UDim2.new(1, -8, 1, -8), Parent = battleHud })
+baitBar = itemBar
 local itemBtns = {}
 local BAIT_ORDER = { "normal", "good", "super", "Fire", "Water", "Grass", "Light", "Dark" }
 
@@ -1595,7 +1600,10 @@ local function applyFx(list)
 		elseif kind == "heal" then
 			floatText(x, y - 64, "+" .. tostring(a) .. "%", Color3.fromRGB(140, 255, 130), 14)
 		elseif kind == "loot" then
-			lootFly(x, y, a, b, c == myId)
+			-- c がマイナスなら本人だけに見せる（宝箱は人ごと）
+			if type(c) == "number" and (c >= 0 or c == -myId) then
+				lootFly(x, y, a, b, c == myId or c == -myId)
+			end
 		elseif kind == "txt" then
 			if not b or b == myId then
 				floatText(x, y, tostring(a), UI.C.gold, 13, 20)
@@ -1747,7 +1755,7 @@ local function applyFx(list)
 		elseif kind == "eatk" then
 			local ea = actors["e" .. tostring(a)]
 			if ea then
-				UI.pop(ea.img)
+				kick(ea, "lunge", x - ea.x, y - ea.y)
 			end
 			-- クリスマスの敵：ボスは吹雪の大技、ザコは雪玉
 			if b == "krampus" then
@@ -1871,8 +1879,10 @@ R.State.OnClientEvent:Connect(function(st)
 			local nm = if e.boss then (Monsters[e.k] and Monsters[e.k].n) else nil
 			syncActor("e" .. e.id, "enemy", e.x, e.y, { k = e.k, hp = e.hp, mh = e.mh, barCol = if e.boss then Color3.fromRGB(255, 60, 60) else UI.C.red, f = e.f, shiny = e.s, name = nm, ch = e.ch, br = e.br, boss = e.boss })
 		end
+		-- 宝箱は人ごと：自分が開けたものだけ開いて、3秒後に消える
+		local myCs = st.me and st.me.cs or ""
 		for i, c in chestImgs do
-			local open = string.sub(st.cs or "", i, i) == "1"
+			local open = string.sub(myCs, i, i) == "1"
 			if open and not c.open then
 				c.open = true
 				Sprite.apply(c.l, "Icon/chest_open")
@@ -1881,6 +1891,15 @@ R.State.OnClientEvent:Connect(function(st)
 					c.gl = nil
 				end
 				burst(c.l.Position.X.Offset, c.l.Position.Y.Offset - 12, UI.C.gold, 30)
+				local l = c.l
+				task.delay(3, function()
+					if l.Parent then
+						UI.tween(l, 0.6, { ImageTransparency = 1 })
+						task.delay(0.6, function()
+							l.Visible = false
+						end)
+					end
+				end)
 			end
 		end
 		-- クリスマス：降ってくるプレゼント
