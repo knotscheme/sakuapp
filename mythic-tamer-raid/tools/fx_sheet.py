@@ -22,6 +22,11 @@ cells = []
 # 列は、全部の段をまとめて見る（明るいコマが1つあっても切れないように）
 band = np.concatenate([dark[y0:y1] for y0, y1 in rows], axis=0)
 cols = runs(band.mean(axis=0), .3)
+# 枠線が無いシート（全部黒）は、4列×2段に等分する
+if len(rows) != 2 or len(cols) != 4:
+    H, W = dark.shape
+    rows = [(H * i // 2, H * (i + 1) // 2) for i in range(2)]
+    cols = [(W * i // 4, W * (i + 1) // 4) for i in range(4)]
 for y0, y1 in rows:
     for x0, x1 in cols:
         cells.append((x0, y0, x1, y1))
@@ -33,11 +38,20 @@ for x0, y0, x1, y1 in cells:
     a = c.max(axis=2)
     a = np.clip((a - 18) / (255 - 18), 0, 1)
     rgb = np.where(a[..., None] > 0, c / np.maximum(c.max(axis=2, keepdims=True), 1) * 255, 0)
+    # 四角いコマ（ふちまで色が塗られている）は、角が見えないよう外側を丸くぼかす
+    edge = np.concatenate([a[:4].ravel(), a[-4:].ravel(), a[:, :4].ravel(), a[:, -4:].ravel()])
+    if edge.mean() > .25:
+        h, w = a.shape
+        yy, xx = np.mgrid[0:h, 0:w]
+        r = np.hypot((xx - w / 2) / (w / 2), (yy - h / 2) / (h / 2))
+        a = a * np.clip((1 - r) / .45, 0, 1) ** 1.5
     fr.append(np.dstack([rgb, a * 255]).astype(np.uint8))
-S = min(min(f.shape[0], f.shape[1]) for f in fr)
+# コマは正方形に（足りない辺は透明で埋める。伸ばさない）
+S = max(max(f.shape[0], f.shape[1]) for f in fr)
 out = Image.new('RGBA', (S * len(fr), S))
 for i, f in enumerate(fr):
-    out.paste(Image.fromarray(f, 'RGBA').resize((S, S), Image.NEAREST), (i * S, 0))
+    h, w = f.shape[:2]
+    out.paste(Image.fromarray(f, 'RGBA'), (i * S + (S - w) // 2, (S - h) // 2))
 os.makedirs('assets/fx', exist_ok=True)
 out.save(f'assets/fx/{name}.png')
 print('->', f'assets/fx/{name}.png', out.size)
