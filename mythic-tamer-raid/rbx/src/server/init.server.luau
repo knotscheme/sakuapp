@@ -121,6 +121,7 @@ Players.PlayerAdded:Connect(onJoin)
 Players.PlayerRemoving:Connect(function(plr)
 	local b = Battle.of[plr]
 	if b then
+		b:payout(plr) -- 落ちた・閉じた・再起動でも、そこまでの報酬は受け取れる
 		b:leave(plr)
 	end
 	Rooms.leave(plr)
@@ -131,6 +132,10 @@ end)
 
 game:BindToClose(function()
 	for _, plr in Players:GetPlayers() do
+		local b = Battle.of[plr]
+		if b then
+			b:payout(plr)
+		end
 		PD.save(plr)
 	end
 end)

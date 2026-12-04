@@ -654,6 +654,34 @@ function Battle:leave(plr: Player)
 	end
 end
 
+-- 途中で抜けた人（アプリを閉じた・通信切れ・サーバーの再起動）にも、そこまでの報酬をリザルトと同じ計算で渡す。
+-- 「街へ戻る」を押したときは渡さない（leave だけ呼ぶ）
+function Battle:payout(plr: Player)
+	local a = self.allies[plr]
+	if not a or a.paid or self.over then
+		return
+	end
+	a.paid = true
+	local dmg = {}
+	for _, x in self.order do
+		table.insert(dmg, { n = x.name, v = math.floor(x.dmg), c = (G.CL[x.cls] or G.CL.BeastTamer).c })
+	end
+	local C = G.CL[a.cls] or G.CL.BeastTamer
+	Battle.onFinish(plr, {
+		wipe = true,
+		wave = self.wave,
+		bosses = self.bossN - (if self.boss then 1 else 0),
+		time = self.t,
+		coins = math.floor(self.coins * (C.coin or 1) + 0.5),
+		exp = math.floor(self.exp + self.wave * 10 + 0.5),
+		eggs = a.eggs,
+		el = self.d.el,
+		dmg = dmg,
+		dname = self.d.n,
+		bk = self.d.id .. self.diff,
+	})
+end
+
 function Battle:finish()
 	if self.over then
 		return
@@ -664,6 +692,10 @@ function Battle:finish()
 		table.insert(dmg, { n = a.name, v = math.floor(a.dmg), c = (G.CL[a.cls] or G.CL.BeastTamer).c })
 	end
 	for _, a in self.order do
+		if a.paid then
+			continue
+		end
+		a.paid = true
 		local C = G.CL[a.cls] or G.CL.BeastTamer
 		Battle.onFinish(a.plr, {
 			wipe = true,
