@@ -106,6 +106,10 @@ function Battle.new(members, cfg)
 		fxl = {},
 		acc = 0,
 		chests = {},
+		xm = d.xm == 1, -- クリスマス限定ダンジョン：ボスでチケット3枚・プレゼントが降ってくる
+		gifts = {},
+		giftT = 15 + rng:NextNumber() * 10,
+		giftId = 1,
 		n = #members,
 		room = cfg.room,
 	}, Battle)
@@ -146,6 +150,9 @@ function Battle.new(members, cfg)
 			av = avKey(prof.av, prof.weapon),
 			upAtk = prof.up.atk,
 			eggs = {},
+			bc = 0, -- プレゼントのコイン（クラスの倍率はかけない）
+			gems = 0,
+			tix = 0, -- ガチャのチケット
 		}
 		al.tx, al.ty = al.x, al.y
 		self.allies[mem.plr] = al
@@ -388,6 +395,12 @@ function Battle:kill(e)
 			local r = F.rollEgg(rng, self.diff, self.bossN, if self.diff == "Hard" then "gold" else "silver", C.tame)
 			table.insert(a.eggs, r)
 			self:fx("egg", e.x, e.y, r, a.plr.UserId)
+			if self.xm then
+				a.tix += 3
+			end
+		end
+		if self.xm then
+			self:fx("txt", e.x, e.y - 90, "ガチャチケット×3！")
 		end
 	end
 end
@@ -687,7 +700,9 @@ function Battle:payout(plr: Player, quit: boolean?)
 		wave = self.wave,
 		bosses = self.bossN - (if self.boss then 1 else 0),
 		time = self.t,
-		coins = math.floor(self.coins * (C.coin or 1) + 0.5),
+		coins = math.floor(self.coins * (C.coin or 1) + 0.5) + a.bc,
+		gems = a.gems,
+		tix = a.tix,
 		exp = math.floor(self.exp + self.wave * 10 + 0.5),
 		eggs = a.eggs,
 		el = self.d.el,
@@ -717,7 +732,9 @@ function Battle:finish()
 			wave = self.wave,
 			bosses = self.bossN - (if self.boss then 1 else 0),
 			time = self.t,
-			coins = math.floor(self.coins * (C.coin or 1) + 0.5),
+			coins = math.floor(self.coins * (C.coin or 1) + 0.5) + a.bc,
+			gems = a.gems,
+			tix = a.tix,
 			exp = math.floor(self.exp + self.wave * 10 + 0.5),
 			eggs = a.eggs,
 			el = self.d.el,
@@ -821,6 +838,52 @@ function Battle:stepOne(dt: number)
 					end
 					break
 				end
+			end
+		end
+	end
+	-- クリスマス：ときどきプレゼントが降ってくる。さわった人がもらえる（コイン1000・ダイヤ10・チケット1のどれか）
+	if self.xm then
+		self.giftT -= dt
+		if self.giftT <= 0 then
+			self.giftT = 20 + rng:NextNumber() * 20
+			if #self.gifts < 3 then
+				local gx, gy = self:groupCenter()
+				local t = rng:NextNumber() * math.pi * 2
+				local r = 110 + rng:NextNumber() * 130
+				local x, y = clampPos(gx + math.cos(t) * r, gy + math.sin(t) * r * 0.6)
+				table.insert(self.gifts, { id = self.giftId, x = x, y = y, life = 25 })
+				self.giftId += 1
+				self:fx("txt", x, y - 60, "プレゼントが降ってきた！")
+			end
+		end
+		for i = #self.gifts, 1, -1 do
+			local g = self.gifts[i]
+			g.life -= dt
+			local got = nil
+			for _, a in self.order do
+				if a.hp > 0 and hyp(g.x - a.x, g.y - a.y - 10) < 40 then
+					got = a
+					break
+				end
+			end
+			if got then
+				local k = rng:NextInteger(1, 3)
+				local msg
+				if k == 1 then
+					got.bc += 1000
+					msg = "コイン +1000"
+				elseif k == 2 then
+					got.gems += 10
+					msg = "ダイヤ +10"
+				else
+					got.tix += 1
+					msg = "ガチャチケット +1"
+				end
+				self:fx("txt", g.x, g.y - 40, "🎁 " .. got.name .. "：" .. msg)
+				self:fx("kill", g.x, g.y, 0, "Light")
+				table.remove(self.gifts, i)
+			elseif g.life <= 0 then
+				table.remove(self.gifts, i)
 			end
 		end
 	end
@@ -1061,6 +1124,10 @@ function Battle:snapshot()
 	for _, e in self.en do
 		table.insert(en, { id = e.id, k = e.k, x = math.floor(e.x), y = math.floor(e.y), hp = math.floor(e.hp), mh = math.floor(e.mhp), f = e.f, boss = e.boss, s = e.shiny, ch = e.charge > 0 or nil, br = e.brk > 0 or nil })
 	end
+	local gf = {}
+	for _, g in self.gifts do
+		table.insert(gf, { g.id, math.floor(g.x), math.floor(g.y) })
+	end
 	local cs = {}
 	for i, c in self.chests do
 		cs[i] = if c.open then "1" else "0"
@@ -1079,6 +1146,7 @@ function Battle:snapshot()
 		en = en,
 		fx = self.fxl,
 		cs = table.concat(cs),
+		gf = if #gf > 0 then gf else nil,
 		fev = math.floor(self.fever),
 		fevT = if self.feverT > 0 then math.ceil(self.feverT) else nil,
 		sh = self.shieldT > 0 or nil,
@@ -1095,7 +1163,9 @@ function Battle.step(dt: number)
 			local st = b:snapshot()
 			b.fxl = {}
 			for _, a in b.order do
-				local me = { lead = a.lead, g = math.floor(a.gauge), cd = math.max(0, a.itemCD), sw = math.max(0, 3 - (b.elapsed - a.swT)), rev = if a.hp <= 0 then math.ceil(a.rev) else nil }
+				local C = G.CL[a.cls] or G.CL.BeastTamer
+				-- dr：ここまでのドロップ（コイン・ダイヤ・たまご・チケット）。右上に出す
+				local me = { lead = a.lead, g = math.floor(a.gauge), cd = math.max(0, a.itemCD), sw = math.max(0, 3 - (b.elapsed - a.swT)), rev = if a.hp <= 0 then math.ceil(a.rev) else nil, dr = { c = math.floor(b.coins * (C.coin or 1) + 0.5) + a.bc, g = a.gems, t = a.tix, e = a.eggs } }
 				local s2 = table.clone(st)
 				s2.me = me
 				if a.baitsChanged then

@@ -121,6 +121,7 @@ local function clearChildren(f: Instance)
 end
 
 local chestImgs = {}
+local giftImgs = {} -- クリスマスのプレゼント（[id] = 絵）
 local GATE = { id = "gate", n = "ダンジョン入口", r = { 560, 20, 160, 150 } }
 -- 街の人（試作の townNpcs と同じ）：お店は 建物 → 店員 → 看板。店員・看板をタップでお店が開く
 local NPCN = { upgrade = "鍛冶屋のガンツ", bait = "餌屋のポポ", equip = "司書のミレイ", cloth = "仕立て屋のリリ", hair = "美容師のカミラ", clinic = "先生のノア", fusion = "錬金術師ゼノ", class = "館長オルド" }
@@ -153,6 +154,7 @@ end
 local function buildGround(sc: string, did: string?)
 	clearChildren(ground)
 	chestImgs = {}
+	giftImgs = {}
 	loading.Text = "読み込み中…"
 	if sc == "town" then
 		for j = 0, 1 do
@@ -405,7 +407,7 @@ local function newActor(key: string, kind: string, opts)
 		Sprite.apply(img, "Mon/" .. opts.k, true, opts.shiny) -- 絵はもともと左向き。a.flip＝false（右向き）のときは反転して出す
 		dw, dh = monSize(opts.k)
 		-- 敵のボスは1.5倍で出して迫力を出す（試作と同じ）
-		if kind == "enemy" and Monsters[opts.k] and Monsters[opts.k].boss then
+		if kind == "enemy" and (opts.boss or (Monsters[opts.k] and Monsters[opts.k].boss)) then
 			dw, dh = dw * 1.5, dh * 1.5
 		end
 		ay = 0.97
@@ -871,6 +873,57 @@ voteBtn = UI.button({ Text = "□ WAVEスキップ", TextSize = 13, Size = UDim2
 	myVote = not myVote
 	R.Vote:FireServer(myVote)
 end)
+
+-- WAVEスキップの下：ここまでのドロップ（コイン・ダイヤ・たまご・チケット）
+local dropPanel = UI.frame({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 40), Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 0.25, Parent = topBtns })
+UI.corner(dropPanel, 6)
+UI.stroke(dropPanel, Color3.fromRGB(6, 8, 18), 2, 0.1)
+UI.pad(dropPanel, 6, 0)
+local dropSig = ""
+local function refreshDrops(dr)
+	if not dr then
+		return
+	end
+	local cnt, order = {}, {}
+	for _, r in dr.e or {} do
+		if not cnt[r] then
+			table.insert(order, r)
+		end
+		cnt[r] = (cnt[r] or 0) + 1
+	end
+	local sig = dr.c .. "|" .. dr.g .. "|" .. dr.t .. "|" .. table.concat(dr.e or {}, ",")
+	if sig == dropSig then
+		return
+	end
+	dropSig = sig
+	clearChildren(dropPanel)
+	UI.pad(dropPanel, 6, 0)
+	UI.hlist(dropPanel, 6)
+	local n = 0
+	local function chip(icon: string, txt: string, col: Color3)
+		n += 1
+		local f = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = n, Parent = dropPanel })
+		UI.hlist(f, 2)
+		local ic = Sprite.new(icon)
+		ic.Size = UDim2.fromOffset(18, 18)
+		ic.LayoutOrder = 1
+		ic.Parent = f
+		UI.text({ Text = txt, TextSize = 12, TextColor3 = col, Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 2, Parent = f })
+	end
+	chip("Icon/coin", Panels.fmt(dr.c), UI.C.gold)
+	if dr.g > 0 then
+		chip("Icon/gem", Panels.fmt(dr.g), UI.C.gem)
+	end
+	local RANKS = { "white", "silver", "gold", "red", "pink", "rainbow" }
+	for _, r in RANKS do
+		if cnt[r] then
+			chip("Misc/egg_" .. r, "×" .. cnt[r], UI.C.text)
+		end
+	end
+	if dr.t > 0 then
+		chip("Icon/ticket_xmas", "×" .. dr.t, Color3.fromRGB(255, 150, 200))
+	end
+end
 
 -- 左下：自分（HP・魔導書ゲージ・パーティ）
 local myCard = UI.frame({ Size = UDim2.fromOffset(300, 112), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 8, 1, -8), BackgroundTransparency = 0.2, Parent = battleHud })
@@ -1721,7 +1774,7 @@ R.State.OnClientEvent:Connect(function(st)
 		end
 		for _, e in st.en do
 			local nm = if e.boss then (Monsters[e.k] and Monsters[e.k].n) else nil
-			syncActor("e" .. e.id, "enemy", e.x, e.y, { k = e.k, hp = e.hp, mh = e.mh, barCol = if e.boss then Color3.fromRGB(255, 60, 60) else UI.C.red, f = e.f, shiny = e.s, name = nm, ch = e.ch, br = e.br })
+			syncActor("e" .. e.id, "enemy", e.x, e.y, { k = e.k, hp = e.hp, mh = e.mh, barCol = if e.boss then Color3.fromRGB(255, 60, 60) else UI.C.red, f = e.f, shiny = e.s, name = nm, ch = e.ch, br = e.br, boss = e.boss })
 		end
 		for i, c in chestImgs do
 			local open = string.sub(st.cs or "", i, i) == "1"
@@ -1729,6 +1782,29 @@ R.State.OnClientEvent:Connect(function(st)
 				c.open = true
 				Sprite.apply(c.l, "Icon/chest_open")
 				burst(c.l.Position.X.Offset, c.l.Position.Y.Offset - 12, UI.C.gold, 30)
+			end
+		end
+		-- クリスマス：降ってくるプレゼント
+		local alive = {}
+		for _, g in st.gf or {} do
+			local id = g[1]
+			alive[id] = true
+			if not giftImgs[id] then
+				local l = Sprite.new("Icon/gift")
+				l.Size = UDim2.fromOffset(34, 34)
+				l.AnchorPoint = Vector2.new(0.5, 1)
+				l.Position = UDim2.fromOffset(g[2], g[3] - 260)
+				l.ZIndex = 3
+				l.Parent = ground
+				UI.tween(l, 0.6, { Position = UDim2.fromOffset(g[2], g[3]) }, Enum.EasingStyle.Bounce, Enum.EasingDirection.Out)
+				giftImgs[id] = l
+			end
+		end
+		for id, l in giftImgs do
+			if not alive[id] then
+				burst(l.Position.X.Offset, l.Position.Y.Offset - 14, UI.C.gold, 34)
+				l:Destroy()
+				giftImgs[id] = nil
 			end
 		end
 		dunText.Text = (st.dn or "") .. "　" .. (if st.diff == "Hard" then "ハード" else "ノーマル") .. "　次のボスまで " .. (10 - (st.wave - 1) % 10 - 1) .. "WAVE"
@@ -1758,6 +1834,7 @@ R.State.OnClientEvent:Connect(function(st)
 			downText.Text = if me.rev then "たおれた… " .. me.rev .. "秒で復活" else ""
 			refreshParty(me)
 			refreshItems(me)
+			refreshDrops(me.dr)
 		end
 		applyFx(st.fx or {})
 	end

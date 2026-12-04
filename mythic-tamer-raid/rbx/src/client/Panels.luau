@@ -1921,6 +1921,9 @@ function P.gate()
 				UI.corner(th, 7)
 				artSprite("Mon/" .. dn.boss, 36)(th)
 				UI.text({ Text = dn.n, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -56, 0, 18), Position = UDim2.fromOffset(50, 5), Parent = row })
+				if dn.xm then
+					UI.badge(row, "🎄期間限定", Color3.fromRGB(200, 40, 60))
+				end
 				UI.text({ Text = "<font color=\"" .. G.EL[dn.el].c .. "\">" .. G.EL[dn.el].n .. "属性</font>  ボス：" .. (Monsters[dn.boss] and Monsters[dn.boss].n or ""), RichText = true, TextSize = 10, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -56, 0, 14), Position = UDim2.fromOffset(50, 25), Parent = row })
 				row.Activated:Connect(function()
 					RS.d = i
@@ -1943,7 +1946,7 @@ function P.gate()
 			heroH = 130,
 			glow = ec,
 			title = dn.n,
-			chips = { { G.EL[dn.el].n .. "属性", ec }, { "エンドレス・10WAVEごとにボス", UI.C.dim } },
+			chips = if dn.xm then { { "🎄クリスマス限定", Color3.fromRGB(200, 40, 60) }, { "ボスごとにガチャチケット×3", UI.C.dim }, { "プレゼントが降ってくる", UI.C.dim } } else { { G.EL[dn.el].n .. "属性", ec }, { "エンドレス・10WAVEごとにボス", UI.C.dim } },
 			cta = { { text = "ルームを作成", fn = function()
 				local res = ctx.room("create", RS.d, RS.diff, 1, RS.max)
 				if res and res.ok then
@@ -2077,7 +2080,7 @@ function P.result(res)
 			UI.text({ Text = fmt(x.v), TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(80, 20), Position = UDim2.fromOffset(340, y), Parent = body })
 		end
 		local y2 = 66 + #res.dmg * 22 + 8
-		T(body, "獲得 " .. fmt(res.coins) .. " コイン　EXP " .. fmt(res.exp) .. (if (res.lvup or 0) > 0 then "　レベルアップ！ Lv." .. res.lv else ""), 16, UI.C.gold, { Position = UDim2.fromOffset(0, y2), Size = UDim2.new(1, -240, 0, 22), TextXAlignment = Enum.TextXAlignment.Left })
+		T(body, "獲得 " .. fmt(res.coins) .. " コイン" .. (if (res.gems or 0) > 0 then "　ダイヤ " .. fmt(res.gems) else "") .. (if (res.tix or 0) > 0 then "　ガチャチケット×" .. res.tix else "") .. "　EXP " .. fmt(res.exp) .. (if (res.lvup or 0) > 0 then "　レベルアップ！ Lv." .. res.lv else ""), 16, UI.C.gold, { Position = UDim2.fromOffset(0, y2), Size = UDim2.new(1, -240, 0, 22), TextXAlignment = Enum.TextXAlignment.Left })
 		local eg = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(0, 220, 0, 150), Position = UDim2.new(1, -220, 0, 0), Parent = body })
 		UI.grad(eg, UI.C.det, UI.C.det2)
 		UI.corner(eg, 10)

@@ -307,6 +307,11 @@ Battle.onFinish = function(plr: Player, res)
 		return
 	end
 	d.coins += res.coins
+	d.gems += res.gems or 0
+	if (res.tix or 0) > 0 then
+		d.tickets = d.tickets or {}
+		d.tickets.xmas = (d.tickets.xmas or 0) + res.tix
+	end
 	local lv0 = d.lv
 	PD.addExp(d, res.exp)
 	res.lvup = d.lv - lv0
