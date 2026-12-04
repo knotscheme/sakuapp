@@ -901,6 +901,69 @@ UI.corner(dropPanel, 6)
 UI.stroke(dropPanel, Color3.fromRGB(6, 8, 18), 2, 0.1)
 UI.pad(dropPanel, 6, 0)
 local dropSig = ""
+-- 拾ったアイテム：その場でアイコンがぽんと出て、自分が拾ったものはドロップ表示へ吸いこまれる
+local function lootFly(x: number, y: number, icon: string, txt: string, mine: boolean)
+	local gui = dropPanel:FindFirstAncestorWhichIsA("ScreenGui")
+	if not gui or not ground then
+		return
+	end
+	local p = Instance.new("Frame")
+	p.Size = UDim2.fromOffset(0, 0)
+	p.Position = UDim2.fromOffset(x, y)
+	p.Parent = ground
+	local at = p.AbsolutePosition - gui.AbsolutePosition
+	p:Destroy()
+	local hold = Instance.new("Frame")
+	hold.BackgroundTransparency = 1
+	hold.AnchorPoint = Vector2.new(0.5, 0.5)
+	hold.Size = UDim2.fromOffset(0, 0)
+	hold.Position = UDim2.fromOffset(at.X, at.Y)
+	hold.ZIndex = 50
+	hold.Parent = gui
+	local ic = Sprite.new(icon)
+	ic.AnchorPoint = Vector2.new(0.5, 0.5)
+	ic.Position = UDim2.fromScale(0.5, 0.5)
+	ic.Size = UDim2.fromOffset(0, 0)
+	ic.ZIndex = 52
+	ic.Parent = hold
+	local glow = Sprite.new("Icon/glint")
+	glow.AnchorPoint = Vector2.new(0.5, 0.5)
+	glow.Position = UDim2.fromScale(0.5, 0.5)
+	glow.Size = UDim2.fromOffset(0, 0)
+	glow.ZIndex = 51
+	glow.Parent = hold
+	local t = UI.text({ Text = txt, TextSize = 15, TextColor3 = UI.C.gold, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 22), Size = UDim2.fromOffset(0, 18), AutomaticSize = Enum.AutomaticSize.X, ZIndex = 53, Parent = hold })
+	UI.tween(ic, 0.3, { Size = UDim2.fromOffset(40, 40) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+	UI.tween(glow, 0.3, { Size = UDim2.fromOffset(70, 70), Rotation = 45 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	UI.tween(hold, 0.3, { Position = UDim2.fromOffset(at.X, at.Y - 30) }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	Audio.sfx("coin", 0.1)
+	task.delay(0.3, function()
+		UI.tween(glow, 0.3, { Size = UDim2.fromOffset(0, 0), Rotation = 90 })
+	end)
+	task.delay(0.75, function()
+		if not hold.Parent then
+			return
+		end
+		t:Destroy()
+		if mine and dropPanel.Visible and dropPanel.AbsoluteSize.X > 0 then
+			-- ドロップ表示の左はし（コインの所）へ
+			local to = dropPanel.AbsolutePosition - gui.AbsolutePosition + Vector2.new(16, dropPanel.AbsoluteSize.Y / 2)
+			UI.tween(hold, 0.5, { Position = UDim2.fromOffset(to.X, to.Y) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+			UI.tween(ic, 0.5, { Size = UDim2.fromOffset(18, 18) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+			task.delay(0.5, function()
+				hold:Destroy()
+				UI.pop(dropPanel)
+				Audio.sfx("coin", 0.1)
+			end)
+		else
+			UI.tween(hold, 0.4, { Position = UDim2.fromOffset(at.X, at.Y - 60) })
+			UI.tween(ic, 0.4, { ImageTransparency = 1 })
+			task.delay(0.4, function()
+				hold:Destroy()
+			end)
+		end
+	end)
+end
 local function refreshDrops(dr)
 	if not dr then
 		return
@@ -1529,6 +1592,8 @@ local function applyFx(list)
 			Audio.sfx("hurt", 0.15)
 		elseif kind == "heal" then
 			floatText(x, y - 64, "+" .. tostring(a) .. "%", Color3.fromRGB(140, 255, 130), 14)
+		elseif kind == "loot" then
+			lootFly(x, y, a, b, c == myId)
 		elseif kind == "txt" then
 			if not b or b == myId then
 				floatText(x, y, tostring(a), UI.C.gold, 13, 20)
@@ -1822,8 +1887,9 @@ R.State.OnClientEvent:Connect(function(st)
 			local id = g[1]
 			alive[id] = true
 			if not giftImgs[id] then
-				local l = Sprite.new("Icon/gift")
-				l.Size = UDim2.fromOffset(34, 34)
+				local l = Sprite.new("Icon/present")
+				local _, pw, ph = Sprite.content("Icon/present")
+				l.Size = UDim2.fromOffset(pw, ph)
 				l.AnchorPoint = Vector2.new(0.5, 1)
 				l.Position = UDim2.fromOffset(g[2], g[3] - 260)
 				l.ZIndex = 3

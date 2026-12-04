@@ -828,12 +828,12 @@ function Battle:stepOne(dt: number)
 					if rng:NextNumber() < 0.5 then
 						local g = 20 + rng:NextInteger(0, 59)
 						self.coins += g
-						self:fx("txt", c.x, c.y - 30, "宝箱：+" .. g .. "コイン")
+						self:fx("loot", c.x, c.y - 20, "Icon/coin", "+" .. g, a.plr.UserId)
 					else
 						local opts = { "normal", "normal", "good", "super", self.d.el }
 						local k = opts[rng:NextInteger(1, #opts)]
 						a.prof.baits[k] = (a.prof.baits[k] or 0) + 1
-						self:fx("txt", c.x, c.y - 30, "宝箱：" .. G.BAITS[k].n .. " +1")
+						self:fx("loot", c.x, c.y - 20, "Icon/bait_" .. k, G.BAITS[k].n .. " +1", a.plr.UserId)
 						a.baitsChanged = true
 					end
 					break
@@ -868,18 +868,19 @@ function Battle:stepOne(dt: number)
 			end
 			if got then
 				local k = rng:NextInteger(1, 3)
-				local msg
+				local icon, msg
 				if k == 1 then
 					got.bc += 1000
-					msg = "コイン +1000"
+					icon, msg = "Icon/coin", "+1000"
 				elseif k == 2 then
 					got.gems += 10
-					msg = "ダイヤ +10"
+					icon, msg = "Icon/gem", "+10"
 				else
 					got.tix += 1
-					msg = "ガチャチケット +1"
+					icon, msg = "Icon/ticket_xmas", "+1"
 				end
-				self:fx("txt", g.x, g.y - 40, "🎁 " .. got.name .. "：" .. msg)
+				-- 出てきたアイテムのアイコン（拾った本人の画面では、ドロップ表示へ吸いこまれる）
+				self:fx("loot", g.x, g.y - 20, icon, msg, got.plr.UserId)
 				self:fx("kill", g.x, g.y, 0, "Light")
 				table.remove(self.gifts, i)
 			elseif g.life <= 0 then
