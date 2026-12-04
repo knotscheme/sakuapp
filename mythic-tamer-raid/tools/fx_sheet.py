@@ -1,0 +1,43 @@
+# 技エフェクトの連番シート（黒背景・8コマ）を1コマずつ切り出して、黒を透明にする
+# 使い方：python3 tools/fx_sheet.py assets/fx/raw/fx_hit_fire.jpg  → assets/fx/fx_hit_fire.png（横に並べたコマ）
+import sys, os
+import numpy as np
+from PIL import Image
+src = sys.argv[1]
+name = os.path.splitext(os.path.basename(src))[0]
+im = np.array(Image.open(src).convert('RGB')).astype(np.float32)
+# コマの場所：とても暗いマス（黒い四角）を探す。行・列ごとに「暗い画素が多いか」で区切る
+dark = im.max(axis=2) < 22  # コマの中の黒（枠のまわりの灰色は 40 以上）
+def runs(v, th):
+    out, s = [], None
+    for i, x in enumerate(v):
+        if x > th and s is None: s = i
+        if x <= th and s is not None:
+            if i - s > 20: out.append((s, i))
+            s = None
+    if s is not None and len(v) - s > 20: out.append((s, len(v)))
+    return out
+rows = runs(dark.mean(axis=1), .3)
+cells = []
+# 列は、全部の段をまとめて見る（明るいコマが1つあっても切れないように）
+band = np.concatenate([dark[y0:y1] for y0, y1 in rows], axis=0)
+cols = runs(band.mean(axis=0), .3)
+for y0, y1 in rows:
+    for x0, x1 in cols:
+        cells.append((x0, y0, x1, y1))
+print(name, "コマ", len(cells), cells)
+# 1コマずつ：黒を透明に（明るさ＝不透明度、色は明るさで割って戻す）。周りの数画素は枠のにじみなので捨てる
+fr = []
+for x0, y0, x1, y1 in cells:
+    c = im[y0 + 3:y1 - 3, x0 + 3:x1 - 3]
+    a = c.max(axis=2)
+    a = np.clip((a - 18) / (255 - 18), 0, 1)
+    rgb = np.where(a[..., None] > 0, c / np.maximum(c.max(axis=2, keepdims=True), 1) * 255, 0)
+    fr.append(np.dstack([rgb, a * 255]).astype(np.uint8))
+S = min(min(f.shape[0], f.shape[1]) for f in fr)
+out = Image.new('RGBA', (S * len(fr), S))
+for i, f in enumerate(fr):
+    out.paste(Image.fromarray(f, 'RGBA').resize((S, S), Image.NEAREST), (i * S, 0))
+os.makedirs('assets/fx', exist_ok=True)
+out.save(f'assets/fx/{name}.png')
+print('->', f'assets/fx/{name}.png', out.size)
