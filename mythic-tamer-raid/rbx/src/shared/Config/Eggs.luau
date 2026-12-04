@@ -14,8 +14,9 @@ Eggs.def = {
 
 -- ドロップするランクの重み（ボス報酬以外）
 Eggs.dropWeights = {
-	Normal = { white = 65, silver = 27, gold = 7, red = 1, pink = 0, rainbow = 0 },
-	Hard = { white = 15, silver = 40, gold = 28, red = 12, pink = 4, rainbow = 1 },
+	-- 2026-12-04 調整：虹・ピンクがほぼ出なかったので上位を増やした（ボスのたまご：ノーマルは銀から・ハードは金から）
+	Normal = { white = 65, silver = 50, gold = 30, red = 13, pink = 5, rainbow = 2 },
+	Hard = { white = 15, silver = 40, gold = 40, red = 32, pink = 18, rainbow = 10 },
 }
 
 Eggs.MAX = 12 -- 孵化器の分も合わせて持てる数

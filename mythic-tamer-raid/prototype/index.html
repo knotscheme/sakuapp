@@ -1682,8 +1682,8 @@ function eggSprite(r,el,crack,gl){const img=ITEMP.eggs,key='egg'+r+el+(crack||0)
   if(crack>=2)br(.7,-1);if(crack>=3){br(.4,1);br(.22,-1)}}
  const o=p;if(img)iconCache[key]=o;return o}
 // ドロップするたまごのランク：難易度と、何体目のボスかで上位が出やすくなる。ボスのたまごは下限つき（ノーマル銀・ハード金）
-function rollEgg(minR,bn=1){const W=RS.diff==='Hard'?{white:15,silver:40,gold:28,red:12,pink:4,rainbow:1}:{white:65,silver:27,gold:7,red:1,pink:0,rainbow:0};const up=(1+.15*(bn-1))*(1+(CL[S.cls].tame||0)); // ボスを倒すたびに（深いWAVEほど）上位のたまごが少しずつ出やすくなる
- let ks=EGGO.slice(EGGO.indexOf(minR||'white'));const w=ks.map((k,i)=>W[k]*(k==='white'?1:up)+(i===0&&!W[k]?1:0));let t=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<ks.length;i++){t-=w[i];if(t<=0)return ks[i]}return ks[0]}
+function rollEgg(minR,bn=1){const W=RS.diff==='Hard'?{white:15,silver:40,gold:40,red:32,pink:18,rainbow:10}:{white:65,silver:50,gold:30,red:13,pink:5,rainbow:2};const up=(1+.15*(bn-1))*(1+(CL[S.cls].tame||0)); // ボスを倒すたびに（深いWAVEほど）上位のたまごが少しずつ出やすくなる
+ let ks=EGGO.slice(EGGO.indexOf(minR||'white'));const w=ks.map((k,i)=>W[k]*up**i+(i===0&&!W[k]?1:0));let t=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<ks.length;i++){t-=w[i];if(t<=0)return ks[i]}return ks[0]}
 function addEgg(r,el){if(S.eggs.length>=EGG_MAX){const c=100*(EGGO.indexOf(r)+1);S.coins+=c;return false}S.eggs.push({uid:eggUid++,r,el,s:0});startEggs();return true}
 function startEggs(){let inc=S.eggs.filter(e=>e.s).length;for(const e of S.eggs){if(inc>=S.up.inc)break;if(!e.s){e.s=Date.now();inc++}}}
 const eggLeft=e=>e.s?Math.max(0,e.s/1000+EGG[e.r].t-Date.now()/1000):EGG[e.r].t;

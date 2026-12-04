@@ -47,8 +47,9 @@ function F.rollEgg(rng: Random, diff: string, stage: number, minR: string?, tame
 		end
 	end
 	local w = {}
+	-- 深いボス・クラス補正は、下限より上のランクほど強く効く（1つ上で×up、2つ上で×up²…）
 	for i, k in keys do
-		w[k] = (W[k] or 0) * (k == "white" and 1 or up)
+		w[k] = (W[k] or 0) * up ^ (i - 1)
 		if i == 1 and w[k] == 0 then
 			w[k] = 1
 		end
