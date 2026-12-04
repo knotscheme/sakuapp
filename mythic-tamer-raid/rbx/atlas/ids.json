@@ -1,0 +1,127 @@
+{
+ "Misc_0.png": {
+  "sha": "1a360304cc745dc2de6a266c67327843f4bc3be8",
+  "id": 76905893831939
+ },
+ "Town_0.png": {
+  "sha": "9b849802a01686cc4aef88e7d6434b126eab5fdf",
+  "id": 115741095968148
+ },
+ "Town_1.png": {
+  "sha": "015c77c3e26aa000eaebd2a04b134c89b9014677",
+  "id": 121564464193203
+ },
+ "ArenaAbyssTemple_0.png": {
+  "sha": "4e78e805e03170562c5b2b72f591c4cf946bdc1d",
+  "id": 109701970858898
+ },
+ "ArenaAbyssTemple_1.png": {
+  "sha": "743743ccb712724ec540c0d7dea4e5c8e60d26b0",
+  "id": 78935479787043
+ },
+ "ArenaDemonCitadel_0.png": {
+  "sha": "60ea576fb58e6b1662c1b14e590c15991a1e2756",
+  "id": 134728581245245
+ },
+ "ArenaDemonCitadel_1.png": {
+  "sha": "9cb711bc274eccf80e62088552bd1192ba4a8064",
+  "id": 105974607274894
+ },
+ "ArenaGrassland_0.png": {
+  "sha": "3b459c356d6fb73e08eedf20cc78ae228b0368cc",
+  "id": 115716657352630
+ },
+ "ArenaGrassland_1.png": {
+  "sha": "74f13da52ecc5c7818a10a05b03767d6bb6b93d5",
+  "id": 116783318882456
+ },
+ "ArenaSkyRuins_0.png": {
+  "sha": "2cc94c899cd0a1d2b58a91ade2fb8afc9c7686fe",
+  "id": 137008084627237
+ },
+ "ArenaSkyRuins_1.png": {
+  "sha": "8e4ca4eb57b723ca37da8639d17387d0df0f781e",
+  "id": 138743538202826
+ },
+ "ArenaVolcano_0.png": {
+  "sha": "b984a1ef64bcf173a8a8f18327b1d2def04621a3",
+  "id": 127439738154917
+ },
+ "ArenaVolcano_1.png": {
+  "sha": "f8db41341bb345be4918b9dd0796e0fe517e173f",
+  "id": 111435664024968
+ },
+ "Av_0.png": {
+  "sha": "2f94aa17766234901388b17bbeaceaa1ad5f20b5",
+  "id": 108757160583623
+ },
+ "Av_1.png": {
+  "sha": "373f90a237758c220b160ce26bceeac6abd57af4",
+  "id": 71886150329325
+ },
+ "Av_2.png": {
+  "sha": "01b8c8f259f53c998f417c27e38a6b37676b027c",
+  "id": 82435065855610
+ },
+ "Av_3.png": {
+  "sha": "8f1d32415c3055d1080284043d2a15266303c686",
+  "id": 94212846873393
+ },
+ "Av_4.png": {
+  "sha": "d09f946aafdc2f3b74bc28d3a6d50598608eeedb",
+  "id": 133130002421563
+ },
+ "Av_5.png": {
+  "sha": "a7690c0765b7f7890cf3d789c3e754ef72d6b8ef",
+  "id": 118069187921437
+ },
+ "Av_6.png": {
+  "sha": "dddd988812d984f47d80daddbc7fbc2c930edec4",
+  "id": 135901921444039
+ },
+ "Av_7.png": {
+  "sha": "fc9171cecf4009d749413bb4c08cbda2a1e5f538",
+  "id": 126402461591744
+ },
+ "Av_8.png": {
+  "sha": "57fb4d51b9055d6b871ba7443dc528261c049427",
+  "id": 131766488024516
+ },
+ "Av_9.png": {
+  "sha": "410febe2579a1d0b3914f5aa01ce48e8ccad8b06",
+  "id": 113735847202844
+ },
+ "Av_10.png": {
+  "sha": "2b2a2e52a9abaccb54a65dc21bad0b5ee3092687",
+  "id": 92838480814330
+ },
+ "Av_11.png": {
+  "sha": "49021d76a2fb5c3bb0f6bff9cdb3a2b621c3be59",
+  "id": 122031905440171
+ },
+ "Icon_0.png": {
+  "sha": "4c6fa1211cbf8645030cb5c96e9d918efd37d3a2",
+  "id": 109004836042470
+ },
+ "Fx_0.png": {
+  "sha": "4943ff18bf54a2e82361868fc1202f3776f6e27c",
+  "id": 96045811994421
+ },
+ "Mon_0.png": {
+  "sha": "858cca5857f9299b964aaba4535e644dbcc5652d",
+  "id": 77535357945041
+ },
+ "_groups": [
+  "ArenaAbyssTemple",
+  "ArenaDemonCitadel",
+  "ArenaGrassland",
+  "ArenaSkyRuins",
+  "ArenaVolcano",
+  "Av",
+  "Fx",
+  "Icon",
+  "Misc",
+  "Mon",
+  "Town"
+ ]
+}
