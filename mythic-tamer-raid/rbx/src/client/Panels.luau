@@ -1608,7 +1608,7 @@ function P.event(tab: string?)
 				UI.grad(c, if i == 7 then Color3.fromRGB(120, 90, 30) else UI.C.card, if i == 7 then Color3.fromRGB(70, 50, 20) else UI.C.card2)
 				UI.corner(c, 8)
 				UI.stroke(c, if cur then UI.C.gold elseif i == 7 then Color3.fromRGB(255, 200, 80) else UI.C.edge, if cur then 3 else 1, if cur then 0 else 0.4)
-				UI.text({ Text = i .. "日目" .. (if got then " ✔" else ""), TextSize = 12, TextColor3 = if got then UI.C.green else UI.C.text, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 4), Parent = c })
+				UI.text({ Text = i .. "日目" .. (if got then " ○" else ""), TextSize = 12, TextColor3 = if got then UI.C.green else UI.C.text, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 4), Parent = c })
 				local well = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 56), Position = UDim2.fromOffset(0, 22), Parent = c })
 				if r[3] == "egg" then
 					artSprite("Misc/egg_gold", 48)(well)
@@ -2068,11 +2068,11 @@ function P.gacha()
 					end
 				end
 			end
-			UI.text({ Text = (if hid then "？？？" else m.n) .. (if d.dex[x.id] then " ✔" else ""), TextSize = 13, TextColor3 = if m.sec then SECC else Color3.new(1, 1, 1), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -96, 0, 18), Position = UDim2.fromOffset(48, 2), Parent = row })
-			UI.text({ Text = (if m.sec then "✦シークレット" else (G.RAR[m.r] and G.RAR[m.r].n or m.r)) .. "・" .. (if hid then "？" else (G.EL[m.el] and G.EL[m.el].n or "")) .. "属性", TextSize = 10, TextColor3 = if m.sec then SECC else (UI.RARITY[m.r] or UI.C.sub), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -96, 0, 14), Position = UDim2.fromOffset(48, 22), Parent = row })
+			UI.text({ Text = (if hid then "？？？" else m.n) .. (if d.dex[x.id] then " ○" else ""), TextSize = 13, TextColor3 = if m.sec then SECC else Color3.new(1, 1, 1), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -96, 0, 18), Position = UDim2.fromOffset(48, 2), Parent = row })
+			UI.text({ Text = (if m.sec then "★シークレット" else (G.RAR[m.r] and G.RAR[m.r].n or m.r)) .. "・" .. (if hid then "？" else (G.EL[m.el] and G.EL[m.el].n or "")) .. "属性", TextSize = 10, TextColor3 = if m.sec then SECC else (UI.RARITY[m.r] or UI.C.sub), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -96, 0, 14), Position = UDim2.fromOffset(48, 22), Parent = row })
 			UI.text({ Text = x.p .. "%", TextSize = 15, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(50, 44), Position = UDim2.new(1, -50, 0, 0), Parent = row })
 		end
-		UI.text({ Text = "10回まとめて引くと、ミシック以上が1体確定！\n✦シークレット3体は当たったら超ラッキー！", TextSize = 10, TextColor3 = UI.C.gold, TextWrapped = true, Size = UDim2.new(1, -12, 0, 30), Position = UDim2.new(0, 6, 1, -36), Parent = R })
+		UI.text({ Text = "10回まとめて引くと、ミシック以上が1体確定！\n★シークレット3体は当たったら超ラッキー！", TextSize = 10, TextColor3 = UI.C.gold, TextWrapped = true, Size = UDim2.new(1, -12, 0, 30), Position = UDim2.new(0, 6, 1, -36), Parent = R })
 		-- 下：引くボタン
 		local tk = (d.tickets and d.tickets[GC.key]) or 0
 		local bw3 = 210

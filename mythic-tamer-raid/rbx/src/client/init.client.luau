@@ -474,7 +474,7 @@ end)
 
 -- 左：ドック（バッグ・たまご・図鑑・イベント・クラス）／右下：編成・出撃・強化のバー／右：デイリークエストの札
 local eggBadge, evBadge
-local qTitle, qText, qFill, qNum, qRew
+local qTitle, qRows
 do
 	local function badge(b)
 		local t = UI.text({ Text = "", TextSize = 12, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(22, 20), Position = UDim2.new(1, 6, 0, -6), BackgroundTransparency = 0, BackgroundColor3 = UI.C.red, Visible = false, ZIndex = 3, Parent = b })
@@ -561,17 +561,31 @@ do
 		UI.text({ Text = d[2], TextSize = if big then 24 else 17, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -40, 1, 0), Position = UDim2.fromOffset(if big then 46 else 38, 0), Parent = b })
 		x += d[3] + 6
 	end
-	-- 右：デイリークエストの札（押すとイベントのクエストを開く）
-	local qc = UI.button({ Text = "", AnchorPoint = Vector2.new(1, 0.5), Size = UDim2.fromOffset(196, 76), Position = UDim2.new(1, -10, 0.46, 0), BackgroundColor3 = Color3.fromRGB(11, 15, 34), BackgroundTransparency = 0.15, Parent = townHud }, function()
+	-- 右：デイリークエストの札（3つ全部。押すとイベントのクエストを開く）。左のつまみで右に隠せる
+	local CW_, CH_ = 214, 128
+	local holder = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Size = UDim2.fromOffset(CW_ + 22, CH_), Position = UDim2.new(1, -10, 0.46, 0), Parent = townHud })
+	local qc = UI.button({ Text = "", AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(CW_, CH_), Position = UDim2.new(1, 0, 0, 0), BackgroundColor3 = Color3.fromRGB(11, 15, 34), BackgroundTransparency = 0.12, Parent = holder }, function()
 		Panels.event("quest")
 	end)
 	UI.stroke(qc, Color3.fromRGB(6, 8, 15), 3, 0)
 	qTitle = UI.text({ Text = "デイリークエスト", TextSize = 12, TextColor3 = Color3.fromRGB(255, 229, 138), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -16, 0, 16), Position = UDim2.fromOffset(8, 4), Parent = qc })
-	qText = UI.text({ Text = "", TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -16, 0, 14), Position = UDim2.fromOffset(8, 22), Parent = qc })
-	local qbg
-	qbg, qFill = UI.bar(qc, { Size = UDim2.new(1, -16, 0, 10), Position = UDim2.fromOffset(8, 40) }, UI.C.green)
-	qNum = UI.text({ Text = "", TextSize = 9, Size = UDim2.fromScale(1, 1), ZIndex = 3, Parent = qbg })
-	qRew = UI.text({ Text = "", TextSize = 10, TextColor3 = Color3.fromRGB(122, 224, 106), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -16, 0, 14), Position = UDim2.fromOffset(8, 54), Parent = qc })
+	qRows = {}
+	for i = 1, #Daily.QUESTS do
+		local y = 24 + (i - 1) * 34
+		local name = UI.text({ Text = "", TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -86, 0, 14), Position = UDim2.fromOffset(8, y), Parent = qc })
+		local rew = UI.text({ Text = "", TextSize = 10, TextColor3 = Color3.fromRGB(122, 224, 106), TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(76, 14), Position = UDim2.new(1, -84, 0, y), Parent = qc })
+		local bg, fill = UI.bar(qc, { Size = UDim2.new(1, -16, 0, 11), Position = UDim2.fromOffset(8, y + 16) }, UI.C.green)
+		local num = UI.text({ Text = "", TextSize = 9, Size = UDim2.fromScale(1, 1), ZIndex = 3, Parent = bg })
+		qRows[i] = { name = name, rew = rew, fill = fill, num = num }
+	end
+	-- つまみ（押すと札が右にすべって隠れる／出てくる）
+	local shown = true
+	local tab
+	tab = UI.button({ Text = ">", TextSize = 16, Size = UDim2.fromOffset(22, 52), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 0, 0.5, 0), BackgroundColor3 = Color3.fromRGB(38, 50, 92), Parent = holder }, function()
+		shown = not shown
+		tab.Text = if shown then ">" else "<"
+		UI.tween(holder, 0.25, { Position = UDim2.new(1, if shown then -10 else CW_ - 6, 0.46, 0) })
+	end)
 end
 
 -- バトル HUD
@@ -590,7 +604,7 @@ end)
 -- WAVEスキップ：全員がチェックすると敵の出てくる速さだけが×2（タイマー・動きはそのまま）
 local myVote = false
 local voteBtn
-voteBtn = UI.button({ Text = "☐ WAVEスキップ", TextSize = 13, Size = UDim2.fromOffset(170, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -104, 0, 6), BackgroundColor3 = Color3.fromRGB(40, 52, 96), Parent = battleHud }, function()
+voteBtn = UI.button({ Text = "□ WAVEスキップ", TextSize = 13, Size = UDim2.fromOffset(170, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -104, 0, 6), BackgroundColor3 = Color3.fromRGB(40, 52, 96), Parent = battleHud }, function()
 	myVote = not myVote
 	R.Vote:FireServer(myVote)
 end)
@@ -890,20 +904,26 @@ local function refreshProfile()
 	evBadge.Visible = ev > 0
 	evBadge.Text = tostring(ev)
 	local q = profile.q
-	local qq, left = nil, 0
-	for _, x in Daily.QUESTS do
-		if not q.got[x[1]] then
-			left += 1
-			qq = qq or x
+	local done = 0
+	for i, x in Daily.QUESTS do
+		local row = qRows[i]
+		if not row then
+			continue
 		end
+		local cur = math.min(x[3], q[x[1]] or 0)
+		local got = q.got[x[1]] == true
+		if got then
+			done += 1
+		end
+		row.name.Text = x[2]
+		row.name.TextColor3 = if got then UI.C.sub else Color3.new(1, 1, 1)
+		row.fill.Size = UDim2.fromScale(cur / x[3], 1)
+		row.fill.BackgroundColor3 = if got then Color3.fromRGB(90, 96, 120) elseif cur >= x[3] then UI.C.gold else UI.C.green
+		row.num.Text = cur .. " / " .. x[3]
+		row.rew.Text = if got then "受取済み" elseif cur >= x[3] then "受け取れる！" else (if x[4] == "coin" then Panels.fmt(x[5]) .. "コイン" else "ダイヤ" .. x[5])
+		row.rew.TextColor3 = if got then UI.C.sub elseif cur >= x[3] then UI.C.gold else Color3.fromRGB(122, 224, 106)
 	end
-	qq = qq or Daily.QUESTS[1]
-	local cur = math.min(qq[3], q[qq[1]] or 0)
-	qTitle.Text = "デイリークエスト   " .. (#Daily.QUESTS - left) .. "/" .. #Daily.QUESTS .. " ▸"
-	qText.Text = qq[2]
-	qFill.Size = UDim2.fromScale(cur / qq[3], 1)
-	qNum.Text = cur .. " / " .. qq[3]
-	qRew.Text = "報酬 " .. (if qq[4] == "coin" then Panels.fmt(qq[5]) .. "コイン" else "ダイヤ" .. qq[5])
+	qTitle.Text = "デイリークエスト  " .. done .. "/" .. #Daily.QUESTS
 end
 
 local updShown = false
@@ -1428,7 +1448,7 @@ R.State.OnClientEvent:Connect(function(st)
 		local wv = "WAVE " .. st.wave .. (if st.wave % 10 == 0 then "  BOSS" else "")
 		waveText.Text = wv .. "　" .. UI.fmtTime(st.t)
 		local sv, sn = st.sv or 0, st.sn or 1
-		voteBtn.Text = (if myVote then "☑" else "☐") .. " WAVEスキップ " .. sv .. "/" .. sn .. (if sv == sn then "  敵×2" else "")
+		voteBtn.Text = (if myVote then "■" else "□") .. " WAVEスキップ " .. sv .. "/" .. sn .. (if sv == sn then "  敵×2" else "")
 		voteBtn.BackgroundColor3 = if sv == sn then Color3.fromRGB(150, 110, 20) elseif myVote then Color3.fromRGB(50, 80, 150) else Color3.fromRGB(40, 52, 96)
 		if st.fevT then
 			fevLabel.Text = "UNISON FEVER!!  残り" .. st.fevT .. "秒"

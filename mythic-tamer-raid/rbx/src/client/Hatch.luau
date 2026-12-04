@@ -263,10 +263,10 @@ function Hatch.gacha(list, done: (() -> ())?)
 		task.wait(0.06)
 	end
 	if sec then
-		-- シークレット：プレゼントが金色に光って「✦ シークレット ✦」
+		-- シークレット：プレゼントが金色に光って「★ シークレット ★」
 		gift.ImageColor3 = SECC
 		flash(0.25, SECC)
-		local t = UI.text({ Text = "✦ シークレット ✦", TextSize = 46, TextColor3 = Color3.fromRGB(255, 246, 192), Size = UDim2.new(1, 0, 0, 56), Position = UDim2.fromOffset(0, 20), ZIndex = 20, Parent = stage })
+		local t = UI.text({ Text = "★ シークレット ★", TextSize = 46, TextColor3 = Color3.fromRGB(255, 246, 192), Size = UDim2.new(1, 0, 0, 56), Position = UDim2.fromOffset(0, 20), ZIndex = 20, Parent = stage })
 		local st = Instance.new("UIStroke")
 		st.Color = Color3.fromRGB(255, 138, 58)
 		st.Thickness = 3
@@ -322,7 +322,7 @@ function Hatch.gacha(list, done: (() -> ())?)
 		task.wait(0.4)
 		local nm = UI.text({ Text = m.n, TextSize = 26, TextColor3 = if m.sec then SECC else (UI.RARITY[rar] or Color3.new(1, 1, 1)), Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 286), ZIndex = 8, Parent = stage })
 		UI.pop(nm)
-		UI.text({ Text = (if m.sec then "✦シークレット✦" else (RNAME[rar] or rar)) .. (if x.shiny then "　✨色違い！" else "") .. (if x.new then "　NEW!" else ""), TextSize = 15, Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 318), ZIndex = 8, Parent = stage })
+		UI.text({ Text = (if m.sec then "★シークレット★" else (RNAME[rar] or rar)) .. (if x.shiny then "　✨色違い！" else "") .. (if x.new then "　NEW!" else ""), TextSize = 15, Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 318), ZIndex = 8, Parent = stage })
 		if STAMP[rar] then
 			local st = UI.text({ Text = if m.sec then "SECRET!!" else STAMP[rar], TextSize = 40, TextColor3 = if m.sec then SECC else UI.RARITY[rar], Rotation = -12, Size = UDim2.fromOffset(300, 46), Position = UDim2.fromOffset(440, 10), ZIndex = 9, Parent = stage })
 			UI.pop(st)
@@ -349,7 +349,7 @@ function Hatch.gacha(list, done: (() -> ())?)
 			im.ZIndex = 5
 			im.Parent = c
 			UI.text({ Text = m.n, TextSize = 11, Size = UDim2.new(1, -4, 0, 14), Position = UDim2.fromOffset(2, 90), ZIndex = 5, Parent = c })
-			UI.text({ Text = (if m.sec then "✦シークレット" else (RNAME[rar] or rar)) .. (if x.new then " NEW" else ""), TextSize = 11, TextColor3 = if m.sec then SECC else (UI.RARITY[rar] or UI.C.sub), Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 110), ZIndex = 5, Parent = c })
+			UI.text({ Text = (if m.sec then "★シークレット" else (RNAME[rar] or rar)) .. (if x.new then " NEW" else ""), TextSize = 11, TextColor3 = if m.sec then SECC else (UI.RARITY[rar] or UI.C.sub), Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 110), ZIndex = 5, Parent = c })
 			UI.pop(c)
 			Fx.sheetUI(if (RTIER[rar] or 0) >= 3 then "hatch_rainbow" else "hatch_burst", stage, cx, cy, if (RTIER[rar] or 0) >= 3 then 220 else 150, 6).play(0, 8, 0.6, true)
 			task.wait(0.12)
