@@ -472,7 +472,7 @@ RunService.Heartbeat:Connect(function(dt)
 					pet, ps = m.id, m.shiny
 				end
 			end
-			table.insert(list, { u = plr.UserId, n = plr.DisplayName, x = math.floor(p.X), y = math.floor(p.Y), av = Battle.avKey(d.av, d.weapon), pet = pet, ps = ps })
+			table.insert(list, { u = plr.UserId, n = plr.DisplayName, x = math.floor(p.X), y = math.floor(p.Y), av = Battle.avKey(d.av, d.weapon), pet = pet, ps = ps, c = d.cls, bw = Battle.bestWave(d) })
 		end
 	end
 	for plr, m in mode do

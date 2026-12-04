@@ -342,6 +342,34 @@ local function stepAura(a, dt: number)
 	end
 end
 
+-- プレイヤーの頭の上の札：[クラスのアイコン] 名前 [最高WAVE]
+local function setTag(a)
+	if a.name then
+		a.name:Destroy()
+		a.name = nil
+	end
+	local o = a.opts
+	local row = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(0, a.tagTop or -78), Size = UDim2.fromOffset(0, 14), AutomaticSize = Enum.AutomaticSize.X, ZIndex = 5, Parent = a.root })
+	UI.hlist(row, 2, true)
+	if o.c and Sprite.content("Class/icon_" .. o.c) then
+		local ic = Sprite.new("Class/icon_" .. o.c)
+		ic.Size = UDim2.fromOffset(13, 13)
+		ic.ZIndex = 5
+		ic.LayoutOrder = 1
+		ic.Parent = row
+	end
+	local nm = UI.text({ Text = o.name or "", TextSize = 10, Size = UDim2.fromOffset(0, 13), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 2, ZIndex = 5, Parent = row })
+	if o.c and G.CL[o.c] then
+		nm.TextColor3 = Color3.new(1, 1, 1)
+	end
+	if (o.bw or 0) > 0 then
+		local w = UI.text({ Text = "W" .. o.bw, TextSize = 8, TextColor3 = Color3.fromRGB(255, 216, 74), BackgroundTransparency = 0.25, BackgroundColor3 = Color3.fromRGB(20, 14, 40), Size = UDim2.fromOffset(0, 11), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 3, ZIndex = 5, Parent = row })
+		UI.corner(w, 3)
+		UI.pad(w, 3, 0)
+	end
+	a.name = row
+end
+
 local function newActor(key: string, kind: string, opts)
 	local root = UI.frame({ Name = key, BackgroundTransparency = 1, Size = UDim2.fromOffset(0, 0), Parent = actorsLayer })
 	local shadow = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.7, AnchorPoint = Vector2.new(0.5, 0.5), Parent = root })
@@ -394,7 +422,13 @@ local function newActor(key: string, kind: string, opts)
 		top -= 5
 	end
 	if opts.name then
-		a.name = UI.text({ Text = opts.name, TextSize = 10, Size = UDim2.fromOffset(140, 13), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(0, top), ZIndex = 5, Parent = root })
+		if kind == "player" then
+			-- 頭の上：[クラスのアイコン] 名前 [最高WAVE]
+			a.tagTop = top
+			setTag(a)
+		else
+			a.name = UI.text({ Text = opts.name, TextSize = 10, Size = UDim2.fromOffset(140, 13), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(0, top), ZIndex = 5, Parent = root })
+		end
 	end
 	if kind == "mon" then
 		addAura(a, dw, dh * ay)
@@ -1573,6 +1607,10 @@ end
 
 local function syncActor(key: string, kind: string, x: number, y: number, opts)
 	local a = actors[key]
+	if a and kind == "player" and (a.opts.c ~= opts.c or a.opts.bw ~= opts.bw or a.opts.name ~= opts.name) then
+		a.opts.c, a.opts.bw, a.opts.name = opts.c, opts.bw, opts.name
+		setTag(a)
+	end
 	if a and kind == "player" and a.opts.av ~= opts.av then
 		a.root:Destroy()
 		actors[key] = nil
@@ -1644,7 +1682,7 @@ R.State.OnClientEvent:Connect(function(st)
 	if st.scene == "town" then
 		ensureTown()
 		for _, p in st.pl do
-			syncActor("p" .. p.u, "player", p.x, p.y, { name = p.n, av = p.av })
+			syncActor("p" .. p.u, "player", p.x, p.y, { name = p.n, av = p.av, c = p.c, bw = p.bw })
 			if p.pet then
 				local key = "pet" .. p.u
 				local pa = actors[key]
@@ -1665,7 +1703,7 @@ R.State.OnClientEvent:Connect(function(st)
 			profile.baits = st.baits
 		end
 		for _, p in st.pl do
-			syncActor("p" .. p.u, "player", p.x, p.y, { name = p.n, av = p.av, hp = p.hp, mh = p.mh, barCol = UI.C.green, down = p.dn })
+			syncActor("p" .. p.u, "player", p.x, p.y, { name = p.n, av = p.av, hp = p.hp, mh = p.mh, barCol = UI.C.green, down = p.dn, c = p.c, bw = p.bw })
 			if p.u == myId then
 				hpLabel.Text = (if profile then "Lv " .. profile.lv .. "   " else "") .. "HP " .. Panels.fmt(math.max(0, p.hp)) .. " / " .. Panels.fmt(p.mh)
 				hpFill.Size = UDim2.fromScale(math.clamp(p.hp / math.max(1, p.mh), 0, 1), 1)

@@ -44,6 +44,17 @@ local function avKey(av, weapon): string
 	return table.concat({ av.skin, av.hair, av.hc, av.face, av.eye, av.outfit, av.ot, av.hat, av.cape, weapon }, ",")
 end
 Battle.avKey = avKey
+-- そのプレイヤーの最高WAVE（全ダンジョン・難易度の中でいちばん深いもの）。頭の上に出す
+local function bestWave(d): number
+	local b = 0
+	for _, v in (d and d.best) or {} do
+		if typeof(v) == "number" and v > b then
+			b = v
+		end
+	end
+	return b
+end
+Battle.bestWave = bestWave
 
 function Battle:fx(kind: string, x: number, y: number, a: any?, b: any?, c: any?)
 	-- nil が途中にあると、リモートで送ったときに配列がくずれるので false にする
@@ -1042,7 +1053,7 @@ end
 function Battle:snapshot()
 	local pl, mo, en = {}, {}, {}
 	for _, a in self.order do
-		table.insert(pl, { u = a.plr.UserId, n = a.name, x = math.floor(a.x), y = math.floor(a.y), hp = math.floor(a.hp), mh = math.floor(a.mhp), dn = a.hp <= 0 or nil, av = a.av, c = a.cls })
+		table.insert(pl, { u = a.plr.UserId, n = a.name, x = math.floor(a.x), y = math.floor(a.y), hp = math.floor(a.hp), mh = math.floor(a.mhp), dn = a.hp <= 0 or nil, av = a.av, c = a.cls, bw = bestWave(a.prof) })
 	end
 	for _, m in self.mons do
 		table.insert(mo, { id = m.id, k = m.k, o = m.owner.plr.UserId, x = math.floor(m.x), y = math.floor(m.y), f = m.f, s = m.shiny, bf = m.buffT > 0 or nil })
