@@ -383,6 +383,27 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 end)
 
+-- 街の当たり判定：建物（屋根）と噴水の上には立てない
+local GC = require(ReplicatedStorage:WaitForChild("Shared").Config.Game)
+local BLOCK = {}
+for _, f in GC.FAC do
+	local r = f.r
+	table.insert(BLOCK, { r[1] + 10, r[2], r[1] + r[3] - 10, r[2] + r[4] - 12 })
+end
+local FOUNT = Vector2.new(640, 418)
+local function walkable(q)
+	local d = q - FOUNT
+	if (d.X / 80) ^ 2 + (d.Y / 48) ^ 2 < 1 then
+		return false
+	end
+	for _, b in BLOCK do
+		if q.X > b[1] and q.X < b[3] and q.Y > b[2] and q.Y < b[4] then
+			return false
+		end
+	end
+	return true
+end
+
 RunService.Heartbeat:Connect(function(dt)
 	for plr, p in townPos do
 		local t = townTgt[plr]
@@ -390,7 +411,19 @@ RunService.Heartbeat:Connect(function(dt)
 			local v = t - p
 			local m = v.Magnitude
 			local step = 80 * dt * (if m > 0.5 then dashMul(plr) else 1)
-			townPos[plr] = if m <= step then t else p + v.Unit * step
+			local q = if m <= step then t else p + v.Unit * step
+			if not walkable(q) then
+				-- 壁ぞいにすべる：横だけ → 縦だけ → 止まる
+				local qx = Vector2.new(p.X + math.sign(v.X) * math.min(step, math.abs(v.X)), p.Y)
+				local qy = Vector2.new(p.X, p.Y + math.sign(v.Y) * math.min(step, math.abs(v.Y)))
+				q = if math.abs(v.X) > 0.5 and walkable(qx) then qx
+					elseif math.abs(v.Y) > 0.5 and walkable(qy) then qy
+					else p
+				if q == p then
+					townTgt[plr] = p
+				end
+			end
+			townPos[plr] = q
 		end
 	end
 	Battle.step(dt)
