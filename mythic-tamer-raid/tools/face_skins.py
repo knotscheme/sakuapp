@@ -7,7 +7,8 @@ import numpy as np
 from PIL import Image
 SKINS = ["#ffe2cc", "#f6c9a4", "#e6ad84", "#c98a5e", "#9a6440", "#6e4630"]
 for f in sorted(glob.glob('rbx/assets/av/face_*.png')):
-    if '_s' in os.path.basename(f)[:-4].split('_')[-1][:2] and os.path.basename(f)[:-4].split('_')[-1].startswith('s'):
+    last = os.path.basename(f)[:-4].split('_')[-1]
+    if last.startswith('s') or last == 'f9':   # 肌ちがいの絵と、色ちがいの元絵（face_f9）は飛ばす
         continue
     a = np.array(Image.open(f).convert('RGBA')).astype(float)
     r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]

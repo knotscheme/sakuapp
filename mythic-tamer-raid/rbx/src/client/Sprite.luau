@@ -319,7 +319,7 @@ function Sprite.avatarLayers(key: string): { string }
 	table.insert(L, "Av/body_" .. skin .. "_" .. outfit .. (if TINTED[outfit] then "_" .. ot else ""))
 	table.insert(L, "Av/book_" .. (weapon or "novice"))
 	table.insert(L, "Av/head_" .. skin)
-	table.insert(L, "Av/face_" .. face .. (if face == "f9" then "" else "_" .. eye))
+	table.insert(L, "Av/face_" .. face .. "_" .. eye)
 	table.insert(L, "Av/hair_" .. hair .. "_" .. hc)
 	if hat and hat ~= "none" then
 		table.insert(L, "Av/hat_" .. hat)
