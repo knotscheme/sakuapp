@@ -944,7 +944,7 @@ function Fx.storm(el: string?, list, cx: number, cy: number, onHit: ((any) -> ()
 end
 
 -- シークレットの専用技・奥義（描きおこし sec_<名前>_waza / sec_<名前>_ult。無いあいだは属性の絵で代わりに出す）
-local SECFB = { lilith = { "hit_water", "ult_water", "Water" }, nocturne = { "hit_dark", "ult_dark", "Dark" }, phoenix = { "hit_fire", "ult_fire", "Fire" } }
+local SECFB = { noel = { "hit_light", "ult_light", "Light" }, lilith = { "hit_water", "ult_water", "Water" }, nocturne = { "hit_dark", "ult_dark", "Dark" }, phoenix = { "hit_fire", "ult_fire", "Fire" } }
 local function secSh(k: string, waza: boolean): string
 	local n = "sec_" .. k .. (if waza then "_waza" else "_ult")
 	if SHEETS[n] and FXAT[n .. "_0"] then
@@ -974,7 +974,15 @@ function Fx.secUlt(k: string, list, cx: number, cy: number, mx: number, my: numb
 			end)
 		end
 	end
-	if k == "lilith" then
+	if k == "noel" then
+		-- ミッドナイト・ミラクル：夜空の星がリースになり、光の竜が巻きついて聖なる光がはじける。敵ごとに星が爆ぜ、味方は回復の光
+		Fx.sheet(secSh(k, false), cx, cy + 50, 460, 1.5, { g = true, at = 0.6, cb = function()
+			each(0.05)
+		end })
+		for _, a in allies or {} do
+			Fx.sheet("buff", a.x, a.y + 6, 110, 0.76, { g = true, dl = 0.9 })
+		end
+	elseif k == "lilith" then
 		-- 永遠の銀世界：画面の真ん中から氷が広がり、敵ごとに氷が砕ける
 		Fx.sheet(secSh(k, false), cx, cy + 60, 440, 1.2, { g = true, at = 0.55, cb = function()
 			each(0.05)

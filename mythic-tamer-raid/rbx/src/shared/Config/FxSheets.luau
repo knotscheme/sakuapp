@@ -15,6 +15,8 @@ return {
 	sec_lilith_waza = { n = 8, b = 0.893 },
 	sec_nocturne_ult = { n = 8, b = 0.902 },
 	sec_nocturne_waza = { n = 8, b = 0.83 },
+	sec_noel_ult = { n = 8, b = 0.946 },
+	sec_noel_waza = { n = 8, b = 0.946 },
 	sec_phoenix_ult = { n = 8, b = 0.929 },
 	sec_phoenix_waza = { n = 8, b = 0.839 },
 	slash = { n = 8, b = 0.938 },
