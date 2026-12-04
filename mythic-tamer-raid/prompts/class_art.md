@@ -5,7 +5,7 @@
 | 種類 | 画面での場所 | 生成サイズ | 縮小後の大きさ |
 |---|---|---|---|
 | A. クラスの立ち絵 | 中央の大きいキャラ | 1024×1024 | 128×128（ボスと同じ） |
-| B. クラスのアイコン | 左の一覧の四角 | 1024×1024 | 32×32 |
+| B. クラスのアイコン | 左の一覧の四角 | 7個を1枚（横長） | 1個 32×32 |
 | C. 背景 | 画面全体 | 1920×1080 | そのまま（ドット化しない） |
 
 各プロンプトは、そのままコピーして1回で使えるようにまとめてあります。共通の絵柄指定（SPEC 10.1）も中に入っています。
@@ -53,44 +53,18 @@ cute chibi fantasy RPG treasure hunter, exactly 2 heads tall, very large head an
 
 ---
 
-## B. クラスのアイコン（7枚）
+## B. クラスのアイコン（7個を1枚にまとめて作る）
 
-左の一覧に出す小さい紋章です。32×32 に縮めても形が分かるように、モチーフは1つだけにしています。
+7個の絵柄をそろえるため、1枚の画像に全部並べて作ります。こちらで1個ずつ切り分けます。
+並び：横4×縦2のマス目。左上から右へ、1段目＝ビーストテイマー・ガーディアン・サモナー・アルケミスト、2段目＝ハンター・エレメンタラー・トレジャーハンター・（空き）。
 
-### B-1 ビーストテイマー
 ```
-game UI class emblem icon, a single bold paw print with a small claw mark, red-orange #ff6a3d, centered on a rounded square badge with a dark outline, very simple shape readable at 32x32 pixels, bold thick dark outlines, flat colors with one highlight and one shadow, light from the top left, solid flat magenta background #FF00FF outside the badge, no text
-```
-
-### B-2 ガーディアン
-```
-game UI class emblem icon, a single bold kite shield with a small cross in the center, sky blue #3da5ff and silver, centered on a rounded square badge with a dark outline, very simple shape readable at 32x32 pixels, bold thick dark outlines, flat colors with one highlight and one shadow, light from the top left, solid flat magenta background #FF00FF outside the badge, no text
+a game UI icon sheet of 7 class emblem icons in one consistent style, arranged in a clean grid of 4 columns and 2 rows with equal spacing, each icon is a rounded square badge with a thick dark outline and a single bold motif centered, same size, same badge shape, same outline thickness, same lighting from the top left, flat colors with one highlight and one shadow, very simple shapes readable at 32x32 pixels each. Top row from left to right: 1) a paw print with a small claw mark on a red-orange #ff6a3d badge, 2) a kite shield with a small cross on a sky blue #3da5ff badge with silver, 3) a five-pointed star inside a thin magic circle on a violet #a65cff badge with gold, 4) a round-bottom flask with green liquid and two bubbles on a leaf green #5ccf4a badge. Bottom row from left to right: 5) an arrow hitting the center of a round target on a golden yellow #ffc23a badge, 6) four small orbs red blue green yellow in a diamond around a center sparkle on a teal #3fd0d0 badge, 7) a small treasure chest with a gold coin on top on a pink #ff8ad8 badge, 8) the last cell is empty. Solid flat magenta background #FF00FF everywhere outside the badges, no text, no numbers, no labels
 ```
 
-### B-3 サモナー
-```
-game UI class emblem icon, a single bold five-pointed star inside a thin magic circle, violet #a65cff and gold, centered on a rounded square badge with a dark outline, very simple shape readable at 32x32 pixels, bold thick dark outlines, flat colors with one highlight and one shadow, light from the top left, solid flat magenta background #FF00FF outside the badge, no text
-```
-
-### B-4 アルケミスト
-```
-game UI class emblem icon, a single bold round-bottom flask with green liquid and two bubbles, leaf green #5ccf4a, centered on a rounded square badge with a dark outline, very simple shape readable at 32x32 pixels, bold thick dark outlines, flat colors with one highlight and one shadow, light from the top left, solid flat magenta background #FF00FF outside the badge, no text
-```
-
-### B-5 ハンター
-```
-game UI class emblem icon, a single bold arrow hitting the center of a round target, golden yellow #ffc23a and brown, centered on a rounded square badge with a dark outline, very simple shape readable at 32x32 pixels, bold thick dark outlines, flat colors with one highlight and one shadow, light from the top left, solid flat magenta background #FF00FF outside the badge, no text
-```
-
-### B-6 エレメンタラー
-```
-game UI class emblem icon, four small colored orbs (red, blue, green, yellow) arranged in a diamond around a center sparkle, teal #3fd0d0 badge, centered on a rounded square badge with a dark outline, very simple shape readable at 32x32 pixels, bold thick dark outlines, flat colors with one highlight and one shadow, light from the top left, solid flat magenta background #FF00FF outside the badge, no text
-```
-
-### B-7 トレジャーハンター
-```
-game UI class emblem icon, a single bold small treasure chest with a gold coin on top, pink #ff8ad8 and gold, centered on a rounded square badge with a dark outline, very simple shape readable at 32x32 pixels, bold thick dark outlines, flat colors with one highlight and one shadow, light from the top left, solid flat magenta background #FF00FF outside the badge, no text
-```
+- 生成サイズは横長（例：1536×768 か 2048×1024）にしてください。マス目が正方形に近くなります。
+- 8マス目に何か描かれても、こちらで使わないので大丈夫です。
+- ファイル名は `classicons.png` でお願いします。
 
 ---
 
@@ -117,6 +91,6 @@ pixel art style fantasy game menu background, wide 16:9, inside a grand magical 
 ## 作ったあと
 
 - A と B は、SPEC 10 の手順で縮小・減色します（`pixelize.py`）。立ち絵は 128×128、アイコンは 32×32 です。
-- ファイル名は `class_<クラスID>.png` と `classicon_<クラスID>.png` にしてください。
+- ファイル名は立ち絵が `class_<クラスID>.png`、アイコンはまとめて `classicons.png` にしてください。
   - クラスID：BeastTamer / Guardian / Summoner / Alchemist / Hunter / Elementalist / TreasureHunter
 - 送ってもらえれば、クラス画面に組み込みます。
