@@ -1,4 +1,4 @@
--- 一括融合：同じモンスター・同じランクの2体ずつをランクアップ。できたものがまたそろえば続けて融合する（ランクの低い順）
+-- 一括融合（モンスターごと）：同じモンスター・同じランクの2体ずつをランクアップ。できたものがまたそろえば続けて融合する（ランクの低い順）
 -- 編成中・色違いは素材にしない。費用は1回ごとに 100×ランク²（ふつうの融合と同じ）。コインが足りなくなったらそこまで
 local FuseAll = {}
 
@@ -7,14 +7,14 @@ function FuseAll.cost(rank: number): number
 end
 
 -- 素材にできるモンスターを id ごとに集める
-function FuseAll.pools(d)
+function FuseAll.pools(d, only: string?)
 	local inParty = {}
 	for _, u in d.party or {} do
 		inParty[u] = true
 	end
 	local pools = {}
 	for _, m in d.mons do
-		if not inParty[m.uid] and not m.shiny then
+		if not inParty[m.uid] and not m.shiny and (only == nil or m.id == only) then
 			pools[m.id] = pools[m.id] or {}
 			table.insert(pools[m.id], m)
 		end
@@ -23,17 +23,18 @@ function FuseAll.pools(d)
 end
 
 -- 予定（大成功なしで数える）：融合の回数・合計費用・id ごとの { 回数, 最高ランク }
-function FuseAll.plan(d)
+function FuseAll.plan(d, only: string?)
 	local coins = d.coins or 0
 	local n, cost, by = 0, 0, {}
 	local ids = {}
-	for id in FuseAll.pools(d) do
+	local pools = FuseAll.pools(d, only)
+	for id in pools do
 		table.insert(ids, id)
 	end
 	table.sort(ids)
 	for _, id in ids do
 		local cnt, top = {}, 0
-		for _, m in FuseAll.pools(d)[id] do
+		for _, m in pools[id] do
 			local r = m.rank or 1
 			cnt[r] = (cnt[r] or 0) + 1
 			top = math.max(top, r)

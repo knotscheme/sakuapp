@@ -251,9 +251,12 @@ function H.fuse(d, ua, ub)
 end
 
 -- 一括融合（ルールは Shared/Config/FuseAll）。大成功（10%）はふつうの融合と同じ
-function H.fuseAll(d)
+function H.fuseAll(d, only)
+	if type(only) ~= "string" or not Monsters[only] then
+		return { err = "モンスターをえらんでください" }
+	end
 	local n, total, bigs = 0, 0, 0
-	local pools = FuseAll.pools(d)
+	local pools = FuseAll.pools(d, only)
 	local gone = {}
 	local ids = {}
 	for id in pools do

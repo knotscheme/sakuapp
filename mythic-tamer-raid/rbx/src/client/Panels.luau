@@ -840,36 +840,7 @@ function P.fusion()
 		end
 		sel = alive
 		local L, R, lw = mdL(body, 250)
-		local hd = UI.lhd(L, "BOX（" .. #d.mons .. "体）— 素材を2体えらんでください")
-		hd.Size = UDim2.new(1, -112, 0, 16)
-		-- 一括融合：同じモンスター・同じランクを2体ずつまとめて
-		local fn, fcost, fby = FuseAll.plan(d)
-		UI.btn(L, { text = "一括融合" .. (if fn > 0 then "（" .. fn .. "回）" else ""), kind = "gold", ts = 11, dis = fn == 0, size = UDim2.fromOffset(108, 20), anchor = Vector2.new(1, 0), pos = UDim2.new(1, 0, 0, -2) }, function()
-			local lines = {}
-			for id, x in fby do
-				table.insert(lines, { Monsters[id] and Monsters[id].no or 0, (Monsters[id] and Monsters[id].n or id) .. " ×" .. x[1] .. "回 → 最高★" .. x[2] })
-			end
-			table.sort(lines, function(a, b)
-				return a[1] < b[1]
-			end)
-			local txt = {}
-			for i, x in lines do
-				if i <= 6 then
-					table.insert(txt, x[2])
-				end
-			end
-			if #lines > 6 then
-				table.insert(txt, "ほか " .. (#lines - 6) .. "種類")
-			end
-			ctx.confirm("一括融合しますか？", "同じモンスター・同じランクを2体ずつ融合します（編成中・色違いは使いません）\n" .. table.concat(txt, "\n"), "一括融合", function()
-				local r = ctx.act("fuseAll")
-				if r and r.ok then
-					sel = {}
-					ctx.banner(if r.big > 0 then "大成功 ×" .. r.big .. "！" else "一括融合 完了！", r.n .. "回 融合しました")
-					P.refresh()
-				end
-			end, { price = { "coin", fcost } })
-		end)
+		UI.lhd(L, "BOX（" .. #d.mons .. "体）— 素材を2体えらんでください")
 		local sf = cardScroll(L, 20, lw, 86, 96)
 		-- 同じモンスターが並ぶように：図鑑の番号 → ランクの高い順 → レベルの高い順
 		local list = table.clone(d.mons)
@@ -942,6 +913,24 @@ function P.fusion()
 		UI.text({ Text = "＋", TextSize = 18, TextColor3 = UI.C.mute, Size = UDim2.new(1, 0, 0, 58), Parent = forge })
 		UI.text({ Text = "▼", TextSize = 12, TextColor3 = UI.C.on, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 60), Parent = R })
 		local inner = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, -76), Position = UDim2.fromOffset(0, 76), Parent = R })
+		-- このモンスターをまとめて融合（えらんだモンスターと同じ種類の、同じランク2体ずつ）
+		local bid = if #ms > 0 then ms[#ms].id else nil
+		local bn, bcost, bby = 0, 0, {}
+		if bid then
+			bn, bcost, bby = FuseAll.plan(d, bid)
+		end
+		local bname = bid and Monsters[bid] and Monsters[bid].n or ""
+		local function bulk()
+			ctx.confirm(bname .. "を一括融合しますか？", "同じランクの2体ずつを " .. bn .. "回 融合して、最高★" .. (bby[bid] and bby[bid][2] or 1) .. " にします\n（編成中・色違いは使いません）", "一括融合", function()
+				local r = ctx.act("fuseAll", bid)
+				if r and r.ok then
+					sel = {}
+					ctx.banner(if r.big > 0 then "大成功 ×" .. r.big .. "！" else "一括融合 完了！", bname .. "　" .. r.n .. "回 融合しました")
+					P.refresh()
+				end
+			end, { price = { "coin", bcost } })
+		end
+		local bulkBtn = if bn > 0 then { text = bname .. "を一括融合（" .. bn .. "回）", kind = "gold", dis = d.coins < FuseAll.cost(1), fn = bulk } else nil
 		if res then
 			detail(inner, {
 				hero = artSprite("Mon/" .. res.id, 72, res.shiny),
@@ -960,10 +949,20 @@ function P.fusion()
 							P.refresh()
 						end
 					end, { price = { "coin", res.cost } })
-				end } },
+				end }, bulkBtn },
+			})
+		elseif #ms == 1 and bn > 0 then
+			detail(inner, {
+				hero = artSprite("Mon/" .. bid, 72),
+				heroH = 76,
+				glow = Color3.fromRGB(255, 190, 60),
+				title = bname .. "を一括融合",
+				desc = "同じランクの2体ずつをまとめてランクアップ。できたものがそろえば続けて融合します（編成中・色違いは使いません）",
+				kv = { { "融合の回数", bn .. "回" }, { "最高ランク", "★" .. (bby[bid] and bby[bid][2] or 1) }, { "費用", { "coin", bcost } } },
+				cta = { bulkBtn },
 			})
 		else
-			detail(inner, { note = (if #ms == 2 then "この組み合わせでは融合できません。\n" else "") .. "<b>融合のルール</b>\n・同じモンスター2体 → ランクアップ\n・フレイムウルフ＋リーフスライム → キメラ\n・グリフォン＋タートル → ユニコーン" })
+			detail(inner, { cta = { bulkBtn }, note = (if #ms == 2 then "この組み合わせでは融合できません。\n" else "") .. "<b>融合のルール</b>\n・1体えらぶと、そのモンスターの一括融合ができます\n・同じモンスター2体 → ランクアップ\n・フレイムウルフ＋リーフスライム → キメラ\n・グリフォン＋タートル → ユニコーン" })
 		end
 	end)
 end
