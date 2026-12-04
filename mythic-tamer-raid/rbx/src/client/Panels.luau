@@ -1679,10 +1679,11 @@ end
 --------------------------------------------------------------------------------
 -- ダンジョン入口：左に行き先と公開ルーム、右に大きなボス・難易度・人数（ステージはなし：WAVE 1 からのエンドレス）
 local RS = { d = 1, diff = "Normal", max = 4 }
+local gateTab = "dun" -- ダンジョン入口の左のタブ（行き先／公開ルーム）
 function P.gate()
 	open("gate", "ダンジョン入口", 740, 340, function(body)
 		local L, R = mdL(body, 290)
-		-- 公開ルーム（下）
+		-- 左はタブで切りかえ：「行き先」と「公開ルーム」（どちらも高さいっぱい使う）
 		local rv = ctx.rooms()
 		local open_ = {}
 		for _, r in (rv and rv.list) or {} do
@@ -1690,68 +1691,70 @@ function P.gate()
 				table.insert(open_, r)
 			end
 		end
-		local shown = math.min(#open_, 2)
-		local pubH = 18 + (if shown == 0 then 18 else shown * 34)
-		local pub = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, pubH), Parent = L })
-		UI.lhd(pub, "公開ルーム（参加できる部屋 " .. #open_ .. "）")
-		if #open_ == 0 then
-			UI.text({ Text = "いまは誰もルームを作っていません", TextSize = 11, TextColor3 = UI.C.mute, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 18), Parent = pub })
-		end
-		for i = 1, shown do
-			local r = open_[i]
-			local dn = Dungeons[r.d]
-			local row = Instance.new("TextButton")
-			row.Text = ""
-			row.AutoButtonColor = true
-			row.BorderSizePixel = 0
-			row.BackgroundColor3 = UI.C.card2
-			row.Size = UDim2.new(1, 0, 0, 30)
-			row.Position = UDim2.fromOffset(0, 18 + (i - 1) * 34)
-			row.Parent = pub
-			UI.corner(row, 8)
-			UI.stroke(row, UI.C.edge, 1, 0.55)
-			UI.text({ Text = r.host .. "の部屋  <font size=\"10\" color=\"#a99cc8\">" .. dn.n .. "・" .. (if r.diff == "Hard" then "ハード" else "ノーマル") .. "</font>", RichText = true, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -110, 1, 0), Position = UDim2.fromOffset(10, 0), Parent = row })
-			UI.text({ Text = r.n .. "/" .. r.max, TextSize = 11, TextColor3 = UI.C.lav, Size = UDim2.new(0, 34, 1, 0), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -62, 0, 0), Parent = row })
-			UI.btn(row, { text = "参加", kind = "sub", ts = 11, size = UDim2.fromOffset(52, 22), anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -5, 0.5, 0) }, function()
-				local res = ctx.room("join", r.id)
-				if res and res.ok then
-					P.room()
+		UI.tabs(L, { { "dun", "行き先" }, { "pub", "公開ルーム（" .. #open_ .. "）" } }, gateTab, function(k)
+			gateTab = k
+			P.refresh()
+		end)
+		local sf = UI.scroll(L, UDim2.new(1, 0, 1, -32), UDim2.fromOffset(0, 32))
+		UI.vlist(sf, 6)
+		if gateTab == "pub" then
+			if #open_ == 0 then
+				UI.text({ Text = "いまは誰もルームを作っていません。\n右の「ルームを作成」で部屋を作ると、ここに出ます。", TextSize = 12, TextColor3 = UI.C.mute, TextWrapped = true, Size = UDim2.new(1, -8, 0, 40), Parent = sf })
+			end
+			for i, r in open_ do
+				local dn = Dungeons[r.d]
+				local ec = hex(G.EL[dn.el].c)
+				local row = Instance.new("TextButton")
+				row.Text = ""
+				row.AutoButtonColor = true
+				row.BorderSizePixel = 0
+				row.BackgroundColor3 = Color3.new(1, 1, 1)
+				row.Size = UDim2.new(1, -4, 0, 52)
+				row.LayoutOrder = i
+				row.Parent = sf
+				UI.grad(row, ec:Lerp(UI.C.card2, 0.75), UI.C.card2, 0)
+				UI.corner(row, 9)
+				UI.stroke(row, UI.C.edge, 1, 0.55)
+				local th = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.4, Size = UDim2.fromOffset(42, 42), Position = UDim2.fromOffset(5, 5), Parent = row })
+				UI.corner(th, 7)
+				artSprite("Mon/" .. dn.boss, 40)(th)
+				UI.text({ Text = r.host .. "の部屋", TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -130, 0, 18), Position = UDim2.fromOffset(54, 7), Parent = row })
+				UI.text({ Text = dn.n .. "・" .. (if r.diff == "Hard" then "<font color=\"#ff8a6a\">ハード</font>" else "ノーマル"), RichText = true, TextSize = 10, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -130, 0, 14), Position = UDim2.fromOffset(54, 28), Parent = row })
+				UI.text({ Text = r.n .. "/" .. r.max .. "人", TextSize = 12, TextColor3 = UI.C.gold, Size = UDim2.new(0, 40, 1, 0), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -66, 0, 0), Parent = row })
+				local function join()
+					local res = ctx.room("join", r.id)
+					if res and res.ok then
+						P.room()
+					end
 				end
-			end)
-			row.Activated:Connect(function()
-				local res = ctx.room("join", r.id)
-				if res and res.ok then
-					P.room()
-				end
-			end)
-		end
-		-- 行き先（上）
-		UI.lhd(L, "行き先")
-		local sf = UI.scroll(L, UDim2.new(1, 0, 1, -18 - pubH - 6), UDim2.fromOffset(0, 18))
-		UI.vlist(sf, 5)
-		for i, dn in Dungeons do
-			local ec = hex(G.EL[dn.el].c)
-			local on = RS.d == i
-			local row = Instance.new("TextButton")
-			row.Text = ""
-			row.AutoButtonColor = false
-			row.BorderSizePixel = 0
-			row.BackgroundColor3 = Color3.new(1, 1, 1)
-			row.Size = UDim2.new(1, 0, 0, 46)
-			row.LayoutOrder = i
-			row.Parent = sf
-			UI.grad(row, ec:Lerp(UI.C.card2, 0.75), UI.C.card2, 0)
-			UI.corner(row, 9)
-			UI.stroke(row, if on then UI.C.on else UI.C.edge, if on then 2 else 1, if on then 0 else 0.55)
-			local th = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.4, Size = UDim2.fromOffset(38, 38), Position = UDim2.fromOffset(5, 4), Parent = row })
-			UI.corner(th, 7)
-			artSprite("Mon/" .. dn.boss, 36)(th)
-			UI.text({ Text = dn.n, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -56, 0, 18), Position = UDim2.fromOffset(50, 5), Parent = row })
-			UI.text({ Text = "<font color=\"" .. G.EL[dn.el].c .. "\">" .. G.EL[dn.el].n .. "属性</font>  ボス：" .. (Monsters[dn.boss] and Monsters[dn.boss].n or ""), RichText = true, TextSize = 10, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -56, 0, 14), Position = UDim2.fromOffset(50, 25), Parent = row })
-			row.Activated:Connect(function()
-				RS.d = i
-				P.refresh()
-			end)
+				UI.btn(row, { text = "参加", kind = "green", ts = 13, size = UDim2.fromOffset(56, 30), anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -6, 0.5, 0) }, join)
+				row.Activated:Connect(join)
+			end
+		else
+			for i, dn in Dungeons do
+				local ec = hex(G.EL[dn.el].c)
+				local on = RS.d == i
+				local row = Instance.new("TextButton")
+				row.Text = ""
+				row.AutoButtonColor = false
+				row.BorderSizePixel = 0
+				row.BackgroundColor3 = Color3.new(1, 1, 1)
+				row.Size = UDim2.new(1, -4, 0, 46)
+				row.LayoutOrder = i
+				row.Parent = sf
+				UI.grad(row, ec:Lerp(UI.C.card2, 0.75), UI.C.card2, 0)
+				UI.corner(row, 9)
+				UI.stroke(row, if on then UI.C.on else UI.C.edge, if on then 2 else 1, if on then 0 else 0.55)
+				local th = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.4, Size = UDim2.fromOffset(38, 38), Position = UDim2.fromOffset(5, 4), Parent = row })
+				UI.corner(th, 7)
+				artSprite("Mon/" .. dn.boss, 36)(th)
+				UI.text({ Text = dn.n, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -56, 0, 18), Position = UDim2.fromOffset(50, 5), Parent = row })
+				UI.text({ Text = "<font color=\"" .. G.EL[dn.el].c .. "\">" .. G.EL[dn.el].n .. "属性</font>  ボス：" .. (Monsters[dn.boss] and Monsters[dn.boss].n or ""), RichText = true, TextSize = 10, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -56, 0, 14), Position = UDim2.fromOffset(50, 25), Parent = row })
+				row.Activated:Connect(function()
+					RS.d = i
+					P.refresh()
+				end)
+			end
 		end
 		-- 右
 		local dn = Dungeons[RS.d]
