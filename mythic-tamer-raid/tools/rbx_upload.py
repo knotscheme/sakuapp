@@ -50,3 +50,10 @@ for g, m in MAN.items():
         n += 1
         print('uploaded', fn, aid, flush=True)
 print('done', n, 'uploaded')
+
+# ゲーム（ユニバース）にすべての画像を「使ってよい」許可をつける。Studio を通さずに公開すると、これが無いと公開版で絵が出ない
+UNIVERSE = '10780729563'
+ids = sorted({e['id'] for e in IDS.values() if e.get('id')})
+for i in range(0, len(ids), 50):
+    body = json.dumps({'subjectType': 'Universe', 'subjectId': UNIVERSE, 'action': 'Use', 'assetIds': ids[i:i + 50]}).encode()
+    print('permissions', req('PATCH', 'https://apis.roblox.com/asset-permissions-api/v1/assets/permissions', body, 'application/json'))
