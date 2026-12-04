@@ -488,17 +488,52 @@ do
 		{ "book", "図鑑", Color3.fromRGB(146, 96, 228), function() Panels.dex() end },
 		{ "gift", "イベント", Color3.fromRGB(230, 150, 40), function() Panels.event() end },
 		{ "crown", "クラス", Color3.fromRGB(60, 170, 170), function() Panels.classShop() end },
-		{ "Mon/xm_noel", "ガチャ", Color3.fromRGB(58, 42, 138), function() Panels.gacha() end },
+		{ "ticket_xmas", "ガチャ", Color3.fromRGB(58, 42, 138), function() Panels.gacha() end },
 	}
-	local col = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.fromOffset(60, #items * 62 - 6), Position = UDim2.new(0, 8, 0.5, 8), Parent = townHud })
+	-- ボタン：濃い紺の板（ほかの窓と同じ）に太い黒ぶち。上に色の帯、アイコンは大きめ、文字はふちどり
+	local BW_, BH_, GAP = 66, 62, 7
+	local col = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.fromOffset(BW_, #items * (BH_ + GAP) - GAP), Position = UDim2.new(0, 10, 0.5, 8), Parent = townHud })
 	for i, it in items do
-		local b = UI.button({ Text = "", Size = UDim2.fromOffset(58, 56), Position = UDim2.fromOffset(0, (i - 1) * 62), BackgroundColor3 = it[3], Parent = col }, it[4])
+		local b = UI.button({ Text = "", Size = UDim2.fromOffset(BW_, BH_), Position = UDim2.fromOffset(0, (i - 1) * (BH_ + GAP)), BackgroundColor3 = Color3.new(1, 1, 1), Parent = col }, it[4])
+		local gacha = it[2] == "ガチャ"
+		if gacha then
+			UI.grad(b, Color3.fromRGB(70, 48, 150), Color3.fromRGB(30, 20, 80))
+		else
+			UI.grad(b, Color3.fromRGB(38, 50, 92), Color3.fromRGB(20, 26, 52))
+		end
+		for _, c in b:GetChildren() do
+			if c:IsA("UIStroke") or c.Name == "Hi" then
+				c:Destroy()
+			end
+		end
+		UI.corner(b, 8)
+		UI.stroke(b, Color3.fromRGB(6, 8, 15), 3, 0)
+		-- 内側の細い光のふち
+		local inner = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -4, 1, -4), Position = UDim2.fromOffset(2, 2), Parent = b })
+		UI.corner(inner, 6)
+		UI.stroke(inner, Color3.fromRGB(90, 106, 170), 1, 0.35)
+		-- 上の色の帯（ボタンごとの色）
+		local band = UI.frame({ BackgroundColor3 = it[3], Size = UDim2.new(1, -8, 0, 4), Position = UDim2.fromOffset(4, 4), Parent = b })
+		UI.corner(band, 2)
 		local ic = Sprite.new(if string.find(it[1], "/") then it[1] else "Icon/" .. it[1])
-		ic.Size = UDim2.fromOffset(30, 30)
+		ic.Size = UDim2.fromOffset(36, 36)
 		ic.AnchorPoint = Vector2.new(0.5, 0)
-		ic.Position = UDim2.new(0.5, 0, 0, 4)
+		ic.Position = UDim2.new(0.5, 0, 0, 8)
 		ic.Parent = b
-		UI.text({ Text = it[2], TextSize = 11, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 36), Parent = b })
+		local lt = UI.text({ Text = it[2], TextSize = 12, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 44), Parent = b })
+		local ts = Instance.new("UIStroke")
+		ts.Color = Color3.fromRGB(6, 8, 15)
+		ts.Thickness = 1.5
+		ts.Parent = lt
+		if gacha then
+			-- ガチャは金色のふちで目立たせる
+			for _, c in b:GetChildren() do
+				if c:IsA("UIStroke") then
+					c.Color = Color3.fromRGB(255, 216, 74)
+					c.Thickness = 2.5
+				end
+			end
+		end
 		if i == 2 then
 			eggBadge = badge(b)
 		elseif i == 4 then

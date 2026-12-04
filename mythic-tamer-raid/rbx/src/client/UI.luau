@@ -502,9 +502,20 @@ function UI.tabs(parent: Instance, list, cur, onPick, y: number?)
 		UI.corner(b, 5)
 		UI.stroke(b, Color3.new(0, 0, 0), 2, 0.15)
 		-- 選んでいるタブは黄色（色の帯は下の別フレームに。文字に色がうつらないように）
+		-- 子は親の文字より上に描かれるので、ボタンの文字は消して（大きさを決めるためだけに使う）、色の帯の上にラベルを重ねる
 		b.BackgroundTransparency = 1
-		local bg = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, 24, 1, 0), Position = UDim2.fromOffset(-12, 0), ZIndex = 0, Parent = b })
+		b.TextTransparency = 1
+		local bg = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, 24, 1, 0), Position = UDim2.fromOffset(-12, 0), ZIndex = 1, Parent = b })
 		UI.corner(bg, 5)
+		local lb = Instance.new("TextLabel")
+		lb.BackgroundTransparency = 1
+		lb.Size = UDim2.fromScale(1, 1)
+		lb.Text = t[2]
+		lb.Font = UI.FONT
+		lb.TextSize = 13
+		lb.TextColor3 = b.TextColor3
+		lb.ZIndex = 2
+		lb.Parent = b
 		if on then
 			UI.grad(bg, Color3.fromRGB(255, 230, 120), Color3.fromRGB(240, 170, 40))
 		else
