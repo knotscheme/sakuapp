@@ -425,6 +425,20 @@ function Sprite.avatar(key: string, flip: boolean?, pose: string?): (any, number
 	return content, 128, 128
 end
 
+-- 重ねて出すとき用：顔は肌の色に乗算ずみの絵（tools/face_skins.py の face_*_s1〜5）に置きかえる
+function Sprite.layerNames(key: string): { string }
+	local names = Sprite.avatarLayers(key)
+	local sk = tonumber(string.split(key, ",")[1]) or 0
+	if sk > 0 then
+		for i, n in names do
+			if string.match(n, "^Av/face_") and rectOf(n .. "_s" .. sk) then
+				names[i] = n .. "_s" .. sk
+			end
+		end
+	end
+	return names
+end
+
 -- EditableImage が使えないとき：パーツを1枚ずつ重ねた ImageLabel で出す
 local function avatarLayers(label: ImageLabel, key: string, flip: boolean?, pose: string?)
 	local P = POSE[pose or "i0"] or POSE.i0
@@ -436,7 +450,7 @@ local function avatarLayers(label: ImageLabel, key: string, flip: boolean?, pose
 		box.Size = UDim2.fromScale(1, 1)
 		box.Parent = label
 	end
-	local names = Sprite.avatarLayers(key)
+	local names = Sprite.layerNames(key)
 	for i, name in names do
 		local dx, dy = 0, 0
 		local kind = string.match(name, "^Av/(%a+)_")

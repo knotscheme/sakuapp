@@ -97,7 +97,7 @@ end
 -- 主人公の絵をパーツの重ねで作る（試着の候補を何枚出しても絵が増えすぎない）。crop=true で顔のアップ
 local function avLayers(parent: Instance, key: string, size: number, crop: (boolean | string)?)
 	local f = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(size, size), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Parent = parent })
-	for i, n in Sprite.avatarLayers(key) do
+	for i, n in Sprite.layerNames(key) do
 		local l = Sprite.new(n)
 		l.Size = UDim2.fromScale(1, 1)
 		l.ZIndex = 1 + i
