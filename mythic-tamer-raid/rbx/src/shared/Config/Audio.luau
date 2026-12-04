@@ -3,13 +3,16 @@
 -- ・BGM は Creator Store の公開オーディオの ID。場面ごとに候補を並べ、読めなかったら次の候補を試す（全部だめなら無音）
 --   差しかえ方：Studio の「ツールボックス」→「オーディオ」で探す → 右クリック「アセットIDをコピー」→ 下の表の先頭に入れる
 --   （作者が Roblox や APM Music の曲は、だれでも使える）
+-- 季節：「xmas」＝クリスマス、「normal」＝ふだん（街の曲が変わる）
+local SEASON = "xmas"
+
 return {
 	bgmVolume = 0.35,
 	sfxVolume = 0.6,
 	bgm = {
-		-- 街（クリスマス期間）：「Jingle Bells (Epic Reimagining)」。もとにもどすときは下の townNormal の中身を town に
-		town = { 110576190791124, 9047876673, 9045862826, 5798034500 },
-		townNormal = { 9047876673, 9045862826, 5798034500 }, -- 街：明るい冒険（ふだん）
+		-- 街：季節で切りかえ（tools/season.py が上の SEASON を書きかえる）
+		town = if SEASON == "xmas" then { 110576190791124, 9047876673, 9045862826, 5798034500 } -- クリスマス：「Jingle Bells (Epic Reimagining)」
+			else { 9047876673, 9045862826, 5798034500 }, -- ふだん：明るい冒険
 		battle = { 1837222909, 1837222935, 1836102180, 1837301451 }, -- ダンジョン：APM「Heroic Battle」（勇ましいオーケストラ）。読めなければ次へ
 		boss = { 1837301451, 6395361059, 1837222935 }, -- ボス（WAVE 5）：APM「Epic Battle Simulator」
 		xmas = { 124107170090653, 107050079518088, 79533409637944, 1837222909 }, -- 聖夜の雪原：「Christmas Battle Plan (Epic Film Score)」→「Epic Christmas Lights Rising」→「Orchestral Christmas Epic」
