@@ -1590,3 +1590,4 @@ task.spawn(function()
 end)
 
 print("[MTR] クライアント起動")
+player:SetAttribute("MTRReady", true) -- ロード画面を閉じる合図

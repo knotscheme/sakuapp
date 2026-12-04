@@ -122,6 +122,8 @@
   "ClassBg",
   "Fx",
   "Icon",
+  "Loading",
+  "LoadingBg",
   "Misc",
   "Mon",
   "Town"
@@ -133,5 +135,13 @@
  "ClassBg_0.png": {
   "sha": "49c83bd12d30fcac527020cf9c7cf380001add5c",
   "id": 119017236229262
+ },
+ "Loading_0.png": {
+  "sha": "7bcae9caaf00fa5bf7f6d84cf2fa0b24580a4b02",
+  "id": 124276416259290
+ },
+ "LoadingBg_0.png": {
+  "sha": "89cb686beb58319571f66dec2a90608ec2d6ae67",
+  "id": 84833556100077
  }
 }

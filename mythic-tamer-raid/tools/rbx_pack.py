@@ -68,7 +68,7 @@ def module(group, items):
     """1枚＝1つの ModuleScript（Sprites/グループ/名前）。使う時に読み込むので、街にいる間にダンジョンの絵を読まずにすむ
     アトラスが Roblox にアップロード済みのグループは、埋め込みを作らない（公開データを小さくするため）"""
     items = [(n, im.convert('RGBA')) for n, im in items]
-    if group not in ('Icon', 'Fx', 'Class', 'ClassBg'):
+    if group not in ('Icon', 'Fx', 'Class', 'ClassBg', 'Loading', 'LoadingBg'):
         # 半透明を使わない絵は、少しでも色があれば不透明にそろえる（埋め込みと同じ）
         items = [(n, Image.merge('RGBA', (*im.split()[:3], im.split()[3].point(lambda a: 255 if a > 0 else 0)))) for n, im in items]
     ALL[group] = items
@@ -77,7 +77,7 @@ def module(group, items):
         os.remove(f)
     if os.path.isdir(d_) and not os.listdir(d_):
         os.rmdir(d_)
-    if group in UPLOADED_GROUPS:
+    if group in UPLOADED_GROUPS or group.startswith('Loading'):
         return
     os.makedirs(d_, exist_ok=True)
     tot = 0
@@ -111,6 +111,17 @@ module('Misc', [(f'egg_{n}', eggs.crop((i * 56, 0, i * 56 + 56, 64))) for i, n i
 module('Class', [('art_' + os.path.basename(f)[6:-4], Image.open(f)) for f in sorted(glob.glob('assets/class/class_*.png')) if not f.endswith('_bg.png')] + [('icon_' + os.path.basename(f)[10:-4], Image.open(f)) for f in sorted(glob.glob('assets/class/classicon_*.png'))])
 _cbg = Image.open('assets/class/class_bg.png').convert('RGBA')
 module('ClassBg', [('bg', _cbg.resize((1024, round(_cbg.height * 1024 / _cbg.width)), Image.LANCZOS))])
+# ロード画面（ReplicatedFirst から rbxassetid で直接出す）：ロゴ・7クラスの立ち絵（高さ300）と背景
+_logo = Image.open('assets/class/logo.png').convert('RGBA')
+_arts = []
+for f in sorted(glob.glob('assets/class/class_*.png')):
+    if f.endswith('_bg.png'):
+        continue
+    im = Image.open(f).convert('RGBA')
+    _arts.append(('art_' + os.path.basename(f)[6:-4], im.resize((round(im.width * 300 / im.height), 300), Image.LANCZOS)))
+module('Loading', [('logo', _logo.resize((640, round(_logo.height * 640 / _logo.width)), Image.LANCZOS))] + _arts)
+_lbg = Image.open('assets/class/loading_bg.png').convert('RGBA')
+module('LoadingBg', [('bg', _lbg.resize((1024, round(_lbg.height * 1024 / _lbg.width)), Image.LANCZOS))])
 # モンスター
 module('Mon', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('assets/pixel/mon/*.png'))] + [(os.path.basename(f)[5:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/boss_*.png'))])
 
@@ -178,6 +189,15 @@ for g in sorted(UPLOADED_GROUPS & allUp):
     L.append('\t\t},')
 L += ['\t},', '}']
 open(f'{OUT}/Atlas.luau', 'w').write('\n'.join(L) + '\n')
+# ロード画面用（ReplicatedFirst/LoadArt）：画像の番号と位置
+os.makedirs('rbx/src/first', exist_ok=True)
+L = ['-- 自動生成（tools/rbx_pack.py）。ロード画面の絵：[名前] = { 画像の番号, x, y, 幅, 高さ }', 'return {']
+for g in ('Loading', 'LoadingBg'):
+    for n, (k, x, y, w, h) in MAN[g]['items'].items():
+        e = IDS.get(MAN[g]['files'][k]['file'])
+        L.append(f'\t["{n}"] = {{ {e["id"] if e and e.get("sha") == MAN[g]["files"][k]["sha"] else 0}, {x}, {y}, {w}, {h} }},')
+L.append('}')
+open('rbx/src/first/LoadArt.luau', 'w').write('\n'.join(L) + '\n')
 print('atlas:', sum(len(m['files']) for m in MAN.values()), 'sheets', '／アップロード済み', sorted(UPLOADED_GROUPS & allUp))
 
 # ゲームの数値：rbx/assets/data.json（試作の MON・MSK・CL・BOOKS などを書き出したもの）から
