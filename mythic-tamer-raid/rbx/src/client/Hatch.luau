@@ -221,11 +221,13 @@ function Hatch.show(rank: string, res)
 end
 
 -- ガチャの演出：プレゼントが落ちてきて光り、弾けてモンスターが出る。10回はカードが順に並ぶ
+local SECC = Color3.fromRGB(255, 224, 102) -- シークレットの金色
 function Hatch.gacha(list, done: (() -> ())?)
-	local best = 0
+	local best, sec = 0, false
 	for _, x in list do
 		local m = Monsters[x.id]
 		best = math.max(best, RTIER[m and m.r or "Common"] or 0)
+		sec = sec or (m ~= nil and m.sec ~= nil)
 	end
 	local bg = UI.frame({ BackgroundColor3 = Color3.fromRGB(6, 5, 18), BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = hatchGui })
 	UI.tween(bg, 0.3, { BackgroundTransparency = 0.05 })
@@ -260,8 +262,34 @@ function Hatch.gacha(list, done: (() -> ())?)
 		gift.ImageColor3 = Color3.new(1, 1, 1):Lerp(UI.RARITY[(({ [0] = "Rare", "Epic", "Legendary", "Mythic", "Ultra" })[best]) or "Rare"] or Color3.new(1, 1, 1), i / 14)
 		task.wait(0.06)
 	end
+	if sec then
+		-- シークレット：プレゼントが金色に光って「✦ シークレット ✦」
+		gift.ImageColor3 = SECC
+		flash(0.25, SECC)
+		local t = UI.text({ Text = "✦ シークレット ✦", TextSize = 46, TextColor3 = Color3.fromRGB(255, 246, 192), Size = UDim2.new(1, 0, 0, 56), Position = UDim2.fromOffset(0, 20), ZIndex = 20, Parent = stage })
+		local st = Instance.new("UIStroke")
+		st.Color = Color3.fromRGB(255, 138, 58)
+		st.Thickness = 3
+		st.Parent = t
+		UI.pop(t)
+		for i = 1, 14 do
+			gift.Rotation = (if i % 2 == 0 then -1 else 1) * (6 + i)
+			task.wait(0.05)
+		end
+		task.delay(0.6, function()
+			UI.tween(t, 0.3, { TextTransparency = 1 })
+			UI.tween(st, 0.3, { Transparency = 1 })
+		end)
+	end
 	gift:Destroy()
 	circ.play(6, 8, 0.4, true)
+	if sec then
+		for i, p in { { 200, 110 }, { 520, 110 }, { 360, 300 } } do
+			task.delay(0.1 + i * 0.14, function()
+				Fx.sheetUI("hatch_rainbow", stage, p[1], p[2], 330, 6).play(0, 8, 0.8, true)
+			end)
+		end
+	end
 	flash(0.5, if best >= 4 then Color3.fromRGB(255, 216, 74) else nil)
 	Fx.sheetUI(if best >= 3 then "hatch_rainbow" else "hatch_burst", stage, 360, 180, if best >= 3 then 520 else 430, 6).play(0, 8, 0.85, true)
 	if best >= 4 then
@@ -292,11 +320,11 @@ function Hatch.gacha(list, done: (() -> ())?)
 		local sz = math.clamp((w or 64) * 1.9, 140, 230)
 		UI.tween(img, 0.5, { Size = UDim2.fromOffset(sz, sz) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 		task.wait(0.4)
-		local nm = UI.text({ Text = m.n, TextSize = 26, TextColor3 = UI.RARITY[rar] or Color3.new(1, 1, 1), Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 286), ZIndex = 8, Parent = stage })
+		local nm = UI.text({ Text = m.n, TextSize = 26, TextColor3 = if m.sec then SECC else (UI.RARITY[rar] or Color3.new(1, 1, 1)), Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 286), ZIndex = 8, Parent = stage })
 		UI.pop(nm)
-		UI.text({ Text = (RNAME[rar] or rar) .. (if x.shiny then "　✨色違い！" else "") .. (if x.new then "　NEW!" else ""), TextSize = 15, Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 318), ZIndex = 8, Parent = stage })
+		UI.text({ Text = (if m.sec then "✦シークレット✦" else (RNAME[rar] or rar)) .. (if x.shiny then "　✨色違い！" else "") .. (if x.new then "　NEW!" else ""), TextSize = 15, Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 318), ZIndex = 8, Parent = stage })
 		if STAMP[rar] then
-			local st = UI.text({ Text = STAMP[rar], TextSize = 40, TextColor3 = UI.RARITY[rar], Rotation = -12, Size = UDim2.fromOffset(300, 46), Position = UDim2.fromOffset(440, 10), ZIndex = 9, Parent = stage })
+			local st = UI.text({ Text = if m.sec then "SECRET!!" else STAMP[rar], TextSize = 40, TextColor3 = if m.sec then SECC else UI.RARITY[rar], Rotation = -12, Size = UDim2.fromOffset(300, 46), Position = UDim2.fromOffset(440, 10), ZIndex = 9, Parent = stage })
 			UI.pop(st)
 		end
 		task.wait(0.4)
@@ -310,7 +338,10 @@ function Hatch.gacha(list, done: (() -> ())?)
 			local cx, cy = 360 + (col - 2) * 136, 96 + row * 150
 			local c = UI.frame({ BackgroundColor3 = Color3.fromRGB(36, 28, 84), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(124, 138), Position = UDim2.fromOffset(cx, cy), ZIndex = 4, Parent = stage })
 			UI.corner(c, 10)
-			UI.stroke(c, UI.RARITY[rar] or UI.C.edge, if (RTIER[rar] or 0) >= 3 then 3 else 1.5, 0)
+			UI.stroke(c, if m.sec then SECC else (UI.RARITY[rar] or UI.C.edge), if m.sec then 4 elseif (RTIER[rar] or 0) >= 3 then 3 else 1.5, 0)
+			if m.sec then
+				c.BackgroundColor3 = Color3.fromRGB(106, 74, 16)
+			end
 			local im = Sprite.new("Mon/" .. x.id, false, x.shiny)
 			im.AnchorPoint = Vector2.new(0.5, 0.5)
 			im.Size = UDim2.fromOffset(76, 76)
@@ -318,7 +349,7 @@ function Hatch.gacha(list, done: (() -> ())?)
 			im.ZIndex = 5
 			im.Parent = c
 			UI.text({ Text = m.n, TextSize = 11, Size = UDim2.new(1, -4, 0, 14), Position = UDim2.fromOffset(2, 90), ZIndex = 5, Parent = c })
-			UI.text({ Text = (RNAME[rar] or rar) .. (if x.new then " NEW" else ""), TextSize = 11, TextColor3 = UI.RARITY[rar] or UI.C.sub, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 110), ZIndex = 5, Parent = c })
+			UI.text({ Text = (if m.sec then "✦シークレット" else (RNAME[rar] or rar)) .. (if x.new then " NEW" else ""), TextSize = 11, TextColor3 = if m.sec then SECC else (UI.RARITY[rar] or UI.C.sub), Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 110), ZIndex = 5, Parent = c })
 			UI.pop(c)
 			Fx.sheetUI(if (RTIER[rar] or 0) >= 3 then "hatch_rainbow" else "hatch_burst", stage, cx, cy, if (RTIER[rar] or 0) >= 3 then 220 else 150, 6).play(0, 8, 0.6, true)
 			task.wait(0.12)

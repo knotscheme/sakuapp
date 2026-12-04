@@ -120,4 +120,7 @@ return {
 	xm_mimic = { n = "ギフトミミック", el = "Dark", r = "Mythic", sp = "imp", atk = 92, no = 113, xm = 1 },
 	xm_candle = { n = "ホーリーキャンドル", el = "Fire", r = "Legendary", sp = "ghost", atk = 74, no = 114, xm = 1 },
 	xm_tree = { n = "ジングルツリー", el = "Grass", r = "Legendary", sp = "golem", atk = 74, no = 115, xm = 1 },
+	xm_lilith = { n = "氷雪の女王スノウリリス", el = "Water", r = "Ultra", sp = "fairy", atk = 124, no = 116, xm = 1, sec = 1 },
+	xm_nocturne = { n = "黒サンタ・ノクターン", el = "Dark", r = "Ultra", sp = "imp", atk = 124, no = 117, xm = 1, sec = 1 },
+	xm_phoenix = { n = "聖夜の不死鳥ヒイラギ", el = "Fire", r = "Ultra", sp = "griffin", atk = 124, no = 118, xm = 1, sec = 1 },
 }

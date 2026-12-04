@@ -3,8 +3,8 @@
 import colorsys
 import numpy as np
 from PIL import Image
-SPSZ = {'xm_noel': 2.0, 'xm_reindeer': 1.9, 'xm_mimic': 1.2, 'xm_candle': 1.0, 'xm_tree': 1.6}
-SRC = {'xm_noel': ('ur_stella', 0), 'xm_reindeer': ('ur_frostia', .55), 'xm_mimic': ('imp_Dark', .9), 'xm_candle': ('ghost_Fire', .02), 'xm_tree': ('flower_Grass', .33)}
+SPSZ = {'xm_noel': 2.0, 'xm_reindeer': 1.9, 'xm_mimic': 1.2, 'xm_candle': 1.0, 'xm_tree': 1.6, 'xm_lilith': 1.5, 'xm_nocturne': 1.5, 'xm_phoenix': 1.9}
+SRC = {'xm_noel': ('ur_stella', 0), 'xm_reindeer': ('ur_frostia', .55), 'xm_mimic': ('imp_Dark', .9), 'xm_candle': ('ghost_Fire', .02), 'xm_tree': ('flower_Grass', .33), 'xm_lilith': ('fairy_Water', .55), 'xm_nocturne': ('imp_Fire', .97), 'xm_phoenix': ('griffin_Fire', .04)}
 for k, (src, hue) in SRC.items():
     im = Image.open(f'assets/pixel/mon/{src}.png').convert('RGBA')
     a = np.array(im).astype(float) / 255

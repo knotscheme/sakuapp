@@ -18,7 +18,7 @@ return {
 		{ id = 0, gems = 5000, bonus = 1500, rb = 1150 },
 		{ id = 0, gems = 10000, bonus = 4000, rb = 2300, best = true },
 	},
-	-- ミッドナイトガチャ（クリスマス限定）。p＝確率（%）。10回はミシック以上が1体確定
+	-- ミッドナイトガチャ（クリスマス限定）。p＝確率（%）。10回はミシック以上が1体確定。最後の3体はシークレット
 	GACHA = {
 		key = "xmas",
 		name = "ミッドナイトガチャ",
@@ -27,10 +27,13 @@ return {
 		cost10 = 2000,
 		pool = {
 			{ id = "xm_noel", p = 3 },
-			{ id = "xm_reindeer", p = 8.5 },
-			{ id = "xm_mimic", p = 8.5 },
-			{ id = "xm_candle", p = 40 },
-			{ id = "xm_tree", p = 40 },
+			{ id = "xm_reindeer", p = 8 },
+			{ id = "xm_mimic", p = 8 },
+			{ id = "xm_candle", p = 39.75 },
+			{ id = "xm_tree", p = 39.75 },
+			{ id = "xm_lilith", p = 0.5 },
+			{ id = "xm_nocturne", p = 0.5 },
+			{ id = "xm_phoenix", p = 0.5 },
 		},
 	},
 }

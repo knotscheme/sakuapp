@@ -2043,17 +2043,27 @@ function P.gacha()
 		-- 右：出るモンスターと確率
 		local R = UI.frame({ BackgroundColor3 = UI.C.card2, BackgroundTransparency = 0.1, Size = UDim2.fromOffset(260, BH - 64), Position = UDim2.fromOffset(lw + 10, 0), Parent = body })
 		UI.corner(R, 10)
-		UI.text({ Text = "出るモンスター（5種）", TextSize = 12, TextColor3 = UI.C.lav, Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 4), Parent = R })
+		UI.text({ Text = "出るモンスター（" .. #GC.pool .. "種）", TextSize = 12, TextColor3 = UI.C.lav, Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 4), Parent = R })
+		local SECC = Color3.fromRGB(255, 224, 102)
+		local sf = UI.scroll(R, UDim2.new(1, 0, 1, -62), UDim2.fromOffset(0, 22))
 		for i, x in GC.pool do
 			local m = Monsters[x.id] or { n = x.id, r = "Common", el = "Light" }
-			local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -12, 0, 44), Position = UDim2.fromOffset(6, 24 + (i - 1) * 46), Parent = R })
+			local hid = m.sec and not d.dex[x.id] -- シークレットは当てるまで ？？？
+			local row = UI.frame({ BackgroundColor3 = SECC, BackgroundTransparency = if m.sec then 0.85 else 1, Size = UDim2.new(1, -12, 0, 44), Position = UDim2.fromOffset(6, (i - 1) * 46), Parent = sf })
 			local well = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(42, 42), Parent = row })
 			artSprite("Mon/" .. x.id, 40)(well)
-			UI.text({ Text = m.n .. (if d.dex[x.id] then " ✔" else ""), TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -96, 0, 18), Position = UDim2.fromOffset(48, 2), Parent = row })
-			UI.text({ Text = (G.RAR[m.r] and G.RAR[m.r].n or m.r) .. "・" .. (G.EL[m.el] and G.EL[m.el].n or "") .. "属性", TextSize = 10, TextColor3 = UI.RARITY[m.r] or UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -96, 0, 14), Position = UDim2.fromOffset(48, 22), Parent = row })
+			if hid then
+				for _, c in well:GetDescendants() do
+					if c:IsA("ImageLabel") then
+						c.ImageColor3 = Color3.new(0, 0, 0)
+					end
+				end
+			end
+			UI.text({ Text = (if hid then "？？？" else m.n) .. (if d.dex[x.id] then " ✔" else ""), TextSize = 13, TextColor3 = if m.sec then SECC else Color3.new(1, 1, 1), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -96, 0, 18), Position = UDim2.fromOffset(48, 2), Parent = row })
+			UI.text({ Text = (if m.sec then "✦シークレット" else (G.RAR[m.r] and G.RAR[m.r].n or m.r)) .. "・" .. (if hid then "？" else (G.EL[m.el] and G.EL[m.el].n or "")) .. "属性", TextSize = 10, TextColor3 = if m.sec then SECC else (UI.RARITY[m.r] or UI.C.sub), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -96, 0, 14), Position = UDim2.fromOffset(48, 22), Parent = row })
 			UI.text({ Text = x.p .. "%", TextSize = 15, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(50, 44), Position = UDim2.new(1, -50, 0, 0), Parent = row })
 		end
-		UI.text({ Text = "10回まとめて引くと、ミシック以上が1体確定！\nたまごからは生まれない限定モンスターです", TextSize = 10, TextColor3 = UI.C.gold, TextWrapped = true, Size = UDim2.new(1, -12, 0, 30), Position = UDim2.new(0, 6, 1, -34), Parent = R })
+		UI.text({ Text = "10回まとめて引くと、ミシック以上が1体確定！\n✦シークレット3体は当たったら超ラッキー！", TextSize = 10, TextColor3 = UI.C.gold, TextWrapped = true, Size = UDim2.new(1, -12, 0, 30), Position = UDim2.new(0, 6, 1, -36), Parent = R })
 		-- 下：引くボタン
 		local tk = (d.tickets and d.tickets[GC.key]) or 0
 		local bw3 = 210
