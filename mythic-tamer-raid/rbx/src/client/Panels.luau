@@ -1980,8 +1980,15 @@ function P.gemShop()
 			if p.best then
 				UI.badge(c, "いちばんお得", UI.C.red, true)
 			end
-			-- ダイヤの山（パックが大きいほど多い）
-			local k = ({ 1, 2, 3, 4, 6, 8 })[i] or 1
+			-- パックの絵（tools/xmas_items.py の gp_1〜6）。無ければダイヤを積む
+			local k = if Sprite.content("Icon/gp_" .. i) then 0 else (({ 1, 2, 3, 4, 6, 8 })[i] or 1)
+			if k == 0 then
+				local ic = Sprite.new("Icon/gp_" .. i)
+				ic.Size = UDim2.fromOffset(50, 50)
+				ic.AnchorPoint = Vector2.new(0.5, 0.5)
+				ic.Position = UDim2.new(0.5, 0, 0, 26)
+				ic.Parent = c
+			end
 			for j = 0, k - 1 do
 				local ic = Sprite.new("Icon/gem")
 				ic.Size = UDim2.fromOffset(26, 26)
@@ -2018,14 +2025,16 @@ function P.gacha()
 			local bg = Sprite.new(GC.bg)
 			bg.Size = UDim2.fromScale(1, 1)
 			bg.ScaleType = Enum.ScaleType.Crop
+			bg.ZIndex = 1
 			bg.Parent = ban
+		else
+			local moon = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 246, 208), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(50, 50), Position = UDim2.new(0.88, 0, 0.16, 0), Parent = ban })
+			UI.corner(moon, 999)
 		end
-		local moon = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 246, 208), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(50, 50), Position = UDim2.new(0.88, 0, 0.16, 0), Parent = ban })
-		UI.corner(moon, 999)
 		UI.text({ Text = "クリスマス限定", TextSize = 13, TextColor3 = Color3.fromRGB(255, 106, 106), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(300, 16), Position = UDim2.fromOffset(14, 8), ZIndex = 5, Parent = ban })
 		UI.text({ Text = GC.name, TextSize = 28, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(400, 34), Position = UDim2.fromOffset(14, 24), ZIndex = 5, Parent = ban })
 		UI.text({ Text = GC.period, TextSize = 11, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(300, 14), Position = UDim2.fromOffset(14, 58), ZIndex = 5, Parent = ban })
-		local pos = { { 0.5, 0.97 }, { 0.16, 0.97 }, { 0.84, 0.97 }, { 0.32, 0.86 }, { 0.68, 0.86 } }
+		local pos = { { 0.46, 0.98 }, { 0.14, 0.97 }, { 0.74, 0.96 }, { 0.32, 0.88 }, { 0.62, 0.88 } }
 		local order = { 1, 4, 5, 2, 3 } -- 真ん中にピックアップ（ウルトラ）
 		for j = #order, 1, -1 do
 			local x = GC.pool[order[j]]
@@ -2079,9 +2088,15 @@ function P.gacha()
 			end
 		end
 		local bx = (BW - bw3 * 3 - 20) / 2
-		UI.btn(body, { text = "🎫 チケットで1回（のこり" .. tk .. "枚）", kind = "green", dis = tk < 1, ts = 13, size = UDim2.fromOffset(bw3, 48), pos = UDim2.new(0, bx, 1, -52) }, function()
+		local tb = UI.btn(body, { text = "　　チケットで1回（のこり" .. tk .. "枚）", kind = "green", dis = tk < 1, ts = 13, size = UDim2.fromOffset(bw3, 48), pos = UDim2.new(0, bx, 1, -52) }, function()
 			pull(1, true)
 		end)
+		local ti = Sprite.new("Icon/ticket_xmas")
+		ti.Size = UDim2.fromOffset(34, 34)
+		ti.AnchorPoint = Vector2.new(0, 0.5)
+		ti.Position = UDim2.new(0, 8, 0.5, 0)
+		ti.ZIndex = tb.ZIndex + 1
+		ti.Parent = tb
 		UI.btn(body, { text = "1回", kind = "sub", ts = 17, price = { "gem", GC.cost }, size = UDim2.fromOffset(bw3, 48), pos = UDim2.new(0, bx + bw3 + 10, 1, -52) }, function()
 			pull(1, false)
 		end)

@@ -100,16 +100,16 @@
   "id": 122031905440171
  },
  "Icon_0.png": {
-  "sha": "4c6fa1211cbf8645030cb5c96e9d918efd37d3a2",
-  "id": 109004836042470
+  "sha": "f73e3097cefb7e574c1370ede86e0315b2fea44e",
+  "id": 110330700237915
  },
  "Fx_0.png": {
   "sha": "4943ff18bf54a2e82361868fc1202f3776f6e27c",
   "id": 96045811994421
  },
  "Mon_0.png": {
-  "sha": "140f04f37ef35b137feaf2dc20b93f1ce1cfeb24",
-  "id": 106598714478151
+  "sha": "969941488fd20708810df914d176faa99021f130",
+  "id": 81739963410161
  },
  "_groups": [
   "ArenaAbyssTemple",
@@ -122,6 +122,7 @@
   "ClassBg",
   "Fx",
   "FxSheet",
+  "GachaBg",
   "Icon",
   "Loading",
   "LoadingBg",
@@ -169,5 +170,9 @@
  "FxSheet_1.png": {
   "sha": "7276fb659f0f591bb1388718ad9311f604949862",
   "id": 112704189079965
+ },
+ "GachaBg_0.png": {
+  "sha": "ce837e42695109d6ff781c7058c2bca467850cb0",
+  "id": 137627732139435
  }
 }

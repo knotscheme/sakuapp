@@ -113,6 +113,8 @@ module('Misc', [(f'egg_{n}', eggs.crop((i * 56, 0, i * 56 + 56, 64))) for i, n i
 module('Class', [('art_' + os.path.basename(f)[6:-4], Image.open(f)) for f in sorted(glob.glob('assets/class/class_*.png')) if not f.endswith('_bg.png')] + [('icon_' + os.path.basename(f)[10:-4], Image.open(f)) for f in sorted(glob.glob('assets/class/classicon_*.png'))])
 _cbg = Image.open('assets/class/class_bg.png').convert('RGBA')
 module('ClassBg', [('bg', _cbg.resize((1024, round(_cbg.height * 1024 / _cbg.width)), Image.LANCZOS))])
+# ガチャの背景（tools/xmas_items.py が作る。横1024）
+module('GachaBg', [('bg', Image.open('assets/class/gacha_xmas_bg.png').convert('RGBA'))])
 # ロード画面（ReplicatedFirst から rbxassetid で直接出す）：ロゴ・7クラスの立ち絵（高さ300）と背景
 _logo = Image.open('assets/class/logo.png').convert('RGBA')
 _arts = []

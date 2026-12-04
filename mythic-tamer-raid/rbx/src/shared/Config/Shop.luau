@@ -21,6 +21,7 @@ return {
 	-- ミッドナイトガチャ（クリスマス限定）。p＝確率（%）。10回はミシック以上が1体確定。最後の3体はシークレット
 	GACHA = {
 		key = "xmas",
+		bg = "GachaBg/bg", -- ガチャの背景（tools/xmas_items.py）
 		name = "ミッドナイトガチャ",
 		period = "12月26日 23:59 まで",
 		cost = 200,
