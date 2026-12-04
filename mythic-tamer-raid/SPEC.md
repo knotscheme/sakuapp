@@ -1079,3 +1079,4 @@ isolated on solid flat magenta background #FF00FF, no ground shadow, no text
 - **きらめき瞳（Roblox）**：face_f9 も瞳の色ちがい face_f9_0〜5（tools/f9_eyes.py、試作の tintEyes と同じ色の付け方）を持ち、瞳の色で変わる（試作では f9 は色固定のまま）。
 - **図鑑ボーナス（Roblox）**：図鑑に登録したモンスター1体ごとにダイヤ（コモン5・レア10・エピック20・レジェンド40・ミシック80・ウルトラ150・シークレット150。Daily.DEX）。図鑑の詳細の「受け取る」か、上の「ダイヤN 受け取る」でまとめて（H.dex、d.dexGot）。受け取れるカードに◆N、メニューの図鑑に体数のバッジ。
 - **ログインボーナス（Roblox）**：3日目ダイヤ100・6日目ダイヤ300（以前は10・30）。
+- **ガチャ・孵化の効果音（Roblox）**：tools/make_sfx.py で合成（外部の音なし）→ tools/rbx_upload_audio.py で1本のオーディオにつなげてアップロード（Config/SfxSprite に各音の区間。Audio.sfx が PlaybackRegion で鳴らす）。ガチャ：落ちる g_drop → ためる g_charge（レジェンド以上・シークレットは g_charge_big で長くためる）→ シークレット g_secret → はじける g_burst / g_burst_big → 10連はカードごとに g_card1〜4（レア度）→ 結果のジングル g_res1〜4（コモン・レア／エピック／レジェンド／ミシック以上・シークレット）。孵化：タップ h_tap1〜3 → はじける → 結果のジングル。

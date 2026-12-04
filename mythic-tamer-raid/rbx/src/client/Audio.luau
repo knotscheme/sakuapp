@@ -24,8 +24,37 @@ for name, v in Cfg.sfx do
 	sfx[name] = s
 end
 
-function Audio.sfx(name: string, gap: number?)
+-- 合成した効果音（ガチャ・孵化）：1本のオーディオの中の区間（PlaybackRegion）を鳴らす。表は Shared/Config/SfxSprite
+local Sprite = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config.SfxSprite)
+local spriteBase = Instance.new("Sound")
+spriteBase.Name = "SfxSprite"
+spriteBase.SoundId = "rbxassetid://" .. tostring(Sprite.id)
+spriteBase.Volume = 1.3 * Cfg.sfxVolume
+spriteBase.PlaybackRegionsEnabled = true
+spriteBase.Parent = folder
+task.spawn(function()
+	pcall(function()
+		game:GetService("ContentProvider"):PreloadAsync({ spriteBase })
+	end)
+end)
+local function playSprite(name: string, vol: number?)
+	local r = Sprite.at[name]
+	local c = spriteBase:Clone()
+	c.PlaybackRegion = NumberRange.new(r[1], r[1] + r[2])
+	c.Volume = spriteBase.Volume * (vol or 1)
+	c.Parent = folder
+	c:Play()
+	task.delay(r[2] + 0.3, function()
+		c:Destroy()
+	end)
+end
+
+function Audio.sfx(name: string, gap: number?, vol: number?)
 	if Audio.muted then
+		return
+	end
+	if Sprite.at[name] then
+		playSprite(name, vol)
 		return
 	end
 	local s = sfx[name]

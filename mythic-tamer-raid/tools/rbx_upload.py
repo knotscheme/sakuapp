@@ -6,6 +6,7 @@ APIキーは環境のネットワークシークレット（apis.roblox.com・x-
 import json, os, sys, time, uuid, urllib.request, urllib.error
 
 USER_ID = '11694137373'  # 画像の持ち主（ゲームの持ち主と同じにする）
+UNIVERSE = '10780729563'
 ATL = 'rbx/atlas'
 API = 'https://apis.roblox.com/assets/v1/'
 MAN = json.load(open(f'{ATL}/manifest.json'))
@@ -36,24 +37,28 @@ def upload(path, name):
     raise SystemExit(f'{name}: 時間切れ（operation {opid}）')
 
 
-only = set(sys.argv[1:])
-n = 0
-for g, m in MAN.items():
-    for f in m['files']:
-        fn = f['file']
-        e = IDS.get(fn)
-        if (e and e.get('sha') == f['sha'] and e.get('id')) or (only and g not in only):
-            continue
-        aid = upload(f'{ATL}/{fn}', 'MTR_' + fn[:-4])
-        IDS[fn] = {'sha': f['sha'], 'id': int(aid)}
-        json.dump(IDS, open(f'{ATL}/ids.json', 'w'), ensure_ascii=False, indent=1)
-        n += 1
-        print('uploaded', fn, aid, flush=True)
-print('done', n, 'uploaded')
+def main():
+    only = set(sys.argv[1:])
+    n = 0
+    for g, m in MAN.items():
+        for f in m['files']:
+            fn = f['file']
+            e = IDS.get(fn)
+            if (e and e.get('sha') == f['sha'] and e.get('id')) or (only and g not in only):
+                continue
+            aid = upload(f'{ATL}/{fn}', 'MTR_' + fn[:-4])
+            IDS[fn] = {'sha': f['sha'], 'id': int(aid)}
+            json.dump(IDS, open(f'{ATL}/ids.json', 'w'), ensure_ascii=False, indent=1)
+            n += 1
+            print('uploaded', fn, aid, flush=True)
+    print('done', n, 'uploaded')
 
-# ゲーム（ユニバース）にすべての画像を「使ってよい」許可をつける。Studio を通さずに公開すると、これが無いと公開版で絵が出ない
-UNIVERSE = '10780729563'
-ids = sorted({e['id'] for e in IDS.values() if isinstance(e, dict) and e.get('id')})
-for i in range(0, len(ids), 50):
-    body = json.dumps({'subjectType': 'Universe', 'subjectId': UNIVERSE, 'action': 'Use', 'assetIds': ids[i:i + 50]}).encode()
-    print('permissions', req('PATCH', 'https://apis.roblox.com/asset-permissions-api/v1/assets/permissions', body, 'application/json'))
+    # ゲーム（ユニバース）にすべての画像を「使ってよい」許可をつける。Studio を通さずに公開すると、これが無いと公開版で絵が出ない
+    ids = sorted({e['id'] for e in IDS.values() if isinstance(e, dict) and e.get('id')})
+    for i in range(0, len(ids), 50):
+        body = json.dumps({'subjectType': 'Universe', 'subjectId': UNIVERSE, 'action': 'Use', 'assetIds': ids[i:i + 50]}).encode()
+        print('permissions', req('PATCH', 'https://apis.roblox.com/asset-permissions-api/v1/assets/permissions', body, 'application/json'))
+
+
+if __name__ == '__main__':
+    main()

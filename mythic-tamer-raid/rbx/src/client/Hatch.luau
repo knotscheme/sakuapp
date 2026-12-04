@@ -5,6 +5,7 @@ local Monsters = require(ReplicatedStorage:WaitForChild("Shared").Config.Monster
 local Sprite = require(script.Parent.Sprite)
 local UI = require(script.Parent.UI)
 local Fx = require(script.Parent.Fx)
+local Audio = require(script.Parent.Audio)
 
 local Hatch = {}
 local RANK_TIER = { white = 0, silver = 0, gold = 1, red = 1, pink = 2, rainbow = 3 }
@@ -29,6 +30,10 @@ hatchGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 local RTIER = { Common = 0, Rare = 0, Epic = 1, Legendary = 2, Mythic = 3, Ultra = 4 }
 local STAMP = { Legendary = "LEGEND!", Mythic = "MYTHIC!!", Ultra = "ULTRA!!!" }
+-- 結果のジングル：レア度の段階（0〜4）→ 音
+local function resSfx(tier: number, sec: boolean?)
+	Audio.sfx(if sec or tier >= 3 then "g_res4" elseif tier == 2 then "g_res3" elseif tier == 1 then "g_res2" else "g_res1")
+end
 local RNAME = { Common = "コモン", Rare = "レア", Epic = "エピック", Legendary = "レジェンド", Mythic = "ミシック", Ultra = "ウルトラ" }
 
 function Hatch.show(rank: string, res)
@@ -129,6 +134,7 @@ function Hatch.show(rank: string, res)
 		UI.tween(egg, 0.3, { Size = UDim2.fromOffset(126, 144) }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
 		UI.tween(eggGlow, 0.3, { ImageTransparency = 0, ImageColor3 = Color3.new(1, 1, 1) })
 		task.wait(0.3)
+		Audio.sfx(if tier >= 2 or rank == "rainbow" then "g_burst_big" else "g_burst")
 		flash(0.8, 0.5 + tier * 0.12)
 		shakeStage(4 + tier * 3, 8 + tier * 4)
 		egg:Destroy()
@@ -167,6 +173,7 @@ function Hatch.show(rank: string, res)
 		task.wait(0.35)
 		local nm = UI.text({ Text = mon.n, TextSize = 26, TextColor3 = rcol, Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromScale(0, 0.68), ZIndex = 8, Parent = stage })
 		UI.pop(nm)
+		resSfx(tier, mon.sec ~= nil)
 		local tags = RNAME[rar] or rar
 		if res.shiny then
 			tags ..= "　✨色違い！"
@@ -198,6 +205,7 @@ function Hatch.show(rank: string, res)
 			return
 		end
 		taps += 1
+		Audio.sfx("h_tap" .. taps)
 		hint.Text = "タップして光をためよう！ " .. taps .. "/3"
 		circ.play(({ 0, 2, 3 })[taps], ({ 2, 3, 4 })[taps], 0.22)
 		UI.tween(eggGlow, 0.25, { ImageTransparency = 1 - taps * 0.2, ImageColor3 = rcol })
@@ -250,21 +258,26 @@ function Hatch.gacha(list, done: (() -> ())?)
 	gift.ZIndex = 4
 	gift.Parent = stage
 	local circ = Fx.sheetUI("hatch_circle", stage, 360, 262, 300, 2, true)
+	Audio.sfx("g_drop")
 	UI.tween(gift, 0.45, { Position = UDim2.fromOffset(360, 190) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 	task.wait(0.45)
 	UI.tween(gift, 0.15, { Size = UDim2.fromOffset(130, 90) })
 	task.wait(0.15)
 	UI.tween(gift, 0.2, { Size = UDim2.fromOffset(110, 110) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 	circ.play(0, 6, 0.7)
-	-- ぶるぶる震えて光る
-	for i = 1, 10 do
-		gift.Rotation = (if i % 2 == 0 then -1 else 1) * (4 + i)
-		gift.ImageColor3 = Color3.new(1, 1, 1):Lerp(UI.RARITY[(({ [0] = "Rare", "Epic", "Legendary", "Mythic", "Ultra" })[best]) or "Rare"] or Color3.new(1, 1, 1), i / 14)
+	-- ぶるぶる震えて光る（いいのが出るときは長めにためる）
+	local bigCharge = best >= 2 or sec
+	Audio.sfx(if bigCharge then "g_charge_big" else "g_charge")
+	local nShake = if bigCharge then 20 else 10
+	for i = 1, nShake do
+		gift.Rotation = (if i % 2 == 0 then -1 else 1) * (4 + i * 10 / nShake)
+		gift.ImageColor3 = Color3.new(1, 1, 1):Lerp(UI.RARITY[(({ [0] = "Rare", "Epic", "Legendary", "Mythic", "Ultra" })[best]) or "Rare"] or Color3.new(1, 1, 1), i / (nShake * 1.4))
 		task.wait(0.06)
 	end
 	if sec then
 		-- シークレット：プレゼントが金色に光って「★ シークレット ★」
 		gift.ImageColor3 = SECC
+		Audio.sfx("g_secret")
 		flash(0.25, SECC)
 		local t = UI.text({ Text = "★ シークレット ★", TextSize = 46, TextColor3 = Color3.fromRGB(255, 246, 192), Size = UDim2.new(1, 0, 0, 56), Position = UDim2.fromOffset(0, 20), ZIndex = 20, Parent = stage })
 		local st = Instance.new("UIStroke")
@@ -290,6 +303,7 @@ function Hatch.gacha(list, done: (() -> ())?)
 			end)
 		end
 	end
+	Audio.sfx(if best >= 2 or sec then "g_burst_big" else "g_burst")
 	flash(0.5, if best >= 4 then Color3.fromRGB(255, 216, 74) else nil)
 	Fx.sheetUI(if best >= 3 then "hatch_rainbow" else "hatch_burst", stage, 360, 180, if best >= 3 then 520 else 430, 6).play(0, 8, 0.85, true)
 	if best >= 4 then
@@ -322,6 +336,7 @@ function Hatch.gacha(list, done: (() -> ())?)
 		task.wait(0.4)
 		local nm = UI.text({ Text = m.n, TextSize = 26, TextColor3 = if m.sec then SECC else (UI.RARITY[rar] or Color3.new(1, 1, 1)), Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 286), ZIndex = 8, Parent = stage })
 		UI.pop(nm)
+		resSfx(RTIER[rar] or 0, m.sec ~= nil)
 		UI.text({ Text = (if m.sec then "★シークレット★" else (RNAME[rar] or rar)) .. (if x.shiny then "　✨色違い！" else "") .. (if x.new then "　NEW!" else ""), TextSize = 15, Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 318), ZIndex = 8, Parent = stage })
 		if STAMP[rar] then
 			local st = UI.text({ Text = if m.sec then "SECRET!!" else STAMP[rar], TextSize = 40, TextColor3 = if m.sec then SECC else UI.RARITY[rar], Rotation = -12, Size = UDim2.fromOffset(300, 46), Position = UDim2.fromOffset(440, 10), ZIndex = 9, Parent = stage })
@@ -351,9 +366,13 @@ function Hatch.gacha(list, done: (() -> ())?)
 			UI.text({ Text = m.n, TextSize = 11, Size = UDim2.new(1, -4, 0, 14), Position = UDim2.fromOffset(2, 90), ZIndex = 5, Parent = c })
 			UI.text({ Text = (if m.sec then "★シークレット" else (RNAME[rar] or rar)) .. (if x.new then " NEW" else ""), TextSize = 11, TextColor3 = if m.sec then SECC else (UI.RARITY[rar] or UI.C.sub), Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 110), ZIndex = 5, Parent = c })
 			UI.pop(c)
+			local ct = RTIER[rar] or 0
+			Audio.sfx("g_card" .. (if m.sec then 4 else math.min(4, ct + 1)), 0)
 			Fx.sheetUI(if (RTIER[rar] or 0) >= 3 then "hatch_rainbow" else "hatch_burst", stage, cx, cy, if (RTIER[rar] or 0) >= 3 then 220 else 150, 6).play(0, 8, 0.6, true)
-			task.wait(0.12)
+			task.wait(if m.sec or ct >= 3 then 0.35 else 0.12)
 		end
+		task.wait(0.15)
+		resSfx(best, sec)
 		fin(330)
 	end
 end
