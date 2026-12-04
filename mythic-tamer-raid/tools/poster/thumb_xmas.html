@@ -28,6 +28,8 @@ html,body{margin:0;background:#000}
 <div id="sn"></div>
 </div>
 <script>
+// ?poster=1：ロード画面用（ロゴ・帯・見出しなし。ロゴはロード画面が上にのせる）
+if(new URLSearchParams(location.search).get('poster'))for(const id of['logo','tag','cap','bot'])document.getElementById(id).style.display='none';
 const C=[['Alchemist',200,350,190,'#5ccf4a'],['TreasureHunter',1720,350,190,'#ff8ad8'],['Summoner',430,410,140,'#a65cff'],['Elementalist',1490,410,140,'#3fd0d0'],['Guardian',680,480,90,'#3da5ff'],['Hunter',1240,480,90,'#ffc23a'],['BeastTamer',960,570,36,'#ff6a3d']];
 const ch=document.getElementById('chars');
 C.forEach(([k,x,h,b,c],i)=>{const d=document.createElement('div');d.className='L ch';d.style.cssText=`left:${x}px;bottom:${b}px;height:${h}px;z-index:${i+1};--c:${c}`;d.innerHTML=`<div class="sh"></div><img src="../../assets/class/class_${k}.png">`;ch.appendChild(d)});
