@@ -48,10 +48,35 @@ local function open(name: string, title: string, w: number, h: number, draw: (bo
 	P.current = name
 	BW, BH = bw, bh
 	redraw = function()
+		-- 描き直してもスクロールの位置を保つ（下の方を選んでも上に戻らないように）
+		local keep = {}
+		for _, c in body:GetDescendants() do
+			if c:IsA("ScrollingFrame") then
+				table.insert(keep, c.CanvasPosition)
+			end
+		end
 		for _, c in body:GetChildren() do
 			c:Destroy()
 		end
 		draw(body)
+		if #keep > 0 then
+			local sfs = {}
+			for _, c in body:GetDescendants() do
+				if c:IsA("ScrollingFrame") then
+					table.insert(sfs, c)
+				end
+			end
+			local function put()
+				for i, sf in sfs do
+					if keep[i] and sf.Parent then
+						sf.CanvasPosition = keep[i]
+					end
+				end
+			end
+			put()
+			task.defer(put) -- 中身の大きさが決まってからもう一度
+			task.delay(0.05, put)
+		end
 	end
 	redraw()
 end
