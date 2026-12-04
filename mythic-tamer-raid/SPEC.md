@@ -1050,7 +1050,7 @@ isolated on solid flat magenta background #FF00FF, no ground shadow, no text
 | 118 | ✦聖夜の不死鳥ヒイラギ | 火 | シークレット | 0.5% | 再誕の炎（10秒ごとHP8%回復・被ダメージ-10%） | ヒイラギフレイム | 聖夜の再誕（HP40%回復） |
 
 - **シークレット**（No.116〜118）：このガチャだけ、1体0.5%（3体で1.5%）。中身はウルトラレア（`sec` の印）で攻撃力はふつうのウルトラより高い（124）。一覧では当てるまで「？？？」の黒いシルエット。当たると、プレゼントが金色に光って「✦ シークレット ✦」の文字、虹の光が3か所で弾ける特別演出。10連の確定枠（ミシック以上）にも入る。
-- **シークレットの専用技・奥義**（MSK の `sec`＝lilith / nocturne / phoenix。演出は描きおこしの `sec_<名前>_waza`・`sec_<名前>_ult`、届くまでは属性の絵で代わりに出す。プロンプトは `prompts/secret_fx.md`）
+- **シークレットの専用技・奥義**（MSK の `sec`＝lilith / nocturne / phoenix。演出は描きおこしの `sec_<名前>_waza`・`sec_<名前>_ult`（assets/fx/raw/fx_sec_*.jpg → fx_sheet.py → fx_embed.py。絵が無いときは属性の絵で代わりに出す）。プロンプトは `prompts/secret_fx.md`）
 
 | モンスター | 技（当たった所に専用の演出） | 奥義（専用の演出＋効果） |
 |---|---|---|

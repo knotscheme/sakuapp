@@ -27,13 +27,15 @@ button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
 <h3>奥義</h3><div class="g" id="g2"></div>
 <h3>その他</h3><div class="g" id="g3"></div>
 <h3>たまごの孵化</h3><div class="g" id="g4"></div>
+<h3>シークレットモンスターの専用技</h3><div class="g" id="g5"></div>
 <script>
 FXS_JS
 const L=[
  ['hit_fire','火の当たり','#c8341a',1,'c',.5],['hit_water','水の当たり','#1a78c8',1,'g',.5],['hit_grass','草の当たり','#2e9a3a',1,'c',.5],['hit_light','光の当たり','#c89a1a',1,'c',.5],['hit_dark','闇の当たり','#6a2ab0',1,'c',.5],
  ['ult_fire','火の奥義','#c8341a',2,'g',1],['ult_water','水の奥義','#1a78c8',2,'g',1],['ult_grass','草の奥義','#2e9a3a',2,'g',1],['ult_light','光の奥義','#c89a1a',2,'g',1],['ult_dark','闇の奥義','#6a2ab0',2,'c',1.2],
  ['slash','爪あと','#b0501a',3,'c',.45],['charge','ため（魔法陣）','#3a4ab0',3,'g',.6],['buff','強化オーラ','#b08a1a',3,'g',.75],
- ['hatch_circle','孵化：魔法陣','#2a8a9a',4,'g',.8],['hatch_burst','孵化：光が弾ける','#b08a1a',4,'c',.9],['hatch_rainbow','孵化：虹の光','#a03ab0',4,'c',1],['hatch_aura','孵化：後ろの光の輪','#8a6a2a',4,'c',.85]];
+ ['hatch_circle','孵化：魔法陣','#2a8a9a',4,'g',.8],['hatch_burst','孵化：光が弾ける','#b08a1a',4,'c',.9],['hatch_rainbow','孵化：虹の光','#a03ab0',4,'c',1],['hatch_aura','孵化：後ろの光の輪','#8a6a2a',4,'c',.85],
+ ['sec_lilith_waza','リリス：技','#3aa0d8',5,'g',.55],['sec_lilith_ult','リリス：奥義','#3aa0d8',5,'g',1.2],['sec_nocturne_waza','ノクターン：技','#6a2ab0',5,'g',.56],['sec_nocturne_ult','ノクターン：奥義','#6a2ab0',5,'g',1.3],['sec_phoenix_waza','ヒイラギ：技','#c8341a',5,'g',.5],['sec_phoenix_ult','ヒイラギ：奥義','#c8341a',5,'g',1.3]];
 const st=document.getElementById('st'),sp=document.getElementById('sp'),snd=document.getElementById('snd'),tag=document.getElementById('tag');
 let ac;const A=()=>{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac};
 document.getElementById('hint').onclick=e=>{A();e.target.remove()};
@@ -58,11 +60,12 @@ const SFX={
  hatch_burst:(t,k)=>{noise(t,.8*k,.5,'lowpass',6000,300);tone(t,880,1760,.3*k,'square',.06);[1047,1319,1568,2093].forEach((f,i)=>tone(t+.15*k+i*.06*k,f,f,.35*k,'triangle',.08))},
  hatch_rainbow:(t,k)=>{noise(t,1*k,.5,'lowpass',7000,300);[523,659,784,1047,1319,1568,2093].forEach((f,i)=>tone(t+.1*k+i*.06*k,f,f,.4*k,'square',.06))},
  hatch_aura:(t,k)=>{[784,988,1175,1568].forEach((f,i)=>tone(t+i*.12*k,f,f,.5*k,'sine',.07))},
+ sec_lilith_waza:(t,k)=>SFX.hit_water(t,k),sec_lilith_ult:(t,k)=>SFX.ult_water(t,k*1.2),sec_nocturne_waza:(t,k)=>SFX.hit_dark(t,k),sec_nocturne_ult:(t,k)=>SFX.ult_dark(t,k),sec_phoenix_waza:(t,k)=>SFX.hit_fire(t,k),sec_phoenix_ult:(t,k)=>SFX.ult_fire(t,k*1.2),
  buff:(t,k)=>{[523,659,784,1047,1319].forEach((f,i)=>tone(t+i*.07*k,f,f,.25*k,'square',.07));noise(t,.6*k,.12,'highpass',3000,8000)},
 };
 // ---- 再生
 function play(row){const[n,label,c,grp,an,sc]=row,F=FXS[n],k=+sp.value,W=st.clientWidth,H=st.clientHeight;
- const px=Math.min(W*.9,H*.95)*sc*(grp===2?1:.75),dur=(grp===2?950:grp===4?(n==='hatch_aura'?1400:850):n==='buff'?760:n==='charge'?560:480)*k;
+ const px=Math.min(W*.9,H*.95)*Math.min(sc,1)*(grp===2||grp===5?1:.75),dur=grp===5?sc*1000*k:(grp===2?950:grp===4?(n==='hatch_aura'?1400:850):n==='buff'?760:n==='charge'?560:480)*k;
  const d=document.createElement('div');d.className='fx';d.style.cssText=`width:${px}px;height:${px}px;background-image:url(${F.u});background-size:${F.n*100}% 100%;left:${W/2}px;top:${an==='g'?H*.82:H*.5}px;transform:translate(-50%,${an==='g'?-F.b*100+'%':'-50%'})`;
  st.appendChild(d);d.animate([{backgroundPosition:'0 0'},{backgroundPosition:`-${F.n*px}px 0`}],{duration:dur,easing:`steps(${F.n})`}).onfinish=()=>d.remove();
  if(grp===2&&n!=='ult_dark')st.animate([{transform:'translate(0,0)'},{transform:'translate(-6px,4px)'},{transform:'translate(5px,-3px)'},{transform:'translate(0,0)'}],{duration:220,delay:dur*.18,easing:'steps(4)'});
