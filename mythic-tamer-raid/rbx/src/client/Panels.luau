@@ -101,12 +101,15 @@ local function avLayers(parent: Instance, key: string, size: number, crop: (bool
 		local l = Sprite.new(n)
 		l.Size = UDim2.fromScale(1, 1)
 		l.ZIndex = 1 + i
+		-- 切り出しはアトラスの中の位置（パーツの左上）に足す
+		local rc = Sprite.rectOf(n)
+		local ox, oy = if rc then rc.x else 0, if rc then rc.y else 0
 		if crop == "hat" then
 			-- 帽子は上に出るので、少し広く・上から切り出す
-			l.ImageRectOffset = Vector2.new(30, 12)
+			l.ImageRectOffset = Vector2.new(ox + 30, oy + 12)
 			l.ImageRectSize = Vector2.new(62, 62)
 		elseif crop then
-			l.ImageRectOffset = Vector2.new(33, 26)
+			l.ImageRectOffset = Vector2.new(ox + 33, oy + 26)
 			l.ImageRectSize = Vector2.new(56, 56)
 		end
 		l.Parent = f

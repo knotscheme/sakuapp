@@ -104,6 +104,14 @@ function UI.text(props): TextLabel
 	s.Color = Color3.new(0, 0, 0)
 	s.Transparency = 0.2
 	s.Parent = t
+	-- 暗い文字に黒いふちをつけると潰れて読めないので、暗い文字にはふちをつけない
+	local function fit()
+		local c = t.TextColor3
+		local dark = c.R * 0.3 + c.G * 0.59 + c.B * 0.11 < 0.45
+		s.Enabled = not dark
+	end
+	fit()
+	t:GetPropertyChangedSignal("TextColor3"):Connect(fit)
 	return t
 end
 
