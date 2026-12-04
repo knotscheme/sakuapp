@@ -1062,3 +1062,5 @@ isolated on solid flat magenta background #FF00FF, no ground shadow, no text
   - 限定モンスター8体：`assets/raw/mon_xmas.jpg`（5体）と `mon_xmas_secret.jpg`（シークレット3体）→ `python3 -I tools/xmas_monsters.py`（下の英語の名前を切り、1体ずつキャンバス 64×SPSZ に変換。光に混ざった背景のマゼンタも消す。シークレットはまわりの光の輪を、外から光らしい色だけたどって抜く）。
   - ダイヤのパック（`gp_1`〜`gp_6`）・チケット（`ticket_xmas`）・ガチャの背景：`python3 -I tools/xmas_items.py`（アイテムのドット絵と Roblox のアイコン、背景は試作に `GACHA_BG` として埋め込み、Roblox は `GachaBg/bg`）。
   - そのあと `python3 -I tools/embed_map.py`、Roblox は pack → Mon・Icon・GachaBg をアップロード → pack。
+
+- ボス5体の絵を描き直し（assets/raw/boss_sheet2.jpg を1体ずつ切り出して128×128のドット絵に。各ボスが枠いっぱいの大きさ）。
