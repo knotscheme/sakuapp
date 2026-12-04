@@ -1897,7 +1897,7 @@ function P.gate()
 		end, nil, nx())
 		UI.text({ Text = "WAVE 1 から始まるエンドレス。10WAVEごとにボスが出て、だんだん強くなる。全員倒れたら終了。", TextSize = 11, TextWrapped = true, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 30), LayoutOrder = nx(), Parent = sfR })
 		UI.lhd(sfR, "最大人数", nil, nx())
-		UI.seg(sfR, { { 1, "1人" }, { 2, "2人" }, { 3, "3人" }, { 4, "4人" } }, RS.max, function(k)
+		UI.seg(sfR, { { 1, "1人" }, { 2, "2人" }, { 3, "3人" }, { 4, "4人" }, { 5, "5人" }, { 6, "6人" } }, RS.max, function(k)
 			RS.max = k
 			P.refresh()
 		end, nil, nx())

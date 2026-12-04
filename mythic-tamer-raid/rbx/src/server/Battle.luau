@@ -101,7 +101,7 @@ function Battle.new(members, cfg)
 	for _, c in d.chests do
 		table.insert(self.chests, { x = c[1], y = c[2], open = false })
 	end
-	local PP = { { -28, -10 }, { 28, -10 }, { -28, 30 }, { 28, 30 } }
+	local PP = { { -28, -10 }, { 28, -10 }, { -28, 30 }, { 28, 30 }, { -84, 10 }, { 84, 10 } }
 	local MO = { { 62, 8 }, { -62, 8 }, { 0, 36 }, { 80, 30 } }
 	for i, mem in members do
 		local prof = mem.prof

@@ -36,7 +36,7 @@ function OPS.create(plr, d, diff, stage, max)
 	if typeof(d) ~= "number" or not Dungeons[d] or (diff ~= "Normal" and diff ~= "Hard") then
 		return { err = "設定が変です" }
 	end
-	if typeof(stage) ~= "number" or stage < 1 or stage > 10 or typeof(max) ~= "number" or max < 1 or max > 4 then
+	if typeof(stage) ~= "number" or stage < 1 or stage > 10 or typeof(max) ~= "number" or max < 1 or max > 6 then
 		return { err = "設定が変です" }
 	end
 	Rooms.leave(plr)
