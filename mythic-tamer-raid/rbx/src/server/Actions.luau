@@ -8,6 +8,8 @@ local Monsters = require(Shared.Config.Monsters)
 local F = require(Shared.Formulas)
 local PD = require(script.Parent.PlayerData)
 local Daily = require(Shared.Config.Daily)
+local Shop = require(Shared.Config.Shop)
+local Codes = require(script.Parent.Codes)
 
 local rng = Random.new()
 local A = {}
@@ -99,12 +101,12 @@ function H.class(d, k)
 	return { ok = true }
 end
 
--- クラスロール：ジェム10個でランダムに1つ。もう持っているクラスが出たらコインに変わる
+-- クラスロール：ダイヤ10個でランダムに1つ。もう持っているクラスが出たらコインに変わる
 local CLROLL = 10
 local rollRng = Random.new()
 function H.classRoll(d)
 	if (d.gems or 0) < CLROLL then
-		return { err = "ジェムが足りません" }
+		return { err = "ダイヤが足りません" }
 	end
 	local tot = 0
 	for _, v in G.CL do
@@ -241,7 +243,7 @@ function H.fuse(d, ua, ub)
 	return { ok = true, big = big, id = m.id, rank = m.rank }
 end
 
--- 孵す（useGem＝ジェムで今すぐ）
+-- 孵す（useGem＝ダイヤで今すぐ）
 function H.hatch(d, uid, useGem)
 	local idx
 	for i, e in d.eggs do
@@ -266,7 +268,7 @@ function H.hatch(d, uid, useGem)
 		end
 		local cost = math.max(1, math.ceil(left / 600))
 		if d.gems < cost then
-			return { err = "ジェムが足りません" }
+			return { err = "ダイヤが足りません" }
 		end
 		d.gems -= cost
 	end
@@ -324,6 +326,96 @@ function H.quest(d, k)
 		end
 	end
 	return { err = "?" }
+end
+
+-- ミッドナイトガチャ：n＝1 か 10。useTicket＝チケットで1回
+local RT = { Common = 0, Rare = 1, Epic = 2, Legendary = 3, Mythic = 4, Ultra = 5 }
+local function gachaPick(minTier: number?)
+	local list, tot = {}, 0
+	for _, x in Shop.GACHA.pool do
+		local m = Monsters[x.id]
+		if m and (RT[m.r or "Common"] or 0) >= (minTier or 0) then
+			table.insert(list, x)
+			tot += x.p
+		end
+	end
+	local r = rng:NextNumber() * tot
+	for _, x in list do
+		r -= x.p
+		if r <= 0 then
+			return x.id
+		end
+	end
+	return list[#list].id
+end
+function H.gacha(d, n, useTicket)
+	n = if n == 10 then 10 else 1
+	if #d.mons + n > d.up.box then
+		return { err = "モンスターBOXがいっぱいです" }
+	end
+	local key = Shop.GACHA.key
+	d.tickets = d.tickets or {}
+	if useTicket then
+		if n ~= 1 or (d.tickets[key] or 0) < 1 then
+			return { err = "チケットがありません" }
+		end
+		d.tickets[key] -= 1
+	else
+		local cost = if n == 10 then Shop.GACHA.cost10 else Shop.GACHA.cost
+		if d.gems < cost then
+			return { err = "ダイヤが足りません", needGems = true }
+		end
+		d.gems -= cost
+	end
+	local ids = {}
+	local best = 0
+	for i = 1, n do
+		ids[i] = gachaPick()
+		best = math.max(best, RT[Monsters[ids[i]].r] or 0)
+	end
+	if n == 10 and best < 4 then
+		ids[10] = gachaPick(4)
+	end
+	local out = {}
+	for _, id in ids do
+		local shiny = rng:NextNumber() < 0.02
+		local isNew = not d.dex[id]
+		d.dex[id] = true
+		table.insert(d.mons, { uid = d.nextUid, id = id, lv = 1, rank = 1, shiny = shiny or nil })
+		d.nextUid += 1
+		table.insert(out, { id = id, shiny = shiny, new = isNew })
+	end
+	return { ok = true, list = out }
+end
+
+-- イベントコード
+function H.code(d, code)
+	if type(code) ~= "string" or #code > 30 then
+		return { err = "コードがちがいます" }
+	end
+	local k = string.upper((code:gsub("%s", "")))
+	local c = Codes[k]
+	if not c then
+		return { err = "コードがちがいます" }
+	end
+	d.codes = d.codes or {}
+	if d.codes[k] then
+		return { err = "このコードは使用済みです" }
+	end
+	d.codes[k] = true
+	d.coins += c.coins or 0
+	d.gems += c.gems or 0
+	d.tickets = d.tickets or {}
+	for t, v in c.tickets or {} do
+		d.tickets[t] = (d.tickets[t] or 0) + v
+	end
+	return { ok = true, msg = c.msg }
+end
+
+-- アップデートのお知らせを見た
+function H.seenVer(d)
+	d.seenVer = Shop.VERSION
+	return { ok = true }
 end
 
 function A.run(d, action: string, a, b)

@@ -335,7 +335,7 @@ function UI.noStroke(t: Instance)
 	end
 end
 
--- 値段（コイン／ジェムの絵＋数）。kind = "coin" | "gem"
+-- 値段（コイン／ダイヤの絵＋数）。kind = "coin" | "gem"
 function UI.price(parent: Instance, kind: string, n: number, size: number?, props)
 	size = size or 12
 	local f = UI.frame({ BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, size + 4), Parent = parent })

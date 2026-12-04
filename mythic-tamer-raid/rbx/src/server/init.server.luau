@@ -144,6 +144,42 @@ task.spawn(function()
 	end
 end)
 
+-- ダイヤの購入（開発者製品）：番号から Shop.GEM_PACKS のパックを探してダイヤを足し、すぐ保存する
+local Shop = require(ReplicatedStorage:WaitForChild("Shared").Config.Shop)
+local MarketplaceService = game:GetService("MarketplaceService")
+MarketplaceService.ProcessReceipt = function(info)
+	local plr = Players:GetPlayerByUserId(info.PlayerId)
+	local d = plr and PD.profiles[plr]
+	if not d then
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	d.receipts = d.receipts or {}
+	for _, r in d.receipts do
+		if r == info.PurchaseId then
+			return Enum.ProductPurchaseDecision.PurchaseGranted
+		end
+	end
+	local pack = nil
+	for _, p in Shop.GEM_PACKS do
+		if p.id ~= 0 and p.id == info.ProductId then
+			pack = p
+		end
+	end
+	if not pack then
+		warn("[MTR] 知らない開発者製品：", info.ProductId)
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	d.gems += pack.gems + pack.bonus
+	table.insert(d.receipts, info.PurchaseId)
+	while #d.receipts > 50 do
+		table.remove(d.receipts, 1)
+	end
+	PD.save(plr)
+	push(plr)
+	R.Notice:FireClient(plr, "gems", pack.gems + pack.bonus)
+	return Enum.ProductPurchaseDecision.PurchaseGranted
+end
+
 local function num(x): boolean
 	return typeof(x) == "number" and x == x and math.abs(x) < 1e6
 end

@@ -63,7 +63,7 @@ function F.hatchRoll(rng: Random, eggRank: string, el: string): (string, boolean
 	local function pool(r: string, sameEl: boolean)
 		local o = {}
 		for id, m in Monsters do
-			if not m.boss and not FUSION_ONLY[id] and m.r == r and (not sameEl or m.el == el) then
+			if not m.boss and not m.xm and not FUSION_ONLY[id] and m.r == r and (not sameEl or m.el == el) then
 				table.insert(o, id)
 			end
 		end

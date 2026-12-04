@@ -435,7 +435,7 @@ local _, expFill = UI.bar(prof, { Size = UDim2.fromOffset(200, 7), Position = UD
 -- 街ではレベル・名前の札は出さない（スマホで Roblox のボタンと重なるため。レベルはステータスの窓で見られる）
 prof.Visible = false
 
--- 右上：コイン・ジェム
+-- 右上：コイン・ダイヤ
 local money = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(188, 26), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 8), Parent = townHud })
 local function pill(x: number, icon: string, col: Color3)
 	local p = UI.frame({ Size = UDim2.fromOffset(90, 26), Position = UDim2.fromOffset(x, 0), BackgroundColor3 = UI.C.win2, BackgroundTransparency = 0.1, Parent = money })
@@ -449,6 +449,22 @@ local function pill(x: number, icon: string, col: Color3)
 end
 local coinText = pill(0, "coin", UI.C.gold)
 local gemText = pill(98, "gem", UI.C.gem)
+-- ダイヤの札を押すとダイヤショップ（右はしの＋）
+do
+	local p = gemText.Parent :: Frame
+	local plus = UI.text({ Text = "+", TextSize = 18, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(20, 20), Position = UDim2.new(1, 0, 0.5, 0), BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(80, 174, 58), ZIndex = 3, Parent = p })
+	UI.corner(plus, 10)
+	UI.stroke(plus, Color3.fromRGB(18, 10, 34), 2, 0)
+	local hit = Instance.new("TextButton")
+	hit.Text = ""
+	hit.BackgroundTransparency = 1
+	hit.Size = UDim2.new(1, 12, 1, 0)
+	hit.ZIndex = 4
+	hit.Parent = p
+	hit.Activated:Connect(function()
+		Panels.gemShop()
+	end)
+end
 local saveNote = UI.text({ Text = "", TextSize = 10, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(300, 12), Position = UDim2.new(1, -10, 0, 37), Parent = townHud })
 local roomBtn = UI.button({ Text = "🚪 ルームにいます", TextSize = 14, Visible = false, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(150, 30), Position = UDim2.new(1, -8, 0, 52), BackgroundColor3 = UI.C.red, Parent = townHud }, function()
 	Panels.room()
@@ -471,6 +487,7 @@ do
 		{ "book", "図鑑", Color3.fromRGB(146, 96, 228), function() Panels.dex() end },
 		{ "gift", "イベント", Color3.fromRGB(230, 150, 40), function() Panels.event() end },
 		{ "crown", "クラス", Color3.fromRGB(60, 170, 170), function() Panels.classShop() end },
+		{ "Mon/xm_noel", "ガチャ", Color3.fromRGB(58, 42, 138), function() Panels.gacha() end },
 	}
 	local col = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.fromOffset(60, #items * 62 - 6), Position = UDim2.new(0, 8, 0.5, 8), Parent = townHud })
 	for i, it in items do
@@ -850,9 +867,10 @@ local function refreshProfile()
 	qText.Text = qq[2]
 	qFill.Size = UDim2.fromScale(cur / qq[3], 1)
 	qNum.Text = cur .. " / " .. qq[3]
-	qRew.Text = "報酬 " .. (if qq[4] == "coin" then Panels.fmt(qq[5]) .. "コイン" else "ジェム" .. qq[5])
+	qRew.Text = "報酬 " .. (if qq[4] == "coin" then Panels.fmt(qq[5]) .. "コイン" else "ダイヤ" .. qq[5])
 end
 
+local updShown = false
 R.Profile.OnClientEvent:Connect(function(d, serverTime, cs)
 	profile = d
 	profVer += 1
@@ -861,6 +879,20 @@ R.Profile.OnClientEvent:Connect(function(d, serverTime, cs)
 	refreshProfile()
 	if Panels.current and Panels.current ~= "result" and Panels.current ~= "room" and Panels.current ~= "gate" then
 		Panels.refresh()
+	end
+	-- アップデートのお知らせ：新しいバージョンで初めて入ったとき（ほかの窓が閉じてから）
+	if not updShown and d.seenVer ~= require(Shared.Config.Shop).VERSION then
+		updShown = true
+		task.spawn(function()
+			task.wait(3)
+			for _ = 1, 120 do
+				if scene == "town" and not modal then
+					Panels.update()
+					return
+				end
+				task.wait(1)
+			end
+		end)
 	end
 end)
 
@@ -871,6 +903,12 @@ R.Rooms.OnClientEvent:Connect(function(v)
 end)
 
 R.Notice.OnClientEvent:Connect(function(kind, a, b)
+	if kind == "gems" then
+		toast("💎 " .. Panels.fmt(a) .. " を受け取った！ ありがとうございます")
+		Audio.sfx("fanfare")
+		Panels.refresh()
+		return
+	end
 	if kind == "idle" then
 		task.delay(1.5, function()
 			if scene == "town" and not modal then

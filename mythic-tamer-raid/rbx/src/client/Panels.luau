@@ -11,6 +11,8 @@ local Sprite = require(script.Parent.Sprite)
 local UI = require(script.Parent.UI)
 local Hatch = require(script.Parent.Hatch)
 local Daily = require(Shared.Config.Daily)
+local Shop = require(Shared.Config.Shop)
+local MarketplaceService = game:GetService("MarketplaceService")
 
 local P = {}
 local ctx -- init から渡される
@@ -1012,7 +1014,7 @@ function P.classShop()
 			avLayers(avf, avKey(d.av, d.weapon), av)
 		end
 		UI.text({ Text = cv.n .. "の心", TextSize = 22, TextColor3 = hex(cv.c):Lerp(Color3.new(1, 1, 1), 0.2), Size = UDim2.new(1, 0, 0, 28), AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Parent = Cn })
-		UI.lhd(L, "クラスロール：1回 ジェム" .. CLROLL .. "個。心を宿すと、その力（能力・秘術）が使える。持っている心はコインに変わる")
+		UI.lhd(L, "クラスロール：1回 ダイヤ" .. CLROLL .. "個。心を宿すと、その力（能力・秘術）が使える。持っている心はコインに変わる")
 		local sf = UI.scroll(L, UDim2.new(1, 0, 1, -20), UDim2.fromOffset(0, 20))
 		UI.vlist(sf, 6)
 		for i, k in ipairs(CL_ORDER) do
@@ -1079,7 +1081,7 @@ function P.classShop()
 					ctx.act("class", k)
 				end } else { text = "まだ持っていません", dis = true },
 				{ text = "クラスロールを回す", price = { "gem", CLROLL }, dis = (d.gems or 0) < CLROLL, fn = function()
-					ctx.confirm("クラスロールを回しますか？", "ジェム" .. CLROLL .. "個で、ランダムに1つの英雄の心を授かります。\nもう持っている心が出たらコインに変わります", "回す", function()
+					ctx.confirm("クラスロールを回しますか？", "ダイヤ" .. CLROLL .. "個で、ランダムに1つの英雄の心を授かります。\nもう持っている心が出たらコインに変わります", "回す", function()
 						local res = ctx.act("classRoll")
 						if res and res.ok then
 							classReveal(res)
@@ -1529,7 +1531,7 @@ function P.eggs()
 					end
 				end
 				if left > 0 then
-					ctx.confirm("ジェムで今すぐ孵しますか？", Eggs.def[e.r].n .. "（あと " .. UI.fmtTime(left) .. "）", "今すぐ孵す", go, { price = { "gem", math.max(1, math.ceil(left / 600)) } })
+					ctx.confirm("ダイヤで今すぐ孵しますか？", Eggs.def[e.r].n .. "（あと " .. UI.fmtTime(left) .. "）", "今すぐ孵す", go, { price = { "gem", math.max(1, math.ceil(left / 600)) } })
 				else
 					go()
 				end
@@ -1548,11 +1550,51 @@ function P.event(tab: string?)
 	open("event", "イベント", 780, 330, function(body)
 		local d = ctx.prof()
 		local q = Daily.fix(d)
-		UI.tabs(body, { { "daily", "デイリー報酬" }, { "quest", "デイリークエスト" } }, evTab, function(k)
+		UI.tabs(body, { { "daily", "デイリー報酬" }, { "quest", "デイリークエスト" }, { "code", "コード入力" } }, evTab, function(k)
 			evTab = k
 			P.refresh()
 		end)
 		local B = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, -34), Position = UDim2.fromOffset(0, 34), Parent = body })
+		if evTab == "code" then
+			-- コード入力：1つのコードは1回だけ
+			UI.text({ Text = "コード入力", TextSize = 18, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 22), Parent = B })
+			UI.text({ Text = "イベントやSNSで配られたコードを入れると、プレゼントがもらえます（1つのコードは1回だけ）", TextSize = 11, TextColor3 = UI.C.lav, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 24), Parent = B })
+			local box = Instance.new("TextBox")
+			box.PlaceholderText = "コードを入力"
+			box.Text = ""
+			box.ClearTextOnFocus = false
+			box.Font = Enum.Font.GothamBold
+			box.TextSize = 22
+			box.TextColor3 = Color3.fromRGB(30, 30, 40)
+			box.PlaceholderColor3 = Color3.fromRGB(140, 140, 150)
+			box.BackgroundColor3 = Color3.new(1, 1, 1)
+			box.AnchorPoint = Vector2.new(0.5, 0)
+			box.Size = UDim2.fromOffset(330, 46)
+			box.Position = UDim2.new(0.5, -70, 0, 62)
+			box.Parent = B
+			UI.corner(box, 10)
+			UI.stroke(box, Color3.fromRGB(18, 10, 34), 2, 0)
+			UI.btn(B, { text = "入力", kind = "green", ts = 18, size = UDim2.fromOffset(120, 46), anchor = Vector2.new(0, 0), pos = UDim2.new(0.5, 105, 0, 62) }, function()
+				if box.Text == "" then
+					return
+				end
+				local res = ctx.act("code", box.Text)
+				if res and res.ok then
+					box.Text = ""
+					ctx.toast("🎁 " .. res.msg .. " を受け取った！")
+					ctx.banner("コードを使いました！", res.msg, UI.C.gold)
+				end
+			end)
+			local used = {}
+			for k in d.codes or {} do
+				table.insert(used, k)
+			end
+			table.sort(used)
+			if #used > 0 then
+				UI.text({ Text = "使用済み：" .. table.concat(used, "・"), TextSize = 12, TextColor3 = UI.C.sub, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 124), Parent = B })
+			end
+			return
+		end
 		if evTab == "daily" then
 			local n = d.daily.n % 7
 			local ok = Daily.canClaim(d)
@@ -1903,6 +1945,140 @@ function P.idle(c: number, hours: number)
 		UI.btn(br, { text = "受け取る", size = UDim2.fromOffset(160, 38) }, function()
 			ctx.close()
 		end)
+	end)
+end
+
+--------------------------------------------------------------------------------
+-- アップデートのお知らせ（バージョンが上がって最初に入ったときに1回）
+function P.update()
+	open("update", "アップデートのお知らせ", 520, 300, function(body)
+		T(body, "Ver " .. Shop.VERSION, 24, UI.C.gold, { Size = UDim2.new(1, 0, 0, 30) })
+		for i, t in Shop.NOTES do
+			UI.text({ Text = t, TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -30, 0, 24), Position = UDim2.fromOffset(30, 34 + (i - 1) * 26), Parent = body })
+		end
+		UI.text({ Text = "※ 新しいバージョンが出たら、ゲームに入り直すと遊べます", TextSize = 11, TextColor3 = UI.C.lav, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 40 + #Shop.NOTES * 26), Parent = body })
+		local br = bottomRow(body)
+		UI.btn(br, { text = "OK", kind = "green", size = UDim2.fromOffset(160, 38) }, function()
+			ctx.act("seenVer")
+			ctx.close()
+		end)
+	end)
+end
+
+-- ダイヤショップ（開発者製品。番号が 0 のパックは準備中）
+function P.gemShop()
+	open("gemShop", "ダイヤショップ", 780, 380, function(body)
+		UI.text({ Text = "ダイヤはミッドナイトガチャ・クラスロール・たまごの即孵化に使えます", TextSize = 12, TextColor3 = UI.C.lav, Size = UDim2.new(1, 0, 0, 16), Parent = body })
+		local gap = 10
+		local cw = math.floor((BW - gap * 2) / 3)
+		for i, p in Shop.GEM_PACKS do
+			local col, row = (i - 1) % 3, (i - 1) // 3
+			local c = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.fromOffset(cw, 126), Position = UDim2.fromOffset(col * (cw + gap), 24 + row * 136), Parent = body })
+			UI.grad(c, Color3.fromRGB(44, 36, 104), Color3.fromRGB(26, 20, 64))
+			UI.corner(c, 10)
+			UI.stroke(c, if p.best then UI.C.gold else UI.C.edge, if p.best then 3 else 1, if p.best then 0 else 0.4)
+			if p.best then
+				UI.badge(c, "いちばんお得", UI.C.red, true)
+			end
+			-- ダイヤの山（パックが大きいほど多い）
+			local k = ({ 1, 2, 3, 4, 6, 8 })[i] or 1
+			for j = 0, k - 1 do
+				local ic = Sprite.new("Icon/gem")
+				ic.Size = UDim2.fromOffset(26, 26)
+				ic.AnchorPoint = Vector2.new(0.5, 0.5)
+				ic.Position = UDim2.new(0.5, math.cos(j * 2.4) * j * 5, 0, 30 - math.sin(j * 2.4) * j * 3 - j * 2)
+				ic.Parent = c
+			end
+			UI.text({ Text = "💎 " .. fmt(p.gems + p.bonus), TextSize = 18, TextColor3 = UI.C.gem, Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 50), Parent = c })
+			UI.text({ Text = if p.bonus > 0 then "ボーナス +" .. fmt(p.bonus) else "", TextSize = 11, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 70), Parent = c })
+			UI.btn(c, { text = if p.id ~= 0 then "R$ " .. fmt(p.rb) else "準備中", kind = if p.id ~= 0 then "green" else "gray", dis = p.id == 0, ts = 15, size = UDim2.new(1, -16, 0, 32), anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, 0, 1, -8) }, function()
+				if p.id ~= 0 then
+					MarketplaceService:PromptProductPurchase(game:GetService("Players").LocalPlayer, p.id)
+				end
+			end)
+		end
+	end)
+end
+
+-- ミッドナイトガチャ（クリスマス限定）
+function P.gacha()
+	local GC = Shop.GACHA
+	open("gacha", GC.name, 860, 420, function(body)
+		local d = ctx.prof()
+		local lw = BW - 270
+		-- 左：バナー（夜空・雪原・出るモンスター）
+		local ban = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), ClipsDescendants = true, Size = UDim2.fromOffset(lw, BH - 64), Parent = body })
+		UI.corner(ban, 12)
+		UI.stroke(ban, Color3.fromRGB(138, 216, 255), 1.5, 0.4)
+		local g = Instance.new("UIGradient")
+		g.Rotation = 90
+		g.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(10, 10, 42)), ColorSequenceKeypoint.new(0.55, Color3.fromRGB(26, 26, 74)), ColorSequenceKeypoint.new(0.74, Color3.fromRGB(42, 58, 106)), ColorSequenceKeypoint.new(0.76, Color3.fromRGB(223, 232, 255)), ColorSequenceKeypoint.new(1, Color3.fromRGB(184, 200, 240)) })
+		g.Parent = ban
+		if GC.bg and GC.bg ~= "" then
+			local bg = Sprite.new(GC.bg)
+			bg.Size = UDim2.fromScale(1, 1)
+			bg.ScaleType = Enum.ScaleType.Crop
+			bg.Parent = ban
+		end
+		local moon = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 246, 208), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(50, 50), Position = UDim2.new(0.88, 0, 0.16, 0), Parent = ban })
+		UI.corner(moon, 999)
+		UI.text({ Text = "クリスマス限定", TextSize = 13, TextColor3 = Color3.fromRGB(255, 106, 106), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(300, 16), Position = UDim2.fromOffset(14, 8), ZIndex = 5, Parent = ban })
+		UI.text({ Text = GC.name, TextSize = 28, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(400, 34), Position = UDim2.fromOffset(14, 24), ZIndex = 5, Parent = ban })
+		UI.text({ Text = GC.period, TextSize = 11, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(300, 14), Position = UDim2.fromOffset(14, 58), ZIndex = 5, Parent = ban })
+		local pos = { { 0.5, 0.97 }, { 0.16, 0.97 }, { 0.84, 0.97 }, { 0.32, 0.86 }, { 0.68, 0.86 } }
+		local order = { 1, 4, 5, 2, 3 } -- 真ん中にピックアップ（ウルトラ）
+		for j = #order, 1, -1 do
+			local x = GC.pool[order[j]]
+			local _, w = Sprite.content("Mon/" .. x.id)
+			local sz = math.min(210, math.max(60, (w or 64) * (if j == 1 then 1.7 else 1.3)))
+			local img = Sprite.new("Mon/" .. x.id)
+			img.Size = UDim2.fromOffset(sz, sz)
+			img.AnchorPoint = Vector2.new(0.5, 1)
+			img.Position = UDim2.fromScale(pos[j][1], pos[j][2])
+			img.ZIndex = 2 + (5 - j)
+			img.Parent = ban
+		end
+		local fe = Monsters[GC.pool[1].id]
+		UI.text({ Text = "ピックアップ：" .. (fe and fe.n or "") .. "（ウルトラレア " .. GC.pool[1].p .. "%）", TextSize = 12, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -20, 0, 18), Position = UDim2.new(0, 10, 1, -22), ZIndex = 9, Parent = ban })
+		-- 右：出るモンスターと確率
+		local R = UI.frame({ BackgroundColor3 = UI.C.card2, BackgroundTransparency = 0.1, Size = UDim2.fromOffset(260, BH - 64), Position = UDim2.fromOffset(lw + 10, 0), Parent = body })
+		UI.corner(R, 10)
+		UI.text({ Text = "出るモンスター（5種）", TextSize = 12, TextColor3 = UI.C.lav, Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 4), Parent = R })
+		for i, x in GC.pool do
+			local m = Monsters[x.id] or { n = x.id, r = "Common", el = "Light" }
+			local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -12, 0, 44), Position = UDim2.fromOffset(6, 24 + (i - 1) * 46), Parent = R })
+			local well = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(42, 42), Parent = row })
+			artSprite("Mon/" .. x.id, 40)(well)
+			UI.text({ Text = m.n .. (if d.dex[x.id] then " ✔" else ""), TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -96, 0, 18), Position = UDim2.fromOffset(48, 2), Parent = row })
+			UI.text({ Text = (G.RAR[m.r] and G.RAR[m.r].n or m.r) .. "・" .. (G.EL[m.el] and G.EL[m.el].n or "") .. "属性", TextSize = 10, TextColor3 = UI.RARITY[m.r] or UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -96, 0, 14), Position = UDim2.fromOffset(48, 22), Parent = row })
+			UI.text({ Text = x.p .. "%", TextSize = 15, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(50, 44), Position = UDim2.new(1, -50, 0, 0), Parent = row })
+		end
+		UI.text({ Text = "10回まとめて引くと、ミシック以上が1体確定！\nたまごからは生まれない限定モンスターです", TextSize = 10, TextColor3 = UI.C.gold, TextWrapped = true, Size = UDim2.new(1, -12, 0, 30), Position = UDim2.new(0, 6, 1, -34), Parent = R })
+		-- 下：引くボタン
+		local tk = (d.tickets and d.tickets[GC.key]) or 0
+		local bw3 = 210
+		local function pull(n, useT)
+			local res = ctx.act("gacha", n, useT)
+			if res and res.ok then
+				ctx.close()
+				Hatch.gacha(res.list, function()
+					P.gacha()
+				end)
+			elseif res and res.needGems then
+				P.gemShop()
+			end
+		end
+		local bx = (BW - bw3 * 3 - 20) / 2
+		UI.btn(body, { text = "🎫 チケットで1回（のこり" .. tk .. "枚）", kind = "green", dis = tk < 1, ts = 13, size = UDim2.fromOffset(bw3, 48), pos = UDim2.new(0, bx, 1, -52) }, function()
+			pull(1, true)
+		end)
+		UI.btn(body, { text = "1回", kind = "sub", ts = 17, price = { "gem", GC.cost }, size = UDim2.fromOffset(bw3, 48), pos = UDim2.new(0, bx + bw3 + 10, 1, -52) }, function()
+			pull(1, false)
+		end)
+		local b10 = UI.btn(body, { text = "10回", kind = "gold", ts = 17, price = { "gem", GC.cost10 }, size = UDim2.fromOffset(bw3, 48), pos = UDim2.new(0, bx + (bw3 + 10) * 2, 1, -52) }, function()
+			pull(10, false)
+		end)
+		UI.badge(b10, "ミシック以上1体確定", UI.C.red)
 	end)
 end
 

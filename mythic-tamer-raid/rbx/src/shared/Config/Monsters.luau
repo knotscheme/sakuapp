@@ -115,4 +115,9 @@ return {
 	ur_stella = { n = "星詠みの白龍ステラ", el = "Light", r = "Ultra", sp = "dragon", atk = 116, no = 108, ur = 1 },
 	ur_noctis = { n = "冥府の九尾ノクティス", el = "Dark", r = "Ultra", sp = "wolf", atk = 110, no = 109, ur = 1 },
 	ur_abyss = { n = "深淵の魔狼アビスウルフ", el = "Dark", r = "Ultra", sp = "wolf", atk = 116, no = 110, ur = 1 },
+	xm_noel = { n = "聖夜竜ノエル", el = "Light", r = "Ultra", sp = "dragon", atk = 112, no = 111, xm = 1 },
+	xm_reindeer = { n = "オーロラトナカイ", el = "Water", r = "Mythic", sp = "wolf", atk = 92, no = 112, xm = 1 },
+	xm_mimic = { n = "ギフトミミック", el = "Dark", r = "Mythic", sp = "imp", atk = 92, no = 113, xm = 1 },
+	xm_candle = { n = "ホーリーキャンドル", el = "Fire", r = "Legendary", sp = "ghost", atk = 74, no = 114, xm = 1 },
+	xm_tree = { n = "ジングルツリー", el = "Grass", r = "Legendary", sp = "golem", atk = 74, no = 115, xm = 1 },
 }

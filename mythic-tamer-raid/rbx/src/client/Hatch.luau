@@ -220,4 +220,111 @@ function Hatch.show(rank: string, res)
 	end)
 end
 
+-- ガチャの演出：プレゼントが落ちてきて光り、弾けてモンスターが出る。10回はカードが順に並ぶ
+function Hatch.gacha(list, done: (() -> ())?)
+	local best = 0
+	for _, x in list do
+		local m = Monsters[x.id]
+		best = math.max(best, RTIER[m and m.r or "Common"] or 0)
+	end
+	local bg = UI.frame({ BackgroundColor3 = Color3.fromRGB(6, 5, 18), BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = hatchGui })
+	UI.tween(bg, 0.3, { BackgroundTransparency = 0.05 })
+	local stage = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(720, 400), Parent = bg })
+	local sk = Instance.new("UIScale")
+	sk.Scale = math.clamp(math.min(bg.AbsoluteSize.Y / 420, bg.AbsoluteSize.X / 740), 0.5, 2)
+	sk.Parent = stage
+	local function flash(t: number, col: Color3?)
+		local f = UI.frame({ BackgroundColor3 = col or Color3.new(1, 1, 1), BackgroundTransparency = 0, Size = UDim2.fromScale(1, 1), ZIndex = 15, Parent = bg })
+		UI.tween(f, t, { BackgroundTransparency = 1 })
+		task.delay(t + 0.05, function()
+			f:Destroy()
+		end)
+	end
+	-- プレゼントが落ちてくる
+	local gift = Sprite.new("Icon/gift")
+	gift.AnchorPoint = Vector2.new(0.5, 0.5)
+	gift.Size = UDim2.fromOffset(110, 110)
+	gift.Position = UDim2.fromOffset(360, -120)
+	gift.ZIndex = 4
+	gift.Parent = stage
+	local circ = Fx.sheetUI("hatch_circle", stage, 360, 262, 300, 2, true)
+	UI.tween(gift, 0.45, { Position = UDim2.fromOffset(360, 190) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	task.wait(0.45)
+	UI.tween(gift, 0.15, { Size = UDim2.fromOffset(130, 90) })
+	task.wait(0.15)
+	UI.tween(gift, 0.2, { Size = UDim2.fromOffset(110, 110) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+	circ.play(0, 6, 0.7)
+	-- ぶるぶる震えて光る
+	for i = 1, 10 do
+		gift.Rotation = (if i % 2 == 0 then -1 else 1) * (4 + i)
+		gift.ImageColor3 = Color3.new(1, 1, 1):Lerp(UI.RARITY[(({ [0] = "Rare", "Epic", "Legendary", "Mythic", "Ultra" })[best]) or "Rare"] or Color3.new(1, 1, 1), i / 14)
+		task.wait(0.06)
+	end
+	gift:Destroy()
+	circ.play(6, 8, 0.4, true)
+	flash(0.5, if best >= 4 then Color3.fromRGB(255, 216, 74) else nil)
+	Fx.sheetUI(if best >= 3 then "hatch_rainbow" else "hatch_burst", stage, 360, 180, if best >= 3 then 520 else 430, 6).play(0, 8, 0.85, true)
+	if best >= 4 then
+		Fx.sheetUI("hatch_burst", stage, 360, 180, 400, 6).play(0, 8, 0.7, true)
+	end
+	local function fin(y: number)
+		local ok = UI.button({ Text = "OK", Size = UDim2.fromOffset(170, 46), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(360, y), BackgroundColor3 = UI.C.green, ZIndex = 30, Parent = stage }, function()
+			bg:Destroy()
+			if done then
+				done()
+			end
+		end)
+		UI.pop(ok)
+	end
+	if #list == 1 then
+		local x = list[1]
+		local m = Monsters[x.id] or { n = x.id, r = "Common" }
+		local rar = m.r or "Common"
+		local aura = Fx.sheetUI("hatch_aura", stage, 360, 170, 360, 1)
+		aura.loop(if best >= 3 then 1.0 else 1.4)
+		local img = Sprite.new("Mon/" .. x.id, false, x.shiny)
+		img.AnchorPoint = Vector2.new(0.5, 0.5)
+		img.Position = UDim2.fromOffset(360, 170)
+		img.Size = UDim2.fromOffset(10, 10)
+		img.ZIndex = 5
+		img.Parent = stage
+		local _, w = Sprite.content("Mon/" .. x.id)
+		local sz = math.clamp((w or 64) * 1.9, 140, 230)
+		UI.tween(img, 0.5, { Size = UDim2.fromOffset(sz, sz) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+		task.wait(0.4)
+		local nm = UI.text({ Text = m.n, TextSize = 26, TextColor3 = UI.RARITY[rar] or Color3.new(1, 1, 1), Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 286), ZIndex = 8, Parent = stage })
+		UI.pop(nm)
+		UI.text({ Text = (RNAME[rar] or rar) .. (if x.shiny then "　✨色違い！" else "") .. (if x.new then "　NEW!" else ""), TextSize = 15, Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 318), ZIndex = 8, Parent = stage })
+		if STAMP[rar] then
+			local st = UI.text({ Text = STAMP[rar], TextSize = 40, TextColor3 = UI.RARITY[rar], Rotation = -12, Size = UDim2.fromOffset(300, 46), Position = UDim2.fromOffset(440, 10), ZIndex = 9, Parent = stage })
+			UI.pop(st)
+		end
+		task.wait(0.4)
+		fin(344)
+	else
+		-- 10回：5×2のカード
+		for i, x in list do
+			local m = Monsters[x.id] or { n = x.id, r = "Common" }
+			local rar = m.r or "Common"
+			local col, row = (i - 1) % 5, (i - 1) // 5
+			local cx, cy = 360 + (col - 2) * 136, 96 + row * 150
+			local c = UI.frame({ BackgroundColor3 = Color3.fromRGB(36, 28, 84), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(124, 138), Position = UDim2.fromOffset(cx, cy), ZIndex = 4, Parent = stage })
+			UI.corner(c, 10)
+			UI.stroke(c, UI.RARITY[rar] or UI.C.edge, if (RTIER[rar] or 0) >= 3 then 3 else 1.5, 0)
+			local im = Sprite.new("Mon/" .. x.id, false, x.shiny)
+			im.AnchorPoint = Vector2.new(0.5, 0.5)
+			im.Size = UDim2.fromOffset(76, 76)
+			im.Position = UDim2.new(0.5, 0, 0, 46)
+			im.ZIndex = 5
+			im.Parent = c
+			UI.text({ Text = m.n, TextSize = 11, Size = UDim2.new(1, -4, 0, 14), Position = UDim2.fromOffset(2, 90), ZIndex = 5, Parent = c })
+			UI.text({ Text = (RNAME[rar] or rar) .. (if x.new then " NEW" else ""), TextSize = 11, TextColor3 = UI.RARITY[rar] or UI.C.sub, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 110), ZIndex = 5, Parent = c })
+			UI.pop(c)
+			Fx.sheetUI(if (RTIER[rar] or 0) >= 3 then "hatch_rainbow" else "hatch_burst", stage, cx, cy, if (RTIER[rar] or 0) >= 3 then 220 else 150, 6).play(0, 8, 0.6, true)
+			task.wait(0.12)
+		end
+		fin(330)
+	end
+end
+
 return Hatch
