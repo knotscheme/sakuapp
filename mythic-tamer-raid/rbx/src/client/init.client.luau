@@ -25,7 +25,7 @@ UI.onClick = function()
 end
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local R = {}
-for _, n in { "Profile", "State", "Result", "Rooms", "Notice", "Move", "Focus", "Spell", "Item", "Switch", "ReturnTown", "Act", "Room", "Vote" } do
+for _, n in { "Profile", "State", "Result", "Rooms", "Notice", "Move", "Focus", "Spell", "Item", "Switch", "ReturnTown", "Act", "Room", "Vote", "Dash" } do
 	R[n] = Remotes:WaitForChild(n)
 end
 
@@ -630,6 +630,88 @@ do
 		UI.tween(holder, 0.25, { Position = UDim2.new(0, if shown then 10 else -CW_ + 6, 0, qy) })
 	end)
 end
+
+-- ダッシュボタン（右下・編成／餌の列の上）。まわりの点の輪がスタミナ。押している間だけダッシュ（PC は Shift）
+local dashOn, dashSt, dashRest = false, 1, 0
+local DASH = { drain = 1 / 4, regen = 1 / 3, wait = 1 }
+local dashBox = UI.frame({ Name = "Dash", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(76, 76), Position = UDim2.new(1, -14, 1, -84), Visible = false, Parent = root })
+local dashDots = {}
+for i = 1, 24 do
+	local ang = (i - 1) / 24 * math.pi * 2 - math.pi / 2
+	local d = UI.frame({ BackgroundColor3 = Color3.fromRGB(120, 230, 255), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(6, 6), Position = UDim2.new(0.5, math.cos(ang) * 35, 0.5, math.sin(ang) * 35), Parent = dashBox })
+	UI.corner(d, 3)
+	dashDots[i] = d
+end
+local dashBtn = Instance.new("TextButton")
+dashBtn.Text = "ダッシュ"
+dashBtn.Font = UI.FONT
+dashBtn.TextSize = 13
+dashBtn.TextColor3 = Color3.new(1, 1, 1)
+dashBtn.AutoButtonColor = false
+dashBtn.BackgroundColor3 = Color3.fromRGB(40, 120, 200)
+dashBtn.BackgroundTransparency = 0.15
+dashBtn.AnchorPoint = Vector2.new(0.5, 0.5)
+dashBtn.Position = UDim2.fromScale(0.5, 0.5)
+dashBtn.Size = UDim2.fromOffset(56, 56)
+dashBtn.Parent = dashBox
+UI.corner(dashBtn, 999)
+UI.stroke(dashBtn, Color3.fromRGB(6, 8, 18), 2.5, 0)
+local function setDash(on: boolean)
+	on = on and dashSt > 0.05
+	if on ~= dashOn then
+		dashOn = on
+		R.Dash:FireServer(on)
+		dashBtn.BackgroundColor3 = if on then Color3.fromRGB(90, 200, 255) else Color3.fromRGB(40, 120, 200)
+	end
+end
+local dashIn: InputObject? = nil
+dashBtn.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dashIn = input
+		setDash(true)
+	end
+end)
+UserInputService.InputEnded:Connect(function(input)
+	if (dashIn and input == dashIn) or (input.UserInputType == Enum.UserInputType.MouseButton1 and dashIn and dashIn.UserInputType == Enum.UserInputType.MouseButton1) then
+		dashIn = nil
+		setDash(false)
+	elseif input.KeyCode == Enum.KeyCode.LeftShift or input.KeyCode == Enum.KeyCode.RightShift then
+		setDash(false)
+	end
+end)
+UserInputService.InputBegan:Connect(function(input, gp)
+	if not gp and (input.KeyCode == Enum.KeyCode.LeftShift or input.KeyCode == Enum.KeyCode.RightShift) then
+		setDash(true)
+	end
+end)
+RunService.Heartbeat:Connect(function(dt)
+	local show = (townHud.Visible or battleHud.Visible) and #modalLayer:GetChildren() == 0
+	dashBox.Visible = show
+	if not show and dashOn then
+		dashIn = nil
+		setDash(false)
+	end
+	if dashOn then
+		dashSt = math.max(0, dashSt - DASH.drain * dt)
+		dashRest = 0
+		if dashSt <= 0 then
+			dashIn = nil
+			setDash(false)
+		end
+	else
+		dashRest += dt
+		if dashRest >= DASH.wait then
+			dashSt = math.min(1, dashSt + DASH.regen * dt)
+		end
+	end
+	local lit = math.ceil(dashSt * 24 - 0.001)
+	local col = if dashSt < 0.25 then Color3.fromRGB(255, 90, 90) else Color3.fromRGB(120, 230, 255)
+	for i, d in dashDots do
+		d.BackgroundColor3 = col
+		d.BackgroundTransparency = if i <= lit then 0 else 0.8
+	end
+	dashBtn.TextTransparency = if dashSt < 0.05 and not dashOn then 0.5 else 0
+end)
 
 -- バトル HUD
 -- 上のバー（WAVE・スキップ・街へ戻る）は画面のいちばん上の段（Roblox のボタンと同じ高さ）に置く

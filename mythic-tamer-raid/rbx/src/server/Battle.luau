@@ -15,6 +15,9 @@ local Daily = require(Shared.Config.Daily)
 local Battle = {}
 Battle.__index = Battle
 Battle.onFinish = function(_plr: Player, _res) end
+Battle.speedMul = function(_plr: Player): number
+	return 1
+end
 Battle.send = function(_plr: Player, _st) end
 Battle.onEnd = function(_b) end -- バトルが終わって全員が抜けたとき
 Battle.of = {} :: { [Player]: any }
@@ -766,7 +769,7 @@ function Battle:stepOne(dt: number)
 		local dx, dy = tx - a.x, ty - a.y
 		local d = hyp(dx, dy)
 		if d > 2 then
-			local s = math.min(d, 70 * dt)
+			local s = math.min(d, 70 * dt * Battle.speedMul(a.plr))
 			a.x += dx / d * s
 			a.y += dy / d * s
 		end
