@@ -594,7 +594,7 @@ do
 	end
 	-- 右：デイリークエストの札（3つ全部。押すとイベントのクエストを開く）。左のつまみで右に隠せる
 	local CW_, CH_ = 186, 118
-	local holder = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.fromOffset(CW_ + 22, CH_), Position = UDim2.new(0, 10, 0.5, 0), Parent = townHud })
+	local holder = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0), Size = UDim2.fromOffset(CW_ + 22, CH_), Position = UDim2.new(0, 10, 0, 6), Parent = townHud })
 	local qc = UI.button({ Text = "", AnchorPoint = Vector2.new(0, 0), Size = UDim2.fromOffset(CW_, CH_), Position = UDim2.new(0, 0, 0, 0), BackgroundColor3 = Color3.fromRGB(11, 15, 34), BackgroundTransparency = 0.12, Parent = holder }, function()
 		Panels.event("quest")
 	end)
@@ -615,7 +615,7 @@ do
 	tab = UI.button({ Text = "<", TextSize = 16, Size = UDim2.fromOffset(22, 52), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), BackgroundColor3 = Color3.fromRGB(38, 50, 92), Parent = holder }, function()
 		shown = not shown
 		tab.Text = if shown then "<" else ">"
-		UI.tween(holder, 0.25, { Position = UDim2.new(0, if shown then 10 else -CW_ + 6, 0.5, 0) })
+		UI.tween(holder, 0.25, { Position = UDim2.new(0, if shown then 10 else -CW_ + 6, 0, 6) })
 	end)
 end
 
