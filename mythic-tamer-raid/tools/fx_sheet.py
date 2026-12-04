@@ -22,6 +22,20 @@ cells = []
 # 列は、全部の段をまとめて見る（明るいコマが1つあっても切れないように）
 band = np.concatenate([dark[y0:y1] for y0, y1 in rows], axis=0)
 cols = runs(band.mean(axis=0), .3)
+# 白い区切り線があるシート：白い行・列で区切る（明るいコマで暗い行が途切れても大丈夫）
+def gaps(m, n):
+    out, s = [], None
+    for i in range(n + 1):
+        sep = i == n or m[i]
+        if not sep and s is None: s = i
+        if sep and s is not None:
+            if i - s > 60: out.append((s, i))
+            s = None
+    return out
+wh = im.min(axis=2) > 170
+r2 = gaps(wh.mean(axis=1) > .5, wh.shape[0]); c2 = gaps(wh.mean(axis=0) > .5, wh.shape[1])
+if len(rows) != 2 or len(cols) != 4:
+    if len(r2) == 2 and len(c2) == 4: rows, cols = r2, c2
 # 枠線が無いシート（全部黒）は、4列×2段に等分する
 if len(rows) != 2 or len(cols) != 4:
     H, W = dark.shape

@@ -1,9 +1,10 @@
--- 孵化の演出：3回タップで割れる → 光って生まれる。レア度で派手さが変わる
+-- 孵化の演出：3回タップするごとに足元の魔法陣ができていき、たまごが光をためる → 光になって弾ける → 光の中から生まれる。ひび割れは使わない（描きおこしの連番 hatch_*）。レア度で派手さが変わる
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Monsters = require(ReplicatedStorage:WaitForChild("Shared").Config.Monsters)
 local Sprite = require(script.Parent.Sprite)
 local UI = require(script.Parent.UI)
+local Fx = require(script.Parent.Fx)
 
 local Hatch = {}
 local RANK_TIER = { white = 0, silver = 0, gold = 1, red = 1, pink = 2, rainbow = 3 }
@@ -64,27 +65,37 @@ function Hatch.show(rank: string, res)
 	egg.Position = UDim2.fromScale(0.5, 0.45)
 	egg.ZIndex = 3
 	egg.Parent = stage
-	local hint = UI.text({ Text = "タップして割ろう！ 0/3", TextSize = 18, Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromScale(0, 0.78), Parent = stage })
+	local hint = UI.text({ Text = "タップして光をためよう！ 0/3", TextSize = 18, Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromScale(0, 0.78), Parent = stage })
 
-	local cracks = {}
-	local function addCrack(n: number)
-		-- ギザギザのひび（3本の線をつなぐ）
-		local y0 = 128 * (0.3 + n * 0.12)
-		local pts = {}
-		for i = 0, 5 do
-			table.insert(pts, Vector2.new(12 + i * 17.6, y0 + (if i % 2 == 0 then -6 else 6)))
-		end
-		for i = 1, #pts - 1 do
-			local a, b = pts[i], pts[i + 1]
-			local mid = (a + b) / 2
-			local d = b - a
-			local ln = UI.frame({ BackgroundColor3 = Color3.fromRGB(30, 20, 10), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(mid.X, mid.Y), Size = UDim2.fromOffset(d.Magnitude + 2, 3), Rotation = math.deg(math.atan2(d.Y, d.X)), ZIndex = 4, Parent = egg })
-			local g = UI.frame({ BackgroundColor3 = glow, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 0, 0, 1), ZIndex = 5, Parent = ln })
-			table.insert(cracks, ln)
-			table.insert(cracks, g)
-		end
+	-- 足元の魔法陣（たまごの下）と、後ろで回る光の輪
+	local circ = Fx.sheetUI("hatch_circle", stage, 200, 262, 270, 2, true)
+	local auraS = Fx.sheetUI("hatch_aura", stage, 200, 180, 330, 1)
+	auraS.keepAlpha = true
+	auraS.loop(1.4)
+	local auraOn = false
+	if eggTier >= 2 then
+		task.delay(0.5, function()
+			auraOn = true
+		end)
 	end
-
+	task.spawn(function()
+		-- 濃さはここで少しずつ変える
+		local a = 1
+		while auraS.l.Parent do
+			local want = if auraOn then 0.15 else 1
+			a += (want - a) * 0.08
+			auraS.l.ImageTransparency = a
+			task.wait()
+		end
+	end)
+	-- たまごが光をためる（白い光を重ねて、タップごとに強く）
+	local eggGlow = egg:Clone()
+	eggGlow.ImageColor3 = Color3.new(1, 1, 1)
+	eggGlow.ImageTransparency = 1
+	eggGlow.Size = UDim2.fromScale(1, 1)
+	eggGlow.Position = UDim2.fromScale(0.5, 0.5)
+	eggGlow.ZIndex = 4
+	eggGlow.Parent = egg
 	local taps = 0
 	local busy = false
 	local tapBtn = Instance.new("TextButton")
@@ -113,37 +124,34 @@ function Hatch.show(rank: string, res)
 
 	local function reveal()
 		hint.Visible = false
-		-- 割れる：大きくなって白く光る
-		UI.tween(egg, 0.25, { Size = UDim2.fromOffset(140, 160) }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
-		task.wait(0.25)
-		flash(1, 0.6 + tier * 0.15)
+		-- 魔法陣から光の柱 → たまごが光になって弾ける
+		circ.play(4, 6, 0.3)
+		UI.tween(egg, 0.3, { Size = UDim2.fromOffset(126, 144) }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+		UI.tween(eggGlow, 0.3, { ImageTransparency = 0, ImageColor3 = Color3.new(1, 1, 1) })
+		task.wait(0.3)
+		flash(0.8, 0.5 + tier * 0.12)
 		shakeStage(4 + tier * 3, 8 + tier * 4)
 		egg:Destroy()
-		-- 殻のかけら
-		for i = 1, 10 + tier * 4 do
-			local p = UI.frame({ BackgroundColor3 = glow, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromOffset(8, 8), Rotation = math.random(0, 90), ZIndex = 6, Parent = stage })
-			local ang = math.random() * math.pi * 2
-			local d = math.random(90, 170)
-			UI.tween(p, 0.7, { Position = UDim2.new(0.5, math.cos(ang) * d, 0.45, math.sin(ang) * d), BackgroundTransparency = 1, Rotation = math.random(180, 540) })
-			task.delay(0.75, function()
-				p:Destroy()
+		circ.play(6, 8, 0.5, true)
+		local big3 = tier >= 2 or rank == "rainbow"
+		Fx.sheetUI(if big3 then "hatch_rainbow" else "hatch_burst", stage, 200, 180, if big3 then 460 else 400, 6).play(0, 8, if big3 then 0.9 else 0.72, true)
+		if tier >= 3 then
+			Fx.sheetUI("hatch_burst", stage, 200, 180, 360, 6).play(0, 8, 0.7, true)
+		end
+		-- 後ろの光の輪（レア度が高いほど濃く・速く）
+		auraOn = true
+		auraS.l.Size = UDim2.fromOffset(330 + tier * 14, 330 + tier * 14)
+		if tier >= 3 then
+			auraS.loop(1.0)
+			task.spawn(function()
+				local h0 = 0
+				while auraS.l.Parent do
+					h0 = (h0 + 0.004) % 1
+					auraS.l.ImageColor3 = Color3.fromHSV(h0, 0.35, 1)
+					task.wait()
+				end
 			end)
 		end
-		-- 光の筋（レア度が高いほど多い）
-		local rays = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromOffset(10, 10), ZIndex = 2, Parent = stage })
-		local nr = 6 + tier * 3
-		for i = 1, nr do
-			local r = UI.frame({ BackgroundColor3 = if rar == "Ultra" then Color3.fromHSV(i / nr, 0.6, 1) else rcol, BackgroundTransparency = 0.55, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(520, 10 + tier * 3), Rotation = i * 180 / nr, ZIndex = 2, Parent = rays })
-			local gr = Instance.new("UIGradient")
-			gr.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 1) })
-			gr.Parent = r
-		end
-		task.spawn(function()
-			while rays.Parent do
-				rays.Rotation += 0.6 + tier * 0.3
-				task.wait()
-			end
-		end)
 		for _, r in rings do
 			r.BackgroundColor3 = rcol
 		end
@@ -190,8 +198,9 @@ function Hatch.show(rank: string, res)
 			return
 		end
 		taps += 1
-		hint.Text = "タップして割ろう！ " .. taps .. "/3"
-		addCrack(taps)
+		hint.Text = "タップして光をためよう！ " .. taps .. "/3"
+		circ.play(({ 0, 2, 3 })[taps], ({ 2, 3, 4 })[taps], 0.22)
+		UI.tween(eggGlow, 0.25, { ImageTransparency = 1 - taps * 0.2, ImageColor3 = rcol })
 		-- 揺れ
 		busy = true
 		task.spawn(function()

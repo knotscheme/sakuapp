@@ -2,6 +2,10 @@
 return {
 	buff = { n = 8, b = 0.955 },
 	charge = { n = 8, b = 0.902 },
+	hatch_aura = { n = 8, b = 0.964 },
+	hatch_burst = { n = 8, b = 1.0 },
+	hatch_circle = { n = 8, b = 0.812 },
+	hatch_rainbow = { n = 8, b = 0.938 },
 	hit_dark = { n = 8, b = 0.929 },
 	hit_fire = { n = 7, b = 0.884 },
 	hit_grass = { n = 8, b = 0.946 },

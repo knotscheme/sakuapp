@@ -943,4 +943,65 @@ function Fx.storm(el: string?, list, cx: number, cy: number, onHit: ((any) -> ()
 	end
 end
 
+-- 画面の UI の中に連番シートを置く（孵化の演出など）。frame(i)＝そのコマを出す、play(from, to, 秒, 消す?)、loop(秒)
+function Fx.sheetUI(name: string, parent: Instance, cx: number, cy: number, sz: number, z: number?, ground: boolean?)
+	local S = SHEETS[name]
+	local l = Instance.new("ImageLabel")
+	l.BackgroundTransparency = 1
+	l.ResampleMode = Enum.ResamplerMode.Pixelated
+	l.Size = UDim2.fromOffset(sz, sz)
+	l.AnchorPoint = Vector2.new(0.5, if ground and S then S.b else 0.5)
+	l.Position = UDim2.fromOffset(cx, cy)
+	l.ZIndex = z or 2
+	l.ImageTransparency = 1
+	l.Parent = parent
+	local o: any = { l = l, n = if S then S.n else 0, keepAlpha = false }
+	function o.frame(i: number)
+		local r = FXAT[name .. "_" .. i]
+		if r then
+			l.Image = "rbxassetid://" .. FXIDS[r[1]]
+			l.ImageRectOffset = Vector2.new(r[2], r[3])
+			l.ImageRectSize = Vector2.new(r[4], r[5])
+			if not o.keepAlpha then
+				l.ImageTransparency = 0
+			end
+		end
+	end
+	local token = 0
+	function o.play(from: number, to: number, dur: number, destroy: boolean?)
+		token += 1
+		local my = token
+		task.spawn(function()
+			local t0 = os.clock()
+			while l.Parent and my == token do
+				local p = (os.clock() - t0) / dur
+				if p >= 1 then
+					break
+				end
+				o.frame(math.min(to - 1, from + math.floor(p * (to - from))))
+				task.wait()
+			end
+			if my == token then
+				if destroy then
+					l:Destroy()
+				elseif l.Parent then
+					o.frame(to - 1)
+				end
+			end
+		end)
+	end
+	function o.loop(dur: number)
+		token += 1
+		local my = token
+		task.spawn(function()
+			local t0 = os.clock()
+			while l.Parent and my == token do
+				o.frame(math.floor(((os.clock() - t0) / dur % 1) * o.n))
+				task.wait()
+			end
+		end)
+	end
+	return o
+end
+
 return Fx
