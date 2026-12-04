@@ -8,6 +8,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Monsters = require(Shared.Config.Monsters)
+local Skills = require(Shared.Config.Skills)
 local G = require(Shared.Config.Game)
 local Dungeons = require(Shared.Config.Dungeons)
 local Bal = require(Shared.Config.Balance)
@@ -1051,9 +1052,10 @@ local function monAt(x: number, y: number)
 	return best
 end
 
-local function shot(x: number, y: number, eid: number, el: string?, big: number?)
+local function shot(x: number, y: number, eid: number, el: string?, big: any?)
 	local tgt = actors["e" .. eid]
-	local isBig = big == 1
+	local sec = if typeof(big) == "string" then big else nil -- シークレットの技（当たったら専用の演出）
+	local isBig = big == 1 or sec ~= nil
 	local holder, step, e = Fx.missile(x, y, el, isBig)
 	local tx, ty = x, y
 	if tgt then
@@ -1070,7 +1072,7 @@ local function shot(x: number, y: number, eid: number, el: string?, big: number?
 	-- 撃った瞬間の光（敵の方へ少し出したところ）
 	local ang = math.deg(math.atan2(ty - y, tx - x))
 	Fx.muzzle(x + math.cos(math.rad(ang)) * 8, y + math.sin(math.rad(ang)) * 8, e, ang, isBig)
-	table.insert(projectiles, { p = holder, step = step, sx = x, sy = y, tx = tx, ty = ty, eid = eid, t = 0, T = T, el = el, big = isBig })
+	table.insert(projectiles, { p = holder, step = step, sx = x, sy = y, tx = tx, ty = ty, eid = eid, t = 0, T = T, el = el, big = isBig, sec = sec })
 end
 
 -- その位置にいる敵（数字を頭の上に出すため）
@@ -1161,9 +1163,30 @@ local function applyFx(list)
 				if #list == 0 then
 					table.insert(list, { x = x, y = y, dh = 40 })
 				end
-				Fx.storm(el, list, cam.X, cam.Y, function()
-					shake(3, 0.1)
-				end)
+				local sec = mk and Skills[mk] and Skills[mk].sec
+				if sec then
+					-- シークレットの専用奥義
+					local al = {}
+					for _, ac in actors do
+						if ac.kind == "player" or ac.kind == "mon" then
+							table.insert(al, { x = ac.x, y = ac.y })
+						end
+					end
+					if sec == "lilith" then
+						flashScreen(Color3.fromRGB(220, 244, 255), 0.75, 2.2)
+					elseif sec == "nocturne" then
+						flashScreen(Color3.fromRGB(42, 10, 58), 0.6, 1.4)
+					else
+						flashScreen(Color3.fromRGB(255, 240, 192), 0.6, 1.2)
+					end
+					Fx.secUlt(sec, list, cam.X, cam.Y, x, y, al, function()
+						shake(4, 0.12)
+					end)
+				else
+					Fx.storm(el, list, cam.X, cam.Y, function()
+						shake(3, 0.1)
+					end)
+				end
 			end
 			if uid == myId and mk and Monsters[mk] then
 				local d = Fx.cutIn({ rar = Monsters[mk].r, el = el, tag = "奥義", sub = Monsters[mk].n, name = tostring(a), mon = mk, shiny = shiny })
@@ -1230,6 +1253,18 @@ local function applyFx(list)
 			burst(x, y - 10, Color3.fromRGB(180, 120, 255), if a == 1 then 90 else 22)
 		elseif kind == "shot" then
 			shot(x, y, a, b, c)
+		elseif kind == "frz" then
+			-- こおった敵：水色にして、こおりが解けたら戻す
+			local ea = actors["e" .. tostring(a)]
+			if ea and ea.img then
+				ea.img.ImageColor3 = Color3.fromRGB(150, 220, 255)
+				floatText(x, y - 50, "こおった！", Color3.fromRGB(190, 240, 255), 13, 18)
+				task.delay(tonumber(b) or 4, function()
+					if ea.img and ea.img.Parent then
+						ea.img.ImageColor3 = Color3.new(1, 1, 1)
+					end
+				end)
+			end
 		elseif kind == "eatk" then
 			local ea = actors["e" .. tostring(a)]
 			if ea then
@@ -1591,7 +1626,10 @@ RunService.RenderStepped:Connect(function(dt)
 			if tgt then
 				Fx.hit(pr.tx, pr.ty, pr.el, pr.big, math.deg(math.atan2(pr.ty - pr.sy, pr.tx - pr.sx)))
 				kick(tgt, "hit", pr.tx - pr.sx, pr.ty - pr.sy)
-				if pr.big then
+				if pr.sec then
+					Fx.secWaza(pr.sec, tgt.x, tgt.y)
+					shake(3, 0.14)
+				elseif pr.big then
 					Fx.sig(tgt.x, tgt.y, pr.el)
 					shake(2, 0.12)
 				end

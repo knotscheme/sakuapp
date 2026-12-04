@@ -943,6 +943,63 @@ function Fx.storm(el: string?, list, cx: number, cy: number, onHit: ((any) -> ()
 	end
 end
 
+-- シークレットの専用技・奥義（描きおこし sec_<名前>_waza / sec_<名前>_ult。無いあいだは属性の絵で代わりに出す）
+local SECFB = { lilith = { "hit_water", "ult_water", "Water" }, nocturne = { "hit_dark", "ult_dark", "Dark" }, phoenix = { "hit_fire", "ult_fire", "Fire" } }
+local function secSh(k: string, waza: boolean): string
+	local n = "sec_" .. k .. (if waza then "_waza" else "_ult")
+	if SHEETS[n] and FXAT[n .. "_0"] then
+		return n
+	end
+	local f = SECFB[k] or SECFB.lilith
+	return if waza then f[1] else f[2]
+end
+function Fx.secWaza(k: string, x: number, y: number)
+	local f = SECFB[k] or SECFB.lilith
+	if k == "nocturne" then
+		Fx.sheet(secSh(k, true), x, y + 8, 150, 0.56, { g = true })
+	else
+		Fx.sheet(secSh(k, true), x, y + 5, 120, 0.52, { g = true })
+		Fx.parts(x, y - 20, f[3], 8, 50, 24)
+	end
+end
+-- list：画面の敵（{x,y}）。cx,cy：画面の真ん中。mx,my：奥義を出したモンスター。allies：味方の位置（ヒイラギの光）
+function Fx.secUlt(k: string, list, cx: number, cy: number, mx: number, my: number, allies, onHit: ((any) -> ())?)
+	local function each(gap: number)
+		for i, en in list do
+			task.delay((i - 1) * gap, function()
+				Fx.secWaza(k, en.x, en.y)
+				if onHit then
+					onHit(en)
+				end
+			end)
+		end
+	end
+	if k == "lilith" then
+		-- 永遠の銀世界：画面の真ん中から氷が広がり、敵ごとに氷が砕ける
+		Fx.sheet(secSh(k, false), cx, cy + 60, 440, 1.2, { g = true, at = 0.55, cb = function()
+			each(0.05)
+		end })
+		for i = 0, 23 do
+			task.delay(i * 0.04, function()
+				Fx.parts(cx - 320 + math.random() * 640, cy - 180 + math.random() * 80, "Water", 3, 90, 60)
+			end)
+		end
+	elseif k == "nocturne" then
+		-- 真夜中の贈り物：巨大な黒い袋が口を開けて、敵ごとに爆発
+		Fx.sheet(secSh(k, false), cx, cy + 80, 520, 1.3, { g = true, at = 0.6, cb = function()
+			each(0.04)
+		end })
+	else
+		-- 聖夜の再誕：不死鳥が仲間の上に舞い上がり、炎の雨が敵に降る
+		Fx.sheet(secSh(k, false), mx, my + 10, 460, 1.3, { g = true, at = 0.5, cb = function()
+			each(0.06)
+		end })
+		for _, a in allies or {} do
+			Fx.sheet("buff", a.x, a.y + 6, 110, 0.76, { g = true, dl = 0.4 })
+		end
+	end
+end
+
 -- 画面の UI の中に連番シートを置く（孵化の演出など）。frame(i)＝そのコマを出す、play(from, to, 秒, 消す?)、loop(秒)
 function Fx.sheetUI(name: string, parent: Instance, cx: number, cy: number, sz: number, z: number?, ground: boolean?)
 	local S = SHEETS[name]

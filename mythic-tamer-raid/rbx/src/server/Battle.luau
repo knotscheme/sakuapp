@@ -77,6 +77,9 @@ function Battle.new(members, cfg)
 		fever = 0,
 		feverT = 0,
 		shieldT = 0,
+		invT = 0, -- 無敵（ヒイラギの奥義）
+		coinT = 0, -- コイン倍（ノクターンの奥義）
+		coinM = 1,
 		critT = 0,
 		coins = 0,
 		exp = 0,
@@ -316,6 +319,9 @@ function Battle:hit(src, e, base: number, o)
 	if PS.slow then
 		e.slowT = 3
 	end
+	if o.slow and not e.boss then
+		e.slowT = 2.5
+	end
 	if PS.stun and not e.boss and rng:NextNumber() < PS.stun then
 		e.stunT = 2
 		self:fx("txt", e.x, e.y - 40, "しびれ")
@@ -343,7 +349,11 @@ function Battle:kill(e)
 	for _, a in self.order do
 		Daily.fix(a.prof).k += 1
 	end
-	self.coins += if e.boss then 300 else 8
+	local cm = if self.coinT > 0 then self.coinM else 1
+	self.coins += (if e.boss then 300 else 8) * cm
+	if cm > 1 and not e.boss then
+		self:fx("txt", e.x, e.y - 50, "💰×" .. cm)
+	end
 	self.exp += if e.boss then 120 else 5
 	self:fx("kill", e.x, e.y, if e.boss then 1 else 0, e.ek)
 	local i = table.find(self.en, e)
@@ -372,7 +382,8 @@ end
 function Battle:shoot(m, e, o, delay: number?)
 	local d = hyp(e.x - m.x, e.y - m.y)
 	table.insert(self.shots, { t = (delay or 0) + d / 460, src = m, e = e, o = o })
-	self:fx("shot", m.x, m.y - 26, e.id, m.ek, if o.big or o.heavy or o.aoe then 1 else 0)
+	-- c：1＝大きい弾、0＝ふつう。シークレットの技は名前（"lilith" など）で、当たったときに専用の演出を出す
+	self:fx("shot", m.x, m.y - 26, e.id, m.ek, if o.sec then o.sec elseif o.big or o.heavy or o.aoe then 1 else 0)
 end
 
 function Battle:waza(m, e)
@@ -382,7 +393,7 @@ function Battle:waza(m, e)
 		return
 	end
 	self:fx("waza", m.x, m.y, W.n, m.ek)
-	local o = { fv = 1.5, m = W.m, big = true }
+	local o = { fv = 1.5, m = W.m, big = true, sec = SK.sec, slow = SK.sec == "lilith" or nil }
 	if W.t == "multi" then
 		local live = {}
 		for _, t in self.en do
@@ -401,9 +412,9 @@ function Battle:waza(m, e)
 			self:shoot(m, e, o, 0.22 + (i - 1) * 0.14)
 		end
 	elseif W.t == "single" then
-		self:shoot(m, e, { fv = 1.5, m = W.m, big = true, heavy = true }, 0.22)
+		self:shoot(m, e, { fv = 1.5, m = W.m, big = true, heavy = true, sec = SK.sec }, 0.22)
 	elseif W.t == "aoe" then
-		self:shoot(m, e, { fv = 1.5, m = W.m, big = true, aoe = W.r > 0 and W.r or W.k }, 0.22)
+		self:shoot(m, e, { fv = 1.5, m = W.m, big = true, aoe = W.r > 0 and W.r or W.k, sec = SK.sec }, 0.22)
 	elseif W.t == "line" then
 		local dx, dy = norm(e.x - m.x, e.y - m.y)
 		local n = 0
@@ -445,9 +456,36 @@ function Battle:ougi(m)
 				local dx, dy = norm(e.x - m.x, e.y - m.y)
 				e.x, e.y = clampPos(e.x + dx * 70, e.y + dy * 70)
 			end
+			if O.freeze then
+				-- スノウリリス：こおらせる（ボスはおそくするだけ）
+				if e.boss then
+					e.slowT = O.freeze
+				else
+					e.stunT = O.freeze + 1.2
+					self:fx("frz", e.x, e.y, e.id, O.freeze + 1.2)
+				end
+			end
 			table.insert(self.shots, { t = 0.2 + i * 0.045, src = m, e = e, o = { m = O.m, big = true, fv = 2 } })
 			i += 1
 		end
+	end
+	if O.revive then
+		-- ヒイラギ：倒れた仲間を復活
+		for _, a in self.order do
+			if a.hp <= 0 then
+				a.hp = a.mhp * 0.5
+				a.rev = 0
+				self:fx("txt", a.x, a.y - 70, "復活！")
+			end
+		end
+	end
+	if O.inv then
+		self.invT = O.inv
+		self:fx("txt", ow.x, ow.y - 90, "不死鳥の加護！" .. O.inv .. "秒間 無敵")
+	end
+	if O.coin then
+		self.coinT, self.coinM = 10, O.coin
+		self:fx("txt", ow.x, ow.y - 90, "真夜中ボーナス！コイン×" .. O.coin)
 	end
 	if O.heal then
 		for _, a in self.order do
@@ -652,6 +690,12 @@ function Battle:stepOne(dt: number)
 	if self.shieldT > 0 then
 		self.shieldT -= dt
 	end
+	if self.invT > 0 then
+		self.invT -= dt
+	end
+	if self.coinT > 0 then
+		self.coinT -= dt
+	end
 	if self.critT > 0 then
 		self.critT -= dt
 	end
@@ -855,6 +899,9 @@ function Battle:stepOne(dt: number)
 		end
 	end
 	local function hurt(a, dm)
+		if self.invT > 0 then
+			return
+		end
 		a.hp -= dm
 		self:fx("hurt", a.x, a.y, math.floor(dm))
 		if a.hp <= 0 then
