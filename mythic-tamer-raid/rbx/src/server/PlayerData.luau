@@ -40,6 +40,7 @@ local function default()
 		party = { 1, 2, 3 },
 		eggs = {},
 		dex = { slime_Grass = true, wolf_Fire = true, turtle_Water = true, griffin_Light = true },
+		dexGot = {}, -- 図鑑のダイヤを受け取ったモンスター
 		nextUid = 6,
 		lastSeen = 0,
 		daily = { n = 0, last = "" }, -- デイリー報酬（何日目まで受け取ったか・最後に受け取った日）

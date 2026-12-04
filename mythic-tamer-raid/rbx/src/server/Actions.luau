@@ -311,6 +311,25 @@ function H.daily(d)
 	return { ok = true, msg = r[2] .. " を受け取った！" }
 end
 
+-- 図鑑：登録したモンスターのダイヤを受け取る（id なしなら全部）
+function H.dex(d, id)
+	d.dexGot = d.dexGot or {}
+	local n, g = 0, 0
+	for k in d.dex do
+		local m = Monsters[k]
+		if m and not m.boss and not d.dexGot[k] and (id == nil or id == k) then
+			d.dexGot[k] = true
+			n += 1
+			g += Daily.dexGems(m)
+		end
+	end
+	if n == 0 then
+		return { err = "受け取れるダイヤがありません" }
+	end
+	d.gems += g
+	return { ok = true, msg = "図鑑ボーナス：ダイヤ" .. g .. " を受け取った！" }
+end
+
 -- イベント：デイリークエストの報酬
 function H.quest(d, k)
 	local q = Daily.fix(d)

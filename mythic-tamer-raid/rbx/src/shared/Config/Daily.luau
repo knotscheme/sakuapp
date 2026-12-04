@@ -5,10 +5,10 @@ local Daily = {}
 Daily.REWARDS = {
 	{ "coin", "500コイン", "coin", 500 },
 	{ "coin", "1,000コイン", "coin", 1000 },
-	{ "gem", "ダイヤ10", "gem", 10 },
+	{ "gem", "ダイヤ100", "gem", 100 },
 	{ "bait_good", "上質な餌×3", "bait", 3 },
 	{ "coin", "3,000コイン", "coin", 3000 },
-	{ "gem", "ダイヤ30", "gem", 30 },
+	{ "gem", "ダイヤ300", "gem", 300 },
 	{ "egg", "金のたまご", "egg", 1 },
 }
 
@@ -40,6 +40,24 @@ function Daily.canClaim(d): boolean
 end
 
 -- 受け取れるものの数（街のイベントボタンのバッジ）
+-- 図鑑：登録したモンスター1体ごとにダイヤ（レア度ほど多い。シークレットは150）
+Daily.DEX = { Common = 5, Rare = 10, Epic = 20, Legendary = 40, Mythic = 80, Ultra = 150 }
+function Daily.dexGems(m): number
+	return if m.sec then 150 else (Daily.DEX[m.r or "Common"] or 5)
+end
+-- 受け取れる図鑑ダイヤ（体数・合計）
+function Daily.dexReady(d, Monsters): (number, number)
+	local n, g = 0, 0
+	for id in d.dex or {} do
+		local m = Monsters[id]
+		if m and not m.boss and not (d.dexGot or {})[id] then
+			n += 1
+			g += Daily.dexGems(m)
+		end
+	end
+	return n, g
+end
+
 function Daily.count(d): number
 	local q = Daily.fix(d)
 	local n = if Daily.canClaim(d) then 1 else 0

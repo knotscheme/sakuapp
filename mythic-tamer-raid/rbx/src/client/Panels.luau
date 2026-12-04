@@ -1423,6 +1423,17 @@ function P.dex()
 		UI.text({ Text = "登録 <font color=\"#ffcf4a\">" .. got .. "</font> / " .. #ids, RichText = true, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(110, 16), Parent = L })
 		local _, fill = UI.bar(L, { Size = UDim2.new(1, -116, 0, 5), Position = UDim2.fromOffset(112, 6) }, UI.C.on)
 		fill.Size = UDim2.fromScale(got / math.max(1, #ids), 1)
+		-- 図鑑ボーナス：まとめて受け取る
+		local rn, rg = Daily.dexReady(d, Monsters)
+		if rn > 0 then
+			fill.Parent.Size = UDim2.new(1, -116 - 128, 0, 5)
+			UI.btn(L, { text = "ダイヤ" .. rg .. " 受け取る", kind = "gold", ts = 11, size = UDim2.fromOffset(124, 22), anchor = Vector2.new(1, 0), pos = UDim2.new(1, 0, 0, -3) }, function()
+				local res = ctx.act("dex")
+				if res and res.ok then
+					ctx.toast(res.msg)
+				end
+			end)
+		end
 		local tl = { { "all", "すべて" } }
 		for _, e in { "Fire", "Water", "Grass", "Light", "Dark" } do
 			table.insert(tl, { e, G.EL[e].n })
@@ -1436,7 +1447,8 @@ function P.dex()
 			local v = Monsters[k]
 			if dexTab == "all" or v.el == dexTab then
 				local has = d.dex[k]
-				UI.card(sf, { order = i, art = artSprite("Mon/" .. k, 42), artH = 42, dim = not has, name = string.format("No.%03d", v.no or 0), nameCol = UI.C.on, rc = if has then hex(G.RAR[v.r or "Common"].c) else UI.C.dim, on = dexSel == k }, function()
+				local rdy = has and not (d.dexGot or {})[k]
+				UI.card(sf, { order = i, art = artSprite("Mon/" .. k, 42), artH = 42, dim = not has, badge = if rdy then "◆" .. Daily.dexGems(v) else nil, bcol = Color3.fromRGB(40, 150, 230), name = string.format("No.%03d", v.no or 0), nameCol = UI.C.on, rc = if has then hex(G.RAR[v.r or "Common"].c) else UI.C.dim, on = dexSel == k }, function()
 					dexSel = k
 					P.refresh()
 				end)
@@ -1450,7 +1462,18 @@ function P.dex()
 		local has = d.dex[dexSel]
 		local rr = G.RAR[v.r or "Common"]
 		local el = G.EL[v.el]
+		local dg = Daily.dexGems(v)
+		local cta = {}
+		if has and not (d.dexGot or {})[dexSel] then
+			table.insert(cta, { text = "図鑑ボーナス ダイヤ" .. dg .. " を受け取る", kind = "gold", ts = 13, fn = function()
+				local res = ctx.act("dex", dexSel)
+				if res and res.ok then
+					ctx.toast(res.msg)
+				end
+			end })
+		end
 		local sfR, nx = detail(R, {
+			cta = cta,
 			hero = artSprite("Mon/" .. dexSel, 84, false, not has),
 			heroH = 92,
 			glow = if has then hex(el.c) else Color3.fromRGB(80, 80, 80),
@@ -1460,7 +1483,7 @@ function P.dex()
 		})
 		local M = Skills[dexSel]
 		if not has then
-			UI.text({ Text = "まだ出会っていないモンスターです。\nたまごから生まれると登録されます", TextSize = 11, TextColor3 = UI.C.mute, TextWrapped = true, Size = UDim2.new(1, 0, 0, 34), LayoutOrder = nx(), Parent = sfR })
+			UI.text({ Text = "まだ出会っていないモンスターです。\nたまごから生まれると登録されます（図鑑ボーナス ダイヤ" .. dg .. "）", TextSize = 11, TextColor3 = UI.C.mute, TextWrapped = true, Size = UDim2.new(1, 0, 0, 34), LayoutOrder = nx(), Parent = sfR })
 		elseif M then
 			local wz = string.format(WZT[M.wz.t] or "", M.wz.k or 0)
 			local blocks = {

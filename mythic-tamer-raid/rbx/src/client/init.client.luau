@@ -493,7 +493,7 @@ end)
 
 
 -- 左：ドック（バッグ・たまご・図鑑・イベント・クラス）／右下：編成・出撃・強化のバー／右：デイリークエストの札
-local eggBadge, evBadge
+local eggBadge, evBadge, dexBadge
 local qTitle, qRows
 do
 	local function badge(b)
@@ -567,6 +567,8 @@ do
 		end
 		if i == 2 then
 			eggBadge = badge(b)
+		elseif i == 3 then
+			dexBadge = badge(b)
 		elseif i == 4 then
 			evBadge = badge(b)
 		end
@@ -1044,6 +1046,10 @@ local function refreshProfile()
 	local ev = Daily.count(profile)
 	evBadge.Visible = ev > 0
 	evBadge.Text = tostring(ev)
+	-- 図鑑：ダイヤを受け取れる体数
+	local dn = Daily.dexReady(profile, Monsters)
+	dexBadge.Visible = dn > 0
+	dexBadge.Text = tostring(dn)
 	local q = profile.q
 	local done = 0
 	for i, x in Daily.QUESTS do
