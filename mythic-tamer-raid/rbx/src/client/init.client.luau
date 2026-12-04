@@ -822,6 +822,18 @@ local function openModal(title: string, wantW: number, wantH: number, onClose: (
 	walletBox = wb
 	walletDraw()
 	local body = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -24, 1, -54), Position = UDim2.fromOffset(12, 47), Parent = box })
+	-- 閉じるボタンの当たり判定を大きく（見た目より広い透明なボタンを上にかぶせる。スマホで押しやすく）
+	local xh = Instance.new("TextButton")
+	xh.Name = "CloseHit"
+	xh.Text = ""
+	xh.BackgroundTransparency = 1
+	xh.AnchorPoint = Vector2.new(1, 0)
+	xh.Size = UDim2.fromOffset(64, 50)
+	xh.Position = UDim2.new(1, 6, 0, -6)
+	xh.ZIndex = 30
+	xh.Parent = box
+	xh.Activated:Connect(UI.click)
+	xh.Activated:Connect(closeModal)
 	UI.pop(box)
 	return box, body, w - 24, h - 54
 end
