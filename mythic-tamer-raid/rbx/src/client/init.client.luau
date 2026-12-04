@@ -486,8 +486,8 @@ do
 		Panels.gemShop()
 	end)
 end
-local saveNote = UI.text({ Text = "", TextSize = 10, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(300, 12), Position = UDim2.new(1, -10, 0, 4), Parent = townHud })
-local roomBtn = UI.button({ Text = "🚪 ルームにいます", TextSize = 14, Visible = false, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(150, 30), Position = UDim2.new(1, -8, 0, 20), BackgroundColor3 = UI.C.red, Parent = townHud }, function()
+local saveNote = UI.text({ Text = "", TextSize = 10, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(300, 12), Position = UDim2.new(1, -10, 0, 64), Parent = townHud })
+local roomBtn = UI.button({ Text = "🚪 ルームにいます", TextSize = 14, Visible = false, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(150, 30), Position = UDim2.new(1, -8, 0, 78), BackgroundColor3 = UI.C.red, Parent = townHud }, function()
 	Panels.room()
 end)
 
@@ -512,9 +512,20 @@ do
 	}
 	-- ボタン：濃い紺の板（ほかの窓と同じ）に太い黒ぶち。上に色の帯、アイコンは大きめ、文字はふちどり
 	local BW_, BH_, GAP = 56, 50, 5
-	local col = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.fromOffset(BW_, #items * (BH_ + GAP) - GAP), Position = UDim2.new(0, 8, 0.5, 10), Parent = townHud })
+	-- 右上（コイン・ダイヤの下）に横一列。左はしのつまみで右へ隠せる
+	local RW = #items * (BW_ + GAP) - GAP
+	local menuBox = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(RW + 34, BH_ + 10), Position = UDim2.new(1, -2, 0, -4), ClipsDescendants = true, Parent = townHud })
+	local col = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(RW, BH_), Position = UDim2.fromOffset(26, 8), Parent = menuBox })
+	local menuShown = true
+	local mtab
+	mtab = UI.button({ Text = ">", TextSize = 16, Size = UDim2.fromOffset(22, BH_), Position = UDim2.fromOffset(0, 8), BackgroundColor3 = Color3.fromRGB(38, 50, 92), Parent = menuBox }, function()
+		menuShown = not menuShown
+		mtab.Text = if menuShown then ">" else "<"
+		UI.tween(col, 0.25, { Position = UDim2.fromOffset(if menuShown then 26 else RW + 40, 8) })
+		UI.tween(mtab, 0.25, { Position = UDim2.fromOffset(if menuShown then 0 else RW + 10, 8) })
+	end)
 	for i, it in items do
-		local b = UI.button({ Text = "", Size = UDim2.fromOffset(BW_, BH_), Position = UDim2.fromOffset(0, (i - 1) * (BH_ + GAP)), BackgroundColor3 = Color3.new(1, 1, 1), Parent = col }, it[4])
+		local b = UI.button({ Text = "", Size = UDim2.fromOffset(BW_, BH_), Position = UDim2.fromOffset((i - 1) * (BW_ + GAP), 0), BackgroundColor3 = Color3.new(1, 1, 1), Parent = col }, it[4])
 		local gacha = it[2] == "ガチャ"
 		if gacha then
 			UI.grad(b, Color3.fromRGB(70, 48, 150), Color3.fromRGB(30, 20, 80))
@@ -583,8 +594,8 @@ do
 	end
 	-- 右：デイリークエストの札（3つ全部。押すとイベントのクエストを開く）。左のつまみで右に隠せる
 	local CW_, CH_ = 186, 118
-	local holder = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Size = UDim2.fromOffset(CW_ + 22, CH_), Position = UDim2.new(1, -10, 0.46, 0), Parent = townHud })
-	local qc = UI.button({ Text = "", AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(CW_, CH_), Position = UDim2.new(1, 0, 0, 0), BackgroundColor3 = Color3.fromRGB(11, 15, 34), BackgroundTransparency = 0.12, Parent = holder }, function()
+	local holder = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.fromOffset(CW_ + 22, CH_), Position = UDim2.new(0, 10, 0.5, 0), Parent = townHud })
+	local qc = UI.button({ Text = "", AnchorPoint = Vector2.new(0, 0), Size = UDim2.fromOffset(CW_, CH_), Position = UDim2.new(0, 0, 0, 0), BackgroundColor3 = Color3.fromRGB(11, 15, 34), BackgroundTransparency = 0.12, Parent = holder }, function()
 		Panels.event("quest")
 	end)
 	UI.stroke(qc, Color3.fromRGB(6, 8, 15), 3, 0)
@@ -601,10 +612,10 @@ do
 	-- つまみ（押すと札が右にすべって隠れる／出てくる）
 	local shown = true
 	local tab
-	tab = UI.button({ Text = ">", TextSize = 16, Size = UDim2.fromOffset(22, 52), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 0, 0.5, 0), BackgroundColor3 = Color3.fromRGB(38, 50, 92), Parent = holder }, function()
+	tab = UI.button({ Text = "<", TextSize = 16, Size = UDim2.fromOffset(22, 52), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), BackgroundColor3 = Color3.fromRGB(38, 50, 92), Parent = holder }, function()
 		shown = not shown
-		tab.Text = if shown then ">" else "<"
-		UI.tween(holder, 0.25, { Position = UDim2.new(1, if shown then -10 else CW_ - 6, 0.46, 0) })
+		tab.Text = if shown then "<" else ">"
+		UI.tween(holder, 0.25, { Position = UDim2.new(0, if shown then 10 else -CW_ + 6, 0.5, 0) })
 	end)
 end
 
