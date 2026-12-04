@@ -658,8 +658,8 @@ function Battle:leave(plr: Player)
 end
 
 -- 途中で抜けた人（アプリを閉じた・通信切れ・サーバーの再起動）にも、そこまでの報酬をリザルトと同じ計算で渡す。
--- 「街へ戻る」を押したときは渡さない（leave だけ呼ぶ）
-function Battle:payout(plr: Player)
+-- 「街へ戻る」を押したときも渡す（quit＝true：リザルトに「途中で帰還」と出す）
+function Battle:payout(plr: Player, quit: boolean?)
 	local a = self.allies[plr]
 	if not a or a.paid or self.over then
 		return
@@ -672,6 +672,7 @@ function Battle:payout(plr: Player)
 	local C = G.CL[a.cls] or G.CL.BeastTamer
 	Battle.onFinish(plr, {
 		wipe = true,
+		quit = quit or nil,
 		wave = self.wave,
 		bosses = self.bossN - (if self.boss then 1 else 0),
 		time = self.t,

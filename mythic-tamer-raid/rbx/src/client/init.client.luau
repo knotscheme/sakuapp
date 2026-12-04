@@ -367,7 +367,7 @@ local function newActor(key: string, kind: string, opts)
 			end
 		end)
 	else
-		Sprite.apply(img, "Mon/" .. opts.k, false, opts.shiny)
+		Sprite.apply(img, "Mon/" .. opts.k, true, opts.shiny) -- 絵はもともと左向き。a.flip＝false（右向き）のときは反転して出す
 		dw, dh = monSize(opts.k)
 		-- 敵のボスは1.5倍で出して迫力を出す（試作と同じ）
 		if kind == "enemy" and Monsters[opts.k] and Monsters[opts.k].boss then
@@ -409,7 +409,7 @@ local function setFlip(a, flip: boolean)
 		if a.kind == "player" then
 			Sprite.applyAvatar(a.img, a.opts.av, flip, a.pose)
 		else
-			Sprite.apply(a.img, "Mon/" .. a.opts.k, flip, a.opts.shiny)
+			Sprite.apply(a.img, "Mon/" .. a.opts.k, not flip, a.opts.shiny)
 		end
 	end
 end
@@ -819,8 +819,8 @@ local waveText = UI.text({ Text = "", TextSize = 17, Size = UDim2.new(1, 0, 0, 2
 local fevLabel = UI.text({ Text = "協力フィーバー", TextSize = 10, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 12), Position = UDim2.fromOffset(0, 40), Parent = wavePanel })
 local _, fevFill = UI.bar(wavePanel, { Size = UDim2.new(1, -24, 0, 7), Position = UDim2.fromOffset(12, 53) }, UI.C.gold)
 UI.button({ Text = "街へ戻る", TextSize = 13, Size = UDim2.fromOffset(90, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 0), BackgroundColor3 = Color3.fromRGB(90, 96, 120), Parent = topBtns }, function()
-	confirmFn("バトルをやめて街へ戻りますか？", "途中で戻ると、ここまでのコイン・EXP・たまごは<b>受け取れません</b>。\n全員が倒れたときは、リザルトで受け取れます。", "街へ戻る", function()
-		R.ReturnTown:FireServer(nil)
+	confirmFn("バトルをやめて街へ戻りますか？", "ここまでのコイン・EXP・たまごを受け取って、リザルトを見てから街へ戻ります。", "街へ戻る", function()
+		R.ReturnTown:FireServer("quit")
 	end, { kind = "red" })
 end)
 -- WAVEスキップ：全員がチェックすると敵の出てくる速さだけが×2（タイマー・動きはそのまま）
@@ -1217,7 +1217,11 @@ end)
 R.Result.OnClientEvent:Connect(function(res)
 	Audio.sfx("fanfare")
 	myVote = false
-	showBanner("全滅…", "WAVE " .. tostring(res.wave) .. " まで到達", UI.C.red)
+	if res.quit then
+		showBanner("帰還！", "WAVE " .. tostring(res.wave) .. " まで到達", UI.C.gold)
+	else
+		showBanner("全滅…", "WAVE " .. tostring(res.wave) .. " まで到達", UI.C.red)
+	end
 	task.delay(1.2, function()
 		Panels.result(res)
 	end)

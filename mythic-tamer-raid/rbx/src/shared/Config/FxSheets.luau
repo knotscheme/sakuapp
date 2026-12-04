@@ -19,6 +19,8 @@ return {
 	sec_noel_waza = { n = 8, b = 0.946 },
 	sec_phoenix_ult = { n = 8, b = 0.929 },
 	sec_phoenix_waza = { n = 8, b = 0.839 },
+	secret_burst = { n = 8, b = 0.946 },
+	secret_omen = { n = 8, b = 0.929 },
 	slash = { n = 8, b = 0.938 },
 	ult_dark = { n = 8, b = 0.955 },
 	ult_fire = { n = 8, b = 0.848 },

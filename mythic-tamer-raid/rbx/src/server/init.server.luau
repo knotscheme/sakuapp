@@ -246,7 +246,16 @@ end)
 
 R.ReturnTown.OnServerEvent:Connect(function(plr, stay)
 	local b = Battle.of[plr]
-	if b then
+	if b and stay == "quit" then
+		-- バトル中の「街へ戻る」：ここまでの報酬を渡してリザルトを見せる（街へはリザルトのボタンで戻る）
+		local paid = b.allies[plr] ~= nil and not b.allies[plr].paid and not b.over
+		b:payout(plr, true)
+		b:leave(plr)
+		if paid then
+			return
+		end
+		stay = nil
+	elseif b then
 		b:leave(plr)
 	end
 	if stay ~= "room" then

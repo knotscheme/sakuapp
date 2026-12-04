@@ -275,10 +275,20 @@ function Hatch.gacha(list, done: (() -> ())?)
 		task.wait(0.06)
 	end
 	if sec then
-		-- シークレット：プレゼントが金色に光って「★ シークレット ★」
+		-- シークレット：画面が暗くなり、時計の魔法陣がプレゼントを包む →「★ シークレット ★」
+		local dim = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 0, Parent = bg })
+		UI.tween(dim, 0.4, { BackgroundTransparency = 0.35 })
 		gift.ImageColor3 = SECC
 		Audio.sfx("g_secret")
+		Fx.sheetUI("secret_omen", stage, 360, 190, 420, 3).play(0, 8, 1.7, true)
+		task.wait(1.0)
 		flash(0.25, SECC)
+		task.delay(1.2, function()
+			UI.tween(dim, 0.4, { BackgroundTransparency = 1 })
+			task.delay(0.45, function()
+				dim:Destroy()
+			end)
+		end)
 		local t = UI.text({ Text = "★ シークレット ★", TextSize = 46, TextColor3 = Color3.fromRGB(255, 246, 192), Size = UDim2.new(1, 0, 0, 56), Position = UDim2.fromOffset(0, 20), ZIndex = 20, Parent = stage })
 		local st = Instance.new("UIStroke")
 		st.Color = Color3.fromRGB(255, 138, 58)
@@ -296,13 +306,6 @@ function Hatch.gacha(list, done: (() -> ())?)
 	end
 	gift:Destroy()
 	circ.play(6, 8, 0.4, true)
-	if sec then
-		for i, p in { { 200, 110 }, { 520, 110 }, { 360, 300 } } do
-			task.delay(0.1 + i * 0.14, function()
-				Fx.sheetUI("hatch_rainbow", stage, p[1], p[2], 330, 6).play(0, 8, 0.8, true)
-			end)
-		end
-	end
 	Audio.sfx(if best >= 2 or sec then "g_burst_big" else "g_burst")
 	flash(0.5, if best >= 4 then Color3.fromRGB(255, 216, 74) else nil)
 	Fx.sheetUI(if best >= 3 then "hatch_rainbow" else "hatch_burst", stage, 360, 180, if best >= 3 then 520 else 430, 6).play(0, 8, 0.85, true)
@@ -322,6 +325,10 @@ function Hatch.gacha(list, done: (() -> ())?)
 		local x = list[1]
 		local m = Monsters[x.id] or { n = x.id, r = "Common" }
 		local rar = m.r or "Common"
+		if m.sec then
+			-- シークレット：モンスターの後ろで光がはじけて、リボンの輪が広がる
+			Fx.sheetUI("secret_burst", stage, 360, 170, 560, 4).play(0, 8, 1.8, true)
+		end
 		local aura = Fx.sheetUI("hatch_aura", stage, 360, 170, 360, 1)
 		aura.loop(if best >= 3 then 1.0 else 1.4)
 		local img = Sprite.new("Mon/" .. x.id, false, x.shiny)
@@ -368,7 +375,11 @@ function Hatch.gacha(list, done: (() -> ())?)
 			UI.pop(c)
 			local ct = RTIER[rar] or 0
 			Audio.sfx("g_card" .. (if m.sec then 4 else math.min(4, ct + 1)), 0)
-			Fx.sheetUI(if (RTIER[rar] or 0) >= 3 then "hatch_rainbow" else "hatch_burst", stage, cx, cy, if (RTIER[rar] or 0) >= 3 then 220 else 150, 6).play(0, 8, 0.6, true)
+			if m.sec then
+				Fx.sheetUI("secret_burst", stage, cx, cy, 300, 3).play(0, 8, 1.4, true)
+			else
+				Fx.sheetUI(if (RTIER[rar] or 0) >= 3 then "hatch_rainbow" else "hatch_burst", stage, cx, cy, if (RTIER[rar] or 0) >= 3 then 220 else 150, 6).play(0, 8, 0.6, true)
+			end
 			task.wait(if m.sec or ct >= 3 then 0.35 else 0.12)
 		end
 		task.wait(0.15)

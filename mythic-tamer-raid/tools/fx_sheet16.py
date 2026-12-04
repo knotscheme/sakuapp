@@ -1,5 +1,5 @@
 # 4段×4コマ（16コマ・白い区切り線・黒背景）のシートを、上2段＝<名前>_waza・下2段＝<名前>_ult の8コマずつに分ける
-# 使い方：python3 -I tools/fx_sheet16.py assets/fx/raw/fx_sec_noel.jpg → assets/fx/fx_sec_noel_waza.png・fx_sec_noel_ult.png（あとは fx_embed.py）
+# 使い方：python3 -I tools/fx_sheet16.py assets/fx/raw/fx_sec_noel.jpg [上の名前 下の名前] → assets/fx/fx_sec_noel_waza.png・fx_sec_noel_ult.png（あとは fx_embed.py）
 import sys, os
 import numpy as np
 from PIL import Image
@@ -16,7 +16,14 @@ def lines(m):
         else:
             out[-1].append(i)
     return [(g[0], g[-1]) for g in out]
-ys, xs = lines(wh.mean(axis=1)), lines(wh.mean(axis=0))
+def edges(ls, n):
+    # 外わくの線が無いシートは、画像のはしを線の代わりにする
+    if not ls or ls[0][0] > 10:
+        ls = [(-1, -1)] + ls
+    if ls[-1][1] < n - 11:
+        ls = ls + [(n, n)]
+    return ls
+ys, xs = edges(lines(wh.mean(axis=1)), wh.shape[0]), edges(lines(wh.mean(axis=0)), wh.shape[1])
 assert len(ys) == 5 and len(xs) == 5, (ys, xs)
 cells = [(xs[c][1] + 1, ys[r][1] + 1, xs[c + 1][0], ys[r + 1][0]) for r in range(4) for c in range(4)]
 fr = []
@@ -31,10 +38,11 @@ for x0, y0, x1, y1 in cells:
     a = a * np.clip((1.02 - r) / .25, 0, 1)
     fr.append(np.dstack([rgb, a * 255]).astype(np.uint8))
 S = max(max(f.shape[:2]) for f in fr)
-for part, sl in (('waza', fr[:8]), ('ult', fr[8:])):
+names = sys.argv[2:4] if len(sys.argv) >= 4 else [name + '_waza', name + '_ult']
+for part, sl in ((names[0], fr[:8]), (names[1], fr[8:])):
     out = Image.new('RGBA', (S * 8, S))
     for i, f in enumerate(sl):
         h, w = f.shape[:2]
         out.paste(Image.fromarray(f, 'RGBA'), (i * S + (S - w) // 2, (S - h) // 2))
-    out.save(f'assets/fx/{name}_{part}.png')
-    print('->', f'assets/fx/{name}_{part}.png', out.size)
+    out.save(f'assets/fx/{part}.png')
+    print('->', f'assets/fx/{part}.png', out.size)

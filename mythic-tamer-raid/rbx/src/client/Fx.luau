@@ -445,6 +445,16 @@ function Fx.cutIn(o)
 	local letters = {}
 	local lx = 360
 	local fs = if ultra then 62 else 54
+	-- 長い名前は画面からはみ出さないよう文字を小さくする
+	local units = 0
+	for _, cp in utf8.codes(name) do
+		units += if cp < 128 then 0.55 else 1
+	end
+	local avail = 940 - lx
+	local cnt = utf8.len(name) or 0
+	if units > 0 and units * fs + cnt * 2 > avail then
+		fs = math.max(26, math.floor((avail - cnt * 2) / units))
+	end
 	for _, cp in utf8.codes(name) do
 		local ch = utf8.char(cp)
 		local w = if cp < 128 then fs * 0.55 else fs
