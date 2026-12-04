@@ -7,10 +7,12 @@ return {
 	bgmVolume = 0.35,
 	sfxVolume = 0.6,
 	bgm = {
-		town = { 9047876673, 9045862826, 5798034500 }, -- 街：明るい冒険
+		-- 街（クリスマス期間）：「Jingle Bells (Epic Reimagining)」。もとにもどすときは下の townNormal の中身を town に
+		town = { 110576190791124, 9047876673, 9045862826, 5798034500 },
+		townNormal = { 9047876673, 9045862826, 5798034500 }, -- 街：明るい冒険（ふだん）
 		battle = { 1837222909, 1837222935, 1836102180, 1837301451 }, -- ダンジョン：APM「Heroic Battle」（勇ましいオーケストラ）。読めなければ次へ
 		boss = { 1837301451, 6395361059, 1837222935 }, -- ボス（WAVE 5）：APM「Epic Battle Simulator」
-		xmas = { 110576190791124, 79533409637944, 124107170090653, 1837222909 }, -- 聖夜の雪原：「Jingle Bells (Epic Reimagining)」→「Orchestral Christmas Epic」→「Christmas Battle Plan」
+		xmas = { 124107170090653, 107050079518088, 79533409637944, 1837222909 }, -- 聖夜の雪原：「Christmas Battle Plan (Epic Film Score)」→「Epic Christmas Lights Rising」→「Orchestral Christmas Epic」
 		xmasBoss = { 132752951295202, 76960828114989, 1837301451 }, -- 聖夜の雪原のボス：「Christmas Tyranny (Epic Film Score)」→「Carols of Lightning」
 	},
 	sfx = {
