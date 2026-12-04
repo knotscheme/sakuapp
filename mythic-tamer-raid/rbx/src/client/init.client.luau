@@ -120,6 +120,27 @@ local function clearChildren(f: Instance)
 	end
 end
 
+-- 拾えるもの（宝箱・プレゼント）の「キラン」：ときどき角で星が光る。絵が消えたら止まる
+local function addGlint(l: GuiObject)
+	local g = Sprite.new("Icon/glint")
+	g.AnchorPoint = Vector2.new(0.5, 0.5)
+	g.Size = UDim2.fromOffset(0, 0)
+	g.ZIndex = l.ZIndex + 1
+	g.Parent = l
+	task.spawn(function()
+		task.wait(math.random() * 1.5)
+		while g.Parent and l.Parent do
+			g.Position = UDim2.new(0.55 + math.random() * 0.3, 0, 0.1 + math.random() * 0.3, 0)
+			g.Rotation = 0
+			UI.tween(g, 0.18, { Size = UDim2.fromOffset(20, 20), Rotation = 45 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+			task.wait(0.2)
+			UI.tween(g, 0.28, { Size = UDim2.fromOffset(0, 0), Rotation = 90 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+			task.wait(1.2 + math.random() * 1.2)
+		end
+	end)
+	return g
+end
+
 local chestImgs = {}
 local giftImgs = {} -- クリスマスのプレゼント（[id] = 絵）
 local GATE = { id = "gate", n = "ダンジョン入口", r = { 560, 20, 160, 150 } }
@@ -482,27 +503,6 @@ local function floatText(x: number, y: number, txt: string, col: Color3, size: n
 	task.delay(0.9, function()
 		t:Destroy()
 	end)
-end
-
--- 拾えるもの（宝箱・プレゼント）の「キラン」：ときどき角で星が光る。絵が消えたら止まる
-local function addGlint(l: GuiObject)
-	local g = Sprite.new("Icon/glint")
-	g.AnchorPoint = Vector2.new(0.5, 0.5)
-	g.Size = UDim2.fromOffset(0, 0)
-	g.ZIndex = l.ZIndex + 1
-	g.Parent = l
-	task.spawn(function()
-		task.wait(math.random() * 1.5)
-		while g.Parent and l.Parent do
-			g.Position = UDim2.new(0.55 + math.random() * 0.3, 0, 0.1 + math.random() * 0.3, 0)
-			g.Rotation = 0
-			UI.tween(g, 0.18, { Size = UDim2.fromOffset(20, 20), Rotation = 45 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-			task.wait(0.2)
-			UI.tween(g, 0.28, { Size = UDim2.fromOffset(0, 0), Rotation = 90 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-			task.wait(1.2 + math.random() * 1.2)
-		end
-	end)
-	return g
 end
 
 local function burst(x: number, y: number, col: Color3, r: number, th: number?)
