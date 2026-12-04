@@ -927,7 +927,7 @@ function Fx.storm(el: string?, list, cx: number, cy: number, onHit: ((any) -> ()
 		end })
 	end
 	if e == "Dark" then
-		Fx.sheet("ult_dark", cx, cy, 440, 1.2, { at = 0.66, cb = function()
+		Fx.sheet("ult_dark", cx, cy, 340, 1.2, { at = 0.66, cb = function()
 			for i, en in list do
 				Fx.sheet("hit_dark", en.x, en.y - (en.dh or 40) * 0.4, 110, 0.48, { dl = (i - 1) * 0.03 })
 				if onHit then
@@ -977,6 +977,8 @@ function Fx.secWaza(k: string, x: number, y: number)
 	end
 end
 -- list：画面の敵（{x,y}）。cx,cy：画面の真ん中。mx,my：奥義を出したモンスター。allies：味方の位置（ヒイラギの光）
+-- 専用奥義の大きな絵：画面（縦380）に全部入るように、足もとを画面の下のほう（真ん中+UG）に置いて US の大きさで出す
+local UG, US = 125, 330
 function Fx.secUlt(k: string, list, cx: number, cy: number, mx: number, my: number, allies, onHit: ((any) -> ())?)
 	local function each(gap: number)
 		for i, en in list do
@@ -990,7 +992,7 @@ function Fx.secUlt(k: string, list, cx: number, cy: number, mx: number, my: numb
 	end
 	if k == "noel" then
 		-- ミッドナイト・ミラクル：夜空の星がリースになり、光の竜が巻きついて聖なる光がはじける。敵ごとに星が爆ぜ、味方は回復の光
-		Fx.sheet(secSh(k, false), cx, cy + 50, 460, 1.5, { g = true, at = 0.6, cb = function()
+		Fx.sheet(secSh(k, false), cx, cy + UG, US, 1.5, { g = true, at = 0.6, cb = function()
 			each(0.05)
 		end })
 		for _, a in allies or {} do
@@ -998,7 +1000,7 @@ function Fx.secUlt(k: string, list, cx: number, cy: number, mx: number, my: numb
 		end
 	elseif k == "lilith" then
 		-- 永遠の銀世界：雪の結晶→氷の魔法陣とオーロラ→氷の柱→氷の蓮が咲いて砕ける。敵ごとに氷の柱が立って砕ける
-		Fx.sheet(secSh(k, false), cx, cy + 60, 520, 1.8, { g = true, at = 0.62, cb = function()
+		Fx.sheet(secSh(k, false), cx, cy + UG, US + 10, 1.8, { g = true, at = 0.62, cb = function()
 			each(0.05)
 		end })
 		for i = 0, 23 do
@@ -1008,12 +1010,12 @@ function Fx.secUlt(k: string, list, cx: number, cy: number, mx: number, my: numb
 		end
 	elseif k == "nocturne" then
 		-- 真夜中の贈り物：巨大な黒い袋が口を開けて、敵ごとに爆発
-		Fx.sheet(secSh(k, false), cx, cy + 80, 520, 1.3, { g = true, at = 0.6, cb = function()
+		Fx.sheet(secSh(k, false), cx, cy + UG, US + 10, 1.3, { g = true, at = 0.6, cb = function()
 			each(0.04)
 		end })
 	else
 		-- 聖夜の再誕：不死鳥が仲間の上に舞い上がり、炎の雨が敵に降る
-		Fx.sheet(secSh(k, false), mx, my + 10, 460, 1.3, { g = true, at = 0.5, cb = function()
+		Fx.sheet(secSh(k, false), mx, cy + UG, US, 1.3, { g = true, at = 0.5, cb = function()
 			each(0.06)
 		end })
 		for _, a in allies or {} do

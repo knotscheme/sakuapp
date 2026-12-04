@@ -1499,15 +1499,15 @@ function secWaza(k,m,x,y){if(k==='noel'){fxSheet(secSh(k,1),x,y+6,130,560,{g:1})
 function secUlt(k,m,O,list,hitOne){const vx=cam[0],vy=cam[1],cx=vx+320,cy=vy+200,sh=secSh(k,0);
  if(k==='lilith'){// 永遠の銀世界：画面が凍りつき、敵が氷に閉じこめられて砕ける
   const t=document.createElement('div');t.className='frzv';fx.appendChild(t);t.animate([{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.8},{opacity:0}],{duration:2600}).onfinish=()=>t.remove();flash('#e8f8ff',300);
-  fxSheet(sh,cx,cy+60,520,1800,{g:1,at:.62,cb:()=>list.forEach((e,i)=>setTimeout(()=>{if(!B)return;hitOne(e);fxSheet(secSh(k,1),e.x,e.y+6,140,800,{g:1})},i*50))});
+  fxSheet(sh,cx,cy+135,350,1800,{g:1,at:.62,cb:()=>list.forEach((e,i)=>setTimeout(()=>{if(!B)return;hitOne(e);fxSheet(secSh(k,1),e.x,e.y+6,140,800,{g:1})},i*50))});
   for(let i=0;i<24;i++){const sx=vx+Math.random()*640;setTimeout(()=>B&&fxParts(sx,vy+20+Math.random()*80,'Water',3,90,60),i*40)}return}
  if(k==='nocturne'){// 真夜中の贈り物：巨大な黒い袋が口を開け、敵を吸い寄せて大爆発
-  flash('#2a0a3a',400);fxSheet(sh,cx,cy+80,520,1300,{g:1,at:.6,cb:()=>{shake(12,600);list.forEach((e,i)=>setTimeout(()=>{if(!B)return;hitOne(e);fxSheet(secSh(k,1),e.x,e.y+8,150,560,{g:1})},i*40))}});return}
+  flash('#2a0a3a',400);fxSheet(sh,cx,cy+135,350,1300,{g:1,at:.6,cb:()=>{shake(12,600);list.forEach((e,i)=>setTimeout(()=>{if(!B)return;hitOne(e);fxSheet(secSh(k,1),e.x,e.y+8,150,560,{g:1})},i*40))}});return}
  if(k==='noel'){// ミッドナイト・ミラクル：夜空の星がリースになり、光の竜が巻きついて聖なる光がはじける。敵ごとに星が爆ぜ、味方は回復
-  flash('#fff4d0',300);fxSheet(sh,cx,cy+50,460,1500,{g:1,at:.6,cb:()=>{shake(8,400);list.forEach((e,i)=>setTimeout(()=>{if(!B)return;hitOne(e);fxSheet(secSh(k,1),e.x,e.y+6,130,560,{g:1})},i*50))}});
+  flash('#fff4d0',300);fxSheet(sh,cx,cy+135,340,1500,{g:1,at:.6,cb:()=>{shake(8,400);list.forEach((e,i)=>setTimeout(()=>{if(!B)return;hitOne(e);fxSheet(secSh(k,1),e.x,e.y+6,130,560,{g:1})},i*50))}});
   B.allies.forEach(a=>fxSheet('buff',a.x,a.y+6,110,760,{g:1,dl:900}));return}
  // 聖夜の再誕：不死鳥が仲間の上に舞い上がり、炎の雨が敵に降る
- flash('#fff0c0',300);fxSheet(sh,m.x,m.y+10,460,1300,{g:1,at:.5,cb:()=>list.forEach((e,i)=>setTimeout(()=>{if(!B)return;hitOne(e);fxSheet(secSh(k,1),e.x,e.y+4,130,500,{g:1})},i*60))});
+ flash('#fff0c0',300);fxSheet(sh,m.x,cy+135,340,1300,{g:1,at:.5,cb:()=>list.forEach((e,i)=>setTimeout(()=>{if(!B)return;hitOne(e);fxSheet(secSh(k,1),e.x,e.y+4,130,500,{g:1})},i*60))});
  B.allies.forEach(a=>fxSheet('buff',a.x,a.y+6,110,760,{g:1,dl:400}))}
 
 // ===== 奥義：属性ごとの大技（画面の敵 list に順に当てる。hitOne(e) を当たる瞬間に呼ぶ） =====
@@ -1524,7 +1524,7 @@ function fxStorm(el,m,list,hitOne){const C=FXC[el]||FXC.Light,vx=cam[0],vy=cam[1
  if(el==='Light'){// 天の光柱：空から光が落ちて、光のドームが広がる
   list.forEach((e,i)=>one('ult_light',e,i,65,170,900,.25));flash(C[0],120);return}
  if(el==='Dark'){// 闇のうず：画面の真ん中に巨大なうず → はじけて全員に闇の爆発
-  fxSheet('ult_dark',vx+320,vy+230,440,1200,{at:.66,cb:()=>{flash(C[2],160);shake(8,300);list.forEach((e,i)=>setTimeout(()=>{if(!B)return;fxSheet('hit_dark',e.x,e.y-e.sz*.4,110,480);hitOne(e)},i*30))}});return}
+  fxSheet('ult_dark',vx+320,vy+210,350,1200,{at:.66,cb:()=>{flash(C[2],160);shake(8,300);list.forEach((e,i)=>setTimeout(()=>{if(!B)return;fxSheet('hit_dark',e.x,e.y-e.sz*.4,110,480);hitOne(e)},i*30))}});return}
  list.forEach((e,i)=>setTimeout(()=>hitOne(e),200+i*45))}
 
 // ===== 上級モンスターの奥義：巨大な姿が戦場に現れて、型ごとの大きな動きをする =====
