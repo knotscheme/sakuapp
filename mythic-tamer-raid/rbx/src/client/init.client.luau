@@ -609,14 +609,36 @@ do
 end
 
 -- バトル HUD
-local wavePanel = UI.frame({ AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(280, 64), Position = UDim2.new(0.5, 0, 0, 6), BackgroundTransparency = 0.2, Parent = battleHud })
+-- 上のバー（WAVE・スキップ・街へ戻る）は画面のいちばん上の段（Roblox のボタンと同じ高さ）に置く
+local battleTop = Instance.new("ScreenGui")
+battleTop.Name = "BattleTop"
+battleTop.ResetOnSpawn = false
+battleTop.ScreenInsets = Enum.ScreenInsets.TopbarSafeInsets
+battleTop.DisplayOrder = 6
+battleTop.Enabled = false
+battleTop.Parent = pgui
+local wavePanel = UI.frame({ AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(280, 64), Position = UDim2.new(0.5, 0, 0, 2), BackgroundTransparency = 0.2, Parent = battleTop })
+local topBtns = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(268, 34), Position = UDim2.new(1, -4, 0, 2), Parent = battleTop })
+do
+	local s1, s2 = Instance.new("UIScale"), Instance.new("UIScale")
+	s1.Parent = wavePanel
+	s2.Parent = topBtns
+	local function sync()
+		s1.Scale = uiScale.Scale
+		s2.Scale = uiScale.Scale
+		battleTop.Enabled = battleHud.Visible
+	end
+	uiScale:GetPropertyChangedSignal("Scale"):Connect(sync)
+	battleHud:GetPropertyChangedSignal("Visible"):Connect(sync)
+	sync()
+end
 UI.corner(wavePanel, 8)
 UI.stroke(wavePanel, Color3.fromRGB(6, 8, 18), 3, 0.1)
 local dunText = UI.text({ Text = "", TextSize = 11, TextColor3 = UI.C.sub, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 3), Parent = wavePanel })
 local waveText = UI.text({ Text = "", TextSize = 17, Size = UDim2.new(1, 0, 0, 22), Position = UDim2.fromOffset(0, 17), Parent = wavePanel })
 local fevLabel = UI.text({ Text = "協力フィーバー", TextSize = 10, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 12), Position = UDim2.fromOffset(0, 40), Parent = wavePanel })
 local _, fevFill = UI.bar(wavePanel, { Size = UDim2.new(1, -24, 0, 7), Position = UDim2.fromOffset(12, 53) }, UI.C.gold)
-UI.button({ Text = "街へ戻る", TextSize = 13, Size = UDim2.fromOffset(90, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 6), BackgroundColor3 = Color3.fromRGB(90, 96, 120), Parent = battleHud }, function()
+UI.button({ Text = "街へ戻る", TextSize = 13, Size = UDim2.fromOffset(90, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 0), BackgroundColor3 = Color3.fromRGB(90, 96, 120), Parent = topBtns }, function()
 	confirmFn("バトルをやめて街へ戻りますか？", "途中で戻ると、ここまでのコイン・EXP・たまごは<b>受け取れません</b>。\n全員が倒れたときは、リザルトで受け取れます。", "街へ戻る", function()
 		R.ReturnTown:FireServer(nil)
 	end, { kind = "red" })
@@ -624,7 +646,7 @@ end)
 -- WAVEスキップ：全員がチェックすると敵の出てくる速さだけが×2（タイマー・動きはそのまま）
 local myVote = false
 local voteBtn
-voteBtn = UI.button({ Text = "□ WAVEスキップ", TextSize = 13, Size = UDim2.fromOffset(170, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -104, 0, 6), BackgroundColor3 = Color3.fromRGB(40, 52, 96), Parent = battleHud }, function()
+voteBtn = UI.button({ Text = "□ WAVEスキップ", TextSize = 13, Size = UDim2.fromOffset(170, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -98, 0, 0), BackgroundColor3 = Color3.fromRGB(40, 52, 96), Parent = topBtns }, function()
 	myVote = not myVote
 	R.Vote:FireServer(myVote)
 end)
