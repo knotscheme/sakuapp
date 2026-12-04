@@ -875,7 +875,7 @@ S.party=S.mons.slice(0,3).map(m=>m.uid);S.daily={n:0,last:''};S.q=null;
 const expNext=l=>Math.floor(50*l**1.6);
 const pHp=()=>300+40*(S.lv-1);
 const bookOf=(bk,id)=>{const b=BOOKS[bk]||BOOKS.novice;return{atk:1+(b.atk||0)+(b.el&&MON[id].el===b.el?b.ea:0),spd:1+(b.spd||0),crit:b.crit||0,wz:b.wz||5}};
-const mAtk=(m,cls,bk=S.weapon,own=1)=>Math.round(MON[m.id].atk*RAR[MON[m.id].r].m*(1+.08*(m.lv-1))*(1+.15*(m.rank-1))*(CL[cls].mA||1)*bookOf(bk,m.id).atk*(own?1+.03*(S.up.atk-1):1));
+const mAtk=(m,cls,bk=S.weapon,own=1)=>Math.round(MON[m.id].atk*RAR[MON[m.id].r].m*(1+.08*(m.lv-1))*1.25**(m.rank-1)*(CL[cls].mA||1)*bookOf(bk,m.id).atk*(own?1+.03*(S.up.atk-1):1));
 const elemM=(a,d,cls)=>BEAT[a]===d?(CL[cls].adv||1.5):BEAT[d]===a?(CL[cls].noWeak?1:.75):1;
 const fmt=n=>Math.round(n).toLocaleString('ja-JP');
 

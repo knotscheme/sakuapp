@@ -100,7 +100,7 @@ function F.mAtk(m, cls: string, bk: string?, upAtk: number?): number
 	end
 	local r = G.RAR[v.r or "Common"]
 	local C = G.CL[cls] or G.CL.BeastTamer
-	return math.floor(v.atk * r.m * (1 + 0.08 * ((m.lv or 1) - 1)) * (1 + 0.15 * ((m.rank or 1) - 1)) * (C.mA or 1) * F.bookOf(bk, m.id).atk * (1 + 0.03 * ((upAtk or 1) - 1)) + 0.5)
+	return math.floor(v.atk * r.m * (1 + 0.08 * ((m.lv or 1) - 1)) * 1.25 ^ ((m.rank or 1) - 1) * (C.mA or 1) * F.bookOf(bk, m.id).atk * (1 + 0.03 * ((upAtk or 1) - 1)) + 0.5)
 end
 
 -- マップに出る1体目の攻撃力（控えの攻撃力の20%を足す）
