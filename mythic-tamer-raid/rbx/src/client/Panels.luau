@@ -267,7 +267,7 @@ local UPG = {
 	{ "atk", "モンスター強化", "sword", "連れているモンスター全員の攻撃力が上がる", function(l) return "攻撃 +" .. 3 * (l - 1) .. "%" end, function(l) return "+" .. 3 * l .. "%" end, function(l) return math.floor(200 * l ^ 1.5 + 0.5) end, 10, 1, 1 },
 	{ "idle", "放置効率", "swirl", "街にいない間にたまるコインが増える", function(l) return "上限 " .. 1 + l .. "時間・+" .. 10 * (l - 1) .. "%" end, function(l) return 2 + l .. "時間・+" .. 10 * l .. "%" end, function(l) return math.floor(300 * l ^ 1.6 + 0.5) end, 10, 1, 1 },
 	{ "slot", "モンスター編成枠", "paw", "一緒に連れていけるモンスターの数", function(l) return l .. "枠" end, function(l) return l + 1 .. "枠" end, function(l) return if l == 3 then 1000 else 3000 end, 5, 3, 1 },
-	{ "box", "モンスターBOX", "bag", "持っておけるモンスターの数", function(l) return l .. "体" end, function(l) return l + 10 .. "体" end, function(l) return 200 + (l - 30) * 20 end, 150, 30, 10 },
+	{ "box", "モンスターBOX", "bag", "持っておけるモンスターの数。ダイヤ100で50体ふやせる（最大1000体）", function(l) return l .. "体" end, function(l) return math.min(1000, l + 50) .. "体" end, function(_l) return 100 end, 1000, 30, 50 },
 }
 local upSel = "atk"
 function P.upgrade()
@@ -333,7 +333,17 @@ function P.upgrade()
 			local pip = UI.frame({ BackgroundColor3 = if jj <= lit then UI.C.green else UI.C.well, BackgroundTransparency = if jj <= lit then 0 else 0.2, Size = UDim2.fromOffset(pw, 8), Position = UDim2.fromOffset((jj - 1) * (pw + 4), 0), Parent = pips })
 			UI.corner(pip, 3)
 		end
-		UI.btn(R, { text = if done then "最大レベル" else "強化する", kind = "green", ts = 17, price = if done then nil else { "coin", c }, dis = done or d.coins < c, size = UDim2.new(1, 0, 0, 46), anchor = Vector2.new(0, 1), pos = UDim2.new(0, 0, 1, 0) }, function()
+		local gemCost = k == "box"
+		UI.btn(R, { text = if done then "最大レベル" elseif gemCost then "拡張する" else "強化する", kind = "green", ts = 17, price = if done then nil else { if gemCost then "gem" else "coin", c }, dis = done or (if gemCost then d.gems < c else d.coins < c), size = UDim2.new(1, 0, 0, 46), anchor = Vector2.new(0, 1), pos = UDim2.new(0, 0, 1, 0) }, function()
+			if gemCost then
+				ctx.confirm("モンスターBOXを拡張しますか？", now(lv) .. " → " .. nxt(lv), "拡張する", function()
+					local res = ctx.act("upgrade", k)
+					if res and res.ok then
+						ctx.toast("モンスターBOXを" .. nxt(lv) .. "にふやした！")
+					end
+				end, { price = { "gem", c } })
+				return
+			end
 			local res = ctx.act("upgrade", k)
 			if res and res.ok then
 				ctx.toast(n .. "を強化した！")

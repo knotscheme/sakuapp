@@ -36,7 +36,7 @@ local UPG = {
 	atk = { cost = function(l) return math.floor(200 * l ^ 1.5 + 0.5) end, max = 10 },
 	idle = { cost = function(l) return math.floor(300 * l ^ 1.6 + 0.5) end, max = 10 },
 	slot = { cost = function(l) return if l == 3 then 1000 else 3000 end, max = 5 },
-	box = { cost = function(l) return 200 + (l - 30) * 20 end, max = 150 },
+	box = { cost = function(_l) return 100 end, max = 1000, gems = true }, -- ダイヤ100で+50体（最大1000体）
 }
 A.UPG = UPG
 
@@ -78,10 +78,16 @@ function H.upgrade(d, k)
 	if lv >= u.max then
 		return { err = "最大です" }
 	end
-	if not pay(d, u.cost(lv)) then
+	if u.gems then
+		local c = u.cost(lv)
+		if d.gems < c then
+			return { err = "ダイヤが足りません", needGems = true }
+		end
+		d.gems -= c
+	elseif not pay(d, u.cost(lv)) then
 		return { err = "コインが足りません" }
 	end
-	d.up[k] = if k == "box" then lv + 10 else lv + 1
+	d.up[k] = if k == "box" then math.min(u.max, lv + 50) else lv + 1
 	return { ok = true }
 end
 

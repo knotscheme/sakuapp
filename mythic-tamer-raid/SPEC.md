@@ -1069,3 +1069,4 @@ isolated on solid flat magenta background #FF00FF, no ground shadow, no text
 - **絵の出し方（Roblox）**：アトラスの絵は普通の ImageLabel（rbxassetid＋ImageRectOffset/Size）で貼る。左右反転は ImageRectSize の幅をマイナスに。EditableImage は色違いとコードに埋めた絵だけ（スマホ・公開版で使えなくても絵が消えない）。主人公はPCでは合成、スマホではパーツの ImageLabel を重ねる。
 - 街のコイン・ダイヤ、バトルの WAVE 札・WAVEスキップ・街へ戻るは画面いちばん上の段（TopbarSafeInsets の ScreenGui、Roblox のボタンと同じ段）。街の左のドックは 56×50（アイコン28）、デイリークエストの札は 186×118（スマホで縦に収まる大きさ）。
 - ミッドナイトガチャの「出るモンスター」の行を押すと、カードが開く。左は小さなステージ（モンスター＋的のスライム3体）で「技を見る」「奥義を見る」を押すと実際のエフェクト（hit_属性／ult_属性、シークレットは専用シート）を再生。右にスキル・技・奥義の説明。シークレットは当てるまで ？？？ で再生不可。
+- **モンスターBOXの拡張（Roblox）**：アップグレードの「モンスターBOX」はダイヤ100で+50体、最大1000体（はじめ30体）。確認の窓を出してから払う。
