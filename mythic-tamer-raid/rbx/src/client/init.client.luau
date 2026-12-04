@@ -1558,6 +1558,51 @@ OPENERS = {
 	end,
 }
 
+-- タップした先に店員・敵などがあれば、それを押したことにする（歩かない）
+local function target(p: Vector2): boolean
+	local w = toWorld(p)
+	if scene == "town" then
+		for _, h in townHits do
+			if inRect(w, h.r) then
+				h.fn()
+				return true
+			end
+		end
+		if inRect(w, GATE.r) then
+			OPENERS.gate()
+			return true
+		end
+	elseif scene == "battle" and lastState then
+		local best, bd = nil, 48
+		for _, e in lastState.en do
+			local a = actors["e" .. e.id]
+			local cy = e.y - (if a then a.dh * 0.45 else 18)
+			local d = (Vector2.new(e.x, cy) - w).Magnitude
+			if d < bd then
+				best, bd = e, d
+			end
+		end
+		if best then
+			R.Focus:FireServer(best.id)
+			burst(best.x, best.y - 14, UI.C.gold, 26)
+			floatText(best.x, best.y - 60, "ねらえ！", UI.C.gold, 13, 14)
+			return true
+		end
+	end
+	return false
+end
+
+-- 画面の左側をさわると、その場所に半透明のスティックが出る（さわっている間だけ）
+local joy = UI.frame({ Name = "Joystick", BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.78, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(120, 120), Visible = false, ZIndex = 60, Parent = view })
+UI.corner(joy, 999)
+UI.stroke(joy, Color3.new(1, 1, 1), 2, 0.5)
+local knob = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.35, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(50, 50), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 61, Parent = joy })
+UI.corner(knob, 999)
+local joyIn: InputObject? = nil
+local joyO = Vector2.zero
+local joyV = Vector2.zero
+local JR = 50
+
 local function press(p: Vector2): boolean
 	local w = toWorld(p)
 	if scene == "town" then
@@ -1567,13 +1612,10 @@ local function press(p: Vector2): boolean
 				return false
 			end
 		end
-		local facs = table.clone(G.FAC)
-		table.insert(facs, GATE)
-		for _, f in facs do
-			if inRect(w, f.r) then
-				OPENERS[f.id]()
-				return false
-			end
+		-- 家（建物）はタップしても開かない。開くのは店員・看板の上のアイコン・ダンジョンの門だけ
+		if inRect(w, GATE.r) then
+			OPENERS.gate()
+			return false
 		end
 	elseif scene == "battle" and lastState then
 		local best, bd = nil, 48
@@ -1599,6 +1641,18 @@ local function press(p: Vector2): boolean
 end
 
 hit.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.Touch and not joyIn and (scene == "town" or scene == "battle") then
+		local p = Vector2.new(input.Position.X, input.Position.Y)
+		if p.X < view.AbsoluteSize.X * 0.45 and not target(p) then
+			joyIn = input
+			joyO = p
+			joyV = Vector2.zero
+			joy.Position = UDim2.fromOffset(p.X - view.AbsolutePosition.X, p.Y - view.AbsolutePosition.Y)
+			knob.Position = UDim2.fromScale(0.5, 0.5)
+			joy.Visible = true
+			return
+		end
+	end
 	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 		pointer = Vector2.new(input.Position.X, input.Position.Y)
 		if press(pointer) then
@@ -1607,11 +1661,31 @@ hit.InputBegan:Connect(function(input)
 	end
 end)
 UserInputService.InputChanged:Connect(function(input)
+	if joyIn and input == joyIn then
+		local d = Vector2.new(input.Position.X, input.Position.Y) - joyO
+		if d.Magnitude > JR then
+			d = d.Unit * JR
+		end
+		joyV = d / JR
+		knob.Position = UDim2.new(0.5, d.X, 0.5, d.Y)
+		return
+	end
 	if input.UserInputType == Enum.UserInputType.MouseMovement or (holding and input == holding) then
 		pointer = Vector2.new(input.Position.X, input.Position.Y)
 	end
 end)
 UserInputService.InputEnded:Connect(function(input)
+	if joyIn and input == joyIn then
+		joyIn = nil
+		joy.Visible = false
+		-- 離したらその場で止まる
+		local me = actors["p" .. myId]
+		if me and joyV.Magnitude > 0.2 then
+			R.Move:FireServer(me.x, me.y)
+		end
+		joyV = Vector2.zero
+		return
+	end
 	if holding and (input == holding or input.UserInputType == Enum.UserInputType.MouseButton1) then
 		holding = nil
 	end
@@ -1751,6 +1825,19 @@ RunService.RenderStepped:Connect(function(dt)
 	end
 	map.Position = UDim2.fromOffset(math.floor(vs.X / 2 - cx * s + sx), math.floor(vs.Y / 2 - cy * s + sy))
 	Fx.update(dt)
+	-- スティック：倒した向きの少し先へ歩き続ける
+	if joyIn and joyV.Magnitude > 0.2 and os.clock() - lastSend > 0.1 then
+		local me = actors["p" .. myId]
+		if me then
+			local tgt = Vector2.new(me.x, me.y) + joyV.Unit * 60
+			R.Move:FireServer(tgt.X, tgt.Y)
+			lastSend = os.clock()
+		end
+	end
+	if (scene ~= "town" and scene ~= "battle") and joyIn then
+		joyIn = nil
+		joy.Visible = false
+	end
 	-- 押しっぱなしで歩き続ける
 	if holding and os.clock() - lastSend > 0.12 then
 		local w = toWorld(pointer)
