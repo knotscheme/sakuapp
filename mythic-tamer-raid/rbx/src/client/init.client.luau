@@ -243,7 +243,7 @@ local function buildGround(sc: string, did: string?)
 			end
 		end
 	end
-	loading.Text = if Sprite.ok then "" else "絵が出せません：ゲーム設定→セキュリティ→「メッシュ/画像APIを許可」をオン"
+	loading.Text = ""
 end
 
 --------------------------------------------------------------------------------
@@ -491,8 +491,8 @@ do
 		{ "ticket_xmas", "ガチャ", Color3.fromRGB(58, 42, 138), function() Panels.gacha() end },
 	}
 	-- ボタン：濃い紺の板（ほかの窓と同じ）に太い黒ぶち。上に色の帯、アイコンは大きめ、文字はふちどり
-	local BW_, BH_, GAP = 66, 62, 7
-	local col = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.fromOffset(BW_, #items * (BH_ + GAP) - GAP), Position = UDim2.new(0, 10, 0.5, 8), Parent = townHud })
+	local BW_, BH_, GAP = 56, 50, 5
+	local col = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.fromOffset(BW_, #items * (BH_ + GAP) - GAP), Position = UDim2.new(0, 8, 0.5, 10), Parent = townHud })
 	for i, it in items do
 		local b = UI.button({ Text = "", Size = UDim2.fromOffset(BW_, BH_), Position = UDim2.fromOffset(0, (i - 1) * (BH_ + GAP)), BackgroundColor3 = Color3.new(1, 1, 1), Parent = col }, it[4])
 		local gacha = it[2] == "ガチャ"
@@ -516,11 +516,11 @@ do
 		local band = UI.frame({ BackgroundColor3 = it[3], Size = UDim2.new(1, -8, 0, 4), Position = UDim2.fromOffset(4, 4), Parent = b })
 		UI.corner(band, 2)
 		local ic = Sprite.new(if string.find(it[1], "/") then it[1] else "Icon/" .. it[1])
-		ic.Size = UDim2.fromOffset(36, 36)
+		ic.Size = UDim2.fromOffset(28, 28)
 		ic.AnchorPoint = Vector2.new(0.5, 0)
-		ic.Position = UDim2.new(0.5, 0, 0, 8)
+		ic.Position = UDim2.new(0.5, 0, 0, 6)
 		ic.Parent = b
-		local lt = UI.text({ Text = it[2], TextSize = 12, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 44), Parent = b })
+		local lt = UI.text({ Text = it[2], TextSize = 11, Size = UDim2.new(1, 0, 0, 13), Position = UDim2.fromOffset(0, 34), Parent = b })
 		local ts = Instance.new("UIStroke")
 		ts.Color = Color3.fromRGB(6, 8, 15)
 		ts.Thickness = 1.5
@@ -562,7 +562,7 @@ do
 		x += d[3] + 6
 	end
 	-- 右：デイリークエストの札（3つ全部。押すとイベントのクエストを開く）。左のつまみで右に隠せる
-	local CW_, CH_ = 214, 128
+	local CW_, CH_ = 186, 118
 	local holder = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Size = UDim2.fromOffset(CW_ + 22, CH_), Position = UDim2.new(1, -10, 0.46, 0), Parent = townHud })
 	local qc = UI.button({ Text = "", AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(CW_, CH_), Position = UDim2.new(1, 0, 0, 0), BackgroundColor3 = Color3.fromRGB(11, 15, 34), BackgroundTransparency = 0.12, Parent = holder }, function()
 		Panels.event("quest")
@@ -571,7 +571,7 @@ do
 	qTitle = UI.text({ Text = "デイリークエスト", TextSize = 12, TextColor3 = Color3.fromRGB(255, 229, 138), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -16, 0, 16), Position = UDim2.fromOffset(8, 4), Parent = qc })
 	qRows = {}
 	for i = 1, #Daily.QUESTS do
-		local y = 24 + (i - 1) * 34
+		local y = 22 + (i - 1) * 31
 		local name = UI.text({ Text = "", TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -86, 0, 14), Position = UDim2.fromOffset(8, y), Parent = qc })
 		local rew = UI.text({ Text = "", TextSize = 10, TextColor3 = Color3.fromRGB(122, 224, 106), TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(76, 14), Position = UDim2.new(1, -84, 0, y), Parent = qc })
 		local bg, fill = UI.bar(qc, { Size = UDim2.new(1, -16, 0, 11), Position = UDim2.fromOffset(8, y + 16) }, UI.C.green)

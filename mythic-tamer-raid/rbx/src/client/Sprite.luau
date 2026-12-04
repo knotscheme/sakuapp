@@ -9,6 +9,7 @@ local Sprites = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Sprites")
 local SKINS = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Game")).SKINS
 
 local Sprite = {}
+local TOUCH = game:GetService("UserInputService").TouchEnabled and not game:GetService("UserInputService").KeyboardEnabled
 Sprite.ok = true -- EditableImage が使えるか
 Sprite.err = nil :: string?
 
@@ -83,6 +84,17 @@ end
 
 -- グループのアトラスを先にまとめて読む（並べて読むので速い）
 function Sprite.warm(groups: { string })
+	local list = {}
+	for _, g in groups do
+		for _, id in Atlas.ids[g] or {} do
+			table.insert(list, "rbxassetid://" .. id)
+		end
+	end
+	pcall(function()
+		game:GetService("ContentProvider"):PreloadAsync(list)
+	end)
+end
+function Sprite.warmEditable(groups: { string })
 	local left = 0
 	for _, g in groups do
 		for k in Atlas.ids[g] or {} do
@@ -199,8 +211,31 @@ local function decode(name: string, flip: boolean, shiny: boolean): (buffer?, nu
 end
 
 local imgCache = {}
--- Content を返す（失敗したら nil）
+-- アトラスの絵の場所（画像番号・切り出し位置）。EditableImage を使わずに出せる
+local function rectOf(name: string)
+	local group, file = string.match(name, "^([^/]+)/(.+)$")
+	local r = group and Atlas.at[group] and Atlas.at[group][file]
+	local id = r and Atlas.ids[group] and Atlas.ids[group][r[1]]
+	if not id then
+		return nil
+	end
+	return { id = id, x = r[2], y = r[3], w = r[4], h = r[5] }
+end
+Sprite.rectOf = rectOf
+
+-- Content を返す（失敗したら nil）。アトラスの絵は読みこまずに「場所」を返す（あるかどうか・大きさを知るため）
 function Sprite.content(name: string, flip: boolean?, shiny: boolean?): (any, number, number)
+	if not shiny then
+		local rc = rectOf(name)
+		if rc then
+			return rc, rc.w, rc.h
+		end
+	end
+	return Sprite.editable(name, flip, shiny)
+end
+
+-- EditableImage で作る（色違い・コードに埋めこんだ絵だけ）
+function Sprite.editable(name: string, flip: boolean?, shiny: boolean?): (any, number, number)
 	local key = name .. (if flip then "|f" else "") .. (if shiny then "|s" else "")
 	local c = imgCache[key]
 	if c then
@@ -299,6 +334,11 @@ function Sprite.avatar(key: string, flip: boolean?, pose: string?): (any, number
 		return c.content, 128, 128
 	end
 	local P = POSE[pose] or POSE.i0
+	-- スマホ・タブレットは EditableImage のメモリが少ないので、合成せずにパーツを重ねて出す
+	local missing = TOUCH
+	if missing then
+		return nil, 128, 128
+	end
 	local out = buffer.create(128 * 128 * 4)
 	-- 顔パーツは肌に「乗算」：肌色系の画素を肌の色の比率で暗くする（白目・ハイライト・瞳の色はそのまま。試作の faceMul と同じ）
 	local skHex = SKINS[(tonumber(string.split(key, ",")[1]) or 0) + 1] or SKINS[1]
@@ -332,7 +372,13 @@ function Sprite.avatar(key: string, flip: boolean?, pose: string?): (any, number
 		if flip then
 			dx = -dx
 		end
-		local buf, w, h = decode(name, flip == true, false)
+		local buf, w, h = nil, 0, 0
+		if Sprite.ok then
+			buf, w, h = decode(name, flip == true, false)
+		end
+		if not buf and rectOf(name) then
+			missing = true
+		end
 		if buf and w == 128 and h == 128 then
 			if dx == 0 and dy == 0 then
 				for i = 0, 128 * 128 - 1 do
@@ -355,7 +401,7 @@ function Sprite.avatar(key: string, flip: boolean?, pose: string?): (any, number
 		end
 	end
 	local content, img = nil, nil
-	if Sprite.ok then
+	if Sprite.ok and not missing then
 		pcall(function()
 			img = AssetService:CreateEditableImage({ Size = Vector2.new(128, 128) })
 			img:WritePixelsBuffer(Vector2.zero, Vector2.new(128, 128), out)
@@ -366,12 +412,74 @@ function Sprite.avatar(key: string, flip: boolean?, pose: string?): (any, number
 	return content, 128, 128
 end
 
+-- EditableImage が使えないとき：パーツを1枚ずつ重ねた ImageLabel で出す
+local function avatarLayers(label: ImageLabel, key: string, flip: boolean?, pose: string?)
+	local P = POSE[pose or "i0"] or POSE.i0
+	local box = label:FindFirstChild("AvLayers")
+	if not box then
+		box = Instance.new("Frame")
+		box.Name = "AvLayers"
+		box.BackgroundTransparency = 1
+		box.Size = UDim2.fromScale(1, 1)
+		box.Parent = label
+	end
+	local names = Sprite.avatarLayers(key)
+	for i, name in names do
+		local dx, dy = 0, 0
+		local kind = string.match(name, "^Av/(%a+)_")
+		if kind == "body" then
+			name ..= P.body
+		elseif kind == "book" then
+			dx, dy = P.book[1], P.book[2]
+		elseif kind == "cape" then
+			dy = P.cape
+		elseif kind == "head" or kind == "face" or kind == "hair" or kind == "hat" then
+			dy = P.head
+		end
+		if flip then
+			dx = -dx
+		end
+		local l = box:FindFirstChild("L" .. i) :: ImageLabel?
+		if not l then
+			l = Instance.new("ImageLabel")
+			l.Name = "L" .. i
+			l.BackgroundTransparency = 1
+			l.Size = UDim2.fromScale(1, 1)
+			l.ResampleMode = Enum.ResamplerMode.Pixelated
+			l.ZIndex = label.ZIndex
+			l.Parent = box
+		end
+		local rc = rectOf(name)
+		if rc then
+			applyRect(l, rc, flip)
+			l.Visible = true
+		else
+			l.Visible = false
+		end
+		l.Position = UDim2.fromScale(dx / 128, dy / 128)
+	end
+	for _, c in box:GetChildren() do
+		local n = tonumber(string.match(c.Name, "^L(%d+)$"))
+		if n and n > #names then
+			c:Destroy()
+		end
+	end
+end
+
 function Sprite.applyAvatar(label: ImageLabel, key: string, flip: boolean?, pose: string?)
 	local content = Sprite.avatar(key, flip, pose)
 	label.ResampleMode = Enum.ResamplerMode.Pixelated
 	if content then
+		local box = label:FindFirstChild("AvLayers")
+		if box then
+			box:Destroy()
+		end
 		label.ImageContent = content
 		label.BackgroundTransparency = 1
+	elseif rectOf("Av/head_0") or next(Atlas.at.Av or {}) then
+		label.Image = ""
+		label.BackgroundTransparency = 1
+		avatarLayers(label, key, flip, pose)
 	else
 		label.BackgroundTransparency = 0.3
 		label.BackgroundColor3 = Color3.fromRGB(240, 200, 160)
@@ -379,10 +487,42 @@ function Sprite.applyAvatar(label: ImageLabel, key: string, flip: boolean?, pose
 end
 
 -- ImageLabel に絵をはる。sizeK＝絵1ドットの大きさ（ピクセル）
+-- アトラスの絵を普通の画像として貼る（どの端末でも出る）。左右反転は切り出しの幅をマイナスにする
+local function applyRect(label: ImageLabel, rc, flip: boolean?)
+	label.Image = "rbxassetid://" .. rc.id
+	if flip then
+		label.ImageRectOffset = Vector2.new(rc.x + rc.w, rc.y)
+		label.ImageRectSize = Vector2.new(-rc.w, rc.h)
+	else
+		label.ImageRectOffset = Vector2.new(rc.x, rc.y)
+		label.ImageRectSize = Vector2.new(rc.w, rc.h)
+	end
+end
+
 function Sprite.apply(label: ImageLabel, name: string, flip: boolean?, shiny: boolean?)
-	local content, w, h = Sprite.content(name, flip, shiny)
 	label.ResampleMode = Enum.ResamplerMode.Pixelated
+	local rc = rectOf(name)
+	if rc then
+		local content = nil
+		if shiny then
+			content = Sprite.editable(name, flip, true)
+		end
+		if content then
+			label.ImageRectOffset = Vector2.zero
+			label.ImageRectSize = Vector2.zero
+			label.ImageContent = content
+		else
+			applyRect(label, rc, flip)
+			-- 色違いが作れない端末では、少し色をつけて区別する
+			label.ImageColor3 = if shiny then Color3.fromRGB(255, 215, 150) else Color3.new(1, 1, 1)
+		end
+		label.BackgroundTransparency = 1
+		return rc.w, rc.h
+	end
+	local content, w, h = Sprite.editable(name, flip, shiny)
 	if content then
+		label.ImageRectOffset = Vector2.zero
+		label.ImageRectSize = Vector2.zero
 		label.ImageContent = content
 		label.BackgroundTransparency = 1
 	else
