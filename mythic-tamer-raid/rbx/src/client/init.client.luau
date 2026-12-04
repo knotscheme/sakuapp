@@ -776,11 +776,17 @@ do
 	local s1, s2 = Instance.new("UIScale"), Instance.new("UIScale")
 	s1.Parent = wavePanel
 	s2.Parent = topBtns
+	-- WAVEの板は、左（Roblox のボタンの右）から右のボタンの手前までの、空いている所のまん中に置く。せまいときは小さくする
 	local function sync()
-		s1.Scale = uiScale.Scale
-		s2.Scale = uiScale.Scale
+		local k = uiScale.Scale
+		s2.Scale = k
+		local W = battleTop.AbsoluteSize.X
+		local free = W - (268 * k + 4) - 8
+		s1.Scale = math.max(0.5, math.min(k, (free - 8) / 280))
+		wavePanel.Position = UDim2.fromOffset(math.max(free / 2, 140 * s1.Scale + 4), 2)
 		battleTop.Enabled = battleHud.Visible
 	end
+	battleTop:GetPropertyChangedSignal("AbsoluteSize"):Connect(sync)
 	uiScale:GetPropertyChangedSignal("Scale"):Connect(sync)
 	battleHud:GetPropertyChangedSignal("Visible"):Connect(sync)
 	sync()
