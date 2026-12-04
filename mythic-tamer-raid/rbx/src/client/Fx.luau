@@ -966,7 +966,8 @@ end
 function Fx.secWaza(k: string, x: number, y: number)
 	local f = SECFB[k] or SECFB.lilith
 	if k == "nocturne" then
-		Fx.sheet(secSh(k, true), x, y + 8, 150, 0.56, { g = true })
+		-- 黒いプレゼントが落ちてきて、ふくらんで大爆発（16コマ）
+		Fx.sheet(secSh(k, true), x, y + 8, 175, 1.1, { g = true })
 	elseif k == "lilith" then
 		-- 足もとから氷の柱が立ち、光って砕ける
 		Fx.sheet(secSh(k, true), x, y + 6, 140, 0.8, { g = true })
