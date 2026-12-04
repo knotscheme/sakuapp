@@ -1,3 +1,4 @@
+# （もう使わない）シークレット3体の仮の絵を作っていたスクリプト。本番の絵は tools/xmas_monsters.py
 # シークレット3体の「仮の絵」（本番のイラストが届くまで）。ほかの5体は tools/xmas_monsters.py で本番の絵から作る。似た既存モンスターの色を変えて使う
 # 使い方：python3 -I tools/xmas_placeholder.py
 import colorsys

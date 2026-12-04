@@ -1052,7 +1052,6 @@ isolated on solid flat magenta background #FF00FF, no ground shadow, no text
 - **シークレット**（No.116〜118）：このガチャだけ、1体0.5%（3体で1.5%）。中身はウルトラレア（`sec` の印）で攻撃力はふつうのウルトラより高い（124）。一覧では当てるまで「？？？」の黒いシルエット。当たると、プレゼントが金色に光って「✦ シークレット ✦」の文字、虹の光が3か所で弾ける特別演出。10連の確定枠（ミシック以上）にも入る。
 
 - **絵**（プロンプトは `prompts/xmas.md`）：
-  - 限定モンスター5体：`assets/raw/mon_xmas.jpg` → `python3 -I tools/xmas_monsters.py`（下の英語の名前を切り、1体ずつキャンバス 64×SPSZ に変換。光に混ざった背景のマゼンタも消す）。
+  - 限定モンスター8体：`assets/raw/mon_xmas.jpg`（5体）と `mon_xmas_secret.jpg`（シークレット3体）→ `python3 -I tools/xmas_monsters.py`（下の英語の名前を切り、1体ずつキャンバス 64×SPSZ に変換。光に混ざった背景のマゼンタも消す。シークレットはまわりの光の輪を、外から光らしい色だけたどって抜く）。
   - ダイヤのパック（`gp_1`〜`gp_6`）・チケット（`ticket_xmas`）・ガチャの背景：`python3 -I tools/xmas_items.py`（アイテムのドット絵と Roblox のアイコン、背景は試作に `GACHA_BG` として埋め込み、Roblox は `GachaBg/bg`）。
   - そのあと `python3 -I tools/embed_map.py`、Roblox は pack → Mon・Icon・GachaBg をアップロード → pack。
-  - シークレット3体はまだ仮の絵（`tools/xmas_placeholder.py` で既存の絵の色を変えたもの）。
