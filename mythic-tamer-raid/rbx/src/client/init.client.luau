@@ -278,26 +278,7 @@ local function addAura(a, dw: number, dh: number)
 		return
 	end
 	a.rfx = { f = f, w = dw, h = dh, tm = math.random() * f.iv }
-	if f.gl then
-		local g = Sprite.new("Misc/glow")
-		g.AnchorPoint = Vector2.new(0.5, 0.5)
-		g.Size = UDim2.fromOffset(dw * 1.15 + f.gs * 6, dh * 1.0 + f.gs * 6)
-		g.Position = UDim2.fromOffset(0, -dh * 0.5)
-		g.ImageColor3 = hexC(f.gl[1])
-		g.ImageTransparency = 0.25
-		g.ZIndex = 1
-		g.Parent = a.root
-		a.rfx.glow = g
-	end
-	if f.ring then
-		local w = dw * 0.7
-		local r = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(w, w * 0.32), Position = UDim2.fromOffset(0, -2), ZIndex = 1, Parent = a.root })
-		UI.corner(r, 999)
-		UI.stroke(r, hexC("#ffd84a"), 1.5, 0)
-		local r2 = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.new(1, 4, 1, 3), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 1, Parent = r })
-		UI.corner(r2, 999)
-		UI.stroke(r2, hexC("#ff3a3a"), 2, 0.55)
-	end
+	-- 光の丸と足元の輪は外した（描きおこしのオーラ連番ができたら差しかえる）
 end
 local function stepAura(a, dt: number)
 	local x = a.rfx
