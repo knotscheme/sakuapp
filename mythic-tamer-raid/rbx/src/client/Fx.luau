@@ -978,7 +978,7 @@ function Fx.secWaza(k: string, x: number, y: number)
 end
 -- list：画面の敵（{x,y}）。cx,cy：画面の真ん中。mx,my：奥義を出したモンスター。allies：味方の位置（ヒイラギの光）
 -- 専用奥義の大きな絵：画面（縦380）に全部入るように、足もとを画面の下のほう（真ん中+UG）に置いて US の大きさで出す
-local UG, US = 125, 330
+local UG, US = 140, 370
 function Fx.secUlt(k: string, list, cx: number, cy: number, mx: number, my: number, allies, onHit: ((any) -> ())?)
 	local function each(gap: number)
 		for i, en in list do
