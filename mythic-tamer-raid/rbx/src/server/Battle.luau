@@ -1089,7 +1089,7 @@ function Battle:stepOne(dt: number)
 					end
 				end
 				local dm = (if self.shieldT > 0 then 0.5 else 1) * tg.mhp * (if e.boss then 0.08 else 0.015) * self.lvM * (if self.diff == "Hard" then 1.4 else 1) * (1 - (C.dr or 0) - gd) * (1 - guard)
-				self:fx("eatk", e.x, e.y, e.id)
+				self:fx("eatk", tg.x, tg.y, e.id, e.k) -- 当たる相手の位置（クリスマスの敵は描きおこしの技を出す）
 				hurt(tg, dm)
 			end
 		end

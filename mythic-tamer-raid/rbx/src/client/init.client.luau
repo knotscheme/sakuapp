@@ -242,7 +242,7 @@ local function buildGround(sc: string, did: string?)
 					l.Position = UDim2.fromOffset(c[1], c[2])
 					l.ZIndex = 2
 					l.Parent = ground
-					chestImgs[k] = { l = l, open = false }
+					chestImgs[k] = { l = l, open = false, gl = addGlint(l) }
 				end
 			end
 		end
@@ -482,6 +482,27 @@ local function floatText(x: number, y: number, txt: string, col: Color3, size: n
 	task.delay(0.9, function()
 		t:Destroy()
 	end)
+end
+
+-- 拾えるもの（宝箱・プレゼント）の「キラン」：ときどき角で星が光る。絵が消えたら止まる
+local function addGlint(l: GuiObject)
+	local g = Sprite.new("Icon/glint")
+	g.AnchorPoint = Vector2.new(0.5, 0.5)
+	g.Size = UDim2.fromOffset(0, 0)
+	g.ZIndex = l.ZIndex + 1
+	g.Parent = l
+	task.spawn(function()
+		task.wait(math.random() * 1.5)
+		while g.Parent and l.Parent do
+			g.Position = UDim2.new(0.55 + math.random() * 0.3, 0, 0.1 + math.random() * 0.3, 0)
+			g.Rotation = 0
+			UI.tween(g, 0.18, { Size = UDim2.fromOffset(20, 20), Rotation = 45 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+			task.wait(0.2)
+			UI.tween(g, 0.28, { Size = UDim2.fromOffset(0, 0), Rotation = 90 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+			task.wait(1.2 + math.random() * 1.2)
+		end
+	end)
+	return g
 end
 
 local function burst(x: number, y: number, col: Color3, r: number, th: number?)
@@ -1661,6 +1682,13 @@ local function applyFx(list)
 			if ea then
 				UI.pop(ea.img)
 			end
+			-- クリスマスの敵：ボスは吹雪の大技、ザコは雪玉
+			if b == "krampus" then
+				Fx.sheet("xm_krampus", x, y + 30, 240, 1.1, { g = true })
+				shake(4, 0.25)
+			elseif type(b) == "string" and b:sub(1, 3) == "xe_" then
+				Fx.sheet("xm_hit", x, y + 8, 64, 0.6, { g = true })
+			end
 		end
 	end
 end
@@ -1781,6 +1809,10 @@ R.State.OnClientEvent:Connect(function(st)
 			if open and not c.open then
 				c.open = true
 				Sprite.apply(c.l, "Icon/chest_open")
+				if c.gl then
+					c.gl:Destroy()
+					c.gl = nil
+				end
 				burst(c.l.Position.X.Offset, c.l.Position.Y.Offset - 12, UI.C.gold, 30)
 			end
 		end
@@ -1797,6 +1829,7 @@ R.State.OnClientEvent:Connect(function(st)
 				l.ZIndex = 3
 				l.Parent = ground
 				UI.tween(l, 0.6, { Position = UDim2.fromOffset(g[2], g[3]) }, Enum.EasingStyle.Bounce, Enum.EasingDirection.Out)
+				addGlint(l)
 				giftImgs[id] = l
 			end
 		end

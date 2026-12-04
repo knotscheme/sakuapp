@@ -27,4 +27,6 @@ return {
 	ult_grass = { n = 8, b = 0.955 },
 	ult_light = { n = 8, b = 1.0 },
 	ult_water = { n = 8, b = 0.991 },
+	xm_hit = { n = 8, b = 0.866 },
+	xm_krampus = { n = 8, b = 0.938 },
 }

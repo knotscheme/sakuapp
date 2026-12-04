@@ -1513,7 +1513,7 @@ function P.dex()
 		local d = ctx.prof()
 		local ids = {}
 		for k, v in Monsters do
-			if not v.boss then
+			if not v.boss and not v.foe then
 				table.insert(ids, k)
 			end
 		end

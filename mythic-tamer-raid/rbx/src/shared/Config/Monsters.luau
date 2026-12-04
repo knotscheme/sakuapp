@@ -123,4 +123,10 @@ return {
 	xm_lilith = { n = "氷雪の女王スノウリリス", el = "Water", r = "Ultra", sp = "fairy", atk = 124, no = 116, xm = 1, sec = 1 },
 	xm_nocturne = { n = "黒サンタ・ノクターン", el = "Dark", r = "Ultra", sp = "imp", atk = 124, no = 117, xm = 1, sec = 1 },
 	xm_phoenix = { n = "聖夜の不死鳥ヒイラギ", el = "Fire", r = "Ultra", sp = "griffin", atk = 124, no = 118, xm = 1, sec = 1 },
+	xe_snowman = { n = "スノーマンスライム", el = "Water", r = "Common", foe = 1 },
+	xe_ginger = { n = "ジンジャーナイト", el = "Fire", r = "Common", foe = 1 },
+	xe_candy = { n = "キャンディスネーク", el = "Grass", r = "Common", foe = 1 },
+	xe_bat = { n = "オーナメントバット", el = "Dark", r = "Common", foe = 1 },
+	xe_elf = { n = "いたずらエルフ", el = "Light", r = "Rare", foe = 1 },
+	krampus = { n = "フロスト・クランプス", el = "Water", boss = 1 },
 }
