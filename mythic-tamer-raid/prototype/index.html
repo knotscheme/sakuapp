@@ -31,6 +31,16 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .spk{position:absolute;height:2px;margin-top:-1px;border-radius:9px;transform-origin:0 50%;pointer-events:none}.smk,.bom{position:absolute;border-radius:50%;pointer-events:none}.bom{box-shadow:0 0 6px #fff8}.smk{box-shadow:inset 0 0 0 1px #1e1e2899}
 .prj{position:absolute;transform:translate(-50%,-50%);filter:drop-shadow(0 0 3px #fff8)}.prj.spin{animation:pspin .3s steps(4) infinite}@keyframes pspin{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
 .fxp{position:absolute;pointer-events:none}
+.aimg,.appa{position:absolute;pointer-events:none;image-rendering:pixelated}.appa{left:0;top:0;transform-origin:50% 100%}.aimg{left:0;top:0}
+.sigf,.sigw,.sigg,.sigl,.sigd,.metr,.wave,.claw{position:absolute;pointer-events:none}
+.sigf{background:linear-gradient(to top,var(--c),var(--b) 40%,var(--a) 85%,#fff);border-radius:45% 45% 15% 15%/70% 70% 10% 10%;box-shadow:0 0 10px var(--b);transform-origin:50% 100%;mix-blend-mode:screen}
+.sigw{background:linear-gradient(to top,var(--b),var(--a) 70%,#fff);border-radius:50% 50% 20% 20%/80% 80% 20% 20%;opacity:.9;transform-origin:50% 100%}
+.sigg{clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(to top,var(--c),var(--b) 45%,var(--a));transform-origin:50% 100%}
+.sigl{background:linear-gradient(to right,transparent,var(--b) 22%,var(--a) 42%,#fff 50%,var(--a) 58%,var(--b) 78%,transparent);transform-origin:50% 100%;mix-blend-mode:screen}
+.sigd{border-radius:50%;background:conic-gradient(var(--c),var(--b),var(--a),var(--c),var(--b),var(--a),var(--c));-webkit-mask:radial-gradient(circle,transparent 16%,#000 22%,#000 58%,transparent 70%);mask:radial-gradient(circle,transparent 16%,#000 22%,#000 58%,transparent 70%)}
+.metr{border-radius:50%;background:radial-gradient(circle,#fff 18%,var(--a) 34%,var(--b) 60%,var(--c));box-shadow:0 0 12px var(--b)}.metr::after{content:'';position:absolute;left:50%;top:50%;width:420%;height:56%;transform-origin:0 50%;transform:rotate(-63deg) translateY(-50%);background:linear-gradient(to right,var(--b),var(--c) 40%,transparent);border-radius:50%;z-index:-1}
+.wave{background:linear-gradient(to right,transparent,var(--c) 30%,var(--b) 70%,var(--a) 88%,#fff 93%,transparent);border-radius:0 50% 50% 0/0 50% 50% 0;opacity:.85;mix-blend-mode:screen}
+.claw{height:6px;background:linear-gradient(to right,transparent,#fff 20%,var(--a) 50%,#fff 80%,transparent);box-shadow:0 0 8px var(--a)}
 .fxf{position:absolute;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 8%,var(--a) 10% 15%,transparent 17% 33%,var(--b) 35% 40%,transparent 42% 58%,var(--a) 60% 65%,transparent 67% 83%,var(--b) 85% 90%,transparent 92%);border-radius:50%;mix-blend-mode:screen}
 .fxb{position:absolute;pointer-events:none;transform-origin:0 50%;margin-top:-1px;background:linear-gradient(var(--c),var(--b) 25%,var(--a) 45%,#fff 50%,var(--a) 55%,var(--b) 75%,var(--c));box-shadow:0 0 10px var(--b)}
 .sknm{position:absolute;pointer-events:none;white-space:nowrap;display:flex;align-items:center;gap:0;font:18px 'DotGothic16',monospace;z-index:3}
@@ -951,11 +961,12 @@ function stepActor(a,dt){a.t+=dt;let po={},ox=a.dx,oy=0,rot=0,oyD=0;
  if(a.atk>0){a.atk-=dt;const p=1-Math.max(0,a.atk)/a.atkD,dd=a.dir||[a.enemy?-1:1,0],kk=a.enemy||a.cfg?Math.sin(p*Math.PI)*8:(p<.3?-p/.3*3:p<.55?-3+(p-.3)/.25*12:9*(1-(p-.55)/.45));if(a.cfg)po.aR=-75*Math.sin(p*Math.PI);else{ox+=Math.round(dd[0]*kk);oyD=Math.round(dd[1]*kk);rot=Math.sin(p*Math.PI)*(a.enemy?-12:12)}}
  if(a.mode==='walk'){const ph=a.t/.4*Math.PI*2;po.lL=Math.sin(ph)*20;po.lR=-po.lL;po.aL=Math.sin(ph)*15;po.aR=po.aR??-po.aL;po.b=Math.abs(Math.sin(ph))>.6?-1:0;if(!a.cfg){oy=-Math.round(Math.abs(Math.sin(a.t*Math.PI/.3))*4);rot+=Math.sin(a.t*Math.PI/.3)*6}}
  else{po.hb=Math.floor(a.t/.35)%2?-1:0;if(!a.cfg&&!MON[a.mid].boss)oy=Math.floor(a.t/.4)%2?-1:0;if(!a.cfg&&MON[a.mid].boss)oy=Math.round(Math.sin(a.t*2)*2)}
+ let ar=null;if(!a.cfg&&a.mid&&!MON[a.mid].boss&&isHigh(a.mid)&&!(a.atk>0)){const A=archOf(a.mid);if(a.mode!=='walk'||A==='fly'){ar=archIdle(a);ox+=ar.ox||0;oy=(a.mode==='walk'?oy:0)+(ar.oy||0);rot+=ar.rot||0}}
  if(a.hurt>0){a.hurt-=dt;if(a.dir){ox-=Math.round(a.dir[0]*2)}}
  if(a.cfg)drawAv(a.cv.g,a.P,po,1);
  if(a.atk>0)a.fh=1.3;else if(a.fh>0)a.fh-=dt;if(a.look&&!(a.fh>0)){const lx=a.look.x-a.x;if(Math.abs(lx)>3)a.face=lx>0?1:-1}/* 連れているモンスターは、ふだんも歩くときも主人の方を向く（攻撃中だけ相手の方） */else if(a.lx!=null&&!(a.fh>0)){const mvx=a.x-a.lx;if(mvx>.05)a.face=1;else if(mvx<-.05)a.face=-1}a.lx=a.x;if(a.fh>0&&a.dir&&Math.abs(a.dir[0])>.2)a.face=Math.sign(a.dir[0]);const fs=(a.face||1)*(a.mid&&MON[a.mid].fl||1);
  const down=a.hp!=null&&a.hp<=0;
- const kk=a.k||1;a.cv.c.style.transformOrigin=a.cfg?'50% 94%':`50% ${a.foot/a.sz*100}%`;a.cv.c.style.transform=(down?`rotate(${a.enemy?0:-90}deg)`:`translate(0,${oy*U}px) rotate(${rot*fs}deg) scaleX(${fs})`)+(kk!==1?` scale(${kk})`:'');const au=down?'':auraFx(a,dt);a.cv.c.style.opacity=down?(a.enemy?0:.5):(a.catching?.85:1);
+ const kk=a.k||1;a.cv.c.style.transformOrigin=a.cfg?'50% 94%':`50% ${a.foot/a.sz*100}%`;a.cv.c.style.transform=(down?`rotate(${a.enemy?0:-90}deg)`:`translate(0,${oy*U}px) rotate(${rot*fs}deg) scaleX(${fs})`)+(kk!==1?` scale(${kk})`:'')+(ar&&!down?` scale(${(ar.sx||1).toFixed(3)},${(ar.sy||1).toFixed(3)})`:'');const au=down?'':auraFx(a,dt);a.cv.c.style.opacity=down?(a.enemy?0:.5):(a.catching?.85:ar&&ar.op!=null?Math.max(.3,ar.op):1);
  a.cv.c.style.filter=a.hurt>0&&a.hurt>.08?'brightness(0) invert(1)':a.catching||a.buffT>0?'drop-shadow(0 0 4px #ffd84a)':a.mark>0?'drop-shadow(0 0 3px #ff5a5a)':au;if(a.mark>0)a.mark-=dt;
  a.cv.c.style.left=(-(a.cfg?60:a.sz/2)*U)+'px';a.cv.c.style.top=(-(a.cfg?118:a.foot)*U)+'px';
  a.el.style.left=Math.round(a.x+ox)*U+'px';a.el.style.top=Math.round(a.y+oyD)*U+'px';a.el.style.zIndex=Math.round(a.y)+2000;
@@ -1341,7 +1352,81 @@ function fxCharge(m,el){const C=FXC[el]||FXC.Light;ringFx(m.x,m.y-4,30,C[2]);set
 // 技の名前：属性の色の「技」の札＋太いふちの文字。横から滑り込む
 function skillName(x,y,name,el,kind='技'){const C=FXC[el]||FXC.Light,d=document.createElement('div');d.className='sknm';d.style.cssText=`left:${x*U}px;top:${y*U}px;--a:${C[1]};--b:${C[3]};--d:${C[5]}`;d.innerHTML=`<b>${kind}</b><span>${name}</span>`;wfx.appendChild(d);
  d.animate([{transform:'translate(-80%,0) skewX(-20deg)',opacity:0},{transform:'translate(-48%,0) skewX(-8deg)',opacity:1,offset:.15},{transform:'translate(-50%,0) skewX(-8deg)',opacity:1,offset:.75},{transform:'translate(-50%,-16px) skewX(-8deg)',opacity:0}],{duration:1200,easing:'steps(16)'}).onfinish=()=>d.remove()}
-function waza(m,e){const W=MSK[m.mid]?.wz;if(!W)return;const c=EL[m.ek].c,o={fv:1.5,m:W.m,col:[c,'#fff'],big:0,crit:0,wz:1};skillName(m.x,m.y-m.sz*.9-14,W.n,m.ek);fxCharge(m,m.ek);setTimeout(()=>B&&!B.end&&e&&wazaGo(m,e,W,c,o),220)}
+// ===== 上級モンスター（レジェンド以上）の固有の動き =====
+// 種類ごとに「型」を決める：fly＝飛ぶ／beast＝けもの／heavy＝重い／serpent＝へび・さかな／phantom＝おばけ・あくま／soft＝その他
+const ARCH={griffin:'fly',dragon:'fly',fairy:'fly',bat:'fly',owl:'fly',wolf:'beast',cat:'beast',rabbit:'beast',golem:'heavy',bear:'heavy',turtle:'heavy',crab:'heavy',beetle:'heavy',snake:'serpent',fish:'serpent',ghost:'phantom',imp:'phantom'};
+const archOf=id=>{const v=MON[id];if(!v)return 'soft';if(id==='unicorn'||id==='chimera')return 'beast';return ARCH[v.sp]||'soft'};
+const isHigh=id=>{const r=MON[id]?.r;return r==='Legendary'||r==='Mythic'||r==='Ultra'};
+// ふだんの動き（stepActor から毎フレーム）：{ox,oy,rot,sx,sy,op}
+function archIdle(a){const t=a.t,A=archOf(a.mid);
+ if(A==='fly')return{oy:-6+Math.round(Math.sin(t*2.6)*4),rot:Math.sin(t*1.3)*5,sx:1,sy:1+Math.sin(t*5.2)*.04};
+ if(A==='serpent')return{ox:Math.round(Math.sin(t*1.8)*2),rot:Math.sin(t*1.8)*6,sx:1+Math.sin(t*3.6)*.03,sy:1-Math.sin(t*3.6)*.03};
+ if(A==='heavy'){const p=(t%2.2)/2.2,s=p>.86?Math.sin((p-.86)/.14*Math.PI):0;return{oy:p>.8&&p<=.86?-Math.round((p-.8)/.06*4):0,sx:1+s*.08,sy:1-s*.1}}
+ if(A==='phantom')return{ox:Math.round(Math.sin(t*1.1)*3),oy:-4+Math.round(Math.sin(t*2)*3),op:.78+Math.sin(t*7)*.08+(Math.random()<.02?-.4:0),sx:1,sy:1};
+ if(A==='beast'){const br=Math.sin(t*3);return{sx:1-br*.02,sy:1+br*.035,oy:0}}
+ const s=Math.sin(t*4);return{sx:1+s*.04,sy:1-s*.04}}
+// 残像：今の絵のコピーを置いて薄く消す
+function afterImg(a,n=3,gap=50,col){for(let i=0;i<n;i++)setTimeout(()=>{if(!a.el.isConnected||!B)return;const c=cvs(monSprite(a.mid,a.shiny),a.sz*U);c.className='aimg';c.style.cssText=`left:${(a.x-a.sz/2)*U}px;top:${(a.y-a.foot)*U}px;width:${a.sz*U}px;transform-origin:50% ${a.foot/a.sz*100}%;transform:scaleX(${(a.face||1)*(MON[a.mid].fl||1)}) scale(${a.k||1});filter:brightness(1.8) drop-shadow(0 0 ${3*U}px ${col||'#fff'})`;wfx.appendChild(c);c.animate([{opacity:.55},{opacity:0}],{duration:260,easing:'steps(5)'}).onfinish=()=>c.remove()},i*gap)}
+// 技を出すときの動き（型ごと）。cv.c の translate / scale だけを動かす（毎フレームの transform とは別）
+function archMove(m,e){const A=archOf(m.mid),C=FXC[m.ek]||FXC.Light,dx=e?Math.sign(e.x-m.x)||1:1,el=m.cv.c,u=U;
+ const go=(kf,d)=>el.animate(kf,{duration:d,easing:'steps('+Math.round(d/30)+')'});
+ if(A==='fly'){go([{translate:'0 0'},{translate:`${-dx*6*u}px ${-26*u}px`,offset:.35},{translate:`${dx*30*u}px ${4*u}px`,offset:.6},{translate:'0 0'}],520);afterImg(m,4,45,C[2])}
+ else if(A==='beast'){go([{translate:'0 0',scale:'1 1'},{translate:`${-dx*4*u}px 0`,scale:'1.1 .82',offset:.3},{translate:`${dx*26*u}px ${-18*u}px`,scale:'.92 1.12',offset:.55},{translate:`${dx*30*u}px 0`,scale:'1.1 .9',offset:.7},{translate:'0 0',scale:'1 1'}],520);afterImg(m,3,50,C[2])}
+ else if(A==='heavy'){go([{translate:'0 0',scale:'1 1'},{translate:'0 0',scale:'1.12 .85',offset:.25},{translate:`0 ${-34*u}px`,scale:'.9 1.12',offset:.55},{translate:'0 0',scale:'1.25 .78',offset:.75},{translate:'0 0',scale:'1 1'}],620);setTimeout(()=>{if(!B)return;shake(5,220);ringFx(m.x,m.y-2,46,C[2]);ringFx(m.x,m.y-2,28,'#fff');fxSmoke(m.x,m.y-6,22,6)},460)}
+ else if(A==='serpent'){go([{translate:'0 0',rotate:'0deg'},{translate:`${-dx*10*u}px ${-6*u}px`,rotate:`${-dx*14}deg`,offset:.4},{translate:`${dx*24*u}px 0`,rotate:`${dx*10}deg`,offset:.6},{translate:'0 0',rotate:'0deg'}],480);afterImg(m,3,40,C[2])}
+ else if(A==='phantom'){go([{opacity:1},{opacity:0,offset:.2},{opacity:0,translate:`${dx*20*u}px 0`,offset:.45},{opacity:1,translate:`${dx*20*u}px 0`,offset:.55},{opacity:.4,offset:.65},{opacity:1,translate:'0 0'}],560);afterImg(m,2,90,C[2])}
+ else go([{scale:'1 1'},{scale:'1.2 .8',offset:.3},{scale:'.9 1.15',offset:.55},{scale:'1 1'}],360)}
+
+// ===== 属性ごとの「しるし」の演出（技が当たった所） =====
+function pxDiv(cls,x,y,css){const d=document.createElement('div');d.className=cls;d.style.cssText=`left:${x*U}px;top:${y*U}px;`+css;wfx.appendChild(d);return d}
+function fxSig(x,y,el,k=1){const C=FXC[el]||FXC.Light,u=U;
+ if(el==='Fire'){// 火柱：下から立ちのぼる炎の柱
+  const d=pxDiv('sigf',x,y,`width:${22*k*u}px;height:${70*k*u}px;--a:${C[0]};--b:${C[2]};--c:${C[4]}`);d.animate([{transform:'translate(-50%,-100%) scaleY(0)',opacity:1},{transform:'translate(-50%,-100%) scaleY(1.1)',opacity:1,offset:.3},{transform:'translate(-50%,-100%) scaleY(.9) scaleX(.6)',opacity:.9,offset:.7},{transform:'translate(-50%,-110%) scaleY(1.2) scaleX(.2)',opacity:0}],{duration:520,easing:'steps(9)'}).onfinish=()=>d.remove();fxParts(x,y-30*k,el,6,30,40)}
+ else if(el==='Water'){// 水しぶき：水の柱＋足元の波紋
+  const d=pxDiv('sigw',x,y,`width:${30*k*u}px;height:${50*k*u}px;--a:${C[0]};--b:${C[2]}`);d.animate([{transform:'translate(-50%,-100%) scaleY(0)',opacity:1},{transform:'translate(-50%,-100%) scaleY(1)',opacity:1,offset:.35},{transform:'translate(-50%,-80%) scaleY(.4) scaleX(1.6)',opacity:0}],{duration:480,easing:'steps(8)'}).onfinish=()=>d.remove();for(let i=0;i<3;i++)setTimeout(()=>ringFx(x,y,(18+i*14)*k,i%2?'#fff':C[1]),i*90);fxParts(x,y-20,el,8,40,30)}
+ else if(el==='Grass'){// いばら：地面から3本のとげが突き出る
+  for(let i=0;i<3;i++){const d=pxDiv('sigg',x+(i-1)*12*k,y+2,`width:${10*k*u}px;height:${(30+i%2*14)*k*u}px;--a:${C[1]};--b:${C[3]};--c:${C[5]}`);d.animate([{transform:`translate(-50%,-100%) rotate(${(i-1)*18}deg) scaleY(0)`},{transform:`translate(-50%,-100%) rotate(${(i-1)*18}deg) scaleY(1.15)`,offset:.25},{transform:`translate(-50%,-100%) rotate(${(i-1)*18}deg) scaleY(1)`,offset:.7},{transform:`translate(-50%,-100%) rotate(${(i-1)*18}deg) scaleY(0)`}],{duration:560,delay:i*40,easing:'steps(9)',fill:'backwards'}).onfinish=()=>d.remove()}fxParts(x,y-14,el,6,36,10)}
+ else if(el==='Light'){// 光の柱：空から一直線に落ちる
+  const d=pxDiv('sigl',x,y,`width:${18*k*u}px;height:${260*u}px;--a:${C[0]};--b:${C[2]}`);d.animate([{transform:'translate(-50%,-100%) scaleX(.1)',opacity:1},{transform:'translate(-50%,-100%) scaleX(1.2)',opacity:1,offset:.25},{transform:'translate(-50%,-100%) scaleX(.6)',opacity:.9,offset:.6},{transform:'translate(-50%,-100%) scaleX(0)',opacity:0}],{duration:460,easing:'steps(8)'}).onfinish=()=>d.remove();fxFlash(x,y-10,el,22*k);fxParts(x,y-16,el,8,40,30)}
+ else if(el==='Dark'){// 闇のうず：回りながら縮んで、はじける
+  const d=pxDiv('sigd',x,y-14*k,`width:${44*k*u}px;height:${44*k*u}px;--a:${C[1]};--b:${C[3]};--c:${C[5]}`);d.animate([{transform:'translate(-50%,-50%) rotate(0) scale(.2)',opacity:0},{transform:'translate(-50%,-50%) rotate(240deg) scale(1)',opacity:1,offset:.35},{transform:'translate(-50%,-50%) rotate(600deg) scale(.15)',opacity:1,offset:.75},{transform:'translate(-50%,-50%) rotate(720deg) scale(1.4)',opacity:0}],{duration:560,easing:'steps(10)'}).onfinish=()=>d.remove();setTimeout(()=>fxParts(x,y-14,el,10,50,10),420)}
+ else fxFlash(x,y-10,el,20*k)}
+
+// ===== 奥義：属性ごとの大技（画面の敵 list に順に当てる。hitOne(e) を当たる瞬間に呼ぶ） =====
+function fxStorm(el,m,list,hitOne){const C=FXC[el]||FXC.Light,u=U,vx=cam[0],vy=cam[1];
+ if(el==='Fire'){// 隕石の雨：右上から火の玉が次々に落ちて爆発
+  list.forEach((e,i)=>setTimeout(()=>{if(!B)return;const tx=e.x,ty=e.y-e.sz*.3,sx=tx+150,sy=ty-300,d=pxDiv('metr',sx,sy,`width:${22*u}px;height:${22*u}px;--a:${C[0]};--b:${C[2]};--c:${C[4]}`);d.animate([{transform:'translate(-50%,-50%)'},{transform:`translate(calc(-50% - ${150*u}px),calc(-50% + ${300*u}px))`}],{duration:300,easing:'steps(8)'}).onfinish=()=>{d.remove();fxBoom(tx,ty,26,'Fire');fxSig(tx,e.y,'Fire',1.2);hitOne(e)}},i*70));
+  for(let i=0;i<8;i++)setTimeout(()=>{if(!B)return;const tx=vx+Math.random()*640,ty=vy+120+Math.random()*260,d=pxDiv('metr',tx+150,ty-300,`width:${14*u}px;height:${14*u}px;--a:${C[0]};--b:${C[2]};--c:${C[4]}`);d.animate([{transform:'translate(-50%,-50%)'},{transform:`translate(calc(-50% - ${150*u}px),calc(-50% + ${300*u}px))`}],{duration:300,easing:'steps(8)'}).onfinish=()=>{d.remove();fxBoom(tx,ty,14,'Fire')}},i*90);return}
+ if(el==='Water'){// 大波：左から右へ画面を横切る波。通った所の敵に当たる
+  const d=pxDiv('wave',vx-120,vy+60,`width:${160*u}px;height:${360*u}px;--a:${C[0]};--b:${C[1]};--c:${C[3]}`);d.animate([{transform:'translate(0,0)'},{transform:`translate(${880*u}px,0)`}],{duration:900,easing:'steps(24)'}).onfinish=()=>d.remove();
+  list.forEach(e=>setTimeout(()=>{if(!B)return;fxSig(e.x,e.y,'Water',1.2);hitOne(e)},Math.max(0,(e.x-vx+40)/760*900)));return}
+ if(el==='Grass'){// 大地のいばら：敵の足元から順に巨大なとげ＋舞う葉
+  list.forEach((e,i)=>setTimeout(()=>{if(!B)return;fxSig(e.x,e.y,'Grass',1.8);setTimeout(()=>hitOne(e),90)},i*55));
+  for(let i=0;i<24;i++){const sp=cvs(partSpr('Grass'),9*u);sp.className='fxp';const sx=vx+Math.random()*640,sy=vy+40+Math.random()*120;sp.style.left=sx*u+'px';sp.style.top=sy*u+'px';wfx.appendChild(sp);sp.animate([{transform:'translate(-50%,-50%) rotate(0)',opacity:0},{opacity:1,offset:.2},{transform:`translate(calc(-50% + ${(80+Math.random()*80)*u}px),calc(-50% + ${(200+Math.random()*100)*u}px)) rotate(${540+Math.random()*360}deg)`,opacity:0}],{duration:1100+Math.random()*400,delay:Math.random()*400,easing:'steps(18)',fill:'backwards'}).onfinish=()=>sp.remove()}return}
+ if(el==='Light'){// 天の光柱：空から一本ずつ光の柱
+  list.forEach((e,i)=>setTimeout(()=>{if(!B)return;fxSig(e.x,e.y,'Light',1.6);ringFx(e.x,e.y,34,C[1]);hitOne(e)},i*65));flash(C[0],120);return}
+ if(el==='Dark'){// 闇のうず：画面の真ん中に大きなうずができて、最後にはじける
+  const cx=vx+320,cy=vy+230,d=pxDiv('sigd',cx,cy,`width:${200*u}px;height:${200*u}px;--a:${C[1]};--b:${C[3]};--c:${C[5]}`);d.animate([{transform:'translate(-50%,-50%) rotate(0) scale(.1)',opacity:0},{transform:'translate(-50%,-50%) rotate(300deg) scale(1)',opacity:1,offset:.3},{transform:'translate(-50%,-50%) rotate(900deg) scale(.7)',opacity:1,offset:.75},{transform:'translate(-50%,-50%) rotate(1080deg) scale(2.4)',opacity:0}],{duration:1100,easing:'steps(22)'}).onfinish=()=>d.remove();
+  setTimeout(()=>{if(!B)return;flash(C[2],160);shake(8,300);list.forEach((e,i)=>setTimeout(()=>{fxSig(e.x,e.y,'Dark',1.1);hitOne(e)},i*30))},820);return}
+ list.forEach((e,i)=>setTimeout(()=>hitOne(e),200+i*45))}
+
+// ===== 上級モンスターの奥義：巨大な姿が戦場に現れて、型ごとの大きな動きをする =====
+function apparition(m,done){const A=archOf(m.mid),C=FXC[m.ek]||FXC.Light,u=U,vx=cam[0],vy=cam[1],S_=230,rk=MON[m.mid].r;
+ const c=cvs(monSprite(m.mid,m.shiny),S_*u);c.className='appa';c.style.filter=`drop-shadow(0 0 ${6*u}px ${C[2]}) drop-shadow(0 0 ${2*u}px #fff)`+(rk==='Ultra'?` drop-shadow(0 0 ${10*u}px #ffd84a)`:'');wfx.appendChild(c);
+ const fl=MON[m.mid].fl||1,P=(x,y)=>`translate(${(x-S_/2)*u}px,${(y-S_)*u}px)`,mid=vx+320,gy=vy+330;let kf,d=1000,hitAt=.5;
+ if(A==='fly'){kf=[{transform:P(vx-160,vy+80)+` scaleX(${fl})`,opacity:.95},{transform:P(mid-40,gy-40)+` scaleX(${fl}) rotate(18deg)`,offset:.5},{transform:P(vx+800,vy+40)+` scaleX(${fl}) rotate(-10deg)`,opacity:.95}];for(let i=1;i<8;i++)setTimeout(()=>fxParts(vx+i*90,gy-60-i*4,m.ek,4,30,10),i*55)}
+ else if(A==='beast'){kf=[{transform:P(vx-120,gy+20)+` scaleX(${fl}) scale(1,.8)`,opacity:.95},{transform:P(mid-60,gy-120)+` scaleX(${fl}) scale(.95,1.1)`,offset:.45},{transform:P(mid+80,gy)+` scaleX(${fl}) scale(1.1,.85)`,offset:.65},{transform:P(vx+800,gy-10)+` scaleX(${fl})`,opacity:.9}];setTimeout(()=>clawMarks(mid+60,gy-90,C),620)}
+ else if(A==='heavy'){d=1100;hitAt=.55;kf=[{transform:P(mid,vy-60)+` scaleX(${fl}) scale(.9,1.1)`,opacity:0},{transform:P(mid,vy+100)+` scaleX(${fl}) scale(.9,1.1)`,opacity:.95,offset:.3},{transform:P(mid,gy)+` scaleX(${fl}) scale(1.25,.75)`,offset:.5},{transform:P(mid,gy)+` scaleX(${fl}) scale(1,1)`,offset:.65},{transform:P(mid,gy)+` scaleX(${fl})`,opacity:0}];setTimeout(()=>{if(!B)return;shake(14,600);flash('#fff',120);for(let i=0;i<4;i++)setTimeout(()=>ringFx(mid,gy-4,80+i*90,i%2?'#fff':C[2]),i*80);fxSmoke(mid,gy-10,60,10)},d*.5)}
+ else if(A==='serpent'){d=1150;kf=[{transform:P(mid,vy+520)+` scaleX(${fl}) rotate(-8deg)`,opacity:.95},{transform:P(mid,gy+20)+` scaleX(${fl}) rotate(6deg)`,offset:.35},{transform:P(mid,gy+10)+` scaleX(${fl}) rotate(-6deg)`,offset:.6},{transform:P(mid,vy+520)+` scaleX(${fl}) rotate(8deg)`,opacity:.95}];for(let i=0;i<3;i++)setTimeout(()=>ringFx(mid,gy,90+i*60,i%2?'#fff':C[1]),300+i*100)}
+ else if(A==='phantom'){d=1150;kf=[{transform:P(mid,gy-20)+` scaleX(${fl}) scale(.6)`,opacity:0},{transform:P(mid,gy-20)+` scaleX(${fl}) scale(1.1)`,opacity:.5,offset:.2},{transform:P(mid,gy-30)+` scaleX(${fl}) scale(1.15)`,opacity:.15,offset:.3},{transform:P(mid,gy-30)+` scaleX(${fl}) scale(1.2)`,opacity:.9,offset:.4},{transform:P(mid,gy-40)+` scaleX(${fl}) scale(1.3)`,opacity:.85,offset:.75},{transform:P(mid,gy-60)+` scaleX(${fl}) scale(1.8)`,opacity:0}];setTimeout(()=>{if(B){flash(C[3],140);ringFx(mid,gy-100,200,C[1])}},d*.4)}
+ else{kf=[{transform:P(mid,gy+40)+` scaleX(${fl}) scale(.3)`,opacity:0},{transform:P(mid,gy)+` scaleX(${fl}) scale(1.15,.9)`,opacity:.95,offset:.3},{transform:P(mid,gy)+` scaleX(${fl}) scale(.95,1.1)`,offset:.5},{transform:P(mid,gy)+` scaleX(${fl}) scale(1.05)`,offset:.75},{transform:P(mid,gy)+` scaleX(${fl}) scale(1.4)`,opacity:0}];setTimeout(()=>{if(B)for(let i=0;i<3;i++)setTimeout(()=>ringFx(mid,gy-100,120+i*70,i%2?'#fff':C[2]),i*90)},d*.45)}
+ // 通ったあとに残像（巨大な姿の）
+ const an=c.animate(kf,{duration:d,easing:'steps('+Math.round(d/34)+')'});an.onfinish=()=>c.remove();
+ if(A==='fly'||A==='beast')for(let i=1;i<=3;i++)setTimeout(()=>{if(!c.isConnected)return;const gx=cvs(monSprite(m.mid,m.shiny),S_*u);gx.className='appa';gx.style.transform=getComputedStyle(c).transform;gx.style.filter=`brightness(2) drop-shadow(0 0 ${4*u}px ${C[2]})`;wfx.appendChild(gx);gx.animate([{opacity:.45},{opacity:0}],{duration:300,easing:'steps(6)'}).onfinish=()=>gx.remove()},d*.15*i);
+ setTimeout(()=>done&&done(),d*hitAt)}
+// けものの爪あと：3本の白い斜めの線
+function clawMarks(x,y,C){if(!B)return;for(let i=0;i<3;i++){const d=pxDiv('claw',x+(i-1)*34,y,`width:${150*U}px;--a:${C[1]}`);d.animate([{transform:'translate(-50%,-50%) rotate(-55deg) scaleX(0)',opacity:1},{transform:'translate(-50%,-50%) rotate(-55deg) scaleX(1)',opacity:1,offset:.4},{transform:'translate(-50%,-50%) rotate(-55deg) scaleX(1) scaleY(.2)',opacity:0}],{duration:420,delay:i*60,easing:'steps(7)',fill:'backwards'}).onfinish=()=>d.remove()}shake(6,200)}
+function waza(m,e){const W=MSK[m.mid]?.wz;if(!W)return;const c=EL[m.ek].c,o={fv:1.5,m:W.m,col:[c,'#fff'],big:0,crit:0,wz:1};skillName(m.x,m.y-m.sz*.9-14,W.n,m.ek);fxCharge(m,m.ek);const hi=isHigh(m.mid);if(hi)archMove(m,e);setTimeout(()=>B&&!B.end&&e&&wazaGo(m,e,W,c,o),hi?300:220)}
 function wazaGo(m,e,W,c,o){
  const live=B.en.filter(x=>x.hp>0&&!x.catching);
  if(W.t==='multi')live.sort((a,b)=>Math.hypot(a.x-m.x,a.y-m.y)-Math.hypot(b.x-m.x,b.y-m.y)).slice(0,W.k).forEach(t=>shoot(m,t,m.atkV,c,o,1));
@@ -1349,6 +1434,7 @@ function wazaGo(m,e,W,c,o){
  else if(W.t==='single'){shoot(m,e,m.atkV,c,{...o,heavy:1},1)}
  else if(W.t==='aoe'){shoot(m,e,m.atkV,c,{...o,aoe:W.r},1)}
  else if(W.t==='line'){const[dx,dy]=norm(e.x-m.x,e.y-m.y);live.filter(t=>{const vx=t.x-m.x,vy=t.y-m.y,along=vx*dx+vy*dy,perp=Math.abs(vx*dy-vy*dx);return along>0&&along<320&&perp<26}).forEach((t,i)=>setTimeout(()=>{if(B&&t.hp>0){hit(m,t,m.atkV,o);fxImpact(t.x,t.y-t.sz*.35,m.ek,0)}},i*60));fxBeam(m.x,m.y-24,dx,dy,320,m.ek)}
+ {const tx=e.x,ty=e.y,hi=isHigh(m.mid);setTimeout(()=>B&&fxSig(tx,ty,m.ek,hi?1.4:1),W.t==='line'?60:180)}
  if(B.allies.find(a=>a.name===m.owner)?.you)partyBar()}
 // ===== 奥義・秘術のカットイン =====
 // 画面が暗くなり、後ろで光の筋が回る。斜めの帯が流れる線と一緒に滑り込み、キャラが残像つきで大きく入ってくる。
@@ -1397,9 +1483,9 @@ function cutIn(o,done){const C=o.cols,rk=o.rar||'Common',ti=RORD.indexOf(rk),dur
 function ougi(m){const O=MSK[m.mid]?.ou;if(!O||m.hp<=0)return;const c=EL[m.ek].c,mine=m.mine;
  const go=()=>{if(!B||B.end)return;flash(c,260);shake(10,800);setTimeout(()=>shake(6,500),300);banner(O.n,'奥義',150,1500);
   for(let i=0;i<3;i++)setTimeout(()=>ringFx(m.x,m.y-20,120+i*120,i%2?'#fff':c),i*120);
-  for(let i=0;i<70;i++){const d=document.createElement('div');d.className='pt';const sz=(3+Math.floor(Math.random()*4))*U;const x=cam[0]+Math.random()*640,y=cam[1]-20+Math.random()*120;d.style.cssText=`left:${x*U}px;top:${y*U}px;width:${sz}px;height:${sz}px;background:${Math.random()<.6?c:'#fff'};box-shadow:0 0 8px ${c}`;wfx.appendChild(d);d.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${(Math.random()*60-30)*U}px,${(240+Math.random()*120)*U}px)`,opacity:0}],{duration:700+Math.random()*500,easing:'steps(12)'}).onfinish=()=>d.remove()}
   const vis=B.en.filter(e=>e.hp>0&&!e.catching&&e.x>cam[0]-40&&e.x<cam[0]+680&&e.y>cam[1]-20&&e.y<cam[1]+420);
-  vis.forEach((e,i)=>setTimeout(()=>{if(!B||e.hp<=0)return;if(O.pull){const[dx,dy]=norm(m.x-e.x,m.y-e.y);e.x+=dx*40;e.y+=dy*40}if(O.push&&!e.boss){const[dx,dy]=norm(e.x-m.x,e.y-m.y);e.x+=dx*70;e.y+=dy*70}hit(m,e,m.atkV,{m:O.m,big:1,col:[c,'#fff','#ffd84a'],fv:2})},200+i*45));
+  const hitOne=e=>{if(!B||e.hp<=0)return;if(O.pull){const[dx,dy]=norm(m.x-e.x,m.y-e.y);e.x+=dx*40;e.y+=dy*40}if(O.push&&!e.boss){const[dx,dy]=norm(e.x-m.x,e.y-m.y);e.x+=dx*70;e.y+=dy*70}hit(m,e,m.atkV,{m:O.m,big:1,col:[c,'#fff','#ffd84a'],fv:2})};
+  const run=()=>B&&!B.end&&fxStorm(m.ek,m,vis,hitOne);if(isHigh(m.mid))apparition(m,run);else run();
   if(O.heal)B.allies.forEach(a=>{if(a.hp>0){a.hp=Math.min(a.mhp,a.hp+a.mhp*O.heal);pop(a.x,a.y-64,'+'+Math.round(O.heal*100)+'%','heal')}})};
  if(mine){const rk=MON[m.mid].r||'Common';B.pause=(CI_DUR[rk]||1400)/1000+.05;cutIn({rar:rk,cols:FXC[m.ek]||FXC.Light,tag:'奥義',sub:MON[m.mid].n,name:O.n,art:()=>{const sp=MONP[m.mid];const c=cvs(monSprite(m.mid,m.shiny),Math.round(250*(sp?Math.min(1.3,Math.max(.8,sp.w/90)):1)));return c}},go)}
  else{skillName(m.x,m.y-m.sz*.9-14,O.n,m.ek,'奥義');go()}}
