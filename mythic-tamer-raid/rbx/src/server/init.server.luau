@@ -325,35 +325,60 @@ end
 
 -- 街：みんなの位置を動かして、街にいる人に送る（5回/秒）
 local acc = 0
--- ダッシュ：押している間 1.8倍の速さ。スタミナ 1→0 を約4秒で使い切り、止めて1秒たつと約3秒で満タン
+-- ダッシュ：ボタンを1回押すとオン（もう1回でオフ）。オンの間は歩くと1.8倍の速さ。
+-- スタミナは歩いてダッシュしている間だけ減り（約4秒で空）、空になると「つかれ」て普通の速さに。
+-- ダッシュしていないと1秒後から回復（約3秒で満タン）。満タンに戻ると、オンならまたダッシュ
 local DASH = { mul = 1.8, drain = 1 / 4, regen = 1 / 3, wait = 1 }
-local dash: { [Player]: { on: boolean, st: number, rest: number } } = {}
+local dash: { [Player]: { on: boolean, st: number, rest: number, tired: boolean, mv: number } } = {}
+local function dashOf(plr: Player)
+	local s = dash[plr]
+	if not s then
+		s = { on = false, st = 1, rest = 0, tired = false, mv = 0 }
+		dash[plr] = s
+	end
+	return s
+end
 R.Dash.OnServerEvent:Connect(function(plr, on)
-	local s = dash[plr] or { on = false, st = 1, rest = 0 }
-	dash[plr] = s
-	s.on = on == true and s.st > 0.05
+	dashOf(plr).on = on == true
 end)
 Players.PlayerRemoving:Connect(function(plr)
 	dash[plr] = nil
 end)
+-- 動いているときに呼ぶ：速さの倍率（呼ばれた＝動いた、としてスタミナを減らす）
 local function dashMul(plr: Player): number
 	local s = dash[plr]
-	return if s and s.on and s.st > 0 then DASH.mul else 1
+	if s and s.on and not s.tired and s.st > 0 then
+		s.mv = os.clock()
+		return DASH.mul
+	end
+	return 1
 end
 Battle.speedMul = dashMul
+local dashAcc = 0
 RunService.Heartbeat:Connect(function(dt)
+	local now = os.clock()
 	for _, s in dash do
-		if s.on then
+		if s.on and not s.tired and now - s.mv < 0.2 then
 			s.st = math.max(0, s.st - DASH.drain * dt)
 			s.rest = 0
 			if s.st <= 0 then
-				s.on = false
+				s.tired = true
 			end
 		else
 			s.rest += dt
 			if s.rest >= DASH.wait then
 				s.st = math.min(1, s.st + DASH.regen * dt)
+				if s.st >= 1 then
+					s.tired = false
+				end
 			end
+		end
+	end
+	dashAcc += dt
+	if dashAcc >= 0.15 then
+		dashAcc = 0
+		for plr, s in dash do
+			R.Dash:FireClient(plr, s.on, s.st, s.tired)
 		end
 	end
 end)
@@ -364,7 +389,7 @@ RunService.Heartbeat:Connect(function(dt)
 		if t and mode[plr] == "town" then
 			local v = t - p
 			local m = v.Magnitude
-			local step = 80 * dt * dashMul(plr)
+			local step = 80 * dt * (if m > 0.5 then dashMul(plr) else 1)
 			townPos[plr] = if m <= step then t else p + v.Unit * step
 		end
 	end

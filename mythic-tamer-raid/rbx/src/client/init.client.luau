@@ -631,86 +631,68 @@ do
 	end)
 end
 
--- ダッシュボタン（右下・編成／餌の列の上）。まわりの点の輪がスタミナ。押している間だけダッシュ（PC は Shift）
-local dashOn, dashSt, dashRest = false, 1, 0
-local DASH = { drain = 1 / 4, regen = 1 / 3, wait = 1 }
-local dashBox = UI.frame({ Name = "Dash", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(76, 76), Position = UDim2.new(1, -14, 1, -84), Visible = false, Parent = root })
-local dashDots = {}
-for i = 1, 24 do
-	local ang = (i - 1) / 24 * math.pi * 2 - math.pi / 2
-	local d = UI.frame({ BackgroundColor3 = Color3.fromRGB(120, 230, 255), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(6, 6), Position = UDim2.new(0.5, math.cos(ang) * 35, 0.5, math.sin(ang) * 35), Parent = dashBox })
-	UI.corner(d, 3)
-	dashDots[i] = d
-end
-local dashBtn = Instance.new("TextButton")
-dashBtn.Text = "ダッシュ"
-dashBtn.Font = UI.FONT
-dashBtn.TextSize = 13
-dashBtn.TextColor3 = Color3.new(1, 1, 1)
-dashBtn.AutoButtonColor = false
-dashBtn.BackgroundColor3 = Color3.fromRGB(40, 120, 200)
-dashBtn.BackgroundTransparency = 0.15
-dashBtn.AnchorPoint = Vector2.new(0.5, 0.5)
-dashBtn.Position = UDim2.fromScale(0.5, 0.5)
-dashBtn.Size = UDim2.fromOffset(56, 56)
-dashBtn.Parent = dashBox
-UI.corner(dashBtn, 999)
-UI.stroke(dashBtn, Color3.fromRGB(6, 8, 18), 2.5, 0)
-local function setDash(on: boolean)
-	on = on and dashSt > 0.05
-	if on ~= dashOn then
-		dashOn = on
-		R.Dash:FireServer(on)
-		dashBtn.BackgroundColor3 = if on then Color3.fromRGB(90, 200, 255) else Color3.fromRGB(40, 120, 200)
+-- ダッシュボタン（右下・編成／餌の列の上）。1回押すとオン、もう1回でオフ（PC は Shift でも切りかえ）。
+-- 下のバーがスタミナ（サーバーから届く）。空になると普通の速さ、満タンに戻るとまたダッシュ
+local dashOn, dashSt, dashTired = false, 1, false
+local dashBox = UI.frame({ Name = "Dash", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(72, 74), Position = UDim2.new(1, -12, 1, -80), Visible = false, Parent = root })
+local dashBtn = UI.button({ Text = "", Size = UDim2.fromOffset(72, 58), BackgroundColor3 = Color3.new(1, 1, 1), Parent = dashBox }, function() end)
+for _, c in dashBtn:GetChildren() do
+	if c:IsA("UIStroke") or c.Name == "Hi" or c:IsA("UIGradient") then
+		c:Destroy()
 	end
 end
-local dashIn: InputObject? = nil
-dashBtn.InputBegan:Connect(function(input)
-	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-		dashIn = input
-		setDash(true)
+UI.corner(dashBtn, 10)
+UI.stroke(dashBtn, Color3.fromRGB(6, 8, 15), 3, 0)
+local dashGrad = Instance.new("UIGradient")
+dashGrad.Rotation = 90
+dashGrad.Parent = dashBtn
+local dashInner = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -4, 1, -4), Position = UDim2.fromOffset(2, 2), Parent = dashBtn })
+UI.corner(dashInner, 8)
+local dashRim = UI.stroke(dashInner, Color3.fromRGB(150, 220, 255), 1, 0.35)
+local dashArrow = UI.text({ Text = ">>", TextSize = 24, Size = UDim2.new(1, 0, 0, 26), Position = UDim2.fromOffset(0, 5), Parent = dashBtn })
+UI.text({ Text = "ダッシュ", TextSize = 12, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 33), Parent = dashBtn })
+local dashChip = UI.text({ Text = "OFF", TextSize = 9, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(28, 13), Position = UDim2.new(1, 4, 0, -6), BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(70, 76, 100), ZIndex = 3, Parent = dashBtn })
+UI.corner(dashChip, 6)
+local dashBarBg, dashFill = UI.bar(dashBox, { Size = UDim2.fromOffset(72, 8), Position = UDim2.fromOffset(0, 64) }, Color3.fromRGB(110, 220, 255))
+UI.stroke(dashBarBg, Color3.fromRGB(6, 8, 15), 2, 0)
+local function paintDash()
+	local active = dashOn and not dashTired
+	if active then
+		dashGrad.Color = ColorSequence.new(Color3.fromRGB(80, 190, 255), Color3.fromRGB(30, 90, 200))
+	elseif dashOn then
+		dashGrad.Color = ColorSequence.new(Color3.fromRGB(110, 110, 140), Color3.fromRGB(60, 60, 84))
+	else
+		dashGrad.Color = ColorSequence.new(Color3.fromRGB(38, 50, 92), Color3.fromRGB(20, 26, 52))
 	end
-end)
-UserInputService.InputEnded:Connect(function(input)
-	if (dashIn and input == dashIn) or (input.UserInputType == Enum.UserInputType.MouseButton1 and dashIn and dashIn.UserInputType == Enum.UserInputType.MouseButton1) then
-		dashIn = nil
-		setDash(false)
-	elseif input.KeyCode == Enum.KeyCode.LeftShift or input.KeyCode == Enum.KeyCode.RightShift then
-		setDash(false)
-	end
-end)
+	dashRim.Transparency = if active then 0.1 else 0.6
+	dashChip.Text = if not dashOn then "OFF" elseif dashTired then "休憩" else "ON"
+	dashChip.BackgroundColor3 = if not dashOn then Color3.fromRGB(70, 76, 100) elseif dashTired then Color3.fromRGB(220, 90, 80) else Color3.fromRGB(60, 190, 90)
+	dashArrow.TextColor3 = if active then Color3.fromRGB(255, 255, 255) else Color3.fromRGB(170, 180, 210)
+	dashFill.Size = UDim2.fromScale(math.clamp(dashSt, 0, 1), 1)
+	dashFill.BackgroundColor3 = if dashTired then Color3.fromRGB(255, 110, 100) elseif dashSt < 0.25 then Color3.fromRGB(255, 190, 80) else Color3.fromRGB(110, 220, 255)
+end
+local function toggleDash()
+	dashOn = not dashOn
+	R.Dash:FireServer(dashOn)
+	paintDash()
+end
+dashBtn.Activated:Connect(toggleDash)
 UserInputService.InputBegan:Connect(function(input, gp)
 	if not gp and (input.KeyCode == Enum.KeyCode.LeftShift or input.KeyCode == Enum.KeyCode.RightShift) then
-		setDash(true)
+		toggleDash()
 	end
 end)
-RunService.Heartbeat:Connect(function(dt)
-	local show = (townHud.Visible or battleHud.Visible) and #modalLayer:GetChildren() == 0
-	dashBox.Visible = show
-	if not show and dashOn then
-		dashIn = nil
-		setDash(false)
+R.Dash.OnClientEvent:Connect(function(on, st, tired)
+	dashOn, dashSt, dashTired = on == true, tonumber(st) or 1, tired == true
+	paintDash()
+end)
+paintDash()
+RunService.Heartbeat:Connect(function()
+	dashBox.Visible = (townHud.Visible or battleHud.Visible) and #modalLayer:GetChildren() == 0
+	-- ダッシュ中は矢印が少しゆれる
+	if dashOn and not dashTired then
+		dashArrow.Position = UDim2.fromOffset(math.floor(math.sin(os.clock() * 14) * 2 + 0.5), 5)
 	end
-	if dashOn then
-		dashSt = math.max(0, dashSt - DASH.drain * dt)
-		dashRest = 0
-		if dashSt <= 0 then
-			dashIn = nil
-			setDash(false)
-		end
-	else
-		dashRest += dt
-		if dashRest >= DASH.wait then
-			dashSt = math.min(1, dashSt + DASH.regen * dt)
-		end
-	end
-	local lit = math.ceil(dashSt * 24 - 0.001)
-	local col = if dashSt < 0.25 then Color3.fromRGB(255, 90, 90) else Color3.fromRGB(120, 230, 255)
-	for i, d in dashDots do
-		d.BackgroundColor3 = col
-		d.BackgroundTransparency = if i <= lit then 0 else 0.8
-	end
-	dashBtn.TextTransparency = if dashSt < 0.05 and not dashOn then 0.5 else 0
 end)
 
 -- バトル HUD
