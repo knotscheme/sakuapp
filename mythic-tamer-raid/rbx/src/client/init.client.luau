@@ -132,7 +132,7 @@ local FOLK = {
 }
 -- 野生のモンスター：草むらでじっとしている
 local WILD = { { 150, 360, "slime_Grass" }, { 250, 352, "rabbit_Grass" }, { 1110, 376, "turtle_Water" }, { 548, 540, "mushroom_Grass" }, { 800, 586, "beetle_Fire" } }
-local TALK = { "10WAVEごとにボスが出るんだって。", "ボスを倒すとたまごが出るよ！", "深いWAVEのボスほど、いいたまごを落とすらしい。", "みんなでWAVEスキップにチェックすると、敵が早く出てくるよ。", "金のたまご、いつか孵してみたいなあ。", "噴水の水、きれいでしょ？", "餌の店の木の実、回復にべんりだよ。", "魔導書を変えると、モンスターがぐっと強くなるよ。", "クラスの館でクラスロールができるよ。", "色ちがいのモンスターを見たことある？", "強化の鍛冶屋さん、腕はたしかだよ。", "モンスターはドラッグで編成を入れかえられるよ。", "ハードはきびしいけど、レアなたまごが出やすいんだ。", "服屋の新作、かわいかったなあ。" }
+local TALK = { "10WAVEごとにボスが出るんだって。", "ボスを倒すとたまごが出るよ！", "深いWAVEのボスほど、いいたまごを落とすらしい。", "みんなでWAVEスキップにチェックすると、敵が早く出てくるよ。", "金のたまご、いつか孵してみたいなあ。", "噴水の水、きれいでしょ？", "餌の店の木の実、回復にべんりだよ。", "魔導書を変えると、モンスターがぐっと強くなるよ。", "心の神殿で英雄の心を授かれるよ。心を宿すと、その力が使えるようになるよ。", "色ちがいのモンスターを見たことある？", "強化の鍛冶屋さん、腕はたしかだよ。", "モンスターはドラッグで編成を入れかえられるよ。", "ハードはきびしいけど、レアなたまごが出やすいんだ。", "服屋の新作、かわいかったなあ。" }
 local townHits = {} -- { r = {x,y,w,h}, fn = function }
 local OPENERS -- お店を開く関数（下で入れる）
 local function sign(x: number, y: number, txt: string)
@@ -470,7 +470,7 @@ do
 		{ "Misc/egg_gold", "たまご", Color3.fromRGB(232, 96, 168), function() Panels.eggs() end },
 		{ "book", "図鑑", Color3.fromRGB(146, 96, 228), function() Panels.dex() end },
 		{ "gift", "イベント", Color3.fromRGB(230, 150, 40), function() Panels.event() end },
-		{ "crown", "クラス", Color3.fromRGB(60, 170, 170), function() Panels.classShop() end },
+		{ "crown", "心", Color3.fromRGB(60, 170, 170), function() Panels.classShop() end },
 	}
 	local col = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.fromOffset(60, #items * 62 - 6), Position = UDim2.new(0, 8, 0.5, 8), Parent = townHud })
 	for i, it in items do
@@ -816,7 +816,7 @@ local function refreshProfile()
 	end
 	lvText.Text = "Lv " .. profile.lv
 	local C = G.CL[profile.cls] or G.CL.BeastTamer
-	clsText.Text = C.n
+	clsText.Text = C.n .. "の心"
 	clsText.TextColor3 = hex(C.c)
 	expFill.Size = UDim2.fromScale(math.clamp(profile.exp / Bal.expNext(profile.lv), 0, 1), 1)
 	coinText.Text = Panels.fmt(profile.coins)

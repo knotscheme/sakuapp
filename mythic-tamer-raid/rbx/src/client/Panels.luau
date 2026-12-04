@@ -899,7 +899,7 @@ local function classReveal(res)
 	UI.pad(box, 18, 16)
 	local l = UI.vlist(box, 10)
 	l.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	UI.text({ Text = "クラスロール", TextSize = 16, Size = UDim2.new(1, 0, 0, 20), LayoutOrder = 1, Parent = box })
+	UI.text({ Text = "心の召喚", TextSize = 16, Size = UDim2.new(1, 0, 0, 20), LayoutOrder = 1, Parent = box })
 	local slot = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, 0, 0, 64), LayoutOrder = 2, Parent = box })
 	UI.corner(slot, 10)
 	local sg = UI.grad(slot, UI.C.card, UI.C.card2, 0)
@@ -918,7 +918,7 @@ local function classReveal(res)
 	end
 	local function show(k)
 		local v = G.CL[k]
-		nm.Text = v.n
+		nm.Text = v.n .. "の心"
 		nm.TextColor3 = hex(v.c):Lerp(Color3.new(1, 1, 1), 0.3)
 		bar.BackgroundColor3 = hex(v.c)
 		sg.Color = ColorSequence.new(hex(v.c):Lerp(UI.C.card2, 0.6), UI.C.card2)
@@ -942,16 +942,16 @@ local function classReveal(res)
 		sst.Color = hex(v.c)
 		UI.pop(slot)
 		if res.new then
-			msg.Text = "<font color=\"#ffd84a\"><b>NEW!</b></font>  " .. v.n .. "を手に入れた！\n秘術「" .. G.SPELL[res.k].n .. "」"
-			ctx.banner("クラス獲得！", v.n)
+			msg.Text = "<font color=\"#ffd84a\"><b>NEW!</b></font>  " .. v.n .. "の心を授かった！\n秘術「" .. G.SPELL[res.k].n .. "」"
+			ctx.banner("心を授かった！", v.n .. "の心")
 		else
-			msg.Text = "もう持っているクラスでした…\n<font color=\"#ffd84a\">コイン +" .. UI.fmt(res.dup or 0) .. "</font> に変わりました"
+			msg.Text = "もう持っている心でした…\n<font color=\"#ffd84a\">コイン +" .. UI.fmt(res.dup or 0) .. "</font> に変わりました"
 		end
 		row.Visible = true
 		local d = ctx.prof()
 		if res.new and d.cls ~= res.k then
 			UI.btn(row, { text = "閉じる", kind = "sub", ts = 13, size = UDim2.new(0.4, -4, 1, 0) }, close)
-			UI.btn(row, { text = "このクラスにする", ts = 13, size = UDim2.new(0.6, -4, 1, 0), pos = UDim2.new(0.4, 4, 0, 0) }, function()
+			UI.btn(row, { text = "この心を宿す", ts = 13, size = UDim2.new(0.6, -4, 1, 0), pos = UDim2.new(0.4, 4, 0, 0) }, function()
 				close()
 				clsSel = res.k
 				ctx.act("class", res.k)
@@ -964,7 +964,7 @@ end
 
 local CLROLL = 10
 function P.classShop()
-	open("classShop", "クラス", 2000, 2000, function(body)
+	open("classShop", "英雄の心", 2000, 2000, function(body)
 		local d = ctx.prof()
 		clsSel = clsSel or d.cls
 		-- 全画面：左＝一覧、真ん中＝大きなキャラ、右＝くわしく
@@ -1011,8 +1011,8 @@ function P.classShop()
 			local avf = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(av, av), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, -14), ZIndex = 2, Parent = Cn })
 			avLayers(avf, avKey(d.av, d.weapon), av)
 		end
-		UI.text({ Text = cv.n, TextSize = 22, TextColor3 = hex(cv.c):Lerp(Color3.new(1, 1, 1), 0.2), Size = UDim2.new(1, 0, 0, 28), AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Parent = Cn })
-		UI.lhd(L, "クラスロール：1回 ジェム" .. CLROLL .. "個。もう持っているクラスはコインに変わる")
+		UI.text({ Text = cv.n .. "の心", TextSize = 22, TextColor3 = hex(cv.c):Lerp(Color3.new(1, 1, 1), 0.2), Size = UDim2.new(1, 0, 0, 28), AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Parent = Cn })
+		UI.lhd(L, "心の召喚：1回 ジェム" .. CLROLL .. "個。心を宿すと、その力（能力・秘術）が使える。持っている心はコインに変わる")
 		local sf = UI.scroll(L, UDim2.new(1, 0, 1, -20), UDim2.fromOffset(0, 20))
 		UI.vlist(sf, 6)
 		for i, k in ipairs(CL_ORDER) do
@@ -1042,10 +1042,10 @@ function P.classShop()
 				local bar = UI.frame({ BackgroundColor3 = hex(v.c), Size = UDim2.new(0, 3, 1, -14), Position = UDim2.fromOffset(6, 7), Parent = row })
 				UI.corner(bar, 2)
 			end
-			UI.text({ Text = v.n, TextSize = 14, TextColor3 = if own then Color3.new(1, 1, 1) else UI.C.mute, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -ix - 94, 0, 18), Position = UDim2.fromOffset(ix, 4), Parent = row })
+			UI.text({ Text = v.n .. "の心", TextSize = 14, TextColor3 = if own then Color3.new(1, 1, 1) else UI.C.mute, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -ix - 94, 0, 18), Position = UDim2.fromOffset(ix, 4), Parent = row })
 			UI.text({ Text = (splitDesc(v.d)), TextSize = 10, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -ix - 94, 0, 14), Position = UDim2.fromOffset(ix, 24), Parent = row })
 			if cur or own then
-				local b = UI.badge(row, if cur then "使用中" else "所持", if cur then UI.C.eq else UI.C.ok)
+				local b = UI.badge(row, if cur then "宿している" else "所持", if cur then UI.C.eq else UI.C.ok)
 				b.AnchorPoint = Vector2.new(1, 0.5)
 				b.Position = UDim2.new(1, -10, 0.5, 0)
 			else
@@ -1069,17 +1069,17 @@ function P.classShop()
 			table.insert(kv, { "入手", "最初から持っている" })
 		end
 		detail(R, {
-			title = v.n,
+			title = v.n .. "の心",
 			titleCol = hex(v.c):Lerp(Color3.new(1, 1, 1), 0.25),
 			desc = if rest ~= "" then rest else v.d,
 			note = "<b>秘術「" .. sp.n .. "」</b>\n" .. sp.d,
 			kv = kv,
 			cta = {
-				if cur then { text = "使用中", dis = true } elseif own then { text = "このクラスに切りかえる", kind = "sub", fn = function()
+				if cur then { text = "宿している", dis = true } elseif own then { text = "この心を宿す", kind = "sub", fn = function()
 					ctx.act("class", k)
 				end } else { text = "まだ持っていません", dis = true },
-				{ text = "クラスロールを回す", price = { "gem", CLROLL }, dis = (d.gems or 0) < CLROLL, fn = function()
-					ctx.confirm("クラスロールを回しますか？", "ジェム" .. CLROLL .. "個で、ランダムに1つのクラスが出ます。\nもう持っているクラスが出たらコインに変わります", "回す", function()
+				{ text = "心を召喚する", price = { "gem", CLROLL }, dis = (d.gems or 0) < CLROLL, fn = function()
+					ctx.confirm("心を召喚しますか？", "ジェム" .. CLROLL .. "個で、ランダムに1つの英雄の心を授かります。\nもう持っている心が出たらコインに変わります", "召喚", function()
 						local res = ctx.act("classRoll")
 						if res and res.ok then
 							classReveal(res)
@@ -1348,7 +1348,7 @@ function P.status()
 			title = "テイマー Lv." .. d.lv,
 			chips = { { v.n, hex(v.c) } },
 			kv = { { "リーダーの攻撃力", if #d.party > 0 then fmt(townLead(d)) else "—", UI.C.on }, { "魔導書", bk.n }, { "秘術", sp.n }, { "モンスター", #d.mons .. " / " .. d.up.box .. "体" } },
-			note = "クラスは街の「クラスの館」、魔導書は「魔導書ショップ」で変えられます",
+			note = "英雄の心は街の「心の神殿」、魔導書は「魔導書ショップ」で変えられます",
 		})
 	end)
 end

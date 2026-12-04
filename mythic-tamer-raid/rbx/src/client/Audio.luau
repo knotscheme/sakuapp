@@ -70,6 +70,13 @@ local function load(scene: string): Sound?
 			task.wait(0.1)
 		end
 		if s.IsLoaded and s.TimeLength > 0 then
+			-- 曲の終わりで止まったら、すぐ最初から（くり返し）
+			s.Ended:Connect(function()
+				if cur == s then
+					s.TimePosition = 0
+					s:Play()
+				end
+			end)
 			tracks[scene] = s
 			return s
 		end
@@ -112,6 +119,18 @@ function Audio.bgm(scene: string)
 		end
 	end)
 end
+
+-- 見張り：BGM が止まっていたら最初からかけ直す（Looped でも曲の終わりで止まることがあるため）
+task.spawn(function()
+	while true do
+		task.wait(1)
+		local s = cur
+		if s and s.Parent and not s.IsPlaying and s.IsLoaded then
+			s.TimePosition = 0
+			s:Play()
+		end
+	end
+end)
 
 function Audio.setMuted(m: boolean)
 	Audio.muted = m

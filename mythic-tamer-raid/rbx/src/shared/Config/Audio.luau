@@ -8,8 +8,8 @@ return {
 	sfxVolume = 0.6,
 	bgm = {
 		town = { 9047876673, 9045862826, 5798034500 }, -- 街：明るい冒険
-		battle = { 4770285918, 6337669508 }, -- ダンジョン
-		boss = { 6395361059, 4770285918 }, -- ボス（WAVE 5）
+		battle = { 1837222909, 1837222935, 1836102180, 1837301451 }, -- ダンジョン：APM「Heroic Battle」（勇ましいオーケストラ）。読めなければ次へ
+		boss = { 1837301451, 6395361059, 1837222935 }, -- ボス（WAVE 5）：APM「Epic Battle Simulator」
 	},
 	sfx = {
 		click = { "rbxasset://sounds/electronicpingshort.wav", 0.35, 1.6 }, -- { 音, 音量, 速さ }

@@ -1,0 +1,34 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+/* Roblox のサムネイルアイコン（512×512）：虹色の神話のたまごが割れて、ドラゴンが生まれる。ロゴなし・1つの絵だけ */
+html,body{margin:0}canvas{display:block}
+</style></head><body><canvas id="c" width="512" height="512"></canvas><script>
+const L=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
+(async()=>{const egg=await L('../../assets/pixel/item/eggs.png'),dr=await L('../../assets/pixel/mon/dragon_Water.png');
+const c=document.getElementById('c'),g=c.getContext('2d');g.imageSmoothingEnabled=false;
+const cx=256,cy=300;
+// 背景：中心が光る（白→金→オレンジ→紫）
+let rg=g.createRadialGradient(cx,cy,10,cx,cy,420);rg.addColorStop(0,'#fffbe0');rg.addColorStop(.18,'#ffe07a');rg.addColorStop(.45,'#ff8a3a');rg.addColorStop(.75,'#c2306e');rg.addColorStop(1,'#3a1060');g.fillStyle=rg;g.fillRect(0,0,512,512);
+// 光の筋
+g.save();g.translate(cx,cy);g.globalCompositeOperation='screen';
+for(let i=0;i<18;i++){g.rotate(Math.PI*2/18);g.fillStyle=i%2?'#ffffff22':'#fff3b018';g.beginPath();g.moveTo(0,0);g.lineTo(-40,-520);g.lineTo(40,-520);g.closePath();g.fill()}
+g.restore();
+// たまご（虹）：56×64 を 5倍
+const E=4.6,ew=56,eh=64,ex=cx-ew*E/2,ey=238,cut=26;
+const zig=(o,flip)=>{g.beginPath();const y0=ey+cut*E;g.moveTo(ex-20,flip?ey-200:ey+eh*E+50);g.lineTo(ex-20,y0);for(let i=0;i<=8;i++)g.lineTo(ex+i*ew*E/8,y0+(i%2?-22:14));g.lineTo(ex+ew*E+20,y0);g.lineTo(ex+ew*E+20,flip?ey-200:ey+eh*E+50);g.closePath()};
+// ドラゴン（たまごの中から上半身）
+const D=3.3,dw=93*D;
+g.save();g.shadowColor='#fff8c0';g.shadowBlur=40;
+g.drawImage(dr,cx-dw/2+8,ey+cut*E-dw*0.78,dw,dw);g.restore();
+// たまごの下半分（手前）
+g.save();zig();g.clip();g.shadowColor='#0008';g.shadowBlur=24;g.shadowOffsetY=8;g.drawImage(egg,5*56,0,ew,eh,ex,ey,ew*E,eh*E);g.restore();
+// 上の殻：左上に飛ぶ
+g.save();g.translate(118,128);g.rotate(-0.38);g.scale(.58,.58);g.translate(-(ex+ew*E/2),-(ey+cut*E/2));zig(0,1);g.clip();g.drawImage(egg,5*56,0,ew,eh,ex,ey,ew*E,eh*E);g.restore();
+// 小さな殻のかけら
+[[400,190,.4,.22],[430,300,-.7,.15],[90,330,.9,.14]].forEach(([x,y,r,s])=>{g.save();g.translate(x,y);g.rotate(r);g.scale(s,s);g.translate(-(ex+ew*E/2),-(ey+cut*E));zig(0,1);g.clip();g.drawImage(egg,5*56,0,ew,eh,ex,ey,ew*E,eh*E);g.restore()});
+// きらきら
+const sp=(x,y,s)=>{g.save();g.translate(x,y);g.fillStyle='#fff';g.shadowColor='#fff';g.shadowBlur=12;g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,r=i%2?s*.25:s;g.lineTo(Math.cos(a)*r,Math.sin(a)*r)}g.fill();g.restore()};
+[[80,90,22],[440,110,28],[470,420,18],[50,450,14],[380,60,12],[150,250,10]].forEach(a=>sp(...a));
+// 縁を少し暗く
+let v=g.createRadialGradient(cx,256,200,cx,256,380);v.addColorStop(0,'#0000');v.addColorStop(1,'#0007');g.fillStyle=v;g.fillRect(0,0,512,512);
+document.title='done'})();
+</script></body></html>

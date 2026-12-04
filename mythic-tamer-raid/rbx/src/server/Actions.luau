@@ -90,7 +90,7 @@ function H.class(d, k)
 		return { err = "ありません" }
 	end
 	if not d.ownCls[k] then
-		return { err = "まだ持っていないクラスです" }
+		return { err = "まだ持っていない心です" }
 	end
 	if d.cls == k then
 		return { err = "使用中です" }
