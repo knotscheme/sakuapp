@@ -891,6 +891,9 @@ function P.fusion()
 				local base = if (a.rank or 1) >= (b.rank or 1) then a else b
 				local n = base.rank or 1
 				res = { kind = "同種ランクアップ", id = base.id, rank = n + 1, cost = 100 * n * n, shiny = base.shiny }
+				if (a.rank or 1) >= FuseAll.MAX or (b.rank or 1) >= FuseAll.MAX then
+					res = { kind = "★" .. FuseAll.MAX .. "が最大ランクです", id = base.id, rank = FuseAll.MAX, cost = 0, shiny = base.shiny, maxed = true }
+				end
 			else
 				for _, r in G.RECIPE do
 					if (r[1][1] == a.id and r[1][2] == b.id) or (r[1][1] == b.id and r[1][2] == a.id) then
@@ -940,8 +943,8 @@ function P.fusion()
 				title = (Monsters[res.id] and Monsters[res.id].n or res.id),
 				small = string.rep("★", res.rank),
 				desc = res.kind,
-				kv = { { "成功率", "100%（大成功 10%）" }, { "費用", { "coin", res.cost } } },
-				cta = { { text = "融合する", dis = d.coins < res.cost, fn = function()
+				kv = if res.maxed then { { "ランク", "★" .. FuseAll.MAX .. "（最大）" } } else { { "成功率", "100%（大成功 10%）" }, { "費用", { "coin", res.cost } } },
+				cta = { { text = if res.maxed then "最大ランク" else "融合する", dis = res.maxed or d.coins < res.cost, fn = function()
 					ctx.confirm("融合しますか？", "素材の2体はいなくなり、" .. (Monsters[res.id] and Monsters[res.id].n or "") .. " ★" .. res.rank .. " になります", "融合する", function()
 						local r = ctx.act("fuse", sel[1], sel[2])
 						if r and r.ok then
@@ -963,7 +966,7 @@ function P.fusion()
 				cta = { bulkBtn },
 			})
 		else
-			detail(inner, { cta = { bulkBtn }, note = (if #ms == 2 then "この組み合わせでは融合できません。\n" else "") .. "<b>融合のルール</b>\n・1体えらぶと、そのモンスターの一括融合ができます\n・同じモンスター2体 → ランクアップ\n・フレイムウルフ＋リーフスライム → キメラ\n・グリフォン＋タートル → ユニコーン" })
+			detail(inner, { cta = { bulkBtn }, note = (if #ms == 2 then "この組み合わせでは融合できません。\n" else "") .. "<b>融合のルール</b>\n・1体えらぶと、そのモンスターの一括融合ができます\n・同じモンスター2体 → ランクアップ（★" .. FuseAll.MAX .. "まで）\n・フレイムウルフ＋リーフスライム → キメラ\n・グリフォン＋タートル → ユニコーン" })
 		end
 	end)
 end

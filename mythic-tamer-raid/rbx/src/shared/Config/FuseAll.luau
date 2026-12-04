@@ -2,6 +2,9 @@
 -- 編成中・色違いは素材にしない。費用は1回ごとに 100×ランク²（ふつうの融合と同じ）。コインが足りなくなったらそこまで
 local FuseAll = {}
 
+-- ランクの上限（★10）。上限のモンスターはもう融合できない。大成功でも上限をこえない
+FuseAll.MAX = 10
+
 function FuseAll.cost(rank: number): number
 	return 100 * rank * rank
 end
@@ -43,7 +46,7 @@ function FuseAll.plan(d, only: string?)
 		while r <= top do
 			local c = cnt[r] or 0
 			local pairs_ = c // 2
-			while pairs_ > 0 and coins >= FuseAll.cost(r) do
+			while pairs_ > 0 and r < FuseAll.MAX and coins >= FuseAll.cost(r) do
 				coins -= FuseAll.cost(r)
 				cost += FuseAll.cost(r)
 				n += 1

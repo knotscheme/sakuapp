@@ -209,6 +209,9 @@ function A.fusePreview(d, ua, ub)
 	if a.id == b.id then
 		local base = if (a.rank or 1) >= (b.rank or 1) then a else b
 		local n = base.rank or 1
+		if (a.rank or 1) >= FuseAll.MAX or (b.rank or 1) >= FuseAll.MAX then
+			return { maxed = true, id = base.id, rank = FuseAll.MAX, cost = 0 }
+		end
 		return { kind = "同種ランクアップ", id = base.id, rank = n + 1, lv = base.lv, shiny = base.shiny, cost = 100 * n * n }
 	end
 	for _, r in G.RECIPE do
@@ -225,6 +228,9 @@ function H.fuse(d, ua, ub)
 	if not pv then
 		return { err = "この組み合わせは融合できません" }
 	end
+	if pv.maxed then
+		return { err = "★" .. FuseAll.MAX .. "が最大です" }
+	end
 	if not pay(d, pv.cost) then
 		return { err = "コインが足りません" }
 	end
@@ -234,7 +240,7 @@ function H.fuse(d, ua, ub)
 			table.remove(d.mons, i)
 		end
 	end
-	local m = { uid = d.nextUid, id = pv.id, lv = pv.lv or 1, rank = pv.rank + (if big then 1 else 0), shiny = pv.shiny }
+	local m = { uid = d.nextUid, id = pv.id, lv = pv.lv or 1, rank = math.min(FuseAll.MAX, pv.rank + (if big then 1 else 0)), shiny = pv.shiny }
 	d.nextUid += 1
 	table.insert(d.mons, m)
 	local party = {}
@@ -309,7 +315,7 @@ function H.fuseAll(d, only)
 					end
 				end
 			end
-			if r > top then
+			if r > top or r >= FuseAll.MAX then
 				break
 			end
 			-- レベルの高いものを残すように、高い順に2体ずつ
@@ -326,7 +332,7 @@ function H.fuseAll(d, only)
 				if big then
 					bigs += 1
 				end
-				local m = { uid = d.nextUid, id = id, lv = math.max(a.lv or 1, b.lv or 1), rank = r + 1 + (if big then 1 else 0) }
+				local m = { uid = d.nextUid, id = id, lv = math.max(a.lv or 1, b.lv or 1), rank = math.min(FuseAll.MAX, r + 1 + (if big then 1 else 0)) }
 				d.nextUid += 1
 				table.insert(d.mons, m)
 				table.insert(pool, m)
