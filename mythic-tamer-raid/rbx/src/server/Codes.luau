@@ -3,4 +3,5 @@ return {
 	WELCOME = { coins = 10000, gems = 500, msg = "コイン10,000・ダイヤ500" },
 	XMAS = { gems = 500, tickets = { xmas = 3 }, msg = "ミッドナイトガチャチケット×3・ダイヤ500" },
 	TEST2UX8 = { gems = 50000, msg = "ダイヤ50,000（テスト用）" },
+	TEST5D7U = { coins = 100000, gems = 100000, msg = "コイン100,000・ダイヤ100,000（テスト用）" },
 }
