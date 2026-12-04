@@ -102,6 +102,25 @@ for n, t in EV:
         put(np.random.uniform(-1, 1, len(tt)) * np.sin(np.pi * tt / d) * .1, t - .05)
         for i, m in enumerate([79, 84, 88]):
             put(sq(f(m), .08, .5, .06, 20), t + i * .05)
+    elif n == 'boss':  # 低いうなり＋ドーン
+        d = 1.2
+        tt = np.arange(int(SR * d)) / SR
+        put(np.sin(2 * np.pi * (55 - 20 * tt) * tt) * np.exp(-tt * 2) * .5, t)
+        put(noise(.8, .3, 4), t)
+    elif n == 'spell':  # 上がっていくキラキラ
+        for i, m in enumerate([72, 76, 79, 84, 88, 91]):
+            put(sq(f(m), .12, .25, .08, 10), t + i * .05)
+    elif n == 'ougi':  # ためて大爆発
+        for i in range(10):
+            put(sq(f(60 + i * 3), .06, .5, .06, 10), t + i * .06)
+        bt = t + 1.4
+        put(noise(1.2, .5, 3), bt)
+        tt = np.arange(int(SR * .6)) / SR
+        put(np.sin(2 * np.pi * (90 - 120 * tt) * tt) * np.exp(-tt * 5) * .6, bt)
+    elif n == 'fever':
+        for i, m in enumerate([79, 83, 86, 91, 86, 91]):
+            put(sq(f(m), .1, .5, .1, 8), t + i * .07)
+EV_ = dict(EV)
 # バトル中の打撃音（ランダム）
 rng = np.random.default_rng(3)
 t = battle + .6
@@ -110,7 +129,7 @@ while t < endT - .2:
     put(sq(f(40 + rng.integers(0, 6)), .07, .5, .08, 30), t)
     if rng.random() < .2:  # 会心
         put(sq(f(91), .1, .5, .06, 15), t + .03)
-    t += rng.uniform(.18, .45)
+    t += rng.uniform(.08, .2) if t > EV_.get('ougi', 1e9) + 1.4 else rng.uniform(.18, .45)
 
 # フェードと音量
 fade = int(SR * .5)

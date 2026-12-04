@@ -28,7 +28,11 @@ for(const i of [1,2,4]){await W(650);const r=(await p.$$('.fcr'))[i];if(r){await
 await W(500);
 // バトル
 await E("closeModal();RS.max=4;room=[{you:1,name:'あなた',cfg:S.av,cls:S.cls},{name:'ガロ',cfg:botCfg(),cls:'Guardian'},{name:'ミナ',cfg:botCfg(),cls:'Summoner'},{name:'レン',cfg:botCfg(),cls:'Hunter'}];startBattle()");ev('battle');await cap('Co-op idle raids with friends');
-await W(6200);
+await W(900);
+// 派手に：ボス登場（敵を周りに集める）→ 魔導書の秘術 → 自分のモンスターの奥義（カットイン）
+await E("for(let i=0;i<14;i++)B.queue.push({id:B.d.mi[i%4],hp:B.base*2});B.wave=9;nextWave();if(B.boss){B.boss.x=B.ax+170;B.boss.y=B.ay+10}for(let i=0;i<12;i++){const e=spawn({id:B.d.mi[i%4],hp:B.base*4});const t=i/12*6.28;e.x=B.ax+Math.cos(t)*190;e.y=B.ay+Math.sin(t)*95}");ev('boss');await W(1300);
+await E("bookSpell(B.allies.find(a=>a.you))");ev('spell');await W(1100);
+await E("ougi(B.mons.find(m=>m.mine))");ev('ougi');await W(3400);
 await cap('');await p.evaluate(()=>{const e=document.createElement('div');e.id='end';document.getElementById('stage').appendChild(e);requestAnimationFrame(()=>e.style.opacity=1)});ev('end');
 await W(2600);ev('stop');
 require('fs').writeFileSync(S+'/ev.json',JSON.stringify(EV));console.log(JSON.stringify(EV),errs);
