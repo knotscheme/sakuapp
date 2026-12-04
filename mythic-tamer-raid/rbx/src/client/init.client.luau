@@ -278,7 +278,19 @@ local function addAura(a, dw: number, dh: number)
 		return
 	end
 	a.rfx = { f = f, w = dw, h = dh, tm = math.random() * f.iv }
-	-- 光の丸と足元の輪は外した（描きおこしのオーラ連番ができたら差しかえる）
+	-- エピック以上：描きおこしのオーラ（足元の輪＋のぼる光。8コマをゆっくりループ、少し透かして目立ちすぎないように）
+	if f.gl then
+		local g = Instance.new("ImageLabel")
+		g.BackgroundTransparency = 1
+		g.AnchorPoint = Vector2.new(0.5, 0.8)
+		local w = math.max(dw * 1.25, 64)
+		g.Size = UDim2.fromOffset(w, w * 102 / 120)
+		g.Position = UDim2.fromOffset(0, 2)
+		g.ImageTransparency = if v.r == "Ultra" then 0.45 else 0.35
+		g.ZIndex = 1
+		g.Parent = a.root
+		a.rfx.aura, a.rfx.ar, a.rfx.fr = g, v.r, -1
+	end
 end
 local function stepAura(a, dt: number)
 	local x = a.rfx
@@ -286,12 +298,13 @@ local function stepAura(a, dt: number)
 		return
 	end
 	local f = x.f
-	if x.glow then
-		local p = if f.pulse and math.floor(a.t * 4) % 2 == 1 then 0.45 else 0.25
-		x.glow.ImageTransparency = p
-		if #f.gl > 1 then
-			x.glow.ImageColor3 = hexC(f.gl[math.floor(a.t * 1.5) % #f.gl + 1])
+	if x.aura then
+		local fr = math.floor(a.t / 0.16) % 8
+		if fr ~= x.fr then
+			x.fr = fr
+			Sprite.apply(x.aura, "Aura/aura_" .. x.ar .. "_" .. fr)
 		end
+		return -- 粒は絵の中にあるので出さない
 	end
 	x.tm -= dt
 	if x.tm > 0 then

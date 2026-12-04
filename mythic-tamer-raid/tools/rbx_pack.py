@@ -139,6 +139,9 @@ module('LoadingPoster', [(f'p{i}', _pst.crop(((i % 2) * 960, (i // 2) * 540, (i 
 module('Mon', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('assets/pixel/mon/*.png'))] + [(os.path.basename(f)[5:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/boss_*.png'))])
 
 
+# レア度のオーラ（tools/aura_sheet.py。1コマ 120×102・8コマのループ）
+module('Aura', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/aura/*.png'))])
+
 # ---- アトラスを作る（グループごと。棚づめ）
 def pack(items, M=1024):
     order = sorted(range(len(items)), key=lambda i: (-items[i][1].size[1], -items[i][1].size[0]))

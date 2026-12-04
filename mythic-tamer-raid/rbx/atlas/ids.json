@@ -117,6 +117,7 @@
   "ArenaGrassland",
   "ArenaSkyRuins",
   "ArenaVolcano",
+  "Aura",
   "Av",
   "Class",
   "ClassBg",
@@ -194,5 +195,9 @@
  "Av_15.png": {
   "sha": "76cad17a1963c215a43cbccf20b7e09f1ed5ea77",
   "id": 93357376677527
+ },
+ "Aura_0.png": {
+  "sha": "5d53d46697120343acba0be15dd39cd7a268edc4",
+  "id": 90458082809178
  }
 }
