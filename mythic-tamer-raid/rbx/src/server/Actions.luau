@@ -8,6 +8,7 @@ local Monsters = require(Shared.Config.Monsters)
 local F = require(Shared.Formulas)
 local PD = require(script.Parent.PlayerData)
 local Daily = require(Shared.Config.Daily)
+local FuseAll = require(Shared.Config.FuseAll)
 local Shop = require(Shared.Config.Shop)
 local Codes = require(script.Parent.Codes)
 
@@ -247,6 +248,68 @@ function H.fuse(d, ua, ub)
 	d.party = party
 	d.dex[m.id] = true
 	return { ok = true, big = big, id = m.id, rank = m.rank }
+end
+
+-- 一括融合（ルールは Shared/Config/FuseAll）。大成功（10%）はふつうの融合と同じ
+function H.fuseAll(d)
+	local n, total, bigs = 0, 0, 0
+	local pools = FuseAll.pools(d)
+	local gone = {}
+	local ids = {}
+	for id in pools do
+		table.insert(ids, id)
+	end
+	table.sort(ids)
+	for _, id in ids do
+		local pool = pools[id]
+		local r = 1
+		while true do
+			local at = {}
+			local top = 0
+			for _, m in pool do
+				if not gone[m.uid] then
+					top = math.max(top, m.rank or 1)
+					if (m.rank or 1) == r then
+						table.insert(at, m)
+					end
+				end
+			end
+			if r > top then
+				break
+			end
+			-- レベルの高いものを残すように、高い順に2体ずつ
+			table.sort(at, function(a, b)
+				return (a.lv or 1) > (b.lv or 1)
+			end)
+			local i = 1
+			while at[i + 1] and d.coins >= FuseAll.cost(r) do
+				local a, b = at[i], at[i + 1]
+				d.coins -= FuseAll.cost(r)
+				total += FuseAll.cost(r)
+				gone[a.uid], gone[b.uid] = true, true
+				local big = rng:NextNumber() < 0.1
+				if big then
+					bigs += 1
+				end
+				local m = { uid = d.nextUid, id = id, lv = math.max(a.lv or 1, b.lv or 1), rank = r + 1 + (if big then 1 else 0) }
+				d.nextUid += 1
+				table.insert(d.mons, m)
+				table.insert(pool, m)
+				n += 1
+				i += 2
+			end
+			r += 1
+		end
+	end
+	if n == 0 then
+		return { err = "融合できる組み合わせがありません" }
+	end
+	for i = #d.mons, 1, -1 do
+		if gone[d.mons[i].uid] then
+			table.remove(d.mons, i)
+		end
+	end
+	return { ok = true, n = n, cost = total, big = bigs }
 end
 
 -- 孵す（useGem＝ダイヤで今すぐ）

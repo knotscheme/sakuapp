@@ -12,6 +12,7 @@ local UI = require(script.Parent.UI)
 local Hatch = require(script.Parent.Hatch)
 local Fx = require(script.Parent.Fx)
 local Daily = require(Shared.Config.Daily)
+local FuseAll = require(Shared.Config.FuseAll)
 local Shop = require(Shared.Config.Shop)
 local MarketplaceService = game:GetService("MarketplaceService")
 
@@ -839,9 +840,56 @@ function P.fusion()
 		end
 		sel = alive
 		local L, R, lw = mdL(body, 250)
-		UI.lhd(L, "BOX（" .. #d.mons .. "体）— 素材を2体えらんでください")
+		local hd = UI.lhd(L, "BOX（" .. #d.mons .. "体）— 素材を2体えらんでください")
+		hd.Size = UDim2.new(1, -112, 0, 16)
+		-- 一括融合：同じモンスター・同じランクを2体ずつまとめて
+		local fn, fcost, fby = FuseAll.plan(d)
+		UI.btn(L, { text = "一括融合" .. (if fn > 0 then "（" .. fn .. "回）" else ""), kind = "gold", ts = 11, dis = fn == 0, size = UDim2.fromOffset(108, 20), anchor = Vector2.new(1, 0), pos = UDim2.new(1, 0, 0, -2) }, function()
+			local lines = {}
+			for id, x in fby do
+				table.insert(lines, { Monsters[id] and Monsters[id].no or 0, (Monsters[id] and Monsters[id].n or id) .. " ×" .. x[1] .. "回 → 最高★" .. x[2] })
+			end
+			table.sort(lines, function(a, b)
+				return a[1] < b[1]
+			end)
+			local txt = {}
+			for i, x in lines do
+				if i <= 6 then
+					table.insert(txt, x[2])
+				end
+			end
+			if #lines > 6 then
+				table.insert(txt, "ほか " .. (#lines - 6) .. "種類")
+			end
+			ctx.confirm("一括融合しますか？", "同じモンスター・同じランクを2体ずつ融合します（編成中・色違いは使いません）\n" .. table.concat(txt, "\n"), "一括融合", function()
+				local r = ctx.act("fuseAll")
+				if r and r.ok then
+					sel = {}
+					ctx.banner(if r.big > 0 then "大成功 ×" .. r.big .. "！" else "一括融合 完了！", r.n .. "回 融合しました")
+					P.refresh()
+				end
+			end, { price = { "coin", fcost } })
+		end)
 		local sf = cardScroll(L, 20, lw, 86, 96)
-		for i, m in d.mons do
+		-- 同じモンスターが並ぶように：図鑑の番号 → ランクの高い順 → レベルの高い順
+		local list = table.clone(d.mons)
+		table.sort(list, function(a, b)
+			local na, nb = Monsters[a.id] and Monsters[a.id].no or 999, Monsters[b.id] and Monsters[b.id].no or 999
+			if na ~= nb then
+				return na < nb
+			end
+			if a.id ~= b.id then
+				return a.id < b.id
+			end
+			if (a.rank or 1) ~= (b.rank or 1) then
+				return (a.rank or 1) > (b.rank or 1)
+			end
+			if (a.lv or 1) ~= (b.lv or 1) then
+				return (a.lv or 1) > (b.lv or 1)
+			end
+			return a.uid < b.uid
+		end)
+		for i, m in list do
 			local j = table.find(sel, m.uid)
 			monCard(sf, m, j ~= nil, function()
 				local jj = table.find(sel, m.uid)
