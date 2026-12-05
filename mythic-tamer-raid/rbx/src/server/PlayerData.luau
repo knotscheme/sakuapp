@@ -49,6 +49,7 @@ local function default()
 		tickets = { xmas = 0 }, -- ガチャのチケット
 		st = {}, -- 累計（hatch＝孵した数・fuse＝融合した数・boss＝倒したボスの数）。メインクエストで使う
 		mq = 0, -- メインクエストを受け取った数
+		mqv = 2, -- メインクエストの版（2＝7章×10のストーリー版）
 		codes = {}, -- 使ったコード
 		seenVer = "", -- お知らせを見たバージョン
 		receipts = {}, -- 処理したダイヤ購入（同じ購入を2回数えないため。新しい50件）
@@ -108,6 +109,11 @@ function PD.load(plr: Player)
 		end
 	end
 	local d = if type(data) == "table" then migrate(data) else default()
+	if (d.mqv or 0) < 2 then
+		-- メインクエストがストーリー版（7章×10）になったので、最初からやり直す
+		d.mq = 0
+		d.mqv = 2
+	end
 	PD.profiles[plr] = d
 	PD.canSave[plr] = ok
 	return d

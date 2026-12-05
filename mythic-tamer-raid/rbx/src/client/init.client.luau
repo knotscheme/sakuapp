@@ -1373,7 +1373,7 @@ local function refreshProfile()
 	if mqName then
 		local mq, p, ok = MQ.cur(profile, Monsters)
 		if mq then
-			mqName.Text = mq.d
+			mqName.Text = mq.ch .. "-" .. mq.i .. " " .. mq.n .. "：" .. mq.d
 			mqFill.Size = UDim2.fromScale(math.clamp(p / mq.goal, 0, 1), 1)
 			mqNum.Text = math.min(p, mq.goal) .. " / " .. mq.goal
 			mqRew.Text = if ok then "受け取れる！" else ""

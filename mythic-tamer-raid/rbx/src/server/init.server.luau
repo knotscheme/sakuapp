@@ -351,6 +351,10 @@ Battle.onFinish = function(plr: Player, res)
 	end
 	d.st = d.st or {}
 	d.st.boss = (d.st.boss or 0) + (res.bosses or 0)
+	if (res.bosses or 0) > 0 and res.bk then
+		local did = string.gsub(string.gsub(res.bk, "Normal$", ""), "Hard$", "")
+		d.st["b_" .. did] = (d.st["b_" .. did] or 0) + res.bosses
+	end
 	local over = 0
 	for _, r in res.eggs do
 		if not PD.addEgg(d, r, res.el) then

@@ -1750,9 +1750,10 @@ end
 --------------------------------------------------------------------------------
 -- イベント：デイリー報酬（7日）・デイリークエスト
 local evTab = "daily"
+local mqCh: number? = nil -- メインクエストでえらんでいる章
 function P.event(tab: string?)
 	evTab = tab or evTab
-	open("event", "イベント", 780, 330, function(body)
+	open("event", "イベント", 780, 440, function(body)
 		local d = ctx.prof()
 		local q = Daily.fix(d)
 		UI.tabs(body, { { "main", "メインクエスト" }, { "daily", "デイリー報酬" }, { "quest", "デイリークエスト" }, { "code", "コード入力" } }, evTab, function(k)
@@ -1761,42 +1762,74 @@ function P.event(tab: string?)
 		end)
 		local B = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, -34), Position = UDim2.fromOffset(0, 34), Parent = body })
 		if evTab == "main" then
-			-- メインクエスト：今のクエストを大きく、その先の2つを小さく出す
+			-- メインクエスト：左に章（7章）、右にえらんだ章のあらすじと10クエストを全部ならべる
 			local q, p, ok = MQ.cur(d, Monsters)
-			local i0 = (d.mq or 0) + 1
-			UI.text({ Text = "メインクエスト　" .. math.min(i0, #MQ.LIST) .. " / " .. #MQ.LIST, TextSize = 18, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 22), Parent = B })
-			UI.text({ Text = "順番にクリアすると、ダイヤ・たまご・ガチャチケットなど豪華な報酬がもらえます", TextSize = 11, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 24), Parent = B })
-			if not q then
-				UI.text({ Text = "すべてのメインクエストをクリアしました！", TextSize = 20, Size = UDim2.new(1, 0, 0, 80), Position = UDim2.fromOffset(0, 60), Parent = B })
-				return
+			local curIdx = (d.mq or 0) + 1 -- 今のクエストの通し番号
+			local curCh = if q then q.ch else #MQ.CH
+			if not mqCh or mqCh > #MQ.CH then
+				mqCh = curCh
 			end
-			local card = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, 0, 0, 104), Position = UDim2.fromOffset(0, 46), Parent = B })
-			UI.grad(card, Color3.fromRGB(96, 60, 140), Color3.fromRGB(46, 28, 78), 0)
-			UI.corner(card, 10)
-			UI.stroke(card, if ok then UI.C.gold else Color3.fromRGB(255, 200, 80), if ok then 3 else 1.5, if ok then 0 else 0.4)
-			UI.text({ Text = q.n, TextSize = 20, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -200, 0, 24), Position = UDim2.fromOffset(14, 8), Parent = card })
-			UI.text({ Text = q.d, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -200, 0, 18), Position = UDim2.fromOffset(14, 36), Parent = card })
-			local bg, fill = UI.bar(card, { Size = UDim2.new(1, -210, 0, 14), Position = UDim2.fromOffset(14, 60) }, UI.C.gold)
-			fill.Size = UDim2.fromScale(math.clamp(p / q.goal, 0, 1), 1)
-			UI.text({ Text = math.min(p, q.goal) .. " / " .. q.goal, TextSize = 10, Size = UDim2.fromScale(1, 1), ZIndex = 3, Parent = bg })
-			UI.text({ Text = "報酬", TextSize = 12, TextColor3 = Color3.fromRGB(122, 224, 106), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(34, 24), Position = UDim2.fromOffset(14, 76), Parent = card })
-			P.rwChips(card, q.rw, 18, { Position = UDim2.fromOffset(50, 76) })
-			UI.btn(card, { text = if ok then "受け取る" else "挑戦中", kind = if ok then "green" else "sub", dis = not ok, ts = 16, size = UDim2.fromOffset(160, 48), anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -14, 0.5, 0) }, function()
-				local rw = q.rw
-				local res = ctx.act("mq")
-				if res and res.ok then
-					P.reward("「" .. q.n .. "」クリア！", P.rwItems(rw))
+			local L = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(0, 150, 1, 0), Parent = B })
+			UI.vlist(L, 4)
+			for c, ch in MQ.CH do
+				local doneN = math.clamp(curIdx - 1 - (c - 1) * 10, 0, 10)
+				local sel = c == mqCh
+				local bt = UI.button({ Text = "", Size = UDim2.new(1, 0, 0, 30), LayoutOrder = c, BackgroundColor3 = if sel then Color3.fromRGB(120, 80, 170) elseif c <= curCh then UI.C.panel else UI.C.well, Parent = L }, function()
+					mqCh = c
+					P.refresh()
+				end)
+				UI.text({ Text = "第" .. c .. "章", TextSize = 12, TextColor3 = if c <= curCh then UI.C.gold else UI.C.mute, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(50, 30), Position = UDim2.fromOffset(8, 0), Parent = bt })
+				UI.text({ Text = if doneN >= 10 then "クリア" elseif c > curCh then "🔒" else doneN .. "/10", TextSize = 11, TextColor3 = if doneN >= 10 then UI.C.green else UI.C.sub, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(60, 30), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 0), Parent = bt })
+			end
+			local ch = MQ.CH[mqCh]
+			local Rr = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -160, 1, 0), Position = UDim2.fromOffset(160, 0), Parent = B })
+			UI.text({ Text = ch.n, TextSize = 17, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 20), Parent = Rr })
+			UI.text({ Text = ch.intro, TextSize = 11, TextColor3 = UI.C.lav, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, -8, 0, 30), Position = UDim2.fromOffset(0, 22), Parent = Rr })
+			local sf = UI.scroll(Rr, UDim2.new(1, 0, 1, -56), UDim2.fromOffset(0, 56))
+			UI.vlist(sf, 6)
+			local jump = 0
+			for i, x in ch.q do
+				local idx = (mqCh - 1) * 10 + i
+				local isCur, isDone, isLock = idx == curIdx, idx < curIdx, idx > curIdx
+				local pr = if isCur then p else (if isDone then x.goal else MQ.prog(d, Monsters, x.kind))
+				local row = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, 0, 0, 92), LayoutOrder = i, Parent = sf })
+				if isCur then
+					UI.grad(row, Color3.fromRGB(96, 60, 140), Color3.fromRGB(46, 28, 78), 0)
+					UI.stroke(row, UI.C.gold, if ok then 3 else 2, 0)
+					jump = (i - 1) * 98
+				else
+					UI.grad(row, UI.C.card, UI.C.card2, 0)
+					UI.stroke(row, UI.C.edge, 1, 0.55)
+					if isLock then
+						row.BackgroundTransparency = 0.35
+					end
 				end
+				UI.corner(row, 9)
+				local tc = if isLock then UI.C.mute else Color3.new(1, 1, 1)
+				UI.text({ Text = i .. ". " .. x.n, TextSize = 14, TextColor3 = if isCur then UI.C.gold else tc, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -150, 0, 18), Position = UDim2.fromOffset(10, 5), Parent = row })
+				UI.text({ Text = x.s, TextSize = 10, TextColor3 = if isLock then UI.C.mute else UI.C.lav, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, -150, 0, 26), Position = UDim2.fromOffset(10, 23), Parent = row })
+				UI.text({ Text = "目標：" .. x.d, TextSize = 11, TextColor3 = tc, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -300, 0, 14), Position = UDim2.fromOffset(10, 50), Parent = row })
+				local bg, fill = UI.bar(row, { Size = UDim2.fromOffset(130, 10), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -150, 0, 52) }, if isDone then UI.C.green else UI.C.gold)
+				fill.Size = UDim2.fromScale(math.clamp(pr / x.goal, 0, 1), 1)
+				UI.text({ Text = math.min(pr, x.goal) .. " / " .. x.goal, TextSize = 9, Size = UDim2.fromScale(1, 1), ZIndex = 3, Parent = bg })
+				P.rwChips(row, x.rw, 15, { Position = UDim2.fromOffset(10, 66) })
+				if isCur then
+					UI.btn(row, { text = if ok then "受け取る" else "挑戦中", kind = if ok then "green" else "sub", dis = not ok, ts = 14, size = UDim2.fromOffset(128, 40), anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -10, 0.5, 0) }, function()
+						local res = ctx.act("mq")
+						if res and res.ok then
+							mqCh = nil
+							local nx = MQ.LIST[idx + 1]
+							local story = if nx and nx.i == 1 then "【" .. MQ.CH[nx.ch].n .. "】\n" .. MQ.CH[nx.ch].intro elseif nx then nx.s else "すべてのメインクエストをクリアしました！"
+							P.reward("「" .. x.n .. "」クリア！", P.rwItems(x.rw), story)
+						end
+					end)
+				else
+					UI.text({ Text = if isDone then "✔ クリア済み" else "未開放", TextSize = 13, TextColor3 = if isDone then UI.C.green else UI.C.mute, Size = UDim2.fromOffset(128, 40), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Parent = row })
+				end
+			end
+			task.defer(function()
+				sf.CanvasPosition = Vector2.new(0, jump)
 			end)
-			for j = 1, 2 do
-				local nq = MQ.LIST[i0 + j]
-				if nq then
-					local r = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.45, Size = UDim2.new(1, 0, 0, 34), Position = UDim2.fromOffset(0, 156 + (j - 1) * 38), Parent = B })
-					UI.corner(r, 8)
-					UI.text({ Text = "次：" .. nq.n .. "　— " .. nq.d, TextSize = 12, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -330, 1, 0), Position = UDim2.fromOffset(12, 0), Parent = r })
-					P.rwChips(r, nq.rw, 16, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0) })
-				end
-			end
 			return
 		end
 		if evTab == "code" then
@@ -2213,7 +2246,7 @@ end
 
 -- 放置報酬
 -- 報酬を受け取った演出：暗い幕の上に、光の輪と、報酬のアイコンが1つずつ飛び出す。items＝{ { 絵の名前, 文字 } }
-function P.reward(title: string, items)
+function P.reward(title: string, items, story: string?)
 	local shade, close = ctx.overlay()
 	Audio.sfx("fanfare")
 	local box = UI.frame({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(math.max(360, #items * 116 + 60), 250), BackgroundColor3 = Color3.new(1, 1, 1), Parent = shade })
@@ -2225,6 +2258,13 @@ function P.reward(title: string, items)
 	UI.corner(glow, 60)
 	UI.text({ Text = title, TextSize = 24, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 14), ZIndex = 3, Parent = box })
 	UI.text({ Text = "報酬を受け取りました！", TextSize = 13, TextColor3 = UI.C.lav, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 46), ZIndex = 3, Parent = box })
+	if story then
+		-- ストーリーの続き（次のクエストのせりふ・新しい章のあらすじ）
+		box.Size = UDim2.fromOffset(box.Size.X.Offset, 250 + 64)
+		local stt = UI.text({ Text = story, TextSize = 12, TextWrapped = true, TextColor3 = Color3.fromRGB(230, 220, 255), BackgroundTransparency = 0.5, BackgroundColor3 = Color3.fromRGB(12, 8, 30), Size = UDim2.new(1, -36, 0, 54), Position = UDim2.fromOffset(18, 190), ZIndex = 3, Parent = box })
+		UI.corner(stt, 8)
+		UI.pad(stt, 8, 4)
+	end
 	local row = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 70), Size = UDim2.fromOffset(#items * 116, 110), ZIndex = 3, Parent = box })
 	for i, it in items do
 		local c = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.3, Size = UDim2.fromOffset(104, 104), Position = UDim2.fromOffset((i - 1) * 116 + 6, 0), ZIndex = 3, Parent = row })
