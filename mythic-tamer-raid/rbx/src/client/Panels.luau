@@ -13,6 +13,7 @@ local Hatch = require(script.Parent.Hatch)
 local Fx = require(script.Parent.Fx)
 local Daily = require(Shared.Config.Daily)
 local MQ = require(Shared.Config.MainQuest)
+local Balance = require(Shared.Config.Balance)
 local FuseAll = require(Shared.Config.FuseAll)
 local Shop = require(Shared.Config.Shop)
 local Sell = require(Shared.Config.Sell)
@@ -1310,12 +1311,187 @@ end
 
 -- ステータス・編成：上に編成の枠、下にBOX、右にテイマー。ドラッグで入れる・入れ替える・外す
 -- 「売る」を押すと売るモード：BOXをタップしてえらび、右の板で確認してからコインにする
+local WZT = { multi = "近くの敵%d体", volley = "%d連射", single = "単体に大ダメージ", aoe = "着弾地点の周り", line = "直線上を貫く", field = "まわりの敵まとめて", all = "画面中の敵ぜんぶ" }
+-- テイマーのステータス（編成画面の「テイマー」タブ）
+local function heroStatus(body: Frame, d)
+	local v = G.CL[d.cls] or G.CL.BeastTamer
+	local sp = G.SPELL[d.cls] or G.SPELL.BeastTamer
+	local bk = G.BOOKS[d.weapon] or G.BOOKS.novice
+	local L, R = mdL(body, 330)
+	local h = UI.frame({ BackgroundColor3 = hex(v.c), BackgroundTransparency = 0.8, Size = UDim2.new(1, 0, 1, 0), Parent = L })
+	UI.corner(h, 10)
+	artAv(avKey(d.av, d.weapon), 200)(h)
+	UI.text({ Text = "テイマー Lv." .. d.lv, TextSize = 18, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 22), Position = UDim2.fromOffset(0, 8), Parent = h })
+	local hp = 300 + 40 * (d.lv - 1)
+	detail(R, {
+		title = v.n .. "の心",
+		chips = { { "宿している心", hex(v.c) } },
+		desc = v.d,
+		kv = {
+			{ "レベル", "Lv." .. d.lv .. "（EXP " .. fmt(d.exp) .. " / " .. fmt(Balance.expNext(d.lv)) .. "）" },
+			{ "最大HP", fmt(hp) },
+			{ "リーダーの攻撃力", if #d.party > 0 then fmt(townLead(d)) else "—", UI.C.on },
+			{ "魔導書", bk.n },
+			{ "魔導書の効果", bk.d },
+			{ "秘術", sp.n },
+			{ "秘術の効果", sp.d },
+			{ "モンスター", #d.mons .. " / " .. d.up.box .. "体" },
+			{ "図鑑", (function()
+				local n = 0
+				for _ in d.dex do
+					n += 1
+				end
+				return n .. "種類"
+			end)() },
+		},
+		note = "心は街の「クラスの館」、魔導書は「魔導書ショップ」で変えられます",
+	})
+end
+
+-- モンスターのくわしいステータス（編成画面の右）。下に「チームに入れる」などのボタン
+local function monStatus(R: Frame, d, m, setParty: ({ number }) -> ())
+	local v = Monsters[m.id] or { n = m.id, r = "Common", el = "Grass", atk = 0 }
+	local rr = G.RAR[v.r or "Common"]
+	local el = G.EL[v.el] or G.EL.Grass
+	local M = Skills[m.id]
+	local bk = F.bookOf(d.weapon, m.id)
+	local inP = table.find(d.party, m.uid)
+	local cta = {}
+	if inP then
+		if inP ~= 1 then
+			table.insert(cta, { text = "リーダーにする", kind = "gold", ts = 13, fn = function()
+				local np = table.clone(d.party)
+				table.remove(np, inP)
+				table.insert(np, 1, m.uid)
+				setParty(np)
+			end })
+		end
+		table.insert(cta, { text = "チームから外す", kind = "red", ts = 13, dis = #d.party <= 1, fn = function()
+			if #d.party <= 1 then
+				ctx.toast("リーダーは外せません（1体は必要です）")
+				return
+			end
+			local np = table.clone(d.party)
+			table.remove(np, inP)
+			setParty(np)
+		end })
+	else
+		local full = #d.party >= d.up.slot
+		table.insert(cta, { text = if full then "いちばん弱い子と入れかえる" else "チームに入れる", kind = "green", ts = 13, fn = function()
+			local np = table.clone(d.party)
+			if #np < d.up.slot then
+				table.insert(np, m.uid)
+			else
+				-- 枠がいっぱい：リーダー以外でいちばん攻撃力の低い子と入れかえる
+				local wi, wa = nil, math.huge
+				for i = 2, #np do
+					for _, x in d.mons do
+						if x.uid == np[i] then
+							local a = F.mAtk(x, d.cls, d.weapon, d.up.atk)
+							if a < wa then
+								wi, wa = i, a
+							end
+						end
+					end
+				end
+				if not wi then
+					ctx.toast("編成枠がいっぱいです")
+					return
+				end
+				np[wi] = m.uid
+			end
+			setParty(np)
+		end })
+	end
+	local lv = m.lv or 1
+	local nxt = if lv >= MQ.MON_MAX then "最大" else fmt(m.exp or 0) .. " / " .. fmt(MQ.monNext(lv))
+	local crit = (M and M.p and M.p.crit or 0) + bk.crit
+	local kv = {
+		{ "攻撃力", fmt(F.mAtk(m, d.cls, d.weapon, d.up.atk)), UI.C.on },
+		{ "リーダーにしたとき", fmt((function()
+			local np = { m }
+			for _, u in d.party do
+				if u ~= m.uid then
+					for _, x in d.mons do
+						if x.uid == u and #np < d.up.slot then
+							table.insert(np, x)
+						end
+					end
+				end
+			end
+			return F.leadAtk(np, 1, d.cls, d.weapon, d.up.atk)
+		end)()) },
+		{ "レベル", "Lv." .. lv .. " / " .. MQ.MON_MAX },
+		{ "次のLvまで", nxt },
+		{ "ランク", string.rep("★", m.rank or 1) .. "（攻撃×" .. string.format("%.2f", 1.25 ^ ((m.rank or 1) - 1)) .. "）", UI.C.gold },
+		{ "攻撃速度", "×" .. string.format("%.2f", bk.spd) },
+		{ "クリティカル率", math.floor(crit * 100 + 0.5) .. "%" },
+		{ "技が出る", "通常攻撃" .. bk.wz .. "回ごと" },
+	}
+	if m.shiny then
+		table.insert(kv, { "色違い", "✨ あり", UI.C.gold })
+	end
+	local sf, nx = detail(R, {
+		cta = cta,
+		hero = artSprite("Mon/" .. m.id, 84, m.shiny),
+		heroH = 92,
+		glow = hex(el.c),
+		title = v.n,
+		small = if inP == 1 then "リーダー" elseif inP then "控え" else nil,
+		chips = { { if v.sec then "シークレット" else rr.n, hex(rr.c) }, { el.n .. "属性", hex(el.c) } },
+		kv = kv,
+	})
+	if M then
+		local wz = string.format(WZT[M.wz.t] or "", M.wz.k or 0)
+		for _, bb in {
+			{ "スキル", "常に発動", M.sk[1], M.sk[2], false },
+			{ "技", "通常攻撃" .. bk.wz .. "回ごと", M.wz.n, "攻撃力×" .. M.wz.m .. (if wz ~= "" then "（" .. wz .. "）" else "") .. (if M.wz.d then "\n" .. M.wz.d else ""), false },
+			{ "奥義", "技5回ごと", M.ou.n, M.ou.d .. "（攻撃力×" .. M.ou.m .. "）", true },
+		} do
+			local f = UI.frame({ BackgroundColor3 = if bb[5] then UI.C.on else UI.C.well, BackgroundTransparency = if bb[5] then 0.86 else 0.5, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = nx(), Parent = sf })
+			UI.corner(f, 8)
+			UI.pad(f, 8, 5)
+			UI.vlist(f, 1)
+			UI.text({ Text = bb[1] .. "  <font size=\"9\" color=\"#a99cc8\">" .. bb[2] .. "</font>", RichText = true, TextSize = 10, TextColor3 = UI.C.on, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 13), LayoutOrder = 1, Parent = f })
+			UI.text({ Text = bb[3], TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 15), LayoutOrder = 2, Parent = f })
+			UI.text({ Text = bb[4], TextSize = 10, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, 12), LayoutOrder = 3, Parent = f })
+		end
+	end
+end
+
 local sellMode, sellSel = false, {}
-function P.status()
+local stTab = "party" -- party＝編成、hero＝テイマーのステータス
+local stSel: number? = nil -- 右に詳しく出すモンスター（uid）
+function P.status(tab: string?)
 	sellMode, sellSel = false, {}
-	open("status", "ステータス・編成", 740, 330, function(body)
+	stTab = tab or stTab
+	open("status", "ステータス・編成", 740, 360, function(body0)
 		local d = ctx.prof()
-		local L, R, lw = mdL(body, 230)
+		UI.tabs(body0, { { "party", "編成" }, { "hero", "テイマー" } }, stTab, function(k)
+			stTab = k
+			P.refresh()
+		end)
+		local body = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, -32), Position = UDim2.fromOffset(0, 32), Parent = body0 })
+		if stTab == "hero" then
+			heroStatus(body, d)
+			return
+		end
+		-- えらんでいるモンスター（いなくなっていたらリーダー）
+		local selM
+		for _, x in d.mons do
+			if x.uid == stSel then
+				selM = x
+			end
+		end
+		if not selM then
+			for _, x in d.mons do
+				if x.uid == d.party[1] then
+					selM = x
+				end
+			end
+			stSel = selM and selM.uid
+		end
+		local L, R, lw = mdL(body, 250)
 		local function setParty(np)
 			if #np == 0 then
 				ctx.toast("1体はえらんでください")
@@ -1323,7 +1499,31 @@ function P.status()
 			end
 			ctx.act("party", np)
 		end
-		UI.lhd(L, "編成（" .. #d.party .. "/" .. d.up.slot .. "）— 1体目がリーダー。控えは攻撃力の20%を足します。ドラッグで入れ替え")
+		local ph = UI.lhd(L, "編成（" .. #d.party .. "/" .. d.up.slot .. "）— 1体目がリーダー。控えは攻撃力の20%を足す。長押しでドラッグ")
+		ph.Size = UDim2.new(1, -104, 0, 16)
+		-- おすすめ編成：攻撃力の高い順に枠いっぱいまで（いちばん強い子がリーダー）
+		UI.btn(L, { text = "おすすめ編成", kind = "gold", ts = 11, size = UDim2.fromOffset(100, 20), anchor = Vector2.new(1, 0), pos = UDim2.new(1, 0, 0, -3) }, function()
+			local all = table.clone(d.mons)
+			table.sort(all, function(x, y)
+				return F.mAtk(x, d.cls, d.weapon, d.up.atk) > F.mAtk(y, d.cls, d.weapon, d.up.atk)
+			end)
+			local np = {}
+			for i = 1, math.min(d.up.slot, #all) do
+				np[i] = all[i].uid
+			end
+			local same = #np == #d.party
+			for i, u in np do
+				if d.party[i] ~= u then
+					same = false
+				end
+			end
+			if same then
+				ctx.toast("すでにいちばん強い編成です")
+				return
+			end
+			setParty(np)
+			ctx.toast("攻撃力の高い順に編成しました")
+		end)
 		local slots, drags = {}, {}
 		-- 落とした先で編成を組みなおす（試作の drop と同じ）
 		local function drop(uid, to)
@@ -1388,15 +1588,17 @@ function P.status()
 				artSprite("Mon/" .. m.id, 44, m.shiny)(a)
 				UI.text({ Text = Monsters[m.id] and Monsters[m.id].n or "", TextSize = 10, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -4, 0, 13), Position = UDim2.fromOffset(2, 62), Parent = s })
 				UI.text({ Text = "攻撃 " .. fmt(if i == 1 then townLead(d) else F.mAtk(m, d.cls, d.weapon, d.up.atk)), TextSize = 10, TextColor3 = UI.C.on, Size = UDim2.new(1, 0, 0, 13), Position = UDim2.fromOffset(0, 75), Parent = s })
+				if m.uid == stSel then
+					UI.stroke(s, UI.C.gold, 3, 0)
+				end
 				s.Activated:Connect(function()
 					if dragState.moved then
 						return
 					end
-					local np = table.clone(d.party)
-					table.remove(np, i)
-					setParty(np)
+					stSel = m.uid
+					P.refresh()
 				end)
-				table.insert(drags, { s, m.uid, 0 })
+				table.insert(drags, { s, m.uid, 0.25, true })
 			else
 				UI.stroke(s, UI.C.edge, 1, 0.4)
 				UI.text({ Text = "＋", TextSize = 22, TextColor3 = UI.C.dim, Size = UDim2.fromScale(1, 1), Parent = s })
@@ -1414,7 +1616,7 @@ function P.status()
 			end
 			sellSel = alive
 		end
-		local bh = UI.lhd(L, if sellMode then "売るモード — タップで売るモンスターをえらぶ（編成中は売れません）" else "BOX — タップで入れる／外す・ドラッグで枠へ", 114)
+		local bh = UI.lhd(L, if sellMode then "売るモード — タップで売るモンスターをえらぶ（編成中は売れません）" else "BOX — タップでステータス・長押しでドラッグして枠へ", 114)
 		bh.Size = UDim2.new(1, -78, 0, 16)
 		bh.TextColor3 = if sellMode then UI.C.gold else UI.C.mute
 		UI.btn(L, { text = if sellMode then "やめる" else "売る", kind = if sellMode then "sub" else "red", ts = 11, size = UDim2.fromOffset(72, 20), anchor = Vector2.new(1, 0), pos = UDim2.new(1, 0, 0, 111) }, function()
@@ -1440,21 +1642,12 @@ function P.status()
 				end, i, if inP then "編成中" elseif sellSel[m.uid] then Sell.price(m) .. "G" else nil, if sellSel[m.uid] then UI.C.gold else UI.C.eq)
 				continue
 			end
-			local cb = monCard(sf, m, inP ~= nil, function()
+			local cb = monCard(sf, m, m.uid == stSel, function()
 				if dragState.moved then
 					return
 				end
-				local np = table.clone(d.party)
-				local j = table.find(np, m.uid)
-				if j then
-					table.remove(np, j)
-				elseif #np < d.up.slot then
-					table.insert(np, m.uid)
-				else
-					ctx.toast("編成枠がいっぱいです")
-					return
-				end
-				setParty(np)
+				stSel = m.uid
+				P.refresh()
 			end, i, if inP then "編成中" else nil, UI.C.eq)
 			if cb then
 				table.insert(drags, { cb, m.uid, 0.25 })
@@ -1463,7 +1656,7 @@ function P.status()
 		local targets = table.clone(slots)
 		table.insert(targets, { sf, "box" })
 		for _, dg in drags do
-			makeDrag(dg[1], dg[3], targets, if dg[3] > 0 then sf else nil, function(to)
+			makeDrag(dg[1], dg[3], targets, if dg[4] then nil else sf, function(to)
 				drop(dg[2], to)
 			end)
 		end
@@ -1493,24 +1686,18 @@ function P.status()
 			})
 			return
 		end
-		local v = G.CL[d.cls] or G.CL.BeastTamer
-		local sp = G.SPELL[d.cls] or G.SPELL.BeastTamer
-		local bk = G.BOOKS[d.weapon] or G.BOOKS.novice
-		detail(R, {
-			hero = artAv(avKey(d.av, d.weapon), 104),
-			heroH = 104,
-			glow = hex(v.c),
-			title = "テイマー Lv." .. d.lv,
-			chips = { { v.n, hex(v.c) } },
-			kv = { { "リーダーの攻撃力", if #d.party > 0 then fmt(townLead(d)) else "—", UI.C.on }, { "魔導書", bk.n }, { "秘術", sp.n }, { "モンスター", #d.mons .. " / " .. d.up.box .. "体" } },
-			note = "英雄の心は街の「クラスの館」、魔導書は「魔導書ショップ」で変えられます",
-		})
+		if not selM then
+			emptyNote(R, "モンスターをタップすると\nステータスを表示します")
+			return
+		end
+		monStatus(R, d, selM, function(np)
+			setParty(np)
+		end)
 	end)
 end
 
 --------------------------------------------------------------------------------
 -- 図鑑：上に登録の進みぐあい、属性タブ、No.カード。右にスキル・技・奥義
-local WZT = { multi = "近くの敵%d体", volley = "%d連射", single = "単体に大ダメージ", aoe = "着弾地点の周り", line = "直線上を貫く" }
 local dexTab, dexSel = "all", nil
 function P.dex()
 	open("dex", "モンスター図鑑", 740, 330, function(body)
