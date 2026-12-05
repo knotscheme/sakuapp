@@ -2184,60 +2184,125 @@ function P.result(res)
 			ctx.banner("モンスターがレベルアップ！", ((Monsters[u.id] and Monsters[u.id].n) or "") .. " Lv" .. u.from .. " → Lv" .. u.to .. (if #res.mup > 1 then "　ほか" .. (#res.mup - 1) .. "体" else ""), UI.C.green)
 		end)
 	end
-	open("result", if res.quit then "リザルト（途中で帰還）" else "リザルト", 680, math.max(200, 66 + #res.dmg * 22 + 40 + (if res.mup and #res.mup > 0 then 36 else 0)) + 48, function(body)
+	-- 左：WAVEの見出し → 獲得報酬（アイコンの札）→ 編成モンスター（Lv）→ 貢献度。右：ボスのたまご。下の真ん中にボタン
+	local nd = #res.dmg
+	local RH = if nd > 3 then 15 else 18 -- 貢献度の1行の高さ（人数が多いときはつめる）
+	local bodyH = 304 + nd * RH
+	open("result", if res.quit then "リザルト（途中で帰還）" else "リザルト", 720, bodyH, function(body)
 		local tm = math.floor(res.time or 0)
-		T(body, "到達 <font color=\"#ffe58a\">WAVE " .. res.wave .. "</font>" .. (if res.newBest then "  <font size=\"13\" color=\"#7ae06a\">自己ベスト！</font>" else "  <font size=\"12\" color=\"#a99cc8\">ベスト WAVE " .. (res.best or 0) .. "</font>"), 20, nil, { RichText = true, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -240, 0, 24) })
-		T(body, string.format("プレイ時間 %d:%02d　倒したボス %d体", tm // 60, tm % 60, res.bosses or 0), 13, nil, { Position = UDim2.fromOffset(0, 26), TextXAlignment = Enum.TextXAlignment.Left })
-		T(body, "貢献度（与ダメージ）", 12, UI.C.sub, { Position = UDim2.fromOffset(0, 46), TextXAlignment = Enum.TextXAlignment.Left })
+		local L = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -240, 1, -50), Parent = body })
+		local function card(parent: Instance, h: number, y: number): Frame
+			local c = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, 0, 0, h), Position = UDim2.fromOffset(0, y), Parent = parent })
+			UI.grad(c, UI.C.det, UI.C.det2)
+			UI.corner(c, 10)
+			UI.stroke(c, UI.C.edge, 1, 0.6)
+			return c
+		end
+		local function label(parent: Instance, s: string, y: number)
+			UI.text({ Text = s, TextSize = 11, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(200, 14), Position = UDim2.fromOffset(10, y), Parent = parent })
+		end
+		-- 見出し：到達WAVE（大きく）・ベスト・時間・ボス
+		local hd = card(L, 50, 0)
+		UI.text({ Text = "到達", TextSize = 13, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(40, 50), Position = UDim2.fromOffset(12, 2), Parent = hd })
+		UI.text({ Text = "WAVE " .. res.wave, TextSize = 30, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(170, 50), Position = UDim2.fromOffset(46, 0), Parent = hd })
+		local bt = UI.text({ Text = if res.newBest then "自己ベスト更新！" else "ベスト WAVE " .. (res.best or 0), TextSize = 12, TextColor3 = if res.newBest then Color3.fromRGB(20, 40, 10) else UI.C.lav, BackgroundTransparency = if res.newBest then 0 else 0.4, BackgroundColor3 = if res.newBest then UI.C.green else UI.C.well, Size = UDim2.fromOffset(120, 22), Position = UDim2.fromOffset(196, 14), Parent = hd })
+		UI.corner(bt, 11)
+		UI.text({ Text = string.format("時間 %d:%02d\nボス %d体", tm // 60, tm % 60, res.bosses or 0), TextSize = 12, TextColor3 = UI.C.text, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(100, 50), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 0), Parent = hd })
+		-- 獲得報酬：アイコン＋数の札
+		local rc = card(L, 72, 58)
+		label(rc, "獲得報酬", 4)
+		local tiles = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -16, 0, 48), Position = UDim2.fromOffset(8, 20), Parent = rc })
+		UI.hlist(tiles, 6)
+		local tn = 0
+		local function tile(ic: string?, top: string, sub: string, col: Color3?)
+			tn += 1
+			local f = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.35, Size = UDim2.fromOffset(86, 46), LayoutOrder = tn, Parent = tiles })
+			UI.corner(f, 8)
+			local x = 6
+			if ic then
+				local w = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(30, 46), Position = UDim2.fromOffset(4, 0), Parent = f })
+				artSprite(ic, 28)(w)
+				x = 36
+			end
+			UI.text({ Text = top, TextSize = 16, TextColor3 = col or UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, TextScaled = false, Size = UDim2.new(1, -x - 4, 0, 22), Position = UDim2.fromOffset(x, 4), Parent = f })
+			UI.text({ Text = sub, TextSize = 10, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -x - 4, 0, 14), Position = UDim2.fromOffset(x, 26), Parent = f })
+		end
+		tile("Icon/coin", fmt(res.coins), "コイン")
+		if (res.gems or 0) > 0 then
+			tile("Icon/gem", fmt(res.gems), "ダイヤ", Color3.fromRGB(140, 220, 255))
+		end
+		if (res.tix or 0) > 0 then
+			tile("Icon/ticket_xmas", "×" .. res.tix, "ガチャチケット")
+		end
+		tile(nil, fmt(res.exp), "EXP", Color3.fromRGB(150, 230, 255))
+		if (res.lvup or 0) > 0 then
+			tile("Icon/crown", "Lv." .. res.lv, "レベルアップ！", UI.C.green)
+		end
+		-- 編成モンスター：絵とレベル（上がった子は緑で「5→7」）
+		local pm = res.pm or res.mup or {}
+		local mc = card(L, 84, 138)
+		label(mc, "モンスター", 4)
+		local mr = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -16, 0, 62), Position = UDim2.fromOffset(8, 20), Parent = mc })
+		UI.hlist(mr, 6)
+		for i, u in pm do
+			local f = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.35, Size = UDim2.fromOffset(98, 60), LayoutOrder = i, Parent = mr })
+			UI.corner(f, 8)
+			local w = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(46, 60), Parent = f })
+			artSprite("Mon/" .. u.id, 44, u.shiny)(w)
+			local up = u.to > u.from
+			UI.text({ Text = "Lv" .. u.to, TextSize = 16, TextColor3 = if up then UI.C.green else UI.C.text, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(50, 20), Position = UDim2.fromOffset(48, 10), Parent = f })
+			UI.text({ Text = if up then "UP! +" .. (u.to - u.from) else "", TextSize = 10, TextColor3 = UI.C.green, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(50, 14), Position = UDim2.fromOffset(48, 32), Parent = f })
+		end
+		-- 貢献度（与ダメージ）
 		local tot = 0
 		for _, x in res.dmg do
 			tot += x.v
 		end
 		tot = math.max(tot, 1)
+		local dc = card(L, 24 + nd * RH, 230)
+		label(dc, "貢献度（与ダメージ）", 4)
 		for i, x in res.dmg do
-			local y = 66 + (i - 1) * 22
-			UI.text({ Text = x.n, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(110, 20), Position = UDim2.fromOffset(0, y), TextTruncate = Enum.TextTruncate.AtEnd, Parent = body })
-			local _, fill = UI.bar(body, { Size = UDim2.fromOffset(220, 10), Position = UDim2.fromOffset(114, y + 5) }, hex(x.c))
+			local y = 20 + (i - 1) * RH
+			UI.text({ Text = x.n, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.fromOffset(110, 16), Position = UDim2.fromOffset(10, y), Parent = dc })
+			local _, fill = UI.bar(dc, { Size = UDim2.new(1, -230, 0, 8), Position = UDim2.fromOffset(124, y + 4) }, hex(x.c))
 			fill.Size = UDim2.fromScale(x.v / tot, 1)
-			UI.text({ Text = fmt(x.v), TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(80, 20), Position = UDim2.fromOffset(340, y), Parent = body })
+			UI.text({ Text = fmt(x.v) .. "（" .. math.floor(x.v / tot * 100 + 0.5) .. "%）", TextSize = 11, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(96, 16), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, y), Parent = dc })
 		end
-		local y2 = 66 + #res.dmg * 22 + 8
-		T(body, "獲得 " .. fmt(res.coins) .. " コイン" .. (if (res.gems or 0) > 0 then "　ダイヤ " .. fmt(res.gems) else "") .. (if (res.tix or 0) > 0 then "　ガチャチケット×" .. res.tix else "") .. "　EXP " .. fmt(res.exp) .. (if (res.lvup or 0) > 0 then "　レベルアップ！ Lv." .. res.lv else ""), 16, UI.C.gold, { Position = UDim2.fromOffset(0, y2), Size = UDim2.new(1, -240, 0, 22), TextXAlignment = Enum.TextXAlignment.Left })
-		if res.mup and #res.mup > 0 then
-			local ups = {}
-			for _, u in res.mup do
-				table.insert(ups, ((Monsters[u.id] and Monsters[u.id].n) or u.id) .. " Lv" .. u.from .. "→" .. u.to)
-			end
-			T(body, "モンスターのレベルアップ：" .. table.concat(ups, "　"), 13, UI.C.green, { Position = UDim2.fromOffset(0, y2 + 24), Size = UDim2.new(1, -240, 0, 34), TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top })
-		end
-		local eg = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(0, 220, 0, 150), Position = UDim2.new(1, -220, 0, 0), Parent = body })
+		-- 右：ボスのたまご
+		local eg = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(0, 228, 1, -50), Position = UDim2.new(1, -228, 0, 0), Parent = body })
 		UI.grad(eg, UI.C.det, UI.C.det2)
 		UI.corner(eg, 10)
-		UI.stroke(eg, UI.C.edge, 1, 0.6)
-		T(eg, "ボスのたまご", 13, nil, { Position = UDim2.fromOffset(4, 4) })
-		local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 56), Position = UDim2.fromOffset(0, 28), Parent = eg })
-		local l = Instance.new("UIListLayout")
-		l.FillDirection = Enum.FillDirection.Horizontal
-		l.HorizontalAlignment = Enum.HorizontalAlignment.Center
-		l.Padding = UDim.new(0, 6)
-		l.Parent = row
+		UI.stroke(eg, if #res.eggs > 0 then UI.C.gold else UI.C.edge, if #res.eggs > 0 then 2 else 1, if #res.eggs > 0 then 0 else 0.6)
+		T(eg, "ボスのたまご", 14, UI.C.gold, { Position = UDim2.fromOffset(4, 8) })
+		local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 64), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 0, 0.45, 0), Parent = eg })
+		UI.hlist(row, 6, true)
 		local names = {}
 		for k, r in res.eggs do
 			if k <= 4 then
 				local img = Sprite.new("Misc/egg_" .. r)
-				img.Size = UDim2.fromOffset(38, 44)
+				img.Size = UDim2.fromOffset(44, 52)
 				img.Parent = row
 				UI.pop(img)
 			end
 			table.insert(names, Eggs.def[r].n)
 		end
-		T(eg, if #res.eggs == 0 then "なし（WAVE 10ごとのボスを倒すと出ます）" else table.concat(names, "・") .. (if (res.over or 0) > 0 then "（いっぱいで" .. res.over .. "個はコインに）" else "\n街の「たまご」で孵化"), 11, UI.C.sub, { Position = UDim2.fromOffset(4, 90), Size = UDim2.new(1, -8, 0, 50) })
-		local br = bottomRow(body)
-		UI.btn(br, { text = "街へ戻る", kind = "green", size = UDim2.fromOffset(150, 38), order = 1 }, function()
+		if #res.eggs == 0 then
+			local w = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(60, 60), Parent = row })
+			local img = artSprite("Icon/eggs", 52)(w)
+			img.ImageTransparency = 0.6
+		end
+		T(eg, if #res.eggs == 0 then "なし\nWAVE 10ごとのボスを倒すと出ます" else table.concat(names, "・") .. (if (res.over or 0) > 0 then "\n（いっぱいで" .. res.over .. "個はコインに）" else "\n街の「たまご」で孵化"), 11, UI.C.sub, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 4, 1, -10), Size = UDim2.new(1, -8, 0, 40) })
+		-- ボタン（真ん中）
+		local br = bottomRow(body, 42)
+		local bl = br:FindFirstChildOfClass("UIListLayout")
+		if bl then
+			bl.HorizontalAlignment = Enum.HorizontalAlignment.Center
+		end
+		UI.btn(br, { text = "街へ戻る", kind = "green", size = UDim2.fromOffset(200, 40), order = 1 }, function()
 			ctx.close()
 			ctx.returnTown(nil)
 		end)
-		UI.btn(br, { text = "同じルームで再戦", kind = "sub", size = UDim2.fromOffset(190, 38), order = 2 }, function()
+		UI.btn(br, { text = "同じルームで再戦", kind = "sub", size = UDim2.fromOffset(220, 40), order = 2 }, function()
 			ctx.close()
 			ctx.returnTown("room")
 		end)
@@ -2351,10 +2416,21 @@ function P.rwItems(rw)
 end
 
 function P.idle(c: number, hours: number)
-	open("idle", "おかえりなさい！", 440, 200, function(body)
-		T(body, string.format("放置中にモンスターたちが\n%s コイン を集めてくれました（%.1f時間分）。", fmt(c), hours), 17, UI.C.gold, { Size = UDim2.new(1, 0, 0, 60) })
-		local br = bottomRow(body)
-		UI.btn(br, { text = "受け取る", size = UDim2.fromOffset(160, 38) }, function()
+	-- 真ん中に大きなコイン → 「+40 コイン」→ 説明（何時間分）→ 真ん中に受け取るボタン
+	open("idle", "おかえりなさい！", 420, 190, function(body)
+		local w = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(64, 64), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 0), Parent = body })
+		local img = artSprite("Icon/coin", 60)(w)
+		UI.pop(img)
+		UI.text({ Text = "+" .. fmt(c) .. " コイン", TextSize = 26, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 66), Parent = body })
+		local mins = math.floor(hours * 60 + 0.5)
+		local span = if mins < 60 then mins .. "分" else string.format("%.1f時間", hours)
+		UI.text({ Text = "放置中にモンスターたちが集めてくれました（" .. span .. "）", TextSize = 13, TextColor3 = UI.C.lav, Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 100), Parent = body })
+		local br = bottomRow(body, 42)
+		local bl = br:FindFirstChildOfClass("UIListLayout")
+		if bl then
+			bl.HorizontalAlignment = Enum.HorizontalAlignment.Center
+		end
+		UI.btn(br, { text = "受け取る", size = UDim2.fromOffset(200, 40) }, function()
 			ctx.close()
 		end)
 	end)

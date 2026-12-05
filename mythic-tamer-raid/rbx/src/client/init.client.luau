@@ -756,7 +756,7 @@ do
 		x += d[3] + 6
 	end
 	-- 右：デイリークエストの札（3つ全部。押すとイベントのクエストを開く）。左のつまみで右に隠せる
-	local CW_, CH_ = 186, 25 + #Daily.QUESTS * 31
+	local CW_, CH_ = 186, 26 + #Daily.QUESTS * 28
 	local holder = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0), Size = UDim2.fromOffset(CW_ + 22, CH_), Position = UDim2.new(0, 10, 0, 6), Parent = townHud })
 	-- Roblox のボタン（左上）の段より下に置く
 	local GuiService = game:GetService("GuiService")
@@ -778,7 +778,7 @@ do
 	qTitle = UI.text({ Text = "デイリークエスト", TextSize = 12, TextColor3 = Color3.fromRGB(255, 229, 138), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -16, 0, 16), Position = UDim2.fromOffset(8, 4), Parent = qc })
 	qRows = {}
 	for i = 1, #Daily.QUESTS do
-		local y = 22 + (i - 1) * 31
+		local y = 22 + (i - 1) * 28
 		local name = UI.text({ Text = "", TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -86, 0, 14), Position = UDim2.fromOffset(8, y), Parent = qc })
 		local rew = UI.text({ Text = "", TextSize = 10, TextColor3 = Color3.fromRGB(122, 224, 106), TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(76, 14), Position = UDim2.new(1, -84, 0, y), Parent = qc })
 		local bg, fill = UI.bar(qc, { Size = UDim2.new(1, -16, 0, 11), Position = UDim2.fromOffset(8, y + 16) }, UI.C.green)

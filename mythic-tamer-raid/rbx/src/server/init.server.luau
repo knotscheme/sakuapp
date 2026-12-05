@@ -90,6 +90,10 @@ Rooms.onStart = function(r)
 		if PD.profiles[p] then
 			table.insert(members, { plr = p, prof = PD.profiles[p] })
 			Daily.fix(PD.profiles[p]).b += 1 -- デイリークエスト「ダンジョンに出撃する」
+			if #r.members >= 2 then
+				local dq = Daily.fix(PD.profiles[p])
+				dq.m = (dq.m or 0) + 1 -- デイリークエスト「だれかと一緒にプレイ」
+			end
 			mode[p] = "battle"
 		end
 	end
@@ -331,6 +335,7 @@ Battle.onFinish = function(plr: Player, res)
 	res.lv = d.lv
 	-- 編成のモンスターにも同じだけ経験値（最大Lv50）。上がった子はリザルトで知らせる
 	res.mup = {}
+	res.pm = {}
 	for _, uid in d.party do
 		for _, m in d.mons do
 			if m.uid == uid then
@@ -346,6 +351,7 @@ Battle.onFinish = function(plr: Player, res)
 				if m.lv > l0 then
 					table.insert(res.mup, { id = m.id, from = l0, to = m.lv, shiny = m.shiny })
 				end
+				table.insert(res.pm, { id = m.id, from = l0, to = m.lv, shiny = m.shiny }) -- リザルトに編成の全員を出す
 			end
 		end
 	end
