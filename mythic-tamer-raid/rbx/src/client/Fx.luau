@@ -912,6 +912,10 @@ function Fx.sheet(name: string, x: number, y: number, sz: number, dur: number, o
 		l.Parent = layer
 		local last = -1
 		run(dur, l, function(t)
+			if o.fade then
+				-- 最後のコマで絵が残るシート（古代樹など）は、終わりぎわに消していく
+				l.ImageTransparency = math.clamp((t / dur - 0.8) / 0.2, 0, 1)
+			end
 			local i = math.min(S.n - 1, math.floor(t / dur * S.n))
 			if i ~= last then
 				last = i
@@ -1793,7 +1797,7 @@ function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ()
 	local function hitAll(gap: number, sz: number, fn: ((any) -> ())?)
 		for i, en in list do
 			task.delay((i - 1) * gap, function()
-				Fx.sheet(secSh("rd_" .. k, false), en.x, en.y + 8, sz, 0.8, { g = true })
+				Fx.sheet(secSh("rd_" .. k, false), en.x, en.y + 8, sz, 0.8, { g = true, fade = k == "tree" })
 				Fx.sheet(secSh("rd_" .. k, true), en.x, en.y - 10, sz * 0.7, 0.55)
 				Fx.parts(en.x, en.y - 24, el, 10, 90, 60)
 				if fn then
@@ -1930,7 +1934,7 @@ function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ()
 			for i = 0, 9 do
 				task.delay(i * 0.08, function()
 					local x = cx - 420 + i * 94
-					Fx.sheet(secSh("rd_tree", false), x, cy + 120 + (i % 2) * 40, 230, 1.0, { g = true })
+					Fx.sheet(secSh("rd_tree", false), x, cy + 120 + (i % 2) * 40, 230, 1.0, { g = true, fade = true })
 					Fx.parts(x, cy + 90, "Grass", 6, 90, 70)
 					sh(4, 0.1)
 				end)
