@@ -1925,7 +1925,14 @@ function P.eggs()
 				end
 				local left = eggLeft(e)
 				if left == nil then
-					ctx.toast("上の孵化器へドラッグすると温められます")
+					-- 押しただけでも、空いている孵化器に入れる（いっぱいならドラッグで入れかえ）
+					for k = 1, Eggs.INCUBATORS do
+						if not inInc[k] then
+							ctx.act("place", e.uid, k)
+							return
+						end
+					end
+					ctx.toast("孵化器がいっぱいです。上の孵化器へドラッグすると入れかえられます")
 					return
 				end
 				local function go()
@@ -1943,7 +1950,7 @@ function P.eggs()
 					go()
 				end
 			end)
-			table.insert(eggRows, { e = e, st = st, btn = btn })
+			table.insert(eggRows, { e = e, st = st, btn = btn, free = n < Eggs.INCUBATORS })
 		end
 		for _, dg in drags do
 			makeDrag(dg[1], dg[3], targets, if dg[1].Parent == list then list else nil, function(slotK)
@@ -2162,8 +2169,8 @@ function P.tick()
 			if left == nil then
 				local p = r.e.p or 0
 				r.st.Text = if p > 0 then "途中まで温めた（あと " .. UI.fmtTime(math.max(0, Eggs.def[r.e.r].t - p)) .. "）" else "ドラッグで孵化器へ"
-				r.btn.Text = "待機中"
-				r.btn.BackgroundColor3 = UI.C.panel
+				r.btn.Text = if r.free then "温める" else "待機中"
+				r.btn.BackgroundColor3 = if r.free then Color3.fromRGB(230, 140, 60) else UI.C.panel
 			elseif left <= 0 then
 				r.st.Text = "孵せるよ！"
 				r.btn.Text = "孵す"

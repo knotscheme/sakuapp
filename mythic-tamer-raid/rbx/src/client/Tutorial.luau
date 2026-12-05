@@ -141,6 +141,11 @@ local function say(text: string?, where: string?, tap: boolean?)
 		-- top＝窓の上の帯あたり／btop＝戦いの WAVE の板の下
 		bubble.AnchorPoint = Vector2.new(0.5, 0)
 		bubble.Position = UDim2.new(0.5, 0, 0, if where == "btop" then 72 else 4)
+	elseif where == "bbot" then
+		-- 戦い：下のまん中（左の自分の札と右のアイテムのあいだ）に小さめに
+		bubble.Size = UDim2.fromOffset(math.min(400, w), 84)
+		bubble.AnchorPoint = Vector2.new(0.5, 1)
+		bubble.Position = UDim2.new(0.5, 20, 1, -8)
 	elseif where == "center" then
 		bubble.AnchorPoint = Vector2.new(0.5, 0.5)
 		bubble.Position = UDim2.fromScale(0.5, 0.5)
@@ -208,10 +213,10 @@ local STEPS = {
 	end, back = function()
 		return env.scene() == "town" and env.panel() == nil
 	end },
-	{ say = "戦いは自動で進むよ！ 奥義ゲージがたまったら奥義ボタンをタップ！\nまずは WAVE 3 をめざそう", at = "btop", battle = true, done = function()
+	{ say = "戦いは自動！ 仲間は奥義も自分で出すよ。\n左下の「魔導書」が100%になったらタップして秘術！ WAVE 3 をめざそう", at = "bbot", battle = true, done = function()
 		return env.wave() >= 3 or env.scene() == "town"
 	end },
-	{ say = "いい調子！ 右上の「街へ戻る」で街に帰ろう。\nここまでのコイン・経験値はちゃんともらえるよ", at = "btop", battle = true, done = function()
+	{ say = "いい調子！ 右上の「街へ戻る」で街に帰ろう。\nここまでのコイン・経験値はちゃんともらえるよ", at = "bbot", battle = true, done = function()
 		return env.scene() == "town"
 	end },
 	{ done = function()
@@ -233,7 +238,7 @@ local STEPS = {
 	end, done = function()
 		return env.panel() == "eggs"
 	end },
-	{ say = "たまごを上の孵化器へドラッグして温めよう！\n今回だけ「無料で孵す」ですぐ生まれるよ", at = "top", enter = function()
+	{ say = "銀のたまごの「温める」を押して、孵化器に入れよう！\nそのあと今回だけ「無料で孵す」ですぐ生まれるよ", at = "top", enter = function()
 		local p = env.prof()
 		h0 = (p and p.st and p.st.hatch) or 0
 	end, done = function()
