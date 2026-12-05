@@ -31,10 +31,11 @@ local bubbleText: TextLabel? = nil
 local nextBtn: TextButton? = nil
 local tapped = false
 
-local function luminaFace(parent: Instance, size: number)
-	local ok, _, w = pcall(Sprite.content, "Icon/lumina")
+local function luminaFace(parent: Instance, size: number, key: string?)
+	local k = "Icon/" .. (key or "lumina")
+	local ok, _, w = pcall(Sprite.content, k)
 	if ok and w and w > 0 then
-		local s = Sprite.new("Icon/lumina")
+		local s = Sprite.new(k)
 		s.Size = UDim2.fromOffset(size, size)
 		s.Parent = parent
 		return s
@@ -164,7 +165,7 @@ function T.card(parent: Instance, onOk: (() -> ())?)
 	UI.corner(box, 10)
 	UI.stroke(box, Color3.fromRGB(150, 230, 130), 3, 0)
 	local face = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(56, 56), Position = UDim2.fromOffset(12, 8), Parent = box })
-	luminaFace(face, 56)
+	luminaFace(face, 56, "lumina_face")
 	UI.text({ Text = "毎日のすすめかた", TextSize = 22, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(300, 28), Position = UDim2.fromOffset(76, 12), Parent = box })
 	UI.text({ Text = "この5つをくり返して、黒い霧をはらっていこう！", TextSize = 12, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(400, 16), Position = UDim2.fromOffset(76, 42), Parent = box })
 	for i, r in T.ROUTINE do

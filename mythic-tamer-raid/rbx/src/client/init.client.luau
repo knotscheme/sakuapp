@@ -678,7 +678,7 @@ do
 		{ "gift", "イベント", Color3.fromRGB(230, 150, 40), function() Panels.event() end },
 		{ "crown", "クラス", Color3.fromRGB(60, 170, 170), function() Panels.classShop() end },
 		{ "ticket_xmas", "ガチャ", Color3.fromRGB(58, 42, 138), function() Panels.gacha() end },
-		{ "glint", "遊び方", Color3.fromRGB(120, 210, 110), function() Tutorial.card(tutLayer()) end },
+		{ "lumina_face", "遊び方", Color3.fromRGB(120, 210, 110), function() Tutorial.card(tutLayer()) end },
 	}
 	-- ボタン：濃い紺の板（ほかの窓と同じ）に太い黒ぶち。上に色の帯、アイコンは大きめ、文字はふちどり
 	local BW_, BH_, GAP = 56, 50, 5
