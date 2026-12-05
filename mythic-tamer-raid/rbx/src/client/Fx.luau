@@ -993,7 +993,7 @@ local function secSh(k: string, waza: boolean): string
 	return if waza then f[1] else f[2]
 end
 -- 水の輪（だ円がひろがって消える）
-function Fx.ring(x: number, y: number, col: Color3, r: number, dur: number)
+function Fx.ringC(x: number, y: number, col: Color3, r: number, dur: number)
 	if not layer then
 		return
 	end
@@ -1097,9 +1097,9 @@ function Fx.secWaza(k: string, x: number, y: number)
 		Fx.parts(x, y - 20, "Light", 8, 60, 30)
 	elseif k == "ruria" then
 		-- アクアリング・セレナーデ：水の輪が2重に広がって、音符と泡がはじける
-		Fx.ring(x, y - 6, Color3.fromRGB(120, 220, 255), 120, 0.5)
+		Fx.ringC(x, y - 6, Color3.fromRGB(120, 220, 255), 120, 0.5)
 		task.delay(0.12, function()
-			Fx.ring(x, y - 6, Color3.fromRGB(230, 250, 255), 90, 0.45)
+			Fx.ringC(x, y - 6, Color3.fromRGB(230, 250, 255), 90, 0.45)
 		end)
 		Fx.sheet(secSh(k, true), x, y + 10, 200, 0.75, { g = true })
 		Fx.parts(x, y - 20, "Water", 12, 80, 40)
@@ -1383,9 +1383,9 @@ function Fx.secUlt(k: string, list, cx: number, cy: number, mx: number, my: numb
 	elseif k == "ruria" then
 		-- 幸運の大噴水：水の魔法陣が開き、まん中に大きな噴水が噴き上がる。
 		-- 敵ごとに足もとから水柱が立ち、空から金貨の雨。味方は回復の泡
-		Fx.ring(cx, cy + 60, Color3.fromRGB(120, 220, 255), 360, 0.9)
+		Fx.ringC(cx, cy + 60, Color3.fromRGB(120, 220, 255), 360, 0.9)
 		task.delay(0.2, function()
-			Fx.ring(cx, cy + 60, Color3.fromRGB(255, 230, 120), 300, 0.9)
+			Fx.ringC(cx, cy + 60, Color3.fromRGB(255, 230, 120), 300, 0.9)
 		end)
 		Fx.notes(mx, my - 60, 5)
 		-- まん中の大噴水（魔法陣→噴き上がり→金貨と水のかさ）。噴き上がる瞬間に敵ごとの水柱
@@ -1410,7 +1410,7 @@ function Fx.secUlt(k: string, list, cx: number, cy: number, mx: number, my: numb
 		Fx.sheet(secSh(k, false), cx + 330, cy + UG - 10, US * 0.75, 1.8, { g = true, dl = 0.75 })
 		-- 最後にもう一度、水の輪がひろがる
 		task.delay(2.3, function()
-			Fx.ring(cx, cy + 60, Color3.fromRGB(200, 245, 255), 420, 0.8)
+			Fx.ringC(cx, cy + 60, Color3.fromRGB(200, 245, 255), 420, 0.8)
 		end)
 		-- 水が引いたあとに金貨の雨
 		task.delay(1.9, function()
