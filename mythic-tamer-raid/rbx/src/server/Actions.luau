@@ -13,6 +13,7 @@ local FuseAll = require(Shared.Config.FuseAll)
 local Shop = require(Shared.Config.Shop)
 local Sell = require(Shared.Config.Sell)
 local Codes = require(script.Parent.Codes)
+local Fountain = require(Shared.Config.Fountain)
 
 local rng = Random.new()
 local A = {}
@@ -602,6 +603,76 @@ function H.gacha(d, n, useTicket, gk)
 		table.insert(out, { id = id, shiny = shiny, new = isNew })
 	end
 	return { ok = true, list = out }
+end
+
+-- 噴水ルーレット：n 回まとめて回す（1〜のこり回数）
+local ELS = { "Fire", "Water", "Grass", "Light", "Dark" }
+function A.fountain(d)
+	local f = d.ft
+	if not f or os.time() - f.t >= Fountain.window then
+		f = { t = os.time(), n = 0 }
+	end
+	return f
+end
+function H.fountain(d, n)
+	n = if typeof(n) == "number" then math.clamp(math.floor(n), 1, Fountain.max) else 1
+	local f = A.fountain(d)
+	local left = Fountain.max - f.n
+	if left <= 0 then
+		return { err = "噴水がひと休み中です（10分ごとに10回まで）" }
+	end
+	n = math.min(n, left)
+	if d.coins < Fountain.cost * n then
+		return { err = "コインが足りません" }
+	end
+	d.coins -= Fountain.cost * n
+	if f.n == 0 then
+		f.t = os.time()
+	end
+	f.n += n
+	d.ft = f
+	local out = {}
+	for _ = 1, n do
+		local x = rng:NextNumber() * 100
+		local pi = #Fountain.prizes
+		for i, pz in Fountain.prizes do
+			x -= pz.p
+			if x < 0 then
+				pi = i
+				break
+			end
+		end
+		local pz = Fountain.prizes[pi]
+		local r = { i = pi }
+		if pz.k == "mon" then
+			-- 限定モンスター：BOXがいっぱいでも入れる
+			local id = Fountain.mon
+			r.new = not d.dex[id]
+			r.shiny = rng:NextNumber() < 0.02
+			d.dex[id] = true
+			table.insert(d.mons, { uid = d.nextUid, id = id, lv = 1, rank = 1, shiny = r.shiny or nil })
+			d.nextUid += 1
+		elseif pz.k == "coin" then
+			d.coins += pz.n
+		elseif pz.k == "gem" then
+			d.gems += pz.n
+		elseif pz.k == "egg" then
+			local el = ELS[rng:NextInteger(1, #ELS)]
+			r.el = el
+			if not PD.addEgg(d, pz.r, el) then
+				r.full = true -- たまごがいっぱい：コインになった
+			end
+		elseif pz.k == "bait" then
+			local b = pz.b
+			if b == "elem" then
+				b = ELS[rng:NextInteger(1, #ELS)]
+				r.b = b
+			end
+			d.baits[b] = (d.baits[b] or 0) + pz.n
+		end
+		table.insert(out, r)
+	end
+	return { ok = true, list = out, left = Fountain.max - f.n, t = f.t }
 end
 
 -- イベントコード

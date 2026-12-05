@@ -17,6 +17,7 @@ local MQ = require(Shared.Config.MainQuest)
 local Balance = require(Shared.Config.Balance)
 local FuseAll = require(Shared.Config.FuseAll)
 local Shop = require(Shared.Config.Shop)
+local Fountain = require(Shared.Config.Fountain)
 local Sell = require(Shared.Config.Sell)
 local Audio = require(script.Parent.Audio)
 local TweenService = game:GetService("TweenService")
@@ -3190,6 +3191,204 @@ local rkLoading: { [string]: boolean } = {}
 local function rkKey(): string
 	return rkCat .. "|" .. (if rkCat == "wave" then rkBk else "") .. "|" .. (if rkWeek and rkCat ~= "power" and rkCat ~= "dex" then "w" else "")
 end
+-- 噴水ルーレット：まわりの16マスを光が回って止まる。10回まとめても回せる
+local ftSpin = false
+local function ftState(d)
+	local f = d.ft
+	if not f or ctx.now() - f.t >= Fountain.window then
+		return Fountain.max, 0
+	end
+	return Fountain.max - f.n, math.max(0, Fountain.window - (ctx.now() - f.t))
+end
+local function ftName(pz, r)
+	if pz.k == "mon" then
+		return (Monsters[Fountain.mon] or { n = "限定モンスター" }).n
+	elseif pz.k == "egg" and r and r.el then
+		return (G.EL[r.el] and G.EL[r.el].n or "") .. "の" .. pz.t
+	elseif pz.b == "elem" and r and r.b then
+		return (G.BAITS[r.b] and G.BAITS[r.b].n) or pz.t
+	end
+	return pz.t
+end
+local function ftArt(pz, r)
+	if pz.b == "elem" and r and r.b then
+		return "Icon/bait_" .. r.b
+	end
+	return pz.art
+end
+-- 結果のまとめ（同じものは数をまとめる）
+local function ftSummary(list)
+	local shade, close = ctx.overlay()
+	local rows, byKey = {}, {}
+	for _, r in list do
+		local pz = Fountain.prizes[r.i]
+		local key = r.i .. "|" .. tostring(r.el or r.b or "") .. (if r.shiny then "s" else "")
+		if byKey[key] then
+			byKey[key].c += 1
+		else
+			byKey[key] = { pz = pz, r = r, c = 1 }
+			table.insert(rows, byKey[key])
+		end
+	end
+	table.sort(rows, function(a, b)
+		return a.r.i < b.r.i
+	end)
+	local cols = math.min(5, #rows)
+	local nr = math.ceil(#rows / 5)
+	local box = UI.frame({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(math.max(320, cols * 104 + 40), 120 + nr * 104), BackgroundColor3 = Color3.new(1, 1, 1), Parent = shade })
+	UI.grad(box, Color3.fromRGB(40, 110, 170), Color3.fromRGB(18, 40, 80))
+	UI.corner(box, 12)
+	UI.stroke(box, Color3.fromRGB(140, 220, 255), 3, 0)
+	UI.text({ Text = "噴水ルーレットの結果（" .. #list .. "回）", TextSize = 20, TextColor3 = Color3.fromRGB(200, 240, 255), Size = UDim2.new(1, 0, 0, 28), Position = UDim2.fromOffset(0, 12), Parent = box })
+	local grid = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 48), Size = UDim2.fromOffset(cols * 104, nr * 104), Parent = box })
+	for k, x in rows do
+		local c = UI.frame({ BackgroundColor3 = if x.pz.big then Color3.fromRGB(255, 220, 120) else UI.C.well, BackgroundTransparency = if x.pz.big then 0.1 else 0.3, Size = UDim2.fromOffset(96, 96), Position = UDim2.fromOffset(((k - 1) % 5) * 104 + 4, ((k - 1) // 5) * 104), Parent = grid })
+		UI.corner(c, 10)
+		local well = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 62), Parent = c })
+		artSprite(ftArt(x.pz, x.r), if x.pz.big then 64 else 42, x.r.shiny)(well)
+		UI.text({ Text = ftName(x.pz, x.r) .. (if x.c > 1 then " ×" .. x.c else "") .. (if x.r.full then "\n（いっぱい→コイン）" else ""), TextSize = 10, TextWrapped = true, TextColor3 = if x.pz.big then Color3.fromRGB(60, 30, 0) else UI.C.on, Size = UDim2.new(1, -4, 0, 30), Position = UDim2.fromOffset(2, 62), Parent = c })
+		UI.pop(c)
+	end
+	UI.btn(box, { text = "OK", kind = "gold", ts = 15, size = UDim2.fromOffset(140, 36), anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, 0, 1, -12) }, function()
+		close()
+	end)
+end
+function P.fountain()
+	open("fountain", "噴水ルーレット", 720, 360, function(body)
+		local d = ctx.prof()
+		local left, wait = ftState(d)
+		-- 左：ルーレット（16マスの輪）
+		local W = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(330, 330), Position = UDim2.fromOffset(0, 0), Parent = body })
+		local ring = UI.frame({ BackgroundColor3 = Color3.fromRGB(30, 80, 130), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(310, 310), Parent = W })
+		UI.corner(ring, 999)
+		UI.grad(ring, Color3.fromRGB(70, 160, 220), Color3.fromRGB(20, 50, 100))
+		UI.stroke(ring, Color3.fromRGB(180, 235, 255), 3, 0)
+		local N = #Fountain.slots
+		local cells = {}
+		for i, pi in Fountain.slots do
+			local pz = Fountain.prizes[pi]
+			local a = (i - 1) / N * math.pi * 2 - math.pi / 2
+			local c = UI.frame({ BackgroundColor3 = if pz.big then Color3.fromRGB(255, 214, 90) else Color3.fromRGB(240, 250, 255), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, math.cos(a) * 128, 0.5, math.sin(a) * 128), Size = UDim2.fromOffset(if pz.big then 50 else 40, if pz.big then 50 else 40), ZIndex = 3, Parent = W })
+			UI.corner(c, 999)
+			local st = UI.stroke(c, Color3.fromRGB(20, 40, 80), 2, 0)
+			artSprite(pz.art, if pz.big then 44 else 28)(c).ZIndex = 4
+			cells[i] = { f = c, st = st }
+		end
+		-- まん中：のこり回数
+		local mid = UI.frame({ BackgroundColor3 = Color3.fromRGB(16, 40, 80), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(150, 150), ZIndex = 2, Parent = W })
+		UI.corner(mid, 999)
+		UI.stroke(mid, Color3.fromRGB(140, 220, 255), 2, 0.3)
+		UI.text({ Text = "💧", TextSize = 30, Size = UDim2.new(1, 0, 0, 36), Position = UDim2.fromOffset(0, 18), ZIndex = 3, Parent = mid })
+		UI.text({ Text = "のこり " .. left .. " / " .. Fountain.max .. " 回", TextSize = 15, TextColor3 = Color3.fromRGB(220, 245, 255), Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 60), ZIndex = 3, Parent = mid })
+		local tl = UI.text({ Text = "", TextSize = 11, TextColor3 = Color3.fromRGB(160, 210, 240), Size = UDim2.new(1, 0, 0, 30), TextWrapped = true, Position = UDim2.fromOffset(0, 84), ZIndex = 3, Parent = mid })
+		local function tick()
+			local l2, w2 = ftState(ctx.prof())
+			if w2 > 0 and l2 < Fountain.max then
+				tl.Text = "あと " .. UI.fmtTime(w2) .. " で\n" .. Fountain.max .. "回にもどる"
+			else
+				tl.Text = "10分ごとに10回まで"
+			end
+			return l2 ~= left
+		end
+		tick()
+		task.spawn(function()
+			while tl.Parent do
+				task.wait(1)
+				if tl.Parent and tick() and not ftSpin then
+					P.refresh()
+					return
+				end
+			end
+		end)
+		-- 右：中身と確率・ボタン
+		local R = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -344, 1, 0), Position = UDim2.fromOffset(344, 0), Parent = body })
+		UI.lhd(R, "当たりと確率（1回 " .. Fountain.cost .. " コイン）")
+		local sf = UI.scroll(R, UDim2.new(1, 0, 1, -84), UDim2.fromOffset(0, 20))
+		UI.vlist(sf, 3)
+		for i, pz in Fountain.prizes do
+			local row = UI.frame({ BackgroundColor3 = if pz.big then Color3.fromRGB(110, 80, 20) else UI.C.well, BackgroundTransparency = 0.2, Size = UDim2.new(1, -8, 0, if pz.big then 40 else 26), LayoutOrder = i, Parent = sf })
+			UI.corner(row, 6)
+			local ic = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(if pz.big then 40 else 26, if pz.big then 40 else 26), Parent = row })
+			artSprite(pz.art, if pz.big then 38 else 22)(ic)
+			UI.text({ Text = (if pz.big then "★" .. ftName(pz) .. "（ここだけ）" elseif pz.b == "elem" then "結晶エサ（属性ランダム）" elseif pz.k == "egg" then pz.t .. "（属性ランダム）" else pz.t), TextSize = 11, TextColor3 = if pz.big then UI.C.gold else UI.C.on, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -96, 1, 0), Position = UDim2.fromOffset(if pz.big then 44 else 30, 0), Parent = row })
+			UI.text({ Text = pz.p .. "%", TextSize = 12, TextColor3 = if pz.big then UI.C.gold else UI.C.sub, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(56, 20), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Parent = row })
+		end
+		local function spin(n)
+			if ftSpin then
+				return
+			end
+			ftSpin = true
+			local res = ctx.act("fountain", n)
+			if not (res and res.ok) then
+				ftSpin = false
+				return
+			end
+			-- 止まるマス：いちばんいい当たり（番号が小さいほどレア）
+			local best = res.list[1]
+			for _, r in res.list do
+				if r.i < best.i then
+					best = r
+				end
+			end
+			local cand = {}
+			for i, pi in Fountain.slots do
+				if pi == best.i then
+					table.insert(cand, i)
+				end
+			end
+			local stop = cand[math.random(1, #cand)]
+			local steps = N * 2 + stop - 1
+			local prev
+			for s_ = 0, steps do
+				if not W.Parent then
+					break
+				end
+				local cc = cells[(s_ % N) + 1]
+				if prev then
+					prev.f.BackgroundTransparency = 0
+					prev.st.Color = Color3.fromRGB(20, 40, 80)
+					prev.st.Thickness = 2
+				end
+				cc.st.Color = Color3.fromRGB(255, 230, 80)
+				cc.st.Thickness = 5
+				prev = cc
+				Audio.sfx("click", 0, 0.4)
+				local rest = steps - s_
+				task.wait(if rest > 10 then 0.035 else 0.035 + (10 - rest) * 0.03)
+			end
+			if prev then
+				UI.pop(prev.f)
+			end
+			Audio.sfx(if Fountain.prizes[best.i].big then "fanfare" else "coin")
+			task.wait(0.5)
+			ftSpin = false
+			local mons = {}
+			for _, r in res.list do
+				if Fountain.prizes[r.i].k == "mon" then
+					table.insert(mons, { id = Fountain.mon, shiny = r.shiny, new = r.new })
+				end
+			end
+			if #mons > 0 then
+				ctx.close()
+				Hatch.gacha(mons, function()
+					P.fountain()
+					ftSummary(res.list)
+				end)
+			else
+				P.refresh()
+				ftSummary(res.list)
+			end
+		end
+		local canAll = math.max(1, left)
+		UI.btn(R, { text = "1回まわす", kind = "sub", dis = left < 1, ts = 14, price = { "coin", Fountain.cost }, size = UDim2.new(0.5, -4, 0, 52), pos = UDim2.new(0, 0, 1, -56) }, function()
+			spin(1)
+		end)
+		UI.btn(R, { text = canAll .. "回まわす", kind = "gold", dis = left < 2, ts = 14, price = { "coin", Fountain.cost * canAll }, size = UDim2.new(0.5, -4, 0, 52), anchor = Vector2.new(1, 0), pos = UDim2.new(1, 0, 1, -56) }, function()
+			spin(left)
+		end)
+	end)
+end
+
 function P.rank()
 	open("rank", "ランキング", 760, 380, function(body)
 		local tl = {}

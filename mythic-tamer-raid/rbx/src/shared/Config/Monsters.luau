@@ -135,4 +135,5 @@ return {
 	sr_draco = { n = "ちびドラゴン・ドラコ", el = "Fire", r = "Mythic", sp = "dragon", atk = 94, no = 122, xm = 1 },
 	sr_wyvern = { n = "竜騎士の相棒ワイバーン", el = "Dark", r = "Mythic", sp = "dragon", atk = 95, no = 123, xm = 1 },
 	sr_golem = { n = "竜のたまご番ゴーレム", el = "Grass", r = "Legendary", sp = "golem", atk = 76, no = 124, xm = 1 },
+	ft_ruria = { n = "噴水の歌姫ルリア", el = "Water", r = "Ultra", sp = "fairy", atk = 122, no = 125, xm = 1 },
 }

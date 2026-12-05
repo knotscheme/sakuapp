@@ -241,6 +241,8 @@ local function buildGround(sc: string, did: string?)
 			UI.text({ Text = "ランキング", TextSize = 8, Size = UDim2.fromOffset(100, 10), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(bx, by + 2), ZIndex = 6, Parent = ground })
 			table.insert(townHits, { p = Vector2.new(bx, by), lbl = "見る", fn = function() Panels.rank() end })
 		end
+		-- 噴水ルーレット（噴水のまわりで「回す」）
+		table.insert(townHits, { p = Vector2.new(640, 418), lbl = "回す", far = 118, fn = function() Panels.fountain() end })
 		table.insert(townHits, { p = Vector2.new(GATE.r[1] + GATE.r[3] / 2, GATE.r[2] + GATE.r[4] + 10), lbl = "入る", far = 100, fn = function() OPENERS.gate() end })
 		-- 住人：名前と、タップでしゃべるふきだし
 		for _, n in FOLK do
