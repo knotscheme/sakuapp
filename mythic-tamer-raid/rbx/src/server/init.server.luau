@@ -920,6 +920,11 @@ R.Admin.OnServerEvent:Connect(function(plr, cmd, k, dur)
 	if not isAdmin(plr) then
 		return
 	end
+	-- クライアントの準備ができたら聞いてくる：管理者なら「管理」ボタンを出してもらう
+	if cmd == "check" then
+		R.Admin:FireClient(plr, "ok")
+		return
+	end
 	if cmd == "rain" and RAIN[k] and typeof(dur) == "number" then
 		local ok = pcall(function()
 			MessagingService:PublishAsync(TOPIC, { cmd = "rain", k = k, dur = dur })
@@ -951,14 +956,6 @@ R.Rain.OnServerEvent:Connect(function(plr, cmd)
 	if cmd == "sync" and mode[plr] == "town" then
 		rainSync(plr)
 	end
-end)
--- 管理者には管理者ボタンを出してもらう
-Players.PlayerAdded:Connect(function(plr)
-	task.delay(3, function()
-		if plr.Parent and isAdmin(plr) then
-			R.Admin:FireClient(plr, "ok")
-		end
-	end)
 end)
 Players.PlayerRemoving:Connect(function(plr)
 	rainDirty[plr] = nil

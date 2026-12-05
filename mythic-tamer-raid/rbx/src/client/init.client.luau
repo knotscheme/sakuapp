@@ -2262,7 +2262,7 @@ do
 			end
 			return
 		end
-		if cmd ~= "ok" then
+		if cmd ~= "ok" or townHud:FindFirstChild("AdminBtn") then
 			return
 		end
 		-- ダッシュボタンの上
@@ -2303,6 +2303,7 @@ do
 		end)
 		ab.Name = "AdminBtn"
 	end)
+	R.Admin:FireServer("check")
 end
 
 R.Notice.OnClientEvent:Connect(function(kind, a, b, c)
