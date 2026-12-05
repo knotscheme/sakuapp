@@ -2481,9 +2481,11 @@ function P.raid()
 		UI.hlist(wk, 4)
 		local wd = Raid.today(ctx.now())
 		for i, kk in Raid.DAYS do
-			UI.chip(wk, Raid.B[kk].day .. "：" .. string.match(Raid.B[kk].n, "[^%w]+$"), if i == wd then UI.C.on else UI.C.dim, i)
+			-- 7つが1行に入るように「曜日：属性」だけ（ボスの名前は上に出ている）
+			local e = Raid.B[kk].el
+			UI.chip(wk, Raid.B[kk].day .. "：" .. (if e then G.EL[e].n else "コイン"), if i == wd then UI.C.on else UI.C.dim, i)
 		end
-		UI.chip(wk, "土：選べる", if wd == 7 then UI.C.on else UI.C.dim, 7)
+		UI.chip(wk, "土：えらべる", if wd == 7 then UI.C.on else UI.C.dim, 7)
 		-- 右：くわしく
 		local weak = Raid.weak(k, G.BEAT)
 		local left = Raid.left(rr)
