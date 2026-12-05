@@ -2359,12 +2359,17 @@ function P.gate()
 	end)
 end
 
--- レイドのボスの絵（幅 w。高さは絵に合わせる）
-local function raidArt(parent: Instance, k: string, w: number): ImageLabel
+-- レイドのボスの絵（幅 w。高さは絵に合わせる）。h をわたすと高さをそろえる（幅は w まで）
+local function raidArt(parent: Instance, k: string, w: number, h: number?): ImageLabel
 	local img = Sprite.new("Raid/" .. k)
 	local _, iw, ih = Sprite.content("Raid/" .. k)
 	iw, ih = math.max(iw or 1, 1), math.max(ih or 1, 1)
-	img.Size = UDim2.fromOffset(w, w * ih / iw)
+	if h then
+		local ww = math.min(w, h * iw / ih)
+		img.Size = UDim2.fromOffset(ww, ww * ih / iw)
+	else
+		img.Size = UDim2.fromOffset(w, w * ih / iw)
+	end
 	img.Parent = parent
 	return img
 end
@@ -2417,7 +2422,9 @@ function P.raid()
 		bg.ImageColor3 = Color3.fromRGB(120, 115, 140)
 		bg.Parent = hero
 		local hh = hero.AbsoluteSize.Y
-		local art = raidArt(hero, k, math.max(260, math.min(420, (if hh > 0 then hh else 240) * 1.35)))
+		-- 絵の縦横の比がボスごとにちがうので、高さでそろえる（頭の位置が同じになる）
+		local H0 = if hh > 0 then hh else 240
+		local art = raidArt(hero, k, math.max(260, math.min(460, H0 * 1.5)), H0 * 0.92)
 		art.AnchorPoint = Vector2.new(0.5, 1)
 		art.Position = UDim2.new(0.5, 0, 1, 10)
 		TweenService:Create(art, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.new(0.5, 0, 1, 0) }):Play()

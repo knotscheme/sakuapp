@@ -546,7 +546,10 @@ local function newActor(key: string, kind: string, opts)
 		Sprite.apply(img, "Raid/" .. opts.k)
 		local _, w, h = Sprite.content("Raid/" .. opts.k)
 		w, h = math.max(w, 1), math.max(h, 1)
-		dw, dh = 540, 540 * h / w
+		-- 高さでそろえる（ボスごとに絵の縦横の比がちがうので、頭の位置を同じにする）。横に広い絵は幅 600 まで
+		dh = 400
+		dw = math.min(600, dh * w / h)
+		dh = dw * h / w
 		ay = 1
 		shadow.Visible = false
 	else
