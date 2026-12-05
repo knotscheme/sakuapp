@@ -36,7 +36,7 @@ local function luminaFace(parent: Instance, size: number, key: string?)
 	local c = UI.frame({ BackgroundColor3 = Color3.fromRGB(190, 255, 170), Size = UDim2.fromOffset(size * 0.8, size * 0.8), Position = UDim2.fromOffset(size * 0.1, size * 0.1), Parent = parent })
 	UI.corner(c, 999)
 	UI.stroke(c, Color3.fromRGB(255, 255, 255), 2, 0.2)
-	UI.text({ Text = "✦", TextSize = math.floor(size * 0.45), TextColor3 = Color3.fromRGB(60, 140, 60), Size = UDim2.fromScale(1, 1), Parent = c })
+	UI.text({ Text = "★", TextSize = math.floor(size * 0.45), TextColor3 = Color3.fromRGB(60, 140, 60), Size = UDim2.fromScale(1, 1), Parent = c })
 	return c
 end
 

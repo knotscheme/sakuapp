@@ -280,9 +280,20 @@ local function holyCard(c: Frame, stage: Frame, cx: number, cy: number, isSec: b
 		-- 星のきらめき
 		local stars = {}
 		for k = 1, 7 do
-			local s = UI.text({ Text = "✦", TextSize = 10 + (k % 3) * 5, TextColor3 = Color3.fromRGB(255, 250, 220), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(20, 20), Position = UDim2.fromOffset(cx + math.random(-74, 74), cy + math.random(-82, 82)), ZIndex = 7, Parent = stage })
-			s.TextTransparency = 1
-			stars[k] = { s = s, ph = math.random() * 6.28 }
+			-- 「✦」の文字は端末のフォントにないと四角になるので、細い光の十字で描く
+			local L = 10 + (k % 3) * 5
+			local s = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(L, L), Position = UDim2.fromOffset(cx + math.random(-74, 74), cy + math.random(-82, 82)), ZIndex = 7, Parent = stage })
+			local bars = {}
+			for j, sz in { UDim2.new(1, 0, 0, 2), UDim2.new(0, 2, 1, 0) } do
+				local b = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 250, 220), BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = sz, ZIndex = 7, Parent = s })
+				UI.corner(b, 1)
+				local gr = Instance.new("UIGradient")
+				gr.Rotation = if j == 1 then 0 else 90
+				gr.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 1) })
+				gr.Parent = b
+				bars[j] = b
+			end
+			stars[k] = { s = s, bars = bars, ph = math.random() * 6.28 }
 		end
 		local t0 = os.clock()
 		local conn
@@ -299,7 +310,9 @@ local function holyCard(c: Frame, stage: Frame, cx: number, cy: number, isSec: b
 			end
 			for _, s in stars do
 				local v = 0.5 + 0.5 * math.sin(t * 4 + s.ph)
-				s.s.TextTransparency = 1 - v
+				for _, b in s.bars do
+					b.BackgroundTransparency = 1 - v
+				end
 				s.s.Rotation = t * 60 + s.ph * 30
 			end
 		end)
