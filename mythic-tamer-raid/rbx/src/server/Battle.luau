@@ -24,7 +24,6 @@ Battle.of = {} :: { [Player]: any }
 local list = {}
 
 local MX0, MX1, MY0, MY1 = -740, 740, -470, 490
-local LEASH = 180
 local rng = Random.new()
 
 local function clampPos(x: number, y: number): (number, number)
@@ -800,32 +799,13 @@ function Battle:stepOne(dt: number)
 			self.fever = 0
 		end
 	end
-	-- テイマー：行き先へ歩く。ほかの仲間から LEASH 以上は離れられない
+	-- テイマー：行き先へ歩く
 	for _, a in self.order do
 		if a.hp <= 0 then
 			continue
 		end
-		local sx, sy, n = 0, 0, 0
-		for _, b in self.order do
-			if b ~= a and b.hp > 0 then
-				sx += b.x
-				sy += b.y
-				n += 1
-			end
-		end
+		-- 人数に関係なく自由に動ける（仲間から離れても引きもどさない）
 		local tx, ty = a.tx, a.ty
-		if n > 0 then
-			local gx, gy = sx / n, sy / n
-			local lx, ly = tx - gx, ty - gy
-			local ld = hyp(lx, ly)
-			if ld > LEASH then
-				tx, ty = gx + lx / ld * LEASH, gy + ly / ld * LEASH
-				if self.elapsed - (a.leashT or -9) > 2.5 then
-					a.leashT = self.elapsed
-					self:fx("txt", a.x, a.y - 84, "仲間から離れすぎ！", a.plr.UserId)
-				end
-			end
-		end
 		local dx, dy = tx - a.x, ty - a.y
 		local d = hyp(dx, dy)
 		if d > 2 then

@@ -165,18 +165,7 @@ function PD.startEggs(d)
 			end
 		end
 	end
-	-- 空いた孵化器には、待っている卵を先頭から自動で入れる（入れかえは H.place で自由にできる）
-	for _, e in d.eggs do
-		local k = free()
-		if not k then
-			break
-		end
-		if not e.t0 or e.t0 == 0 then
-			e.t0 = os.time() - (e.p or 0)
-			e.p = nil
-			e.s, used[k] = k, true
-		end
-	end
+	-- 空いた孵化器に自動では入れない（どの卵を温めるかはプレイヤーが H.place で決める）
 end
 
 -- たまごを足す。いっぱいならコインに
