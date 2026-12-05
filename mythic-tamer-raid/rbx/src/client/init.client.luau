@@ -579,6 +579,64 @@ local function flashScreen(col: Color3, alpha: number, t: number)
 	UI.tween(tint, t, { BackgroundTransparency = 1 })
 end
 
+-- 水が画面を飲みこむ（ルリアの奥義）：下から波が一気にせり上がって画面をうめ、泡が上り、引いていく
+local function waterFlood(delay: number)
+	task.delay(delay, function()
+		local vs = view.AbsoluteSize
+		local W2, H2 = vs.X, vs.Y
+		local box = UI.frame({ Name = "Flood", BackgroundTransparency = 1, ClipsDescendants = true, Size = UDim2.fromScale(1, 1), ZIndex = 35, Parent = view })
+		-- 水のかたまり（上のふちに波の丸を並べる）
+		local water = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.32, Size = UDim2.new(1, 0, 1, 60), Position = UDim2.new(0, 0, 1, 40), ZIndex = 35, Parent = box })
+		local g = Instance.new("UIGradient")
+		g.Rotation = 90
+		g.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(170, 240, 255)), ColorSequenceKeypoint.new(0.25, Color3.fromRGB(40, 170, 230)), ColorSequenceKeypoint.new(1, Color3.fromRGB(10, 50, 130)) })
+		g.Parent = water
+		local crest = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, -22), ZIndex = 36, Parent = water })
+		local nW = math.ceil(W2 / 46) + 2
+		for i = 0, nW do
+			local c = UI.frame({ BackgroundColor3 = Color3.fromRGB(200, 248, 255), BackgroundTransparency = 0.15, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(62, 44), Position = UDim2.fromOffset(i * 46 - 20, (i % 2) * 6), ZIndex = 36, Parent = crest })
+			UI.corner(c, 999)
+		end
+		-- 光のゆらめき（水の中の明るい帯）
+		for i = 1, 3 do
+			local ray = UI.frame({ BackgroundColor3 = Color3.fromRGB(220, 250, 255), BackgroundTransparency = 0.75, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.new(0, 60, 1.4, 0), Position = UDim2.new(i / 4, 0, 0, -20), Rotation = 14, ZIndex = 36, Parent = water })
+			UI.tween(ray, 1.4, { Position = UDim2.new(i / 4 + 0.08, 0, 0, -20) })
+		end
+		-- せり上がる
+		UI.tween(water, 0.45, { Position = UDim2.new(0, 0, 0, -50) })
+		task.spawn(function()
+			local t0 = os.clock()
+			while box.Parent and os.clock() - t0 < 2.4 do
+				crest.Position = UDim2.fromOffset(math.sin((os.clock() - t0) * 7) * 14 - 10, -22)
+				task.wait()
+			end
+		end)
+		shake(10, 0.4)
+		Audio.sfx("boom", 0, 0.5)
+		-- 泡が上っていく
+		for i = 1, 26 do
+			task.delay(0.25 + math.random() * 0.9, function()
+				if not box.Parent then
+					return
+				end
+				local sz = math.random(8, 24)
+				local x = math.random(0, W2)
+				local bb = UI.frame({ BackgroundColor3 = Color3.fromRGB(230, 252, 255), BackgroundTransparency = 0.5, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(sz, sz), Position = UDim2.fromOffset(x, H2 + 20), ZIndex = 37, Parent = box })
+				UI.corner(bb, 999)
+				UI.stroke(bb, Color3.new(1, 1, 1), 1.5, 0.2)
+				UI.tween(bb, 0.9 + math.random() * 0.5, { Position = UDim2.fromOffset(x + math.random(-30, 30), -30) })
+			end)
+		end
+		-- 引いていく（下へ流れ落ちて、うすくなる）
+		task.delay(1.25, function()
+			UI.tween(water, 0.7, { Position = UDim2.new(0, 0, 1, 60), BackgroundTransparency = 0.6 })
+		end)
+		task.delay(2.1, function()
+			box:Destroy()
+		end)
+	end)
+end
+
 --------------------------------------------------------------------------------
 -- HUD
 local hud = Instance.new("ScreenGui")
@@ -2070,6 +2128,7 @@ local function applyFx(list)
 						flashScreen(Color3.fromRGB(255, 246, 200), 0.75, 2.6)
 					elseif sec == "ruria" then
 						flashScreen(Color3.fromRGB(190, 240, 255), 0.7, 2.4)
+						waterFlood(0.85)
 					else
 						flashScreen(Color3.fromRGB(255, 240, 192), 0.6, 1.2)
 					end

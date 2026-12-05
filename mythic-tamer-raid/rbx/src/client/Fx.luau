@@ -1408,11 +1408,12 @@ function Fx.secUlt(k: string, list, cx: number, cy: number, mx: number, my: numb
 		Fx.sheet(secSh(k, false), cx - 330, cy + UG - 10, US * 0.75, 1.8, { g = true, dl = 0.55 })
 		Fx.sheet(secSh(k, false), cx + 330, cy + UG - 10, US * 0.75, 1.8, { g = true, dl = 0.75 })
 		-- 最後にもう一度、水の輪がひろがる
-		task.delay(1.9, function()
+		task.delay(2.3, function()
 			Fx.ring(cx, cy + 60, Color3.fromRGB(200, 245, 255), 420, 0.8)
 		end)
-		task.delay(0.6, function()
-			Fx.coinRain(cx, cy, 40, 1.8)
+		-- 水が引いたあとに金貨の雨
+		task.delay(1.9, function()
+			Fx.coinRain(cx, cy, 45, 1.6)
 		end)
 		for _, a in allies or {} do
 			Fx.sheet("buff", a.x, a.y + 6, 110, 0.76, { g = true, dl = 1.2 })
