@@ -862,7 +862,8 @@ local Eggs = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local TOPIC = "mtr_admin"
 local CHAT_TOPIC = "mtr_chat"
 local SRV = if RunService:IsStudio() then "Studio" else string.upper(string.sub(game.JobId, 1, 4))
-local function isAdmin(plr: Player): boolean
+-- 持ち主：管理者を追加・削除できる。管理者：イベント・拡声器・全ワールドの声
+local function isOwner(plr: Player): boolean
 	if RunService:IsStudio() then
 		return true
 	end
@@ -874,9 +875,51 @@ local function isAdmin(plr: Player): boolean
 	end)
 	return ok and rk >= 255
 end
+local admins: { [string]: string } = {} -- [ユーザーID] = ユーザー名（DataStore MTR_Admin の "admins"）
+local function isAdmin(plr: Player): boolean
+	return isOwner(plr) or admins[tostring(plr.UserId)] ~= nil
+end
 local DROP_K = { coin = true, gem = true, egg = true }
 local BUFF_K = { exp = true, st = true, coin = true }
 local adminStore = game:GetService("DataStoreService"):GetDataStore("MTR_Admin")
+-- 管理者の一覧を読みなおす：新しく管理者になった人にはボタンを出し、外れた人からは消す
+local function loadAdmins()
+	local ok, v = pcall(function()
+		return adminStore:GetAsync("admins")
+	end)
+	if not ok then
+		return
+	end
+	local before = {}
+	for _, q in Players:GetPlayers() do
+		before[q] = isAdmin(q)
+	end
+	admins = if type(v) == "table" then v else {}
+	for _, q in Players:GetPlayers() do
+		local now = isAdmin(q)
+		if now and not before[q] then
+			R.Admin:FireClient(q, "ok", isOwner(q))
+		elseif before[q] and not now then
+			R.Admin:FireClient(q, "revoke")
+		end
+	end
+end
+task.spawn(function()
+	while true do
+		loadAdmins()
+		task.wait(120)
+	end
+end)
+local function adminList()
+	local l = {}
+	for id, n in admins do
+		table.insert(l, { id = id, n = n })
+	end
+	table.sort(l, function(a, b)
+		return a.n < b.n
+	end)
+	return l
+end
 -- 立ち上がったとき：続いているバフを読む
 task.spawn(function()
 	local ok, v = pcall(function()
@@ -1001,6 +1044,8 @@ pcall(function()
 			evStart(d)
 		elseif d.cmd == "stop" then
 			stopAll()
+		elseif d.cmd == "admins" then
+			loadAdmins()
 		elseif d.cmd == "say" and type(d.text) == "string" then
 			say(d.text)
 		end
@@ -1018,8 +1063,55 @@ R.Admin.OnServerEvent:Connect(function(plr, cmd, a)
 		return
 	end
 	if cmd == "check" then
-		-- クライアントの準備ができたら聞いてくる：管理者なら「管理」ボタンを出してもらう
-		R.Admin:FireClient(plr, "ok")
+		-- クライアントの準備ができたら聞いてくる：管理者なら「管理」ボタンを出してもらう（持ち主かどうかも）
+		R.Admin:FireClient(plr, "ok", isOwner(plr))
+	elseif cmd == "listAdmins" and isOwner(plr) then
+		R.Admin:FireClient(plr, "admins", adminList())
+	elseif (cmd == "addAdmin" or cmd == "delAdmin") and isOwner(plr) and (type(a) == "string" or type(a) == "number") then
+		-- 持ち主だけ：ユーザー名かユーザーIDで追加／IDで削除
+		local id, name
+		if cmd == "addAdmin" then
+			local str = string.gsub(tostring(a), "^%s*@?", "")
+			str = string.gsub(str, "%s*$", "")
+			local n = tonumber(str)
+			local ok = pcall(function()
+				if n then
+					id = n
+					name = Players:GetNameFromUserIdAsync(n)
+				else
+					id = Players:GetUserIdFromNameAsync(str)
+					name = Players:GetNameFromUserIdAsync(id)
+				end
+			end)
+			if not ok or not id or not name then
+				R.Admin:FireClient(plr, "msg", "そのユーザーが見つかりません")
+				return
+			end
+		else
+			id = tonumber(a)
+			if not id then
+				return
+			end
+		end
+		local ok = pcall(function()
+			adminStore:UpdateAsync("admins", function(old)
+				local o = if type(old) == "table" then old else {}
+				if cmd == "addAdmin" then
+					o[tostring(id)] = name
+				else
+					o[tostring(id)] = nil
+				end
+				return o
+			end)
+		end)
+		if not ok then
+			R.Admin:FireClient(plr, "msg", "保存できませんでした。少し待ってもう一度")
+			return
+		end
+		loadAdmins()
+		publish(TOPIC, { cmd = "admins" }, function() end)
+		R.Admin:FireClient(plr, "admins", adminList())
+		R.Admin:FireClient(plr, "msg", if cmd == "addAdmin" then name .. " を管理者にしました" else "管理者から外しました")
 	elseif cmd == "ev" and type(a) == "table" then
 		local data = { cmd = "ev", drops = a.drops, buffs = a.buffs, max = a.max, min = a.min }
 		-- バフは DataStore にも残す：あとから立ったサーバーも、時間いっぱいまで同じバフ

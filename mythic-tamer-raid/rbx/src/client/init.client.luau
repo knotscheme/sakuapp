@@ -2302,6 +2302,9 @@ do
 		end
 	end
 	local cfg = { drops = { coin = true }, buffs = {}, max = 100, min = 5 }
+	local amOwner = false
+	local adminL = nil -- 持ち主だけ：管理者の一覧（サーバーから）
+	local adminOpen = false
 	openAdmin = function()
 		local _, body, bw = openModal("管理者イベント（全サーバー）", 560, 340)
 		local sf = UI.scroll(body, UDim2.fromScale(1, 1))
@@ -2387,7 +2390,39 @@ do
 		UI.btn(sf, { text = "全ワールドの声を見る（" .. #chatLog .. "）", kind = "sub", ts = 13, size = UDim2.fromOffset(W, 42), pos = UDim2.fromOffset(0, 324) }, function()
 			openChat()
 		end)
-		UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(1, 8), Position = UDim2.fromOffset(0, 368), Parent = sf })
+		local y = 376
+		-- 持ち主だけ：管理者（フレンドなど）を追加・削除
+		if amOwner then
+			label("管理者を追加（持ち主だけ）：ユーザー名かユーザーID", y)
+			local ab = box(0, y + 18, W - 104, "", "@ユーザー名 または ID")
+			UI.btn(sf, { text = "追加", kind = "green", ts = 13, size = UDim2.fromOffset(96, 40), pos = UDim2.fromOffset(W - 96, y + 18) }, function()
+				if ab.Text ~= "" then
+					R.Admin:FireServer("addAdmin", ab.Text)
+				end
+			end)
+			y += 66
+			if not adminL then
+				R.Admin:FireServer("listAdmins")
+			end
+			for _, it in adminL or {} do
+				UI.text({ Text = it.n .. "（" .. it.id .. "）", TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -110, 0, 34), Position = UDim2.fromOffset(0, y), Parent = sf })
+				UI.btn(sf, { text = "外す", kind = "red", ts = 12, size = UDim2.fromOffset(96, 34), pos = UDim2.fromOffset(W - 96, y) }, function()
+					R.Admin:FireServer("delAdmin", it.id)
+				end)
+				y += 40
+			end
+			if adminL and #adminL == 0 then
+				UI.text({ Text = "（まだいません）", TextSize = 12, TextColor3 = UI.C.mute, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, y), Parent = sf })
+				y += 24
+			end
+		end
+		UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(1, 8), Position = UDim2.fromOffset(0, y), Parent = sf })
+		adminOpen = true
+		sf.AncestryChanged:Connect(function()
+			if not sf.Parent then
+				adminOpen = false
+			end
+		end)
 	end
 	R.Admin.OnClientEvent:Connect(function(cmd, a)
 		if cmd == "say" then
@@ -2428,7 +2463,25 @@ do
 			if chatList and chatList.Parent then
 				chatLine(a, chatList)
 			end
-		elseif cmd == "ok" and not townHud:FindFirstChild("AdminBtn") then
+		elseif cmd == "admins" and type(a) == "table" then
+			adminL = a
+			if adminOpen then
+				openAdmin()
+			end
+		elseif cmd == "msg" and type(a) == "string" then
+			toast(a)
+		elseif cmd == "revoke" then
+			local ab = townHud:FindFirstChild("AdminBtn")
+			if ab then
+				ab:Destroy()
+			end
+			if adminOpen then
+				closeModal()
+			end
+		elseif cmd == "ok" and a == true then
+			amOwner = true
+		end
+		if cmd == "ok" and not townHud:FindFirstChild("AdminBtn") then
 			-- ダッシュボタンの上
 			local ab = UI.btn(townHud, { text = "管理", kind = "sub", ts = 12, size = UDim2.fromOffset(72, 40), anchor = Vector2.new(1, 1), pos = UDim2.new(1, -12, 1, -162) }, function()
 				openAdmin()
