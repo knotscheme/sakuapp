@@ -47,7 +47,7 @@ Raid.SHOP = {
 	{ id = "gems", n = "ダイヤ×100", ic = "Icon/gem", gems = 100, cost = 50, lim = 4 },
 	{ id = "bait", n = "黄金の秘薬×3", ic = "Icon/bait_super", bait = "super", qty = 3, cost = 10 },
 	{ id = "coin", n = "コイン×50,000", ic = "Icon/coin", coins = 50000, cost = 15 },
-	{ id = "mat", n = "ボス素材×1（選べる）", ic = "Icon/medal_1", mat = true, cost = 8 },
+	{ id = "mat", n = "ボス素材×1（選べる）", ic = "Icon/medal_raid", mat = true, cost = 8 },
 }
 
 -- 日本時間の曜日（1〜7）と日付（"2026-12-05"）

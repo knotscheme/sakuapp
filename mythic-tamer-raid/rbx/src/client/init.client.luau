@@ -17,7 +17,7 @@ local mqName, mqFill, mqNum, mqRew, mqCard -- 街のメインクエストの札
 local mqChips, mqIdx = nil, -1
 local Dungeons = require(Shared.Config.Dungeons)
 -- レイドのもの（ローカル変数の数の上限 200 をこえないよう、1つの表にまとめる）
-local RV = { R = require(Shared.Config.Raid), on = false, gate = { 1640, 330 }, viewH = 680 } -- gate：レイドの門の足もと（サーバーの BLOCK と同じ）
+local RV = { R = require(Shared.Config.Raid), on = false, gate = { 1640, 330 }, viewH = 680, npc = { x = 1770, y = 400, n = "メダル商人ギル", av = "3,h3,2,f9,1,blazer,0,crown,cloak,beast" } } -- gate：レイドの門の足もと（サーバーの BLOCK と同じ）
 local Bal = require(Shared.Config.Balance)
 local Daily = require(Shared.Config.Daily)
 local Sprite = require(script.Sprite)
@@ -263,9 +263,21 @@ local function buildGround(sc: string, did: string?)
 			table.insert(townHits, { p = Vector2.new(RV.gate[1] - 40, RV.gate[2] - 10), lbl = "入る", who = "レイドの門", ic = "Icon/sword", my = -60, far = 120, fn = function()
 				Panels.raid()
 			end })
-			-- 門の右下：メダル交換所（看板の前で「交換」）
-			sign(1770, 372, "メダル交換所")
-			table.insert(townHits, { p = Vector2.new(1770, 400), lbl = "交換", who = "メダル交換所", ic = "Icon/medal_1", my = -60, far = 90, fn = function()
+			-- 門の右下：メダル交換所の店員（お店の店員と同じ：頭の上にアイコン、名前、右に看板）
+			local N = RV.npc
+			local bub = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(22, 22), Position = UDim2.fromOffset(N.x, N.y - 82), ZIndex = 6, Parent = ground })
+			UI.corner(bub, 5)
+			UI.stroke(bub, Color3.fromRGB(6, 8, 15), 2, 0)
+			local mic = Sprite.new("Icon/medal_raid")
+			mic.Size = UDim2.fromOffset(16, 16)
+			mic.AnchorPoint = Vector2.new(0.5, 0.5)
+			mic.Position = UDim2.fromScale(0.5, 0.5)
+			mic.ZIndex = 7
+			mic.Parent = bub
+			game:GetService("TweenService"):Create(bub, TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Position = UDim2.fromOffset(N.x, N.y - 86) }):Play()
+			UI.text({ Text = N.n, TextSize = 8, Size = UDim2.fromOffset(100, 10), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(N.x, N.y + 2), ZIndex = 6, Parent = ground })
+			sign(N.x + 46, N.y + 2, "メダル交換所")
+			table.insert(townHits, { p = Vector2.new(N.x, N.y), lbl = "話す", who = N.n, ic = "Icon/medal_raid", my = -104, fn = function()
 				Panels.raidShop()
 			end })
 		end
@@ -2913,6 +2925,13 @@ local function ensureTown()
 	end
 	for _, f in G.FAC do
 		put("npc_" .. f.id, "player", f.r[1] + 112, f.r[2] + 170, { av = NPCAV[f.id] })
+	end
+	do
+		-- レイドのメダル交換所の店員（門のほうを向く）
+		local a = put("npc_raidshop", "player", RV.npc.x, RV.npc.y, { av = RV.npc.av })
+		if a.flip ~= true then
+			setFlip(a, true)
+		end
 	end
 	for i, n in FOLK do
 		local a = put("folk" .. i, "player", n.x, n.y, { av = n.av })

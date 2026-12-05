@@ -536,6 +536,13 @@ function Sprite.apply(label: ImageLabel, name: string, flip: boolean?, shiny: bo
 		return src.w, src.h
 	end
 	if rc then
+		-- アイコン・たまごの縦長／横長の絵は、四角い枠でもつぶれないように縦横の比をたもつ
+		if rc.w ~= rc.h and label.ScaleType == Enum.ScaleType.Stretch then
+			local g = string.match(name, "^([^/]+)/")
+			if g == "Icon" or (g == "Misc" and string.sub(name, 1, 9) == "Misc/egg_") then
+				label.ScaleType = Enum.ScaleType.Fit
+			end
+		end
 		local content = nil
 		if shiny then
 			content = Sprite.editable(name, flip, true)

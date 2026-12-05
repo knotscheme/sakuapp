@@ -2530,7 +2530,7 @@ function P.raid()
 		gl.SortOrder = Enum.SortOrder.LayoutOrder
 		gl.Parent = rwf
 		local rw = DF.rew
-		for i, x in { { "Icon/gem", "ダイヤ " .. fmt(math.floor(Raid.REW.gems * rw + 0.5)), UI.C.gem }, { "Icon/coin", "コイン " .. fmt(math.floor(Raid.REW.coins * rw * (B.coin or 1) + 0.5)), UI.C.gold }, { "Icon/medal_1", "メダル " .. math.floor(Raid.REW.medals * rw + 0.5) .. "＋順位", UI.C.gold }, { "Misc/egg_" .. DF.egg, if DF.egg == "red" then "赤以上のたまご" else "金以上のたまご", UI.C.gold }, { "Raid/" .. k, B.mat .. " " .. DF.mats[1] .. "〜" .. DF.mats[2], UI.C.text }, { "Icon/gem", "はじめて ダイヤ" .. fmt(DF.first) .. (if rr.first[Raid.key(k, raidDiff)] then "（済）" else ""), UI.C.gem } } do
+		for i, x in { { "Icon/gem", "ダイヤ " .. fmt(math.floor(Raid.REW.gems * rw + 0.5)), UI.C.gem }, { "Icon/coin", "コイン " .. fmt(math.floor(Raid.REW.coins * rw * (B.coin or 1) + 0.5)), UI.C.gold }, { "Icon/medal_raid", "メダル " .. math.floor(Raid.REW.medals * rw + 0.5) .. "＋順位", UI.C.gold }, { "Misc/egg_" .. DF.egg, if DF.egg == "red" then "赤以上のたまご" else "金以上のたまご", UI.C.gold }, { "Icon/mat_" .. k, B.mat .. " " .. DF.mats[1] .. "〜" .. DF.mats[2], UI.C.text }, { "Icon/gem", "はじめて ダイヤ" .. fmt(DF.first) .. (if rr.first[Raid.key(k, raidDiff)] then "（済）" else ""), UI.C.gem } } do
 			local c = UI.frame({ BackgroundColor3 = Color3.fromRGB(12, 10, 26), BackgroundTransparency = 0.35, LayoutOrder = i, Parent = rwf })
 			UI.corner(c, 12)
 			local ic = Sprite.new(x[1])
@@ -2553,7 +2553,7 @@ function P.raidShop()
 		local L, R, lw = mdL(body, 280)
 		local top = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 26), Parent = L })
 		UI.hlist(top, 8)
-		UI.price(top, "medal_1", rr.medals or 0, 15, { LayoutOrder = 1 })
+		UI.price(top, "medal_raid", rr.medals or 0, 15, { LayoutOrder = 1 })
 		UI.chip(top, "上限は毎月1日にもどります", UI.C.dim, 2)
 		local sf = cardScroll(L, 32, lw, 104, 104)
 		local it = Raid.SHOP[1]
@@ -2567,7 +2567,7 @@ function P.raidShop()
 			rsMat = Raid.todayList(ctx.now())[1]
 		end
 		local function icon(x, k)
-			return if x.mat then "Raid/" .. k else x.ic
+			return if x.mat then "Icon/mat_" .. k else x.ic
 		end
 		for i, x in Raid.SHOP do
 			local used = rr.shop.c[x.id] or 0
@@ -2578,7 +2578,7 @@ function P.raidShop()
 				art = artSprite(icon(x, rsMat), 46),
 				artH = 50,
 				name = x.n,
-				foot = { "medal_1", x.cost },
+				foot = { "medal_raid", x.cost },
 				badge = if x.lim then (if out then "売り切れ" else "のこり" .. (x.lim - used)) else "",
 				bcol = if out then UI.C.dim else UI.C.ok,
 				dim = out,
@@ -2813,9 +2813,9 @@ function P.result(res)
 			tile("Icon/ticket_xmas", "×" .. res.tix, "ガチャチケット")
 		end
 		if res.raid then
-			tile("Icon/medal_1", "×" .. (res.medals or 0), "レイドメダル")
+			tile("Icon/medal_raid", "×" .. (res.medals or 0), "レイドメダル")
 			if (res.mats or 0) > 0 and Raid.B[res.raid] then
-				tile("Raid/" .. res.raid, "×" .. res.mats, Raid.B[res.raid].mat)
+				tile("Icon/mat_" .. res.raid, "×" .. res.mats, Raid.B[res.raid].mat)
 			end
 			if res.first then
 				tile("Icon/gem", "+" .. res.first, "初クリア！", UI.C.green)
