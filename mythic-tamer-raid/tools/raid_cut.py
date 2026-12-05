@@ -43,6 +43,9 @@ for k in ['sun', 'moon', 'lava', 'sea', 'tree', 'gold']:
         im = Image.fromarray(np.dstack([rgb, np.asarray(im)[..., 3]]), 'RGBA')
     h = round(im.height * BOSS_W / im.width)
     im = im.resize((BOSS_W, h), Image.LANCZOS)
+    if k == 'sun':
+        # 太陽の神獣だけ腰まで描かれているので、ほかのボスと同じくらい（胸から上）になるように下を切る
+        im = im.crop((0, 0, BOSS_W, round(BOSS_W * 0.74)))
     im.save(f'{DST}/{k}.png')
     print(k, im.size)
 g = unmix(f'{SRC}/gate.jpg')
