@@ -486,6 +486,8 @@ for _, f in GC.FAC do
 	local r = f.r
 	table.insert(BLOCK, { r[1] + 16, r[2], r[1] + r[3] - 16, r[2] + r[4] - 20 })
 end
+-- ランキングボード（足もと 722,612・幅80×高さ86。クライアントの RANK_BOARD と同じ）の上にも立てない
+table.insert(BLOCK, { 722 - 44, 612 - 92, 722 + 44, 612 + 6 })
 local FOUNT = Vector2.new(640, 418)
 local slideSide = {}
 Players.PlayerRemoving:Connect(function(plr)
