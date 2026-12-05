@@ -16,6 +16,8 @@ local MQ = require(Shared.Config.MainQuest)
 local FuseAll = require(Shared.Config.FuseAll)
 local Shop = require(Shared.Config.Shop)
 local Sell = require(Shared.Config.Sell)
+local Audio = require(script.Parent.Audio)
+local TweenService = game:GetService("TweenService")
 local MarketplaceService = game:GetService("MarketplaceService")
 
 local P = {}
@@ -1779,9 +1781,10 @@ function P.event(tab: string?)
 			UI.text({ Text = math.min(p, q.goal) .. " / " .. q.goal, TextSize = 10, Size = UDim2.fromScale(1, 1), ZIndex = 3, Parent = bg })
 			UI.text({ Text = "報酬：" .. MQ.rwText(q.rw), TextSize = 12, TextColor3 = Color3.fromRGB(122, 224, 106), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -200, 0, 16), Position = UDim2.fromOffset(14, 80), Parent = card })
 			UI.btn(card, { text = if ok then "受け取る" else "挑戦中", kind = if ok then "green" else "sub", dis = not ok, ts = 16, size = UDim2.fromOffset(160, 48), anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -14, 0.5, 0) }, function()
+				local rw = q.rw
 				local res = ctx.act("mq")
 				if res and res.ok then
-					ctx.banner("メインクエスト クリア！", res.msg .. " を受け取った", UI.C.gold)
+					P.reward("「" .. q.n .. "」クリア！", P.rwItems(rw))
 				end
 			end)
 			for j = 1, 2 do
@@ -1861,9 +1864,10 @@ function P.event(tab: string?)
 				end
 			end
 			UI.btn(B, { text = if ok then "受け取る（" .. (n + 1) .. "日目）" else "今日は受け取り済み（また明日）", kind = "green", ts = 17, dis = not ok, size = UDim2.fromOffset(320, 46), anchor = Vector2.new(0.5, 0), pos = UDim2.new(0.5, 0, 0, 182) }, function()
+				local r = Daily.REWARDS[n + 1]
 				local res = ctx.act("daily")
 				if res and res.ok then
-					ctx.toast(res.msg)
+					P.reward((n + 1) .. "日目のログインボーナス", { { if r[3] == "egg" then "Misc/egg_gold" else "Icon/" .. r[1], r[2] } })
 				end
 			end)
 		else
@@ -1887,7 +1891,7 @@ function P.event(tab: string?)
 				UI.btn(row, { text = if got then "受け取り済み" else "受け取る", kind = if got then "sub" else "green", dis = got or not done, ts = 13, size = UDim2.fromOffset(124, 38), anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -10, 0.5, 0) }, function()
 					local res = ctx.act("quest", k)
 					if res and res.ok then
-						ctx.toast(res.msg)
+						P.reward("クエスト達成！", { { if rk == "coin" then "Icon/coin" else "Icon/gem", if rk == "coin" then fmt(v) .. " コイン" else "ダイヤ ×" .. v } })
 					end
 				end)
 			end
@@ -2207,6 +2211,67 @@ function P.result(res)
 end
 
 -- 放置報酬
+-- 報酬を受け取った演出：暗い幕の上に、光の輪と、報酬のアイコンが1つずつ飛び出す。items＝{ { 絵の名前, 文字 } }
+function P.reward(title: string, items)
+	local shade, close = ctx.overlay()
+	Audio.sfx("fanfare")
+	local box = UI.frame({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(math.max(360, #items * 116 + 60), 250), BackgroundColor3 = Color3.new(1, 1, 1), Parent = shade })
+	UI.grad(box, Color3.fromRGB(96, 60, 140), Color3.fromRGB(40, 24, 70))
+	UI.corner(box, 12)
+	UI.stroke(box, UI.C.gold, 3, 0)
+	-- 回る光（後ろ）
+	local glow = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 230, 140), BackgroundTransparency = 0.75, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 120), Size = UDim2.fromOffset(#items * 116 + 40, 120), ZIndex = 1, Parent = box })
+	UI.corner(glow, 60)
+	UI.text({ Text = title, TextSize = 24, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 14), ZIndex = 3, Parent = box })
+	UI.text({ Text = "報酬を受け取りました！", TextSize = 13, TextColor3 = UI.C.lav, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 46), ZIndex = 3, Parent = box })
+	local row = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 70), Size = UDim2.fromOffset(#items * 116, 110), ZIndex = 3, Parent = box })
+	for i, it in items do
+		local c = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.3, Size = UDim2.fromOffset(104, 104), Position = UDim2.fromOffset((i - 1) * 116 + 6, 0), ZIndex = 3, Parent = row })
+		UI.corner(c, 10)
+		UI.stroke(c, Color3.fromRGB(255, 220, 120), 1.5, 0.3)
+		local well = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 70), ZIndex = 4, Parent = c })
+		artSprite(it[1], 56)(well)
+		UI.text({ Text = it[2], TextSize = 12, TextWrapped = true, Size = UDim2.new(1, -6, 0, 30), Position = UDim2.fromOffset(3, 70), ZIndex = 4, Parent = c })
+		local s = Instance.new("UIScale")
+		s.Scale = 0
+		s.Parent = c
+		task.delay(0.25 + (i - 1) * 0.18, function()
+			if c.Parent then
+				Audio.sfx("coin")
+				TweenService:Create(s, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+			end
+		end)
+	end
+	UI.btn(box, { text = "OK", kind = "green", ts = 16, size = UDim2.fromOffset(160, 40), anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, 0, 1, -14) }, close)
+	UI.pop(box)
+	-- 光をゆらす
+	task.spawn(function()
+		local t0 = os.clock()
+		while glow.Parent do
+			local k = (math.sin((os.clock() - t0) * 3) + 1) / 2
+			glow.BackgroundTransparency = 0.65 + k * 0.2
+			task.wait(0.03)
+		end
+	end)
+end
+-- メインクエストの報酬 → アイコンの並び
+function P.rwItems(rw)
+	local it = {}
+	if rw.gem then
+		table.insert(it, { "Icon/gem", "ダイヤ ×" .. rw.gem })
+	end
+	if rw.egg then
+		table.insert(it, { "Misc/egg_" .. rw.egg, MQ.EGGN[rw.egg] or rw.egg })
+	end
+	if rw.tix then
+		table.insert(it, { "Icon/ticket_xmas", "ガチャチケット ×" .. rw.tix })
+	end
+	if rw.coin then
+		table.insert(it, { "Icon/coin", fmt(rw.coin) .. " コイン" })
+	end
+	return it
+end
+
 function P.idle(c: number, hours: number)
 	open("idle", "おかえりなさい！", 440, 200, function(body)
 		T(body, string.format("放置中にモンスターたちが\n%s コイン を集めてくれました（%.1f時間分）。", fmt(c), hours), 17, UI.C.gold, { Size = UDim2.new(1, 0, 0, 60) })
