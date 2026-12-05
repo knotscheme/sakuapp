@@ -2476,6 +2476,13 @@ local function applyFx(list)
 							table.insert(al, { x = ac.x, y = ac.y })
 						end
 					end
+					if string.sub(sec, 1, 3) == "rd_" then
+						-- レイド限定キャラ：もとになったレイドボスが上半身だけ現れて大技
+						Fx.raidUlt(string.sub(sec, 4), list, cam.X, cam.Y, function()
+							shake(4, 0.12)
+						end, view)
+						return
+					end
 					if sec == "hana" then
 						flashScreen(Color3.fromRGB(255, 170, 215), 0.7, 3.4)
 					elseif sec == "lilith" then

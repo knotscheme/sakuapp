@@ -1428,6 +1428,24 @@ local function monStatus(R: Frame, d, m, setParty: ({ number }) -> ())
 			setParty(np)
 		end })
 	end
+	if v.rd and Raid.B[v.rd] then
+		-- レイド限定キャラ：ボスの魂＋素材で限界突破（ランク+1）
+		local rr0 = if type(d.raid) == "table" then d.raid else {}
+		rr0 = { soul = rr0.soul or {}, mat = rr0.mat or {} }
+		local k = v.rd
+		local rk = m.rank or 1
+		local mx = rk >= Raid.LB.max
+		local ok = (rr0.soul[k] or 0) >= Raid.LB.souls and (rr0.mat[k] or 0) >= Raid.LB.mats
+		table.insert(cta, 1, { text = if mx then "限界突破 最大" else "限界突破（魂" .. (rr0.soul[k] or 0) .. "/" .. Raid.LB.souls .. "・素材" .. (rr0.mat[k] or 0) .. "/" .. Raid.LB.mats .. "）", kind = "gold", ts = 12, dis = mx or not ok, fn = function()
+			ctx.confirm("限界突破しますか？", v.n .. " のランクを★" .. (rk + 1) .. " にします。\nボスの魂 " .. Raid.LB.souls .. " 個と" .. Raid.B[k].mat .. " " .. Raid.LB.mats .. " 個を使います", "突破する", function()
+				local res = ctx.act("raidLB", m.uid)
+				if res and res.ok then
+					ctx.toast("限界突破！ ランク★" .. res.rank)
+					P.refresh()
+				end
+			end)
+		end })
+	end
 	local lv = m.lv or 1
 	local nxt = if lv >= MQ.MON_MAX then "最大" else fmt(m.exp or 0) .. " / " .. fmt(MQ.monNext(lv))
 	local crit = (M and M.p and M.p.crit or 0) + bk.crit
@@ -2578,7 +2596,7 @@ function P.raidShop()
 			rsMat = Raid.todayList(ctx.now())[1]
 		end
 		local function icon(x, k)
-			return if x.mat then "Icon/mat_" .. k elseif x.book then "Icon/book_raid_" .. k else x.ic
+			return if x.mat then "Icon/mat_" .. k elseif x.book then "Icon/book_raid_" .. k elseif x.chr then "Mon/" .. Raid.chrKey(k) else x.ic
 		end
 		for i, x in Raid.SHOP do
 			local used = rr.shop.c[x.id] or 0
@@ -2603,12 +2621,25 @@ function P.raidShop()
 		local short = (rr.medals or 0) < it.cost
 		local bk = if it.book then G.BOOKS[Raid.bookKey(rsMat)] else nil
 		local owned = bk ~= nil and d.ownBook[Raid.bookKey(rsMat)] == true
-		local matShort = it.book and (rr.mat[rsMat] or 0) < it.mats
+		local cm = if it.chr then Monsters[Raid.chrKey(rsMat)] else nil
+		if cm then
+			for _, m in d.mons or {} do
+				if m.id == Raid.chrKey(rsMat) then
+					owned = true
+				end
+			end
+		end
+		local matShort = (it.book or it.chr) and (rr.mat[rsMat] or 0) < it.mats
+		local soulShort = it.chr and (rr.soul[rsMat] or 0) < it.souls
 		local desc = if it.egg then "ふ化させるとモンスターが生まれます（属性はランダム）"
 			elseif it.tix then "神竜祭ガチャを1回まわせるチケット"
 			elseif it.bait then "いちばん強い餌。テイムしやすくなります"
 			elseif it.mat then "レイドボスの素材。限定の本や限定キャラの交換に使います"
 			elseif bk then bk.d .. "（魔導書ショップで装備）"
+			elseif cm then (function()
+				local SK = Skills[Raid.chrKey(rsMat)]
+				return "ウルトラレア・" .. G.EL[cm.el].n .. "属性。" .. (if SK then "スキル「" .. SK.sk[1] .. "」" .. SK.sk[2] .. "／奥義「" .. SK.ou.n .. "」" else "") .. "。ボスの魂で限界突破できます"
+			end)()
 			else "そのまま受け取れます"
 		local sfR = detail(R, {
 			hero = function(h)
@@ -2616,17 +2647,18 @@ function P.raidShop()
 				a(h)
 			end,
 			heroH = 100,
-			title = if it.mat then Raid.B[rsMat].mat .. " ×1" elseif bk then bk.n else it.n,
+			title = if it.mat then Raid.B[rsMat].mat .. " ×1" elseif bk then bk.n elseif cm then cm.n else it.n,
 			desc = desc,
 			kv = {
 				{ "必要なメダル", fmt(it.cost), if short then UI.C.red else UI.C.gold },
 				{ "今月の交換", if it.lim then used .. " / " .. it.lim else "無制限" },
-				if it.mat then { "持っている数", fmt(rr.mat[rsMat] or 0) .. " 個" } elseif bk then { Raid.B[rsMat].mat, fmt(rr.mat[rsMat] or 0) .. " / " .. it.mats .. " 個", if matShort then UI.C.red else UI.C.text } else nil,
+				if it.mat then { "持っている数", fmt(rr.mat[rsMat] or 0) .. " 個" } elseif bk or cm then { Raid.B[rsMat].mat, fmt(rr.mat[rsMat] or 0) .. " / " .. it.mats .. " 個", if matShort then UI.C.red else UI.C.text } else nil,
+				if cm then { "ボスの魂", fmt(rr.soul[rsMat] or 0) .. " / " .. it.souls .. " 個", if soulShort then UI.C.red else UI.C.text } else nil,
 			},
 			cta = {
-				{ text = if owned then "持っています" elseif out then "今月は売り切れ" elseif short then "メダルが足りません" elseif matShort then "素材が足りません" else "交換する", dis = owned or out or short or matShort, fn = function()
-					local nm = if it.mat then Raid.B[rsMat].mat elseif bk then bk.n else it.n
-					ctx.confirm("交換しますか？", nm .. " を、メダル " .. it.cost .. " 枚" .. (if it.book then "と" .. Raid.B[rsMat].mat .. " " .. it.mats .. " 個" else "") .. "で交換します", "交換する", function()
+				{ text = if owned then "持っています" elseif out then "今月は売り切れ" elseif short then "メダルが足りません" elseif matShort then "素材が足りません" elseif soulShort then "魂が足りません" else "交換する", dis = owned or out or short or matShort or soulShort, fn = function()
+					local nm = if it.mat then Raid.B[rsMat].mat elseif bk then bk.n elseif cm then cm.n else it.n
+					ctx.confirm("交換しますか？", nm .. " を、メダル " .. it.cost .. " 枚" .. (if it.book or it.chr then "と" .. Raid.B[rsMat].mat .. " " .. it.mats .. " 個" else "") .. (if it.chr then "とボスの魂 " .. it.souls .. " 個" else "") .. "で交換します", "交換する", function()
 						local res = ctx.act("raidShop", it.id, rsMat)
 						if res and res.ok then
 							P.reward("交換しました", { { icon(it, rsMat), nm } })
@@ -2636,7 +2668,7 @@ function P.raidShop()
 			},
 		})
 		-- 素材・本：どのボスのものにするか
-		if it.mat or it.book then
+		if it.mat or it.book or it.chr then
 			local list = {}
 			for _, kk in Raid.ORDER do
 				table.insert(list, { kk, Raid.B[kk].day .. "曜", string.match(Raid.B[kk].mat, "[^の]+$") })

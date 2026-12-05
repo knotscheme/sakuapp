@@ -983,7 +983,7 @@ function Fx.storm(el: string?, list, cx: number, cy: number, onHit: ((any) -> ()
 end
 
 -- シークレットの専用技・奥義（描きおこし sec_<名前>_waza / sec_<名前>_ult。無いあいだは属性の絵で代わりに出す）
-local SECFB = { noel = { "hit_light", "ult_light", "Light" }, lilith = { "hit_water", "ult_water", "Water" }, nocturne = { "hit_dark", "ult_dark", "Dark" }, phoenix = { "hit_fire", "ult_fire", "Fire" }, hana = { "hit_light", "ult_light", "Light" }, volk = { "hit_fire", "ult_fire", "Fire" }, alicia = { "hit_light", "ult_light", "Light" }, ruria = { "hit_water", "ult_water", "Water" } }
+local SECFB = { rd_sun = { "hit_light", "ult_light", "Light" }, rd_moon = { "hit_dark", "ult_dark", "Dark" }, rd_lava = { "hit_fire", "ult_fire", "Fire" }, rd_sea = { "hit_water", "ult_water", "Water" }, rd_tree = { "hit_grass", "ult_grass", "Grass" }, rd_gold = { "hit_light", "ult_light", "Light" }, noel = { "hit_light", "ult_light", "Light" }, lilith = { "hit_water", "ult_water", "Water" }, nocturne = { "hit_dark", "ult_dark", "Dark" }, phoenix = { "hit_fire", "ult_fire", "Fire" }, hana = { "hit_light", "ult_light", "Light" }, volk = { "hit_fire", "ult_fire", "Fire" }, alicia = { "hit_light", "ult_light", "Light" }, ruria = { "hit_water", "ult_water", "Water" } }
 local function secSh(k: string, waza: boolean): string
 	local n = "sec_" .. k .. (if waza then "_waza" else "_ult")
 	if SHEETS[n] and FXAT[n .. "_0"] then
@@ -1104,6 +1104,41 @@ function Fx.secWaza(k: string, x: number, y: number)
 		Fx.sheet(secSh(k, true), x, y + 10, 200, 0.75, { g = true })
 		Fx.parts(x, y - 20, "Water", 12, 80, 40)
 		Fx.notes(x, y - 30, 3)
+	elseif k == "rd_sun" then
+		-- ソーラーレオブレード：光の刃が刺さって太陽の輪が2重に広がる
+		Fx.sheet(secSh(k, true), x, y - 10, 160, 0.5)
+		Fx.ringC(x, y - 6, Color3.fromRGB(255, 220, 90), 90, 0.4)
+		task.delay(0.1, function()
+			Fx.ringC(x, y - 6, Color3.new(1, 1, 1), 60, 0.35)
+		end)
+		Fx.parts(x, y - 20, "Light", 10, 70, 40)
+	elseif k == "rd_moon" then
+		-- エクリプスファング：黒い月のキバがかみつき、紫の火花
+		Fx.sheet(secSh(k, true), x, y - 10, 140, 0.45)
+		Fx.sparks(x, y - 20, math.random() * 360, 8, Color3.fromRGB(170, 100, 255))
+		Fx.parts(x, y - 20, "Dark", 8, 60, 30)
+	elseif k == "rd_lava" then
+		-- マグマナックル：拳の衝撃で地面ごと噴火（炎の柱＋爆発）
+		Fx.boom(x, y - 16, 70, "Fire")
+		Fx.sheet("ult_fire", x, y + 10, 200, 0.75, { g = true })
+		Fx.sheet(secSh(k, true), x, y - 10, 170, 0.5)
+		Fx.parts(x, y - 20, "Fire", 14, 90, 60)
+		if Fx.onShake then
+			Fx.onShake(6, 0.2)
+		end
+	elseif k == "rd_sea" then
+		-- タイダルトライデント：渦潮が巻いて水しぶき
+		Fx.ringC(x, y - 4, Color3.fromRGB(90, 210, 255), 120, 0.5)
+		task.delay(0.12, function()
+			Fx.ringC(x, y - 4, Color3.fromRGB(220, 250, 255), 80, 0.45)
+		end)
+		Fx.sheet(secSh(k, false), x, y + 10, 190, 0.7, { g = true })
+		Fx.parts(x, y - 20, "Water", 12, 80, 40)
+	elseif k == "rd_gold" then
+		-- ゴールドラッシュ：金貨と宝石がはじける
+		Fx.sheet(secSh(k, true), x, y - 10, 120, 0.45)
+		Fx.sparks(x, y - 20, math.random() * 360, 10, Color3.fromRGB(255, 210, 70))
+		Fx.parts(x, y - 20, "Light", 6, 60, 30)
 	elseif k == "lilith" then
 		-- 足もとから氷の柱が立ち、光って砕ける
 		Fx.sheet(secSh(k, true), x, y + 6, 140, 0.8, { g = true })
@@ -1564,6 +1599,366 @@ function Fx.flood(delay: number, view: Frame, shake: (number, number) -> ())
 			box:Destroy()
 		end)
 	end)
+end
+
+--------------------------------------------------------------------------------
+-- レイド限定キャラの奥義：そのキャラのもとになったレイドボスが、画面の下から上半身だけせり上がってきて大技を放つ。
+-- 流れ：暗転と地鳴り → 黒いシルエットがせり上がる → 色が入って目が光り咆哮（名前が出る）→ ボスごとの大技 → 画面中の敵に連鎖ヒット → ボスが沈む
+-- k＝"sun" などのボスの名前、list＝画面の敵、cx,cy＝画面の真ん中（ワールド座標）
+local RDU = {
+	sun = { col = Color3.fromRGB(255, 214, 90), deep = Color3.fromRGB(90, 40, 0), el = "Light", n = "太陽の神獣ソルレオン" },
+	moon = { col = Color3.fromRGB(170, 100, 255), deep = Color3.fromRGB(10, 0, 24), el = "Dark", n = "月蝕の魔竜エクリプス" },
+	lava = { col = Color3.fromRGB(255, 110, 30), deep = Color3.fromRGB(50, 8, 0), el = "Fire", n = "溶岩の巨人ヴォルカノス" },
+	sea = { col = Color3.fromRGB(90, 210, 255), deep = Color3.fromRGB(0, 20, 60), el = "Water", n = "深海の大海獣リヴァイアス" },
+	tree = { col = Color3.fromRGB(140, 230, 90), deep = Color3.fromRGB(8, 34, 6), el = "Grass", n = "森の古代樹ユグドラ" },
+	gold = { col = Color3.fromRGB(255, 200, 60), deep = Color3.fromRGB(60, 34, 0), el = "Light", n = "黄金竜ファフニール" },
+}
+local function sh(a: number, t: number)
+	if Fx.onShake then
+		Fx.onShake(a, t)
+	end
+end
+-- 画面いっぱいの光の筋（真ん中から回る）
+local function rays(parent: Instance, x: number, y: number, col: Color3, n: number, z: number, dur: number, spin: number)
+	local c = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(2, 2), ZIndex = z, Parent = parent })
+	local bars = {}
+	for i = 0, n - 1 do
+		local b = UI.frame({ BackgroundColor3 = if i % 2 == 0 then col else Color3.new(1, 1, 1), BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(1600, if i % 2 == 0 then 46 else 14), Rotation = i * 180 / n, ZIndex = z, Parent = c })
+		local g = Instance.new("UIGradient")
+		g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.42, 0.35), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(0.58, 0.35), NumberSequenceKeypoint.new(1, 1) })
+		g.Parent = b
+		bars[i + 1] = b
+	end
+	run(dur, c, function(t)
+		local p = t / dur
+		c.Rotation = t * spin
+		local a = if p < 0.15 then p / 0.15 elseif p > 0.75 then (1 - p) / 0.25 else 1
+		for i, b in bars do
+			b.BackgroundTransparency = 1 - a * (if i % 2 == 1 then 0.55 else 0.8)
+		end
+	end)
+	return c
+end
+-- 光の玉（まるい・ふちがぼやける）
+local function orb(parent: Instance, x: number, y: number, col: Color3, z: number): Frame
+	local f = UI.frame({ BackgroundColor3 = col, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(10, 10), ZIndex = z, Parent = parent })
+	UI.corner(f, 999)
+	local g = Instance.new("UIGradient")
+	g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.55, 0.15), NumberSequenceKeypoint.new(1, 1) })
+	g.Parent = f
+	return f
+end
+-- 画面の横いっぱいの太い光線（口から敵へ）。y＝ステージの高さ、ang＝角度
+local function bigBeam(parent: Instance, x: number, y: number, ang: number, col: Color3, th: number, z: number, dur: number)
+	local b = UI.frame({ BackgroundColor3 = col, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(0, th), Rotation = ang, ZIndex = z, Parent = parent })
+	local g = Instance.new("UIGradient")
+	g.Rotation = 90
+	g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0.3), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(0.8, 0.3), NumberSequenceKeypoint.new(1, 1) })
+	g.Parent = b
+	local core = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.new(1, 0, 0.32, 0), ZIndex = z + 1, Parent = b })
+	run(dur, b, function(t)
+		local p = t / dur
+		b.Size = UDim2.fromOffset(math.min(1, p / 0.12) * 1500, th * (1 + 0.12 * math.sin(t * 60)) * (if p > 0.75 then (1 - p) / 0.25 else 1))
+		core.BackgroundTransparency = 0.05 + 0.1 * math.sin(t * 45)
+	end)
+	return b
+end
+
+function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ())?, view: Instance?)
+	local D = RDU[k]
+	if not D or not screen then
+		return
+	end
+	local el = D.el
+	local root = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 40, ClipsDescendants = true, Parent = screen })
+	-- 暗転（下から色がにじむ）
+	local dim = UI.frame({ BackgroundColor3 = D.deep, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 40, Parent = root })
+	local dg = Instance.new("UIGradient")
+	dg.Rotation = 90
+	dg.Color = ColorSequence.new(Color3.new(0, 0, 0), D.deep)
+	dg.Parent = dim
+	-- 960×540 の舞台（画面の高さに合わせる）
+	local stage = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.fromOffset(960, 540), ZIndex = 41, Parent = root })
+	local sc = scaleOf(stage)
+	sc.Scale = math.max(0.3, root.AbsoluteSize.Y / 540)
+	local TOT = 3.6
+	run(TOT, root, function(t)
+		dim.BackgroundTransparency = 1 - kf(t, { { 0, 0 }, { 0.25, 0.62 }, { 2.9, 0.62 }, { 3.5, 0 } })
+	end)
+	-- ボスの絵：高さ 600 で、腰から下は画面の外（上半身だけ見える）
+	local _, iw, ih = Sprite.content("Raid/" .. k)
+	iw, ih = math.max(iw or 1, 1), math.max(ih or 1, 1)
+	local BH = 600
+	local BW = BH * iw / ih
+	if BW > 980 then
+		BW, BH = 980, 980 * ih / iw
+	end
+	local holder = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(480, 560), Size = UDim2.fromOffset(BW, BH), ZIndex = 44, Parent = stage })
+	local hs = scaleOf(holder)
+	-- うしろの光（オーラ）
+	local aura = orb(holder, BW / 2, BH * 0.32, D.col, 43)
+	aura.Size = UDim2.fromOffset(BW * 1.3, BW * 1.3)
+	aura.BackgroundTransparency = 1
+	local boss = Sprite.new("Raid/" .. k)
+	boss.Size = UDim2.fromScale(1, 1)
+	boss.ZIndex = 45
+	boss.ImageColor3 = Color3.new(0, 0, 0)
+	boss.Parent = holder
+	-- 残像（色の光）
+	local ghost = Sprite.new("Raid/" .. k)
+	ghost.Size = UDim2.fromScale(1, 1)
+	ghost.ZIndex = 44
+	ghost.ImageColor3 = D.col
+	ghost.ImageTransparency = 1
+	ghost.Parent = holder
+	local topY = 540 - BH * 0.66 -- 上から 66% まで見せる
+	local dip = { t0 = 0 } -- 溶岩の巨人：拳をふり下ろすときに前へ沈みこむ
+	local mouth = Vector2.new(480, topY + BH * 0.3) -- 大技の出どころ（顔のあたり）
+	run(TOT, holder, function(t)
+		-- せり上がる（地鳴り）→ 咆哮でぐっと大きく → 大技のあいだ少しゆれる → 沈む
+		local y = kf(t, { { 0, 560 }, { 0.25, 560 }, { 0.95, topY - 14 }, { 1.1, topY }, { 2.95, topY }, { 3.5, 600 } })
+		local jx = if t > 0.25 and t < 1.0 then math.sin(t * 70) * 4 elseif t > 1.6 and t < 2.7 then math.sin(t * 50) * 2 else 0
+		if dip.t0 > 0 then
+			y += kf(os.clock() - dip.t0, { { 0, 0 }, { 0.18, 70 }, { 0.6, 70 }, { 1.0, 20 } })
+		end
+		holder.Position = UDim2.fromOffset(480 + jx, y)
+		hs.Scale = kf(t, { { 0, 1 }, { 1.15, 1 }, { 1.3, 1.07 }, { 1.5, 1.02 }, { 3.5, 1 } })
+		-- 黒いシルエット → 白く光って色が入る
+		local c = kf(t, { { 0, 0 }, { 0.9, 0 }, { 1.05, 1 } })
+		boss.ImageColor3 = Color3.new(c, c, c)
+		ghost.ImageTransparency = kf(t, { { 0, 1 }, { 0.95, 1 }, { 1.05, 0.1 }, { 1.4, 0.75 }, { 2.9, 0.8 }, { 3.2, 1 } })
+		aura.BackgroundTransparency = kf(t, { { 0, 1 }, { 0.6, 0.75 }, { 1.1, 0.25 }, { 2.9, 0.4 }, { 3.4, 1 } })
+	end)
+	-- 地鳴り：画面の下に光の割れ目と、のぼる粒
+	local crack = UI.frame({ BackgroundColor3 = D.col, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(480, 540), Size = UDim2.fromOffset(0, 10), ZIndex = 46, Parent = stage })
+	local cg = Instance.new("UIGradient")
+	cg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 1) })
+	cg.Parent = crack
+	run(1.2, crack, function(t)
+		crack.Size = UDim2.fromOffset(kf(t, { { 0, 0 }, { 0.3, 1100 }, { 1.2, 1100 } }), kf(t, { { 0, 4 }, { 0.3, 14 }, { 0.9, 40 }, { 1.2, 0 } }))
+	end)
+	sh(4, 0.7)
+	for i = 0, 22 do
+		task.delay(0.1 + i * 0.04, function()
+			local px = 480 + (math.random() - 0.5) * 900
+			local o = orb(stage, px, 540, if i % 3 == 0 then Color3.new(1, 1, 1) else D.col, 47)
+			local s0 = math.random(6, 14)
+			o.Size = UDim2.fromOffset(s0, s0)
+			UI.tween(o, 0.9, { Position = UDim2.fromOffset(px + math.random(-40, 40), 200 + math.random() * 200), BackgroundTransparency = 1 })
+			task.delay(0.95, function()
+				o:Destroy()
+			end)
+		end)
+	end
+	-- 咆哮：白い閃光・光の筋・衝撃の輪・ボスの名前
+	task.delay(1.0, function()
+		sh(14, 0.5)
+		if Fx.onSfx then
+			Fx.onSfx("boom")
+		end
+		local fl = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.1, Size = UDim2.fromScale(1, 1), ZIndex = 48, Parent = root })
+		UI.tween(fl, 0.35, { BackgroundTransparency = 1 })
+		task.delay(0.4, function()
+			fl:Destroy()
+		end)
+		rays(stage, mouth.X, mouth.Y, D.col, 14, 42, 2.0, 25)
+		for i = 0, 2 do
+			task.delay(i * 0.12, function()
+				local r = orb(stage, mouth.X, mouth.Y, Color3.new(1, 1, 1), 47)
+				r.BackgroundTransparency = 0.3
+				local s = Instance.new("UIStroke")
+				s.Color = D.col
+				s.Thickness = 6
+				s.Parent = r
+				r.BackgroundTransparency = 1
+				UI.tween(r, 0.55, { Size = UDim2.fromOffset(1300, 1300) })
+				UI.tween(s, 0.55, { Transparency = 1 })
+				task.delay(0.6, function()
+					r:Destroy()
+				end)
+			end)
+		end
+		local nm = UI.text({ Text = D.n, TextSize = 34, Font = Enum.Font.FredokaOne, TextColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(480, 70), Size = UDim2.fromOffset(900, 44), ZIndex = 49, Parent = stage })
+		local st = Instance.new("UIStroke")
+		st.Color = D.deep
+		st.Thickness = 4
+		st.Parent = nm
+		local ns = scaleOf(nm)
+		run(1.9, nm, function(t)
+			ns.Scale = kf(t, { { 0, 2.2 }, { 0.12, 0.95 }, { 0.2, 1 }, { 1.9, 1.04 } })
+			nm.TextTransparency = kf(t, { { 0, 1 }, { 0.1, 0 }, { 1.5, 0 }, { 1.9, 1 } })
+			st.Transparency = nm.TextTransparency
+		end)
+	end)
+	-- 敵ごとのヒット（ワールド）
+	local function hitAll(gap: number, sz: number, fn: ((any) -> ())?)
+		for i, en in list do
+			task.delay((i - 1) * gap, function()
+				Fx.sheet(secSh("rd_" .. k, false), en.x, en.y + 8, sz, 0.8, { g = true })
+				Fx.sheet(secSh("rd_" .. k, true), en.x, en.y - 10, sz * 0.7, 0.55)
+				Fx.parts(en.x, en.y - 24, el, 10, 90, 60)
+				if fn then
+					fn(en)
+				end
+				if onHit then
+					onHit(en)
+				end
+			end)
+		end
+	end
+	local function wparts(n: number, dur: number, e: string?)
+		for i = 0, n do
+			task.delay(1.2 + i * dur / n, function()
+				Fx.parts(cx - 400 + math.random() * 800, cy - 220 + math.random() * 400, e or el, 2, 90, 60)
+			end)
+		end
+	end
+	if k == "sun" then
+		-- 太陽の咆哮：口に光の玉がたまり、画面を焼く極太の光線を左右へなぎ払う。敵の足もとに太陽の柱
+		task.delay(1.25, function()
+			local o = orb(stage, mouth.X, mouth.Y, Color3.fromRGB(255, 250, 210), 47)
+			UI.tween(o, 0.3, { Size = UDim2.fromOffset(160, 160) })
+			task.delay(0.32, function()
+				o:Destroy()
+				sh(12, 0.9)
+				local b1 = bigBeam(stage, mouth.X, mouth.Y, 160, D.col, 120, 46, 1.0)
+				local b2 = bigBeam(stage, mouth.X, mouth.Y, 20, D.col, 120, 46, 1.0)
+				run(1.0, nil, function(t)
+					b1.Rotation = 165 - t * 25
+					b2.Rotation = 15 + t * 25
+				end)
+				hitAll(0.03, 230)
+			end)
+		end)
+		wparts(60, 2.0)
+	elseif k == "moon" then
+		-- 黒い太陽：空に月蝕の黒い穴が開き、敵を吸いこんでから一気にはじける
+		task.delay(1.3, function()
+			local hole = orb(stage, 480, 150, Color3.new(0, 0, 0), 47)
+			local ring = Instance.new("UIStroke")
+			ring.Color = D.col
+			ring.Thickness = 8
+			ring.Parent = hole
+			hole.BackgroundTransparency = 0
+			local halo = orb(stage, 480, 150, D.col, 46)
+			rays(stage, 480, 150, Color3.fromRGB(90, 30, 160), 10, 45, 1.4, -90)
+			run(1.4, hole, function(t)
+				local s = kf(t, { { 0, 0 }, { 0.35, 220 }, { 1.0, 260 }, { 1.15, 120 }, { 1.4, 0 } })
+				hole.Size = UDim2.fromOffset(s, s)
+				halo.Size = UDim2.fromOffset(s * 1.6, s * 1.6)
+				ring.Thickness = 6 + math.sin(t * 40) * 3
+				if t >= 1.38 then
+					halo:Destroy()
+				end
+			end)
+			-- 吸いこむ粒
+			for i = 0, 40 do
+				task.delay(i * 0.025, function()
+					local a = math.random() * math.pi * 2
+					local p = orb(stage, 480 + math.cos(a) * 520, 150 + math.sin(a) * 300, if i % 2 == 0 then D.col else Color3.new(1, 1, 1), 46)
+					p.Size = UDim2.fromOffset(8, 8)
+					UI.tween(p, 0.5, { Position = UDim2.fromOffset(480, 150), Size = UDim2.fromOffset(2, 2) })
+					task.delay(0.52, function()
+						p:Destroy()
+					end)
+				end)
+			end
+			sh(6, 1.0)
+			task.delay(1.15, function()
+				sh(16, 0.6)
+				local fl = UI.frame({ BackgroundColor3 = D.col, BackgroundTransparency = 0.2, Size = UDim2.fromScale(1, 1), ZIndex = 48, Parent = root })
+				UI.tween(fl, 0.5, { BackgroundTransparency = 1 })
+				task.delay(0.5, function()
+					fl:Destroy()
+				end)
+				hitAll(0.02, 240)
+			end)
+		end)
+		wparts(50, 2.0)
+	elseif k == "lava" then
+		-- 巨神の鉄槌：ボスが拳をふり下ろすように前へ沈みこみ、画面中が大噴火。隕石のような溶岩弾が降りそそぐ
+		task.delay(1.4, function()
+			dip.t0 = os.clock()
+			task.delay(0.2, function()
+				sh(20, 0.8)
+				if Fx.onSfx then
+					Fx.onSfx("boom")
+				end
+				local fl = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 160, 60), BackgroundTransparency = 0.15, Size = UDim2.fromScale(1, 1), ZIndex = 48, Parent = root })
+				UI.tween(fl, 0.45, { BackgroundTransparency = 1 })
+				task.delay(0.5, function()
+					fl:Destroy()
+				end)
+				-- 地割れから炎の柱（画面の横いっぱいに順番に）
+				for i = 0, 8 do
+					task.delay(i * 0.05, function()
+						Fx.sheet("ult_fire", cx - 400 + i * 100, cy + 150, 260, 0.9, { g = true })
+					end)
+				end
+				hitAll(0.04, 240, function(en)
+					Fx.boom(en.x, en.y - 20, 70, "Fire")
+				end)
+			end)
+		end)
+		for i = 1, math.min(#list, 8) do
+			local en = list[i]
+			task.delay(1.9 + i * 0.1, function()
+				Fx.meteor(en.x, en.y - 10, 0.4, 0.7, function()
+					Fx.sheet("hit_fire", en.x, en.y, 150, 0.45)
+					sh(5, 0.12)
+				end)
+			end)
+		end
+		wparts(60, 2.2)
+	elseif k == "sea" then
+		-- 大海獣の怒濤：咆哮のあと大津波が画面を飲みこみ、敵の足もとから渦と水柱
+		task.delay(1.3, function()
+			if view then
+				Fx.flood(0, view :: Frame, function(a, t)
+					sh(a, t)
+				end)
+			end
+			task.delay(0.45, function()
+				hitAll(0.04, 240, function(en)
+					Fx.ringC(en.x, en.y, Color3.fromRGB(160, 230, 255), 90, 0.6)
+				end)
+			end)
+		end)
+		wparts(60, 2.2)
+	elseif k == "tree" then
+		-- 古代樹の目覚め：画面の左から右へ、巨大な根が次々と地面を突きやぶり、最後に光の花が咲いて全体がはじける
+		task.delay(1.25, function()
+			for i = 0, 9 do
+				task.delay(i * 0.08, function()
+					local x = cx - 420 + i * 94
+					Fx.sheet("ult_grass", x, cy + 120 + (i % 2) * 40, 230, 0.9, { g = true })
+					Fx.parts(x, cy + 90, "Grass", 6, 90, 70)
+					sh(4, 0.1)
+				end)
+			end
+			task.delay(0.85, function()
+				sh(14, 0.5)
+				rays(stage, 480, 300, Color3.fromRGB(220, 255, 170), 12, 45, 1.0, 40)
+				hitAll(0.03, 230)
+			end)
+		end)
+		wparts(70, 2.2)
+	elseif k == "gold" then
+		-- 財宝ブレス：黄金のブレスが画面を焼き、敵ごとに金の爆発。空から金貨の雨
+		task.delay(1.25, function()
+			sh(12, 1.0)
+			local b = bigBeam(stage, mouth.X, mouth.Y, 150, Color3.fromRGB(255, 200, 60), 150, 46, 1.1)
+			local b2 = bigBeam(stage, mouth.X, mouth.Y, 30, Color3.fromRGB(255, 200, 60), 150, 46, 1.1)
+			run(1.1, nil, function(t)
+				b.Rotation = 150 + t * 20
+				b2.Rotation = 30 - t * 20
+			end)
+			hitAll(0.03, 230)
+			Fx.coinRain(cx, cy, 60, 1.8)
+		end)
+		wparts(50, 2.0)
+	end
+	return TOT
 end
 
 

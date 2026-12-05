@@ -704,7 +704,7 @@ function H.raidShop(d, id, k)
 	if not it then
 		return { err = "?" }
 	end
-	if (it.mat or it.book) and (typeof(k) ~= "string" or not Raid.B[k]) then
+	if (it.mat or it.book or it.chr) and (typeof(k) ~= "string" or not Raid.B[k]) then
 		return { err = "ボスを選んでください" }
 	end
 	if it.book then
@@ -713,6 +713,21 @@ function H.raidShop(d, id, k)
 		end
 		if (Raid.fix(d).mat[k] or 0) < it.mats then
 			return { err = Raid.B[k].mat .. "が足りません（" .. it.mats .. "個）" }
+		end
+	end
+	if it.chr then
+		local ck = Raid.chrKey(k)
+		for _, m in d.mons do
+			if m.id == ck then
+				return { err = "もう持っています" }
+			end
+		end
+		local r0 = Raid.fix(d)
+		if (r0.mat[k] or 0) < it.mats then
+			return { err = Raid.B[k].mat .. "が足りません（" .. it.mats .. "個）" }
+		end
+		if (r0.soul[k] or 0) < it.souls then
+			return { err = "ボスの魂が足りません（" .. it.souls .. "個）" }
 		end
 	end
 	local rr = Raid.fix(d)
@@ -747,8 +762,42 @@ function H.raidShop(d, id, k)
 	elseif it.book then
 		rr.mat[k] -= it.mats
 		d.ownBook[Raid.bookKey(k)] = true
+	elseif it.chr then
+		-- BOXがいっぱいでも入れる（限定キャラ）
+		rr.mat[k] -= it.mats
+		rr.soul[k] -= it.souls
+		local ck = Raid.chrKey(k)
+		out.new = not d.dex[ck]
+		d.dex[ck] = true
+		table.insert(d.mons, { uid = d.nextUid, id = ck, lv = 1, rank = 1 })
+		d.nextUid += 1
+		out.id = ck
 	end
 	return out
+end
+
+-- レイド限定キャラの限界突破：ボスの魂＋素材でランク+1
+function H.raidLB(d, uid)
+	local m = findMon(d, uid)
+	local v = m and Monsters[m.id]
+	if not v or not v.rd then
+		return { err = "?" }
+	end
+	local k = v.rd
+	if (m.rank or 1) >= Raid.LB.max then
+		return { err = "これ以上は突破できません" }
+	end
+	local rr = Raid.fix(d)
+	if (rr.soul[k] or 0) < Raid.LB.souls then
+		return { err = "ボスの魂が足りません" }
+	end
+	if (rr.mat[k] or 0) < Raid.LB.mats then
+		return { err = Raid.B[k].mat .. "が足りません（" .. Raid.LB.mats .. "個）" }
+	end
+	rr.soul[k] -= Raid.LB.souls
+	rr.mat[k] -= Raid.LB.mats
+	m.rank = (m.rank or 1) + 1
+	return { ok = true, rank = m.rank }
 end
 
 -- イベントコード

@@ -136,4 +136,10 @@ return {
 	sr_wyvern = { n = "竜騎士の相棒ワイバーン", el = "Dark", r = "Mythic", sp = "dragon", atk = 95, no = 123, xm = 1 },
 	sr_golem = { n = "竜のたまご番ゴーレム", el = "Grass", r = "Legendary", sp = "golem", atk = 76, no = 124, xm = 1 },
 	ft_ruria = { n = "噴水の歌姫ルリア", el = "Water", r = "Ultra", sp = "fairy", atk = 122, no = 125, xm = 1 },
+	rd_sun = { n = "陽光の獅子姫レオナ", el = "Light", r = "Ultra", sp = "cat", atk = 132, no = 126, xm = 1, rd = "sun" },
+	rd_moon = { n = "月蝕の竜王子ノクス", el = "Dark", r = "Ultra", sp = "imp", atk = 132, no = 127, xm = 1, rd = "moon" },
+	rd_lava = { n = "溶岩拳士マグナ", el = "Fire", r = "Ultra", sp = "golem", atk = 132, no = 128, xm = 1, rd = "lava" },
+	rd_sea = { n = "深海の竜姫マリン", el = "Water", r = "Ultra", sp = "fairy", atk = 132, no = 129, xm = 1, rd = "sea" },
+	rd_tree = { n = "古代樹の巫女ユグ", el = "Grass", r = "Ultra", sp = "fairy", atk = 132, no = 130, xm = 1, rd = "tree" },
+	rd_gold = { n = "黄金竜のお嬢ファフィ", el = "Light", r = "Ultra", sp = "dragon", atk = 132, no = 131, xm = 1, rd = "gold" },
 }

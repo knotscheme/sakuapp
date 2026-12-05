@@ -372,7 +372,7 @@ function Battle:hit(src, e, base: number, o)
 		e.stunT = 2
 		self:fx("txt", e.x, e.y - 40, "しびれ")
 	end
-	local dm = base * em * (if crit then 1.5 + (C.cd or 0) else 1) * (if self.feverT > 0 then 3 else 1) * (if e.brk > 0 then 2 else 1) * (if src.buffT > 0 then src.buffM else 1) * (o.m or 1) * rng:NextNumber(0.95, 1.05)
+	local dm = base * em * (if crit then 1.5 + (C.cd or 0) else 1) * (if self.feverT > 0 then 3 else 1) * (if e.brk > 0 then 2 else 1) * (if src.buffT > 0 then src.buffM else 1) * (o.m or 1) * (if e.raid and PS.raid then 1 + PS.raid else 1) * rng:NextNumber(0.95, 1.05)
 	e.hp -= dm
 	if e.charge > 0 then
 		e.chargeDmg += dm

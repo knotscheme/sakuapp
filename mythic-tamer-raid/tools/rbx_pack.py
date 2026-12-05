@@ -274,7 +274,7 @@ def table_module(path, head, d):
     L.append('}')
     open(path, 'w').write('\n'.join(L) + '\n')
 os.makedirs('rbx/src/shared/Config', exist_ok=True)
-MON = {k: {x: m[x] for x in ('n', 'el', 'r', 'sp', 'atk', 'no', 'boss', 'ur', 'fusion', 'xm', 'sec', 'foe') if x in m} for k, m in J['MON'].items()}
+MON = {k: {x: m[x] for x in ('n', 'el', 'r', 'sp', 'atk', 'no', 'boss', 'ur', 'fusion', 'xm', 'sec', 'foe', 'rd') if x in m} for k, m in J['MON'].items()}
 table_module('rbx/src/shared/Config/Monsters.luau', '試作の MON から', MON)
 table_module('rbx/src/shared/Config/Skills.luau', '試作の MSK から（sk＝スキル、p＝効果、wz＝技、ou＝奥義）', J['MSK'])
 D = ['-- 自動生成（tools/rbx_pack.py）。試作の DUN から（chests＝宝箱の位置）', 'return {']

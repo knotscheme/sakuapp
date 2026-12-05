@@ -49,11 +49,19 @@ Raid.SHOP = {
 	{ id = "coin", n = "コイン×50,000", ic = "Icon/coin", coins = 50000, cost = 15 },
 	{ id = "mat", n = "ボス素材×1（選べる）", ic = "Icon/medal_raid", mat = true, cost = 8 },
 	{ id = "book", n = "レイド限定の本（選べる）", ic = "Icon/book_raid_sun", book = true, cost = 150, mats = 15 },
+	{ id = "chr", n = "レイド限定キャラ（選べる）", ic = "Mon/rd_sun", chr = true, cost = 300, mats = 30, souls = 1 },
 }
 -- レイド限定の本：G.BOOKS の "raid_<ボス>"。メダル交換所で メダル150＋そのボスの素材15 と交換（1冊ずつ）
 function Raid.bookKey(k: string): string
 	return "raid_" .. k
 end
+-- レイド限定キャラ：Monsters の "rd_<ボス>"。メダル300＋素材30＋ボスの魂1 と交換（1人1体）
+function Raid.chrKey(k: string): string
+	return "rd_" .. k
+end
+-- 限界突破：ボスの魂1＋素材10 でランク+1（ランク1→6 まで。ランクごとに攻撃力×1.25）
+Raid.LB = { max = 6, souls = 1, mats = 10 }
+
 -- 貢献ポイント（ランキング「レイド貢献」）：削ったHPのうち自分の分×1000×難易度の報酬倍率、クリアで＋50×報酬倍率
 Raid.PT = { per = 1000, clear = 50 }
 

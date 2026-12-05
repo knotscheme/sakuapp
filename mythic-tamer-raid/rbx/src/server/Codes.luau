@@ -6,4 +6,10 @@ return {
 	TEST2UX8 = { gems = 50000, msg = "ダイヤ50,000（テスト用）" },
 	TEST5D7U = { coins = 100000, gems = 100000, msg = "コイン100,000・ダイヤ100,000（テスト用）" },
 	TESTA2Y7 = { coins = 100000, gems = 100000, msg = "コイン100,000・ダイヤ100,000（テスト用）" },
+	TRYPA02N = { mon = "rd_sun", msg = "レイド限定キャラ レオナ（テスト用）" },
+	TRMT2V7T = { mon = "rd_moon", msg = "レイド限定キャラ ノクス（テスト用）" },
+	TRCKO8PL = { mon = "rd_lava", msg = "レイド限定キャラ マグナ（テスト用）" },
+	TRNAH8E9 = { mon = "rd_sea", msg = "レイド限定キャラ マリン（テスト用）" },
+	TRN9R8Q0 = { mon = "rd_tree", msg = "レイド限定キャラ ユグ（テスト用）" },
+	TRE2IZXR = { mon = "rd_gold", msg = "レイド限定キャラ ファフィ（テスト用）" },
 }
