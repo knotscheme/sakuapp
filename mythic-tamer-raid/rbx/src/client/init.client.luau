@@ -23,6 +23,9 @@ local UI = require(script.UI)
 local Panels = require(script.Panels)
 local Fx = require(script.Fx)
 local Audio = require(script.Audio)
+local Hatch = require(script.Hatch)
+local Tutorial = require(script.Tutorial)
+local tutLayer: () -> Instance -- 下で入れる（チュートリアルのカードを出す場所）
 UI.onClick = function()
 	Audio.sfx("click")
 end
@@ -659,6 +662,7 @@ end)
 
 -- 左：ドック（バッグ・たまご・図鑑・イベント・クラス）／右下：編成・出撃・強化のバー／右：デイリークエストの札
 local eggBadge, evBadge, dexBadge
+local tutT = {} -- チュートリアルで指すボタン
 local qTitle, qRows
 do
 	local function badge(b)
@@ -674,6 +678,7 @@ do
 		{ "gift", "イベント", Color3.fromRGB(230, 150, 40), function() Panels.event() end },
 		{ "crown", "クラス", Color3.fromRGB(60, 170, 170), function() Panels.classShop() end },
 		{ "ticket_xmas", "ガチャ", Color3.fromRGB(58, 42, 138), function() Panels.gacha() end },
+		{ "glint", "遊び方", Color3.fromRGB(120, 210, 110), function() Tutorial.card(tutLayer()) end },
 	}
 	-- ボタン：濃い紺の板（ほかの窓と同じ）に太い黒ぶち。上に色の帯、アイコンは大きめ、文字はふちどり
 	local BW_, BH_, GAP = 56, 50, 5
@@ -692,6 +697,7 @@ do
 	for i, it in items do
 		local b = UI.button({ Text = "", Size = UDim2.fromOffset(BW_, BH_), Position = UDim2.fromOffset((i - 1) * (BW_ + GAP), 0), BackgroundColor3 = Color3.new(1, 1, 1), Parent = col }, it[4])
 		local gacha = it[2] == "ガチャ"
+		tutT[it[2]] = b
 		if gacha then
 			UI.grad(b, Color3.fromRGB(70, 48, 150), Color3.fromRGB(30, 20, 80))
 		else
@@ -750,6 +756,7 @@ do
 		local big = d[2] == "出撃"
 		local hh = if big then 62 else 52
 		local b = UI.button({ Text = "", Size = UDim2.fromOffset(d[3], hh), Position = UDim2.fromOffset(x, 62 - hh), BackgroundColor3 = d[5], Parent = bb }, d[6])
+		tutT[d[2]] = b
 		UI.grad(b, d[4], d[5])
 		local ic = Sprite.new("Icon/" .. d[1])
 		ic.Size = UDim2.fromOffset(if big then 34 else 26, if big then 34 else 26)
@@ -779,6 +786,7 @@ do
 		Panels.event("quest")
 	end)
 	UI.stroke(qc, Color3.fromRGB(6, 8, 15), 3, 0)
+	tutT.daily = qc
 	qTitle = UI.text({ Text = "デイリークエスト", TextSize = 12, TextColor3 = Color3.fromRGB(255, 229, 138), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -16, 0, 16), Position = UDim2.fromOffset(8, 4), Parent = qc })
 	qRows = {}
 	for i = 1, #Daily.QUESTS do
@@ -1358,6 +1366,46 @@ Panels.init({
 	end,
 })
 
+-- チュートリアル：見たいもの（今の画面・開いている窓・WAVE など）と、指すボタン
+tutLayer = function()
+	return root
+end
+Tutorial.init({
+	root = root,
+	scale = function()
+		return math.max(uiScale.Scale, 0.01)
+	end,
+	prof = function()
+		return profile
+	end,
+	scene = function()
+		return scene
+	end,
+	panel = function()
+		return Panels.current
+	end,
+	wave = function()
+		return (lastState and lastState.wave) or 0
+	end,
+	hatchBusy = function()
+		return Hatch.busy()
+	end,
+	confirmOpen = function()
+		return confirmBox ~= nil
+	end,
+	act = act,
+	target = function(k)
+		local map = { gate = "出撃", status = "編成", upgrade = "強化", eggs = "たまご", daily = "daily" }
+		local b = tutT[map[k] or k]
+		if b and b:IsDescendantOf(townHud) and townHud.Visible then
+			return b
+		end
+		return nil
+	end,
+	toast = toast,
+	confirm = confirm,
+})
+
 --------------------------------------------------------------------------------
 -- プロフィール
 local function refreshProfile()
@@ -1446,6 +1494,7 @@ local function refreshProfile()
 end
 
 local updShown = false
+local tutWaiting = false
 R.Profile.OnClientEvent:Connect(function(d, serverTime, cs)
 	profile = d
 	profVer += 1
@@ -1456,7 +1505,24 @@ R.Profile.OnClientEvent:Connect(function(d, serverTime, cs)
 		Panels.refresh()
 	end
 	-- アップデートのお知らせ：新しいバージョンで初めて入ったとき（ほかの窓が閉じてから）
-	if not updShown and d.seenVer ~= require(Shared.Config.Shop).VERSION then
+	-- はじめての人：チュートリアル（街に着いてから）
+	if d.tut ~= 99 and not Tutorial.active and not tutWaiting then
+		tutWaiting = true
+		task.spawn(function()
+			for _ = 1, 600 do
+				if scene == "town" and not modal then
+					break
+				end
+				task.wait(0.5)
+			end
+			task.wait(1)
+			tutWaiting = false
+			if profile and profile.tut ~= 99 then
+				Tutorial.start()
+			end
+		end)
+	end
+	if not updShown and d.tut == 99 and d.seenVer ~= require(Shared.Config.Shop).VERSION then
 		updShown = true
 		task.spawn(function()
 			task.wait(3)

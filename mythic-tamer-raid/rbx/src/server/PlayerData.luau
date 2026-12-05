@@ -53,6 +53,7 @@ local function default()
 		codes = {}, -- 使ったコード
 		seenVer = "", -- お知らせを見たバージョン
 		receipts = {}, -- 処理したダイヤ購入（同じ購入を2回数えないため。新しい50件）
+		tut = 0, -- はじめての人のチュートリアル（99＝おわり。前から遊んでいる人は 99 にする）
 	}
 end
 
@@ -107,6 +108,9 @@ function PD.load(plr: Player)
 		else
 			warn("[MTR] セーブデータを読めませんでした（Studioなら、ゲーム設定→セキュリティ→「APIサービスへのStudioアクセスを有効化」）：", res)
 		end
+	end
+	if type(data) == "table" and data.tut == nil then
+		data.tut = 99 -- チュートリアルができる前から遊んでいる人には出さない
 	end
 	local d = if type(data) == "table" then migrate(data) else default()
 	if (d.mqv or 0) < 2 then

@@ -377,7 +377,9 @@ function H.hatch(d, uid, useGem)
 	if #d.mons >= d.up.box then
 		return { err = "モンスターBOXがいっぱいです" }
 	end
-	if left > 0 then
+	if left > 0 and d.tut ~= 99 and not d.tutHatch then
+		d.tutHatch = true -- チュートリアル：最初の1個だけ無料で今すぐ孵せる
+	elseif left > 0 then
 		if not useGem then
 			return { err = "まだ孵りません" }
 		end
@@ -630,6 +632,38 @@ function H.code(d, code)
 		d.nextUid += 1
 	end
 	return { ok = true, msg = c.msg, mon = c.mon, coins = c.coins, gems = c.gems }
+end
+
+-- チュートリアル：egg＝おみやげのたまご（1回だけ）／step＝進んだところを覚える／done＝おわり（報酬）／skip＝とばす
+local TUT_RW = { gem = 300, shinryu = 1 }
+function H.tut(d, k, step)
+	if d.tut == 99 then
+		return { ok = true }
+	end
+	if k == "egg" then
+		if not d.tutEgg then
+			d.tutEgg = true
+			PD.addEgg(d, "silver", "Grass")
+			PD.startEggs(d)
+		end
+	elseif k == "step" then
+		if typeof(step) == "number" and step >= 0 and step < 99 then
+			d.tut = math.floor(step)
+		end
+	elseif k == "done" then
+		d.tut = 99
+		d.gems += TUT_RW.gem
+		d.tickets = d.tickets or {}
+		d.tickets.shinryu = (d.tickets.shinryu or 0) + TUT_RW.shinryu
+		d.seenVer = Shop.VERSION
+		return { ok = true, msg = "ダイヤ" .. TUT_RW.gem .. "・神竜祭チケット" .. TUT_RW.shinryu .. "枚" }
+	elseif k == "skip" then
+		d.tut = 99
+		d.seenVer = Shop.VERSION
+	else
+		return { err = "?" }
+	end
+	return { ok = true }
 end
 
 -- アップデートのお知らせを見た

@@ -36,6 +36,11 @@ local function resSfx(tier: number, sec: boolean?)
 end
 local RNAME = { Common = "コモン", Rare = "レア", Epic = "エピック", Legendary = "レジェンド", Mythic = "ミシック", Ultra = "ウルトラ" }
 
+-- 孵化・ガチャの演出が出ているか（チュートリアルが待つため）
+function Hatch.busy(): boolean
+	return #hatchGui:GetChildren() > 0
+end
+
 function Hatch.show(rank: string, res)
 	local mon = Monsters[res.id] or { n = res.id, r = "Common" }
 	local rar = mon.r or "Common"

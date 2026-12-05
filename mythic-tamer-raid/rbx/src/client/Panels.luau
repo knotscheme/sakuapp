@@ -1193,6 +1193,11 @@ end
 -- ドラッグ＆ドロップ：マウスは少し動かすと、指は少し長押し（0.25秒）してからつかむ。すぐ動かすとBOXのスクロール
 -- btn をつかんで離した場所を targets（{ gui, key }）から探し、onDrop(key) を呼ぶ。つかんでいる間は scroller のスクロールを止める
 local UIS = game:GetService("UserInputService")
+-- チュートリアル中の最初の1個は、ダイヤなしで今すぐ孵せる（サーバーも同じ条件で確かめる）
+local function tutFree(): boolean
+	local d = ctx and ctx.prof()
+	return d ~= nil and d.tut ~= 99 and not d.tutHatch
+end
 local dragState = { moved = false }
 -- ghostSrc：つかんだときに指についてくる見た目（省略すると btn まるごと）。たまごの行は卵の絵だけ動かす
 local function makeDrag(btn: GuiButton, holdT: number, targets, scroller: ScrollingFrame?, onDrop, ghostSrc: GuiObject?)
@@ -1930,7 +1935,9 @@ function P.eggs()
 						Hatch.show(e.r, res)
 					end
 				end
-				if left > 0 then
+				if left > 0 and tutFree() then
+					go() -- チュートリアル：最初の1個は無料
+				elseif left > 0 then
 					ctx.confirm("ダイヤで今すぐ孵しますか？", Eggs.def[e.r].n .. "（あと " .. UI.fmtTime(left) .. "）", "今すぐ孵す", go, { price = { "gem", math.max(1, math.ceil(left / 600)) } })
 				else
 					go()
@@ -2163,7 +2170,7 @@ function P.tick()
 				r.btn.BackgroundColor3 = UI.C.green
 			else
 				r.st.Text = "あと " .. UI.fmtTime(left)
-				r.btn.Text = "💎" .. math.max(1, math.ceil(left / 600)) .. " で孵す"
+				r.btn.Text = if tutFree() then "無料で孵す" else "💎" .. math.max(1, math.ceil(left / 600)) .. " で孵す"
 				r.btn.BackgroundColor3 = Color3.fromRGB(60, 120, 200)
 			end
 		end
