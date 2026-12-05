@@ -2964,25 +2964,51 @@ function P.gacha(gk: string?)
 			bg.Size = UDim2.fromScale(1, 1)
 			bg.ScaleType = Enum.ScaleType.Crop
 			bg.ZIndex = 1
+			if GC.dim then
+				bg.ImageColor3 = Color3.new(GC.dim, GC.dim * 0.92, GC.dim * 0.9)
+				-- 下を暗く：キャラの足もとと文字を見やすく
+				local sh = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), Size = UDim2.fromScale(1, 0.55), AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), ZIndex = 1, Parent = ban })
+				local sg = Instance.new("UIGradient")
+				sg.Rotation = 90
+				sg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.25) })
+				sg.Parent = sh
+			end
 			bg.Parent = ban
 		elseif not GC.sky then
 			local moon = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 246, 208), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(50, 50), Position = UDim2.new(0.88, 0, 0.16, 0), Parent = ban })
 			UI.corner(moon, 999)
 		end
 		UI.text({ Text = GC.tag or "", TextSize = 13, TextColor3 = hex(GC.tagCol or "#ff6a6a"), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(300, 16), Position = UDim2.fromOffset(14, 8), ZIndex = 5, Parent = ban })
-		UI.text({ Text = GC.name, TextSize = 28, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(400, 34), Position = UDim2.fromOffset(14, 24), ZIndex = 5, Parent = ban })
+		local ttl = UI.text({ Text = GC.name, TextSize = if GC.glow then 34 else 28, TextColor3 = if GC.glow then Color3.fromRGB(255, 226, 120) else Color3.new(1, 1, 1), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(400, 34), Position = UDim2.fromOffset(14, 24), ZIndex = 13, Parent = ban })
+		ttl.TextStrokeTransparency = 0.1
+		ttl.TextStrokeColor3 = if GC.glow then Color3.fromRGB(110, 20, 0) else Color3.new(0, 0, 0)
 		UI.text({ Text = GC.period, TextSize = 11, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(300, 14), Position = UDim2.fromOffset(14, 58), ZIndex = 5, Parent = ban })
 		for j = #GC.banner, 1, -1 do
 			local bn = GC.banner[j]
 			local x = GC.pool[bn[1]]
 			local _, w = Sprite.content("Mon/" .. x.id)
-			local sz = math.min(220, math.max(60, (w or 64) * bn[4]))
+			local sz = math.min(270, math.max(60, (w or 64) * bn[4]))
+			local isPick = table.find(GC.pick, bn[1]) ~= nil
+			if isPick and GC.glow then
+				-- 目玉の後ろに、ぼんやりした光の輪（3重）
+				for gi, tr in { 0.86, 0.78, 0.7 } do
+					local r = sz * (1.05 - gi * 0.18)
+					local c = UI.frame({ BackgroundColor3 = hex(GC.glow), BackgroundTransparency = tr, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(r, r), Position = UDim2.new(bn[2], 0, bn[3], -sz * 0.42), ZIndex = 2, Parent = ban })
+					UI.corner(c, 999)
+				end
+			end
 			local img = Sprite.new("Mon/" .. x.id)
 			img.Size = UDim2.fromOffset(sz, sz)
 			img.AnchorPoint = Vector2.new(0.5, 1)
 			img.Position = UDim2.fromScale(bn[2], bn[3])
-			img.ZIndex = 2 + (#GC.banner - j)
+			img.ZIndex = 3 + (#GC.banner - j)
 			img.Parent = ban
+			if isPick and GC.newTag then
+				local m = Monsters[x.id]
+				local tg = UI.text({ Text = "NEW! " .. (if m and m.r == "Ultra" then "ウルトラレア" else "") .. " " .. x.p .. "%", TextSize = 13, TextColor3 = Color3.fromRGB(255, 236, 140), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(150, 18), Position = UDim2.new(bn[2], 0, bn[3], -sz * 0.86), ZIndex = 12, Parent = ban })
+				tg.TextStrokeTransparency = 0
+				tg.TextStrokeColor3 = Color3.fromRGB(120, 30, 0)
+			end
 		end
 		local pk = {}
 		for _, i in GC.pick do
@@ -2990,7 +3016,8 @@ function P.gacha(gk: string?)
 			table.insert(pk, (fe and fe.n or "") .. "（" .. GC.pool[i].p .. "%）")
 		end
 		local pkt = UI.text({ Text = "ピックアップ：" .. table.concat(pk, "・"), TextSize = 12, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -20, 0, 18), Position = UDim2.new(0, 10, 1, -22), ZIndex = 9, Parent = ban })
-		UI.stroke(pkt, Color3.new(0, 0, 0), 2, 0.2)
+		pkt.TextStrokeTransparency = 0.2
+		pkt.TextStrokeColor3 = Color3.new(0, 0, 0)
 		-- 右：出るモンスターと確率
 		local R = UI.frame({ BackgroundColor3 = UI.C.card2, BackgroundTransparency = 0.1, Size = UDim2.fromOffset(260, BH - 64), Position = UDim2.fromOffset(lw + 10, 0), Parent = body })
 		UI.corner(R, 10)
