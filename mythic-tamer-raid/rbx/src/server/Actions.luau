@@ -65,6 +65,9 @@ function H.book(d, k)
 		return { err = "ありません" }
 	end
 	if not d.ownBook[k] then
+		if v.raid then
+			return { err = "レイドのメダル交換所で手に入ります" }
+		end
 		if not pay(d, v.price) then
 			return { err = "コインが足りません" }
 		end
@@ -701,8 +704,16 @@ function H.raidShop(d, id, k)
 	if not it then
 		return { err = "?" }
 	end
-	if it.mat and (typeof(k) ~= "string" or not Raid.B[k]) then
-		return { err = "素材を選んでください" }
+	if (it.mat or it.book) and (typeof(k) ~= "string" or not Raid.B[k]) then
+		return { err = "ボスを選んでください" }
+	end
+	if it.book then
+		if d.ownBook[Raid.bookKey(k)] then
+			return { err = "もう持っています" }
+		end
+		if (Raid.fix(d).mat[k] or 0) < it.mats then
+			return { err = Raid.B[k].mat .. "が足りません（" .. it.mats .. "個）" }
+		end
 	end
 	local rr = Raid.fix(d)
 	local used = rr.shop.c[id] or 0
@@ -733,6 +744,9 @@ function H.raidShop(d, id, k)
 		d.baits[it.bait] = (d.baits[it.bait] or 0) + (it.qty or 1)
 	elseif it.mat then
 		rr.mat[k] = (rr.mat[k] or 0) + 1
+	elseif it.book then
+		rr.mat[k] -= it.mats
+		d.ownBook[Raid.bookKey(k)] = true
 	end
 	return out
 end

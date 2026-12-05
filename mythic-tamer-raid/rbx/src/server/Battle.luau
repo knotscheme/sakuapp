@@ -1446,6 +1446,18 @@ function Battle:raidRes(a, clear: boolean, quit: boolean?)
 		x.u = nil
 	end
 	local bonus = if clear and #dmg >= 2 then ({ 5, 3, 1 })[rank] or 0 else 0
+	-- 貢献ポイント：削ったHPのうち自分の分（与えたダメージの割合）
+	local tot, mine = 0, 0
+	for _, x in self.order do
+		tot += x.dmg
+		if x == a then
+			mine = x.dmg
+		end
+	end
+	local share = if tot > 0 then mine / tot else 0
+	local pts = math.floor(Raid.PT.per * dealt * share * DF.rew + (if clear then Raid.PT.clear * DF.rew else 0) + 0.5)
+	-- ボスの魂：クリアしたときだけ、難易度ごとの確率で
+	local soul = if clear and rng:NextNumber() < (DF.soul or 0) then 1 else 0
 	local C = G.CL[a.cls] or G.CL.BeastTamer
 	if clear and not a.raidEgg then
 		a.raidEgg = true
@@ -1464,6 +1476,8 @@ function Battle:raidRes(a, clear: boolean, quit: boolean?)
 		rank = rank,
 		medals = math.floor(R.medals * k + 0.5) + bonus,
 		mats = if clear then rng:NextInteger(DF.mats[1], DF.mats[2]) elseif dealt >= 0.5 then DF.mats[1] - 1 else 0,
+		soul = soul,
+		pts = pts,
 		wave = 0,
 		bosses = if clear then 1 else 0,
 		time = self.t,

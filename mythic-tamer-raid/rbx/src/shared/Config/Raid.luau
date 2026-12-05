@@ -23,9 +23,9 @@ Raid.REW = { gems = 150, coins = 20000, medals = 10, exp = 400, first = 500 }
 -- 難易度：hp＝ボスのHP倍率、dm＝攻撃の強さ、rew＝報酬の倍率、mats＝素材の数、egg＝最低のたまご、first＝はじめてのクリアのダイヤ
 -- ハードは最高WAVE30以上、ヘルはどれかのボスをハードでクリアすると解放。ヘルは毎回HP満タン（前回の続きはなし）
 Raid.DIFF = {
-	Normal = { n = "ノーマル", hp = 1, dm = 1, rew = 1, mats = { 2, 4 }, egg = "gold", eggStage = 10, first = 500, col = "#9aa0b8" },
-	Hard = { n = "ハード", hp = 2.5, dm = 1.3, rew = 2, mats = { 3, 5 }, egg = "gold", eggStage = 14, first = 1000, col = "#ff8a6a", need = "最高WAVE 30 で解放" },
-	Hell = { n = "ヘル", hp = 6, dm = 1.6, rew = 3.5, mats = { 4, 6 }, egg = "red", eggStage = 18, first = 2000, col = "#c060ff", need = "どれかのボスをハードでクリアで解放", reset = true },
+	Normal = { n = "ノーマル", hp = 1, dm = 1, rew = 1, mats = { 2, 4 }, egg = "gold", eggStage = 10, first = 500, soul = 0.05, col = "#9aa0b8" },
+	Hard = { n = "ハード", hp = 2.5, dm = 1.3, rew = 2, mats = { 3, 5 }, egg = "gold", eggStage = 14, first = 1000, soul = 0.08, col = "#ff8a6a", need = "最高WAVE 30 で解放" },
+	Hell = { n = "ヘル", hp = 6, dm = 1.6, rew = 3.5, mats = { 4, 6 }, egg = "red", eggStage = 18, first = 2000, soul = 0.15, col = "#c060ff", need = "どれかのボスをハードでクリアで解放", reset = true },
 }
 Raid.DORDER = { "Normal", "Hard", "Hell" }
 -- 残りHP・はじめてのクリアを覚えるキー（ノーマルはボスの名前だけ。前からのセーブと同じ）
@@ -48,7 +48,14 @@ Raid.SHOP = {
 	{ id = "bait", n = "黄金の秘薬×3", ic = "Icon/bait_super", bait = "super", qty = 3, cost = 10 },
 	{ id = "coin", n = "コイン×50,000", ic = "Icon/coin", coins = 50000, cost = 15 },
 	{ id = "mat", n = "ボス素材×1（選べる）", ic = "Icon/medal_raid", mat = true, cost = 8 },
+	{ id = "book", n = "レイド限定の本（選べる）", ic = "Icon/book_raid_sun", book = true, cost = 150, mats = 15 },
 }
+-- レイド限定の本：G.BOOKS の "raid_<ボス>"。メダル交換所で メダル150＋そのボスの素材15 と交換（1冊ずつ）
+function Raid.bookKey(k: string): string
+	return "raid_" .. k
+end
+-- 貢献ポイント（ランキング「レイド貢献」）：削ったHPのうち自分の分×1000×難易度の報酬倍率、クリアで＋50×報酬倍率
+Raid.PT = { per = 1000, clear = 50 }
 
 -- 日本時間の曜日（1〜7）と日付（"2026-12-05"）
 function Raid.today(t: number?): (number, string)
@@ -81,6 +88,7 @@ function Raid.fix(d, t: number?)
 	r.first = r.first or {}
 	r.mat = r.mat or {}
 	r.medals = r.medals or 0
+	r.soul = r.soul or {} -- ボスの魂（限定キャラの交換に使う）
 	local _, day = Raid.today(t)
 	if r.day ~= day then
 		r.day = day

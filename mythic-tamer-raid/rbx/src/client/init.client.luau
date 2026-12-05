@@ -2181,7 +2181,14 @@ R.Result.OnClientEvent:Connect(function(res)
 		showBanner("全滅…", "WAVE " .. tostring(res.wave) .. " まで到達", UI.C.red)
 	end
 	task.delay(1.2, function()
-		Panels.result(res)
+		if res.raid and res.clear then
+			-- レイドクリア：先に宝箱を開ける演出
+			Panels.raidChest(res, function()
+				Panels.result(res)
+			end)
+		else
+			Panels.result(res)
+		end
 	end)
 end)
 

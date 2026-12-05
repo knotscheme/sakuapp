@@ -23,7 +23,10 @@ function Rank.wk(d)
 	local k = Rank.week()
 	d.st = d.st or {}
 	if not d.wk or d.wk.k ~= k then
-		d.wk = { k = k, boss0 = d.st.boss or 0, hatch0 = d.st.hatch or 0, best = {} }
+		d.wk = { k = k, boss0 = d.st.boss or 0, hatch0 = d.st.hatch or 0, raid0 = d.st.raidPt or 0, best = {} }
+	end
+	if d.wk.raid0 == nil then
+		d.wk.raid0 = d.st.raidPt or 0
 	end
 	return d.wk
 end
@@ -78,6 +81,8 @@ function Rank.scores(d): { [string]: number }
 	}
 	s["boss" .. wk] = math.max(0, (d.st.boss or 0) - w.boss0)
 	s["hatch" .. wk] = math.max(0, (d.st.hatch or 0) - w.hatch0)
+	s.raid = d.st.raidPt or 0
+	s["raid" .. wk] = math.max(0, (d.st.raidPt or 0) - w.raid0)
 	for _, bk in Rank.BK do
 		s["wave:" .. bk] = (d.best and d.best[bk]) or 0
 		s["wave:" .. bk .. wk] = w.best[bk] or 0
@@ -187,10 +192,10 @@ function Rank.view(plr: Player, d, cat: string, bk: string?, weekly: boolean?)
 			return { err = "?" }
 		end
 		name = "wave:" .. bk
-	elseif cat ~= "power" and cat ~= "dex" and cat ~= "boss" and cat ~= "hatch" then
+	elseif cat ~= "power" and cat ~= "dex" and cat ~= "boss" and cat ~= "hatch" and cat ~= "raid" then
 		return { err = "?" }
 	end
-	if weekly and (cat == "boss" or cat == "hatch" or cat == "wave") then
+	if weekly and (cat == "boss" or cat == "hatch" or cat == "wave" or cat == "raid") then
 		name ..= "_w" .. Rank.week()
 	end
 	local list = Rank.top(name)

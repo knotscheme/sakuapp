@@ -539,6 +539,9 @@ Battle.onFinish = function(plr: Player, res)
 		local key = Raid.key(res.raid, dk)
 		rr.medals += res.medals or 0
 		rr.mat[res.raid] = (rr.mat[res.raid] or 0) + (res.mats or 0)
+		rr.soul[res.raid] = (rr.soul[res.raid] or 0) + (res.soul or 0)
+		d.st = d.st or {}
+		d.st.raidPt = (d.st.raidPt or 0) + (res.pts or 0)
 		if not Raid.DIFF[dk].reset then
 			rr.hp[key] = if res.clear then nil else res.f1
 		end

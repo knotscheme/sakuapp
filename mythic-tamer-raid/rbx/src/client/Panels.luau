@@ -395,7 +395,8 @@ end
 --------------------------------------------------------------------------------
 -- 餌のショップ・バッグ
 local BAIT_ORDER = { "normal", "good", "super", "Fire", "Water", "Grass", "Light", "Dark" }
-local BOOK_ORDER = { "novice", "beast", "wind", "star", "fire", "water", "grass", "light", "dark", "sage" }
+local rsSel, rsMat = nil, nil -- レイドメダル交換所で選んでいる品とボス
+local BOOK_ORDER = { "novice", "beast", "wind", "star", "fire", "water", "grass", "light", "dark", "sage", "raid_sun", "raid_moon", "raid_lava", "raid_sea", "raid_tree", "raid_gold" }
 local baitSel = "normal"
 function P.bait()
 	open("bait", "餌のショップ", 740, 330, function(body)
@@ -508,7 +509,7 @@ function P.equip()
 		for i, k in BOOK_ORDER do
 			local v = G.BOOKS[k]
 			local own, eq = d.ownBook[k], d.weapon == k
-			UI.card(sf, { order = i, art = artSprite("Icon/book_" .. k, 40), artH = 44, name = v.n, nameCol = hex(v.c):Lerp(Color3.new(1, 1, 1), 0.45), foot = if own then nil else { "coin", v.price }, badge = if eq then "装備中" elseif own then "所持" else nil, bcol = if eq then UI.C.eq else UI.C.ok, on = bookSel == k }, function()
+			UI.card(sf, { order = i, art = artSprite("Icon/book_" .. k, 40), artH = 44, name = v.n, nameCol = hex(v.c):Lerp(Color3.new(1, 1, 1), 0.45), foot = if own then nil elseif v.raid then "レイド交換" else { "coin", v.price }, badge = if eq then "装備中" elseif own then "所持" elseif v.raid then "限定" else nil, bcol = if eq then UI.C.eq elseif own then UI.C.ok else Color3.fromRGB(200, 40, 60), dim = v.raid ~= nil and not own, on = bookSel == k }, function()
 				bookSel = k
 				P.refresh()
 			end)
@@ -537,7 +538,10 @@ function P.equip()
 			title = v.n,
 			desc = v.d,
 			kv = kv,
-			cta = { if eq then { text = "装備中", dis = true } elseif own then { text = "装備する", kind = "sub", fn = function() ctx.act("book", k) end } else { text = "購入して装備", price = { "coin", v.price }, dis = d.coins < v.price, fn = function()
+			cta = { if eq then { text = "装備中", dis = true } elseif own then { text = "装備する", kind = "sub", fn = function() ctx.act("book", k) end } elseif v.raid then { text = "メダル交換所で手に入る", kind = "red", fn = function()
+				rsSel, rsMat = "book", v.raid
+				P.raidShop()
+			end } else { text = "購入して装備", price = { "coin", v.price }, dis = d.coins < v.price, fn = function()
 				ctx.confirm("魔導書を買いますか？", v.n .. "を購入して、そのまま装備します", "購入する", function() ctx.act("book", k) end, { price = { "coin", v.price } })
 			end } },
 		})
@@ -2378,16 +2382,16 @@ local function raidRec(d)
 	local r = d and d.raid
 	local _, day = Raid.today(ctx.now())
 	if type(r) ~= "table" then
-		return { n = 0, bought = 0, hp = {}, first = {}, medals = 0, mat = {}, shop = { c = {} } }
+		return { n = 0, bought = 0, hp = {}, first = {}, medals = 0, mat = {}, soul = {}, shop = { c = {} } }
 	end
 	local shop = r.shop
 	if type(shop) ~= "table" or shop.m ~= string.sub(day, 1, 7) then
 		shop = { c = {} }
 	end
 	if r.day ~= day then
-		return { n = 0, bought = 0, hp = {}, first = r.first or {}, medals = r.medals or 0, mat = r.mat or {}, shop = shop }
+		return { n = 0, bought = 0, hp = {}, first = r.first or {}, medals = r.medals or 0, mat = r.mat or {}, soul = r.soul or {}, shop = shop }
 	end
-	return { n = r.n or 0, bought = r.bought or 0, hp = r.hp or {}, first = r.first or {}, medals = r.medals or 0, mat = r.mat or {}, shop = shop }
+	return { n = r.n or 0, bought = r.bought or 0, hp = r.hp or {}, first = r.first or {}, medals = r.medals or 0, mat = r.mat or {}, soul = r.soul or {}, shop = shop }
 end
 local function bestW(d): number
 	local b = 0
@@ -2490,6 +2494,7 @@ function P.raid()
 				{ "ボスの残りHP（今日）", if DF.reset then "毎回満タン" else string.format("%.1f%%", hp * 100), if hp < 1 then UI.C.gold else UI.C.text },
 				{ "レイドメダル", fmt(rr.medals or 0) },
 				{ B.mat, fmt(rr.mat[k] or 0) .. " 個" },
+				{ "ボスの魂", fmt((rr.soul or {})[k] or 0) .. " 個", if ((rr.soul or {})[k] or 0) > 0 then UI.C.gold else UI.C.text },
 			},
 			cta = if left <= 0
 				then {
@@ -2547,12 +2552,11 @@ function P.raid()
 			ic.Parent = c
 			UI.text({ Text = x[2], TextSize = 10, TextColor3 = x[3], TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -30, 1, 0), Position = UDim2.fromOffset(28, 0), Parent = c })
 		end
-		UI.text({ Text = "制限時間3分。赤い範囲は1.5秒後に攻撃が来るのでよけよう。攻撃を当て続けるとブレイク（8秒・ダメージ2倍）。\n倒せなくても削った分の報酬がもらえて、ボスのHPはその日のうちは減ったまま。難易度ごとに、はじめてクリアするとダイヤ。\n報酬は1日" .. Raid.MAX .. "回まで（10%以上削ったら1回）。ダイヤで1日" .. Raid.BUY.max .. "回までふやせます。ハード・ヘルは難易度ごとにHPを覚えます（ヘルは毎回満タン）。", TextSize = 10, TextWrapped = true, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, 14), LayoutOrder = nx(), Parent = sfR })
+		UI.text({ Text = "制限時間3分。赤い範囲は1.5秒後に攻撃が来るのでよけよう。攻撃を当て続けるとブレイク（8秒・ダメージ2倍）。\n倒せなくても削った分の報酬がもらえて、ボスのHPはその日のうちは減ったまま。難易度ごとに、はじめてクリアするとダイヤ。\n報酬は1日" .. Raid.MAX .. "回まで（10%以上削ったら1回）。ダイヤで1日" .. Raid.BUY.max .. "回までふやせます。ハード・ヘルは難易度ごとにHPを覚えます（ヘルは毎回満タン）。\nクリアするとたまに「ボスの魂」（ノーマル5%・ハード8%・ヘル15%）。素材はメダル交換所でレイド限定の本と交換できます。", TextSize = 10, TextWrapped = true, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, 14), LayoutOrder = nx(), Parent = sfR })
 	end)
 end
 
 -- レイドメダル交換所：メダルで、たまご・チケット・ダイヤ・素材などと交換（月の上限つき）
-local rsSel, rsMat = nil, nil
 function P.raidShop()
 	open("raidShop", "レイドメダル交換所", 740, 340, function(body)
 		local d = ctx.prof()
@@ -2574,7 +2578,7 @@ function P.raidShop()
 			rsMat = Raid.todayList(ctx.now())[1]
 		end
 		local function icon(x, k)
-			return if x.mat then "Icon/mat_" .. k else x.ic
+			return if x.mat then "Icon/mat_" .. k elseif x.book then "Icon/book_raid_" .. k else x.ic
 		end
 		for i, x in Raid.SHOP do
 			local used = rr.shop.c[x.id] or 0
@@ -2597,10 +2601,14 @@ function P.raidShop()
 		local used = rr.shop.c[it.id] or 0
 		local out = it.lim ~= nil and used >= it.lim
 		local short = (rr.medals or 0) < it.cost
+		local bk = if it.book then G.BOOKS[Raid.bookKey(rsMat)] else nil
+		local owned = bk ~= nil and d.ownBook[Raid.bookKey(rsMat)] == true
+		local matShort = it.book and (rr.mat[rsMat] or 0) < it.mats
 		local desc = if it.egg then "ふ化させるとモンスターが生まれます（属性はランダム）"
 			elseif it.tix then "神竜祭ガチャを1回まわせるチケット"
 			elseif it.bait then "いちばん強い餌。テイムしやすくなります"
-			elseif it.mat then "レイドボスの素材。限定キャラの交換に使います（近日）"
+			elseif it.mat then "レイドボスの素材。限定の本や限定キャラの交換に使います"
+			elseif bk then bk.d .. "（魔導書ショップで装備）"
 			else "そのまま受け取れます"
 		local sfR = detail(R, {
 			hero = function(h)
@@ -2608,17 +2616,17 @@ function P.raidShop()
 				a(h)
 			end,
 			heroH = 100,
-			title = if it.mat then Raid.B[rsMat].mat .. " ×1" else it.n,
+			title = if it.mat then Raid.B[rsMat].mat .. " ×1" elseif bk then bk.n else it.n,
 			desc = desc,
 			kv = {
 				{ "必要なメダル", fmt(it.cost), if short then UI.C.red else UI.C.gold },
 				{ "今月の交換", if it.lim then used .. " / " .. it.lim else "無制限" },
-				if it.mat then { "持っている数", fmt(rr.mat[rsMat] or 0) .. " 個" } else nil,
+				if it.mat then { "持っている数", fmt(rr.mat[rsMat] or 0) .. " 個" } elseif bk then { Raid.B[rsMat].mat, fmt(rr.mat[rsMat] or 0) .. " / " .. it.mats .. " 個", if matShort then UI.C.red else UI.C.text } else nil,
 			},
 			cta = {
-				{ text = if out then "今月は売り切れ" elseif short then "メダルが足りません" else "交換する", dis = out or short, fn = function()
-					local nm = if it.mat then Raid.B[rsMat].mat else it.n
-					ctx.confirm("交換しますか？", nm .. " をメダル " .. it.cost .. " 枚で交換します", "交換する", function()
+				{ text = if owned then "持っています" elseif out then "今月は売り切れ" elseif short then "メダルが足りません" elseif matShort then "素材が足りません" else "交換する", dis = owned or out or short or matShort, fn = function()
+					local nm = if it.mat then Raid.B[rsMat].mat elseif bk then bk.n else it.n
+					ctx.confirm("交換しますか？", nm .. " を、メダル " .. it.cost .. " 枚" .. (if it.book then "と" .. Raid.B[rsMat].mat .. " " .. it.mats .. " 個" else "") .. "で交換します", "交換する", function()
 						local res = ctx.act("raidShop", it.id, rsMat)
 						if res and res.ok then
 							P.reward("交換しました", { { icon(it, rsMat), nm } })
@@ -2627,8 +2635,8 @@ function P.raidShop()
 				end },
 			},
 		})
-		-- 素材：どのボスの素材にするか
-		if it.mat then
+		-- 素材・本：どのボスのものにするか
+		if it.mat or it.book then
 			local list = {}
 			for _, kk in Raid.ORDER do
 				table.insert(list, { kk, Raid.B[kk].day .. "曜", string.match(Raid.B[kk].mat, "[^の]+$") })
@@ -2785,7 +2793,7 @@ function P.result(res)
 			-- レイド：クリア／残りHP・削った割合・今日の残り回数
 			local RB = Raid.B[res.raid]
 			UI.text({ Text = if res.clear then "討伐！" else "残りHP " .. string.format("%.1f%%", (res.f1 or 0) * 100), TextSize = if res.clear then 28 else 22, TextColor3 = if res.clear then UI.C.gold else UI.C.red, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(190, 50), Position = UDim2.fromOffset(12, 0), Parent = hd })
-			UI.text({ Text = (if RB then RB.n else "") .. "\n削った量 " .. string.format("%.1f%%", (res.dealt or 0) * 100) .. (if res.counted then "" else "（10%未満なので回数は減らない）"), TextSize = 11, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(240, 50), Position = UDim2.fromOffset(170, 0), Parent = hd })
+			UI.text({ Text = (if RB then RB.n else "") .. "\n削った量 " .. string.format("%.1f%%", (res.dealt or 0) * 100) .. (if res.counted then "" else "（10%未満なので回数は減らない）") .. "\n貢献 " .. fmt(res.pts or 0) .. " pt" .. (if res.rdiff and res.rdiff ~= "Normal" and Raid.DIFF[res.rdiff] then "・" .. Raid.DIFF[res.rdiff].n else ""), TextSize = 11, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(240, 50), Position = UDim2.fromOffset(170, 0), Parent = hd })
 			UI.text({ Text = string.format("時間 %d:%02d\n今日の残り %d回", tm // 60, tm % 60, res.left or 0), TextSize = 12, TextColor3 = UI.C.text, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(110, 50), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 0), Parent = hd })
 		end
 		UI.text({ Text = "到達", TextSize = 13, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(40, 50), Position = UDim2.fromOffset(12, 2), Visible = not res.raid, Parent = hd })
@@ -2823,6 +2831,9 @@ function P.result(res)
 			tile("Icon/medal_raid", "×" .. (res.medals or 0), "レイドメダル")
 			if (res.mats or 0) > 0 and Raid.B[res.raid] then
 				tile("Icon/mat_" .. res.raid, "×" .. res.mats, Raid.B[res.raid].mat)
+			end
+			if (res.soul or 0) > 0 and Raid.B[res.raid] then
+				tile("Icon/soul_" .. res.raid, "×" .. res.soul, "ボスの魂！", UI.C.gold)
 			end
 			if res.first then
 				tile("Icon/gem", "+" .. res.first, "初クリア！", UI.C.green)
@@ -2909,6 +2920,118 @@ end
 
 -- 放置報酬
 -- 報酬を受け取った演出：暗い幕の上に、光の輪と、報酬のアイコンが1つずつ飛び出す。items＝{ { 絵の名前, 文字 } }
+-- レイドをクリアしたとき：宝箱をタップすると、ゆれて開いて、中から報酬が飛び出す（そのあとリザルト）
+function P.raidChest(res, onDone)
+	local shade, close = ctx.overlay()
+	local RB = Raid.B[res.raid]
+	local items = {}
+	table.insert(items, { "Icon/medal_raid", "メダル ×" .. (res.medals or 0) })
+	if (res.mats or 0) > 0 and RB then
+		table.insert(items, { "Icon/mat_" .. res.raid, RB.mat .. " ×" .. res.mats })
+	end
+	if (res.soul or 0) > 0 then
+		table.insert(items, { "Icon/soul_" .. res.raid, "ボスの魂！", true })
+	end
+	for _, e in res.eggs or {} do
+		table.insert(items, { "Misc/egg_" .. (if type(e) == "table" then e.r or e[1] else e), "たまご" })
+	end
+	table.insert(items, { "Icon/gem", "ダイヤ ×" .. fmt(res.gems or 0) })
+	local stage = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(560, 360), Parent = shade })
+	UI.text({ Text = (if RB then RB.n else "") .. " 討伐！", TextSize = 24, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 0), ZIndex = 3, Parent = stage })
+	local hint = UI.text({ Text = "宝箱をタップして開けよう", TextSize = 14, TextColor3 = UI.C.lav, Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 34), ZIndex = 3, Parent = stage })
+	-- 後ろの光（開けると回りながら広がる）
+	local rays = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(280, 190), Size = UDim2.fromOffset(300, 300), ZIndex = 1, Parent = stage })
+	for i = 0, 5 do
+		local r = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 230, 150), BackgroundTransparency = 0.8, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(22, 300), Rotation = i * 30, ZIndex = 1, Parent = rays })
+		UI.corner(r, 11)
+	end
+	local rs = Instance.new("UIScale")
+	rs.Scale = 0.4
+	rs.Parent = rays
+	local chest = Sprite.new("Icon/chest")
+	chest.AnchorPoint = Vector2.new(0.5, 0.5)
+	chest.Position = UDim2.fromOffset(280, 190)
+	chest.Size = UDim2.fromOffset(150, 150)
+	chest.ScaleType = Enum.ScaleType.Fit
+	chest.ZIndex = 3
+	chest.Parent = stage
+	local tap = Instance.new("TextButton")
+	tap.Text = ""
+	tap.BackgroundTransparency = 1
+	tap.Size = UDim2.fromScale(1, 1)
+	tap.ZIndex = 10
+	tap.Parent = stage
+	local spin = true
+	task.spawn(function()
+		while spin and rays.Parent do
+			rays.Rotation += 0.6
+			task.wait(0.03)
+		end
+	end)
+	-- 待っているあいだ、宝箱がぴょこぴょこ
+	local idle = TweenService:Create(chest, TweenInfo.new(0.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Position = UDim2.fromOffset(280, 182) })
+	idle:Play()
+	local opened = false
+	tap.Activated:Connect(function()
+		if opened then
+			return
+		end
+		opened = true
+		idle:Cancel()
+		hint.Text = ""
+		tap:Destroy()
+		task.spawn(function()
+			-- ゆれる
+			for i = 1, 6 do
+				chest.Rotation = if i % 2 == 0 then -10 else 10
+				Audio.sfx("hit")
+				task.wait(0.07 + i * 0.01)
+			end
+			chest.Rotation = 0
+			-- 開く：光って、ふたが開いた絵にかわる
+			Sprite.apply(chest, "Icon/chest_open")
+			Audio.sfx("fanfare")
+			local fl = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.1, Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = shade })
+			TweenService:Create(fl, TweenInfo.new(0.5), { BackgroundTransparency = 1 }):Play()
+			game:GetService("Debris"):AddItem(fl, 0.6)
+			TweenService:Create(rs, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.3 }):Play()
+			TweenService:Create(chest, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(280, 240), Size = UDim2.fromOffset(120, 120) }):Play()
+			-- 報酬が宝箱から上に飛び出して、横に並ぶ
+			local n = #items
+			local gap = math.min(104, 540 / n)
+			for i, it in items do
+				local tx = 280 + (i - (n + 1) / 2) * gap
+				local c = UI.frame({ BackgroundColor3 = if it[3] then Color3.fromRGB(120, 80, 20) else UI.C.well, BackgroundTransparency = 0.25, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(280, 240), Size = UDim2.fromOffset(gap - 8, 92), ZIndex = 5, Parent = stage })
+				UI.corner(c, 10)
+				UI.stroke(c, if it[3] then UI.C.gold else Color3.fromRGB(255, 220, 120), if it[3] then 2.5 else 1.5, 0.2)
+				local w = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 60), Position = UDim2.fromOffset(0, 2), ZIndex = 6, Parent = c })
+				local art = artSprite(it[1], 48)(w)
+				art.ZIndex = 7
+				UI.text({ Text = it[2], TextSize = 11, TextWrapped = true, TextColor3 = if it[3] then UI.C.gold else UI.C.text, Size = UDim2.new(1, -4, 0, 28), Position = UDim2.fromOffset(2, 62), ZIndex = 6, Parent = c })
+				local sc = Instance.new("UIScale")
+				sc.Scale = 0.2
+				sc.Parent = c
+				task.delay(0.15 + (i - 1) * 0.16, function()
+					if not c.Parent then
+						return
+					end
+					Audio.sfx(if it[3] then "fanfare" else "coin")
+					TweenService:Create(sc, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+					TweenService:Create(c, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(tx, 110) }):Play()
+				end)
+			end
+			task.wait(0.5 + n * 0.16)
+			UI.btn(stage, { text = "結果を見る", kind = "green", ts = 16, size = UDim2.fromOffset(180, 42), anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, 0, 1, 0) }, function()
+				spin = false
+				close()
+				if onDone then
+					onDone()
+				end
+			end)
+		end)
+	end)
+end
+
 function P.reward(title: string, items, story: string?)
 	local shade, close = ctx.overlay()
 	Audio.sfx("fanfare")
@@ -3514,6 +3637,7 @@ local RKT = {
 	{ "dex", "図鑑", "図鑑に登録したモンスターの数", "" },
 	{ "boss", "ボス討伐", "ボスを倒した数", "" },
 	{ "hatch", "孵化", "たまごを孵した数", "" },
+	{ "raid", "レイド貢献", "レイドで削ったHPのうち自分の分（難易度で倍率）とクリアのポイント", "" },
 }
 local rkCat, rkBk, rkWeek = "power", "GrasslandNormal", false
 local rkData: { [string]: { t: number, res: any } } = {}
