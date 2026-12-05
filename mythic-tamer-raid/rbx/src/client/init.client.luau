@@ -31,7 +31,7 @@ UI.onClick = function()
 end
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local R = {}
-for _, n in { "Profile", "State", "Result", "Rooms", "Notice", "Move", "Focus", "Spell", "Item", "Switch", "ReturnTown", "Act", "Room", "Vote", "Dash" } do
+for _, n in { "Profile", "State", "Result", "Rooms", "Notice", "Move", "Focus", "Spell", "Item", "Switch", "ReturnTown", "Act", "Room", "Vote", "Dash", "Rank" } do
 	R[n] = Remotes:WaitForChild(n)
 end
 
@@ -169,6 +169,7 @@ local FOLK = {
 local WILD = { { 150, 360, "slime_Grass" }, { 250, 352, "rabbit_Grass" }, { 1110, 376, "turtle_Water" }, { 548, 540, "mushroom_Grass" }, { 800, 586, "beetle_Fire" } }
 local TALK = { "10WAVEごとにボスが出るんだって。", "ボスを倒すとたまごが出るよ！", "深いWAVEのボスほど、いいたまごを落とすらしい。", "みんなでWAVEスキップにチェックすると、敵が早く出てくるよ。", "金のたまご、いつか孵してみたいなあ。", "噴水の水、きれいでしょ？", "餌の店の木の実、回復にべんりだよ。", "魔導書を変えると、モンスターがぐっと強くなるよ。", "クラスの館でクラスロールができるよ。英雄の心を宿すと、その力が使えるようになるよ。", "色ちがいのモンスターを見たことある？", "強化の鍛冶屋さん、腕はたしかだよ。", "モンスターはドラッグで編成を入れかえられるよ。", "ハードはきびしいけど、レアなたまごが出やすいんだ。", "服屋の新作、かわいかったなあ。" }
 local townHits = {} -- { r = {x,y,w,h}, fn = function }
+local RANK_BOARD = { 722, 612 } -- ランキングボードの足もと（噴水の右下、下の道のそば）
 local OPENERS -- お店を開く関数（下で入れる）
 local function sign(x: number, y: number, txt: string)
 	-- 木の看板（Misc/sign 42×46 を1.1倍）。足もとが (x, y)
@@ -218,6 +219,29 @@ local function buildGround(sc: string, did: string?)
 			table.insert(townHits, { r = { x + 46 - 24, y - 50, 48, 52 }, fn = function() OPENERS[id]() end })
 		end
 		sign(700, 200, "ダンジョン入口")
+		-- ランキングボード（噴水の右下・道のそば）。タップでランキング
+		do
+			local bx, by = RANK_BOARD[1], RANK_BOARD[2]
+			local ok, _, bw, bh = pcall(Sprite.content, "Misc/rankboard")
+			if ok and bw and bw > 0 then
+				local l = Sprite.new("Misc/rankboard")
+				l.Size = UDim2.fromOffset(bw, bh)
+				l.AnchorPoint = Vector2.new(0.5, 1)
+				l.Position = UDim2.fromOffset(bx, by)
+				l.ZIndex = 3
+				l.Parent = ground
+			else
+				local l = sign(bx, by, "ランキング")
+				l.Size = UDim2.fromOffset(42 * 1.5, 46 * 1.5)
+			end
+			local bub = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 220, 90), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(22, 22), Position = UDim2.fromOffset(bx, by - 92), ZIndex = 6, Parent = ground })
+			UI.corner(bub, 5)
+			UI.stroke(bub, Color3.fromRGB(6, 8, 15), 2, 0)
+			UI.text({ Text = "🏆", TextSize = 14, Size = UDim2.fromScale(1, 1), ZIndex = 7, Parent = bub })
+			game:GetService("TweenService"):Create(bub, TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Position = UDim2.fromOffset(bx, by - 96) }):Play()
+			UI.text({ Text = "ランキング", TextSize = 8, Size = UDim2.fromOffset(100, 10), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(bx, by + 2), ZIndex = 6, Parent = ground })
+			table.insert(townHits, { r = { bx - 40, by - 90, 80, 92 }, fn = function() Panels.rank() end })
+		end
 		table.insert(townHits, { r = { 676, 150, 48, 52 }, fn = function() OPENERS.gate() end })
 		-- 住人：名前と、タップでしゃべるふきだし
 		for _, n in FOLK do
@@ -1353,6 +1377,12 @@ Panels.init({
 	close = closeModal,
 	now = now,
 	myId = myId,
+	rank = function(cat, bk, weekly)
+		local ok, res = pcall(function()
+			return R.Rank:InvokeServer(cat, bk, weekly)
+		end)
+		return if ok then res else { err = "読みこめませんでした" }
+	end,
 	banner = showBanner,
 	returnTown = function(stay)
 		R.ReturnTown:FireServer(stay)

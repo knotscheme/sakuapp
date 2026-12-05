@@ -3133,6 +3133,130 @@ function P.gacha(gk: string?)
 	end)
 end
 
+-- ランキングボード：タブで種類、WAVE はダンジョンと難易度、ボス・孵化・WAVE は「総合／今週」を切りかえ
+local RKT = {
+	{ "power", "総合戦力", "編成しているモンスターの攻撃力の合計", "" },
+	{ "wave", "最高WAVE", "ダンジョンごとの最高WAVE", "WAVE " },
+	{ "dex", "図鑑", "図鑑に登録したモンスターの数", "" },
+	{ "boss", "ボス討伐", "ボスを倒した数", "" },
+	{ "hatch", "孵化", "たまごを孵した数", "" },
+}
+local rkCat, rkBk, rkWeek = "power", "GrasslandNormal", false
+local rkData: { [string]: { t: number, res: any } } = {}
+local rkLoading: { [string]: boolean } = {}
+local function rkKey(): string
+	return rkCat .. "|" .. (if rkCat == "wave" then rkBk else "") .. "|" .. (if rkWeek and rkCat ~= "power" and rkCat ~= "dex" then "w" else "")
+end
+function P.rank()
+	open("rank", "ランキング", 760, 380, function(body)
+		local tl = {}
+		for _, t in RKT do
+			table.insert(tl, { t[1], t[2] })
+		end
+		UI.tabs(body, tl, rkCat, function(k)
+			rkCat = k
+			P.refresh()
+		end)
+		local info
+		for _, t in RKT do
+			if t[1] == rkCat then
+				info = t
+			end
+		end
+		local canWeek = rkCat ~= "power" and rkCat ~= "dex"
+		-- 2段目：説明・総合／今週・（WAVE）ダンジョンと難易度
+		local y = 32
+		UI.text({ Text = info[3] .. (if canWeek and rkWeek then "（今週・月曜リセット）" else ""), TextSize = 11, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -170, 0, 22), Position = UDim2.fromOffset(2, y), Parent = body })
+		if canWeek then
+			for i, w in { { false, "総合" }, { true, "今週" } } do
+				UI.btn(body, { text = w[2], kind = if rkWeek == w[1] then "gold" else "gray", ts = 12, size = UDim2.fromOffset(70, 24), anchor = Vector2.new(1, 0), pos = UDim2.new(1, -(2 - i) * 76, 0, y) }, function()
+					rkWeek = w[1]
+					P.refresh()
+				end)
+			end
+		end
+		y += 28
+		if rkCat == "wave" then
+			local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromOffset(0, y), Parent = body })
+			UI.hlist(row, 4)
+			local did, df = string.match(rkBk, "^(.-)(%u%l+)$")
+			for i, dn in Dungeons do
+				local b = UI.btn(row, { text = dn.n, kind = if did == dn.id then "sub" else "gray", ts = 9, size = UDim2.fromOffset(96, 22), order = i }, function()
+					rkBk = dn.id .. (df or "Normal")
+					P.refresh()
+				end)
+				b.LayoutOrder = i
+			end
+			for i, f in { { "Normal", "ノーマル" }, { "Hard", "ハード" } } do
+				UI.btn(row, { text = f[2], kind = if df == f[1] then (if f[1] == "Hard" then "red" else "green") else "gray", ts = 10, size = UDim2.fromOffset(60, 22), order = 20 + i }, function()
+					rkBk = (did or "Grassland") .. f[1]
+					P.refresh()
+				end)
+			end
+			y += 28
+		end
+		-- 表
+		local key = rkKey()
+		local c = rkData[key]
+		if (not c or os.clock() - c.t > 30) and not rkLoading[key] then
+			rkLoading[key] = true
+			task.spawn(function()
+				local res = ctx.rank(rkCat, if rkCat == "wave" then rkBk else nil, rkWeek and canWeek)
+				rkLoading[key] = nil
+				if res and res.ok then
+					rkData[key] = { t = os.clock(), res = res }
+				elseif res and res.err then
+					ctx.toast(res.err)
+				end
+				if P.current == "rank" and rkKey() == key then
+					P.refresh()
+				end
+			end)
+		end
+		local myH = 40
+		local list = UI.scroll(body, UDim2.new(1, 0, 1, -(y + myH + 6)), UDim2.fromOffset(0, y))
+		UI.vlist(list, 4)
+		local me = ctx.myId
+		if not c then
+			UI.text({ Text = "読みこみ中…", TextSize = 14, TextColor3 = UI.C.sub, Size = UDim2.new(1, 0, 0, 40), Parent = list })
+		elseif #c.res.list == 0 then
+			UI.text({ Text = "まだ記録がありません。最初の1人になろう！", TextSize = 14, TextColor3 = UI.C.sub, Size = UDim2.new(1, 0, 0, 40), Parent = list })
+		end
+		local MED = { Color3.fromRGB(255, 205, 60), Color3.fromRGB(205, 215, 230), Color3.fromRGB(215, 140, 80) }
+		local function row(parent, i: number?, e, mine: boolean)
+			local r = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, -6, 0, 36), LayoutOrder = i or 0, Parent = parent })
+			local top3 = i ~= nil and i <= 3
+			UI.grad(r, if mine then Color3.fromRGB(80, 70, 30) else UI.C.card, if mine then Color3.fromRGB(50, 42, 18) else UI.C.card2, 0)
+			UI.corner(r, 8)
+			UI.stroke(r, if top3 then MED[i :: number] elseif mine then UI.C.gold else Color3.new(0, 0, 0), if top3 then 2 else 1, if top3 or mine then 0 else 0.6)
+			UI.text({ Text = if i then (if top3 then ({ "🥇", "🥈", "🥉" })[i :: number] else tostring(i)) else "－", TextSize = if top3 then 20 else 15, TextColor3 = if top3 then MED[i :: number] else UI.C.text, Size = UDim2.fromOffset(40, 36), Parent = r })
+			local hs = Instance.new("ImageLabel")
+			hs.BackgroundColor3 = Color3.fromRGB(30, 36, 64)
+			hs.Size = UDim2.fromOffset(30, 30)
+			hs.Position = UDim2.fromOffset(42, 3)
+			hs.Image = "rbxthumb://type=AvatarHeadShot&id=" .. e.id .. "&w=48&h=48"
+			hs.Parent = r
+			UI.corner(hs, 15)
+			UI.text({ Text = e.n or "", TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -230, 1, 0), Position = UDim2.fromOffset(80, 0), Parent = r })
+			UI.text({ Text = info[4] .. fmt(e.v or 0), TextSize = 16, TextColor3 = if top3 then MED[i :: number] else UI.C.gold, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(140, 36), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 0), Parent = r })
+			return r
+		end
+		if c then
+			for i, e in c.res.list do
+				row(list, i, e, e.id == me)
+			end
+		end
+		-- いちばん下：自分
+		local foot = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, myH), Position = UDim2.new(0, 0, 1, -myH), Parent = body })
+		if c then
+			local r = row(foot, c.res.rank, { id = me, n = "あなた", v = c.res.me }, true)
+			if not c.res.rank then
+				UI.text({ Text = if (c.res.me or 0) > 0 then c.res.top .. "位圏外" else "記録なし", TextSize = 11, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(90, 36), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -160, 0, 0), Parent = r })
+			end
+		end
+	end)
+end
+
 function P.init(c)
 	ctx = c
 end

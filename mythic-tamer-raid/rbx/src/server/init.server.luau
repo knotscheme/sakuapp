@@ -9,6 +9,7 @@ local PD = require(script.PlayerData)
 local Battle = require(script.Battle)
 local Rooms = require(script.Rooms)
 local A = require(script.Actions)
+local Rank = require(script.Ranking)
 local Daily = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config.Daily)
 local MQ = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config.MainQuest)
 
@@ -43,6 +44,7 @@ local R = {
 	Dash = ev("Dash"), -- ダッシュボタン（押している true／離した false）
 	Act = fn("Act"), -- 街でのやること（ショップ・着せかえ・融合・孵化など）
 	Room = fn("Room"), -- ルーム（作る・入る・準備・出撃・抜ける）
+	Rank = fn("Rank"), -- ランキングを見る
 }
 folder.Parent = ReplicatedStorage
 
@@ -132,6 +134,11 @@ Players.PlayerRemoving:Connect(function(plr)
 	end
 	Rooms.leave(plr)
 	PD.save(plr)
+	local dd = PD.profiles[plr]
+	task.spawn(function()
+		Rank.post(plr, dd)
+		Rank.forget(plr)
+	end)
 	PD.profiles[plr] = nil
 	mode[plr], townPos[plr], townTgt[plr], lastMove[plr], lastAct[plr] = nil, nil, nil, nil, nil
 end)
@@ -153,6 +160,35 @@ task.spawn(function()
 			PD.save(plr)
 		end
 	end
+end)
+
+-- ランキング：2分ごとに、変わった値だけ送る
+task.spawn(function()
+	while true do
+		task.wait(120)
+		for _, plr in Players:GetPlayers() do
+			if plr.Parent then
+				Rank.post(plr, PD.profiles[plr])
+			end
+		end
+	end
+end)
+local lastRank: { [Player]: number } = {}
+R.Rank.OnServerInvoke = function(plr, cat, bk, weekly)
+	local now = os.clock()
+	if lastRank[plr] and now - lastRank[plr] < 0.4 then
+		return { err = "少し待ってね" }
+	end
+	lastRank[plr] = now
+	local ok, res = pcall(Rank.view, plr, PD.profiles[plr], cat, bk, weekly == true)
+	if not ok then
+		warn("[MTR] ランキング：", res)
+		return { err = "読みこめませんでした" }
+	end
+	return res
+end
+Players.PlayerRemoving:Connect(function(plr)
+	lastRank[plr] = nil
 end)
 
 -- ダイヤの購入（開発者製品）：番号から Shop.GEM_PACKS のパックを探してダイヤを足し、すぐ保存する
@@ -375,6 +411,7 @@ Battle.onFinish = function(plr: Player, res)
 		d.best[res.bk] = res.wave
 		res.newBest = true
 	end
+	Rank.onWave(d, res.bk, res.wave)
 	R.Result:FireClient(plr, res)
 	push(plr)
 end
