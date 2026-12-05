@@ -20,6 +20,17 @@ big = [i + 1 for i, n in enumerate(sz) if n > 900]
 bg |= np.isin(lab, big)
 # 体の中にとじこめられたマゼンタ（腕と体のすきま等）：かなり濃いマゼンタだけ背景にする
 bg |= (m > 150) & ndimage.binary_opening(m > 150, iterations=2)
+# 体の中にとじこめられた光のピンク（腕と体のすきま・光の輪の内側など。サーモンピンク）も背景。
+# ファフィの目（赤紫）やマリンの羽（うす紫）は色がちがうので残る
+cand = (m > 30) & ~bg
+lab2, n2 = ndimage.label(cand)
+if n2:
+    idx = range(1, n2 + 1)
+    mr = ndimage.mean(a[..., 0], lab2, idx)
+    mg = ndimage.mean(a[..., 1], lab2, idx)
+    mb = ndimage.mean(a[..., 2], lab2, idx)
+    glow = [i + 1 for i in range(n2) if mr[i] > 220 and mb[i] > 150 and mg[i] < 165]
+    bg |= np.isin(lab2, glow)
 # ふちの光（白っぽいピンク・うすいピンク）を外側から少しずつはがす。キャラの輪郭線は暗いので残る
 mx = np.maximum(a[..., 0], a[..., 2])
 lum = a.mean(axis=2)
@@ -72,7 +83,8 @@ for k, (x0, x1) in zip(KS, runs):
     c = c.crop(c.getbbox())
     if k in FLIP:
         c = c.transpose(Image.FLIP_LEFT_RIGHT)
-    c = c.resize((max(1, round(c.width * R)), max(1, round(c.height * R))), Image.LANCZOS)
+    # 透明な所に残っているマゼンタの色がふちににじまないよう、不透明度をかけた色で縮める
+    c = c.convert('RGBa').resize((max(1, round(c.width * R)), max(1, round(c.height * R))), Image.LANCZOS).convert('RGBA')
     p = np.asarray(c).copy()
     p[..., 3] = np.where(p[..., 3] > 128, 255, 0)
     p[p[..., 3] == 0] = 0

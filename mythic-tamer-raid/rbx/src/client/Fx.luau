@@ -1652,8 +1652,10 @@ local function orb(parent: Instance, x: number, y: number, col: Color3, z: numbe
 	return f
 end
 -- 画面の横いっぱいの太い光線（口から敵へ）。y＝ステージの高さ、ang＝角度
-local function bigBeam(parent: Instance, x: number, y: number, ang: number, col: Color3, th: number, z: number, dur: number)
-	local b = UI.frame({ BackgroundColor3 = col, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(0, th), Rotation = ang, ZIndex = z, Parent = parent })
+-- 画面の横いっぱいの太い光線。(x,y) から ang(t)（度・時計回り）の向きへのびる
+-- Roblox の回転は絵の真ん中が軸なので、毎フレーム真ん中の位置を計算しなおす（根もとがずれて「×」に見えないように）
+local function bigBeam(parent: Instance, x: number, y: number, ang: (number) -> number, col: Color3, th: number, z: number, dur: number)
+	local b = UI.frame({ BackgroundColor3 = col, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(0, th), ZIndex = z, Parent = parent })
 	local g = Instance.new("UIGradient")
 	g.Rotation = 90
 	g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0.3), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(0.8, 0.3), NumberSequenceKeypoint.new(1, 1) })
@@ -1661,7 +1663,12 @@ local function bigBeam(parent: Instance, x: number, y: number, ang: number, col:
 	local core = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.new(1, 0, 0.32, 0), ZIndex = z + 1, Parent = b })
 	run(dur, b, function(t)
 		local p = t / dur
-		b.Size = UDim2.fromOffset(math.min(1, p / 0.12) * 1500, th * (1 + 0.12 * math.sin(t * 60)) * (if p > 0.75 then (1 - p) / 0.25 else 1))
+		local L = math.min(1, p / 0.12) * 1500
+		local a = ang(t)
+		local r = math.rad(a)
+		b.Rotation = a
+		b.Position = UDim2.fromOffset(x + math.cos(r) * L / 2, y + math.sin(r) * L / 2)
+		b.Size = UDim2.fromOffset(L, th * (1 + 0.12 * math.sin(t * 60)) * (if p > 0.75 then (1 - p) / 0.25 else 1))
 		core.BackgroundTransparency = 0.05 + 0.1 * math.sin(t * 45)
 	end)
 	return b
@@ -1847,12 +1854,13 @@ function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ()
 			task.delay(0.32, function()
 				o:Destroy()
 				sh(12, 0.9)
-				local b1 = bigBeam(stage, mouth.X, mouth.Y, 160, D.col, 120, 46, 1.0)
-				local b2 = bigBeam(stage, mouth.X, mouth.Y, 20, D.col, 120, 46, 1.0)
-				run(1.0, nil, function(t)
-					b1.Rotation = 165 - t * 25
-					b2.Rotation = 15 + t * 25
-				end)
+				-- 左右へなぎ払う（上から下へ）
+				bigBeam(stage, mouth.X, mouth.Y, function(t)
+					return 195 - t * 40
+				end, D.col, 120, 46, 1.0)
+				bigBeam(stage, mouth.X, mouth.Y, function(t)
+					return -15 + t * 40
+				end, D.col, 120, 46, 1.0)
 				hitAll(0.03, 230)
 			end)
 		end)
@@ -1960,12 +1968,13 @@ function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ()
 		-- 財宝ブレス：黄金のブレスが画面を焼き、敵ごとに金の爆発。空から金貨の雨
 		task.delay(A, function()
 			sh(12, 1.0)
-			local b = bigBeam(stage, mouth.X, mouth.Y, 150, Color3.fromRGB(255, 200, 60), 150, 46, 1.1)
-			local b2 = bigBeam(stage, mouth.X, mouth.Y, 30, Color3.fromRGB(255, 200, 60), 150, 46, 1.1)
-			run(1.1, nil, function(t)
-				b.Rotation = 150 + t * 20
-				b2.Rotation = 30 - t * 20
-			end)
+			-- 空から地面へ、左右に広がるブレス
+			bigBeam(stage, 480, -40, function(t)
+				return 70 + t * 35
+			end, Color3.fromRGB(255, 200, 60), 150, 46, 1.1)
+			bigBeam(stage, 480, -40, function(t)
+				return 110 - t * 35
+			end, Color3.fromRGB(255, 200, 60), 150, 46, 1.1)
 			hitAll(0.03, 230)
 			Fx.coinRain(cx, cy, 60, 1.8)
 		end)
