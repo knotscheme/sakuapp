@@ -876,6 +876,21 @@ local function isAdmin(plr: Player): boolean
 end
 local DROP_K = { coin = true, gem = true, egg = true }
 local BUFF_K = { exp = true, st = true, coin = true }
+local adminStore = game:GetService("DataStoreService"):GetDataStore("MTR_Admin")
+-- 立ち上がったとき：続いているバフを読む
+task.spawn(function()
+	local ok, v = pcall(function()
+		return adminStore:GetAsync("buff")
+	end)
+	if ok and type(v) == "table" then
+		local now = os.time()
+		for k, t in v do
+			if BUFF_K[k] and tonumber(t) and t > now then
+				Battle.buff[k] = math.max(Battle.buff[k] or 0, t)
+			end
+		end
+	end
+end)
 local ELS = { "Fire", "Water", "Grass", "Light", "Dark" }
 local rain = nil -- { kinds, max, endT, drops = { [id] = { x, y, k, v } }, nextId, acc }
 local rainDirty: { [Player]: boolean } = {}
@@ -947,9 +962,8 @@ local function evStart(cfg)
 	end
 	print("[MTR] イベント開始", table.concat(kinds, ","), table.concat(buffs, ","), dur, mx)
 end
--- いまのイベントを全部やめる（落とし物は消え、バフも切れる）
+-- いまの落とし物をやめる（バフは時間いっぱいまで残す）
 local function stopAll()
-	table.clear(Battle.buff)
 	if rain then
 		rain.endT = os.clock() - 8
 	end
@@ -1008,6 +1022,29 @@ R.Admin.OnServerEvent:Connect(function(plr, cmd, a)
 		R.Admin:FireClient(plr, "ok")
 	elseif cmd == "ev" and type(a) == "table" then
 		local data = { cmd = "ev", drops = a.drops, buffs = a.buffs, max = a.max, min = a.min }
+		-- バフは DataStore にも残す：あとから立ったサーバーも、時間いっぱいまで同じバフ
+		if type(a.buffs) == "table" and #a.buffs > 0 then
+			local dur = math.clamp(math.floor((tonumber(a.min) or 5) * 60), 30, 3600)
+			task.spawn(function()
+				pcall(function()
+					adminStore:UpdateAsync("buff", function(old)
+						local o = {}
+						local now = os.time()
+						for k, t in (type(old) == "table" and old or {}) do
+							if BUFF_K[k] and tonumber(t) and t > now then
+								o[k] = t
+							end
+						end
+						for _, k in a.buffs do
+							if BUFF_K[k] then
+								o[k] = now + dur
+							end
+						end
+						return o
+					end)
+				end)
+			end)
+		end
 		publish(TOPIC, data, function()
 			evStart(data)
 		end)

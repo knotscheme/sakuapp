@@ -2235,9 +2235,8 @@ do
 			clearDrops()
 		elseif cmd == "stop" then
 			kinds = nil
-			table.clear(buffEnd)
 			clearDrops()
-			toast("イベントは終わりました")
+			toast("落とし物のイベントは終わりました（バフは時間まで続きます）")
 		end
 	end)
 	-- 街にもどったら、いまの様子をもらう。街を出たら消す
@@ -2367,7 +2366,7 @@ do
 			closeModal()
 			toast("イベントを始めます（" .. mn .. "分）")
 		end)
-		UI.btn(sf, { text = "いまのイベントをやめる", kind = "red", ts = 13, size = UDim2.fromOffset(hw, 46), pos = UDim2.fromOffset(hw + 8, 200) }, function()
+		UI.btn(sf, { text = "落とし物をやめる", kind = "red", ts = 13, size = UDim2.fromOffset(hw, 46), pos = UDim2.fromOffset(hw + 8, 200) }, function()
 			R.Admin:FireServer("stop")
 			closeModal()
 		end)
