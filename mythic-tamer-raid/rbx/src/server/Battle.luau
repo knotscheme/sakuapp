@@ -170,6 +170,8 @@ function Battle.new(members, cfg)
 	dps *= 1.6
 	self.base = math.max(30, dps) * (if self.diff == "Hard" then 1.25 else 1)
 	table.insert(list, self)
+	-- 放置で入り直したとき：そのWAVEから再開（cfg.w は前のサーバーが保存した値）
+	self.wave = math.clamp(math.floor(tonumber(cfg.w) or 1), 1, 9999) - 1
 	self:nextWave()
 	return self
 end

@@ -32,7 +32,7 @@ UI.onClick = function()
 end
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local R = {}
-for _, n in { "Profile", "State", "Result", "Rooms", "Notice", "Move", "Focus", "Spell", "Item", "Switch", "ReturnTown", "Act", "Room", "Vote", "Dash", "Rank" } do
+for _, n in { "Profile", "State", "Result", "Rooms", "Notice", "Move", "Focus", "Spell", "Item", "Switch", "ReturnTown", "Act", "Room", "Vote", "Dash", "Rank", "Afk" } do
 	R[n] = Remotes:WaitForChild(n)
 end
 
@@ -60,6 +60,7 @@ end
 local profile = nil
 local profVer = 0
 local timeOffset = 0
+local resumeTried = false
 local canSave = false
 local rooms = nil
 local scene = ""
@@ -1669,6 +1670,29 @@ R.Profile.OnClientEvent:Connect(function(d, serverTime, cs)
 	profVer += 1
 	timeOffset = serverTime - os.time()
 	canSave = cs
+	-- 放置の入り直しのあと：同じダンジョンに自動で出撃（サーバーが続きのWAVEから始める）
+	local rs = d.resume
+	if not resumeTried and type(rs) == "table" and serverTime - (rs.t or 0) < 600 then
+		resumeTried = true
+		task.spawn(function()
+			for _ = 1, 120 do
+				if scene == "town" then
+					break
+				end
+				task.wait(0.5)
+			end
+			task.wait(1.5)
+			if scene ~= "town" then
+				return
+			end
+			toast("放置中のため入り直しました。WAVE " .. tostring(rs.w or 1) .. " から再開します")
+			local r1 = R.Room:InvokeServer("create", rs.d, rs.diff, 1, 1)
+			if r1 and r1.ok then
+				R.Room:InvokeServer("ready", true)
+				R.Room:InvokeServer("start")
+			end
+		end)
+	end
 	refreshProfile()
 	if Panels.current and Panels.current ~= "result" and Panels.current ~= "room" and Panels.current ~= "gate" then
 		Panels.refresh()
@@ -1897,7 +1921,31 @@ local function tossCoins(uid: number, n: number, info)
 	end
 end
 
+-- Roblox は20分なにもしないと切断する。放置ゲームなので、その少し前に保存して同じゲームに入り直す
+-- （Idled は放置と判定されて約2分後から30秒ごとに来る。t はそこからの秒数）
+do
+	local sent = false
+	player.Idled:Connect(function(t)
+		if sent or t < 15 * 60 then
+			return
+		end
+		sent = true
+		toast("放置が長いので、いったん入り直して続きから再開します")
+		task.delay(3, function()
+			R.Afk:FireServer()
+		end)
+		-- 失敗したとき用に、しばらくしたらもう一度送れるようにする
+		task.delay(90, function()
+			sent = false
+		end)
+	end)
+end
+
 R.Notice.OnClientEvent:Connect(function(kind, a, b, c)
+	if kind == "afkFail" then
+		toast("自動の入り直しに失敗しました。画面を触ると放置切断をさけられます")
+		return
+	end
 	if kind == "toss" then
 		tossCoins(a, b, c)
 		return

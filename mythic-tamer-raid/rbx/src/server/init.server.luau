@@ -42,6 +42,7 @@ local R = {
 	ReturnTown = ev("ReturnTown"), -- バトルから街へ（"room" ならルームに残る）
 	Vote = ev("Vote"), -- WAVEスキップのチェック（true/false）
 	Dash = ev("Dash"), -- ダッシュボタン（押している true／離した false）
+	Afk = ev("Afk"), -- 放置が20分近くなった：保存して同じゲームに入り直す（Roblox の放置切断をさける）
 	Act = fn("Act"), -- 街でのやること（ショップ・着せかえ・融合・孵化など）
 	Room = fn("Room"), -- ルーム（作る・入る・準備・出撃・抜ける）
 	Rank = fn("Rank"), -- ランキングを見る
@@ -99,7 +100,17 @@ Rooms.onStart = function(r)
 			mode[p] = "battle"
 		end
 	end
-	local b = Battle.new(members, { d = r.d, diff = r.diff, room = r })
+	-- 放置で入り直した直後のひとりバトル：同じダンジョン・難易度なら、そのWAVEから
+	local w = nil
+	if #members == 1 then
+		local pf = members[1].prof
+		local rs = pf.resume
+		if type(rs) == "table" and rs.d == r.d and rs.diff == r.diff and os.time() - (tonumber(rs.t) or 0) < 600 then
+			w = rs.w
+		end
+		pf.resume = nil
+	end
+	local b = Battle.new(members, { d = r.d, diff = r.diff, room = r, w = w })
 	b.room = r
 end
 Battle.onEnd = function(b)
@@ -141,6 +152,56 @@ Players.PlayerRemoving:Connect(function(plr)
 	end)
 	PD.profiles[plr] = nil
 	mode[plr], townPos[plr], townTgt[plr], lastMove[plr], lastAct[plr] = nil, nil, nil, nil, nil
+end)
+
+-- 放置の入り直し：Roblox は20分なにもしないと切断するので、その前に
+-- 報酬を受け取り・保存してから同じゲームにテレポートする（バトル中なら、続きのWAVEを覚えておく）
+local TeleportService = game:GetService("TeleportService")
+local afkBusy: { [Player]: boolean } = {}
+local function afkFail(plr: Player)
+	local cs = afkBusy[plr]
+	if cs == nil then
+		return
+	end
+	afkBusy[plr] = nil
+	PD.canSave[plr] = cs
+end
+R.Afk.OnServerEvent:Connect(function(plr)
+	local d = PD.profiles[plr]
+	if not d or afkBusy[plr] ~= nil then
+		return
+	end
+	local b = Battle.of[plr]
+	if b then
+		d.resume = { d = b.di, diff = b.diff, w = b.wave, t = os.time() }
+		b:payout(plr)
+		b:leave(plr)
+		toTown(plr)
+	else
+		d.resume = nil
+	end
+	Rooms.leave(plr)
+	PD.save(plr)
+	-- 保存は済んだので、抜けるときの保存はしない（入り直した先の読みこみと重ならないように）
+	afkBusy[plr] = PD.canSave[plr] == true
+	PD.canSave[plr] = false
+	local ok, err = pcall(function()
+		TeleportService:TeleportAsync(game.PlaceId, { plr })
+	end)
+	if not ok then
+		warn("[MTR] 入り直しのテレポートに失敗：", err)
+		afkFail(plr)
+		R.Notice:FireClient(plr, "afkFail")
+	end
+end)
+TeleportService.TeleportInitFailed:Connect(function(plr)
+	if afkBusy[plr] ~= nil then
+		afkFail(plr)
+		R.Notice:FireClient(plr, "afkFail")
+	end
+end)
+Players.PlayerRemoving:Connect(function(plr)
+	afkBusy[plr] = nil
 end)
 
 game:BindToClose(function()
