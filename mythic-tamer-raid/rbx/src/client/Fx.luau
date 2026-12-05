@@ -1691,7 +1691,7 @@ function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ()
 	-- ボスの絵（もともと上半身だけの絵）：高さ 420 で、絵の下のふちが画面の下にかくれるように全部見せる
 	local _, iw, ih = Sprite.content("Raid/" .. k)
 	iw, ih = math.max(iw or 1, 1), math.max(ih or 1, 1)
-	local BH = 420
+	local BH = 380
 	local BW = BH * iw / ih
 	if BW > 640 then
 		BW, BH = 640, 640 * ih / iw
@@ -1835,32 +1835,19 @@ function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ()
 		end)
 		wparts(60, 2.0)
 	elseif k == "moon" then
-		-- 黒い太陽：空に月蝕の黒い穴が開き、敵を吸いこんでから一気にはじける
+		-- 黒い太陽：空に月蝕の魔法陣が開き、黒い太陽→渦→一点に縮んで大爆発（専用シートを画面の上に大きく出す）
 		task.delay(1.3, function()
-			local hole = orb(stage, 480, 150, Color3.new(0, 0, 0), 47)
-			local ring = Instance.new("UIStroke")
-			ring.Color = D.col
-			ring.Thickness = 8
-			ring.Parent = hole
-			hole.BackgroundTransparency = 0
-			local halo = orb(stage, 480, 150, D.col, 46)
-			rays(stage, 480, 150, Color3.fromRGB(90, 30, 160), 10, 45, 1.4, -90)
-			run(1.4, hole, function(t)
-				local s = kf(t, { { 0, 0 }, { 0.35, 220 }, { 1.0, 260 }, { 1.15, 120 }, { 1.4, 0 } })
-				hole.Size = UDim2.fromOffset(s, s)
-				halo.Size = UDim2.fromOffset(s * 1.6, s * 1.6)
-				ring.Thickness = 6 + math.sin(t * 40) * 3
-				if t >= 1.38 then
-					halo:Destroy()
-				end
-			end)
+			local SH = secSh("rd_moon", false)
+			local o = Fx.sheetUI(SH, stage, 480, 215, 270, 47)
+			o.play(0, o.n, 1.7, true)
+			rays(stage, 480, 215, Color3.fromRGB(90, 30, 160), 10, 45, 1.4, -90)
 			-- 吸いこむ粒
 			for i = 0, 40 do
 				task.delay(i * 0.025, function()
 					local a = math.random() * math.pi * 2
-					local p = orb(stage, 480 + math.cos(a) * 520, 150 + math.sin(a) * 300, if i % 2 == 0 then D.col else Color3.new(1, 1, 1), 46)
+					local p = orb(stage, 480 + math.cos(a) * 520, 215 + math.sin(a) * 300, if i % 2 == 0 then D.col else Color3.new(1, 1, 1), 46)
 					p.Size = UDim2.fromOffset(8, 8)
-					UI.tween(p, 0.5, { Position = UDim2.fromOffset(480, 150), Size = UDim2.fromOffset(2, 2) })
+					UI.tween(p, 0.5, { Position = UDim2.fromOffset(480, 215), Size = UDim2.fromOffset(2, 2) })
 					task.delay(0.52, function()
 						p:Destroy()
 					end)
