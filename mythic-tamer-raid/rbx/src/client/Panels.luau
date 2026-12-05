@@ -2857,6 +2857,7 @@ gachaInfo = function(body: Frame, id: string, hid: boolean)
 	local el = G.EL[m.el] and G.EL[m.el].n or ""
 	UI.text({ Text = (if m.sec then "★シークレット" else rr) .. "・" .. (if hid then "？" else el) .. "属性", TextSize = 9, TextColor3 = if m.sec then Color3.fromRGB(255, 224, 102) else (UI.RARITY[m.r] or UI.C.sub), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(SW - 12, 12), Position = UDim2.fromOffset(8, 20), ZIndex = 8, Parent = stage })
 	local cap = UI.text({ Text = "", TextSize = 15, TextColor3 = Color3.fromRGB(255, 236, 150), Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 36), ZIndex = 9, TextTransparency = 1, Parent = stage })
+	UI.noStroke(cap) -- UI.text の縁取りは消す（消し忘れると、字幕が消えたあとも黒い縁だけ残る）
 	local cs = Instance.new("UIStroke")
 	cs.Thickness = 2
 	cs.Color = Color3.fromRGB(10, 8, 24)

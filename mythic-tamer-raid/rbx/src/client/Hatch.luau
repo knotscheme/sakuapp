@@ -396,8 +396,16 @@ function Hatch.gacha(list, done: (() -> ())?)
 			task.wait(0.05)
 		end
 		task.delay(0.6, function()
+			-- UI.text が最初からつける黒い縁取りも消す（残ると黒い文字に見える）。消えたら文字ごと捨てる
 			UI.tween(t, 0.3, { TextTransparency = 1 })
-			UI.tween(st, 0.3, { Transparency = 1 })
+			for _, c in t:GetChildren() do
+				if c:IsA("UIStroke") then
+					UI.tween(c, 0.3, { Transparency = 1 })
+				end
+			end
+			task.delay(0.35, function()
+				t:Destroy()
+			end)
 		end)
 	end
 	gift:Destroy()
