@@ -472,15 +472,16 @@ function Fx.cutIn(o)
 	local stamp, ssc
 	if ti >= 3 then
 		-- レア度の判：色の板（グラデーション）の上に白い文字。文字にグラデーションがかかって読めなかったので分けた。名前の下に置く
-		stamp = UI.frame({ AnchorPoint = Vector2.new(0, 0), Position = UDim2.fromOffset(372, 312), Size = UDim2.fromOffset(0, 40), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 0, BackgroundColor3 = Color3.new(1, 1, 1), Rotation = -7, ZIndex = 57, Parent = stage })
+		-- 「奥義」の札の前（同じ行）に並べる。名前の下に斜めに置くと浮いて見えた
+		stamp = UI.frame({ Size = UDim2.fromOffset(0, 26), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 0, BackgroundColor3 = Color3.new(1, 1, 1), LayoutOrder = 0, ZIndex = 57, Parent = sub })
 		UI.corner(stamp, 6)
 		UI.grad(stamp, if ultra then Color3.fromHex("#ff5a3a") else Color3.fromHex("#ffe066"), if ultra then Color3.fromHex("#a8101e") else Color3.fromHex("#e8a020"), 90)
-		local stt = UI.text({ Name = "T", Text = if ultra then "ULTRA RARE" elseif rk == "Mythic" then "MYTHIC" else "LEGEND", TextSize = if ultra then 26 else 22, TextColor3 = Color3.new(1, 1, 1), Size = UDim2.fromOffset(0, 40), AutomaticSize = Enum.AutomaticSize.X, TextTransparency = 1, ZIndex = 58, Parent = stamp })
-		UI.pad(stt, 14, 0)
+		local stt = UI.text({ Name = "T", Text = if ultra then "ULTRA RARE" elseif rk == "Mythic" then "MYTHIC" else "LEGEND", TextSize = 17, TextColor3 = Color3.new(1, 1, 1), Size = UDim2.fromOffset(0, 26), AutomaticSize = Enum.AutomaticSize.X, TextTransparency = 1, ZIndex = 58, Parent = stamp })
+		UI.pad(stt, 10, 0)
 		local bs = UI.stroke(stamp)
 		bs.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 		bs.Color = if ultra then Color3.fromHex("#ffd84a") else Color3.new(1, 1, 1)
-		bs.Thickness = 3
+		bs.Thickness = 2
 		ssc = scaleOf(stamp)
 		stamp.BackgroundTransparency = 1
 		bs.Transparency = 1

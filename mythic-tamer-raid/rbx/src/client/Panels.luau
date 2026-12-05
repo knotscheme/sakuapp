@@ -2287,9 +2287,13 @@ function P.result(res)
 			table.insert(names, Eggs.def[r].n)
 		end
 		if #res.eggs == 0 then
-			local w = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(60, 60), Parent = row })
-			local img = artSprite("Icon/eggs", 52)(w)
-			img.ImageTransparency = 0.6
+			-- まだ無いときは、たまごの影（「？」つき）
+			local img = Sprite.new("Misc/egg_white")
+			img.Size = UDim2.fromOffset(44, 52)
+			img.ImageColor3 = Color3.new(0, 0, 0)
+			img.ImageTransparency = 0.55
+			img.Parent = row
+			UI.text({ Text = "？", TextSize = 22, TextColor3 = UI.C.sub, Size = UDim2.fromScale(1, 1), Parent = img })
 		end
 		T(eg, if #res.eggs == 0 then "なし\nWAVE 10ごとのボスを倒すと出ます" else table.concat(names, "・") .. (if (res.over or 0) > 0 then "\n（いっぱいで" .. res.over .. "個はコインに）" else "\n街の「たまご」で孵化"), 11, UI.C.sub, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 4, 1, -10), Size = UDim2.new(1, -8, 0, 40) })
 		-- ボタン（真ん中）

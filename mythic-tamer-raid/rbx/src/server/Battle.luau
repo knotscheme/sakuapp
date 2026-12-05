@@ -519,6 +519,7 @@ function Battle:ougi(m)
 	end
 	if O.inv then
 		self.invT = O.inv
+		self.invMax = O.inv
 		self:fx("txt", ow.x, ow.y - 90, "不死鳥の加護！" .. O.inv .. "秒間 無敵")
 	end
 	if O.coin then
@@ -548,6 +549,7 @@ function Battle:spell(plr: Player)
 	for _, m in self.mons do
 		m.buffT = Sp.t or 10
 		m.buffM = Sp.m
+		m.buffN, m.buffI, m.buffMax = Sp.n, "Icon/book_" .. (if G.BOOKS[a.book] then a.book else "novice"), Sp.t or 10 -- 左下に効果と残り時間を出す
 		if Sp.waza and m.owner == a then
 			local e = self:nearest(m.x, m.y, 300)
 			if e then
@@ -615,6 +617,7 @@ function Battle:item(plr: Player, k: string): boolean
 				local hit = not v.el or Monsters[m.k].el == v.el
 				m.buffT = v.bt
 				m.buffM = if hit then v.buff else 1.2
+				m.buffN, m.buffI, m.buffMax = v.n, "Icon/bait_" .. k, v.bt
 				self:fx("txt", m.x, m.y - 50, if hit then "パワーアップ！" else "少しパワーアップ！")
 			end
 		end
@@ -1220,6 +1223,30 @@ function Battle.step(dt: number)
 					cs[i] = if c.by and c.by[a.plr.UserId] then "1" else "0"
 				end
 				me.cs = table.concat(cs)
+				-- bf：今かかっている効果（名前・アイコン・のこり秒・最大秒・内容）。左下に残り時間つきで出す
+				local bf = {}
+				for _, m in b.mons do
+					if m.owner == a and m.buffT > 0 then
+						table.insert(bf, { m.buffN or "パワーアップ", m.buffI or "Icon/sword", m.buffT, m.buffMax or m.buffT, "攻撃×" .. m.buffM })
+						break
+					end
+				end
+				if b.shieldT > 0 then
+					table.insert(bf, { "守護の結界", "Icon/shield", b.shieldT, 10, "被ダメージ半減" })
+				end
+				if b.critT > 0 then
+					table.insert(bf, { "狩人の集中", "Icon/sword", b.critT, 10, "全部クリティカル" })
+				end
+				if b.coinT > 0 then
+					table.insert(bf, { "真夜中ボーナス", "Icon/coin", b.coinT, 10, "コイン×" .. b.coinM })
+				end
+				if b.invT > 0 then
+					table.insert(bf, { "不死鳥の加護", "Icon/crown", b.invT, b.invMax or 5, "無敵" })
+				end
+				for _, x in bf do
+					x[3] = math.floor(x[3] * 10 + 0.5) / 10
+				end
+				me.bf = if #bf > 0 then bf else nil
 				-- gf：この人がまだ拾っていないプレゼント
 				local gf = {}
 				for _, g in b.gifts do

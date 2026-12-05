@@ -1051,6 +1051,42 @@ local spellBtn = UI.button({ Text = "魔導書", TextSize = 14, Size = UDim2.fro
 	R.Spell:FireServer()
 end)
 local partyRow = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(282, 48), Position = UDim2.fromOffset(10, 60), Parent = myCard })
+-- 左下の上：今かかっている効果（魔導書・エサ・奥義）。アイコン・名前・内容・のこり秒と、へっていくバー
+local buffRow = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Size = UDim2.fromOffset(300, 44), Position = UDim2.new(0, 8, 1, -126), Parent = battleHud })
+UI.hlist(buffRow, 6)
+local buffChips = {}
+local function refreshBuffs(bf)
+	bf = bf or {}
+	for i, x in bf do
+		local c = buffChips[i]
+		if not c or c.ic ~= x[2] then
+			if c then
+				c.f:Destroy()
+			end
+			local f = UI.frame({ BackgroundColor3 = Color3.fromRGB(20, 16, 40), BackgroundTransparency = 0.15, Size = UDim2.fromOffset(146, 42), LayoutOrder = i, Parent = buffRow })
+			UI.corner(f, 8)
+			UI.stroke(f, UI.C.gold, 1.5, 0.2)
+			local img = Sprite.new(x[2])
+			img.Size = UDim2.fromOffset(30, 30)
+			img.Position = UDim2.fromOffset(5, 4)
+			img.Parent = f
+			local nm = UI.text({ Text = "", TextSize = 11, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.fromOffset(104, 14), Position = UDim2.fromOffset(38, 3), Parent = f })
+			local ds = UI.text({ Text = "", TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(104, 13), Position = UDim2.fromOffset(38, 17), Parent = f })
+			local _, fill = UI.bar(f, { Size = UDim2.fromOffset(136, 4), Position = UDim2.fromOffset(5, 35) }, Color3.fromRGB(255, 210, 90))
+			c = { f = f, ic = x[2], nm = nm, ds = ds, fill = fill }
+			buffChips[i] = c
+			UI.pop(f)
+		end
+		c.nm.Text = x[1]
+		c.ds.Text = x[5] .. "　のこり" .. math.ceil(x[3]) .. "秒"
+		c.fill.Size = UDim2.fromScale(math.clamp(x[3] / math.max(0.1, x[4]), 0, 1), 1)
+		c.f.BackgroundColor3 = if x[3] <= 3 then Color3.fromRGB(70, 20, 30) else Color3.fromRGB(20, 16, 40)
+	end
+	for i = #bf + 1, #buffChips do
+		buffChips[i].f:Destroy()
+		buffChips[i] = nil
+	end
+end
 local downText = UI.text({ Text = "", TextSize = 20, TextColor3 = UI.C.red, Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromScale(0, 0.3), Visible = false, Parent = battleHud })
 local banner = UI.text({ Text = "", TextSize = 36, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 44), Position = UDim2.fromScale(0, 0.24), TextTransparency = 1, Parent = root })
 local bannerSub = UI.text({ Text = "", TextSize = 15, Size = UDim2.new(1, 0, 0, 20), Position = UDim2.new(0, 0, 0.24, 46), TextTransparency = 1, Parent = root })
@@ -2049,6 +2085,7 @@ R.State.OnClientEvent:Connect(function(st)
 			refreshParty(me)
 			refreshItems(me)
 			refreshDrops(me.dr)
+			refreshBuffs(me.bf)
 		end
 		applyFx(st.fx or {})
 	end
