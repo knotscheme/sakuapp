@@ -3193,6 +3193,7 @@ local function rkKey(): string
 end
 -- 噴水ルーレット：まわりの16マスを光が回って止まる。10回まとめても回せる
 local ftSpin = false
+local ftPending = nil -- 投げおわったあとに回す結果
 local function ftState(d)
 	local f = d.ft
 	if not f or ctx.now() - f.t >= Fountain.window then
@@ -3323,6 +3324,15 @@ function P.fountain()
 				ftSpin = false
 				return
 			end
+			-- いったん窓を閉じて、コインを噴水に投げるところを見せてから回す
+			ctx.close()
+			task.wait(0.55 + math.min(n, 5) * 0.12 + 0.35)
+			ftSpin = false
+			ftPending = res
+			P.fountain()
+		end
+		local function animate(res)
+			ftSpin = true
 			-- 止まるマス：いちばんいい当たり（番号が小さいほどレア）
 			local best = res.list[1]
 			for _, r in res.list do
@@ -3378,6 +3388,11 @@ function P.fountain()
 				P.refresh()
 				ftSummary(res.list)
 			end
+		end
+		if ftPending then
+			local res = ftPending
+			ftPending = nil
+			task.spawn(animate, res)
 		end
 		local canAll = math.max(1, left)
 		UI.btn(R, { text = "1回まわす", kind = "sub", dis = left < 1, ts = 14, price = { "coin", Fountain.cost }, size = UDim2.new(0.5, -4, 0, 52), pos = UDim2.new(0, 0, 1, -56) }, function()

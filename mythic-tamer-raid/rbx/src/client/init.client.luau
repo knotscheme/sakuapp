@@ -1633,7 +1633,54 @@ R.Rooms.OnClientEvent:Connect(function(v)
 	Panels.onRooms()
 end)
 
+-- 噴水にコインを投げる（だれかが噴水ルーレットを回した）：放物線でとんで、水しぶき
+local function tossCoins(uid: number, n: number)
+	if scene ~= "town" then
+		return
+	end
+	local a = actors["p" .. uid]
+	if not a then
+		return
+	end
+	local left = a.x > 640
+	for k = 1, math.clamp(n, 1, 5) do
+		task.delay((k - 1) * 0.12, function()
+			local x0, y0 = a.x + (if left then -10 else 10), a.y - 44
+			local x1, y1 = 640 + math.random(-34, 34), 404 + math.random(-12, 10)
+			local c = Sprite.new("Icon/coin")
+			c.Size = UDim2.fromOffset(14, 14)
+			c.AnchorPoint = Vector2.new(0.5, 0.5)
+			c.ZIndex = 6
+			c.Parent = fxLayer
+			local t0, T = os.clock(), 0.55
+			local h = 70
+			local conn
+			conn = RunService.RenderStepped:Connect(function()
+				local t = math.min(1, (os.clock() - t0) / T)
+				c.Position = UDim2.fromOffset(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t - h * 4 * t * (1 - t))
+				c.Rotation = t * 540
+				if t >= 1 then
+					conn:Disconnect()
+					c:Destroy()
+					burst(x1, y1, Color3.fromRGB(150, 220, 255), 16, 2)
+					sparks(x1, y1 - 4, Color3.fromRGB(120, 200, 255), 6, 18)
+					if k == 1 then
+						Audio.sfx("coin", 0, 0.6)
+						if uid == myId then
+							floatText(x1, y1 - 16, "ちゃりん♪", Color3.fromRGB(255, 230, 120), 13, 22)
+						end
+					end
+				end
+			end)
+		end)
+	end
+end
+
 R.Notice.OnClientEvent:Connect(function(kind, a, b)
+	if kind == "toss" then
+		tossCoins(a, b)
+		return
+	end
 	if kind == "gems" then
 		toast("💎 " .. Panels.fmt(a) .. " を受け取った！ ありがとうございます")
 		Audio.sfx("fanfare")

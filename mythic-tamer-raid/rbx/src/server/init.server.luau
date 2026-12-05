@@ -333,9 +333,24 @@ R.Act.OnServerInvoke = function(plr, action, a, b)
 		return { err = "少し待ってね" }
 	end
 	lastAct[plr] = now
+	if action == "fountain" then
+		-- 噴水ルーレットは噴水のそばでだけ
+		local pos = townPos[plr]
+		if not pos or (pos - Vector2.new(640, 418)).Magnitude > 180 then
+			return { err = "噴水の近くで回してね" }
+		end
+	end
 	local res = A.run(d, action, a, b)
 	if res.ok then
 		push(plr)
+		if action == "fountain" then
+			-- コインを噴水に投げるところを、街にいるみんなに見せる
+			for _, p in Players:GetPlayers() do
+				if mode[p] == "town" then
+					R.Notice:FireClient(p, "toss", plr.UserId, #res.list)
+				end
+			end
+		end
 		if action == "avatar" or action == "book" or action == "class" then
 			pushRooms()
 		end
