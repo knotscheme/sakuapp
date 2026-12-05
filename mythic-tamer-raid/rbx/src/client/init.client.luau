@@ -2286,10 +2286,15 @@ do
 		local l = UI.text({ Text = string.format("[%s] %s：%s", tostring(m.s), tostring(m.n), tostring(m.t)), TextSize = 12, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = -chatN, Parent = parent })
 		return l
 	end
+	local openAdmin
 	local function openChat()
 		local _, body = openModal("全ワールドの声（管理者だけに見えます）", 600, 360)
-		UI.text({ Text = "[サーバー] 名前：発言　（新しい順・最新100件。ゲームに入っているあいだの分だけ）", TextSize = 11, TextColor3 = UI.C.mute, Size = UDim2.new(1, 0, 0, 16), Parent = body })
-		local sf = UI.scroll(body, UDim2.new(1, 0, 1, -20), UDim2.fromOffset(0, 20))
+		UI.text({ Text = "[サーバー] 名前：発言　（新しい順・最新100件）", TextSize = 11, TextColor3 = UI.C.mute, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -100, 0, 16), Position = UDim2.fromOffset(0, 8), Parent = body })
+		-- 管理者イベントの画面へもどる
+		UI.btn(body, { text = "もどる", kind = "sub", ts = 13, size = UDim2.fromOffset(92, 32), anchor = Vector2.new(1, 0), pos = UDim2.new(1, 0, 0, 0) }, function()
+			openAdmin()
+		end)
+		local sf = UI.scroll(body, UDim2.new(1, 0, 1, -38), UDim2.fromOffset(0, 38))
 		UI.vlist(sf, 4)
 		chatList = sf
 		for _, m in chatLog do
@@ -2297,7 +2302,6 @@ do
 		end
 	end
 	local cfg = { drops = { coin = true }, buffs = {}, max = 100, min = 5 }
-	local openAdmin
 	openAdmin = function()
 		local _, body, bw = openModal("管理者イベント（全サーバー）", 560, 340)
 		local sf = UI.scroll(body, UDim2.fromScale(1, 1))
