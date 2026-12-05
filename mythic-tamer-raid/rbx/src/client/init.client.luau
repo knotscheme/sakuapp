@@ -907,6 +907,8 @@ end
 
 -- ダッシュボタン（右下・編成／餌の列の上）。1回押すとオン、もう1回でオフ（PC は Shift でも切りかえ）。
 -- 下のバーがスタミナ（サーバーから届く）。空になると普通の速さ、満タンに戻るとまたダッシュ
+-- （do ～ end でかこむ：いちばん外のローカル変数が多すぎるとスクリプトが動かなくなるため）
+do
 local dashOn, dashSt, dashTired = false, 1, false
 local dashBox = UI.frame({ Name = "Dash", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(72, 74), Position = UDim2.new(1, -12, 1, -80), Visible = false, Parent = root })
 local dashBtn = UI.button({ Text = "", Size = UDim2.fromOffset(72, 58), BackgroundColor3 = Color3.new(1, 1, 1), Parent = dashBox }, function() end)
@@ -968,8 +970,10 @@ RunService.Heartbeat:Connect(function()
 		dashArrow.Position = UDim2.fromOffset(math.floor(math.sin(os.clock() * 14) * 2 + 0.5), 5)
 	end
 end)
+end
 
 -- 「話す」ボタン（ダッシュの左）：街で店員・住人・ランキング・門の近くに行くと出る。PC は E キーでも
+do
 local talkNow = nil
 local talkBtn = UI.button({ Name = "Talk", Text = "", Size = UDim2.fromOffset(72, 58), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -92, 1, -96), BackgroundColor3 = Color3.fromRGB(255, 196, 70), Visible = false, Parent = root }, function()
 	if talkNow then
@@ -1009,6 +1013,7 @@ RunService.Heartbeat:Connect(function()
 		end
 	end
 end)
+end
 
 -- バトル HUD
 -- 上のバー（WAVE・スキップ・街へ戻る）は画面のいちばん上の段（Roblox のボタンと同じ高さ）に置く
