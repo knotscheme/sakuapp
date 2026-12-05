@@ -2867,6 +2867,10 @@ do
 			end
 			applyFx({ { "ougi", m.x, m.y, O.n, el, myId .. "|" .. L.id .. "|" .. (if L.shiny then "1" else "0") } })
 			local d0 = math.max(0, (Fx.cutInUntil or 0) - os.clock())
+			-- レイドキャラの奥義は「ボス召喚→消える→大技」のあとに数字を出す
+			if SK.sec and string.sub(SK.sec, 1, 3) == "rd_" then
+				d0 += 3.3
+			end
 			nextT = os.clock() + d0 + 2.5
 			for i, t in ds do
 				dmgAt(t, atk * (O.m or 5), d0 + 0.5 + i * 0.12, el, true)
