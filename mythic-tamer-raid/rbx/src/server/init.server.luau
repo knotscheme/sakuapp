@@ -190,8 +190,20 @@ local function num(x): boolean
 	return typeof(x) == "number" and x == x and math.abs(x) < 1e6
 end
 
-R.Move.OnServerEvent:Connect(function(plr, x, y)
+R.Move.OnServerEvent:Connect(function(plr, x, y, stop)
 	if not num(x) or not num(y) then
+		return
+	end
+	-- stop＝スティックを離した：今いる場所で止まる
+	if stop == true then
+		if mode[plr] == "town" then
+			townTgt[plr] = townPos[plr]
+		else
+			local b = Battle.of[plr]
+			if b then
+				b:stop(plr)
+			end
+		end
 		return
 	end
 	local now = os.clock()

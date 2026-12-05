@@ -653,6 +653,13 @@ function Battle:move(plr: Player, x: number, y: number)
 	end
 end
 
+function Battle:stop(plr: Player)
+	local a = self.allies[plr]
+	if a then
+		a.tx, a.ty = a.x, a.y
+	end
+end
+
 function Battle:focus(plr: Player, id: number)
 	local a = self.allies[plr]
 	local e = self:enemyById(id)

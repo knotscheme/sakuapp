@@ -2140,10 +2140,10 @@ UserInputService.InputEnded:Connect(function(input)
 	if joyIn and input == joyIn then
 		joyIn = nil
 		joy.Visible = false
-		-- 離したらその場で止まる
+		-- 離したらその場で止まる（画面の位置はサーバーより少し遅れているので、それを送ると後ろへ戻って振り向いてしまう。サーバーの今の位置で止める）
 		local me = actors["p" .. myId]
 		if me and joyV.Magnitude > 0.2 then
-			R.Move:FireServer(me.x, me.y)
+			R.Move:FireServer(me.x, me.y, true)
 		end
 		joyV = Vector2.zero
 		return
