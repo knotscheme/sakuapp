@@ -812,6 +812,9 @@ function Battle:stepOne(dt: number)
 			local s = math.min(d, 70 * dt * Battle.speedMul(a.plr))
 			a.x += dx / d * s
 			a.y += dy / d * s
+			if math.abs(dx) > 2 then
+				a.face = if dx < 0 then -1 else 1 -- 主人の向き（モンスターが止まったときに合わせる）
+			end
 		end
 	end
 	-- モンスターは主人の横についていく
@@ -819,15 +822,21 @@ function Battle:stepOne(dt: number)
 		local o = m.owner
 		local dx, dy = o.x + m.offx - m.x, o.y + m.offy - m.y
 		local d = hyp(dx, dy)
+		local walkX = 0
 		if d > 2 then
 			local s = math.min(d, 90 * dt)
 			m.x += dx / d * s
 			m.y += dy / d * s
+			walkX = dx
 		end
-		-- ふだんも歩くときも主人の方を向く。攻撃した直後（faceT）だけは敵の方を向いたまま
-		local ox = o.x - m.x
-		if (m.faceT or 0) <= 0 and math.abs(ox) > 3 then
-			m.f = if ox < 0 then -1 else 1
+		-- 歩いているあいだは進む向き、止まったら主人と同じ向き（主人の方を向くと、主人の右にいる子が後ろ向きに歩いたり、止まったときに振り向いたりする）。
+		-- 攻撃した直後（faceT）だけは敵の方を向いたまま
+		if (m.faceT or 0) <= 0 then
+			if math.abs(walkX) > 6 then
+				m.f = if walkX < 0 then -1 else 1
+			elseif d <= 2 and o.face then
+				m.f = o.face
+			end
 		end
 	end
 	-- 宝箱
