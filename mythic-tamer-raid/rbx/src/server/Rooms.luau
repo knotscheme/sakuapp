@@ -3,12 +3,18 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Dungeons = require(Shared.Config.Dungeons)
+local Raid = require(Shared.Config.Raid)
 
 local Rooms = {}
 Rooms.rooms = {} :: { [number]: any }
 Rooms.of = {} :: { [Player]: any }
 Rooms.onStart = function(_room) end -- 出撃（init.server が決める）
 Rooms.onChange = function() end -- 一覧が変わった
+Rooms.canRaid = function(_plr: Player): string? -- レイドに入れないときは理由（init.server が決める）
+	return nil
+end
+-- レイドの戦場の手下・背景に使うダンジョン（ボスの属性と同じ）
+local RAID_DUN = { Grass = 1, Fire = 2, Water = 3, Light = 4, Dark = 5 }
 local nextId = 1
 
 function Rooms.leave(plr: Player)
@@ -59,6 +65,12 @@ function OPS.join(plr, id)
 	if #r.members >= r.max then
 		return { err = "満員です" }
 	end
+	if r.raid then
+		local why = Rooms.canRaid(plr)
+		if why then
+			return { err = why }
+		end
+	end
 	if Rooms.of[plr] == r then
 		return { ok = true }
 	end
@@ -67,6 +79,34 @@ function OPS.join(plr, id)
 	Rooms.of[plr] = r
 	Rooms.onChange()
 	return { ok = true }
+end
+
+-- レイド：今日のボスに挑む。solo でなければ、同じボスの待っているルームに自動で入る（なければ6人のルームを作る）
+function OPS.raid(plr, k, solo)
+	if typeof(k) ~= "string" or not Raid.B[k] then
+		return { err = "設定が変です" }
+	end
+	if not Raid.isToday(k) then
+		return { err = "今日のレイドボスではありません" }
+	end
+	local why = Rooms.canRaid(plr)
+	if why then
+		return { err = why }
+	end
+	if not solo then
+		for _, r in Rooms.rooms do
+			if r.raid == k and r.state == "wait" and #r.members < r.max and r.max > 1 and Rooms.of[plr] ~= r then
+				return OPS.join(plr, r.id)
+			end
+		end
+	end
+	Rooms.leave(plr)
+	local r = { id = nextId, host = plr, d = RAID_DUN[Raid.B[k].el or "Light"] or 4, diff = "Normal", stage = 1, max = if solo then 1 else 6, members = { plr }, ready = {}, state = "wait", raid = k }
+	nextId += 1
+	Rooms.rooms[r.id] = r
+	Rooms.of[plr] = r
+	Rooms.onChange()
+	return { ok = true, id = r.id }
 end
 
 function OPS.leave(plr)
@@ -78,6 +118,12 @@ function OPS.ready(plr, on)
 	local r = Rooms.of[plr]
 	if not r or r.state ~= "wait" then
 		return { err = "ルームにいません" }
+	end
+	if on == true and r.raid then
+		local why = Rooms.canRaid(plr)
+		if why then
+			return { err = why }
+		end
 	end
 	r.ready[plr] = on == true or nil
 	Rooms.onChange()
@@ -125,7 +171,7 @@ end
 function Rooms.view(plr: Player, avOf)
 	local list = {}
 	for _, r in Rooms.rooms do
-		table.insert(list, { id = r.id, host = r.host.DisplayName, d = r.d, diff = r.diff, stage = r.stage, n = #r.members, max = r.max, st = r.state })
+		table.insert(list, { id = r.id, host = r.host.DisplayName, d = r.d, diff = r.diff, stage = r.stage, n = #r.members, max = r.max, st = r.state, raid = r.raid })
 	end
 	table.sort(list, function(a, b)
 		return a.id < b.id
@@ -138,7 +184,7 @@ function Rooms.view(plr: Player, avOf)
 			local a = avOf(p)
 			table.insert(mem, { u = p.UserId, n = p.DisplayName, av = a and a.av, c = a and a.cls, ready = r.ready[p] == true, host = r.host == p })
 		end
-		mine = { id = r.id, d = r.d, diff = r.diff, stage = r.stage, max = r.max, st = r.state, mem = mem, host = r.host.UserId }
+		mine = { id = r.id, d = r.d, diff = r.diff, stage = r.stage, max = r.max, st = r.state, mem = mem, host = r.host.UserId, raid = r.raid }
 	end
 	return { list = list, mine = mine }
 end

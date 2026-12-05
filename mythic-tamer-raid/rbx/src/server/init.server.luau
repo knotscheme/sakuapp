@@ -12,6 +12,7 @@ local A = require(script.Actions)
 local Rank = require(script.Ranking)
 local Daily = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config.Daily)
 local MQ = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config.MainQuest)
+local Raid = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config.Raid)
 
 -- リモート
 local folder = Instance.new("Folder")
@@ -88,6 +89,17 @@ local function toTown(plr: Player)
 	push(plr)
 end
 
+Rooms.canRaid = function(plr: Player): string?
+	local d = PD.profiles[plr]
+	if not d then
+		return "読み込み中です"
+	end
+	if Raid.fix(d).n >= Raid.MAX then
+		return "今日のレイドの挑戦回数は終わりました（日本時間の0時に回復）"
+	end
+	return nil
+end
+
 Rooms.onStart = function(r)
 	local members = {}
 	for _, p in r.members do
@@ -111,7 +123,14 @@ Rooms.onStart = function(r)
 		end
 		pf.resume = nil
 	end
-	local b = Battle.new(members, { d = r.d, diff = r.diff, room = r, w = w })
+	-- レイド：ホストの「今日の残りHP」から始める（日付が変わると満タン）
+	local hp0 = nil
+	if r.raid then
+		local hd = PD.profiles[r.host]
+		hp0 = if hd then Raid.fix(hd).hp[r.raid] else nil
+		w = nil
+	end
+	local b = Battle.new(members, { d = r.d, diff = r.diff, room = r, w = w, raid = r.raid, hp0 = hp0 })
 	b.room = r
 end
 Battle.onEnd = function(b)
@@ -123,6 +142,7 @@ end
 local function onJoin(plr: Player)
 	local d = PD.load(plr)
 	PD.startEggs(d)
+	Raid.fix(d)
 	local c, hours = PD.idleCoins(d)
 	if c >= 10 then
 		d.coins += c
@@ -371,7 +391,7 @@ R.Move.OnServerEvent:Connect(function(plr, x, y, stop)
 	end
 	lastMove[plr] = now
 	if mode[plr] == "town" then
-		townTgt[plr] = Vector2.new(math.clamp(x, -600, 1232), math.clamp(y, 200, 680)) -- x<0 は訓練場
+		townTgt[plr] = Vector2.new(math.clamp(x, -600, 1872), math.clamp(y, 200, 680)) -- x<0 は訓練場
 	else
 		local b = Battle.of[plr]
 		if b then
@@ -503,6 +523,22 @@ Battle.onFinish = function(plr: Player, res)
 	if not d then
 		return
 	end
+	-- レイド：回数・メダル・素材・残りHP・はじめてのクリア
+	if res.raid then
+		local rr = Raid.fix(d)
+		if res.counted then
+			rr.n += 1
+		end
+		rr.medals += res.medals or 0
+		rr.mat[res.raid] = (rr.mat[res.raid] or 0) + (res.mats or 0)
+		rr.hp[res.raid] = if res.clear then nil else res.f1
+		if res.clear and not rr.first[res.raid] then
+			rr.first[res.raid] = true
+			res.first = Raid.REW.first
+			res.gems += Raid.REW.first
+		end
+		res.left = math.max(0, Raid.MAX - rr.n)
+	end
 	d.coins += res.coins
 	d.gems += res.gems or 0
 	if (res.tix or 0) > 0 then
@@ -548,6 +584,11 @@ Battle.onFinish = function(plr: Player, res)
 		end
 	end
 	res.over = over
+	if res.raid then
+		R.Result:FireClient(plr, res)
+		push(plr)
+		return
+	end
 	-- 自己ベスト（ダンジョン×難易度ごとの最高WAVE）
 	d.best = d.best or {}
 	res.best = d.best[res.bk] or 0
@@ -635,6 +676,11 @@ table.insert(BLOCK, { 722 - 44, 612 - 92, 722 + 44, 612 + 6 })
 -- 街と訓練場のあいだの木の列（x=0 あたり）：道（y=226〜302）のところだけ通れる
 table.insert(BLOCK, { -26, 0, 40, 226 })
 table.insert(BLOCK, { -26, 330, 40, 800 })
+-- 街とレイドの門の広場のあいだの木の列（x=1262 あたり）も、道のところだけ通れる
+table.insert(BLOCK, { 1236, 0, 1300, 226 })
+table.insert(BLOCK, { 1236, 330, 1300, 800 })
+-- レイドの門（クライアントの RAID_GATE と同じ：中心 x=1640・足もと y=330・300×293）。階段の前に立てる
+table.insert(BLOCK, { 1500, 60, 1790, 285 })
 -- 訓練場のダミー（クライアントの TRAIN_DUMMY と同じ場所）の上には立てない
 for _, d in { { -415, 458, 14 }, { -340, 440, 30 }, { -265, 458, 14 } } do
 	table.insert(BLOCK, { d[1] - d[3], d[2] - 14, d[1] + d[3], d[2] + 6 })

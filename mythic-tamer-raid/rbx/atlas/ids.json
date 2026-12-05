@@ -1,15 +1,15 @@
 {
  "Misc_0.png": {
-  "sha": "388fe26fe6203fcbf76e9112017610c58fa6bf41",
-  "id": 87929035786211
+  "sha": "69bcddc6c413e998e0ab972ee2888d35af617c15",
+  "id": 99978479070580
  },
  "Town_0.png": {
   "sha": "86ff14b97c7b300dc79aa56cb747f9d54488edb3",
   "id": 94525518491818
  },
  "Town_1.png": {
-  "sha": "206d480b07a19fec1ed382a90d40d2cb23c3cfda",
-  "id": 84639321970884
+  "sha": "d802e7b55f1c23531f7c7885a5ad8ceddee4e4af",
+  "id": 94319203243789
  },
  "Av_0.png": {
   "sha": "2f94aa17766234901388b17bbeaceaa1ad5f20b5",
@@ -93,6 +93,8 @@
   "Misc",
   "Mon",
   "MonS",
+  "Raid",
+  "RaidBg",
   "Town"
  ],
  "Class_0.png": {
@@ -228,7 +230,23 @@
   "id": 95636777634173
  },
  "Town_2.png": {
-  "sha": "c42f240f311d6a01301b1b4add782bd029460870",
-  "id": 105503449792992
+  "sha": "1f5b24beaa58ac7448b4aa8dd305d0ae785cd76e",
+  "id": 134130611783335
+ },
+ "Town_3.png": {
+  "sha": "10aa0a3a196ffa531d0b8cee26ff7f59299e8d86",
+  "id": 135432837608385
+ },
+ "Raid_0.png": {
+  "sha": "0c8f8d25bbf553cb9cea594af083e345a2f9775f",
+  "id": 88262636880992
+ },
+ "Raid_1.png": {
+  "sha": "cb29ccb69813bb6588f0f11624d131dda89de821",
+  "id": 79071905326009
+ },
+ "RaidBg_0.png": {
+  "sha": "556e1a0880bae2e9207c46df2f9e20ba18c2d1b3",
+  "id": 113014773359921
  }
 }

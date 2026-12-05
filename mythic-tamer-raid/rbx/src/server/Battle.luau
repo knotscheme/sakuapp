@@ -12,6 +12,7 @@ local G = require(Shared.Config.Game)
 local F = require(Shared.Formulas)
 local Eggs = require(Shared.Config.Eggs)
 local Daily = require(Shared.Config.Daily)
+local Raid = require(Shared.Config.Raid)
 
 local Battle = {}
 Battle.__index = Battle
@@ -29,6 +30,12 @@ local rng = Random.new()
 
 local function clampPos(x: number, y: number): (number, number)
 	return math.clamp(x, MX0, MX1), math.clamp(y, MY0, MY1)
+end
+-- レイド：テイマーが動ける床（ボスは奥の y=30 から上半身を出す）
+local RX0, RX1, RY0, RY1 = -620, 620, 70, 250
+local BOSS_Y = 30
+local function clampRaid(x: number, y: number): (number, number)
+	return math.clamp(x, RX0, RX1), math.clamp(y, RY0, RY1)
 end
 local function hyp(dx: number, dy: number): number
 	return math.sqrt(dx * dx + dy * dy)
@@ -112,6 +119,7 @@ function Battle.new(members, cfg)
 		giftId = 1,
 		n = #members,
 		room = cfg.room,
+		raid = cfg.raid, -- レイドのボス（Raid.B のキー）。nil ならふつうのダンジョン
 	}, Battle)
 	for _, c in d.chests do
 		table.insert(self.chests, { x = c[1], y = c[2], open = false })
@@ -135,7 +143,7 @@ function Battle.new(members, cfg)
 			prof = prof,
 			name = mem.plr.DisplayName,
 			x = PP[i][1] * ppk,
-			y = PP[i][2] * ppk,
+			y = PP[i][2] * ppk + (if cfg.raid then 170 else 0), -- レイドは手前の床から
 			hp = hp,
 			mhp = hp,
 			gauge = 0,
@@ -170,6 +178,10 @@ function Battle.new(members, cfg)
 	dps *= 1.6
 	self.base = math.max(30, dps) * (if self.diff == "Hard" then 1.25 else 1)
 	table.insert(list, self)
+	if self.raid then
+		self:raidStart(tonumber(cfg.hp0) or 1)
+		return self
+	end
 	-- 放置で入り直したとき：そのWAVEから再開（cfg.w は前のサーバーが保存した値）
 	self.wave = math.clamp(math.floor(tonumber(cfg.w) or 1), 1, 9999) - 1
 	self:nextWave()
@@ -212,7 +224,11 @@ function Battle:spawn(q)
 	local gx, gy = self:groupCenter()
 	local t = if q.boss then 0 else rng:NextNumber() * math.pi * 2
 	local x, y = gx + math.cos(t) * (if q.boss then 380 else 400), gy + math.sin(t) * 250
-	x, y = clampPos(x, y)
+	if self.raid then
+		x, y = clampRaid(x, y)
+	else
+		x, y = clampPos(x, y)
+	end
 	local e = {
 		id = self.nextId,
 		k = q.id,
@@ -307,6 +323,10 @@ function Battle:nearest(x: number, y: number, r: number)
 			end
 		end
 	end
+	-- レイド：近くに手下がいなければ、どこからでもボスを狙う
+	if not best and self.raid and self.boss and self.boss.hp > 0 then
+		return self.boss
+	end
 	return best
 end
 
@@ -355,6 +375,16 @@ function Battle:hit(src, e, base: number, o)
 	if e.charge > 0 then
 		e.chargeDmg += dm
 	end
+	-- レイド：ブレイクゲージ（ボスのHPを15%削るごとに8秒ダウン。ダウン中は2倍）
+	if e.raid and e.brk <= 0 and e.charge <= 0 then
+		e.bg += dm
+		if e.bg >= e.bgMax then
+			e.bg = 0
+			e.brk = 8
+			self.zones = {}
+			self:fx("break", e.x, e.y)
+		end
+	end
 	src.owner.dmg += dm
 	self:fx("dmg", e.x, e.y, math.floor(dm), if o.big then 2 elseif crit then 1 else 0, if em > 1 then src.ek else nil)
 	if self.feverT <= 0 then
@@ -395,6 +425,16 @@ function Battle:kill(e)
 	local i = table.find(self.en, e)
 	if i then
 		table.remove(self.en, i)
+	end
+	if e.raid then
+		for _, m in self.en do
+			self:fx("kill", m.x, m.y, 0, m.ek)
+		end
+		self.en = {}
+		self.queue = {}
+		self.zones = {}
+		self:raidEnd(true)
+		return
 	end
 	if e.boss then
 		for _, m in self.en do
@@ -471,7 +511,7 @@ function Battle:waza(m, e)
 		-- 全体技（はなちん）：画面中の敵ぜんぶを、ピンクのツメで順番にひっかく（弾は飛ばさない）
 		local n = 0
 		for _, t in self.en do
-			if t.hp > 0 and math.abs(t.x - m.owner.x) < 360 and math.abs(t.y - m.owner.y) < 230 then
+			if t.hp > 0 and (t.raid or (math.abs(t.x - m.owner.x) < 360 and math.abs(t.y - m.owner.y) < 230)) then
 				table.insert(self.shots, { t = 0.3 + n * 0.04, src = m, e = t, o = o })
 				n += 1
 			end
@@ -483,7 +523,7 @@ function Battle:waza(m, e)
 		for _, t in self.en do
 			local vx, vy = t.x - m.x, t.y - m.y
 			local along, perp = vx * dx + vy * dy, math.abs(vx * dy - vy * dx)
-			if t.hp > 0 and along > 0 and along < 320 and perp < 26 then
+			if t.hp > 0 and (t.raid or (along > 0 and along < 320 and perp < 26)) then
 				table.insert(self.shots, { t = 0.22 + n * 0.06, src = m, e = t, o = o })
 				n += 1
 			end
@@ -508,7 +548,7 @@ function Battle:ougi(m)
 	self:fx("ougi", m.x, m.y, O.n, m.ek, ow.plr.UserId .. "|" .. m.k .. "|" .. (if m.shiny then "1" else "0"))
 	local i = 0
 	for _, e in self.en do
-		if e.hp > 0 and math.abs(e.x - ow.x) < 360 and math.abs(e.y - ow.y) < 230 then
+		if e.hp > 0 and (e.raid or (math.abs(e.x - ow.x) < 360 and math.abs(e.y - ow.y) < 230)) then
 			if O.pull then
 				local dx, dy = norm(m.x - e.x, m.y - e.y)
 				e.x += dx * 40
@@ -676,7 +716,11 @@ end
 function Battle:move(plr: Player, x: number, y: number)
 	local a = self.allies[plr]
 	if a and not self.over then
-		a.tx, a.ty = clampPos(x, y + 20)
+		if self.raid then
+			a.tx, a.ty = clampRaid(x, y + 20)
+		else
+			a.tx, a.ty = clampPos(x, y + 20)
+		end
 	end
 end
 
@@ -734,6 +778,10 @@ function Battle:payout(plr: Player, quit: boolean?)
 		return
 	end
 	a.paid = true
+	if self.raid then
+		Battle.onFinish(plr, self:raidRes(a, false, quit))
+		return
+	end
 	local dmg = {}
 	for _, x in self.order do
 		table.insert(dmg, { n = x.name, v = math.floor(x.dmg), c = (G.CL[x.cls] or G.CL.BeastTamer).c })
@@ -759,6 +807,10 @@ end
 
 function Battle:finish()
 	if self.over then
+		return
+	end
+	if self.raid then
+		self:raidEnd(false)
 		return
 	end
 	self.over = true
@@ -812,6 +864,12 @@ function Battle:stepOne(dt: number)
 		self.feverT -= dt
 		if self.feverT <= 0 then
 			self.fever = 0
+		end
+	end
+	if self.raid then
+		self:raidStep(dt)
+		if self.over then
+			return
 		end
 	end
 	-- テイマー：行き先へ歩く
@@ -937,7 +995,7 @@ function Battle:stepOne(dt: number)
 		self.spawnT = self.spawnGap
 		self:spawn(table.remove(self.queue, 1))
 	end
-	if not self.boss and #self.queue == 0 and (#self.en == 0 or self.waveT >= 25) then
+	if not self.raid and not self.boss and #self.queue == 0 and (#self.en == 0 or self.waveT >= 25) then
 		self.between -= dt * self.speed
 		if self.between <= 0 then
 			self.between = 1.5
@@ -1082,7 +1140,7 @@ function Battle:stepOne(dt: number)
 			end
 			if e.charge > 0 then
 				e.charge -= dt
-				local need = e.mhp * 0.05 * self.n
+				local need = e.need or e.mhp * 0.05 * self.n
 				if e.chargeDmg >= need then
 					e.charge = 0
 					e.brk = 8
@@ -1102,8 +1160,11 @@ function Battle:stepOne(dt: number)
 				table.remove(e.th, 1)
 				e.charge = 5
 				e.chargeDmg = 0
-				self:fx("charge", e.x, e.y, math.floor(e.mhp * 0.05 * self.n))
+				self:fx("charge", e.x, e.y, math.floor(e.need or e.mhp * 0.05 * self.n))
 				continue
+			end
+			if e.raid then
+				continue -- レイドのボスは動かない（攻撃は raidStep の予兆つき攻撃）
 			end
 		end
 		-- 敵どうしは少し押し合って、同じ場所に重ならないようにする（真ん中に来ると団子になっていた）
@@ -1179,6 +1240,273 @@ function Battle:stepOne(dt: number)
 	end
 end
 
+--------------------------------------------------------------------------------
+-- レイド：奥から上半身を出した超大型ボス1体。制限時間3分。予兆（赤い範囲）のあとに攻撃。
+-- HP 50%・20% で全体攻撃のため（5秒以内に決まったダメージでブレイク）、50% で手下を呼ぶ、20% から怒って攻撃が速くなる
+function Battle:raidStart(f0: number)
+	local rb = Raid.B[self.raid]
+	f0 = math.clamp(f0, 0.01, 1)
+	self.f0 = f0
+	self.tl = Raid.TIME
+	self.zones = {}
+	self.zoneId = 1
+	self.atkT = 3
+	local mhp = self.base * 220 -- 3人が上手によけて約2分半（シミュレーション）
+	local e = {
+		id = self.nextId,
+		k = self.raid,
+		x = 0,
+		y = BOSS_Y,
+		hp = mhp * f0,
+		mhp = mhp,
+		cd = 99,
+		ek = rb.el,
+		boss = true,
+		raid = true,
+		spd = 0,
+		th = {},
+		charge = 0,
+		chargeDmg = 0,
+		need = self.base * 2.2,
+		brk = 0,
+		bg = 0,
+		bgMax = mhp * 0.15,
+		stunT = 0,
+		slowT = 0,
+		f = -1,
+	}
+	-- まだ通っていない「ため」だけ残す（前回の続きから始めたとき）
+	for _, t in { 0.5, 0.2 } do
+		if f0 > t then
+			table.insert(e.th, t)
+		end
+	end
+	self.summoned = f0 <= 0.5
+	self.nextId += 1
+	table.insert(self.en, e)
+	self.boss = e
+	self:fx("rstart", 0, BOSS_Y, rb.n)
+end
+
+-- 範囲に入っているか（c＝円 a＝半径、r＝四角 a×b）
+local function inZone(z, x: number, y: number): boolean
+	if z.k == "c" then
+		return hyp(x - z.x, y - z.y) < z.a
+	end
+	return math.abs(x - z.x) < z.a / 2 and math.abs(y - z.y) < z.b / 2
+end
+
+function Battle:addZone(k: string, x: number, y: number, a: number, b: number, t: number, dm: number)
+	table.insert(self.zones, { id = self.zoneId, k = k, x = x, y = y, a = a, b = b, t = t, T = t, dm = dm })
+	self.zoneId += 1
+end
+
+-- 予兆つきの攻撃を1つ選ぶ（怒るともう1つ重ねる）
+function Battle:raidAttack(enr: boolean)
+	local live = {}
+	for _, a in self.order do
+		if a.hp > 0 then
+			table.insert(live, a)
+		end
+	end
+	if #live == 0 then
+		return
+	end
+	local kinds = { "slam", "rain", "sweep" }
+	local function one(kind: string)
+		if kind == "slam" then
+			-- 叩きつけ：だれかの立っている所に、縦の帯
+			local n = math.min(#live, if enr then 3 else (if #live >= 3 then 2 else 1))
+			for _ = 1, n do
+				local a = live[rng:NextInteger(1, #live)]
+				self:addZone("r", a.x, (RY0 + RY1) / 2, 150, RY1 - RY0 + 90, 1.6, 0.24)
+			end
+		elseif kind == "rain" then
+			-- 降りそそぐ：全員の足もとに円＋ばらばらに2つ
+			for _, a in live do
+				self:addZone("c", a.x, a.y, 78, 0, 1.5, 0.2)
+			end
+			for _ = 1, 2 do
+				self:addZone("c", rng:NextNumber(RX0, RX1), rng:NextNumber(RY0, RY1), 78, 0, 1.5, 0.2)
+			end
+		else
+			-- なぎはらい：横の帯（上か下のどちらかに逃げる）
+			local y = rng:NextNumber(RY0 + 20, RY1 - 20)
+			self:addZone("r", 0, y, 1500, 110, 1.8, 0.24)
+		end
+	end
+	one(kinds[rng:NextInteger(1, #kinds)])
+	if enr and rng:NextNumber() < 0.5 then
+		one(kinds[rng:NextInteger(1, #kinds)])
+	end
+	self:fx("rcast", 0, BOSS_Y, if enr then 1 else 0)
+end
+
+function Battle:hurtAlly(a, frac: number)
+	if self.invT > 0 or a.hp <= 0 then
+		return
+	end
+	local C = G.CL[a.cls] or {}
+	local gd = 0
+	for _, b in self.order do
+		if b.cls == "Guardian" then
+			gd = 0.1
+		end
+	end
+	local guard = 0
+	for _, m in self.mons do
+		local sk = Skills[m.k]
+		if m.owner == a and sk and sk.p and sk.p.guard then
+			guard = math.max(guard, sk.p.guard)
+		end
+	end
+	local dm = (if self.shieldT > 0 then 0.5 else 1) * a.mhp * frac * (1 - (C.dr or 0) - gd) * (1 - guard)
+	a.hp -= dm
+	self:fx("hurt", a.x, a.y, math.floor(dm))
+	if a.hp <= 0 then
+		a.hp = 0
+		a.rev = 10
+		self:fx("down", a.x, a.y)
+	end
+end
+
+function Battle:raidStep(dt: number)
+	self.tl -= dt
+	if self.tl <= 0 then
+		self:raidEnd(false)
+		return
+	end
+	local e = self.boss
+	if not e or e.hp <= 0 then
+		return
+	end
+	-- 予兆の時間が終わった範囲：中にいたらダメージ
+	for i = #self.zones, 1, -1 do
+		local z = self.zones[i]
+		z.t -= dt
+		if z.t <= 0 then
+			table.remove(self.zones, i)
+			self:fx("zhit", z.x, z.y, z.k, z.a, z.b)
+			for _, a in self.order do
+				-- 範囲が重なっていても、同じ攻撃で当たるのは1回だけ
+				if a.hp > 0 and inZone(z, a.x, a.y) and (a.zHit or -1) < self.t - 0.5 then
+					a.zHit = self.t
+					self:hurtAlly(a, z.dm)
+				end
+			end
+		end
+	end
+	-- 50%：手下を呼ぶ
+	if not self.summoned and e.hp / e.mhp < 0.5 then
+		self.summoned = true
+		for i = 1, 6 do
+			table.insert(self.queue, { id = self.d.mi[(i - 1) % 4 + 1], hp = self.base * 2 })
+		end
+		self.spawnGap = 0.4
+		self:fx("txt", 0, BOSS_Y - 260, "手下を呼んだ！")
+	end
+	if e.brk > 0 or e.charge > 0 then
+		return
+	end
+	self.atkT -= dt
+	if self.atkT <= 0 then
+		local enr = e.hp / e.mhp < 0.2
+		if enr and not self.enraged then
+			self.enraged = true
+			self:fx("txt", 0, BOSS_Y - 260, "怒った！攻撃が速くなる")
+		end
+		self.atkT = if enr then 2.4 else 3.4
+		self:raidAttack(enr)
+	end
+end
+
+-- 報酬（クリア：全部。失敗：削った割合×0.7。たまごはクリアだけ）。回数・残りHP・はじめてのクリアは init.server で
+function Battle:raidRes(a, clear: boolean, quit: boolean?)
+	local rb = Raid.B[self.raid]
+	local R = Raid.REW
+	local e = self.boss
+	local f1 = if clear then 0 else (if e then math.max(0, e.hp / e.mhp) else self.f0)
+	local dealt = math.max(0, self.f0 - f1)
+	local k = if clear then 1 else dealt * 0.7
+	local dmg = {}
+	for _, x in self.order do
+		table.insert(dmg, { n = x.name, v = math.floor(x.dmg), c = (G.CL[x.cls] or G.CL.BeastTamer).c, u = x.plr.UserId })
+	end
+	table.sort(dmg, function(p, q)
+		return p.v > q.v
+	end)
+	local rank = 1
+	for i, x in dmg do
+		if x.u == a.plr.UserId then
+			rank = i
+		end
+		x.u = nil
+	end
+	local bonus = if clear and #dmg >= 2 then ({ 5, 3, 1 })[rank] or 0 else 0
+	local C = G.CL[a.cls] or G.CL.BeastTamer
+	if clear and not a.raidEgg then
+		a.raidEgg = true
+		local r = F.rollEgg(rng, "Hard", 10, "gold", C.tame, Eggs.bossWeights)
+		table.insert(a.eggs, r)
+	end
+	return {
+		raid = self.raid,
+		clear = clear or nil,
+		quit = quit or nil,
+		f0 = self.f0,
+		f1 = f1,
+		dealt = dealt,
+		counted = clear or dealt >= Raid.COUNT,
+		rank = rank,
+		medals = math.floor(R.medals * k + 0.5) + bonus,
+		mats = if clear then rng:NextInteger(2, 4) elseif dealt >= 0.5 then 1 else 0,
+		wave = 0,
+		bosses = if clear then 1 else 0,
+		time = self.t,
+		coins = math.floor((R.coins * k * (rb.coin or 1) + self.coins) * (C.coin or 1) + 0.5) + a.bc,
+		gems = math.floor(R.gems * k + 0.5) + a.gems,
+		tix = a.tix,
+		exp = math.floor(R.exp * k + self.exp + 0.5),
+		eggs = a.eggs,
+		el = rb.el or "Light",
+		dmg = dmg,
+		dname = rb.n,
+	}
+end
+
+function Battle:raidEnd(clear: boolean)
+	if self.over then
+		return
+	end
+	self.over = true
+	self.zones = {}
+	for _, a in self.order do
+		if not a.paid then
+			a.paid = true
+			Battle.onFinish(a.plr, self:raidRes(a, clear))
+		end
+	end
+end
+
+-- クライアントに送るレイドの様子
+function Battle:raidView()
+	if not self.raid then
+		return nil
+	end
+	local z = {}
+	for _, q in self.zones do
+		table.insert(z, { q.id, q.k, math.floor(q.x), math.floor(q.y), math.floor(q.a), math.floor(q.b), math.floor(q.t / q.T * 100) })
+	end
+	local e = self.boss
+	return {
+		k = self.raid,
+		tl = math.max(0, math.ceil(self.tl or 0)),
+		z = z,
+		bg = if e and e.bgMax then math.floor(e.bg / e.bgMax * 100) else 0,
+		brk = if e and e.brk > 0 then math.ceil(e.brk) else nil,
+	}
+end
+
 function Battle:snapshot()
 	local pl, mo, en = {}, {}, {}
 	for _, a in self.order do
@@ -1192,8 +1520,8 @@ function Battle:snapshot()
 	end
 	return {
 		scene = "battle",
-		did = self.d.id,
-		dn = self.d.n,
+		did = if self.raid then "Raid" else self.d.id,
+		dn = if self.raid then Raid.B[self.raid].n else self.d.n,
 		diff = self.diff,
 		t = math.floor(self.t),
 		wave = self.wave,
@@ -1207,6 +1535,7 @@ function Battle:snapshot()
 		fevT = if self.feverT > 0 then math.ceil(self.feverT) else nil,
 		sh = self.shieldT > 0 or nil,
 		over = self.over or nil,
+		rd = self:raidView(),
 	}
 end
 

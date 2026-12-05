@@ -5,6 +5,7 @@ local G = require(Shared.Config.Game)
 local Monsters = require(Shared.Config.Monsters)
 local Skills = require(Shared.Config.Skills)
 local Dungeons = require(Shared.Config.Dungeons)
+local Raid = require(Shared.Config.Raid)
 local Eggs = require(Shared.Config.Eggs)
 local F = require(Shared.Formulas)
 local Sprite = require(script.Parent.Sprite)
@@ -116,6 +117,9 @@ local function artSprite(name: string, sz: number, shiny: boolean?, black: boole
 	return function(f: Frame)
 		local img = Sprite.new(name, false, shiny)
 		img.Size = UDim2.fromOffset(sz, sz)
+		if string.sub(name, 1, 5) == "Raid/" then
+			img.ScaleType = Enum.ScaleType.Fit -- レイドのボスは横長
+		end
 		img.AnchorPoint = Vector2.new(0.5, 0.5)
 		img.Position = UDim2.fromScale(0.5, 0.5)
 		if black then
@@ -2217,7 +2221,7 @@ function P.gate()
 		local rv = ctx.rooms()
 		local open_ = {}
 		for _, r in (rv and rv.list) or {} do
-			if r.st == "wait" and r.n < r.max then
+			if r.st == "wait" and r.n < r.max and not r.raid then
 				table.insert(open_, r)
 			end
 		end
@@ -2355,6 +2359,145 @@ function P.gate()
 	end)
 end
 
+-- レイドのボスの絵（幅 w。高さは絵に合わせる）
+local function raidArt(parent: Instance, k: string, w: number): ImageLabel
+	local img = Sprite.new("Raid/" .. k)
+	local _, iw, ih = Sprite.content("Raid/" .. k)
+	iw, ih = math.max(iw or 1, 1), math.max(ih or 1, 1)
+	img.Size = UDim2.fromOffset(w, w * ih / iw)
+	img.Parent = parent
+	return img
+end
+-- 今日のレイドの記録（日付が変わっていたら回数・残りHPはリセット扱い）
+local function raidRec(d)
+	local r = d and d.raid
+	local _, day = Raid.today(ctx.now())
+	if type(r) ~= "table" then
+		return { n = 0, hp = {}, first = {}, medals = 0, mat = {} }
+	end
+	if r.day ~= day then
+		return { n = 0, hp = {}, first = r.first or {}, medals = r.medals or 0, mat = r.mat or {} }
+	end
+	return r
+end
+
+-- レイドの門：今日のボス・残り回数・報酬。「みんなで挑む」（自動で同じボスのルームに入る）／「ひとりで挑む」
+local raidSel = nil
+function P.raid()
+	open("raid", "レイドの門", 740, 340, function(body)
+		local d = ctx.prof()
+		local rr = raidRec(d)
+		local list = Raid.todayList(ctx.now())
+		if not raidSel or not table.find(list, raidSel) then
+			raidSel = list[1]
+		end
+		local k = raidSel
+		local B = Raid.B[k]
+		local L, R = mdL(body, 300)
+		-- 左：ボスを大きく（背景はレイドの戦場）
+		local hero = UI.frame({ BackgroundColor3 = Color3.fromRGB(10, 8, 20), Size = UDim2.new(1, 0, 1, if #list > 1 then -86 else -30), ClipsDescendants = true, Parent = L })
+		UI.corner(hero, 10)
+		local bg = Sprite.new("RaidBg/bg")
+		bg.Size = UDim2.fromScale(1, 1)
+		bg.ScaleType = Enum.ScaleType.Crop
+		bg.ImageColor3 = Color3.fromRGB(120, 115, 140)
+		bg.Parent = hero
+		local hh = hero.AbsoluteSize.Y
+		local art = raidArt(hero, k, math.max(260, math.min(420, (if hh > 0 then hh else 240) * 1.35)))
+		art.AnchorPoint = Vector2.new(0.5, 1)
+		art.Position = UDim2.new(0.5, 0, 1, 10)
+		TweenService:Create(art, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.new(0.5, 0, 1, 0) }):Play()
+		UI.badge(hero, B.day .. "曜日のレイド", Color3.fromRGB(200, 40, 60), true)
+		-- 土曜：今週の5体から選ぶ
+		if #list > 1 then
+			local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 52), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -30), Parent = L })
+			UI.hlist(row, 6)
+			for i, kk in list do
+				local c = Instance.new("TextButton")
+				c.Text = ""
+				c.AutoButtonColor = true
+				c.BorderSizePixel = 0
+				c.BackgroundColor3 = if kk == k then UI.C.cardOn else UI.C.card2
+				c.Size = UDim2.fromOffset(72, 52)
+				c.LayoutOrder = i
+				c.ClipsDescendants = true
+				c.Parent = row
+				UI.corner(c, 8)
+				UI.stroke(c, if kk == k then UI.C.on else UI.C.edge, if kk == k then 2 else 1, 0.2)
+				local a = raidArt(c, kk, 84)
+				a.AnchorPoint = Vector2.new(0.5, 0)
+				a.Position = UDim2.new(0.5, 0, 0, 2)
+				c.Activated:Connect(function()
+					raidSel = kk
+					P.refresh()
+				end)
+			end
+		end
+		-- 曜日の予定
+		local wk = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 22), AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Parent = L })
+		UI.hlist(wk, 4)
+		local wd = Raid.today(ctx.now())
+		for i, kk in Raid.DAYS do
+			UI.chip(wk, Raid.B[kk].day .. "：" .. string.match(Raid.B[kk].n, "[^%w]+$"), if i == wd then UI.C.on else UI.C.dim, i)
+		end
+		UI.chip(wk, "土：選べる", if wd == 7 then UI.C.on else UI.C.dim, 7)
+		-- 右：くわしく
+		local weak = Raid.weak(k, G.BEAT)
+		local left = math.max(0, Raid.MAX - (rr.n or 0))
+		local hp = rr.hp[k] or 1
+		local chips = {}
+		if B.el then
+			table.insert(chips, { G.EL[B.el].n .. "属性", hex(G.EL[B.el].c) })
+		end
+		table.insert(chips, { if weak then "弱点：" .. G.EL[weak].n .. "属性" else "弱点なし", if weak then hex(G.EL[weak].c) else UI.C.dim })
+		if B.coin then
+			table.insert(chips, { "コイン×" .. B.coin, UI.C.gold })
+		end
+		local function go(solo: boolean)
+			local res = ctx.room("raid", k, solo)
+			if res and res.ok then
+				P.room()
+			end
+		end
+		local sfR, nx = detail(R, {
+			title = B.n,
+			chips = chips,
+			kv = {
+				{ "今日の挑戦", left .. " / " .. Raid.MAX .. " 回", if left > 0 then UI.C.text else UI.C.red },
+				{ "ボスの残りHP（今日）", string.format("%.1f%%", hp * 100), if hp < 1 then UI.C.gold else UI.C.text },
+				{ "レイドメダル", fmt(rr.medals or 0) },
+				{ B.mat, fmt(rr.mat[k] or 0) .. " 個" },
+			},
+			cta = {
+				{ text = "みんなで挑む（自動マッチ）", kind = "red", dis = left <= 0, fn = function()
+					go(false)
+				end },
+				{ text = "ひとりで挑む", kind = "sub", dis = left <= 0, fn = function()
+					go(true)
+				end },
+			},
+		})
+		UI.lhd(sfR, "クリア報酬", nil, nx())
+		local rwf = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = nx(), Parent = sfR })
+		local gl = Instance.new("UIGridLayout")
+		gl.CellSize = UDim2.new(0.5, -3, 0, 24)
+		gl.CellPadding = UDim2.fromOffset(6, 4)
+		gl.SortOrder = Enum.SortOrder.LayoutOrder
+		gl.Parent = rwf
+		for i, x in { { "Icon/gem", "ダイヤ " .. fmt(Raid.REW.gems), UI.C.gem }, { "Icon/coin", "コイン " .. fmt(Raid.REW.coins * (B.coin or 1)), UI.C.gold }, { "Icon/medal_1", "メダル " .. Raid.REW.medals .. "＋順位", UI.C.gold }, { "Misc/egg_gold", "金のたまご", UI.C.gold }, { "Raid/" .. k, B.mat .. " 2〜4", UI.C.text } } do
+			local c = UI.frame({ BackgroundColor3 = Color3.fromRGB(12, 10, 26), BackgroundTransparency = 0.35, LayoutOrder = i, Parent = rwf })
+			UI.corner(c, 12)
+			local ic = Sprite.new(x[1])
+			ic.Size = UDim2.fromOffset(20, 20)
+			ic.Position = UDim2.fromOffset(4, 2)
+			ic.ScaleType = Enum.ScaleType.Fit
+			ic.Parent = c
+			UI.text({ Text = x[2], TextSize = 10, TextColor3 = x[3], TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -30, 1, 0), Position = UDim2.fromOffset(28, 0), Parent = c })
+		end
+		UI.text({ Text = "制限時間3分。赤い範囲は1.5秒後に攻撃が来るのでよけよう。攻撃を当て続けるとブレイク（8秒・ダメージ2倍）。\n倒せなくても削った分の報酬がもらえて、ボスのHPはその日のうちは減ったまま。はじめてクリアするとダイヤ" .. Raid.REW.first .. "。\n報酬は1日" .. Raid.MAX .. "回まで（10%以上削ったら1回）。", TextSize = 10, TextWrapped = true, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, 14), LayoutOrder = nx(), Parent = sfR })
+	end)
+end
+
 -- ルーム（待合室）
 function P.room()
 	open("room", "ルーム", 740, 320, function(body)
@@ -2365,13 +2508,23 @@ function P.room()
 			return
 		end
 		local dn = Dungeons[r.d]
+		local RB = r.raid and Raid.B[r.raid]
 		local info = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 18), Parent = body })
 		UI.hlist(info, 5)
-		UI.chip(info, dn.n, UI.C.dim, 1)
-		UI.chip(info, G.EL[dn.el].n .. "属性", hex(G.EL[dn.el].c), 2)
-		UI.chip(info, if r.diff == "Hard" then "ハード" else "ノーマル", if r.diff == "Hard" then UI.C.red else UI.C.dim, 3)
-		UI.chip(info, "最大 " .. r.max .. "人", UI.C.dim, 5)
-		UI.chip(info, "エンドレス・10WAVEごとにボス", UI.C.dim, 6)
+		if RB then
+			UI.chip(info, "レイド：" .. RB.n, Color3.fromRGB(200, 40, 60), 1)
+			if RB.el then
+				UI.chip(info, G.EL[RB.el].n .. "属性", hex(G.EL[RB.el].c), 2)
+			end
+			UI.chip(info, "最大 " .. r.max .. "人", UI.C.dim, 5)
+			UI.chip(info, "制限時間3分・赤い範囲をよけよう", UI.C.dim, 6)
+		else
+			UI.chip(info, dn.n, UI.C.dim, 1)
+			UI.chip(info, G.EL[dn.el].n .. "属性", hex(G.EL[dn.el].c), 2)
+			UI.chip(info, if r.diff == "Hard" then "ハード" else "ノーマル", if r.diff == "Hard" then UI.C.red else UI.C.dim, 3)
+			UI.chip(info, "最大 " .. r.max .. "人", UI.C.dim, 5)
+			UI.chip(info, "エンドレス・10WAVEごとにボス", UI.C.dim, 6)
+		end
 		local g = UI.frame({ BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 26), Size = UDim2.new(1, 0, 1, -26 - 46), Parent = body })
 		local gl = Instance.new("UIGridLayout")
 		gl.CellPadding = UDim2.fromOffset(6, 0)
@@ -2426,7 +2579,7 @@ function P.room()
 					for _ in r.mem do
 						n += 1
 					end
-					ctx.confirm("出撃しますか？", dn.n .. "・" .. (if r.diff == "Hard" then "ハード" else "ノーマル") .. "\n" .. n .. "人で出撃します", "出撃！", function()
+					ctx.confirm("出撃しますか？", (if RB then "レイド：" .. RB.n else dn.n .. "・" .. (if r.diff == "Hard" then "ハード" else "ノーマル")) .. "\n" .. n .. "人で出撃します", "出撃！", function()
 						ctx.room("start")
 					end, { kind = "red" })
 				end)
@@ -2468,7 +2621,7 @@ function P.result(res)
 	local nd = #res.dmg
 	local RH = if nd > 3 then 15 else 18 -- 貢献度の1行の高さ（人数が多いときはつめる）
 	local bodyH = 304 + nd * RH
-	open("result", if res.quit then "リザルト（途中で帰還）" else "リザルト", 720, bodyH, function(body)
+	open("result", if res.raid then (if res.clear then "レイド結果（クリア！）" else "レイド結果") elseif res.quit then "リザルト（途中で帰還）" else "リザルト", 720, bodyH, function(body)
 		local tm = math.floor(res.time or 0)
 		local L = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -240, 1, -50), Parent = body })
 		local function card(parent: Instance, h: number, y: number): Frame
@@ -2483,11 +2636,18 @@ function P.result(res)
 		end
 		-- 見出し：到達WAVE（大きく）・ベスト・時間・ボス
 		local hd = card(L, 50, 0)
-		UI.text({ Text = "到達", TextSize = 13, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(40, 50), Position = UDim2.fromOffset(12, 2), Parent = hd })
-		UI.text({ Text = "WAVE " .. res.wave, TextSize = 30, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(170, 50), Position = UDim2.fromOffset(46, 0), Parent = hd })
-		local bt = UI.text({ Text = if res.newBest then "自己ベスト更新！" else "ベスト WAVE " .. (res.best or 0), TextSize = 12, TextColor3 = if res.newBest then Color3.fromRGB(20, 40, 10) else UI.C.lav, BackgroundTransparency = if res.newBest then 0 else 0.4, BackgroundColor3 = if res.newBest then UI.C.green else UI.C.well, Size = UDim2.fromOffset(120, 22), Position = UDim2.fromOffset(196, 14), Parent = hd })
+		if res.raid then
+			-- レイド：クリア／残りHP・削った割合・今日の残り回数
+			local RB = Raid.B[res.raid]
+			UI.text({ Text = if res.clear then "討伐！" else "残りHP " .. string.format("%.1f%%", (res.f1 or 0) * 100), TextSize = if res.clear then 28 else 22, TextColor3 = if res.clear then UI.C.gold else UI.C.red, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(190, 50), Position = UDim2.fromOffset(12, 0), Parent = hd })
+			UI.text({ Text = (if RB then RB.n else "") .. "\n削った量 " .. string.format("%.1f%%", (res.dealt or 0) * 100) .. (if res.counted then "" else "（10%未満なので回数は減らない）"), TextSize = 11, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(240, 50), Position = UDim2.fromOffset(170, 0), Parent = hd })
+			UI.text({ Text = string.format("時間 %d:%02d\n今日の残り %d回", tm // 60, tm % 60, res.left or 0), TextSize = 12, TextColor3 = UI.C.text, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(110, 50), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 0), Parent = hd })
+		end
+		UI.text({ Text = "到達", TextSize = 13, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(40, 50), Position = UDim2.fromOffset(12, 2), Visible = not res.raid, Parent = hd })
+		UI.text({ Text = "WAVE " .. res.wave, TextSize = 30, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(170, 50), Position = UDim2.fromOffset(46, 0), Visible = not res.raid, Parent = hd })
+		local bt = UI.text({ Visible = not res.raid, Text = if res.newBest then "自己ベスト更新！" else "ベスト WAVE " .. (res.best or 0), TextSize = 12, TextColor3 = if res.newBest then Color3.fromRGB(20, 40, 10) else UI.C.lav, BackgroundTransparency = if res.newBest then 0 else 0.4, BackgroundColor3 = if res.newBest then UI.C.green else UI.C.well, Size = UDim2.fromOffset(120, 22), Position = UDim2.fromOffset(196, 14), Parent = hd })
 		UI.corner(bt, 11)
-		UI.text({ Text = string.format("時間 %d:%02d\nボス %d体", tm // 60, tm % 60, res.bosses or 0), TextSize = 12, TextColor3 = UI.C.text, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(100, 50), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 0), Parent = hd })
+		UI.text({ Visible = not res.raid, Text = string.format("時間 %d:%02d\nボス %d体", tm // 60, tm % 60, res.bosses or 0), TextSize = 12, TextColor3 = UI.C.text, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(100, 50), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 0), Parent = hd })
 		-- 獲得報酬：アイコン＋数の札
 		local rc = card(L, 72, 58)
 		label(rc, "獲得報酬", 4)
@@ -2496,7 +2656,7 @@ function P.result(res)
 		local tn = 0
 		local function tile(ic: string?, top: string, sub: string, col: Color3?)
 			tn += 1
-			local f = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.35, Size = UDim2.fromOffset(86, 46), LayoutOrder = tn, Parent = tiles })
+			local f = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.35, Size = UDim2.fromOffset(if res.raid then 70 else 86, 46), LayoutOrder = tn, Parent = tiles })
 			UI.corner(f, 8)
 			local x = 6
 			if ic then
@@ -2513,6 +2673,15 @@ function P.result(res)
 		end
 		if (res.tix or 0) > 0 then
 			tile("Icon/ticket_xmas", "×" .. res.tix, "ガチャチケット")
+		end
+		if res.raid then
+			tile("Icon/medal_1", "×" .. (res.medals or 0), "レイドメダル")
+			if (res.mats or 0) > 0 and Raid.B[res.raid] then
+				tile("Raid/" .. res.raid, "×" .. res.mats, Raid.B[res.raid].mat)
+			end
+			if res.first then
+				tile("Icon/gem", "+" .. res.first, "初クリア！", UI.C.green)
+			end
 		end
 		tile(nil, fmt(res.exp), "EXP", Color3.fromRGB(150, 230, 255))
 		if (res.lvup or 0) > 0 then

@@ -16,6 +16,8 @@ local MQ = require(Shared.Config.MainQuest)
 local mqName, mqFill, mqNum, mqRew, mqCard -- 街のメインクエストの札
 local mqChips, mqIdx = nil, -1
 local Dungeons = require(Shared.Config.Dungeons)
+-- レイドのもの（ローカル変数の数の上限 200 をこえないよう、1つの表にまとめる）
+local RV = { R = require(Shared.Config.Raid), on = false, gate = { 1640, 330 }, viewH = 680 } -- gate：レイドの門の足もと（サーバーの BLOCK と同じ）
 local Bal = require(Shared.Config.Balance)
 local Daily = require(Shared.Config.Daily)
 local Sprite = require(script.Sprite)
@@ -37,13 +39,16 @@ for _, n in { "Profile", "State", "Result", "Rooms", "Notice", "Move", "Focus", 
 	R[n] = Remotes:WaitForChild(n)
 end
 -- エラーはサーバーへ（同じものは1回だけ）
-local errSent = {}
-local function reportErr(msg, tr)
-	msg = tostring(msg)
-	if not errSent[msg] then
-		errSent[msg] = true
-		warn(msg)
-		R.Err:FireServer(msg, tr or "")
+local reportErr
+do
+	local errSent = {}
+	reportErr = function(msg, tr)
+		msg = tostring(msg)
+		if not errSent[msg] then
+			errSent[msg] = true
+			warn(msg)
+			R.Err:FireServer(msg, tr or "")
+		end
 	end
 end
 game:GetService("ScriptContext").Error:Connect(reportErr)
@@ -100,6 +105,8 @@ mapScale.Parent = map
 local ground = UI.frame({ Name = "Ground", BackgroundTransparency = 1, ZIndex = 1, Parent = map })
 -- オーラは地面の上・キャラの下（人やふきだしにかぶらないように）
 local auraLayer = UI.frame({ Name = "Aura", BackgroundTransparency = 1, ZIndex = 2, Parent = map })
+-- レイドの予兆（赤い範囲）：地面の上・キャラの下
+RV.zoneLayer = UI.frame({ Name = "Zones", BackgroundTransparency = 1, ZIndex = 2, Parent = map })
 local actorsLayer = UI.frame({ Name = "Actors", BackgroundTransparency = 1, ZIndex = 3, Parent = map })
 local fxLayer = UI.frame({ Name = "Fx", BackgroundTransparency = 1, ZIndex = 4, Parent = map })
 -- ふきだし：キャラやエフェクトより上（人にかぶって読めなくならないように）
@@ -128,8 +135,9 @@ hit.ZIndex = 50
 hit.Parent = view
 
 local BOUNDS = {
-	town = { x0 = -640, x1 = 1280, y0 = 0, y1 = 720 }, -- x<0 は訓練場
+	town = { x0 = -640, x1 = 1920, y0 = 0, y1 = 720 }, -- x<0 は訓練場、x>1280 はレイドの門の広場
 	battle = { x0 = -768, x1 = 768, y0 = -512, y1 = 512 },
+	raid = { x0 = -735, x1 = 735, y0 = -390, y1 = 290 }, -- レイド：たては全部見える（ボスの頭〜手前の床）
 }
 local VIEW_H = 380 -- 画面の縦に入るワールドのピクセル
 local battleN = 1 -- バトルの人数（多いほどカメラを引く）
@@ -208,9 +216,9 @@ local function buildGround(sc: string, did: string?)
 	giftImgs = {}
 	loading.Text = "読み込み中…"
 	if sc == "town" then
-		-- 街の絵は 1920×720：左の 640（x=-640〜0）が訓練場
+		-- 街の絵は 2560×720：左の 640（x=-640〜0）が訓練場、右の 640（x=1280〜1920）がレイドの門の広場
 		for j = 0, 1 do
-			for i = 0, 2 do
+			for i = 0, 3 do
 				local l = Sprite.new("Town/town_" .. i .. "_" .. j)
 				l.Size = UDim2.fromOffset(640, 360)
 				l.Position = UDim2.fromOffset((i - 1) * 640, j * 360)
@@ -239,6 +247,23 @@ local function buildGround(sc: string, did: string?)
 		end
 		sign(700, 200, "ダンジョン入口")
 		sign(-60, 232, "訓練場")
+		sign(1330, 232, "レイドの門")
+		-- レイドの門（絵の足もとが RV.gate）。前に立つと「入る」
+		do
+			local ok, _, gw, gh = pcall(Sprite.content, "Misc/raidgate")
+			if ok and gw and gw > 0 then
+				local l = Sprite.new("Misc/raidgate")
+				l.Size = UDim2.fromOffset(gw, gh)
+				l.AnchorPoint = Vector2.new(0.5, 1)
+				l.Position = UDim2.fromOffset(RV.gate[1], RV.gate[2])
+				l.ZIndex = 3
+				l.Parent = ground
+			end
+			UI.text({ Text = "レイド", TextSize = 9, TextColor3 = UI.C.gold, Size = UDim2.fromOffset(100, 12), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(RV.gate[1] - 40, RV.gate[2] + 2), ZIndex = 6, Parent = ground })
+			table.insert(townHits, { p = Vector2.new(RV.gate[1] - 40, RV.gate[2] - 10), lbl = "入る", who = "レイドの門", ic = "Icon/sword", my = -60, far = 120, fn = function()
+				Panels.raid()
+			end })
+		end
 		-- ランキングボード（噴水の右下・道のそば）。タップでランキング
 		do
 			local bx, by = RANK_BOARD[1], RANK_BOARD[2]
@@ -299,7 +324,20 @@ local function buildGround(sc: string, did: string?)
 				end)
 			end })
 		end
+	elseif did == "Raid" then
+		-- レイド：1枚の背景（上が奈落、下が床）。奈落のふち（絵の上から53%）が y=0
+		for _, d in Dungeons do
+			Sprite.release("Arena" .. d.id .. "/")
+		end
+		local l = Sprite.new("RaidBg/bg")
+		l.Size = UDim2.fromOffset(1536, 858)
+		l.Position = UDim2.fromOffset(-768, -455)
+		l.Parent = ground
+		-- 絵の外（上と下）は暗く
+		UI.frame({ BackgroundColor3 = Color3.fromRGB(8, 6, 16), Size = UDim2.fromOffset(1800, 400), Position = UDim2.fromOffset(-900, -855), Parent = ground })
+		UI.frame({ BackgroundColor3 = Color3.fromRGB(8, 6, 16), Size = UDim2.fromOffset(1800, 400), Position = UDim2.fromOffset(-900, 403), Parent = ground })
 	else
+		Sprite.release("RaidBg/")
 		for _, d in Dungeons do
 			if d.id ~= did then
 				Sprite.release("Arena" .. d.id .. "/")
@@ -486,6 +524,14 @@ local function newActor(key: string, kind: string, opts)
 				end
 			end
 		end)
+	elseif kind == "enemy" and RV.R.B[opts.k] then
+		-- レイドのボス：上半身の大きな絵。足もと（絵の下のはし）が y
+		Sprite.apply(img, "Raid/" .. opts.k)
+		local _, w, h = Sprite.content("Raid/" .. opts.k)
+		w, h = math.max(w, 1), math.max(h, 1)
+		dw, dh = 540, 540 * h / w
+		ay = 1
+		shadow.Visible = false
 	else
 		Sprite.apply(img, "Mon/" .. opts.k, true, opts.shiny) -- 絵はもともと左向き。a.flip＝false（右向き）のときは反転して出す
 		dw, dh = monSize(opts.k)
@@ -499,7 +545,7 @@ local function newActor(key: string, kind: string, opts)
 	img.AnchorPoint = Vector2.new(0.5, ay)
 	shadow.Size = UDim2.fromOffset(math.min(dw * 0.5, 96), math.max(5, math.min(dw * 0.5, 96) * 0.3))
 	shadow.ZIndex = 1
-	local a = { key = key, root = root, img = img, x = opts.x, y = opts.y, tx = opts.x, ty = opts.y, flip = false, kind = kind, seen = true, moving = 0, opts = opts, dh = dh * ay, pose = "i0", t = math.random() * 5, boss = kind ~= "player" and Monsters[opts.k] ~= nil and Monsters[opts.k].boss == true }
+	local a = { key = key, root = root, img = img, x = opts.x, y = opts.y, tx = opts.x, ty = opts.y, flip = false, kind = kind, seen = true, moving = 0, opts = opts, dh = dh * ay, pose = "i0", t = math.random() * 5, boss = kind ~= "player" and Monsters[opts.k] ~= nil and Monsters[opts.k].boss == true, raid = kind == "enemy" and RV.R.B[opts.k] ~= nil }
 	local top = -(dh * ay) - 4
 	if kind == "player" then
 		top = -78
@@ -537,6 +583,9 @@ local function newActor(key: string, kind: string, opts)
 end
 
 local function setFlip(a, flip: boolean)
+	if a.raid then
+		return -- レイドのボスは正面の絵
+	end
 	if a.flip ~= flip then
 		a.flip = flip
 		if a.kind == "player" then
@@ -1077,6 +1126,80 @@ voteBtn = UI.button({ Text = "□ WAVEスキップ", TextSize = 13, Size = UDim2
 	myVote = not myVote
 	R.Vote:FireServer(myVote)
 end)
+
+-- レイド：上のまん中にボスの大きなHPバーとブレイクゲージ。床には予兆の赤い範囲
+do
+	local raidBox = UI.frame({ Name = "RaidBoss", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 74), Size = UDim2.fromOffset(460, 46), BackgroundTransparency = 0.2, Visible = false, Parent = battleHud })
+	UI.corner(raidBox, 8)
+	UI.stroke(raidBox, Color3.fromRGB(6, 8, 18), 3, 0.1)
+	local raidName = UI.text({ Text = "", TextSize = 13, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -110, 0, 16), Position = UDim2.fromOffset(10, 3), Parent = raidBox })
+	local raidPct = UI.text({ Text = "", TextSize = 13, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(100, 16), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 3), Parent = raidBox })
+	local _, raidFill = UI.bar(raidBox, { Size = UDim2.new(1, -20, 0, 10), Position = UDim2.fromOffset(10, 21) }, Color3.fromRGB(235, 60, 60))
+	local raidBrkLbl = UI.text({ Text = "ブレイク", TextSize = 9, TextColor3 = Color3.fromRGB(106, 208, 255), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(110, 10), Position = UDim2.fromOffset(10, 33), Parent = raidBox })
+	local _, raidBrk = UI.bar(raidBox, { Size = UDim2.new(1, -130, 0, 5), Position = UDim2.fromOffset(120, 36) }, Color3.fromRGB(106, 208, 255))
+	local zoneF = {}
+	-- いまのレイドのボスの属性と色（黄金竜は光の演出を金色で）
+	RV.el = function(): string
+		local B = RV.k and RV.R.B[RV.k]
+		return (B and B.el) or "Light"
+	end
+	RV.col = function(): Color3
+		local B = RV.k and RV.R.B[RV.k]
+		if B and not B.el then
+			return UI.C.gold
+		end
+		return ELC[(B and B.el) or "Light"] or UI.C.gold
+	end
+	RV.hud = function(st, e)
+		local rd = st.rd
+		raidBox.Visible = rd ~= nil and e ~= nil
+		if not rd then
+			for id, f in zoneF do
+				f.f:Destroy()
+				zoneF[id] = nil
+			end
+			return
+		end
+		if e then
+			RV.k = e.k
+			local B = RV.R.B[e.k]
+			raidName.Text = (if B then B.n else "") .. (if B and B.el then "　" .. G.EL[B.el].n .. "属性" else "")
+			local r = math.clamp(e.hp / math.max(1, e.mh), 0, 1)
+			raidPct.Text = string.format("%.1f%%", r * 100)
+			raidFill.Size = UDim2.fromScale(r, 1)
+			raidBrk.Size = UDim2.fromScale(if rd.brk then 1 else (rd.bg or 0) / 100, 1)
+			raidBrkLbl.Text = if rd.brk then "BREAK!!　のこり" .. rd.brk .. "秒" else "ブレイク " .. (rd.bg or 0) .. "%"
+		end
+		-- 予兆の範囲：{ id, 形, x, y, a, b, のこり% }。時間がたつほど中の赤が広がる
+		local alive = {}
+		for _, z in rd.z or {} do
+			local id = z[1]
+			alive[id] = true
+			local zf = zoneF[id]
+			if not zf then
+				local circ = z[2] == "c"
+				local sz = if circ then UDim2.fromOffset(z[5] * 2, z[5] * 2) else UDim2.fromOffset(z[5], z[6])
+				local f = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 40, 40), BackgroundTransparency = 0.8, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(z[3], z[4]), Size = sz, ZIndex = 1, Parent = RV.zoneLayer })
+				UI.stroke(f, Color3.fromRGB(255, 70, 70), 2, 0.1)
+				local inner = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 50, 30), BackgroundTransparency = 0.55, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0, 0), ZIndex = 2, Parent = f })
+				if circ then
+					UI.corner(f, 1000)
+					UI.corner(inner, 1000)
+				end
+				zf = { f = f, inner = inner }
+				zoneF[id] = zf
+			end
+			local p = 1 - (z[7] or 0) / 100
+			zf.inner.Size = UDim2.fromScale(p, p)
+		end
+		for id, zf in zoneF do
+			if not alive[id] then
+				zf.f:Destroy()
+				zoneF[id] = nil
+			end
+		end
+	end
+end
 
 -- WAVEスキップの下：ここまでのドロップ（コイン・ダイヤ・たまご・チケット）
 local dropPanel = UI.frame({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 40), Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 0.25, Parent = topBtns })
@@ -1992,7 +2115,15 @@ end)
 R.Result.OnClientEvent:Connect(function(res)
 	Audio.sfx("fanfare")
 	myVote = false
-	if res.quit then
+	if res.raid then
+		local nm = RV.R.B[res.raid] and RV.R.B[res.raid].n or ""
+		if res.clear then
+			showBanner("レイドクリア！", nm .. " を倒した！", UI.C.gold)
+			flashScreen(UI.C.gold, 0.4, 0.6)
+		else
+			showBanner(if res.quit then "撤退" else "時間切れ…", nm .. " の残りHP " .. math.floor((res.f1 or 0) * 1000 + 0.5) / 10 .. "%（今日はここから再開）", UI.C.red)
+		end
+	elseif res.quit then
 		showBanner("帰還！", "WAVE " .. tostring(res.wave) .. " まで到達", UI.C.gold)
 	else
 		showBanner("全滅…", "WAVE " .. tostring(res.wave) .. " まで到達", UI.C.red)
@@ -2013,6 +2144,7 @@ local function setScene(sc: string, did: string?)
 	end
 	sceneKey = key
 	scene = sc
+	RV.on = sc == "battle" and did == "Raid"
 	xmasBgm = did == "Xmas"
 	Audio.bgm(if sc == "battle" then (if xmasBgm then "xmas" else "battle") else "town")
 	switching = true
@@ -2371,9 +2503,104 @@ local function applyFx(list)
 				Audio.sfx("fanfare")
 			end
 			burst(x, y - 30, UI.C.gold, 160, 5)
+		elseif kind == "rstart" then
+			-- 登場：画面が暗くなって奈落からせり上がる（actor の born を見て下から出る）
+			Audio.sfx("wave")
+			Audio.bgm(if xmasBgm then "xmasBoss" else "boss")
+			local col = RV.col()
+			flashScreen(Color3.fromRGB(20, 0, 40), 0.7, 1.2)
+			shake(8, 1.4)
+			for _, ac in actors do
+				if ac.raid then
+					ac.born = os.clock()
+				end
+			end
+			task.delay(0.9, function()
+				flashScreen(col, 0.55, 0.5)
+				Fx.sheet("secret_burst", x, y - 180, 520, 0.9)
+				Fx.ring(x, y - 120, 260, col, 4)
+				sparks(x, y - 200, col, 40, 260)
+				showBanner("レイドボス出現！", tostring(a), UI.C.red)
+				Audio.sfx("boom")
+			end)
+		elseif kind == "rcast" then
+			-- 攻撃の構え：ボスのまわりに属性の光が集まって、うなる
+			local col = RV.col()
+			local el = RV.el()
+			shake(if a == 1 then 6 else 4, 0.5)
+			flashScreen(col, if a == 1 then 0.3 else 0.18, 0.35)
+			Fx.sheet("charge", x, y - 200, if a == 1 then 420 else 340, 0.7)
+			Fx.parts(x, y - 220, el, 24, 160, 1)
+			sparks(x, y - 210, col, 18, 200)
+			for _, ac in actors do
+				if ac.raid then
+					kick(ac, "lunge", 0, 1)
+				end
+			end
+			Audio.sfx("ougi", 0.12)
+		elseif kind == "zhit" then
+			-- 予兆の範囲に攻撃が落ちる：形ごとにド派手な演出（属性の色）
+			local col = RV.col()
+			local el = RV.el()
+			local low = string.lower(el)
+			local f = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 245, 230), BackgroundTransparency = 0.1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x, y), Size = if a == "c" then UDim2.fromOffset(b * 2, b * 2) else UDim2.fromOffset(b, c), ZIndex = 1, Parent = RV.zoneLayer })
+			if a == "c" then
+				UI.corner(f, 1000)
+			end
+			UI.tween(f, 0.45, { BackgroundTransparency = 1 })
+			task.delay(0.5, function()
+				f:Destroy()
+			end)
+			if a == "c" then
+				-- 隕石：空から光の柱が落ちて大爆発
+				local beam = UI.frame({ BackgroundColor3 = col, BackgroundTransparency = 0.2, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(x, y - 420), Size = UDim2.fromOffset(b * 0.5, 120), ZIndex = 2, Parent = fxLayer })
+				UI.corner(beam, 1000)
+				UI.tween(beam, 0.12, { Position = UDim2.fromOffset(x, y) })
+				task.delay(0.12, function()
+					beam:Destroy()
+					Fx.sheet("hit_" .. low, x, y - b * 0.4, b * 3, 0.5)
+					Fx.blast(x, y, el, b * 1.2)
+					Fx.ringC(x, y, col, b * 1.6, 0.5)
+					burst(x, y - 10, col, b * 1.8, 5)
+					sparks(x, y - 10, col, 14, b * 2)
+				end)
+				shake(5, 0.25)
+			elseif c > b then
+				-- 叩きつけ：縦の帯に、上から順に属性の大爆発が連なる
+				local n = math.max(3, math.floor(c / 70))
+				for i = 0, n - 1 do
+					local yy = y - c / 2 + (i + 0.5) * c / n
+					task.delay(i * 0.035, function()
+						Fx.sig(x + math.random(-20, 20), yy, el, 1.3)
+						burst(x, yy, col, b * 0.9, 4)
+					end)
+				end
+				Fx.sheet("ult_" .. low, x, y, math.max(b * 2.4, 320), 0.6)
+				shake(9, 0.35)
+				flashScreen(col, 0.3, 0.3)
+			else
+				-- なぎはらい：横の帯を左から右へ、属性の波が走る
+				local n = math.max(6, math.floor(b / 110))
+				for i = 0, n - 1 do
+					local xx = x - b / 2 + (i + 0.5) * b / n
+					task.delay(i * 0.04, function()
+						Fx.sig(xx, y + math.random(-15, 15), el, 1.1)
+						sparks(xx, y, col, 6, 90)
+					end)
+				end
+				shake(7, 0.5)
+				flashScreen(col, 0.25, 0.4)
+			end
+			Audio.sfx("boom", 0.06)
 		elseif kind == "charge" then
 			showBanner("大技チャージ！", "5秒以内に " .. Panels.fmt(a) .. " ダメージでブレイク", UI.C.red)
 		elseif kind == "break" then
+			if RV.on then
+				shake(8, 0.6)
+				Fx.sheet("secret_burst", x, y - 180, 460, 0.8)
+				Fx.ring(x, y - 160, 240, Color3.fromRGB(106, 208, 255), 4)
+				sparks(x, y - 180, Color3.fromRGB(106, 208, 255), 40, 280)
+			end
 			showBanner("BREAK!!", "8秒間 被ダメージ×2", Color3.fromRGB(106, 208, 255))
 			Audio.sfx("crit")
 			flashScreen(Color3.fromRGB(106, 208, 255), 0.35, 0.3)
@@ -2382,6 +2609,20 @@ local function applyFx(list)
 			Audio.sfx("boom")
 			flashScreen(UI.C.red, 0.45, 0.5)
 			burst(x, y, UI.C.red, 260, 6)
+			if RV.on then
+				-- レイドの全体攻撃：画面じゅうに属性の究極の爆発
+				local el = RV.el()
+				local col = RV.col()
+				shake(14, 1.2)
+				flashScreen(col, 0.7, 0.9)
+				for i = 1, 9 do
+					task.delay(i * 0.07, function()
+						local px, py = math.random(-560, 560), math.random(60, 260)
+						Fx.sheet("ult_" .. string.lower(el), px, py - 40, 300, 0.7)
+						burst(px, py, col, 120, 5)
+					end)
+				end
+			end
 		elseif kind == "revive" then
 			floatText(x, y - 60, "復活！", Color3.fromRGB(140, 255, 130), 15)
 			burst(x, y - 20, UI.C.green, 40)
@@ -2737,10 +2978,18 @@ R.State.OnClientEvent:Connect(function(st)
 		for _, m in st.mo do
 			syncActor("m" .. m.id, "mon", m.x, m.y, { k = m.k, f = m.f, shiny = m.s, bf = m.bf })
 		end
+		local rboss = nil
 		for _, e in st.en do
+			if RV.R.B[e.k] then
+				-- レイドのボス：HPは上の大きなバーで出す
+				rboss = e
+				syncActor("e" .. e.id, "enemy", e.x, e.y, { k = e.k, hp = e.hp, mh = e.mh, f = e.f, ch = e.ch, br = e.br, boss = true })
+				continue
+			end
 			local nm = if e.boss then (Monsters[e.k] and Monsters[e.k].n) else nil
 			syncActor("e" .. e.id, "enemy", e.x, e.y, { k = e.k, hp = e.hp, mh = e.mh, barCol = if e.boss then Color3.fromRGB(255, 60, 60) else UI.C.red, f = e.f, shiny = e.s, name = nm, ch = e.ch, br = e.br, boss = e.boss })
 		end
+		RV.hud(st, rboss)
 		-- 宝箱は人ごと：自分が開けたものだけ開いて、3秒後に消える
 		local myCs = st.me and st.me.cs or ""
 		for i, c in chestImgs do
@@ -2789,9 +3038,17 @@ R.State.OnClientEvent:Connect(function(st)
 				giftImgs[id] = nil
 			end
 		end
-		dunText.Text = (st.dn or "") .. "　" .. (if st.diff == "Hard" then "ハード" else "ノーマル") .. "　次のボスまで " .. (10 - (st.wave - 1) % 10 - 1) .. "WAVE"
-		local wv = "WAVE " .. st.wave .. (if st.wave % 10 == 0 then "  BOSS" else "")
-		waveText.Text = wv .. "　" .. UI.fmtTime(st.t)
+		voteBtn.Visible = st.rd == nil
+		if st.rd then
+			dunText.Text = "レイド　" .. (st.dn or "")
+			waveText.Text = "残り " .. UI.fmtTime(st.rd.tl)
+			waveText.TextColor3 = if st.rd.tl <= 30 then UI.C.red else Color3.new(1, 1, 1)
+		else
+			waveText.TextColor3 = Color3.new(1, 1, 1)
+			dunText.Text = (st.dn or "") .. "　" .. (if st.diff == "Hard" then "ハード" else "ノーマル") .. "　次のボスまで " .. (10 - (st.wave - 1) % 10 - 1) .. "WAVE"
+			local wv = "WAVE " .. st.wave .. (if st.wave % 10 == 0 then "  BOSS" else "")
+			waveText.Text = wv .. "　" .. UI.fmtTime(st.t)
+		end
 		local sv, sn = st.sv or 0, st.sn or 1
 		voteBtn.Text = (if myVote then "■" else "□") .. " WAVEスキップ " .. sv .. "/" .. sn .. (if sv == sn then "  敵×2" else "")
 		voteBtn.BackgroundColor3 = if sv == sn then Color3.fromRGB(150, 110, 20) elseif myVote then Color3.fromRGB(50, 80, 150) else Color3.fromRGB(40, 52, 96)
@@ -2980,7 +3237,7 @@ RunService.RenderStepped:Connect(function(dt)
 		return
 	end
 	-- 4人以上のバトルはカメラを少し引いて、みんなが画面に収まるようにする（6人で1.24倍の広さ）
-	local wantH = if scene == "battle" then VIEW_H * (1 + 0.08 * math.max(0, battleN - 3)) else VIEW_H
+	local wantH = if RV.on then RV.viewH elseif scene == "battle" then VIEW_H * (1 + 0.08 * math.max(0, battleN - 3)) else VIEW_H
 	viewH += (wantH - viewH) * (1 - math.exp(-4 * dt))
 	s = vs.Y / viewH
 	mapScale.Scale = s
@@ -3037,6 +3294,17 @@ RunService.RenderStepped:Connect(function(dt)
 					local ph = a.t * math.pi / 0.3
 					oy = -math.floor(math.abs(math.sin(ph)) * 4 + 0.5)
 					rot = math.sin(ph) * 6 * (if a.flip then -1 else 1)
+				elseif a.raid then
+					-- レイドのボス：ゆっくり息をするように上下。登場（born）から1.6秒で奈落からせり上がる
+					oy = math.floor(math.sin(a.t * 1.6) * 4 + 0.5)
+					if a.born then
+						local q = math.clamp(1 - (os.clock() - a.born) / 1.6, 0, 1)
+						oy += math.floor(420 * q * q)
+						a.img.ImageTransparency = q * 0.8
+						if q <= 0 then
+							a.born = nil
+						end
+					end
 				elseif a.still then
 					oy = 0
 				elseif a.boss then
@@ -3115,7 +3383,7 @@ RunService.RenderStepped:Connect(function(dt)
 		end
 	end
 	-- カメラ
-	local b = BOUNDS[scene] or BOUNDS.town
+	local b = (if RV.on then BOUNDS.raid else BOUNDS[scene]) or BOUNDS.town
 	if me then
 		cam = cam:Lerp(Vector2.new(me.x, me.y - 40), 1 - math.exp(-8 * dt))
 	end
