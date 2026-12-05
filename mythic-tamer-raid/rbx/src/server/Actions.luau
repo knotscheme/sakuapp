@@ -533,11 +533,11 @@ function H.quest(d, k)
 	return { err = "?" }
 end
 
--- ミッドナイトガチャ：n＝1 か 10。useTicket＝チケットで1回
+-- イベントガチャ：n＝1 か 10。useTicket＝チケットで1回。gk＝ガチャの種類（Shop.GACHAS のキー）
 local RT = { Common = 0, Rare = 1, Epic = 2, Legendary = 3, Mythic = 4, Ultra = 5 }
-local function gachaPick(minTier: number?)
+local function gachaPick(GC, minTier: number?)
 	local list, tot = {}, 0
-	for _, x in Shop.GACHA.pool do
+	for _, x in GC.pool do
 		local m = Monsters[x.id]
 		if m and (RT[m.r or "Common"] or 0) >= (minTier or 0) then
 			table.insert(list, x)
@@ -553,12 +553,21 @@ local function gachaPick(minTier: number?)
 	end
 	return list[#list].id
 end
-function H.gacha(d, n, useTicket)
+function H.gacha(d, n, useTicket, gk)
+	-- クライアントからは b＝{ t＝チケットで引く, k＝ガチャの種類 } で来る（むかしは b＝チケットかどうか）
+	if type(useTicket) == "table" then
+		gk = if type(useTicket.k) == "string" then useTicket.k else nil
+		useTicket = useTicket.t == true
+	end
+	local GC = Shop.GACHAS[gk or "xmas"]
+	if not GC then
+		return { err = "このガチャは終わりました" }
+	end
 	n = if n == 10 then 10 else 1
 	if #d.mons + n > d.up.box then
 		return { err = "モンスターBOXがいっぱいです" }
 	end
-	local key = Shop.GACHA.key
+	local key = GC.key
 	d.tickets = d.tickets or {}
 	if useTicket then
 		if n ~= 1 or (d.tickets[key] or 0) < 1 then
@@ -566,7 +575,7 @@ function H.gacha(d, n, useTicket)
 		end
 		d.tickets[key] -= 1
 	else
-		local cost = if n == 10 then Shop.GACHA.cost10 else Shop.GACHA.cost
+		local cost = if n == 10 then GC.cost10 else GC.cost
 		if d.gems < cost then
 			return { err = "ダイヤが足りません", needGems = true }
 		end
@@ -575,11 +584,11 @@ function H.gacha(d, n, useTicket)
 	local ids = {}
 	local best = 0
 	for i = 1, n do
-		ids[i] = gachaPick()
+		ids[i] = gachaPick(GC)
 		best = math.max(best, RT[Monsters[ids[i]].r] or 0)
 	end
-	if n == 10 and best < 4 then
-		ids[10] = gachaPick(4)
+	if n == 10 and best < (GC.min or 4) then
+		ids[10] = gachaPick(GC, GC.min or 4)
 	end
 	local out = {}
 	for _, id in ids do

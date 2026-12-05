@@ -130,4 +130,9 @@ return {
 	xe_elf = { n = "いたずらエルフ", el = "Light", r = "Rare", foe = 1 },
 	krampus = { n = "フロスト・クランプス", el = "Water", boss = 1 },
 	sp_hana = { n = "神豹の姫はなちん", el = "Light", r = "Ultra", sp = "cat", atk = 130, no = 119, xm = 1, sec = 1 },
+	sr_volkaiser = { n = "天焔皇竜ヴォルカイザー", el = "Fire", r = "Ultra", sp = "dragon", atk = 128, no = 120, xm = 1 },
+	sr_alicia = { n = "竜姫アリシア", el = "Light", r = "Ultra", sp = "fairy", atk = 126, no = 121, xm = 1 },
+	sr_draco = { n = "ちびドラゴン・ドラコ", el = "Fire", r = "Mythic", sp = "dragon", atk = 94, no = 122, xm = 1 },
+	sr_wyvern = { n = "竜騎士の相棒ワイバーン", el = "Dark", r = "Mythic", sp = "dragon", atk = 95, no = 123, xm = 1 },
+	sr_golem = { n = "竜のたまご番ゴーレム", el = "Grass", r = "Legendary", sp = "golem", atk = 76, no = 124, xm = 1 },
 }

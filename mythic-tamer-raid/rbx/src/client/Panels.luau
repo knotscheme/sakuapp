@@ -2705,7 +2705,7 @@ function P.gemShop()
 end
 
 -- ガチャのモンスターを押したとき：スキル・技・奥義を窓の上に重ねて出す（シークレットは当てるまで秘密）
-local GWZT = { multi = "近くの敵%d体", volley = "%d連射", single = "単体に大ダメージ", aoe = "着弾地点の周り", line = "直線上を貫く" }
+local GWZT = { multi = "近くの敵%d体", volley = "%d連射", single = "単体に大ダメージ", aoe = "着弾地点の周り", line = "直線上を貫く", field = "まわりの敵まとめて", all = "画面中の敵ぜんぶ" }
 gachaInfo = function(body: Frame, id: string, hid: boolean)
 	local old = body:FindFirstChild("GachaInfo")
 	if old then
@@ -2921,10 +2921,26 @@ gachaInfo = function(body: Frame, id: string, hid: boolean)
 end
 
 -- ミッドナイトガチャ（クリスマス限定）
-function P.gacha()
-	local GC = Shop.GACHA
-	open("gacha", GC.name, 860, 420, function(body)
+local gachaKey = Shop.ORDER[1]
+function P.gacha(gk: string?)
+	gachaKey = gk or gachaKey
+	if not Shop.GACHAS[gachaKey] then
+		gachaKey = Shop.ORDER[1]
+	end
+	open("gacha", "ガチャ", 860, 452, function(body0)
+		local GC = Shop.GACHAS[gachaKey]
 		local d = ctx.prof()
+		-- 上：ガチャの切りかえタブ
+		local tabs = {}
+		for _, k in Shop.ORDER do
+			table.insert(tabs, { k, Shop.GACHAS[k].tab })
+		end
+		UI.tabs(body0, tabs, gachaKey, function(k)
+			gachaKey = k
+			P.refresh()
+		end)
+		local body = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, -32), Position = UDim2.fromOffset(0, 32), Parent = body0 })
+		local BH = BH - 32
 		local lw = BW - 270
 		-- 左：バナー（夜空・雪原・出るモンスター）
 		local ban = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), ClipsDescendants = true, Size = UDim2.fromOffset(lw, BH - 64), Parent = body })
@@ -2932,7 +2948,16 @@ function P.gacha()
 		UI.stroke(ban, Color3.fromRGB(138, 216, 255), 1.5, 0.4)
 		local g = Instance.new("UIGradient")
 		g.Rotation = 90
-		g.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(10, 10, 42)), ColorSequenceKeypoint.new(0.55, Color3.fromRGB(26, 26, 74)), ColorSequenceKeypoint.new(0.74, Color3.fromRGB(42, 58, 106)), ColorSequenceKeypoint.new(0.76, Color3.fromRGB(223, 232, 255)), ColorSequenceKeypoint.new(1, Color3.fromRGB(184, 200, 240)) })
+		if GC.sky then
+			-- 背景の絵がまだないガチャ：空のグラデーション（上から下へ）
+			local ks = {}
+			for i, c in GC.sky do
+				table.insert(ks, ColorSequenceKeypoint.new((i - 1) / (#GC.sky - 1), hex(c)))
+			end
+			g.Color = ColorSequence.new(ks)
+		else
+			g.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(10, 10, 42)), ColorSequenceKeypoint.new(0.55, Color3.fromRGB(26, 26, 74)), ColorSequenceKeypoint.new(0.74, Color3.fromRGB(42, 58, 106)), ColorSequenceKeypoint.new(0.76, Color3.fromRGB(223, 232, 255)), ColorSequenceKeypoint.new(1, Color3.fromRGB(184, 200, 240)) })
+		end
 		g.Parent = ban
 		if GC.bg and GC.bg ~= "" then
 			local bg = Sprite.new(GC.bg)
@@ -2940,38 +2965,48 @@ function P.gacha()
 			bg.ScaleType = Enum.ScaleType.Crop
 			bg.ZIndex = 1
 			bg.Parent = ban
-		else
+		elseif not GC.sky then
 			local moon = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 246, 208), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(50, 50), Position = UDim2.new(0.88, 0, 0.16, 0), Parent = ban })
 			UI.corner(moon, 999)
 		end
-		UI.text({ Text = "クリスマス限定", TextSize = 13, TextColor3 = Color3.fromRGB(255, 106, 106), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(300, 16), Position = UDim2.fromOffset(14, 8), ZIndex = 5, Parent = ban })
+		UI.text({ Text = GC.tag or "", TextSize = 13, TextColor3 = hex(GC.tagCol or "#ff6a6a"), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(300, 16), Position = UDim2.fromOffset(14, 8), ZIndex = 5, Parent = ban })
 		UI.text({ Text = GC.name, TextSize = 28, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(400, 34), Position = UDim2.fromOffset(14, 24), ZIndex = 5, Parent = ban })
 		UI.text({ Text = GC.period, TextSize = 11, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(300, 14), Position = UDim2.fromOffset(14, 58), ZIndex = 5, Parent = ban })
-		local pos = { { 0.46, 0.98 }, { 0.14, 0.97 }, { 0.74, 0.96 }, { 0.32, 0.88 }, { 0.62, 0.88 } }
-		local order = { 1, 4, 5, 2, 3 } -- 真ん中にピックアップ（ウルトラ）
-		for j = #order, 1, -1 do
-			local x = GC.pool[order[j]]
+		for j = #GC.banner, 1, -1 do
+			local bn = GC.banner[j]
+			local x = GC.pool[bn[1]]
 			local _, w = Sprite.content("Mon/" .. x.id)
-			local sz = math.min(210, math.max(60, (w or 64) * (if j == 1 then 1.7 else 1.3)))
+			local sz = math.min(220, math.max(60, (w or 64) * bn[4]))
 			local img = Sprite.new("Mon/" .. x.id)
 			img.Size = UDim2.fromOffset(sz, sz)
 			img.AnchorPoint = Vector2.new(0.5, 1)
-			img.Position = UDim2.fromScale(pos[j][1], pos[j][2])
-			img.ZIndex = 2 + (5 - j)
+			img.Position = UDim2.fromScale(bn[2], bn[3])
+			img.ZIndex = 2 + (#GC.banner - j)
 			img.Parent = ban
 		end
-		local fe = Monsters[GC.pool[1].id]
-		UI.text({ Text = "ピックアップ：" .. (fe and fe.n or "") .. "（ウルトラレア " .. GC.pool[1].p .. "%）", TextSize = 12, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -20, 0, 18), Position = UDim2.new(0, 10, 1, -22), ZIndex = 9, Parent = ban })
+		local pk = {}
+		for _, i in GC.pick do
+			local fe = Monsters[GC.pool[i].id]
+			table.insert(pk, (fe and fe.n or "") .. "（" .. GC.pool[i].p .. "%）")
+		end
+		local pkt = UI.text({ Text = "ピックアップ：" .. table.concat(pk, "・"), TextSize = 12, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -20, 0, 18), Position = UDim2.new(0, 10, 1, -22), ZIndex = 9, Parent = ban })
+		UI.stroke(pkt, Color3.new(0, 0, 0), 2, 0.2)
 		-- 右：出るモンスターと確率
 		local R = UI.frame({ BackgroundColor3 = UI.C.card2, BackgroundTransparency = 0.1, Size = UDim2.fromOffset(260, BH - 64), Position = UDim2.fromOffset(lw + 10, 0), Parent = body })
 		UI.corner(R, 10)
 		UI.text({ Text = "出るモンスター（" .. #GC.pool .. "種）", TextSize = 12, TextColor3 = UI.C.lav, Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 4), Parent = R })
 		local SECC = Color3.fromRGB(255, 224, 102)
 		local sf = UI.scroll(R, UDim2.new(1, 0, 1, -62), UDim2.fromOffset(0, 22))
+		local yy = 0
 		for i, x in GC.pool do
+			if GC.nPick and i == GC.nPick + 1 then
+				UI.text({ Text = "── 既存のモンスター ──", TextSize = 10, TextColor3 = UI.C.lav, Size = UDim2.new(1, -12, 0, 18), Position = UDim2.fromOffset(6, yy), Parent = sf })
+				yy += 20
+			end
 			local m = Monsters[x.id] or { n = x.id, r = "Common", el = "Light" }
 			local hid = m.sec and not d.dex[x.id] -- シークレットは当てるまで ？？？
-			local row = UI.frame({ BackgroundColor3 = SECC, BackgroundTransparency = if m.sec then 0.85 else 1, Size = UDim2.new(1, -12, 0, 44), Position = UDim2.fromOffset(6, (i - 1) * 46), Parent = sf })
+			local row = UI.frame({ BackgroundColor3 = SECC, BackgroundTransparency = if m.sec then 0.85 else 1, Size = UDim2.new(1, -12, 0, 44), Position = UDim2.fromOffset(6, yy), Parent = sf })
+			yy += 46
 			local well = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(42, 42), Parent = row })
 			artSprite("Mon/" .. x.id, 40)(well)
 			if hid then
@@ -2996,7 +3031,7 @@ function P.gacha()
 				gachaInfo(body, x.id, hid)
 			end)
 		end
-		UI.text({ Text = "モンスターを押すと技が見られます\n10回でミシック以上1体確定・★シークレットは超ラッキー！", TextSize = 10, TextColor3 = UI.C.gold, TextWrapped = true, Size = UDim2.new(1, -12, 0, 30), Position = UDim2.new(0, 6, 1, -36), Parent = R })
+		UI.text({ Text = "モンスターを押すと技が見られます\n10回でミシック以上1体確定" .. (if GC.key == "xmas" then "・★シークレットは超ラッキー！" else ""), TextSize = 10, TextColor3 = UI.C.gold, TextWrapped = true, Size = UDim2.new(1, -12, 0, 30), Position = UDim2.new(0, 6, 1, -36), Parent = R })
 		-- 下：引くボタン
 		local tk = (d.tickets and d.tickets[GC.key]) or 0
 		local bw3 = 210
@@ -3014,7 +3049,7 @@ function P.gacha()
 			end, if cost then { price = { "gem", cost } } else nil)
 		end
 		function pull_(n, useT)
-			local res = ctx.act("gacha", n, useT)
+			local res = ctx.act("gacha", n, { t = useT == true, k = gachaKey })
 			if res and res.ok then
 				ctx.close()
 				Hatch.gacha(res.list, function()
@@ -3028,7 +3063,7 @@ function P.gacha()
 		local tb = UI.btn(body, { text = "　　チケットで1回（のこり" .. tk .. "枚）", kind = "green", dis = tk < 1, ts = 13, size = UDim2.fromOffset(bw3, 48), pos = UDim2.new(0, bx, 1, -52) }, function()
 			pull(1, true)
 		end)
-		local ti = Sprite.new("Icon/ticket_xmas")
+		local ti = Sprite.new(GC.ticket or "Icon/ticket_xmas")
 		ti.Size = UDim2.fromOffset(34, 34)
 		ti.AnchorPoint = Vector2.new(0, 0.5)
 		ti.Position = UDim2.new(0, 8, 0.5, 0)

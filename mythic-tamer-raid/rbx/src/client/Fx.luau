@@ -966,7 +966,7 @@ function Fx.storm(el: string?, list, cx: number, cy: number, onHit: ((any) -> ()
 end
 
 -- シークレットの専用技・奥義（描きおこし sec_<名前>_waza / sec_<名前>_ult。無いあいだは属性の絵で代わりに出す）
-local SECFB = { noel = { "hit_light", "ult_light", "Light" }, lilith = { "hit_water", "ult_water", "Water" }, nocturne = { "hit_dark", "ult_dark", "Dark" }, phoenix = { "hit_fire", "ult_fire", "Fire" }, hana = { "hit_light", "ult_light", "Light" } }
+local SECFB = { noel = { "hit_light", "ult_light", "Light" }, lilith = { "hit_water", "ult_water", "Water" }, nocturne = { "hit_dark", "ult_dark", "Dark" }, phoenix = { "hit_fire", "ult_fire", "Fire" }, hana = { "hit_light", "ult_light", "Light" }, volk = { "hit_fire", "ult_fire", "Fire" }, alicia = { "hit_light", "ult_light", "Light" } }
 local function secSh(k: string, waza: boolean): string
 	local n = "sec_" .. k .. (if waza then "_waza" else "_ult")
 	if SHEETS[n] and FXAT[n .. "_0"] then
@@ -980,6 +980,14 @@ function Fx.secWaza(k: string, x: number, y: number)
 	if k == "nocturne" then
 		-- 黒いプレゼントが落ちてきて、ふくらんで大爆発（16コマ）
 		Fx.sheet(secSh(k, true), x, y + 8, 175, 1.1, { g = true })
+	elseif k == "volk" then
+		-- 皇焔ブレス：大きな火の玉→竜の頭の炎→大爆発
+		Fx.sheet(secSh(k, true), x, y, 170, 0.62)
+		Fx.parts(x, y - 20, "Fire", 10, 70, 40)
+	elseif k == "alicia" then
+		-- ホーリードラゴンランス：光の竜の槍が刺さって十字に光る
+		Fx.sheet(secSh(k, true), x, y - 10, 150, 0.5)
+		Fx.parts(x, y - 20, "Light", 8, 60, 30)
 	elseif k == "lilith" then
 		-- 足もとから氷の柱が立ち、光って砕ける
 		Fx.sheet(secSh(k, true), x, y + 6, 140, 0.8, { g = true })
@@ -1002,16 +1010,16 @@ function Fx.field(k: string, x: number, y: number, r: number, el: string?)
 	end
 end
 -- ピンクのヒョウの神（はなちんの奥義）：画面の端から端へ駆けぬける。dir＝1 で右へ、-1 で左へ。残像を3つ引く
-function Fx.god(cx: number, y: number, dir: number, dur: number, k: number?)
+function Fx.god(cx: number, y: number, dir: number, dur: number, k: number?, spr: string?, sw: number?, sh: number?, el: string?)
 	if not layer then
 		return
 	end
 	k = k or 1
-	local w, h = 520 * k, 239 * k
+	local w, h = (sw or 520) * k, (sh or 239) * k
 	local x0, x1 = cx - dir * 640, cx + dir * 640
 	local imgs = {}
 	for i = 3, 0, -1 do
-		local l = Sprite.new("Fx/hana_god", dir < 0)
+		local l = Sprite.new(spr or "Fx/hana_god", dir < 0)
 		l.AnchorPoint = Vector2.new(0.5, 0.5)
 		l.Size = UDim2.fromOffset(w, h)
 		l.ZIndex = 6100 - i
@@ -1040,7 +1048,39 @@ function Fx.god(cx: number, y: number, dir: number, dur: number, k: number?)
 	for i = 0, 7 do
 		task.delay(dur * i / 8, function()
 			local p = i / 8
-			Fx.parts(x0 + (x1 - x0) * p, y, "Light", 4, 70, 40)
+			Fx.parts(x0 + (x1 - x0) * p, y, el or "Light", 4, 70, 40)
+		end)
+	end
+end
+-- 皇帝流星（ヴォルカイザーの奥義）：左上の空から (tx,ty) へ燃える隕石が落ちてくる。落ちたら onLand
+function Fx.meteor(tx: number, ty: number, dur: number, k: number, onLand: (() -> ())?)
+	if not layer then
+		return
+	end
+	local w, h = 206 * k, 144 * k
+	local x0, y0 = tx - 420, ty - 520
+	local l = Sprite.new("Fx/volk_meteor")
+	l.AnchorPoint = Vector2.new(0.78, 0.72) -- 岩のところが着地点に来るように
+	l.Size = UDim2.fromOffset(w, h)
+	l.ZIndex = 6050
+	l.Parent = layer
+	local landed = false
+	run(dur, l, function(t)
+		local p = math.clamp(t / dur, 0, 1)
+		local e = p * p
+		l.Position = UDim2.fromOffset(x0 + (tx - x0) * e, y0 + (ty - y0) * e)
+		if p >= 1 and not landed then
+			landed = true
+			l.Visible = false
+			if onLand then
+				onLand()
+			end
+		end
+	end)
+	for i = 0, 5 do
+		task.delay(dur * i / 6, function()
+			local p = (i / 6) ^ 2
+			Fx.parts(x0 + (tx - x0) * p, y0 + (ty - y0) * p, "Fire", 3, 60, 30)
 		end)
 	end
 end
@@ -1137,6 +1177,89 @@ function Fx.secUlt(k: string, list, cx: number, cy: number, mx: number, my: numb
 		end)
 		-- 画面いっぱいの花びら
 		for i = 0, 70 do
+			task.delay(i * 0.04, function()
+				Fx.parts(cx - 400 + math.random() * 800, cy - 220 + math.random() * 400, "Light", 2, 90, 60)
+			end)
+		end
+	elseif k == "volk" then
+		-- 天焔・皇帝流星：赤い魔法陣が開き、空から隕石が敵ひとりずつに降りそそぐ（着弾ごとに爆発）。
+		-- 最後に真ん中へ巨大な隕石が落ちて、きのこ雲→炎の柱の大爆発。画面が大きくゆれる
+		local hitDone = {}
+		Fx.sheet(secSh(k, false), cx, cy + UG, US + 20, 1.9, { g = true, dl = 1.25, at = 0.3, cb = function()
+			if Fx.onShake then
+				Fx.onShake(16, 0.6)
+			end
+			for i, en in list do
+				if not hitDone[en] then
+					hitDone[en] = true
+					task.delay((i - 1) * 0.02, function()
+						Fx.sheet(secSh(k, true), en.x, en.y, 170, 0.55)
+						if onHit then
+							onHit(en)
+						end
+					end)
+				end
+			end
+		end })
+		for i = 1, math.min(#list, 8) do
+			local en = list[i]
+			task.delay(0.1 + (i - 1) * 0.12, function()
+				Fx.meteor(en.x, en.y - 10, 0.42, 0.8, function()
+					hitDone[en] = true
+					Fx.sheet(secSh(k, true), en.x, en.y, 180, 0.55)
+					Fx.parts(en.x, en.y - 20, "Fire", 10, 90, 50)
+					if Fx.onShake then
+						Fx.onShake(5, 0.15)
+					end
+					if onHit then
+						onHit(en)
+					end
+				end)
+			end)
+		end
+		-- 狙いのない隕石も何発か（にぎやかに）
+		for i = 0, 4 do
+			task.delay(0.05 + i * 0.2, function()
+				local tx, ty = cx - 340 + math.random() * 680, cy - 60 + math.random() * 200
+				Fx.meteor(tx, ty, 0.45, 0.55, function()
+					Fx.sheet("hit_fire", tx, ty, 120, 0.4)
+				end)
+			end)
+		end
+		task.delay(1.0, function()
+			Fx.meteor(cx, cy + 40, 0.5, 1.6, nil)
+		end)
+		Fx.sheet(secSh(k, false), cx - 330, cy + UG - 20, US * 0.75, 1.7, { g = true, dl = 1.45 })
+		Fx.sheet(secSh(k, false), cx + 330, cy + UG - 20, US * 0.75, 1.7, { g = true, dl = 1.6 })
+		for i = 0, 50 do
+			task.delay(i * 0.05, function()
+				Fx.parts(cx - 400 + math.random() * 800, cy - 220 + math.random() * 400, "Fire", 2, 90, 60)
+			end)
+		end
+	elseif k == "alicia" then
+		-- 竜姫転身・セイクリッドブレス：金の魔法陣→光の柱→光の竜が立ちのぼってブレス→大爆発。
+		-- そのあいだ光の竜が画面を3回横切り、敵ごとに光の槍が刺さる。味方は回復の光
+		local passes = { { 1, -120, 0.0 }, { -1, 60, 0.45 }, { 1, 170, 0.9 } }
+		for pi, ps in passes do
+			task.delay(ps[3], function()
+				Fx.god(cx, cy + ps[2], ps[1], 0.7, if pi == #passes then 1.2 else 0.95, "Fx/alicia_dragon", 470, 252, "Light")
+				if Fx.onShake then
+					Fx.onShake(4, 0.2)
+				end
+			end)
+		end
+		Fx.sheet(secSh(k, false), cx, cy + UG, US + 30, 1.8, { g = true, dl = 0.6, at = 0.5, cb = function()
+			if Fx.onShake then
+				Fx.onShake(14, 0.5)
+			end
+			each(0.03)
+		end })
+		Fx.sheet(secSh(k, false), cx - 320, cy + UG - 20, US * 0.7, 1.6, { g = true, dl = 0.8 })
+		Fx.sheet(secSh(k, false), cx + 320, cy + UG - 20, US * 0.7, 1.6, { g = true, dl = 0.95 })
+		for _, a in allies or {} do
+			Fx.sheet("buff", a.x, a.y + 6, 110, 0.76, { g = true, dl = 1.4 })
+		end
+		for i = 0, 60 do
 			task.delay(i * 0.04, function()
 				Fx.parts(cx - 400 + math.random() * 800, cy - 220 + math.random() * 400, "Light", 2, 90, 60)
 			end)
