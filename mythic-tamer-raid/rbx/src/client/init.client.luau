@@ -35,7 +35,7 @@ UI.onClick = function()
 end
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local R = {}
-for _, n in { "Profile", "State", "Result", "Rooms", "Notice", "Move", "Focus", "Spell", "Item", "Switch", "ReturnTown", "Act", "Room", "Vote", "Dash", "Rank", "Afk", "Err", "TryFx" } do
+for _, n in { "Profile", "State", "Result", "Rooms", "Notice", "Move", "Focus", "Spell", "Item", "Switch", "ReturnTown", "Act", "Room", "Vote", "Dash", "Rank", "Afk", "Err", "TryFx", "Admin", "Rain" } do
 	R[n] = Remotes:WaitForChild(n)
 end
 -- エラーはサーバーへ（同じものは1回だけ）
@@ -2136,6 +2136,125 @@ do
 		task.delay(120, function()
 			sent = false
 		end)
+	end)
+end
+
+--------------------------------------------------------------------------------
+-- 管理者イベント：ダイヤ・金貨の雨。落ちてきたものに近づくと拾える（判定はサーバー）
+do
+	local RN = { gem = "ダイヤの雨", coin = "金貨の雨", both = "ダイヤと金貨の雨" }
+	local drops: { [number]: { img: ImageLabel, x: number, y: number, t0: number } } = {}
+	local endT, rk, got, capped = 0, nil, 0, false
+	local bar = UI.frame({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 52), Size = UDim2.fromOffset(300, 34), BackgroundColor3 = Color3.fromRGB(20, 14, 40), BackgroundTransparency = 0.15, Visible = false, Parent = townHud })
+	UI.corner(bar, 10)
+	UI.stroke(bar, UI.C.gold, 2, 0.2)
+	local barT = UI.text({ Text = "", TextSize = 14, TextColor3 = UI.C.gold, Size = UDim2.fromScale(1, 1), Parent = bar })
+	local function clearDrops()
+		for id, d in drops do
+			d.img:Destroy()
+			drops[id] = nil
+		end
+	end
+	local function addDrop(id: number, x: number, y: number, k: string, fall: boolean)
+		if drops[id] then
+			return
+		end
+		local im = Sprite.new(if k == "gem" then "Icon/gem" else "Icon/coin")
+		im.AnchorPoint = Vector2.new(0.5, 1)
+		im.Size = UDim2.fromOffset(26, 26)
+		im.ZIndex = 3
+		im.Position = UDim2.fromOffset(x, if fall then y - 240 else y)
+		im.Parent = auraLayer
+		drops[id] = { img = im, x = x, y = y, t0 = os.clock() + (if fall then 0.55 else 0) }
+		if fall then
+			game:GetService("TweenService"):Create(im, TweenInfo.new(0.55, Enum.EasingStyle.Bounce, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(x, y) }):Play()
+		end
+	end
+	R.Rain.OnClientEvent:Connect(function(cmd, a, b, c, d)
+		if cmd == "start" or cmd == "sync" then
+			rk = a.k
+			endT = os.clock() + (a.left or 0)
+			if cmd == "start" then
+				got, capped = 0, false
+				if scene == "town" then
+					showBanner(RN[rk] or "イベント", "街に落ちてくるものに近づいて拾おう！", UI.C.gold)
+					Audio.sfx("fanfare", 0.4)
+				end
+			end
+			for _, dr in a.drops or {} do
+				addDrop(dr[1], dr[2], dr[3], dr[4], false)
+			end
+		elseif cmd == "drop" then
+			if scene ~= "town" then
+				return
+			end
+			for _, dr in a do
+				addDrop(dr[1], dr[2], dr[3], dr[4], true)
+			end
+		elseif cmd == "take" then
+			local dr = drops[a]
+			drops[a] = nil
+			if dr then
+				local im = dr.img
+				UI.tween(im, 0.25, { Position = UDim2.fromOffset(dr.x, dr.y - 30), ImageTransparency = 1 })
+				task.delay(0.3, function()
+					im:Destroy()
+				end)
+				if b == myId then
+					got += 1
+					floatText(dr.x, dr.y - 30, if c == "gem" then "ダイヤ +" .. tostring(d) else "コイン +" .. tostring(d), if c == "gem" then UI.C.gem else UI.C.gold, 15, 34)
+					Audio.sfx("coin", 0.35)
+				end
+			end
+		elseif cmd == "cap" then
+			capped = true
+			toast("この雨で拾えるぶんは全部拾ったよ！")
+		elseif cmd == "end" then
+			rk = nil
+			clearDrops()
+		end
+	end)
+	-- 街にもどったら、いまの様子をもらう。街を出たら消す
+	local lastScene = ""
+	RunService.Heartbeat:Connect(function()
+		if scene ~= lastScene then
+			lastScene = scene
+			clearDrops()
+			if scene == "town" then
+				R.Rain:FireServer("sync")
+			end
+		end
+		local now = os.clock()
+		for id, dr in drops do
+			if now > dr.t0 then
+				dr.img.Position = UDim2.fromOffset(dr.x, dr.y - 3 - math.sin(now * 4 + id) * 3)
+			end
+		end
+		local left = endT - now
+		bar.Visible = rk ~= nil and left > 0 and scene == "town"
+		if bar.Visible then
+			barT.Text = string.format("%s　のこり %d:%02d　%s", RN[rk] or "", math.floor(left / 60), math.floor(left % 60), if capped then "（上限まで拾った）" else "")
+		end
+	end)
+	-- 管理者ボタン（サーバーが管理者だと教えてくれたときだけ出す。押してもサーバーでもう一度確かめる）
+	R.Admin.OnClientEvent:Connect(function(cmd)
+		if cmd ~= "ok" then
+			return
+		end
+		local ab = UI.btn(townHud, { text = "管理", kind = "sub", ts = 12, size = UDim2.fromOffset(64, 40), pos = UDim2.new(0, 10, 1, -150) }, function()
+			local _, body, bw = openModal("管理者イベント（全サーバー）", 420, 200)
+			UI.text({ Text = "押すと、いま動いている全サーバーの街で同時に始まります。", TextSize = 12, TextColor3 = UI.C.mute, TextWrapped = true, Size = UDim2.new(1, 0, 0, 30), Parent = body })
+			local defs = { { "gem", "ダイヤの雨 1分", 60, "gold" }, { "coin", "金貨の雨 1分", 60, "green" }, { "both", "両方 2分", 120, "sub" } }
+			local w = math.floor((bw - 16) / 3)
+			for i, dd in defs do
+				UI.btn(body, { text = dd[2], kind = dd[4], ts = 13, size = UDim2.fromOffset(w, 56), pos = UDim2.fromOffset((i - 1) * (w + 8), 44) }, function()
+					R.Admin:FireServer("rain", dd[1], dd[3])
+					closeModal()
+					toast(dd[2] .. " を始めます")
+				end)
+			end
+		end)
+		ab.Name = "AdminBtn"
 	end)
 end
 

@@ -45,6 +45,8 @@ local R = {
 	Dash = ev("Dash"), -- ダッシュボタン（押している true／離した false）
 	Err = ev("Err"), -- クライアントのエラー（調べるために DataStore に残す）
 	TryFx = ev("TryFx"), -- 訓練場で試した技の演出（ほかの人にも見せる。見た目だけ）
+	Admin = ev("Admin"), -- 管理者の操作（イベント開始など）。サーバーで管理者か確かめる
+	Rain = ev("Rain"), -- →クライアント：ダイヤ・金貨の雨（開始・落ちた・拾った・終わり）／←クライアント：いまの様子をください
 	Afk = ev("Afk"), -- 放置が20分近くなった：保存して同じゲームに入り直す（Roblox の放置切断をさける）
 	Act = fn("Act"), -- 街でのやること（ショップ・着せかえ・融合・孵化など）
 	Room = fn("Room"), -- ルーム（作る・入る・準備・出撃・抜ける）
@@ -836,6 +838,195 @@ RunService.Heartbeat:Connect(function(dt)
 		if m == "town" then
 			R.State:FireClient(plr, { scene = "town", pl = list })
 		end
+	end
+end)
+
+--------------------------------------------------------------------------------
+-- 管理者イベント：ダイヤ・金貨の雨（街に降って、歩いて拾う）
+-- 管理者（ゲームの持ち主）がボタンを押す → MessagingService で全サーバーに同時に始まる
+local MessagingService = game:GetService("MessagingService")
+local TOPIC = "mtr_admin"
+local function isAdmin(plr: Player): boolean
+	if RunService:IsStudio() then
+		return true
+	end
+	if game.CreatorType == Enum.CreatorType.User then
+		return plr.UserId == game.CreatorId
+	end
+	local ok, rk = pcall(function()
+		return plr:GetRankInGroup(game.CreatorId)
+	end)
+	return ok and rk >= 255
+end
+local RAIN = {
+	gem = { n = "ダイヤの雨", cap = 40 }, -- cap＝1回の雨でひとりが拾える数
+	coin = { n = "金貨の雨", cap = 60 },
+	both = { n = "ダイヤと金貨の雨", cap = 70 },
+}
+local rain = nil -- { k, endT, drops = { [id] = { x, y, k, v } }, got = { [Player] = 数 }, nextId, acc }
+local rainDirty: { [Player]: boolean } = {}
+local function townPlayers()
+	local l = {}
+	for q, m in mode do
+		if m == "town" then
+			table.insert(l, q)
+		end
+	end
+	return l
+end
+local function rainFire(...)
+	for _, q in townPlayers() do
+		R.Rain:FireClient(q, ...)
+	end
+end
+local function rainSync(q: Player)
+	if not rain then
+		return
+	end
+	local l = {}
+	for id, d in rain.drops do
+		table.insert(l, { id, d[1], d[2], d[3] })
+	end
+	R.Rain:FireClient(q, "sync", { k = rain.k, left = math.max(0, rain.endT - os.clock()), drops = l })
+end
+local function rainStart(k: string, dur: number)
+	if not RAIN[k] then
+		return
+	end
+	dur = math.clamp(dur, 10, 600)
+	if rain then
+		rain.k = k
+		rain.endT = os.clock() + dur
+	else
+		rain = { k = k, endT = os.clock() + dur, drops = {}, got = {}, nextId = 0, acc = 0 }
+	end
+	rainFire("start", { k = k, left = dur })
+	print("[MTR] イベント開始", k, dur)
+end
+pcall(function()
+	MessagingService:SubscribeAsync(TOPIC, function(msg)
+		local d = msg.Data
+		if type(d) == "table" and d.cmd == "rain" then
+			rainStart(tostring(d.k), tonumber(d.dur) or 60)
+		end
+	end)
+end)
+R.Admin.OnServerEvent:Connect(function(plr, cmd, k, dur)
+	if not isAdmin(plr) then
+		return
+	end
+	if cmd == "rain" and RAIN[k] and typeof(dur) == "number" then
+		local ok = pcall(function()
+			MessagingService:PublishAsync(TOPIC, { cmd = "rain", k = k, dur = dur })
+		end)
+		if not ok then
+			rainStart(k, dur) -- 送れなかったときは、せめてこのサーバーだけ
+		end
+	end
+end)
+R.Rain.OnServerEvent:Connect(function(plr, cmd)
+	if cmd == "sync" and mode[plr] == "town" then
+		rainSync(plr)
+	end
+end)
+-- 管理者には管理者ボタンを出してもらう
+Players.PlayerAdded:Connect(function(plr)
+	task.delay(3, function()
+		if plr.Parent and isAdmin(plr) then
+			R.Admin:FireClient(plr, "ok")
+		end
+	end)
+end)
+Players.PlayerRemoving:Connect(function(plr)
+	rainDirty[plr] = nil
+	if rain then
+		rain.got[plr] = nil
+	end
+end)
+local function rainSpot(): Vector2?
+	for _ = 1, 12 do
+		local q = Vector2.new(rng:NextNumber(60, 1240), rng:NextNumber(250, 650))
+		if walkable(q) then
+			return q
+		end
+	end
+	return nil
+end
+local pushAcc = 0
+RunService.Heartbeat:Connect(function(dt)
+	if not rain then
+		return
+	end
+	local now = os.clock()
+	local live = now < rain.endT
+	-- 落とす：0.25秒ごとに2こ（落ちているのは120こまで）
+	rain.acc += dt
+	if live and rain.acc >= 0.25 then
+		rain.acc = 0
+		local n = 0
+		for _ in rain.drops do
+			n += 1
+		end
+		local add = {}
+		for _ = 1, 2 do
+			if n >= 120 then
+				break
+			end
+			local q = rainSpot()
+			if q then
+				local kk = if rain.k == "both" then (if rng:NextNumber() < 0.4 then "gem" else "coin") else rain.k
+				local v = if kk == "gem" then (if rng:NextNumber() < 0.1 then 5 else 1) else rng:NextInteger(3, 15) * 100
+				rain.nextId += 1
+				rain.drops[rain.nextId] = { math.floor(q.X), math.floor(q.Y), kk, v }
+				table.insert(add, { rain.nextId, math.floor(q.X), math.floor(q.Y), kk })
+				n += 1
+			end
+		end
+		if #add > 0 then
+			rainFire("drop", add)
+		end
+	end
+	-- 拾う：街にいる人の足もと（32px 以内）
+	for _, q in townPlayers() do
+		local p = townPos[q]
+		local d = PD.profiles[q]
+		if p and d and (rain.got[q] or 0) < RAIN[rain.k].cap then
+			for id, dr in rain.drops do
+				if math.abs(dr[1] - p.X) < 32 and math.abs(dr[2] - p.Y) < 32 then
+					rain.drops[id] = nil
+					rain.got[q] = (rain.got[q] or 0) + 1
+					if dr[3] == "gem" then
+						d.gems += dr[4]
+					else
+						d.coins += dr[4]
+					end
+					rainDirty[q] = true
+					rainFire("take", id, q.UserId, dr[3], dr[4])
+					if rain.got[q] >= RAIN[rain.k].cap then
+						R.Rain:FireClient(q, "cap")
+						break
+					end
+				end
+			end
+		end
+	end
+	-- 拾ったぶんのダイヤ・コインの表示は1秒にいっぺん送る
+	pushAcc += dt
+	if pushAcc >= 1 then
+		pushAcc = 0
+		for q in rainDirty do
+			push(q)
+		end
+		table.clear(rainDirty)
+	end
+	-- 終わり：雨がやんで8秒たったら残りは消える
+	if not live and now > rain.endT + 8 then
+		for q in rainDirty do
+			push(q)
+		end
+		table.clear(rainDirty)
+		rain = nil
+		rainFire("end")
 	end
 end)
 
