@@ -33,9 +33,20 @@ UI.onClick = function()
 end
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local R = {}
-for _, n in { "Profile", "State", "Result", "Rooms", "Notice", "Move", "Focus", "Spell", "Item", "Switch", "ReturnTown", "Act", "Room", "Vote", "Dash", "Rank", "Afk" } do
+for _, n in { "Profile", "State", "Result", "Rooms", "Notice", "Move", "Focus", "Spell", "Item", "Switch", "ReturnTown", "Act", "Room", "Vote", "Dash", "Rank", "Afk", "Err" } do
 	R[n] = Remotes:WaitForChild(n)
 end
+-- エラーはサーバーへ（同じものは1回だけ）
+local errSent = {}
+local function reportErr(msg, tr)
+	msg = tostring(msg)
+	if not errSent[msg] then
+		errSent[msg] = true
+		warn(msg)
+		R.Err:FireServer(msg, tr or "")
+	end
+end
+game:GetService("ScriptContext").Error:Connect(reportErr)
 
 local player = Players.LocalPlayer
 local myId = player.UserId
@@ -2444,10 +2455,11 @@ do
 		end)
 		return l
 	end
-	local function dmgAt(a, v, delay, el)
+	local function dmgAt(a, v, delay, el, big)
 		task.delay(delay, function()
 			if a.root.Parent then
-				applyFx({ { "dmg", a.x, a.y, math.max(1, math.floor(v * (0.9 + math.random() * 0.2) + 0.5)), 2, el } })
+				-- ダミーは属性なし（「効果ばつぐん」は出さない）。奥義だけ大きい数字
+				applyFx({ { "dmg", a.x, a.y, math.max(1, math.floor(v * (0.9 + math.random() * 0.2) + 0.5)), if big then 2 else 0, nil } })
 			end
 		end)
 	end
@@ -2544,7 +2556,7 @@ do
 			local d0 = math.max(0, (Fx.cutInUntil or 0) - os.clock())
 			nextT = os.clock() + d0 + 2.5
 			for i, t in ds do
-				dmgAt(t, atk * (O.m or 5), d0 + 0.5 + i * 0.12, el)
+				dmgAt(t, atk * (O.m or 5), d0 + 0.5 + i * 0.12, el, true)
 			end
 			task.delay(d0 + 0.6, function()
 				if O.heal then
@@ -2988,101 +3000,119 @@ RunService.RenderStepped:Connect(function(dt)
 		end
 	end
 	for _, a in actors do
-		local dx, dy = a.tx - a.x, a.ty - a.y
-		if math.abs(dx) > 200 or math.abs(dy) > 200 then
-			a.x, a.y = a.tx, a.ty
-		else
-			local kk = if a.owner then 1 - math.exp(-4 * dt) else k
-			a.x += dx * kk
-			a.y += dy * kk
-		end
-		local mv = math.abs(dx) + math.abs(dy)
-		a.moving = if mv > 1.5 then math.min(1, a.moving + dt * 6) else math.max(0, a.moving - dt * 6)
-		if a.owner then
-			-- 街のペット：止まっていても歩いていても主人の方を向く
-			local o = actors[a.owner]
-			if o and math.abs(o.x - a.x) > 3 then
-				setFlip(a, o.x < a.x)
-			end
-		elseif a.kind == "player" and math.abs(dx) > 1.5 then
-			setFlip(a, dx < 0)
-		end
-		-- 動き（試作の stepActor と同じ）：主人公は手足を振るこま、モンスターは弾んで少し傾く
-		a.t += dt
-		stepAura(a, dt)
-		if a.kind == "player" then
-			local ps = if a.moving > 0.3 then Sprite.WALK[math.floor(a.t / 0.05) % 8 + 1] elseif math.floor(a.t / 0.35) % 2 == 1 then "i1" else "i0"
-			if ps ~= a.pose then
-				a.pose = ps
-				Sprite.applyAvatar(a.img, a.opts.av, a.flip, ps)
-			end
-			a.img.Position = UDim2.new()
-		else
-			local oy, rot = 0, 0
-			if a.moving > 0.3 then
-				local ph = a.t * math.pi / 0.3
-				oy = -math.floor(math.abs(math.sin(ph)) * 4 + 0.5)
-				rot = math.sin(ph) * 6 * (if a.flip then -1 else 1)
-			elseif a.still then
-				oy = 0
-			elseif a.boss then
-				oy = math.floor(math.sin(a.t * 2) * 2 + 0.5)
+		-- 1体でエラーが出ても、ほかの動き・演出（Fx.update）は止めない
+		local ok, er = pcall(function()
+			local dx, dy = a.tx - a.x, a.ty - a.y
+			if math.abs(dx) > 200 or math.abs(dy) > 200 then
+				a.x, a.y = a.tx, a.ty
 			else
-				oy = if math.floor(a.t / 0.4) % 2 == 1 then -1 else 0
+				local kk = if a.owner then 1 - math.exp(-4 * dt) else k
+				a.x += dx * kk
+				a.y += dy * kk
 			end
-			local ox = 0
-			local k = a.kick
-			if k then
-				k.t += dt
-				local p = math.min(1, k.t / k.dur)
-				if k.kind == "lunge" then
-					-- ためて（うしろへ3）→ 前へ9 → もどる
-					local m = Fx.kf(p, { { 0, 0 }, { 0.3, -3 }, { 0.55, 9 }, { 1, 0 } })
-					ox, oy = ox + math.floor(k.dx * m + 0.5), oy + math.floor(k.dy * m * 0.6 + 0.5)
+			local mv = math.abs(dx) + math.abs(dy)
+			a.moving = if mv > 1.5 then math.min(1, a.moving + dt * 6) else math.max(0, a.moving - dt * 6)
+			if a.owner then
+				-- 街のペット：止まっていても歩いていても主人の方を向く
+				local o = actors[a.owner]
+				if o and math.abs(o.x - a.x) > 3 then
+					setFlip(a, o.x < a.x)
+				end
+			elseif a.kind == "player" and math.abs(dx) > 1.5 then
+				setFlip(a, dx < 0)
+			end
+			-- 動き（試作の stepActor と同じ）：主人公は手足を振るこま、モンスターは弾んで少し傾く
+			a.t += dt
+			stepAura(a, dt)
+			if a.kind == "player" then
+				local ps = if a.moving > 0.3 then Sprite.WALK[math.floor(a.t / 0.05) % 8 + 1] elseif math.floor(a.t / 0.35) % 2 == 1 then "i1" else "i0"
+				if ps ~= a.pose then
+					a.pose = ps
+					Sprite.applyAvatar(a.img, a.opts.av, a.flip, ps)
+				end
+				a.img.Position = UDim2.new()
+			else
+				local oy, rot = 0, 0
+				if a.moving > 0.3 then
+					local ph = a.t * math.pi / 0.3
+					oy = -math.floor(math.abs(math.sin(ph)) * 4 + 0.5)
+					rot = math.sin(ph) * 6 * (if a.flip then -1 else 1)
+				elseif a.still then
+					oy = 0
+				elseif a.boss then
+					oy = math.floor(math.sin(a.t * 2) * 2 + 0.5)
 				else
-					-- 押されて（5）ぶるっとふるえてもどる。赤く光る
-					local m = Fx.kf(p, { { 0, 0 }, { 0.2, 5 }, { 1, 0 } }) + (if p < 0.6 then (math.floor(k.t * 40) % 2) * 1.5 else 0)
-					ox, oy = ox + math.floor(k.dx * m + 0.5), oy + math.floor(k.dy * m * 0.5 + 0.5)
-					local r = Fx.kf(p, { { 0, 0.45 }, { 0.5, 0.2 }, { 1, 0 } })
-					a.img.ImageColor3 = Color3.new(1, 1 - r, 1 - r)
+					oy = if math.floor(a.t / 0.4) % 2 == 1 then -1 else 0
 				end
-				if p >= 1 then
-					a.kick = nil
-					a.img.ImageColor3 = Color3.new(1, 1, 1)
+				local ox = 0
+				local k = a.kick
+				if k then
+					k.t += dt
+					local p = math.min(1, k.t / k.dur)
+					if k.kind == "lunge" then
+						-- ためて（うしろへ3）→ 前へ9 → もどる
+						local m = Fx.kf(p, { { 0, 0 }, { 0.3, -3 }, { 0.55, 9 }, { 1, 0 } })
+						ox, oy = ox + math.floor(k.dx * m + 0.5), oy + math.floor(k.dy * m * 0.6 + 0.5)
+					else
+						-- 押されて（5）ぶるっとふるえてもどる。赤く光る
+						local m = Fx.kf(p, { { 0, 0 }, { 0.2, 5 }, { 1, 0 } }) + (if p < 0.6 then (math.floor(k.t * 40) % 2) * 1.5 else 0)
+						ox, oy = ox + math.floor(k.dx * m + 0.5), oy + math.floor(k.dy * m * 0.5 + 0.5)
+						local r = Fx.kf(p, { { 0, 0.45 }, { 0.5, 0.2 }, { 1, 0 } })
+						a.img.ImageColor3 = Color3.new(1, 1 - r, 1 - r)
+					end
+					if p >= 1 then
+						a.kick = nil
+						a.img.ImageColor3 = Color3.new(1, 1, 1)
+					end
 				end
+				a.img.Position = UDim2.fromOffset(ox, oy)
+				a.img.Rotation = rot
 			end
-			a.img.Position = UDim2.fromOffset(ox, oy)
-			a.img.Rotation = rot
+			a.root.Position = UDim2.fromOffset(a.x, a.y)
+			a.root.ZIndex = 2000 + math.floor(a.y)
+		end)
+		if not ok then
+			a.kick = nil
+			reportErr("actor " .. tostring(a.key) .. ": " .. tostring(er))
 		end
-		a.root.Position = UDim2.fromOffset(a.x, a.y)
-		a.root.ZIndex = 2000 + math.floor(a.y)
 	end
 	-- 弾（サーバーと同じ時間で飛んで、当たったら属性ごとの演出）
 	for i = #projectiles, 1, -1 do
 		local pr = projectiles[i]
-		local tgt = actors["e" .. pr.eid]
-		pr.t += dt
-		if tgt then
-			pr.tx, pr.ty = tgt.x, tgt.y - tgt.dh * 0.45
-		end
-		local p = math.min(1, pr.t / pr.T)
-		local x, y = pr.step(p, pr.sx, pr.sy, pr.tx, pr.ty, dt)
-		if p >= 1 then
+		-- 弾でエラーが出たら、その弾は消す（毎フレーム同じエラーで演出が止まるのを防ぐ）
+		local ok, er = pcall(function()
+			local tgt = actors["e" .. pr.eid]
+			pr.t += dt
 			if tgt then
-				Fx.hit(pr.tx, pr.ty, pr.el, pr.big, math.deg(math.atan2(pr.ty - pr.sy, pr.tx - pr.sx)))
-				kick(tgt, "hit", pr.tx - pr.sx, pr.ty - pr.sy)
-				if pr.sec then
-					Fx.secWaza(pr.sec, tgt.x, tgt.y)
-					shake(3, 0.14)
-				elseif pr.big then
-					Fx.sig(tgt.x, tgt.y, pr.el)
-					shake(2, 0.12)
-				end
+				pr.tx, pr.ty = tgt.x, tgt.y - tgt.dh * 0.45
 			end
-			pr.p:Destroy()
+			local p = math.min(1, pr.t / pr.T)
+			local x, y = pr.step(p, pr.sx, pr.sy, pr.tx, pr.ty, dt)
+			if p >= 1 then
+				if tgt then
+					Fx.hit(pr.tx, pr.ty, pr.el, pr.big, math.deg(math.atan2(pr.ty - pr.sy, pr.tx - pr.sx)))
+					kick(tgt, "hit", pr.tx - pr.sx, pr.ty - pr.sy)
+					if pr.sec then
+						Fx.secWaza(pr.sec, tgt.x, tgt.y)
+						shake(3, 0.14)
+					elseif pr.big then
+						Fx.sig(tgt.x, tgt.y, pr.el)
+						shake(2, 0.12)
+					end
+				end
+				pr.done = true
+			end
+			local _ = x + y
+		end)
+		if not ok then
+			reportErr("shot " .. tostring(pr.eid) .. ": " .. tostring(er))
+		end
+		if pr.done or not ok then
+			pcall(function()
+				pr.p:Destroy()
+			end)
 			table.remove(projectiles, i)
 		end
-		local _ = x + y
 	end
 	-- カメラ
 	local b = BOUNDS[scene] or BOUNDS.town

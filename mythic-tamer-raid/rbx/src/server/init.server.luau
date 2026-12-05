@@ -42,6 +42,7 @@ local R = {
 	ReturnTown = ev("ReturnTown"), -- バトルから街へ（"room" ならルームに残る）
 	Vote = ev("Vote"), -- WAVEスキップのチェック（true/false）
 	Dash = ev("Dash"), -- ダッシュボタン（押している true／離した false）
+	Err = ev("Err"), -- クライアントのエラー（調べるために DataStore に残す）
 	Afk = ev("Afk"), -- 放置が20分近くなった：保存して同じゲームに入り直す（Roblox の放置切断をさける）
 	Act = fn("Act"), -- 街でのやること（ショップ・着せかえ・融合・孵化など）
 	Room = fn("Room"), -- ルーム（作る・入る・準備・出撃・抜ける）
@@ -201,6 +202,38 @@ afkTry = function(plr: Player)
 		afkFailed(plr, err)
 	end
 end
+-- クライアントのエラーを残す（1人1分に3件まで・最新30件）。Open Cloud の Luau 実行で読んで原因を調べる
+do
+	local errStore = game:GetService("DataStoreService"):GetDataStore("MTR_ClientErr_v1")
+	local errCnt = {}
+	R.Err.OnServerEvent:Connect(function(plr, msg, tr)
+		if type(msg) ~= "string" then
+			return
+		end
+		local now = os.time()
+		local c = errCnt[plr.UserId]
+		if not c or now - c.t > 60 then
+			c = { t = now, n = 0 }
+			errCnt[plr.UserId] = c
+		end
+		c.n += 1
+		if c.n > 3 then
+			return
+		end
+		local line = os.date("!%m-%d %H:%M:%S", now) .. " " .. plr.UserId .. " " .. string.sub(msg, 1, 300) .. " | " .. string.sub(type(tr) == "string" and tr or "", 1, 400)
+		task.spawn(pcall, function()
+			errStore:UpdateAsync("log", function(old)
+				old = type(old) == "table" and old or {}
+				table.insert(old, line)
+				while #old > 30 do
+					table.remove(old, 1)
+				end
+				return old
+			end)
+		end)
+	end)
+end
+
 R.Afk.OnServerEvent:Connect(function(plr)
 	local d = PD.profiles[plr]
 	if not d or afkBusy[plr] then
