@@ -8,6 +8,7 @@ local Monsters = require(Shared.Config.Monsters)
 local F = require(Shared.Formulas)
 local PD = require(script.Parent.PlayerData)
 local Daily = require(Shared.Config.Daily)
+local MQ = require(Shared.Config.MainQuest)
 local FuseAll = require(Shared.Config.FuseAll)
 local Shop = require(Shared.Config.Shop)
 local Sell = require(Shared.Config.Sell)
@@ -254,6 +255,8 @@ function H.fuse(d, ua, ub)
 	end
 	d.party = party
 	d.dex[m.id] = true
+	d.st = d.st or {}
+	d.st.fuse = (d.st.fuse or 0) + 1
 	return { ok = true, big = big, id = m.id, rank = m.rank }
 end
 
@@ -350,6 +353,8 @@ function H.fuseAll(d, only)
 			table.remove(d.mons, i)
 		end
 	end
+	d.st = d.st or {}
+	d.st.fuse = (d.st.fuse or 0) + n
 	return { ok = true, n = n, cost = total, big = bigs }
 end
 
@@ -384,6 +389,8 @@ function H.hatch(d, uid, useGem)
 	end
 	local id, shiny = F.hatchRoll(rng, e.r, e.el)
 	Daily.fix(d).h += 1
+	d.st = d.st or {}
+	d.st.hatch = (d.st.hatch or 0) + 1
 	table.remove(d.eggs, idx)
 	PD.startEggs(d)
 	local isNew = not d.dex[id]
@@ -434,6 +441,33 @@ function H.place(d, uid, slot)
 		e.p, e.s = nil, slot
 	end
 	return { ok = true }
+end
+
+-- メインクエスト：今のクエストが終わっていたら報酬を受け取って次へ
+function H.mq(d)
+	local q, _, done = MQ.cur(d, Monsters)
+	if not q then
+		return { err = "すべてのメインクエストをクリアしました" }
+	end
+	if not done then
+		return { err = "まだ終わっていません" }
+	end
+	local rw = q.rw
+	d.coins += rw.coin or 0
+	d.gems += rw.gem or 0
+	if rw.tix then
+		d.tickets = d.tickets or {}
+		d.tickets.xmas = (d.tickets.xmas or 0) + rw.tix
+	end
+	if rw.egg then
+		local els = { "Fire", "Water", "Grass", "Light", "Dark" }
+		if not PD.addEgg(d, rw.egg, els[rng:NextInteger(1, #els)]) then
+			-- たまごがいっぱい：PD.addEgg がコインにしてくれる
+		end
+		PD.startEggs(d)
+	end
+	d.mq = (d.mq or 0) + 1
+	return { ok = true, msg = MQ.rwText(rw) }
 end
 
 function H.daily(d)

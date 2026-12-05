@@ -10,6 +10,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Monsters = require(Shared.Config.Monsters)
 local Skills = require(Shared.Config.Skills)
 local G = require(Shared.Config.Game)
+local MQ = require(Shared.Config.MainQuest)
+local mqName, mqFill, mqNum, mqRew -- 街のメインクエストの札
 local Dungeons = require(Shared.Config.Dungeons)
 local Bal = require(Shared.Config.Balance)
 local Daily = require(Shared.Config.Daily)
@@ -775,6 +777,18 @@ do
 		local num = UI.text({ Text = "", TextSize = 9, Size = UDim2.fromScale(1, 1), ZIndex = 3, Parent = bg })
 		qRows[i] = { name = name, rew = rew, fill = fill, num = num }
 	end
+	-- メインクエストの札（デイリーの下）。押すとイベントのメインクエストを開く
+	holder.Size = UDim2.fromOffset(CW_ + 22, CH_ + 6 + 56)
+	local mc = UI.button({ Text = "", Size = UDim2.fromOffset(CW_, 56), Position = UDim2.fromOffset(0, CH_ + 6), BackgroundColor3 = Color3.fromRGB(40, 22, 60), BackgroundTransparency = 0.12, Parent = holder }, function()
+		Panels.event("main")
+	end)
+	UI.stroke(mc, Color3.fromRGB(255, 200, 80), 2, 0.2)
+	UI.text({ Text = "メインクエスト", TextSize = 11, TextColor3 = Color3.fromRGB(255, 200, 80), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -16, 0, 14), Position = UDim2.fromOffset(8, 3), Parent = mc })
+	mqRew = UI.text({ Text = "", TextSize = 10, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(90, 14), Position = UDim2.new(1, -98, 0, 3), Parent = mc })
+	mqName = UI.text({ Text = "", TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -16, 0, 14), Position = UDim2.fromOffset(8, 19), Parent = mc })
+	local mbg
+	mbg, mqFill = UI.bar(mc, { Size = UDim2.new(1, -16, 0, 11), Position = UDim2.fromOffset(8, 37) }, UI.C.gold)
+	mqNum = UI.text({ Text = "", TextSize = 9, Size = UDim2.fromScale(1, 1), ZIndex = 3, Parent = mbg })
 	-- つまみ（押すと札が左にすべって隠れる／出てくる）
 	local tab
 	tab = UI.button({ Text = "<", TextSize = 16, Size = UDim2.fromOffset(22, 52), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), BackgroundColor3 = Color3.fromRGB(38, 50, 92), Parent = holder }, function()
@@ -1321,6 +1335,12 @@ local function refreshProfile()
 	eggBadge.Text = tostring(ready)
 	-- イベント：受け取れる数とクエストの札
 	local ev = Daily.count(profile)
+	do
+		local _, _, ok = MQ.cur(profile, Monsters)
+		if ok then
+			ev += 1
+		end
+	end
 	evBadge.Visible = ev > 0
 	evBadge.Text = tostring(ev)
 	-- 図鑑：ダイヤを受け取れる体数
@@ -1348,6 +1368,20 @@ local function refreshProfile()
 		row.rew.TextColor3 = if got then UI.C.sub elseif cur >= x[3] then UI.C.gold else Color3.fromRGB(122, 224, 106)
 	end
 	qTitle.Text = "デイリークエスト  " .. done .. "/" .. #Daily.QUESTS
+	if mqName then
+		local mq, p, ok = MQ.cur(profile, Monsters)
+		if mq then
+			mqName.Text = mq.d
+			mqFill.Size = UDim2.fromScale(math.clamp(p / mq.goal, 0, 1), 1)
+			mqNum.Text = math.min(p, mq.goal) .. " / " .. mq.goal
+			mqRew.Text = if ok then "受け取れる！" else "報酬あり"
+		else
+			mqName.Text = "すべてクリア！"
+			mqFill.Size = UDim2.fromScale(1, 1)
+			mqNum.Text = ""
+			mqRew.Text = ""
+		end
+	end
 end
 
 local updShown = false
@@ -1465,6 +1499,7 @@ local function refreshParty(me)
 			img.Size = UDim2.fromOffset(40, 40)
 			img.Position = UDim2.fromOffset(6, 3)
 			img.Parent = f
+			UI.text({ Text = "Lv" .. (m.lv or 1), TextSize = 10, TextColor3 = UI.C.gold, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(40, 12), Position = UDim2.new(1, -2, 1, -1), TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 5, Parent = f })
 			ic = { f = f, uid = m.uid }
 			partyIcons[i] = ic
 		end

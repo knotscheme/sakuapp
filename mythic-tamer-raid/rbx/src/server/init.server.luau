@@ -10,6 +10,7 @@ local Battle = require(script.Battle)
 local Rooms = require(script.Rooms)
 local A = require(script.Actions)
 local Daily = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config.Daily)
+local MQ = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config.MainQuest)
 
 -- リモート
 local folder = Instance.new("Folder")
@@ -328,6 +329,28 @@ Battle.onFinish = function(plr: Player, res)
 	PD.addExp(d, res.exp)
 	res.lvup = d.lv - lv0
 	res.lv = d.lv
+	-- 編成のモンスターにも同じだけ経験値（最大Lv50）。上がった子はリザルトで知らせる
+	res.mup = {}
+	for _, uid in d.party do
+		for _, m in d.mons do
+			if m.uid == uid then
+				local l0 = m.lv or 1
+				m.lv, m.exp = l0, (m.exp or 0) + res.exp
+				while m.lv < MQ.MON_MAX and m.exp >= MQ.monNext(m.lv) do
+					m.exp -= MQ.monNext(m.lv)
+					m.lv += 1
+				end
+				if m.lv >= MQ.MON_MAX then
+					m.exp = 0
+				end
+				if m.lv > l0 then
+					table.insert(res.mup, { id = m.id, from = l0, to = m.lv, shiny = m.shiny })
+				end
+			end
+		end
+	end
+	d.st = d.st or {}
+	d.st.boss = (d.st.boss or 0) + (res.bosses or 0)
 	local over = 0
 	for _, r in res.eggs do
 		if not PD.addEgg(d, r, res.el) then
