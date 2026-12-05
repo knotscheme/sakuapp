@@ -9,12 +9,12 @@ await p.goto('file://'+process.argv[2]);await p.waitForTimeout(3000);
 if(process.env.XMAS)await p.evaluate(()=>{window.XMAS=1});
 const u=await p.evaluate(()=>__E(`(()=>{
 if(window.XMAS){for(const s of['g','v','r'])TEXP['town_'+s]=TEXP['Xmas_'+s];MAPP.t_tree=MAPP.x_tree;MAPP.t_bush=MAPP.x_snowman;MAPP.t_flower=MAPP.x_gifts;const e=mk(1,1);MAPP.g_grass={c:e.c,w:1,h:1}}
-// 1) いつもの街。左の木の壁（x=18）のうち、道（y=240〜288）のところの3本を消して、道を左のはしまでのばす
+// 1) いつもの街。左の木の壁（x=18）のうち、道（y=240〜288）のところと、そのすぐ下の1本を消して、道を左のはしまでのばす（下の木が通り道のじゃまにならないように）
 drawTown();
 const town=mk(1280,720);town.g.drawImage(bgp.c,0,0);
 setBg(1280,720);bgp.g.drawImage(town.c,0,0);
-floor(0,96,64,224);road(0,240,64,48);
-stamp(TREE(),18,142);stamp(TREE(),18,350);
+floor(0,96,64,234);road(0,240,64,48);
+stamp(TREE(),18,142);for(let y=402;y<760;y+=52)stamp(TREE(),18,y);
 const T=mk(1280,720);T.g.drawImage(bgp.c,0,0);
 // 2) 訓練場（640×720）：街と同じ地面・道・木。まん中にバトルの石の台
 setBg(640,720);
