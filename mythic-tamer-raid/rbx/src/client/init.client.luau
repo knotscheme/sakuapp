@@ -168,7 +168,7 @@ local FOLK = {
 -- 野生のモンスター：草むらでじっとしている
 local WILD = { { 150, 360, "slime_Grass" }, { 250, 352, "rabbit_Grass" }, { 1110, 376, "turtle_Water" }, { 548, 540, "mushroom_Grass" }, { 800, 586, "beetle_Fire" } }
 local TALK = { "10WAVEごとにボスが出るんだって。", "ボスを倒すとたまごが出るよ！", "深いWAVEのボスほど、いいたまごを落とすらしい。", "みんなでWAVEスキップにチェックすると、敵が早く出てくるよ。", "金のたまご、いつか孵してみたいなあ。", "噴水の水、きれいでしょ？", "餌の店の木の実、回復にべんりだよ。", "魔導書を変えると、モンスターがぐっと強くなるよ。", "クラスの館でクラスロールができるよ。英雄の心を宿すと、その力が使えるようになるよ。", "色ちがいのモンスターを見たことある？", "強化の鍛冶屋さん、腕はたしかだよ。", "モンスターはドラッグで編成を入れかえられるよ。", "ハードはきびしいけど、レアなたまごが出やすいんだ。", "服屋の新作、かわいかったなあ。" }
-local townHits = {} -- { r = {x,y,w,h}, fn = function }
+local townHits = {} -- { p = 立つ場所, lbl = ボタンの字, far = 届く距離, fn = function }（近くで「話す」ボタン）
 local RANK_BOARD = { 722, 612 } -- ランキングボードの足もと（噴水の右下、下の道のそば）
 local OPENERS -- お店を開く関数（下で入れる）
 local function sign(x: number, y: number, txt: string)
@@ -215,8 +215,7 @@ local function buildGround(sc: string, did: string?)
 			UI.text({ Text = NPCN[f.id], TextSize = 8, Size = UDim2.fromOffset(100, 10), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(x, y + 2), ZIndex = 6, Parent = ground })
 			sign(x + 46, y + 2, (string.gsub(f.n, "ショップ", "店")))
 			local id = f.id
-			table.insert(townHits, { r = { x - 24, y - 72, 48, 76 }, fn = function() OPENERS[id]() end })
-			table.insert(townHits, { r = { x + 46 - 24, y - 50, 48, 52 }, fn = function() OPENERS[id]() end })
+			table.insert(townHits, { p = Vector2.new(x, y), lbl = "話す", fn = function() OPENERS[id]() end })
 		end
 		sign(700, 200, "ダンジョン入口")
 		-- ランキングボード（噴水の右下・道のそば）。タップでランキング
@@ -240,14 +239,14 @@ local function buildGround(sc: string, did: string?)
 			UI.text({ Text = "🏆", TextSize = 14, Size = UDim2.fromScale(1, 1), ZIndex = 7, Parent = bub })
 			game:GetService("TweenService"):Create(bub, TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Position = UDim2.fromOffset(bx, by - 96) }):Play()
 			UI.text({ Text = "ランキング", TextSize = 8, Size = UDim2.fromOffset(100, 10), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(bx, by + 2), ZIndex = 6, Parent = ground })
-			table.insert(townHits, { r = { bx - 40, by - 90, 80, 92 }, fn = function() Panels.rank() end })
+			table.insert(townHits, { p = Vector2.new(bx, by), lbl = "見る", fn = function() Panels.rank() end })
 		end
-		table.insert(townHits, { r = { 676, 150, 48, 52 }, fn = function() OPENERS.gate() end })
+		table.insert(townHits, { p = Vector2.new(GATE.r[1] + GATE.r[3] / 2, GATE.r[2] + GATE.r[4] + 10), lbl = "入る", far = 100, fn = function() OPENERS.gate() end })
 		-- 住人：名前と、タップでしゃべるふきだし
 		for _, n in FOLK do
 			UI.text({ Text = n.n, TextSize = 8, Size = UDim2.fromOffset(60, 10), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(n.x, n.y + 2), ZIndex = 6, Parent = ground })
 			local last, gen = 0, 0
-			table.insert(townHits, { r = { n.x - 24, n.y - 72, 48, 76 }, fn = function()
+			table.insert(townHits, { p = Vector2.new(n.x, n.y), lbl = "話す", fn = function()
 				local k
 				repeat
 					k = math.random(1, #TALK)
@@ -905,6 +904,47 @@ RunService.Heartbeat:Connect(function()
 	-- ダッシュ中は矢印が少しゆれる
 	if dashOn and not dashTired then
 		dashArrow.Position = UDim2.fromOffset(math.floor(math.sin(os.clock() * 14) * 2 + 0.5), 5)
+	end
+end)
+
+-- 「話す」ボタン（ダッシュの左）：街で店員・住人・ランキング・門の近くに行くと出る。PC は E キーでも
+local talkNow = nil
+local talkBtn = UI.button({ Name = "Talk", Text = "", Size = UDim2.fromOffset(72, 58), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -92, 1, -96), BackgroundColor3 = Color3.fromRGB(255, 196, 70), Visible = false, Parent = root }, function()
+	if talkNow then
+		talkNow.fn()
+	end
+end)
+UI.text({ Text = "💬", TextSize = 22, Size = UDim2.new(1, 0, 0, 26), Position = UDim2.fromOffset(0, 5), Parent = talkBtn })
+local talkLbl = UI.text({ Text = "話す", TextSize = 12, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 33), Parent = talkBtn })
+UserInputService.InputBegan:Connect(function(input, gp)
+	if not gp and input.KeyCode == Enum.KeyCode.E and talkBtn.Visible and talkNow then
+		talkNow.fn()
+	end
+end)
+RunService.Heartbeat:Connect(function()
+	local best = nil
+	local me = actors["p" .. myId]
+	if scene == "town" and me and townHud.Visible and #modalLayer:GetChildren() == 0 then
+		local bd = math.huge
+		local mp = Vector2.new(me.x, me.y)
+		for _, h in townHits do
+			local d = (h.p - mp).Magnitude
+			if d < (h.far or 70) and d < bd then
+				best, bd = h, d
+			end
+		end
+	end
+	if best ~= talkNow then
+		talkNow = best
+		if best then
+			talkLbl.Text = best.lbl
+			if not talkBtn.Visible then
+				talkBtn.Visible = true
+				UI.pop(talkBtn)
+			end
+		else
+			talkBtn.Visible = false
+		end
 	end
 end)
 
@@ -2274,18 +2314,8 @@ OPENERS = {
 -- タップした先に店員・敵などがあれば、それを押したことにする（歩かない）
 local function target(p: Vector2): boolean
 	local w = toWorld(p)
-	if scene == "town" then
-		for _, h in townHits do
-			if inRect(w, h.r) then
-				h.fn()
-				return true
-			end
-		end
-		if inRect(w, GATE.r) then
-			OPENERS.gate()
-			return true
-		end
-	elseif scene == "battle" and lastState then
+	-- 街の店員・看板・門はタップでは開かない（歩いている時にまちがえて押すため）。近くに行くと出る「話す」ボタンで開く
+	if scene == "battle" and lastState then scene == "battle" and lastState then
 		local best, bd = nil, 48
 		for _, e in lastState.en do
 			local a = actors["e" .. e.id]
@@ -2318,19 +2348,7 @@ local JR = 50
 
 local function press(p: Vector2): boolean
 	local w = toWorld(p)
-	if scene == "town" then
-		for _, h in townHits do
-			if inRect(w, h.r) then
-				h.fn()
-				return false
-			end
-		end
-		-- 家（建物）はタップしても開かない。開くのは店員・看板の上のアイコン・ダンジョンの門だけ
-		if inRect(w, GATE.r) then
-			OPENERS.gate()
-			return false
-		end
-	elseif scene == "battle" and lastState then
+	if scene == "battle" and lastState then
 		local best, bd = nil, 48
 		for _, e in lastState.en do
 			local a = actors["e" .. e.id]
