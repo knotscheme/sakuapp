@@ -2105,23 +2105,26 @@ function P.event(tab: string?)
 			end)
 		else
 			UI.text({ Text = "毎日0時（日本時間）にリセットされます", TextSize = 11, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 14), Parent = B })
+			-- クエストが増えても枠からはみ出さないようにスクロールの中へ
+			local QS = UI.scroll(B, UDim2.new(1, 0, 1, -18), UDim2.fromOffset(0, 18))
+			QS.ScrollBarThickness = 4
 			for i, x in Daily.QUESTS do
 				local k, t, need, rk, v, ic = table.unpack(x)
 				local cur = math.min(need, q[k] or 0)
 				local done, got = cur >= need, q.got[k]
-				local row = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, 0, 0, 62), Position = UDim2.fromOffset(0, 20 + (i - 1) * 70), Parent = B })
+				local row = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, 0, 0, 58), Position = UDim2.fromOffset(0, 2 + (i - 1) * 64), Parent = QS })
 				UI.grad(row, UI.C.card, UI.C.card2, 0)
 				UI.corner(row, 9)
 				UI.stroke(row, if done and not got then UI.C.gold else UI.C.edge, if done and not got then 2 else 1, if done and not got then 0 else 0.55)
-				local well = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.4, Size = UDim2.fromOffset(46, 46), Position = UDim2.fromOffset(8, 8), Parent = row })
+				local well = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.4, Size = UDim2.fromOffset(44, 44), Position = UDim2.fromOffset(8, 7), Parent = row })
 				UI.corner(well, 8)
 				artSprite("Icon/" .. ic, 32)(well)
 				UI.text({ Text = t, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -320, 0, 18), Position = UDim2.fromOffset(64, 8), Parent = row })
-				local bg, fill = UI.bar(row, { Size = UDim2.new(1, -330, 0, 12), Position = UDim2.fromOffset(64, 34) }, UI.C.green)
+				local bg, fill = UI.bar(row, { Size = UDim2.new(1, -330, 0, 12), Position = UDim2.fromOffset(64, 32) }, UI.C.green)
 				fill.Size = UDim2.fromScale(cur / need, 1)
 				UI.text({ Text = cur .. " / " .. need, TextSize = 10, Size = UDim2.fromScale(1, 1), ZIndex = 3, Parent = bg })
 				UI.price(row, rk, v, 14, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -150, 0.5, 0) })
-				UI.btn(row, { text = if got then "受け取り済み" else "受け取る", kind = if got then "sub" else "green", dis = got or not done, ts = 13, size = UDim2.fromOffset(124, 38), anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -10, 0.5, 0) }, function()
+				UI.btn(row, { text = if got then "受け取り済み" else "受け取る", kind = if got then "sub" else "green", dis = got or not done, ts = 13, size = UDim2.fromOffset(124, 36), anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -10, 0.5, 0) }, function()
 					local res = ctx.act("quest", k)
 					if res and res.ok then
 						P.reward("クエスト達成！", { { if rk == "coin" then "Icon/coin" else "Icon/gem", if rk == "coin" then fmt(v) .. " コイン" else "ダイヤ ×" .. v } })
