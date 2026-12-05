@@ -1826,11 +1826,13 @@ function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ()
 				hitAll(0.04, 240)
 			end)
 		elseif k == "sea" then
-			-- 深海：大津波が画面を飲みこみ、引いたあとに渦と水柱
-			Fx.flood(0, root, function(a, t)
-				sh(a, t)
+			-- 深海：描きおこしの大津波を左右からまん中へ（画面全体をぬりつぶす水はやめた）
+			stageSheet(stage, ULT, 200, 330, 420, 1.5, 45, 0)
+			stageSheet(stage, ULT, 760, 330, 420, 1.5, 45, 0.12)
+			stageSheet(stage, ULT, 480, 290, 620, 1.6, 46, 0.3)
+			task.delay(0.35, function()
+				sh(10, 0.5)
 			end)
-			stageSheet(stage, ULT, 480, 290, 600, 1.6, 46, 0.5)
 			task.delay(1.0, function()
 				hitAll(0.04, 240)
 			end)
