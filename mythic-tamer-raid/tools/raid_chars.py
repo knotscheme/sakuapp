@@ -10,7 +10,7 @@ m = np.minimum(a[..., 0], a[..., 2]) - a[..., 1]
 # 背景：マゼンタっぽい色のうち、画像のふちからつながっている所だけ（目や宝石などのピンクは中にあるので残る）
 # 光のもや（マゼンタと混ざった色）も、ふちからつながっていれば背景あつかい
 from scipy import ndimage
-bgc = m > 45
+bgc = (m > 45) & (np.maximum(a[..., 0], a[..., 2]) > 170)  # 暗い紫（ノクスの羽など）は背景にしない
 lab, _ = ndimage.label(bgc)
 edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
 bg = np.isin(lab, edge[edge > 0])
