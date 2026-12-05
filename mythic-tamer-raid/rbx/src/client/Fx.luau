@@ -1065,6 +1065,7 @@ function Fx.coinRain(cx: number, cy: number, n: number, dur: number)
 			local c = Sprite.new("Icon/coin")
 			c.AnchorPoint = Vector2.new(0.5, 0.5)
 			c.Size = UDim2.fromOffset(18, 18)
+			c.ResampleMode = Enum.ResamplerMode.Default
 			c.ZIndex = 6055
 			c.Parent = layer
 			local y0 = ty - 320

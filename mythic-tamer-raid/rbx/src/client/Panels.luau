@@ -3246,7 +3246,10 @@ local function ftSummary(list)
 		local c = UI.frame({ BackgroundColor3 = if x.pz.big then Color3.fromRGB(255, 220, 120) else UI.C.well, BackgroundTransparency = if x.pz.big then 0.1 else 0.3, Size = UDim2.fromOffset(96, 96), Position = UDim2.fromOffset(((k - 1) % 5) * 104 + 4, ((k - 1) // 5) * 104), Parent = grid })
 		UI.corner(c, 10)
 		local well = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 62), Parent = c })
-		artSprite(ftArt(x.pz, x.r), if x.pz.big then 64 else 42, x.r.shiny)(well)
+		local ai = artSprite(ftArt(x.pz, x.r), if x.pz.big then 64 else 42, x.r.shiny)(well)
+		if not x.pz.big then
+			ai.ResampleMode = Enum.ResamplerMode.Default
+		end
 		UI.text({ Text = ftName(x.pz, x.r) .. (if x.c > 1 then " ×" .. x.c else "") .. (if x.r.full then "\n（いっぱい→コイン）" else ""), TextSize = 10, TextWrapped = true, TextColor3 = if x.pz.big then Color3.fromRGB(60, 30, 0) else UI.C.on, Size = UDim2.new(1, -4, 0, 30), Position = UDim2.fromOffset(2, 62), Parent = c })
 		UI.pop(c)
 	end
@@ -3269,17 +3272,35 @@ function P.fountain()
 		for i, pi in Fountain.slots do
 			local pz = Fountain.prizes[pi]
 			local a = (i - 1) / N * math.pi * 2 - math.pi / 2
-			local c = UI.frame({ BackgroundColor3 = if pz.big then Color3.fromRGB(255, 214, 90) else Color3.fromRGB(240, 250, 255), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, math.cos(a) * 128, 0.5, math.sin(a) * 128), Size = UDim2.fromOffset(if pz.big then 50 else 40, if pz.big then 50 else 40), ZIndex = 3, Parent = W })
+			local cs = if pz.big then 56 else 46
+			-- 光る輪（止まっている時は見えない）
+			local glow = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 236, 120), BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, math.cos(a) * 128, 0.5, math.sin(a) * 128), Size = UDim2.fromOffset(cs + 14, cs + 14), ZIndex = 3, Parent = W })
+			UI.corner(glow, 999)
+			local c = UI.frame({ BackgroundColor3 = if pz.big then Color3.fromRGB(255, 214, 90) else Color3.fromRGB(240, 250, 255), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, math.cos(a) * 128, 0.5, math.sin(a) * 128), Size = UDim2.fromOffset(cs, cs), ZIndex = 4, Parent = W })
 			UI.corner(c, 999)
+			UI.grad(c, if pz.big then Color3.fromRGB(255, 240, 160) else Color3.new(1, 1, 1), if pz.big then Color3.fromRGB(240, 170, 40) else Color3.fromRGB(196, 226, 246))
 			local st = UI.stroke(c, Color3.fromRGB(20, 40, 80), 2, 0)
-			artSprite(pz.art, if pz.big then 44 else 28)(c).ZIndex = 4
-			cells[i] = { f = c, st = st }
+			-- アイコンは元の絵より小さく出すので、なめらかに縮める（ドットのまま縮めると汚くなる）
+			local im = artSprite(pz.art, if pz.big then 50 else 32)(c)
+			im.ZIndex = 5
+			if not pz.big then
+				im.ResampleMode = Enum.ResamplerMode.Default
+			end
+			-- コインの量・木の実の数を小さな札で
+			local tag = if pz.k == "coin" then tostring(pz.n) elseif pz.k == "gem" then tostring(pz.n) elseif pz.n and pz.n > 1 then "×" .. pz.n else nil
+			if tag then
+				local tg = UI.text({ Text = tag, TextSize = 10, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(34, 14), Position = UDim2.new(0.5, 0, 1, -2), BackgroundTransparency = 0, BackgroundColor3 = if pz.k == "gem" then Color3.fromRGB(40, 120, 220) else Color3.fromRGB(200, 120, 20), ZIndex = 6, Parent = c })
+				UI.corner(tg, 6)
+			end
+			local sc = Instance.new("UIScale")
+			sc.Parent = c
+			cells[i] = { f = c, st = st, glow = glow, sc = sc }
 		end
 		-- まん中：のこり回数
 		local mid = UI.frame({ BackgroundColor3 = Color3.fromRGB(16, 40, 80), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(150, 150), ZIndex = 2, Parent = W })
 		UI.corner(mid, 999)
 		UI.stroke(mid, Color3.fromRGB(140, 220, 255), 2, 0.3)
-		UI.text({ Text = "💧", TextSize = 30, Size = UDim2.new(1, 0, 0, 36), Position = UDim2.fromOffset(0, 18), ZIndex = 3, Parent = mid })
+		local midIc = UI.text({ Text = "💧", TextSize = 30, Size = UDim2.new(1, 0, 0, 36), Position = UDim2.fromOffset(0, 18), ZIndex = 3, Parent = mid })
 		UI.text({ Text = "のこり " .. left .. " / " .. Fountain.max .. " 回", TextSize = 15, TextColor3 = Color3.fromRGB(220, 245, 255), Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 60), ZIndex = 3, Parent = mid })
 		local tl = UI.text({ Text = "", TextSize = 11, TextColor3 = Color3.fromRGB(160, 210, 240), Size = UDim2.new(1, 0, 0, 30), TextWrapped = true, Position = UDim2.fromOffset(0, 84), ZIndex = 3, Parent = mid })
 		local function tick()
@@ -3310,7 +3331,10 @@ function P.fountain()
 			local row = UI.frame({ BackgroundColor3 = if pz.big then Color3.fromRGB(110, 80, 20) else UI.C.well, BackgroundTransparency = 0.2, Size = UDim2.new(1, -8, 0, if pz.big then 40 else 26), LayoutOrder = i, Parent = sf })
 			UI.corner(row, 6)
 			local ic = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(if pz.big then 40 else 26, if pz.big then 40 else 26), Parent = row })
-			artSprite(pz.art, if pz.big then 38 else 22)(ic)
+			local li = artSprite(pz.art, if pz.big then 38 else 22)(ic)
+			if not pz.big then
+				li.ResampleMode = Enum.ResamplerMode.Default
+			end
 			UI.text({ Text = (if pz.big then "★" .. ftName(pz) .. "（ここだけ）" elseif pz.b == "elem" then "結晶エサ（属性ランダム）" elseif pz.k == "egg" then pz.t .. "（属性ランダム）" else pz.t), TextSize = 11, TextColor3 = if pz.big then UI.C.gold else UI.C.on, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -96, 1, 0), Position = UDim2.fromOffset(if pz.big then 44 else 30, 0), Parent = row })
 			UI.text({ Text = pz.p .. "%", TextSize = 12, TextColor3 = if pz.big then UI.C.gold else UI.C.sub, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(56, 20), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Parent = row })
 		end
@@ -3340,6 +3364,8 @@ function P.fountain()
 					best = r
 				end
 			end
+			local bpz = Fountain.prizes[best.i]
+			local rare = best.i <= 4
 			local cand = {}
 			for i, pi in Fountain.slots do
 				if pi == best.i then
@@ -3347,30 +3373,95 @@ function P.fountain()
 				end
 			end
 			local stop = cand[math.random(1, #cand)]
-			local steps = N * 2 + stop - 1
+			local steps = N * 3 + stop - 1
+			-- まん中：回っている間は「…」
+			midIc.Text = "🎵"
+			Audio.sfx("skill", 0, 0.5)
 			local prev
 			for s_ = 0, steps do
 				if not W.Parent then
 					break
 				end
 				local cc = cells[(s_ % N) + 1]
+				-- 通りすぎたマスは光が少しずつ消える（光の尾）
 				if prev then
-					prev.f.BackgroundTransparency = 0
-					prev.st.Color = Color3.fromRGB(20, 40, 80)
-					prev.st.Thickness = 2
+					local pc = prev
+					pc.st.Color = Color3.fromRGB(20, 40, 80)
+					pc.st.Thickness = 2
+					pc.sc.Scale = 1
+					UI.tween(pc.glow, 0.3, { BackgroundTransparency = 1 })
 				end
 				cc.st.Color = Color3.fromRGB(255, 230, 80)
-				cc.st.Thickness = 5
+				cc.st.Thickness = 4
+				cc.sc.Scale = 1.15
+				cc.glow.BackgroundTransparency = 0.25
 				prev = cc
-				Audio.sfx("click", 0, 0.4)
 				local rest = steps - s_
-				task.wait(if rest > 10 then 0.035 else 0.035 + (10 - rest) * 0.03)
+				Audio.sfx("click", 0, if rest < 8 then 0.8 else 0.4)
+				-- だんだんゆっくり。レアの時は最後の3マスをじらす
+				local w = if rest > 14 then 0.03 else 0.03 + (14 - rest) * 0.022
+				if rare and rest <= 3 then
+					w += 0.18
+					ring.BackgroundColor3 = Color3.fromRGB(255, 200, 80)
+				end
+				task.wait(w)
 			end
-			if prev then
-				UI.pop(prev.f)
+			if not W.Parent then
+				ftSpin = false
+				return
 			end
-			Audio.sfx(if Fountain.prizes[best.i].big then "fanfare" else "coin")
-			task.wait(0.5)
+			-- 止まった！マスが大きくはねて、光の輪と粒がとびちる
+			local cf = prev.f
+			prev.sc.Scale = 1.6
+			game:GetService("TweenService"):Create(prev.sc, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.2 }):Play()
+			for k = 1, 2 do
+				task.delay((k - 1) * 0.12, function()
+					local rg = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = cf.Position, Size = UDim2.fromOffset(40, 40), ZIndex = 7, Parent = W })
+					UI.corner(rg, 999)
+					local rs = UI.stroke(rg, if rare then Color3.fromRGB(255, 220, 90) else Color3.fromRGB(200, 245, 255), 4, 0)
+					UI.tween(rg, 0.5, { Size = UDim2.fromOffset(120, 120) })
+					UI.tween(rs, 0.5, { Transparency = 1 })
+					task.delay(0.55, function()
+						rg:Destroy()
+					end)
+				end)
+			end
+			for _ = 1, if rare then 18 else 10 do
+				local sp = UI.frame({ BackgroundColor3 = if math.random() < 0.5 then Color3.fromRGB(255, 230, 120) else Color3.fromRGB(190, 240, 255), AnchorPoint = Vector2.new(0.5, 0.5), Position = cf.Position, Size = UDim2.fromOffset(6, 6), Rotation = 45, ZIndex = 7, Parent = W })
+				local an = math.random() * math.pi * 2
+				local dd = 40 + math.random() * 50
+				UI.tween(sp, 0.55, { Position = cf.Position + UDim2.fromOffset(math.cos(an) * dd, math.sin(an) * dd), BackgroundTransparency = 1 })
+				task.delay(0.6, function()
+					sp:Destroy()
+				end)
+			end
+			-- まん中に当たりを大きく
+			midIc.Text = ""
+			local big = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 56), Position = UDim2.fromOffset(0, 12), ZIndex = 4, Parent = mid })
+			local bi = artSprite(bpz.art, if bpz.big then 56 else 44, best.shiny)(big)
+			bi.ZIndex = 5
+			if not bpz.big then
+				bi.ResampleMode = Enum.ResamplerMode.Default
+			end
+			UI.pop(big)
+			local nm = UI.text({ Text = (if rare then "大当たり！\n" else "") .. ftName(bpz, best), TextSize = if rare then 13 else 12, TextWrapped = true, TextColor3 = if rare then UI.C.gold else Color3.new(1, 1, 1), Size = UDim2.new(1, -16, 0, 34), Position = UDim2.fromOffset(8, 70), BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(16, 40, 80), ZIndex = 6, Parent = mid })
+			UI.pop(nm)
+			-- 音：コインはチャリンチャリン、レアはファンファーレ
+			if rare then
+				Audio.sfx("fanfare")
+				local fl = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 240, 180), BackgroundTransparency = 0.3, Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = body })
+				UI.tween(fl, 0.6, { BackgroundTransparency = 1 })
+				task.delay(0.65, function()
+					fl:Destroy()
+				end)
+			else
+				for k = 1, if bpz.k == "coin" then 3 else 1 do
+					task.delay((k - 1) * 0.09, function()
+						Audio.sfx("coin", 0, 0.7)
+					end)
+				end
+			end
+			task.wait(if rare then 1.4 else 1.0)
 			ftSpin = false
 			local mons = {}
 			for _, r in res.list do

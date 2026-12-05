@@ -219,7 +219,7 @@ local function buildGround(sc: string, did: string?)
 			UI.text({ Text = NPCN[f.id], TextSize = 8, Size = UDim2.fromOffset(100, 10), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(x, y + 2), ZIndex = 6, Parent = ground })
 			sign(x + 46, y + 2, (string.gsub(f.n, "ショップ", "店")))
 			local id = f.id
-			table.insert(townHits, { p = Vector2.new(x, y), lbl = "話す", fn = function() OPENERS[id]() end })
+			table.insert(townHits, { p = Vector2.new(x, y), lbl = "話す", who = NPCN[f.id], ic = "Icon/" .. NPCIC[f.id], my = -104, fn = function() OPENERS[id]() end })
 		end
 		sign(700, 200, "ダンジョン入口")
 		-- ランキングボード（噴水の右下・道のそば）。タップでランキング
@@ -243,16 +243,16 @@ local function buildGround(sc: string, did: string?)
 			UI.text({ Text = "🏆", TextSize = 14, Size = UDim2.fromScale(1, 1), ZIndex = 7, Parent = bub })
 			game:GetService("TweenService"):Create(bub, TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Position = UDim2.fromOffset(bx, by - 96) }):Play()
 			UI.text({ Text = "ランキング", TextSize = 8, Size = UDim2.fromOffset(100, 10), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(bx, by + 2), ZIndex = 6, Parent = ground })
-			table.insert(townHits, { p = Vector2.new(bx, by), lbl = "見る", fn = function() Panels.rank() end })
+			table.insert(townHits, { p = Vector2.new(bx, by), lbl = "見る", who = "ランキング", emo = "🏆", my = -124, fn = function() Panels.rank() end })
 		end
 		-- 噴水ルーレット（噴水のまわりで「回す」）
-		table.insert(townHits, { p = Vector2.new(640, 418), lbl = "回す", far = 118, fn = function() Panels.fountain() end })
-		table.insert(townHits, { p = Vector2.new(GATE.r[1] + GATE.r[3] / 2, GATE.r[2] + GATE.r[4] + 10), lbl = "入る", far = 100, fn = function() OPENERS.gate() end })
+		table.insert(townHits, { p = Vector2.new(640, 418), lbl = "回す", who = "噴水ルーレット", ic = "Icon/coin", my = -70, far = 118, fn = function() Panels.fountain() end })
+		table.insert(townHits, { p = Vector2.new(GATE.r[1] + GATE.r[3] / 2, GATE.r[2] + GATE.r[4] + 10), lbl = "入る", who = "ダンジョン", ic = "Icon/sword", my = -50, far = 100, fn = function() OPENERS.gate() end })
 		-- 住人：名前と、タップでしゃべるふきだし
 		for _, n in FOLK do
 			UI.text({ Text = n.n, TextSize = 8, Size = UDim2.fromOffset(60, 10), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(n.x, n.y + 2), ZIndex = 6, Parent = ground })
 			local last, gen = 0, 0
-			table.insert(townHits, { p = Vector2.new(n.x, n.y), lbl = "話す", fn = function()
+			table.insert(townHits, { p = Vector2.new(n.x, n.y), lbl = "話す", who = n.n, emo = "💬", my = -100, fn = function()
 				local k
 				repeat
 					k = math.random(1, #TALK)
@@ -916,47 +916,95 @@ RunService.Heartbeat:Connect(function()
 end)
 end
 
--- 「話す」ボタン（ダッシュの左）：街で店員・住人・ランキング・門の近くに行くと出る。PC は E キーでも
+-- 「話す」ボタン（ダッシュの左）：街で店員・住人・ランキング・門・噴水の近くに行くと出る。PC は E キーでも
+-- 金色のボタンに「相手のアイコン＋話す／見る…＋相手の名前」。相手の頭の上にも「！」のふきだしが出て、だれと話すかわかる
 do
-local talkNow = nil
-local talkBtn = UI.button({ Name = "Talk", Text = "", Size = UDim2.fromOffset(72, 58), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -92, 1, -96), BackgroundColor3 = Color3.fromRGB(255, 196, 70), Visible = false, Parent = root }, function()
-	if talkNow then
-		talkNow.fn()
-	end
-end)
-UI.text({ Text = "💬", TextSize = 22, Size = UDim2.new(1, 0, 0, 26), Position = UDim2.fromOffset(0, 5), Parent = talkBtn })
-local talkLbl = UI.text({ Text = "話す", TextSize = 12, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 33), Parent = talkBtn })
-UserInputService.InputBegan:Connect(function(input, gp)
-	if not gp and input.KeyCode == Enum.KeyCode.E and talkBtn.Visible and talkNow then
-		talkNow.fn()
-	end
-end)
-RunService.Heartbeat:Connect(function()
-	local best = nil
-	local me = actors["p" .. myId]
-	if scene == "town" and me and townHud.Visible and #modalLayer:GetChildren() == 0 then
-		local bd = math.huge
-		local mp = Vector2.new(me.x, me.y)
-		for _, h in townHits do
-			local d = (h.p - mp).Magnitude
-			if d < (h.far or 70) and d < bd then
-				best, bd = h, d
-			end
+	local talkNow = nil
+	local talkBtn = UI.btn(root, { text = "", kind = "gold", size = UDim2.fromOffset(150, 58), anchor = Vector2.new(1, 1), pos = UDim2.new(1, -92, 1, -96) }, function()
+		if talkNow then
+			talkNow.fn()
+		end
+	end)
+	talkBtn.Name = "Talk"
+	talkBtn.Visible = false
+	local icWell = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.fromOffset(42, 42), Position = UDim2.new(0, 7, 0.5, 0), ZIndex = talkBtn.ZIndex + 1, Parent = talkBtn })
+	UI.corner(icWell, 999)
+	UI.stroke(icWell, Color3.fromRGB(74, 42, 8), 2, 0)
+	local icImg = nil
+	local icEmo = UI.text({ Text = "", TextSize = 22, Size = UDim2.fromScale(1, 1), ZIndex = talkBtn.ZIndex + 2, Parent = icWell })
+	local talkLbl = UI.text({ Text = "話す", TextSize = 18, TextColor3 = Color3.fromRGB(74, 42, 8), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -58, 0, 22), Position = UDim2.fromOffset(54, 7), ZIndex = talkBtn.ZIndex + 1, Parent = talkBtn })
+	local talkWho = UI.text({ Text = "", TextSize = 10, TextColor3 = Color3.fromRGB(110, 66, 14), TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -58, 0, 14), Position = UDim2.fromOffset(54, 33), ZIndex = talkBtn.ZIndex + 1, Parent = talkBtn })
+	for _, l in { talkLbl, talkWho } do
+		local st = l:FindFirstChildOfClass("UIStroke")
+		if st then
+			st:Destroy()
 		end
 	end
-	if best ~= talkNow then
-		talkNow = best
+	local keyHint = UI.text({ Text = "E", TextSize = 10, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(16, 16), Position = UDim2.new(1, 4, 0, -6), BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(40, 48, 80), ZIndex = talkBtn.ZIndex + 3, Visible = not (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled), Parent = talkBtn })
+	UI.corner(keyHint, 4)
+	-- 相手の頭の上のふきだし（「！」がぴょこぴょこ）
+	local mark = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(26, 26), Visible = false, ZIndex = 9, Parent = talkLayer })
+	UI.corner(mark, 8)
+	UI.stroke(mark, Color3.fromRGB(6, 8, 15), 2, 0)
+	local mt = UI.text({ Text = "!", TextSize = 18, TextColor3 = Color3.fromRGB(240, 150, 30), Size = UDim2.fromScale(1, 1), ZIndex = 10, Parent = mark })
+	local mst = mt:FindFirstChildOfClass("UIStroke")
+	if mst then
+		mst:Destroy()
+	end
+	local tail = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(9, 9), Position = UDim2.new(0.5, 0, 1, 0), Rotation = 45, ZIndex = 8, Parent = mark })
+	UI.stroke(tail, Color3.fromRGB(6, 8, 15), 2, 0)
+	UserInputService.InputBegan:Connect(function(input, gp)
+		if not gp and input.KeyCode == Enum.KeyCode.E and talkBtn.Visible and talkNow then
+			Audio.sfx("click")
+			talkNow.fn()
+		end
+	end)
+	RunService.Heartbeat:Connect(function()
+		local best = nil
+		local me = actors["p" .. myId]
+		if scene == "town" and me and townHud.Visible and #modalLayer:GetChildren() == 0 then
+			local bd = math.huge
+			local mp = Vector2.new(me.x, me.y)
+			for _, h in townHits do
+				local d = (h.p - mp).Magnitude
+				if d < (h.far or 70) and d < bd then
+					best, bd = h, d
+				end
+			end
+		end
 		if best then
-			talkLbl.Text = best.lbl
-			if not talkBtn.Visible then
-				talkBtn.Visible = true
-				UI.pop(talkBtn)
-			end
-		else
-			talkBtn.Visible = false
+			mark.Position = UDim2.fromOffset(best.p.X, best.p.Y + (best.my or -100) + math.floor(math.sin(os.clock() * 6) * 3 + 0.5))
 		end
-	end
-end)
+		if best ~= talkNow then
+			talkNow = best
+			mark.Visible = best ~= nil
+			if best then
+				talkLbl.Text = best.lbl
+				talkWho.Text = best.who or ""
+				if icImg then
+					icImg:Destroy()
+					icImg = nil
+				end
+				icEmo.Text = best.emo or ""
+				if best.ic then
+					icImg = Sprite.new(best.ic)
+					icImg.Size = UDim2.fromOffset(30, 30)
+					icImg.AnchorPoint = Vector2.new(0.5, 0.5)
+					icImg.Position = UDim2.fromScale(0.5, 0.5)
+					icImg.ResampleMode = Enum.ResamplerMode.Default
+					icImg.ZIndex = talkBtn.ZIndex + 2
+					icImg.Parent = icWell
+				end
+				if not talkBtn.Visible then
+					talkBtn.Visible = true
+					UI.pop(talkBtn)
+				end
+				UI.pop(mark)
+			else
+				talkBtn.Visible = false
+			end
+		end
+	end)
 end
 
 -- バトル HUD
@@ -1714,7 +1762,8 @@ local function tossCoins(uid: number, n: number, info)
 			local x0, y0 = a.x + (if left then -10 else 10), a.y - 44
 			local x1, y1 = 640 + math.random(-34, 34), 404 + math.random(-12, 10)
 			local c = Sprite.new("Icon/coin")
-			c.Size = UDim2.fromOffset(14, 14)
+			c.Size = UDim2.fromOffset(16, 16)
+			c.ResampleMode = Enum.ResamplerMode.Default
 			c.AnchorPoint = Vector2.new(0.5, 0.5)
 			c.ZIndex = 6
 			c.Parent = fxLayer
