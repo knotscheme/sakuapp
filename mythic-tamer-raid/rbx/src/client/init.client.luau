@@ -85,6 +85,8 @@ local ground = UI.frame({ Name = "Ground", BackgroundTransparency = 1, ZIndex = 
 local auraLayer = UI.frame({ Name = "Aura", BackgroundTransparency = 1, ZIndex = 2, Parent = map })
 local actorsLayer = UI.frame({ Name = "Actors", BackgroundTransparency = 1, ZIndex = 3, Parent = map })
 local fxLayer = UI.frame({ Name = "Fx", BackgroundTransparency = 1, ZIndex = 4, Parent = map })
+-- ふきだし：キャラやエフェクトより上（人にかぶって読めなくならないように）
+local talkLayer = UI.frame({ Name = "Talk", BackgroundTransparency = 1, ZIndex = 5, Parent = map })
 local cutLayer = UI.frame({ Name = "CutIn", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 30, Parent = view })
 Fx.init(fxLayer, cutLayer)
 -- 画面のゆれ（試作の shake）
@@ -229,7 +231,8 @@ local function buildGround(sc: string, did: string?)
 				end
 				gen += 1
 				local my = gen
-				local b = UI.text({ Text = TALK[k], TextSize = 9, TextWrapped = true, TextColor3 = Color3.fromRGB(42, 36, 64), BackgroundTransparency = 0, BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(130, 30), Position = UDim2.fromOffset(n.x, n.y - 76), ZIndex = 8, Parent = ground })
+				local b = UI.text({ Text = TALK[k], TextSize = 9, TextWrapped = true, TextColor3 = Color3.fromRGB(42, 36, 64), BackgroundTransparency = 0, BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(140, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.fromOffset(n.x, n.y - 76), ZIndex = 8, Parent = talkLayer })
+				UI.pad(b, 6, 4)
 				UI.corner(b, 5)
 				UI.stroke(b, Color3.fromRGB(6, 8, 15), 2, 0)
 				UI.pop(b)
@@ -497,6 +500,7 @@ local function clearActors()
 	actors = {}
 	Fx.clear()
 	clearChildren(fxLayer)
+	clearChildren(talkLayer)
 	clearChildren(cutLayer)
 end
 

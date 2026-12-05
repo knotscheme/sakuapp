@@ -228,6 +228,79 @@ function Hatch.show(rank: string, res)
 	end)
 end
 
+-- ウルトラレア・シークレットのカード：枠が虹色〜金色にぐるぐる光り、うしろに後光、まわりに星がまたたく（神々しく）
+local function holyCard(c: Frame, stage: Frame, cx: number, cy: number, isSec: boolean)
+	local RS = game:GetService("RunService")
+	-- 後光：カードより大きい光の板が、ふわっと明るくなったり暗くなったりする
+	local halo = {}
+	for i, ex in { 26, 14 } do
+		local h = UI.frame({ BackgroundColor3 = if isSec then Color3.fromRGB(255, 226, 120) else Color3.fromRGB(255, 240, 200), BackgroundTransparency = 0.6, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(124 + ex, 138 + ex), Position = UDim2.fromOffset(cx, cy), ZIndex = 3, Parent = stage })
+		UI.corner(h, 14 + i * 2)
+		halo[i] = h
+	end
+	-- 光の筋（うしろでゆっくり回る）
+	local rays = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(230, 230), Position = UDim2.fromOffset(cx, cy), ZIndex = 2, Parent = stage })
+	for k = 0, 5 do
+		local r = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 244, 200), BackgroundTransparency = 0.72, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(16, 230), Position = UDim2.fromScale(0.5, 0.5), Rotation = k * 30, ZIndex = 2, Parent = rays })
+		local g = Instance.new("UIGradient")
+		g.Rotation = 90
+		g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 1) })
+		g.Parent = r
+	end
+	-- 枠：太い光の線に、虹色（シークレットは金と白）のグラデーションを回す
+	local st = c:FindFirstChildOfClass("UIStroke")
+	if st then
+		st.Color = Color3.new(1, 1, 1)
+		st.Thickness = 5
+		local g = Instance.new("UIGradient")
+		g.Color = if isSec
+			then ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 214, 80)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 240)), ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 214, 80)) })
+			else ColorSequence.new({
+				ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 220, 110)),
+				ColorSequenceKeypoint.new(0.2, Color3.fromRGB(255, 255, 255)),
+				ColorSequenceKeypoint.new(0.4, Color3.fromRGB(255, 120, 200)),
+				ColorSequenceKeypoint.new(0.6, Color3.fromRGB(140, 220, 255)),
+				ColorSequenceKeypoint.new(0.8, Color3.fromRGB(255, 255, 255)),
+				ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 220, 110)),
+			})
+		g.Parent = st
+		-- カードの中も、上から光がさす
+		local bgG = Instance.new("UIGradient")
+		bgG.Rotation = 90
+		bgG.Color = if isSec
+			then ColorSequence.new(Color3.fromRGB(190, 140, 40), Color3.fromRGB(80, 50, 10))
+			else ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 200, 150)), ColorSequenceKeypoint.new(0.35, Color3.fromRGB(160, 40, 90)), ColorSequenceKeypoint.new(1, Color3.fromRGB(50, 14, 60)) })
+		c.BackgroundColor3 = Color3.new(1, 1, 1)
+		bgG.Parent = c
+		-- 星のきらめき
+		local stars = {}
+		for k = 1, 7 do
+			local s = UI.text({ Text = "✦", TextSize = 10 + (k % 3) * 5, TextColor3 = Color3.fromRGB(255, 250, 220), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(20, 20), Position = UDim2.fromOffset(cx + math.random(-74, 74), cy + math.random(-82, 82)), ZIndex = 7, Parent = stage })
+			s.TextTransparency = 1
+			stars[k] = { s = s, ph = math.random() * 6.28 }
+		end
+		local t0 = os.clock()
+		local conn
+		conn = RS.RenderStepped:Connect(function()
+			if not c.Parent then
+				conn:Disconnect()
+				return
+			end
+			local t = os.clock() - t0
+			g.Rotation = (t * 160) % 360
+			rays.Rotation = t * 18
+			for i, h in halo do
+				h.BackgroundTransparency = 0.55 + 0.3 * (0.5 + 0.5 * math.sin(t * 3 + i))
+			end
+			for _, s in stars do
+				local v = 0.5 + 0.5 * math.sin(t * 4 + s.ph)
+				s.s.TextTransparency = 1 - v
+				s.s.Rotation = t * 60 + s.ph * 30
+			end
+		end)
+	end
+end
+
 -- ガチャの演出：プレゼントが落ちてきて光り、弾けてモンスターが出る。10回はカードが順に並ぶ
 local SECC = Color3.fromRGB(255, 224, 102) -- シークレットの金色
 function Hatch.gacha(list, done: (() -> ())?)
@@ -373,6 +446,9 @@ function Hatch.gacha(list, done: (() -> ())?)
 				c.BackgroundColor3 = Color3.fromRGB(106, 74, 16)
 			elseif isUR then
 				c.BackgroundColor3 = Color3.fromRGB(110, 20, 40)
+			end
+			if spc then
+				holyCard(c, stage, cx, cy, m.sec ~= nil)
 			end
 			local im = Sprite.new("Mon/" .. x.id, false, x.shiny)
 			im.AnchorPoint = Vector2.new(0.5, 0.5)
