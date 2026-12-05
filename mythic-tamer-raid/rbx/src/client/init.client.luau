@@ -901,7 +901,14 @@ do
 	local bb = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(320, 62), Position = UDim2.new(1, -10, 1, -10), Parent = townHud })
 	local defs = {
 		{ "paw", "編成", 92, Color3.fromRGB(120, 140, 230), Color3.fromRGB(70, 90, 190), function() Panels.status() end },
-		{ "flag", "出撃", 124, Color3.fromRGB(130, 230, 110), Color3.fromRGB(50, 160, 70), function() Panels.gate() end },
+		{ "flag", "出撃", 124, Color3.fromRGB(130, 230, 110), Color3.fromRGB(50, 160, 70), function()
+			-- 最初の案内のあいだはダンジョンへ直行（えらぶ画面は出さない）
+			if Tutorial.active then
+				Panels.gate()
+			else
+				Panels.sortie()
+			end
+		end },
 		{ "hammer", "強化", 92, Color3.fromRGB(255, 200, 90), Color3.fromRGB(220, 140, 40), function() Panels.upgrade() end },
 	}
 	local x = 0

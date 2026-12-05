@@ -2580,6 +2580,72 @@ function P.raid()
 end
 
 -- レイドメダル交換所：メダルで、たまご・チケット・ダイヤ・素材などと交換（月の上限つき）
+-- 出撃先をえらぶ（街の右下の「出撃」ボタン）：ダンジョンかレイドか
+function P.sortie()
+	open("sortie", "出撃先をえらぶ", 600, 300, function(body)
+		local list = Raid.todayList(ctx.now())
+		local rk = list[1]
+		local cards = {
+			{ "ダンジョン", "WAVEを進めてモンスター・装備・コインを集める", function(card, ch)
+				local bg = Sprite.new("DunBg/" .. Dungeons[RS.d].id)
+				bg.Size = UDim2.fromScale(1, 1)
+				bg.ScaleType = Enum.ScaleType.Crop
+				bg.ImageColor3 = Color3.fromRGB(150, 150, 150)
+				bg.Parent = card
+				UI.corner(bg, 10)
+				local art = artSprite("Mon/" .. Dungeons[RS.d].boss, ch - 96)(card)
+				art.AnchorPoint = Vector2.new(0.5, 0)
+				art.Position = UDim2.new(0.5, 0, 0, 10)
+			end, function()
+				P.gate()
+			end },
+			{ "レイド", "今日のボス：" .. (if rk and Raid.B[rk] then Raid.B[rk].n else "なし"), function(card, ch)
+				local bg = Sprite.new("RaidBg/bg")
+				bg.Size = UDim2.fromScale(1, 1)
+				bg.ScaleType = Enum.ScaleType.Crop
+				bg.ImageColor3 = Color3.fromRGB(130, 125, 150)
+				bg.Parent = card
+				UI.corner(bg, 10)
+				if rk then
+					local art = raidArt(card, rk, 260, (ch - 70) * 1.35)
+					art.AnchorPoint = Vector2.new(0.5, 0)
+					art.Position = UDim2.new(0.5, 0, 0, 4)
+				end
+			end, function()
+				P.raid()
+			end },
+		}
+		local bw = BW or body.AbsoluteSize.X
+		local bh = BH or body.AbsoluteSize.Y
+		local cw = math.floor((bw - 12) / 2)
+		for i, c in cards do
+			local card = Instance.new("TextButton")
+			card.Text = ""
+			card.AutoButtonColor = false
+			card.BorderSizePixel = 0
+			card.BackgroundColor3 = UI.C.card2
+			card.Name = "btn:" .. c[1] -- チュートリアルが指す名前
+			card.ClipsDescendants = true
+			card.Size = UDim2.fromOffset(cw, bh)
+			card.Position = UDim2.fromOffset((i - 1) * (cw + 12), 0)
+			card.Parent = body
+			UI.corner(card, 10)
+			c[3](card, bh)
+			-- 下は文字が読めるように黒くぼかす
+			local sh = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), Size = UDim2.new(1, 0, 0, 86), AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), ZIndex = 5, Parent = card })
+			UI.corner(sh, 10)
+			local sg = Instance.new("UIGradient")
+			sg.Rotation = 90
+			sg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.45, 0.25), NumberSequenceKeypoint.new(1, 0.1) })
+			sg.Parent = sh
+			UI.text({ Text = c[1], TextSize = 22, TextColor3 = if i == 1 then UI.C.gold else Color3.fromRGB(230, 170, 255), Size = UDim2.new(1, -16, 0, 26), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 8, 1, -30), ZIndex = 6, Parent = card })
+			UI.text({ Text = c[2], TextSize = 11, TextColor3 = UI.C.lav, TextWrapped = true, Size = UDim2.new(1, -16, 0, 26), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 8, 1, -4), ZIndex = 6, Parent = card })
+			UI.stroke(card, if i == 1 then UI.C.gold else Color3.fromRGB(190, 120, 255), 2, 0.2)
+			card.MouseButton1Click:Connect(c[4])
+		end
+	end)
+end
+
 function P.raidShop()
 	open("raidShop", "レイドメダル交換所", 740, 340, function(body)
 		local d = ctx.prof()
