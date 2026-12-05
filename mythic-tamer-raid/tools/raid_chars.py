@@ -7,8 +7,26 @@ from PIL import Image
 KS = ['sun', 'moon', 'lava', 'sea', 'tree', 'gold']
 a = np.asarray(Image.open('assets/raw/raid/chars.jpg').convert('RGB')).astype(np.float32)
 m = np.minimum(a[..., 0], a[..., 2]) - a[..., 1]
-# 光のもや（マゼンタと混ざった色）は落とす。ドット絵なので、ふちはくっきり
-al = np.where(m < 70, 255, 0).astype(np.uint8)
+# 背景：マゼンタっぽい色のうち、画像のふちからつながっている所だけ（目や宝石などのピンクは中にあるので残る）
+# 光のもや（マゼンタと混ざった色）も、ふちからつながっていれば背景あつかい
+from scipy import ndimage
+bgc = m > 45
+lab, _ = ndimage.label(bgc)
+edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
+bg = np.isin(lab, edge[edge > 0])
+# 体の中にとじこめられた大きなマゼンタ（光の輪の内側・羽のすきま等）も背景。目や宝石くらいの小さいピンクは残す
+sz = ndimage.sum(np.ones_like(lab), lab, range(1, lab.max() + 1))
+big = [i + 1 for i, n in enumerate(sz) if n > 900]
+bg |= np.isin(lab, big)
+# 体の中にとじこめられたマゼンタ（腕と体のすきま等）：かなり濃いマゼンタだけ背景にする
+bg |= (m > 150) & ndimage.binary_opening(m > 150, iterations=2)
+al = np.where(bg, 0, 255).astype(np.uint8)
+# ふち1〜2ドットに残るマゼンタのにじみをとる（R・B を G に寄せる）
+ring = (al > 0) & ~ndimage.binary_erosion(al > 0, iterations=2)
+spill = np.clip(m - 20, 0, None) * ring
+a[..., 0] -= spill * 0.6
+a[..., 2] -= spill * 0.6
+a = np.clip(a, 0, 255)
 im = Image.fromarray(np.dstack([a.astype(np.uint8), al]), 'RGBA')
 col = (al > 0).sum(axis=0) > 6
 runs, x = [], 0
