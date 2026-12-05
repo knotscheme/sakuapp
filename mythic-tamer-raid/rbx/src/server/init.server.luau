@@ -157,18 +157,53 @@ end)
 -- 放置の入り直し：Roblox は20分なにもしないと切断するので、その前に
 -- 報酬を受け取り・保存してから同じゲームにテレポートする（バトル中なら、続きのWAVEを覚えておく）
 local TeleportService = game:GetService("TeleportService")
-local afkBusy: { [Player]: boolean } = {}
-local function afkFail(plr: Player)
-	local cs = afkBusy[plr]
-	if cs == nil then
+-- afkBusy[plr] = { cs = もとの canSave, n = 何回目か }
+local afkBusy: { [Player]: { cs: boolean, n: number } } = {}
+local AFK_TRIES = 4
+local afkTry
+local function afkFailed(plr: Player, why)
+	local st = afkBusy[plr]
+	if not st or not plr.Parent then
 		return
 	end
-	afkBusy[plr] = nil
-	PD.canSave[plr] = cs
+	warn("[MTR] 入り直しのテレポートに失敗（" .. st.n .. "回目）：", why)
+	-- 待つあいだの変化も保存されるように、いったん保存できる状態にもどす
+	PD.canSave[plr] = st.cs
+	if st.n >= AFK_TRIES then
+		afkBusy[plr] = nil
+		R.Notice:FireClient(plr, "afkFail")
+		return
+	end
+	task.delay(4 * st.n, function()
+		if afkBusy[plr] == st and plr.Parent then
+			afkTry(plr)
+		end
+	end)
+end
+afkTry = function(plr: Player)
+	local st = afkBusy[plr]
+	if not st then
+		return
+	end
+	st.n += 1
+	PD.save(plr)
+	-- 保存は済んだので、抜けるときの保存はしない（入り直した先の読みこみと重ならないように）
+	PD.canSave[plr] = false
+	-- 1〜2回目はふつうのサーバー、だめなら自分だけのサーバー（満員などでも入れる）
+	local opts = Instance.new("TeleportOptions")
+	if st.n >= 3 then
+		opts.ShouldReserveServer = true
+	end
+	local ok, err = pcall(function()
+		TeleportService:TeleportAsync(game.PlaceId, { plr }, opts)
+	end)
+	if not ok then
+		afkFailed(plr, err)
+	end
 end
 R.Afk.OnServerEvent:Connect(function(plr)
 	local d = PD.profiles[plr]
-	if not d or afkBusy[plr] ~= nil then
+	if not d or afkBusy[plr] then
 		return
 	end
 	local b = Battle.of[plr]
@@ -181,23 +216,12 @@ R.Afk.OnServerEvent:Connect(function(plr)
 		d.resume = nil
 	end
 	Rooms.leave(plr)
-	PD.save(plr)
-	-- 保存は済んだので、抜けるときの保存はしない（入り直した先の読みこみと重ならないように）
-	afkBusy[plr] = PD.canSave[plr] == true
-	PD.canSave[plr] = false
-	local ok, err = pcall(function()
-		TeleportService:TeleportAsync(game.PlaceId, { plr })
-	end)
-	if not ok then
-		warn("[MTR] 入り直しのテレポートに失敗：", err)
-		afkFail(plr)
-		R.Notice:FireClient(plr, "afkFail")
-	end
+	afkBusy[plr] = { cs = PD.canSave[plr] == true, n = 0 }
+	afkTry(plr)
 end)
-TeleportService.TeleportInitFailed:Connect(function(plr)
-	if afkBusy[plr] ~= nil then
-		afkFail(plr)
-		R.Notice:FireClient(plr, "afkFail")
+TeleportService.TeleportInitFailed:Connect(function(plr, result, msg)
+	if afkBusy[plr] then
+		afkFailed(plr, tostring(result) .. " " .. tostring(msg))
 	end
 end)
 Players.PlayerRemoving:Connect(function(plr)

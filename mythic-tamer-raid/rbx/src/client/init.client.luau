@@ -1926,7 +1926,7 @@ end
 do
 	local sent = false
 	player.Idled:Connect(function(t)
-		if sent or t < 15 * 60 then
+		if sent or t < 12 * 60 then
 			return
 		end
 		sent = true
@@ -1934,8 +1934,8 @@ do
 		task.delay(3, function()
 			R.Afk:FireServer()
 		end)
-		-- 失敗したとき用に、しばらくしたらもう一度送れるようにする
-		task.delay(90, function()
+		-- サーバーは4回まで試す。それでもだめなら、しばらくしてもう一度
+		task.delay(120, function()
 			sent = false
 		end)
 	end)
@@ -1943,7 +1943,7 @@ end
 
 R.Notice.OnClientEvent:Connect(function(kind, a, b, c)
 	if kind == "afkFail" then
-		toast("自動の入り直しに失敗しました。画面を触ると放置切断をさけられます")
+		toast("入り直しがうまくいきませんでした。少ししてからもう一度ためします")
 		return
 	end
 	if kind == "toss" then
