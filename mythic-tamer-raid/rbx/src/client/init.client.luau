@@ -406,7 +406,7 @@ local function setTag(a)
 end
 
 local function newActor(key: string, kind: string, opts)
-	local root = UI.frame({ Name = key, BackgroundTransparency = 1, Size = UDim2.fromOffset(0, 0), Parent = actorsLayer })
+	local root = UI.frame({ Name = key, BackgroundTransparency = 1, Size = UDim2.fromOffset(0, 0), Position = UDim2.fromOffset(opts.x or 0, opts.y or 0), Parent = actorsLayer })
 	local shadow = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.7, AnchorPoint = Vector2.new(0.5, 0.5), Parent = root })
 	UI.corner(shadow, 100)
 	local img = Instance.new("ImageLabel")
@@ -467,6 +467,13 @@ local function newActor(key: string, kind: string, opts)
 	end
 	if kind == "mon" then
 		addAura(a, dw, dh * ay)
+	end
+	-- 色違いの絵を作るあいだ（画像の読みこみ）に次の状態が届くと、同じキャラがもう1体作られる。
+	-- あとから作った方を捨てないと、捨てられた方が画面の真ん中に動かないまま残る
+	local ex = actors[key]
+	if ex and ex ~= a then
+		root:Destroy()
+		return ex
 	end
 	actors[key] = a
 	return a
