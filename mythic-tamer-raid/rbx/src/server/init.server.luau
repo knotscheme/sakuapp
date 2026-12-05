@@ -338,7 +338,7 @@ R.Move.OnServerEvent:Connect(function(plr, x, y, stop)
 	end
 	lastMove[plr] = now
 	if mode[plr] == "town" then
-		townTgt[plr] = Vector2.new(math.clamp(x, 48, 1232), math.clamp(y, 200, 680))
+		townTgt[plr] = Vector2.new(math.clamp(x, -600, 1232), math.clamp(y, 200, 680)) -- x<0 は訓練場
 	else
 		local b = Battle.of[plr]
 		if b then
@@ -599,6 +599,13 @@ for _, f in GC.FAC do
 end
 -- ランキングボード（足もと 722,612・幅80×高さ86。クライアントの RANK_BOARD と同じ）の上にも立てない
 table.insert(BLOCK, { 722 - 44, 612 - 92, 722 + 44, 612 + 6 })
+-- 街と訓練場のあいだの木の列（x=0 あたり）：道（y=226〜302）のところだけ通れる
+table.insert(BLOCK, { -26, 0, 40, 226 })
+table.insert(BLOCK, { -26, 302, 40, 800 })
+-- 訓練場のダミー（クライアントの TRAIN_DUMMY と同じ場所）の上には立てない
+for _, d in { { -415, 458, 14 }, { -340, 440, 30 }, { -265, 458, 14 } } do
+	table.insert(BLOCK, { d[1] - d[3], d[2] - 14, d[1] + d[3], d[2] + 6 })
+end
 local FOUNT = Vector2.new(640, 418)
 local slideSide = {}
 Players.PlayerRemoving:Connect(function(plr)

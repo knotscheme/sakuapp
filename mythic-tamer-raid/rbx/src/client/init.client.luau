@@ -10,6 +10,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Monsters = require(Shared.Config.Monsters)
 local Skills = require(Shared.Config.Skills)
 local G = require(Shared.Config.Game)
+local F = require(Shared.Formulas)
 local Fountain = require(Shared.Config.Fountain)
 local MQ = require(Shared.Config.MainQuest)
 local mqName, mqFill, mqNum, mqRew, mqCard -- 街のメインクエストの札
@@ -116,7 +117,7 @@ hit.ZIndex = 50
 hit.Parent = view
 
 local BOUNDS = {
-	town = { x0 = 0, x1 = 1280, y0 = 0, y1 = 720 },
+	town = { x0 = -640, x1 = 1280, y0 = 0, y1 = 720 }, -- x<0 は訓練場
 	battle = { x0 = -768, x1 = 768, y0 = -512, y1 = 512 },
 }
 local VIEW_H = 380 -- 画面の縦に入るワールドのピクセル
@@ -172,6 +173,8 @@ local FOLK = {
 }
 -- 野生のモンスター：草むらでじっとしている
 local WILD = { { 150, 360, "slime_Grass" }, { 250, 352, "rabbit_Grass" }, { 1110, 376, "turtle_Water" }, { 548, 540, "mushroom_Grass" }, { 800, 586, "beetle_Fire" } }
+-- 訓練場（街の左・x<0）のダミー：{ x, 足もとの y, 絵の番号（1 わら・2 よろい・3 丸太ゴーレム） }。石の台（中心 -340,440）の上
+local TRAIN_DUMMY = { { -415, 458, 1 }, { -340, 440, 3 }, { -265, 458, 2 } }
 local TALK = { "10WAVEごとにボスが出るんだって。", "ボスを倒すとたまごが出るよ！", "深いWAVEのボスほど、いいたまごを落とすらしい。", "みんなでWAVEスキップにチェックすると、敵が早く出てくるよ。", "金のたまご、いつか孵してみたいなあ。", "噴水の水、きれいでしょ？", "餌の店の木の実、回復にべんりだよ。", "魔導書を変えると、モンスターがぐっと強くなるよ。", "クラスの館でクラスロールができるよ。英雄の心を宿すと、その力が使えるようになるよ。", "色ちがいのモンスターを見たことある？", "強化の鍛冶屋さん、腕はたしかだよ。", "モンスターはドラッグで編成を入れかえられるよ。", "ハードはきびしいけど、レアなたまごが出やすいんだ。", "服屋の新作、かわいかったなあ。" }
 local townHits = {} -- { p = 立つ場所, lbl = ボタンの字, far = 届く距離, fn = function }（近くで「話す」ボタン）
 local RANK_BOARD = { 722, 612 } -- ランキングボードの足もと（噴水の右下、下の道のそば）
@@ -194,11 +197,12 @@ local function buildGround(sc: string, did: string?)
 	giftImgs = {}
 	loading.Text = "読み込み中…"
 	if sc == "town" then
+		-- 街の絵は 1920×720：左の 640（x=-640〜0）が訓練場
 		for j = 0, 1 do
-			for i = 0, 1 do
+			for i = 0, 2 do
 				local l = Sprite.new("Town/town_" .. i .. "_" .. j)
 				l.Size = UDim2.fromOffset(640, 360)
-				l.Position = UDim2.fromOffset(i * 640, j * 360)
+				l.Position = UDim2.fromOffset((i - 1) * 640, j * 360)
 				l.Parent = ground
 				task.wait()
 			end
@@ -223,6 +227,7 @@ local function buildGround(sc: string, did: string?)
 			table.insert(townHits, { p = Vector2.new(x, y), lbl = "話す", who = NPCN[f.id], ic = "Icon/" .. NPCIC[f.id], my = -104, fn = function() OPENERS[id]() end })
 		end
 		sign(700, 200, "ダンジョン入口")
+		sign(-60, 232, "訓練場")
 		-- ランキングボード（噴水の右下・道のそば）。タップでランキング
 		do
 			local bx, by = RANK_BOARD[1], RANK_BOARD[2]
@@ -2403,6 +2408,202 @@ local function applyFx(list)
 	end
 end
 
+-- 訓練場：先頭（リーダー）のモンスターのスキル・技・奥義を、ダミーに試せる。
+-- 見せるだけ（サーバーには送らない）なので、報酬・ゲージ・デイリーは変わらない。弾・奥義の演出はバトルと同じ applyFx を使う
+do
+	local TRAIN_X = -20 -- これより左にいると訓練のボタンが出る
+	local nextT = 0
+	local function lead()
+		if not profile then
+			return nil, 0
+		end
+		local party = {}
+		for _, uid in profile.party or {} do
+			for _, m in profile.mons or {} do
+				if m.uid == uid then
+					table.insert(party, m)
+					break
+				end
+			end
+		end
+		if not party[1] then
+			return nil, 0
+		end
+		return party[1], F.leadAtk(party, 1, profile.cls, profile.weapon, profile.up and profile.up.atk)
+	end
+	local function dummies(m)
+		local l = {}
+		for i = 1, #TRAIN_DUMMY do
+			local a = actors["etd" .. i]
+			if a then
+				table.insert(l, a)
+			end
+		end
+		table.sort(l, function(a, b)
+			return (a.x - m.x) ^ 2 + (a.y - m.y) ^ 2 < (b.x - m.x) ^ 2 + (b.y - m.y) ^ 2
+		end)
+		return l
+	end
+	local function dmgAt(a, v, delay, el)
+		task.delay(delay, function()
+			if a.root.Parent then
+				applyFx({ { "dmg", a.x, a.y, math.max(1, math.floor(v * (0.9 + math.random() * 0.2) + 0.5)), 2, el } })
+			end
+		end)
+	end
+	-- 弾を1発（バトルと同じ速さ 460px/秒。当たったときにダメージの数字）
+	local function fire(m, t, v, el, sec, delay)
+		task.delay(delay or 0, function()
+			if not (t.root.Parent and m.root.Parent) then
+				return
+			end
+			applyFx({ { "shot", m.x, m.y - 26, string.sub(t.key, 2), el, sec or 1 } })
+			local T = math.max(0.12, math.sqrt((t.x - m.x) ^ 2 + (t.y - t.dh * 0.45 - (m.y - 26)) ^ 2) / 460)
+			dmgAt(t, v, T, el)
+		end)
+		return (delay or 0) + 0.3
+	end
+	local function use(kind: string)
+		if os.clock() < nextT then
+			return
+		end
+		local L, atk = lead()
+		local m = actors["pet" .. myId]
+		local me = actors["p" .. myId]
+		if not (L and m and me) then
+			toast("先頭のモンスターがいません（編成で先頭にセットしてね）")
+			return
+		end
+		local SK = Skills[L.id]
+		local el = Monsters[L.id] and Monsters[L.id].el or nil
+		local ds = dummies(m)
+		if not SK or #ds == 0 then
+			return
+		end
+		local e = ds[1]
+		if kind == "sk" then
+			-- スキル（いつも効いている力）：説明を出して、ふつうの攻撃を3発
+			nextT = os.clock() + 1.2
+			showBanner("スキル：" .. tostring(SK.sk and SK.sk[1] or ""), SK.sk and SK.sk[2] or nil, ELC[el or ""])
+			for i = 1, 3 do
+				fire(m, ds[(i - 1) % #ds + 1], atk, el, 0, (i - 1) * 0.3)
+			end
+		elseif kind == "wz" then
+			local W = SK.wz
+			if not W then
+				return
+			end
+			nextT = os.clock() + 1.4
+			applyFx({ { "waza", m.x, m.y, W.n, el } })
+			local v = atk * (W.m or 2)
+			local sec = SK.sec
+			if W.t == "multi" then
+				for i = 1, math.min(W.k, #ds) do
+					fire(m, ds[i], v, el, sec, 0.22)
+				end
+			elseif W.t == "volley" then
+				for i = 1, W.k do
+					fire(m, e, v, el, sec, 0.22 + (i - 1) * 0.14)
+				end
+			elseif W.t == "aoe" then
+				local r = if W.r > 0 then W.r else W.k
+				fire(m, e, v, el, sec, 0.22)
+				local T = 0.22 + math.sqrt((e.x - m.x) ^ 2 + (e.y - m.y) ^ 2) / 460
+				task.delay(T, function()
+					applyFx({ { "aoe", e.x, e.y, r, el } })
+				end)
+				for i = 2, #ds do
+					if math.sqrt((ds[i].x - e.x) ^ 2 + (ds[i].y - e.y) ^ 2) < r + 40 then
+						dmgAt(ds[i], v * 0.7, T + 0.05, el)
+					end
+				end
+			elseif W.t == "field" then
+				applyFx({ { "field", e.x, e.y, sec or "", W.r, el } })
+				for i, t in ds do
+					dmgAt(t, v, 0.45 + i * 0.035, el)
+				end
+			elseif W.t == "all" then
+				applyFx({ { "claws", me.x, me.y, sec or "", 360, el } })
+				for i, t in ds do
+					dmgAt(t, v, 0.3 + i * 0.04, el)
+				end
+			elseif W.t == "line" then
+				local dx, dy = e.x - m.x, e.y - m.y
+				local l = math.max(1, math.sqrt(dx * dx + dy * dy))
+				applyFx({ { "beam", m.x, m.y - 24, math.floor(dx / l * 320), math.floor(dy / l * 320), el } })
+				dmgAt(e, v, 0.22, el)
+			else
+				fire(m, e, v, el, sec, 0.22)
+			end
+		elseif kind == "ou" then
+			local O = SK.ou
+			if not O then
+				return
+			end
+			applyFx({ { "ougi", m.x, m.y, O.n, el, myId .. "|" .. L.id .. "|" .. (if L.shiny then "1" else "0") } })
+			local d0 = math.max(0, (Fx.cutInUntil or 0) - os.clock())
+			nextT = os.clock() + d0 + 2.5
+			for i, t in ds do
+				dmgAt(t, atk * (O.m or 5), d0 + 0.5 + i * 0.12, el)
+			end
+			task.delay(d0 + 0.6, function()
+				if O.heal then
+					applyFx({ { "heal", me.x, me.y, math.floor(O.heal * 100) } })
+				end
+				if O.coin then
+					floatText(me.x, me.y - 90, (O.coinTx or "真夜中ボーナス！") .. "コイン×" .. O.coin .. "（バトルで）", UI.C.gold, 13, 20)
+				end
+			end)
+		end
+	end
+	-- ボタン：「話す」ボタンと同じ所（ダッシュの左・下のボタンの上）。訓練場にいるときだけ
+	local box = UI.frame({ Name = "Train", AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(372, 96), Position = UDim2.new(1, -92, 1, -96), BackgroundTransparency = 0.15, Visible = false, Parent = root })
+	UI.corner(box, 12)
+	UI.stroke(box, UI.C.gold, 2, 0.3)
+	local title = UI.text({ Text = "訓練場", TextSize = 13, TextColor3 = UI.C.gold, Size = UDim2.new(1, -16, 0, 18), Position = UDim2.fromOffset(8, 5), Parent = box })
+	local bs = {}
+	for i, k in { { "sk", "スキル", "sub" }, { "wz", "技", "green" }, { "ou", "奥義", "gold" } } do
+		bs[k[1]] = UI.btn(box, { text = k[2], kind = k[3], ts = 12, size = UDim2.fromOffset(112, 60), pos = UDim2.fromOffset(8 + (i - 1) * 120, 28) }, function()
+			use(k[1])
+		end)
+	end
+	local lastK = nil
+	RunService.Heartbeat:Connect(function()
+		local me = actors["p" .. myId]
+		local on = scene == "town" and townHud.Visible and me ~= nil and me.x < TRAIN_X and #modalLayer:GetChildren() == 0
+		if on ~= box.Visible then
+			box.Visible = on
+			if on then
+				UI.pop(box)
+			end
+		end
+		if on then
+			local L = lead()
+			local k = L and L.id
+			if k ~= lastK then
+				lastK = k
+				local SK = k and Skills[k]
+				local mn = k and Monsters[k]
+				title.Text = if mn then "訓練場　リーダー：" .. mn.n else "訓練場　（編成の先頭のモンスターで試せます）"
+				-- ボタンの文字（2行目に名前。長い名前は折り返す）
+				local function setTxt(b, t)
+					local l = b:FindFirstChild("Ct") and b.Ct:FindFirstChildOfClass("TextLabel")
+					if l then
+						l.AutomaticSize = Enum.AutomaticSize.None
+						l.Size = UDim2.new(0, 104, 1, 0)
+						l.TextWrapped = true
+						l.TextSize = 11
+						l.Text = t
+					end
+				end
+				setTxt(bs.sk, "スキル\n" .. (if SK and SK.sk then SK.sk[1] else "－"))
+				setTxt(bs.wz, "技\n" .. (if SK and SK.wz then SK.wz.n else "－"))
+				setTxt(bs.ou, "奥義\n" .. (if SK and SK.ou then SK.ou.n else "－"))
+			end
+		end
+	end)
+end
+
 local function syncActor(key: string, kind: string, x: number, y: number, opts)
 	local a = actors[key]
 	if a and kind == "player" and (a.opts.c ~= opts.c or a.opts.bw ~= opts.bw or a.opts.name ~= opts.name) then
@@ -2464,6 +2665,19 @@ local function ensureTown()
 	for i, w in WILD do
 		if Monsters[w[3]] then
 			put("wild" .. i, "mon", w[1], w[2], { k = w[3] })
+		end
+	end
+	-- 訓練場のダミー（敵として置くので、技の弾・奥義・ダメージの数字がバトルと同じように当たる）
+	for i, d in TRAIN_DUMMY do
+		local a = put("etd" .. i, "enemy", d[1], d[2], { k = "slime_Fire" })
+		if not a.dummy then
+			a.dummy = true
+			a.still = true
+			local _, w, h = Sprite.content("Misc/dummy_" .. d[3])
+			Sprite.apply(a.img, "Misc/dummy_" .. d[3])
+			a.img.Size = UDim2.fromOffset(w, h)
+			a.img.AnchorPoint = Vector2.new(0.5, 1)
+			a.dh = h
 		end
 	end
 end
@@ -2809,6 +3023,8 @@ RunService.RenderStepped:Connect(function(dt)
 				local ph = a.t * math.pi / 0.3
 				oy = -math.floor(math.abs(math.sin(ph)) * 4 + 0.5)
 				rot = math.sin(ph) * 6 * (if a.flip then -1 else 1)
+			elseif a.still then
+				oy = 0
 			elseif a.boss then
 				oy = math.floor(math.sin(a.t * 2) * 2 + 0.5)
 			else

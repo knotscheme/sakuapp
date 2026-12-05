@@ -91,7 +91,8 @@ def module(group, items):
 
 # 街：1280×720 を 640×360 の4枚に
 town = Image.open('rbx/assets/town.png')
-module('Town', [(f'town_{i}_{j}', town.crop((i * 640, j * 360, i * 640 + 640, j * 360 + 360))) for j in range(2) for i in range(2)])
+# 街は 1920×720（左の 640 が訓練場。ゲームの座標では x=-640〜1280）
+module('Town', [(f'town_{i}_{j}', town.crop((i * 640, j * 360, i * 640 + 640, j * 360 + 360))) for j in range(2) for i in range(town.width // 640)])
 # ダンジョンの地面：256×256 の区画（x=-3..2, y=-2..1）。ダンジョンごとに1グループ（Arena<id>）
 for dd in sorted(glob.glob('rbx/assets/arena/*/')):
     did = os.path.basename(dd.rstrip('/'))
@@ -125,7 +126,7 @@ _yy, _xx = _np.mgrid[0:64, 0:64]
 _r = _np.sqrt((_xx - 31.5) ** 2 + (_yy - 31.5) ** 2) / 32
 _ga = _np.zeros((64, 64, 4), 'uint8'); _ga[..., :3] = 255; _ga[..., 3] = (_np.clip(1 - _r, 0, 1) ** 1.8 * 255).astype('uint8')
 _glow = Image.fromarray(_ga, 'RGBA')
-module('Misc', [(f'egg_{n}', eggs.crop((i * 56, 0, i * 56 + 56, 64))) for i, n in enumerate(names)] + [('sign', _sign.crop(_sign.getbbox())), ('glow', _glow), ('rankboard', Image.open('assets/pixel/misc/rankboard.png').convert('RGBA'))])  # sign：街の看板（42×46）／rankboard：ランキングボード
+module('Misc', [(f'egg_{n}', eggs.crop((i * 56, 0, i * 56 + 56, 64))) for i, n in enumerate(names)] + [('sign', _sign.crop(_sign.getbbox())), ('glow', _glow), ('rankboard', Image.open('assets/pixel/misc/rankboard.png').convert('RGBA'))] + [(f'dummy_{i}', Image.open(f'assets/pixel/misc/dummy_{i}.png').convert('RGBA')) for i in (1, 2, 3)])  # dummy：訓練場のダミー（tools/dummy_cut.py）  # sign：街の看板（42×46）／rankboard：ランキングボード
 # クラスの絵（assets/class。tools/class_art.py で紫を抜いたもの）：立ち絵 art_<ID>・アイコン icon_<ID>、背景は別グループ
 module('Class', [('art_' + os.path.basename(f)[6:-4], Image.open(f)) for f in sorted(glob.glob('assets/class/class_*.png')) if not f.endswith('_bg.png')] + [('icon_' + os.path.basename(f)[10:-4], Image.open(f)) for f in sorted(glob.glob('assets/class/classicon_*.png'))])
 _cbg = Image.open('assets/class/class_bg.png').convert('RGBA')
