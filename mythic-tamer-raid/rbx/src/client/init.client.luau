@@ -1740,6 +1740,81 @@ local function prizeBubble(a, info)
 	end)
 end
 
+-- 当たりが噴水から現れる：水しぶきの柱が立ち、当たりの絵がぽーんと飛び出して、回した人のところへ飛んでいく → 頭の上にふきだし
+local function ftEmerge(a, info)
+	local pz = Fountain.prizes[info.i]
+	if not pz then
+		return
+	end
+	local fx, fy = 640, 404
+	local rare = info.i <= 4
+	-- 水柱
+	Fx.sheet("hit_water", fx, fy + 6, if rare then 190 else 140, 0.6, { g = true })
+	burst(fx, fy, Color3.fromRGB(150, 220, 255), 40, 3)
+	sparks(fx, fy - 20, Color3.fromRGB(120, 200, 255), 12, 46)
+	Audio.sfx("jump", 0, 0.6)
+	if rare then
+		burst(fx, fy - 30, UI.C.gold, 70, 4)
+		sparks(fx, fy - 40, UI.C.gold, 16, 70)
+	end
+	local art = pz.art
+	if pz.b == "elem" and info.b then
+		art = "Icon/bait_" .. info.b
+	end
+	local sz = if pz.big then 60 else 34
+	local img = Sprite.new(art, false, info.shiny)
+	img.AnchorPoint = Vector2.new(0.5, 0.5)
+	img.Size = UDim2.fromOffset(sz, sz)
+	img.ZIndex = 7
+	if not pz.big then
+		img.ResampleMode = Enum.ResamplerMode.Default
+	end
+	img.Parent = fxLayer
+	-- うしろの光
+	local gl = UI.frame({ BackgroundColor3 = if rare then Color3.fromRGB(255, 230, 120) else Color3.fromRGB(210, 245, 255), BackgroundTransparency = 0.45, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(sz + 16, sz + 16), ZIndex = 6, Parent = fxLayer })
+	UI.corner(gl, 999)
+	local t0 = os.clock()
+	local conn
+	conn = RunService.RenderStepped:Connect(function()
+		local t = os.clock() - t0
+		local x, y
+		if t < 0.45 then
+			-- 噴水からぽーんと飛び出す
+			local p = t / 0.45
+			x, y = fx, fy - 10 - 90 * (1 - (1 - p) ^ 2)
+		elseif t < 1.15 then
+			-- 上でくるくる光る
+			x, y = fx, fy - 100 + math.sin((t - 0.45) * 8) * 4
+		else
+			-- 回した人の頭へ飛んでいく
+			local p = math.min(1, (t - 1.15) / 0.45)
+			local hx, hy = a.x, a.y + (a.tagTop or -78) - 10
+			x = fx + (hx - fx) * p
+			y = (fy - 100) + (hy - (fy - 100)) * p - 60 * 4 * p * (1 - p)
+			img.Size = UDim2.fromOffset(sz * (1 - 0.5 * p), sz * (1 - 0.5 * p))
+			gl.BackgroundTransparency = 0.45 + 0.55 * p
+			if p >= 1 then
+				conn:Disconnect()
+				img:Destroy()
+				gl:Destroy()
+				sparks(hx, hy, if rare then UI.C.gold else Color3.fromRGB(200, 240, 255), 8, 26)
+				Audio.sfx("coin", 0, 0.5)
+				prizeBubble(a, info)
+				return
+			end
+		end
+		img.Position = UDim2.fromOffset(x, y)
+		img.Rotation = if t < 1.15 then math.sin(t * 6) * 10 else 0
+		gl.Position = img.Position
+		gl.Rotation = t * 90
+		if not a.root.Parent then
+			conn:Disconnect()
+			img:Destroy()
+			gl:Destroy()
+		end
+	end)
+end
+
 local function tossCoins(uid: number, n: number, info)
 	if scene ~= "town" then
 		return
@@ -1748,11 +1823,20 @@ local function tossCoins(uid: number, n: number, info)
 	if not a then
 		return
 	end
-	-- ほかの人には、投げおわったあとに何が出たかを頭の上に出す（自分はルーレットで見る）
-	if info and uid ~= myId then
-		task.delay(0.55 + math.min(n, 5) * 0.12 + 1.2, function()
-			if scene == "town" then
-				prizeBubble(a, info)
+	-- 当たりが噴水から現れる（みんなに見える）。ほかの人は投げおわった少しあと（ルーレットが回るころ）、
+	-- 自分はルーレットの窓を閉じてから（先に見えると結果がわかってしまうので）
+	if info then
+		task.spawn(function()
+			task.wait(0.55 + math.min(n, 5) * 0.12 + (if uid == myId then 1.2 else 2.2))
+			if uid == myId then
+				local t0 = os.clock()
+				while (#modalLayer:GetChildren() > 0 or Panels.current ~= nil) and os.clock() - t0 < 60 do
+					task.wait(0.2)
+				end
+				task.wait(0.3)
+			end
+			if scene == "town" and a.root.Parent then
+				ftEmerge(a, info)
 			end
 		end)
 	end

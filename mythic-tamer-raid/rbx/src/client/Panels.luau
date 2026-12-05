@@ -3485,13 +3485,43 @@ function P.fountain()
 			ftPending = nil
 			task.spawn(animate, res)
 		end
-		local canAll = math.max(1, left)
-		UI.btn(R, { text = "1回まわす", kind = "sub", dis = left < 1, ts = 14, price = { "coin", Fountain.cost }, size = UDim2.new(0.5, -4, 0, 52), pos = UDim2.new(0, 0, 1, -56) }, function()
-			spin(1)
-		end)
-		UI.btn(R, { text = canAll .. "回まわす", kind = "gold", dis = left < 2, ts = 14, price = { "coin", Fountain.cost * canAll }, size = UDim2.new(0.5, -4, 0, 52), anchor = Vector2.new(1, 0), pos = UDim2.new(1, 0, 1, -56) }, function()
-			spin(left)
-		end)
+		if left < 1 then
+			-- 回しきった：いつ回せるかを大きく出す（1秒ごとに数字が減る）
+			local wb = UI.frame({ BackgroundColor3 = Color3.fromRGB(30, 40, 70), Size = UDim2.new(1, 0, 0, 52), Position = UDim2.new(0, 0, 1, -56), Parent = R })
+			UI.corner(wb, 10)
+			UI.stroke(wb, Color3.fromRGB(140, 220, 255), 2, 0.3)
+			UI.text({ Text = "💧 噴水はひと休み中", TextSize = 11, TextColor3 = Color3.fromRGB(160, 210, 240), Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 4), Parent = wb })
+			local wt = UI.text({ Text = "", TextSize = 18, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromOffset(0, 22), Parent = wb })
+			local function upd()
+				local l2, w2 = ftState(ctx.prof())
+				if l2 > 0 then
+					-- 時間が来たら回せる画面に切りかえる
+					wt.Parent = nil
+					if P.current == "fountain" then
+						P.fountain()
+					end
+					return
+				end
+				local at = os.date("*t", ctx.now() + w2)
+				wt.Text = string.format("あと %s（%d:%02d から）%d回まわせる", UI.fmtTime(w2), at.hour, at.min, Fountain.max)
+			end
+			upd()
+			task.spawn(function()
+				while wt.Parent do
+					task.wait(1)
+					if wt.Parent then
+						upd()
+					end
+				end
+			end)
+		else
+			UI.btn(R, { text = "1回まわす", kind = "sub", ts = 14, price = { "coin", Fountain.cost }, size = UDim2.new(0.5, -4, 0, 52), pos = UDim2.new(0, 0, 1, -56) }, function()
+				spin(1)
+			end)
+			UI.btn(R, { text = left .. "回まわす", kind = "gold", dis = left < 2, ts = 14, price = { "coin", Fountain.cost * left }, size = UDim2.new(0.5, -4, 0, 52), anchor = Vector2.new(1, 0), pos = UDim2.new(1, 0, 1, -56) }, function()
+				spin(left)
+			end)
+		end
 	end)
 end
 
