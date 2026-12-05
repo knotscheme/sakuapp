@@ -1504,4 +1504,66 @@ function Fx.sheetUI(name: string, parent: Instance, cx: number, cy: number, sz: 
 	return o
 end
 
+-- 水が画面を飲みこむ（ルリアの奥義）：下から波が一気にせり上がって画面をうめ、泡が上り、引いていく
+function Fx.flood(delay: number, view: Frame, shake: (number, number) -> ())
+	task.delay(delay, function()
+		local vs = view.AbsoluteSize
+		local W2, H2 = vs.X, vs.Y
+		local box = UI.frame({ Name = "Flood", BackgroundTransparency = 1, ClipsDescendants = true, Size = UDim2.fromScale(1, 1), ZIndex = 35, Parent = view })
+		-- 大波の絵（Fx/ruria_wave：上 25% が波のふち）。画面より少し広くして左右にゆらす。絵の下は同じ色でうめる
+		local IW = W2 * 1.2
+		local IH = IW * 506 / 1024
+		local water = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(IW, IH + H2), Position = UDim2.fromOffset(-W2 * 0.1, H2 + 20), ZIndex = 35, Parent = box })
+		local ok = pcall(function()
+			local img = Sprite.new("Fx/ruria_wave")
+			img.Size = UDim2.fromOffset(IW, IH)
+			img.ImageTransparency = 0.15
+			img.ZIndex = 36
+			img.Parent = water
+		end)
+		local under = UI.frame({ BackgroundColor3 = Color3.fromRGB(12, 52, 120), BackgroundTransparency = 0.15, Size = UDim2.new(1, 0, 1, -IH + 2), Position = UDim2.fromOffset(0, IH - 2), ZIndex = 35, Parent = water })
+		if not ok then
+			under.Size = UDim2.fromScale(1, 1)
+			under.Position = UDim2.fromOffset(0, 0)
+		end
+		-- せり上がる：波のふち（絵の上から 15%）が画面の上をこえるところまで
+		local topY = -IH * 0.32
+		UI.tween(water, 0.5, { Position = UDim2.fromOffset(-W2 * 0.1, topY) })
+		task.spawn(function()
+			local t0 = os.clock()
+			while box.Parent and os.clock() - t0 < 2.4 do
+				local t = os.clock() - t0
+				water.Position = UDim2.fromOffset(-W2 * 0.1 + math.sin(t * 3) * W2 * 0.05, water.Position.Y.Offset)
+				task.wait()
+			end
+		end)
+		shake(10, 0.4)
+		if Fx.onSfx then
+			Fx.onSfx("boom")
+		end
+		-- 泡が上っていく
+		for _ = 1, 26 do
+			task.delay(0.3 + math.random() * 0.9, function()
+				if not box.Parent then
+					return
+				end
+				local sz = math.random(8, 24)
+				local x = math.random(0, W2)
+				local bb = UI.frame({ BackgroundColor3 = Color3.fromRGB(230, 252, 255), BackgroundTransparency = 0.5, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(sz, sz), Position = UDim2.fromOffset(x, H2 + 20), ZIndex = 37, Parent = box })
+				UI.corner(bb, 999)
+				UI.stroke(bb, Color3.new(1, 1, 1), 1.5, 0.2)
+				UI.tween(bb, 0.9 + math.random() * 0.5, { Position = UDim2.fromOffset(x + math.random(-30, 30), -30) })
+			end)
+		end
+		-- 引いていく（下へ流れ落ちる）
+		task.delay(1.3, function()
+			UI.tween(water, 0.7, { Position = UDim2.fromOffset(water.Position.X.Offset, H2 + 40) })
+		end)
+		task.delay(2.2, function()
+			box:Destroy()
+		end)
+	end)
+end
+
+
 return Fx
