@@ -31,5 +31,7 @@ return {
 		fanfare = { "rbxasset://sounds/electronicpingshort.wav", 0.6, 1.2 },
 		wave = { "rbxasset://sounds/unsheath.wav", 0.6, 0.8 },
 		jump = { "rbxasset://sounds/action_jump.mp3", 0.4, 1 },
+		pin = { "rbxasset://sounds/electronicpingshort.wav", 1.0, 1.5 }, -- 拡声器の「ピン」（高い）
+		pon = { "rbxasset://sounds/electronicpingshort.wav", 1.0, 1.12 }, -- 拡声器の「ポン」（低い）
 	},
 }
