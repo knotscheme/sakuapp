@@ -23,6 +23,8 @@ return {
 	sec_noel_waza = { n = 8, b = 0.946 },
 	sec_phoenix_ult = { n = 8, b = 0.929 },
 	sec_phoenix_waza = { n = 8, b = 0.839 },
+	sec_ruria_ult = { n = 8, b = 0.946 },
+	sec_ruria_waza = { n = 8, b = 0.777 },
 	sec_volk_ult = { n = 8, b = 0.929 },
 	sec_volk_waza = { n = 8, b = 0.929 },
 	secret_burst = { n = 8, b = 0.946 },

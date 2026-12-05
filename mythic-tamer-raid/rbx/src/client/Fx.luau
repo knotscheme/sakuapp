@@ -1100,8 +1100,8 @@ function Fx.secWaza(k: string, x: number, y: number)
 		task.delay(0.12, function()
 			Fx.ring(x, y - 6, Color3.fromRGB(230, 250, 255), 90, 0.45)
 		end)
-		Fx.sheet(secSh(k, true), x, y - 4, 130, 0.5)
-		Fx.parts(x, y - 20, "Water", 10, 70, 36)
+		Fx.sheet(secSh(k, true), x, y + 10, 200, 0.75, { g = true })
+		Fx.parts(x, y - 20, "Water", 12, 80, 40)
 		Fx.notes(x, y - 30, 3)
 	elseif k == "lilith" then
 		-- 足もとから氷の柱が立ち、光って砕ける
@@ -1387,15 +1387,16 @@ function Fx.secUlt(k: string, list, cx: number, cy: number, mx: number, my: numb
 			Fx.ring(cx, cy + 60, Color3.fromRGB(255, 230, 120), 300, 0.9)
 		end)
 		Fx.notes(mx, my - 60, 5)
-		Fx.sheet(secSh(k, false), cx, cy + UG, US + 20, 1.7, { g = true, dl = 0.3, at = 0.45, cb = function()
+		-- まん中の大噴水（魔法陣→噴き上がり→金貨と水のかさ）。噴き上がる瞬間に敵ごとの水柱
+		Fx.sheet(secSh(k, false), cx, cy + UG, US + 60, 2.0, { g = true, dl = 0.3, at = 0.45, cb = function()
 			if Fx.onShake then
-				Fx.onShake(12, 0.45)
+				Fx.onShake(14, 0.5)
 			end
 			for i, en in list do
-				task.delay((i - 1) * 0.04, function()
-					-- 水柱：下から上へ大きくのびる
-					Fx.sheet("hit_water", en.x, en.y - 10, 190, 0.6, { g = true })
-					Fx.sheet("hit_water", en.x, en.y - 70, 150, 0.55, { dl = 0.1 })
+				task.delay((i - 1) * 0.05, function()
+					-- 敵の足もとにも小さな噴水が噴き上がる
+					Fx.sheet(secSh(k, false), en.x, en.y + 14, 230, 1.1, { g = true })
+					Fx.sheet(secSh(k, true), en.x, en.y + 10, 170, 0.6, { g = true, dl = 0.05 })
 					Fx.parts(en.x, en.y - 30, "Water", 12, 90, 70)
 					if onHit then
 						onHit(en)
@@ -1403,8 +1404,13 @@ function Fx.secUlt(k: string, list, cx: number, cy: number, mx: number, my: numb
 				end)
 			end
 		end })
-		Fx.sheet(secSh(k, false), cx - 320, cy + UG - 20, US * 0.7, 1.6, { g = true, dl = 0.55 })
-		Fx.sheet(secSh(k, false), cx + 320, cy + UG - 20, US * 0.7, 1.6, { g = true, dl = 0.7 })
+		-- 左右にも少しおくれて噴水
+		Fx.sheet(secSh(k, false), cx - 330, cy + UG - 10, US * 0.75, 1.8, { g = true, dl = 0.55 })
+		Fx.sheet(secSh(k, false), cx + 330, cy + UG - 10, US * 0.75, 1.8, { g = true, dl = 0.75 })
+		-- 最後にもう一度、水の輪がひろがる
+		task.delay(1.9, function()
+			Fx.ring(cx, cy + 60, Color3.fromRGB(200, 245, 255), 420, 0.8)
+		end)
 		task.delay(0.6, function()
 			Fx.coinRain(cx, cy, 40, 1.8)
 		end)
