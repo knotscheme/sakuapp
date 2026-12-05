@@ -2965,12 +2965,12 @@ function P.gacha(gk: string?)
 			bg.ScaleType = Enum.ScaleType.Crop
 			bg.ZIndex = 1
 			if GC.dim then
-				bg.ImageColor3 = Color3.new(GC.dim, GC.dim * 0.92, GC.dim * 0.9)
+				bg.ImageColor3 = Color3.new(GC.dim, GC.dim, GC.dim)
 				-- 下を暗く：キャラの足もとと文字を見やすく
-				local sh = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), Size = UDim2.fromScale(1, 0.55), AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), ZIndex = 1, Parent = ban })
+				local sh = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), Size = UDim2.fromScale(1, 0.35), AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), ZIndex = 1, Parent = ban })
 				local sg = Instance.new("UIGradient")
 				sg.Rotation = 90
-				sg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.25) })
+				sg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.45) })
 				sg.Parent = sh
 			end
 			bg.Parent = ban
@@ -2979,9 +2979,9 @@ function P.gacha(gk: string?)
 			UI.corner(moon, 999)
 		end
 		UI.text({ Text = GC.tag or "", TextSize = 13, TextColor3 = hex(GC.tagCol or "#ff6a6a"), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(300, 16), Position = UDim2.fromOffset(14, 8), ZIndex = 5, Parent = ban })
-		local ttl = UI.text({ Text = GC.name, TextSize = if GC.glow then 34 else 28, TextColor3 = if GC.glow then Color3.fromRGB(255, 226, 120) else Color3.new(1, 1, 1), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(400, 34), Position = UDim2.fromOffset(14, 24), ZIndex = 13, Parent = ban })
+		local ttl = UI.text({ Text = GC.name, TextSize = if GC.gold then 34 else 28, TextColor3 = if GC.gold then Color3.fromRGB(255, 226, 120) else Color3.new(1, 1, 1), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(400, 34), Position = UDim2.fromOffset(14, 24), ZIndex = 13, Parent = ban })
 		ttl.TextStrokeTransparency = 0.1
-		ttl.TextStrokeColor3 = if GC.glow then Color3.fromRGB(110, 20, 0) else Color3.new(0, 0, 0)
+		ttl.TextStrokeColor3 = if GC.gold then Color3.fromRGB(110, 20, 0) else Color3.new(0, 0, 0)
 		UI.text({ Text = GC.period, TextSize = 11, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(300, 14), Position = UDim2.fromOffset(14, 58), ZIndex = 5, Parent = ban })
 		for j = #GC.banner, 1, -1 do
 			local bn = GC.banner[j]
