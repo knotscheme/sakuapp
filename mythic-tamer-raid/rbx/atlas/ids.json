@@ -130,20 +130,20 @@
   "id": 97384549109940
  },
  "FxSheet_0.png": {
-  "sha": "059588833bf29a58de4d20c38bd61eac989e33c5",
-  "id": 94964184116392
+  "sha": "e2cb42b74da30778d1cd4afadb316e3f4921fe6f",
+  "id": 110299481226179
  },
  "FxSheet_1.png": {
-  "sha": "6ccdf1dd08400056844dae25f12fe73ebfa334b2",
-  "id": 77484262963366
+  "sha": "b1a85f5b6cc5eefe56465df9b2b4a99b6ae6845e",
+  "id": 74598146853466
  },
  "GachaBg_0.png": {
   "sha": "ce837e42695109d6ff781c7058c2bca467850cb0",
   "id": 137627732139435
  },
  "FxSheet_2.png": {
-  "sha": "887be60566ffe87aa861413a3dcba9c4b87b3de1",
-  "id": 102374182177818
+  "sha": "a5cef2d9def5efee02fc03d0b945cdc8878d4d2b",
+  "id": 115960890406790
  },
  "Av_12.png": {
   "sha": "0383998fa726836c569e65cc77a8f9352a3c6347",
@@ -214,8 +214,8 @@
   "id": 133597561430005
  },
  "FxSheet_3.png": {
-  "sha": "cc05e879bdecc583a68b0c9ebb4b6e0dd0a0e7c8",
-  "id": 91215880736097
+  "sha": "35e204e71e73ded07b14e77b3cd239b9a57b4908",
+  "id": 83768935578910
  },
  "GachaBg_1.png": {
   "sha": "b6b30795329d909484a7ee96d36635c84734b5cb",
@@ -250,7 +250,19 @@
   "id": 94217396886784
  },
  "FxSheet_4.png": {
-  "sha": "17c15ee1464d954d3472e7ae5108a1685040b835",
-  "id": 138007489226319
+  "sha": "5957c01ab80a9ab1b303c47a12c3057164c56ca3",
+  "id": 109947242462077
+ },
+ "FxSheet_5.png": {
+  "sha": "203e5e5dbf92be1ba5a554b3d748d787855ab508",
+  "id": 104008149643760
+ },
+ "FxSheet_6.png": {
+  "sha": "6a646096b41da4269d2031ee8deac842ac8ffa5c",
+  "id": 88881199006818
+ },
+ "FxSheet_7.png": {
+  "sha": "51b245e9c0571fc82faf396bde53ab324deec9cf",
+  "id": 128870757761226
  }
 }
