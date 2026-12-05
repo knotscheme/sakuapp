@@ -1015,15 +1015,15 @@ function Fx.god(cx: number, y: number, dir: number, dur: number, k: number?, spr
 		return
 	end
 	k = k or 1
-	local w, h = (sw or 520) * k, (sh or 239) * k
+	local w, h = (sw or 352) * k, (sh or 162) * k -- 元のドットのちょうど2倍（半端な倍率だとモザイクっぽくなる）
 	local x0, x1 = cx - dir * 640, cx + dir * 640
 	local imgs = {}
-	for i = 3, 0, -1 do
+	for i = 2, 0, -1 do
 		local l = Sprite.new(spr or "Fx/hana_god", dir < 0)
 		l.AnchorPoint = Vector2.new(0.5, 0.5)
 		l.Size = UDim2.fromOffset(w, h)
 		l.ZIndex = 6100 - i
-		l.ImageTransparency = if i == 0 then 0 else 0.45 + i * 0.15
+		l.ImageTransparency = if i == 0 then 0 else 0.55 + i * 0.15
 		l.Parent = layer
 		imgs[i] = l
 	end
@@ -1034,7 +1034,7 @@ function Fx.god(cx: number, y: number, dir: number, dur: number, k: number?, spr
 	end
 	run(dur + 0.12, root, function(t)
 		for i, l in imgs do
-			local p = math.clamp((t - i * 0.04) / dur, 0, 1)
+			local p = math.clamp((t - i * 0.06) / dur, 0, 1)
 			local e = p * p * (3 - 2 * p)
 			local x = x0 + (x1 - x0) * e
 			l.Position = UDim2.fromOffset(x, y + math.sin(p * math.pi) * -40)
@@ -1141,13 +1141,13 @@ function Fx.secUlt(k: string, list, cx: number, cy: number, mx: number, my: numb
 		local hitDone = {}
 		for pi, ps in passes do
 			task.delay(ps[3], function()
-				Fx.god(cx, cy + ps[2], ps[1], 0.62, if pi == #passes then 1.25 else 1)
+				Fx.god(cx, cy + ps[2], ps[1], 1.25, 1)
 				-- 通り道の敵をひっかく
 				for _, en in list do
 					if math.abs(en.y - (cy + ps[2])) < 140 and not hitDone[en] then
 						hitDone[en] = true
-						local dt = (en.x - (cx - ps[1] * 560)) * ps[1] / 1120 * 0.62
-						task.delay(math.clamp(dt, 0, 0.62), function()
+						local dt = (en.x - (cx - ps[1] * 560)) * ps[1] / 1120 * 1.25
+						task.delay(math.clamp(dt, 0, 1.25), function()
 							Fx.sheet(secSh(k, true), en.x, en.y - 20, 150, 0.5)
 						end)
 					end
@@ -1239,10 +1239,10 @@ function Fx.secUlt(k: string, list, cx: number, cy: number, mx: number, my: numb
 	elseif k == "alicia" then
 		-- 竜姫転身・セイクリッドブレス：金の魔法陣→光の柱→光の竜が立ちのぼってブレス→大爆発。
 		-- そのあいだ光の竜が画面を3回横切り、敵ごとに光の槍が刺さる。味方は回復の光
-		local passes = { { 1, -120, 0.0 }, { -1, 60, 0.45 }, { 1, 170, 0.9 } }
+		local passes = { { 1, -120, 0.0 }, { -1, 60, 0.6 }, { 1, 170, 1.2 } }
 		for pi, ps in passes do
 			task.delay(ps[3], function()
-				Fx.god(cx, cy + ps[2], ps[1], 0.7, if pi == #passes then 1.2 else 0.95, "Fx/alicia_dragon", 470, 252, "Light")
+				Fx.god(cx, cy + ps[2], ps[1], 1.35, 1, "Fx/alicia_dragon", 366, 196, "Light")
 				if Fx.onShake then
 					Fx.onShake(4, 0.2)
 				end
