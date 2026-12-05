@@ -1684,9 +1684,10 @@ function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ()
 	local stage = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.fromOffset(960, 540), ZIndex = 41, Parent = root })
 	local sc = scaleOf(stage)
 	sc.Scale = math.max(0.3, root.AbsoluteSize.Y / 540)
-	local TOT = 3.6
+	local TOT = 4.7
+	local A = 2.2 -- ボスが消えてから大技がはじまる
 	run(TOT, root, function(t)
-		dim.BackgroundTransparency = 1 - kf(t, { { 0, 0 }, { 0.25, 0.62 }, { 2.9, 0.62 }, { 3.5, 0 } })
+		dim.BackgroundTransparency = 1 - kf(t, { { 0, 0 }, { 0.25, 0.62 }, { TOT - 0.6, 0.62 }, { TOT, 0 } })
 	end)
 	-- ボスの絵（もともと上半身だけの絵）：高さ 420 で、絵の下のふちが画面の下にかくれるように全部見せる
 	local _, iw, ih = Sprite.content("Raid/" .. k)
@@ -1719,18 +1720,20 @@ function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ()
 	local mouth = Vector2.new(480, topY + BH * 0.3) -- 大技の出どころ（顔のあたり）
 	run(TOT, holder, function(t)
 		-- せり上がる（地鳴り）→ 咆哮でぐっと大きく → 大技のあいだ少しゆれる → 沈む
-		local y = kf(t, { { 0, 560 }, { 0.25, 560 }, { 0.95, topY - 14 }, { 1.1, topY }, { 2.95, topY }, { 3.5, 600 } })
+		local y = kf(t, { { 0, 560 }, { 0.25, 560 }, { 0.95, topY - 14 }, { 1.1, topY }, { 1.75, topY }, { 2.1, topY - 30 } })
 		local jx = if t > 0.25 and t < 1.0 then math.sin(t * 70) * 4 elseif t > 1.6 and t < 2.7 then math.sin(t * 50) * 2 else 0
 		if dip.t0 > 0 then
 			y += kf(os.clock() - dip.t0, { { 0, 0 }, { 0.18, 70 }, { 0.6, 70 }, { 1.0, 20 } })
 		end
 		holder.Position = UDim2.fromOffset(480 + jx, y)
-		hs.Scale = kf(t, { { 0, 1 }, { 1.15, 1 }, { 1.3, 1.07 }, { 1.5, 1.02 }, { 3.5, 1 } })
+		hs.Scale = kf(t, { { 0, 1 }, { 1.15, 1 }, { 1.3, 1.07 }, { 1.5, 1.02 }, { 1.75, 1.02 }, { 2.1, 1.25 } })
 		-- 黒いシルエット → 白く光って色が入る
 		local c = kf(t, { { 0, 0 }, { 0.9, 0 }, { 1.05, 1 } })
 		boss.ImageColor3 = Color3.new(c, c, c)
-		ghost.ImageTransparency = kf(t, { { 0, 1 }, { 0.95, 1 }, { 1.05, 0.1 }, { 1.4, 0.75 }, { 2.9, 0.8 }, { 3.2, 1 } })
-		aura.BackgroundTransparency = kf(t, { { 0, 1 }, { 0.6, 0.75 }, { 1.1, 0.25 }, { 2.9, 0.4 }, { 3.4, 1 } })
+		ghost.ImageTransparency = kf(t, { { 0, 1 }, { 0.95, 1 }, { 1.05, 0.1 }, { 1.4, 0.75 }, { 1.75, 0.75 }, { 1.9, 0 }, { 2.1, 1 } }
+		-- 咆哮のあと光になって消える
+		boss.ImageTransparency = kf(t, { { 0, 0 }, { 1.85, 0 }, { 2.05, 1 } }))
+		aura.BackgroundTransparency = kf(t, { { 0, 1 }, { 0.6, 0.75 }, { 1.1, 0.25 }, { 1.8, 0.3 }, { 2.1, 1 } })
 	end)
 	-- 地鳴り：画面の下に光の割れ目と、のぼる粒
 	local crack = UI.frame({ BackgroundColor3 = D.col, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(480, 540), Size = UDim2.fromOffset(0, 10), ZIndex = 46, Parent = stage })
@@ -1764,7 +1767,7 @@ function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ()
 		task.delay(0.4, function()
 			fl:Destroy()
 		end)
-		rays(stage, mouth.X, mouth.Y, D.col, 14, 42, 2.0, 25)
+		rays(stage, mouth.X, mouth.Y, D.col, 14, 42, 0.95, 25)
 		for i = 0, 2 do
 			task.delay(i * 0.12, function()
 				local r = orb(stage, mouth.X, mouth.Y, Color3.new(1, 1, 1), 47)
@@ -1787,10 +1790,30 @@ function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ()
 		st.Thickness = 4
 		st.Parent = nm
 		local ns = scaleOf(nm)
-		run(1.9, nm, function(t)
-			ns.Scale = kf(t, { { 0, 2.2 }, { 0.12, 0.95 }, { 0.2, 1 }, { 1.9, 1.04 } })
-			nm.TextTransparency = kf(t, { { 0, 1 }, { 0.1, 0 }, { 1.5, 0 }, { 1.9, 1 } })
+		run(1.0, nm, function(t)
+			ns.Scale = kf(t, { { 0, 2.2 }, { 0.12, 0.95 }, { 0.2, 1 }, { 1.0, 1.04 } })
+			nm.TextTransparency = kf(t, { { 0, 1 }, { 0.1, 0 }, { 0.75, 0 }, { 1.0, 1 } })
 			st.Transparency = nm.TextTransparency
+		end)
+	end)
+	-- ボスが光になって消える瞬間：白い閃光と衝撃の輪。ここから大技
+	task.delay(1.9, function()
+		sh(10, 0.3)
+		local fl = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.15, Size = UDim2.fromScale(1, 1), ZIndex = 48, Parent = root })
+		UI.tween(fl, 0.4, { BackgroundTransparency = 1 })
+		task.delay(0.45, function()
+			fl:Destroy()
+		end)
+		local r = orb(stage, mouth.X, mouth.Y + 80, Color3.new(1, 1, 1), 47)
+		r.BackgroundTransparency = 1
+		local s = Instance.new("UIStroke")
+		s.Color = D.col
+		s.Thickness = 10
+		s.Parent = r
+		UI.tween(r, 0.5, { Size = UDim2.fromOffset(1400, 1400) })
+		UI.tween(s, 0.5, { Transparency = 1 })
+		task.delay(0.55, function()
+			r:Destroy()
 		end)
 	end)
 	-- 敵ごとのヒット（ワールド）
@@ -1811,14 +1834,14 @@ function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ()
 	end
 	local function wparts(n: number, dur: number, e: string?)
 		for i = 0, n do
-			task.delay(1.2 + i * dur / n, function()
+			task.delay(A + i * dur / n, function()
 				Fx.parts(cx - 400 + math.random() * 800, cy - 220 + math.random() * 400, e or el, 2, 90, 60)
 			end)
 		end
 	end
 	if k == "sun" then
 		-- 太陽の咆哮：口に光の玉がたまり、画面を焼く極太の光線を左右へなぎ払う。敵の足もとに太陽の柱
-		task.delay(1.25, function()
+		task.delay(A, function()
 			local o = orb(stage, mouth.X, mouth.Y, Color3.fromRGB(255, 250, 210), 47)
 			UI.tween(o, 0.3, { Size = UDim2.fromOffset(160, 160) })
 			task.delay(0.32, function()
@@ -1836,7 +1859,7 @@ function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ()
 		wparts(60, 2.0)
 	elseif k == "moon" then
 		-- 黒い太陽：空に月蝕の魔法陣が開き、黒い太陽→渦→一点に縮んで大爆発（専用シートを画面の上に大きく出す）
-		task.delay(1.3, function()
+		task.delay(A + 0.05, function()
 			local SH = secSh("rd_moon", false)
 			local o = Fx.sheetUI(SH, stage, 480, 215, 270, 47)
 			o.play(0, o.n, 1.7, true)
@@ -1867,7 +1890,7 @@ function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ()
 		wparts(50, 2.0)
 	elseif k == "lava" then
 		-- 巨神の鉄槌：ボスが拳をふり下ろすように前へ沈みこみ、画面中が大噴火。隕石のような溶岩弾が降りそそぐ
-		task.delay(1.4, function()
+		task.delay(A + 0.1, function()
 			dip.t0 = os.clock()
 			task.delay(0.2, function()
 				sh(20, 0.8)
@@ -1892,7 +1915,7 @@ function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ()
 		end)
 		for i = 1, math.min(#list, 8) do
 			local en = list[i]
-			task.delay(1.9 + i * 0.1, function()
+			task.delay(A + 0.6 + i * 0.1, function()
 				Fx.meteor(en.x, en.y - 10, 0.4, 0.7, function()
 					Fx.sheet("hit_fire", en.x, en.y, 150, 0.45)
 					sh(5, 0.12)
@@ -1902,7 +1925,7 @@ function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ()
 		wparts(60, 2.2)
 	elseif k == "sea" then
 		-- 大海獣の怒濤：咆哮のあと大津波が画面を飲みこみ、敵の足もとから渦と水柱
-		task.delay(1.3, function()
+		task.delay(A + 0.05, function()
 			if view then
 				Fx.flood(0, root, function(a, t)
 					sh(a, t)
@@ -1917,7 +1940,7 @@ function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ()
 		wparts(60, 2.2)
 	elseif k == "tree" then
 		-- 古代樹の目覚め：画面の左から右へ、巨大な根が次々と地面を突きやぶり、最後に光の花が咲いて全体がはじける
-		task.delay(1.25, function()
+		task.delay(A, function()
 			for i = 0, 9 do
 				task.delay(i * 0.08, function()
 					local x = cx - 420 + i * 94
@@ -1935,7 +1958,7 @@ function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ()
 		wparts(70, 2.2)
 	elseif k == "gold" then
 		-- 財宝ブレス：黄金のブレスが画面を焼き、敵ごとに金の爆発。空から金貨の雨
-		task.delay(1.25, function()
+		task.delay(A, function()
 			sh(12, 1.0)
 			local b = bigBeam(stage, mouth.X, mouth.Y, 150, Color3.fromRGB(255, 200, 60), 150, 46, 1.1)
 			local b2 = bigBeam(stage, mouth.X, mouth.Y, 30, Color3.fromRGB(255, 200, 60), 150, 46, 1.1)

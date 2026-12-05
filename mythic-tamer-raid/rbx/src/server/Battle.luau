@@ -569,7 +569,9 @@ function Battle:ougi(m)
 					self:fx("frz", e.x, e.y, e.id, O.freeze + 1.2)
 				end
 			end
-			table.insert(self.shots, { t = 0.2 + i * 0.045, src = m, e = e, o = { m = O.m, big = true, fv = 2 } })
+			-- レイド限定キャラ：ボスが出て消えてから大技が当たる（演出に合わせて少し遅らせる）
+			local d0 = if SK.sec and string.sub(SK.sec, 1, 3) == "rd_" then 2.3 else 0.2
+			table.insert(self.shots, { t = d0 + i * 0.045, src = m, e = e, o = { m = O.m, big = true, fv = 2 } })
 			i += 1
 		end
 	end
