@@ -983,7 +983,7 @@ function Fx.storm(el: string?, list, cx: number, cy: number, onHit: ((any) -> ()
 end
 
 -- シークレットの専用技・奥義（描きおこし sec_<名前>_waza / sec_<名前>_ult。無いあいだは属性の絵で代わりに出す）
-local SECFB = { noel = { "hit_light", "ult_light", "Light" }, lilith = { "hit_water", "ult_water", "Water" }, nocturne = { "hit_dark", "ult_dark", "Dark" }, phoenix = { "hit_fire", "ult_fire", "Fire" }, hana = { "hit_light", "ult_light", "Light" }, volk = { "hit_fire", "ult_fire", "Fire" }, alicia = { "hit_light", "ult_light", "Light" } }
+local SECFB = { noel = { "hit_light", "ult_light", "Light" }, lilith = { "hit_water", "ult_water", "Water" }, nocturne = { "hit_dark", "ult_dark", "Dark" }, phoenix = { "hit_fire", "ult_fire", "Fire" }, hana = { "hit_light", "ult_light", "Light" }, volk = { "hit_fire", "ult_fire", "Fire" }, alicia = { "hit_light", "ult_light", "Light" }, ruria = { "hit_water", "ult_water", "Water" } }
 local function secSh(k: string, waza: boolean): string
 	local n = "sec_" .. k .. (if waza then "_waza" else "_ult")
 	if SHEETS[n] and FXAT[n .. "_0"] then
@@ -991,6 +991,95 @@ local function secSh(k: string, waza: boolean): string
 	end
 	local f = SECFB[k] or SECFB.lilith
 	return if waza then f[1] else f[2]
+end
+-- 水の輪（だ円がひろがって消える）
+function Fx.ring(x: number, y: number, col: Color3, r: number, dur: number)
+	if not layer then
+		return
+	end
+	local c = Instance.new("Frame")
+	c.BackgroundTransparency = 1
+	c.AnchorPoint = Vector2.new(0.5, 0.5)
+	c.Position = UDim2.fromOffset(x, y)
+	c.Size = UDim2.fromOffset(8, 5)
+	c.ZIndex = 6040
+	c.Parent = layer
+	local cr = Instance.new("UICorner")
+	cr.CornerRadius = UDim.new(1, 0)
+	cr.Parent = c
+	local st = Instance.new("UIStroke")
+	st.Color = col
+	st.Thickness = 5
+	st.Parent = c
+	run(dur, c, function(t)
+		local p = math.clamp(t / dur, 0, 1)
+		local e = 1 - (1 - p) ^ 2
+		c.Size = UDim2.fromOffset(8 + r * 2 * e, 5 + r * 1.2 * e)
+		st.Transparency = p
+		st.Thickness = 5 - 3 * p
+		if p >= 1 then
+			c:Destroy()
+		end
+	end)
+end
+-- 音符（♪の文字はどの端末にもある）がふわっと上がる
+function Fx.notes(x: number, y: number, n: number)
+	if not layer then
+		return
+	end
+	for i = 1, n do
+		task.delay((i - 1) * 0.1, function()
+			local t = Instance.new("TextLabel")
+			t.BackgroundTransparency = 1
+			t.Text = "♪"
+			t.Font = Enum.Font.GothamBlack
+			t.TextSize = 22
+			t.TextColor3 = Color3.fromRGB(200, 245, 255)
+			t.TextStrokeTransparency = 0.3
+			t.TextStrokeColor3 = Color3.fromRGB(20, 60, 120)
+			t.AnchorPoint = Vector2.new(0.5, 0.5)
+			t.Size = UDim2.fromOffset(30, 30)
+			t.ZIndex = 6060
+			t.Parent = layer
+			local dx = math.random(-40, 40)
+			run(0.8, t, function(tt)
+				local p = math.clamp(tt / 0.8, 0, 1)
+				t.Position = UDim2.fromOffset(x + dx + math.sin(p * 6) * 6, y - p * 50)
+				t.TextTransparency = p
+				t.TextStrokeTransparency = 0.3 + 0.7 * p
+				if p >= 1 then
+					t:Destroy()
+				end
+			end)
+		end)
+	end
+end
+-- 金貨が空から降って、地面で水しぶき
+function Fx.coinRain(cx: number, cy: number, n: number, dur: number)
+	if not layer then
+		return
+	end
+	for i = 1, n do
+		task.delay(math.random() * dur, function()
+			local tx, ty = cx - 380 + math.random() * 760, cy - 80 + math.random() * 240
+			local c = Sprite.new("Icon/coin")
+			c.AnchorPoint = Vector2.new(0.5, 0.5)
+			c.Size = UDim2.fromOffset(18, 18)
+			c.ZIndex = 6055
+			c.Parent = layer
+			local y0 = ty - 320
+			local spin = math.random() * 360
+			run(0.6, c, function(t)
+				local p = math.clamp(t / 0.6, 0, 1)
+				c.Position = UDim2.fromOffset(tx, y0 + (ty - y0) * p * p)
+				c.Rotation = spin + p * 400
+				if p >= 1 then
+					c:Destroy()
+					Fx.parts(tx, ty, "Water", 2, 30, 20)
+				end
+			end)
+		end)
+	end
 end
 function Fx.secWaza(k: string, x: number, y: number)
 	local f = SECFB[k] or SECFB.lilith
@@ -1005,6 +1094,15 @@ function Fx.secWaza(k: string, x: number, y: number)
 		-- ホーリードラゴンランス：光の竜の槍が刺さって十字に光る
 		Fx.sheet(secSh(k, true), x, y - 10, 150, 0.5)
 		Fx.parts(x, y - 20, "Light", 8, 60, 30)
+	elseif k == "ruria" then
+		-- アクアリング・セレナーデ：水の輪が2重に広がって、音符と泡がはじける
+		Fx.ring(x, y - 6, Color3.fromRGB(120, 220, 255), 120, 0.5)
+		task.delay(0.12, function()
+			Fx.ring(x, y - 6, Color3.fromRGB(230, 250, 255), 90, 0.45)
+		end)
+		Fx.sheet(secSh(k, true), x, y - 4, 130, 0.5)
+		Fx.parts(x, y - 20, "Water", 10, 70, 36)
+		Fx.notes(x, y - 30, 3)
 	elseif k == "lilith" then
 		-- 足もとから氷の柱が立ち、光って砕ける
 		Fx.sheet(secSh(k, true), x, y + 6, 140, 0.8, { g = true })
@@ -1279,6 +1377,43 @@ function Fx.secUlt(k: string, list, cx: number, cy: number, mx: number, my: numb
 		for i = 0, 60 do
 			task.delay(i * 0.04, function()
 				Fx.parts(cx - 400 + math.random() * 800, cy - 220 + math.random() * 400, "Light", 2, 90, 60)
+			end)
+		end
+	elseif k == "ruria" then
+		-- 幸運の大噴水：水の魔法陣が開き、まん中に大きな噴水が噴き上がる。
+		-- 敵ごとに足もとから水柱が立ち、空から金貨の雨。味方は回復の泡
+		Fx.ring(cx, cy + 60, Color3.fromRGB(120, 220, 255), 360, 0.9)
+		task.delay(0.2, function()
+			Fx.ring(cx, cy + 60, Color3.fromRGB(255, 230, 120), 300, 0.9)
+		end)
+		Fx.notes(mx, my - 60, 5)
+		Fx.sheet(secSh(k, false), cx, cy + UG, US + 20, 1.7, { g = true, dl = 0.3, at = 0.45, cb = function()
+			if Fx.onShake then
+				Fx.onShake(12, 0.45)
+			end
+			for i, en in list do
+				task.delay((i - 1) * 0.04, function()
+					-- 水柱：下から上へ大きくのびる
+					Fx.sheet("hit_water", en.x, en.y - 10, 190, 0.6, { g = true })
+					Fx.sheet("hit_water", en.x, en.y - 70, 150, 0.55, { dl = 0.1 })
+					Fx.parts(en.x, en.y - 30, "Water", 12, 90, 70)
+					if onHit then
+						onHit(en)
+					end
+				end)
+			end
+		end })
+		Fx.sheet(secSh(k, false), cx - 320, cy + UG - 20, US * 0.7, 1.6, { g = true, dl = 0.55 })
+		Fx.sheet(secSh(k, false), cx + 320, cy + UG - 20, US * 0.7, 1.6, { g = true, dl = 0.7 })
+		task.delay(0.6, function()
+			Fx.coinRain(cx, cy, 40, 1.8)
+		end)
+		for _, a in allies or {} do
+			Fx.sheet("buff", a.x, a.y + 6, 110, 0.76, { g = true, dl = 1.2 })
+		end
+		for i = 0, 50 do
+			task.delay(i * 0.04, function()
+				Fx.parts(cx - 400 + math.random() * 800, cy - 220 + math.random() * 400, "Water", 2, 90, 60)
 			end)
 		end
 	elseif k == "nocturne" then

@@ -546,7 +546,7 @@ function Battle:ougi(m)
 	end
 	if O.coin then
 		self.coinT, self.coinM = 10, O.coin
-		self:fx("txt", ow.x, ow.y - 90, "真夜中ボーナス！コイン×" .. O.coin)
+		self:fx("txt", ow.x, ow.y - 90, (O.coinTx or "真夜中ボーナス！") .. "コイン×" .. O.coin)
 	end
 	if O.heal then
 		for _, a in self.order do

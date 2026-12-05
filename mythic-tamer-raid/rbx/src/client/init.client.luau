@@ -2068,6 +2068,8 @@ local function applyFx(list)
 						flashScreen(Color3.fromRGB(120, 20, 0), 0.55, 3.0)
 					elseif sec == "alicia" then
 						flashScreen(Color3.fromRGB(255, 246, 200), 0.75, 2.6)
+					elseif sec == "ruria" then
+						flashScreen(Color3.fromRGB(190, 240, 255), 0.7, 2.4)
 					else
 						flashScreen(Color3.fromRGB(255, 240, 192), 0.6, 1.2)
 					end
