@@ -603,7 +603,8 @@ function Fx.cutIn(o)
 			s.f.BackgroundTransparency = if on then kf(q, { { 0, 1 }, { 0.5, 0 }, { 1, 1 } }) else 1
 		end
 		if black then
-			black.BackgroundTransparency = kf(p, { { 0, 0 }, { 0.3, 0 }, { 0.38, 1 } })
+			-- 暗転は0.5秒。真っ黒にはせず、うしろが少し透けて見えるくらい
+			black.BackgroundTransparency = kf(t, { { 0, 0.3 }, { 0.4, 0.3 }, { 0.5, 1 } })
 		end
 		white.BackgroundTransparency = 1 - kf(p, { { 0, 0 }, { 0.02, 0.9 }, { 0.08, 0 }, { 0.8, 0 }, { 0.86, 0.85 }, { 1, 0 } })
 	end)
