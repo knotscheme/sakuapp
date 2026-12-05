@@ -117,6 +117,7 @@ function Battle.new(members, cfg)
 		table.insert(self.chests, { x = c[1], y = c[2], open = false })
 	end
 	local PP = { { -28, -10 }, { 28, -10 }, { -28, 30 }, { 28, 30 }, { -84, 10 }, { 84, 10 } }
+	local ppk = if #members >= 5 then 1.6 else 1 -- 5〜6人は出発の位置を広げて重ならないように
 	local MO = { { 62, 8 }, { -62, 8 }, { 0, 36 }, { 80, 30 } }
 	for i, mem in members do
 		local prof = mem.prof
@@ -133,8 +134,8 @@ function Battle.new(members, cfg)
 			plr = mem.plr,
 			prof = prof,
 			name = mem.plr.DisplayName,
-			x = PP[i][1],
-			y = PP[i][2],
+			x = PP[i][1] * ppk,
+			y = PP[i][2] * ppk,
 			hp = hp,
 			mhp = hp,
 			gauge = 0,

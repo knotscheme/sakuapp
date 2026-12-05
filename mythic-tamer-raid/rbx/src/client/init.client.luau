@@ -107,6 +107,8 @@ local BOUNDS = {
 	battle = { x0 = -768, x1 = 768, y0 = -512, y1 = 512 },
 }
 local VIEW_H = 380 -- 画面の縦に入るワールドのピクセル
+local battleN = 1 -- バトルの人数（多いほどカメラを引く）
+local viewH = VIEW_H
 local cam = Vector2.new(640, 330)
 local s = 1
 
@@ -1865,6 +1867,7 @@ R.State.OnClientEvent:Connect(function(st)
 		if st.baits and profile then
 			profile.baits = st.baits
 		end
+		battleN = #st.pl
 		for _, p in st.pl do
 			syncActor("p" .. p.u, "player", p.x, p.y, { name = p.n, av = p.av, hp = p.hp, mh = p.mh, barCol = UI.C.green, down = p.dn, c = p.c, bw = p.bw })
 			if p.u == myId then
@@ -2141,7 +2144,10 @@ RunService.RenderStepped:Connect(function(dt)
 	if vs.Y < 10 then
 		return
 	end
-	s = vs.Y / VIEW_H
+	-- 4人以上のバトルはカメラを少し引いて、みんなが画面に収まるようにする（6人で1.24倍の広さ）
+	local wantH = if scene == "battle" then VIEW_H * (1 + 0.08 * math.max(0, battleN - 3)) else VIEW_H
+	viewH += (wantH - viewH) * (1 - math.exp(-4 * dt))
+	s = vs.Y / viewH
 	mapScale.Scale = s
 	local k = 1 - math.exp(-12 * dt)
 	local me = actors["p" .. myId]

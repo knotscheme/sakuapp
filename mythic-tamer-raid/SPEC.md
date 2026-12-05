@@ -1112,4 +1112,6 @@ isolated on solid flat magenta background #FF00FF, no ground shadow, no text
 - **クリスマスのドット絵アイコン**：`rbx/thumbs/0_icon_xmas_pixel.png`（`tools/icon_pixel_xmas.py`）。ふだんのドット絵アイコン（`0_icon.png`）と同じ作りで、メイド服・金のツインテールのアバター（`assets/class/icon_avatar_xmas.png`）と左向きの聖夜竜ノエル（`icon_noel_xmas.png`）、雪の夜。大きさの比はゲームと同じ（アバター96px：ノエル128px＝3:4）。
 - **クリスマスのロード画面**：ロード画面のポスターを `assets/class/poster_xmas.png`（`tools/poster/thumb_xmas.html?poster=1`：雪の夜・7クラス・クリスマスのモンスター。ロゴはロード画面がのせる）に。ふだんのものは `poster_normal.png`。`tools/season.py` で街といっしょに切りかわる（アップロードは LoadingPoster）。
 - **ロングストレートの耳（Roblox）**：髪型「ロングストレート」（h4）の絵に耳が描きこまれていて、髪色を変えると耳まで髪の色（白など）になっていた。`rbx/assets/av/hair_h4_*.png` の耳の部分（x42〜44・y56〜66 の髪色でない画素）を透明にし、下の頭の耳が見えるようにした。
+- **ロングストレートの微調整**：エディタで髪04の位置（上へ4px・90%）と描き込み（耳の部分を消す）を調整。`assets/adjust.json`・`assets/edits/hair_04.png` に反映し、`tools/pixelize_hair.py` で作り直して、試作の HAIR_URI とRobloxの `rbx/assets/av/hair_h4_*.png` を更新。
+- **6人ルームとカメラ（Roblox）**：ルームの最大人数の初期値を6人にし、ルーム画面も6人分の枠を並べる（職業とホストは2段）。6人だと画面がキャラで埋まるので、バトルは4人以上でカメラを少し引く（縦の見える広さ 380px×(1+0.08×(人数−3))、6人で1.24倍、なめらかに切りかえ）。5〜6人のときは出発の位置を1.6倍に広げて重ならないようにした。マップの広さはそのまま（みんな中心に集まって戦うので、広げても混み具合は変わらないため）。
 - **敵の攻撃（Roblox）**：ザコ敵は42px（前は30）まで近づけば攻撃する（集まって届かないまま立ち止まらないように）。攻撃のとき、相手の方へ前に出る動き（lunge）をする。
