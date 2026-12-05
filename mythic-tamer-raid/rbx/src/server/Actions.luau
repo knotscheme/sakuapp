@@ -394,6 +394,48 @@ function H.hatch(d, uid, useGem)
 end
 
 -- イベント：デイリー報酬
+-- 好きな卵を孵化器 slot に入れる（ドラッグ＆ドロップ）。入っていた卵とは入れかえ。
+-- 孵化器から出た卵は、それまで温めた時間（e.p）を覚えて待ちにもどり、また入れるとその続きから
+function H.place(d, uid, slot)
+	if typeof(uid) ~= "number" or typeof(slot) ~= "number" or slot ~= math.floor(slot) or slot < 1 or slot > Eggs.INCUBATORS then
+		return { err = "?" }
+	end
+	local e, other
+	for _, x in d.eggs do
+		if x.uid == uid then
+			e = x
+		end
+	end
+	if not e then
+		return { err = "たまごがありません" }
+	end
+	for _, x in d.eggs do
+		if x ~= e and x.t0 and x.t0 > 0 and x.s == slot then
+			other = x
+		end
+	end
+	local running = e.t0 and e.t0 > 0
+	if running and e.s == slot then
+		return { ok = true }
+	end
+	local now = os.time()
+	if running then
+		-- 孵化器どうしの入れかえ：時間はそのまま
+		if other then
+			other.s = e.s
+		end
+		e.s = slot
+	else
+		if other then
+			other.p = math.clamp(now - other.t0, 0, Eggs.def[other.r].t)
+			other.t0, other.s = 0, nil
+		end
+		e.t0 = now - (e.p or 0)
+		e.p, e.s = nil, slot
+	end
+	return { ok = true }
+end
+
 function H.daily(d)
 	Daily.fix(d)
 	if not Daily.canClaim(d) then

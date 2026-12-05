@@ -1201,6 +1201,7 @@ local function makeDrag(btn: GuiButton, holdT: number, targets, scroller: Scroll
 		local t0 = os.clock()
 		local ghost, hot = nil, nil
 		local cons = {}
+		local bt0 = btn.BackgroundTransparency -- 透明な枠（孵化器）は透明のままもどす
 		dragState.moved = false
 		local function stop()
 			for _, c in cons do
@@ -1212,7 +1213,7 @@ local function makeDrag(btn: GuiButton, holdT: number, targets, scroller: Scroll
 			if scroller then
 				scroller.ScrollingEnabled = true
 			end
-			btn.BackgroundTransparency = 0
+			btn.BackgroundTransparency = bt0
 			task.defer(function()
 				dragState.moved = false
 			end)
@@ -1245,7 +1246,7 @@ local function makeDrag(btn: GuiButton, holdT: number, targets, scroller: Scroll
 				end
 			end
 			ghost.Parent = sg
-			btn.BackgroundTransparency = 0.6
+			btn.BackgroundTransparency = if bt0 < 1 then 0.6 else 1
 		end
 		local function at(i): Vector2
 			return Vector2.new(i.Position.X, i.Position.Y)
@@ -1627,7 +1628,7 @@ function P.eggs()
 	open("eggs", "たまご", 520, 124 + math.max(60, math.min(#ctx.prof().eggs, 4) * 68), function(body)
 		local d = ctx.prof()
 		eggRows = {}
-		UI.lhd(body, "持っている数 " .. #d.eggs .. "/" .. Eggs.MAX .. "　孵化器 " .. Eggs.INCUBATORS .. "つ（空くと自動で次が入ります）")
+		UI.lhd(body, "持っている数 " .. #d.eggs .. "/" .. Eggs.MAX .. "　孵化器 " .. Eggs.INCUBATORS .. "つ　— 卵をドラッグして好きな孵化器へ（入っていた卵と入れかえ・温めた時間は残ります）")
 		-- 孵化器：台（クッション）→ たまご → ガラスのドーム の順に重ねる
 		local incRow = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 92), Position = UDim2.fromOffset(0, 22), Parent = body })
 		local hl = Instance.new("UIListLayout")
@@ -1635,14 +1636,26 @@ function P.eggs()
 		hl.HorizontalAlignment = Enum.HorizontalAlignment.Center
 		hl.Padding = UDim.new(0, 18)
 		hl.Parent = incRow
-		local inInc = {}
+		local inInc, n = {}, 0
 		for _, e in d.eggs do
 			if eggLeft(e) ~= nil then
-				table.insert(inInc, e)
+				n += 1
+				inInc[e.s or n] = e
 			end
 		end
+		local targets, drags = {}, {}
 		for k = 1, Eggs.INCUBATORS do
-			local slot = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(88, 92), LayoutOrder = k, Parent = incRow })
+			-- 孵化器はドロップ先。卵が入っていれば、つかんでほかの孵化器と入れかえもできる
+			local slot = Instance.new("TextButton")
+			slot.Text = ""
+			slot.AutoButtonColor = false
+			slot.BackgroundTransparency = 1
+			slot.Size = UDim2.fromOffset(88, 92)
+			slot.LayoutOrder = k
+			slot.Parent = incRow
+			UI.stroke(slot, UI.C.edge, 1, 0.35)
+			UI.corner(slot, 12)
+			table.insert(targets, { slot, k })
 			local back = Sprite.new("Icon/inc_back")
 			back.Size = UDim2.fromOffset(88, 88)
 			back.Parent = slot
@@ -1662,6 +1675,8 @@ function P.eggs()
 			front.Parent = slot
 			if not e then
 				UI.text({ Text = "空き", TextSize = 11, TextColor3 = UI.C.sub, Size = UDim2.new(1, 0, 0, 12), Position = UDim2.fromOffset(0, 80), ZIndex = 4, Parent = slot })
+			else
+				table.insert(drags, { slot, e.uid, 0.2 })
 			end
 		end
 		local list = UI.scroll(body, UDim2.new(1, 0, 1, -120), UDim2.fromOffset(0, 120))
@@ -1679,7 +1694,14 @@ function P.eggs()
 			return (la or 0) < (lb or 0)
 		end)
 		for i, e in sorted do
-			local row = UI.frame({ Size = UDim2.new(1, -4, 0, 62), BackgroundColor3 = Color3.new(1, 1, 1), LayoutOrder = i, Parent = list })
+			local row = Instance.new("TextButton")
+			row.Text = ""
+			row.AutoButtonColor = false
+			row.Size = UDim2.new(1, -4, 0, 62)
+			row.BackgroundColor3 = Color3.new(1, 1, 1)
+			row.LayoutOrder = i
+			row.Parent = list
+			table.insert(drags, { row, e.uid, 0.25 })
 			UI.grad(row, UI.C.card, UI.C.card2, 0)
 			UI.corner(row, 10)
 			UI.stroke(row, Hatch.RANK_COL[e.r], 1.5, 0.5)
@@ -1690,9 +1712,12 @@ function P.eggs()
 			UI.text({ Text = Eggs.def[e.r].n .. "（" .. G.EL[e.el].n .. "）", TextSize = 15, TextColor3 = Hatch.RANK_COL[e.r], TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(220, 20), Position = UDim2.fromOffset(58, 9), Parent = row })
 			local st = UI.text({ Text = "", TextSize = 13, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(200, 18), Position = UDim2.fromOffset(58, 33), Parent = row })
 			local btn = UI.button({ Text = "", TextSize = 14, Size = UDim2.fromOffset(120, 40), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Parent = row }, function()
+				if dragState.moved then
+					return
+				end
 				local left = eggLeft(e)
 				if left == nil then
-					ctx.toast("孵化器が空くのを待っています")
+					ctx.toast("上の孵化器へドラッグすると温められます")
 					return
 				end
 				local function go()
@@ -1709,6 +1734,11 @@ function P.eggs()
 				end
 			end)
 			table.insert(eggRows, { e = e, st = st, btn = btn })
+		end
+		for _, dg in drags do
+			makeDrag(dg[1], dg[3], targets, if dg[1].Parent == list then list else nil, function(slotK)
+				ctx.act("place", dg[2], slotK)
+			end)
 		end
 		P.tick()
 	end)
@@ -1832,7 +1862,8 @@ function P.tick()
 		if r.btn.Parent then
 			local left = eggLeft(r.e)
 			if left == nil then
-				r.st.Text = "孵化器の空き待ち"
+				local p = r.e.p or 0
+				r.st.Text = if p > 0 then "途中まで温めた（あと " .. UI.fmtTime(math.max(0, Eggs.def[r.e.r].t - p)) .. "）" else "ドラッグで孵化器へ"
 				r.btn.Text = "待機中"
 				r.btn.BackgroundColor3 = UI.C.panel
 			elseif left <= 0 then

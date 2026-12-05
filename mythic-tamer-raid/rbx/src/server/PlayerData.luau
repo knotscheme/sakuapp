@@ -129,19 +129,44 @@ end
 
 -- 孵化器：空いていれば待っているたまごを入れて時間を始める
 function PD.startEggs(d)
-	local running = 0
+	-- 孵化器は番号つき（e.s＝1〜INCUBATORS）。前のデータで番号がない卵には空いている番号をつける
+	local used = {}
 	for _, e in d.eggs do
-		if e.t0 and e.t0 > 0 then
-			running += 1
+		if e.t0 and e.t0 > 0 and e.s and not used[e.s] and e.s >= 1 and e.s <= Eggs.INCUBATORS then
+			used[e.s] = true
+		elseif e.t0 and e.t0 > 0 then
+			e.s = nil
 		end
 	end
+	local function free(): number?
+		for k = 1, Eggs.INCUBATORS do
+			if not used[k] then
+				return k
+			end
+		end
+		return nil
+	end
 	for _, e in d.eggs do
-		if running >= Eggs.INCUBATORS then
+		if e.t0 and e.t0 > 0 and not e.s then
+			local k = free()
+			if k then
+				e.s, used[k] = k, true
+			else
+				-- 番号が足りない（ありえないはず）：途中までの時間を残して待ちにもどす
+				e.p, e.t0 = math.max(0, os.time() - e.t0), 0
+			end
+		end
+	end
+	-- 空いた孵化器には、待っている卵を先頭から自動で入れる（入れかえは H.place で自由にできる）
+	for _, e in d.eggs do
+		local k = free()
+		if not k then
 			break
 		end
 		if not e.t0 or e.t0 == 0 then
-			e.t0 = os.time()
-			running += 1
+			e.t0 = os.time() - (e.p or 0)
+			e.p = nil
+			e.s, used[k] = k, true
 		end
 	end
 end
