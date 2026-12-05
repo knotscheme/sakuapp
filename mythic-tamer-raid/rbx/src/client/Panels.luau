@@ -2258,7 +2258,20 @@ function P.gate()
 				card.LayoutOrder = i
 				card.ClipsDescendants = true
 				card.Parent = sf
-				UI.grad(card, ec:Lerp(UI.C.card2, 0.55), UI.C.card2, 90)
+				card.BackgroundColor3 = UI.C.card2
+				-- 背景：そのダンジョンの地面を薄暗く。下は文字が読めるように黒くぼかす
+				local bg = Sprite.new("DunBg/" .. dn.id)
+				bg.Size = UDim2.fromScale(1, 1)
+				bg.ScaleType = Enum.ScaleType.Crop
+				bg.ImageColor3 = if on then Color3.fromRGB(150, 150, 150) else Color3.fromRGB(105, 105, 115)
+				bg.Parent = card
+				UI.corner(bg, 9)
+				local sh = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), Size = UDim2.new(1, 0, 0.5, 0), AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Parent = card })
+				UI.corner(sh, 9)
+				local sg = Instance.new("UIGradient")
+				sg.Rotation = 90
+				sg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.2) })
+				sg.Parent = sh
 				UI.corner(card, 9)
 				UI.stroke(card, if on then UI.C.on else UI.C.edge, if on then 2.5 else 1, if on then 0 else 0.55)
 				local art = artSprite("Mon/" .. dn.boss, ch - 44)(card)
@@ -2283,6 +2296,12 @@ function P.gate()
 			-- ボスは大きく、上をはみ出させて迫力を出す（出るときにズームイン）
 			hero = function(h)
 				h.ClipsDescendants = true
+				local bg = Sprite.new("DunBg/" .. dn.id)
+				bg.Size = UDim2.fromScale(1, 1)
+				bg.ScaleType = Enum.ScaleType.Crop
+				bg.ImageColor3 = Color3.fromRGB(110, 110, 120)
+				bg.Parent = h
+				UI.corner(bg, 8)
 				local img = artSprite("Mon/" .. dn.boss, 130)(h)
 				img.Position = UDim2.new(0.5, 0, 0.5, 14)
 				img.Size = UDim2.fromOffset(80, 80)

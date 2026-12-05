@@ -82,6 +82,7 @@
   "Av",
   "Class",
   "ClassBg",
+  "DunBg",
   "Fx",
   "FxSheet",
   "GachaBg",
@@ -216,5 +217,9 @@
  "GachaBg_1.png": {
   "sha": "b6b30795329d909484a7ee96d36635c84734b5cb",
   "id": 74255148059244
+ },
+ "DunBg_0.png": {
+  "sha": "c15bf2df17513704ac2f987ea1e45b95309f1efe",
+  "id": 109451762390168
  }
 }

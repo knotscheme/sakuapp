@@ -96,6 +96,17 @@ module('Town', [(f'town_{i}_{j}', town.crop((i * 640, j * 360, i * 640 + 640, j 
 for dd in sorted(glob.glob('rbx/assets/arena/*/')):
     did = os.path.basename(dd.rstrip('/'))
     module('Arena' + did, [('a' + os.path.basename(f)[:-4].replace('-', 'm'), Image.open(f)) for f in sorted(glob.glob(dd + '*.png'))])
+# ダンジョン入口のカードの背景：地面のまん中あたりを縮めた小さな絵（DunBg/<id>、192×160）
+_dun = []
+for dd in sorted(glob.glob('rbx/assets/arena/*/')):
+    did = os.path.basename(dd.rstrip('/'))
+    _m = Image.new('RGBA', (6 * 256, 4 * 256))
+    for f in glob.glob(dd + '*.png'):
+        x, y = map(int, os.path.basename(f)[:-4].split('_'))
+        _m.paste(Image.open(f).convert('RGBA'), ((x + 3) * 256, (y + 2) * 256))
+    _cx, _cy = 3 * 256, 2 * 256
+    _dun.append((did, _m.crop((_cx - 384, _cy - 320, _cx + 384, _cy + 320)).resize((192, 160), Image.BOX)))
+module('DunBg', _dun)
 # 着せかえのパーツ（128×128。マント→体→本→頭→顔→髪→帽子の順に重ねる）
 module('Av', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/av/*.png'))])
 # アイコン（餌・魔導書・宝箱）
