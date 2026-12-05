@@ -2096,6 +2096,12 @@ end
 --------------------------------------------------------------------------------
 -- リザルト
 function P.result(res)
+	-- レベルはバトルの終わり（リザルト）でまとめて上がる。上がったら大きく知らせる
+	if (res.lvup or 0) > 0 then
+		task.delay(0.4, function()
+			ctx.banner("レベルアップ！", "Lv " .. (res.lv - res.lvup) .. " → Lv " .. res.lv .. "　最大HP +" .. 40 * res.lvup, UI.C.gold)
+		end)
+	end
 	open("result", if res.quit then "リザルト（途中で帰還）" else "リザルト", 680, math.max(200, 66 + #res.dmg * 22 + 40) + 48, function(body)
 		local tm = math.floor(res.time or 0)
 		T(body, "到達 <font color=\"#ffe58a\">WAVE " .. res.wave .. "</font>" .. (if res.newBest then "  <font size=\"13\" color=\"#7ae06a\">自己ベスト！</font>" else "  <font size=\"12\" color=\"#a99cc8\">ベスト WAVE " .. (res.best or 0) .. "</font>"), 20, nil, { RichText = true, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -240, 0, 24) })

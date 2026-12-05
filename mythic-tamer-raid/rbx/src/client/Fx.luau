@@ -471,13 +471,16 @@ function Fx.cutIn(o)
 	-- 判（レジェンド以上）
 	local stamp, ssc
 	if ti >= 3 then
-		stamp = UI.text({ Text = if ultra then "ULTRA RARE" elseif rk == "Mythic" then "MYTHIC" else "LEGEND", TextSize = if ultra then 34 else 28, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(914, 96), Size = UDim2.fromOffset(0, 44), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 0, BackgroundColor3 = Color3.new(1, 1, 1), Rotation = -12, TextTransparency = 1, ZIndex = 57, Parent = stage })
-		UI.pad(stamp, 16, 0)
+		-- レア度の判：色の板（グラデーション）の上に白い文字。文字にグラデーションがかかって読めなかったので分けた。名前の下に置く
+		stamp = UI.frame({ AnchorPoint = Vector2.new(0, 0), Position = UDim2.fromOffset(372, 312), Size = UDim2.fromOffset(0, 40), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 0, BackgroundColor3 = Color3.new(1, 1, 1), Rotation = -7, ZIndex = 57, Parent = stage })
+		UI.corner(stamp, 6)
 		UI.grad(stamp, if ultra then Color3.fromHex("#ff5a3a") else Color3.fromHex("#ffe066"), if ultra then Color3.fromHex("#a8101e") else Color3.fromHex("#e8a020"), 90)
-		local bs = stamp:FindFirstChildOfClass("UIStroke") or UI.stroke(stamp)
+		local stt = UI.text({ Name = "T", Text = if ultra then "ULTRA RARE" elseif rk == "Mythic" then "MYTHIC" else "LEGEND", TextSize = if ultra then 26 else 22, TextColor3 = Color3.new(1, 1, 1), Size = UDim2.fromOffset(0, 40), AutomaticSize = Enum.AutomaticSize.X, TextTransparency = 1, ZIndex = 58, Parent = stamp })
+		UI.pad(stt, 14, 0)
+		local bs = UI.stroke(stamp)
 		bs.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 		bs.Color = if ultra then Color3.fromHex("#ffd84a") else Color3.new(1, 1, 1)
-		bs.Thickness = 4
+		bs.Thickness = 3
 		ssc = scaleOf(stamp)
 		stamp.BackgroundTransparency = 1
 		bs.Transparency = 1
@@ -554,11 +557,18 @@ function Fx.cutIn(o)
 			local a1 = if ultra then 0.5 else 0.4
 			ssc.Scale = kf(p, { { a0, 4 }, { a1, 0.9 }, { 0.84, 1 } })
 			local sa2 = kf(p, { { a0, 1 }, { a1, 0 }, { 0.84, 0 }, { 1, 1 } })
-			stamp.TextTransparency = sa2
 			stamp.BackgroundTransparency = sa2
 			local bs = stamp:FindFirstChildOfClass("UIStroke")
 			if bs then
 				bs.Transparency = sa2
+			end
+			local stt = stamp:FindFirstChild("T") :: TextLabel?
+			if stt then
+				stt.TextTransparency = sa2
+				local ts = stt:FindFirstChildOfClass("UIStroke")
+				if ts then
+					ts.Transparency = sa2
+				end
 			end
 			if not stamped and p >= a1 then
 				stamped = true
@@ -579,6 +589,7 @@ function Fx.cutIn(o)
 		end
 		white.BackgroundTransparency = 1 - kf(p, { { 0, 0 }, { 0.02, 0.9 }, { 0.08, 0 }, { 0.8, 0 }, { 0.86, 0.85 }, { 1, 0 } })
 	end)
+	Fx.cutInUntil = os.clock() + dur -- このあいだは WAVE の表示を待たせる（重なって読めないので）
 	return dur
 end
 

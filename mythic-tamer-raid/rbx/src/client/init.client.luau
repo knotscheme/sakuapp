@@ -1023,6 +1023,7 @@ local hpLabel = UI.text({ Text = "HP", TextSize = 12, TextXAlignment = Enum.Text
 local _, hpFill = UI.bar(myCard, { Size = UDim2.fromOffset(200, 9), Position = UDim2.fromOffset(10, 20) }, UI.C.green)
 local gaugeLabel = UI.text({ Text = "魔導書ゲージ", TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(200, 14), Position = UDim2.fromOffset(10, 32), Parent = myCard })
 local _, gaugeFill = UI.bar(myCard, { Size = UDim2.fromOffset(200, 7), Position = UDim2.fromOffset(10, 47) }, Color3.fromRGB(170, 110, 255))
+local spellUntil, spellDesc = 0, "" -- 自分の秘術が効いている間（ボタンに残り秒数を出す）
 local spellBtn = UI.button({ Text = "魔導書", TextSize = 14, Size = UDim2.fromOffset(74, 50), Position = UDim2.fromOffset(218, 4), BackgroundColor3 = UI.C.panel, Parent = myCard }, function()
 	R.Spell:FireServer()
 end)
@@ -1703,7 +1704,20 @@ local function applyFx(list)
 			end
 		elseif kind == "spell" then
 			if c == myId then
-				showBanner(tostring(a), "魔導書の秘術", hex(b))
+				-- 何が起きたかわかるように、秘術の効果（説明文）を出し、ボタンに残り時間を出す
+				local sp
+				for _, v in G.SPELL do
+					if v.n == tostring(a) then
+						sp = v
+					end
+				end
+				showBanner("魔導書の秘術：" .. tostring(a), if sp then sp.d else nil, hex(b))
+				spellUntil, spellDesc = os.clock() + ((sp and sp.t) or 10), if sp then "攻撃×" .. sp.m else ""
+				for _, ac in actors do
+					if ac.kind == "mon" and ac.opts and math.abs(ac.x - x) < 600 then
+						floatText(ac.x, ac.y - 70, "攻撃UP！", hex(b), 14, 16)
+					end
+				end
 			else
 				floatText(x, y - 84, "魔導書：" .. tostring(a), hex(b), 14, 18)
 			end
@@ -1730,7 +1744,10 @@ local function applyFx(list)
 				if a % 10 == 1 and a > 1 then
 					Audio.bgm(if xmasBgm then "xmas" else "battle")
 				end
-				showBanner("WAVE " .. tostring(a), b or (lastState and lastState.dn) or "")
+				local wt, ws = "WAVE " .. tostring(a), b or (lastState and lastState.dn) or ""
+				task.delay(math.max(0, (Fx.cutInUntil or 0) - os.clock()), function()
+					showBanner(wt, ws)
+				end)
 			end
 		elseif kind == "egg" then
 			if b == myId then
@@ -1968,8 +1985,9 @@ R.State.OnClientEvent:Connect(function(st)
 			gaugeLabel.Text = "魔導書ゲージ " .. me.g .. "%" .. (if bk then "　" .. bk.n else "")
 			gaugeFill.Size = UDim2.fromScale(me.g / 100, 1)
 			local ready = me.g >= 100
-			spellBtn.Text = if ready then "魔導書\nタップ！" else "魔導書\n" .. me.g .. "%"
-			spellBtn.BackgroundColor3 = if ready then Color3.fromRGB(170, 90, 255) else UI.C.panel
+			local active = os.clock() < spellUntil
+			spellBtn.Text = if ready then "魔導書\nタップ！" elseif active then spellDesc .. "\nのこり" .. math.ceil(spellUntil - os.clock()) .. "秒" else "魔導書\n" .. me.g .. "%"
+			spellBtn.BackgroundColor3 = if ready then Color3.fromRGB(170, 90, 255) elseif active then Color3.fromRGB(110, 60, 170) else UI.C.panel
 			downText.Visible = me.rev ~= nil
 			downText.Text = if me.rev then "たおれた… " .. me.rev .. "秒で復活" else ""
 			refreshParty(me)

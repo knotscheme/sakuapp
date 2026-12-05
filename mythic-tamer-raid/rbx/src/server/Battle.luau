@@ -1096,6 +1096,29 @@ function Battle:stepOne(dt: number)
 				continue
 			end
 		end
+		-- 敵どうしは少し押し合って、同じ場所に重ならないようにする（真ん中に来ると団子になっていた）
+		if not e.boss then
+			local px, py = 0, 0
+			for _, o in self.en do
+				if o ~= e and o.hp > 0 then
+					local R = if o.boss then 70 else 30
+					local ox, oy = e.x - o.x, e.y - o.y
+					local d = hyp(ox, oy)
+					if d < R then
+						if d < 0.5 then
+							ox, oy, d = rng:NextNumber() - 0.5, rng:NextNumber() - 0.5, 0.5
+						end
+						px += ox / d * (R - d)
+						py += oy / d * (R - d)
+					end
+				end
+			end
+			local pm = hyp(px, py)
+			if pm > 0 then
+				local s = math.min(pm, 60 * dt)
+				e.x, e.y = clampPos(e.x + px / pm * s, e.y + py / pm * s)
+			end
+		end
 		local tg, td = nil, 1e9
 		for _, a in live do
 			local d = hyp(a.x - e.x, a.y - e.y)
