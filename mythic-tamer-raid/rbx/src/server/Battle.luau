@@ -854,6 +854,8 @@ function Battle:stepOne(dt: number)
 			for _, a in self.order do
 				if a.hp > 0 and not c.by[a.plr.UserId] and hyp(c.x - a.x, c.y - a.y - 10) < 44 then
 					c.by[a.plr.UserId] = true
+					local dq = Daily.fix(a.prof)
+					dq.c = (dq.c or 0) + 1 -- デイリークエスト（クリスマス限定）「宝箱を10個拾う」
 					if rng:NextNumber() < 0.5 then
 						local g = 20 + rng:NextInteger(0, 59)
 						a.bc += g

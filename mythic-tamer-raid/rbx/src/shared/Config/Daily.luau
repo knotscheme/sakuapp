@@ -18,6 +18,11 @@ Daily.QUESTS = {
 	{ "k", "敵を50体たおす", 50, "coin", 800, "sword" },
 	{ "h", "たまごを1個孵す", 1, "gem", 5, "eggs" },
 }
+-- クリスマス限定（日本時間 12/31 まで）：宝箱を10個拾う → ダイヤ200
+Daily.XMAS_END = "2026-12-31"
+if (os.date("!%Y-%m-%d", os.time() + 9 * 3600) :: string) <= Daily.XMAS_END then
+	table.insert(Daily.QUESTS, { "c", "【クリスマス限定】宝箱を10個拾う", 10, "gem", 200, "chest" })
+end
 
 function Daily.today(): string
 	return os.date("!%Y-%m-%d", os.time() + 9 * 3600) :: string
@@ -27,7 +32,7 @@ end
 function Daily.fix(d)
 	local t = Daily.today()
 	if type(d.q) ~= "table" or d.q.d ~= t then
-		d.q = { d = t, b = 0, k = 0, h = 0, got = {} }
+		d.q = { d = t, b = 0, k = 0, h = 0, c = 0, got = {} }
 	end
 	if type(d.daily) ~= "table" then
 		d.daily = { n = 0, last = "" }

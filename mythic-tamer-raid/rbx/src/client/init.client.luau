@@ -756,7 +756,7 @@ do
 		x += d[3] + 6
 	end
 	-- 右：デイリークエストの札（3つ全部。押すとイベントのクエストを開く）。左のつまみで右に隠せる
-	local CW_, CH_ = 186, 118
+	local CW_, CH_ = 186, 25 + #Daily.QUESTS * 31
 	local holder = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0), Size = UDim2.fromOffset(CW_ + 22, CH_), Position = UDim2.new(0, 10, 0, 6), Parent = townHud })
 	-- Roblox のボタン（左上）の段より下に置く
 	local GuiService = game:GetService("GuiService")
