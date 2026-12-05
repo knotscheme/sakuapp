@@ -10,6 +10,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Monsters = require(Shared.Config.Monsters)
 local Skills = require(Shared.Config.Skills)
 local G = require(Shared.Config.Game)
+local Fountain = require(Shared.Config.Fountain)
 local MQ = require(Shared.Config.MainQuest)
 local mqName, mqFill, mqNum, mqRew, mqCard -- 街のメインクエストの札
 local mqChips, mqIdx = nil, -1
@@ -1634,13 +1635,70 @@ R.Rooms.OnClientEvent:Connect(function(v)
 end)
 
 -- 噴水にコインを投げる（だれかが噴水ルーレットを回した）：放物線でとんで、水しぶき
-local function tossCoins(uid: number, n: number)
+-- 当たりのふきだし（頭の上に、絵と名前。3.5秒ついていく）
+local function prizeBubble(a, info)
+	local pz = Fountain.prizes[info.i]
+	if not pz then
+		return
+	end
+	local name = pz.t
+	local art = pz.art
+	if pz.k == "mon" then
+		name = (Monsters[Fountain.mon] or { n = "限定モンスター" }).n .. (if info.shiny then "（色違い）" else "")
+	elseif pz.k == "egg" and info.el and G.EL[info.el] then
+		name = G.EL[info.el].n .. "の" .. pz.t
+	elseif pz.b == "elem" and info.b then
+		art = "Icon/bait_" .. info.b
+		name = (G.BAITS[info.b] and G.BAITS[info.b].n) or pz.t
+	end
+	local rare = info.i <= 4
+	local b = UI.frame({ BackgroundColor3 = if pz.big then Color3.fromRGB(255, 220, 110) elseif rare then Color3.fromRGB(255, 244, 200) else Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(0, 30), AutomaticSize = Enum.AutomaticSize.X, ZIndex = 8, Parent = talkLayer })
+	UI.corner(b, 8)
+	UI.stroke(b, if pz.big then Color3.fromRGB(255, 120, 60) else Color3.fromRGB(6, 8, 15), 2, 0)
+	UI.pad(b, 4, 2)
+	UI.hlist(b, 3)
+	local ic = Sprite.new(art, false, info.shiny)
+	ic.Size = UDim2.fromOffset(if pz.big then 30 else 22, if pz.big then 30 else 22)
+	ic.ZIndex = 9
+	ic.LayoutOrder = 1
+	ic.Parent = b
+	local tx = UI.text({ Text = name .. "！", TextSize = 10, TextColor3 = Color3.fromRGB(42, 36, 64), AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 26), ZIndex = 9, LayoutOrder = 2, Parent = b })
+	local st = tx:FindFirstChildOfClass("UIStroke")
+	if st then
+		st:Destroy()
+	end
+	UI.pop(b)
+	if pz.big then
+		burst(a.x, a.y - 40, UI.C.gold, 60)
+		sparks(a.x, a.y - 50, UI.C.gold, 14, 50)
+	end
+	local t0 = os.clock()
+	local conn
+	conn = RunService.RenderStepped:Connect(function()
+		if not b.Parent or os.clock() - t0 > 3.5 or not a.root.Parent then
+			conn:Disconnect()
+			b:Destroy()
+			return
+		end
+		b.Position = UDim2.fromOffset(a.x, a.y + (a.tagTop or -78) - 20)
+	end)
+end
+
+local function tossCoins(uid: number, n: number, info)
 	if scene ~= "town" then
 		return
 	end
 	local a = actors["p" .. uid]
 	if not a then
 		return
+	end
+	-- ほかの人には、投げおわったあとに何が出たかを頭の上に出す（自分はルーレットで見る）
+	if info and uid ~= myId then
+		task.delay(0.55 + math.min(n, 5) * 0.12 + 1.2, function()
+			if scene == "town" then
+				prizeBubble(a, info)
+			end
+		end)
 	end
 	local left = a.x > 640
 	for k = 1, math.clamp(n, 1, 5) do
@@ -1676,9 +1734,15 @@ local function tossCoins(uid: number, n: number)
 	end
 end
 
-R.Notice.OnClientEvent:Connect(function(kind, a, b)
+R.Notice.OnClientEvent:Connect(function(kind, a, b, c)
 	if kind == "toss" then
-		tossCoins(a, b)
+		tossCoins(a, b, c)
+		return
+	end
+	if kind == "ftWin" then
+		task.delay(2.5, function()
+			toast("⛲ " .. tostring(a) .. " さんが噴水ルーレットで限定モンスター「" .. (Monsters[Fountain.mon] or { n = "?" }).n .. "」" .. (if b then "（色違い）" else "") .. "をゲット！")
+		end)
 		return
 	end
 	if kind == "gems" then

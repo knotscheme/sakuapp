@@ -344,10 +344,21 @@ R.Act.OnServerInvoke = function(plr, action, a, b)
 	if res.ok then
 		push(plr)
 		if action == "fountain" then
-			-- コインを噴水に投げるところを、街にいるみんなに見せる
+			-- コインを噴水に投げるところと、いちばんいい当たりを、街にいるみんなに見せる
+			local best = res.list[1]
+			for _, r in res.list do
+				if r.i < best.i then
+					best = r
+				end
+			end
+			local info = { i = best.i, el = best.el, b = best.b, shiny = best.shiny }
 			for _, p in Players:GetPlayers() do
 				if mode[p] == "town" then
-					R.Notice:FireClient(p, "toss", plr.UserId, #res.list)
+					R.Notice:FireClient(p, "toss", plr.UserId, #res.list, info)
+				end
+				-- 限定モンスターが出たら、全員にお知らせ（本人はルーレットで見るので送らない）
+				if best.i == 1 and p ~= plr then
+					R.Notice:FireClient(p, "ftWin", plr.DisplayName, best.shiny == true)
 				end
 			end
 		end
