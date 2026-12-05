@@ -2435,7 +2435,7 @@ OPENERS = {
 local function target(p: Vector2): boolean
 	local w = toWorld(p)
 	-- 街の店員・看板・門はタップでは開かない（歩いている時にまちがえて押すため）。近くに行くと出る「話す」ボタンで開く
-	if scene == "battle" and lastState then scene == "battle" and lastState then
+	if scene == "battle" and lastState then
 		local best, bd = nil, 48
 		for _, e in lastState.en do
 			local a = actors["e" .. e.id]
