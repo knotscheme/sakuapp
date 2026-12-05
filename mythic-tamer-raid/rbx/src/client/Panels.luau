@@ -2373,16 +2373,30 @@ local function raidRec(d)
 	local r = d and d.raid
 	local _, day = Raid.today(ctx.now())
 	if type(r) ~= "table" then
-		return { n = 0, hp = {}, first = {}, medals = 0, mat = {} }
+		return { n = 0, bought = 0, hp = {}, first = {}, medals = 0, mat = {}, shop = { c = {} } }
+	end
+	local shop = r.shop
+	if type(shop) ~= "table" or shop.m ~= string.sub(day, 1, 7) then
+		shop = { c = {} }
 	end
 	if r.day ~= day then
-		return { n = 0, hp = {}, first = r.first or {}, medals = r.medals or 0, mat = r.mat or {} }
+		return { n = 0, bought = 0, hp = {}, first = r.first or {}, medals = r.medals or 0, mat = r.mat or {}, shop = shop }
 	end
-	return r
+	return { n = r.n or 0, bought = r.bought or 0, hp = r.hp or {}, first = r.first or {}, medals = r.medals or 0, mat = r.mat or {}, shop = shop }
+end
+local function bestW(d): number
+	local b = 0
+	for _, v in (d and d.best) or {} do
+		if typeof(v) == "number" and v > b then
+			b = v
+		end
+	end
+	return b
 end
 
 -- レイドの門：今日のボス・残り回数・報酬。「みんなで挑む」（自動で同じボスのルームに入る）／「ひとりで挑む」
 local raidSel = nil
+local raidDiff = "Normal"
 function P.raid()
 	open("raid", "レイドの門", 740, 340, function(body)
 		local d = ctx.prof()
@@ -2443,8 +2457,10 @@ function P.raid()
 		UI.chip(wk, "土：選べる", if wd == 7 then UI.C.on else UI.C.dim, 7)
 		-- 右：くわしく
 		local weak = Raid.weak(k, G.BEAT)
-		local left = math.max(0, Raid.MAX - (rr.n or 0))
-		local hp = rr.hp[k] or 1
+		local left = Raid.left(rr)
+		local DF = Raid.DIFF[raidDiff]
+		local lock = Raid.unlocked(rr, raidDiff, bestW(d))
+		local hp = if DF.reset then 1 else rr.hp[Raid.key(k, raidDiff)] or 1
 		local chips = {}
 		if B.el then
 			table.insert(chips, { G.EL[B.el].n .. "属性", hex(G.EL[B.el].c) })
@@ -2454,7 +2470,7 @@ function P.raid()
 			table.insert(chips, { "コイン×" .. B.coin, UI.C.gold })
 		end
 		local function go(solo: boolean)
-			local res = ctx.room("raid", k, solo)
+			local res = ctx.room("raid", k, solo, raidDiff)
 			if res and res.ok then
 				P.room()
 			end
@@ -2463,20 +2479,49 @@ function P.raid()
 			title = B.n,
 			chips = chips,
 			kv = {
-				{ "今日の挑戦", left .. " / " .. Raid.MAX .. " 回", if left > 0 then UI.C.text else UI.C.red },
-				{ "ボスの残りHP（今日）", string.format("%.1f%%", hp * 100), if hp < 1 then UI.C.gold else UI.C.text },
+				{ "今日の挑戦", "のこり " .. left .. " 回", if left > 0 then UI.C.text else UI.C.red },
+				{ "ボスの残りHP（今日）", if DF.reset then "毎回満タン" else string.format("%.1f%%", hp * 100), if hp < 1 then UI.C.gold else UI.C.text },
 				{ "レイドメダル", fmt(rr.medals or 0) },
 				{ B.mat, fmt(rr.mat[k] or 0) .. " 個" },
 			},
-			cta = {
-				{ text = "みんなで挑む（自動マッチ）", kind = "red", dis = left <= 0, fn = function()
-					go(false)
-				end },
-				{ text = "ひとりで挑む", kind = "sub", dis = left <= 0, fn = function()
-					go(true)
-				end },
-			},
+			cta = if left <= 0
+				then {
+					{ text = "挑戦回数を1回ふやす", price = { "gem", Raid.BUY.gems }, dis = (rr.bought or 0) >= Raid.BUY.max or (d.gems or 0) < Raid.BUY.gems, fn = function()
+						ctx.confirm("挑戦回数をふやしますか？", "今日のレイドに1回多く挑めます（1日" .. Raid.BUY.max .. "回まで・のこり" .. (Raid.BUY.max - (rr.bought or 0)) .. "回）", "ふやす", function()
+							ctx.act("raidBuy")
+						end, { price = { "gem", Raid.BUY.gems } })
+					end },
+					{ text = "メダル交換所", kind = "sub", fn = function()
+						P.raidShop()
+					end },
+				}
+				else {
+					{ text = if lock then DF.n .. "：" .. lock else "みんなで挑む（自動マッチ）", kind = "red", dis = lock ~= nil, fn = function()
+						go(false)
+					end },
+					{ text = "ひとりで挑む", kind = "sub", dis = lock ~= nil, fn = function()
+						go(true)
+					end },
+				},
 		})
+		-- 難易度
+		local segList = {}
+		for _, dk in Raid.DORDER do
+			local D = Raid.DIFF[dk]
+			table.insert(segList, { dk, D.n, if Raid.unlocked(rr, dk, bestW(d)) then "未解放" elseif dk == "Normal" then "報酬×1" else "報酬×" .. D.rew })
+		end
+		local sg = UI.seg(sfR, segList, raidDiff, function(v)
+			raidDiff = v
+			P.refresh()
+		end, 3)
+		sg.LayoutOrder = -1
+		if raidDiff ~= "Normal" then
+			UI.text({ Text = DF.n .. "：HP×" .. DF.hp .. "・攻撃×" .. DF.dm .. (if DF.reset then "・毎回HP満タン" else "") .. (if DF.egg == "red" then "・たまごは赤以上" else ""), TextSize = 10, TextColor3 = hex(DF.col), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, 14), LayoutOrder = nx(), Parent = sfR })
+		end
+		local shopB = UI.btn(sfR, { text = "メダル交換所（メダル " .. fmt(rr.medals or 0) .. "）", kind = "sub", order = nx() }, function()
+			P.raidShop()
+		end)
+		shopB.Size = UDim2.new(1, 0, 0, 28)
 		UI.lhd(sfR, "クリア報酬", nil, nx())
 		local rwf = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = nx(), Parent = sfR })
 		local gl = Instance.new("UIGridLayout")
@@ -2484,7 +2529,8 @@ function P.raid()
 		gl.CellPadding = UDim2.fromOffset(6, 4)
 		gl.SortOrder = Enum.SortOrder.LayoutOrder
 		gl.Parent = rwf
-		for i, x in { { "Icon/gem", "ダイヤ " .. fmt(Raid.REW.gems), UI.C.gem }, { "Icon/coin", "コイン " .. fmt(Raid.REW.coins * (B.coin or 1)), UI.C.gold }, { "Icon/medal_1", "メダル " .. Raid.REW.medals .. "＋順位", UI.C.gold }, { "Misc/egg_gold", "金のたまご", UI.C.gold }, { "Raid/" .. k, B.mat .. " 2〜4", UI.C.text } } do
+		local rw = DF.rew
+		for i, x in { { "Icon/gem", "ダイヤ " .. fmt(math.floor(Raid.REW.gems * rw + 0.5)), UI.C.gem }, { "Icon/coin", "コイン " .. fmt(math.floor(Raid.REW.coins * rw * (B.coin or 1) + 0.5)), UI.C.gold }, { "Icon/medal_1", "メダル " .. math.floor(Raid.REW.medals * rw + 0.5) .. "＋順位", UI.C.gold }, { "Misc/egg_" .. DF.egg, if DF.egg == "red" then "赤以上のたまご" else "金以上のたまご", UI.C.gold }, { "Raid/" .. k, B.mat .. " " .. DF.mats[1] .. "〜" .. DF.mats[2], UI.C.text }, { "Icon/gem", "はじめて ダイヤ" .. fmt(DF.first) .. (if rr.first[Raid.key(k, raidDiff)] then "（済）" else ""), UI.C.gem } } do
 			local c = UI.frame({ BackgroundColor3 = Color3.fromRGB(12, 10, 26), BackgroundTransparency = 0.35, LayoutOrder = i, Parent = rwf })
 			UI.corner(c, 12)
 			local ic = Sprite.new(x[1])
@@ -2494,7 +2540,97 @@ function P.raid()
 			ic.Parent = c
 			UI.text({ Text = x[2], TextSize = 10, TextColor3 = x[3], TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -30, 1, 0), Position = UDim2.fromOffset(28, 0), Parent = c })
 		end
-		UI.text({ Text = "制限時間3分。赤い範囲は1.5秒後に攻撃が来るのでよけよう。攻撃を当て続けるとブレイク（8秒・ダメージ2倍）。\n倒せなくても削った分の報酬がもらえて、ボスのHPはその日のうちは減ったまま。はじめてクリアするとダイヤ" .. Raid.REW.first .. "。\n報酬は1日" .. Raid.MAX .. "回まで（10%以上削ったら1回）。", TextSize = 10, TextWrapped = true, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, 14), LayoutOrder = nx(), Parent = sfR })
+		UI.text({ Text = "制限時間3分。赤い範囲は1.5秒後に攻撃が来るのでよけよう。攻撃を当て続けるとブレイク（8秒・ダメージ2倍）。\n倒せなくても削った分の報酬がもらえて、ボスのHPはその日のうちは減ったまま。難易度ごとに、はじめてクリアするとダイヤ。\n報酬は1日" .. Raid.MAX .. "回まで（10%以上削ったら1回）。ダイヤで1日" .. Raid.BUY.max .. "回までふやせます。ハード・ヘルは難易度ごとにHPを覚えます（ヘルは毎回満タン）。", TextSize = 10, TextWrapped = true, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, 14), LayoutOrder = nx(), Parent = sfR })
+	end)
+end
+
+-- レイドメダル交換所：メダルで、たまご・チケット・ダイヤ・素材などと交換（月の上限つき）
+local rsSel, rsMat = nil, nil
+function P.raidShop()
+	open("raidShop", "レイドメダル交換所", 740, 340, function(body)
+		local d = ctx.prof()
+		local rr = raidRec(d)
+		local L, R, lw = mdL(body, 280)
+		local top = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 26), Parent = L })
+		UI.hlist(top, 8)
+		UI.price(top, "medal_1", rr.medals or 0, 15, { LayoutOrder = 1 })
+		UI.chip(top, "上限は毎月1日にもどります", UI.C.dim, 2)
+		local sf = cardScroll(L, 32, lw, 104, 104)
+		local it = Raid.SHOP[1]
+		for _, x in Raid.SHOP do
+			if x.id == rsSel then
+				it = x
+			end
+		end
+		rsSel = it.id
+		if not rsMat or not Raid.B[rsMat] then
+			rsMat = Raid.todayList(ctx.now())[1]
+		end
+		local function icon(x, k)
+			return if x.mat then "Raid/" .. k else x.ic
+		end
+		for i, x in Raid.SHOP do
+			local used = rr.shop.c[x.id] or 0
+			local out = x.lim and used >= x.lim
+			UI.card(sf, {
+				order = i,
+				on = x.id == rsSel,
+				art = artSprite(icon(x, rsMat), 46),
+				artH = 50,
+				name = x.n,
+				foot = { "medal_1", x.cost },
+				badge = if x.lim then (if out then "売り切れ" else "のこり" .. (x.lim - used)) else "",
+				bcol = if out then UI.C.dim else UI.C.ok,
+				dim = out,
+			}, function()
+				rsSel = x.id
+				P.refresh()
+			end)
+		end
+		local used = rr.shop.c[it.id] or 0
+		local out = it.lim ~= nil and used >= it.lim
+		local short = (rr.medals or 0) < it.cost
+		local desc = if it.egg then "ふ化させるとモンスターが生まれます（属性はランダム）"
+			elseif it.tix then "神竜祭ガチャを1回まわせるチケット"
+			elseif it.bait then "いちばん強い餌。テイムしやすくなります"
+			elseif it.mat then "レイドボスの素材。限定キャラの交換に使います（近日）"
+			else "そのまま受け取れます"
+		local sfR = detail(R, {
+			hero = function(h)
+				local a = artSprite(icon(it, rsMat), 84)
+				a(h)
+			end,
+			heroH = 100,
+			title = if it.mat then Raid.B[rsMat].mat .. " ×1" else it.n,
+			desc = desc,
+			kv = {
+				{ "必要なメダル", fmt(it.cost), if short then UI.C.red else UI.C.gold },
+				{ "今月の交換", if it.lim then used .. " / " .. it.lim else "無制限" },
+				if it.mat then { "持っている数", fmt(rr.mat[rsMat] or 0) .. " 個" } else nil,
+			},
+			cta = {
+				{ text = if out then "今月は売り切れ" elseif short then "メダルが足りません" else "交換する", dis = out or short, fn = function()
+					local nm = if it.mat then Raid.B[rsMat].mat else it.n
+					ctx.confirm("交換しますか？", nm .. " をメダル " .. it.cost .. " 枚で交換します", "交換する", function()
+						local res = ctx.act("raidShop", it.id, rsMat)
+						if res and res.ok then
+							P.reward("交換しました", { { icon(it, rsMat), nm } })
+						end
+					end)
+				end },
+			},
+		})
+		-- 素材：どのボスの素材にするか
+		if it.mat then
+			local list = {}
+			for _, kk in Raid.ORDER do
+				table.insert(list, { kk, Raid.B[kk].day .. "曜", string.match(Raid.B[kk].mat, "[^の]+$") })
+			end
+			UI.seg(sfR, list, rsMat, function(v)
+				rsMat = v
+				P.refresh()
+			end, 3, 99)
+		end
 	end)
 end
 
@@ -2513,6 +2649,8 @@ function P.room()
 		UI.hlist(info, 5)
 		if RB then
 			UI.chip(info, "レイド：" .. RB.n, Color3.fromRGB(200, 40, 60), 1)
+			local RD = Raid.DIFF[r.rdiff or "Normal"]
+			UI.chip(info, RD.n, hex(RD.col), 3)
 			if RB.el then
 				UI.chip(info, G.EL[RB.el].n .. "属性", hex(G.EL[RB.el].c), 2)
 			end

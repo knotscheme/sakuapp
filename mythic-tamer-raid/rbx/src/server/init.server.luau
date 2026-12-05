@@ -89,13 +89,18 @@ local function toTown(plr: Player)
 	push(plr)
 end
 
-Rooms.canRaid = function(plr: Player): string?
+Rooms.canRaid = function(plr: Player, diff: string?): string?
 	local d = PD.profiles[plr]
 	if not d then
 		return "読み込み中です"
 	end
-	if Raid.fix(d).n >= Raid.MAX then
-		return "今日のレイドの挑戦回数は終わりました（日本時間の0時に回復）"
+	local rr = Raid.fix(d)
+	if Raid.left(rr) <= 0 then
+		return "今日のレイドの挑戦回数は終わりました（ダイヤで追加できます・日本時間の0時に回復）"
+	end
+	local why = Raid.unlocked(rr, diff or "Normal", Battle.bestWave(d))
+	if why then
+		return (Raid.DIFF[diff or "Normal"].n) .. "：" .. why
 	end
 	return nil
 end
@@ -127,10 +132,11 @@ Rooms.onStart = function(r)
 	local hp0 = nil
 	if r.raid then
 		local hd = PD.profiles[r.host]
-		hp0 = if hd then Raid.fix(hd).hp[r.raid] else nil
+		local rd = r.rdiff or "Normal"
+		hp0 = if hd and not Raid.DIFF[rd].reset then Raid.fix(hd).hp[Raid.key(r.raid, rd)] else nil
 		w = nil
 	end
-	local b = Battle.new(members, { d = r.d, diff = r.diff, room = r, w = w, raid = r.raid, hp0 = hp0 })
+	local b = Battle.new(members, { d = r.d, diff = r.diff, room = r, w = w, raid = r.raid, rdiff = r.rdiff, hp0 = hp0 })
 	b.room = r
 end
 Battle.onEnd = function(b)
@@ -529,15 +535,19 @@ Battle.onFinish = function(plr: Player, res)
 		if res.counted then
 			rr.n += 1
 		end
+		local dk = res.rdiff or "Normal"
+		local key = Raid.key(res.raid, dk)
 		rr.medals += res.medals or 0
 		rr.mat[res.raid] = (rr.mat[res.raid] or 0) + (res.mats or 0)
-		rr.hp[res.raid] = if res.clear then nil else res.f1
-		if res.clear and not rr.first[res.raid] then
-			rr.first[res.raid] = true
-			res.first = Raid.REW.first
-			res.gems += Raid.REW.first
+		if not Raid.DIFF[dk].reset then
+			rr.hp[key] = if res.clear then nil else res.f1
 		end
-		res.left = math.max(0, Raid.MAX - rr.n)
+		if res.clear and not rr.first[key] then
+			rr.first[key] = true
+			res.first = Raid.DIFF[dk].first
+			res.gems += res.first
+		end
+		res.left = Raid.left(rr)
 	end
 	d.coins += res.coins
 	d.gems += res.gems or 0

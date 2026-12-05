@@ -20,6 +20,36 @@ Raid.COUNT = 0.1 -- これ以上削ったら1回と数える（すぐ全滅・�
 -- クリアの報酬（失敗は削った割合×0.7）
 Raid.REW = { gems = 150, coins = 20000, medals = 10, exp = 400, first = 500 }
 
+-- 難易度：hp＝ボスのHP倍率、dm＝攻撃の強さ、rew＝報酬の倍率、mats＝素材の数、egg＝最低のたまご、first＝はじめてのクリアのダイヤ
+-- ハードは最高WAVE30以上、ヘルはどれかのボスをハードでクリアすると解放。ヘルは毎回HP満タン（前回の続きはなし）
+Raid.DIFF = {
+	Normal = { n = "ノーマル", hp = 1, dm = 1, rew = 1, mats = { 2, 4 }, egg = "gold", eggStage = 10, first = 500, col = "#9aa0b8" },
+	Hard = { n = "ハード", hp = 2.5, dm = 1.3, rew = 2, mats = { 3, 5 }, egg = "gold", eggStage = 14, first = 1000, col = "#ff8a6a", need = "最高WAVE 30 で解放" },
+	Hell = { n = "ヘル", hp = 6, dm = 1.6, rew = 3.5, mats = { 4, 6 }, egg = "red", eggStage = 18, first = 2000, col = "#c060ff", need = "どれかのボスをハードでクリアで解放", reset = true },
+}
+Raid.DORDER = { "Normal", "Hard", "Hell" }
+-- 残りHP・はじめてのクリアを覚えるキー（ノーマルはボスの名前だけ。前からのセーブと同じ）
+function Raid.key(k: string, diff: string?): string
+	if not diff or diff == "Normal" then
+		return k
+	end
+	return k .. ":" .. diff
+end
+
+-- 回数の追加：ダイヤで1回ずつ（1日 max 回まで）
+Raid.BUY = { gems = 50, max = 3 }
+
+-- メダル交換所。lim＝月に交換できる数（nil は無制限）。mat＝ボス素材（どのボスか選ぶ）
+Raid.SHOP = {
+	{ id = "egg_gold", n = "金のたまご", ic = "Misc/egg_gold", egg = "gold", cost = 60, lim = 5 },
+	{ id = "egg_red", n = "赤のたまご", ic = "Misc/egg_red", egg = "red", cost = 150, lim = 2 },
+	{ id = "tix", n = "神竜祭チケット", ic = "Icon/ticket_shinryu", tix = "shinryu", cost = 40, lim = 5 },
+	{ id = "gems", n = "ダイヤ×100", ic = "Icon/gem", gems = 100, cost = 50, lim = 4 },
+	{ id = "bait", n = "黄金の秘薬×3", ic = "Icon/bait_super", bait = "super", qty = 3, cost = 10 },
+	{ id = "coin", n = "コイン×50,000", ic = "Icon/coin", coins = 50000, cost = 15 },
+	{ id = "mat", n = "ボス素材×1（選べる）", ic = "Icon/medal_1", mat = true, cost = 8 },
+}
+
 -- 日本時間の曜日（1〜7）と日付（"2026-12-05"）
 function Raid.today(t: number?): (number, string)
 	local d = os.date("!*t", (t or os.time()) + 9 * 3600)
@@ -55,9 +85,37 @@ function Raid.fix(d, t: number?)
 	if r.day ~= day then
 		r.day = day
 		r.n = 0
+		r.bought = 0
 		r.hp = {}
 	end
+	r.bought = r.bought or 0
+	-- 交換所の月の上限（月が変わったら数えなおす）
+	local m = string.sub(day, 1, 7)
+	if type(r.shop) ~= "table" or r.shop.m ~= m then
+		r.shop = { m = m, c = {} }
+	end
 	return r
+end
+
+-- 今日あと何回挑めるか
+function Raid.left(r): number
+	return math.max(0, Raid.MAX + (r.bought or 0) - (r.n or 0))
+end
+
+-- その難易度に挑めるか（できないときは理由）。bestW＝最高WAVE
+function Raid.unlocked(r, diff: string, bestW: number): string?
+	if diff == "Hard" and bestW < 30 then
+		return Raid.DIFF.Hard.need
+	end
+	if diff == "Hell" then
+		for kk in r.first or {} do
+			if string.find(kk, ":Hard$") or string.find(kk, ":Hell$") then
+				return nil
+			end
+		end
+		return Raid.DIFF.Hell.need
+	end
+	return nil
 end
 
 -- 弱点：このボスに強い属性（黄金竜は弱点なし）

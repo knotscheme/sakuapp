@@ -179,6 +179,8 @@ function Battle.new(members, cfg)
 	self.base = math.max(30, dps) * (if self.diff == "Hard" then 1.25 else 1)
 	table.insert(list, self)
 	if self.raid then
+		self.rdiff = if cfg.rdiff and Raid.DIFF[cfg.rdiff] then cfg.rdiff else "Normal"
+		self.rd = Raid.DIFF[self.rdiff]
 		self:raidStart(tonumber(cfg.hp0) or 1)
 		return self
 	end
@@ -1251,7 +1253,7 @@ function Battle:raidStart(f0: number)
 	self.zones = {}
 	self.zoneId = 1
 	self.atkT = 3
-	local mhp = self.base * 220 -- 3人が上手によけて約2分半（シミュレーション）
+	local mhp = self.base * 220 * self.rd.hp -- ノーマル：3人が上手によけて約2分半（シミュレーション）
 	local e = {
 		id = self.nextId,
 		k = self.raid,
@@ -1297,7 +1299,7 @@ local function inZone(z, x: number, y: number): boolean
 end
 
 function Battle:addZone(k: string, x: number, y: number, a: number, b: number, t: number, dm: number)
-	table.insert(self.zones, { id = self.zoneId, k = k, x = x, y = y, a = a, b = b, t = t, T = t, dm = dm })
+	table.insert(self.zones, { id = self.zoneId, k = k, x = x, y = y, a = a, b = b, t = t, T = t, dm = dm * (self.rd and self.rd.dm or 1) })
 	self.zoneId += 1
 end
 
@@ -1427,7 +1429,8 @@ function Battle:raidRes(a, clear: boolean, quit: boolean?)
 	local e = self.boss
 	local f1 = if clear then 0 else (if e then math.max(0, e.hp / e.mhp) else self.f0)
 	local dealt = math.max(0, self.f0 - f1)
-	local k = if clear then 1 else dealt * 0.7
+	local DF = self.rd or Raid.DIFF.Normal
+	local k = (if clear then 1 else dealt * 0.7) * DF.rew
 	local dmg = {}
 	for _, x in self.order do
 		table.insert(dmg, { n = x.name, v = math.floor(x.dmg), c = (G.CL[x.cls] or G.CL.BeastTamer).c, u = x.plr.UserId })
@@ -1446,11 +1449,12 @@ function Battle:raidRes(a, clear: boolean, quit: boolean?)
 	local C = G.CL[a.cls] or G.CL.BeastTamer
 	if clear and not a.raidEgg then
 		a.raidEgg = true
-		local r = F.rollEgg(rng, "Hard", 10, "gold", C.tame, Eggs.bossWeights)
+		local r = F.rollEgg(rng, "Hard", DF.eggStage, DF.egg, C.tame, Eggs.bossWeights)
 		table.insert(a.eggs, r)
 	end
 	return {
 		raid = self.raid,
+		rdiff = self.rdiff,
 		clear = clear or nil,
 		quit = quit or nil,
 		f0 = self.f0,
@@ -1459,7 +1463,7 @@ function Battle:raidRes(a, clear: boolean, quit: boolean?)
 		counted = clear or dealt >= Raid.COUNT,
 		rank = rank,
 		medals = math.floor(R.medals * k + 0.5) + bonus,
-		mats = if clear then rng:NextInteger(2, 4) elseif dealt >= 0.5 then 1 else 0,
+		mats = if clear then rng:NextInteger(DF.mats[1], DF.mats[2]) elseif dealt >= 0.5 then DF.mats[1] - 1 else 0,
 		wave = 0,
 		bosses = if clear then 1 else 0,
 		time = self.t,
@@ -1500,6 +1504,7 @@ function Battle:raidView()
 	local e = self.boss
 	return {
 		k = self.raid,
+		df = self.rdiff,
 		tl = math.max(0, math.ceil(self.tl or 0)),
 		z = z,
 		bg = if e and e.bgMax then math.floor(e.bg / e.bgMax * 100) else 0,

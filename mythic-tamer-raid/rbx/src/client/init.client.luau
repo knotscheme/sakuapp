@@ -263,6 +263,11 @@ local function buildGround(sc: string, did: string?)
 			table.insert(townHits, { p = Vector2.new(RV.gate[1] - 40, RV.gate[2] - 10), lbl = "入る", who = "レイドの門", ic = "Icon/sword", my = -60, far = 120, fn = function()
 				Panels.raid()
 			end })
+			-- 門の右下：メダル交換所（看板の前で「交換」）
+			sign(1770, 372, "メダル交換所")
+			table.insert(townHits, { p = Vector2.new(1770, 400), lbl = "交換", who = "メダル交換所", ic = "Icon/medal_1", my = -60, far = 90, fn = function()
+				Panels.raidShop()
+			end })
 		end
 		-- ランキングボード（噴水の右下・道のそば）。タップでランキング
 		do

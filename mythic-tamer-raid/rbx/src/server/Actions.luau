@@ -14,6 +14,7 @@ local Shop = require(Shared.Config.Shop)
 local Sell = require(Shared.Config.Sell)
 local Codes = require(script.Parent.Codes)
 local Fountain = require(Shared.Config.Fountain)
+local Raid = require(Shared.Config.Raid)
 
 local rng = Random.new()
 local A = {}
@@ -673,6 +674,67 @@ function H.fountain(d, n)
 		table.insert(out, r)
 	end
 	return { ok = true, list = out, left = Fountain.max - f.n, t = f.t }
+end
+
+-- レイド：ダイヤで今日の挑戦回数を1回ふやす
+function H.raidBuy(d)
+	local rr = Raid.fix(d)
+	if rr.bought >= Raid.BUY.max then
+		return { err = "今日はこれ以上ふやせません" }
+	end
+	if (d.gems or 0) < Raid.BUY.gems then
+		return { err = "ダイヤが足りません" }
+	end
+	d.gems -= Raid.BUY.gems
+	rr.bought += 1
+	return { ok = true, left = Raid.left(rr) }
+end
+
+-- レイドメダル交換所。id＝Raid.SHOP の id、k＝ボス素材のときのボス
+function H.raidShop(d, id, k)
+	local it = nil
+	for _, x in Raid.SHOP do
+		if x.id == id then
+			it = x
+		end
+	end
+	if not it then
+		return { err = "?" }
+	end
+	if it.mat and (typeof(k) ~= "string" or not Raid.B[k]) then
+		return { err = "素材を選んでください" }
+	end
+	local rr = Raid.fix(d)
+	local used = rr.shop.c[id] or 0
+	if it.lim and used >= it.lim then
+		return { err = "今月の交換数の上限です" }
+	end
+	if rr.medals < it.cost then
+		return { err = "メダルが足りません" }
+	end
+	if it.egg and #(d.eggs or {}) >= Eggs.MAX then
+		return { err = "たまごがいっぱいです" }
+	end
+	rr.medals -= it.cost
+	rr.shop.c[id] = used + 1
+	local out = { ok = true }
+	if it.egg then
+		local el = ELS[rng:NextInteger(1, #ELS)]
+		PD.addEgg(d, it.egg, el)
+		out.el = el
+	elseif it.tix then
+		d.tickets = d.tickets or {}
+		d.tickets[it.tix] = (d.tickets[it.tix] or 0) + 1
+	elseif it.gems then
+		d.gems += it.gems
+	elseif it.coins then
+		d.coins += it.coins
+	elseif it.bait then
+		d.baits[it.bait] = (d.baits[it.bait] or 0) + (it.qty or 1)
+	elseif it.mat then
+		rr.mat[k] = (rr.mat[k] or 0) + 1
+	end
+	return out
 end
 
 -- イベントコード
