@@ -2393,7 +2393,15 @@ do
 		if cmd == "say" then
 			-- 拡声器：画面の上にしばらく大きく出す
 			if type(a) == "string" then
-				Audio.sfx("fanfare", 0.4)
+				-- 目立つ音：ピンポンと3回鳴らしてから、大当たりのファンファーレ（ガチャと同じ音）を大きめに
+				for i = 0, 2 do
+					task.delay(i * 0.13, function()
+						Audio.sfx("fanfare", 0)
+					end)
+				end
+				task.delay(0.35, function()
+					Audio.sfx("g_res4", nil, 1.8)
+				end)
 				local f = UI.frame({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 92), Size = UDim2.fromOffset(560, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Color3.fromRGB(26, 14, 46), BackgroundTransparency = 0.1, ZIndex = 40, Parent = hud })
 				UI.corner(f, 12)
 				UI.stroke(f, UI.C.gold, 3, 0)
