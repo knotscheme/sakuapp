@@ -17,6 +17,11 @@ local Raid = require(Shared.Config.Raid)
 local Battle = {}
 Battle.__index = Battle
 Battle.onFinish = function(_plr: Player, _res) end
+-- 管理者イベントのバフ：[種類] = 終わる時刻（os.time）。exp・st（攻撃とHP）・coin
+Battle.buff = {} :: { [string]: number }
+function Battle.bm(k: string): number
+	return if (Battle.buff[k] or 0) > os.time() then 2 else 1
+end
 Battle.speedMul = function(_plr: Player): number
 	return 1
 end
@@ -129,7 +134,7 @@ function Battle.new(members, cfg)
 	local MO = { { 62, 8 }, { -62, 8 }, { 0, 36 }, { 80, 30 } }
 	for i, mem in members do
 		local prof = mem.prof
-		local hp = 300 + 40 * (prof.lv - 1)
+		local hp = (300 + 40 * (prof.lv - 1)) * Battle.bm("st") -- 管理者イベントのステータス2倍
 		local party = {}
 		for _, uid in prof.party do
 			for _, m in prof.mons do
@@ -201,7 +206,7 @@ function Battle:addMon(al, i: number, x: number, y: number, off)
 		y = y,
 		offx = off[1],
 		offy = off[2],
-		atkV = F.leadAtk(al.party, i, al.cls, al.book, al.upAtk),
+		atkV = F.leadAtk(al.party, i, al.cls, al.book, al.upAtk) * Battle.bm("st"), -- 管理者イベントのステータス2倍
 		bspd = q.spd,
 		bcrit = q.crit,
 		wzN = q.wz,
