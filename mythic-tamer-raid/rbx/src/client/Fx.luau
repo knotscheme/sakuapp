@@ -1675,7 +1675,7 @@ function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ()
 	local el = D.el
 	local root = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 40, ClipsDescendants = true, Parent = screen })
 	-- 暗転（下から色がにじむ）
-	local dim = UI.frame({ BackgroundColor3 = D.deep, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 40, Parent = root })
+	local dim = UI.frame({ BackgroundColor3 = D.deep, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 30, Parent = root }) -- 津波（ZIndex 35）は暗転の上・ボスの下
 	local dg = Instance.new("UIGradient")
 	dg.Rotation = 90
 	dg.Color = ColorSequence.new(Color3.new(0, 0, 0), D.deep)
@@ -1688,13 +1688,13 @@ function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ()
 	run(TOT, root, function(t)
 		dim.BackgroundTransparency = 1 - kf(t, { { 0, 0 }, { 0.25, 0.62 }, { 2.9, 0.62 }, { 3.5, 0 } })
 	end)
-	-- ボスの絵：高さ 600 で、腰から下は画面の外（上半身だけ見える）
+	-- ボスの絵（もともと上半身だけの絵）：高さ 420 で、絵の下のふちが画面の下にかくれるように全部見せる
 	local _, iw, ih = Sprite.content("Raid/" .. k)
 	iw, ih = math.max(iw or 1, 1), math.max(ih or 1, 1)
-	local BH = 600
+	local BH = 420
 	local BW = BH * iw / ih
-	if BW > 980 then
-		BW, BH = 980, 980 * ih / iw
+	if BW > 640 then
+		BW, BH = 640, 640 * ih / iw
 	end
 	local holder = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(480, 560), Size = UDim2.fromOffset(BW, BH), ZIndex = 44, Parent = stage })
 	local hs = scaleOf(holder)
@@ -1714,7 +1714,7 @@ function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ()
 	ghost.ImageColor3 = D.col
 	ghost.ImageTransparency = 1
 	ghost.Parent = holder
-	local topY = 540 - BH * 0.66 -- 上から 66% まで見せる
+	local topY = 540 - BH * 0.97 -- 下のふちだけ画面の外
 	local dip = { t0 = 0 } -- 溶岩の巨人：拳をふり下ろすときに前へ沈みこむ
 	local mouth = Vector2.new(480, topY + BH * 0.3) -- 大技の出どころ（顔のあたり）
 	run(TOT, holder, function(t)
@@ -1917,7 +1917,7 @@ function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ()
 		-- 大海獣の怒濤：咆哮のあと大津波が画面を飲みこみ、敵の足もとから渦と水柱
 		task.delay(1.3, function()
 			if view then
-				Fx.flood(0, view :: Frame, function(a, t)
+				Fx.flood(0, root, function(a, t)
 					sh(a, t)
 				end)
 			end
