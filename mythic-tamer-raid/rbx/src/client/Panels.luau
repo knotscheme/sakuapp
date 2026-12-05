@@ -2285,7 +2285,7 @@ function P.result(res)
 		UI.grad(eg, UI.C.det, UI.C.det2)
 		UI.corner(eg, 10)
 		UI.stroke(eg, if #res.eggs > 0 then UI.C.gold else UI.C.edge, if #res.eggs > 0 then 2 else 1, if #res.eggs > 0 then 0 else 0.6)
-		T(eg, "ボスのたまご", 14, UI.C.gold, { Position = UDim2.fromOffset(4, 8) })
+		T(eg, "手に入れたたまご", 14, UI.C.gold, { Position = UDim2.fromOffset(4, 8) })
 		local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 64), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 0, 0.45, 0), Parent = eg })
 		UI.hlist(row, 6, true)
 		local names = {}
@@ -2307,7 +2307,7 @@ function P.result(res)
 			img.Parent = row
 			UI.text({ Text = "？", TextSize = 22, TextColor3 = UI.C.sub, Size = UDim2.fromScale(1, 1), Parent = img })
 		end
-		T(eg, if #res.eggs == 0 then "なし\nWAVE 10ごとのボスを倒すと出ます" else table.concat(names, "・") .. (if (res.over or 0) > 0 then "\n（いっぱいで" .. res.over .. "個はコインに）" else "\n街の「たまご」で孵化"), 11, UI.C.sub, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 4, 1, -10), Size = UDim2.new(1, -8, 0, 40) })
+		T(eg, if #res.eggs == 0 then "なし\n敵を倒すとたまに出ます（ボスはレアなたまごが出やすい）" else table.concat(names, "・") .. (if (res.over or 0) > 0 then "\n（いっぱいで" .. res.over .. "個はコインに）" else "\n街の「たまご」で孵化"), 11, UI.C.sub, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 4, 1, -10), Size = UDim2.new(1, -8, 0, 40) })
 		-- ボタン（真ん中）
 		local br = bottomRow(body, 42)
 		local bl = br:FindFirstChildOfClass("UIListLayout")

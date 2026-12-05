@@ -18,6 +18,18 @@ Eggs.dropWeights = {
 	Normal = { white = 65, silver = 50, gold = 30, red = 13, pink = 5, rainbow = 2 },
 	Hard = { white = 15, silver = 40, gold = 40, red = 32, pink = 18, rainbow = 10 },
 }
+-- ボスのたまご（2026-12-05）：上位がかなり出やすい
+Eggs.bossWeights = {
+	Normal = { silver = 30, gold = 40, red = 20, pink = 8, rainbow = 3 },
+	Hard = { gold = 25, red = 35, pink = 25, rainbow = 15 },
+}
+-- ふつうの敵のたまご（2026-12-05）：たまに落とす。ほとんど白・銀
+Eggs.mobChance = { Normal = 0.015, Hard = 0.02 } -- 1体倒すごと・一人ずつ
+Eggs.mobMax = 8 -- 1回のバトルで、ふつうの敵から出る数の上限（一人）
+Eggs.mobWeights = {
+	Normal = { white = 78, silver = 19, gold = 3 },
+	Hard = { white = 45, silver = 40, gold = 12, red = 3 },
+}
 
 Eggs.MAX = 12 -- 孵化器の分も合わせて持てる数
 Eggs.INCUBATORS = 3

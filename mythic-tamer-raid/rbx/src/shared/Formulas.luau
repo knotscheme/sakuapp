@@ -33,8 +33,9 @@ local function pickWeighted(rng: Random, keys: { string }, weights: { [string]: 
 end
 
 -- ドロップするたまごのランク。minR＝下限（ボス報酬）、tame＝クラスの「たまごのランク+」
-function F.rollEgg(rng: Random, diff: string, stage: number, minR: string?, tame: number?): string
-	local W = Eggs.dropWeights[diff] or Eggs.dropWeights.Normal
+function F.rollEgg(rng: Random, diff: string, stage: number, minR: string?, tame: number?, tbl: any?): string
+	local T = tbl or Eggs.dropWeights
+	local W = T[diff] or T.Normal
 	local up = (1 + 0.15 * (stage - 1)) * (1 + (tame or 0))
 	local keys = {}
 	local started = minR == nil

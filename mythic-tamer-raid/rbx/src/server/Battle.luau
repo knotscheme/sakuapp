@@ -10,6 +10,7 @@ local Skills = require(Shared.Config.Skills)
 local Dungeons = require(Shared.Config.Dungeons)
 local G = require(Shared.Config.Game)
 local F = require(Shared.Formulas)
+local Eggs = require(Shared.Config.Eggs)
 local Daily = require(Shared.Config.Daily)
 
 local Battle = {}
@@ -377,6 +378,18 @@ function Battle:kill(e)
 	end
 	self.exp += if e.boss then 120 else 5
 	self:fx("kill", e.x, e.y, if e.boss then 1 else 0, e.ek)
+	-- ふつうの敵も、たまにたまごを落とす（一人ずつ判定・1回のバトルで上限あり）
+	if not e.boss then
+		for _, a in self.order do
+			a.mobEggs = a.mobEggs or 0
+			if a.mobEggs < Eggs.mobMax and rng:NextNumber() < (Eggs.mobChance[self.diff] or Eggs.mobChance.Normal) then
+				a.mobEggs += 1
+				local r = F.rollEgg(rng, self.diff, 1, nil, nil, Eggs.mobWeights)
+				table.insert(a.eggs, r)
+				self:fx("egg", e.x, e.y, r, a.plr.UserId)
+			end
+		end
+	end
 	local i = table.find(self.en, e)
 	if i then
 		table.remove(self.en, i)
@@ -392,7 +405,7 @@ function Battle:kill(e)
 		-- ボスのたまご：一人1個。何体目のボスかで上位が出やすくなる
 		for _, a in self.order do
 			local C = G.CL[a.cls] or G.CL.BeastTamer
-			local r = F.rollEgg(rng, self.diff, self.bossN, if self.diff == "Hard" then "gold" else "silver", C.tame)
+			local r = F.rollEgg(rng, self.diff, self.bossN, if self.diff == "Hard" then "gold" else "silver", C.tame, Eggs.bossWeights)
 			table.insert(a.eggs, r)
 			self:fx("egg", e.x, e.y, r, a.plr.UserId)
 			if self.xm then
