@@ -614,7 +614,13 @@ function H.code(d, code)
 	for t, v in c.tickets or {} do
 		d.tickets[t] = (d.tickets[t] or 0) + v
 	end
-	return { ok = true, msg = c.msg }
+	if c.mon and Monsters[c.mon] then
+		-- 限定キャラ：BOXがいっぱいでも入れる（コードのプレゼント）
+		d.dex[c.mon] = true
+		table.insert(d.mons, { uid = d.nextUid, id = c.mon, lv = 1, rank = 1 })
+		d.nextUid += 1
+	end
+	return { ok = true, msg = c.msg, mon = c.mon, coins = c.coins, gems = c.gems }
 end
 
 -- アップデートのお知らせを見た

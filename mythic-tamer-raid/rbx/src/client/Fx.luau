@@ -966,7 +966,7 @@ function Fx.storm(el: string?, list, cx: number, cy: number, onHit: ((any) -> ()
 end
 
 -- シークレットの専用技・奥義（描きおこし sec_<名前>_waza / sec_<名前>_ult。無いあいだは属性の絵で代わりに出す）
-local SECFB = { noel = { "hit_light", "ult_light", "Light" }, lilith = { "hit_water", "ult_water", "Water" }, nocturne = { "hit_dark", "ult_dark", "Dark" }, phoenix = { "hit_fire", "ult_fire", "Fire" } }
+local SECFB = { noel = { "hit_light", "ult_light", "Light" }, lilith = { "hit_water", "ult_water", "Water" }, nocturne = { "hit_dark", "ult_dark", "Dark" }, phoenix = { "hit_fire", "ult_fire", "Fire" }, hana = { "hit_light", "ult_light", "Light" } }
 local function secSh(k: string, waza: boolean): string
 	local n = "sec_" .. k .. (if waza then "_waza" else "_ult")
 	if SHEETS[n] and FXAT[n .. "_0"] then
@@ -998,6 +998,49 @@ function Fx.field(k: string, x: number, y: number, r: number, el: string?)
 			local t = math.random() * math.pi * 2
 			local d = math.random() * r
 			Fx.parts(x + math.cos(t) * d, y - 20 + math.sin(t) * d * 0.6, el or f[3], 3, 70, 40)
+		end)
+	end
+end
+-- ピンクのヒョウの神（はなちんの奥義）：画面の端から端へ駆けぬける。dir＝1 で右へ、-1 で左へ。残像を3つ引く
+function Fx.god(cx: number, y: number, dir: number, dur: number, k: number?)
+	if not layer then
+		return
+	end
+	k = k or 1
+	local w, h = 520 * k, 239 * k
+	local x0, x1 = cx - dir * 640, cx + dir * 640
+	local imgs = {}
+	for i = 3, 0, -1 do
+		local l = Sprite.new("Fx/hana_god", dir < 0)
+		l.AnchorPoint = Vector2.new(0.5, 0.5)
+		l.Size = UDim2.fromOffset(w, h)
+		l.ZIndex = 6100 - i
+		l.ImageTransparency = if i == 0 then 0 else 0.45 + i * 0.15
+		l.Parent = layer
+		imgs[i] = l
+	end
+	local root = Instance.new("Folder")
+	root.Parent = layer
+	for _, l in imgs do
+		l.Parent = root
+	end
+	run(dur + 0.12, root, function(t)
+		for i, l in imgs do
+			local p = math.clamp((t - i * 0.04) / dur, 0, 1)
+			local e = p * p * (3 - 2 * p)
+			local x = x0 + (x1 - x0) * e
+			l.Position = UDim2.fromOffset(x, y + math.sin(p * math.pi) * -40)
+			l.Rotation = dir * (-6 + 12 * p)
+			if p >= 1 then
+				l.Visible = false
+			end
+		end
+	end)
+	-- 通ったあとの火の粉
+	for i = 0, 7 do
+		task.delay(dur * i / 8, function()
+			local p = i / 8
+			Fx.parts(x0 + (x1 - x0) * p, y, "Light", 4, 70, 40)
 		end)
 	end
 end
@@ -1043,6 +1086,59 @@ function Fx.secUlt(k: string, list, cx: number, cy: number, mx: number, my: numb
 		for i = 0, 59 do
 			task.delay(i * 0.03, function()
 				Fx.parts(cx - 380 + math.random() * 760, cy - 210 + math.random() * 380, "Water", 3, 110, 70)
+			end)
+		end
+	elseif k == "hana" then
+		-- 神豹降臨：ピンクのヒョウの神が画面の端から端へ5回駆けぬける（残像つき・通ったあとに花びらと火の粉）。
+		-- 通るたびに近くの敵をツメでひっかき、最後に真ん中で神の魔法陣が光の柱→肉球→大爆発。敵ごとに引っかきが連鎖
+		local passes = {
+			{ -1, -150, 0.0 },
+			{ 1, 40, 0.42 },
+			{ -1, 150, 0.84 },
+			{ 1, -60, 1.22 },
+			{ -1, 70, 1.58 },
+		}
+		local hitDone = {}
+		for pi, ps in passes do
+			task.delay(ps[3], function()
+				Fx.god(cx, cy + ps[2], ps[1], 0.62, if pi == #passes then 1.25 else 1)
+				-- 通り道の敵をひっかく
+				for _, en in list do
+					if math.abs(en.y - (cy + ps[2])) < 140 and not hitDone[en] then
+						hitDone[en] = true
+						local dt = (en.x - (cx - ps[1] * 560)) * ps[1] / 1120 * 0.62
+						task.delay(math.clamp(dt, 0, 0.62), function()
+							Fx.sheet(secSh(k, true), en.x, en.y - 20, 150, 0.5)
+						end)
+					end
+				end
+				if Fx.onShake then
+					Fx.onShake(5, 0.2)
+				end
+			end)
+		end
+		task.delay(1.95, function()
+			Fx.sheet(secSh(k, false), cx, cy + UG, US + 30, 1.6, { g = true, at = 0.42, cb = function()
+				if Fx.onShake then
+					Fx.onShake(14, 0.5)
+				end
+				for i, en in list do
+					task.delay((i - 1) * 0.025, function()
+						Fx.sheet(secSh(k, true), en.x, en.y - 20, 170, 0.55)
+						Fx.parts(en.x, en.y - 24, "Light", 8, 80, 50)
+						if onHit then
+							onHit(en)
+						end
+					end)
+				end
+			end })
+			Fx.sheet(secSh(k, false), cx - 320, cy + UG - 20, US * 0.75, 1.6, { g = true, dl = 0.12 })
+			Fx.sheet(secSh(k, false), cx + 320, cy + UG - 20, US * 0.75, 1.6, { g = true, dl = 0.24 })
+		end)
+		-- 画面いっぱいの花びら
+		for i = 0, 70 do
+			task.delay(i * 0.04, function()
+				Fx.parts(cx - 400 + math.random() * 800, cy - 220 + math.random() * 400, "Light", 2, 90, 60)
 			end)
 		end
 	elseif k == "nocturne" then

@@ -1728,6 +1728,22 @@ local function applyFx(list)
 					end
 				end
 			end)
+		elseif kind == "claws" then
+			-- 全体技（はなちんのピンクのひっかき）：画面中の敵ごとに、ピンクのツメあとが順番に走る
+			local r = (type(b) == "number" and b) or 360
+			shake(3, 0.25)
+			task.delay(0.25, function()
+				local n = 0
+				for _, ac in actors do
+					if ac.kind == "enemy" and n < 18 and math.abs(ac.x - x) < r and math.abs(ac.y - y) < 230 then
+						n += 1
+						local ex, ey = ac.x, ac.y
+						task.delay(n * 0.04, function()
+							Fx.secWaza(a, ex, ey)
+						end)
+					end
+				end
+			end)
 		elseif kind == "beam" then
 			local len = math.sqrt(a * a + b * b)
 			if len > 0 then
@@ -1771,7 +1787,9 @@ local function applyFx(list)
 							table.insert(al, { x = ac.x, y = ac.y })
 						end
 					end
-					if sec == "lilith" then
+					if sec == "hana" then
+						flashScreen(Color3.fromRGB(255, 170, 215), 0.7, 3.4)
+					elseif sec == "lilith" then
 						flashScreen(Color3.fromRGB(220, 244, 255), 0.75, 2.2)
 					elseif sec == "nocturne" then
 						flashScreen(Color3.fromRGB(42, 10, 58), 0.6, 1.4)

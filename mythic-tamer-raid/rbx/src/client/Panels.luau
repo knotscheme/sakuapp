@@ -1858,8 +1858,20 @@ function P.event(tab: string?)
 				local res = ctx.act("code", box.Text)
 				if res and res.ok then
 					box.Text = ""
-					ctx.toast("🎁 " .. res.msg .. " を受け取った！")
-					ctx.banner("コードを使いました！", res.msg, UI.C.gold)
+					if res.mon then
+						-- 限定キャラつき：報酬の演出でキャラとコインを見せる
+						local items = { { "Mon/" .. res.mon, (Monsters[res.mon] and Monsters[res.mon].n) or res.mon } }
+						if (res.coins or 0) > 0 then
+							table.insert(items, { "Icon/coin", fmt(res.coins) .. " コイン" })
+						end
+						if (res.gems or 0) > 0 then
+							table.insert(items, { "Icon/gem", "ダイヤ ×" .. fmt(res.gems) })
+						end
+						P.reward("コードを使いました！", items, "限定キャラが仲間になりました！編成で使えます")
+					else
+						ctx.toast("🎁 " .. res.msg .. " を受け取った！")
+						ctx.banner("コードを使いました！", res.msg, UI.C.gold)
+					end
 				end
 			end)
 			local used = {}

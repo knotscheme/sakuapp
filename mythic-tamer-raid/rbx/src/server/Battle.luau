@@ -453,6 +453,16 @@ function Battle:waza(m, e)
 			end
 		end
 		self:fx("field", e.x, e.y, SK.sec or "", W.r, m.ek)
+	elseif W.t == "all" then
+		-- 全体技（はなちん）：画面中の敵ぜんぶを、ピンクのツメで順番にひっかく（弾は飛ばさない）
+		local n = 0
+		for _, t in self.en do
+			if t.hp > 0 and math.abs(t.x - m.owner.x) < 360 and math.abs(t.y - m.owner.y) < 230 then
+				table.insert(self.shots, { t = 0.3 + n * 0.04, src = m, e = t, o = o })
+				n += 1
+			end
+		end
+		self:fx("claws", m.owner.x, m.owner.y, SK.sec or "", 360, m.ek)
 	elseif W.t == "line" then
 		local dx, dy = norm(e.x - m.x, e.y - m.y)
 		local n = 0

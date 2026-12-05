@@ -11,6 +11,8 @@ return {
 	hit_grass = { n = 8, b = 0.946 },
 	hit_light = { n = 8, b = 0.955 },
 	hit_water = { n = 8, b = 0.866 },
+	sec_hana_ult = { n = 8, b = 0.955 },
+	sec_hana_waza = { n = 8, b = 0.893 },
 	sec_lilith_ult = { n = 8, b = 0.938 },
 	sec_lilith_waza = { n = 8, b = 0.964 },
 	sec_nocturne_ult = { n = 8, b = 0.902 },

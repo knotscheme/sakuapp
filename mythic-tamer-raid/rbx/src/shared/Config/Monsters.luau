@@ -129,4 +129,5 @@ return {
 	xe_bat = { n = "オーナメントバット", el = "Dark", r = "Common", foe = 1 },
 	xe_elf = { n = "いたずらエルフ", el = "Light", r = "Rare", foe = 1 },
 	krampus = { n = "フロスト・クランプス", el = "Water", boss = 1 },
+	sp_hana = { n = "神豹の姫はなちん", el = "Light", r = "Ultra", sp = "cat", atk = 130, no = 119, xm = 1, sec = 1 },
 }
