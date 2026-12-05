@@ -1013,12 +1013,24 @@ function Fx.secUlt(k: string, list, cx: number, cy: number, mx: number, my: numb
 		end
 	elseif k == "lilith" then
 		-- 永遠の銀世界：雪の結晶→氷の魔法陣とオーロラ→氷の柱→氷の蓮が咲いて砕ける。敵ごとに氷の柱が立って砕ける
-		Fx.sheet(secSh(k, false), cx, cy + UG, US + 10, 1.8, { g = true, at = 0.62, cb = function()
-			each(0.05)
+		-- 画面全体が凍りつくように：真ん中の大きな魔法陣に、左右にも少し遅れて魔法陣が広がる。敵ごとに大きな氷の柱がほぼ同時に立つ
+		Fx.sheet(secSh(k, false), cx, cy + UG, US + 10, 1.8, { g = true, at = 0.5, cb = function()
+			for i, en in list do
+				task.delay((i - 1) * 0.03, function()
+					Fx.sheet(secSh(k, true), en.x, en.y + 6, 200, 0.85, { g = true })
+					Fx.parts(en.x, en.y - 24, "Water", 10, 70, 40)
+					if onHit then
+						onHit(en)
+					end
+				end)
+			end
 		end })
-		for i = 0, 23 do
-			task.delay(i * 0.04, function()
-				Fx.parts(cx - 320 + math.random() * 640, cy - 180 + math.random() * 80, "Water", 3, 90, 60)
+		Fx.sheet(secSh(k, false), cx - 300, cy + UG - 20, US * 0.8, 1.8, { g = true, dl = 0.15 })
+		Fx.sheet(secSh(k, false), cx + 300, cy + UG - 20, US * 0.8, 1.8, { g = true, dl = 0.3 })
+		-- 画面いっぱいの吹雪
+		for i = 0, 59 do
+			task.delay(i * 0.03, function()
+				Fx.parts(cx - 380 + math.random() * 760, cy - 210 + math.random() * 380, "Water", 3, 110, 70)
 			end)
 		end
 	elseif k == "nocturne" then
