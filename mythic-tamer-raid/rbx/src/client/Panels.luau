@@ -2351,9 +2351,12 @@ function P.reward(title: string, items, story: string?)
 		local c = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.3, Size = UDim2.fromOffset(104, 104), Position = UDim2.fromOffset((i - 1) * 116 + 6, 0), ZIndex = 3, Parent = row })
 		UI.corner(c, 10)
 		UI.stroke(c, Color3.fromRGB(255, 220, 120), 1.5, 0.3)
-		local well = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 70), ZIndex = 4, Parent = c })
-		artSprite(it[1], 56)(well)
-		UI.text({ Text = it[2], TextSize = 12, TextWrapped = true, Size = UDim2.new(1, -6, 0, 30), Position = UDim2.fromOffset(3, 70), ZIndex = 4, Parent = c })
+		-- 絵は上の枠（高さ72）の真ん中。モンスターは大きめ・アイコンは小さめにして見た目の大きさをそろえる
+		local well = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 72), Position = UDim2.fromOffset(0, 4), ZIndex = 4, Parent = c })
+		local isMon = string.sub(it[1], 1, 4) == "Mon/"
+		local art = artSprite(it[1], if isMon then 76 else 50)(well)
+		art.ZIndex = 5
+		UI.text({ Text = it[2], TextSize = 12, TextWrapped = true, Size = UDim2.new(1, -6, 0, 26), Position = UDim2.fromOffset(3, 76), ZIndex = 4, Parent = c })
 		local s = Instance.new("UIScale")
 		s.Scale = 0
 		s.Parent = c
