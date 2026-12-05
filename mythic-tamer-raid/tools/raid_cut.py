@@ -58,3 +58,28 @@ bg = Image.open(f'{SRC}/bg.jpg').convert('RGB')
 bg = bg.resize((1024, round(bg.height * 1024 / bg.width)), Image.LANCZOS)
 bg.save(f'{DST}/bg.png')
 print('bg', bg.size)
+
+# 手前の床のふち（fg）：奈落と床のさかい目から下の床だけを切り抜く。ボスの前に重ねて、奈落から上半身を出しているように見せる
+# 背景の絵の x=290〜734・y=200〜340 だけ（ボスのまわり）。ゲームでは背景と同じ 1.5 倍で、(-768+290*1.5, -455+200*1.5) に置く
+from scipy.ndimage import median_filter
+FX0, FY0, FX1, FY1 = 290, 200, 734, 340
+px = np.asarray(bg).astype(int)
+r, g_, b = px[..., 0], px[..., 1], px[..., 2]
+aby = (b > g_ + 12) & (b >= r - 5) & (np.maximum(np.maximum(r, g_), b) < 175)  # 奈落（紫・暗い青）
+edge = np.full(px.shape[1], float(FY1))
+for x in range(FX0, FX1):
+    col = aby[150:FY1, x]
+    idx = np.where(col)[0]
+    if len(idx) == 0:
+        continue
+    for i in range(idx[-1], len(col) - 6):
+        if not col[i:i + 6].any():
+            edge[x] = 150 + i
+            break
+edge = median_filter(edge, size=9)
+fg = np.zeros((FY1 - FY0, FX1 - FX0, 4), np.uint8)
+fg[..., :3] = px[FY0:FY1, FX0:FX1].astype(np.uint8)
+for x in range(FX0, FX1):
+    fg[int(max(edge[x], FY0)) - FY0:, x - FX0, 3] = 255
+Image.fromarray(fg, 'RGBA').save(f'{DST}/fg.png')
+print('fg', fg.shape[1], fg.shape[0])

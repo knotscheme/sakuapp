@@ -212,6 +212,10 @@ local function sign(x: number, y: number, txt: string)
 end
 local function buildGround(sc: string, did: string?)
 	clearChildren(ground)
+	if RV.front then
+		RV.front:Destroy()
+		RV.front = nil
+	end
 	chestImgs = {}
 	giftImgs = {}
 	loading.Text = "読み込み中…"
@@ -350,6 +354,34 @@ local function buildGround(sc: string, did: string?)
 		l.Size = UDim2.fromOffset(1536, 858)
 		l.Position = UDim2.fromOffset(-768, -455)
 		l.Parent = ground
+		-- ボスの前：紫のもや＋手前の床のふち（RaidBg/fg）。ボス（2000+y）とプレイヤー（y≧70）のあいだに重ねて、奈落から上半身を出しているように見せる
+		do
+			local front = UI.frame({ Name = "RaidFront", BackgroundTransparency = 1, ZIndex = 2056, Parent = actorsLayer })
+			RV.front = front
+			-- もやは左右もぼかす（CanvasGroup の横のグラデーション＋中のフレームの縦のグラデーション）
+			local cg = Instance.new("CanvasGroup")
+			cg.BackgroundTransparency = 1
+			cg.Size = UDim2.fromOffset(720, 120)
+			cg.Position = UDim2.fromOffset(-360, -140)
+			cg.ZIndex = 1
+			cg.Parent = front
+			local hg = Instance.new("UIGradient")
+			hg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.25, 0), NumberSequenceKeypoint.new(0.75, 0), NumberSequenceKeypoint.new(1, 1) })
+			hg.Parent = cg
+			local mist = UI.frame({ BackgroundColor3 = Color3.fromRGB(60, 30, 110), Size = UDim2.fromScale(1, 1), Parent = cg })
+			local mg = Instance.new("UIGradient")
+			mg.Rotation = 90
+			mg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.6, 0.55), NumberSequenceKeypoint.new(1, 0.3) })
+			mg.Parent = mist
+			local ok, _, fw, fh = pcall(Sprite.content, "RaidBg/fg")
+			if ok and fw and fw > 0 then
+				local fg = Sprite.new("RaidBg/fg")
+				fg.Size = UDim2.fromOffset(fw * 1.5, fh * 1.5)
+				fg.Position = UDim2.fromOffset(-768 + 290 * 1.5, -455 + 200 * 1.5)
+				fg.ZIndex = 2
+				fg.Parent = front
+			end
+		end
 		-- 絵の外（上と下）は暗く
 		UI.frame({ BackgroundColor3 = Color3.fromRGB(8, 6, 16), Size = UDim2.fromOffset(1800, 400), Position = UDim2.fromOffset(-900, -855), Parent = ground })
 		UI.frame({ BackgroundColor3 = Color3.fromRGB(8, 6, 16), Size = UDim2.fromOffset(1800, 400), Position = UDim2.fromOffset(-900, 403), Parent = ground })
@@ -3323,7 +3355,7 @@ RunService.RenderStepped:Connect(function(dt)
 					rot = math.sin(ph) * 6 * (if a.flip then -1 else 1)
 				elseif a.raid then
 					-- レイドのボス：ゆっくり息をするように上下。登場（born）から1.6秒で奈落からせり上がる
-					oy = math.floor(math.sin(a.t * 1.6) * 4 + 0.5)
+					oy = math.floor(math.sin(a.t * 1.6) * 4 + 0.5) + 18 -- 足もとは床のふちのうしろにかくす
 					if a.born then
 						local q = math.clamp(1 - (os.clock() - a.born) / 1.6, 0, 1)
 						oy += math.floor(420 * q * q)

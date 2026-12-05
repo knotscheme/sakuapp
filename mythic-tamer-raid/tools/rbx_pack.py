@@ -150,7 +150,7 @@ module('LoadingPoster', [(f'p{i}', _pst.crop(((i % 2) * 960, (i // 2) * 540, (i 
 # モンスター
 # レイド：曜日ごとの超大型ボス（上半身・幅500）と、レイドの戦場の背景（tools/raid_cut.py）
 module('Raid', [(k, Image.open(f'assets/pixel/raid/{k}.png').convert('RGBA')) for k in ('sun', 'moon', 'lava', 'sea', 'tree', 'gold')])
-module('RaidBg', [('bg', Image.open('assets/pixel/raid/bg.png').convert('RGBA'))])
+module('RaidBg', [('bg', Image.open('assets/pixel/raid/bg.png').convert('RGBA')), ('fg', Image.open('assets/pixel/raid/fg.png').convert('RGBA'))])
 module('Mon', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('assets/pixel/mon/*.png'))] + [(os.path.basename(f)[5:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/boss_*.png'))])
 # 色違い：色相を150度ずらした絵を前もって作っておく（EditableImage が使えない端末でも同じ色に出す）
 def _shiny(im):
