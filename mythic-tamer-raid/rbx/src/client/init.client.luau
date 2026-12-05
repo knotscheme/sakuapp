@@ -585,37 +585,38 @@ local function waterFlood(delay: number)
 		local vs = view.AbsoluteSize
 		local W2, H2 = vs.X, vs.Y
 		local box = UI.frame({ Name = "Flood", BackgroundTransparency = 1, ClipsDescendants = true, Size = UDim2.fromScale(1, 1), ZIndex = 35, Parent = view })
-		-- 水のかたまり（上のふちに波の丸を並べる）
-		local water = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.32, Size = UDim2.new(1, 0, 1, 60), Position = UDim2.new(0, 0, 1, 40), ZIndex = 35, Parent = box })
-		local g = Instance.new("UIGradient")
-		g.Rotation = 90
-		g.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(170, 240, 255)), ColorSequenceKeypoint.new(0.25, Color3.fromRGB(40, 170, 230)), ColorSequenceKeypoint.new(1, Color3.fromRGB(10, 50, 130)) })
-		g.Parent = water
-		local crest = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, -22), ZIndex = 36, Parent = water })
-		local nW = math.ceil(W2 / 46) + 2
-		for i = 0, nW do
-			local c = UI.frame({ BackgroundColor3 = Color3.fromRGB(200, 248, 255), BackgroundTransparency = 0.15, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(62, 44), Position = UDim2.fromOffset(i * 46 - 20, (i % 2) * 6), ZIndex = 36, Parent = crest })
-			UI.corner(c, 999)
+		-- 大波の絵（Fx/ruria_wave：上 25% が波のふち）。画面より少し広くして左右にゆらす。絵の下は同じ色でうめる
+		local IW = W2 * 1.2
+		local IH = IW * 506 / 1024
+		local water = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(IW, IH + H2), Position = UDim2.fromOffset(-W2 * 0.1, H2 + 20), ZIndex = 35, Parent = box })
+		local ok = pcall(function()
+			local img = Sprite.new("Fx/ruria_wave")
+			img.Size = UDim2.fromOffset(IW, IH)
+			img.ImageTransparency = 0.15
+			img.ZIndex = 36
+			img.Parent = water
+		end)
+		local under = UI.frame({ BackgroundColor3 = Color3.fromRGB(12, 52, 120), BackgroundTransparency = 0.15, Size = UDim2.new(1, 0, 1, -IH + 2), Position = UDim2.fromOffset(0, IH - 2), ZIndex = 35, Parent = water })
+		if not ok then
+			under.Size = UDim2.fromScale(1, 1)
+			under.Position = UDim2.fromOffset(0, 0)
 		end
-		-- 光のゆらめき（水の中の明るい帯）
-		for i = 1, 3 do
-			local ray = UI.frame({ BackgroundColor3 = Color3.fromRGB(220, 250, 255), BackgroundTransparency = 0.75, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.new(0, 60, 1.4, 0), Position = UDim2.new(i / 4, 0, 0, -20), Rotation = 14, ZIndex = 36, Parent = water })
-			UI.tween(ray, 1.4, { Position = UDim2.new(i / 4 + 0.08, 0, 0, -20) })
-		end
-		-- せり上がる
-		UI.tween(water, 0.45, { Position = UDim2.new(0, 0, 0, -50) })
+		-- せり上がる：波のふち（絵の上から 15%）が画面の上をこえるところまで
+		local topY = -IH * 0.32
+		UI.tween(water, 0.5, { Position = UDim2.fromOffset(-W2 * 0.1, topY) })
 		task.spawn(function()
 			local t0 = os.clock()
 			while box.Parent and os.clock() - t0 < 2.4 do
-				crest.Position = UDim2.fromOffset(math.sin((os.clock() - t0) * 7) * 14 - 10, -22)
+				local t = os.clock() - t0
+				water.Position = UDim2.fromOffset(-W2 * 0.1 + math.sin(t * 3) * W2 * 0.05, water.Position.Y.Offset)
 				task.wait()
 			end
 		end)
 		shake(10, 0.4)
 		Audio.sfx("boom", 0, 0.5)
 		-- 泡が上っていく
-		for i = 1, 26 do
-			task.delay(0.25 + math.random() * 0.9, function()
+		for _ = 1, 26 do
+			task.delay(0.3 + math.random() * 0.9, function()
 				if not box.Parent then
 					return
 				end
@@ -627,11 +628,11 @@ local function waterFlood(delay: number)
 				UI.tween(bb, 0.9 + math.random() * 0.5, { Position = UDim2.fromOffset(x + math.random(-30, 30), -30) })
 			end)
 		end
-		-- 引いていく（下へ流れ落ちて、うすくなる）
-		task.delay(1.25, function()
-			UI.tween(water, 0.7, { Position = UDim2.new(0, 0, 1, 60), BackgroundTransparency = 0.6 })
+		-- 引いていく（下へ流れ落ちる）
+		task.delay(1.3, function()
+			UI.tween(water, 0.7, { Position = UDim2.fromOffset(water.Position.X.Offset, H2 + 40) })
 		end)
-		task.delay(2.1, function()
+		task.delay(2.2, function()
 			box:Destroy()
 		end)
 	end)
