@@ -1730,9 +1730,9 @@ function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ()
 		-- 黒いシルエット → 白く光って色が入る
 		local c = kf(t, { { 0, 0 }, { 0.9, 0 }, { 1.05, 1 } })
 		boss.ImageColor3 = Color3.new(c, c, c)
-		ghost.ImageTransparency = kf(t, { { 0, 1 }, { 0.95, 1 }, { 1.05, 0.1 }, { 1.4, 0.75 }, { 1.75, 0.75 }, { 1.9, 0 }, { 2.1, 1 } }
+		ghost.ImageTransparency = kf(t, { { 0, 1 }, { 0.95, 1 }, { 1.05, 0.1 }, { 1.4, 0.75 }, { 1.75, 0.75 }, { 1.9, 0 }, { 2.1, 1 } })
 		-- 咆哮のあと光になって消える
-		boss.ImageTransparency = kf(t, { { 0, 0 }, { 1.85, 0 }, { 2.05, 1 } }))
+		boss.ImageTransparency = kf(t, { { 0, 0 }, { 1.85, 0 }, { 2.05, 1 } })
 		aura.BackgroundTransparency = kf(t, { { 0, 1 }, { 0.6, 0.75 }, { 1.1, 0.25 }, { 1.8, 0.3 }, { 2.1, 1 } })
 	end)
 	-- 地鳴り：画面の下に光の割れ目と、のぼる粒
