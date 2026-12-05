@@ -1120,8 +1120,7 @@ function Fx.secWaza(k: string, x: number, y: number)
 	elseif k == "rd_lava" then
 		-- マグマナックル：拳の衝撃で地面ごと噴火（炎の柱＋爆発）
 		Fx.boom(x, y - 16, 70, "Fire")
-		Fx.sheet("ult_fire", x, y + 10, 200, 0.75, { g = true })
-		Fx.sheet(secSh(k, true), x, y - 10, 170, 0.5)
+		Fx.sheet(secSh(k, true), x, y + 10, 190, 0.7, { g = true })
 		Fx.parts(x, y - 20, "Fire", 14, 90, 60)
 		if Fx.onShake then
 			Fx.onShake(6, 0.2)
@@ -1132,7 +1131,7 @@ function Fx.secWaza(k: string, x: number, y: number)
 		task.delay(0.12, function()
 			Fx.ringC(x, y - 4, Color3.fromRGB(220, 250, 255), 80, 0.45)
 		end)
-		Fx.sheet(secSh(k, false), x, y + 10, 190, 0.7, { g = true })
+		Fx.sheet(secSh(k, true), x, y + 10, 190, 0.7, { g = true })
 		Fx.parts(x, y - 20, "Water", 12, 80, 40)
 	elseif k == "rd_gold" then
 		-- ゴールドラッシュ：金貨と宝石がはじける
@@ -1892,7 +1891,7 @@ function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ()
 				-- 地割れから炎の柱（画面の横いっぱいに順番に）
 				for i = 0, 8 do
 					task.delay(i * 0.05, function()
-						Fx.sheet("ult_fire", cx - 400 + i * 100, cy + 150, 260, 0.9, { g = true })
+						Fx.sheet(secSh("rd_lava", false), cx - 400 + i * 100, cy + 150, 260, 0.9, { g = true })
 					end)
 				end
 				hitAll(0.04, 240, function(en)
@@ -1931,7 +1930,7 @@ function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ()
 			for i = 0, 9 do
 				task.delay(i * 0.08, function()
 					local x = cx - 420 + i * 94
-					Fx.sheet("ult_grass", x, cy + 120 + (i % 2) * 40, 230, 0.9, { g = true })
+					Fx.sheet(secSh("rd_tree", false), x, cy + 120 + (i % 2) * 40, 230, 1.0, { g = true })
 					Fx.parts(x, cy + 90, "Grass", 6, 90, 70)
 					sh(4, 0.1)
 				end)
