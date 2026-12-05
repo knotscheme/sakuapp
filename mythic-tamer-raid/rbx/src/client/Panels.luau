@@ -1194,7 +1194,8 @@ end
 -- btn をつかんで離した場所を targets（{ gui, key }）から探し、onDrop(key) を呼ぶ。つかんでいる間は scroller のスクロールを止める
 local UIS = game:GetService("UserInputService")
 local dragState = { moved = false }
-local function makeDrag(btn: GuiButton, holdT: number, targets, scroller: ScrollingFrame?, onDrop)
+-- ghostSrc：つかんだときに指についてくる見た目（省略すると btn まるごと）。たまごの行は卵の絵だけ動かす
+local function makeDrag(btn: GuiButton, holdT: number, targets, scroller: ScrollingFrame?, onDrop, ghostSrc: GuiObject?)
 	btn.InputBegan:Connect(function(input)
 		local t = input.UserInputType
 		if t ~= Enum.UserInputType.MouseButton1 and t ~= Enum.UserInputType.Touch then
@@ -1218,6 +1219,9 @@ local function makeDrag(btn: GuiButton, holdT: number, targets, scroller: Scroll
 				scroller.ScrollingEnabled = true
 			end
 			btn.BackgroundTransparency = bt0
+			if ghostSrc and ghostSrc:IsA("ImageLabel") then
+				ghostSrc.ImageTransparency = 0
+			end
 			task.defer(function()
 				dragState.moved = false
 			end)
@@ -1238,8 +1242,10 @@ local function makeDrag(btn: GuiButton, holdT: number, targets, scroller: Scroll
 				scroller.ScrollingEnabled = false
 			end
 			local sg = btn:FindFirstAncestorOfClass("ScreenGui")
-			ghost = btn:Clone()
-			ghost.Size = UDim2.fromOffset(btn.AbsoluteSize.X * 1.08, btn.AbsoluteSize.Y * 1.08)
+			local src = ghostSrc or btn
+			ghost = src:Clone()
+			local gk = if ghostSrc then 1.5 else 1.08
+			ghost.Size = UDim2.fromOffset(src.AbsoluteSize.X * gk, src.AbsoluteSize.Y * gk)
 			ghost.AnchorPoint = Vector2.new(0.5, 0.5)
 			ghost.Position = UDim2.fromOffset(p.X, p.Y)
 			ghost.Rotation = -3
@@ -1250,7 +1256,11 @@ local function makeDrag(btn: GuiButton, holdT: number, targets, scroller: Scroll
 				end
 			end
 			ghost.Parent = sg
-			btn.BackgroundTransparency = if bt0 < 1 then 0.6 else 1
+			if ghostSrc and ghostSrc:IsA("ImageLabel") then
+				ghostSrc.ImageTransparency = 0.7 -- 元の場所は薄く（持ち上げた感じ）
+			else
+				btn.BackgroundTransparency = if bt0 < 1 then 0.6 else 1
+			end
 		end
 		local function at(i): Vector2
 			return Vector2.new(i.Position.X, i.Position.Y)
@@ -1850,8 +1860,9 @@ function P.eggs()
 			back.Size = UDim2.fromOffset(88, 88)
 			back.Parent = slot
 			local e = inInc[k]
+			local eg
 			if e then
-				local eg = Sprite.new("Misc/egg_" .. e.r)
+				eg = Sprite.new("Misc/egg_" .. e.r)
 				eg.Size = UDim2.fromOffset(30, 34)
 				eg.Position = UDim2.fromOffset(29, 21)
 				eg.ZIndex = 2
@@ -1866,7 +1877,7 @@ function P.eggs()
 			if not e then
 				UI.text({ Text = "空き", TextSize = 11, TextColor3 = UI.C.sub, Size = UDim2.new(1, 0, 0, 12), Position = UDim2.fromOffset(0, 80), ZIndex = 4, Parent = slot })
 			else
-				table.insert(drags, { slot, e.uid, 0.2 })
+				table.insert(drags, { slot, e.uid, 0.2, nil, eg })
 			end
 		end
 		local list = UI.scroll(body, UDim2.new(1, 0, 1, -120), UDim2.fromOffset(0, 120))
@@ -1891,7 +1902,8 @@ function P.eggs()
 			row.BackgroundColor3 = Color3.new(1, 1, 1)
 			row.LayoutOrder = i
 			row.Parent = list
-			table.insert(drags, { row, e.uid, 0.25 })
+			local dg = { row, e.uid, 0.25 }
+			table.insert(drags, dg)
 			UI.grad(row, UI.C.card, UI.C.card2, 0)
 			UI.corner(row, 10)
 			UI.stroke(row, Hatch.RANK_COL[e.r], 1.5, 0.5)
@@ -1899,6 +1911,7 @@ function P.eggs()
 			img.Size = UDim2.fromOffset(42, 48)
 			img.Position = UDim2.fromOffset(8, 7)
 			img.Parent = row
+			dg[5] = img
 			UI.text({ Text = Eggs.def[e.r].n .. "（" .. G.EL[e.el].n .. "）", TextSize = 15, TextColor3 = Hatch.RANK_COL[e.r], TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(220, 20), Position = UDim2.fromOffset(58, 9), Parent = row })
 			local st = UI.text({ Text = "", TextSize = 13, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(200, 18), Position = UDim2.fromOffset(58, 33), Parent = row })
 			local btn = UI.button({ Text = "", TextSize = 14, Size = UDim2.fromOffset(120, 40), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Parent = row }, function()
@@ -1928,7 +1941,7 @@ function P.eggs()
 		for _, dg in drags do
 			makeDrag(dg[1], dg[3], targets, if dg[1].Parent == list then list else nil, function(slotK)
 				ctx.act("place", dg[2], slotK)
-			end)
+			end, dg[5])
 		end
 		P.tick()
 	end)
