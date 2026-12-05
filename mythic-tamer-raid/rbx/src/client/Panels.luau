@@ -2241,29 +2241,36 @@ function P.gate()
 				row.Activated:Connect(join)
 			end
 		else
+			-- 行き先：ボスの絵が大きいカードを3列に（すき間なく並べる）
+			local d = ctx.prof()
+			local cols = 3
+			local ch = math.clamp(math.floor((BH - 32 - 8 - 6) / 2), 100, 140)
+			sf:FindFirstChildOfClass("UIListLayout"):Destroy()
+			UI.grid(sf, cols, ch, 6)
 			for i, dn in Dungeons do
 				local ec = hex(G.EL[dn.el].c)
 				local on = RS.d == i
-				local row = Instance.new("TextButton")
-				row.Text = ""
-				row.AutoButtonColor = false
-				row.BorderSizePixel = 0
-				row.BackgroundColor3 = Color3.new(1, 1, 1)
-				row.Size = UDim2.new(1, -4, 0, 46)
-				row.LayoutOrder = i
-				row.Parent = sf
-				UI.grad(row, ec:Lerp(UI.C.card2, 0.75), UI.C.card2, 0)
-				UI.corner(row, 9)
-				UI.stroke(row, if on then UI.C.on else UI.C.edge, if on then 2 else 1, if on then 0 else 0.55)
-				local th = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.4, Size = UDim2.fromOffset(38, 38), Position = UDim2.fromOffset(5, 4), Parent = row })
-				UI.corner(th, 7)
-				artSprite("Mon/" .. dn.boss, 36)(th)
-				UI.text({ Text = dn.n, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -56, 0, 18), Position = UDim2.fromOffset(50, 5), Parent = row })
+				local card = Instance.new("TextButton")
+				card.Text = ""
+				card.AutoButtonColor = false
+				card.BorderSizePixel = 0
+				card.BackgroundColor3 = Color3.new(1, 1, 1)
+				card.LayoutOrder = i
+				card.ClipsDescendants = true
+				card.Parent = sf
+				UI.grad(card, ec:Lerp(UI.C.card2, 0.55), UI.C.card2, 90)
+				UI.corner(card, 9)
+				UI.stroke(card, if on then UI.C.on else UI.C.edge, if on then 2.5 else 1, if on then 0 else 0.55)
+				local art = artSprite("Mon/" .. dn.boss, ch - 44)(card)
+				art.AnchorPoint = Vector2.new(0.5, 0)
+				art.Position = UDim2.new(0.5, 0, 0, 4)
+				UI.text({ Text = dn.n, TextSize = 12, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -8, 0, 16), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -20), Parent = card })
+				local best = math.max((d.best or {})[dn.id .. "Normal"] or 0, (d.best or {})[dn.id .. "Hard"] or 0)
+				UI.text({ Text = "<font color=\"" .. G.EL[dn.el].c .. "\">" .. G.EL[dn.el].n .. "属性</font>" .. (if best > 0 then "　最高 W" .. best else ""), RichText = true, TextSize = 10, TextColor3 = UI.C.lav, Size = UDim2.new(1, -8, 0, 14), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -5), Parent = card })
 				if dn.xm then
-					UI.badge(row, "🎄期間限定", Color3.fromRGB(200, 40, 60))
+					UI.badge(card, "🎄期間限定", Color3.fromRGB(200, 40, 60))
 				end
-				UI.text({ Text = "<font color=\"" .. G.EL[dn.el].c .. "\">" .. G.EL[dn.el].n .. "属性</font>  ボス：" .. (Monsters[dn.boss] and Monsters[dn.boss].n or ""), RichText = true, TextSize = 10, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -56, 0, 14), Position = UDim2.fromOffset(50, 25), Parent = row })
-				row.Activated:Connect(function()
+				card.Activated:Connect(function()
 					RS.d = i
 					P.refresh()
 				end)
@@ -2276,12 +2283,12 @@ function P.gate()
 			-- ボスは大きく、上をはみ出させて迫力を出す（出るときにズームイン）
 			hero = function(h)
 				h.ClipsDescendants = true
-				local img = artSprite("Mon/" .. dn.boss, 190)(h)
-				img.Position = UDim2.new(0.5, 0, 0.5, 18)
-				img.Size = UDim2.fromOffset(110, 110)
-				game:GetService("TweenService"):Create(img, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(190, 190) }):Play()
+				local img = artSprite("Mon/" .. dn.boss, 130)(h)
+				img.Position = UDim2.new(0.5, 0, 0.5, 14)
+				img.Size = UDim2.fromOffset(80, 80)
+				game:GetService("TweenService"):Create(img, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(130, 130) }):Play()
 			end,
-			heroH = 130,
+			heroH = 84,
 			glow = ec,
 			title = dn.n,
 			chips = if dn.xm then { { "🎄クリスマス限定", Color3.fromRGB(200, 40, 60) }, { "ボスごとにガチャチケット×3", UI.C.dim }, { "プレゼントが降ってくる", UI.C.dim } } else { { G.EL[dn.el].n .. "属性", ec }, { "エンドレス・10WAVEごとにボス", UI.C.dim } },
@@ -2297,12 +2304,12 @@ function P.gate()
 			RS.diff = k
 			P.refresh()
 		end, nil, nx())
-		UI.text({ Text = "WAVE 1 から始まるエンドレス。10WAVEごとにボスが出て、だんだん強くなる。全員倒れたら終了。", TextSize = 11, TextWrapped = true, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 30), LayoutOrder = nx(), Parent = sfR })
 		UI.lhd(sfR, "最大人数", nil, nx())
 		UI.seg(sfR, { { 1, "1人" }, { 2, "2人" }, { 3, "3人" }, { 4, "4人" }, { 5, "5人" }, { 6, "6人" } }, RS.max, function(k)
 			RS.max = k
 			P.refresh()
 		end, nil, nx())
+		UI.text({ Text = "WAVE 1 から始まるエンドレス。10WAVEごとにボスが出て、だんだん強くなる。全員倒れたら終了。", TextSize = 11, TextWrapped = true, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 30), LayoutOrder = nx(), Parent = sfR })
 	end)
 end
 

@@ -690,22 +690,23 @@ local tutT = {} -- チュートリアルで指すボタン
 local qTitle, qRows
 do
 	local function badge(b)
-		local t = UI.text({ Text = "", TextSize = 12, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(22, 20), Position = UDim2.new(1, 6, 0, -6), BackgroundTransparency = 0, BackgroundColor3 = UI.C.red, Visible = false, ZIndex = 3, Parent = b })
+		local t = UI.text({ Text = "", TextSize = 10, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(18, 16), Position = UDim2.new(1, 5, 0, -5), BackgroundTransparency = 0, BackgroundColor3 = UI.C.red, Visible = false, ZIndex = 3, Parent = b })
 		UI.corner(t, 10)
 		UI.stroke(t, Color3.new(0, 0, 0), 2, 0)
 		return t
 	end
 	local items = {
-		{ "bag", "バッグ", Color3.fromRGB(70, 140, 240), function() Panels.bag() end },
+		-- よく使う順：イベント・ガチャ → 育てる（たまご・図鑑・バッグ・クラス）→ 遊び方
+		{ "gift", "イベント", Color3.fromRGB(230, 150, 40), function() Panels.event() end },
+		{ "ticket_shinryu", "ガチャ", Color3.fromRGB(58, 42, 138), function() Panels.gacha() end },
 		{ "Misc/egg_gold", "たまご", Color3.fromRGB(232, 96, 168), function() Panels.eggs() end },
 		{ "book", "図鑑", Color3.fromRGB(146, 96, 228), function() Panels.dex() end },
-		{ "gift", "イベント", Color3.fromRGB(230, 150, 40), function() Panels.event() end },
+		{ "bag", "バッグ", Color3.fromRGB(70, 140, 240), function() Panels.bag() end },
 		{ "crown", "クラス", Color3.fromRGB(60, 170, 170), function() Panels.classShop() end },
-		{ "ticket_xmas", "ガチャ", Color3.fromRGB(58, 42, 138), function() Panels.gacha() end },
 		{ "lumina_face", "遊び方", Color3.fromRGB(120, 210, 110), function() Tutorial.card(tutLayer()) end },
 	}
 	-- ボタン：濃い紺の板（ほかの窓と同じ）に太い黒ぶち。上に色の帯、アイコンは大きめ、文字はふちどり
-	local BW_, BH_, GAP = 56, 50, 5
+	local BW_, BH_, GAP = 46, 42, 4 -- 7つ並ぶので小さめ
 	-- 右上（コイン・ダイヤの下）に横一列。左はしのつまみで右へ隠せる
 	local RW = #items * (BW_ + GAP) - GAP
 	local menuBox = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(RW + 34, BH_ + 10), Position = UDim2.new(1, -2, 0, -4), ClipsDescendants = true, Parent = townHud })
@@ -742,11 +743,11 @@ do
 		local band = UI.frame({ BackgroundColor3 = it[3], Size = UDim2.new(1, -8, 0, 4), Position = UDim2.fromOffset(4, 4), Parent = b })
 		UI.corner(band, 2)
 		local ic = Sprite.new(if string.find(it[1], "/") then it[1] else "Icon/" .. it[1])
-		ic.Size = UDim2.fromOffset(28, 28)
+		ic.Size = UDim2.fromOffset(23, 23)
 		ic.AnchorPoint = Vector2.new(0.5, 0)
 		ic.Position = UDim2.new(0.5, 0, 0, 6)
 		ic.Parent = b
-		local lt = UI.text({ Text = it[2], TextSize = 11, Size = UDim2.new(1, 0, 0, 13), Position = UDim2.fromOffset(0, 34), Parent = b })
+		local lt = UI.text({ Text = it[2], TextSize = 10, Size = UDim2.new(1, 0, 0, 12), Position = UDim2.fromOffset(0, 28), Parent = b })
 		local ts = Instance.new("UIStroke")
 		ts.Color = Color3.fromRGB(6, 8, 15)
 		ts.Thickness = 1.5
@@ -760,11 +761,11 @@ do
 				end
 			end
 		end
-		if i == 2 then
+		if it[2] == "たまご" then
 			eggBadge = badge(b)
-		elseif i == 3 then
+		elseif it[2] == "図鑑" then
 			dexBadge = badge(b)
-		elseif i == 4 then
+		elseif it[2] == "イベント" then
 			evBadge = badge(b)
 		end
 	end
