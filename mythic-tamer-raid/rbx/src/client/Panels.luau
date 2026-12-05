@@ -2302,12 +2302,13 @@ function P.gate()
 				bg.ImageColor3 = Color3.fromRGB(110, 110, 120)
 				bg.Parent = h
 				UI.corner(bg, 8)
-				-- ボスの顔をアップ：大きく描いて上（頭）のほうだけ見せる
-				local img = artSprite("Mon/" .. dn.boss, 250)(h)
-				img.AnchorPoint = Vector2.new(0.5, 0)
-				img.Position = UDim2.new(0.5, 0, 0, -12)
-				img.Size = UDim2.fromOffset(180, 180)
-				game:GetService("TweenService"):Create(img, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(250, 250) }):Play()
+				-- ボスの顔〜胸のアップ：絵の上から10〜60%（顔がまん中より少し上）が欄に入る大きさ
+				local S = 170
+				local img = artSprite("Mon/" .. dn.boss, S)(h)
+				img.AnchorPoint = Vector2.new(0.5, 0.35)
+				img.Position = UDim2.new(0.5, 0, 0.5, 0)
+				img.Size = UDim2.fromOffset(S * 0.8, S * 0.8)
+				game:GetService("TweenService"):Create(img, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(S, S) }):Play()
 			end,
 			heroH = 84,
 			glow = ec,
