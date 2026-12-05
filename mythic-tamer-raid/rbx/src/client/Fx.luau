@@ -977,6 +977,18 @@ function Fx.secWaza(k: string, x: number, y: number)
 		Fx.parts(x, y - 20, f[3], 8, 50, 24)
 	end
 end
+-- 範囲技の吹雪：k＝シークレットの名前、r＝半径。範囲より大きい氷の絵＋舞う雪
+function Fx.field(k: string, x: number, y: number, r: number, el: string?)
+	local f = SECFB[k] or SECFB.lilith
+	Fx.sheet(secSh(k, false), x, y + 10, r * 2.4, 1.0, { g = true })
+	for i = 0, 13 do
+		task.delay(i * 0.03, function()
+			local t = math.random() * math.pi * 2
+			local d = math.random() * r
+			Fx.parts(x + math.cos(t) * d, y - 20 + math.sin(t) * d * 0.6, el or f[3], 3, 70, 40)
+		end)
+	end
+end
 -- list：画面の敵（{x,y}）。cx,cy：画面の真ん中。mx,my：奥義を出したモンスター。allies：味方の位置（ヒイラギの光）
 -- 専用奥義の大きな絵：画面（縦380）に全部入るように、足もとを画面の下のほう（真ん中+UG）に置いて US の大きさで出す
 local UG, US = 140, 370

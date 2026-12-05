@@ -2309,7 +2309,7 @@ gachaInfo = function(body: Frame, id: string, hid: boolean)
 		lunge()
 		local sn = sheetName("waza")
 		local t = M.wz.t
-		local targets = if t == "single" then { foes[1] } elseif t == "aoe" then { foes[2] } else foes
+		local targets = if t == "single" then { foes[1] } elseif t == "aoe" or t == "field" then { foes[2] } else foes
 		local n = if t == "volley" or t == "multi" then math.max(1, math.min(M.wz.k or 3, 6)) else #targets
 		for j = 1, n do
 			task.delay(0.15 + (j - 1) * 0.16, function()
@@ -2317,10 +2317,10 @@ gachaInfo = function(body: Frame, id: string, hid: boolean)
 					return
 				end
 				local f = targets[(j - 1) % #targets + 1]
-				local sz = if t == "aoe" then 170 elseif t == "single" then 140 else 100
+				local sz = if t == "field" then 230 elseif t == "aoe" then 170 elseif t == "single" then 140 else 100
 				Fx.sheetUI(sn, stage, f.x, f.y, sz, 6).play(0, 8, 0.45, true)
 				shake(f)
-				if t == "aoe" then
+				if t == "aoe" or t == "field" then
 					for _, g in foes do
 						shake(g)
 					end

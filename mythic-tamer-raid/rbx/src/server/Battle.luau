@@ -443,6 +443,16 @@ function Battle:waza(m, e)
 		self:shoot(m, e, { fv = 1.5, m = W.m, big = true, heavy = true, sec = SK.sec }, 0.22)
 	elseif W.t == "aoe" then
 		self:shoot(m, e, { fv = 1.5, m = W.m, big = true, aoe = W.r > 0 and W.r or W.k, sec = SK.sec }, 0.22)
+	elseif W.t == "field" then
+		-- 範囲技：狙った敵のまわり（半径 W.r）に吹雪。範囲の敵ぜんぶに、少しずつずらして当てる（弾は飛ばさない）
+		local n = 0
+		for _, t in self.en do
+			if t.hp > 0 and hyp(t.x - e.x, t.y - e.y) < W.r then
+				table.insert(self.shots, { t = 0.45 + n * 0.035, src = m, e = t, o = o })
+				n += 1
+			end
+		end
+		self:fx("field", e.x, e.y, SK.sec or "", W.r, m.ek)
 	elseif W.t == "line" then
 		local dx, dy = norm(e.x - m.x, e.y - m.y)
 		local n = 0

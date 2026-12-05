@@ -1618,6 +1618,23 @@ local function applyFx(list)
 		elseif kind == "aoe" then
 			Fx.blast(x, y - 10, b or nil, a or 60)
 			Audio.sfx("boom", 0.1)
+		elseif kind == "field" then
+			-- 範囲技（スノウリリスのダイヤモンドダスト）：大きな吹雪→範囲の敵ごとに氷の柱が立って砕ける
+			local r = (type(b) == "number" and b) or 160
+			Fx.field(a, x, y, r, c)
+			shake(3, 0.3)
+			task.delay(0.45, function()
+				local n = 0
+				for _, ac in actors do
+					if ac.kind == "enemy" and n < 14 and math.abs(ac.x - x) < r and math.abs(ac.y - y) < r then
+						n += 1
+						local ex, ey = ac.x, ac.y
+						task.delay(n * 0.035, function()
+							Fx.secWaza(a, ex, ey)
+						end)
+					end
+				end
+			end)
 		elseif kind == "beam" then
 			local len = math.sqrt(a * a + b * b)
 			if len > 0 then
