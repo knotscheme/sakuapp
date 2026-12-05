@@ -570,7 +570,8 @@ function Battle:ougi(m)
 				end
 			end
 			-- レイド限定キャラ：ボスが出て消えてから大技が当たる（演出に合わせて少し遅らせる）
-			local d0 = if SK.sec and string.sub(SK.sec, 1, 3) == "rd_" then 2.3 else 0.2
+			-- （カットイン2.4秒＋ボス召喚2.3秒＋大技が当たるまで約1秒）
+			local d0 = if SK.sec and string.sub(SK.sec, 1, 3) == "rd_" then 5.9 else 0.2
 			table.insert(self.shots, { t = d0 + i * 0.045, src = m, e = e, o = { m = O.m, big = true, fv = 2 } })
 			i += 1
 		end

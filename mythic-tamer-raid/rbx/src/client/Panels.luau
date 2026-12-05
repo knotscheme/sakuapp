@@ -2446,10 +2446,13 @@ function P.raid()
 		local hh = hero.AbsoluteSize.Y
 		-- 絵の縦横の比がボスごとにちがうので、高さでそろえる（頭の位置が同じになる）
 		local H0 = if hh > 0 then hh else 240
-		local art = raidArt(hero, k, math.max(260, math.min(460, H0 * 1.5)), H0 * 0.92)
+		-- 大きめに出して、おなかから下は枠の外（上半身だけ見せる）
+		hero.ClipsDescendants = true
+		local art = raidArt(hero, k, math.max(320, math.min(720, H0 * 2.1)), H0 * 1.3)
+		local cut = art.Size.Y.Offset * 0.27
 		art.AnchorPoint = Vector2.new(0.5, 1)
-		art.Position = UDim2.new(0.5, 0, 1, 10)
-		TweenService:Create(art, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.new(0.5, 0, 1, 0) }):Play()
+		art.Position = UDim2.new(0.5, 0, 1, cut + 10)
+		TweenService:Create(art, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.new(0.5, 0, 1, cut) }):Play()
 		UI.badge(hero, B.day .. "曜日のレイド", Color3.fromRGB(200, 40, 60), true)
 		-- 土曜：今週の5体から選ぶ
 		if #list > 1 then

@@ -2513,7 +2513,13 @@ local function applyFx(list)
 				task.delay(d, go)
 			else
 				Fx.skillName(x, y - 70, tostring(a), el, "奥義")
-				go()
+				local sk = mk and Skills[mk] and Skills[mk].sec
+				if sk and string.sub(sk, 1, 3) == "rd_" then
+					-- レイド限定キャラ：ほかの人もカットインと同じ長さだけ待つ（ダメージの数字が大技のあとに出るように）
+					task.delay(2.4, go)
+				else
+					go()
+				end
 			end
 		elseif kind == "spell" then
 			if c == myId then
