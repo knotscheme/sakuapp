@@ -1827,9 +1827,10 @@ function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ()
 			end)
 		elseif k == "sea" then
 			-- 深海：描きおこしの大津波を左右からまん中へ（画面全体をぬりつぶす水はやめた）
-			stageSheet(stage, ULT, 200, 330, 420, 1.5, 45, 0)
-			stageSheet(stage, ULT, 760, 330, 420, 1.5, 45, 0.12)
-			stageSheet(stage, ULT, 480, 290, 620, 1.6, 46, 0.3)
+			-- 絵の下は画面の下にぴったりつける（波が宙に浮かないように。舞台 540 の下＝画面の下）
+			stageSheet(stage, ULT, 200, 540 - 210 + 8, 420, 1.5, 45, 0)
+			stageSheet(stage, ULT, 760, 540 - 210 + 8, 420, 1.5, 45, 0.12)
+			stageSheet(stage, ULT, 480, 540 - 310 + 8, 620, 1.6, 46, 0.3)
 			task.delay(0.35, function()
 				sh(10, 0.5)
 			end)
@@ -1839,7 +1840,7 @@ function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ()
 		elseif k == "tree" then
 			-- 古代樹：画面の左から右へ大樹が次々と生え、光の花が咲く
 			for i = 0, 5 do
-				stageSheet(stage, ULT, 100 + i * 152, 330 + (i % 2) * 50, 380, 1.5, 45 + (i % 2), i * 0.1)
+				stageSheet(stage, ULT, 100 + i * 152, 540 - 190 + 6 - (i % 2) * 30, 380, 1.5, 45 + (i % 2), i * 0.1)
 			end
 			task.delay(1.0, function()
 				sh(14, 0.5)
