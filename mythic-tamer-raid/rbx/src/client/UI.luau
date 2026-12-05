@@ -394,6 +394,9 @@ function UI.btn(parent: Instance, o, onClick): TextButton
 		b.AnchorPoint = o.anchor
 	end
 	b.LayoutOrder = o.order or 0
+	if o.text then
+		b.Name = "btn:" .. o.text -- チュートリアルがボタンを名前で探す
+	end
 	b.Parent = parent
 	UI.grad(b, k[1], k[2])
 	UI.corner(b, 6)

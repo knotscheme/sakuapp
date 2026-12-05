@@ -1,9 +1,9 @@
 -- はじめての人のチュートリアル（精霊ルミナが案内）。
 -- ゲームの1周（出撃→たまご→孵す→編成→強化→デイリー）を、本物のボタンを押しながら1回まわす。
--- 押してほしいボタンのまわりだけ明るく残して👆で指し、ルミナの吹き出しで1〜2行の説明。
--- 暗いところは押せる（Active にしない）ので、迷っても先へ進めなくなることはない。
+-- 画面は暗くしない。押してほしいボタンのとなりに、ルミナの小さなふきだし（1〜2行）と👆、ボタンのまわりに光るわく。
+-- ふきだしはボタンのある画面（ScreenGui）にそのまま置くので、窓の中のボタンでも戦いのボタンでも指せる。
+-- ほかの窓（おかえり・確認・孵化の演出）が出ているあいだは、ふきだしを引っこめて邪魔しない。
 -- 進み（profile.tut）はサーバーに覚えてもらい、入り直したら近いところから続ける。99＝おわり
-local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UI = require(script.Parent.UI)
 local Sprite = require(script.Parent.Sprite)
@@ -21,16 +21,8 @@ T.ROUTINE = {
 }
 T.REWARD = "ダイヤ300 ＋ 神竜祭チケット1枚"
 
-local env -- init から：{ root, scale, prof, scene, panel, wave, hatchBusy, act, target, toast, confirm }
-local layer: Frame? = nil
-local dims = {}
-local ring: Frame? = nil
-local finger: TextLabel? = nil
-local bubble: Frame? = nil
-local bubbleText: TextLabel? = nil
-local nextBtn: TextButton? = nil
-local tapped = false
-
+-- env（init から）：root, scale, prof, scene, panel, wave, hatchBusy, confirmOpen, act, find, toast, confirm
+local env
 local function luminaFace(parent: Instance, size: number, key: string?)
 	local k = "Icon/" .. (key or "lumina")
 	local ok, _, w = pcall(Sprite.content, k)
@@ -48,121 +40,6 @@ local function luminaFace(parent: Instance, size: number, key: string?)
 	return c
 end
 
-local function build()
-	layer = UI.frame({ Name = "Tutorial", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 60, Parent = env.root })
-	for i = 1, 4 do
-		dims[i] = UI.frame({ BackgroundColor3 = Color3.fromRGB(6, 6, 16), BackgroundTransparency = 0.45, Visible = false, Parent = layer })
-	end
-	ring = UI.frame({ BackgroundTransparency = 1, Visible = false, Parent = layer })
-	UI.corner(ring :: Frame, 10)
-	UI.stroke(ring :: Frame, Color3.fromRGB(255, 226, 90), 3, 0)
-	finger = UI.text({ Text = "👆", TextSize = 34, Size = UDim2.fromOffset(40, 40), AnchorPoint = Vector2.new(0.5, 0), Visible = false, Parent = layer })
-	local b = UI.frame({ BackgroundColor3 = Color3.fromRGB(16, 22, 48), BackgroundTransparency = 0.05, AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(470, 84), Visible = false, Parent = layer })
-	bubble = b
-	UI.corner(b, 12)
-	UI.stroke(b, Color3.fromRGB(150, 230, 130), 2.5, 0)
-	local face = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(64, 64), Position = UDim2.fromOffset(8, 10), Parent = b })
-	luminaFace(face, 64)
-	UI.text({ Text = "ルミナ", TextSize = 12, TextColor3 = Color3.fromRGB(150, 230, 130), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(100, 14), Position = UDim2.fromOffset(80, 6), Parent = b })
-	bubbleText = UI.text({ Text = "", TextSize = 14, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, -170, 1, -26), Position = UDim2.fromOffset(80, 22), Parent = b })
-	nextBtn = UI.button({ Text = "つぎへ", TextSize = 14, Size = UDim2.fromOffset(76, 32), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -8, 1, -8), BackgroundColor3 = UI.C.green, Visible = false, Parent = b }, function()
-		tapped = true
-	end)
-	UI.button({ Text = "スキップ", TextSize = 11, Size = UDim2.fromOffset(64, 22), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 6), BackgroundColor3 = Color3.fromRGB(70, 76, 100), Parent = b }, function()
-		env.confirm("チュートリアルをスキップしますか？", "最後まで進めると " .. T.REWARD .. " がもらえます。スキップするともらえません。", "スキップ", function()
-			local res = env.act("tut", "skip")
-			if res and res.err then
-				env.toast(res.err)
-				return
-			end
-			T.stop()
-		end, { kind = "red" })
-	end)
-end
-
--- 押してほしいボタンのまわりに穴をあける（tg が nil なら暗くしない）
-local function hole(tg: GuiObject?)
-	if not (layer and ring and finger) then
-		return
-	end
-	if not (tg and tg.Parent and tg.AbsoluteSize.X > 0) then
-		for _, d in dims do
-			d.Visible = false
-		end
-		ring.Visible = false
-		finger.Visible = false
-		return
-	end
-	local k = env.scale()
-	local o = layer.AbsolutePosition
-	local p = (tg.AbsolutePosition - o) / k
-	local s = tg.AbsoluteSize / k
-	local pad = 6
-	local x0, y0, x1, y1 = p.X - pad, p.Y - pad, p.X + s.X + pad, p.Y + s.Y + pad
-	local L = layer.AbsoluteSize / k
-	local big = 4000
-	local rects = {
-		{ -big, -big, L.X + 2 * big, y0 + big }, -- 上
-		{ -big, y1, L.X + 2 * big, big }, -- 下
-		{ -big, y0, x0 + big, y1 - y0 }, -- 左
-		{ x1, y0, L.X - x1 + big, y1 - y0 }, -- 右
-	}
-	for i, r in rects do
-		local d = dims[i]
-		d.Position = UDim2.fromOffset(r[1], r[2])
-		d.Size = UDim2.fromOffset(math.max(0, r[3]), math.max(0, r[4]))
-		d.Visible = true
-	end
-	ring.Position = UDim2.fromOffset(x0, y0)
-	ring.Size = UDim2.fromOffset(x1 - x0, y1 - y0)
-	ring.Visible = true
-	-- 👆：ボタンが画面の下の方なら上から、上の方なら下から指す
-	local below = y1 < L.Y * 0.5
-	local bob = math.sin(os.clock() * 6) * 6
-	finger.Rotation = if below then 0 else 180
-	finger.Position = UDim2.fromOffset((x0 + x1) / 2, if below then y1 + 2 + bob else y0 - 42 - bob)
-	finger.Visible = true
-end
-
-local function say(text: string?, where: string?, tap: boolean?)
-	if not (bubble and bubbleText and nextBtn and layer) then
-		return
-	end
-	if not text then
-		bubble.Visible = false
-		return
-	end
-	bubbleText.Text = text
-	nextBtn.Visible = tap == true
-	local L = layer.AbsoluteSize / env.scale()
-	local w = math.min(470, L.X - 20)
-	bubble.Size = UDim2.fromOffset(w, 84)
-	if where == "top" or where == "btop" then
-		-- top＝窓の上の帯あたり／btop＝戦いの WAVE の板の下
-		bubble.AnchorPoint = Vector2.new(0.5, 0)
-		bubble.Position = UDim2.new(0.5, 0, 0, if where == "btop" then 72 else 4)
-	elseif where == "bbot" then
-		-- 戦い：下のまん中（左の自分の札と右のアイテムのあいだ）に小さめに
-		bubble.Size = UDim2.fromOffset(math.min(400, w), 84)
-		bubble.AnchorPoint = Vector2.new(0.5, 1)
-		bubble.Position = UDim2.new(0.5, 20, 1, -8)
-	elseif where == "center" then
-		bubble.AnchorPoint = Vector2.new(0.5, 0.5)
-		bubble.Position = UDim2.fromScale(0.5, 0.5)
-	elseif where == "left" then
-		bubble.AnchorPoint = Vector2.new(0, 1)
-		bubble.Position = UDim2.new(0, 10, 1, -10)
-	else
-		bubble.AnchorPoint = Vector2.new(0.5, 1)
-		bubble.Position = UDim2.new(0.5, 0, 1, -84)
-	end
-	if not bubble.Visible then
-		bubble.Visible = true
-		UI.pop(bubble)
-	end
-end
-
--- 最後のまとめカード（遊び方でも使う）。onOk があれば報酬ボタンを出す
 function T.card(parent: Instance, onOk: (() -> ())?)
 	local shade = UI.frame({ BackgroundColor3 = Color3.fromRGB(6, 6, 16), BackgroundTransparency = 0.35, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 800, 1, 800), Active = true, ZIndex = 70, Parent = parent })
 	local box = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(520, 360), Parent = shade })
@@ -199,24 +76,149 @@ function T.card(parent: Instance, onOk: (() -> ())?)
 	return shade
 end
 
--- ステップ。say＝吹き出し、tg＝指すボタン、at＝吹き出しの場所、done＝進む条件、back＝ひとつ前へもどる条件
+-- ふきだし（ボタンのとなり）。tip・ring・finger はボタンと同じ ScreenGui の直下に置く（座標をそろえるため）
+local tip: Frame? = nil
+local tipText: TextLabel? = nil
+local ring: Frame? = nil
+local finger: TextLabel? = nil
+local intro: Frame? = nil
+
+local function askSkip()
+	env.confirm("チュートリアルをスキップしますか？", "最後まで進めると " .. T.REWARD .. " がもらえます。スキップするともらえません。", "スキップ", function()
+		local res = env.act("tut", "skip")
+		if res and res.err then
+			env.toast(res.err)
+			return
+		end
+		T.stop()
+	end, { kind = "red" })
+end
+
+local function buildTip()
+	local t = UI.frame({ Name = "TutTip", BackgroundColor3 = Color3.fromRGB(16, 22, 48), Size = UDim2.fromOffset(260, 0), AutomaticSize = Enum.AutomaticSize.Y, ZIndex = 100, Visible = false })
+	tip = t
+	UI.corner(t, 10)
+	UI.stroke(t, Color3.fromRGB(150, 230, 130), 2.5, 0)
+	UI.pad(t, 6, 6, 8, 6)
+	local sc = Instance.new("UIScale")
+	sc.Parent = t
+	local face = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(34, 34), ZIndex = 101, Parent = t })
+	luminaFace(face, 34)
+	tipText = UI.text({ Text = "", TextSize = 13, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, -56, 0, 34), Position = UDim2.fromOffset(40, 0), ZIndex = 101, Parent = t })
+	-- 右上の小さな×：スキップ
+	local x = UI.button({ Text = "×", TextSize = 13, Size = UDim2.fromOffset(18, 18), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 4, 0, -4), BackgroundColor3 = Color3.fromRGB(70, 76, 100), ZIndex = 102, Parent = t }, askSkip)
+	UI.corner(x, 9)
+	local r = UI.frame({ Name = "TutRing", BackgroundTransparency = 1, ZIndex = 99, Visible = false })
+	ring = r
+	UI.corner(r, 10)
+	UI.stroke(r, Color3.fromRGB(255, 226, 90), 3, 0)
+	finger = UI.text({ Name = "TutFinger", Text = "👆", TextSize = 30, Size = UDim2.fromOffset(36, 36), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 101, Visible = false })
+end
+
+local function hideTip()
+	for _, g in { tip, ring, finger } do
+		if g then
+			g.Visible = false
+		end
+	end
+end
+
+-- tg のとなりにふきだしを出す
+local function showTip(tg: GuiObject, text: string)
+	if not (tip and ring and finger and tipText) then
+		return
+	end
+	local gui = tg:FindFirstAncestorOfClass("ScreenGui")
+	if not gui then
+		hideTip()
+		return
+	end
+	for _, g in { tip, ring, finger } do
+		if g.Parent ~= gui then
+			g.Parent = gui
+		end
+		g.Visible = true
+	end
+	local k = env.scale()
+	tip:FindFirstChildOfClass("UIScale").Scale = k
+	finger.TextSize = math.floor(30 * k)
+	finger.Size = UDim2.fromOffset(36 * k, 36 * k)
+	tipText.Text = text
+	local p, s = tg.AbsolutePosition, tg.AbsoluteSize
+	local G = gui.AbsoluteSize
+	local pad = 4 * k
+	ring.Position = UDim2.fromOffset(p.X - pad, p.Y - pad)
+	ring.Size = UDim2.fromOffset(s.X + pad * 2, s.Y + pad * 2)
+	local st = ring:FindFirstChildOfClass("UIStroke")
+	if st then
+		st.Transparency = 0.15 + 0.35 * (0.5 + 0.5 * math.sin(os.clock() * 6))
+	end
+	local cx = p.X + s.X / 2
+	local bob = math.sin(os.clock() * 6) * 5 * k
+	local hw = 130 * k
+	local tx = math.clamp(cx, hw + 6, G.X - hw - 6)
+	if p.Y + s.Y / 2 > G.Y * 0.5 then
+		-- ボタンが下の方：上にふきだし、👇
+		finger.Text = "👇"
+		finger.Position = UDim2.fromOffset(cx, p.Y - 18 * k - bob)
+		tip.AnchorPoint = Vector2.new(0.5, 1)
+		tip.Position = UDim2.fromOffset(tx, p.Y - 36 * k)
+	else
+		finger.Text = "👆"
+		finger.Position = UDim2.fromOffset(cx, p.Y + s.Y + 18 * k + bob)
+		tip.AnchorPoint = Vector2.new(0.5, 0)
+		tip.Position = UDim2.fromOffset(tx, p.Y + s.Y + 36 * k)
+	end
+end
+
+-- はじめのあいさつ（まん中の小さなカード。押すまで待つ）
+local function showIntro(lines: string, onNext: () -> ())
+	local box = UI.frame({ BackgroundColor3 = Color3.fromRGB(16, 22, 48), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(420, 150), ZIndex = 70, Parent = env.root })
+	intro = box
+	UI.corner(box, 12)
+	UI.stroke(box, Color3.fromRGB(150, 230, 130), 3, 0)
+	local face = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(84, 84), Position = UDim2.fromOffset(10, 14), Parent = box })
+	luminaFace(face, 84)
+	UI.text({ Text = "ルミナ", TextSize = 13, TextColor3 = Color3.fromRGB(150, 230, 130), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(100, 16), Position = UDim2.fromOffset(104, 10), Parent = box })
+	UI.text({ Text = lines, TextSize = 14, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, -116, 0, 70), Position = UDim2.fromOffset(104, 30), Parent = box })
+	UI.btn(box, { text = "つぎへ", kind = "green", ts = 14, size = UDim2.fromOffset(100, 32), anchor = Vector2.new(1, 1), pos = UDim2.new(1, -10, 1, -10) }, function()
+		box:Destroy()
+		if intro == box then
+			intro = nil
+		end
+		onNext()
+	end)
+	UI.btn(box, { text = "スキップ", kind = "gray", ts = 11, size = UDim2.fromOffset(74, 26), anchor = Vector2.new(0, 1), pos = UDim2.new(0, 10, 1, -12) }, askSkip)
+	UI.pop(box)
+end
+
+-- ステップ
+--  intro＝まん中のカード／tg＝指すボタン（名前。"hud:出撃" は街のボタン。表なら上から順に、見つかったもの）
+--  say＝ふきだし（関数なら tg を受けて文を返す）／inPanel＝この窓が開いているときだけ出す（nil＝窓なし）
+--  battle＝戦いの画面で出す／done＝進む／back＝ひとつ前へ
 local h0 = 0
 local calm: number? = nil
 local STEPS = {
-	{ say = "目が覚めた？ わたしは草原の精霊ルミナ。\n世界に広がる「黒い霧」を、いっしょにはらってほしいの！", tap = true, at = "center" },
-	{ say = "まずは仲間のモンスターといっしょに、ダンジョンへ出かけてみよう！", tap = true, at = "center" },
-	{ say = "右下の「出撃」を押してね！", tg = "gate", at = "left", done = function()
-		return env.panel() == "gate" or env.scene() == "battle"
+	{ intro = "目が覚めた？ わたしは草原の精霊ルミナ。\n世界に広がる「黒い霧」を、いっしょにはらってほしいの！\nまずは仲間といっしょに、ダンジョンへ出かけよう！" },
+	{ tg = "hud:出撃", say = "「出撃」でダンジョンへ行こう！", done = function()
+		return env.panel() == "gate" or env.panel() == "room" or env.scene() == "battle"
 	end },
-	{ say = "「始まりの緑風草原」をえらんで「ルームを作成」→「出撃」！\nひとりでも大丈夫だよ", at = "top", done = function()
+	{ tg = "btn:ルームを作成", inPanel = "gate", say = "「始まりの緑風草原」をえらんで「ルームを作成」！ ひとりでも大丈夫だよ", done = function()
+		return env.panel() == "room" or env.scene() == "battle"
+	end, back = function()
+		return env.scene() == "town" and env.panel() == nil
+	end },
+	{ tg = { "btn:出撃！", "btn:準備する" }, inPanel = "room", say = function(b)
+		return if b.Name == "btn:準備する" then "「準備する」を押して…" else "「出撃！」でスタート！"
+	end, done = function()
 		return env.scene() == "battle"
 	end, back = function()
 		return env.scene() == "town" and env.panel() == nil
 	end },
-	{ say = "戦いは自動！ 仲間は奥義も自分で出すよ。\n左下の「魔導書」が100%になったらタップして秘術！ WAVE 3 をめざそう", at = "bbot", battle = true, done = function()
+	{ tg = "tut_spell", battle = true, say = "戦いは自動！ 仲間は奥義も自分で出すよ。ここが100%になったらタップで秘術！ WAVE 3 をめざそう", done = function()
 		return env.wave() >= 3 or env.scene() == "town"
 	end },
-	{ say = "いい調子！ 右上の「街へ戻る」で街に帰ろう。\nここまでのコイン・経験値はちゃんともらえるよ", at = "bbot", battle = true, done = function()
+	{ tg = "tut_quit", battle = true, say = "いい調子！「街へ戻る」で帰ろう。ここまでのコインや経験値はもらえるよ", done = function()
 		return env.scene() == "town"
 	end },
 	{ done = function()
@@ -228,7 +230,7 @@ local STEPS = {
 		calm = nil
 		return false
 	end },
-	{ say = "おみやげに「銀のたまご」を見つけたよ！\n「たまご」を開いてみよう", tg = "eggs", at = "bottom", enter = function()
+	{ tg = "hud:たまご", save = true, say = "おみやげの「銀のたまご」が届いたよ！「たまご」を開こう", enter = function()
 		task.wait(0.4) -- 進みの保存とぶつからないように
 		local res = env.act("tut", "egg")
 		if res and res.err then
@@ -238,7 +240,9 @@ local STEPS = {
 	end, done = function()
 		return env.panel() == "eggs"
 	end },
-	{ say = "銀のたまごの「温める」を押して、孵化器に入れよう！\nそのあと今回だけ「無料で孵す」ですぐ生まれるよ", at = "top", enter = function()
+	{ tg = "tut_warm", inPanel = "eggs", say = function(b)
+		return if string.find(b.Text, "無料") then "「無料で孵す」ですぐ生まれるよ！（今回だけ）" else "「温める」で孵化器に入れよう！"
+	end, enter = function()
 		local p = env.prof()
 		h0 = (p and p.st and p.st.hatch) or 0
 	end, done = function()
@@ -250,26 +254,30 @@ local STEPS = {
 	{ done = function()
 		return not env.hatchBusy() and env.panel() == nil
 	end },
-	{ say = "新しい仲間が生まれたね！\n「編成」でチームに入れてあげよう", tg = "status", at = "left", done = function()
+	{ tg = "hud:編成", save = true, say = "新しい仲間が生まれたね！「編成」でチームに入れよう", done = function()
 		return env.panel() == "status"
 	end },
-	{ say = "「おすすめ編成」を押すと、強い子が自動でチームに入るよ。\nできたら右上の×で閉じよう", at = "bottom", done = function()
+	{ tg = "btn:おすすめ編成", inPanel = "status", say = "「おすすめ編成」で、強い子が自動でチームに入るよ", done = function()
+		return T.flag.reco == true or env.panel() ~= "status"
+	end },
+	{ tg = "tut_close", inPanel = "status", say = "できたね！ ×で閉じよう", done = function()
 		return env.panel() ~= "status"
 	end },
-	{ say = "「強化」ではコインを使って、テイマーをもっと強くできるよ", tg = "upgrade", at = "left", done = function()
+	{ tg = "hud:強化", save = true, say = "「強化」ではコインでもっと強くなれるよ", done = function()
 		return env.panel() == "upgrade"
 	end },
-	{ say = "攻撃力や、放置でもらえるコインを強化できるよ。\nコインがたまったらここに来てね！（×で閉じる）", at = "bottom", done = function()
+	{ tg = "tut_close", inPanel = "upgrade", say = "攻撃力や、放置でもらえるコインを強化できるよ。見たら×で閉じよう", done = function()
 		return env.panel() ~= "upgrade"
 	end },
-	{ say = "左上の札はデイリークエスト。毎日かわるおつかいで、ダイヤがもらえるよ！\n押してみて", tg = "daily", at = "bottom", done = function()
+	{ tg = "hud:daily", save = true, say = "デイリークエストは毎日かわるおつかい。クリアでダイヤ！ 押してみて", done = function()
 		return env.panel() == "event"
 	end },
-	{ say = "メインクエストは、わたしとの冒険のお話。\n終わったら「受け取る」で報酬をもらおう！（×で閉じる）", at = "bottom", done = function()
+	{ tg = "tut_close", inPanel = "event", say = "メインクエストは冒険のお話。終わったら「受け取る」で報酬！ 見たら×で閉じよう", done = function()
 		return env.panel() ~= "event"
 	end },
 	{ card = true },
 }
+T.flag = {}
 
 local loopCon: RBXScriptConnection? = nil
 function T.stop()
@@ -278,15 +286,29 @@ function T.stop()
 		loopCon:Disconnect()
 		loopCon = nil
 	end
-	if layer then
-		layer:Destroy()
-		layer = nil
+	for _, g in { tip, ring, finger, intro } do
+		if g then
+			g:Destroy()
+		end
 	end
-	dims = {}
+	tip, ring, finger, intro = nil, nil, nil, nil
 end
 
 function T.init(e)
 	env = e
+end
+
+local function findTg(tg)
+	if typeof(tg) == "table" then
+		for _, n in tg do
+			local b = env.find(n)
+			if b then
+				return b
+			end
+		end
+		return nil
+	end
+	return env.find(tg)
 end
 
 function T.start()
@@ -298,16 +320,18 @@ function T.start()
 		return
 	end
 	T.active = true
-	build()
+	T.flag = {}
+	buildTip()
 	-- 入り直し：保存した場所から。戦いの途中やたまごの途中だったら、その手前から
 	local i = math.clamp((p.tut or 0) + 1, 1, #STEPS)
-	if i >= 4 and i <= 7 then
-		i = 3
+	if i >= 3 and i <= 7 then
+		i = 2
 	elseif i == 9 or i == 10 then
 		i = 8
 	end
 	local entered = 0
-	local cardShown = false
+	local waiting = false -- intro・カードを出しているあいだ
+	local lastFind, tgCache = 0, nil
 	loopCon = RunService.Heartbeat:Connect(function()
 		if not T.active then
 			return
@@ -319,39 +343,63 @@ function T.start()
 		end
 		if entered ~= i then
 			entered = i
-			tapped = false
-			if st.tg and env.scene() == "town" then -- 区切りのステップだけ覚えてもらう
-				task.spawn(env.act, "tut", "step", i - 1)
+			tgCache, lastFind = nil, 0
+			if (st.save or i == 2) and env.scene() == "town" then
+				task.spawn(env.act, "tut", "step", i - 1) -- 区切りだけ覚えてもらう
 			end
 			if st.enter then
 				task.spawn(st.enter)
 			end
 		end
-		if st.card then
-			hole(nil)
-			say(nil)
-			if not cardShown then
-				cardShown = true
-				T.card(layer :: Frame, function()
-					local res = env.act("tut", "done")
-					if res and res.ok then
-						env.toast("チュートリアルクリア！ " .. (res.msg or T.REWARD) .. " を受け取りました")
-					end
-					T.stop()
+		if waiting then
+			return
+		end
+		if st.intro then
+			hideTip()
+			if env.scene() == "town" and env.panel() == nil and not env.confirmOpen() then
+				waiting = true
+				showIntro(st.intro, function()
+					waiting = false
+					i += 1
 				end)
 			end
 			return
 		end
-		-- ほかの窓（確認・孵化の演出）が出ているあいだは、指と吹き出しを引っこめる
-		local busy = env.hatchBusy() or env.confirmOpen()
-		local tg = if st.tg and not busy and env.panel() == nil then env.target(st.tg) else nil
-		hole(tg)
-		say(if busy then nil else st.say, st.at, st.tap)
-		if st.tap then
-			if tapped then
-				i += 1
+		if st.card then
+			hideTip()
+			waiting = true
+			T.card(env.root, function()
+				local res = env.act("tut", "done")
+				if res and res.ok then
+					env.toast("チュートリアルクリア！ " .. (res.msg or T.REWARD) .. " を受け取りました")
+				end
+				T.stop()
+			end)
+			return
+		end
+		-- 出すか：ほかの窓や演出が出ていない／このステップの画面と窓のとき
+		local show = st.tg ~= nil and not env.hatchBusy() and not env.confirmOpen()
+		if st.battle then
+			show = show and env.scene() == "battle"
+		else
+			show = show and env.scene() == "town" and env.panel() == st.inPanel
+		end
+		if show then
+			-- 探すのは 0.25 秒ごと（毎フレームは重い）
+			if os.clock() - lastFind > 0.25 or not (tgCache and tgCache.Parent) then
+				lastFind = os.clock()
+				tgCache = findTg(st.tg)
 			end
-		elseif st.back and st.back() then
+			local tg = tgCache
+			if tg and tg.AbsoluteSize.X > 0 then
+				showTip(tg, if typeof(st.say) == "function" then st.say(tg) else st.say)
+			else
+				hideTip()
+			end
+		else
+			hideTip()
+		end
+		if st.back and st.back() then
 			i -= 1
 		elseif st.done and st.done() then
 			i += 1
@@ -359,5 +407,4 @@ function T.start()
 	end)
 end
 
-local _ = Players
 return T

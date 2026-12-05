@@ -943,7 +943,7 @@ local dunText = UI.text({ Text = "", TextSize = 11, TextColor3 = UI.C.sub, Size 
 local waveText = UI.text({ Text = "", TextSize = 17, Size = UDim2.new(1, 0, 0, 22), Position = UDim2.fromOffset(0, 17), Parent = wavePanel })
 local fevLabel = UI.text({ Text = "協力フィーバー", TextSize = 10, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 12), Position = UDim2.fromOffset(0, 40), Parent = wavePanel })
 local _, fevFill = UI.bar(wavePanel, { Size = UDim2.new(1, -24, 0, 7), Position = UDim2.fromOffset(12, 53) }, UI.C.gold)
-UI.button({ Text = "街へ戻る", TextSize = 13, Size = UDim2.fromOffset(90, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 0), BackgroundColor3 = Color3.fromRGB(90, 96, 120), Parent = topBtns }, function()
+UI.button({ Name = "tut_quit", Text = "街へ戻る", TextSize = 13, Size = UDim2.fromOffset(90, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 0), BackgroundColor3 = Color3.fromRGB(90, 96, 120), Parent = topBtns }, function()
 	confirmFn("バトルをやめて街へ戻りますか？", "ここまでのコイン・EXP・たまごを受け取って、リザルトを見てから街へ戻ります。", "街へ戻る", function()
 		R.ReturnTown:FireServer("quit")
 	end, { kind = "red" })
@@ -1083,7 +1083,7 @@ local _, hpFill = UI.bar(myCard, { Size = UDim2.fromOffset(200, 9), Position = U
 local gaugeLabel = UI.text({ Text = "魔導書ゲージ", TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(200, 14), Position = UDim2.fromOffset(10, 32), Parent = myCard })
 local _, gaugeFill = UI.bar(myCard, { Size = UDim2.fromOffset(200, 7), Position = UDim2.fromOffset(10, 47) }, Color3.fromRGB(170, 110, 255))
 local spellUntil, spellDesc = 0, "" -- 自分の秘術が効いている間（ボタンに残り秒数を出す）
-local spellBtn = UI.button({ Text = "魔導書", TextSize = 14, Size = UDim2.fromOffset(74, 50), Position = UDim2.fromOffset(218, 4), BackgroundColor3 = UI.C.panel, Parent = myCard }, function()
+local spellBtn = UI.button({ Name = "tut_spell", Text = "魔導書", TextSize = 14, Size = UDim2.fromOffset(74, 50), Position = UDim2.fromOffset(218, 4), BackgroundColor3 = UI.C.panel, Parent = myCard }, function()
 	R.Spell:FireServer()
 end)
 local partyRow = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(282, 48), Position = UDim2.fromOffset(10, 60), Parent = myCard })
@@ -1237,6 +1237,7 @@ local function openModal(title: string, wantW: number, wantH: number, onClose: (
 	UI.text({ Text = title, TextSize = 19, Size = UDim2.new(1, -250, 0, 32), Position = UDim2.fromOffset(16, 6), TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = box })
 	-- 右上：赤い四角の閉じるボタン
 	local x = Instance.new("TextButton")
+	x.Name = "tut_close"
 	x.Text = "×"
 	x.Font = UI.FONT
 	x.TextSize = 26
@@ -1424,13 +1425,29 @@ Tutorial.init({
 		return confirmBox ~= nil
 	end,
 	act = act,
-	target = function(k)
-		local map = { gate = "出撃", status = "編成", upgrade = "強化", eggs = "たまご", daily = "daily" }
-		local b = tutT[map[k] or k]
-		if b and b:IsDescendantOf(townHud) and townHud.Visible then
-			return b
+	-- 指すボタンを名前で探す（"hud:出撃" は街のボタン、ほかは画面の中から）。見えているものだけ
+	find = function(k: string)
+		local b
+		if string.sub(k, 1, 4) == "hud:" then
+			b = tutT[string.sub(k, 5)]
+		else
+			b = hud:FindFirstChild(k, true) or battleTop:FindFirstChild(k, true)
 		end
-		return nil
+		if not (b and b:IsA("GuiObject")) then
+			return nil
+		end
+		local g: Instance? = b
+		while g and g:IsA("GuiObject") do
+			if not g.Visible then
+				return nil
+			end
+			g = g.Parent
+		end
+		local sg = b:FindFirstAncestorOfClass("ScreenGui")
+		if sg and not sg.Enabled then
+			return nil
+		end
+		return b
 	end,
 	toast = toast,
 	confirm = confirm,

@@ -10,6 +10,7 @@ local F = require(Shared.Formulas)
 local Sprite = require(script.Parent.Sprite)
 local UI = require(script.Parent.UI)
 local Hatch = require(script.Parent.Hatch)
+local Tutorial = require(script.Parent.Tutorial)
 local Fx = require(script.Parent.Fx)
 local Daily = require(Shared.Config.Daily)
 local MQ = require(Shared.Config.MainQuest)
@@ -1518,6 +1519,7 @@ function P.status(tab: string?)
 		ph.Size = UDim2.new(1, -104, 0, 16)
 		-- おすすめ編成：攻撃力の高い順に枠いっぱいまで（いちばん強い子がリーダー）
 		UI.btn(L, { text = "おすすめ編成", kind = "gold", ts = 11, size = UDim2.fromOffset(100, 20), anchor = Vector2.new(1, 0), pos = UDim2.new(1, 0, 0, -3) }, function()
+			Tutorial.flag.reco = true
 			local all = table.clone(d.mons)
 			table.sort(all, function(x, y)
 				return F.mAtk(x, d.cls, d.weapon, d.up.atk) > F.mAtk(y, d.cls, d.weapon, d.up.atk)
@@ -1919,7 +1921,7 @@ function P.eggs()
 			dg[5] = img
 			UI.text({ Text = Eggs.def[e.r].n .. "（" .. G.EL[e.el].n .. "）", TextSize = 15, TextColor3 = Hatch.RANK_COL[e.r], TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(220, 20), Position = UDim2.fromOffset(58, 9), Parent = row })
 			local st = UI.text({ Text = "", TextSize = 13, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(200, 18), Position = UDim2.fromOffset(58, 33), Parent = row })
-			local btn = UI.button({ Text = "", TextSize = 14, Size = UDim2.fromOffset(120, 40), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Parent = row }, function()
+			local btn = UI.button({ Name = "tut_warm", Text = "", TextSize = 14, Size = UDim2.fromOffset(120, 40), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Parent = row }, function()
 				if dragState.moved then
 					return
 				end
