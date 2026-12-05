@@ -20,6 +20,16 @@ big = [i + 1 for i, n in enumerate(sz) if n > 900]
 bg |= np.isin(lab, big)
 # 体の中にとじこめられたマゼンタ（腕と体のすきま等）：かなり濃いマゼンタだけ背景にする
 bg |= (m > 150) & ndimage.binary_opening(m > 150, iterations=2)
+# ふちの光（白っぽいピンク・うすいピンク）を外側から少しずつはがす。キャラの輪郭線は暗いので残る
+mx = np.maximum(a[..., 0], a[..., 2])
+lum = a.mean(axis=2)
+for _ in range(6):
+    border = ~bg & ndimage.binary_dilation(bg)
+    pale = ((m > 8) & (mx > 150)) | ((lum > 185) & (m > -25))
+    peel = border & pale
+    if not peel.any():
+        break
+    bg |= peel
 al = np.where(bg, 0, 255).astype(np.uint8)
 # ふち1〜2ドットに残るマゼンタのにじみをとる（R・B を G に寄せる）
 ring = (al > 0) & ~ndimage.binary_erosion(al > 0, iterations=2)
@@ -44,12 +54,15 @@ if len(runs) == 5:  # 太陽の光の輪がとなりにくっつくので、い�
     mid = x0 + 300 + int(np.argmin(cnt[x0 + 300:x0 + 500]))
     runs[0:1] = [(x0, mid), (mid, x1)]
 assert len(runs) == 6, runs
-S = 96
+# 大きさ：元の絵は同じ大きさで描かれているので、6人とも同じ倍率で縮める（光の輪・角などは上にはみ出してよい）
+# 向き：全員左向き（FLIP＝元の絵が右向きのキャラ）
+R = 84 / 420  # 竜姫アリシア（84）と同じくらいの背たけ
+FLIP = {'sun', 'moon', 'lava', 'sea', 'gold'}
+from scipy import ndimage
 for k, (x0, x1) in zip(KS, runs):
     c = im.crop((x0, 0, x1, im.height))
     px = np.asarray(c).copy()
     # 小さなかけら（火の粉・泡・ホタルなど）は、本体から離れていれば落とす
-    from scipy import ndimage
     lab, n = ndimage.label(px[..., 3] > 0)
     if n:
         sz = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
@@ -57,13 +70,16 @@ for k, (x0, x1) in zip(KS, runs):
         px[~keep] = 0
     c = Image.fromarray(px, 'RGBA')
     c = c.crop(c.getbbox())
-    r = S / max(c.size)
-    c = c.resize((max(1, round(c.width * r)), max(1, round(c.height * r))), Image.LANCZOS)
+    if k in FLIP:
+        c = c.transpose(Image.FLIP_LEFT_RIGHT)
+    c = c.resize((max(1, round(c.width * R)), max(1, round(c.height * R))), Image.LANCZOS)
     p = np.asarray(c).copy()
     p[..., 3] = np.where(p[..., 3] > 128, 255, 0)
     p[p[..., 3] == 0] = 0
-    out = Image.new('RGBA', (S, S))
     c = Image.fromarray(p, 'RGBA')
-    out.paste(c, ((S - c.width) // 2, S - c.height))
+    W, H = max(84, c.width + 4), max(84, c.height)
+    out = Image.new('RGBA', (W, H))
+    out.paste(c, ((W - c.width) // 2, H - c.height))
     out.save(f'assets/pixel/mon/rd_{k}.png')
+    print(k, 'src h', round(c.height / R), '->', out.size)
 print('ok', runs)
