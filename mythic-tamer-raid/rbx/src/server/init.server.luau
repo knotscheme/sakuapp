@@ -44,6 +44,7 @@ local R = {
 	Vote = ev("Vote"), -- WAVEスキップのチェック（true/false）
 	Dash = ev("Dash"), -- ダッシュボタン（押している true／離した false）
 	Err = ev("Err"), -- クライアントのエラー（調べるために DataStore に残す）
+	TryFx = ev("TryFx"), -- 訓練場で試した技の演出（ほかの人にも見せる。見た目だけ）
 	Afk = ev("Afk"), -- 放置が20分近くなった：保存して同じゲームに入り直す（Roblox の放置切断をさける）
 	Act = fn("Act"), -- 街でのやること（ショップ・着せかえ・融合・孵化など）
 	Room = fn("Room"), -- ルーム（作る・入る・準備・出撃・抜ける）
@@ -404,6 +405,63 @@ R.Move.OnServerEvent:Connect(function(plr, x, y, stop)
 			b:move(plr, x, y)
 		end
 	end
+end)
+
+-- 訓練場で試した技の演出を、街にいるほかの人へそのまま回す（見た目だけ。報酬などは変わらない）
+local TRY_KIND = { shot = true, waza = true, beam = true, field = true, claws = true, aoe = true, ougi = true, dmg = true, heal = true }
+local tryBudget: { [Player]: { n: number, t: number } } = {}
+R.TryFx.OnServerEvent:Connect(function(plr, list)
+	if mode[plr] ~= "town" or type(list) ~= "table" or #list < 1 or #list > 4 then
+		return
+	end
+	local p = townPos[plr]
+	if not p or p.X > 40 then
+		return
+	end
+	-- 1秒に30件まで
+	local now = os.clock()
+	local bud = tryBudget[plr]
+	if not bud or now - bud.t > 1 then
+		bud = { n = 0, t = now }
+		tryBudget[plr] = bud
+	end
+	bud.n += #list
+	if bud.n > 30 then
+		return
+	end
+	local out = {}
+	for _, e in list do
+		if type(e) ~= "table" or not TRY_KIND[e[1]] then
+			return
+		end
+		local r = { e[1] }
+		for i = 2, 6 do
+			local v = e[i]
+			if typeof(v) == "number" then
+				if not num(v) then
+					return
+				end
+				r[i] = v
+			elseif type(v) == "string" then
+				r[i] = string.sub(v, 1, 64)
+			else
+				r[i] = false -- nil のかわり（配列が途中で切れないように）
+			end
+		end
+		-- 奥義の持ち主は送った本人だけ
+		if r[1] == "ougi" and string.sub(tostring(r[6] or ""), 1, #tostring(plr.UserId) + 1) ~= tostring(plr.UserId) .. "|" then
+			return
+		end
+		table.insert(out, r)
+	end
+	for _, q in Players:GetPlayers() do
+		if q ~= plr and mode[q] == "town" then
+			R.TryFx:FireClient(q, out)
+		end
+	end
+end)
+Players.PlayerRemoving:Connect(function(plr)
+	tryBudget[plr] = nil
 end)
 
 R.Focus.OnServerEvent:Connect(function(plr, id)

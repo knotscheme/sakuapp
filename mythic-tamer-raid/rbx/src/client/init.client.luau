@@ -35,7 +35,7 @@ UI.onClick = function()
 end
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local R = {}
-for _, n in { "Profile", "State", "Result", "Rooms", "Notice", "Move", "Focus", "Spell", "Item", "Switch", "ReturnTown", "Act", "Room", "Vote", "Dash", "Rank", "Afk", "Err" } do
+for _, n in { "Profile", "State", "Result", "Rooms", "Notice", "Move", "Focus", "Spell", "Item", "Switch", "ReturnTown", "Act", "Room", "Vote", "Dash", "Rank", "Afk", "Err", "TryFx" } do
 	R[n] = Remotes:WaitForChild(n)
 end
 -- エラーはサーバーへ（同じものは1回だけ）
@@ -2733,10 +2733,38 @@ local function applyFx(list)
 end
 
 -- 訓練場：先頭（リーダー）のモンスターのスキル・技・奥義を、ダミーに試せる。
--- 見せるだけ（サーバーには送らない）なので、報酬・ゲージ・デイリーは変わらない。弾・奥義の演出はバトルと同じ applyFx を使う
+-- 見せるだけ（演出だけサーバー経由で街のほかの人にも見せる）なので、報酬・ゲージ・デイリーは変わらない。弾・奥義の演出はバトルと同じ applyFx を使う
 do
 	local TRAIN_X = -20 -- これより左にいると訓練のボタンが出る
 	local nextT = 0
+	-- 演出は自分の画面に出して、サーバー経由で街のほかの人にも見せる
+	local showFx = applyFx
+	local function applyFx(list)
+		showFx(list)
+		-- 途中の nil は送るとそこで切れるので false にして送り、受けた側で nil にもどす
+		local out = {}
+		for i, e in list do
+			local r = {}
+			for j = 1, 6 do
+				r[j] = if e[j] == nil then false else e[j]
+			end
+			out[i] = r
+		end
+		R.TryFx:FireServer(out)
+	end
+	R.TryFx.OnClientEvent:Connect(function(list)
+		if scene ~= "town" or type(list) ~= "table" then
+			return
+		end
+		for _, e in list do
+			for j = 1, 6 do
+				if e[j] == false then
+					e[j] = nil
+				end
+			end
+		end
+		showFx(list)
+	end)
 	local function lead()
 		if not profile then
 			return nil, 0
