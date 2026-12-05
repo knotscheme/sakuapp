@@ -2434,24 +2434,25 @@ do
 						Audio.sfx(nm, 0)
 					end)
 				end
-				local f = UI.frame({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 92), Size = UDim2.fromOffset(560, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Color3.fromRGB(26, 14, 46), BackgroundTransparency = 0.1, ZIndex = 40, Parent = hud })
+				-- ふきだし：左にアイコン、右に「〇〇より」と文（左そろえ）。横はばは 440 まで
+				local f = UI.frame({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 96), Size = UDim2.fromOffset(440, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Color3.fromRGB(26, 14, 46), BackgroundTransparency = 0.08, ZIndex = 40, Parent = hud })
 				UI.corner(f, 12)
-				UI.stroke(f, UI.C.gold, 3, 0)
-				UI.pad(f, 12, 8)
-				-- 見出し：送った人のアイコン（ランキングと同じプロフィールのアイコン）と「管理者」または名前
-				local hd = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 36), ZIndex = 41, Parent = f })
-				if typeof(uid) == "number" then
+				UI.stroke(f, UI.C.gold, 2, 0)
+				UI.pad(f, 10, 8)
+				local hasIc = typeof(uid) == "number"
+				local tx = if hasIc then 50 else 0
+				if hasIc then
 					local hs = Instance.new("ImageLabel")
 					hs.BackgroundColor3 = Color3.fromRGB(30, 36, 64)
-					hs.Size = UDim2.fromOffset(36, 36)
+					hs.Size = UDim2.fromOffset(40, 40)
 					hs.Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(uid) .. "&w=48&h=48"
 					hs.ZIndex = 42
-					hs.Parent = hd
-					UI.corner(hs, 18)
+					hs.Parent = f
+					UI.corner(hs, 20)
 					UI.stroke(hs, UI.C.gold, 2, 0)
 				end
-				UI.text({ Text = (if type(who) == "string" then who else "管理者") .. "より", TextSize = 16, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -46, 1, 0), Position = UDim2.fromOffset(46, 0), ZIndex = 42, Parent = hd })
-				UI.text({ Text = a, TextSize = 20, TextWrapped = true, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.fromOffset(0, 42), ZIndex = 41, Parent = f })
+				UI.text({ Text = (if type(who) == "string" then who else "管理者") .. "より", TextSize = 12, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -tx, 0, 16), Position = UDim2.fromOffset(tx, 0), ZIndex = 42, Parent = f })
+				UI.text({ Text = a, TextSize = 17, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -tx, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.fromOffset(tx, 18), ZIndex = 41, Parent = f })
 				UI.pop(f)
 				task.delay(7, function()
 					UI.tween(f, 0.4, { BackgroundTransparency = 1 })
