@@ -103,7 +103,8 @@ end
 --------------------------------------------------------------------------------
 -- ダメージの数字（メイプルストーリー風）：1けたずつ上から落ちてきて、少し止まってから上へ消える
 local live = {}
-function Fx.dmg(x: number, y: number, val: number, st: string?)
+-- adv＝属性が有利（数字の下に「効果ばつぐん！」。同じ敵に重なっているときは1つ目だけ）
+function Fx.dmg(x: number, y: number, val: number, st: string?, adv: boolean?)
 	st = st or "n"
 	local P = DP[st] or 3
 	local txt = (if st == "heal" then "+" else "") .. tostring(math.max(0, math.floor(val + 0.5)))
@@ -148,6 +149,15 @@ function Fx.dmg(x: number, y: number, val: number, st: string?)
 			ls.Thickness = 2
 		end
 	end
+	local advLab
+	if adv and lvl == 0 then
+		advLab = UI.text({ Text = "効果ばつぐん！", TextSize = 9, TextColor3 = Color3.fromRGB(255, 200, 60), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 1), Size = UDim2.fromOffset(80, 11), ZIndex = 11, Parent = box })
+		local ls = advLab:FindFirstChildOfClass("UIStroke")
+		if ls then
+			ls.Color = Color3.fromRGB(120, 30, 0)
+			ls.Thickness = 2
+		end
+	end
 	local hold = if st == "big" then 0.9 elseif st == "crit" then 0.62 else 0.43
 	local dur = hold + 0.38 + n * 0.038
 	local rise = (if st == "n" then 26 else 34) / U
@@ -164,6 +174,13 @@ function Fx.dmg(x: number, y: number, val: number, st: string?)
 			g.s.Scale = kf(q, { { 0, 1.7 }, { 0.6, 0.9 }, { 1, 1 } })
 			g.g.Position = UDim2.fromOffset((i - 1) * step + gw / 2, gh / 2 - kf(q, { { 0, 4 * P / U }, { 0.6, 0 } }))
 			g.g.ImageTransparency = if not started then 1 else math.max(kf(q, { { 0, 1 }, { 0.6, 0 } }), fade)
+		end
+		if advLab then
+			advLab.TextTransparency = fade
+			local als = advLab:FindFirstChildOfClass("UIStroke")
+			if als then
+				als.Transparency = fade
+			end
 		end
 		if star then
 			local q = steps(math.min(t / sdur, 1), 10)

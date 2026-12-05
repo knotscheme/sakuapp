@@ -2190,6 +2190,18 @@ end
 -- ダンジョン入口：左に行き先と公開ルーム、右に大きなボス・難易度・人数（ステージはなし：WAVE 1 からのエンドレス）
 local RS = { d = 1, diff = "Normal", max = 6 }
 local gateTab = "dun" -- ダンジョン入口の左のタブ（行き先／公開ルーム）
+-- ダンジョンの属性に有利な属性の札を先頭に足す（例：火のダンジョン →「有利：水属性」）
+local function advChip(el: string, chips)
+	local out = table.clone(chips)
+	for k, v in G.BEAT do
+		if v == el then
+			table.insert(out, 1, { "有利：" .. G.EL[k].n .. "属性", hex(G.EL[k].c) })
+			break
+		end
+	end
+	return out
+end
+
 function P.gate()
 	open("gate", "ダンジョン入口", 740, 340, function(body)
 		local L, R = mdL(body, 290)
@@ -2313,7 +2325,7 @@ function P.gate()
 			heroH = 84,
 			glow = ec,
 			title = dn.n,
-			chips = if dn.xm then { { "🎄クリスマス限定", Color3.fromRGB(200, 40, 60) }, { "ボスごとにガチャチケット×3", UI.C.dim }, { "プレゼントが降ってくる", UI.C.dim } } else { { G.EL[dn.el].n .. "属性", ec }, { "エンドレス・10WAVEごとにボス", UI.C.dim } },
+			chips = advChip(dn.el, if dn.xm then { { "🎄クリスマス限定", Color3.fromRGB(200, 40, 60) }, { "ボスごとにガチャチケット×3", UI.C.dim }, { "プレゼントが降ってくる", UI.C.dim } } else { { G.EL[dn.el].n .. "属性", ec }, { "エンドレス・10WAVEごとにボス", UI.C.dim } }),
 			cta = { { text = "ルームを作成", fn = function()
 				local res = ctx.room("create", RS.d, RS.diff, 1, RS.max)
 				if res and res.ok then

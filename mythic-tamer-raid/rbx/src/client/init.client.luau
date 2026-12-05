@@ -1801,7 +1801,7 @@ local function applyFx(list)
 			local crit = b == 1
 			local ea = enemyAt(x, y)
 			local h = if ea then ea.dh else 40
-			Fx.dmg(x + math.random(-5, 5), y - h * 0.75, a, if big then "big" elseif crit then "crit" else "n")
+			Fx.dmg(x + math.random(-5, 5), y - h * 0.75, a, if big then "big" elseif crit then "crit" else "n", c ~= nil)
 			Fx.parts(x, y - h * 0.35, c or nil, if big or crit then 8 else 3, if big or crit then 60 else 30)
 			if crit and not big then
 				shake(2, 0.12)
