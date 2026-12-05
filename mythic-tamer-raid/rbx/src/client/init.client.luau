@@ -2144,7 +2144,7 @@ end
 do
 	local RN = { gem = "ダイヤの雨", coin = "金貨の雨", both = "ダイヤと金貨の雨" }
 	local drops: { [number]: { img: ImageLabel, x: number, y: number, t0: number } } = {}
-	local endT, rk, got, capped = 0, nil, 0, false
+	local endT, rk, got = 0, nil, 0
 	local bar = UI.frame({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 52), Size = UDim2.fromOffset(300, 34), BackgroundColor3 = Color3.fromRGB(20, 14, 40), BackgroundTransparency = 0.15, Visible = false, Parent = townHud })
 	UI.corner(bar, 10)
 	UI.stroke(bar, UI.C.gold, 2, 0.2)
@@ -2175,7 +2175,7 @@ do
 			rk = a.k
 			endT = os.clock() + (a.left or 0)
 			if cmd == "start" then
-				got, capped = 0, false
+				got = 0
 				if scene == "town" then
 					showBanner(RN[rk] or "イベント", "街に落ちてくるものに近づいて拾おう！", UI.C.gold)
 					Audio.sfx("fanfare", 0.4)
@@ -2206,9 +2206,6 @@ do
 					Audio.sfx("coin", 0.35)
 				end
 			end
-		elseif cmd == "cap" then
-			capped = true
-			toast("この雨で拾えるぶんは全部拾ったよ！")
 		elseif cmd == "end" then
 			rk = nil
 			clearDrops()
@@ -2233,17 +2230,67 @@ do
 		local left = endT - now
 		bar.Visible = rk ~= nil and left > 0 and scene == "town"
 		if bar.Visible then
-			barT.Text = string.format("%s　のこり %d:%02d　%s", RN[rk] or "", math.floor(left / 60), math.floor(left % 60), if capped then "（上限まで拾った）" else "")
+			barT.Text = string.format("%s　のこり %d:%02d　拾った %d", RN[rk] or "", math.floor(left / 60), math.floor(left % 60), got)
 		end
 	end)
 	-- 管理者ボタン（サーバーが管理者だと教えてくれたときだけ出す。押してもサーバーでもう一度確かめる）
-	R.Admin.OnClientEvent:Connect(function(cmd)
+	R.Admin.OnClientEvent:Connect(function(cmd, text)
+		if cmd == "say" then
+			-- 拡声器：画面の上にしばらく大きく出す
+			if type(text) == "string" then
+				Audio.sfx("fanfare", 0.4)
+				local f = UI.frame({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 92), Size = UDim2.fromOffset(560, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Color3.fromRGB(26, 14, 46), BackgroundTransparency = 0.1, ZIndex = 40, Parent = hud })
+				UI.corner(f, 12)
+				UI.stroke(f, UI.C.gold, 3, 0)
+				UI.pad(f, 12, 8)
+				UI.text({ Text = "運営より", TextSize = 12, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 16), ZIndex = 41, Parent = f })
+				UI.text({ Text = text, TextSize = 20, TextWrapped = true, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.fromOffset(0, 18), ZIndex = 41, Parent = f })
+				UI.pop(f)
+				task.delay(7, function()
+					UI.tween(f, 0.4, { BackgroundTransparency = 1 })
+					for _, c in f:GetDescendants() do
+						if c:IsA("TextLabel") then
+							UI.tween(c, 0.4, { TextTransparency = 1 })
+						elseif c:IsA("UIStroke") then
+							UI.tween(c, 0.4, { Transparency = 1 })
+						end
+					end
+					task.delay(0.45, function()
+						f:Destroy()
+					end)
+				end)
+			end
+			return
+		end
 		if cmd ~= "ok" then
 			return
 		end
-		local ab = UI.btn(townHud, { text = "管理", kind = "sub", ts = 12, size = UDim2.fromOffset(64, 40), pos = UDim2.new(0, 10, 1, -150) }, function()
-			local _, body, bw = openModal("管理者イベント（全サーバー）", 420, 200)
-			UI.text({ Text = "押すと、いま動いている全サーバーの街で同時に始まります。", TextSize = 12, TextColor3 = UI.C.mute, TextWrapped = true, Size = UDim2.new(1, 0, 0, 30), Parent = body })
+		-- ダッシュボタンの上
+		local ab = UI.btn(townHud, { text = "管理", kind = "sub", ts = 12, size = UDim2.fromOffset(72, 40), anchor = Vector2.new(1, 1), pos = UDim2.new(1, -12, 1, -162) }, function()
+			local _, body, bw = openModal("管理者イベント（全サーバー）", 440, 250)
+			UI.text({ Text = "押すと、いま動いている全サーバーで同時に始まります。", TextSize = 12, TextColor3 = UI.C.mute, TextWrapped = true, Size = UDim2.new(1, 0, 0, 30), Parent = body })
+			-- 拡声器：全員の画面に大きく出す
+			local box = Instance.new("TextBox")
+			box.PlaceholderText = "拡声器：みんなに伝えること"
+			box.Text = ""
+			box.ClearTextOnFocus = false
+			box.Font = Enum.Font.GothamBold
+			box.TextSize = 16
+			box.TextColor3 = Color3.fromRGB(30, 30, 40)
+			box.PlaceholderColor3 = Color3.fromRGB(140, 140, 150)
+			box.BackgroundColor3 = Color3.new(1, 1, 1)
+			box.Size = UDim2.fromOffset(bw - 104, 44)
+			box.Position = UDim2.fromOffset(0, 116)
+			box.Parent = body
+			UI.corner(box, 8)
+			UI.btn(body, { text = "拡声器", kind = "gold", ts = 13, size = UDim2.fromOffset(96, 44), pos = UDim2.fromOffset(bw - 96, 116) }, function()
+				if box.Text == "" then
+					return
+				end
+				R.Admin:FireServer("say", box.Text)
+				closeModal()
+				toast("拡声器で送りました")
+			end)
 			local defs = { { "gem", "ダイヤの雨 1分", 60, "gold" }, { "coin", "金貨の雨 1分", 60, "green" }, { "both", "両方 2分", 120, "sub" } }
 			local w = math.floor((bw - 16) / 3)
 			for i, dd in defs do

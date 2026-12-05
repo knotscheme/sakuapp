@@ -858,11 +858,8 @@ local function isAdmin(plr: Player): boolean
 	end)
 	return ok and rk >= 255
 end
-local RAIN = {
-	gem = { n = "ダイヤの雨", cap = 40 }, -- cap＝1回の雨でひとりが拾える数
-	coin = { n = "金貨の雨", cap = 60 },
-	both = { n = "ダイヤと金貨の雨", cap = 70 },
-}
+local RAIN = { gem = "ダイヤの雨", coin = "金貨の雨", both = "ダイヤと金貨の雨" }
+local RAIN_MAX = 100 -- 街に落ちている数。拾われたぶんだけ、すぐ空から降ってくる
 local rain = nil -- { k, endT, drops = { [id] = { x, y, k, v } }, got = { [Player] = 数 }, nextId, acc }
 local rainDirty: { [Player]: boolean } = {}
 local function townPlayers()
@@ -903,11 +900,19 @@ local function rainStart(k: string, dur: number)
 	rainFire("start", { k = k, left = dur })
 	print("[MTR] イベント開始", k, dur)
 end
+-- 拡声器：管理者のひとことを全員の画面に大きく出す
+local function say(text: string)
+	for _, q in Players:GetPlayers() do
+		R.Admin:FireClient(q, "say", text)
+	end
+end
 pcall(function()
 	MessagingService:SubscribeAsync(TOPIC, function(msg)
 		local d = msg.Data
 		if type(d) == "table" and d.cmd == "rain" then
 			rainStart(tostring(d.k), tonumber(d.dur) or 60)
+		elseif type(d) == "table" and d.cmd == "say" and type(d.text) == "string" then
+			say(d.text)
 		end
 	end)
 end)
@@ -921,6 +926,24 @@ R.Admin.OnServerEvent:Connect(function(plr, cmd, k, dur)
 		end)
 		if not ok then
 			rainStart(k, dur) -- 送れなかったときは、せめてこのサーバーだけ
+		end
+	elseif cmd == "say" and type(k) == "string" then
+		local raw = string.sub(k, 1, 120)
+		if raw:match("^%s*$") then
+			return
+		end
+		-- みんなに見せる文字は Roblox のフィルターを通す（決まり）
+		local ok, text = pcall(function()
+			return game:GetService("TextService"):FilterStringAsync(raw, plr.UserId):GetNonChatStringForBroadcastAsync()
+		end)
+		if not ok or type(text) ~= "string" then
+			return
+		end
+		local sent = pcall(function()
+			MessagingService:PublishAsync(TOPIC, { cmd = "say", text = text })
+		end)
+		if not sent then
+			say(text)
 		end
 	end
 end)
@@ -959,17 +982,17 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 	local now = os.clock()
 	local live = now < rain.endT
-	-- 落とす：0.25秒ごとに2こ（落ちているのは120こまで）
+	-- 落とす：落ちているのが RAIN_MAX こになるまで、0.15秒ごとに少しずつ（拾われたらすぐ補充）
 	rain.acc += dt
-	if live and rain.acc >= 0.25 then
+	if live and rain.acc >= 0.15 then
 		rain.acc = 0
 		local n = 0
 		for _ in rain.drops do
 			n += 1
 		end
 		local add = {}
-		for _ = 1, 2 do
-			if n >= 120 then
+		for _ = 1, 4 do
+			if n >= RAIN_MAX then
 				break
 			end
 			local q = rainSpot()
@@ -990,7 +1013,7 @@ RunService.Heartbeat:Connect(function(dt)
 	for _, q in townPlayers() do
 		local p = townPos[q]
 		local d = PD.profiles[q]
-		if p and d and (rain.got[q] or 0) < RAIN[rain.k].cap then
+		if p and d then
 			for id, dr in rain.drops do
 				if math.abs(dr[1] - p.X) < 32 and math.abs(dr[2] - p.Y) < 32 then
 					rain.drops[id] = nil
@@ -1002,10 +1025,6 @@ RunService.Heartbeat:Connect(function(dt)
 					end
 					rainDirty[q] = true
 					rainFire("take", id, q.UserId, dr[3], dr[4])
-					if rain.got[q] >= RAIN[rain.k].cap then
-						R.Rain:FireClient(q, "cap")
-						break
-					end
 				end
 			end
 		end
