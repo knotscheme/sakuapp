@@ -92,6 +92,7 @@
   "LoadingPoster",
   "Misc",
   "Mon",
+  "MonS",
   "Town"
  ],
  "Class_0.png": {
@@ -221,5 +222,9 @@
  "DunBg_0.png": {
   "sha": "c15bf2df17513704ac2f987ea1e45b95309f1efe",
   "id": 109451762390168
+ },
+ "MonS_0.png": {
+  "sha": "82c5681f87a0d4baf0914a6e3fccbb4965f0ff7a",
+  "id": 132046332593474
  }
 }

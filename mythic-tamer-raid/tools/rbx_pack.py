@@ -148,6 +148,25 @@ _pst = Image.open('assets/class/poster.png').convert('RGBA')
 module('LoadingPoster', [(f'p{i}', _pst.crop(((i % 2) * 960, (i // 2) * 540, (i % 2) * 960 + 960, (i // 2) * 540 + 540))) for i in range(4)])
 # モンスター
 module('Mon', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('assets/pixel/mon/*.png'))] + [(os.path.basename(f)[5:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/boss_*.png'))])
+# 色違い：色相を150度ずらした絵を前もって作っておく（EditableImage が使えない端末でも同じ色に出す）
+def _shiny(im):
+    import colorsys
+    im = im.convert('RGBA')
+    px = im.load()
+    memo = {}
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a_ = px[x, y]
+            if a_ == 0:
+                continue
+            k = (r, g, b)
+            if k not in memo:
+                h, s_, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+                r2, g2, b2 = colorsys.hsv_to_rgb((h + 150 / 360) % 1, min(1, s_ * 1.1), v)
+                memo[k] = (int(r2 * 255 + 0.5), int(g2 * 255 + 0.5), int(b2 * 255 + 0.5))
+            px[x, y] = (*memo[k], a_)
+    return im
+module('MonS', [(n, _shiny(im)) for n, im in ALL['Mon']])
 
 
 # レア度のオーラ（tools/aura_sheet.py。1コマ 120×102・8コマのループ）

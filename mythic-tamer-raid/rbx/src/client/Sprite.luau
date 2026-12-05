@@ -222,6 +222,11 @@ local function rectOf(name: string)
 	return { id = id, x = r[2], y = r[3], w = r[4], h = r[5] }
 end
 Sprite.rectOf = rectOf
+-- 色違いの絵（前もって作ってアップロードしたもの：Mon/x → MonS/x）
+local function shinyRect(name: string)
+	local file = string.match(name, "^Mon/(.+)$")
+	return file and rectOf("MonS/" .. file)
+end
 
 -- アトラスの絵を普通の画像として貼る（どの端末でも出る）。左右反転は切り出しの幅をマイナスにする
 local function applyRect(label: ImageLabel, rc, flip: boolean?)
@@ -238,6 +243,12 @@ end
 
 -- Content を返す（失敗したら nil）。アトラスの絵は読みこまずに「場所」を返す（あるかどうか・大きさを知るため）
 function Sprite.content(name: string, flip: boolean?, shiny: boolean?): (any, number, number)
+	if shiny then
+		local src = shinyRect(name)
+		if src then
+			return src, src.w, src.h
+		end
+	end
 	if not shiny then
 		local rc = rectOf(name)
 		if rc then
@@ -517,6 +528,13 @@ end
 function Sprite.apply(label: ImageLabel, name: string, flip: boolean?, shiny: boolean?)
 	label.ResampleMode = Enum.ResamplerMode.Pixelated
 	local rc = rectOf(name)
+	local src = if shiny then shinyRect(name) else nil
+	if src then
+		applyRect(label, src, flip)
+		label.ImageColor3 = Color3.new(1, 1, 1)
+		label.BackgroundTransparency = 1
+		return src.w, src.h
+	end
 	if rc then
 		local content = nil
 		if shiny then
