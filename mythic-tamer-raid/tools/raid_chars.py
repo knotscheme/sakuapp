@@ -68,7 +68,7 @@ assert len(runs) == 6, runs
 # 大きさ：元の絵は同じ大きさで描かれているので、6人とも同じ倍率で縮める（光の輪・角などは上にはみ出してよい）
 # 向き：全員左向き（FLIP＝元の絵が右向きのキャラ）
 R = 84 / 420  # 竜姫アリシア（84）と同じくらいの背たけ
-FLIP = {'sun', 'moon', 'lava', 'sea', 'gold'}
+FLIP = {'sun', 'moon', 'lava', 'gold'}
 from scipy import ndimage
 for k, (x0, x1) in zip(KS, runs):
     c = im.crop((x0, 0, x1, im.height))
