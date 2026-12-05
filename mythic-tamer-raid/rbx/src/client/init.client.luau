@@ -2424,7 +2424,7 @@ do
 			end
 		end)
 	end
-	R.Admin.OnClientEvent:Connect(function(cmd, a)
+	R.Admin.OnClientEvent:Connect(function(cmd, a, who, uid)
 		if cmd == "say" then
 			-- 拡声器：画面の上にしばらく大きく出す
 			if type(a) == "string" then
@@ -2438,8 +2438,20 @@ do
 				UI.corner(f, 12)
 				UI.stroke(f, UI.C.gold, 3, 0)
 				UI.pad(f, 12, 8)
-				UI.text({ Text = "運営より", TextSize = 12, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 16), ZIndex = 41, Parent = f })
-				UI.text({ Text = a, TextSize = 20, TextWrapped = true, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.fromOffset(0, 18), ZIndex = 41, Parent = f })
+				-- 見出し：送った人のアイコン（ランキングと同じプロフィールのアイコン）と「管理者」または名前
+				local hd = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 36), ZIndex = 41, Parent = f })
+				if typeof(uid) == "number" then
+					local hs = Instance.new("ImageLabel")
+					hs.BackgroundColor3 = Color3.fromRGB(30, 36, 64)
+					hs.Size = UDim2.fromOffset(36, 36)
+					hs.Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(uid) .. "&w=48&h=48"
+					hs.ZIndex = 42
+					hs.Parent = hd
+					UI.corner(hs, 18)
+					UI.stroke(hs, UI.C.gold, 2, 0)
+				end
+				UI.text({ Text = (if type(who) == "string" then who else "管理者") .. "より", TextSize = 16, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -46, 1, 0), Position = UDim2.fromOffset(46, 0), ZIndex = 42, Parent = hd })
+				UI.text({ Text = a, TextSize = 20, TextWrapped = true, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.fromOffset(0, 42), ZIndex = 41, Parent = f })
 				UI.pop(f)
 				task.delay(7, function()
 					UI.tween(f, 0.4, { BackgroundTransparency = 1 })

@@ -1014,9 +1014,10 @@ local function stopAll()
 		R.Rain:FireClient(q, "stop")
 	end
 end
-local function say(text: string)
+-- 拡声器：who＝見出し（持ち主は「管理者」、付与された人は名前）、id＝アイコンのユーザーID
+local function say(text: string, who: string?, id: number?)
 	for _, q in Players:GetPlayers() do
-		R.Admin:FireClient(q, "say", text)
+		R.Admin:FireClient(q, "say", text, who, id)
 	end
 end
 local function toAdmins(m)
@@ -1047,7 +1048,7 @@ pcall(function()
 		elseif d.cmd == "admins" then
 			loadAdmins()
 		elseif d.cmd == "say" and type(d.text) == "string" then
-			say(d.text)
+			say(d.text, d.who, tonumber(d.id))
 		end
 	end)
 end)
@@ -1152,8 +1153,9 @@ R.Admin.OnServerEvent:Connect(function(plr, cmd, a)
 			return TextService:FilterStringAsync(raw, plr.UserId):GetNonChatStringForBroadcastAsync()
 		end)
 		if ok and type(text) == "string" then
-			publish(TOPIC, { cmd = "say", text = text }, function()
-				say(text)
+			local who = if isOwner(plr) then "管理者" else plr.DisplayName
+			publish(TOPIC, { cmd = "say", text = text, who = who, id = plr.UserId }, function()
+				say(text, who, plr.UserId)
 			end)
 		end
 	end
