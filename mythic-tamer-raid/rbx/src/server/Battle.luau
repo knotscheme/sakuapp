@@ -374,7 +374,7 @@ function Battle:kill(e)
 	local cm = if self.coinT > 0 then self.coinM else 1
 	self.coins += (if e.boss then 300 else 8) * cm
 	if cm > 1 and not e.boss then
-		self:fx("txt", e.x, e.y - 50, "💰×" .. cm)
+		self:fx("txt", e.x, e.y - 50, "コイン×" .. cm)
 	end
 	self.exp += if e.boss then 120 else 5
 	self:fx("kill", e.x, e.y, if e.boss then 1 else 0, e.ek)

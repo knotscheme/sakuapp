@@ -80,7 +80,7 @@ end
 local tip: Frame? = nil
 local tipText: TextLabel? = nil
 local ring: Frame? = nil
-local finger: TextLabel? = nil
+local finger: ImageLabel? = nil
 local intro: Frame? = nil
 
 local function askSkip()
@@ -112,7 +112,13 @@ local function buildTip()
 	ring = r
 	UI.corner(r, 10)
 	UI.stroke(r, Color3.fromRGB(255, 226, 90), 3, 0)
-	finger = UI.text({ Name = "TutFinger", Text = "👆", TextSize = 30, Size = UDim2.fromOffset(36, 36), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 101, Visible = false })
+	local fg = Sprite.new("Icon/hand")
+	fg.Name = "TutFinger"
+	fg.Size = UDim2.fromOffset(36, 36)
+	fg.AnchorPoint = Vector2.new(0.5, 0.5)
+	fg.ZIndex = 101
+	fg.Visible = false
+	finger = fg
 end
 
 local function hideTip()
@@ -141,7 +147,6 @@ local function showTip(tg: GuiObject, text: string)
 	end
 	local k = env.scale()
 	tip:FindFirstChildOfClass("UIScale").Scale = k
-	finger.TextSize = math.floor(30 * k)
 	finger.Size = UDim2.fromOffset(36 * k, 36 * k)
 	tipText.Text = text
 	local p, s = tg.AbsolutePosition, tg.AbsoluteSize
@@ -159,12 +164,12 @@ local function showTip(tg: GuiObject, text: string)
 	local tx = math.clamp(cx, hw + 6, G.X - hw - 6)
 	if p.Y + s.Y / 2 > G.Y * 0.5 then
 		-- ボタンが下の方：上にふきだし、👇
-		finger.Text = "👇"
+		finger.Rotation = 180
 		finger.Position = UDim2.fromOffset(cx, p.Y - 18 * k - bob)
 		tip.AnchorPoint = Vector2.new(0.5, 1)
 		tip.Position = UDim2.fromOffset(tx, p.Y - 36 * k)
 	else
-		finger.Text = "👆"
+		finger.Rotation = 0
 		finger.Position = UDim2.fromOffset(cx, p.Y + s.Y + 18 * k + bob)
 		tip.AnchorPoint = Vector2.new(0.5, 0)
 		tip.Position = UDim2.fromOffset(tx, p.Y + s.Y + 36 * k)

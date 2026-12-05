@@ -1446,7 +1446,7 @@ local function monStatus(R: Frame, d, m, setParty: ({ number }) -> ())
 		{ "技が出る", "通常攻撃" .. bk.wz .. "回ごと" },
 	}
 	if m.shiny then
-		table.insert(kv, { "色違い", "✨ あり", UI.C.gold })
+		table.insert(kv, { "色違い", "あり", UI.C.gold })
 	end
 	local sf, nx = detail(R, {
 		cta = cta,
@@ -1996,7 +1996,14 @@ function P.event(tab: string?)
 					P.refresh()
 				end)
 				UI.text({ Text = "第" .. c .. "章", TextSize = 12, TextColor3 = if c <= curCh then UI.C.gold else UI.C.mute, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(50, 30), Position = UDim2.fromOffset(8, 0), Parent = bt })
-				UI.text({ Text = if doneN >= 10 then "クリア" elseif c > curCh then "🔒" else doneN .. "/10", TextSize = 11, TextColor3 = if doneN >= 10 then UI.C.green else UI.C.sub, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(60, 30), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 0), Parent = bt })
+				if c > curCh and doneN < 10 then
+					local lk = Sprite.new("Icon/lock")
+					lk.Size = UDim2.fromOffset(18, 18)
+					lk.AnchorPoint = Vector2.new(1, 0.5)
+					lk.Position = UDim2.new(1, -10, 0.5, 0)
+					lk.Parent = bt
+				end
+				UI.text({ Text = if doneN >= 10 then "クリア" elseif c > curCh then "" else doneN .. "/10", TextSize = 11, TextColor3 = if doneN >= 10 then UI.C.green else UI.C.sub, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(60, 30), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 0), Parent = bt })
 			end
 			local ch = MQ.CH[mqCh]
 			local Rr = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -160, 1, 0), Position = UDim2.fromOffset(160, 0), Parent = B })
@@ -2041,7 +2048,7 @@ function P.event(tab: string?)
 						end
 					end)
 				else
-					UI.text({ Text = if isDone then "✔ クリア済み" else "未開放", TextSize = 13, TextColor3 = if isDone then UI.C.green else UI.C.mute, Size = UDim2.fromOffset(128, 40), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Parent = row })
+					UI.text({ Text = if isDone then "クリア済み" else "未開放", TextSize = 13, TextColor3 = if isDone then UI.C.green else UI.C.mute, Size = UDim2.fromOffset(128, 40), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Parent = row })
 				end
 			end
 			task.defer(function()
@@ -2086,7 +2093,7 @@ function P.event(tab: string?)
 						end
 						P.reward("コードを使いました！", items, "限定キャラが仲間になりました！編成で使えます")
 					else
-						ctx.toast("🎁 " .. res.msg .. " を受け取った！")
+						ctx.toast(res.msg .. " を受け取った！", "Icon/gift")
 						ctx.banner("コードを使いました！", res.msg, UI.C.gold)
 					end
 				end
@@ -2180,7 +2187,7 @@ function P.tick()
 				r.btn.BackgroundColor3 = UI.C.green
 			else
 				r.st.Text = "あと " .. UI.fmtTime(left)
-				r.btn.Text = if tutFree() then "無料で孵す" else "💎" .. math.max(1, math.ceil(left / 600)) .. " で孵す"
+				r.btn.Text = if tutFree() then "無料で孵す" else "ダイヤ" .. math.max(1, math.ceil(left / 600)) .. "で孵す"
 				r.btn.BackgroundColor3 = Color3.fromRGB(60, 120, 200)
 			end
 		end
@@ -2294,7 +2301,7 @@ function P.gate()
 				local best = math.max((d.best or {})[dn.id .. "Normal"] or 0, (d.best or {})[dn.id .. "Hard"] or 0)
 				UI.text({ Text = "<font color=\"" .. G.EL[dn.el].c .. "\">" .. G.EL[dn.el].n .. "属性</font>" .. (if best > 0 then "　最高 W" .. best else ""), RichText = true, TextSize = 10, TextColor3 = UI.C.lav, Size = UDim2.new(1, -8, 0, 14), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -5), Parent = card })
 				if dn.xm then
-					UI.badge(card, "🎄期間限定", Color3.fromRGB(200, 40, 60))
+					UI.badge(card, "期間限定", Color3.fromRGB(200, 40, 60))
 				end
 				card.Activated:Connect(function()
 					RS.d = i
@@ -2326,7 +2333,7 @@ function P.gate()
 			heroH = 84,
 			glow = ec,
 			title = dn.n,
-			chips = advChip(dn.el, if dn.xm then { { "🎄クリスマス限定", Color3.fromRGB(200, 40, 60) }, { "ボスごとにガチャチケット×3", UI.C.dim }, { "プレゼントが降ってくる", UI.C.dim } } else { { G.EL[dn.el].n .. "属性", ec }, { "エンドレス・10WAVEごとにボス", UI.C.dim } }),
+			chips = advChip(dn.el, if dn.xm then { { "クリスマス限定", Color3.fromRGB(200, 40, 60) }, { "ボスごとにガチャチケット×3", UI.C.dim }, { "プレゼントが降ってくる", UI.C.dim } } else { { G.EL[dn.el].n .. "属性", ec }, { "エンドレス・10WAVEごとにボス", UI.C.dim } }),
 			cta = { { text = "ルームを作成", fn = function()
 				local res = ctx.room("create", RS.d, RS.diff, 1, RS.max)
 				if res and res.ok then
@@ -2721,7 +2728,15 @@ end
 function P.update()
 	open("update", "アップデートのお知らせ", 520, 300, function(body)
 		T(body, "Ver " .. Shop.VERSION, 24, UI.C.gold, { Size = UDim2.new(1, 0, 0, 30) })
-		for i, t in Shop.NOTES do
+		for i, n in Shop.NOTES do
+			local t = if type(n) == "table" then n.t else n
+			if type(n) == "table" and n.ic then
+				local ni = Sprite.new(n.ic)
+				ni.Size = UDim2.fromOffset(20, 20)
+				ni.ResampleMode = Enum.ResamplerMode.Default
+				ni.Position = UDim2.fromOffset(4, 36 + (i - 1) * 26)
+				ni.Parent = body
+			end
 			UI.text({ Text = t, TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -30, 0, 24), Position = UDim2.fromOffset(30, 34 + (i - 1) * 26), Parent = body })
 		end
 		UI.text({ Text = "※ 新しいバージョンが出たら、ゲームに入り直すと遊べます", TextSize = 11, TextColor3 = UI.C.lav, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 40 + #Shop.NOTES * 26), Parent = body })
@@ -2764,7 +2779,7 @@ function P.gemShop()
 				ic.Position = UDim2.new(0.5, math.cos(j * 2.4) * j * 5, 0, 30 - math.sin(j * 2.4) * j * 3 - j * 2)
 				ic.Parent = c
 			end
-			UI.text({ Text = "💎 " .. fmt(p.gems + p.bonus), TextSize = 18, TextColor3 = UI.C.gem, Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 50), Parent = c })
+			UI.text({ Text = fmt(p.gems + p.bonus), TextSize = 18, TextColor3 = UI.C.gem, Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 50), Parent = c })
 			UI.text({ Text = if p.bonus > 0 then "ボーナス +" .. fmt(p.bonus) else "", TextSize = 11, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 70), Parent = c })
 			UI.btn(c, { text = if p.id ~= 0 then "R$ " .. fmt(p.rb) else "準備中", kind = if p.id ~= 0 then "green" else "gray", dis = p.id == 0, ts = 15, size = UDim2.new(1, -16, 0, 32), anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, 0, 1, -8) }, function()
 				if p.id ~= 0 then
@@ -3300,7 +3315,12 @@ function P.fountain()
 		local mid = UI.frame({ BackgroundColor3 = Color3.fromRGB(16, 40, 80), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(150, 150), ZIndex = 2, Parent = W })
 		UI.corner(mid, 999)
 		UI.stroke(mid, Color3.fromRGB(140, 220, 255), 2, 0.3)
-		local midIc = UI.text({ Text = "💧", TextSize = 30, Size = UDim2.new(1, 0, 0, 36), Position = UDim2.fromOffset(0, 18), ZIndex = 3, Parent = mid })
+		local midIc = Sprite.new("Icon/drop")
+		midIc.AnchorPoint = Vector2.new(0.5, 0)
+		midIc.Size = UDim2.fromOffset(34, 34)
+		midIc.Position = UDim2.new(0.5, 0, 0, 20)
+		midIc.ZIndex = 3
+		midIc.Parent = mid
 		UI.text({ Text = "のこり " .. left .. " / " .. Fountain.max .. " 回", TextSize = 15, TextColor3 = Color3.fromRGB(220, 245, 255), Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 60), ZIndex = 3, Parent = mid })
 		local tl = UI.text({ Text = "", TextSize = 11, TextColor3 = Color3.fromRGB(160, 210, 240), Size = UDim2.new(1, 0, 0, 30), TextWrapped = true, Position = UDim2.fromOffset(0, 84), ZIndex = 3, Parent = mid })
 		local function tick()
@@ -3375,7 +3395,7 @@ function P.fountain()
 			local stop = cand[math.random(1, #cand)]
 			local steps = N * 3 + stop - 1
 			-- まん中：回っている間は「…」
-			midIc.Text = "🎵"
+			Sprite.apply(midIc, "Icon/note")
 			Audio.sfx("skill", 0, 0.5)
 			local prev
 			for s_ = 0, steps do
@@ -3436,7 +3456,7 @@ function P.fountain()
 				end)
 			end
 			-- まん中に当たりを大きく
-			midIc.Text = ""
+			midIc.Visible = false
 			local big = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 56), Position = UDim2.fromOffset(0, 12), ZIndex = 4, Parent = mid })
 			local bi = artSprite(bpz.art, if bpz.big then 56 else 44, best.shiny)(big)
 			bi.ZIndex = 5
@@ -3490,7 +3510,7 @@ function P.fountain()
 			local wb = UI.frame({ BackgroundColor3 = Color3.fromRGB(30, 40, 70), Size = UDim2.new(1, 0, 0, 52), Position = UDim2.new(0, 0, 1, -56), Parent = R })
 			UI.corner(wb, 10)
 			UI.stroke(wb, Color3.fromRGB(140, 220, 255), 2, 0.3)
-			UI.text({ Text = "💧 噴水はひと休み中", TextSize = 11, TextColor3 = Color3.fromRGB(160, 210, 240), Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 4), Parent = wb })
+			UI.text({ Text = "噴水はひと休み中", TextSize = 11, TextColor3 = Color3.fromRGB(160, 210, 240), Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 4), Parent = wb })
 			local wt = UI.text({ Text = "", TextSize = 18, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromOffset(0, 22), Parent = wb })
 			local function upd()
 				local l2, w2 = ftState(ctx.prof())
@@ -3607,7 +3627,14 @@ function P.rank()
 			UI.grad(r, if mine then Color3.fromRGB(80, 70, 30) else UI.C.card, if mine then Color3.fromRGB(50, 42, 18) else UI.C.card2, 0)
 			UI.corner(r, 8)
 			UI.stroke(r, if top3 then MED[i :: number] elseif mine then UI.C.gold else Color3.new(0, 0, 0), if top3 then 2 else 1, if top3 or mine then 0 else 0.6)
-			UI.text({ Text = if i then (if top3 then ({ "🥇", "🥈", "🥉" })[i :: number] else tostring(i)) else "－", TextSize = if top3 then 20 else 15, TextColor3 = if top3 then MED[i :: number] else UI.C.text, Size = UDim2.fromOffset(40, 36), Parent = r })
+			if top3 then
+				local md = Sprite.new("Icon/medal_" .. i)
+				md.Size = UDim2.fromOffset(26, 26)
+				md.AnchorPoint = Vector2.new(0.5, 0.5)
+				md.Position = UDim2.fromOffset(20, 18)
+				md.Parent = r
+			end
+			UI.text({ Text = if i then (if top3 then "" else tostring(i)) else "－", TextSize = if top3 then 20 else 15, TextColor3 = if top3 then MED[i :: number] else UI.C.text, Size = UDim2.fromOffset(40, 36), Parent = r })
 			local hs = Instance.new("ImageLabel")
 			hs.BackgroundColor3 = Color3.fromRGB(30, 36, 64)
 			hs.Size = UDim2.fromOffset(30, 30)

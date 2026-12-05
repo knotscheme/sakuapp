@@ -181,7 +181,7 @@ function Hatch.show(rank: string, res)
 		resSfx(tier, mon.sec ~= nil)
 		local tags = RNAME[rar] or rar
 		if res.shiny then
-			tags ..= "　✨色違い！"
+			tags ..= "　色違い！"
 		end
 		if res.new then
 			tags ..= "　NEW!"
@@ -441,7 +441,7 @@ function Hatch.gacha(list, done: (() -> ())?)
 		local nm = UI.text({ Text = m.n, TextSize = 26, TextColor3 = if m.sec then SECC else (UI.RARITY[rar] or Color3.new(1, 1, 1)), Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 286), ZIndex = 8, Parent = stage })
 		UI.pop(nm)
 		resSfx(RTIER[rar] or 0, sp1)
-		UI.text({ Text = (if m.sec then "★シークレット★" elseif rar == "Ultra" then "★ウルトラレア★" else (RNAME[rar] or rar)) .. (if x.shiny then "　✨色違い！" else "") .. (if x.new then "　NEW!" else ""), TextSize = 15, Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 318), ZIndex = 8, Parent = stage })
+		UI.text({ Text = (if m.sec then "★シークレット★" elseif rar == "Ultra" then "★ウルトラレア★" else (RNAME[rar] or rar)) .. (if x.shiny then "　色違い！" else "") .. (if x.new then "　NEW!" else ""), TextSize = 15, Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 318), ZIndex = 8, Parent = stage })
 		if STAMP[rar] then
 			local st = UI.text({ Text = if m.sec then "SECRET!!" elseif rar == "Ultra" then "ULTRA!!" else STAMP[rar], TextSize = 40, TextColor3 = if m.sec then SECC else UI.RARITY[rar], Rotation = -12, Size = UDim2.fromOffset(300, 46), Position = UDim2.fromOffset(440, 10), ZIndex = 9, Parent = stage })
 			UI.pop(st)

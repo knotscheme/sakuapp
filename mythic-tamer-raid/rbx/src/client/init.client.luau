@@ -240,10 +240,15 @@ local function buildGround(sc: string, did: string?)
 			local bub = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 220, 90), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(22, 22), Position = UDim2.fromOffset(bx, by - 92), ZIndex = 6, Parent = ground })
 			UI.corner(bub, 5)
 			UI.stroke(bub, Color3.fromRGB(6, 8, 15), 2, 0)
-			UI.text({ Text = "🏆", TextSize = 14, Size = UDim2.fromScale(1, 1), ZIndex = 7, Parent = bub })
+			local tr = Sprite.new("Icon/trophy")
+			tr.Size = UDim2.fromOffset(16, 16)
+			tr.AnchorPoint = Vector2.new(0.5, 0.5)
+			tr.Position = UDim2.fromScale(0.5, 0.5)
+			tr.ZIndex = 7
+			tr.Parent = bub
 			game:GetService("TweenService"):Create(bub, TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Position = UDim2.fromOffset(bx, by - 96) }):Play()
 			UI.text({ Text = "ランキング", TextSize = 8, Size = UDim2.fromOffset(100, 10), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(bx, by + 2), ZIndex = 6, Parent = ground })
-			table.insert(townHits, { p = Vector2.new(bx, by), lbl = "見る", who = "ランキング", emo = "🏆", my = -124, fn = function() Panels.rank() end })
+			table.insert(townHits, { p = Vector2.new(bx, by), lbl = "見る", who = "ランキング", ic = "Icon/trophy", my = -124, fn = function() Panels.rank() end })
 		end
 		-- 噴水ルーレット（噴水のまわりで「回す」）
 		table.insert(townHits, { p = Vector2.new(640, 418), lbl = "回す", who = "噴水ルーレット", ic = "Icon/coin", my = -70, far = 118, fn = function() Panels.fountain() end })
@@ -252,7 +257,7 @@ local function buildGround(sc: string, did: string?)
 		for _, n in FOLK do
 			UI.text({ Text = n.n, TextSize = 8, Size = UDim2.fromOffset(60, 10), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(n.x, n.y + 2), ZIndex = 6, Parent = ground })
 			local last, gen = 0, 0
-			table.insert(townHits, { p = Vector2.new(n.x, n.y), lbl = "話す", who = n.n, emo = "💬", my = -100, fn = function()
+			table.insert(townHits, { p = Vector2.new(n.x, n.y), lbl = "話す", who = n.n, ic = "Icon/talk", my = -100, fn = function()
 				local k
 				repeat
 					k = math.random(1, #TALK)
@@ -684,7 +689,7 @@ do
 	end)
 end
 local saveNote = UI.text({ Text = "", TextSize = 10, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(300, 12), Position = UDim2.new(1, -10, 0, 64), Parent = townHud })
-local roomBtn = UI.button({ Text = "🚪 ルームにいます", TextSize = 14, Visible = false, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(150, 30), Position = UDim2.new(1, -8, 0, 78), BackgroundColor3 = UI.C.red, Parent = townHud }, function()
+local roomBtn = UI.button({ Text = "ルームにいます", TextSize = 14, Visible = false, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(150, 30), Position = UDim2.new(1, -8, 0, 78), BackgroundColor3 = UI.C.red, Parent = townHud }, function()
 	Panels.room()
 end)
 
@@ -1266,10 +1271,27 @@ end
 local toastLabel = UI.text({ Text = "", TextSize = 15, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(380, 32), Position = UDim2.new(0.5, 0, 0, 74), BackgroundTransparency = 0.15, BackgroundColor3 = UI.C.panel, Visible = false, ZIndex = 40, Parent = root })
 UI.corner(toastLabel, 10)
 local toastId = 0
-local function toast(txt: string)
+local toastIc: ImageLabel? = nil
+local function toast(txt: string, ic: string?)
 	toastId += 1
 	local my = toastId
 	toastLabel.Text = txt
+	if toastIc then
+		toastIc:Destroy()
+		toastIc = nil
+	end
+	if ic then
+		-- 文字の左にアイコン（絵文字は使わない）
+		local w = game:GetService("TextService"):GetTextSize(txt, 15, toastLabel.Font, Vector2.new(2000, 40)).X
+		local t = Sprite.new(ic)
+		t.Size = UDim2.fromOffset(22, 22)
+		t.ResampleMode = Enum.ResamplerMode.Default
+		t.AnchorPoint = Vector2.new(1, 0.5)
+		t.Position = UDim2.new(0.5, -math.min(w, 360) / 2 - 4, 0.5, 0)
+		t.ZIndex = toastLabel.ZIndex + 1
+		t.Parent = toastLabel
+		toastIc = t
+	end
 	toastLabel.Visible = true
 	UI.pop(toastLabel)
 	task.delay(2.2, function()
@@ -1882,12 +1904,12 @@ R.Notice.OnClientEvent:Connect(function(kind, a, b, c)
 	end
 	if kind == "ftWin" then
 		task.delay(2.5, function()
-			toast("⛲ " .. tostring(a) .. " さんが噴水ルーレットで限定モンスター「" .. (Monsters[Fountain.mon] or { n = "?" }).n .. "」" .. (if b then "（色違い）" else "") .. "をゲット！")
+			toast(tostring(a) .. " さんが噴水ルーレットで限定モンスター「" .. (Monsters[Fountain.mon] or { n = "?" }).n .. "」" .. (if b then "（色違い）" else "") .. "をゲット！", "Icon/fountain")
 		end)
 		return
 	end
 	if kind == "gems" then
-		toast("💎 " .. Panels.fmt(a) .. " を受け取った！ ありがとうございます")
+		toast(Panels.fmt(a) .. " ダイヤを受け取った！ ありがとうございます", "Icon/gem")
 		Audio.sfx("fanfare")
 		Panels.refresh()
 		return
