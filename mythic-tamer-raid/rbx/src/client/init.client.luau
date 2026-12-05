@@ -11,7 +11,8 @@ local Monsters = require(Shared.Config.Monsters)
 local Skills = require(Shared.Config.Skills)
 local G = require(Shared.Config.Game)
 local MQ = require(Shared.Config.MainQuest)
-local mqName, mqFill, mqNum, mqRew -- 街のメインクエストの札
+local mqName, mqFill, mqNum, mqRew, mqCard -- 街のメインクエストの札
+local mqChips, mqIdx = nil, -1
 local Dungeons = require(Shared.Config.Dungeons)
 local Bal = require(Shared.Config.Balance)
 local Daily = require(Shared.Config.Daily)
@@ -778,11 +779,12 @@ do
 		qRows[i] = { name = name, rew = rew, fill = fill, num = num }
 	end
 	-- メインクエストの札（デイリーの下）。押すとイベントのメインクエストを開く
-	holder.Size = UDim2.fromOffset(CW_ + 22, CH_ + 6 + 56)
-	local mc = UI.button({ Text = "", Size = UDim2.fromOffset(CW_, 56), Position = UDim2.fromOffset(0, CH_ + 6), BackgroundColor3 = Color3.fromRGB(40, 22, 60), BackgroundTransparency = 0.12, Parent = holder }, function()
+	holder.Size = UDim2.fromOffset(CW_ + 22, CH_ + 6 + 74)
+	local mc = UI.button({ Text = "", Size = UDim2.fromOffset(CW_, 74), Position = UDim2.fromOffset(0, CH_ + 6), BackgroundColor3 = Color3.fromRGB(40, 22, 60), BackgroundTransparency = 0.12, Parent = holder }, function()
 		Panels.event("main")
 	end)
 	UI.stroke(mc, Color3.fromRGB(255, 200, 80), 2, 0.2)
+	mqCard = mc
 	UI.text({ Text = "メインクエスト", TextSize = 11, TextColor3 = Color3.fromRGB(255, 200, 80), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -16, 0, 14), Position = UDim2.fromOffset(8, 3), Parent = mc })
 	mqRew = UI.text({ Text = "", TextSize = 10, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(90, 14), Position = UDim2.new(1, -98, 0, 3), Parent = mc })
 	mqName = UI.text({ Text = "", TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -16, 0, 14), Position = UDim2.fromOffset(8, 19), Parent = mc })
@@ -1374,8 +1376,20 @@ local function refreshProfile()
 			mqName.Text = mq.d
 			mqFill.Size = UDim2.fromScale(math.clamp(p / mq.goal, 0, 1), 1)
 			mqNum.Text = math.min(p, mq.goal) .. " / " .. mq.goal
-			mqRew.Text = if ok then "受け取れる！" else "報酬あり"
+			mqRew.Text = if ok then "受け取れる！" else ""
+			-- 報酬のアイコンと個数（クエストが変わったら作り直す）
+			if mqIdx ~= (profile.mq or 0) then
+				mqIdx = profile.mq or 0
+				if mqChips then
+					mqChips:Destroy()
+				end
+				mqChips = Panels.rwChips(mqCard, mq.rw, 13, { Position = UDim2.fromOffset(8, 52) })
+			end
 		else
+			if mqChips then
+				mqChips:Destroy()
+				mqChips = nil
+			end
 			mqName.Text = "すべてクリア！"
 			mqFill.Size = UDim2.fromScale(1, 1)
 			mqNum.Text = ""

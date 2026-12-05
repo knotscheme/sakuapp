@@ -1779,7 +1779,8 @@ function P.event(tab: string?)
 			local bg, fill = UI.bar(card, { Size = UDim2.new(1, -210, 0, 14), Position = UDim2.fromOffset(14, 60) }, UI.C.gold)
 			fill.Size = UDim2.fromScale(math.clamp(p / q.goal, 0, 1), 1)
 			UI.text({ Text = math.min(p, q.goal) .. " / " .. q.goal, TextSize = 10, Size = UDim2.fromScale(1, 1), ZIndex = 3, Parent = bg })
-			UI.text({ Text = "報酬：" .. MQ.rwText(q.rw), TextSize = 12, TextColor3 = Color3.fromRGB(122, 224, 106), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -200, 0, 16), Position = UDim2.fromOffset(14, 80), Parent = card })
+			UI.text({ Text = "報酬", TextSize = 12, TextColor3 = Color3.fromRGB(122, 224, 106), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(34, 24), Position = UDim2.fromOffset(14, 76), Parent = card })
+			P.rwChips(card, q.rw, 18, { Position = UDim2.fromOffset(50, 76) })
 			UI.btn(card, { text = if ok then "受け取る" else "挑戦中", kind = if ok then "green" else "sub", dis = not ok, ts = 16, size = UDim2.fromOffset(160, 48), anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -14, 0.5, 0) }, function()
 				local rw = q.rw
 				local res = ctx.act("mq")
@@ -1792,8 +1793,8 @@ function P.event(tab: string?)
 				if nq then
 					local r = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.45, Size = UDim2.new(1, 0, 0, 34), Position = UDim2.fromOffset(0, 156 + (j - 1) * 38), Parent = B })
 					UI.corner(r, 8)
-					UI.text({ Text = "次：" .. nq.n .. "　— " .. nq.d, TextSize = 12, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -230, 1, 0), Position = UDim2.fromOffset(12, 0), Parent = r })
-					UI.text({ Text = MQ.rwText(nq.rw), TextSize = 11, TextColor3 = UI.C.mute, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(210, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 0), Parent = r })
+					UI.text({ Text = "次：" .. nq.n .. "　— " .. nq.d, TextSize = 12, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -330, 1, 0), Position = UDim2.fromOffset(12, 0), Parent = r })
+					P.rwChips(r, nq.rw, 16, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0) })
 				end
 			end
 			return
@@ -2253,6 +2254,43 @@ function P.reward(title: string, items)
 			task.wait(0.03)
 		end
 	end)
+end
+-- 報酬をアイコン＋個数で横にならべる（ダイヤ 150・銀のたまご ×1 など）。sz＝アイコンの大きさ
+function P.rwChips(parent: Instance, rw, sz: number?, props)
+	sz = sz or 18
+	local f = UI.frame({ BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, sz + 6), Parent = parent })
+	UI.hlist(f, 6)
+	local list = {}
+	if rw.gem then
+		table.insert(list, { "Icon/gem", UI.fmt(rw.gem), UI.C.gem })
+	end
+	if rw.egg then
+		table.insert(list, { "Misc/egg_" .. rw.egg, if sz < 16 then "×1" else (MQ.EGGN[rw.egg] or rw.egg) .. " ×1", Hatch.RANK_COL[rw.egg] or UI.C.gold })
+	end
+	if rw.tix then
+		table.insert(list, { "Icon/ticket_xmas", (if sz < 16 then "×" else "チケット ×") .. rw.tix, Color3.fromRGB(255, 140, 160) })
+	end
+	if rw.coin then
+		table.insert(list, { "Icon/coin", UI.fmt(rw.coin), UI.C.gold })
+	end
+	for i, x in list do
+		local c = UI.frame({ BackgroundColor3 = Color3.fromRGB(12, 10, 26), BackgroundTransparency = 0.35, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, sz + 6), LayoutOrder = i, Parent = f })
+		UI.corner(c, (sz + 6) // 2)
+		UI.pad(c, 6, 0)
+		UI.hlist(c, 3)
+		local ic = Sprite.new(x[1])
+		ic.Size = UDim2.fromOffset(sz, sz)
+		ic.Position = UDim2.fromOffset(0, 3)
+		ic.LayoutOrder = 1
+		ic.Parent = c
+		UI.text({ Text = x[2], TextSize = math.floor(sz * 0.7), TextColor3 = x[3], AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, sz + 6), LayoutOrder = 2, Parent = c })
+	end
+	if props then
+		for k, v in props do
+			(f :: any)[k] = v
+		end
+	end
+	return f
 end
 -- メインクエストの報酬 → アイコンの並び
 function P.rwItems(rw)
