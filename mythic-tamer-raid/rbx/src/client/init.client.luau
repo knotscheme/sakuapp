@@ -1470,6 +1470,77 @@ local function refreshBuffs(bf)
 	end
 end
 local downText = UI.text({ Text = "", TextSize = 20, TextColor3 = UI.C.red, Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromScale(0, 0.3), Visible = false, Parent = battleHud })
+local banner = UI.text({ Text = "", TextSize = 36, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 44), Position = UDim2.fromScale(0, 0.24), TextTransparency = 1, Parent = root })
+local bannerSub = UI.text({ Text = "", TextSize = 15, Size = UDim2.new(1, 0, 0, 20), Position = UDim2.new(0, 0, 0.24, 46), TextTransparency = 1, Parent = root })
+
+-- 右下：餌
+local itemBar = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(8 * 50, 58), Position = UDim2.new(1, -8, 1, -8), Parent = battleHud })
+baitBar = itemBar
+local itemBtns = {}
+local BAIT_ORDER = { "normal", "good", "super", "Fire", "Water", "Grass", "Light", "Dark" }
+
+local bannerId = 0
+local function showBanner(txt: string, sub: string?, col: Color3?)
+	bannerId += 1
+	local my = bannerId
+	banner.Text = txt
+	banner.TextColor3 = col or UI.C.gold
+	banner.TextTransparency = 0
+	bannerSub.Text = sub or ""
+	bannerSub.TextTransparency = 0
+	for _, l in { banner, bannerSub } do
+		local st = l:FindFirstChildOfClass("UIStroke")
+		if st then
+			st.Transparency = 0.2
+		end
+	end
+	UI.pop(banner)
+	task.delay(1.4, function()
+		if bannerId == my then
+			for _, l in { banner, bannerSub } do
+				UI.tween(l, 0.4, { TextTransparency = 1 })
+				local st = l:FindFirstChildOfClass("UIStroke")
+				if st then
+					UI.tween(st, 0.4, { Transparency = 1 })
+				end
+			end
+		end
+	end)
+end
+
+-- トースト
+local toastLabel = UI.text({ Text = "", TextSize = 15, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(380, 32), Position = UDim2.new(0.5, 0, 0, 74), BackgroundTransparency = 0.15, BackgroundColor3 = UI.C.panel, Visible = false, ZIndex = 40, Parent = root })
+UI.corner(toastLabel, 10)
+local toastId = 0
+local toastIc: ImageLabel? = nil
+local function toast(txt: string, ic: string?)
+	toastId += 1
+	local my = toastId
+	toastLabel.Text = txt
+	if toastIc then
+		toastIc:Destroy()
+		toastIc = nil
+	end
+	if ic then
+		-- 文字の左にアイコン（絵文字は使わない）
+		local w = game:GetService("TextService"):GetTextSize(txt, 15, toastLabel.Font, Vector2.new(2000, 40)).X
+		local t = Sprite.new(ic)
+		t.Size = UDim2.fromOffset(22, 22)
+		t.ResampleMode = Enum.ResamplerMode.Default
+		t.AnchorPoint = Vector2.new(1, 0.5)
+		t.Position = UDim2.new(0.5, -math.min(w, 360) / 2 - 4, 0.5, 0)
+		t.ZIndex = toastLabel.ZIndex + 1
+		t.Parent = toastLabel
+		toastIc = t
+	end
+	toastLabel.Visible = true
+	UI.pop(toastLabel)
+	task.delay(2.2, function()
+		if toastId == my then
+			toastLabel.Visible = false
+		end
+	end)
+end
 local storyHud
 do
 	-- ストーリー：画面の敵を全部倒したら右はしに「GO ▶」（点滅）
@@ -1482,77 +1553,6 @@ do
 			end
 		end
 	end)
-	local banner = UI.text({ Text = "", TextSize = 36, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 44), Position = UDim2.fromScale(0, 0.24), TextTransparency = 1, Parent = root })
-	local bannerSub = UI.text({ Text = "", TextSize = 15, Size = UDim2.new(1, 0, 0, 20), Position = UDim2.new(0, 0, 0.24, 46), TextTransparency = 1, Parent = root })
-
-	-- 右下：餌
-	local itemBar = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(8 * 50, 58), Position = UDim2.new(1, -8, 1, -8), Parent = battleHud })
-	baitBar = itemBar
-	local itemBtns = {}
-	local BAIT_ORDER = { "normal", "good", "super", "Fire", "Water", "Grass", "Light", "Dark" }
-
-	local bannerId = 0
-	local function showBanner(txt: string, sub: string?, col: Color3?)
-		bannerId += 1
-		local my = bannerId
-		banner.Text = txt
-		banner.TextColor3 = col or UI.C.gold
-		banner.TextTransparency = 0
-		bannerSub.Text = sub or ""
-		bannerSub.TextTransparency = 0
-		for _, l in { banner, bannerSub } do
-			local st = l:FindFirstChildOfClass("UIStroke")
-			if st then
-				st.Transparency = 0.2
-			end
-		end
-		UI.pop(banner)
-		task.delay(1.4, function()
-			if bannerId == my then
-				for _, l in { banner, bannerSub } do
-					UI.tween(l, 0.4, { TextTransparency = 1 })
-					local st = l:FindFirstChildOfClass("UIStroke")
-					if st then
-						UI.tween(st, 0.4, { Transparency = 1 })
-					end
-				end
-			end
-		end)
-	end
-
-	-- トースト
-	local toastLabel = UI.text({ Text = "", TextSize = 15, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(380, 32), Position = UDim2.new(0.5, 0, 0, 74), BackgroundTransparency = 0.15, BackgroundColor3 = UI.C.panel, Visible = false, ZIndex = 40, Parent = root })
-	UI.corner(toastLabel, 10)
-	local toastId = 0
-	local toastIc: ImageLabel? = nil
-	local function toast(txt: string, ic: string?)
-		toastId += 1
-		local my = toastId
-		toastLabel.Text = txt
-		if toastIc then
-			toastIc:Destroy()
-			toastIc = nil
-		end
-		if ic then
-			-- 文字の左にアイコン（絵文字は使わない）
-			local w = game:GetService("TextService"):GetTextSize(txt, 15, toastLabel.Font, Vector2.new(2000, 40)).X
-			local t = Sprite.new(ic)
-			t.Size = UDim2.fromOffset(22, 22)
-			t.ResampleMode = Enum.ResamplerMode.Default
-			t.AnchorPoint = Vector2.new(1, 0.5)
-			t.Position = UDim2.new(0.5, -math.min(w, 360) / 2 - 4, 0.5, 0)
-			t.ZIndex = toastLabel.ZIndex + 1
-			t.Parent = toastLabel
-			toastIc = t
-		end
-		toastLabel.Visible = true
-		UI.pop(toastLabel)
-		task.delay(2.2, function()
-			if toastId == my then
-				toastLabel.Visible = false
-			end
-		end)
-	end
 	-- ストーリー：全員倒れたらコンティニュー（ダイヤでその画面から全員復活）
 	local contBox = UI.frame({ BackgroundColor3 = Color3.fromRGB(14, 10, 30), BackgroundTransparency = 0.08, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(340, 170), Position = UDim2.fromScale(0.5, 0.5), Visible = false, ZIndex = 40, Parent = battleHud })
 	UI.corner(contBox, 12)
