@@ -2306,14 +2306,7 @@ function P.event(tab: string?)
 					end
 				end
 			end)
-			local used = {}
-			for k in d.codes or {} do
-				table.insert(used, k)
-			end
-			table.sort(used)
-			if #used > 0 then
-				UI.text({ Text = "使用済み：" .. table.concat(used, "・"), TextSize = 12, TextColor3 = UI.C.sub, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 124), Parent = B })
-			end
+			-- 使ったコードの一覧は出さない（ほかの人に見られてもコードが広まらないように）
 			return
 		end
 		if evTab == "daily" then
