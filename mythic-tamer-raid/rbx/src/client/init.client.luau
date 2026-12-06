@@ -3416,8 +3416,8 @@ local function shot(x: number, y: number, eid: number, el: string?, big: any?)
 	end
 	local T = math.max(0.12, math.sqrt((tx - x) ^ 2 + (ty - y) ^ 2) / 460)
 	local ma = monAt(x, y + 26)
-	if ma then
-		-- 撃つ瞬間に敵の方を向く（サーバーの向きが届くまで固定）
+	if ma and ma.moving < 0.5 then
+		-- 撃つ瞬間に敵の方を向く（サーバーの向きが届くまで固定）。歩いているときは進む向きのまま
 		setFlip(ma, tx < ma.x)
 		ma.faceHold = os.clock() + 0.6
 	end
@@ -4096,7 +4096,7 @@ local function syncActor(key: string, kind: string, x: number, y: number, opts)
 		-- 満タンの敵のバーは隠す（画面をすっきりさせる）
 		a.bar.Visible = not (kind == "enemy" and r >= 1)
 	end
-	if opts.f and not (a.faceHold and os.clock() < a.faceHold) then
+	if opts.f and not (a.faceHold and os.clock() < a.faceHold and a.moving < 0.5) then -- 歩いているときは攻撃の向きを保たない（後ろ向きに歩かない）
 		setFlip(a, opts.f < 0)
 	end
 	a.img.Rotation = if opts.down then -90 else 0
