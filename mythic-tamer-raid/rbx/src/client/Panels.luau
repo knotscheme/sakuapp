@@ -2200,9 +2200,32 @@ function P.event(tab: string?)
 			-- ストーリー：左に章のステージと★、右に実績（受け取るとダイヤと称号）
 			local s = storyOf(d)
 			local L = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(0, 230, 1, 0), Parent = B })
+			if not SS.picked then
+				-- はじめて開くときは、次に遊ぶステージの章
+				local c, i = Story.next(s)
+				if c and i then
+					SS.ch, SS.st = c, i
+				end
+				SS.picked = true
+			end
 			local C = Story.CH[SS.ch]
-			UI.text({ Text = C.n .. "　<font color=\"#ffd84a\">★" .. Story.stars(s, SS.ch) .. "/" .. #C.st * 3 .. "</font>", RichText = true, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 20), Parent = L })
-			local ls = UI.scroll(L, UDim2.new(1, 0, 1, -24 - 42), UDim2.fromOffset(0, 24))
+			-- 章の切りかえ（＜ ＞）
+			do
+				local function go(dc: number)
+					if Story.CH[SS.ch + dc] then
+						SS.ch, SS.st = SS.ch + dc, 1
+						P.refresh()
+					end
+				end
+				UI.btn(L, { text = "＜", kind = if Story.CH[SS.ch - 1] then "sub" else "gray", dis = not Story.CH[SS.ch - 1], ts = 14, size = UDim2.fromOffset(30, 26), pos = UDim2.fromOffset(0, 0) }, function()
+					go(-1)
+				end)
+				UI.text({ Text = C.n .. "\n<font color=\"#ffd84a\">★" .. Story.stars(s, SS.ch) .. "/" .. #C.st * 3 .. "</font>　（" .. SS.ch .. "/" .. #Story.CH .. "）", RichText = true, TextSize = 11, TextWrapped = true, Size = UDim2.new(1, -72, 0, 28), Position = UDim2.fromOffset(34, -1), Parent = L })
+				UI.btn(L, { text = "＞", kind = if Story.CH[SS.ch + 1] then "sub" else "gray", dis = not Story.CH[SS.ch + 1], ts = 14, size = UDim2.fromOffset(30, 26), anchor = Vector2.new(1, 0), pos = UDim2.new(1, -4, 0, 0) }, function()
+					go(1)
+				end)
+			end
+			local ls = UI.scroll(L, UDim2.new(1, 0, 1, -30 - 42), UDim2.fromOffset(0, 30))
 			UI.vlist(ls, 4)
 			for i, sd in C.st do
 				local k = Story.key(SS.ch, i)
@@ -2213,7 +2236,7 @@ function P.event(tab: string?)
 				UI.text({ Text = if op then starText(s.st[k] or 0) else "", RichText = true, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(60, 30), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 0), Parent = r })
 			end
 			UI.btn(L, { text = "ストーリーへ", kind = "green", ts = 13, size = UDim2.new(1, -4, 0, 36), anchor = Vector2.new(0, 1), pos = UDim2.fromScale(0, 1) }, function()
-				P.story()
+				P.story(SS.ch, if Story.open(s, SS.ch, SS.st or 1) then SS.st or 1 else 1)
 			end)
 			local Rr = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -240, 1, 0), Position = UDim2.fromOffset(240, 0), Parent = B })
 			UI.text({ Text = "実績（受け取るとダイヤと称号。称号は街の右上「ストーリー」でつけられます）", TextSize = 11, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 18), Parent = Rr })
