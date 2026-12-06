@@ -4,8 +4,10 @@ local M = {}
 local BLOCK = {}
 M.BLOCK = BLOCK
 for _, f in Game.FAC do
+	-- 建物の絵は斜め（左上と右上のすみは空いている）ので、四角いっぱいではなく、壁（下）と屋根のまん中（上）の2つにする
 	local r = f.r
-	table.insert(BLOCK, { r[1] + 16, r[2], r[1] + r[3] - 16, r[2] + r[4] - 20 })
+	table.insert(BLOCK, { r[1] + 8, r[2] + 62, r[1] + r[3] - 8, r[2] + r[4] - 22 }) -- 壁
+	table.insert(BLOCK, { r[1] + 40, r[2] + 22, r[1] + r[3] - 24, r[2] + 62 }) -- 屋根
 end
 -- ランキングボード（足もと 722,612・幅80×高さ86。クライアントの RANK_BOARD と同じ）の上にも立てない
 table.insert(BLOCK, { 722 - 44, 612 - 92, 722 + 44, 612 + 6 })
