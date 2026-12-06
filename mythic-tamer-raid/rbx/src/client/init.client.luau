@@ -376,7 +376,7 @@ local function buildGround(sc: string, did: string?)
 		-- 顔ハメパネル（門の右の広場）：前で「顔を入れる」と、空いている穴の後ろに立つ（キャラの層で足もとの y で重ねる＝顔だけ見える）。穴の後ろで「撮影」
 		do
 			local PX, PY = 1015, 985 -- サーバーの PHOTO と同じ
-			local SLOTS = { { 930, 915 }, { 987, 927 }, { 1042, 933 }, { 1107, 923 } } -- tools/photopanel_cut.py の穴の中心から（顔は足もとの 41 上）
+			local SLOTS = { { 930, 912 }, { 987, 924 }, { 1042, 930 }, { 1107, 920 } } -- tools/photopanel_cut.py の穴の中心から（顔は足もとの 44 上。tools の試し合成で、えりが見えない高さ）
 			if RV.photo then
 				RV.photo:Destroy()
 			end

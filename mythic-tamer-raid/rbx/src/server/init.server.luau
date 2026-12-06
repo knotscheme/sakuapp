@@ -609,7 +609,7 @@ R.ReturnTown.OnServerEvent:Connect(function(plr, stay)
 end)
 
 -- 顔ハメパネル（ストーリーの門の右。クライアントの PHOTO と同じ）。slots＝穴の後ろに立つ足もと
-local PHOTO = { x = 1015, y = 985, slots = { { 930, 915 }, { 987, 927 }, { 1042, 933 }, { 1107, 923 } } }
+local PHOTO = { x = 1015, y = 985, slots = { { 930, 912 }, { 987, 924 }, { 1042, 930 }, { 1107, 920 } } }
 local photoSnap = 0
 local function photoAct(plr: Player, op): any
 	local pos = townPos[plr]
