@@ -24,8 +24,20 @@ im = im.resize((W, round(im.height * W / im.width)), Image.LANCZOS)
 px = np.asarray(im).copy()
 px[..., 3] = np.where(px[..., 3] > 128, 255, 0)
 r, g, b = (px[..., i].astype(int) for i in range(3))
-pink = (px[..., 3] > 0) & (r > g + 50) & (b > g + 50)  # ランタンの光がマゼンタにそまった所は、あたたかい光の色に
+# ランタンのまわりの光（マゼンタとまざった明るいピンク）は消す。暗い紫のふち線はそのまま
+glow = (px[..., 3] > 0) & (np.minimum(r, b) > 110) & (np.minimum(r, b) - g > 8)
+px[glow] = 0
+r, g, b = (px[..., i].astype(int) for i in range(3))
+pink = (px[..., 3] > 0) & (r > g + 50) & (b > g + 50)  # 残った濃いピンクは、あたたかい光の色に
 px[pink, 0], px[pink, 1], px[pink, 2] = 255, 200, 120
+r, g, b = (px[..., i].astype(int) for i in range(3))
+xs = np.arange(px.shape[1])[None, :]
+side = (xs < 40) | (xs > px.shape[1] - 40)  # ランタンのあたり：白っぽい光の残り（オレンジの灯りは残す）
+px[side & (px[..., 3] > 0) & (np.minimum(np.minimum(r, g), b) > 170) & (b > g - 12)] = 0
+from scipy.ndimage import label  # 光を消したあとに残った、はなれた小さな点を消す
+lab, n = label(px[..., 3] > 0)
+sizes = np.bincount(lab.ravel())
+px[(lab > 0) & (sizes[lab] < 40)] = 0
 im = Image.fromarray(px, 'RGBA')
 im.save('assets/pixel/misc/storygate.png')
 print('storygate', im.size)
