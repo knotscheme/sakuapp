@@ -217,6 +217,10 @@ local function buildGround(sc: string, did: string?)
 		RV.front:Destroy()
 		RV.front = nil
 	end
+	if RV.lum then
+		RV.lum:Destroy()
+		RV.lum = nil
+	end
 	chestImgs = {}
 	RV.chpK = nil
 	giftImgs = {}
@@ -273,6 +277,92 @@ local function buildGround(sc: string, did: string?)
 			table.insert(townHits, { p = Vector2.new(640, 1000), lbl = "入る", who = "ストーリーの門", ic = "Icon/book_grass", my = -60, far = 110, fn = function()
 				Panels.story()
 			end })
+		end
+		-- 門の左：案内役の妖精ルミナ（話すと、次のステージを教えてストーリーを開く）。右：★の進み具合の立て札
+		do
+			local LX, LY = 455, 1030
+			local holder = UI.frame({ Name = "Lumina", BackgroundTransparency = 1, ZIndex = 2000 + LY, Parent = actorsLayer })
+			RV.lum = holder
+			local ok, _, lw, lh = pcall(Sprite.content, "Icon/lumina_big")
+			if ok and lw and lw > 0 then
+				local k = 70 / lh
+				local l = Sprite.new("Icon/lumina_big")
+				l.Size = UDim2.fromOffset(lw * k, 70)
+				l.AnchorPoint = Vector2.new(0.5, 1)
+				l.Position = UDim2.fromOffset(LX, LY)
+				l.Parent = holder
+				game:GetService("TweenService"):Create(l, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Position = UDim2.fromOffset(LX, LY - 5) }):Play()
+			end
+			local bub = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(22, 22), Position = UDim2.fromOffset(LX, LY - 82), ZIndex = 6, Parent = ground })
+			UI.corner(bub, 5)
+			UI.stroke(bub, Color3.fromRGB(6, 8, 15), 2, 0)
+			local bic = Sprite.new("Icon/book_grass")
+			bic.Size = UDim2.fromOffset(16, 16)
+			bic.AnchorPoint = Vector2.new(0.5, 0.5)
+			bic.Position = UDim2.fromScale(0.5, 0.5)
+			bic.ZIndex = 7
+			bic.Parent = bub
+			game:GetService("TweenService"):Create(bub, TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Position = UDim2.fromOffset(LX, LY - 86) }):Play()
+			UI.text({ Text = "妖精ルミナ", TextSize = 8, Size = UDim2.fromOffset(100, 10), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(LX, LY + 2), ZIndex = 6, Parent = ground })
+			-- 次に遊ぶステージ（開いていて ★0 の最初）。なければ ★3 になっていない最初
+			local function stOf()
+				return ((profile and profile.story) or {}).st or {}
+			end
+			local function nextStage(): (string?, string?)
+				local st = stOf()
+				local firstNot3 = nil
+				for ch, C in Story.CH do
+					for i, sd in C.st do
+						local key = Story.key(ch, i)
+						local open_ = if i == 1 then ch == 1 or (st[Story.key(ch - 1, #Story.CH[ch - 1].st)] or 0) > 0 else (st[Story.key(ch, i - 1)] or 0) > 0
+						if open_ and (st[key] or 0) == 0 then
+							return key, sd.n
+						end
+						if open_ and (st[key] or 0) < 3 and not firstNot3 then
+							firstNot3 = { key, sd.n }
+						end
+					end
+				end
+				if firstNot3 then
+					return firstNot3[1], firstNot3[2]
+				end
+				return nil, nil
+			end
+			local say = nil
+			table.insert(townHits, { p = Vector2.new(LX, LY), lbl = "話す", who = "妖精ルミナ", ic = "Icon/book_grass", my = -104, fn = function()
+				local key, nm = nextStage()
+				local st = stOf()
+				local txt = if key and (st[key] or 0) == 0 then "次は " .. key .. "「" .. nm .. "」だよ！いっしょに行こう！"
+					elseif key then key .. "「" .. nm .. "」で ★3 をねらってみない？"
+					else "ぜんぶ ★3！すごいよ、テイマーさん！"
+				if say then
+					say:Destroy()
+				end
+				local b = UI.text({ Text = txt, TextSize = 9, TextWrapped = true, TextColor3 = Color3.fromRGB(42, 36, 64), BackgroundTransparency = 0, BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(150, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.fromOffset(LX, LY - 76), ZIndex = 8, Parent = talkLayer })
+				UI.pad(b, 6, 4)
+				UI.corner(b, 5)
+				UI.stroke(b, Color3.fromRGB(6, 8, 15), 2, 0)
+				UI.pop(b)
+				say = b
+				task.delay(1.2, function()
+					if b.Parent then
+						Panels.story()
+					end
+				end)
+				task.delay(3.8, function()
+					if b.Parent then
+						b:Destroy()
+					end
+				end)
+			end })
+			-- 立て札：第1章の ★ の合計
+			local got, max = 0, 0
+			local st = stOf()
+			for i = 1, #Story.CH[1].st do
+				got += st[Story.key(1, i)] or 0
+				max += 3
+			end
+			sign(830, 1035, "★" .. got .. "/" .. max)
 		end
 		-- レイドの門（絵の足もとが RV.gate）。前に立つと「入る」
 		do
