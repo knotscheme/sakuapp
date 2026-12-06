@@ -186,7 +186,6 @@ local NPCIC = { upgrade = "hammer", bait = "bait_normal", equip = "book_novice",
 local NPCAV = { upgrade = "3,h1,0,f2,1,fighter,0,none,none,novice", bait = "0,h2,7,f4,3,apprentice,0,flower,none,novice", equip = "4,h6,9,f5,2,wizard,0,witch,none,star", cloth = "1,h9,4,f6,4,maid,0,beret,none,novice", hair = "2,h5,11,f1,5,blazer,0,none,none,novice", clinic = "0,h3,1,f10,0,knight,0,none,none,sage", fusion = "5,h7,8,f7,2,ninja,0,horns,cloak,dark", class = "1,h4,6,f3,1,miko,0,crown,hero,beast" }
 -- 噴水のまわりは2人まで。立っているだけで、タップするとランダムにしゃべる
 local FOLK = {
-	{ x = 508, y = 402, n = "ハル", av = "2,h8,3,f4,2,hoodie,2,none,none,novice" },
 	{ x = 778, y = 398, n = "ミナ", av = "4,h2,10,f6,5,apprentice,0,flower,none,novice" },
 	{ x = 232, y = 430, n = "ソラ", av = "0,h1,5,f2,0,knight,0,feather,hero,novice" },
 	{ x = 1050, y = 436, n = "ココ", av = "3,h9,0,f8,3,maid,0,none,none,novice" },
@@ -431,6 +430,98 @@ local function buildGround(sc: string, did: string?)
 		table.insert(townHits, { p = Vector2.new(640, 418), lbl = "回す", who = "噴水ルーレット", ic = "Icon/coin", my = -70, far = 118, fn = function() Panels.fountain() end })
 		table.insert(townHits, { p = Vector2.new(GATE.r[1] + GATE.r[3] / 2, GATE.r[2] + GATE.r[4] + 10), lbl = "入る", who = "ダンジョン", ic = "Icon/sword", my = -50, far = 100, fn = function() OPENERS.gate() end })
 		-- 住人：名前と、タップでしゃべるふきだし
+		-- ガチャの看板（噴水の左。前は住人のハルがいた場所）：開催中のガチャのバナーを順に映す。タップでガチャ
+		do
+			local Shop = require(Shared.Config.Shop)
+			local bx, by = 500, 410
+			-- 枠の絵（Misc/gachaboard）があれば、その中の画面（GBS＝絵の中の x, y, w, h）にバナーを映す。なければ仮の枠
+			local GBS = { 0, 0, 0, 0 }
+			local ok, _, bw, bh = pcall(Sprite.content, "Misc/gachaboard")
+			local K = 1.25
+			local scr
+			if ok and bw and bw > 0 and GBS[3] > 0 then
+				local l = Sprite.new("Misc/gachaboard")
+				l.Size = UDim2.fromOffset(bw * K, bh * K)
+				l.AnchorPoint = Vector2.new(0.5, 1)
+				l.Position = UDim2.fromOffset(bx, by)
+				l.ZIndex = 3
+				l.Parent = ground
+				scr = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), ClipsDescendants = true, Size = UDim2.fromOffset(GBS[3] * K, GBS[4] * K), Position = UDim2.fromOffset(GBS[1] * K, GBS[2] * K), ZIndex = 2, Parent = l })
+			else
+				local post = sign(bx, by, "ガチャ")
+				post.ZIndex = 3
+				scr = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), ClipsDescendants = true, AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(128, 72), Position = UDim2.fromOffset(bx, by - 40), ZIndex = 3, Parent = ground })
+				UI.corner(scr, 4)
+				UI.stroke(scr, Color3.fromRGB(92, 56, 26), 3, 0)
+			end
+			-- バナー1枚：背景＋目玉のモンスター＋名前
+			local pages = {}
+			for _, k in Shop.ORDER do
+				local GC = Shop.GACHAS[k]
+				if GC then
+					local pg = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 4, Parent = scr })
+					local bg = Sprite.new(GC.bg or "GachaBg/bg")
+					bg.Size = UDim2.fromScale(1, 1)
+					bg.ScaleType = Enum.ScaleType.Crop
+					bg.ZIndex = 4
+					bg.Parent = pg
+					local pk = GC.pool[(GC.pick and GC.pick[1]) or 1]
+					if pk then
+						local m = Sprite.new("Mon/" .. pk.id)
+						m.Size = UDim2.fromScale(0.62, 1.1)
+						m.ScaleType = Enum.ScaleType.Fit
+						m.AnchorPoint = Vector2.new(0.5, 1)
+						m.Position = UDim2.fromScale(0.62, 1.02)
+						m.ZIndex = 5
+						m.Parent = pg
+					end
+					local t = UI.text({ Text = GC.name, TextSize = 9, TextColor3 = Color3.fromRGB(255, 226, 120), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -6, 0, 12), Position = UDim2.fromOffset(4, 3), ZIndex = 6, Parent = pg })
+					t.TextStrokeTransparency = 0.2
+					pg.Visible = #pages == 0
+					table.insert(pages, { pg = pg, k = k })
+				end
+			end
+			local cur = 1
+			-- 4秒ごとに次のガチャへ（横にすべって切りかわる）
+			if #pages > 1 then
+				task.spawn(function()
+					while scr.Parent do
+						task.wait(4)
+						if not scr.Parent then
+							break
+						end
+						local a = pages[cur]
+						cur = cur % #pages + 1
+						local b = pages[cur]
+						b.pg.Position = UDim2.fromScale(1, 0)
+						b.pg.Visible = true
+						local ti = TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+						game:GetService("TweenService"):Create(a.pg, ti, { Position = UDim2.fromScale(-1, 0) }):Play()
+						game:GetService("TweenService"):Create(b.pg, ti, { Position = UDim2.fromScale(0, 0) }):Play()
+						task.delay(0.5, function()
+							if pages[cur] ~= a then
+								a.pg.Visible = false
+							end
+						end)
+					end
+				end)
+			end
+			-- 頭の上でゆれるチケットのアイコン（ランキングボードと同じ）
+			local top = if GBS[3] > 0 and ok and bw then by - bh * K - 6 else by - 40 - 72 - 6
+			local bub = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 220, 90), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(22, 22), Position = UDim2.fromOffset(bx, top), ZIndex = 6, Parent = ground })
+			UI.corner(bub, 5)
+			UI.stroke(bub, Color3.fromRGB(6, 8, 15), 2, 0)
+			local tk = Sprite.new("Icon/ticket_shinryu")
+			tk.Size = UDim2.fromOffset(16, 16)
+			tk.AnchorPoint = Vector2.new(0.5, 0.5)
+			tk.Position = UDim2.fromScale(0.5, 0.5)
+			tk.ZIndex = 7
+			tk.Parent = bub
+			game:GetService("TweenService"):Create(bub, TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Position = UDim2.fromOffset(bx, top - 4) }):Play()
+			table.insert(townHits, { p = Vector2.new(bx, by), lbl = "引く", who = "ガチャ", ic = "Icon/ticket_shinryu", my = -130, fn = function()
+				Panels.gacha(pages[cur] and pages[cur].k)
+			end })
+		end
 		for _, n in FOLK do
 			UI.text({ Text = n.n, TextSize = 8, Size = UDim2.fromOffset(60, 10), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(n.x, n.y + 2), ZIndex = 6, Parent = ground })
 			local last, gen = 0, 0
