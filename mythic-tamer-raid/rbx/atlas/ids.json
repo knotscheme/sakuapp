@@ -1,7 +1,7 @@
 {
  "Misc_0.png": {
-  "sha": "69bcddc6c413e998e0ab972ee2888d35af617c15",
-  "id": 99978479070580
+  "sha": "44ea782d6f950442fdbbf91f65ca7fffc75bb06d",
+  "id": 106344427409714
  },
  "Town_0.png": {
   "sha": "86ff14b97c7b300dc79aa56cb747f9d54488edb3",
@@ -91,7 +91,6 @@
   "Loading",
   "LoadingBg",
   "LoadingPoster",
-  "Misc",
   "Mon",
   "MonS",
   "Raid",
@@ -102,8 +101,7 @@
   "StoryGrassland",
   "StorySkyRuins",
   "StoryVolcano",
-  "StoryXmas",
-  "Town"
+  "StoryXmas"
  ],
  "Class_0.png": {
   "sha": "7faf246fb70e81da1cb59320fb0dfb9cc6c3070e",
@@ -354,11 +352,11 @@
   "id": 118082530918361
  },
  "Town_4.png": {
-  "sha": "334f7df5c90e694e6d53084d8a23463e6f49624a",
-  "id": 139351227358443
+  "sha": "807b8e3b3fca429d5040fdd186c65c4f711777cb",
+  "id": 91375336256034
  },
  "Town_5.png": {
-  "sha": "e8135ec298e0f630362c1e3c24ddcff866c42184",
-  "id": 101884868433878
+  "sha": "327510f84dfa0d602e2de3aa1c7ed7684a6f3484",
+  "id": 129473230643827
  }
 }
