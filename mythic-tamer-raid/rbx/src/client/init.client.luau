@@ -18,7 +18,7 @@ local mqChips, mqIdx = nil, -1
 local Dungeons = require(Shared.Config.Dungeons)
 local Story = require(Shared.Config.Story)
 -- レイドのもの（ローカル変数の数の上限 200 をこえないよう、1つの表にまとめる）
-local RV = { R = require(Shared.Config.Raid), on = false, gate = { 1640, 330 }, viewH = 680, npc = { x = 1770, y = 400, n = "メダル商人ギル", av = "3,h3,2,f9,1,blazer,0,crown,cloak,beast" } } -- gate：レイドの門の足もと（サーバーの BLOCK と同じ）
+local RV = { extra = {}, R = require(Shared.Config.Raid), on = false, gate = { 1640, 330 }, viewH = 680, npc = { x = 1770, y = 400, n = "メダル商人ギル", av = "3,h3,2,f9,1,blazer,0,crown,cloak,beast" } } -- gate：レイドの門の足もと（サーバーの BLOCK と同じ）
 local Bal = require(Shared.Config.Balance)
 local Daily = require(Shared.Config.Daily)
 local Sprite = require(script.Sprite)
@@ -228,6 +228,10 @@ local function buildGround(sc: string, did: string?)
 		RV.photo:Destroy()
 		RV.photo = nil
 	end
+	for _, f in RV.extra do
+		f:Destroy()
+	end
+	RV.extra = {}
 	chestImgs = {}
 	RV.chpK = nil
 	giftImgs = {}
@@ -268,19 +272,33 @@ local function buildGround(sc: string, did: string?)
 		sign(700, 760, "ストーリーの門")
 		-- ストーリーの門（下の広場のまん中。絵の足もと x=640, y=1045）。門の下に立つと「入る」。札に「ストーリー」
 		do
-			-- 門はキャラの層に置いて、足もとの y（1045）で重ねる＝広場のどこに立っても門が手前（キャラは 2000+y）。街を出るとき RV.front と一緒に消える
-			local front = UI.frame({ Name = "StoryGate", BackgroundTransparency = 1, ZIndex = 2000 + 1045, Parent = actorsLayer })
-			RV.front = front
+			-- 門の絵は地面に置き（床の石だたみの上をキャラが歩ける）、柱と上のアーチだけを切り出してキャラの層に重ねる：
+			-- 柱は足もと（1040）で、アーチは柱の奥（975）で重ねる＝柱のうしろ・門の奥にいるときだけ隠れる。街を出るとき RV.extra と一緒に消える
+			local GX, GY = 640, 1045
 			local ok, _, gw, gh = pcall(Sprite.content, "Misc/storygate")
 			if ok and gw and gw > 0 then
 				local l = Sprite.new("Misc/storygate")
 				l.Size = UDim2.fromOffset(gw, gh)
 				l.AnchorPoint = Vector2.new(0.5, 1)
-				l.Position = UDim2.fromOffset(640, 1045)
-				l.ZIndex = 1
-				l.Parent = front
+				l.Position = UDim2.fromOffset(GX, GY)
+				l.ZIndex = 3
+				l.Parent = ground
+				local x0, y0 = GX - gw / 2, GY - gh
+				-- 絵の中の四角（x, y, w, h）を切り出してキャラの層へ（tools の storygate.png 260×241 で、左の柱 0〜80・右の柱 184〜260・アーチ 0〜100）
+				local function part(rx: number, ry: number, rw: number, rh: number, z: number)
+					local f = UI.frame({ Name = "StoryGatePart", BackgroundTransparency = 1, ClipsDescendants = true, Size = UDim2.fromOffset(rw, rh), Position = UDim2.fromOffset(x0 + rx, y0 + ry), ZIndex = z, Parent = actorsLayer })
+					local c = Sprite.new("Misc/storygate")
+					c.Size = UDim2.fromOffset(gw, gh)
+					c.Position = UDim2.fromOffset(-rx, -ry)
+					c.Parent = f
+					table.insert(RV.extra, f)
+					return f
+				end
+				part(0, 0, 80, 218, 2000 + 1040)
+				part(184, 0, gw - 184, 218, 2000 + 1040)
+				local arch = part(0, 0, gw, 100, 2000 + 975)
+				UI.text({ Text = "ストーリー", TextSize = 10, TextColor3 = Color3.fromRGB(255, 236, 190), Size = UDim2.fromOffset(100, 14), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(GX - x0, 881 - y0), ZIndex = 2, Parent = arch })
 			end
-			UI.text({ Text = "ストーリー", TextSize = 10, TextColor3 = Color3.fromRGB(255, 236, 190), Size = UDim2.fromOffset(100, 14), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(640, 881), ZIndex = 2, Parent = front })
 			table.insert(townHits, { p = Vector2.new(640, 1000), lbl = "入る", who = "ストーリーの門", ic = "Icon/book_grass", my = -60, far = 110, fn = function()
 				Panels.story()
 			end })
