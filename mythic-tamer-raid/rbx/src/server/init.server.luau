@@ -53,6 +53,7 @@ local R = {
 	Room = fn("Room"), -- ルーム（作る・入る・準備・出撃・抜ける）
 	Rank = fn("Rank"), -- ランキングを見る
 	Cont = fn("Cont"), -- ストーリー：コンティニュー（ダイヤ）
+	Pick = fn("Pick"), -- ストーリー：画面クリアのバフのカードをえらぶ
 }
 folder.Parent = ReplicatedStorage
 
@@ -130,6 +131,14 @@ R.Cont.OnServerInvoke = function(plr)
 		push(plr)
 	end
 	return res
+end
+
+R.Pick.OnServerInvoke = function(plr, i)
+	local b = Battle.of[plr]
+	if not b or not b.story or type(i) ~= "number" then
+		return { err = "?" }
+	end
+	return b:storyPick(plr, math.floor(i))
 end
 
 Rooms.onStart = function(r)

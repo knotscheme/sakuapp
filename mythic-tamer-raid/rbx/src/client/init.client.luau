@@ -36,7 +36,7 @@ UI.onClick = function()
 end
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local R = {}
-for _, n in { "Profile", "State", "Result", "Rooms", "Notice", "Move", "Focus", "Spell", "Item", "Switch", "ReturnTown", "Act", "Room", "Vote", "Dash", "Rank", "Afk", "Err", "TryFx", "Admin", "Rain", "Cont" } do
+for _, n in { "Profile", "State", "Result", "Rooms", "Notice", "Move", "Focus", "Spell", "Item", "Switch", "ReturnTown", "Act", "Room", "Vote", "Dash", "Rank", "Afk", "Err", "TryFx", "Admin", "Rain", "Cont", "Pick" } do
 	R[n] = Remotes:WaitForChild(n)
 end
 -- エラーはサーバーへ（同じものは1回だけ）
@@ -1544,22 +1544,81 @@ local function toast(txt: string, ic: string?)
 end
 local storyHud
 do
-	-- ストーリー：画面の敵を全部倒したら右はしに「GO ▶」（点滅）
-	local goLbl = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Size = UDim2.fromOffset(260, 90), Position = UDim2.new(1, -30, 0.42, 0), Visible = false, Parent = battleHud })
-	local goTxt = UI.text({ Text = "GO", TextSize = 64, TextColor3 = UI.C.gold, Size = UDim2.fromOffset(130, 90), Parent = goLbl })
-	local goArr = UI.text({ Text = "▶▶", TextSize = 46, TextColor3 = UI.C.gold, Size = UDim2.fromOffset(110, 90), Position = UDim2.fromOffset(130, 0), Parent = goLbl })
-	-- 矢印が右へすべって、GO が点滅する
-	task.spawn(function()
-		local t = 0
-		while true do
-			local dt = task.wait()
-			if goLbl.Visible then
-				t += dt
-				goArr.Position = UDim2.fromOffset(130 + (t * 60) % 30, 0)
-				goTxt.TextTransparency = if (t % 0.8) < 0.55 then 0 else 0.6
+	-- ストーリー：画面クリアでバフのカードを3枚。1枚えらぶと、全員そろったところで次の画面へ自動で進む
+	local pkBox = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(520, 236), Position = UDim2.fromScale(0.5, 0.6), Visible = false, ZIndex = 30, Parent = battleHud })
+	local pkTitle = UI.text({ Text = "", TextSize = 20, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 26), ZIndex = 31, Parent = pkBox })
+	local pkRow = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 190), Position = UDim2.fromOffset(0, 34), ZIndex = 31, Parent = pkBox })
+	UI.hlist(pkRow, 14, true)
+	local pkKey, pkCards, pkBusy = "", {}, false
+	local function pkDraw(pk)
+		local key = table.concat(pk.o, ",")
+		if key ~= pkKey then
+			pkKey = key
+			pkBusy = false
+			for _, c in pkCards do
+				c:Destroy()
+			end
+			pkCards = {}
+			for i, id in pk.o do
+				local cd = Story.CARDI[id]
+				if not cd then
+					continue
+				end
+				local c = Instance.new("TextButton")
+				c.Text = ""
+				c.AutoButtonColor = true
+				c.BorderSizePixel = 0
+				c.BackgroundColor3 = Color3.fromRGB(24, 20, 44)
+				c.Size = UDim2.fromOffset(150, 186)
+				c.LayoutOrder = i
+				c.ZIndex = 32
+				c.Parent = pkRow
+				UI.corner(c, 8)
+				UI.stroke(c, cd.c, 3, 0)
+				local band = UI.frame({ BackgroundColor3 = cd.c, BackgroundTransparency = 0.35, Size = UDim2.new(1, 0, 0, 84), ZIndex = 32, Parent = c })
+				UI.corner(band, 8)
+				local ic = Sprite.new(cd.i)
+				ic.AnchorPoint = Vector2.new(0.5, 0.5)
+				ic.Size = UDim2.fromOffset(60, 60)
+				ic.Position = UDim2.new(0.5, 0, 0, 44)
+				ic.ZIndex = 33
+				ic.Parent = c
+				UI.text({ Text = cd.n, TextSize = 18, TextColor3 = UI.C.gold, Size = UDim2.new(1, -8, 0, 24), Position = UDim2.fromOffset(4, 94), ZIndex = 33, Parent = c })
+				UI.text({ Text = cd.d, TextSize = 13, TextWrapped = true, Size = UDim2.new(1, -12, 0, 40), Position = UDim2.fromOffset(6, 122), ZIndex = 33, Parent = c })
+				c.Activated:Connect(function()
+					if pkBusy or (lastState and lastState.me and lastState.me.pk and lastState.me.pk.c) then
+						return
+					end
+					pkBusy = true
+					UI.pop(c)
+					Audio.sfx("pon")
+					local res = R.Pick:InvokeServer(i)
+					if res and res.err then
+						pkBusy = false
+						toast(res.err)
+					end
+				end)
+				pkCards[i] = c
 			end
 		end
-	end)
+		for i, c in pkCards do
+			local off = pk.c ~= nil and pk.c ~= i
+			c.BackgroundTransparency = if off then 0.55 else 0
+			for _, d in c:GetDescendants() do
+				if d:IsA("ImageLabel") then
+					d.ImageTransparency = if off then 0.6 else 0
+				elseif d:IsA("TextLabel") then
+					d.TextTransparency = if off then 0.6 else 0
+				end
+			end
+			c.Size = UDim2.fromOffset(if pk.c == i then 160 else 150, if pk.c == i then 194 else 186)
+		end
+		if pk.c then
+			pkTitle.Text = if pk.w > 0 then "ほかの人を待っています（あと " .. pk.w .. " 人）　" .. pk.t .. " 秒" else "次の画面へ！"
+		else
+			pkTitle.Text = "バフのカードを1枚えらぼう　" .. pk.t .. " 秒"
+		end
+	end
 	-- ストーリー：全員倒れたらコンティニュー（ダイヤでその画面から全員復活）
 	local contBox = UI.frame({ BackgroundColor3 = Color3.fromRGB(14, 10, 30), BackgroundTransparency = 0.08, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(340, 170), Position = UDim2.fromScale(0.5, 0.5), Visible = false, ZIndex = 40, Parent = battleHud })
 	UI.corner(contBox, 12)
@@ -1586,7 +1645,11 @@ do
 	end)
 	storyHud = function(st)
 		local sg = st.sg
-		goLbl.Visible = sg ~= nil and not sg.lk and sg.ct == nil
+		local pk = st.me and st.me.pk
+		pkBox.Visible = pk ~= nil and sg ~= nil and sg.ct == nil and not st.over
+		if pk and pkBox.Visible then
+			pkDraw(pk)
+		end
 		contBox.Visible = sg ~= nil and sg.ct ~= nil and not st.over
 		if sg and sg.ct then
 			contMsg.Text = "ダイヤ " .. (sg.cc or 0) .. " でコンティニュー（この画面から全員復活）\n残り " .. sg.ct .. " 秒"
@@ -3058,7 +3121,7 @@ local function applyFx(list)
 			showBanner(tostring(a) .. "-" .. tostring(b), "敵をすべて倒して進もう")
 		elseif kind == "sgo" then
 			Audio.sfx("pon")
-			showBanner("CLEAR!", "右へ進もう ▶", UI.C.green)
+			showBanner("CLEAR!", nil, UI.C.green)
 		elseif kind == "fever" then
 			showBanner("UNISON FEVER!!", "20秒間 攻撃力×3", UI.C.gold)
 			Audio.sfx("fanfare")

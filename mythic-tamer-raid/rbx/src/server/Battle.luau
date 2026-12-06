@@ -394,7 +394,7 @@ function Battle:hit(src, e, base: number, o)
 	else
 		em = F.elemM(src.ek, e.ek, src.cls)
 	end
-	local crit = self.critT > 0 or rng:NextNumber() < 0.08 + (o.crit or 0) + (PS.crit or 0) + (src.bcrit or 0) + (C.crit or 0)
+	local crit = self.critT > 0 or rng:NextNumber() < 0.08 + (o.crit or 0) + (PS.crit or 0) + (src.bcrit or 0) + (src.owner.scrit or 0) + (C.crit or 0)
 	if PS.slow then
 		e.slowT = 3
 	end
@@ -405,7 +405,7 @@ function Battle:hit(src, e, base: number, o)
 		e.stunT = 2
 		self:fx("txt", e.x, e.y - 40, "しびれ")
 	end
-	local dm = base * em * (if crit then 1.5 + (C.cd or 0) else 1) * (if self.feverT > 0 then 3 else 1) * (if e.brk > 0 then 2 else 1) * (if src.buffT > 0 then src.buffM else 1) * (o.m or 1) * (if e.raid and PS.raid then 1 + PS.raid else 1) * rng:NextNumber(0.95, 1.05)
+	local dm = base * em * (if crit then 1.5 + (C.cd or 0) else 1) * (if self.feverT > 0 then 3 else 1) * (if e.brk > 0 then 2 else 1) * (if src.buffT > 0 then src.buffM else 1) * (o.m or 1) * (src.owner.satk or 1) * (if e.raid and PS.raid then 1 + PS.raid else 1) * rng:NextNumber(0.95, 1.05)
 	e.hp -= dm
 	if e.charge > 0 then
 		e.chargeDmg += dm
@@ -1110,7 +1110,7 @@ function Battle:stepOne(dt: number)
 		if m.cd <= 0 then
 			local e = if m.focusT > 0 and m.focus and m.focus.hp > 0 then m.focus else self:nearest(m.x, m.y, 280)
 			if e then
-				m.cd = 1.1 / (m.bspd * (if m.buffT > 0 then 1.5 else 1))
+				m.cd = 1.1 / (m.bspd * (m.owner.sspd or 1) * (if m.buffT > 0 then 1.5 else 1))
 				local ow = m.owner
 				if ow.hp > 0 then
 					ow.gauge = math.min(100, ow.gauge + 2 * (C.gm or 1) * (1 + ((SK and SK.p and SK.p.gauge) or 0)))
@@ -1214,7 +1214,7 @@ function Battle:stepOne(dt: number)
 					self:fx("bigatk", e.x, e.y)
 					for _, a in live do
 						local C = G.CL[a.cls] or {}
-						hurt(a, (if self.shieldT > 0 then 0.5 else 1) * a.mhp * 0.35 * (1 - (C.dr or 0) - gd))
+						hurt(a, (if self.shieldT > 0 then 0.5 else 1) * a.mhp * 0.35 * (1 - (C.dr or 0) - gd) * (1 - (a.sdr or 0)))
 					end
 				end
 				continue
@@ -1278,7 +1278,7 @@ function Battle:stepOne(dt: number)
 						guard = math.max(guard, sk.p.guard)
 					end
 				end
-				local dm = (if self.shieldT > 0 then 0.5 else 1) * tg.mhp * (if e.boss then 0.08 elseif e.elite then 0.035 else 0.015) * self.lvM * (if self.diff == "Hard" then 1.4 else 1) * (1 - (C.dr or 0) - gd) * (1 - guard)
+				local dm = (if self.shieldT > 0 then 0.5 else 1) * tg.mhp * (if e.boss then 0.08 elseif e.elite then 0.035 else 0.015) * self.lvM * (if self.diff == "Hard" then 1.4 else 1) * (1 - (C.dr or 0) - gd) * (1 - guard) * (1 - (tg.sdr or 0))
 				self:fx("eatk", tg.x, tg.y, e.id, e.k) -- 当たる相手の位置（クリスマスの敵は描きおこしの技を出す）
 				hurt(tg, dm)
 			end
@@ -1423,7 +1423,7 @@ function Battle:hurtAlly(a, frac: number)
 			guard = math.max(guard, sk.p.guard)
 		end
 	end
-	local dm = (if self.shieldT > 0 then 0.5 else 1) * a.mhp * frac * (1 - (C.dr or 0) - gd) * (1 - guard)
+	local dm = (if self.shieldT > 0 then 0.5 else 1) * a.mhp * frac * (1 - (C.dr or 0) - gd) * (1 - guard) * (1 - (a.sdr or 0))
 	a.hp -= dm
 	self:fx("hurt", a.x, a.y, math.floor(dm))
 	if a.hp <= 0 then
@@ -1626,7 +1626,7 @@ function Battle:storyScreen()
 		table.insert(self.queue, math.min(#self.queue + 1, math.floor(sc.n / 2) + j), { id = eid, hp = hp * 10, elite = true, side = 1 })
 	end
 	self.spawnGap = 0.5
-	self.spawnT = 0.6
+	self.spawnT = if self.scrI > 1 then 2.2 else 0.6 -- 2画面目からはスクロールが終わるのを待って出す
 	if sc.boss then
 		self.bossN += 1
 		self.boss = self:spawn({ id = d.boss, hp = self.base * 60 * self.hpG, boss = true })
@@ -1652,9 +1652,35 @@ function Battle:storyStep(dt: number): boolean
 			self:storyEnd(true)
 			return true
 		end
-		self.lock = false
-		self.bx1 += Story.SW
-		self:fx("sgo", 0, 0)
+		-- 画面クリア：みんなにバフのカードを3枚くばる。全員がえらぶ（時間切れはランダム）と次の画面へ自動で進む
+		if not self.pick then
+			self.pick = { t = Story.PICK_T }
+			for _, a in self.order do
+				a.popt = Story.deal(rng)
+				a.ppk = nil
+			end
+			self:fx("sgo", 0, 0)
+		end
+	end
+	if self.pick then
+		self.t -= dt -- えらんでいる時間はタイムに入れない
+		self.pick.t -= dt
+		local left = 0
+		for _, a in self.order do
+			if not a.ppk then
+				left += 1
+			end
+		end
+		if left == 0 or self.pick.t <= 0 then
+			for _, a in self.order do
+				if not a.ppk then
+					self:storyPick(a.plr, rng:NextInteger(1, #a.popt))
+				end
+				a.popt = nil
+			end
+			self.pick = nil
+			self:storyScreen()
+		end
 	end
 	if not self.lock then
 		local nx0 = Story.X0 + self.scrI * Story.SW
@@ -1675,6 +1701,46 @@ function Battle:storyStep(dt: number): boolean
 		a.y = math.clamp(a.y, Story.Y0, Story.Y1)
 	end
 	return false
+end
+
+-- バフのカードをえらぶ（i＝1〜3）。同じカードはかさなる
+function Battle:storyPick(plr: Player, i: number)
+	local a = self.allies[plr]
+	if not self.pick or not a or not a.popt or a.ppk then
+		return { err = "いまはえらべません" }
+	end
+	local id = a.popt[i]
+	local c = id and Story.CARDI[id]
+	if not c then
+		return { err = "カードがありません" }
+	end
+	a.ppk = i
+	a.scards = a.scards or {}
+	table.insert(a.scards, id)
+	local v = c.v
+	if c.k == "atk" then
+		a.satk = (a.satk or 1) + v
+	elseif c.k == "spd" then
+		a.sspd = (a.sspd or 1) + v
+	elseif c.k == "crit" then
+		a.scrit = (a.scrit or 0) + v
+	elseif c.k == "dr" then
+		a.sdr = math.min(0.6, (a.sdr or 0) + v)
+	elseif c.k == "hp" then
+		local add = a.mhp * v
+		a.mhp += add
+		if a.hp > 0 then
+			a.hp += add
+		end
+	elseif c.k == "heal" then
+		if a.hp > 0 then
+			a.hp = a.mhp
+		end
+	elseif c.k == "gauge" then
+		a.gauge = math.min(100, a.gauge + v)
+	end
+	self:fx("txt", a.x, a.y - 90, c.n)
+	return { ok = true }
 end
 
 function Battle:storyCost(): number
@@ -1831,6 +1897,17 @@ function Battle.step(dt: number)
 					cs[i] = if c.by and c.by[a.plr.UserId] then "1" else "0"
 				end
 				me.cs = table.concat(cs)
+				-- pk：ストーリーのバフのカード（くばられたid・えらんだ番号・のこり秒・まだの人数）。sc：もらったカード
+				if b.pick and a.popt then
+					local w = 0
+					for _, x in b.order do
+						if not x.ppk then
+							w += 1
+						end
+					end
+					me.pk = { o = a.popt, c = a.ppk, t = math.ceil(b.pick.t), w = w }
+				end
+				me.sc = a.scards
 				-- bf：今かかっている効果（名前・アイコン・のこり秒・最大秒・内容）。左下に残り時間つきで出す
 				local bf = {}
 				for _, m in b.mons do
