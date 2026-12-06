@@ -3467,14 +3467,26 @@ function P.result(res)
 		label(mc, "モンスター", 4)
 		local mr = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -16, 0, 62), Position = UDim2.fromOffset(8, 20), Parent = mc })
 		UI.hlist(mr, 6)
+		-- 数が多いときは、枠の幅をつめて（絵の下にLv）全員が1行に入るようにする
+		local npm = math.max(1, #pm)
+		local compact = npm > 4
 		for i, u in pm do
-			local f = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.35, Size = UDim2.fromOffset(98, 60), LayoutOrder = i, Parent = mr })
+			local f = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.35, Size = UDim2.new(1 / npm, -math.ceil(6 * (npm - 1) / npm), 0, 60), LayoutOrder = i, Parent = mr })
+			local lim = Instance.new("UISizeConstraint")
+			lim.MaxSize = Vector2.new(98, 60)
+			lim.Parent = f
 			UI.corner(f, 8)
-			local w = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(46, 60), Parent = f })
-			artSprite("Mon/" .. u.id, 44, u.shiny)(w)
 			local up = u.to > u.from
-			UI.text({ Text = "Lv" .. u.to, TextSize = 16, TextColor3 = if up then UI.C.green else UI.C.text, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(50, 20), Position = UDim2.fromOffset(48, 10), Parent = f })
-			UI.text({ Text = if up then "UP! +" .. (u.to - u.from) else "", TextSize = 10, TextColor3 = UI.C.green, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(50, 14), Position = UDim2.fromOffset(48, 32), Parent = f })
+			if compact then
+				local w = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 40), Parent = f })
+				artSprite("Mon/" .. u.id, 38, u.shiny)(w)
+				UI.text({ Text = "Lv" .. u.to .. (if up then " +" .. (u.to - u.from) else ""), TextSize = 11, TextColor3 = if up then UI.C.green else UI.C.text, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 41), Parent = f })
+			else
+				local w = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(46, 60), Parent = f })
+				artSprite("Mon/" .. u.id, 44, u.shiny)(w)
+				UI.text({ Text = "Lv" .. u.to, TextSize = 16, TextColor3 = if up then UI.C.green else UI.C.text, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(50, 20), Position = UDim2.fromOffset(48, 10), Parent = f })
+				UI.text({ Text = if up then "UP! +" .. (u.to - u.from) else "", TextSize = 10, TextColor3 = UI.C.green, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(50, 14), Position = UDim2.fromOffset(48, 32), Parent = f })
+			end
 		end
 		-- 貢献度（与ダメージ）
 		local tot = 0
@@ -3627,6 +3639,38 @@ function P.fanfare(res, onDone: () -> ())
 				end)
 				t0 += 0.45
 			end
+		end
+		-- ★がそろったら、★の列の後ろから翼がバサッと開く（★3は金、ほかは白。付け根が絵のまん中）
+		if res.clear then
+			local wn = if got[2] and got[3] then "Icon/wing_gold" else "Icon/wing_white"
+			local ws = if got[2] and got[3] then 420 else 360
+			for side = -1, 1, 2 do
+				local w = Sprite.new(wn, side < 0)
+				w.AnchorPoint = Vector2.new(0.5, 0.5)
+				w.Size = UDim2.fromOffset(ws, ws)
+				w.Position = UDim2.fromOffset(300 + side * 18, y + 40)
+				w.Rotation = side * 70
+				w.ImageTransparency = 1
+				w.ZIndex = 2
+				w.Parent = stage
+				task.delay(t0 + 0.1, function()
+					if not w.Parent then
+						return
+					end
+					UI.tween(w, 0.12, { ImageTransparency = 0 })
+					UI.tween(w, 0.4, { Rotation = 0 }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+					task.wait(0.55)
+					-- 1回だけ羽ばたく
+					if w.Parent then
+						UI.tween(w, 0.14, { Rotation = side * 14 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+						task.wait(0.14)
+						if w.Parent then
+							UI.tween(w, 0.22, { Rotation = 0 }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+						end
+					end
+				end)
+			end
+			t0 += 0.5
 		end
 		y += 96
 	end
