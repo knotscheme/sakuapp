@@ -1923,13 +1923,13 @@ function P.eggs()
 	open("eggs", "たまご", 520, 124 + math.max(60, math.min(#_i + #_g, 4) * 68) + 34, function(body)
 		local d = ctx.prof()
 		eggRows = {}
-		UI.lhd(body, "持っている数 " .. #d.eggs .. "/" .. Eggs.cap(d) .. "　孵化器 " .. Eggs.INCUBATORS .. "つ　— 卵をドラッグして孵化器へ（入れかえもできます）")
+		UI.lhd(body, "持っている数 " .. #d.eggs .. "/" .. Eggs.cap(d) .. "　孵化器 " .. Eggs.inc(d) .. "つ　— 卵をドラッグして孵化器へ（入れかえもできます）")
 		-- 孵化器：台（クッション）→ たまご → ガラスのドーム の順に重ねる
 		local incRow = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 92), Position = UDim2.fromOffset(0, 22), Parent = body })
 		local hl = Instance.new("UIListLayout")
 		hl.FillDirection = Enum.FillDirection.Horizontal
 		hl.HorizontalAlignment = Enum.HorizontalAlignment.Center
-		hl.Padding = UDim.new(0, 18)
+		hl.Padding = UDim.new(0, 6)
 		hl.Parent = incRow
 		local inInc, n = {}, 0
 		for _, e in d.eggs do
@@ -1939,7 +1939,26 @@ function P.eggs()
 			end
 		end
 		local targets, drags = {}, {}
-		for k = 1, Eggs.INCUBATORS do
+		for k = Eggs.inc(d) + 1, Eggs.INC_MAX do
+			-- パスで開く孵化器：鍵つきで見せて、押すとショップのゲームパスへ
+			local lk = UI.button({ Text = "", Size = UDim2.fromOffset(88, 92), LayoutOrder = 10 + k, BackgroundTransparency = 1, Parent = incRow }, function()
+				P.gemShop("pass")
+			end)
+			UI.stroke(lk, UI.C.edge, 1, 0.6)
+			UI.corner(lk, 12)
+			local bk = Sprite.new("Icon/inc_back")
+			bk.Size = UDim2.fromOffset(88, 88)
+			bk.ImageTransparency = 0.6
+			bk.Parent = lk
+			local li = Sprite.new("Icon/lock")
+			li.Size = UDim2.fromOffset(30, 30)
+			li.AnchorPoint = Vector2.new(0.5, 0.5)
+			li.Position = UDim2.fromOffset(44, 40)
+			li.ZIndex = 2
+			li.Parent = lk
+			UI.text({ Text = "パスで開放", TextSize = 10, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 12), Position = UDim2.fromOffset(0, 78), ZIndex = 3, Parent = lk })
+		end
+		for k = 1, Eggs.inc(d) do
 			-- 孵化器はドロップ先。卵が入っていれば、つかんでほかの孵化器と入れかえもできる
 			local slot = Instance.new("TextButton")
 			slot.Text = ""
@@ -2070,7 +2089,7 @@ function P.eggs()
 				local left = eggLeft(e)
 				if left == nil then
 					-- 押しただけでも、空いている孵化器に入れる（いっぱいならドラッグで入れかえ）
-					for k = 1, Eggs.INCUBATORS do
+					for k = 1, Eggs.inc(d) do
 						if not inInc[k] then
 							ctx.act("place", e.uid, k)
 							return
@@ -2094,7 +2113,7 @@ function P.eggs()
 					go()
 				end
 			end)
-			table.insert(eggRows, { e = e, st = st, btn = btn, free = n < Eggs.INCUBATORS })
+			table.insert(eggRows, { e = e, st = st, btn = btn, free = n < Eggs.inc(d) })
 		end
 		for _, dg in drags do
 			makeDrag(dg[1], dg[3], targets, if dg[1].Parent == list then list else nil, function(slotK)

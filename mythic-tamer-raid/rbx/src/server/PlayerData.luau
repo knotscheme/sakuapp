@@ -144,14 +144,14 @@ function PD.startEggs(d)
 	-- 孵化器は番号つき（e.s＝1〜INCUBATORS）。前のデータで番号がない卵には空いている番号をつける
 	local used = {}
 	for _, e in d.eggs do
-		if e.t0 and e.t0 > 0 and e.s and not used[e.s] and e.s >= 1 and e.s <= Eggs.INCUBATORS then
+		if e.t0 and e.t0 > 0 and e.s and not used[e.s] and e.s >= 1 and e.s <= Eggs.inc(d) then
 			used[e.s] = true
 		elseif e.t0 and e.t0 > 0 then
 			e.s = nil
 		end
 	end
 	local function free(): number?
-		for k = 1, Eggs.INCUBATORS do
+		for k = 1, Eggs.inc(d) do
 			if not used[k] then
 				return k
 			end

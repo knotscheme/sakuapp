@@ -444,7 +444,7 @@ end
 -- 好きな卵を孵化器 slot に入れる（ドラッグ＆ドロップ）。入っていた卵とは入れかえ。
 -- 孵化器から出た卵は、それまで温めた時間（e.p）を覚えて待ちにもどり、また入れるとその続きから
 function H.place(d, uid, slot)
-	if typeof(uid) ~= "number" or typeof(slot) ~= "number" or slot ~= math.floor(slot) or slot < 1 or slot > Eggs.INCUBATORS then
+	if typeof(uid) ~= "number" or typeof(slot) ~= "number" or slot ~= math.floor(slot) or slot < 1 or slot > Eggs.inc(d) then
 		return { err = "?" }
 	end
 	local e, other

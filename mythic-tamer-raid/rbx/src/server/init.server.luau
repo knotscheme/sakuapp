@@ -892,10 +892,10 @@ Battle.onFinish = function(plr: Player, res)
 		res.exp = math.floor(res.exp * Battle.bm("exp"))
 		res.buffExp = true
 	end
-	-- VIP のパス：コイン・経験値 1.5倍
+	-- VIP のパス：コイン・経験値 2倍
 	if Shop.has(d, "vip") then
-		res.coins = math.floor(res.coins * 1.5)
-		res.exp = math.floor(res.exp * 1.5)
+		res.coins = math.floor(res.coins * 2)
+		res.exp = math.floor(res.exp * 2)
 		res.vip = true
 	end
 	d.coins += res.coins

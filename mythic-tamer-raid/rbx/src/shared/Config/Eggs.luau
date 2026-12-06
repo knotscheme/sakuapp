@@ -41,6 +41,14 @@ function Eggs.price(e): number
 	return 100 * (table.find(Eggs.order, e.r) or 1)
 end
 Eggs.INCUBATORS = 3
+Eggs.INC_MAX = 5 -- ゲームパス「孵化スピード2倍」で +2
+-- 使える孵化器の数（パスがあれば5つ）
+function Eggs.inc(d): number
+	if d and type(d.pass) == "table" and d.pass.hatch then
+		return Eggs.INC_MAX
+	end
+	return Eggs.INCUBATORS
+end
 -- 孵化までの秒数（ゲームパス「孵化スピード2倍」なら半分）
 function Eggs.time(d, rank: string): number
 	local t = Eggs.def[rank].t
