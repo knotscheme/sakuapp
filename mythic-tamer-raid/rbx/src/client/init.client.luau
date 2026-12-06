@@ -257,16 +257,19 @@ local function buildGround(sc: string, did: string?)
 		sign(700, 760, "ストーリーの門")
 		-- ストーリーの門（下の広場のまん中。絵の足もと x=640, y=1045）。門の下に立つと「入る」。札に「ストーリー」
 		do
+			-- 門はキャラの層に置いて、足もとの y（1045）で重ねる＝広場のどこに立っても門が手前（キャラは 2000+y）。街を出るとき RV.front と一緒に消える
+			local front = UI.frame({ Name = "StoryGate", BackgroundTransparency = 1, ZIndex = 2000 + 1045, Parent = actorsLayer })
+			RV.front = front
 			local ok, _, gw, gh = pcall(Sprite.content, "Misc/storygate")
 			if ok and gw and gw > 0 then
 				local l = Sprite.new("Misc/storygate")
 				l.Size = UDim2.fromOffset(gw, gh)
 				l.AnchorPoint = Vector2.new(0.5, 1)
 				l.Position = UDim2.fromOffset(640, 1045)
-				l.ZIndex = 3
-				l.Parent = ground
+				l.ZIndex = 1
+				l.Parent = front
 			end
-			UI.text({ Text = "ストーリー", TextSize = 10, TextColor3 = Color3.fromRGB(255, 236, 190), Size = UDim2.fromOffset(100, 14), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(640, 881), ZIndex = 6, Parent = ground })
+			UI.text({ Text = "ストーリー", TextSize = 10, TextColor3 = Color3.fromRGB(255, 236, 190), Size = UDim2.fromOffset(100, 14), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(640, 881), ZIndex = 2, Parent = front })
 			table.insert(townHits, { p = Vector2.new(640, 1000), lbl = "入る", who = "ストーリーの門", ic = "Icon/book_grass", my = -60, far = 110, fn = function()
 				Panels.story()
 			end })

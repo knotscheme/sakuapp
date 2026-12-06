@@ -62,9 +62,9 @@ def extend(season):
         from PIL import ImageDraw
         ImageDraw.Draw(mask).ellipse((8, 8, 88, 88), fill=255)
         img.paste(patch, (x, y), mask)
-    gap = (1190, 672, 1340, H0)  # 木（中心 x≡15 mod 50）を3本ぬく
+    gap = (1190, 672, 1390, H0)  # 木（中心 x≡15 mod 50）を4本ぬく（道の3本と、「ストーリーの門」の看板にかかる右の1本）
     img.paste(tile(g, gap), gap[:2])
-    img.paste(Image.new('RGBA', (150, 2), old.getpixel((1500, 670))), (1190, 670))  # 横の道の下のふち（木の星がかかっていた所）
+    img.paste(Image.new('RGBA', (200, 2), old.getpixel((1500, 670))), (1190, 670))  # 横の道の下のふち（木の星がかかっていた所）
     # 道：上の縦の道の絵をそのまま下へくり返す。広場は横の道の絵をしきつめる
     vroad = old.crop((ROAD_X0, 520, ROAD_X1, 616))  # 噴水の下〜横の道の上
     img.paste(tile(vroad, (ROAD_X0, 664, ROAD_X1, PLAZA[1] + 10), ox=ROAD_X0, oy=664), (ROAD_X0, 664))
@@ -80,10 +80,11 @@ def extend(season):
     tree = sprite(tree_n)
     # もとの絵のいちばん下の木の列（中心 x≡15 mod 50・足もと y=742）は、絵のはし（y=720）で切れているので、同じ場所に木をかき直す（道のぬけ道はとばす）
     for x in range(15, W, 50):
-        if not (1190 < x < 1340):
+        if not (1190 < x < 1390):
             items.append((x, 742, tree))
-    for x in range(OX - 20, OX + 1300, 50):  # いちばん下の木の列
-        items.append((x, H1 + 4, tree))
+    for x in range(OX - 20, OX + 1300, 50):  # いちばん下の木の列（門の広場の下はあける）
+        if not (PLAZA[0] - 20 < x < PLAZA[2] + 20):
+            items.append((x, H1 + 4, tree))
     for y in range(H0 + 30, H1, 44):  # 街の左右の木の列（上の木の列のつづき）
         items.append((OX + 2, y, tree))
         items.append((OX + 1280 - 2, y, tree))
