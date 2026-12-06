@@ -654,6 +654,47 @@ local function photoAct(plr: Player, op): any
 	return { err = "?" }
 end
 
+-- 雪合戦（ストーリーの門の左の空き地。クライアントの SNOW と同じ）：中にいる人どうしで雪玉を投げ合う（見た目と当てた数だけ。報酬なし）
+local SNOW = { 50, 760, 480, 1050 }
+local snowHits: { [Player]: number } = {}
+local snowT: { [Player]: number } = {}
+Players.PlayerRemoving:Connect(function(plr)
+	snowHits[plr], snowT[plr] = nil, nil
+end)
+local function inSnow(v: Vector2?): boolean
+	return v ~= nil and v.X > SNOW[1] and v.X < SNOW[3] and v.Y > SNOW[2] and v.Y < SNOW[4]
+end
+local function snowAct(plr: Player, face): any
+	local pos = townPos[plr]
+	if not inSnow(pos) then
+		return { err = "雪合戦の広場で投げてね" }
+	end
+	local now = os.clock()
+	if snowT[plr] and now - snowT[plr] < 0.7 then
+		return { ok = true }
+	end
+	snowT[plr] = now
+	-- いちばん近い、広場の中のほかの人をねらう。だれもいなければ向いている方へ
+	local tgt, bd = nil, 320
+	for q, qp in townPos do
+		if q ~= plr and mode[q] == "town" and inSnow(qp) and (qp - pos).Magnitude < bd then
+			tgt, bd = q, (qp - pos).Magnitude
+		end
+	end
+	local to = if tgt then townPos[tgt] else pos + Vector2.new(if face == -1 then -150 else 150, 0)
+	local n = nil
+	if tgt then
+		snowHits[plr] = (snowHits[plr] or 0) + 1
+		n = snowHits[plr]
+	end
+	for _, q in Players:GetPlayers() do
+		if mode[q] == "town" then
+			R.Notice:FireClient(q, "snow", { u = plr.UserId, fx = pos.X, fy = pos.Y, tx = to.X, ty = to.Y, hit = if tgt then tgt.UserId else false, n = n or false })
+		end
+	end
+	return { ok = true }
+end
+
 R.Act.OnServerInvoke = function(plr, action, a, b)
 	local d = PD.profiles[plr]
 	if not d or typeof(action) ~= "string" then
@@ -669,6 +710,9 @@ R.Act.OnServerInvoke = function(plr, action, a, b)
 	lastAct[plr] = now
 	if action == "photo" then
 		return photoAct(plr, a)
+	end
+	if action == "snow" then
+		return snowAct(plr, a)
 	end
 	if action == "fountain" then
 		-- 噴水ルーレットは噴水のそばでだけ

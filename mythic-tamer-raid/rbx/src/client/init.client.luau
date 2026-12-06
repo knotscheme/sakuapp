@@ -364,6 +364,15 @@ local function buildGround(sc: string, did: string?)
 			end })
 			-- （★の合計の立て札は、何の数字か伝わらないので置かない。★はストーリー画面で見られる）
 		end
+		-- 雪合戦（門の左の空き地）：中にいると「雪玉を投げる」。近くのほかの人をねらう（サーバーの SNOW と同じ広さ）
+		do
+			local SNOW = { 50, 760, 480, 1050 }
+			table.insert(townHits, { p = Vector2.new((SNOW[1] + SNOW[3]) / 2, (SNOW[2] + SNOW[4]) / 2), lbl = "雪玉を投げる", who = "雪合戦", ic = "Misc/snowball", my = -150, far = 250, fn = function()
+				RV.snowAct()
+			end })
+			-- 広場の看板
+			sign(268, 776, "雪合戦")
+		end
 		-- 顔ハメパネル（門の右の広場）：前で「顔を入れる」と、空いている穴の後ろに立つ（キャラの層で足もとの y で重ねる＝顔だけ見える）。穴の後ろで「撮影」
 		do
 			local PX, PY = 1015, 985 -- サーバーの PHOTO と同じ
@@ -2331,6 +2340,16 @@ local function act(action: string, a, b)
 	Panels.refresh()
 	return res
 end
+-- 雪合戦：向いている方（だれもいないとき）をつけて投げる
+RV.snowAct = function()
+	local me = actors["p" .. myId]
+	task.spawn(function()
+		local res = R.Act:InvokeServer("snow", if me and me.flip then -1 else 1)
+		if res and res.err then
+			toast(res.err)
+		end
+	end)
+end
 -- 顔ハメパネル（街の広場）。join＝空いている穴へ、snap＝撮影（まわりのみんなに 3・2・1）
 RV.photoAct = function(op: string)
 	task.spawn(function()
@@ -3265,6 +3284,51 @@ do
 end
 
 R.Notice.OnClientEvent:Connect(function(kind, a, b, c)
+	if kind == "snow" and type(a) == "table" and scene == "town" then
+		-- 雪玉：投げた人の手もとから、山なりに飛んで、当たったら雪がはじける＋相手がぶるっとする
+		local th = actors["p" .. tostring(a.u)]
+		local function kk(ac, kind: string, dx: number, dy: number)
+			local l = math.max(1, math.sqrt(dx * dx + dy * dy))
+			ac.kick = { t = 0, dur = if kind == "lunge" then 0.24 else 0.3, dx = dx / l, dy = dy / l, kind = kind }
+		end
+		if th then
+			kk(th, "lunge", a.tx - a.fx, a.ty - a.fy)
+		end
+		local ball = Sprite.new("Misc/snowball")
+		ball.Size = UDim2.fromOffset(14, 14)
+		ball.AnchorPoint = Vector2.new(0.5, 0.5)
+		ball.ZIndex = 4000
+		ball.Parent = actorsLayer
+		local fx, fy, tx, ty = a.fx, a.fy - 40, a.tx, a.ty - 40
+		local dur = math.clamp(math.sqrt((tx - fx) ^ 2 + (ty - fy) ^ 2) / 420, 0.25, 0.6)
+		task.spawn(function()
+			local t0 = os.clock()
+			while os.clock() - t0 < dur and ball.Parent do
+				local p = (os.clock() - t0) / dur
+				ball.Position = UDim2.fromOffset(fx + (tx - fx) * p, fy + (ty - fy) * p - math.sin(p * math.pi) * 36)
+				ball.Rotation = p * 360
+				task.wait()
+			end
+			ball:Destroy()
+			Fx.sheet("xm_hit", tx, ty + 8, 56, 0.5, { g = true })
+			if a.hit then
+				local tg = actors["p" .. tostring(a.hit)]
+				if tg then
+					kk(tg, "snow", tx - fx, ty - fy)
+				end
+				Audio.sfx("pon")
+				if a.n then
+					local t = UI.text({ Text = "ヒット！ " .. a.n, TextSize = 10, TextColor3 = Color3.fromRGB(180, 220, 255), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(90, 14), Position = UDim2.fromOffset(a.fx, a.fy - 100), ZIndex = 4001, Parent = actorsLayer })
+					t.TextStrokeTransparency = 0
+					game:GetService("TweenService"):Create(t, TweenInfo.new(1.1), { Position = UDim2.fromOffset(a.fx, a.fy - 124), TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+					task.delay(1.2, function()
+						t:Destroy()
+					end)
+				end
+			end
+		end)
+		return
+	end
 	if kind == "snap" then
 		-- 撮影：3・2・1 のあと白く光って、少しのあいだ画面のボタンを消す（そのあいだにスクショ）
 		task.spawn(function()
@@ -4734,7 +4798,8 @@ RunService.RenderStepped:Connect(function(dt)
 						local m = Fx.kf(p, { { 0, 0 }, { 0.2, 5 }, { 1, 0 } }) + (if p < 0.6 then (math.floor(k.t * 40) % 2) * 1.5 else 0)
 						ox, oy = ox + math.floor(k.dx * m + 0.5), oy + math.floor(k.dy * m * 0.5 + 0.5)
 						local r = Fx.kf(p, { { 0, 0.45 }, { 0.5, 0.2 }, { 1, 0 } })
-						a.img.ImageColor3 = Color3.new(1, 1 - r, 1 - r)
+						-- 雪玉が当たったときは青白く、ふつうは赤く光る
+						a.img.ImageColor3 = if k.kind == "snow" then Color3.new(1 - r * 0.5, 1 - r * 0.2, 1) else Color3.new(1, 1 - r, 1 - r)
 					end
 					if p >= 1 then
 						a.kick = nil
