@@ -4175,6 +4175,11 @@ do
 		if scene ~= "town" or type(list) ~= "table" then
 			return
 		end
+		-- 自分が訓練場にいないときは見せない
+		local me = actors["p" .. myId]
+		if not me or me.x > 40 then
+			return
+		end
 		for _, e in list do
 			for j = 1, 6 do
 				if e[j] == false then

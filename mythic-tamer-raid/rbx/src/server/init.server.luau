@@ -544,8 +544,10 @@ R.TryFx.OnServerEvent:Connect(function(plr, list)
 		end
 		table.insert(out, r)
 	end
+	-- 訓練場（x≦40）にいる人にだけ見せる（街のほかの場所の画面に技の演出が出ないように）
 	for _, q in Players:GetPlayers() do
-		if q ~= plr and mode[q] == "town" then
+		local qp = townPos[q]
+		if q ~= plr and mode[q] == "town" and qp and qp.X <= 40 then
 			R.TryFx:FireClient(q, out)
 		end
 	end
