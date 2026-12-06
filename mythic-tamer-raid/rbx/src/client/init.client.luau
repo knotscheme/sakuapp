@@ -2267,6 +2267,44 @@ Panels.init({
 			end
 		end)
 	end,
+	-- ストーリーのオート（協力）：ルームに残って、全員が同じステージをたのんだらみんなで出撃。そろわなければ20秒でひとりで出撃
+	autoStoryTeam = function(ch: number, st: number)
+		R.ReturnTown:FireServer("room")
+		task.spawn(function()
+			for _ = 1, 50 do
+				if scene == "town" then
+					break
+				end
+				task.wait(0.1)
+			end
+			task.wait(0.3)
+			local r = R.Room:InvokeServer("autoNext", ch, st)
+			if r and r.ok then
+				toast("仲間を待っています（そろったらみんなで出撃）")
+				for _ = 1, 200 do
+					if scene ~= "town" then
+						return
+					end
+					task.wait(0.1)
+				end
+				if scene ~= "town" then
+					return
+				end
+				toast("そろわなかったので、ひとりで出撃します")
+			end
+			R.Room:InvokeServer("leave")
+			local r2 = R.Room:InvokeServer("story", ch, st, 1)
+			if not (r2 and r2.ok) then
+				toast((r2 and r2.err) or "出撃できませんでした")
+				return
+			end
+			R.Room:InvokeServer("ready", true)
+			local r3 = R.Room:InvokeServer("start")
+			if r3 and r3.err then
+				toast(r3.err)
+			end
+		end)
+	end,
 	returnTown = function(stay)
 		R.ReturnTown:FireServer(if stay == "story" then nil else stay)
 		if stay == "story" then

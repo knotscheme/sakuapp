@@ -32,11 +32,45 @@ function Rooms.leave(plr: Player)
 		table.remove(r.members, i)
 	end
 	r.ready[plr] = nil
+	if r.anext then
+		r.anext[plr] = nil
+	end
 	if #r.members == 0 then
 		Rooms.rooms[r.id] = nil
 	elseif r.host == plr then
 		r.host = r.members[1]
 	end
+	Rooms.onChange()
+	if #r.members > 0 then
+		Rooms.tryAutoNext(r)
+	end
+end
+
+-- ストーリーのオート（協力）：ルームの全員が同じステージへの出撃をたのんだら、そのステージでそのまま出撃する
+function Rooms.tryAutoNext(r)
+	if Rooms.rooms[r.id] ~= r or r.state ~= "wait" or not r.anext or not r.story then
+		return
+	end
+	local key
+	for _, p in r.members do
+		local k = r.anext[p]
+		if not k or (key and k ~= key) then
+			return
+		end
+		key = k
+	end
+	local ch, st = string.match(key or "", "^(%d+)%-(%d+)$")
+	ch, st = tonumber(ch), tonumber(st)
+	if not ch or not st or not Story.CH[ch] or not Story.CH[ch].st[st] then
+		return
+	end
+	r.anext = nil
+	r.story = { ch = ch, st = st }
+	r.sk = key
+	r.d = Story.CH[ch].d
+	r.ready = {}
+	r.state = "battle"
+	Rooms.onStart(r)
 	Rooms.onChange()
 end
 
@@ -179,6 +213,25 @@ function OPS.match(plr, kind, a, b)
 	return OPS.story(plr, a, b, 6)
 end
 
+-- ストーリーのオート（協力）：クリアのあと、ルームに残ったまま次（またはもう一度）のステージをたのむ
+function OPS.autoNext(plr, ch, st)
+	local r = Rooms.of[plr]
+	if not r or not r.story then
+		return { err = "ルームにいません" }
+	end
+	if typeof(ch) ~= "number" or typeof(st) ~= "number" or not Story.CH[ch] or not Story.CH[ch].st[st] then
+		return { err = "設定が変です" }
+	end
+	local why = Rooms.canStory(plr, ch, st)
+	if why then
+		return { err = why }
+	end
+	r.anext = r.anext or {}
+	r.anext[plr] = Story.key(ch, st)
+	Rooms.tryAutoNext(r)
+	return { ok = true }
+end
+
 function OPS.leave(plr)
 	Rooms.leave(plr)
 	return { ok = true }
@@ -227,6 +280,7 @@ function Rooms.battleEnded(r)
 	r.state = "wait"
 	r.ready = {}
 	Rooms.onChange()
+	Rooms.tryAutoNext(r)
 end
 
 function Rooms.op(plr: Player, op: string, ...)
