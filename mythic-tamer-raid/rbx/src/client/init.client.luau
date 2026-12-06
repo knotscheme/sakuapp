@@ -1438,8 +1438,54 @@ local partyRow = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(
 local buffRow = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Size = UDim2.fromOffset(300, 44), Position = UDim2.new(0, 8, 1, -126), Parent = battleHud })
 UI.hlist(buffRow, 6)
 local buffChips = {}
-local function refreshBuffs(bf)
+-- ストーリーのバフのカード（ステージのあいだずっと）：効果の上に小さく「アイコン・名前・合計」
+buffChips.sr = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Size = UDim2.fromOffset(300, 34), Position = UDim2.new(0, 8, 1, -126), Parent = battleHud })
+UI.hlist(buffChips.sr, 4)
+buffChips.sk = ""
+local function refreshBuffs(bf, sc)
 	bf = bf or {}
+	-- sc：もらったカードの id（同じカードはまとめて合計を出す。回復・ゲージはその場だけなので出さない）
+	local cnt, ord = {}, {}
+	for _, id in sc or {} do
+		local cd = Story.CARDI[id]
+		if cd and cd.k ~= "heal" and cd.k ~= "gauge" then
+			if not cnt[id] then
+				table.insert(ord, id)
+			end
+			cnt[id] = (cnt[id] or 0) + 1
+		end
+	end
+	local sk = ""
+	for _, id in ord do
+		sk ..= id .. cnt[id] .. ","
+	end
+	if sk ~= buffChips.sk then
+		buffChips.sk = sk
+		for _, c in buffChips.sr:GetChildren() do
+			if c:IsA("Frame") then
+				c:Destroy()
+			end
+		end
+		for i, id in ord do
+			local cd = Story.CARDI[id]
+			local v = cd.v * cnt[id]
+			if cd.k == "dr" then
+				v = math.min(0.6, v)
+			end
+			local f = UI.frame({ BackgroundColor3 = Color3.fromRGB(20, 16, 40), BackgroundTransparency = 0.15, Size = UDim2.fromOffset(94, 32), LayoutOrder = i, Parent = buffChips.sr })
+			UI.corner(f, 7)
+			UI.stroke(f, cd.c, 1.5, 0.1)
+			local img = Sprite.new(cd.i)
+			img.Size = UDim2.fromOffset(24, 24)
+			img.Position = UDim2.fromOffset(4, 4)
+			img.Parent = f
+			UI.text({ Text = cd.n, TextSize = 9, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.fromOffset(62, 12), Position = UDim2.fromOffset(30, 3), Parent = f })
+			UI.text({ Text = (if cd.k == "dr" then "-" else "+") .. math.floor(v * 100 + 0.5) .. "%", TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(62, 14), Position = UDim2.fromOffset(30, 15), Parent = f })
+			UI.pop(f)
+		end
+	end
+	-- 時間のある効果が出ているときは、その上にずらす
+	buffChips.sr.Position = UDim2.new(0, 8, 1, if #bf > 0 then -174 else -126)
 	for i, x in bf do
 		local c = buffChips[i]
 		if not c or c.ic ~= x[2] then
@@ -3764,7 +3810,7 @@ R.State.OnClientEvent:Connect(function(st)
 			refreshParty(me)
 			refreshItems(me)
 			refreshDrops(me.dr)
-			refreshBuffs(me.bf)
+			refreshBuffs(me.bf, me.sc)
 		end
 		applyFx(st.fx or {})
 	end

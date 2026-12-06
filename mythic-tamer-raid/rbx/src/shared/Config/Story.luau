@@ -13,7 +13,7 @@ S.CONT_T = 15 -- コンティニューを待つ秒数
 S.PICK_T = 12 -- 画面クリアのバフのカードをえらぶ秒数（時間切れはランダム）
 
 -- 画面クリアでくばるバフのカード（3枚からえらぶ。ステージのあいだ続き、同じカードはかさなる）
--- k：atk＝攻撃、spd＝攻撃の速さ、crit＝クリティカル率、dr＝受けるダメージ減、hp＝最大HP、heal＝HP全回復、gauge＝必殺ゲージ
+-- k：atk＝攻撃、spd＝攻撃の速さ、crit＝クリティカル率、dr＝受けるダメージ減、hp＝最大HP、heal＝HP全回復、gauge＝魔導書ゲージ
 S.CARDS = {
 	{ id = "atk", n = "攻撃アップ", d = "仲間の攻撃 +20%", k = "atk", v = 0.2, i = "Icon/sword", c = Color3.fromRGB(235, 95, 80) },
 	{ id = "spd", n = "はやわざ", d = "攻撃の速さ +15%", k = "spd", v = 0.15, i = "Icon/paw", c = Color3.fromRGB(240, 170, 60) },
@@ -21,7 +21,7 @@ S.CARDS = {
 	{ id = "dr", n = "鉄の守り", d = "受けるダメージ -15%", k = "dr", v = 0.15, i = "Icon/shield", c = Color3.fromRGB(110, 150, 230) },
 	{ id = "hp", n = "たくましさ", d = "最大HP +20%", k = "hp", v = 0.2, i = "Icon/crown", c = Color3.fromRGB(110, 200, 110) },
 	{ id = "heal", n = "いやしの泉", d = "HPを全回復", k = "heal", v = 1, i = "Icon/fountain", c = Color3.fromRGB(90, 200, 210) },
-	{ id = "gauge", n = "ひらめき", d = "必殺ゲージ +50", k = "gauge", v = 50, i = "Icon/book", c = Color3.fromRGB(180, 120, 230) },
+	{ id = "gauge", n = "ひらめき", d = "魔導書ゲージ +50", k = "gauge", v = 50, i = "Icon/book", c = Color3.fromRGB(180, 120, 230) },
 }
 S.CARDI = {}
 for _, c in S.CARDS do
