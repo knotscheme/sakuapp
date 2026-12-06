@@ -2828,8 +2828,16 @@ R.Profile.OnClientEvent:Connect(function(d, serverTime, cs)
 			if scene ~= "town" then
 				return
 			end
-			toast("放置中のため入り直しました。WAVE " .. tostring(rs.w or 1) .. " から再開します")
-			local r1 = R.Room:InvokeServer("create", rs.d, rs.diff, 1, 1)
+			local sc, ss = string.match(tostring(rs.s or ""), "^(%d+)%-(%d+)$")
+			local r1
+			if sc then
+				-- ストーリー：同じステージに出撃（ダンジョンにならないように）
+				toast("放置中のため入り直しました。ストーリー " .. rs.s .. " を再開します")
+				r1 = R.Room:InvokeServer("story", tonumber(sc), tonumber(ss), 1)
+			elseif rs.d then
+				toast("放置中のため入り直しました。WAVE " .. tostring(rs.w or 1) .. " から再開します")
+				r1 = R.Room:InvokeServer("create", rs.d, rs.diff, 1, 1)
+			end
 			if r1 and r1.ok then
 				R.Room:InvokeServer("ready", true)
 				R.Room:InvokeServer("start")

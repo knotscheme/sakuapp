@@ -428,7 +428,14 @@ R.Afk.OnServerEvent:Connect(function(plr)
 	end
 	local b = Battle.of[plr]
 	if b then
-		d.resume = { d = b.di, diff = b.diff, w = b.wave, t = os.time() }
+		-- ストーリーは同じステージをはじめから、レイドは再開しない（街へ）、ダンジョンは同じWAVEから
+		if b.story then
+			d.resume = { s = Story.key(b.story.ch, b.story.st), t = os.time() }
+		elseif b.raid then
+			d.resume = nil
+		else
+			d.resume = { d = b.di, diff = b.diff, w = b.wave, t = os.time() }
+		end
 		b:payout(plr)
 		b:leave(plr)
 		toTown(plr)
