@@ -3529,6 +3529,38 @@ function P.result(res)
 				ctx.close()
 				ctx.returnTown("story")
 			end)
+			-- オート：ひとりのときは、数秒後にくり返す／次のステージへ（「とめる」で止まる）
+			local A = ctx.prof() and ctx.prof().auto
+			if type(A) == "table" and A.on and A.af ~= "stop" and not res.coop then
+				local st = res.sst
+				if A.af == "next" and res.clear and Story.CH[res.sch] and Story.CH[res.sch].st[res.sst + 1] then
+					st = res.sst + 1
+				end
+				local key = Story.key(res.sch, st)
+				local lbl = UI.text({ Text = "", TextSize = 12, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(300, 22), Position = UDim2.new(0.5, 50, 1, -48), Parent = body })
+				local stopped = false
+				local stopBtn
+				stopBtn = UI.button({ Text = "とめる", TextSize = 12, Size = UDim2.fromOffset(80, 22), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0.5, 58, 1, -48), BackgroundColor3 = UI.C.red, Parent = body }, function()
+					stopped = true
+					lbl.Text = "オートの出撃をとめました"
+					stopBtn.Visible = false
+				end)
+				task.spawn(function()
+					for t = 6, 1, -1 do
+						if stopped or not lbl.Parent then
+							return
+						end
+						lbl.Text = "オート：" .. t .. " 秒後に " .. key .. " へ出撃"
+						task.wait(1)
+					end
+					if stopped or not lbl.Parent then
+						return
+					end
+					SS.st = st
+					ctx.close()
+					ctx.autoStory(res.sch, st)
+				end)
+			end
 		end
 	end)
 end

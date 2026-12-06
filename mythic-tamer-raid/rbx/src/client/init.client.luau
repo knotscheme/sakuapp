@@ -36,7 +36,7 @@ UI.onClick = function()
 end
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local R = {}
-for _, n in { "Profile", "State", "Result", "Rooms", "Notice", "Move", "Focus", "Spell", "Item", "Switch", "ReturnTown", "Act", "Room", "Vote", "Dash", "Rank", "Afk", "Err", "TryFx", "Admin", "Rain", "Cont", "Pick" } do
+for _, n in { "Profile", "State", "Result", "Rooms", "Notice", "Move", "Focus", "Spell", "Item", "Switch", "ReturnTown", "Act", "Room", "Vote", "Dash", "Rank", "Afk", "Err", "TryFx", "Admin", "Rain", "Cont", "Pick", "Auto" } do
 	R[n] = Remotes:WaitForChild(n)
 end
 -- エラーはサーバーへ（同じものは1回だけ）
@@ -566,6 +566,19 @@ local function setTag(a)
 	vl.SortOrder = Enum.SortOrder.LayoutOrder
 	vl.Padding = UDim.new(0, 1)
 	vl.Parent = box
+	-- オートプレイ中：いちばん上にぐるぐる（回る）
+	if o.au then
+		local sw = Sprite.new("Icon/swirl")
+		sw.Size = UDim2.fromOffset(18, 18)
+		sw.LayoutOrder = -1
+		sw.ZIndex = 5
+		sw.Parent = box
+		task.spawn(function()
+			while sw.Parent do
+				sw.Rotation = (sw.Rotation + task.wait() * 240) % 360
+			end
+		end)
+	end
 	-- 称号（ストーリーの実績）：名前の上に金色の小さな字
 	if o.ti then
 		UI.text({ Text = "《" .. o.ti .. "》", TextSize = 8, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 10), LayoutOrder = 0, ZIndex = 5, Parent = box })
@@ -1704,6 +1717,97 @@ do
 	end
 end
 
+-- オート：右下の小さなボタン。タップで設定（オンオフ・移動・カード・魔導書・エサ・クリアのあと）
+do
+	local DEF = { on = false, mv = true, cd = true, sp = true, hl = true, bt = false, af = "stop" }
+	local function cur()
+		local A = table.clone(DEF)
+		local p = profile and profile.auto
+		if type(p) == "table" then
+			for k, v in p do
+				A[k] = v
+			end
+		end
+		return A
+	end
+	local function send(A)
+		if profile then
+			profile.auto = A
+		end
+		R.Auto:FireServer(A)
+	end
+	local autoBtn = UI.button({ Name = "AutoBtn", Text = "", Size = UDim2.fromOffset(86, 30), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -92, 1, -80), BackgroundColor3 = UI.C.panel, Parent = battleHud })
+	local aIc = Sprite.new("Icon/swirl")
+	aIc.AnchorPoint = Vector2.new(0.5, 0.5)
+	aIc.Size = UDim2.fromOffset(20, 20)
+	aIc.Position = UDim2.fromOffset(16, 15)
+	aIc.Parent = autoBtn
+	local aTx = UI.text({ Text = "AUTO", TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(56, 30), Position = UDim2.fromOffset(30, 0), Parent = autoBtn })
+	local box = UI.frame({ BackgroundColor3 = Color3.fromRGB(16, 12, 34), BackgroundTransparency = 0.05, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(280, 286), Position = UDim2.new(1, -92, 1, -116), Visible = false, Active = true, ZIndex = 45, Parent = battleHud })
+	UI.corner(box, 10)
+	UI.stroke(box, UI.C.gold, 2, 0.2)
+	local function draw()
+		for _, c in box:GetChildren() do
+			if c:IsA("GuiObject") then
+				c:Destroy()
+			end
+		end
+		local A = cur()
+		UI.text({ Text = "オートの設定", TextSize = 15, TextColor3 = UI.C.gold, Size = UDim2.new(1, -40, 0, 26), Position = UDim2.fromOffset(12, 6), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 46, Parent = box })
+		UI.button({ Text = "×", TextSize = 16, Size = UDim2.fromOffset(26, 26), Position = UDim2.new(1, -32, 0, 6), BackgroundColor3 = UI.C.red, ZIndex = 46, Parent = box }, function()
+			box.Visible = false
+		end)
+		local y = 38
+		local function row(key: string, label: string, big: boolean?)
+			local on = A[key] == true
+			UI.text({ Text = label, TextSize = if big then 14 else 12, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(180, 26), Position = UDim2.fromOffset(12, y), ZIndex = 46, Parent = box })
+			UI.button({ Text = if on then "ON" else "OFF", TextSize = 12, Size = UDim2.fromOffset(62, 24), Position = UDim2.new(1, -74, 0, y + 1), BackgroundColor3 = if on then UI.C.green else Color3.fromRGB(70, 66, 90), ZIndex = 46, Parent = box }, function()
+				A[key] = not on
+				send(A)
+				draw()
+			end)
+			y += if big then 34 else 28
+		end
+		row("on", "オートプレイ", true)
+		row("mv", "敵に近づいて戦う")
+		row("cd", "バフのカードをえらぶ")
+		row("sp", "魔導書を使う")
+		row("hl", "回復のエサ（HP40%以下）")
+		row("bt", "攻撃のエサを使う")
+		UI.text({ Text = "ストーリーのクリア後（ひとりのとき）", TextSize = 11, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(250, 16), Position = UDim2.fromOffset(12, y + 2), ZIndex = 46, Parent = box })
+		y += 20
+		local AF = { { "stop", "とめる" }, { "repeat", "くり返す" }, { "next", "次へ進む" } }
+		for i, o in AF do
+			local on = A.af == o[1]
+			UI.button({ Text = o[2], TextSize = 12, Size = UDim2.fromOffset(80, 26), Position = UDim2.fromOffset(12 + (i - 1) * 86, y), BackgroundColor3 = if on then UI.C.gold else Color3.fromRGB(70, 66, 90), TextColor3 = if on then Color3.fromRGB(40, 28, 10) else UI.C.text, ZIndex = 46, Parent = box }, function()
+				A.af = o[1]
+				send(A)
+				draw()
+			end)
+		end
+	end
+	autoBtn.Activated:Connect(function()
+		UI.click()
+		box.Visible = not box.Visible
+		if box.Visible then
+			draw()
+		end
+	end)
+	-- ボタンの見た目：オンのときは緑で、ぐるぐるが回る
+	task.spawn(function()
+		while true do
+			local dt = task.wait()
+			local on = profile ~= nil and type(profile.auto) == "table" and profile.auto.on == true
+			autoBtn.BackgroundColor3 = if on then Color3.fromRGB(46, 150, 90) else UI.C.panel
+			aTx.Text = if on then "AUTO" else "AUTO"
+			aTx.TextColor3 = if on then Color3.new(1, 1, 1) else UI.C.lav
+			if on then
+				aIc.Rotation = (aIc.Rotation + dt * 240) % 360
+			end
+		end
+	end)
+end
+
 --------------------------------------------------------------------------------
 -- 窓（画面からはみ出さない大きさにする）
 local modal: Frame? = nil
@@ -1910,6 +2014,29 @@ Panels.init({
 		return if ok then res else { err = "読みこめませんでした" }
 	end,
 	banner = showBanner,
+	-- オート：ストーリーのリザルトから、街へもどってすぐ次の出撃（ひとりのルームを作って出撃）
+	autoStory = function(ch: number, st: number)
+		R.ReturnTown:FireServer(nil)
+		task.spawn(function()
+			for _ = 1, 50 do
+				if scene == "town" then
+					break
+				end
+				task.wait(0.1)
+			end
+			task.wait(0.4)
+			local r = R.Room:InvokeServer("story", ch, st, 1)
+			if not (r and r.ok) then
+				toast((r and r.err) or "出撃できませんでした")
+				return
+			end
+			R.Room:InvokeServer("ready", true)
+			local r2 = R.Room:InvokeServer("start")
+			if r2 and r2.err then
+				toast(r2.err)
+			end
+		end)
+	end,
 	returnTown = function(stay)
 		R.ReturnTown:FireServer(if stay == "story" then nil else stay)
 		if stay == "story" then
@@ -2790,7 +2917,9 @@ R.Result.OnClientEvent:Connect(function(res)
 			end
 			local ch, si = string.match(res.story, "^(%d+)%-(%d+)$")
 			local sd = Story.CH[tonumber(ch) or 1] and Story.CH[tonumber(ch) or 1].st[tonumber(si) or 1]
-			if res.clear and sd and sd.after then
+			local A = profile and profile.auto
+			local autoGo = type(A) == "table" and A.on and A.af ~= "stop" and not res.coop
+			if res.clear and sd and sd.after and not autoGo then
 				Panels.talk(sd.after, after)
 			else
 				after()
@@ -3581,8 +3710,8 @@ end
 
 local function syncActor(key: string, kind: string, x: number, y: number, opts)
 	local a = actors[key]
-	if a and kind == "player" and (a.opts.c ~= opts.c or a.opts.bw ~= opts.bw or a.opts.name ~= opts.name or a.opts.ti ~= opts.ti) then
-		a.opts.c, a.opts.bw, a.opts.name, a.opts.ti = opts.c, opts.bw, opts.name, opts.ti
+	if a and kind == "player" and (a.opts.c ~= opts.c or a.opts.bw ~= opts.bw or a.opts.name ~= opts.name or a.opts.ti ~= opts.ti or a.opts.au ~= opts.au) then
+		a.opts.c, a.opts.bw, a.opts.name, a.opts.ti, a.opts.au = opts.c, opts.bw, opts.name, opts.ti, opts.au
 		setTag(a)
 	end
 	if a and kind == "player" and a.opts.av ~= opts.av then
@@ -3698,7 +3827,7 @@ R.State.OnClientEvent:Connect(function(st)
 		end
 		battleN = #st.pl
 		for _, p in st.pl do
-			syncActor("p" .. p.u, "player", p.x, p.y, { name = p.n, av = p.av, hp = p.hp, mh = p.mh, barCol = UI.C.green, down = p.dn, c = p.c, bw = p.bw, ti = p.ti })
+			syncActor("p" .. p.u, "player", p.x, p.y, { name = p.n, av = p.av, hp = p.hp, mh = p.mh, barCol = UI.C.green, down = p.dn, c = p.c, bw = p.bw, ti = p.ti, au = p.au })
 			if p.u == myId then
 				hpLabel.Text = (if profile then "Lv " .. profile.lv .. "   " else "") .. "HP " .. Panels.fmt(math.max(0, p.hp)) .. " / " .. Panels.fmt(p.mh)
 				hpFill.Size = UDim2.fromScale(math.clamp(p.hp / math.max(1, p.mh), 0, 1), 1)

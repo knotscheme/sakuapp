@@ -755,15 +755,89 @@ function Battle:switchLead(plr: Player, i: number)
 	self:fx("txt", n.x, n.y - 60, Monsters[n.k].n .. " 交代！")
 end
 
-function Battle:move(plr: Player, x: number, y: number)
+function Battle:move(plr: Player, x: number, y: number, auto: boolean?)
 	local a = self.allies[plr]
 	if a and not self.over then
+		if not auto then
+			a.manT = self.elapsed -- 自分で動かしたら、少しのあいだオートの移動はお休み
+		end
 		if self.raid then
 			a.tx, a.ty = clampRaid(x, y + 20)
 		elseif self.story then
 			a.tx, a.ty = math.clamp(x, self.bx0 + 24, self.bx1 - 24), math.clamp(y + 20, Story.Y0, Story.Y1)
 		else
 			a.tx, a.ty = clampPos(x, y + 20)
+		end
+	end
+end
+
+-- オート（prof.auto）：on のあいだ、えらんだことをサーバーが代わりにする
+-- mv＝敵に近づいて戦う、cd＝バフのカードをえらぶ、sp＝魔導書、hl＝回復のエサ（HP40%以下）、bt＝攻撃のエサ
+local CARD_PRI = { atk = 1, crit = 2, spd = 3, hp = 4, dr = 5, gauge = 6, heal = 7 }
+function Battle:autoStep(dt: number)
+	for _, a in self.order do
+		local A = a.prof.auto
+		if type(A) ~= "table" or not A.on or a.hp <= 0 then
+			continue
+		end
+		a.autoT = (a.autoT or 0) - dt
+		if a.autoT > 0 then
+			continue
+		end
+		a.autoT = 0.4
+		local plr = a.plr
+		-- カード：1秒ほど見せてから。HPが半分より少なければ回復、それ以外は攻撃のカードから
+		if self.pick and a.popt and not a.ppk and A.cd ~= false and self.pick.t < Story.PICK_T - 1.2 then
+			local bi, bp = 1, 99
+			for i, id in a.popt do
+				local p = CARD_PRI[id] or 9
+				if id == "heal" and a.hp < a.mhp * 0.5 then
+					p = 0
+				end
+				if p < bp then
+					bi, bp = i, p
+				end
+			end
+			self:storyPick(plr, bi)
+		end
+		local fight = #self.en > 0
+		if A.sp ~= false and fight and a.gauge >= 100 then
+			self:spell(plr)
+		end
+		if A.hl ~= false and a.itemCD <= 0 and a.hp < a.mhp * 0.4 then
+			for _, k in { "normal", "super" } do
+				if (a.prof.baits[k] or 0) > 0 and self:item(plr, k) then
+					a.baitsChanged = true
+					break
+				end
+			end
+		end
+		if A.bt and a.itemCD <= 0 and fight then
+			local mine, buffed = nil, false
+			for _, m in self.mons do
+				if m.owner == a then
+					mine = mine or m
+					buffed = buffed or m.buffT > 0
+				end
+			end
+			if mine and not buffed then
+				for _, k in { Monsters[mine.k].el, "good" } do
+					if k and (a.prof.baits[k] or 0) > 0 and self:item(plr, k) then
+						a.baitsChanged = true
+						break
+					end
+				end
+			end
+		end
+		-- 移動：いちばん近い敵の少し手前へ（レイドは動かない。自分で動かした直後もお休み）
+		if A.mv ~= false and not self.raid and self.elapsed - (a.manT or -9) > 2 then
+			local e = self:nearest(a.x, a.y, 3000)
+			if e then
+				local side = if a.x < e.x then -1 else 1
+				self:move(plr, e.x + side * 130, e.y - 20, true)
+			elseif self.story and not self.pick then
+				self:move(plr, (self.bx0 + self.bx1) / 2 - 120, (Story.Y0 + Story.Y1) / 2 - 20, true)
+			end
 		end
 	end
 end
@@ -900,6 +974,7 @@ function Battle:stepOne(dt: number)
 	end
 	self.elapsed += dt
 	self.t += dt
+	self:autoStep(dt)
 	if self.shieldT > 0 then
 		self.shieldT -= dt
 	end
@@ -1849,7 +1924,7 @@ end
 function Battle:snapshot()
 	local pl, mo, en = {}, {}, {}
 	for _, a in self.order do
-		table.insert(pl, { u = a.plr.UserId, n = a.name, x = math.floor(a.x), y = math.floor(a.y), hp = math.floor(a.hp), mh = math.floor(a.mhp), dn = a.hp <= 0 or nil, av = a.av, c = a.cls, bw = bestWave(a.prof), ti = Story.title(a.prof.title) })
+		table.insert(pl, { u = a.plr.UserId, n = a.name, x = math.floor(a.x), y = math.floor(a.y), hp = math.floor(a.hp), mh = math.floor(a.mhp), dn = a.hp <= 0 or nil, av = a.av, c = a.cls, bw = bestWave(a.prof), ti = Story.title(a.prof.title), au = if type(a.prof.auto) == "table" and a.prof.auto.on then true else nil })
 	end
 	for _, m in self.mons do
 		table.insert(mo, { id = m.id, k = m.k, o = m.owner.plr.UserId, x = math.floor(m.x), y = math.floor(m.y), f = m.f, s = m.shiny, bf = m.buffT > 0 or nil })

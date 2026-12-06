@@ -53,6 +53,7 @@ local R = {
 	Room = fn("Room"), -- ルーム（作る・入る・準備・出撃・抜ける）
 	Rank = fn("Rank"), -- ランキングを見る
 	Cont = fn("Cont"), -- ストーリー：コンティニュー（ダイヤ）
+	Auto = ev("Auto"), -- オートの設定（いつでも変えられる）
 	Pick = fn("Pick"), -- ストーリー：画面クリアのバフのカードをえらぶ
 }
 folder.Parent = ReplicatedStorage
@@ -132,6 +133,21 @@ R.Cont.OnServerInvoke = function(plr)
 	end
 	return res
 end
+
+-- オートの設定：on・mv・cd・sp・hl・bt（true/false）と af（クリアのあと："stop"・"repeat"・"next"）
+R.Auto.OnServerEvent:Connect(function(plr, t)
+	local d = PD.profiles[plr]
+	if not d or type(t) ~= "table" then
+		return
+	end
+	local A = {}
+	for _, k in { "on", "mv", "cd", "sp", "hl", "bt" } do
+		A[k] = t[k] == true
+	end
+	A.af = if t.af == "repeat" or t.af == "next" then t.af else "stop"
+	d.auto = A
+	push(plr)
+end)
 
 R.Pick.OnServerInvoke = function(plr, i)
 	local b = Battle.of[plr]
