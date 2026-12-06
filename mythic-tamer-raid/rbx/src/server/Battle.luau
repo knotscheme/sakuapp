@@ -1365,6 +1365,10 @@ function Battle:stepOne(dt: number)
 			e.y += (tg.y - e.y) * k
 			e.f = if tg.x < e.x then -1 else 1
 		else
+			-- 攻撃中も相手の方を向く（背中を向けたまま殴らない）
+			if math.abs(tg.x - e.x) > 2 then
+				e.f = if tg.x < e.x then -1 else 1
+			end
 			e.cd -= dt
 			if e.cd <= 0 then
 				e.cd = if e.boss then 2.2 else 1.5 + rng:NextNumber() * 0.6
@@ -1718,6 +1722,9 @@ function Battle:storyScreen()
 		local id = if rng:NextNumber() < 0.85 then d.mi[rng:NextInteger(1, 4)] else d.mi[5]
 		local shiny = rng:NextNumber() < 0.05
 		table.insert(self.queue, { id = id, shiny = shiny or nil, hp = hp * (if shiny then 1.4 else 1), side = if sc.both and i % 2 == 0 then -1 else 1 })
+	end
+	if sc.both then
+		self:fx("txt", x0 + Story.SW / 2, Story.Y0 + 20, "はさみうち！ 左からも敵が来る！")
 	end
 	-- 中ボス：雑魚の途中で出る
 	for j, eid in sc.el or {} do

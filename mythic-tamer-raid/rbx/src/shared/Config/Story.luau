@@ -987,6 +987,16 @@ function S.open(s, ch: number, st: number): boolean
 	return (s.st[S.key(ch, st - 1)] or 0) > 0
 end
 
+-- そのステージの次（章の最後なら次の章の1）。最後のステージなら nil
+function S.after(ch: number, st: number): (number?, number?)
+	if S.CH[ch] and S.CH[ch].st[st + 1] then
+		return ch, st + 1
+	elseif S.CH[ch + 1] and S.CH[ch + 1].st[1] then
+		return ch + 1, 1
+	end
+	return nil, nil
+end
+
 -- 次に遊ぶステージ（開いていて、まだクリアしていない最初）。全部クリア済みなら nil
 function S.next(s): (number?, number?)
 	for ch, C in S.CH do

@@ -3455,7 +3455,7 @@ local function applyFx(list)
 			local crit = b == 1
 			local ea = enemyAt(x, y)
 			local h = if ea then ea.dh else 40
-			Fx.dmg(x + math.random(-5, 5), y - h * 0.75, a, if big then "big" elseif crit then "crit" else "n", c ~= nil)
+			Fx.dmg(x + math.random(-5, 5), y - h * 0.75, a, if big then "big" elseif crit then "crit" else "n", c ~= nil and c ~= false)
 			Fx.parts(x, y - h * 0.35, c or nil, if big or crit then 8 else 3, if big or crit then 60 else 30)
 			if crit and not big then
 				shake(2, 0.12)
@@ -3823,6 +3823,10 @@ local function applyFx(list)
 		elseif kind == "eatk" then
 			local ea = actors["e" .. tostring(a)]
 			if ea then
+				if math.abs(x - ea.x) > 2 then
+					setFlip(ea, x < ea.x) -- 攻撃する相手の方を向く（flip＝左向き）
+					ea.faceHold = os.clock() + 0.5
+				end
 				kick(ea, "lunge", x - ea.x, y - ea.y)
 			end
 			-- クリスマスの敵：ボスは吹雪の大技、ザコは雪玉

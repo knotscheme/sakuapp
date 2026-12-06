@@ -3682,7 +3682,8 @@ function P.result(res)
 		local tiles = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -16, 0, 48), Position = UDim2.fromOffset(8, 20), Parent = rc })
 		UI.hlist(tiles, 6)
 		local tn = 0
-		local function tile(ic: string?, top: string, sub: string, col: Color3?)
+		-- 札は1枚ずつ「ポン」と出して、数はカウントアップ（もらった感を出す）
+		local function tile(ic: string?, top: string, sub: string, col: Color3?, num: number?, pre: string?)
 			tn += 1
 			local f = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.35, Size = UDim2.fromOffset(if res.raid then 70 else 86, 46), LayoutOrder = tn, Parent = tiles })
 			UI.corner(f, 8)
@@ -3692,12 +3693,32 @@ function P.result(res)
 				artSprite(ic, 28)(w)
 				x = 36
 			end
-			UI.text({ Text = top, TextSize = 16, TextColor3 = col or UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, TextScaled = false, Size = UDim2.new(1, -x - 4, 0, 22), Position = UDim2.fromOffset(x, 4), Parent = f })
+			local tl = UI.text({ Text = if num then (pre or "") .. "0" else top, TextSize = 16, TextColor3 = col or UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, TextScaled = false, Size = UDim2.new(1, -x - 4, 0, 22), Position = UDim2.fromOffset(x, 4), Parent = f })
 			UI.text({ Text = sub, TextSize = 10, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -x - 4, 0, 14), Position = UDim2.fromOffset(x, 26), Parent = f })
+			local sc = Instance.new("UIScale")
+			sc.Scale = 0
+			sc.Parent = f
+			local d0 = 0.3 + (tn - 1) * 0.16
+			task.delay(d0, function()
+				if not f.Parent then
+					return
+				end
+				TweenService:Create(sc, TweenInfo.new(0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+				Audio.sfx("coin", 0, 0.35)
+				if num and num > 0 then
+					local t0 = os.clock()
+					while f.Parent and os.clock() - t0 < 0.7 do
+						local r = (os.clock() - t0) / 0.7
+						tl.Text = (pre or "") .. fmt(math.floor(num * (1 - (1 - r) ^ 3)))
+						task.wait()
+					end
+				end
+				tl.Text = top
+			end)
 		end
-		tile("Icon/coin", fmt(res.coins), "コイン")
+		tile("Icon/coin", fmt(res.coins), "コイン", nil, res.coins)
 		if (res.gems or 0) > 0 then
-			tile("Icon/gem", fmt(res.gems), "ダイヤ", Color3.fromRGB(140, 220, 255))
+			tile("Icon/gem", fmt(res.gems), "ダイヤ", Color3.fromRGB(140, 220, 255), res.gems)
 		end
 		if (res.tix or 0) > 0 then
 			tile("Icon/ticket_xmas", "×" .. res.tix, "ガチャチケット")
@@ -3723,7 +3744,7 @@ function P.result(res)
 				tile("Misc/egg_" .. res.first.egg, "×1", "初回クリア！", UI.C.green)
 			end
 		end
-		tile(nil, fmt(res.exp), "EXP", Color3.fromRGB(150, 230, 255))
+		tile(nil, fmt(res.exp), "EXP", Color3.fromRGB(150, 230, 255), res.exp)
 		if (res.lvup or 0) > 0 then
 			tile("Icon/crown", "Lv." .. res.lv, "レベルアップ！", UI.C.green)
 		end
@@ -3774,18 +3795,47 @@ function P.result(res)
 		UI.grad(eg, UI.C.det, UI.C.det2)
 		UI.corner(eg, 10)
 		UI.stroke(eg, if #res.eggs > 0 then UI.C.gold else UI.C.edge, if #res.eggs > 0 then 2 else 1, if #res.eggs > 0 then 0 else 0.6)
-		T(eg, "手に入れたたまご", 14, UI.C.gold, { Position = UDim2.fromOffset(4, 8) })
+		T(eg, "手に入れたたまご" .. (if #res.eggs > 0 then "　" .. #res.eggs .. "個" else ""), 14, UI.C.gold, { Position = UDim2.fromOffset(4, 8) })
 		local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 64), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 0, 0.45, 0), Parent = eg })
 		UI.hlist(row, 6, true)
+		-- 同じランクはまとめて「×数」。全部のランクを出す（多いときは小さく）。報酬の札のあとに1つずつ跳ねて出る
 		local names = {}
-		for k, r in res.eggs do
-			if k <= 4 then
-				local img = Sprite.new("Misc/egg_" .. r)
-				img.Size = UDim2.fromOffset(44, 52)
-				img.Parent = row
-				UI.pop(img)
+		local grp, gn = {}, {}
+		for _, r in res.eggs do
+			if not gn[r] then
+				table.insert(grp, r)
 			end
-			table.insert(names, Eggs.def[r].n)
+			gn[r] = (gn[r] or 0) + 1
+		end
+		local ord = {}
+		for i, k in Eggs.order do
+			ord[k] = i
+		end
+		table.sort(grp, function(p, q)
+			return (ord[p] or 0) > (ord[q] or 0)
+		end)
+		local ew = if #grp > 4 then 34 else 44
+		for k, r in grp do
+			local img = Sprite.new("Misc/egg_" .. r)
+			img.Size = UDim2.fromOffset(ew, ew * 52 / 44)
+			img.LayoutOrder = k
+			img.Parent = row
+			if gn[r] > 1 then
+				UI.text({ Text = "×" .. gn[r], TextSize = 14, TextColor3 = UI.C.gold, TextStrokeTransparency = 0, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(40, 16), Position = UDim2.new(1, 6, 1, 2), Parent = img })
+			end
+			local sc = Instance.new("UIScale")
+			sc.Scale = 0
+			sc.Parent = img
+			task.delay(0.3 + tn * 0.16 + (k - 1) * 0.22, function()
+				if not img.Parent then
+					return
+				end
+				img.Rotation = -14
+				TweenService:Create(sc, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+				TweenService:Create(img, TweenInfo.new(0.5, Enum.EasingStyle.Elastic, Enum.EasingDirection.Out), { Rotation = 0 }):Play()
+				Audio.sfx("g_drop", 0, 0.6)
+			end)
+			table.insert(names, Eggs.def[r].n .. (if gn[r] > 1 then "×" .. gn[r] else ""))
 		end
 		if #res.eggs == 0 then
 			-- まだ無いときは、たまごの影（「？」つき）
@@ -3814,8 +3864,11 @@ function P.result(res)
 		if res.story then
 			-- ストーリー：ステージをえらぶ画面へ（クリアしたら次のステージをえらんでおく）
 			UI.btn(br, { text = if res.clear then "次のステージへ" else "ステージをえらぶ", kind = "gold", size = UDim2.fromOffset(180, 40), order = 3 }, function()
-				if res.clear and Story.CH[res.sch] and Story.CH[res.sch].st[res.sst + 1] then
-					SS.st = res.sst + 1
+				if res.clear then
+					local nc, ns = Story.after(res.sch, res.sst)
+					if nc then
+						SS.ch, SS.st, SS.picked = nc, ns, true
+					end
 				end
 				ctx.close()
 				ctx.returnTown("story")
@@ -3823,11 +3876,14 @@ function P.result(res)
 			-- オート：ひとりのときは、数秒後にくり返す／次のステージへ（「とめる」で止まる）
 			local A = ctx.prof() and ctx.prof().auto
 			if type(A) == "table" and A.on and A.af ~= "stop" then -- 協力のときは、全員がオートで同じステージなら、みんなで出撃（ctx.autoStoryTeam）
-				local st = res.sst
-				if A.af == "next" and res.clear and Story.CH[res.sch] and Story.CH[res.sch].st[res.sst + 1] then
-					st = res.sst + 1
+				local ch, st = res.sch, res.sst
+				if A.af == "next" and res.clear then
+					local nc, ns = Story.after(res.sch, res.sst) -- 章の最後（1-7）なら次の章の1（2-1）へ
+					if nc then
+						ch, st = nc, ns
+					end
 				end
-				local key = Story.key(res.sch, st)
+				local key = Story.key(ch, st)
 				local lbl = UI.text({ Text = "", TextSize = 12, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(300, 22), Position = UDim2.new(0.5, 50, 1, -48), Parent = body })
 				local stopped = false
 				local stopBtn
@@ -3847,12 +3903,12 @@ function P.result(res)
 					if stopped or not lbl.Parent then
 						return
 					end
-					SS.st = st
+					SS.ch, SS.st, SS.picked = ch, st, true
 					ctx.close()
 					if res.coop then
-						ctx.autoStoryTeam(res.sch, st)
+						ctx.autoStoryTeam(ch, st)
 					else
-						ctx.autoStory(res.sch, st)
+						ctx.autoStory(ch, st)
 					end
 				end)
 			end

@@ -338,27 +338,54 @@ T.HINTS = {
 }
 local hintBusy = false
 local hintT = 0
+local hintBox: Frame? = nil
+local townT = 0 -- 街にもどった時刻（もどってすぐ＝オートの次の出撃待ちのときは出さない）
+local lastSc = ""
 local function hintStep()
-	if hintBusy or T.active or not env or os.clock() - hintT < 1 then
+	if not env then
+		return
+	end
+	local sc = env.scene()
+	if sc ~= lastSc then
+		lastSc = sc
+		if sc == "town" then
+			townT = os.clock()
+		end
+	end
+	-- 出ているヒントは、街から出たら（バトルが始まったら）しまう。「つぎへ」を押すまでは見たことにしないので、あとでまた出る
+	if hintBusy and hintBox and (sc ~= "town" or env.panel() ~= nil or env.talking()) then
+		hintBox:Destroy()
+		if intro == hintBox then
+			intro = nil
+		end
+		hintBox = nil
+		hintBusy = false
+		hintT = os.clock() + 3
+		return
+	end
+	if hintBusy or T.active or os.clock() - hintT < 1 then
 		return
 	end
 	hintT = os.clock()
 	local p = env.prof()
-	if not p or p.tut ~= 99 or env.scene() ~= "town" or env.panel() ~= nil or env.talking() or env.confirmOpen() or env.hatchBusy() then
+	if not p or p.tut ~= 99 or sc ~= "town" or os.clock() - townT < 5 or env.panel() ~= nil or env.talking() or env.confirmOpen() or env.hatchBusy() then
 		return
 	end
 	local seen = p.hints or {}
 	for _, h in T.HINTS do
 		if not seen[h[1]] and h[2](p) then
 			hintBusy = true
-			seen[h[1]] = true
-			p.hints = seen -- 返事を待たずに、同じ案内をくり返さない
-			task.spawn(env.act, "tut", "hint", h[1])
 			showIntro(h[3], function()
+				-- 「つぎへ」で見たことにする（サーバーにも記録）
+				seen[h[1]] = true
+				p.hints = seen
+				task.spawn(env.act, "tut", "hint", h[1])
 				intro = nil
+				hintBox = nil
 				hintBusy = false
 				hintT = os.clock() + 2 -- 続けて出すときは少しあける
 			end, true)
+			hintBox = intro
 			return
 		end
 	end
