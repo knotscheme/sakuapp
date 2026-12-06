@@ -607,16 +607,14 @@ function H.gacha(d, n, useTicket, gk)
 	local key = GC.key
 	d.tickets = d.tickets or {}
 	if useTicket then
-		if n ~= 1 then
-			return { err = "チケットがありません" }
+		-- イベントのチケットを先に使い、足りない分は共通チケット（10回は10枚）
+		local e, a = d.tickets[key] or 0, d.tickets.any or 0
+		if e + a < n then
+			return { err = "チケットが足りません" }
 		end
-		if (d.tickets[key] or 0) >= 1 then
-			d.tickets[key] -= 1
-		elseif (d.tickets.any or 0) >= 1 then
-			d.tickets.any -= 1 -- イベントのチケットがなければ共通チケット
-		else
-			return { err = "チケットがありません" }
-		end
+		local useE = math.min(e, n)
+		d.tickets[key] = e - useE
+		d.tickets.any = a - (n - useE)
 	else
 		local cost = if n == 10 then GC.cost10 else GC.cost
 		if d.gems < cost then

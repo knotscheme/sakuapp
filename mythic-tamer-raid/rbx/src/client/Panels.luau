@@ -5216,7 +5216,8 @@ function P.gacha(gk: string?)
 				P.gemShop()
 				return
 			end
-			ctx.confirm(if useT then "チケットで1回引きますか？" else n .. "回引きますか？", if useT then (if tkE > 0 then "ガチャチケット" else "共通チケット") .. "を1枚使います（のこり" .. (if tkE > 0 then tkE else tkA) .. "枚）" elseif n == 10 then "ダイヤ" .. cost .. "を使います（ミシック以上1体確定）" else "ダイヤ" .. cost .. "を使います", if useT then "1回引く" else n .. "回引く", function()
+			local tkTxt = if tkE >= n then "ガチャチケット" .. n .. "枚" elseif tkE > 0 then "ガチャチケット" .. tkE .. "枚＋共通チケット" .. (n - tkE) .. "枚" else "共通チケット" .. n .. "枚"
+			ctx.confirm(if useT then "チケットで" .. n .. "回引きますか？" else n .. "回引きますか？", if useT then tkTxt .. "を使います（のこり" .. tk .. "枚）" .. (if n == 10 then "・ミシック以上1体確定" else "") elseif n == 10 then "ダイヤ" .. cost .. "を使います（ミシック以上1体確定）" else "ダイヤ" .. cost .. "を使います", n .. "回引く", function()
 				pull_(n, useT)
 			end, if cost then { price = { "gem", cost } } else nil)
 		end
@@ -5232,15 +5233,29 @@ function P.gacha(gk: string?)
 			end
 		end
 		local bx = (BW - bw3 * 3 - 20) / 2
-		local tb = UI.btn(body, { text = "　　チケットで1回（のこり" .. tk .. "枚）", kind = "green", dis = tk < 1, ts = 13, size = UDim2.fromOffset(bw3, 48), pos = UDim2.new(0, bx, 1, -52) }, function()
+		-- チケット：1回と10回（のこりの枚数はボタンの上に）
+		local hw = math.floor((bw3 - 6) / 2)
+		local tb = UI.btn(body, { text = "　　 1回", kind = "green", dis = tk < 1, ts = 14, size = UDim2.fromOffset(hw, 48), pos = UDim2.new(0, bx, 1, -52) }, function()
 			pull(1, true)
 		end)
+		local t10 = UI.btn(body, { text = "10回", kind = "green", dis = tk < 10, ts = 14, size = UDim2.fromOffset(hw, 48), pos = UDim2.new(0, bx + hw + 6, 1, -52) }, function()
+			pull(10, true)
+		end)
+		if tk >= 10 then
+			UI.badge(t10, "ミシック以上1体確定", UI.C.red)
+		end
+		UI.text({ Text = "チケット のこり" .. tk .. "枚", TextSize = 11, TextColor3 = UI.C.gold, Size = UDim2.fromOffset(bw3, 14), Position = UDim2.new(0, bx, 1, -68), Parent = body })
 		local ti = Sprite.new(if tkE < 1 and tkA > 0 then "Icon/ticket_any" else (GC.ticket or "Icon/ticket_xmas"))
 		ti.Size = UDim2.fromOffset(34, 34)
 		ti.AnchorPoint = Vector2.new(0, 0.5)
 		ti.Position = UDim2.new(0, 8, 0.5, 0)
 		ti.ZIndex = tb.ZIndex + 1
 		ti.Parent = tb
+		local ti10 = ti:Clone()
+		ti10.Position = UDim2.new(0, 4, 0.5, 0)
+		ti10.Size = UDim2.fromOffset(26, 26)
+		ti10.ZIndex = t10.ZIndex + 1
+		ti10.Parent = t10
 		UI.btn(body, { text = "1回", kind = "sub", ts = 17, price = { "gem", GC.cost }, size = UDim2.fromOffset(bw3, 48), pos = UDim2.new(0, bx + bw3 + 10, 1, -52) }, function()
 			pull(1, false)
 		end)
