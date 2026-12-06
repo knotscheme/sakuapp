@@ -20,7 +20,7 @@ SETS = {
     'normal': ('town', 't_tree', ['t_bush', 't_flower', 't_rock']),
 }
 ROAD_X0, ROAD_X1 = 1255, 1305  # 縦の道（絵の x）
-PLAZA = (1130, 930, 1430, 1050)  # 門の広場（絵の x0, y0, x1, y1）
+PLAZA = (1130, 930, 1430, H1)  # 門の広場（絵の x0, y0, x1, y1）。門の手前（下のはし）まで砂利道
 
 
 def sprite(name):
@@ -73,7 +73,9 @@ def extend(season):
     edge = old.getpixel((1500, 669))
     from PIL import ImageDraw
     d = ImageDraw.Draw(img)
-    d.rectangle((PLAZA[0], PLAZA[1], PLAZA[2] - 1, PLAZA[3] - 1), outline=edge, width=2)
+    d.rectangle((PLAZA[0], PLAZA[1], PLAZA[2] - 1, PLAZA[1] + 1), fill=edge)  # ふちは上と左右だけ（下は絵のはしまで道がつづく）
+    d.rectangle((PLAZA[0], PLAZA[1], PLAZA[0] + 1, PLAZA[3] - 1), fill=edge)
+    d.rectangle((PLAZA[2] - 2, PLAZA[1], PLAZA[2] - 1, PLAZA[3] - 1), fill=edge)
     d.rectangle((ROAD_X0, PLAZA[1], ROAD_X1 - 1, PLAZA[1] + 2), fill=img.getpixel((ROAD_X0 + 20, PLAZA[1] - 6)))  # 道と広場のつなぎめのふちを消す
     # 置き物（足もとの y の順にかく）
     items = []

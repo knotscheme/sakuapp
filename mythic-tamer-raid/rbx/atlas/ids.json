@@ -102,8 +102,7 @@
   "StoryGrassland",
   "StorySkyRuins",
   "StoryVolcano",
-  "StoryXmas",
-  "Town"
+  "StoryXmas"
  ],
  "Class_0.png": {
   "sha": "7faf246fb70e81da1cb59320fb0dfb9cc6c3070e",
@@ -242,8 +241,8 @@
   "id": 85395601732991
  },
  "Town_3.png": {
-  "sha": "27b480be52031fd9ab01ec6567c24b69c3dcfca3",
-  "id": 135046315590622
+  "sha": "8e4a017d33fb1f07479dd96c7c52279fa30db916",
+  "id": 96627289042493
  },
  "Raid_0.png": {
   "sha": "4860d918f986400cc2f0e3ae4feb03f5ac838612",
@@ -354,11 +353,11 @@
   "id": 118082530918361
  },
  "Town_4.png": {
-  "sha": "265b4f72c64de288735d5c27acce33efc6d1c59f",
-  "id": 86741482427681
+  "sha": "44a099a1fadc48cffb2a65a203278af8fdd04d9c",
+  "id": 84372463921164
  },
  "Town_5.png": {
-  "sha": "45f98a1a4b5c89b058b52da97415cbc992e86b16",
-  "id": 83266908968219
+  "sha": "7ee4b9f4582cccf42ff3b548907ed3cfccf1809d",
+  "id": 84934491549435
  }
 }
