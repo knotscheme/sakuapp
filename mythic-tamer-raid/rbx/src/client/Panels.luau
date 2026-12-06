@@ -3834,12 +3834,24 @@ function P.result(res)
 				if not inner.Parent then
 					return
 				end
-				for _, c in inner:GetChildren() do
-					c:Destroy()
-				end
 				local rv = ctx.rooms()
 				local mine = rv and rv.mine
 				local pl = mine and mine.pl
+				local sig = "-"
+				if pl then
+					local t = { tostring(pl.ask), tostring(pl.ok) }
+					for _, m in mine.mem do
+						table.insert(t, tostring(m.u) .. tostring(m.pk) .. tostring(m.ps) .. tostring(m.fh) .. tostring(m.host))
+					end
+					sig = table.concat(t, "|")
+				end
+				if inner:GetAttribute("sig") == sig then
+					return
+				end
+				inner:SetAttribute("sig", sig)
+				for _, c in inner:GetChildren() do
+					c:Destroy()
+				end
 				UI.text({ Text = "チームのオート", TextSize = 12, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 16), Parent = inner })
 				if not pl then
 					UI.text({ Text = "行き先は決まりました", TextSize = 11, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 18), Parent = inner })

@@ -186,7 +186,7 @@ local function planTime(r)
 	end
 end
 function Rooms.planStart(r, ch: number, st: number, clear: boolean, profOf)
-	if Rooms.rooms[r.id] ~= r or not r.story or #r.members < 2 then
+	if Rooms.rooms[r.id] ~= r or not r.story or #r.members < 1 then
 		return
 	end
 	local P = { k = {}, s = {}, ex = {}, t0 = os.clock(), dl = os.clock() + PLAN_WAIT }
@@ -244,6 +244,7 @@ local function planResolve(r)
 		end
 	end
 	r.team = if best then team else nil
+	r.teamT = os.clock() + 12 -- チームの人が12秒たっても戻らなければ、そろった人だけで出撃
 	r.anext = nil
 	for _, p in table.clone(r.members) do
 		Rooms.onPlan(p, E[p] or false, team[p] == true)
@@ -255,6 +256,25 @@ function Rooms.tick()
 	for _, r in Rooms.rooms do
 		if r.plan and now >= r.plan.dl then
 			planResolve(r)
+		elseif r.team and r.teamT and now >= r.teamT then
+			-- 戻ってこない人（スマホがスリープなど）はチームから外す。1人でも戻っていれば出撃
+			r.teamT = nil
+			local any = false
+			for p in r.team do
+				if r.anext and r.anext[p] then
+					any = true
+				end
+			end
+			if any then
+				for p in table.clone(r.team) do
+					if not (r.anext and r.anext[p]) then
+						r.team[p] = nil
+					end
+				end
+				Rooms.tryAutoNext(r)
+			else
+				r.team = nil
+			end
 		end
 	end
 end
