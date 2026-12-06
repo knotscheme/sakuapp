@@ -860,7 +860,7 @@ local function setTag(a)
 	end
 	local hasIc = o.c ~= nil and Sprite.content("Class/icon_" .. o.c) ~= nil
 	if hasIc or (o.bw or 0) > 0 or o.vip then
-		local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(0, 14), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 1, ZIndex = 5, Parent = box })
+		local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(0, if o.vip then 18 else 14), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 1, ZIndex = 5, Parent = box })
 		UI.hlist(row, 2, true)
 		if hasIc then
 			local ic = Sprite.new("Class/icon_" .. o.c)
@@ -870,10 +870,12 @@ local function setTag(a)
 			ic.Parent = row
 		end
 		if o.vip then
-			-- VIP のパス：金色の小さな札
-			local v = UI.text({ Text = "VIP", TextSize = 9, TextColor3 = Color3.fromRGB(60, 34, 4), BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(255, 210, 70), Size = UDim2.fromOffset(0, 12), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 0, ZIndex = 5, Parent = row })
-			UI.corner(v, 3)
-			UI.pad(v, 3, 0)
+			-- VIP のパス：金の札（tools/vip_cut.py）
+			local v = Sprite.new("Icon/vip_badge")
+			v.Size = UDim2.fromOffset(40, 18)
+			v.LayoutOrder = 0
+			v.ZIndex = 5
+			v.Parent = row
 		end
 		if (o.bw or 0) > 0 then
 			local w = UI.text({ Text = "W" .. o.bw, TextSize = 9, TextColor3 = Color3.fromRGB(255, 216, 74), BackgroundTransparency = 0.25, BackgroundColor3 = Color3.fromRGB(20, 14, 40), Size = UDim2.fromOffset(0, 12), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 2, ZIndex = 5, Parent = row })
