@@ -3890,7 +3890,7 @@ function P.result(res)
 					end
 					local isMe = m.u == ctx.myId
 					UI.text({ Text = m.n, TextSize = 10, TextColor3 = if isMe then UI.C.gold else UI.C.text, TextTruncate = Enum.TextTruncate.AtEnd, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(62, 18), Position = UDim2.fromOffset(0, y), Parent = inner })
-					UI.text({ Text = PS[m.ps or "off"] or "", TextSize = 9, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(50, 18), Position = UDim2.fromOffset(64, y), Parent = inner })
+					UI.text({ Text = if m.fh then "ホストと一緒" else (PS[m.ps or "off"] or ""), TextScaled = true, TextSize = 9, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(50, 18), Position = UDim2.fromOffset(64, y), Parent = inner })
 					UI.text({ Text = if m.pk then m.pk else "ぬける", TextSize = 11, TextColor3 = if m.pk then UI.C.gold else UI.C.mute, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(44, 18), Position = UDim2.fromOffset(114, y), Parent = inner })
 					if isMe and m.pk then
 						UI.btn(inner, { text = "ぬける", kind = "gray", ts = 9, size = UDim2.fromOffset(56, 16), pos = UDim2.fromOffset(160, y + 1) }, function()

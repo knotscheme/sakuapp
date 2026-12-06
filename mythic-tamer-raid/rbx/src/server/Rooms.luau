@@ -81,6 +81,7 @@ function Rooms.leave(plr: Player)
 	if r.plan then
 		r.plan.k[plr] = nil
 		r.plan.s[plr] = nil
+		r.plan.ex[plr] = nil
 	end
 	if r.team then
 		r.team[plr] = nil
@@ -140,10 +141,32 @@ end
 -- 全員（ぬける人以外）がそろったら6秒後、そろわないときは最長30秒で、多い行き先の人たちが一緒に出撃。ほかの人はそれぞれの設定で
 local PLAN_GO, PLAN_WAIT, PLAN_MAX = 6, 15, 30
 Rooms.onPlan = function(_plr: Player, _key: string | false, _team: boolean) end -- 決まった行き先を知らせる（init.server が決める）
+local function parseKey(key)
+	local ch, st = string.match(type(key) == "string" and key or "", "^(%d+)%-(%d+)$")
+	ch, st = tonumber(ch), tonumber(st)
+	if ch and st and Story.CH[ch] and Story.CH[ch].st[st] then
+		return ch, st
+	end
+	return nil, nil
+end
+-- その人の行き先：自分で選んでいない人（オートがオフの人もふくむ）はホストの行き先に合わせる。そのステージがまだ開いていなければ自分の設定
+local function eff(r, p)
+	local P = r.plan
+	if p ~= r.host and not P.ex[p] then
+		local hk = P.k[r.host]
+		if hk then
+			local ch, st = parseKey(hk)
+			if ch and Rooms.canStory(p, ch, st) == nil then
+				return hk
+			end
+		end
+	end
+	return P.k[p] or false
+end
 local function planSettled(r): boolean
 	local key
 	for _, p in r.members do
-		local k = r.plan.k[p]
+		local k = eff(r, p)
 		if k then
 			if key and k ~= key then
 				return false
@@ -166,7 +189,7 @@ function Rooms.planStart(r, ch: number, st: number, clear: boolean, profOf)
 	if Rooms.rooms[r.id] ~= r or not r.story or #r.members < 2 then
 		return
 	end
-	local P = { k = {}, s = {}, t0 = os.clock(), dl = os.clock() + PLAN_WAIT }
+	local P = { k = {}, s = {}, ex = {}, t0 = os.clock(), dl = os.clock() + PLAN_WAIT }
 	for _, p in r.members do
 		local d = profOf(p)
 		local A = d and d.auto
@@ -188,21 +211,17 @@ function Rooms.planStart(r, ch: number, st: number, clear: boolean, profOf)
 	end
 	Rooms.onChange()
 end
-local function parseKey(key)
-	local ch, st = string.match(type(key) == "string" and key or "", "^(%d+)%-(%d+)$")
-	ch, st = tonumber(ch), tonumber(st)
-	if ch and st and Story.CH[ch] and Story.CH[ch].st[st] then
-		return ch, st
-	end
-	return nil, nil
-end
 -- 決める：いちばん多い行き先（同じ数ならホストの行き先、なければ番号の小さい方）
 local function planResolve(r)
 	local P = r.plan
+	local E = {}
+	for _, p in r.members do
+		E[p] = eff(r, p)
+	end
 	r.plan = nil
 	local cnt = {}
 	for _, p in r.members do
-		local k = P.k[p]
+		local k = E[p]
 		if k then
 			cnt[k] = (cnt[k] or 0) + 1
 		end
@@ -214,20 +233,20 @@ local function planResolve(r)
 	table.sort(keys)
 	local best, bn = nil, 0
 	for _, k in keys do
-		if cnt[k] > bn or (cnt[k] == bn and P.k[r.host] == k) then
+		if cnt[k] > bn or (cnt[k] == bn and E[r.host] == k) then
 			best, bn = k, cnt[k]
 		end
 	end
 	local team = {}
 	for _, p in r.members do
-		if best and P.k[p] == best then
+		if best and E[p] == best then
 			team[p] = true
 		end
 	end
 	r.team = if best then team else nil
 	r.anext = nil
 	for _, p in table.clone(r.members) do
-		Rooms.onPlan(p, P.k[p] or false, team[p] == true)
+		Rooms.onPlan(p, E[p] or false, team[p] == true)
 	end
 	Rooms.onChange()
 end
@@ -415,6 +434,7 @@ function OPS.plan(plr, key)
 		end
 	end
 	r.plan.k[plr] = key
+	r.plan.ex[plr] = true -- 自分で選んだ（ホストに合わせない）
 	planTime(r)
 	Rooms.onChange()
 	return { ok = true }
@@ -521,7 +541,7 @@ function Rooms.view(plr: Player, avOf)
 		local mem = {}
 		for _, p in r.members do
 			local a = avOf(p)
-			table.insert(mem, { u = p.UserId, n = p.DisplayName, av = a and a.av, c = a and a.cls, ready = r.ready[p] == true, host = r.host == p, res = Rooms.inResult(p) or nil, pk = if r.plan then (r.plan.k[p] or false) else nil, ps = if r.plan then r.plan.s[p] else nil })
+			table.insert(mem, { u = p.UserId, n = p.DisplayName, av = a and a.av, c = a and a.cls, ready = r.ready[p] == true, host = r.host == p, res = Rooms.inResult(p) or nil, pk = if r.plan then eff(r, p) else nil, ps = if r.plan then r.plan.s[p] else nil, fh = if r.plan and p ~= r.host and not r.plan.ex[p] and r.plan.k[r.host] and eff(r, p) == r.plan.k[r.host] then true else nil })
 		end
 		mine = { id = r.id, d = r.d, diff = r.diff, stage = r.stage, max = r.max, st = r.state, mem = mem, host = r.host.UserId, raid = r.raid, rdiff = r.rdiff, sk = r.sk, pl = if r.plan then { dl = math.max(0, math.ceil(r.plan.dl - os.clock())), ask = r.plan.ask, ok = planSettled(r) } else nil }
 	end
