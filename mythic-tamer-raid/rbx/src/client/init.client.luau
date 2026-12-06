@@ -435,7 +435,7 @@ local function buildGround(sc: string, did: string?)
 			local Shop = require(Shared.Config.Shop)
 			local bx, by = 500, 410
 			-- 枠の絵（Misc/gachaboard）があれば、その中の画面（GBS＝絵の中の x, y, w, h）にバナーを映す。なければ仮の枠
-			local GBS = { 0, 0, 0, 0 }
+			local GBS = { 10, 28, 130, 70 } -- tools/gachaboard_cut.py の出力
 			local ok, _, bw, bh = pcall(Sprite.content, "Misc/gachaboard")
 			local K = 1.25
 			local scr
@@ -446,7 +446,9 @@ local function buildGround(sc: string, did: string?)
 				l.Position = UDim2.fromOffset(bx, by)
 				l.ZIndex = 3
 				l.Parent = ground
-				scr = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), ClipsDescendants = true, Size = UDim2.fromOffset(GBS[3] * K, GBS[4] * K), Position = UDim2.fromOffset(GBS[1] * K, GBS[2] * K), ZIndex = 2, Parent = l })
+				-- 画面は枠のうしろ（同じ階層で ZIndex を下に）に置く。上にかかるリボンが手前に見える
+				local x0, y0 = bx - bw * K / 2, by - bh * K
+				scr = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), ClipsDescendants = true, Size = UDim2.fromOffset(GBS[3] * K + 2, GBS[4] * K + 2), Position = UDim2.fromOffset(x0 + GBS[1] * K - 1, y0 + GBS[2] * K - 1), ZIndex = 2, Parent = ground })
 			else
 				local post = sign(bx, by, "ガチャ")
 				post.ZIndex = 3
