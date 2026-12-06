@@ -792,6 +792,9 @@ local CARD_PRI = { atk = 1, crit = 2, spd = 3, hp = 4, dr = 5, gauge = 6, heal =
 -- オートの立ち位置：みんなが同じ場所に重ならないように、人ごとに少しずらす（x＝敵からはなれる向き、y＝上下）
 local AUTO_OFF = { { 0, 0 }, { 50, -70 }, { 50, 70 }, { 110, 0 }, { 150, -90 }, { 150, 90 } }
 function Battle:autoStep(dt: number)
+	if not self.story then
+		return -- オートはストーリーだけ（ダンジョン・レイドはボタンも出さない）
+	end
 	for slot, a in self.order do
 		local A = a.prof.auto
 		if type(A) ~= "table" or not A.on or a.hp <= 0 then

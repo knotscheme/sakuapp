@@ -2265,6 +2265,11 @@ do
 		while true do
 			local dt = task.wait()
 			local on = profile ~= nil and type(profile.auto) == "table" and profile.auto.on == true
+			-- オートのボタンはストーリーだけ（ダンジョンはもともと自動で戦う・レイドは使わない）
+			autoBtn.Visible = RV.storyOn == true
+			if not autoBtn.Visible then
+				box.Visible = false
+			end
 			aRing.Visible = on
 			aTx.Text = if on then "AUTO ON" else "AUTO"
 			aTx.TextColor3 = if on then Color3.fromRGB(120, 255, 140) else UI.C.lav
@@ -4766,6 +4771,7 @@ R.State.OnClientEvent:Connect(function(st)
 			end
 		end
 		voteBtn.Visible = st.rd == nil and st.sg == nil
+		RV.storyOn = st.sg ~= nil -- オートのボタンはストーリーだけ
 		storyHud(st)
 		if st.sg then
 			waveText.TextColor3 = if st.t > (st.sg.tm or 0) then UI.C.sub else Color3.new(1, 1, 1)
