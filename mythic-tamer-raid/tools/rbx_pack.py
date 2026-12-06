@@ -159,6 +159,8 @@ module('LoadingPoster', [(f'p{i}', _pst.crop(((i % 2) * 960, (i // 2) * 540, (i 
 module('Raid', [(k, Image.open(f'assets/pixel/raid/{k}.png').convert('RGBA')) for k in ('sun', 'moon', 'lava', 'sea', 'tree', 'gold')])
 module('RaidBg', [('bg', Image.open('assets/pixel/raid/bg.png').convert('RGBA')), ('fg', Image.open('assets/pixel/raid/fg.png').convert('RGBA'))])
 module('Mon', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('assets/pixel/mon/*.png'))] + [(os.path.basename(f)[5:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/boss_*.png'))])
+# 大きく出すとき用のモンスター（キャンバス128。tools/make_monsters_hd.py）
+module('MonHD', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('assets/pixel/monhd/*.png'))])
 # 色違い：色相を150度ずらした絵を前もって作っておく（EditableImage が使えない端末でも同じ色に出す）
 def _shiny(im):
     import colorsys

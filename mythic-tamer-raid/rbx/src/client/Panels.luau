@@ -125,9 +125,22 @@ local function rgb(c: Color3, k: number): Color3
 end
 
 -- 絵を真ん中に置く
+-- 大きく出すモンスター（ふだんの絵の2倍より大きい）は、細かく描いた MonHD を使う（tools/make_monsters_hd.py）。色違いはふだんの絵のまま
+local function monHD(name: string, px: number, shiny: boolean?): string
+	if shiny or string.sub(name, 1, 4) ~= "Mon/" then
+		return name
+	end
+	local hd = "MonHD/" .. string.sub(name, 5)
+	local rc = Sprite.rectOf(name)
+	if rc and Sprite.rectOf(hd) and px > math.max(rc.w, rc.h) * 2 then
+		return hd
+	end
+	return name
+end
+
 local function artSprite(name: string, sz: number, shiny: boolean?, black: boolean?)
 	return function(f: Frame)
-		local img = Sprite.new(name, false, shiny)
+		local img = Sprite.new(monHD(name, sz, shiny), false, shiny)
 		img.Size = UDim2.fromOffset(sz, sz)
 		if string.sub(name, 1, 5) == "Raid/" then
 			img.ScaleType = Enum.ScaleType.Fit -- レイドのボスは横長
@@ -2780,9 +2793,12 @@ function P.talk(lines, onDone: (() -> ())?, o)
 		for _, c in sideF[side]:GetChildren() do
 			c:Destroy()
 		end
+		local mon = string.sub(key, 1, 4) == "Mon/"
+		if mon then
+			key = monHD(key, PH)
+		end
 		local ok, _, w, h = pcall(Sprite.content, key)
 		if ok and w and w > 0 then
-			local mon = string.sub(key, 1, 4) == "Mon/"
 			local img = Sprite.new(key, mon) -- モンスターは左（ルミナの方）を向かせる
 			local k = (if mon then PH * 0.85 else PH) / math.max(w, h)
 			img.Size = UDim2.fromOffset(w * k, h * k)
