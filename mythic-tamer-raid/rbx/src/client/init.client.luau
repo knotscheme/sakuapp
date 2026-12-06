@@ -1749,7 +1749,7 @@ do
 	UI.corner(aRing, 6)
 	UI.stroke(aRing, Color3.fromRGB(120, 255, 140), 2, 0)
 	local aTx = UI.text({ Text = "AUTO", TextSize = 11, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(60, 14), Position = UDim2.new(0.5, 0, 1, 1), Parent = autoBtn })
-	local box = UI.frame({ BackgroundColor3 = Color3.fromRGB(16, 12, 34), BackgroundTransparency = 0.05, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(280, 286), Position = UDim2.new(1, -92, 1, -148), Visible = false, Active = true, ZIndex = 45, Parent = battleHud })
+	local box = UI.frame({ BackgroundColor3 = Color3.fromRGB(16, 12, 34), BackgroundTransparency = 0.05, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(280, 296), Position = UDim2.new(1, -92, 1, -148), Visible = false, Active = true, ZIndex = 45, Parent = battleHud })
 	UI.corner(box, 10)
 	UI.stroke(box, UI.C.gold, 2, 0.2)
 	local function draw()
@@ -1785,7 +1785,7 @@ do
 		local AF = { { "stop", "とめる" }, { "repeat", "くり返す" }, { "next", "次へ進む" } }
 		for i, o in AF do
 			local on = A.af == o[1]
-			UI.button({ Text = o[2], TextSize = 12, Size = UDim2.fromOffset(80, 26), Position = UDim2.fromOffset(12 + (i - 1) * 86, y), BackgroundColor3 = if on then UI.C.gold else Color3.fromRGB(70, 66, 90), TextColor3 = if on then Color3.fromRGB(40, 28, 10) else UI.C.text, ZIndex = 46, Parent = box }, function()
+			UI.button({ Text = o[2], TextSize = 11, TextScaled = false, Size = UDim2.fromOffset(82, 32), Position = UDim2.fromOffset(12 + (i - 1) * 86, y), BackgroundColor3 = if on then UI.C.green else Color3.fromRGB(70, 66, 90), ZIndex = 46, Parent = box }, function()
 				A.af = o[1]
 				send(A)
 				draw()
@@ -2898,19 +2898,11 @@ R.Result.OnClientEvent:Connect(function(res)
 		else
 			showBanner(if res.quit then "撤退" else "時間切れ…", nm .. " の残りHP " .. math.floor((res.f1 or 0) * 1000 + 0.5) / 10 .. "%（今日はここから再開）", UI.C.red)
 		end
-	elseif res.story then
-		if res.clear then
-			showBanner("STAGE CLEAR!", res.story .. " " .. (res.sname or "") .. "　" .. string.rep("★", res.stars or 1), UI.C.gold)
-			flashScreen(UI.C.gold, 0.4, 0.6)
-		else
-			showBanner(if res.quit then "帰還" else "失敗…", res.story .. " " .. (res.sname or ""), UI.C.red)
-		end
-	elseif res.quit then
-		showBanner("帰還！", "WAVE " .. tostring(res.wave) .. " まで到達", UI.C.gold)
-	else
-		showBanner("全滅…", "WAVE " .. tostring(res.wave) .. " まで到達", UI.C.red)
+	elseif res.clear then
+		-- ストーリー・ダンジョンは、このあとのファンファーレの画面で見せる
+		flashScreen(UI.C.gold, 0.4, 0.6)
 	end
-	task.delay(1.2, function()
+	task.delay(if res.raid then 1.2 else 0.8, function()
 		if res.raid and res.clear then
 			-- レイドクリア：先に宝箱を開ける演出
 			Panels.raidChest(res, function()
@@ -2930,13 +2922,17 @@ R.Result.OnClientEvent:Connect(function(res)
 			local sd = Story.CH[tonumber(ch) or 1] and Story.CH[tonumber(ch) or 1].st[tonumber(si) or 1]
 			local A = profile and profile.auto
 			local autoGo = type(A) == "table" and A.on and A.af ~= "stop" and not res.coop
-			if res.clear and sd and sd.after and not autoGo then
-				Panels.talk(sd.after, after)
-			else
-				after()
-			end
+			Panels.fanfare(res, function()
+				if res.clear and sd and sd.after and not autoGo then
+					Panels.talk(sd.after, after)
+				else
+					after()
+				end
+			end)
 		else
-			Panels.result(res)
+			Panels.fanfare(res, function()
+				Panels.result(res)
+			end)
 		end
 	end)
 end)

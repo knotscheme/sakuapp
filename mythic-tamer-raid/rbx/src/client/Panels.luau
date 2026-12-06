@@ -3581,6 +3581,124 @@ end
 -- 放置報酬
 -- 報酬を受け取った演出：暗い幕の上に、光の輪と、報酬のアイコンが1つずつ飛び出す。items＝{ { 絵の名前, 文字 } }
 -- レイドをクリアしたとき：宝箱をタップすると、ゆれて開いて、中から報酬が飛び出す（そのあとリザルト）
+-- リザルトの前のファンファーレ：★がドン・ドン・ドンと出て、タイムと与ダメージの順位。タップか7秒（オートは3秒）でリザルトへ
+function P.fanfare(res, onDone: () -> ())
+	local shade, close = ctx.overlay()
+	shade.BackgroundTransparency = 0.35
+	local A = ctx.prof() and ctx.prof().auto
+	local wait = if type(A) == "table" and A.on then 3 else 7
+	local stage = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(600, 360), Parent = shade })
+	local clear = res.clear == true or (not res.story and res.quit)
+	local title = if res.story then (if res.clear then "STAGE CLEAR!" elseif res.quit then "帰還" else "失敗…") elseif res.quit then "帰還！" else "全滅…"
+	local tl = UI.text({ Text = title, TextSize = 40, TextColor3 = if clear then UI.C.gold else UI.C.red, Size = UDim2.new(1, 0, 0, 46), Position = UDim2.fromOffset(0, 0), ZIndex = 3, Parent = stage })
+	UI.pop(tl)
+	local sub = if res.story then res.story .. "　" .. (res.sname or "") else (res.dname or "") .. "　WAVE " .. tostring(res.wave or 0) .. " まで到達"
+	UI.text({ Text = sub, TextSize = 15, Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 46), ZIndex = 3, Parent = stage })
+	local y = 74
+	local t0 = 0.5
+	if res.story then
+		-- ★：空の★を先に並べ、とれた★だけ順にドンと重ねる
+		local tm = res.tlim or 0
+		local conds = { "クリア", "だれも倒れない", string.format("%d:%02d 以内", tm // 60, tm % 60) }
+		local got = { res.clear == true, res.clear == true and (res.downs or 0) == 0, res.clear == true and (res.time or 9999) <= tm }
+		for i = 1, 3 do
+			local cx = 300 + (i - 2) * 120
+			local slot = Sprite.new("Icon/star")
+			slot.AnchorPoint = Vector2.new(0.5, 0.5)
+			slot.Size = UDim2.fromOffset(64, 64)
+			slot.Position = UDim2.fromOffset(cx, y + 36)
+			slot.ImageColor3 = Color3.new(0, 0, 0)
+			slot.ImageTransparency = 0.55
+			slot.ZIndex = 3
+			slot.Parent = stage
+			UI.text({ Text = conds[i], TextSize = 11, TextColor3 = if got[i] then UI.C.gold else UI.C.lav, Size = UDim2.fromOffset(120, 14), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(cx, y + 72), ZIndex = 3, Parent = stage })
+			if got[i] then
+				local st = Sprite.new("Icon/star")
+				st.AnchorPoint = Vector2.new(0.5, 0.5)
+				st.Size = UDim2.fromOffset(0, 0)
+				st.Position = UDim2.fromOffset(cx, y + 36)
+				st.ZIndex = 4
+				st.Parent = stage
+				task.delay(t0, function()
+					if not st.Parent then
+						return
+					end
+					Audio.sfx("boom")
+					st.Size = UDim2.fromOffset(150, 150)
+					UI.tween(st, 0.22, { Size = UDim2.fromOffset(72, 72) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+				end)
+				t0 += 0.45
+			end
+		end
+		y += 96
+	end
+	-- タイム
+	local tm = math.floor(res.time or 0)
+	UI.text({ Text = "タイム　" .. string.format("%d:%02d", tm // 60, tm % 60), TextSize = 16, TextColor3 = UI.C.text, Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, y), ZIndex = 3, Parent = stage })
+	y += 28
+	-- 与ダメージの順位（1位は王冠）
+	local list = table.clone(res.dmg or {})
+	table.sort(list, function(a, b)
+		return a.v > b.v
+	end)
+	local top = math.max(1, (list[1] and list[1].v) or 1)
+	local rowH = if #list > 4 then 20 else 26
+	for i, d in list do
+		if i > 6 then
+			break
+		end
+		local ry = y + (i - 1) * rowH
+		local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(440, rowH - 4), Position = UDim2.fromOffset(80, ry), ZIndex = 3, Parent = stage })
+		if i == 1 then
+			local cr = Sprite.new("Icon/crown")
+			cr.Size = UDim2.fromOffset(rowH - 4, rowH - 4)
+			cr.Position = UDim2.fromOffset(-2, 0)
+			cr.ZIndex = 4
+			cr.Parent = row
+		else
+			UI.text({ Text = tostring(i), TextSize = 13, Size = UDim2.fromOffset(rowH - 4, rowH - 4), ZIndex = 4, Parent = row })
+		end
+		UI.text({ Text = d.n, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.fromOffset(110, rowH - 4), Position = UDim2.fromOffset(26, 0), ZIndex = 4, Parent = row })
+		local well = UI.frame({ BackgroundColor3 = Color3.fromRGB(20, 16, 40), BackgroundTransparency = 0.2, Size = UDim2.fromOffset(220, 10), Position = UDim2.fromOffset(140, (rowH - 14) / 2), ZIndex = 4, Parent = row })
+		UI.corner(well, 5)
+		local fill = UI.frame({ BackgroundColor3 = d.c or UI.C.gold, Size = UDim2.fromScale(0, 1), ZIndex = 5, Parent = well })
+		UI.corner(fill, 5)
+		UI.text({ Text = fmt(d.v), TextSize = 12, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(74, rowH - 4), Position = UDim2.fromOffset(366, 0), ZIndex = 4, Parent = row })
+		task.delay(t0 + 0.1 * i, function()
+			if fill.Parent then
+				UI.tween(fill, 0.5, { Size = UDim2.fromScale(d.v / top, 1) })
+			end
+		end)
+	end
+	local hint = UI.text({ Text = "", TextSize = 12, TextColor3 = UI.C.lav, AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(400, 16), Position = UDim2.new(0.5, 0, 1, 0), ZIndex = 3, Parent = stage })
+	local done = false
+	local function finish()
+		if done then
+			return
+		end
+		done = true
+		close()
+		onDone()
+	end
+	local tap = Instance.new("TextButton")
+	tap.Text = ""
+	tap.BackgroundTransparency = 1
+	tap.Size = UDim2.fromScale(1, 1)
+	tap.ZIndex = 10
+	tap.Parent = shade
+	tap.Activated:Connect(finish)
+	task.spawn(function()
+		for t = wait, 1, -1 do
+			if done then
+				return
+			end
+			hint.Text = "タップでリザルトへ（" .. t .. "）"
+			task.wait(1)
+		end
+		finish()
+	end)
+end
+
 function P.raidChest(res, onDone)
 	local shade, close = ctx.overlay()
 	local RB = Raid.B[res.raid]
