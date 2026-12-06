@@ -3701,10 +3701,10 @@ end
 -- リザルトの前のファンファーレ：★がドン・ドン・ドンと出て、タイムと与ダメージの順位。タップか7秒（オートは3秒）でリザルトへ
 function P.fanfare(res, onDone: () -> ())
 	local shade, close = ctx.overlay()
-	shade.BackgroundTransparency = 0.35
+	shade.BackgroundTransparency = 0.2
 	local A = ctx.prof() and ctx.prof().auto
 	local wait = if type(A) == "table" and A.on then 3 else 7
-	local stage = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(600, 360), Parent = shade })
+	local stage = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(600, 400), Parent = shade })
 	local clear = res.clear == true or (not res.story and res.quit)
 	local title = if res.story then (if res.clear then "STAGE CLEAR!" elseif res.quit then "帰還" else "失敗…") elseif res.quit then "帰還！" else "全滅…"
 	local tl = UI.text({ Text = title, TextSize = 40, TextColor3 = if clear then UI.C.gold else UI.C.red, Size = UDim2.new(1, 0, 0, 46), Position = UDim2.fromOffset(0, 0), ZIndex = 3, Parent = stage })
@@ -3713,6 +3713,8 @@ function P.fanfare(res, onDone: () -> ())
 	UI.text({ Text = sub, TextSize = 15, Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 46), ZIndex = 3, Parent = stage })
 	local y = 74
 	local t0 = 0.5
+	-- ★の列のまん中の高さ（上の翼が題の下に収まるように少し下げる）
+	local sy = 150
 	if res.story then
 		-- ★：空の★を先に並べ、とれた★だけ順にドンと重ねる
 		local tm = res.tlim or 0
@@ -3723,15 +3725,15 @@ function P.fanfare(res, onDone: () -> ())
 			local slot = Sprite.new("Icon/star_slot")
 			slot.AnchorPoint = Vector2.new(0.5, 0.5)
 			slot.Size = UDim2.fromOffset(68, 68)
-			slot.Position = UDim2.fromOffset(cx, y + 36)
+			slot.Position = UDim2.fromOffset(cx, sy)
 			slot.ZIndex = 3
 			slot.Parent = stage
-			UI.text({ Text = conds[i], TextSize = 11, TextColor3 = if got[i] then UI.C.gold else UI.C.lav, Size = UDim2.fromOffset(120, 14), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(cx, y + 72), ZIndex = 3, Parent = stage })
+			UI.text({ Text = conds[i], TextSize = 11, TextColor3 = if got[i] then UI.C.gold else UI.C.lav, Size = UDim2.fromOffset(120, 14), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(cx, sy + 42), ZIndex = 3, Parent = stage })
 			if got[i] then
 				local st = Sprite.new("Icon/star_big")
 				st.AnchorPoint = Vector2.new(0.5, 0.5)
 				st.Size = UDim2.fromOffset(0, 0)
-				st.Position = UDim2.fromOffset(cx, y + 36)
+				st.Position = UDim2.fromOffset(cx, sy)
 				st.ZIndex = 4
 				st.Parent = stage
 				task.delay(t0, function()
@@ -3748,12 +3750,12 @@ function P.fanfare(res, onDone: () -> ())
 		-- ★がそろったら、★の列の後ろから翼がバサッと開く（★3は金、ほかは白。付け根が絵のまん中）
 		if res.clear then
 			local wn = if got[2] and got[3] then "Icon/wing_gold" else "Icon/wing_white"
-			local ws = if got[2] and got[3] then 420 else 360
+			local ws = if got[2] and got[3] then 360 else 310
 			for side = -1, 1, 2 do
 				local w = Sprite.new(wn, side < 0)
 				w.AnchorPoint = Vector2.new(0.5, 0.5)
 				w.Size = UDim2.fromOffset(ws, ws)
-				w.Position = UDim2.fromOffset(300 + side * 18, y + 40)
+				w.Position = UDim2.fromOffset(300 + side * 10, sy + 6)
 				w.Rotation = side * 70
 				w.ImageTransparency = 1
 				w.ZIndex = 2
@@ -3777,7 +3779,7 @@ function P.fanfare(res, onDone: () -> ())
 			end
 			t0 += 0.5
 		end
-		y += 96
+		y = sy + 66
 	end
 	-- タイム
 	local tm = math.floor(res.time or 0)
@@ -3808,7 +3810,7 @@ function P.fanfare(res, onDone: () -> ())
 		UI.text({ Text = d.n, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.fromOffset(110, rowH - 4), Position = UDim2.fromOffset(26, 0), ZIndex = 4, Parent = row })
 		local well = UI.frame({ BackgroundColor3 = Color3.fromRGB(20, 16, 40), BackgroundTransparency = 0.2, Size = UDim2.fromOffset(220, 10), Position = UDim2.fromOffset(140, (rowH - 14) / 2), ZIndex = 4, Parent = row })
 		UI.corner(well, 5)
-		local fill = UI.frame({ BackgroundColor3 = d.c or UI.C.gold, Size = UDim2.fromScale(0, 1), ZIndex = 5, Parent = well })
+		local fill = UI.frame({ BackgroundColor3 = if type(d.c) == "string" then hex(d.c) else UI.C.gold, Size = UDim2.fromScale(0, 1), ZIndex = 5, Parent = well })
 		UI.corner(fill, 5)
 		UI.text({ Text = fmt(d.v), TextSize = 12, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(74, rowH - 4), Position = UDim2.fromOffset(366, 0), ZIndex = 4, Parent = row })
 		task.delay(t0 + 0.1 * i, function()

@@ -1604,7 +1604,7 @@ end
 local storyHud
 do
 	-- ストーリー：画面クリアでバフのカードを3枚。1枚えらぶと、全員そろったところで次の画面へ自動で進む
-	local pkBox = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(520, 258), Position = UDim2.fromScale(0.5, 0.58), Visible = false, ZIndex = 30, Parent = battleHud })
+	local pkBox = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(500, 250), Position = UDim2.fromScale(0.5, 0.47), Visible = false, ZIndex = 30, Parent = battleHud })
 	local pkTitle = UI.text({ Text = "", TextSize = 20, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 26), ZIndex = 31, Parent = pkBox })
 	local pkRow = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 220), Position = UDim2.fromOffset(0, 34), ZIndex = 31, Parent = pkBox })
 	UI.hlist(pkRow, 14, true)
@@ -1628,7 +1628,7 @@ do
 				c.AutoButtonColor = true
 				c.BorderSizePixel = 0
 				c.BackgroundColor3 = Color3.fromRGB(24, 20, 44)
-				c.Size = UDim2.fromOffset(150, 210)
+				c.Size = UDim2.fromOffset(146, 204)
 				c.ClipsDescendants = true
 				c.LayoutOrder = i
 				c.ZIndex = 32
@@ -1637,13 +1637,13 @@ do
 				UI.stroke(c, cd.c, 3, 0)
 				-- 上：カードの絵（Card/<id>。正方形を上下少し切って出す）
 				local art = Sprite.new("Card/" .. id)
-				art.Size = UDim2.new(1, 0, 0, 140)
+				art.Size = UDim2.new(1, 0, 0, 134)
 				art.ScaleType = Enum.ScaleType.Crop
 				art.ZIndex = 32
 				art.Parent = c
 				UI.corner(art, 8)
-				UI.text({ Text = cd.n, TextSize = 18, TextColor3 = UI.C.gold, Size = UDim2.new(1, -8, 0, 24), Position = UDim2.fromOffset(4, 144), ZIndex = 33, Parent = c })
-				UI.text({ Text = cd.d, TextSize = 13, TextWrapped = true, Size = UDim2.new(1, -12, 0, 36), Position = UDim2.fromOffset(6, 170), ZIndex = 33, Parent = c })
+				UI.text({ Text = cd.n, TextSize = 18, TextColor3 = UI.C.gold, Size = UDim2.new(1, -8, 0, 24), Position = UDim2.fromOffset(4, 138), ZIndex = 33, Parent = c })
+				UI.text({ Text = cd.d, TextSize = 13, TextWrapped = true, Size = UDim2.new(1, -12, 0, 36), Position = UDim2.fromOffset(6, 164), ZIndex = 33, Parent = c })
 				c.Activated:Connect(function()
 					if pkBusy or (lastState and lastState.me and lastState.me.pk and lastState.me.pk.c) then
 						return
@@ -1670,7 +1670,7 @@ do
 					d.TextTransparency = if off then 0.6 else 0
 				end
 			end
-			c.Size = UDim2.fromOffset(if pk.c == i then 160 else 150, if pk.c == i then 220 else 210)
+			c.Size = UDim2.fromOffset(if pk.c == i then 154 else 146, if pk.c == i then 212 else 204)
 		end
 		if pk.c then
 			pkTitle.Text = if pk.w > 0 then "ほかの人を待っています（あと " .. pk.w .. " 人）　" .. pk.t .. " 秒" else "次の画面へ！"
@@ -1706,13 +1706,52 @@ do
 	local goalLbl = UI.text({ Text = "", TextSize = 12, TextColor3 = UI.C.gold, BackgroundTransparency = 0.3, BackgroundColor3 = Color3.fromRGB(16, 12, 34), AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(0, 20), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(0.5, 0, 1, 4), Visible = false, Parent = wavePanel })
 	UI.pad(goalLbl, 10, 0)
 	UI.corner(goalLbl, 6)
+	-- 中ボス・ボスの画面になったら、ルミナが左上で一言（3.5秒）
+	local say = UI.frame({ BackgroundColor3 = Color3.fromRGB(20, 14, 40), BackgroundTransparency = 0.1, Size = UDim2.fromOffset(300, 58), Position = UDim2.fromOffset(10, 96), Visible = false, ZIndex = 20, Parent = battleHud })
+	UI.corner(say, 10)
+	UI.stroke(say, Color3.fromRGB(150, 230, 130), 2, 0)
+	local sayIc = Sprite.new("Icon/lumina_face")
+	sayIc.Size = UDim2.fromOffset(46, 46)
+	sayIc.Position = UDim2.fromOffset(6, 6)
+	sayIc.ZIndex = 21
+	sayIc.Parent = say
+	local sayTx = UI.text({ Text = "", TextSize = 12, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -64, 1, -8), Position = UDim2.fromOffset(58, 4), ZIndex = 21, Parent = say })
+	local sayKey, sayN = "", 0
+	local function luminaSay(t: string)
+		sayN += 1
+		local my = sayN
+		sayTx.Text = t
+		say.Visible = true
+		UI.pop(say)
+		task.delay(3.5, function()
+			if sayN == my then
+				say.Visible = false
+			end
+		end)
+	end
 	storyHud = function(st)
 		local sg = st.sg
+		if not sg then
+			sayKey = ""
+			say.Visible = false
+		end
 		local gk = sg and string.match(tostring(st.did or ""), "^S:[^:]*:(%d+%-%d+)$")
 		local gc, gs = string.match(gk or "", "^(%d+)%-(%d+)$")
 		local gsd = gc and Story.CH[tonumber(gc)] and Story.CH[tonumber(gc)].st[tonumber(gs)]
 		goalLbl.Visible = gsd ~= nil and gsd.goal ~= nil and not st.over
 		goalLbl.Text = if gsd and gsd.goal then "目的：" .. gsd.goal else ""
+		local sk = (gk or "") .. ":" .. tostring(sg and sg.i or 0)
+		if gsd and sg and sk ~= sayKey then
+			sayKey = sk
+			local sc = gsd.scr[sg.i]
+			if sc and sc.say then
+				luminaSay(sc.say)
+			elseif sc and sc.boss then
+				luminaSay("ボスだよ！ 魔導書のゲージをためて、一気にいこう！")
+			elseif sc and sc.el then
+				luminaSay("大きい子が来る！ みんなで集中して攻撃して！")
+			end
+		end
 		local pk = st.me and st.me.pk
 		pkBox.Visible = pk ~= nil and sg ~= nil and sg.ct == nil and not st.over
 		if pk and pkBox.Visible then
