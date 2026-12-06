@@ -1147,7 +1147,10 @@ function Battle:stepOne(dt: number)
 		local q = self.queue[1]
 		if q.elite and self.story and not q.warned then
 			-- ストーリーの中ボス：先に警告アニメ（クライアントの fx "warn"）を出して、少し待ってから出す
-			q.warned = true
+			-- 同じ画面に中ボスが何体いても、警告は1回だけ
+			for _, q2 in self.queue do
+				q2.warned = true
+			end
 			self.spawnT = 1.8
 			self:fx("warn", 0, 0, 1)
 		else
