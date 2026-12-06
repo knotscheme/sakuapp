@@ -33,5 +33,8 @@ return {
 		jump = { "rbxasset://sounds/action_jump.mp3", 0.4, 1 },
 		pin = { "rbxasset://sounds/electronicpingshort.wav", 1.0, 1.5 }, -- 拡声器の「ピン」（高い）
 		pon = { "rbxasset://sounds/electronicpingshort.wav", 1.0, 1.12 }, -- 拡声器の「ポン」（低い）
+		snowThrow = { "rbxasset://sounds/swordslash.wav", 0.35, 1.9 }, -- 雪合戦：雪玉を投げる「ヒュッ」
+		snowHit = { "rbxasset://sounds/action_jump_land.mp3", 0.6, 1.25 }, -- 雪玉が当たる「ボフッ」
+		snowFall = { "rbxasset://sounds/collide.wav", 0.4, 0.8 }, -- すべって転ぶ「ドテッ」
 	},
 }

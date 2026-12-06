@@ -3306,6 +3306,7 @@ R.Notice.OnClientEvent:Connect(function(kind, a, b, c)
 	if kind == "snow" and type(a) == "table" and scene == "town" then
 		-- 雪玉：投げた人の手もとから、山なりに飛んで、当たったら雪がはじける＋相手がぶるっとする
 		local th = actors["p" .. tostring(a.u)]
+		Audio.sfx("snowThrow")
 		local function kk(ac, kind: string, dx: number, dy: number)
 			local l = math.max(1, math.sqrt(dx * dx + dy * dy))
 			ac.kick = { t = 0, dur = if kind == "lunge" then 0.24 else 0.3, dx = dx / l, dy = dy / l, kind = kind }
@@ -3335,6 +3336,9 @@ R.Notice.OnClientEvent:Connect(function(kind, a, b, c)
 				if tg then
 					kk(tg, "snow", tx - fx, ty - fy)
 					if a.fall then
+						task.delay(0.25, function()
+							Audio.sfx("snowFall")
+						end)
 						-- すべって転ぶ：投げられた向きへすべって横になり、少しして起きあがる
 						tg.fall = { t = 0, dur = 1.9, dx = if tx >= fx then 1 else -1 }
 						local t = UI.text({ Text = "すってーん！", TextSize = 11, TextColor3 = Color3.fromRGB(255, 255, 255), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(100, 14), Position = UDim2.fromOffset(tx, ty - 70), ZIndex = 4001, Parent = actorsLayer })
@@ -3346,7 +3350,7 @@ R.Notice.OnClientEvent:Connect(function(kind, a, b, c)
 						end)
 					end
 				end
-				Audio.sfx("pon")
+				Audio.sfx("snowHit")
 				if a.n then
 					local t = UI.text({ Text = "ヒット！ " .. a.n, TextSize = 10, TextColor3 = Color3.fromRGB(180, 220, 255), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(90, 14), Position = UDim2.fromOffset(a.fx, a.fy - 100), ZIndex = 4001, Parent = actorsLayer })
 					t.TextStrokeTransparency = 0
@@ -4808,7 +4812,40 @@ RunService.RenderStepped:Connect(function(dt)
 					a.pose = ps
 					Sprite.applyAvatar(a.img, a.opts.av, a.flip, ps)
 				end
-				a.img.Position = UDim2.new()
+				-- 雪合戦：投げる（前へ少し出る）・当たる（青白くぶるっ）・すべって転ぶ（横になって起きあがる）
+				local ox, oy, rot = 0, 0, 0
+				local k = a.kick
+				if k and (k.kind == "lunge" or k.kind == "snow") then
+					k.t += dt
+					local p = math.min(1, k.t / k.dur)
+					if k.kind == "lunge" then
+						local m = Fx.kf(p, { { 0, 0 }, { 0.3, -3 }, { 0.55, 7 }, { 1, 0 } })
+						ox = math.floor(k.dx * m + 0.5)
+					else
+						local m = Fx.kf(p, { { 0, 0 }, { 0.2, 5 }, { 1, 0 } }) + (if p < 0.6 then (math.floor(k.t * 40) % 2) * 1.5 else 0)
+						ox = math.floor(k.dx * m + 0.5)
+						local r = Fx.kf(p, { { 0, 0.5 }, { 0.5, 0.25 }, { 1, 0 } })
+						a.img.ImageColor3 = Color3.new(1 - r * 0.5, 1 - r * 0.2, 1)
+					end
+					if p >= 1 then
+						a.kick = nil
+						a.img.ImageColor3 = Color3.new(1, 1, 1)
+					end
+				end
+				local fl = a.fall
+				if fl then
+					fl.t += dt
+					local p = math.min(1, fl.t / fl.dur)
+					local ang = Fx.kf(p, { { 0, 0 }, { 0.15, 96 }, { 0.21, 86 }, { 0.27, 90 }, { 0.8, 90 }, { 1, 0 } })
+					rot = ang * fl.dx
+					ox += math.floor(fl.dx * Fx.kf(p, { { 0, 0 }, { 0.25, 18 }, { 0.8, 18 }, { 1, 0 } }) + 0.5)
+					oy += math.floor(30 * ang / 90 + 0.5)
+					if p >= 1 then
+						a.fall = nil
+					end
+				end
+				a.img.Position = UDim2.fromOffset(ox, oy)
+				a.img.Rotation = rot
 			else
 				local oy, rot = 0, 0
 				if a.moving > 0.3 then
