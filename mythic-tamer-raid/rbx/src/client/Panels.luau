@@ -30,6 +30,7 @@ local gachaInfo
 local ctx -- init から渡される
 P.current = nil :: string?
 local redraw: (() -> ())? = nil
+local achList: (Frame) -> () -- イベントの「実績」タブ（ストーリーのところで作る）
 
 local function hex(h: string): Color3
 	return Color3.fromHex(h)
@@ -2000,7 +2001,7 @@ function P.event(tab: string?)
 	open("event", "イベント", 780, 440, function(body)
 		local d = ctx.prof()
 		local q = Daily.fix(d)
-		UI.tabs(body, { { "main", "メインクエスト" }, { "daily", "デイリー報酬" }, { "quest", "デイリークエスト" }, { "code", "コード入力" } }, evTab, function(k)
+		UI.tabs(body, { { "main", "メインクエスト" }, { "daily", "デイリー報酬" }, { "quest", "デイリークエスト" }, { "ach", "実績" .. (if P.achReady(d) > 0 then "（" .. P.achReady(d) .. "）" else "") }, { "code", "コード入力" } }, evTab, function(k)
 			evTab = k
 			P.refresh()
 		end)
@@ -2081,6 +2082,10 @@ function P.event(tab: string?)
 			task.defer(function()
 				sf.CanvasPosition = Vector2.new(0, jump)
 			end)
+			return
+		end
+		if evTab == "ach" then
+			achList(B)
 			return
 		end
 		if evTab == "code" then
@@ -2588,6 +2593,25 @@ function P.sortie()
 		local list = Raid.todayList(ctx.now())
 		local rk = list[1]
 		local cards = {
+			{ "ストーリー", "左から右へ進む物語のステージ。仲間と6人まで", function(card, ch)
+				local bg = Sprite.new("DunBg/" .. Dungeons[1].id)
+				bg.Size = UDim2.fromScale(1, 1)
+				bg.ScaleType = Enum.ScaleType.Crop
+				bg.ImageColor3 = Color3.fromRGB(150, 160, 150)
+				bg.Parent = card
+				UI.corner(bg, 10)
+				local ok, _, w, h = pcall(Sprite.content, "Icon/lumina_big")
+				if ok and w and w > 0 then
+					local img = Sprite.new("Icon/lumina_big")
+					local k = (ch - 90) / h
+					img.Size = UDim2.fromOffset(w * k, h * k)
+					img.AnchorPoint = Vector2.new(0.5, 0)
+					img.Position = UDim2.new(0.5, 0, 0, 8)
+					img.Parent = card
+				end
+			end, function()
+				P.story()
+			end },
 			{ "ダンジョン", "WAVEを進めてモンスター・装備・コインを集める", function(card, ch)
 				local bg = Sprite.new("DunBg/" .. Dungeons[RS.d].id)
 				bg.Size = UDim2.fromScale(1, 1)
@@ -2616,25 +2640,6 @@ function P.sortie()
 			end, function()
 				P.raid()
 			end },
-			{ "ストーリー", "左から右へ進む物語のステージ。仲間と6人まで", function(card, ch)
-				local bg = Sprite.new("DunBg/" .. Dungeons[1].id)
-				bg.Size = UDim2.fromScale(1, 1)
-				bg.ScaleType = Enum.ScaleType.Crop
-				bg.ImageColor3 = Color3.fromRGB(150, 160, 150)
-				bg.Parent = card
-				UI.corner(bg, 10)
-				local ok, _, w, h = pcall(Sprite.content, "Icon/lumina")
-				if ok and w and w > 0 then
-					local img = Sprite.new("Icon/lumina")
-					local k = (ch - 90) / h
-					img.Size = UDim2.fromOffset(w * k, h * k)
-					img.AnchorPoint = Vector2.new(0.5, 0)
-					img.Position = UDim2.new(0.5, 0, 0, 8)
-					img.Parent = card
-				end
-			end, function()
-				P.story()
-			end },
 		}
 		local bw = BW or body.AbsoluteSize.X
 		local bh = BH or body.AbsoluteSize.Y
@@ -2659,10 +2664,10 @@ function P.sortie()
 			sg.Rotation = 90
 			sg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.45, 0.25), NumberSequenceKeypoint.new(1, 0.1) })
 			sg.Parent = sh
-			local CC = { UI.C.gold, Color3.fromRGB(230, 170, 255), Color3.fromRGB(150, 235, 140) }
-			UI.text({ Text = c[1], TextSize = 22, TextColor3 = CC[i], Size = UDim2.new(1, -16, 0, 26), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 8, 1, -30), ZIndex = 6, Parent = card })
+			local CC = ({ ["ダンジョン"] = { UI.C.gold, UI.C.gold }, ["レイド"] = { Color3.fromRGB(230, 170, 255), Color3.fromRGB(190, 120, 255) }, ["ストーリー"] = { Color3.fromRGB(150, 235, 140), Color3.fromRGB(110, 210, 100) } })[c[1]]
+			UI.text({ Text = c[1], TextSize = 22, TextColor3 = CC[1], Size = UDim2.new(1, -16, 0, 26), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 8, 1, -30), ZIndex = 6, Parent = card })
 			UI.text({ Text = c[2], TextSize = 11, TextColor3 = UI.C.lav, TextWrapped = true, Size = UDim2.new(1, -16, 0, 26), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 8, 1, -4), ZIndex = 6, Parent = card })
-			UI.stroke(card, ({ UI.C.gold, Color3.fromRGB(190, 120, 255), Color3.fromRGB(110, 210, 100) })[i], 2, 0.2)
+			UI.stroke(card, CC[2], 2, 0.2)
 			card.MouseButton1Click:Connect(c[4])
 		end
 	end)
@@ -2719,7 +2724,7 @@ function P.talk(lines, onDone: (() -> ())?)
 		for _, c in face:GetChildren() do
 			c:Destroy()
 		end
-		local key = if ln[1] == "lumina" then "Icon/lumina" else ln[1]
+		local key = if ln[1] == "lumina" then "Icon/lumina_big" else ln[1]
 		local ok, _, w, h = pcall(Sprite.content, key)
 		if ok and w and w > 0 then
 			local img = Sprite.new(key)
@@ -2853,11 +2858,11 @@ function P.story()
 				achN += 1
 			end
 		end
-		UI.btn(bar, { text = "実績・称号" .. (if achN > 0 then "（" .. achN .. "）" else ""), kind = if achN > 0 then "gold" else "sub", ts = 12, size = UDim2.fromOffset(130, 36), order = 2 }, function()
-			P.storyAch()
+		UI.btn(bar, { text = "実績" .. (if achN > 0 then "（" .. achN .. "）" else ""), kind = if achN > 0 then "gold" else "sub", ts = 12, size = UDim2.fromOffset(110, 36), order = 2 }, function()
+			P.event("ach")
 		end)
-		UI.btn(bar, { text = "ストーリーの本", kind = "sub", ts = 12, size = UDim2.fromOffset(130, 36), order = 3 }, function()
-			P.storyBook()
+		UI.btn(bar, { text = "本・称号", kind = "sub", ts = 12, size = UDim2.fromOffset(110, 36), order = 3 }, function()
+			P.storyMenu()
 		end)
 		-- 右：えらんだステージ
 		local sd = C.st[SS.st]
@@ -2938,13 +2943,59 @@ function P.story()
 	end)
 end
 
--- ストーリーの本：一度見た（スキップした）お話を読みかえす
-function P.storyBook()
-	open("sbook", "ストーリーの本", 620, 330, function(body)
-		local s = storyOf(ctx.prof())
-		local sf = UI.scroll(body, UDim2.fromScale(1, 1))
+-- 街の右上「ストーリー」：ストーリーの本（一度見たお話を読みかえす）と称号（つける・はずす）
+local smTab = "book"
+function P.storyMenu(tab: string?)
+	smTab = tab or smTab
+	open("smenu", "ストーリー", 640, 340, function(body)
+		local d = ctx.prof()
+		local s = storyOf(d)
+		UI.tabs(body, { { "book", "ストーリーの本" }, { "title", "称号" } }, smTab, function(k)
+			smTab = k
+			P.refresh()
+		end)
+		UI.btn(body, { text = "ステージへ", kind = "green", ts = 12, size = UDim2.fromOffset(100, 28), anchor = Vector2.new(1, 0), pos = UDim2.new(1, 0, 0, 0) }, function()
+			P.story()
+		end)
+		local sf = UI.scroll(body, UDim2.new(1, 0, 1, -36), UDim2.fromOffset(0, 36))
 		UI.vlist(sf, 5)
 		local n = 0
+		local function row(h: number): Frame
+			n += 1
+			local r = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, -4, 0, h), LayoutOrder = n, Parent = sf })
+			UI.grad(r, UI.C.card, UI.C.card2)
+			UI.corner(r, 8)
+			UI.stroke(r, UI.C.edge, 1, 0.55)
+			return r
+		end
+		if smTab == "title" then
+			local cur = Story.title(d and d.title)
+			local r0 = row(40)
+			UI.text({ Text = "いまの称号：" .. (if cur then "<font color=\"#ffd84a\">《" .. cur .. "》</font>" else "なし"), RichText = true, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -120, 1, 0), Position = UDim2.fromOffset(10, 0), Parent = r0 })
+			if cur then
+				UI.btn(r0, { text = "はずす", kind = "sub", ts = 12, size = UDim2.fromOffset(90, 30), anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -6, 0.5, 0) }, function()
+					ctx.act("story", "title", "")
+				end)
+			end
+			local any = false
+			for _, a in Story.ACH do
+				if s.ach[a.id] then
+					any = true
+					local r = row(40)
+					local on = d and d.title == a.id
+					UI.text({ Text = "《" .. a.title .. "》　<font size=\"11\" color=\"#a99cc8\">" .. a.n .. "</font>", RichText = true, TextSize = 14, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -130, 1, 0), Position = UDim2.fromOffset(10, 0), Parent = r })
+					UI.btn(r, { text = if on then "つけている" else "つける", kind = if on then "sub" else "green", dis = on, ts = 12, size = UDim2.fromOffset(100, 30), anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -6, 0.5, 0) }, function()
+						if not on then
+							ctx.act("story", "title", a.id)
+						end
+					end)
+				end
+			end
+			if not any then
+				UI.text({ Text = "称号はまだありません。イベントの「実績」で受け取ると、ここでつけられます。", TextSize = 12, TextColor3 = UI.C.mute, TextWrapped = true, Size = UDim2.new(1, -8, 0, 40), LayoutOrder = 999, Parent = sf })
+			end
+			return
+		end
 		for ci, C in Story.CH do
 			n += 1
 			UI.text({ Text = C.n, TextSize = 15, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 22), LayoutOrder = n, Parent = sf })
@@ -2954,13 +3005,9 @@ function P.storyBook()
 					if not lines then
 						continue
 					end
-					n += 1
 					local k = Story.key(ci, si) .. part
 					local rd = s.read[k] == true
-					local r = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, -4, 0, 38), LayoutOrder = n, Parent = sf })
-					UI.grad(r, UI.C.card, UI.C.card2)
-					UI.corner(r, 8)
-					UI.stroke(r, UI.C.edge, 1, 0.55)
+					local r = row(38)
 					UI.text({ Text = Story.key(ci, si) .. "　" .. (if rd then sd.n .. (if part == "a" then "（そのあと）" else "") else "まだ読んでいません"), TextSize = 13, TextColor3 = if rd then UI.C.text else UI.C.mute, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -110, 1, 0), Position = UDim2.fromOffset(10, 0), Parent = r })
 					if rd then
 						UI.btn(r, { text = "読む", kind = "green", ts = 13, size = UDim2.fromOffset(80, 30), anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -6, 0.5, 0) }, function()
@@ -2973,57 +3020,61 @@ function P.storyBook()
 	end)
 end
 
--- 実績：受け取るとダイヤと称号。称号は名前の上に出る（1つだけつけられる）
-function P.storyAch()
-	open("sach", "実績・称号", 680, 340, function(body)
-		local d = ctx.prof()
-		local s = storyOf(d)
-		local top = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 30), Parent = body })
-		local cur = Story.title(d and d.title)
-		UI.text({ Text = "いまの称号：" .. (if cur then "<font color=\"#ffd84a\">《" .. cur .. "》</font>" else "なし"), RichText = true, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -120, 1, 0), Parent = top })
-		if cur then
-			UI.btn(top, { text = "はずす", kind = "sub", ts = 12, size = UDim2.fromOffset(90, 28), anchor = Vector2.new(1, 0), pos = UDim2.new(1, 0, 0, 0) }, function()
-				ctx.act("story", "title", "")
-			end)
-		end
-		local sf = UI.scroll(body, UDim2.new(1, 0, 1, -36), UDim2.fromOffset(0, 36))
-		UI.vlist(sf, 5)
-		for i, a in Story.ACH do
-			local v, g = Story.prog(s, a)
-			local done = v >= g
-			local got = s.ach[a.id] ~= nil
-			local r = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, -4, 0, 48), LayoutOrder = i, Parent = sf })
-			UI.grad(r, if done and not got then UI.C.cardOn else UI.C.card, UI.C.card2)
-			UI.corner(r, 8)
-			UI.stroke(r, if done and not got then UI.C.gold else UI.C.edge, if done and not got then 2 else 1, if done and not got then 0 else 0.55)
-			UI.text({ Text = a.n .. "　<font size=\"11\" color=\"#a99cc8\">" .. a.d .. "</font>", RichText = true, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -150, 0, 20), Position = UDim2.fromOffset(10, 4), Parent = r })
-			local pv = if g > 1 and a.kind ~= "speed" then "（" .. math.min(v, g) .. "/" .. g .. "）" else ""
-			UI.text({ Text = "ダイヤ" .. a.gem .. "・称号《" .. a.title .. "》" .. pv, TextSize = 11, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -150, 0, 16), Position = UDim2.fromOffset(10, 26), Parent = r })
-			local bo = { ts = 12, size = UDim2.fromOffset(120, 32), anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -8, 0.5, 0) }
-			if got then
-				if d and d.title == a.id then
-					bo.text, bo.kind, bo.dis = "つけている", "sub", true
-					UI.btn(r, bo, function() end)
-				else
-					bo.text, bo.kind = "称号をつける", "sub"
-					UI.btn(r, bo, function()
-						ctx.act("story", "title", a.id)
-					end)
-				end
-			elseif done then
-				bo.text, bo.kind = "受け取る", "gold"
-				UI.btn(r, bo, function()
-					local res = ctx.act("story", "ach", a.id)
-					if res and res.ok then
-						ctx.banner("実績「" .. a.n .. "」", res.msg, UI.C.gold)
-					end
-				end)
-			else
-				bo.text, bo.kind, bo.dis = "未達成", "sub", true
-				UI.btn(r, bo, function() end)
-			end
-		end
+-- 実績のリスト（イベントの「実績」タブ）。受け取るとダイヤと称号（称号は街の右上「ストーリー」でつける）
+achList = function(B: Frame)
+	local d = ctx.prof()
+	local s = storyOf(d)
+	local sf = UI.scroll(B, UDim2.fromScale(1, 1))
+	UI.vlist(sf, 5)
+	-- 受け取れるもの → まだ → 受け取り済み の順
+	local list = {}
+	for i, a in Story.ACH do
+		local v, g = Story.prog(s, a)
+		local got = s.ach[a.id] ~= nil
+		local done = v >= g
+		table.insert(list, { a = a, v = v, g = g, got = got, done = done, o = (if done and not got then 0 elseif not got then 100 else 200) + i })
+	end
+	table.sort(list, function(x, y)
+		return x.o < y.o
 	end)
+	for i, x in list do
+		local a = x.a
+		local hot = x.done and not x.got
+		local r = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, -4, 0, 48), LayoutOrder = i, Parent = sf })
+		UI.grad(r, if hot then UI.C.cardOn else UI.C.card, UI.C.card2)
+		UI.corner(r, 8)
+		UI.stroke(r, if hot then UI.C.gold else UI.C.edge, if hot then 2 else 1, if hot then 0 else 0.55)
+		UI.text({ Text = a.n .. "　<font size=\"11\" color=\"#a99cc8\">" .. a.d .. "</font>", RichText = true, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -150, 0, 20), Position = UDim2.fromOffset(10, 4), Parent = r })
+		local pv = if x.g > 1 and a.kind ~= "speed" then "（" .. math.min(x.v, x.g) .. "/" .. x.g .. "）" else ""
+		UI.text({ Text = "ダイヤ" .. a.gem .. "・称号《" .. a.title .. "》" .. pv, TextSize = 11, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -150, 0, 16), Position = UDim2.fromOffset(10, 26), Parent = r })
+		local bo = { ts = 12, size = UDim2.fromOffset(120, 32), anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -8, 0.5, 0) }
+		if x.got then
+			bo.text, bo.kind, bo.dis = "受け取り済み", "sub", true
+		elseif x.done then
+			bo.text, bo.kind = "受け取る", "gold"
+		else
+			bo.text, bo.kind, bo.dis = "未達成", "sub", true
+		end
+		UI.btn(r, bo, function()
+			if bo.dis then
+				return
+			end
+			local res = ctx.act("story", "ach", a.id)
+			if res and res.ok then
+				ctx.banner("実績「" .. a.n .. "」", res.msg .. "（街の右上「ストーリー」でつけられます）", UI.C.gold)
+			end
+		end)
+	end
+end
+P.achReady = function(d): number
+	local s = storyOf(d)
+	local n = 0
+	for _, a in Story.ACH do
+		if not s.ach[a.id] and Story.done(s, a) then
+			n += 1
+		end
+	end
+	return n
 end
 
 -- 章の★報酬（★の合計で3段階）
@@ -3034,6 +3085,9 @@ function P.storyChest()
 		local total = Story.stars(s, SS.ch)
 		local got = s.chest[tostring(SS.ch)] or 0
 		UI.text({ Text = "いまの★ " .. total .. " / " .. #C.st * 3, TextSize = 14, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 22), Parent = body })
+		UI.btn(body, { text = "もどる", kind = "sub", ts = 12, size = UDim2.fromOffset(90, 24), anchor = Vector2.new(1, 0), pos = UDim2.new(1, 0, 0, 0) }, function()
+			P.story()
+		end)
 		for i, c in C.chest do
 			local r = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, 0, 0, 44), Position = UDim2.fromOffset(0, 28 + (i - 1) * 50), Parent = body })
 			UI.grad(r, UI.C.card, UI.C.card2)
@@ -3453,10 +3507,20 @@ function P.result(res)
 			ctx.close()
 			ctx.returnTown(nil)
 		end)
-		UI.btn(br, { text = "同じルームで再戦", kind = "sub", size = UDim2.fromOffset(220, 40), order = 2 }, function()
+		UI.btn(br, { text = "同じルームで再戦", kind = "sub", size = UDim2.fromOffset(if res.story then 180 else 220, 40), order = 2 }, function()
 			ctx.close()
 			ctx.returnTown("room")
 		end)
+		if res.story then
+			-- ストーリー：ステージをえらぶ画面へ（クリアしたら次のステージをえらんでおく）
+			UI.btn(br, { text = if res.clear then "次のステージへ" else "ステージをえらぶ", kind = "gold", size = UDim2.fromOffset(180, 40), order = 3 }, function()
+				if res.clear and Story.CH[res.sch] and Story.CH[res.sch].st[res.sst + 1] then
+					SS.st = res.sst + 1
+				end
+				ctx.close()
+				ctx.returnTown("story")
+			end)
+		end
 	end)
 end
 

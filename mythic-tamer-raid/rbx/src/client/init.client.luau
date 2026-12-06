@@ -873,10 +873,11 @@ do
 		{ "book", "図鑑", Color3.fromRGB(146, 96, 228), function() Panels.dex() end },
 		{ "bag", "バッグ", Color3.fromRGB(70, 140, 240), function() Panels.bag() end },
 		{ "crown", "クラス", Color3.fromRGB(60, 170, 170), function() Panels.classShop() end },
+		{ "book_grass", "ストーリー", Color3.fromRGB(110, 210, 100), function() Panels.storyMenu() end },
 		{ "lumina_face", "遊び方", Color3.fromRGB(120, 210, 110), function() Tutorial.card(tutLayer()) end },
 	}
 	-- ボタン：濃い紺の板（ほかの窓と同じ）に太い黒ぶち。上に色の帯、アイコンは大きめ、文字はふちどり
-	local BW_, BH_, GAP = 46, 42, 4 -- 7つ並ぶので小さめ
+	local BW_, BH_, GAP = 46, 42, 4 -- 8つ並ぶので小さめ
 	-- 右上（コイン・ダイヤの下）に横一列。左はしのつまみで右へ隠せる
 	local RW = #items * (BW_ + GAP) - GAP
 	local menuBox = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(RW + 34, BH_ + 10), Position = UDim2.new(1, -2, 0, -4), ClipsDescendants = true, Parent = townHud })
@@ -917,7 +918,7 @@ do
 		ic.AnchorPoint = Vector2.new(0.5, 0)
 		ic.Position = UDim2.new(0.5, 0, 0, 6)
 		ic.Parent = b
-		local lt = UI.text({ Text = it[2], TextSize = 10, Size = UDim2.new(1, 0, 0, 12), Position = UDim2.fromOffset(0, 28), Parent = b })
+		local lt = UI.text({ Text = it[2], TextSize = if utf8.len(it[2]) >= 5 then 8 else 10, Size = UDim2.new(1, 0, 0, 12), Position = UDim2.fromOffset(0, 28), Parent = b })
 		local ts = Instance.new("UIStroke")
 		ts.Color = Color3.fromRGB(6, 8, 15)
 		ts.Thickness = 1.5
@@ -1795,8 +1796,15 @@ Panels.init({
 	end,
 	banner = showBanner,
 	returnTown = function(stay)
-		R.ReturnTown:FireServer(stay)
-		if stay == "room" then
+		R.ReturnTown:FireServer(if stay == "story" then nil else stay)
+		if stay == "story" then
+			-- ストーリーのリザルトから：街にもどったらステージをえらぶ画面
+			task.delay(1.2, function()
+				if scene == "town" then
+					Panels.story()
+				end
+			end)
+		elseif stay == "room" then
 			task.delay(0.8, function()
 				if rooms and rooms.mine then
 					Panels.room()
@@ -1894,6 +1902,7 @@ local function refreshProfile()
 			ev += 1
 		end
 	end
+	ev += Panels.achReady(profile) -- ストーリーの実績（受け取れるもの）
 	evBadge.Visible = ev > 0
 	evBadge.Text = tostring(ev)
 	-- 図鑑：ダイヤを受け取れる体数
