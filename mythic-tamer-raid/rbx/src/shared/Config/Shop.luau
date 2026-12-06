@@ -203,4 +203,7 @@ end
 function Shop.has(d, key: string): boolean
 	return d ~= nil and type(d.pass) == "table" and d.pass[key] == true
 end
+-- コミュニティ（グループ）の参加特典：参加していれば1人1回
+Shop.GROUP = { id = 465557994, gems = 300, any = 1, eggs = { { "rainbow", 1 } } }
+
 return Shop

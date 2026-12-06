@@ -826,6 +826,22 @@ R.Act.OnServerInvoke = function(plr, action, a, b)
 	if action == "snow" then
 		return snowAct(plr, a, b)
 	end
+	-- コミュニティの参加特典：参加していれば1回だけ（参加はサーバーで確かめる）
+	if action == "grp" then
+		if d.grp then
+			return { err = "もう受け取っています" }
+		end
+		local ok, inG = pcall(plr.IsInGroup, plr, ShopCfg.GROUP.id)
+		if not ok then
+			return { err = "確かめられませんでした。少ししてからもう一度ためしてね" }
+		end
+		if not inG then
+			return { err = "コミュニティに参加すると受け取れます" }
+		end
+		d.grp = true
+		grantPack(plr, d, { key = "grp", gems = ShopCfg.GROUP.gems, any = ShopCfg.GROUP.any, eggs = ShopCfg.GROUP.eggs })
+		return { ok = true }
+	end
 	if action == "snowHold" then
 		-- ためはじめ：まわりの人の画面にも、頭の上で大きくなる雪玉を出す
 		local pos = townPos[plr]

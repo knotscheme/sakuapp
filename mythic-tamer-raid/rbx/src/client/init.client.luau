@@ -1209,6 +1209,60 @@ do
 		end
 	end)
 end
+-- コミュニティの参加特典：ショップの下。受け取ったら消える。未参加なら参加の確認を出してから受け取る
+do
+	local G = require(Shared.Config.Shop).GROUP
+	local busy = false
+	local grpBtn
+	grpBtn = UI.button({ Text = "", Visible = false, Size = UDim2.fromOffset(68, 62), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 198), BackgroundColor3 = Color3.new(1, 1, 1), Parent = townHud }, function()
+		if busy then
+			return
+		end
+		busy = true
+		local inG = false
+		pcall(function()
+			inG = player:IsInGroup(G.id)
+		end)
+		if not inG then
+			pcall(function()
+				game:GetService("GroupService"):PromptJoinAsync(G.id)
+			end)
+			pcall(function()
+				inG = player:IsInGroup(G.id)
+			end)
+		end
+		local r = R.Act:InvokeServer("grp")
+		if r and r.ok then
+			toast("参加特典：ダイヤ" .. G.gems .. "・共通チケット" .. G.any .. "枚・虹のたまごをゲット！", "Icon/gem")
+			grpBtn.Visible = false
+		elseif r and r.err then
+			toast(r.err)
+		end
+		busy = false
+	end)
+	for _, c in grpBtn:GetChildren() do
+		if c:IsA("UIStroke") or c.Name == "Hi" then
+			c:Destroy()
+		end
+	end
+	UI.grad(grpBtn, Color3.fromRGB(40, 120, 90), Color3.fromRGB(16, 60, 44))
+	UI.corner(grpBtn, 12)
+	UI.stroke(grpBtn, Color3.fromRGB(255, 216, 74), 2, 0)
+	local ic = Sprite.new("Icon/gem")
+	ic.Size = UDim2.fromOffset(34, 34)
+	ic.AnchorPoint = Vector2.new(0.5, 0)
+	ic.Position = UDim2.new(0.5, 0, 0, 4)
+	ic.ZIndex = 2
+	ic.Parent = grpBtn
+	local lb = UI.text({ Text = "参加特典", TextSize = 12, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 1, -18), ZIndex = 3, Parent = grpBtn })
+	UI.stroke(lb, Color3.fromRGB(6, 8, 15), 1.5, 0)
+	task.spawn(function()
+		while grpBtn.Parent do
+			grpBtn.Visible = profile ~= nil and not profile.grp
+			task.wait(1)
+		end
+	end)
+end
 local roomBtn = UI.button({ Text = "ルームにいます", TextSize = 14, Visible = false, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(150, 30), Position = UDim2.new(1, -8, 0, 78), BackgroundColor3 = UI.C.red, Parent = townHud }, function()
 	Panels.room()
 end)
