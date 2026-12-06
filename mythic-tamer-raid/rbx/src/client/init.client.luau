@@ -3539,17 +3539,13 @@ local function applyFx(list)
 		elseif kind == "warn" then
 			-- ストーリーの中ボス（a＝1）・ラスボス（a＝2）の前の警告アニメ
 			Fx.warn(a)
-			Audio.sfx("wave")
+			Audio.sfx(if a >= 2 then "w_alarm_big" else "w_alarm") -- 警告音「ビーン、ビーン」（tools/make_sfx.py）
 			if a >= 2 then
 				shake(6, 0.5)
 				Audio.sfx("boom", 0.6)
 				task.delay(0.9, function()
 					shake(12, 0.6)
 					Audio.sfx("boom")
-				end)
-			else
-				task.delay(0.25, function()
-					Audio.sfx("pin")
 				end)
 			end
 		elseif kind == "sgo" then

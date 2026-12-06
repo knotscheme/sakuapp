@@ -199,3 +199,26 @@ for k, n in enumerate((76, 81, 88), 1):
     t = t_(0.15)
     knock = np.sin(2 * np.pi * 900 * t) * np.exp(-t / 0.02) * 0.5 + hp(noise(0.15), 3000) * np.exp(-t / 0.01) * 0.3
     save(f'h_tap{k}', mix([(0, knock), (0.02, bell(midi(n), 0.8, 0.3, 0.5)), (0.08, bell(midi(n + 7), 0.8, 0.3, 0.3))], 1.0), wet=0.25)
+
+# 8) ボス前の警告音「ビーン、ビーン」：にごった四角い波のブザー（w_alarm＝中ボス2回、w_alarm_big＝ラスボス3回・低くて重い）
+def buzz(f, d, amp=1.0, det=1.012):
+    t = t_(d)
+    s = np.zeros_like(t)
+    for ff in (f, f * det):  # 少しずらした2本でうなり（ビーン）
+        ph = 2 * np.pi * ff * t
+        s += np.tanh(np.sin(ph) * 4) * 0.5  # 角のまるい四角い波
+    s = lp(s, 4200)
+    a = np.clip(t / 0.015, 0, 1) * np.clip((d - t) / 0.04, 0, 1)
+    return s * a * amp
+
+
+save('w_alarm', mix([(0, buzz(740, 0.42)), (0, buzz(1110, 0.42, 0.35)),
+                     (0.55, buzz(740, 0.42)), (0.55, buzz(1110, 0.42, 0.35))], 1.2), wet=0.2)
+parts = []
+for i in range(3):
+    at = i * 0.62
+    parts += [(at, buzz(370, 0.5)), (at, buzz(392, 0.5, 0.7)), (at, buzz(185, 0.5, 0.5, 1.02))]  # 短2度でぶつけて不気味に
+t = t_(2.2)
+rumble = lp(noise(2.2), 120) * np.clip(t / 0.3, 0, 1) * np.clip((2.2 - t) / 0.4, 0, 1) * 1.5
+parts.append((0, rumble))
+save('w_alarm_big', mix(parts, 2.4), wet=0.3, size=1.2)
