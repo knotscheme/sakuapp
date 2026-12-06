@@ -3143,6 +3143,10 @@ do
 end
 
 R.Notice.OnClientEvent:Connect(function(kind, a, b, c)
+	if kind == "plan" then
+		Panels.planGo(a, b == true)
+		return
+	end
 	if kind == "afkFail" then
 		toast("入り直しがうまくいきませんでした。少ししてからもう一度ためします")
 		return

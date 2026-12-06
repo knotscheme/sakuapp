@@ -1951,7 +1951,9 @@ function Battle:storyEnd(clear: boolean)
 			Battle.onFinish(a.plr, self:storyRes(a, clear, stars))
 		end
 	end
+	Battle.onStoryEnd(self, clear)
 end
+Battle.onStoryEnd = function(_b, _clear: boolean) end -- 協力のとき、チームのオート（行き先をそろえる）を始める（init.server が決める）
 
 function Battle:storyView()
 	if not self.story then

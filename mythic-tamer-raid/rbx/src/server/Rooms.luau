@@ -23,10 +23,11 @@ end
 -- 出撃のときにリザルトに残っている人は、ルームから外す（放置の人がいても、もどった人だけで出撃できる）
 local function dropResult(r)
 	for _, p in table.clone(r.members) do
-		if Rooms.inResult(p) then
+		if Rooms.inResult(p) or (r.team and not r.team[p]) then
 			Rooms.leave(p)
 		end
 	end
+	r.team = nil
 end
 -- 出撃する。失敗したら（エラー）待ちにもどして理由を返す
 local function startRoom(r): string?
@@ -77,6 +78,13 @@ function Rooms.leave(plr: Player)
 	if r.anext then
 		r.anext[plr] = nil
 	end
+	if r.plan then
+		r.plan.k[plr] = nil
+		r.plan.s[plr] = nil
+	end
+	if r.team then
+		r.team[plr] = nil
+	end
 	if #r.members == 0 then
 		Rooms.rooms[r.id] = nil
 	elseif r.host == plr then
@@ -90,13 +98,16 @@ end
 
 -- ストーリーのオート（協力）：ルームの全員が同じステージへの出撃をたのんだら、そのステージでそのまま出撃する
 function Rooms.tryAutoNext(r)
+	heal(r) -- リザルトに残っている人がいても「待ち」にもどす
 	if Rooms.rooms[r.id] ~= r or r.state ~= "wait" or not r.anext or not r.story then
 		return
 	end
 	local key
 	for _, p in r.members do
 		local k = r.anext[p]
-		if not Rooms.inResult(p) then -- リザルトに残っている人は待たない
+		-- チームで行き先が決まったら、チームの人だけを待つ（リザルトから戻ってくる途中でも待つ）。決まっていなければ、リザルトに残っている人は待たない
+		local wait = if r.team then r.team[p] == true else not Rooms.inResult(p)
+		if wait then
 			if not k or (key and k ~= key) then
 				return
 			end
@@ -122,6 +133,111 @@ function Rooms.tryAutoNext(r)
 		return
 	end
 	Rooms.onChange()
+end
+
+-- ストーリーの協力：クリア（失敗）のあと、だれがどの行き先（次へ／くり返す／ぬける）にしているかをそろえる。
+-- r.plan = { k = { [plr] = "2-1" or false }, s = { [plr] = "next"|"repeat"|"stop"|"off" }, dl = 出撃する時刻, t0, ask = ホストのお願い }
+-- 全員（ぬける人以外）がそろったら6秒後、そろわないときは最長30秒で、多い行き先の人たちが一緒に出撃。ほかの人はそれぞれの設定で
+local PLAN_GO, PLAN_WAIT, PLAN_MAX = 6, 15, 30
+Rooms.onPlan = function(_plr: Player, _key: string | false, _team: boolean) end -- 決まった行き先を知らせる（init.server が決める）
+local function planSettled(r): boolean
+	local key
+	for _, p in r.members do
+		local k = r.plan.k[p]
+		if k then
+			if key and k ~= key then
+				return false
+			end
+			key = k
+		end
+	end
+	return key ~= nil
+end
+local function planTime(r)
+	local P = r.plan
+	local now = os.clock()
+	if planSettled(r) then
+		P.dl = math.min(P.dl, now + PLAN_GO)
+	else
+		P.dl = math.min(math.max(P.dl, now + 8), P.t0 + PLAN_MAX)
+	end
+end
+function Rooms.planStart(r, ch: number, st: number, clear: boolean, profOf)
+	if Rooms.rooms[r.id] ~= r or not r.story or #r.members < 2 then
+		return
+	end
+	local P = { k = {}, s = {}, t0 = os.clock(), dl = os.clock() + PLAN_WAIT }
+	for _, p in r.members do
+		local d = profOf(p)
+		local A = d and d.auto
+		if type(A) == "table" and A.on and (A.af == "next" or A.af == "repeat") then
+			local nc, ns = ch, st
+			if A.af == "next" and clear then
+				nc, ns = Story.after(ch, st)
+			end
+			P.k[p] = if nc and Rooms.canStory(p, nc, ns) == nil then Story.key(nc, ns) else false
+			P.s[p] = A.af
+		else
+			P.k[p] = false
+			P.s[p] = if type(A) == "table" and A.on then "stop" else "off"
+		end
+	end
+	r.plan = P
+	if planSettled(r) then
+		P.dl = os.clock() + PLAN_GO
+	end
+	Rooms.onChange()
+end
+local function parseKey(key)
+	local ch, st = string.match(type(key) == "string" and key or "", "^(%d+)%-(%d+)$")
+	ch, st = tonumber(ch), tonumber(st)
+	if ch and st and Story.CH[ch] and Story.CH[ch].st[st] then
+		return ch, st
+	end
+	return nil, nil
+end
+-- 決める：いちばん多い行き先（同じ数ならホストの行き先、なければ番号の小さい方）
+local function planResolve(r)
+	local P = r.plan
+	r.plan = nil
+	local cnt = {}
+	for _, p in r.members do
+		local k = P.k[p]
+		if k then
+			cnt[k] = (cnt[k] or 0) + 1
+		end
+	end
+	local keys = {}
+	for k in cnt do
+		table.insert(keys, k)
+	end
+	table.sort(keys)
+	local best, bn = nil, 0
+	for _, k in keys do
+		if cnt[k] > bn or (cnt[k] == bn and P.k[r.host] == k) then
+			best, bn = k, cnt[k]
+		end
+	end
+	local team = {}
+	for _, p in r.members do
+		if best and P.k[p] == best then
+			team[p] = true
+		end
+	end
+	r.team = if best then team else nil
+	r.anext = nil
+	for _, p in table.clone(r.members) do
+		Rooms.onPlan(p, P.k[p] or false, team[p] == true)
+	end
+	Rooms.onChange()
+end
+function Rooms.tick()
+	local now = os.clock()
+	for _, r in Rooms.rooms do
+		if r.plan and now >= r.plan.dl then
+			planResolve(r)
+		end
+	end
 end
 
 local OPS = {}
@@ -282,6 +398,40 @@ function OPS.autoNext(plr, ch, st)
 	return { ok = true }
 end
 
+-- チームのオート：自分の行き先を変える（key＝"2-1"、false＝今回はぬける）
+function OPS.plan(plr, key)
+	local r = Rooms.of[plr]
+	if not r or not r.plan then
+		return { err = "いまは変えられません" }
+	end
+	if key ~= false then
+		local ch, st = parseKey(key)
+		if not ch then
+			return { err = "設定が変です" }
+		end
+		local why = Rooms.canStory(plr, ch, st)
+		if why then
+			return { err = why }
+		end
+	end
+	r.plan.k[plr] = key
+	planTime(r)
+	Rooms.onChange()
+	return { ok = true }
+end
+-- ホスト：「みんな、これに合わせて」（ほかの人には「合わせる／ぬける」の確認が出る）
+function OPS.planAsk(plr, key)
+	local r = Rooms.of[plr]
+	if not r or not r.plan or r.host ~= plr or not parseKey(key) then
+		return { err = "いまはできません" }
+	end
+	r.plan.ask = key
+	r.plan.k[plr] = key
+	r.plan.dl = math.min(math.max(r.plan.dl, os.clock() + 10), r.plan.t0 + PLAN_MAX)
+	Rooms.onChange()
+	return { ok = true }
+end
+
 function OPS.leave(plr)
 	Rooms.leave(plr)
 	return { ok = true }
@@ -371,9 +521,9 @@ function Rooms.view(plr: Player, avOf)
 		local mem = {}
 		for _, p in r.members do
 			local a = avOf(p)
-			table.insert(mem, { u = p.UserId, n = p.DisplayName, av = a and a.av, c = a and a.cls, ready = r.ready[p] == true, host = r.host == p, res = Rooms.inResult(p) or nil })
+			table.insert(mem, { u = p.UserId, n = p.DisplayName, av = a and a.av, c = a and a.cls, ready = r.ready[p] == true, host = r.host == p, res = Rooms.inResult(p) or nil, pk = if r.plan then (r.plan.k[p] or false) else nil, ps = if r.plan then r.plan.s[p] else nil })
 		end
-		mine = { id = r.id, d = r.d, diff = r.diff, stage = r.stage, max = r.max, st = r.state, mem = mem, host = r.host.UserId, raid = r.raid, rdiff = r.rdiff, sk = r.sk }
+		mine = { id = r.id, d = r.d, diff = r.diff, stage = r.stage, max = r.max, st = r.state, mem = mem, host = r.host.UserId, raid = r.raid, rdiff = r.rdiff, sk = r.sk, pl = if r.plan then { dl = math.max(0, math.ceil(r.plan.dl - os.clock())), ask = r.plan.ask, ok = planSettled(r) } else nil }
 	end
 	return { list = list, mine = mine }
 end

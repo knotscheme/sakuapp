@@ -3617,6 +3617,32 @@ end
 function P.onRooms()
 	if P.current == "room" or P.current == "gate" or P.current == "story" then
 		P.refresh()
+	elseif P.current == "result" and P.planDraw then
+		P.planDraw()
+	end
+end
+
+-- チームのオートの行き先が決まった（サーバーから）。key＝"2-1"／false＝今回はぬける。team＝みんなで行く
+function P.planGo(key, team: boolean)
+	if not key then
+		if P.current == "result" and P.planDraw then
+			P.planDraw()
+		end
+		return
+	end
+	local ch, st = string.match(key, "^(%d+)%-(%d+)$")
+	ch, st = tonumber(ch), tonumber(st)
+	if not ch or not st then
+		return
+	end
+	SS.ch, SS.st, SS.picked = ch, st, true
+	if P.current == "result" then
+		ctx.close()
+	end
+	if team then
+		ctx.autoStoryTeam(ch, st)
+	else
+		ctx.autoStory(ch, st)
 	end
 end
 
@@ -3793,7 +3819,94 @@ function P.result(res)
 			UI.text({ Text = fmt(x.v) .. "（" .. math.floor(x.v / tot * 100 + 0.5) .. "%）", TextSize = 11, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(96, 16), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, y), Parent = dc })
 		end
 		-- 右：ボスのたまご
-		local eg = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(0, 228, 1, -50), Position = UDim2.new(1, -228, 0, 0), Parent = body })
+		local teamPlan = res.story and res.coop
+		local eg = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = if teamPlan then UDim2.fromOffset(228, 150) else UDim2.new(0, 228, 1, -50), Position = UDim2.new(1, -228, 0, 0), Parent = body })
+		if teamPlan then
+			-- チームのオート：だれがどの行き先にしているか。「合わせる」で同じ行き先に（今回だけ。オートの設定は変わらない）
+			local pf = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(0, 228, 1, -50 - 156), Position = UDim2.new(1, -228, 0, 156), Parent = body })
+			UI.grad(pf, UI.C.det, UI.C.det2)
+			UI.corner(pf, 10)
+			UI.stroke(pf, UI.C.edge, 1, 0.6)
+			local inner = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -10, 1, -6), Position = UDim2.fromOffset(5, 3), Parent = pf })
+			local PS = { next = "次へ進む", ["repeat"] = "くり返す", stop = "オート停止", off = "オートなし" }
+			local draw
+			draw = function()
+				if not inner.Parent then
+					return
+				end
+				for _, c in inner:GetChildren() do
+					c:Destroy()
+				end
+				local rv = ctx.rooms()
+				local mine = rv and rv.mine
+				local pl = mine and mine.pl
+				UI.text({ Text = "チームのオート", TextSize = 12, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 16), Parent = inner })
+				if not pl then
+					UI.text({ Text = "行き先は決まりました", TextSize = 11, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 18), Parent = inner })
+					return
+				end
+				local me
+				local common
+				for _, m in mine.mem do
+					if m.u == ctx.myId then
+						me = m
+					end
+					if m.pk then
+						common = m.pk
+					end
+				end
+				local myPk = me and me.pk or false
+				-- 状況（のこり秒数）
+				local t0 = os.clock()
+				local stl = UI.text({ Text = "", TextSize = 11, TextColor3 = if pl.ok then UI.C.green else UI.C.text, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 28), Position = UDim2.fromOffset(0, 17), Parent = inner })
+				task.spawn(function()
+					while stl.Parent do
+						local left = math.max(0, math.ceil(pl.dl - (os.clock() - t0)))
+						stl.Text = if pl.ok then "そろいました！ " .. left .. "秒後にみんなで " .. tostring(common) .. " へ" else "行き先がちがいます。" .. left .. "秒後に、多い方の行き先で出撃"
+						task.wait(0.25)
+					end
+				end)
+				local y = 46
+				-- ホストのお願い（自分の行き先がちがうとき）
+				if pl.ask and me and not me.host and myPk ~= pl.ask then
+					UI.text({ Text = "ホストが " .. pl.ask .. " にそろえたいそうです", TextSize = 10, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, y), Parent = inner })
+					UI.btn(inner, { text = "合わせる", kind = "green", ts = 10, size = UDim2.fromOffset(70, 20), pos = UDim2.fromOffset(0, y + 15) }, function()
+						ctx.room("plan", pl.ask)
+					end)
+					UI.btn(inner, { text = "今回はぬける", kind = "gray", ts = 10, size = UDim2.fromOffset(84, 20), pos = UDim2.fromOffset(76, y + 15) }, function()
+						ctx.room("plan", false)
+					end)
+					y += 38
+				elseif me and me.host and not pl.ok and myPk then
+					UI.btn(inner, { text = "みんなを " .. myPk .. " にそろえる", kind = "gold", ts = 10, size = UDim2.new(1, 0, 0, 20), pos = UDim2.fromOffset(0, y) }, function()
+						ctx.room("planAsk", myPk)
+					end)
+					y += 24
+				end
+				-- メンバーの行
+				for _, m in mine.mem do
+					if m.pk == nil then
+						continue
+					end
+					local isMe = m.u == ctx.myId
+					UI.text({ Text = m.n, TextSize = 10, TextColor3 = if isMe then UI.C.gold else UI.C.text, TextTruncate = Enum.TextTruncate.AtEnd, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(62, 18), Position = UDim2.fromOffset(0, y), Parent = inner })
+					UI.text({ Text = PS[m.ps or "off"] or "", TextSize = 9, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(50, 18), Position = UDim2.fromOffset(64, y), Parent = inner })
+					UI.text({ Text = if m.pk then m.pk else "ぬける", TextSize = 11, TextColor3 = if m.pk then UI.C.gold else UI.C.mute, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(44, 18), Position = UDim2.fromOffset(114, y), Parent = inner })
+					if isMe and m.pk then
+						UI.btn(inner, { text = "ぬける", kind = "gray", ts = 9, size = UDim2.fromOffset(56, 16), pos = UDim2.fromOffset(160, y + 1) }, function()
+							ctx.room("plan", false)
+						end)
+					elseif not isMe and m.pk and m.pk ~= myPk then
+						UI.btn(inner, { text = "合わせる", kind = "green", ts = 9, size = UDim2.fromOffset(56, 16), pos = UDim2.fromOffset(160, y + 1) }, function()
+							ctx.room("plan", m.pk)
+						end)
+					end
+					y += 18
+				end
+			end
+			P.planDraw = draw
+			draw()
+		end
 		UI.grad(eg, UI.C.det, UI.C.det2)
 		UI.corner(eg, 10)
 		UI.stroke(eg, if #res.eggs > 0 then UI.C.gold else UI.C.edge, if #res.eggs > 0 then 2 else 1, if #res.eggs > 0 then 0 else 0.6)
@@ -3877,7 +3990,7 @@ function P.result(res)
 			end)
 			-- オート：ひとりのときは、数秒後にくり返す／次のステージへ（「とめる」で止まる）
 			local A = ctx.prof() and ctx.prof().auto
-			if type(A) == "table" and A.on and A.af ~= "stop" then -- 協力のときは、全員がオートで同じステージなら、みんなで出撃（ctx.autoStoryTeam）
+			if type(A) == "table" and A.on and A.af ~= "stop" and not res.coop then -- 協力のときは、右の「チームのオート」でそろえる（サーバーが決めて P.planGo）。以前のメモ：協力のときは、全員がオートで同じステージなら、みんなで出撃（ctx.autoStoryTeam）
 				local ch, st = res.sch, res.sst
 				if A.af == "next" and res.clear then
 					local nc, ns = Story.after(res.sch, res.sst) -- 章の最後（1-7）なら次の章の1（2-1）へ

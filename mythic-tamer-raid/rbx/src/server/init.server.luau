@@ -191,6 +191,16 @@ Rooms.onStart = function(r)
 	local b = Battle.new(members, { d = r.d, diff = r.diff, room = r, w = w, raid = r.raid, rdiff = r.rdiff, hp0 = hp0, story = r.story })
 	b.room = r
 end
+Battle.onStoryEnd = function(b, clear: boolean)
+	if b.room and b.n >= 2 then
+		Rooms.planStart(b.room, b.story.ch, b.story.st, clear, function(p)
+			return PD.profiles[p]
+		end)
+	end
+end
+Rooms.onPlan = function(p: Player, key, team: boolean)
+	R.Notice:FireClient(p, "plan", key, team)
+end
 Battle.onAbort = function(p: Player)
 	if mode[p] == "battle" then
 		toTown(p)
@@ -963,6 +973,7 @@ RunService.Heartbeat:Connect(function(dt)
 		end
 	end
 	Battle.step(dt)
+	Rooms.tick()
 	acc += dt
 	if acc < 0.2 then
 		return
