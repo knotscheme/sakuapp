@@ -3309,7 +3309,25 @@ end
 achList = function(B: Frame)
 	local d = ctx.prof()
 	local s = storyOf(d)
-	local sf = UI.scroll(B, UDim2.fromScale(1, 1))
+	-- 受け取れるものが2つ以上なら、上に「まとめて受け取る」
+	local ready, rg = 0, 0
+	for _, a in Story.ACH do
+		if not s.ach[a.id] and Story.done(s, a) then
+			ready += 1
+			rg += a.gem or 0
+		end
+	end
+	local top = 0
+	if ready >= 2 then
+		top = 40
+		UI.btn(B, { text = "まとめて受け取る（" .. ready .. "件・ダイヤ" .. fmt(rg) .. "）", kind = "gold", ts = 13, size = UDim2.new(1, -4, 0, 34), pos = UDim2.fromOffset(0, 0) }, function()
+			local res = ctx.act("story", "achAll")
+			if res and res.ok then
+				ctx.banner("実績を" .. res.n .. "件受け取りました", "ダイヤ" .. fmt(res.gem) .. "・称号" .. res.n .. "個（街の右上「ストーリー」でつけられます）", UI.C.gold)
+			end
+		end)
+	end
+	local sf = UI.scroll(B, UDim2.new(1, 0, 1, -top), UDim2.fromOffset(0, top))
 	UI.vlist(sf, 5)
 	-- 受け取れるもの → まだ → 受け取り済み の順
 	local list = {}

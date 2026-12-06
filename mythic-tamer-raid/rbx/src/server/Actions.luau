@@ -933,6 +933,24 @@ function H.story(d, op, arg)
 			d.title = a.id
 		end
 		return { ok = true, msg = "ダイヤ" .. (a.gem or 0) .. "・称号「" .. a.title .. "」" }
+	elseif op == "achAll" then
+		-- 実績を一括で受け取る（達成していて、まだ受け取っていないもの全部）
+		local n, gem = 0, 0
+		for _, a in Story.ACH do
+			if not s.ach[a.id] and Story.done(s, a) then
+				s.ach[a.id] = 2
+				gem += a.gem or 0
+				n += 1
+				if not d.title then
+					d.title = a.id
+				end
+			end
+		end
+		if n == 0 then
+			return { err = "受け取れる実績はありません" }
+		end
+		d.gems += gem
+		return { ok = true, n = n, gem = gem }
 	elseif op == "chest" then
 		local ch = typeof(arg) == "number" and math.floor(arg)
 		local C = ch and Story.CH[ch]
