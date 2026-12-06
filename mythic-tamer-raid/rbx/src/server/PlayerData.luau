@@ -28,7 +28,7 @@ local function default()
 		ownCls = { BeastTamer = true }, -- 買ったクラス（クラスの館でだけ買う・切りかえる）
 		weapon = "novice",
 		ownBook = { novice = true },
-		up = { atk = 1, idle = 1, slot = 3, box = 30 },
+		up = { atk = 1, idle = 1, slot = 3, box = 30, egg = 12 },
 		baits = { normal = 10, good = 3, super = 1, Fire = 0, Water = 0, Grass = 2, Light = 0, Dark = 0 },
 		mons = {
 			{ uid = 1, id = "slime_Grass", lv = 6, rank = 1 },
@@ -174,7 +174,7 @@ end
 
 -- たまごを足す。いっぱいならコインに
 function PD.addEgg(d, rank: string, el: string): boolean
-	if #d.eggs >= Eggs.MAX then
+	if #d.eggs >= Eggs.cap(d) then
 		d.coins += 100 * table.find(Eggs.order, rank)
 		return false
 	end

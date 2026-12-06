@@ -333,6 +333,7 @@ local UPG = {
 	{ "idle", "放置効率", "swirl", "街にいない間にたまるコインが増える", function(l) return "上限 " .. 1 + l .. "時間・+" .. 10 * (l - 1) .. "%" end, function(l) return 2 + l .. "時間・+" .. 10 * l .. "%" end, function(l) return math.floor(300 * l ^ 1.6 + 0.5) end, 10, 1, 1 },
 	{ "slot", "モンスター編成枠", "paw", "一緒に連れていけるモンスターの数", function(l) return l .. "枠" end, function(l) return l + 1 .. "枠" end, function(l) return if l == 3 then 1000 else 3000 end, 5, 3, 1 },
 	{ "box", "モンスターBOX", "bag", "持っておけるモンスターの数。ダイヤ100で50体ふやせる（最大1000体）", function(l) return l .. "体" end, function(l) return math.min(1000, l + 50) .. "体" end, function(_l) return 100 end, 1000, 30, 50 },
+	{ "egg", "たまごBOX", "eggs", "持っておけるたまごの数（孵化器の分もふくむ）。ダイヤ100で50個ふやせる（最大1000個）", function(l) return l .. "個" end, function(l) return math.min(1000, l + 50) .. "個" end, function(_l) return 100 end, 1000, 12, 50 },
 }
 local upSel = "atk"
 function P.upgrade()
@@ -366,7 +367,7 @@ function P.upgrade()
 			artSprite("Icon/" .. ic, 32)(well)
 			UI.text({ Text = n, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -120, 0, 18), Position = UDim2.fromOffset(58, 8), Parent = row })
 			UI.text({ Text = now(lv), TextSize = 11, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -120, 0, 14), Position = UDim2.fromOffset(58, 30), Parent = row })
-			if k ~= "slot" and k ~= "box" then
+			if k ~= "slot" and k ~= "box" and k ~= "egg" then
 				UI.text({ Text = "Lv." .. lv, TextSize = 14, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0.5), Size = UDim2.fromOffset(60, 18), Position = UDim2.new(1, -12, 0.5, 0), Parent = row })
 			end
 			row.Activated:Connect(function()
@@ -384,7 +385,7 @@ function P.upgrade()
 		UI.corner(hero, 14)
 		UI.stroke(hero, UI.C.edge, 1, 0.5)
 		artSprite("Icon/" .. ic, 64)(hero)
-		UI.text({ Text = n .. (if k == "slot" or k == "box" then "" else "  <font size=\"13\" color=\"#ffcf4a\">Lv." .. lv .. "</font>"), RichText = true, TextSize = 18, Size = UDim2.new(1, 0, 0, 22), Position = UDim2.fromOffset(0, 92), Parent = R })
+		UI.text({ Text = n .. (if k == "slot" or k == "box" or k == "egg" then "" else "  <font size=\"13\" color=\"#ffcf4a\">Lv." .. lv .. "</font>"), RichText = true, TextSize = 18, Size = UDim2.new(1, 0, 0, 22), Position = UDim2.fromOffset(0, 92), Parent = R })
 		UI.text({ Text = desc, TextSize = 11, TextColor3 = UI.C.lav, TextWrapped = true, Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 116), Parent = R })
 		local cmp = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.45, Size = UDim2.new(1, 0, 0, 48), Position = UDim2.fromOffset(0, 150), Parent = R }) -- 2行になっても大きさが変わらない高さ
 		UI.corner(cmp, 8)
@@ -398,13 +399,13 @@ function P.upgrade()
 			local pip = UI.frame({ BackgroundColor3 = if jj <= lit then UI.C.green else UI.C.well, BackgroundTransparency = if jj <= lit then 0 else 0.2, Size = UDim2.fromOffset(pw, 8), Position = UDim2.fromOffset((jj - 1) * (pw + 4), 0), Parent = pips })
 			UI.corner(pip, 3)
 		end
-		local gemCost = k == "box"
+		local gemCost = k == "box" or k == "egg"
 		UI.btn(R, { text = if done then "最大レベル" elseif gemCost then "拡張する" else "強化する", kind = "green", ts = 17, price = if done then nil else { if gemCost then "gem" else "coin", c }, dis = done or (if gemCost then d.gems < c else d.coins < c), size = UDim2.new(1, 0, 0, 46), anchor = Vector2.new(0, 1), pos = UDim2.new(0, 0, 1, 0) }, function()
 			if gemCost then
-				ctx.confirm("モンスターBOXを拡張しますか？", now(lv) .. " → " .. nxt(lv), "拡張する", function()
+				ctx.confirm(n .. "を拡張しますか？", now(lv) .. " → " .. nxt(lv), "拡張する", function()
 					local res = ctx.act("upgrade", k)
 					if res and res.ok then
-						ctx.toast("モンスターBOXを" .. nxt(lv) .. "にふやした！")
+						ctx.toast(n .. "を" .. nxt(lv) .. "にふやした！")
 					end
 				end, { price = { "gem", c } })
 				return
@@ -1883,11 +1884,45 @@ local function eggLeft(e): number?
 end
 P.eggLeft = eggLeft
 
+-- たまご：待っている卵は同じ種類（ランク＋属性）をまとめて1行（×個数）。売るモードでは行ごとにえらんで売る
+local ES = { on = false, sel = {} }
+local function eggGroups(d)
+	local inc, groups, idx = {}, {}, {}
+	for _, e in d.eggs do
+		if eggLeft(e) ~= nil then
+			table.insert(inc, e)
+		else
+			local key = e.r .. "|" .. e.el
+			local g = idx[key]
+			if not g then
+				g = { key = key, list = {} }
+				idx[key] = g
+				table.insert(groups, g)
+			end
+			table.insert(g.list, e)
+		end
+	end
+	table.sort(groups, function(a, b)
+		local ra, rb = table.find(Eggs.order, a.list[1].r) or 0, table.find(Eggs.order, b.list[1].r) or 0
+		if ra ~= rb then
+			return ra > rb
+		end
+		return a.key < b.key
+	end)
+	for _, g in groups do
+		-- 途中まで温めた卵を先頭に（「温める」で先に入る）
+		table.sort(g.list, function(a, b)
+			return (a.p or 0) > (b.p or 0)
+		end)
+	end
+	return inc, groups
+end
 function P.eggs()
-	open("eggs", "たまご", 520, 124 + math.max(60, math.min(#ctx.prof().eggs, 4) * 68), function(body)
+	local _i, _g = eggGroups(ctx.prof())
+	open("eggs", "たまご", 520, 124 + math.max(60, math.min(#_i + #_g, 4) * 68) + 34, function(body)
 		local d = ctx.prof()
 		eggRows = {}
-		UI.lhd(body, "持っている数 " .. #d.eggs .. "/" .. Eggs.MAX .. "　孵化器 " .. Eggs.INCUBATORS .. "つ　— 卵をドラッグして好きな孵化器へ（入っていた卵と入れかえ・温めた時間は残ります）")
+		UI.lhd(body, "持っている数 " .. #d.eggs .. "/" .. Eggs.cap(d) .. "　孵化器 " .. Eggs.INCUBATORS .. "つ　— 卵をドラッグして孵化器へ（入れかえもできます）")
 		-- 孵化器：台（クッション）→ たまご → ガラスのドーム の順に重ねる
 		local incRow = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 92), Position = UDim2.fromOffset(0, 22), Parent = body })
 		local hl = Instance.new("UIListLayout")
@@ -1939,20 +1974,54 @@ function P.eggs()
 				table.insert(drags, { slot, e.uid, 0.2, nil, eg })
 			end
 		end
-		local list = UI.scroll(body, UDim2.new(1, 0, 1, -120), UDim2.fromOffset(0, 120))
+		local list = UI.scroll(body, UDim2.new(1, 0, 1, -156), UDim2.fromOffset(0, 120))
 		UI.vlist(list, 6)
+		-- いちばん下：売るモードの切りかえと、売るボタン
+		local bar = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 30), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, 0), Parent = body })
+		local inc, groups = eggGroups(d)
+		local selUids, selCoins = {}, 0
+		for _, g in groups do
+			if ES.sel[g.key] then
+				for _, e in g.list do
+					table.insert(selUids, e.uid)
+					selCoins += Eggs.price(e)
+				end
+			end
+		end
+		UI.btn(bar, { text = if ES.on then "やめる" else "たまごを売る", kind = if ES.on then "sub" else "red", ts = 12, size = UDim2.fromOffset(120, 28), pos = UDim2.fromOffset(0, 1) }, function()
+			ES.on = not ES.on
+			ES.sel = {}
+			P.refresh()
+		end)
+		if ES.on then
+			UI.text({ Text = "売るたまごの行をタップ（同じ種類まとめて）。孵化器の中の卵は売れません　値段：白100〜虹600", TextSize = 10, TextColor3 = UI.C.sub, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -300, 1, 0), Position = UDim2.fromOffset(126, 0), Parent = bar })
+			UI.btn(bar, { text = if #selUids > 0 then #selUids .. "個を売る" else "えらんでください", kind = "red", ts = 12, dis = #selUids == 0, price = if #selUids > 0 then { "coin", selCoins } else nil, size = UDim2.fromOffset(170, 28), anchor = Vector2.new(1, 0), pos = UDim2.new(1, 0, 0, 1) }, function()
+				ctx.confirm("本当に売りますか？", "たまご" .. #selUids .. "個を売って " .. selCoins .. "コイン にします。\n売ったたまごはもどりません", "売る", function()
+					local res = ctx.act("sellEggs", selUids)
+					if res and res.ok then
+						ES.sel = {}
+						ctx.toast(res.msg)
+						P.refresh()
+					end
+				end, { kind = "red" })
+			end)
+		end
 		if #d.eggs == 0 then
 			T(list, "たまごはまだないよ。出撃して進みぐあい60%以上かボスを倒そう！", 14, UI.C.sub, { Size = UDim2.new(1, 0, 0, 60) })
 			return
 		end
-		local sorted = table.clone(d.eggs)
-		table.sort(sorted, function(a, b)
-			local la, lb = eggLeft(a), eggLeft(b)
-			if (la == nil) ~= (lb == nil) then
-				return la ~= nil
-			end
-			return (la or 0) < (lb or 0)
+		table.sort(inc, function(a, b)
+			return (eggLeft(a) or 0) < (eggLeft(b) or 0)
 		end)
+		local sorted, cnt, gk = {}, {}, {}
+		for _, e in inc do
+			table.insert(sorted, e)
+		end
+		for _, g in groups do
+			table.insert(sorted, g.list[1])
+			cnt[g.list[1]] = #g.list
+			gk[g.list[1]] = g.key
+		end
 		for i, e in sorted do
 			local row = Instance.new("TextButton")
 			row.Text = ""
@@ -1971,8 +2040,28 @@ function P.eggs()
 			img.Position = UDim2.fromOffset(8, 7)
 			img.Parent = row
 			dg[5] = img
-			UI.text({ Text = Eggs.def[e.r].n .. "（" .. G.EL[e.el].n .. "）", TextSize = 15, TextColor3 = Hatch.RANK_COL[e.r], TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(220, 20), Position = UDim2.fromOffset(58, 9), Parent = row })
+			local key = gk[e]
+			if ES.on and key and ES.sel[key] then
+				UI.stroke(row, UI.C.gold, 3, 0)
+			end
+			UI.text({ Text = Eggs.def[e.r].n .. "（" .. G.EL[e.el].n .. "）" .. (if (cnt[e] or 1) > 1 then "  ×" .. cnt[e] else ""), TextSize = 15, TextColor3 = Hatch.RANK_COL[e.r], TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(220, 20), Position = UDim2.fromOffset(58, 9), Parent = row })
 			local st = UI.text({ Text = "", TextSize = 13, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(200, 18), Position = UDim2.fromOffset(58, 33), Parent = row })
+			if ES.on then
+				-- 売るモード：行をタップでえらぶ／はずす
+				local function tog()
+					if not key then
+						ctx.toast("孵化器の中の卵は売れません")
+						return
+					end
+					ES.sel[key] = if ES.sel[key] then nil else true
+					P.refresh()
+				end
+				row.Activated:Connect(tog)
+				UI.button({ Text = if not key then "温め中" elseif ES.sel[key] then "えらんだ" else "えらぶ", TextSize = 14, Size = UDim2.fromOffset(120, 40), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), BackgroundColor3 = if key and ES.sel[key] then UI.C.gold else UI.C.panel, Parent = row }, tog)
+				st.Text = if key then (cnt[e] or 1) * Eggs.price(e) .. "コイン（1個 " .. Eggs.price(e) .. "）" else "売れません"
+				drags[#drags] = nil
+				continue
+			end
 			local btn = UI.button({ Name = "tut_warm", Text = "", TextSize = 14, Size = UDim2.fromOffset(120, 40), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Parent = row }, function()
 				if dragState.moved then
 					return

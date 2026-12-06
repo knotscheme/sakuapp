@@ -43,6 +43,7 @@ local UPG = {
 	idle = { cost = function(l) return math.floor(300 * l ^ 1.6 + 0.5) end, max = 10 },
 	slot = { cost = function(l) return if l == 3 then 1000 else 3000 end, max = 5 },
 	box = { cost = function(_l) return 100 end, max = 1000, gems = true }, -- ダイヤ100で+50体（最大1000体）
+	egg = { cost = function(_l) return 100 end, max = 1000, gems = true }, -- たまごBOX：ダイヤ100で+50個（最大1000個）
 }
 A.UPG = UPG
 
@@ -96,7 +97,7 @@ function H.upgrade(d, k)
 	elseif not pay(d, u.cost(lv)) then
 		return { err = "コインが足りません" }
 	end
-	d.up[k] = if k == "box" then math.min(u.max, lv + 50) else lv + 1
+	d.up[k] = if k == "box" or k == "egg" then math.min(u.max, lv + 50) else lv + 1
 	return { ok = true }
 end
 
@@ -295,6 +296,34 @@ function H.sell(d, uids)
 	end
 	d.coins += total
 	return { ok = true, n = n, coins = total, msg = n .. "体を売って " .. total .. "コイン を受け取った！" }
+end
+
+-- たまごを売ってコインにする（Eggs.price）。孵化器で温めている卵は売れない
+function H.sellEggs(d, uids)
+	if type(uids) ~= "table" or #uids == 0 or #uids > 1000 then
+		return { err = "たまごをえらんでください" }
+	end
+	local want = {}
+	for _, u in uids do
+		if typeof(u) ~= "number" then
+			return { err = "?" }
+		end
+		want[u] = true
+	end
+	local total, n = 0, 0
+	for i = #d.eggs, 1, -1 do
+		local e = d.eggs[i]
+		if want[e.uid] and not (e.t0 and e.t0 > 0) then
+			total += Eggs.price(e)
+			n += 1
+			table.remove(d.eggs, i)
+		end
+	end
+	if n == 0 then
+		return { err = "売れるたまごがありません（孵化器の中の卵は売れません）" }
+	end
+	d.coins += total
+	return { ok = true, n = n, coins = total, msg = "たまご" .. n .. "個を売って " .. total .. "コイン を受け取った！" }
 end
 
 -- 一括融合（ルールは Shared/Config/FuseAll）。大成功（10%）はふつうの融合と同じ
@@ -739,7 +768,7 @@ function H.raidShop(d, id, k)
 	if rr.medals < it.cost then
 		return { err = "メダルが足りません" }
 	end
-	if it.egg and #(d.eggs or {}) >= Eggs.MAX then
+	if it.egg and #(d.eggs or {}) >= Eggs.cap(d) then
 		return { err = "たまごがいっぱいです" }
 	end
 	rr.medals -= it.cost

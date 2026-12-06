@@ -1378,7 +1378,7 @@ RunService.Heartbeat:Connect(function(dt)
 				if math.abs(dr[1] - p.X) < 32 and math.abs(dr[2] - p.Y) < 32 then
 					local ok = true
 					if dr[3] == "egg" then
-						if #(d.eggs or {}) >= Eggs.MAX then
+						if #(d.eggs or {}) >= Eggs.cap(d) then
 							ok = false
 							if now - (eggFullT[q] or 0) > 5 then
 								eggFullT[q] = now

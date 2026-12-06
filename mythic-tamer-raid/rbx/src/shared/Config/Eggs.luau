@@ -31,7 +31,15 @@ Eggs.mobWeights = {
 	Hard = { white = 45, silver = 40, gold = 12, red = 3 },
 }
 
-Eggs.MAX = 12 -- 孵化器の分も合わせて持てる数
+Eggs.BASE = 12 -- 持てる数（孵化器の分も合わせて）のはじめ。アップグレード「たまごBOX」でダイヤ100で+50（最大 Eggs.MAX）
+Eggs.MAX = 1000
+function Eggs.cap(d): number
+	return math.min(Eggs.MAX, (d and d.up and d.up.egg) or Eggs.BASE)
+end
+-- たまごを売る値段（いっぱいでコインになるときと同じ）：白100・銀200・金300・赤400・ピンク500・虹600
+function Eggs.price(e): number
+	return 100 * (table.find(Eggs.order, e.r) or 1)
+end
 Eggs.INCUBATORS = 3
 
 return Eggs
