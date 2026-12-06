@@ -229,6 +229,18 @@ function S.open(s, ch: number, st: number): boolean
 	return (s.st[S.key(ch, st - 1)] or 0) > 0
 end
 
+-- 次に遊ぶステージ（開いていて、まだクリアしていない最初）。全部クリア済みなら nil
+function S.next(s): (number?, number?)
+	for ch, C in S.CH do
+		for i in C.st do
+			if S.open(s, ch, i) and (s.st[S.key(ch, i)] or 0) == 0 then
+				return ch, i
+			end
+		end
+	end
+	return nil, nil
+end
+
 -- 実績の進み（今の数, 目標）
 function S.prog(s, a): (number, number)
 	local k, arg = string.match(a.kind, "^(%w+):?(.*)$")

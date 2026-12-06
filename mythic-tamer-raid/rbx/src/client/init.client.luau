@@ -1113,11 +1113,30 @@ do
 		local num = UI.text({ Text = "", TextSize = 9, Size = UDim2.fromScale(1, 1), ZIndex = 3, Parent = bg })
 		qRows[i] = { name = name, rew = rew, fill = fill, num = num }
 	end
-	-- メインクエストの札（デイリーの下）。押すとイベントのメインクエストを開く
-	holder.Size = UDim2.fromOffset(CW_ + 22, CH_ + 6 + 74)
-	local mc = UI.button({ Text = "", Size = UDim2.fromOffset(CW_, 74), Position = UDim2.fromOffset(0, CH_ + 6), BackgroundColor3 = Color3.fromRGB(40, 22, 60), BackgroundTransparency = 0.12, Parent = holder }, function()
+	-- ストーリークエストの札（デイリーとサブクエストのあいだ）。次に遊ぶステージ。全部クリアしたら消して、サブクエストを上につめる
+	local SQH = 56
+	local sq = UI.button({ Text = "", Size = UDim2.fromOffset(CW_, SQH), Position = UDim2.fromOffset(0, CH_ + 6), BackgroundColor3 = Color3.fromRGB(16, 40, 30), BackgroundTransparency = 0.12, Parent = holder }, function()
+		local c, s = Story.next(Story.fix({ story = profile and profile.story }))
+		Panels.story(c, s)
+	end)
+	UI.stroke(sq, Color3.fromRGB(120, 220, 120), 2, 0.2)
+	UI.text({ Text = "ストーリークエスト", TextSize = 11, TextColor3 = Color3.fromRGB(140, 235, 130), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -16, 0, 14), Position = UDim2.fromOffset(8, 3), Parent = sq })
+	RV.sq = {
+		card = sq,
+		rew = UI.text({ Text = "", TextSize = 10, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(100, 14), Position = UDim2.new(1, -108, 0, 3), Parent = sq }),
+		name = UI.text({ Text = "", TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -16, 0, 14), Position = UDim2.fromOffset(8, 19), Parent = sq }),
+		goal = UI.text({ Text = "", TextSize = 9, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -16, 0, 12), Position = UDim2.fromOffset(8, 37), Parent = sq }),
+		holder = holder,
+		y0 = CH_ + 6,
+		h = SQH + 6,
+		w = CW_ + 22,
+	}
+	-- メインクエストの札（ストーリーの下）。押すとイベントのメインクエストを開く
+	holder.Size = UDim2.fromOffset(CW_ + 22, CH_ + 6 + SQH + 6 + 74)
+	local mc = UI.button({ Text = "", Size = UDim2.fromOffset(CW_, 74), Position = UDim2.fromOffset(0, CH_ + 6 + SQH + 6), BackgroundColor3 = Color3.fromRGB(40, 22, 60), BackgroundTransparency = 0.12, Parent = holder }, function()
 		Panels.event("main")
 	end)
+	RV.sq.mc = mc
 	UI.stroke(mc, Color3.fromRGB(255, 200, 80), 2, 0.2)
 	mqCard = mc
 	UI.text({ Text = "サブクエスト", TextSize = 11, TextColor3 = Color3.fromRGB(255, 200, 80), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -16, 0, 14), Position = UDim2.fromOffset(8, 3), Parent = mc })
@@ -2333,6 +2352,21 @@ local function refreshProfile()
 		row.rew.TextColor3 = if got then UI.C.sub elseif cur >= x[3] then UI.C.gold else Color3.fromRGB(122, 224, 106)
 	end
 	qTitle.Text = "デイリークエスト  " .. done .. "/" .. #Daily.QUESTS
+	-- ストーリークエスト：次のステージ。全部クリアなら札を消してサブクエストをつめる
+	if RV.sq then
+		local Q = RV.sq
+		local c, i = Story.next(Story.fix({ story = profile and profile.story }))
+		local sd = c and Story.CH[c].st[i]
+		Q.card.Visible = sd ~= nil
+		if sd then
+			Q.name.Text = Story.key(c, i) .. " " .. sd.n
+			Q.goal.Text = if sd.goal then "目的：" .. sd.goal else ""
+			Q.rew.Text = if sd.rw then MQ.rwText(sd.rw) else ""
+		end
+		local dy = if sd then Q.h else 0
+		Q.mc.Position = UDim2.fromOffset(0, Q.y0 + dy)
+		Q.holder.Size = UDim2.fromOffset(Q.w, Q.y0 + dy + 74)
+	end
 	if mqName then
 		local mq, p, ok = MQ.cur(profile, Monsters)
 		if mq then

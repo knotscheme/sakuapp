@@ -2935,7 +2935,11 @@ local function storyGo(ch: number, st: number, max: number?)
 	P.room() -- ダンジョンと同じルームの画面（ひとりでも）
 end
 
-function P.story()
+function P.story(ch: number?, st: number?)
+	-- ch・st をわたすと、そのステージをえらんだ状態で開く（街のストーリークエストの札から）
+	if ch and st then
+		SS.ch, SS.st, SS.tab = ch, st, "st"
+	end
 	open("story", "ストーリー", 760, 340, function(body)
 		local d = ctx.prof()
 		local s = storyOf(d)

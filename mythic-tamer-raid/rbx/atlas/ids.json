@@ -360,5 +360,13 @@
  "Town_5.png": {
   "sha": "e6761172195b7d5f9ee768d293d8bfb8e980622d",
   "id": 104303113126173
+ },
+ "MonHD_0.png": {
+  "sha": "e6b75dd8671059005e3596cb7cd674cfeb0b5375",
+  "id": 70881805410344
+ },
+ "MonHD_1.png": {
+  "sha": "b7720ecbfa564829c0a51e8ddec76ad91ecdeca1",
+  "id": 110045504520743
  }
 }
