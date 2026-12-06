@@ -849,7 +849,36 @@ function Battle:autoStep(dt: number)
 		-- 移動：いちばん近い敵の少し手前へ（レイドは動かない。自分で動かした直後もお休み）
 		if A.mv ~= false and not self.raid and self.elapsed - (a.manT or -9) > 2 then
 			local e = self:nearest(a.x, a.y, 3000)
-			if e then
+			-- 左のはしに追いこまれて、まわりに敵が固まっていたら、敵のいない右（上下の空いている方）へ逃げる
+			local x0, x1 = MX0, MX1
+			if self.story then
+				x0, x1 = self.bx0, self.bx1
+			end
+			if e and not a.escT and a.x < x0 + 220 then
+				local n, sy = 0, 0
+				for _, en in self.en do
+					if math.abs(en.x - a.x) < 240 and math.abs(en.y - a.y) < 200 then
+						n += 1
+						sy += en.y
+					end
+				end
+				if n >= 3 then
+					local ey = sy / n
+					local ty = if ey > a.y then a.y - 150 else a.y + 150
+					a.escT = self.elapsed + 2.5
+					self:move(plr, x1 - 160, ty - 20, true)
+				end
+			end
+			if a.escT then
+				if self.elapsed < a.escT then
+					e = nil -- 逃げているあいだは敵に寄らない
+				else
+					a.escT = nil
+				end
+			end
+			if a.escT then
+				-- 逃げている途中（何もしない）
+			elseif e then
 				local side = if a.x < e.x then -1 else 1
 				local o = AUTO_OFF[(slot - 1) % #AUTO_OFF + 1]
 				self:move(plr, e.x + side * (130 + o[1]), e.y - 20 + o[2], true)
