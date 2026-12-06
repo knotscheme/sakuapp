@@ -376,7 +376,7 @@ local function buildGround(sc: string, did: string?)
 		-- 顔ハメパネル（門の右の広場）：前で「顔を入れる」と、空いている穴の後ろに立つ（キャラの層で足もとの y で重ねる＝顔だけ見える）。穴の後ろで「撮影」
 		do
 			local PX, PY = 1015, 985 -- サーバーの PHOTO と同じ
-			local SLOTS = { { 930, 912 }, { 987, 924 }, { 1042, 930 }, { 1107, 920 } } -- tools/photopanel_cut.py の穴の中心から（顔は足もとの 44 上。tools の試し合成で、えりが見えない高さ）
+			local SLOTS = { { 930, 921 }, { 987, 933 }, { 1042, 939 }, { 1107, 929 } } -- tools/photopanel_cut.py の穴の中心から（実機で顔の中心が穴の中心にくる高さ。足もとの約 35 上）
 			if RV.photo then
 				RV.photo:Destroy()
 			end
@@ -3294,10 +3294,21 @@ R.Notice.OnClientEvent:Connect(function(kind, a, b, c)
 			who:Destroy()
 			local was = hud.Enabled
 			hud.Enabled = false
+			-- ボタン類を消した画面を Roblox のキャプチャで撮って、端末のギャラリー（写真）に保存するかを聞く
+			task.wait(0.1)
+			pcall(function()
+				local CS = game:GetService("CaptureService")
+				CS:CaptureScreenshot(function(id)
+					pcall(function()
+						CS:PromptSaveCapturesToGallery({ id }, function() end)
+					end)
+				end)
+			end)
+			task.wait(0.15)
 			local fl = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.fromScale(1, 1), Parent = sg })
 			Audio.sfx("pon")
 			game:GetService("TweenService"):Create(fl, TweenInfo.new(0.5), { BackgroundTransparency = 1 }):Play()
-			task.wait(3.5)
+			task.wait(2.5)
 			hud.Enabled = was
 			sg:Destroy()
 		end)
