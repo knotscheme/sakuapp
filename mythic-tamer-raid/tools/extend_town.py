@@ -78,6 +78,10 @@ def extend(season):
     # 置き物（足もとの y の順にかく）
     items = []
     tree = sprite(tree_n)
+    # もとの絵のいちばん下の木の列（中心 x≡15 mod 50・足もと y=742）は、絵のはし（y=720）で切れているので、同じ場所に木をかき直す（道のぬけ道はとばす）
+    for x in range(15, W, 50):
+        if not (1190 < x < 1340):
+            items.append((x, 742, tree))
     for x in range(OX - 20, OX + 1300, 50):  # いちばん下の木の列
         items.append((x, H1 + 4, tree))
     for y in range(H0 + 30, H1, 44):  # 街の左右の木の列（上の木の列のつづき）
