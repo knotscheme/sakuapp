@@ -860,7 +860,7 @@ local function setTag(a)
 	end
 	local hasIc = o.c ~= nil and Sprite.content("Class/icon_" .. o.c) ~= nil
 	if hasIc or (o.bw or 0) > 0 or o.vip or o.adm then
-		local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(0, if o.vip or o.adm then 18 else 14), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 1, ZIndex = 5, Parent = box })
+		local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(0, 14), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 1, ZIndex = 5, Parent = box })
 		UI.hlist(row, 2, true)
 		if hasIc then
 			local ic = Sprite.new("Class/icon_" .. o.c)
@@ -872,7 +872,7 @@ local function setTag(a)
 		if o.adm and Sprite.content("Icon/admin_badge") then
 			-- 管理者：VIP と同じ形の札（tools/admin_cut.py）
 			local ad = Sprite.new("Icon/admin_badge")
-			ad.Size = UDim2.fromOffset(58, 18)
+			ad.Size = UDim2.fromOffset(39, 12)
 			ad.LayoutOrder = -1
 			ad.ZIndex = 5
 			ad.Parent = row
@@ -880,7 +880,7 @@ local function setTag(a)
 		if o.vip and not o.adm then
 			-- VIP のパス：金の札（tools/vip_cut.py）。管理者は管理者の札だけ
 			local v = Sprite.new("Icon/vip_badge")
-			v.Size = UDim2.fromOffset(40, 18)
+			v.Size = UDim2.fromOffset(27, 12)
 			v.LayoutOrder = 0
 			v.ZIndex = 5
 			v.Parent = row
