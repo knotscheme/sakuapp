@@ -871,9 +871,9 @@ table.insert(BLOCK, { 40, 690, 550, 725 })
 table.insert(BLOCK, { 700, 690, 1236, 725 })
 table.insert(BLOCK, { -700, 690, 40, 1100 })
 table.insert(BLOCK, { 1236, 690, 1960, 1100 })
--- ストーリーの門の柱（足もと x=540・740, y≈1032）
-table.insert(BLOCK, { 515, 960, 565, 1036 })
-table.insert(BLOCK, { 715, 960, 765, 1036 })
+-- ストーリーの門の柱（門の絵の足もと x=640, y=1045。柱は x=640±85）
+table.insert(BLOCK, { 531, 975, 579, 1040 })
+table.insert(BLOCK, { 701, 975, 749, 1040 })
 -- レイドの門（クライアントの RAID_GATE と同じ：中心 x=1640・足もと y=330・300×293）。階段の前に立てる
 table.insert(BLOCK, { 1500, 60, 1790, 285 })
 -- 訓練場のダミー（クライアントの TRAIN_DUMMY と同じ場所）の上には立てない

@@ -1,6 +1,6 @@
 """街の絵を下に 360px のばして、ストーリーの門の広場を作る（2560×720 → 2560×1080）。
 - まん中の縦の道（ワールド x=615〜665）を、下の木の列をぬけて広場（ワールド y≈940〜1050）までのばす
-- 広場の左右に柱（s_column）を立てて門にする。門のことばの札はクライアントが出す
+- 門の絵（tools/storygate_cut.py → Misc/storygate）と札の文字はクライアントが広場に置く
 - 訓練場とレイドの門の広場の下は森、街の下は左右と下を木でかこむ
 - 季節ごとの絵 assets/town_xmas.png・assets/town_normal.png を、高さが 720 のときだけのばす（何回実行しても同じ）
   のばしたあと、今の季節の絵を rbx/assets/town.png にコピーする（tools/season.py と同じ）
@@ -101,10 +101,7 @@ def extend(season):
             break
     for x, y in pl:
         items.append((x, y, sprite(rnd.choice(deco))))
-    col = sprite('s_column')
-    col = col.resize((int(col.width * 1.25), int(col.height * 1.25)), Image.NEAREST)
-    for x in (PLAZA[0] + 50, PLAZA[2] - 50):  # 門の柱
-        items.append((x, PLAZA[3] - 18, col))
+    # 門の絵（Misc/storygate）はクライアントが広場のまん中に置く
     items.sort(key=lambda t: t[1])
     for x, y, sp in items:
         img.paste(sp, (int(x - sp.width / 2), int(y - sp.height)), sp)

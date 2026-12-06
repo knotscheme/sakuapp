@@ -255,20 +255,20 @@ local function buildGround(sc: string, did: string?)
 		sign(-60, 232, "訓練場")
 		sign(1330, 232, "レイドの門")
 		sign(700, 760, "ストーリーの門")
-		-- ストーリーの門（下の広場。柱のあいだ＝足もと x=640, y=1030）。前に立つと「入る」
+		-- ストーリーの門（下の広場のまん中。絵の足もと x=640, y=1045）。門の下に立つと「入る」。札に「ストーリー」
 		do
 			local ok, _, gw, gh = pcall(Sprite.content, "Misc/storygate")
 			if ok and gw and gw > 0 then
 				local l = Sprite.new("Misc/storygate")
 				l.Size = UDim2.fromOffset(gw, gh)
 				l.AnchorPoint = Vector2.new(0.5, 1)
-				l.Position = UDim2.fromOffset(640, 1040)
+				l.Position = UDim2.fromOffset(640, 1045)
 				l.ZIndex = 3
 				l.Parent = ground
 			end
-			UI.text({ Text = "ストーリー", TextSize = 9, TextColor3 = UI.C.gold, Size = UDim2.fromOffset(100, 12), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(640, 1040), ZIndex = 6, Parent = ground })
-			table.insert(townHits, { p = Vector2.new(640, 990), lbl = "入る", who = "ストーリーの門", ic = "Icon/book_grass", my = -60, far = 110, fn = function()
-				Panels.storyMenu()
+			UI.text({ Text = "ストーリー", TextSize = 10, TextColor3 = Color3.fromRGB(255, 236, 190), Size = UDim2.fromOffset(100, 14), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(640, 881), ZIndex = 6, Parent = ground })
+			table.insert(townHits, { p = Vector2.new(640, 1000), lbl = "入る", who = "ストーリーの門", ic = "Icon/book_grass", my = -60, far = 110, fn = function()
+				Panels.story()
 			end })
 		end
 		-- レイドの門（絵の足もとが RV.gate）。前に立つと「入る」
