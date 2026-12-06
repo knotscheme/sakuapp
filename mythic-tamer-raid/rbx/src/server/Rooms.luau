@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Dungeons = require(Shared.Config.Dungeons)
 local Raid = require(Shared.Config.Raid)
+local Story = require(Shared.Config.Story)
 
 local Rooms = {}
 Rooms.rooms = {} :: { [number]: any }
@@ -11,6 +12,9 @@ Rooms.of = {} :: { [Player]: any }
 Rooms.onStart = function(_room) end -- 出撃（init.server が決める）
 Rooms.onChange = function() end -- 一覧が変わった
 Rooms.canRaid = function(_plr: Player, _diff: string?): string? -- レイドに入れないときは理由（init.server が決める）
+	return nil
+end
+Rooms.canStory = function(_plr: Player, _ch: number, _st: number): string? -- ストーリーのステージに入れないときは理由
 	return nil
 end
 -- レイドの戦場の手下・背景に使うダンジョン（ボスの属性と同じ）
@@ -115,6 +119,29 @@ function OPS.raid(plr, k, solo, diff)
 	return { ok = true, id = r.id }
 end
 
+-- ストーリー：章・ステージ・最大人数（1〜6）でルームを作る（作る人はそのステージが開いていること）
+function OPS.story(plr, ch, st, max)
+	if typeof(ch) ~= "number" or typeof(st) ~= "number" or typeof(max) ~= "number" or max < 1 or max > 6 then
+		return { err = "設定が変です" }
+	end
+	ch, st = math.floor(ch), math.floor(st)
+	local C = Story.CH[ch]
+	if not C or not C.st[st] then
+		return { err = "設定が変です" }
+	end
+	local why = Rooms.canStory(plr, ch, st)
+	if why then
+		return { err = why }
+	end
+	Rooms.leave(plr)
+	local r = { id = nextId, host = plr, d = C.d, diff = "Normal", stage = 1, max = math.floor(max), members = { plr }, ready = {}, state = "wait", story = { ch = ch, st = st }, sk = Story.key(ch, st) }
+	nextId += 1
+	Rooms.rooms[r.id] = r
+	Rooms.of[plr] = r
+	Rooms.onChange()
+	return { ok = true, id = r.id }
+end
+
 function OPS.leave(plr)
 	Rooms.leave(plr)
 	return { ok = true }
@@ -177,7 +204,7 @@ end
 function Rooms.view(plr: Player, avOf)
 	local list = {}
 	for _, r in Rooms.rooms do
-		table.insert(list, { id = r.id, host = r.host.DisplayName, d = r.d, diff = r.diff, stage = r.stage, n = #r.members, max = r.max, st = r.state, raid = r.raid, rdiff = r.rdiff })
+		table.insert(list, { id = r.id, host = r.host.DisplayName, d = r.d, diff = r.diff, stage = r.stage, n = #r.members, max = r.max, st = r.state, raid = r.raid, rdiff = r.rdiff, sk = r.sk })
 	end
 	table.sort(list, function(a, b)
 		return a.id < b.id
@@ -190,7 +217,7 @@ function Rooms.view(plr: Player, avOf)
 			local a = avOf(p)
 			table.insert(mem, { u = p.UserId, n = p.DisplayName, av = a and a.av, c = a and a.cls, ready = r.ready[p] == true, host = r.host == p })
 		end
-		mine = { id = r.id, d = r.d, diff = r.diff, stage = r.stage, max = r.max, st = r.state, mem = mem, host = r.host.UserId, raid = r.raid, rdiff = r.rdiff }
+		mine = { id = r.id, d = r.d, diff = r.diff, stage = r.stage, max = r.max, st = r.state, mem = mem, host = r.host.UserId, raid = r.raid, rdiff = r.rdiff, sk = r.sk }
 	end
 	return { list = list, mine = mine }
 end

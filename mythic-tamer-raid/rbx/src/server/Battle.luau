@@ -13,6 +13,7 @@ local F = require(Shared.Formulas)
 local Eggs = require(Shared.Config.Eggs)
 local Daily = require(Shared.Config.Daily)
 local Raid = require(Shared.Config.Raid)
+local Story = require(Shared.Config.Story)
 
 local Battle = {}
 Battle.__index = Battle
@@ -41,6 +42,13 @@ local RX0, RX1, RY0, RY1 = -620, 620, 70, 250
 local BOSS_Y = 30
 local function clampRaid(x: number, y: number): (number, number)
 	return math.clamp(x, RX0, RX1), math.clamp(y, RY0, RY1)
+end
+-- ストーリー：今の画面の中だけ（敵は画面の外から入ってくるので少し広め）。ほかはふつうのダンジョンの広さ
+function Battle:clamp(x: number, y: number): (number, number)
+	if self.story then
+		return math.clamp(x, self.bx0 - 140, self.bx1 + 140), math.clamp(y, Story.Y0 - 20, Story.Y1 + 20)
+	end
+	return clampPos(x, y)
 end
 local function hyp(dx: number, dy: number): number
 	return math.sqrt(dx * dx + dy * dy)
@@ -125,8 +133,15 @@ function Battle.new(members, cfg)
 		n = #members,
 		room = cfg.room,
 		raid = cfg.raid, -- レイドのボス（Raid.B のキー）。nil ならふつうのダンジョン
+		story = cfg.story, -- ストーリー { ch, st }。nil ならふつうのダンジョン
 	}, Battle)
-	for _, c in d.chests do
+	local sst = nil
+	if self.story then
+		sst = Story.CH[self.story.ch].st[self.story.st]
+		self.sst = sst
+		self.xm = false
+	end
+	for _, c in (if sst then sst.chests or {} else d.chests) do
 		table.insert(self.chests, { x = c[1], y = c[2], open = false })
 	end
 	local PP = { { -28, -10 }, { 28, -10 }, { -28, 30 }, { 28, 30 }, { -84, 10 }, { 84, 10 } }
@@ -147,7 +162,7 @@ function Battle.new(members, cfg)
 			plr = mem.plr,
 			prof = prof,
 			name = mem.plr.DisplayName,
-			x = PP[i][1] * ppk,
+			x = PP[i][1] * ppk + (if sst then Story.X0 + 190 else 0), -- ストーリーは左はしから
 			y = PP[i][2] * ppk + (if cfg.raid then 170 else 0), -- レイドは手前の床から
 			hp = hp,
 			mhp = hp,
@@ -187,6 +202,10 @@ function Battle.new(members, cfg)
 		self.rdiff = if cfg.rdiff and Raid.DIFF[cfg.rdiff] then cfg.rdiff else "Normal"
 		self.rd = Raid.DIFF[self.rdiff]
 		self:raidStart(tonumber(cfg.hp0) or 1)
+		return self
+	end
+	if sst then
+		self:storyStart()
 		return self
 	end
 	-- 放置で入り直したとき：そのWAVEから再開（cfg.w は前のサーバーが保存した値）
@@ -231,7 +250,15 @@ function Battle:spawn(q)
 	local gx, gy = self:groupCenter()
 	local t = if q.boss then 0 else rng:NextNumber() * math.pi * 2
 	local x, y = gx + math.cos(t) * (if q.boss then 380 else 400), gy + math.sin(t) * 250
-	if self.raid then
+	if self.story then
+		-- ストーリー：画面の右はし（はさみうちは左はしも）の外から入ってくる。ボスは画面の右寄り
+		if q.boss then
+			x, y = self.bx1 - 170, (Story.Y0 + Story.Y1) / 2
+		else
+			x = if (q.side or 1) > 0 then self.bx1 + 30 + rng:NextNumber() * 70 else self.bx0 - 30 - rng:NextNumber() * 70
+			y = Story.Y0 + rng:NextNumber() * (Story.Y1 - Story.Y0)
+		end
+	elseif self.raid then
 		x, y = clampRaid(x, y)
 	else
 		x, y = clampPos(x, y)
@@ -246,7 +273,8 @@ function Battle:spawn(q)
 		cd = 1 + rng:NextNumber(),
 		ek = Monsters[q.id].el,
 		boss = q.boss,
-		spd = if q.boss then 16 else 22 + rng:NextNumber() * 14,
+		spd = if q.boss then 16 elseif q.elite then 20 else 22 + rng:NextNumber() * 14 + (if self.story then 10 else 0),
+		elite = q.elite, -- ストーリーの中ボス（大きい雑魚）
 		th = if q.boss then { 0.7, 0.4, 0.15 } else nil,
 		charge = 0,
 		chargeDmg = 0,
@@ -415,7 +443,11 @@ function Battle:kill(e)
 	if cm > 1 and not e.boss then
 		self:fx("txt", e.x, e.y - 50, "コイン×" .. cm)
 	end
-	self.exp += if e.boss then 120 else 5
+	self.exp += if e.boss then 120 elseif e.elite then 40 else 5
+	if e.elite then
+		self.elites = (self.elites or 0) + 1
+		self.coins += 80 * cm
+	end
 	self:fx("kill", e.x, e.y, if e.boss then 1 else 0, e.ek)
 	-- ふつうの敵も、たまにたまごを落とす（一人ずつ判定・1回のバトルで上限あり）
 	if not e.boss then
@@ -563,7 +595,7 @@ function Battle:ougi(m)
 			end
 			if O.push and not e.boss then
 				local dx, dy = norm(e.x - m.x, e.y - m.y)
-				e.x, e.y = clampPos(e.x + dx * 70, e.y + dy * 70)
+				e.x, e.y = self:clamp(e.x + dx * 70, e.y + dy * 70)
 			end
 			if O.freeze then
 				-- スノウリリス：こおらせる（ボスはおそくするだけ）
@@ -728,6 +760,8 @@ function Battle:move(plr: Player, x: number, y: number)
 	if a and not self.over then
 		if self.raid then
 			a.tx, a.ty = clampRaid(x, y + 20)
+		elseif self.story then
+			a.tx, a.ty = math.clamp(x, self.bx0 + 24, self.bx1 - 24), math.clamp(y + 20, Story.Y0, Story.Y1)
 		else
 			a.tx, a.ty = clampPos(x, y + 20)
 		end
@@ -792,6 +826,10 @@ function Battle:payout(plr: Player, quit: boolean?)
 		Battle.onFinish(plr, self:raidRes(a, false, quit))
 		return
 	end
+	if self.story then
+		Battle.onFinish(plr, self:storyRes(a, false, 0, quit))
+		return
+	end
 	local dmg = {}
 	for _, x in self.order do
 		table.insert(dmg, { n = x.name, v = math.floor(x.dmg), c = (G.CL[x.cls] or G.CL.BeastTamer).c })
@@ -821,6 +859,10 @@ function Battle:finish()
 	end
 	if self.raid then
 		self:raidEnd(false)
+		return
+	end
+	if self.story then
+		self:storyEnd(false)
 		return
 	end
 	self.over = true
@@ -881,6 +923,9 @@ function Battle:stepOne(dt: number)
 		if self.over then
 			return
 		end
+	end
+	if self.story and self:storyStep(dt) then
+		return
 	end
 	-- テイマー：行き先へ歩く
 	for _, a in self.order do
@@ -954,7 +999,7 @@ function Battle:stepOne(dt: number)
 				local gx, gy = self:groupCenter()
 				local t = rng:NextNumber() * math.pi * 2
 				local r = 110 + rng:NextNumber() * 130
-				local x, y = clampPos(gx + math.cos(t) * r, gy + math.sin(t) * r * 0.6)
+				local x, y = self:clamp(gx + math.cos(t) * r, gy + math.sin(t) * r * 0.6)
 				table.insert(self.gifts, { id = self.giftId, x = x, y = y, life = 25 })
 				self.giftId += 1
 				self:fx("txt", x, y - 60, "プレゼントが降ってきた！")
@@ -1005,7 +1050,7 @@ function Battle:stepOne(dt: number)
 		self.spawnT = self.spawnGap
 		self:spawn(table.remove(self.queue, 1))
 	end
-	if not self.raid and not self.boss and #self.queue == 0 and (#self.en == 0 or self.waveT >= 25) then
+	if not self.raid and not self.story and not self.boss and #self.queue == 0 and (#self.en == 0 or self.waveT >= 25) then
 		self.between -= dt * self.speed
 		if self.between <= 0 then
 			self.between = 1.5
@@ -1110,6 +1155,13 @@ function Battle:stepOne(dt: number)
 		end
 	end
 	if #live == 0 then
+		if self.story then
+			-- ストーリー：全員倒れたらコンティニューを待つ（ダイヤでその画面から）
+			if not self.cont then
+				self.cont = { t = Story.CONT_T }
+			end
+			return
+		end
 		self:finish()
 		return
 	end
@@ -1128,6 +1180,7 @@ function Battle:stepOne(dt: number)
 		if a.hp <= 0 then
 			a.hp = 0
 			a.rev = 10
+			self.downs = (self.downs or 0) + 1
 			self:fx("down", a.x, a.y)
 		end
 	end
@@ -1182,7 +1235,7 @@ function Battle:stepOne(dt: number)
 			local px, py = 0, 0
 			for _, o in self.en do
 				if o ~= e and o.hp > 0 then
-					local R = if o.boss then 70 else 30
+					local R = if o.boss then 70 elseif o.elite then 50 else 30
 					local ox, oy = e.x - o.x, e.y - o.y
 					local d = hyp(ox, oy)
 					if d < R then
@@ -1197,7 +1250,7 @@ function Battle:stepOne(dt: number)
 			local pm = hyp(px, py)
 			if pm > 0 then
 				local s = math.min(pm, 60 * dt)
-				e.x, e.y = clampPos(e.x + px / pm * s, e.y + py / pm * s)
+				e.x, e.y = self:clamp(e.x + px / pm * s, e.y + py / pm * s)
 			end
 		end
 		local tg, td = nil, 1e9
@@ -1207,7 +1260,7 @@ function Battle:stepOne(dt: number)
 				tg, td = a, d
 			end
 		end
-		local reach = if e.boss then 100 else 42 -- 敵が集まって届かないまま立ち止まらないように、少し遠くから攻撃する
+		local reach = if e.boss then 100 elseif e.elite then 60 else 42 -- 敵が集まって届かないまま立ち止まらないように、少し遠くから攻撃する
 		if td > reach then
 			local k = e.spd * (if e.slowT > 0 then 0.7 else 1) * dt / td
 			e.x += (tg.x - e.x) * k
@@ -1225,7 +1278,7 @@ function Battle:stepOne(dt: number)
 						guard = math.max(guard, sk.p.guard)
 					end
 				end
-				local dm = (if self.shieldT > 0 then 0.5 else 1) * tg.mhp * (if e.boss then 0.08 else 0.015) * self.lvM * (if self.diff == "Hard" then 1.4 else 1) * (1 - (C.dr or 0) - gd) * (1 - guard)
+				local dm = (if self.shieldT > 0 then 0.5 else 1) * tg.mhp * (if e.boss then 0.08 elseif e.elite then 0.035 else 0.015) * self.lvM * (if self.diff == "Hard" then 1.4 else 1) * (1 - (C.dr or 0) - gd) * (1 - guard)
 				self:fx("eatk", tg.x, tg.y, e.id, e.k) -- 当たる相手の位置（クリスマスの敵は描きおこしの技を出す）
 				hurt(tg, dm)
 			end
@@ -1534,21 +1587,210 @@ function Battle:raidView()
 	}
 end
 
+--------------------------------------------------------------------------------
+-- ストーリー：左から右へ進むベルトスクロール。画面の敵を全部倒すと右へ進める（GO →）。
+-- いちばん前の人が次の画面に入ると、その画面の敵が出て、左はしも前へ（うしろの人は引っぱられる）
+function Battle:storyStart()
+	local L = self.sst.L
+	self.lvM = 1 + 0.08 * (L - 1)
+	self.hpG = 1.1 ^ (L - 1)
+	self.scrI = 0
+	self.downs = 0
+	self.contN = 0
+	self.elites = 0
+	self:storyScreen()
+	self:fx("stage", 0, 0, Story.key(self.story.ch, self.story.st), self.sst.n)
+end
+
+function Battle:storyScreen()
+	self.scrI += 1
+	local sc = self.sst.scr[self.scrI]
+	local x0 = Story.X0 + (self.scrI - 1) * Story.SW
+	self.bx0, self.bx1 = x0, x0 + Story.SW
+	self.lock = true
+	-- 画面に入ったら、うしろに残った人は前へ
+	for _, a in self.order do
+		if a.x < self.bx0 + 24 then
+			a.x, a.tx = self.bx0 + 24 + rng:NextNumber() * 20, math.max(a.tx, self.bx0 + 40)
+		end
+	end
+	local d = self.d
+	local hp = self.base * 30 / 14 * self.hpG
+	for i = 1, sc.n do
+		local id = if rng:NextNumber() < 0.85 then d.mi[rng:NextInteger(1, 4)] else d.mi[5]
+		local shiny = rng:NextNumber() < 0.05
+		table.insert(self.queue, { id = id, shiny = shiny or nil, hp = hp * (if shiny then 1.4 else 1), side = if sc.both and i % 2 == 0 then -1 else 1 })
+	end
+	-- 中ボス：雑魚の途中で出る
+	for j, eid in sc.el or {} do
+		table.insert(self.queue, math.min(#self.queue + 1, math.floor(sc.n / 2) + j), { id = eid, hp = hp * 10, elite = true, side = 1 })
+	end
+	self.spawnGap = 0.5
+	self.spawnT = 0.6
+	if sc.boss then
+		self.bossN += 1
+		self.boss = self:spawn({ id = d.boss, hp = self.base * 60 * self.hpG, boss = true })
+		self:fx("wave", 0, 0, self.scrI, Monsters[d.boss].n, true)
+	elseif self.scrI > 1 then
+		self:fx("scr", 0, 0, self.scrI, #self.sst.scr)
+	end
+end
+
+-- true を返すと、このフレームのほかの動きは止める（コンティニュー待ち）
+function Battle:storyStep(dt: number): boolean
+	if self.cont then
+		self.t -= dt -- 待っている時間はタイムに入れない
+		self.cont.t -= dt
+		if self.cont.t <= 0 then
+			self.cont = nil
+			self:storyEnd(false)
+		end
+		return true
+	end
+	if self.lock and #self.queue == 0 and #self.en == 0 then
+		if self.scrI >= #self.sst.scr then
+			self:storyEnd(true)
+			return true
+		end
+		self.lock = false
+		self.bx1 += Story.SW
+		self:fx("sgo", 0, 0)
+	end
+	if not self.lock then
+		local nx0 = Story.X0 + self.scrI * Story.SW
+		for _, a in self.order do
+			if a.hp > 0 and a.x > nx0 + 150 then
+				self:storyScreen()
+				break
+			end
+		end
+	end
+	for _, a in self.order do
+		a.x = math.clamp(a.x, self.bx0 + 20, self.bx1 - 20)
+		a.tx = math.clamp(a.tx, self.bx0 + 24, self.bx1 - 24)
+		a.y = math.clamp(a.y, Story.Y0, Story.Y1)
+	end
+	return false
+end
+
+function Battle:storyCost(): number
+	return Story.CONT[math.min(self.contN + 1, #Story.CONT)]
+end
+
+-- コンティニュー：だれか一人がダイヤを払うと、全員が満タンで立ち上がる（3秒無敵）
+function Battle:storyCont(plr: Player)
+	local a = self.allies[plr]
+	if not self.cont or not a or self.over then
+		return { err = "いまはできません" }
+	end
+	local cost = self:storyCost()
+	if (a.prof.gems or 0) < cost then
+		return { err = "ダイヤが足りません（" .. cost .. "）" }
+	end
+	a.prof.gems -= cost
+	self.contN += 1
+	a.contU = true
+	self.cont = nil
+	for _, x in self.order do
+		x.hp = x.mhp
+		x.rev = 0
+		self:fx("revive", x.x, x.y)
+	end
+	self.invT = 3
+	self.invMax = 3
+	self:fx("txt", a.x, a.y - 90, a.name .. " がコンティニュー！")
+	return { ok = true }
+end
+
+function Battle:storyRes(a, clear: boolean, stars: number, quit: boolean?)
+	local dmg = {}
+	for _, x in self.order do
+		table.insert(dmg, { n = x.name, v = math.floor(x.dmg), c = (G.CL[x.cls] or G.CL.BeastTamer).c })
+	end
+	local C = G.CL[a.cls] or G.CL.BeastTamer
+	local L = self.sst.L
+	local bonus = if clear then math.floor(300 + 200 * L) else 0 -- クリアのボーナス（くり返しでももらえる）
+	return {
+		story = Story.key(self.story.ch, self.story.st),
+		sch = self.story.ch,
+		sst = self.story.st,
+		sname = self.sst.n,
+		clear = clear or nil,
+		stars = stars,
+		quit = quit or nil,
+		downs = self.downs,
+		cont = a.contU or nil,
+		coop = self.n >= 2 or nil,
+		elites = self.elites,
+		scr = self.scrI,
+		scrN = #self.sst.scr,
+		tlim = self.sst.time,
+		wave = 0,
+		bosses = if clear and self.sst.scr[#self.sst.scr].boss then 1 else 0,
+		time = self.t,
+		coins = math.floor((self.coins + bonus) * (C.coin or 1) + 0.5) + a.bc,
+		gems = a.gems,
+		tix = a.tix,
+		exp = math.floor(self.exp + (if clear then 40 * L else 0) + 0.5),
+		eggs = a.eggs,
+		el = self.d.el,
+		dmg = dmg,
+		dname = self.d.n,
+		bk = self.d.id .. "Normal",
+	}
+end
+
+function Battle:storyEnd(clear: boolean)
+	if self.over then
+		return
+	end
+	self.over = true
+	local stars = 0
+	if clear then
+		stars = 1 + (if self.downs == 0 then 1 else 0) + (if self.t <= self.sst.time then 1 else 0)
+	end
+	self:fx("sclr", 0, 0, if clear then stars else -1)
+	for _, a in self.order do
+		if not a.paid then
+			a.paid = true
+			Battle.onFinish(a.plr, self:storyRes(a, clear, stars))
+		end
+	end
+end
+
+function Battle:storyView()
+	if not self.story then
+		return nil
+	end
+	return {
+		x0 = math.floor(self.bx0),
+		x1 = math.floor(self.bx1),
+		lk = self.lock or nil,
+		i = self.scrI,
+		n = #self.sst.scr,
+		len = Story.SW * #self.sst.scr,
+		ct = if self.cont then math.ceil(self.cont.t) else nil,
+		cc = if self.cont then self:storyCost() else nil,
+		dn = self.downs,
+		tm = self.sst.time,
+	}
+end
+
 function Battle:snapshot()
 	local pl, mo, en = {}, {}, {}
 	for _, a in self.order do
-		table.insert(pl, { u = a.plr.UserId, n = a.name, x = math.floor(a.x), y = math.floor(a.y), hp = math.floor(a.hp), mh = math.floor(a.mhp), dn = a.hp <= 0 or nil, av = a.av, c = a.cls, bw = bestWave(a.prof) })
+		table.insert(pl, { u = a.plr.UserId, n = a.name, x = math.floor(a.x), y = math.floor(a.y), hp = math.floor(a.hp), mh = math.floor(a.mhp), dn = a.hp <= 0 or nil, av = a.av, c = a.cls, bw = bestWave(a.prof), ti = Story.title(a.prof.title) })
 	end
 	for _, m in self.mons do
 		table.insert(mo, { id = m.id, k = m.k, o = m.owner.plr.UserId, x = math.floor(m.x), y = math.floor(m.y), f = m.f, s = m.shiny, bf = m.buffT > 0 or nil })
 	end
 	for _, e in self.en do
-		table.insert(en, { id = e.id, k = e.k, x = math.floor(e.x), y = math.floor(e.y), hp = math.floor(e.hp), mh = math.floor(e.mhp), f = e.f, boss = e.boss, s = e.shiny, ch = e.charge > 0 or nil, br = e.brk > 0 or nil })
+		table.insert(en, { id = e.id, k = e.k, x = math.floor(e.x), y = math.floor(e.y), hp = math.floor(e.hp), mh = math.floor(e.mhp), f = e.f, boss = e.boss, el = e.elite and true or nil, s = e.shiny, ch = e.charge > 0 or nil, br = e.brk > 0 or nil })
 	end
 	return {
 		scene = "battle",
-		did = if self.raid then "Raid" else self.d.id,
-		dn = if self.raid then Raid.B[self.raid].n else self.d.n,
+		did = if self.raid then "Raid" elseif self.story then "S:" .. self.d.id .. ":" .. Story.key(self.story.ch, self.story.st) else self.d.id,
+		dn = if self.raid then Raid.B[self.raid].n elseif self.story then Story.key(self.story.ch, self.story.st) .. " " .. self.sst.n else self.d.n,
 		diff = self.diff,
 		t = math.floor(self.t),
 		wave = self.wave,
@@ -1563,6 +1805,7 @@ function Battle:snapshot()
 		sh = self.shieldT > 0 or nil,
 		over = self.over or nil,
 		rd = self:raidView(),
+		sg = self:storyView(),
 	}
 end
 

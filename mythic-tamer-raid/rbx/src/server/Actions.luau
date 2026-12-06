@@ -15,6 +15,7 @@ local Sell = require(Shared.Config.Sell)
 local Codes = require(script.Parent.Codes)
 local Fountain = require(Shared.Config.Fountain)
 local Raid = require(Shared.Config.Raid)
+local Story = require(Shared.Config.Story)
 
 local rng = Random.new()
 local A = {}
@@ -860,6 +861,76 @@ function H.tut(d, k, step)
 		return { err = "?" }
 	end
 	return { ok = true }
+end
+
+-- ストーリー：read＝お話を読んだ（"1-3"／"1-7a"）、ach＝実績の報酬、chest＝章の★報酬、title＝称号をつける（"" で外す）
+function H.story(d, op, arg)
+	local s = Story.fix(d)
+	if op == "read" then
+		if typeof(arg) ~= "string" then
+			return { err = "?" }
+		end
+		local ch, st, af = string.match(arg, "^(%d+)%-(%d+)(a?)$")
+		local C = ch and Story.CH[tonumber(ch)]
+		local sd = C and C.st[tonumber(st)]
+		if not sd or (af == "a" and not sd.after) then
+			return { err = "?" }
+		end
+		s.read[arg] = true
+		return { ok = true }
+	elseif op == "ach" then
+		local a = typeof(arg) == "string" and Story.ACHI[arg]
+		if not a then
+			return { err = "?" }
+		end
+		if s.ach[a.id] then
+			return { err = "受け取り済みです" }
+		end
+		if not Story.done(s, a) then
+			return { err = "まだ達成していません" }
+		end
+		s.ach[a.id] = 2
+		d.gems += a.gem or 0
+		if not d.title then
+			d.title = a.id
+		end
+		return { ok = true, msg = "ダイヤ" .. (a.gem or 0) .. "・称号「" .. a.title .. "」" }
+	elseif op == "chest" then
+		local ch = typeof(arg) == "number" and math.floor(arg)
+		local C = ch and Story.CH[ch]
+		if not C then
+			return { err = "?" }
+		end
+		local got = s.chest[tostring(ch)] or 0
+		local c = C.chest[got + 1]
+		if not c then
+			return { err = "全部受け取りました" }
+		end
+		if Story.stars(s, ch) < c.need then
+			return { err = "★が足りません" }
+		end
+		s.chest[tostring(ch)] = got + 1
+		local rw = c.rw
+		d.coins += rw.coin or 0
+		d.gems += rw.gem or 0
+		if rw.egg then
+			local els = { "Fire", "Water", "Grass", "Light", "Dark" }
+			PD.addEgg(d, rw.egg, els[rng:NextInteger(1, #els)])
+			PD.startEggs(d)
+		end
+		return { ok = true, msg = MQ.rwText(rw) }
+	elseif op == "title" then
+		if arg == "" or arg == nil then
+			d.title = nil
+			return { ok = true }
+		end
+		if typeof(arg) ~= "string" or not Story.ACHI[arg] or s.ach[arg] ~= 2 then
+			return { err = "まだ持っていない称号です" }
+		end
+		d.title = arg
+		return { ok = true }
+	end
+	return { err = "?" }
 end
 
 -- アップデートのお知らせを見た

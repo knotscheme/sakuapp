@@ -16,6 +16,7 @@ local MQ = require(Shared.Config.MainQuest)
 local mqName, mqFill, mqNum, mqRew, mqCard -- 街のメインクエストの札
 local mqChips, mqIdx = nil, -1
 local Dungeons = require(Shared.Config.Dungeons)
+local Story = require(Shared.Config.Story)
 -- レイドのもの（ローカル変数の数の上限 200 をこえないよう、1つの表にまとめる）
 local RV = { R = require(Shared.Config.Raid), on = false, gate = { 1640, 330 }, viewH = 680, npc = { x = 1770, y = 400, n = "メダル商人ギル", av = "3,h3,2,f9,1,blazer,0,crown,cloak,beast" } } -- gate：レイドの門の足もと（サーバーの BLOCK と同じ）
 local Bal = require(Shared.Config.Balance)
@@ -35,7 +36,7 @@ UI.onClick = function()
 end
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local R = {}
-for _, n in { "Profile", "State", "Result", "Rooms", "Notice", "Move", "Focus", "Spell", "Item", "Switch", "ReturnTown", "Act", "Room", "Vote", "Dash", "Rank", "Afk", "Err", "TryFx", "Admin", "Rain" } do
+for _, n in { "Profile", "State", "Result", "Rooms", "Notice", "Move", "Focus", "Spell", "Item", "Switch", "ReturnTown", "Act", "Room", "Vote", "Dash", "Rank", "Afk", "Err", "TryFx", "Admin", "Rain", "Cont" } do
 	R[n] = Remotes:WaitForChild(n)
 end
 -- エラーはサーバーへ（同じものは1回だけ）
@@ -385,6 +386,43 @@ local function buildGround(sc: string, did: string?)
 		-- 絵の外（上と下）は暗く
 		UI.frame({ BackgroundColor3 = Color3.fromRGB(8, 6, 16), Size = UDim2.fromOffset(1800, 400), Position = UDim2.fromOffset(-900, -855), Parent = ground })
 		UI.frame({ BackgroundColor3 = Color3.fromRGB(8, 6, 16), Size = UDim2.fromOffset(1800, 400), Position = UDim2.fromOffset(-900, 403), Parent = ground })
+	elseif did and string.sub(did, 1, 2) == "S:" then
+		-- ストーリー：ダンジョンの地面（1536 幅）を横につなげる。1つおきに左右反転して、道がつながるようにする
+		Sprite.release("RaidBg/")
+		local dun, sk = string.match(did, "^S:([^:]+):(.+)$")
+		for _, d in Dungeons do
+			if d.id ~= dun then
+				Sprite.release("Arena" .. d.id .. "/")
+			end
+		end
+		local ch, si = string.match(sk or "", "^(%d+)%-(%d+)$")
+		local sd = Story.CH[tonumber(ch) or 1] and Story.CH[tonumber(ch) or 1].st[tonumber(si) or 1]
+		local len = if sd then Story.len(sd) else Story.SW * 3
+		local segs = math.ceil((len + 700) / 1536)
+		for sgi = 0, segs - 1 do
+			local mir = sgi % 2 == 1
+			local ox = Story.X0 + sgi * 1536
+			for i = -3, 2 do
+				for j = -2, 1 do
+					local nm = string.gsub("a" .. i .. "_" .. j, "%-", "m")
+					local l = Sprite.new("Arena" .. dun .. "/" .. nm, mir)
+					l.Size = UDim2.fromOffset(257, 257)
+					l.Position = UDim2.fromOffset(ox + (if mir then (2 - i) else (i + 3)) * 256, j * 256)
+					l.Parent = ground
+					task.wait()
+				end
+			end
+		end
+		for k, c in (sd and sd.chests) or {} do
+			local l = Sprite.new("Icon/chest")
+			local _, w, h = Sprite.content("Icon/chest")
+			l.Size = UDim2.fromOffset(w, h)
+			l.AnchorPoint = Vector2.new(0.5, 1)
+			l.Position = UDim2.fromOffset(c[1], c[2])
+			l.ZIndex = 2
+			l.Parent = ground
+			chestImgs[k] = { l = l, open = false, gl = addGlint(l) }
+		end
 	else
 		Sprite.release("RaidBg/")
 		for _, d in Dungeons do
@@ -528,6 +566,10 @@ local function setTag(a)
 	vl.SortOrder = Enum.SortOrder.LayoutOrder
 	vl.Padding = UDim.new(0, 1)
 	vl.Parent = box
+	-- 称号（ストーリーの実績）：名前の上に金色の小さな字
+	if o.ti then
+		UI.text({ Text = "《" .. o.ti .. "》", TextSize = 8, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 10), LayoutOrder = 0, ZIndex = 5, Parent = box })
+	end
 	local hasIc = o.c ~= nil and Sprite.content("Class/icon_" .. o.c) ~= nil
 	if hasIc or (o.bw or 0) > 0 then
 		local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(0, 14), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 1, ZIndex = 5, Parent = box })
@@ -1428,76 +1470,122 @@ local function refreshBuffs(bf)
 	end
 end
 local downText = UI.text({ Text = "", TextSize = 20, TextColor3 = UI.C.red, Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromScale(0, 0.3), Visible = false, Parent = battleHud })
-local banner = UI.text({ Text = "", TextSize = 36, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 44), Position = UDim2.fromScale(0, 0.24), TextTransparency = 1, Parent = root })
-local bannerSub = UI.text({ Text = "", TextSize = 15, Size = UDim2.new(1, 0, 0, 20), Position = UDim2.new(0, 0, 0.24, 46), TextTransparency = 1, Parent = root })
-
--- 右下：餌
-local itemBar = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(8 * 50, 58), Position = UDim2.new(1, -8, 1, -8), Parent = battleHud })
-baitBar = itemBar
-local itemBtns = {}
-local BAIT_ORDER = { "normal", "good", "super", "Fire", "Water", "Grass", "Light", "Dark" }
-
-local bannerId = 0
-local function showBanner(txt: string, sub: string?, col: Color3?)
-	bannerId += 1
-	local my = bannerId
-	banner.Text = txt
-	banner.TextColor3 = col or UI.C.gold
-	banner.TextTransparency = 0
-	bannerSub.Text = sub or ""
-	bannerSub.TextTransparency = 0
-	for _, l in { banner, bannerSub } do
-		local st = l:FindFirstChildOfClass("UIStroke")
-		if st then
-			st.Transparency = 0.2
-		end
-	end
-	UI.pop(banner)
-	task.delay(1.4, function()
-		if bannerId == my then
-			for _, l in { banner, bannerSub } do
-				UI.tween(l, 0.4, { TextTransparency = 1 })
-				local st = l:FindFirstChildOfClass("UIStroke")
-				if st then
-					UI.tween(st, 0.4, { Transparency = 1 })
-				end
+local storyHud
+do
+	-- ストーリー：画面の敵を全部倒したら右はしに「GO ▶」（点滅）
+	local goLbl = UI.text({ Text = "GO ▶", TextSize = 34, TextColor3 = UI.C.gold, AnchorPoint = Vector2.new(1, 0.5), Size = UDim2.fromOffset(150, 44), Position = UDim2.new(1, -40, 0.45, 0), Visible = false, Parent = battleHud })
+	task.spawn(function()
+		while true do
+			task.wait(0.35)
+			if goLbl.Visible then
+				goLbl.TextTransparency = if goLbl.TextTransparency < 0.5 then 0.75 else 0
 			end
 		end
 	end)
-end
+	local banner = UI.text({ Text = "", TextSize = 36, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 44), Position = UDim2.fromScale(0, 0.24), TextTransparency = 1, Parent = root })
+	local bannerSub = UI.text({ Text = "", TextSize = 15, Size = UDim2.new(1, 0, 0, 20), Position = UDim2.new(0, 0, 0.24, 46), TextTransparency = 1, Parent = root })
 
--- トースト
-local toastLabel = UI.text({ Text = "", TextSize = 15, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(380, 32), Position = UDim2.new(0.5, 0, 0, 74), BackgroundTransparency = 0.15, BackgroundColor3 = UI.C.panel, Visible = false, ZIndex = 40, Parent = root })
-UI.corner(toastLabel, 10)
-local toastId = 0
-local toastIc: ImageLabel? = nil
-local function toast(txt: string, ic: string?)
-	toastId += 1
-	local my = toastId
-	toastLabel.Text = txt
-	if toastIc then
-		toastIc:Destroy()
-		toastIc = nil
+	-- 右下：餌
+	local itemBar = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(8 * 50, 58), Position = UDim2.new(1, -8, 1, -8), Parent = battleHud })
+	baitBar = itemBar
+	local itemBtns = {}
+	local BAIT_ORDER = { "normal", "good", "super", "Fire", "Water", "Grass", "Light", "Dark" }
+
+	local bannerId = 0
+	local function showBanner(txt: string, sub: string?, col: Color3?)
+		bannerId += 1
+		local my = bannerId
+		banner.Text = txt
+		banner.TextColor3 = col or UI.C.gold
+		banner.TextTransparency = 0
+		bannerSub.Text = sub or ""
+		bannerSub.TextTransparency = 0
+		for _, l in { banner, bannerSub } do
+			local st = l:FindFirstChildOfClass("UIStroke")
+			if st then
+				st.Transparency = 0.2
+			end
+		end
+		UI.pop(banner)
+		task.delay(1.4, function()
+			if bannerId == my then
+				for _, l in { banner, bannerSub } do
+					UI.tween(l, 0.4, { TextTransparency = 1 })
+					local st = l:FindFirstChildOfClass("UIStroke")
+					if st then
+						UI.tween(st, 0.4, { Transparency = 1 })
+					end
+				end
+			end
+		end)
 	end
-	if ic then
-		-- 文字の左にアイコン（絵文字は使わない）
-		local w = game:GetService("TextService"):GetTextSize(txt, 15, toastLabel.Font, Vector2.new(2000, 40)).X
-		local t = Sprite.new(ic)
-		t.Size = UDim2.fromOffset(22, 22)
-		t.ResampleMode = Enum.ResamplerMode.Default
-		t.AnchorPoint = Vector2.new(1, 0.5)
-		t.Position = UDim2.new(0.5, -math.min(w, 360) / 2 - 4, 0.5, 0)
-		t.ZIndex = toastLabel.ZIndex + 1
-		t.Parent = toastLabel
-		toastIc = t
+
+	-- トースト
+	local toastLabel = UI.text({ Text = "", TextSize = 15, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(380, 32), Position = UDim2.new(0.5, 0, 0, 74), BackgroundTransparency = 0.15, BackgroundColor3 = UI.C.panel, Visible = false, ZIndex = 40, Parent = root })
+	UI.corner(toastLabel, 10)
+	local toastId = 0
+	local toastIc: ImageLabel? = nil
+	local function toast(txt: string, ic: string?)
+		toastId += 1
+		local my = toastId
+		toastLabel.Text = txt
+		if toastIc then
+			toastIc:Destroy()
+			toastIc = nil
+		end
+		if ic then
+			-- 文字の左にアイコン（絵文字は使わない）
+			local w = game:GetService("TextService"):GetTextSize(txt, 15, toastLabel.Font, Vector2.new(2000, 40)).X
+			local t = Sprite.new(ic)
+			t.Size = UDim2.fromOffset(22, 22)
+			t.ResampleMode = Enum.ResamplerMode.Default
+			t.AnchorPoint = Vector2.new(1, 0.5)
+			t.Position = UDim2.new(0.5, -math.min(w, 360) / 2 - 4, 0.5, 0)
+			t.ZIndex = toastLabel.ZIndex + 1
+			t.Parent = toastLabel
+			toastIc = t
+		end
+		toastLabel.Visible = true
+		UI.pop(toastLabel)
+		task.delay(2.2, function()
+			if toastId == my then
+				toastLabel.Visible = false
+			end
+		end)
 	end
-	toastLabel.Visible = true
-	UI.pop(toastLabel)
-	task.delay(2.2, function()
-		if toastId == my then
-			toastLabel.Visible = false
+	-- ストーリー：全員倒れたらコンティニュー（ダイヤでその画面から全員復活）
+	local contBox = UI.frame({ BackgroundColor3 = Color3.fromRGB(14, 10, 30), BackgroundTransparency = 0.08, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(340, 170), Position = UDim2.fromScale(0.5, 0.5), Visible = false, ZIndex = 40, Parent = battleHud })
+	UI.corner(contBox, 12)
+	UI.stroke(contBox, UI.C.gold, 2, 0.2)
+	UI.text({ Text = "全滅…", TextSize = 24, TextColor3 = UI.C.red, Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 10), ZIndex = 41, Parent = contBox })
+	local contMsg = UI.text({ Text = "", TextSize = 13, TextWrapped = true, Size = UDim2.new(1, -20, 0, 40), Position = UDim2.fromOffset(10, 44), ZIndex = 41, Parent = contBox })
+	local contRow = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -20, 0, 40), Position = UDim2.new(0, 10, 1, -54), ZIndex = 41, Parent = contBox })
+	UI.hlist(contRow, 10, true)
+	local contBusy = false
+	local contBtn = UI.btn(contRow, { text = "コンティニュー", kind = "green", size = UDim2.fromOffset(170, 40), order = 1 }, function()
+		if contBusy then
+			return
+		end
+		contBusy = true
+		local res = R.Cont:InvokeServer()
+		contBusy = false
+		if res and res.err then
+			toast(res.err)
 		end
 	end)
+	UI.btn(contRow, { text = "あきらめる", kind = "sub", size = UDim2.fromOffset(120, 40), order = 2 }, function()
+		contBox.Visible = false
+		R.ReturnTown:FireServer(nil)
+	end)
+	storyHud = function(st)
+		local sg = st.sg
+		goLbl.Visible = sg ~= nil and not sg.lk and sg.ct == nil
+		contBox.Visible = sg ~= nil and sg.ct ~= nil and not st.over
+		if sg and sg.ct then
+			contMsg.Text = "ダイヤ " .. (sg.cc or 0) .. " でコンティニュー（この画面から全員復活）\n残り " .. sg.ct .. " 秒"
+			local _ = contBtn
+		end
+	end
 end
 
 --------------------------------------------------------------------------------
@@ -2548,6 +2636,13 @@ R.Result.OnClientEvent:Connect(function(res)
 		else
 			showBanner(if res.quit then "撤退" else "時間切れ…", nm .. " の残りHP " .. math.floor((res.f1 or 0) * 1000 + 0.5) / 10 .. "%（今日はここから再開）", UI.C.red)
 		end
+	elseif res.story then
+		if res.clear then
+			showBanner("STAGE CLEAR!", res.story .. " " .. (res.sname or "") .. "　" .. string.rep("★", res.stars or 1), UI.C.gold)
+			flashScreen(UI.C.gold, 0.4, 0.6)
+		else
+			showBanner(if res.quit then "帰還" else "失敗…", res.story .. " " .. (res.sname or ""), UI.C.red)
+		end
 	elseif res.quit then
 		showBanner("帰還！", "WAVE " .. tostring(res.wave) .. " まで到達", UI.C.gold)
 	else
@@ -2559,6 +2654,23 @@ R.Result.OnClientEvent:Connect(function(res)
 			Panels.raidChest(res, function()
 				Panels.result(res)
 			end)
+		elseif res.story then
+			-- ストーリー：ボスのあとの会話 → リザルト → 実績の達成
+			local function after()
+				Panels.result(res)
+				for i, n in res.ach or {} do
+					task.delay(1 + i * 2.4, function()
+						showBanner("実績達成！", n .. "（ストーリーの「実績・称号」で受け取れます）", UI.C.gold)
+					end)
+				end
+			end
+			local ch, si = string.match(res.story, "^(%d+)%-(%d+)$")
+			local sd = Story.CH[tonumber(ch) or 1] and Story.CH[tonumber(ch) or 1].st[tonumber(si) or 1]
+			if res.clear and sd and sd.after then
+				Panels.talk(sd.after, after)
+			else
+				after()
+			end
 		else
 			Panels.result(res)
 		end
@@ -2923,6 +3035,15 @@ local function applyFx(list)
 					Fx.sheet("buff", ac.x, ac.y + 6, math.max(70, ac.dh * 1.7), 0.72, { g = true })
 				end
 			end
+		elseif kind == "stage" then
+			Audio.sfx("wave")
+			showBanner(tostring(a), tostring(b))
+		elseif kind == "scr" then
+			Audio.sfx("wave")
+			showBanner("画面 " .. tostring(a) .. " / " .. tostring(b), "敵をすべて倒して進もう")
+		elseif kind == "sgo" then
+			Audio.sfx("pon")
+			showBanner("CLEAR!", "右へ進もう ▶", UI.C.green)
 		elseif kind == "fever" then
 			showBanner("UNISON FEVER!!", "20秒間 攻撃力×3", UI.C.gold)
 			Audio.sfx("fanfare")
@@ -2931,7 +3052,7 @@ local function applyFx(list)
 			Audio.sfx("wave")
 			if c then
 				Audio.bgm(if xmasBgm then "xmasBoss" else "boss")
-				showBanner("WAVE " .. tostring(a) .. "  BOSS", b or nil, UI.C.red)
+				showBanner(if lastState and lastState.sg then "BOSS" else "WAVE " .. tostring(a) .. "  BOSS", b or nil, UI.C.red)
 			else
 				if a % 10 == 1 and a > 1 then
 					Audio.bgm(if xmasBgm then "xmas" else "battle")
@@ -3336,8 +3457,8 @@ end
 
 local function syncActor(key: string, kind: string, x: number, y: number, opts)
 	local a = actors[key]
-	if a and kind == "player" and (a.opts.c ~= opts.c or a.opts.bw ~= opts.bw or a.opts.name ~= opts.name) then
-		a.opts.c, a.opts.bw, a.opts.name = opts.c, opts.bw, opts.name
+	if a and kind == "player" and (a.opts.c ~= opts.c or a.opts.bw ~= opts.bw or a.opts.name ~= opts.name or a.opts.ti ~= opts.ti) then
+		a.opts.c, a.opts.bw, a.opts.name, a.opts.ti = opts.c, opts.bw, opts.name, opts.ti
 		setTag(a)
 	end
 	if a and kind == "player" and a.opts.av ~= opts.av then
@@ -3431,7 +3552,7 @@ R.State.OnClientEvent:Connect(function(st)
 	if st.scene == "town" then
 		ensureTown()
 		for _, p in st.pl do
-			syncActor("p" .. p.u, "player", p.x, p.y, { name = p.n, av = p.av, c = p.c, bw = p.bw })
+			syncActor("p" .. p.u, "player", p.x, p.y, { name = p.n, av = p.av, c = p.c, bw = p.bw, ti = p.ti })
 			if p.pet then
 				local key = "pet" .. p.u
 				local pa = actors[key]
@@ -3453,7 +3574,7 @@ R.State.OnClientEvent:Connect(function(st)
 		end
 		battleN = #st.pl
 		for _, p in st.pl do
-			syncActor("p" .. p.u, "player", p.x, p.y, { name = p.n, av = p.av, hp = p.hp, mh = p.mh, barCol = UI.C.green, down = p.dn, c = p.c, bw = p.bw })
+			syncActor("p" .. p.u, "player", p.x, p.y, { name = p.n, av = p.av, hp = p.hp, mh = p.mh, barCol = UI.C.green, down = p.dn, c = p.c, bw = p.bw, ti = p.ti })
 			if p.u == myId then
 				hpLabel.Text = (if profile then "Lv " .. profile.lv .. "   " else "") .. "HP " .. Panels.fmt(math.max(0, p.hp)) .. " / " .. Panels.fmt(p.mh)
 				hpFill.Size = UDim2.fromScale(math.clamp(p.hp / math.max(1, p.mh), 0, 1), 1)
@@ -3470,8 +3591,9 @@ R.State.OnClientEvent:Connect(function(st)
 				syncActor("e" .. e.id, "enemy", e.x, e.y, { k = e.k, hp = e.hp, mh = e.mh, f = e.f, ch = e.ch, br = e.br, boss = true })
 				continue
 			end
-			local nm = if e.boss then (Monsters[e.k] and Monsters[e.k].n) else nil
-			syncActor("e" .. e.id, "enemy", e.x, e.y, { k = e.k, hp = e.hp, mh = e.mh, barCol = if e.boss then Color3.fromRGB(255, 60, 60) else UI.C.red, f = e.f, shiny = e.s, name = nm, ch = e.ch, br = e.br, boss = e.boss })
+			-- el：ストーリーの中ボス（ボスと同じく1.5倍・名前つき）
+			local nm = if e.boss or e.el then (Monsters[e.k] and Monsters[e.k].n) else nil
+			syncActor("e" .. e.id, "enemy", e.x, e.y, { k = e.k, hp = e.hp, mh = e.mh, barCol = if e.boss or e.el then Color3.fromRGB(255, 60, 60) else UI.C.red, f = e.f, shiny = e.s, name = nm, ch = e.ch, br = e.br, boss = e.boss or e.el })
 		end
 		RV.hud(st, rboss)
 		-- 宝箱は人ごと：自分が開けたものだけ開いて、3秒後に消える
@@ -3522,8 +3644,13 @@ R.State.OnClientEvent:Connect(function(st)
 				giftImgs[id] = nil
 			end
 		end
-		voteBtn.Visible = st.rd == nil
-		if st.rd then
+		voteBtn.Visible = st.rd == nil and st.sg == nil
+		storyHud(st)
+		if st.sg then
+			waveText.TextColor3 = if st.t > (st.sg.tm or 0) then UI.C.sub else Color3.new(1, 1, 1)
+			dunText.Text = "ストーリー　" .. (st.dn or "")
+			waveText.Text = "画面 " .. st.sg.i .. "/" .. st.sg.n .. "　" .. UI.fmtTime(st.t)
+		elseif st.rd then
 			dunText.Text = "レイド　" .. (st.dn or "")
 			waveText.Text = "残り " .. UI.fmtTime(st.rd.tl)
 			waveText.TextColor3 = if st.rd.tl <= 30 then UI.C.red else Color3.new(1, 1, 1)
@@ -3868,6 +3995,11 @@ RunService.RenderStepped:Connect(function(dt)
 	end
 	-- カメラ
 	local b = (if RV.on then BOUNDS.raid else BOUNDS[scene]) or BOUNDS.town
+	local sgv = scene == "battle" and lastState and lastState.sg
+	if sgv then
+		-- ストーリー：いま動ける画面の中だけ（よこ）。たては歩ける帯のまわり
+		b = { x0 = sgv.x0, x1 = sgv.x1, y0 = Story.Y0 - 110, y1 = Story.Y1 + 90 }
+	end
 	if me then
 		cam = cam:Lerp(Vector2.new(me.x, me.y - 40), 1 - math.exp(-8 * dt))
 	end

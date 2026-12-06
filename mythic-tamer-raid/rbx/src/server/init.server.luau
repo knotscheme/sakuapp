@@ -13,6 +13,7 @@ local Rank = require(script.Ranking)
 local Daily = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config.Daily)
 local MQ = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config.MainQuest)
 local Raid = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config.Raid)
+local Story = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config.Story)
 
 -- リモート
 local folder = Instance.new("Folder")
@@ -51,6 +52,7 @@ local R = {
 	Act = fn("Act"), -- 街でのやること（ショップ・着せかえ・融合・孵化など）
 	Room = fn("Room"), -- ルーム（作る・入る・準備・出撃・抜ける）
 	Rank = fn("Rank"), -- ランキングを見る
+	Cont = fn("Cont"), -- ストーリー：コンティニュー（ダイヤ）
 }
 folder.Parent = ReplicatedStorage
 
@@ -108,6 +110,28 @@ Rooms.canRaid = function(plr: Player, diff: string?): string?
 	return nil
 end
 
+Rooms.canStory = function(plr: Player, ch: number, st: number): string?
+	local d = PD.profiles[plr]
+	if not d then
+		return "?"
+	end
+	if not Story.open(Story.fix(d), ch, st) then
+		return "前のステージをクリアすると開きます"
+	end
+	return nil
+end
+R.Cont.OnServerInvoke = function(plr)
+	local b = Battle.of[plr]
+	if not b or not b.story then
+		return { err = "?" }
+	end
+	local res = b:storyCont(plr)
+	if res.ok then
+		push(plr)
+	end
+	return res
+end
+
 Rooms.onStart = function(r)
 	local members = {}
 	for _, p in r.members do
@@ -123,7 +147,7 @@ Rooms.onStart = function(r)
 	end
 	-- 放置で入り直した直後のひとりバトル：同じダンジョン・難易度なら、そのWAVEから
 	local w = nil
-	if #members == 1 then
+	if #members == 1 and not r.story then
 		local pf = members[1].prof
 		local rs = pf.resume
 		if type(rs) == "table" and rs.d == r.d and rs.diff == r.diff and os.time() - (tonumber(rs.t) or 0) < 600 then
@@ -139,7 +163,7 @@ Rooms.onStart = function(r)
 		hp0 = if hd and not Raid.DIFF[rd].reset then Raid.fix(hd).hp[Raid.key(r.raid, rd)] else nil
 		w = nil
 	end
-	local b = Battle.new(members, { d = r.d, diff = r.diff, room = r, w = w, raid = r.raid, rdiff = r.rdiff, hp0 = hp0 })
+	local b = Battle.new(members, { d = r.d, diff = r.diff, room = r, w = w, raid = r.raid, rdiff = r.rdiff, hp0 = hp0, story = r.story })
 	b.room = r
 end
 Battle.onEnd = function(b)
@@ -671,6 +695,62 @@ Battle.onFinish = function(plr: Player, res)
 		push(plr)
 		return
 	end
+	-- ストーリー：★・初回クリアの報酬・実績の数
+	if res.story then
+		local s = Story.fix(d)
+		local before = {}
+		for _, a in Story.ACH do
+			before[a.id] = Story.done(s, a)
+		end
+		local k = res.story
+		res.best = s.st[k] or 0
+		if res.clear then
+			if res.best == 0 then
+				local C = Story.CH[res.sch]
+				local rw = C and C.st[res.sst] and C.st[res.sst].rw
+				if rw then
+					res.first = rw
+					d.coins += rw.coin or 0
+					d.gems += rw.gem or 0
+					if rw.egg then
+						PD.addEgg(d, rw.egg, res.el or "Grass")
+						PD.startEggs(d)
+					end
+				end
+			end
+			if res.stars > res.best then
+				s.st[k] = res.stars
+			end
+			local sd = Story.CH[res.sch] and Story.CH[res.sch].st[res.sst]
+			if sd and sd.after then
+				s.read[k .. "a"] = true -- ボスのあとの会話はリザルトの前に見せる
+			end
+			s.cnt.clears = (s.cnt.clears or 0) + 1
+			if res.coop then
+				s.cnt.coop = (s.cnt.coop or 0) + 1
+			end
+			if res.downs == 0 then
+				s.cnt["nd" .. k] = 1
+			end
+			local tm = math.floor(res.time)
+			if not s.cnt.best or tm < s.cnt.best then
+				s.cnt.best = tm
+			end
+		end
+		s.cnt.elite = (s.cnt.elite or 0) + (res.elites or 0)
+		if res.cont then
+			s.cnt.cont = (s.cnt.cont or 0) + 1
+		end
+		res.ach = {}
+		for _, a in Story.ACH do
+			if not before[a.id] and not s.ach[a.id] and Story.done(s, a) then
+				table.insert(res.ach, a.n)
+			end
+		end
+		R.Result:FireClient(plr, res)
+		push(plr)
+		return
+	end
 	-- 自己ベスト（ダンジョン×難易度ごとの最高WAVE）
 	d.best = d.best or {}
 	res.best = d.best[res.bk] or 0
@@ -840,7 +920,7 @@ RunService.Heartbeat:Connect(function(dt)
 					pet, ps = m.id, m.shiny
 				end
 			end
-			table.insert(list, { u = plr.UserId, n = plr.DisplayName, x = math.floor(p.X), y = math.floor(p.Y), av = Battle.avKey(d.av, d.weapon), pet = pet, ps = ps, c = d.cls, bw = Battle.bestWave(d) })
+			table.insert(list, { u = plr.UserId, n = plr.DisplayName, x = math.floor(p.X), y = math.floor(p.Y), av = Battle.avKey(d.av, d.weapon), pet = pet, ps = ps, c = d.cls, bw = Battle.bestWave(d), ti = Story.title(d.title) })
 		end
 	end
 	for plr, m in mode do
