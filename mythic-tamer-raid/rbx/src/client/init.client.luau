@@ -220,6 +220,10 @@ local function buildGround(sc: string, did: string?)
 		RV.lum:Destroy()
 		RV.lum = nil
 	end
+	if RV.gboard then
+		RV.gboard:Destroy()
+		RV.gboard = nil
+	end
 	chestImgs = {}
 	RV.chpK = nil
 	giftImgs = {}
@@ -433,11 +437,17 @@ local function buildGround(sc: string, did: string?)
 		-- ガチャの看板（噴水の左。前は住人のハルがいた場所）：開催中のガチャのバナーを順に映す。タップでガチャ
 		do
 			local Shop = require(Shared.Config.Shop)
-			local bx, by = 500, 410
+			local bx, by = 420, 410 -- サーバーの BLOCK（ガチャの看板）と同じ
+			-- 看板はキャラの層に置いて、足もとの y で重ねる（キャラは 2000+y）＝看板より奥に立つと後ろに隠れる。街を出るとき RV.gboard と一緒に消える
+			if RV.gboard then
+				RV.gboard:Destroy()
+			end
+			local hold = UI.frame({ Name = "GachaBoard", BackgroundTransparency = 1, ZIndex = 2000 + by, Parent = actorsLayer })
+			RV.gboard = hold
 			-- 枠の絵（Misc/gachaboard）があれば、その中の画面（GBS＝絵の中の x, y, w, h）にバナーを映す。なければ仮の枠
 			local GBS = { 10, 28, 130, 70 } -- tools/gachaboard_cut.py の出力
 			local ok, _, bw, bh = pcall(Sprite.content, "Misc/gachaboard")
-			local K = 1.25
+			local K = 0.62
 			local scr
 			if ok and bw and bw > 0 and GBS[3] > 0 then
 				local l = Sprite.new("Misc/gachaboard")
@@ -445,39 +455,27 @@ local function buildGround(sc: string, did: string?)
 				l.AnchorPoint = Vector2.new(0.5, 1)
 				l.Position = UDim2.fromOffset(bx, by)
 				l.ZIndex = 3
-				l.Parent = ground
+				l.Parent = hold
 				-- 画面は枠のうしろ（同じ階層で ZIndex を下に）に置く。上にかかるリボンが手前に見える
 				local x0, y0 = bx - bw * K / 2, by - bh * K
-				scr = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), ClipsDescendants = true, Size = UDim2.fromOffset(GBS[3] * K + 2, GBS[4] * K + 2), Position = UDim2.fromOffset(x0 + GBS[1] * K - 1, y0 + GBS[2] * K - 1), ZIndex = 2, Parent = ground })
+				scr = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), ClipsDescendants = true, Size = UDim2.fromOffset(GBS[3] * K + 2, GBS[4] * K + 2), Position = UDim2.fromOffset(x0 + GBS[1] * K - 1, y0 + GBS[2] * K - 1), ZIndex = 2, Parent = hold })
 			else
-				local post = sign(bx, by, "ガチャ")
-				post.ZIndex = 3
-				scr = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), ClipsDescendants = true, AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(128, 72), Position = UDim2.fromOffset(bx, by - 40), ZIndex = 3, Parent = ground })
-				UI.corner(scr, 4)
-				UI.stroke(scr, Color3.fromRGB(92, 56, 26), 3, 0)
+				scr = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), ClipsDescendants = true, AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(80, 44), Position = UDim2.fromOffset(bx, by - 20), ZIndex = 3, Parent = hold })
+				UI.stroke(scr, Color3.fromRGB(92, 56, 26), 2, 0)
 			end
-			-- バナー1枚：背景＋目玉のモンスター＋名前
+			-- バナー1枚：ガチャ画面と同じ絵（Panels.gachaArt）を大きめに描いて縮める＋名前
+			local REFW = 580
+			local sw, sh = scr.Size.X.Offset, scr.Size.Y.Offset
 			local pages = {}
 			for _, k in Shop.ORDER do
 				local GC = Shop.GACHAS[k]
 				if GC then
 					local pg = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 4, Parent = scr })
-					local bg = Sprite.new(GC.bg or "GachaBg/bg")
-					bg.Size = UDim2.fromScale(1, 1)
-					bg.ScaleType = Enum.ScaleType.Crop
-					bg.ZIndex = 4
-					bg.Parent = pg
-					local pk = GC.pool[(GC.pick and GC.pick[1]) or 1]
-					if pk then
-						local m = Sprite.new("Mon/" .. pk.id)
-						m.Size = UDim2.fromScale(0.62, 1.1)
-						m.ScaleType = Enum.ScaleType.Fit
-						m.AnchorPoint = Vector2.new(0.5, 1)
-						m.Position = UDim2.fromScale(0.62, 1.02)
-						m.ZIndex = 5
-						m.Parent = pg
-					end
-					local t = UI.text({ Text = GC.name, TextSize = 9, TextColor3 = Color3.fromRGB(255, 226, 120), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -6, 0, 12), Position = UDim2.fromOffset(4, 3), ZIndex = 6, Parent = pg })
+					local art = Panels.gachaArt(pg, GC, REFW, REFW * sh / sw)
+					local us = Instance.new("UIScale")
+					us.Scale = sw / REFW
+					us.Parent = art
+					local t = UI.text({ Text = GC.name, TextSize = 7, TextColor3 = Color3.fromRGB(255, 226, 120), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -4, 0, 9), Position = UDim2.fromOffset(3, 2), ZIndex = 6, Parent = pg })
 					t.TextStrokeTransparency = 0.2
 					pg.Visible = #pages == 0
 					table.insert(pages, { pg = pg, k = k })
@@ -509,8 +507,8 @@ local function buildGround(sc: string, did: string?)
 				end)
 			end
 			-- 頭の上でゆれるチケットのアイコン（ランキングボードと同じ）
-			local top = if GBS[3] > 0 and ok and bw then by - bh * K - 6 else by - 40 - 72 - 6
-			local bub = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 220, 90), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(22, 22), Position = UDim2.fromOffset(bx, top), ZIndex = 6, Parent = ground })
+			local top = if GBS[3] > 0 and ok and bw then by - bh * K - 4 else by - 20 - 44 - 4
+			local bub = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 220, 90), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(22, 22), Position = UDim2.fromOffset(bx, top), ZIndex = 6, Parent = hold })
 			UI.corner(bub, 5)
 			UI.stroke(bub, Color3.fromRGB(6, 8, 15), 2, 0)
 			local tk = Sprite.new("Icon/ticket_shinryu")
@@ -520,7 +518,7 @@ local function buildGround(sc: string, did: string?)
 			tk.ZIndex = 7
 			tk.Parent = bub
 			game:GetService("TweenService"):Create(bub, TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Position = UDim2.fromOffset(bx, top - 4) }):Play()
-			table.insert(townHits, { p = Vector2.new(bx, by), lbl = "引く", who = "ガチャ", ic = "Icon/ticket_shinryu", my = -130, fn = function()
+			table.insert(townHits, { p = Vector2.new(bx, by + 14), lbl = "引く", who = "ガチャ", ic = "Icon/ticket_shinryu", my = -80, fn = function()
 				Panels.gacha(pages[cur] and pages[cur].k)
 			end })
 		end
