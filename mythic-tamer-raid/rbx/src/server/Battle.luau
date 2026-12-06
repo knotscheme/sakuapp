@@ -1608,10 +1608,10 @@ function Battle:storyScreen()
 	local x0 = Story.X0 + (self.scrI - 1) * Story.SW
 	self.bx0, self.bx1 = x0, x0 + Story.SW
 	self.lock = true
-	-- 画面に入ったら、うしろに残った人は前へ
+	-- 画面に入ったら、うしろに残った人は前へ歩かせる（storyStep で少しずつ引っぱる）
 	for _, a in self.order do
-		if a.x < self.bx0 + 24 then
-			a.x, a.tx = self.bx0 + 24 + rng:NextNumber() * 20, math.max(a.tx, self.bx0 + 40)
+		if a.x < self.bx0 + 40 then
+			a.tx = math.max(a.tx, self.bx0 + 60 + rng:NextNumber() * 40)
 		end
 	end
 	local d = self.d
@@ -1666,7 +1666,11 @@ function Battle:storyStep(dt: number): boolean
 		end
 	end
 	for _, a in self.order do
-		a.x = math.clamp(a.x, self.bx0 + 20, self.bx1 - 20)
+		-- 左はしより後ろにいる人は、すべるように前へ（ぱっと消えて出ないように）
+		if a.x < self.bx0 + 20 then
+			a.x = math.min(self.bx0 + 20, a.x + 320 * dt)
+		end
+		a.x = math.min(a.x, self.bx1 - 20)
 		a.tx = math.clamp(a.tx, self.bx0 + 24, self.bx1 - 24)
 		a.y = math.clamp(a.y, Story.Y0, Story.Y1)
 	end

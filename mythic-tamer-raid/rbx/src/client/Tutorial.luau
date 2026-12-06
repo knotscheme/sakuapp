@@ -16,7 +16,7 @@ T.ROUTINE = {
 	{ "flag", "出撃して放置", "戦いは自動。コイン・たまご・経験値が手に入る" },
 	{ "Misc/egg_gold", "たまごを孵化器へ", "温めると仲間が生まれる（ダイヤですぐ孵すこともできる）" },
 	{ "paw", "編成・強化", "強い子をチームに入れて、もっと奥へ。10WAVEごとのボスを倒そう" },
-	{ "gift", "毎日：デイリークエスト", "毎日かわるおつかいでダイヤ。メインクエストもすすめよう" },
+	{ "gift", "毎日：デイリークエスト", "毎日かわるおつかいでダイヤ。サブクエストもすすめよう" },
 	{ "ticket_shinryu", "ダイヤでイベントガチャ", "ダイヤがたまったら、期間限定のモンスターをねらおう" },
 }
 T.REWARD = "ダイヤ300 ＋ 神竜祭チケット1枚"
@@ -277,7 +277,7 @@ local STEPS = {
 	{ tg = "hud:daily", save = true, say = "デイリークエストは毎日かわるおつかい。クリアでダイヤ！ 押してみて", done = function()
 		return env.panel() == "event"
 	end },
-	{ tg = "tut_close", inPanel = "event", say = "メインクエストは冒険のお話。終わったら「受け取る」で報酬！ 見たら×で閉じよう", done = function()
+	{ tg = "tut_close", inPanel = "event", say = "サブクエストは冒険のお話。終わったら「受け取る」で報酬！ 見たら×で閉じよう", done = function()
 		return env.panel() ~= "event"
 	end },
 	{ card = true },

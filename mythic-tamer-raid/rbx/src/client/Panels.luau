@@ -31,6 +31,16 @@ local ctx -- init から渡される
 P.current = nil :: string?
 local redraw: (() -> ())? = nil
 local achList: (Frame) -> () -- イベントの「実績」タブ（ストーリーのところで作る）
+local SS = { ch = 1, st = 1, max = 1, tab = "st" }
+-- セーブデータのストーリー（まだ遊んでいないときは空）
+local function storyOf(d)
+	local s = (d and d.story) or {}
+	return { st = s.st or {}, read = s.read or {}, chest = s.chest or {}, ach = s.ach or {}, cnt = s.cnt or {} }
+end
+local function starText(n: number): string
+	return "<font color=\"#ffd84a\">" .. string.rep("★", n) .. "</font><font color=\"#5a5070\">" .. string.rep("★", 3 - n) .. "</font>"
+end
+P.starText = starText
 
 local function hex(h: string): Color3
 	return Color3.fromHex(h)
@@ -2001,7 +2011,7 @@ function P.event(tab: string?)
 	open("event", "イベント", 780, 440, function(body)
 		local d = ctx.prof()
 		local q = Daily.fix(d)
-		UI.tabs(body, { { "main", "メインクエスト" }, { "daily", "デイリー報酬" }, { "quest", "デイリークエスト" }, { "ach", "実績" .. (if P.achReady(d) > 0 then "（" .. P.achReady(d) .. "）" else "") }, { "code", "コード入力" } }, evTab, function(k)
+		UI.tabs(body, { { "story", "ストーリー" .. (if P.achReady(d) > 0 then "（" .. P.achReady(d) .. "）" else "") }, { "main", "サブクエスト" }, { "daily", "デイリー報酬" }, { "quest", "デイリークエスト" }, { "code", "コード入力" } }, evTab, function(k)
 			evTab = k
 			P.refresh()
 		end)
@@ -2084,8 +2094,29 @@ function P.event(tab: string?)
 			end)
 			return
 		end
-		if evTab == "ach" then
-			achList(B)
+		if evTab == "story" or evTab == "ach" then
+			-- ストーリー：左に章のステージと★、右に実績（受け取るとダイヤと称号）
+			local s = storyOf(d)
+			local L = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(0, 230, 1, 0), Parent = B })
+			local C = Story.CH[SS.ch]
+			UI.text({ Text = C.n .. "　<font color=\"#ffd84a\">★" .. Story.stars(s, SS.ch) .. "/" .. #C.st * 3 .. "</font>", RichText = true, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 20), Parent = L })
+			local ls = UI.scroll(L, UDim2.new(1, 0, 1, -24 - 42), UDim2.fromOffset(0, 24))
+			UI.vlist(ls, 4)
+			for i, sd in C.st do
+				local k = Story.key(SS.ch, i)
+				local op = Story.open(s, SS.ch, i)
+				local r = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.3, Size = UDim2.new(1, -4, 0, 30), LayoutOrder = i, Parent = ls })
+				UI.corner(r, 6)
+				UI.text({ Text = k .. "　" .. (if op then sd.n else "？？？"), TextSize = 12, TextColor3 = if op then UI.C.text else UI.C.mute, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -70, 1, 0), Position = UDim2.fromOffset(8, 0), Parent = r })
+				UI.text({ Text = if op then starText(s.st[k] or 0) else "", RichText = true, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(60, 30), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 0), Parent = r })
+			end
+			UI.btn(L, { text = "ストーリーへ", kind = "green", ts = 13, size = UDim2.new(1, -4, 0, 36), anchor = Vector2.new(0, 1), pos = UDim2.fromScale(0, 1) }, function()
+				P.story()
+			end)
+			local Rr = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -240, 1, 0), Position = UDim2.fromOffset(240, 0), Parent = B })
+			UI.text({ Text = "実績（受け取るとダイヤと称号。称号は街の右上「ストーリー」でつけられます）", TextSize = 11, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 18), Parent = Rr })
+			local Ra = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, -22), Position = UDim2.fromOffset(0, 22), Parent = Rr })
+			achList(Ra)
 			return
 		end
 		if evTab == "code" then
@@ -2675,16 +2706,6 @@ end
 
 --------------------------------------------------------------------------------
 -- ストーリー：ステージをえらぶ・会話・ストーリーの本・実績・★報酬
-local SS = { ch = 1, st = 1, max = 1, tab = "st" }
--- セーブデータのストーリー（まだ遊んでいないときは空）
-local function storyOf(d)
-	local s = (d and d.story) or {}
-	return { st = s.st or {}, read = s.read or {}, chest = s.chest or {}, ach = s.ach or {}, cnt = s.cnt or {} }
-end
-local function starText(n: number): string
-	return "<font color=\"#ffd84a\">" .. string.rep("★", n) .. "</font><font color=\"#5a5070\">" .. string.rep("★", 3 - n) .. "</font>"
-end
-P.starText = starText
 
 -- 会話：下に文の箱、左上に話す人の絵。タップで次へ、右上の「スキップ」で終わり
 function P.talk(lines, onDone: (() -> ())?)
@@ -2859,7 +2880,7 @@ function P.story()
 			end
 		end
 		UI.btn(bar, { text = "実績" .. (if achN > 0 then "（" .. achN .. "）" else ""), kind = if achN > 0 then "gold" else "sub", ts = 12, size = UDim2.fromOffset(110, 36), order = 2 }, function()
-			P.event("ach")
+			P.event("story")
 		end)
 		UI.btn(bar, { text = "本・称号", kind = "sub", ts = 12, size = UDim2.fromOffset(110, 36), order = 3 }, function()
 			P.storyMenu()

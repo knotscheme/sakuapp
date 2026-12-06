@@ -25,7 +25,7 @@ return {
 		skill = { "rbxasset://sounds/unsheath.wav", 0.5, 1 },
 		ougi = { "rbxasset://sounds/Rocket shot.wav", 0.7, 0.8 },
 		boom = { "rbxasset://sounds/collide.wav", 0.6, 0.9 },
-		kill = { "rbxasset://sounds/electronicpingshort.wav", 0.35, 0.9 },
+		kill = { "rbxasset://sounds/action_jump_land.mp3", 0.45, 1.35 }, -- 倒したとき（ボタンの「ピッ」と同じ音だったので変えた）
 		coin = { "rbxasset://sounds/electronicpingshort.wav", 0.4, 2.2 },
 		hurt = { "rbxasset://sounds/collide.wav", 0.35, 1.4 },
 		fanfare = { "rbxasset://sounds/electronicpingshort.wav", 0.6, 1.2 },

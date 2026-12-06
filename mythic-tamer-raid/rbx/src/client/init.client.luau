@@ -1007,7 +1007,7 @@ do
 	end)
 	UI.stroke(mc, Color3.fromRGB(255, 200, 80), 2, 0.2)
 	mqCard = mc
-	UI.text({ Text = "メインクエスト", TextSize = 11, TextColor3 = Color3.fromRGB(255, 200, 80), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -16, 0, 14), Position = UDim2.fromOffset(8, 3), Parent = mc })
+	UI.text({ Text = "サブクエスト", TextSize = 11, TextColor3 = Color3.fromRGB(255, 200, 80), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -16, 0, 14), Position = UDim2.fromOffset(8, 3), Parent = mc })
 	mqRew = UI.text({ Text = "", TextSize = 10, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(90, 14), Position = UDim2.new(1, -98, 0, 3), Parent = mc })
 	mqName = UI.text({ Text = "", TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -16, 0, 14), Position = UDim2.fromOffset(8, 19), Parent = mc })
 	local mbg
@@ -1545,12 +1545,18 @@ end
 local storyHud
 do
 	-- ストーリー：画面の敵を全部倒したら右はしに「GO ▶」（点滅）
-	local goLbl = UI.text({ Text = "GO ▶", TextSize = 34, TextColor3 = UI.C.gold, AnchorPoint = Vector2.new(1, 0.5), Size = UDim2.fromOffset(150, 44), Position = UDim2.new(1, -40, 0.45, 0), Visible = false, Parent = battleHud })
+	local goLbl = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Size = UDim2.fromOffset(260, 90), Position = UDim2.new(1, -30, 0.42, 0), Visible = false, Parent = battleHud })
+	local goTxt = UI.text({ Text = "GO", TextSize = 64, TextColor3 = UI.C.gold, Size = UDim2.fromOffset(130, 90), Parent = goLbl })
+	local goArr = UI.text({ Text = "▶▶", TextSize = 46, TextColor3 = UI.C.gold, Size = UDim2.fromOffset(110, 90), Position = UDim2.fromOffset(130, 0), Parent = goLbl })
+	-- 矢印が右へすべって、GO が点滅する
 	task.spawn(function()
+		local t = 0
 		while true do
-			task.wait(0.35)
+			local dt = task.wait()
 			if goLbl.Visible then
-				goLbl.TextTransparency = if goLbl.TextTransparency < 0.5 then 0.75 else 0
+				t += dt
+				goArr.Position = UDim2.fromOffset(130 + (t * 60) % 30, 0)
+				goTxt.TextTransparency = if (t % 0.8) < 0.55 then 0 else 0.6
 			end
 		end
 	end)
@@ -3049,7 +3055,7 @@ local function applyFx(list)
 			showBanner(tostring(a), tostring(b))
 		elseif kind == "scr" then
 			Audio.sfx("wave")
-			showBanner("画面 " .. tostring(a) .. " / " .. tostring(b), "敵をすべて倒して進もう")
+			showBanner(tostring(a) .. "-" .. tostring(b), "敵をすべて倒して進もう")
 		elseif kind == "sgo" then
 			Audio.sfx("pon")
 			showBanner("CLEAR!", "右へ進もう ▶", UI.C.green)
@@ -3658,7 +3664,7 @@ R.State.OnClientEvent:Connect(function(st)
 		if st.sg then
 			waveText.TextColor3 = if st.t > (st.sg.tm or 0) then UI.C.sub else Color3.new(1, 1, 1)
 			dunText.Text = "ストーリー　" .. (st.dn or "")
-			waveText.Text = "画面 " .. st.sg.i .. "/" .. st.sg.n .. "　" .. UI.fmtTime(st.t)
+			waveText.Text = st.sg.i .. "-" .. st.sg.n .. "　" .. UI.fmtTime(st.t)
 		elseif st.rd then
 			dunText.Text = "レイド　" .. (st.dn or "")
 			waveText.Text = "残り " .. UI.fmtTime(st.rd.tl)
@@ -4006,8 +4012,19 @@ RunService.RenderStepped:Connect(function(dt)
 	local b = (if RV.on then BOUNDS.raid else BOUNDS[scene]) or BOUNDS.town
 	local sgv = scene == "battle" and lastState and lastState.sg
 	if sgv then
-		-- ストーリー：いま動ける画面の中だけ（よこ）。たては歩ける帯のまわり
-		b = { x0 = sgv.x0, x1 = sgv.x1, y0 = Story.Y0 - 110, y1 = Story.Y1 + 90 }
+		-- ストーリー：いま動ける画面の中だけ（よこ）。たては歩ける帯のまわり。
+		-- 画面が切りかわったときは、はしをゆっくり動かして、カメラが自動で右へスクロールするように見せる
+		local bx0, bx1 = RV.sbx0 or sgv.x0, RV.sbx1 or sgv.x1
+		if math.abs(bx0 - sgv.x0) > 2000 then
+			bx0, bx1 = sgv.x0, sgv.x1
+		end
+		local kk = 1 - math.exp(-2.5 * dt)
+		bx0 += (sgv.x0 - bx0) * kk
+		bx1 += (sgv.x1 - bx1) * kk
+		RV.sbx0, RV.sbx1 = bx0, bx1
+		b = { x0 = bx0, x1 = bx1, y0 = Story.Y0 - 110, y1 = Story.Y1 + 90 }
+	else
+		RV.sbx0, RV.sbx1 = nil, nil
 	end
 	if me then
 		cam = cam:Lerp(Vector2.new(me.x, me.y - 40), 1 - math.exp(-8 * dt))
