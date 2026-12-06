@@ -1413,27 +1413,14 @@ do
 		if (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) and talkNow and talkNow.hold and not RV.holdT then
 			local t0 = os.clock()
 			RV.holdT = t0
-			local ball = Sprite.new("Misc/snowball")
-			ball.AnchorPoint = Vector2.new(0.5, 1)
-			ball.ZIndex = 4000
-			ball.Parent = actorsLayer
-			local cn
-			cn = RunService.Heartbeat:Connect(function()
-				local me = actors["p" .. myId]
-				if RV.holdT ~= t0 or not me or os.clock() - t0 > 4 then
-					cn:Disconnect()
-					ball:Destroy()
-					if RV.holdT == t0 and os.clock() - t0 > 4 then
-						RV.holdT = nil
-					end
-					return
+			task.spawn(function()
+				R.Act:InvokeServer("snowHold")
+			end)
+			RV.holdBall(myId, function()
+				if RV.holdT ~= t0 then
+					return nil
 				end
-				local pw = RV.holdPow()
-				local sz = math.floor(14 * (1 + 1.6 * pw) + 0.5)
-				ball.Size = UDim2.fromOffset(sz, sz)
-				-- いっぱいまでためたら少しふるえる
-				local sh = if pw >= 1 then (math.floor(os.clock() * 30) % 2) * 2 - 1 else 0
-				ball.Position = UDim2.fromOffset(me.x + sh, me.y - 98)
+				return RV.holdPow()
 			end)
 		end
 	end)
@@ -2397,6 +2384,34 @@ local function act(action: string, a, b)
 	return res
 end
 -- 雪合戦：向いている方（だれもいないとき）をつけて投げる
+-- ためている雪玉を、その人の頭の上に出す（自分も、まわりの人も）。pw() が nil を返すか4秒たつと消える
+RV.holdBall = function(uid: number, pw: () -> number?)
+	local ball = Sprite.new("Misc/snowball")
+	ball.AnchorPoint = Vector2.new(0.5, 1)
+	ball.ZIndex = 4000
+	ball.Size = UDim2.fromOffset(0, 0)
+	ball.Parent = actorsLayer
+	local t0 = os.clock()
+	local cn
+	cn = RunService.Heartbeat:Connect(function()
+		local a = actors["p" .. uid]
+		local p = pw()
+		if p == nil or not a or os.clock() - t0 > 4 then
+			cn:Disconnect()
+			ball:Destroy()
+			if uid == myId and os.clock() - t0 > 4 then
+				RV.holdT = nil
+			end
+			return
+		end
+		local sz = math.floor(14 * (1 + 1.6 * p) + 0.5)
+		ball.Size = UDim2.fromOffset(sz, sz)
+		-- いっぱいまでためたら少しふるえる
+		local sh = if p >= 1 then (math.floor(os.clock() * 30) % 2) * 2 - 1 else 0
+		ball.Position = UDim2.fromOffset(a.x + sh, a.y - 98)
+	end)
+end
+RV.otherHold = {} -- ほかの人がためはじめた時刻（投げたら消す）
 -- 長押しの力（0〜1）：0.15秒より長く押すとたまりはじめ、1.2秒でいっぱい
 RV.holdPow = function(): number
 	if not RV.holdT then
@@ -3347,7 +3362,22 @@ do
 end
 
 R.Notice.OnClientEvent:Connect(function(kind, a, b, c)
+	if kind == "snowHold" and scene == "town" then
+		local uid = tonumber(a)
+		if uid then
+			local t0 = os.clock()
+			RV.otherHold[uid] = t0
+			RV.holdBall(uid, function()
+				if RV.otherHold[uid] ~= t0 then
+					return nil
+				end
+				return math.clamp((os.clock() - t0 - 0.15) / 1.05, 0, 1)
+			end)
+		end
+		return
+	end
 	if kind == "snow" and type(a) == "table" and scene == "town" then
+		RV.otherHold[a.u] = nil
 		-- 雪玉：投げた人の手もとから、山なりに飛んで、当たったら雪がはじける＋相手がぶるっとする
 		local th = actors["p" .. tostring(a.u)]
 		Audio.sfx("snowThrow")
@@ -4177,7 +4207,7 @@ do
 		end
 		-- 自分が訓練場にいないときは見せない
 		local me = actors["p" .. myId]
-		if not me or me.x > 40 then
+		if not me or me.x > 40 or me.y > 690 then
 			return
 		end
 		for _, e in list do
@@ -4351,7 +4381,7 @@ do
 	local lastK = nil
 	RunService.Heartbeat:Connect(function()
 		local me = actors["p" .. myId]
-		local on = scene == "town" and townHud.Visible and me ~= nil and me.x < TRAIN_X and #modalLayer:GetChildren() == 0
+		local on = scene == "town" and townHud.Visible and me ~= nil and me.x < TRAIN_X and me.y < 690 and #modalLayer:GetChildren() == 0 -- 下（y≧690）は雪合戦の広場
 		if on ~= box.Visible then
 			box.Visible = on
 			if on then

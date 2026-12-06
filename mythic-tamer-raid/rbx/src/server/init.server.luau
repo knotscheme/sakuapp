@@ -505,7 +505,7 @@ R.TryFx.OnServerEvent:Connect(function(plr, list)
 		return
 	end
 	local p = townPos[plr]
-	if not p or p.X > 40 then
+	if not p or p.X > 40 or p.Y > 690 then
 		return
 	end
 	-- 1秒に30件まで
@@ -547,7 +547,7 @@ R.TryFx.OnServerEvent:Connect(function(plr, list)
 	-- 訓練場（x≦40）にいる人にだけ見せる（街のほかの場所の画面に技の演出が出ないように）
 	for _, q in Players:GetPlayers() do
 		local qp = townPos[q]
-		if q ~= plr and mode[q] == "town" and qp and qp.X <= 40 then
+		if q ~= plr and mode[q] == "town" and qp and qp.X <= 40 and qp.Y <= 690 then
 			R.TryFx:FireClient(q, out)
 		end
 	end
@@ -718,6 +718,23 @@ R.Act.OnServerInvoke = function(plr, action, a, b)
 	if mode[plr] ~= "town" then
 		return { err = "バトル中はできません" }
 	end
+	-- 雪合戦は自分の間隔（0.5秒）で止めるので、ここの連打よけより先に受ける（ためはじめ→すぐ投げる、がはじかれないように）
+	if action == "snow" then
+		return snowAct(plr, a, b)
+	end
+	if action == "snowHold" then
+		-- ためはじめ：まわりの人の画面にも、頭の上で大きくなる雪玉を出す
+		local pos = townPos[plr]
+		local now = os.clock()
+		if inSnow(pos) and not (snowT[plr] and now - snowT[plr] < 0.3) then
+			for _, q in Players:GetPlayers() do
+				if q ~= plr and mode[q] == "town" then
+					R.Notice:FireClient(q, "snowHold", plr.UserId)
+				end
+			end
+		end
+		return { ok = true }
+	end
 	local now = os.clock()
 	if lastAct[plr] and now - lastAct[plr] < 0.15 then
 		return { err = "少し待ってね" }
@@ -725,9 +742,6 @@ R.Act.OnServerInvoke = function(plr, action, a, b)
 	lastAct[plr] = now
 	if action == "photo" then
 		return photoAct(plr, a)
-	end
-	if action == "snow" then
-		return snowAct(plr, a, b)
 	end
 	if action == "fountain" then
 		-- 噴水ルーレットは噴水のそばでだけ
