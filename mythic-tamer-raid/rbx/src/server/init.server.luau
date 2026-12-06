@@ -608,6 +608,52 @@ R.ReturnTown.OnServerEvent:Connect(function(plr, stay)
 	pushRooms()
 end)
 
+-- 顔ハメパネル（ストーリーの門の右。クライアントの PHOTO と同じ）。slots＝穴の後ろに立つ足もと
+local PHOTO = { x = 1015, y = 985, slots = { { 930, 915 }, { 987, 927 }, { 1042, 933 }, { 1107, 923 } } }
+local photoSnap = 0
+local function photoAct(plr: Player, op): any
+	local pos = townPos[plr]
+	if not pos or (pos - Vector2.new(PHOTO.x, PHOTO.y - 50)).Magnitude > 220 then
+		return { err = "パネルの近くでね" }
+	end
+	if op == "join" then
+		-- 空いている穴のうち、いちばん近いところへ
+		local best, bd = nil, math.huge
+		for _, sl in PHOTO.slots do
+			local v = Vector2.new(sl[1], sl[2])
+			local used = false
+			for q, qp in townPos do
+				if q ~= plr and mode[q] == "town" and (qp - v).Magnitude < 8 then
+					used = true
+				end
+			end
+			if not used and (v - pos).Magnitude < bd then
+				best, bd = v, (v - pos).Magnitude
+			end
+		end
+		if not best then
+			return { err = "穴がぜんぶうまっています" }
+		end
+		townPos[plr], townTgt[plr] = best, best
+		return { ok = true }
+	elseif op == "snap" then
+		-- 撮影：パネルのまわりのみんなに 3・2・1 を出す
+		local now = os.clock()
+		if now - photoSnap < 6 then
+			return { err = "少し待ってね" }
+		end
+		photoSnap = now
+		for _, q in Players:GetPlayers() do
+			local qp = townPos[q]
+			if mode[q] == "town" and qp and (qp - Vector2.new(PHOTO.x, PHOTO.y)).Magnitude < 420 then
+				R.Notice:FireClient(q, "snap", plr.DisplayName)
+			end
+		end
+		return { ok = true }
+	end
+	return { err = "?" }
+end
+
 R.Act.OnServerInvoke = function(plr, action, a, b)
 	local d = PD.profiles[plr]
 	if not d or typeof(action) ~= "string" then
@@ -621,6 +667,9 @@ R.Act.OnServerInvoke = function(plr, action, a, b)
 		return { err = "少し待ってね" }
 	end
 	lastAct[plr] = now
+	if action == "photo" then
+		return photoAct(plr, a)
+	end
 	if action == "fountain" then
 		-- 噴水ルーレットは噴水のそばでだけ
 		local pos = townPos[plr]
@@ -897,6 +946,8 @@ end
 table.insert(BLOCK, { 722 - 44, 612 - 92, 722 + 44, 612 + 6 })
 -- ガチャの看板（足もと 420,410・幅93。クライアントと同じ）：足の柱のあたりには立てない。看板より奥に立つと看板の後ろに隠れる
 table.insert(BLOCK, { 420 - 50, 410 - 30, 420 + 50, 410 + 6 })
+-- 顔ハメパネル（足もと 1015,985・幅400。クライアントと同じ）：手前のふちには立てない（後ろにはまわれる＝顔を入れる所）
+table.insert(BLOCK, { 1015 - 196, 985 - 34, 1015 + 196, 985 + 6 })
 -- 街と訓練場のあいだの木の列（x=0 あたり）：道（y=226〜302）のところだけ通れる
 table.insert(BLOCK, { -26, 0, 40, 226 })
 table.insert(BLOCK, { -26, 330, 40, 1100 })

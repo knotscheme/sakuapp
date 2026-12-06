@@ -224,6 +224,10 @@ local function buildGround(sc: string, did: string?)
 		RV.gboard:Destroy()
 		RV.gboard = nil
 	end
+	if RV.photo then
+		RV.photo:Destroy()
+		RV.photo = nil
+	end
 	chestImgs = {}
 	RV.chpK = nil
 	giftImgs = {}
@@ -368,6 +372,32 @@ local function buildGround(sc: string, did: string?)
 				end
 			end
 			sign(772, 958, "★" .. got .. "/" .. max) -- 門の右・下の木の列にかからない所
+		end
+		-- 顔ハメパネル（門の右の広場）：前で「顔を入れる」と、空いている穴の後ろに立つ（キャラの層で足もとの y で重ねる＝顔だけ見える）。穴の後ろで「撮影」
+		do
+			local PX, PY = 1015, 985 -- サーバーの PHOTO と同じ
+			local SLOTS = { { 930, 915 }, { 987, 927 }, { 1042, 933 }, { 1107, 923 } } -- tools/photopanel_cut.py の穴の中心から（顔は足もとの 41 上）
+			if RV.photo then
+				RV.photo:Destroy()
+			end
+			local hold = UI.frame({ Name = "PhotoPanel", BackgroundTransparency = 1, ZIndex = 2000 + PY, Parent = actorsLayer })
+			RV.photo = hold
+			local ok, _, pw, ph = pcall(Sprite.content, "Misc/photopanel")
+			if ok and pw and pw > 0 then
+				local l = Sprite.new("Misc/photopanel")
+				l.Size = UDim2.fromOffset(pw, ph)
+				l.AnchorPoint = Vector2.new(0.5, 1)
+				l.Position = UDim2.fromOffset(PX, PY)
+				l.Parent = hold
+			end
+			table.insert(townHits, { p = Vector2.new(PX, PY + 26), lbl = "顔を入れる", who = "顔ハメパネル", ic = "Icon/talk", my = -60, far = 150, fn = function()
+				RV.photoAct("join")
+			end })
+			for _, sl in SLOTS do
+				table.insert(townHits, { p = Vector2.new(sl[1], sl[2]), lbl = "撮影", who = "顔ハメパネル", ic = "Icon/talk", my = 100, far = 16, fn = function()
+					RV.photoAct("snap")
+				end })
+			end
 		end
 		-- レイドの門（絵の足もとが RV.gate）。前に立つと「入る」
 		do
@@ -2309,6 +2339,15 @@ local function act(action: string, a, b)
 	Panels.refresh()
 	return res
 end
+-- 顔ハメパネル（街の広場）。join＝空いている穴へ、snap＝撮影（まわりのみんなに 3・2・1）
+RV.photoAct = function(op: string)
+	task.spawn(function()
+		local res = R.Act:InvokeServer("photo", op)
+		if res and res.err then
+			toast(res.err)
+		end
+	end)
+end
 local function roomOp(op: string, ...)
 	local res = R.Room:InvokeServer(op, ...)
 	if res and res.err then
@@ -3234,6 +3273,36 @@ do
 end
 
 R.Notice.OnClientEvent:Connect(function(kind, a, b, c)
+	if kind == "snap" then
+		-- 撮影：3・2・1 のあと白く光って、少しのあいだ画面のボタンを消す（そのあいだにスクショ）
+		task.spawn(function()
+			local sg = Instance.new("ScreenGui")
+			sg.Name = "PhotoSnap"
+			sg.IgnoreGuiInset = true
+			sg.DisplayOrder = 50
+			sg.Parent = hud.Parent
+			local who = UI.text({ Text = tostring(a) .. " さんが撮影します！", TextSize = 18, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(400, 24), Position = UDim2.new(0.5, 0, 0, 70), Parent = sg })
+			who.TextStrokeTransparency = 0.2
+			for n = 3, 1, -1 do
+				local t = UI.text({ Text = tostring(n), TextSize = 90, TextColor3 = Color3.fromRGB(255, 226, 120), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(200, 110), Position = UDim2.fromScale(0.5, 0.42), Parent = sg })
+				t.TextStrokeTransparency = 0
+				UI.pop(t)
+				Audio.sfx("click")
+				task.wait(0.8)
+				t:Destroy()
+			end
+			who:Destroy()
+			local was = hud.Enabled
+			hud.Enabled = false
+			local fl = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.fromScale(1, 1), Parent = sg })
+			Audio.sfx("pon")
+			game:GetService("TweenService"):Create(fl, TweenInfo.new(0.5), { BackgroundTransparency = 1 }):Play()
+			task.wait(3.5)
+			hud.Enabled = was
+			sg:Destroy()
+		end)
+		return
+	end
 	if kind == "plan" then
 		Panels.planGo(a, b == true)
 		return
