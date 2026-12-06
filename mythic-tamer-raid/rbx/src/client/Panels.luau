@@ -2846,7 +2846,7 @@ function P.talk(lines, onDone: (() -> ())?, o)
 	local C = o and Story.CH[o.ch]
 	local sd = C and C.st[o.st]
 	if C then
-		local bg = Sprite.new("StoryBg/" .. Dungeons[C.d].id) -- ストーリーの横スクロールの地面（台の無い道）
+		local bg = Sprite.new("StoryBg/" .. Dungeons[Story.dun(o.ch, o.st)].id) -- ストーリーの横スクロールの地面（台の無い道）
 		bg.Size = UDim2.fromScale(1, 1)
 		bg.ScaleType = Enum.ScaleType.Crop
 		bg.ImageColor3 = Color3.fromRGB(110, 115, 125)
@@ -3150,13 +3150,13 @@ function P.story(ch: number?, st: number?)
 		local sd = C.st[SS.st]
 		local k = Story.key(SS.ch, SS.st)
 		local open_ = Story.open(s, SS.ch, SS.st)
-		local dn = Dungeons[C.d]
+		local dn = Dungeons[Story.dun(SS.ch, SS.st)]
 		local sc = sd.scr
 		local big = nil
 		local both = false
 		for _, x in sc do
 			if x.boss then
-				big = dn.boss
+				big = sd.boss or dn.boss
 			elseif x.el and not big then
 				big = x.el[1]
 			end

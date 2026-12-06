@@ -67,7 +67,7 @@ function Rooms.tryAutoNext(r)
 	r.anext = nil
 	r.story = { ch = ch, st = st }
 	r.sk = key
-	r.d = Story.CH[ch].d
+	r.d = Story.dun(ch, st)
 	r.ready = {}
 	r.state = "battle"
 	Rooms.onStart(r)
@@ -168,7 +168,7 @@ function OPS.story(plr, ch, st, max)
 		return { err = why }
 	end
 	Rooms.leave(plr)
-	local r = { id = nextId, host = plr, d = C.d, diff = "Normal", stage = 1, max = math.floor(max), members = { plr }, ready = {}, state = "wait", story = { ch = ch, st = st }, sk = Story.key(ch, st) }
+	local r = { id = nextId, host = plr, d = Story.dun(ch, st), diff = "Normal", stage = 1, max = math.floor(max), members = { plr }, ready = {}, state = "wait", story = { ch = ch, st = st }, sk = Story.key(ch, st) }
 	nextId += 1
 	Rooms.rooms[r.id] = r
 	Rooms.of[plr] = r

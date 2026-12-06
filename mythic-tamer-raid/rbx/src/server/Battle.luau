@@ -1759,8 +1759,9 @@ function Battle:storyStep(dt: number): boolean
 			self.bossW = nil
 			local d = self.d
 			self.bossN += 1
-			self.boss = self:spawn({ id = d.boss, hp = self.base * 60 * self.hpG, boss = true })
-			self:fx("wave", 0, 0, self.scrI, Monsters[d.boss].n, true)
+			local bid = self.sst.boss or d.boss -- ステージでボスを変えられる（第6・7章）
+			self.boss = self:spawn({ id = bid, hp = self.base * 60 * self.hpG * (self.sst.bossHp or 1), boss = true })
+			self:fx("wave", 0, 0, self.scrI, self.sst.bossN or Monsters[bid].n, true)
 		end
 	end
 	if self.lock and not self.bossW and #self.queue == 0 and #self.en == 0 then
