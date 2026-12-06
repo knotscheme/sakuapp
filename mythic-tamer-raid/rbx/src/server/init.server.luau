@@ -227,7 +227,36 @@ Rooms.onFail = function(r)
 		end
 	end
 end
+-- お得パックの中身をまとめて渡す（期限が過ぎていても、払った分は必ず渡す）
+local function grantPack(plr: Player, d, p)
+	d.gems += p.gems or 0
+	PD.addTix(d, p.any)
+	for k, v in p.tix or {} do
+		d.tickets = d.tickets or {}
+		d.tickets[k] = (d.tickets[k] or 0) + v
+	end
+	local els = { "Fire", "Water", "Grass", "Light", "Dark" }
+	for _, e in p.eggs or {} do
+		for _ = 1, e[2] do
+			PD.addEgg(d, e[1], els[rng:NextInteger(1, #els)])
+		end
+	end
+	PD.startEggs(d)
+	if p.mon then
+		-- 限定モンスター：BOXがいっぱいでも入れる
+		d.dex[p.mon.id] = true
+		table.insert(d.mons, { uid = d.nextUid, id = p.mon.id, lv = 1, rank = 1, shiny = p.mon.shiny or nil })
+		d.nextUid += 1
+	end
+	d.bought = d.bought or {}
+	d.bought[p.key] = (d.bought[p.key] or 0) + 1
+	PD.save(plr)
+	push(plr)
+	R.Notice:FireClient(plr, "pack", p.key)
+end
+
 -- ゲームパス：入ったときに持っているか調べて d.pass に入れる（調べられなかったものは前の値のまま）
+-- パスで売るお得パックは、持っていてまだ受け取っていなければ中身を渡す
 local MPS = game:GetService("MarketplaceService")
 local ShopCfg = require(ReplicatedStorage:WaitForChild("Shared").Config.Shop)
 local function checkPasses(plr: Player, d)
@@ -237,6 +266,14 @@ local function checkPasses(plr: Player, d)
 			local ok, has = pcall(MPS.UserOwnsGamePassAsync, MPS, plr.UserId, p.id)
 			if ok then
 				d.pass[p.key] = has or nil
+			end
+		end
+	end
+	for _, p in ShopCfg.PACKS do
+		if p.pass and p.id ~= 0 and not (d.bought and d.bought[p.key]) then
+			local ok, has = pcall(MPS.UserOwnsGamePassAsync, MPS, plr.UserId, p.id)
+			if ok and has then
+				task.defer(grantPack, plr, d, p) -- 入ったあと（データの送信がすんでから）
 			end
 		end
 	end
@@ -253,6 +290,11 @@ MPS.PromptGamePassPurchaseFinished:Connect(function(plr, id, bought)
 			PD.save(plr)
 			push(plr)
 			R.Notice:FireClient(plr, "pass", p.key)
+		end
+	end
+	for _, p in ShopCfg.PACKS do
+		if p.pass and p.id ~= 0 and p.id == id and not (d.bought and d.bought[p.key]) then
+			grantPack(plr, d, p)
 		end
 	end
 end)
@@ -475,37 +517,14 @@ MarketplaceService.ProcessReceipt = function(info)
 			pack = p
 		end
 	end
-	-- お得パック：中身をまとめて渡す（1回だけのパックでも、払った分は必ず渡す）
+	-- お得パック（開発者製品で売るもの）
 	for _, p in Shop.PACKS do
-		if p.id ~= 0 and p.id == info.ProductId then
-			d.gems += p.gems or 0
-			PD.addTix(d, p.any)
-			for k, v in p.tix or {} do
-				d.tickets = d.tickets or {}
-				d.tickets[k] = (d.tickets[k] or 0) + v
-			end
-			local els = { "Fire", "Water", "Grass", "Light", "Dark" }
-			for _, e in p.eggs or {} do
-				for _ = 1, e[2] do
-					PD.addEgg(d, e[1], els[rng:NextInteger(1, #els)])
-				end
-			end
-			PD.startEggs(d)
-			if p.mon then
-				-- 限定モンスター：BOXがいっぱいでも入れる
-				d.dex[p.mon.id] = true
-				table.insert(d.mons, { uid = d.nextUid, id = p.mon.id, lv = 1, rank = 1, shiny = p.mon.shiny or nil })
-				d.nextUid += 1
-			end
-			d.bought = d.bought or {}
-			d.bought[p.key] = (d.bought[p.key] or 0) + 1
+		if not p.pass and p.id ~= 0 and p.id == info.ProductId then
 			table.insert(d.receipts, info.PurchaseId)
 			while #d.receipts > 50 do
 				table.remove(d.receipts, 1)
 			end
-			PD.save(plr)
-			push(plr)
-			R.Notice:FireClient(plr, "pack", p.key)
+			grantPack(plr, d, p)
 			return Enum.ProductPurchaseDecision.PurchaseGranted
 		end
 	end

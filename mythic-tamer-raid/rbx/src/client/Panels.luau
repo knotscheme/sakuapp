@@ -4633,7 +4633,11 @@ shopPacks = function(body: Frame, d)
 		end
 		UI.btn(c, { text = if done then "購入済み" elseif p.id ~= 0 then "R$ " .. fmt(p.rb) else "準備中", kind = if done or p.id == 0 then "gray" else "green", dis = done or p.id == 0, ts = 16, size = UDim2.new(1, -24, 0, 38), anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, 0, 1, -10) }, function()
 			if p.id ~= 0 and not done then
-				MarketplaceService:PromptProductPurchase(game:GetService("Players").LocalPlayer, p.id)
+				if p.pass then
+					MarketplaceService:PromptGamePassPurchase(game:GetService("Players").LocalPlayer, p.id)
+				else
+					MarketplaceService:PromptProductPurchase(game:GetService("Players").LocalPlayer, p.id)
+				end
 			end
 		end)
 	end
