@@ -4871,16 +4871,22 @@ function P.grpOffer()
 		-- 右：見出しのリボン → 3つの特典（後ろで光の輪が回る）→ ボタン
 		local RW_ = BW - LW - 8
 		local right = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(0, RW_, 1, 0), Position = UDim2.fromOffset(LW + 8, 0), ZIndex = 2, Parent = body })
-		-- 見出し：大きな金の文字（リボンは各カードの角に）
-		local rt = UI.text({ Text = "無料プレゼント！", TextSize = 26, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 36), Position = UDim2.fromOffset(0, 4), ZIndex = 4, Parent = right })
-		UI.stroke(rt, Color3.fromRGB(60, 20, 6), 2.5, 0)
-		UI.pop(rt)
-		UI.text({ Text = "コミュニティに参加するだけで、今すぐもらえる！", TextSize = 14, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 44), ZIndex = 3, Parent = right })
+		-- 見出し：横長の赤いリボン（Icon/rib_title）の上に文字
+		local rib = Sprite.new("Icon/rib_title")
+		rib.Size = UDim2.fromOffset(310, 60)
+		rib.AnchorPoint = Vector2.new(0.5, 0)
+		rib.Position = UDim2.new(0.5, 0, 0, -4)
+		rib.ZIndex = 3
+		rib.Parent = right
+		local rt = UI.text({ Text = "無料プレゼント！", TextSize = 22, Size = UDim2.new(0.66, 0, 0, 34), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 3), ZIndex = 4, Parent = rib })
+		UI.stroke(rt, Color3.fromRGB(70, 8, 8), 2.5, 0)
+		UI.pop(rib)
+		UI.text({ Text = "コミュニティに参加するだけで、今すぐもらえる！", TextSize = 14, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 56), ZIndex = 3, Parent = right })
 		local items = { { "Icon/gem", "ダイヤ ×" .. G.gems }, { "Icon/ticket_any", "共通チケット ×" .. G.any }, { "Misc/egg_rainbow", "虹のたまご ×1" } }
 		local CW, GAP = 150, 12
 		local x0 = (RW_ - (CW * 3 + GAP * 2)) / 2
 		for i, it in items do
-			local c = UI.frame({ BackgroundColor3 = Color3.fromRGB(28, 22, 60), BackgroundTransparency = 0.1, Size = UDim2.fromOffset(CW, 142), Position = UDim2.fromOffset(x0 + (i - 1) * (CW + GAP), 70), ClipsDescendants = true, ZIndex = 3, Parent = right })
+			local c = UI.frame({ BackgroundColor3 = Color3.fromRGB(28, 22, 60), BackgroundTransparency = 0.1, Size = UDim2.fromOffset(CW, 136), Position = UDim2.fromOffset(x0 + (i - 1) * (CW + GAP), 80), ClipsDescendants = true, ZIndex = 3, Parent = right })
 			UI.corner(c, 10)
 			UI.stroke(c, UI.C.gold, 2.5, 0)
 			-- 後ろで回る光（たまごの孵化と同じ絵）
@@ -4912,9 +4918,9 @@ function P.grpOffer()
 				end
 			end)
 		end
-		UI.text({ Text = "アップデートやイベントのお知らせも届きます（1人1回）", TextSize = 12, TextColor3 = UI.C.lav, Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 218), ZIndex = 3, Parent = right })
+		UI.text({ Text = "アップデートやイベントのお知らせも届きます（1人1回）", TextSize = 12, TextColor3 = UI.C.lav, Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 220), ZIndex = 3, Parent = right })
 		-- うまくいかなかったときの理由（窓の下に出す。トーストは窓に隠れるので）
-		local msg = UI.text({ Text = "", TextSize = 13, TextColor3 = Color3.fromRGB(255, 140, 140), Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 238), ZIndex = 3, Parent = right })
+		local msg = UI.text({ Text = "", TextSize = 13, TextColor3 = Color3.fromRGB(255, 140, 140), Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 240), ZIndex = 3, Parent = right })
 		local br = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Size = UDim2.new(1, 0, 0, 46), Position = UDim2.new(0, 0, 1, -2), ZIndex = 3, Parent = right })
 		UI.btn(br, { text = "あとで", kind = "sub", size = UDim2.fromOffset(110, 42), pos = UDim2.fromOffset(math.floor(RW_ / 2 - 180), 2) }, function()
 			ctx.close()
