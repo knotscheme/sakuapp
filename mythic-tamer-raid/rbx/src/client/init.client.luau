@@ -1252,7 +1252,7 @@ do
 		end
 		return false
 	end
-	grpBtn = UI.button({ Text = "", Visible = false, Size = UDim2.fromOffset(68, 62), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 198), BackgroundColor3 = Color3.new(1, 1, 1), Parent = townHud }, function()
+	grpBtn = UI.button({ Text = "", Visible = false, Size = UDim2.fromOffset(68, 74), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -84, 0, 116), BackgroundColor3 = Color3.new(1, 1, 1), Parent = townHud }, function()
 		Panels.grpOffer()
 	end)
 	for _, c in grpBtn:GetChildren() do
@@ -1264,9 +1264,9 @@ do
 	UI.corner(grpBtn, 12)
 	UI.stroke(grpBtn, Color3.fromRGB(255, 216, 74), 2, 0)
 	local ic = Sprite.new("Icon/gem")
-	ic.Size = UDim2.fromOffset(34, 34)
+	ic.Size = UDim2.fromOffset(44, 44)
 	ic.AnchorPoint = Vector2.new(0.5, 0)
-	ic.Position = UDim2.new(0.5, 0, 0, 4)
+	ic.Position = UDim2.new(0.5, 0, 0, 6)
 	ic.ZIndex = 2
 	ic.Parent = grpBtn
 	local lb = UI.text({ Text = "参加特典", TextSize = 12, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 1, -18), ZIndex = 3, Parent = grpBtn })
@@ -1282,7 +1282,7 @@ do
 			if grpBtn.Visible then
 				UI.tween(ic, 0.15, { Position = UDim2.new(0.5, 0, 0, -4) })
 				task.wait(0.16)
-				UI.tween(ic, 0.25, { Position = UDim2.new(0.5, 0, 0, 4) })
+				UI.tween(ic, 0.25, { Position = UDim2.new(0.5, 0, 0, 6) })
 			end
 			task.wait(2.2)
 		end
