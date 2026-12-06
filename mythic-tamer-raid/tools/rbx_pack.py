@@ -139,7 +139,7 @@ module('Class', [('art_' + os.path.basename(f)[6:-4], Image.open(f)) for f in so
 _cbg = Image.open('assets/class/class_bg.png').convert('RGBA')
 module('ClassBg', [('bg', _cbg.resize((1024, round(_cbg.height * 1024 / _cbg.width)), Image.LANCZOS))])
 # ガチャの背景（tools/xmas_items.py が作る。横1024）
-module('GachaBg', [('bg', Image.open('assets/class/gacha_xmas_bg.png').convert('RGBA')), ('shinryu', Image.open('assets/class/gacha_shinryu_bg.png').convert('RGBA')), ('shop', Image.open('assets/class/shop_bg.png').convert('RGBA')), ('girl', Image.open('assets/class/shop_girl.png').convert('RGBA'))])  # shop・girl：ショップの背景と店員（tools/shop_art_cut.py）
+module('GachaBg', [('bg', Image.open('assets/class/gacha_xmas_bg.png').convert('RGBA')), ('shinryu', Image.open('assets/class/gacha_shinryu_bg.png').convert('RGBA')), ('shop', Image.open('assets/class/shop_bg.png').convert('RGBA')), ('girl', Image.open('assets/class/shop_girl.png').convert('RGBA')), ('hana', Image.open('assets/class/hana_big.png').convert('RGBA'))])  # shop・girl：ショップの背景と店員（tools/shop_art_cut.py）
 # ロード画面（ReplicatedFirst から rbxassetid で直接出す）：ロゴ・7クラスの立ち絵（高さ300）と背景
 _logo = Image.open('assets/class/logo.png').convert('RGBA')
 _arts = []

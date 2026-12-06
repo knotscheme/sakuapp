@@ -4855,15 +4855,15 @@ function P.grpOffer()
 		bg.ImageColor3 = Color3.new(0.62, 0.62, 0.62)
 		bg.Parent = body
 		local LW = 150
-		-- 左：神豹の姫はなちん（限定キャラの大きい絵）
-		local HS = math.min(BH - 70, 230)
-		local hh = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(HS, HS), Position = UDim2.new(0, LW / 2, 1, -6), ZIndex = 2, Parent = body })
-		artSprite("Mon/sp_hana", HS)(hh)
-		for _, c in hh:GetDescendants() do
-			if c:IsA("GuiObject") then
-				c.ZIndex = 2
-			end
-		end
+		-- 左：神豹の姫はなちん（大きい絵 GachaBg/hana）。吹き出しのすぐ下に
+		local hana = Sprite.new("GachaBg/hana")
+		local _, hw, hh = Sprite.content("GachaBg/hana")
+		local HH = math.min(BH - 62, 270)
+		hana.Size = UDim2.fromOffset(math.floor(HH * (hw or 1) / (hh or 1)), HH)
+		hana.AnchorPoint = Vector2.new(0.5, 0)
+		hana.Position = UDim2.new(0, LW / 2, 0, 58)
+		hana.ZIndex = 2
+		hana.Parent = body
 		local bub = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 250, 236), Size = UDim2.fromOffset(LW - 6, 56), Position = UDim2.fromOffset(2, 0), ZIndex = 3, Parent = body })
 		UI.corner(bub, 10)
 		UI.stroke(bub, Color3.fromRGB(60, 34, 14), 2, 0)
@@ -4894,9 +4894,6 @@ function P.grpOffer()
 			im.Position = UDim2.new(0.5, 0, 0, 14)
 			im.ZIndex = 5
 			im.Parent = c
-			-- 角の「無料」リボン：カードは光をはみ出させないように切っているので、同じ場所の別の枠に付ける
-			local rh = UI.frame({ BackgroundTransparency = 1, Size = c.Size, Position = c.Position, ZIndex = 6, Parent = right })
-			shopRibbon(rh, "red", "無料")
 			local lt = UI.text({ Text = it[2], TextSize = 15, Size = UDim2.new(1, 0, 0, 22), Position = UDim2.new(0, 0, 1, -32), ZIndex = 5, Parent = c })
 			UI.stroke(lt, Color3.fromRGB(6, 8, 15), 1.5, 0)
 			task.delay(0.15 * i, function()
@@ -4916,13 +4913,19 @@ function P.grpOffer()
 			end)
 		end
 		UI.text({ Text = "アップデートやイベントのお知らせも届きます（1人1回）", TextSize = 12, TextColor3 = UI.C.lav, Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 218), ZIndex = 3, Parent = right })
+		-- うまくいかなかったときの理由（窓の下に出す。トーストは窓に隠れるので）
+		local msg = UI.text({ Text = "", TextSize = 13, TextColor3 = Color3.fromRGB(255, 140, 140), Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 238), ZIndex = 3, Parent = right })
 		local br = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Size = UDim2.new(1, 0, 0, 46), Position = UDim2.new(0, 0, 1, -2), ZIndex = 3, Parent = right })
 		UI.btn(br, { text = "あとで", kind = "sub", size = UDim2.fromOffset(110, 42), pos = UDim2.fromOffset(math.floor(RW_ / 2 - 180), 2) }, function()
 			ctx.close()
 		end)
 		local go = UI.btn(br, { text = "参加して受け取る", kind = "gold", ts = 18, size = UDim2.fromOffset(240, 46), pos = UDim2.fromOffset(math.floor(RW_ / 2 - 60), 0) }, function()
-			if ctx.grpJoin() then
+			msg.Text = "確認しています…"
+			local ok, why = ctx.grpJoin()
+			if ok then
 				ctx.close()
+			else
+				msg.Text = why or "参加が確認できませんでした。もう一度押してね"
 			end
 		end)
 		-- 受け取るボタンは、どくどく大きくなったり小さくなったり

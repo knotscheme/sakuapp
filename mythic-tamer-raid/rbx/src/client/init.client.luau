@@ -1215,9 +1215,9 @@ do
 	local busy = false
 	local grpBtn
 	-- 参加して受け取る（ボタンと、おすすめの窓の両方から）。受け取れたら true
-	RV.grpJoin = function(): boolean
+	RV.grpJoin = function(): (boolean, string?)
 		if busy then
-			return false
+			return false, "確認しています…"
 		end
 		busy = true
 		local inG = false
@@ -1247,14 +1247,13 @@ do
 				toast("楽しかったら、ゲームページで高評価（いいね）もおねがいします！")
 			end)
 			return true
-		elseif r and r.err then
-			toast(r.err)
 		end
-		return false
+		return false, if r and r.err then r.err else "通信がうまくいきませんでした。もう一度押してね"
 	end
 	grpBtn = UI.button({ Text = "", Visible = false, Size = UDim2.fromOffset(68, 74), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 200), BackgroundColor3 = Color3.new(1, 1, 1), Parent = townHud }, function()
 		Panels.grpOffer()
 	end)
+	-- 街のボタンから直接ではなく、いつも特典の窓を開く（理由が窓に出る）
 	for _, c in grpBtn:GetChildren() do
 		if c:IsA("UIStroke") or c.Name == "Hi" then
 			c:Destroy()
@@ -2641,8 +2640,11 @@ Panels.init({
 	toast = toast,
 	confirm = confirm,
 	overlay = overlay,
-	grpJoin = function(): boolean
-		return RV.grpJoin and RV.grpJoin() or false
+	grpJoin = function(): (boolean, string?)
+		if RV.grpJoin then
+			return RV.grpJoin()
+		end
+		return false, nil
 	end,
 	open = openModal,
 	close = closeModal,
