@@ -3599,7 +3599,7 @@ do
 		end
 		if cmd == "ok" and not townHud:FindFirstChild("AdminBtn") then
 			-- ダッシュボタンの上
-			local ab = UI.btn(townHud, { text = "管理", kind = "sub", ts = 11, size = UDim2.fromOffset(56, 30), anchor = Vector2.new(0, 1), pos = UDim2.new(0, 10, 1, -10) }, function() -- 左下のすみ（右のボタンと重ならないように・管理者だけ）
+			local ab = UI.btn(townHud, { text = "管理", kind = "sub", ts = 11, size = UDim2.fromOffset(56, 26), anchor = Vector2.new(1, 0), pos = UDim2.new(1, -378, 0, 52) }, function() -- 右上のメニューの下（左はし）に小さく・管理者だけ
 				openAdmin()
 			end)
 			ab.Name = "AdminBtn"
