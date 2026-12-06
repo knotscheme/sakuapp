@@ -91,8 +91,8 @@ def module(group, items):
 
 # 街：1280×720 を 640×360 の4枚に
 town = Image.open('rbx/assets/town.png')
-# 街は 1920×720（左の 640 が訓練場。ゲームの座標では x=-640〜1280）
-module('Town', [(f'town_{i}_{j}', town.crop((i * 640, j * 360, i * 640 + 640, j * 360 + 360))) for j in range(2) for i in range(town.width // 640)])
+# 街は 2560×1080（左の 640 が訓練場、右の 640 がレイドの門、下の 360 がストーリーの門。ゲームの座標では x=-640〜1920, y=0〜1080）
+module('Town', [(f'town_{i}_{j}', town.crop((i * 640, j * 360, i * 640 + 640, j * 360 + 360))) for j in range(town.height // 360) for i in range(town.width // 640)])
 # ダンジョンの地面：256×256 の区画（x=-3..2, y=-2..1）。ダンジョンごとに1グループ（Arena<id>）
 for dd in sorted(glob.glob('rbx/assets/arena/*/')):
     did = os.path.basename(dd.rstrip('/'))

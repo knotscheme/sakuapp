@@ -136,7 +136,7 @@ hit.ZIndex = 50
 hit.Parent = view
 
 local BOUNDS = {
-	town = { x0 = -640, x1 = 1920, y0 = 0, y1 = 720 }, -- x<0 は訓練場、x>1280 はレイドの門の広場
+	town = { x0 = -640, x1 = 1920, y0 = 0, y1 = 1080 }, -- x<0 は訓練場、x>1280 はレイドの門の広場、y>720 はストーリーの門の広場
 	battle = { x0 = -768, x1 = 768, y0 = -512, y1 = 512 },
 	raid = { x0 = -735, x1 = 735, y0 = -390, y1 = 290 }, -- レイド：たては全部見える（ボスの頭〜手前の床）
 }
@@ -222,8 +222,8 @@ local function buildGround(sc: string, did: string?)
 	giftImgs = {}
 	loading.Text = "読み込み中…"
 	if sc == "town" then
-		-- 街の絵は 2560×720：左の 640（x=-640〜0）が訓練場、右の 640（x=1280〜1920）がレイドの門の広場
-		for j = 0, 1 do
+		-- 街の絵は 2560×1080：左の 640（x=-640〜0）が訓練場、右の 640（x=1280〜1920）がレイドの門の広場、下の 360（y=720〜1080）がストーリーの門の広場（tools/extend_town.py）
+		for j = 0, 2 do
 			for i = 0, 3 do
 				local l = Sprite.new("Town/town_" .. i .. "_" .. j)
 				l.Size = UDim2.fromOffset(640, 360)
@@ -254,6 +254,23 @@ local function buildGround(sc: string, did: string?)
 		sign(700, 200, "ダンジョン入口")
 		sign(-60, 232, "訓練場")
 		sign(1330, 232, "レイドの門")
+		sign(700, 760, "ストーリーの門")
+		-- ストーリーの門（下の広場。柱のあいだ＝足もと x=640, y=1030）。前に立つと「入る」
+		do
+			local ok, _, gw, gh = pcall(Sprite.content, "Misc/storygate")
+			if ok and gw and gw > 0 then
+				local l = Sprite.new("Misc/storygate")
+				l.Size = UDim2.fromOffset(gw, gh)
+				l.AnchorPoint = Vector2.new(0.5, 1)
+				l.Position = UDim2.fromOffset(640, 1040)
+				l.ZIndex = 3
+				l.Parent = ground
+			end
+			UI.text({ Text = "ストーリー", TextSize = 9, TextColor3 = UI.C.gold, Size = UDim2.fromOffset(100, 12), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(640, 1040), ZIndex = 6, Parent = ground })
+			table.insert(townHits, { p = Vector2.new(640, 990), lbl = "入る", who = "ストーリーの門", ic = "Icon/book_grass", my = -60, far = 110, fn = function()
+				Panels.storyMenu()
+			end })
+		end
 		-- レイドの門（絵の足もとが RV.gate）。前に立つと「入る」
 		do
 			local ok, _, gw, gh = pcall(Sprite.content, "Misc/raidgate")

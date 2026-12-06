@@ -449,7 +449,7 @@ R.Move.OnServerEvent:Connect(function(plr, x, y, stop)
 	end
 	lastMove[plr] = now
 	if mode[plr] == "town" then
-		townTgt[plr] = Vector2.new(math.clamp(x, -600, 1872), math.clamp(y, 200, 680)) -- x<0 は訓練場
+		townTgt[plr] = Vector2.new(math.clamp(x, -600, 1872), math.clamp(y, 200, 1040)) -- x<0 は訓練場、y>720 はストーリーの門の広場
 	else
 		local b = Battle.of[plr]
 		if b then
@@ -862,10 +862,18 @@ end
 table.insert(BLOCK, { 722 - 44, 612 - 92, 722 + 44, 612 + 6 })
 -- 街と訓練場のあいだの木の列（x=0 あたり）：道（y=226〜302）のところだけ通れる
 table.insert(BLOCK, { -26, 0, 40, 226 })
-table.insert(BLOCK, { -26, 330, 40, 800 })
+table.insert(BLOCK, { -26, 330, 40, 1100 })
 -- 街とレイドの門の広場のあいだの木の列（x=1262 あたり）も、道のところだけ通れる
 table.insert(BLOCK, { 1236, 0, 1300, 226 })
-table.insert(BLOCK, { 1236, 330, 1300, 800 })
+table.insert(BLOCK, { 1236, 330, 1300, 1100 })
+-- 街の下の木の列（y=690〜725）：まん中の道（x=550〜700）だけ通れる。訓練場とレイドの門の広場の下は森
+table.insert(BLOCK, { 40, 690, 550, 725 })
+table.insert(BLOCK, { 700, 690, 1236, 725 })
+table.insert(BLOCK, { -700, 690, 40, 1100 })
+table.insert(BLOCK, { 1236, 690, 1960, 1100 })
+-- ストーリーの門の柱（足もと x=540・740, y≈1032）
+table.insert(BLOCK, { 515, 960, 565, 1036 })
+table.insert(BLOCK, { 715, 960, 765, 1036 })
 -- レイドの門（クライアントの RAID_GATE と同じ：中心 x=1640・足もと y=330・300×293）。階段の前に立てる
 table.insert(BLOCK, { 1500, 60, 1790, 285 })
 -- 訓練場のダミー（クライアントの TRAIN_DUMMY と同じ場所）の上には立てない
