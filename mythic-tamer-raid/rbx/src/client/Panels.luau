@@ -3030,7 +3030,14 @@ function P.story(ch: number?, st: number?)
 	-- ch・st をわたすと、そのステージをえらんだ状態で開く（街のストーリークエストの札から）
 	if ch and st then
 		SS.ch, SS.st, SS.tab = ch, st, "st"
+	elseif not SS.picked and ctx.prof() then
+		-- はじめて開くときは、次に遊ぶステージの章
+		local c, i = Story.next(storyOf(ctx.prof()))
+		if c and i then
+			SS.ch, SS.st = c, i
+		end
 	end
+	SS.picked = true
 	open("story", "ストーリー", 760, 340, function(body)
 		local d = ctx.prof()
 		local s = storyOf(d)
@@ -3083,6 +3090,24 @@ function P.story(ch: number?, st: number?)
 				b.Activated:Connect(join)
 			end
 		else
+			-- 章の切りかえ（＜ 第N章 ＞）。まだ開いていない章も中身（？？？）は見られる
+			do
+				local nav = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -4, 0, 30), LayoutOrder = 0, Parent = sf })
+				local function go(dc: number)
+					local nc = SS.ch + dc
+					if Story.CH[nc] then
+						SS.ch, SS.st = nc, 1
+						P.refresh()
+					end
+				end
+				UI.btn(nav, { text = "＜", kind = if Story.CH[SS.ch - 1] then "sub" else "gray", dis = not Story.CH[SS.ch - 1], ts = 14, size = UDim2.fromOffset(36, 28), pos = UDim2.fromOffset(0, 1) }, function()
+					go(-1)
+				end)
+				UI.text({ Text = "第" .. SS.ch .. "章 / 全" .. #Story.CH .. "章　<font color=\"#ffd84a\">★" .. Story.stars(s, SS.ch) .. "/" .. #C.st * 3 .. "</font>", RichText = true, TextSize = 13, Size = UDim2.new(1, -84, 1, 0), Position = UDim2.fromOffset(42, 0), Parent = nav })
+				UI.btn(nav, { text = "＞", kind = if Story.CH[SS.ch + 1] then "sub" else "gray", dis = not Story.CH[SS.ch + 1], ts = 14, size = UDim2.fromOffset(36, 28), anchor = Vector2.new(1, 0), pos = UDim2.new(1, 0, 0, 1) }, function()
+					go(1)
+				end)
+			end
 			for i, sd in C.st do
 				local k = Story.key(SS.ch, i)
 				local open_ = Story.open(s, SS.ch, i)

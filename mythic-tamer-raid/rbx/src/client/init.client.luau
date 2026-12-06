@@ -355,12 +355,14 @@ local function buildGround(sc: string, did: string?)
 					end
 				end)
 			end })
-			-- 立て札：第1章の ★ の合計
+			-- 立て札：全部の章の ★ の合計
 			local got, max = 0, 0
 			local st = stOf()
-			for i = 1, #Story.CH[1].st do
-				got += st[Story.key(1, i)] or 0
-				max += 3
+			for ch, C in Story.CH do
+				for i = 1, #C.st do
+					got += st[Story.key(ch, i)] or 0
+					max += 3
+				end
 			end
 			sign(830, 1035, "★" .. got .. "/" .. max)
 		end
