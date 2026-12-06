@@ -2235,12 +2235,20 @@ do
 			end)
 			y += if big then 34 else 28
 		end
+		local story = RV.storyOn == true
 		row("on", "オートプレイ", true)
 		row("mv", "敵に近づいて戦う")
-		row("cd", "バフのカードをえらぶ")
+		if story then
+			row("cd", "バフのカードをえらぶ") -- カードはストーリーだけ
+		end
 		row("sp", "魔導書を使う")
 		row("hl", "回復のエサ（HP40%以下）")
 		row("bt", "攻撃のエサを使う")
+		-- ダンジョン：クリア後の設定はいらないので、窓を短くする
+		box.Size = UDim2.fromOffset(280, if story then 296 else y + 10)
+		if not story then
+			return
+		end
 		UI.text({ Text = "ストーリーのクリア後", TextSize = 11, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(250, 16), Position = UDim2.fromOffset(12, y + 2), ZIndex = 46, Parent = box })
 		y += 20
 		local AF = { { "stop", "とめる" }, { "repeat", "くり返す" }, { "next", "次へ進む" } }
@@ -2261,13 +2269,16 @@ do
 		end
 	end)
 	-- ボタンの見た目：オンのときは緑で、ぐるぐるが回る
+	local lastMode = ""
 	task.spawn(function()
 		while true do
 			local dt = task.wait()
 			local on = profile ~= nil and type(profile.auto) == "table" and profile.auto.on == true
-			-- オートのボタンはストーリーだけ（ダンジョンはもともと自動で戦う・レイドは使わない）
-			autoBtn.Visible = RV.storyOn == true
-			if not autoBtn.Visible then
+			-- オートのボタンはストーリーとダンジョン（レイドはなし）。モードが変わったら設定の窓は閉じる
+			autoBtn.Visible = RV.autoOk == true
+			local mode = if RV.storyOn then "s" elseif RV.autoOk then "d" else "x"
+			if mode ~= lastMode then
+				lastMode = mode
 				box.Visible = false
 			end
 			aRing.Visible = on
@@ -4771,7 +4782,8 @@ R.State.OnClientEvent:Connect(function(st)
 			end
 		end
 		voteBtn.Visible = st.rd == nil and st.sg == nil
-		RV.storyOn = st.sg ~= nil -- オートのボタンはストーリーだけ
+		RV.storyOn = st.sg ~= nil
+		RV.autoOk = st.rd == nil -- オートのボタンはストーリーとダンジョン（レイドはなし）
 		storyHud(st)
 		if st.sg then
 			waveText.TextColor3 = if st.t > (st.sg.tm or 0) then UI.C.sub else Color3.new(1, 1, 1)
