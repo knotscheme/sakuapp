@@ -5,10 +5,13 @@
 - 季節ごとの絵 assets/town_xmas.png・assets/town_normal.png を、高さが 720 のときだけのばす（何回実行しても同じ）
   のばしたあと、今の季節の絵を rbx/assets/town.png にコピーする（tools/season.py と同じ）
 使い方: python3 -I tools/extend_town.py
+      python3 -I tools/extend_town.py --redo   … のばした下の部分だけをかき直す（上の 720 はそのまま）
+- 下の広場の飾りの雪だるまは置かない（顔ハメパネルを置くため。乱数の順番は前と同じ）
 """
 import random
 import re
 import shutil
+import sys
 
 from PIL import Image
 
@@ -19,6 +22,7 @@ SETS = {
     'xmas': ('Xmas', 'x_tree', ['x_snowman', 'x_gifts', 'x_snowman']),
     'normal': ('town', 't_tree', ['t_bush', 't_flower', 't_rock']),
 }
+NOPASTE = {'x_snowman'}  # 下の広場には置かない飾り
 ROAD_X0, ROAD_X1 = 1255, 1305  # 縦の道（絵の x）
 PLAZA = (1130, 930, 1430, H1)  # 門の広場（絵の x0, y0, x1, y1）。門の手前（下のはし）まで砂利道
 
@@ -45,8 +49,10 @@ def extend(season):
     path = f'assets/town_{season}.png'
     old = Image.open(path).convert('RGBA')
     if old.height != H0:
-        print(path, 'already', old.size)
-        return
+        if '--redo' not in sys.argv:
+            print(path, 'already', old.size)
+            return
+        old = old.crop((0, 0, W, H0))
     gid, tree_n, deco = SETS[season]
     rnd = random.Random(season)
     img = Image.new('RGBA', (W, H1))
@@ -107,7 +113,9 @@ def extend(season):
         if len(pl) >= 9:
             break
     for x, y in pl:
-        items.append((x, y, sprite(rnd.choice(deco))))
+        name = rnd.choice(deco)
+        if name not in NOPASTE:
+            items.append((x, y, sprite(name)))
     # 門の絵（Misc/storygate）はクライアントが広場のまん中に置く
     items.sort(key=lambda t: t[1])
     for x, y, sp in items:

@@ -367,7 +367,7 @@ local function buildGround(sc: string, did: string?)
 					max += 3
 				end
 			end
-			sign(830, 1035, "★" .. got .. "/" .. max)
+			sign(772, 958, "★" .. got .. "/" .. max) -- 門の右・下の木の列にかからない所
 		end
 		-- レイドの門（絵の足もとが RV.gate）。前に立つと「入る」
 		do
