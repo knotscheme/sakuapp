@@ -3557,7 +3557,7 @@ function P.room()
 				if mine then
 					me = m
 				end
-				all = all and m.ready
+				all = all and (m.ready or m.res == true) -- リザルトに残っている人は待たない（出撃のときルームから外れる）
 				UI.grad(c, if mine then UI.C.cardOn else UI.C.card, UI.C.card2)
 				UI.stroke(c, if mine then UI.C.on else UI.C.edge, if mine then 2 else 1, if mine then 0 else 0.55)
 				local a = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 100), Position = UDim2.fromOffset(0, 4), Parent = c })
@@ -3575,7 +3575,7 @@ function P.room()
 					UI.hlist(hr, 4, true)
 					UI.chip(hr, "ホスト", UI.C.eq, 1)
 				end
-				local tag = UI.text({ Text = if m.ready then "準備OK" else "準備中", TextSize = 12, TextColor3 = if m.ready then Color3.fromRGB(20, 60, 20) else Color3.fromRGB(60, 56, 80), BackgroundTransparency = 0, BackgroundColor3 = if m.ready then Color3.fromRGB(122, 224, 106) else Color3.fromRGB(200, 196, 214), Size = UDim2.new(1, -12, 0, 22), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), Parent = c })
+				local tag = UI.text({ Text = if m.res then "リザルト中" elseif m.ready then "準備OK" else "準備中", TextSize = 12, TextColor3 = if m.ready then Color3.fromRGB(20, 60, 20) else Color3.fromRGB(60, 56, 80), BackgroundTransparency = 0, BackgroundColor3 = if m.ready then Color3.fromRGB(122, 224, 106) else Color3.fromRGB(200, 196, 214), Size = UDim2.new(1, -12, 0, 22), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), Parent = c })
 				UI.noStroke(tag)
 				UI.corner(tag, 11)
 			else
@@ -3592,8 +3592,10 @@ function P.room()
 				local can = all and r.st == "wait"
 				UI.btn(br, { text = if r.st ~= "wait" then "バトル中の人がいます" elseif all then "出撃！" else "全員の準備を待つ", kind = "red", dis = not can, size = UDim2.fromOffset(210, 38), order = 2 }, function()
 					local n = 0
-					for _ in r.mem do
-						n += 1
+					for _, m in r.mem do
+						if not m.res then
+							n += 1
+						end
 					end
 					ctx.confirm("出撃しますか？", (if SD then "ストーリー " .. r.sk .. " " .. SD.n elseif RB then "レイド：" .. RB.n else dn.n .. "・" .. (if r.diff == "Hard" then "ハード" else "ノーマル")) .. "\n" .. n .. "人で出撃します", "出撃！", function()
 						ctx.room("start")

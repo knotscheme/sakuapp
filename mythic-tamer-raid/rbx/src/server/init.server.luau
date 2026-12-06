@@ -199,6 +199,10 @@ end
 Rooms.inBattle = function(p: Player): boolean
 	return Battle.of[p] ~= nil
 end
+Rooms.inResult = function(p: Player): boolean
+	local b = Battle.of[p]
+	return b ~= nil and b.over == true
+end
 -- 出撃の途中でエラー：作りかけのバトルからぬけて、街にもどす
 Rooms.onFail = function(r)
 	for _, p in r.members do

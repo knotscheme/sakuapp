@@ -17,6 +17,17 @@ end
 Rooms.inBattle = function(_plr: Player): boolean -- その人がいまバトルにいるか（init.server が決める）
 	return false
 end
+Rooms.inResult = function(_plr: Player): boolean -- バトルは終わって、まだリザルトを見ている（街・ルームにもどっていない）
+	return false
+end
+-- 出撃のときにリザルトに残っている人は、ルームから外す（放置の人がいても、もどった人だけで出撃できる）
+local function dropResult(r)
+	for _, p in table.clone(r.members) do
+		if Rooms.inResult(p) then
+			Rooms.leave(p)
+		end
+	end
+end
 -- 出撃する。失敗したら（エラー）待ちにもどして理由を返す
 local function startRoom(r): string?
 	local ok, er = pcall(Rooms.onStart, r)
@@ -37,7 +48,7 @@ local function heal(r)
 		return
 	end
 	for _, p in r.members do
-		if Rooms.inBattle(p) then
+		if Rooms.inBattle(p) and not Rooms.inResult(p) then
 			return
 		end
 	end
@@ -85,10 +96,12 @@ function Rooms.tryAutoNext(r)
 	local key
 	for _, p in r.members do
 		local k = r.anext[p]
-		if not k or (key and k ~= key) then
-			return
+		if not Rooms.inResult(p) then -- リザルトに残っている人は待たない
+			if not k or (key and k ~= key) then
+				return
+			end
+			key = k
 		end
-		key = k
 	end
 	local ch, st = string.match(key or "", "^(%d+)%-(%d+)$")
 	ch, st = tonumber(ch), tonumber(st)
@@ -96,6 +109,10 @@ function Rooms.tryAutoNext(r)
 		return
 	end
 	r.anext = nil
+	dropResult(r)
+	if Rooms.rooms[r.id] ~= r or #r.members == 0 then
+		return
+	end
 	r.story = { ch = ch, st = st }
 	r.sk = key
 	r.d = Story.dun(ch, st)
@@ -301,9 +318,14 @@ function OPS.start(plr)
 		return { err = "ホストが出撃します" }
 	end
 	for _, p in r.members do
-		if not r.ready[p] then
+		if not r.ready[p] and not Rooms.inResult(p) then
 			return { err = "全員の準備を待っています" }
 		end
+	end
+	r.anext = nil
+	dropResult(r)
+	if Rooms.of[plr] ~= r then
+		return { err = "ルームにいません" }
 	end
 	r.state = "battle"
 	local er = startRoom(r)
@@ -349,7 +371,7 @@ function Rooms.view(plr: Player, avOf)
 		local mem = {}
 		for _, p in r.members do
 			local a = avOf(p)
-			table.insert(mem, { u = p.UserId, n = p.DisplayName, av = a and a.av, c = a and a.cls, ready = r.ready[p] == true, host = r.host == p })
+			table.insert(mem, { u = p.UserId, n = p.DisplayName, av = a and a.av, c = a and a.cls, ready = r.ready[p] == true, host = r.host == p, res = Rooms.inResult(p) or nil })
 		end
 		mine = { id = r.id, d = r.d, diff = r.diff, stage = r.stage, max = r.max, st = r.state, mem = mem, host = r.host.UserId, raid = r.raid, rdiff = r.rdiff, sk = r.sk }
 	end
