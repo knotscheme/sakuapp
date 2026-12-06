@@ -191,7 +191,7 @@ Rooms.onStart = function(r)
 	local b = Battle.new(members, { d = r.d, diff = r.diff, room = r, w = w, raid = r.raid, rdiff = r.rdiff, hp0 = hp0, story = r.story })
 	b.room = r
 end
-Battle.onKill = function(p: Player)
+Battle.onAbort = function(p: Player)
 	if mode[p] == "battle" then
 		toTown(p)
 	end

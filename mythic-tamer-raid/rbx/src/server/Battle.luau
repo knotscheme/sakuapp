@@ -201,7 +201,8 @@ function Battle.new(members, cfg)
 		self.allies[mem.plr] = al
 		table.insert(self.order, al)
 		if #party > 0 then
-			self:addMon(al, 1, al.x + MO[i][1], al.y + MO[i][2], MO[i])
+			local mo = MO[(i - 1) % #MO + 1]
+			self:addMon(al, 1, al.x + mo[1], al.y + mo[2], mo)
 		end
 		Battle.of[mem.plr] = self
 	end
@@ -2005,12 +2006,12 @@ function Battle:snapshot()
 end
 
 -- エラーで進まなくなったバトル：報酬を渡して全員をぬけさせる（ルームは待ちにもどる）
-function Battle.kill(b)
+function Battle.abort(b)
 	for _, a in table.clone(b.order) do
 		pcall(b.payout, b, a.plr, true)
 		pcall(b.leave, b, a.plr)
 		Battle.of[a.plr] = nil
-		Battle.onKill(a.plr)
+		Battle.onAbort(a.plr)
 	end
 	local i = table.find(list, b)
 	if i then
@@ -2018,7 +2019,7 @@ function Battle.kill(b)
 		Battle.onEnd(b)
 	end
 end
-Battle.onKill = function(_plr: Player) end -- 街にもどす（init.server が決める）
+Battle.onAbort = function(_plr: Player) end -- 街にもどす（init.server が決める）
 
 function Battle.step(dt: number)
 	for _, b in table.clone(list) do
@@ -2030,7 +2031,7 @@ function Battle.step(dt: number)
 				warn("[Battle] step error:", er)
 			end
 			if b.errN >= 90 then
-				Battle.kill(b)
+				Battle.abort(b)
 				continue
 			end
 		else
