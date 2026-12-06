@@ -2644,15 +2644,28 @@ function P.sortie()
 				P.story()
 			end },
 			{ "ダンジョン", "WAVEを進めてモンスター・装備・コインを集める", function(card, ch)
-				local bg = Sprite.new("DunBg/" .. Dungeons[RS.d].id)
+				-- 魔王城の床に、奥のボス（バハムート）と手前の雑魚たち
+				local bg = Sprite.new("DunBg/DemonCitadel")
 				bg.Size = UDim2.fromScale(1, 1)
 				bg.ScaleType = Enum.ScaleType.Crop
-				bg.ImageColor3 = Color3.fromRGB(150, 150, 150)
+				bg.ImageColor3 = Color3.fromRGB(150, 145, 160)
 				bg.Parent = card
 				UI.corner(bg, 10)
-				local art = artSprite("Mon/" .. Dungeons[RS.d].boss, ch - 96)(card)
-				art.AnchorPoint = Vector2.new(0.5, 0)
-				art.Position = UDim2.new(0.5, 0, 0, 10)
+				local function mon(id: string, x: number, y: number, sz: number, flip: boolean?)
+					local m = Sprite.new("Mon/" .. id, flip)
+					m.AnchorPoint = Vector2.new(0.5, 0.5)
+					m.Size = UDim2.fromOffset(sz, sz)
+					m.Position = UDim2.new(x, 0, 0, y)
+					m.Parent = card
+					return m
+				end
+				local bs = ch - 100
+				mon("bahamut", 0.5, 8 + bs / 2, bs)
+				mon("bat_Dark", 0.16, ch * 0.17, 60)
+				mon("ghost_Dark", 0.85, ch * 0.2, 62, true)
+				mon("imp_Dark", 0.18, ch * 0.6, 74)
+				mon("cat_Dark", 0.83, ch * 0.62, 70, true)
+				mon("slime_Dark", 0.5, ch * 0.69, 56)
 			end, function()
 				P.gate()
 			end },
