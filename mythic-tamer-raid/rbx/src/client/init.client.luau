@@ -1252,7 +1252,7 @@ do
 		end
 		return false
 	end
-	grpBtn = UI.button({ Text = "", Visible = false, Size = UDim2.fromOffset(68, 74), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -84, 0, 116), BackgroundColor3 = Color3.new(1, 1, 1), Parent = townHud }, function()
+	grpBtn = UI.button({ Text = "", Visible = false, Size = UDim2.fromOffset(68, 74), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 200), BackgroundColor3 = Color3.new(1, 1, 1), Parent = townHud }, function()
 		Panels.grpOffer()
 	end)
 	for _, c in grpBtn:GetChildren() do
