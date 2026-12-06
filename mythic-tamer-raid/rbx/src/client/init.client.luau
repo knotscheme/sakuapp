@@ -3315,6 +3315,17 @@ R.Notice.OnClientEvent:Connect(function(kind, a, b, c)
 				local tg = actors["p" .. tostring(a.hit)]
 				if tg then
 					kk(tg, "snow", tx - fx, ty - fy)
+					if a.fall then
+						-- すべって転ぶ：投げられた向きへすべって横になり、少しして起きあがる
+						tg.fall = { t = 0, dur = 1.9, dx = if tx >= fx then 1 else -1 }
+						local t = UI.text({ Text = "すってーん！", TextSize = 11, TextColor3 = Color3.fromRGB(255, 255, 255), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(100, 14), Position = UDim2.fromOffset(tx, ty - 70), ZIndex = 4001, Parent = actorsLayer })
+						t.TextStrokeTransparency = 0
+						t.TextStrokeColor3 = Color3.fromRGB(40, 70, 120)
+						game:GetService("TweenService"):Create(t, TweenInfo.new(1.2), { Position = UDim2.fromOffset(tx, ty - 90), TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+						task.delay(1.3, function()
+							t:Destroy()
+						end)
+					end
 				end
 				Audio.sfx("pon")
 				if a.n then
@@ -4804,6 +4815,19 @@ RunService.RenderStepped:Connect(function(dt)
 					if p >= 1 then
 						a.kick = nil
 						a.img.ImageColor3 = Color3.new(1, 1, 1)
+					end
+				end
+				local fl = a.fall
+				if fl then
+					-- 雪玉で転ぶ：0〜0.2 すべって横に倒れる → 寝ている → 0.8〜1 起きあがる（すべった分も戻る）
+					fl.t += dt
+					local p = math.min(1, fl.t / fl.dur)
+					local ang = Fx.kf(p, { { 0, 0 }, { 0.2, 96 }, { 0.26, 88 }, { 0.32, 90 }, { 0.8, 90 }, { 1, 0 } })
+					rot = ang * fl.dx
+					ox += math.floor(fl.dx * Fx.kf(p, { { 0, 0 }, { 0.25, 16 }, { 0.8, 16 }, { 1, 0 } }) + 0.5)
+					oy += math.floor(28 * ang / 90 + 0.5)
+					if p >= 1 then
+						a.fall = nil
 					end
 				end
 				a.img.Position = UDim2.fromOffset(ox, oy)

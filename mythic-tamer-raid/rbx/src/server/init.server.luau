@@ -62,6 +62,7 @@ local rng = Random.new()
 local mode: { [Player]: string } = {} -- "town" | "battle"
 local townPos: { [Player]: Vector2 } = {}
 local townTgt: { [Player]: Vector2 } = {}
+local snowDown: { [Player]: number } = {} -- 雪玉で転んでいる間（この時刻まで）は動けない
 local lastMove: { [Player]: number } = {}
 local lastAct: { [Player]: number } = {}
 
@@ -483,6 +484,9 @@ R.Move.OnServerEvent:Connect(function(plr, x, y, stop)
 		return
 	end
 	lastMove[plr] = now
+	if mode[plr] == "town" and snowDown[plr] and now < snowDown[plr] then
+		return
+	end
 	if mode[plr] == "town" then
 		townTgt[plr] = Vector2.new(math.clamp(x, -600, 1872), math.clamp(y, 200, 1040)) -- x<0 は訓練場、y>720 はストーリーの門の広場
 	else
@@ -659,7 +663,7 @@ local SNOW = { 50, 760, 480, 1050 }
 local snowHits: { [Player]: number } = {}
 local snowT: { [Player]: number } = {}
 Players.PlayerRemoving:Connect(function(plr)
-	snowHits[plr], snowT[plr] = nil, nil
+	snowHits[plr], snowT[plr], snowDown[plr] = nil, nil, nil
 end)
 local function inSnow(v: Vector2?): boolean
 	return v ~= nil and v.X > SNOW[1] and v.X < SNOW[3] and v.Y > SNOW[2] and v.Y < SNOW[4]
@@ -683,13 +687,20 @@ local function snowAct(plr: Player, face): any
 	end
 	local to = if tgt then townPos[tgt] else pos + Vector2.new(if face == -1 then -150 else 150, 0)
 	local n = nil
+	local fall = false
 	if tgt then
 		snowHits[plr] = (snowHits[plr] or 0) + 1
 		n = snowHits[plr]
+		-- 3回に1回くらい、すべって転ぶ（転んでいる間は動けない。続けて転ばない）
+		if not (snowDown[tgt] and now < snowDown[tgt] + 1) and math.random() < 0.3 then
+			fall = true
+			snowDown[tgt] = now + 1.9
+			townTgt[tgt] = townPos[tgt]
+		end
 	end
 	for _, q in Players:GetPlayers() do
 		if mode[q] == "town" then
-			R.Notice:FireClient(q, "snow", { u = plr.UserId, fx = pos.X, fy = pos.Y, tx = to.X, ty = to.Y, hit = if tgt then tgt.UserId else false, n = n or false })
+			R.Notice:FireClient(q, "snow", { u = plr.UserId, fx = pos.X, fy = pos.Y, tx = to.X, ty = to.Y, hit = if tgt then tgt.UserId else false, n = n or false, fall = fall })
 		end
 	end
 	return { ok = true }
