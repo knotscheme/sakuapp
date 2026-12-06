@@ -1604,9 +1604,9 @@ end
 local storyHud
 do
 	-- ストーリー：画面クリアでバフのカードを3枚。1枚えらぶと、全員そろったところで次の画面へ自動で進む
-	local pkBox = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(520, 236), Position = UDim2.fromScale(0.5, 0.6), Visible = false, ZIndex = 30, Parent = battleHud })
+	local pkBox = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(520, 258), Position = UDim2.fromScale(0.5, 0.58), Visible = false, ZIndex = 30, Parent = battleHud })
 	local pkTitle = UI.text({ Text = "", TextSize = 20, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 26), ZIndex = 31, Parent = pkBox })
-	local pkRow = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 190), Position = UDim2.fromOffset(0, 34), ZIndex = 31, Parent = pkBox })
+	local pkRow = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 220), Position = UDim2.fromOffset(0, 34), ZIndex = 31, Parent = pkBox })
 	UI.hlist(pkRow, 14, true)
 	local pkKey, pkCards, pkBusy = "", {}, false
 	local function pkDraw(pk)
@@ -1628,22 +1628,22 @@ do
 				c.AutoButtonColor = true
 				c.BorderSizePixel = 0
 				c.BackgroundColor3 = Color3.fromRGB(24, 20, 44)
-				c.Size = UDim2.fromOffset(150, 186)
+				c.Size = UDim2.fromOffset(150, 210)
+				c.ClipsDescendants = true
 				c.LayoutOrder = i
 				c.ZIndex = 32
 				c.Parent = pkRow
 				UI.corner(c, 8)
 				UI.stroke(c, cd.c, 3, 0)
-				local band = UI.frame({ BackgroundColor3 = cd.c, BackgroundTransparency = 0.35, Size = UDim2.new(1, 0, 0, 84), ZIndex = 32, Parent = c })
-				UI.corner(band, 8)
-				local ic = Sprite.new(cd.i)
-				ic.AnchorPoint = Vector2.new(0.5, 0.5)
-				ic.Size = UDim2.fromOffset(60, 60)
-				ic.Position = UDim2.new(0.5, 0, 0, 44)
-				ic.ZIndex = 33
-				ic.Parent = c
-				UI.text({ Text = cd.n, TextSize = 18, TextColor3 = UI.C.gold, Size = UDim2.new(1, -8, 0, 24), Position = UDim2.fromOffset(4, 94), ZIndex = 33, Parent = c })
-				UI.text({ Text = cd.d, TextSize = 13, TextWrapped = true, Size = UDim2.new(1, -12, 0, 40), Position = UDim2.fromOffset(6, 122), ZIndex = 33, Parent = c })
+				-- 上：カードの絵（Card/<id>。正方形を上下少し切って出す）
+				local art = Sprite.new("Card/" .. id)
+				art.Size = UDim2.new(1, 0, 0, 140)
+				art.ScaleType = Enum.ScaleType.Crop
+				art.ZIndex = 32
+				art.Parent = c
+				UI.corner(art, 8)
+				UI.text({ Text = cd.n, TextSize = 18, TextColor3 = UI.C.gold, Size = UDim2.new(1, -8, 0, 24), Position = UDim2.fromOffset(4, 144), ZIndex = 33, Parent = c })
+				UI.text({ Text = cd.d, TextSize = 13, TextWrapped = true, Size = UDim2.new(1, -12, 0, 36), Position = UDim2.fromOffset(6, 170), ZIndex = 33, Parent = c })
 				c.Activated:Connect(function()
 					if pkBusy or (lastState and lastState.me and lastState.me.pk and lastState.me.pk.c) then
 						return
@@ -1670,7 +1670,7 @@ do
 					d.TextTransparency = if off then 0.6 else 0
 				end
 			end
-			c.Size = UDim2.fromOffset(if pk.c == i then 160 else 150, if pk.c == i then 194 else 186)
+			c.Size = UDim2.fromOffset(if pk.c == i then 160 else 150, if pk.c == i then 220 else 210)
 		end
 		if pk.c then
 			pkTitle.Text = if pk.w > 0 then "ほかの人を待っています（あと " .. pk.w .. " 人）　" .. pk.t .. " 秒" else "次の画面へ！"

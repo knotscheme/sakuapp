@@ -3603,17 +3603,15 @@ function P.fanfare(res, onDone: () -> ())
 		local got = { res.clear == true, res.clear == true and (res.downs or 0) == 0, res.clear == true and (res.time or 9999) <= tm }
 		for i = 1, 3 do
 			local cx = 300 + (i - 2) * 120
-			local slot = Sprite.new("Icon/star")
+			local slot = Sprite.new("Icon/star_slot")
 			slot.AnchorPoint = Vector2.new(0.5, 0.5)
-			slot.Size = UDim2.fromOffset(64, 64)
+			slot.Size = UDim2.fromOffset(68, 68)
 			slot.Position = UDim2.fromOffset(cx, y + 36)
-			slot.ImageColor3 = Color3.new(0, 0, 0)
-			slot.ImageTransparency = 0.55
 			slot.ZIndex = 3
 			slot.Parent = stage
 			UI.text({ Text = conds[i], TextSize = 11, TextColor3 = if got[i] then UI.C.gold else UI.C.lav, Size = UDim2.fromOffset(120, 14), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(cx, y + 72), ZIndex = 3, Parent = stage })
 			if got[i] then
-				local st = Sprite.new("Icon/star")
+				local st = Sprite.new("Icon/star_big")
 				st.AnchorPoint = Vector2.new(0.5, 0.5)
 				st.Size = UDim2.fromOffset(0, 0)
 				st.Position = UDim2.fromOffset(cx, y + 36)
@@ -3625,7 +3623,7 @@ function P.fanfare(res, onDone: () -> ())
 					end
 					Audio.sfx("boom")
 					st.Size = UDim2.fromOffset(150, 150)
-					UI.tween(st, 0.22, { Size = UDim2.fromOffset(72, 72) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+					UI.tween(st, 0.22, { Size = UDim2.fromOffset(78, 78) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 				end)
 				t0 += 0.45
 			end

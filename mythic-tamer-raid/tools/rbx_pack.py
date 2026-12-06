@@ -112,6 +112,8 @@ module('DunBg', _dun)
 module('Av', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/av/*.png'))])
 # アイコン（餌・魔導書・宝箱）
 module('Icon', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/icon/*.png'))])
+# ストーリーのバフのカードの絵（192×192。背景まで描いた正方形）
+module('Card', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/card/*.png'))])
 # バトルの演出（ダメージの数字・星・弾・粒・閃光。tools/export_fx.js で試作から書き出す）
 module('Fx', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/fx/*.png'))])
 # 描きおこしの技エフェクト（1コマ 112×112。tools/fx_embed.py が書き出す）。半透明をそのまま使う
