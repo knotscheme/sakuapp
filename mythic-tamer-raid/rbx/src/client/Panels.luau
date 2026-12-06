@@ -2840,6 +2840,7 @@ end
 -- 文は1文字ずつ出る（タップで全部→もう一度タップで次へ）
 function P.talk(lines, onDone: (() -> ())?, o)
 	local shade, close = ctx.overlay()
+	P.talking = true -- チュートリアルが見る（会話のあいだはふきだしを出さない）
 	shade.BackgroundTransparency = if o then 0 else 0.15
 	local scr = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -800, 1, -800), ClipsDescendants = true, Parent = shade })
 	local C = o and Story.CH[o.ch]
@@ -2909,6 +2910,7 @@ function P.talk(lines, onDone: (() -> ())?, o)
 		end
 		done = true
 		close()
+		P.talking = false
 		if onDone then
 			onDone()
 		end
@@ -3594,6 +3596,9 @@ end
 --------------------------------------------------------------------------------
 -- リザルト
 function P.result(res)
+	if res.coop then
+		P.lastCoop = true -- チュートリアルの「協力」の案内（一度だけ）
+	end
 	-- レベルはバトルの終わり（リザルト）でまとめて上がる。上がったら大きく知らせる
 	if (res.lvup or 0) > 0 then
 		task.delay(0.4, function()

@@ -863,6 +863,15 @@ end
 -- チュートリアル：egg＝おみやげのたまご（1回だけ）／step＝進んだところを覚える／done＝おわり（報酬）／skip＝とばす
 local TUT_RW = { gem = 300, shinryu = 1 }
 function H.tut(d, k, step)
+	if k == "hint" then
+		-- あとからの案内を見た（一度だけ出す）
+		if typeof(step) ~= "string" or #step > 12 then
+			return { err = "?" }
+		end
+		d.hints = d.hints or {}
+		d.hints[step] = true
+		return { ok = true }
+	end
 	if d.tut == 99 then
 		return { ok = true }
 	end

@@ -1,5 +1,5 @@
 -- はじめての人のチュートリアル（精霊ルミナが案内）。
--- ゲームの1周（出撃→たまご→孵す→編成→強化→デイリー）を、本物のボタンを押しながら1回まわす。
+-- ゲームの1周（ストーリー1-1→たまご→孵す→編成→強化→デイリー）を、本物のボタンを押しながら1回まわす。
 -- 画面は暗くしない。押してほしいボタンのとなりに、ルミナの小さなふきだし（1〜2行）と👆、ボタンのまわりに光るわく。
 -- ふきだしはボタンのある画面（ScreenGui）にそのまま置くので、窓の中のボタンでも戦いのボタンでも指せる。
 -- ほかの窓（おかえり・確認・孵化の演出）が出ているあいだは、ふきだしを引っこめて邪魔しない。
@@ -13,11 +13,11 @@ T.active = false
 
 -- まとめ（ルーチン）。最後のカードと「遊び方」で使う
 T.ROUTINE = {
-	{ "flag", "出撃して放置", "戦いは自動。コイン・たまご・経験値が手に入る" },
-	{ "Misc/egg_gold", "たまごを孵化器へ", "温めると仲間が生まれる（ダイヤですぐ孵すこともできる）" },
-	{ "paw", "編成・強化", "強い子をチームに入れて、もっと奥へ。10WAVEごとのボスを倒そう" },
-	{ "gift", "毎日：デイリークエスト", "毎日かわるおつかいでダイヤ。サブクエストもすすめよう" },
-	{ "ticket_shinryu", "ダイヤでイベントガチャ", "ダイヤがたまったら、期間限定のモンスターをねらおう" },
+	{ "Misc/storygate", "ストーリーを進める", "街の下の「ストーリーの門」から。★3（だれも倒れず・時間内）をめざそう" },
+	{ "flag", "ダンジョンで放置かせぎ", "「出撃」のダンジョンは終わりなし。コイン・たまご・経験値がたまる" },
+	{ "Misc/egg_gold", "たまご → 編成・強化", "孵化器で仲間を生んで、強い子をチームへ。コインで強化" },
+	{ "Misc/raidgate", "レイドに挑戦", "街の右の「レイドの門」。1日の回数でボス戦、メダルで交換" },
+	{ "gift", "デイリークエスト・ガチャ", "毎日のおつかいでダイヤ。たまったらイベントガチャ" },
 }
 T.REWARD = "ダイヤ300 ＋ 神竜祭チケット1枚"
 
@@ -57,6 +57,7 @@ function T.card(parent: Instance, onOk: (() -> ())?)
 		UI.text({ Text = tostring(i), TextSize = 18, TextColor3 = UI.C.gold, Size = UDim2.fromOffset(24, 42), Position = UDim2.fromOffset(4, 0), Parent = row })
 		local ic = Sprite.new(if string.find(r[1], "/") then r[1] else "Icon/" .. r[1])
 		ic.Size = UDim2.fromOffset(30, 30)
+		ic.ScaleType = Enum.ScaleType.Fit -- 門の絵は横長なので、つぶさない
 		ic.Position = UDim2.fromOffset(28, 6)
 		ic.Parent = row
 		UI.text({ Text = r[2], TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(200, 18), Position = UDim2.fromOffset(66, 3), Parent = row })
@@ -176,8 +177,8 @@ local function showTip(tg: GuiObject, text: string)
 	end
 end
 
--- はじめのあいさつ（まん中の小さなカード。押すまで待つ）
-local function showIntro(lines: string, onNext: () -> ())
+-- はじめのあいさつ（まん中の小さなカード。押すまで待つ）。noSkip＝スキップのボタンを出さない（あとからの案内）
+local function showIntro(lines: string, onNext: () -> (), noSkip: boolean?)
 	local box = UI.frame({ BackgroundColor3 = Color3.fromRGB(16, 22, 48), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(420, 150), ZIndex = 70, Parent = env.root })
 	intro = box
 	UI.corner(box, 12)
@@ -193,7 +194,9 @@ local function showIntro(lines: string, onNext: () -> ())
 		end
 		onNext()
 	end)
-	UI.btn(box, { text = "スキップ", kind = "gray", ts = 11, size = UDim2.fromOffset(74, 26), anchor = Vector2.new(0, 1), pos = UDim2.new(0, 10, 1, -12) }, askSkip)
+	if not noSkip then
+		UI.btn(box, { text = "スキップ", kind = "gray", ts = 11, size = UDim2.fromOffset(74, 26), anchor = Vector2.new(0, 1), pos = UDim2.new(0, 10, 1, -12) }, askSkip)
+	end
 	UI.pop(box)
 end
 
@@ -204,38 +207,48 @@ end
 local h0 = 0
 local calm: number? = nil
 local STEPS = {
-	{ intro = "目が覚めた？ わたしは草原の精霊ルミナ。\n世界に広がる「黒い霧」を、いっしょにはらってほしいの！\nまずは仲間といっしょに、ダンジョンへ出かけよう！" },
-	{ tg = "hud:出撃", say = "「出撃」でダンジョンへ行こう！", done = function()
-		return env.panel() == "gate" or env.panel() == "room" or env.scene() == "battle"
+	{ intro = "目が覚めた？ わたしは草原の精霊ルミナ。\n世界に広がる「黒い霧」を、いっしょにはらってほしいの！\nまずはストーリーで、草原へ出かけよう！" },
+	{ tg = "tut_sq", say = "ここを押すとストーリーへ！（街の下の「ストーリーの門」からも行けるよ）", done = function()
+		return env.panel() == "story" or env.panel() == "room" or env.talking() or env.scene() == "battle"
 	end },
-	{ tg = "btn:ルームを作成", inPanel = "gate", say = "「始まりの緑風草原」をえらんで「ルームを作成」！ ひとりでも大丈夫だよ", done = function()
+	{ tg = "btn:ルームを作成（1人まで）", inPanel = "story", say = "「1-1 旅立ちの朝」をえらんで「ルームを作成」！ ひとりで行こう", done = function()
+		return env.panel() == "room" or env.talking() or env.scene() == "battle"
+	end, back = function()
+		return env.scene() == "town" and env.panel() == nil and not env.talking()
+	end },
+	{ done = function()
+		-- 出発前の会話（タップで進む・スキップもできる）が終わるのを待つ
 		return env.panel() == "room" or env.scene() == "battle"
 	end, back = function()
-		return env.scene() == "town" and env.panel() == nil
+		return env.scene() == "town" and env.panel() == nil and not env.talking()
 	end },
 	{ tg = { "btn:出撃！", "btn:準備する" }, inPanel = "room", say = function(b)
 		return if b.Name == "btn:準備する" then "「準備する」を押して…" else "「出撃！」でスタート！"
 	end, done = function()
 		return env.scene() == "battle"
 	end, back = function()
-		return env.scene() == "town" and env.panel() == nil
+		return env.scene() == "town" and env.panel() == nil and not env.talking()
 	end },
-	{ tg = "tut_spell", battle = true, say = "戦いは自動！ 仲間は奥義も自分で出すよ。ここが100%になったらタップで秘術！ WAVE 3 をめざそう", done = function()
-		return env.wave() >= 3 or env.scene() == "town"
+	{ tg = "tut_spell", battle = true, say = "戦いは自動！ 画面を押すとその場所へ動けるよ。ここが100%になったらタップで秘術！", done = function()
+		return env.pick() ~= nil or env.scene() == "town"
 	end },
-	{ tg = "tut_quit", battle = true, say = "いい調子！「街へ戻る」で帰ろう。ここまでのコインや経験値はもらえるよ", done = function()
+	{ tg = { "tut_card2", "tut_card1" }, battle = true, say = "画面クリア！ バフのカードを1枚えらぼう。えらぶと次の画面へ進むよ", done = function()
+		local pk = env.pick()
+		return (pk ~= nil and pk.c ~= nil) or env.scene() == "town"
+	end },
+	{ tg = "tut_spell", battle = true, say = "敵をぜんぶたおすと次の画面へ！ この先のステージでは、ボスの前に警告が出るよ", done = function()
 		return env.scene() == "town"
 	end },
 	{ done = function()
 		-- リザルトの窓が出て、閉じられるまで待つ（出るまで少し間があるので、2.5秒ずっと何も出ていなければ進む）
-		if env.scene() == "town" and env.panel() == nil then
+		if env.scene() == "town" and env.panel() == nil and not env.talking() then
 			calm = calm or os.clock()
 			return os.clock() - calm > 2.5
 		end
 		calm = nil
 		return false
 	end },
-	{ tg = "hud:たまご", save = true, say = "おみやげの「銀のたまご」が届いたよ！「たまご」を開こう", enter = function()
+	{ tg = "hud:たまご", save = true, say = "はじめてのクリアのお祝いに「銀のたまご」！「たまご」を開こう", enter = function()
 		task.wait(0.4) -- 進みの保存とぶつからないように
 		local res = env.act("tut", "egg")
 		if res and res.err then
@@ -299,8 +312,61 @@ function T.stop()
 	tip, ring, finger, intro = nil, nil, nil, nil
 end
 
+-- あとからの案内（チュートリアルのあと、遊べるようになった時に一度だけ。見たかどうかは profile.hints にサーバーが覚える）
+local Story = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config.Story)
+local Eggs = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config.Eggs)
+local function stars(p, key: string): number
+	local s = Story.fix({ story = p.story })
+	return (s.st and s.st[key]) or 0
+end
+T.HINTS = {
+	{ "dun", function(p)
+		return stars(p, "1-3") > 0
+	end, "「出撃」のダンジョンは、終わりのない戦い！\n放っておいても戦い続けるから、コイン・たまご・経験値をためるのにぴったりだよ。\n10WAVEごとにボスも出るよ！" },
+	{ "raid", function(p)
+		return stars(p, "1-7") > 0
+	end, "第1章クリアおめでとう！ 街の右の「レイドの門」が開いたよ。\n1日に挑める回数が決まった、強いボスとの戦い。\nもらえるメダルは、門のそばのギルの店で交換できるよ！" },
+	{ "auto", function(p)
+		return type(p.auto) == "table" and p.auto.on == true
+	end, "オートの設定で「ストーリーのクリア後」を「次へ進む」にすると、\nクリアしたら自動で次のステージへ進むよ。\n仲間も全員「次へ進む」なら、みんなでいっしょに行けるよ！" },
+	{ "coop", function(_p)
+		return env.coop()
+	end, "だれかといっしょに戦うと「協力フィーバー」で攻撃力アップ！\n「みんなで挑む（自動マッチ）」で、同じステージの人と組めるよ。" },
+	{ "box", function(p)
+		return (p.up and #(p.mons or {}) >= (p.up.box or 30)) or #(p.eggs or {}) >= Eggs.cap(p)
+	end, "モンスターかたまごが、いっぱいになったよ！\n「強化」のモンスターBOX・たまごBOXで、持てる数をふやせるよ。\nいらない子やたまごは、売ってコインにもできるよ。" },
+}
+local hintBusy = false
+local hintT = 0
+local function hintStep()
+	if hintBusy or T.active or not env or os.clock() - hintT < 1 then
+		return
+	end
+	hintT = os.clock()
+	local p = env.prof()
+	if not p or p.tut ~= 99 or env.scene() ~= "town" or env.panel() ~= nil or env.talking() or env.confirmOpen() or env.hatchBusy() then
+		return
+	end
+	local seen = p.hints or {}
+	for _, h in T.HINTS do
+		if not seen[h[1]] and h[2](p) then
+			hintBusy = true
+			seen[h[1]] = true
+			p.hints = seen -- 返事を待たずに、同じ案内をくり返さない
+			task.spawn(env.act, "tut", "hint", h[1])
+			showIntro(h[3], function()
+				intro = nil
+				hintBusy = false
+				hintT = os.clock() + 2 -- 続けて出すときは少しあける
+			end, true)
+			return
+		end
+	end
+end
+
 function T.init(e)
 	env = e
+	RunService.Heartbeat:Connect(hintStep)
 end
 
 local function findTg(tg)
@@ -329,10 +395,10 @@ function T.start()
 	buildTip()
 	-- 入り直し：保存した場所から。戦いの途中やたまごの途中だったら、その手前から
 	local i = math.clamp((p.tut or 0) + 1, 1, #STEPS)
-	if i >= 3 and i <= 7 then
+	if i >= 3 and i <= 9 then
 		i = 2
-	elseif i == 9 or i == 10 then
-		i = 8
+	elseif i == 11 or i == 12 then
+		i = 10
 	end
 	local entered = 0
 	local waiting = false -- intro・カードを出しているあいだ
@@ -383,9 +449,9 @@ function T.start()
 			return
 		end
 		-- 出すか：ほかの窓や演出が出ていない／このステップの画面と窓のとき
-		local show = st.tg ~= nil and not env.hatchBusy() and not env.confirmOpen()
+		local show = st.tg ~= nil and not env.hatchBusy() and not env.confirmOpen() and not env.talking()
 		if st.battle then
-			show = show and env.scene() == "battle"
+			show = show and env.scene() == "battle" and env.panel() == nil
 		else
 			show = show and env.scene() == "town" and env.panel() == st.inPanel
 		end

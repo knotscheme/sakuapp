@@ -1146,7 +1146,7 @@ do
 	end
 	-- ストーリークエストの札（デイリーとサブクエストのあいだ）。次に遊ぶステージ。全部クリアしたら消して、サブクエストを上につめる
 	local SQH = 56
-	local sq = UI.button({ Text = "", Size = UDim2.fromOffset(CW_, SQH), Position = UDim2.fromOffset(0, CH_ + 6), BackgroundColor3 = Color3.fromRGB(16, 40, 30), BackgroundTransparency = 0.12, Parent = holder }, function()
+	local sq = UI.button({ Name = "tut_sq", Text = "", Size = UDim2.fromOffset(CW_, SQH), Position = UDim2.fromOffset(0, CH_ + 6), BackgroundColor3 = Color3.fromRGB(16, 40, 30), BackgroundTransparency = 0.12, Parent = holder }, function()
 		local c, s = Story.next(Story.fix({ story = profile and profile.story }))
 		Panels.story(c, s)
 	end)
@@ -1825,6 +1825,7 @@ do
 				end)
 				c.Activated:Connect(choose)
 				pkCards[i] = c
+				c.Name = "tut_card" .. i
 			end
 		end
 		for i, c in pkCards do
@@ -2346,6 +2347,16 @@ Tutorial.init({
 	end,
 	wave = function()
 		return (lastState and lastState.wave) or 0
+	end,
+	talking = function()
+		return Panels.talking == true
+	end,
+	coop = function()
+		return Panels.lastCoop == true
+	end,
+	-- ストーリー：バフのカードが出ている（えらんだら c が入る）
+	pick = function()
+		return lastState and lastState.me and lastState.me.pk
 	end,
 	hatchBusy = function()
 		return Hatch.busy()
