@@ -4855,14 +4855,15 @@ function P.grpOffer()
 		bg.ImageColor3 = Color3.new(0.62, 0.62, 0.62)
 		bg.Parent = body
 		local LW = 150
-		local girl = Sprite.new("GachaBg/girl")
-		local _, gw, gh = Sprite.content("GachaBg/girl")
-		local GH = math.min(BH - 40, 290)
-		girl.Size = UDim2.fromOffset(math.floor(GH * (gw or 1) / (gh or 1)), GH)
-		girl.AnchorPoint = Vector2.new(0.5, 1)
-		girl.Position = UDim2.new(0, LW / 2, 1, 0)
-		girl.ZIndex = 2
-		girl.Parent = body
+		-- 左：神豹の姫はなちん（限定キャラの大きい絵）
+		local HS = math.min(BH - 70, 230)
+		local hh = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(HS, HS), Position = UDim2.new(0, LW / 2, 1, -6), ZIndex = 2, Parent = body })
+		artSprite("Mon/sp_hana", HS)(hh)
+		for _, c in hh:GetDescendants() do
+			if c:IsA("GuiObject") then
+				c.ZIndex = 2
+			end
+		end
 		local bub = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 250, 236), Size = UDim2.fromOffset(LW - 6, 56), Position = UDim2.fromOffset(2, 0), ZIndex = 3, Parent = body })
 		UI.corner(bub, 10)
 		UI.stroke(bub, Color3.fromRGB(60, 34, 14), 2, 0)
@@ -4870,15 +4871,10 @@ function P.grpOffer()
 		-- 右：見出しのリボン → 3つの特典（後ろで光の輪が回る）→ ボタン
 		local RW_ = BW - LW - 8
 		local right = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(0, RW_, 1, 0), Position = UDim2.fromOffset(LW + 8, 0), ZIndex = 2, Parent = body })
-		local rib = Sprite.new("Icon/rib_red")
-		rib.Size = UDim2.fromOffset(300, 42)
-		rib.AnchorPoint = Vector2.new(0.5, 0)
-		rib.Position = UDim2.new(0.5, 0, 0, 0)
-		rib.ZIndex = 3
-		rib.Parent = right
-		local rt = UI.text({ Text = "無料プレゼント！", TextSize = 18, Size = UDim2.new(1, 0, 1, -8), ZIndex = 4, Parent = rib })
-		UI.stroke(rt, Color3.fromRGB(60, 10, 10), 2, 0)
-		UI.pop(rib)
+		-- 見出し：大きな金の文字（リボンは各カードの角に）
+		local rt = UI.text({ Text = "無料プレゼント！", TextSize = 26, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 36), Position = UDim2.fromOffset(0, 4), ZIndex = 4, Parent = right })
+		UI.stroke(rt, Color3.fromRGB(60, 20, 6), 2.5, 0)
+		UI.pop(rt)
 		UI.text({ Text = "コミュニティに参加するだけで、今すぐもらえる！", TextSize = 14, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 44), ZIndex = 3, Parent = right })
 		local items = { { "Icon/gem", "ダイヤ ×" .. G.gems }, { "Icon/ticket_any", "共通チケット ×" .. G.any }, { "Misc/egg_rainbow", "虹のたまご ×1" } }
 		local CW, GAP = 150, 12
@@ -4898,6 +4894,9 @@ function P.grpOffer()
 			im.Position = UDim2.new(0.5, 0, 0, 14)
 			im.ZIndex = 5
 			im.Parent = c
+			-- 角の「無料」リボン：カードは光をはみ出させないように切っているので、同じ場所の別の枠に付ける
+			local rh = UI.frame({ BackgroundTransparency = 1, Size = c.Size, Position = c.Position, ZIndex = 6, Parent = right })
+			shopRibbon(rh, "red", "無料")
 			local lt = UI.text({ Text = it[2], TextSize = 15, Size = UDim2.new(1, 0, 0, 22), Position = UDim2.new(0, 0, 1, -32), ZIndex = 5, Parent = c })
 			UI.stroke(lt, Color3.fromRGB(6, 8, 15), 1.5, 0)
 			task.delay(0.15 * i, function()
