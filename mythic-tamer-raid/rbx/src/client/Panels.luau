@@ -2785,13 +2785,7 @@ local function storyGo(ch: number, st: number, max: number)
 	if not (res and res.ok) then
 		return
 	end
-	if max == 1 then
-		-- ひとりなら、そのまま出発
-		ctx.room("ready", true)
-		ctx.room("start")
-	else
-		P.room()
-	end
+	P.room() -- ダンジョンと同じルームの画面（ひとりでも）
 end
 
 function P.story()
@@ -2925,19 +2919,12 @@ function P.story()
 				art.AnchorPoint = Vector2.new(0.5, 0.5)
 				art.Position = UDim2.fromScale(0.5, if big then 0.62 else 0.55)
 			end,
-			heroH = 84,
+			heroH = 64,
 			glow = hex(G.EL[dn.el].c),
-			title = k .. "　" .. (if open_ then sd.n else "？？？"),
+			title = k .. "　" .. (if open_ then sd.n else "？？？") .. "　" .. starText(best),
 			chips = chips,
-			kv = {
-				{ "★1", "クリア" .. (if best >= 1 then "　<font color=\"#7ae06a\">済</font>" else "") },
-				{ "★2", "だれも倒れずにクリア" },
-				{ "★3", UI.fmtTime(sd.time) .. " 以内にクリア" },
-				{ "いまの★", starText(best) },
-			},
-			note = if best > 0 then "初回クリア報酬：受け取り済み" else "初回クリア報酬：" .. rwT,
 			cta = { {
-				text = if open_ then "出発！" else "前のステージをクリアすると開きます",
+				text = if open_ then "ルームを作成" else "前のステージをクリアすると開きます",
 				kind = "red",
 				dis = not open_,
 				fn = function()
@@ -2955,12 +2942,13 @@ function P.story()
 				end,
 			} },
 		})
+		-- 最大人数はすぐ見える位置に（ダンジョンと同じ）
 		UI.lhd(sfR, "最大人数", nil, nx())
-		UI.seg(sfR, { { 1, "1人" }, { 2, "2" }, { 3, "3" }, { 4, "4" }, { 5, "5" }, { 6, "6" } }, SS.max, function(v)
+		UI.seg(sfR, { { 1, "1人" }, { 2, "2人" }, { 3, "3人" }, { 4, "4人" }, { 5, "5人" }, { 6, "6人" } }, SS.max, function(v)
 			SS.max = v
 			P.refresh()
 		end, nil, nx())
-		UI.text({ Text = "左から右へ進む。画面の敵を全部倒すと先へ進める。全員倒れたらダイヤでコンティニューできる。", TextSize = 11, TextWrapped = true, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 30), LayoutOrder = nx(), Parent = sfR })
+		UI.text({ Text = "★1 クリア　★2 だれも倒れない　★3 " .. UI.fmtTime(sd.time) .. " 以内\n" .. (if best > 0 then "初回クリア報酬：受け取り済み" else "初回クリア報酬：" .. rwT), TextSize = 11, TextWrapped = true, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, 28), LayoutOrder = nx(), Parent = sfR })
 	end)
 end
 
