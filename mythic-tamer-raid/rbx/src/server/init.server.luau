@@ -840,6 +840,11 @@ R.Act.OnServerInvoke = function(plr, action, a, b)
 		end
 		d.grp = true
 		grantPack(plr, d, { key = "grp", gems = ShopCfg.GROUP.gems, any = ShopCfg.GROUP.any, eggs = ShopCfg.GROUP.eggs })
+		for _, q in Players:GetPlayers() do
+			if q ~= plr then
+				R.Notice:FireClient(q, "grpGot", plr.DisplayName)
+			end
+		end
 		return { ok = true }
 	end
 	if action == "snowHold" then

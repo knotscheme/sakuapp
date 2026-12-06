@@ -1214,9 +1214,10 @@ do
 	local G = require(Shared.Config.Shop).GROUP
 	local busy = false
 	local grpBtn
-	grpBtn = UI.button({ Text = "", Visible = false, Size = UDim2.fromOffset(68, 62), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 198), BackgroundColor3 = Color3.new(1, 1, 1), Parent = townHud }, function()
+	-- 参加して受け取る（ボタンと、おすすめの窓の両方から）。受け取れたら true
+	RV.grpJoin = function(): boolean
 		if busy then
-			return
+			return false
 		end
 		busy = true
 		local inG = false
@@ -1232,13 +1233,27 @@ do
 			end)
 		end
 		local r = R.Act:InvokeServer("grp")
+		busy = false
 		if r and r.ok then
 			toast("参加特典：ダイヤ" .. G.gems .. "・共通チケット" .. G.any .. "枚・虹のたまごをゲット！", "Icon/gem")
 			grpBtn.Visible = false
+			-- そのあと：お気に入りの確認（報酬なし）と、高評価のお願い
+			task.delay(2.5, function()
+				pcall(function()
+					game:GetService("AvatarEditorService"):PromptSetFavorite(game.PlaceId, Enum.AvatarItemType.Asset, true)
+				end)
+			end)
+			task.delay(6, function()
+				toast("楽しかったら、ゲームページで高評価（いいね）もおねがいします！")
+			end)
+			return true
 		elseif r and r.err then
 			toast(r.err)
 		end
-		busy = false
+		return false
+	end
+	grpBtn = UI.button({ Text = "", Visible = false, Size = UDim2.fromOffset(68, 62), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 198), BackgroundColor3 = Color3.new(1, 1, 1), Parent = townHud }, function()
+		Panels.grpOffer()
 	end)
 	for _, c in grpBtn:GetChildren() do
 		if c:IsA("UIStroke") or c.Name == "Hi" then
@@ -1256,10 +1271,37 @@ do
 	ic.Parent = grpBtn
 	local lb = UI.text({ Text = "参加特典", TextSize = 12, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 1, -18), ZIndex = 3, Parent = grpBtn })
 	UI.stroke(lb, Color3.fromRGB(6, 8, 15), 1.5, 0)
+	local free = UI.text({ Text = "無料", TextSize = 9, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(0, 15), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(0.5, 0, 0, 0), BackgroundTransparency = 0, BackgroundColor3 = UI.C.red, ZIndex = 4, Parent = grpBtn })
+	UI.corner(free, 7)
+	UI.pad(free, 5, 0)
+	UI.stroke(free, Color3.new(0, 0, 0), 1.5, 0)
+	-- 目立たせる：ダイヤがぴょんと跳ねる
 	task.spawn(function()
 		while grpBtn.Parent do
 			grpBtn.Visible = profile ~= nil and not profile.grp
+			if grpBtn.Visible then
+				UI.tween(ic, 0.15, { Position = UDim2.new(0.5, 0, 0, -4) })
+				task.wait(0.16)
+				UI.tween(ic, 0.25, { Position = UDim2.new(0.5, 0, 0, 4) })
+			end
+			task.wait(2.2)
+		end
+	end)
+	-- 最初のバトルから街にもどったら、1回だけおすすめの窓（受け取っていない人だけ）
+	task.spawn(function()
+		local saw = false
+		while not RV.grpShown do
 			task.wait(1)
+			if scene == "battle" then
+				saw = true
+			elseif saw and scene == "town" and profile and not profile.grp and Panels.current == nil and not Tutorial.active then
+				task.wait(2.5)
+				if scene == "town" and Panels.current == nil and profile and not profile.grp and not RV.grpShown then
+					RV.grpShown = true
+					Panels.grpOffer()
+					break
+				end
+			end
 		end
 	end)
 end
@@ -2599,6 +2641,9 @@ Panels.init({
 	toast = toast,
 	confirm = confirm,
 	overlay = overlay,
+	grpJoin = function(): boolean
+		return RV.grpJoin and RV.grpJoin() or false
+	end,
 	open = openModal,
 	close = closeModal,
 	now = now,
@@ -2941,6 +2986,12 @@ R.Profile.OnClientEvent:Connect(function(d, serverTime, cs)
 			end
 			local pd = profile
 			if not pd or scene ~= "town" or modal or Panels.current then
+				return
+			end
+			-- 公式コミュニティの特典をまだ受け取っていなければ、入ったときはそれを先に（無料なので、パックのおすすめより先）
+			if not pd.grp and SC.GROUP and not RV.grpShown then
+				RV.grpShown = true
+				Panels.grpOffer()
 				return
 			end
 			if SC.has(pd, "vip") then
@@ -3696,6 +3747,11 @@ R.Notice.OnClientEvent:Connect(function(kind, a, b, c)
 		task.delay(2.5, function()
 			toast(tostring(a) .. " さんが噴水ルーレットで限定モンスター「" .. (Monsters[Fountain.mon] or { n = "?" }).n .. "」" .. (if b then "（色違い）" else "") .. "をゲット！", "Icon/fountain")
 		end)
+		return
+	end
+	if kind == "grpGot" then
+		-- だれかが公式コミュニティの特典を受け取った（にぎわい）
+		toast(tostring(a) .. " さんが公式コミュニティに参加して特典をゲット！", "Icon/gem")
 		return
 	end
 	if kind == "pass" or kind == "pack" then

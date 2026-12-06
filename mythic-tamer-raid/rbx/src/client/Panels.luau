@@ -4840,6 +4840,49 @@ function P.offer(key: string)
 	end)
 end
 
+-- 公式コミュニティの参加特典（ショップの下のボタン・最初のバトルのあとに1回）
+function P.grpOffer()
+	local G = Shop.GROUP
+	local d = ctx.prof()
+	if not G or (d and d.grp) then
+		return
+	end
+	open("grp", "公式コミュニティ 参加特典", 560, 300, function(body)
+		UI.text({ Text = "コミュニティに参加するだけで、今すぐもらえる！", TextSize = 17, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromOffset(0, 6), Parent = body })
+		local items = { { "Icon/gem", "ダイヤ ×" .. G.gems }, { "Icon/ticket_any", "共通チケット ×" .. G.any }, { "Misc/egg_rainbow", "虹のたまご ×1" } }
+		for i, it in items do
+			local c = UI.frame({ BackgroundColor3 = UI.C.det, Size = UDim2.fromOffset(150, 130), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, (i - 2) * 164, 0, 40), Parent = body })
+			UI.corner(c, 10)
+			UI.stroke(c, UI.C.gold, 2, 0.2)
+			local im = Sprite.new(it[1])
+			im.Size = UDim2.fromOffset(70, 70)
+			im.AnchorPoint = Vector2.new(0.5, 0)
+			im.Position = UDim2.new(0.5, 0, 0, 12)
+			im.Parent = c
+			UI.text({ Text = it[2], TextSize = 15, Size = UDim2.new(1, 0, 0, 22), Position = UDim2.new(0, 0, 1, -32), Parent = c })
+			task.delay(0.12 * i, function()
+				if c.Parent then
+					UI.pop(c)
+				end
+			end)
+		end
+		UI.text({ Text = "アップデートやイベントのお知らせも届きます（1人1回）", TextSize = 12, TextColor3 = UI.C.lav, Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 178), Parent = body })
+		local br = bottomRow(body, 44)
+		local bl = br:FindFirstChildOfClass("UIListLayout")
+		if bl then
+			bl.HorizontalAlignment = Enum.HorizontalAlignment.Center
+		end
+		UI.btn(br, { text = "あとで", kind = "sub", size = UDim2.fromOffset(130, 42) }, function()
+			ctx.close()
+		end)
+		UI.btn(br, { text = "参加して受け取る", kind = "gold", ts = 17, size = UDim2.fromOffset(240, 42) }, function()
+			if ctx.grpJoin() then
+				ctx.close()
+			end
+		end)
+	end)
+end
+
 -- ガチャのモンスターを押したとき：スキル・技・奥義を窓の上に重ねて出す（シークレットは当てるまで秘密）
 local GWZT = { multi = "近くの敵%d体", volley = "%d連射", single = "単体に大ダメージ", aoe = "着弾地点の周り", line = "直線上を貫く", field = "まわりの敵まとめて", all = "画面中の敵ぜんぶ" }
 gachaInfo = function(body: Frame, id: string, hid: boolean)
