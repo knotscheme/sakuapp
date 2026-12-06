@@ -789,8 +789,10 @@ end
 -- オート（prof.auto）：on のあいだ、えらんだことをサーバーが代わりにする
 -- mv＝敵に近づいて戦う、cd＝バフのカードをえらぶ、sp＝魔導書、hl＝回復のエサ（HP40%以下）、bt＝攻撃のエサ
 local CARD_PRI = { atk = 1, crit = 2, spd = 3, hp = 4, dr = 5, gauge = 6, heal = 7 }
+-- オートの立ち位置：みんなが同じ場所に重ならないように、人ごとに少しずらす（x＝敵からはなれる向き、y＝上下）
+local AUTO_OFF = { { 0, 0 }, { 50, -70 }, { 50, 70 }, { 110, 0 }, { 150, -90 }, { 150, 90 } }
 function Battle:autoStep(dt: number)
-	for _, a in self.order do
+	for slot, a in self.order do
 		local A = a.prof.auto
 		if type(A) ~= "table" or not A.on or a.hp <= 0 then
 			continue
@@ -849,9 +851,11 @@ function Battle:autoStep(dt: number)
 			local e = self:nearest(a.x, a.y, 3000)
 			if e then
 				local side = if a.x < e.x then -1 else 1
-				self:move(plr, e.x + side * 130, e.y - 20, true)
+				local o = AUTO_OFF[(slot - 1) % #AUTO_OFF + 1]
+				self:move(plr, e.x + side * (130 + o[1]), e.y - 20 + o[2], true)
 			elseif self.story and not self.pick then
-				self:move(plr, (self.bx0 + self.bx1) / 2 - 120, (Story.Y0 + Story.Y1) / 2 - 20, true)
+				local o = AUTO_OFF[(slot - 1) % #AUTO_OFF + 1]
+				self:move(plr, (self.bx0 + self.bx1) / 2 - 120 - o[1], (Story.Y0 + Story.Y1) / 2 - 20 + o[2], true)
 			end
 		end
 	end
