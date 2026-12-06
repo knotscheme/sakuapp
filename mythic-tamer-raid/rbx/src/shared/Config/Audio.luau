@@ -7,8 +7,8 @@
 local SEASON = "xmas"
 
 return {
-	bgmVolume = 0.35,
-	sfxVolume = 0.6,
+	bgmVolume = 0.15,
+	sfxVolume = 0.8,
 	bgm = {
 		-- 街：季節で切りかえ（tools/season.py が上の SEASON を書きかえる）
 		town = if SEASON == "xmas" then { 110576190791124, 9047876673, 9045862826, 5798034500 } -- クリスマス：「Jingle Bells (Epic Reimagining)」
