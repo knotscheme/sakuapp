@@ -191,6 +191,27 @@ Rooms.onStart = function(r)
 	local b = Battle.new(members, { d = r.d, diff = r.diff, room = r, w = w, raid = r.raid, rdiff = r.rdiff, hp0 = hp0, story = r.story })
 	b.room = r
 end
+Battle.onKill = function(p: Player)
+	if mode[p] == "battle" then
+		toTown(p)
+	end
+end
+Rooms.inBattle = function(p: Player): boolean
+	return Battle.of[p] ~= nil
+end
+-- 出撃の途中でエラー：作りかけのバトルからぬけて、街にもどす
+Rooms.onFail = function(r)
+	for _, p in r.members do
+		local b = Battle.of[p]
+		if b then
+			pcall(b.leave, b, p)
+			Battle.of[p] = nil
+		end
+		if mode[p] == "battle" then
+			toTown(p)
+		end
+	end
+end
 Battle.onEnd = function(b)
 	if b.room then
 		Rooms.battleEnded(b.room)

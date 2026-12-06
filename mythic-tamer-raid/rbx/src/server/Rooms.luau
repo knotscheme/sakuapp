@@ -14,6 +14,37 @@ Rooms.onChange = function() end -- 一覧が変わった
 Rooms.canRaid = function(_plr: Player, _diff: string?): string? -- レイドに入れないときは理由（init.server が決める）
 	return nil
 end
+Rooms.inBattle = function(_plr: Player): boolean -- その人がいまバトルにいるか（init.server が決める）
+	return false
+end
+-- 出撃する。失敗したら（エラー）待ちにもどして理由を返す
+local function startRoom(r): string?
+	local ok, er = pcall(Rooms.onStart, r)
+	if ok then
+		return nil
+	end
+	warn("[Rooms] start failed:", er)
+	r.state = "wait"
+	r.ready = {}
+	Rooms.onFail(r)
+	Rooms.onChange()
+	return "出撃できませんでした（" .. string.sub(tostring(er), -80) .. "）"
+end
+Rooms.onFail = function(_room) end -- 出撃に失敗したとき（init.server が後かたづけ）
+-- 「バトル中」なのに、もうだれもバトルにいないルームは待ちにもどす（終わりの知らせがこなかったときの保険）
+local function heal(r)
+	if r.state ~= "battle" then
+		return
+	end
+	for _, p in r.members do
+		if Rooms.inBattle(p) then
+			return
+		end
+	end
+	r.state = "wait"
+	r.ready = {}
+end
+Rooms.heal = heal
 Rooms.canStory = function(_plr: Player, _ch: number, _st: number): string? -- ストーリーのステージに入れないときは理由
 	return nil
 end
@@ -70,7 +101,9 @@ function Rooms.tryAutoNext(r)
 	r.d = Story.dun(ch, st)
 	r.ready = {}
 	r.state = "battle"
-	Rooms.onStart(r)
+	if startRoom(r) then
+		return
+	end
 	Rooms.onChange()
 end
 
@@ -239,6 +272,9 @@ end
 
 function OPS.ready(plr, on)
 	local r = Rooms.of[plr]
+	if r then
+		heal(r)
+	end
 	if not r or r.state ~= "wait" then
 		return { err = "ルームにいません" }
 	end
@@ -255,6 +291,9 @@ end
 
 function OPS.start(plr)
 	local r = Rooms.of[plr]
+	if r then
+		heal(r)
+	end
 	if not r or r.state ~= "wait" then
 		return { err = "ルームにいません" }
 	end
@@ -267,7 +306,10 @@ function OPS.start(plr)
 		end
 	end
 	r.state = "battle"
-	Rooms.onStart(r)
+	local er = startRoom(r)
+	if er then
+		return { err = er }
+	end
 	Rooms.onChange()
 	return { ok = true }
 end
@@ -295,6 +337,7 @@ end
 function Rooms.view(plr: Player, avOf)
 	local list = {}
 	for _, r in Rooms.rooms do
+		heal(r)
 		table.insert(list, { id = r.id, host = r.host.DisplayName, d = r.d, diff = r.diff, stage = r.stage, n = #r.members, max = r.max, st = r.state, raid = r.raid, rdiff = r.rdiff, sk = r.sk })
 	end
 	table.sort(list, function(a, b)

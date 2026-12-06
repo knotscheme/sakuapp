@@ -2004,9 +2004,38 @@ function Battle:snapshot()
 	}
 end
 
+-- エラーで進まなくなったバトル：報酬を渡して全員をぬけさせる（ルームは待ちにもどる）
+function Battle.kill(b)
+	for _, a in table.clone(b.order) do
+		pcall(b.payout, b, a.plr, true)
+		pcall(b.leave, b, a.plr)
+		Battle.of[a.plr] = nil
+		Battle.onKill(a.plr)
+	end
+	local i = table.find(list, b)
+	if i then
+		table.remove(list, i)
+		Battle.onEnd(b)
+	end
+end
+Battle.onKill = function(_plr: Player) end -- 街にもどす（init.server が決める）
+
 function Battle.step(dt: number)
 	for _, b in table.clone(list) do
-		b:stepOne(dt)
+		-- 1つのバトルでエラーが出ても、ほかのバトルは止めない。続けてエラーなら、そのバトルは終わらせる
+		local ok, er = pcall(b.stepOne, b, dt)
+		if not ok then
+			b.errN = (b.errN or 0) + 1
+			if b.errN == 1 or b.errN % 60 == 0 then
+				warn("[Battle] step error:", er)
+			end
+			if b.errN >= 90 then
+				Battle.kill(b)
+				continue
+			end
+		else
+			b.errN = 0
+		end
 		b.acc += dt
 		if b.acc >= 0.1 then
 			b.acc = 0
