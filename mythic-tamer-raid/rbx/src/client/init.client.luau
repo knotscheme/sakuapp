@@ -3637,9 +3637,12 @@ R.Notice.OnClientEvent:Connect(function(kind, a, b, c)
 	end
 end)
 
+-- 次のバトルが始まったら、前のリザルト（ファンファーレの途中など）は出さない
+local battleGen = 0
 R.Result.OnClientEvent:Connect(function(res)
 	Audio.sfx("fanfare")
 	myVote = false
+	local gen = battleGen
 	if res.raid then
 		local nm = RV.R.B[res.raid] and RV.R.B[res.raid].n or ""
 		if res.clear then
@@ -3653,6 +3656,9 @@ R.Result.OnClientEvent:Connect(function(res)
 		flashScreen(UI.C.gold, 0.4, 0.6)
 	end
 	task.delay(if res.raid then 1.2 else 0.8, function()
+		if gen ~= battleGen then
+			return
+		end
 		if res.raid and res.clear then
 			-- レイドクリア：先に宝箱を開ける演出
 			Panels.raidChest(res, function()
@@ -3661,6 +3667,9 @@ R.Result.OnClientEvent:Connect(function(res)
 		elseif res.story then
 			-- ストーリー：ボスのあとの会話 → リザルト → 実績の達成
 			local function after()
+				if gen ~= battleGen then
+					return
+				end
 				Panels.result(res)
 				for i, n in res.ach or {} do
 					task.delay(1 + i * 2.4, function()
@@ -3673,6 +3682,9 @@ R.Result.OnClientEvent:Connect(function(res)
 			local A = profile and profile.auto
 			local autoGo = type(A) == "table" and A.on and A.af ~= "stop"
 			Panels.fanfare(res, function()
+				if gen ~= battleGen then
+					return
+				end
 				if res.clear and sd and sd.after and not autoGo then
 					Panels.talk(sd.after, after, { ch = tonumber(ch) or 1, st = tonumber(si) or 1, after = true })
 				else
@@ -3681,6 +3693,9 @@ R.Result.OnClientEvent:Connect(function(res)
 			end)
 		else
 			Panels.fanfare(res, function()
+				if gen ~= battleGen then
+					return
+				end
 				Panels.result(res)
 			end)
 		end
@@ -3704,6 +3719,14 @@ local function setScene(sc: string, did: string?)
 	switching = true
 	if Panels.current ~= "room" or sc == "battle" then
 		closeModal()
+	end
+	if sc == "battle" then
+		-- 前のバトルのファンファーレ・リザルトが残らないように（チームのオートで次へ進んだときなど）
+		battleGen += 1
+		if confirmBox then
+			confirmBox:Destroy()
+			confirmBox = nil
+		end
 	end
 	clearActors()
 	townHud.Visible = sc == "town"
