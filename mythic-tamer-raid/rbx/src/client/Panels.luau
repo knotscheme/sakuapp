@@ -3791,28 +3791,40 @@ function P.fanfare(res, onDone: () -> ())
 		return a.v > b.v
 	end)
 	local top = math.max(1, (list[1] and list[1].v) or 1)
-	local rowH = if #list > 4 then 20 else 26
+	local rowH = if #list > 4 then 24 else 32
 	for i, d in list do
 		if i > 6 then
 			break
 		end
 		local ry = y + (i - 1) * rowH
-		local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(440, rowH - 4), Position = UDim2.fromOffset(80, ry), ZIndex = 3, Parent = stage })
-		if i == 1 then
-			local cr = Sprite.new("Icon/crown")
-			cr.Size = UDim2.fromOffset(rowH - 4, rowH - 4)
-			cr.Position = UDim2.fromOffset(-2, 0)
-			cr.ZIndex = 4
-			cr.Parent = row
+		-- 街のランキングと同じ形：順位（1〜3位はメダル）・Roblox の顔・名前
+		local h = rowH - 4
+		local row = UI.frame({ BackgroundColor3 = Color3.fromRGB(24, 18, 46), BackgroundTransparency = 0.25, Size = UDim2.fromOffset(470, h), Position = UDim2.fromOffset(65, ry), ZIndex = 3, Parent = stage })
+		UI.corner(row, 6)
+		if i <= 3 then
+			local md = Sprite.new("Icon/medal_" .. i)
+			md.AnchorPoint = Vector2.new(0.5, 0.5)
+			md.Size = UDim2.fromOffset(h, h)
+			md.Position = UDim2.fromOffset(16, h / 2)
+			md.ZIndex = 4
+			md.Parent = row
 		else
-			UI.text({ Text = tostring(i), TextSize = 13, Size = UDim2.fromOffset(rowH - 4, rowH - 4), ZIndex = 4, Parent = row })
+			UI.text({ Text = tostring(i), TextSize = 13, Size = UDim2.fromOffset(32, h), ZIndex = 4, Parent = row })
 		end
-		UI.text({ Text = d.n, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.fromOffset(110, rowH - 4), Position = UDim2.fromOffset(26, 0), ZIndex = 4, Parent = row })
-		local well = UI.frame({ BackgroundColor3 = Color3.fromRGB(20, 16, 40), BackgroundTransparency = 0.2, Size = UDim2.fromOffset(220, 10), Position = UDim2.fromOffset(140, (rowH - 14) / 2), ZIndex = 4, Parent = row })
+		local hs = Instance.new("ImageLabel")
+		hs.BackgroundColor3 = Color3.fromRGB(30, 36, 64)
+		hs.Size = UDim2.fromOffset(h - 4, h - 4)
+		hs.Position = UDim2.fromOffset(34, 2)
+		hs.Image = if d.u then "rbxthumb://type=AvatarHeadShot&id=" .. tostring(d.u) .. "&w=48&h=48" else ""
+		hs.ZIndex = 4
+		hs.Parent = row
+		UI.corner(hs, 100)
+		UI.text({ Text = d.n, TextSize = 13, TextColor3 = if i == 1 then UI.C.gold else UI.C.text, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.fromOffset(110, h), Position = UDim2.fromOffset(38 + h, 0), ZIndex = 4, Parent = row })
+		local well = UI.frame({ BackgroundColor3 = Color3.fromRGB(20, 16, 40), BackgroundTransparency = 0.2, Size = UDim2.fromOffset(190, 10), Position = UDim2.fromOffset(186, (h - 10) / 2), ZIndex = 4, Parent = row })
 		UI.corner(well, 5)
 		local fill = UI.frame({ BackgroundColor3 = if type(d.c) == "string" then hex(d.c) else UI.C.gold, Size = UDim2.fromScale(0, 1), ZIndex = 5, Parent = well })
 		UI.corner(fill, 5)
-		UI.text({ Text = fmt(d.v), TextSize = 12, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(74, rowH - 4), Position = UDim2.fromOffset(366, 0), ZIndex = 4, Parent = row })
+		UI.text({ Text = fmt(d.v), TextSize = 13, TextColor3 = if i == 1 then UI.C.gold else UI.C.text, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(80, h), Position = UDim2.fromOffset(380, 0), ZIndex = 4, Parent = row })
 		task.delay(t0 + 0.1 * i, function()
 			if fill.Parent then
 				UI.tween(fill, 0.5, { Size = UDim2.fromScale(d.v / top, 1) })

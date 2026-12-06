@@ -906,7 +906,7 @@ function Battle:payout(plr: Player, quit: boolean?)
 	end
 	local dmg = {}
 	for _, x in self.order do
-		table.insert(dmg, { n = x.name, v = math.floor(x.dmg), c = (G.CL[x.cls] or G.CL.BeastTamer).c })
+		table.insert(dmg, { n = x.name, v = math.floor(x.dmg), c = (G.CL[x.cls] or G.CL.BeastTamer).c, u = x.plr.UserId })
 	end
 	local C = G.CL[a.cls] or G.CL.BeastTamer
 	Battle.onFinish(plr, {
@@ -942,7 +942,7 @@ function Battle:finish()
 	self.over = true
 	local dmg = {}
 	for _, a in self.order do
-		table.insert(dmg, { n = a.name, v = math.floor(a.dmg), c = (G.CL[a.cls] or G.CL.BeastTamer).c })
+		table.insert(dmg, { n = a.name, v = math.floor(a.dmg), c = (G.CL[a.cls] or G.CL.BeastTamer).c, u = a.plr.UserId })
 	end
 	for _, a in self.order do
 		if a.paid then
@@ -1850,7 +1850,7 @@ end
 function Battle:storyRes(a, clear: boolean, stars: number, quit: boolean?)
 	local dmg = {}
 	for _, x in self.order do
-		table.insert(dmg, { n = x.name, v = math.floor(x.dmg), c = (G.CL[x.cls] or G.CL.BeastTamer).c })
+		table.insert(dmg, { n = x.name, v = math.floor(x.dmg), c = (G.CL[x.cls] or G.CL.BeastTamer).c, u = x.plr.UserId })
 	end
 	local C = G.CL[a.cls] or G.CL.BeastTamer
 	local L = self.sst.L
