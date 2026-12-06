@@ -1167,7 +1167,7 @@ RunService.Heartbeat:Connect(function(dt)
 					pet, ps = m.id, m.shiny
 				end
 			end
-			table.insert(list, { u = plr.UserId, n = plr.DisplayName, x = math.floor(p.X), y = math.floor(p.Y), av = Battle.avKey(d.av, d.weapon), pet = pet, ps = ps, c = d.cls, bw = Battle.bestWave(d), ti = Story.title(d.title), vip = if type(d.pass) == "table" and d.pass.vip then true else nil })
+			table.insert(list, { u = plr.UserId, n = plr.DisplayName, x = math.floor(p.X), y = math.floor(p.Y), av = Battle.avKey(d.av, d.weapon), pet = pet, ps = ps, c = d.cls, bw = Battle.bestWave(d), ti = Story.title(d.title), vip = if type(d.pass) == "table" and d.pass.vip then true else nil, adm = if plr:GetAttribute("adm") then true else nil })
 		end
 	end
 	for plr, m in mode do
@@ -1224,6 +1224,7 @@ local function loadAdmins()
 	admins = if type(v) == "table" then v else {}
 	for _, q in Players:GetPlayers() do
 		local now = isAdmin(q)
+		q:SetAttribute("adm", now or nil) -- 名前の横の管理者の札
 		if now and not before[q] then
 			R.Admin:FireClient(q, "ok", isOwner(q))
 		elseif before[q] and not now then
@@ -1231,6 +1232,10 @@ local function loadAdmins()
 		end
 	end
 end
+-- 入ってきた人が管理者なら、名前の横に管理者の札（町の一覧の adm）
+Players.PlayerAdded:Connect(function(q)
+	q:SetAttribute("adm", isAdmin(q) or nil)
+end)
 task.spawn(function()
 	while true do
 		loadAdmins()

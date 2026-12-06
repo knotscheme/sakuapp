@@ -859,8 +859,8 @@ local function setTag(a)
 		UI.text({ Text = "《" .. o.ti .. "》", TextSize = 8, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 10), LayoutOrder = 0, ZIndex = 5, Parent = box })
 	end
 	local hasIc = o.c ~= nil and Sprite.content("Class/icon_" .. o.c) ~= nil
-	if hasIc or (o.bw or 0) > 0 or o.vip then
-		local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(0, if o.vip then 18 else 14), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 1, ZIndex = 5, Parent = box })
+	if hasIc or (o.bw or 0) > 0 or o.vip or o.adm then
+		local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(0, if o.vip or o.adm then 18 else 14), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 1, ZIndex = 5, Parent = box })
 		UI.hlist(row, 2, true)
 		if hasIc then
 			local ic = Sprite.new("Class/icon_" .. o.c)
@@ -868,6 +868,14 @@ local function setTag(a)
 			ic.ZIndex = 5
 			ic.LayoutOrder = 1
 			ic.Parent = row
+		end
+		if o.adm and Sprite.content("Icon/admin_badge") then
+			-- 管理者：VIP と同じ形の札（tools/admin_cut.py）
+			local ad = Sprite.new("Icon/admin_badge")
+			ad.Size = UDim2.fromOffset(52, 18)
+			ad.LayoutOrder = -1
+			ad.ZIndex = 5
+			ad.Parent = row
 		end
 		if o.vip then
 			-- VIP のパス：金の札（tools/vip_cut.py）
@@ -4437,8 +4445,8 @@ end
 
 local function syncActor(key: string, kind: string, x: number, y: number, opts)
 	local a = actors[key]
-	if a and kind == "player" and (a.opts.c ~= opts.c or a.opts.bw ~= opts.bw or a.opts.name ~= opts.name or a.opts.ti ~= opts.ti or a.opts.au ~= opts.au or a.opts.vip ~= opts.vip) then
-		a.opts.c, a.opts.bw, a.opts.name, a.opts.ti, a.opts.au, a.opts.vip = opts.c, opts.bw, opts.name, opts.ti, opts.au, opts.vip
+	if a and kind == "player" and (a.opts.c ~= opts.c or a.opts.bw ~= opts.bw or a.opts.name ~= opts.name or a.opts.ti ~= opts.ti or a.opts.au ~= opts.au or a.opts.vip ~= opts.vip or a.opts.adm ~= opts.adm) then
+		a.opts.c, a.opts.bw, a.opts.name, a.opts.ti, a.opts.au, a.opts.vip, a.opts.adm = opts.c, opts.bw, opts.name, opts.ti, opts.au, opts.vip, opts.adm
 		setTag(a)
 	end
 	if a and kind == "player" and a.opts.av ~= opts.av then
@@ -4532,7 +4540,7 @@ R.State.OnClientEvent:Connect(function(st)
 	if st.scene == "town" then
 		ensureTown()
 		for _, p in st.pl do
-			syncActor("p" .. p.u, "player", p.x, p.y, { name = p.n, av = p.av, c = p.c, bw = p.bw, ti = p.ti, vip = p.vip })
+			syncActor("p" .. p.u, "player", p.x, p.y, { name = p.n, av = p.av, c = p.c, bw = p.bw, ti = p.ti, vip = p.vip, adm = p.adm })
 			if p.pet then
 				local key = "pet" .. p.u
 				local pa = actors[key]
