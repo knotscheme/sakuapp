@@ -285,7 +285,7 @@ local function buildGround(sc: string, did: string?)
 				Panels.story()
 			end })
 		end
-		-- 門の左：案内役の妖精ルミナ（話すと、次のステージを教えてストーリーを開く）。右：★の進み具合の立て札
+		-- 門の左：案内役の妖精ルミナ（話すと、次のステージを教えてストーリーを開く）
 		do
 			local LX, LY = 455, 1030
 			local holder = UI.frame({ Name = "Lumina", BackgroundTransparency = 1, ZIndex = 2000 + LY, Parent = actorsLayer })
@@ -362,16 +362,7 @@ local function buildGround(sc: string, did: string?)
 					end
 				end)
 			end })
-			-- 立て札：全部の章の ★ の合計
-			local got, max = 0, 0
-			local st = stOf()
-			for ch, C in Story.CH do
-				for i = 1, #C.st do
-					got += st[Story.key(ch, i)] or 0
-					max += 3
-				end
-			end
-			sign(772, 958, "★" .. got .. "/" .. max) -- 門の右・下の木の列にかからない所
+			-- （★の合計の立て札は、何の数字か伝わらないので置かない。★はストーリー画面で見られる）
 		end
 		-- 顔ハメパネル（門の右の広場）：前で「顔を入れる」と、空いている穴の後ろに立つ（キャラの層で足もとの y で重ねる＝顔だけ見える）。穴の後ろで「撮影」
 		do
