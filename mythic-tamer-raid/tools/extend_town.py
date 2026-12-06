@@ -22,6 +22,7 @@ SETS = {
     'xmas': ('Xmas', 'x_tree', ['x_snowman', 'x_gifts', 'x_snowman']),
     'normal': ('town', 't_tree', ['t_bush', 't_flower', 't_rock']),
 }
+SNOW_X0, SNOW_Y0 = 640 - 420, 770  # 雪合戦の広場の左はし（絵の x。ワールド -420）と上のはし（絵の y）
 NOPASTE = {'x_snowman'}  # 下の広場には置かない飾り
 ROAD_X0, ROAD_X1 = 1255, 1305  # 縦の道（絵の x）
 PLAZA = (1130, 930, 1430, H1)  # 門の広場（絵の x0, y0, x1, y1）。門の手前（下のはし）まで砂利道
@@ -93,13 +94,20 @@ def extend(season):
     for x in range(OX - 20, OX + 1300, 50):  # いちばん下の木の列（門の広場の下はあける）
         if not (PLAZA[0] - 20 < x < PLAZA[2] + 20):
             items.append((x, H1 + 4, tree))
+    def in_snow(x, y):  # 雪合戦の広場（街の左下から訓練場の下の森まで）。木を置かない
+        return SNOW_X0 - 25 < x < OX + 30 and y > SNOW_Y0
     for y in range(H0 + 30, H1, 44):  # 街の左右の木の列（上の木の列のつづき）
-        items.append((OX + 2, y, tree))
+        if not in_snow(OX + 2, y):
+            items.append((OX + 2, y, tree))
         items.append((OX + 1280 - 2, y, tree))
     for y in range(H0 + 20, H1 + 30, 40):  # 訓練場とレイドの門の広場の下は森
         k = (y // 40) % 2 * 25
         for x in list(range(20 + k, OX - 30, 50)) + list(range(OX + 1310 + k, W - 10, 50)):
-            items.append((x + rnd.randint(-6, 6), y + rnd.randint(-4, 4), tree))
+            tx, ty = x + rnd.randint(-6, 6), y + rnd.randint(-4, 4)  # 乱数の順番は前と同じ
+            if not in_snow(tx, ty):
+                items.append((tx, ty, tree))
+    for x in range(SNOW_X0, OX - 20, 50):  # 雪合戦の広場の下のはしの木の列
+        items.append((x, H1 + 4, tree))
     pl = []
     for _ in range(300):  # 街の下の広い所に飾り
         x, y = rnd.uniform(OX + 70, OX + 1210), rnd.uniform(H0 + 50, H1 - 50)

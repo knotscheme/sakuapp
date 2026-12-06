@@ -659,7 +659,7 @@ local function photoAct(plr: Player, op): any
 end
 
 -- 雪合戦（ストーリーの門の左の空き地。クライアントの SNOW と同じ）：中にいる人どうしで雪玉を投げ合う（見た目と当てた数だけ。報酬なし）
-local SNOW = { 50, 760, 480, 1050 }
+local SNOW = { -430, 770, 480, 1050 }
 local snowHits: { [Player]: number } = {}
 local snowT: { [Player]: number } = {}
 Players.PlayerRemoving:Connect(function(plr)

@@ -385,12 +385,13 @@ local function buildGround(sc: string, did: string?)
 		end
 		-- 雪合戦（門の左の空き地）：中にいると「雪玉を投げる」。近くのほかの人をねらう（サーバーの SNOW と同じ広さ）
 		do
-			local SNOW = { 50, 760, 480, 1050 }
-			table.insert(townHits, { p = Vector2.new((SNOW[1] + SNOW[3]) / 2, (SNOW[2] + SNOW[4]) / 2), lbl = "雪玉を投げる", who = "雪合戦", ic = "Misc/snowball", my = -150, far = 250, quiet = true, fn = function()
+			local SNOW = { -430, 770, 480, 1050 }
+			table.insert(townHits, { p = Vector2.new((SNOW[1] + SNOW[3]) / 2, (SNOW[2] + SNOW[4]) / 2), lbl = "雪玉を投げる", who = "雪合戦", ic = "Misc/snowball", my = -150, zone = SNOW, quiet = true, fn = function()
 				RV.snowAct()
 			end })
 			-- 広場の看板
-			sign(268, 776, "雪合戦")
+			sign(-180, 790, "雪合戦")
+			sign(268, 790, "雪合戦")
 		end
 		-- 顔ハメパネル（門の右の広場）：前で「顔を入れる」と、空いている穴の後ろに立つ（キャラの層で足もとの y で重ねる＝顔だけ見える）。穴の後ろで「撮影」
 		do
@@ -1447,7 +1448,9 @@ do
 			local bd = math.huge
 			local mp = Vector2.new(me.x, me.y)
 			for _, h in townHits do
-				local d = (h.p - mp).Magnitude
+				-- zone＝その四角の中ならどこでも（近くのほかの相手が先）
+				local z = h.zone
+				local d = if z then (if mp.X > z[1] and mp.X < z[3] and mp.Y > z[2] and mp.Y < z[4] then 69 else math.huge) else (h.p - mp).Magnitude
 				if d < (h.far or 70) and d < bd then
 					best, bd = h, d
 				end
@@ -1459,7 +1462,7 @@ do
 		if best ~= talkNow then
 			talkNow = best
 			talkBtn:SetAttribute("quiet", best ~= nil and best.quiet == true)
-			mark.Visible = best ~= nil
+			mark.Visible = best ~= nil and not best.zone
 			if best then
 				talkLbl.Text = best.lbl
 				talkWho.Text = best.who or ""
