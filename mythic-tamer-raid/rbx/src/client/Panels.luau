@@ -4555,15 +4555,94 @@ end
 
 -- ダイヤショップ（開発者製品。番号が 0 のパックは準備中）
 local shopTab = "gem"
+-- カードの角にかけるリボン（絵：Icon/rib_red・rib_gold・rib_purple）と、帯の上の文字
+local function shopRibbon(card: Instance, kind: string, text: string)
+	local r = Sprite.new("Icon/rib_" .. kind)
+	r.Size = UDim2.fromOffset(112, 60)
+	r.Position = UDim2.fromOffset(-12, -12)
+	r.ZIndex = 8
+	r.Parent = card
+	local t = UI.text({ Text = text, TextSize = 12, TextColor3 = if kind == "gold" then Color3.fromRGB(80, 30, 10) else Color3.new(1, 1, 1), Size = UDim2.fromOffset(74, 26), Position = UDim2.fromOffset(14, 2), ZIndex = 9, Parent = r })
+	if kind ~= "gold" then
+		local st = Instance.new("UIStroke")
+		st.Color = Color3.fromRGB(40, 8, 20)
+		st.Thickness = 1.5
+		st.Parent = t
+	end
+	return r
+end
+-- 買ったもの：赤いスタンプ（Icon/stamp_done）を少し傾けて押す
+local function shopStamp(card: Instance, x: number, y: number)
+	local st = Sprite.new("Icon/stamp_done")
+	st.Size = UDim2.fromOffset(70, 70)
+	st.AnchorPoint = Vector2.new(0.5, 0.5)
+	st.Position = UDim2.fromOffset(x, y)
+	st.Rotation = -14
+	st.ZIndex = 9
+	st.Parent = card
+	return st
+end
+-- アイコン＋数の札（ダイヤ×1000 など）を横にならべる
+local function shopChips(parent: Instance, list, y: number, w: number)
+	local f = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(w, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.fromOffset(10, y), Parent = parent })
+	local gl = Instance.new("UIGridLayout")
+	gl.CellSize = UDim2.fromOffset(math.floor((w - 6) / 2), 34)
+	gl.CellPadding = UDim2.fromOffset(6, 6)
+	gl.SortOrder = Enum.SortOrder.LayoutOrder
+	gl.Parent = f
+	for i, x in list do
+		local c = UI.frame({ BackgroundColor3 = Color3.fromRGB(12, 8, 30), BackgroundTransparency = 0.25, LayoutOrder = i, Parent = f })
+		UI.corner(c, 8)
+		UI.stroke(c, x[3] or UI.C.edge, 1, 0.4)
+		local ic = Sprite.new(x[1], false, x[4])
+		ic.Size = UDim2.fromOffset(28, 28)
+		ic.Position = UDim2.fromOffset(4, 3)
+		ic.ScaleType = Enum.ScaleType.Fit
+		ic.Parent = c
+		UI.text({ Text = x[2], TextSize = 14, TextColor3 = x[3] or UI.C.text, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -38, 1, 0), Position = UDim2.fromOffset(36, 0), Parent = c })
+	end
+	return f
+end
+local RW = 600 -- 店員の右がわの幅（描くときに決まる）
 function P.gemShop(tab: string?)
 	shopTab = tab or shopTab
-	open("gemShop", "ショップ", 780, 410, function(body0)
+	open("gemShop", "ショップ", 860, 440, function(body0)
 		local d = ctx.prof()
-		UI.tabs(body0, { { "gem", "ダイヤ" }, { "pack", "お得パック" }, { "pass", "ゲームパス" } }, shopTab, function(k)
+		-- 背景：お店の中（GachaBg/shop）。少し暗くしてカードを読みやすく
+		local bg = Sprite.new("GachaBg/shop")
+		bg.Size = UDim2.fromScale(1, 1)
+		bg.ScaleType = Enum.ScaleType.Crop
+		bg.ImageColor3 = Color3.new(0.72, 0.72, 0.72)
+		bg.Parent = body0
+		-- 左：店員と吹き出し
+		local LW = 150
+		local girl = Sprite.new("GachaBg/girl")
+		local _, gw, gh = Sprite.content("GachaBg/girl")
+		local GH = math.min(BH - 70, 300)
+		girl.Size = UDim2.fromOffset(math.floor(GH * (gw or 1) / (gh or 1)), GH)
+		girl.AnchorPoint = Vector2.new(0.5, 1)
+		girl.Position = UDim2.new(0, LW / 2, 1, 0)
+		girl.ZIndex = 2
+		girl.Parent = body0
+		local allBought = true
+		for _, p in Shop.PACKS do
+			if Shop.packOpen(p) and not (d.bought and d.bought[p.key]) then
+				allBought = false
+			end
+		end
+		local say = if shopTab == "pack" then (if allBought then "いつもありがとう！\nまた来てね" else "今だけの限定パック、\n見ていってね！") elseif shopTab == "pass" then "一度買えば\nずっと効くよ！" else "まとめて買うほど\nお得だよ！"
+		local bub = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 250, 236), Size = UDim2.fromOffset(LW - 6, 56), Position = UDim2.fromOffset(2, 0), ZIndex = 3, Parent = body0 })
+		UI.corner(bub, 10)
+		UI.stroke(bub, Color3.fromRGB(60, 34, 14), 2, 0)
+		UI.text({ Text = say, TextSize = 13, TextWrapped = true, TextColor3 = Color3.fromRGB(70, 40, 16), Size = UDim2.new(1, -10, 1, 0), Position = UDim2.fromOffset(5, 0), ZIndex = 4, Parent = bub })
+		-- 右：タブと中身
+		RW = BW - LW - 8
+		local right = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(0, RW, 1, 0), Position = UDim2.fromOffset(LW + 8, 0), ZIndex = 2, Parent = body0 })
+		UI.tabs(right, { { "gem", "ダイヤ" }, { "pack", "お得パック" }, { "pass", "ゲームパス" } }, shopTab, function(k)
 			shopTab = k
 			P.refresh()
 		end)
-		local body = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, -32), Position = UDim2.fromOffset(0, 32), Parent = body0 })
+		local body = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, -40), Position = UDim2.fromOffset(0, 40), Parent = right })
 		if shopTab == "pack" then
 			shopPacks(body, d)
 			return
@@ -4571,17 +4650,20 @@ function P.gemShop(tab: string?)
 			shopPasses(body, d)
 			return
 		end
-		UI.text({ Text = "ダイヤはガチャ・クラスロール・たまごの即孵化・BOXの拡張に使えます", TextSize = 12, TextColor3 = UI.C.lav, Size = UDim2.new(1, 0, 0, 16), Parent = body })
+		UI.text({ Text = "ダイヤはガチャ・クラスロール・たまごの即孵化・BOXの拡張に使えます", TextSize = 12, TextColor3 = UI.C.text, Size = UDim2.new(1, 0, 0, 16), Parent = body })
 		local gap = 10
-		local cw = math.floor((BW - gap * 2) / 3)
+		local cw = math.floor((RW - gap * 2) / 3)
 		for i, p in Shop.GEM_PACKS do
 			local col, row = (i - 1) % 3, (i - 1) // 3
 			local c = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.fromOffset(cw, 126), Position = UDim2.fromOffset(col * (cw + gap), 24 + row * 136), Parent = body })
+			c.BackgroundTransparency = 0.15
 			UI.grad(c, Color3.fromRGB(44, 36, 104), Color3.fromRGB(26, 20, 64))
 			UI.corner(c, 10)
 			UI.stroke(c, if p.best then UI.C.gold else UI.C.edge, if p.best then 3 else 1, if p.best then 0 else 0.4)
 			if p.best then
-				UI.badge(c, "いちばんお得", UI.C.red, true)
+				shopRibbon(c, "red", "いちばんお得")
+			elseif i == 4 then
+				shopRibbon(c, "gold", "人気")
 			end
 			-- パックの絵（tools/xmas_items.py の gp_1〜6）。無ければダイヤを積む
 			local k = if Sprite.content("Icon/gp_" .. i) then 0 else (({ 1, 2, 3, 4, 6, 8 })[i] or 1)
@@ -4610,7 +4692,7 @@ function P.gemShop(tab: string?)
 	end)
 end
 
--- お得パック：横にカードを並べる（中身・値段・1回だけ）
+-- お得パック：大きな絵・中身はアイコンの札・お得度・リボン。買ったものはスタンプ
 shopPacks = function(body: Frame, d)
 	local list = {}
 	for _, p in Shop.PACKS do
@@ -4618,30 +4700,48 @@ shopPacks = function(body: Frame, d)
 			table.insert(list, p)
 		end
 	end
-	local gap = 10
-	local cw = math.floor((BW - gap * (math.max(#list, 2) - 1)) / math.max(#list, 2))
+	local gap = 12
+	local n = math.max(#list, 2)
+	local cw = math.floor((RW - gap * (n - 1)) / n)
+	local EN = { white = "白", silver = "銀", gold = "金", red = "赤", pink = "ピンク", rainbow = "虹" }
 	for i, p in list do
 		local done = p.once and d.bought and (d.bought[p.key] or 0) > 0
-		local c = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(0, cw, 1, -4), Position = UDim2.fromOffset((i - 1) * (cw + gap), 0), Parent = body })
-		UI.grad(c, Color3.fromRGB(70, 40, 110), Color3.fromRGB(30, 20, 66))
-		UI.corner(c, 10)
-		UI.stroke(c, UI.C.gold, 2, 0.1)
-		if p.tag then
-			UI.badge(c, p.tag, UI.C.red, true)
+		local c = UI.frame({ BackgroundColor3 = Color3.fromRGB(40, 20, 70), BackgroundTransparency = 0.12, Size = UDim2.new(0, cw, 1, -4), Position = UDim2.fromOffset((i - 1) * (cw + gap), 2), Parent = body })
+		UI.grad(c, Color3.fromRGB(120, 70, 170), Color3.fromRGB(40, 20, 70))
+		UI.corner(c, 12)
+		UI.stroke(c, UI.C.gold, 2.5, 0)
+		shopRibbon(c, if p.till then "red" else "gold", if p.till then "限定" else "1回だけ")
+		-- 絵
+		local holder = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(104, 104), Position = UDim2.fromOffset(8, 22), Parent = c })
+		artSprite(p.ic, 100)(holder)
+		UI.text({ Text = p.n, TextSize = 17, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, Size = UDim2.new(1, -124, 0, 40), Position = UDim2.fromOffset(116, 26), Parent = c })
+		UI.text({ Text = if p.till then (p.tag or "") else "1人1回だけ", TextSize = 11, TextColor3 = Color3.fromRGB(255, 190, 190), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -124, 0, 14), Position = UDim2.fromOffset(116, 68), Parent = c })
+		local v = Shop.packValue(p)
+		if v >= 1.3 then
+			local vb = UI.text({ Text = string.format("ダイヤ換算 約%.1f倍", v), TextSize = 12, TextColor3 = Color3.fromRGB(60, 30, 4), BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(255, 214, 80), Size = UDim2.fromOffset(0, 20), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.fromOffset(116, 88), Parent = c })
+			UI.corner(vb, 10)
+			UI.pad(vb, 8, 0)
 		end
-		local ic = Sprite.new(p.ic or "Icon/gift")
-		ic.Size = UDim2.fromOffset(54, 54)
-		ic.Position = UDim2.fromOffset(12, 14)
-		ic.Parent = c
 		if p.mon then
-			local holder = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(88, 88), Position = UDim2.new(1, -8, 0, 4), Parent = c })
-			artSprite("Mon/" .. p.mon.id, 84, p.mon.shiny)(holder)
+			local mh = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(70, 70), Position = UDim2.new(1, -4, 0, 4), ZIndex = 3, Parent = c })
+			artSprite("Mon/" .. p.mon.id, 66, p.mon.shiny)(mh)
 		end
-		UI.text({ Text = p.n, TextSize = 18, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -170, 0, 24), Position = UDim2.fromOffset(74, 26), Parent = c })
-		for j, line in Shop.packLines(p) do
-			UI.text({ Text = "・" .. line, TextSize = 13, TextColor3 = if j == 1 and p.mon then Color3.fromRGB(255, 216, 74) else UI.C.text, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -20, 0, 18), Position = UDim2.fromOffset(16, 82 + (j - 1) * 22), Parent = c })
+		-- 中身の札
+		local chips = {}
+		if p.mon then
+			table.insert(chips, { "Mon/" .. p.mon.id, "色違いノエル", Color3.fromRGB(255, 216, 74), p.mon.shiny })
 		end
-		UI.btn(c, { text = if done then "購入済み" elseif p.id ~= 0 then "R$ " .. fmt(p.rb) else "準備中", kind = if done or p.id == 0 then "gray" else "green", dis = done or p.id == 0, ts = 16, size = UDim2.new(1, -24, 0, 38), anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, 0, 1, -10) }, function()
+		if p.gems then
+			table.insert(chips, { "Icon/gem", "×" .. fmt(p.gems), UI.C.gem })
+		end
+		if p.any then
+			table.insert(chips, { "Icon/ticket_any", "×" .. p.any, Color3.fromRGB(150, 190, 255) })
+		end
+		for _, e in p.eggs or {} do
+			table.insert(chips, { "Misc/egg_" .. e[1], (EN[e[1]] or "") .. "たまご×" .. e[2], Hatch.RANK_COL[e[1]] or UI.C.gold })
+		end
+		shopChips(c, chips, 130, cw - 20)
+		UI.btn(c, { text = if done then "購入済み" elseif p.id ~= 0 then "R$ " .. fmt(p.rb) else "準備中", kind = if done or p.id == 0 then "gray" else "green", dis = done or p.id == 0, ts = 18, size = UDim2.new(1, -24, 0, 42), anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, 0, 1, -10) }, function()
 			if p.id ~= 0 and not done then
 				if p.pass then
 					MarketplaceService:PromptGamePassPurchase(game:GetService("Players").LocalPlayer, p.id)
@@ -4650,36 +4750,44 @@ shopPacks = function(body: Frame, d)
 				end
 			end
 		end)
+		if done then
+			shopStamp(c, cw - 50, 120)
+		end
 	end
 end
 
--- ゲームパス：買うとずっと効く。持っていれば「所持」
+-- ゲームパス：買うとずっと効く。持っていれば「効果中」とスタンプ
 shopPasses = function(body: Frame, d)
 	local n = #Shop.PASSES
 	local gap = 10
-	local cw = math.floor((BW - gap * (n - 1)) / n)
+	local cw = math.floor((RW - gap * (n - 1)) / n)
+	local RIB = { vip = { "red", "人気No.1" }, hatch = { "gold", "おすすめ" }, luck = { "purple", "お手ごろ" } }
 	for i, p in Shop.PASSES do
 		local has = Shop.has(d, p.key)
 		local col = Color3.fromHex(p.col or "#ffd84a")
-		local c = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(0, cw, 1, -4), Position = UDim2.fromOffset((i - 1) * (cw + gap), 0), Parent = body })
-		UI.grad(c, Color3.fromRGB(44, 36, 104), Color3.fromRGB(26, 20, 64))
-		UI.corner(c, 10)
-		UI.stroke(c, col, if has then 3 else 2, if has then 0 else 0.3)
-		local ic = Sprite.new(p.ic)
-		ic.Size = UDim2.fromOffset(56, 56)
-		ic.AnchorPoint = Vector2.new(0.5, 0)
-		ic.Position = UDim2.new(0.5, 0, 0, 12)
-		ic.Parent = c
-		UI.text({ Text = p.n, TextSize = 17, TextColor3 = col, Size = UDim2.new(1, 0, 0, 22), Position = UDim2.fromOffset(0, 72), Parent = c })
-		UI.text({ Text = "ずっと効く", TextSize = 10, TextColor3 = UI.C.lav, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 94), Parent = c })
-		for j, line in p.d do
-			UI.text({ Text = "・" .. line, TextSize = 12, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, -20, 0, 32), Position = UDim2.fromOffset(12, 114 + (j - 1) * 36), Parent = c })
+		local c = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.12, Size = UDim2.new(0, cw, 1, -4), Position = UDim2.fromOffset((i - 1) * (cw + gap), 2), Parent = body })
+		UI.grad(c, Color3.fromRGB(60, 44, 120), Color3.fromRGB(24, 18, 60))
+		UI.corner(c, 12)
+		UI.stroke(c, col, 2.5, 0)
+		local rb = RIB[p.key]
+		if rb then
+			shopRibbon(c, rb[1], rb[2])
 		end
-		UI.btn(c, { text = if has then "効果中" elseif p.id ~= 0 then "R$ " .. fmt(p.rb) else "準備中", kind = if has or p.id == 0 then "gray" else "green", dis = has or p.id == 0, ts = 16, size = UDim2.new(1, -24, 0, 38), anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, 0, 1, -10) }, function()
+		local holder = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(84, 84), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 14), Parent = c })
+		artSprite(p.ic, 80)(holder)
+		UI.text({ Text = p.n, TextSize = 17, TextColor3 = col, Size = UDim2.new(1, 0, 0, 22), Position = UDim2.fromOffset(0, 100), Parent = c })
+		UI.text({ Text = "ずっと効く", TextSize = 10, TextColor3 = UI.C.lav, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 122), Parent = c })
+		for j, line in p.d do
+			UI.text({ Text = "・" .. line, TextSize = 12, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, -16, 0, 32), Position = UDim2.fromOffset(10, 140 + (j - 1) * 32), Parent = c })
+		end
+		UI.btn(c, { text = if has then "効果中" elseif p.id ~= 0 then "R$ " .. fmt(p.rb) else "準備中", kind = if has then "sub" elseif p.id == 0 then "gray" else "green", dis = has or p.id == 0, ts = 17, size = UDim2.new(1, -20, 0, 40), anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, 0, 1, -8) }, function()
 			if p.id ~= 0 and not has then
 				MarketplaceService:PromptGamePassPurchase(game:GetService("Players").LocalPlayer, p.id)
 			end
 		end)
+		if has then
+			shopStamp(c, cw - 40, 50)
+		end
 	end
 end
 

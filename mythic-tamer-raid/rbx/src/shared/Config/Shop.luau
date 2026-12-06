@@ -177,6 +177,21 @@ function Shop.packLines(p): { string }
 	end
 	return t
 end
+-- お得度：中身（ダイヤ＋チケット1枚＝ダイヤ200）を、いちばんお得なダイヤパックの値段で買った場合と比べて何倍か（たまご・限定モンスターは数えない）
+function Shop.packValue(p): number
+	local rate = 0
+	for _, g in Shop.GEM_PACKS do
+		rate = math.max(rate, (g.gems + g.bonus) / g.rb)
+	end
+	local v = (p.gems or 0) + (p.any or 0) * 200
+	for _, n in p.tix or {} do
+		v += n * 200
+	end
+	if rate <= 0 or (p.rb or 0) <= 0 then
+		return 0
+	end
+	return math.floor(v / (p.rb * rate) * 10) / 10
+end
 -- いま売っているか（期限）。日本時間の日付で比べる
 function Shop.packOpen(p): boolean
 	if not p.till then
