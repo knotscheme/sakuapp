@@ -136,7 +136,10 @@ function UI.button(props, onClick): TextButton
 	if onClick then
 		b.Activated:Connect(function()
 			UI.pop(b)
-			UI.click()
+			-- quiet＝ボタンの「ピコン」を鳴らさない（押したあとに自分の音が鳴るもの：雪合戦など）
+			if not b:GetAttribute("quiet") then
+				UI.click()
+			end
 			onClick()
 		end)
 	end
@@ -425,7 +428,9 @@ function UI.btn(parent: Instance, o, onClick): TextButton
 	if onClick and not o.dis then
 		b.Activated:Connect(function()
 			UI.pop(b)
-			UI.click()
+			if not b:GetAttribute("quiet") then
+				UI.click()
+			end
 			onClick()
 		end)
 	end

@@ -386,7 +386,7 @@ local function buildGround(sc: string, did: string?)
 		-- 雪合戦（門の左の空き地）：中にいると「雪玉を投げる」。近くのほかの人をねらう（サーバーの SNOW と同じ広さ）
 		do
 			local SNOW = { 50, 760, 480, 1050 }
-			table.insert(townHits, { p = Vector2.new((SNOW[1] + SNOW[3]) / 2, (SNOW[2] + SNOW[4]) / 2), lbl = "雪玉を投げる", who = "雪合戦", ic = "Misc/snowball", my = -150, far = 250, fn = function()
+			table.insert(townHits, { p = Vector2.new((SNOW[1] + SNOW[3]) / 2, (SNOW[2] + SNOW[4]) / 2), lbl = "雪玉を投げる", who = "雪合戦", ic = "Misc/snowball", my = -150, far = 250, quiet = true, fn = function()
 				RV.snowAct()
 			end })
 			-- 広場の看板
@@ -1434,7 +1434,9 @@ do
 	UI.stroke(tail, Color3.fromRGB(6, 8, 15), 2, 0)
 	UserInputService.InputBegan:Connect(function(input, gp)
 		if not gp and input.KeyCode == Enum.KeyCode.E and talkBtn.Visible and talkNow then
-			Audio.sfx("click")
+			if not talkNow.quiet then
+				Audio.sfx("click")
+			end
 			talkNow.fn()
 		end
 	end)
@@ -1456,6 +1458,7 @@ do
 		end
 		if best ~= talkNow then
 			talkNow = best
+			talkBtn:SetAttribute("quiet", best ~= nil and best.quiet == true)
 			mark.Visible = best ~= nil
 			if best then
 				talkLbl.Text = best.lbl
