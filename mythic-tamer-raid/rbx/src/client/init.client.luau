@@ -294,8 +294,8 @@ local function buildGround(sc: string, did: string?)
 					table.insert(RV.extra, f)
 					return f
 				end
-				part(0, 0, 80, 218, 2000 + 1040)
-				part(184, 0, gw - 184, 218, 2000 + 1040)
+				part(0, 0, 80, 218, 2000 + 1014) -- 柱の根もと（絵の y≈210＝ワールド 1014）より手前に立つ人は柱の前に出る
+				part(184, 0, gw - 184, 218, 2000 + 1014)
 				local arch = part(0, 0, gw, 100, 2000 + 975)
 				UI.text({ Text = "ストーリー", TextSize = 10, TextColor3 = Color3.fromRGB(255, 236, 190), Size = UDim2.fromOffset(100, 14), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(GX - x0, 881 - y0), ZIndex = 2, Parent = arch })
 			end
