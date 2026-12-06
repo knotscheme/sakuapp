@@ -173,6 +173,15 @@ function PD.startEggs(d)
 end
 
 -- たまごを足す。いっぱいならコインに
+-- 共通ガチャチケット（どのガチャでも使える。tickets.any）を n 枚足す
+function PD.addTix(d, n: number?)
+	if not n or n <= 0 then
+		return
+	end
+	d.tickets = d.tickets or {}
+	d.tickets.any = (d.tickets.any or 0) + n
+end
+
 function PD.addEgg(d, rank: string, el: string): boolean
 	if #d.eggs >= Eggs.cap(d) then
 		d.coins += 100 * table.find(Eggs.order, rank)
@@ -189,8 +198,9 @@ function PD.idleCoins(d): (number, number)
 	if not d.lastSeen or d.lastSeen == 0 then
 		return 0, 0
 	end
-	local hours = math.min((os.time() - d.lastSeen) / 3600, 1 + d.up.idle)
-	local c = math.floor(660 * (1 + 0.1 * (d.up.idle - 1)) * hours / 10 + 0.5) * 10
+	local vip = type(d.pass) == "table" and d.pass.vip == true -- VIP のパス：2倍・+12時間
+	local hours = math.min((os.time() - d.lastSeen) / 3600, 1 + d.up.idle + (if vip then 12 else 0))
+	local c = math.floor(660 * (1 + 0.1 * (d.up.idle - 1)) * (if vip then 2 else 1) * hours / 10 + 0.5) * 10
 	return c, hours
 end
 

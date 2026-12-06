@@ -53,7 +53,7 @@ S.CH = {
 				L = 1,
 				time = 90,
 				scr = { { n = 5 }, { n = 7 }, { n = 9 } },
-				rw = { gem = 50, coin = 2000 },
+				rw = { gem = 20, coin = 2000 },
 				talk = {
 					{ "lumina", "ルミナ", "……ねえ、起きて。目が覚めた？" },
 					{ "lumina", "ルミナ", "わたしは草原の精霊ルミナ。あなたをずっと待っていたの。" },
@@ -69,7 +69,7 @@ S.CH = {
 				time = 100,
 				scr = { { n = 7 }, { n = 9 }, { n = 11 } },
 				chests = { { -500, 120 }, { 640, -120 }, { 1500, 150 } },
-				rw = { gem = 50, egg = "silver" },
+				rw = { gem = 20, egg = "silver" },
 				talk = {
 					{ "lumina", "ルミナ", "見て、道ばたに宝箱があるよ。旅のテイマーが落としていったのかな。" },
 					{ "lumina", "ルミナ", "近くを通ると開けられるよ。役に立つものが入っているかも！" },
@@ -83,7 +83,7 @@ S.CH = {
 				L = 3.5,
 				time = 130,
 				scr = { { n = 8 }, { n = 9 }, { n = 10 }, { n = 8, el = { "turtle_Grass" } } },
-				rw = { gem = 80, coin = 3000 },
+				rw = { gem = 40, coin = 3000 },
 				talk = {
 					{ "lumina", "ルミナ", "霧がだんだん濃くなってきた……。足もとに気をつけて。" },
 					{ "lumina", "ルミナ", "……奥に大きな影が見える。道をふさいでいるみたい。" },
@@ -98,7 +98,7 @@ S.CH = {
 				time = 140,
 				scr = { { n = 9 }, { n = 10 }, { n = 11, el = { "wolf_Grass" } }, { n = 12 } },
 				chests = { { 900, 140 } },
-				rw = { gem = 80, egg = "silver" },
+				rw = { gem = 40, egg = "silver" },
 				talk = {
 					{ "lumina", "ルミナ", "……聞こえる？ 森の奥から、大きな足音が近づいてくる。" },
 					{ "Mon/wolf_Grass", "リーフウルフ", "ウォォォーン！！" },
@@ -112,7 +112,7 @@ S.CH = {
 				L = 6.5,
 				time = 160,
 				scr = { { n = 10, both = true }, { n = 12, both = true }, { n = 12, both = true }, { n = 12, both = true, el = { "imp_Grass" } } },
-				rw = { gem = 100, coin = 5000 },
+				rw = { gem = 50, coin = 5000 },
 				talk = {
 					{ "lumina", "ルミナ", "まって、うしろからも気配が……！" },
 					{ "lumina", "ルミナ", "囲まれてる！ 右からも左からも来るよ！" },
@@ -127,7 +127,7 @@ S.CH = {
 				time = 170,
 				scr = { { n = 12 }, { n = 12, el = { "golem_Grass" } }, { n = 14, both = true }, { n = 12, el = { "griffin_Grass", "bear_Grass" } } },
 				chests = { { 300, -130 }, { 1900, 150 } },
-				rw = { gem = 100, egg = "gold" },
+				rw = { gem = 50, egg = "gold" },
 				talk = {
 					{ "lumina", "ルミナ", "この先は森の守り主、エルダー・トレントさまの住む場所。" },
 					{ "lumina", "ルミナ", "でも……森を守る番人たちまで、霧にのまれてしまっている。" },
@@ -141,7 +141,7 @@ S.CH = {
 				L = 10,
 				time = 200,
 				scr = { { n = 12 }, { n = 14, both = true, el = { "wolf_Grass" } }, { n = 14, el = { "golem_Grass" } }, { n = 12, boss = true } },
-				rw = { gem = 200, egg = "gold", coin = 10000 },
+				rw = { gem = 100, egg = "gold", coin = 10000 },
 				talk = {
 					{ "lumina", "ルミナ", "ここが森のいちばん奥……。なんて濃い霧……！" },
 					{ "Mon/treant", "エルダー・トレント", "……去れ……人の子よ……森は……霧とともに眠るのだ……" },
@@ -159,9 +159,9 @@ S.CH = {
 		},
 		-- 章の★の合計で受け取る報酬
 		chest = {
-			{ need = 10, rw = { gem = 100 } },
+			{ need = 10, rw = { gem = 50 } },
 			{ need = 15, rw = { egg = "gold", coin = 10000 } },
-			{ need = 21, rw = { gem = 300, egg = "red" } },
+			{ need = 21, rw = { egg = "red", tix = 1 } },
 		},
 	},
 	{
@@ -174,7 +174,7 @@ S.CH = {
 				L = 12,
 				time = 110,
 				scr = { { n = 8 }, { n = 10 }, { n = 12 } },
-				rw = { gem = 80, coin = 6000 },
+				rw = { gem = 40, coin = 6000 },
 				talk = {
 					{ "lumina", "ルミナ", "ここが南の火山……。足もとの岩まで、じんじん熱いね。" },
 					{ "lumina", "ルミナ", "トレントさまが言っていた「霧の主」。この火山のどこかに手がかりがあるはず。" },
@@ -190,7 +190,7 @@ S.CH = {
 				time = 120,
 				scr = { { n = 9 }, { n = 11 }, { n = 12 } },
 				chests = { { -450, 140 }, { 700, -120 }, { 1480, 150 } },
-				rw = { gem = 80, egg = "gold" },
+				rw = { gem = 40, egg = "gold" },
 				talk = {
 					{ "lumina", "ルミナ", "見て、溶岩が川みたいに流れてる……。落ちないように気をつけて。" },
 					{ "Mon/crab_Fire", "フレイムクラブ", "カチカチッ！ ここはオイラたちのナワバリだぞ！" },
@@ -204,7 +204,7 @@ S.CH = {
 				L = 15,
 				time = 150,
 				scr = { { n = 10 }, { n = 11 }, { n = 12 }, { n = 9, el = { "turtle_Fire" } } },
-				rw = { gem = 100, coin = 8000 },
+				rw = { gem = 50, coin = 8000 },
 				talk = {
 					{ "lumina", "ルミナ", "霧が……赤い？ 火山の熱で、霧まで燃えているみたい。" },
 					{ "Mon/turtle_Fire", "フレイムタートル", "ゴゴゴ……この先は……イフリートさまの……炉……" },
@@ -219,7 +219,7 @@ S.CH = {
 				time = 160,
 				scr = { { n = 10 }, { n = 12, both = true }, { n = 12, el = { "wolf_Fire" } }, { n = 13 } },
 				chests = { { 1000, 140 } },
-				rw = { gem = 100, egg = "gold" },
+				rw = { gem = 50, egg = "gold" },
 				talk = {
 					{ "Mon/wolf_Fire", "フレイムウルフ", "ガルルル……！ 人の子が……なぜここに……！" },
 					{ "lumina", "ルミナ", "あの子が群れのリーダーね。目が真っ赤……霧に心を焼かれてる。" },
@@ -232,7 +232,7 @@ S.CH = {
 				L = 18,
 				time = 180,
 				scr = { { n = 11, both = true }, { n = 12, both = true }, { n = 13, both = true }, { n = 12, both = true, el = { "imp_Fire" } } },
-				rw = { gem = 120, coin = 10000 },
+				rw = { gem = 60, coin = 10000 },
 				talk = {
 					{ "Mon/imp_Fire", "フレイムインプ", "ケケケ！ 草原の霧をはらったっていうのは、おまえたちか。" },
 					{ "lumina", "ルミナ", "あなた……草原にいたインプの仲間ね！ 「霧のお方」って誰なの！？" },
@@ -247,7 +247,7 @@ S.CH = {
 				time = 190,
 				scr = { { n = 12 }, { n = 12, el = { "golem_Fire" } }, { n = 14, both = true }, { n = 12, el = { "griffin_Fire", "bear_Fire" } } },
 				chests = { { 300, -130 }, { 2000, 150 } },
-				rw = { gem = 120, egg = "red" },
+				rw = { gem = 60, egg = "red" },
 				talk = {
 					{ "lumina", "ルミナ", "この奥が、イフリートさまのいる炎の炉……。" },
 					{ "Mon/golem_Fire", "フレイムゴーレム", "……シンニュウシャ……ハイジョ……" },
@@ -260,7 +260,7 @@ S.CH = {
 				L = 22,
 				time = 220,
 				scr = { { n = 12 }, { n = 14, both = true, el = { "wolf_Fire" } }, { n = 14, el = { "golem_Fire" } }, { n = 12, boss = true } },
-				rw = { gem = 250, egg = "red", coin = 15000 },
+				rw = { gem = 120, egg = "red", coin = 15000 },
 				talk = {
 					{ "lumina", "ルミナ", "なんて熱さ……！ 炉の炎が、黒い霧といっしょにうずを巻いてる！" },
 					{ "Mon/ifrit", "マグマ・イフリート", "オオオ……燃えろ……すべて燃えてしまえ……！" },
@@ -278,9 +278,9 @@ S.CH = {
 			},
 		},
 		chest = {
-			{ need = 10, rw = { gem = 150 } },
+			{ need = 10, rw = { gem = 80 } },
 			{ need = 15, rw = { egg = "red", coin = 20000 } },
-			{ need = 21, rw = { gem = 400, egg = "pink" } },
+			{ need = 21, rw = { egg = "pink", tix = 1 } },
 		},
 	},
 	{
@@ -293,7 +293,7 @@ S.CH = {
 				L = 24,
 				time = 120,
 				scr = { { n = 9 }, { n = 11 }, { n = 12 } },
-				rw = { gem = 100, coin = 12000 },
+				rw = { gem = 50, coin = 12000 },
 				talk = {
 					{ "lumina", "ルミナ", "ここが海の底の珊瑚神殿……。ふしぎ、水の中なのに息ができる。" },
 					{ "lumina", "ルミナ", "リヴァイアサンさまの祈りが、この神殿を守っているんだって。" },
@@ -308,7 +308,7 @@ S.CH = {
 				time = 130,
 				scr = { { n = 10 }, { n = 12 }, { n = 13 } },
 				chests = { { -480, 130 }, { 650, -120 }, { 1480, 150 } },
-				rw = { gem = 100, egg = "gold" },
+				rw = { gem = 50, egg = "gold" },
 				talk = {
 					{ "lumina", "ルミナ", "珊瑚がこんなに黒ずんで……。霧は海の中にまで入りこんでるのね。" },
 					{ "Mon/crab_Water", "アクアクラブ", "シャキン、シャキン！ ここを通りたきゃ、オレをたおしてみな！" },
@@ -321,7 +321,7 @@ S.CH = {
 				L = 27,
 				time = 160,
 				scr = { { n = 11 }, { n = 12 }, { n = 12, both = true }, { n = 10, el = { "snake_Water" } } },
-				rw = { gem = 120, coin = 15000 },
+				rw = { gem = 60, coin = 15000 },
 				talk = {
 					{ "lumina", "ルミナ", "水が……ぐるぐる回ってる。渦潮だ！" },
 					{ "Mon/snake_Water", "アクアスネーク", "シュルル……祈りなど……もう誰にもとどかぬ……" },
@@ -336,7 +336,7 @@ S.CH = {
 				time = 170,
 				scr = { { n = 11 }, { n = 12 }, { n = 12, el = { "golem_Water" } }, { n = 14 } },
 				chests = { { 950, 140 } },
-				rw = { gem = 120, egg = "red" },
+				rw = { gem = 60, egg = "red" },
 				talk = {
 					{ "lumina", "ルミナ", "この大きな門の向こうが、祈りの間……。" },
 					{ "Mon/golem_Water", "アクアゴーレム", "……トビラ……ヒラカヌ……ダレモ……" },
@@ -349,7 +349,7 @@ S.CH = {
 				L = 30,
 				time = 190,
 				scr = { { n = 12, both = true }, { n = 13, both = true }, { n = 13, both = true }, { n = 12, both = true, el = { "imp_Water" } } },
-				rw = { gem = 140, coin = 18000 },
+				rw = { gem = 70, coin = 18000 },
 				talk = {
 					{ "lumina", "ルミナ", "……今、奥に黒いローブが見えた！ あれがイフリートさまの言っていた……！" },
 					{ "Mon/imp_Water", "アクアインプ", "ケケッ、霧のお方のじゃまはさせないよ！ ここで泡になりな！" },
@@ -364,7 +364,7 @@ S.CH = {
 				time = 200,
 				scr = { { n = 12 }, { n = 13, el = { "turtle_Water" } }, { n = 14, both = true }, { n = 12, el = { "bear_Water", "griffin_Water" } } },
 				chests = { { 320, -130 }, { 1950, 150 } },
-				rw = { gem = 140, egg = "red" },
+				rw = { gem = 70, egg = "red" },
 				talk = {
 					{ "lumina", "ルミナ", "リヴァイアサンさまの気配が、すぐそこに……。" },
 					{ "Mon/griffin_Water", "アクアグリフォン", "クォォォッ！！" },
@@ -377,7 +377,7 @@ S.CH = {
 				L = 34,
 				time = 230,
 				scr = { { n = 13 }, { n = 14, both = true, el = { "snake_Water" } }, { n = 14, el = { "golem_Water" } }, { n = 12, boss = true } },
-				rw = { gem = 300, egg = "pink", coin = 20000 },
+				rw = { egg = "pink", coin = 20000, tix = 1 },
 				talk = {
 					{ "Mon/leviathan", "リヴァイアサン", "……祈りは……終わった……。海は……霧に沈む……。" },
 					{ "lumina", "ルミナ", "リヴァイアサンさま！ 祈りをやめないで！ 神殿のみんなが待ってる！" },
@@ -394,9 +394,9 @@ S.CH = {
 			},
 		},
 		chest = {
-			{ need = 10, rw = { gem = 200 } },
+			{ need = 10, rw = { gem = 100 } },
 			{ need = 15, rw = { egg = "red", coin = 30000 } },
-			{ need = 21, rw = { gem = 500, egg = "pink" } },
+			{ need = 21, rw = { egg = "pink", tix = 1 } },
 		},
 	},
 	{
@@ -409,7 +409,7 @@ S.CH = {
 				L = 36,
 				time = 130,
 				scr = { { n = 10 }, { n = 12 }, { n = 13 } },
-				rw = { gem = 120, coin = 18000 },
+				rw = { gem = 60, coin = 18000 },
 				talk = {
 					{ "lumina", "ルミナ", "わあ……雲の上に、石の階段がつづいてる……！" },
 					{ "lumina", "ルミナ", "ここが天空の遺跡。雷の音がずっと鳴ってる……。" },
@@ -424,7 +424,7 @@ S.CH = {
 				time = 140,
 				scr = { { n = 11 }, { n = 12 }, { n = 14 } },
 				chests = { { -460, 130 }, { 680, -120 }, { 1480, 150 } },
-				rw = { gem = 120, egg = "red" },
+				rw = { gem = 60, egg = "red" },
 				talk = {
 					{ "lumina", "ルミナ", "きゃっ！ 今、すぐそばに雷が落ちた……！" },
 					{ "Mon/cat_Light", "ルミナキャット", "ニャッ！ 地上の人間は、ここから先には行かせないニャ！" },
@@ -437,7 +437,7 @@ S.CH = {
 				L = 39,
 				time = 170,
 				scr = { { n = 12 }, { n = 12 }, { n = 13, both = true }, { n = 10, el = { "griffin_Light" } } },
-				rw = { gem = 140, coin = 22000 },
+				rw = { gem = 70, coin = 22000 },
 				talk = {
 					{ "Mon/griffin_Light", "ルミナグリフォン", "キィィィン！！" },
 					{ "lumina", "ルミナ", "空の番人、ルミナグリフォン……！ つばさから黒い霧がこぼれてる。" },
@@ -451,7 +451,7 @@ S.CH = {
 				time = 180,
 				scr = { { n = 12 }, { n = 13 }, { n = 13, el = { "golem_Light" } }, { n = 14, both = true } },
 				chests = { { 980, 140 } },
-				rw = { gem = 140, egg = "red" },
+				rw = { gem = 70, egg = "red" },
 				talk = {
 					{ "lumina", "ルミナ", "大きな門……。古い文字が書いてある。「心なき者、ここを通るべからず」……。" },
 					{ "Mon/golem_Light", "ルミナゴーレム", "……ココロ……ハカル……" },
@@ -464,7 +464,7 @@ S.CH = {
 				L = 42,
 				time = 200,
 				scr = { { n = 12, both = true }, { n = 14, both = true }, { n = 14, both = true }, { n = 12, both = true, el = { "imp_Light", "wolf_Light" } } },
-				rw = { gem = 160, coin = 25000 },
+				rw = { gem = 80, coin = 25000 },
 				talk = {
 					{ "Mon/imp_Light", "ルミナインプ", "ケケケ……よくここまで来たね。でも、霧のお方はもう守護者さまのところさ！" },
 					{ "lumina", "ルミナ", "霧のお方は、何をしようとしているの！？" },
@@ -479,7 +479,7 @@ S.CH = {
 				time = 210,
 				scr = { { n = 13 }, { n = 13, el = { "bear_Light" } }, { n = 15, both = true }, { n = 12, el = { "owl_Light", "golem_Light" } } },
 				chests = { { 320, -130 }, { 2000, 150 } },
-				rw = { gem = 160, egg = "pink" },
+				rw = { gem = 80, egg = "pink" },
 				talk = {
 					{ "lumina", "ルミナ", "この回廊の先が、裁きの間……。空気がぴりぴりしてる。" },
 					{ "Mon/bear_Light", "ルミナベア", "グオオオッ！！" },
@@ -492,7 +492,7 @@ S.CH = {
 				L = 48,
 				time = 240,
 				scr = { { n = 13 }, { n = 15, both = true, el = { "griffin_Light" } }, { n = 15, el = { "golem_Light" } }, { n = 12, boss = true } },
-				rw = { gem = 350, egg = "rainbow", coin = 30000 },
+				rw = { egg = "rainbow", coin = 30000, tix = 1 },
 				talk = {
 					{ "Mon/seraph", "セラフィム・ガーディアン", "……地上の子よ。わたしは裁きの守護者。すべての心をはかる者。" },
 					{ "Mon/seraph", "セラフィム・ガーディアン", "黒き衣の者は言った。地上の心はみにくい、すべて霧で包むべきだと……。" },
@@ -510,9 +510,9 @@ S.CH = {
 			},
 		},
 		chest = {
-			{ need = 10, rw = { gem = 250 } },
+			{ need = 10, rw = { gem = 120 } },
 			{ need = 15, rw = { egg = "pink", coin = 40000 } },
-			{ need = 21, rw = { gem = 600, egg = "rainbow" } },
+			{ need = 21, rw = { egg = "rainbow", tix = 1 } },
 		},
 	},
 	{
@@ -525,7 +525,7 @@ S.CH = {
 				L = 50,
 				time = 130,
 				scr = { { n = 11 }, { n = 12 }, { n = 13 } },
-				rw = { gem = 150, coin = 25000 },
+				rw = { gem = 80, coin = 25000 },
 				talk = {
 					{ "lumina", "ルミナ", "ここが北の果て……終焉の魔王城。空まで黒い霧でおおわれてる。" },
 					{ "lumina", "ルミナ", "草原、火山、海、空……みんなが力を貸してくれた。今度こそ、霧の主を止めよう。" },
@@ -540,7 +540,7 @@ S.CH = {
 				time = 140,
 				scr = { { n = 12 }, { n = 13 }, { n = 14 } },
 				chests = { { -460, 130 }, { 680, -120 }, { 1480, 150 } },
-				rw = { gem = 150, egg = "red" },
+				rw = { gem = 80, egg = "red" },
 				talk = {
 					{ "lumina", "ルミナ", "中庭なのに、花がぜんぶ黒くしおれてる……。" },
 					{ "Mon/ghost_Dark", "シャドウゴースト", "ヒュウゥ……生きている者が……来た……来た……" },
@@ -553,7 +553,7 @@ S.CH = {
 				L = 53,
 				time = 170,
 				scr = { { n = 12 }, { n = 13 }, { n = 13, both = true }, { n = 11, el = { "wolf_Dark" } } },
-				rw = { gem = 170, coin = 30000 },
+				rw = { gem = 80, coin = 30000 },
 				talk = {
 					{ "lumina", "ルミナ", "壁がぜんぶ鏡……。わたしたちが、何人もいるみたい。" },
 					{ "none", "？？？", "……ようこそ、小さな精霊。そして、テイマー。" },
@@ -569,7 +569,7 @@ S.CH = {
 				time = 180,
 				scr = { { n = 13 }, { n = 13 }, { n = 13, el = { "golem_Dark" } }, { n = 14, both = true } },
 				chests = { { 980, 140 } },
-				rw = { gem = 170, egg = "pink" },
+				rw = { gem = 80, egg = "pink" },
 				talk = {
 					{ "lumina", "ルミナ", "大きな書庫……。この本、「霧の門」のことが書いてある。" },
 					{ "lumina", "ルミナ", "「北の果てに門あり。門の向こうは霧の国。竜の王、これを封ず」……。" },
@@ -583,7 +583,7 @@ S.CH = {
 				L = 56,
 				time = 200,
 				scr = { { n = 13, both = true }, { n = 14, both = true }, { n = 14, both = true }, { n = 12, both = true, el = { "imp_Dark", "snake_Dark" } } },
-				rw = { gem = 190, coin = 35000 },
+				rw = { gem = 100, coin = 35000 },
 				talk = {
 					{ "none", "黒いローブの者", "ここまで来るとはな。イフリートも、リヴァイアサンも、セラフィムも……おまえたちが目を覚まさせた。" },
 					{ "lumina", "ルミナ", "あなたが霧の主ね！ どうして世界を霧で包もうとするの！？" },
@@ -599,7 +599,7 @@ S.CH = {
 				time = 210,
 				scr = { { n = 13 }, { n = 14, el = { "bear_Dark" } }, { n = 15, both = true }, { n = 12, el = { "griffin_Dark", "dragon_Dark" } } },
 				chests = { { 320, -130 }, { 2000, 150 } },
-				rw = { gem = 190, egg = "pink" },
+				rw = { gem = 100, egg = "pink" },
 				talk = {
 					{ "lumina", "ルミナ", "この先が玉座の間……。ものすごく大きな力を感じる。" },
 					{ "Mon/dragon_Dark", "シャドウドラゴン", "ゴアアアアアッ！！" },
@@ -612,7 +612,7 @@ S.CH = {
 				L = 62,
 				time = 250,
 				scr = { { n = 14 }, { n = 15, both = true, el = { "wolf_Dark" } }, { n = 15, el = { "golem_Dark" } }, { n = 12, boss = true } },
-				rw = { gem = 400, egg = "rainbow", coin = 40000 },
+				rw = { egg = "rainbow", coin = 40000, tix = 1 },
 				talk = {
 					{ "none", "ノクス", "遅かったな。竜の王は、もう霧の中だ。" },
 					{ "Mon/bahamut", "終焉の魔王バハムート", "……門を……開けよ……。霧の国へ……すべてを……" },
@@ -632,9 +632,9 @@ S.CH = {
 			},
 		},
 		chest = {
-			{ need = 10, rw = { gem = 300 } },
+			{ need = 10, rw = { tix = 1 } },
 			{ need = 15, rw = { egg = "pink", coin = 50000 } },
-			{ need = 21, rw = { gem = 700, egg = "rainbow" } },
+			{ need = 21, rw = { egg = "rainbow", tix = 1 } },
 		},
 	},
 	{
@@ -648,7 +648,7 @@ S.CH = {
 				L = 64,
 				time = 140,
 				scr = { { n = 12 }, { n = 13 }, { n = 14 } },
-				rw = { gem = 180, coin = 35000 },
+				rw = { gem = 90, coin = 35000 },
 				talk = {
 					{ "lumina", "ルミナ", "うそ……わたしの草原が……また霧に……。" },
 					{ "lumina", "ルミナ", "門からあふれた霧が、世界じゅうに広がってしまったんだ。" },
@@ -668,7 +668,7 @@ S.CH = {
 				bossN = "霧の幻影トレント",
 				bossHp = 0.8,
 				chests = { { 900, 140 } },
-				rw = { gem = 180, egg = "pink" },
+				rw = { gem = 90, egg = "pink" },
 				talk = {
 					{ "Mon/treant", "エルダー・トレント", "来たか、テイマー……。わしは無事じゃ。だが、霧がわしの「影」を作りおった。" },
 					{ "lumina", "ルミナ", "トレントさまの影……！？" },
@@ -688,7 +688,7 @@ S.CH = {
 				time = 190,
 				scr = { { n = 13 }, { n = 14, both = true }, { n = 14, el = { "wolf_Fire", "bear_Fire" } }, { n = 14 } },
 				chests = { { 300, -130 }, { 1900, 150 } },
-				rw = { gem = 200, coin = 40000 },
+				rw = { gem = 100, coin = 40000 },
 				talk = {
 					{ "Mon/ifrit", "マグマ・イフリート", "テイマー！ 炉の炎は守った。だが、ふもとの子らがまた霧にのまれた。" },
 					{ "lumina", "ルミナ", "イフリートさま！ 力を貸してほしいの、門を閉じるために！" },
@@ -703,7 +703,7 @@ S.CH = {
 				time = 200,
 				scr = { { n = 13 }, { n = 14 }, { n = 14, both = true, el = { "snake_Water" } }, { n = 13, el = { "dragon_Water" } } },
 				chests = { { 980, 140 } },
-				rw = { gem = 200, egg = "pink" },
+				rw = { gem = 100, egg = "pink" },
 				talk = {
 					{ "Mon/leviathan", "リヴァイアサン", "小さな精霊よ。祈りは続けている。だが、霧が神殿を沈めようとしている。" },
 					{ "lumina", "ルミナ", "イフリートさまの炎の力も、もう受けとったよ。あとは海と空！" },
@@ -718,7 +718,7 @@ S.CH = {
 				L = 72,
 				time = 210,
 				scr = { { n = 14, both = true }, { n = 14, both = true }, { n = 15, both = true }, { n = 12, both = true, el = { "imp_Light", "imp_Dark" } } },
-				rw = { gem = 220, coin = 45000 },
+				rw = { gem = 110, coin = 45000 },
 				talk = {
 					{ "Mon/seraph", "セラフィム・ガーディアン", "よく来た。裁きの光は、そなたらのために取っておいた。" },
 					{ "Mon/seraph", "セラフィム・ガーディアン", "……ひとつ、話しておこう。ノクスは、かつてここへ来た「テイマー」だった。" },
@@ -735,7 +735,7 @@ S.CH = {
 				time = 220,
 				scr = { { n = 14 }, { n = 14, el = { "golem_Dark" } }, { n = 15, both = true }, { n = 13, el = { "griffin_Dark", "dragon_Dark" } } },
 				chests = { { 320, -130 }, { 2000, 150 } },
-				rw = { gem = 220, egg = "rainbow" },
+				rw = { gem = 110, egg = "rainbow" },
 				talk = {
 					{ "lumina", "ルミナ", "森、炎、海、空……四つの力がそろった！" },
 					{ "Mon/bahamut", "終焉の魔王バハムート", "よくぞもどった。門の前は霧の軍勢でうめつくされておる。" },
@@ -751,7 +751,7 @@ S.CH = {
 				scr = { { n = 14 }, { n = 15, both = true, el = { "wolf_Dark" } }, { n = 15, el = { "golem_Dark" } }, { n = 12, boss = true } },
 				boss = "seraph",
 				bossN = "霧の幻影セラフィム",
-				rw = { gem = 450, egg = "rainbow", coin = 50000 },
+				rw = { egg = "rainbow", coin = 50000, tix = 1 },
 				talk = {
 					{ "none", "ノクス", "四つの力を集めたか。……だが門の前には、いちばんやっかいな影を置いておいた。" },
 					{ "lumina", "ルミナ", "セラフィムさまの……影……！" },
@@ -767,9 +767,9 @@ S.CH = {
 			},
 		},
 		chest = {
-			{ need = 10, rw = { gem = 350 } },
+			{ need = 10, rw = { tix = 1 } },
 			{ need = 15, rw = { egg = "rainbow", coin = 60000 } },
-			{ need = 21, rw = { gem = 800, egg = "rainbow" } },
+			{ need = 21, rw = { egg = "rainbow", tix = 2 } },
 		},
 	},
 	{
@@ -782,7 +782,7 @@ S.CH = {
 				L = 78,
 				time = 150,
 				scr = { { n = 13 }, { n = 14 }, { n = 15 } },
-				rw = { gem = 220, coin = 50000 },
+				rw = { gem = 110, coin = 50000 },
 				talk = {
 					{ "lumina", "ルミナ", "門から吹き出す霧が、嵐みたいになってる……！" },
 					{ "Mon/bahamut", "終焉の魔王バハムート", "ノクスが門の内側から封印をこわそうとしておる。急げ、テイマー！" },
@@ -796,7 +796,7 @@ S.CH = {
 				time = 160,
 				scr = { { n = 14 }, { n = 14 }, { n = 15 } },
 				chests = { { -460, 130 }, { 680, -120 }, { 1480, 150 } },
-				rw = { gem = 220, egg = "pink" },
+				rw = { gem = 110, egg = "pink" },
 				talk = {
 					{ "lumina", "ルミナ", "城の回廊が、ねじれて……天井が床になってる……？" },
 					{ "lumina", "ルミナ", "門の力で、こっちの世界と霧の国がまざりはじめてるんだ。" },
@@ -810,7 +810,7 @@ S.CH = {
 				L = 82,
 				time = 190,
 				scr = { { n = 14 }, { n = 14 }, { n = 15, both = true }, { n = 12, el = { "griffin_Dark" } } },
-				rw = { gem = 240, coin = 55000 },
+				rw = { gem = 120, coin = 55000 },
 				talk = {
 					{ "none", "ノクス", "……そいつは、おれの相棒だったグリフォンの「影」だ。" },
 					{ "lumina", "ルミナ", "ノクス……！" },
@@ -826,7 +826,7 @@ S.CH = {
 				time = 200,
 				scr = { { n = 14 }, { n = 15, both = true }, { n = 14, el = { "bear_Dark", "golem_Dark" } }, { n = 15 } },
 				chests = { { 980, 140 } },
-				rw = { gem = 240, egg = "rainbow" },
+				rw = { gem = 120, egg = "rainbow" },
 				talk = {
 					{ "lumina", "ルミナ", "見て、封印の柱が……四本のうち三本、くだけてる。" },
 					{ "lumina", "ルミナ", "森・炎・海・空の力を、柱にもどせば……！" },
@@ -840,7 +840,7 @@ S.CH = {
 				L = 86,
 				time = 220,
 				scr = { { n = 15, both = true }, { n = 15, both = true }, { n = 16, both = true }, { n = 13, both = true, el = { "imp_Dark", "snake_Dark", "fairy_Dark" } } },
-				rw = { gem = 260, coin = 60000 },
+				rw = { gem = 130, coin = 60000 },
 				talk = {
 					{ "Mon/imp_Dark", "シャドウインプ", "ケケケ……ここが最後の守りだよ！ ノクスさまは、もうすぐ門を開ききる！" },
 					{ "lumina", "ルミナ", "インプたち……あなたたちも、霧の国に何かを置いてきたの？" },
@@ -855,7 +855,7 @@ S.CH = {
 				time = 230,
 				scr = { { n = 14 }, { n = 15, el = { "dragon_Dark" } }, { n = 16, both = true }, { n = 13, el = { "dragon_Dark", "griffin_Dark" } } },
 				chests = { { 320, -130 }, { 2000, 150 } },
-				rw = { gem = 260, egg = "rainbow" },
+				rw = { gem = 130, egg = "rainbow" },
 				talk = {
 					{ "lumina", "ルミナ", "これが霧の門……。大きな黒い扉が、少しだけ開いてる……。" },
 					{ "none", "ノクス", "来たか。……ちょうどいい。最後の封印をこわすのを、そこで見ていろ。" },
@@ -872,7 +872,7 @@ S.CH = {
 				boss = "bahamut",
 				bossN = "霧の竜王バハムート",
 				bossHp = 1.3,
-				rw = { gem = 600, egg = "rainbow", coin = 80000 },
+				rw = { egg = "rainbow", coin = 80000, tix = 1 },
 				talk = {
 					{ "none", "ノクス", "竜の王よ。門をおさえていたその力……霧の国へ明けわたしてもらう。" },
 					{ "Mon/bahamut", "霧の竜王バハムート", "グ……オオオ……！ 体が……霧に……！ テイマー……我を……止めよ……！" },
@@ -896,41 +896,52 @@ S.CH = {
 			},
 		},
 		chest = {
-			{ need = 10, rw = { gem = 400 } },
+			{ need = 10, rw = { tix = 1 } },
 			{ need = 15, rw = { egg = "rainbow", coin = 80000 } },
-			{ need = 21, rw = { gem = 1000, egg = "rainbow" } },
+			{ need = 21, rw = { egg = "rainbow", tix = 2 } },
 		},
 	},
 }
 
--- 実績：条件を満たすと「達成」。実績の画面で受け取るとダイヤと称号がもらえる
+-- 実績：条件を満たすと「達成」。実績の画面で受け取るとダイヤ（大きい実績は共通チケット）と称号がもらえる
 -- kind：clear:<ステージ>＝そのステージをクリア、stars:<章>＝章の★の合計、nodown:<ステージ>＝だれも倒れずにクリア、
 --       speed＝決めた秒数以内でクリア、coop＝ほかの人とクリアした回数、clears＝クリアの合計、cont＝コンティニューの回数、elite＝中ボスを倒した数
 S.ACH = {
-	{ id = "first", n = "物語のはじまり", d = "1-1 をクリアする", kind = "clear:1-1", goal = 1, gem = 50, title = "旅立ちのテイマー" },
-	{ id = "elite", n = "大物ハンター", d = "中ボスを10体たおす", kind = "elite", goal = 10, gem = 100, title = "大物ハンター" },
-	{ id = "cont", n = "あきらめない心", d = "コンティニューで立ち上がる", kind = "cont", goal = 1, gem = 30, title = "不屈のテイマー" },
-	{ id = "speed", n = "スピードスター", d = "どこかのステージを60秒以内にクリア", kind = "speed", goal = 60, gem = 100, title = "スピードスター" },
-	{ id = "ch1", n = "緑風の英雄", d = "1-7 をクリアする", kind = "clear:1-7", goal = 1, gem = 200, title = "緑風の英雄" },
-	{ id = "nodown1", n = "無傷の守り手", d = "だれも倒れずに 1-7 をクリア", kind = "nodown:1-7", goal = 1, gem = 150, title = "無傷の守り手" },
-	{ id = "star1", n = "緑風の覇者", d = "第1章を全部★3にする（★21）", kind = "stars:1", goal = 21, gem = 300, title = "緑風の覇者" },
-	{ id = "ch2", n = "灼熱の英雄", d = "2-7 をクリアする", kind = "clear:2-7", goal = 1, gem = 250, title = "灼熱の英雄" },
-	{ id = "star2", n = "灼熱の覇者", d = "第2章を全部★3にする（★21）", kind = "stars:2", goal = 21, gem = 350, title = "灼熱の覇者" },
-	{ id = "ch3", n = "深海の英雄", d = "3-7 をクリアする", kind = "clear:3-7", goal = 1, gem = 300, title = "深海の英雄" },
-	{ id = "star3", n = "深海の覇者", d = "第3章を全部★3にする（★21）", kind = "stars:3", goal = 21, gem = 400, title = "深海の覇者" },
-	{ id = "ch4", n = "天空の英雄", d = "4-7 をクリアする", kind = "clear:4-7", goal = 1, gem = 350, title = "天空の英雄" },
-	{ id = "nodown4", n = "天空の守り手", d = "だれも倒れずに 4-7 をクリア", kind = "nodown:4-7", goal = 1, gem = 300, title = "天空の守り手" },
-	{ id = "star4", n = "天空の覇者", d = "第4章を全部★3にする（★21）", kind = "stars:4", goal = 21, gem = 450, title = "天空の覇者" },
-	{ id = "ch5", n = "終焉の英雄", d = "5-7 をクリアする", kind = "clear:5-7", goal = 1, gem = 400, title = "終焉の英雄" },
-	{ id = "star5", n = "終焉の覇者", d = "第5章を全部★3にする（★21）", kind = "stars:5", goal = 21, gem = 500, title = "終焉の覇者" },
-	{ id = "ch6", n = "大地の守り手", d = "6-7 をクリアする", kind = "clear:6-7", goal = 1, gem = 450, title = "大地の守り手" },
-	{ id = "star6", n = "大地の覇者", d = "第6章を全部★3にする（★21）", kind = "stars:6", goal = 21, gem = 550, title = "大地の覇者" },
-	{ id = "ch7", n = "門を閉じし者", d = "7-7 をクリアする", kind = "clear:7-7", goal = 1, gem = 500, title = "門を閉じし者" },
-	{ id = "nodown7", n = "竜王の盾", d = "だれも倒れずに 7-7 をクリア", kind = "nodown:7-7", goal = 1, gem = 500, title = "竜王の盾" },
-	{ id = "star7", n = "霧はらいの伝説", d = "第7章を全部★3にする（★21）", kind = "stars:7", goal = 21, gem = 600, title = "霧はらいの伝説" },
-	{ id = "coop", n = "仲間とともに", d = "ほかの人と一緒にストーリーを10回クリア", kind = "coop", goal = 10, gem = 150, title = "絆のテイマー" },
-	{ id = "clears", n = "歴戦の旅人", d = "ストーリーを合計30回クリア", kind = "clears", goal = 30, gem = 150, title = "歴戦の旅人" },
+	{ id = "first", n = "物語のはじまり", d = "1-1 をクリアする", kind = "clear:1-1", goal = 1, gem = 20, title = "旅立ちのテイマー" },
+	{ id = "elite", n = "大物ハンター", d = "中ボスを10体たおす", kind = "elite", goal = 10, gem = 50, title = "大物ハンター" },
+	{ id = "cont", n = "あきらめない心", d = "コンティニューで立ち上がる", kind = "cont", goal = 1, gem = 20, title = "不屈のテイマー" },
+	{ id = "speed", n = "スピードスター", d = "どこかのステージを60秒以内にクリア", kind = "speed", goal = 60, gem = 50, title = "スピードスター" },
+	{ id = "ch1", n = "緑風の英雄", d = "1-7 をクリアする", kind = "clear:1-7", goal = 1, gem = 100, title = "緑風の英雄" },
+	{ id = "nodown1", n = "無傷の守り手", d = "だれも倒れずに 1-7 をクリア", kind = "nodown:1-7", goal = 1, gem = 80, title = "無傷の守り手" },
+	{ id = "star1", n = "緑風の覇者", d = "第1章を全部★3にする（★21）", kind = "stars:1", goal = 21, gem = 0, tix = 1, title = "緑風の覇者" },
+	{ id = "ch2", n = "灼熱の英雄", d = "2-7 をクリアする", kind = "clear:2-7", goal = 1, gem = 120, title = "灼熱の英雄" },
+	{ id = "star2", n = "灼熱の覇者", d = "第2章を全部★3にする（★21）", kind = "stars:2", goal = 21, gem = 0, tix = 1, title = "灼熱の覇者" },
+	{ id = "ch3", n = "深海の英雄", d = "3-7 をクリアする", kind = "clear:3-7", goal = 1, gem = 0, tix = 1, title = "深海の英雄" },
+	{ id = "star3", n = "深海の覇者", d = "第3章を全部★3にする（★21）", kind = "stars:3", goal = 21, gem = 0, tix = 1, title = "深海の覇者" },
+	{ id = "ch4", n = "天空の英雄", d = "4-7 をクリアする", kind = "clear:4-7", goal = 1, gem = 0, tix = 1, title = "天空の英雄" },
+	{ id = "nodown4", n = "天空の守り手", d = "だれも倒れずに 4-7 をクリア", kind = "nodown:4-7", goal = 1, gem = 0, tix = 1, title = "天空の守り手" },
+	{ id = "star4", n = "天空の覇者", d = "第4章を全部★3にする（★21）", kind = "stars:4", goal = 21, gem = 0, tix = 1, title = "天空の覇者" },
+	{ id = "ch5", n = "終焉の英雄", d = "5-7 をクリアする", kind = "clear:5-7", goal = 1, gem = 0, tix = 1, title = "終焉の英雄" },
+	{ id = "star5", n = "終焉の覇者", d = "第5章を全部★3にする（★21）", kind = "stars:5", goal = 21, gem = 0, tix = 1, title = "終焉の覇者" },
+	{ id = "ch6", n = "大地の守り手", d = "6-7 をクリアする", kind = "clear:6-7", goal = 1, gem = 0, tix = 1, title = "大地の守り手" },
+	{ id = "star6", n = "大地の覇者", d = "第6章を全部★3にする（★21）", kind = "stars:6", goal = 21, gem = 0, tix = 1, title = "大地の覇者" },
+	{ id = "ch7", n = "門を閉じし者", d = "7-7 をクリアする", kind = "clear:7-7", goal = 1, gem = 0, tix = 1, title = "門を閉じし者" },
+	{ id = "nodown7", n = "竜王の盾", d = "だれも倒れずに 7-7 をクリア", kind = "nodown:7-7", goal = 1, gem = 0, tix = 1, title = "竜王の盾" },
+	{ id = "star7", n = "霧はらいの伝説", d = "第7章を全部★3にする（★21）", kind = "stars:7", goal = 21, gem = 0, tix = 1, title = "霧はらいの伝説" },
+	{ id = "coop", n = "仲間とともに", d = "ほかの人と一緒にストーリーを10回クリア", kind = "coop", goal = 10, gem = 80, title = "絆のテイマー" },
+	{ id = "clears", n = "歴戦の旅人", d = "ストーリーを合計30回クリア", kind = "clears", goal = 30, gem = 80, title = "歴戦の旅人" },
 }
+-- 実績の報酬の文字（「ダイヤ50」「共通チケット×1」）
+function S.achRw(a): string
+	local t = {}
+	if (a.gem or 0) > 0 then
+		table.insert(t, "ダイヤ" .. a.gem)
+	end
+	if (a.tix or 0) > 0 then
+		table.insert(t, "共通チケット×" .. a.tix)
+	end
+	return table.concat(t, "・")
+end
 S.ACHI = {}
 for _, a in S.ACH do
 	S.ACHI[a.id] = a

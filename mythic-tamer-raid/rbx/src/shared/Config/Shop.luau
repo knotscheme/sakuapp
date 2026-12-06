@@ -121,4 +121,70 @@ for _, G in Shop.GACHAS do
 	end
 end
 Shop.GACHA = Shop.GACHAS.xmas -- 古い呼び方（ミッドナイトガチャ）
+
+-- ゲームパス（一度買うとずっと効く）：id＝Creator Hub で作った「パス」の番号（0 のあいだは「準備中」）、rb＝値段（表示用）
+Shop.PASSES = {
+	{ key = "vip", id = 0, rb = 399, n = "VIP", ic = "Icon/crown", col = "#ffd84a", d = { "バトルのコインと経験値が1.5倍", "放置報酬が2倍、ためられる時間が+12時間", "名前の横にVIPマーク" } },
+	{ key = "hatch", id = 0, rb = 249, n = "孵化スピード2倍", ic = "Icon/eggs", col = "#7fe0a0", d = { "たまごが半分の時間で孵る", "虹のたまご 6時間 → 3時間" } },
+	{ key = "luck", id = 0, rb = 199, n = "ラッキー", ic = "Icon/glint", col = "#8fc8ff", d = { "色違いが出る確率が2倍（ガチャ・たまご・噴水）", "ふつうの敵がたまごを落とす確率が2倍" } },
+}
+-- お得パック（開発者製品）：once＝1人1回まで、till＝日本時間のこの日まで売る（なければずっと）
+-- 中身：gems・any（共通チケット）・tix（{ 種類 = 枚数 }）・eggs（{ ランク, 個数 }）・mon（{ id, shiny }：このパックだけの限定）
+Shop.PACKS = {
+	{
+		key = "starter",
+		id = 0,
+		rb = 99,
+		n = "スターターパック",
+		tag = "1回だけ",
+		once = true,
+		gems = 1000,
+		any = 5,
+		eggs = { { "rainbow", 1 } },
+		ic = "Icon/gift",
+	},
+	{
+		key = "xmas26",
+		id = 0,
+		rb = 499,
+		n = "クリスマス限定パック",
+		tag = "12月31日まで・1回だけ",
+		once = true,
+		till = "2026-12-31",
+		gems = 3000,
+		any = 10,
+		eggs = { { "rainbow", 2 } },
+		mon = { id = "xm_noel", shiny = true },
+		ic = "Icon/present",
+	},
+}
+-- 中身の文字の並び（「ダイヤ1,000」「共通チケット×5」…）
+function Shop.packLines(p): { string }
+	local t = {}
+	if p.mon then
+		table.insert(t, "限定：色違いの" .. ((Monsters[p.mon.id] and Monsters[p.mon.id].n) or p.mon.id))
+	end
+	if p.gems then
+		table.insert(t, "ダイヤ" .. p.gems)
+	end
+	if p.any then
+		table.insert(t, "共通ガチャチケット×" .. p.any)
+	end
+	local EN = { white = "白", silver = "銀", gold = "金", red = "赤", pink = "ピンク", rainbow = "虹" }
+	for _, e in p.eggs or {} do
+		table.insert(t, (EN[e[1]] or e[1]) .. "のたまご×" .. e[2])
+	end
+	return t
+end
+-- いま売っているか（期限）。日本時間の日付で比べる
+function Shop.packOpen(p): boolean
+	if not p.till then
+		return true
+	end
+	return (os.date("!%Y-%m-%d", os.time() + 9 * 3600) :: string) <= p.till
+end
+
+function Shop.has(d, key: string): boolean
+	return d ~= nil and type(d.pass) == "table" and d.pass[key] == true
+end
 return Shop

@@ -227,6 +227,36 @@ Rooms.onFail = function(r)
 		end
 	end
 end
+-- ゲームパス：入ったときに持っているか調べて d.pass に入れる（調べられなかったものは前の値のまま）
+local MPS = game:GetService("MarketplaceService")
+local ShopCfg = require(ReplicatedStorage:WaitForChild("Shared").Config.Shop)
+local function checkPasses(plr: Player, d)
+	d.pass = if type(d.pass) == "table" then d.pass else {}
+	for _, p in ShopCfg.PASSES do
+		if p.id ~= 0 then
+			local ok, has = pcall(MPS.UserOwnsGamePassAsync, MPS, plr.UserId, p.id)
+			if ok then
+				d.pass[p.key] = has or nil
+			end
+		end
+	end
+end
+MPS.PromptGamePassPurchaseFinished:Connect(function(plr, id, bought)
+	local d = PD.profiles[plr]
+	if not bought or not d then
+		return
+	end
+	for _, p in ShopCfg.PASSES do
+		if p.id ~= 0 and p.id == id then
+			d.pass = if type(d.pass) == "table" then d.pass else {}
+			d.pass[p.key] = true
+			PD.save(plr)
+			push(plr)
+			R.Notice:FireClient(plr, "pass", p.key)
+		end
+	end
+end)
+
 Battle.onEnd = function(b)
 	if b.room then
 		Rooms.battleEnded(b.room)
@@ -235,6 +265,7 @@ end
 
 local function onJoin(plr: Player)
 	local d = PD.load(plr)
+	checkPasses(plr, d) -- 放置報酬（VIP で2倍）より先に
 	PD.startEggs(d)
 	Raid.fix(d)
 	local c, hours = PD.idleCoins(d)
@@ -442,6 +473,40 @@ MarketplaceService.ProcessReceipt = function(info)
 	for _, p in Shop.GEM_PACKS do
 		if p.id ~= 0 and p.id == info.ProductId then
 			pack = p
+		end
+	end
+	-- お得パック：中身をまとめて渡す（1回だけのパックでも、払った分は必ず渡す）
+	for _, p in Shop.PACKS do
+		if p.id ~= 0 and p.id == info.ProductId then
+			d.gems += p.gems or 0
+			PD.addTix(d, p.any)
+			for k, v in p.tix or {} do
+				d.tickets = d.tickets or {}
+				d.tickets[k] = (d.tickets[k] or 0) + v
+			end
+			local els = { "Fire", "Water", "Grass", "Light", "Dark" }
+			for _, e in p.eggs or {} do
+				for _ = 1, e[2] do
+					PD.addEgg(d, e[1], els[rng:NextInteger(1, #els)])
+				end
+			end
+			PD.startEggs(d)
+			if p.mon then
+				-- 限定モンスター：BOXがいっぱいでも入れる
+				d.dex[p.mon.id] = true
+				table.insert(d.mons, { uid = d.nextUid, id = p.mon.id, lv = 1, rank = 1, shiny = p.mon.shiny or nil })
+				d.nextUid += 1
+			end
+			d.bought = d.bought or {}
+			d.bought[p.key] = (d.bought[p.key] or 0) + 1
+			table.insert(d.receipts, info.PurchaseId)
+			while #d.receipts > 50 do
+				table.remove(d.receipts, 1)
+			end
+			PD.save(plr)
+			push(plr)
+			R.Notice:FireClient(plr, "pack", p.key)
+			return Enum.ProductPurchaseDecision.PurchaseGranted
 		end
 	end
 	if not pack then
@@ -827,6 +892,12 @@ Battle.onFinish = function(plr: Player, res)
 		res.exp = math.floor(res.exp * Battle.bm("exp"))
 		res.buffExp = true
 	end
+	-- VIP のパス：コイン・経験値 1.5倍
+	if Shop.has(d, "vip") then
+		res.coins = math.floor(res.coins * 1.5)
+		res.exp = math.floor(res.exp * 1.5)
+		res.vip = true
+	end
 	d.coins += res.coins
 	d.gems += res.gems or 0
 	if (res.tix or 0) > 0 then
@@ -894,6 +965,7 @@ Battle.onFinish = function(plr: Player, res)
 					res.first = rw
 					d.coins += rw.coin or 0
 					d.gems += rw.gem or 0
+					PD.addTix(d, rw.tix)
 					if rw.egg then
 						PD.addEgg(d, rw.egg, res.el or "Grass")
 						PD.startEggs(d)
@@ -1076,7 +1148,7 @@ RunService.Heartbeat:Connect(function(dt)
 					pet, ps = m.id, m.shiny
 				end
 			end
-			table.insert(list, { u = plr.UserId, n = plr.DisplayName, x = math.floor(p.X), y = math.floor(p.Y), av = Battle.avKey(d.av, d.weapon), pet = pet, ps = ps, c = d.cls, bw = Battle.bestWave(d), ti = Story.title(d.title) })
+			table.insert(list, { u = plr.UserId, n = plr.DisplayName, x = math.floor(p.X), y = math.floor(p.Y), av = Battle.avKey(d.av, d.weapon), pet = pet, ps = ps, c = d.cls, bw = Battle.bestWave(d), ti = Story.title(d.title), vip = if type(d.pass) == "table" and d.pass.vip then true else nil })
 		end
 	end
 	for plr, m in mode do

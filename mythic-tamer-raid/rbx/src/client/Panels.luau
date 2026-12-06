@@ -31,6 +31,7 @@ local ctx -- init から渡される
 P.current = nil :: string?
 local redraw: (() -> ())? = nil
 local achList: (Frame) -> () -- イベントの「実績」タブ（ストーリーのところで作る）
+local shopPacks, shopPasses -- ショップの「お得パック」「ゲームパス」タブ（ダイヤショップのあと）
 local SS = { ch = 1, st = 1, max = 1, tab = "st" }
 -- セーブデータのストーリー（まだ遊んでいないときは空）
 local function storyOf(d)
@@ -1880,7 +1881,7 @@ local function eggLeft(e): number?
 	if not e.t0 or e.t0 == 0 then
 		return nil
 	end
-	return Eggs.def[e.r].t - (ctx.now() - e.t0)
+	return Eggs.time(ctx.prof(), e.r) - (ctx.now() - e.t0)
 end
 P.eggLeft = eggLeft
 
@@ -2366,7 +2367,7 @@ function P.tick()
 			local left = eggLeft(r.e)
 			if left == nil then
 				local p = r.e.p or 0
-				r.st.Text = if p > 0 then "途中まで温めた（あと " .. UI.fmtTime(math.max(0, Eggs.def[r.e.r].t - p)) .. "）" else "ドラッグで孵化器へ"
+				r.st.Text = if p > 0 then "途中まで温めた（あと " .. UI.fmtTime(math.max(0, Eggs.time(ctx.prof(), r.e.r) - p)) .. "）" else "ドラッグで孵化器へ"
 				r.btn.Text = if r.free then "温める" else "待機中"
 				r.btn.BackgroundColor3 = if r.free then Color3.fromRGB(230, 140, 60) else UI.C.panel
 			elseif left <= 0 then
@@ -3333,20 +3334,22 @@ achList = function(B: Frame)
 	local d = ctx.prof()
 	local s = storyOf(d)
 	-- 受け取れるものが2つ以上なら、上に「まとめて受け取る」
-	local ready, rg = 0, 0
+	local ready, rg, rt = 0, 0, 0
 	for _, a in Story.ACH do
 		if not s.ach[a.id] and Story.done(s, a) then
 			ready += 1
 			rg += a.gem or 0
+			rt += a.tix or 0
 		end
 	end
+	local sum = Story.achRw({ gem = rg, tix = rt })
 	local top = 0
 	if ready >= 2 then
 		top = 40
-		UI.btn(B, { text = "まとめて受け取る（" .. ready .. "件・ダイヤ" .. fmt(rg) .. "）", kind = "gold", ts = 13, size = UDim2.new(1, -4, 0, 34), pos = UDim2.fromOffset(0, 0) }, function()
+		UI.btn(B, { text = "まとめて受け取る（" .. ready .. "件・" .. sum .. "）", kind = "gold", ts = 13, size = UDim2.new(1, -4, 0, 34), pos = UDim2.fromOffset(0, 0) }, function()
 			local res = ctx.act("story", "achAll")
 			if res and res.ok then
-				ctx.banner("実績を" .. res.n .. "件受け取りました", "ダイヤ" .. fmt(res.gem) .. "・称号" .. res.n .. "個（街の右上「ストーリー」でつけられます）", UI.C.gold)
+				ctx.banner("実績を" .. res.n .. "件受け取りました", Story.achRw({ gem = res.gem, tix = res.tix }) .. "・称号" .. res.n .. "個（街の右上「ストーリー」でつけられます）", UI.C.gold)
 			end
 		end)
 	end
@@ -3372,7 +3375,7 @@ achList = function(B: Frame)
 		UI.stroke(r, if hot then UI.C.gold else UI.C.edge, if hot then 2 else 1, if hot then 0 else 0.55)
 		UI.text({ Text = a.n .. "　<font size=\"11\" color=\"#a99cc8\">" .. a.d .. "</font>", RichText = true, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -150, 0, 20), Position = UDim2.fromOffset(10, 4), Parent = r })
 		local pv = if x.g > 1 and a.kind ~= "speed" then "（" .. math.min(x.v, x.g) .. "/" .. x.g .. "）" else ""
-		UI.text({ Text = "ダイヤ" .. a.gem .. "・称号《" .. a.title .. "》" .. pv, TextSize = 11, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -150, 0, 16), Position = UDim2.fromOffset(10, 26), Parent = r })
+		UI.text({ Text = Story.achRw(a) .. "・称号《" .. a.title .. "》" .. pv, TextSize = 11, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -150, 0, 16), Position = UDim2.fromOffset(10, 26), Parent = r })
 		local bo = { ts = 12, size = UDim2.fromOffset(120, 32), anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -8, 0.5, 0) }
 		if x.got then
 			bo.text, bo.kind, bo.dis = "受け取り済み", "sub", true
@@ -4433,7 +4436,7 @@ function P.rwChips(parent: Instance, rw, sz: number?, props)
 		table.insert(list, { "Misc/egg_" .. rw.egg, if sz < 16 then "×1" else (MQ.EGGN[rw.egg] or rw.egg) .. " ×1", Hatch.RANK_COL[rw.egg] or UI.C.gold })
 	end
 	if rw.tix then
-		table.insert(list, { "Icon/ticket_xmas", (if sz < 16 then "×" else "チケット ×") .. rw.tix, Color3.fromRGB(255, 140, 160) })
+		table.insert(list, { "Icon/ticket_any", (if sz < 16 then "×" else "共通チケット ×") .. rw.tix, Color3.fromRGB(130, 180, 255) })
 	end
 	if rw.coin then
 		table.insert(list, { "Icon/coin", UI.fmt(rw.coin), UI.C.gold })
@@ -4467,7 +4470,7 @@ function P.rwItems(rw)
 		table.insert(it, { "Misc/egg_" .. rw.egg, MQ.EGGN[rw.egg] or rw.egg })
 	end
 	if rw.tix then
-		table.insert(it, { "Icon/ticket_xmas", "ガチャチケット ×" .. rw.tix })
+		table.insert(it, { "Icon/ticket_any", "共通チケット ×" .. rw.tix })
 	end
 	if rw.coin then
 		table.insert(it, { "Icon/coin", fmt(rw.coin) .. " コイン" })
@@ -4522,9 +4525,24 @@ function P.update()
 end
 
 -- ダイヤショップ（開発者製品。番号が 0 のパックは準備中）
-function P.gemShop()
-	open("gemShop", "ダイヤショップ", 780, 380, function(body)
-		UI.text({ Text = "ダイヤはミッドナイトガチャ・クラスロール・たまごの即孵化に使えます", TextSize = 12, TextColor3 = UI.C.lav, Size = UDim2.new(1, 0, 0, 16), Parent = body })
+local shopTab = "gem"
+function P.gemShop(tab: string?)
+	shopTab = tab or shopTab
+	open("gemShop", "ショップ", 780, 410, function(body0)
+		local d = ctx.prof()
+		UI.tabs(body0, { { "gem", "ダイヤ" }, { "pack", "お得パック" }, { "pass", "ゲームパス" } }, shopTab, function(k)
+			shopTab = k
+			P.refresh()
+		end)
+		local body = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, -32), Position = UDim2.fromOffset(0, 32), Parent = body0 })
+		if shopTab == "pack" then
+			shopPacks(body, d)
+			return
+		elseif shopTab == "pass" then
+			shopPasses(body, d)
+			return
+		end
+		UI.text({ Text = "ダイヤはガチャ・クラスロール・たまごの即孵化・BOXの拡張に使えます", TextSize = 12, TextColor3 = UI.C.lav, Size = UDim2.new(1, 0, 0, 16), Parent = body })
 		local gap = 10
 		local cw = math.floor((BW - gap * 2) / 3)
 		for i, p in Shop.GEM_PACKS do
@@ -4561,6 +4579,75 @@ function P.gemShop()
 			end)
 		end
 	end)
+end
+
+-- お得パック：横にカードを並べる（中身・値段・1回だけ）
+shopPacks = function(body: Frame, d)
+	local list = {}
+	for _, p in Shop.PACKS do
+		if Shop.packOpen(p) then
+			table.insert(list, p)
+		end
+	end
+	local gap = 10
+	local cw = math.floor((BW - gap * (math.max(#list, 2) - 1)) / math.max(#list, 2))
+	for i, p in list do
+		local done = p.once and d.bought and (d.bought[p.key] or 0) > 0
+		local c = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(0, cw, 1, -4), Position = UDim2.fromOffset((i - 1) * (cw + gap), 0), Parent = body })
+		UI.grad(c, Color3.fromRGB(70, 40, 110), Color3.fromRGB(30, 20, 66))
+		UI.corner(c, 10)
+		UI.stroke(c, UI.C.gold, 2, 0.1)
+		if p.tag then
+			UI.badge(c, p.tag, UI.C.red, true)
+		end
+		local ic = Sprite.new(p.ic or "Icon/gift")
+		ic.Size = UDim2.fromOffset(54, 54)
+		ic.Position = UDim2.fromOffset(12, 14)
+		ic.Parent = c
+		if p.mon then
+			local holder = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(88, 88), Position = UDim2.new(1, -8, 0, 4), Parent = c })
+			artSprite("Mon/" .. p.mon.id, 84, p.mon.shiny)(holder)
+		end
+		UI.text({ Text = p.n, TextSize = 18, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -170, 0, 24), Position = UDim2.fromOffset(74, 26), Parent = c })
+		for j, line in Shop.packLines(p) do
+			UI.text({ Text = "・" .. line, TextSize = 13, TextColor3 = if j == 1 and p.mon then Color3.fromRGB(255, 216, 74) else UI.C.text, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -20, 0, 18), Position = UDim2.fromOffset(16, 82 + (j - 1) * 22), Parent = c })
+		end
+		UI.btn(c, { text = if done then "購入済み" elseif p.id ~= 0 then "R$ " .. fmt(p.rb) else "準備中", kind = if done or p.id == 0 then "gray" else "green", dis = done or p.id == 0, ts = 16, size = UDim2.new(1, -24, 0, 38), anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, 0, 1, -10) }, function()
+			if p.id ~= 0 and not done then
+				MarketplaceService:PromptProductPurchase(game:GetService("Players").LocalPlayer, p.id)
+			end
+		end)
+	end
+end
+
+-- ゲームパス：買うとずっと効く。持っていれば「所持」
+shopPasses = function(body: Frame, d)
+	local n = #Shop.PASSES
+	local gap = 10
+	local cw = math.floor((BW - gap * (n - 1)) / n)
+	for i, p in Shop.PASSES do
+		local has = Shop.has(d, p.key)
+		local col = Color3.fromHex(p.col or "#ffd84a")
+		local c = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(0, cw, 1, -4), Position = UDim2.fromOffset((i - 1) * (cw + gap), 0), Parent = body })
+		UI.grad(c, Color3.fromRGB(44, 36, 104), Color3.fromRGB(26, 20, 64))
+		UI.corner(c, 10)
+		UI.stroke(c, col, if has then 3 else 2, if has then 0 else 0.3)
+		local ic = Sprite.new(p.ic)
+		ic.Size = UDim2.fromOffset(56, 56)
+		ic.AnchorPoint = Vector2.new(0.5, 0)
+		ic.Position = UDim2.new(0.5, 0, 0, 12)
+		ic.Parent = c
+		UI.text({ Text = p.n, TextSize = 17, TextColor3 = col, Size = UDim2.new(1, 0, 0, 22), Position = UDim2.fromOffset(0, 72), Parent = c })
+		UI.text({ Text = "ずっと効く", TextSize = 10, TextColor3 = UI.C.lav, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 94), Parent = c })
+		for j, line in p.d do
+			UI.text({ Text = "・" .. line, TextSize = 12, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, -20, 0, 32), Position = UDim2.fromOffset(12, 114 + (j - 1) * 36), Parent = c })
+		end
+		UI.btn(c, { text = if has then "所持" elseif p.id ~= 0 then "R$ " .. fmt(p.rb) else "準備中", kind = if has or p.id == 0 then "gray" else "green", dis = has or p.id == 0, ts = 16, size = UDim2.new(1, -24, 0, 38), anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, 0, 1, -10) }, function()
+			if p.id ~= 0 and not has then
+				MarketplaceService:PromptGamePassPurchase(game:GetService("Players").LocalPlayer, p.id)
+			end
+		end)
+	end
 end
 
 -- ガチャのモンスターを押したとき：スキル・技・奥義を窓の上に重ねて出す（シークレットは当てるまで秘密）
@@ -4926,7 +5013,9 @@ function P.gacha(gk: string?)
 		end
 		UI.text({ Text = "モンスターを押すと技が見られます\n10回でミシック以上1体確定" .. (if GC.key == "xmas" then "・★シークレットは超ラッキー！" else ""), TextSize = 10, TextColor3 = UI.C.gold, TextWrapped = true, Size = UDim2.new(1, -12, 0, 30), Position = UDim2.new(0, 6, 1, -36), Parent = R })
 		-- 下：引くボタン
-		local tk = (d.tickets and d.tickets[GC.key]) or 0
+		local tkE = (d.tickets and d.tickets[GC.key]) or 0
+		local tkA = (d.tickets and d.tickets.any) or 0
+		local tk = tkE + tkA -- イベントのチケットを先に使い、なければ共通チケット
 		local bw3 = 210
 		local pull_
 		local function pull(n, useT)
@@ -4937,7 +5026,7 @@ function P.gacha(gk: string?)
 				P.gemShop()
 				return
 			end
-			ctx.confirm(if useT then "チケットで1回引きますか？" else n .. "回引きますか？", if useT then "ガチャチケットを1枚使います（のこり" .. tk .. "枚）" elseif n == 10 then "ダイヤ" .. cost .. "を使います（ミシック以上1体確定）" else "ダイヤ" .. cost .. "を使います", if useT then "1回引く" else n .. "回引く", function()
+			ctx.confirm(if useT then "チケットで1回引きますか？" else n .. "回引きますか？", if useT then (if tkE > 0 then "ガチャチケット" else "共通チケット") .. "を1枚使います（のこり" .. (if tkE > 0 then tkE else tkA) .. "枚）" elseif n == 10 then "ダイヤ" .. cost .. "を使います（ミシック以上1体確定）" else "ダイヤ" .. cost .. "を使います", if useT then "1回引く" else n .. "回引く", function()
 				pull_(n, useT)
 			end, if cost then { price = { "gem", cost } } else nil)
 		end
@@ -4956,7 +5045,7 @@ function P.gacha(gk: string?)
 		local tb = UI.btn(body, { text = "　　チケットで1回（のこり" .. tk .. "枚）", kind = "green", dis = tk < 1, ts = 13, size = UDim2.fromOffset(bw3, 48), pos = UDim2.new(0, bx, 1, -52) }, function()
 			pull(1, true)
 		end)
-		local ti = Sprite.new(GC.ticket or "Icon/ticket_xmas")
+		local ti = Sprite.new(if tkE < 1 and tkA > 0 then "Icon/ticket_any" else (GC.ticket or "Icon/ticket_xmas"))
 		ti.Size = UDim2.fromOffset(34, 34)
 		ti.AnchorPoint = Vector2.new(0, 0.5)
 		ti.Position = UDim2.new(0, 8, 0.5, 0)

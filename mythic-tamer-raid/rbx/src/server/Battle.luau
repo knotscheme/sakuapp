@@ -468,7 +468,7 @@ function Battle:kill(e)
 	if not e.boss then
 		for _, a in self.order do
 			a.mobEggs = a.mobEggs or 0
-			if a.mobEggs < Eggs.mobMax and rng:NextNumber() < (Eggs.mobChance[self.diff] or Eggs.mobChance.Normal) then
+			if a.mobEggs < Eggs.mobMax and rng:NextNumber() < (Eggs.mobChance[self.diff] or Eggs.mobChance.Normal) * (if type(a.prof.pass) == "table" and a.prof.pass.luck then 2 else 1) then
 				a.mobEggs += 1
 				local r = F.rollEgg(rng, self.diff, 1, nil, nil, Eggs.mobWeights)
 				table.insert(a.eggs, r)

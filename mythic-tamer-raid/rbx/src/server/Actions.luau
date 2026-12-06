@@ -408,7 +408,7 @@ function H.hatch(d, uid, useGem)
 	if not e.t0 or e.t0 == 0 then
 		return { err = "孵化器に入っていません" }
 	end
-	local left = Eggs.def[e.r].t - (os.time() - e.t0)
+	local left = Eggs.time(d, e.r) - (os.time() - e.t0)
 	if #d.mons >= d.up.box then
 		return { err = "モンスターBOXがいっぱいです" }
 	end
@@ -425,6 +425,9 @@ function H.hatch(d, uid, useGem)
 		d.gems -= cost
 	end
 	local id, shiny = F.hatchRoll(rng, e.r, e.el)
+	if not shiny and Shop.has(d, "luck") and rng:NextNumber() < 0.02 then
+		shiny = true -- ラッキーのパス：色違いの確率が2倍
+	end
 	Daily.fix(d).h += 1
 	d.st = d.st or {}
 	d.st.hatch = (d.st.hatch or 0) + 1
@@ -471,7 +474,7 @@ function H.place(d, uid, slot)
 		e.s = slot
 	else
 		if other then
-			other.p = math.clamp(now - other.t0, 0, Eggs.def[other.r].t)
+			other.p = math.clamp(now - other.t0, 0, Eggs.time(d, other.r))
 			other.t0, other.s = 0, nil
 		end
 		e.t0 = now - (e.p or 0)
@@ -492,10 +495,7 @@ function H.mq(d)
 	local rw = q.rw
 	d.coins += rw.coin or 0
 	d.gems += rw.gem or 0
-	if rw.tix then
-		d.tickets = d.tickets or {}
-		d.tickets.xmas = (d.tickets.xmas or 0) + rw.tix
-	end
+	PD.addTix(d, rw.tix)
 	if rw.egg then
 		local els = { "Fire", "Water", "Grass", "Light", "Dark" }
 		if not PD.addEgg(d, rw.egg, els[rng:NextInteger(1, #els)]) then
@@ -607,10 +607,16 @@ function H.gacha(d, n, useTicket, gk)
 	local key = GC.key
 	d.tickets = d.tickets or {}
 	if useTicket then
-		if n ~= 1 or (d.tickets[key] or 0) < 1 then
+		if n ~= 1 then
 			return { err = "チケットがありません" }
 		end
-		d.tickets[key] -= 1
+		if (d.tickets[key] or 0) >= 1 then
+			d.tickets[key] -= 1
+		elseif (d.tickets.any or 0) >= 1 then
+			d.tickets.any -= 1 -- イベントのチケットがなければ共通チケット
+		else
+			return { err = "チケットがありません" }
+		end
 	else
 		local cost = if n == 10 then GC.cost10 else GC.cost
 		if d.gems < cost then
@@ -629,7 +635,7 @@ function H.gacha(d, n, useTicket, gk)
 	end
 	local out = {}
 	for _, id in ids do
-		local shiny = rng:NextNumber() < 0.02
+		local shiny = rng:NextNumber() < (if Shop.has(d, "luck") then 0.04 else 0.02)
 		local isNew = not d.dex[id]
 		d.dex[id] = true
 		table.insert(d.mons, { uid = d.nextUid, id = id, lv = 1, rank = 1, shiny = shiny or nil })
@@ -682,7 +688,7 @@ function H.fountain(d, n)
 			-- 限定モンスター：BOXがいっぱいでも入れる
 			local id = Fountain.mon
 			r.new = not d.dex[id]
-			r.shiny = rng:NextNumber() < 0.02
+			r.shiny = rng:NextNumber() < (if Shop.has(d, "luck") then 0.04 else 0.02)
 			d.dex[id] = true
 			table.insert(d.mons, { uid = d.nextUid, id = id, lv = 1, rank = 1, shiny = r.shiny or nil })
 			d.nextUid += 1
@@ -929,17 +935,19 @@ function H.story(d, op, arg)
 		end
 		s.ach[a.id] = 2
 		d.gems += a.gem or 0
+		PD.addTix(d, a.tix)
 		if not d.title then
 			d.title = a.id
 		end
-		return { ok = true, msg = "ダイヤ" .. (a.gem or 0) .. "・称号「" .. a.title .. "」" }
+		return { ok = true, msg = Story.achRw(a) .. "・称号「" .. a.title .. "」" }
 	elseif op == "achAll" then
 		-- 実績を一括で受け取る（達成していて、まだ受け取っていないもの全部）
-		local n, gem = 0, 0
+		local n, gem, tix = 0, 0, 0
 		for _, a in Story.ACH do
 			if not s.ach[a.id] and Story.done(s, a) then
 				s.ach[a.id] = 2
 				gem += a.gem or 0
+				tix += a.tix or 0
 				n += 1
 				if not d.title then
 					d.title = a.id
@@ -950,7 +958,8 @@ function H.story(d, op, arg)
 			return { err = "受け取れる実績はありません" }
 		end
 		d.gems += gem
-		return { ok = true, n = n, gem = gem }
+		PD.addTix(d, tix)
+		return { ok = true, n = n, gem = gem, tix = tix }
 	elseif op == "chest" then
 		local ch = typeof(arg) == "number" and math.floor(arg)
 		local C = ch and Story.CH[ch]
@@ -969,6 +978,7 @@ function H.story(d, op, arg)
 		local rw = c.rw
 		d.coins += rw.coin or 0
 		d.gems += rw.gem or 0
+		PD.addTix(d, rw.tix)
 		if rw.egg then
 			local els = { "Fire", "Water", "Grass", "Light", "Dark" }
 			PD.addEgg(d, rw.egg, els[rng:NextInteger(1, #els)])

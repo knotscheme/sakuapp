@@ -859,7 +859,7 @@ local function setTag(a)
 		UI.text({ Text = "《" .. o.ti .. "》", TextSize = 8, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 10), LayoutOrder = 0, ZIndex = 5, Parent = box })
 	end
 	local hasIc = o.c ~= nil and Sprite.content("Class/icon_" .. o.c) ~= nil
-	if hasIc or (o.bw or 0) > 0 then
+	if hasIc or (o.bw or 0) > 0 or o.vip then
 		local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(0, 14), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 1, ZIndex = 5, Parent = box })
 		UI.hlist(row, 2, true)
 		if hasIc then
@@ -868,6 +868,12 @@ local function setTag(a)
 			ic.ZIndex = 5
 			ic.LayoutOrder = 1
 			ic.Parent = row
+		end
+		if o.vip then
+			-- VIP のパス：金色の小さな札
+			local v = UI.text({ Text = "VIP", TextSize = 9, TextColor3 = Color3.fromRGB(60, 34, 4), BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(255, 210, 70), Size = UDim2.fromOffset(0, 12), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 0, ZIndex = 5, Parent = row })
+			UI.corner(v, 3)
+			UI.pad(v, 3, 0)
 		end
 		if (o.bw or 0) > 0 then
 			local w = UI.text({ Text = "W" .. o.bw, TextSize = 9, TextColor3 = Color3.fromRGB(255, 216, 74), BackgroundTransparency = 0.25, BackgroundColor3 = Color3.fromRGB(20, 14, 40), Size = UDim2.fromOffset(0, 12), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 2, ZIndex = 5, Parent = row })
@@ -1157,6 +1163,7 @@ do
 		-- よく使う順：イベント・ガチャ → 育てる（たまご・図鑑・バッグ・クラス）→ 遊び方
 		{ "gift", "イベント", Color3.fromRGB(230, 150, 40), function() Panels.event() end },
 		{ "ticket_shinryu", "ガチャ", Color3.fromRGB(58, 42, 138), function() Panels.gacha() end },
+		{ "gp_3", "ショップ", Color3.fromRGB(80, 174, 58), function() Panels.gemShop("pack") end },
 		{ "Misc/egg_gold", "たまご", Color3.fromRGB(232, 96, 168), function() Panels.eggs() end },
 		{ "book", "図鑑", Color3.fromRGB(146, 96, 228), function() Panels.dex() end },
 		{ "bag", "バッグ", Color3.fromRGB(70, 140, 240), function() Panels.bag() end },
@@ -1165,7 +1172,7 @@ do
 		{ "lumina_face", "遊び方", Color3.fromRGB(120, 210, 110), function() Tutorial.card(tutLayer()) end },
 	}
 	-- ボタン：濃い紺の板（ほかの窓と同じ）に太い黒ぶち。上に色の帯、アイコンは大きめ、文字はふちどり
-	local BW_, BH_, GAP = 46, 42, 4 -- 8つ並ぶので小さめ
+	local BW_, BH_, GAP = 46, 42, 4 -- 9つ並ぶので小さめ
 	-- 右上（コイン・ダイヤの下）に横一列。左はしのつまみで右へ隠せる
 	local RW = #items * (BW_ + GAP) - GAP
 	local menuBox = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(RW + 34, BH_ + 10), Position = UDim2.new(1, -2, 0, -4), ClipsDescendants = true, Parent = townHud })
@@ -3498,6 +3505,17 @@ R.Notice.OnClientEvent:Connect(function(kind, a, b, c)
 		end)
 		return
 	end
+	if kind == "pass" or kind == "pack" then
+		local SC = require(Shared.Config.Shop)
+		for _, p in (if kind == "pass" then SC.PASSES else SC.PACKS) do
+			if p.key == a then
+				toast("「" .. p.n .. "」を受け取った！ ありがとうございます", p.ic or "Icon/gift")
+			end
+		end
+		Audio.sfx("fanfare")
+		Panels.refresh()
+		return
+	end
 	if kind == "gems" then
 		toast(Panels.fmt(a) .. " ダイヤを受け取った！ ありがとうございます", "Icon/gem")
 		Audio.sfx("fanfare")
@@ -4417,8 +4435,8 @@ end
 
 local function syncActor(key: string, kind: string, x: number, y: number, opts)
 	local a = actors[key]
-	if a and kind == "player" and (a.opts.c ~= opts.c or a.opts.bw ~= opts.bw or a.opts.name ~= opts.name or a.opts.ti ~= opts.ti or a.opts.au ~= opts.au) then
-		a.opts.c, a.opts.bw, a.opts.name, a.opts.ti, a.opts.au = opts.c, opts.bw, opts.name, opts.ti, opts.au
+	if a and kind == "player" and (a.opts.c ~= opts.c or a.opts.bw ~= opts.bw or a.opts.name ~= opts.name or a.opts.ti ~= opts.ti or a.opts.au ~= opts.au or a.opts.vip ~= opts.vip) then
+		a.opts.c, a.opts.bw, a.opts.name, a.opts.ti, a.opts.au, a.opts.vip = opts.c, opts.bw, opts.name, opts.ti, opts.au, opts.vip
 		setTag(a)
 	end
 	if a and kind == "player" and a.opts.av ~= opts.av then
@@ -4512,7 +4530,7 @@ R.State.OnClientEvent:Connect(function(st)
 	if st.scene == "town" then
 		ensureTown()
 		for _, p in st.pl do
-			syncActor("p" .. p.u, "player", p.x, p.y, { name = p.n, av = p.av, c = p.c, bw = p.bw, ti = p.ti })
+			syncActor("p" .. p.u, "player", p.x, p.y, { name = p.n, av = p.av, c = p.c, bw = p.bw, ti = p.ti, vip = p.vip })
 			if p.pet then
 				local key = "pet" .. p.u
 				local pa = actors[key]
