@@ -3066,7 +3066,7 @@ function P.story()
 			SS.max = v
 			P.refresh()
 		end, nil, nx())
-		UI.text({ Text = "★1 クリア　★2 だれも倒れない　★3 " .. UI.fmtTime(sd.time) .. " 以内\n" .. (if best > 0 then "初回クリア報酬：受け取り済み" else "初回クリア報酬：" .. rwT), TextSize = 11, TextWrapped = true, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, 28), LayoutOrder = nx(), Parent = sfR })
+		UI.text({ Text = "★1 クリア　★2 だれも倒れない　★3 " .. UI.fmtTime(sd.time) .. " 以内\n" .. "初回クリア報酬：" .. rwT .. (if best > 0 then "（受け取り済み）" else ""), TextSize = 11, TextWrapped = true, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, 28), LayoutOrder = nx(), Parent = sfR })
 	end)
 end
 
