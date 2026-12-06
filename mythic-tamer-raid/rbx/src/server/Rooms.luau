@@ -142,6 +142,43 @@ function OPS.story(plr, ch, st, max)
 	return { ok = true, id = r.id }
 end
 
+-- 自動マッチ（ダンジョン・ストーリー）：同じ場所の、待っていて空きのあるルームに入る。なければ6人のルームを作る
+-- kind="dun"：a=ダンジョン番号・b=難易度。kind="story"：a=章・b=ステージ
+function OPS.match(plr, kind, a, b)
+	local same
+	if kind == "dun" then
+		if typeof(a) ~= "number" or not Dungeons[a] or (b ~= "Normal" and b ~= "Hard") then
+			return { err = "設定が変です" }
+		end
+		same = function(r)
+			return not r.raid and not r.story and r.d == a and r.diff == b
+		end
+	elseif kind == "story" then
+		if typeof(a) ~= "number" or typeof(b) ~= "number" or not Story.CH[a] or not Story.CH[a].st[b] then
+			return { err = "設定が変です" }
+		end
+		local why = Rooms.canStory(plr, a, b)
+		if why then
+			return { err = why }
+		end
+		local key = Story.key(a, b)
+		same = function(r)
+			return r.sk == key
+		end
+	else
+		return { err = "設定が変です" }
+	end
+	for _, r in Rooms.rooms do
+		if same(r) and r.state == "wait" and #r.members < r.max and r.max > 1 and Rooms.of[plr] ~= r then
+			return OPS.join(plr, r.id)
+		end
+	end
+	if kind == "dun" then
+		return OPS.create(plr, a, b, 1, 6)
+	end
+	return OPS.story(plr, a, b, 6)
+end
+
 function OPS.leave(plr)
 	Rooms.leave(plr)
 	return { ok = true }

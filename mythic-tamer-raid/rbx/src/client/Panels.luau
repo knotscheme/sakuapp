@@ -2397,12 +2397,20 @@ function P.gate()
 			glow = ec,
 			title = dn.n,
 			chips = advChip(dn.el, if dn.xm then { { "クリスマス限定", Color3.fromRGB(200, 40, 60) }, { "ボスごとにガチャチケット×3", UI.C.dim }, { "プレゼントが降ってくる", UI.C.dim } } else { { G.EL[dn.el].n .. "属性", ec }, { "エンドレス・10WAVEごとにボス", UI.C.dim } }),
-			cta = { { text = "ルームを作成", fn = function()
-				local res = ctx.room("create", RS.d, RS.diff, 1, RS.max)
-				if res and res.ok then
-					P.room()
-				end
-			end } },
+			cta = {
+				{ text = "みんなで挑む（自動マッチ）", fn = function()
+					local res = ctx.room("match", "dun", RS.d, RS.diff)
+					if res and res.ok then
+						P.room()
+					end
+				end },
+				{ text = "ルームを作成（" .. RS.max .. "人まで）", kind = "sub", fn = function()
+					local res = ctx.room("create", RS.d, RS.diff, 1, RS.max)
+					if res and res.ok then
+						P.room()
+					end
+				end },
+			},
 		})
 		UI.lhd(sfR, "難易度", nil, nx())
 		UI.seg(sfR, { { "Normal", "ノーマル" }, { "Hard", "ハード", "HP×2.5・レア×1.5" } }, RS.diff, function(k)
@@ -2591,10 +2599,14 @@ function P.raid()
 		if raidDiff ~= "Normal" then
 			UI.text({ Text = DF.n .. "：HP×" .. DF.hp .. "・攻撃×" .. DF.dm .. (if DF.reset then "・毎回HP満タン" else "") .. (if DF.egg == "red" then "・たまごは赤以上" else ""), TextSize = 10, TextColor3 = hex(DF.col), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, 14), LayoutOrder = nx(), Parent = sfR })
 		end
-		local shopB = UI.btn(sfR, { text = "メダル交換所（メダル " .. fmt(rr.medals or 0) .. "）", kind = "sub", order = nx() }, function()
+		-- メダル交換所：右の欄の下だと、ボタンの上で切れて見えるので、ボスの絵の右上に置く
+		local shopB = UI.btn(hero, { text = "メダル交換所（" .. fmt(rr.medals or 0) .. "）", kind = "sub" }, function()
 			P.raidShop()
 		end)
-		shopB.Size = UDim2.new(1, 0, 0, 28)
+		shopB.AnchorPoint = Vector2.new(1, 0)
+		shopB.Position = UDim2.new(1, -8, 0, 8)
+		shopB.Size = UDim2.fromOffset(170, 30)
+		shopB.ZIndex = 5
 		UI.lhd(sfR, "クリア報酬", nil, nx())
 		local rwf = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = nx(), Parent = sfR })
 		local gl = Instance.new("UIGridLayout")
@@ -2898,8 +2910,9 @@ function P.talk(lines, onDone: (() -> ())?, o)
 	end
 end
 
-local function storyGo(ch: number, st: number, max: number)
-	local res = ctx.room("story", ch, st, max)
+local function storyGo(ch: number, st: number, max: number?)
+	-- max が nil なら自動マッチ（同じステージの待っているルームに入る。なければ6人のルームを作る）
+	local res = if max then ctx.room("story", ch, st, max) else ctx.room("match", "story", ch, st)
 	if not (res and res.ok) then
 		return
 	end
@@ -3041,15 +3054,13 @@ function P.story()
 			glow = hex(G.EL[dn.el].c),
 			title = k .. "　" .. (if open_ then sd.n else "？？？") .. "　" .. starText(best),
 			chips = chips,
-			cta = { {
-				text = if open_ then "ルームを作成" else "前のステージをクリアすると開きます",
-				kind = "red",
-				dis = not open_,
-				fn = function()
+			-- 自動マッチ（同じステージの待っているルームに入る）か、人数を決めてルームを作る。どちらも先に会話
+			cta = (function()
+				local function go(mx: number?)
 					if not open_ then
 						return
 					end
-					local ch, st, mx = SS.ch, SS.st, SS.max
+					local ch, st = SS.ch, SS.st
 					ctx.close()
 					P.talk(sd.talk, function()
 						if not s.read[k] then
@@ -3057,8 +3068,19 @@ function P.story()
 						end
 						storyGo(ch, st, mx)
 					end, { ch = ch, st = st })
-				end,
-			} },
+				end
+				if not open_ then
+					return { { text = "前のステージをクリアすると開きます", dis = true, fn = function() end } }
+				end
+				return {
+					{ text = "みんなで挑む（自動マッチ）", fn = function()
+						go(nil)
+					end },
+					{ text = "ルームを作成（" .. SS.max .. "人まで）", kind = "sub", fn = function()
+						go(SS.max)
+					end },
+				}
+			end)(),
 		})
 		-- 最大人数はすぐ見える位置に（ダンジョンと同じ）
 		UI.lhd(sfR, "最大人数", nil, nx())
