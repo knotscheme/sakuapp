@@ -3785,7 +3785,8 @@ function P.result(res)
 				x = 36
 			end
 			local tl = UI.text({ Text = if num then (pre or "") .. "0" else top, TextSize = 16, TextColor3 = col or UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, TextScaled = false, Size = UDim2.new(1, -x - 4, 0, 22), Position = UDim2.fromOffset(x, 4), Parent = f })
-			UI.text({ Text = sub, TextSize = 10, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -x - 4, 0, 14), Position = UDim2.fromOffset(x, 26), Parent = f })
+			local vipT = string.find(sub, "VIP", 1, true) ~= nil -- VIP で2倍になった札は金色
+			UI.text({ Text = sub, TextSize = if vipT then 9 else 10, TextColor3 = if vipT then UI.C.gold else UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -x - 4, 0, 14), Position = UDim2.fromOffset(x, 26), Parent = f })
 			local sc = Instance.new("UIScale")
 			sc.Scale = 0
 			sc.Parent = f
@@ -3807,7 +3808,7 @@ function P.result(res)
 				tl.Text = top
 			end)
 		end
-		tile("Icon/coin", fmt(res.coins), "コイン", nil, res.coins)
+		tile("Icon/coin", fmt(res.coins), if res.vip then "コイン VIP×2" else "コイン", nil, res.coins)
 		if (res.gems or 0) > 0 then
 			tile("Icon/gem", fmt(res.gems), "ダイヤ", Color3.fromRGB(140, 220, 255), res.gems)
 		end
@@ -3835,7 +3836,7 @@ function P.result(res)
 				tile("Misc/egg_" .. res.first.egg, "×1", "初回クリア！", UI.C.green)
 			end
 		end
-		tile(nil, fmt(res.exp), "EXP", Color3.fromRGB(150, 230, 255), res.exp)
+		tile(nil, fmt(res.exp), if res.vip then "EXP VIP×2" else "EXP", Color3.fromRGB(150, 230, 255), res.exp)
 		if (res.lvup or 0) > 0 then
 			tile("Icon/crown", "Lv." .. res.lv, "レベルアップ！", UI.C.green)
 		end
@@ -4497,7 +4498,7 @@ function P.rwItems(rw)
 	return it
 end
 
-function P.idle(c: number, hours: number)
+function P.idle(c: number, hours: number, vip: boolean?)
 	-- 真ん中に大きなコイン → 「+40 コイン」→ 説明（何時間分）→ 真ん中に受け取るボタン
 	open("idle", "おかえりなさい！", 420, 190, function(body)
 		local w = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(64, 64), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 0), Parent = body })
@@ -4507,6 +4508,15 @@ function P.idle(c: number, hours: number)
 		local mins = math.floor(hours * 60 + 0.5)
 		local span = if mins < 60 then mins .. "分" else string.format("%.1f時間", hours)
 		UI.text({ Text = "放置中にモンスターたちが集めてくれました（" .. span .. "）", TextSize = 13, TextColor3 = UI.C.lav, Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 100), Parent = body })
+		if vip then
+			-- VIP：札と「2倍」を見せる
+			local vb = Sprite.new("Icon/vip_badge")
+			vb.Size = UDim2.fromOffset(53, 24)
+			vb.AnchorPoint = Vector2.new(1, 0)
+			vb.Position = UDim2.new(1, -4, 0, 4)
+			vb.Parent = body
+			UI.text({ Text = "放置報酬2倍！", TextSize = 12, TextColor3 = UI.C.gold, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(100, 14), Position = UDim2.new(1, -4, 0, 30), TextXAlignment = Enum.TextXAlignment.Right, Parent = body })
+		end
 		local br = bottomRow(body, 42)
 		local bl = br:FindFirstChildOfClass("UIListLayout")
 		if bl then
@@ -4665,12 +4675,61 @@ shopPasses = function(body: Frame, d)
 		for j, line in p.d do
 			UI.text({ Text = "・" .. line, TextSize = 12, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, -20, 0, 32), Position = UDim2.fromOffset(12, 114 + (j - 1) * 36), Parent = c })
 		end
-		UI.btn(c, { text = if has then "所持" elseif p.id ~= 0 then "R$ " .. fmt(p.rb) else "準備中", kind = if has or p.id == 0 then "gray" else "green", dis = has or p.id == 0, ts = 16, size = UDim2.new(1, -24, 0, 38), anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, 0, 1, -10) }, function()
+		UI.btn(c, { text = if has then "効果中" elseif p.id ~= 0 then "R$ " .. fmt(p.rb) else "準備中", kind = if has or p.id == 0 then "gray" else "green", dis = has or p.id == 0, ts = 16, size = UDim2.new(1, -24, 0, 38), anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, 0, 1, -10) }, function()
 			if p.id ~= 0 and not has then
 				MarketplaceService:PromptGamePassPurchase(game:GetService("Players").LocalPlayer, p.id)
 			end
 		end)
 	end
+end
+
+-- おすすめのパック（入ったときに1回）：大きな絵・中身・値段。「あとで」で閉じる
+function P.offer(key: string)
+	local p
+	for _, x in Shop.PACKS do
+		if x.key == key then
+			p = x
+		end
+	end
+	if not p or p.id == 0 then
+		return
+	end
+	open("offer", p.n, 520, 300, function(body)
+		local d = ctx.prof()
+		local done = p.once and d.bought and (d.bought[p.key] or 0) > 0
+		local holder = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(170, 170), Position = UDim2.fromOffset(4, 10), Parent = body })
+		local art = artSprite(p.ic, 160)(holder)
+		UI.pop(art)
+		if p.tag then
+			UI.badge(holder, p.tag, UI.C.red, true)
+		end
+		local x0 = 190
+		for j, line in Shop.packLines(p) do
+			UI.text({ Text = "・" .. line, TextSize = 15, TextColor3 = if j == 1 and p.mon then UI.C.gold else UI.C.text, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -x0, 0, 22), Position = UDim2.fromOffset(x0, 14 + (j - 1) * 28), Parent = body })
+		end
+		if p.mon then
+			local mh = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(80, 80), Position = UDim2.new(1, -6, 0, 110), Parent = body })
+			artSprite("Mon/" .. p.mon.id, 76, p.mon.shiny)(mh)
+		end
+		local br = bottomRow(body, 44)
+		local bl = br:FindFirstChildOfClass("UIListLayout")
+		if bl then
+			bl.HorizontalAlignment = Enum.HorizontalAlignment.Center
+		end
+		UI.btn(br, { text = "あとで", kind = "sub", size = UDim2.fromOffset(140, 42) }, function()
+			ctx.close()
+		end)
+		UI.btn(br, { text = if done then "購入済み" else "R$ " .. fmt(p.rb) .. " で買う", kind = if done then "gray" else "green", dis = done, ts = 17, size = UDim2.fromOffset(220, 42) }, function()
+			if done then
+				return
+			end
+			if p.pass then
+				MarketplaceService:PromptGamePassPurchase(game:GetService("Players").LocalPlayer, p.id)
+			else
+				MarketplaceService:PromptProductPurchase(game:GetService("Players").LocalPlayer, p.id)
+			end
+		end)
+	end)
 end
 
 -- ガチャのモンスターを押したとき：スキル・技・奥義を窓の上に重ねて出す（シークレットは当てるまで秘密）

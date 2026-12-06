@@ -320,7 +320,7 @@ local function onJoin(plr: Player)
 	push(plr)
 	R.Rooms:FireClient(plr, Rooms.view(plr, avOf))
 	if c >= 10 then
-		R.Notice:FireClient(plr, "idle", c, hours)
+		R.Notice:FireClient(plr, "idle", c, hours, ShopCfg.has(d, "vip"))
 	end
 end
 Players.PlayerAdded:Connect(onJoin)
@@ -1236,6 +1236,11 @@ end
 Players.PlayerAdded:Connect(function(q)
 	q:SetAttribute("adm", isAdmin(q) or nil)
 end)
+for _, q in Players:GetPlayers() do
+	task.spawn(function()
+		q:SetAttribute("adm", isAdmin(q) or nil)
+	end)
+end
 task.spawn(function()
 	while true do
 		loadAdmins()

@@ -877,8 +877,8 @@ local function setTag(a)
 			ad.ZIndex = 5
 			ad.Parent = row
 		end
-		if o.vip then
-			-- VIP のパス：金の札（tools/vip_cut.py）
+		if o.vip and not o.adm then
+			-- VIP のパス：金の札（tools/vip_cut.py）。管理者は管理者の札だけ
 			local v = Sprite.new("Icon/vip_badge")
 			v.Size = UDim2.fromOffset(40, 18)
 			v.LayoutOrder = 0
@@ -1153,6 +1153,63 @@ do
 	end)
 end
 local saveNote = UI.text({ Text = "", TextSize = 10, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(300, 12), Position = UDim2.new(1, -10, 0, 64), Parent = townHud })
+-- ショップ：右上のメニューの下に大きめのボタン。限定パックの絵が数秒ごとに跳ねて、上に「限定 残りN日」
+local shopBtn = UI.button({ Text = "", Size = UDim2.fromOffset(68, 74), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 116), BackgroundColor3 = Color3.new(1, 1, 1), Parent = townHud }, function()
+	Panels.gemShop("pack")
+end)
+do
+	for _, c in shopBtn:GetChildren() do
+		if c:IsA("UIStroke") or c.Name == "Hi" then
+			c:Destroy()
+		end
+	end
+	UI.grad(shopBtn, Color3.fromRGB(90, 52, 150), Color3.fromRGB(40, 22, 80))
+	UI.corner(shopBtn, 12)
+	UI.stroke(shopBtn, Color3.fromRGB(255, 216, 74), 2.5, 0)
+	local art = Sprite.new("Icon/pack_xmas26")
+	art.Size = UDim2.fromOffset(50, 50)
+	art.AnchorPoint = Vector2.new(0.5, 0)
+	art.Position = UDim2.new(0.5, 0, 0, 3)
+	art.ZIndex = 2
+	art.Parent = shopBtn
+	local lb = UI.text({ Text = "ショップ", TextSize = 12, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 1, -18), ZIndex = 3, Parent = shopBtn })
+	local ts = Instance.new("UIStroke")
+	ts.Color = Color3.fromRGB(6, 8, 15)
+	ts.Thickness = 1.5
+	ts.Parent = lb
+	local tag = UI.text({ Text = "", TextSize = 9, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(0, 15), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(0.5, 0, 0, 0), BackgroundTransparency = 0, BackgroundColor3 = UI.C.red, ZIndex = 4, Parent = shopBtn })
+	UI.corner(tag, 7)
+	UI.pad(tag, 5, 0)
+	UI.stroke(tag, Color3.new(0, 0, 0), 1.5, 0)
+	task.spawn(function()
+		local SC = require(Shared.Config.Shop)
+		while shopBtn.Parent do
+			-- いま売っていて、まだ買っていない限定パックがあれば、その絵と残り日数
+			local d = profile
+			local lim
+			for _, p in SC.PACKS do
+				if p.till and SC.packOpen(p) and not (d and d.bought and d.bought[p.key]) then
+					lim = p
+				end
+			end
+			if lim then
+				local y, m, dd = string.match(lim.till, "(%d+)-(%d+)-(%d+)")
+				-- 日本時間 23:59 ＝ 世界時 14:59
+				local endT = DateTime.fromUniversalTime(tonumber(y) :: number, tonumber(m) :: number, tonumber(dd) :: number, 14, 59, 59).UnixTimestamp
+				local left = math.max(0, math.ceil((endT - os.time()) / 86400))
+				tag.Text = "限定 残り" .. left .. "日"
+				tag.Visible = true
+			else
+				tag.Visible = false
+			end
+			-- ぴょんと跳ねる
+			UI.tween(art, 0.15, { Position = UDim2.new(0.5, 0, 0, -6) })
+			task.wait(0.16)
+			UI.tween(art, 0.25, { Position = UDim2.new(0.5, 0, 0, 3) })
+			task.wait(3.5)
+		end
+	end)
+end
 local roomBtn = UI.button({ Text = "ルームにいます", TextSize = 14, Visible = false, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(150, 30), Position = UDim2.new(1, -8, 0, 78), BackgroundColor3 = UI.C.red, Parent = townHud }, function()
 	Panels.room()
 end)
@@ -1173,7 +1230,6 @@ do
 		-- よく使う順：イベント・ガチャ → 育てる（たまご・図鑑・バッグ・クラス）→ 遊び方
 		{ "gift", "イベント", Color3.fromRGB(230, 150, 40), function() Panels.event() end },
 		{ "ticket_shinryu", "ガチャ", Color3.fromRGB(58, 42, 138), function() Panels.gacha() end },
-		{ "gp_3", "ショップ", Color3.fromRGB(80, 174, 58), function() Panels.gemShop("pack") end },
 		{ "Misc/egg_gold", "たまご", Color3.fromRGB(232, 96, 168), function() Panels.eggs() end },
 		{ "book", "図鑑", Color3.fromRGB(146, 96, 228), function() Panels.dex() end },
 		{ "bag", "バッグ", Color3.fromRGB(70, 140, 240), function() Panels.bag() end },
@@ -1182,7 +1238,7 @@ do
 		{ "lumina_face", "遊び方", Color3.fromRGB(120, 210, 110), function() Tutorial.card(tutLayer()) end },
 	}
 	-- ボタン：濃い紺の板（ほかの窓と同じ）に太い黒ぶち。上に色の帯、アイコンは大きめ、文字はふちどり
-	local BW_, BH_, GAP = 46, 42, 4 -- 9つ並ぶので小さめ
+	local BW_, BH_, GAP = 46, 42, 4 -- 8つ並ぶので小さめ
 	-- 右上（コイン・ダイヤの下）に横一列。左はしのつまみで右へ隠せる
 	local RW = #items * (BW_ + GAP) - GAP
 	local menuBox = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(RW + 34, BH_ + 10), Position = UDim2.new(1, -2, 0, -4), ClipsDescendants = true, Parent = townHud })
@@ -2735,6 +2791,7 @@ local function refreshProfile()
 end
 
 local updShown = false
+local offerShown = false -- おすすめパック・VIP のお知らせ（入ったときに1回）
 local tutWaiting = false
 R.Profile.OnClientEvent:Connect(function(d, serverTime, cs)
 	profile = d
@@ -2783,6 +2840,44 @@ R.Profile.OnClientEvent:Connect(function(d, serverTime, cs)
 			tutWaiting = false
 			if profile and profile.tut ~= 99 then
 				Tutorial.start()
+			end
+		end)
+	end
+	-- 入ったときに1回：VIP の効果のお知らせと、まだ買っていないおすすめパック（お知らせの窓のあと）
+	if not offerShown and d.tut == 99 then
+		offerShown = true
+		task.spawn(function()
+			local SC = require(Shared.Config.Shop)
+			task.wait(6)
+			for _ = 1, 180 do
+				if scene == "town" and not modal and not Panels.current then
+					break
+				end
+				task.wait(1)
+			end
+			local pd = profile
+			if not pd or scene ~= "town" or modal or Panels.current then
+				return
+			end
+			if SC.has(pd, "vip") then
+				toast("VIP特典が効いています：バトルのコイン・経験値2倍／放置報酬2倍", "Icon/pass_vip")
+			end
+			-- 期限つきの限定パック → スターターパック（Lv3から）の順に、まだ買っていないものを1つだけ
+			local pick
+			for _, p in SC.PACKS do
+				local got = pd.bought and pd.bought[p.key]
+				if not pick and p.id ~= 0 and p.till and SC.packOpen(p) and not got then
+					pick = p
+				end
+			end
+			for _, p in SC.PACKS do
+				local got = pd.bought and pd.bought[p.key]
+				if not pick and p.id ~= 0 and not p.till and not got and (pd.lv or 1) >= 3 then
+					pick = p
+				end
+			end
+			if pick then
+				Panels.offer(pick.key)
 			end
 		end)
 	end
@@ -3535,7 +3630,7 @@ R.Notice.OnClientEvent:Connect(function(kind, a, b, c)
 	if kind == "idle" then
 		task.delay(1.5, function()
 			if scene == "town" and not modal then
-				Panels.idle(a, b)
+				Panels.idle(a, b, c)
 			else
 				toast("放置中に " .. Panels.fmt(a) .. " コインを集めました")
 			end
