@@ -555,7 +555,36 @@ local function buildGround(sc: string, did: string?)
 			end
 		end
 	end
+	-- 地面の絵を先に読みこむ。弱い端末では大きな絵が読めずに黒いままのことがあるので、読めていない絵は何回か読みなおす
+	local imgs = {}
+	for _, c in ground:GetChildren() do
+		if c:IsA("ImageLabel") and c.Image ~= "" then
+			table.insert(imgs, c)
+		end
+	end
+	pcall(function()
+		game:GetService("ContentProvider"):PreloadAsync(imgs)
+	end)
 	loading.Text = ""
+	task.spawn(function()
+		for _ = 1, 6 do
+			task.wait(3)
+			local miss = 0
+			for _, c in imgs do
+				if c.Parent == ground and not c.IsLoaded then
+					miss += 1
+					local id = c.Image
+					c.Image = ""
+					task.defer(function()
+						c.Image = id
+					end)
+				end
+			end
+			if miss == 0 then
+				break
+			end
+		end
+	end)
 end
 
 --------------------------------------------------------------------------------
@@ -1764,19 +1793,35 @@ do
 				UI.corner(art, 8)
 				UI.text({ Text = cd.n, TextSize = 18, TextColor3 = UI.C.gold, Size = UDim2.new(1, -8, 0, 24), Position = UDim2.fromOffset(4, 138), ZIndex = 33, Parent = c })
 				UI.text({ Text = cd.d, TextSize = 13, TextWrapped = true, Size = UDim2.new(1, -12, 0, 36), Position = UDim2.fromOffset(6, 164), ZIndex = 33, Parent = c })
-				c.Activated:Connect(function()
+				-- 端末によっては Activated が来ない（指が少し動くと取り消される）ので、さわった時に決める
+				local function choose()
 					if pkBusy or (lastState and lastState.me and lastState.me.pk and lastState.me.pk.c) then
 						return
 					end
 					pkBusy = true
 					UI.pop(c)
 					Audio.sfx("pon")
-					local res = R.Pick:InvokeServer(i)
-					if res and res.err then
+					local my = pkKey
+					task.delay(3, function()
+						-- 返事が来ないまま：もう一度えらべるように
+						if pkKey == my and not (lastState and lastState.me and lastState.me.pk and lastState.me.pk.c) then
+							pkBusy = false
+						end
+					end)
+					local ok, res = pcall(function()
+						return R.Pick:InvokeServer(i)
+					end)
+					if not ok or (res and res.err) then
 						pkBusy = false
-						toast(res.err)
+						toast(if ok then res.err else "もう一度タップしてね")
+					end
+				end
+				c.InputBegan:Connect(function(input)
+					if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+						choose()
 					end
 				end)
+				c.Activated:Connect(choose)
 				pkCards[i] = c
 			end
 		end
@@ -1873,8 +1918,12 @@ do
 			end
 		end
 		local pk = st.me and st.me.pk
+		local pkWas = pkBox.Visible
 		pkBox.Visible = pk ~= nil and sg ~= nil and sg.ct == nil and not st.over
 		pkDim.Visible = pkBox.Visible
+		if pkBox.Visible and not pkWas and RV.autoBox then
+			RV.autoBox.Visible = false -- オートの設定がカードにかぶらないように閉じる
+		end
 		if pk and pkBox.Visible then
 			pkDraw(pk)
 		end
@@ -1919,6 +1968,7 @@ do
 	UI.stroke(aRing, Color3.fromRGB(120, 255, 140), 2, 0)
 	local aTx = UI.text({ Text = "AUTO", TextSize = 11, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(60, 14), Position = UDim2.new(0.5, 0, 1, 1), Parent = autoBtn })
 	local box = UI.frame({ BackgroundColor3 = Color3.fromRGB(16, 12, 34), BackgroundTransparency = 0.05, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(280, 296), Position = UDim2.new(1, -92, 1, -148), Visible = false, Active = true, ZIndex = 45, Parent = battleHud })
+	RV.autoBox = box
 	UI.corner(box, 10)
 	UI.stroke(box, UI.C.gold, 2, 0.2)
 	local function draw()
@@ -1949,7 +1999,7 @@ do
 		row("sp", "魔導書を使う")
 		row("hl", "回復のエサ（HP40%以下）")
 		row("bt", "攻撃のエサを使う")
-		UI.text({ Text = "ストーリーのクリア後（ひとりのとき）", TextSize = 11, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(250, 16), Position = UDim2.fromOffset(12, y + 2), ZIndex = 46, Parent = box })
+		UI.text({ Text = "ストーリーのクリア後", TextSize = 11, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(250, 16), Position = UDim2.fromOffset(12, y + 2), ZIndex = 46, Parent = box })
 		y += 20
 		local AF = { { "stop", "とめる" }, { "repeat", "くり返す" }, { "next", "次へ進む" } }
 		for i, o in AF do
@@ -3105,7 +3155,7 @@ R.Result.OnClientEvent:Connect(function(res)
 			local ch, si = string.match(res.story, "^(%d+)%-(%d+)$")
 			local sd = Story.CH[tonumber(ch) or 1] and Story.CH[tonumber(ch) or 1].st[tonumber(si) or 1]
 			local A = profile and profile.auto
-			local autoGo = type(A) == "table" and A.on and A.af ~= "stop" and not res.coop
+			local autoGo = type(A) == "table" and A.on and A.af ~= "stop"
 			Panels.fanfare(res, function()
 				if res.clear and sd and sd.after and not autoGo then
 					Panels.talk(sd.after, after, { ch = tonumber(ch) or 1, st = tonumber(si) or 1, after = true })

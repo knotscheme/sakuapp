@@ -3703,7 +3703,7 @@ function P.result(res)
 			end)
 			-- オート：ひとりのときは、数秒後にくり返す／次のステージへ（「とめる」で止まる）
 			local A = ctx.prof() and ctx.prof().auto
-			if type(A) == "table" and A.on and A.af ~= "stop" and not res.coop then
+			if type(A) == "table" and A.on and A.af ~= "stop" then -- 協力（自動マッチ）のときも、自分ひとりで次へ出撃する
 				local st = res.sst
 				if A.af == "next" and res.clear and Story.CH[res.sch] and Story.CH[res.sch].st[res.sst + 1] then
 					st = res.sst + 1
