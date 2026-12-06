@@ -871,6 +871,89 @@ function Fx.missile(x0: number, y0: number, el: string?, big: boolean?)
 end
 
 --------------------------------------------------------------------------------
+-- ボスの前の警告アニメ（ストーリー）。絵は Warn/（tools/warn_cut.py）。lv 1＝中ボス、2＝ラスボス（ドクロ）
+-- 帯が左右からすべりこみ、マークがはねて、文字がたたきつけられる。長さ（秒）を返す
+function Fx.warn(lv: number): number
+	if not screen then
+		return 0
+	end
+	local big = lv >= 2
+	local DUR = if big then 2.6 else 1.7
+	local root = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 60, Parent = screen })
+	local dim = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 60, Parent = root })
+	local red = UI.frame({ BackgroundColor3 = Color3.fromRGB(150, 0, 10), BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 60, Parent = root })
+	local stage = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(960, 540), ZIndex = 61, Parent = root })
+	local BW, BH = 1400, if big then 50 else 64
+	local bands = {}
+	local rows = if big then { 70, 120, 470, 520 } else { 150, 410 }
+	for i, y in rows do
+		local b = img("Warn/band", stage, BW, BH, 61)
+		b.Position = UDim2.fromOffset(480, y)
+		table.insert(bands, { o = b, y = y, dir = if i % 2 == 1 then 1 else -1 })
+	end
+	local mark = img(if big then "Warn/skull" else "Warn/mark", stage, if big then 230 else 132, if big then 234 else 112, 62)
+	local my = if big then 225 else 225
+	mark.Position = UDim2.fromOffset(480, my)
+	mark.ImageTransparency = 1
+	local ms = scaleOf(mark)
+	local word = img(if big then "Warn/danger" else "Warn/warning", stage, 416, if big then 105 else 100, 63)
+	local wy = if big then 395 else 330
+	word.Position = UDim2.fromOffset(480, wy)
+	word.ImageTransparency = 1
+	local wsc = scaleOf(word)
+	local T0 = if big then 0.9 else 0.25 -- 文字が出る時
+	run(DUR, root, function(t)
+		local env = math.clamp(t / 0.15, 0, 1) * math.clamp((DUR - t) / 0.25, 0, 1)
+		dim.BackgroundTransparency = 1 - (if big then 0.6 else 0.45) * env
+		if big then
+			-- 赤いフラッシュ2回と、ずっとゆっくり明滅
+			local f = 0
+			for _, ti in { 0, 0.35 } do
+				if t >= ti then
+					f = math.max(f, 1 - (t - ti) / 0.25)
+				end
+			end
+			red.BackgroundTransparency = 1 - math.max(f * 0.55, (0.12 + 0.08 * math.sin(t * 9)) * env)
+		end
+		-- 帯：はしから 0.25 秒ですべりこみ、そのあとゆっくり流れる
+		local inP = 1 - (1 - math.clamp(t / 0.25, 0, 1)) ^ 3
+		for _, b in bands do
+			local x = 480 + b.dir * ((1 - inP) * -BW + t * (if big then 120 else 50))
+			b.o.Position = UDim2.fromOffset(x, b.y)
+			b.o.ImageTransparency = 1 - env
+		end
+		-- マーク（中ボス：はねて2回ドクン／ラスボス：ドクロが下からせり上がって、ふるえる）
+		if big then
+			local p = math.clamp((t - 0.15) / 0.5, 0, 1)
+			local e = 1 - (1 - p) ^ 3
+			local jx, jy = 0, 0
+			if t > 0.65 then
+				jx, jy = math.random(-3, 3), math.random(-2, 2)
+			end
+			mark.Position = UDim2.fromOffset(480 + jx, my + (1 - e) * 120 + jy)
+			ms.Scale = 0.6 + 0.4 * e + (if t > 0.65 then 0.06 * math.max(0, math.sin((t - 0.65) * math.pi * 3.2)) else 0)
+			mark.ImageTransparency = 1 - math.min(p * 2, 1) * env
+		else
+			local p = math.clamp(t / 0.25, 0, 1)
+			local back = 1 + 2.7 * (p - 1) ^ 3 + 1.7 * (p - 1) ^ 2
+			ms.Scale = (if p < 1 then back else 1) + (if t > 0.25 and t < 1.2 then 0.15 * math.max(0, math.sin((t - 0.25) * math.pi * 2.2)) else 0)
+			mark.ImageTransparency = 1 - (if t > 0 then 1 else 0) * env
+		end
+		-- 文字：大きい所からたたきつける → 点滅
+		if t >= T0 then
+			local q = math.clamp((t - T0) / 0.13, 0, 1)
+			wsc.Scale = (if big then 2.6 else 1.8) - (if big then 1.6 else 0.8) * q
+			local blink = (t > T0 + 0.25 and t < T0 + 0.85 and math.floor((t - T0) / 0.12) % 2 == 1)
+			word.ImageTransparency = 1 - (if blink then 0.45 else 1) * env * q
+			if big and t > T0 + 0.13 then
+				word.Position = UDim2.fromOffset(480 + math.random(-2, 2), wy + math.random(-1, 1))
+			end
+		end
+	end)
+	return DUR
+end
+
+--------------------------------------------------------------------------------
 -- 描きおこしの技エフェクト（連番シート）：アトラス（FxSheet）から1コマずつ切りかえて再生する
 local RS = game:GetService("ReplicatedStorage")
 local SHEETS = require(RS:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("FxSheets"))

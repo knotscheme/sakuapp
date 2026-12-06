@@ -104,7 +104,8 @@
   "StorySkyRuins",
   "StoryVolcano",
   "StoryXmas",
-  "Town"
+  "Town",
+  "Warn"
  ],
  "Class_0.png": {
   "sha": "7faf246fb70e81da1cb59320fb0dfb9cc6c3070e",
@@ -369,5 +370,9 @@
  "MonHD_1.png": {
   "sha": "b7720ecbfa564829c0a51e8ddec76ad91ecdeca1",
   "id": 110045504520743
+ },
+ "Warn_0.png": {
+  "sha": "a0ecb5abdb4581c75aabbab9f66f94af378199f1",
+  "id": 107072959227625
  }
 }

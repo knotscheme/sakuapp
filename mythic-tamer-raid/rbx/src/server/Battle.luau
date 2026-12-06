@@ -1137,8 +1137,16 @@ function Battle:stepOne(dt: number)
 	self.spawnT -= dt * self.speed
 	self.waveT += dt * self.speed
 	if #self.queue > 0 and self.spawnT <= 0 and #self.en < 32 then
-		self.spawnT = self.spawnGap
-		self:spawn(table.remove(self.queue, 1))
+		local q = self.queue[1]
+		if q.elite and self.story and not q.warned then
+			-- ストーリーの中ボス：先に警告アニメ（クライアントの fx "warn"）を出して、少し待ってから出す
+			q.warned = true
+			self.spawnT = 1.8
+			self:fx("warn", 0, 0, 1)
+		else
+			self.spawnT = self.spawnGap
+			self:spawn(table.remove(self.queue, 1))
+		end
 	end
 	if not self.raid and not self.story and not self.boss and #self.queue == 0 and (#self.en == 0 or self.waveT >= 25) then
 		self.between -= dt * self.speed
@@ -1718,9 +1726,10 @@ function Battle:storyScreen()
 	self.spawnGap = 0.5
 	self.spawnT = if self.scrI > 1 then 2.2 else 0.6 -- 2画面目からはスクロールが終わるのを待って出す
 	if sc.boss then
-		self.bossN += 1
-		self.boss = self:spawn({ id = d.boss, hp = self.base * 60 * self.hpG, boss = true })
-		self:fx("wave", 0, 0, self.scrI, Monsters[d.boss].n, true)
+		-- ラスボス：スクロールが終わったら警告アニメ（ドクロ）→ ボスが出る（storyStep の bossW）
+		self.bossW = 4.2
+		self.spawnT = 4.6
+		self.warnT = if self.scrI > 1 then 1.6 else 0
 	elseif self.scrI > 1 then
 		self:fx("scr", 0, 0, self.scrI, #self.sst.scr)
 	end
@@ -1737,7 +1746,24 @@ function Battle:storyStep(dt: number): boolean
 		end
 		return true
 	end
-	if self.lock and #self.queue == 0 and #self.en == 0 then
+	if self.warnT then
+		self.warnT -= dt
+		if self.warnT <= 0 then
+			self.warnT = nil
+			self:fx("warn", 0, 0, 2)
+		end
+	end
+	if self.bossW then
+		self.bossW -= dt
+		if self.bossW <= 0 then
+			self.bossW = nil
+			local d = self.d
+			self.bossN += 1
+			self.boss = self:spawn({ id = d.boss, hp = self.base * 60 * self.hpG, boss = true })
+			self:fx("wave", 0, 0, self.scrI, Monsters[d.boss].n, true)
+		end
+	end
+	if self.lock and not self.bossW and #self.queue == 0 and #self.en == 0 then
 		if self.scrI >= #self.sst.scr then
 			self:storyEnd(true)
 			return true

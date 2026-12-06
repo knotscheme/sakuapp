@@ -184,6 +184,8 @@ module('MonS', [(n, _shiny(im)) for n, im in ALL['Mon']])
 
 # レア度のオーラ（tools/aura_sheet.py。1コマ 120×102・8コマのループ）
 module('Aura', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/aura/*.png'))])
+# ボスの前の警告アニメ（tools/warn_cut.py）
+module('Warn', [(n, Image.open(f'assets/pixel/warn/{n}.png')) for n in ('band', 'mark', 'skull', 'warning', 'danger')])
 
 # ---- アトラスを作る（グループごと。棚づめ）
 def pack(items, M=1024):
