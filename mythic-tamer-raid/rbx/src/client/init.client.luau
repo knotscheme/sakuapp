@@ -1152,7 +1152,7 @@ do
 		Panels.gemShop()
 	end)
 end
-local saveNote = UI.text({ Text = "", TextSize = 10, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(300, 12), Position = UDim2.new(1, -10, 0, 64), Parent = townHud })
+local saveNote = UI.text({ Text = "", TextSize = 10, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(300, 12), Position = UDim2.new(1, -78, 0, 58), Parent = townHud }) -- 右はしの管理ボタンの左
 -- ショップ：右上のメニューの下に大きめのボタン。限定パックの絵が数秒ごとに跳ねて、上に「限定 残りN日」
 local shopBtn = UI.button({ Text = "", Size = UDim2.fromOffset(68, 74), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 116), BackgroundColor3 = Color3.new(1, 1, 1), Parent = townHud }, function()
 	Panels.gemShop("pack")
@@ -3599,7 +3599,7 @@ do
 		end
 		if cmd == "ok" and not townHud:FindFirstChild("AdminBtn") then
 			-- ダッシュボタンの上
-			local ab = UI.btn(townHud, { text = "管理", kind = "sub", ts = 11, size = UDim2.fromOffset(56, 26), anchor = Vector2.new(1, 0), pos = UDim2.new(1, -378, 0, 52) }, function() -- 右上のメニューの下（左はし）に小さく・管理者だけ
+			local ab = UI.btn(townHud, { text = "管理", kind = "sub", ts = 11, size = UDim2.fromOffset(60, 24), anchor = Vector2.new(1, 0), pos = UDim2.new(1, -10, 0, 52) }, function() -- 右上のメニューの下、右はしに小さく・管理者だけ
 				openAdmin()
 			end)
 			ab.Name = "AdminBtn"
