@@ -18,6 +18,7 @@ local mqChips, mqIdx = nil, -1
 local Dungeons = require(Shared.Config.Dungeons)
 local Story = require(Shared.Config.Story)
 -- レイドのもの（ローカル変数の数の上限 200 をこえないよう、1つの表にまとめる）
+local TownMap = require(Shared.Config.TownMap)
 local RV = { extra = {}, R = require(Shared.Config.Raid), on = false, gate = { 1640, 330 }, viewH = 680, npc = { x = 1770, y = 400, n = "メダル商人ギル", av = "3,h3,2,f9,1,blazer,0,crown,cloak,beast" } } -- gate：レイドの門の足もと（サーバーの BLOCK と同じ）
 local Bal = require(Shared.Config.Balance)
 local Daily = require(Shared.Config.Daily)
@@ -4751,6 +4752,15 @@ RunService.RenderStepped:Connect(function(dt)
 			if o then
 				local f = if o.flip then -1 else 1
 				local bx, by = o.x - f * 52, o.y + 4
+				-- 街のペットも、建物・看板・柱などの上（TownMap）には行かない：後ろがだめなら前・下・上・すぐそばの順
+				if scene == "town" and not TownMap.walkable(bx, by) then
+					for _, c in { { o.x + f * 52, o.y + 4 }, { o.x - f * 30, o.y + 22 }, { o.x + f * 30, o.y + 22 }, { o.x - f * 30, o.y - 18 }, { o.x, o.y + 6 } } do
+						if TownMap.walkable(c[1], c[2]) then
+							bx, by = c[1], c[2]
+							break
+						end
+					end
+				end
 				if (Vector2.new(bx, by) - Vector2.new(a.tx, a.ty)).Magnitude > 14 then
 					a.tx, a.ty = bx, by
 				end
@@ -4765,8 +4775,18 @@ RunService.RenderStepped:Connect(function(dt)
 				a.x, a.y = a.tx, a.ty
 			else
 				local kk = if a.owner then 1 - math.exp(-4 * dt) else k
-				a.x += dx * kk
-				a.y += dy * kk
+				local nx, ny = a.x + dx * kk, a.y + dy * kk
+				if a.owner and scene == "town" and TownMap.walkable(a.x, a.y) and not TownMap.walkable(nx, ny) then
+					-- ペットが通れない所に入りそう：横か縦だけ進める（壁ぞいにすべる）。どちらもだめなら止まる
+					if TownMap.walkable(nx, a.y) then
+						ny = a.y
+					elseif TownMap.walkable(a.x, ny) then
+						nx = a.x
+					else
+						nx, ny = a.x, a.y
+					end
+				end
+				a.x, a.y = nx, ny
 			end
 			local mv = math.abs(dx) + math.abs(dy)
 			a.moving = if mv > 1.5 then math.min(1, a.moving + dt * 6) else math.max(0, a.moving - dt * 6)
