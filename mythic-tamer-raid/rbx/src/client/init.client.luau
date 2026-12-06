@@ -568,7 +568,7 @@ local function setTag(a)
 	vl.Parent = box
 	-- オートプレイ中：いちばん上にぐるぐる（回る）
 	if o.au then
-		local sw = Sprite.new("Icon/swirl")
+		local sw = Sprite.new("Icon/auto_spin")
 		sw.Size = UDim2.fromOffset(18, 18)
 		sw.LayoutOrder = -1
 		sw.ZIndex = 5
@@ -1736,14 +1736,20 @@ do
 		end
 		R.Auto:FireServer(A)
 	end
-	local autoBtn = UI.button({ Name = "AutoBtn", Text = "", Size = UDim2.fromOffset(86, 30), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -92, 1, -80), BackgroundColor3 = UI.C.panel, Parent = battleHud })
-	local aIc = Sprite.new("Icon/swirl")
-	aIc.AnchorPoint = Vector2.new(0.5, 0.5)
-	aIc.Size = UDim2.fromOffset(20, 20)
-	aIc.Position = UDim2.fromOffset(16, 15)
-	aIc.Parent = autoBtn
-	local aTx = UI.text({ Text = "AUTO", TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(56, 30), Position = UDim2.fromOffset(30, 0), Parent = autoBtn })
-	local box = UI.frame({ BackgroundColor3 = Color3.fromRGB(16, 12, 34), BackgroundTransparency = 0.05, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(280, 286), Position = UDim2.new(1, -92, 1, -116), Visible = false, Active = true, ZIndex = 45, Parent = battleHud })
+	-- ボタンはオートの絵（青い四角に矢印2本）。下に小さく「AUTO」／オンのときは「ON」
+	local autoBtn = Instance.new("ImageButton")
+	autoBtn.Name = "AutoBtn"
+	autoBtn.BackgroundTransparency = 1
+	autoBtn.AnchorPoint = Vector2.new(1, 1)
+	autoBtn.Size = UDim2.fromOffset(44, 44)
+	autoBtn.Position = UDim2.new(1, -96, 1, -96)
+	Sprite.apply(autoBtn :: any, "Icon/auto")
+	autoBtn.Parent = battleHud
+	local aRing = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 4, 1, 4), Position = UDim2.fromOffset(-2, -2), Visible = false, Parent = autoBtn })
+	UI.corner(aRing, 6)
+	UI.stroke(aRing, Color3.fromRGB(120, 255, 140), 2, 0)
+	local aTx = UI.text({ Text = "AUTO", TextSize = 11, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(60, 14), Position = UDim2.new(0.5, 0, 1, 1), Parent = autoBtn })
+	local box = UI.frame({ BackgroundColor3 = Color3.fromRGB(16, 12, 34), BackgroundTransparency = 0.05, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(280, 286), Position = UDim2.new(1, -92, 1, -148), Visible = false, Active = true, ZIndex = 45, Parent = battleHud })
 	UI.corner(box, 10)
 	UI.stroke(box, UI.C.gold, 2, 0.2)
 	local function draw()
@@ -1798,12 +1804,17 @@ do
 		while true do
 			local dt = task.wait()
 			local on = profile ~= nil and type(profile.auto) == "table" and profile.auto.on == true
-			autoBtn.BackgroundColor3 = if on then Color3.fromRGB(46, 150, 90) else UI.C.panel
-			aTx.Text = if on then "AUTO" else "AUTO"
-			aTx.TextColor3 = if on then Color3.new(1, 1, 1) else UI.C.lav
+			aRing.Visible = on
+			aTx.Text = if on then "AUTO ON" else "AUTO"
+			aTx.TextColor3 = if on then Color3.fromRGB(120, 255, 140) else UI.C.lav
 			if on then
-				aIc.Rotation = (aIc.Rotation + dt * 240) % 360
+				-- オン：ふちが少し明るくなったり暗くなったり
+				local st = aRing:FindFirstChildOfClass("UIStroke")
+				if st then
+					st.Transparency = 0.3 + 0.3 * math.sin(os.clock() * 4)
+				end
 			end
+			local _ = dt
 		end
 	end)
 end
