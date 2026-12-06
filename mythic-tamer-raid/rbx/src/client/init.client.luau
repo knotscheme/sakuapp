@@ -391,27 +391,24 @@ local function buildGround(sc: string, did: string?)
 		Sprite.release("RaidBg/")
 		local dun, sk = string.match(did, "^S:([^:]+):(.+)$")
 		for _, d in Dungeons do
+			Sprite.release("Arena" .. d.id .. "/")
 			if d.id ~= dun then
-				Sprite.release("Arena" .. d.id .. "/")
+				Sprite.release("Story" .. d.id .. "/")
 			end
 		end
 		local ch, si = string.match(sk or "", "^(%d+)%-(%d+)$")
 		local sd = Story.CH[tonumber(ch) or 1] and Story.CH[tonumber(ch) or 1].st[tonumber(si) or 1]
 		local len = if sd then Story.len(sd) else Story.SW * 3
-		local segs = math.ceil((len + 700) / 1536)
-		for sgi = 0, segs - 1 do
-			local mir = sgi % 2 == 1
-			local ox = Story.X0 + sgi * 1536
-			for i = -3, 2 do
-				for j = -2, 1 do
-					local nm = string.gsub("a" .. i .. "_" .. j, "%-", "m")
-					local l = Sprite.new("Arena" .. dun .. "/" .. nm, mir)
-					l.Size = UDim2.fromOffset(257, 257)
-					l.Position = UDim2.fromOffset(ox + (if mir then (2 - i) else (i + 3)) * 256, j * 256)
-					l.Parent = ground
-					task.wait()
-				end
+		-- ストーリー専用の横スクロールの地面（tools/make_story_map.py。横12枚でくり返し、台は無し）
+		local cols = math.ceil((len + 700) / 256)
+		for k = 0, cols - 1 do
+			for j = 0, 3 do
+				local l = Sprite.new("Story" .. dun .. "/s" .. (k % 12) .. "_" .. j)
+				l.Size = UDim2.fromOffset(257, 257)
+				l.Position = UDim2.fromOffset(Story.X0 + k * 256, (j - 2) * 256)
+				l.Parent = ground
 			end
+			task.wait()
 		end
 		for k, c in (sd and sd.chests) or {} do
 			local l = Sprite.new("Icon/chest")
@@ -426,6 +423,7 @@ local function buildGround(sc: string, did: string?)
 	else
 		Sprite.release("RaidBg/")
 		for _, d in Dungeons do
+			Sprite.release("Story" .. d.id .. "/")
 			if d.id ~= did then
 				Sprite.release("Arena" .. d.id .. "/")
 			end
@@ -1604,6 +1602,7 @@ end
 local storyHud
 do
 	-- ストーリー：画面クリアでバフのカードを3枚。1枚えらぶと、全員そろったところで次の画面へ自動で進む
+	local pkDim = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.5, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 800, 1, 800), Visible = false, ZIndex = 29, Parent = battleHud })
 	local pkBox = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(500, 250), Position = UDim2.fromScale(0.5, 0.47), Visible = false, ZIndex = 30, Parent = battleHud })
 	local pkTitle = UI.text({ Text = "", TextSize = 20, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 26), ZIndex = 31, Parent = pkBox })
 	local pkRow = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 220), Position = UDim2.fromOffset(0, 34), ZIndex = 31, Parent = pkBox })
@@ -1754,6 +1753,7 @@ do
 		end
 		local pk = st.me and st.me.pk
 		pkBox.Visible = pk ~= nil and sg ~= nil and sg.ct == nil and not st.over
+		pkDim.Visible = pkBox.Visible
 		if pk and pkBox.Visible then
 			pkDraw(pk)
 		end
@@ -3007,8 +3007,59 @@ local function setScene(sc: string, did: string?)
 	townHud.Visible = sc == "town"
 	battleHud.Visible = sc == "battle"
 	tint.BackgroundTransparency = 1
+	-- 読み込みの幕：地面を作り終えて、カメラが落ちつくまで隠す（変な位置の地面が見えないように）
+	local cv = RV.cover
+	if not cv then
+		cv = UI.frame({ Name = "LoadCover", BackgroundColor3 = Color3.fromRGB(11, 8, 20), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 800, 1, 800), ZIndex = 90, Active = true, Parent = root })
+		local spin = Sprite.new("Icon/auto_spin")
+		spin.Name = "Spin"
+		spin.AnchorPoint = Vector2.new(0.5, 0.5)
+		spin.Size = UDim2.fromOffset(40, 40)
+		spin.Position = UDim2.new(0.5, 0, 0.5, -16)
+		spin.ZIndex = 91
+		spin.Parent = cv
+		UI.text({ Name = "Txt", Text = "読み込み中…", TextSize = 16, Size = UDim2.fromOffset(300, 22), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.5, 14), ZIndex = 91, Parent = cv })
+		task.spawn(function()
+			while cv.Parent do
+				local dt = task.wait()
+				if cv.Visible then
+					spin.Rotation = (spin.Rotation + dt * 240) % 360
+				end
+			end
+		end)
+		RV.cover = cv
+	end
+	RV.coverN = (RV.coverN or 0) + 1
+	local myCover = RV.coverN
+	cv.Visible = true
+	cv.BackgroundTransparency = 0
+	RV.sbx0, RV.sbx1 = nil, nil
 	buildGround(sc, did)
 	switching = false
+	task.delay(0.5, function()
+		if RV.coverN ~= myCover then
+			return
+		end
+		UI.tween(cv, 0.3, { BackgroundTransparency = 1 })
+		for _, c in cv:GetChildren() do
+			if c:IsA("ImageLabel") then
+				UI.tween(c, 0.3, { ImageTransparency = 1 })
+			elseif c:IsA("TextLabel") then
+				UI.tween(c, 0.3, { TextTransparency = 1 })
+			end
+		end
+		task.wait(0.3)
+		if RV.coverN == myCover then
+			cv.Visible = false
+			for _, c in cv:GetChildren() do
+				if c:IsA("ImageLabel") then
+					c.ImageTransparency = 0
+				elseif c:IsA("TextLabel") then
+					c.TextTransparency = 0
+				end
+			end
+		end
+	end)
 end
 
 -- パーティ（バトル）：タップで交代

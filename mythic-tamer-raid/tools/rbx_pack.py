@@ -108,6 +108,11 @@ for dd in sorted(glob.glob('rbx/assets/arena/*/')):
     _cx, _cy = 3 * 256, 2 * 256
     _dun.append((did, _m.crop((_cx - 384, _cy - 320, _cx + 384, _cy + 320)).resize((192, 160), Image.BOX)))
 module('DunBg', _dun)
+# ストーリーの横スクロールの地面（tools/make_story_map.py。256×256 を 横12×縦4。Story<id>/s<i>_<j>）と、会話の背景（StoryBg/<id>）
+for dd in sorted(glob.glob('rbx/assets/story/*/')):
+    did = os.path.basename(dd.rstrip('/'))
+    module('Story' + did, [('s' + os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob(dd + '*.png'))])
+module('StoryBg', [(os.path.basename(f)[3:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/story/bg_*.png'))])
 # 着せかえのパーツ（128×128。マント→体→本→頭→顔→髪→帽子の順に重ねる）
 module('Av', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/av/*.png'))])
 # アイコン（餌・魔導書・宝箱）

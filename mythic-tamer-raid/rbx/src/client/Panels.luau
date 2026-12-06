@@ -2731,7 +2731,7 @@ function P.talk(lines, onDone: (() -> ())?, o)
 	local C = o and Story.CH[o.ch]
 	local sd = C and C.st[o.st]
 	if C then
-		local bg = Sprite.new("DunBg/" .. Dungeons[C.d].id)
+		local bg = Sprite.new("StoryBg/" .. Dungeons[C.d].id) -- ストーリーの横スクロールの地面（台の無い道）
 		bg.Size = UDim2.fromScale(1, 1)
 		bg.ScaleType = Enum.ScaleType.Crop
 		bg.ImageColor3 = Color3.fromRGB(110, 115, 125)

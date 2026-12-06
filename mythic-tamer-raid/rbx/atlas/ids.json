@@ -269,5 +269,81 @@
  "Card_0.png": {
   "sha": "c035f83485a535dfda89643386cfc220c1e826d0",
   "id": 70408528148653
+ },
+ "StoryAbyssTemple_0.png": {
+  "sha": "4a69e7fbebf103e55165d27e3c8e0c9194e7cd81",
+  "id": 94177012237879
+ },
+ "StoryAbyssTemple_1.png": {
+  "sha": "0108408c836013928477c0f536fd3ec95d96fb30",
+  "id": 96198694739045
+ },
+ "StoryAbyssTemple_2.png": {
+  "sha": "ad76434c920ebdebc7172a5407e4e1662d893c53",
+  "id": 88637710743962
+ },
+ "StoryDemonCitadel_0.png": {
+  "sha": "5514656cf833d1d96afce87c608d0b7317981ed2",
+  "id": 79941154051534
+ },
+ "StoryDemonCitadel_1.png": {
+  "sha": "e1150b90c470f83a801eea238215f86b27f57cbe",
+  "id": 78101669227717
+ },
+ "StoryDemonCitadel_2.png": {
+  "sha": "04ab3509fa12219a4d971e88e99b59328bfa9dad",
+  "id": 71388376743469
+ },
+ "StoryGrassland_0.png": {
+  "sha": "f9ea6099422efba2d1fd24a036bdca3a826b1f6e",
+  "id": 126051281320018
+ },
+ "StoryGrassland_1.png": {
+  "sha": "1a436b0ad7c559bc3210e2b1b12f8ea5bc303f6a",
+  "id": 81443826657882
+ },
+ "StoryGrassland_2.png": {
+  "sha": "c25c7052ab03704fb8627828176f70c8014337ba",
+  "id": 87259457750767
+ },
+ "StorySkyRuins_0.png": {
+  "sha": "92481f98518e259bcf6b89489c1cb60b5a71044b",
+  "id": 120675065506118
+ },
+ "StorySkyRuins_1.png": {
+  "sha": "c65a3b3bd72d70e1f8c282bc2b9b2a72a0b2c877",
+  "id": 134454437220348
+ },
+ "StorySkyRuins_2.png": {
+  "sha": "d3c216f3e8962a43ce11e89c20db45fb7c9824ef",
+  "id": 121466282389193
+ },
+ "StoryVolcano_0.png": {
+  "sha": "24dfe63614f8693b956afb959070b3a6a1b975c0",
+  "id": 120241766333259
+ },
+ "StoryVolcano_1.png": {
+  "sha": "8e9651b29afe72db7fb6da681661a97c5ec567d2",
+  "id": 110559340912774
+ },
+ "StoryVolcano_2.png": {
+  "sha": "eda171e17ceb42ff4a09f52cbec6e705b86fcf89",
+  "id": 138226255946332
+ },
+ "StoryXmas_0.png": {
+  "sha": "a4889a9400b6c3e09cdfeea618fc5c58caa342ce",
+  "id": 112314140557215
+ },
+ "StoryXmas_1.png": {
+  "sha": "4044a8e205a7bce951e0965d78e8dc57306e1f79",
+  "id": 110311164576371
+ },
+ "StoryXmas_2.png": {
+  "sha": "29842ae59663227d68441b10b03ed7795ae0ffdb",
+  "id": 87260878307977
+ },
+ "StoryBg_0.png": {
+  "sha": "178e687359e32dacec77fbb4936c6fe52356d742",
+  "id": 118082530918361
  }
 }
