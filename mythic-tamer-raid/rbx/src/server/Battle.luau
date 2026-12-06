@@ -144,6 +144,20 @@ function Battle.new(members, cfg)
 	for _, c in (if sst then sst.chests or {} else d.chests) do
 		table.insert(self.chests, { x = c[1], y = c[2], open = false })
 	end
+	-- ストーリー：画面ごとにランダムで宝箱（1画面に1個、ときどき2個）。中身はダンジョンと同じ。位置は snapshot の chp で送る
+	if sst then
+		for i = 1, #sst.scr do
+			local x0 = Story.X0 + (i - 1) * Story.SW
+			for _ = 1, if rng:NextNumber() < 0.4 then 2 else 1 do
+				table.insert(self.chests, { x = math.floor(x0 + 140 + rng:NextNumber() * (Story.SW - 280)), y = math.floor(Story.Y0 + 40 + rng:NextNumber() * (Story.Y1 - Story.Y0 - 50)), open = false })
+			end
+		end
+		local t = {}
+		for _, c in self.chests do
+			table.insert(t, c.x .. "," .. c.y)
+		end
+		self.chp = table.concat(t, ";")
+	end
 	local PP = { { -28, -10 }, { 28, -10 }, { -28, 30 }, { 28, 30 }, { -84, 10 }, { 84, 10 } }
 	local ppk = if #members >= 5 then 1.6 else 1 -- 5〜6人は出発の位置を広げて重ならないように
 	local MO = { { 62, 8 }, { -62, 8 }, { 0, 36 }, { 80, 30 } }
@@ -1952,6 +1966,7 @@ function Battle:snapshot()
 		over = self.over or nil,
 		rd = self:raidView(),
 		sg = self:storyView(),
+		chp = self.chp, -- ストーリーの宝箱の位置（"x,y;x,y"）
 	}
 end
 

@@ -218,6 +218,7 @@ local function buildGround(sc: string, did: string?)
 		RV.front = nil
 	end
 	chestImgs = {}
+	RV.chpK = nil
 	giftImgs = {}
 	loading.Text = "読み込み中…"
 	if sc == "town" then
@@ -410,16 +411,7 @@ local function buildGround(sc: string, did: string?)
 			end
 			task.wait()
 		end
-		for k, c in (sd and sd.chests) or {} do
-			local l = Sprite.new("Icon/chest")
-			local _, w, h = Sprite.content("Icon/chest")
-			l.Size = UDim2.fromOffset(w, h)
-			l.AnchorPoint = Vector2.new(0.5, 1)
-			l.Position = UDim2.fromOffset(c[1], c[2])
-			l.ZIndex = 2
-			l.Parent = ground
-			chestImgs[k] = { l = l, open = false, gl = addGlint(l) }
-		end
+		-- 宝箱はサーバーがランダムに置く（snapshot の chp を見て、あとから置く）
 	else
 		Sprite.release("RaidBg/")
 		for _, d in Dungeons do
@@ -3955,6 +3947,22 @@ R.State.OnClientEvent:Connect(function(st)
 			syncActor("e" .. e.id, "enemy", e.x, e.y, { k = e.k, hp = e.hp, mh = e.mh, barCol = if e.boss or e.el then Color3.fromRGB(255, 60, 60) else UI.C.red, f = e.f, shiny = e.s, name = nm, ch = e.ch, br = e.br, boss = e.boss or e.el })
 		end
 		RV.hud(st, rboss)
+		-- ストーリーの宝箱：サーバーがランダムに決めた位置に置く（地面ができてから1回）
+		if st.chp and RV.chpK ~= st.chp and not switching then
+			RV.chpK = st.chp
+			local k = 0
+			for xs, ys in string.gmatch(st.chp, "(%-?%d+),(%-?%d+)") do
+				k += 1
+				local l = Sprite.new("Icon/chest")
+				local _, w, h = Sprite.content("Icon/chest")
+				l.Size = UDim2.fromOffset(w, h)
+				l.AnchorPoint = Vector2.new(0.5, 1)
+				l.Position = UDim2.fromOffset(tonumber(xs) or 0, tonumber(ys) or 0)
+				l.ZIndex = 2
+				l.Parent = ground
+				chestImgs[k] = { l = l, open = false, gl = addGlint(l) }
+			end
+		end
 		-- 宝箱は人ごと：自分が開けたものだけ開いて、3秒後に消える
 		local myCs = st.me and st.me.cs or ""
 		for i, c in chestImgs do
