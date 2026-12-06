@@ -1027,7 +1027,8 @@ function Battle:stepOne(dt: number)
 		local d = hyp(dx, dy)
 		local walkX = 0
 		if d > 2 then
-			local s = math.min(d, 90 * dt)
+			-- はなれるほど速く追いつく（画面送りで主人がすべって進んでも、遅れて歩いてこないように）
+			local s = math.min(d, math.max(90, d * 4) * dt)
 			m.x += dx / d * s
 			m.y += dy / d * s
 			walkX = dx
