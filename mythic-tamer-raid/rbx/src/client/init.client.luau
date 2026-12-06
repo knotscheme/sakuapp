@@ -2808,6 +2808,38 @@ end
 local updShown = false
 local offerShown = false -- おすすめパック・VIP のお知らせ（入ったときに1回）
 local tutWaiting = false
+-- 放置の続き（rs＝d.resume）：街に着いたら、同じストーリーのステージ／同じダンジョンに出撃
+RV.resumeGo = function(rs, head: string)
+	if type(rs) ~= "table" then
+		return
+	end
+	task.spawn(function()
+		for _ = 1, 120 do
+			if scene == "town" then
+				break
+			end
+			task.wait(0.5)
+		end
+		task.wait(1.5)
+		if scene ~= "town" then
+			return
+		end
+		local sc, ss = string.match(tostring(rs.s or ""), "^(%d+)%-(%d+)$")
+		local r1
+		if sc then
+			-- ストーリー：同じステージに出撃（ダンジョンにならないように）
+			toast(head .. "ストーリー " .. rs.s .. " を再開します")
+			r1 = R.Room:InvokeServer("story", tonumber(sc), tonumber(ss), 1)
+		elseif rs.d then
+			toast(head .. "WAVE " .. tostring(rs.w or 1) .. " から再開します")
+			r1 = R.Room:InvokeServer("create", rs.d, rs.diff, 1, 1)
+		end
+		if r1 and r1.ok then
+			R.Room:InvokeServer("ready", true)
+			R.Room:InvokeServer("start")
+		end
+	end)
+end
 R.Profile.OnClientEvent:Connect(function(d, serverTime, cs)
 	profile = d
 	profVer += 1
@@ -2817,32 +2849,7 @@ R.Profile.OnClientEvent:Connect(function(d, serverTime, cs)
 	local rs = d.resume
 	if not resumeTried and type(rs) == "table" and serverTime - (rs.t or 0) < 600 then
 		resumeTried = true
-		task.spawn(function()
-			for _ = 1, 120 do
-				if scene == "town" then
-					break
-				end
-				task.wait(0.5)
-			end
-			task.wait(1.5)
-			if scene ~= "town" then
-				return
-			end
-			local sc, ss = string.match(tostring(rs.s or ""), "^(%d+)%-(%d+)$")
-			local r1
-			if sc then
-				-- ストーリー：同じステージに出撃（ダンジョンにならないように）
-				toast("放置中のため入り直しました。ストーリー " .. rs.s .. " を再開します")
-				r1 = R.Room:InvokeServer("story", tonumber(sc), tonumber(ss), 1)
-			elseif rs.d then
-				toast("放置中のため入り直しました。WAVE " .. tostring(rs.w or 1) .. " から再開します")
-				r1 = R.Room:InvokeServer("create", rs.d, rs.diff, 1, 1)
-			end
-			if r1 and r1.ok then
-				R.Room:InvokeServer("ready", true)
-				R.Room:InvokeServer("start")
-			end
-		end)
+		RV.resumeGo(rs, "放置中のため入り直しました。")
 	end
 	refreshProfile()
 	if Panels.current and Panels.current ~= "result" and Panels.current ~= "room" and Panels.current ~= "gate" then
@@ -3620,7 +3627,11 @@ R.Notice.OnClientEvent:Connect(function(kind, a, b, c)
 		return
 	end
 	if kind == "afkFail" then
-		toast("入り直しがうまくいきませんでした。少ししてからもう一度ためします")
+		if type(a) == "table" then
+			RV.resumeGo(a, "入り直せなかったので、このまま")
+		else
+			toast("入り直しがうまくいきませんでした。少ししてからもう一度ためします")
+		end
 		return
 	end
 	if kind == "toss" then

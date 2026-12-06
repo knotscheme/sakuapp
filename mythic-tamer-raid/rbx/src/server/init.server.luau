@@ -181,6 +181,10 @@ Rooms.onStart = function(r)
 		end
 		pf.resume = nil
 	end
+	-- どのバトルでも、出撃したら入り直しの続きは使い終わり（次に入ったとき、また自動で出撃しないように）
+	for _, m in members do
+		m.prof.resume = nil
+	end
 	-- レイド：ホストの「今日の残りHP」から始める（日付が変わると満タン）
 	local hp0 = nil
 	if r.raid then
@@ -359,7 +363,9 @@ local function afkFailed(plr: Player, why)
 	PD.canSave[plr] = st.cs
 	if st.n >= AFK_TRIES then
 		afkBusy[plr] = nil
-		R.Notice:FireClient(plr, "afkFail")
+		-- 入り直せなかった：同じサーバーのまま、さっきのバトルを再開する（街で止まらないように）
+		local d = PD.profiles[plr]
+		R.Notice:FireClient(plr, "afkFail", d and d.resume)
 		return
 	end
 	task.delay(4 * st.n, function()
@@ -421,6 +427,15 @@ do
 	end)
 end
 
+-- 入り直したあとの続き：ストーリーは同じステージをはじめから、レイドは再開しない（街へ）、ダンジョンは同じWAVEから
+local function resumeOf(b)
+	if b.story then
+		return { s = Story.key(b.story.ch, b.story.st), t = os.time() }
+	elseif b.raid then
+		return nil
+	end
+	return { d = b.di, diff = b.diff, w = b.wave, t = os.time() }
+end
 R.Afk.OnServerEvent:Connect(function(plr)
 	local d = PD.profiles[plr]
 	if not d or afkBusy[plr] then
@@ -428,14 +443,7 @@ R.Afk.OnServerEvent:Connect(function(plr)
 	end
 	local b = Battle.of[plr]
 	if b then
-		-- ストーリーは同じステージをはじめから、レイドは再開しない（街へ）、ダンジョンは同じWAVEから
-		if b.story then
-			d.resume = { s = Story.key(b.story.ch, b.story.st), t = os.time() }
-		elseif b.raid then
-			d.resume = nil
-		else
-			d.resume = { d = b.di, diff = b.diff, w = b.wave, t = os.time() }
-		end
+		d.resume = resumeOf(b)
 		b:payout(plr)
 		b:leave(plr)
 		toTown(plr)
@@ -460,6 +468,11 @@ game:BindToClose(function()
 		local b = Battle.of[plr]
 		if b then
 			b:payout(plr)
+			-- サーバーの再起動（アップデート）で移ったあとも、放置の続きから再開できるように
+			local d = PD.profiles[plr]
+			if d and not b.over then
+				d.resume = resumeOf(b)
+			end
 		end
 		PD.save(plr)
 	end
