@@ -390,11 +390,12 @@ local function buildGround(sc: string, did: string?)
 				l.Position = UDim2.fromOffset(PX, PY)
 				l.Parent = hold
 			end
-			table.insert(townHits, { p = Vector2.new(PX, PY + 26), lbl = "顔を入れる", who = "顔ハメパネル", ic = "Icon/talk", my = -60, far = 150, fn = function()
+			-- 「撮影」は穴にぴったり入っているときだけ（far 5）。自分で裏へ歩いたときは「顔を入れる」で穴に合わせる
+			table.insert(townHits, { p = Vector2.new(PX, PY + 26), lbl = "顔を入れる", who = "顔ハメパネル", ic = "Icon/talk", my = -60, far = 160, fn = function()
 				RV.photoAct("join")
 			end })
 			for _, sl in SLOTS do
-				table.insert(townHits, { p = Vector2.new(sl[1], sl[2]), lbl = "撮影", who = "顔ハメパネル", ic = "Icon/talk", my = 100, far = 16, fn = function()
+				table.insert(townHits, { p = Vector2.new(sl[1], sl[2]), lbl = "撮影", who = "顔ハメパネル", ic = "Icon/talk", my = 100, far = 5, fn = function()
 					RV.photoAct("snap")
 				end })
 			end
