@@ -28,5 +28,6 @@ def make(name):
     bg.alpha_composite(s, ((512 - s.width) // 2, (512 - s.height) // 2))
     bg.convert('RGB').save('store_icons/%s.png' % name)
     fit(sp, 96, 96).save('rbx/assets/icon/%s.png' % name)
-for n in ['pack_starter', 'pass_hatch', 'pass_luck', 'pack_xmas26']:
+if __name__ == "__main__":
+  for n in ['pack_starter', 'pass_hatch', 'pass_luck', 'pack_xmas26']:
     make(n)

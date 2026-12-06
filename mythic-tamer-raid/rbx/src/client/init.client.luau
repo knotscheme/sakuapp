@@ -872,7 +872,7 @@ local function setTag(a)
 		if o.adm and Sprite.content("Icon/admin_badge") then
 			-- 管理者：VIP と同じ形の札（tools/admin_cut.py）
 			local ad = Sprite.new("Icon/admin_badge")
-			ad.Size = UDim2.fromOffset(52, 18)
+			ad.Size = UDim2.fromOffset(58, 18)
 			ad.LayoutOrder = -1
 			ad.ZIndex = 5
 			ad.Parent = row
