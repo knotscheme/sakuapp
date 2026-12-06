@@ -668,13 +668,15 @@ end)
 local function inSnow(v: Vector2?): boolean
 	return v ~= nil and v.X > SNOW[1] and v.X < SNOW[3] and v.Y > SNOW[2] and v.Y < SNOW[4]
 end
-local function snowAct(plr: Player, face): any
+local function snowAct(plr: Player, face, pw): any
+	-- pw：長押しの力（0〜1）。大きい雪玉ほど転びやすく、次に投げるまで少し長い
+	pw = if typeof(pw) == "number" and pw == pw then math.clamp(pw, 0, 1) else 0
 	local pos = townPos[plr]
 	if not inSnow(pos) then
 		return { err = "雪合戦の広場で投げてね" }
 	end
 	local now = os.clock()
-	if snowT[plr] and now - snowT[plr] < 0.7 then
+	if snowT[plr] and now - snowT[plr] < 0.5 then
 		return { ok = true }
 	end
 	snowT[plr] = now
@@ -692,7 +694,7 @@ local function snowAct(plr: Player, face): any
 		snowHits[plr] = (snowHits[plr] or 0) + 1
 		n = snowHits[plr]
 		-- 3回に1回くらい、すべって転ぶ（転んでいる間は動けない。続けて転ばない）
-		if not (snowDown[tgt] and now < snowDown[tgt] + 1) and math.random() < 0.3 then
+		if not (snowDown[tgt] and now < snowDown[tgt] + 1) and math.random() < 0.25 + 0.6 * pw then
 			fall = true
 			snowDown[tgt] = now + 1.9
 			townTgt[tgt] = townPos[tgt]
@@ -700,7 +702,7 @@ local function snowAct(plr: Player, face): any
 	end
 	for _, q in Players:GetPlayers() do
 		if mode[q] == "town" then
-			R.Notice:FireClient(q, "snow", { u = plr.UserId, fx = pos.X, fy = pos.Y, tx = to.X, ty = to.Y, hit = if tgt then tgt.UserId else false, n = n or false, fall = fall })
+			R.Notice:FireClient(q, "snow", { u = plr.UserId, fx = pos.X, fy = pos.Y, tx = to.X, ty = to.Y, hit = if tgt then tgt.UserId else false, n = n or false, fall = fall, big = pw })
 		end
 	end
 	return { ok = true }
@@ -723,7 +725,7 @@ R.Act.OnServerInvoke = function(plr, action, a, b)
 		return photoAct(plr, a)
 	end
 	if action == "snow" then
-		return snowAct(plr, a)
+		return snowAct(plr, a, b)
 	end
 	if action == "fountain" then
 		-- 噴水ルーレットは噴水のそばでだけ

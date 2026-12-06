@@ -386,8 +386,10 @@ local function buildGround(sc: string, did: string?)
 		-- 雪合戦（門の左の空き地）：中にいると「雪玉を投げる」。近くのほかの人をねらう（サーバーの SNOW と同じ広さ）
 		do
 			local SNOW = { -430, 770, 480, 1050 }
-			table.insert(townHits, { p = Vector2.new((SNOW[1] + SNOW[3]) / 2, (SNOW[2] + SNOW[4]) / 2), lbl = "雪玉を投げる", who = "雪合戦", ic = "Misc/snowball", my = -150, zone = SNOW, quiet = true, fn = function()
-				RV.snowAct()
+			table.insert(townHits, { p = Vector2.new((SNOW[1] + SNOW[3]) / 2, (SNOW[2] + SNOW[4]) / 2), lbl = "雪玉を投げる", who = "雪合戦", ic = "Misc/snowball", my = -150, zone = SNOW, quiet = true, hold = true, fn = function()
+				local pw = RV.holdPow()
+				RV.holdT = nil
+				RV.snowAct(pw)
 			end })
 			-- 広場の看板
 			sign(-180, 790, "雪合戦")
@@ -1406,6 +1408,35 @@ do
 		end
 	end)
 	talkBtn.Name = "Talk"
+	-- 長押し（hold のあるもの＝雪合戦）：押している間、頭の上の雪玉が大きくなる。離すと投げる（RV.holdT から力を出す）
+	talkBtn.InputBegan:Connect(function(input)
+		if (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) and talkNow and talkNow.hold and not RV.holdT then
+			local t0 = os.clock()
+			RV.holdT = t0
+			local ball = Sprite.new("Misc/snowball")
+			ball.AnchorPoint = Vector2.new(0.5, 1)
+			ball.ZIndex = 4000
+			ball.Parent = actorsLayer
+			local cn
+			cn = RunService.Heartbeat:Connect(function()
+				local me = actors["p" .. myId]
+				if RV.holdT ~= t0 or not me or os.clock() - t0 > 4 then
+					cn:Disconnect()
+					ball:Destroy()
+					if RV.holdT == t0 and os.clock() - t0 > 4 then
+						RV.holdT = nil
+					end
+					return
+				end
+				local pw = RV.holdPow()
+				local sz = math.floor(14 * (1 + 1.6 * pw) + 0.5)
+				ball.Size = UDim2.fromOffset(sz, sz)
+				-- いっぱいまでためたら少しふるえる
+				local sh = if pw >= 1 then (math.floor(os.clock() * 30) % 2) * 2 - 1 else 0
+				ball.Position = UDim2.fromOffset(me.x + sh, me.y - 98)
+			end)
+		end
+	end)
 	talkBtn.Visible = false
 	local icWell = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.fromOffset(42, 42), Position = UDim2.new(0, 7, 0.5, 0), ZIndex = talkBtn.ZIndex + 1, Parent = talkBtn })
 	UI.corner(icWell, 999)
@@ -2366,10 +2397,17 @@ local function act(action: string, a, b)
 	return res
 end
 -- 雪合戦：向いている方（だれもいないとき）をつけて投げる
-RV.snowAct = function()
+-- 長押しの力（0〜1）：0.15秒より長く押すとたまりはじめ、1.2秒でいっぱい
+RV.holdPow = function(): number
+	if not RV.holdT then
+		return 0
+	end
+	return math.clamp((os.clock() - RV.holdT - 0.15) / 1.05, 0, 1)
+end
+RV.snowAct = function(pw: number?)
 	local me = actors["p" .. myId]
 	task.spawn(function()
-		local res = R.Act:InvokeServer("snow", if me and me.flip then -1 else 1)
+		local res = R.Act:InvokeServer("snow", if me and me.flip then -1 else 1, pw or 0)
 		if res and res.err then
 			toast(res.err)
 		end
@@ -3320,8 +3358,10 @@ R.Notice.OnClientEvent:Connect(function(kind, a, b, c)
 		if th then
 			kk(th, "lunge", a.tx - a.fx, a.ty - a.fy)
 		end
+		local big = tonumber(a.big) or 0
+		local bs = math.floor(14 * (1 + 1.6 * big) + 0.5)
 		local ball = Sprite.new("Misc/snowball")
-		ball.Size = UDim2.fromOffset(14, 14)
+		ball.Size = UDim2.fromOffset(bs, bs)
 		ball.AnchorPoint = Vector2.new(0.5, 0.5)
 		ball.ZIndex = 4000
 		ball.Parent = actorsLayer
@@ -3336,7 +3376,7 @@ R.Notice.OnClientEvent:Connect(function(kind, a, b, c)
 				task.wait()
 			end
 			ball:Destroy()
-			Fx.sheet("xm_hit", tx, ty + 8, 56, 0.5, { g = true })
+			Fx.sheet("xm_hit", tx, ty + 8, 56 * (1 + big), 0.5, { g = true })
 			if a.hit then
 				local tg = actors["p" .. tostring(a.hit)]
 				if tg then
