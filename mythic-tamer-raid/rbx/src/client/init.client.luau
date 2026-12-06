@@ -1184,11 +1184,10 @@ do
 	task.spawn(function()
 		local SC = require(Shared.Config.Shop)
 		while shopBtn.Parent do
-			-- いま売っていて、まだ買っていない限定パックがあれば、その絵と残り日数
-			local d = profile
+			-- いま売っている限定パックがあれば、残り日数（買った人にも出す）
 			local lim
 			for _, p in SC.PACKS do
-				if p.till and SC.packOpen(p) and not (d and d.bought and d.bought[p.key]) then
+				if p.till and SC.packOpen(p) then
 					lim = p
 				end
 			end
