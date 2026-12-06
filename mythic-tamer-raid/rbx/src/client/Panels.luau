@@ -2721,23 +2721,71 @@ end
 -- ストーリー：ステージをえらぶ・会話・ストーリーの本・実績・★報酬
 
 -- 会話：下に文の箱、左上に話す人の絵。タップで次へ、右上の「スキップ」で終わり
-function P.talk(lines, onDone: (() -> ())?)
+-- 会話：o＝{ ch, st, after }（ストーリーのステージ）なら、後ろにそのステージの景色を敷き、はじめに章とステージの名前、
+-- 会話のあとに「目的」を出す。ルミナは左、モンスターは右に大きく。話している方を明るく、もう一方は暗く
+-- 文は1文字ずつ出る（タップで全部→もう一度タップで次へ）
+function P.talk(lines, onDone: (() -> ())?, o)
 	local shade, close = ctx.overlay()
-	shade.BackgroundTransparency = 0.25
-	local scr = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -800, 1, -800), Parent = shade })
-	local box = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -16), Size = UDim2.new(0.86, 0, 0, 120), ZIndex = 3, Parent = scr })
+	shade.BackgroundTransparency = if o then 0 else 0.15
+	local scr = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -800, 1, -800), ClipsDescendants = true, Parent = shade })
+	local C = o and Story.CH[o.ch]
+	local sd = C and C.st[o.st]
+	if C then
+		local bg = Sprite.new("DunBg/" .. Dungeons[C.d].id)
+		bg.Size = UDim2.fromScale(1, 1)
+		bg.ScaleType = Enum.ScaleType.Crop
+		bg.ImageColor3 = Color3.fromRGB(110, 115, 125)
+		bg.ZIndex = 0
+		bg.Parent = scr
+	end
+	-- まん中の列（横に広い画面でも、真ん中にまとめる）
+	local col = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.new(1, -24, 1, 0), Parent = scr })
+	local lim = Instance.new("UISizeConstraint")
+	lim.MaxSize = Vector2.new(720, 9999)
+	lim.Parent = col
+	local box = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14), Size = UDim2.new(1, 0, 0, 118), ZIndex = 3, Parent = col })
 	UI.grad(box, UI.C.win, UI.C.win2)
 	UI.corner(box, 12)
 	UI.stroke(box, Color3.fromRGB(150, 230, 130), 3, 0)
-	local who = UI.text({ Text = "", TextSize = 15, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(30, 22, 58), Size = UDim2.fromOffset(0, 26), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.fromOffset(16, -14), ZIndex = 5, Parent = box })
-	UI.pad(who, 10, 0)
+	local who = UI.text({ Text = "", TextSize = 16, TextColor3 = UI.C.gold, BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(30, 22, 58), Size = UDim2.fromOffset(0, 28), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.fromOffset(18, -15), ZIndex = 5, Parent = box })
+	UI.pad(who, 12, 0)
 	UI.corner(who, 8)
 	UI.stroke(who, Color3.fromRGB(150, 230, 130), 2, 0)
-	local txt = UI.text({ Text = "", TextSize = 15, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, -32, 1, -40), Position = UDim2.fromOffset(16, 18), ZIndex = 4, Parent = box })
-	local pg = UI.text({ Text = "", TextSize = 11, TextColor3 = UI.C.mute, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(120, 16), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -12, 1, -6), ZIndex = 4, Parent = box })
-	local face = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0.07, 10, 1, -132), Size = UDim2.fromOffset(170, 170), ZIndex = 2, Parent = scr })
+	local txt = UI.text({ Text = "", TextSize = 19, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, -40, 1, -42), Position = UDim2.fromOffset(20, 22), ZIndex = 4, Parent = box })
+	local pg = UI.text({ Text = "", TextSize = 11, TextColor3 = UI.C.mute, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(140, 16), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -14, 1, -6), ZIndex = 4, Parent = box })
+	-- 左右の立ち絵
+	local PH = 210
+	local sideF = {}
+	for k, ax in { L = 0, R = 1 } do
+		sideF[k] = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(ax, 1), Position = UDim2.new(ax, if ax == 0 then 10 else -10, 1, -124), Size = UDim2.fromOffset(PH, PH), ZIndex = 2, Parent = col })
+	end
+	local cur = { L = nil, R = nil }
+	local function portrait(side: string, key: string)
+		if cur[side] == key then
+			return
+		end
+		cur[side] = key
+		for _, c in sideF[side]:GetChildren() do
+			c:Destroy()
+		end
+		local ok, _, w, h = pcall(Sprite.content, key)
+		if ok and w and w > 0 then
+			local mon = string.sub(key, 1, 4) == "Mon/"
+			local img = Sprite.new(key, mon) -- モンスターは左（ルミナの方）を向かせる
+			local k = (if mon then PH * 0.85 else PH) / math.max(w, h)
+			img.Size = UDim2.fromOffset(w * k, h * k)
+			img.AnchorPoint = Vector2.new(0.5, 1)
+			img.Position = UDim2.fromScale(0.5, 1)
+			img.ZIndex = 2
+			img.Parent = sideF[side]
+			UI.pop(img)
+		end
+	end
 	local i = 0
 	local done = false
+	local typing = false
+	local phase = "talk"
+	local title, goalF
 	local function finish()
 		if done then
 			return
@@ -2749,48 +2797,105 @@ function P.talk(lines, onDone: (() -> ())?)
 		end
 	end
 	local function show()
+		if typing then
+			typing = false
+			txt.MaxVisibleGraphemes = -1
+			return
+		end
 		i += 1
 		local ln = lines[i]
 		if not ln then
+			-- 会話のあと：ステージの目的
+			if sd and sd.goal and not o.after and phase == "talk" then
+				phase = "goal"
+				box.Visible = false
+				for _, f in sideF do
+					f.Visible = false
+				end
+				goalF.Visible = true
+				UI.pop(goalF)
+				return
+			end
 			finish()
 			return
 		end
-		for _, c in face:GetChildren() do
-			c:Destroy()
-		end
-		local key = if ln[1] == "lumina" then "Icon/lumina_big" else ln[1]
-		local ok, _, w, h = pcall(Sprite.content, key)
-		if ok and w and w > 0 then
-			local img = Sprite.new(key)
-			local k = 170 / math.max(w, h)
-			img.Size = UDim2.fromOffset(w * k, h * k)
-			img.AnchorPoint = Vector2.new(0.5, 1)
-			img.Position = UDim2.fromScale(0.5, 1)
-			img.ZIndex = 2
-			img.Parent = face
-			UI.pop(img)
+		local side = if ln[1] == "lumina" then "L" else "R"
+		portrait(side, if ln[1] == "lumina" then "Icon/lumina_big" else ln[1])
+		for k, f in sideF do
+			for _, c in f:GetChildren() do
+				if c:IsA("ImageLabel") then
+					c.ImageColor3 = if k == side then Color3.new(1, 1, 1) else Color3.fromRGB(95, 95, 110)
+				end
+			end
 		end
 		who.Text = ln[2]
+		who.AnchorPoint = Vector2.new(if side == "L" then 0 else 1, 0)
+		who.Position = if side == "L" then UDim2.fromOffset(18, -15) else UDim2.new(1, -18, 0, -15)
 		txt.Text = ln[3]
 		pg.Text = i .. " / " .. #lines .. "　タップで次へ"
+		-- 1文字ずつ
+		typing = true
+		txt.MaxVisibleGraphemes = 0
+		local n = utf8.len(ln[3]) or #ln[3]
+		local my = i
+		task.spawn(function()
+			for c = 1, n do
+				if not typing or i ~= my or done then
+					return
+				end
+				txt.MaxVisibleGraphemes = c
+				task.wait(0.035)
+			end
+			if i == my then
+				typing = false
+				txt.MaxVisibleGraphemes = -1
+			end
+		end)
 	end
+	local function onTap()
+		if phase == "title" then
+			phase = "talk"
+			title.Visible = false
+			box.Visible = true
+			show()
+		elseif phase == "goal" then
+			finish()
+		else
+			show()
+		end
+	end
+	-- 目的のカード（会話のあと）
+	goalF = UI.frame({ BackgroundColor3 = Color3.fromRGB(20, 14, 40), BackgroundTransparency = 0.1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 0, 0, 120), Visible = false, ZIndex = 6, Parent = col })
+	UI.corner(goalF, 12)
+	UI.stroke(goalF, UI.C.gold, 2, 0.1)
+	UI.text({ Text = "目的", TextSize = 16, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 22), Position = UDim2.fromOffset(0, 16), ZIndex = 7, Parent = goalF })
+	UI.text({ Text = (sd and sd.goal) or "", TextSize = 22, TextWrapped = true, Size = UDim2.new(1, -30, 0, 50), Position = UDim2.fromOffset(15, 42), ZIndex = 7, Parent = goalF })
+	UI.text({ Text = "タップで出発", TextSize = 11, TextColor3 = UI.C.mute, AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(200, 14), Position = UDim2.new(0.5, 0, 1, -6), ZIndex = 7, Parent = goalF })
 	-- 画面のどこをタップしても次へ（スキップのボタンだけは上に）
 	local tap = Instance.new("TextButton")
 	tap.Text = ""
 	tap.BackgroundTransparency = 1
 	tap.Size = UDim2.fromScale(1, 1)
-	tap.ZIndex = 1
+	tap.ZIndex = 9
 	tap.Parent = scr
-	tap.Activated:Connect(show)
-	local hit = Instance.new("TextButton")
-	hit.Text = ""
-	hit.BackgroundTransparency = 1
-	hit.Size = UDim2.fromScale(1, 1)
-	hit.ZIndex = 6
-	hit.Parent = box
-	hit.Activated:Connect(show)
-	UI.btn(scr, { text = "スキップ", kind = "sub", ts = 13, size = UDim2.fromOffset(110, 34), anchor = Vector2.new(1, 0), pos = UDim2.new(1, -16, 0, 16) }, finish).ZIndex = 8
-	show()
+	tap.Activated:Connect(onTap)
+	UI.btn(scr, { text = "スキップ", kind = "sub", ts = 13, size = UDim2.fromOffset(110, 34), anchor = Vector2.new(1, 0), pos = UDim2.new(1, -16, 0, 16) }, finish).ZIndex = 12
+	-- はじめに章とステージの名前（ボスのあとの会話は出さない）
+	if C and not o.after then
+		phase = "title"
+		box.Visible = false
+		title = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.new(1, 0, 0, 110), ZIndex = 6, Parent = col })
+		UI.text({ Text = C.n, TextSize = 18, TextColor3 = UI.C.lav, Size = UDim2.new(1, 0, 0, 24), ZIndex = 7, Parent = title })
+		local tt = UI.text({ Text = Story.key(o.ch, o.st) .. "　" .. sd.n, TextSize = 36, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 46), Position = UDim2.fromOffset(0, 30), ZIndex = 7, Parent = title })
+		UI.pop(tt)
+		task.delay(1.8, function()
+			if phase == "title" and not done then
+				onTap()
+			end
+		end)
+	else
+		show()
+	end
 end
 
 local function storyGo(ch: number, st: number, max: number)
@@ -2951,7 +3056,7 @@ function P.story()
 							ctx.act("story", "read", k)
 						end
 						storyGo(ch, st, mx)
-					end)
+					end, { ch = ch, st = st })
 				end,
 			} },
 		})
@@ -3033,7 +3138,7 @@ function P.storyMenu(tab: string?)
 					UI.text({ Text = Story.key(ci, si) .. "　" .. (if rd then sd.n .. (if part == "a" then "（そのあと）" else "") else "まだ読んでいません"), TextSize = 13, TextColor3 = if rd then UI.C.text else UI.C.mute, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -110, 1, 0), Position = UDim2.fromOffset(10, 0), Parent = r })
 					if rd then
 						UI.btn(r, { text = "読む", kind = "green", ts = 13, size = UDim2.fromOffset(80, 30), anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -6, 0.5, 0) }, function()
-							P.talk(lines)
+							P.talk(lines, nil, { ch = ci, st = si, after = part == "a" })
 						end)
 					end
 				end

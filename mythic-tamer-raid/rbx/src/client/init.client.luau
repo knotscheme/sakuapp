@@ -1702,8 +1702,17 @@ do
 		contBox.Visible = false
 		R.ReturnTown:FireServer(nil)
 	end)
+	-- バトル中：上のパネルの下に、このステージの目的
+	local goalLbl = UI.text({ Text = "", TextSize = 12, TextColor3 = UI.C.gold, BackgroundTransparency = 0.3, BackgroundColor3 = Color3.fromRGB(16, 12, 34), AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(0, 20), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(0.5, 0, 1, 4), Visible = false, Parent = wavePanel })
+	UI.pad(goalLbl, 10, 0)
+	UI.corner(goalLbl, 6)
 	storyHud = function(st)
 		local sg = st.sg
+		local gk = sg and string.match(tostring(st.did or ""), "^S:[^:]*:(%d+%-%d+)$")
+		local gc, gs = string.match(gk or "", "^(%d+)%-(%d+)$")
+		local gsd = gc and Story.CH[tonumber(gc)] and Story.CH[tonumber(gc)].st[tonumber(gs)]
+		goalLbl.Visible = gsd ~= nil and gsd.goal ~= nil and not st.over
+		goalLbl.Text = if gsd and gsd.goal then "目的：" .. gsd.goal else ""
 		local pk = st.me and st.me.pk
 		pkBox.Visible = pk ~= nil and sg ~= nil and sg.ct == nil and not st.over
 		if pk and pkBox.Visible then
@@ -2924,7 +2933,7 @@ R.Result.OnClientEvent:Connect(function(res)
 			local autoGo = type(A) == "table" and A.on and A.af ~= "stop" and not res.coop
 			Panels.fanfare(res, function()
 				if res.clear and sd and sd.after and not autoGo then
-					Panels.talk(sd.after, after)
+					Panels.talk(sd.after, after, { ch = tonumber(ch) or 1, st = tonumber(si) or 1, after = true })
 				else
 					after()
 				end
