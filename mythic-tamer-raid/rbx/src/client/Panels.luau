@@ -3847,8 +3847,16 @@ function P.fanfare(res, onDone: () -> ())
 	tap.Size = UDim2.fromScale(1, 1)
 	tap.ZIndex = 10
 	tap.Parent = shade
-	tap.Activated:Connect(finish)
+	-- 戦いの最後に画面を連打していると、その1タップで飛ばしてしまうので、★と翼が出そろうまではタップを受けつけない
+	local ready = os.clock() + t0 + 0.8
+	tap.Activated:Connect(function()
+		if os.clock() >= ready then
+			finish()
+		end
+	end)
 	task.spawn(function()
+		-- ★と翼の演出が終わってから数えはじめる
+		task.wait(t0 + 0.8)
 		for t = wait, 1, -1 do
 			if done then
 				return
