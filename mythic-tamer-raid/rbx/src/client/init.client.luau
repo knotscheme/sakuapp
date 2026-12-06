@@ -1121,7 +1121,9 @@ do
 	local function placeQ()
 		local tb = GuiService.TopbarInset
 		local k = math.max(uiScale.Scale, 0.01)
-		qy = math.max(6, (tb.Max.Y - hud.AbsolutePosition.Y) / k + 6)
+		-- AbsolutePosition は Roblox の上の帯（GuiInset）の下からの座標、TopbarInset は画面のいちばん上からの座標なので、そろえてから引く
+		local gi = GuiService:GetGuiInset()
+		qy = math.max(6, (tb.Max.Y - (hud.AbsolutePosition.Y + gi.Y)) / k + 6)
 		holder.Position = UDim2.new(0, if shown then 10 else -CW_ + 6, 0, qy)
 	end
 	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(placeQ)
