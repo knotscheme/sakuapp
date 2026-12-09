@@ -15,8 +15,8 @@ fg = ndimage.binary_opening(~mag, iterations=1)
 HCX = 61
 # 名前: (シートの範囲 y0,y1,x0,x1, 幅（px）, 置く中心x, てっぺんy, 左右反転)
 ITEMS = {
-    'cloak': ((240, 440, 67, 288), 56, HCX, 69, False),
-    'hero': ((694, 840, 665, 829), 54, HCX, 73, False),
+    'cloak': ((240, 440, 67, 288), 56, HCX, 69, True),
+    'hero': ((694, 840, 665, 829), 54, HCX, 73, True),
     'fox': ((330, 433, 856, 994), 28, HCX - 18, 96, True),
 }
 for name, ((y0, y1, x0, x1), W, cx, top, flip) in ITEMS.items():
