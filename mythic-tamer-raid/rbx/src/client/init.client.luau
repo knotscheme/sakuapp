@@ -3500,35 +3500,30 @@ do
 	-- 目が疲れないように、点滅はさせない：光はゆっくり（4〜7秒で1往復）左右にゆれて、色もゆっくり変わるだけ。明るさもうすめ
 	local party = UI.frame({ Name = "PartyLights", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 0, Visible = false, Parent = townHud })
 	local tintF = UI.frame({ BackgroundColor3 = Color3.fromRGB(40, 10, 70), BackgroundTransparency = 0.88, Size = UDim2.fromScale(1, 1), ZIndex = 0, Parent = party })
-	local PCOL = { Color3.fromRGB(255, 90, 200), Color3.fromRGB(80, 220, 255), Color3.fromRGB(170, 110, 255), Color3.fromRGB(255, 210, 90) }
+	-- 光の絵（assets/raw/party_lights.jpg を tools/cut_party_lights.py で切り出し）：上から差すスポットライト4色と、床のきらきら4色
 	local beams = {}
 	for i = 1, 4 do
-		-- 上から差しこむ光の帯（根もとが明るく、先へ行くほど消える）
-		local bm = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.new(0, 120, 1.4, 0), Position = UDim2.new((i - 0.5) / 4, 0, 0, -20), ZIndex = 0, Parent = party })
-		UI.corner(bm, 60)
-		local g = Instance.new("UIGradient")
-		g.Rotation = 90
-		g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(0.55, 0.9), NumberSequenceKeypoint.new(1, 1) })
-		g.Parent = bm
-		beams[i] = bm
+		-- 根もと（絵の上のはし）を中心に左右へゆれる：根もとを中心にした入れ物を回し、絵はその下半分に置く
+		local hold = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.new(0, 190, 2.2, 0), Position = UDim2.new((i - 0.5) / 4, 0, 0, -6), ZIndex = 0, Parent = party })
+		local im = Sprite.new("Fx/party_beam_" .. i)
+		im.ScaleType = Enum.ScaleType.Stretch
+		im.Size = UDim2.fromScale(1, 0.5)
+		im.Position = UDim2.fromScale(0, 0.5)
+		im.ZIndex = 0
+		im.Parent = hold
+		beams[i] = { hold = hold, img = im }
 	end
 	local spots = {}
 	for i = 1, 5 do
-		-- 床をゆっくり動く丸い光
-		local sp = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(160, 90), ZIndex = 0, Parent = party })
-		UI.corner(sp, 999)
-		local g = Instance.new("UIGradient")
-		g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.78), NumberSequenceKeypoint.new(1, 1) })
-		g.Parent = sp
-		spots[i] = sp
+		-- 床をゆっくりただよう、きらきらの輪
+		local im = Sprite.new("Fx/party_dust_" .. ((i - 1) % 4 + 1))
+		im.AnchorPoint = Vector2.new(0.5, 0.5)
+		im.Size = UDim2.fromOffset(150, 84)
+		im.ZIndex = 0
+		im.Parent = party
+		spots[i] = im
 	end
 	local partyOn = false
-	local function lerpCol(t: number): Color3
-		local n = #PCOL
-		local f = (t % n)
-		local i = math.floor(f)
-		return PCOL[i + 1]:Lerp(PCOL[(i + 1) % n + 1], f - i)
-	end
 	RunService.RenderStepped:Connect(function()
 		local want = kinds ~= nil and endT > os.clock() and scene == "town"
 		if want ~= partyOn then
@@ -3545,14 +3540,14 @@ do
 		end
 		local t = os.clock()
 		for i, bm in beams do
-			bm.Rotation = math.sin(t * (0.9 + i * 0.15) + i * 1.7) * 28
-			bm.BackgroundColor3 = lerpCol(t * 0.25 + i)
+			bm.hold.Rotation = math.sin(t * (0.9 + i * 0.15) + i * 1.7) * 26
+			-- 明るさもゆっくり（約6秒で1回）息をするように変える。点滅はしない
+			bm.img.ImageTransparency = 0.3 + 0.15 * (0.5 + 0.5 * math.sin(t * 1.05 + i * 1.3))
 		end
 		for i, sp in spots do
 			sp.Position = UDim2.new(0.5 + math.sin(t * 0.35 * (1 + i * 0.2) + i * 2.1) * 0.4, 0, 0.62 + math.cos(t * 0.3 * (1 + i * 0.15) + i) * 0.22, 0)
-			sp.BackgroundColor3 = lerpCol(t * 0.2 + i * 0.8)
+			sp.ImageTransparency = 0.15 + 0.2 * (0.5 + 0.5 * math.sin(t * 0.8 + i))
 		end
-		tintF.BackgroundColor3 = lerpCol(t * 0.1):Lerp(Color3.fromRGB(20, 6, 40), 0.75)
 	end)
 	end)
 	-- 街にもどったら、いまの様子をもらう。街を出たら消す
