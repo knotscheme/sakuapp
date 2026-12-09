@@ -1651,8 +1651,8 @@ function Fx.flood(delay: number, view: Frame, shake: (number, number) -> ())
 			under.Size = UDim2.fromScale(1, 1)
 			under.Position = UDim2.fromOffset(0, 0)
 		end
-		-- せり上がる：波のふち（絵の上から 15%）が画面の上をこえるところまで
-		local topY = -IH * 0.32
+		-- せり上がる：波頭（絵の上から 8% あたり）が画面の上から 4% の所に見えるところまで（前は絵の上 32% が画面の外に出て、波頭が見えなかった）
+		local topY = H2 * 0.04 - IH * 0.08
 		UI.tween(water, 0.5, { Position = UDim2.fromOffset(-W2 * 0.1, topY) })
 		task.spawn(function()
 			local t0 = os.clock()

@@ -580,7 +580,13 @@ function Sprite.applyAvatar(label: ImageLabel, key: string, flip: boolean?, pose
 end
 
 -- ImageLabel に絵をはる。sizeK＝絵1ドットの大きさ（ピクセル）
+-- モンスターの絵はもともと左向き。右向きに描かれている絵はここに入れて、反転を逆にする（歩く向きと顔の向きをそろえる）
+local MON_RIGHT = { golem_Fire = true, golem_Water = true, golem_Grass = true, golem_Light = true, golem_Dark = true }
 function Sprite.apply(label: ImageLabel, name: string, flip: boolean?, shiny: boolean?)
+	local mk = string.match(name, "^Mon%a*/(.+)$")
+	if mk and MON_RIGHT[mk] then
+		flip = not flip
+	end
 	label.ResampleMode = Enum.ResamplerMode.Pixelated
 	local rc = rectOf(name)
 	local src = if shiny then shinyRect(name) else nil
