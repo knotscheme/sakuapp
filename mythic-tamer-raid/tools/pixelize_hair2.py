@@ -79,11 +79,23 @@ for idx, (m, _, _) in enumerate(objs):
             if 0 <= Y < 128 and 0 <= X < 128 and patch[yy, xx, 3]:
                 canvas[Y, X] = patch[yy, xx]
     # 耳（頭の左＝後ろ側、x≦45・y57〜69）の上の髪は消す：今までの髪型と同じく耳を見せる（髪の筋が耳を横切らないように）
+    EARS = [int(v) for v in __import__('os').environ.get('EARS', '13,18').split(',') if v]  # 耳を出す髪型（短い髪）
     ear = (np.array(Image.open('rbx/assets/av/head_0.png'))[..., 3] > 0)
     ear[:57] = False
     ear[70:] = False
     ear[:, 46:] = False
-    canvas[ear] = 0
+    if num in EARS:
+        canvas[ear] = 0
+    else:
+        # 耳を出さない髪型：耳の上を、となりの髪の色でうめて髪でかくす（筋が耳を横切って見えないように）
+        al0 = (canvas[..., 3] > 0) & ~ear & (canvas[..., 0] >= 70)  # 線（暗い色）はうつさない
+        if al0.any():
+            _, (iy, ix) = ndimage.distance_transform_edt(~al0, return_indices=True)
+            canvas[ear] = canvas[iy[ear], ix[ear]]
+            canvas[ear, 3] = 255
+            al1 = canvas[..., 3] > 0
+            edge = ear & ~ndimage.binary_erosion(al1, border_value=0)
+            canvas[edge, :3] = 50
     # 消したあとに残った小さな切れはしは捨てる
     al = canvas[..., 3] > 0
     cl, cn = ndimage.label(al, structure=np.ones((3, 3), int))
