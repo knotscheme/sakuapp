@@ -1,6 +1,7 @@
 """小物シート（assets/raw/acc_sheet.jpg、マゼンタ背景）から、羽を左右まるごと切り出して背中の小物（Av/cape_*）にする。
 羽の根元は体の中心の後ろに隠れるように置く（体の外に出る先だけ切り出す方式だと、幅の広い服で隠れて切れて見えた）。
 使い方: python3 -I tools/make_wings.py 出力フォルダ
+大きな頭の後ろに羽の上半分が隠れて「切れて」見えたので、大きめ（.46/.44）にして頭の横まで上げる（てっぺん y=50）。
 """
 import sys, os
 import numpy as np
@@ -15,8 +16,8 @@ fg = ndimage.binary_opening(~mag, iterations=1)
 HCX = 61  # 128キャンバスでの体の中心
 # 名前: (シートの範囲 y0,y1,x0,x1, 縮小率, 羽のてっぺんの高さ)
 WINGS = {
-    'angel': ((235, 320, 360, 570), float(os.environ.get('SA', .36)), int(os.environ.get('TA', 62))),
-    'bat': ((235, 320, 620, 860), float(os.environ.get('SB', .34)), int(os.environ.get('TB', 63))),
+    'angel': ((235, 320, 360, 570), float(os.environ.get('SA', .46)), int(os.environ.get('TA', 50))),
+    'bat': ((235, 320, 620, 860), float(os.environ.get('SB', .44)), int(os.environ.get('TB', 50))),
 }
 for name, ((y0, y1, x0, x1), s, top) in WINGS.items():
     m = fg[y0:y1, x0:x1]

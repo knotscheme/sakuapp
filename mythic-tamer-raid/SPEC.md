@@ -1328,3 +1328,4 @@ isolated on solid flat magenta background #FF00FF, no ground shadow, no text
 - **着ぐるみのフード位置（2026-12-09）**：カエル・きょうりゅう・クマはフードの顔の穴の下が2〜3px高く、あごが隠れて顔がずれて見えた → この3つのフード（`Av/hat_k*`）を2px下げ、`Sprite.KIGU` の穴も2px下げた（make_hood.py で作り直したら、もう一度2px下げること）。
 
 - 街の右下（編成・出撃・強化）：描きおこしの四角いボタン Icon/tb_team / tb_go / tb_up（元絵 assets/raw/town_btns.jpg）。押しているあいだは tb_*_on（通常の絵を 60% の明るさにしたもの）。大きさは 58 / 70（出撃）/ 58、名前はボタンの下（出撃は金色）。
+- 背中の羽（cape_angel / cape_bat）：頭の後ろに上半分が隠れて切れて見えたので、大きめにして頭の横まで上げた（make_wings.py：縮小 .46/.44、てっぺん y=50）。
