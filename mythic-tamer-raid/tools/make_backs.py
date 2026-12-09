@@ -17,7 +17,7 @@ HCX = 61
 ITEMS = {
     'cloak': ((240, 440, 67, 288), 56, HCX, 69, True),
     'hero': ((694, 840, 665, 829), 54, HCX, 73, True),
-    'fox': ((330, 433, 856, 994), 28, HCX - 18, 96, True),
+    'fox': ((330, 433, 856, 994), 28, HCX + 18, 96, False),
 }
 for name, ((y0, y1, x0, x1), W, cx, top, flip) in ITEMS.items():
     lab, n = ndimage.label(fg[y0:y1, x0:x1])

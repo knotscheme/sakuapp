@@ -1539,7 +1539,7 @@ do
 		b.Parent = bb
 		tutT[d[2]] = b
 		local tx = UI.text({ Text = d[2], TextSize = if big then 22 else 17, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.new(0.5, 0, 0.6, 0), Position = UDim2.new(0.69, 0, 0.5, 0), ZIndex = 2, Parent = b })
-		UI.stroke(tx, Color3.fromRGB(10, 8, 20), 2, 0)
+		UI.stroke(tx, Color3.fromRGB(10, 8, 20), 2, 0).ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual -- 文字のフチ（Border だと黒い四角になる）
 		local function look(down: boolean)
 			Sprite.apply(b :: any, "Icon/" .. d[1] .. (if down then "_on" else ""))
 			tx.Position = UDim2.new(0.69, 0, 0.5, if down then 1 else 0)
