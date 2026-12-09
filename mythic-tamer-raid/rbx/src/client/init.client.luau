@@ -3666,7 +3666,7 @@ do
 			chatLine(m, sf)
 		end
 	end
-	local cfg = { song = 1, sid = nil, drops = { coin = true }, buffs = {}, max = 100, min = 5, cv = nil, gv = nil, col = { "#ffd84a", "#ff6a6a", "#ff9a3d", "#7ae06a", "#6ad0ff", "#d08aff", "#ff9ad8", "#ffffff" } } -- col：管理者の色（サーバーと同じ）
+	local cfg = { song = 1, sid = nil :: number?, drops = { coin = true }, buffs = {}, max = 100, min = 5, cv = nil, gv = nil, col = { "#ffd84a", "#ff6a6a", "#ff9a3d", "#7ae06a", "#6ad0ff", "#d08aff", "#ff9ad8", "#ffffff" } } -- col：管理者の色（サーバーと同じ）
 	local amOwner = false
 	local adminL = nil -- 持ち主だけ：管理者の一覧（サーバーから）
 	local adminOpen = false
@@ -3738,41 +3738,44 @@ do
 		box(math.floor(W / 2), 218, math.floor(W / 2), cfg.gv, "ランダム", function(t)
 			cfg.gv = tonumber(t)
 		end)
-		-- パーティーの曲（落とし物があるあいだ街で流す・1曲をくり返す）
+		-- パーティーの曲（落とし物があるあいだ街で流す・1曲をくり返す）。候補は Config/Audio の partySongs
 		label("パーティーの曲（落とし物のあいだ街で流す）", 266)
 		do
-			local names = require(Shared.Config.Audio).partySongs
-			local w = math.floor((W - 24) / 4)
-			for i, nm in names do
-				local on = cfg.song == i
-				UI.btn(sf, { text = (if on then "● " else "") .. nm, kind = if on then "gold" else "sub", ts = 12, size = UDim2.fromOffset(w, 40), pos = UDim2.fromOffset((i - 1) * (w + 8), 284) }, function()
-					cfg.song = i
-					cfg.sid = nil
+			local list = require(Shared.Config.Audio).partySongs
+			cfg.sid = cfg.sid or list[1][2]
+			local w = math.floor((W - 16) / 3)
+			local inList = false
+			for i, it in list do
+				local on = cfg.sid == it[2]
+				inList = inList or on
+				UI.btn(sf, { text = (if on then "● " else "") .. it[1], kind = if on then "gold" else "sub", ts = 12, size = UDim2.fromOffset(w, 40), pos = UDim2.fromOffset(((i - 1) % 3) * (w + 8), 284 + math.floor((i - 1) / 3) * 46) }, function()
+					cfg.sid = it[2]
 					if RV.preview then
-						Audio.bgm("party" .. i) -- 試聴中なら、えらんだ曲に切りかえる
+						Audio.bgm("id:" .. it[2]) -- 試聴中なら、えらんだ曲に切りかえる
 					end
 					openAdmin()
 				end)
 			end
+			-- 自分でさがした曲：Creator Store の公開オーディオの ID を入れると、それを流す
+			local pw = 150
+			box(0, 514, W - pw - 8, if inList then nil else cfg.sid, "ほかの曲のID（Creator Store）", function(t)
+				local n = tonumber(string.match(t, "%d+"))
+				cfg.sid = if n and n > 0 then math.floor(n) else list[1][2]
+			end)
 			-- 試聴：自分にだけ聞こえる（ほかの人には流れない）。止める・画面を閉じると、もとの曲にもどる
-			UI.btn(sf, { text = if RV.preview then "試聴を止める" else "試聴（自分だけ）", kind = if RV.preview then "red" else "green", ts = 12, size = UDim2.fromOffset(w, 40), pos = UDim2.fromOffset(3 * (w + 8), 284) }, function()
+			UI.btn(sf, { text = if RV.preview then "試聴を止める" else "試聴（自分だけ）", kind = if RV.preview then "red" else "green", ts = 12, size = UDim2.fromOffset(pw, 40), pos = UDim2.fromOffset(W - pw, 514) }, function()
 				if RV.preview then
 					Audio.bgm(RV.preview)
 					RV.preview = nil
 				else
 					RV.preview = Audio.current()
-					Audio.bgm(if cfg.sid then "id:" .. cfg.sid else "party" .. cfg.song)
+					Audio.bgm("id:" .. cfg.sid)
 				end
 				openAdmin()
 			end)
 		end
-		-- 自分でさがした曲：Creator Store の公開オーディオの ID を入れると、上の3曲のかわりにそれを流す（空欄＝上の曲）
-		box(0, 332, W, cfg.sid, "曲のID（自分でさがした曲・空欄＝上の曲）", function(t)
-			local n = tonumber(string.match(t, "%d+"))
-			cfg.sid = if n and n > 0 then math.floor(n) else nil
-		end)
 		local hw = math.floor((W - 8) / 2)
-		UI.btn(sf, { text = "全サーバーで開始", kind = "green", ts = 15, size = UDim2.fromOffset(hw, 46), pos = UDim2.fromOffset(0, 384) }, function()
+		UI.btn(sf, { text = "全サーバーで開始", kind = "green", ts = 15, size = UDim2.fromOffset(hw, 46), pos = UDim2.fromOffset(0, 566) }, function()
 			local dl, bl = {}, {}
 			for k in cfg.drops do
 				table.insert(dl, k)
@@ -3790,13 +3793,13 @@ do
 			closeModal()
 			toast("イベントを始めます（" .. mn .. "分）")
 		end)
-		UI.btn(sf, { text = "落とし物をやめる", kind = "red", ts = 13, size = UDim2.fromOffset(hw, 46), pos = UDim2.fromOffset(hw + 8, 384) }, function()
+		UI.btn(sf, { text = "落とし物をやめる", kind = "red", ts = 13, size = UDim2.fromOffset(hw, 46), pos = UDim2.fromOffset(hw + 8, 566) }, function()
 			R.Admin:FireServer("stop")
 			closeModal()
 		end)
-		label("拡声器（全員の画面に大きく出す・120字まで）", 440)
-		local sb = box(0, 458, W - 104, "", "みんなに伝えること")
-		UI.btn(sf, { text = "拡声器", kind = "gold", ts = 13, size = UDim2.fromOffset(96, 40), pos = UDim2.fromOffset(W - 96, 458) }, function()
+		label("拡声器（全員の画面に大きく出す・120字まで）", 622)
+		local sb = box(0, 640, W - 104, "", "みんなに伝えること")
+		UI.btn(sf, { text = "拡声器", kind = "gold", ts = 13, size = UDim2.fromOffset(96, 40), pos = UDim2.fromOffset(W - 96, 640) }, function()
 			if sb.Text == "" then
 				return
 			end
@@ -3804,10 +3807,10 @@ do
 			closeModal()
 			toast("拡声器で送りました")
 		end)
-		UI.btn(sf, { text = "全ワールドの声を見る（" .. #chatLog .. "）", kind = "sub", ts = 13, size = UDim2.fromOffset(W, 42), pos = UDim2.fromOffset(0, 508) }, function()
+		UI.btn(sf, { text = "全ワールドの声を見る（" .. #chatLog .. "）", kind = "sub", ts = 13, size = UDim2.fromOffset(W, 42), pos = UDim2.fromOffset(0, 690) }, function()
 			openChat()
 		end)
-		local y = 560
+		local y = 742
 		-- 持ち主だけ：管理者（フレンドなど）を追加・削除
 		if amOwner then
 			label("管理者を追加（持ち主だけ）：ユーザー名かユーザーID", y)

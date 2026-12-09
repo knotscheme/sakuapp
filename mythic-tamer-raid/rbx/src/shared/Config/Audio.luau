@@ -9,7 +9,25 @@ local SEASON = "xmas"
 return {
 	bgmVolume = 0.15,
 	sfxVolume = 0.8,
-	partySongs = { "Euphoric Trance", "Ethereal Trance", "Trance Machine" }, -- 管理者画面のボタンの名前
+	-- 管理者イベント（落とし物の雨）の街で流す曲の候補：{ 管理者画面のボタンの名前, 公開オーディオの ID }。先頭がはじめにえらばれている
+	-- 管理者画面でえらぶ（「試聴（自分だけ）」で聞ける）。ここにない曲は管理者画面の「曲のID」に入れれば流せる
+	partySongs = {
+		{ "Euphoric Trance", 115941832347137 },
+		{ "Ethereal Trance", 76280854344377 },
+		{ "Trance Machine", 1844770115 },
+		{ "Crab Rave", 5410086218 },
+		{ "Edm Festival", 1847692872 },
+		{ "Party Hype", 1847444965 },
+		{ "Stadium Rave", 1846368080 },
+		{ "Big Room Build", 1837663865 },
+		{ "Rave!", 1840321644 },
+		{ "Eurobeat", 1840321601 },
+		{ "Rave Nation", 140519354431073 },
+		{ "Big Room?", 107696114937133 },
+		{ "Light Up Night", 102534983754242 },
+		{ "Techno Rave", 125418384596720 },
+		{ "J-Pop Neon", 85591947516379 },
+	},
 	bgm = {
 		-- 街：季節で切りかえ（tools/season.py が上の SEASON を書きかえる）
 		town = if SEASON == "xmas" then { 110576190791124, 9047876673, 9045862826, 5798034500 } -- クリスマス：「Jingle Bells (Epic Reimagining)」
