@@ -97,10 +97,19 @@ for k, name in enumerate(names):
         near = np.abs(rgb[..., None, :] - PAL[None, None, :, :]).sum(-1).min(-1) < 70
         hole2 |= ring & near
     hole2 = ndimage.binary_opening(ndimage.binary_closing(hole2, iterations=1), iterations=1)
+    # 穴は素体の顔（頭の形）の内側だけ。はみ出した所（あごの下など）はとなりのフードの色でうめる＝二重あごに見えない
+    headA = np.array(Image.open('rbx/assets/av/head_0.png'))[..., 3] > 0
+    out_ = hole2 & ~headA
+    keep = a & ~hole2
+    if out_.any() and keep.any():
+        _, (iy, ix) = ndimage.distance_transform_edt(~keep, return_indices=True)
+        canvas[out_] = canvas[iy[out_], ix[out_]]
+    hole2 &= headA
     canvas[hole2] = 0
     a = canvas[..., 3] > 0
     # 穴のふちに1pxの濃い線（ほかの線と同じ、元の色を暗くした色）
-    edge = ndimage.binary_dilation(hole2) & a
+    # 顔のふちには素体の線があるので、線は顔の内側に接する所（おでこ側）だけ
+    edge = ndimage.binary_dilation(hole2 & ndimage.binary_erosion(headA, iterations=2)) & a
     canvas[edge, :3] = (canvas[edge, :3].astype(int) * 0.45).astype(np.uint8)
     # 首から下は、着ぐるみの体（立ち姿）の形の内側だけ残す＝フードが体につながって首が切れて見えない
     bp = f'rbx/assets/av/body_0_{name}.png'
@@ -109,6 +118,25 @@ for k, name in enumerate(names):
         cut = np.zeros_like(ba2)
         cut[BHY1 - 2:] = True
         canvas[cut & ~ba2] = 0
+    # あごの下（素体のあごの線のすぐ下〜CHINpx）は線のないフードの布でおおう：フードの線・体のえりの線が
+    # あごの線とならんで二重あごに見えないように
+    if os.path.exists(bp):
+        bodyA = np.array(Image.open(bp))[..., 3] > 0
+        al = canvas[..., 3] > 0
+        rgb = canvas[..., :3].astype(int)
+        cloth = al & (rgb.sum(-1) >= 250) & ~ndimage.binary_dilation(headA)
+        reg = np.zeros_like(al)
+        CH = int(os.environ.get('CHIN', '5'))
+        for x in range(128):
+            col = np.where(headA[:, x])[0]
+            if len(col) and col.max() >= BHY1 - 6:
+                y0 = col.max() + 1
+                reg[y0:y0 + CH, x] = True
+        reg &= (al | bodyA)
+        if cloth.any() and reg.any():
+            _, (iy, ix) = ndimage.distance_transform_edt(~cloth, return_indices=True)
+            canvas[reg] = canvas[iy[reg], ix[reg]]
+            canvas[reg, 3] = 255
     # 外側のふちも1pxの濃い線に（JPEGのマゼンタのにじみでざらざらしないように）。体と重なる首から下は線なし
     a = canvas[..., 3] > 0
     oe = a & ~ndimage.binary_erosion(a, border_value=0)
