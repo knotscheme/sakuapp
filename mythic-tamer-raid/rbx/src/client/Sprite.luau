@@ -321,7 +321,7 @@ end
 -- key = "skin,hair,hc,face,eye,outfit,ot,hat,cape,weapon"（サーバーの Battle.avKey と同じ）
 local TINTED = { hoodie = true }
 -- 着ぐるみ：帽子の代わりにフードをかぶる。髪はフードの顔の穴（x0,y0,x1,y1）の中だけ出す＝前髪だけ見える
-local KIGU = { kbear = { 43, 42, 78, 71 }, kcat = { 42, 40, 78, 72 }, kdino = { 43, 42, 78, 70 }, kbunny = { 43, 44, 78, 70 }, kfrog = { 43, 41, 78, 72 } }
+local KIGU = { kbear = { 43, 42, 78, 73 }, kcat = { 43, 40, 78, 74 }, kdino = { 44, 42, 77, 72 }, kbunny = { 44, 42, 77, 75 }, kfrog = { 44, 41, 77, 72 } }
 Sprite.KIGU = KIGU
 local function kiguOf(key: string)
 	return KIGU[string.split(key, ",")[6] or ""]

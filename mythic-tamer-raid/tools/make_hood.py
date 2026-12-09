@@ -61,6 +61,10 @@ for k, name in enumerate(names):
     holeW = hx_.max() + 1 - hx_.min()
     # 顔の穴の幅を、素体の頭の幅の 78% に合わせる（フードが頭をすっぽり覆う）
     sc = holeW / ((BHX1 - BHX0) * 0.78)
+    # SCALES="kbear:4.55,..."：体（make_outfits2.py の SCALE）と同じ縮小率にして、元の絵の頭と体のつり合いのままにする
+    for kv in os.environ.get('SCALES', '').split(','):
+        if kv.startswith(name + ':'):
+            sc = float(kv.split(':')[1])
     chin = hy_.max() + int(EXT * sc)  # 穴の下＋首から肩まで（下は着ぐるみの体の形で切る）
     canvas = np.zeros((128, 128, 4), np.uint8)
     for y in range(128):
@@ -112,7 +116,7 @@ for k, name in enumerate(names):
     edge = ndimage.binary_dilation(hole2 & ndimage.binary_erosion(headA, iterations=2)) & a
     canvas[edge, :3] = (canvas[edge, :3].astype(int) * 0.45).astype(np.uint8)
     # 首から下は、着ぐるみの体（立ち姿）の形の内側だけ残す＝フードが体につながって首が切れて見えない
-    bp = f'rbx/assets/av/body_0_{name}.png'
+    bp = os.environ.get('BODY', 'rbx/assets/av/body_0_{n}.png').format(n=name)
     if os.path.exists(bp):
         ba2 = ndimage.binary_erosion(np.array(Image.open(bp))[..., 3] > 0, iterations=1)
         cut = np.zeros_like(ba2)
