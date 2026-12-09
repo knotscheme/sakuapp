@@ -583,6 +583,9 @@ local function keysSorted(t, priceKey: boolean?)
 		table.insert(o, k)
 	end
 	table.sort(o, function(a, b)
+		if priceKey and (t[a].new ~= nil) ~= (t[b].new ~= nil) then
+			return t[a].new ~= nil -- 新しいものを先に
+		end
 		if priceKey then
 			local pa, pb = t[a].price or 0, t[b].price or 0
 			if pa ~= pb then
@@ -797,8 +800,8 @@ function P.cloth()
 					artH = if tab == "hat" then 52 else 74,
 					name = D[k].n,
 					foot = if own then nil elseif D[k].gems then { "gem", D[k].gems } else { "coin", D[k].price },
-					badge = if wear then "着用中" elseif own and k ~= "none" then "所持" else nil,
-					bcol = if wear then UI.C.eq else UI.C.ok,
+					badge = if wear then "着用中" elseif own and k ~= "none" then "所持" elseif D[k].new then "NEW" else nil,
+					bcol = if wear then UI.C.eq elseif own then UI.C.ok else Color3.fromRGB(200, 40, 60),
 					on = cfg[tab] == k,
 				}, function()
 					cfg[tab] = k

@@ -39,6 +39,7 @@ bsk[76:] = False
 hy, hx = np.where(bsk)
 BHX0, BHX1, BHY0, BHY1 = hx.min(), hx.max() + 1, hy.min(), hy.max() + 1
 BCX, BCY = (BHX0 + BHX1) / 2, (BHY0 + BHY1) / 2
+EXT = int(os.environ.get('EXT', '14'))  # あごの下に何px（128px基準）のばすか
 os.makedirs(out, exist_ok=True)
 n = len(names)
 for k, name in enumerate(names):
@@ -60,7 +61,7 @@ for k, name in enumerate(names):
     holeW = hx_.max() + 1 - hx_.min()
     # 顔の穴の幅を、素体の頭の幅の 78% に合わせる（フードが頭をすっぽり覆う）
     sc = holeW / ((BHX1 - BHX0) * 0.78)
-    chin = hy_.max() + 2  # 穴の下＋少し（あごの下の布）
+    chin = hy_.max() + int(EXT * sc)  # 穴の下＋首から肩まで（下は着ぐるみの体の形で切る）
     canvas = np.zeros((128, 128, 4), np.uint8)
     for y in range(128):
         for x in range(128):
@@ -86,5 +87,12 @@ for k, name in enumerate(names):
         cl = lab2[int(BCY), int(BCX)]
         if cl:
             canvas[lab2 == cl] = 0
+    # 首から下は、着ぐるみの体（立ち姿）の形の内側だけ残す＝フードが体につながって首が切れて見えない
+    bp = f'rbx/assets/av/body_0_{name}.png'
+    if os.path.exists(bp):
+        ba2 = ndimage.binary_erosion(np.array(Image.open(bp))[..., 3] > 0, iterations=1)
+        cut = np.zeros_like(ba2)
+        cut[BHY1 - 2:] = True
+        canvas[cut & ~ba2] = 0
     Image.fromarray(canvas).save(f'{out}/{name}.png')
     print(name, 'scale', round(sc, 2))
