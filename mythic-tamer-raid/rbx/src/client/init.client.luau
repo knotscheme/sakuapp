@@ -3510,7 +3510,8 @@ do
 			groundDark.Visible = on
 		end
 	end
-	local party = UI.frame({ Name = "PartyLights", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 0, Visible = false, Parent = townHud })
+	-- ライトは画面のいちばん上から差す：上の Roblox のボタンの帯も含めた画面全体（view）に置く（キャラ・落とし物の上、ボタンなど HUD の下）
+	local party = UI.frame({ Name = "PartyLights", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 10, Visible = false, Parent = view })
 	-- 光の絵（assets/raw/party_lights2.jpg を tools/cut_party_lights.py で切り出し）：4種類×4色を全部使う
 	local function light(name: string, flip: boolean?): ImageLabel
 		local im = Sprite.new("Fx/" .. name, flip)
@@ -3522,7 +3523,7 @@ do
 	-- まっすぐの光：上から下へ。根もと（絵の上のはし）を中心に左右へゆれる（入れ物を回し、絵はその下半分に置く）
 	local beams = {}
 	for i = 1, 4 do
-		local hold = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.new(0, 170, 1.9, 0), Position = UDim2.new(0.2 + (i - 1) * 0.2, 0, 0, -4), ZIndex = 0, Parent = party })
+		local hold = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.new(0, 170, 1.9, 0), Position = UDim2.new(0.2 + (i - 1) * 0.2, 0, 0, -14), ZIndex = 0, Parent = party })
 		local im = light("party_beam_" .. i)
 		im.Size = UDim2.fromScale(1, 0.5)
 		im.Position = UDim2.fromScale(0, 0.5)
@@ -3536,7 +3537,7 @@ do
 		local im = light("party_angle_" .. i, left)
 		im.AnchorPoint = Vector2.new(if left then 0 else 1, 0)
 		im.Size = UDim2.new(0.42, 0, 0.62, 0)
-		im.Position = UDim2.new(if left then (i - 1) * 0.1 else 1 - (i - 3) * 0.1, 0, 0, -6)
+		im.Position = UDim2.new(if left then (i - 1) * 0.1 else 1 - (i - 3) * 0.1, 0, 0, -16)
 		im.Parent = party
 		angles[i] = im
 	end
