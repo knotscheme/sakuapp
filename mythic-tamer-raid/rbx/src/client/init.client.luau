@@ -3401,7 +3401,7 @@ do
 	local BN = { exp = "経験値2倍", st = "ステータス2倍", coin = "コイン2倍" }
 	local ICON = { coin = "Icon/coin", gem = "Icon/gem", egg = "Misc/egg_rainbow" }
 	local drops: { [number]: { img: ImageLabel, x: number, y: number, t0: number } } = {}
-	local endT, kinds, got = 0, nil, 0
+	local endT, kinds, got, song = 0, nil, 0, 1 -- song：パーティーの曲の番号（管理者がえらぶ）
 	local buffEnd: { [string]: number } = {}
 	local bar = UI.frame({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 52), Size = UDim2.fromOffset(0, 32), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Color3.fromRGB(20, 14, 40), BackgroundTransparency = 0.15, Visible = false, ZIndex = 8, Parent = root })
 	UI.corner(bar, 10)
@@ -3440,6 +3440,7 @@ do
 			if a.kinds then
 				kinds = a.kinds
 				endT = os.clock() + (a.left or 0)
+				song = math.clamp(tonumber(a.song) or 1, 1, 3)
 			end
 			setBuffs(a.buffs)
 			if cmd == "start" then
@@ -3552,13 +3553,19 @@ do
 	local partyOn = false
 	RunService.RenderStepped:Connect(function()
 		local want = kinds ~= nil and endT > os.clock() and scene == "town"
+		if want and partyOn and RV.partySong ~= song then
+			-- イベントの途中で別の曲で始め直したとき
+			RV.partySong = song
+			Audio.bgm("party" .. song)
+		end
 		if want ~= partyOn then
 			partyOn = want
 			party.Visible = want
 			groundDark.Visible = want
 			RV.party = want -- キャラが拍に合わせてノる（動きのところで見る）
 			if want then
-				Audio.bgm("party")
+				RV.partySong = song
+				Audio.bgm("party" .. song) -- えらばれた1曲をイベントが終わるまでくり返す
 			elseif scene == "town" then
 				Audio.bgm("town") -- 街にいるまま終わったら、ふだんの曲にもどす（街を出たときはバトルの曲のまま）
 			end
@@ -3649,7 +3656,7 @@ do
 			chatLine(m, sf)
 		end
 	end
-	local cfg = { drops = { coin = true }, buffs = {}, max = 100, min = 5, cv = nil, gv = nil, col = { "#ffd84a", "#ff6a6a", "#ff9a3d", "#7ae06a", "#6ad0ff", "#d08aff", "#ff9ad8", "#ffffff" } } -- col：管理者の色（サーバーと同じ）
+	local cfg = { song = 1, drops = { coin = true }, buffs = {}, max = 100, min = 5, cv = nil, gv = nil, col = { "#ffd84a", "#ff6a6a", "#ff9a3d", "#7ae06a", "#6ad0ff", "#d08aff", "#ff9ad8", "#ffffff" } } -- col：管理者の色（サーバーと同じ）
 	local amOwner = false
 	local adminL = nil -- 持ち主だけ：管理者の一覧（サーバーから）
 	local adminOpen = false
@@ -3711,8 +3718,21 @@ do
 		box(math.floor(W / 2), 218, math.floor(W / 2), cfg.gv, "ランダム", function(t)
 			cfg.gv = tonumber(t)
 		end)
+		-- パーティーの曲（落とし物があるあいだ街で流す・1曲をくり返す）
+		label("パーティーの曲（落とし物のあいだ街で流す）", 266)
+		do
+			local names = require(Shared.Config.Audio).partySongs
+			local w = math.floor((W - 16) / 3)
+			for i, nm in names do
+				local on = cfg.song == i
+				UI.btn(sf, { text = (if on then "● " else "") .. nm, kind = if on then "gold" else "sub", ts = 12, size = UDim2.fromOffset(w, 40), pos = UDim2.fromOffset((i - 1) * (w + 8), 284) }, function()
+					cfg.song = i
+					openAdmin()
+				end)
+			end
+		end
 		local hw = math.floor((W - 8) / 2)
-		UI.btn(sf, { text = "全サーバーで開始", kind = "green", ts = 15, size = UDim2.fromOffset(hw, 46), pos = UDim2.fromOffset(0, 266) }, function()
+		UI.btn(sf, { text = "全サーバーで開始", kind = "green", ts = 15, size = UDim2.fromOffset(hw, 46), pos = UDim2.fromOffset(0, 332) }, function()
 			local dl, bl = {}, {}
 			for k in cfg.drops do
 				table.insert(dl, k)
@@ -3725,17 +3745,17 @@ do
 				return
 			end
 			local mn = math.clamp(math.floor(tonumber(cfg.min) or 5), 1, 60)
-			R.Admin:FireServer("ev", { drops = dl, buffs = bl, max = math.clamp(math.floor(tonumber(cfg.max) or 100), 1, 200), min = mn, cv = tonumber(cfg.cv), gv = tonumber(cfg.gv) })
+			R.Admin:FireServer("ev", { drops = dl, buffs = bl, max = math.clamp(math.floor(tonumber(cfg.max) or 100), 1, 200), min = mn, cv = tonumber(cfg.cv), gv = tonumber(cfg.gv), song = cfg.song })
 			closeModal()
 			toast("イベントを始めます（" .. mn .. "分）")
 		end)
-		UI.btn(sf, { text = "落とし物をやめる", kind = "red", ts = 13, size = UDim2.fromOffset(hw, 46), pos = UDim2.fromOffset(hw + 8, 266) }, function()
+		UI.btn(sf, { text = "落とし物をやめる", kind = "red", ts = 13, size = UDim2.fromOffset(hw, 46), pos = UDim2.fromOffset(hw + 8, 332) }, function()
 			R.Admin:FireServer("stop")
 			closeModal()
 		end)
-		label("拡声器（全員の画面に大きく出す・120字まで）", 322)
-		local sb = box(0, 340, W - 104, "", "みんなに伝えること")
-		UI.btn(sf, { text = "拡声器", kind = "gold", ts = 13, size = UDim2.fromOffset(96, 40), pos = UDim2.fromOffset(W - 96, 340) }, function()
+		label("拡声器（全員の画面に大きく出す・120字まで）", 388)
+		local sb = box(0, 406, W - 104, "", "みんなに伝えること")
+		UI.btn(sf, { text = "拡声器", kind = "gold", ts = 13, size = UDim2.fromOffset(96, 40), pos = UDim2.fromOffset(W - 96, 406) }, function()
 			if sb.Text == "" then
 				return
 			end
@@ -3743,10 +3763,10 @@ do
 			closeModal()
 			toast("拡声器で送りました")
 		end)
-		UI.btn(sf, { text = "全ワールドの声を見る（" .. #chatLog .. "）", kind = "sub", ts = 13, size = UDim2.fromOffset(W, 42), pos = UDim2.fromOffset(0, 390) }, function()
+		UI.btn(sf, { text = "全ワールドの声を見る（" .. #chatLog .. "）", kind = "sub", ts = 13, size = UDim2.fromOffset(W, 42), pos = UDim2.fromOffset(0, 456) }, function()
 			openChat()
 		end)
-		local y = 442
+		local y = 508
 		-- 持ち主だけ：管理者（フレンドなど）を追加・削除
 		if amOwner then
 			label("管理者を追加（持ち主だけ）：ユーザー名かユーザーID", y)

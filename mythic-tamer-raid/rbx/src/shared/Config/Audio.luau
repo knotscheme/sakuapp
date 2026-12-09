@@ -9,6 +9,7 @@ local SEASON = "xmas"
 return {
 	bgmVolume = 0.15,
 	sfxVolume = 0.8,
+	partySongs = { "Euphoric Trance", "Ethereal Trance", "Trance Machine" }, -- 管理者画面のボタンの名前
 	bgm = {
 		-- 街：季節で切りかえ（tools/season.py が上の SEASON を書きかえる）
 		town = if SEASON == "xmas" then { 110576190791124, 9047876673, 9045862826, 5798034500 } -- クリスマス：「Jingle Bells (Epic Reimagining)」
@@ -16,7 +17,10 @@ return {
 		battle = { 1837222909, 1837222935, 1836102180, 1837301451 }, -- ダンジョン：APM「Heroic Battle」（勇ましいオーケストラ）。読めなければ次へ
 		boss = { 1837301451, 6395361059, 1837222935 }, -- ボス（WAVE 5）：APM「Epic Battle Simulator」
 		xmas = { 124107170090653, 107050079518088, 79533409637944, 1837222909 }, -- 聖夜の雪原：「Christmas Battle Plan (Epic Film Score)」→「Epic Christmas Lights Rising」→「Orchestral Christmas Epic」
-		party = { 115941832347137, 76280854344377, 1844770115 }, -- 管理者イベント（落とし物の雨）の街：トランス「Euphoric, Uplifting Trance H」→「Ethereal Uplifting Trance Sky」→ APM「Trance Machine」
+		-- 管理者イベント（落とし物の雨）の街：管理者画面でえらんだ1曲を、イベントのあいだくり返す（partySongs の番号＝party1..3）
+		party1 = { 115941832347137, 1844770115 }, -- 「Euphoric, Uplifting Trance H」（読めなければ Trance Machine）
+		party2 = { 76280854344377, 1844770115 }, -- 「Ethereal Uplifting Trance Sky」
+		party3 = { 1844770115, 115941832347137 }, -- APM「Trance Machine」
 		xmasBoss = { 132752951295202, 76960828114989, 1837301451 }, -- 聖夜の雪原のボス：「Christmas Tyranny (Epic Film Score)」→「Carols of Lightning」
 	},
 	sfx = {

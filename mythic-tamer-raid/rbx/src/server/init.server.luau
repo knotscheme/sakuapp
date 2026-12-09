@@ -1459,6 +1459,7 @@ local function rainSync(q: Player)
 			table.insert(l, { id, d[1], d[2], d[3] })
 		end
 		o.kinds = rain.kinds
+		o.song = rain.song
 		o.left = math.max(0, rain.endT - os.clock())
 		o.drops = l
 	end
@@ -1476,6 +1477,7 @@ local function evStart(cfg)
 	-- 1個あたりの量（決めていないときはランダム：コイン300〜1500・ダイヤ1か5）
 	local cv = tonumber(cfg.cv) and math.clamp(math.floor(cfg.cv), 1, 100000) or nil
 	local gv = tonumber(cfg.gv) and math.clamp(math.floor(cfg.gv), 1, 100) or nil
+	local song = math.clamp(math.floor(tonumber(cfg.song) or 1), 1, 3) -- パーティーの曲の番号（管理者がえらぶ）
 	local buffs = {}
 	for _, k in (type(cfg.buffs) == "table" and cfg.buffs or {}) do
 		if BUFF_K[k] then
@@ -1485,12 +1487,12 @@ local function evStart(cfg)
 	end
 	if #kinds > 0 then
 		if rain then
-			rain.kinds, rain.max, rain.endT, rain.cv, rain.gv = kinds, mx, os.clock() + dur, cv, gv
+			rain.kinds, rain.max, rain.endT, rain.cv, rain.gv, rain.song = kinds, mx, os.clock() + dur, cv, gv, song
 		else
-			rain = { kinds = kinds, max = mx, endT = os.clock() + dur, drops = {}, nextId = 0, acc = 0, cv = cv, gv = gv }
+			rain = { kinds = kinds, max = mx, endT = os.clock() + dur, drops = {}, nextId = 0, acc = 0, cv = cv, gv = gv, song = song }
 		end
 	end
-	local o = { kinds = if #kinds > 0 then kinds else nil, left = dur, buffs = buffLeft() }
+	local o = { kinds = if #kinds > 0 then kinds else nil, left = dur, buffs = buffLeft(), song = song }
 	for _, q in Players:GetPlayers() do
 		R.Rain:FireClient(q, "start", o)
 	end
@@ -1627,7 +1629,7 @@ R.Admin.OnServerEvent:Connect(function(plr, cmd, a)
 		publish(TOPIC, { cmd = "admins" }, function() end)
 		R.Admin:FireClient(plr, "admins", adminList())
 	elseif cmd == "ev" and type(a) == "table" then
-		local data = { cmd = "ev", drops = a.drops, buffs = a.buffs, max = a.max, min = a.min, cv = a.cv, gv = a.gv }
+		local data = { cmd = "ev", drops = a.drops, buffs = a.buffs, max = a.max, min = a.min, cv = a.cv, gv = a.gv, song = a.song }
 		-- バフは DataStore にも残す：あとから立ったサーバーも、時間いっぱいまで同じバフ
 		if type(a.buffs) == "table" and #a.buffs > 0 then
 			local dur = math.clamp(math.floor((tonumber(a.min) or 5) * 60), 30, 3600)
