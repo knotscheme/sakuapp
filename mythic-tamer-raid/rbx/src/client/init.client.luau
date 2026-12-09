@@ -1076,7 +1076,9 @@ local function fitHud()
 	if abs.X < 10 then
 		return
 	end
-	local k = math.clamp(abs.Y / 420, 0.62, 1.8)
+	-- パソコン（タッチなし）は画面が大きく近くで見るので、UIを小さめに（高さ 600 を基準・最大 1.4 倍）。スマホは高さ 420 基準
+	local pc = UserInputService.KeyboardEnabled and not UserInputService.TouchEnabled
+	local k = if pc then math.clamp(abs.Y / 600, 0.62, 1.4) else math.clamp(abs.Y / 420, 0.62, 1.8)
 	uiScale.Scale = k
 	W, H = abs.X / k, abs.Y / k
 	root.Size = UDim2.fromOffset(W, H)
