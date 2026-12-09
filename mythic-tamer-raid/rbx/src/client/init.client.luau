@@ -2927,6 +2927,21 @@ RV.resumeGo = function(rs, head: string)
 		end
 		local sc, ss = string.match(tostring(rs.s or ""), "^(%d+)%-(%d+)$")
 		local r1
+		if type(rs.pt) == "table" then
+			-- チームで入り直した：ホストのルームにみんなで集まって、そろったら出撃（サーバーが始める）
+			toast("チームのみんなで入り直しました。そろったら続きから再開します")
+			for _ = 1, 15 do
+				local r = R.Room:InvokeServer("party", rs)
+				if r and r.ok then
+					return
+				end
+				if not (r and r.wait) then
+					break
+				end
+				task.wait(2)
+			end
+			toast("仲間がそろわなかったので、ひとりで再開します")
+		end
 		if sc then
 			-- ストーリー：同じステージに出撃（ダンジョンにならないように）
 			toast(head .. "ストーリー " .. rs.s .. " を再開します")
@@ -3749,6 +3764,10 @@ R.Notice.OnClientEvent:Connect(function(kind, a, b, c)
 		task.delay(2.5, function()
 			toast(tostring(a) .. " さんが噴水ルーレットで限定モンスター「" .. (Monsters[Fountain.mon] or { n = "?" }).n .. "」" .. (if b then "（色違い）" else "") .. "をゲット！", "Icon/fountain")
 		end)
+		return
+	end
+	if kind == "afkParty" then
+		toast("放置が長いので、チームのみんなで入り直します（そろって続きから再開）")
 		return
 	end
 	if kind == "grpGot" then

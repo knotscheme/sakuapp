@@ -254,6 +254,21 @@ end
 function Rooms.tick()
 	local now = os.clock()
 	for _, r in Rooms.rooms do
+		-- チームで入り直したルーム：全員そろうか25秒たったら出撃
+		if r.party and r.state == "wait" and (#r.members >= r.party.n or now - r.party.t > 25) then
+			r.party = nil
+			for _, p in r.members do
+				r.ready[p] = true
+			end
+			r.anext = nil
+			dropResult(r)
+			if Rooms.rooms[r.id] == r and #r.members > 0 then
+				r.state = "battle"
+				if not startRoom(r) then
+					Rooms.onChange()
+				end
+			end
+		end
 		if r.plan and now >= r.plan.dl then
 			planResolve(r)
 		elseif r.team and r.teamT and now >= r.teamT then
@@ -470,6 +485,46 @@ function OPS.planAsk(plr, key)
 	r.plan.dl = math.min(math.max(r.plan.dl, os.clock() + 10), r.plan.t0 + PLAN_MAX)
 	Rooms.onChange()
 	return { ok = true }
+end
+
+-- チームで入り直した（rs＝d.resume の続き）：ホストはルームを作り、ほかの人はホストのルームに入る。そろったら Rooms.tick が出撃
+function OPS.party(plr, rs)
+	if type(rs) ~= "table" or type(rs.pt) ~= "table" or typeof(rs.pt.h) ~= "number" or typeof(rs.pt.n) ~= "number" then
+		return { err = "設定が変です" }
+	end
+	local h, n = rs.pt.h, math.clamp(math.floor(rs.pt.n), 1, 6)
+	if plr.UserId == h then
+		local res
+		local ch, st = parseKey(rs.s)
+		if ch then
+			res = OPS.story(plr, ch, st, 6)
+		elseif typeof(rs.d) == "number" then
+			res = OPS.create(plr, rs.d, rs.diff, 1, 6)
+		else
+			return { err = "設定が変です" }
+		end
+		local r = Rooms.of[plr]
+		if res and res.ok and r then
+			r.party = { n = n, t = os.clock() }
+			r.ready[plr] = true
+			if not ch and typeof(rs.w) == "number" then
+				r.pw = rs.w
+			end
+			Rooms.onChange()
+		end
+		return res
+	end
+	for _, r in Rooms.rooms do
+		if r.party and r.host and r.host.UserId == h and r.state == "wait" then
+			local res = OPS.join(plr, r.id)
+			if res and res.ok then
+				r.ready[plr] = true
+				Rooms.onChange()
+			end
+			return res
+		end
+	end
+	return { wait = true } -- ホストがまだ着いていない
 end
 
 function OPS.leave(plr)

@@ -173,6 +173,11 @@ Rooms.onStart = function(r)
 	end
 	-- 放置で入り直した直後のひとりバトル：同じダンジョン・難易度なら、そのWAVEから
 	local w = nil
+	if r.pw and not r.story then
+		-- チームで入り直した直後のダンジョン：ホストのWAVEから
+		w = r.pw
+	end
+	r.pw = nil
 	if #members == 1 and not r.story then
 		local pf = members[1].prof
 		local rs = pf.resume
@@ -436,9 +441,63 @@ local function resumeOf(b)
 	end
 	return { d = b.di, diff = b.diff, w = b.wave, t = os.time() }
 end
+-- チーム（2人以上のストーリー・ダンジョン）で放置中：みんな一緒に、同じ新しいサーバーへ入り直す（バラバラにならないように）
+local function afkParty(b): boolean
+	if not b or b.raid or not b.room or #b.order < 2 then
+		return false
+	end
+	local list, host = {}, b.room.host
+	for _, a in b.order do
+		if a.plr and a.plr.Parent and PD.profiles[a.plr] and not afkBusy[a.plr] then
+			table.insert(list, a.plr)
+		end
+	end
+	if #list < 2 then
+		return false
+	end
+	if not (host and table.find(list, host)) then
+		host = list[1]
+	end
+	local base = resumeOf(b)
+	for _, p in list do
+		local d = PD.profiles[p]
+		local rs = table.clone(base)
+		rs.pt = { h = host.UserId, n = #list }
+		d.resume = rs
+		b:payout(p)
+		b:leave(p)
+		toTown(p)
+		Rooms.leave(p)
+		afkBusy[p] = { cs = PD.canSave[p] == true, n = 1 }
+		PD.save(p)
+		PD.canSave[p] = false
+		R.Notice:FireClient(p, "afkParty")
+	end
+	-- 自分たちだけのサーバー（予約）に全員まとめて。だめなら1人ずつのいつもの入り直し
+	task.spawn(function()
+		task.wait(2)
+		local opts = Instance.new("TeleportOptions")
+		opts.ShouldReserveServer = true
+		local ok, err = pcall(function()
+			TeleportService:TeleportAsync(game.PlaceId, list, opts)
+		end)
+		if not ok then
+			warn("[MTR] チームの入り直しに失敗：", err)
+			for _, p in list do
+				if afkBusy[p] and p.Parent then
+					afkTry(p)
+				end
+			end
+		end
+	end)
+	return true
+end
 R.Afk.OnServerEvent:Connect(function(plr)
 	local d = PD.profiles[plr]
 	if not d or afkBusy[plr] then
+		return
+	end
+	if afkParty(Battle.of[plr]) then
 		return
 	end
 	local b = Battle.of[plr]
