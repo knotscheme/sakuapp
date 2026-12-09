@@ -101,6 +101,22 @@ function H.upgrade(d, k)
 	return { ok = true }
 end
 
+-- お知らせ（入ったときの窓・ベル）を今日見た：k＝お知らせのキー。日付（日本時間）を覚える。古い日付は消す
+function H.pop(d, k)
+	if typeof(k) ~= "string" or #k > 24 then
+		return { err = "?" }
+	end
+	local today = math.floor((os.time() + 9 * 3600) / 86400)
+	d.pop = if type(d.pop) == "table" then d.pop else {}
+	for kk, v in d.pop do
+		if type(v) ~= "number" or v < today - 1 then
+			d.pop[kk] = nil
+		end
+	end
+	d.pop[k] = today
+	return { ok = true }
+end
+
 -- 持っているクラスに切りかえる（無料）
 function H.class(d, k)
 	local v = G.CL[k]
@@ -190,22 +206,31 @@ function H.avatar(d, cfg)
 	if not (G.HAIRS[cfg.hair] and G.FACES[cfg.face] and G.OUTFITS[cfg.outfit] and G.HATS[cfg.hat] and G.CAPES[cfg.cape]) then
 		return { err = "変です" }
 	end
-	local cost, need = 0, {}
+	local cost, gcost, need = 0, 0, {}
 	for _, k in { cfg.outfit, cfg.hat, cfg.cape } do
 		if not d.own[k] then
 			local item = G.OUTFITS[k] or G.HATS[k] or G.CAPES[k]
-			cost += item.price
+			if item.gems then
+				gcost += item.gems
+			else
+				cost += item.price
+			end
 			table.insert(need, k)
 		end
 	end
-	if cost > 0 and not pay(d, cost) then
+	if d.coins < cost then
 		return { err = "コインが足りません" }
 	end
+	if (d.gems or 0) < gcost then
+		return { err = "ダイヤが足りません" }
+	end
+	d.coins -= cost
+	d.gems -= gcost
 	for _, k in need do
 		d.own[k] = true
 	end
 	d.av = { skin = cfg.skin, hair = cfg.hair, hc = cfg.hc, face = cfg.face, eye = cfg.eye, outfit = cfg.outfit, ot = cfg.ot, hat = cfg.hat, cape = cfg.cape }
-	return { ok = true, cost = cost }
+	return { ok = true, cost = cost, gems = gcost }
 end
 
 -- 融合：同じモンスター2体→ランク+1（大成功10%で+2）。レシピの組み合わせ→特別なモンスター

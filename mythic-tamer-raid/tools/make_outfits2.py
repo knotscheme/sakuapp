@@ -19,7 +19,8 @@ SHIFT_UP = {'horns': 4}
 BACK_ONLY = {'fox'}
 src, out = sys.argv[1], sys.argv[2].rstrip('/')
 items = [a.split(':') for a in sys.argv[3:]]
-assert len(items) == 8, 'names x8'
+COLS, ROWS = map(int, os.environ.get('GRID', '4x2').split('x'))  # GRID=5x1 なら5体×1段のシート
+assert len(items) == COLS * ROWS, f'names x{COLS * ROWS}'
 os.makedirs(out, exist_ok=True)
 im = np.array(Image.open(src).convert('RGB')).astype(int)
 H, W, _ = im.shape
@@ -31,6 +32,30 @@ fg = ndimage.binary_opening(~magenta, iterations=1)
 def skin_of(rgb):
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
     return (r > 185) & (g > .68 * r) & (g < .93 * r) & (b > .55 * r) & (b < .86 * r) & (r - b > 30)
+
+
+# SKINTIGHT=1：肌＝マネキンの頭（シートの上の方の明るい画素）にある色だけ（ベージュ・ピンクの服を肌とまちがえないように）
+SKINPAL = None
+if os.environ.get('SKINTIGHT'):
+    # SKINFROM=別のシート：着ぐるみは頭がフードなので、マネキンの頭が見えているシートから肌の色を取る
+    sim = np.array(Image.open(os.environ.get('SKINFROM', src)).convert('RGB')).astype(int)
+    sR, sG, sB = sim[..., 0], sim[..., 1], sim[..., 2]
+    sfg = ~((sG < .5 * np.minimum(sR, sB)) & (np.minimum(sR, sB) > 60))
+    ys_, xs_ = np.where(sfg)
+    top = ys_.min()
+    hb = sfg.copy()
+    hb[top + int((sim.shape[0] - top) * 0.22):] = False  # 頭の上の方
+    hp = sim[hb]
+    hp = hp[hp.sum(1) > 450]
+    q = hp // 6
+    keys, cnt = np.unique(q, axis=0, return_counts=True)
+    SKINPAL = keys[cnt > max(30, cnt.max() * 0.01)] * 6 + 3
+    print('skin colors', len(SKINPAL))
+    _skin_loose = skin_of
+
+    def skin_of(rgb):
+        d = np.abs(rgb[..., None, :] - SKINPAL[None, None, :, :]).sum(-1).min(-1)
+        return (d < 22) & _skin_loose(rgb)
 
 
 def under_of(rgb):  # マネキンの下着（クリーム色）
@@ -55,10 +80,10 @@ BOUT = ndimage.binary_dilation(bl, structure=np.ones((3, 3), bool))
 colprof = fg.mean(0)
 rowprof = fg.mean(1)
 info = []
-for k in range(8):
-    r_, c_ = divmod(k, 4)
-    x0, x1 = int(W * c_ / 4), int(W * (c_ + 1) / 4)
-    y0, y1 = int(H * r_ / 2), int(H * (r_ + 1) / 2)
+for k in range(COLS * ROWS):
+    r_, c_ = divmod(k, COLS)
+    x0, x1 = int(W * c_ / COLS), int(W * (c_ + 1) / COLS)
+    y0, y1 = int(H * r_ / ROWS), int(H * (r_ + 1) / ROWS)
     m = np.zeros_like(fg)
     m[y0:y1, x0:x1] = fg[y0:y1, x0:x1]
     # マスの中のいちばん大きな塊＝体。体に近い（離れて12px以内の）塊もその体のもの
@@ -82,6 +107,8 @@ for k in range(8):
     foot = np.where(band.any(1))[0].max() + 1
     info.append(dict(m=m, top=hy.min(), hcx=(hx.min() + hx.max() + 1) / 2, foot=foot))
 sc = np.median([(d['foot'] - d['top']) / (BASE_H - 2) for d, (nm, kd) in zip(info, items) if kd != 'hat'])
+if os.environ.get('SCALE'):  # 着ぐるみ：フードで頭のてっぺんが見えないので、同じ大きさのシートの縮小率を使う
+    sc = float(os.environ['SCALE'])
 print('scale', round(sc, 3))
 
 for (name, kind), d in zip(items, info):
@@ -123,6 +150,8 @@ for (name, kind), d in zip(items, info):
     item = (col | dark) & a & ~mline
     if kind == 'hat':
         item[HEAD_BOTTOM - 4:] = False
+    elif kind == 'hood':  # 着ぐるみのフード：あごの下まで（体の部分は body で別に切る）
+        item[HEAD_BOTTOM + 1:] = False
     elif kind == 'body':
         item[:HEAD_BOTTOM - 2] = False
     else:  # back：体の後ろに描くので、素体の外に出る部分だけ使う（体の中の線や下着を拾わない）

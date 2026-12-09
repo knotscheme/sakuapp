@@ -1,0 +1,90 @@
+"""着ぐるみのフード（assets/raw/outfit_kigurumi.jpg：5体×1段・マゼンタ背景）を、素体の頭をすっぽり覆う頭のレイヤーにする。
+顔の穴（肌の色）は透明にして、下の素体の顔（目・口）が見えるようにする。体は make_outfits2.py の body で別に切る。
+使い方: python3 -I tools/make_hood.py シート 出力フォルダ 肌の色を取るシート 名前×5
+"""
+import sys, os
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+src, out, skinsrc = sys.argv[1], sys.argv[2].rstrip('/'), sys.argv[3]
+names = sys.argv[4:]
+im = np.array(Image.open(src).convert('RGB')).astype(int)
+H, W, _ = im.shape
+R_, G_, B_ = im[..., 0], im[..., 1], im[..., 2]
+fg = ndimage.binary_opening(~((G_ < .5 * np.minimum(R_, B_)) & (np.minimum(R_, B_) > 60)), iterations=1)
+# 肌の色（マネキンの頭が見えているシートの上の方）
+sim = np.array(Image.open(skinsrc).convert('RGB')).astype(int)
+sR, sG, sB = sim[..., 0], sim[..., 1], sim[..., 2]
+sfg = ~((sG < .5 * np.minimum(sR, sB)) & (np.minimum(sR, sB) > 60))
+top = np.where(sfg)[0].min()
+hb = sfg.copy()
+hb[top + int((sim.shape[0] - top) * 0.22):] = False
+hp = sim[hb]
+hp = hp[hp.sum(1) > 450]
+keys, cnt = np.unique(hp // 6, axis=0, return_counts=True)
+PAL = keys[cnt > max(30, cnt.max() * 0.01)] * 6 + 3
+
+
+def is_skin(rgb):
+    return np.abs(rgb[..., None, :] - PAL[None, None, :, :]).sum(-1).min(-1) < 26
+
+
+# 素体の頭（耳込みの肌）
+base = np.array(Image.open('assets/pixel/base_full.png'))
+ba = base[..., 3] > 0
+r, g, b = [base[..., i].astype(int) for i in range(3)]
+bsk = (r > 185) & (g > .68 * r) & (g < .93 * r) & (b > .55 * r) & (b < .86 * r) & (r - b > 30) & ba
+bsk[76:] = False
+hy, hx = np.where(bsk)
+BHX0, BHX1, BHY0, BHY1 = hx.min(), hx.max() + 1, hy.min(), hy.max() + 1
+BCX, BCY = (BHX0 + BHX1) / 2, (BHY0 + BHY1) / 2
+os.makedirs(out, exist_ok=True)
+n = len(names)
+for k, name in enumerate(names):
+    x0, x1 = int(W * k / n), int(W * (k + 1) / n)
+    m = np.zeros_like(fg)
+    m[:, x0:x1] = fg[:, x0:x1]
+    lab, nn = ndimage.label(m)
+    sz = ndimage.sum(m, lab, range(1, nn + 1))
+    m = lab == (np.argmax(sz) + 1)
+    ys, xs = np.where(m)
+    # 顔の穴：体の上半分の、いちばん大きな肌の塊
+    sk = is_skin(im) & m
+    sk[(ys.min() + ys.max()) // 2:] = False
+    hl, hn = ndimage.label(sk)
+    hs = ndimage.sum(sk, hl, range(1, hn + 1))
+    hole = hl == (np.argmax(hs) + 1)
+    hy_, hx_ = np.where(hole)
+    hcx, hcy = (hx_.min() + hx_.max() + 1) / 2, (hy_.min() + hy_.max() + 1) / 2
+    holeW = hx_.max() + 1 - hx_.min()
+    # 顔の穴の幅を、素体の頭の幅の 78% に合わせる（フードが頭をすっぽり覆う）
+    sc = holeW / ((BHX1 - BHX0) * 0.78)
+    chin = hy_.max() + 2  # 穴の下＋少し（あごの下の布）
+    canvas = np.zeros((128, 128, 4), np.uint8)
+    for y in range(128):
+        for x in range(128):
+            sx0 = hcx + (BCX - x - 1) * sc  # 右向きにそろえる（左右反転）
+            sy0 = hcy + (y - BCY) * sc
+            xa, xb, ya, yb = int(sx0), int(sx0 + sc), int(sy0), int(sy0 + sc)
+            if xa < 0 or ya < 0 or xb > W or yb > H or ya > chin:
+                continue
+            mm = m[ya:yb, xa:xb]
+            if mm.mean() < .5:
+                continue
+            blk = im[ya:yb, xa:xb][mm]
+            q = (blk // 24) * 24 + 12
+            kk, cc = np.unique(q, axis=0, return_counts=True)
+            mode = kk[cc.argmax()]
+            canvas[y, x, :3] = blk[np.abs(q - mode).sum(1) == 0].mean(0)
+            canvas[y, x, 3] = 255
+    a = canvas[..., 3] > 0
+    # 顔の穴は透明に（穴に入る肌だけ。フードの外の肌っぽい色は残す）
+    sk2 = is_skin(canvas[..., :3].astype(int)) & a
+    lab2, n2 = ndimage.label(sk2)
+    if n2:
+        cl = lab2[int(BCY), int(BCX)]
+        if cl:
+            canvas[lab2 == cl] = 0
+    Image.fromarray(canvas).save(f'{out}/{name}.png')
+    print(name, 'scale', round(sc, 2))

@@ -320,6 +320,12 @@ end
 -- 主人公の見た目：パーツを重ねた1枚の絵にする
 -- key = "skin,hair,hc,face,eye,outfit,ot,hat,cape,weapon"（サーバーの Battle.avKey と同じ）
 local TINTED = { hoodie = true }
+-- 着ぐるみ：帽子の代わりにフードをかぶる。髪はフードの顔の穴（x0,y0,x1,y1）の中だけ出す＝前髪だけ見える
+local KIGU = { kbear = { 43, 42, 78, 71 }, kcat = { 42, 40, 78, 72 }, kdino = { 43, 42, 78, 70 }, kbunny = { 43, 44, 78, 70 }, kfrog = { 43, 41, 78, 72 } }
+Sprite.KIGU = KIGU
+local function kiguOf(key: string)
+	return KIGU[string.split(key, ",")[6] or ""]
+end
 function Sprite.avatarLayers(key: string): { string }
 	local p = string.split(key, ",")
 	local skin, hair, hc, face, eye, outfit, ot, hat, cape, weapon = p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8], p[9], p[10]
@@ -332,7 +338,9 @@ function Sprite.avatarLayers(key: string): { string }
 	table.insert(L, "Av/head_" .. skin)
 	table.insert(L, "Av/face_" .. face .. "_" .. eye)
 	table.insert(L, "Av/hair_" .. hair .. "_" .. hc)
-	if hat and hat ~= "none" then
+	if KIGU[outfit] then
+		table.insert(L, "Av/hat_" .. outfit)
+	elseif hat and hat ~= "none" then
 		table.insert(L, "Av/hat_" .. hat)
 	end
 	return L
@@ -380,10 +388,21 @@ function Sprite.avatar(key: string, flip: boolean?, pose: string?): (any, number
 		end
 		return v
 	end
+	local kg = kiguOf(key)
 	for _, name in Sprite.avatarLayers(key) do
 		local dx, dy = 0, 0
 		local kind = string.match(name, "^Av/(%a+)_")
 		local mul = kind == "face" and skHex ~= SKINS[1]
+		-- 着ぐるみのときの髪：穴の四角の中だけ（左右反転なら四角も反転）
+		local cx0, cy0, cx1, cy1 = 0, 0, 127, 127
+		if kg and kind == "hair" then
+			cy0, cy1 = kg[2], kg[4] - 1
+			if flip then
+				cx0, cx1 = 128 - kg[3], 127 - kg[1]
+			else
+				cx0, cx1 = kg[1], kg[3] - 1
+			end
+		end
 		if kind == "body" then
 			name ..= P.body
 		elseif kind == "book" then
@@ -404,7 +423,7 @@ function Sprite.avatar(key: string, flip: boolean?, pose: string?): (any, number
 			missing = true
 		end
 		if buf and w == 128 and h == 128 then
-			if dx == 0 and dy == 0 then
+			if dx == 0 and dy == 0 and cx1 - cx0 == 127 and cy1 - cy0 == 127 then
 				for i = 0, 128 * 128 - 1 do
 					local v = buffer.readu32(buf, i * 4)
 					if v ~= 0 then
@@ -412,9 +431,9 @@ function Sprite.avatar(key: string, flip: boolean?, pose: string?): (any, number
 					end
 				end
 			else
-				for y = math.max(0, -dy), math.min(127, 127 - dy) do
+				for y = math.max(cy0, -dy), math.min(cy1, 127 - dy) do
 					local row, orow = y * 128, (y + dy) * 128
-					for x = math.max(0, -dx), math.min(127, 127 - dx) do
+					for x = math.max(cx0, -dx), math.min(cx1, 127 - dx) do
 						local v = buffer.readu32(buf, (row + x) * 4)
 						if v ~= 0 then
 							buffer.writeu32(out, (orow + x + dx) * 4, if mul then faceMul(v) else v)
@@ -462,6 +481,12 @@ local function avatarLayers(label: ImageLabel, key: string, flip: boolean?, pose
 		box.Parent = label
 	end
 	local names = Sprite.layerNames(key)
+	-- 着ぐるみの着脱で重なり順が変わるので作り直す
+	local kgOn = kiguOf(key) ~= nil
+	if box:GetAttribute("kg") ~= kgOn then
+		box:ClearAllChildren()
+		box:SetAttribute("kg", kgOn)
+	end
 	for i, name in names do
 		local dx, dy = 0, 0
 		local kind = string.match(name, "^Av/(%a+)_")
@@ -477,15 +502,13 @@ local function avatarLayers(label: ImageLabel, key: string, flip: boolean?, pose
 		if flip then
 			dx = -dx
 		end
-		local l = box:FindFirstChild("L" .. i) :: ImageLabel?
+		local l = box:FindFirstChild("L" .. i, true) :: ImageLabel?
 		if not l then
 			l = Instance.new("ImageLabel")
 			l.Name = "L" .. i
 			l.BackgroundTransparency = 1
-			l.Size = UDim2.fromScale(1, 1)
 			l.ResampleMode = Enum.ResamplerMode.Pixelated
 			l.ZIndex = label.ZIndex
-			l.Parent = box
 		end
 		local rc = rectOf(name)
 		if rc then
@@ -494,10 +517,37 @@ local function avatarLayers(label: ImageLabel, key: string, flip: boolean?, pose
 		else
 			l.Visible = false
 		end
-		l.Position = UDim2.fromScale(dx / 128, dy / 128)
+		-- 着ぐるみの髪：顔の穴の四角で切りぬく
+		local kg = if kind == "hair" then kiguOf(key) else nil
+		local clip = box:FindFirstChild("K" .. i)
+		if kg then
+			if not clip then
+				clip = Instance.new("Frame")
+				clip.Name = "K" .. i
+				clip.BackgroundTransparency = 1
+				clip.ClipsDescendants = true
+				clip.ZIndex = label.ZIndex
+				clip.Parent = box
+			end
+			local x0 = if flip then 128 - kg[3] else kg[1]
+			local w, h = kg[3] - kg[1], kg[4] - kg[2]
+			clip.Position = UDim2.fromScale((x0 + dx) / 128, (kg[2] + dy) / 128)
+			clip.Size = UDim2.fromScale(w / 128, h / 128)
+			l.Size = UDim2.fromScale(128 / w, 128 / h)
+			l.Position = UDim2.fromScale(-x0 / w, -kg[2] / h)
+			l.Parent = clip
+		else
+			if clip then
+				l.Parent = box
+				clip:Destroy()
+			end
+			l.Size = UDim2.fromScale(1, 1)
+			l.Position = UDim2.fromScale(dx / 128, dy / 128)
+			l.Parent = box
+		end
 	end
 	for _, c in box:GetChildren() do
-		local n = tonumber(string.match(c.Name, "^L(%d+)$"))
+		local n = tonumber(string.match(c.Name, "^[LK](%d+)$"))
 		if n and n > #names then
 			c:Destroy()
 		end

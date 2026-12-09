@@ -1292,21 +1292,131 @@ do
 			task.wait(2.2)
 		end
 	end)
-	-- 最初のバトルから街にもどったら、1回だけおすすめの窓（受け取っていない人だけ）
+end
+-- お知らせ（ベル）：イベント告知・アップデート・参加特典・パック。入ったときの窓は RV.inboxPick の1枚だけ、同じものは1日1回
+do
+	local News = require(Shared.Config.News)
+	local SC = require(Shared.Config.Shop)
+	RV.today = function(): number
+		return math.floor((now() + 9 * 3600) / 86400) -- 日本時間の日付
+	end
+	RV.seenToday = function(k: string): boolean
+		return profile ~= nil and type(profile.pop) == "table" and profile.pop[k] == RV.today()
+	end
+	RV.markSeen = function(k: string)
+		if not profile then
+			return
+		end
+		profile.pop = if type(profile.pop) == "table" then profile.pop else {}
+		profile.pop[k] = RV.today()
+		task.spawn(function()
+			pcall(function()
+				R.Act:InvokeServer("pop", k)
+			end)
+		end)
+	end
+	-- いま出せるお知らせ（大事な順）。soon：開始24時間前から終わるまで
+	RV.inbox = function()
+		local l = {}
+		local pd = profile
+		if not pd then
+			return l
+		end
+		local t = now()
+		for _, ev in News do
+			if t < ev.t1 then
+				table.insert(l, { k = "ev_" .. ev.id, n = ev.title, sub = if t >= ev.t0 then "開催中！" else ev.when, ic = "Icon/bell", live = t >= ev.t0, soon = t >= ev.t0 - 86400, open = function()
+					Panels.news(ev, now())
+				end })
+			end
+		end
+		table.insert(l, { k = "upd", n = "アップデートのお知らせ", sub = "新しくなったところ", ic = "Icon/note", fresh = pd.seenVer ~= SC.VERSION, open = function()
+			Panels.update()
+		end })
+		if SC.GROUP and not pd.grp then
+			table.insert(l, { k = "grp", n = "公式コミュニティ 参加特典", sub = "無料でダイヤ" .. SC.GROUP.gems .. "など", ic = "Icon/gem", open = function()
+				Panels.grpOffer()
+			end })
+		end
+		for _, p in SC.PACKS do
+			local got = pd.bought and pd.bought[p.key]
+			local ok = p.id ~= 0 and not got and (if p.till then SC.packOpen(p) else (pd.lv or 1) >= 3)
+			if ok then
+				table.insert(l, { k = "pk_" .. p.key, n = p.n, sub = p.tag or "おすすめ", ic = p.ic, open = function()
+					Panels.offer(p.key)
+				end })
+			end
+		end
+		return l
+	end
+	-- 入ったときに出す1枚：近いイベント → アップデート → 参加特典 → パック（今日まだ見ていないもの）
+	RV.inboxPick = function()
+		for _, it in RV.inbox() do
+			local want = if string.sub(it.k, 1, 3) == "ev_" then it.soon elseif it.k == "upd" then it.fresh else true
+			if want and not RV.seenToday(it.k) then
+				return it
+			end
+		end
+		return nil
+	end
+	-- 未読：今日まだ見ていないもの（アップデートは新しいときだけ）
+	RV.unread = function(): number
+		local n = 0
+		for _, it in RV.inbox() do
+			if (it.k ~= "upd" or it.fresh) and not RV.seenToday(it.k) then
+				n += 1
+			end
+		end
+		return n
+	end
+	-- ベルのボタン：ショップの左
+	local bell = UI.button({ Text = "", Size = UDim2.fromOffset(52, 52), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -86, 0, 116), BackgroundColor3 = Color3.new(1, 1, 1), Parent = townHud }, function()
+		Panels.inbox(RV.inbox(), RV.seenToday, function(it)
+			RV.markSeen(it.k)
+			it.open()
+		end)
+	end)
+	for _, c in bell:GetChildren() do
+		if c:IsA("UIStroke") or c.Name == "Hi" then
+			c:Destroy()
+		end
+	end
+	UI.grad(bell, Color3.fromRGB(70, 50, 120), Color3.fromRGB(30, 20, 60))
+	UI.corner(bell, 26)
+	UI.stroke(bell, Color3.fromRGB(255, 216, 74), 2, 0)
+	local bic = Sprite.new("Icon/bell")
+	bic.Size = UDim2.fromOffset(34, 34)
+	bic.AnchorPoint = Vector2.new(0.5, 0.5)
+	bic.Position = UDim2.fromScale(0.5, 0.5)
+	bic.ZIndex = 2
+	bic.Parent = bell
+	local dot = UI.text({ Text = "", TextSize = 10, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(18, 18), Position = UDim2.new(1, -6, 0, 6), BackgroundTransparency = 0, BackgroundColor3 = UI.C.red, Visible = false, ZIndex = 4, Parent = bell })
+	UI.corner(dot, 9)
+	UI.stroke(dot, Color3.new(1, 1, 1), 1.5, 0)
+	local live = UI.text({ Text = "開催中！", TextSize = 10, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(0, 15), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(0.5, 0, 1, 2), BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(200, 40, 50), Visible = false, ZIndex = 4, Parent = bell })
+	UI.corner(live, 7)
+	UI.pad(live, 5, 0)
 	task.spawn(function()
-		local saw = false
-		while not RV.grpShown do
-			task.wait(1)
-			if scene == "battle" then
-				saw = true
-			elseif saw and scene == "town" and profile and not profile.grp and Panels.current == nil and not Tutorial.active then
-				task.wait(2.5)
-				if scene == "town" and Panels.current == nil and profile and not profile.grp and not RV.grpShown then
-					RV.grpShown = true
-					Panels.grpOffer()
-					break
+		while bell.Parent do
+			local n = RV.unread()
+			dot.Visible = n > 0
+			dot.Text = tostring(n)
+			local on = false
+			for _, it in RV.inbox() do
+				if it.live then
+					on = true
 				end
 			end
+			live.Visible = on
+			if n > 0 or on then
+				-- ゆらす（気づいてもらう）
+				UI.tween(bic, 0.1, { Rotation = 14 })
+				task.wait(0.1)
+				UI.tween(bic, 0.2, { Rotation = -14 })
+				task.wait(0.2)
+				UI.tween(bic, 0.1, { Rotation = 0 })
+			end
+			task.wait(3)
 		end
 	end)
 end
@@ -2926,9 +3036,9 @@ local function refreshProfile()
 	end
 end
 
-local updShown = false
-local offerShown = false -- おすすめパック・VIP のお知らせ（入ったときに1回）
-local tutWaiting = false
+RV.updShown = false
+RV.offerShown = false -- おすすめパック・VIP のお知らせ（入ったときに1回）
+RV.tutWaiting = false
 -- 放置の続き（rs＝d.resume）：街に着いたら、同じストーリーのステージ／同じダンジョンに出撃
 RV.resumeGo = function(rs, head: string)
 	if type(rs) ~= "table" then
@@ -2993,8 +3103,8 @@ R.Profile.OnClientEvent:Connect(function(d, serverTime, cs)
 	end
 	-- アップデートのお知らせ：新しいバージョンで初めて入ったとき（ほかの窓が閉じてから）
 	-- はじめての人：チュートリアル（街に着いてから）
-	if d.tut ~= 99 and not Tutorial.active and not tutWaiting then
-		tutWaiting = true
+	if d.tut ~= 99 and not Tutorial.active and not RV.tutWaiting then
+		RV.tutWaiting = true
 		task.spawn(function()
 			for _ = 1, 600 do
 				if scene == "town" and not modal then
@@ -3003,15 +3113,15 @@ R.Profile.OnClientEvent:Connect(function(d, serverTime, cs)
 				task.wait(0.5)
 			end
 			task.wait(1)
-			tutWaiting = false
+			RV.tutWaiting = false
 			if profile and profile.tut ~= 99 then
 				Tutorial.start()
 			end
 		end)
 	end
 	-- 入ったときに1回：VIP の効果のお知らせと、まだ買っていないおすすめパック（お知らせの窓のあと）
-	if not offerShown and d.tut == 99 then
-		offerShown = true
+	if not RV.offerShown and d.tut == 99 then
+		RV.offerShown = true
 		task.spawn(function()
 			local SC = require(Shared.Config.Shop)
 			task.wait(6)
@@ -3025,55 +3135,19 @@ R.Profile.OnClientEvent:Connect(function(d, serverTime, cs)
 			if not pd or scene ~= "town" or modal or Panels.current then
 				return
 			end
-			-- イベントの告知（終わるまで、入るたびに1度）。閉じたら次のおすすめへ
-			if not RV.newsShown then
-				RV.newsShown = true
-				for _, ev in require(Shared.Config.News) do
-					if now() < ev.t1 then
-						Panels.news(ev, now())
-						task.wait(0.5)
-						while Panels.current ~= nil do
-							task.wait(0.5)
-						end
-						task.wait(1)
-						break
-					end
-				end
-				pd = profile
-				if not pd or scene ~= "town" or modal or Panels.current then
-					return
-				end
-			end
-			-- 公式コミュニティの特典をまだ受け取っていなければ、入ったときはそれを先に（無料なので、パックのおすすめより先）
-			if not pd.grp and SC.GROUP and not RV.grpShown then
-				RV.grpShown = true
-				Panels.grpOffer()
-				return
-			end
 			if SC.has(pd, "vip") then
 				toast("VIP特典が効いています：バトルのコイン・経験値2倍／放置報酬2倍", "Icon/pass_vip")
 			end
-			-- 期限つきの限定パック → スターターパック（Lv3から）の順に、まだ買っていないものを1つだけ
-			local pick
-			for _, p in SC.PACKS do
-				local got = pd.bought and pd.bought[p.key]
-				if not pick and p.id ~= 0 and p.till and SC.packOpen(p) and not got then
-					pick = p
-				end
-			end
-			for _, p in SC.PACKS do
-				local got = pd.bought and pd.bought[p.key]
-				if not pick and p.id ~= 0 and not p.till and not got and (pd.lv or 1) >= 3 then
-					pick = p
-				end
-			end
-			if pick then
-				Panels.offer(pick.key)
+			-- 入ったときの窓は1枚だけ。同じものは1日1回。出さなかったものは右上のベル（お知らせ）に入っている
+			local it = RV.inboxPick()
+			if it then
+				RV.markSeen(it.k)
+				it.open()
 			end
 		end)
 	end
-	if not updShown and d.tut == 99 and d.seenVer ~= require(Shared.Config.Shop).VERSION then
-		updShown = true
+	if false and not RV.updShown and d.tut == 99 and d.seenVer ~= require(Shared.Config.Shop).VERSION then -- 入ったときの窓は RV.inboxPick にまとめた
+		RV.updShown = true
 		task.spawn(function()
 			task.wait(3)
 			for _ = 1, 120 do

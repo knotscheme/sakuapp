@@ -702,13 +702,22 @@ local function dressRoom(name: string, title: string, spec)
 			end)
 			UI.corner(b, 8)
 		end
-		local need = if spec.cost then spec.cost(cfg) else 0
+		local need, needG = 0, 0
+		if spec.cost then
+			need, needG = spec.cost(cfg)
+			needG = needG or 0
+		end
 		UI.text({ Text = if spec.info then spec.info(cfg) else "", RichText = true, TextSize = 15, TextWrapped = true, Size = UDim2.new(1, 0, 0, 36), Position = UDim2.fromOffset(0, av + 8), Parent = C })
-		if need > 0 then
+		if need > 0 or needG > 0 then
 			local tt = UI.frame({ BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 18), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, av + 46), Parent = C })
 			UI.hlist(tt, 4)
 			UI.text({ Text = "合計", TextSize = 12, TextColor3 = UI.C.mute, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 18), Parent = tt }).LayoutOrder = 0
-			UI.price(tt, "coin", need, 14).LayoutOrder = 1
+			if need > 0 then
+				UI.price(tt, "coin", need, 14).LayoutOrder = 1
+			end
+			if needG > 0 then
+				UI.price(tt, "gem", needG, 14).LayoutOrder = 2
+			end
 		else
 			UI.text({ Text = "費用はかかりません", TextSize = 11, TextColor3 = UI.C.mute, Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, av + 46), Parent = C })
 		end
@@ -717,10 +726,10 @@ local function dressRoom(name: string, title: string, spec)
 			cfg = table.clone(ctx.prof().av)
 			P.refresh()
 		end)
-		UI.btn(br, { text = if need > 0 then "購入して決定" else "決定", kind = "green", ts = 15, dis = need > d.coins, size = UDim2.new(0.6, -3, 1, 0), pos = UDim2.new(0.4, 3, 0, 0) }, function()
+		UI.btn(br, { text = if need > 0 or needG > 0 then "購入して決定" else "決定", kind = "green", ts = 15, dis = need > d.coins or needG > (d.gems or 0), size = UDim2.new(0.6, -3, 1, 0), pos = UDim2.new(0.4, 3, 0, 0) }, function()
 			local c = table.clone(cfg)
-			if need > 0 then
-				ctx.confirm("購入して着がえますか？", if spec.info then spec.info(c) else nil, "購入して決定", function() buyAvatar(c) end, { price = { "coin", need } })
+			if need > 0 or needG > 0 then
+				ctx.confirm("購入して着がえますか？", if spec.info then spec.info(c) else nil, "購入して決定", function() buyAvatar(c) end, { price = if needG > 0 and need == 0 then { "gem", needG } else { "coin", need } })
 			else
 				buyAvatar(c)
 			end
@@ -743,7 +752,10 @@ end
 function P.cloth()
 	local function price(k)
 		local it = G.OUTFITS[k] or G.HATS[k] or G.CAPES[k]
-		return it and it.price or 0
+		if it and it.gems then
+			return 0, it.gems
+		end
+		return it and it.price or 0, 0
 	end
 	dressRoom("cloth", "服屋", {
 		tabs = { { "outfit", "衣装" }, { "hat", "帽子" }, { "cape", "背中" } },
@@ -752,16 +764,18 @@ function P.cloth()
 		end,
 		cost = function(cfg)
 			local d = ctx.prof()
-			local c = 0
+			local c, g = 0, 0
 			for _, k in { cfg.outfit, cfg.hat, cfg.cape } do
 				if not d.own[k] and k ~= "none" then
-					c += price(k)
+					local a, b = price(k)
+					c += a
+					g += b
 				end
 			end
-			return c
+			return c, g
 		end,
 		info = function(cfg)
-			return G.OUTFITS[cfg.outfit].n .. "\n<font size=\"10\" color=\"#a99cc8\">" .. G.HATS[cfg.hat].n .. "・" .. G.CAPES[cfg.cape].n .. "</font>"
+			return G.OUTFITS[cfg.outfit].n .. "\n<font size=\"10\" color=\"#a99cc8\">" .. (if G.OUTFITS[cfg.outfit].kigu then "フード" else G.HATS[cfg.hat].n) .. "・" .. G.CAPES[cfg.cape].n .. "</font>"
 		end,
 		body = function(tab, R, cfg, pick, lw, d)
 			local D = if tab == "outfit" then G.OUTFITS elseif tab == "hat" then G.HATS else G.CAPES
@@ -782,7 +796,7 @@ function P.cloth()
 					art = if tab == "hat" then artAv(avKey(withK(cfg, tab, k), d.weapon), 56, "hat") else artAv(avKey(withK(cfg, tab, k), d.weapon), 80),
 					artH = if tab == "hat" then 52 else 74,
 					name = D[k].n,
-					foot = if own then nil else { "coin", price(k) },
+					foot = if own then nil elseif D[k].gems then { "gem", D[k].gems } else { "coin", D[k].price },
 					badge = if wear then "着用中" elseif own and k ~= "none" then "所持" else nil,
 					bcol = if wear then UI.C.eq else UI.C.ok,
 					on = cfg[tab] == k,
@@ -5001,6 +5015,44 @@ function P.offer(key: string)
 end
 
 -- 公式コミュニティの参加特典（ショップの下のボタン・最初のバトルのあとに1回）
+-- お知らせ（ベル）の一覧。items：{ n, sub, ic, k, open }。seen(k)＝今日見たか。pick(it)＝開く
+function P.inbox(items, seen, pick)
+	open("inbox", "お知らせ", 520, 340, function(body)
+		local sf = UI.scroll(body, UDim2.fromScale(1, 1))
+		local y = 0
+		for _, it in items do
+			local row = UI.button({ Text = "", Size = UDim2.new(1, -8, 0, 56), Position = UDim2.fromOffset(0, y), BackgroundColor3 = Color3.fromRGB(40, 30, 70), Parent = sf }, function()
+				ctx.close()
+				task.wait(0.2)
+				pick(it)
+			end)
+			UI.corner(row, 10)
+			if it.live then
+				UI.stroke(row, UI.C.gold, 2, 0)
+			end
+			if it.ic and Sprite.content(it.ic) then
+				local ic = Sprite.new(it.ic)
+				ic.ScaleType = Enum.ScaleType.Fit
+				ic.Size = UDim2.fromOffset(40, 40)
+				ic.Position = UDim2.fromOffset(10, 8)
+				ic.Parent = row
+			end
+			UI.text({ Text = it.n, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -150, 0, 20), Position = UDim2.fromOffset(60, 8), Parent = row })
+			UI.text({ Text = it.sub or "", TextSize = 11, TextColor3 = if it.live then UI.C.gold else UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -150, 0, 16), Position = UDim2.fromOffset(60, 30), Parent = row })
+			if not seen(it.k) and (it.k ~= "upd" or it.fresh) then
+				local nw = UI.text({ Text = "NEW", TextSize = 10, BackgroundTransparency = 0, BackgroundColor3 = UI.C.red, AnchorPoint = Vector2.new(1, 0.5), Size = UDim2.fromOffset(38, 16), Position = UDim2.new(1, -78, 0.5, 0), Parent = row })
+				UI.corner(nw, 8)
+			end
+			UI.text({ Text = "見る ▶", TextSize = 12, TextColor3 = UI.C.gold, AnchorPoint = Vector2.new(1, 0.5), Size = UDim2.fromOffset(64, 20), Position = UDim2.new(1, -8, 0.5, 0), Parent = row })
+			y += 62
+		end
+		if #items == 0 then
+			UI.text({ Text = "お知らせはありません", TextSize = 13, TextColor3 = UI.C.mute, Size = UDim2.new(1, 0, 0, 40), Parent = sf })
+		end
+		UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(1, 4), Position = UDim2.fromOffset(0, y), Parent = sf })
+	end)
+end
+
 -- イベントの告知（shared/Config/News.luau）。左に絵、右に見出し・日時・あと何時間・説明
 function P.news(ev, nowT: number)
 	open("news", "イベントのお知らせ", 720, 340, function(body)
