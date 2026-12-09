@@ -1111,7 +1111,7 @@ topGui.ScreenInsets = Enum.ScreenInsets.TopbarSafeInsets
 topGui.DisplayOrder = 6
 topGui.Enabled = false
 topGui.Parent = pgui
-local money = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(188, 26), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -4, 0.5, 0), Parent = topGui })
+local money = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(188, 26), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -16, 0.5, 0), Parent = topGui }) -- ダイヤの＋が右にはみ出すので少し内側
 do
 	local ms = Instance.new("UIScale")
 	ms.Parent = money

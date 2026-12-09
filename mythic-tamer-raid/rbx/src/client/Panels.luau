@@ -4795,32 +4795,111 @@ function P.offer(key: string)
 	if not p or p.id == 0 then
 		return
 	end
-	open("offer", p.n, 520, 300, function(body)
+	open("offer", p.n, 720, 340, function(body)
 		local d = ctx.prof()
 		local done = p.once and d.bought and (d.bought[p.key] or 0) > 0
-		local holder = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(170, 170), Position = UDim2.fromOffset(4, 10), Parent = body })
-		local art = artSprite(p.ic, 160)(holder)
+		-- 背景：お店の中を少し暗く
+		local bg = Sprite.new("GachaBg/shop")
+		bg.Size = UDim2.fromScale(1, 1)
+		bg.ScaleType = Enum.ScaleType.Crop
+		bg.ImageColor3 = Color3.new(0.6, 0.6, 0.6)
+		bg.Parent = body
+		-- 左：パックの絵。後ろで光の輪が回り、ふわふわ上下
+		local LW = 250
+		local au = Fx.sheetUI("hatch_aura", body, LW / 2, 150, 300, 2)
+		au.keepAlpha = true
+		au.l.ImageTransparency = 0.3
+		au.loop(1.6)
+		local holder = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(210, 210), Position = UDim2.fromOffset(LW / 2, 150), ZIndex = 3, Parent = body })
+		local art = artSprite(p.ic, 200)(holder)
+		for _, c in holder:GetDescendants() do
+			if c:IsA("GuiObject") then
+				c.ZIndex = 3
+			end
+		end
 		UI.pop(art)
-		if p.tag then
-			UI.badge(holder, p.tag, UI.C.red, true)
+		task.spawn(function()
+			while holder.Parent do
+				UI.tween(holder, 0.7, { Position = UDim2.fromOffset(LW / 2, 142) })
+				task.wait(0.72)
+				UI.tween(holder, 0.7, { Position = UDim2.fromOffset(LW / 2, 150) })
+				task.wait(0.72)
+			end
+		end)
+		-- 期限：赤い札で「あとN日」
+		if p.till then
+			local y, m, dd = string.match(p.till, "(%d+)-(%d+)-(%d+)")
+			local endT = DateTime.fromUniversalTime(tonumber(y) :: number, tonumber(m) :: number, tonumber(dd) :: number, 14, 59, 59).UnixTimestamp
+			local left = math.max(0, math.ceil((endT - os.time()) / 86400))
+			local tg = UI.text({ Text = "12月31日まで　あと" .. left .. "日", TextSize = 14, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.fromOffset(LW / 2, 6), BackgroundTransparency = 0, BackgroundColor3 = UI.C.red, ZIndex = 5, Parent = body })
+			if p.till ~= "2026-12-31" then
+				tg.Text = "期間限定　あと" .. left .. "日"
+			end
+			UI.corner(tg, 8)
+			UI.pad(tg, 10, 0)
+			UI.stroke(tg, Color3.new(0, 0, 0), 2, 0)
 		end
-		local x0 = 190
-		for j, line in Shop.packLines(p) do
-			UI.text({ Text = "・" .. line, TextSize = 15, TextColor3 = if j == 1 and p.mon then UI.C.gold else UI.C.text, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -x0, 0, 22), Position = UDim2.fromOffset(x0, 14 + (j - 1) * 28), Parent = body })
+		-- 右：見出しのリボン → 中身 → 限定モンスター → ボタン
+		local RW_ = BW - LW - 8
+		local right = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(0, RW_, 1, 0), Position = UDim2.fromOffset(LW + 8, 0), ZIndex = 3, Parent = body })
+		local rib = Sprite.new("Icon/rib_title")
+		rib.Size = UDim2.fromOffset(310, 60)
+		rib.AnchorPoint = Vector2.new(0.5, 0)
+		rib.Position = UDim2.new(0.5, 0, 0, -4)
+		rib.ZIndex = 3
+		rib.Parent = right
+		local rt = UI.text({ Text = if p.till then "期間限定！" else "おすすめ！", TextSize = 22, Size = UDim2.new(0.66, 0, 0, 34), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 3), ZIndex = 4, Parent = rib })
+		UI.stroke(rt, Color3.fromRGB(70, 8, 8), 2.5, 0)
+		UI.pop(rib)
+		-- お得度
+		local val = Shop.packValue(p)
+		if val >= 1.2 then
+			local vt = UI.text({ Text = "お得度 約" .. string.format("%.1f", val) .. "倍", TextSize = 14, TextColor3 = Color3.fromRGB(60, 30, 6), Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 60), BackgroundTransparency = 0, BackgroundColor3 = UI.C.gold, ZIndex = 5, Parent = right })
+			UI.corner(vt, 8)
+			UI.pad(vt, 8, 0)
+			UI.stroke(vt, Color3.new(0, 0, 0), 2, 0)
 		end
+		local mx = if p.mon then RW_ - 130 else RW_ - 10
+		for jj, line in Shop.packLines(p) do
+			local lt = UI.text({ Text = "・" .. line, TextSize = 16, TextColor3 = if jj == 1 and p.mon then UI.C.gold else UI.C.text, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(mx, 24), Position = UDim2.fromOffset(10, 64 + (jj - 1) * 30), ZIndex = 4, Parent = right })
+			UI.stroke(lt, Color3.fromRGB(6, 8, 15), 1.5, 0)
+			lt.TextTransparency = 1
+			task.delay(0.15 * jj, function()
+				if lt.Parent then
+					UI.tween(lt, 0.3, { TextTransparency = 0 })
+				end
+			end)
+		end
+		-- 限定モンスター：光の輪の上で、ふわふわ
 		if p.mon then
-			local mh = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(80, 80), Position = UDim2.new(1, -6, 0, 110), Parent = body })
-			artSprite("Mon/" .. p.mon.id, 76, p.mon.shiny)(mh)
+			local mcx, mcy = RW_ - 66, 160
+			local au2 = Fx.sheetUI("hatch_aura", right, mcx, mcy, 170, 3)
+			au2.keepAlpha = true
+			au2.l.ImageTransparency = 0.25
+			au2.loop(1.3)
+			local mh = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(110, 110), Position = UDim2.fromOffset(mcx, mcy), ZIndex = 4, Parent = right })
+			artSprite("Mon/" .. p.mon.id, 106, p.mon.shiny)(mh)
+			for _, c in mh:GetDescendants() do
+				if c:IsA("GuiObject") then
+					c.ZIndex = 4
+				end
+			end
+			local nt = UI.text({ Text = if p.mon.shiny then "色違い限定！" else "限定モンスター", TextSize = 12, TextColor3 = UI.C.gold, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(130, 16), Position = UDim2.fromOffset(mcx, mcy + 54), ZIndex = 5, Parent = right })
+			UI.stroke(nt, Color3.fromRGB(6, 8, 15), 1.5, 0)
+			task.spawn(function()
+				while mh.Parent do
+					UI.tween(mh, 0.6, { Position = UDim2.fromOffset(mcx, mcy - 8) })
+					task.wait(0.62)
+					UI.tween(mh, 0.6, { Position = UDim2.fromOffset(mcx, mcy) })
+					task.wait(0.62)
+				end
+			end)
 		end
-		local br = bottomRow(body, 44)
-		local bl = br:FindFirstChildOfClass("UIListLayout")
-		if bl then
-			bl.HorizontalAlignment = Enum.HorizontalAlignment.Center
-		end
-		UI.btn(br, { text = "あとで", kind = "sub", size = UDim2.fromOffset(140, 42) }, function()
+		local br = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Size = UDim2.new(1, 0, 0, 48), Position = UDim2.new(0, 0, 1, -2), ZIndex = 4, Parent = right })
+		UI.btn(br, { text = "あとで", kind = "sub", size = UDim2.fromOffset(110, 42), pos = UDim2.fromOffset(math.floor(RW_ / 2 - 180), 3) }, function()
 			ctx.close()
 		end)
-		UI.btn(br, { text = if done then "購入済み" else "R$ " .. fmt(p.rb) .. " で買う", kind = if done then "gray" else "green", dis = done, ts = 17, size = UDim2.fromOffset(220, 42) }, function()
+		local go = UI.btn(br, { text = if done then "購入済み" else "R$ " .. fmt(p.rb) .. " で買う", kind = if done then "gray" else "green", dis = done, ts = 18, size = UDim2.fromOffset(240, 46), pos = UDim2.fromOffset(math.floor(RW_ / 2 - 60), 1) }, function()
 			if done then
 				return
 			end
@@ -4830,6 +4909,19 @@ function P.offer(key: string)
 				MarketplaceService:PromptProductPurchase(game:GetService("Players").LocalPlayer, p.id)
 			end
 		end)
+		if not done then
+			-- 買うボタンは、どくどく大きくなったり小さくなったり
+			local sc = Instance.new("UIScale")
+			sc.Parent = go
+			task.spawn(function()
+				while go.Parent do
+					UI.tween(sc, 0.45, { Scale = 1.06 })
+					task.wait(0.5)
+					UI.tween(sc, 0.45, { Scale = 1 })
+					task.wait(0.5)
+				end
+			end)
+		end
 	end)
 end
 
