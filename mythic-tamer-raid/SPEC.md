@@ -1313,3 +1313,4 @@ isolated on solid flat magenta background #FF00FF, no ground shadow, no text
   - 素材：`tools/vip_cut.py`（VIP札・王冠・クローバー）、`tools/store_art_cut.py`（ストア用512と、ゲーム内96のアイコン）、`tools/ticket_any.py`。ストア用は `store_icons/`。
 - **MonHD（2026-12-06）**：小さいモンスターを大きく出すとき（ふだんの絵の2倍超）は、キャンバス128で作り直した絵（tools/make_monsters_hd.py）を使う。色違いは今の絵のまま。
 - **敵の攻撃（Roblox）**：ザコ敵は42px（前は30）まで近づけば攻撃する（集まって届かないまま立ち止まらないように）。攻撃のとき、相手の方へ前に出る動き（lunge）をする。
+- **イベントの告知の窓（2026-12-09）**：`P.news`（`Config/News.luau`）。窓は720×410。左に絵（横長2:1をそのまま全部見せる。四角に切り抜くと左右が切れる）、その下に説明（12〜15pxで枠に収める）。右に見出し18px・日時15px・あと何時間17px・「わかった！」。管理者イベントの窓の見出しも15pxに。
