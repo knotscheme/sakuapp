@@ -37,7 +37,7 @@ UI.onClick = function()
 end
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local R = {}
-for _, n in { "Profile", "State", "Result", "Rooms", "Notice", "Move", "Focus", "Spell", "Item", "Switch", "ReturnTown", "Act", "Room", "Vote", "Dash", "Rank", "Afk", "Err", "TryFx", "Admin", "Rain", "Cont", "Pick", "Auto", "Talk" } do
+for _, n in { "Profile", "State", "Result", "Rooms", "Notice", "Move", "Focus", "Spell", "Ougi", "Item", "Switch", "ReturnTown", "Act", "Room", "Vote", "Dash", "Rank", "Afk", "Err", "TryFx", "Admin", "Rain", "Cont", "Pick", "Auto", "Talk" } do
 	R[n] = Remotes:WaitForChild(n)
 end
 -- エラーはサーバーへ（同じものは1回だけ）
@@ -2415,7 +2415,7 @@ end
 
 -- オート：右下の小さなボタン。タップで設定（オンオフ・移動・カード・魔導書・エサ・クリアのあと）
 do
-	local DEF = { on = false, mv = true, cd = true, sp = true, hl = true, bt = false, af = "stop" }
+	local DEF = { on = false, ou = true, mv = true, cd = true, sp = true, hl = true, bt = false, af = "stop" }
 	local function cur()
 		local A = table.clone(DEF)
 		local p = profile and profile.auto
@@ -2474,6 +2474,7 @@ do
 		end
 		local story = RV.storyOn == true
 		row("on", "オートプレイ", true)
+		row("ou", "奥義も自動で使う") -- OFF：オートプレイ中でも奥義はボタンで
 		row("mv", "敵に近づいて戦う")
 		if story then
 			row("cd", "バフのカードをえらぶ") -- カードはストーリーだけ
@@ -5484,6 +5485,7 @@ R.State.OnClientEvent:Connect(function(st)
 			fevFill.Size = UDim2.fromScale((st.fev or 0) / 100, 1)
 		end
 		local me = st.me
+		RV.me = me -- 奥義ボタン（下の task.spawn）が見る
 		if me then
 			local bk = profile and (G.BOOKS[profile.weapon] or G.BOOKS.novice)
 			gaugeLabel.Text = "魔導書ゲージ " .. me.g .. "%" .. (if bk then "　" .. bk.n else "")
@@ -5507,6 +5509,76 @@ R.State.OnClientEvent:Connect(function(st)
 			actors[k] = nil
 		end
 	end
+end)
+
+--------------------------------------------------------------------------------
+-- 奥義ボタン（右下・スタンプ／オート／ダッシュの列の上）。通常攻撃と技はいつも自動、奥義だけ手で撃てる
+-- ゲージ（RV.me.og 0〜100）がたまる間は灰色の絵の下から色つきの絵がせり上がる。満タンで手で撃つとき（RV.me.ogr）は
+-- 後ろで光の輪（Fx/ougi_ring）が回って明るさが変わり、ボタンもゆっくり大きくなったり小さくなったりする。押すと R.Ougi
+-- オートで撃つときは、満タンになるとすぐ撃つので光らない（ゲージだけ見せる）
+task.spawn(function()
+	local SZ = 84
+	local box = UI.frame({ Name = "Ougi", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(SZ, SZ + 16), Position = UDim2.new(1, -8, 1, -178), Visible = false, Parent = battleHud })
+	local ring = Sprite.new("Fx/ougi_ring")
+	ring.ResampleMode = Enum.ResamplerMode.Default
+	ring.AnchorPoint = Vector2.new(0.5, 0.5)
+	ring.Size = UDim2.fromOffset(SZ * 1.55, SZ * 1.55)
+	ring.Position = UDim2.fromOffset(SZ / 2, SZ / 2)
+	ring.Visible = false
+	ring.ZIndex = 1
+	ring.Parent = box
+	local btn = Instance.new("ImageButton")
+	btn.BackgroundTransparency = 1
+	btn.AnchorPoint = Vector2.new(0.5, 0.5)
+	btn.Size = UDim2.fromOffset(SZ, SZ)
+	btn.Position = UDim2.fromOffset(SZ / 2, SZ / 2)
+	btn.ZIndex = 2
+	Sprite.apply(btn :: any, "Icon/btn_ougi_off")
+	btn.Parent = box
+	-- 色つきの絵：下から切りぬきの枠で見せる（枠の高さ＝ゲージ）
+	local clip = UI.frame({ BackgroundTransparency = 1, ClipsDescendants = true, AnchorPoint = Vector2.new(0, 1), Size = UDim2.new(1, 0, 0, 0), Position = UDim2.fromScale(0, 1), ZIndex = 3, Parent = btn })
+	local col = Sprite.new("Icon/btn_ougi")
+	col.AnchorPoint = Vector2.new(0, 1)
+	col.Size = UDim2.fromOffset(SZ, SZ)
+	col.Position = UDim2.fromScale(0, 1)
+	col.ZIndex = 3
+	col.Parent = clip
+	local tx = UI.text({ Text = "奥義", TextSize = 13, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(SZ + 20, 16), Position = UDim2.new(0.5, 0, 0, SZ), ZIndex = 4, Parent = box })
+	local sk = tx:FindFirstChildOfClass("UIStroke")
+	if sk then
+		sk.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+	end
+	local ready = false
+	btn.Activated:Connect(function()
+		if ready then
+			UI.click()
+			R.Ougi:FireServer()
+		end
+	end)
+	RunService.RenderStepped:Connect(function()
+		local me = RV.me
+		local og = if scene == "battle" and me then me.og else nil
+		box.Visible = og ~= nil
+		if og == nil then
+			return
+		end
+		ready = me.ogr == true
+		clip.Size = UDim2.new(1, 0, og / 100, 0)
+		ring.Visible = ready
+		local t = os.clock()
+		if ready then
+			ring.Rotation = (t * 40) % 360
+			ring.ImageTransparency = 0.15 + 0.3 * (0.5 + 0.5 * math.sin(t * 5))
+			local k = 1 + 0.06 * math.sin(t * 6)
+			btn.Size = UDim2.fromOffset(SZ * k, SZ * k)
+			tx.Text = "奥義 タップ！"
+			tx.TextColor3 = UI.C.gold
+		else
+			btn.Size = UDim2.fromOffset(SZ, SZ)
+			tx.Text = if og >= 100 then "奥義" else "奥義 " .. og .. "%"
+			tx.TextColor3 = Color3.new(1, 1, 1)
+		end
+	end)
 end)
 
 --------------------------------------------------------------------------------

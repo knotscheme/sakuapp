@@ -593,9 +593,49 @@ function Battle:waza(m, e)
 	end
 	m.nw += 1
 	if m.nw >= 5 then
-		m.nw = 0
-		m.ougiT = 0.5
+		if self:ouManual(m.owner) then
+			-- 手で撃つ人：ゲージ満タンのまま待つ（奥義ボタンが光る）。押したら ougiPress
+			m.nw = 5
+			m.ouReady = true
+		else
+			m.nw = 0
+			m.ougiT = 0.5
+		end
 	end
+end
+
+-- 奥義を手で撃つか：レイドはいつも手で。ほかはオートプレイ中で「奥義も自動で使う」（ou）が OFF でなければ自動
+function Battle:ouManual(a): boolean
+	if self.raid then
+		return true
+	end
+	local A = a.prof.auto
+	return not (type(A) == "table" and A.on == true and A.ou ~= false)
+end
+
+-- 奥義ボタンを押した：満タンのモンスターの奥義を撃つ
+function Battle:ougiPress(plr: Player)
+	for _, m in self.mons do
+		if m.owner.plr == plr and m.ouReady and m.owner.hp > 0 and not self.over then
+			m.ouReady = nil
+			m.nw = 0
+			m.ougiT = 0.05
+		end
+	end
+end
+
+-- 奥義ゲージ（0〜100）：通常攻撃と技の回数から。満タンで待っているときは 100
+function Battle:ouGauge(a): number?
+	for _, m in self.mons do
+		if m.owner == a then
+			if m.ouReady or m.ougiT then
+				return 100
+			end
+			local wn = m.wzN or 5
+			return math.floor((m.nw * wn + m.na) / (5 * wn) * 100)
+		end
+	end
+	return nil
 end
 
 function Battle:ougi(m)
@@ -1230,6 +1270,12 @@ function Battle:stepOne(dt: number)
 		end
 		if m.focusT > 0 then
 			m.focusT -= dt
+		end
+		if m.ouReady and not self:ouManual(m.owner) then
+			-- 待っているあいだにオートで撃つ設定になった
+			m.ouReady = nil
+			m.nw = 0
+			m.ougiT = 0.3
 		end
 		if m.ougiT then
 			m.ougiT -= dt
@@ -2178,7 +2224,7 @@ function Battle.step(dt: number)
 			for _, a in b.order do
 				local C = G.CL[a.cls] or G.CL.BeastTamer
 				-- dr：ここまでのドロップ（コイン・ダイヤ・たまご・チケット）。右上に出す
-				local me = { lead = a.lead, g = math.floor(a.gauge), cd = math.max(0, a.itemCD), sw = math.max(0, 3 - (b.elapsed - a.swT)), rev = if a.hp <= 0 then math.ceil(a.rev) else nil, dr = { c = math.floor(b.coins * (C.coin or 1) + 0.5) + a.bc, g = a.gems, t = a.tix, e = a.eggs } }
+				local me = { lead = a.lead, og = b:ouGauge(a), ogr = (b:ouManual(a) and b:ouGauge(a) == 100) or nil, g = math.floor(a.gauge), cd = math.max(0, a.itemCD), sw = math.max(0, 3 - (b.elapsed - a.swT)), rev = if a.hp <= 0 then math.ceil(a.rev) else nil, dr = { c = math.floor(b.coins * (C.coin or 1) + 0.5) + a.bc, g = a.gems, t = a.tix, e = a.eggs } }
 				-- cs：この人が開けた宝箱（"1"＝開けた）
 				local cs = {}
 				for i, c in b.chests do

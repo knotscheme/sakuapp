@@ -39,6 +39,7 @@ local R = {
 	Move = ev("Move"), -- 行き先
 	Focus = ev("Focus"), -- 狙う敵
 	Spell = ev("Spell"), -- 魔導書（秘術）
+	Ougi = ev("Ougi"), -- 奥義ボタン（ゲージ満タンのとき）
 	Item = ev("Item"), -- 餌を使う
 	Switch = ev("Switch"), -- モンスター交代
 	ReturnTown = ev("ReturnTown"), -- バトルから街へ（"room" ならルームに残る）
@@ -178,7 +179,7 @@ R.Auto.OnServerEvent:Connect(function(plr, t)
 		return
 	end
 	local A = {}
-	for _, k in { "on", "mv", "cd", "sp", "hl", "bt" } do
+	for _, k in { "on", "mv", "cd", "sp", "hl", "bt", "ou" } do
 		A[k] = t[k] == true
 	end
 	A.af = if t.af == "repeat" or t.af == "next" then t.af else "stop"
@@ -773,6 +774,13 @@ R.Spell.OnServerEvent:Connect(function(plr)
 	local b = Battle.of[plr]
 	if b then
 		b:spell(plr)
+	end
+end)
+
+R.Ougi.OnServerEvent:Connect(function(plr)
+	local b = Battle.of[plr]
+	if b then
+		b:ougiPress(plr)
 	end
 end)
 
