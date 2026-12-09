@@ -1840,7 +1840,7 @@ UI.stroke(wavePanel, Color3.fromRGB(6, 8, 18), 3, 0.1)
 local dunText = UI.text({ Text = "", TextSize = 11, TextColor3 = UI.C.sub, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 3), Parent = wavePanel })
 local waveText = UI.text({ Text = "", TextSize = 17, Size = UDim2.new(1, 0, 0, 22), Position = UDim2.fromOffset(0, 17), Parent = wavePanel })
 local fevLabel = UI.text({ Text = "協力フィーバー", TextSize = 10, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 12), Position = UDim2.fromOffset(0, 40), Parent = wavePanel })
-local _, fevFill = UI.bar(wavePanel, { Size = UDim2.new(1, -24, 0, 7), Position = UDim2.fromOffset(12, 53) }, UI.C.gold)
+local fevBg, fevFill = UI.bar(wavePanel, { Size = UDim2.new(1, -24, 0, 7), Position = UDim2.fromOffset(12, 53) }, UI.C.gold)
 UI.button({ Name = "tut_quit", Text = "街へ戻る", TextSize = 13, Size = UDim2.fromOffset(90, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 0), BackgroundColor3 = Color3.fromRGB(90, 96, 120), Parent = topBtns }, function()
 	confirmFn("バトルをやめて街へ戻りますか？", "ここまでのコイン・EXP・たまごを受け取って、リザルトを見てから街へ戻ります。", "街へ戻る", function()
 		R.ReturnTown:FireServer("quit")
@@ -1856,14 +1856,14 @@ end)
 
 -- レイド：上のまん中にボスの大きなHPバーとブレイクゲージ。床には予兆の赤い範囲
 do
-	local raidBox = UI.frame({ Name = "RaidBoss", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 74), Size = UDim2.fromOffset(460, 46), BackgroundTransparency = 0.2, Visible = false, Parent = battleHud })
-	UI.corner(raidBox, 8)
-	UI.stroke(raidBox, Color3.fromRGB(6, 8, 18), 3, 0.1)
-	local raidName = UI.text({ Text = "", TextSize = 13, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -110, 0, 16), Position = UDim2.fromOffset(10, 3), Parent = raidBox })
-	local raidPct = UI.text({ Text = "", TextSize = 13, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.fromOffset(100, 16), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 3), Parent = raidBox })
-	local _, raidFill = UI.bar(raidBox, { Size = UDim2.new(1, -20, 0, 10), Position = UDim2.fromOffset(10, 21) }, Color3.fromRGB(235, 60, 60))
-	local raidBrkLbl = UI.text({ Text = "ブレイク", TextSize = 9, TextColor3 = Color3.fromRGB(106, 208, 255), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(110, 10), Position = UDim2.fromOffset(10, 33), Parent = raidBox })
-	local _, raidBrk = UI.bar(raidBox, { Size = UDim2.new(1, -130, 0, 5), Position = UDim2.fromOffset(120, 36) }, Color3.fromRGB(106, 208, 255))
+	-- ボスのHPバーは上の板（wavePanel）の中、協力フィーバーの段の代わりに入れる（画面のまん中に出すとボスの顔がかくれていた）
+	local raidBox = UI.frame({ Name = "RaidBoss", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 38), Size = UDim2.new(1, 0, 0, 36), Visible = false, ZIndex = 3, Parent = wavePanel })
+	local raidName = UI.text({ Text = "", Visible = false, Size = UDim2.fromOffset(1, 1), Parent = raidBox }) -- 名前は板の1段目（dunText）に出す
+	local raidBg, raidFill = UI.bar(raidBox, { Size = UDim2.new(1, -24, 0, 12), Position = UDim2.fromOffset(12, 2) }, Color3.fromRGB(235, 60, 60))
+	local raidPct = UI.text({ Text = "", TextSize = 10, Size = UDim2.fromScale(1, 1), ZIndex = 5, Parent = raidBg })
+	UI.stroke(raidPct, Color3.fromRGB(10, 8, 20), 1.5, 0).ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+	local raidBrkLbl = UI.text({ Text = "ブレイク", TextSize = 9, TextColor3 = Color3.fromRGB(106, 208, 255), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(96, 12), Position = UDim2.fromOffset(12, 17), Parent = raidBox })
+	local _, raidBrk = UI.bar(raidBox, { Size = UDim2.new(1, -116, 0, 5), Position = UDim2.fromOffset(104, 21) }, Color3.fromRGB(106, 208, 255))
 	local zoneF = {}
 	-- いまのレイドのボスの属性と色（黄金竜は光の演出を金色で）
 	RV.el = function(): string
@@ -1886,6 +1886,10 @@ do
 	RV.hud = function(st, e)
 		local rd = st.rd
 		raidBox.Visible = rd ~= nil and e ~= nil
+		-- レイドのときは協力フィーバーの段をかくして、ボスのHPを出す。板も少し高くする
+		fevLabel.Visible = not raidBox.Visible
+		fevBg.Visible = not raidBox.Visible
+		wavePanel.Size = UDim2.fromOffset(280, if raidBox.Visible then 74 else 64)
 		RV.inStory = st.sg ~= nil
 		RV.sn = st.sn or 1
 		local zs = (rd and rd.z) or (st.sg and st.sg.z)
@@ -3944,6 +3948,12 @@ do
 	RunService.Heartbeat:Connect(function()
 		local on = scene == "battle" and (RV.sn or 1) >= 2
 		sb.Visible = on
+		-- オートのボタンがないとき（レイド）は、空いた所につめてダッシュのとなりに置く
+		local sx = if RV.autoOk == true then -152 else -82
+		if sb.Position.X.Offset ~= sx then
+			sb.Position = UDim2.new(1, sx, 1, -108)
+			box.Position = UDim2.new(1, sx, 1, -172)
+		end
 		-- スタンプの窓が開いている間は金色のボタン
 		local sImg = if box.Visible then "Icon/btn_stamp_on" else "Icon/btn_stamp"
 		if sImg ~= sbShown then
@@ -5289,7 +5299,8 @@ R.State.OnClientEvent:Connect(function(st)
 			tint.BackgroundColor3 = UI.C.gold
 			tint.BackgroundTransparency = 0.88
 		else
-			fevLabel.Text = "協力フィーバー"
+			-- たまると何が起きるかを書く（バーだけだと意味がわからなかった）
+			fevLabel.Text = "協力フィーバー " .. math.floor(st.fev or 0) .. "%（満タンで全員の攻撃UP）"
 			fevFill.Size = UDim2.fromScale((st.fev or 0) / 100, 1)
 		end
 		local me = st.me

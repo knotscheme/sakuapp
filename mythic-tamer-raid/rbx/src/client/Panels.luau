@@ -3903,7 +3903,11 @@ function P.result(res)
 				artSprite(ic, 28)(w)
 				x = 36
 			end
-			local tl = UI.text({ Text = if num then (pre or "") .. "0" else top, TextSize = 16, TextColor3 = col or UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, TextScaled = false, Size = UDim2.new(1, -x - 4, 0, 22), Position = UDim2.fromOffset(x, 4), Parent = f })
+			-- 数が大きくて札に入らないときは文字を小さくする（はみ出して次の札に重なっていた）
+			local tl = UI.text({ Text = if num then (pre or "") .. "0" else top, TextSize = 16, TextColor3 = col or UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true, Size = UDim2.new(1, -x - 4, 0, 22), Position = UDim2.fromOffset(x, 4), Parent = f })
+			local tsc = Instance.new("UITextSizeConstraint")
+			tsc.MaxTextSize = 16
+			tsc.Parent = tl
 			local vipT = string.find(sub, "VIP", 1, true) ~= nil -- VIP で2倍になった札は金色
 			UI.text({ Text = sub, TextSize = if vipT then 9 else 10, TextColor3 = if vipT then UI.C.gold else UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -x - 4, 0, 14), Position = UDim2.fromOffset(x, 26), Parent = f })
 			local sc = Instance.new("UIScale")
@@ -3955,9 +3959,22 @@ function P.result(res)
 				tile("Misc/egg_" .. res.first.egg, "×1", "初回クリア！", UI.C.green)
 			end
 		end
-		tile(nil, fmt(res.exp), if res.vip then "EXP VIP×2" else "EXP", Color3.fromRGB(150, 230, 255), res.exp)
+		-- レイドには EXP がない（res.exp が nil）。nil のまま fmt するとエラーで、下のモンスター・貢献度・ボタンが出なかった
+		if (res.exp or 0) > 0 then
+			tile(nil, fmt(res.exp), if res.vip then "EXP VIP×2" else "EXP", Color3.fromRGB(150, 230, 255), res.exp)
+		end
 		if (res.lvup or 0) > 0 then
 			tile("Icon/crown", "Lv." .. res.lv, "レベルアップ！", UI.C.green)
+		end
+		-- 札が多いときは、1行に入るように幅をそろえてつめる
+		do
+			-- 左の列の幅は 720-240=480、札の行は左右 8 ずつ引いた 464
+			local tw = math.min(if res.raid then 92 else 86, math.floor((464 - 6 * (tn - 1)) / math.max(1, tn)))
+			for _, f in tiles:GetChildren() do
+				if f:IsA("Frame") then
+					f.Size = UDim2.fromOffset(tw, 46)
+				end
+			end
 		end
 		-- 編成モンスター：絵とレベル（上がった子は緑で「5→7」）
 		local pm = res.pm or res.mup or {}
