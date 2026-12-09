@@ -610,7 +610,7 @@ function Battle:ougi(m)
 	local i = 0
 	for _, e in self.en do
 		if e.hp > 0 and (e.raid or (math.abs(e.x - ow.x) < 360 and math.abs(e.y - ow.y) < 230)) then
-			if O.pull then
+			if O.pull and not e.raid then -- レイドのボスは穴から動かさない（吸い寄せで穴の外に出てきていた）
 				local dx, dy = norm(m.x - e.x, m.y - e.y)
 				e.x += dx * 40
 				e.y += dy * 40

@@ -3968,11 +3968,13 @@ function P.result(res)
 		end
 		-- 札が多いときは、1行に入るように幅をそろえてつめる
 		do
-			-- 左の列の幅は 720-240=480、札の行は左右 8 ずつ引いた 464
-			local tw = math.min(if res.raid then 92 else 86, math.floor((464 - 6 * (tn - 1)) / math.max(1, tn)))
+			-- 行の幅を札の数で割る（固定の数で計算すると、窓のふちの分だけはみ出していた）。広いときは 92 まで
 			for _, f in tiles:GetChildren() do
 				if f:IsA("Frame") then
-					f.Size = UDim2.fromOffset(tw, 46)
+					f.Size = UDim2.new(1 / math.max(1, tn), -math.ceil(6 * (tn - 1) / math.max(1, tn)), 0, 46)
+					local lim = Instance.new("UISizeConstraint")
+					lim.MaxSize = Vector2.new(92, 46)
+					lim.Parent = f
 				end
 			end
 		end
