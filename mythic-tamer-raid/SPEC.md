@@ -1329,3 +1329,5 @@ isolated on solid flat magenta background #FF00FF, no ground shadow, no text
 
 - 街の右下（編成・出撃・強化）：描きおこしの横長ボタン Icon/tb_team / tb_go / tb_up（元絵 assets/raw/town_btns2.jpg）。左に絵、右に名前（黒フチの白文字）。押しているあいだは tb_*_on。大きさ 92×50 / 113×68（出撃）/ 92×50、下をそろえて横一列。
 - 背中の羽（cape_angel / cape_bat）：シートの羽は2枚とも同じ向きなので、大きいほう1枚を右にそのまま・左に反転して置く。大きさと位置は羽エディタ（editor/wings.html、tools/build_wings_editor.py）でユーザーが合わせた値（make_wings.py に記入）。
+- マント・しっぽ（cape_cloak / cape_hero / cape_fox）：体からはみ出た所だけ残す方式で切れはしに見えていたので、小物シートから丸ごと切り出して体の後ろに置く（tools/make_backs.py）。
+- お知らせのベル（右上のコインの左）：黒い四角の地をなくし、ベルの絵だけを 30px で置く。

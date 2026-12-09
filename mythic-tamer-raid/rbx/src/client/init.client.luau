@@ -1370,21 +1370,20 @@ do
 		return n
 	end
 	-- ベルのボタン：右上のコインの左（コイン・ダイヤの札と同じ形）。絵は assets/icons_svg/bell_ui.svg
-	local bell = UI.button({ Text = "", Size = UDim2.fromOffset(26, 26), Position = UDim2.fromOffset(-34, 0), BackgroundColor3 = UI.C.win2, BackgroundTransparency = 0.1, Parent = money }, function()
+	-- 黒い四角の地はなし。ベルの絵そのものを札と同じ高さ（30px）で置く
+	local bell = UI.button({ Text = "", Size = UDim2.fromOffset(30, 30), Position = UDim2.fromOffset(-36, -2), BackgroundTransparency = 1, Parent = money }, function()
 		Panels.inbox(RV.inbox(), RV.seenToday, function(it)
 			RV.markSeen(it.k)
 			it.open()
 		end)
 	end)
 	for _, c in bell:GetChildren() do
-		if c:IsA("UIStroke") or c:IsA("UIGradient") or c.Name == "Hi" then
+		if c:IsA("UIStroke") or c:IsA("UIGradient") or c:IsA("UICorner") or c.Name == "Hi" or c.Name == "Lip" then
 			c:Destroy()
 		end
 	end
-	UI.corner(bell, 6)
-	UI.stroke(bell, Color3.fromRGB(6, 8, 18), 2.5, 0)
 	local bic = Sprite.new("Icon/bell_ui")
-	bic.Size = UDim2.fromOffset(20, 20)
+	bic.Size = UDim2.fromScale(1, 1)
 	bic.AnchorPoint = Vector2.new(0.5, 0.5)
 	bic.Position = UDim2.fromScale(0.5, 0.5)
 	bic.ZIndex = 2
