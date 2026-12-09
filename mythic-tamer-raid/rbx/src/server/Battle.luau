@@ -299,6 +299,11 @@ function Battle:spawn(q)
 		shiny = q.shiny,
 		f = -1,
 	}
+	-- 出てきたときから、みんなのいる方を向く（ボスが反対向きで出てきていた）
+	local gx = self:groupCenter()
+	if self.story and gx ~= 0 then
+		e.f = if gx < x then -1 else 1
+	end
 	self.nextId += 1
 	table.insert(self.en, e)
 	self:fx("spawn", x, y, if q.boss then 1 else 0)
@@ -1299,6 +1304,7 @@ function Battle:stepOne(dt: number)
 			-- ストーリー：全員倒れたらコンティニューを待つ（ダイヤでその画面から）
 			if not self.cont then
 				self.cont = { t = Story.CONT_T }
+				self.zones = {}
 			end
 			return
 		end
@@ -1335,6 +1341,19 @@ function Battle:stepOne(dt: number)
 		end
 		if e.slowT > 0 then
 			e.slowT -= dt
+		end
+		if (e.boss or e.elite) and not e.raid then
+			-- ためている間・ダウン中も、いちばん近い人の方を向く
+			local nx, nd = nil, 1e9
+			for _, a in live do
+				local d = math.abs(a.x - e.x)
+				if d < nd then
+					nx, nd = a.x, d
+				end
+			end
+			if nx and nd > 2 then
+				e.f = if nx < e.x then -1 else 1
+			end
 		end
 		if e.boss then
 			if e.brk > 0 then
@@ -1577,17 +1596,8 @@ function Battle:hurtAlly(a, frac: number)
 	end
 end
 
-function Battle:raidStep(dt: number)
-	self.tl -= dt
-	if self.tl <= 0 then
-		self:raidEnd(false)
-		return
-	end
-	local e = self.boss
-	if not e or e.hp <= 0 then
-		return
-	end
-	-- 予兆の時間が終わった範囲：中にいたらダメージ
+-- 予兆の時間が終わった範囲：中にいたらダメージ（レイドとストーリーで共通）
+function Battle:zoneTick(dt: number)
 	for i = #self.zones, 1, -1 do
 		local z = self.zones[i]
 		z.t -= dt
@@ -1603,6 +1613,70 @@ function Battle:raidStep(dt: number)
 			end
 		end
 	end
+end
+
+function Battle:zoneList()
+	local z = {}
+	for _, q in self.zones or {} do
+		table.insert(z, { q.id, q.k, math.floor(q.x), math.floor(q.y), math.floor(q.a), math.floor(q.b), math.floor(q.t / q.T * 100) })
+	end
+	return z
+end
+
+-- ストーリーの中ボス・ボス：レイドのような予兆つき攻撃（赤い範囲が出てから落ちる）
+local SATK = { slam = "たたきつけ！", rain = "闇の雨！", sweep = "なぎはらい！" }
+function Battle:storyAttack(e)
+	local live = {}
+	for _, a in self.order do
+		if a.hp > 0 then
+			table.insert(live, a)
+		end
+	end
+	if #live == 0 then
+		return
+	end
+	local Y0, Y1 = Story.Y0, Story.Y1
+	local hard = if self.diff == "Hard" then 1.3 else 1
+	local dm = (if e.boss then 0.2 else 0.12) * hard
+	local kinds = if e.boss then { "slam", "rain", "sweep" } else { "slam", "rain" }
+	local kind = kinds[rng:NextInteger(1, #kinds)]
+	if kind == "slam" then
+		local n = if e.boss then math.min(#live, 2) else 1
+		for _ = 1, n do
+			local a = live[rng:NextInteger(1, #live)]
+			self:addZone("r", a.x, (Y0 + Y1) / 2, 130, Y1 - Y0 + 90, 1.7, dm)
+		end
+	elseif kind == "rain" then
+		local r = if e.boss then 74 else 64
+		if e.boss then
+			for _, a in live do
+				self:addZone("c", a.x, a.y, r, 0, 1.6, dm)
+			end
+			for _ = 1, 2 do
+				self:addZone("c", rng:NextNumber(self.bx0 + 60, self.bx1 - 60), rng:NextNumber(Y0, Y1), r, 0, 1.6, dm)
+			end
+		else
+			local a = live[rng:NextInteger(1, #live)]
+			self:addZone("c", a.x, a.y, r, 0, 1.6, dm)
+		end
+	else
+		local y = rng:NextNumber(Y0 + 20, Y1 - 20)
+		self:addZone("r", (self.bx0 + self.bx1) / 2, y, self.bx1 - self.bx0 + 100, 100, 1.9, dm)
+	end
+	self:fx("txt", e.x, e.y - (if e.boss then 170 else 120), SATK[kind])
+end
+
+function Battle:raidStep(dt: number)
+	self.tl -= dt
+	if self.tl <= 0 then
+		self:raidEnd(false)
+		return
+	end
+	local e = self.boss
+	if not e or e.hp <= 0 then
+		return
+	end
+	self:zoneTick(dt)
 	-- 50%：手下を呼ぶ
 	if not self.summoned and e.hp / e.mhp < 0.5 then
 		self.summoned = true
@@ -1716,10 +1790,7 @@ function Battle:raidView()
 	if not self.raid then
 		return nil
 	end
-	local z = {}
-	for _, q in self.zones do
-		table.insert(z, { q.id, q.k, math.floor(q.x), math.floor(q.y), math.floor(q.a), math.floor(q.b), math.floor(q.t / q.T * 100) })
-	end
+	local z = self:zoneList()
 	local e = self.boss
 	return {
 		k = self.raid,
@@ -1742,6 +1813,8 @@ function Battle:storyStart()
 	self.downs = 0
 	self.contN = 0
 	self.elites = 0
+	self.zones = {}
+	self.zoneId = 1
 	self:storyScreen()
 	self:fx("stage", 0, 0, Story.key(self.story.ch, self.story.st), self.sst.n)
 end
@@ -1812,6 +1885,20 @@ function Battle:storyStep(dt: number): boolean
 			self.boss = self:spawn({ id = bid, hp = self.base * 60 * self.hpG * (self.sst.bossHp or 1), boss = true })
 			self:fx("wave", 0, 0, self.scrI, self.sst.bossN or Monsters[bid].n, true)
 		end
+	end
+	-- 中ボス・ボスの予兆つき攻撃
+	self:zoneTick(dt)
+	for _, e in self.en do
+		if e.hp > 0 and (e.boss or e.elite) and e.stunT <= 0 and e.brk <= 0 and e.charge <= 0 then
+			e.zT = (e.zT or (2.5 + rng:NextNumber() * 1.5)) - dt
+			if e.zT <= 0 then
+				e.zT = if e.boss then (if e.hp / e.mhp < 0.3 then 3.8 else 5) else 7 + rng:NextNumber() * 1.5
+				self:storyAttack(e)
+			end
+		end
+	end
+	if #self.en == 0 and #self.zones > 0 then
+		self.zones = {} -- 倒したら、残った予兆は消す
 	end
 	if self.lock and not self.bossW and #self.queue == 0 and #self.en == 0 then
 		if self.scrI >= #self.sst.scr then
@@ -2011,6 +2098,7 @@ function Battle:storyView()
 		cc = if self.cont then self:storyCost() else nil,
 		dn = self.downs,
 		tm = self.sst.time,
+		z = self:zoneList(),
 	}
 end
 

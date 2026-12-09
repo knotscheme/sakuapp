@@ -758,10 +758,11 @@ local RFX = {
 local function hexC(h: string): Color3
 	return Color3.fromRGB(tonumber(h:sub(2, 3), 16), tonumber(h:sub(4, 5), 16), tonumber(h:sub(6, 7), 16))
 end
-local function addAura(a, dw: number, dh: number)
+local function addAura(a, dw: number, dh: number, rk: string?)
 	local v = Monsters[a.opts.k]
-	local f = v and not v.boss and RFX[v.r or "Common"]
-	if not f then
+	-- rk="Evil"：ストーリーの中ボス・ボスの足元の邪悪な紫の炎（ウルトラのオーラの色ちがい）
+	local f = if rk then { gl = true } else v and not v.boss and RFX[v.r or "Common"]
+	if not f or not v then
 		return
 	end
 	a.rfx = { f = f, w = dw, h = dh, tm = math.random() * f.iv }
@@ -771,16 +772,16 @@ local function addAura(a, dw: number, dh: number)
 		g.BackgroundTransparency = 1
 		g.AnchorPoint = Vector2.new(0.5, 0.8)
 		-- 輪の幅は足元くらい（大きいモンスターでも大きくしすぎない）。輪は絵の幅の約65%
-		local ring = math.clamp(dw * 0.75, 48, 84)
+		local ring = if rk then math.clamp(dw * 0.8, 70, 170) else math.clamp(dw * 0.75, 48, 84)
 		local w = ring / 0.65
 		g.Size = UDim2.fromOffset(w, w * 102 / 120)
 		g.Position = UDim2.fromOffset(a.x, a.y + 2)
-		g.ImageTransparency = if v.r == "Ultra" then 0.45 else 0.3
+		g.ImageTransparency = if rk then 0.15 elseif v.r == "Ultra" then 0.45 else 0.3
 		g.Parent = auraLayer
 		a.root.Destroying:Connect(function()
 			g:Destroy()
 		end)
-		a.rfx.aura, a.rfx.ar, a.rfx.fr = g, v.r, -1
+		a.rfx.aura, a.rfx.ar, a.rfx.fr = g, rk or v.r, -1
 	end
 end
 local function stepAura(a, dt: number)
@@ -968,6 +969,8 @@ local function newActor(key: string, kind: string, opts)
 	end
 	if kind == "mon" then
 		addAura(a, dw, dh * ay)
+	elseif opts.evil then
+		addAura(a, dw, dh * ay, "Evil")
 	end
 	-- 色違いの絵を作るあいだ（画像の読みこみ）に次の状態が届くと、同じキャラがもう1体作られる。
 	-- あとから作った方を捨てないと、捨てられた方が画面の真ん中に動かないまま残る
@@ -1739,10 +1742,16 @@ do
 	local zoneF = {}
 	-- いまのレイドのボスの属性と色（黄金竜は光の演出を金色で）
 	RV.el = function(): string
+		if RV.inStory then
+			return "Dark" -- ストーリーの中ボス・ボスの攻撃は闇の色
+		end
 		local B = RV.k and RV.R.B[RV.k]
 		return (B and B.el) or "Light"
 	end
 	RV.col = function(): Color3
+		if RV.inStory then
+			return ELC.Dark or UI.C.gold
+		end
 		local B = RV.k and RV.R.B[RV.k]
 		if B and not B.el then
 			return UI.C.gold
@@ -1752,14 +1761,16 @@ do
 	RV.hud = function(st, e)
 		local rd = st.rd
 		raidBox.Visible = rd ~= nil and e ~= nil
-		if not rd then
+		RV.inStory = st.sg ~= nil
+		local zs = (rd and rd.z) or (st.sg and st.sg.z)
+		if not rd and not zs then
 			for id, f in zoneF do
 				f.f:Destroy()
 				zoneF[id] = nil
 			end
 			return
 		end
-		if e then
+		if rd and e then
 			RV.k = e.k
 			local B = RV.R.B[e.k]
 			raidName.Text = (if B then B.n else "") .. (if B and B.el then "　" .. G.EL[B.el].n .. "属性" else "")
@@ -1771,7 +1782,7 @@ do
 		end
 		-- 予兆の範囲：{ id, 形, x, y, a, b, のこり% }。時間がたつほど中の赤が広がる
 		local alive = {}
-		for _, z in rd.z or {} do
+		for _, z in zs or {} do
 			local id = z[1]
 			alive[id] = true
 			local zf = zoneF[id]
@@ -4864,7 +4875,7 @@ R.State.OnClientEvent:Connect(function(st)
 			end
 			-- el：ストーリーの中ボス（ボスと同じく1.5倍・名前つき）
 			local nm = if e.boss or e.el then (Monsters[e.k] and Monsters[e.k].n) else nil
-			syncActor("e" .. e.id, "enemy", e.x, e.y, { k = e.k, hp = e.hp, mh = e.mh, barCol = if e.boss or e.el then Color3.fromRGB(255, 60, 60) else UI.C.red, f = e.f, shiny = e.s, name = nm, ch = e.ch, br = e.br, boss = e.boss or e.el })
+			syncActor("e" .. e.id, "enemy", e.x, e.y, { k = e.k, hp = e.hp, mh = e.mh, barCol = if e.boss or e.el then Color3.fromRGB(255, 60, 60) else UI.C.red, f = e.f, shiny = e.s, name = nm, ch = e.ch, br = e.br, boss = e.boss or e.el, evil = (st.sg ~= nil and (e.boss or e.el)) or nil })
 		end
 		RV.hud(st, rboss)
 		-- ストーリーの宝箱：サーバーがランダムに決めた位置に置く（地面ができてから1回）
