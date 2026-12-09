@@ -84,7 +84,9 @@ local function load(scene: string): Sound?
 		return tracks[scene] or nil
 	end
 	tracks[scene] = false
-	for _, id in Cfg.bgm[scene] or {} do
+	-- 「id:123」＝管理者が入れた曲の ID をそのまま使う
+	local direct = tonumber(string.match(scene, "^id:(%d+)$"))
+	for _, id in (if direct then { direct } else Cfg.bgm[scene]) or {} do
 		local s = Instance.new("Sound")
 		s.Name = "BGM_" .. scene
 		s.SoundId = "rbxassetid://" .. tostring(id)
