@@ -1620,40 +1620,31 @@ end
 -- （do ～ end でかこむ：いちばん外のローカル変数が多すぎるとスクリプトが動かなくなるため）
 do
 local dashOn, dashSt, dashTired = false, 1, false
-local dashBox = UI.frame({ Name = "Dash", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(72, 74), Position = UDim2.new(1, -12, 1, -80), Visible = false, Parent = root })
-local dashBtn = UI.button({ Text = "", Size = UDim2.fromOffset(72, 58), BackgroundColor3 = Color3.new(1, 1, 1), Parent = dashBox }, function() end)
-for _, c in dashBtn:GetChildren() do
-	if c:IsA("UIStroke") or c.Name == "Hi" or c:IsA("UIGradient") then
-		c:Destroy()
-	end
-end
-UI.corner(dashBtn, 10)
-UI.stroke(dashBtn, Color3.fromRGB(6, 8, 15), 3, 0)
-local dashGrad = Instance.new("UIGradient")
-dashGrad.Rotation = 90
-dashGrad.Parent = dashBtn
-local dashInner = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -4, 1, -4), Position = UDim2.fromOffset(2, 2), Parent = dashBtn })
-UI.corner(dashInner, 8)
-local dashRim = UI.stroke(dashInner, Color3.fromRGB(150, 220, 255), 1, 0.35)
-local dashArrow = UI.text({ Text = ">>", TextSize = 24, Size = UDim2.new(1, 0, 0, 26), Position = UDim2.fromOffset(0, 5), Parent = dashBtn })
-UI.text({ Text = "ダッシュ", TextSize = 12, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 33), Parent = dashBtn })
+-- スタンプ・オート・ダッシュは同じ形の四角いボタンの絵（Icon/btn_*、オンのときは金色の btn_*_on）。58px・下に小さく名前
+local dashBox = UI.frame({ Name = "Dash", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(58, 86), Position = UDim2.new(1, -12, 1, -80), Visible = false, Parent = root })
+local dashBtn = Instance.new("ImageButton")
+dashBtn.Name = "DashBtn"
+dashBtn.BackgroundTransparency = 1
+dashBtn.Size = UDim2.fromOffset(58, 58)
+Sprite.apply(dashBtn :: any, "Icon/btn_dash")
+dashBtn.Parent = dashBox
 local dashChip = UI.text({ Text = "OFF", TextSize = 9, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(28, 13), Position = UDim2.new(1, 4, 0, -6), BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(70, 76, 100), ZIndex = 3, Parent = dashBtn })
 UI.corner(dashChip, 6)
-local dashBarBg, dashFill = UI.bar(dashBox, { Size = UDim2.fromOffset(72, 8), Position = UDim2.fromOffset(0, 64) }, Color3.fromRGB(110, 220, 255))
+local dashBarBg, dashFill = UI.bar(dashBox, { Size = UDim2.fromOffset(58, 6), Position = UDim2.fromOffset(0, 62) }, Color3.fromRGB(110, 220, 255))
 UI.stroke(dashBarBg, Color3.fromRGB(6, 8, 15), 2, 0)
+local dashTx = UI.text({ Text = "ダッシュ", TextSize = 10, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(60, 13), Position = UDim2.new(0.5, 0, 0, 71), Parent = dashBox })
+local dashShown = ""
 local function paintDash()
 	local active = dashOn and not dashTired
-	if active then
-		dashGrad.Color = ColorSequence.new(Color3.fromRGB(80, 190, 255), Color3.fromRGB(30, 90, 200))
-	elseif dashOn then
-		dashGrad.Color = ColorSequence.new(Color3.fromRGB(110, 110, 140), Color3.fromRGB(60, 60, 84))
-	else
-		dashGrad.Color = ColorSequence.new(Color3.fromRGB(38, 50, 92), Color3.fromRGB(20, 26, 52))
+	local img = if active then "Icon/btn_dash_on" else "Icon/btn_dash"
+	if img ~= dashShown then
+		dashShown = img
+		Sprite.apply(dashBtn :: any, img)
 	end
-	dashRim.Transparency = if active then 0.1 else 0.6
+	dashBtn.ImageTransparency = if dashOn and dashTired then 0.35 else 0
 	dashChip.Text = if not dashOn then "OFF" elseif dashTired then "休憩" else "ON"
 	dashChip.BackgroundColor3 = if not dashOn then Color3.fromRGB(70, 76, 100) elseif dashTired then Color3.fromRGB(220, 90, 80) else Color3.fromRGB(60, 190, 90)
-	dashArrow.TextColor3 = if active then Color3.fromRGB(255, 255, 255) else Color3.fromRGB(170, 180, 210)
+	dashTx.TextColor3 = if active then Color3.fromRGB(255, 214, 90) else UI.C.lav
 	dashFill.Size = UDim2.fromScale(math.clamp(dashSt, 0, 1), 1)
 	dashFill.BackgroundColor3 = if dashTired then Color3.fromRGB(255, 110, 100) elseif dashSt < 0.25 then Color3.fromRGB(255, 190, 80) else Color3.fromRGB(110, 220, 255)
 end
@@ -1675,10 +1666,6 @@ end)
 paintDash()
 RunService.Heartbeat:Connect(function()
 	dashBox.Visible = (townHud.Visible or battleHud.Visible) and #modalLayer:GetChildren() == 0
-	-- ダッシュ中は矢印が少しゆれる
-	if dashOn and not dashTired then
-		dashArrow.Position = UDim2.fromOffset(math.floor(math.sin(os.clock() * 14) * 2 + 0.5), 5)
-	end
 end)
 end
 
@@ -2422,15 +2409,16 @@ do
 	autoBtn.Name = "AutoBtn"
 	autoBtn.BackgroundTransparency = 1
 	autoBtn.AnchorPoint = Vector2.new(1, 1)
-	autoBtn.Size = UDim2.fromOffset(44, 44)
-	autoBtn.Position = UDim2.new(1, -96, 1, -96)
-	Sprite.apply(autoBtn :: any, "Icon/auto")
+	autoBtn.Size = UDim2.fromOffset(58, 58)
+	autoBtn.Position = UDim2.new(1, -82, 1, -108)
+	Sprite.apply(autoBtn :: any, "Icon/btn_auto")
+	local autoShown = "Icon/btn_auto"
 	autoBtn.Parent = battleHud
 	local aRing = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 4, 1, 4), Position = UDim2.fromOffset(-2, -2), Visible = false, Parent = autoBtn })
 	UI.corner(aRing, 6)
 	UI.stroke(aRing, Color3.fromRGB(120, 255, 140), 2, 0)
-	local aTx = UI.text({ Text = "AUTO", TextSize = 11, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(60, 14), Position = UDim2.new(0.5, 0, 1, 1), Parent = autoBtn })
-	local box = UI.frame({ BackgroundColor3 = Color3.fromRGB(16, 12, 34), BackgroundTransparency = 0.05, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(280, 296), Position = UDim2.new(1, -92, 1, -148), Visible = false, Active = true, ZIndex = 45, Parent = battleHud })
+	local aTx = UI.text({ Text = "AUTO", TextSize = 10, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(60, 13), Position = UDim2.new(0.5, 0, 1, 13), Parent = autoBtn })
+	local box = UI.frame({ BackgroundColor3 = Color3.fromRGB(16, 12, 34), BackgroundTransparency = 0.05, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(280, 296), Position = UDim2.new(1, -82, 1, -172), Visible = false, Active = true, ZIndex = 45, Parent = battleHud })
 	RV.autoBox = box
 	UI.corner(box, 10)
 	UI.stroke(box, UI.C.gold, 2, 0.2)
@@ -2502,9 +2490,14 @@ do
 				lastMode = mode
 				box.Visible = false
 			end
-			aRing.Visible = on
+			aRing.Visible = false
+			local aImg = if on then "Icon/btn_auto_on" else "Icon/btn_auto"
+			if aImg ~= autoShown then
+				autoShown = aImg
+				Sprite.apply(autoBtn :: any, aImg)
+			end
 			aTx.Text = if on then "AUTO ON" else "AUTO"
-			aTx.TextColor3 = if on then Color3.fromRGB(120, 255, 140) else UI.C.lav
+			aTx.TextColor3 = if on then Color3.fromRGB(255, 214, 90) else UI.C.lav
 			if on then
 				-- オン：ふちが少し明るくなったり暗くなったり
 				local st = aRing:FindFirstChildOfClass("UIStroke")
@@ -3906,7 +3899,7 @@ do
 			box.Position = UDim2.new(0.5, 0, 1, -70)
 		else
 			box.AnchorPoint = Vector2.new(1, 1)
-			box.Position = UDim2.new(1, -150, 1, -150)
+			box.Position = UDim2.new(1, -152, 1, -172)
 		end
 	end
 	-- バトルのスタンプボタン（2人以上の協力バトルだけ。オートボタンの左）
@@ -3914,18 +3907,25 @@ do
 	sb.Name = "StampBtn"
 	sb.BackgroundTransparency = 1
 	sb.AnchorPoint = Vector2.new(1, 1)
-	sb.Size = UDim2.fromOffset(44, 44)
-	sb.Position = UDim2.new(1, -148, 1, -96)
+	sb.Size = UDim2.fromOffset(58, 58)
+	sb.Position = UDim2.new(1, -152, 1, -108)
 	sb.Visible = false
-	Sprite.apply(sb :: any, "Icon/talk")
+	Sprite.apply(sb :: any, "Icon/btn_stamp")
+	local sbShown = "Icon/btn_stamp"
 	sb.Parent = battleHud
-	UI.text({ Text = "スタンプ", TextSize = 10, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(60, 13), Position = UDim2.new(0.5, 0, 1, 1), Parent = sb })
+	UI.text({ Text = "スタンプ", TextSize = 10, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(60, 13), Position = UDim2.new(0.5, 0, 1, 13), Parent = sb })
 	sb.Activated:Connect(function()
 		RV.stampOpen()
 	end)
 	RunService.Heartbeat:Connect(function()
 		local on = scene == "battle" and (RV.sn or 1) >= 2
 		sb.Visible = on
+		-- スタンプの窓が開いている間は金色のボタン
+		local sImg = if box.Visible then "Icon/btn_stamp_on" else "Icon/btn_stamp"
+		if sImg ~= sbShown then
+			sbShown = sImg
+			Sprite.apply(sb :: any, sImg)
+		end
 		if box.Visible and not on and Panels.current == nil then
 			box.Visible = false
 		end
