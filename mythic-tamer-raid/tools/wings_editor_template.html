@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>羽 調整エディタ</title>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1b1430;--pn:#2b2052;--ln:#5f4c96;--gold:#ffcf4a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.5 'DotGothic16',ui-monospace,monospace}
+h1{font-size:22px;font-weight:400;margin:0 0 4px;color:var(--gold)}
+.wrap{max-width:1100px;margin:0 auto;padding:14px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:14px;align-items:start}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--pn);border:3px solid #120a22;border-radius:12px;box-shadow:inset 0 0 0 2px var(--ln);padding:10px}
+#view{width:100%;aspect-ratio:1;image-rendering:pixelated;display:block;border-radius:8px;touch-action:none;cursor:grab}
+.sec{color:var(--gold);font-size:14px;margin:10px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;color:#fff;background:#5a46b0;border:2px solid #120a22;border-radius:8px;min-height:44px;padding:4px 12px;cursor:pointer}
+button.on{background:var(--gold);color:#3a2108}
+button.sm{min-width:44px;padding:4px 8px}
+.row{display:flex;gap:8px;align-items:center;margin:6px 0}
+.row label{width:4.5em;color:#d8cef8;font-size:14px}
+.row output{min-width:4.5em;text-align:right;color:var(--gold)}
+input[type=range]{flex:1;accent-color:var(--gold);height:32px}
+textarea{width:100%;height:70px;font:13px ui-monospace,monospace;background:#120a22;color:#e8e0ff;border:2px solid var(--ln);border-radius:8px;padding:8px}
+.note{font-size:13px;color:#cfc3f0}
+.mini{display:flex;gap:12px;align-items:end;margin-top:8px;font-size:13px;color:#cfc3f0}
+.mini canvas{image-rendering:pixelated;border-radius:4px}
+</style></head><body>
+<div class="wrap">
+ <h1>羽 調整エディタ</h1><p class="note" style="margin:0 0 10px">キャンバスをドラッグ、またはボタンで羽を動かします。終わったら「設定をコピー」してチャットに貼り付けてください。</p>
+ <div class="main">
+  <div class="box"><canvas id="view" width="768" height="768" aria-label="拡大キャンバス"></canvas>
+   <div class="mini"><div><canvas id="m1" width="128" height="128" style="width:128px"></canvas><br>等倍</div><div><canvas id="m2" width="128" height="128" style="width:192px"></canvas><br>ゲーム内の大きさ</div></div></div>
+  <div class="box">
+   <div class="sec">羽</div><div class="chips" id="wings"></div>
+   <div class="sec">確認用の服</div><div class="chips" id="outs"></div>
+   <div class="sec">確認用の髪型</div><div class="chips" id="hairs"></div>
+   <div class="sec" id="tgt"></div>
+   <div class="row"><label>横 X</label><button class="sm" data-k="x" data-v="-1">←</button><input type="range" id="rx" min="-40" max="40" step="1"><button class="sm" data-k="x" data-v="1">→</button><output id="ox"></output></div>
+   <div class="row"><label>縦 Y</label><button class="sm" data-k="y" data-v="-1">↑</button><input type="range" id="ry" min="-40" max="40" step="1"><button class="sm" data-k="y" data-v="1">↓</button><output id="oy"></output></div>
+   <div class="row"><label>大きさ</label><button class="sm" data-k="s" data-v="-0.02">−</button><input type="range" id="rs" min="0.5" max="1.6" step="0.01"><button class="sm" data-k="s" data-v="0.02">＋</button><output id="os"></output></div>
+   <div class="row"><button id="reset">元に戻す</button><button id="front">頭の前に重ねて確認</button></div>
+   <p class="note">大きさは羽の中心が基準です。矢印キーでも動かせます（Shiftで5px、[ ]で大きさ）。</p>
+   <div class="sec">送る</div>
+   <textarea id="out" readonly aria-label="設定"></textarea>
+   <div class="row"><button id="copy">設定をコピー</button><span id="msg" class="note" role="status"></span></div>
+  </div>
+ </div>
+</div>
+<script>
+{
+const D=/*__DATA__*/null;const N=128,Z=6,KEY='mtr_wings_v1';
+const $=s=>document.querySelector(s);
+const WN={angel:'天使の羽',bat:'コウモリの羽'};
+const ld=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=u});
+let st={angel:{x:0,y:0,s:1},bat:{x:0,y:0,s:1}};try{const s=JSON.parse(localStorage.getItem(KEY));if(s)Object.assign(st,s)}catch(e){}
+let w='bat',o=Object.keys(D.body)[0],h=Object.keys(D.hair)[0],front=false;const I={};
+const ctr={}; // 羽の中心（不透明な部分の外枠のまん中）
+function bbox(img){const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');g.drawImage(img,0,0);const d=g.getImageData(0,0,N,N).data;let x0=N,y0=N,x1=0,y1=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(d[(y*N+x)*4+3]){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}return[(x0+x1+1)/2,(y0+y1+1)/2]}
+function comp(g,z){g.imageSmoothingEnabled=false;g.fillStyle='#c8e6ff';g.fillRect(0,0,N*z,N*z);
+ const t=st[w],[cx,cy]=ctr[w],wing=()=>{g.globalAlpha=front?.75:1;g.drawImage(I.wing[w],0,0,N,N,(cx+t.x-cx*t.s)*z,(cy+t.y-cy*t.s)*z,N*t.s*z,N*t.s*z);g.globalAlpha=1};
+ if(!front)wing();if(I.hairb[h])g.drawImage(I.hairb[h],0,0,N*z,N*z);g.drawImage(I.body[o],0,0,N*z,N*z);g.drawImage(I.head,0,0,N*z,N*z);g.drawImage(I.face,0,0,N*z,N*z);g.drawImage(I.hair[h],0,0,N*z,N*z);if(front)wing()}
+function draw(){const g=$('#view').getContext('2d');comp(g,Z);g.strokeStyle='#00000018';g.beginPath();for(let i=0;i<=N;i+=4){g.moveTo(i*Z+.5,0);g.lineTo(i*Z+.5,N*Z);g.moveTo(0,i*Z+.5);g.lineTo(N*Z,i*Z+.5)}g.stroke();
+ comp($('#m1').getContext('2d'),1);comp($('#m2').getContext('2d'),1);
+ const t=st[w];$('#rx').value=t.x;$('#ry').value=t.y;$('#rs').value=t.s;$('#ox').textContent=(t.x>0?'+':'')+t.x+'px';$('#oy').textContent=(t.y>0?'+':'')+t.y+'px';$('#os').textContent=Math.round(t.s*100)+'%';
+ $('#tgt').textContent='編集中：'+WN[w];
+ document.querySelectorAll('#wings button').forEach(b=>b.classList.toggle('on',b.dataset.v===w));document.querySelectorAll('#outs button').forEach(b=>b.classList.toggle('on',b.dataset.v===o));document.querySelectorAll('#hairs button').forEach(b=>b.classList.toggle('on',b.dataset.v===h));$('#front').classList.toggle('on',front);
+ $('#out').value=JSON.stringify({wings:st});try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+function nudge(k,v){const t=st[w];if(k==='s')t.s=Math.round(cl(t.s+v,.5,1.6)*100)/100;else t[k]=cl(t[k]+v,-40,40);draw()}
+function chips(id,list,set,label){list.forEach(k=>{const b=document.createElement('button');b.dataset.v=k;b.textContent=label(k);b.onclick=()=>{set(k);draw()};$(id).appendChild(b)})}
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>nudge(b.dataset.k,+b.dataset.v));
+for(const[id,k]of[['#rx','x'],['#ry','y'],['#rs','s']])$(id).oninput=e=>{st[w][k]=+e.target.value;draw()};
+$('#reset').onclick=()=>{st[w]={x:0,y:0,s:1};draw()};$('#front').onclick=()=>{front=!front;draw()};
+addEventListener('keydown',e=>{const m=e.shiftKey?5:1;const k={ArrowLeft:['x',-m],ArrowRight:['x',m],ArrowUp:['y',-m],ArrowDown:['y',m],'[':['s',-.02],']':['s',.02]}[e.key];if(k){e.preventDefault();nudge(...k)}});
+const v=$('#view');let drag=null;
+v.addEventListener('pointerdown',e=>{v.setPointerCapture(e.pointerId);const r=v.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,t:{...st[w]},k:r.width/N}});
+v.addEventListener('pointermove',e=>{if(!drag)return;st[w].x=cl(drag.t.x+Math.round((e.clientX-drag.x)/drag.k),-40,40);st[w].y=cl(drag.t.y+Math.round((e.clientY-drag.y)/drag.k),-40,40);draw()});
+addEventListener('pointerup',()=>{drag=null});
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#out').value);$('#msg').textContent='コピーしました'}catch(e){$('#out').select();$('#msg').textContent='上の欄を選んでコピーしてください'}};
+(async()=>{const m=async obj=>{const r={};for(const[k,u]of Object.entries(obj))r[k]=await ld(u);return r};
+ I.wing=await m(D.wing);I.body=await m(D.body);I.hair=await m(D.hair);I.hairb=await m(D.hairb);I.head=await ld(D.head);I.face=await ld(D.face);
+ for(const k in I.wing)ctr[k]=bbox(I.wing[k]);
+ chips('#wings',Object.keys(D.wing),k=>w=k,k=>WN[k]);chips('#outs',Object.keys(D.body),k=>o=k,k=>k);chips('#hairs',Object.keys(D.hair),k=>h=k,k=>'髪'+k.slice(1));draw()})();
+}
+</script></body></html>
