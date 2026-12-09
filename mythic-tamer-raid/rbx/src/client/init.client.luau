@@ -3587,23 +3587,24 @@ do
 		end
 		darkOn(true)
 		local t = os.clock()
+		local LK = 0.6 -- ライト全体の濃さ（1＝絵のまま）。比べた3案から「6割」に決めた
 		for i, bm in beams do
 			bm.hold.Rotation = math.sin(t * (0.9 + i * 0.15) + i * 1.7) * 22
 			-- 明るさもゆっくり（約6秒で1回）息をするように変える。点滅はしない
-			bm.img.ImageTransparency = 0.12 + 0.18 * (0.5 + 0.5 * math.sin(t * 1.05 + i * 1.3))
+			bm.img.ImageTransparency = 1 - LK * (0.88 - 0.18 * (0.5 + 0.5 * math.sin(t * 1.05 + i * 1.3)))
 		end
 		for i, im in angles do
 			im.Rotation = math.sin(t * 0.6 + i * 1.9) * 7
-			im.ImageTransparency = 0.2 + 0.25 * (0.5 + 0.5 * math.sin(t * 0.75 + i * 2.3))
+			im.ImageTransparency = 1 - LK * (0.8 - 0.25 * (0.5 + 0.5 * math.sin(t * 0.75 + i * 2.3)))
 		end
 		for i, im in rings do
 			im.Position = UDim2.new(0.5 + math.sin(t * 0.3 * (1 + i * 0.2) + i * 2.1) * 0.38, 0, 0.66 + math.cos(t * 0.27 * (1 + i * 0.15) + i) * 0.18, 0)
-			im.ImageTransparency = 0.1 + 0.2 * (0.5 + 0.5 * math.sin(t * 0.8 + i))
+			im.ImageTransparency = 1 - LK * (0.9 - 0.2 * (0.5 + 0.5 * math.sin(t * 0.8 + i)))
 		end
 		for i, im in bokeh do
 			local u = (t * 0.045 + i / 6) % 1 -- 約22秒で下から上へ
 			im.Position = UDim2.new(((i * 0.37) % 1) * 0.84 + 0.08 + math.sin(t * 0.5 + i) * 0.04, 0, 1.05 - u * 1.1, 0)
-			im.ImageTransparency = 0.15 + 0.6 * math.max(0, math.abs(u - 0.5) * 2 - 0.4) / 0.6
+			im.ImageTransparency = 1 - LK * (0.85 - 0.6 * math.max(0, math.abs(u - 0.5) * 2 - 0.4) / 0.6)
 		end
 	end)
 	end)
