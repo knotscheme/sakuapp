@@ -3499,10 +3499,18 @@ do
 	-- （関数の中に入れる：外の関数のローカル変数が 200 をこえるとスクリプトが動かなくなるため）
 	task.spawn(function()
 	-- 目が疲れないように、点滅はさせない：光はゆっくり（4〜7秒で1往復）ゆれて、明るさもゆっくり変わるだけ
-	-- 暗くする：地面は濃く（落とし物・人は暗くしない）、画面全体もうすく暗くする
-	local groundDark = UI.frame({ BackgroundColor3 = Color3.fromRGB(8, 4, 22), BackgroundTransparency = 0.4, Size = UDim2.fromOffset(9000, 9000), Position = UDim2.fromOffset(-4500, -4500), ZIndex = 50, Visible = false, Parent = ground })
+	-- 暗くする：街の地面・建物（ground）の上に暗いネイビーをかける（乗算に近い見え方）。人・落とし物・ライトは暗くしない
+	-- ground は街に入るたびに作り直される（中身が消える）ので、消えていたら作り直す
+	local groundDark: Frame? = nil
+	local function darkOn(on: boolean)
+		if on and not (groundDark and groundDark.Parent) then
+			groundDark = UI.frame({ Name = "PartyDark", BackgroundColor3 = Color3.fromRGB(6, 10, 38), BackgroundTransparency = 0.3, Size = UDim2.fromOffset(9000, 9000), Position = UDim2.fromOffset(-4500, -4500), ZIndex = 50, Parent = ground })
+		end
+		if groundDark then
+			groundDark.Visible = on
+		end
+	end
 	local party = UI.frame({ Name = "PartyLights", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 0, Visible = false, Parent = townHud })
-	UI.frame({ BackgroundColor3 = Color3.fromRGB(10, 4, 26), BackgroundTransparency = 0.72, Size = UDim2.fromScale(1, 1), ZIndex = 0, Parent = party })
 	-- 光の絵（assets/raw/party_lights2.jpg を tools/cut_party_lights.py で切り出し）：4種類×4色を全部使う
 	local function light(name: string, flip: boolean?): ImageLabel
 		local im = Sprite.new("Fx/" .. name, flip)
@@ -3561,7 +3569,6 @@ do
 		if want ~= partyOn then
 			partyOn = want
 			party.Visible = want
-			groundDark.Visible = want
 			RV.party = want -- キャラが拍に合わせてノる（動きのところで見る）
 			if want then
 				RV.partySong = song
@@ -3571,8 +3578,12 @@ do
 			end
 		end
 		if not partyOn then
+			if groundDark and groundDark.Visible then
+				darkOn(false)
+			end
 			return
 		end
+		darkOn(true)
 		local t = os.clock()
 		for i, bm in beams do
 			bm.hold.Rotation = math.sin(t * (0.9 + i * 0.15) + i * 1.7) * 22
