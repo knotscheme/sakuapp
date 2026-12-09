@@ -39,7 +39,7 @@ bsk[76:] = False
 hy, hx = np.where(bsk)
 BHX0, BHX1, BHY0, BHY1 = hx.min(), hx.max() + 1, hy.min(), hy.max() + 1
 BCX, BCY = (BHX0 + BHX1) / 2, (BHY0 + BHY1) / 2
-EXT = int(os.environ.get('EXT', '14'))  # あごの下に何px（128px基準）のばすか
+EXT = int(os.environ.get('EXT', '8'))  # あごの下に何px（128px基準）のばすか
 os.makedirs(out, exist_ok=True)
 n = len(names)
 for k, name in enumerate(names):
@@ -83,10 +83,25 @@ for k, name in enumerate(names):
     # 顔の穴は透明に（穴に入る肌だけ。フードの外の肌っぽい色は残す）
     sk2 = is_skin(canvas[..., :3].astype(int)) & a
     lab2, n2 = ndimage.label(sk2)
+    hole2 = np.zeros_like(a)
     if n2:
         cl = lab2[int(BCY), int(BCX)]
         if cl:
-            canvas[lab2 == cl] = 0
+            hole2 = lab2 == cl
+    # 穴のふちのギザギザをならす（穴を閉じて丸め、ふちに残った肌っぽい中間色も穴にする）
+    hole2 = ndimage.binary_fill_holes(ndimage.binary_opening(ndimage.binary_closing(hole2, iterations=2), iterations=1))
+    rgb = canvas[..., :3].astype(int)
+    lum = rgb.sum(-1)
+    for _ in range(2):
+        ring = ndimage.binary_dilation(hole2) & ~hole2 & a
+        near = np.abs(rgb[..., None, :] - PAL[None, None, :, :]).sum(-1).min(-1) < 70
+        hole2 |= ring & near
+    hole2 = ndimage.binary_opening(ndimage.binary_closing(hole2, iterations=1), iterations=1)
+    canvas[hole2] = 0
+    a = canvas[..., 3] > 0
+    # 穴のふちに1pxの濃い線（ほかの線と同じ、元の色を暗くした色）
+    edge = ndimage.binary_dilation(hole2) & a
+    canvas[edge, :3] = (canvas[edge, :3].astype(int) * 0.45).astype(np.uint8)
     # 首から下は、着ぐるみの体（立ち姿）の形の内側だけ残す＝フードが体につながって首が切れて見えない
     bp = f'rbx/assets/av/body_0_{name}.png'
     if os.path.exists(bp):
@@ -94,5 +109,11 @@ for k, name in enumerate(names):
         cut = np.zeros_like(ba2)
         cut[BHY1 - 2:] = True
         canvas[cut & ~ba2] = 0
+    # 外側のふちも1pxの濃い線に（JPEGのマゼンタのにじみでざらざらしないように）。体と重なる首から下は線なし
+    a = canvas[..., 3] > 0
+    oe = a & ~ndimage.binary_erosion(a, border_value=0)
+    oe[BHY1 - 2:] = False
+    oe &= (canvas[..., :3].astype(int).sum(-1) > 150)
+    canvas[oe, :3] = (canvas[oe, :3].astype(int) * 0.45).astype(np.uint8)
     Image.fromarray(canvas).save(f'{out}/{name}.png')
     print(name, 'scale', round(sc, 2))
