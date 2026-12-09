@@ -990,7 +990,8 @@ function Fx.sheet(name: string, x: number, y: number, sz: number, dur: number, o
 		l.BackgroundTransparency = 1
 		l.ResampleMode = Enum.ResamplerMode.Pixelated
 		l.Size = UDim2.fromOffset(sz, sz)
-		l.AnchorPoint = Vector2.new(0.5, if o.g then S.b else 0.5)
+		-- ay＝絵のどの高さを (x, y) に合わせるか（0〜1）。g＝絵の下のふち（S.b）を足もとに合わせる
+		l.AnchorPoint = Vector2.new(0.5, if o.ay then o.ay elseif o.g then S.b else 0.5)
 		l.Position = UDim2.fromOffset(x, y)
 		l.ZIndex = o.z or 6000
 		l.Parent = layer
@@ -1189,7 +1190,8 @@ function Fx.secWaza(k: string, x: number, y: number)
 		task.delay(0.12, function()
 			Fx.ringC(x, y - 6, Color3.fromRGB(230, 250, 255), 90, 0.45)
 		end)
-		Fx.sheet(secSh(k, true), x, y + 10, 200, 0.75, { g = true })
+		-- 水の輪のまん中（絵の高さの 57%）を敵の足もと（ほかの輪と同じ y-6）に合わせる。下のふち合わせだと 30px ほど上にずれていた
+		Fx.sheet(secSh(k, true), x, y - 6, 200, 0.75, { ay = 0.57 })
 		Fx.parts(x, y - 20, "Water", 12, 80, 40)
 		Fx.notes(x, y - 30, 3)
 	elseif k == "rd_sun" then

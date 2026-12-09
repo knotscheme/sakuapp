@@ -1331,3 +1331,4 @@ isolated on solid flat magenta background #FF00FF, no ground shadow, no text
 - 背中の羽（cape_angel / cape_bat）：シートの羽は2枚とも同じ向きなので、大きいほう1枚を右にそのまま・左に反転して置く。大きさと位置は羽エディタ（editor/wings.html、tools/build_wings_editor.py）でユーザーが合わせた値（make_wings.py に記入）。
 - マント・しっぽ（cape_cloak / cape_hero / cape_fox）：体からはみ出た所だけ残す方式で切れはしに見えていたので、小物シートから丸ごと切り出して体の後ろに置く（tools/make_backs.py）。
 - お知らせのベル（右上のコインの左）：黒い四角の地をなくし、ベルの絵だけを 30px で置く。
+- ルリアの技（アクアリング・セレナーデ）の絵：水の輪のまん中（絵の 57%）を敵の足もと y-6 に合わせる（Fx.sheet の ay）。下のふち合わせで上にずれていた。
