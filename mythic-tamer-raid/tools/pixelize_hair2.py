@@ -72,6 +72,18 @@ for idx, (m, _, _) in enumerate(objs):
             Y, X = oy + yy, ox + xx
             if 0 <= Y < 128 and 0 <= X < 128 and patch[yy, xx, 3]:
                 canvas[Y, X] = patch[yy, xx]
+    # 耳（頭の左＝後ろ側、x≦45・y57〜69）の上の髪は消す：今までの髪型と同じく耳を見せる（髪の筋が耳を横切らないように）
+    ear = (np.array(Image.open('rbx/assets/av/head_0.png'))[..., 3] > 0)
+    ear[:57] = False
+    ear[70:] = False
+    ear[:, 46:] = False
+    canvas[ear] = 0
+    # 消したあとに残った小さな切れはしは捨てる
+    al = canvas[..., 3] > 0
+    cl, cn = ndimage.label(al, structure=np.ones((3, 3), int))
+    for i in range(1, cn + 1):
+        if (cl == i).sum() < 12:
+            canvas[cl == i] = 0
     # 首の後ろの髪（体の前に重なって見える）を消す：CUT="番号:y0,y1,x0,x1/..."
     for c in __import__('os').environ.get('CUT', '').split('/'):
         if c.startswith(f'{num}:'):
