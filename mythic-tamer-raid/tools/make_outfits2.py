@@ -111,13 +111,19 @@ if os.environ.get('SCALE'):  # 着ぐるみ：フードで頭のてっぺんが�
     sc = float(os.environ['SCALE'])
 print('scale', round(sc, 3))
 
+# MAG="angel:1.5,bat:1.5"：背中の小物を、肩のあたり（体の中心・高さ MAGY）を中心に大きく描く（元の絵から細かく描き直す）
+MAG = {k: float(v) for k, v in (t.split(':') for t in os.environ.get('MAG', '').split(',') if t)}
+MAGY = float(os.environ.get('MAGY', '80'))
 for (name, kind), d in zip(items, info):
     canvas = np.zeros((128, 128, 4), np.uint8)
+    mg = MAG.get(name, 1.0)
+    sci = sc / mg
     for y in range(128):
         for x in range(128):
-            sx0 = d['hcx'] + (BASE_HCX - x - 1) * sc
-            sy0 = d['foot'] - (BASE_FOOT - y) * sc
-            xa, xb, ya, yb = int(sx0), int(sx0 + sc), int(sy0), int(sy0 + sc)
+            xv, yv = BASE_HCX + (x - BASE_HCX) / mg, MAGY + (y - MAGY) / mg
+            sx0 = d['hcx'] + (BASE_HCX - xv - 1 / mg) * sc
+            sy0 = d['foot'] - (BASE_FOOT - yv) * sc
+            xa, xb, ya, yb = int(sx0), int(sx0 + sci), int(sy0), int(sy0 + sci)
             if xa < 0 or ya < 0 or xb > W or yb > H:
                 continue
             mm = d['m'][ya:yb, xa:xb]
@@ -211,6 +217,11 @@ for (name, kind), d in zip(items, info):
         kl, kn = ndimage.label(keep, structure=np.ones((3, 3), int))
         for k in range(1, kn + 1):
             if np.where(kl == k)[1].mean() > BASE_HCX:
+                keep[kl == k] = False
+    if mg != 1:  # 大きく描くと体の下の方（脚・手のまわり）のマネキンのきれはしが出るので、小さな塊は捨てる
+        kl, kn = ndimage.label(keep, structure=np.ones((3, 3), int))
+        for k in range(1, kn + 1):
+            if (kl == k).sum() < 40 or np.where(kl == k)[0].min() > MAGY + 20:  # 足もとの塊も捨てる
                 keep[kl == k] = False
     canvas[~keep] = 0
     if name in SHIFT_UP:  # 絵では低めに載っていた帽子を、頭のてっぺん寄りへ

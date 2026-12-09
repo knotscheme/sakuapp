@@ -192,7 +192,7 @@ function H.party(d, list)
 	return { ok = true }
 end
 
--- 見た目：服・帽子・背中は持っていなければ買う。髪・顔・肌は無料
+-- 見た目：服・帽子・背中・髪型・顔は持っていなければ買う。髪色・瞳・肌の色は無料
 function H.avatar(d, cfg)
 	if type(cfg) ~= "table" then
 		return { err = "変です" }
@@ -207,9 +207,21 @@ function H.avatar(d, cfg)
 		return { err = "変です" }
 	end
 	local cost, gcost, need = 0, 0, {}
-	for _, k in { cfg.outfit, cfg.hat, cfg.cape } do
+	-- いまの髪型・顔は持っている扱い（有料にする前から使っていたもの）。もどすときに払わなくてよい
+	if d.av then
+		for _, k in { d.av.hair, d.av.face } do
+			if k then
+				d.own[k] = true
+			end
+		end
+	end
+	for _, k in { cfg.outfit, cfg.hat, cfg.cape, cfg.hair, cfg.face } do
+		local lp = G.LOOKP[k]
+		if lp and lp <= 0 then
+			continue
+		end
 		if not d.own[k] then
-			local item = G.OUTFITS[k] or G.HATS[k] or G.CAPES[k]
+			local item = G.OUTFITS[k] or G.HATS[k] or G.CAPES[k] or { price = lp or 0 }
 			if item.gems then
 				gcost += item.gems
 			else

@@ -825,8 +825,24 @@ function P.cloth()
 	})
 end
 
+-- 髪型・顔：持っている（いま使っている・無料のものも）か
+local function lookOwn(d, k)
+	return (G.LOOKP[k] or 0) <= 0 or d.own[k] or d.av.hair == k or d.av.face == k
+end
+local function lookCost(cfg)
+	local d = ctx.prof()
+	local c = 0
+	for _, k in { cfg.hair, cfg.face } do
+		if not lookOwn(d, k) then
+			c += G.LOOKP[k] or 0
+		end
+	end
+	return c, 0
+end
+
 function P.hair()
 	dressRoom("hair", "美容院", {
+		cost = lookCost,
 		tabs = { { "hair", "髪型" }, { "hc", "髪色" } },
 		list = function(t)
 			return if t == "hair" then keysSorted(G.HAIRS) else idxList(G.HAIRC)
@@ -838,7 +854,7 @@ function P.hair()
 			local sf = cardScroll(R, 0, lw, 80, 88)
 			if tab == "hair" then
 				for i, k in keysSorted(G.HAIRS) do
-					UI.card(sf, { order = i, art = artAv(avKey(withK(cfg, "hair", k), d.weapon), 56, true), artH = 52, name = G.HAIRS[k].n, badge = if d.av.hair == k then "いま" else nil, bcol = UI.C.eq, on = cfg.hair == k }, function()
+					UI.card(sf, { order = i, art = artAv(avKey(withK(cfg, "hair", k), d.weapon), 56, true), artH = 52, name = G.HAIRS[k].n, foot = if lookOwn(d, k) then nil else { "coin", G.LOOKP[k] }, badge = if d.av.hair == k then "いま" elseif d.own[k] then "所持" else nil, bcol = if d.av.hair == k then UI.C.eq else UI.C.ok, on = cfg.hair == k }, function()
 						cfg.hair = k
 						pick()
 					end)
@@ -862,6 +878,7 @@ end
 
 function P.clinic()
 	dressRoom("clinic", "整形外科", {
+		cost = lookCost,
 		tabs = { { "face", "顔" }, { "eye", "瞳の色" }, { "skin", "肌の色" } },
 		list = function(t)
 			return if t == "face" then keysSorted(G.FACES) elseif t == "eye" then idxList(G.EYEC) else idxList(G.SKINS)
@@ -873,7 +890,7 @@ function P.clinic()
 			local sf = cardScroll(R, 0, lw, 80, 88)
 			if tab == "face" then
 				for i, k in keysSorted(G.FACES) do
-					UI.card(sf, { order = i, art = artAv(avKey(withK(cfg, "face", k), d.weapon), 56, true), artH = 52, name = G.FACES[k], badge = if d.av.face == k then "いま" else nil, bcol = UI.C.eq, on = cfg.face == k }, function()
+					UI.card(sf, { order = i, art = artAv(avKey(withK(cfg, "face", k), d.weapon), 56, true), artH = 52, name = G.FACES[k], foot = if lookOwn(d, k) then nil else { "coin", G.LOOKP[k] }, badge = if d.av.face == k then "いま" elseif d.own[k] then "所持" else nil, bcol = if d.av.face == k then UI.C.eq else UI.C.ok, on = cfg.face == k }, function()
 						cfg.face = k
 						pick()
 					end)
