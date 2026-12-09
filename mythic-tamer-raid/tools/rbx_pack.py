@@ -117,6 +117,8 @@ module('StoryBg', [(os.path.basename(f)[3:-4], Image.open(f)) for f in sorted(gl
 module('Av', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/av/*.png'))])
 # アイコン（餌・魔導書・宝箱）
 module('Icon', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/icon/*.png'))])
+# スタンプ8種（tools/stamp_cut.py）
+module('Stamp', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/stamp/*.png'))])
 # ストーリーのバフのカードの絵（192×192。背景まで描いた正方形）
 module('Card', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/card/*.png'))])
 # バトルの演出（ダメージの数字・星・弾・粒・閃光。tools/export_fx.js で試作から書き出す）
@@ -139,7 +141,7 @@ module('Class', [('art_' + os.path.basename(f)[6:-4], Image.open(f)) for f in so
 _cbg = Image.open('assets/class/class_bg.png').convert('RGBA')
 module('ClassBg', [('bg', _cbg.resize((1024, round(_cbg.height * 1024 / _cbg.width)), Image.LANCZOS))])
 # ガチャの背景（tools/xmas_items.py が作る。横1024）
-module('GachaBg', [('bg', Image.open('assets/class/gacha_xmas_bg.png').convert('RGBA')), ('shinryu', Image.open('assets/class/gacha_shinryu_bg.png').convert('RGBA')), ('shop', Image.open('assets/class/shop_bg.png').convert('RGBA')), ('girl', Image.open('assets/class/shop_girl.png').convert('RGBA')), ('hana', Image.open('assets/class/hana_big.png').convert('RGBA'))])  # shop・girl：ショップの背景と店員（tools/shop_art_cut.py）
+module('GachaBg', [('bg', Image.open('assets/class/gacha_xmas_bg.png').convert('RGBA')), ('shinryu', Image.open('assets/class/gacha_shinryu_bg.png').convert('RGBA')), ('shop', Image.open('assets/class/shop_bg.png').convert('RGBA')), ('girl', Image.open('assets/class/shop_girl.png').convert('RGBA')), ('hana', Image.open('assets/class/hana_big.png').convert('RGBA')), ('ev_rain', Image.open('assets/class/ev_rain.png').convert('RGBA'))])  # shop・girl：ショップの背景と店員（tools/shop_art_cut.py）
 # ロード画面（ReplicatedFirst から rbxassetid で直接出す）：ロゴ・7クラスの立ち絵（高さ300）と背景
 _logo = Image.open('assets/class/logo.png').convert('RGBA')
 _arts = []

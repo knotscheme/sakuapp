@@ -3573,7 +3573,7 @@ end
 -- ルーム（待合室）
 -- ルームのカードの上にふきだし（スタンプ・チャット）。ルームの窓が開いていないときは false
 P.roomCards = {}
-function P.roomBubble(uid: number, text: string, stamp: boolean?): boolean
+function P.roomBubble(uid: number, text: string, stamp: boolean?, si: number?): boolean
 	local c = P.roomCards[uid]
 	if not c or not c.Parent then
 		return false
@@ -3581,6 +3581,25 @@ function P.roomBubble(uid: number, text: string, stamp: boolean?): boolean
 	local old = c:FindFirstChild("Bubble")
 	if old then
 		old:Destroy()
+	end
+	local sk = if si then "Stamp/stamp_" .. si else nil
+	if sk and Sprite.content(sk) then
+		local im = Sprite.new(sk)
+		im.Name = "Bubble"
+		im.ScaleType = Enum.ScaleType.Fit
+		im.ResampleMode = Enum.ResamplerMode.Default
+		im.AnchorPoint = Vector2.new(0.5, 0)
+		im.Position = UDim2.new(0.5, 0, 0, 2)
+		im.Size = UDim2.fromOffset(78, 78)
+		im.ZIndex = 10
+		im.Parent = c
+		UI.pop(im)
+		task.delay(3.5, function()
+			if im.Parent then
+				im:Destroy()
+			end
+		end)
+		return true
 	end
 	local b = UI.text({ Name = "Bubble", Text = text, TextSize = if stamp then 13 else 11, TextWrapped = true, TextColor3 = Color3.fromRGB(40, 30, 60), BackgroundTransparency = 0, BackgroundColor3 = if stamp then Color3.fromRGB(255, 244, 200) else Color3.new(1, 1, 1), AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, -8, 0, 0), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 4), ZIndex = 10, Parent = c })
 	UI.noStroke(b)
@@ -4982,6 +5001,83 @@ function P.offer(key: string)
 end
 
 -- 公式コミュニティの参加特典（ショップの下のボタン・最初のバトルのあとに1回）
+-- イベントの告知（shared/Config/News.luau）。左に絵、右に見出し・日時・あと何時間・説明
+function P.news(ev, nowT: number)
+	open("news", "イベントのお知らせ", 720, 340, function(body)
+		local bg = Sprite.new("GachaBg/shop")
+		bg.Size = UDim2.fromScale(1, 1)
+		bg.ScaleType = Enum.ScaleType.Crop
+		bg.ImageColor3 = Color3.new(0.45, 0.45, 0.5)
+		bg.Parent = body
+		local LW = 380
+		local pic = Sprite.new(ev.img)
+		pic.ScaleType = Enum.ScaleType.Crop
+		pic.ResampleMode = Enum.ResamplerMode.Default
+		pic.Size = UDim2.new(0, LW, 1, -8)
+		pic.Position = UDim2.fromOffset(0, 4)
+		pic.ZIndex = 2
+		pic.Parent = body
+		UI.corner(pic, 10)
+		UI.stroke(pic, UI.C.gold, 2, 0)
+		-- 絵がゆっくり大きくなる（にぎやかに）
+		local sc = Instance.new("UIScale")
+		sc.Parent = pic
+		task.spawn(function()
+			while pic.Parent do
+				UI.tween(sc, 2.5, { Scale = 1.02 })
+				task.wait(2.5)
+				if not pic.Parent then
+					break
+				end
+				UI.tween(sc, 2.5, { Scale = 1 })
+				task.wait(2.5)
+			end
+		end)
+		local right = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -LW - 14, 1, 0), Position = UDim2.fromOffset(LW + 14, 0), ZIndex = 2, Parent = body })
+		local rib = Sprite.new("Icon/rib_title")
+		rib.Size = UDim2.fromOffset(300, 56)
+		rib.AnchorPoint = Vector2.new(0.5, 0)
+		rib.Position = UDim2.new(0.5, 0, 0, -4)
+		rib.ZIndex = 3
+		rib.Parent = right
+		local rt = UI.text({ Text = "イベント開催！", TextSize = 21, Size = UDim2.new(0.66, 0, 0, 32), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 3), ZIndex = 4, Parent = rib })
+		UI.stroke(rt, Color3.fromRGB(70, 8, 8), 2.5, 0)
+		UI.pop(rib)
+		UI.text({ Text = ev.title, TextSize = 16, TextWrapped = true, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, 52), ZIndex = 3, Parent = right })
+		local tag = UI.text({ Text = ev.when, TextSize = 13, TextColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(200, 40, 50), Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromOffset(0, 94), ZIndex = 3, Parent = right })
+		UI.noStroke(tag)
+		UI.corner(tag, 12)
+		local cd = UI.text({ Text = "", TextSize = 15, TextColor3 = Color3.fromRGB(122, 224, 106), Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 122), ZIndex = 3, Parent = right })
+		local t0 = os.clock()
+		local function upd()
+			local t = nowT + (os.clock() - t0)
+			if t >= ev.t1 then
+				cd.Text = "このイベントは終わりました"
+			elseif t >= ev.t0 then
+				cd.Text = "ただいま開催中！ 街に集まろう！"
+			else
+				local r = math.floor(ev.t0 - t)
+				local d, h, m = math.floor(r / 86400), math.floor(r % 86400 / 3600), math.floor(r % 3600 / 60)
+				cd.Text = "開始まで あと " .. (if d > 0 then d .. "日" else "") .. h .. "時間" .. m .. "分" .. (if d == 0 then (r % 60) .. "秒" else "")
+			end
+		end
+		upd()
+		task.spawn(function()
+			while cd.Parent do
+				task.wait(1)
+				upd()
+			end
+		end)
+		UI.text({ Text = ev.text, TextSize = 12, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = UI.C.text, Size = UDim2.new(1, 0, 0, 88), Position = UDim2.fromOffset(0, 146), ZIndex = 3, Parent = right })
+		local okb = UI.btn(right, { text = "わかった！", kind = "gold", ts = 17, size = UDim2.new(1, 0, 0, 44), anchor = Vector2.new(0, 1), pos = UDim2.new(0, 0, 1, -4) }, function()
+			ctx.close()
+		end)
+		if okb then
+			okb.ZIndex = 3
+		end
+	end)
+end
+
 function P.grpOffer()
 	local G = Shop.GROUP
 	local d = ctx.prof()

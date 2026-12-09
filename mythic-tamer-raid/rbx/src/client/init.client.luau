@@ -3025,6 +3025,25 @@ R.Profile.OnClientEvent:Connect(function(d, serverTime, cs)
 			if not pd or scene ~= "town" or modal or Panels.current then
 				return
 			end
+			-- イベントの告知（終わるまで、入るたびに1度）。閉じたら次のおすすめへ
+			if not RV.newsShown then
+				RV.newsShown = true
+				for _, ev in require(Shared.Config.News) do
+					if now() < ev.t1 then
+						Panels.news(ev, now())
+						task.wait(0.5)
+						while Panels.current ~= nil do
+							task.wait(0.5)
+						end
+						task.wait(1)
+						break
+					end
+				end
+				pd = profile
+				if not pd or scene ~= "town" or modal or Panels.current then
+					return
+				end
+			end
 			-- 公式コミュニティの特典をまだ受け取っていなければ、入ったときはそれを先に（無料なので、パックのおすすめより先）
 			if not pd.grp and SC.GROUP and not RV.grpShown then
 				RV.grpShown = true
@@ -3700,14 +3719,37 @@ end
 -- ふきだし：スタンプ（チームの人だけ）と、Robloxのチャット（キャラの頭の上・ルームのカードの上）
 do
 	local Stamps = require(Shared.Config.Stamps)
-	local function bubble(uid: number, text: string, stamp: boolean?)
-		Panels.roomBubble(uid, text, stamp)
+	local function bubble(uid: number, text: string, stamp: boolean?, si: number?)
+		Panels.roomBubble(uid, text, stamp, si)
 		local a = actors["p" .. tostring(uid)]
 		if not a or not a.root.Parent then
 			return
 		end
 		if a.bub then
 			a.bub:Destroy()
+		end
+		-- スタンプの絵（tools/stamp_cut.py）：頭の上にポンと出る
+		local sk = if si then "Stamp/stamp_" .. si else nil
+		if sk and Sprite.content(sk) then
+			local im = Sprite.new(sk)
+			im.ScaleType = Enum.ScaleType.Fit
+			im.ResampleMode = Enum.ResamplerMode.Default
+			im.AnchorPoint = Vector2.new(0.5, 1)
+			im.Size = UDim2.fromOffset(84, 84)
+			im.Position = UDim2.fromOffset(0, -96)
+			im.ZIndex = 20
+			im.Parent = a.root
+			UI.pop(im)
+			a.bub = im
+			task.delay(3.5, function()
+				if im.Parent then
+					UI.tween(im, 0.3, { ImageTransparency = 1 })
+					task.delay(0.32, function()
+						im:Destroy()
+					end)
+				end
+			end)
+			return
 		end
 		local b = UI.text({ Text = text, TextSize = if stamp then 14 else 12, TextWrapped = true, TextColor3 = Color3.fromRGB(40, 30, 60), BackgroundTransparency = 0, BackgroundColor3 = if stamp then Color3.fromRGB(255, 244, 200) else Color3.new(1, 1, 1), AutomaticSize = Enum.AutomaticSize.XY, Size = UDim2.fromOffset(0, 0), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(0, -100), ZIndex = 20, Parent = a.root })
 		UI.noStroke(b)
@@ -3731,7 +3773,7 @@ do
 	R.Talk.OnClientEvent:Connect(function(uid, i)
 		local t = Stamps[i]
 		if typeof(uid) == "number" and t then
-			bubble(uid, t, true)
+			bubble(uid, t, true, i)
 		end
 	end)
 	-- Robloxのチャット（フィルターずみの文）
@@ -3750,13 +3792,15 @@ do
 	UI.stroke(box, UI.C.gold, 2, 0)
 	UI.pad(box, 8, 8)
 	local gl = Instance.new("UIGridLayout")
-	gl.CellSize = UDim2.new(0.5, -4, 0, 34)
+	gl.CellSize = UDim2.fromOffset(66, 66)
 	gl.CellPadding = UDim2.fromOffset(6, 6)
 	gl.SortOrder = Enum.SortOrder.LayoutOrder
 	gl.Parent = box
 	local lastT = 0
 	for i, t in Stamps do
-		local b = UI.button({ Text = t, TextSize = 12, BackgroundColor3 = Color3.fromRGB(255, 244, 200), TextColor3 = Color3.fromRGB(60, 40, 20), LayoutOrder = i, Parent = box }, function()
+		local sk = "Stamp/stamp_" .. i
+		local hasArt = Sprite.content(sk) ~= nil
+		local b = UI.button({ Text = if hasArt then "" else t, TextSize = 10, TextWrapped = true, BackgroundColor3 = Color3.fromRGB(40, 30, 70), BackgroundTransparency = 0.3, TextColor3 = Color3.fromRGB(255, 244, 200), LayoutOrder = i, Parent = box }, function()
 			box.Visible = false
 			if os.clock() - lastT < 1.2 then
 				return
@@ -3765,6 +3809,15 @@ do
 			R.Talk:FireServer(i)
 		end)
 		UI.corner(b, 8)
+		if hasArt then
+			local im = Sprite.new(sk)
+			im.ScaleType = Enum.ScaleType.Fit
+			im.ResampleMode = Enum.ResamplerMode.Default
+			im.AnchorPoint = Vector2.new(0.5, 0.5)
+			im.Position = UDim2.fromScale(0.5, 0.5)
+			im.Size = UDim2.new(1, -4, 1, -4)
+			im.Parent = b
+		end
 	end
 	RV.stampOpen = function()
 		box.Visible = not box.Visible
