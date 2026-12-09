@@ -3826,11 +3826,11 @@ do
 			end)
 			return
 		end
-		local b = UI.text({ Text = text, TextSize = if stamp then 14 else 12, TextWrapped = true, TextColor3 = Color3.fromRGB(40, 30, 60), BackgroundTransparency = 0, BackgroundColor3 = if stamp then Color3.fromRGB(255, 244, 200) else Color3.new(1, 1, 1), AutomaticSize = Enum.AutomaticSize.XY, Size = UDim2.fromOffset(0, 0), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(0, -100), ZIndex = 20, Parent = a.root })
+		local b = UI.text({ Text = text, TextSize = if stamp then 14 else 12, TextWrapped = true, TextColor3 = Color3.fromRGB(40, 30, 60), BackgroundTransparency = 0, BackgroundColor3 = if stamp then Color3.fromRGB(255, 244, 200) else Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(0, -100), ZIndex = 20, Parent = a.root })
 		UI.noStroke(b)
-		local mx = Instance.new("UISizeConstraint")
-		mx.MaxSize = Vector2.new(180, 200)
-		mx.Parent = b
+		-- 幅0から自動で広げると、折り返しで1文字ずつの幅に決まってしまう（1文字しか見えない）。文の大きさを測って決める
+		local ts = game:GetService("TextService"):GetTextSize(text, b.TextSize, b.Font, Vector2.new(166, 1000))
+		b.Size = UDim2.fromOffset(math.ceil(ts.X) + 16, math.min(math.ceil(ts.Y) + 10, 200))
 		UI.corner(b, 8)
 		UI.stroke(b, if stamp then UI.C.gold else Color3.fromRGB(150, 140, 190), 2, 0)
 		UI.pad(b, 7, 4)

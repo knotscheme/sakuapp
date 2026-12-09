@@ -8,11 +8,11 @@ px = root / 'assets' / 'pixel'
 uri = lambda p: 'data:image/png;base64,' + base64.b64encode(p.read_bytes()).decode()
 data = {
     'base': uri(px / 'base_full.png'),
-    'hair': [uri(px / f'hair_{i:02d}.png') for i in range(1, 11)],
-    'face': [uri(px / f'face_{i:02d}.png') for i in range(1, 11)],
+    'hair': [uri(px / f'hair_{i:02d}.png') for i in range(1, 11)] + [uri(px / 'final' / f'hair_{i:02d}.png') for i in range(11, 21)],  # 11〜20 は作り直し済みの画像が元（調整値は0から）
+    'face': [uri(px / f'face_{i:02d}.png') for i in range(1, 11)] + [uri(px / 'final' / f'face_{i:02d}.png') for i in range(11, 21)],
 }
 adj = json.loads((root / 'assets' / 'adjust.json').read_text(encoding='utf-8'))
-init_st = {t: [{'x': o['x'], 'y': o['y'], 's': o['s']} for o in adj[t]] for t in ('hair', 'face')}
+init_st = {t: [{'x': o['x'], 'y': o['y'], 's': o['s']} for o in adj[t]] + [{'x': 0, 'y': 0, 's': 1}] * (20 - len(adj[t])) for t in ('hair', 'face')}
 init_ed = {}
 for k, rel in (adj.get('edits') or {}).items():  # 例 hair_01 → hair0
     t, n = k.split('_')
