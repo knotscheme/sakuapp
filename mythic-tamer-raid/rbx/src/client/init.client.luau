@@ -3795,7 +3795,11 @@ end
 do
 	local Stamps = require(Shared.Config.Stamps)
 	local function bubble(uid: number, text: string, stamp: boolean?, si: number?)
-		Panels.roomBubble(uid, text, stamp, si)
+		local inRoom = Panels.roomBubble(uid, text, stamp, si)
+		-- ルームの窓で押したスタンプは、ルームのカードの上だけに出す（街のキャラの頭の上には出さない）
+		if stamp and inRoom then
+			return
+		end
 		local a = actors["p" .. tostring(uid)]
 		if not a or not a.root.Parent then
 			return
