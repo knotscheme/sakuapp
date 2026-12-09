@@ -137,6 +137,37 @@ for (name, kind), d in zip(items, info):
     if kind == 'body':  # 服の下に下着は見えないので、服のクリーム色（巫女の白など）は消さない
         body = skin_of(rgb)
     dark = (lum < 170) & (sat < 40)
+    if kind == 'body' and os.environ.get('FULL'):
+        # FULL=1：絵の体を首から下まるごと使う（素体の腕・脚は描かない。絵の腕の太さ・位置が素体とちがう服用）
+        # 服＝<名前>.png、肌＝<名前>_skin.png（ゲームで肌の色に染める）。足もとの数行は靴なので肌にしない
+        al = a.copy()
+        al[:HEAD_BOTTOM - 2] = False
+        ll, ln = ndimage.label(al, structure=np.ones((3, 3), int))
+        if ln:
+            szs = ndimage.sum(al, ll, range(1, ln + 1))
+            al = np.isin(ll, [i + 1 for i, s_ in enumerate(szs) if s_ >= 8])
+        sk = al & skin_of(rgb) & ~dark
+        # 手のハイライトなど、肌に接している明るい暖色も肌に（2回ひろげる）
+        r_, g_, b_ = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+        warm = al & ~dark & (r_ > 170) & (g_ < .93 * r_) & (g_ > .62 * r_) & (g_ >= b_ - 6) & (r_ - b_ > 28) & (r_ - b_ < 110)
+        for _ in range(2):
+            sk |= warm & ndimage.binary_dilation(sk, structure=np.ones((3, 3), bool))
+        sk[BASE_FOOT - 5:] = False
+        # 肌に近い色の服（ジャンパースカートなど）：SKINCUT="名前:y0,y1,x0,x1/..." の四角は肌にしない
+        for cut in os.environ.get('SKINCUT', '').split('/'):
+            if cut.startswith(name + ':'):
+                y0_, y1_, x0_, x1_ = map(int, cut.split(':')[1].split(','))
+                sk[y0_:y1_, x0_:x1_] = False
+        # 着ぐるみ：肌は首だけ（おなか・ボタンなどの肌色は服）
+        if os.environ.get('NOSKINBELOW'):
+            sk[int(os.environ['NOSKINBELOW']):] = False
+        cv2 = canvas.copy()
+        cv2[~sk] = 0
+        Image.fromarray(cv2).save(f'{out}/{name}_skin.png')
+        canvas[~(al & ~sk)] = 0
+        Image.fromarray(canvas).save(f'{out}/{name}.png')
+        print(name, 'full', int((al & ~sk).sum()), 'cloth', int(sk.sum()), 'skin')
+        continue
     skin = skin_of(rgb) | under_of(rgb) if kind != 'body' else skin_of(rgb)
     # 小物・服の「色のある」画素（暗くなく、肌でも下着でもない）
     col = a & ~body & ~dark
