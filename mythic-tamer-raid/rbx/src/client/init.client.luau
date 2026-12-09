@@ -3403,7 +3403,8 @@ do
 	local drops: { [number]: { img: ImageLabel, x: number, y: number, t0: number } } = {}
 	local endT, kinds, got, song = 0, nil, 0, "party1" -- song：パーティーの曲（Audio.bgm の場面名。管理者がえらぶ／ID を入れたときは「id:番号」）
 	local buffEnd: { [string]: number } = {}
-	local bar = UI.frame({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 52), Size = UDim2.fromOffset(0, 32), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Color3.fromRGB(20, 14, 40), BackgroundTransparency = 0.15, Visible = false, ZIndex = 8, Parent = root })
+	-- 画面のいちばん上のまん中（Roblox のボタンとベルのあいだ）：まん中にいる自分の名前やふきだしにかぶらないように
+	local bar = UI.frame({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 2), Size = UDim2.fromOffset(0, 28), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Color3.fromRGB(20, 14, 40), BackgroundTransparency = 0.15, Visible = false, ZIndex = 8, Parent = root })
 	UI.corner(bar, 10)
 	UI.stroke(bar, UI.C.gold, 2, 0.2)
 	UI.pad(bar, 14, 0)
