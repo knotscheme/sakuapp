@@ -334,7 +334,8 @@ function Sprite.avatarLayers(key: string): { string }
 		table.insert(L, "Av/cape_" .. cape)
 	end
 	-- 後ろ髪（あごより下の髪）は体の後ろ。着ぐるみのときはフードの中なので描かない
-	if not KIGU[outfit] then
+	-- 後ろ髪のない髪型（絵がない）は入れない：ないと服屋のカードでアトラスの別の所が切り出されて緑の四角になる
+	if not KIGU[outfit] and rectOf("Av/hairb_" .. hair .. "_" .. hc) then
 		table.insert(L, "Av/hairb_" .. hair .. "_" .. hc)
 	end
 	table.insert(L, "Av/body_" .. skin .. "_" .. outfit .. (if TINTED[outfit] then "_" .. ot else ""))
