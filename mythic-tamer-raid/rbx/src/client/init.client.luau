@@ -892,7 +892,10 @@ local function setTag(a)
 			UI.pad(w, 3, 0)
 		end
 	end
-	UI.text({ Text = o.name or "", TextSize = 10, Size = UDim2.new(1, 0, 0, 13), LayoutOrder = 2, ZIndex = 5, Parent = box })
+	local nm = UI.text({ Text = o.name or "", TextSize = 10, Size = UDim2.new(1, 0, 0, 13), LayoutOrder = 2, ZIndex = 5, Parent = box })
+	if type(o.adm) == "string" and string.match(o.adm, "^#%x%x%x%x%x%x$") then
+		nm.TextColor3 = hex(o.adm) -- 管理者ごとの名前の色
+	end
 	a.name = box
 end
 
@@ -3438,7 +3441,7 @@ do
 			chatLine(m, sf)
 		end
 	end
-	local cfg = { drops = { coin = true }, buffs = {}, max = 100, min = 5 }
+	local cfg = { drops = { coin = true }, buffs = {}, max = 100, min = 5, cv = nil, gv = nil, col = { "#ffd84a", "#ff6a6a", "#ff9a3d", "#7ae06a", "#6ad0ff", "#d08aff", "#ff9ad8", "#ffffff" } } -- col：管理者の色（サーバーと同じ）
 	local amOwner = false
 	local adminL = nil -- 持ち主だけ：管理者の一覧（サーバーから）
 	local adminOpen = false
@@ -3492,8 +3495,16 @@ do
 		box(math.floor(W / 2), 150, math.floor(W / 2), cfg.min, "5", function(t)
 			cfg.min = tonumber(t) or cfg.min
 		end)
+		label("コイン1個の量（空欄＝300〜1500のランダム）", 200)
+		box(0, 218, math.floor(W / 2) - 8, cfg.cv, "ランダム", function(t)
+			cfg.cv = tonumber(t)
+		end)
+		UI.text({ Text = "ダイヤ1個の量（空欄＝1か5）", TextSize = 12, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(0.5, 0, 0, 16), Position = UDim2.new(0.5, 0, 0, 200), Parent = sf })
+		box(math.floor(W / 2), 218, math.floor(W / 2), cfg.gv, "ランダム", function(t)
+			cfg.gv = tonumber(t)
+		end)
 		local hw = math.floor((W - 8) / 2)
-		UI.btn(sf, { text = "全サーバーで開始", kind = "green", ts = 15, size = UDim2.fromOffset(hw, 46), pos = UDim2.fromOffset(0, 200) }, function()
+		UI.btn(sf, { text = "全サーバーで開始", kind = "green", ts = 15, size = UDim2.fromOffset(hw, 46), pos = UDim2.fromOffset(0, 266) }, function()
 			local dl, bl = {}, {}
 			for k in cfg.drops do
 				table.insert(dl, k)
@@ -3506,17 +3517,17 @@ do
 				return
 			end
 			local mn = math.clamp(math.floor(tonumber(cfg.min) or 5), 1, 60)
-			R.Admin:FireServer("ev", { drops = dl, buffs = bl, max = math.clamp(math.floor(tonumber(cfg.max) or 100), 1, 200), min = mn })
+			R.Admin:FireServer("ev", { drops = dl, buffs = bl, max = math.clamp(math.floor(tonumber(cfg.max) or 100), 1, 200), min = mn, cv = tonumber(cfg.cv), gv = tonumber(cfg.gv) })
 			closeModal()
 			toast("イベントを始めます（" .. mn .. "分）")
 		end)
-		UI.btn(sf, { text = "落とし物をやめる", kind = "red", ts = 13, size = UDim2.fromOffset(hw, 46), pos = UDim2.fromOffset(hw + 8, 200) }, function()
+		UI.btn(sf, { text = "落とし物をやめる", kind = "red", ts = 13, size = UDim2.fromOffset(hw, 46), pos = UDim2.fromOffset(hw + 8, 266) }, function()
 			R.Admin:FireServer("stop")
 			closeModal()
 		end)
-		label("拡声器（全員の画面に大きく出す・120字まで）", 256)
-		local sb = box(0, 274, W - 104, "", "みんなに伝えること")
-		UI.btn(sf, { text = "拡声器", kind = "gold", ts = 13, size = UDim2.fromOffset(96, 40), pos = UDim2.fromOffset(W - 96, 274) }, function()
+		label("拡声器（全員の画面に大きく出す・120字まで）", 322)
+		local sb = box(0, 340, W - 104, "", "みんなに伝えること")
+		UI.btn(sf, { text = "拡声器", kind = "gold", ts = 13, size = UDim2.fromOffset(96, 40), pos = UDim2.fromOffset(W - 96, 340) }, function()
 			if sb.Text == "" then
 				return
 			end
@@ -3524,10 +3535,10 @@ do
 			closeModal()
 			toast("拡声器で送りました")
 		end)
-		UI.btn(sf, { text = "全ワールドの声を見る（" .. #chatLog .. "）", kind = "sub", ts = 13, size = UDim2.fromOffset(W, 42), pos = UDim2.fromOffset(0, 324) }, function()
+		UI.btn(sf, { text = "全ワールドの声を見る（" .. #chatLog .. "）", kind = "sub", ts = 13, size = UDim2.fromOffset(W, 42), pos = UDim2.fromOffset(0, 390) }, function()
 			openChat()
 		end)
-		local y = 376
+		local y = 442
 		-- 持ち主だけ：管理者（フレンドなど）を追加・削除
 		if amOwner then
 			label("管理者を追加（持ち主だけ）：ユーザー名かユーザーID", y)
@@ -3542,11 +3553,23 @@ do
 				R.Admin:FireServer("listAdmins")
 			end
 			for _, it in adminL or {} do
-				UI.text({ Text = it.n .. "（" .. it.id .. "）", TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -110, 0, 34), Position = UDim2.fromOffset(0, y), Parent = sf })
+				local ic = it.c or cfg.col[1]
+				local nt = UI.text({ Text = it.n .. "（" .. it.id .. "）", TextSize = 13, TextColor3 = hex(ic), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -110, 0, 34), Position = UDim2.fromOffset(0, y), Parent = sf })
+				nt.TextTruncate = Enum.TextTruncate.AtEnd
 				UI.btn(sf, { text = "外す", kind = "red", ts = 12, size = UDim2.fromOffset(96, 34), pos = UDim2.fromOffset(W - 96, y) }, function()
 					R.Admin:FireServer("delAdmin", it.id)
 				end)
-				y += 40
+				-- 名前と拡声器の色（タップで変える）
+				for ci, c in cfg.col do
+					local sw = UI.button({ Text = "", BackgroundColor3 = hex(c), Size = UDim2.fromOffset(26, 22), Position = UDim2.fromOffset((ci - 1) * 32, y + 38), Parent = sf }, function()
+						R.Admin:FireServer("admColor", { id = it.id, c = c })
+					end)
+					UI.corner(sw, 6)
+					if c == ic then
+						UI.stroke(sw, Color3.new(1, 1, 1), 3, 0)
+					end
+				end
+				y += 70
 			end
 			if adminL and #adminL == 0 then
 				UI.text({ Text = "（まだいません）", TextSize = 12, TextColor3 = UI.C.mute, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, y), Parent = sf })
@@ -3561,49 +3584,81 @@ do
 			end
 		end)
 	end
-	R.Admin.OnClientEvent:Connect(function(cmd, a, who, uid)
-		if cmd == "say" then
-			-- 拡声器：画面の上にしばらく大きく出す
-			if type(a) == "string" then
-				-- 目立つ音：「ピンポーン」を2回（高い音→低い音）
-				for i, nm in { "pin", "pon", "pin", "pon" } do
-					task.delay((i - 1) * 0.32, function()
-						Audio.sfx(nm, 0)
-					end)
-				end
-				-- ふきだし：左にアイコン、右に「〇〇より」と文（左そろえ）。横はばは 440 まで
-				local f = UI.frame({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 96), Size = UDim2.fromOffset(440, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Color3.fromRGB(26, 14, 46), BackgroundTransparency = 0.08, ZIndex = 40, Parent = hud })
-				UI.corner(f, 12)
-				UI.stroke(f, UI.C.gold, 2, 0)
-				UI.pad(f, 10, 8)
-				local hasIc = typeof(uid) == "number"
-				local tx = if hasIc then 50 else 0
-				if hasIc then
-					local hs = Instance.new("ImageLabel")
-					hs.BackgroundColor3 = Color3.fromRGB(30, 36, 64)
-					hs.Size = UDim2.fromOffset(40, 40)
-					hs.Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(uid) .. "&w=48&h=48"
-					hs.ZIndex = 42
-					hs.Parent = f
-					UI.corner(hs, 20)
-					UI.stroke(hs, UI.C.gold, 2, 0)
-				end
-				UI.text({ Text = (if type(who) == "string" then who else "管理者") .. "より", TextSize = 12, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -tx, 0, 16), Position = UDim2.fromOffset(tx, 0), ZIndex = 42, Parent = f })
-				UI.text({ Text = a, TextSize = 17, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -tx, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.fromOffset(tx, 18), ZIndex = 41, Parent = f })
-				UI.pop(f)
-				task.delay(7, function()
-					UI.tween(f, 0.4, { BackgroundTransparency = 1 })
-					for _, c in f:GetDescendants() do
-						if c:IsA("TextLabel") then
-							UI.tween(c, 0.4, { TextTransparency = 1 })
-						elseif c:IsA("UIStroke") then
-							UI.tween(c, 0.4, { Transparency = 1 })
-						end
-					end
-					task.delay(0.45, function()
-						f:Destroy()
-					end)
+	-- 拡声器：画面の上にしばらく大きく出す。いくつも来たら順番に（重ならないように）。Robloxのチャットにも出す
+	local SAY = { q = {}, busy = false } -- ローカルの数の上限があるので1つの表に
+	SAY.next = function()
+		local q = table.remove(SAY.q, 1)
+		if not q then
+			SAY.busy = false
+			return
+		end
+		SAY.busy = true
+		SAY.show(q[1], q[2], q[3], q[4])
+	end
+	SAY.show = function(a, who, uid, col)
+		local mc = if type(col) == "string" and string.match(col, "^#%x%x%x%x%x%x$") then hex(col) else UI.C.gold
+		local done = SAY.next
+		-- 拡声器：画面の上にしばらく大きく出す
+		if type(a) == "string" then
+			-- 目立つ音：「ピンポーン」を2回（高い音→低い音）
+			for i, nm in { "pin", "pon", "pin", "pon" } do
+				task.delay((i - 1) * 0.32, function()
+					Audio.sfx(nm, 0)
 				end)
+			end
+			-- ふきだし：左にアイコン、右に「〇〇より」と文（左そろえ）。横はばは 440 まで
+			local f = UI.frame({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 96), Size = UDim2.fromOffset(440, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Color3.fromRGB(26, 14, 46), BackgroundTransparency = 0.08, ZIndex = 40, Parent = hud })
+			UI.corner(f, 12)
+			UI.stroke(f, mc, 2, 0)
+			UI.pad(f, 10, 8)
+			local hasIc = typeof(uid) == "number"
+			local tx = if hasIc then 50 else 0
+			if hasIc then
+				local hs = Instance.new("ImageLabel")
+				hs.BackgroundColor3 = Color3.fromRGB(30, 36, 64)
+				hs.Size = UDim2.fromOffset(40, 40)
+				hs.Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(uid) .. "&w=48&h=48"
+				hs.ZIndex = 42
+				hs.Parent = f
+				UI.corner(hs, 20)
+				UI.stroke(hs, mc, 2, 0)
+			end
+			UI.text({ Text = (if type(who) == "string" then who else "管理者") .. "より", TextSize = 12, TextColor3 = mc, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -tx, 0, 16), Position = UDim2.fromOffset(tx, 0), ZIndex = 42, Parent = f })
+			UI.text({ Text = a, TextSize = 17, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -tx, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.fromOffset(tx, 18), ZIndex = 41, Parent = f })
+			UI.pop(f)
+			task.delay(7, function()
+				UI.tween(f, 0.4, { BackgroundTransparency = 1 })
+				for _, c in f:GetDescendants() do
+					if c:IsA("TextLabel") then
+						UI.tween(c, 0.4, { TextTransparency = 1 })
+					elseif c:IsA("UIStroke") then
+						UI.tween(c, 0.4, { Transparency = 1 })
+					end
+				end
+				task.delay(0.45, function()
+					f:Destroy()
+					done()
+				end)
+			end)
+		end
+	end
+	SAY.chat = function(a, who)
+		pcall(function()
+			local TCS = game:GetService("TextChatService")
+			local ch = TCS:FindFirstChild("TextChannels") and TCS.TextChannels:FindFirstChild("RBXGeneral")
+			if ch then
+				(ch :: any):DisplaySystemMessage("【拡声器】" .. (if type(who) == "string" then who else "管理者") .. "：" .. a)
+			end
+		end)
+	end
+	R.Admin.OnClientEvent:Connect(function(cmd, a, who, uid, col)
+		if cmd == "say" then
+			if type(a) == "string" then
+				SAY.chat(a, who)
+				table.insert(SAY.q, { a, who, uid, col })
+				if not SAY.busy then
+					SAY.next()
+				end
 			end
 		elseif cmd == "chat" and type(a) == "table" then
 			table.insert(chatLog, 1, a)

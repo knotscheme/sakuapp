@@ -1303,7 +1303,7 @@ RunService.Heartbeat:Connect(function(dt)
 					pet, ps = m.id, m.shiny
 				end
 			end
-			table.insert(list, { u = plr.UserId, n = plr.DisplayName, x = math.floor(p.X), y = math.floor(p.Y), av = Battle.avKey(d.av, d.weapon), pet = pet, ps = ps, c = d.cls, bw = Battle.bestWave(d), ti = Story.title(d.title), vip = if type(d.pass) == "table" and d.pass.vip then true else nil, adm = if plr:GetAttribute("adm") then true else nil })
+			table.insert(list, { u = plr.UserId, n = plr.DisplayName, x = math.floor(p.X), y = math.floor(p.Y), av = Battle.avKey(d.av, d.weapon), pet = pet, ps = ps, c = d.cls, bw = Battle.bestWave(d), ti = Story.title(d.title), vip = if type(d.pass) == "table" and d.pass.vip then true else nil, adm = plr:GetAttribute("adm") or nil })
 		end
 	end
 	for plr, m in mode do
@@ -1338,9 +1338,24 @@ local function isOwner(plr: Player): boolean
 	end)
 	return ok and rk >= 255
 end
-local admins: { [string]: string } = {} -- [ユーザーID] = ユーザー名（DataStore MTR_Admin の "admins"）
+local admins: { [string]: any } = {} -- [ユーザーID] = ユーザー名、または { n = ユーザー名, c = 表示の色 }（DataStore MTR_Admin の "admins"）
 local function isAdmin(plr: Player): boolean
 	return isOwner(plr) or admins[tostring(plr.UserId)] ~= nil
+end
+-- 管理者ごとの表示の色（名前・拡声器）。決まった色だけ
+local ADM_COL = { "#ffd84a", "#ff6a6a", "#ff9a3d", "#7ae06a", "#6ad0ff", "#d08aff", "#ff9ad8", "#ffffff" }
+local function admName(v): string
+	return if type(v) == "table" then tostring(v.n or "?") else tostring(v)
+end
+local function admColOf(plr: Player): string?
+	if not isAdmin(plr) then
+		return nil
+	end
+	local v = admins[tostring(plr.UserId)]
+	if type(v) == "table" and table.find(ADM_COL, v.c) then
+		return v.c
+	end
+	return ADM_COL[1]
 end
 local DROP_K = { coin = true, gem = true, egg = true }
 local BUFF_K = { exp = true, st = true, coin = true }
@@ -1360,7 +1375,7 @@ local function loadAdmins()
 	admins = if type(v) == "table" then v else {}
 	for _, q in Players:GetPlayers() do
 		local now = isAdmin(q)
-		q:SetAttribute("adm", now or nil) -- 名前の横の管理者の札
+		q:SetAttribute("adm", admColOf(q)) -- 名前の横の管理者の札（値は名前の色）
 		if now and not before[q] then
 			R.Admin:FireClient(q, "ok", isOwner(q))
 		elseif before[q] and not now then
@@ -1370,11 +1385,11 @@ local function loadAdmins()
 end
 -- 入ってきた人が管理者なら、名前の横に管理者の札（町の一覧の adm）
 Players.PlayerAdded:Connect(function(q)
-	q:SetAttribute("adm", isAdmin(q) or nil)
+	q:SetAttribute("adm", admColOf(q))
 end)
 for _, q in Players:GetPlayers() do
 	task.spawn(function()
-		q:SetAttribute("adm", isAdmin(q) or nil)
+		q:SetAttribute("adm", admColOf(q))
 	end)
 end
 task.spawn(function()
@@ -1385,8 +1400,8 @@ task.spawn(function()
 end)
 local function adminList()
 	local l = {}
-	for id, n in admins do
-		table.insert(l, { id = id, n = n })
+	for id, v in admins do
+		table.insert(l, { id = id, n = admName(v), c = if type(v) == "table" then v.c else nil })
 	end
 	table.sort(l, function(a, b)
 		return a.n < b.n
@@ -1458,6 +1473,9 @@ local function evStart(cfg)
 	end
 	local dur = math.clamp(math.floor((tonumber(cfg.min) or 5) * 60), 30, 3600)
 	local mx = math.clamp(math.floor(tonumber(cfg.max) or 100), 1, 200)
+	-- 1個あたりの量（決めていないときはランダム：コイン300〜1500・ダイヤ1か5）
+	local cv = tonumber(cfg.cv) and math.clamp(math.floor(cfg.cv), 1, 100000) or nil
+	local gv = tonumber(cfg.gv) and math.clamp(math.floor(cfg.gv), 1, 100) or nil
 	local buffs = {}
 	for _, k in (type(cfg.buffs) == "table" and cfg.buffs or {}) do
 		if BUFF_K[k] then
@@ -1467,9 +1485,9 @@ local function evStart(cfg)
 	end
 	if #kinds > 0 then
 		if rain then
-			rain.kinds, rain.max, rain.endT = kinds, mx, os.clock() + dur
+			rain.kinds, rain.max, rain.endT, rain.cv, rain.gv = kinds, mx, os.clock() + dur, cv, gv
 		else
-			rain = { kinds = kinds, max = mx, endT = os.clock() + dur, drops = {}, nextId = 0, acc = 0 }
+			rain = { kinds = kinds, max = mx, endT = os.clock() + dur, drops = {}, nextId = 0, acc = 0, cv = cv, gv = gv }
 		end
 	end
 	local o = { kinds = if #kinds > 0 then kinds else nil, left = dur, buffs = buffLeft() }
@@ -1488,9 +1506,9 @@ local function stopAll()
 	end
 end
 -- 拡声器：who＝見出し（持ち主は「管理者」、付与された人は名前）、id＝アイコンのユーザーID
-local function say(text: string, who: string?, id: number?)
+local function say(text: string, who: string?, id: number?, col: string?)
 	for _, q in Players:GetPlayers() do
-		R.Admin:FireClient(q, "say", text, who, id)
+		R.Admin:FireClient(q, "say", text, who, id, col)
 	end
 end
 local function toAdmins(m)
@@ -1521,7 +1539,7 @@ pcall(function()
 		elseif d.cmd == "admins" then
 			loadAdmins()
 		elseif d.cmd == "say" and type(d.text) == "string" then
-			say(d.text, d.who, tonumber(d.id))
+			say(d.text, d.who, tonumber(d.id), if type(d.c) == "string" then d.c else nil)
 		end
 	end)
 end)
@@ -1571,7 +1589,8 @@ R.Admin.OnServerEvent:Connect(function(plr, cmd, a)
 			adminStore:UpdateAsync("admins", function(old)
 				local o = if type(old) == "table" then old else {}
 				if cmd == "addAdmin" then
-					o[tostring(id)] = name
+					local was = o[tostring(id)]
+					o[tostring(id)] = { n = name, c = if type(was) == "table" then was.c else nil }
 				else
 					o[tostring(id)] = nil
 				end
@@ -1586,8 +1605,29 @@ R.Admin.OnServerEvent:Connect(function(plr, cmd, a)
 		publish(TOPIC, { cmd = "admins" }, function() end)
 		R.Admin:FireClient(plr, "admins", adminList())
 		R.Admin:FireClient(plr, "msg", if cmd == "addAdmin" then name .. " を管理者にしました" else "管理者から外しました")
+	elseif cmd == "admColor" and isOwner(plr) and type(a) == "table" and tonumber(a.id) and table.find(ADM_COL, a.c) then
+		-- 持ち主だけ：管理者の表示の色を変える
+		local key = tostring(tonumber(a.id))
+		local ok = pcall(function()
+			adminStore:UpdateAsync("admins", function(old)
+				local o = if type(old) == "table" then old else {}
+				local v = o[key]
+				if v == nil then
+					return nil
+				end
+				o[key] = { n = admName(v), c = a.c }
+				return o
+			end)
+		end)
+		if not ok then
+			R.Admin:FireClient(plr, "msg", "保存できませんでした。少し待ってもう一度")
+			return
+		end
+		loadAdmins()
+		publish(TOPIC, { cmd = "admins" }, function() end)
+		R.Admin:FireClient(plr, "admins", adminList())
 	elseif cmd == "ev" and type(a) == "table" then
-		local data = { cmd = "ev", drops = a.drops, buffs = a.buffs, max = a.max, min = a.min }
+		local data = { cmd = "ev", drops = a.drops, buffs = a.buffs, max = a.max, min = a.min, cv = a.cv, gv = a.gv }
 		-- バフは DataStore にも残す：あとから立ったサーバーも、時間いっぱいまで同じバフ
 		if type(a.buffs) == "table" and #a.buffs > 0 then
 			local dur = math.clamp(math.floor((tonumber(a.min) or 5) * 60), 30, 3600)
@@ -1627,8 +1667,9 @@ R.Admin.OnServerEvent:Connect(function(plr, cmd, a)
 		end)
 		if ok and type(text) == "string" then
 			local who = if isOwner(plr) then "管理者" else plr.DisplayName
-			publish(TOPIC, { cmd = "say", text = text, who = who, id = plr.UserId }, function()
-				say(text, who, plr.UserId)
+			local col = admColOf(plr)
+			publish(TOPIC, { cmd = "say", text = text, who = who, id = plr.UserId, c = col }, function()
+				say(text, who, plr.UserId, col)
 			end)
 		end
 	end
@@ -1718,7 +1759,7 @@ RunService.Heartbeat:Connect(function(dt)
 			local q = rainSpot()
 			if q then
 				local kk = pickKind(rain.kinds)
-				local v = if kk == "gem" then (if rng:NextNumber() < 0.1 then 5 else 1) elseif kk == "egg" then 1 else rng:NextInteger(3, 15) * 100
+				local v = if kk == "gem" then (rain.gv or (if rng:NextNumber() < 0.1 then 5 else 1)) elseif kk == "egg" then 1 else (rain.cv or rng:NextInteger(3, 15) * 100)
 				rain.nextId += 1
 				rain.drops[rain.nextId] = { math.floor(q.X), math.floor(q.Y), kk, v }
 				table.insert(add, { rain.nextId, math.floor(q.X), math.floor(q.Y), kk })
