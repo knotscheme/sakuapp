@@ -167,15 +167,28 @@ local function avLayers(parent: Instance, key: string, size: number, crop: (bool
 		-- 切り出しはアトラスの中の位置（パーツの左上）に足す
 		local rc = Sprite.rectOf(n)
 		local ox, oy = if rc then rc.x else 0, if rc then rc.y else 0
+		local rx, ry, rs = 0, 0, 128
 		if crop == "hat" then
 			-- 帽子は上に出るので、少し広く・上から切り出す
-			l.ImageRectOffset = Vector2.new(ox + 30, oy + 12)
-			l.ImageRectSize = Vector2.new(62, 62)
+			rx, ry, rs = 30, 12, 62
 		elseif crop then
-			l.ImageRectOffset = Vector2.new(ox + 33, oy + 26)
-			l.ImageRectSize = Vector2.new(56, 56)
+			rx, ry, rs = 33, 26, 56
 		end
-		l.Parent = f
+		if crop then
+			l.ImageRectOffset = Vector2.new(ox + rx, oy + ry)
+			l.ImageRectSize = Vector2.new(rs, rs)
+		end
+		-- 着ぐるみの髪：フードの顔の穴の四角で切りぬく（前髪だけ見える）
+		local kg = if string.match(n, "^Av/hair_") then Sprite.KIGU[string.split(key, ",")[6] or ""] else nil
+		if kg then
+			local w, h = kg[3] - kg[1], kg[4] - kg[2]
+			local clip = UI.frame({ BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 1 + i, Position = UDim2.fromScale((kg[1] - rx) / rs, (kg[2] - ry) / rs), Size = UDim2.fromScale(w / rs, h / rs), Parent = f })
+			l.Size = UDim2.fromScale(rs / w, rs / h)
+			l.Position = UDim2.fromScale(-(kg[1] - rx) / w, -(kg[2] - ry) / h)
+			l.Parent = clip
+		else
+			l.Parent = f
+		end
 	end
 	return f
 end
