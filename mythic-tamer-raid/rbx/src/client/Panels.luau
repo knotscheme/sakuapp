@@ -3636,9 +3636,10 @@ function P.roomBubble(uid: number, text: string, stamp: boolean?, si: number?): 
 		im.Name = "Bubble"
 		im.ScaleType = Enum.ScaleType.Fit
 		im.ResampleMode = Enum.ResamplerMode.Default
-		im.AnchorPoint = Vector2.new(0.5, 0)
-		im.Position = UDim2.new(0.5, 0, 0, 2)
-		im.Size = UDim2.fromOffset(78, 78)
+		-- キャラに重ならないよう、カードの下の方（名前・職業のあたり、準備の札の上）に出す
+		im.AnchorPoint = Vector2.new(0.5, 1)
+		im.Position = UDim2.new(0.5, 0, 1, -32)
+		im.Size = UDim2.fromOffset(72, 72)
 		im.ZIndex = 10
 		im.Parent = c
 		UI.pop(im)
@@ -3649,7 +3650,7 @@ function P.roomBubble(uid: number, text: string, stamp: boolean?, si: number?): 
 		end)
 		return true
 	end
-	local b = UI.text({ Name = "Bubble", Text = text, TextSize = if stamp then 13 else 11, TextWrapped = true, TextColor3 = Color3.fromRGB(40, 30, 60), BackgroundTransparency = 0, BackgroundColor3 = if stamp then Color3.fromRGB(255, 244, 200) else Color3.new(1, 1, 1), AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, -8, 0, 0), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 4), ZIndex = 10, Parent = c })
+	local b = UI.text({ Name = "Bubble", Text = text, TextSize = if stamp then 13 else 11, TextWrapped = true, TextColor3 = Color3.fromRGB(40, 30, 60), BackgroundTransparency = 0, BackgroundColor3 = if stamp then Color3.fromRGB(255, 244, 200) else Color3.new(1, 1, 1), AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, -8, 0, 0), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -34), ZIndex = 10, Parent = c })
 	UI.noStroke(b)
 	UI.corner(b, 8)
 	UI.stroke(b, if stamp then UI.C.gold else Color3.fromRGB(180, 170, 210), 2, 0)
@@ -3720,12 +3721,14 @@ function P.room()
 				all = all and (m.ready or m.res == true) -- リザルトに残っている人は待たない（出撃のときルームから外れる）
 				UI.grad(c, if mine then UI.C.cardOn else UI.C.card, UI.C.card2)
 				UI.stroke(c, if mine then UI.C.on else UI.C.edge, if mine then 2 else 1, if mine then 0 else 0.55)
-				local a = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 100), Position = UDim2.fromOffset(0, 4), Parent = c })
+				-- キャラ・名前・職業のかたまりは、カードの「準備」札より上の空きの真ん中に置く（上に寄りすぎないように）
+				local blk = UI.frame({ Name = "Blk", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 186), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 0, 0.5, -18), Parent = c })
+				local a = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 120), Position = UDim2.fromOffset(0, 0), Parent = blk })
 				if m.av then
-					avLayers(a, m.av, 100)
+					avLayers(a, m.av, 120)
 				end
 				-- キャラの下：Robloxのアバターの顔アイコン＋名前
-				local nr = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -8, 0, 20), Position = UDim2.fromOffset(4, 104), Parent = c })
+				local nr = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -8, 0, 20), Position = UDim2.fromOffset(4, 124), Parent = blk })
 				UI.hlist(nr, 3, true)
 				if m.u then
 					local hs = Instance.new("ImageLabel")
@@ -3743,11 +3746,11 @@ function P.room()
 				nc.Parent = nl
 				local C = G.CL[m.c or "BeastTamer"] or G.CL.BeastTamer
 				-- 6人並ぶと幅がせまいので、職業とホストは2段に分ける
-				local cr = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 126), Parent = c })
+				local cr = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 148), Parent = blk })
 				UI.hlist(cr, 4, true)
 				UI.chip(cr, C.n, hex(C.c), 1)
 				if m.host then
-					local hr = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 146), Parent = c })
+					local hr = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 168), Parent = blk })
 					UI.hlist(hr, 4, true)
 					UI.chip(hr, "ホスト", UI.C.eq, 1)
 				end
