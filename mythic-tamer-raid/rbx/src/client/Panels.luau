@@ -330,8 +330,8 @@ end
 --------------------------------------------------------------------------------
 -- アップグレード：1行に「絵・名前・今 → 次・目盛り・値段ボタン」
 local UPG = {
-	{ "atk", "モンスター強化", "sword", "連れているモンスター全員の攻撃力が上がる", function(l) return "攻撃 +" .. 3 * (l - 1) .. "%" end, function(l) return "+" .. 3 * l .. "%" end, function(l) return math.floor(200 * l ^ 1.5 + 0.5) end, 10, 1, 1 },
-	{ "idle", "放置効率", "swirl", "街にいない間にたまるコインが増える", function(l) return "上限 " .. 1 + l .. "時間・+" .. 10 * (l - 1) .. "%" end, function(l) return 2 + l .. "時間・+" .. 10 * l .. "%" end, function(l) return math.floor(300 * l ^ 1.6 + 0.5) end, 10, 1, 1 },
+	{ "atk", "モンスター強化", "sword", "連れているモンスター全員の攻撃力が上がる", function(l) return "攻撃 +" .. 3 * (l - 1) .. "%" end, function(l) return "+" .. 3 * l .. "%" end, function(l) return F.upCost("atk", l) end, F.UP_MAX, 1, 1 },
+	{ "idle", "放置効率", "swirl", "街にいない間にたまるコインが増える", function(l) return "上限 " .. F.idleH(l) .. "時間・+" .. math.floor((F.idleR(l) - 1) * 100 + 0.5) .. "%" end, function(l) return F.idleH(l + 1) .. "時間・+" .. math.floor((F.idleR(l + 1) - 1) * 100 + 0.5) .. "%" end, function(l) return F.upCost("idle", l) end, F.UP_MAX, 1, 1 },
 	{ "slot", "モンスター編成枠", "paw", "一緒に連れていけるモンスターの数", function(l) return l .. "枠" end, function(l) return l + 1 .. "枠" end, function(l) return if l == 3 then 1000 else 3000 end, 5, 3, 1 },
 	{ "box", "モンスターBOX", "bag", "持っておけるモンスターの数。ダイヤ100で50体ふやせる（最大1000体）", function(l) return l .. "体" end, function(l) return math.min(1000, l + 50) .. "体" end, function(_l) return 100 end, 1000, 30, 50 },
 	{ "egg", "たまごBOX", "eggs", "持っておけるたまごの数（孵化器の分もふくむ）。ダイヤ100で50個ふやせる（最大1000個）", function(l) return l .. "個" end, function(l) return math.min(1000, l + 50) .. "個" end, function(_l) return 100 end, 1000, 12, 50 },
@@ -1374,14 +1374,22 @@ local function heroStatus(body: Frame, d)
 	UI.corner(h, 10)
 	artAv(avKey(d.av, d.weapon), 200)(h)
 	UI.text({ Text = "テイマー Lv." .. d.lv, TextSize = 18, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 22), Position = UDim2.fromOffset(0, 8), Parent = h })
-	local hp = 300 + 40 * (d.lv - 1)
+	local pt = {}
+	for _, u in d.party do
+		for _, m in d.mons do
+			if m.uid == u then
+				table.insert(pt, m)
+			end
+		end
+	end
+	local hp, bhp = F.heroHp(d.lv, pt, d.cls)
 	detail(R, {
 		title = v.n .. "の心",
 		chips = { { "宿している心", hex(v.c) } },
 		desc = v.d,
 		kv = {
 			{ "レベル", "Lv." .. d.lv .. "（EXP " .. fmt(d.exp) .. " / " .. fmt(Balance.expNext(d.lv)) .. "）" },
-			{ "最大HP", fmt(hp) },
+			{ "最大HP", fmt(hp) .. "（レベル " .. fmt(bhp) .. "＋モンスター " .. fmt(hp - bhp) .. "）" },
 			{ "リーダーの攻撃力", if #d.party > 0 then fmt(townLead(d)) else "—", UI.C.on },
 			{ "魔導書", bk.n },
 			{ "魔導書の効果", bk.d },

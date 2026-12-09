@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Eggs = require(Shared.Config.Eggs)
 local Balance = require(Shared.Config.Balance)
+local F = require(Shared.Formulas)
 
 local PD = {}
 PD.profiles = {} :: { [Player]: any }
@@ -193,14 +194,14 @@ function PD.addEgg(d, rank: string, el: string): boolean
 	return true
 end
 
--- 放置の報酬：離れていた時間（上限 1+放置効率Lv 時間）× 1時間あたり 660 コイン × 放置効率
+-- 放置の報酬：離れていた時間（上限 F.idleH 時間）× 1時間あたり 660 コイン × 放置効率
 function PD.idleCoins(d): (number, number)
 	if not d.lastSeen or d.lastSeen == 0 then
 		return 0, 0
 	end
 	local vip = type(d.pass) == "table" and d.pass.vip == true -- VIP のパス：2倍・+12時間
-	local hours = math.min((os.time() - d.lastSeen) / 3600, 1 + d.up.idle + (if vip then 12 else 0))
-	local c = math.floor(660 * (1 + 0.1 * (d.up.idle - 1)) * (if vip then 2 else 1) * hours / 10 + 0.5) * 10
+	local hours = math.min((os.time() - d.lastSeen) / 3600, F.idleH(d.up.idle) + (if vip then 12 else 0))
+	local c = math.floor(660 * F.idleR(d.up.idle) * (if vip then 2 else 1) * hours / 10 + 0.5) * 10
 	return c, hours
 end
 

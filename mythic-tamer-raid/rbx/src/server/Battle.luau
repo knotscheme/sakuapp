@@ -163,7 +163,6 @@ function Battle.new(members, cfg)
 	local MO = { { 62, 8 }, { -62, 8 }, { 0, 36 }, { 80, 30 } }
 	for i, mem in members do
 		local prof = mem.prof
-		local hp = (300 + 40 * (prof.lv - 1)) * Battle.bm("st") -- 管理者イベントのステータス2倍
 		local party = {}
 		for _, uid in prof.party do
 			for _, m in prof.mons do
@@ -172,6 +171,8 @@ function Battle.new(members, cfg)
 				end
 			end
 		end
+		-- HP＝レベルのHP＋連れているモンスターの強さ。敵の攻撃は bhp（レベルのHP）を基準にする（最大HPの割合だと、HPを上げても倒れやすさが変わらない）
+		local hp, bhp = F.heroHp(prof.lv, party, prof.cls, Battle.bm("st")) -- 管理者イベントのステータス2倍
 		local al = {
 			plr = mem.plr,
 			prof = prof,
@@ -180,6 +181,7 @@ function Battle.new(members, cfg)
 			y = PP[i][2] * ppk + (if cfg.raid then 170 else 0), -- レイドは手前の床から
 			hp = hp,
 			mhp = hp,
+			bhp = bhp,
 			gauge = 0,
 			cls = prof.cls,
 			book = prof.weapon,
@@ -1373,7 +1375,7 @@ function Battle:stepOne(dt: number)
 					self:fx("bigatk", e.x, e.y)
 					for _, a in live do
 						local C = G.CL[a.cls] or {}
-						hurt(a, (if self.shieldT > 0 then 0.5 else 1) * a.mhp * 0.35 * (1 - (C.dr or 0) - gd) * (1 - (a.sdr or 0)))
+						hurt(a, (if self.shieldT > 0 then 0.5 else 1) * (a.bhp or a.mhp) * 0.35 * (1 - (C.dr or 0) - gd) * (1 - (a.sdr or 0)))
 					end
 				end
 				continue
@@ -1441,7 +1443,7 @@ function Battle:stepOne(dt: number)
 						guard = math.max(guard, sk.p.guard)
 					end
 				end
-				local dm = (if self.shieldT > 0 then 0.5 else 1) * tg.mhp * (if e.boss then 0.08 elseif e.elite then 0.035 else 0.015) * self.lvM * (if self.diff == "Hard" then 1.4 else 1) * (1 - (C.dr or 0) - gd) * (1 - guard) * (1 - (tg.sdr or 0))
+				local dm = (if self.shieldT > 0 then 0.5 else 1) * (tg.bhp or tg.mhp) * (if e.boss then 0.08 elseif e.elite then 0.035 else 0.015) * self.lvM * (if self.diff == "Hard" then 1.4 else 1) * (1 - (C.dr or 0) - gd) * (1 - guard) * (1 - (tg.sdr or 0))
 				self:fx("eatk", tg.x, tg.y, e.id, e.k) -- 当たる相手の位置（クリスマスの敵は描きおこしの技を出す）
 				hurt(tg, dm)
 			end
@@ -1586,7 +1588,7 @@ function Battle:hurtAlly(a, frac: number)
 			guard = math.max(guard, sk.p.guard)
 		end
 	end
-	local dm = (if self.shieldT > 0 then 0.5 else 1) * a.mhp * frac * (1 - (C.dr or 0) - gd) * (1 - guard) * (1 - (a.sdr or 0))
+	local dm = (if self.shieldT > 0 then 0.5 else 1) * (a.bhp or a.mhp) * frac * (1 - (C.dr or 0) - gd) * (1 - guard) * (1 - (a.sdr or 0))
 	a.hp -= dm
 	self:fx("hurt", a.x, a.y, math.floor(dm))
 	if a.hp <= 0 then

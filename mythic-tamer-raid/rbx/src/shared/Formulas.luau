@@ -105,6 +105,30 @@ function F.mAtk(m, cls: string, bk: string?, upAtk: number?): number
 	return math.floor(v.atk * r.m * (1 + 0.08 * ((m.lv or 1) - 1)) * 1.25 ^ ((m.rank or 1) - 1) * (C.mA or 1) * F.bookOf(bk, m.id).atk * (1 + 0.03 * ((upAtk or 1) - 1)) + 0.5)
 end
 
+-- 街のアップグレード（最大Lv100）。Lv10までは前と同じ値段・効果、そこから先はゆっくり伸びて値段は重くなる
+F.UP_MAX = 100
+function F.upCost(k: string, l: number): number
+	local c = if k == "atk" then 200 * l ^ (if l < 10 then 1.5 else 1.7) else 300 * l ^ (if l < 10 then 1.6 else 1.75)
+	return if l < 10 then math.floor(c + 0.5) else math.floor(c / 100 + 0.5) * 100
+end
+-- 放置効率：たまる時間の上限（時間）と、1時間あたりの倍率
+function F.idleH(l: number): number
+	return 1 + math.min(l, 10) + math.floor(math.max(0, l - 10) / 15)
+end
+function F.idleR(l: number): number
+	return 1 + 0.1 * math.min(l - 1, 9) + 0.03 * math.max(0, l - 10)
+end
+
+-- テイマーのHP：レベルのHP（敵の攻撃の基準）＋連れているモンスターの攻撃力の合計の80%（レベルのHPの3倍まで）。st＝管理者イベントの倍率
+function F.heroHp(lv: number, party, cls: string, st: number?): (number, number)
+	local bhp = (300 + 40 * (lv - 1)) * (st or 1)
+	local mb = 0
+	for _, m in party do
+		mb += F.mAtk(m, cls, nil, nil)
+	end
+	return bhp + math.min(mb * 0.8 * (st or 1), bhp * 3), bhp
+end
+
 -- マップに出る1体目の攻撃力（控えの攻撃力の20%を足す）
 function F.leadAtk(party, i: number, cls: string, bk: string?, upAtk: number?): number
 	local s = F.mAtk(party[i], cls, bk, upAtk)
