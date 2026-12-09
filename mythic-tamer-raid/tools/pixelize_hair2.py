@@ -35,15 +35,25 @@ for k in big:
     m = np.isin(lab, list(ids))
     # 毛束のあいだの小さなすき間（シートでは背景が見えている）は髪で埋める。顔の穴のような大きな開口部はそのまま
     holes, nh = ndimage.label(ndimage.binary_fill_holes(m) & ~m)
+    filled = np.zeros_like(m)
     for hidx, hs in enumerate(ndimage.find_objects(holes)):
         hm = holes[hs] == hidx + 1
         if hm.sum() < 2500:
             m[hs] |= hm
+            filled[hs] |= hm
+    # シートで髪の中に耳の形が線で描いてある所は切り抜く（線は残す）：EARLOBE="x,y x,y x,y .../..."（シートの座標の多角形）
+    for poly in __import__('os').environ.get('EARLOBE', '').split('/'):
+        pts = [tuple(map(int, q.split(','))) for q in poly.split()]
+        if len(pts) >= 3 and m[pts[0][1], pts[0][0]]:
+            from PIL import ImageDraw
+            pm = Image.new('L', (m.shape[1], m.shape[0]))
+            ImageDraw.Draw(pm).polygon(pts, fill=1)
+            m &= ~(np.array(pm).astype(bool) & (L // 3 >= 80))
     ys, xs = np.where(m)
-    objs.append((m, ys.min(), xs.min()))
+    objs.append((m, ys.min(), xs.min(), filled))
 H = im.shape[0]
 objs.sort(key=lambda o: (o[1] > H * .45, o[2]))
-for idx, (m, _, _) in enumerate(objs):
+for idx, (m, _, _, filled) in enumerate(objs):
     num = start + idx
     sl = ndimage.find_objects(m.astype(int))[0]
     y0, x0 = sl[0].start, sl[1].start
@@ -59,6 +69,7 @@ for idx, (m, _, _) in enumerate(objs):
     scale = capw / CAP_W / k_s
     ph, pw = int(h / scale) + 1, int(w / scale) + 1
     patch = np.zeros((ph, pw, 4), np.uint8)
+    hole = np.zeros((ph, pw), bool)
     for yy in range(ph):
         for xx in range(pw):
             ya, yb = int(y0 + yy * scale), int(y0 + (yy + 1) * scale)
@@ -66,18 +77,22 @@ for idx, (m, _, _) in enumerate(objs):
             mm = m[ya:yb, xa:xb]
             if mm.size == 0 or mm.mean() < .45:
                 continue
+            hole[yy, xx] = filled[ya:yb, xa:xb].mean() > .5
             v = np.minimum(L[ya:yb, xa:xb][mm] / 3, 245)
             g = np.percentile(v, 35) if mm.mean() < .8 else np.median(v)
             patch[yy, xx] = (g, g, g, 255)
     patch = patch[:, ::-1]
+    hole = hole[:, ::-1]
     ox = round(HEAD_CX - (pw - 1 - (cx - x0) / scale))
     oy = round(HEAD_TOP - (top - y0) / scale) + k_dy
     canvas = np.zeros((128, 128, 4), np.uint8)
+    holeC = np.zeros((128, 128), bool)
     for yy in range(ph):
         for xx in range(pw):
             Y, X = oy + yy, ox + xx
             if 0 <= Y < 128 and 0 <= X < 128 and patch[yy, xx, 3]:
                 canvas[Y, X] = patch[yy, xx]
+                holeC[Y, X] = hole[yy, xx]
     # 耳（頭の左＝後ろ側、x≦45・y57〜69）の上の髪は消す：今までの髪型と同じく耳を見せる（髪の筋が耳を横切らないように）
     EARS = [int(v) for v in __import__('os').environ.get('EARS', '').split(',') if v]  # 耳を出す髪型（短い髪）
     EARFILL = [int(v) for v in __import__('os').environ.get('EARFILL', '').split(',') if v]  # 耳を髪でうめる髪型（ふつうはシートのまま）
@@ -85,6 +100,14 @@ for idx, (m, _, _) in enumerate(objs):
     ear[:57] = False
     ear[70:] = False
     ear[:, 46:] = False
+    ear_zone = ndimage.binary_dilation(ear, iterations=3)
+    # シートで耳の形にあいている所（髪の中の背景のすき間で、耳の位置にかかるもの）は埋めずに切り抜く
+    hl, hn = ndimage.label(holeC)
+    for i in range(1, hn + 1):
+        hm = hl == i
+        if (hm & ear_zone).sum() >= 3:
+            canvas[hm] = 0
+            print(num, 'ear pocket', int(hm.sum()))
     if num in EARS:
         canvas[ear] = 0
     elif num in EARFILL:
