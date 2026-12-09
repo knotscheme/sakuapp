@@ -3497,31 +3497,57 @@ do
 	-- 落とし物の雨のあいだの街：パーティーの曲と、クラブのようなライト。
 	-- （関数の中に入れる：外の関数のローカル変数が 200 をこえるとスクリプトが動かなくなるため）
 	task.spawn(function()
-	-- 目が疲れないように、点滅はさせない：光はゆっくり（4〜7秒で1往復）左右にゆれて、色もゆっくり変わるだけ。明るさもうすめ
+	-- 目が疲れないように、点滅はさせない：光はゆっくり（4〜7秒で1往復）ゆれて、明るさもゆっくり変わるだけ
+	-- 暗くする：地面は濃く（落とし物・人は暗くしない）、画面全体もうすく暗くする
+	local groundDark = UI.frame({ BackgroundColor3 = Color3.fromRGB(8, 4, 22), BackgroundTransparency = 0.4, Size = UDim2.fromOffset(9000, 9000), Position = UDim2.fromOffset(-4500, -4500), ZIndex = 50, Visible = false, Parent = ground })
 	local party = UI.frame({ Name = "PartyLights", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 0, Visible = false, Parent = townHud })
-	local tintF = UI.frame({ BackgroundColor3 = Color3.fromRGB(40, 10, 70), BackgroundTransparency = 0.88, Size = UDim2.fromScale(1, 1), ZIndex = 0, Parent = party })
-	-- 光の絵（assets/raw/party_lights.jpg を tools/cut_party_lights.py で切り出し）：上から差すスポットライト4色と、床のきらきら4色
+	UI.frame({ BackgroundColor3 = Color3.fromRGB(10, 4, 26), BackgroundTransparency = 0.72, Size = UDim2.fromScale(1, 1), ZIndex = 0, Parent = party })
+	-- 光の絵（assets/raw/party_lights2.jpg を tools/cut_party_lights.py で切り出し）：4種類×4色を全部使う
+	local function light(name: string, flip: boolean?): ImageLabel
+		local im = Sprite.new("Fx/" .. name, flip)
+		im.ResampleMode = Enum.ResamplerMode.Default
+		im.ScaleType = Enum.ScaleType.Stretch
+		im.ZIndex = 0
+		return im
+	end
+	-- まっすぐの光：上から下へ。根もと（絵の上のはし）を中心に左右へゆれる（入れ物を回し、絵はその下半分に置く）
 	local beams = {}
 	for i = 1, 4 do
-		-- 根もと（絵の上のはし）を中心に左右へゆれる：根もとを中心にした入れ物を回し、絵はその下半分に置く
-		local hold = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.new(0, 190, 2.2, 0), Position = UDim2.new((i - 0.5) / 4, 0, 0, -6), ZIndex = 0, Parent = party })
-		local im = Sprite.new("Fx/party_beam_" .. i)
-		im.ScaleType = Enum.ScaleType.Stretch
+		local hold = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.new(0, 170, 1.9, 0), Position = UDim2.new(0.2 + (i - 1) * 0.2, 0, 0, -4), ZIndex = 0, Parent = party })
+		local im = light("party_beam_" .. i)
 		im.Size = UDim2.fromScale(1, 0.5)
 		im.Position = UDim2.fromScale(0, 0.5)
-		im.ZIndex = 0
 		im.Parent = hold
 		beams[i] = { hold = hold, img = im }
 	end
-	local spots = {}
-	for i = 1, 5 do
-		-- 床をゆっくりただよう、きらきらの輪
-		local im = Sprite.new("Fx/party_dust_" .. ((i - 1) % 4 + 1))
-		im.AnchorPoint = Vector2.new(0.5, 0.5)
-		im.Size = UDim2.fromOffset(150, 84)
-		im.ZIndex = 0
+	-- ななめの光：左上の角から2色（左右反転）、右上の角から2色
+	local angles = {}
+	for i = 1, 4 do
+		local left = i <= 2
+		local im = light("party_angle_" .. i, left)
+		im.AnchorPoint = Vector2.new(if left then 0 else 1, 0)
+		im.Size = UDim2.new(0.42, 0, 0.62, 0)
+		im.Position = UDim2.new(if left then (i - 1) * 0.1 else 1 - (i - 3) * 0.1, 0, 0, -6)
 		im.Parent = party
-		spots[i] = im
+		angles[i] = im
+	end
+	-- 床の光の輪：ゆっくりただよう
+	local rings = {}
+	for i = 1, 4 do
+		local im = light("party_ring_" .. i)
+		im.AnchorPoint = Vector2.new(0.5, 0.5)
+		im.Size = UDim2.fromOffset(190, 100)
+		im.Parent = party
+		rings[i] = im
+	end
+	-- ぼけた光の粒：下から上へゆっくりのぼる
+	local bokeh = {}
+	for i = 1, 6 do
+		local im = light("party_bokeh_" .. ((i - 1) % 4 + 1))
+		im.AnchorPoint = Vector2.new(0.5, 0.5)
+		im.Size = UDim2.fromOffset(150, 82)
+		im.Parent = party
+		bokeh[i] = im
 	end
 	local partyOn = false
 	RunService.RenderStepped:Connect(function()
@@ -3529,6 +3555,7 @@ do
 		if want ~= partyOn then
 			partyOn = want
 			party.Visible = want
+			groundDark.Visible = want
 			if want then
 				Audio.bgm("party")
 			elseif scene == "town" then
@@ -3540,13 +3567,22 @@ do
 		end
 		local t = os.clock()
 		for i, bm in beams do
-			bm.hold.Rotation = math.sin(t * (0.9 + i * 0.15) + i * 1.7) * 26
+			bm.hold.Rotation = math.sin(t * (0.9 + i * 0.15) + i * 1.7) * 22
 			-- 明るさもゆっくり（約6秒で1回）息をするように変える。点滅はしない
-			bm.img.ImageTransparency = 0.3 + 0.15 * (0.5 + 0.5 * math.sin(t * 1.05 + i * 1.3))
+			bm.img.ImageTransparency = 0.12 + 0.18 * (0.5 + 0.5 * math.sin(t * 1.05 + i * 1.3))
 		end
-		for i, sp in spots do
-			sp.Position = UDim2.new(0.5 + math.sin(t * 0.35 * (1 + i * 0.2) + i * 2.1) * 0.4, 0, 0.62 + math.cos(t * 0.3 * (1 + i * 0.15) + i) * 0.22, 0)
-			sp.ImageTransparency = 0.15 + 0.2 * (0.5 + 0.5 * math.sin(t * 0.8 + i))
+		for i, im in angles do
+			im.Rotation = math.sin(t * 0.6 + i * 1.9) * 7
+			im.ImageTransparency = 0.2 + 0.25 * (0.5 + 0.5 * math.sin(t * 0.75 + i * 2.3))
+		end
+		for i, im in rings do
+			im.Position = UDim2.new(0.5 + math.sin(t * 0.3 * (1 + i * 0.2) + i * 2.1) * 0.38, 0, 0.66 + math.cos(t * 0.27 * (1 + i * 0.15) + i) * 0.18, 0)
+			im.ImageTransparency = 0.1 + 0.2 * (0.5 + 0.5 * math.sin(t * 0.8 + i))
+		end
+		for i, im in bokeh do
+			local u = (t * 0.045 + i / 6) % 1 -- 約22秒で下から上へ
+			im.Position = UDim2.new(((i * 0.37) % 1) * 0.84 + 0.08 + math.sin(t * 0.5 + i) * 0.04, 0, 1.05 - u * 1.1, 0)
+			im.ImageTransparency = 0.15 + 0.6 * math.max(0, math.abs(u - 0.5) * 2 - 0.4) / 0.6
 		end
 	end)
 	end)
