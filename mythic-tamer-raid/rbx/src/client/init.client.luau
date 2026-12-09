@@ -1512,11 +1512,12 @@ do
 			evBadge = badge(b)
 		end
 	end
-	-- 右下：編成・出撃・強化（描きおこしの四角いボタン Icon/tb_*。押しているあいだは tb_*_on。出撃がいちばん大きい。名前はボタンの下）
-	local bb = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(196, 82), Position = UDim2.new(1, -10, 1, -6), Parent = townHud })
+	-- 右下：編成・出撃・強化（描きおこしの横長ボタン Icon/tb_*、元絵 assets/raw/town_btns2.jpg。押しているあいだは tb_*_on。
+	-- 左に絵、右の空いた所に名前。出撃がいちばん大きい。下をそろえて横一列）
+	local bb = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(309, 68), Position = UDim2.new(1, -10, 1, -8), Parent = townHud })
 	local defs = {
-		{ "tb_team", "編成", 58, function() Panels.status() end },
-		{ "tb_go", "出撃", 70, function()
+		{ "tb_team", "編成", 92, 50, function() Panels.status() end },
+		{ "tb_go", "出撃", 113, 68, function()
 			-- 最初の案内のあいだはダンジョンへ直行（えらぶ画面は出さない）
 			if Tutorial.active then
 				Panels.gate()
@@ -1524,21 +1525,26 @@ do
 				Panels.sortie()
 			end
 		end },
-		{ "tb_up", "強化", 58, function() Panels.upgrade() end },
+		{ "tb_up", "強化", 92, 50, function() Panels.upgrade() end },
 	}
 	local x = 0
 	for _, d in defs do
-		local sz = d[3]
+		local w, h = d[3], d[4]
+		local big = d[2] == "出撃"
 		local b = Instance.new("ImageButton")
 		b.Name = "TownBtn_" .. d[2]
 		b.BackgroundTransparency = 1
-		b.Size = UDim2.fromOffset(sz, sz)
-		b.Position = UDim2.fromOffset(x, 70 - sz)
+		b.Size = UDim2.fromOffset(w, h)
+		b.Position = UDim2.fromOffset(x, 68 - h)
 		Sprite.apply(b :: any, "Icon/" .. d[1])
 		b.Parent = bb
 		tutT[d[2]] = b
+		local tx = UI.text({ Text = d[2], TextSize = if big then 22 else 17, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.new(0.5, 0, 0.6, 0), Position = UDim2.new(0.69, 0, 0.5, 0), ZIndex = 2, Parent = b })
+		UI.stroke(tx, Color3.fromRGB(10, 8, 20), 2, 0)
 		local function look(down: boolean)
 			Sprite.apply(b :: any, "Icon/" .. d[1] .. (if down then "_on" else ""))
+			tx.Position = UDim2.new(0.69, 0, 0.5, if down then 1 else 0)
+			tx.TextColor3 = if down then Color3.fromRGB(200, 200, 215) else Color3.new(1, 1, 1)
 		end
 		b.MouseButton1Down:Connect(function()
 			look(true)
@@ -1553,10 +1559,9 @@ do
 			look(false)
 			UI.pop(b)
 			UI.click()
-			d[4]()
+			d[5]()
 		end)
-		UI.text({ Text = d[2], TextSize = if sz > 60 then 13 else 11, TextColor3 = if sz > 60 then Color3.fromRGB(255, 214, 90) else UI.C.lav, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(sz + 8, 13), Position = UDim2.new(0.5, 0, 1, 0), Parent = b })
-		x += sz + 7
+		x += w + 6
 	end
 	-- 右：デイリークエストの札（3つ全部。押すとイベントのクエストを開く）。左のつまみで右に隠せる
 	local CW_, CH_ = 186, 26 + #Daily.QUESTS * 28

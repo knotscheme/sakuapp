@@ -1327,5 +1327,5 @@ isolated on solid flat magenta background #FF00FF, no ground shadow, no text
 - **右下のボタンを統一（2026-12-09）**：スタンプ・オート・ダッシュを同じ形の四角いボタンの絵（`assets/raw/hud_btns.jpg` から `Icon/btn_stamp・btn_auto・btn_dash`、オンは金色の `*_on`）にそろえた。58px・すぐ下に名前。ダッシュのスタミナのバーはボタンの中の下のふちに細く重ねる。
 - **着ぐるみのフード位置（2026-12-09）**：カエル・きょうりゅう・クマはフードの顔の穴の下が2〜3px高く、あごが隠れて顔がずれて見えた → この3つのフード（`Av/hat_k*`）を2px下げ、`Sprite.KIGU` の穴も2px下げた（make_hood.py で作り直したら、もう一度2px下げること）。
 
-- 街の右下（編成・出撃・強化）：描きおこしの四角いボタン Icon/tb_team / tb_go / tb_up（元絵 assets/raw/town_btns.jpg）。押しているあいだは tb_*_on（通常の絵を 60% の明るさにしたもの）。大きさは 58 / 70（出撃）/ 58、名前はボタンの下（出撃は金色）。
-- 背中の羽（cape_angel / cape_bat）：シートの羽は2枚とも同じ向きなので、大きいほう1枚を右にそのまま・左に反転して置く（make_wings.py：縮小 .5/.48、てっぺん y=44）。位置合わせは editor/wings.html（tools/build_wings_editor.py）。
+- 街の右下（編成・出撃・強化）：描きおこしの横長ボタン Icon/tb_team / tb_go / tb_up（元絵 assets/raw/town_btns2.jpg）。左に絵、右に名前（黒フチの白文字）。押しているあいだは tb_*_on。大きさ 92×50 / 113×68（出撃）/ 92×50、下をそろえて横一列。
+- 背中の羽（cape_angel / cape_bat）：シートの羽は2枚とも同じ向きなので、大きいほう1枚を右にそのまま・左に反転して置く。大きさと位置は羽エディタ（editor/wings.html、tools/build_wings_editor.py）でユーザーが合わせた値（make_wings.py に記入）。
