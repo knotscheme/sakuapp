@@ -19,7 +19,7 @@ local Dungeons = require(Shared.Config.Dungeons)
 local Story = require(Shared.Config.Story)
 -- レイドのもの（ローカル変数の数の上限 200 をこえないよう、1つの表にまとめる）
 local TownMap = require(Shared.Config.TownMap)
-local RV = { extra = {}, R = require(Shared.Config.Raid), on = false, gate = { 1640, 330 }, viewH = 680, npc = { x = 1770, y = 400, n = "メダル商人ギル", av = "3,h3,2,f9,1,blazer,0,crown,cloak,beast" } } -- gate：レイドの門の足もと（サーバーの BLOCK と同じ）
+local RV = { BEAT = 60 / 138, extra = {}, R = require(Shared.Config.Raid), on = false, gate = { 1640, 330 }, viewH = 680, npc = { x = 1770, y = 400, n = "メダル商人ギル", av = "3,h3,2,f9,1,blazer,0,crown,cloak,beast" } } -- gate：レイドの門の足もと（サーバーの BLOCK と同じ）
 local Bal = require(Shared.Config.Balance)
 local Daily = require(Shared.Config.Daily)
 local Sprite = require(script.Sprite)
@@ -3556,6 +3556,7 @@ do
 			partyOn = want
 			party.Visible = want
 			groundDark.Visible = want
+			RV.party = want -- キャラが拍に合わせてノる（動きのところで見る）
 			if want then
 				Audio.bgm("party")
 			elseif scene == "town" then
@@ -5635,7 +5636,8 @@ RunService.RenderStepped:Connect(function(dt)
 			a.t += dt
 			stepAura(a, dt)
 			if a.kind == "player" then
-				local ps = if a.moving > 0.3 then Sprite.WALK[math.floor(a.t / 0.05) % 8 + 1] elseif math.floor(a.t / 0.35) % 2 == 1 then "i1" else "i0"
+				-- パーティー中（落とし物の雨）は、止まっている間の息のこまも曲の拍（RV.BEAT 秒）にそろえる
+				local ps = if a.moving > 0.3 then Sprite.WALK[math.floor(a.t / 0.05) % 8 + 1] elseif RV.party then (if math.floor(os.clock() / RV.BEAT) % 2 == 1 then "i1" else "i0") elseif math.floor(a.t / 0.35) % 2 == 1 then "i1" else "i0"
 				if ps ~= a.pose then
 					a.pose = ps
 					Sprite.applyAvatar(a.img, a.opts.av, a.flip, ps)
@@ -5672,6 +5674,13 @@ RunService.RenderStepped:Connect(function(dt)
 						a.fall = nil
 					end
 				end
+				if RV.party and a.moving <= 0.3 and not a.fall and not a.kick then
+					-- パーティー中：拍に合わせて首をたてにふる（ズンッと下がって前へかたむき、すっともどる）。みんな同じ拍でそろう
+					local b = os.clock() / RV.BEAT
+					local d = (1 - b % 1) ^ 3
+					oy += math.floor(4 * d + 0.5)
+					rot += 7 * d * (if a.flip then -1 else 1) + (if math.floor(b / 2) % 2 == 0 then 2 else -2)
+				end
 				a.img.Position = UDim2.fromOffset(ox, oy)
 				a.img.Rotation = rot
 			else
@@ -5695,6 +5704,11 @@ RunService.RenderStepped:Connect(function(dt)
 					oy = 0
 				elseif a.boss then
 					oy = math.floor(math.sin(a.t * 2) * 2 + 0.5)
+				elseif RV.party then
+					-- パーティー中：拍に合わせてぴょんぴょん弾む
+					local b = os.clock() / RV.BEAT
+					oy = -math.floor(5 * math.sin(math.pi * (b % 1)) ^ 2 + 0.5)
+					rot = (if math.floor(b) % 2 == 0 then 4 else -4) * (if a.flip then -1 else 1)
 				else
 					oy = if math.floor(a.t / 0.4) % 2 == 1 then -1 else 0
 				end
