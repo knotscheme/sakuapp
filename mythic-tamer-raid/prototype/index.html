@@ -604,9 +604,9 @@ function faceMul(p,sk){const q=mk(96,96);q.g.drawImage(p.c,0,0);const id=q.g.get
 function tintSkin(p,sk){const q=mk(96,96);q.g.drawImage(p.c,0,0);const id=q.g.getImageData(0,0,96,96),d=id.data,[tr,tg,tb]=h2a(sk),f=[tr/251,tg/225,tb/200];for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;if(d[i]+d[i+1]+d[i+2]<120)continue;if(d[i]>=d[i+1]&&d[i+1]>=d[i+2]-6){d[i]=Math.min(255,d[i]*f[0]);d[i+1]=Math.min(255,d[i+1]*f[1]);d[i+2]=Math.min(255,d[i+2]*f[2])}}q.g.putImageData(id,0,0);return q}
 // 服の絵（128px・素体と同じ位置）を、素体と同じ切り分け方で胴・腕・脚に分ける。tc があれば灰色の部分（パーカーの胴と袖）を染める
 function splitCloth(img,tc,long){const b=mk(96,96);b.g.drawImage(img.c,-OG[0],-OG[1]);const id=b.g.getImageData(0,0,96,96),d=id.data,c=tc&&h2a(tc),P={},ids={};for(const k of['torso','armL','armR','legL','legR']){P[k]=mk(96,96);ids[k]=P[k].g.createImageData(96,96)}
- for(let y=0;y<96;y++)for(let x=0;x<96;x++){const i=(y*96+x)*4;if(!d[i+3])continue;let k=partOf(x,y);if(k==='head'||(long&&k[0]==='l'))k='torso'; // 長いローブは脚と一緒に揺らさず、胴にまとめる
+ for(let y=0;y<96;y++)for(let x=0;x<96;x++){const i=(y*96+x)*4;if(!d[i+3])continue;let k=partOf(x,y);if(long==='k')k=y>=77?(x<=48?'legL':'legR'):'torso';else if(k==='head'||(long&&k[0]==='l'))k='torso'; // 着ぐるみ：腕は体の形の一部なので切り離さない（手が切れる）。脚は手より下から // 長いローブは脚と一緒に揺らさず、胴にまとめる
   if(c&&k[0]!=='l'){const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]),l=d[i]+d[i+1]+d[i+2];if(mx-mn<24&&l>240&&l<690){const t=l/600;d[i]=Math.min(255,c[0]*t);d[i+1]=Math.min(255,c[1]*t);d[i+2]=Math.min(255,c[2]*t)}}
-  ids[k].data.set(d.slice(i,i+4),i);if(seamOf(k,x,y)&&d[i]+d[i+1]+d[i+2]>=200)ids.torso.data.set(d.slice(i,i+4),i)}
+  ids[k].data.set(d.slice(i,i+4),i);if((long==='k'?k[0]==='l'&&y<=80:seamOf(k,x,y))&&d[i]+d[i+1]+d[i+2]>=200)ids.torso.data.set(d.slice(i,i+4),i)}
  for(const k in P)P[k].g.putImageData(ids[k],0,0);return P}
 const fitP=(p,[sx,sy,sw,sh],[dx,dy,dw,dh],flip)=>{const q=mk(96,96);q.g.save();if(flip){q.g.translate(2*dx+dw,0);q.g.scale(-1,1)}q.g.drawImage(p.c,sx,sy,sw,sh,dx,dy,dw,dh);q.g.restore();return q};
 const mv=(p,dx,dy)=>{const q=mk(96,96);q.g.drawImage(p.c,dx,dy);return q};
@@ -643,11 +643,11 @@ const OUTFITS={
  overall:{n:'デニムサロペット',price:10000,...SIMPLE('#4a78b0','#4a78b0')},
  cropmint:{n:'ミントパーカー',price:8000,...SIMPLE('#a8e0c8','#f4f4f4')},
  jumper:{n:'ジャンパースカート',price:10000,...SIMPLE('#c89a6a','#c89a6a')},
- kbear:{n:'クマの着ぐるみ',price:1000000,gems:1000,kigu:1,...SIMPLE('#9a6434','#9a6434')},
- kcat:{n:'ネコの着ぐるみ',price:1000000,gems:1000,kigu:1,...SIMPLE('#3a3434','#f4f4f4')},
- kdino:{n:'きょうりゅうの着ぐるみ',price:1000000,gems:1000,kigu:1,...SIMPLE('#4aa04a','#4aa04a')},
- kbunny:{n:'うさぎの着ぐるみ',price:1000000,gems:1000,kigu:1,...SIMPLE('#f4c8d4','#f4c8d4')},
- kfrog:{n:'カエルの着ぐるみ',price:1000000,gems:1000,kigu:1,...SIMPLE('#5ab04a','#5ab04a')}
+ kbear:{n:'クマの着ぐるみ',kigu:1,price:1000000,gems:1000,kigu:1,...SIMPLE('#9a6434','#9a6434')},
+ kcat:{n:'ネコの着ぐるみ',kigu:1,price:1000000,gems:1000,kigu:1,...SIMPLE('#3a3434','#f4f4f4')},
+ kdino:{n:'きょうりゅうの着ぐるみ',kigu:1,price:1000000,gems:1000,kigu:1,...SIMPLE('#4aa04a','#4aa04a')},
+ kbunny:{n:'うさぎの着ぐるみ',kigu:1,price:1000000,gems:1000,kigu:1,...SIMPLE('#f4c8d4','#f4c8d4')},
+ kfrog:{n:'カエルの着ぐるみ',kigu:1,price:1000000,gems:1000,kigu:1,...SIMPLE('#5ab04a','#5ab04a')}
 };
 // 髪：後ろ髪は左（頭の後ろ側）にボリューム、顔の窓は右寄り
 const capH=(p,c)=>SE(p,30,18,17,11,c),win=p=>p.g.clearRect(24*K,21*K,24*K,16*K),backH=(p,c)=>SE(p,28,22,17.5,15,c);
@@ -695,9 +695,9 @@ function buildAv(a,weapon){
  P.face=faceMul(tintEyes(FACEP[a.face]||FACEP.f1,EYEC[a.eye],a.face==='f9'),sk);K=1.5;
  {const HT=tintHair(HAIRP[a.hair]||HAIRP.h3,hc),cutY=(y0,y1)=>{const q=mk(HT.c.width,HT.c.height);q.g.drawImage(HT.c,0,y0,HT.c.width,y1-y0,0,y0,HT.c.width,y1-y0);return q};const sp=(HAIRS[a.hair]||{}).front?HT.c.height:HAIR_SPLIT;P.hairF=cutY(0,sp);P.hairB=sp<HT.c.height?cutY(sp,HT.c.height):null} // front：体の前に垂らす髪（縦ロール・三つ編み・おさげ）は後ろ髪にしない // あごより下の髪は「後ろ髪」：体の後ろに描く
  // 胴：左（奥側）の3列を暗くして体のひねりを出す
- P.long=!!o.long;const OC=OUTFITP[a.outfit]&&splitCloth(OUTFITP[a.outfit],o.tint&&tc,o.long);
+ P.long=!!o.long;const OC=OUTFITP[a.outfit]&&splitCloth(OUTFITP[a.outfit],o.tint&&tc,o.kigu?'k':o.long);
  // 絵の体をまるごと使う服（<名前>_skin がある）：素体の胴・腕・脚の代わりに、絵の肌を肌の色に染めて敷く
- const OS=OUTFITP[a.outfit+'_skin']&&splitCloth(OUTFITP[a.outfit+'_skin'],null,o.long),SB=k=>OS?tintSkin(OS[k],sk):tintSkin(BASEP[k],sk);
+ const OS=OUTFITP[a.outfit+'_skin']&&splitCloth(OUTFITP[a.outfit+'_skin'],null,o.kigu?'k':o.long),SB=k=>OS?tintSkin(OS[k],sk):tintSkin(BASEP[k],sk);
  P.torso=over(SB('torso'),OC?OC.torso:fitP(cloth(q=>o.top(q,tc)),[37,52,22,21],[40,47,20,27]));
  // 腕：手前（右）は鏡像、奥（左）は胴の後ろへ寄せて暗く
  if(OC){P.armL=over(SB('armL'),OC.armL);P.armR=over(SB('armR'),OC.armR)}else{const sl=cloth(q=>o.sleeve(q,tc));P.armL=over(tintSkin(BASEP.armL,sk),fitP(sl,[30,52,9,10],[30,55,10,8]));P.armR=over(tintSkin(BASEP.armR,sk),fitP(sl,[30,52,9,10],[58,51,9,8],1))}
