@@ -1369,33 +1369,30 @@ do
 		end
 		return n
 	end
-	-- ベルのボタン：ショップの左
-	local bell = UI.button({ Text = "", Size = UDim2.fromOffset(52, 52), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -86, 0, 116), BackgroundColor3 = Color3.new(1, 1, 1), Parent = townHud }, function()
+	-- ベルのボタン：右上のコインの左（コイン・ダイヤの札と同じ形）。絵は assets/icons_svg/bell_ui.svg
+	local bell = UI.button({ Text = "", Size = UDim2.fromOffset(26, 26), Position = UDim2.fromOffset(-34, 0), BackgroundColor3 = UI.C.win2, BackgroundTransparency = 0.1, Parent = money }, function()
 		Panels.inbox(RV.inbox(), RV.seenToday, function(it)
 			RV.markSeen(it.k)
 			it.open()
 		end)
 	end)
 	for _, c in bell:GetChildren() do
-		if c:IsA("UIStroke") or c.Name == "Hi" then
+		if c:IsA("UIStroke") or c:IsA("UIGradient") or c.Name == "Hi" then
 			c:Destroy()
 		end
 	end
-	UI.grad(bell, Color3.fromRGB(70, 50, 120), Color3.fromRGB(30, 20, 60))
-	UI.corner(bell, 26)
-	UI.stroke(bell, Color3.fromRGB(255, 216, 74), 2, 0)
-	local bic = Sprite.new("Icon/bell")
-	bic.Size = UDim2.fromOffset(34, 34)
+	UI.corner(bell, 6)
+	UI.stroke(bell, Color3.fromRGB(6, 8, 18), 2.5, 0)
+	local bic = Sprite.new("Icon/bell_ui")
+	bic.Size = UDim2.fromOffset(20, 20)
 	bic.AnchorPoint = Vector2.new(0.5, 0.5)
 	bic.Position = UDim2.fromScale(0.5, 0.5)
 	bic.ZIndex = 2
 	bic.Parent = bell
-	local dot = UI.text({ Text = "", TextSize = 10, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(18, 18), Position = UDim2.new(1, -6, 0, 6), BackgroundTransparency = 0, BackgroundColor3 = UI.C.red, Visible = false, ZIndex = 4, Parent = bell })
-	UI.corner(dot, 9)
-	UI.stroke(dot, Color3.new(1, 1, 1), 1.5, 0)
-	local live = UI.text({ Text = "開催中！", TextSize = 10, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(0, 15), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(0.5, 0, 1, 2), BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(200, 40, 50), Visible = false, ZIndex = 4, Parent = bell })
-	UI.corner(live, 7)
-	UI.pad(live, 5, 0)
+	local dot = UI.text({ Text = "", TextSize = 9, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(14, 14), Position = UDim2.new(1, -2, 0, 2), BackgroundTransparency = 0, BackgroundColor3 = UI.C.red, Visible = false, ZIndex = 4, Parent = bell })
+	UI.corner(dot, 7)
+	UI.stroke(dot, Color3.new(1, 1, 1), 1, 0)
+	local live = { Visible = false } -- 開催中は赤い点に「!」
 	task.spawn(function()
 		while bell.Parent do
 			local n = RV.unread()
@@ -1408,6 +1405,10 @@ do
 				end
 			end
 			live.Visible = on
+			if on and n == 0 then
+				dot.Visible = true
+				dot.Text = "!"
+			end
 			if n > 0 or on then
 				-- ゆらす（気づいてもらう）
 				UI.tween(bic, 0.1, { Rotation = 14 })
