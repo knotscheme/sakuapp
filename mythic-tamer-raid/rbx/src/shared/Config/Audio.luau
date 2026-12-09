@@ -16,6 +16,7 @@ return {
 		battle = { 1837222909, 1837222935, 1836102180, 1837301451 }, -- ダンジョン：APM「Heroic Battle」（勇ましいオーケストラ）。読めなければ次へ
 		boss = { 1837301451, 6395361059, 1837222935 }, -- ボス（WAVE 5）：APM「Epic Battle Simulator」
 		xmas = { 124107170090653, 107050079518088, 79533409637944, 1837222909 }, -- 聖夜の雪原：「Christmas Battle Plan (Epic Film Score)」→「Epic Christmas Lights Rising」→「Orchestral Christmas Epic」
+		party = { 1847692770, 1846368080, 9038367768 }, -- 管理者イベント（落とし物の雨）の街：APM「Edm Party Time」→「Stadium Rave (A)」→「Funky Disco Beats」
 		xmasBoss = { 132752951295202, 76960828114989, 1837301451 }, -- 聖夜の雪原のボス：「Christmas Tyranny (Epic Film Score)」→「Carols of Lightning」
 	},
 	sfx = {

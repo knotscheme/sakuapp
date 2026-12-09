@@ -3494,6 +3494,67 @@ do
 			toast("落とし物のイベントは終わりました（バフは時間まで続きます）")
 		end
 	end)
+	-- 落とし物の雨のあいだの街：パーティーの曲と、クラブのようなライト。
+	-- （関数の中に入れる：外の関数のローカル変数が 200 をこえるとスクリプトが動かなくなるため）
+	task.spawn(function()
+	-- 目が疲れないように、点滅はさせない：光はゆっくり（4〜7秒で1往復）左右にゆれて、色もゆっくり変わるだけ。明るさもうすめ
+	local party = UI.frame({ Name = "PartyLights", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 0, Visible = false, Parent = townHud })
+	local tintF = UI.frame({ BackgroundColor3 = Color3.fromRGB(40, 10, 70), BackgroundTransparency = 0.88, Size = UDim2.fromScale(1, 1), ZIndex = 0, Parent = party })
+	local PCOL = { Color3.fromRGB(255, 90, 200), Color3.fromRGB(80, 220, 255), Color3.fromRGB(170, 110, 255), Color3.fromRGB(255, 210, 90) }
+	local beams = {}
+	for i = 1, 4 do
+		-- 上から差しこむ光の帯（根もとが明るく、先へ行くほど消える）
+		local bm = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.new(0, 120, 1.4, 0), Position = UDim2.new((i - 0.5) / 4, 0, 0, -20), ZIndex = 0, Parent = party })
+		UI.corner(bm, 60)
+		local g = Instance.new("UIGradient")
+		g.Rotation = 90
+		g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(0.55, 0.9), NumberSequenceKeypoint.new(1, 1) })
+		g.Parent = bm
+		beams[i] = bm
+	end
+	local spots = {}
+	for i = 1, 5 do
+		-- 床をゆっくり動く丸い光
+		local sp = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(160, 90), ZIndex = 0, Parent = party })
+		UI.corner(sp, 999)
+		local g = Instance.new("UIGradient")
+		g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.78), NumberSequenceKeypoint.new(1, 1) })
+		g.Parent = sp
+		spots[i] = sp
+	end
+	local partyOn = false
+	local function lerpCol(t: number): Color3
+		local n = #PCOL
+		local f = (t % n)
+		local i = math.floor(f)
+		return PCOL[i + 1]:Lerp(PCOL[(i + 1) % n + 1], f - i)
+	end
+	RunService.RenderStepped:Connect(function()
+		local want = kinds ~= nil and endT > os.clock() and scene == "town"
+		if want ~= partyOn then
+			partyOn = want
+			party.Visible = want
+			if want then
+				Audio.bgm("party")
+			elseif scene == "town" then
+				Audio.bgm("town") -- 街にいるまま終わったら、ふだんの曲にもどす（街を出たときはバトルの曲のまま）
+			end
+		end
+		if not partyOn then
+			return
+		end
+		local t = os.clock()
+		for i, bm in beams do
+			bm.Rotation = math.sin(t * (0.9 + i * 0.15) + i * 1.7) * 28
+			bm.BackgroundColor3 = lerpCol(t * 0.25 + i)
+		end
+		for i, sp in spots do
+			sp.Position = UDim2.new(0.5 + math.sin(t * 0.35 * (1 + i * 0.2) + i * 2.1) * 0.4, 0, 0.62 + math.cos(t * 0.3 * (1 + i * 0.15) + i) * 0.22, 0)
+			sp.BackgroundColor3 = lerpCol(t * 0.2 + i * 0.8)
+		end
+		tintF.BackgroundColor3 = lerpCol(t * 0.1):Lerp(Color3.fromRGB(20, 6, 40), 0.75)
+	end)
+	end)
 	-- 街にもどったら、いまの様子をもらう。街を出たら消す
 	local lastScene = ""
 	RunService.Heartbeat:Connect(function()
