@@ -3571,6 +3571,31 @@ function P.raidShop()
 end
 
 -- ルーム（待合室）
+-- ルームのカードの上にふきだし（スタンプ・チャット）。ルームの窓が開いていないときは false
+P.roomCards = {}
+function P.roomBubble(uid: number, text: string, stamp: boolean?): boolean
+	local c = P.roomCards[uid]
+	if not c or not c.Parent then
+		return false
+	end
+	local old = c:FindFirstChild("Bubble")
+	if old then
+		old:Destroy()
+	end
+	local b = UI.text({ Name = "Bubble", Text = text, TextSize = if stamp then 13 else 11, TextWrapped = true, TextColor3 = Color3.fromRGB(40, 30, 60), BackgroundTransparency = 0, BackgroundColor3 = if stamp then Color3.fromRGB(255, 244, 200) else Color3.new(1, 1, 1), AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, -8, 0, 0), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 4), ZIndex = 10, Parent = c })
+	UI.noStroke(b)
+	UI.corner(b, 8)
+	UI.stroke(b, if stamp then UI.C.gold else Color3.fromRGB(180, 170, 210), 2, 0)
+	UI.pad(b, 4, 4)
+	UI.pop(b)
+	task.delay(4, function()
+		if b.Parent then
+			b:Destroy()
+		end
+	end)
+	return true
+end
+
 function P.room()
 	open("room", "ルーム", 740, 320, function(body)
 		local rv = ctx.rooms()
@@ -3612,6 +3637,7 @@ function P.room()
 		gl.SortOrder = Enum.SortOrder.LayoutOrder
 		gl.Parent = g
 		local me, all = nil, true
+		P.roomCards = {}
 		for i = 1, 6 do
 			local m = r.mem[i]
 			local c = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = if m then 0 else 1, LayoutOrder = i, Parent = g })
@@ -3621,6 +3647,9 @@ function P.room()
 				if mine then
 					me = m
 				end
+				if m.u then
+					P.roomCards[m.u] = c
+				end
 				all = all and (m.ready or m.res == true) -- リザルトに残っている人は待たない（出撃のときルームから外れる）
 				UI.grad(c, if mine then UI.C.cardOn else UI.C.card, UI.C.card2)
 				UI.stroke(c, if mine then UI.C.on else UI.C.edge, if mine then 2 else 1, if mine then 0 else 0.55)
@@ -3628,7 +3657,23 @@ function P.room()
 				if m.av then
 					avLayers(a, m.av, 100)
 				end
-				UI.text({ Text = m.n, TextSize = 12, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -8, 0, 16), Position = UDim2.fromOffset(4, 106), Parent = c })
+				-- キャラの下：Robloxのアバターの顔アイコン＋名前
+				local nr = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, -8, 0, 20), Position = UDim2.fromOffset(4, 104), Parent = c })
+				UI.hlist(nr, 3, true)
+				if m.u then
+					local hs = Instance.new("ImageLabel")
+					hs.BackgroundColor3 = Color3.fromRGB(30, 36, 64)
+					hs.Size = UDim2.fromOffset(20, 20)
+					hs.Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(m.u) .. "&w=48&h=48"
+					hs.LayoutOrder = 1
+					hs.Parent = nr
+					UI.corner(hs, 10)
+					UI.stroke(hs, if mine then UI.C.on else UI.C.edge, 1, 0)
+				end
+				local nl = UI.text({ Text = m.n, TextSize = 12, TextTruncate = Enum.TextTruncate.AtEnd, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 16), LayoutOrder = 2, Parent = nr })
+				local nc = Instance.new("UISizeConstraint")
+				nc.MaxSize = Vector2.new(80, 16)
+				nc.Parent = nl
 				local C = G.CL[m.c or "BeastTamer"] or G.CL.BeastTamer
 				-- 6人並ぶと幅がせまいので、職業とホストは2段に分ける
 				local cr = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 126), Parent = c })
@@ -3669,6 +3714,9 @@ function P.room()
 				UI.text({ Text = "ホストの出撃を待っています", TextSize = 12, TextColor3 = UI.C.mute, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 38), LayoutOrder = 2, Parent = br })
 			end
 		end
+		UI.btn(br, { text = "スタンプ", kind = "sub", ts = 12, size = UDim2.fromOffset(90, 38), order = 4 }, function()
+			ctx.stamp()
+		end)
 		UI.btn(br, { text = "抜ける", kind = "sub", ts = 12, size = UDim2.fromOffset(90, 38), order = 3 }, function()
 			ctx.confirm("ルームから抜けますか？", if me and me.host then "ホストが抜けると、ほかの人がホストになります" else nil, "抜ける", function()
 				ctx.room("leave")

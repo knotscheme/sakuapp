@@ -320,6 +320,9 @@ local function stars(p, key: string): number
 	return (s.st and s.st[key]) or 0
 end
 T.HINTS = {
+	{ "autoS", function(p)
+		return stars(p, "1-2") > 0
+	end, "バトル中は、右下の「AUTO」ボタンで自動で戦えるよ！\n敵に近づく・カードえらび・魔導書・エサも自動。押すと出る設定で、やることをえらべるよ。\nストーリーは「クリア後」を「次へ進む」にすると、放っておいてもどんどん進むよ。" },
 	{ "dun", function(p)
 		return stars(p, "1-3") > 0
 	end, "「出撃」のダンジョンは、終わりのない戦い！\n放っておいても戦い続けるから、コイン・たまご・経験値をためるのにぴったりだよ。\n10WAVEごとにボスも出るよ！" },

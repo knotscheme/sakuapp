@@ -37,7 +37,7 @@ UI.onClick = function()
 end
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local R = {}
-for _, n in { "Profile", "State", "Result", "Rooms", "Notice", "Move", "Focus", "Spell", "Item", "Switch", "ReturnTown", "Act", "Room", "Vote", "Dash", "Rank", "Afk", "Err", "TryFx", "Admin", "Rain", "Cont", "Pick", "Auto" } do
+for _, n in { "Profile", "State", "Result", "Rooms", "Notice", "Move", "Focus", "Spell", "Item", "Switch", "ReturnTown", "Act", "Room", "Vote", "Dash", "Rank", "Afk", "Err", "TryFx", "Admin", "Rain", "Cont", "Pick", "Auto", "Talk" } do
 	R[n] = Remotes:WaitForChild(n)
 end
 -- エラーはサーバーへ（同じものは1回だけ）
@@ -1762,6 +1762,7 @@ do
 		local rd = st.rd
 		raidBox.Visible = rd ~= nil and e ~= nil
 		RV.inStory = st.sg ~= nil
+		RV.sn = st.sn or 1
 		local zs = (rd and rd.z) or (st.sg and st.sg.z)
 		if not rd and not zs then
 			for id, f in zoneF do
@@ -2651,6 +2652,11 @@ Panels.init({
 	toast = toast,
 	confirm = confirm,
 	overlay = overlay,
+	stamp = function()
+		if RV.stampOpen then
+			RV.stampOpen()
+		end
+	end,
 	grpJoin = function(): (boolean, string?)
 		if RV.grpJoin then
 			return RV.grpJoin()
@@ -3634,6 +3640,109 @@ do
 		end
 	end)
 	R.Admin:FireServer("check")
+end
+
+-- ふきだし：スタンプ（チームの人だけ）と、Robloxのチャット（キャラの頭の上・ルームのカードの上）
+do
+	local Stamps = require(Shared.Config.Stamps)
+	local function bubble(uid: number, text: string, stamp: boolean?)
+		Panels.roomBubble(uid, text, stamp)
+		local a = actors["p" .. tostring(uid)]
+		if not a or not a.root.Parent then
+			return
+		end
+		if a.bub then
+			a.bub:Destroy()
+		end
+		local b = UI.text({ Text = text, TextSize = if stamp then 14 else 12, TextWrapped = true, TextColor3 = Color3.fromRGB(40, 30, 60), BackgroundTransparency = 0, BackgroundColor3 = if stamp then Color3.fromRGB(255, 244, 200) else Color3.new(1, 1, 1), AutomaticSize = Enum.AutomaticSize.XY, Size = UDim2.fromOffset(0, 0), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(0, -100), ZIndex = 20, Parent = a.root })
+		UI.noStroke(b)
+		local mx = Instance.new("UISizeConstraint")
+		mx.MaxSize = Vector2.new(180, 200)
+		mx.Parent = b
+		UI.corner(b, 8)
+		UI.stroke(b, if stamp then UI.C.gold else Color3.fromRGB(150, 140, 190), 2, 0)
+		UI.pad(b, 7, 4)
+		UI.pop(b)
+		a.bub = b
+		task.delay(if stamp then 3.5 else 5, function()
+			if b.Parent then
+				UI.tween(b, 0.3, { BackgroundTransparency = 1, TextTransparency = 1 })
+				task.delay(0.32, function()
+					b:Destroy()
+				end)
+			end
+		end)
+	end
+	R.Talk.OnClientEvent:Connect(function(uid, i)
+		local t = Stamps[i]
+		if typeof(uid) == "number" and t then
+			bubble(uid, t, true)
+		end
+	end)
+	-- Robloxのチャット（フィルターずみの文）
+	local TCS = game:GetService("TextChatService")
+	TCS.MessageReceived:Connect(function(msg: TextChatMessage)
+		local src = msg.TextSource
+		if src and msg.Text ~= "" then
+			bubble(src.UserId, msg.Text, false)
+		end
+	end)
+	-- スタンプをえらぶ窓（ルームの窓より上に出す）
+	local sl = layer("Stamp")
+	sl.ZIndex = 30
+	local box = UI.frame({ BackgroundColor3 = Color3.fromRGB(16, 12, 34), BackgroundTransparency = 0.05, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(300, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.new(1, -150, 1, -150), Visible = false, Active = true, Parent = sl })
+	UI.corner(box, 10)
+	UI.stroke(box, UI.C.gold, 2, 0)
+	UI.pad(box, 8, 8)
+	local gl = Instance.new("UIGridLayout")
+	gl.CellSize = UDim2.new(0.5, -4, 0, 34)
+	gl.CellPadding = UDim2.fromOffset(6, 6)
+	gl.SortOrder = Enum.SortOrder.LayoutOrder
+	gl.Parent = box
+	local lastT = 0
+	for i, t in Stamps do
+		local b = UI.button({ Text = t, TextSize = 12, BackgroundColor3 = Color3.fromRGB(255, 244, 200), TextColor3 = Color3.fromRGB(60, 40, 20), LayoutOrder = i, Parent = box }, function()
+			box.Visible = false
+			if os.clock() - lastT < 1.2 then
+				return
+			end
+			lastT = os.clock()
+			R.Talk:FireServer(i)
+		end)
+		UI.corner(b, 8)
+	end
+	RV.stampOpen = function()
+		box.Visible = not box.Visible
+		-- ルームの窓のときはまんなか下、バトルのときはスタンプボタンの上
+		if Panels.current ~= nil then
+			box.AnchorPoint = Vector2.new(0.5, 1)
+			box.Position = UDim2.new(0.5, 0, 1, -70)
+		else
+			box.AnchorPoint = Vector2.new(1, 1)
+			box.Position = UDim2.new(1, -150, 1, -150)
+		end
+	end
+	-- バトルのスタンプボタン（2人以上の協力バトルだけ。オートボタンの左）
+	local sb = Instance.new("ImageButton")
+	sb.Name = "StampBtn"
+	sb.BackgroundTransparency = 1
+	sb.AnchorPoint = Vector2.new(1, 1)
+	sb.Size = UDim2.fromOffset(44, 44)
+	sb.Position = UDim2.new(1, -148, 1, -96)
+	sb.Visible = false
+	Sprite.apply(sb :: any, "Icon/talk")
+	sb.Parent = battleHud
+	UI.text({ Text = "スタンプ", TextSize = 10, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(60, 13), Position = UDim2.new(0.5, 0, 1, 1), Parent = sb })
+	sb.Activated:Connect(function()
+		RV.stampOpen()
+	end)
+	RunService.Heartbeat:Connect(function()
+		local on = scene == "battle" and (RV.sn or 1) >= 2
+		sb.Visible = on
+		if box.Visible and not on and Panels.current == nil then
+			box.Visible = false
+		end
+	end)
 end
 
 R.Notice.OnClientEvent:Connect(function(kind, a, b, c)

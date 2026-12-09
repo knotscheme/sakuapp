@@ -55,6 +55,7 @@ local R = {
 	Cont = fn("Cont"), -- ストーリー：コンティニュー（ダイヤ）
 	Auto = ev("Auto"), -- オートの設定（いつでも変えられる）
 	Pick = fn("Pick"), -- ストーリー：画面クリアのバフのカードをえらぶ
+	Talk = ev("Talk"), -- スタンプ（←番号／→同じルーム・同じバトルの人へ：送った人の UserId と番号）
 }
 folder.Parent = ReplicatedStorage
 
@@ -136,6 +137,41 @@ R.Cont.OnServerInvoke = function(plr)
 end
 
 -- オートの設定：on・mv・cd・sp・hl・bt（true/false）と af（クリアのあと："stop"・"repeat"・"next"）
+-- スタンプ：同じルームと同じバトルの人だけに送る（1.2秒に1回まで）
+do
+	local Stamps = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config.Stamps)
+	local talkT: { [Player]: number } = {}
+	Players.PlayerRemoving:Connect(function(p)
+		talkT[p] = nil
+	end)
+	R.Talk.OnServerEvent:Connect(function(plr, i)
+		i = tonumber(i)
+		if not i or not Stamps[math.floor(i)] or os.clock() - (talkT[plr] or 0) < 1.2 then
+			return
+		end
+		i = math.floor(i)
+		talkT[plr] = os.clock()
+		local to = { [plr] = true }
+		local b = Battle.of[plr]
+		if b then
+			for _, a in b.order do
+				to[a.plr] = true
+			end
+		end
+		local r = Rooms.of[plr]
+		if r then
+			for _, p in r.members do
+				to[p] = true
+			end
+		end
+		for p in to do
+			if p.Parent then
+				R.Talk:FireClient(p, plr.UserId, i)
+			end
+		end
+	end)
+end
+
 R.Auto.OnServerEvent:Connect(function(plr, t)
 	local d = PD.profiles[plr]
 	if not d or type(t) ~= "table" then
