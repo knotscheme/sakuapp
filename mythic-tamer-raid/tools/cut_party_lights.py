@@ -20,6 +20,11 @@ for name, (y0, y1, k) in ROWS.items():
         ys, xs = np.where(a > 30)
         c, a = c[ys.min():ys.max() + 1, xs.min():xs.max() + 1], a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
         rgb = np.where(a[..., None] > 0, c / np.maximum(a[..., None], 1) * 255, 0)
+        # 白くくもらないように：うすいもや（黒の近く）は消し、不透明度をしぼる（a を下げて曲げる）
+        a = np.clip((a - 26) / (255 - 26), 0, 1) ** 1.35 * 255
+        # 色をこくする（白っぽい中心も色をのせる）：灰色からはなす
+        g = rgb.mean(axis=2, keepdims=True)
+        rgb = np.clip(g + (rgb - g) * 1.5, 0, 255)
         out = np.dstack([np.clip(rgb, 0, 255), a]).astype(np.uint8)
         o = Image.fromarray(out, 'RGBA')
         o = o.resize((round(o.width * k), round(o.height * k)), Image.LANCZOS)

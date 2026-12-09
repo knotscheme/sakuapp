@@ -1501,6 +1501,16 @@ local function evStart(cfg)
 	end
 	print("[MTR] イベント開始", table.concat(kinds, ","), table.concat(buffs, ","), dur, mx)
 end
+-- イベント中にパーティーの曲だけ変える
+local function setSong(sid: number?)
+	if not (sid and rain) then
+		return
+	end
+	rain.sid = sid
+	for _, q in Players:GetPlayers() do
+		R.Rain:FireClient(q, "song", sid)
+	end
+end
 -- いまの落とし物をやめる（バフは時間いっぱいまで残す）
 local function stopAll()
 	if rain then
@@ -1541,6 +1551,8 @@ pcall(function()
 			evStart(d)
 		elseif d.cmd == "stop" then
 			stopAll()
+		elseif d.cmd == "song" then
+			setSong(tonumber(d.sid))
 		elseif d.cmd == "admins" then
 			loadAdmins()
 		elseif d.cmd == "say" and type(d.text) == "string" then
@@ -1661,6 +1673,14 @@ R.Admin.OnServerEvent:Connect(function(plr, cmd, a)
 		end)
 	elseif cmd == "stop" then
 		publish(TOPIC, { cmd = "stop" }, stopAll)
+	elseif cmd == "song" and tonumber(a) then
+		-- イベント中にパーティーの曲だけ変える（全サーバー）
+		local sid = math.floor(tonumber(a) :: number)
+		if sid >= 1 and sid < 1e16 then
+			publish(TOPIC, { cmd = "song", sid = sid }, function()
+				setSong(sid)
+			end)
+		end
 	elseif cmd == "say" and type(a) == "string" then
 		local raw = string.sub(a, 1, 120)
 		if raw:match("^%s*$") then

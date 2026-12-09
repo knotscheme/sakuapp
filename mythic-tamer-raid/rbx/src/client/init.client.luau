@@ -3484,6 +3484,8 @@ do
 					Audio.sfx(if c == "egg" then "fanfare" else "coin", 0.35)
 				end
 			end
+		elseif cmd == "song" and tonumber(a) then
+			song = "id:" .. math.floor(a) -- イベント中に管理者が曲を変えた（パーティー中なら、すぐ切りかわる）
 		elseif cmd == "eggfull" then
 			toast("たまごがいっぱいで拾えません（孵化させてね）")
 		elseif cmd == "end" then
@@ -3757,10 +3759,21 @@ do
 				end)
 			end
 			-- 自分でさがした曲：Creator Store の公開オーディオの ID を入れると、それを流す
-			local pw = 150
-			box(0, 514, W - pw - 8, if inList then nil else cfg.sid, "ほかの曲のID（Creator Store）", function(t)
+			local pw = math.min(150, math.floor((W - 16) / 3))
+			box(0, 514, W - pw * 2 - 16, if inList then nil else cfg.sid, "ほかの曲のID（Creator Store）", function(t)
 				local n = tonumber(string.match(t, "%d+"))
 				cfg.sid = if n and n > 0 then math.floor(n) else list[1][2]
+			end)
+			-- イベント中に曲だけ変える（全サーバー・落とし物やバフはそのまま）
+			UI.btn(sf, { text = "曲だけ変える", kind = "gold", ts = 12, size = UDim2.fromOffset(pw, 40), pos = UDim2.fromOffset(W - pw * 2 - 8, 514) }, function()
+				R.Admin:FireServer("song", cfg.sid)
+				if RV.preview then
+					-- 試聴をやめてもとの曲へ（パーティー中なら、すぐ新しいパーティーの曲に切りかわる）
+					Audio.bgm(RV.preview)
+					RV.preview = nil
+				end
+				toast("イベント中の曲を変えました（イベント中でなければ何も起きません）")
+				openAdmin()
 			end)
 			-- 試聴：自分にだけ聞こえる（ほかの人には流れない）。止める・画面を閉じると、もとの曲にもどる
 			UI.btn(sf, { text = if RV.preview then "試聴を止める" else "試聴（自分だけ）", kind = if RV.preview then "red" else "green", ts = 12, size = UDim2.fromOffset(pw, 40), pos = UDim2.fromOffset(W - pw, 514) }, function()
