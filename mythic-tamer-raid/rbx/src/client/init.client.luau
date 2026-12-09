@@ -3734,14 +3734,28 @@ do
 		label("パーティーの曲（落とし物のあいだ街で流す）", 266)
 		do
 			local names = require(Shared.Config.Audio).partySongs
-			local w = math.floor((W - 16) / 3)
+			local w = math.floor((W - 24) / 4)
 			for i, nm in names do
 				local on = cfg.song == i
 				UI.btn(sf, { text = (if on then "● " else "") .. nm, kind = if on then "gold" else "sub", ts = 12, size = UDim2.fromOffset(w, 40), pos = UDim2.fromOffset((i - 1) * (w + 8), 284) }, function()
 					cfg.song = i
+					if RV.preview then
+						Audio.bgm("party" .. i) -- 試聴中なら、えらんだ曲に切りかえる
+					end
 					openAdmin()
 				end)
 			end
+			-- 試聴：自分にだけ聞こえる（ほかの人には流れない）。止める・画面を閉じると、もとの曲にもどる
+			UI.btn(sf, { text = if RV.preview then "試聴を止める" else "試聴（自分だけ）", kind = if RV.preview then "red" else "green", ts = 12, size = UDim2.fromOffset(w, 40), pos = UDim2.fromOffset(3 * (w + 8), 284) }, function()
+				if RV.preview then
+					Audio.bgm(RV.preview)
+					RV.preview = nil
+				else
+					RV.preview = Audio.current()
+					Audio.bgm("party" .. cfg.song)
+				end
+				openAdmin()
+			end)
 		end
 		local hw = math.floor((W - 8) / 2)
 		UI.btn(sf, { text = "全サーバーで開始", kind = "green", ts = 15, size = UDim2.fromOffset(hw, 46), pos = UDim2.fromOffset(0, 332) }, function()
@@ -3821,6 +3835,13 @@ do
 		sf.AncestryChanged:Connect(function()
 			if not sf.Parent then
 				adminOpen = false
+				-- 管理者画面を閉じたら試聴をやめて、もとの曲にもどす（作り直しのときはすぐ開き直るので何もしない）
+				task.delay(0.3, function()
+					if not adminOpen and RV.preview then
+						Audio.bgm(RV.preview)
+						RV.preview = nil
+					end
+				end)
 			end
 		end)
 	end

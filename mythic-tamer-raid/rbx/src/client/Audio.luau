@@ -161,6 +161,11 @@ task.spawn(function()
 	end
 end)
 
+-- いま流している（流そうとしている）BGM の場面名（管理者の試聴のあと、もとの曲にもどすため）
+function Audio.current(): string
+	return want
+end
+
 function Audio.setMuted(m: boolean)
 	Audio.muted = m
 	if cur then
