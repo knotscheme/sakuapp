@@ -5071,17 +5071,18 @@ end
 
 -- イベントの告知（shared/Config/News.luau）。左に絵、右に見出し・日時・あと何時間・説明
 function P.news(ev, nowT: number)
-	open("news", "イベントのお知らせ", 720, 340, function(body)
+	open("news", "イベントのお知らせ", 720, 410, function(body)
 		local bg = Sprite.new("GachaBg/shop")
 		bg.Size = UDim2.fromScale(1, 1)
 		bg.ScaleType = Enum.ScaleType.Crop
 		bg.ImageColor3 = Color3.new(0.45, 0.45, 0.5)
 		bg.Parent = body
-		local LW = 380
+		-- 左：絵（横長 2:1 をそのまま全部見せる）と、その下に説明。右：見出し・日時・あと何時間・ボタン
+		local LW = 404
 		local pic = Sprite.new(ev.img)
-		pic.ScaleType = Enum.ScaleType.Crop
+		pic.ScaleType = Enum.ScaleType.Fit
 		pic.ResampleMode = Enum.ResamplerMode.Default
-		pic.Size = UDim2.new(0, LW, 1, -8)
+		pic.Size = UDim2.fromOffset(LW, LW / 2)
 		pic.Position = UDim2.fromOffset(0, 4)
 		pic.ZIndex = 2
 		pic.Parent = body
@@ -5111,11 +5112,11 @@ function P.news(ev, nowT: number)
 		local rt = UI.text({ Text = "イベント開催！", TextSize = 21, Size = UDim2.new(0.66, 0, 0, 32), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 3), ZIndex = 4, Parent = rib })
 		UI.stroke(rt, Color3.fromRGB(70, 8, 8), 2.5, 0)
 		UI.pop(rib)
-		UI.text({ Text = ev.title, TextSize = 16, TextWrapped = true, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, 52), ZIndex = 3, Parent = right })
-		local tag = UI.text({ Text = ev.when, TextSize = 13, TextColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(200, 40, 50), Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromOffset(0, 94), ZIndex = 3, Parent = right })
+		UI.text({ Text = ev.title, TextSize = 18, TextWrapped = true, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 50), Position = UDim2.fromOffset(0, 54), ZIndex = 3, Parent = right })
+		local tag = UI.text({ Text = ev.when, TextSize = 15, TextWrapped = true, TextColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(200, 40, 50), Size = UDim2.new(1, 0, 0, 48), Position = UDim2.fromOffset(0, 110), ZIndex = 3, Parent = right })
 		UI.noStroke(tag)
 		UI.corner(tag, 12)
-		local cd = UI.text({ Text = "", TextSize = 15, TextColor3 = Color3.fromRGB(122, 224, 106), Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 122), ZIndex = 3, Parent = right })
+		local cd = UI.text({ Text = "", TextSize = 17, TextWrapped = true, TextColor3 = Color3.fromRGB(122, 224, 106), Size = UDim2.new(1, 0, 0, 44), Position = UDim2.fromOffset(0, 166), ZIndex = 3, Parent = right })
 		local t0 = os.clock()
 		local function upd()
 			local t = nowT + (os.clock() - t0)
@@ -5136,7 +5137,12 @@ function P.news(ev, nowT: number)
 				upd()
 			end
 		end)
-		UI.text({ Text = ev.text, TextSize = 12, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = UI.C.text, Size = UDim2.new(1, 0, 0, 88), Position = UDim2.fromOffset(0, 146), ZIndex = 3, Parent = right })
+		local desc = UI.text({ Text = ev.text, TextSize = 15, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = UI.C.text, Size = UDim2.new(0, LW, 1, -(LW / 2 + 14)), Position = UDim2.fromOffset(0, LW / 2 + 12), ZIndex = 3, Parent = body })
+		local dsz = Instance.new("UITextSizeConstraint")
+		dsz.MinTextSize = 12
+		dsz.MaxTextSize = 15
+		dsz.Parent = desc
+		desc.TextScaled = true -- 長い説明でも枠に収める（12〜15px）
 		local okb = UI.btn(right, { text = "わかった！", kind = "gold", ts = 17, size = UDim2.new(1, 0, 0, 44), anchor = Vector2.new(0, 1), pos = UDim2.new(0, 0, 1, -4) }, function()
 			ctx.close()
 		end)

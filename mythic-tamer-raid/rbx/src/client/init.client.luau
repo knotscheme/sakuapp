@@ -3543,7 +3543,7 @@ do
 		local sf = UI.scroll(body, UDim2.fromScale(1, 1))
 		local W = bw - 12
 		local function label(t, y)
-			UI.text({ Text = t, TextSize = 12, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, y), Parent = sf })
+			UI.text({ Text = t, TextSize = 15, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, y - 2), Parent = sf })
 		end
 		local function toggles(y, list, set)
 			local w = math.floor((W - 16) / 3)
@@ -3584,7 +3584,7 @@ do
 		box(0, 150, math.floor(W / 2) - 8, cfg.max, "100", function(t)
 			cfg.max = tonumber(t) or cfg.max
 		end)
-		UI.text({ Text = "時間（分・1〜60）", TextSize = 12, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(0.5, 0, 0, 16), Position = UDim2.new(0.5, 0, 0, 132), Parent = sf })
+		UI.text({ Text = "時間（分・1〜60）", TextSize = 15, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(0.5, 0, 0, 18), Position = UDim2.new(0.5, 0, 0, 130), Parent = sf })
 		box(math.floor(W / 2), 150, math.floor(W / 2), cfg.min, "5", function(t)
 			cfg.min = tonumber(t) or cfg.min
 		end)
@@ -3592,7 +3592,7 @@ do
 		box(0, 218, math.floor(W / 2) - 8, cfg.cv, "ランダム", function(t)
 			cfg.cv = tonumber(t)
 		end)
-		UI.text({ Text = "ダイヤ1個の量（空欄＝1か5）", TextSize = 12, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(0.5, 0, 0, 16), Position = UDim2.new(0.5, 0, 0, 200), Parent = sf })
+		UI.text({ Text = "ダイヤ1個の量（空欄＝1か5）", TextSize = 15, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(0.5, 0, 0, 18), Position = UDim2.new(0.5, 0, 0, 198), Parent = sf })
 		box(math.floor(W / 2), 218, math.floor(W / 2), cfg.gv, "ランダム", function(t)
 			cfg.gv = tonumber(t)
 		end)
