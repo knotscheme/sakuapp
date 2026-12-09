@@ -79,14 +79,15 @@ for idx, (m, _, _) in enumerate(objs):
             if 0 <= Y < 128 and 0 <= X < 128 and patch[yy, xx, 3]:
                 canvas[Y, X] = patch[yy, xx]
     # 耳（頭の左＝後ろ側、x≦45・y57〜69）の上の髪は消す：今までの髪型と同じく耳を見せる（髪の筋が耳を横切らないように）
-    EARS = [int(v) for v in __import__('os').environ.get('EARS', '13,18').split(',') if v]  # 耳を出す髪型（短い髪）
+    EARS = [int(v) for v in __import__('os').environ.get('EARS', '').split(',') if v]  # 耳を出す髪型（短い髪）
+    EARFILL = [int(v) for v in __import__('os').environ.get('EARFILL', '').split(',') if v]  # 耳を髪でうめる髪型（ふつうはシートのまま）
     ear = (np.array(Image.open('rbx/assets/av/head_0.png'))[..., 3] > 0)
     ear[:57] = False
     ear[70:] = False
     ear[:, 46:] = False
     if num in EARS:
         canvas[ear] = 0
-    else:
+    elif num in EARFILL:
         # 耳を出さない髪型：耳の上を、となりの髪の色でうめて髪でかくす（筋が耳を横切って見えないように）
         al0 = (canvas[..., 3] > 0) & ~ear & (canvas[..., 0] >= 70)  # 線（暗い色）はうつさない
         if al0.any():
