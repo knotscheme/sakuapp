@@ -333,6 +333,10 @@ function Sprite.avatarLayers(key: string): { string }
 	if cape and cape ~= "none" then
 		table.insert(L, "Av/cape_" .. cape)
 	end
+	-- 後ろ髪（あごより下の髪）は体の後ろ。着ぐるみのときはフードの中なので描かない
+	if not KIGU[outfit] then
+		table.insert(L, "Av/hairb_" .. hair .. "_" .. hc)
+	end
 	table.insert(L, "Av/body_" .. skin .. "_" .. outfit .. (if TINTED[outfit] then "_" .. ot else ""))
 	table.insert(L, "Av/book_" .. (weapon or "novice"))
 	table.insert(L, "Av/head_" .. skin)
@@ -409,7 +413,7 @@ function Sprite.avatar(key: string, flip: boolean?, pose: string?): (any, number
 			dx, dy = P.book[1], P.book[2]
 		elseif kind == "cape" then
 			dy = P.cape
-		elseif kind == "head" or kind == "face" or kind == "hair" or kind == "hat" then
+		elseif kind == "head" or kind == "face" or kind == "hair" or kind == "hairb" or kind == "hat" then
 			dy = P.head
 		end
 		if flip then
@@ -496,7 +500,7 @@ local function avatarLayers(label: ImageLabel, key: string, flip: boolean?, pose
 			dx, dy = P.book[1], P.book[2]
 		elseif kind == "cape" then
 			dy = P.cape
-		elseif kind == "head" or kind == "face" or kind == "hair" or kind == "hat" then
+		elseif kind == "head" or kind == "face" or kind == "hair" or kind == "hairb" or kind == "hat" then
 			dy = P.head
 		end
 		if flip then

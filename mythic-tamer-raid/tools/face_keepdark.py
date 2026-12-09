@@ -5,7 +5,8 @@
 import numpy as np
 from PIL import Image
 EYES = [(63.8 - 8.15, 62.6), (63.8 + 8.15, 62.6)]
-for n, mode in [(17, 'ring'), (19, 'patch')]:
+import sys
+for n, mode in [t for t in [(17, 'ring'), (19, 'patch')] if str(t[0]) in (sys.argv[1:] or ['17', '19'])]:
     p = f'assets/pixel/final/face_{n:02d}.png'
     a = np.array(Image.open(p)).astype(int)
     rgb, al = a[..., :3], a[..., 3] > 0
@@ -17,7 +18,7 @@ for n, mode in [(17, 'ring'), (19, 'patch')]:
     if mode == 'ring':
         tgt = gray & (dist > 4.6)
     else:  # 眼帯：右向きにすると奥（左）の目。黒っぽい大きな塊とひも
-        tgt = gray & (L < 120) & ((xx < 63.8) | (yy < 56) | (yy > 68))
+        tgt = gray & (L < 150) & (np.hypot(xx - EYES[0][0], yy - EYES[0][1]) > 4.6)  # 見えている目（左）以外の暗い灰色
     k = np.where(tgt)
     a[k[0], k[1], :3] = np.minimum(a[k[0], k[1], :3], 0) + np.clip(rgb[k] * 0.3, 0, 24).astype(int)
     Image.fromarray(a.astype(np.uint8)).save(p)
