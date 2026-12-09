@@ -33,6 +33,12 @@ for k in big:
     ids = set(np.unique(lab[near & fg])) - {0}
     ids = {i for i in ids if i == k or sz[i - 1] < 2000}
     m = np.isin(lab, list(ids))
+    # 毛束のあいだの小さなすき間（シートでは背景が見えている）は髪で埋める。顔の穴のような大きな開口部はそのまま
+    holes, nh = ndimage.label(ndimage.binary_fill_holes(m) & ~m)
+    for hidx, hs in enumerate(ndimage.find_objects(holes)):
+        hm = holes[hs] == hidx + 1
+        if hm.sum() < 2500:
+            m[hs] |= hm
     ys, xs = np.where(m)
     objs.append((m, ys.min(), xs.min()))
 H = im.shape[0]
