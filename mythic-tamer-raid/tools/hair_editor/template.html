@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>髪型位置エディタ</title>
+<meta name="claude:search" content="ゲームキャラクターの髪型スプライトの位置を1ピクセル単位で調整するエディタ。髪型を選び、上下左右のボタンでずらし、頭や体と重ねたプレビューで確認する。調整結果はテキストとしてコピーできる。ドット絵のアバター着せ替えツールのような見た目。">
+<style>
+/* VOICE: 作業道具、静かで正確
+   IDEA: ドット絵の作業台、方眼紙の上にキャラを置く
+   PICTURE: 大きく拡大したキャラのプレビュー
+   COLOUR and TYPE: 濃紺の地、方眼の淡い線、ピンクのアクセント / M PLUS Rounded 1c
+   LAYOUT: 上にプレビューと操作、下に髪型一覧と書き出し */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1fa,#17142a);--card:light-dark(#fff,#221e3b);--ink:light-dark(#241f3d,#efeaff);--mut:light-dark(#6d6690,#a49dc8);--line:light-dark(#ddd6ee,#36305a);--ac:#ff4f9a;--grid:light-dark(#e9e4f5,#1e1a36)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+h1{font-size:22px;margin:0 0 4px}p{margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding:16px max(3vw,12px) 40px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;margin-top:12px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;justify-content:center}
+canvas{width:min(100%,512px);aspect-ratio:1;image-rendering:pixelated;background-color:var(--grid);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:6.25% 6.25%;border-radius:8px}
+.ctl{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.nm{font-size:20px;font-weight:700}.off{color:var(--mut);font-variant-numeric:tabular-nums}
+.pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:6px;justify-content:center}
+button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+button:active{transform:translateY(1px)}
+.pad button svg{width:22px;height:22px}
+.pad .c{font-size:13px}
+label{display:flex;align-items:center;gap:8px;font-size:15px;min-height:32px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1;padding:0 10px}
+.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+h2{font-size:17px;margin:22px 0 8px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.it{display:flex;flex-direction:column;align-items:center;padding:6px 4px;gap:2px;font-size:13px;position:relative}
+.it canvas{width:64px;background:none}
+.it[aria-pressed=true]{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac) inset}
+.it .d{position:absolute;top:4px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--ac)}
+textarea{width:100%;height:110px;font:14px/1.4 ui-monospace,monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px}
+.msg{color:var(--ac);font-size:14px;min-height:20px}
+.note{color:var(--mut);font-size:14px}
+@media(max-width:700px){.top{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>髪型位置エディタ</h1>
+<p class="note">髪型を選んで矢印で1ドットずつ動かします。終わったら下の「コピー」で設定をコピーして、チャットに貼ってください。</p>
+<div class="top">
+ <div class="stage"><canvas id="cv" width="128" height="128"></canvas></div>
+ <div class="ctl">
+  <div><div class="nm" id="nm"></div><div class="off" id="off"></div></div>
+  <div class="pad">
+   <span></span><button id="up" aria-label="上へ"><svg viewBox="0 0 24 24"><path d="M12 5l7 8h-5v6h-4v-6H5z" fill="currentColor"/></svg></button><span></span>
+   <button id="lf" aria-label="左へ"><svg viewBox="0 0 24 24"><path d="M5 12l8-7v5h6v4h-6v5z" fill="currentColor"/></svg></button>
+   <button id="rs" class="c">戻す</button>
+   <button id="rt" aria-label="右へ"><svg viewBox="0 0 24 24"><path d="M19 12l-8 7v-5H5v-4h6V5z" fill="currentColor"/></svg></button>
+   <span></span><button id="dn" aria-label="下へ"><svg viewBox="0 0 24 24"><path d="M12 19l-7-8h5V5h4v6h5z" fill="currentColor"/></svg></button><span></span>
+  </div>
+  <label><input type="checkbox" id="g1">頭の輪郭を表示</label>
+  <label><input type="checkbox" id="g2">髪を半透明にする</label>
+  <label><input type="checkbox" id="g3" checked>体を表示</label>
+  <div class="row"><button id="prev">前の髪型</button><button id="next">次の髪型</button></div>
+ </div>
+</div>
+<h2>髪型（ピンクの点＝調整済み）</h2>
+<div class="list" id="list"></div>
+<h2>設定の書き出し</h2>
+<textarea id="out" readonly></textarea>
+<div class="row" style="margin-top:8px"><button class="pri" id="cp">コピー</button><button id="clr">すべて元に戻す</button></div>
+<div class="msg" id="msg"></div>
+</div>
+<script>
+{
+/*DATA*/
+const K='hairpos1';let O={};try{O=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+const im={};const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
+let cur=0,outline=null;
+const $=id=>document.getElementById(id);
+const g=h=>O[h]||{dx:0,dy:0};
+function save(){try{localStorage.setItem(K,JSON.stringify(O))}catch(e){}}
+function draw(cx,i,full){
+ const h=H[i],o=g(h.id),c=cx.canvas;cx.clearRect(0,0,c.width,c.height);
+ const half=full&&$('g2').checked;
+ if(im[h.id+'b']){cx.globalAlpha=half?.45:1;cx.drawImage(im[h.id+'b'],o.dx,o.dy);cx.globalAlpha=1}
+ if(!full||$('g3').checked)cx.drawImage(im.body,0,0);
+ cx.drawImage(im.head,0,0);cx.drawImage(im.face,0,0);
+ cx.globalAlpha=half?.45:1;cx.drawImage(im[h.id],o.dx,o.dy);cx.globalAlpha=1;
+ if(full&&$('g1').checked&&outline)cx.drawImage(outline,0,0);
+}
+function render(){
+ draw($('cv').getContext('2d'),cur,true);
+ const h=H[cur],o=g(h.id);$('nm').textContent=h.n;
+ $('off').textContent='横 '+(o.dx>0?'+':'')+o.dx+' / 縦 '+(o.dy>0?'+':'')+o.dy+'（右・下がプラス）';
+ document.querySelectorAll('.it').forEach((b,i)=>{b.setAttribute('aria-pressed',i===cur);draw(b.querySelector('canvas').getContext('2d'),i,false);
+  const m=g(H[i].id);b.querySelector('.d').style.display=(m.dx||m.dy)?'block':'none'});
+ const e={};for(const k in O)if(O[k].dx||O[k].dy)e[k]=O[k];
+ $('out').value=Object.keys(e).length?JSON.stringify(e):'（まだ調整していません）';
+}
+function mv(dx,dy){const id=H[cur].id,o={...g(id)};o.dx+=dx;o.dy+=dy;O[id]=o;save();render()}
+function sel(i){cur=(i+H.length)%H.length;render()}
+$('up').onclick=()=>mv(0,-1);$('dn').onclick=()=>mv(0,1);$('lf').onclick=()=>mv(-1,0);$('rt').onclick=()=>mv(1,0);
+$('rs').onclick=()=>{delete O[H[cur].id];save();render()};
+$('prev').onclick=()=>sel(cur-1);$('next').onclick=()=>sel(cur+1);
+['g1','g2','g3'].forEach(i=>$(i).onchange=render);
+$('clr').onclick=()=>{if($('clr').dataset.k){O={};save();render();$('clr').textContent='すべて元に戻す';delete $('clr').dataset.k}else{$('clr').dataset.k=1;$('clr').textContent='もう一度押すと全部戻します'}};
+$('cp').onclick=async()=>{const t=$('out').value;try{await navigator.clipboard.writeText(t);$('msg').textContent='コピーしました'}catch(e){$('out').select();$('msg').textContent='自動コピーできませんでした。上の文字を長押しでコピーしてください'}};
+document.addEventListener('keydown',e=>{const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(m&&e.target.tagName!=='TEXTAREA'){e.preventDefault();mv(...m)}});
+(async()=>{
+ for(const k in B)im[k]=await load(B[k]);
+ for(const h of H){im[h.id]=await load(h.f);if(h.b)im[h.id+'b']=await load(h.b)}
+ const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.drawImage(im.head,0,0);
+ const d=x.getImageData(0,0,128,128),a=d.data,o=x.createImageData(128,128);
+ const A=(i,j)=>i<0||j<0||i>127||j>127?0:a[(j*128+i)*4+3]>40;
+ for(let j=0;j<128;j++)for(let i=0;i<128;i++)if(A(i,j)&&(!A(i-1,j)||!A(i+1,j)||!A(i,j-1)||!A(i,j+1))){const p=(j*128+i)*4;o.data[p]=255;o.data[p+1]=40;o.data[p+2]=140;o.data[p+3]=255}
+ x.clearRect(0,0,128,128);x.putImageData(o,0,0);outline=c;
+ $('list').innerHTML=H.map((h,i)=>'<button class="it" data-i="'+i+'"><span class="d"></span><canvas width="128" height="128"></canvas>'+h.n+'</button>').join('');
+ document.querySelectorAll('.it').forEach(b=>b.onclick=()=>{sel(+b.dataset.i);window.scrollTo({top:0,behavior:'smooth'})});
+ render();
+})();
+}
+</script></body></html>
