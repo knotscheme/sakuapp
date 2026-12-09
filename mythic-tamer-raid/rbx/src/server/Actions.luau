@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local G = require(Shared.Config.Game)
+local LOOKP = require(Shared.Config.Looks).PRICE
 local Eggs = require(Shared.Config.Eggs)
 local Monsters = require(Shared.Config.Monsters)
 local F = require(Shared.Formulas)
@@ -216,7 +217,7 @@ function H.avatar(d, cfg)
 		end
 	end
 	for _, k in { cfg.outfit, cfg.hat, cfg.cape, cfg.hair, cfg.face } do
-		local lp = G.LOOKP[k]
+		local lp = LOOKP[k]
 		if lp and lp <= 0 then
 			continue
 		end
