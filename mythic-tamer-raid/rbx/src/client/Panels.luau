@@ -358,6 +358,10 @@ do
 		atk = { "攻撃", "up_atk", "連れているモンスター全員の攻撃力が上がる", function(l) return "攻撃 +" .. 3 * (l - 1) .. "%" end },
 		hp = { "体力", "up_hp", "テイマーの最大HPが上がる（敵のダメージは増えない）", function(l) return "最大HP +" .. pc(F.hpUp(l) - 1) end },
 		def = { "防御", "up_def", "テイマーが受けるダメージが減る", function(l) return "ダメージ -" .. pc(F.defUp(l)) end },
+		crit = { "会心", "up_crit", "モンスターの攻撃がクリティカルになりやすい", function(l) return "会心率 +" .. pc(F.critUp(l)) end },
+		ougi = { "奥義", "up_ougi", "モンスターの奥義のダメージが上がる", function(l) return "奥義 +" .. pc(F.ougiUp(l) - 1) end },
+		dlen = { "持久", "up_dlen", "ダッシュで長く走れる", function(l) return "走れる時間 " .. string.format("%.1f", 4 * F.dashLen(l)) .. "秒" end },
+		dreg = { "回復", "up_dreg", "ダッシュのゲージがはやく満タンに戻る", function(l) return "満タンまで " .. string.format("%.1f", 3 / F.dashReg(l)) .. "秒" end },
 		idle = { "放置", "up_idle", "街にいない間にたまるコインが増える", function(l) return "上限 " .. F.idleH(l) .. "時間・+" .. math.floor((F.idleR(l) - 1) * 100 + 0.5) .. "%" end },
 	}
 	-- 1回強化したときに増えるぶん（マスの上に浮かぶ文字）
@@ -365,15 +369,20 @@ do
 		atk = function() return "攻撃 +3%" end,
 		hp = function() return "最大HP +2%" end,
 		def = function() return "ダメージ -0.3%" end,
+		crit = function() return "会心率 +0.1%" end,
+		ougi = function() return "奥義 +2%" end,
+		dlen = function() return "走れる時間 +0.08秒" end,
+		dreg = function() return "回復の速さ +2%" end,
 		idle = function(l)
 			local g = math.floor((F.idleR(l + 1) - F.idleR(l)) * 1000 + 0.5) / 10
 			return if g > 0 then "コイン +" .. g .. "%" else "放置 UP" end,
 	}
 	local CATS = {
-		{ k = "battle", n = "バトル", hex = "red", ic = "up_battle", col = Color3.fromRGB(255, 90, 90), rows = { "atk", "hp", "def" } },
+		{ k = "battle", n = "バトル", hex = "red", ic = "up_battle", col = Color3.fromRGB(255, 90, 90), rows = { "atk", "hp", "def", "crit", "ougi" } },
 		{ k = "idle", n = "放置", hex = "gold", ic = "up_idle", col = Color3.fromRGB(255, 205, 70), rows = { "idle" } },
 		{ k = "mon", n = "モンスター", hex = "purple", ic = "up_mon", col = Color3.fromRGB(190, 120, 255) },
 		{ k = "egg", n = "たまご", hex = "blue", ic = "up_egg", col = Color3.fromRGB(90, 170, 255) },
+		{ k = "adv", n = "冒険", hex = "orange", ic = "up_adv", col = Color3.fromRGB(255, 150, 60), rows = { "dlen", "dreg" } },
 	}
 	-- 分野のマスの一覧：{ n, ic, k（強化のキー）, own, open, cur, lo, hi（レベルのはば）, gem, desc, now, nxt, price }
 	local function nodes(c, d)
@@ -385,7 +394,7 @@ do
 				local lv = up[k] or 1
 				for j = 1, 10 do
 					local lo, hi = (j - 1) * 10, math.min(F.UP_MAX, j * 10)
-					table.insert(L, { n = X[1] .. ROM[j], ic = X[2], k = k, row = ri, own = lv >= hi, open = lv >= lo, lv = lv, lo = lo, hi = hi, desc = X[3], now = X[4](lv), nxt = if lv < F.UP_MAX then X[4](lv + 1) else nil, price = F.upCost(if k == "idle" then "idle" else "atk", lv) })
+					table.insert(L, { n = X[1] .. ROM[j], ic = X[2], k = k, row = ri, own = lv >= hi, open = lv >= lo, lv = lv, lo = lo, hi = hi, desc = X[3], now = X[4](lv), nxt = if lv < F.UP_MAX then X[4](lv + 1) else nil, price = F.upCost(if k == "idle" or k == "dlen" or k == "dreg" then "idle" else "atk", lv) })
 				end
 			end
 		elseif c.k == "mon" then
@@ -490,6 +499,11 @@ do
 			b.ImageColor3 = Color3.fromRGB(150, 150, 160)
 		end
 		b.Parent = parent
+		-- まだ絵がないアイコンは、似た絵で代わりに出す
+		local ALT = { up_crit = "up_atk", up_ougi = "btn_ougi", up_dlen = "btn_dash", up_dreg = "btn_dash_on", up_adv = "btn_dash" }
+		if not Sprite.rectOf("Icon/" .. icon) and ALT[icon] then
+			icon = ALT[icon]
+		end
 		local im = Sprite.new("Icon/" .. icon)
 		im.ScaleType = Enum.ScaleType.Fit
 		im.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -569,7 +583,7 @@ do
 				local cx, cy = math.floor(W / 2), math.floor(H / 2) - 18
 				ax, ay = cx, cy
 				local dx, dy = math.floor(HS * 0.86 * 0.5 + 6), math.floor(HS * 0.75 + 4)
-				local POS = { battle = { -1, -1 }, idle = { 1, -1 }, mon = { -1, 1 }, egg = { 1, 1 } }
+				local POS = { battle = { -1, -1 }, idle = { 1, -1 }, mon = { -1, 1 }, egg = { 1, 1 }, adv = { 2, 0 } }
 				for _, c in CATS do
 					local a, t = steps(c, d)
 					local pp = POS[c.k]
@@ -580,7 +594,7 @@ do
 					end)
 					-- 分野の外がわへ：中の項目（攻撃・体力・防御…）を小さい六角形で並べる。押すとその項目の次のマスを開く
 					-- コインが足りて強化できる項目は、後ろで光の輪が回る
-					local SHORT = { atk = "攻撃", hp = "体力", def = "防御", idle = "放置", slot = "編成枠", box = "BOX", egg = "BOX" }
+					local SHORT = { atk = "攻撃", hp = "体力", def = "防御", crit = "会心", ougi = "奥義", dlen = "持久", dreg = "回復", idle = "放置", slot = "編成枠", box = "BOX", egg = "BOX" }
 					local L = nodes(c, d)
 					local items, seen = {}, {}
 					for i, nd in L do
@@ -628,7 +642,7 @@ do
 				local HS = 68
 				local w = math.floor(HS * 0.86)
 				local g = 6
-				local DIR = { { w + g, 0 }, { -(w + g) / 2, HS * 0.75 + g }, { -(w + g) / 2, -(HS * 0.75 + g) } }
+				local DIR = { { w + g, 0 }, { -(w + g) / 2, HS * 0.75 + g }, { -(w + g) / 2, -(HS * 0.75 + g) }, { (w + g) / 2, HS * 0.75 + g }, { (w + g) / 2, -(HS * 0.75 + g) } }
 				-- 次に強化できるマス：行（攻撃・体力・防御…）ごとに1つずつ光らせる
 				local nextI, nextOf = nil, {}
 				for i, nd in L do

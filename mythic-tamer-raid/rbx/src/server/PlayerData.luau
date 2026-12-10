@@ -29,7 +29,7 @@ local function default()
 		ownCls = { BeastTamer = true }, -- 買ったクラス（クラスの館でだけ買う・切りかえる）
 		weapon = "novice",
 		ownBook = { novice = true },
-		up = { atk = 1, idle = 1, slot = 3, box = 30, egg = 12, hp = 1, def = 1 }, -- hp・def：強化の体力・防御
+		up = { atk = 1, idle = 1, slot = 3, box = 30, egg = 12, hp = 1, def = 1, crit = 1, ougi = 1, dlen = 1, dreg = 1 }, -- hp・def：強化の体力・防御
 		baits = { normal = 10, good = 3, super = 1, Fire = 0, Water = 0, Grass = 2, Light = 0, Dark = 0 },
 		mons = {
 			{ uid = 1, id = "slime_Grass", lv = 6, rank = 1 },

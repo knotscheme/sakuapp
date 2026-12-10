@@ -127,6 +127,20 @@ end
 function F.defUp(l: number?): number
 	return 0.003 * ((l or 1) - 1)
 end
+-- 会心＝クリティカル率に足す（Lv100で+9.9%）、奥義＝奥義のダメージ倍率（Lv100で約3倍）
+function F.critUp(l: number?): number
+	return 0.001 * ((l or 1) - 1)
+end
+function F.ougiUp(l: number?): number
+	return 1 + 0.02 * ((l or 1) - 1)
+end
+-- ダッシュ持久＝走れる時間の倍率（Lv100で4秒→約12秒）、ダッシュ回復＝回復の速さの倍率（Lv100で3秒→1秒）
+function F.dashLen(l: number?): number
+	return 1 + 0.02 * ((l or 1) - 1)
+end
+function F.dashReg(l: number?): number
+	return 1 + 0.02 * ((l or 1) - 1)
+end
 
 -- テイマーのHP：レベルのHP（敵の攻撃の基準）＋連れているモンスターの攻撃力の合計の80%（レベルのHPの3倍まで）。st＝管理者イベントの倍率
 function F.heroHp(lv: number, party, cls: string, st: number?, upHp: number?): (number, number)

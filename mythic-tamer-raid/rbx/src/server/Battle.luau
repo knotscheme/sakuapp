@@ -195,6 +195,8 @@ function Battle.new(members, cfg)
 			av = avKey(prof.av, prof.weapon),
 			upAtk = prof.up.atk,
 			udr = F.defUp(prof.up.def), -- 強化の防御：受けるダメージを減らす割合
+			ucrit = F.critUp(prof.up.crit), -- 強化の会心
+			uou = F.ougiUp(prof.up.ougi), -- 強化の奥義
 			eggs = {},
 			bc = 0, -- プレゼントのコイン（クラスの倍率はかけない）
 			gems = 0,
@@ -417,7 +419,7 @@ function Battle:hit(src, e, base: number, o)
 	else
 		em = F.elemM(src.ek, e.ek, src.cls)
 	end
-	local crit = self.critT > 0 or rng:NextNumber() < 0.08 + (o.crit or 0) + (PS.crit or 0) + (src.bcrit or 0) + (src.owner.scrit or 0) + (C.crit or 0)
+	local crit = self.critT > 0 or rng:NextNumber() < 0.08 + (o.crit or 0) + (PS.crit or 0) + (src.bcrit or 0) + (src.owner.scrit or 0) + (src.owner.ucrit or 0) + (C.crit or 0)
 	if PS.slow then
 		e.slowT = 3
 	end
@@ -672,7 +674,7 @@ function Battle:ougi(m)
 			-- レイド限定キャラ：ボスが出て消えてから大技が当たる（演出に合わせて少し遅らせる）
 			-- （カットイン2.4秒＋ボス召喚2.3秒＋大技が当たるまで約1秒）
 			local d0 = if SK.sec and string.sub(SK.sec, 1, 3) == "rd_" then 5.9 else 0.2
-			table.insert(self.shots, { t = d0 + i * 0.045, src = m, e = e, o = { m = O.m, big = true, fv = 2 } })
+			table.insert(self.shots, { t = d0 + i * 0.045, src = m, e = e, o = { m = (O.m or 1) * (ow.uou or 1), big = true, fv = 2 } })
 			i += 1
 		end
 	end

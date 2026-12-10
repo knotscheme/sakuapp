@@ -44,6 +44,10 @@ local UPG = {
 	idle = { cost = function(l) return F.upCost("idle", l) end, max = F.UP_MAX },
 	hp = { cost = function(l) return F.upCost("atk", l) end, max = F.UP_MAX }, -- 体力（テイマーの最大HP）
 	def = { cost = function(l) return F.upCost("atk", l) end, max = F.UP_MAX }, -- 防御（受けるダメージ減）
+	crit = { cost = function(l) return F.upCost("atk", l) end, max = F.UP_MAX }, -- 会心（クリティカル率）
+	ougi = { cost = function(l) return F.upCost("atk", l) end, max = F.UP_MAX }, -- 奥義（奥義のダメージ）
+	dlen = { cost = function(l) return F.upCost("idle", l) end, max = F.UP_MAX }, -- ダッシュ持久（長く走れる）
+	dreg = { cost = function(l) return F.upCost("idle", l) end, max = F.UP_MAX }, -- ダッシュ回復（ゲージがはやく戻る）
 	slot = { cost = function(l) return if l == 3 then 1000 else 3000 end, max = 5 },
 	box = { cost = function(_l) return 100 end, max = 1000, gems = true }, -- ダイヤ100で+50体（最大1000体）
 	egg = { cost = function(_l) return 100 end, max = 1000, gems = true }, -- たまごBOX：ダイヤ100で+50個（最大1000個）

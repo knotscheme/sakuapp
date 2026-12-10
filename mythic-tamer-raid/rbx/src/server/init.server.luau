@@ -1188,7 +1188,7 @@ local acc = 0
 -- ダッシュ：ボタンを1回押すとオン（もう1回でオフ）。オンの間は歩くと1.8倍の速さ。
 -- スタミナは歩いてダッシュしている間だけ減り（約4秒で空）、空になると「つかれ」て普通の速さに。
 -- ダッシュしていないと1秒後から回復（約3秒で満タン）。満タンに戻ると、オンならまたダッシュ
-local DASH = { mul = 1.8, drain = 1 / 4, regen = 1 / 3, wait = 1 }
+local DASH = { mul = 1.8, drain = 1 / 4, regen = 1 / 3, wait = 1, F = require(ReplicatedStorage:WaitForChild("Shared").Formulas) } -- F：強化（ダッシュ持久・回復）の倍率
 local dash: { [Player]: { on: boolean, st: number, rest: number, tired: boolean, mv: number } } = {}
 local function dashOf(plr: Player)
 	local s = dash[plr]
@@ -1217,9 +1217,10 @@ Battle.speedMul = dashMul
 local dashAcc = 0
 RunService.Heartbeat:Connect(function(dt)
 	local now = os.clock()
-	for _, s in dash do
+	for plr, s in dash do
 		if s.on and not s.tired and now - s.mv < 0.2 then
-			s.st = math.max(0, s.st - DASH.drain * dt)
+			local up = PD.profiles[plr] and PD.profiles[plr].up
+			s.st = math.max(0, s.st - DASH.drain / DASH.F.dashLen(up and up.dlen) * dt)
 			s.rest = 0
 			if s.st <= 0 then
 				s.tired = true
@@ -1227,7 +1228,8 @@ RunService.Heartbeat:Connect(function(dt)
 		else
 			s.rest += dt
 			if s.rest >= DASH.wait then
-				s.st = math.min(1, s.st + DASH.regen * dt)
+				local up = PD.profiles[plr] and PD.profiles[plr].up
+				s.st = math.min(1, s.st + DASH.regen * DASH.F.dashReg(up and up.dreg) * dt)
 				if s.st >= 1 then
 					s.tired = false
 				end
