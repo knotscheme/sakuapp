@@ -815,9 +815,24 @@ do
 				ta, tt = a, t
 			end
 			rays.Position = UDim2.fromOffset(ax, ay)
+			-- 枝を開いているとき：左下に「戻る」（まん中の画面へ）
+			if cat then
+				local rb = UI.btn(bg, { text = "戻る", kind = "sub", ts = 16, size = UDim2.fromOffset(110, 40), anchor = Vector2.new(0, 1), pos = UDim2.new(0, 10, 1, -6) }, function()
+					view, sel, lastView = nil, nil, nil
+					P.refresh()
+				end)
+				rb.ZIndex = 9
+				for _, ch in rb:GetDescendants() do
+					if ch:IsA("GuiObject") then
+						ch.ZIndex += 9
+					end
+				end
+			end
 			-- 下：すすみぐあい
-			local pbW = math.min(380, W - 40)
-			local pb = UI.frame({ BackgroundColor3 = Color3.fromRGB(30, 26, 56), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(pbW, 24), Position = UDim2.new(0.5, if cat then -math.floor(cardW / 2) else 0, 1, -12), ZIndex = 7, Parent = bg })
+			-- 枝のときは「戻る」の右から、説明のカードの左までのまん中
+			local pbW = if cat then math.min(380, W - cardW - 12 - 140) else math.min(380, W - 40)
+			local pcx = if cat then math.floor((130 + W - cardW - 12) / 2) else math.floor(W / 2)
+			local pb = UI.frame({ BackgroundColor3 = Color3.fromRGB(30, 26, 56), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(pbW, 24), Position = UDim2.new(0, pcx, 1, -12), ZIndex = 7, Parent = bg })
 			UI.corner(pb, 12)
 			UI.stroke(pb, Color3.fromRGB(6, 6, 16), 2, 0)
 			local fill = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 196, 50), Size = UDim2.fromScale(math.clamp(ta / math.max(1, tt), 0, 1), 1), ZIndex = 8, Parent = pb })
