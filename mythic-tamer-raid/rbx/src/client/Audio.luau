@@ -168,6 +168,15 @@ function Audio.current(): string
 	return want
 end
 
+-- ガチャの演出中は BGM を小さくして効果音を目立たせる
+Audio.ducked = false
+function Audio.duck(on: boolean)
+	Audio.ducked = on
+	if cur and not Audio.muted then
+		fade(cur, if on then Cfg.bgmVolume * 0.2 else Cfg.bgmVolume, 0.5)
+	end
+end
+
 function Audio.setMuted(m: boolean)
 	Audio.muted = m
 	if cur then

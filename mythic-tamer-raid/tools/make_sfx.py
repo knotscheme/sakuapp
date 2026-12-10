@@ -302,3 +302,83 @@ for n in (C, C + 4, C + 7, C + 12):
 tt = t_(0.6)
 parts.append((0.45, np.sin(2 * np.pi * np.cumsum(50 + 100 * np.exp(-tt * 8)) / SR) * np.exp(-tt / 0.25) * 0.9))
 save('u_get', mix(parts, 2.2), wet=0.35, size=1.2)
+
+
+# 10) ガチャのはじめの空（2026-12-10）：空ごと・できごとごとの音
+# 青空：明るいハープのアルペジオ
+parts = [(i * 0.07, bell(midi(n), 1.2, 0.4, 0.5)) for i, n in enumerate([72, 76, 79, 84, 88, 91])]
+save('s_day', mix(parts, 1.8), wet=0.3)
+# 夜空：神秘的なチャイム（短調っぽく）＋低いパッド
+t = t_(2.4)
+pad = sum(np.sin(2 * np.pi * midi(n) * t) for n in (45, 52, 57)) * np.clip(t / 0.6, 0, 1) * np.exp(-t / 1.6) * 0.25
+parts = [(0, pad)] + [(0.1 + i * 0.16, bell(midi(n), 1.6, 0.7, 0.4)) for i, n in enumerate([81, 76, 84, 88])]
+save('s_night', mix(parts, 2.6), wet=0.45, size=1.3)
+# 小鳥のさえずり
+parts = []
+for k in range(9):
+    d = 0.12
+    tt = t_(d)
+    f0 = 2600 + rng.random() * 1400
+    ch = np.sin(2 * np.pi * np.cumsum(f0 + 900 * np.sin(2 * np.pi * 30 * tt)) / SR) * env(len(tt), 0.005, 0.04)
+    parts.append((k * 0.13 + rng.random() * 0.05, ch * 0.5))
+save('s_birds', mix(parts, 1.6), wet=0.2)
+# 流れ星：ヒューン（高い音が下がる）＋きらきら
+d = 1.2
+t = t_(d)
+wh = (hp(noise(d), 3000) * np.sin(np.pi * t / d) ** 2) * 0.4 + sweep(3200, 1200, d, 0.15) * np.sin(np.pi * t / d)
+parts = [(0, wh)] + [(0.3 + i * 0.08, bell(midi(n), 0.8, 0.25, 0.25)) for i, n in enumerate([96, 100, 103, 108])]
+save('s_whoosh', mix(parts, 1.6), wet=0.35)
+# 流星群：きらきらの雨＋何本ものヒューン＋盛り上がるパッド
+d = 3.2
+t = t_(d)
+pad = sum(np.sin(2 * np.pi * midi(n) * t) * (1 + 0.3 * np.sin(2 * np.pi * 5 * t)) for n in (60, 64, 67, 72)) * np.clip(t / 1.5, 0, 1) * np.clip((d - t) / 0.6, 0, 1) * 0.15
+parts = [(0, pad)]
+for k in range(30):
+    parts.append((rng.random() * 2.6, bell(midi(rng.choice([88, 91, 96, 100, 103, 108])), 0.8, 0.25, 0.2)))
+for k in range(6):
+    w = hp(noise(0.6), 3000) * np.sin(np.pi * t_(0.6) / 0.6) ** 2 * 0.3
+    parts.append((k * 0.4, w))
+save('s_shower', mix(parts, d), wet=0.4, size=1.3)
+# 鼓動（竜の目）：ドクン、ドクン
+parts = []
+for at in (0, 0.55):
+    tt = t_(0.4)
+    th = np.sin(2 * np.pi * np.cumsum(45 + 40 * np.exp(-tt * 20)) / SR) * np.exp(-tt / 0.12)
+    parts += [(at, th), (at + 0.16, th * 0.7)]
+save('s_heart', mix(parts, 1.3), wet=0.15, gain=0.95)
+# 竜の咆哮：のこぎり波のうなり＋ざらつき（フォルマントっぽく帯域を動かす）
+d = 2.0
+t = t_(d)
+f = 90 + 60 * np.sin(np.pi * t / d) + 8 * np.sin(2 * np.pi * 9 * t)
+ph = np.cumsum(f) / SR
+saw = sum(np.sin(2 * np.pi * k * ph) / k for k in range(1, 30))
+grit = lp(noise(d), 2500) * 0.6
+x = (saw * 0.6 + grit) * np.clip(t / 0.08, 0, 1) * np.clip((d - t) / 0.6, 0, 1)
+roar = lp(x, 1800) + hp(lp(x, 4000), 700) * 0.5
+save('s_roar', roar, wet=0.35, size=1.4, gain=0.95)
+# 天へ昇る：大きく上がるヒューン＋明るい和音
+d = 2.2
+t = t_(d)
+rise = (lp(noise(d), 600) * (1 - t / d) + hp(noise(d), 2500) * (t / d)) * (t / d) * 0.8 + sweep(120, 900, d, 0.25) * (t / d)
+parts = [(0, rise)] + [(1.6, bell(midi(n), 2.0, 1.0, 0.35)) for n in (72, 76, 79, 84, 88)] + [(1.6, brass(midi(n - 12), 1.2, 0.3)) for n in (72, 76, 79)]
+save('s_rise', mix(parts, 3.4), wet=0.4, size=1.3)
+# 鳳凰：高い鳴き声（ビブラート）＋炎のごうっ
+d = 1.6
+t = t_(d)
+f = 1500 + 700 * np.sin(np.pi * t / d) + 60 * np.sin(2 * np.pi * 11 * t)
+cry = sum(np.sin(2 * np.pi * k * np.cumsum(f) / SR) / k ** 1.5 for k in range(1, 6)) * np.clip(t / 0.05, 0, 1) * np.exp(-t / 0.7) * 0.5
+flame = lp(noise(d), 1500) * np.sin(np.pi * t / d) * 0.6
+save('s_cry', cry + flame, wet=0.35)
+# サンタ：鈴の音（シャンシャン）
+parts = []
+for k in range(10):
+    n = int(0.25 * SR)
+    jing = hp(noise(0.25), 5000) * env(n, 0.002, 0.06) * 0.4
+    parts += [(k * 0.18, jing), (k * 0.18, bell(midi(96 + (k % 2) * 3), 0.5, 0.15, 0.2))]
+save('s_bells', mix(parts, 2.2), wet=0.25)
+# 日食：不気味な低いうなり＋ゴーン
+d = 2.6
+t = t_(d)
+drone = (sweep(55, 45, d, 0.6) + np.sin(2 * np.pi * 58 * t) * 0.4) * np.clip(t / 0.5, 0, 1) * np.clip((d - t) / 0.5, 0, 1)
+gong = sum(a * np.sin(2 * np.pi * 82 * k * t) * np.exp(-t / (1.8 / k ** .5)) for k, a in ((1, 1), (2.76, .5), (5.4, .3)))
+save('s_drone', drone + gong * 0.4, wet=0.45, size=1.4)

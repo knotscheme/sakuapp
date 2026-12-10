@@ -1391,3 +1391,4 @@ isolated on solid flat magenta background #FF00FF, no ground shadow, no text
 - 絵：GachaBg/day・sunset・night、Fx/gsky_{white,sparrow,blue}{1-3}・phoenix{1-3}・dragon{1-3}・sleigh{1,2}・star{1-3}・moon・eclipse・rainbow（tools/cut_gacha_sky.py）
 - 神竜：雲（gsky_cloud1-3）が流れる中を竜が遠くから迫り、1枚の絵をなめらかにうねらせて横切り（コマ切りかえなし・正面顔は使わない）、遠くで稲光→金の光の輪。そり：斜め前向き（gsky_sleighf1-2）で月から左下の手前へ
 - 神竜祭のウルトラ（35%）：暗やみ→竜の目のアップ（GachaBg/eye_c）→カッと開く（eye_o・画面ゆれ）→雲の下から竜が天へ昇る（Fx/gsky_rise）→光の柱→流星群。20%は横長の竜（Fx/gsky_long）が雲の奥をなめらかに横切る
+- 空の音（tools/make_sfx.py → SfxSprite）：s_day・s_night（空が出るとき）、s_birds、s_whoosh（流れ星）、s_shower（流星群）、s_heart（竜の目の鼓動）、s_roar（咆哮）、s_rise（天へ昇る）、s_cry（鳳凰）、s_bells（サンタの鈴）、s_drone（日食）。空の音は音量1.6、ガチャのほかの音は1.4。演出中は BGM を2割に下げる（Audio.duck）

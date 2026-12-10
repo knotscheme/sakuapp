@@ -369,11 +369,11 @@ local function ultReveal(x, bg: Frame, scale: number)
 		end
 	end
 	-- 1) カットイン
-	Audio.sfx("u_slash")
+	Audio.sfx("u_slash", nil, 1.4)
 	local d = Fx.cutIn({ rar = "Ultra", el = m.el, tag = "奥義", sub = m.n, name = SK.ou.n, mon = x.id, shiny = x.shiny, parent = lay })
 	task.delay(math.max(0, d - 1.3), function()
 		if not skipped and lay.Parent then
-			Audio.sfx("u_charge")
+			Audio.sfx("u_charge", nil, 1.4)
 		end
 	end)
 	hold(d)
@@ -406,7 +406,7 @@ local function ultReveal(x, bg: Frame, scale: number)
 		-- 3) 一瞬止まって真っ白 → 大爆発
 		local wf = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0, Size = UDim2.fromScale(1, 1), ZIndex = 60, Parent = lay })
 		hold(0.18)
-		Audio.sfx("u_blast")
+		Audio.sfx("u_blast", nil, 1.4)
 		Audio.sfx("u_" .. string.lower(m.el or "light"))
 		UI.tween(wf, 0.5, { BackgroundTransparency = 1 })
 		task.delay(0.55, function()
@@ -442,7 +442,7 @@ local function ultReveal(x, bg: Frame, scale: number)
 		end
 		task.delay(1.1, function()
 			if not skipped and lay.Parent then
-				Audio.sfx("u_ring")
+				Audio.sfx("u_ring", nil, 1.4)
 			end
 		end)
 		hold(t + 0.3)
@@ -463,7 +463,7 @@ local function ultReveal(x, bg: Frame, scale: number)
 		big.ZIndex = 6
 		big.Parent = stg
 		UI.tween(big, 0.35, { Size = UDim2.fromOffset(300, 300) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-		Audio.sfx("u_get")
+		Audio.sfx("u_get", nil, 1.4)
 		task.wait(0.3)
 		local st = UI.text({ Text = "GET!!", TextSize = 64, TextColor3 = Color3.fromRGB(255, 220, 80), Rotation = -12, Size = UDim2.fromOffset(300, 70), Position = UDim2.fromOffset(450, 40), ZIndex = 20, Parent = stg })
 		UI.pop(st)
@@ -479,7 +479,15 @@ end
 -- 絵：GachaBg/day・sunset・night、Fx/gsky_*（鳥・鳳凰・流れ星。竜・そり・虹・月は絵があるときだけ）
 local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: string?, W: (number) -> ())
 	local cur: ImageLabel? = nil
+	local function S(n: string)
+		Audio.sfx(n, 0, 1.6)
+	end
 	local function setSky(name: string, t: number)
+		if name == "day" then
+			S("s_day")
+		elseif name == "night" then
+			S("s_night")
+		end
 		local s = Sprite.new("GachaBg/" .. name)
 		s.Size = UDim2.fromScale(1, 1)
 		s.ScaleType = Enum.ScaleType.Crop
@@ -564,6 +572,7 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 		end)
 	end
 	local function birds(blue: boolean)
+		S("s_birds")
 		for i = 1, 6 do
 			local k = if i % 2 == 0 then "gsky_white" else "gsky_sparrow"
 			task.delay(i * 0.12, function()
@@ -578,7 +587,7 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 					return
 				end
 				local b = flyer("gsky_blue", 3, 60, 42, 120, 1.6, 3, 20)
-				Audio.sfx("g_card2")
+				S("g_card2")
 				-- きらきらを落としていく
 				task.spawn(function()
 					while b.Parent do
@@ -596,6 +605,7 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 	end
 	-- 流れ星（頭が左下・尾が右上の絵。右上から左下へ流れる）
 	local function star(i: number, x: number, y: number, sz: number, dur: number, col: Color3?)
+		S("s_whoosh")
 		local s = img("gsky_star" .. i, sz, sz, x, y, 2)
 		if col then
 			s.ImageColor3 = col
@@ -610,7 +620,8 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 		return s
 	end
 	local function shower()
-		Audio.sfx("g_secret")
+		S("s_shower")
+		S("g_secret")
 		for k = 1, 16 do
 			task.delay(k * 0.09, function()
 				if stage.Parent then
@@ -647,11 +658,12 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 			W(0.8)
 			local ec = img("gsky_eclipse", 190, 190, 360, 110, 3)
 			ec.ImageTransparency = 1
-			Audio.sfx("u_dark")
+			S("u_dark")
+			S("s_drone")
 			UI.tween(ec, 1.0, { ImageTransparency = 0 })
 			UI.tween(mo, 1.0, { ImageTransparency = 1 })
 			W(1.1)
-			Audio.sfx("u_ring")
+			S("u_ring")
 			UI.tween(ec, 0.4, { Size = UDim2.fromOffset(240, 240) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 			W(0.6)
 			task.delay(2.0, function()
@@ -668,7 +680,7 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 			-- 神竜祭：暗やみ → 竜の目のアップ（閉じている）→ カッと開く → 雲の下から竜が天へ昇り、光の柱 → 流星群
 			setSky("night", 0.3)
 			local dark = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0, Size = UDim2.fromScale(1, 1), ZIndex = 16, Parent = bg })
-			Audio.sfx("u_charge")
+			S("u_charge")
 			local function eyeImg(n: string): ImageLabel
 				local e = Sprite.new("GachaBg/" .. n)
 				e.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -679,6 +691,7 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 				e.Parent = bg
 				return e
 			end
+			S("s_heart")
 			local ec = eyeImg("eye_c")
 			ec.ImageTransparency = 1
 			UI.tween(ec, 0.8, { ImageTransparency = 0, Size = UDim2.fromScale(1.08, 1.08) })
@@ -687,7 +700,8 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 			local eo = eyeImg("eye_o")
 			eo.Size = ec.Size
 			ec:Destroy()
-			Audio.sfx("u_blast")
+			S("u_blast")
+			S("s_roar")
 			local fl = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 220, 120), BackgroundTransparency = 0.2, Size = UDim2.fromScale(1, 1), ZIndex = 18, Parent = bg })
 			UI.tween(fl, 0.4, { BackgroundTransparency = 1 })
 			task.spawn(function()
@@ -716,7 +730,7 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 				end
 			end
 			local ri = img("gsky_rise", 270, 900, 360, 900, 4)
-			Audio.sfx("u_light")
+			S("s_rise")
 			UI.tween(ri, 1.4, { Position = UDim2.fromOffset(380, -700) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 			task.spawn(function()
 				while ri.Parent and ri.Position.Y.Offset > -650 do
@@ -736,7 +750,7 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 			pl.AnchorPoint = Vector2.new(0.5, 1)
 			pl.ImageColor3 = Color3.fromRGB(255, 225, 130)
 			UI.tween(pl, 0.4, { Size = UDim2.fromOffset(220, 700) })
-			Audio.sfx("u_ring")
+			S("u_ring")
 			W(0.7)
 			UI.tween(pl, 0.6, { ImageTransparency = 1 })
 			for _, cl in front do
@@ -753,7 +767,7 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 			-- 神竜祭：神竜が雲の間を泳ぐ → 咆哮 → 流星群
 			setSky("night", 0.3)
 			W(0.4)
-			Audio.sfx("u_charge")
+			S("u_charge")
 			-- 雲が流れる（奥の雲はゆっくり・手前の雲は大きく速く）。竜は雲の間をくぐる
 			if has("gsky_cloud1") then
 				for i = 1, 7 do
@@ -768,6 +782,7 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 				end
 			end
 			-- 神竜：コマを切りかえず、1枚の絵をなめらかに大きくうねらせて雲の奥を横切る。まわりに金の光の粒・遠くで稲光
+			S("s_roar")
 			local useLong = has("gsky_long")
 			local dr = img(if useLong then "gsky_long" else "gsky_dragon2", if useLong then 760 else 560, if useLong then 252 else 256, -360, 230, 3)
 			local t0 = os.clock()
@@ -824,7 +839,7 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 			task.delay(0.65, function()
 				rg:Destroy()
 			end)
-			Audio.sfx("u_blast")
+			S("u_blast")
 			local fl = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 240, 200), BackgroundTransparency = 0.1, Size = UDim2.fromScale(1, 1), ZIndex = 15, Parent = bg })
 			UI.tween(fl, 0.5, { BackgroundTransparency = 1 })
 			task.delay(0.55, function()
@@ -844,7 +859,8 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 				end)
 			end
 			W(0.6)
-			Audio.sfx("u_fire")
+			S("u_fire")
+			S("s_cry")
 			local ph = flyer("gsky_phoenix", 3, 210, 150, 170, 2.0, 3, 40)
 			task.spawn(function()
 				while ph.Parent do
@@ -877,7 +893,7 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 			mo.ImageTransparency = 1
 			UI.tween(mo, 0.5, { ImageTransparency = 0 })
 			W(0.5)
-			Audio.sfx("u_ring")
+			S("s_bells")
 			if has("gsky_sleighf1") then
 				-- 斜め前向きのそり：月から左下の手前へ向かってくる
 				approach("gsky_sleighf", 2, 300, 218, 2.6, 8, Color3.fromRGB(255, 240, 180), Vector2.new(470, 110), Vector2.new(400, 170), Vector2.new(-220, 440))
@@ -892,7 +908,7 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 		elseif roll < 0.35 then
 			-- 白い流れ星が途中で金色に変わる
 			local s = star(3, 700, 0, 150, 1.4)
-			Audio.sfx("u_ring")
+			S("u_ring")
 			W(0.6)
 			UI.tween(s, 0.3, { ImageColor3 = Color3.fromRGB(255, 205, 80), Size = UDim2.fromOffset(200, 200) })
 			local fl = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 220, 120), BackgroundTransparency = 0.2, Size = UDim2.fromScale(1, 1), ZIndex = 15, Parent = bg })
@@ -903,7 +919,7 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 			W(0.9)
 		else
 			local s = star(3, 700, 0, 190, 1.4, Color3.fromRGB(255, 210, 90))
-			Audio.sfx("u_ring")
+			S("u_ring")
 			task.spawn(function()
 				while s.Parent do
 					local p = img("gfx_spark", 14, 14, s.Position.X.Offset - 50, s.Position.Y.Offset + 40, 2)
@@ -922,7 +938,7 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 		setSky("night", 0.3)
 		W(0.9)
 		star(2, 680, 10, 140, 1.2)
-		Audio.sfx("u_ring")
+		S("u_ring")
 		W(1.2)
 	elseif r == 2 then
 		if roll < 0.25 then
@@ -940,7 +956,7 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 			W(0.4)
 			local rb = img("gsky_rainbow", 520, 300, 360, 180, 1)
 			rb.ImageTransparency = 1
-			Audio.sfx("u_light")
+			S("u_light")
 			UI.tween(rb, 1.0, { ImageTransparency = 0.1 })
 			W(1.6)
 			UI.tween(rb, 0.5, { ImageTransparency = 1 })
@@ -1014,6 +1030,7 @@ function Hatch.gacha(list, done: (() -> ())?, kind: string?)
 	if r == 0 and list[1] then
 		bestId = list[1].id
 	end
+	Audio.duck(true)
 	skyIntro(bg, stage, r, sec, kind, W)
 	-- 季節の粒（クリスマス：雪、神竜祭：金の粒）
 	local snow = kind == "xmas"
@@ -1047,7 +1064,7 @@ function Hatch.gacha(list, done: (() -> ())?, kind: string?)
 	gift.ZIndex = 4
 	gift.Parent = stage
 	local circ = Fx.sheetUI("hatch_circle", stage, 360, 262, 300, 2, true)
-	Audio.sfx("g_drop")
+	Audio.sfx("g_drop", nil, 1.4)
 	if r >= 3 then
 		-- いい箱はゆっくり降りてくる
 		UI.tween(gift, 1.0, { Position = UDim2.fromOffset(360, 190) }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
@@ -1092,7 +1109,7 @@ function Hatch.gacha(list, done: (() -> ())?, kind: string?)
 		W(0.5)
 		gift.Image = ""
 		Sprite.apply(gift, "Fx/gbox_" .. BOX[curLv] .. "_c")
-		Audio.sfx("g_charge_big")
+		Audio.sfx("g_charge_big", nil, 1.4)
 		shake(10, 5)
 		flash(0.35, if boxLv == 3 then Color3.fromRGB(255, 160, 255) else Color3.fromRGB(255, 220, 100))
 		curLv = boxLv
@@ -1122,7 +1139,7 @@ function Hatch.gacha(list, done: (() -> ())?, kind: string?)
 		local t = UI.text({ Text = txt, TextSize = 40, TextColor3 = col, Size = UDim2.fromOffset(400, 50), Position = UDim2.fromOffset(-400, 166), ZIndex = 20, Parent = stage })
 		UI.tween(mon, 0.35, { Position = UDim2.fromOffset(470, 190) }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 		UI.tween(t, 0.35, { Position = UDim2.fromOffset(60, 166) }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-		Audio.sfx("g_secret")
+		Audio.sfx("g_secret", nil, 1.4)
 		W(1.0)
 		UI.tween(mon, 0.2, { Position = UDim2.fromOffset(-200, 190) })
 		UI.tween(t, 0.2, { Position = UDim2.fromOffset(900, 166) })
@@ -1144,7 +1161,7 @@ function Hatch.gacha(list, done: (() -> ())?, kind: string?)
 			local b = fxImg("gfx_bolt", 90, 150, 360 + (i - 2) * 70, 110, 6, Color3.fromRGB(210, 140, 255))
 			b.Rotation = (i - 2) * 12
 			flash(0.15, Color3.fromRGB(170, 90, 255))
-			Audio.sfx("g_charge")
+			Audio.sfx("g_charge", nil, 1.4)
 			fade(b, 0.35)
 			if i == 3 then
 				Sprite.apply(gift, "Fx/gbox_" .. BOX[curLv] .. "_c")
@@ -1158,7 +1175,7 @@ function Hatch.gacha(list, done: (() -> ())?, kind: string?)
 		pl.AnchorPoint = Vector2.new(0.5, 1)
 		pl.Position = UDim2.fromOffset(360, 270)
 		UI.tween(pl, 0.5, { Size = UDim2.fromOffset(150, 420) })
-		Audio.sfx("g_charge_big")
+		Audio.sfx("g_charge_big", nil, 1.4)
 		W(0.6)
 		local dr = fxImg("gfx_door", 0, 260, 360, 170, 5)
 		gift.Visible = false
@@ -1181,7 +1198,7 @@ function Hatch.gacha(list, done: (() -> ())?, kind: string?)
 			end
 		end)
 		if r >= 5 then
-			Audio.sfx("g_secret")
+			Audio.sfx("g_secret", nil, 1.4)
 			Fx.sheetUI("secret_omen", stage, 360, 190, 420, 3).play(0, 8, 1.7, true)
 		end
 		for i = 1, 10 do
@@ -1235,6 +1252,7 @@ function Hatch.gacha(list, done: (() -> ())?, kind: string?)
 	local function fin(y: number)
 		skipBtn:Destroy()
 		local ok = UI.button({ Text = "OK", Size = UDim2.fromOffset(170, 46), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(360, y), BackgroundColor3 = UI.C.green, ZIndex = 30, Parent = stage }, function()
+			Audio.duck(false)
 			bg:Destroy()
 			if done then
 				done()
@@ -1304,7 +1322,7 @@ function Hatch.gacha(list, done: (() -> ())?, kind: string?)
 			b.Parent = stage
 			UI.tween(b, if skip then 0.01 else 0.3, { Position = UDim2.fromOffset(cx, cy) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 			if i % 3 == 1 and not skip then
-				Audio.sfx("g_drop")
+				Audio.sfx("g_drop", nil, 1.4)
 			end
 			boxes[i] = { b = b, lv = lv, pr = pr, cx = cx, cy = cy }
 			W(0.06)
@@ -1324,7 +1342,7 @@ function Hatch.gacha(list, done: (() -> ())?, kind: string?)
 				B.b.Rotation = 0
 				if B.pr then
 					Sprite.apply(B.b, "Fx/gbox_" .. BOX[B.lv - 1] .. "_c")
-					Audio.sfx("g_charge_big")
+					Audio.sfx("g_charge_big", nil, 1.4)
 					W(0.35)
 					flash(0.25, if B.lv == 3 then Color3.fromRGB(255, 160, 255) else Color3.fromRGB(255, 220, 100))
 					Sprite.apply(B.b, "Fx/gbox_" .. BOX[B.lv])
