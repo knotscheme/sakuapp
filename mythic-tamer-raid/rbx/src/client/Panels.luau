@@ -573,10 +573,52 @@ do
 				for _, c in CATS do
 					local a, t = steps(c, d)
 					local pp = POS[c.k]
-					hex(bg, cx + pp[1] * dx, cy + pp[2] * dy, HS, c.hex, c.ic, c.n, a .. "/" .. t, false, function()
+					local kx, ky = cx + pp[1] * dx, cy + pp[2] * dy
+					hex(bg, kx, ky, HS, c.hex, c.ic, c.n, a .. "/" .. t, false, function()
 						view, sel = c.k, nil
 						P.refresh()
 					end)
+					-- 分野の外がわへ：中の項目（攻撃・体力・防御…）を小さい六角形で並べる。押すとその項目の次のマスを開く
+					-- コインが足りて強化できる項目は、後ろで光の輪が回る
+					local SHORT = { atk = "攻撃", hp = "体力", def = "防御", idle = "放置", slot = "編成枠", box = "BOX", egg = "BOX" }
+					local L = nodes(c, d)
+					local items, seen = {}, {}
+					for i, nd in L do
+						local key = nd.k
+						if not seen[key] then
+							seen[key] = { i = i, n = SHORT[key] or nd.n, ic = nd.ic, all = true }
+							table.insert(items, seen[key])
+						end
+						local it = seen[key]
+						if not it.next and nd.open and not nd.own then
+							it.next, it.nd = i, nd
+						end
+						it.last = i
+					end
+					local sh = math.floor(HS * 0.62)
+					local sw = math.floor(sh * 0.86)
+					local gp = 6
+					for k, it in items do
+						local x = kx + pp[1] * (math.floor(HS * 0.43) + gp + sw / 2 + (k - 1) * (sw + gp))
+						local nd = it.nd
+						local lvs = if it.next == nil then "MAX" elseif nd.lo then "Lv." .. nd.lv else tostring(nd.now)
+						local can = nd ~= nil and (if nd.gem then d.gems >= nd.price else d.coins >= nd.price)
+						if can then
+							local rg = Sprite.new("Fx/ougi_ring")
+							rg.ResampleMode = Enum.ResamplerMode.Default
+							rg.AnchorPoint = Vector2.new(0.5, 0.5)
+							rg.Size = UDim2.fromOffset(sh * 1.45, sh * 1.45)
+							rg.Position = UDim2.fromOffset(x, ky)
+							rg.ImageTransparency = 0.3
+							rg.ZIndex = 2
+							rg.Parent = bg
+							table.insert(spin, rg)
+						end
+						hex(bg, x, ky, sh, if it.next == nil then "gold" else c.hex, it.ic, it.n, lvs, not can and it.next ~= nil, function()
+							view, sel = c.k, it.next or it.last
+							P.refresh()
+						end)
+					end
 				end
 				hex(bg, cx, cy, HS, "green", "up_start", "スタート", nil, false, function() end)
 			else
