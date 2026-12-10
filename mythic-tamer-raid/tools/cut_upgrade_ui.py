@@ -54,6 +54,7 @@ def magenta_cut(path, names, size, out):
 
 magenta_cut('assets/raw/up_hex.jpg', ['red', 'gold', 'green', 'blue', 'purple', 'orange', 'lock'], 128, 'rbx/assets/icon/hex_%s.png')
 magenta_cut('assets/raw/up_icons2.jpg', ['hp', 'def'], 96, 'rbx/assets/icon/up_%s.png')  # 体力・防御
+magenta_cut('assets/raw/up_icons3.jpg', ['crit', 'ougi', 'dlen', 'dreg', 'adv'], 96, 'rbx/assets/icon/up_%s.png')  # 会心・奥義・ダッシュ持久・回復・冒険
 magenta_cut('assets/raw/up_icons.jpg', ['battle', 'start', 'atk', 'idle', 'mon', 'box', 'egg', 'lock'], 96, 'rbx/assets/icon/up_%s.png')
 im = np.array(Image.open('assets/raw/up_rays.jpg').convert('L')).astype(float)
 a = np.clip((im - 18) / (255 - 18), 0, 1) * 255
