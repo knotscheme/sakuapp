@@ -4155,7 +4155,7 @@ do
 			return {
 				id = if src then src.id else nil,
 				y = tj.year, m = tj.month, d = tj.day, hh = tj.hour, mi = tj.min,
-				min = base.min or 30, rep = base.rep, note = base.note, say = base.say,
+				min = base.min or 30, rep = base.rep, note = base.note, say = base.say, endNote = base.endNote,
 				drops = dset, buffs = bset, max = base.max or 100, cv = base.cv, gv = base.gv, sid = base.sid,
 				gift = { coins = g.coins, gems = g.gems, tix = table.clone(g.tix or {}), eggs = table.clone(g.eggs or {}), mons = table.clone(g.mons or {}) },
 			}
@@ -4320,9 +4320,19 @@ do
 			h.toggles(222, { { "coin", "コイン" }, { "gem", "ダイヤ" }, { "egg", "虹のたまご" } }, E.drops)
 			h.label("バフ", 270)
 			h.toggles(288, { { "exp", "経験値2倍" }, { "st", "ステータス2倍" }, { "coin", "コイン2倍" } }, E.buffs)
-			h.label("街に落ちている最大の数（1〜200）", 336)
-			h.box(0, 354, math.floor(W / 2) - 6, E.max, "100", function(t)
+			-- 最大の数・コイン1個の量・ダイヤ1個の量（空欄＝ランダム）
+			local w3 = math.floor((W - 12) / 3)
+			h.label("最大の数（1〜200）", 336)
+			UI.text({ Text = "コイン1個の量", TextSize = 15, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(w3, 18), Position = UDim2.fromOffset(w3 + 6, 334), Parent = sf })
+			UI.text({ Text = "ダイヤ1個の量", TextSize = 15, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(w3, 18), Position = UDim2.fromOffset(2 * (w3 + 6), 334), Parent = sf })
+			h.box(0, 354, w3, E.max, "100", function(t)
 				E.max = tonumber(t)
+			end)
+			h.box(w3 + 6, 354, w3, E.cv, "ランダム(300〜1500)", function(t)
+				E.cv = tonumber(t)
+			end)
+			h.box(2 * (w3 + 6), 354, w3, E.gv, "ランダム(1か5)", function(t)
+				E.gv = tonumber(t)
 			end)
 			h.note("曲：" .. (if E.sid then h.songName(E.sid) else "いつもの曲") .. "（雨のあいだ流す）", 402)
 			UI.btn(sf, { text = "BGMタブの曲にする", kind = "sub", ts = 12, size = UDim2.fromOffset(180, 36), pos = UDim2.fromOffset(W - 180, 398) }, function()
@@ -4330,15 +4340,19 @@ do
 				toast("曲：" .. h.songName(E.sid))
 				openAdmin()
 			end)
-			h.label("プレゼント（時間内にゲームにいた人へ・1人1回）", 446)
-			h.note(giftText(E.gift), 464)
-			UI.btn(sf, { text = "プレゼントをえらぶ", kind = "gold", ts = 13, size = UDim2.fromOffset(200, 40), pos = UDim2.fromOffset(W - 200, 446) }, function()
+			h.label("終わりのメッセージ（終わったときに拡声器で流す・空欄＝なし）", 446)
+			h.box(0, 464, W, E.endNote, "例：参加ありがとう！またね！", function(t)
+				E.endNote = if t ~= "" then t else nil
+			end)
+			h.label("プレゼント（時間内にゲームにいた人へ・1人1回）", 514)
+			h.note(giftText(E.gift), 532)
+			UI.btn(sf, { text = "プレゼントをえらぶ", kind = "gold", ts = 13, size = UDim2.fromOffset(200, 40), pos = UDim2.fromOffset(W - 200, 514) }, function()
 				RV.admTab = "gift"
 				RV.admScroll = nil
 				openAdmin()
 			end)
 			local hw = math.floor((W - 8) / 2)
-			UI.btn(sf, { text = "保存する", kind = "green", ts = 15, size = UDim2.fromOffset(hw, 46), pos = UDim2.fromOffset(0, 504) }, function()
+			UI.btn(sf, { text = "保存する", kind = "green", ts = 15, size = UDim2.fromOffset(hw, 46), pos = UDim2.fromOffset(0, 572) }, function()
 				local ok, t = pcall(fromJ, math.floor(E.y or 0), math.floor(E.m or 0), math.floor(E.d or 0), math.floor(E.hh or 0), math.floor(E.mi or 0))
 				if not ok or not E.y or E.y < 2025 or not E.d or E.d < 1 or E.d > 31 or (E.hh or 0) > 23 or (E.mi or 0) > 59 then
 					toast("日付か時刻がおかしいです")
@@ -4351,17 +4365,17 @@ do
 				for k in E.buffs do
 					table.insert(bl, k)
 				end
-				R.Admin:FireServer("schedSave", { id = E.id, t = t, min = math.clamp(math.floor(E.min or 30), 1, 1440), rep = if E.rep then "day" else nil, note = E.note, say = E.say, drops = dl, buffs = bl, max = E.max, cv = E.cv, gv = E.gv, sid = E.sid, gift = E.gift })
+				R.Admin:FireServer("schedSave", { id = E.id, t = t, min = math.clamp(math.floor(E.min or 30), 1, 1440), rep = if E.rep then "day" else nil, note = E.note, say = E.say, endNote = E.endNote, drops = dl, buffs = bl, max = E.max, cv = E.cv, gv = E.gv, sid = E.sid, gift = E.gift })
 				S.edit = nil
 				S.day = { E.y, E.m, E.d }
 				S.ym = { E.y, E.m }
 				openAdmin()
 			end)
-			UI.btn(sf, { text = "やめる", kind = "red", ts = 14, size = UDim2.fromOffset(hw, 46), pos = UDim2.fromOffset(hw + 8, 504) }, function()
+			UI.btn(sf, { text = "やめる", kind = "red", ts = 14, size = UDim2.fromOffset(hw, 46), pos = UDim2.fromOffset(hw + 8, 572) }, function()
 				S.edit = nil
 				openAdmin()
 			end)
-			return 560
+			return 628
 		end
 		-- カレンダー
 		local Y, M = S.ym[1], S.ym[2]

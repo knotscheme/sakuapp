@@ -116,6 +116,10 @@ function F.upCost(k: string, l: number): number
 	return if l < 10 then math.floor(c + 0.5) else math.floor(c / 100 + 0.5) * 100
 end
 -- 放置効率：たまる時間の上限（時間）と、1時間あたりの倍率
+-- 強化をダイヤで払うとき：コインの値段 ÷ 300（切り上げ）
+function F.upGem(coins: number): number
+	return math.max(1, math.ceil(coins / 300))
+end
 function F.idleH(l: number): number
 	return 1 + math.min(l, 10) + math.floor(math.max(0, l - 10) / 15)
 end

@@ -91,7 +91,7 @@ function H.book(d, k)
 	return { ok = true }
 end
 
-function H.upgrade(d, k)
+function H.upgrade(d, k, how)
 	local u = UPG[k]
 	if not u then
 		return { err = "ありません" }
@@ -100,7 +100,14 @@ function H.upgrade(d, k)
 	if lv >= u.max then
 		return { err = "最大です" }
 	end
-	if u.gems then
+	if how == "gem" and not u.gems then
+		-- コインの代わりにダイヤで払う
+		local c = F.upGem(u.cost(lv))
+		if d.gems < c then
+			return { err = "ダイヤが足りません", needGems = true }
+		end
+		d.gems -= c
+	elseif u.gems then
 		local c = u.cost(lv)
 		if d.gems < c then
 			return { err = "ダイヤが足りません", needGems = true }

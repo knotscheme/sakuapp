@@ -1589,6 +1589,7 @@ do
 	local SCH_TOPIC = "MTR_Sched"
 	local SCHED = {} :: { any }
 	local fired: { [string]: boolean } = {}
+	local ends = {} :: { { t: number, note: string } } -- 終わりの拡声器（このサーバーで始まりを見た回だけ）
 	local TIX_K = { any = true, shinryu = true, xmas = true }
 	local EGG_K = { white = true, silver = true, gold = true, red = true, pink = true, rainbow = true }
 	local ELS = { "Fire", "Water", "Grass", "Light", "Dark" }
@@ -1612,6 +1613,7 @@ do
 			rep = a.rep == "day" or nil,
 			note = if type(a.note) == "string" then string.sub(a.note, 1, 240) else nil,
 			say = a.say == true or nil,
+			endNote = if type(a.endNote) == "string" and a.endNote ~= "" then string.sub(a.endNote, 1, 240) else nil, -- 終わりに拡声器で流す
 			max = num(a.max, 1, 200),
 			cv = num(a.cv, 1, 100000),
 			gv = num(a.gv, 1, 100),
@@ -1715,6 +1717,15 @@ do
 	end
 	local function tick()
 		local now = os.time()
+		for i = #ends, 1, -1 do
+			local e = ends[i]
+			if now >= e.t then
+				table.remove(ends, i)
+				if now - e.t < 180 then
+					say(e.note, "運営")
+				end
+			end
+		end
 		for _, it in SCHED do
 			local st = activeStart(it, now)
 			if st then
@@ -1728,6 +1739,9 @@ do
 					-- 拡声器：始まってすぐ（3分以内）だけ。あとから立ったサーバーでは流さない
 					if it.say and it.note and now - st < 180 then
 						say(it.note, "運営")
+					end
+					if it.endNote then
+						table.insert(ends, { t = st + it.min * 60, note = it.endNote })
 					end
 				end
 				if it.gift then

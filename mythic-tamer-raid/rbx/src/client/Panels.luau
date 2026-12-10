@@ -810,6 +810,28 @@ do
 								ch.ZIndex += 9
 							end
 						end
+						-- コインの代わりにダイヤでも強化できる（コインの値段 ÷300）
+						if not nd.gem then
+							local gc = F.upGem(c)
+							local gb = UI.btn(card, { text = "ダイヤで強化", kind = "sub", ts = 14, price = { "gem", gc }, dis = d.gems < gc, size = UDim2.new(1, -20, 0, 38), anchor = Vector2.new(0, 1), pos = UDim2.new(0, 10, 1, -62) }, function()
+								ctx.confirm(nd.n .. "をダイヤで強化しますか？", nd.now .. " → " .. tostring(nd.nxt), "強化する", function()
+									local res = ctx.act("upgrade", nd.k, "gem")
+									if res and res.ok then
+										ctx.toast(nd.n .. "を強化した！")
+										local si, g = sel, GAIN[nd.k]
+										task.delay(0.08, function()
+											burst(si :: number, if g then g(nd.lv) else "UP!", cat.col)
+										end)
+									end
+								end, { price = { "gem", gc } })
+							end)
+							gb.ZIndex = 9
+							for _, ch in gb:GetDescendants() do
+								if ch:IsA("GuiObject") then
+									ch.ZIndex += 9
+								end
+							end
+						end
 					end
 				end
 				ta, tt = a, t
