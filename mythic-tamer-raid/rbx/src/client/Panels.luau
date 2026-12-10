@@ -378,7 +378,8 @@ do
 			return if g > 0 then "コイン +" .. g .. "%" else "放置 UP" end,
 	}
 	local CATS = {
-		{ k = "battle", n = "バトル", hex = "red", ic = "up_battle", col = Color3.fromRGB(255, 90, 90), rows = { "atk", "hp", "def", "crit", "ougi" } },
+		{ k = "battle", n = "バトル", hex = "red", ic = "up_battle", col = Color3.fromRGB(255, 90, 90), rows = { "atk", "crit", "ougi" } },
+		{ k = "guard", n = "守り", hex = "green", ic = "up_def", col = Color3.fromRGB(90, 220, 120), rows = { "hp", "def" } },
 		{ k = "idle", n = "放置", hex = "gold", ic = "up_idle", col = Color3.fromRGB(255, 205, 70), rows = { "idle" } },
 		{ k = "mon", n = "モンスター", hex = "purple", ic = "up_mon", col = Color3.fromRGB(190, 120, 255) },
 		{ k = "egg", n = "たまご", hex = "blue", ic = "up_egg", col = Color3.fromRGB(90, 170, 255) },
@@ -578,64 +579,42 @@ do
 				tt += t
 			end
 			if not cat then
-				-- まん中：スタート＋4つの分野（はちの巣のとなり）
-				local HS = math.min(110, math.floor(H * 0.3))
-				local cx, cy = math.floor(W / 2), math.floor(H / 2) - 18
+				-- まん中（はちの巣）：スタートのまわり1周目＝各分野の「次に強化するマス」、2周目＝分野そのもの（同じ向きの外がわ）
+				-- 押すと：1周目はそのマスをえらんだ状態で、2周目はその分野の枝を開く
+				local HS = math.min(96, math.floor((H - 70) / 4))
+				local w = math.floor(HS * 0.86)
+				local gp = 5
+				local cx, cy = math.floor(W / 2), math.floor((H - 50) / 2)
 				ax, ay = cx, cy
-				local dx, dy = math.floor(HS * 0.86 * 0.5 + 6), math.floor(HS * 0.75 + 4)
-				local POS = { battle = { -1, -1 }, idle = { 1, -1 }, mon = { -1, 1 }, egg = { 1, 1 }, adv = { 2, 0 } }
+				local DX, DY = w + gp, math.floor(HS * 0.75) + gp
+				-- 向き（左上・右上・右・右下・左下・左）
+				local DIRS = { battle = { -0.5, -1 }, idle = { 0.5, -1 }, adv = { 1, 0 }, egg = { 0.5, 1 }, mon = { -0.5, 1 }, guard = { -1, 0 } }
 				for _, c in CATS do
 					local a, t = steps(c, d)
-					local pp = POS[c.k]
-					local kx, ky = cx + pp[1] * dx, cy + pp[2] * dy
-					hex(bg, kx, ky, HS, c.hex, c.ic, c.n, a .. "/" .. t, false, function()
+					local dd = DIRS[c.k] or { 0, 0 }
+					-- 2周目：分野
+					hex(bg, cx + dd[1] * DX * 2, cy + dd[2] * DY * 2, HS, c.hex, c.ic, c.n, a .. "/" .. t, false, function()
 						view, sel = c.k, nil
 						P.refresh()
 					end)
-					-- 分野の外がわへ：中の項目（攻撃・体力・防御…）を小さい六角形で並べる。押すとその項目の次のマスを開く
-					-- コインが足りて強化できる項目は、後ろで光の輪が回る
-					local SHORT = { atk = "攻撃", hp = "体力", def = "防御", crit = "会心", ougi = "奥義", dlen = "持久", dreg = "回復", idle = "放置", slot = "編成枠", box = "BOX", egg = "BOX" }
-					local L = nodes(c, d)
-					local items, seen = {}, {}
-					for i, nd in L do
-						local key = nd.k
-						if not seen[key] then
-							seen[key] = { i = i, n = SHORT[key] or nd.n, ic = nd.ic, all = true }
-							table.insert(items, seen[key])
+					-- 1周目：次に強化するマス（全部取ったら最後のマス）
+					local L2 = nodes(c, d)
+					local ni
+					for i, nd in L2 do
+						if nd.open and not nd.own then
+							ni = i
+							break
 						end
-						local it = seen[key]
-						if not it.next and nd.open and not nd.own then
-							it.next, it.nd = i, nd
-						end
-						it.last = i
 					end
-					local sh = math.floor(HS * 0.62)
-					local sw = math.floor(sh * 0.86)
-					local gp = 6
-					for k, it in items do
-						local sd = math.sign(pp[1]) -- 外がわの向き（左右）。冒険は2マスぶん右にあるので、倍率ではなく向きだけ使う
-						local x = kx + sd * (math.floor(HS * 0.43) + gp + sw / 2 + (k - 1) * (sw + gp))
-						local nd = it.nd
-						local lvs = if it.next == nil then "MAX" elseif nd.lo then "Lv." .. nd.lv else tostring(nd.now)
-						local can = nd ~= nil and (if nd.gem then d.gems >= nd.price else d.coins >= nd.price)
-						if can then
-							local rg = Sprite.new("Fx/ougi_ring")
-							rg.ResampleMode = Enum.ResamplerMode.Default
-							rg.AnchorPoint = Vector2.new(0.5, 0.5)
-							rg.Size = UDim2.fromOffset(sh * 1.25, sh * 1.25)
-							rg.Position = UDim2.fromOffset(x, ky)
-							rg.ImageTransparency = 0.6
-							rg.ZIndex = 2
-							rg.Parent = bg
-							table.insert(spin, rg)
-						end
-						hex(bg, x, ky, sh, if it.next == nil then "gold" else c.hex, it.ic, it.n, lvs, not can and it.next ~= nil, function()
-							view, sel = c.k, it.next or it.last
-							P.refresh()
-						end)
-					end
+					local nd = L2[ni or #L2]
+					local can = ni ~= nil and (if nd.gem then d.gems >= nd.price else d.coins >= nd.price)
+					local sub = if ni == nil then "MAX" elseif nd.lo then "Lv." .. nd.lv else tostring(nd.now)
+					hex(bg, cx + dd[1] * DX, cy + dd[2] * DY, math.floor(HS * 0.92), if ni == nil then "gold" else c.hex, nd.ic, nd.n, sub, not can and ni ~= nil, function()
+						view, sel = c.k, ni or #L2
+						P.refresh()
+					end)
 				end
-				hex(bg, cx, cy, HS, "green", "up_start", "スタート", nil, false, function() end)
+				hex(bg, cx, cy, HS, "gold", "up_start", "スタート", nil, false, function() end)
 			else
 				-- 枝：分野の六角形から、行ごとに別の向きへマスがのびる（1行目＝右、2行目＝左下、3行目＝左上）。となりのマスはすき間をあけて並べる
 				-- はみ出す分はスクロール（上下左右）。はじめて開いたときは、えらんでいるマスが見えるところへ
