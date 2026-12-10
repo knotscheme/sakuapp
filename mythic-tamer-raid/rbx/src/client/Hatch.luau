@@ -321,7 +321,7 @@ end
 
 -- ガチャの演出：プレゼントが落ちてきて光り、弾けてモンスターが出る。10回はカードが順に並ぶ
 local SECC = Color3.fromRGB(255, 224, 102) -- シークレットの金色
-function Hatch.gacha(list, done: (() -> ())?)
+function Hatch.gacha(list, done: (() -> ())?, kind: string?)
 	local best, sec, ur = 0, false, false
 	for _, x in list do
 		local m = Monsters[x.id]
@@ -346,65 +346,235 @@ function Hatch.gacha(list, done: (() -> ())?)
 			f:Destroy()
 		end)
 	end
-	-- プレゼントが落ちてくる
-	local gift = Sprite.new("Icon/gift")
+	-- レア度の段階 r：0 コモン / 1 レア / 2 エピック / 3 レジェンド / 4 ミシック / 5 ウルトラ・シークレット
+	local R6 = { Common = 0, Rare = 1, Epic = 2, Legendary = 3, Mythic = 4, Ultra = 5 }
+	local r, bestId = 0, list[1] and list[1].id
+	for _, x in list do
+		local m = Monsters[x.id]
+		local v = if m and m.sec then 5 else (R6[m and m.r or "Common"] or 0)
+		if v > r or (v == r and bestId == nil) then
+			r, bestId = v, x.id
+		end
+	end
+	if r == 0 and list[1] then
+		bestId = list[1].id
+	end
+	-- 夜空の背景（レジェンド以上）
+	if r >= 3 then
+		local nb = Sprite.new("GachaBg/night")
+		nb.Size = UDim2.fromScale(1, 1)
+		nb.ScaleType = Enum.ScaleType.Crop
+		nb.ImageTransparency = 1
+		nb.ZIndex = 0
+		nb.Parent = bg
+		UI.tween(nb, 0.6, { ImageTransparency = 0.1 })
+	end
+	-- 季節の粒（クリスマス：雪、神竜祭：金の粒）
+	local snow = kind == "xmas"
+	task.spawn(function()
+		while bg.Parent do
+			local p = Sprite.new("Fx/gfx_spark")
+			local s = math.random(10, 22)
+			p.AnchorPoint = Vector2.new(0.5, 0.5)
+			p.Size = UDim2.fromOffset(s, s)
+			p.ImageColor3 = if snow then Color3.fromRGB(235, 245, 255) else Color3.fromRGB(255, 214, 90)
+			p.ImageTransparency = 0.25
+			p.Position = UDim2.fromOffset(math.random(-20, 740), -20)
+			p.ZIndex = 1
+			p.Parent = stage
+			UI.tween(p, math.random(30, 50) / 10, { Position = p.Position + UDim2.fromOffset(math.random(-60, 60), 460), Rotation = math.random(-180, 180), ImageTransparency = 1 }, Enum.EasingStyle.Linear)
+			task.delay(5.2, function()
+				p:Destroy()
+			end)
+			task.wait(0.12)
+		end
+	end)
+	-- 箱の色：銀（〜エピック）・金（レジェンド）・虹（ミシック以上）。いいのが出るときだけ時々「昇格」：1つ下の色から始まって途中で変わる
+	local BOX = { "silver", "gold", "rainbow" }
+	local boxLv = if r >= 4 then 3 elseif r == 3 then 2 else 1
+	local promo = boxLv >= 2 and math.random() < 0.25
+	local curLv = if promo then boxLv - 1 else boxLv
+	local gift = Sprite.new("Fx/gbox_" .. BOX[curLv])
 	gift.AnchorPoint = Vector2.new(0.5, 0.5)
-	gift.Size = UDim2.fromOffset(110, 110)
+	gift.Size = UDim2.fromOffset(140, 154)
 	gift.Position = UDim2.fromOffset(360, -120)
 	gift.ZIndex = 4
 	gift.Parent = stage
 	local circ = Fx.sheetUI("hatch_circle", stage, 360, 262, 300, 2, true)
 	Audio.sfx("g_drop")
-	UI.tween(gift, 0.45, { Position = UDim2.fromOffset(360, 190) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-	task.wait(0.45)
-	UI.tween(gift, 0.15, { Size = UDim2.fromOffset(130, 90) })
-	task.wait(0.15)
-	UI.tween(gift, 0.2, { Size = UDim2.fromOffset(110, 110) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-	circ.play(0, 6, 0.7)
-	-- ぶるぶる震えて光る（いいのが出るときは長めにためる）
-	local bigCharge = best >= 2 or sec
-	Audio.sfx(if bigCharge then "g_charge_big" else "g_charge")
-	local nShake = if bigCharge then 20 else 10
-	for i = 1, nShake do
-		gift.Rotation = (if i % 2 == 0 then -1 else 1) * (4 + i * 10 / nShake)
-		gift.ImageColor3 = Color3.new(1, 1, 1):Lerp(UI.RARITY[(({ [0] = "Rare", "Epic", "Legendary", "Mythic", "Ultra" })[best]) or "Rare"] or Color3.new(1, 1, 1), i / (nShake * 1.4))
-		task.wait(0.06)
-	end
-	if special then
-		-- シークレット・ウルトラレア：画面が暗くなり、時計の魔法陣がプレゼントを包む →「★ シークレット ★」「★ ウルトラレア ★」
-		local dim = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 0, Parent = bg })
-		UI.tween(dim, 0.4, { BackgroundTransparency = 0.35 })
-		gift.ImageColor3 = spCol
-		Audio.sfx("g_secret")
-		Fx.sheetUI("secret_omen", stage, 360, 190, 420, 3).play(0, 8, 1.7, true)
+	if r >= 3 then
+		-- いい箱はゆっくり降りてくる
+		UI.tween(gift, 1.0, { Position = UDim2.fromOffset(360, 190) }, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
 		task.wait(1.0)
-		flash(0.25, spCol)
-		task.delay(1.2, function()
+	else
+		UI.tween(gift, 0.45, { Position = UDim2.fromOffset(360, 190) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		task.wait(0.45)
+		UI.tween(gift, 0.15, { Size = UDim2.fromOffset(160, 126) })
+		task.wait(0.15)
+		UI.tween(gift, 0.2, { Size = UDim2.fromOffset(140, 154) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+	end
+	circ.play(0, 6, 0.7)
+	local function shake(n: number, amp: number)
+		for i = 1, n do
+			gift.Rotation = (if i % 2 == 0 then -1 else 1) * (amp + i * 8 / n)
+			task.wait(0.06)
+		end
+		gift.Rotation = 0
+	end
+	local function fxImg(name: string, w: number, h: number, x: number, y: number, z: number, col: Color3?)
+		local im = Sprite.new("Fx/" .. name)
+		im.AnchorPoint = Vector2.new(0.5, 0.5)
+		im.Size = UDim2.fromOffset(w, h)
+		im.Position = UDim2.fromOffset(x, y)
+		im.ZIndex = z
+		if col then
+			im.ImageColor3 = col
+		end
+		im.Parent = stage
+		return im
+	end
+	local function fade(im: GuiObject, t: number)
+		UI.tween(im, t, { ImageTransparency = 1 })
+		task.delay(t + 0.05, function()
+			im:Destroy()
+		end)
+	end
+	Audio.sfx(if r >= 3 then "g_charge_big" else "g_charge")
+	shake(if r >= 3 then 16 else 8, 3)
+	-- 昇格：一度止まって…ひびが入り、光って上の色の箱に変わる
+	if promo then
+		task.wait(0.5)
+		gift.Image = ""
+		Sprite.apply(gift, "Fx/gbox_" .. BOX[curLv] .. "_c")
+		Audio.sfx("g_charge_big")
+		shake(10, 5)
+		flash(0.35, if boxLv == 3 then Color3.fromRGB(255, 160, 255) else Color3.fromRGB(255, 220, 100))
+		curLv = boxLv
+		Sprite.apply(gift, "Fx/gbox_" .. BOX[curLv])
+		UI.tween(gift, 0.12, { Size = UDim2.fromOffset(176, 194) })
+		task.wait(0.12)
+		UI.tween(gift, 0.25, { Size = UDim2.fromOffset(140, 154) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+		local up = UI.text({ Text = "昇格！", TextSize = 38, TextColor3 = Color3.fromRGB(255, 230, 120), Size = UDim2.new(1, 0, 0, 46), Position = UDim2.fromOffset(0, 40), ZIndex = 20, Parent = stage })
+		UI.pop(up)
+		task.delay(0.9, function()
+			up:Destroy()
+		end)
+		task.wait(0.6)
+	end
+	-- カットイン：黒い帯が走り、いちばんいいモンスターが横切る
+	local function cutIn(txt: string, col: Color3)
+		local band = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.15, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(2000, 0), Position = UDim2.fromOffset(360, 190), ZIndex = 18, Parent = stage })
+		UI.stroke(band, col, 3, 0)
+		UI.tween(band, 0.15, { Size = UDim2.fromOffset(2000, 130) })
+		local mon = Sprite.new("Mon/" .. tostring(bestId))
+		mon.AnchorPoint = Vector2.new(0.5, 0.5)
+		mon.Size = UDim2.fromOffset(150, 150)
+		mon.Position = UDim2.fromOffset(900, 190)
+		mon.ImageColor3 = Color3.new(0, 0, 0)
+		mon.ZIndex = 19
+		mon.Parent = stage
+		local t = UI.text({ Text = txt, TextSize = 40, TextColor3 = col, Size = UDim2.fromOffset(400, 50), Position = UDim2.fromOffset(-400, 166), ZIndex = 20, Parent = stage })
+		UI.tween(mon, 0.35, { Position = UDim2.fromOffset(470, 190) }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		UI.tween(t, 0.35, { Position = UDim2.fromOffset(60, 166) }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		Audio.sfx("g_secret")
+		task.wait(1.0)
+		UI.tween(mon, 0.2, { Position = UDim2.fromOffset(-200, 190) })
+		UI.tween(t, 0.2, { Position = UDim2.fromOffset(900, 166) })
+		UI.tween(band, 0.2, { Size = UDim2.fromOffset(2000, 0) })
+		task.wait(0.22)
+		band:Destroy()
+		mon:Destroy()
+		t:Destroy()
+	end
+	if r == 1 then
+		-- レア：青い輪が広がる
+		local rg = fxImg("gfx_ring", 60, 38, 360, 240, 3, Color3.fromRGB(120, 190, 255))
+		UI.tween(rg, 0.5, { Size = UDim2.fromOffset(360, 230) })
+		fade(rg, 0.6)
+		task.wait(0.3)
+	elseif r == 2 then
+		-- エピック：紫のいなずま×3、箱にひび
+		for i = 1, 3 do
+			local b = fxImg("gfx_bolt", 90, 150, 360 + (i - 2) * 70, 110, 6, Color3.fromRGB(210, 140, 255))
+			b.Rotation = (i - 2) * 12
+			flash(0.15, Color3.fromRGB(170, 90, 255))
+			Audio.sfx("g_charge")
+			fade(b, 0.35)
+			if i == 3 then
+				Sprite.apply(gift, "Fx/gbox_" .. BOX[curLv] .. "_c")
+			end
+			shake(3, 6)
+			task.wait(0.2)
+		end
+	elseif r == 3 then
+		-- レジェンド：金の光の柱 → 扉がひらく
+		local pl = fxImg("gfx_pillar", 120, 0, 360, 200, 3, Color3.fromRGB(255, 220, 110))
+		pl.AnchorPoint = Vector2.new(0.5, 1)
+		pl.Position = UDim2.fromOffset(360, 270)
+		UI.tween(pl, 0.5, { Size = UDim2.fromOffset(150, 420) })
+		Audio.sfx("g_charge_big")
+		task.wait(0.6)
+		local dr = fxImg("gfx_door", 0, 260, 360, 170, 5)
+		gift.Visible = false
+		UI.tween(dr, 0.45, { Size = UDim2.fromOffset(176, 260) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+		task.wait(0.7)
+		UI.tween(dr, 0.35, { Size = UDim2.fromOffset(330, 280) })
+		fade(dr, 0.4)
+		fade(pl, 0.8)
+	elseif r >= 4 then
+		-- ミシック以上：暗転 → 魔法陣 → 虹の羽 → カットイン
+		local dim = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 0, Parent = bg })
+		UI.tween(dim, 0.4, { BackgroundTransparency = 0.25 })
+		local cs = if r >= 5 then 440 else 340
+		local ci = fxImg("gfx_circle", 40, 40, 360, 190, 3, if r >= 5 then spCol else nil)
+		UI.tween(ci, 0.6, { Size = UDim2.fromOffset(cs, cs), Rotation = 180 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		task.spawn(function()
+			while ci.Parent do
+				ci.Rotation += 1.5
+				task.wait()
+			end
+		end)
+		if r >= 5 then
+			Audio.sfx("g_secret")
+			Fx.sheetUI("secret_omen", stage, 360, 190, 420, 3).play(0, 8, 1.7, true)
+		end
+		for i = 1, 10 do
+			local f = fxImg("gfx_feather", 40, 40, math.random(120, 600), -30, 7, Color3.fromHSV(i / 10, 0.45, 1))
+			UI.tween(f, 1.6, { Position = f.Position + UDim2.fromOffset(math.random(-60, 60), 330), Rotation = math.random(-90, 90) }, Enum.EasingStyle.Sine)
+			fade(f, 1.7)
+			task.wait(0.06)
+		end
+		shake(12, 6)
+		cutIn(if r >= 5 then (if sec then "SECRET!!" else "ULTRA!!") else "MYTHIC!!", if r >= 5 then spCol else Color3.fromRGB(255, 140, 240))
+		if r >= 5 then
+			-- 大きな名前
+			local mm = Monsters[bestId]
+			local t = UI.text({ Text = if sec then "★ シークレット ★" else "★ ウルトラレア ★", TextSize = 46, TextColor3 = if sec then Color3.fromRGB(255, 246, 192) else Color3.fromRGB(255, 220, 220), Size = UDim2.new(1, 0, 0, 56), Position = UDim2.fromOffset(0, 20), ZIndex = 20, Parent = stage })
+			local st = Instance.new("UIStroke")
+			st.Color = if sec then Color3.fromRGB(255, 138, 58) else Color3.fromRGB(200, 20, 60)
+			st.Thickness = 3
+			st.Parent = t
+			UI.pop(t)
+			local big = UI.text({ Text = if mm then mm.n else "", TextSize = 34, TextColor3 = spCol, Size = UDim2.new(1, 0, 0, 44), Position = UDim2.fromOffset(0, 78), ZIndex = 20, Parent = stage })
+			UI.pop(big)
+			task.wait(0.9)
+			for _, o in { t, big } do
+				UI.tween(o, 0.3, { TextTransparency = 1 })
+				for _, c in o:GetChildren() do
+					if c:IsA("UIStroke") then
+						UI.tween(c, 0.3, { Transparency = 1 })
+					end
+				end
+				task.delay(0.35, function()
+					o:Destroy()
+				end)
+			end
+		end
+		fade(ci, 0.6)
+		task.delay(0.6, function()
 			UI.tween(dim, 0.4, { BackgroundTransparency = 1 })
 			task.delay(0.45, function()
 				dim:Destroy()
-			end)
-		end)
-		local t = UI.text({ Text = if sec then "★ シークレット ★" else "★ ウルトラレア ★", TextSize = 46, TextColor3 = if sec then Color3.fromRGB(255, 246, 192) else Color3.fromRGB(255, 220, 220), Size = UDim2.new(1, 0, 0, 56), Position = UDim2.fromOffset(0, 20), ZIndex = 20, Parent = stage })
-		local st = Instance.new("UIStroke")
-		st.Color = if sec then Color3.fromRGB(255, 138, 58) else Color3.fromRGB(200, 20, 60)
-		st.Thickness = 3
-		st.Parent = t
-		UI.pop(t)
-		for i = 1, 14 do
-			gift.Rotation = (if i % 2 == 0 then -1 else 1) * (6 + i)
-			task.wait(0.05)
-		end
-		task.delay(0.6, function()
-			-- UI.text が最初からつける黒い縁取りも消す（残ると黒い文字に見える）。消えたら文字ごと捨てる
-			UI.tween(t, 0.3, { TextTransparency = 1 })
-			for _, c in t:GetChildren() do
-				if c:IsA("UIStroke") then
-					UI.tween(c, 0.3, { Transparency = 1 })
-				end
-			end
-			task.delay(0.35, function()
-				t:Destroy()
 			end)
 		end)
 	end
@@ -444,8 +614,18 @@ function Hatch.gacha(list, done: (() -> ())?)
 		img.Parent = stage
 		local _, w = Sprite.content("Mon/" .. x.id)
 		local sz = math.clamp((w or 64) * 1.9, 140, 230)
-		UI.tween(img, 0.5, { Size = UDim2.fromOffset(sz, sz) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-		task.wait(0.4)
+		if r >= 3 then
+			-- レジェンド以上：まずシルエット → 色がつく
+			img.ImageColor3 = Color3.new(0, 0, 0)
+			UI.tween(img, 0.5, { Size = UDim2.fromOffset(sz, sz) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+			task.wait(0.9)
+			flash(0.3)
+			UI.tween(img, 0.3, { ImageColor3 = Color3.new(1, 1, 1) })
+			task.wait(0.3)
+		else
+			UI.tween(img, 0.5, { Size = UDim2.fromOffset(sz, sz) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+			task.wait(0.4)
+		end
 		local nm = UI.text({ Text = m.n, TextSize = 26, TextColor3 = if m.sec then SECC else (UI.RARITY[rar] or Color3.new(1, 1, 1)), Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 286), ZIndex = 8, Parent = stage })
 		UI.pop(nm)
 		resSfx(RTIER[rar] or 0, sp1)

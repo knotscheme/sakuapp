@@ -6126,7 +6126,7 @@ function P.gacha(gk: string?)
 				ctx.close()
 				Hatch.gacha(res.list, function()
 					P.gacha()
-				end)
+				end, gachaKey)
 			elseif res and res.needGems then
 				P.gemShop()
 			end
