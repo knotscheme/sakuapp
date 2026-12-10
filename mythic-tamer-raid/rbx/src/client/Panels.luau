@@ -523,9 +523,9 @@ do
 				-- 枝：分野の六角形から、行ごとに別の向きへマスがのびる（1行目＝右、2行目＝左下、3行目＝左上）。となりのマスはすき間をあけて並べる
 				-- はみ出す分はスクロール（上下左右）。はじめて開いたときは、えらんでいるマスが見えるところへ
 				local L = nodes(cat, d)
-				local HS = 84
+				local HS = 68
 				local w = math.floor(HS * 0.86)
-				local g = 8
+				local g = 6
 				local DIR = { { w + g, 0 }, { -(w + g) / 2, HS * 0.75 + g }, { -(w + g) / 2, -(HS * 0.75 + g) } }
 				local nextI
 				for i, nd in L do
@@ -595,14 +595,21 @@ do
 						b.ZIndex += 3
 					end
 				end
-				-- はじめて開いたとき：えらんでいるマスがまん中あたりに見えるように
+				-- はじめて開いたとき：分野の六角形（枝の出発点）がまん中に見えるように
+				-- CanvasPosition は画面の実際のピクセル（UI の拡大後）なので、AbsoluteCanvasSize との比でなおす
 				if lastView ~= view then
 					lastView = view
-					local p = pos[sel] or { 0, 0 }
-					local tx, ty = ox + p[1] * 0.6, oy + p[2] * 0.6 -- 分野の六角形も見えるように、まん中寄り
-					task.defer(function()
-						sf.CanvasPosition = Vector2.new(math.clamp(tx - treeW / 2, 0, math.max(0, cw - treeW)), math.clamp(ty - (H - 48) / 2, 0, math.max(0, ch - H + 48)))
-					end)
+					local function center()
+						if not sf.Parent then
+							return
+						end
+						local k = sf.AbsoluteCanvasSize.X / cw
+						local win = sf.AbsoluteWindowSize
+						local mx, my = math.max(0, sf.AbsoluteCanvasSize.X - win.X), math.max(0, sf.AbsoluteCanvasSize.Y - win.Y)
+						sf.CanvasPosition = Vector2.new(math.clamp(ox * k - win.X / 2, 0, mx), math.clamp(oy * k - win.Y / 2, 0, my))
+					end
+					task.defer(center)
+					task.delay(0.06, center) -- 窓を作り直したときのスクロールの戻し（open）より後に
 				end
 				-- 右：説明のカード
 				local nd = L[sel]
