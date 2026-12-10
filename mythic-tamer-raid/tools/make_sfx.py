@@ -222,3 +222,83 @@ t = t_(2.2)
 rumble = lp(noise(2.2), 120) * np.clip(t / 0.3, 0, 1) * np.clip((2.2 - t) / 0.4, 0, 1) * 1.5
 parts.append((0, rumble))
 save('w_alarm_big', mix(parts, 2.4), wet=0.3, size=1.2)
+
+
+# 9) ウルトラレアの奥義（ガチャで見せる）：ため → カットイン → 発動の大爆発 → 余韻、属性ごとの音、決めのジングル
+def sweep(f0, f1, d, amp=1.0):
+    t = t_(d)
+    f = f0 * (f1 / f0) ** (t / d)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * amp
+
+
+# ため：地鳴り＋低いうなりがだんだん上がる（1.5秒）
+d = 1.5
+t = t_(d)
+rum = lp(noise(d), 150) * (t / d) ** 1.2 * 2.0
+growl = (sweep(45, 180, d, 0.6) + sweep(90, 360, d, 0.25)) * (t / d) ** 1.5
+rise = (lp(noise(d), 800) * (1 - t / d) + hp(noise(d), 3000) * (t / d)) * (t / d) ** 2 * 0.35
+save('u_charge', growl + rum + rise, wet=0.2)
+
+# カットイン：シャキーン（金属のこすれ＋高い鐘）＋ドン
+t = t_(0.5)
+scrape = hp(noise(0.5), 4000) * np.exp(-t / 0.12) * 0.5
+shing = sum(bell(f, 1.4, 0.5, a) for f, a in ((2637, 0.5), (3520, 0.35), (5274, 0.2)))
+tt = t_(0.7)
+don = np.sin(2 * np.pi * np.cumsum(40 + 160 * np.exp(-tt * 10)) / SR) * np.exp(-tt / 0.3) * 1.2
+save('u_slash', mix([(0, scrape), (0, shing), (0.02, don)], 1.6), wet=0.3, size=1.1)
+
+# 発動：大爆発（重低音の落ち込み＋バリバリ＋長い残響）
+d = 2.6
+t = t_(d)
+sub = np.sin(2 * np.pi * np.cumsum(32 + 140 * np.exp(-t * 5)) / SR) * np.exp(-t / 0.7) * 1.4
+crack = lp(noise(d), 6000) * np.exp(-t / 0.12) * 0.9
+roar = lp(noise(d), 900) * np.exp(-t / 0.9) * 0.8
+debris = []
+for k in range(18):
+    at = 0.05 + rng.random() * 1.2
+    n = int(0.05 * SR)
+    debris.append((at, hp(noise(0.05), 1500) * env(n, 0.001, 0.012) * (0.4 * (1 - at / 1.4))))
+save('u_blast', mix([(0, sub), (0, crack), (0, roar)] + debris, d), wet=0.35, size=1.4, gain=0.95)
+
+# 余韻：キーン（高い鐘がのびる）＋きらきら
+parts = [(0, bell(midi(100), 2.4, 1.2, 0.5)), (0, bell(midi(107), 2.4, 1.0, 0.3))]
+for k in range(10):
+    parts.append((0.05 + k * 0.09, bell(midi(rng.choice([96, 100, 103, 108])), 1.0, 0.3, 0.15)))
+save('u_ring', mix(parts, 2.6), wet=0.45, size=1.3)
+
+# 属性の音（発動に重ねる）
+d = 2.0
+t = t_(d)
+fire = (lp(noise(d), 1800) * (0.6 + 0.4 * np.abs(np.sin(2 * np.pi * 7 * t))) + hp(noise(d), 2500) * (rng.random(len(t)) > 0.997) * 2.0) * np.exp(-t / 0.9)
+save('u_fire', fire, wet=0.2)
+wave_env = np.clip(t / 0.5, 0, 1) * np.exp(-np.clip(t - 0.5, 0, None) / 0.6)
+nz = noise(d)
+water = (lp(nz, 400) * (1 - wave_env) + lp(nz, 2800) * wave_env) * wave_env * 1.4 + sweep(220, 60, d, 0.2) * wave_env
+save('u_water', water, wet=0.35)
+parts = []
+for k in range(7):
+    n = int(0.35 * SR)
+    creak = lp(sweep(120 + k * 25, 70 + k * 20, 0.35, 1) * (1 + 0.5 * np.sign(np.sin(2 * np.pi * 30 * t_(0.35)))), 1500) * env(n, 0.02, 0.15) * 0.5
+    parts.append((k * 0.18, creak))
+parts.append((0, lp(noise(d), 600) * np.exp(-t / 0.8) * 0.6))
+save('u_grass', mix(parts, d), wet=0.3)
+parts = []
+for i, n in enumerate([84, 88, 91, 96, 100, 103]):
+    parts.append((i * 0.05, bell(midi(n), 2.0, 0.9, 0.35)))
+parts.append((0, hp(noise(d), 6000) * np.exp(-t / 0.8) * 0.25))
+save('u_light', mix(parts, d), wet=0.45, size=1.3)
+dark = (sweep(70, 40, d, 0.8) * (1 + 0.6 * np.sin(2 * np.pi * 3 * t)) + lp(noise(d), 250) * 1.2) * np.clip(t / 0.15, 0, 1) * np.exp(-t / 0.9)
+save('u_dark', dark, wet=0.4, size=1.3)
+
+# 決めのジングル（ウルトラ登場）：短く力強いファンファーレ
+seq = [(0, C + 7, .1), (0.1, C + 7, .1), (0.2, C + 12, .5)]
+parts = []
+for at, n, dd in seq:
+    parts.append((at, brass(midi(n - 12), dd, 0.5)))
+    parts.append((at, bell(midi(n + 12), 1.0, 0.3, 0.3)))
+for n in (C, C + 4, C + 7, C + 12):
+    parts.append((0.45, brass(midi(n - 12), 1.2, 0.35)))
+    parts.append((0.45, bell(midi(n + 12), 1.8, 0.8, 0.25)))
+tt = t_(0.6)
+parts.append((0.45, np.sin(2 * np.pi * np.cumsum(50 + 100 * np.exp(-tt * 8)) / SR) * np.exp(-tt / 0.25) * 0.9))
+save('u_get', mix(parts, 2.2), wet=0.35, size=1.2)

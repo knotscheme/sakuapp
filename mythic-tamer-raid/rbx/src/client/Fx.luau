@@ -1630,11 +1630,12 @@ function Fx.sheetUI(name: string, parent: Instance, cx: number, cy: number, sz: 
 end
 
 -- ガチャ用：そのキャラの奥義を画面（UI）の上で豪快に見せる。parent は 720×400 の舞台。長さ（秒）を返す
-function Fx.ultShow(k: string?, el: string?, parent: Instance): number
+function Fx.ultShow(k: string?, el: string?, parent: Instance, pts0: { { number } }?, cx0: number?): number
 	local e = if el and C3[el] then el else "Light"
-	local pts = { { 200, 250 }, { 520, 240 }, { 300, 320 }, { 440, 330 }, { 360, 200 } }
+	local pts = pts0 or { { 200, 250 }, { 520, 240 }, { 300, 320 }, { 440, 330 }, { 360, 200 } }
+	local cx = cx0 or 360
 	if k then
-		local a = Fx.sheetUI(secSh(k, false), parent, 360, 330, 560, 6, true)
+		local a = Fx.sheetUI(secSh(k, false), parent, cx, 330, 560, 6, true)
 		a.play(0, math.max(1, a.n), 1.6, true)
 		task.delay(0.8, function()
 			for i, p in pts do
@@ -1649,7 +1650,7 @@ function Fx.ultShow(k: string?, el: string?, parent: Instance): number
 		return 2.2
 	end
 	local nm = "ult_" .. string.lower(e)
-	local a = Fx.sheetUI(nm, parent, 360, 330, 460, 6, true)
+	local a = Fx.sheetUI(nm, parent, cx, 330, 460, 6, true)
 	a.play(0, math.max(1, a.n), 1.2, true)
 	for i, p in pts do
 		task.delay(0.15 + (i - 1) * 0.12, function()

@@ -322,14 +322,35 @@ end
 
 -- ガチャの演出：プレゼントが落ちてきて光り、弾けてモンスターが出る。10回はカードが順に並ぶ
 local SECC = Color3.fromRGB(255, 224, 102) -- シークレットの金色
--- ウルトラレア（シークレットふくむ）：そのキャラの奥義をカットイン→大技で豪快に見せる。持っていたキャラ（NEW でない）はスキップできる
+-- ウルトラレア（シークレットふくむ）：そのキャラの奥義を豪快に見せる。
+-- カットイン（シャキーン）→ 影の敵が5体 → ため（地鳴り）→ 一瞬止まって真っ白 → 大爆発＋属性の音・画面ゆれ・ダメージ数字・敵がふっとぶ → キャラがズームで「GET!!」
+-- 背景は夜空に属性の色。持っていたキャラ（NEW でない）はスキップできる
+local ELTINT = { Fire = Color3.fromRGB(255, 120, 90), Water = Color3.fromRGB(90, 150, 255), Grass = Color3.fromRGB(110, 220, 120), Light = Color3.fromRGB(255, 225, 130), Dark = Color3.fromRGB(170, 100, 255) }
+local SHADOWS = nil
 local function ultReveal(x, bg: Frame, scale: number)
 	local m = Monsters[x.id]
 	local SK = Skills[x.id]
 	if not m or not SK or not SK.ou then
 		return
 	end
-	local lay = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.25, Size = UDim2.fromScale(1, 1), ZIndex = 40, Parent = bg })
+	if not SHADOWS then
+		SHADOWS = {}
+		for id, mm in Monsters do
+			if mm.r == "Common" and not mm.sec and Sprite.rectOf("Mon/" .. id) then
+				table.insert(SHADOWS, id)
+			end
+		end
+		table.sort(SHADOWS)
+	end
+	local tint = ELTINT[m.el or ""] or ELTINT.Light
+	local lay = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0, Size = UDim2.fromScale(1, 1), ZIndex = 40, Parent = bg })
+	local nb = Sprite.new("GachaBg/night")
+	nb.Size = UDim2.fromScale(1, 1)
+	nb.ScaleType = Enum.ScaleType.Crop
+	nb.ImageColor3 = tint
+	nb.ImageTransparency = 0.25
+	nb.ZIndex = 40
+	nb.Parent = lay
 	local stg = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(720, 400), ZIndex = 41, Parent = lay })
 	local sk = Instance.new("UIScale")
 	sk.Scale = scale
@@ -347,21 +368,108 @@ local function ultReveal(x, bg: Frame, scale: number)
 			task.wait()
 		end
 	end
+	-- 1) カットイン
+	Audio.sfx("u_slash")
 	local d = Fx.cutIn({ rar = "Ultra", el = m.el, tag = "奥義", sub = m.n, name = SK.ou.n, mon = x.id, shiny = x.shiny, parent = lay })
+	task.delay(math.max(0, d - 1.3), function()
+		if not skipped and lay.Parent then
+			Audio.sfx("u_charge")
+		end
+	end)
 	hold(d)
 	if not skipped then
-		-- 大きなモンスターが真ん中に立ち、奥義がはじける
+		-- 2) 左にキャラ、右に影の敵が5体
 		local im = Sprite.new("Mon/" .. x.id, false, x.shiny)
 		im.AnchorPoint = Vector2.new(0.5, 1)
-		im.Size = UDim2.fromOffset(200, 200)
-		im.Position = UDim2.fromOffset(360, 330)
+		im.Size = UDim2.fromOffset(190, 190)
+		im.Position = UDim2.fromOffset(-120, 330)
 		im.ZIndex = 5
 		im.Parent = stg
-		Audio.sfx("g_burst_big")
-		local t = Fx.ultShow(SK.sec, m.el, stg)
-		local nm = UI.text({ Text = SK.ou.n, TextSize = 34, TextColor3 = Color3.fromRGB(255, 226, 120), Size = UDim2.new(1, 0, 0, 44), Position = UDim2.fromOffset(0, 24), ZIndex = 20, Parent = stg })
+		UI.tween(im, 0.25, { Position = UDim2.fromOffset(150, 330) }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		local pts = { { 430, 250 }, { 560, 230 }, { 480, 330 }, { 630, 320 }, { 540, 170 } }
+		local foes = {}
+		for i, p in pts do
+			local id = if #SHADOWS > 0 then SHADOWS[(i * 7) % #SHADOWS + 1] else x.id
+			local f = Sprite.new("Mon/" .. id, true)
+			f.AnchorPoint = Vector2.new(0.5, 0.5)
+			f.Size = UDim2.fromOffset(90, 90)
+			f.Position = UDim2.fromOffset(p[1] + 300, p[2])
+			f.ImageColor3 = Color3.fromRGB(25, 12, 40)
+			f.ZIndex = 4
+			f.Parent = stg
+			UI.tween(f, 0.3, { Position = UDim2.fromOffset(p[1], p[2]) }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+			foes[i] = f
+		end
+		hold(0.6)
+	end
+	if not skipped then
+		-- 3) 一瞬止まって真っ白 → 大爆発
+		local wf = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0, Size = UDim2.fromScale(1, 1), ZIndex = 60, Parent = lay })
+		hold(0.18)
+		Audio.sfx("u_blast")
+		Audio.sfx("u_" .. string.lower(m.el or "light"))
+		UI.tween(wf, 0.5, { BackgroundTransparency = 1 })
+		task.delay(0.55, function()
+			wf:Destroy()
+		end)
+		local t = Fx.ultShow(SK.sec, m.el, stg, { { 430, 250 }, { 560, 230 }, { 480, 330 }, { 630, 320 }, { 540, 170 } }, 530)
+		local nm = UI.text({ Text = SK.ou.n, TextSize = 36, TextColor3 = Color3.fromRGB(255, 226, 120), Size = UDim2.new(1, 0, 0, 46), Position = UDim2.fromOffset(0, 18), ZIndex = 20, Parent = stg })
 		UI.pop(nm)
-		hold(t + 0.4)
+		-- 画面ゆれ
+		task.spawn(function()
+			local t0 = os.clock()
+			while os.clock() - t0 < 0.9 and stg.Parent do
+				local k = 1 - (os.clock() - t0) / 0.9
+				stg.Position = UDim2.new(0.5, math.random(-14, 14) * k, 0.5, math.random(-10, 10) * k)
+				task.wait()
+			end
+			stg.Position = UDim2.fromScale(0.5, 0.5)
+		end)
+		-- ダメージ数字と、ふっとぶ敵
+		for i, f in stg:GetChildren() do
+			if f:IsA("ImageLabel") and f.ImageColor3 == Color3.fromRGB(25, 12, 40) then
+				task.delay(0.25 + i * 0.07, function()
+					if not f.Parent then
+						return
+					end
+					local n = math.random(600000, 999999)
+					local dn = UI.text({ Text = string.format("%d,%03d", n // 1000, n % 1000), TextSize = 30, TextColor3 = Color3.fromRGB(255, 200, 60), Size = UDim2.fromOffset(200, 36), AnchorPoint = Vector2.new(0.5, 0.5), Position = f.Position - UDim2.fromOffset(0, 50), Rotation = math.random(-8, 8), ZIndex = 25, Parent = stg })
+					UI.pop(dn)
+					UI.tween(dn, 1.0, { Position = dn.Position - UDim2.fromOffset(0, 40), TextTransparency = 1 })
+					UI.tween(f, 0.6, { Position = f.Position + UDim2.fromOffset(math.random(120, 260), math.random(-160, -60)), Rotation = math.random(200, 540), ImageTransparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+				end)
+			end
+		end
+		task.delay(1.1, function()
+			if not skipped and lay.Parent then
+				Audio.sfx("u_ring")
+			end
+		end)
+		hold(t + 0.3)
+		nm:Destroy()
+	end
+	if not skipped then
+		-- 4) キャラがズームで寄って「GET!!」
+		for _, c in stg:GetChildren() do
+			if c:IsA("ImageLabel") or c:IsA("TextLabel") then
+				c:Destroy()
+			end
+		end
+		Fx.sheetUI("hatch_rainbow", stg, 360, 190, 560, 3).play(0, 8, 1.2, true)
+		local big = Sprite.new("Mon/" .. x.id, false, x.shiny)
+		big.AnchorPoint = Vector2.new(0.5, 0.5)
+		big.Size = UDim2.fromOffset(40, 40)
+		big.Position = UDim2.fromOffset(360, 190)
+		big.ZIndex = 6
+		big.Parent = stg
+		UI.tween(big, 0.35, { Size = UDim2.fromOffset(300, 300) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+		Audio.sfx("u_get")
+		task.wait(0.3)
+		local st = UI.text({ Text = "GET!!", TextSize = 64, TextColor3 = Color3.fromRGB(255, 220, 80), Rotation = -12, Size = UDim2.fromOffset(300, 70), Position = UDim2.fromOffset(450, 40), ZIndex = 20, Parent = stg })
+		UI.pop(st)
+		local nm = UI.text({ Text = m.n, TextSize = 30, TextColor3 = tint, Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, 346), ZIndex = 20, Parent = stg })
+		UI.pop(nm)
+		hold(1.6)
 	end
 	lay:Destroy()
 end
