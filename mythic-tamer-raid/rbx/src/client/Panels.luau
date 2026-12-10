@@ -360,7 +360,8 @@ do
 		def = { "防御", "up_def", "テイマーが受けるダメージが減る", function(l) return "ダメージ -" .. pc(F.defUp(l)) end },
 		crit = { "会心", "up_crit", "モンスターの攻撃がクリティカルになりやすい", function(l) return "会心率 +" .. pc(F.critUp(l)) end },
 		ougi = { "奥義", "up_ougi", "モンスターの奥義のダメージが上がる", function(l) return "奥義 +" .. pc(F.ougiUp(l) - 1) end },
-		dlen = { "持久", "up_dlen", "ダッシュで長く走れる", function(l) return "走れる時間 " .. string.format("%.1f", 4 * F.dashLen(l)) .. "秒" end },
+		dspd = { "スピード", "up_dspd", "ダッシュの速さが上がる", function(l) return "ダッシュ ×" .. string.format("%.2f", 1.8 + 0.007 * (l - 1)) end },
+		dlen = { "走る時間", "up_dlen", "ダッシュで長く走れる", function(l) return "走れる時間 " .. string.format("%.1f", 4 * F.dashLen(l)) .. "秒" end },
 		dreg = { "回復", "up_dreg", "ダッシュのゲージがはやく満タンに戻る", function(l) return "満タンまで " .. string.format("%.1f", 3 / F.dashReg(l)) .. "秒" end },
 		bcoin = { "バトルコイン", "up_bcoin", "バトルでもらえるコインが増える", function(l) return "コイン +" .. pc(F.coinUp(l) - 1) end },
 		mexp = { "経験値", "up_mexp", "バトルで編成のモンスターがもらえる経験値が増える", function(l) return "経験値 +" .. pc(F.mexpUp(l) - 1) end },
@@ -377,6 +378,7 @@ do
 		ougi = function() return "奥義 +2%" end,
 		dlen = function() return "走れる時間 +0.08秒" end,
 		dreg = function() return "回復の速さ +2%" end,
+		dspd = function() return "ダッシュ +0.007倍" end,
 		bcoin = function() return "コイン +1%" end,
 		mexp = function() return "経験値 +1%" end,
 		edrop = function() return "ドロップ率 +1%" end,
@@ -391,7 +393,7 @@ do
 		{ k = "idle", n = "放置", hex = "gold", ic = "up_idle", col = Color3.fromRGB(255, 205, 70), rows = { "idle", "bcoin" } },
 		{ k = "mon", n = "モンスター", hex = "purple", ic = "up_mon", col = Color3.fromRGB(190, 120, 255) },
 		{ k = "egg", n = "たまご", hex = "blue", ic = "up_egg", col = Color3.fromRGB(90, 170, 255) },
-		{ k = "adv", n = "冒険", hex = "orange", ic = "up_adv", col = Color3.fromRGB(255, 150, 60), rows = { "dlen", "dreg" } },
+		{ k = "adv", n = "冒険", hex = "orange", ic = "up_adv", col = Color3.fromRGB(255, 150, 60), rows = { "dspd", "dlen", "dreg" } },
 	}
 	-- 分野のマスの一覧：{ n, ic, k（強化のキー）, own, open, cur, lo, hi（レベルのはば）, gem, desc, now, nxt, price }
 	local function nodes(c, d)
@@ -403,7 +405,7 @@ do
 			local lv = up[k] or 1
 			for j = 1, 10 do
 				local lo, hi = (j - 1) * 10, math.min(F.UP_MAX, j * 10)
-				table.insert(L, { n = X[1] .. ROM[j], ic = X[2], k = k, row = ri, own = lv >= hi, open = lv >= lo, lv = lv, lo = lo, hi = hi, desc = X[3], now = X[4](lv), nxt = if lv < F.UP_MAX then X[4](lv + 1) else nil, price = F.upCost(if k == "idle" or k == "dlen" or k == "dreg" or k == "edrop" or k == "hspd" then "idle" else "atk", lv) })
+				table.insert(L, { n = X[1] .. ROM[j], ic = X[2], k = k, row = ri, own = lv >= hi, open = lv >= lo, lv = lv, lo = lo, hi = hi, desc = X[3], now = X[4](lv), nxt = if lv < F.UP_MAX then X[4](lv + 1) else nil, price = F.upCost(if k == "idle" or k == "dlen" or k == "dreg" or k == "dspd" or k == "edrop" or k == "hspd" then "idle" else "atk", lv) })
 			end
 		end
 		if c.rows then
@@ -412,7 +414,7 @@ do
 				local lv = up[k] or 1
 				for j = 1, 10 do
 					local lo, hi = (j - 1) * 10, math.min(F.UP_MAX, j * 10)
-					table.insert(L, { n = X[1] .. ROM[j], ic = X[2], k = k, row = ri, own = lv >= hi, open = lv >= lo, lv = lv, lo = lo, hi = hi, desc = X[3], now = X[4](lv), nxt = if lv < F.UP_MAX then X[4](lv + 1) else nil, price = F.upCost(if k == "idle" or k == "dlen" or k == "dreg" or k == "edrop" or k == "hspd" then "idle" else "atk", lv) })
+					table.insert(L, { n = X[1] .. ROM[j], ic = X[2], k = k, row = ri, own = lv >= hi, open = lv >= lo, lv = lv, lo = lo, hi = hi, desc = X[3], now = X[4](lv), nxt = if lv < F.UP_MAX then X[4](lv + 1) else nil, price = F.upCost(if k == "idle" or k == "dlen" or k == "dreg" or k == "dspd" or k == "edrop" or k == "hspd" then "idle" else "atk", lv) })
 				end
 			end
 		elseif c.k == "mon" then

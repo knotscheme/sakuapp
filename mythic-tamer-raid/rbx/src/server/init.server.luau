@@ -1212,7 +1212,8 @@ local function dashMul(plr: Player): number
 	local s = dash[plr]
 	if s and s.on and not s.tired and s.st > 0 then
 		s.mv = os.clock()
-		return DASH.mul
+		local up = PD.profiles[plr] and PD.profiles[plr].up
+		return DASH.mul + 0.007 * (((up and up.dspd) or 1) - 1) -- アップグレード「ダッシュスピード」：Lv100で約2.5倍
 	end
 	return 1
 end

@@ -48,6 +48,7 @@ local UPG = {
 	ougi = { cost = function(l) return F.upCost("atk", l) end, max = F.UP_MAX }, -- 奥義（奥義のダメージ）
 	dlen = { cost = function(l) return F.upCost("idle", l) end, max = F.UP_MAX }, -- ダッシュ持久（長く走れる）
 	dreg = { cost = function(l) return F.upCost("idle", l) end, max = F.UP_MAX }, -- ダッシュ回復（ゲージがはやく戻る）
+	dspd = { cost = function(l) return F.upCost("idle", l) end, max = F.UP_MAX }, -- ダッシュスピード
 	edrop = { cost = function(l) return F.upCost("idle", l) end, max = F.UP_MAX }, -- たまごドロップ率
 	hspd = { cost = function(l) return F.upCost("idle", l) end, max = F.UP_MAX }, -- 孵化スピード
 	bcoin = { cost = function(l) return F.upCost("atk", l) end, max = F.UP_MAX }, -- バトルのコイン
