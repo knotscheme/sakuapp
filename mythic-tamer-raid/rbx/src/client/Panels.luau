@@ -360,6 +360,15 @@ do
 		def = { "防御", "up_def", "テイマーが受けるダメージが減る", function(l) return "ダメージ -" .. pc(F.defUp(l)) end },
 		idle = { "放置", "up_idle", "街にいない間にたまるコインが増える", function(l) return "上限 " .. F.idleH(l) .. "時間・+" .. math.floor((F.idleR(l) - 1) * 100 + 0.5) .. "%" end },
 	}
+	-- 1回強化したときに増えるぶん（マスの上に浮かぶ文字）
+	local GAIN = {
+		atk = function() return "攻撃 +3%" end,
+		hp = function() return "最大HP +2%" end,
+		def = function() return "ダメージ -0.3%" end,
+		idle = function(l)
+			local g = math.floor((F.idleR(l + 1) - F.idleR(l)) * 1000 + 0.5) / 10
+			return if g > 0 then "コイン +" .. g .. "%" else "放置 UP" end,
+	}
 	local CATS = {
 		{ k = "battle", n = "バトル", hex = "red", ic = "up_battle", col = Color3.fromRGB(255, 90, 90), rows = { "atk", "hp", "def" } },
 		{ k = "idle", n = "放置", hex = "gold", ic = "up_idle", col = Color3.fromRGB(255, 205, 70), rows = { "idle" } },
@@ -408,6 +417,65 @@ do
 	end
 	local view, sel = nil :: string?, nil :: number? -- view：開いている分野（nil＝まん中）、sel：えらんでいるマス
 	local lastView = nil :: string? -- スクロールの位置を合わせた分野（開き直したときだけ合わせる）
+	local nodeRef = {} :: { [number]: GuiObject } -- いま描いているマス（強化の演出をのせる先）
+	-- 強化できたとき：マスが白く光り、光の輪が広がり、増えたぶんの文字が上に浮かぶ
+	local function burst(i: number, txt: string, col: Color3)
+		local b = nodeRef[i]
+		if not (b and b.Parent) then
+			return
+		end
+		local sf = b.Parent :: GuiObject
+		local x, y = b.Position.X.Offset, b.Position.Y.Offset
+		local h = b.Size.Y.Offset
+		Audio.sfx("fanfare")
+		-- 白い光（マスと同じ形）
+		local wf = b:Clone()
+		for _, c in wf:GetChildren() do
+			c:Destroy()
+		end
+		wf.Active = false
+		wf.ImageColor3 = Color3.new(1, 1, 1)
+		wf.ImageTransparency = 0.1
+		wf.ZIndex = 20
+		wf.Parent = sf
+		TweenService:Create(wf, TweenInfo.new(0.45, Enum.EasingStyle.Quad), { ImageTransparency = 1, Size = UDim2.fromOffset(math.floor(b.Size.X.Offset * 1.25), math.floor(h * 1.25)) }):Play()
+		-- 広がる光の輪
+		local rg = Sprite.new("Fx/ougi_ring")
+		rg.ResampleMode = Enum.ResamplerMode.Default
+		rg.AnchorPoint = Vector2.new(0.5, 0.5)
+		rg.Size = UDim2.fromOffset(h, h)
+		rg.Position = UDim2.fromOffset(x, y)
+		rg.ImageColor3 = col
+		rg.ZIndex = 19
+		rg.Parent = sf
+		TweenService:Create(rg, TweenInfo.new(0.6, Enum.EasingStyle.Quad), { Size = UDim2.fromOffset(h * 2.4, h * 2.4), ImageTransparency = 1, Rotation = 60 }):Play()
+		-- 増えたぶんの文字
+		local t = UI.text({ Text = txt, TextSize = 22, TextColor3 = Color3.fromRGB(120, 255, 140), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(220, 26), Position = UDim2.fromOffset(x, y - h * 0.45), ZIndex = 21, Parent = sf })
+		local sk = t:FindFirstChildOfClass("UIStroke")
+		if sk then
+			sk.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+			sk.Thickness = 2
+			sk.Color = Color3.fromRGB(20, 40, 20)
+		end
+		local sc = Instance.new("UIScale")
+		sc.Scale = 0.4
+		sc.Parent = t
+		TweenService:Create(sc, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+		TweenService:Create(t, TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(x, y - h * 0.45 - 46) }):Play()
+		task.delay(0.7, function()
+			if t.Parent then
+				TweenService:Create(t, TweenInfo.new(0.4), { TextTransparency = 1 }):Play()
+				if sk then
+					TweenService:Create(sk, TweenInfo.new(0.4), { Transparency = 1 }):Play()
+				end
+			end
+		end)
+		task.delay(1.2, function()
+			wf:Destroy()
+			rg:Destroy()
+			t:Destroy()
+		end)
+	end
 	-- 六角形を1つ置く（x, y＝まん中）
 	local function hex(parent, x, y, h, color, icon, label, sub, dim, onClick)
 		local w = math.floor(h * 0.86)
@@ -565,6 +633,7 @@ do
 					view, sel, lastView = nil, nil, nil
 					P.refresh()
 				end)
+				table.clear(nodeRef)
 				for i, nd in L do
 					local x, y = ox + pos[i][1], oy + pos[i][2]
 					local locked = not nd.open
@@ -585,6 +654,7 @@ do
 						sel = i
 						P.refresh()
 					end)
+					nodeRef[i] = b
 					if sel == i then
 						local k = 1.12
 						b.Size = UDim2.fromOffset(math.floor(w * k), math.floor(HS * k))
@@ -644,6 +714,10 @@ do
 									local res = ctx.act("upgrade", nd.k)
 									if res and res.ok then
 										ctx.toast(nd.n .. "を" .. tostring(nd.nxt) .. "にふやした！")
+										local si = sel
+										task.delay(0.08, function()
+											burst(si :: number, "+50", cat.col)
+										end)
 									end
 								end, { price = { "gem", c } })
 								return
@@ -651,6 +725,10 @@ do
 							local res = ctx.act("upgrade", nd.k)
 							if res and res.ok then
 								ctx.toast(nd.n .. "を強化した！")
+								local si, g = sel, GAIN[nd.k]
+								task.delay(0.08, function()
+									burst(si :: number, if g then g(nd.lv) else "UP!", cat.col)
+								end)
 							end
 						end)
 						nb.ZIndex = 9
