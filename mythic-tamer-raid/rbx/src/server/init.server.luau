@@ -1487,7 +1487,7 @@ local function evStart(cfg)
 			table.insert(kinds, k)
 		end
 	end
-	local dur = math.clamp(math.floor((tonumber(cfg.min) or 5) * 60), 30, 3600)
+	local dur = math.clamp(math.floor((tonumber(cfg.min) or 5) * 60), 30, 86400) -- 予約は最大24時間（ライブの画面は60分まで）
 	local mx = math.clamp(math.floor(tonumber(cfg.max) or 100), 1, 200)
 	-- 1個あたりの量（決めていないときはランダム：コイン300〜1500・ダイヤ1か5）
 	local cv = tonumber(cfg.cv) and math.clamp(math.floor(cfg.cv), 1, 100000) or nil
@@ -1581,6 +1581,246 @@ pcall(function()
 		end
 	end)
 end)
+-- 予約（カレンダー）：管理者が日時を決めて、雨・バフ・BGM・拡声器・プレゼントを自動で行う（SPEC：予約）
+-- 予約は DataStore（MTR_Admin の "sched"）に入れる。どのサーバーも15秒ごとに見て、時間になったら自分のサーバーで始める
+-- プレゼントは予約の時間内にゲームにいた人（入ってきた人も）に1回だけ。d.gifts[予約のキー]＝受け取った時刻
+do
+	local Monsters = require(ReplicatedStorage:WaitForChild("Shared").Config.Monsters)
+	local SCH_TOPIC = "MTR_Sched"
+	local SCHED = {} :: { any }
+	local fired: { [string]: boolean } = {}
+	local TIX_K = { any = true, shinryu = true, xmas = true }
+	local EGG_K = { white = true, silver = true, gold = true, red = true, pink = true, rainbow = true }
+	local ELS = { "Fire", "Water", "Grass", "Light", "Dark" }
+	local function num(v, lo, hi)
+		local n = tonumber(v)
+		return if n then math.clamp(math.floor(n), lo, hi) else nil
+	end
+	-- 管理者から来た予約を、決まった形にそろえる（おかしな値は捨てる）
+	local function clean(a): any?
+		if type(a) ~= "table" then
+			return nil
+		end
+		local t = num(a.t, 1700000000, 2200000000)
+		if not t then
+			return nil
+		end
+		local o = {
+			id = if type(a.id) == "string" and #a.id <= 24 then a.id else tostring(os.time()) .. "_" .. math.random(1000, 9999),
+			t = t,
+			min = num(a.min, 1, 1440) or 60,
+			rep = a.rep == "day" or nil,
+			note = if type(a.note) == "string" then string.sub(a.note, 1, 240) else nil,
+			say = a.say == true or nil,
+			max = num(a.max, 1, 200),
+			cv = num(a.cv, 1, 100000),
+			gv = num(a.gv, 1, 100),
+			sid = num(a.sid, 1, 1e15),
+			drops = {},
+			buffs = {},
+		}
+		for _, k in (type(a.drops) == "table" and a.drops or {}) do
+			if DROP_K[k] and not table.find(o.drops, k) then
+				table.insert(o.drops, k)
+			end
+		end
+		for _, k in (type(a.buffs) == "table" and a.buffs or {}) do
+			if BUFF_K[k] and not table.find(o.buffs, k) then
+				table.insert(o.buffs, k)
+			end
+		end
+		local g = type(a.gift) == "table" and a.gift or nil
+		if g then
+			local gg = { coins = num(g.coins, 0, 10000000), gems = num(g.gems, 0, 100000), tix = {}, eggs = {}, mons = {} }
+			for k, v in (type(g.tix) == "table" and g.tix or {}) do
+				if TIX_K[k] then
+					gg.tix[k] = num(v, 0, 1000)
+				end
+			end
+			for k, v in (type(g.eggs) == "table" and g.eggs or {}) do
+				if EGG_K[k] then
+					gg.eggs[k] = num(v, 0, 50)
+				end
+			end
+			for _, m in (type(g.mons) == "table" and g.mons or {}) do
+				if type(m) == "table" and type(m.id) == "string" and Monsters[m.id] and #gg.mons < 10 then
+					table.insert(gg.mons, { id = m.id, shiny = m.shiny == true or nil })
+				end
+			end
+			if (gg.coins or 0) > 0 or (gg.gems or 0) > 0 or next(gg.tix) or next(gg.eggs) or #gg.mons > 0 then
+				o.gift = gg
+			end
+		end
+		return o
+	end
+	-- いまの回（くり返しなら今日の回）の始まりの時刻。範囲外なら nil
+	local function activeStart(it, now: number): number?
+		if now < it.t then
+			return nil
+		end
+		local st = it.t
+		if it.rep then
+			st = it.t + math.floor((now - it.t) / 86400) * 86400
+		end
+		if now < st + it.min * 60 then
+			return st
+		end
+		return nil
+	end
+	local function load()
+		local ok, v = pcall(function()
+			return adminStore:GetAsync("sched")
+		end)
+		if ok then
+			SCHED = if type(v) == "table" then v else {}
+		end
+	end
+	-- プレゼントをわたす（1人1回）。わたしたらモーダルを出してもらう
+	local function giveGift(plr: Player, it, st: number)
+		local d = PD.profiles[plr]
+		local g = it.gift
+		if not (d and g) then
+			return
+		end
+		local key = it.id .. ":" .. st
+		d.gifts = if type(d.gifts) == "table" then d.gifts else {}
+		if d.gifts[key] then
+			return
+		end
+		-- 古い記録（40日より前）は消す
+		for k, t in d.gifts do
+			if type(t) ~= "number" or t < os.time() - 40 * 86400 then
+				d.gifts[k] = nil
+			end
+		end
+		d.gifts[key] = os.time()
+		d.coins += g.coins or 0
+		d.gems += g.gems or 0
+		d.tickets = d.tickets or {}
+		for k, v in g.tix or {} do
+			d.tickets[k] = (d.tickets[k] or 0) + v
+		end
+		for r, n in g.eggs or {} do
+			for _ = 1, n do
+				PD.addEgg(d, r, ELS[math.random(1, #ELS)])
+			end
+		end
+		for _, m in g.mons or {} do
+			d.dex[m.id] = true
+			table.insert(d.mons, { uid = d.nextUid, id = m.id, lv = 1, rank = 1, shiny = m.shiny })
+			d.nextUid += 1
+		end
+		push(plr)
+		R.Notice:FireClient(plr, "gift", { note = it.note, gift = g })
+	end
+	local function tick()
+		local now = os.time()
+		for _, it in SCHED do
+			local st = activeStart(it, now)
+			if st then
+				local key = it.id .. ":" .. st
+				if not fired[key] then
+					fired[key] = true
+					local rem = st + it.min * 60 - now
+					if #it.drops > 0 or #it.buffs > 0 then
+						evStart({ drops = it.drops, buffs = it.buffs, max = it.max, cv = it.cv, gv = it.gv, sid = it.sid, min = rem / 60 })
+					end
+					-- 拡声器：始まってすぐ（3分以内）だけ。あとから立ったサーバーでは流さない
+					if it.say and it.note and now - st < 180 then
+						say(it.note, "運営")
+					end
+				end
+				if it.gift then
+					for _, q in Players:GetPlayers() do
+						giveGift(q, it, st)
+					end
+				end
+			end
+		end
+	end
+	-- 保存する（UpdateAsync）。fn で一覧を変える。終わって7日たった予約（くり返しでないもの）は消す
+	local function edit(fn: (list: { any }) -> ())
+		local ok = pcall(function()
+			adminStore:UpdateAsync("sched", function(old)
+				local l = if type(old) == "table" then old else {}
+				fn(l)
+				local now = os.time()
+				for i = #l, 1, -1 do
+					local it = l[i]
+					if type(it) ~= "table" or (not it.rep and (it.t or 0) + (it.min or 0) * 60 < now - 7 * 86400) then
+						table.remove(l, i)
+					end
+				end
+				table.sort(l, function(x, y)
+					return x.t < y.t
+				end)
+				SCHED = l
+				return l
+			end)
+		end)
+		if ok then
+			pcall(function()
+				MessagingService:PublishAsync(SCH_TOPIC, "reload")
+			end)
+		end
+		return ok
+	end
+	R.Admin.OnServerEvent:Connect(function(plr, cmd, a)
+		if not isAdmin(plr) then
+			return
+		end
+		if cmd == "schedList" then
+			R.Admin:FireClient(plr, "sched", SCHED, os.time())
+		elseif cmd == "schedSave" then
+			local it = clean(a)
+			if not it then
+				R.Admin:FireClient(plr, "msg", "予約の内容がおかしいです")
+				return
+			end
+			task.spawn(function()
+				local ok = edit(function(l)
+					for i = #l, 1, -1 do
+						if type(l[i]) == "table" and l[i].id == it.id then
+							table.remove(l, i)
+						end
+					end
+					table.insert(l, it)
+				end)
+				R.Admin:FireClient(plr, "msg", if ok then "予約を保存しました" else "保存できませんでした（もう一度ためしてね）")
+				R.Admin:FireClient(plr, "sched", SCHED, os.time())
+			end)
+		elseif cmd == "schedDel" and type(a) == "string" then
+			task.spawn(function()
+				local ok = edit(function(l)
+					for i = #l, 1, -1 do
+						if type(l[i]) == "table" and l[i].id == a then
+							table.remove(l, i)
+						end
+					end
+				end)
+				R.Admin:FireClient(plr, "msg", if ok then "予約を消しました" else "消せませんでした（もう一度ためしてね）")
+				R.Admin:FireClient(plr, "sched", SCHED, os.time())
+			end)
+		end
+	end)
+	pcall(function()
+		MessagingService:SubscribeAsync(SCH_TOPIC, function()
+			task.spawn(load)
+		end)
+	end)
+	task.spawn(function()
+		load()
+		local n = 0
+		while true do
+			pcall(tick)
+			task.wait(15)
+			n += 1
+			if n % 8 == 0 then
+				load() -- 2分ごとに読み直す（知らせが届かなかったとき用）
+			end
+		end
+	end)
+end
 R.Admin.OnServerEvent:Connect(function(plr, cmd, a)
 	if not isAdmin(plr) then
 		return

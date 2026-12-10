@@ -3675,9 +3675,30 @@ do
 	local amOwner = false
 	local adminL = nil -- 持ち主だけ：管理者の一覧（サーバーから）
 	local adminOpen = false
+	-- 管理者の画面：上のタブでページを切りかえる（RV.admTab）。ページごとにスクロール
+	RV.ADM_TABS = { { "live", "ライブ" }, { "bgm", "BGM" }, { "say", "お知らせ" }, { "sched", "予約" }, { "gift", "プレゼント" }, { "adm", "管理者" } }
 	openAdmin = function()
-		local _, body, bw = openModal("管理者イベント（全サーバー）", 560, 340)
-		local sf = UI.scroll(body, UDim2.fromScale(1, 1))
+		local _, body, bw, bh = openModal("管理者（全サーバー）", 640, 380)
+		local tab = RV.admTab or "live"
+		-- タブ
+		local tabs = {}
+		for _, t in RV.ADM_TABS do
+			if t[1] ~= "adm" or amOwner then
+				table.insert(tabs, t)
+			end
+		end
+		local tw = math.floor((bw - 6 * (#tabs - 1)) / #tabs)
+		for i, t in tabs do
+			local on = t[1] == tab
+			UI.btn(body, { text = t[2], kind = if on then "gold" else "sub", ts = 13, size = UDim2.fromOffset(tw, 34), pos = UDim2.fromOffset((i - 1) * (tw + 6), 0) }, function()
+				if RV.admTab ~= t[1] then
+					RV.admTab = t[1]
+					RV.admScroll = nil
+					openAdmin()
+				end
+			end)
+		end
+		local sf = UI.scroll(body, UDim2.new(1, 0, 1, -42), UDim2.fromOffset(0, 42))
 		-- ボタンを押して作り直したときは、スクロールの位置をそのままにする（上へもどらないように）
 		local keep = if RV.admClosed and os.clock() - RV.admClosed < 0.3 then RV.admScroll else nil
 		sf:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
@@ -3692,11 +3713,14 @@ do
 		local function label(t, y)
 			UI.text({ Text = t, TextSize = 15, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, y - 2), Parent = sf })
 		end
+		local function note(t, y)
+			UI.text({ Text = t, TextSize = 12, TextColor3 = UI.C.mute, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, y), Parent = sf })
+		end
 		local function toggles(y, list, set)
 			local w = math.floor((W - 16) / 3)
 			for i, it in list do
 				local on = set[it[1]] == true
-				UI.btn(sf, { text = (if on then "● " else "") .. it[2], kind = if on then "gold" else "sub", ts = 13, size = UDim2.fromOffset(w, 40), pos = UDim2.fromOffset((i - 1) * (w + 8), y) }, function()
+				UI.btn(sf, { text = (if on then "● " else "") .. it[2], kind = if on then "gold" else "sub", ts = 13, size = UDim2.fromOffset(w, 40), pos = UDim2.fromOffset(((i - 1) % 3) * (w + 8), y + math.floor((i - 1) / 3) * 46) }, function()
 					set[it[1]] = if on then nil else true
 					openAdmin()
 				end)
@@ -3723,37 +3747,73 @@ do
 			end
 			return b
 		end
-		label("落とす物（街に降らせる・いくつでも）", 0)
-		toggles(18, { { "coin", "コイン" }, { "gem", "ダイヤ" }, { "egg", "虹のたまご" } }, cfg.drops)
-		label("バフ（バトルで効く・いくつでも）", 66)
-		toggles(84, { { "exp", "経験値2倍" }, { "st", "ステータス2倍" }, { "coin", "コイン2倍" } }, cfg.buffs)
-		label("街に落ちている最大の数（1〜200）", 132)
-		box(0, 150, math.floor(W / 2) - 8, cfg.max, "100", function(t)
-			cfg.max = tonumber(t) or cfg.max
-		end)
-		UI.text({ Text = "時間（分・1〜60）", TextSize = 15, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(0.5, 0, 0, 18), Position = UDim2.new(0.5, 0, 0, 130), Parent = sf })
-		box(math.floor(W / 2), 150, math.floor(W / 2), cfg.min, "5", function(t)
-			cfg.min = tonumber(t) or cfg.min
-		end)
-		label("コイン1個の量（空欄＝300〜1500のランダム）", 200)
-		box(0, 218, math.floor(W / 2) - 8, cfg.cv, "ランダム", function(t)
-			cfg.cv = tonumber(t)
-		end)
-		UI.text({ Text = "ダイヤ1個の量（空欄＝1か5）", TextSize = 15, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(0.5, 0, 0, 18), Position = UDim2.new(0.5, 0, 0, 198), Parent = sf })
-		box(math.floor(W / 2), 218, math.floor(W / 2), cfg.gv, "ランダム", function(t)
-			cfg.gv = tonumber(t)
-		end)
-		-- パーティーの曲（落とし物があるあいだ街で流す・1曲をくり返す）。候補は Config/Audio の partySongs
-		label("パーティーの曲（落とし物のあいだ街で流す）", 266)
-		do
-			local list = require(Shared.Config.Audio).partySongs
-			cfg.sid = cfg.sid or list[1][2]
+		local songs = require(Shared.Config.Audio).partySongs
+		cfg.sid = cfg.sid or songs[1][2]
+		local function songName(sid)
+			for _, it in songs do
+				if it[2] == sid then
+					return it[1]
+				end
+			end
+			return "ID " .. tostring(sid)
+		end
+		local y = 0
+		if tab == "live" then
+			-- ライブ：いますぐ全サーバーで、落とし物の雨とバフ
+			label("落とす物（街に降らせる・いくつでも）", 0)
+			toggles(18, { { "coin", "コイン" }, { "gem", "ダイヤ" }, { "egg", "虹のたまご" } }, cfg.drops)
+			label("バフ（バトルで効く・いくつでも）", 66)
+			toggles(84, { { "exp", "経験値2倍" }, { "st", "ステータス2倍" }, { "coin", "コイン2倍" } }, cfg.buffs)
+			label("街に落ちている最大の数（1〜200）", 132)
+			box(0, 150, math.floor(W / 2) - 8, cfg.max, "100", function(t)
+				cfg.max = tonumber(t) or cfg.max
+			end)
+			UI.text({ Text = "時間（分・1〜60）", TextSize = 15, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(0.5, 0, 0, 18), Position = UDim2.new(0.5, 0, 0, 130), Parent = sf })
+			box(math.floor(W / 2), 150, math.floor(W / 2), cfg.min, "5", function(t)
+				cfg.min = tonumber(t) or cfg.min
+			end)
+			label("コイン1個の量（空欄＝300〜1500のランダム）", 200)
+			box(0, 218, math.floor(W / 2) - 8, cfg.cv, "ランダム", function(t)
+				cfg.cv = tonumber(t)
+			end)
+			UI.text({ Text = "ダイヤ1個の量（空欄＝1か5）", TextSize = 15, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(0.5, 0, 0, 18), Position = UDim2.new(0.5, 0, 0, 198), Parent = sf })
+			box(math.floor(W / 2), 218, math.floor(W / 2), cfg.gv, "ランダム", function(t)
+				cfg.gv = tonumber(t)
+			end)
+			note("流す曲：" .. songName(cfg.sid) .. "（「BGM」タブで変えられます）", 266)
+			local hw = math.floor((W - 8) / 2)
+			UI.btn(sf, { text = "全サーバーで開始", kind = "green", ts = 15, size = UDim2.fromOffset(hw, 46), pos = UDim2.fromOffset(0, 300) }, function()
+				local dl, bl = {}, {}
+				for k in cfg.drops do
+					table.insert(dl, k)
+				end
+				for k in cfg.buffs do
+					table.insert(bl, k)
+				end
+				if #dl == 0 and #bl == 0 then
+					toast("落とす物かバフを1つ以上えらんでね")
+					return
+				end
+				local mn = math.clamp(math.floor(tonumber(cfg.min) or 5), 1, 60)
+				R.Admin:FireServer("ev", { drops = dl, buffs = bl, max = math.clamp(math.floor(tonumber(cfg.max) or 100), 1, 200), min = mn, cv = tonumber(cfg.cv), gv = tonumber(cfg.gv), song = cfg.song, sid = cfg.sid })
+				RV.preview = nil -- 試聴中に始めたら、試聴をやめてそのままパーティーの曲へ（もとの曲にもどさない）
+				closeModal()
+				toast("イベントを始めます（" .. mn .. "分）")
+			end)
+			UI.btn(sf, { text = "落とし物をやめる", kind = "red", ts = 13, size = UDim2.fromOffset(hw, 46), pos = UDim2.fromOffset(hw + 8, 300) }, function()
+				R.Admin:FireServer("stop")
+				closeModal()
+			end)
+			y = 352
+		elseif tab == "bgm" then
+			-- BGM：パーティーの曲（落とし物があるあいだ街で流す・1曲をくり返す）。候補は Config/Audio の partySongs
+			label("パーティーの曲（落とし物のあいだ街で流す）", 0)
 			local w = math.floor((W - 16) / 3)
 			local inList = false
-			for i, it in list do
+			for i, it in songs do
 				local on = cfg.sid == it[2]
 				inList = inList or on
-				UI.btn(sf, { text = (if on then "● " else "") .. it[1], kind = if on then "gold" else "sub", ts = 12, size = UDim2.fromOffset(w, 40), pos = UDim2.fromOffset(((i - 1) % 3) * (w + 8), 284 + math.floor((i - 1) / 3) * 46) }, function()
+				UI.btn(sf, { text = (if on then "● " else "") .. it[1], kind = if on then "gold" else "sub", ts = 12, size = UDim2.fromOffset(w, 40), pos = UDim2.fromOffset(((i - 1) % 3) * (w + 8), 18 + math.floor((i - 1) / 3) * 46) }, function()
 					cfg.sid = it[2]
 					if RV.preview then
 						Audio.bgm("id:" .. it[2]) -- 試聴中なら、えらんだ曲に切りかえる
@@ -3761,17 +3821,17 @@ do
 					openAdmin()
 				end)
 			end
+			local yy = 18 + math.ceil(#songs / 3) * 46 + 4
 			-- 自分でさがした曲：Creator Store の公開オーディオの ID を入れると、それを流す
 			local pw = math.min(150, math.floor((W - 16) / 3))
-			box(0, 514, W - pw * 2 - 16, if inList then nil else cfg.sid, "ほかの曲のID（Creator Store）", function(t)
+			box(0, yy, W - pw * 2 - 16, if inList then nil else cfg.sid, "ほかの曲のID（Creator Store）", function(t)
 				local n = tonumber(string.match(t, "%d+"))
-				cfg.sid = if n and n > 0 then math.floor(n) else list[1][2]
+				cfg.sid = if n and n > 0 then math.floor(n) else songs[1][2]
 			end)
 			-- イベント中に曲だけ変える（全サーバー・落とし物やバフはそのまま）
-			UI.btn(sf, { text = "曲だけ変える", kind = "gold", ts = 12, size = UDim2.fromOffset(pw, 40), pos = UDim2.fromOffset(W - pw * 2 - 8, 514) }, function()
+			UI.btn(sf, { text = "曲だけ変える", kind = "gold", ts = 12, size = UDim2.fromOffset(pw, 40), pos = UDim2.fromOffset(W - pw * 2 - 8, yy) }, function()
 				R.Admin:FireServer("song", cfg.sid)
 				if RV.preview then
-					-- 試聴をやめてもとの曲へ（パーティー中なら、すぐ新しいパーティーの曲に切りかわる）
 					Audio.bgm(RV.preview)
 					RV.preview = nil
 				end
@@ -3779,7 +3839,7 @@ do
 				openAdmin()
 			end)
 			-- 試聴：自分にだけ聞こえる（ほかの人には流れない）。止める・画面を閉じると、もとの曲にもどる
-			UI.btn(sf, { text = if RV.preview then "試聴を止める" else "試聴（自分だけ）", kind = if RV.preview then "red" else "green", ts = 12, size = UDim2.fromOffset(pw, 40), pos = UDim2.fromOffset(W - pw, 514) }, function()
+			UI.btn(sf, { text = if RV.preview then "試聴を止める" else "試聴（自分だけ）", kind = if RV.preview then "red" else "green", ts = 12, size = UDim2.fromOffset(pw, 40), pos = UDim2.fromOffset(W - pw, yy) }, function()
 				if RV.preview then
 					Audio.bgm(RV.preview)
 					RV.preview = nil
@@ -3789,54 +3849,35 @@ do
 				end
 				openAdmin()
 			end)
-		end
-		local hw = math.floor((W - 8) / 2)
-		UI.btn(sf, { text = "全サーバーで開始", kind = "green", ts = 15, size = UDim2.fromOffset(hw, 46), pos = UDim2.fromOffset(0, 566) }, function()
-			local dl, bl = {}, {}
-			for k in cfg.drops do
-				table.insert(dl, k)
-			end
-			for k in cfg.buffs do
-				table.insert(bl, k)
-			end
-			if #dl == 0 and #bl == 0 then
-				toast("落とす物かバフを1つ以上えらんでね")
-				return
-			end
-			local mn = math.clamp(math.floor(tonumber(cfg.min) or 5), 1, 60)
-			R.Admin:FireServer("ev", { drops = dl, buffs = bl, max = math.clamp(math.floor(tonumber(cfg.max) or 100), 1, 200), min = mn, cv = tonumber(cfg.cv), gv = tonumber(cfg.gv), song = cfg.song, sid = cfg.sid })
-			RV.preview = nil -- 試聴中に始めたら、試聴をやめてそのままパーティーの曲へ（もとの曲にもどさない）
-			closeModal()
-			toast("イベントを始めます（" .. mn .. "分）")
-		end)
-		UI.btn(sf, { text = "落とし物をやめる", kind = "red", ts = 13, size = UDim2.fromOffset(hw, 46), pos = UDim2.fromOffset(hw + 8, 566) }, function()
-			R.Admin:FireServer("stop")
-			closeModal()
-		end)
-		label("拡声器（全員の画面に大きく出す・120字まで）", 622)
-		local sb = box(0, 640, W - 104, "", "みんなに伝えること")
-		UI.btn(sf, { text = "拡声器", kind = "gold", ts = 13, size = UDim2.fromOffset(96, 40), pos = UDim2.fromOffset(W - 96, 640) }, function()
-			if sb.Text == "" then
-				return
-			end
-			R.Admin:FireServer("say", sb.Text)
-			closeModal()
-			toast("拡声器で送りました")
-		end)
-		UI.btn(sf, { text = "全ワールドの声を見る（" .. #chatLog .. "）", kind = "sub", ts = 13, size = UDim2.fromOffset(W, 42), pos = UDim2.fromOffset(0, 690) }, function()
-			openChat()
-		end)
-		local y = 742
-		-- 持ち主だけ：管理者（フレンドなど）を追加・削除
-		if amOwner then
-			label("管理者を追加（持ち主だけ）：ユーザー名かユーザーID", y)
-			local ab = box(0, y + 18, W - 104, "", "@ユーザー名 または ID")
-			UI.btn(sf, { text = "追加", kind = "green", ts = 13, size = UDim2.fromOffset(96, 40), pos = UDim2.fromOffset(W - 96, y + 18) }, function()
+			note("ここでえらんだ曲が、「ライブ」の開始と「予約」で使われます。", yy + 48)
+			y = yy + 84
+		elseif tab == "say" then
+			label("拡声器（全員の画面に大きく出す・120字まで）", 0)
+			local sb = box(0, 18, W - 104, "", "みんなに伝えること")
+			UI.btn(sf, { text = "拡声器", kind = "gold", ts = 13, size = UDim2.fromOffset(96, 40), pos = UDim2.fromOffset(W - 96, 18) }, function()
+				if sb.Text == "" then
+					return
+				end
+				R.Admin:FireServer("say", sb.Text)
+				closeModal()
+				toast("拡声器で送りました")
+			end)
+			UI.btn(sf, { text = "全ワールドの声を見る（" .. #chatLog .. "）", kind = "sub", ts = 13, size = UDim2.fromOffset(W, 42), pos = UDim2.fromOffset(0, 70) }, function()
+				openChat()
+			end)
+			y = 120
+		elseif tab == "sched" or tab == "gift" then
+			y = (if RV.admPage then RV.admPage(tab, sf, W, { label = label, note = note, box = box, toggles = toggles, songName = songName, cfg = cfg, songs = songs }) else 0)
+		elseif tab == "adm" and amOwner then
+			-- 持ち主だけ：管理者（フレンドなど）を追加・削除
+			label("管理者を追加（持ち主だけ）：ユーザー名かユーザーID", 0)
+			local ab = box(0, 18, W - 104, "", "@ユーザー名 または ID")
+			UI.btn(sf, { text = "追加", kind = "green", ts = 13, size = UDim2.fromOffset(96, 40), pos = UDim2.fromOffset(W - 96, 18) }, function()
 				if ab.Text ~= "" then
 					R.Admin:FireServer("addAdmin", ab.Text)
 				end
 			end)
-			y += 66
+			y = 66
 			if not adminL then
 				R.Admin:FireServer("listAdmins")
 			end
@@ -3879,6 +3920,9 @@ do
 				end)
 			end
 		end)
+	end
+	RV.openAdmin = function()
+		openAdmin()
 	end
 	-- 拡声器：画面の上にしばらく大きく出す。いくつも来たら順番に（重ならないように）。Robloxのチャットにも出す
 	local SAY = { q = {}, busy = false } -- ローカルの数の上限があるので1つの表に
@@ -3989,6 +4033,520 @@ do
 			end)
 			ab.Name = "AdminBtn"
 		end
+	end)
+	-- 予約（カレンダー）とプレゼントのページ。日時は日本時間で表示・入力する（サーバーは unix 時刻）
+	RV.sch = { list = {}, off = 0, loaded = false, edit = nil, ym = nil, day = nil, del = nil }
+	R.Admin.OnClientEvent:Connect(function(cmd, list, now)
+		if cmd == "sched" and type(list) == "table" then
+			RV.sch.list = list
+			RV.sch.loaded = true
+			if typeof(now) == "number" then
+				RV.sch.off = now - os.time()
+			end
+			if adminOpen and (RV.admTab == "sched" or RV.admTab == "gift") then
+				openAdmin()
+			end
+		end
+	end)
+	RV.admPage = function(tab, sf, W, h)
+		local S = RV.sch
+		local JST = 9 * 3600
+		local function jst(t)
+			return os.date("!*t", t + JST)
+		end
+		local function fromJ(y, m, d, hh, mi)
+			while m > 12 do
+				m -= 12
+				y += 1
+			end
+			while m < 1 do
+				m += 12
+				y -= 1
+			end
+			return DateTime.fromUniversalTime(y, m, d, hh or 0, mi or 0, 0).UnixTimestamp - JST
+		end
+		local now = os.time() + S.off
+		local tn = jst(now)
+		S.ym = S.ym or { tn.year, tn.month }
+		S.day = S.day or { tn.year, tn.month, tn.day }
+		local DN = { coin = "コイン", gem = "ダイヤ", egg = "虹のたまご" }
+		local BN = { exp = "経験値2倍", st = "ステータス2倍", coin = "コイン2倍" }
+		local TN = { any = "共通チケット", shinryu = "神竜祭チケット", xmas = "クリスマスチケット" }
+		local EN = { white = "白", silver = "銀", gold = "金", red = "赤", pink = "ピンク", rainbow = "虹" }
+		local EO = { "white", "silver", "gold", "red", "pink", "rainbow" }
+		local function giftText(g)
+			if not g then
+				return "なし"
+			end
+			local p = {}
+			if (g.coins or 0) > 0 then
+				table.insert(p, "コイン" .. g.coins)
+			end
+			if (g.gems or 0) > 0 then
+				table.insert(p, "ダイヤ" .. g.gems)
+			end
+			for k, v in g.tix or {} do
+				if v > 0 then
+					table.insert(p, TN[k] .. v)
+				end
+			end
+			for _, r in EO do
+				local v = (g.eggs or {})[r] or 0
+				if v > 0 then
+					table.insert(p, EN[r] .. "たまご" .. v)
+				end
+			end
+			for _, m in g.mons or {} do
+				local M = Monsters[m.id]
+				table.insert(p, (if m.shiny then "色違い" else "") .. (M and M.n or m.id))
+			end
+			return if #p > 0 then table.concat(p, "・") else "なし"
+		end
+		local function summary(it)
+			local p = {}
+			if #(it.drops or {}) > 0 then
+				local n = {}
+				for _, k in it.drops do
+					table.insert(n, DN[k])
+				end
+				table.insert(p, table.concat(n, "・") .. "の雨")
+			end
+			for _, k in it.buffs or {} do
+				table.insert(p, BN[k])
+			end
+			if it.gift then
+				table.insert(p, "プレゼント：" .. giftText(it.gift))
+			end
+			if it.note then
+				table.insert(p, "「" .. it.note .. "」" .. (if it.say then "（拡声器）" else ""))
+			end
+			return if #p > 0 then table.concat(p, "　") else "（中身なし）"
+		end
+		-- その日（日本時間）にある予約（くり返しは始めた日から毎日）
+		local function onDay(y, m, d)
+			local d0 = fromJ(y, m, d)
+			local out = {}
+			for _, it in S.list do
+				if it.rep then
+					if it.t < d0 + 86400 then
+						local tj = jst(it.t)
+						table.insert(out, { it = it, st = fromJ(y, m, d, tj.hour, tj.min) })
+					end
+				elseif it.t >= d0 and it.t < d0 + 86400 then
+					table.insert(out, { it = it, st = it.t })
+				end
+			end
+			table.sort(out, function(a, b)
+				return a.st < b.st
+			end)
+			return out
+		end
+		local function newDraft(src)
+			local base = src or { t = fromJ(S.day[1], S.day[2], S.day[3], 20, 0), min = 30, drops = {}, buffs = {}, max = 100, sid = h.cfg.sid }
+			local tj = jst(base.t)
+			local dset, bset = {}, {}
+			for _, k in base.drops or {} do
+				dset[k] = true
+			end
+			for _, k in base.buffs or {} do
+				bset[k] = true
+			end
+			local g = base.gift or {}
+			return {
+				id = if src then src.id else nil,
+				y = tj.year, m = tj.month, d = tj.day, hh = tj.hour, mi = tj.min,
+				min = base.min or 30, rep = base.rep, note = base.note, say = base.say,
+				drops = dset, buffs = bset, max = base.max or 100, cv = base.cv, gv = base.gv, sid = base.sid,
+				gift = { coins = g.coins, gems = g.gems, tix = table.clone(g.tix or {}), eggs = table.clone(g.eggs or {}), mons = table.clone(g.mons or {}) },
+			}
+		end
+		if not S.loaded then
+			R.Admin:FireServer("schedList")
+		end
+		local y = 0
+		if tab == "gift" then
+			-- プレゼント：編集中の予約にわたす物をえらぶ
+			local E = S.edit
+			if not E then
+				h.note("予約の編集画面の「プレゼントをえらぶ」から開くと、ここでわたす物を決められます。", 0)
+				UI.btn(sf, { text = "予約へ", kind = "gold", ts = 13, size = UDim2.fromOffset(140, 40), pos = UDim2.fromOffset(0, 40) }, function()
+					RV.admTab = "sched"
+					openAdmin()
+				end)
+				return 90
+			end
+			local g = E.gift
+			UI.btn(sf, { text = "← 予約の編集にもどる", kind = "gold", ts = 13, size = UDim2.fromOffset(220, 38), pos = UDim2.fromOffset(0, 0) }, function()
+				RV.admTab = "sched"
+				openAdmin()
+			end)
+			h.note("いまの中身：" .. giftText(g), 44)
+			h.label("コイン", 84)
+			h.box(0, 102, math.floor(W / 2) - 6, g.coins, "0", function(t)
+				g.coins = tonumber(t)
+			end)
+			UI.text({ Text = "ダイヤ", TextSize = 15, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(0.5, 0, 0, 18), Position = UDim2.new(0.5, 0, 0, 82), Parent = sf })
+			h.box(math.floor(W / 2), 102, math.floor(W / 2), g.gems, "0", function(t)
+				g.gems = tonumber(t)
+			end)
+			h.label("チケット", 152)
+			local tw = math.floor((W - 16) / 3)
+			for i, k in { "any", "shinryu", "xmas" } do
+				local x = (i - 1) * (tw + 8)
+				local ic = Sprite.new("Icon/ticket_" .. k)
+				ic.ScaleType = Enum.ScaleType.Fit
+				ic.Size = UDim2.fromOffset(34, 34)
+				ic.Position = UDim2.fromOffset(x, 173)
+				ic.Parent = sf
+				h.box(x + 38, 170, tw - 38, g.tix[k], TN[k], function(t)
+					g.tix[k] = tonumber(t)
+				end)
+			end
+			h.label("たまご（個数）", 220)
+			for i, r in EO do
+				local x = ((i - 1) % 3) * (tw + 8)
+				local yy = 238 + math.floor((i - 1) / 3) * 46
+				local ic = Sprite.new("Misc/egg_" .. r)
+				ic.ScaleType = Enum.ScaleType.Fit
+				ic.Size = UDim2.fromOffset(34, 34)
+				ic.Position = UDim2.fromOffset(x, yy + 3)
+				ic.Parent = sf
+				h.box(x + 38, yy, tw - 38, g.eggs[r], EN[r] .. "のたまご", function(t)
+					g.eggs[r] = tonumber(t)
+				end)
+			end
+			-- モンスター：えらんだ子（押すと外す）と、レア度ごとの一覧（押すと足す・10体まで）
+			y = 338
+			h.label("モンスター（" .. #g.mons .. "/10・押すと外す）", y)
+			y += 20
+			for i, m in g.mons do
+				local b = Instance.new("ImageButton")
+				b.BackgroundColor3 = Color3.fromRGB(40, 34, 70)
+				b.Size = UDim2.fromOffset(52, 52)
+				b.Position = UDim2.fromOffset(((i - 1) % 10) * 58, y + math.floor((i - 1) / 10) * 58)
+				b.Parent = sf
+				UI.corner(b, 8)
+				if m.shiny then
+					UI.stroke(b, UI.C.gold, 2, 0)
+				end
+				local im = Sprite.new("Mon/" .. m.id, false, m.shiny)
+				im.ScaleType = Enum.ScaleType.Fit
+				im.Size = UDim2.fromScale(1, 1)
+				im.Parent = b
+				b.Activated:Connect(function()
+					table.remove(g.mons, i)
+					openAdmin()
+				end)
+			end
+			y += math.max(1, math.ceil(#g.mons / 10)) * 58 + 4
+			local RS = { "Common", "Rare", "Epic", "Legendary", "Mythic", "Ultra" }
+			S.rar = S.rar or "Legendary"
+			local rw = math.floor((W - 5 * 6) / 6)
+			for i, r in RS do
+				UI.btn(sf, { text = r, kind = if S.rar == r then "gold" else "sub", ts = 11, size = UDim2.fromOffset(rw, 32), pos = UDim2.fromOffset((i - 1) * (rw + 6), y) }, function()
+					S.rar = r
+					openAdmin()
+				end)
+			end
+			y += 38
+			UI.btn(sf, { text = (if S.shiny then "● " else "") .. "色違いで足す", kind = if S.shiny then "gold" else "sub", ts = 12, size = UDim2.fromOffset(160, 32), pos = UDim2.fromOffset(0, y) }, function()
+				S.shiny = not S.shiny
+				openAdmin()
+			end)
+			y += 38
+			local ids = {}
+			for id, M in Monsters do
+				if M.r == S.rar then
+					table.insert(ids, id)
+				end
+			end
+			table.sort(ids, function(a, b)
+				return (Monsters[a].no or 0) < (Monsters[b].no or 0)
+			end)
+			local cols = math.max(1, math.floor((W + 6) / 70))
+			for i, id in ids do
+				local M = Monsters[id]
+				local b = Instance.new("ImageButton")
+				b.BackgroundColor3 = Color3.fromRGB(30, 26, 54)
+				b.Size = UDim2.fromOffset(64, 78)
+				b.Position = UDim2.fromOffset(((i - 1) % cols) * 70, y + math.floor((i - 1) / cols) * 84)
+				b.Parent = sf
+				UI.corner(b, 8)
+				local im = Sprite.new("Mon/" .. id, false, S.shiny)
+				im.ScaleType = Enum.ScaleType.Fit
+				im.Size = UDim2.fromOffset(56, 56)
+				im.Position = UDim2.fromOffset(4, 2)
+				im.Parent = b
+				local t = UI.text({ Text = M.n, TextSize = 9, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.new(0, 0, 1, -18), Parent = b })
+				t.TextScaled = true
+				b.Activated:Connect(function()
+					if #g.mons >= 10 then
+						toast("モンスターは10体までです")
+						return
+					end
+					table.insert(g.mons, { id = id, shiny = S.shiny or nil })
+					openAdmin()
+				end)
+			end
+			return y + math.ceil(#ids / cols) * 84 + 8
+		end
+		-- 予約：編集中なら入力の画面
+		local E = S.edit
+		if E then
+			h.label("日付と時刻（日本時間）", 0)
+			local bw5 = math.floor((W - 4 * 6) / 5)
+			for i, f in { { "y", "年" }, { "m", "月" }, { "d", "日" }, { "hh", "時" }, { "mi", "分" } } do
+				h.box((i - 1) * (bw5 + 6), 18, bw5, E[f[1]], f[2], function(t)
+					E[f[1]] = tonumber(t)
+				end)
+			end
+			h.label("長さ（分・1〜1440）", 68)
+			h.box(0, 86, math.floor(W / 2) - 6, E.min, "30", function(t)
+				E.min = tonumber(t)
+			end)
+			UI.btn(sf, { text = (if E.rep then "● " else "") .. "毎日くり返す", kind = if E.rep then "gold" else "sub", ts = 13, size = UDim2.fromOffset(math.floor(W / 2), 40), pos = UDim2.fromOffset(math.floor(W / 2), 86) }, function()
+				E.rep = not E.rep or nil
+				openAdmin()
+			end)
+			h.label("コメント（受け取りの窓・拡声器に出す・240字まで）", 136)
+			h.box(0, 154, W - 170, E.note, "例：クリスマスイベント開催！", function(t)
+				E.note = if t ~= "" then t else nil
+			end)
+			UI.btn(sf, { text = (if E.say then "● " else "") .. "拡声器でも流す", kind = if E.say then "gold" else "sub", ts = 12, size = UDim2.fromOffset(162, 40), pos = UDim2.fromOffset(W - 162, 154) }, function()
+				E.say = not E.say or nil
+				openAdmin()
+			end)
+			h.label("落とす物（街に降らせる）", 204)
+			h.toggles(222, { { "coin", "コイン" }, { "gem", "ダイヤ" }, { "egg", "虹のたまご" } }, E.drops)
+			h.label("バフ", 270)
+			h.toggles(288, { { "exp", "経験値2倍" }, { "st", "ステータス2倍" }, { "coin", "コイン2倍" } }, E.buffs)
+			h.label("街に落ちている最大の数（1〜200）", 336)
+			h.box(0, 354, math.floor(W / 2) - 6, E.max, "100", function(t)
+				E.max = tonumber(t)
+			end)
+			h.note("曲：" .. (if E.sid then h.songName(E.sid) else "いつもの曲") .. "（雨のあいだ流す）", 402)
+			UI.btn(sf, { text = "BGMタブの曲にする", kind = "sub", ts = 12, size = UDim2.fromOffset(180, 36), pos = UDim2.fromOffset(W - 180, 398) }, function()
+				E.sid = h.cfg.sid
+				toast("曲：" .. h.songName(E.sid))
+				openAdmin()
+			end)
+			h.label("プレゼント（時間内にゲームにいた人へ・1人1回）", 446)
+			h.note(giftText(E.gift), 464)
+			UI.btn(sf, { text = "プレゼントをえらぶ", kind = "gold", ts = 13, size = UDim2.fromOffset(200, 40), pos = UDim2.fromOffset(W - 200, 446) }, function()
+				RV.admTab = "gift"
+				RV.admScroll = nil
+				openAdmin()
+			end)
+			local hw = math.floor((W - 8) / 2)
+			UI.btn(sf, { text = "保存する", kind = "green", ts = 15, size = UDim2.fromOffset(hw, 46), pos = UDim2.fromOffset(0, 504) }, function()
+				local ok, t = pcall(fromJ, math.floor(E.y or 0), math.floor(E.m or 0), math.floor(E.d or 0), math.floor(E.hh or 0), math.floor(E.mi or 0))
+				if not ok or not E.y or E.y < 2025 or not E.d or E.d < 1 or E.d > 31 or (E.hh or 0) > 23 or (E.mi or 0) > 59 then
+					toast("日付か時刻がおかしいです")
+					return
+				end
+				local dl, bl = {}, {}
+				for k in E.drops do
+					table.insert(dl, k)
+				end
+				for k in E.buffs do
+					table.insert(bl, k)
+				end
+				R.Admin:FireServer("schedSave", { id = E.id, t = t, min = math.clamp(math.floor(E.min or 30), 1, 1440), rep = if E.rep then "day" else nil, note = E.note, say = E.say, drops = dl, buffs = bl, max = E.max, cv = E.cv, gv = E.gv, sid = E.sid, gift = E.gift })
+				S.edit = nil
+				S.day = { E.y, E.m, E.d }
+				S.ym = { E.y, E.m }
+				openAdmin()
+			end)
+			UI.btn(sf, { text = "やめる", kind = "red", ts = 14, size = UDim2.fromOffset(hw, 46), pos = UDim2.fromOffset(hw + 8, 504) }, function()
+				S.edit = nil
+				openAdmin()
+			end)
+			return 560
+		end
+		-- カレンダー
+		local Y, M = S.ym[1], S.ym[2]
+		UI.btn(sf, { text = "<", kind = "sub", ts = 16, size = UDim2.fromOffset(44, 34), pos = UDim2.fromOffset(0, 0) }, function()
+			S.ym = if M == 1 then { Y - 1, 12 } else { Y, M - 1 }
+			openAdmin()
+		end)
+		UI.text({ Text = Y .. "年" .. M .. "月", TextSize = 18, Size = UDim2.fromOffset(W - 200, 34), Position = UDim2.fromOffset(50, 0), Parent = sf })
+		UI.btn(sf, { text = ">", kind = "sub", ts = 16, size = UDim2.fromOffset(44, 34), pos = UDim2.fromOffset(W - 144, 0) }, function()
+			S.ym = if M == 12 then { Y + 1, 1 } else { Y, M + 1 }
+			openAdmin()
+		end)
+		UI.btn(sf, { text = "今日", kind = "gold", ts = 13, size = UDim2.fromOffset(90, 34), pos = UDim2.fromOffset(W - 90, 0) }, function()
+			S.ym = { tn.year, tn.month }
+			S.day = { tn.year, tn.month, tn.day }
+			openAdmin()
+		end)
+		local cw = math.floor((W - 6 * 4) / 7)
+		for i, wd in { "日", "月", "火", "水", "木", "金", "土" } do
+			UI.text({ Text = wd, TextSize = 12, TextColor3 = if i == 1 then Color3.fromRGB(255, 120, 120) elseif i == 7 then Color3.fromRGB(120, 180, 255) else UI.C.mute, Size = UDim2.fromOffset(cw, 18), Position = UDim2.fromOffset((i - 1) * (cw + 4), 40), Parent = sf })
+		end
+		local first = jst(fromJ(Y, M, 1)).wday
+		local days = jst(fromJ(Y, M + 1, 1) - 86400).day
+		local rows = math.ceil((first - 1 + days) / 7)
+		for d = 1, days do
+			local k = first - 1 + d - 1
+			local cx, cy = (k % 7) * (cw + 4), 60 + math.floor(k / 7) * 44
+			local n = #onDay(Y, M, d)
+			local selD = S.day[1] == Y and S.day[2] == M and S.day[3] == d
+			local today = tn.year == Y and tn.month == M and tn.day == d
+			local b = UI.btn(sf, { text = tostring(d), kind = if selD then "gold" else "sub", ts = 14, size = UDim2.fromOffset(cw, 40), pos = UDim2.fromOffset(cx, cy) }, function()
+				S.day = { Y, M, d }
+				openAdmin()
+			end)
+			if today then
+				UI.stroke(b, Color3.fromRGB(120, 255, 160), 2, 0)
+			end
+			if n > 0 then
+				UI.badge(b, tostring(n), Color3.fromRGB(255, 90, 90))
+			end
+		end
+		y = 60 + rows * 44 + 8
+		-- えらんだ日の予約
+		local sy, sm, sd = S.day[1], S.day[2], S.day[3]
+		h.label(sm .. "月" .. sd .. "日の予約（日本時間）", y)
+		UI.btn(sf, { text = "＋ この日に予約を追加", kind = "green", ts = 13, size = UDim2.fromOffset(210, 34), pos = UDim2.fromOffset(W - 210, y - 6) }, function()
+			S.edit = newDraft(nil)
+			RV.admScroll = nil
+			openAdmin()
+		end)
+		y += 34
+		local L = onDay(sy, sm, sd)
+		if not S.loaded then
+			h.note("読みこみ中…", y)
+			y += 30
+		elseif #L == 0 then
+			h.note("この日の予約はありません", y)
+			y += 30
+		end
+		for _, e in L do
+			local it = e.it
+			local tj = jst(e.st)
+			local live = now >= e.st and now < e.st + it.min * 60
+			local card = UI.frame({ BackgroundColor3 = if live then Color3.fromRGB(40, 70, 50) else Color3.fromRGB(34, 30, 62), Size = UDim2.fromOffset(W, 78), Position = UDim2.fromOffset(0, y), Parent = sf })
+			UI.corner(card, 8)
+			UI.text({ Text = string.format("%02d:%02d〜　%d分", tj.hour, tj.min, it.min) .. (if it.rep then "　毎日" else "") .. (if live then "　開催中" else ""), TextSize = 14, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -250, 0, 20), Position = UDim2.fromOffset(10, 6), Parent = card })
+			local st = UI.text({ Text = summary(it), TextSize = 12, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, -250, 0, 46), Position = UDim2.fromOffset(10, 28), Parent = card })
+			st.TextTruncate = Enum.TextTruncate.AtEnd
+			UI.btn(card, { text = "編集", kind = "gold", ts = 12, size = UDim2.fromOffset(70, 34), pos = UDim2.new(1, -236, 0, 22) }, function()
+				S.edit = newDraft(it)
+				RV.admScroll = nil
+				openAdmin()
+			end)
+			UI.btn(card, { text = "コピー", kind = "sub", ts = 12, size = UDim2.fromOffset(70, 34), pos = UDim2.new(1, -160, 0, 22) }, function()
+				-- 同じ中身で新しい予約（日時はこの日の同じ時刻）
+				local dft = newDraft(it)
+				dft.id = nil
+				dft.y, dft.m, dft.d = sy, sm, sd
+				S.edit = dft
+				RV.admScroll = nil
+				openAdmin()
+			end)
+			local arm = S.del == it.id
+			UI.btn(card, { text = if arm then "本当に消す" else "削除", kind = "red", ts = 12, size = UDim2.fromOffset(78, 34), pos = UDim2.new(1, -84, 0, 22) }, function()
+				if arm then
+					S.del = nil
+					R.Admin:FireServer("schedDel", it.id)
+				else
+					S.del = it.id
+					openAdmin()
+				end
+			end)
+			y += 84
+		end
+		return y + 4
+	end
+	-- プレゼントを受け取ったとき：光の中に「イベントでゲットしました！」と、もらった物の絵
+	R.Notice.OnClientEvent:Connect(function(kind, a)
+		if kind ~= "gift" or type(a) ~= "table" or type(a.gift) ~= "table" then
+			return
+		end
+		local g = a.gift
+		local items = {}
+		if (g.coins or 0) > 0 then
+			table.insert(items, { "Icon/coin", "コイン ×" .. UI.fmt(g.coins) })
+		end
+		if (g.gems or 0) > 0 then
+			table.insert(items, { "Icon/gem", "ダイヤ ×" .. UI.fmt(g.gems) })
+		end
+		local TN = { any = "共通チケット", shinryu = "神竜祭チケット", xmas = "クリスマスチケット" }
+		for k, v in g.tix or {} do
+			if v > 0 and TN[k] then
+				table.insert(items, { "Icon/ticket_" .. k, TN[k] .. " ×" .. v })
+			end
+		end
+		local EN = { white = "白", silver = "銀", gold = "金", red = "赤", pink = "ピンク", rainbow = "虹" }
+		for _, r in { "white", "silver", "gold", "red", "pink", "rainbow" } do
+			local v = (g.eggs or {})[r] or 0
+			if v > 0 then
+				table.insert(items, { "Misc/egg_" .. r, EN[r] .. "のたまご ×" .. v })
+			end
+		end
+		for _, m in g.mons or {} do
+			local M = Monsters[m.id]
+			table.insert(items, { "Mon/" .. m.id, (if m.shiny then "色違い " else "") .. (M and M.n or m.id), m.shiny })
+		end
+		task.delay(0.5, function()
+			-- ほかの窓（放置の報酬など）が開いていたら、閉じるまで待つ（最大60秒）
+			local w0 = os.clock()
+			while modal and os.clock() - w0 < 60 do
+				task.wait(0.5)
+			end
+			local cols = math.min(4, math.max(1, #items))
+			local rowsN = math.ceil(#items / cols)
+			local _, body, bw, bh = openModal("イベントプレゼント", 520, 150 + rowsN * 110)
+			body.ClipsDescendants = true
+			local rays = Sprite.new("Fx/up_rays")
+			rays.AnchorPoint = Vector2.new(0.5, 0.5)
+			rays.Size = UDim2.fromOffset(700, 700)
+			rays.Position = UDim2.new(0.5, 0, 0, 120)
+			rays.ImageColor3 = Color3.fromRGB(255, 220, 120)
+			rays.ImageTransparency = 0.75
+			rays.ZIndex = 0
+			rays.Parent = body
+			local c
+			c = RunService.Heartbeat:Connect(function()
+				if not rays.Parent then
+					c:Disconnect()
+					return
+				end
+				rays.Rotation = (os.clock() * 12) % 360
+			end)
+			local t = UI.text({ Text = "イベントでゲットしました！", TextSize = 24, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 4), ZIndex = 3, Parent = body })
+			UI.pop(t)
+			if type(a.note) == "string" then
+				UI.text({ Text = a.note, TextSize = 14, TextWrapped = true, Size = UDim2.new(1, -20, 0, 36), Position = UDim2.fromOffset(10, 36), ZIndex = 3, Parent = body })
+			end
+			local cw = math.floor((bw - 10 * (cols - 1)) / cols)
+			for i, it in items do
+				local x = ((i - 1) % cols) * (cw + 10)
+				local yy = 80 + math.floor((i - 1) / cols) * 110
+				local f = UI.frame({ BackgroundColor3 = Color3.fromRGB(30, 24, 56), BackgroundTransparency = 0.2, Size = UDim2.fromOffset(cw, 100), Position = UDim2.fromOffset(x, yy), ZIndex = 2, Parent = body })
+				UI.corner(f, 10)
+				UI.stroke(f, if it[3] then UI.C.gold else Color3.fromRGB(120, 110, 180), 2, 0)
+				local im = Sprite.new(it[1], false, it[3])
+				im.ScaleType = Enum.ScaleType.Fit
+				im.AnchorPoint = Vector2.new(0.5, 0)
+				im.Size = UDim2.fromOffset(64, 64)
+				im.Position = UDim2.new(0.5, 0, 0, 6)
+				im.ZIndex = 3
+				im.Parent = f
+				local l = UI.text({ Text = it[2], TextSize = 12, TextWrapped = true, Size = UDim2.new(1, -6, 0, 26), Position = UDim2.new(0, 3, 1, -28), ZIndex = 3, Parent = f })
+				l.TextScaled = true
+				f.Visible = false
+				task.delay(0.15 * i, function()
+					f.Visible = true
+					UI.pop(f)
+					Audio.sfx("coin", 0)
+				end)
+			end
+			Audio.sfx("fanfare", 0)
+			UI.btn(body, { text = "OK", kind = "green", ts = 16, size = UDim2.fromOffset(160, 42), anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, 0, 1, -4) }, function()
+				closeModal()
+			end)
+		end)
 	end)
 	R.Admin:FireServer("check")
 end
