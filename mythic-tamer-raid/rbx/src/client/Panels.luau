@@ -578,15 +578,6 @@ do
 						P.refresh()
 					end)
 				end
-				-- 左右にも：体力（バトル）と BOX（モンスター）へのちかみち
-				hex(bg, cx - dx * 2, cy, HS, "orange", "up_hp", "体力", "Lv." .. (d.up.hp or 1), false, function()
-					view, sel = "battle", 11
-					P.refresh()
-				end)
-				hex(bg, cx + dx * 2, cy, HS, "purple", "up_box", "BOX", d.up.box .. "体", false, function()
-					view, sel = "mon", 3
-					P.refresh()
-				end)
 				hex(bg, cx, cy, HS, "green", "up_start", "スタート", nil, false, function() end)
 			else
 				-- 枝：分野の六角形から、行ごとに別の向きへマスがのびる（1行目＝右、2行目＝左下、3行目＝左上）。となりのマスはすき間をあけて並べる
@@ -596,11 +587,17 @@ do
 				local w = math.floor(HS * 0.86)
 				local g = 6
 				local DIR = { { w + g, 0 }, { -(w + g) / 2, HS * 0.75 + g }, { -(w + g) / 2, -(HS * 0.75 + g) } }
-				local nextI
+				-- 次に強化できるマス：行（攻撃・体力・防御…）ごとに1つずつ光らせる
+				local nextI, nextOf = nil, {}
 				for i, nd in L do
-					if not nextI and nd.open and not nd.own then
-						nextI = i
+					if not nextOf[nd.row] and nd.open and not nd.own then
+						nextOf[nd.row] = i
+						nextI = nextI or i
 					end
+				end
+				local isNext = {}
+				for _, i in nextOf do
+					isNext[i] = true
 				end
 				sel = sel or nextI or 1
 				-- 位置（分野の六角形が 0,0）
@@ -638,7 +635,7 @@ do
 					local x, y = ox + pos[i][1], oy + pos[i][2]
 					local locked = not nd.open
 					local sub = if nd.own then "取得済み" elseif nd.lo and nd.open then "Lv." .. nd.lv elseif locked then nil else nil
-					if i == nextI then
+					if isNext[i] then
 						-- 次に強化できるマス：後ろで光の輪がゆっくり回る
 						local rg = Sprite.new("Fx/ougi_ring")
 						rg.ResampleMode = Enum.ResamplerMode.Default
@@ -650,7 +647,7 @@ do
 						rg.Parent = sf
 						table.insert(spin, rg)
 					end
-					local b = hex(sf, x, y, HS, if locked then "lock" else cat.hex, if locked then "up_lock" else nd.ic, nd.n, sub, not nd.own and not locked and i ~= nextI, function()
+					local b = hex(sf, x, y, HS, if locked then "lock" else cat.hex, if locked then "up_lock" else nd.ic, nd.n, sub, not nd.own and not locked and not isNext[i], function()
 						sel = i
 						P.refresh()
 					end)
