@@ -1381,3 +1381,5 @@ isolated on solid flat magenta background #FF00FF, no ground shadow, no text
 - 季節の粒：xmas＝雪、神竜祭など＝金の粒（Fx/gfx_spark に色をのせる）
 - 絵：Fx/gbox_{silver,gold,rainbow}{,_c}、Fx/gfx_{ring,bolt,pillar,door,circle,feather,spark}
 - ウルトラレア（シークレットふくむ）が出たら、そのキャラの奥義をカットイン（Fx.cutIn に parent を渡す）→ 大技（Fx.ultShow：専用 sec_*_ult/waza、なければ属性の ult_*）で見せる。持っていたキャラ（NEW でない）は右下の「スキップ」で飛ばせる。10連でも1体ずつ
+- 10連：ベストの演出のあと、小さな箱が10コ並んで1つずつ開きカードになる（箱の色＝レア度。金は光の柱、虹は輪。金・虹は25%で昇格）
+- 右上の「スキップ」：演出を早送りして結果へ。NEW のウルトラレアの奥義だけは見せる（持っていたキャラは飛ばす）
