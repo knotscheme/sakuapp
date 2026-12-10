@@ -622,11 +622,20 @@ do
 					-- 1周目：次に強化するマス（全部取ったら最後のマス）
 					local L2 = nodes(c, d)
 					-- ダイヤで広げるBOXより、レベルのマスを先に（分野と同じ絵が並ばないように）
+					-- 分野と同じ絵のマスは後回し（放置の分野と「放置II」が並ぶと同じに見えるので）
 					local ni
 					for i, nd in L2 do
-						if nd.open and not nd.own and not nd.gem then
+						if nd.open and not nd.own and not nd.gem and nd.ic ~= c.ic then
 							ni = i
 							break
+						end
+					end
+					if not ni then
+						for i, nd in L2 do
+							if nd.open and not nd.own and not nd.gem then
+								ni = i
+								break
+							end
 						end
 					end
 					if not ni then
