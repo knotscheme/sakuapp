@@ -141,6 +141,17 @@ end
 function F.dashReg(l: number?): number
 	return 1 + 0.02 * ((l or 1) - 1)
 end
+-- たまご：ドロップ率の倍率（Lv100で約2倍）。孵化スピード＝孵化の時間の倍率（Lv100で -29.7%）は Eggs.time の中
+function F.eggDrop(l: number?): number
+	return 1 + 0.01 * ((l or 1) - 1)
+end
+-- バトルのコイン・モンスターの経験値の倍率（Lv100で約2倍）
+function F.coinUp(l: number?): number
+	return 1 + 0.01 * ((l or 1) - 1)
+end
+function F.mexpUp(l: number?): number
+	return 1 + 0.01 * ((l or 1) - 1)
+end
 
 -- テイマーのHP：レベルのHP（敵の攻撃の基準）＋連れているモンスターの攻撃力の合計の80%（レベルのHPの3倍まで）。st＝管理者イベントの倍率
 function F.heroHp(lv: number, party, cls: string, st: number?, upHp: number?): (number, number)

@@ -362,6 +362,10 @@ do
 		ougi = { "奥義", "up_ougi", "モンスターの奥義のダメージが上がる", function(l) return "奥義 +" .. pc(F.ougiUp(l) - 1) end },
 		dlen = { "持久", "up_dlen", "ダッシュで長く走れる", function(l) return "走れる時間 " .. string.format("%.1f", 4 * F.dashLen(l)) .. "秒" end },
 		dreg = { "回復", "up_dreg", "ダッシュのゲージがはやく満タンに戻る", function(l) return "満タンまで " .. string.format("%.1f", 3 / F.dashReg(l)) .. "秒" end },
+		bcoin = { "バトルコイン", "up_bcoin", "バトルでもらえるコインが増える", function(l) return "コイン +" .. pc(F.coinUp(l) - 1) end },
+		mexp = { "経験値", "up_mexp", "バトルで編成のモンスターがもらえる経験値が増える", function(l) return "経験値 +" .. pc(F.mexpUp(l) - 1) end },
+		edrop = { "ドロップ率", "up_edrop", "ふつうの敵がたまごを落としやすくなる", function(l) return "ドロップ率 ×" .. string.format("%.2f", F.eggDrop(l)) end },
+		hspd = { "孵化スピード", "up_hspd", "たまごが孵るまでの時間が短くなる", function(l) return "孵化の時間 -" .. pc(0.003 * (l - 1)) end },
 		idle = { "放置", "up_idle", "街にいない間にたまるコインが増える", function(l) return "上限 " .. F.idleH(l) .. "時間・+" .. math.floor((F.idleR(l) - 1) * 100 + 0.5) .. "%" end },
 	}
 	-- 1回強化したときに増えるぶん（マスの上に浮かぶ文字）
@@ -373,6 +377,10 @@ do
 		ougi = function() return "奥義 +2%" end,
 		dlen = function() return "走れる時間 +0.08秒" end,
 		dreg = function() return "回復の速さ +2%" end,
+		bcoin = function() return "コイン +1%" end,
+		mexp = function() return "経験値 +1%" end,
+		edrop = function() return "ドロップ率 +1%" end,
+		hspd = function() return "孵化の時間 -0.3%" end,
 		idle = function(l)
 			local g = math.floor((F.idleR(l + 1) - F.idleR(l)) * 1000 + 0.5) / 10
 			return if g > 0 then "コイン +" .. g .. "%" else "放置 UP" end,
@@ -380,7 +388,7 @@ do
 	local CATS = {
 		{ k = "battle", n = "バトル", hex = "red", ic = "up_battle", col = Color3.fromRGB(255, 90, 90), rows = { "atk", "crit", "ougi" } },
 		{ k = "guard", n = "守り", hex = "green", ic = "up_def", col = Color3.fromRGB(90, 220, 120), rows = { "hp", "def" } },
-		{ k = "idle", n = "放置", hex = "gold", ic = "up_idle", col = Color3.fromRGB(255, 205, 70), rows = { "idle" } },
+		{ k = "idle", n = "放置", hex = "gold", ic = "up_idle", col = Color3.fromRGB(255, 205, 70), rows = { "idle", "bcoin" } },
 		{ k = "mon", n = "モンスター", hex = "purple", ic = "up_mon", col = Color3.fromRGB(190, 120, 255) },
 		{ k = "egg", n = "たまご", hex = "blue", ic = "up_egg", col = Color3.fromRGB(90, 170, 255) },
 		{ k = "adv", n = "冒険", hex = "orange", ic = "up_adv", col = Color3.fromRGB(255, 150, 60), rows = { "dlen", "dreg" } },
@@ -389,13 +397,22 @@ do
 	local function nodes(c, d)
 		local L = {}
 		local up = d.up
+		-- レベルの行（攻撃・放置など）：10マス。ri＝行の番号
+		local function lvRow(k, ri)
+			local X = LV[k]
+			local lv = up[k] or 1
+			for j = 1, 10 do
+				local lo, hi = (j - 1) * 10, math.min(F.UP_MAX, j * 10)
+				table.insert(L, { n = X[1] .. ROM[j], ic = X[2], k = k, row = ri, own = lv >= hi, open = lv >= lo, lv = lv, lo = lo, hi = hi, desc = X[3], now = X[4](lv), nxt = if lv < F.UP_MAX then X[4](lv + 1) else nil, price = F.upCost(if k == "idle" or k == "dlen" or k == "dreg" or k == "edrop" or k == "hspd" then "idle" else "atk", lv) })
+			end
+		end
 		if c.rows then
 			for ri, k in c.rows do
 				local X = LV[k]
 				local lv = up[k] or 1
 				for j = 1, 10 do
 					local lo, hi = (j - 1) * 10, math.min(F.UP_MAX, j * 10)
-					table.insert(L, { n = X[1] .. ROM[j], ic = X[2], k = k, row = ri, own = lv >= hi, open = lv >= lo, lv = lv, lo = lo, hi = hi, desc = X[3], now = X[4](lv), nxt = if lv < F.UP_MAX then X[4](lv + 1) else nil, price = F.upCost(if k == "idle" or k == "dlen" or k == "dreg" then "idle" else "atk", lv) })
+					table.insert(L, { n = X[1] .. ROM[j], ic = X[2], k = k, row = ri, own = lv >= hi, open = lv >= lo, lv = lv, lo = lo, hi = hi, desc = X[3], now = X[4](lv), nxt = if lv < F.UP_MAX then X[4](lv + 1) else nil, price = F.upCost(if k == "idle" or k == "dlen" or k == "dreg" or k == "edrop" or k == "hspd" then "idle" else "atk", lv) })
 				end
 			end
 		elseif c.k == "mon" then
@@ -404,9 +421,12 @@ do
 			table.insert(L, { n = "編成枠 5", ic = "up_mon", k = "slot", row = 1, own = sl >= 5, open = sl >= 4, desc = "一緒に連れていけるモンスターの数が5体になる", now = sl .. "枠", nxt = if sl < 5 then sl + 1 .. "枠" else nil, price = 3000 })
 			local bx = up.box
 			table.insert(L, { n = "モンスターBOX", ic = "up_box", k = "box", row = 2, own = bx >= 1000, open = true, gem = true, rep = true, desc = "持っておけるモンスターの数。ダイヤ100で50体ふやせる（最大1000体）", now = bx .. "体", nxt = math.min(1000, bx + 50) .. "体", price = 100 })
+			lvRow("mexp", 3)
 		else
 			local eg = up.egg
 			table.insert(L, { n = "たまごBOX", ic = "up_egg", k = "egg", row = 1, own = eg >= 1000, open = true, gem = true, rep = true, desc = "持っておけるたまごの数（孵化器の分もふくむ）。ダイヤ100で50個ふやせる（最大1000個）", now = eg .. "個", nxt = math.min(1000, eg + 50) .. "個", price = 100 })
+			lvRow("edrop", 2)
+			lvRow("hspd", 3)
 		end
 		return L
 	end
@@ -421,9 +441,9 @@ do
 			end
 			return a, t
 		elseif c.k == "mon" then
-			return (up.slot - 3) + math.ceil((up.box - 30) / 50), 2 + math.ceil(970 / 50)
+			return (up.slot - 3) + math.ceil((up.box - 30) / 50) + (up.mexp or 1) - 1, 2 + math.ceil(970 / 50) + F.UP_MAX - 1
 		end
-		return math.ceil((up.egg - 12) / 50), math.ceil(988 / 50)
+		return math.ceil((up.egg - 12) / 50) + (up.edrop or 1) - 1 + (up.hspd or 1) - 1, math.ceil(988 / 50) + 2 * (F.UP_MAX - 1)
 	end
 	local view, sel = nil :: string?, nil :: number? -- view：開いている分野（nil＝まん中）、sel：えらんでいるマス
 	local lastView = nil :: string? -- スクロールの位置を合わせた分野（開き直したときだけ合わせる）
@@ -501,7 +521,7 @@ do
 		end
 		b.Parent = parent
 		-- まだ絵がないアイコンは、似た絵で代わりに出す
-		local ALT = { up_crit = "up_atk", up_ougi = "btn_ougi", up_dlen = "btn_dash", up_dreg = "btn_dash_on", up_adv = "btn_dash" }
+		local ALT = { up_bcoin = "up_idle", up_mexp = "up_mon", up_edrop = "up_egg", up_hspd = "up_egg", up_crit = "up_atk", up_ougi = "btn_ougi", up_dlen = "btn_dash", up_dreg = "btn_dash_on", up_adv = "btn_dash" }
 		if not Sprite.rectOf("Icon/" .. icon) and ALT[icon] then
 			icon = ALT[icon]
 		end
@@ -599,11 +619,20 @@ do
 					end)
 					-- 1周目：次に強化するマス（全部取ったら最後のマス）
 					local L2 = nodes(c, d)
+					-- ダイヤで広げるBOXより、レベルのマスを先に（分野と同じ絵が並ばないように）
 					local ni
 					for i, nd in L2 do
-						if nd.open and not nd.own then
+						if nd.open and not nd.own and not nd.gem then
 							ni = i
 							break
+						end
+					end
+					if not ni then
+						for i, nd in L2 do
+							if nd.open and not nd.own then
+								ni = i
+								break
+							end
 						end
 					end
 					local nd = L2[ni or #L2]

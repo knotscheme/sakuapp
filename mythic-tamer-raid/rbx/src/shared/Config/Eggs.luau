@@ -52,6 +52,9 @@ end
 -- 孵化までの秒数（ゲームパス「孵化スピード2倍」なら半分）
 function Eggs.time(d, rank: string): number
 	local t = Eggs.def[rank].t
+	-- アップグレード「孵化スピード」：1レベルで -0.3%（Lv100で -29.7%）
+	local hs = d and type(d.up) == "table" and d.up.hspd or 1
+	t = math.floor(t * (1 - 0.003 * (hs - 1)))
 	if d and type(d.pass) == "table" and d.pass.hatch then
 		return math.floor(t / 2)
 	end

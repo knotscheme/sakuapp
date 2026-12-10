@@ -1061,6 +1061,8 @@ Battle.onFinish = function(plr: Player, res)
 		res.exp = math.floor(res.exp * 2)
 		res.vip = true
 	end
+	-- アップグレード「バトルコイン」：1レベルで +1%
+	res.coins = math.floor(res.coins * (1 + 0.01 * ((d.up.bcoin or 1) - 1)))
 	d.coins += res.coins
 	d.gems += res.gems or 0
 	if (res.tix or 0) > 0 then
@@ -1074,11 +1076,12 @@ Battle.onFinish = function(plr: Player, res)
 	-- 編成のモンスターにも同じだけ経験値（最大Lv50）。上がった子はリザルトで知らせる
 	res.mup = {}
 	res.pm = {}
+	local mx = math.floor(res.exp * (1 + 0.01 * ((d.up.mexp or 1) - 1))) -- アップグレード「経験値」：モンスターだけ +1%/Lv
 	for _, uid in d.party do
 		for _, m in d.mons do
 			if m.uid == uid then
 				local l0 = m.lv or 1
-				m.lv, m.exp = l0, (m.exp or 0) + res.exp
+				m.lv, m.exp = l0, (m.exp or 0) + mx
 				while m.lv < MQ.MON_MAX and m.exp >= MQ.monNext(m.lv) do
 					m.exp -= MQ.monNext(m.lv)
 					m.lv += 1
