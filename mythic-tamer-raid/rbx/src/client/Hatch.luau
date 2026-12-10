@@ -474,6 +474,338 @@ local function ultReveal(x, bg: Frame, scale: number)
 	lay:Destroy()
 end
 
+-- ガチャのはじめの空：結果で空が変わる（青空＝レアまで／夜＝エピック／夜＋流れ星＝レジェンド／金の流れ星＝ミシック／流星群＝ウルトラ以上）
+-- たまに特別な演出：夕焼け→夜・虹（エピック）、サンタのそり（ミシック・クリスマス）、鳳凰（ウルトラ）、神竜（ウルトラ・神竜祭）、日食（シークレット確定）
+-- 絵：GachaBg/day・sunset・night、Fx/gsky_*（鳥・鳳凰・流れ星。竜・そり・虹・月は絵があるときだけ）
+local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: string?, W: (number) -> ())
+	local cur: ImageLabel? = nil
+	local function setSky(name: string, t: number)
+		local s = Sprite.new("GachaBg/" .. name)
+		s.Size = UDim2.fromScale(1, 1)
+		s.ScaleType = Enum.ScaleType.Crop
+		s.ImageTransparency = 1
+		s.ZIndex = 0
+		s.Parent = bg
+		UI.tween(s, t, { ImageTransparency = 0 })
+		local old = cur
+		cur = s
+		if old then
+			task.delay(t + 0.05, function()
+				old:Destroy()
+			end)
+		end
+	end
+	local function has(n: string): boolean
+		return Sprite.rectOf("Fx/" .. n) ~= nil
+	end
+	local function img(n: string, w: number, h: number, x: number, y: number, z: number?): ImageLabel
+		local im = Sprite.new("Fx/" .. n)
+		im.AnchorPoint = Vector2.new(0.5, 0.5)
+		im.Size = UDim2.fromOffset(w, h)
+		im.Position = UDim2.fromOffset(x, y)
+		im.ZIndex = z or 2
+		im.Parent = stage
+		return im
+	end
+	-- はばたき（コマを順に切りかえ）しながら左から右へ
+	local function flyer(base: string, nf: number, w: number, h: number, y: number, dur: number, z: number?, wob: number?): ImageLabel
+		local im = img(base .. "1", w, h, -160, y, z)
+		UI.tween(im, dur, { Position = UDim2.fromOffset(880, y - (wob or 0)) }, Enum.EasingStyle.Linear)
+		task.spawn(function()
+			local i = 0
+			while im.Parent do
+				i = i % nf + 1
+				Sprite.apply(im, "Fx/" .. base .. i)
+				task.wait(0.11)
+			end
+		end)
+		task.delay(dur + 0.05, function()
+			im:Destroy()
+		end)
+		return im
+	end
+	-- 遠くから小さく現れ、うねりながら大きくなってこちらへ向かい、画面の手前を通りすぎる（竜・サンタ）
+	local function approach(base: string, nf: number, w: number, h: number, dur: number, wave: number, trail: Color3?, from: Vector2?)
+		local a = from or Vector2.new(90, 80)
+		local im = img(base .. "1", w * 0.2, h * 0.2, a.X, a.Y, 3)
+		local t0 = os.clock()
+		task.spawn(function()
+			local i, last = 0, 0
+			while im.Parent do
+				local p = math.min(1, (os.clock() - t0) / dur)
+				-- 左上の遠く → 真ん中 → 右下の手前（3点のなめらかな曲線）
+				local b2, c = Vector2.new(330, 120), Vector2.new(900, 420)
+				local pos = a:Lerp(b2, p):Lerp(b2:Lerp(c, p), p)
+				local k = 0.2 + 2.0 * p ^ 2.2
+				pos += Vector2.new(0, math.sin(p * math.pi * 3) * wave * k)
+				im.Position = UDim2.fromOffset(pos.X, pos.Y)
+				im.Size = UDim2.fromOffset(w * k, h * k)
+				im.ZIndex = if p > 0.6 then 12 else 3
+				if os.clock() - last > 0.12 then
+					last = os.clock()
+					i = i % nf + 1
+					Sprite.apply(im, "Fx/" .. base .. i)
+					if trail then
+						local q = img("gfx_spark", 18 * k, 18 * k, pos.X - w * k * 0.35, pos.Y, 2)
+						q.ImageColor3 = trail
+						UI.tween(q, 0.8, { Position = q.Position + UDim2.fromOffset(0, 30 * k), ImageTransparency = 1 })
+						task.delay(0.85, function()
+							q:Destroy()
+						end)
+					end
+				end
+				if p >= 1 then
+					break
+				end
+				task.wait()
+			end
+			im:Destroy()
+		end)
+	end
+	local function birds(blue: boolean)
+		for i = 1, 6 do
+			local k = if i % 2 == 0 then "gsky_white" else "gsky_sparrow"
+			task.delay(i * 0.12, function()
+				if stage.Parent then
+					flyer(k, 3, 40, 34, 60 + (i * 37) % 140, 1.8 + (i % 3) * 0.2, 2, 30)
+				end
+			end)
+		end
+		if blue then
+			task.delay(1.0, function()
+				if not stage.Parent then
+					return
+				end
+				local b = flyer("gsky_blue", 3, 60, 42, 120, 1.6, 3, 20)
+				Audio.sfx("g_card2")
+				-- きらきらを落としていく
+				task.spawn(function()
+					while b.Parent do
+						local p = img("gfx_spark", 12, 12, b.Position.X.Offset - 20, b.Position.Y.Offset, 2)
+						p.ImageColor3 = Color3.fromRGB(150, 210, 255)
+						UI.tween(p, 0.6, { Position = p.Position + UDim2.fromOffset(0, 30), ImageTransparency = 1 })
+						task.delay(0.65, function()
+							p:Destroy()
+						end)
+						task.wait(0.08)
+					end
+				end)
+			end)
+		end
+	end
+	-- 流れ星（頭が左下・尾が右上の絵。右上から左下へ流れる）
+	local function star(i: number, x: number, y: number, sz: number, dur: number, col: Color3?)
+		local s = img("gsky_star" .. i, sz, sz, x, y, 2)
+		if col then
+			s.ImageColor3 = col
+		end
+		UI.tween(s, dur, { Position = UDim2.fromOffset(x - sz * 1.6, y + sz * 1.3) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		task.delay(dur * 0.7, function()
+			UI.tween(s, dur * 0.3, { ImageTransparency = 1 })
+		end)
+		task.delay(dur + 0.05, function()
+			s:Destroy()
+		end)
+		return s
+	end
+	local function shower()
+		Audio.sfx("g_secret")
+		for k = 1, 16 do
+			task.delay(k * 0.09, function()
+				if stage.Parent then
+					star(1 + k % 3, math.random(250, 900), math.random(-80, 120), math.random(70, 150), math.random(6, 10) / 10)
+				end
+			end)
+		end
+		W(1.9)
+	end
+	local function twinkle(n: number)
+		for _ = 1, n do
+			local p = img("gfx_spark", 18, 18, math.random(40, 680), math.random(20, 200), 2)
+			p.ImageTransparency = 1
+			p.ImageColor3 = Color3.fromRGB(255, 250, 220)
+			UI.tween(p, 0.4, { ImageTransparency = 0 })
+			task.delay(0.5, function()
+				UI.tween(p, 0.5, { ImageTransparency = 1 })
+				task.delay(0.55, function()
+					p:Destroy()
+				end)
+			end)
+			W(0.09)
+		end
+	end
+	local roll = math.random()
+	if sec then
+		-- シークレット確定：夜空の月が欠けて日食 → 金色の光 → 流星群
+		setSky("night", 0.3)
+		W(0.5)
+		if has("gsky_moon") and has("gsky_eclipse") then
+			local mo = img("gsky_moon", 150, 150, 360, 110, 2)
+			mo.ImageTransparency = 1
+			UI.tween(mo, 0.5, { ImageTransparency = 0 })
+			W(0.8)
+			local ec = img("gsky_eclipse", 190, 190, 360, 110, 3)
+			ec.ImageTransparency = 1
+			Audio.sfx("u_dark")
+			UI.tween(ec, 1.0, { ImageTransparency = 0 })
+			UI.tween(mo, 1.0, { ImageTransparency = 1 })
+			W(1.1)
+			Audio.sfx("u_ring")
+			UI.tween(ec, 0.4, { Size = UDim2.fromOffset(240, 240) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+			W(0.6)
+			task.delay(2.0, function()
+				UI.tween(ec, 0.4, { ImageTransparency = 1 })
+				task.delay(0.45, function()
+					ec:Destroy()
+					mo:Destroy()
+				end)
+			end)
+		end
+		shower()
+	elseif r >= 5 then
+		if kind == "shinryu" and has("gsky_dragon1") and roll < 0.5 then
+			-- 神竜祭：神竜が雲の間を泳ぐ → 咆哮 → 流星群
+			setSky("night", 0.3)
+			W(0.4)
+			Audio.sfx("u_charge")
+			approach("gsky_dragon", 3, 300, 150, 2.6, 18, Color3.fromRGB(255, 220, 120))
+			W(2.0)
+			-- 目の前を通りすぎるところで咆哮
+			Audio.sfx("u_blast")
+			local fl = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 240, 200), BackgroundTransparency = 0.1, Size = UDim2.fromScale(1, 1), ZIndex = 15, Parent = bg })
+			UI.tween(fl, 0.5, { BackgroundTransparency = 1 })
+			task.delay(0.55, function()
+				fl:Destroy()
+			end)
+			W(0.8)
+			shower()
+		elseif roll < 0.3 then
+			-- 鳳凰：青空 → 鳥が逃げる → 鳳凰が炎をまとって横切る → 空が燃えて夜 → 流星群
+			setSky("day", 0.3)
+			W(0.3)
+			for i = 1, 6 do
+				local b = img(if i % 2 == 0 then "gsky_white1" else "gsky_sparrow1", 40, 34, 200 + i * 50, 120 + (i * 31) % 90, 2)
+				UI.tween(b, 0.7, { Position = UDim2.fromOffset(-120 - i * 20, -60) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+				task.delay(0.75, function()
+					b:Destroy()
+				end)
+			end
+			W(0.6)
+			Audio.sfx("u_fire")
+			local ph = flyer("gsky_phoenix", 3, 210, 150, 170, 2.0, 3, 40)
+			task.spawn(function()
+				while ph.Parent do
+					local p = img("gfx_spark", 26, 26, ph.Position.X.Offset - 70, ph.Position.Y.Offset + 20, 2)
+					p.ImageColor3 = Color3.fromRGB(255, 140 + math.random(0, 80), 40)
+					UI.tween(p, 0.7, { Position = p.Position + UDim2.fromOffset(math.random(-20, 0), math.random(10, 40)), ImageTransparency = 1, Size = UDim2.fromOffset(8, 8) })
+					task.delay(0.75, function()
+						p:Destroy()
+					end)
+					task.wait(0.04)
+				end
+			end)
+			W(1.0)
+			setSky("sunset", 0.6)
+			W(0.8)
+			setSky("night", 0.6)
+			W(0.6)
+			shower()
+		else
+			setSky("night", 0.3)
+			W(0.4)
+			shower()
+		end
+	elseif r == 4 then
+		setSky("night", 0.3)
+		W(0.5)
+		if kind == "xmas" and has("gsky_moon") and has("gsky_sleigh1") and roll < 0.4 then
+			-- クリスマス：満月の前をサンタのそりが横切る
+			local mo = img("gsky_moon", 170, 170, 470, 110, 2)
+			mo.ImageTransparency = 1
+			UI.tween(mo, 0.5, { ImageTransparency = 0 })
+			W(0.5)
+			Audio.sfx("u_ring")
+			approach("gsky_sleigh", 2, 300, 80, 2.6, 6, Color3.fromRGB(255, 240, 180), Vector2.new(470, 110))
+			W(2.6)
+			UI.tween(mo, 0.4, { ImageTransparency = 1 })
+			task.delay(0.45, function()
+				mo:Destroy()
+			end)
+		elseif roll < 0.35 then
+			-- 白い流れ星が途中で金色に変わる
+			local s = star(3, 700, 0, 150, 1.4)
+			Audio.sfx("u_ring")
+			W(0.6)
+			UI.tween(s, 0.3, { ImageColor3 = Color3.fromRGB(255, 205, 80), Size = UDim2.fromOffset(200, 200) })
+			local fl = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 220, 120), BackgroundTransparency = 0.2, Size = UDim2.fromScale(1, 1), ZIndex = 15, Parent = bg })
+			UI.tween(fl, 0.3, { BackgroundTransparency = 1 })
+			task.delay(0.35, function()
+				fl:Destroy()
+			end)
+			W(0.9)
+		else
+			local s = star(3, 700, 0, 190, 1.4, Color3.fromRGB(255, 210, 90))
+			Audio.sfx("u_ring")
+			task.spawn(function()
+				while s.Parent do
+					local p = img("gfx_spark", 14, 14, s.Position.X.Offset - 50, s.Position.Y.Offset + 40, 2)
+					p.ImageColor3 = Color3.fromRGB(255, 215, 90)
+					UI.tween(p, 0.8, { Position = p.Position + UDim2.fromOffset(0, 50), ImageTransparency = 1 })
+					task.delay(0.85, function()
+						p:Destroy()
+					end)
+					task.wait(0.05)
+				end
+			end)
+			W(1.5)
+		end
+	elseif r == 3 then
+		-- 夜空…少し静かになってから流れ星
+		setSky("night", 0.3)
+		W(0.9)
+		star(2, 680, 10, 140, 1.2)
+		Audio.sfx("u_ring")
+		W(1.2)
+	elseif r == 2 then
+		if roll < 0.25 then
+			-- 青空 → 鳥 → 夕焼け → 夜
+			setSky("day", 0.3)
+			birds(false)
+			W(1.2)
+			setSky("sunset", 0.7)
+			W(0.8)
+			setSky("night", 0.7)
+			twinkle(6)
+		elseif roll < 0.5 and has("gsky_rainbow") then
+			-- 青空に大きな虹
+			setSky("day", 0.3)
+			W(0.4)
+			local rb = img("gsky_rainbow", 520, 300, 360, 180, 1)
+			rb.ImageTransparency = 1
+			Audio.sfx("u_light")
+			UI.tween(rb, 1.0, { ImageTransparency = 0.1 })
+			W(1.6)
+			UI.tween(rb, 0.5, { ImageTransparency = 1 })
+			task.delay(0.55, function()
+				rb:Destroy()
+			end)
+		else
+			setSky("night", 0.3)
+			W(0.3)
+			twinkle(8)
+		end
+		W(0.3)
+	else
+		setSky("day", 0.3)
+		birds(r == 1)
+		W(if r == 1 then 1.9 else 1.3)
+	end
+	-- 箱の演出のあいだは空を少し暗くして箱を目立たせる
+	if cur then
+		UI.tween(cur, 0.4, { ImageColor3 = Color3.fromRGB(150, 150, 170) })
+	end
+end
+
 function Hatch.gacha(list, done: (() -> ())?, kind: string?)
 	local best, sec, ur = 0, false, false
 	for _, x in list do
@@ -524,16 +856,7 @@ function Hatch.gacha(list, done: (() -> ())?, kind: string?)
 	if r == 0 and list[1] then
 		bestId = list[1].id
 	end
-	-- 夜空の背景（レジェンド以上）
-	if r >= 3 then
-		local nb = Sprite.new("GachaBg/night")
-		nb.Size = UDim2.fromScale(1, 1)
-		nb.ScaleType = Enum.ScaleType.Crop
-		nb.ImageTransparency = 1
-		nb.ZIndex = 0
-		nb.Parent = bg
-		UI.tween(nb, 0.6, { ImageTransparency = 0.1 })
-	end
+	skyIntro(bg, stage, r, sec, kind, W)
 	-- 季節の粒（クリスマス：雪、神竜祭：金の粒）
 	local snow = kind == "xmas"
 	task.spawn(function()
