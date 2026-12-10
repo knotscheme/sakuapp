@@ -1380,3 +1380,4 @@ isolated on solid flat magenta background #FF00FF, no ground shadow, no text
 - 昇格：金・虹のときだけ25%で1つ下の箱から始まり、ひび→光って箱が変わる（「昇格！」）
 - 季節の粒：xmas＝雪、神竜祭など＝金の粒（Fx/gfx_spark に色をのせる）
 - 絵：Fx/gbox_{silver,gold,rainbow}{,_c}、Fx/gfx_{ring,bolt,pillar,door,circle,feather,spark}
+- ウルトラレア（シークレットふくむ）が出たら、そのキャラの奥義をカットイン（Fx.cutIn に parent を渡す）→ 大技（Fx.ultShow：専用 sec_*_ult/waza、なければ属性の ult_*）で見せる。持っていたキャラ（NEW でない）は右下の「スキップ」で飛ばせる。10連でも1体ずつ

@@ -2,6 +2,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Monsters = require(ReplicatedStorage:WaitForChild("Shared").Config.Monsters)
+local Skills = require(ReplicatedStorage:WaitForChild("Shared").Config.Skills)
 local Sprite = require(script.Parent.Sprite)
 local UI = require(script.Parent.UI)
 local Fx = require(script.Parent.Fx)
@@ -321,6 +322,50 @@ end
 
 -- ガチャの演出：プレゼントが落ちてきて光り、弾けてモンスターが出る。10回はカードが順に並ぶ
 local SECC = Color3.fromRGB(255, 224, 102) -- シークレットの金色
+-- ウルトラレア（シークレットふくむ）：そのキャラの奥義をカットイン→大技で豪快に見せる。持っていたキャラ（NEW でない）はスキップできる
+local function ultReveal(x, bg: Frame, scale: number)
+	local m = Monsters[x.id]
+	local SK = Skills[x.id]
+	if not m or not SK or not SK.ou then
+		return
+	end
+	local lay = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.25, Size = UDim2.fromScale(1, 1), ZIndex = 40, Parent = bg })
+	local stg = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(720, 400), ZIndex = 41, Parent = lay })
+	local sk = Instance.new("UIScale")
+	sk.Scale = scale
+	sk.Parent = stg
+	local skipped = false
+	if not x.new then
+		local b = UI.button({ Text = "スキップ", TextSize = 16, Size = UDim2.fromOffset(120, 40), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16, 1, -16), BackgroundColor3 = UI.C.edge, ZIndex = 70, Parent = lay }, function()
+			skipped = true
+		end)
+		b.ZIndex = 70
+	end
+	local function hold(t: number)
+		local t0 = os.clock()
+		while os.clock() - t0 < t and not skipped and lay.Parent do
+			task.wait()
+		end
+	end
+	local d = Fx.cutIn({ rar = "Ultra", el = m.el, tag = "奥義", sub = m.n, name = SK.ou.n, mon = x.id, shiny = x.shiny, parent = lay })
+	hold(d)
+	if not skipped then
+		-- 大きなモンスターが真ん中に立ち、奥義がはじける
+		local im = Sprite.new("Mon/" .. x.id, false, x.shiny)
+		im.AnchorPoint = Vector2.new(0.5, 1)
+		im.Size = UDim2.fromOffset(200, 200)
+		im.Position = UDim2.fromOffset(360, 330)
+		im.ZIndex = 5
+		im.Parent = stg
+		Audio.sfx("g_burst_big")
+		local t = Fx.ultShow(SK.sec, m.el, stg)
+		local nm = UI.text({ Text = SK.ou.n, TextSize = 34, TextColor3 = Color3.fromRGB(255, 226, 120), Size = UDim2.new(1, 0, 0, 44), Position = UDim2.fromOffset(0, 24), ZIndex = 20, Parent = stg })
+		UI.pop(nm)
+		hold(t + 0.4)
+	end
+	lay:Destroy()
+end
+
 function Hatch.gacha(list, done: (() -> ())?, kind: string?)
 	local best, sec, ur = 0, false, false
 	for _, x in list do
@@ -635,6 +680,9 @@ function Hatch.gacha(list, done: (() -> ())?, kind: string?)
 			UI.pop(st)
 		end
 		task.wait(0.4)
+		if sp1 then
+			ultReveal(x, bg, sk.Scale)
+		end
 		fin(344)
 	else
 		-- 10回：5×2のカード
@@ -674,6 +722,9 @@ function Hatch.gacha(list, done: (() -> ())?, kind: string?)
 				Fx.sheetUI(if (RTIER[rar] or 0) >= 3 then "hatch_rainbow" else "hatch_burst", stage, cx, cy, if (RTIER[rar] or 0) >= 3 then 220 else 150, 6).play(0, 8, 0.6, true)
 			end
 			task.wait(if spc then 0.7 elseif ct >= 3 then 0.35 else 0.12)
+			if spc then
+				ultReveal(x, bg, sk.Scale)
+			end
 		end
 		task.wait(0.15)
 		resSfx(best, special)

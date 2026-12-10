@@ -397,7 +397,7 @@ function Fx.cutIn(o)
 	local dur = CI_DUR[rk] or 1.4
 	local C = C3[o.el or ""] or C3.Light
 	local ultra = rk == "Ultra"
-	local root = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 50, Parent = screen })
+	local root = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 50, Parent = o.parent or screen })
 	local dim = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 50, Parent = root })
 	-- 960×540 の枠（画面の高さに合わせて拡大）
 	local stage = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(960, 540), ZIndex = 51, Parent = root })
@@ -1627,6 +1627,39 @@ function Fx.sheetUI(name: string, parent: Instance, cx: number, cy: number, sz: 
 		end)
 	end
 	return o
+end
+
+-- ガチャ用：そのキャラの奥義を画面（UI）の上で豪快に見せる。parent は 720×400 の舞台。長さ（秒）を返す
+function Fx.ultShow(k: string?, el: string?, parent: Instance): number
+	local e = if el and C3[el] then el else "Light"
+	local pts = { { 200, 250 }, { 520, 240 }, { 300, 320 }, { 440, 330 }, { 360, 200 } }
+	if k then
+		local a = Fx.sheetUI(secSh(k, false), parent, 360, 330, 560, 6, true)
+		a.play(0, math.max(1, a.n), 1.6, true)
+		task.delay(0.8, function()
+			for i, p in pts do
+				task.delay((i - 1) * 0.08, function()
+					if parent.Parent then
+						local a = Fx.sheetUI(secSh(k, true), parent, p[1], p[2], 200, 7)
+						a.play(0, math.max(1, a.n), 0.6, true)
+					end
+				end)
+			end
+		end)
+		return 2.2
+	end
+	local nm = "ult_" .. string.lower(e)
+	local a = Fx.sheetUI(nm, parent, 360, 330, 460, 6, true)
+	a.play(0, math.max(1, a.n), 1.2, true)
+	for i, p in pts do
+		task.delay(0.15 + (i - 1) * 0.12, function()
+			if parent.Parent then
+				local a = Fx.sheetUI(nm, parent, p[1], p[2] + 60, 220, 7, true)
+				a.play(0, math.max(1, a.n), 0.9, true)
+			end
+		end)
+	end
+	return 2.0
 end
 
 -- 水が画面を飲みこむ（ルリアの奥義）：下から波が一気にせり上がって画面をうめ、泡が上り、引いていく
