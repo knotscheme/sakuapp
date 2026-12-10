@@ -525,8 +525,10 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 		return im
 	end
 	-- 遠くから小さく現れ、うねりながら大きくなってこちらへ向かい、画面の手前を通りすぎる（竜・サンタ）
-	local function approach(base: string, nf: number, w: number, h: number, dur: number, wave: number, trail: Color3?, from: Vector2?)
+	local function approach(base: string, nf: number, w: number, h: number, dur: number, wave: number, trail: Color3?, from: Vector2?, mid: Vector2?, to: Vector2?)
 		local a = from or Vector2.new(90, 80)
+		local b2, c = mid or Vector2.new(330, 120), to or Vector2.new(900, 420)
+		local back = if c.X < a.X then 1 else -1 -- 後ろ（軌跡を残す側）
 		local im = img(base .. "1", w * 0.2, h * 0.2, a.X, a.Y, 3)
 		local t0 = os.clock()
 		task.spawn(function()
@@ -534,7 +536,6 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 			while im.Parent do
 				local p = math.min(1, (os.clock() - t0) / dur)
 				-- 左上の遠く → 真ん中 → 右下の手前（3点のなめらかな曲線）
-				local b2, c = Vector2.new(330, 120), Vector2.new(900, 420)
 				local pos = a:Lerp(b2, p):Lerp(b2:Lerp(c, p), p)
 				local k = 0.2 + 2.0 * p ^ 2.2
 				pos += Vector2.new(0, math.sin(p * math.pi * 3) * wave * k)
@@ -546,7 +547,7 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 					i = i % nf + 1
 					Sprite.apply(im, "Fx/" .. base .. i)
 					if trail then
-						local q = img("gfx_spark", 18 * k, 18 * k, pos.X - w * k * 0.35, pos.Y, 2)
+						local q = img("gfx_spark", 18 * k, 18 * k, pos.X + back * w * k * 0.35, pos.Y, 2)
 						q.ImageColor3 = trail
 						UI.tween(q, 0.8, { Position = q.Position + UDim2.fromOffset(0, 30 * k), ImageTransparency = 1 })
 						task.delay(0.85, function()
@@ -668,16 +669,49 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 			setSky("night", 0.3)
 			W(0.4)
 			Audio.sfx("u_charge")
+			-- 雲が流れる（奥の雲はゆっくり・手前の雲は大きく速く）。竜は雲の間をくぐる
+			if has("gsky_cloud1") then
+				for i = 1, 7 do
+					local front = i % 3 == 0
+					local sz = if front then 1.6 else 0.6 + (i % 3) * 0.2
+					local cl = img("gsky_cloud" .. (i % 3 + 1), 200 * sz, 106 * sz, 820 + (i * 97) % 300, 60 + (i * 53) % 260, if front then 13 else 2)
+					cl.ImageTransparency = if front then 0.05 else 0.25
+					UI.tween(cl, if front then 1.6 else 3.2, { Position = cl.Position - UDim2.fromOffset(if front then 1400 else 1100, 0) }, Enum.EasingStyle.Linear)
+					task.delay(3.3, function()
+						cl:Destroy()
+					end)
+				end
+			end
 			approach("gsky_dragon", 3, 300, 150, 2.6, 18, Color3.fromRGB(255, 220, 120))
-			W(2.0)
-			-- 目の前を通りすぎるところで咆哮
+			W(2.2)
+			-- 目の前で正面を向いて咆哮
+			if has("gsky_dragonhead1") then
+				local hd = img("gsky_dragonhead1", 200, 200, 360, 520, 14)
+				hd.AnchorPoint = Vector2.new(0.5, 1)
+				UI.tween(hd, 0.35, { Position = UDim2.fromOffset(360, 470), Size = UDim2.fromOffset(460, 460) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+				W(0.35)
+				task.spawn(function()
+					local t0 = os.clock()
+					while hd.Parent and os.clock() - t0 < 1.0 do
+						hd.Rotation = math.random(-3, 3)
+						task.wait(0.04)
+					end
+					hd.Rotation = 0
+				end)
+				task.delay(1.1, function()
+					UI.tween(hd, 0.3, { ImageTransparency = 1, Size = UDim2.fromOffset(620, 620) })
+					task.delay(0.35, function()
+						hd:Destroy()
+					end)
+				end)
+			end
 			Audio.sfx("u_blast")
 			local fl = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 240, 200), BackgroundTransparency = 0.1, Size = UDim2.fromScale(1, 1), ZIndex = 15, Parent = bg })
 			UI.tween(fl, 0.5, { BackgroundTransparency = 1 })
 			task.delay(0.55, function()
 				fl:Destroy()
 			end)
-			W(0.8)
+			W(1.3)
 			shower()
 		elseif roll < 0.3 then
 			-- 鳳凰：青空 → 鳥が逃げる → 鳳凰が炎をまとって横切る → 空が燃えて夜 → 流星群
@@ -725,7 +759,12 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 			UI.tween(mo, 0.5, { ImageTransparency = 0 })
 			W(0.5)
 			Audio.sfx("u_ring")
-			approach("gsky_sleigh", 2, 300, 80, 2.6, 6, Color3.fromRGB(255, 240, 180), Vector2.new(470, 110))
+			if has("gsky_sleighf1") then
+				-- 斜め前向きのそり：月から左下の手前へ向かってくる
+				approach("gsky_sleighf", 2, 300, 218, 2.6, 8, Color3.fromRGB(255, 240, 180), Vector2.new(470, 110), Vector2.new(400, 170), Vector2.new(-220, 440))
+			else
+				approach("gsky_sleigh", 2, 300, 80, 2.6, 6, Color3.fromRGB(255, 240, 180), Vector2.new(470, 110))
+			end
 			W(2.6)
 			UI.tween(mo, 0.4, { ImageTransparency = 1 })
 			task.delay(0.45, function()
