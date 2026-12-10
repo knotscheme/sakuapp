@@ -40,6 +40,7 @@ def upload(path, name):
 def main():
     only = set(sys.argv[1:])
     n = 0
+    added = []
     for g, m in MAN.items():
         for f in m['files']:
             fn = f['file']
@@ -50,14 +51,27 @@ def main():
             IDS[fn] = {'sha': f['sha'], 'id': int(aid)}
             json.dump(IDS, open(f'{ATL}/ids.json', 'w'), ensure_ascii=False, indent=1)
             n += 1
+            added.append(fn)
             print('uploaded', fn, aid, flush=True)
     print('done', n, 'uploaded')
 
-    # ゲーム（ユニバース）にすべての画像を「使ってよい」許可をつける。Studio を通さずに公開すると、これが無いと公開版で絵が出ない
+    # ゲーム（ユニバース）に画像を「使ってよい」許可をつける。Studio を通さずに公開すると、これが無いと公開版で絵が出ない
+    # 今回あげた画像を先に（確実に）、そのあと全部を。混んでいると 504 になるので、少なめに分けて何回かやり直す
+    new = [IDS[k]['id'] for k in added]
     ids = sorted({e['id'] for e in IDS.values() if isinstance(e, dict) and e.get('id')})
-    for i in range(0, len(ids), 50):
-        body = json.dumps({'subjectType': 'Universe', 'subjectId': UNIVERSE, 'action': 'Use', 'assetIds': ids[i:i + 50]}).encode()
-        print('permissions', req('PATCH', 'https://apis.roblox.com/asset-permissions-api/v1/assets/permissions', body, 'application/json'))
+    import time
+    for chunk in [new[i:i + 10] for i in range(0, len(new), 10)] + [ids[i:i + 20] for i in range(0, len(ids), 20)]:
+        body = json.dumps({'subjectType': 'Universe', 'subjectId': UNIVERSE, 'action': 'Use', 'assetIds': chunk}).encode()
+        for t in range(5):
+            try:
+                print('permissions', req('PATCH', 'https://apis.roblox.com/asset-permissions-api/v1/assets/permissions', body, 'application/json'), flush=True)
+                break
+            except BaseException as e:
+                print('permissions retry', t + 1, e, flush=True)
+                time.sleep(5)
+        else:
+            if set(chunk) & set(new):
+                print('!!! 新しい画像の許可がつきませんでした。公開版で絵が出ません。もう一度 rbx_upload.py を実行してください', chunk)
 
 
 if __name__ == '__main__':
