@@ -406,6 +406,7 @@ do
 		return math.ceil((up.egg - 12) / 50), math.ceil(988 / 50)
 	end
 	local view, sel = nil :: string?, nil :: number? -- view：開いている分野（nil＝まん中）、sel：えらんでいるマス
+	local lastView = nil :: string? -- スクロールの位置を合わせた分野（開き直したときだけ合わせる）
 	-- 六角形を1つ置く（x, y＝まん中）
 	local function hex(parent, x, y, h, color, icon, label, sub, dim, onClick)
 		local w = math.floor(h * 0.86)
@@ -435,13 +436,13 @@ do
 			local sk = l:FindFirstChildOfClass("UIStroke")
 			if sk then
 				sk.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
-				sk.Thickness = 2
+				sk.Thickness = 1.5
 				sk.Transparency = 0
 			end
 		end
-		lbl(label, math.max(9, math.floor(h * 0.14)), 0.72, Color3.new(1, 1, 1))
+		lbl(label, math.max(12, math.floor(h * 0.16)), 0.72, Color3.new(1, 1, 1))
 		if sub then
-			lbl(sub, math.max(8, math.floor(h * 0.12)), 0.86, UI.C.gold)
+			lbl(sub, math.max(11, math.floor(h * 0.13)), 0.88, UI.C.gold)
 		end
 		b.Activated:Connect(function()
 			UI.click()
@@ -450,6 +451,7 @@ do
 		return b
 	end
 	function P.upgrade()
+		lastView = nil
 		open("upgrade", "アップグレード", 860, 400, function(body)
 			local d = ctx.prof()
 			local W, H = BW, BH
@@ -470,6 +472,7 @@ do
 			rays.ImageTransparency = 0.82
 			rays.ZIndex = 1
 			rays.Parent = bg
+			local spin = {} -- いっしょに回す光の輪（次に強化できるマス）
 			local con
 			con = RS.Heartbeat:Connect(function()
 				if not rays.Parent then
@@ -477,6 +480,9 @@ do
 					return
 				end
 				rays.Rotation = (os.clock() * 6) % 360
+				for _, r in spin do
+					r.Rotation = (os.clock() * 30) % 360
+				end
 			end)
 			local cardW = 250
 			local treeW = W - cardW - 12
@@ -514,24 +520,13 @@ do
 				end)
 				hex(bg, cx, cy, HS, "green", "up_start", "スタート", nil, false, function() end)
 			else
-				-- 枝：左に分野の六角形（押すと戻る）、右へ I〜X のマス（行ごと）
+				-- 枝：分野の六角形から、行ごとに別の向きへマスがのびる（1行目＝右、2行目＝左下、3行目＝左上）。となりのマスはすき間をあけて並べる
+				-- はみ出す分はスクロール（上下左右）。はじめて開いたときは、えらんでいるマスが見えるところへ
 				local L = nodes(cat, d)
-				local nrow = 0
-				for _, nd in L do
-					nrow = math.max(nrow, nd.row)
-				end
-				-- はちの巣のジグザグ（となりのマスは上下に 0.38 ずらす）。行が多いときはマスを小さく
-				local HS = math.min(76, math.floor((H - 74) / (nrow * 1.76)))
-				local rowH = math.floor((H - 84) / nrow)
-				local x0 = 64
-				local cy0 = math.floor((H - 60) / 2)
-				ax, ay = x0, cy0
-				local a, t = steps(cat, d)
-				hex(bg, x0, cy0, math.floor(HS * 1.15), cat.hex, cat.ic, cat.n .. "\n戻る", nil, false, function()
-					view, sel = nil, nil
-					P.refresh()
-				end)
-				local cnt = {}
+				local HS = 84
+				local w = math.floor(HS * 0.86)
+				local g = 8
+				local DIR = { { w + g, 0 }, { -(w + g) / 2, HS * 0.75 + g }, { -(w + g) / 2, -(HS * 0.75 + g) } }
 				local nextI
 				for i, nd in L do
 					if not nextI and nd.open and not nd.own then
@@ -539,27 +534,75 @@ do
 					end
 				end
 				sel = sel or nextI or 1
-				local sp = math.min(math.floor(HS * 0.86 * 0.5 + 3), math.floor((treeW - x0 - 70) / 10))
+				-- 位置（分野の六角形が 0,0）
+				local pos, cnt = {}, {}
+				local x0, y0, x1, y1 = -w, -HS, w, HS
 				for i, nd in L do
 					cnt[nd.row] = (cnt[nd.row] or 0) + 1
-					local j = cnt[nd.row]
-					local x = x0 + 60 + j * sp
-					local y = math.floor(10 + (nd.row - 0.5) * rowH + (if j % 2 == 0 then HS * 0.38 else -HS * 0.38))
+					local dd = DIR[nd.row] or DIR[1]
+					local x, y = dd[1] * (cnt[nd.row] + 0.15), dd[2] * (cnt[nd.row] + 0.15)
+					pos[i] = { x, y }
+					x0, y0, x1, y1 = math.min(x0, x - w), math.min(y0, y - HS), math.max(x1, x + w), math.max(y1, y + HS)
+				end
+				local sf = Instance.new("ScrollingFrame")
+				sf.BackgroundTransparency = 1
+				sf.BorderSizePixel = 0
+				sf.Size = UDim2.fromOffset(treeW, H - 48)
+				sf.ScrollingDirection = Enum.ScrollingDirection.XY
+				sf.ScrollBarThickness = 4
+				sf.ZIndex = 2
+				local M = 24
+				local cw, ch = math.max(treeW, x1 - x0 + M * 2), math.max(H - 48, y1 - y0 + M * 2)
+				sf.CanvasSize = UDim2.fromOffset(cw, ch)
+				sf.Parent = bg
+				local ox, oy = -x0 + M + math.max(0, (treeW - (x1 - x0 + M * 2)) / 2), -y0 + M + math.max(0, (H - 48 - (y1 - y0 + M * 2)) / 2)
+				rays.Parent = sf
+				rays.Size = UDim2.fromOffset(900, 900)
+				ax, ay = ox, oy
+				local a, t = steps(cat, d)
+				hex(sf, ox, oy, math.floor(HS * 1.1), cat.hex, cat.ic, cat.n, "戻る", false, function()
+					view, sel, lastView = nil, nil, nil
+					P.refresh()
+				end)
+				for i, nd in L do
+					local x, y = ox + pos[i][1], oy + pos[i][2]
 					local locked = not nd.open
-					local sub = if nd.own then "取得済み" elseif nd.lo and nd.open then "Lv." .. nd.lv else nil
-					local b = hex(bg, x, y, HS, if locked then "lock" else cat.hex, if locked then "up_lock" else nd.ic, nd.n, sub, not nd.own and not locked, function()
+					local sub = if nd.own then "取得済み" elseif nd.lo and nd.open then "Lv." .. nd.lv elseif locked then nil else nil
+					if i == nextI then
+						-- 次に強化できるマス：後ろで光の輪がゆっくり回る
+						local rg = Sprite.new("Fx/ougi_ring")
+						rg.ResampleMode = Enum.ResamplerMode.Default
+						rg.AnchorPoint = Vector2.new(0.5, 0.5)
+						rg.Size = UDim2.fromOffset(HS * 1.45, HS * 1.45)
+						rg.Position = UDim2.fromOffset(x, y)
+						rg.ImageTransparency = 0.25
+						rg.ZIndex = 2
+						rg.Parent = sf
+						table.insert(spin, rg)
+					end
+					local b = hex(sf, x, y, HS, if locked then "lock" else cat.hex, if locked then "up_lock" else nd.ic, nd.n, sub, not nd.own and not locked and i ~= nextI, function()
 						sel = i
 						P.refresh()
 					end)
 					if sel == i then
-						b.Size = UDim2.fromOffset(math.floor(HS * 0.86 * 1.15), math.floor(HS * 1.15))
-						b.ZIndex = 6
-						for _, ch in b:GetDescendants() do
-							if ch:IsA("GuiObject") then
-								ch.ZIndex += 3
+						local k = 1.12
+						b.Size = UDim2.fromOffset(math.floor(w * k), math.floor(HS * k))
+						for _, c in b:GetDescendants() do
+							if c:IsA("GuiObject") then
+								c.ZIndex += 3
 							end
 						end
+						b.ZIndex += 3
 					end
+				end
+				-- はじめて開いたとき：えらんでいるマスがまん中あたりに見えるように
+				if lastView ~= view then
+					lastView = view
+					local p = pos[sel] or { 0, 0 }
+					local tx, ty = ox + p[1] * 0.6, oy + p[2] * 0.6 -- 分野の六角形も見えるように、まん中寄り
+					task.defer(function()
+						sf.CanvasPosition = Vector2.new(math.clamp(tx - treeW / 2, 0, math.max(0, cw - treeW)), math.clamp(ty - (H - 48) / 2, 0, math.max(0, ch - H + 48)))
+					end)
 				end
 				-- 右：説明のカード
 				local nd = L[sel]
@@ -573,7 +616,7 @@ do
 					local line = if nd.nxt and not nd.own then nd.now .. "  →  " .. nd.nxt else nd.now
 					UI.text({ Text = line, TextSize = 14, TextColor3 = DK, TextWrapped = true, Size = UDim2.new(1, -20, 0, 36), Position = UDim2.fromOffset(10, 80), ZIndex = 9, Parent = card })
 					if nd.lo then
-						UI.text({ Text = "このマス：Lv." .. nd.lo + 1 .. "〜" .. nd.hi .. "（いま Lv." .. nd.lv .. "）", TextSize = 11, TextColor3 = Color3.fromRGB(120, 116, 140), Size = UDim2.new(1, -20, 0, 16), Position = UDim2.fromOffset(10, 116), ZIndex = 9, Parent = card })
+						UI.text({ Text = "このマス：Lv." .. nd.lo + 1 .. "〜" .. nd.hi .. "（いま Lv." .. nd.lv .. "）", TextSize = 11, TextColor3 = Color3.fromRGB(80, 76, 100), Size = UDim2.new(1, -20, 0, 16), Position = UDim2.fromOffset(10, 116), ZIndex = 9, Parent = card })
 						local pb = UI.frame({ BackgroundColor3 = Color3.fromRGB(210, 206, 230), Size = UDim2.new(1, -24, 0, 8), Position = UDim2.fromOffset(12, 134), ZIndex = 9, Parent = card })
 						UI.corner(pb, 4)
 						local f = UI.frame({ BackgroundColor3 = cat.col, Size = UDim2.fromScale(math.clamp((nd.lv - nd.lo) / (nd.hi - nd.lo), 0, 1), 1), ZIndex = 10, Parent = pb })
@@ -584,7 +627,7 @@ do
 					if nd.own then
 						UI.text({ Text = "取得済み！", TextSize = 28, TextColor3 = Color3.fromRGB(90, 220, 90), AnchorPoint = Vector2.new(0, 1), Size = bh, Position = bp, ZIndex = 9, Parent = card })
 					elseif not nd.open then
-						UI.text({ Text = "前のマスを取ると開きます", TextSize = 14, TextColor3 = Color3.fromRGB(120, 116, 140), AnchorPoint = Vector2.new(0, 1), Size = bh, Position = bp, ZIndex = 9, Parent = card })
+						UI.text({ Text = "前のマスを取ると開きます", TextSize = 14, TextColor3 = Color3.fromRGB(80, 76, 100), AnchorPoint = Vector2.new(0, 1), Size = bh, Position = bp, ZIndex = 9, Parent = card })
 					else
 						local c = nd.price
 						local nb = UI.btn(card, { text = if nd.gem then "拡張する" else "強化する", kind = "green", ts = 17, price = { if nd.gem then "gem" else "coin", c }, dis = if nd.gem then d.gems < c else d.coins < c, size = bh, anchor = Vector2.new(0, 1), pos = bp }, function()
