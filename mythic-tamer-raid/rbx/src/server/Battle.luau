@@ -216,7 +216,9 @@ function Battle.new(members, cfg)
 		dps += m.atkV * m.bspd / 1.1
 	end
 	dps *= 1.6
-	self.base = math.max(30, dps) * (if self.diff == "Hard" then 1.25 else 1)
+	local _ = dps
+	local ref = if self.raid then F.RBASE else (F.DBASE[self.d.id] or 100)
+	self.base = ref * (0.5 + 0.5 * #self.order) * (if self.diff == "Hard" then 1.5 else 1)
 	table.insert(list, self)
 	if self.raid then
 		self.rdiff = if cfg.rdiff and Raid.DIFF[cfg.rdiff] then cfg.rdiff else "Normal"
@@ -464,14 +466,14 @@ function Battle:kill(e)
 		Daily.fix(a.prof).k += 1
 	end
 	local cm = if self.coinT > 0 then self.coinM else 1
-	self.coins += (if e.boss then 300 else 8) * cm
+	self.coins += (if e.boss then 800 else 20) * cm -- 2026-12-10：8→20・ボス300→800
 	if cm > 1 and not e.boss then
 		self:fx("txt", e.x, e.y - 50, "コイン×" .. cm)
 	end
 	self.exp += if e.boss then 120 elseif e.elite then 40 else 5
 	if e.elite then
 		self.elites = (self.elites or 0) + 1
-		self.coins += 80 * cm
+		self.coins += 200 * cm
 	end
 	self:fx("kill", e.x, e.y, if e.boss then 1 else 0, e.ek)
 	-- ふつうの敵も、たまにたまごを落とす（一人ずつ判定・1回のバトルで上限あり）

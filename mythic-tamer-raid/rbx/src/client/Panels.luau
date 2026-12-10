@@ -373,7 +373,7 @@ do
 	local GAIN = {
 		atk = function() return "攻撃 +3%" end,
 		hp = function() return "最大HP +2%" end,
-		def = function() return "ダメージ -0.3%" end,
+		def = function() return "ダメージ -0.5%" end,
 		crit = function() return "会心率 +0.1%" end,
 		ougi = function() return "奥義 +2%" end,
 		dlen = function() return "走れる時間 +0.08秒" end,
@@ -2973,6 +2973,11 @@ function P.gate()
 				if dn.xm then
 					UI.badge(card, "期間限定", Color3.fromRGB(200, 40, 60))
 				end
+				-- おすすめ戦闘力（敵の強さの基準）。自分の戦闘力が届いていれば緑、足りなければ赤
+				local rec = F.DBASE[dn.id] or 100
+				local myPow = F.power(d)
+				local rt = UI.text({ Text = "おすすめ " .. UI.fmt(rec), TextSize = 10, TextColor3 = if myPow >= rec then Color3.fromRGB(120, 240, 140) else Color3.fromRGB(255, 120, 110), BackgroundTransparency = 0.25, BackgroundColor3 = Color3.fromRGB(10, 8, 20), AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(84, 16), Position = UDim2.new(1, -4, 0, 4), ZIndex = 3, Parent = card })
+				UI.corner(rt, 6)
 				card.Activated:Connect(function()
 					RS.d = i
 					P.refresh()

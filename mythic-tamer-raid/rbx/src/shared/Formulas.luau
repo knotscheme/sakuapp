@@ -107,8 +107,12 @@ end
 
 -- 街のアップグレード（最大Lv100）。Lv10までは前と同じ値段・効果、そこから先はゆっくり伸びて値段は重くなる
 F.UP_MAX = 100
+-- 強化の値段：Lv50 からは上がり方をゆるく（2026-12-10 調整：Lv50 までと同じ値段から、指数 1.5 で上がる）
 function F.upCost(k: string, l: number): number
-	local c = if k == "atk" then 200 * l ^ (if l < 10 then 1.5 else 1.7) else 300 * l ^ (if l < 10 then 1.6 else 1.75)
+	local function raw(x: number): number
+		return if k == "atk" then 200 * x ^ (if x < 10 then 1.5 else 1.7) else 300 * x ^ (if x < 10 then 1.6 else 1.75)
+	end
+	local c = if l < 50 then raw(l) else raw(50) * (l / 50) ^ 1.5
 	return if l < 10 then math.floor(c + 0.5) else math.floor(c / 100 + 0.5) * 100
 end
 -- 放置効率：たまる時間の上限（時間）と、1時間あたりの倍率
@@ -125,7 +129,7 @@ function F.hpUp(l: number?): number
 	return 1 + 0.02 * ((l or 1) - 1)
 end
 function F.defUp(l: number?): number
-	return 0.003 * ((l or 1) - 1)
+	return 0.005 * ((l or 1) - 1) -- Lv100 で -49.5%（2026-12-10：0.3% → 0.5%）
 end
 -- 会心＝クリティカル率に足す（Lv100で+9.9%）、奥義＝奥義のダメージ倍率（Lv100で約3倍）
 function F.critUp(l: number?): number
@@ -154,6 +158,28 @@ function F.mexpUp(l: number?): number
 end
 
 -- テイマーのHP：レベルのHP（敵の攻撃の基準）＋連れているモンスターの攻撃力の合計の80%（レベルのHPの3倍まで）。st＝管理者イベントの倍率
+-- 敵の強さの基準（2026-12-10）：前はバトル開始時の自分たちの攻撃力から決めていた（強くなっても敵も同じだけ強くなっていた）。
+-- いまはダンジョンごとに決まった値。WAVE が進むと 1.1倍ずつ。人数が多いと 0.5+0.5×人数 倍、ハードは 1.5倍
+-- この値が「おすすめ戦闘力」（F.power と同じものさし）
+F.DBASE = { Grassland = 80, Volcano = 130, AbyssTemple = 220, SkyRuins = 380, DemonCitadel = 650, Xmas = 300 }
+F.RBASE = 1800 -- レイド（ノーマル）。難易度の hp 倍率をこのあとにかける
+-- 戦闘力：先頭のモンスターの攻撃力（ほかの子の2割を足したもの）× 攻撃の速さ。敵のHPの基準と同じものさし
+function F.power(d): number
+	local party = {}
+	for _, uid in d.party or {} do
+		for _, m in d.mons or {} do
+			if m.uid == uid then
+				table.insert(party, m)
+			end
+		end
+	end
+	if #party == 0 then
+		return 0
+	end
+	local a = F.leadAtk(party, 1, d.cls, d.book, d.up and d.up.atk)
+	return math.floor(a * F.bookOf(d.book, party[1].id).spd / 1.1 * 1.6 + 0.5)
+end
+
 function F.heroHp(lv: number, party, cls: string, st: number?, upHp: number?): (number, number)
 	local bhp = (300 + 40 * (lv - 1)) * (st or 1)
 	local mb = 0

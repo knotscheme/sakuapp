@@ -234,7 +234,7 @@ end
 -- モンスターのレベル：最大50。次のレベルまでの経験値
 MQ.MON_MAX = 50
 function MQ.monNext(lv: number): number
-	return math.floor(20 * lv ^ 1.5)
+	return math.floor(10 * lv ^ 1.5) -- 2026-12-10：半分に（前は 20）
 end
 
 return MQ

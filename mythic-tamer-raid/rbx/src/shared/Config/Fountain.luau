@@ -6,7 +6,7 @@ local Fountain = {
 	window = 600,
 	mon = "ft_ruria", -- ルーレット限定モンスター
 	prizes = {
-		{ k = "mon", p = 1, art = "Mon/ft_ruria", t = "限定モンスター", big = true },
+		{ k = "mon", p = 0.2, art = "Mon/ft_ruria", t = "限定モンスター", big = true },
 		{ k = "coin", n = 500, p = 4, art = "Icon/coin", t = "コイン500" },
 		{ k = "gem", n = 10, p = 3, art = "Icon/gem", t = "ダイヤ10" },
 		{ k = "egg", r = "gold", p = 2, art = "Misc/egg_gold", t = "金のたまご" },
@@ -16,7 +16,7 @@ local Fountain = {
 		{ k = "bait", b = "good", n = 1, p = 10, art = "Icon/bait_good", t = "霜降り肉" },
 		{ k = "coin", n = 150, p = 15, art = "Icon/coin", t = "コイン150" },
 		{ k = "bait", b = "normal", n = 2, p = 22, art = "Icon/bait_normal", t = "木の実×2" },
-		{ k = "coin", n = 50, p = 29, art = "Icon/coin", t = "コイン50" },
+		{ k = "coin", n = 50, p = 29.8, art = "Icon/coin", t = "コイン50" },
 	},
 	-- 時計まわり。いちばん上が限定モンスター
 	slots = { 1, 11, 9, 5, 10, 6, 2, 11, 8, 4, 10, 7, 3, 11, 9, 10 },
