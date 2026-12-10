@@ -190,12 +190,15 @@ module('Aura', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.g
 module('Warn', [(n, Image.open(f'assets/pixel/warn/{n}.png')) for n in ('band', 'mark', 'skull', 'warning', 'danger')])
 
 # ---- アトラスを作る（グループごと。棚づめ）
-def pack(items, M=1024):
+def pack(items, M=1024, gap=0):
+    # gap：絵どうしのすき間（なめらかに拡大・回転する絵で、となりの絵のはしがにじんで線に見えないように）
     order = sorted(range(len(items)), key=lambda i: (-items[i][1].size[1], -items[i][1].size[0]))
     sheets, place = [], {}
     cur = None
     for i in order:
-        w, h = items[i][1].size
+        w0, h0 = items[i][1].size
+        g_ = gap if w0 + gap <= M and h0 + gap <= M else 0  # 大きさいっぱいの絵はすき間なし
+        w, h = w0 + g_, h0 + g_
         assert w <= M and h <= M
         if cur is None or (cur['x'] + w > M and cur['y'] + cur['sh'] + h > M) or (cur['x'] + w <= M and cur['y'] + h > M):
             cur = {'x': 0, 'y': 0, 'sh': 0, 'n': len(sheets), 'W': 0, 'H': 0}
@@ -205,7 +208,7 @@ def pack(items, M=1024):
             if cur['y'] + h > M:
                 cur = {'x': 0, 'y': 0, 'sh': 0, 'n': len(sheets), 'W': 0, 'H': 0}
                 sheets.append(cur)
-        place[i] = (cur['n'], cur['x'], cur['y'], w, h)
+        place[i] = (cur['n'], cur['x'], cur['y'], w0, h0)
         cur['x'] += w
         cur['sh'] = max(cur['sh'], h)
         cur['W'] = max(cur['W'], cur['x'])
@@ -218,7 +221,7 @@ for f in glob.glob(f'{ATL}/*.png'):
 MAN = {}
 allUp = set()
 for g, items in ALL.items():
-    sheets, place = pack(items)
+    sheets, place = pack(items, gap=4 if g in ('Fx', 'Icon') else 0)
     imgs = [Image.new('RGBA', (sh['W'], sh['H']), (0, 0, 0, 0)) for sh in sheets]
     for i, (n, im) in enumerate(items):
         k, x, y, w, h = place[i]

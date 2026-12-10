@@ -1,6 +1,6 @@
 """アップグレード（六角形のツリー）の絵を切り出す。
 assets/raw/up_hex.jpg（マゼンタ背景・六角形7色）→ rbx/assets/icon/hex_{red,gold,green,blue,purple,orange,lock}.png
-assets/raw/up_icons.jpg（マゼンタ背景・アイコン8つ）→ rbx/assets/icon/up_{battle,start,atk,idle,mon,box,egg,lock}.png
+assets/raw/up_icons.jpg（マゼンタ背景・アイコン8つ）・up_icons2.jpg（体力・防御）→ rbx/assets/icon/up_{battle,start,atk,idle,mon,box,egg,lock}.png
 assets/raw/up_rays.jpg（黒背景・放射の光）→ rbx/assets/fx/up_rays.png（黒を透明に。色はゲームの中でのせる）
 使い方: python3 -I tools/cut_upgrade_ui.py
 """
@@ -53,6 +53,7 @@ def magenta_cut(path, names, size, out):
 
 
 magenta_cut('assets/raw/up_hex.jpg', ['red', 'gold', 'green', 'blue', 'purple', 'orange', 'lock'], 128, 'rbx/assets/icon/hex_%s.png')
+magenta_cut('assets/raw/up_icons2.jpg', ['hp', 'def'], 96, 'rbx/assets/icon/up_%s.png')  # 体力・防御
 magenta_cut('assets/raw/up_icons.jpg', ['battle', 'start', 'atk', 'idle', 'mon', 'box', 'egg', 'lock'], 96, 'rbx/assets/icon/up_%s.png')
 im = np.array(Image.open('assets/raw/up_rays.jpg').convert('L')).astype(float)
 a = np.clip((im - 18) / (255 - 18), 0, 1) * 255

@@ -5535,6 +5535,9 @@ task.spawn(function()
 	btn.ZIndex = 2
 	Sprite.apply(btn :: any, "Icon/btn_ougi_off")
 	btn.Parent = box
+	-- ゆっくり大小：ボタンの大きさは変えず UIScale で中の絵ごと同じだけ大きくする（色つきの絵と灰色の絵がずれないように）
+	local pulse = Instance.new("UIScale")
+	pulse.Parent = btn
 	-- 色つきの絵：下から切りぬきの枠で見せる（枠の高さ＝ゲージ）
 	local clip = UI.frame({ BackgroundTransparency = 1, ClipsDescendants = true, AnchorPoint = Vector2.new(0, 1), Size = UDim2.new(1, 0, 0, 0), Position = UDim2.fromScale(0, 1), ZIndex = 3, Parent = btn })
 	local col = Sprite.new("Icon/btn_ougi")
@@ -5567,14 +5570,13 @@ task.spawn(function()
 		ring.Visible = ready
 		local t = os.clock()
 		if ready then
-			ring.Rotation = (t * 40) % 360
+			ring.Rotation = (t * 25) % 360
 			ring.ImageTransparency = 0.15 + 0.3 * (0.5 + 0.5 * math.sin(t * 5))
-			local k = 1 + 0.06 * math.sin(t * 6)
-			btn.Size = UDim2.fromOffset(SZ * k, SZ * k)
+			pulse.Scale = 1 + 0.04 * math.sin(t * 4)
 			tx.Text = "奥義 タップ！"
 			tx.TextColor3 = UI.C.gold
 		else
-			btn.Size = UDim2.fromOffset(SZ, SZ)
+			pulse.Scale = 1
 			tx.Text = if og >= 100 then "奥義" else "奥義 " .. og .. "%"
 			tx.TextColor3 = Color3.new(1, 1, 1)
 		end

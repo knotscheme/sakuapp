@@ -342,95 +342,291 @@ local function townLead(d): number
 end
 
 --------------------------------------------------------------------------------
--- アップグレード：1行に「絵・名前・今 → 次・目盛り・値段ボタン」
-local UPG = {
-	{ "atk", "モンスター強化", "sword", "連れているモンスター全員の攻撃力が上がる", function(l) return "攻撃 +" .. 3 * (l - 1) .. "%" end, function(l) return "+" .. 3 * l .. "%" end, function(l) return F.upCost("atk", l) end, F.UP_MAX, 1, 1 },
-	{ "idle", "放置効率", "swirl", "街にいない間にたまるコインが増える", function(l) return "上限 " .. F.idleH(l) .. "時間・+" .. math.floor((F.idleR(l) - 1) * 100 + 0.5) .. "%" end, function(l) return F.idleH(l + 1) .. "時間・+" .. math.floor((F.idleR(l + 1) - 1) * 100 + 0.5) .. "%" end, function(l) return F.upCost("idle", l) end, F.UP_MAX, 1, 1 },
-	{ "slot", "モンスター編成枠", "paw", "一緒に連れていけるモンスターの数", function(l) return l .. "枠" end, function(l) return l + 1 .. "枠" end, function(l) return if l == 3 then 1000 else 3000 end, 5, 3, 1 },
-	{ "box", "モンスターBOX", "bag", "持っておけるモンスターの数。ダイヤ100で50体ふやせる（最大1000体）", function(l) return l .. "体" end, function(l) return math.min(1000, l + 50) .. "体" end, function(_l) return 100 end, 1000, 30, 50 },
-	{ "egg", "たまごBOX", "eggs", "持っておけるたまごの数（孵化器の分もふくむ）。ダイヤ100で50個ふやせる（最大1000個）", function(l) return l .. "個" end, function(l) return math.min(1000, l + 50) .. "個" end, function(_l) return 100 end, 1000, 12, 50 },
-}
-local upSel = "atk"
-function P.upgrade()
-	open("upgrade", "アップグレード", 760, 340, function(body)
-		local d = ctx.prof()
-		local L, R = mdL(body, 330)
-		UI.lhd(L, "強化する項目")
-		local sf = UI.scroll(L, UDim2.new(1, 0, 1, -20), UDim2.fromOffset(0, 20))
-		UI.vlist(sf, 6)
-		local cur
-		for i, u in UPG do
-			local k, n, ic, _, now = u[1], u[2], u[3], u[4], u[5]
-			local lv = d.up[k]
-			local on = upSel == k
-			if on then
-				cur = u
+-- アップグレード：六角形のツリー。まん中の「スタート」のまわりに分野（バトル・放置・モンスター・たまご）。
+-- 分野を押すと、その枝（I・II・III…の六角形）が開く。六角形を押すと右に説明のカード（強化するボタン／取得済み！）
+-- 攻撃・体力・防御・放置は 1マス＝10レベル（今までの Lv1〜100 と同じ値段・効果。マスの中で1レベルずつ強化）
+-- 絵：Icon/hex_*（六角形の色）、Icon/up_*（アイコン）、Fx/up_rays（後ろでゆっくり回る光。分野の色をのせる）
+do
+	local RS = game:GetService("RunService")
+	local ROM = { "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X" }
+	local pc = function(v: number): string
+		return math.floor(v * 100 + 0.5) .. "%"
+	end
+	-- 1レベルずつの項目（k＝d.up のキー）：名前・アイコン・説明・今の効果
+	local LV = {
+		atk = { "攻撃", "up_atk", "連れているモンスター全員の攻撃力が上がる", function(l) return "攻撃 +" .. 3 * (l - 1) .. "%" end },
+		hp = { "体力", "up_hp", "テイマーの最大HPが上がる（敵のダメージは増えない）", function(l) return "最大HP +" .. pc(F.hpUp(l) - 1) end },
+		def = { "防御", "up_def", "テイマーが受けるダメージが減る", function(l) return "ダメージ -" .. pc(F.defUp(l)) end },
+		idle = { "放置", "up_idle", "街にいない間にたまるコインが増える", function(l) return "上限 " .. F.idleH(l) .. "時間・+" .. math.floor((F.idleR(l) - 1) * 100 + 0.5) .. "%" end },
+	}
+	local CATS = {
+		{ k = "battle", n = "バトル", hex = "red", ic = "up_battle", col = Color3.fromRGB(255, 90, 90), rows = { "atk", "hp", "def" } },
+		{ k = "idle", n = "放置", hex = "gold", ic = "up_idle", col = Color3.fromRGB(255, 205, 70), rows = { "idle" } },
+		{ k = "mon", n = "モンスター", hex = "purple", ic = "up_mon", col = Color3.fromRGB(190, 120, 255) },
+		{ k = "egg", n = "たまご", hex = "blue", ic = "up_egg", col = Color3.fromRGB(90, 170, 255) },
+	}
+	-- 分野のマスの一覧：{ n, ic, k（強化のキー）, own, open, cur, lo, hi（レベルのはば）, gem, desc, now, nxt, price }
+	local function nodes(c, d)
+		local L = {}
+		local up = d.up
+		if c.rows then
+			for ri, k in c.rows do
+				local X = LV[k]
+				local lv = up[k] or 1
+				for j = 1, 10 do
+					local lo, hi = (j - 1) * 10, math.min(F.UP_MAX, j * 10)
+					table.insert(L, { n = X[1] .. ROM[j], ic = X[2], k = k, row = ri, own = lv >= hi, open = lv >= lo, lv = lv, lo = lo, hi = hi, desc = X[3], now = X[4](lv), nxt = if lv < F.UP_MAX then X[4](lv + 1) else nil, price = F.upCost(if k == "idle" then "idle" else "atk", lv) })
+				end
 			end
-			local row = Instance.new("TextButton")
-			row.Text = ""
-			row.AutoButtonColor = false
-			row.BorderSizePixel = 0
-			row.BackgroundColor3 = Color3.new(1, 1, 1)
-			row.Size = UDim2.new(1, -4, 0, 56)
-			row.LayoutOrder = i
-			row.Parent = sf
-			UI.grad(row, if on then UI.C.card:Lerp(UI.C.on, 0.25) else UI.C.card, UI.C.card2, 0)
-			UI.corner(row, 9)
-			UI.stroke(row, if on then UI.C.on else UI.C.edge, if on then 2 else 1, if on then 0 else 0.55)
-			local well = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.4, Size = UDim2.fromOffset(42, 42), Position = UDim2.fromOffset(7, 7), Parent = row })
-			UI.corner(well, 8)
-			artSprite("Icon/" .. ic, 32)(well)
-			UI.text({ Text = n, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -120, 0, 18), Position = UDim2.fromOffset(58, 8), Parent = row })
-			UI.text({ Text = now(lv), TextSize = 11, TextColor3 = UI.C.lav, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -120, 0, 14), Position = UDim2.fromOffset(58, 30), Parent = row })
-			if k ~= "slot" and k ~= "box" and k ~= "egg" then
-				UI.text({ Text = "Lv." .. lv, TextSize = 14, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Right, AnchorPoint = Vector2.new(1, 0.5), Size = UDim2.fromOffset(60, 18), Position = UDim2.new(1, -12, 0.5, 0), Parent = row })
+		elseif c.k == "mon" then
+			local sl = up.slot
+			table.insert(L, { n = "編成枠 4", ic = "up_mon", k = "slot", row = 1, own = sl >= 4, open = true, desc = "一緒に連れていけるモンスターの数が4体になる", now = sl .. "枠", nxt = if sl < 5 then sl + 1 .. "枠" else nil, price = if sl == 3 then 1000 else 3000 })
+			table.insert(L, { n = "編成枠 5", ic = "up_mon", k = "slot", row = 1, own = sl >= 5, open = sl >= 4, desc = "一緒に連れていけるモンスターの数が5体になる", now = sl .. "枠", nxt = if sl < 5 then sl + 1 .. "枠" else nil, price = 3000 })
+			local bx = up.box
+			table.insert(L, { n = "モンスターBOX", ic = "up_box", k = "box", row = 2, own = bx >= 1000, open = true, gem = true, rep = true, desc = "持っておけるモンスターの数。ダイヤ100で50体ふやせる（最大1000体）", now = bx .. "体", nxt = math.min(1000, bx + 50) .. "体", price = 100 })
+		else
+			local eg = up.egg
+			table.insert(L, { n = "たまごBOX", ic = "up_egg", k = "egg", row = 1, own = eg >= 1000, open = true, gem = true, rep = true, desc = "持っておけるたまごの数（孵化器の分もふくむ）。ダイヤ100で50個ふやせる（最大1000個）", now = eg .. "個", nxt = math.min(1000, eg + 50) .. "個", price = 100 })
+		end
+		return L
+	end
+	-- すすみぐあい（強化した回数／全部）
+	local function steps(c, d)
+		local up = d.up
+		if c.rows then
+			local a, t = 0, 0
+			for _, k in c.rows do
+				a += (up[k] or 1) - 1
+				t += F.UP_MAX - 1
 			end
-			row.Activated:Connect(function()
-				UI.click()
-				upSel = k
-				P.refresh()
+			return a, t
+		elseif c.k == "mon" then
+			return (up.slot - 3) + math.ceil((up.box - 30) / 50), 2 + math.ceil(970 / 50)
+		end
+		return math.ceil((up.egg - 12) / 50), math.ceil(988 / 50)
+	end
+	local view, sel = nil :: string?, nil :: number? -- view：開いている分野（nil＝まん中）、sel：えらんでいるマス
+	-- 六角形を1つ置く（x, y＝まん中）
+	local function hex(parent, x, y, h, color, icon, label, sub, dim, onClick)
+		local w = math.floor(h * 0.86)
+		local b = Instance.new("ImageButton")
+		b.BackgroundTransparency = 1
+		b.AnchorPoint = Vector2.new(0.5, 0.5)
+		b.Size = UDim2.fromOffset(w, h)
+		b.Position = UDim2.fromOffset(x, y)
+		b.ZIndex = 3
+		Sprite.apply(b :: any, "Icon/hex_" .. color)
+		if dim then
+			b.ImageColor3 = Color3.fromRGB(150, 150, 160)
+		end
+		b.Parent = parent
+		local im = Sprite.new("Icon/" .. icon)
+		im.ScaleType = Enum.ScaleType.Fit
+		im.AnchorPoint = Vector2.new(0.5, 0.5)
+		im.Size = UDim2.fromOffset(h * 0.5, h * 0.5)
+		im.Position = UDim2.fromScale(0.5, 0.4)
+		im.ZIndex = 4
+		if dim then
+			im.ImageColor3 = Color3.fromRGB(150, 150, 160)
+		end
+		im.Parent = b
+		local function lbl(t, ts, yy, col)
+			local l = UI.text({ Text = t, TextSize = ts, TextColor3 = col, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(w + 16, ts + 2), Position = UDim2.new(0.5, 0, yy, 0), ZIndex = 5, Parent = b })
+			local sk = l:FindFirstChildOfClass("UIStroke")
+			if sk then
+				sk.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+				sk.Thickness = 2
+				sk.Transparency = 0
+			end
+		end
+		lbl(label, math.max(9, math.floor(h * 0.14)), 0.72, Color3.new(1, 1, 1))
+		if sub then
+			lbl(sub, math.max(8, math.floor(h * 0.12)), 0.86, UI.C.gold)
+		end
+		b.Activated:Connect(function()
+			UI.click()
+			onClick()
+		end)
+		return b
+	end
+	function P.upgrade()
+		open("upgrade", "アップグレード", 860, 400, function(body)
+			local d = ctx.prof()
+			local W, H = BW, BH
+			local bg = UI.frame({ BackgroundColor3 = Color3.fromRGB(12, 10, 34), Size = UDim2.fromScale(1, 1), ClipsDescendants = true, Parent = body })
+			UI.corner(bg, 10)
+			local cat
+			for _, c in CATS do
+				if c.k == view then
+					cat = c
+				end
+			end
+			-- 後ろの光（分野の色）：ゆっくり回る
+			local rays = Sprite.new("Fx/up_rays")
+			rays.ResampleMode = Enum.ResamplerMode.Default
+			rays.AnchorPoint = Vector2.new(0.5, 0.5)
+			rays.Size = UDim2.fromOffset(H * 1.6, H * 1.6)
+			rays.ImageColor3 = if cat then cat.col else Color3.fromRGB(255, 240, 200)
+			rays.ImageTransparency = 0.82
+			rays.ZIndex = 1
+			rays.Parent = bg
+			local con
+			con = RS.Heartbeat:Connect(function()
+				if not rays.Parent then
+					con:Disconnect()
+					return
+				end
+				rays.Rotation = (os.clock() * 6) % 360
 			end)
-		end
-		-- 右：くわしく（今 → 次・目盛り・大きな緑のボタン）
-		local k, n, ic, desc, now, nxt, cost, max, min, step = table.unpack(cur)
-		local lv = d.up[k]
-		local done = lv >= max
-		local c = cost(lv)
-		local hero = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.4, Size = UDim2.fromOffset(84, 84), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 2), Parent = R })
-		UI.corner(hero, 14)
-		UI.stroke(hero, UI.C.edge, 1, 0.5)
-		artSprite("Icon/" .. ic, 64)(hero)
-		UI.text({ Text = n .. (if k == "slot" or k == "box" or k == "egg" then "" else "  <font size=\"13\" color=\"#ffcf4a\">Lv." .. lv .. "</font>"), RichText = true, TextSize = 18, Size = UDim2.new(1, 0, 0, 22), Position = UDim2.fromOffset(0, 92), Parent = R })
-		UI.text({ Text = desc, TextSize = 11, TextColor3 = UI.C.lav, TextWrapped = true, Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 116), Parent = R })
-		local cmp = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.45, Size = UDim2.new(1, 0, 0, 48), Position = UDim2.fromOffset(0, 150), Parent = R }) -- 2行になっても大きさが変わらない高さ
-		UI.corner(cmp, 8)
-		UI.text({ Text = now(lv) .. (if done then "" else "   <font color=\"#7ae06a\">▶</font>   <font color=\"#ffcf4a\">" .. nxt(lv) .. "</font>"), RichText = true, TextSize = 14, TextWrapped = true, Size = UDim2.new(1, -12, 1, 0), Position = UDim2.fromOffset(6, 0), Parent = cmp })
-		local tot = (max - min) / step
-		local np = math.min(tot, 12)
-		local lit = math.floor((lv - min) / step / tot * np + 0.5)
-		local pw = math.min(18, math.floor((BW * 0.44 - 30) / np) - 4)
-		local pips = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(np * (pw + 4) - 4, 8), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 206), Parent = R })
-		for jj = 1, np do
-			local pip = UI.frame({ BackgroundColor3 = if jj <= lit then UI.C.green else UI.C.well, BackgroundTransparency = if jj <= lit then 0 else 0.2, Size = UDim2.fromOffset(pw, 8), Position = UDim2.fromOffset((jj - 1) * (pw + 4), 0), Parent = pips })
-			UI.corner(pip, 3)
-		end
-		local gemCost = k == "box" or k == "egg"
-		UI.btn(R, { text = if done then "最大レベル" elseif gemCost then "拡張する" else "強化する", kind = "green", ts = 17, price = if done then nil else { if gemCost then "gem" else "coin", c }, dis = done or (if gemCost then d.gems < c else d.coins < c), size = UDim2.new(1, 0, 0, 46), anchor = Vector2.new(0, 1), pos = UDim2.new(0, 0, 1, 0) }, function()
-			if gemCost then
-				ctx.confirm(n .. "を拡張しますか？", now(lv) .. " → " .. nxt(lv), "拡張する", function()
-					local res = ctx.act("upgrade", k)
-					if res and res.ok then
-						ctx.toast(n .. "を" .. nxt(lv) .. "にふやした！")
-					end
-				end, { price = { "gem", c } })
-				return
+			local cardW = 250
+			local treeW = W - cardW - 12
+			local ax, ay = 0, 0 -- 光の中心
+			-- 全体のすすみぐあい
+			local ta, tt = 0, 0
+			for _, c in CATS do
+				local a, t = steps(c, d)
+				ta += a
+				tt += t
 			end
-			local res = ctx.act("upgrade", k)
-			if res and res.ok then
-				ctx.toast(n .. "を強化した！")
+			if not cat then
+				-- まん中：スタート＋4つの分野（はちの巣のとなり）
+				local HS = math.min(110, math.floor(H * 0.3))
+				local cx, cy = math.floor(W / 2), math.floor(H / 2) - 18
+				ax, ay = cx, cy
+				local dx, dy = math.floor(HS * 0.86 * 0.5 + 6), math.floor(HS * 0.75 + 4)
+				local POS = { battle = { -1, -1 }, idle = { 1, -1 }, mon = { -1, 1 }, egg = { 1, 1 } }
+				for _, c in CATS do
+					local a, t = steps(c, d)
+					local pp = POS[c.k]
+					hex(bg, cx + pp[1] * dx, cy + pp[2] * dy, HS, c.hex, c.ic, c.n, a .. "/" .. t, false, function()
+						view, sel = c.k, nil
+						P.refresh()
+					end)
+				end
+				-- 左右にも：体力（バトル）と BOX（モンスター）へのちかみち
+				hex(bg, cx - dx * 2, cy, HS, "orange", "up_hp", "体力", "Lv." .. (d.up.hp or 1), false, function()
+					view, sel = "battle", 11
+					P.refresh()
+				end)
+				hex(bg, cx + dx * 2, cy, HS, "purple", "up_box", "BOX", d.up.box .. "体", false, function()
+					view, sel = "mon", 3
+					P.refresh()
+				end)
+				hex(bg, cx, cy, HS, "green", "up_start", "スタート", nil, false, function() end)
+			else
+				-- 枝：左に分野の六角形（押すと戻る）、右へ I〜X のマス（行ごと）
+				local L = nodes(cat, d)
+				local nrow = 0
+				for _, nd in L do
+					nrow = math.max(nrow, nd.row)
+				end
+				-- はちの巣のジグザグ（となりのマスは上下に 0.38 ずらす）。行が多いときはマスを小さく
+				local HS = math.min(76, math.floor((H - 74) / (nrow * 1.76)))
+				local rowH = math.floor((H - 84) / nrow)
+				local x0 = 64
+				local cy0 = math.floor((H - 60) / 2)
+				ax, ay = x0, cy0
+				local a, t = steps(cat, d)
+				hex(bg, x0, cy0, math.floor(HS * 1.15), cat.hex, cat.ic, cat.n .. "\n戻る", nil, false, function()
+					view, sel = nil, nil
+					P.refresh()
+				end)
+				local cnt = {}
+				local nextI
+				for i, nd in L do
+					if not nextI and nd.open and not nd.own then
+						nextI = i
+					end
+				end
+				sel = sel or nextI or 1
+				local sp = math.min(math.floor(HS * 0.86 * 0.5 + 3), math.floor((treeW - x0 - 70) / 10))
+				for i, nd in L do
+					cnt[nd.row] = (cnt[nd.row] or 0) + 1
+					local j = cnt[nd.row]
+					local x = x0 + 60 + j * sp
+					local y = math.floor(10 + (nd.row - 0.5) * rowH + (if j % 2 == 0 then HS * 0.38 else -HS * 0.38))
+					local locked = not nd.open
+					local sub = if nd.own then "取得済み" elseif nd.lo and nd.open then "Lv." .. nd.lv else nil
+					local b = hex(bg, x, y, HS, if locked then "lock" else cat.hex, if locked then "up_lock" else nd.ic, nd.n, sub, not nd.own and not locked, function()
+						sel = i
+						P.refresh()
+					end)
+					if sel == i then
+						b.Size = UDim2.fromOffset(math.floor(HS * 0.86 * 1.15), math.floor(HS * 1.15))
+						b.ZIndex = 6
+						for _, ch in b:GetDescendants() do
+							if ch:IsA("GuiObject") then
+								ch.ZIndex += 3
+							end
+						end
+					end
+				end
+				-- 右：説明のカード
+				local nd = L[sel]
+				if nd then
+					local card = UI.frame({ BackgroundColor3 = Color3.fromRGB(245, 242, 255), AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(cardW, H - 72), Position = UDim2.new(1, -8, 0, 8), ZIndex = 8, Parent = bg })
+					UI.corner(card, 12)
+					local DK = Color3.fromRGB(40, 36, 60)
+					UI.text({ Text = nd.n, TextSize = 20, TextColor3 = DK, Size = UDim2.new(1, -16, 0, 26), Position = UDim2.fromOffset(8, 8), ZIndex = 9, Parent = card })
+					UI.frame({ BackgroundColor3 = Color3.fromRGB(200, 196, 220), Size = UDim2.new(1, -24, 0, 2), Position = UDim2.fromOffset(12, 38), ZIndex = 9, Parent = card })
+					UI.text({ Text = nd.desc, TextSize = 12, TextColor3 = Color3.fromRGB(90, 86, 110), TextWrapped = true, Size = UDim2.new(1, -20, 0, 34), Position = UDim2.fromOffset(10, 44), ZIndex = 9, Parent = card })
+					local line = if nd.nxt and not nd.own then nd.now .. "  →  " .. nd.nxt else nd.now
+					UI.text({ Text = line, TextSize = 14, TextColor3 = DK, TextWrapped = true, Size = UDim2.new(1, -20, 0, 36), Position = UDim2.fromOffset(10, 80), ZIndex = 9, Parent = card })
+					if nd.lo then
+						UI.text({ Text = "このマス：Lv." .. nd.lo + 1 .. "〜" .. nd.hi .. "（いま Lv." .. nd.lv .. "）", TextSize = 11, TextColor3 = Color3.fromRGB(120, 116, 140), Size = UDim2.new(1, -20, 0, 16), Position = UDim2.fromOffset(10, 116), ZIndex = 9, Parent = card })
+						local pb = UI.frame({ BackgroundColor3 = Color3.fromRGB(210, 206, 230), Size = UDim2.new(1, -24, 0, 8), Position = UDim2.fromOffset(12, 134), ZIndex = 9, Parent = card })
+						UI.corner(pb, 4)
+						local f = UI.frame({ BackgroundColor3 = cat.col, Size = UDim2.fromScale(math.clamp((nd.lv - nd.lo) / (nd.hi - nd.lo), 0, 1), 1), ZIndex = 10, Parent = pb })
+						UI.corner(f, 4)
+					end
+					local bh = UDim2.new(1, -20, 0, 46)
+					local bp = UDim2.new(0, 10, 1, -10)
+					if nd.own then
+						UI.text({ Text = "取得済み！", TextSize = 28, TextColor3 = Color3.fromRGB(90, 220, 90), AnchorPoint = Vector2.new(0, 1), Size = bh, Position = bp, ZIndex = 9, Parent = card })
+					elseif not nd.open then
+						UI.text({ Text = "前のマスを取ると開きます", TextSize = 14, TextColor3 = Color3.fromRGB(120, 116, 140), AnchorPoint = Vector2.new(0, 1), Size = bh, Position = bp, ZIndex = 9, Parent = card })
+					else
+						local c = nd.price
+						local nb = UI.btn(card, { text = if nd.gem then "拡張する" else "強化する", kind = "green", ts = 17, price = { if nd.gem then "gem" else "coin", c }, dis = if nd.gem then d.gems < c else d.coins < c, size = bh, anchor = Vector2.new(0, 1), pos = bp }, function()
+							if nd.gem then
+								ctx.confirm(nd.n .. "を拡張しますか？", nd.now .. " → " .. tostring(nd.nxt), "拡張する", function()
+									local res = ctx.act("upgrade", nd.k)
+									if res and res.ok then
+										ctx.toast(nd.n .. "を" .. tostring(nd.nxt) .. "にふやした！")
+									end
+								end, { price = { "gem", c } })
+								return
+							end
+							local res = ctx.act("upgrade", nd.k)
+							if res and res.ok then
+								ctx.toast(nd.n .. "を強化した！")
+							end
+						end)
+						nb.ZIndex = 9
+						for _, ch in nb:GetDescendants() do
+							if ch:IsA("GuiObject") then
+								ch.ZIndex += 9
+							end
+						end
+					end
+				end
+				ta, tt = a, t
+			end
+			rays.Position = UDim2.fromOffset(ax, ay)
+			-- 下：すすみぐあい
+			local pbW = math.min(380, W - 40)
+			local pb = UI.frame({ BackgroundColor3 = Color3.fromRGB(30, 26, 56), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(pbW, 24), Position = UDim2.new(0.5, if cat then -math.floor(cardW / 2) else 0, 1, -12), ZIndex = 7, Parent = bg })
+			UI.corner(pb, 12)
+			UI.stroke(pb, Color3.fromRGB(6, 6, 16), 2, 0)
+			local fill = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 196, 50), Size = UDim2.fromScale(math.clamp(ta / math.max(1, tt), 0, 1), 1), ZIndex = 8, Parent = pb })
+			UI.corner(fill, 12)
+			local pt = UI.text({ Text = ta .. "/" .. tt .. " 完了", TextSize = 14, Size = UDim2.fromScale(1, 1), ZIndex = 9, Parent = pb })
+			local sk = pt:FindFirstChildOfClass("UIStroke")
+			if sk then
+				sk.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
 			end
 		end)
-	end)
+	end
 end
 
 --------------------------------------------------------------------------------
@@ -1430,14 +1626,14 @@ local function heroStatus(body: Frame, d)
 			end
 		end
 	end
-	local hp, bhp = F.heroHp(d.lv, pt, d.cls)
+	local hp, bhp = F.heroHp(d.lv, pt, d.cls, nil, d.up.hp)
 	detail(R, {
 		title = v.n .. "の心",
 		chips = { { "宿している心", hex(v.c) } },
 		desc = v.d,
 		kv = {
 			{ "レベル", "Lv." .. d.lv .. "（EXP " .. fmt(d.exp) .. " / " .. fmt(Balance.expNext(d.lv)) .. "）" },
-			{ "最大HP", fmt(hp) .. "（レベル " .. fmt(bhp) .. "＋モンスター " .. fmt(hp - bhp) .. "）" },
+			{ "最大HP", fmt(hp) .. "（レベル " .. fmt(bhp) .. "＋モンスターと強化 " .. fmt(hp - bhp) .. "）" },
 			{ "リーダーの攻撃力", if #d.party > 0 then fmt(townLead(d)) else "—", UI.C.on },
 			{ "魔導書", bk.n },
 			{ "魔導書の効果", bk.d },

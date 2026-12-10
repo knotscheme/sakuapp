@@ -172,7 +172,7 @@ function Battle.new(members, cfg)
 			end
 		end
 		-- HP＝レベルのHP＋連れているモンスターの強さ。敵の攻撃は bhp（レベルのHP）を基準にする（最大HPの割合だと、HPを上げても倒れやすさが変わらない）
-		local hp, bhp = F.heroHp(prof.lv, party, prof.cls, Battle.bm("st")) -- 管理者イベントのステータス2倍
+		local hp, bhp = F.heroHp(prof.lv, party, prof.cls, Battle.bm("st"), prof.up.hp) -- 管理者イベントのステータス2倍・強化の体力
 		local al = {
 			plr = mem.plr,
 			prof = prof,
@@ -194,6 +194,7 @@ function Battle.new(members, cfg)
 			slot = i,
 			av = avKey(prof.av, prof.weapon),
 			upAtk = prof.up.atk,
+			udr = F.defUp(prof.up.def), -- 強化の防御：受けるダメージを減らす割合
 			eggs = {},
 			bc = 0, -- プレゼントのコイン（クラスの倍率はかけない）
 			gems = 0,
@@ -1369,6 +1370,7 @@ function Battle:stepOne(dt: number)
 		if self.invT > 0 then
 			return
 		end
+		dm *= 1 - (a.udr or 0) -- 強化の防御
 		a.hp -= dm
 		self:fx("hurt", a.x, a.y, math.floor(dm))
 		if a.hp <= 0 then
@@ -1634,7 +1636,7 @@ function Battle:hurtAlly(a, frac: number)
 			guard = math.max(guard, sk.p.guard)
 		end
 	end
-	local dm = (if self.shieldT > 0 then 0.5 else 1) * (a.bhp or a.mhp) * frac * (1 - (C.dr or 0) - gd) * (1 - guard) * (1 - (a.sdr or 0))
+	local dm = (if self.shieldT > 0 then 0.5 else 1) * (a.bhp or a.mhp) * frac * (1 - (C.dr or 0) - gd) * (1 - guard) * (1 - (a.sdr or 0)) * (1 - (a.udr or 0))
 	a.hp -= dm
 	self:fx("hurt", a.x, a.y, math.floor(dm))
 	if a.hp <= 0 then

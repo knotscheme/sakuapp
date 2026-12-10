@@ -119,14 +119,24 @@ function F.idleR(l: number): number
 	return 1 + 0.1 * math.min(l - 1, 9) + 0.03 * math.max(0, l - 10)
 end
 
+-- 強化（バトル）：体力＝テイマーの最大HPの倍率（Lv100で約3倍）、防御＝受けるダメージを減らす割合（Lv100で約30%）
+-- 体力は敵のダメージの基準（bhp）を変えないので、上げたぶんだけ硬くなる
+function F.hpUp(l: number?): number
+	return 1 + 0.02 * ((l or 1) - 1)
+end
+function F.defUp(l: number?): number
+	return 0.003 * ((l or 1) - 1)
+end
+
 -- テイマーのHP：レベルのHP（敵の攻撃の基準）＋連れているモンスターの攻撃力の合計の80%（レベルのHPの3倍まで）。st＝管理者イベントの倍率
-function F.heroHp(lv: number, party, cls: string, st: number?): (number, number)
+function F.heroHp(lv: number, party, cls: string, st: number?, upHp: number?): (number, number)
 	local bhp = (300 + 40 * (lv - 1)) * (st or 1)
 	local mb = 0
 	for _, m in party do
 		mb += F.mAtk(m, cls, nil, nil)
 	end
-	return bhp + math.min(mb * 0.8 * (st or 1), bhp * 3), bhp
+	-- upHp：強化の「体力」のレベル（最大HPだけを倍にする。bhp はそのまま）
+	return math.floor((bhp + math.min(mb * 0.8 * (st or 1), bhp * 3)) * F.hpUp(upHp) + 0.5), bhp
 end
 
 -- マップに出る1体目の攻撃力（控えの攻撃力の20%を足す）
