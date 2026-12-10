@@ -613,7 +613,8 @@ do
 					local sw = math.floor(sh * 0.86)
 					local gp = 6
 					for k, it in items do
-						local x = kx + pp[1] * (math.floor(HS * 0.43) + gp + sw / 2 + (k - 1) * (sw + gp))
+						local sd = math.sign(pp[1]) -- 外がわの向き（左右）。冒険は2マスぶん右にあるので、倍率ではなく向きだけ使う
+						local x = kx + sd * (math.floor(HS * 0.43) + gp + sw / 2 + (k - 1) * (sw + gp))
 						local nd = it.nd
 						local lvs = if it.next == nil then "MAX" elseif nd.lo then "Lv." .. nd.lv else tostring(nd.now)
 						local can = nd ~= nil and (if nd.gem then d.gems >= nd.price else d.coins >= nd.price)
@@ -621,9 +622,9 @@ do
 							local rg = Sprite.new("Fx/ougi_ring")
 							rg.ResampleMode = Enum.ResamplerMode.Default
 							rg.AnchorPoint = Vector2.new(0.5, 0.5)
-							rg.Size = UDim2.fromOffset(sh * 1.45, sh * 1.45)
+							rg.Size = UDim2.fromOffset(sh * 1.25, sh * 1.25)
 							rg.Position = UDim2.fromOffset(x, ky)
-							rg.ImageTransparency = 0.3
+							rg.ImageTransparency = 0.6
 							rg.ZIndex = 2
 							rg.Parent = bg
 							table.insert(spin, rg)
