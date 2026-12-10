@@ -350,7 +350,8 @@ do
 	local RS = game:GetService("RunService")
 	local ROM = { "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X" }
 	local pc = function(v: number): string
-		return math.floor(v * 100 + 0.5) .. "%"
+		local t = math.floor(v * 1000 + 0.5) / 10
+		return (if t % 1 == 0 then string.format("%d", t) else string.format("%.1f", t)) .. "%"
 	end
 	-- 1レベルずつの項目（k＝d.up のキー）：名前・アイコン・説明・今の効果
 	local LV = {
