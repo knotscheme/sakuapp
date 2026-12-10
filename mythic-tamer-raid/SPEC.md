@@ -1390,3 +1390,4 @@ isolated on solid flat magenta background #FF00FF, no ground shadow, no text
 - そのあと箱の演出。空は少し暗くして箱を目立たせる
 - 絵：GachaBg/day・sunset・night、Fx/gsky_{white,sparrow,blue}{1-3}・phoenix{1-3}・dragon{1-3}・sleigh{1,2}・star{1-3}・moon・eclipse・rainbow（tools/cut_gacha_sky.py）
 - 神竜：雲（gsky_cloud1-3）が流れる中を竜が遠くから迫り、1枚の絵をなめらかにうねらせて横切り（コマ切りかえなし・正面顔は使わない）、遠くで稲光→金の光の輪。そり：斜め前向き（gsky_sleighf1-2）で月から左下の手前へ
+- 神竜祭のウルトラ（35%）：暗やみ→竜の目のアップ（GachaBg/eye_c）→カッと開く（eye_o・画面ゆれ）→雲の下から竜が天へ昇る（Fx/gsky_rise）→光の柱→流星群。20%は横長の竜（Fx/gsky_long）が雲の奥をなめらかに横切る

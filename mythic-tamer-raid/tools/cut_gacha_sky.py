@@ -124,3 +124,31 @@ print('rainbow ok')
 grid('assets/raw/gacha_dragonhead.jpg', ['dragonhead'], 1, 400, 'rbx/assets/fx/gsky_%s%d.png')
 grid('assets/raw/gacha_sleighf.jpg', ['sleighf'], 2, 300, 'rbx/assets/fx/gsky_%s%d.png')
 grid('assets/raw/gacha_clouds.jpg', ['cloud'], 3, 300, 'rbx/assets/fx/gsky_%s%d.png')
+
+
+# 4枚目（神竜の描き直し）：目のアップ（2コマ横並び）・天へ昇る竜（縦長）・横長の竜。マゼンタのにじみ（光の輪）はマゼンタを引いて半透明に
+def unmix(path, size, out):
+    im = np.array(Image.open(path).convert('RGB')).astype(float)
+    r, g, b = im[..., 0], im[..., 1], im[..., 2]
+    m = np.clip((np.minimum(r, b) - g) / 255 * 1.5, 0, 1)
+    fg = fgmask(im)
+    a = np.where(fg, 1 - m, 0)
+    a = np.where(m < 0.08, np.where(fg, 1, 0), a)
+    mag = np.array([255, 0, 255], float)
+    rgb = (im - (1 - a[..., None]) * mag) / np.maximum(a[..., None], 1e-3)
+    ys, xs = np.where(a > 0.05)
+    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    o = Image.fromarray(np.dstack([np.clip(rgb, 0, 255), a * 255])[y0:y1, x0:x1].astype(np.uint8), 'RGBA')
+    k = size / max(o.size)
+    o = o.resize((round(o.width * k), round(o.height * k)), Image.LANCZOS)
+    o.save(out)
+    print(out, o.size)
+
+
+unmix('assets/raw/gacha_dragon_rise.jpg', 900, 'rbx/assets/fx/gsky_rise.png')
+unmix('assets/raw/gacha_dragon_long.jpg', 900, 'rbx/assets/fx/gsky_long.png')
+eye = Image.open('assets/raw/gacha_dragon_eye.jpg').convert('RGBA')
+for n, x0 in (('eye_c', 0), ('eye_o', 680)):
+    # 1コマ 664×756 → 横長 16:9 に（目が入る上下を切る）
+    eye.crop((x0, 212, x0 + 664, 212 + 374)).resize((1024, 576), Image.LANCZOS).save(f'assets/class/gacha_{n}.png')
+    print(n, 'ok')

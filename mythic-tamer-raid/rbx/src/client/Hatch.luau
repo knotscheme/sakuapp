@@ -664,7 +664,92 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 		end
 		shower()
 	elseif r >= 5 then
-		if kind == "shinryu" and has("gsky_dragon1") and roll < 0.5 then
+		if kind == "shinryu" and has("gsky_rise") and roll < 0.35 then
+			-- 神竜祭：暗やみ → 竜の目のアップ（閉じている）→ カッと開く → 雲の下から竜が天へ昇り、光の柱 → 流星群
+			setSky("night", 0.3)
+			local dark = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0, Size = UDim2.fromScale(1, 1), ZIndex = 16, Parent = bg })
+			Audio.sfx("u_charge")
+			local function eyeImg(n: string): ImageLabel
+				local e = Sprite.new("GachaBg/" .. n)
+				e.AnchorPoint = Vector2.new(0.5, 0.5)
+				e.Position = UDim2.fromScale(0.5, 0.5)
+				e.Size = UDim2.fromScale(1, 1)
+				e.ScaleType = Enum.ScaleType.Crop
+				e.ZIndex = 17
+				e.Parent = bg
+				return e
+			end
+			local ec = eyeImg("eye_c")
+			ec.ImageTransparency = 1
+			UI.tween(ec, 0.8, { ImageTransparency = 0, Size = UDim2.fromScale(1.08, 1.08) })
+			W(1.3)
+			-- カッ
+			local eo = eyeImg("eye_o")
+			eo.Size = ec.Size
+			ec:Destroy()
+			Audio.sfx("u_blast")
+			local fl = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 220, 120), BackgroundTransparency = 0.2, Size = UDim2.fromScale(1, 1), ZIndex = 18, Parent = bg })
+			UI.tween(fl, 0.4, { BackgroundTransparency = 1 })
+			task.spawn(function()
+				local t0 = os.clock()
+				while eo.Parent and os.clock() - t0 < 0.7 do
+					eo.Position = UDim2.new(0.5, math.random(-10, 10), 0.5, math.random(-8, 8))
+					task.wait(0.03)
+				end
+				eo.Position = UDim2.fromScale(0.5, 0.5)
+			end)
+			UI.tween(eo, 0.9, { Size = UDim2.fromScale(1.3, 1.3) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+			W(0.9)
+			UI.tween(eo, 0.3, { ImageTransparency = 1 })
+			UI.tween(dark, 0.3, { BackgroundTransparency = 1 })
+			task.delay(0.35, function()
+				eo:Destroy()
+				fl:Destroy()
+				dark:Destroy()
+			end)
+			-- 雲の下から天へ昇る
+			local front = {}
+			if has("gsky_cloud3") then
+				for i = 1, 4 do
+					local cl = img("gsky_cloud" .. (i % 3 + 1), 360, 190, -40 + i * 200, 400 + (i % 2) * 20, 13)
+					table.insert(front, cl)
+				end
+			end
+			local ri = img("gsky_rise", 270, 900, 360, 900, 4)
+			Audio.sfx("u_light")
+			UI.tween(ri, 1.4, { Position = UDim2.fromOffset(380, -700) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+			task.spawn(function()
+				while ri.Parent and ri.Position.Y.Offset > -650 do
+					local q = img("gfx_spark", math.random(14, 30), math.random(14, 30), ri.Position.X.Offset + math.random(-110, 110), ri.Position.Y.Offset + math.random(0, 400), 3)
+					q.ImageColor3 = Color3.fromRGB(255, 220, 120)
+					UI.tween(q, 0.8, { Position = q.Position + UDim2.fromOffset(0, 60), ImageTransparency = 1 })
+					task.delay(0.85, function()
+						q:Destroy()
+					end)
+					task.wait(0.03)
+				end
+				ri:Destroy()
+			end)
+			W(1.2)
+			-- 光の柱
+			local pl = img("gfx_pillar", 160, 0, 380, 440, 5)
+			pl.AnchorPoint = Vector2.new(0.5, 1)
+			pl.ImageColor3 = Color3.fromRGB(255, 225, 130)
+			UI.tween(pl, 0.4, { Size = UDim2.fromOffset(220, 700) })
+			Audio.sfx("u_ring")
+			W(0.7)
+			UI.tween(pl, 0.6, { ImageTransparency = 1 })
+			for _, cl in front do
+				UI.tween(cl, 0.6, { Position = cl.Position + UDim2.fromOffset(0, 200), ImageTransparency = 1 })
+			end
+			task.delay(0.65, function()
+				pl:Destroy()
+				for _, cl in front do
+					cl:Destroy()
+				end
+			end)
+			shower()
+		elseif kind == "shinryu" and has("gsky_dragon1") and roll < 0.55 then
 			-- 神竜祭：神竜が雲の間を泳ぐ → 咆哮 → 流星群
 			setSky("night", 0.3)
 			W(0.4)
@@ -683,7 +768,8 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 				end
 			end
 			-- 神竜：コマを切りかえず、1枚の絵をなめらかに大きくうねらせて雲の奥を横切る。まわりに金の光の粒・遠くで稲光
-			local dr = img("gsky_dragon2", 560, 256, -360, 230, 3)
+			local useLong = has("gsky_long")
+			local dr = img(if useLong then "gsky_long" else "gsky_dragon2", if useLong then 760 else 560, if useLong then 252 else 256, -360, 230, 3)
 			local t0 = os.clock()
 			local DUR = 2.4
 			task.spawn(function()
