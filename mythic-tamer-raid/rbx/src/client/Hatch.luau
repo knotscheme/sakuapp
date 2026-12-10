@@ -379,7 +379,7 @@ local function ultReveal(x, bg: Frame, scale: number)
 	hold(d)
 	if not skipped then
 		-- 2) 左にキャラ、右に影の敵が5体
-		local im = Sprite.new("Mon/" .. x.id, false, x.shiny)
+		local im = Sprite.new("Mon/" .. x.id, true, x.shiny) -- 右の敵を向く
 		im.AnchorPoint = Vector2.new(0.5, 1)
 		im.Size = UDim2.fromOffset(190, 190)
 		im.Position = UDim2.fromOffset(-120, 330)
@@ -682,29 +682,62 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 					end)
 				end
 			end
-			approach("gsky_dragon", 3, 300, 150, 2.6, 18, Color3.fromRGB(255, 220, 120))
-			W(2.2)
-			-- 目の前で正面を向いて咆哮
-			if has("gsky_dragonhead1") then
-				local hd = img("gsky_dragonhead1", 200, 200, 360, 520, 14)
-				hd.AnchorPoint = Vector2.new(0.5, 1)
-				UI.tween(hd, 0.35, { Position = UDim2.fromOffset(360, 470), Size = UDim2.fromOffset(460, 460) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-				W(0.35)
-				task.spawn(function()
-					local t0 = os.clock()
-					while hd.Parent and os.clock() - t0 < 1.0 do
-						hd.Rotation = math.random(-3, 3)
-						task.wait(0.04)
+			-- 神竜：コマを切りかえず、1枚の絵をなめらかに大きくうねらせて雲の奥を横切る。まわりに金の光の粒・遠くで稲光
+			local dr = img("gsky_dragon2", 560, 256, -360, 230, 3)
+			local t0 = os.clock()
+			local DUR = 2.4
+			task.spawn(function()
+				local last = 0
+				while dr.Parent do
+					local p = math.min(1, (os.clock() - t0) / DUR)
+					local e = p * p * (3 - 2 * p)
+					local x = -360 + 1440 * e
+					local y = 230 - 90 * math.sin(p * math.pi) + math.sin(p * math.pi * 4) * 14
+					dr.Position = UDim2.fromOffset(x, y)
+					dr.Rotation = math.cos(p * math.pi * 4) * 5 - math.cos(p * math.pi) * 8
+					if os.clock() - last > 0.03 then
+						last = os.clock()
+						local q = img("gfx_spark", math.random(14, 30), 0, x - math.random(120, 260), y + math.random(-50, 50), 2)
+						q.Size = UDim2.fromOffset(q.Size.X.Offset, q.Size.X.Offset)
+						q.ImageColor3 = Color3.fromRGB(255, 215 + math.random(0, 40), 120)
+						UI.tween(q, 0.9, { Position = q.Position + UDim2.fromOffset(-30, math.random(10, 40)), ImageTransparency = 1 })
+						task.delay(0.95, function()
+							q:Destroy()
+						end)
 					end
-					hd.Rotation = 0
-				end)
-				task.delay(1.1, function()
-					UI.tween(hd, 0.3, { ImageTransparency = 1, Size = UDim2.fromOffset(620, 620) })
+					if p >= 1 then
+						break
+					end
+					task.wait()
+				end
+				dr:Destroy()
+			end)
+			-- 遠くで稲光
+			for i = 1, 3 do
+				task.delay(0.3 + i * 0.5, function()
+					if not stage.Parent then
+						return
+					end
+					local bt = img("gfx_bolt", 90, 150, math.random(80, 640), 80, 1)
+					bt.ImageColor3 = Color3.fromRGB(255, 240, 190)
+					bt.ImageTransparency = 0.2
+					local fl = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 245, 210), BackgroundTransparency = 0.7, Size = UDim2.fromScale(1, 1), ZIndex = 1, Parent = bg })
+					UI.tween(fl, 0.25, { BackgroundTransparency = 1 })
+					UI.tween(bt, 0.3, { ImageTransparency = 1 })
 					task.delay(0.35, function()
-						hd:Destroy()
+						fl:Destroy()
+						bt:Destroy()
 					end)
 				end)
 			end
+			W(DUR)
+			-- 金の光の輪がはじけて流星群へ
+			local rg = img("gfx_ring", 60, 38, 360, 200, 14)
+			rg.ImageColor3 = Color3.fromRGB(255, 220, 120)
+			UI.tween(rg, 0.6, { Size = UDim2.fromOffset(900, 570), ImageTransparency = 1 })
+			task.delay(0.65, function()
+				rg:Destroy()
+			end)
 			Audio.sfx("u_blast")
 			local fl = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 240, 200), BackgroundTransparency = 0.1, Size = UDim2.fromScale(1, 1), ZIndex = 15, Parent = bg })
 			UI.tween(fl, 0.5, { BackgroundTransparency = 1 })

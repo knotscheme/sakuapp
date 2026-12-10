@@ -1389,4 +1389,4 @@ isolated on solid flat magenta background #FF00FF, no ground shadow, no text
 - 青空＝レアまで（小鳥の群れ。レアは青い鳥がきらきら）／夜＝エピック（星がまたたく。たまに青空→夕焼け→夜、青空に虹）／夜＋流れ星＝レジェンド／金の流れ星＝ミシック（たまに白→金に変わる。クリスマスは40%で満月からサンタのそりがこちらへ向かってくる）／流星群＝ウルトラ（30%で鳳凰：鳥が逃げ→鳳凰→夕焼け→夜→流星群。神竜祭は50%で神竜が遠くからうねりながら迫り、目の前で咆哮→流星群）／シークレット確定＝満月が日食になり金色に光る→流星群
 - そのあと箱の演出。空は少し暗くして箱を目立たせる
 - 絵：GachaBg/day・sunset・night、Fx/gsky_{white,sparrow,blue}{1-3}・phoenix{1-3}・dragon{1-3}・sleigh{1,2}・star{1-3}・moon・eclipse・rainbow（tools/cut_gacha_sky.py）
-- 神竜：雲（gsky_cloud1-3）が流れる中を竜が遠くから迫り、最後に正面顔（gsky_dragonhead1）が下からせり上がって咆哮。そり：斜め前向き（gsky_sleighf1-2）で月から左下の手前へ
+- 神竜：雲（gsky_cloud1-3）が流れる中を竜が遠くから迫り、1枚の絵をなめらかにうねらせて横切り（コマ切りかえなし・正面顔は使わない）、遠くで稲光→金の光の輪。そり：斜め前向き（gsky_sleighf1-2）で月から左下の手前へ
