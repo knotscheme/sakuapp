@@ -6026,6 +6026,41 @@ end
 
 -- ミッドナイトガチャ（クリスマス限定）
 local gachaKey = Shop.ORDER[1]
+-- 天井の交換：目玉を1体えらぶ
+function P.gachaSwap(GC)
+	local shade, close = ctx.overlay()
+	local n = #GC.pick
+	local box = UI.frame({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(math.max(320, n * 150 + 40), 290), BackgroundColor3 = Color3.new(1, 1, 1), Parent = shade })
+	UI.grad(box, Color3.fromRGB(70, 40, 110), Color3.fromRGB(24, 16, 50))
+	UI.corner(box, 12)
+	UI.stroke(box, UI.C.gold, 3, 0)
+	UI.text({ Text = "どの目玉と交換しますか？", TextSize = 20, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 28), Position = UDim2.fromOffset(0, 12), Parent = box })
+	UI.text({ Text = "ガチャポイントを" .. Shop.PITY .. "使います", TextSize = 12, TextColor3 = UI.C.lav, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 40), Parent = box })
+	for k, i in GC.pick do
+		local id = GC.pool[i].id
+		local m = Monsters[id] or { n = id }
+		local c = UI.frame({ BackgroundColor3 = UI.C.well, BackgroundTransparency = 0.3, Size = UDim2.fromOffset(140, 180), Position = UDim2.new(0.5, (k - 1 - (n - 1) / 2) * 150 - 70, 0, 62), Parent = box })
+		UI.corner(c, 10)
+		local well = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 110), Parent = c })
+		artSprite("Mon/" .. id, 100)(well)
+		UI.text({ Text = m.n, TextSize = 11, TextWrapped = true, TextColor3 = UI.C.on, Size = UDim2.new(1, -6, 0, 28), Position = UDim2.fromOffset(3, 110), Parent = c })
+		UI.btn(c, { text = "これにする", kind = "gold", ts = 13, size = UDim2.new(1, -16, 0, 30), pos = UDim2.new(0, 8, 1, -36) }, function()
+			ctx.confirm(m.n .. "と交換しますか？", "ガチャポイントを" .. Shop.PITY .. "使います", "交換する", function()
+				local res = ctx.act("gswap", GC.key, id)
+				if res and res.ok then
+					close()
+					ctx.close()
+					Hatch.gacha(res.list, function()
+						P.gacha()
+					end, GC.key)
+				end
+			end)
+		end)
+	end
+	UI.btn(box, { text = "やめる", kind = "sub", ts = 14, size = UDim2.fromOffset(120, 32), anchor = Vector2.new(0.5, 1), pos = UDim2.new(0.5, 0, 1, -10) }, function()
+		close()
+	end)
+end
 function P.gacha(gk: string?)
 	gachaKey = gk or gachaKey
 	if not Shop.GACHAS[gachaKey] then
@@ -6063,6 +6098,15 @@ function P.gacha(gk: string?)
 		local pkt = UI.text({ Text = "ピックアップ：" .. table.concat(pk, "・"), TextSize = 12, TextColor3 = UI.C.gold, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -20, 0, 18), Position = UDim2.new(0, 10, 1, -22), ZIndex = 9, Parent = ban })
 		pkt.TextStrokeTransparency = 0.2
 		pkt.TextStrokeColor3 = Color3.new(0, 0, 0)
+		-- 天井：ガチャポイント（100で目玉と交換）
+		local gp = (d.gpt and d.gpt[GC.key]) or 0
+		local pbox = UI.frame({ BackgroundColor3 = Color3.fromRGB(20, 16, 40), BackgroundTransparency = 0.25, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(150, 52), Position = UDim2.new(1, -8, 0, 8), ZIndex = 14, Parent = ban })
+		UI.corner(pbox, 8)
+		UI.stroke(pbox, UI.C.gold, 1.5, 0.2)
+		UI.text({ Text = "ガチャポイント " .. math.min(gp, 999) .. "/" .. Shop.PITY, TextSize = 12, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 3), ZIndex = 15, Parent = pbox })
+		UI.btn(pbox, { text = "目玉と交換", kind = if gp >= Shop.PITY then "gold" else "sub", dis = gp < Shop.PITY, ts = 12, size = UDim2.new(1, -12, 0, 26), pos = UDim2.fromOffset(6, 21) }, function()
+			P.gachaSwap(GC)
+		end)
 		-- 右：出るモンスターと確率
 		local R = UI.frame({ BackgroundColor3 = UI.C.card2, BackgroundTransparency = 0.1, Size = UDim2.fromOffset(260, BH - 64), Position = UDim2.fromOffset(lw + 10, 0), Parent = body })
 		UI.corner(R, 10)
@@ -6103,7 +6147,7 @@ function P.gacha(gk: string?)
 				gachaInfo(body, x.id, hid)
 			end)
 		end
-		UI.text({ Text = "モンスターを押すと技が見られます\n10回でミシック以上1体確定" .. (if GC.key == "xmas" then "・★シークレットは超ラッキー！" else ""), TextSize = 10, TextColor3 = UI.C.gold, TextWrapped = true, Size = UDim2.new(1, -12, 0, 30), Position = UDim2.new(0, 6, 1, -36), Parent = R })
+		UI.text({ Text = "モンスターを押すと技が見られます\n10回でミシック以上1体確定・" .. Shop.PITY .. "回で目玉と交換" .. (if GC.key == "xmas" then "・★シークレットは超ラッキー！" else ""), TextSize = 10, TextColor3 = UI.C.gold, TextWrapped = true, Size = UDim2.new(1, -12, 0, 30), Position = UDim2.new(0, 6, 1, -36), Parent = R })
 		-- 下：引くボタン
 		local tkE = (d.tickets and d.tickets[GC.key]) or 0
 		local tkA = (d.tickets and d.tickets.any) or 0

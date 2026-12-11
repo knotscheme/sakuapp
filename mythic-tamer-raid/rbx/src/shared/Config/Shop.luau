@@ -2,11 +2,12 @@
 local Monsters = require(script.Parent.Monsters)
 local Shop = {
 	-- 新しいバージョンを出したら VERSION を上げて NOTES を書きかえる（入ったときに1回だけお知らせが出る）
-	VERSION = "1.5.0",
+	VERSION = "1.5.1",
 	NOTES = {
 		{ ic = "Icon/pass_vip", t = "ショップ登場！街の右上の「ショップ」から。ダイヤ・お得パック・ゲームパス（VIP・孵化スピード2倍・ラッキー）" },
 		{ ic = "Icon/pack_xmas26", t = "12月31日まで「クリスマス限定パック」：このパックだけの色違いの聖夜竜ノエル" },
 		{ ic = "Icon/ticket_any", t = "新しい「共通ガチャチケット」：どのガチャでも使える。クエストや実績の大きな報酬がこのチケットに" },
+		{ ic = "Icon/gem", t = "ガチャに天井！ 引いた回数がガチャポイントになり、100ポイントで目玉と交換できる" },
 		{ ic = "Icon/ticket_meikai", t = "新ガチャ「冥界祭」：冥王ハデス・地獄の番犬ケルベロスが登場！（闇属性）" },
 		{ ic = "Icon/ticket_otogi", t = "新ガチャ「おとぎの国」：ワンダーアリス・硝子靴の姫シンデレラが登場！（光属性）" },
 		{ ic = "Icon/book_origin", t = "伝説のテイマーの物語：プロローグ・キャラ作成・記憶のかけら（章ボスで7つ集めると始原の魔導書）" },
@@ -180,6 +181,7 @@ for _, G in Shop.GACHAS do
 		end
 	end
 end
+Shop.PITY = 100 -- 天井：このガチャを100回引くと、目玉（pick）から1体えらんで交換できる（ポイントはガチャごと）
 Shop.GACHA = Shop.GACHAS.xmas -- 古い呼び方（ミッドナイトガチャ）
 
 -- ゲームパス（一度買うとずっと効く）：id＝Creator Hub で作った「パス」の番号（0 のあいだは「準備中」）、rb＝値段（表示用）

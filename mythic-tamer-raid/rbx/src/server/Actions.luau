@@ -681,6 +681,9 @@ function H.gacha(d, n, useTicket, gk)
 		end
 		d.gems -= cost
 	end
+	-- 天井：引いた回数をガチャごとにためる（Shop.PITY 回で目玉と交換）
+	d.gpt = d.gpt or {}
+	d.gpt[key] = (d.gpt[key] or 0) + n
 	local ids = {}
 	local best = 0
 	for i = 1, n do
@@ -700,6 +703,37 @@ function H.gacha(d, n, useTicket, gk)
 		table.insert(out, { id = id, shiny = shiny, new = isNew })
 	end
 	return { ok = true, list = out }
+end
+
+-- 天井の交換：ガチャポイントを Shop.PITY 使って、目玉（pick）から1体えらんでもらう
+function H.gswap(d, gk, id)
+	local GC = type(gk) == "string" and Shop.GACHAS[gk]
+	if not GC then
+		return { err = "このガチャは終わりました" }
+	end
+	local okId = false
+	for _, i in GC.pick or {} do
+		if GC.pool[i] and GC.pool[i].id == id then
+			okId = true
+		end
+	end
+	if not okId or not Monsters[id] then
+		return { err = "交換できないモンスターです" }
+	end
+	d.gpt = d.gpt or {}
+	if (d.gpt[GC.key] or 0) < Shop.PITY then
+		return { err = "ガチャポイントが足りません" }
+	end
+	if #d.mons + 1 > d.up.box then
+		return { err = "モンスターBOXがいっぱいです" }
+	end
+	d.gpt[GC.key] -= Shop.PITY
+	local shiny = rng:NextNumber() < (if Shop.has(d, "luck") then 0.04 else 0.02)
+	local isNew = not d.dex[id]
+	d.dex[id] = true
+	table.insert(d.mons, { uid = d.nextUid, id = id, lv = 1, rank = 1, shiny = shiny or nil })
+	d.nextUid += 1
+	return { ok = true, list = { { id = id, shiny = shiny, new = isNew } } }
 end
 
 -- 噴水ルーレット：n 回まとめて回す（1〜のこり回数）
