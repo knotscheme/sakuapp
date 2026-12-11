@@ -58,7 +58,7 @@ S.PRO = {
 	},
 	boss = "pr_mist",
 	bossN = "黒い霧の主",
-	bossHp = 1.6,
+	bossHp = 1.0,
 }
 S.PRO_PARTY = { "sr_volkaiser", "rd_gold", "rd_tree" } -- 伝説のころの仲間（3体いっしょに戦う）
 S.PRO_AV = "1,h1,5,f2,0,knight,0,none,hero,origin" -- 伝説のころの姿（Prologue.LEGEND と同じ）

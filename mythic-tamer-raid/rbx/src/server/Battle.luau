@@ -237,6 +237,16 @@ function Battle.new(members, cfg)
 	local _ = dps
 	local ref = if self.raid then F.RBASE else (F.DBASE[self.d.id] or 100)
 	self.base = ref * (0.5 + 0.5 * #self.order) * (if self.diff == "Hard" then 1.5 else 1)
+	-- 序章：最初から強い仲間（Lv50）なので、ふつうの敵だと通常攻撃だけで消えて技が見えない。
+	-- 仲間の1発の強さに合わせて、雑魚は4〜5発で倒れるくらいにする
+	if self.story and self.story.pro and #self.mons > 0 then
+		local atk = 0
+		for _, m in self.mons do
+			atk += m.atkV
+		end
+		atk /= #self.mons
+		self.base = math.max(self.base, atk * 4.5 * 14 / 30)
+	end
 	table.insert(list, self)
 	if self.raid then
 		self.rdiff = if cfg.rdiff and Raid.DIFF[cfg.rdiff] then cfg.rdiff else "Normal"
