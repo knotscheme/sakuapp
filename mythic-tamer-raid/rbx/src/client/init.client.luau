@@ -5224,7 +5224,19 @@ local function applyFx(list)
 			local crit = b == 1
 			local ea = enemyAt(x, y)
 			local h = if ea then ea.dh else 40
-			Fx.dmg(x + math.random(-5, 5), y - h * 0.75, a, if big then "big" elseif crit then "crit" else "n", c ~= nil and c ~= false)
+			-- 連打（同じ敵に短い間に続けて当たる）は、数字を上へ積んで重ならないように
+			local up = 0
+			if ea then
+				local now = os.clock()
+				if ea.dmgT and now - ea.dmgT < 0.45 then
+					ea.dmgN = math.min((ea.dmgN or 0) + 1, 4)
+				else
+					ea.dmgN = 0
+				end
+				ea.dmgT = now
+				up = ea.dmgN * 18
+			end
+			Fx.dmg(x + math.random(-5, 5), y - h * 0.75 - up, a, if big then "big" elseif crit then "crit" else "n", c ~= nil and c ~= false)
 			Fx.parts(x, y - h * 0.35, c or nil, if big or crit then 8 else 3, if big or crit then 60 else 30)
 			if crit and not big then
 				shake(2, 0.12)
