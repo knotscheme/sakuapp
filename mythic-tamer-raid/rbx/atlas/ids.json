@@ -95,6 +95,7 @@
   "Mon",
   "MonHD",
   "MonS",
+  "Prologue",
   "Raid",
   "RaidBg",
   "Stamp",
@@ -499,5 +500,13 @@
  "GachaBg_8.png": {
   "sha": "c82f14dfe4a9445fa78ab5810558e05358894c3d",
   "id": 114166944056935
+ },
+ "Prologue_0.png": {
+  "sha": "37d35b9d2a78b582228b9461f986e4e6c15bae85",
+  "id": 123943333679896
+ },
+ "Prologue_1.png": {
+  "sha": "b31a9660179db6dce3b52fb0e5d8fa0843d4495b",
+  "id": 94859451477648
  }
 }

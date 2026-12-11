@@ -68,7 +68,7 @@ def module(group, items):
     """1枚＝1つの ModuleScript（Sprites/グループ/名前）。使う時に読み込むので、街にいる間にダンジョンの絵を読まずにすむ
     アトラスが Roblox にアップロード済みのグループは、埋め込みを作らない（公開データを小さくするため）"""
     items = [(n, im.convert('RGBA')) for n, im in items]
-    if group not in ('Icon', 'Fx', 'FxSheet', 'Class', 'ClassBg', 'Raid', 'RaidBg') and not group.startswith('Loading'):
+    if group not in ('Icon', 'Fx', 'FxSheet', 'Class', 'ClassBg', 'Raid', 'RaidBg', 'Prologue') and not group.startswith('Loading'):
         # 半透明を使わない絵は、少しでも色があれば不透明にそろえる（埋め込みと同じ）
         items = [(n, Image.merge('RGBA', (*im.split()[:3], im.split()[3].point(lambda a: 255 if a > 0 else 0)))) for n, im in items]
     ALL[group] = items
@@ -82,7 +82,7 @@ def module(group, items):
     os.makedirs(d_, exist_ok=True)
     tot = 0
     for name, im in items:
-        w, h, p, d = enc(im, group in ('Icon', 'Fx', 'FxSheet', 'Class', 'Raid'))
+        w, h, p, d = enc(im, group in ('Icon', 'Fx', 'FxSheet', 'Class', 'Raid', 'Prologue'))
         s = f'-- 自動生成（tools/rbx_pack.py）。手で直さない\nreturn {{ w = {w}, h = {h}, p = "{p}", d = "{d}" }}\n'
         open(f'{d_}/{name}.luau', 'w').write(s)
         tot += len(s)
@@ -159,6 +159,8 @@ module('LoadingPoster', [(f'p{i}', _pst.crop(((i % 2) * 960, (i // 2) * 540, (i 
 # モンスター
 # レイド：曜日ごとの超大型ボス（上半身・幅500）と、レイドの戦場の背景（tools/raid_cut.py）
 module('Raid', [(k, Image.open(f'assets/pixel/raid/{k}.png').convert('RGBA')) for k in ('sun', 'moon', 'lava', 'sea', 'tree', 'gold')])
+# プロローグ（tools/cut_prologue.py）：霧の城の背景・黒い霧の主（ふつう・呪い）・始原の魔導書（ふつう・ひび割れ）・記憶のかけら
+module('Prologue', [(k, Image.open(f'assets/pixel/prologue/{k}.png').convert('RGBA')) for k in ('castle', 'boss', 'boss2', 'book', 'book_crack', 'shard')])
 module('RaidBg', [('bg', Image.open('assets/pixel/raid/bg.png').convert('RGBA')), ('fg', Image.open('assets/pixel/raid/fg.png').convert('RGBA'))])
 module('Mon', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('assets/pixel/mon/*.png'))] + [(os.path.basename(f)[5:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/boss_*.png'))])
 # 大きく出すとき用のモンスター（キャンバス128。tools/make_monsters_hd.py）
