@@ -982,7 +982,8 @@ local function newActor(key: string, kind: string, opts)
 		addAura(a, dw, dh * ay)
 		local ok = Fx.ORN[opts.k]
 		if ok then
-			Fx.ornament(root, ok, -dw / 2, -dh * ay, dw, dh * ay, dw / 100, 3)
+			-- からだのまん中あたりを回る（ハデスの青い魂・アリスの光）
+			Fx.ornament(root, root, 1, 3, ok, 0, -dh * ay * 0.5, dw * 0.46, dh * 0.1, dw / 110)
 		end
 	elseif opts.evil then
 		addAura(a, dw, dh * ay, "Evil")

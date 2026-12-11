@@ -6017,7 +6017,16 @@ function P.gachaArt(parent: GuiObject, GC: any, w: number, h: number): Frame
 		img.ZIndex = 3 + (#GC.banner - j)
 		img.Parent = ban
 		if Fx.ORN[x.id] then
-			Fx.ornament(img, Fx.ORN[x.id], sz * 0.1, sz * 0.1, sz * 0.8, sz * 0.8, sz / 110, img.ZIndex + 1)
+			-- 絵と同じ場所に重ねた入れもの（奥を回る間は小さく薄くして、うしろにいるように見せる）
+			local fr = Instance.new("Frame")
+			fr.BackgroundTransparency = 1
+			fr.Size = img.Size
+			fr.AnchorPoint = img.AnchorPoint
+			fr.Position = img.Position
+			fr.ZIndex = img.ZIndex
+			fr.Parent = ban
+			local bk = fr
+			Fx.ornament(bk, fr, img.ZIndex, img.ZIndex, Fx.ORN[x.id], sz / 2, sz * 0.5, sz * 0.36, sz * 0.07, sz / 120)
 		end
 		if isPick and GC.newTag then
 			local m = Monsters[x.id]

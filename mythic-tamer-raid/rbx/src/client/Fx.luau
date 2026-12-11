@@ -1996,52 +1996,86 @@ end
 
 
 --------------------------------------------------------------------------------
--- 限定キャラのまわりにうかぶ飾り（ふだんから）：ハデス＝青い魂、アリス＝光。parent が消えるまで続く
--- x0,y0,w,h＝飾りを出す範囲（parent の中の座標）、k＝大きさの倍率
+-- 限定キャラのまわりにうかぶ飾り（ふだんから）：ハデス＝青い魂、アリス＝光
+-- ・からだのまわりを数個がぐるぐる回る（奥にいる間はキャラのうしろ・小さく薄く）
+-- ・足もとからも小さいのが次々にのぼる
+-- back/front＝うしろ・前に置く親（同じ座標）。cx,cy＝回る中心、rx,ry＝回る半径、k＝大きさの倍率
 Fx.ORN = { mk_hades = "soul", og_alice = "light" }
-function Fx.ornament(parent: GuiObject, kind: string, x0: number, y0: number, w: number, h: number, k: number?, z: number?)
-	k = k or 1
+function Fx.ornament(back: GuiObject, front: GuiObject, zBack: number, zFront: number, kind: string, cx: number, cy: number, rx: number, ry: number, k: number)
+	local soul = kind == "soul"
+	local name = if soul then "Fx/orn_soul" else "Fx/orn_light"
+	local ratio = if soul then 22 / 16 else 1
+	local N = if soul then 4 else 5
+	local orb = {}
+	for i = 1, N do
+		local o = Sprite.new(name)
+		o.AnchorPoint = Vector2.new(0.5, 0.5)
+		o.Parent = front
+		table.insert(orb, { o = o, a = (i - 1) / N * math.pi * 2, sp = (if soul then 1.5 else 2.1) * (0.9 + math.random() * 0.2), ph = math.random() * 6 })
+	end
+	local RS = game:GetService("RunService")
 	task.spawn(function()
-		while parent.Parent do
-			task.wait(if kind == "soul" then 0.55 + math.random() * 0.4 else 0.3 + math.random() * 0.3)
-			if not parent.Parent then
-				break
-			end
-			if not parent.Visible then
-				continue
-			end
-			local soul = kind == "soul"
-			local o = Sprite.new(if soul then "Fx/orn_soul" else "Fx/orn_light")
-			local bw = (if soul then 14 else 11) * k * (0.75 + math.random() * 0.5)
-			o.Size = UDim2.fromOffset(bw, if soul then bw * 22 / 16 else bw)
-			o.AnchorPoint = Vector2.new(0.5, 0.5)
-			o.ZIndex = z or 4
-			o.ImageTransparency = 1
-			-- からだのまわり（左右のはしに多め）
-			local side = if math.random() < 0.5 then -1 else 1
-			local px = x0 + w / 2 + side * w * (0.28 + math.random() * 0.24)
-			local py = y0 + h * (0.15 + math.random() * 0.7)
-			o.Position = UDim2.fromOffset(px, py)
-			o.Parent = parent
-			local dur = if soul then 2.2 else 1.4
-			local rise = (if soul then 34 else 16) * k
-			local sway = (math.random() - 0.5) * 2
-			local t = 0
-			while t < dur and o.Parent do
-				t += task.wait()
-				local p = math.min(1, t / dur)
-				local a = if p < 0.25 then p / 0.25 elseif p > 0.7 then (1 - p) / 0.3 else 1
-				if soul then
-					o.Position = UDim2.fromOffset(px + math.sin(t * 3 + sway * 3) * 5 * k, py - rise * p)
-					o.ImageTransparency = 1 - a * 0.85
-				else
-					o.Position = UDim2.fromOffset(px + sway * 6 * k * p, py - rise * p)
-					local tw = 0.6 + 0.4 * math.abs(math.sin(t * 9))
-					o.ImageTransparency = 1 - a * tw
-					o.Rotation = p * 90
+		local t, emit = 0, 0
+		while front.Parent and back.Parent do
+			local dt = RS.Heartbeat:Wait()
+			t += dt
+			local vis = front.Visible
+			for _, b in orb do
+				local o = b.o
+				o.Visible = vis
+				b.a += b.sp * dt
+				local depth = math.sin(b.a) -- 1＝手前、-1＝奥
+				local x = cx + math.cos(b.a) * rx
+				local y = cy + depth * ry + math.sin(t * 2.3 + b.ph) * 4 * k
+				local sc = 0.78 + 0.32 * (depth + 1) / 2
+				local fl = if soul then 1 + 0.12 * math.sin(t * 11 + b.ph) else 0.7 + 0.5 * math.abs(math.sin(t * 6 + b.ph))
+				local bw = (if soul then 15 else 12) * k * sc * fl
+				o.Size = UDim2.fromOffset(bw, bw * ratio)
+				o.Position = UDim2.fromOffset(x, y)
+				local behind = depth < 0
+				if behind and o.Parent ~= back then
+					o.Parent = back
+				elseif not behind and o.Parent ~= front then
+					o.Parent = front
+				end
+				o.ZIndex = if behind then zBack else zFront
+				o.ImageTransparency = if behind then 0.45 else 0.05
+				if not soul then
+					o.Rotation = (t * 60 + b.ph * 30) % 90
 				end
 			end
-			o:Destroy()
+			-- 足もとからのぼる小さい飾り
+			emit -= dt
+			if vis and emit <= 0 then
+				emit = if soul then 0.28 else 0.2
+				local o = Sprite.new(name)
+				o.AnchorPoint = Vector2.new(0.5, 0.5)
+				local bw = (if soul then 8 else 7) * k * (0.7 + math.random() * 0.6)
+				o.Size = UDim2.fromOffset(bw, bw * ratio)
+				local px = cx + (math.random() - 0.5) * rx * 1.4
+				local py = cy + ry + (math.random() * 0.5) * ry * 2
+				o.Position = UDim2.fromOffset(px, py)
+				o.ZIndex = zFront
+				o.ImageTransparency = 1
+				o.Parent = front
+				local dur = if soul then 1.5 else 1.0
+				local rise = (if soul then 46 else 30) * k
+				local sw = math.random() * 6
+				task.spawn(function()
+					local u = 0
+					while u < dur and o.Parent do
+						u += RS.Heartbeat:Wait()
+						local p = math.min(1, u / dur)
+						local al = if p < 0.2 then p / 0.2 elseif p > 0.6 then (1 - p) / 0.4 else 1
+						o.Position = UDim2.fromOffset(px + math.sin(u * 4 + sw) * 3 * k, py - rise * p)
+						o.ImageTransparency = 1 - al * (if soul then 0.75 else 0.9)
+					end
+					o:Destroy()
+				end)
+			end
+		end
+		for _, b in orb do
+			b.o:Destroy()
 		end
 	end)
 end
