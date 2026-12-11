@@ -85,11 +85,6 @@ local resumeTried = false
 local canSave = false
 local rooms = nil
 local scene = ""
-task.spawn(function()
-	require(script.DebugTrail).start(function()
-		return scene == "battle"
-	end)
-end)
 local sceneKey = ""
 local lastState = nil
 local function now(): number
@@ -772,7 +767,7 @@ local function addAura(a, dw: number, dh: number, rk: string?)
 	if not f or not v then
 		return
 	end
-	a.rfx = { f = f, w = dw, h = dh, tm = math.random() * f.iv }
+	a.rfx = { f = f, w = dw, h = dh, tm = math.random() * (f.iv or 1) } -- 邪悪なオーラ（Evil）は iv がない。ここで止まると、ボスが毎回作りなおされて絵が帯のように残っていた
 	-- エピック以上：描きおこしのオーラ（足元の輪＋のぼる光。8コマをゆっくりループ、少し透かして目立ちすぎないように）
 	if f.gl then
 		local g = Instance.new("ImageLabel")
