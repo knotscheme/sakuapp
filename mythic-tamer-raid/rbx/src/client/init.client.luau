@@ -6220,7 +6220,7 @@ local joyO = Vector2.zero
 local joyV = Vector2.zero
 local JR = 50
 
-local function press(p: Vector2): boolean
+local function press(p: Vector2, noMove: boolean?): boolean
 	local w = toWorld(p)
 	if scene == "battle" and lastState then
 		local best, bd = nil, 48
@@ -6238,6 +6238,10 @@ local function press(p: Vector2): boolean
 			floatText(best.x, best.y - 60, "ねらえ！", UI.C.gold, 13, 14)
 			return false
 		end
+	end
+	if noMove then
+		-- スティックで動かしている最中の別の指：敵をねらうタップだけ受けて、そちらへは歩かない
+		return false
 	end
 	R.Move:FireServer(w.X, w.Y)
 	burst(w.X, w.Y, UI.C.green, 12, 2)
@@ -6259,6 +6263,10 @@ hit.InputBegan:Connect(function(input)
 		end
 	end
 	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		if joyIn and input ~= joyIn then
+			press(Vector2.new(input.Position.X, input.Position.Y), true)
+			return
+		end
 		pointer = Vector2.new(input.Position.X, input.Position.Y)
 		if press(pointer) then
 			holding = input
