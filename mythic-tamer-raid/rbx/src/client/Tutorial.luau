@@ -395,7 +395,7 @@ local function hintStep()
 	end
 end
 
--- 記憶のかけら：章ボスでもどったら、街で回想を見せる（プロローグをまだ見ていない人には先にプロローグ）
+-- 前から遊んでいる人のはじめの流れ（プロローグ・キャラ作成）と、記憶のかけらの回想（章ボスでもどったら街で）
 local memBusy = false
 function T.memWatch()
 	if memBusy or not env then
@@ -411,17 +411,16 @@ function T.memWatch()
 		end
 		task.wait(1)
 		local p = env.prof()
-		local i = p and p.memNew
-		if i and env.scene() == "town" then
+		if p and env.scene() == "town" then
 			local PR = require(script.Parent.Prologue)
-			if not p.pro then
-				PR.play(p)
-				p.pro = true
-				env.act("tut", "proSeen")
+			-- 前から遊んでいる人も：プロローグ → 今のキャラで進めるか／キャラ作成
+			PR.opening(p, env.act)
+			local i = p.memNew
+			if i then
+				PR.memory(i)
+				p.memNew = nil
+				env.act("tut", "mem")
 			end
-			PR.memory(i)
-			p.memNew = nil
-			env.act("tut", "mem")
 		end
 		memBusy = false
 	end)
@@ -458,12 +457,10 @@ function T.start()
 	if not p or p.tut == 99 then
 		return
 	end
-	-- はじめての人：まずプロローグ（伝説のテイマーの最終決戦）を見せてから
-	if (p.tut or 0) == 0 and not p.pro then
+	-- はじめての人：まずプロローグ（伝説のテイマーの最終決戦）→ 今のキャラで進めるか／キャラ作成
+	if (p.tut or 0) == 0 and (not p.pro or not p.made) then
 		T.active = true
-		require(script.Parent.Prologue).play(p)
-		p.pro = true
-		task.spawn(env.act, "tut", "pro")
+		require(script.Parent.Prologue).opening(p, env.act)
 		T.active = false
 		T.start()
 		return

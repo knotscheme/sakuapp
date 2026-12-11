@@ -943,6 +943,27 @@ function H.tut(d, k, step)
 		d.pro = true
 		return { ok = true }
 	end
+	if k == "make" then
+		-- キャラ作成（1回だけ）：step＝nil なら今の見た目のまま。髪型・顔は、この1回は無料で持ちものになる
+		if d.made then
+			return { ok = true }
+		end
+		if type(step) == "table" then
+			local cfg = step
+			local function idx(v, list)
+				return typeof(v) == "number" and v >= 0 and v < #list and v == math.floor(v)
+			end
+			if not (idx(cfg.skin, G.SKINS) and idx(cfg.hc, G.HAIRC) and idx(cfg.eye, G.EYEC) and G.HAIRS[cfg.hair] and G.FACES[cfg.face]) then
+				return { err = "変です" }
+			end
+			d.av = d.av or {}
+			d.av.skin, d.av.hair, d.av.hc, d.av.face, d.av.eye = cfg.skin, cfg.hair, cfg.hc, cfg.face, cfg.eye
+			d.own[cfg.hair] = true
+			d.own[cfg.face] = true
+		end
+		d.made = true
+		return { ok = true }
+	end
 	if d.tut == 99 then
 		return { ok = true }
 	end

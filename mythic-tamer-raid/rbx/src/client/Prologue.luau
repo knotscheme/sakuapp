@@ -593,4 +593,212 @@ function P.memory(i: number)
 	gui:Destroy()
 end
 
+
+-- 全画面の土台（960×540 の枠を画面に合わせる）
+local function screenRoot(name: string)
+	local gui = Instance.new("ScreenGui")
+	gui.Name = name
+	gui.IgnoreGuiInset = true
+	gui.ScreenInsets = Enum.ScreenInsets.None
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 30
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local root = UI.frame({ BackgroundColor3 = Color3.fromRGB(8, 10, 22), BackgroundTransparency = 0, Size = UDim2.fromScale(1, 1), Active = true, Parent = gui })
+	local bg = Sprite.new("GachaBg/day")
+	bg.Size = UDim2.fromScale(1, 1)
+	bg.ScaleType = Enum.ScaleType.Crop
+	bg.ImageColor3 = Color3.fromRGB(150, 160, 190)
+	bg.Parent = root
+	local stg = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(960, 540), ZIndex = 2, Parent = root })
+	local sc = Instance.new("UIScale")
+	sc.Parent = stg
+	local function fit()
+		sc.Scale = math.min(root.AbsoluteSize.Y / 540, root.AbsoluteSize.X / 960)
+	end
+	fit()
+	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	return gui, stg
+end
+
+local function avKey(av, weapon): string
+	return table.concat({ av.skin, av.hair, av.hc, av.face, av.eye, av.outfit, av.ot, av.hat, av.cape, weapon or "novice" }, ",")
+end
+
+-- 歩いたり止まったりする大きなアバター
+local function bigAvatar(parent: Instance, x: number, y: number, sz: number): (string) -> ()
+	local im = Instance.new("ImageLabel")
+	im.BackgroundTransparency = 1
+	im.AnchorPoint = Vector2.new(0.5, 0.5)
+	im.Size = UDim2.fromOffset(sz, sz)
+	im.Position = UDim2.fromOffset(x, y)
+	im.ZIndex = 5
+	im.Parent = parent
+	local key = ""
+	task.spawn(function()
+		local f = 0
+		while im.Parent do
+			f += 1
+			if key ~= "" then
+				Sprite.applyAvatar(im, key, false, if f % 2 == 0 then "i0" else "i1")
+			end
+			task.wait(0.5)
+		end
+	end)
+	return function(k: string)
+		key = k
+		Sprite.applyAvatar(im, k, false, "i0")
+	end
+end
+
+-- 「今のキャラで進めますか？」 → true＝このまま／false＝キャラ作成へ
+function P.ask(prof): boolean
+	local gui, stg = screenRoot("CharAsk")
+	local set = bigAvatar(stg, 480, 230, 260)
+	set(avKey(prof.av, prof.weapon))
+	UI.text({ Text = "今のキャラで進めますか？", TextSize = 32, TextColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, 24), ZIndex = 6, Parent = stg })
+	UI.text({ Text = "「いいえ」で髪型・顔・色を選べるよ（この1回は無料）", TextSize = 16, TextColor3 = Color3.fromRGB(200, 215, 240), Size = UDim2.new(1, 0, 0, 22), Position = UDim2.fromOffset(0, 66), ZIndex = 6, Parent = stg })
+	local ans: boolean? = nil
+	local y = UI.button({ Text = "はい", TextSize = 22, Size = UDim2.fromOffset(200, 56), AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromOffset(465, 500), BackgroundColor3 = UI.C.green, ZIndex = 6, Parent = stg }, function()
+		ans = true
+	end)
+	y.ZIndex = 6
+	local n = UI.button({ Text = "いいえ（キャラ作成）", TextSize = 20, Size = UDim2.fromOffset(240, 56), AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromOffset(495, 500), BackgroundColor3 = Color3.fromRGB(70, 110, 220), ZIndex = 6, Parent = stg }, function()
+		ans = false
+	end)
+	n.ZIndex = 6
+	while ans == nil do
+		task.wait()
+	end
+	gui:Destroy()
+	return ans == true
+end
+
+-- キャラ作成：髪型・顔（＜ ＞で切りかえ）、髪の色・瞳の色・肌の色（色の丸）。おまかせ・決定。決定で cfg を返す
+function P.make(prof)
+	local G = require(ReplicatedStorage:WaitForChild("Shared").Config.Game)
+	local gui, stg = screenRoot("CharMake")
+	local av = table.clone(prof.av or {})
+	local function keys(t)
+		local out = {}
+		for k in t do
+			table.insert(out, k)
+		end
+		table.sort(out, function(a, b)
+			return (tonumber(string.sub(a, 2)) or 0) < (tonumber(string.sub(b, 2)) or 0)
+		end)
+		return out
+	end
+	local HAIRS, FACES = keys(G.HAIRS), keys(G.FACES)
+	local set = bigAvatar(stg, 220, 280, 300)
+	UI.text({ Text = "キャラ作成", TextSize = 30, TextColor3 = Color3.new(1, 1, 1), Size = UDim2.fromOffset(440, 40), Position = UDim2.fromOffset(0, 20), ZIndex = 6, Parent = stg })
+	local panel = UI.frame({ BackgroundColor3 = Color3.fromRGB(14, 18, 40), BackgroundTransparency = 0.2, Position = UDim2.fromOffset(440, 30), Size = UDim2.fromOffset(500, 400), ZIndex = 5, Parent = stg })
+	local redraw: () -> () = function() end
+	local function refresh()
+		set(avKey(av, prof.weapon))
+		redraw()
+	end
+	local labels = {}
+	-- ＜ 名前 ＞ の列
+	local function stepRow(y: number, title: string, list: { string }, names, field: string)
+		UI.text({ Text = title, TextSize = 16, TextColor3 = Color3.fromRGB(180, 200, 240), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(90, 40), Position = UDim2.fromOffset(16, y), ZIndex = 6, Parent = panel })
+		local lb = UI.text({ Text = "", TextSize = 18, Size = UDim2.fromOffset(220, 40), Position = UDim2.fromOffset(160, y), ZIndex = 6, Parent = panel })
+		local function mv(d: number)
+			local i = table.find(list, av[field]) or 1
+			av[field] = list[(i - 1 + d) % #list + 1]
+			refresh()
+		end
+		local l = UI.button({ Text = "＜", TextSize = 20, Size = UDim2.fromOffset(48, 40), Position = UDim2.fromOffset(106, y), BackgroundColor3 = UI.C.edge, ZIndex = 6, Parent = panel }, function()
+			mv(-1)
+		end)
+		l.ZIndex = 6
+		local r = UI.button({ Text = "＞", TextSize = 20, Size = UDim2.fromOffset(48, 40), Position = UDim2.fromOffset(386, y), BackgroundColor3 = UI.C.edge, ZIndex = 6, Parent = panel }, function()
+			mv(1)
+		end)
+		r.ZIndex = 6
+		table.insert(labels, function()
+			local i = table.find(list, av[field]) or 1
+			lb.Text = ((names[av[field]] and names[av[field]].n) or names[av[field]] or av[field]) .. "  " .. i .. "/" .. #list
+		end)
+	end
+	-- 色の丸の列
+	local function colorRow(y: number, title: string, cols: { string }, field: string)
+		UI.text({ Text = title, TextSize = 16, TextColor3 = Color3.fromRGB(180, 200, 240), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(90, 34), Position = UDim2.fromOffset(16, y), ZIndex = 6, Parent = panel })
+		local rings = {}
+		for i, hx in cols do
+			local b = UI.button({ Text = "", Size = UDim2.fromOffset(28, 28), Position = UDim2.fromOffset(106 + (i - 1) * 32, y + 3), BackgroundColor3 = Color3.fromHex(hx), ZIndex = 6, Parent = panel }, function()
+				av[field] = i - 1
+				refresh()
+			end)
+			b.ZIndex = 6
+			local c = Instance.new("UICorner")
+			c.CornerRadius = UDim.new(1, 0)
+			c.Parent = b
+			local st = Instance.new("UIStroke")
+			st.Thickness = 3
+			st.Parent = b
+			rings[i] = st
+		end
+		table.insert(labels, function()
+			for i, st in rings do
+				st.Color = if av[field] == i - 1 then Color3.fromRGB(255, 220, 80) else Color3.fromRGB(30, 30, 50)
+				st.Thickness = if av[field] == i - 1 then 4 else 2
+			end
+		end)
+	end
+	stepRow(20, "髪型", HAIRS, G.HAIRS, "hair")
+	stepRow(76, "顔", FACES, G.FACES, "face")
+	colorRow(140, "髪の色", G.HAIRC, "hc")
+	colorRow(196, "瞳の色", G.EYEC, "eye")
+	colorRow(252, "肌の色", G.SKINS, "skin")
+	UI.text({ Text = "服は街の服屋、髪型・顔はあとから美容院・整形外科でも変えられるよ", TextSize = 13, TextColor3 = Color3.fromRGB(170, 180, 210), Size = UDim2.new(1, -20, 0, 20), Position = UDim2.fromOffset(10, 320), ZIndex = 6, Parent = panel })
+	redraw = function()
+		for _, f in labels do
+			f()
+		end
+	end
+	refresh()
+	local done = false
+	local rnd = UI.button({ Text = "おまかせ", TextSize = 18, Size = UDim2.fromOffset(160, 50), AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromOffset(680, 510), BackgroundColor3 = Color3.fromRGB(150, 90, 210), ZIndex = 6, Parent = stg }, function()
+		av.hair = HAIRS[math.random(1, #HAIRS)]
+		av.face = FACES[math.random(1, #FACES)]
+		av.hc = math.random(0, #G.HAIRC - 1)
+		av.eye = math.random(0, #G.EYEC - 1)
+		av.skin = math.random(0, #G.SKINS - 1)
+		refresh()
+	end)
+	rnd.ZIndex = 6
+	local ok = UI.button({ Text = "これで決定！", TextSize = 20, Size = UDim2.fromOffset(220, 50), AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromOffset(700, 510), BackgroundColor3 = UI.C.green, ZIndex = 6, Parent = stg }, function()
+		done = true
+	end)
+	ok.ZIndex = 6
+	while not done do
+		task.wait()
+	end
+	gui:Destroy()
+	return { skin = av.skin, hair = av.hair, hc = av.hc, face = av.face, eye = av.eye }
+end
+
+-- はじめの流れ：プロローグ（まだ見ていない人）→ 今のキャラで進めるか → キャラ作成。act はサーバーへの送り口
+function P.opening(prof, act)
+	if not prof.pro then
+		P.play(prof)
+		prof.pro = true
+		act("tut", "proSeen")
+	end
+	if not prof.made then
+		local cfg = nil
+		if not P.ask(prof) then
+			cfg = P.make(prof)
+		end
+		local res = act("tut", "make", cfg)
+		if res and res.ok and cfg then
+			for k, v in cfg do
+				prof.av[k] = v
+			end
+		end
+		prof.made = true
+	end
+end
+
 return P
