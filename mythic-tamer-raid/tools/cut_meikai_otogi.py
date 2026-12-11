@@ -250,4 +250,5 @@ def pix(path, grid=80, out=128, ncol=48, pink=False, sat=1.25):
 if 'pix' in _s.argv:
     pix('assets/raw/otogi/alice2.jpg', grid=128, ncol=96, pink=True, sat=1.1).save('assets/pixel/mon/og_alice.png')
     pix('assets/raw/meikai/cerberus2.jpg', grid=128, ncol=96, sat=1.05).save('assets/pixel/mon/mk_cerberus.png')
+    pix('assets/raw/meikai/hades2.jpg', grid=128, ncol=96, sat=1.05).save('assets/pixel/mon/mk_hades.png')
     print('pix ok')
