@@ -2006,12 +2006,24 @@ function Fx.ornament(back: GuiObject, front: GuiObject, zBack: number, zFront: n
 	local name = if soul then "Fx/orn_soul" else "Fx/orn_light"
 	local ratio = if soul then 22 / 16 else 1
 	local N = if soul then 4 else 5
+	-- うしろのぼんやりした光（外側の大きくうすい輪＋内側の小さくこい輪）
+	local gcol = if soul then Color3.fromRGB(90, 175, 255) else Color3.fromRGB(255, 228, 140)
+	local function glow(): Frame
+		local h = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5) })
+		for gi, q in { { 1, 0.8 }, { 0.55, 0.62 } } do
+			local d = UI.frame({ Name = "G" .. gi, BackgroundColor3 = gcol, BackgroundTransparency = q[2], AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(q[1], q[1]), Parent = h })
+			UI.corner(d, 999)
+		end
+		return h
+	end
 	local orb = {}
 	for i = 1, N do
+		local g = glow()
+		g.Parent = front
 		local o = Sprite.new(name)
 		o.AnchorPoint = Vector2.new(0.5, 0.5)
 		o.Parent = front
-		table.insert(orb, { o = o, a = (i - 1) / N * math.pi * 2, sp = (if soul then 1.5 else 2.1) * (0.9 + math.random() * 0.2), ph = math.random() * 6 })
+		table.insert(orb, { o = o, g = g, a = (i - 1) / N * math.pi * 2, sp = (if soul then 1.5 else 2.1) * (0.9 + math.random() * 0.2), ph = math.random() * 6 })
 	end
 	local RS = game:GetService("RunService")
 	task.spawn(function()
@@ -2033,12 +2045,24 @@ function Fx.ornament(back: GuiObject, front: GuiObject, zBack: number, zFront: n
 				o.Size = UDim2.fromOffset(bw, bw * ratio)
 				o.Position = UDim2.fromOffset(x, y)
 				local behind = depth < 0
-				if behind and o.Parent ~= back then
-					o.Parent = back
-				elseif not behind and o.Parent ~= front then
-					o.Parent = front
+				local par = if behind then back else front
+				local g = b.g
+				if o.Parent ~= par then
+					g.Parent = par
+					o.Parent = nil
+					o.Parent = par -- 光より後に入れて、光の上に絵が出るように
 				end
 				o.ZIndex = if behind then zBack else zFront
+				g.ZIndex = o.ZIndex
+				g.Visible = vis
+				-- 光は絵の2.6倍。ゆっくり明るくなったり暗くなったり
+				local gs = bw * 2.6 * (1 + 0.12 * math.sin(t * 4 + b.ph))
+				g.Size = UDim2.fromOffset(gs, gs)
+				g.Position = UDim2.fromOffset(x, y)
+				local dim = (if behind then 0.12 else 0) + 0.06 * math.sin(t * 5 + b.ph)
+				local ga: any = g
+				ga.G1.BackgroundTransparency = 0.8 + dim
+				ga.G2.BackgroundTransparency = 0.6 + dim
 				o.ImageTransparency = if behind then 0.45 else 0.05
 				if not soul then
 					o.Rotation = (t * 60 + b.ph * 30) % 90
@@ -2076,6 +2100,7 @@ function Fx.ornament(back: GuiObject, front: GuiObject, zBack: number, zFront: n
 		end
 		for _, b in orb do
 			b.o:Destroy()
+			b.g:Destroy()
 		end
 	end)
 end

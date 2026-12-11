@@ -256,8 +256,19 @@ if 'pix' in _s.argv:
 
 # 大きさとドットの細かさを神竜祭・ミッドナイトにそろえる（中身の長い辺：目玉 104、ほか 92。128 の枠に足もとをそろえて置く）
 # python3 -I tools/cut_meikai_otogi.py norm
-def content(path, pink=False, idx=None):
+def content(path, pink=False, idx=None, holes=0):
     px = key(path)
+    if holes:
+        # 胸の宝石などマゼンタに近い色が背景として抜けた小さな穴：まわりに囲まれた穴は、元の色を紫にして埋めもどす
+        al = px[..., 3] > 0
+        hole = ndimage.binary_fill_holes(al) & ~al
+        lab, n = ndimage.label(hole)
+        sz = ndimage.sum(np.ones(lab.shape), lab, range(1, n + 1))
+        small = np.isin(lab, [i + 1 for i in range(n) if sz[i] <= holes])
+        src = np.asarray(Image.open(path).convert('RGB')).astype(np.float32)
+        col = np.dstack([src[..., 0] * 0.72, src[..., 1] * 0.3 + 18, src[..., 2] * 0.88])
+        px[small, :3] = np.clip(col[small], 0, 255).astype(np.uint8)
+        px[small, 3] = 255
     if pink:
         a = px[..., :3].astype(int)
         pk = (a[..., 2] > a[..., 1] + 20) & (a[..., 0] > 170) & (px[..., 3] > 0)
@@ -292,7 +303,7 @@ if 'norm' in _s.argv:
     for path, out, cm, kw in (
         ('assets/raw/otogi/alice2.jpg', 'og_alice', 104, {'pink': True}),
         ('assets/raw/otogi/cinderella.jpg', 'og_cinderella', 104, {}),
-        ('assets/raw/meikai/hades2.jpg', 'mk_hades', 104, {}),
+        ('assets/raw/meikai/hades2.jpg', 'mk_hades', 104, {'holes': 6000}),
         ('assets/raw/meikai/cerberus2.jpg', 'mk_cerberus', 112, {}),
         ('assets/raw/otogi/cheshire2.jpg', 'og_cheshire', 92, {}),
         ('assets/raw/otogi/subs.jpg', 'og_rabbit', 92, {'idx': 0}),
@@ -311,7 +322,7 @@ if 'hd' in _s.argv:
     for path, out, cm, kw in (
         ('assets/raw/otogi/alice2.jpg', 'og_alice', 208, {'pink': True}),
         ('assets/raw/otogi/cinderella.jpg', 'og_cinderella', 208, {}),
-        ('assets/raw/meikai/hades2.jpg', 'mk_hades', 208, {}),
+        ('assets/raw/meikai/hades2.jpg', 'mk_hades', 208, {'holes': 6000}),
         ('assets/raw/meikai/cerberus2.jpg', 'mk_cerberus', 224, {}),
         ('assets/raw/otogi/cheshire2.jpg', 'og_cheshire', 184, {}),
         ('assets/raw/otogi/subs.jpg', 'og_rabbit', 184, {'idx': 0}),
