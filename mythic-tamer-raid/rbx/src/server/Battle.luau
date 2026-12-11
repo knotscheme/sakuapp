@@ -623,6 +623,12 @@ function Battle:waza(m, e)
 			-- 手で撃つ人：ゲージ満タンのまま待つ（奥義ボタンが光る）。押したら ougiPress
 			m.nw = 5
 			m.ouReady = true
+			-- 序章：はじめて満タンになったら止めて、奥義ボタンを教える
+			if self.sst and self.sst.pro and not self.proOuDone and not self.proHold then
+				self.proOuDone = true
+				self.proHold, self.proHoldT = "ougi", 0
+				self:fx("pguide", 0, 0, "ougi")
+			end
 		else
 			m.nw = 0
 			m.ougiT = 0.5
@@ -632,7 +638,7 @@ end
 
 -- 奥義を手で撃つか：レイドはいつも手で。ほかはオートプレイ中で「奥義も自動で使う」（ou）が OFF でなければ自動
 function Battle:ouManual(a): boolean
-	if self.raid then
+	if self.raid or (self.sst and self.sst.pro) then
 		return true
 	end
 	local A = a.prof.auto
@@ -647,6 +653,10 @@ function Battle:ougiPress(plr: Player)
 			m.nw = 0
 			m.ougiT = 0.05
 		end
+	end
+	if self.proHold == "ougi" then
+		self.proHold = nil
+		self:fx("pguide", 0, 0, "off")
 	end
 end
 
@@ -737,6 +747,10 @@ function Battle:spell(plr: Player)
 		return
 	end
 	a.gauge = 0
+	if self.proHold == "spell" then
+		self.proHold = nil
+		self:fx("pguide", 0, 0, "off")
+	end
 	local Sp = G.SPELL[a.cls] or G.SPELL.BeastTamer
 	local bk = G.BOOKS[a.book] or G.BOOKS.novice
 	self:fx("spell", a.x, a.y, Sp.n, bk.c, plr.UserId)
@@ -865,7 +879,7 @@ local CARD_PRI = { atk = 1, crit = 2, spd = 3, hp = 4, dr = 5, gauge = 6, heal =
 -- オートの立ち位置：みんなが同じ場所に重ならないように、人ごとに少しずらす（x＝敵からはなれる向き、y＝上下）
 local AUTO_OFF = { { 0, 0 }, { 50, -70 }, { 50, 70 }, { 110, 0 }, { 150, -90 }, { 150, 90 } }
 function Battle:autoStep(dt: number)
-	if self.raid then
+	if self.raid or (self.sst and self.sst.pro) then
 		return -- オートはストーリーとダンジョン（レイドはボタンも出さない）
 	end
 	for slot, a in self.order do
@@ -1939,6 +1953,11 @@ function Battle:storyScreen()
 	end
 	if self.sst.pro and sc.t then
 		self:fx("stage", 0, 0, sc.t, sc.tn)
+		if self.scrI == 1 then
+			self.proMoveT = 3.2 -- 動かし方の案内（止めない）
+		elseif self.scrI == 2 then
+			self.proSpellT = 4.5 -- 魔導書の案内（止めて教える）
+		end
 	end
 	-- 中ボス：雑魚の途中で出る
 	for j, eid in sc.el or {} do
@@ -1966,6 +1985,40 @@ function Battle:storyStep(dt: number): boolean
 			self:storyEnd(false)
 		end
 		return true
+	end
+	-- 序章の案内：ボタンを押すまで止める（25秒たったら自動で進める）
+	if self.proHold then
+		self.t -= dt
+		self.proHoldT += dt
+		if self.proHoldT > 25 then
+			local plr = self.order[1] and self.order[1].plr
+			if self.proHold == "ougi" and plr then
+				self:ougiPress(plr)
+			elseif plr then
+				self:spell(plr)
+			end
+			self.proHold = nil
+			self:fx("pguide", 0, 0, "off")
+		end
+		return true
+	end
+	if self.proMoveT then
+		self.proMoveT -= dt
+		if self.proMoveT <= 0 then
+			self.proMoveT = nil
+			self:fx("pguide", 0, 0, "move")
+		end
+	end
+	if self.proSpellT then
+		self.proSpellT -= dt
+		if self.proSpellT <= 0 then
+			self.proSpellT = nil
+			for _, a in self.order do
+				a.gauge = 100
+			end
+			self.proHold, self.proHoldT = "spell", 0
+			self:fx("pguide", 0, 0, "spell")
+		end
 	end
 	if self.warnT then
 		self.warnT -= dt

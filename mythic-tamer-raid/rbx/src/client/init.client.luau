@@ -25,6 +25,8 @@ local Daily = require(Shared.Config.Daily)
 local Sprite = require(script.Sprite)
 -- アップロードした絵（アトラス）を先に読む。ダンジョンの地面は入るときに読む
 Sprite.warm({ "Town", "Av", "Icon", "Fx", "Misc", "Mon", "Class" })
+-- 技・WARNING・奥義カットインの絵は置きっぱなしにして、出したときに荒く見えないようにする
+task.spawn(Sprite.keep, { "FxSheet", "Warn", "Fx", "Mon", "MonHD", "Aura" })
 local UI = require(script.UI)
 local Panels = require(script.Panels)
 local Fx = require(script.Fx)
@@ -5415,6 +5417,8 @@ local function applyFx(list)
 					Audio.sfx("boom")
 				end)
 			end
+		elseif kind == "pguide" then
+			Tutorial.proGuide(tostring(a))
 		elseif kind == "sgo" then
 			Audio.sfx("pon")
 			showBanner("CLEAR!", nil, UI.C.green)
@@ -6045,7 +6049,9 @@ R.State.OnClientEvent:Connect(function(st)
 		end
 		voteBtn.Visible = st.rd == nil and st.sg == nil
 		RV.storyOn = st.sg ~= nil
-		RV.autoOk = st.rd == nil -- オートのボタンはストーリーとダンジョン（レイドはなし）
+		RV.pro = string.sub(tostring(st.did or ""), -2) == ":P" -- 序章：オートと自分のパーティは出さない
+		RV.autoOk = st.rd == nil and not RV.pro -- オートのボタンはストーリーとダンジョン（レイドはなし）
+		partyRow.Visible = not RV.pro
 		storyHud(st)
 		if st.sg then
 			waveText.TextColor3 = if st.t > (st.sg.tm or 0) then UI.C.sub else Color3.new(1, 1, 1)

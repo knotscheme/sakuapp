@@ -94,6 +94,42 @@ function Sprite.warm(groups: { string })
 		game:GetService("ContentProvider"):PreloadAsync(list)
 	end)
 end
+-- 読んだ絵を画面のすみに小さく（ほぼ透明で）置きっぱなしにする。
+-- 使うときに初めて読むと、しばらく荒い（モザイクのような）絵が出るため。技・WARNING・カットインの絵に使う
+local keepGui = nil
+function Sprite.keep(groups: { string })
+	local plr = game:GetService("Players").LocalPlayer
+	if not keepGui then
+		keepGui = Instance.new("ScreenGui")
+		keepGui.Name = "SpriteKeep"
+		keepGui.ResetOnSpawn = false
+		keepGui.DisplayOrder = -100
+		keepGui.IgnoreGuiInset = true
+		keepGui.Parent = plr:WaitForChild("PlayerGui")
+	end
+	local list = {}
+	for _, g in groups do
+		for _, id in Atlas.ids[g] or {} do
+			local nm = "k" .. id
+			if not keepGui:FindFirstChild(nm) then
+				local l = Instance.new("ImageLabel")
+				l.Name = nm
+				l.BackgroundTransparency = 1
+				l.Size = UDim2.fromOffset(48, 48)
+				l.Position = UDim2.fromOffset(0, 0)
+				l.ImageTransparency = 0.995
+				l.Image = "rbxassetid://" .. id
+				l.Parent = keepGui
+				table.insert(list, l)
+			end
+		end
+	end
+	if #list > 0 then
+		pcall(function()
+			game:GetService("ContentProvider"):PreloadAsync(list)
+		end)
+	end
+end
 function Sprite.warmEditable(groups: { string })
 	local left = 0
 	for _, g in groups do

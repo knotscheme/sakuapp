@@ -557,4 +557,55 @@ function T.start()
 	end)
 end
 
+-- 序章（プロローグ）のバトルの案内。サーバーが止めて待っているあいだ、ボタンを指す
+local proCon: RBXScriptConnection? = nil
+local proCard: GuiObject? = nil
+local PRO_TXT = {
+	ougi = { "Ougi", "奥義ゲージが満タン！\n光っている奥義ボタンをタップしよう" },
+	spell = { "tut_spell", "魔導書がたまった！\n魔導書ボタンをタップで、仲間がパワーアップ" },
+}
+function T.proGuide(kind: string)
+	if proCon then
+		proCon:Disconnect()
+		proCon = nil
+	end
+	if proCard then
+		proCard:Destroy()
+		proCard = nil
+	end
+	hideTip()
+	if kind == "move" then
+		-- 止めない案内：数秒だけ上に出す
+		local box = UI.frame({ BackgroundColor3 = Color3.fromRGB(16, 22, 48), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 120), Size = UDim2.fromOffset(400, 70), ZIndex = 70, Parent = env.root })
+		proCard = box
+		UI.corner(box, 10)
+		UI.stroke(box, Color3.fromRGB(150, 230, 130), 2.5, 0)
+		local face = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(50, 50), Position = UDim2.fromOffset(10, 10), Parent = box })
+		luminaFace(face, 50)
+		UI.text({ Text = "仲間は近くの敵を自動でこうげき！\n画面をおすと、その場所へ移動できるよ", TextSize = 14, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -80, 1, -10), Position = UDim2.fromOffset(70, 5), ZIndex = 71, Parent = box })
+		task.delay(6, function()
+			if proCard == box then
+				box:Destroy()
+				proCard = nil
+			end
+		end)
+		return
+	end
+	local d = PRO_TXT[kind]
+	if not d then
+		return
+	end
+	if not tip then
+		buildTip()
+	end
+	proCon = RunService.Heartbeat:Connect(function()
+		local b = env.find(d[1])
+		if b then
+			showTip(b, d[2])
+		else
+			hideTip()
+		end
+	end)
+end
+
 return T
