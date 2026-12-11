@@ -5998,7 +5998,7 @@ function P.gachaArt(parent: GuiObject, GC: any, w: number, h: number): Frame
 		local bn = GC.banner[j]
 		local x = GC.pool[bn[1]]
 		local _, w = Sprite.content("Mon/" .. x.id)
-		local sz = math.min(270, math.max(60, (w or 64) * bn[4]))
+		local sz = math.min(bn[5] or 270, math.max(60, (w or 64) * bn[4]))
 		local isPick = table.find(GC.pick, bn[1]) ~= nil
 		if isPick and GC.glow then
 			-- 目玉の後ろに、ぼんやりした光の輪（3重）
