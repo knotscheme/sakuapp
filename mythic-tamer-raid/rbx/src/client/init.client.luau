@@ -909,6 +909,7 @@ end
 local function newActor(key: string, kind: string, opts)
 	local root = UI.frame({ Name = key, BackgroundTransparency = 1, Size = UDim2.fromOffset(0, 0), Position = UDim2.fromOffset(opts.x or 0, opts.y or 0), Parent = actorsLayer })
 	root:SetAttribute("Actor", true)
+	root:SetAttribute("T0", os.clock()) -- 作っている途中（1秒以内）は掃除しない
 	local shadow = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.7, AnchorPoint = Vector2.new(0.5, 0.5), Parent = root })
 	UI.corner(shadow, 100)
 	local img = Instance.new("ImageLabel")
@@ -5864,9 +5865,21 @@ local function syncActor(key: string, kind: string, x: number, y: number, opts)
 		actors[key] = nil
 		a = nil
 	end
+	if a and not a.root.Parent then
+		actors[key] = nil -- 作っている途中で消された（下の掃除）：作りなおす
+		a = nil
+	end
 	if not a then
 		opts.x, opts.y = x, y
-		a = newActor(key, kind, opts)
+		local ok, r = pcall(newActor, key, kind, opts)
+		if not ok then
+			local D = _G.MTRdbg
+			if D then
+				D.last = "newActor " .. key .. ": " .. tostring(r)
+			end
+			error(r)
+		end
+		a = r
 	end
 	a.tx, a.ty = x, y
 	a.seen = true
@@ -6116,24 +6129,18 @@ R.State.OnClientEvent:Connect(function(st)
 			actors[k] = nil
 		end
 	end
-	-- 表から外れたのに画面に残ったキャラの絵（ボスが歩いたあとに絵が帯のように残る不具合の対策）は消す
+end)
+-- 表から外れたのに画面に残ったキャラ（ボスが歩いたあとに絵が帯のように残る不具合の対策）は、毎フレーム消す
+-- （状態を受けとる処理がとちゅうで止まっても消えるように、別にまわす）
+RunService.Heartbeat:Connect(function()
 	for _, c in actorsLayer:GetChildren() do
 		if c:GetAttribute("Actor") then
 			local a = actors[c.Name]
 			if not a or a.root ~= c then
-				c:Destroy()
-			end
-		end
-	end
-	-- 敵のキャラの中に、本体の絵（a.img）以外の同じ絵が増えていたら消す（ボスの絵が帯のように残る不具合）
-	for _, a in actors do
-		if a.kind == "enemy" then
-			for _, c in a.root:GetChildren() do
-				if c:IsA("ImageLabel") and c ~= a.img then
+				if os.clock() - (c:GetAttribute("T0") or 0) > 1 then
 					local D = _G.MTRdbg
 					if D then
 						D.n += 1
-						D.last = c.Name .. " z" .. c.ZIndex .. " " .. math.floor(c.Size.X.Offset) .. "x" .. math.floor(c.Size.Y.Offset) .. " " .. c.Image
 					end
 					c:Destroy()
 				end
