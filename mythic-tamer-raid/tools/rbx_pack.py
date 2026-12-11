@@ -158,7 +158,7 @@ _pst = Image.open('assets/class/poster.png').convert('RGBA')
 module('LoadingPoster', [(f'p{i}', _pst.crop(((i % 2) * 960, (i // 2) * 540, (i % 2) * 960 + 960, (i // 2) * 540 + 540))) for i in range(4)])
 # モンスター
 # レイド：曜日ごとの超大型ボス（上半身・幅500）と、レイドの戦場の背景（tools/raid_cut.py）
-module('Raid', [(k, Image.open(f'assets/pixel/raid/{k}.png').convert('RGBA')) for k in ('sun', 'moon', 'lava', 'sea', 'tree', 'gold')])
+module('Raid', [(k, Image.open(f'assets/pixel/raid/{k}.png').convert('RGBA')) for k in ('sun', 'moon', 'lava', 'sea', 'tree', 'gold', 'pre_volk')])
 # プロローグ（tools/cut_prologue.py）：霧の城の背景・黒い霧の主（ふつう・呪い）・始原の魔導書（ふつう・ひび割れ）・記憶のかけら
 module('Prologue', [(k, Image.open(f'assets/pixel/prologue/{k}.png').convert('RGBA')) for k in ('castle', 'boss', 'boss2', 'book', 'book_crack', 'shard', 'mem1', 'mem2', 'mem3', 'mem4', 'mem5', 'mem6', 'mem7')])
 module('RaidBg', [('bg', Image.open('assets/pixel/raid/bg.png').convert('RGBA')), ('fg', Image.open('assets/pixel/raid/fg.png').convert('RGBA'))])

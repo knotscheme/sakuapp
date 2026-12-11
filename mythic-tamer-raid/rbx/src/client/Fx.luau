@@ -2111,7 +2111,7 @@ end
 local PRE = {
 	og_alice = { col = Color3.fromRGB(255, 214, 240), deep = Color3.fromRGB(70, 20, 60), orb = "Fx/orn_light" },
 	mk_hades = { col = Color3.fromRGB(110, 170, 255), deep = Color3.fromRGB(14, 4, 34), orb = "Fx/orn_soul" },
-	sr_volkaiser = { col = Color3.fromRGB(255, 120, 40), deep = Color3.fromRGB(60, 8, 0), orb = "Fx/pt_Fire" },
+	sr_volkaiser = { col = Color3.fromRGB(255, 120, 40), deep = Color3.fromRGB(60, 8, 0), orb = "Fx/pt_Fire", pre = "pre_volk" },
 }
 Fx.PRE = PRE
 function Fx.monUlt(mk: string, el: string, name: string): number
@@ -2159,28 +2159,42 @@ function Fx.monUlt(mk: string, el: string, name: string): number
 		stageParts(stage, el, 480, SY, 24, 260, 40, 47)
 		sh(8, 0.3)
 	end)
-	local id = if Sprite.rectOf("MonHD/" .. mk) then "MonHD/" .. mk else "Mon/" .. mk
-	local BH = 470
-	local topY = 20
-	local holder = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(480, topY + 40), Size = UDim2.fromOffset(BH, BH), ZIndex = 44, Parent = stage })
+	-- 描きおこしの登場の絵（Raid/pre_<名前>・上半身）があれば、レイドのボスと同じ大きさで。なければ全身の絵
+	local big = D.pre and Sprite.rectOf("Raid/" .. D.pre)
+	local id = if big then "Raid/" .. D.pre elseif Sprite.rectOf("MonHD/" .. mk) then "MonHD/" .. mk else "Mon/" .. mk
+	local BH, BW, topY = 470, 470, 20
+	if big then
+		local _, iw, ih = Sprite.content(id)
+		iw, ih = math.max(iw or 1, 1), math.max(ih or 1, 1)
+		BH, topY = 540, 30
+		BW = BH * iw / ih
+		if BW > 760 then
+			BW, BH = 760, 760 * ih / iw
+		end
+	end
+	local holder = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(480, topY + 40), Size = UDim2.fromOffset(BW, BH), ZIndex = 44, Parent = stage })
 	local hs = scaleOf(holder)
 	local function monImg(z: number): ImageLabel
 		local b = Sprite.new(id)
 		b.Size = UDim2.fromScale(1, 1)
 		b.ZIndex = z
 		b.ImageTransparency = 1
-		b.ResampleMode = Enum.ResamplerMode.Pixelated
+		if not big then
+			b.ResampleMode = Enum.ResamplerMode.Pixelated
+		end
 		b.Parent = holder
 		local g = Instance.new("UIGradient")
 		g.Rotation = 90
-		g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.75, 0), NumberSequenceKeypoint.new(1, 0.85) })
+		g.Transparency = if big
+			then NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.62, 0), NumberSequenceKeypoint.new(0.9, 1), NumberSequenceKeypoint.new(1, 1) })
+			else NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.75, 0), NumberSequenceKeypoint.new(1, 0.85) })
 		g.Parent = b
 		return b
 	end
 	local glow = monImg(44)
 	glow.ImageColor3 = D.col
 	local mon = monImg(45)
-	mon.ImageColor3 = Color3.new(1, 1, 1):Lerp(D.col, 0.2)
+	mon.ImageColor3 = Color3.new(1, 1, 1):Lerp(D.col, if big then 0.25 else 0.2)
 	run(A, holder, function(t)
 		local y = kf(t, { { 0, topY + 60 }, { 0.85, topY + 60 }, { 1.3, topY }, { 1.95, topY }, { 2.3, topY - 40 } })
 		holder.Position = UDim2.fromOffset(480 + math.sin(t * 3) * 6, y + math.sin(t * 4.5) * 5)
@@ -2194,7 +2208,7 @@ function Fx.monUlt(mk: string, el: string, name: string): number
 	end)
 	for i = 0, 18 do
 		task.delay(0.9 + i * 0.06, function()
-			stageParts(stage, el, 480 + (math.random() - 0.5) * BH * 0.8, topY + BH * (0.3 + math.random() * 0.5), 1, 20, 90, 46)
+			stageParts(stage, el, 480 + (math.random() - 0.5) * BW * 0.8, topY + BH * (0.3 + math.random() * 0.5), 1, 20, 90, 46)
 		end)
 	end
 
