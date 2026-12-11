@@ -112,18 +112,47 @@ def waza(cs, a, b, k):
     print('waza', k)
 
 
-single('assets/raw/meikai/hades.jpg', 'mk_hades', 128)
-single('assets/raw/meikai/cerberus.jpg', 'mk_cerberus', 128)
-three('assets/raw/meikai/subs.jpg', ['mk_reaper', 'mk_skull', 'mk_charon'], 112)
-single('assets/raw/otogi/alice.jpg', 'og_alice', 128)
-single('assets/raw/otogi/cinderella.jpg', 'og_cinderella', 128)
-three('assets/raw/otogi/subs.jpg', ['og_rabbit', 'og_cheshire', 'og_pumpkin'], 112)
-ult('assets/raw/meikai/fx_hades_ult.jpg', 'hades')
-ult('assets/raw/meikai/fx_cerb_ult.jpg', 'cerb')
-ult('assets/raw/otogi/fx_alice_ult.jpg', 'alice')
-ult('assets/raw/otogi/fx_cind_ult.jpg', 'cind')
-cs = cells('assets/raw/meikai/fx_waza_all.jpg')
-waza(cs, 0, 1, 'hades')   # 鎌の斬撃 → ドクロ
-waza(cs, 2, 3, 'cerb')    # 炎のキバ → 鎖
-waza(cs, 4, 5, 'alice')   # トランプ → ティーカップ
-waza(cs, 6, 7, 'cind')    # ガラスの靴 → 星の杖
+import sys as _s
+if 'tickets' not in _s.argv:
+  single('assets/raw/meikai/hades.jpg', 'mk_hades', 128)
+  single('assets/raw/meikai/cerberus.jpg', 'mk_cerberus', 128)
+  three('assets/raw/meikai/subs.jpg', ['mk_reaper', 'mk_skull', 'mk_charon'], 112)
+  single('assets/raw/otogi/alice.jpg', 'og_alice', 128)
+  single('assets/raw/otogi/cinderella.jpg', 'og_cinderella', 128)
+  three('assets/raw/otogi/subs.jpg', ['og_rabbit', 'og_cheshire', 'og_pumpkin'], 112)
+  ult('assets/raw/meikai/fx_hades_ult.jpg', 'hades')
+  ult('assets/raw/meikai/fx_cerb_ult.jpg', 'cerb')
+  ult('assets/raw/otogi/fx_alice_ult.jpg', 'alice')
+  ult('assets/raw/otogi/fx_cind_ult.jpg', 'cind')
+  cs = cells('assets/raw/meikai/fx_waza_all.jpg')
+  waza(cs, 0, 1, 'hades')   # 鎌の斬撃 → ドクロ
+  waza(cs, 2, 3, 'cerb')    # 炎のキバ → 鎖
+  waza(cs, 4, 5, 'alice')   # トランプ → ティーカップ
+  waza(cs, 6, 7, 'cind')    # ガラスの靴 → 星の杖
+
+
+# チケット（assets/raw/meikai/tickets.jpg：左＝冥界、右＝おとぎ）→ rbx/assets/icon/ticket_meikai・ticket_otogi（48×48。まわりの小さな光は入れない）
+def tickets():
+    px = key('assets/raw/meikai/tickets.jpg')
+    lab, n = ndimage.label(ndimage.binary_dilation(px[..., 3] > 0, iterations=3))
+    sz = ndimage.sum(np.ones(lab.shape), lab, range(1, n + 1))
+    big = sorted(range(1, n + 1), key=lambda i: -sz[i - 1])[:2]
+    sl = sorted([(ndimage.find_objects((lab == i).astype(int))[0], i) for i in big], key=lambda t: t[0][1].start)
+    for (s, i), o in zip(sl, ('ticket_meikai', 'ticket_otogi')):
+        p = px.copy()
+        p[lab != i] = 0
+        im = Image.fromarray(p[s], 'RGBA')
+        k = 42 / max(im.size)
+        im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+        a = np.asarray(im).copy()
+        a[..., 3] = np.where(a[..., 3] > 110, 255, 0)
+        can = Image.new('RGBA', (48, 48))
+        can.alpha_composite(Image.fromarray(a, 'RGBA'), ((48 - im.width) // 2, (48 - im.height) // 2))
+        can.save(f'rbx/assets/icon/{o}.png')
+        print(o)
+
+
+if __name__ == '__main__':
+    import sys
+    if 'tickets' in sys.argv:
+        tickets()

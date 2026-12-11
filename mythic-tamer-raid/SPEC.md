@@ -1423,4 +1423,4 @@ isolated on solid flat magenta background #FF00FF, no ground shadow, no text
 - 冥界祭（闇）：冥王ハデス（sec hades）・地獄の番犬ケルベロス（sec cerb）・死神リーパー・骸骨騎士スカルナイト・冥界の渡し守カロン
 - おとぎの国（光）：ワンダーアリス（sec alice）・硝子靴の姫シンデレラ（sec cind）・時計うさぎ・にやにや猫チェシャ・かぼちゃの馬車パンプキャリッジ
 - 絵：tools/cut_meikai_otogi.py（assets/raw/meikai・otogi）。技は2つの絵を4コマずつふくらませて8コマに
-- 背景・チケットは仮（夜空・青空、神竜祭チケットの色ちがい）。絵ができたら差しかえ
+- チケットは描きおこし（tools/cut_meikai_otogi.py tickets）。背景は仮（夜空・青空）。絵ができたら差しかえ
