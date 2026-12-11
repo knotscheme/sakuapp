@@ -113,7 +113,7 @@ def waza(cs, a, b, k):
 
 
 import sys as _s
-if 'tickets' not in _s.argv:
+if 'tickets' not in _s.argv and 'extra' not in _s.argv:
   single('assets/raw/meikai/hades.jpg', 'mk_hades', 128)
   single('assets/raw/meikai/cerberus.jpg', 'mk_cerberus', 128)
   three('assets/raw/meikai/subs.jpg', ['mk_reaper', 'mk_skull', 'mk_charon'], 112)
@@ -156,3 +156,62 @@ if __name__ == '__main__':
     import sys
     if 'tickets' in sys.argv:
         tickets()
+
+
+# 背景・空の演出・チェシャ描き直し（python3 -I tools/cut_meikai_otogi.py extra）
+def extra():
+    for src, dst in (('assets/raw/meikai/bg.png', 'gacha_meikai_bg'), ('assets/raw/otogi/bg.jpg', 'gacha_otogi_bg')):
+        im = Image.open(src).convert('RGB')
+        im.resize((1024, round(im.height * 1024 / im.width)), Image.LANCZOS).save(f'assets/class/{dst}.png')
+        print(dst)
+    # 空：上＝赤い月（光のふちごと）、中＝コウモリ3匹、下＝かぼちゃの馬車（左の1台）
+    px = key('assets/raw/meikai/sky.jpg')
+    a = np.asarray(Image.open('assets/raw/meikai/sky.jpg').convert('RGB')).astype(np.float32)
+    H = px.shape[0]
+    # 月：半透明のふちを残す
+    m = np.minimum(a[..., 0], a[..., 2]) - a[..., 1]
+    top = slice(0, int(H * 0.37))
+    al = np.clip((200 - m[top]) / 160, 0, 1)
+    M = np.array([255, 0, 255], np.float32)
+    fg = np.stack([np.clip((a[top][..., c] - (1 - al) * M[c]) / np.maximum(al, 0.05), 0, 255) for c in range(3)], -1)
+    moon = np.dstack([fg, al * 255]).astype(np.uint8)
+    moon[al < 0.04] = 0
+    im = Image.fromarray(moon, 'RGBA')
+    im = im.crop(im.getbbox())
+    s = max(im.size)
+    can = Image.new('RGBA', (s, s))
+    can.alpha_composite(im, ((s - im.width) // 2, (s - im.height) // 2))
+    can.resize((200, 200), Image.LANCZOS).save('rbx/assets/fx/gsky_bmoon.png')
+    print('bmoon')
+    def comps(rows, n, dil):
+        p = px.copy()
+        p[:rows.start] = 0
+        p[rows.stop:] = 0
+        lab, k = ndimage.label(ndimage.binary_dilation(p[..., 3] > 0, iterations=dil))
+        sz = ndimage.sum(np.ones(lab.shape), lab, range(1, k + 1))
+        big = sorted(range(1, k + 1), key=lambda i: -sz[i - 1])[:n]
+        out = []
+        for i in sorted(big, key=lambda i: ndimage.find_objects((lab == i).astype(int))[0][1].start):
+            q = p.copy()
+            q[lab != i] = 0
+            sl = ndimage.find_objects((lab == i).astype(int))[0]
+            out.append(Image.fromarray(q[sl], 'RGBA'))
+        return out
+    for j, im in enumerate(comps(slice(int(H * 0.37), int(H * 0.66)), 3, 4), 1):
+        s = max(im.size)
+        can = Image.new('RGBA', (s, s))
+        can.alpha_composite(im, ((s - im.width) // 2, (s - im.height) // 2))
+        can.resize((96, 96), Image.LANCZOS).save(f'rbx/assets/fx/gsky_bat{j}.png')
+        print('bat', j)
+    # 馬車：キラキラのしっぽは別にするので、車体だけ（右のキラキラは小さい点なので dil を小さく）
+    im = comps(slice(int(H * 0.66), H), 2, 2)[0]
+    im = im.resize((260, round(im.height * 260 / im.width)), Image.LANCZOS)
+    arr = np.asarray(im).copy()
+    arr[..., 3] = np.where(arr[..., 3] > 110, 255, 0)
+    Image.fromarray(arr, 'RGBA').save('rbx/assets/fx/gsky_pump1.png')
+    print('pump', im.size)
+    single('assets/raw/otogi/cheshire2.jpg', 'og_cheshire', 112)
+
+
+if 'extra' in _s.argv:
+    extra()

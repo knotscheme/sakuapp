@@ -646,6 +646,80 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 			W(0.09)
 		end
 	end
+	-- 冥界祭：空が赤くそまり、赤い月がのぼって、コウモリの群れが横切る
+	local function meikaiSky(big: boolean)
+		setSky("night", 0.3)
+		local tint = UI.frame({ BackgroundColor3 = Color3.fromRGB(120, 0, 20), BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 1, Parent = bg })
+		UI.tween(tint, 0.8, { BackgroundTransparency = 0.55 })
+		local mo = img("gsky_bmoon", 190, 190, 380, 120, 2)
+		mo.ImageTransparency = 1
+		S("u_dark")
+		UI.tween(mo, 0.9, { ImageTransparency = 0 })
+		W(0.8)
+		S("s_drone")
+		for i = 1, (if big then 9 else 6) do
+			task.delay(i * 0.12, function()
+				if stage.Parent then
+					local sz = 50 + (i * 23) % 50
+					flyer("gsky_bat", 3, sz, sz, 90 + (i * 47) % 260, 1.4 + (i % 3) * 0.3, if i % 3 == 0 then 12 else 3, 30)
+				end
+			end)
+		end
+		W(1.6)
+		if big then
+			S("u_blast")
+			UI.tween(mo, 0.4, { Size = UDim2.fromOffset(260, 260) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+			local fl = UI.frame({ BackgroundColor3 = Color3.fromRGB(200, 20, 40), BackgroundTransparency = 0.3, Size = UDim2.fromScale(1, 1), ZIndex = 15, Parent = bg })
+			UI.tween(fl, 0.5, { BackgroundTransparency = 1 })
+			task.delay(0.55, function()
+				fl:Destroy()
+			end)
+			W(0.7)
+		end
+		UI.tween(mo, 0.5, { ImageTransparency = 1 })
+		UI.tween(tint, 0.5, { BackgroundTransparency = 1 })
+		task.delay(0.55, function()
+			mo:Destroy()
+			tint:Destroy()
+		end)
+	end
+	-- おとぎの国：かぼちゃの馬車がキラキラを残して右から左へ空を走る
+	local function otogiSky(day: boolean)
+		if day then
+			setSky("day", 0.3)
+			W(0.4)
+		end
+		S("s_bells")
+		local y = 190
+		local ca = img("gsky_pump1", 260, 143, 900, y, 4)
+		local t0, DUR = os.clock(), 2.4
+		task.spawn(function()
+			local last = 0
+			while ca.Parent do
+				local p = math.min(1, (os.clock() - t0) / DUR)
+				local x = 900 - 1180 * p
+				local yy = y - math.sin(p * math.pi) * 60 + math.sin(p * math.pi * 6) * 6
+				ca.Position = UDim2.fromOffset(x, yy)
+				ca.Rotation = math.sin(p * math.pi * 6) * 3
+				if os.clock() - last > 0.04 then
+					last = os.clock()
+					local q = img("gfx_spark", math.random(12, 26), 0, x + math.random(100, 180), yy + math.random(-30, 40), 3)
+					q.Size = UDim2.fromOffset(q.Size.X.Offset, q.Size.X.Offset)
+					q.ImageColor3 = if math.random() < 0.5 then Color3.fromRGB(255, 220, 120) else Color3.fromRGB(255, 170, 220)
+					UI.tween(q, 0.9, { Position = q.Position + UDim2.fromOffset(math.random(0, 30), math.random(20, 50)), ImageTransparency = 1 })
+					task.delay(0.95, function()
+						q:Destroy()
+					end)
+				end
+				if p >= 1 then
+					break
+				end
+				task.wait()
+			end
+			ca:Destroy()
+		end)
+		W(DUR)
+	end
 	local roll = math.random()
 	if sec then
 		-- シークレット確定：夜空の月が欠けて日食 → 金色の光 → 流星群
@@ -847,6 +921,16 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 			end)
 			W(1.3)
 			shower()
+		elseif kind == "meikai" and has("gsky_bmoon") and has("gsky_bat1") and roll < 0.6 then
+			meikaiSky(true)
+			shower()
+		elseif kind == "otogi" and has("gsky_pump1") and roll < 0.6 then
+			otogiSky(true)
+			setSky("sunset", 0.6)
+			W(0.6)
+			setSky("night", 0.6)
+			W(0.5)
+			shower()
 		elseif roll < 0.3 then
 			-- 鳳凰：青空 → 鳥が逃げる → 鳳凰が炎をまとって横切る → 空が燃えて夜 → 流星群
 			setSky("day", 0.3)
@@ -887,7 +971,11 @@ local function skyIntro(bg: Frame, stage: Frame, r: number, sec: boolean, kind: 
 	elseif r == 4 then
 		setSky("night", 0.3)
 		W(0.5)
-		if kind == "xmas" and has("gsky_moon") and has("gsky_sleigh1") and roll < 0.4 then
+		if kind == "meikai" and has("gsky_bmoon") and has("gsky_bat1") and roll < 0.5 then
+			meikaiSky(false)
+		elseif kind == "otogi" and has("gsky_pump1") and roll < 0.5 then
+			otogiSky(false)
+		elseif kind == "xmas" and has("gsky_moon") and has("gsky_sleigh1") and roll < 0.4 then
 			-- クリスマス：満月の前をサンタのそりが横切る
 			local mo = img("gsky_moon", 170, 170, 470, 110, 2)
 			mo.ImageTransparency = 1

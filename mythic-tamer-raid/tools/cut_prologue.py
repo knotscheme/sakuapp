@@ -64,3 +64,7 @@ rgb = np.clip(s / np.maximum(al[..., None], 0.05), 0, 255)
 px = np.dstack([rgb, al * 255]).astype(np.uint8)
 px[px[..., 3] < 10] = 0
 save(px, 'shard', 128)
+
+# 回想 2・3・5・6（assets/raw/prologue/mem*.png → 768×432）
+for i in (2, 3, 5, 6):
+    Image.open(f'assets/raw/prologue/mem{i}.png').convert('RGB').resize((768, 432), Image.LANCZOS).save(f'{DST}/mem{i}.png')

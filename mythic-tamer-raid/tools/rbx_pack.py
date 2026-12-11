@@ -141,7 +141,7 @@ module('Class', [('art_' + os.path.basename(f)[6:-4], Image.open(f)) for f in so
 _cbg = Image.open('assets/class/class_bg.png').convert('RGBA')
 module('ClassBg', [('bg', _cbg.resize((1024, round(_cbg.height * 1024 / _cbg.width)), Image.LANCZOS))])
 # ガチャの背景（tools/xmas_items.py が作る。横1024）
-module('GachaBg', [('bg', Image.open('assets/class/gacha_xmas_bg.png').convert('RGBA')), ('shinryu', Image.open('assets/class/gacha_shinryu_bg.png').convert('RGBA')), ('shop', Image.open('assets/class/shop_bg.png').convert('RGBA')), ('girl', Image.open('assets/class/shop_girl.png').convert('RGBA')), ('hana', Image.open('assets/class/hana_big.png').convert('RGBA')), ('ev_rain', Image.open('assets/class/ev_rain.png').convert('RGBA')), ('night', Image.open('assets/class/gacha_night_bg.png').convert('RGBA')), ('day', Image.open('assets/class/gacha_day_bg.png').convert('RGBA')), ('sunset', Image.open('assets/class/gacha_sunset_bg.png').convert('RGBA')), ('eye_c', Image.open('assets/class/gacha_eye_c.png').convert('RGBA')), ('eye_o', Image.open('assets/class/gacha_eye_o.png').convert('RGBA'))])  # shop・girl：ショップの背景と店員（tools/shop_art_cut.py）
+module('GachaBg', [('bg', Image.open('assets/class/gacha_xmas_bg.png').convert('RGBA')), ('shinryu', Image.open('assets/class/gacha_shinryu_bg.png').convert('RGBA')), ('shop', Image.open('assets/class/shop_bg.png').convert('RGBA')), ('girl', Image.open('assets/class/shop_girl.png').convert('RGBA')), ('hana', Image.open('assets/class/hana_big.png').convert('RGBA')), ('ev_rain', Image.open('assets/class/ev_rain.png').convert('RGBA')), ('night', Image.open('assets/class/gacha_night_bg.png').convert('RGBA')), ('day', Image.open('assets/class/gacha_day_bg.png').convert('RGBA')), ('meikai', Image.open('assets/class/gacha_meikai_bg.png').convert('RGBA')), ('otogi', Image.open('assets/class/gacha_otogi_bg.png').convert('RGBA')), ('sunset', Image.open('assets/class/gacha_sunset_bg.png').convert('RGBA')), ('eye_c', Image.open('assets/class/gacha_eye_c.png').convert('RGBA')), ('eye_o', Image.open('assets/class/gacha_eye_o.png').convert('RGBA'))])  # shop・girl：ショップの背景と店員（tools/shop_art_cut.py）
 # ロード画面（ReplicatedFirst から rbxassetid で直接出す）：ロゴ・7クラスの立ち絵（高さ300）と背景
 _logo = Image.open('assets/class/logo.png').convert('RGBA')
 _arts = []
@@ -160,7 +160,7 @@ module('LoadingPoster', [(f'p{i}', _pst.crop(((i % 2) * 960, (i // 2) * 540, (i 
 # レイド：曜日ごとの超大型ボス（上半身・幅500）と、レイドの戦場の背景（tools/raid_cut.py）
 module('Raid', [(k, Image.open(f'assets/pixel/raid/{k}.png').convert('RGBA')) for k in ('sun', 'moon', 'lava', 'sea', 'tree', 'gold')])
 # プロローグ（tools/cut_prologue.py）：霧の城の背景・黒い霧の主（ふつう・呪い）・始原の魔導書（ふつう・ひび割れ）・記憶のかけら
-module('Prologue', [(k, Image.open(f'assets/pixel/prologue/{k}.png').convert('RGBA')) for k in ('castle', 'boss', 'boss2', 'book', 'book_crack', 'shard', 'mem1', 'mem4', 'mem7')])
+module('Prologue', [(k, Image.open(f'assets/pixel/prologue/{k}.png').convert('RGBA')) for k in ('castle', 'boss', 'boss2', 'book', 'book_crack', 'shard', 'mem1', 'mem2', 'mem3', 'mem4', 'mem5', 'mem6', 'mem7')])
 module('RaidBg', [('bg', Image.open('assets/pixel/raid/bg.png').convert('RGBA')), ('fg', Image.open('assets/pixel/raid/fg.png').convert('RGBA'))])
 module('Mon', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('assets/pixel/mon/*.png'))] + [(os.path.basename(f)[5:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/boss_*.png'))])
 # 大きく出すとき用のモンスター（キャンバス128。tools/make_monsters_hd.py）
