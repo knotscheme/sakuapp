@@ -6564,7 +6564,8 @@ RunService.RenderStepped:Connect(function(dt)
 	if joyIn and joyV.Magnitude > 0.2 and os.clock() - lastSend > 0.1 then
 		local me = actors["p" .. myId]
 		if me then
-			local tgt = Vector2.new(me.x, me.y) + joyV.Unit * 60
+			-- サーバーの最新の位置（tx,ty）から先を指す（画面の位置は少し遅れているので、そこからだと後ろを指して止まることがある）
+			local tgt = Vector2.new(me.tx, me.ty) + joyV.Unit * 90
 			R.Move:FireServer(tgt.X, tgt.Y)
 			lastSend = os.clock()
 		end

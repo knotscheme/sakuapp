@@ -1298,16 +1298,23 @@ RunService.Heartbeat:Connect(function(dt)
 		if t and mode[plr] == "town" then
 			local v = t - p
 			local m = v.Magnitude
-			local step = 80 * dt * (if m > 0.5 then dashMul(plr) else 1)
+			local step = 125 * dt * (if m > 0.5 then dashMul(plr) else 1) -- 街の歩く速さ（80 は遅く感じたので 125）
 			local q = if m <= step then t else p + v.Unit * step
 			if not walkable(q) then
 				-- まわりこむ：目的地の方向から少しずつ角度をずらして、通れる向きへ進む（左右は一度決めたら続ける）
 				q = p
 				local dir = v.Unit
+				-- まず壁ぞいにすべる（横だけ・縦だけ進む）。だめなら角度をずらす
+				local sx, sy = p + Vector2.new(dir.X * step, 0), p + Vector2.new(0, dir.Y * step)
+				if math.abs(dir.X) > 0.2 and walkable(sx) then
+					q = sx
+				elseif math.abs(dir.Y) > 0.2 and walkable(sy) then
+					q = sy
+				end
 				local side = slideSide[plr] or 1
-				for _, sd in { side, -side } do
+				for _, sd in (if q == p then { side, -side } else {}) do
 					local ok = false
-					for deg = 20, 100, 20 do
+					for deg = 20, 140, 20 do
 						local a = math.rad(deg) * sd
 						local c, sn = math.cos(a), math.sin(a)
 						local d2 = Vector2.new(dir.X * c - dir.Y * sn, dir.X * sn + dir.Y * c)
@@ -1334,7 +1341,7 @@ RunService.Heartbeat:Connect(function(dt)
 	Battle.step(dt)
 	Rooms.tick()
 	acc += dt
-	if acc < 0.2 then
+	if acc < 0.1 then -- 街の位置を送る間隔（0.2秒だとカクついて遅れて見えた）
 		return
 	end
 	acc = 0
