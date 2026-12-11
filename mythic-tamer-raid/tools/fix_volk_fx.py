@@ -62,7 +62,7 @@ if 'fx' in sys.argv:
         print('fade', k, s)
 
 # 奥義前の登場（上半身・幅 500。レイドのボスと同じ大きさ）。ぼかす辺＝絵が切れている辺
-for k, sides in (('volk', 'LRB'), ('hades', 'B'), ('alice', 'B')):
+for k, sides in (('volk', 'LRB'), ('hades', 'B'), ('alice', 'B'), ('cerb', 'LRB'), ('cind', 'B')):
     im = unmix(f'assets/raw/pre/{k}.jpg')
     im = fade(im, sides, 0.12)
     im = im.crop(im.getbbox())
