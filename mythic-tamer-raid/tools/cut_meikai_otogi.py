@@ -330,6 +330,7 @@ if 'hd' in _s.argv:
         ('assets/raw/meikai/subs.jpg', 'mk_reaper', 184, {'idx': 0}),
         ('assets/raw/meikai/subs.jpg', 'mk_skull', 184, {'idx': 1}),
         ('assets/raw/meikai/subs.jpg', 'mk_charon', 192, {'idx': 2}),
+        ('assets/raw/mon_sr_volkaiser.jpg', 'sr_volkaiser', 212, {}),
     ):
         make(content(path, **kw), canvas=256, cmax=cm, step=1, ncol=64).save(f'assets/pixel/monhd/{out}.png')
         print('hd', out)
