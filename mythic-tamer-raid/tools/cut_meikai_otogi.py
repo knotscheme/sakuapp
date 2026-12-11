@@ -302,7 +302,7 @@ def make(im, canvas=128, cmax=100, step=2, ncol=48):
 if 'norm' in _s.argv:
     for path, out, cm, kw in (
         ('assets/raw/otogi/alice2.jpg', 'og_alice', 104, {'pink': True}),
-        ('assets/raw/otogi/cinderella.jpg', 'og_cinderella', 104, {}),
+        ('assets/raw/otogi/cinderella.jpg', 'og_cinderella', 86, {}),
         ('assets/raw/meikai/hades2.jpg', 'mk_hades', 104, {'holes': 6000}),
         ('assets/raw/meikai/cerberus2.jpg', 'mk_cerberus', 112, {}),
         ('assets/raw/otogi/cheshire2.jpg', 'og_cheshire', 92, {}),

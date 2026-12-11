@@ -1382,22 +1382,8 @@ function Battle:stepOne(dt: number)
 				m.faceT = 1.6
 				local NA = SK and SK.na
 				if NA and NA.multi then
-					-- アリス：近くの敵 multi 体へ同時に
-					local live = {}
-					for _, t in self.en do
-						if t.hp > 0 and hyp(t.x - m.x, t.y - m.y) < 320 then
-							table.insert(live, t)
-						end
-					end
-					table.sort(live, function(a, b)
-						return hyp(a.x - m.x, a.y - m.y) < hyp(b.x - m.x, b.y - m.y)
-					end)
-					if #live == 0 then
-						live = { e }
-					end
-					for i = 1, math.min(NA.multi, #live) do
-						self:shoot(m, live[i], { fv = 0.3, m = (C.skm or 1) * NA.m })
-					end
+					-- アリス：当たった所ではじけて、まわりの敵 multi 体までまとめて（範囲攻撃）
+					self:shoot(m, e, { fv = 0.3, m = (C.skm or 1) * NA.m, aoe = NA.r or 170, aoeN = NA.multi })
 				elseif NA and NA.combo then
 					-- ハデス：同じ敵に combo 連打
 					local o = { fv = 0.3, m = (C.skm or 1) * NA.m }
@@ -1430,10 +1416,23 @@ function Battle:stepOne(dt: number)
 			if e.hp > 0 then
 				if s.o.aoe then
 					self:fx("aoe", e.x, e.y, s.o.aoe, s.src.ek)
-					for _, t in table.clone(self.en) do
+					local tg = {}
+					for _, t in self.en do
 						if t.hp > 0 and hyp(t.x - e.x, t.y - e.y) < s.o.aoe then
-							self:hit(s.src, t, s.src.atkV, s.o)
+							table.insert(tg, t)
 						end
+					end
+					if s.o.aoeN then
+						-- 当たる数に上限（近い順）
+						table.sort(tg, function(p, q)
+							return hyp(p.x - e.x, p.y - e.y) < hyp(q.x - e.x, q.y - e.y)
+						end)
+					end
+					for j, t in tg do
+						if s.o.aoeN and j > s.o.aoeN then
+							break
+						end
+						self:hit(s.src, t, s.src.atkV, s.o)
 					end
 				else
 					self:hit(s.src, e, s.src.atkV, s.o)
