@@ -208,7 +208,7 @@ end
 local h0 = 0
 local calm: number? = nil
 local STEPS = {
-	{ intro = "目が覚めた？ わたしは草原の精霊ルミナ。\n世界に広がる「黒い霧」を、いっしょにはらってほしいの！\nまずはストーリーで、草原へ出かけよう！" },
+	{ intro = "……ねえ、起きて。わたしは草原の精霊ルミナ。\n草原でたおれていたあなたを、このスライムがずっと守っていたの。\n……何も覚えていない？ 飛び散った「記憶のかけら」を、いっしょにさがそう！" },
 	{ tg = "tut_sq", say = "ここを押すとストーリーへ！（街の下の「ストーリーの門」からも行けるよ）", done = function()
 		return env.panel() == "story" or env.panel() == "room" or env.talking() or env.scene() == "battle"
 	end },
@@ -424,6 +424,16 @@ function T.start()
 		task.spawn(env.act, "funnel", 2) -- 読み込み完了
 	end
 	if not p or p.tut == 99 then
+		return
+	end
+	-- はじめての人：まずプロローグ（伝説のテイマーの最終決戦）を見せてから
+	if (p.tut or 0) == 0 and not p.pro then
+		T.active = true
+		require(script.Parent.Prologue).play(p)
+		p.pro = true
+		task.spawn(env.act, "tut", "pro")
+		T.active = false
+		T.start()
 		return
 	end
 	T.active = true

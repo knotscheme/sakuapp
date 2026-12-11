@@ -935,6 +935,10 @@ function H.tut(d, k, step)
 	if d.tut == 99 then
 		return { ok = true }
 	end
+	if k == "pro" then
+		d.pro = true -- プロローグを見た
+		return { ok = true }
+	end
 	if k == "egg" then
 		if not d.tutEgg then
 			d.tutEgg = true
