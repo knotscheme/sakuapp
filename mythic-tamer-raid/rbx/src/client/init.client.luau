@@ -85,6 +85,11 @@ local resumeTried = false
 local canSave = false
 local rooms = nil
 local scene = ""
+task.spawn(function()
+	require(script.DebugTrail).start(function()
+		return scene == "battle"
+	end)
+end)
 local sceneKey = ""
 local lastState = nil
 local function now(): number
