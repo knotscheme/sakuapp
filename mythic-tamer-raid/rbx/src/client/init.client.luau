@@ -5745,10 +5745,35 @@ do
 		local e = ds[1]
 		if kind == "sk" then
 			-- スキル（いつも効いている力）：説明を出して、ふつうの攻撃を3発
-			nextT = os.clock() + 1.2
+			nextT = os.clock() + (if SK.na then 1.8 else 1.2)
 			showBanner("スキル：" .. tostring(SK.sk and SK.sk[1] or ""), SK.sk and SK.sk[2] or nil, ELC[el or ""])
+			local NA = SK.na
 			for i = 1, 3 do
-				fire(m, ds[(i - 1) % #ds + 1], atk, el, 0, (i - 1) * 0.3)
+				local t = ds[(i - 1) % #ds + 1]
+				local dl = (i - 1) * 0.5
+				if NA and NA.combo then
+					-- ハデス：同じ相手に連打
+					for j = 1, NA.combo do
+						fire(m, t, atk * NA.m, el, 0, dl + (j - 1) * 0.16)
+					end
+				elseif NA and NA.multi then
+					-- アリス：当たった所ではじけて、まわりの multi 体まで
+					fire(m, t, atk * NA.m, el, 1, dl)
+					local r = NA.r or 170
+					local T = dl + math.max(0.12, math.sqrt((t.x - m.x) ^ 2 + (t.y - t.dh * 0.45 - (m.y - 26)) ^ 2) / 460)
+					task.delay(T, function()
+						applyFx({ { "aoe", t.x, t.y, r, el } })
+					end)
+					local n = 1
+					for _, o in ds do
+						if o ~= t and n < NA.multi and math.sqrt((o.x - t.x) ^ 2 + (o.y - t.y) ^ 2) < r then
+							n += 1
+							dmgAt(o, atk * NA.m, T + 0.03, el)
+						end
+					end
+				else
+					fire(m, t, atk, el, 0, (i - 1) * 0.3)
+				end
 			end
 		elseif kind == "wz" then
 			local W = SK.wz
@@ -5807,6 +5832,9 @@ do
 			-- レイドキャラの奥義は「ボス召喚→消える→大技」のあとに数字を出す
 			if SK.sec and string.sub(SK.sec, 1, 3) == "rd_" then
 				d0 += 3.3
+			elseif Fx.PRE[L.id] then
+				-- ガチャ限定キャラ：本人が現れる演出（2.3秒）＋大技が当たるまで
+				d0 += if L.id == "sr_volkaiser" then 2.3 else 2.55
 			end
 			nextT = os.clock() + d0 + 2.5
 			for i, t in ds do
