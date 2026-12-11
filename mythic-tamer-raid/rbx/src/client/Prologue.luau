@@ -91,7 +91,7 @@ function P.play(_prof, act)
 	skipBtn.ZIndex = 90
 	local ready = false
 	task.spawn(function()
-		Sprite.keep({ "FxSheet", "Warn", "Fx", "Mon", "MonHD", "Aura", "Prologue" })
+		Sprite.keep({ "FxSheet", "Warn" }); Sprite.warm({ "Mon", "Fx", "Aura", "Prologue" })
 		ready = true
 	end)
 	task.wait(0.6)

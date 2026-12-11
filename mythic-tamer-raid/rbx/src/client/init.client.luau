@@ -26,7 +26,7 @@ local Sprite = require(script.Sprite)
 -- アップロードした絵（アトラス）を先に読む。ダンジョンの地面は入るときに読む
 Sprite.warm({ "Town", "Av", "Icon", "Fx", "Misc", "Mon", "Class" })
 -- 技・WARNING・奥義カットインの絵は置きっぱなしにして、出したときに荒く見えないようにする
-task.spawn(Sprite.keep, { "FxSheet", "Warn", "Fx", "Mon", "MonHD", "Aura" })
+task.spawn(Sprite.keep, { "FxSheet", "Warn" })
 local UI = require(script.UI)
 local Panels = require(script.Panels)
 local Fx = require(script.Fx)
@@ -903,6 +903,7 @@ end
 
 local function newActor(key: string, kind: string, opts)
 	local root = UI.frame({ Name = key, BackgroundTransparency = 1, Size = UDim2.fromOffset(0, 0), Position = UDim2.fromOffset(opts.x or 0, opts.y or 0), Parent = actorsLayer })
+	root:SetAttribute("Actor", true)
 	local shadow = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.7, AnchorPoint = Vector2.new(0.5, 0.5), Parent = root })
 	UI.corner(shadow, 100)
 	local img = Instance.new("ImageLabel")
@@ -6103,6 +6104,15 @@ R.State.OnClientEvent:Connect(function(st)
 		if not a.seen then
 			a.root:Destroy()
 			actors[k] = nil
+		end
+	end
+	-- 表から外れたのに画面に残ったキャラの絵（ボスが歩いたあとに絵が帯のように残る不具合の対策）は消す
+	for _, c in actorsLayer:GetChildren() do
+		if c:GetAttribute("Actor") then
+			local a = actors[c.Name]
+			if not a or a.root ~= c then
+				c:Destroy()
+			end
 		end
 	end
 end)
