@@ -16,6 +16,7 @@ function D.start(isBattle: () -> boolean)
 	if not owner then
 		return
 	end
+	_G.MTRdbg = { n = 0, last = "" }
 	local pg = plr:WaitForChild("PlayerGui")
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "DebugTrail"
@@ -30,7 +31,8 @@ function D.start(isBattle: () -> boolean)
 	t.Font = Enum.Font.Code
 	t.TextXAlignment = Enum.TextXAlignment.Left
 	t.TextYAlignment = Enum.TextYAlignment.Top
-	t.Size = UDim2.fromOffset(520, 120)
+	t.Size = UDim2.fromOffset(420, 70)
+	t.TextWrapped = true
 	t.Position = UDim2.new(0, 8, 0, 140)
 	t.Parent = gui
 	task.spawn(function()
@@ -53,10 +55,10 @@ function D.start(isBattle: () -> boolean)
 					end
 				end
 			end
-			local lines = { "[debug] boss images: " .. n .. " / all images: " .. imgs }
+			local lines = { "[debug] boss images: " .. n .. " / all: " .. imgs .. " / removed: " .. _G.MTRdbg.n, _G.MTRdbg.last }
 			for p, c in where do
 				table.insert(lines, c .. "  " .. string.sub(p, -70))
-				if #lines > 6 then
+				if #lines > 4 then
 					break
 				end
 			end

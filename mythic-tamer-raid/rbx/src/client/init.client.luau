@@ -6125,6 +6125,21 @@ R.State.OnClientEvent:Connect(function(st)
 			end
 		end
 	end
+	-- 敵のキャラの中に、本体の絵（a.img）以外の同じ絵が増えていたら消す（ボスの絵が帯のように残る不具合）
+	for _, a in actors do
+		if a.kind == "enemy" then
+			for _, c in a.root:GetChildren() do
+				if c:IsA("ImageLabel") and c ~= a.img then
+					local D = _G.MTRdbg
+					if D then
+						D.n += 1
+						D.last = c.Name .. " z" .. c.ZIndex .. " " .. math.floor(c.Size.X.Offset) .. "x" .. math.floor(c.Size.Y.Offset) .. " " .. c.Image
+					end
+					c:Destroy()
+				end
+			end
+		end
+	end
 end)
 
 --------------------------------------------------------------------------------
