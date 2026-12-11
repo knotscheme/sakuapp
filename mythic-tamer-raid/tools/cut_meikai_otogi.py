@@ -113,7 +113,7 @@ def waza(cs, a, b, k):
 
 
 import sys as _s
-if 'tickets' not in _s.argv and 'extra' not in _s.argv:
+if not ({'tickets', 'extra', 'pix'} & set(_s.argv)):
   single('assets/raw/meikai/hades.jpg', 'mk_hades', 128)
   single('assets/raw/meikai/cerberus.jpg', 'mk_cerberus', 128)
   three('assets/raw/meikai/subs.jpg', ['mk_reaper', 'mk_skull', 'mk_charon'], 112)
@@ -215,3 +215,39 @@ def extra():
 
 if 'extra' in _s.argv:
     extra()
+
+
+# ドット感を強める（96マスに縮めて色数をへらし、ふちを濃く → 128 に拡大）。描き直したアリス・ケルベロス
+# python3 -I tools/cut_meikai_otogi.py pix
+from PIL import ImageEnhance
+def pix(path, grid=80, out=128, ncol=48, pink=False, sat=1.25):
+    px = key(path)
+    if pink:
+        a = px[..., :3].astype(int)
+        pk = (a[..., 2] > a[..., 1] + 20) & (a[..., 0] > 170) & (px[..., 3] > 0)
+        px[pk, :3] = [255, 214, 120]  # 時計の魔法陣（マゼンタがにじんだピンク）を金に
+    lab, n = ndimage.label(ndimage.binary_dilation(px[..., 3] > 0, iterations=3))
+    sz = ndimage.sum(np.ones(lab.shape), lab, range(1, n + 1))
+    px[~np.isin(lab, [i + 1 for i in range(n) if sz[i] > 3000])] = 0
+    im = Image.fromarray(px, 'RGBA'); im = im.crop(im.getbbox())
+    s = max(im.size); can = Image.new('RGBA', (s, s)); can.alpha_composite(im, ((s - im.width) // 2, s - im.height))
+    sm = can.resize((grid, grid), Image.LANCZOS)
+    a = np.asarray(sm).copy(); al = a[..., 3] > 128
+    al = ndimage.binary_opening(al, iterations=1) | (ndimage.binary_erosion(al) )
+    lab, n = ndimage.label(al)
+    sz = ndimage.sum(np.ones(lab.shape), lab, range(1, n + 1))
+    al = np.isin(lab, [i + 1 for i in range(n) if sz[i] >= 6])
+    rgb = Image.fromarray(a[..., :3])
+    rgb = ImageEnhance.Color(rgb).enhance(sat); rgb = ImageEnhance.Contrast(rgb).enhance(1.1)
+    rgb = rgb.quantize(ncol, method=Image.MEDIANCUT, dither=Image.NONE).convert('RGB')
+    a = np.dstack([np.asarray(rgb), np.where(al, 255, 0)]).astype(np.uint8)
+    edge = al & ~ndimage.binary_erosion(al)
+    a[edge, :3] = (a[edge, :3] * 0.4).astype(np.uint8)
+    a[~al] = 0
+    return Image.fromarray(a, 'RGBA').resize((out, out), Image.NEAREST)
+
+
+if 'pix' in _s.argv:
+    pix('assets/raw/otogi/alice2.jpg', grid=128, ncol=96, pink=True, sat=1.1).save('assets/pixel/mon/og_alice.png')
+    pix('assets/raw/meikai/cerberus2.jpg', grid=128, ncol=96, sat=1.05).save('assets/pixel/mon/mk_cerberus.png')
+    print('pix ok')
