@@ -2105,4 +2105,124 @@ function Fx.ornament(back: GuiObject, front: GuiObject, zBack: number, zFront: n
 	end)
 end
 
+
+-- ガチャ限定キャラの奥義前の演出（レイド限定キャラと同じ流れ）：
+-- 光の玉が下からのぼってはじけ、半透明に光るそのキャラの全身が大きく現れて咆哮 → 光になって消える。戻り値＝大技までの秒数
+local PRE = {
+	og_alice = { col = Color3.fromRGB(255, 214, 240), deep = Color3.fromRGB(70, 20, 60), orb = "Fx/orn_light" },
+	mk_hades = { col = Color3.fromRGB(110, 170, 255), deep = Color3.fromRGB(14, 4, 34), orb = "Fx/orn_soul" },
+	sr_volkaiser = { col = Color3.fromRGB(255, 120, 40), deep = Color3.fromRGB(60, 8, 0), orb = "Fx/pt_Fire" },
+}
+Fx.PRE = PRE
+function Fx.monUlt(mk: string, el: string, name: string): number
+	local D = PRE[mk]
+	if not D or not screen then
+		return 0
+	end
+	local A = 2.3
+	local TOT = A + 0.5
+	local root = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 40, ClipsDescendants = true, Parent = screen })
+	local dim = UI.frame({ BackgroundColor3 = D.deep, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 30, Parent = root })
+	local dg = Instance.new("UIGradient")
+	dg.Rotation = 90
+	dg.Color = ColorSequence.new(Color3.new(0, 0, 0), D.deep)
+	dg.Parent = dim
+	local stage = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.fromOffset(960, 540), ZIndex = 41, Parent = root })
+	local sc = scaleOf(stage)
+	sc.Scale = math.max(0.3, root.AbsoluteSize.Y / 540)
+	run(TOT, root, function(t)
+		dim.BackgroundTransparency = 1 - kf(t, { { 0, 0 }, { 0.3, 0.68 }, { A - 0.1, 0.68 }, { TOT, 0 } })
+	end)
+
+	-- ① 光の玉がのぼる
+	local SY = 260
+	local orb = img(D.orb, stage, 40, 40, 46)
+	orb.ResampleMode = Enum.ResamplerMode.Pixelated
+	stageSheet(stage, "secret_omen", 480, SY, 360, 0.9, 43, 0.25)
+	run(0.95, orb, function(t)
+		local y = kf(t, { { 0, 580 }, { 0.7, SY } })
+		local s = kf(t, { { 0, 40 }, { 0.6, 80 }, { 0.85, 130 } })
+		orb.Position = UDim2.fromOffset(480 + math.sin(t * 9) * 14 * (1 - t), y)
+		orb.Size = UDim2.fromOffset(s, s)
+		orb.ImageTransparency = kf(t, { { 0, 0 }, { 0.8, 0 }, { 0.95, 1 } })
+	end)
+	for i = 0, 8 do
+		task.delay(i * 0.08, function()
+			stageParts(stage, el, 480, kf(i * 0.08, { { 0, 580 }, { 0.7, SY } }), 2, 30, 30, 45)
+		end)
+	end
+	sh(3, 0.8)
+
+	-- ② はじけて、半透明のキャラが大きく現れる
+	task.delay(0.85, function()
+		stageSheet(stage, "secret_burst", 480, SY, 560, 0.7, 47)
+		stageParts(stage, el, 480, SY, 24, 260, 40, 47)
+		sh(8, 0.3)
+	end)
+	local id = if Sprite.rectOf("MonHD/" .. mk) then "MonHD/" .. mk else "Mon/" .. mk
+	local BH = 470
+	local topY = 20
+	local holder = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(480, topY + 40), Size = UDim2.fromOffset(BH, BH), ZIndex = 44, Parent = stage })
+	local hs = scaleOf(holder)
+	local function monImg(z: number): ImageLabel
+		local b = Sprite.new(id)
+		b.Size = UDim2.fromScale(1, 1)
+		b.ZIndex = z
+		b.ImageTransparency = 1
+		b.ResampleMode = Enum.ResamplerMode.Pixelated
+		b.Parent = holder
+		local g = Instance.new("UIGradient")
+		g.Rotation = 90
+		g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.75, 0), NumberSequenceKeypoint.new(1, 0.85) })
+		g.Parent = b
+		return b
+	end
+	local glow = monImg(44)
+	glow.ImageColor3 = D.col
+	local mon = monImg(45)
+	mon.ImageColor3 = Color3.new(1, 1, 1):Lerp(D.col, 0.2)
+	run(A, holder, function(t)
+		local y = kf(t, { { 0, topY + 60 }, { 0.85, topY + 60 }, { 1.3, topY }, { 1.95, topY }, { 2.3, topY - 40 } })
+		holder.Position = UDim2.fromOffset(480 + math.sin(t * 3) * 6, y + math.sin(t * 4.5) * 5)
+		hs.Scale = kf(t, { { 0, 0.92 }, { 0.85, 0.92 }, { 1.3, 1 }, { 1.45, 1.06 }, { 1.65, 1.02 }, { 1.95, 1.02 }, { 2.3, 1.2 } })
+		mon.ImageTransparency = kf(t, { { 0, 1 }, { 0.85, 1 }, { 1.25, 0.15 }, { 1.95, 0.15 }, { 2.25, 1 } })
+		local pulse = 0.5 + 0.15 * math.sin(t * 14)
+		glow.ImageTransparency = kf(t, { { 0, 1 }, { 0.85, 1 }, { 1.0, 0.1 }, { 1.3, pulse }, { 1.9, pulse }, { 2.05, 0 }, { 2.3, 1 } })
+		local gs = 1.06 + 0.02 * math.sin(t * 10)
+		glow.Size = UDim2.fromScale(gs, gs)
+		glow.Position = UDim2.fromScale((1 - gs) / 2, (1 - gs) / 2)
+	end)
+	for i = 0, 18 do
+		task.delay(0.9 + i * 0.06, function()
+			stageParts(stage, el, 480 + (math.random() - 0.5) * BH * 0.8, topY + BH * (0.3 + math.random() * 0.5), 1, 20, 90, 46)
+		end)
+	end
+
+	-- ③ 咆哮：ゆれ・名前
+	task.delay(1.35, function()
+		sh(14, 0.5)
+		if Fx.onSfx then
+			Fx.onSfx("boom")
+		end
+		stageSheet(stage, "ult_" .. string.lower(el), 480, topY + BH * 0.4, 420, 0.8, 43)
+		local nm = UI.text({ Text = name, TextSize = 34, Font = Enum.Font.FredokaOne, TextColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(480, 500), Size = UDim2.fromOffset(900, 44), ZIndex = 49, Parent = stage })
+		local st = Instance.new("UIStroke")
+		st.Color = D.deep
+		st.Thickness = 4
+		st.Parent = nm
+		local ns = scaleOf(nm)
+		run(1.0, nm, function(t)
+			ns.Scale = kf(t, { { 0, 2.2 }, { 0.12, 0.95 }, { 0.2, 1 }, { 1.0, 1.04 } })
+			nm.TextTransparency = kf(t, { { 0, 1 }, { 0.1, 0 }, { 0.8, 0 }, { 1.0, 1 } })
+			st.Transparency = nm.TextTransparency
+		end)
+	end)
+	-- ④ 光になって消える
+	task.delay(2.0, function()
+		stageSheet(stage, "secret_burst", 480, topY + BH * 0.45, 640, 0.6, 47)
+		sh(10, 0.3)
+	end)
+	return A
+end
+
 return Fx

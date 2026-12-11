@@ -5306,9 +5306,12 @@ local function applyFx(list)
 			Audio.sfx("ougi", 0.2)
 			local el = b or nil
 			local col = ELC[el or ""] or UI.C.gold
+			local pre = false
 			local function go()
-				flashScreen(col, 0.45, 0.5)
-				shake(8, 0.6)
+				if not pre then
+					flashScreen(col, 0.45, 0.5)
+					shake(8, 0.6)
+				end
 				-- 描きおこしの奥義：画面に見えている敵それぞれに属性の大技
 				local list = {}
 				for _, ac in actors do
@@ -5333,6 +5336,12 @@ local function applyFx(list)
 						Fx.raidUlt(string.sub(sec, 4), list, cam.X, cam.Y, function()
 							shake(4, 0.12)
 						end, view)
+						return
+					end
+					if mk and Fx.PRE[mk] and not pre then
+						-- ガチャ限定キャラ：本人が光の中に大きく現れてから大技
+						pre = true
+						task.delay(Fx.monUlt(mk, el or "Light", Monsters[mk] and Monsters[mk].n or ""), go)
 						return
 					end
 					if sec == "hana" then
@@ -5370,7 +5379,7 @@ local function applyFx(list)
 			else
 				Fx.skillName(x, y - 70, tostring(a), el, "奥義")
 				local sk = mk and Skills[mk] and Skills[mk].sec
-				if sk and string.sub(sk, 1, 3) == "rd_" then
+				if sk and (string.sub(sk, 1, 3) == "rd_" or Fx.PRE[mk]) then
 					-- レイド限定キャラ：ほかの人もカットインと同じ長さだけ待つ（ダメージの数字が大技のあとに出るように）
 					task.delay(2.4, go)
 				else

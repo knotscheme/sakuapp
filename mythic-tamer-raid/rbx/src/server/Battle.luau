@@ -7,6 +7,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Monsters = require(Shared.Config.Monsters)
 local Skills = require(Shared.Config.Skills)
+-- 奥義の前に本人が現れる演出があるキャラ（client/Fx の PRE と同じ）
+local PREU = { og_alice = true, mk_hades = true, sr_volkaiser = true }
 local Dungeons = require(Shared.Config.Dungeons)
 local G = require(Shared.Config.Game)
 local F = require(Shared.Formulas)
@@ -664,7 +666,7 @@ function Battle:ougiPress(plr: Player)
 			m.ougiT = 0.05
 			-- 序章：奥義を見せたいので、ほかの仲間はしばらく攻撃を止める（先に敵を倒してしまわないように）
 			if self.sst and self.sst.pro then
-				self.proOuT, self.proOuM = 3.2, m
+				self.proOuT, self.proOuM = if PREU[m.k] then 5.8 else 3.2, m
 			end
 		end
 	end
@@ -720,7 +722,8 @@ function Battle:ougi(m)
 			end
 			-- レイド限定キャラ：ボスが出て消えてから大技が当たる（演出に合わせて少し遅らせる）
 			-- （カットイン2.4秒＋ボス召喚2.3秒＋大技が当たるまで約1秒）
-			local d0 = if SK.sec and string.sub(SK.sec, 1, 3) == "rd_" then 5.9 else 0.2
+			-- アリス・ハデス・ヴォルカイザー：本人が現れる演出（2.3秒）のぶん遅らせる
+			local d0 = if SK.sec and string.sub(SK.sec, 1, 3) == "rd_" then 5.9 elseif PREU[m.k] then 4.9 else 0.2
 			table.insert(self.shots, { t = d0 + i * 0.045, src = m, e = e, o = { m = (O.m or 1) * (ow.uou or 1), big = true, fv = 2 } })
 			i += 1
 		end
