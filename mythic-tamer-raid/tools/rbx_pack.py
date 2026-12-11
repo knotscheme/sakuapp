@@ -160,7 +160,7 @@ module('LoadingPoster', [(f'p{i}', _pst.crop(((i % 2) * 960, (i // 2) * 540, (i 
 # レイド：曜日ごとの超大型ボス（上半身・幅500）と、レイドの戦場の背景（tools/raid_cut.py）
 module('Raid', [(k, Image.open(f'assets/pixel/raid/{k}.png').convert('RGBA')) for k in ('sun', 'moon', 'lava', 'sea', 'tree', 'gold')])
 # プロローグ（tools/cut_prologue.py）：霧の城の背景・黒い霧の主（ふつう・呪い）・始原の魔導書（ふつう・ひび割れ）・記憶のかけら
-module('Prologue', [(k, Image.open(f'assets/pixel/prologue/{k}.png').convert('RGBA')) for k in ('castle', 'boss', 'boss2', 'book', 'book_crack', 'shard')])
+module('Prologue', [(k, Image.open(f'assets/pixel/prologue/{k}.png').convert('RGBA')) for k in ('castle', 'boss', 'boss2', 'book', 'book_crack', 'shard', 'mem1', 'mem4', 'mem7')])
 module('RaidBg', [('bg', Image.open('assets/pixel/raid/bg.png').convert('RGBA')), ('fg', Image.open('assets/pixel/raid/fg.png').convert('RGBA'))])
 module('Mon', [(os.path.basename(f)[:-4], Image.open(f)) for f in sorted(glob.glob('assets/pixel/mon/*.png'))] + [(os.path.basename(f)[5:-4], Image.open(f)) for f in sorted(glob.glob('rbx/assets/boss_*.png'))])
 # 大きく出すとき用のモンスター（キャンバス128。tools/make_monsters_hd.py）

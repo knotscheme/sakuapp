@@ -82,6 +82,9 @@ function H.book(d, k)
 		if v.raid then
 			return { err = "レイドのメダル交換所で手に入ります" }
 		end
+		if v.mem then
+			return { err = "記憶のかけらを7つ集めるともどってきます" }
+		end
 		if not pay(d, v.price) then
 			return { err = "コインが足りません" }
 		end
@@ -930,6 +933,14 @@ function H.tut(d, k, step)
 		end
 		d.hints = d.hints or {}
 		d.hints[step] = true
+		return { ok = true }
+	end
+	if k == "mem" then
+		d.memNew = nil -- 記憶のかけらの回想を見た
+		return { ok = true }
+	end
+	if k == "proSeen" then
+		d.pro = true
 		return { ok = true }
 	end
 	if d.tut == 99 then

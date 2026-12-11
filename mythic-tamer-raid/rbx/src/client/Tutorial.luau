@@ -395,6 +395,38 @@ local function hintStep()
 	end
 end
 
+-- 記憶のかけら：章ボスでもどったら、街で回想を見せる（プロローグをまだ見ていない人には先にプロローグ）
+local memBusy = false
+function T.memWatch()
+	if memBusy or not env then
+		return
+	end
+	memBusy = true
+	task.spawn(function()
+		for _ = 1, 1200 do
+			if env.scene() == "town" and env.panel() == nil and not env.talking() and not env.confirmOpen() and not env.hatchBusy() then
+				break
+			end
+			task.wait(0.5)
+		end
+		task.wait(1)
+		local p = env.prof()
+		local i = p and p.memNew
+		if i and env.scene() == "town" then
+			local PR = require(script.Parent.Prologue)
+			if not p.pro then
+				PR.play(p)
+				p.pro = true
+				env.act("tut", "proSeen")
+			end
+			PR.memory(i)
+			p.memNew = nil
+			env.act("tut", "mem")
+		end
+		memBusy = false
+	end)
+end
+
 function T.init(e)
 	env = e
 	RunService.Heartbeat:Connect(hintStep)

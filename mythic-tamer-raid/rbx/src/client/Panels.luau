@@ -872,7 +872,7 @@ end
 -- 餌のショップ・バッグ
 local BAIT_ORDER = { "normal", "good", "super", "Fire", "Water", "Grass", "Light", "Dark" }
 local rsSel, rsMat = nil, nil -- レイドメダル交換所で選んでいる品とボス
-local BOOK_ORDER = { "novice", "beast", "wind", "star", "fire", "water", "grass", "light", "dark", "sage", "raid_sun", "raid_moon", "raid_lava", "raid_sea", "raid_tree", "raid_gold" }
+local BOOK_ORDER = { "novice", "beast", "wind", "star", "fire", "water", "grass", "light", "dark", "sage", "raid_sun", "raid_moon", "raid_lava", "raid_sea", "raid_tree", "raid_gold", "origin" }
 local baitSel = "normal"
 function P.bait()
 	open("bait", "餌のショップ", 740, 330, function(body)
@@ -985,6 +985,9 @@ function P.equip()
 		for i, k in BOOK_ORDER do
 			local v = G.BOOKS[k]
 			local own, eq = d.ownBook[k], d.weapon == k
+			if v.mem and not own then
+				continue -- 始原の魔導書は、記憶のかけらを7つ集めるまでかくす
+			end
 			UI.card(sf, { order = i, art = artSprite("Icon/book_" .. k, 40), artH = 44, name = v.n, nameCol = hex(v.c):Lerp(Color3.new(1, 1, 1), 0.45), foot = if own then nil elseif v.raid then "レイド交換" else { "coin", v.price }, badge = if eq then "装備中" elseif own then "所持" elseif v.raid then "限定" else nil, bcol = if eq then UI.C.eq elseif own then UI.C.ok else Color3.fromRGB(200, 40, 60), dim = v.raid ~= nil and not own, on = bookSel == k }, function()
 				bookSel = k
 				P.refresh()

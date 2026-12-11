@@ -1172,6 +1172,28 @@ Battle.onFinish = function(plr: Player, res)
 			if res.stars > res.best then
 				s.st[k] = res.stars
 			end
+			-- 記憶のかけら：章の最後のステージ（章ボス）をクリアすると、その章のかけらが1つもどる（もう一度クリアでも）
+			local CH = Story.CH[res.sch]
+			local MEM = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config.Memory).LIST[res.sch]
+			local mk = "c" .. tostring(res.sch)
+			if CH and MEM and res.sst == #CH.st then
+				d.mem = d.mem or {}
+				if not d.mem[mk] then
+					d.mem[mk] = true
+					local rw = MEM.rw
+					d.gems += rw.gem or 0
+					if rw.mon then
+						d.dex[rw.mon] = true
+						table.insert(d.mons, { uid = d.nextUid, id = rw.mon, lv = 1, rank = 1 })
+						d.nextUid += 1
+					end
+					if rw.book then
+						d.ownBook[rw.book] = true
+					end
+					d.memNew = res.sch -- 街にもどったら回想を見せる
+					res.mem = res.sch
+				end
+			end
 			local sd = Story.CH[res.sch] and Story.CH[res.sch].st[res.sst]
 			if sd and sd.after then
 				s.read[k .. "a"] = true -- ボスのあとの会話はリザルトの前に見せる

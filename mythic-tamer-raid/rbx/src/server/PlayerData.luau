@@ -24,7 +24,7 @@ local function default()
 		exp = 60,
 		cls = "BeastTamer",
 		-- 見た目（数字は 0 から。試作と同じ）
-		av = { skin = 1, hair = "h3", hc = 1, face = "f1", eye = 0, outfit = "apprentice", ot = 0, hat = "none", cape = "none" },
+		av = { skin = 1, hair = "h1", hc = 1, face = "f3", eye = 0, outfit = "apprentice", ot = 0, hat = "none", cape = "none" },
 		own = { apprentice = true, none = true },
 		ownCls = { BeastTamer = true }, -- 買ったクラス（クラスの館でだけ買う・切りかえる）
 		weapon = "novice",

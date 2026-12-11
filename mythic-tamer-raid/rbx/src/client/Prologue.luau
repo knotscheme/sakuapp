@@ -1,5 +1,5 @@
 -- プロローグ：はじめての人が最初に見る、約60秒の「伝説のテイマー」の最終決戦（見るだけ＋奥義ボタンを1回タップ）
--- 最強の仲間3体と始原の魔導書で黒い霧の主を追いつめる → 最後の呪いで魔導書がひび割れ、仲間は光になり、記憶が10のかけらになって散る
+-- 最強の仲間3体と始原の魔導書で黒い霧の主を追いつめる → 最後の呪いで魔導書がひび割れ、仲間は光になり、記憶が7つのかけらになって散る
 -- → 暗転して、チュートリアル（草原で目が覚める）へ。サーバーには tut/pro で「見た」と覚える
 -- 絵（あれば使う。なければ代わりの絵）：Prologue/castle（背景）、Prologue/boss・boss2（霧の主・呪い）、Prologue/book・book_crack（魔導書）、Prologue/shard（記憶のかけら）
 local Players = game:GetService("Players")
@@ -31,10 +31,12 @@ local function has(n: string): boolean
 	return Sprite.rectOf(n) ~= nil
 end
 
--- 見た目のキー（服屋と同じならび）：自分の顔・髪・服のまま、英雄のマントと魔導書
-local function heroKey(p): string
-	local av = (p and p.av) or {}
-	return table.concat({ av.skin or 0, av.hair or "h1", av.hc or 0, av.face or "f1", av.eye or 0, av.outfit or "apprentice", av.ot or 0, av.hat or "none", "hero", "sage" }, ",")
+-- 伝説のテイマーの見た目（赤いツンツン髪・キリッと顔・ナイトの軽鎧・英雄のマント・始原の魔導書）
+-- 記憶をなくしたあと＝はじめの見た目（茶色の髪・見習いテイマーの緑の服・こまり顔。PlayerData の default と同じ）
+local LEGEND = "1,h1,5,f2,0,knight,0,none,hero,origin"
+local RESET = "1,h1,1,f3,0,apprentice,0,none,none,novice"
+local function heroKey(_p): string
+	return LEGEND
 end
 
 function P.play(prof)
@@ -346,7 +348,7 @@ function P.play(prof)
 		end
 	end
 
-	-- 5) 最後の呪い：魔導書がひび割れ、仲間は光になり、記憶が10のかけらになって散る
+	-- 5) 最後の呪い：魔導書がひび割れ、仲間は光になり、記憶が7つのかけらになって散る
 	if not skipped then
 		local dark = UI.frame({ BackgroundColor3 = Color3.fromRGB(30, 0, 50), BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 9, Parent = scene })
 		UI.tween(dark, 1.0, { BackgroundTransparency = 0.35 })
@@ -390,17 +392,24 @@ function P.play(prof)
 		end
 		W(1.8)
 		cry:Destroy()
-		-- 記憶のかけらが10こ、飛び散る
+		-- 光につつまれて、伝説のテイマーの姿が消える（茶色の髪・旅人の服・こまり顔へ）
+		local fl = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.1, Size = UDim2.fromScale(1, 1), ZIndex = 60, Parent = root })
+		UI.tween(fl, 0.7, { BackgroundTransparency = 1 })
+		task.delay(0.75, function()
+			fl:Destroy()
+		end)
+		Sprite.applyAvatar(hero, RESET, true, "i0")
+		-- 記憶のかけらが7つ、飛び散る
 		S("s_shower", 1.6)
 		local shardKey = if has("Prologue/shard") then "Prologue/shard" else "Fx/gsky_star1"
-		for i = 1, 10 do
+		for i = 1, 7 do
 			local s = Sprite.new(shardKey)
 			s.AnchorPoint = Vector2.new(0.5, 0.5)
 			s.Size = UDim2.fromOffset(36, 36)
 			s.Position = UDim2.fromOffset(200, 360)
 			s.ZIndex = 12
 			s.Parent = scene
-			local a = (i / 10) * math.pi * 2 + math.random() * 0.4
+			local a = (i / 7) * math.pi * 2 + math.random() * 0.4
 			UI.tween(s, 1.4 + math.random() * 0.4, { Position = UDim2.fromOffset(200 + math.cos(a) * 900, 360 + math.sin(a) * 600), Rotation = math.random(-360, 360) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 		end
 		UI.tween(book, 1.0, { ImageTransparency = 1 })
@@ -423,6 +432,164 @@ function P.play(prof)
 		end
 	end
 	task.wait(0.85)
+	gui:Destroy()
+end
+
+
+-- 記憶のかけらの回想：かけらが光る → 回想の絵と文（タップで次へ）→ もどってきたもの
+function P.memory(i: number)
+	local Memory = require(ReplicatedStorage:WaitForChild("Shared").Config.Memory)
+	local G = require(ReplicatedStorage:WaitForChild("Shared").Config.Game)
+	local M = Memory.LIST[i]
+	if not M then
+		return
+	end
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "Memory"
+	gui.IgnoreGuiInset = true
+	gui.ScreenInsets = Enum.ScreenInsets.None
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 30
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local root = UI.frame({ BackgroundColor3 = Color3.fromRGB(6, 6, 16), BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Active = true, Parent = gui })
+	UI.tween(root, 0.5, { BackgroundTransparency = 0 })
+	local stg = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(960, 540), ZIndex = 2, Parent = root })
+	local sc = Instance.new("UIScale")
+	sc.Parent = stg
+	local function fit()
+		sc.Scale = math.min(root.AbsoluteSize.Y / 540, root.AbsoluteSize.X / 960)
+	end
+	fit()
+	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	Audio.duck(true)
+	-- タップで進む
+	local tapped = false
+	local tapBtn = Instance.new("TextButton")
+	tapBtn.BackgroundTransparency = 1
+	tapBtn.Text = ""
+	tapBtn.Size = UDim2.fromScale(1, 1)
+	tapBtn.ZIndex = 1
+	tapBtn.Parent = root
+	tapBtn.MouseButton1Click:Connect(function()
+		tapped = true
+	end)
+	local function waitTap(t: number)
+		tapped = false
+		local t0 = os.clock()
+		while not tapped and os.clock() - t0 < t do
+			task.wait()
+		end
+	end
+	task.wait(0.5)
+	-- 1) かけらが光る
+	Audio.sfx("s_shower", 0, 1.4)
+	local shard = Sprite.new(if has("Prologue/shard") then "Prologue/shard" else "Fx/gsky_star1")
+	shard.AnchorPoint = Vector2.new(0.5, 0.5)
+	shard.Size = UDim2.fromOffset(20, 20)
+	shard.Position = UDim2.fromOffset(480, 250)
+	shard.ZIndex = 5
+	shard.Parent = stg
+	UI.tween(shard, 0.6, { Size = UDim2.fromOffset(150, 150), Rotation = 360 }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+	local head = UI.text({ Text = "記憶のかけら " .. i .. " / " .. Memory.N, TextSize = 22, TextColor3 = Color3.fromRGB(170, 230, 255), Size = UDim2.new(1, 0, 0, 28), Position = UDim2.fromOffset(0, 360), ZIndex = 5, Parent = stg })
+	local ttl = UI.text({ Text = "「" .. M.t .. "」", TextSize = 34, TextColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, 392), ZIndex = 5, Parent = stg })
+	UI.pop(ttl)
+	waitTap(2.2)
+	local wf = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0, Size = UDim2.fromScale(1, 1), ZIndex = 40, Parent = root })
+	UI.tween(wf, 0.8, { BackgroundTransparency = 1 })
+	task.delay(0.85, function()
+		wf:Destroy()
+	end)
+	shard:Destroy()
+	head:Destroy()
+	ttl:Destroy()
+	-- 2) 回想の絵と文
+	Audio.sfx("s_night", 0, 1.2)
+	if M.img and has(M.img) then
+		local im = Sprite.new(M.img)
+		im.AnchorPoint = Vector2.new(0.5, 0)
+		im.Size = UDim2.fromOffset(704, 396)
+		im.Position = UDim2.fromOffset(480, 14)
+		im.ImageTransparency = 1
+		im.ZIndex = 3
+		im.Parent = stg
+		UI.tween(im, 0.8, { ImageTransparency = 0, Size = UDim2.fromOffset(720, 405) })
+	else
+		local im = Sprite.new(if has("Prologue/shard") then "Prologue/shard" else "Fx/gsky_star1")
+		im.AnchorPoint = Vector2.new(0.5, 0.5)
+		im.Size = UDim2.fromOffset(120, 120)
+		im.Position = UDim2.fromOffset(480, 200)
+		im.ImageTransparency = 0.3
+		im.ZIndex = 3
+		im.Parent = stg
+	end
+	local box = UI.frame({ BackgroundColor3 = Color3.fromRGB(10, 12, 30), BackgroundTransparency = 0.15, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(480, 532), Size = UDim2.fromOffset(820, 104), ZIndex = 6, Parent = stg })
+	local tx = UI.text({ Text = "", TextSize = 20, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, -40, 1, -30), Position = UDim2.fromOffset(20, 12), ZIndex = 7, Parent = box })
+	UI.text({ Text = "タップで次へ", TextSize = 11, TextColor3 = Color3.fromRGB(150, 160, 190), AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(120, 14), Position = UDim2.new(1, -10, 1, -6), TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 7, Parent = box })
+	for _, line in M.lines do
+		-- 1文字ずつ（タップで全部出す）
+		tapped = false
+		local n = utf8.len(line) or #line
+		for c = 1, n do
+			if tapped then
+				break
+			end
+			tx.Text = string.sub(line, 1, (utf8.offset(line, c + 1) or (#line + 1)) - 1)
+			task.wait(0.04)
+		end
+		tx.Text = line
+		waitTap(6)
+	end
+	-- 3) もどってきたもの
+	for _, c in stg:GetChildren() do
+		if c:IsA("GuiObject") then
+			UI.tween(c, 0.4, { BackgroundTransparency = 1 })
+			c.Visible = false
+		end
+	end
+	local rw = M.rw
+	local art, label
+	if rw.mon then
+		art = Sprite.new("Mon/" .. rw.mon)
+		label = ((Monsters[rw.mon] and Monsters[rw.mon].n) or rw.mon) .. " がもどってきた！"
+	elseif rw.book then
+		art = Sprite.new("Icon/book_" .. rw.book)
+		label = ((G.BOOKS[rw.book] and G.BOOKS[rw.book].n) or rw.book) .. " がもどってきた！"
+	else
+		art = Sprite.new("Icon/gem")
+		label = "ダイヤ " .. (rw.gem or 0) .. " をもらった"
+	end
+	local p = Fx.sheetUI("hatch_rainbow", stg, 480, 230, 420, 3)
+	p.play(0, (p.n or 8) - 1, 1.2, true)
+	art.AnchorPoint = Vector2.new(0.5, 0.5)
+	art.Size = UDim2.fromOffset(30, 30)
+	art.Position = UDim2.fromOffset(480, 230)
+	art.ZIndex = 5
+	art.Parent = stg
+	UI.tween(art, 0.4, { Size = UDim2.fromOffset(240, 240) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+	Audio.sfx(if rw.mon or rw.book then "u_get" else "g_res2", 0, 1.4)
+	local lb = UI.text({ Text = label, TextSize = 30, TextColor3 = Color3.fromRGB(255, 225, 120), Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, 380), ZIndex = 6, Parent = stg })
+	UI.pop(lb)
+	if rw.book and rw.gem then
+		UI.text({ Text = "＋ ダイヤ " .. rw.gem, TextSize = 18, TextColor3 = Color3.fromRGB(170, 230, 255), Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromOffset(0, 422), ZIndex = 6, Parent = stg })
+	end
+	if rw.book then
+		UI.text({ Text = "魔導書ショップで装備できるよ", TextSize = 14, TextColor3 = Color3.fromRGB(200, 200, 220), Size = UDim2.new(1, 0, 0, 20), Position = UDim2.fromOffset(0, 450), ZIndex = 6, Parent = stg })
+	end
+	task.wait(0.6)
+	local done = false
+	local ok = UI.button({ Text = "OK", TextSize = 18, Size = UDim2.fromOffset(160, 44), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(480, 530), BackgroundColor3 = UI.C.green, ZIndex = 8, Parent = stg }, function()
+		done = true
+	end)
+	ok.ZIndex = 8
+	local t0 = os.clock()
+	while not done and os.clock() - t0 < 30 do
+		task.wait()
+	end
+	Audio.duck(false)
+	UI.tween(root, 0.5, { BackgroundTransparency = 1 })
+	stg.Visible = false
+	task.wait(0.55)
 	gui:Destroy()
 end
 

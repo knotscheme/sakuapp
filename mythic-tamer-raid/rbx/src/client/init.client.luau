@@ -3142,6 +3142,9 @@ R.Profile.OnClientEvent:Connect(function(d, serverTime, cs)
 			end
 		end)
 	end
+	if d.memNew and d.tut == 99 then
+		Tutorial.memWatch() -- 記憶のかけらの回想（Tutorial.luau）
+	end
 	-- 入ったときに1回：VIP の効果のお知らせと、まだ買っていないおすすめパック（お知らせの窓のあと）
 	if not RV.offerShown and d.tut == 99 then
 		RV.offerShown = true
