@@ -152,4 +152,5 @@ return {
 	og_rabbit = { n = "時計うさぎ", el = "Light", r = "Mythic", sp = "rabbit", atk = 94, no = 139, xm = 1 },
 	og_cheshire = { n = "にやにや猫チェシャ", el = "Light", r = "Mythic", sp = "cat", atk = 95, no = 140, xm = 1 },
 	og_pumpkin = { n = "かぼちゃの馬車パンプキャリッジ", el = "Light", r = "Legendary", sp = "golem", atk = 76, no = 141, xm = 1 },
+	pr_mist = { n = "黒い霧の主", el = "Dark", boss = 1 },
 }

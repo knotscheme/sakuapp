@@ -654,7 +654,7 @@ local function buildGround(sc: string, did: string?)
 			end
 		end
 		local ch, si = string.match(sk or "", "^(%d+)%-(%d+)$")
-		local sd = Story.CH[tonumber(ch) or 1] and Story.CH[tonumber(ch) or 1].st[tonumber(si) or 1]
+		local sd = if sk == "P" then Story.PRO elseif Story.CH[tonumber(ch) or 1] then Story.CH[tonumber(ch) or 1].st[tonumber(si) or 1] else nil
 		local len = if sd then Story.len(sd) else Story.SW * 3
 		-- ストーリー専用の横スクロールの地面（tools/make_story_map.py。横12枚でくり返し、台は無し）
 		local cols = math.ceil((len + 700) / 256)
@@ -4903,6 +4903,17 @@ end)
 -- 次のバトルが始まったら、前のリザルト（ファンファーレの途中など）は出さない
 RV.battleGen = 0
 R.Result.OnClientEvent:Connect(function(res)
+	if res.pro then
+		-- 序章のおわり：リザルトの代わりに霧の主の呪い → 街へ
+		local PR = require(script.Prologue)
+		PR.sceneFn = function()
+			return scene
+		end
+		task.spawn(PR.curse, function()
+			R.ReturnTown:FireServer(nil)
+		end)
+		return
+	end
 	Audio.sfx("fanfare")
 	myVote = false
 	local gen = RV.battleGen

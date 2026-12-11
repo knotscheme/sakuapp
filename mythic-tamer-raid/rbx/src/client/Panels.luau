@@ -6100,7 +6100,7 @@ function P.gacha(gk: string?)
 		pkt.TextStrokeColor3 = Color3.new(0, 0, 0)
 		-- 天井：ガチャポイント（100で目玉と交換）
 		local gp = (d.gpt and d.gpt[GC.key]) or 0
-		local pbox = UI.frame({ BackgroundColor3 = Color3.fromRGB(20, 16, 40), BackgroundTransparency = 0.25, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(150, 52), Position = UDim2.new(1, -8, 0, 8), ZIndex = 14, Parent = ban })
+		local pbox = UI.frame({ BackgroundColor3 = Color3.fromRGB(20, 16, 40), BackgroundTransparency = 0.25, Size = UDim2.fromOffset(150, 52), Position = UDim2.fromOffset(12, 78), ZIndex = 14, Parent = ban }) -- 左上（タイトルの下）。右上は目玉の「NEW!」と重なる
 		UI.corner(pbox, 8)
 		UI.stroke(pbox, UI.C.gold, 1.5, 0.2)
 		UI.text({ Text = "ガチャポイント " .. math.min(gp, 999) .. "/" .. Shop.PITY, TextSize = 12, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 3), ZIndex = 15, Parent = pbox })

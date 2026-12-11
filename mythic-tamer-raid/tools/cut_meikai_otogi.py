@@ -113,7 +113,7 @@ def waza(cs, a, b, k):
 
 
 import sys as _s
-if not ({'tickets', 'extra', 'pix'} & set(_s.argv)):
+if not ({'tickets', 'extra', 'pix', 'norm'} & set(_s.argv)):
   single('assets/raw/meikai/hades.jpg', 'mk_hades', 128)
   single('assets/raw/meikai/cerberus.jpg', 'mk_cerberus', 128)
   three('assets/raw/meikai/subs.jpg', ['mk_reaper', 'mk_skull', 'mk_charon'], 112)
@@ -252,3 +252,54 @@ if 'pix' in _s.argv:
     pix('assets/raw/meikai/cerberus2.jpg', grid=128, ncol=96, sat=1.05).save('assets/pixel/mon/mk_cerberus.png')
     pix('assets/raw/meikai/hades2.jpg', grid=128, ncol=96, sat=1.05).save('assets/pixel/mon/mk_hades.png')
     print('pix ok')
+
+
+# 大きさとドットの細かさを神竜祭・ミッドナイトにそろえる（中身の長い辺：目玉 104、ほか 92。128 の枠に足もとをそろえて置く）
+# python3 -I tools/cut_meikai_otogi.py norm
+def content(path, pink=False, idx=None):
+    px = key(path)
+    if pink:
+        a = px[..., :3].astype(int)
+        pk = (a[..., 2] > a[..., 1] + 20) & (a[..., 0] > 170) & (px[..., 3] > 0)
+        px[pk, :3] = [255, 214, 120]
+    lab, n = ndimage.label(ndimage.binary_dilation(px[..., 3] > 0, iterations=4))
+    sz = ndimage.sum(np.ones(lab.shape), lab, range(1, n + 1))
+    if idx is not None:  # 3体の絵から i 番目（左から）
+        big = sorted(range(1, n + 1), key=lambda i: -sz[i - 1])[:3]
+        big = sorted(big, key=lambda i: ndimage.find_objects((lab == i).astype(int))[0][1].start)
+        px[lab != big[idx]] = 0
+    else:
+        px[~np.isin(lab, [i + 1 for i in range(n) if sz[i] > 3000])] = 0
+    im = Image.fromarray(px, 'RGBA')
+    return im.crop(im.getbbox())
+def make(im, canvas=128, cmax=100, step=2, ncol=48):
+    # 中身の長い辺を cmax に。step 倍のドット（cmax/step のマスで描いて拡大）
+    w, h = im.size; k = (cmax / step) / max(w, h)
+    sm = im.resize((max(1, round(w * k)), max(1, round(h * k))), Image.LANCZOS)
+    a = np.asarray(sm).copy(); al = a[..., 3] > 110
+    lab, n = ndimage.label(al); sz = ndimage.sum(np.ones(lab.shape), lab, range(1, n + 1))
+    al = np.isin(lab, [i + 1 for i in range(n) if sz[i] >= 3])
+    rgb = Image.fromarray(a[..., :3]).quantize(ncol, method=Image.MEDIANCUT, dither=Image.NONE).convert('RGB')
+    a = np.dstack([np.asarray(rgb), np.where(al, 255, 0)]).astype(np.uint8); a[~al] = 0
+    edge = al & ~ndimage.binary_erosion(al)
+    a[edge, :3] = (a[edge, :3] * 0.45).astype(np.uint8)
+    sp = Image.fromarray(a, 'RGBA'); sp = sp.resize((sp.width * step, sp.height * step), Image.NEAREST)
+    can = Image.new('RGBA', (canvas, canvas)); can.alpha_composite(sp, ((canvas - sp.width) // 2, canvas - sp.height))
+    return can
+
+
+if 'norm' in _s.argv:
+    for path, out, cm, kw in (
+        ('assets/raw/otogi/alice2.jpg', 'og_alice', 104, {'pink': True}),
+        ('assets/raw/otogi/cinderella.jpg', 'og_cinderella', 104, {}),
+        ('assets/raw/meikai/hades2.jpg', 'mk_hades', 104, {}),
+        ('assets/raw/meikai/cerberus2.jpg', 'mk_cerberus', 112, {}),
+        ('assets/raw/otogi/cheshire2.jpg', 'og_cheshire', 92, {}),
+        ('assets/raw/otogi/subs.jpg', 'og_rabbit', 92, {'idx': 0}),
+        ('assets/raw/otogi/subs.jpg', 'og_pumpkin', 96, {'idx': 2}),
+        ('assets/raw/meikai/subs.jpg', 'mk_reaper', 92, {'idx': 0}),
+        ('assets/raw/meikai/subs.jpg', 'mk_skull', 92, {'idx': 1}),
+        ('assets/raw/meikai/subs.jpg', 'mk_charon', 96, {'idx': 2}),
+    ):
+        make(content(path, **kw), cmax=cm, step=1).save(f'assets/pixel/mon/{out}.png')
+        print('norm', out)

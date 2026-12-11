@@ -42,6 +42,28 @@ function S.deal(rng): { string }
 	return out
 end
 
+-- 序章（プロローグ）：伝説のテイマーだったころの戦い。ストーリーと同じバトルで、3つのステージを続けて戦う
+-- 序章-1・序章-2 は敵をたくさん出して技・奥義を試せる。序章-3 で霧の主が出て、HPを3割まで削ると呪いで終わる（倒せない）
+-- t・tn：画面のはじめに出すステージ名。報酬はなし
+S.PRO = {
+	n = "序章 伝説のテイマー",
+	pro = true,
+	d = 5,
+	L = 1,
+	time = 999,
+	scr = {
+		{ n = 24, t = "序章-1", tn = "霧の城門　― 技を試してみよう ―" },
+		{ n = 28, both = true, el = { "golem_Dark" }, t = "序章-2", tn = "呪われた回廊　― 奥義を撃ってみよう ―" },
+		{ n = 10, boss = true, t = "序章-3", tn = "玉座の間" },
+	},
+	boss = "pr_mist",
+	bossN = "黒い霧の主",
+	bossHp = 1.6,
+}
+S.PRO_PARTY = { "sr_volkaiser", "rd_gold", "rd_tree" } -- 伝説のころの仲間（3体いっしょに戦う）
+S.PRO_AV = "1,h1,5,f2,0,knight,0,none,hero,origin" -- 伝説のころの姿（Prologue.LEGEND と同じ）
+S.PRO_HP = 0.3 -- 霧の主のHPがここまで減ったら呪い
+
 S.CH = {
 	{
 		n = "第1章 緑風の目覚め",

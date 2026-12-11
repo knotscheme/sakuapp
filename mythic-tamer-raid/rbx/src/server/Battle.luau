@@ -137,7 +137,7 @@ function Battle.new(members, cfg)
 	}, Battle)
 	local sst = nil
 	if self.story then
-		sst = Story.CH[self.story.ch].st[self.story.st]
+		sst = if self.story.pro then Story.PRO else Story.CH[self.story.ch].st[self.story.st]
 		self.sst = sst
 		self.xm = false
 	end
@@ -145,7 +145,7 @@ function Battle.new(members, cfg)
 		table.insert(self.chests, { x = c[1], y = c[2], open = false })
 	end
 	-- ストーリー：画面ごとにランダムで宝箱（1画面に1個、ときどき2個）。中身はダンジョンと同じ。位置は snapshot の chp で送る
-	if sst then
+	if sst and not sst.pro then
 		for i = 1, #sst.scr do
 			local x0 = Story.X0 + (i - 1) * Story.SW
 			for _ = 1, if rng:NextNumber() < 0.4 then 2 else 1 do
@@ -172,7 +172,17 @@ function Battle.new(members, cfg)
 			end
 		end
 		-- HP＝レベルのHP＋連れているモンスターの強さ。敵の攻撃は bhp（レベルのHP）を基準にする（最大HPの割合だと、HPを上げても倒れやすさが変わらない）
+		if sst and sst.pro then
+			-- 序章：伝説のころの仲間（Lv最大）
+			party = {}
+			for j, id in Story.PRO_PARTY do
+				table.insert(party, { uid = -j, id = id, lv = 50, rank = 5 })
+			end
+		end
 		local hp, bhp = F.heroHp(prof.lv, party, prof.cls, Battle.bm("st"), prof.up.hp) -- 管理者イベントのステータス2倍・強化の体力
+		if sst and sst.pro then
+			hp *= 10
+		end
 		local al = {
 			plr = mem.plr,
 			prof = prof,
@@ -184,7 +194,7 @@ function Battle.new(members, cfg)
 			bhp = bhp,
 			gauge = 0,
 			cls = prof.cls,
-			book = prof.weapon,
+			book = if sst and sst.pro then "origin" else prof.weapon,
 			rev = 0,
 			itemCD = 0,
 			dmg = 0,
@@ -192,7 +202,7 @@ function Battle.new(members, cfg)
 			lead = 1,
 			swT = -9,
 			slot = i,
-			av = avKey(prof.av, prof.weapon),
+			av = if sst and sst.pro then Story.PRO_AV else avKey(prof.av, prof.weapon),
 			upAtk = prof.up.atk,
 			udr = F.defUp(prof.up.def), -- 強化の防御：受けるダメージを減らす割合
 			ucrit = F.critUp(prof.up.crit), -- 強化の会心
@@ -207,7 +217,15 @@ function Battle.new(members, cfg)
 		table.insert(self.order, al)
 		if #party > 0 then
 			local mo = MO[(i - 1) % #MO + 1]
-			self:addMon(al, 1, al.x + mo[1], al.y + mo[2], mo)
+			local m1 = self:addMon(al, 1, al.x + mo[1], al.y + mo[2], mo)
+			if sst and sst.pro then
+				-- 序章：3体いっしょに戦う。奥義はすぐたまるように
+				m1.nw = 4
+				for j = 2, #party do
+					local o = MO[j]
+					self:addMon(al, j, al.x + o[1], al.y + o[2], o).nw = 4
+				end
+			end
 		end
 		Battle.of[mem.plr] = self
 	end
@@ -434,6 +452,9 @@ function Battle:hit(src, e, base: number, o)
 	end
 	local dm = base * em * (if crit then 1.5 + (C.cd or 0) else 1) * (if self.feverT > 0 then 3 else 1) * (if e.brk > 0 then 2 else 1) * (if src.buffT > 0 then src.buffM else 1) * (o.m or 1) * (src.owner.satk or 1) * (if e.raid and PS.raid then 1 + PS.raid else 1) * rng:NextNumber(0.95, 1.05)
 	e.hp -= dm
+	if e.boss and self.sst and self.sst.pro then
+		e.hp = math.max(e.hp, e.mhp * Story.PRO_HP * 0.98) -- 序章の霧の主は倒せない（呪いで終わる）
+	end
 	if e.charge > 0 then
 		e.chargeDmg += dm
 	end
@@ -801,7 +822,7 @@ end
 -- モンスター交代（3秒に1回）
 function Battle:switchLead(plr: Player, i: number)
 	local a = self.allies[plr]
-	if not a or self.over or i == a.lead or not a.party[i] or self.elapsed - a.swT < 3 then
+	if not a or self.over or i == a.lead or not a.party[i] or self.elapsed - a.swT < 3 or (self.sst and self.sst.pro) then
 		return
 	end
 	local old
@@ -1001,6 +1022,10 @@ function Battle:payout(plr: Player, quit: boolean?)
 	a.paid = true
 	if self.raid then
 		Battle.onFinish(plr, self:raidRes(a, false, quit))
+		return
+	end
+	if self.story and self.sst.pro then
+		Battle.onFinish(plr, { pro = true }) -- 序章のとちゅうでやめた：呪いの演出へ
 		return
 	end
 	if self.story then
@@ -1870,7 +1895,24 @@ function Battle:storyStart()
 	self.zones = {}
 	self.zoneId = 1
 	self:storyScreen()
-	self:fx("stage", 0, 0, Story.key(self.story.ch, self.story.st), self.sst.n)
+	if not self.sst.pro then
+		self:fx("stage", 0, 0, Story.key(self.story.ch, self.story.st), self.sst.n)
+	end
+end
+
+-- 序章の終わり：霧の主の呪い。報酬はなし（init.server の onFinish が res.pro を見て、クライアントが呪いの演出をする）
+function Battle:proEnd()
+	if self.over then
+		return
+	end
+	self.over = true
+	self:fx("pcurse", 0, 0)
+	for _, a in self.order do
+		if not a.paid then
+			a.paid = true
+			Battle.onFinish(a.plr, { pro = true })
+		end
+	end
 end
 
 function Battle:storyScreen()
@@ -1895,18 +1937,21 @@ function Battle:storyScreen()
 	if sc.both then
 		self:fx("txt", x0 + Story.SW / 2, Story.Y0 + 20, "はさみうち！ 左からも敵が来る！")
 	end
+	if self.sst.pro and sc.t then
+		self:fx("stage", 0, 0, sc.t, sc.tn)
+	end
 	-- 中ボス：雑魚の途中で出る
 	for j, eid in sc.el or {} do
 		table.insert(self.queue, math.min(#self.queue + 1, math.floor(sc.n / 2) + j), { id = eid, hp = hp * 10, elite = true, side = 1 })
 	end
-	self.spawnGap = 0.5
+	self.spawnGap = if self.sst.pro then 0.22 else 0.5 -- 序章は一気にたくさん
 	self.spawnT = if self.scrI > 1 then 2.2 else 0.6 -- 2画面目からはスクロールが終わるのを待って出す
 	if sc.boss then
 		-- ラスボス：スクロールが終わったら警告アニメ（ドクロ）→ ボスが出る（storyStep の bossW）
 		self.bossW = 4.2
 		self.spawnT = 4.6
 		self.warnT = if self.scrI > 1 then 1.6 else 0
-	elseif self.scrI > 1 then
+	elseif self.scrI > 1 and not self.sst.pro then
 		self:fx("scr", 0, 0, self.scrI, #self.sst.scr)
 	end
 end
@@ -1940,6 +1985,11 @@ function Battle:storyStep(dt: number): boolean
 			self:fx("wave", 0, 0, self.scrI, self.sst.bossN or Monsters[bid].n, true)
 		end
 	end
+	-- 序章：霧の主を削りきったら呪い
+	if self.sst.pro and self.boss and self.boss.hp <= self.boss.mhp * Story.PRO_HP then
+		self:proEnd()
+		return true
+	end
 	-- 中ボス・ボスの予兆つき攻撃
 	self:zoneTick(dt)
 	for _, e in self.en do
@@ -1958,6 +2008,19 @@ function Battle:storyStep(dt: number): boolean
 		if self.scrI >= #self.sst.scr then
 			self:storyEnd(true)
 			return true
+		end
+		-- 序章：カードはなし。少し待って次のステージへ
+		if self.sst.pro then
+			if not self.proNext then
+				self.proNext = 1.6
+				self:fx("sgo", 0, 0)
+			end
+			self.proNext -= dt
+			if self.proNext <= 0 then
+				self.proNext = nil
+				self:storyScreen()
+			end
+			return false
 		end
 		-- 画面クリア：みんなにバフのカードを3枚くばる。全員がえらぶ（時間切れはランダム）と次の画面へ自動で進む
 		if not self.pick then
@@ -2118,6 +2181,10 @@ function Battle:storyRes(a, clear: boolean, stars: number, quit: boolean?)
 end
 
 function Battle:storyEnd(clear: boolean)
+	if self.sst.pro then
+		self:proEnd()
+		return
+	end
 	if self.over then
 		return
 	end
@@ -2169,8 +2236,8 @@ function Battle:snapshot()
 	end
 	return {
 		scene = "battle",
-		did = if self.raid then "Raid" elseif self.story then "S:" .. self.d.id .. ":" .. Story.key(self.story.ch, self.story.st) else self.d.id,
-		dn = if self.raid then Raid.B[self.raid].n elseif self.story then Story.key(self.story.ch, self.story.st) .. " " .. self.sst.n else self.d.n,
+		did = if self.raid then "Raid" elseif self.story then "S:" .. self.d.id .. ":" .. (if self.sst.pro then "P" else Story.key(self.story.ch, self.story.st)) else self.d.id,
+		dn = if self.raid then Raid.B[self.raid].n elseif self.story then (if self.sst.pro then "" else Story.key(self.story.ch, self.story.st) .. " ") .. self.sst.n else self.d.n,
 		diff = self.diff,
 		t = math.floor(self.t),
 		wave = self.wave,

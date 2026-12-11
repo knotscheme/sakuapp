@@ -592,6 +592,18 @@ function Rooms.battleEnded(r)
 	Rooms.tryAutoNext(r)
 end
 
+-- 序章（プロローグ）：ひとりで、すぐに出撃する
+function Rooms.prologue(plr: Player): string?
+	Rooms.leave(plr)
+	local r = { id = nextId, host = plr, d = Story.PRO.d, diff = "Normal", stage = 1, max = 1, members = { plr }, ready = {}, state = "battle", story = { pro = true }, sk = "P" }
+	nextId += 1
+	Rooms.rooms[r.id] = r
+	Rooms.of[plr] = r
+	local er = startRoom(r)
+	Rooms.onChange()
+	return er
+end
+
 function Rooms.op(plr: Player, op: string, ...)
 	local f = OPS[op]
 	if not f then
