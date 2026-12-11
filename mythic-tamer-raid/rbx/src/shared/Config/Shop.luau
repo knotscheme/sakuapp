@@ -2,11 +2,14 @@
 local Monsters = require(script.Parent.Monsters)
 local Shop = {
 	-- 新しいバージョンを出したら VERSION を上げて NOTES を書きかえる（入ったときに1回だけお知らせが出る）
-	VERSION = "1.4.0",
+	VERSION = "1.5.0",
 	NOTES = {
 		{ ic = "Icon/pass_vip", t = "ショップ登場！街の右上の「ショップ」から。ダイヤ・お得パック・ゲームパス（VIP・孵化スピード2倍・ラッキー）" },
 		{ ic = "Icon/pack_xmas26", t = "12月31日まで「クリスマス限定パック」：このパックだけの色違いの聖夜竜ノエル" },
 		{ ic = "Icon/ticket_any", t = "新しい「共通ガチャチケット」：どのガチャでも使える。クエストや実績の大きな報酬がこのチケットに" },
+		{ ic = "Icon/ticket_meikai", t = "新ガチャ「冥界祭」：冥王ハデス・地獄の番犬ケルベロスが登場！（闇属性）" },
+		{ ic = "Icon/ticket_otogi", t = "新ガチャ「おとぎの国」：ワンダーアリス・硝子靴の姫シンデレラが登場！（光属性）" },
+		{ ic = "Icon/book_origin", t = "伝説のテイマーの物語：プロローグ・キャラ作成・記憶のかけら（章ボスで7つ集めると始原の魔導書）" },
 		{ ic = "Icon/fountain", t = "噴水ルーレット・神竜祭・ミッドナイトガチャも開催中" },
 	},
 	-- ダイヤのパック：id＝Creator Hub で作った「開発者製品」の番号（0 のあいだは「準備中」）、rb＝その値段（Robux・表示用）
@@ -21,7 +24,7 @@ local Shop = {
 	-- イベントガチャ（ガチャ画面の上のタブで切りかえ）。p＝確率（%）。ORDER の順にタブが並ぶ
 	-- key＝チケットの種類（d.tickets[key]）、ticket＝チケットのアイコン、min＝10回で確定するレア度（4＝ミシック以上）
 	-- banner＝左のバナーに出すモンスター { プールの番号, 横(0〜1), 下の位置(0〜1), 大きさ倍率 }（前のものほど手前）
-	ORDER = { "shinryu", "xmas" },
+	ORDER = { "shinryu", "meikai", "otogi", "xmas" },
 	GACHAS = {
 		xmas = {
 			key = "xmas",
@@ -77,6 +80,64 @@ local Shop = {
 			fillUltra = 3, -- 既存のウルトラレア（ur_）に合計 3%
 			fill = true, -- のこりを既存のレジェンド・ミシックに
 		},
+		-- 冥界祭（闇）：目玉2体（各1%）＋限定3体＋既存の闇のウルトラ（合計3%）＋既存の闇のレジェンド・ミシック（のこり）
+		meikai = {
+			key = "meikai",
+			tab = "冥界祭",
+			tag = "期間限定イベント",
+			tagCol = "#a86aff",
+			ticket = "Icon/ticket_meikai",
+			bg = "GachaBg/night", -- 冥界の門の絵ができたら差しかえ
+			name = "冥界祭",
+			period = "1月31日 23:59 まで",
+			cost = 200,
+			cost10 = 2000,
+			min = 4,
+			pick = { 1, 2 },
+			banner = { { 1, 0.36, 1.0, 2 }, { 2, 0.64, 1.0, 2 }, { 3, 0.1, 0.99, 1.05 }, { 4, 0.9, 0.97, 1.1 }, { 5, 0.18, 0.78, 0.8 } },
+			dim = 0.5,
+			gold = true,
+			newTag = true,
+			el = "Dark", -- 既存のモンスターはこの属性だけ
+			pool = {
+				{ id = "mk_hades", p = 1 },
+				{ id = "mk_cerberus", p = 1 },
+				{ id = "mk_reaper", p = 3 },
+				{ id = "mk_skull", p = 3 },
+				{ id = "mk_charon", p = 6 },
+			},
+			fillUltra = 3,
+			fill = true,
+		},
+		-- おとぎの国（光）：同じしくみ
+		otogi = {
+			key = "otogi",
+			tab = "おとぎの国",
+			tag = "期間限定イベント",
+			tagCol = "#ff8ac8",
+			ticket = "Icon/ticket_otogi",
+			bg = "GachaBg/day", -- 絵本の城の絵ができたら差しかえ
+			name = "おとぎの国",
+			period = "1月31日 23:59 まで",
+			cost = 200,
+			cost10 = 2000,
+			min = 4,
+			pick = { 1, 2 },
+			banner = { { 1, 0.36, 1.0, 2 }, { 2, 0.64, 1.0, 2 }, { 3, 0.1, 0.99, 1.05 }, { 4, 0.9, 0.97, 1.1 }, { 5, 0.18, 0.78, 0.8 } },
+			dim = 0.4,
+			gold = true,
+			newTag = true,
+			el = "Light",
+			pool = {
+				{ id = "og_alice", p = 1 },
+				{ id = "og_cinderella", p = 1 },
+				{ id = "og_rabbit", p = 3 },
+				{ id = "og_cheshire", p = 3 },
+				{ id = "og_pumpkin", p = 6 },
+			},
+			fillUltra = 3,
+			fill = true,
+		},
 	},
 }
 
@@ -91,7 +152,7 @@ for _, G in Shop.GACHAS do
 		G.nPick = #G.pool -- ここまでがイベントの目玉・限定（バナー・一覧の上に出す）
 		local ur, lm = {}, {}
 		for id, m in Monsters do
-			if not (m.xm or m.boss or m.foe or m.sec or FUSION_ONLY[id]) then
+			if not (m.xm or m.boss or m.foe or m.sec or FUSION_ONLY[id]) and (not G.el or m.el == G.el) then
 				if m.r == "Ultra" then
 					table.insert(ur, id)
 				elseif G.fill and (m.r == "Legendary" or m.r == "Mythic") then

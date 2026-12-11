@@ -1,0 +1,129 @@
+"""冥界祭・おとぎの国のガチャの絵を切り抜く
+キャラ（マゼンタ背景）→ assets/pixel/mon/<id>.png（目玉 128、ほか 112 の正方形。ドット絵なのでふちはくっきり）
+奥義（黒背景 4×2）→ assets/fx/fx_sec_<k>_ult.png（正方形のコマを横にならべる。明るさ＝透明度）
+技（黒背景 4×2、1マス1つの絵）→ 2つの絵を 4コマずつ ふくらませて fx_sec_<k>_waza.png（8コマ）
+使い方: python3 -I tools/cut_meikai_otogi.py → python3 -I tools/fx_embed.py
+"""
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+
+def key(path):
+    a = np.asarray(Image.open(path).convert('RGB')).astype(np.float32)
+    m = np.minimum(a[..., 0], a[..., 2]) - a[..., 1]
+    al = np.clip((150 - m) / 100, 0, 1)
+    # マゼンタがまざったふちは、マゼンタを引いて色をもどす
+    M = np.array([255, 0, 255], np.float32)
+    fg = np.zeros_like(a)
+    for c in range(3):
+        fg[..., c] = np.where(al > 0.01, (a[..., c] - (1 - al) * M[c]) / np.maximum(al, 0.01), 0)
+    out = np.dstack([np.clip(fg, 0, 255), np.where(al > 0.45, 255, 0)]).astype(np.uint8)
+    return out
+
+
+def square(px, size):
+    im = Image.fromarray(px, 'RGBA')
+    im = im.crop(im.getbbox())
+    s = max(im.width, im.height)
+    can = Image.new('RGBA', (s, s))
+    can.alpha_composite(im, ((s - im.width) // 2, s - im.height))  # 足もとをそろえる
+    can = can.resize((size, size), Image.LANCZOS)
+    a = np.asarray(can).copy()
+    a[..., 3] = np.where(a[..., 3] > 110, 255, 0)
+    return Image.fromarray(a, 'RGBA')
+
+
+def single(path, out, size):
+    square(key(path), size).save(f'assets/pixel/mon/{out}.png')
+    print(out)
+
+
+def three(path, outs, size):
+    px = key(path)
+    lab, n = ndimage.label(ndimage.binary_dilation(px[..., 3] > 0, iterations=6))
+    sz = ndimage.sum(np.ones(lab.shape), lab, range(1, n + 1))
+    big = sorted(range(1, n + 1), key=lambda i: -sz[i - 1])[:3]
+    sl = sorted([(ndimage.find_objects((lab == i).astype(int))[0], i) for i in big], key=lambda t: t[0][1].start)
+    for (s, i), o in zip(sl, outs):
+        p = px.copy()
+        p[lab != i] = 0
+        square(p[s], size).save(f'assets/pixel/mon/{o}.png')
+        print(o)
+
+
+def glow(path):
+    a = np.asarray(Image.open(path).convert('RGB')).astype(np.float32)
+    al = np.clip((a.max(axis=2) - 14) / 150, 0, 1)
+    rgb = np.clip(a / np.maximum(al[..., None], 0.05), 0, 255)
+    px = np.dstack([rgb, al * 255]).astype(np.uint8)
+    px[px[..., 3] < 8] = 0
+    return px
+
+
+def cells(path):
+    px = glow(path)
+    h, w = px.shape[:2]
+    cw, ch = w / 4, h / 2
+    out = []
+    for r in range(2):
+        for c in range(4):
+            out.append(px[round(r * ch) + 3:round((r + 1) * ch) - 3, round(c * cw) + 3:round((c + 1) * cw) - 3])
+    return out
+
+
+def sqcell(px, s, ground=False):
+    im = Image.fromarray(px, 'RGBA')
+    can = Image.new('RGBA', (max(im.size), max(im.size)))
+    can.alpha_composite(im, ((can.width - im.width) // 2, (can.height - im.height) if ground else (can.height - im.height) // 2))
+    return can.resize((s, s), Image.LANCZOS)
+
+
+def ult(path, k):
+    fr = [sqcell(c, 256, True) for c in cells(path)]
+    sheet = Image.new('RGBA', (256 * 8, 256))
+    for i, f in enumerate(fr):
+        sheet.alpha_composite(f, (i * 256, 0))
+    sheet.save(f'assets/fx/fx_sec_{k}_ult.png')
+    print('ult', k)
+
+
+def waza(cs, a, b, k):
+    # 1つめの絵：小さく出てふくらむ（4コマ）→ 2つめの絵：ふくらんで消える（4コマ）
+    fr = []
+    for idx, ks, ts in ((a, (0.45, 0.7, 0.9, 1.0), (1, 1, 1, 1)), (b, (0.7, 0.95, 1.1, 1.2), (1, 1, 0.6, 0.25))):
+        base = sqcell(cs[idx], 256)
+        for kk, tt in zip(ks, ts):
+            s = round(256 * kk)
+            f = base.resize((s, s), Image.LANCZOS)
+            can = Image.new('RGBA', (256, 256))
+            if s <= 256:
+                can.alpha_composite(f, ((256 - s) // 2, (256 - s) // 2))
+            else:
+                o = (s - 256) // 2
+                can = f.crop((o, o, o + 256, o + 256))
+            arr = np.asarray(can).copy()
+            arr[..., 3] = (arr[..., 3] * tt).astype(np.uint8)
+            fr.append(Image.fromarray(arr, 'RGBA'))
+    sheet = Image.new('RGBA', (256 * 8, 256))
+    for i, f in enumerate(fr):
+        sheet.alpha_composite(f, (i * 256, 0))
+    sheet.save(f'assets/fx/fx_sec_{k}_waza.png')
+    print('waza', k)
+
+
+single('assets/raw/meikai/hades.jpg', 'mk_hades', 128)
+single('assets/raw/meikai/cerberus.jpg', 'mk_cerberus', 128)
+three('assets/raw/meikai/subs.jpg', ['mk_reaper', 'mk_skull', 'mk_charon'], 112)
+single('assets/raw/otogi/alice.jpg', 'og_alice', 128)
+single('assets/raw/otogi/cinderella.jpg', 'og_cinderella', 128)
+three('assets/raw/otogi/subs.jpg', ['og_rabbit', 'og_cheshire', 'og_pumpkin'], 112)
+ult('assets/raw/meikai/fx_hades_ult.jpg', 'hades')
+ult('assets/raw/meikai/fx_cerb_ult.jpg', 'cerb')
+ult('assets/raw/otogi/fx_alice_ult.jpg', 'alice')
+ult('assets/raw/otogi/fx_cind_ult.jpg', 'cind')
+cs = cells('assets/raw/meikai/fx_waza_all.jpg')
+waza(cs, 0, 1, 'hades')   # 鎌の斬撃 → ドクロ
+waza(cs, 2, 3, 'cerb')    # 炎のキバ → 鎖
+waza(cs, 4, 5, 'alice')   # トランプ → ティーカップ
+waza(cs, 6, 7, 'cind')    # ガラスの靴 → 星の杖

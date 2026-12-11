@@ -5325,6 +5325,10 @@ local function applyFx(list)
 						flashScreen(Color3.fromRGB(120, 20, 0), 0.55, 3.0)
 					elseif sec == "alicia" then
 						flashScreen(Color3.fromRGB(255, 246, 200), 0.75, 2.6)
+					elseif sec == "hades" or sec == "cerb" then
+						flashScreen(Color3.fromRGB(40, 10, 70), 0.6, 2.0)
+					elseif sec == "alice" or sec == "cind" then
+						flashScreen(Color3.fromRGB(255, 220, 240), 0.7, 2.2)
 					elseif sec == "ruria" then
 						flashScreen(Color3.fromRGB(190, 240, 255), 0.7, 2.4)
 						Fx.flood(0.85, view, shake)

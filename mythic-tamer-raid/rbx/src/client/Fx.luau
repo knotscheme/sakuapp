@@ -1072,7 +1072,7 @@ function Fx.storm(el: string?, list, cx: number, cy: number, onHit: ((any) -> ()
 end
 
 -- シークレットの専用技・奥義（描きおこし sec_<名前>_waza / sec_<名前>_ult。無いあいだは属性の絵で代わりに出す）
-local SECFB = { rd_sun = { "hit_light", "ult_light", "Light" }, rd_moon = { "hit_dark", "ult_dark", "Dark" }, rd_lava = { "hit_fire", "ult_fire", "Fire" }, rd_sea = { "hit_water", "ult_water", "Water" }, rd_tree = { "hit_grass", "ult_grass", "Grass" }, rd_gold = { "hit_light", "ult_light", "Light" }, noel = { "hit_light", "ult_light", "Light" }, lilith = { "hit_water", "ult_water", "Water" }, nocturne = { "hit_dark", "ult_dark", "Dark" }, phoenix = { "hit_fire", "ult_fire", "Fire" }, hana = { "hit_light", "ult_light", "Light" }, volk = { "hit_fire", "ult_fire", "Fire" }, alicia = { "hit_light", "ult_light", "Light" }, ruria = { "hit_water", "ult_water", "Water" } }
+local SECFB = { rd_sun = { "hit_light", "ult_light", "Light" }, rd_moon = { "hit_dark", "ult_dark", "Dark" }, rd_lava = { "hit_fire", "ult_fire", "Fire" }, rd_sea = { "hit_water", "ult_water", "Water" }, rd_tree = { "hit_grass", "ult_grass", "Grass" }, rd_gold = { "hit_light", "ult_light", "Light" }, noel = { "hit_light", "ult_light", "Light" }, lilith = { "hit_water", "ult_water", "Water" }, nocturne = { "hit_dark", "ult_dark", "Dark" }, phoenix = { "hit_fire", "ult_fire", "Fire" }, hana = { "hit_light", "ult_light", "Light" }, volk = { "hit_fire", "ult_fire", "Fire" }, alicia = { "hit_light", "ult_light", "Light" }, ruria = { "hit_water", "ult_water", "Water" }, hades = { "hit_dark", "ult_dark", "Dark" }, cerb = { "hit_dark", "ult_dark", "Dark" }, alice = { "hit_light", "ult_light", "Light" }, cind = { "hit_light", "ult_light", "Light" } }
 local function secSh(k: string, waza: boolean): string
 	local n = "sec_" .. k .. (if waza then "_waza" else "_ult")
 	if SHEETS[n] and FXAT[n .. "_0"] then
@@ -1546,6 +1546,21 @@ function Fx.secUlt(k: string, list, cx: number, cy: number, mx: number, my: numb
 		for i = 0, 50 do
 			task.delay(i * 0.04, function()
 				Fx.parts(cx - 400 + math.random() * 800, cy - 220 + math.random() * 400, "Water", 2, 90, 60)
+			end)
+		end
+	elseif k == "hades" or k == "cerb" or k == "alice" or k == "cind" then
+		-- 冥界祭・おとぎの国の目玉：まん中に大きな奥義（魔法陣→大爆発）、敵ごとに技の絵。画面が大きくゆれる
+		Fx.sheet(secSh(k, false), cx, cy + UG, US + 20, 1.5, { g = true, at = 0.5, cb = function()
+			if Fx.onShake then
+				Fx.onShake(12, 0.45)
+			end
+			each(0.05)
+		end })
+		Fx.sheet(secSh(k, false), cx - 300, cy + UG - 20, US * 0.7, 1.5, { g = true, dl = 0.15 })
+		Fx.sheet(secSh(k, false), cx + 300, cy + UG - 20, US * 0.7, 1.5, { g = true, dl = 0.3 })
+		for i = 0, 30 do
+			task.delay(i * 0.05, function()
+				Fx.parts(cx - 400 + math.random() * 800, cy - 200 + math.random() * 380, if k == "hades" or k == "cerb" then "Dark" else "Light", 2, 80, 50)
 			end)
 		end
 	elseif k == "nocturne" then
