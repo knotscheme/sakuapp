@@ -351,8 +351,31 @@ Battle.onEnd = function(b)
 	end
 end
 
+-- はじめての人の流れ（オンボーディングファネル）：Roblox の解析画面の「ファネル」で、どこで抜けたかが見られる。
+-- 記録するのは、はじめて入った人（チュートリアル前）だけ。d.fun＝記録した最後の段階（-1＝記録しない人）
+local AnalyticsService = game:GetService("AnalyticsService")
+local FUNNEL = { "参加", "読み込み完了", "チュートリアル開始", "ストーリーの部屋を作成", "初バトル開始", "初バトルクリア", "はじめての孵化", "編成した", "強化を見た", "チュートリアル完了", "5分プレイ" }
+local function funnel(plr: Player, d, st: number)
+	if not d or (d.fun or -1) < 0 or st <= d.fun or not FUNNEL[st] then
+		return
+	end
+	-- 飛ばした段階も順に記録（スキップした人などで、とちゅうが抜けないように）
+	for k = d.fun + 1, st do
+		pcall(AnalyticsService.LogOnboardingFunnelStepEvent, AnalyticsService, plr, k, FUNNEL[k])
+	end
+	d.fun = st
+end
 local function onJoin(plr: Player)
 	local d = PD.load(plr)
+	if d and d.fun == nil then
+		d.fun = if (d.tut or 0) == 0 then 0 else -1
+	end
+	funnel(plr, d, 1)
+	task.delay(300, function()
+		if plr.Parent then
+			funnel(plr, PD.profiles[plr], 11)
+		end
+	end)
 	checkPasses(plr, d) -- 放置報酬（VIP で2倍）より先に
 	PD.startEggs(d)
 	Raid.fix(d)
@@ -921,6 +944,14 @@ R.Act.OnServerInvoke = function(plr, action, a, b)
 	local d = PD.profiles[plr]
 	if not d or typeof(action) ~= "string" then
 		return { err = "?" }
+	end
+	-- はじめての人の流れの記録（バトル中でも受ける。段階は 2〜10 だけ。1と11はサーバーが自分で記録）
+	if action == "funnel" then
+		local st = tonumber(a)
+		if st and st >= 2 and st <= 10 then
+			funnel(plr, d, math.floor(st))
+		end
+		return { ok = true }
 	end
 	if mode[plr] ~= "town" then
 		return { err = "バトル中はできません" }

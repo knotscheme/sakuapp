@@ -87,6 +87,7 @@ local intro: Frame? = nil
 local function askSkip()
 	env.confirm("チュートリアルをスキップしますか？", "最後まで進めると " .. T.REWARD .. " がもらえます。スキップするともらえません。", "スキップ", function()
 		local res = env.act("tut", "skip")
+		task.spawn(env.act, "funnel", 10)
 		if res and res.err then
 			env.toast(res.err)
 			return
@@ -412,11 +413,16 @@ local function findTg(tg)
 	return env.find(tg)
 end
 
+-- チュートリアルの段階 → はじめての人の流れ（サーバーの FUNNEL）の番号
+local FUN = { [1] = 3, [3] = 4, [4] = 5, [7] = 6, [9] = 7, [12] = 8, [14] = 9 }
 function T.start()
 	if T.active or not env then
 		return
 	end
 	local p = env.prof()
+	if p and p.tut ~= 99 then
+		task.spawn(env.act, "funnel", 2) -- 読み込み完了
+	end
 	if not p or p.tut == 99 then
 		return
 	end
@@ -448,6 +454,9 @@ function T.start()
 			if (st.save or i == 2) and env.scene() == "town" then
 				task.spawn(env.act, "tut", "step", i - 1) -- 区切りだけ覚えてもらう
 			end
+			if FUN[i] then
+				task.spawn(env.act, "funnel", FUN[i])
+			end
 			if st.enter then
 				task.spawn(st.enter)
 			end
@@ -471,6 +480,7 @@ function T.start()
 			waiting = true
 			T.card(env.root, function()
 				local res = env.act("tut", "done")
+				task.spawn(env.act, "funnel", 10)
 				if res and res.ok then
 					env.toast("チュートリアルクリア！ " .. (res.msg or T.REWARD) .. " を受け取りました")
 				end
