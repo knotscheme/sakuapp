@@ -113,7 +113,7 @@ def waza(cs, a, b, k):
 
 
 import sys as _s
-if not ({'tickets', 'extra', 'pix', 'norm'} & set(_s.argv)):
+if not ({'tickets', 'extra', 'pix', 'norm', 'hd'} & set(_s.argv)):
   single('assets/raw/meikai/hades.jpg', 'mk_hades', 128)
   single('assets/raw/meikai/cerberus.jpg', 'mk_cerberus', 128)
   three('assets/raw/meikai/subs.jpg', ['mk_reaper', 'mk_skull', 'mk_charon'], 112)
@@ -303,3 +303,22 @@ if 'norm' in _s.argv:
     ):
         make(content(path, **kw), cmax=cm, step=1).save(f'assets/pixel/mon/{out}.png')
         print('norm', out)
+
+
+# 大きく出すとき用（ガチャの目玉の絵など）：256 の枠で同じ作り方（MonHD）
+# python3 -I tools/cut_meikai_otogi.py hd
+if 'hd' in _s.argv:
+    for path, out, cm, kw in (
+        ('assets/raw/otogi/alice2.jpg', 'og_alice', 208, {'pink': True}),
+        ('assets/raw/otogi/cinderella.jpg', 'og_cinderella', 208, {}),
+        ('assets/raw/meikai/hades2.jpg', 'mk_hades', 208, {}),
+        ('assets/raw/meikai/cerberus2.jpg', 'mk_cerberus', 224, {}),
+        ('assets/raw/otogi/cheshire2.jpg', 'og_cheshire', 184, {}),
+        ('assets/raw/otogi/subs.jpg', 'og_rabbit', 184, {'idx': 0}),
+        ('assets/raw/otogi/subs.jpg', 'og_pumpkin', 192, {'idx': 2}),
+        ('assets/raw/meikai/subs.jpg', 'mk_reaper', 184, {'idx': 0}),
+        ('assets/raw/meikai/subs.jpg', 'mk_skull', 184, {'idx': 1}),
+        ('assets/raw/meikai/subs.jpg', 'mk_charon', 192, {'idx': 2}),
+    ):
+        make(content(path, **kw), canvas=256, cmax=cm, step=1, ncol=64).save(f'assets/pixel/monhd/{out}.png')
+        print('hd', out)

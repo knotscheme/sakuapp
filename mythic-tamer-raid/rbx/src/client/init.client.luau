@@ -975,6 +975,10 @@ local function newActor(key: string, kind: string, opts)
 	end
 	if kind == "mon" then
 		addAura(a, dw, dh * ay)
+		local ok = Fx.ORN[opts.k]
+		if ok then
+			Fx.ornament(root, ok, -dw / 2, -dh * ay, dw, dh * ay, dw / 100, 3)
+		end
 	elseif opts.evil then
 		addAura(a, dw, dh * ay, "Evil")
 	end

@@ -366,12 +366,12 @@
   "id": 85739204595992
  },
  "MonHD_0.png": {
-  "sha": "e6b75dd8671059005e3596cb7cd674cfeb0b5375",
-  "id": 70881805410344
+  "sha": "888a6ead386c56f065a2465210cc23517a805f18",
+  "id": 102352120614844
  },
  "MonHD_1.png": {
-  "sha": "b7720ecbfa564829c0a51e8ddec76ad91ecdeca1",
-  "id": 110045504520743
+  "sha": "86cd952d7e28021e1b71055e9d28d881a1bf4fba",
+  "id": 80752947431080
  },
  "Warn_0.png": {
   "sha": "a0ecb5abdb4581c75aabbab9f66f94af378199f1",
@@ -530,8 +530,8 @@
   "id": 89798683578900
  },
  "Fx_5.png": {
-  "sha": "6d6c7c89ab1621faef5951ac6bd892a76555f261",
-  "id": 117529233599398
+  "sha": "94065342d35287bd3ae3cff605e9858b3a3806e2",
+  "id": 84953519411821
  },
  "GachaBg_9.png": {
   "sha": "6bf5ad1db0f3f76dc7c10173516e2919c8f22dab",
@@ -548,5 +548,9 @@
  "Prologue_5.png": {
   "sha": "d5c4d2da6edc239f75b5503a5f8804bcf46b5477",
   "id": 84185704878561
+ },
+ "MonHD_2.png": {
+  "sha": "4c95af1496aa33c03d36bae5f36fa0a7ed4123b1",
+  "id": 105959338509541
  }
 }

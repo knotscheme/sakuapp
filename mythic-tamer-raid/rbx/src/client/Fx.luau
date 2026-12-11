@@ -1995,4 +1995,55 @@ function Fx.raidUlt(k: string, list, cx: number, cy: number, onHit: ((any) -> ()
 end
 
 
+--------------------------------------------------------------------------------
+-- 限定キャラのまわりにうかぶ飾り（ふだんから）：ハデス＝青い魂、アリス＝光。parent が消えるまで続く
+-- x0,y0,w,h＝飾りを出す範囲（parent の中の座標）、k＝大きさの倍率
+Fx.ORN = { mk_hades = "soul", og_alice = "light" }
+function Fx.ornament(parent: GuiObject, kind: string, x0: number, y0: number, w: number, h: number, k: number?, z: number?)
+	k = k or 1
+	task.spawn(function()
+		while parent.Parent do
+			task.wait(if kind == "soul" then 0.55 + math.random() * 0.4 else 0.3 + math.random() * 0.3)
+			if not parent.Parent then
+				break
+			end
+			if not parent.Visible then
+				continue
+			end
+			local soul = kind == "soul"
+			local o = Sprite.new(if soul then "Fx/orn_soul" else "Fx/orn_light")
+			local bw = (if soul then 14 else 11) * k * (0.75 + math.random() * 0.5)
+			o.Size = UDim2.fromOffset(bw, if soul then bw * 22 / 16 else bw)
+			o.AnchorPoint = Vector2.new(0.5, 0.5)
+			o.ZIndex = z or 4
+			o.ImageTransparency = 1
+			-- からだのまわり（左右のはしに多め）
+			local side = if math.random() < 0.5 then -1 else 1
+			local px = x0 + w / 2 + side * w * (0.28 + math.random() * 0.24)
+			local py = y0 + h * (0.15 + math.random() * 0.7)
+			o.Position = UDim2.fromOffset(px, py)
+			o.Parent = parent
+			local dur = if soul then 2.2 else 1.4
+			local rise = (if soul then 34 else 16) * k
+			local sway = (math.random() - 0.5) * 2
+			local t = 0
+			while t < dur and o.Parent do
+				t += task.wait()
+				local p = math.min(1, t / dur)
+				local a = if p < 0.25 then p / 0.25 elseif p > 0.7 then (1 - p) / 0.3 else 1
+				if soul then
+					o.Position = UDim2.fromOffset(px + math.sin(t * 3 + sway * 3) * 5 * k, py - rise * p)
+					o.ImageTransparency = 1 - a * 0.85
+				else
+					o.Position = UDim2.fromOffset(px + sway * 6 * k * p, py - rise * p)
+					local tw = 0.6 + 0.4 * math.abs(math.sin(t * 9))
+					o.ImageTransparency = 1 - a * tw
+					o.Rotation = p * 90
+				end
+			end
+			o:Destroy()
+		end
+	end)
+end
+
 return Fx

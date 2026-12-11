@@ -6008,12 +6008,17 @@ function P.gachaArt(parent: GuiObject, GC: any, w: number, h: number): Frame
 				UI.corner(c, 999)
 			end
 		end
-		local img = Sprite.new("Mon/" .. x.id)
+		-- 大きく出すので、細かい絵（MonHD）があればそちらを使う
+		local hd = if Sprite.rectOf("MonHD/" .. x.id) and sz > (w or 64) * 1.3 then "MonHD/" .. x.id else "Mon/" .. x.id
+		local img = Sprite.new(hd)
 		img.Size = UDim2.fromOffset(sz, sz)
 		img.AnchorPoint = Vector2.new(0.5, 1)
 		img.Position = UDim2.fromScale(bn[2], bn[3])
 		img.ZIndex = 3 + (#GC.banner - j)
 		img.Parent = ban
+		if Fx.ORN[x.id] then
+			Fx.ornament(img, Fx.ORN[x.id], sz * 0.1, sz * 0.1, sz * 0.8, sz * 0.8, sz / 110, img.ZIndex + 1)
+		end
 		if isPick and GC.newTag then
 			local m = Monsters[x.id]
 			local tg = UI.text({ Text = "NEW! " .. (if m and m.r == "Ultra" then "ウルトラレア" else "") .. " " .. x.p .. "%", TextSize = 13, TextColor3 = Color3.fromRGB(255, 236, 140), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(150, 18), Position = UDim2.new(bn[2], 0, bn[3], -sz * 0.86), ZIndex = 12, Parent = ban })
