@@ -2000,7 +2000,7 @@ end
 -- ・からだのまわりを数個がぐるぐる回る（奥にいる間はキャラのうしろ・小さく薄く）
 -- ・足もとからも小さいのが次々にのぼる
 -- back/front＝うしろ・前に置く親（同じ座標）。cx,cy＝回る中心、rx,ry＝回る半径、k＝大きさの倍率
-Fx.ORN = { mk_hades = "soul", og_alice = "light" }
+Fx.ORN = { mk_hades = "soul", og_alice = "light", mk_cerberus = "soul", og_cinderella = "light" }
 function Fx.ornament(back: GuiObject, front: GuiObject, zBack: number, zFront: number, kind: string, cx: number, cy: number, rx: number, ry: number, k: number)
 	local soul = kind == "soul"
 	local name = if soul then "Fx/orn_soul" else "Fx/orn_light"
@@ -2112,6 +2112,8 @@ local PRE = {
 	og_alice = { col = Color3.fromRGB(255, 214, 240), deep = Color3.fromRGB(70, 20, 60), orb = "Fx/orn_light", pre = "pre_alice" },
 	mk_hades = { col = Color3.fromRGB(110, 170, 255), deep = Color3.fromRGB(14, 4, 34), orb = "Fx/orn_soul", pre = "pre_hades" },
 	sr_volkaiser = { col = Color3.fromRGB(255, 120, 40), deep = Color3.fromRGB(60, 8, 0), orb = "Fx/pt_Fire", pre = "pre_volk" },
+	og_cinderella = { col = Color3.fromRGB(190, 235, 255), deep = Color3.fromRGB(10, 26, 70), orb = "Fx/orn_light", pre = "pre_cind" },
+	mk_cerberus = { col = Color3.fromRGB(200, 90, 255), deep = Color3.fromRGB(30, 0, 30), orb = "Fx/orn_soul", pre = "pre_cerb" },
 }
 Fx.PRE = PRE
 function Fx.monUlt(mk: string, el: string, name: string): number

@@ -9,7 +9,7 @@ local Monsters = require(Shared.Config.Monsters)
 local Skills = require(Shared.Config.Skills)
 -- 奥義の前に本人が現れる演出があるキャラ（client/Fx の PRE と同じ）
 -- 値＝ダメージが届くまでの秒数（カットイン2.4＋登場2.3＋大技が当たるまで）と、敵ごとのずらし
-local PREU = { og_alice = { 5.5, 0.05 }, mk_hades = { 5.5, 0.05 }, sr_volkaiser = { 5.25, 0.12 } }
+local PREU = { og_alice = { 5.5, 0.05 }, mk_hades = { 5.5, 0.05 }, sr_volkaiser = { 5.25, 0.12 }, og_cinderella = { 5.5, 0.05 }, mk_cerberus = { 5.5, 0.05 } }
 local Dungeons = require(Shared.Config.Dungeons)
 local G = require(Shared.Config.Game)
 local F = require(Shared.Formulas)
