@@ -662,6 +662,10 @@ function Battle:ougiPress(plr: Player)
 			m.ouReady = nil
 			m.nw = 0
 			m.ougiT = 0.05
+			-- 序章：奥義を見せたいので、ほかの仲間はしばらく攻撃を止める（先に敵を倒してしまわないように）
+			if self.sst and self.sst.pro then
+				self.proOuT, self.proOuM = 3.2, m
+			end
 		end
 	end
 	if self.proHold == "ougi" then
@@ -1314,6 +1318,12 @@ function Battle:stepOne(dt: number)
 		end
 		a.gauge = math.min(100, a.gauge + dt * 1.2 * ((G.CL[a.cls] or {}).gm or 1))
 	end
+	if self.proOuT then
+		self.proOuT -= dt
+		if self.proOuT <= 0 then
+			self.proOuT, self.proOuM = nil, nil
+		end
+	end
 	-- モンスターの攻撃
 	for _, m in self.mons do
 		if m.buffT > 0 then
@@ -1353,6 +1363,9 @@ function Battle:stepOne(dt: number)
 			end
 		end
 		local C = G.CL[m.cls] or G.CL.BeastTamer
+		if self.proOuT and m ~= self.proOuM then
+			continue -- 序章：奥義の演出中はほかの仲間は待つ
+		end
 		m.cd -= dt * (C.spd or 1)
 		if m.cd <= 0 then
 			local e = if m.focusT > 0 and m.focus and m.focus.hp > 0 then m.focus else self:nearest(m.x, m.y, 280)
