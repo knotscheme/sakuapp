@@ -1,2 +1,0 @@
--- 自動生成（tools/rbx_pack.py）。手で直さない
-return { w = 13, h = 13, p = "AAAAAOioIP//2Er///Bw//////8=", d = "BQAAAQsAAAILAAACCwAAAwsAAAMKAAABAAQAAQQAAAEBAgEDAgQBAwECAAEEAAABAAQAAQoAAAMLAAADCwAAAgsAAAILAAABBQA=" }
