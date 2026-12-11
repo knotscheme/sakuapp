@@ -2109,8 +2109,8 @@ end
 -- ガチャ限定キャラの奥義前の演出（レイド限定キャラと同じ流れ）：
 -- 光の玉が下からのぼってはじけ、半透明に光るそのキャラの全身が大きく現れて咆哮 → 光になって消える。戻り値＝大技までの秒数
 local PRE = {
-	og_alice = { col = Color3.fromRGB(255, 214, 240), deep = Color3.fromRGB(70, 20, 60), orb = "Fx/orn_light" },
-	mk_hades = { col = Color3.fromRGB(110, 170, 255), deep = Color3.fromRGB(14, 4, 34), orb = "Fx/orn_soul" },
+	og_alice = { col = Color3.fromRGB(255, 214, 240), deep = Color3.fromRGB(70, 20, 60), orb = "Fx/orn_light", pre = "pre_alice" },
+	mk_hades = { col = Color3.fromRGB(110, 170, 255), deep = Color3.fromRGB(14, 4, 34), orb = "Fx/orn_soul", pre = "pre_hades" },
 	sr_volkaiser = { col = Color3.fromRGB(255, 120, 40), deep = Color3.fromRGB(60, 8, 0), orb = "Fx/pt_Fire", pre = "pre_volk" },
 }
 Fx.PRE = PRE

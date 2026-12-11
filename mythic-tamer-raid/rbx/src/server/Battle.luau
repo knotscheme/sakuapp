@@ -1380,7 +1380,38 @@ function Battle:stepOne(dt: number)
 				end
 				m.f = if e.x < m.x then -1 else 1
 				m.faceT = 1.6
-				self:shoot(m, e, { fv = 0.3, m = C.skm or 1 })
+				local NA = SK and SK.na
+				if NA and NA.multi then
+					-- アリス：近くの敵 multi 体へ同時に
+					local live = {}
+					for _, t in self.en do
+						if t.hp > 0 and hyp(t.x - m.x, t.y - m.y) < 320 then
+							table.insert(live, t)
+						end
+					end
+					table.sort(live, function(a, b)
+						return hyp(a.x - m.x, a.y - m.y) < hyp(b.x - m.x, b.y - m.y)
+					end)
+					if #live == 0 then
+						live = { e }
+					end
+					for i = 1, math.min(NA.multi, #live) do
+						self:shoot(m, live[i], { fv = 0.3, m = (C.skm or 1) * NA.m })
+					end
+				elseif NA and NA.combo then
+					-- ハデス：同じ敵に combo 連打
+					local o = { fv = 0.3, m = (C.skm or 1) * NA.m }
+					self:shoot(m, e, o)
+					for i = 1, NA.combo - 1 do
+						task.delay(i * 0.16, function()
+							if not self.over and e.hp > 0 then
+								self:shoot(m, e, o)
+							end
+						end)
+					end
+				else
+					self:shoot(m, e, { fv = 0.3, m = C.skm or 1 })
+				end
 				m.na += 1
 				if m.na >= (m.wzN or 5) then
 					m.na = 0
