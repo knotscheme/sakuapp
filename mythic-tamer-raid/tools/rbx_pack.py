@@ -70,7 +70,8 @@ def module(group, items):
     items = [(n, im.convert('RGBA')) for n, im in items]
     if group not in ('Icon', 'Fx', 'FxSheet', 'Class', 'ClassBg', 'Raid', 'RaidBg', 'Prologue') and not group.startswith('Loading'):
         # 半透明を使わない絵は、少しでも色があれば不透明にそろえる（埋め込みと同じ）
-        items = [(n, Image.merge('RGBA', (*im.split()[:3], im.split()[3].point(lambda a: 255 if a > 0 else 0)))) for n, im in items]
+        # glow（やわらかい光の丸）だけは半透明のまま（不透明にするとただの丸になる）
+        items = [(n, im if (group, n) == ('Misc', 'glow') else Image.merge('RGBA', (*im.split()[:3], im.split()[3].point(lambda a: 255 if a > 0 else 0)))) for n, im in items]
     ALL[group] = items
     d_ = f'{OUT}/{group}'
     for f in glob.glob(d_ + '/*.luau'):

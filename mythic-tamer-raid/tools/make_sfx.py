@@ -382,3 +382,24 @@ t = t_(d)
 drone = (sweep(55, 45, d, 0.6) + np.sin(2 * np.pi * 58 * t) * 0.4) * np.clip(t / 0.5, 0, 1) * np.clip((d - t) / 0.5, 0, 1)
 gong = sum(a * np.sin(2 * np.pi * 82 * k * t) * np.exp(-t / (1.8 / k ** .5)) for k, a in ((1, 1), (2.76, .5), (5.4, .3)))
 save('s_drone', drone + gong * 0.4, wet=0.45, size=1.4)
+
+# ラウンジのピアノ：ド(C5)〜ド(C6) の半音13音。弦2本（少しずらす）＋倍音（高いほど早く消える・少しずれる）＋ハンマーの音
+PIANO_N = ['p_c', 'p_cs', 'p_d', 'p_ds', 'p_e', 'p_f', 'p_fs', 'p_g', 'p_gs', 'p_a', 'p_as', 'p_b', 'p_c2']
+for i, name in enumerate(PIANO_N):
+    f0 = midi(72 + i)
+    d = 1.8
+    t = t_(d)
+    x = np.zeros_like(t)
+    B = 0.0004  # 弦の固さ（倍音が少し高くずれる）
+    for k in range(1, 13):
+        fk = f0 * k * np.sqrt(1 + B * k * k)
+        if fk > 16000:
+            break
+        amp = (1 / k ** 1.1) * (0.6 if k == 1 else 1.0) * np.exp(-((k - 3) ** 2) / 40)
+        dec = 1.1 / (1 + 0.35 * (k - 1)) * (523 / f0) ** 0.3
+        for det in (1.0, 1.0012):
+            x += amp * np.sin(2 * np.pi * fk * det * t + k) * (0.62 * np.exp(-t / (dec * 0.35)) + 0.38 * np.exp(-t / (dec * 2.2)))
+    x *= np.clip(t / 0.003, 0, 1)
+    ham = lp(noise(0.04), 3000) * env(int(0.04 * SR), 0.001, 0.012) * 0.25
+    x[:len(ham)] += ham
+    save(name, x, wet=0.22, size=0.9, gain=0.85)

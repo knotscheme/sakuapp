@@ -1,6 +1,5 @@
 -- 館のラウンジ（街のワールドの右の外。Config/Lounge）：背景・家具・受付の机・エレベーター・水槽の魚・ピアノ・自販機・ソファ
 -- 街の絵を作るとき（buildGround）に build、毎フレーム update。動き・お互いの姿は街と同じしくみ（サーバーが位置を送る）
-local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 local RS = game:GetService("ReplicatedStorage")
 local L = require(RS:WaitForChild("Shared").Config.Lounge)
@@ -23,32 +22,96 @@ local function spr(name: string): (ImageLabel, number, number)
 	return l, w, h
 end
 
--- ピアノの音（ボタンの「ピッ」の音の速さを変えて、ド〜ド）
-local base = Instance.new("Sound")
-base.SoundId = "rbxasset://sounds/electronicpingshort.wav"
-base.Volume = 0.55
-base.Parent = SoundService
+-- ピアノの音（合成したピアノの音。Config/SfxSprite の p_*）
 local function playNote(k: number)
-	if Audio.muted then
-		return
+	local n = L.NOTES[k]
+	if n then
+		Audio.sfx(n, 0, 0.8)
 	end
-	local s = base:Clone()
-	s.PlaybackSpeed = 0.85 * (L.NOTES[k] or 1)
-	s.Parent = SoundService
-	s.PlayOnRemove = true
-	s:Destroy()
 end
 
--- ピアノの上に音符（文字）が浮かんで消える
+local function noteColor(k: number): Color3
+	return Color3.fromHSV(((k - 1) / 13 + 0.92) % 1, 0.5, 1)
+end
+
+-- ピアノの上に音符（図形で描く）が、ゆれながら浮かんで消える。ピアノがその色にふわっと光る
+local PIANO_TOP = Vector2.new(L.PIANO[1] + 4, 400)
 local function floatNote(k: number)
 	local a = S.actors
 	if not a or not a.Parent then
 		return
 	end
-	local t = UI.text({ Text = L.NOTE_NAMES[k] or "", TextSize = 14, TextColor3 = Color3.fromHSV((k - 1) / 8, 0.5, 1), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(40, 18), Position = UDim2.fromOffset(L.PIANO[1] + math.random(-50, 50), L.PIANO[2] - 150), ZIndex = 4000, Parent = a })
-	TweenService:Create(t, TweenInfo.new(1.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = t.Position - UDim2.fromOffset(0, 50), TextTransparency = 1 }):Play()
-	task.delay(1.45, function()
-		t:Destroy()
+	local col = noteColor(k)
+	local dark = Color3.fromRGB(30, 22, 40)
+	local x0 = PIANO_TOP.X + math.random(-46, 46)
+	local y0 = PIANO_TOP.Y - (k - 1) * 2
+	local g = Instance.new("CanvasGroup")
+	g.BackgroundTransparency = 1
+	g.Size = UDim2.fromOffset(22, 28)
+	g.AnchorPoint = Vector2.new(0.5, 1)
+	g.Position = UDim2.fromOffset(x0, y0)
+	g.ZIndex = 4000
+	g.Parent = a
+	local two = math.random() < 0.35 -- たまに2つつながった音符
+	local function part(x, y, w, h, rot, round)
+		local f = Instance.new("Frame")
+		f.BackgroundColor3 = col
+		f.BorderSizePixel = 0
+		f.Position = UDim2.fromOffset(x, y)
+		f.Size = UDim2.fromOffset(w, h)
+		f.Rotation = rot
+		f.ZIndex = 4000
+		f.Parent = g
+		if round then
+			UI.corner(f, 99)
+		end
+		local st = Instance.new("UIStroke")
+		st.Color = dark
+		st.Thickness = 1.5
+		st.Parent = f
+		return f
+	end
+	if two then
+		part(9, 2, 2, 19, 0, false)
+		part(19, 0, 2, 19, 0, false)
+		part(9, 1, 12, 4, -8, false)
+		part(2, 17, 9, 7, -20, true)
+		part(12, 15, 9, 7, -20, true)
+	else
+		part(12, 1, 2, 20, 0, false)
+		part(13, 2, 6, 3, 35, false)
+		part(4, 17, 10, 7, -20, true)
+	end
+	local dx = math.random(-18, 18)
+	g.Rotation = -12
+	TweenService:Create(g, TweenInfo.new(1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(x0 + dx, y0 - 80) }):Play()
+	TweenService:Create(g, TweenInfo.new(0.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Rotation = 12 }):Play()
+	task.delay(0.9, function()
+		if g.Parent then
+			TweenService:Create(g, TweenInfo.new(0.7), { GroupTransparency = 1 }):Play()
+		end
+	end)
+	task.delay(1.65, function()
+		g:Destroy()
+	end)
+	-- 出たところに小さなキラッ
+	local sp = UI.text({ Text = "+", TextSize = 12, TextColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(12, 12), Position = UDim2.fromOffset(x0, y0 - 6), ZIndex = 4001, Parent = a })
+	TweenService:Create(sp, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { TextTransparency = 1, Rotation = 90, TextSize = 20 }):Play()
+	task.delay(0.5, function()
+		sp:Destroy()
+	end)
+	-- ピアノが光る
+	local gl = Sprite.new("Misc/glow")
+	gl.AnchorPoint = Vector2.new(0.5, 0.5)
+	gl.Size = UDim2.fromOffset(150, 90)
+	gl.Position = UDim2.fromOffset(PIANO_TOP.X, PIANO_TOP.Y + 30)
+	gl.ImageColor3 = col
+	gl.ImageTransparency = 0.6
+	gl.ZIndex = 3999
+	gl.Parent = a
+	TweenService:Create(gl, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { ImageTransparency = 1, Size = UDim2.fromOffset(190, 116) }):Play()
+	task.delay(0.65, function()
+		gl:Destroy()
 	end)
 end
 
@@ -124,36 +187,75 @@ end
 local function openPiano()
 	closePiano()
 	local ctx = S.ctx
-	local f = UI.frame({ Name = "LoungePiano", BackgroundColor3 = Color3.fromRGB(20, 16, 30), BackgroundTransparency = 0.15, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -12), Size = UDim2.fromOffset(8 * 44 + 60, 96), ZIndex = 50, Parent = ctx.townHud })
-	UI.corner(f, 8)
-	UI.stroke(f, Color3.fromRGB(6, 8, 18), 3, 0)
+	local KW, KG = 40, 2 -- 白鍵の幅・すきま
+	local W = 8 * (KW + KG) - KG
+	-- 本体：黒いつやのある板に金のふち
+	local f = UI.frame({ Name = "LoungePiano", BackgroundColor3 = Color3.fromRGB(26, 22, 30), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -10), Size = UDim2.fromOffset(W + 24, 130), ZIndex = 50, Parent = ctx.townHud })
+	UI.corner(f, 10)
+	UI.stroke(f, Color3.fromRGB(214, 170, 82), 3, 0)
+	local gr = Instance.new("UIGradient")
+	gr.Color = ColorSequence.new(Color3.fromRGB(70, 62, 78), Color3.fromRGB(18, 14, 22))
+	gr.Rotation = 90
+	gr.Parent = f
 	S.keys = f
-	for k = 1, #L.NOTES do
-		local b = Instance.new("TextButton")
-		b.Text = L.NOTE_NAMES[k]
-		b.Font = UI.FONT
-		b.TextSize = 13
-		b.TextColor3 = Color3.fromRGB(40, 34, 60)
-		b.TextYAlignment = Enum.TextYAlignment.Bottom
-		b.BackgroundColor3 = Color3.fromRGB(250, 248, 240)
-		b.AutoButtonColor = true
-		b.Size = UDim2.fromOffset(40, 80)
-		b.Position = UDim2.fromOffset(8 + (k - 1) * 44, 8)
-		b.ZIndex = 51
-		b.Parent = f
-		UI.corner(b, 4)
-		UI.stroke(b, Color3.fromRGB(6, 8, 18), 2, 0)
-		b.Activated:Connect(function()
-			playNote(k)
-			floatNote(k)
-			UI.pop(b)
-			task.spawn(function()
-				pcall(ctx.invoke, "home", "piano", k)
-			end)
+	UI.text({ Text = "PIANO", TextSize = 11, TextColor3 = Color3.fromRGB(230, 192, 110), AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(80, 14), Position = UDim2.new(0.5, 0, 0, 6), ZIndex = 51, Parent = f })
+	-- 鍵盤の奥の赤いフェルト
+	local felt = UI.frame({ BackgroundColor3 = Color3.fromRGB(150, 30, 44), Size = UDim2.fromOffset(W + 4, 4), Position = UDim2.fromOffset(10, 22), ZIndex = 51, Parent = f })
+	local _ = felt
+	local function press(b: GuiObject, k: number, base: Color3, y: number)
+		playNote(k)
+		floatNote(k)
+		b.BackgroundColor3 = noteColor(k)
+		b.Position = UDim2.fromOffset(b.Position.X.Offset, y + 3)
+		TweenService:Create(b, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundColor3 = base, Position = UDim2.fromOffset(b.Position.X.Offset, y) }):Play()
+		task.spawn(function()
+			pcall(ctx.invoke, "home", "piano", k)
 		end)
 	end
-	local x = UI.button({ Text = "×", TextSize = 20, BackgroundColor3 = Color3.fromRGB(226, 64, 64), Size = UDim2.fromOffset(40, 36), Position = UDim2.fromOffset(8 * 44 + 12, 8), ZIndex = 51, Parent = f }, closePiano)
-	local _ = x
+	local function key(k: number, x: number, w: number, h: number, black: boolean)
+		local base = if black then Color3.fromRGB(28, 24, 32) else Color3.fromRGB(252, 250, 242)
+		local y = 26
+		local b = Instance.new("TextButton")
+		b.Text = if black then "" else L.NOTE_NAMES[k]
+		b.Font = UI.FONT
+		b.TextSize = 11
+		b.TextColor3 = Color3.fromRGB(120, 110, 130)
+		b.TextYAlignment = Enum.TextYAlignment.Bottom
+		b.BackgroundColor3 = base
+		b.AutoButtonColor = false
+		b.BorderSizePixel = 0
+		b.Size = UDim2.fromOffset(w, h)
+		b.Position = UDim2.fromOffset(x, y)
+		b.ZIndex = if black then 53 else 52
+		b.Parent = f
+		UI.corner(b, 3)
+		UI.stroke(b, Color3.fromRGB(8, 6, 12), if black then 1.5 else 2, 0)
+		local pd = Instance.new("UIPadding")
+		pd.PaddingBottom = UDim.new(0, 6)
+		pd.Parent = b
+		-- 白鍵の下の影・黒鍵のつや
+		local sh = UI.frame({ BackgroundColor3 = if black then Color3.fromRGB(90, 84, 100) else Color3.fromRGB(214, 208, 196), BorderSizePixel = 0, Size = if black then UDim2.new(1, -8, 0, 3) else UDim2.new(1, 0, 0, 5), Position = if black then UDim2.fromOffset(4, 4) else UDim2.new(0, 0, 1, -5), ZIndex = b.ZIndex, Parent = b })
+		local _ = sh
+		b.Activated:Connect(function()
+			press(b, k, base, y)
+		end)
+	end
+	local wi = 0
+	for k = 1, #L.NOTES do
+		if not L.BLACK[k] then
+			key(k, 12 + wi * (KW + KG), KW, 96, false)
+			wi += 1
+		end
+	end
+	wi = 0
+	for k = 1, #L.NOTES do
+		if L.BLACK[k] then
+			key(k, 12 + wi * (KW + KG) - 13, 24, 58, true)
+		else
+			wi += 1
+		end
+	end
+	UI.button({ Text = "×", TextSize = 18, BackgroundColor3 = Color3.fromRGB(226, 64, 64), AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(34, 30), Position = UDim2.new(1, 6, 0, -14), ZIndex = 55, Parent = f }, closePiano)
 end
 
 local function elevatorTo(ctx)

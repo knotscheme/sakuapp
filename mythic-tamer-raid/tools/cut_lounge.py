@@ -99,6 +99,26 @@ def unmix(path):
     return Image.fromarray(px, 'RGBA')
 
 
+def rs(im, size):
+    """縮小：色は透明度をかけてから縮める（ふちに黒がにじまない）。透明度は半分を境に 0 か 255 にそろえる
+    （アトラスでは少しでも色があると不透明になるので、半透明のふちを残すと黒い点になる）"""
+    a = im.convert('RGBa').resize(size, Image.LANCZOS).convert('RGBA')
+    px = np.asarray(a).copy()
+    on = px[..., 3] >= 128
+    px[..., 3] = np.where(on, 255, 0)
+    px[~on] = 0
+    return Image.fromarray(px, 'RGBA')
+
+
+def despill_all(im):
+    """絵全体からマゼンタ分（min(R,B)-G）を抜く：シャンデリアの飾りを透明っぽく（白っぽく）する"""
+    px = np.asarray(im.convert('RGBA')).astype(np.int16)
+    sp = np.clip(np.minimum(px[..., 0], px[..., 2]) - px[..., 1], 0, None)
+    px[..., 0] -= sp
+    px[..., 2] -= sp
+    return Image.fromarray(np.clip(px, 0, 255).astype(np.uint8), 'RGBA')
+
+
 def items(path, n):
     """シートから大きいかたまりを n 個（上の段から左→右の順）"""
     im = unmix(path)
@@ -121,11 +141,11 @@ def items(path, n):
 # 名前と、ゲームでの幅（ワールドの px）
 FURN = [('piano', 150), ('aquarium', 230), ('vending', 76), ('sofa', 160), ('armchair', 72), ('table', 84), ('fire', 150), ('fire_off', 150)]
 for (name, w), im in zip(FURN, items('assets/raw/home/lounge_furn.jpg', len(FURN))):
-    im = im.resize((w, max(1, round(im.height * w / im.width))), Image.LANCZOS)
+    im = rs(im, (w, max(1, round(im.height * w / im.width))))
     im.save(f'{OUT}/{name}.png')
     print(name, im.size)
 for (name, w), im in zip([('elev_c', 176), ('elev_o', 176)], items('assets/raw/home/elevator.jpg', 2)):
-    im = im.resize((w, max(1, round(im.height * w / im.width))), Image.LANCZOS)
+    im = rs(im, (w, max(1, round(im.height * w / im.width))))
     im.save(f'{OUT}/{name}.png')
     print(name, im.size)
 
@@ -158,23 +178,23 @@ def cans_of(path, n, close=3, rows=False):
 
 cans = cans_of('assets/raw/home/cans1.png', 4) + cans_of('assets/raw/home/cans2.png', 6)
 for name, im in zip(CANS, cans):
-    im = im.resize((48, max(1, round(im.height * 48 / im.width))), Image.LANCZOS)
+    im = rs(im, (48, max(1, round(im.height * 48 / im.width))))
     im.save(f'{OUT}/{name}.png')
     print(name, im.size)
 
 
 # 豪華な飾り：シャンデリア（点灯・消灯）・赤じゅうたん・ロープの柵・看板・窓（昼・夜）
 def save_w(name, im, w):
-    im = im.resize((w, max(1, round(im.height * w / im.width))), Image.LANCZOS)
+    im = rs(im, (w, max(1, round(im.height * w / im.width))))
     im.save(f'{OUT}/{name}.png')
     print(name, im.size)
 
 
 for name, im in zip(['chand', 'chand_off'], cans_of('assets/raw/home/chandelier.jpg', 2, 6)):
-    save_w(name, im, 120)
+    save_w(name, despill_all(im), 120)
 car = cans_of('assets/raw/home/carpet.png', 3, 4)
 # じゅうたんは入口〜受付のラグまで（幅 112・高さ 220 に引きのばす）
-car[0].resize((112, 220), Image.LANCZOS).save(f'{OUT}/carpet.png')
+rs(car[0], (112, 220)).save(f'{OUT}/carpet.png')
 print('carpet')
 save_w('rope', car[1], 50)
 save_w('sign', car[2], 44)
@@ -191,7 +211,7 @@ for (name, w), im in zip([('claw_o', 56), ('claw_c', 42), ('claw_top', 46), ('cr
 PL = ['plush_slime', 'plush_rabbit', 'plush_mush', 'plush_cat', 'plush_owl', 'plush_ghost', 'plush_dragon', 'plush_white']
 for name, im in zip(PL, cans_of('assets/raw/home/plush.png', 8, 3, True)):
     W = 72
-    im = im.resize((W, max(1, round(im.height * W / im.width))), Image.LANCZOS)
+    im = rs(im, (W, max(1, round(im.height * W / im.width))))
     im.save(f'rbx/assets/home/{name}.png')
     print(name, im.size)
 
