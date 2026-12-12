@@ -85,6 +85,15 @@ def unmix(path):
         _, (iy, ix) = ndimage.distance_transform_edt(~core, return_indices=True)
         ring = mask & ~core
         px[ring, :3] = px[iy[ring], ix[ring], :3]
+    # ふちの色抜き：線の色が背景のマゼンタとまざって紫になっているので、ふちから5画素の暗い所だけマゼンタ分（min(R,B)-G）を引く
+    # （明るいピンク＝クレーンの台などは、もとの色なので残す）
+    f = px[..., :3].astype(np.int16)
+    lum = f[..., 0] * 0.3 + f[..., 1] * 0.59 + f[..., 2] * 0.11
+    band = mask & ~ndimage.binary_erosion(mask, iterations=5) & (lum < 140)
+    sp = np.clip(np.minimum(f[..., 0], f[..., 2]) - f[..., 1], 0, None)
+    for c in (0, 2):
+        f[..., c] = np.where(band, f[..., c] - sp, f[..., c])
+    px[..., :3] = np.clip(f, 0, 255).astype(np.uint8)
     px[..., 3] = np.where(mask, 255, 0)
     px[~mask] = 0
     return Image.fromarray(px, 'RGBA')
