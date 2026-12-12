@@ -345,7 +345,7 @@ local function drawItems()
 			local g = Sprite.new("Misc/glow")
 			g.AnchorPoint = Vector2.new(0.5, 0.5)
 			g.Size = UDim2.fromOffset(fx.light[3], math.floor(fx.light[3] * 0.9))
-			g.ImageColor3 = Color3.fromRGB(255, 200, 110)
+			g.ImageColor3 = fx.lightC or Color3.fromRGB(255, 200, 110)
 			g.ImageTransparency = 0.35
 			g.Parent = S.ents
 			o.glow = g
@@ -783,6 +783,9 @@ local function fxTick(dt: number)
 					o.roamT = nil
 				end
 			end
+			if fx.shake and o.base and o.on then
+				o.img.Position = UDim2.fromOffset(o.base.X + math.random(-1, 1), o.base.Y)
+			end
 			if fx.sway then
 				o.img.Rotation = if o.on then math.sin(t * 1.6 + o.i) * 3 else 0
 			end
@@ -798,6 +801,10 @@ local function fxTick(dt: number)
 					o.fxN = 0.22
 					local p = o.at(fx.mist[1], fx.mist[2])
 					bit(o, p + Vector2.new(math.random(-2, 2), 0), nil, Color3.fromRGB(235, 245, 255), 5, Vector2.new(math.random(-5, 5), -26), 1.4)
+				elseif fx.bubbles then
+					o.fxN = 0.3
+					local p = o.at(fx.bubbles[1], fx.bubbles[2])
+					bit(o, p + Vector2.new(math.random(-6, 6), math.random(-4, 4)), nil, Color3.fromRGB(190, 230, 255), 4, Vector2.new(math.random(-4, 4), -10), 0.9)
 				elseif fx.wind then
 					o.fxN = 0.35
 					local p = o.at(fx.wind[1], fx.wind[2])
