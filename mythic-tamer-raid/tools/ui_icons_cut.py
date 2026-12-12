@@ -10,7 +10,8 @@ import sys
 SHEETS = [('assets/raw/ui_icons_sheet.jpg', 4, ['lock', 'check', 'note', 'drop', 'medal_1', 'medal_2', 'medal_3', 'tree',
            'hand', 'trophy', 'talk', 'door', 'fountain', 'star', 'sparkle', 'bell']),
           ('assets/raw/room_icons.jpg', 2, ['room_sofa', 'room_gear', 'room_roller', 'room_heart']),
-          ('assets/raw/menu_icons.jpg', 4, ['menu_class', 'menu_class2', 'menu_room', 'menu_key'])]  # 上のメニュー（横1列）
+          ('assets/raw/menu_icons.jpg', 4, ['menu_class', 'menu_class2', 'menu_room', 'menu_key']),
+          ('assets/raw/menu_town.jpg', 1, ['menu_town'])]  # 上のメニュー（横1列）
 if len(sys.argv) > 1:
     SHEETS = [s for s in SHEETS if sys.argv[1] in s[0]]
 H = 40  # 出来上がりの大きさの目安（いちばん長い辺）
