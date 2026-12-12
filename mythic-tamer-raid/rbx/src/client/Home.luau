@@ -687,9 +687,10 @@ local function placeAv(ent, dt: number)
 			else
 				local st = SEATS[v[1]] or { hip = 16 }
 				px += ent.seat.sx or 0
-				cx, cy = 0, -st.hip - 27 -- こし（絵の 75 ドット目）が座面に
-				clip = { -70, -130, 70, -st.hip }
-				legs = -st.hip
+				-- こし（絵の 75 ドット目）を座面に沈めて、下（もも・すね）は見せない。
+				-- すねだけを座面の下に出すと、足が短く浮いて見えて不自然だった
+				cx, cy = 0, -st.hip - 23
+				clip = { -70, -130, 70, -st.hip + 2 }
 			end
 		end
 	end
