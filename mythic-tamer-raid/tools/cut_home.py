@@ -61,15 +61,16 @@ F4 = [('upiano', 62), ('tank', 56), ('mirror', 30), ('sunflower', 30), ('fridge'
 W2 = [('wshelf', 50), ('rmirror', 32), ('wreath', 36), ('garland', 60), ('cuckoo', 30), ('photo', 36), ('window2', 56), ('cork', 50)]
 F5 = [('armchair', 40), ('stool', 22), ('bench', 64), ('zabuton', 30), ('rtable', 50), ('kotatsu', 58), ('drawers', 46), ('sbed', 52)]
 F6 = [('pbed', 62), ('hsofa', 60), ('bchair', 26), ('mtable', 34), ('vanity', 52), ('pwardrobe', 46), ('starlamp', 28), ('cloudrug', 84)]
+F8 = [('csofa', 80), ('ctable', 22), ('sideboard', 64), ('blamp', 40), ('oakchair', 34), ('ishelf', 32), ('mbed', 96), ('olive', 34)]  # シンプル・シック
 F7 = [(None, 0), ('eggchair', 42), ('marble', 30), ('monstera', 42), ('arclamp', 42), (None, 0), (None, 0), (None, 0)]  # None＝ななめの絵なので使わない
-for path, names in (('furn1', F1), ('furn2', F2), ('wall_off', F3), ('furn4', F4), ('wall2', W2), ('furn3', F5), ('furn5', F6), ('furn6', F7)):
+for path, names in (('furn1', F1), ('furn2', F2), ('wall_off', F3), ('furn4', F4), ('wall2', W2), ('furn3', F5), ('furn5', F6), ('furn6', F7), ('furn7', F8)):
     got = items(f'assets/raw/home/{path}.jpg', len(names))
     for (name, w), im in zip(names, got):
         if name is None:
             continue
         W = w * 2
         im = im.resize((W, max(1, round(im.height * W / im.width))), Image.LANCZOS)
-        if name == 'fan':
+        if name in ('fan', 'blamp'):
             # 網のすきまから背景のマゼンタが見えているので、絵全体からマゼンタ分（min(R,B)-G）を抜く
             px = np.asarray(im).astype(np.int16)
             sp = np.clip(np.minimum(px[..., 0], px[..., 2]) - px[..., 1], 0, None)

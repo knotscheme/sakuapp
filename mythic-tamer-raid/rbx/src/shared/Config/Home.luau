@@ -21,7 +21,7 @@ M.SIZES = {
 
 -- 家具。fw×fd＝床の上で場所をとる大きさ（当たり判定）。wall＝壁にかけるもの。rug＝上を歩ける（ほかの家具とも重ねられる）
 -- act：sit＝座る（sy＝座ったときに体を上げる高さ）／lie＝寝ころぶ／toggle＝つける・消す（Home/<id>_off が消えた絵）／closet＝着せかえ／pet＝ペットが寝る／clock＝時計／chest＝家具をしまう箱
-M.ORDER = { "chair", "stable", "plant", "rug", "lamp", "table", "desk", "sofa", "bed", "shelf", "wardrobe", "chest", "petbed", "tv", "fire", "partition", "poster", "clock", "window", "painting", "upiano", "tank", "mirror", "sunflower", "fridge", "pcdesk", "record", "fan", "wshelf", "rmirror", "wreath", "garland", "cuckoo", "photo", "window2", "cork", "armchair", "stool", "bench", "zabuton", "hsofa", "bchair", "eggchair", "rtable", "kotatsu", "mtable", "marble", "sbed", "pbed", "drawers", "pwardrobe", "vanity", "cloudrug", "monstera", "starlamp", "arclamp" }
+M.ORDER = { "chair", "stable", "plant", "rug", "lamp", "table", "desk", "sofa", "bed", "shelf", "wardrobe", "chest", "petbed", "tv", "fire", "partition", "poster", "clock", "window", "painting", "upiano", "tank", "mirror", "sunflower", "fridge", "pcdesk", "record", "fan", "wshelf", "rmirror", "wreath", "garland", "cuckoo", "photo", "window2", "cork", "armchair", "stool", "bench", "zabuton", "hsofa", "bchair", "eggchair", "rtable", "kotatsu", "mtable", "marble", "sbed", "pbed", "drawers", "pwardrobe", "vanity", "cloudrug", "monstera", "starlamp", "arclamp", "csofa", "oakchair", "ctable", "sideboard", "ishelf", "mbed", "blamp", "olive" }
 -- 家具のカテゴリ（家具屋・模様替えのタブ）。{ キー, 名前, 短い名前 }
 M.CATS = {
 	{ "seat", "いす・ソファ", "いす" },
@@ -89,6 +89,15 @@ M.ITEMS = {
 	monstera = { n = "モンステラ", cat = "deco", price = 5000, fw = 36, fd = 16 },
 	starlamp = { n = "星のライト", cat = "elec", price = 4000, fw = 24, fd = 14 },
 	arclamp = { n = "アーチライト", cat = "elec", price = 7000, fw = 40, fd = 14 },
+	-- シンプル・シック（assets/raw/home/furn7.jpg）
+	csofa = { n = "グレーのソファ", cat = "seat", price = 13000, fw = 80, fd = 24, act = "sit" },
+	oakchair = { n = "オークのラウンジチェア", cat = "seat", price = 6000, fw = 34, fd = 18, act = "sit" },
+	ctable = { n = "大理石のサイドテーブル", cat = "table", price = 3000, fw = 22, fd = 14 },
+	sideboard = { n = "オークのサイドボード", cat = "bed", price = 9000, fw = 64, fd = 18 },
+	ishelf = { n = "アイアンの棚", cat = "bed", price = 7000, fw = 32, fd = 16 },
+	mbed = { n = "シンプルなベッド", cat = "bed", price = 12000, fw = 96, fd = 48, act = "lie" },
+	blamp = { n = "モダンなアーチライト", cat = "elec", price = 6000, fw = 40, fd = 14 },
+	olive = { n = "オリーブの木", cat = "deco", price = 5000, fw = 34, fd = 16 },
 	-- ぬいぐるみ：ラウンジのクレーンゲームの景品（お店では買えない）
 	plush_slime = { n = "スライムのぬいぐるみ", cat = "plush", price = 0, crane = true, fw = 32, fd = 16 },
 	plush_rabbit = { n = "ラビットのぬいぐるみ", cat = "plush", price = 0, crane = true, fw = 32, fd = 16 },

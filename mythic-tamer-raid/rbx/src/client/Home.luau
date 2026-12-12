@@ -30,10 +30,13 @@ local SEATS = {
 	hsofa = { xs = { -14, 14 }, hip = 15 },
 	bchair = { xs = { 0 }, hip = 20 },
 	eggchair = { xs = { 0 }, hip = 32 },
+	csofa = { xs = { -22, 0, 22 }, hip = 17 },
+	oakchair = { xs = { 0 }, hip = 16 },
 }
 -- 寝る：絵を横にして、頭だけをまくらの上に（体はふとんの下）。家具の下のまん中から見た位置
 local LIE = {
 	bed = { c = Vector2.new(-16.5, -43), cf = Vector2.new(16.5, -38), clip = { -42, -64, -8, -12 } },
+	mbed = { c = Vector2.new(-14, -28), cf = Vector2.new(14, -29), clip = { -46, -50, -6, -18 } },
 	-- up＝まくらが奥にある正面向きのベッド：絵は立てたまま、頭（あごまで）だけをまくらの上に。hx,hy＝頭のまん中
 	sbed = { up = true, hx = -6, hy = -52 },
 	pbed = { up = true, hx = 0, hy = -37 },
