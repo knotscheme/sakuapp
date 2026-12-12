@@ -516,12 +516,15 @@ function M.build(ctx)
 		TweenService:Create(g, TweenInfo.new(1.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { ImageTransparency = 0.7 }):Play()
 	end
 	-- クレーンゲームの台（ライトが点滅）
-	local cr = spr("crane_a")
-	cr.AnchorPoint = Vector2.new(0.5, 1)
-	cr.Position = UDim2.fromOffset(L.CRANE[1], L.CRANE[2])
-	cr.ZIndex = 2000 + L.CRANE[2]
-	cr.Parent = ctx.actors
-	S.crane = keep(cr)
+	S.cranes = {}
+	for _, x in L.CRANES do
+		local cr = spr("crane_a")
+		cr.AnchorPoint = Vector2.new(0.5, 1)
+		cr.Position = UDim2.fromOffset(x, L.CRANE_Y)
+		cr.ZIndex = 2000 + L.CRANE_Y
+		cr.Parent = ctx.actors
+		table.insert(S.cranes, keep(cr))
+	end
 	S.blink = 0
 	Crane.close()
 	-- タップ・近くで押すボタン
@@ -535,14 +538,16 @@ function M.build(ctx)
 	table.insert(hits, { p = Vector2.new(L.CAFE[1], L.CAFE[2]), lbl = "注文", who = "カフェ", ic = "Icon/talk", my = -150, far = 60, fn = function()
 		cafeOrder()
 	end })
-	table.insert(hits, { p = Vector2.new(L.CRANE_FRONT[1], L.CRANE_FRONT[2]), lbl = "あそぶ", who = "クレーンゲーム（1回 " .. L.CRANE_COST .. "コイン）", ic = "Icon/coin", my = -240, far = 70, fn = function()
-		if Crane.isOpen() then
-			Crane.close()
-		else
-			closePiano()
-			Crane.open(ctx)
-		end
-	end })
+	for _, x in L.CRANES do
+		table.insert(hits, { p = Vector2.new(x, L.CRANE_Y + 24), lbl = "あそぶ", who = "クレーンゲーム（1回 " .. L.CRANE_COST .. "コイン）", ic = "Icon/coin", my = -240, far = 60, fn = function()
+			if Crane.isOpen() then
+				Crane.close()
+			else
+				closePiano()
+				Crane.open(ctx)
+			end
+		end })
+	end
 	table.insert(hits, { p = Vector2.new(L.EXIT[1], L.EXIT[2]), lbl = "出る", who = "館の入口", ic = "Icon/talk", my = -60, far = 70, fn = function()
 		closePiano()
 		task.spawn(function()
@@ -605,13 +610,17 @@ function M.update(_dt: number, st, me)
 		end
 	end
 	-- クレーンの台のライト・シャンデリアのきらめき
-	local cr = S.crane
-	if cr and cr.Parent then
+	if S.cranes then
 		S.blink += _dt
 		if S.blink > 0.45 then
 			S.blink = 0
 			S.blinkB = not S.blinkB
-			Sprite.apply(cr, if S.blinkB then "Lounge/crane_b" else "Lounge/crane_a")
+			for i, cr in S.cranes do
+				if cr.Parent then
+					-- 2台は交互に光る
+					Sprite.apply(cr, if S.blinkB == (i % 2 == 0) then "Lounge/crane_b" else "Lounge/crane_a")
+				end
+			end
 		end
 	end
 	if S.chands and S.actors and S.actors.Parent then
