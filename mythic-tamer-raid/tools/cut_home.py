@@ -59,16 +59,17 @@ F2 = [('rug', 100), ('plant', 38), ('lamp', 24), ('tv', 48), ('stable', 30), ('p
 F3 = [('window', 54), ('poster', 36), ('clock', 32), ('painting', 52), ('lamp_off', 24), ('tv_off', 48), ('fire_off', 64)]
 F4 = [('upiano', 62), ('tank', 56), ('mirror', 30), ('sunflower', 30), ('fridge', 36), ('pcdesk', 58), ('record', 44), ('fan', 24)]
 W2 = [('wshelf', 50), ('rmirror', 32), ('wreath', 36), ('garland', 60), ('cuckoo', 30), ('photo', 36), ('window2', 56), ('cork', 50)]
-F5 = [('armchair', 40), ('stool', 22), ('bench', 64), ('zabuton', 30), ('rtable', 50), ('kotatsu', 58), ('drawers', 46), ('sbed', 52)]
-F6 = [('pbed', 62), ('hsofa', 60), ('bchair', 26), ('mtable', 34), ('vanity', 52), ('pwardrobe', 46), ('starlamp', 28), ('cloudrug', 84)]
+F5 = [('armchair', 40), ('stool', 22), ('bench', 64), ('zabuton', 30), ('rtable', 50), ('kotatsu', 58), ('drawers', 46), (None, 0)]  # sbed は beds2（横向き）に作り直し
+F6 = [(None, 0), ('hsofa', 60), ('bchair', 26), ('mtable', 34), ('vanity', 52), ('pwardrobe', 46), ('starlamp', 28), ('cloudrug', 84)]
 F8 = [('csofa', 80), ('ctable', 22), ('sideboard', 64), ('blamp', 40), ('oakchair', 34), ('ishelf', 32), ('mbed', 96), ('olive', 34)]  # シンプル・シック
 W3 = [('wart', 34), ('bmirror', 36), ('wclock', 30), ('oshelf', 52), ('awindow', 40), ('frames3', 56), ('ivy', 40), ('sconce', 32)]  # シック・壁
 F9 = [('bsofa', 66), ('wtable', 60), ('rdtable', 46), ('canechair', 26), ('wwardrobe', 46), ('tvboard', 62), ('wbed', 92), ('ltable', 26)]  # シック2
 F10 = [('lxsofa', 82), ('lxtable', 54), ('lxcabinet', 46), ('lxbed', 76), ('lxlamp', 26), ('lxchair', 48), ('lxvanity', 58), ('lxbook', 52)]  # プレミアム（ダイヤ）：月夜のラグジュアリー
 F11 = [('cfsofa', 82), ('cftable', 54), ('cfshelf', 44), ('cfbed', 84), ('cflamp', 36), ('cfchair', 44), ('cfcounter', 62), ('cfplant', 38)]  # プレミアム（ダイヤ）：カフェモダン
 F12 = [('ubsofa', 80), ('ubtable', 60), ('ubshelf', 42), ('ubbed', 84), ('ublamp', 40), ('ubchair', 74), ('ubtv', 70), ('ubplant', 30)]  # プレミアム（ダイヤ）：アーバンモダン
+B2 = [('sbed', 92), ('pbed', 100)]  # 横向きに作り直したベッド（寝られる）
 F7 = [(None, 0), ('eggchair', 42), ('marble', 30), ('monstera', 42), ('arclamp', 42), (None, 0), (None, 0), (None, 0)]  # None＝ななめの絵なので使わない
-for path, names in (('furn1', F1), ('furn2', F2), ('wall_off', F3), ('furn4', F4), ('wall2', W2), ('furn3', F5), ('furn5', F6), ('furn6', F7), ('furn7', F8), ('wall3', W3), ('furn8', F9), ('furn9', F10), ('furn10', F11), ('furn11', F12)):
+for path, names in (('furn1', F1), ('furn2', F2), ('wall_off', F3), ('furn4', F4), ('wall2', W2), ('furn3', F5), ('furn5', F6), ('furn6', F7), ('furn7', F8), ('wall3', W3), ('furn8', F9), ('furn9', F10), ('furn10', F11), ('furn11', F12), ('beds2', B2)):
     got = items(f'assets/raw/home/{path}.jpg', len(names))
     for (name, w), im in zip(names, got):
         if name is None:

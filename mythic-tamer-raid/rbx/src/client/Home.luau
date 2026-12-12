@@ -51,8 +51,8 @@ local LIE = {
 	cfbed = { c = Vector2.new(-4, -35), cf = Vector2.new(4, -35), clip = ON_BED },
 	ubbed = { c = Vector2.new(-4, -33), cf = Vector2.new(4, -33), clip = ON_BED },
 	-- up＝まくらが奥にある正面向きのベッド：絵は立てたまま、頭（あごまで）だけをまくらの上に。hx,hy＝頭のまん中
-	sbed = { up = true, hx = -6, hy = -52 },
-	pbed = { up = true, hx = 0, hy = -37 },
+	sbed = { c = Vector2.new(-6, -32), cf = Vector2.new(6, -32), clip = ON_BED },
+	pbed = { c = Vector2.new(-4, -34), cf = Vector2.new(4, -34), clip = ON_BED },
 }
 -- 使える家具に近づくと出るボタンの名前
 local ACT_N = { sit = "すわる", lie = "ねる", closet = "きがえる", chest = "模様替え" }
