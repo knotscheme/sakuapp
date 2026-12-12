@@ -1113,11 +1113,11 @@ R.Act.OnServerInvoke = function(plr, action, a, b)
 			put(Vector2.new(Lounge.SPAWN[1], Lounge.SPAWN[2]))
 			return { ok = true }
 		elseif a == "exit" then
-			-- ラウンジの入口 → 街の館の前
+			-- ラウンジの入口 → 街の館の前。b＝"menu"（上のメニューの「街へ」）は噴水の前へ
 			if not pos or not Lounge.inLounge(pos.X) then
 				return { err = "?" }
 			end
-			put(door)
+			put(if b == "menu" then Vector2.new(640, 490) else door)
 			return { ok = true }
 		elseif a == "sit" then
 			local st = Lounge.SEATS[tonumber(b) or 0]
