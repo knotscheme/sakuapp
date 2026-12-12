@@ -13,8 +13,23 @@ local M = {}
 local S: any = nil -- 開いているあいだの様子
 
 local SIDE, TOP, BOT = 14, 12, 16 -- 左右の壁の厚み・天井・手前のふち
-local SPEED = 115
+local SPEED = 125 -- 街と同じ歩く速さ
 local AY = 118 / 128 -- アバターの絵の足もとの高さ（街と同じ）
+local VIEW_H = 380 -- 街と同じ：画面の縦に入るピクセル（キャラの大きさを街とそろえる）
+-- アバターの絵（96×96 で表示）：まん中から足もとまで 40.5、こしは足もとから 13.5 上
+local CY_STAND = -(AY - 0.5) * 96
+-- 座る：xs＝座る所（家具のまん中から）、hip＝床からこしまでの高さ。こしより下は見せない（座った形に見える）
+-- 家具の絵と重ねた見本で決めた（scratchpad/seatprev.py）
+local SEATS = {
+	chair = { xs = { 0 }, hip = 17 },
+	sofa = { xs = { -18, 18 }, hip = 17 },
+}
+-- 寝る：絵を横にして、頭だけをまくらの上に（体はふとんの下）。家具の下のまん中から見た位置
+local LIE = {
+	bed = { c = Vector2.new(-16.5, -43), cf = Vector2.new(16.5, -38), clip = { -42, -64, -8, -12 } },
+}
+-- 使える家具に近づくと出るボタンの名前
+local ACT_N = { sit = "すわる", lie = "ねる", closet = "きがえる", chest = "模様替え" }
 
 --------------------------------------------------------------------------------
 -- データ
@@ -204,7 +219,7 @@ local function placeObj(o)
 	img.ImageColor3 = if bad then Color3.fromRGB(255, 110, 110) elseif sel then Color3.fromRGB(255, 240, 170) else Color3.new(1, 1, 1)
 	if o.foot then
 		o.foot.Visible = S.edit and o.kind == "f"
-		o.foot.BackgroundColor3 = if bad then UI.C.red elseif sel then UI.C.on else Color3.fromRGB(120, 200, 255)
+		o.foot.BackgroundColor3 = if bad then UI.C.red elseif sel then Color3.fromRGB(90, 225, 120) else Color3.fromRGB(120, 200, 255)
 	end
 end
 
@@ -326,12 +341,14 @@ local function drawRoom()
 	local shadow = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.7, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(34, 10), Parent = me.root })
 	UI.corner(shadow, 100)
 	me.shadow = shadow
+	-- 体はクリップの中（座ったときはこしから下、寝たときはふとんの下をかくす）
+	me.clip = UI.frame({ BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 2, Parent = me.root })
 	local img = Instance.new("ImageLabel")
 	img.BackgroundTransparency = 1
 	img.Size = UDim2.fromOffset(96, 96)
-	img.AnchorPoint = Vector2.new(0.5, AY)
+	img.AnchorPoint = Vector2.new(0.5, 0.5)
 	img.ZIndex = 2
-	img.Parent = me.root
+	img.Parent = me.clip
 	me.img = img
 	me.pose = nil
 	if S.ctx.av then
@@ -358,54 +375,67 @@ end
 
 --------------------------------------------------------------------------------
 -- 見た目の更新（毎フレーム）
+local EDIT_TOP = 50
+local function editBot(): number
+	return if S.drawer then 136 else 46
+end
 local function layout()
 	local gui = S.gui
 	local vs = gui.AbsoluteSize
-	local x, y, sc
+	local sc, x, y
+	local Z = size()
 	if S.edit then
-		-- 模様替え：部屋をまるごと見せる（下に家具の列）
-		local topH, botH = 52, 150
-		local availH = math.max(120, vs.Y - topH - botH)
-		local availW = vs.X - 20
-		sc = math.clamp(availH / S.RH, 0.45, 1.8)
-		if S.RW * sc > availW and sc > 0.7 then
-			sc = math.max(0.7, availW / S.RW)
-		end
-		local rw = S.RW * sc
-		if rw <= availW then
-			x = (vs.X - rw) / 2
+		local top, bot = EDIT_TOP, editBot()
+		local availH = math.max(100, vs.Y - top - bot - 8)
+		if S.ez == "fit" then
+			-- 全体：部屋をまるごと
+			sc = math.min(availH / S.RH, (vs.X - 16) / S.RW)
 		else
-			local fx = SIDE + S.me.x
-			local o = S.sel
-			local v = o and (if o.kind == "f" then S.lay.it[o.i] else S.lay.wi[o.i])
-			if v then
-				fx = SIDE + v[2]
-			end
-			x = math.clamp(vs.X / 2 - fx * sc, vs.X - 10 - rw, 10)
+			-- 拡大：街と同じ大きさ。何もない所をドラッグで動かす
+			sc = vs.Y / VIEW_H
 		end
-		y = topH + (availH - S.RH * sc) / 2
-		S.camX, S.camY = nil, nil
-	else
-		-- ふだん：床と壁の下のほうが画面いっぱいになるくらい大きく。カメラは自分を追いかける
-		local Z = size()
-		local viewH = Z.d + BOT + 96
-		sc = math.clamp(vs.Y / viewH, 0.6, 3)
 		local rw, rh = S.RW * sc, S.RH * sc
-		local fx, fy = SIDE + S.me.x, fy0() + S.me.y - 30
+		if S.camX == nil or S.camSc ~= sc then
+			-- 選んでいる家具か自分のまわりを見せる
+			local fx, fy = SIDE + S.me.x, fy0() + S.me.y - 40
+			S.camX = vs.X / 2 - fx * sc
+			S.camY = top + availH / 2 - fy * sc
+		end
+		-- ドラッグ中に家具を画面の端へ持っていくと、そちらへ動く
+		if S.drag and S.dragP then
+			local e = 50
+			local dx = if S.dragP.X < e then 1 elseif S.dragP.X > vs.X - e then -1 else 0
+			local dy = if S.dragP.Y < top + e then 1 elseif S.dragP.Y > vs.Y - bot - e then -1 else 0
+			if dx ~= 0 or dy ~= 0 then
+				S.camX += dx * 6
+				S.camY += dy * 6
+				S.dragMove = true
+			end
+		end
+		x = if rw <= vs.X - 16 then (vs.X - rw) / 2 else math.clamp(S.camX, vs.X - 8 - rw, 8)
+		y = if rh <= availH then top + (availH - rh) / 2 else math.clamp(S.camY, vs.Y - bot - 4 - rh, top + 4)
+		S.camX, S.camY = x, y
+	else
+		-- ふだん：街と同じ大きさ。カメラは自分を追いかける
+		sc = vs.Y / VIEW_H
+		local rw, rh = S.RW * sc, S.RH * sc
+		local px, py = S.me.x, S.me.y
+		local fx, fy = SIDE + px, fy0() + py - 30
 		local tx = if rw <= vs.X then (vs.X - rw) / 2 else math.clamp(vs.X / 2 - fx * sc, vs.X - rw, 0)
 		local ty = if rh <= vs.Y then (vs.Y - rh) / 2 else math.clamp(vs.Y / 2 - fy * sc, vs.Y - rh, 0)
-		if S.camX == nil or S.camSc ~= sc then
+		if S.camX == nil or S.camSc ~= sc or S.camEdit then
 			S.camX, S.camY = tx, ty
 		else
 			S.camX += (tx - S.camX) * 0.15
 			S.camY += (ty - S.camY) * 0.15
 		end
-		S.camSc = sc
 		x, y = S.camX, S.camY
 	end
+	S.camSc, S.camEdit = sc, S.edit
 	S.scale = sc
 	S.uiscale.Scale = sc
 	S.room.Position = UDim2.fromOffset(math.floor(x), math.floor(y))
+	local _ = Z
 end
 
 local function setPose(me, pose: string)
@@ -452,8 +482,19 @@ local function useItem(i: number)
 	end
 	local me = S.me
 	if c.act == "sit" or c.act == "lie" then
-		me.seat = { i = i, act = c.act }
+		-- いちばん近い座る所
+		local sx, bd = 0, math.huge
+		for _, x in (SEATS[v[1]] or { xs = { 0 } }).xs do
+			local d = math.abs(v[2] + c.fw / 2 + x - me.x)
+			if d < bd then
+				sx, bd = x, d
+			end
+		end
+		me.seat = { i = i, act = c.act, sx = sx }
 		me.tx, me.ty = nil, nil
+		if c.act == "lie" then
+			me.flip = false
+		end
 		Audio.sfx("click")
 	elseif c.act == "toggle" then
 		v[5] = not (v[5] ~= false)
@@ -479,6 +520,90 @@ local function useItem(i: number)
 	end
 end
 
+local placePop: () -> () = function() end -- 下で中身を入れる
+local moveSel: (Vector2) -> () = function(_) end
+
+-- 近くの使える家具（前に立っているもの）。出口のマットの上なら "door"
+local function nearUse(): any
+	local me = S.me
+	local Z = size()
+	if me.y > Z.d - 16 and math.abs(me.x - Z.w / 2) < C.DOOR / 2 + 8 then
+		return "door"
+	end
+	local best, bd = nil, math.huge
+	for i, v in S.lay.it do
+		local c = C.ITEMS[v[1]]
+		if c and c.act and (not S.visit or c.act == "sit" or c.act == "lie") then
+			local ex = math.clamp(me.x, v[2], v[2] + c.fw)
+			local dx = math.abs(me.x - ex)
+			local dy = me.y - (v[3] + c.fd)
+			if dx <= 16 and dy >= -6 and dy <= 30 then
+				local d = dx + math.abs(dy - 8)
+				if d < bd then
+					best, bd = i, d
+				end
+			end
+		end
+	end
+	return best
+end
+
+-- 右下の大きいボタン（近づくと出る）
+local function updateAct()
+	if not S.actBox then
+		return
+	end
+	local me = S.me
+	local key, label, target = nil, nil, nil
+	if S.edit then
+		key = nil
+	elseif me.seat then
+		key, label = "up", "たつ"
+	else
+		target = nearUse()
+		if target == "door" then
+			key, label = "door", "へやを出る"
+		elseif target then
+			local v = S.lay.it[target]
+			local c = C.ITEMS[v[1]]
+			if c.act == "toggle" then
+				label = if v[5] ~= false then "けす" else "つける"
+			elseif c.act == "pet" then
+				label = if S.pet and S.pet.bed == target then "ペットをおこす" else "ペットをねかせる"
+			else
+				label = ACT_N[c.act]
+			end
+			key = label and (tostring(target) .. label)
+		end
+	end
+	S.actI = target
+	if key == S.actK then
+		return
+	end
+	S.actK = key
+	for _, ch in S.actBox:GetChildren() do
+		ch:Destroy()
+	end
+	if not label then
+		return
+	end
+	local b = UI.btn(S.actBox, { text = label, kind = "green", ts = 17, size = UDim2.fromScale(1, 1) }, function()
+		if not S or S.edit then
+			return
+		end
+		if S.me.seat then
+			standUp()
+		elseif S.actI == "door" then
+			M.close()
+			return
+		elseif S.actI then
+			useItem(S.actI)
+		end
+		S.actK = nil
+	end)
+	b.ZIndex = 12
+end
+
 local function step(dt: number)
 	if not S then
 		return
@@ -488,6 +613,13 @@ local function step(dt: number)
 		return
 	end
 	layout()
+	if S.edit then
+		if S.drag and S.dragMove and S.dragP then
+			S.dragMove = false
+			moveSel(toRoom(S.dragP))
+		end
+		placePop()
+	end
 	local me = S.me
 	-- キーボード（WASD・矢印）
 	local kv = Vector2.zero
@@ -525,7 +657,7 @@ local function step(dt: number)
 		standUp()
 		me.tx, me.ty, me.use, me.exit = nil, nil, nil, nil
 		local q = Vector2.new(me.x, me.y) + kv.Unit * SPEED * spd * dt
-		me.flip = kv.X > 0 or (kv.X == 0 and me.flip)
+		me.flip = kv.X < 0 or (kv.X == 0 and me.flip) -- flip＝左向き（街と同じ）
 		if walkable(q.X, q.Y) then
 			me.x, me.y = q.X, q.Y
 		elseif walkable(q.X, me.y) then
@@ -546,7 +678,7 @@ local function step(dt: number)
 		else
 			local q = if m <= st then t else p + v.Unit * st
 			if math.abs(v.X) > 1 then
-				me.flip = v.X > 0
+				me.flip = v.X < 0
 			end
 			if walkable(q.X, q.Y) then
 				me.x, me.y = q.X, q.Y
@@ -580,9 +712,11 @@ local function step(dt: number)
 	else
 		me.moving = false
 	end
-	-- 自分を描く
-	local lift, rot, z = 0, 0, 100 + math.floor(me.y)
+	-- 自分を描く（root＝足もと。座る・寝るときは家具の下のまん中）
+	local z = 100 + math.floor(me.y)
 	local px, py = me.x, me.y
+	local cx, cy, rot = 0, CY_STAND, 0
+	local clip = { -70, -130, 70, 20 }
 	if me.seat then
 		local v = S.lay.it[me.seat.i]
 		local c = v and C.ITEMS[v[1]]
@@ -590,22 +724,28 @@ local function step(dt: number)
 			me.seat = nil
 		else
 			z = 100 + math.floor(v[3] + c.fd) + 1
-			if me.seat.act == "sit" then
-				px, py = v[2] + c.fw / 2, v[3] + c.fd - 3
-				lift = c.sy or 16
-			else
-				-- ベッド：まくらの方（反転していなければ左）に頭
-				-- 絵の中心（足もとから 40 上）でまわるので、ふとんのまん中に体がくるように
-				px, py = v[2] + c.fw / 2 + (if v[4] then 4 else -4), v[3] + c.fd - 2
-				lift = -5
+			px, py = v[2] + c.fw / 2, v[3] + c.fd
+			local L = LIE[v[1]]
+			if me.seat.act == "lie" and L then
+				local cc = if v[4] then L.cf else L.c
+				cx, cy = cc.X, cc.Y
 				rot = if v[4] then 90 else -90
+				local k = L.clip
+				clip = if v[4] then { -k[3], k[2], -k[1], k[4] } else k
+			else
+				local st = SEATS[v[1]] or { hip = 16 }
+				px += me.seat.sx or 0
+				cx, cy = 0, -st.hip + CY_STAND + 13.5
+				clip = { -70, -130, 70, -st.hip + 3 }
 			end
 		end
 	end
 	local fp = floorPt(px, py)
 	me.root.Position = UDim2.fromOffset(fp.X, fp.Y)
 	me.root.ZIndex = z
-	me.img.Position = UDim2.fromOffset(0, -lift)
+	me.clip.Position = UDim2.fromOffset(clip[1], clip[2])
+	me.clip.Size = UDim2.fromOffset(clip[3] - clip[1], clip[4] - clip[2])
+	me.img.Position = UDim2.fromOffset(cx - clip[1], cy - clip[2])
 	me.img.Rotation = rot
 	me.shadow.Visible = me.seat == nil
 	if me.moving then
@@ -625,7 +765,7 @@ local function step(dt: number)
 			tgt = Vector2.new(v[2] + c.fw / 2, v[3] + c.fd - 8)
 		else
 			pet.bed = nil
-			tgt = Vector2.new(me.x + (if me.flip then -34 else 34), me.y + 2)
+			tgt = Vector2.new(me.x + (if me.flip then 34 else -34), me.y + 2) -- 主人の後ろ
 		end
 		local p = Vector2.new(pet.x, pet.y)
 		local v = tgt - p
@@ -635,7 +775,7 @@ local function step(dt: number)
 			local st = math.min(m, (if m > 120 then 200 else 100) * dt)
 			p += v.Unit * st
 			if math.abs(v.X) > 1 then
-				pet.flip = v.X > 0
+				pet.flip = v.X < 0
 			end
 			pet.sleep = false
 		elseif pet.bed then
@@ -654,6 +794,7 @@ local function step(dt: number)
 		local k = if pet.sleep then 1 + math.sin(os.clock() * 2.4) * 0.03 else 1
 		pet.img.Size = UDim2.fromOffset(pet.w, pet.h * k)
 	end
+	updateAct()
 end
 
 --------------------------------------------------------------------------------
@@ -752,7 +893,7 @@ local function snapTo(v: number, g: number): number
 	return math.floor(v / g + 0.5) * g
 end
 
-local function moveSel(rp: Vector2)
+moveSel = function(rp: Vector2)
 	local d = S.drag
 	if not d then
 		return
@@ -765,6 +906,7 @@ local function moveSel(rp: Vector2)
 		local y = math.clamp(snapTo(rp.Y - fy0() - d.off.Y, C.CELL), 0, Z.d - c.fd)
 		if x ~= v[2] or y ~= v[3] then
 			v[2], v[3] = x, y
+			S.dragMoved = true
 			refreshObjs()
 		end
 	else
@@ -772,20 +914,48 @@ local function moveSel(rp: Vector2)
 		local x, y = C.wsnap(v[1], rp.X - SIDE - d.off.X, TOP + C.WALL_H - rp.Y - d.off.Y, Z.w)
 		if x ~= v[2] or y ~= v[3] then
 			v[2], v[3] = x, y
+			S.dragMoved = true
 			refreshObjs()
 		end
+	end
+end
+
+-- もどす（1手前）のための記録
+local function cloneLay(l)
+	local it, wi = {}, {}
+	for _, v in l.it do
+		table.insert(it, table.clone(v))
+	end
+	for _, v in l.wi do
+		table.insert(wi, table.clone(v))
+	end
+	return { it = it, wi = wi }
+end
+local function pushHist()
+	S.hist = S.hist or {}
+	table.insert(S.hist, cloneLay(S.lay))
+	if #S.hist > 40 then
+		table.remove(S.hist, 1)
 	end
 end
 
 local function pressEdit(rp: Vector2, input: InputObject)
 	local kind, i = hitItem(rp, false)
 	if not kind or not i then
+		-- 何もない所：選ぶのをやめて、ドラッグで画面を動かす
+		local had = S.sel ~= nil
 		S.sel = nil
 		S.drag = nil
+		S.pan = { input = input, p0 = Vector2.new(input.Position.X, input.Position.Y), c0 = Vector2.new(S.camX or 0, S.camY or 0) }
 		refreshObjs()
-		M.drawBar()
+		if had then
+			M.drawBar()
+		end
 		return
 	end
+	pushHist()
+	S.dragMoved = false
+	S.drawer = false -- 家具を動かすときは引き出しをしまって部屋を広く見せる
 	S.sel = { kind = kind, i = i }
 	if kind == "f" then
 		local v = S.lay.it[i]
@@ -809,8 +979,10 @@ local function clearBar()
 end
 
 -- 空いている場所をさがして置く（まん中から近い順）
-local function findSpot(k: string): (number?, number?)
+local function findSpot(k: string, tx: number?, ty: number?): (number?, number?)
 	local Z = size()
+	tx = tx or Z.w / 2
+	ty = ty or Z.d / 2
 	local c = C.ITEMS[k]
 	if c.wall then
 		local s = C.WSIZE[k]
@@ -820,7 +992,7 @@ local function findSpot(k: string): (number?, number?)
 				local x2, y2 = C.wsnap(k, x, y, Z.w)
 				local e = { k, x2, y2 }
 				if C.wfits(e, S.lay.wi, Z.w) then
-					local dd = math.abs(x2 - Z.w / 2) + math.abs(y2 - C.WALL_H * 0.6) * 2
+					local dd = math.abs(x2 - tx) + math.abs(y2 - C.WALL_H * 0.6) * 2
 					if dd < bd then
 						best, bd = e, dd
 					end
@@ -837,7 +1009,7 @@ local function findSpot(k: string): (number?, number?)
 		for x = 0, Z.w - c.fw, C.CELL do
 			local e = { k, x, y, false, true }
 			if C.fits(e, S.lay.it, Z.w, Z.d) then
-				local dd = math.abs(x + c.fw / 2 - Z.w / 2) + math.abs(y + c.fd / 2 - Z.d / 2)
+				local dd = math.abs(x + c.fw / 2 - tx) + math.abs(y + c.fd / 2 - ty)
 				if dd < bd then
 					best, bd = e, dd
 				end
@@ -858,11 +1030,15 @@ local function putOut(k: string)
 		S.ctx.toast("部屋に置けるのは " .. C.MAX_ITEMS .. " 個までです")
 		return
 	end
-	local x, y = findSpot(k)
+	-- いま見ている所のまん中の近く
+	local vs = S.gui.AbsoluteSize
+	local cp = toRoom(Vector2.new(vs.X / 2, (EDIT_TOP + vs.Y - editBot()) / 2))
+	local x, y = findSpot(k, cp.X - SIDE, cp.Y - fy0())
 	if not x then
 		S.ctx.toast("置ける場所がありません")
 		return
 	end
+	pushHist()
 	if C.ITEMS[k].wall then
 		table.insert(S.lay.wi, { k, x, y })
 		S.sel = { kind = "w", i = #S.lay.wi }
@@ -870,6 +1046,7 @@ local function putOut(k: string)
 		table.insert(S.lay.it, { k, x, y, false, true })
 		S.sel = { kind = "f", i = #S.lay.it }
 	end
+	S.drawer = false
 	drawItems()
 	M.drawBar()
 	Audio.sfx("click")
@@ -898,14 +1075,63 @@ local function save(): boolean
 	return res ~= nil and res.ok == true
 end
 
+-- 選んだ家具の上に出す操作ボタン（反転・しまう・OK）の場所を毎フレーム合わせる
+placePop = function()
+	local pop = S.pop
+	local sel = S.sel
+	if not pop then
+		return
+	end
+	local v = sel and (if sel.kind == "f" then S.lay.it[sel.i] else S.lay.wi[sel.i])
+	if not v or S.drag then
+		pop.Visible = false
+		return
+	end
+	local top, bot
+	if sel.kind == "f" then
+		local c = C.ITEMS[v[1]]
+		local o
+		for _, ob in S.objs do
+			if ob.kind == "f" and ob.i == sel.i then
+				o = ob
+			end
+		end
+		local b = floorPt(v[2] + c.fw / 2, v[3] + c.fd)
+		top, bot = Vector2.new(b.X, b.Y - (if o then o.h else 40)), b
+	else
+		local s = C.WSIZE[v[1]]
+		local p = wallPt(v[2], v[3])
+		top, bot = Vector2.new(p.X, p.Y - s[2] / 2), Vector2.new(p.X, p.Y + s[2] / 2)
+	end
+	local ra, sc = S.room.AbsolutePosition, S.scale
+	local vs = S.gui.AbsoluteSize
+	local w, h = pop.AbsoluteSize.X, pop.AbsoluteSize.Y
+	local x = ra.X + top.X * sc
+	local y = ra.Y + top.Y * sc - 8 - h
+	if y < EDIT_TOP + 4 then
+		y = ra.Y + bot.Y * sc + 8 -- 上に入らないときは下に
+	end
+	x = math.clamp(x - w / 2, 6, vs.X - w - 6)
+	y = math.clamp(y, EDIT_TOP + 4, vs.Y - editBot() - h - 4)
+	pop.Position = UDim2.fromOffset(x, y)
+	pop.Visible = true
+end
+
+local DRAWER_TABS = { { "floor", "床の家具" }, { "wall", "壁の家具" }, { "plush", "ぬいぐるみ" } }
+local function tabOf(k: string): string
+	local c = C.ITEMS[k]
+	if c.crane then
+		return "plush"
+	end
+	return if c.wall then "wall" else "floor"
+end
+
 function M.drawBar()
 	if not S then
 		return
 	end
 	local bar = clearBar()
-	-- 上：タイトルと出るボタン
-	local tb = UI.frame({ BackgroundColor3 = Color3.fromRGB(11, 8, 20), BackgroundTransparency = if S.edit then 0.35 else 1, Size = UDim2.new(1, 0, 0, 44), ZIndex = 10, Parent = bar })
-	-- 左上の Roblox のボタンにかからない所から
+	S.pop, S.actBox, S.actK = nil, nil, nil
 	local insX = 14
 	pcall(function()
 		local r = game:GetService("GuiService").TopbarInset
@@ -913,87 +1139,112 @@ function M.drawBar()
 			insX = r.Min.X + 8
 		end
 	end)
-	local likes = if S.visit then S.visit.likes else (home().likes or 0)
-	UI.text({ Text = if S.edit then "模様替え" else (if S.visit then S.visit.n else (S.ctx.name or "")) .. " のへや　いいね " .. tostring(likes), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(insX, 0), Size = UDim2.new(0.6, -insX, 1, 0), ZIndex = 11, Parent = tb })
-	if S.edit then
-		UI.btn(tb, { text = "完了", kind = "green", ts = 14, size = UDim2.fromOffset(78, 32), pos = UDim2.new(1, -8, 0.5, 0), anchor = Vector2.new(1, 0.5) }, function()
-			local bad = invalidCount()
-			if bad > 0 then
-				S.ctx.toast("赤い家具が置けない場所にあります")
-				return
-			end
-			if save() then
-				-- サーバーで並べなおした順にそろえる（奥から）
-				S.lay = copyLay()
-				S.base = copyLay()
-				drawItems()
-				M.editMode(false)
-			end
-		end).ZIndex = 11
-		UI.btn(tb, { text = "やめる", kind = "gray", ts = 13, size = UDim2.fromOffset(70, 32), pos = UDim2.new(1, -92, 0.5, 0), anchor = Vector2.new(1, 0.5) }, function()
-			S.lay = copyLay()
-			S.base = copyLay()
-			S.sel = nil
-			drawItems()
-			M.editMode(false)
-		end)
-	else
-		UI.btn(tb, { text = "出る", kind = "red", ts = 14, size = UDim2.fromOffset(70, 32), pos = UDim2.new(1, -8, 0.5, 0), anchor = Vector2.new(1, 0.5) }, function()
-			M.close()
-		end)
-	end
-	if S.visit then
-		-- 見学中：いいねだけ（同じ人には1日1回）
-		local v = S.visit
-		local lb = UI.btn(bar, { text = if v.liked then "いいねしました" else "いいね", kind = if v.liked then "gray" else "gold", dis = v.liked, ts = 15, size = UDim2.fromOffset(150, 42), pos = UDim2.new(1, -12, 1, -12), anchor = Vector2.new(1, 1) }, function()
-			if v.liked then
-				return
-			end
-			local res = S.ctx.act("home", "like")
-			if res and res.ok then
-				v.liked = true
-				v.likes = res.likes or (v.likes + 1)
-				Audio.sfx("coin")
-				S.ctx.toast(v.n .. " さんの部屋にいいねしました")
-				M.drawBar()
-			elseif res and res.err == "今日はもういいねしました" then
-				v.liked = true
-				M.drawBar()
-			end
-		end)
-		lb.ZIndex = 11
-		return
-	end
 	if not S.edit then
-		-- 右下にたてに並べる（部屋を広く見せる）
-		local row = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -12, 1, -12), Size = UDim2.fromOffset(120, 3 * 40 + 2 * 6), ZIndex = 10, Parent = bar })
+		-- ふだん：左上に名前（Roblox のボタンの右）、右上に出る
+		local likes = if S.visit then S.visit.likes else (home().likes or 0)
+		local tl = UI.text({ Text = (if S.visit then S.visit.n else (S.ctx.name or "")) .. " のへや　いいね " .. tostring(likes), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(insX, 6), Size = UDim2.new(0.6, -insX, 0, 32), ZIndex = 11, Parent = bar })
+		UI.stroke(tl, Color3.new(0, 0, 0), 2, 0.2)
+		UI.btn(bar, { text = "出る", kind = "red", ts = 14, size = UDim2.fromOffset(76, 36), pos = UDim2.new(1, -10, 0, 8), anchor = Vector2.new(1, 0) }, function()
+			M.close()
+		end).ZIndex = 11
+		-- 近づくと出るボタン（すわる・ねる・つける…）
+		local below = if S.visit then 12 + 44 + 10 else 12 + 3 * 42 + 2 * 6 + 10
+		S.actBox = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -12, 1, -below), Size = UDim2.fromOffset(140, 54), ZIndex = 12, Parent = bar })
+		if S.visit then
+			local v = S.visit
+			local lb = UI.btn(bar, { text = if v.liked then "いいねしました" else "いいね", kind = if v.liked then "gray" else "gold", dis = v.liked, ts = 15, size = UDim2.fromOffset(140, 44), pos = UDim2.new(1, -12, 1, -12), anchor = Vector2.new(1, 1) }, function()
+				if v.liked then
+					return
+				end
+				local res = S.ctx.act("home", "like")
+				if res and res.ok then
+					v.liked = true
+					v.likes = res.likes or (v.likes + 1)
+					Audio.sfx("coin")
+					S.ctx.toast(v.n .. " さんの部屋にいいねしました")
+					M.drawBar()
+				elseif res and res.err == "今日はもういいねしました" then
+					v.liked = true
+					M.drawBar()
+				end
+			end)
+			lb.ZIndex = 11
+			return
+		end
+		local row = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -12, 1, -12), Size = UDim2.fromOffset(140, 3 * 42 + 2 * 6), ZIndex = 10, Parent = bar })
 		UI.vlist(row, 6)
-		local b1 = UI.btn(row, { text = "模様替え", kind = "gold", ts = 14, size = UDim2.fromOffset(120, 40), order = 1 }, function()
+		UI.btn(row, { text = "模様替え", kind = "gold", ts = 15, size = UDim2.fromOffset(140, 42), order = 1 }, function()
 			M.editMode(true)
 		end)
-		local b2 = UI.btn(row, { text = "家具屋", kind = "sub", ts = 14, size = UDim2.fromOffset(120, 40), order = 2 }, function()
+		UI.btn(row, { text = "家具屋", kind = "sub", ts = 15, size = UDim2.fromOffset(140, 42), order = 2 }, function()
 			M.shop()
 		end)
-		local b3 = UI.btn(row, { text = "へやの設定", kind = "sub", ts = 14, size = UDim2.fromOffset(120, 40), order = 3 }, function()
+		UI.btn(row, { text = "へやの設定", kind = "sub", ts = 15, size = UDim2.fromOffset(140, 42), order = 3 }, function()
 			M.style()
 		end)
-		local _ = { b1, b2, b3 }
 		return
 	end
-	-- 模様替え：選んだ家具の操作
-	local selRow = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -98), Size = UDim2.fromOffset(340, 40), ZIndex = 10, Parent = bar })
-	UI.hlist(selRow, 8, true)
+	------------------------------------------------------------------
+	-- 模様替え
+	local tb = UI.frame({ BackgroundColor3 = Color3.fromRGB(11, 8, 20), BackgroundTransparency = 0.25, Size = UDim2.new(1, 0, 0, EDIT_TOP), ZIndex = 10, Parent = bar })
+	UI.text({ Text = "模様替え", TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(insX, 0), Size = UDim2.fromOffset(100, EDIT_TOP), ZIndex = 11, Parent = tb })
+	local right = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.fromOffset(0, 36), AutomaticSize = Enum.AutomaticSize.X, ZIndex = 11, Parent = tb })
+	local hl = UI.hlist(right, 6)
+	hl.HorizontalAlignment = Enum.HorizontalAlignment.Right
+	local nh = S.hist and #S.hist or 0
+	UI.btn(right, { text = if S.ez == "fit" then "拡大" else "全体", kind = "sub", ts = 13, size = UDim2.fromOffset(64, 36), order = 1 }, function()
+		S.ez = if S.ez == "fit" then "near" else "fit"
+		S.camX = nil
+		M.drawBar()
+	end)
+	UI.btn(right, { text = "もどす", kind = if nh > 0 then "sub" else "gray", dis = nh == 0, ts = 13, size = UDim2.fromOffset(70, 36), order = 2 }, function()
+		if not S.hist or #S.hist == 0 then
+			return
+		end
+		S.lay = table.remove(S.hist)
+		S.sel = nil
+		drawItems()
+		M.drawBar()
+	end)
+	UI.btn(right, { text = "やめる", kind = "gray", ts = 13, size = UDim2.fromOffset(70, 36), order = 3 }, function()
+		S.lay = copyLay()
+		S.base = copyLay()
+		S.sel = nil
+		drawItems()
+		M.editMode(false)
+	end)
+	UI.btn(right, { text = "保存", kind = "green", ts = 14, size = UDim2.fromOffset(78, 36), order = 4 }, function()
+		if invalidCount() > 0 then
+			S.ctx.toast("赤い家具が置けない場所にあります")
+			return
+		end
+		if save() then
+			S.lay = copyLay()
+			S.base = copyLay()
+			drawItems()
+			S.ctx.toast("保存しました")
+			M.editMode(false)
+		end
+	end)
+	-- 選んだ家具の操作（家具のすぐ上に出る）
 	local sel = S.sel
 	local sv = sel and (if sel.kind == "f" then S.lay.it[sel.i] else S.lay.wi[sel.i])
 	if sv then
-		UI.text({ Text = C.ITEMS[sv[1]].n, TextSize = 13, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 36), LayoutOrder = 0, Parent = selRow })
+		local pop = UI.frame({ BackgroundColor3 = Color3.fromRGB(11, 8, 20), BackgroundTransparency = 0.15, Size = UDim2.fromOffset(0, 50), AutomaticSize = Enum.AutomaticSize.X, Visible = false, ZIndex = 20, Parent = bar })
+		UI.corner(pop, 10)
+		UI.stroke(pop, UI.C.on, 2, 0.3)
+		UI.pad(pop, 6, 5)
+		UI.hlist(pop, 6, true)
 		if sel.kind == "f" then
-			UI.btn(selRow, { text = "反転", kind = "sub", ts = 13, size = UDim2.fromOffset(70, 36), order = 1 }, function()
+			UI.btn(pop, { text = "反転", kind = "sub", ts = 14, size = UDim2.fromOffset(64, 40), order = 1 }, function()
+				pushHist()
 				sv[4] = not sv[4]
 				refreshObjs()
-			end)
+				M.drawBar()
+			end).ZIndex = 21
 		end
-		UI.btn(selRow, { text = "しまう", kind = "red", ts = 13, size = UDim2.fromOffset(76, 36), order = 2 }, function()
+		UI.btn(pop, { text = "しまう", kind = "red", ts = 14, size = UDim2.fromOffset(70, 40), order = 2 }, function()
+			pushHist()
 			if sel.kind == "f" then
 				table.remove(S.lay.it, sel.i)
 			else
@@ -1002,46 +1253,78 @@ function M.drawBar()
 			S.sel = nil
 			drawItems()
 			M.drawBar()
-		end)
-	else
-		UI.text({ Text = "家具をドラッグで動かす／下から出す", TextSize = 12, TextColor3 = UI.C.lav, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 36), Parent = selRow })
+		end).ZIndex = 21
+		UI.btn(pop, { text = "OK", kind = "green", ts = 14, size = UDim2.fromOffset(56, 40), order = 3 }, function()
+			S.sel = nil
+			refreshObjs()
+			M.drawBar()
+		end).ZIndex = 21
+		S.pop = pop
 	end
-	-- しまってある家具の列（横にスクロール）
-	local tray = UI.frame({ BackgroundColor3 = Color3.fromRGB(11, 8, 20), BackgroundTransparency = 0.3, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 92), ZIndex = 10, Parent = bar })
-	local sf = Instance.new("ScrollingFrame")
-	sf.BackgroundTransparency = 1
-	sf.BorderSizePixel = 0
-	sf.Size = UDim2.new(1, -16, 1, -8)
-	sf.Position = UDim2.fromOffset(8, 4)
-	sf.ScrollingDirection = Enum.ScrollingDirection.X
-	sf.AutomaticCanvasSize = Enum.AutomaticSize.X
-	sf.CanvasSize = UDim2.new()
-	sf.ScrollBarThickness = 4
-	sf.ZIndex = 11
-	sf.Parent = tray
-	UI.hlist(sf, 6)
-	local any = false
-	for n, k in C.ALL do
-		local cnt = spare(k)
-		if cnt > 0 then
-			any = true
-			local cell = UI.card(sf, { order = n, art = function(f)
-				local w, h = dispSize(k)
-				local sc = math.min(56 / w, 44 / h, 1)
-				local im = Sprite.new("Home/" .. k)
-				im.ResampleMode = Enum.ResamplerMode.Default
-				im.AnchorPoint = Vector2.new(0.5, 0.5)
-				im.Position = UDim2.fromScale(0.5, 0.5)
-				im.Size = UDim2.fromOffset(w * sc, h * sc)
-				im.Parent = f
-			end, artH = 48, name = C.ITEMS[k].n, badge = "×" .. cnt, bcol = UI.C.ok }, function()
-				putOut(k)
-			end)
-			cell.Size = UDim2.fromOffset(78, 82)
+	-- 下の引き出し（持ち物）
+	local dh = editBot()
+	local dr = UI.frame({ BackgroundColor3 = Color3.fromRGB(11, 8, 20), BackgroundTransparency = 0.15, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, dh), ZIndex = 10, Parent = bar })
+	local tabsRow = UI.frame({ BackgroundTransparency = 1, Position = UDim2.fromOffset(8, 5), Size = UDim2.new(1, -16, 0, 36), ZIndex = 11, Parent = dr })
+	UI.hlist(tabsRow, 6)
+	S.dtab = S.dtab or "floor"
+	for n, t in DRAWER_TABS do
+		local cnt = 0
+		for _, k in C.ALL do
+			if tabOf(k) == t[1] then
+				cnt += math.max(0, spare(k))
+			end
 		end
+		UI.btn(tabsRow, { text = t[2] .. "（" .. cnt .. "）", kind = if S.drawer and S.dtab == t[1] then "gold" else "sub", ts = 13, size = UDim2.fromOffset(122, 34), order = n }, function()
+			if S.drawer and S.dtab == t[1] then
+				S.drawer = false
+			else
+				S.drawer, S.dtab = true, t[1]
+			end
+			M.drawBar()
+		end).ZIndex = 12
 	end
-	if not any then
-		UI.text({ Text = "しまってある家具はありません（家具屋で買えます）", TextSize = 12, TextColor3 = UI.C.lav, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 80), Parent = sf })
+	if S.drawer then
+		UI.btn(tabsRow, { text = "とじる", kind = "gray", ts = 13, size = UDim2.fromOffset(70, 34), order = 9 }, function()
+			S.drawer = false
+			M.drawBar()
+		end).ZIndex = 12
+		local sf = Instance.new("ScrollingFrame")
+		sf.BackgroundTransparency = 1
+		sf.BorderSizePixel = 0
+		sf.Position = UDim2.fromOffset(8, 44)
+		sf.Size = UDim2.new(1, -16, 1, -48)
+		sf.ScrollingDirection = Enum.ScrollingDirection.X
+		sf.AutomaticCanvasSize = Enum.AutomaticSize.X
+		sf.CanvasSize = UDim2.new()
+		sf.ScrollBarThickness = 4
+		sf.ZIndex = 11
+		sf.Parent = dr
+		UI.hlist(sf, 8)
+		local any = false
+		for n, k in C.ALL do
+			local cnt = spare(k)
+			if cnt > 0 and tabOf(k) == S.dtab then
+				any = true
+				local cell = UI.card(sf, { order = n, art = function(f)
+					local w, h = dispSize(k)
+					local sc = math.min(64 / w, 46 / h, 1.4)
+					local im = Sprite.new("Home/" .. k)
+					im.ResampleMode = Enum.ResamplerMode.Default
+					im.AnchorPoint = Vector2.new(0.5, 0.5)
+					im.Position = UDim2.fromScale(0.5, 0.5)
+					im.Size = UDim2.fromOffset(w * sc, h * sc)
+					im.Parent = f
+				end, artH = 52, name = C.ITEMS[k].n, badge = "×" .. cnt, bcol = UI.C.ok }, function()
+					putOut(k)
+				end)
+				cell.Size = UDim2.fromOffset(92, 84)
+			end
+		end
+		if not any then
+			UI.text({ Text = "しまってある家具はありません（家具屋で買えます）", TextSize = 13, TextColor3 = UI.C.lav, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 80), Parent = sf })
+		end
+	elseif not sv then
+		UI.text({ Text = "家具をドラッグで動かす　何もない所をドラッグで画面を動かす", TextSize = 12, TextColor3 = UI.C.lav, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -dh - 4), Size = UDim2.new(1, 0, 0, 18), ZIndex = 11, Parent = bar })
 	end
 end
 
@@ -1056,18 +1339,22 @@ function M.editMode(on: boolean)
 			S.joy.Visible = false
 		end
 		standUp()
+		S.hist = {}
+		S.drawer = true
+		S.ez = S.ez or "near"
 	end
 	S.edit = on
 	S.sel = nil
+	S.camX = nil
+	if S.pad then
+		S.pad.Visible = not on
+	end
 	-- 家具の番号が変わるので、ペットベッド・座っている所は忘れる
 	S.me.seat = nil
-	if S.me.img then
-		S.me.img.Rotation = 0
-	end
 	if S.pet then
 		S.pet.bed = nil
 	end
-	S.drag = nil
+	S.drag, S.pan = nil, nil
 	if S.grid then
 		S.grid.Visible = on
 	end
@@ -1253,24 +1540,26 @@ function M.open(ctx, visitUid: number?)
 	Audio.bgm(home().bgm or "town")
 	-- タップ（背景のボタンが部屋の下にもあるので、ここで部屋の座標に直す）
 	S.conns = {}
-	table.insert(S.conns, bg.InputBegan:Connect(function(input)
-		if not S or (input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch) then
+	local function isPress(input: InputObject): boolean
+		return input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch
+	end
+	local function press(input: InputObject, onPad: boolean)
+		if not S or not isPress(input) then
 			return
 		end
 		local sp = Vector2.new(input.Position.X, input.Position.Y)
 		local rp = toRoom(sp)
 		if S.edit then
 			pressEdit(rp, input)
+			S.dragP = sp
 			return
 		end
-		-- 画面の左側をさわると、その場所にスティック（街と同じ）。家具をさわったときは使う
-		if input.UserInputType == Enum.UserInputType.Touch and not S.joyIn and sp.X < gui.AbsoluteSize.X * 0.45 and not hitItem(rp, true) then
+		-- 画面の左側（スティックの場所）をさわった：家具なら使う、それ以外はスティック（街と同じ）
+		if onPad and input.UserInputType == Enum.UserInputType.Touch and not S.joyIn and not hitItem(rp, true) then
 			S.joyIn, S.joyO, S.joyV = input, sp, Vector2.zero
 			S.joy.Position = UDim2.fromOffset(sp.X, sp.Y)
 			S.knob.Position = UDim2.fromScale(0.5, 0.5)
 			S.joy.Visible = true
-			standUp()
-			S.me.tx, S.me.ty, S.me.use, S.me.exit = nil, nil, nil, nil
 			return
 		end
 		if S.joyIn then
@@ -1279,6 +1568,21 @@ function M.open(ctx, visitUid: number?)
 		if tapPlay(rp) then
 			S.hold, S.holdP, S.holdT = input, sp, 0
 		end
+	end
+	table.insert(S.conns, bg.InputBegan:Connect(function(input)
+		press(input, false)
+	end))
+	-- 左側のスティック用の板（部屋より上。家具の絵などにさえぎられないように）
+	local pad = Instance.new("TextButton")
+	pad.Text = ""
+	pad.AutoButtonColor = false
+	pad.BackgroundTransparency = 1
+	pad.Size = UDim2.new(0.45, 0, 1, 0)
+	pad.ZIndex = 9
+	pad.Parent = gui
+	S.pad = pad
+	table.insert(S.conns, pad.InputBegan:Connect(function(input)
+		press(input, true)
 	end))
 	-- スティック
 	local joy = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.78, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(120, 120), Visible = false, ZIndex = 60, Parent = gui })
@@ -1291,43 +1595,55 @@ function M.open(ctx, visitUid: number?)
 		if not S then
 			return
 		end
+		local p = Vector2.new(input.Position.X, input.Position.Y)
+		local mouse = input.UserInputType == Enum.UserInputType.MouseMovement
 		if S.joyIn and input == S.joyIn then
-			local d = Vector2.new(input.Position.X, input.Position.Y) - S.joyO
+			local d = p - S.joyO
 			if d.Magnitude > 50 then
 				d = d.Unit * 50
 			end
 			S.joyV = d / 50
 			S.knob.Position = UDim2.new(0.5, d.X, 0.5, d.Y)
-		elseif S.hold and (input == S.hold or (input.UserInputType == Enum.UserInputType.MouseMovement and S.hold.UserInputType == Enum.UserInputType.MouseButton1)) then
-			S.holdP = Vector2.new(input.Position.X, input.Position.Y)
+			return
+		end
+		if S.hold and (input == S.hold or (mouse and S.hold.UserInputType == Enum.UserInputType.MouseButton1)) then
+			S.holdP = p
+		end
+		local d = S.drag
+		if d and (input == d.input or (mouse and d.input.UserInputType == Enum.UserInputType.MouseButton1)) then
+			S.dragP = p
+			moveSel(toRoom(p))
+		end
+		local pn = S.pan
+		if pn and (input == pn.input or (mouse and pn.input.UserInputType == Enum.UserInputType.MouseButton1)) then
+			local c = pn.c0 + (p - pn.p0)
+			S.camX, S.camY = c.X, c.Y
 		end
 	end))
 	table.insert(S.conns, UIS.InputEnded:Connect(function(input)
 		if not S then
 			return
 		end
+		local mouseUp = input.UserInputType == Enum.UserInputType.MouseButton1
 		if S.joyIn and input == S.joyIn then
 			S.joyIn, S.joyV = nil, nil
 			S.joy.Visible = false
 		end
-		if S.hold and (input == S.hold or input.UserInputType == Enum.UserInputType.MouseButton1) then
+		if S.hold and (input == S.hold or mouseUp) then
 			S.hold = nil
 		end
-	end))
-	table.insert(S.conns, UIS.InputChanged:Connect(function(input)
-		local d = S and S.drag
-		if not d then
-			return
+		if S.pan and (input == S.pan.input or mouseUp) then
+			S.pan = nil
 		end
-		if input.UserInputType == Enum.UserInputType.MouseMovement or (input.UserInputType == Enum.UserInputType.Touch and input == d.input) then
-			moveSel(toRoom(Vector2.new(input.Position.X, input.Position.Y)))
-		end
-	end))
-	table.insert(S.conns, UIS.InputEnded:Connect(function(input)
-		local d = S and S.drag
-		if d and (input.UserInputType == Enum.UserInputType.MouseButton1 or input == d.input) then
-			S.drag = nil
+		local d = S.drag
+		if d and (input == d.input or mouseUp) then
+			S.drag, S.dragP = nil, nil
+			-- 動かさなかった（タップだけ）ときは記録を消す
+			if not S.dragMoved and S.hist and #S.hist > 0 then
+				table.remove(S.hist)
+			end
 			refreshObjs()
+			M.drawBar()
 		end
 	end))
 	table.insert(S.conns, RunService.RenderStepped:Connect(function(dt)
