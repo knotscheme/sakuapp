@@ -1514,12 +1514,29 @@ do
 		-- よく使う順：イベント・ガチャ → 育てる（たまご・図鑑・バッグ・クラス）→ 遊び方
 		{ "gift", "イベント", Color3.fromRGB(230, 150, 40), function() Panels.event() end },
 		{ "ticket_shinryu", "ガチャ", Color3.fromRGB(58, 42, 138), function() Panels.gacha() end },
+		-- たまご⇔図鑑、ストーリー⇔遊び方は同じ窓のタブで切りかえ（Panels の GROUPS）
 		{ "Misc/egg_gold", "たまご", Color3.fromRGB(232, 96, 168), function() Panels.eggs() end },
-		{ "book", "図鑑", Color3.fromRGB(146, 96, 228), function() Panels.dex() end },
 		{ "bag", "バッグ", Color3.fromRGB(70, 140, 240), function() Panels.bag() end },
 		{ "crown", "クラス", Color3.fromRGB(60, 170, 170), function() Panels.classShop() end },
 		{ "book_grass", "ストーリー", Color3.fromRGB(110, 210, 100), function() Panels.storyMenu() end },
-		{ "lumina_face", "遊び方", Color3.fromRGB(120, 210, 110), function() Tutorial.card(tutLayer()) end },
+		{ "room_sofa", "マイルーム", Color3.fromRGB(240, 140, 170), function()
+			-- どこからでも館のラウンジへ（部屋へはラウンジのエレベーターから）
+			if not player:GetAttribute("adm") then
+				RV.homeCtx().toast("マイルームは開発中です。もうすぐ入れるようになります")
+				return
+			end
+			if scene ~= "town" then
+				return
+			end
+			task.spawn(function()
+				local ok, res = pcall(function()
+					return R.Act:InvokeServer("home", "lobby", "menu")
+				end)
+				if ok and res and res.err then
+					RV.homeCtx().toast(res.err)
+				end
+			end)
+		end },
 	}
 	-- ボタン：濃い紺の板（ほかの窓と同じ）に太い黒ぶち。上に色の帯、アイコンは大きめ、文字はふちどり
 	local BW_, BH_, GAP = 46, 42, 4 -- 8つ並ぶので小さめ
@@ -1579,8 +1596,12 @@ do
 		end
 		if it[2] == "たまご" then
 			eggBadge = badge(b)
-		elseif it[2] == "図鑑" then
+			-- 図鑑の新着は同じボタンの左上に
 			dexBadge = badge(b)
+			dexBadge.AnchorPoint = Vector2.new(0, 0)
+			dexBadge.Position = UDim2.fromOffset(-5, -5)
+			dexBadge.BackgroundColor3 = Color3.fromRGB(146, 96, 228)
+			tutT["図鑑"] = b
 		elseif it[2] == "イベント" then
 			evBadge = badge(b)
 		end

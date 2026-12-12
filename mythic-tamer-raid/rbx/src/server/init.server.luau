@@ -1098,7 +1098,8 @@ R.Act.OnServerInvoke = function(plr, action, a, b)
 		end
 		if a == "lobby" then
 			-- 館のドア → ラウンジの入口
-			if not pos or (pos - door).Magnitude > 200 then
+			-- b＝"menu"：上のメニューの「マイルーム」ボタン（街のどこからでも）
+			if not pos or ((pos - door).Magnitude > 200 and not (b == "menu" and mode[plr] == "town" and not Lounge.inLounge(pos.X))) then
 				return { err = "館のドアの前で入ってね" }
 			end
 			put(Vector2.new(Lounge.SPAWN[1], Lounge.SPAWN[2]))

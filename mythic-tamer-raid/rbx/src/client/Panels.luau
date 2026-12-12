@@ -61,8 +61,59 @@ P.avKey = avKey
 
 -- 窓を開く。draw はプロフィールが変わるたびに呼び直す
 local BW, BH = 600, 300
+-- まとめた窓（たまご⇔図鑑、ストーリー⇔遊び方）：タイトルの帯にタブを出して切りかえる
+local GROUPS = {}
+local function groupTabs(box: Frame, name: string)
+	local g = GROUPS[name]
+	if not g then
+		return
+	end
+	local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(300, 30), Position = UDim2.fromOffset(12, 8), ZIndex = 3, Parent = box })
+	UI.hlist(row, 6)
+	for i, t in g do
+		local on = t[1] == name
+		local b = Instance.new("TextButton")
+		b.Text = ""
+		b.AutoButtonColor = not on
+		b.BackgroundColor3 = Color3.new(1, 1, 1)
+		b.Size = UDim2.fromOffset(110, 28)
+		b.LayoutOrder = i
+		b.ZIndex = 3
+		b.Parent = row
+		UI.corner(b, 6)
+		if on then
+			UI.grad(b, Color3.fromRGB(255, 226, 120), Color3.fromRGB(222, 160, 40))
+		else
+			UI.grad(b, Color3.fromRGB(52, 62, 110), Color3.fromRGB(28, 34, 66))
+		end
+		UI.stroke(b, Color3.fromRGB(6, 8, 18), 2, 0)
+		local ic = Sprite.new(t[3])
+		ic.ScaleType = Enum.ScaleType.Fit
+		ic.Size = UDim2.fromOffset(20, 20)
+		ic.Position = UDim2.fromOffset(8, 4)
+		ic.ZIndex = 4
+		ic.Parent = b
+		local lt = UI.text({ Text = t[2], TextSize = 14, TextColor3 = if on then Color3.fromRGB(74, 42, 8) else UI.C.lav, Size = UDim2.new(1, -32, 1, 0), Position = UDim2.fromOffset(30, 0), ZIndex = 4, Parent = b })
+		if not on then
+			local ts = Instance.new("UIStroke")
+			ts.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+			ts.Thickness = 1.5
+			ts.Parent = lt
+		end
+		b.Activated:Connect(function()
+			if not on then
+				UI.click()
+				t[4]()
+			end
+		end)
+	end
+end
+
 local function open(name: string, title: string, w: number, h: number, draw: (body: Frame) -> ())
-	local _, body, bw, bh = ctx.open(title, w, h, function()
+	if GROUPS[name] then
+		title = "" -- タイトルのかわりにタブ
+	end
+	local box, body, bw, bh = ctx.open(title, w, h, function()
 		if P.current == name then
 			P.current = nil
 			redraw = nil
@@ -70,6 +121,7 @@ local function open(name: string, title: string, w: number, h: number, draw: (bo
 	end)
 	P.current = name
 	BW, BH = bw, bh
+	groupTabs(box, name)
 	redraw = function()
 		-- 描き直してもスクロールの位置を保つ（下の方を選んでも上に戻らないように）
 		local keep = {}
@@ -6760,5 +6812,34 @@ end
 function P.init(c)
 	ctx = c
 end
+
+
+-- 遊び方（ストーリーとおなじ窓のタブ）：毎日のすすめかた
+function P.help()
+	open("help", "遊び方", 640, 340, function(body)
+		UI.text({ Text = "この5つをくり返して、黒い霧をはらっていこう！", TextSize = 13, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 18), Parent = body })
+		local sf = UI.scroll(body, UDim2.new(1, 0, 1, -24), UDim2.fromOffset(0, 24))
+		UI.vlist(sf, 5)
+		for i, r in Tutorial.ROUTINE do
+			local row = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, -4, 0, 46), LayoutOrder = i, Parent = sf })
+			UI.grad(row, UI.C.card, UI.C.card2)
+			UI.corner(row, 8)
+			UI.stroke(row, UI.C.edge, 1, 0.55)
+			UI.text({ Text = tostring(i), TextSize = 18, TextColor3 = UI.C.gold, Size = UDim2.fromOffset(24, 46), Position = UDim2.fromOffset(4, 0), Parent = row })
+			local ic = Sprite.new(if string.find(r[1], "/") then r[1] else "Icon/" .. r[1])
+			ic.Size = UDim2.fromOffset(32, 32)
+			ic.ScaleType = Enum.ScaleType.Fit
+			ic.Position = UDim2.fromOffset(30, 7)
+			ic.Parent = row
+			UI.text({ Text = r[2], TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -80, 0, 18), Position = UDim2.fromOffset(72, 5), Parent = row })
+			UI.text({ Text = r[3], TextSize = 11, TextColor3 = UI.C.sub, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Size = UDim2.new(1, -80, 0, 16), Position = UDim2.fromOffset(72, 25), Parent = row })
+		end
+	end)
+end
+
+GROUPS.eggs = { { "eggs", "たまご", "Misc/egg_gold", function() P.eggs() end }, { "dex", "図鑑", "Icon/book", function() P.dex() end } }
+GROUPS.dex = GROUPS.eggs
+GROUPS.smenu = { { "smenu", "ストーリー", "Icon/book_grass", function() P.storyMenu() end }, { "help", "遊び方", "Icon/lumina_face", function() P.help() end } }
+GROUPS.help = GROUPS.smenu
 
 return P
