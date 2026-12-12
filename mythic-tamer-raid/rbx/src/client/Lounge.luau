@@ -174,6 +174,61 @@ local function elevatorTo(ctx)
 	end)
 end
 
+-- 噴水：コインを投げると、ポチャン → ねがいごとのことば（コインはへらない）
+local WISH = {
+	"今日はいいことがありそう！",
+	"レアなモンスターに出会えるかも！",
+	"お友だちと遊ぶと運気アップ！",
+	"クレーンゲームが取れる予感…！",
+	"がんばったぶん、きっと強くなれる！",
+	"ラッキーカラーはピンク！",
+	"だいじょうぶ、あしたはもっといい日！",
+}
+local function wish()
+	local a = S.actors
+	if not a or not a.Parent or S.wishing then
+		return
+	end
+	S.wishing = true
+	local me = S.me
+	local sx, sy = if me then me.x else L.FOUNT[1], if me then me.y - 60 else L.FOUNT[2] - 60
+	local tx, ty = L.FOUNT[1] + math.random(-30, 30), L.FOUNT[2] - 90
+	local c = Sprite.new("Icon/coin")
+	c.AnchorPoint = Vector2.new(0.5, 0.5)
+	c.Size = UDim2.fromOffset(16, 16)
+	c.Position = UDim2.fromOffset(sx, sy)
+	c.ZIndex = 4600
+	c.Parent = a
+	Audio.sfx("coin")
+	task.spawn(function()
+		local t0 = os.clock()
+		while true do
+			local k = math.min(1, (os.clock() - t0) / 0.6)
+			c.Position = UDim2.fromOffset(sx + (tx - sx) * k, sy + (ty - sy) * k - math.sin(k * math.pi) * 70)
+			c.Rotation = k * 720
+			if k >= 1 then
+				break
+			end
+			task.wait()
+		end
+		c:Destroy()
+		-- ポチャン（しぶき）
+		for i = 1, 6 do
+			local d = UI.text({ Text = "o", TextSize = 8, TextColor3 = Color3.fromRGB(200, 236, 255), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(10, 10), Position = UDim2.fromOffset(tx, ty), ZIndex = 4600, Parent = a })
+			local ang = math.pi + i / 7 * math.pi
+			TweenService:Create(d, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(tx + math.cos(ang) * 24, ty + math.sin(ang) * 22), TextTransparency = 1 }):Play()
+			task.delay(0.55, function()
+				d:Destroy()
+			end)
+		end
+		Audio.sfx("pin")
+		task.wait(0.4)
+		bubble(L.FOUNT[1], L.FOUNT[2] - 240, WISH[math.random(1, #WISH)])
+		task.wait(1.5)
+		S.wishing = false
+	end)
+end
+
 -- 記念撮影：カメラが光って画面がまっしろ →「パシャ！」
 local function photo(ctx)
 	if S.shooting then
@@ -365,6 +420,8 @@ function M.build(ctx)
 			g.Parent = ctx.actors
 			keep(g)
 			TweenService:Create(g, TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { ImageTransparency = 0.65, Size = UDim2.fromOffset(150, 106) }):Play()
+		elseif it.k == "fount_a" then
+			S.fount = l
 		elseif it.k == "aquarium" then
 			-- 水槽の中（ラウンジにいる人のペットのミニ版が泳ぐ）
 			local t = L.TANK
@@ -472,6 +529,9 @@ function M.build(ctx)
 	table.insert(hits, { p = Vector2.new(L.PHOTO[1], L.PHOTO[2]), lbl = "撮る", who = "記念撮影", ic = "Icon/talk", my = -120, far = 50, fn = function()
 		photo(ctx)
 	end })
+	table.insert(hits, { p = Vector2.new(L.FOUNT[1], L.FOUNT[2]), lbl = "投げる", who = "噴水（コインを投げてねがいごと）", ic = "Icon/coin", my = -250, far = 70, fn = function()
+		wish()
+	end })
 	table.insert(hits, { p = Vector2.new(L.CAFE[1], L.CAFE[2]), lbl = "注文", who = "カフェ", ic = "Icon/talk", my = -150, far = 60, fn = function()
 		cafeOrder()
 	end })
@@ -533,6 +593,16 @@ function M.update(_dt: number, st, me)
 	end
 	if Crane.isOpen() and (not me or (Vector2.new(me.x, me.y) - Vector2.new(L.CRANE_FRONT[1], L.CRANE_FRONT[2])).Magnitude > 170) then
 		Crane.close()
+	end
+	-- 噴水の水（2コマ）
+	local fo = S.fount
+	if fo and fo.Parent then
+		S.fountT = (S.fountT or 0) + _dt
+		if S.fountT > 0.28 then
+			S.fountT = 0
+			S.fountB = not S.fountB
+			Sprite.apply(fo, if S.fountB then "Lounge/fount_b" else "Lounge/fount_a")
+		end
 	end
 	-- クレーンの台のライト・シャンデリアのきらめき
 	local cr = S.crane

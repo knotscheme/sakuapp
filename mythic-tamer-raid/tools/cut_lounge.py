@@ -194,3 +194,9 @@ region('assets/raw/home/cafe.jpg', (150, 50, 830, 480), 250, 'cafe')
 region('assets/raw/home/cafe.jpg', (960, 160, 1160, 470), 56, 'stool')
 region('assets/raw/home/cafe.jpg', (400, 550, 580, 700), 30, 'latte')
 region('assets/raw/home/cafe.jpg', (740, 520, 960, 700), 36, 'cake')
+
+# 飾り6種・噴水（2コマ）
+for (name, w), im in zip([('vase', 46), ('dstatue', 70), ('palm', 96), ('champ', 60), ('gclock', 60), ('bust', 48)], cans_of('assets/raw/home/decor.jpg', 6, 4)):
+    save_w(name, im, w)
+for name, im in zip(['fount_a', 'fount_b'], cans_of('assets/raw/home/fountain.jpg', 2, 4)):
+    save_w(name, im, 176)
