@@ -10,6 +10,7 @@ local Battle = require(script.Battle)
 local Rooms = require(script.Rooms)
 local Home = require(script.Home)
 local HomeCfg = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config.Home)
+local Lounge = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config.Lounge)
 local A = require(script.Actions)
 local Rank = require(script.Ranking)
 local Daily = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config.Daily)
@@ -70,6 +71,8 @@ local snowDown: { [Player]: number } = {} -- 雪玉で転んでいる間（こ�
 local lastMove: { [Player]: number } = {}
 local lastAct: { [Player]: number } = {}
 local inHome: { [Player]: boolean } = {} -- マイルームの中にいる人（街の一覧に出さない・街では動かない）
+local sitAt: { [Player]: number } = {} -- ラウンジのソファなどに座っている人（値＝体を上げる高さ。動いたら立つ）
+local pianoT: { [Player]: number } = {}
 
 local function push(plr: Player)
 	local d = PD.profiles[plr]
@@ -98,6 +101,7 @@ Rooms.onChange = pushRooms
 local function toTown(plr: Player)
 	mode[plr] = "town"
 	inHome[plr] = nil -- バトルから戻ったときは街に出る（部屋の中のまま見えなくならないように）
+	sitAt[plr] = nil
 	townPos[plr] = Vector2.new(640, 230)
 	townTgt[plr] = townPos[plr]
 	push(plr)
@@ -400,6 +404,8 @@ Players.PlayerAdded:Connect(onJoin)
 
 Players.PlayerRemoving:Connect(function(plr)
 	inHome[plr] = nil
+	sitAt[plr] = nil
+	pianoT[plr] = nil
 	local b = Battle.of[plr]
 	if b then
 		b:payout(plr) -- 落ちた・閉じた・再起動でも、そこまでの報酬は受け取れる
@@ -718,7 +724,15 @@ R.Move.OnServerEvent:Connect(function(plr, x, y, stop)
 		return
 	end
 	if mode[plr] == "town" then
-		townTgt[plr] = Vector2.new(math.clamp(x, -600, 1872), math.clamp(y, 200, 1040)) -- x<0 は訓練場、y>720 はストーリーの門の広場
+		sitAt[plr] = nil
+		local pos = townPos[plr]
+		if pos and Lounge.inLounge(pos.X) then
+			-- 館のラウンジ：ラウンジの床の中だけ
+			local f = Lounge.FLOOR
+			townTgt[plr] = Vector2.new(math.clamp(x, f[1], f[3]), math.clamp(y, f[2], f[4]))
+		else
+			townTgt[plr] = Vector2.new(math.clamp(x, -600, 1872), math.clamp(y, 200, 1040)) -- x<0 は訓練場、y>720 はストーリーの門の広場
+		end
 	else
 		local b = Battle.of[plr]
 		if b then
@@ -1022,13 +1036,73 @@ R.Act.OnServerInvoke = function(plr, action, a, b)
 	if action == "home" then
 		local door = Vector2.new(HomeCfg.MANSION.door[1], HomeCfg.MANSION.door[2])
 		-- 開発中：管理者（管理者画面で設定した人・持ち主）だけ入れる
-		if not plr:GetAttribute("adm") then
+		if not plr:GetAttribute("adm") and a ~= "exit" and a ~= "out" then -- 出るのはだれでも（管理者でなくなったときも出られるように）
 			return { err = "マイルームは開発中です" }
 		end
-		if a == "in" then
-			local pos = townPos[plr]
+		local pos = townPos[plr]
+		local function put(p)
+			townPos[plr] = p
+			townTgt[plr] = p
+			sitAt[plr] = nil
+		end
+		local function near(t, r): boolean
+			return pos ~= nil and (pos - Vector2.new(t[1], t[2])).Magnitude <= r
+		end
+		if a == "lobby" then
+			-- 館のドア → ラウンジの入口
 			if not pos or (pos - door).Magnitude > 200 then
 				return { err = "館のドアの前で入ってね" }
+			end
+			put(Vector2.new(Lounge.SPAWN[1], Lounge.SPAWN[2]))
+			return { ok = true }
+		elseif a == "exit" then
+			-- ラウンジの入口 → 街の館の前
+			if not pos or not Lounge.inLounge(pos.X) then
+				return { err = "?" }
+			end
+			put(door)
+			return { ok = true }
+		elseif a == "sit" then
+			local st = Lounge.SEATS[tonumber(b) or 0]
+			if not st or not near(st, 160) then
+				return { err = "?" }
+			end
+			for q, _ in sitAt do
+				if q ~= plr and townPos[q] and (townPos[q] - Vector2.new(st[1], st[2])).Magnitude < 4 then
+					return { err = "だれかが座っています" }
+				end
+			end
+			put(Vector2.new(st[1], st[2]))
+			sitAt[plr] = st[3]
+			return { ok = true }
+		elseif a == "piano" then
+			-- ピアノ：まわりの人にも聞こえる（見た目と音だけ）
+			local k = math.floor(tonumber(b) or 0)
+			local now2 = os.clock()
+			if k < 1 or k > #Lounge.NOTES or not near(Lounge.PIANO, 140) or (pianoT[plr] and now2 - pianoT[plr] < 0.12) then
+				return { err = "?" }
+			end
+			pianoT[plr] = now2
+			for _, q in Players:GetPlayers() do
+				if q ~= plr and mode[q] == "town" and townPos[q] and Lounge.inLounge(townPos[q].X) then
+					R.Notice:FireClient(q, "piano", plr.UserId, k)
+				end
+			end
+			return { ok = true }
+		elseif a == "vend" then
+			if not near(Lounge.VEND, 150) then
+				return { err = "自販機の前で買ってね" }
+			end
+			local res = Home.act(d, "vend")
+			if res.ok then
+				push(plr)
+			end
+			return res
+		end
+		if a == "in" then
+			-- ラウンジのエレベーター → 自分の部屋
+			if not near(Lounge.ELEV_FRONT, 160) then
+				return { err = "エレベーターの前で乗ってね" }
 			end
 			inHome[plr] = true
 			Home.home(d)
@@ -1037,8 +1111,7 @@ R.Act.OnServerInvoke = function(plr, action, a, b)
 		elseif a == "out" then
 			if inHome[plr] then
 				inHome[plr] = nil
-				townPos[plr] = door
-				townTgt[plr] = door
+				put(Vector2.new(Lounge.ELEV_FRONT[1], Lounge.ELEV_FRONT[2])) -- 部屋から出たら、ラウンジのエレベーターの前
 			end
 			return { ok = true }
 		end
@@ -1431,7 +1504,7 @@ RunService.Heartbeat:Connect(function(dt)
 					pet, ps = m.id, m.shiny
 				end
 			end
-			table.insert(list, { u = plr.UserId, n = plr.DisplayName, x = math.floor(p.X), y = math.floor(p.Y), av = Battle.avKey(d.av, d.weapon), pet = pet, ps = ps, c = d.cls, bw = Battle.bestWave(d), ti = Story.title(d.title), vip = if type(d.pass) == "table" and d.pass.vip then true else nil, adm = plr:GetAttribute("adm") or nil })
+			table.insert(list, { u = plr.UserId, n = plr.DisplayName, x = math.floor(p.X), y = math.floor(p.Y), av = Battle.avKey(d.av, d.weapon), pet = pet, ps = ps, c = d.cls, bw = Battle.bestWave(d), ti = Story.title(d.title), vip = if type(d.pass) == "table" and d.pass.vip then true else nil, adm = plr:GetAttribute("adm") or nil, st = sitAt[plr] })
 		end
 	end
 	for plr, m in mode do

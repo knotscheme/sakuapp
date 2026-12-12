@@ -136,6 +136,9 @@ _r = _np.sqrt((_xx - 31.5) ** 2 + (_yy - 31.5) ** 2) / 32
 _ga = _np.zeros((64, 64, 4), 'uint8'); _ga[..., :3] = 255; _ga[..., 3] = (_np.clip(1 - _r, 0, 1) ** 1.8 * 255).astype('uint8')
 _glow = Image.fromarray(_ga, 'RGBA')
 module('Misc', [(f'egg_{n}', eggs.crop((i * 56, 0, i * 56 + 56, 64))) for i, n in enumerate(names)] + [('sign', _sign.crop(_sign.getbbox())), ('glow', _glow), ('rankboard', Image.open('assets/pixel/misc/rankboard.png').convert('RGBA'))] + [(f'dummy_{i}', Image.open(f'assets/pixel/misc/dummy_{i}.png').convert('RGBA')) for i in (1, 2, 3)] + [('raidgate', Image.open('assets/pixel/raid/gate.png').convert('RGBA')), ('storygate', Image.open('assets/pixel/misc/storygate.png').convert('RGBA')), ('gachaboard', Image.open('assets/pixel/misc/gachaboard.png').convert('RGBA')), ('photopanel', Image.open('assets/pixel/misc/photopanel.png').convert('RGBA')), ('snowball', Image.open('assets/pixel/misc/snowball.png').convert('RGBA')), ('mansion', Image.open('assets/pixel/misc/mansion.png').convert('RGBA'))])  # dummy：訓練場のダミー（tools/dummy_cut.py）  # sign：街の看板（42×46）／rankboard：ランキングボード
+# 館のラウンジ（tools/cut_lounge.py）：背景 2560×756 を 640×378 の8枚に、家具・エレベーター・受付の机
+_lb = Image.open('assets/pixel/lounge/bg.png').convert('RGBA')
+module('Lounge', [(f'bg_{i}_{j}', _lb.crop((i * 640, j * 378, i * 640 + 640, j * 378 + 378))) for j in range(2) for i in range(4)] + [(k, Image.open(f'assets/pixel/lounge/{k}.png').convert('RGBA')) for k in ('piano', 'aquarium', 'vending', 'sofa', 'armchair', 'table', 'fire', 'elev_c', 'elev_o', 'desk')])
 # マイルームの家具（絵は表示の2倍。tools/cut_home.py）と壁紙・床のタイル（tools/home_tiles.py）
 module('Home', [(os.path.basename(f)[:-4], Image.open(f).convert('RGBA')) for f in sorted(glob.glob('rbx/assets/home/*.png'))])
 # クラスの絵（assets/class。tools/class_art.py で紫を抜いたもの）：立ち絵 art_<ID>・アイコン icon_<ID>、背景は別グループ

@@ -92,6 +92,7 @@
   "Loading",
   "LoadingBg",
   "LoadingPoster",
+  "Lounge",
   "Misc",
   "Mon",
   "MonHD",
@@ -569,5 +570,25 @@
  "Home_1.png": {
   "sha": "4cd401297ba3a8f139a1a4d9787d8cc32fce78e7",
   "id": 129569327455350
+ },
+ "Lounge_0.png": {
+  "sha": "10a166f368fd2d14ce8740d2cf4fa6d82609caa9",
+  "id": 78075183025193
+ },
+ "Lounge_1.png": {
+  "sha": "e59918182eeef68e378bdb410413c0807da96908",
+  "id": 87809814533341
+ },
+ "Lounge_2.png": {
+  "sha": "fcabd5aab591eb387c74a0e0281d4b87f3553f70",
+  "id": 128974737288225
+ },
+ "Lounge_3.png": {
+  "sha": "6731766e5a1e419bbae053a98be957ad8ebf56f5",
+  "id": 126834163126748
+ },
+ "Lounge_4.png": {
+  "sha": "5c7b0d37ebd066ba44e24df38f7441ed560daae1",
+  "id": 97718584368078
  }
 }

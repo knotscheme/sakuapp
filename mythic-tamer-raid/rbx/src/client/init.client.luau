@@ -460,9 +460,28 @@ local function buildGround(sc: string, did: string?)
 					RV.homeCtx().toast("マイルームは開発中です。もうすぐ入れるようになります")
 					return
 				end
+				-- 館のドア → ラウンジ（client/Lounge.luau）。部屋へはラウンジのエレベーターから
+				task.spawn(function()
+					local ok, res = pcall(function()
+						return R.Act:InvokeServer("home", "lobby")
+					end)
+					if ok and res and res.err then
+						RV.homeCtx().toast(res.err)
+					end
+				end)
+			end })
+			-- ラウンジ（街の右の外）
+			RV.Lounge = RV.Lounge or require(script.Lounge)
+			local lc = RV.homeCtx()
+			lc.ground, lc.actors, lc.hits = ground, actorsLayer, townHits
+			lc.invoke = function(...)
+				return R.Act:InvokeServer(...)
+			end
+			lc.openHome = function()
 				RV.Home = RV.Home or require(script.Home)
 				RV.Home.open(RV.homeCtx())
-			end })
+			end
+			RV.Lounge.build(lc)
 		end
 		-- レイドの門（絵の足もとが RV.gate）。前に立つと「入る」
 		do
@@ -4805,6 +4824,10 @@ do
 end
 
 R.Notice.OnClientEvent:Connect(function(kind, a, b, c)
+	if kind == "piano" and RV.Lounge then
+		RV.Lounge.note(a, b)
+		return
+	end
 	if kind == "snowHold" and scene == "town" then
 		local uid = tonumber(a)
 		if uid then
@@ -6042,6 +6065,10 @@ local function ensureTown()
 			setFlip(a, true)
 		end
 	end
+	-- 館のラウンジの受付の人（机のうしろ。机の絵が手前にかさなる）
+	if RV.Lounge then
+		put("npc_recep", "player", RV.Lounge.RECEP[1], RV.Lounge.RECEP[2], { av = "1,h9,4,f6,4,maid,0,beret,none,novice" })
+	end
 	for i, n in FOLK do
 		local a = put("folk" .. i, "player", n.x, n.y, { av = n.av })
 		if a.flip ~= (n.x > 640) then
@@ -6081,6 +6108,10 @@ R.State.OnClientEvent:Connect(function(st)
 		ensureTown()
 		for _, p in st.pl do
 			syncActor("p" .. p.u, "player", p.x, p.y, { name = p.n, av = p.av, c = p.c, bw = p.bw, ti = p.ti, vip = p.vip, adm = p.adm })
+			local pa0 = actors["p" .. p.u]
+			if pa0 then
+				pa0.sit = p.st -- ラウンジで座っている（体を上げる高さ）
+			end
 			if p.pet then
 				local key = "pet" .. p.u
 				local pa = actors[key]
@@ -6614,6 +6645,9 @@ RunService.RenderStepped:Connect(function(dt)
 					oy += math.floor(4 * d + 0.5)
 					rot += 7 * d * (if a.flip then -1 else 1) + (if math.floor(b / 2) % 2 == 0 then 2 else -2)
 				end
+				if a.sit and scene == "town" then
+					oy -= a.sit -- ラウンジのソファに座っている
+				end
 				a.img.Position = UDim2.fromOffset(ox, oy)
 				a.img.Rotation = rot
 			else
@@ -6731,6 +6765,10 @@ RunService.RenderStepped:Connect(function(dt)
 	end
 	-- カメラ
 	local b = (if RV.on then BOUNDS.raid else BOUNDS[scene]) or BOUNDS.town
+	if scene == "town" and me and RV.Lounge and RV.Lounge.inLounge(me.x) then
+		b = RV.Lounge.BOUNDS -- 館のラウンジ
+		RV.Lounge.update(dt, lastState, me)
+	end
 	local sgv = scene == "battle" and lastState and lastState.sg
 	if sgv then
 		-- ストーリー：いま動ける画面の中だけ（よこ）。たては歩ける帯のまわり。
@@ -6748,7 +6786,9 @@ RunService.RenderStepped:Connect(function(dt)
 		RV.sbx0, RV.sbx1 = nil, nil
 	end
 	if me then
-		cam = cam:Lerp(Vector2.new(me.x, me.y - 40), 1 - math.exp(-8 * dt))
+		local ct = Vector2.new(me.x, me.y - 40)
+		-- 館のドア⇔ラウンジのように遠くへ移ったときは、カメラもすぐそこへ
+		cam = if (cam - ct).Magnitude > 900 then ct else cam:Lerp(ct, 1 - math.exp(-8 * dt))
 	end
 	local hw, hh = vs.X / s / 2, vs.Y / s / 2
 	local cx = if (b.x1 - b.x0) <= hw * 2 then (b.x0 + b.x1) / 2 else math.clamp(cam.X, b.x0 + hw, b.x1 - hw)

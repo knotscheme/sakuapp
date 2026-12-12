@@ -1,5 +1,6 @@
 -- 街の当たり判定（サーバーのプレイヤーの移動と、クライアントのペットの動きで同じものを使う）：建物（屋根）・噴水・看板・木の列などの上には立てない
 local Game = require(script.Parent.Game)
+local Lounge = require(script.Parent.Lounge)
 local M = {}
 local BLOCK = {}
 M.BLOCK = BLOCK
@@ -44,6 +45,10 @@ end
 local FOUNT = Vector2.new(640, 418)
 
 function M.walkable(x: number, y: number): boolean
+	-- 館のラウンジ（街の右の外）は、ラウンジの床だけ
+	if Lounge.inLounge(x) then
+		return Lounge.walkable(x, y)
+	end
 	local dx, dy = x - FOUNT.X, y - FOUNT.Y
 	if (dx / 72) ^ 2 + (dy / 42) ^ 2 < 1 then
 		return false

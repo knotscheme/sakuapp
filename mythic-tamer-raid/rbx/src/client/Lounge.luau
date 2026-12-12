@@ -1,0 +1,301 @@
+-- 館のラウンジ（街のワールドの右の外。Config/Lounge）：背景・家具・受付の机・エレベーター・水槽の魚・ピアノ・自販機・ソファ
+-- 街の絵を作るとき（buildGround）に build、毎フレーム update。動き・お互いの姿は街と同じしくみ（サーバーが位置を送る）
+local SoundService = game:GetService("SoundService")
+local TweenService = game:GetService("TweenService")
+local RS = game:GetService("ReplicatedStorage")
+local L = require(RS:WaitForChild("Shared").Config.Lounge)
+local Sprite = require(script.Parent.Sprite)
+local UI = require(script.Parent.UI)
+local Audio = require(script.Parent.Audio)
+
+local M = {}
+local S: any = { fish = {} }
+
+local function spr(name: string): (ImageLabel, number, number)
+	local l = Sprite.new("Lounge/" .. name)
+	local ok, _, w, h = pcall(Sprite.content, "Lounge/" .. name)
+	if not ok or not w or w == 0 then
+		w, h = 60, 60
+	end
+	l.Size = UDim2.fromOffset(w, h)
+	return l, w, h
+end
+
+-- ピアノの音（ボタンの「ピッ」の音の速さを変えて、ド〜ド）
+local base = Instance.new("Sound")
+base.SoundId = "rbxasset://sounds/electronicpingshort.wav"
+base.Volume = 0.55
+base.Parent = SoundService
+local function playNote(k: number)
+	if Audio.muted then
+		return
+	end
+	local s = base:Clone()
+	s.PlaybackSpeed = 0.85 * (L.NOTES[k] or 1)
+	s.Parent = SoundService
+	s.PlayOnRemove = true
+	s:Destroy()
+end
+
+-- ピアノの上に音符（文字）が浮かんで消える
+local function floatNote(k: number)
+	local a = S.actors
+	if not a or not a.Parent then
+		return
+	end
+	local t = UI.text({ Text = L.NOTE_NAMES[k] or "", TextSize = 14, TextColor3 = Color3.fromHSV((k - 1) / 8, 0.5, 1), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(40, 18), Position = UDim2.fromOffset(L.PIANO[1] + math.random(-50, 50), L.PIANO[2] - 190), ZIndex = 4000, Parent = a })
+	TweenService:Create(t, TweenInfo.new(1.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = t.Position - UDim2.fromOffset(0, 50), TextTransparency = 1 }):Play()
+	task.delay(1.45, function()
+		t:Destroy()
+	end)
+end
+
+-- ほかの人がひいた音（サーバーから）
+function M.note(_uid: number, k: number)
+	k = tonumber(k) or 0
+	if k >= 1 and k <= #L.NOTES then
+		playNote(k)
+		floatNote(k)
+	end
+end
+
+local function bubble(x: number, y: number, txt: string)
+	local b = UI.text({ Text = txt, TextSize = 9, TextWrapped = true, TextColor3 = Color3.fromRGB(42, 36, 64), BackgroundTransparency = 0, BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(160, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.fromOffset(x, y), ZIndex = 4000, Parent = S.actors })
+	UI.pad(b, 6, 4)
+	UI.corner(b, 5)
+	UI.stroke(b, Color3.fromRGB(6, 8, 15), 2, 0)
+	UI.pop(b)
+	task.delay(3.8, function()
+		b:Destroy()
+	end)
+end
+
+-- ピアノの鍵盤（画面の下）
+local function closePiano()
+	if S.keys then
+		S.keys:Destroy()
+		S.keys = nil
+	end
+end
+local function openPiano()
+	closePiano()
+	local ctx = S.ctx
+	local f = UI.frame({ Name = "LoungePiano", BackgroundColor3 = Color3.fromRGB(20, 16, 30), BackgroundTransparency = 0.15, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -12), Size = UDim2.fromOffset(8 * 44 + 60, 96), ZIndex = 50, Parent = ctx.townHud })
+	UI.corner(f, 8)
+	UI.stroke(f, Color3.fromRGB(6, 8, 18), 3, 0)
+	S.keys = f
+	for k = 1, #L.NOTES do
+		local b = Instance.new("TextButton")
+		b.Text = L.NOTE_NAMES[k]
+		b.Font = UI.FONT
+		b.TextSize = 13
+		b.TextColor3 = Color3.fromRGB(40, 34, 60)
+		b.TextYAlignment = Enum.TextYAlignment.Bottom
+		b.BackgroundColor3 = Color3.fromRGB(250, 248, 240)
+		b.AutoButtonColor = true
+		b.Size = UDim2.fromOffset(40, 80)
+		b.Position = UDim2.fromOffset(8 + (k - 1) * 44, 8)
+		b.ZIndex = 51
+		b.Parent = f
+		UI.corner(b, 4)
+		UI.stroke(b, Color3.fromRGB(6, 8, 18), 2, 0)
+		b.Activated:Connect(function()
+			playNote(k)
+			floatNote(k)
+			UI.pop(b)
+			task.spawn(function()
+				pcall(ctx.invoke, "home", "piano", k)
+			end)
+		end)
+	end
+	local x = UI.button({ Text = "×", TextSize = 20, BackgroundColor3 = Color3.fromRGB(226, 64, 64), Size = UDim2.fromOffset(40, 36), Position = UDim2.fromOffset(8 * 44 + 12, 8), ZIndex = 51, Parent = f }, closePiano)
+	local _ = x
+end
+
+local function elevatorTo(ctx)
+	local e = S.elev
+	if not e or S.riding then
+		return
+	end
+	S.riding = true
+	Sprite.apply(e, "Lounge/elev_o")
+	Audio.sfx("pin")
+	task.delay(0.6, function()
+		ctx.openHome()
+		task.delay(0.8, function()
+			if e.Parent then
+				Sprite.apply(e, "Lounge/elev_c")
+			end
+			S.riding = false
+		end)
+	end)
+end
+
+-- 街の絵を作るときに呼ぶ。ctx = homeCtx に ground・actors・hits・invoke・openHome を足したもの
+function M.build(ctx)
+	S.ctx = ctx
+	S.actors = ctx.actors
+	for _, o in S.objs or {} do
+		o:Destroy()
+	end
+	S.objs = {}
+	S.fish = {}
+	closePiano()
+	local function keep(o)
+		table.insert(S.objs, o)
+		return o
+	end
+	-- 背景（640×378 の8枚）
+	for j = 0, 1 do
+		for i = 0, 3 do
+			local l = Sprite.new("Lounge/bg_" .. i .. "_" .. j)
+			l.Size = UDim2.fromOffset(640, 378)
+			l.Position = UDim2.fromOffset(L.X0 + i * 640, j * 378)
+			l.Parent = ctx.ground
+			keep(l)
+		end
+	end
+	-- 家具（足もとの y で人と重ねる）
+	for _, it in L.ITEMS do
+		local l = spr(it.k)
+		l.AnchorPoint = Vector2.new(0.5, 1)
+		l.Position = UDim2.fromOffset(it.x, it.y)
+		l.ZIndex = 2000 + it.y
+		l.Parent = ctx.actors
+		keep(l)
+		if it.k == "fire" then
+			-- だんろの火：ゆらめく光
+			local g = Sprite.new("Misc/glow")
+			g.AnchorPoint = Vector2.new(0.5, 0.5)
+			g.Size = UDim2.fromOffset(170, 120)
+			g.Position = UDim2.fromOffset(it.x, it.y - 40)
+			g.ImageColor3 = Color3.fromRGB(255, 170, 80)
+			g.ImageTransparency = 0.45
+			g.ZIndex = 2000 + it.y + 1
+			g.Parent = ctx.actors
+			keep(g)
+			TweenService:Create(g, TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { ImageTransparency = 0.65, Size = UDim2.fromOffset(150, 106) }):Play()
+		elseif it.k == "aquarium" then
+			-- 水槽の中（ラウンジにいる人のペットのミニ版が泳ぐ）
+			local t = L.TANK
+			local w = UI.frame({ Name = "Tank", BackgroundTransparency = 1, ClipsDescendants = true, Position = UDim2.fromOffset(t[1], t[2]), Size = UDim2.fromOffset(t[3] - t[1], t[4] - t[2]), ZIndex = 2000 + it.y + 1, Parent = ctx.actors })
+			keep(w)
+			S.tank = w
+		end
+	end
+	-- エレベーター（壁ぎわ）
+	local e = spr("elev_c")
+	e.AnchorPoint = Vector2.new(0.5, 1)
+	e.Position = UDim2.fromOffset(L.ELEV[1], L.ELEV[2])
+	e.ZIndex = 2000 + L.ELEV[2]
+	e.Parent = ctx.actors
+	S.elev = keep(e)
+	-- 受付の机（背景と同じ絵）：受付の人の手前にかさねる
+	local dk = spr("desk")
+	dk.Position = UDim2.fromOffset(L.X0 + 1084, 258)
+	dk.ZIndex = 2000 + 362
+	dk.Parent = ctx.actors
+	keep(dk)
+	-- タップ・近くで押すボタン
+	local hits = ctx.hits
+	table.insert(hits, { p = Vector2.new(L.EXIT[1], L.EXIT[2]), lbl = "出る", who = "館の入口", ic = "Icon/talk", my = -60, far = 70, fn = function()
+		closePiano()
+		task.spawn(function()
+			pcall(ctx.invoke, "home", "exit")
+		end)
+	end })
+	table.insert(hits, { p = Vector2.new(L.DESK[1], L.DESK[2]), lbl = "話す", who = "受付のメアリ", ic = "Icon/talk", my = -150, far = 80, fn = function()
+		bubble(L.RECEP[1], L.RECEP[2] - 80, "いらっしゃいませ！お部屋へは、となりのエレベーターでどうぞ。お友だちのお部屋へのご案内は、もうすぐはじまります。")
+	end })
+	table.insert(hits, { p = Vector2.new(L.ELEV_FRONT[1], L.ELEV_FRONT[2]), lbl = "乗る", who = "エレベーター", ic = "Icon/talk", my = -230, far = 70, fn = function()
+		closePiano()
+		elevatorTo(ctx)
+	end })
+	for i, st in L.SEATS do
+		table.insert(hits, { p = Vector2.new(st[1], st[2]), lbl = "座る", who = if i <= 3 then "ソファ" else "ひじかけいす", ic = "Icon/talk", my = -90, far = 34, fn = function()
+			task.spawn(function()
+				local ok, res = pcall(ctx.invoke, "home", "sit", i)
+				if ok and res and res.err and res.err ~= "?" then
+					ctx.toast(res.err)
+				end
+			end)
+		end })
+	end
+	table.insert(hits, { p = Vector2.new(L.PIANO[1], L.PIANO[2]), lbl = "ひく", who = "ピアノ", ic = "Icon/talk", my = -230, far = 70, fn = function()
+		if S.keys then
+			closePiano()
+		else
+			openPiano()
+		end
+	end })
+	table.insert(hits, { p = Vector2.new(L.VEND[1], L.VEND[2]), lbl = "買う", who = "自販機（1日1本無料）", ic = "Icon/coin", my = -180, far = 70, fn = function()
+		local res = ctx.act("home", "vend")
+		if res and res.ok then
+			Audio.sfx("coin")
+			ctx.toast(tostring(res.n) .. " が出てきた！ コイン +" .. tostring(res.coins), "Icon/coin")
+		end
+	end })
+end
+
+-- 毎フレーム：水槽の魚（ラウンジにいる人の先頭のペット）・ピアノから離れたら鍵盤を閉じる
+function M.update(_dt: number, st, me)
+	if S.keys and (not me or (Vector2.new(me.x, me.y) - Vector2.new(L.PIANO[1], L.PIANO[2])).Magnitude > 170) then
+		closePiano()
+	end
+	local tank = S.tank
+	if not tank or not tank.Parent then
+		return
+	end
+	local want = {}
+	if st and st.scene == "town" then
+		for _, p in st.pl do
+			if p.pet and L.inLounge(p.x) then
+				want[p.u] = p.pet
+			end
+		end
+	end
+	for u, f in S.fish do
+		if want[u] ~= f.k then
+			f.img:Destroy()
+			S.fish[u] = nil
+		end
+	end
+	local t = L.TANK
+	local tw, th = t[3] - t[1], t[4] - t[2]
+	for u, k in want do
+		local f = S.fish[u]
+		if not f then
+			local img = Sprite.new("Mon/" .. k, true)
+			local ok, _, w, h = pcall(Sprite.content, "Mon/" .. k)
+			local sc = 0.42
+			w, h = (if ok and w and w > 0 then w else 40) * sc, (if ok and h and h > 0 then h else 40) * sc
+			img.Size = UDim2.fromOffset(w, h)
+			img.AnchorPoint = Vector2.new(0.5, 0.5)
+			img.ImageColor3 = Color3.fromRGB(190, 225, 255)
+			img.ImageTransparency = 0.1
+			img.ZIndex = 2
+			img.Parent = tank
+			f = { img = img, k = k, ph = math.random() * 10, sp = 0.25 + math.random() * 0.2, y = 0.25 + math.random() * 0.5, flip = false }
+			S.fish[u] = f
+		end
+		-- 左右に行ったり来たり（ふわふわ上下）
+		local c = os.clock() * f.sp + f.ph
+		local x = (math.sin(c) * 0.5 + 0.5) * (tw - 30) + 15
+		local y = f.y * th + math.sin(c * 3.1) * 6
+		local right = math.cos(c) > 0
+		if right ~= f.flip then
+			f.flip = right
+			Sprite.apply(f.img, "Mon/" .. k, not right)
+			f.img.ImageColor3 = Color3.fromRGB(190, 225, 255)
+		end
+		f.img.Position = UDim2.fromOffset(x, y)
+	end
+end
+
+function M.inLounge(x: number): boolean
+	return L.inLounge(x)
+end
+M.BOUNDS = L.BOUNDS
+M.RECEP = L.RECEP
+
+return M

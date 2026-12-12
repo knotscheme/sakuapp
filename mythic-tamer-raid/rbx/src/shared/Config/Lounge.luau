@@ -1,0 +1,87 @@
+-- 館のラウンジ：街のワールドの右の外（x=X0〜）にある、みんなで集まる部屋。街と同じしくみで動く（位置はサーバーが送る・お互い見える）
+-- 館のドア → ラウンジの入口。受付の横のエレベーター → 自分の部屋（client/Home.luau）。入口のマット → 街の館の前
+-- 座標はワールド。絵（assets/pixel/lounge/bg.png・2560×756）の画素に X0 を足したもの（tools/cut_lounge.py）
+local M = {}
+local X0 = 2400
+M.X0 = X0
+M.W, M.H = 2560, 756
+M.BOUNDS = { x0 = X0, x1 = X0 + 2560, y0 = 0, y1 = 756 } -- カメラ
+M.FLOOR = { X0 + 44, 300, X0 + 2512, 706 } -- 歩ける床（x0, y0, x1, y1）
+M.SPAWN = { X0 + 1208, 672 } -- 入口のマットの前（入ってきたときに立つ所）
+M.EXIT = { X0 + 1208, 700 } -- 入口のマット（ここで「出る」）
+M.DESK = { X0 + 1208, 362 } -- 受付の机の手前（足もと）
+M.RECEP = { X0 + 1208, 300 } -- 受付の人の足もと（机のうしろ）
+M.ELEV = { X0 + 1640, 286 } -- エレベーターの絵の足もと（壁ぎわ）
+M.ELEV_FRONT = { X0 + 1640, 318 } -- エレベーターの前（「乗る」・部屋から戻ったときに立つ所）
+
+-- 家具：{ 絵の名前（Lounge/<k>）, 足もとのまん中 x, 足もとの y }。立てない四角（block）はあとで足もとから作る
+M.ITEMS = {
+	{ k = "fire", x = X0 + 650, y = 300, wall = true },
+	{ k = "sofa", x = X0 + 650, y = 450, bw = 98, bd = 34 },
+	{ k = "table", x = X0 + 650, y = 528, bw = 48, bd = 22 },
+	{ k = "armchair", x = X0 + 510, y = 540, bw = 42, bd = 26 },
+	{ k = "armchair", x = X0 + 790, y = 540, bw = 42, bd = 26 },
+	{ k = "piano", x = X0 + 900, y = 520, bw = 88, bd = 50 },
+	{ k = "vending", x = X0 + 1850, y = 304, wall = true },
+	{ k = "aquarium", x = X0 + 2110, y = 322, wall = true },
+}
+-- 座る所：{ x, y（足もと＝家具のすぐ手前）, lift＝体を上げる高さ }
+M.SEATS = {
+	{ X0 + 600, 452, 26 },
+	{ X0 + 650, 452, 26 },
+	{ X0 + 700, 452, 26 },
+	{ X0 + 510, 542, 28 },
+	{ X0 + 790, 542, 28 },
+}
+M.PIANO = { X0 + 900, 528 } -- ピアノの前（ひく所）
+M.VEND = { X0 + 1850, 318 } -- 自販機の前
+M.TANK = { X0 + 2110 - 104, 322 - 210, X0 + 2110 + 104, 322 - 120 } -- 水槽の水の中（魚が泳ぐ所）
+
+-- 立てない所（四角 x0, y0, x1, y1）
+M.BLOCK = {
+	{ X0 + 1084, 280, X0 + 1333, 362 }, -- 受付の机
+	{ X0 + 1556, 280, X0 + 1724, 296 }, -- エレベーター
+	{ X0 + 44, 280, X0 + 150, 316 }, -- すみの植木
+	{ X0 + 44, 636, X0 + 178, 706 },
+	{ X0 + 2440, 280, X0 + 2512, 316 },
+	{ X0 + 2380, 636, X0 + 2512, 706 },
+}
+for _, it in M.ITEMS do
+	if it.wall then
+		local w = ({ fire = 70, vending = 44, aquarium = 112 })[it.k] or 40
+		table.insert(M.BLOCK, { it.x - w, 280, it.x + w, it.y + 2 })
+	else
+		table.insert(M.BLOCK, { it.x - it.bw, it.y - it.bd, it.x + it.bw, it.y - 2 })
+	end
+end
+
+-- ピアノの音（ド〜ドの8つ。速さで高さを変える）
+M.NOTES = { 1, 9 / 8, 5 / 4, 4 / 3, 3 / 2, 5 / 3, 15 / 8, 2 }
+M.NOTE_NAMES = { "ド", "レ", "ミ", "ファ", "ソ", "ラ", "シ", "ド" }
+
+-- 自販機（1日1本・無料）：{ 名前, コイン, 出やすさ }
+M.DRINKS = {
+	{ n = "いちごミルク", coins = 300, w = 35 },
+	{ n = "ホットココア", coins = 500, w = 30 },
+	{ n = "メロンソーダ", coins = 800, w = 25 },
+	{ n = "ゴールドエナジー", coins = 3000, w = 10 },
+}
+
+function M.inLounge(x: number): boolean
+	return x >= X0 - 100
+end
+
+function M.walkable(x: number, y: number): boolean
+	local f = M.FLOOR
+	if x < f[1] or x > f[3] or y < f[2] or y > f[4] then
+		return false
+	end
+	for _, b in M.BLOCK do
+		if x > b[1] and x < b[3] and y > b[2] and y < b[4] then
+			return false
+		end
+	end
+	return true
+end
+
+return M

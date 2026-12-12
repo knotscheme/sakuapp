@@ -169,6 +169,31 @@ function OPS.expand(d)
 	return { ok = true }
 end
 
+-- ラウンジの自販機：1日1本（日本の日付）。コインがもらえる
+local Lounge = require(ReplicatedStorage.Shared.Config.Lounge)
+function OPS.vend(d)
+	local day = os.date("!%Y-%m-%d", os.time() + 9 * 3600)
+	if d.vendDay == day then
+		return { err = "今日はもう買いました（また明日）" }
+	end
+	local tot = 0
+	for _, v in Lounge.DRINKS do
+		tot += v.w
+	end
+	local r = math.random() * tot
+	local pick = Lounge.DRINKS[1]
+	for _, v in Lounge.DRINKS do
+		r -= v.w
+		if r <= 0 then
+			pick = v
+			break
+		end
+	end
+	d.vendDay = day
+	d.coins += pick.coins
+	return { ok = true, n = pick.n, coins = pick.coins }
+end
+
 function M.act(d, op, a, b)
 	local f = OPS[op]
 	if not f then
