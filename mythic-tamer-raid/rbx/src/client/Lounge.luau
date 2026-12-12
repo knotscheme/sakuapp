@@ -34,72 +34,85 @@ local function noteColor(k: number): Color3
 	return Color3.fromHSV(((k - 1) / 13 + 0.92) % 1, 0.5, 1)
 end
 
--- ピアノの上に音符（図形で描く）が、ゆれながら浮かんで消える。ピアノがその色にふわっと光る
+-- いま画面に見えている縦の範囲（ワールドの y）。上のメニュー・下の鍵盤にかくれる所はのぞく
+local function viewY(): (number, number)
+	local a = S.actors
+	local map = a and a.Parent
+	local view = map and map.Parent
+	if not view or not view:IsA("GuiObject") then
+		return -1e6, 1e6
+	end
+	local sc = map:FindFirstChildOfClass("UIScale")
+	local s = if sc then sc.Scale else 1
+	local vy, vh = view.AbsolutePosition.Y, view.AbsoluteSize.Y
+	local botPad = if S.keys and S.keys.Parent then S.keys.AbsoluteSize.Y + 24 else 40
+	local function w(y)
+		return (y - map.AbsolutePosition.Y) / s
+	end
+	return w(vy + 76), w(vy + vh - botPad)
+end
+-- 演出の y を、上へ rise だけ動いても見える所におさめる
+local function fitY(y: number, rise: number): number
+	local top, bot = viewY()
+	if top + rise > bot then
+		return bot
+	end
+	return math.clamp(y, top + rise, bot)
+end
+
+-- ピアノの上に音符（白い音符の絵に、音の高さの色をつける）が、ゆれながら浮かんで消える。ピアノがその色にふわっと光る
 local PIANO_TOP = Vector2.new(L.PIANO[1] + 4, 400)
+local NOTE_IMG = { "note1", "note1", "note2", "note4" }
 local function floatNote(k: number)
 	local a = S.actors
 	if not a or not a.Parent then
 		return
 	end
 	local col = noteColor(k)
-	local dark = Color3.fromRGB(30, 22, 40)
 	local x0 = PIANO_TOP.X + math.random(-46, 46)
-	local y0 = PIANO_TOP.Y - (k - 1) * 2
-	local g = Instance.new("CanvasGroup")
-	g.BackgroundTransparency = 1
-	g.Size = UDim2.fromOffset(22, 28)
+	local y0 = fitY(PIANO_TOP.Y - (k - 1) * 2, 96)
+	local g = spr(if math.random() < 0.06 then "clef" else NOTE_IMG[math.random(1, #NOTE_IMG)])
 	g.AnchorPoint = Vector2.new(0.5, 1)
 	g.Position = UDim2.fromOffset(x0, y0)
+	g.ImageColor3 = col
 	g.ZIndex = 4000
 	g.Parent = a
-	local two = math.random() < 0.35 -- たまに2つつながった音符
-	local function part(x, y, w, h, rot, round)
-		local f = Instance.new("Frame")
-		f.BackgroundColor3 = col
-		f.BorderSizePixel = 0
-		f.Position = UDim2.fromOffset(x, y)
-		f.Size = UDim2.fromOffset(w, h)
-		f.Rotation = rot
-		f.ZIndex = 4000
-		f.Parent = g
-		if round then
-			UI.corner(f, 99)
-		end
-		local st = Instance.new("UIStroke")
-		st.Color = dark
-		st.Thickness = 1.5
-		st.Parent = f
-		return f
-	end
-	if two then
-		part(9, 2, 2, 19, 0, false)
-		part(19, 0, 2, 19, 0, false)
-		part(9, 1, 12, 4, -8, false)
-		part(2, 17, 9, 7, -20, true)
-		part(12, 15, 9, 7, -20, true)
-	else
-		part(12, 1, 2, 20, 0, false)
-		part(13, 2, 6, 3, 35, false)
-		part(4, 17, 10, 7, -20, true)
-	end
 	local dx = math.random(-18, 18)
 	g.Rotation = -12
-	TweenService:Create(g, TweenInfo.new(1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(x0 + dx, y0 - 80) }):Play()
+	TweenService:Create(g, TweenInfo.new(1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(x0 + dx, y0 - 84) }):Play()
 	TweenService:Create(g, TweenInfo.new(0.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Rotation = 12 }):Play()
 	task.delay(0.9, function()
 		if g.Parent then
-			TweenService:Create(g, TweenInfo.new(0.7), { GroupTransparency = 1 }):Play()
+			TweenService:Create(g, TweenInfo.new(0.7), { ImageTransparency = 1 }):Play()
 		end
 	end)
 	task.delay(1.65, function()
 		g:Destroy()
 	end)
-	-- 出たところに小さなキラッ
-	local sp = UI.text({ Text = "+", TextSize = 12, TextColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(12, 12), Position = UDim2.fromOffset(x0, y0 - 6), ZIndex = 4001, Parent = a })
-	TweenService:Create(sp, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { TextTransparency = 1, Rotation = 90, TextSize = 20 }):Play()
+	-- 出たところにキラッ（白い4つ角の星）と、小さな丸がいくつか
+	local sp = spr("spark")
+	sp.AnchorPoint = Vector2.new(0.5, 0.5)
+	sp.Position = UDim2.fromOffset(x0, y0 - 10)
+	sp.ZIndex = 4001
+	sp.Parent = a
+	TweenService:Create(sp, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { ImageTransparency = 1, Rotation = 90, Size = UDim2.fromOffset(28, 28) }):Play()
 	task.delay(0.5, function()
 		sp:Destroy()
 	end)
+	for i = 1, 2 do
+		local d = spr("dot")
+		d.AnchorPoint = Vector2.new(0.5, 0.5)
+		d.Size = UDim2.fromOffset(6, 6)
+		d.ImageColor3 = col
+		d.Position = UDim2.fromOffset(x0, y0 - 8)
+		d.ZIndex = 4001
+		d.Parent = a
+		local ang = math.random() * math.pi * 2
+		TweenService:Create(d, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(x0 + math.cos(ang) * 22, y0 - 8 + math.sin(ang) * 16 - 10), ImageTransparency = 1 }):Play()
+		task.delay(0.65 + i * 0, function()
+			d:Destroy()
+		end)
+	end
 	-- ピアノが光る
 	local gl = Sprite.new("Misc/glow")
 	gl.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -122,6 +135,7 @@ local function dropCan(res)
 		return
 	end
 	local x, y = L.VEND[1], L.VEND[2]
+	local P = math.clamp(fitY(y - 190, 70), -1e6, y - 60) -- 缶が浮かぶ高さ（画面の中）
 	local c = spr("can_" .. tostring(res.id or "milk"))
 	c.AnchorPoint = Vector2.new(0.5, 1)
 	c.Size = UDim2.fromOffset(24, 43)
@@ -134,20 +148,20 @@ local function dropCan(res)
 		if not c.Parent then
 			return
 		end
-		TweenService:Create(c, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(48, 86), Position = UDim2.fromOffset(x, y - 190) }):Play()
-		local t = UI.text({ Text = tostring(res.n or ""), TextSize = 13, TextColor3 = rare and Color3.fromRGB(255, 224, 110) or Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(160, 18), Position = UDim2.fromOffset(x, y - 186), ZIndex = 4001, Parent = a })
+		TweenService:Create(c, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(48, 86), Position = UDim2.fromOffset(x, P) }):Play()
+		local t = UI.text({ Text = tostring(res.n or ""), TextSize = 13, TextColor3 = rare and Color3.fromRGB(255, 224, 110) or Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(160, 18), Position = UDim2.fromOffset(x, P + 4), ZIndex = 4001, Parent = a })
 		if rare then
 			for i = 1, 8 do
-				local sp = UI.text({ Text = "+", TextSize = 16, TextColor3 = Color3.fromHSV(i / 8, res.id == "rainbow" and 0.6 or 0.1, 1), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(16, 16), Position = UDim2.fromOffset(x, y - 230), ZIndex = 4002, Parent = a })
+				local sp = UI.text({ Text = "+", TextSize = 16, TextColor3 = Color3.fromHSV(i / 8, res.id == "rainbow" and 0.6 or 0.1, 1), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(16, 16), Position = UDim2.fromOffset(x, P - 40), ZIndex = 4002, Parent = a })
 				local ang = i / 8 * math.pi * 2
-				TweenService:Create(sp, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(x + math.cos(ang) * 60, y - 230 + math.sin(ang) * 60), TextTransparency = 1 }):Play()
+				TweenService:Create(sp, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(x + math.cos(ang) * 60, P - 40 + math.sin(ang) * 60), TextTransparency = 1 }):Play()
 				task.delay(1, function()
 					sp:Destroy()
 				end)
 			end
 		end
 		task.delay(1.8, function()
-			TweenService:Create(c, TweenInfo.new(0.5), { ImageTransparency = 1, Position = UDim2.fromOffset(x, y - 220) }):Play()
+			TweenService:Create(c, TweenInfo.new(0.5), { ImageTransparency = 1, Position = UDim2.fromOffset(x, P - 30) }):Play()
 			TweenService:Create(t, TweenInfo.new(0.5), { TextTransparency = 1 }):Play()
 			task.delay(0.55, function()
 				c:Destroy()
@@ -167,6 +181,7 @@ function M.note(_uid: number, k: number)
 end
 
 local function bubble(x: number, y: number, txt: string)
+	y = fitY(y, 50)
 	local b = UI.text({ Text = txt, TextSize = 9, TextWrapped = true, TextColor3 = Color3.fromRGB(42, 36, 64), BackgroundTransparency = 0, BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(160, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.fromOffset(x, y), ZIndex = 4000, Parent = S.actors })
 	UI.pad(b, 6, 4)
 	UI.corner(b, 5)

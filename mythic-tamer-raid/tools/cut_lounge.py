@@ -237,3 +237,9 @@ for (name, w), im in zip([('vase', 32), ('dstatue', 50), ('palm', 70), ('champ',
     save_w(name, im, w)
 for name, im in zip(['fount_a', 'fount_b'], cans_of('assets/raw/home/fountain.jpg', 2, 4)):
     save_w(name, im, 130)
+
+# ピアノの演出：音符・キラキラ（白い絵。ゲームで ImageColor3 で色をつける）
+for (name, h), im in zip([('note1', 28), ('note2', 26), ('note4', 28), ('clef', 32), ('spark', 18), ('dot', 10), ('heart', 16), ('star', 18)], cans_of('assets/raw/home/notes.jpg', 8, 3, True)):
+    im = rs(im, (max(1, round(im.width * h / im.height)), h))
+    im.save(f'{OUT}/{name}.png')
+    print(name, im.size)
