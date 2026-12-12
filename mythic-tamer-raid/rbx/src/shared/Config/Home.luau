@@ -45,7 +45,7 @@ M.ITEMS = {
 	painting = { n = "絵画", price = 5000, wall = true },
 }
 
--- 壁紙・床（Home/wall_<n>・Home/floor_<n>。64×64 のタイル）。price＝コイン（0＝はじめから使える）
+-- 壁紙・床（Home/wall_<n>・Home/floor_<n>。tools/cut_home_tiles.py。部屋では 128×128 のタイル）。price＝コイン（0＝はじめから使える）
 M.WALLS = {
 	{ n = "クリーム", price = 0 },
 	{ n = "ストライプ", price = 2000 },

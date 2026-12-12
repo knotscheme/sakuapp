@@ -132,11 +132,14 @@ end
 
 --------------------------------------------------------------------------------
 -- 描く
+-- 壁紙・床のタイル：絵は 256×256（tools/cut_home_tiles.py）、部屋では 128×128 で並べる
+local TILE = 128
 local function tiles(parent: Frame, name: string, w: number, h: number)
-	for ty = 0, h - 1, 64 do
-		for tx = 0, w - 1, 64 do
+	for ty = 0, h - 1, TILE do
+		for tx = 0, w - 1, TILE do
 			local t = Sprite.new("Home/" .. name)
-			t.Size = UDim2.fromOffset(64, 64)
+			t.ResampleMode = Enum.ResamplerMode.Default
+			t.Size = UDim2.fromOffset(TILE, TILE)
 			t.Position = UDim2.fromOffset(tx, ty)
 			t.ZIndex = 1
 			t.Parent = parent
@@ -1042,6 +1045,7 @@ function M.style(tab: string?)
 			local mine = own[tostring(i)] or own[i] or s.price == 0
 			UI.card(sf, { order = i, on = cur == i, art = function(f)
 				local t = Sprite.new("Home/" .. tab .. "_" .. i)
+				t.ResampleMode = Enum.ResamplerMode.Default
 				t.AnchorPoint = Vector2.new(0.5, 0.5)
 				t.Position = UDim2.fromScale(0.5, 0.5)
 				t.Size = UDim2.fromOffset(56, 56)
