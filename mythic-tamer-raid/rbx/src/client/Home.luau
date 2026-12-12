@@ -43,6 +43,11 @@ local function home()
 	local p = prof()
 	return (p and p.home) or C.default()
 end
+-- 部屋の中でペットをかくす（自分の設定。友だちの部屋でも同じ）
+local function petHidden(): boolean
+	local p = prof()
+	return p ~= nil and p.home ~= nil and p.home.nopet == true
+end
 local function furn(): { [string]: number }
 	local p = prof()
 	return (p and p.furn) or {}
@@ -525,7 +530,9 @@ local function useItem(i: number)
 	elseif c.act == "closet" then
 		S.ctx.closet()
 	elseif c.act == "pet" then
-		if S.pet then
+		if S.pet and petHidden() then
+			S.ctx.toast("ペットをかくしています（右上のボタンで出せます）")
+		elseif S.pet then
 			if S.pet.bed == i then
 				S.pet.bed = nil
 			else
@@ -796,7 +803,10 @@ local function step(dt: number)
 	end
 	-- ペット：ついてくる／ペットベッドで寝る
 	local pet = S.pet
-	if pet and pet.img then
+	if pet and pet.root then
+		pet.root.Visible = not petHidden()
+	end
+	if pet and pet.img and not petHidden() then
 		local tgt
 		if pet.bed and S.lay.it[pet.bed] and S.lay.it[pet.bed][1] == "petbed" then
 			local v = S.lay.it[pet.bed]
@@ -1189,6 +1199,22 @@ function M.drawBar()
 		UI.btn(bar, { text = "出る", kind = "red", ts = 14, size = UDim2.fromOffset(76, 36), pos = UDim2.new(1, -10, 0, 8), anchor = Vector2.new(1, 0) }, function()
 			M.close()
 		end).ZIndex = 11
+		if S.pet then
+			-- ペットを出す・かくす（自分の部屋で切りかえ。保存される）
+			local hid = petHidden()
+			UI.btn(bar, { text = if hid then "ペットを出す" else "ペットをかくす", kind = "sub", dis = S.visit ~= nil, ts = 13, size = UDim2.fromOffset(124, 36), pos = UDim2.new(1, -94, 0, 8), anchor = Vector2.new(1, 0) }, function()
+				if S.visit then
+					return
+				end
+				local res = S.ctx.act("home", "pet", { hid })
+				if res and res.ok and S then
+					if not hid then
+						S.pet.bed, S.pet.sleep = nil, false
+					end
+					M.drawBar()
+				end
+			end).ZIndex = 11
+		end
 		-- 近づくと出るボタン（すわる・ねる・つける…）
 		local below = if S.visit then 12 + 44 + 10 else 12 + 3 * 42 + 2 * 6 + 10
 		S.actBox = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -12, 1, -below), Size = UDim2.fromOffset(140, 54), ZIndex = 12, Parent = bar })

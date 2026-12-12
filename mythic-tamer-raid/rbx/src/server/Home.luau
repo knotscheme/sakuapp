@@ -147,6 +147,12 @@ function OPS.bgm(d, k)
 	return { err = "?" }
 end
 
+-- 部屋の中でペット（モンスター）を出す・出さない（自分だけの見た目の設定）
+function OPS.pet(d, on)
+	home(d).nopet = if on == false then true else nil
+	return { ok = true }
+end
+
 -- 部屋を広げる（1段ずつ）。家具は今の場所のまま（広がるだけなので、はみ出さない）
 function OPS.expand(d)
 	local h = home(d)
