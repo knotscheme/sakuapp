@@ -98,6 +98,10 @@ function M.pos(plr: Player, t: any)
 		st.sa = if t.sa == "lie" then "lie" else "sit"
 		st.sx = math.clamp(tonumber(t.sx) or 0, -60, 60)
 	end
+	if t.h == "coffee" or t.h == "juice" then
+		st.h = t.h -- 手に持っているのみもの
+		st.d = t.d == true
+	end
 	stOf[plr] = st
 	for _, p in others(plr, room) do
 		send(p, "pos", plr.UserId, st)
@@ -131,7 +135,13 @@ function M.fx(plr: Player, t: any)
 	end
 	lastFx[plr] = now
 	local e = { i = i }
-	if type(t.on) == "boolean" then
+	local ch = tonumber(t.ch)
+	if ch then
+		if room ~= plr.UserId or ch < 0 or ch > 50 or ch % 1 ~= 0 then
+			return -- チャンネルも部屋の主だけ
+		end
+		e.ch = ch
+	elseif type(t.on) == "boolean" then
 		if room ~= plr.UserId then
 			return -- つける・消すは部屋の主だけ
 		end

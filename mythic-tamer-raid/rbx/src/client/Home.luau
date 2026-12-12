@@ -30,7 +30,7 @@ local SEATS = {
 	hsofa = { xs = { -14, 14 }, hip = 15 },
 	bchair = { xs = { 0 }, hip = 20 },
 	eggchair = { xs = { 0 }, hip = 32 },
-	csofa = { xs = { -22, 0, 22 }, hip = 17 },
+	csofa = { xs = { -36, 0, 36 }, hip = 22 },
 	oakchair = { xs = { 0 }, hip = 16 },
 	bsofa = { xs = { -15, 15 }, hip = 17 },
 	canechair = { xs = { 0 }, hip = 16 },
@@ -260,6 +260,38 @@ local function placeObj(o)
 			o.scr.BackgroundColor3 = if on then Color3.new(1, 1, 1) else Color3.fromRGB(14, 16, 22)
 			o.scrG.Enabled = on
 			o.scr.BackgroundTransparency = if on then 0 else 0.15
+			-- チャンネル：Roblox の画像・動画を画面に
+			local cd = on and S.ch and C.TV_CH[S.ch[o.i] or 0] or nil
+			local mk = if cd then (if cd.vid then "v" .. tostring(cd.vid) else "i" .. tostring(cd.img)) else nil
+			if o.medK ~= mk then
+				if o.med then
+					o.med:Destroy()
+					o.med = nil
+				end
+				o.medK = mk
+				if cd and cd.vid then
+					local vf = Instance.new("VideoFrame")
+					vf.Video = "rbxassetid://" .. tostring(cd.vid)
+					vf.Looped = true
+					vf.Volume = 0.4
+					vf.BackgroundTransparency = 1
+					vf.Size = UDim2.fromScale(1, 1)
+					vf.Parent = o.scr
+					vf:Play()
+					o.med = vf
+				elseif cd and cd.img then
+					local im = Instance.new("ImageLabel")
+					im.Image = "rbxthumb://type=Asset&id=" .. tostring(cd.img) .. "&w=768&h=432"
+					im.ScaleType = Enum.ScaleType.Crop
+					im.BackgroundTransparency = 1
+					im.Size = UDim2.fromScale(1, 1)
+					im.Parent = o.scr
+					o.med = im
+				end
+			end
+			if o.med then
+				o.med.ZIndex = o.scr.ZIndex
+			end
 		end
 		o.dim = c.act == "toggle" and not on and not hasOff(v[1]) and not (fx and fx.screen)
 	else
@@ -375,6 +407,14 @@ local function buildAv(ent)
 	so.Visible = false
 	so.Parent = ent.root
 	ent.soles = so
+	-- 手に持つのみもの（Home/cup_<kind>）
+	local cup = Instance.new("ImageLabel")
+	cup.BackgroundTransparency = 1
+	cup.AnchorPoint = Vector2.new(0.5, 0.5)
+	cup.ZIndex = 4
+	cup.Visible = false
+	cup.Parent = ent.root
+	ent.cup, ent.cupK = cup, nil
 	ent.pose = nil
 	if ent.av then
 		Sprite.applyAvatar(img, ent.av, ent.flip, "i0")
@@ -606,6 +646,8 @@ local function applySt(o, st)
 	o.flip = st.f == true
 	o.mv = st.m == true
 	o.seat = if st.si then { i = st.si, act = st.sa, sx = st.sx } else nil
+	o.hold = if st.h == "coffee" or st.h == "juice" then st.h else nil
+	o.drink = st.d == true
 end
 local function addOther(inf)
 	if type(inf) ~= "table" or not inf.u or inf.u == game:GetService("Players").LocalPlayer.UserId then
@@ -647,7 +689,8 @@ local function sendPos(dt: number)
 	if me.seat then
 		st.si, st.sa, st.sx = me.seat.i, me.seat.act, me.seat.sx
 	end
-	local key = st.x .. "," .. st.y .. "," .. tostring(st.f) .. tostring(st.m) .. tostring(st.si) .. tostring(st.sx)
+	st.h, st.d = me.hold, me.drink == true
+	local key = st.x .. "," .. st.y .. "," .. tostring(st.f) .. tostring(st.m) .. tostring(st.si) .. tostring(st.sx) .. tostring(st.h) .. tostring(st.d)
 	if key ~= S.syncK then
 		S.syncK = key
 		S.sync:FireServer(st)
@@ -759,7 +802,8 @@ local function useItem(i: number)
 	if c.act == "sit" or c.act == "lie" then
 		-- いちばん近い座る所
 		local sx, bd = 0, math.huge
-		for _, x in (SEATS[v[1]] or { xs = { 0 } }).xs do
+		for _, x0 in (SEATS[v[1]] or { xs = { 0 } }).xs do
+			local x = if v[4] then -x0 else x0 -- 左右反転して置いた家具は座る所も反転
 			local d = math.abs(v[2] + c.fw / 2 + x - me.x)
 			if d < bd then
 				sx, bd = x, d
@@ -785,6 +829,9 @@ local function useItem(i: number)
 	elseif c.act == "use" then
 		useFx(i)
 		Audio.sfx("click")
+		if c.give then
+			me.hold, me.sips, me.drinkT = c.give, 3, nil
+		end
 		if c.said then
 			S.ctx.toast(c.said)
 		end
@@ -884,6 +931,25 @@ local function placeAv(ent, dt: number)
 		ent.img2.Position = UDim2.fromOffset(70, 48 - 80)
 	end
 	ent.shadow.Visible = ent.seat == nil
+	-- 手に持つのみもの：ふだんは前の手に。のむときは口もとへ。寝ているときはかくす
+	local hk = if ent.hold and rot == 0 then ent.hold else nil
+	ent.cup.Visible = hk ~= nil
+	if hk then
+		if ent.cupK ~= hk then
+			ent.cupK = hk
+			Sprite.apply(ent.cup, "Home/cup_" .. hk)
+			ent.cup.ResampleMode = Enum.ResamplerMode.Pixelated
+			local _, _, w, h = pcall(Sprite.content, "Home/cup_" .. hk)
+			ent.cup.Size = UDim2.fromOffset(math.floor((tonumber(w) or 20) / 2), math.floor((tonumber(h) or 16) / 2))
+		end
+		local side = if ent.flip then -1 else 1
+		local hx, hy = cx + side * 13, cy + 21
+		if ent.drink then
+			hx, hy = cx + side * 5, cy + 7
+		end
+		ent.cup.Position = UDim2.fromOffset(hx, hy)
+		ent.cup.Rotation = if ent.drink then side * 35 else 0
+	end
 	if ent.moving then
 		ent.t = (ent.t or 0) + dt
 		setPose(ent, Sprite.WALK[1 + math.floor(ent.t / 0.05) % 8])
@@ -918,6 +984,16 @@ local function nearUse(): any
 end
 
 -- 右下の大きいボタン（近づくと出る）
+local mkActBtn: any
+-- テレビのチャンネル（C.TV_CH の番号。0＝いつもの色の番組）。send＝同じ部屋の人へ
+local function setCh(i: number, ch: number, send: boolean)
+	S.ch = S.ch or {}
+	S.ch[i] = ch
+	refreshObjs()
+	if send and S.sync then
+		S.sync:FireServer({ fx = i, ch = ch })
+	end
+end
 local function updateAct()
 	if not S.actBox then
 		return
@@ -949,6 +1025,37 @@ local function updateAct()
 		end
 	end
 	S.actI = target
+	-- ボタンの一覧 { 名前, 押したとき }
+	local btns = {}
+	if label then
+		table.insert(btns, { label, function()
+			if S.actI == "door" then
+				M.close()
+			elseif S.actI then
+				useItem(S.actI)
+			end
+		end })
+	end
+	-- 画面のあるテレビ：ついていればチャンネルをかえる
+	local tv = target and target ~= "door" and S.lay.it[target]
+	local tc = tv and C.ITEMS[tv[1]]
+	if tc and tc.fx and tc.fx.screen and tv[5] ~= false and #C.TV_CH > 0 and not S.visit then
+		table.insert(btns, { "チャンネル", function()
+			setCh(target, ((S.ch and S.ch[target] or 0) + 1) % (#C.TV_CH + 1), true)
+		end })
+	end
+	-- 手に持っているのみもの
+	if me.hold and not me.drinkT and not S.edit then
+		table.insert(btns, { "のむ", function()
+			S.me.drinkT = 1.2
+			Audio.sfx("click")
+		end })
+	end
+	local names = {}
+	for _, bt in btns do
+		table.insert(names, bt[1])
+	end
+	key = if #btns > 0 then tostring(target) .. table.concat(names, "/") else nil
 	if key == S.actK and (key ~= nil or #S.actBox:GetChildren() == 0) then
 		return
 	end
@@ -956,11 +1063,24 @@ local function updateAct()
 	for _, ch in S.actBox:GetChildren() do
 		ch:Destroy()
 	end
-	if not label then
+	if #btns == 0 then
 		return
 	end
-	-- 小さく控えめに：うす暗い半透明の札に白い文字
+	local row = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 24), ZIndex = 12, Parent = S.actBox })
+	local ll = Instance.new("UIListLayout")
+	ll.FillDirection = Enum.FillDirection.Horizontal
+	ll.Padding = UDim.new(0, 6)
+	ll.SortOrder = Enum.SortOrder.LayoutOrder
+	ll.Parent = row
+	for n, bt in btns do
+		mkActBtn(row, n, bt[1], bt[2])
+	end
+	UI.pop(S.actBox)
+end
+-- 小さく控えめに：うす暗い半透明の札に白い文字
+mkActBtn = function(row, n: number, label: string, fn)
 	local b = Instance.new("TextButton")
+	b.LayoutOrder = n
 	b.Text = label
 	b.Font = UI.FONT
 	b.TextSize = 12
@@ -968,12 +1088,10 @@ local function updateAct()
 	b.AutoButtonColor = false
 	b.BackgroundColor3 = Color3.fromRGB(12, 10, 20)
 	b.BackgroundTransparency = 0.45
-	b.AnchorPoint = Vector2.new(0.5, 1)
-	b.Position = UDim2.new(0.5, 0, 1, 0)
 	b.AutomaticSize = Enum.AutomaticSize.X
 	b.Size = UDim2.fromOffset(0, 24)
 	b.ZIndex = 12
-	b.Parent = S.actBox
+	b.Parent = row
 	UI.corner(b, 12)
 	UI.pad(b, 10, 0)
 	b.Activated:Connect(function()
@@ -981,15 +1099,11 @@ local function updateAct()
 			return
 		end
 		UI.click()
-		if S.actI == "door" then
-			M.close()
-			return
-		elseif S.actI then
-			useItem(S.actI)
+		fn()
+		if S then
+			S.actK = nil
 		end
-		S.actK = nil
 	end)
-	UI.pop(S.actBox)
 end
 
 -- 近づいたボタンを、使う家具（すわっている時・ドアの時は自分）の上に出す
@@ -1052,6 +1166,21 @@ local function step(dt: number)
 	end
 	layout()
 	fxTick(dt)
+	-- のんでいる（1回 1.2 秒。3回でなくなる）
+	local me0 = S.me
+	if me0 and me0.drinkT then
+		me0.drinkT -= dt
+		me0.drink = true
+		if me0.drinkT <= 0 then
+			me0.drinkT, me0.drink = nil, false
+			me0.sips = (me0.sips or 1) - 1
+			if me0.sips <= 0 then
+				me0.hold = nil
+				S.ctx.toast("ごちそうさま")
+			end
+			S.actK = nil
+		end
+	end
 	if S.edit then
 		if S.drag and S.dragMove and S.dragP then
 			S.dragMove = false
@@ -2214,7 +2343,9 @@ function M.open(ctx, visitUid: number?)
 				local i = tonumber(b.i)
 				local v = i and S.lay.it[i]
 				local c = v and C.ITEMS[v[1]]
-				if c and c.act == "toggle" and type(b.on) == "boolean" then
+				if c and c.act == "toggle" and tonumber(b.ch) then
+					setCh(i, tonumber(b.ch) :: number, false)
+				elseif c and c.act == "toggle" and type(b.on) == "boolean" then
 					v[5] = b.on
 					refreshObjs()
 				elseif c and c.act == "use" then

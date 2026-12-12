@@ -21,6 +21,7 @@ M.SIZES = {
 
 -- 家具。fw×fd＝床の上で場所をとる大きさ（当たり判定）。wall＝壁にかけるもの。rug＝上を歩ける（ほかの家具とも重ねられる）
 -- act：sit＝座る（sy＝座ったときに体を上げる高さ）／lie＝寝ころぶ／toggle＝つける・消す（Home/<id>_off が消えた絵。なければ暗くする）／use＝その場で使う（use＝ボタンの名前、said＝使ったときの言葉）／closet＝着せかえ／pet＝ペットが寝る／clock＝時計／chest＝家具をしまう箱
+-- give＝使うと手に持つのみもの（coffee・juice。「のむ」で3回のむとなくなる）
 -- tl＝つける・消すのボタンの名前（ないときは「つける」「けす」）
 -- fx：家電の見た目（数字は絵の左上からの割合）。light＝{x, y, 大きさ} の明かり／screen＝{x0, y0, x1, y1} の画面（つけると映る）／notes＝{x, y} 音符／wind＝{x, y} 風（sway＝首をふる）／puff＝{x, y} 使ったときの湯気（cold＝冷気）
 M.ORDER = { "chair", "stable", "plant", "rug", "lamp", "table", "desk", "sofa", "bed", "shelf", "wardrobe", "chest", "petbed", "tv", "fire", "partition", "poster", "clock", "window", "painting", "upiano", "tank", "mirror", "sunflower", "fridge", "pcdesk", "record", "fan", "wshelf", "rmirror", "wreath", "garland", "cuckoo", "photo", "window2", "cork", "armchair", "stool", "bench", "zabuton", "hsofa", "bchair", "eggchair", "rtable", "kotatsu", "mtable", "marble", "sbed", "pbed", "drawers", "pwardrobe", "vanity", "cloudrug", "monstera", "starlamp", "arclamp", "csofa", "oakchair", "ctable", "sideboard", "ishelf", "mbed", "blamp", "olive", "bsofa", "canechair", "wtable", "rdtable", "wwardrobe", "wbed", "tvboard", "ltable", "wart", "bmirror", "wclock", "oshelf", "awindow", "frames3", "ivy", "sconce", "lxsofa", "lxchair", "lxtable", "lxbed", "lxcabinet", "lxbook", "lxvanity", "lxlamp", "cfsofa", "cfchair", "cftable", "cfbed", "cfshelf", "cfcounter", "cflamp", "cfplant", "ubsofa", "ubchair", "ubtable", "ubbed", "ubshelf", "ubtv", "ublamp", "ubplant" }
@@ -59,7 +60,7 @@ M.ITEMS = {
 	tank = { n = "水そう", cat = "deco", price = 9000, fw = 54, fd = 18 },
 	mirror = { n = "スタンドミラー", cat = "deco", price = 6000, fw = 28, fd = 10, act = "closet" },
 	sunflower = { n = "ひまわりの花かざり", cat = "deco", price = 3000, fw = 26, fd = 14 },
-	fridge = { n = "れいぞうこ", cat = "elec", price = 8000, fw = 34, fd = 16, act = "use", use = "のみものをとる", said = "つめたいジュースをのんだ", fx = { puff = { 0.5, 0.35, cold = true } } },
+	fridge = { n = "れいぞうこ", cat = "elec", price = 8000, fw = 34, fd = 16, act = "use", use = "のみものをとる", said = "ジュースをとった", give = "juice", fx = { puff = { 0.5, 0.35, cold = true } } },
 	pcdesk = { n = "パソコンデスク", cat = "elec", price = 12000, fw = 56, fd = 24, act = "toggle", fx = { screen = { 0.38, 0.13, 0.64, 0.31 } } },
 	record = { n = "レコードプレーヤー", cat = "elec", price = 7000, fw = 42, fd = 16, act = "toggle", tl = { "レコードをかける", "とめる" }, fx = { notes = { 0.3, 0.1 } } },
 	fan = { n = "せんぷうき", cat = "elec", price = 3000, fw = 22, fd = 12, act = "toggle", fx = { wind = { 0.5, 0.18 }, sway = true } },
@@ -92,7 +93,7 @@ M.ITEMS = {
 	starlamp = { n = "星のライト", cat = "elec", price = 4000, fw = 24, fd = 14, act = "toggle", fx = { light = { 0.5, 0.2, 80 } } },
 	arclamp = { n = "アーチライト", cat = "elec", price = 7000, fw = 40, fd = 14, act = "toggle", fx = { light = { 0.76, 0.2, 90 } } },
 	-- シンプル・シック（assets/raw/home/furn7.jpg）
-	csofa = { n = "グレーのソファ", cat = "seat", price = 13000, fw = 80, fd = 24, act = "sit" },
+	csofa = { n = "グレーのソファ", cat = "seat", price = 13000, fw = 132, fd = 24, act = "sit" },
 	oakchair = { n = "オークのラウンジチェア", cat = "seat", price = 6000, fw = 34, fd = 18, act = "sit" },
 	ctable = { n = "大理石のサイドテーブル", cat = "table", price = 3000, fw = 22, fd = 14 },
 	sideboard = { n = "オークのサイドボード", cat = "bed", price = 9000, fw = 64, fd = 18 },
@@ -132,7 +133,7 @@ M.ITEMS = {
 	cftable = { n = "カフェのまるテーブル", cat = "table", price = 0, gem = 120, fw = 54, fd = 18 },
 	cfbed = { n = "籐のデイベッド", cat = "bed", price = 0, gem = 300, fw = 84, fd = 46, act = "lie" },
 	cfshelf = { n = "カフェのかざりだな", cat = "deco", price = 0, gem = 200, fw = 44, fd = 14 },
-	cfcounter = { n = "コーヒーカウンター", cat = "elec", price = 0, gem = 250, fw = 62, fd = 18, act = "use", use = "コーヒーをいれる", said = "コーヒーをいれた", fx = { puff = { 0.2, 0.04 } } },
+	cfcounter = { n = "コーヒーカウンター", cat = "elec", price = 0, gem = 250, fw = 62, fd = 18, act = "use", use = "コーヒーをいれる", said = "コーヒーをいれた", give = "coffee", fx = { puff = { 0.2, 0.04 } } },
 	cflamp = { n = "籐のアーチライト", cat = "elec", price = 0, gem = 80, fw = 36, fd = 14, act = "toggle", fx = { light = { 0.69, 0.27, 90 } } },
 	cfplant = { n = "カフェのフィカス", cat = "deco", price = 0, gem = 60, fw = 38, fd = 14 },
 	-- プレミアム（ダイヤ）：アーバンモダン
@@ -154,6 +155,9 @@ M.ITEMS = {
 	plush_dragon = { n = "ドラゴンのぬいぐるみ", cat = "plush", price = 0, crane = true, fw = 32, fd = 16 },
 	plush_white = { n = "白竜のぬいぐるみ", cat = "plush", price = 0, crane = true, fw = 32, fd = 16 },
 }
+-- テレビのチャンネル（画面のあるテレビ：tvboard・ubtv・pcdesk）。Roblox にアップロードした画像・動画の ID
+-- { n = "名前", img = 画像（デカール）の ID } か { n = "名前", vid = 動画の ID }。0 番目はいつもの色の番組
+M.TV_CH = {}
 -- 持ち物（しまってある家具）の並び：お店の家具＋ぬいぐるみ
 M.CRANE_ORDER = { "plush_slime", "plush_rabbit", "plush_mush", "plush_cat", "plush_owl", "plush_ghost", "plush_dragon", "plush_white" }
 M.ALL = table.clone(M.ORDER)
