@@ -411,9 +411,10 @@ local function layout()
 	if S.edit then
 		local x0, y0, x1, y1 = viewRect()
 		local aw, ah = x1 - x0, y1 - y0
-		local fit = math.min((ah - 12) / S.RH, (aw - 12) / S.RW)
-		-- 全体：部屋をまるごと（縦いっぱい）／拡大：その 1.6 倍。何もない所をドラッグで動かす
-		sc = if S.ez == "near" then fit * 1.6 else fit
+		-- fill（はじめ）：縦いっぱい／fit：部屋をまるごと／near：縦いっぱいの 1.5 倍。はみ出した所は何もない所をドラッグで動かす
+		local fill = (ah - 12) / S.RH
+		local fit = math.min(fill, (aw - 12) / S.RW)
+		sc = if S.ez == "near" then fill * 1.5 elseif S.ez == "fit" then fit else fill
 		local rw, rh = S.RW * sc, S.RH * sc
 		if S.camX == nil or S.camSc ~= sc then
 			local fx, fy = SIDE + S.me.x, fy0() + S.me.y - 40
@@ -1228,8 +1229,12 @@ function M.drawBar()
 	------------------------------------------------------------------
 	-- 模様替え
 	local nh = S.hist and #S.hist or 0
+	-- 表示の大きさ：縦いっぱい → 全体 → 拡大 → 縦いっぱい
+	local ZNEXT = { fill = "fit", fit = "near", near = "fill" }
+	local ZNAME = { fill = "縦いっぱい", fit = "全体", near = "拡大" }
+	local zLabel = ZNAME[ZNEXT[S.ez or "fill"]]
 	local function onZoom()
-		S.ez = if S.ez == "near" then "fit" else "near"
+		S.ez = ZNEXT[S.ez or "fill"]
 		S.camX = nil
 		M.drawBar()
 	end
@@ -1309,7 +1314,7 @@ function M.drawBar()
 		b("保存", "green", 10, 34, onSave)
 		b("やめる", "gray", 20 + bw, 34, onCancel)
 		b("もどす", if nh > 0 then "sub" else "gray", 10, 78, onUndo, nh == 0)
-		b(if S.ez == "near" then "全体" else "拡大", "sub", 20 + bw, 78, onZoom)
+		b(zLabel, "sub", 20 + bw, 78, onZoom)
 		local tw = (PANEL_W - 32) / 3
 		for n, t in DRAWER_TABS do
 			UI.btn(pn, { text = (if t[1] == "floor" then "床" elseif t[1] == "wall" then "壁" else "ぬいぐるみ") .. " " .. tabCount(t[1]), kind = if S.dtab == t[1] then "gold" else "sub", ts = 12, size = UDim2.fromOffset(tw, 32), pos = UDim2.fromOffset(10 + (n - 1) * (tw + 6), 126) }, function()
@@ -1346,11 +1351,7 @@ function M.drawBar()
 		local hl = UI.hlist(right, 6)
 		hl.HorizontalAlignment = Enum.HorizontalAlignment.Right
 		local nh = S.hist and #S.hist or 0
-		UI.btn(right, { text = if S.ez == "fit" then "拡大" else "全体", kind = "sub", ts = 13, size = UDim2.fromOffset(64, 36), order = 1 }, function()
-			S.ez = if S.ez == "fit" then "near" else "fit"
-			S.camX = nil
-			M.drawBar()
-		end)
+		UI.btn(right, { text = zLabel, kind = "sub", ts = 12, size = UDim2.fromOffset(84, 36), order = 1 }, onZoom)
 		UI.btn(right, { text = "もどす", kind = if nh > 0 then "sub" else "gray", dis = nh == 0, ts = 13, size = UDim2.fromOffset(70, 36), order = 2 }, function()
 			if not S.hist or #S.hist == 0 then
 				return
@@ -1499,7 +1500,7 @@ function M.editMode(on: boolean)
 		standUp()
 		S.hist = {}
 		S.drawer = true
-		S.ez = S.ez or "fit"
+		S.ez = "fill"
 	end
 	S.edit = on
 	S.sel = nil
