@@ -2021,11 +2021,12 @@ function M.drawBar()
 				M.drawBar()
 			end).ZIndex = 11
 		end
+		local sfY = 122 + math.ceil(#DRAWER_TABS / 4) * 34 + 4 -- タブの段の下から
 		local sf = Instance.new("ScrollingFrame")
 		sf.BackgroundTransparency = 1
 		sf.BorderSizePixel = 0
-		sf.Position = UDim2.fromOffset(8, 194)
-		sf.Size = UDim2.new(1, -12, 1, -200)
+		sf.Position = UDim2.fromOffset(8, sfY)
+		sf.Size = UDim2.new(1, -12, 1, -sfY - 6)
 		sf.ScrollingDirection = Enum.ScrollingDirection.Y
 		sf.AutomaticCanvasSize = Enum.AutomaticSize.Y
 		sf.CanvasSize = UDim2.new()
@@ -2230,7 +2231,7 @@ function M.shop(tab: string?)
 	local tabs = {}
 	for _, t in C.CATS do
 		if t[1] ~= "plush" then
-			table.insert(tabs, { t[1], t[2] })
+			table.insert(tabs, { t[1], t[3] }) -- タブが多いので短い名前
 		end
 	end
 	UI.tabs(body, tabs, tab, function(k)
