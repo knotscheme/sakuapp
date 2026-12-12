@@ -759,7 +759,7 @@ local function updateAct()
 	if not label then
 		return
 	end
-	local b = UI.btn(S.actBox, { text = label, kind = "green", ts = 17, size = UDim2.fromScale(1, 1) }, function()
+	local b = UI.btn(S.actBox, { text = label, kind = "gold", ts = 14, size = UDim2.new(1, 0, 0, 32) }, function()
 		if not S or S.edit then
 			return
 		end
@@ -774,6 +774,46 @@ local function updateAct()
 		S.actK = nil
 	end)
 	b.ZIndex = 12
+	-- 下向きの小さな三角（吹き出しのしっぽ）
+	local tail = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 206, 84), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 33), Size = UDim2.fromOffset(9, 9), Rotation = 45, ZIndex = 11, Parent = S.actBox })
+	UI.stroke(tail, Color3.fromRGB(58, 34, 14), 2, 0)
+	UI.pop(S.actBox)
+end
+
+-- 近づいたボタンを、使う家具（すわっている時・ドアの時は自分）の上に出す
+local function placeAct()
+	local box = S.actBox
+	if not box or not S.room then
+		return
+	end
+	if #box:GetChildren() == 0 then
+		box.Visible = false
+		return
+	end
+	local me = S.me
+	local top
+	local v = S.actI and S.actI ~= "door" and not me.seat and S.lay.it[S.actI]
+	if v then
+		local c = C.ITEMS[v[1]]
+		local oh = 40
+		for _, ob in S.objs or {} do
+			if ob.kind == "f" and ob.i == S.actI then
+				oh = ob.h
+			end
+		end
+		local b = floorPt(v[2] + c.fw / 2, v[3] + c.fd)
+		top = Vector2.new(b.X, b.Y - oh)
+	else
+		local b = floorPt(me.x, me.y)
+		top = Vector2.new(b.X, b.Y - 100)
+	end
+	local ra, sc = S.room.AbsolutePosition, S.scale
+	local ba = S.bar.AbsolutePosition
+	local vs = S.gui.AbsoluteSize
+	local x = math.clamp(ra.X + top.X * sc - ba.X, 56, vs.X - 56)
+	local y = math.clamp(ra.Y + top.Y * sc - ba.Y - 4, 96, vs.Y - 8)
+	box.Position = UDim2.fromOffset(math.floor(x), math.floor(y))
+	box.Visible = true
 end
 
 local function step(dt: number)
@@ -953,6 +993,7 @@ local function step(dt: number)
 		pet.img.Size = UDim2.fromOffset(pet.w, pet.h * k)
 	end
 	updateAct()
+	placeAct()
 	sendPos(dt)
 end
 
@@ -1287,13 +1328,10 @@ placePop = function()
 	pop.Visible = true
 end
 
-local DRAWER_TABS = { { "floor", "床の家具" }, { "wall", "壁の家具" }, { "plush", "ぬいぐるみ" } }
+local DRAWER_TABS = C.CATS -- { キー, 名前, 短い名前 }
 local function tabOf(k: string): string
 	local c = C.ITEMS[k]
-	if c.crane then
-		return "plush"
-	end
-	return if c.wall then "wall" else "floor"
+	return c.cat or (if c.crane then "plush" elseif c.wall then "wall" else "deco")
 end
 
 function M.drawBar()
@@ -1313,25 +1351,75 @@ function M.drawBar()
 		insX = math.max(insX, 236) -- スマホの左上（Roblox のボタン）にかからないように
 	end
 	if not S.edit then
-		-- ふだん：左上に名前（Roblox のボタンの右）、右上に出る
+		-- ふだん：左上に木の看板（部屋の名前・いいね）、右上にスタンプ・出る、右下に丸いアイコンのボタン
 		local likes = if S.visit then S.visit.likes else (home().likes or 0)
-		local tl = UI.text({ Text = (if S.visit then S.visit.n else (S.ctx.name or "")) .. " のへや　いいね " .. tostring(likes), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(insX, 6), Size = UDim2.new(0.6, -insX, 0, 32), ZIndex = 11, Parent = bar })
-		UI.stroke(tl, Color3.new(0, 0, 0), 2, 0.2)
-		UI.btn(bar, { text = "出る", kind = "red", ts = 14, size = UDim2.fromOffset(76, 36), pos = UDim2.new(1, -10, 0, 8), anchor = Vector2.new(1, 0) }, function()
+		local plate = UI.frame({ BackgroundColor3 = Color3.fromRGB(138, 88, 46), Position = UDim2.fromOffset(insX, 8), Size = UDim2.fromOffset(0, 34), AutomaticSize = Enum.AutomaticSize.X, ZIndex = 11, Parent = bar })
+		UI.corner(plate, 6)
+		UI.stroke(plate, Color3.fromRGB(58, 34, 14), 2, 0)
+		local pg = Instance.new("UIGradient")
+		pg.Color = ColorSequence.new(Color3.fromRGB(255, 236, 200), Color3.fromRGB(196, 150, 110))
+		pg.Rotation = 90
+		pg.Parent = plate
+		local pp = Instance.new("UIPadding")
+		pp.PaddingLeft = UDim.new(0, 10)
+		pp.PaddingRight = UDim.new(0, 10)
+		pp.Parent = plate
+		local pl = Instance.new("UIListLayout")
+		pl.FillDirection = Enum.FillDirection.Horizontal
+		pl.VerticalAlignment = Enum.VerticalAlignment.Center
+		pl.Padding = UDim.new(0, 6)
+		pl.SortOrder = Enum.SortOrder.LayoutOrder
+		pl.Parent = plate
+		local nm = UI.text({ Text = (if S.visit then S.visit.n else (S.ctx.name or "")) .. " のへや", TextSize = 14, TextColor3 = Color3.fromRGB(255, 248, 230), AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 20), LayoutOrder = 1, ZIndex = 12, Parent = plate })
+		UI.stroke(nm, Color3.fromRGB(58, 34, 14), 2, 0)
+		local hi = Sprite.new("Icon/room_heart")
+		hi.Size = UDim2.fromOffset(18, 16)
+		hi.LayoutOrder = 2
+		hi.ZIndex = 12
+		hi.Parent = plate
+		local lk = UI.text({ Text = tostring(likes), TextSize = 14, TextColor3 = Color3.fromRGB(255, 248, 230), AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 20), LayoutOrder = 3, ZIndex = 12, Parent = plate })
+		UI.stroke(lk, Color3.fromRGB(58, 34, 14), 2, 0)
+		-- 丸いアイコンのボタン（下に小さく名前）
+		local function iconBtn(icon: string, label: string, pos: UDim2, fn: () -> (), dim: boolean?): GuiObject
+			local b = Instance.new("TextButton")
+			b.Text = ""
+			b.AutoButtonColor = false
+			b.AnchorPoint = Vector2.new(1, 0)
+			b.Position = pos
+			b.Size = UDim2.fromOffset(50, 50)
+			b.BackgroundColor3 = if dim then Color3.fromRGB(150, 140, 130) else Color3.fromRGB(255, 244, 222)
+			b.ZIndex = 11
+			b.Parent = bar
+			UI.corner(b, 999)
+			UI.stroke(b, Color3.fromRGB(58, 34, 14), 3, 0)
+			local im = Sprite.new(icon)
+			im.ScaleType = Enum.ScaleType.Fit
+			im.AnchorPoint = Vector2.new(0.5, 0.5)
+			im.Position = UDim2.fromScale(0.5, 0.5)
+			im.Size = UDim2.fromOffset(34, 34)
+			im.ZIndex = 12
+			im.Parent = b
+			local t = UI.text({ Text = label, TextSize = 11, TextColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 1), Size = UDim2.fromOffset(70, 14), ZIndex = 12, Parent = b })
+			UI.stroke(t, Color3.fromRGB(30, 20, 10), 2, 0)
+			b.Activated:Connect(function()
+				UI.pop(b)
+				fn()
+			end)
+			return b
+		end
+		iconBtn("Icon/door", "出る", UDim2.new(1, -10, 0, 6), function()
 			M.close()
-		end).ZIndex = 11
-		-- スタンプ（同じ部屋の人に見える）
-		UI.btn(bar, { text = "スタンプ", kind = "sub", ts = 13, size = UDim2.fromOffset(92, 36), pos = UDim2.new(1, -94, 0, 8), anchor = Vector2.new(1, 0) }, function()
+		end)
+		iconBtn("Icon/talk", "スタンプ", UDim2.new(1, -68, 0, 6), function()
 			if S.ctx.stamp then
 				S.ctx.stamp()
 			end
-		end).ZIndex = 11
-		-- 近づくと出るボタン（すわる・ねる・つける…）
-		local below = if S.visit then 12 + 44 + 10 else 12 + 3 * 42 + 2 * 6 + 10
-		S.actBox = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -12, 1, -below), Size = UDim2.fromOffset(140, 54), ZIndex = 12, Parent = bar })
+		end)
+		-- 近づくと家具の上に出るボタン（すわる・ねる・つける…）。場所は毎フレーム placeAct
+		S.actBox = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(96, 40), Visible = false, ZIndex = 12, Parent = bar })
 		if S.visit then
 			local v = S.visit
-			local lb = UI.btn(bar, { text = if v.liked then "いいねしました" else "いいね", kind = if v.liked then "gray" else "gold", dis = v.liked, ts = 15, size = UDim2.fromOffset(140, 44), pos = UDim2.new(1, -12, 1, -12), anchor = Vector2.new(1, 1) }, function()
+			iconBtn("Icon/room_heart", if v.liked then "いいね済み" else "いいね", UDim2.new(1, -12, 1, -72), function()
 				if v.liked then
 					return
 				end
@@ -1346,20 +1434,17 @@ function M.drawBar()
 					v.liked = true
 					M.drawBar()
 				end
-			end)
-			lb.ZIndex = 11
+			end, v.liked)
 			return
 		end
-		local row = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -12, 1, -12), Size = UDim2.fromOffset(140, 3 * 42 + 2 * 6), ZIndex = 10, Parent = bar })
-		UI.vlist(row, 6)
-		UI.btn(row, { text = "模様替え", kind = "gold", ts = 15, size = UDim2.fromOffset(140, 42), order = 1 }, function()
-			M.editMode(true)
+		iconBtn("Icon/room_gear", "へやの設定", UDim2.new(1, -12, 1, -72), function()
+			M.style()
 		end)
-		UI.btn(row, { text = "家具屋", kind = "sub", ts = 15, size = UDim2.fromOffset(140, 42), order = 2 }, function()
+		iconBtn("Icon/room_sofa", "家具屋", UDim2.new(1, -72, 1, -72), function()
 			M.shop()
 		end)
-		UI.btn(row, { text = "へやの設定", kind = "sub", ts = 15, size = UDim2.fromOffset(140, 42), order = 3 }, function()
-			M.style()
+		iconBtn("Icon/room_roller", "模様替え", UDim2.new(1, -132, 1, -72), function()
+			M.editMode(true)
 		end)
 		return
 	end
@@ -1429,7 +1514,7 @@ function M.drawBar()
 			UI.text({ Text = "しまってある家具はありません\n（家具屋で買えます）", TextSize = 13, TextColor3 = UI.C.lav, TextWrapped = true, Size = UDim2.new(1, -8, 0, 60), Parent = sf })
 		end
 	end
-	S.dtab = S.dtab or "floor"
+	S.dtab = S.dtab or "seat"
 	local function tabCount(t: string): number
 		local cnt = 0
 		for _, k in C.ALL do
@@ -1452,9 +1537,11 @@ function M.drawBar()
 		b("やめる", "gray", 20 + bw, 34, onCancel)
 		b("もどす", if nh > 0 then "sub" else "gray", 10, 78, onUndo, nh == 0)
 		b(zLabel, "sub", 20 + bw, 78, onZoom)
-		local tw = (PANEL_W - 32) / 3
+		local tw = math.floor((PANEL_W - 20 - 3 * 4) / 4)
 		for n, t in DRAWER_TABS do
-			UI.btn(pn, { text = (if t[1] == "floor" then "床" elseif t[1] == "wall" then "壁" else "ぬいぐるみ") .. " " .. tabCount(t[1]), kind = if S.dtab == t[1] then "gold" else "sub", ts = 12, size = UDim2.fromOffset(tw, 32), pos = UDim2.fromOffset(10 + (n - 1) * (tw + 6), 126) }, function()
+			local cnt = tabCount(t[1])
+			local col, row = (n - 1) % 4, (n - 1) // 4
+			UI.btn(pn, { text = t[3], kind = if S.dtab == t[1] then "gold" elseif cnt > 0 then "sub" else "gray", ts = if #t[3] > 12 then 9 else 12, size = UDim2.fromOffset(tw, 30), pos = UDim2.fromOffset(10 + col * (tw + 4), 122 + row * 34) }, function()
 				S.dtab = t[1]
 				M.drawBar()
 			end).ZIndex = 11
@@ -1462,8 +1549,8 @@ function M.drawBar()
 		local sf = Instance.new("ScrollingFrame")
 		sf.BackgroundTransparency = 1
 		sf.BorderSizePixel = 0
-		sf.Position = UDim2.fromOffset(8, 166)
-		sf.Size = UDim2.new(1, -12, 1, -172)
+		sf.Position = UDim2.fromOffset(8, 194)
+		sf.Size = UDim2.new(1, -12, 1, -200)
 		sf.ScrollingDirection = Enum.ScrollingDirection.Y
 		sf.AutomaticCanvasSize = Enum.AutomaticSize.Y
 		sf.CanvasSize = UDim2.new()
@@ -1562,7 +1649,7 @@ function M.drawBar()
 	local dr = UI.frame({ BackgroundColor3 = Color3.fromRGB(11, 8, 20), BackgroundTransparency = 0.15, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, dh), ZIndex = 10, Parent = bar })
 	local tabsRow = UI.frame({ BackgroundTransparency = 1, Position = UDim2.fromOffset(8, 5), Size = UDim2.new(1, -16, 0, 36), ZIndex = 11, Parent = dr })
 	UI.hlist(tabsRow, 6)
-	S.dtab = S.dtab or "floor"
+	S.dtab = S.dtab or "seat"
 	for n, t in DRAWER_TABS do
 		local cnt = 0
 		for _, k in C.ALL do
@@ -1570,7 +1657,7 @@ function M.drawBar()
 				cnt += math.max(0, spare(k))
 			end
 		end
-		UI.btn(tabsRow, { text = t[2] .. "（" .. cnt .. "）", kind = if S.drawer and S.dtab == t[1] then "gold" else "sub", ts = 13, size = UDim2.fromOffset(122, 34), order = n }, function()
+		UI.btn(tabsRow, { text = t[3] .. " " .. cnt, kind = if S.drawer and S.dtab == t[1] then "gold" elseif cnt > 0 then "sub" else "gray", ts = 11, size = UDim2.fromOffset(if #t[3] > 12 then 84 else 66, 34), order = n }, function()
 			if S.drawer and S.dtab == t[1] then
 				S.drawer = false
 			else
@@ -1660,13 +1747,28 @@ end
 
 --------------------------------------------------------------------------------
 -- 家具屋
-function M.shop()
+function M.shop(tab: string?)
 	local ctx = S.ctx
+	tab = tab or S.shopTab or "seat"
+	S.shopTab = tab
 	local _, body = ctx.open("家具屋", 640, 420)
-	local sf = UI.scroll(body, UDim2.fromScale(1, 1))
+	local tabs = {}
+	for _, t in C.CATS do
+		if t[1] ~= "plush" then
+			table.insert(tabs, { t[1], t[2] })
+		end
+	end
+	UI.tabs(body, tabs, tab, function(k)
+		M.shop(k)
+	end)
+	local area = UI.frame({ BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 34), Size = UDim2.new(1, 0, 1, -34), Parent = body })
+	local sf = UI.scroll(area, UDim2.fromScale(1, 1))
 	UI.grid(sf, 5, 118, 6)
 	for n, k in C.ORDER do
 		local c = C.ITEMS[k]
+		if tabOf(k) ~= tab then
+			continue
+		end
 		local have = furn()[k] or 0
 		UI.card(sf, { order = n, art = function(f)
 			local w, h = dispSize(k)
@@ -1686,7 +1788,7 @@ function M.shop()
 				local res = ctx.act("home", "buy", { k, 1 })
 				if res and res.ok and S then
 					ctx.toast(c.n .. " を買いました（模様替えで置けます）")
-					M.shop()
+					M.shop(tab)
 				end
 			end, { price = { "coin", c.price } })
 		end)

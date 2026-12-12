@@ -4795,7 +4795,7 @@ do
 		if RV.Home and RV.Home.isOpen() then
 			-- マイルーム：右上のスタンプボタンの下
 			box.AnchorPoint = Vector2.new(1, 0)
-			box.Position = UDim2.new(1, -10, 0, 50)
+			box.Position = UDim2.new(1, -10, 0, 80)
 		elseif Panels.current ~= nil then
 			box.AnchorPoint = Vector2.new(0.5, 1)
 			box.Position = UDim2.new(0.5, 0, 1, -70)

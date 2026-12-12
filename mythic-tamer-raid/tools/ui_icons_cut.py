@@ -1,17 +1,23 @@
-"""UI アイコンのシート（4×4・マゼンタ背景、assets/raw/ui_icons_sheet.jpg）を切り分けて
+"""UI アイコンのシート（マゼンタ背景）を切り分けて
 rbx/assets/icon/<name>.png にする。マゼンタを抜き、まわりのにじみを落として、ドット絵のまま縮める。
 使い方: python3 -I tools/ui_icons_cut.py"""
 import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-NAMES = ['lock', 'check', 'note', 'drop', 'medal_1', 'medal_2', 'medal_3', 'tree',
-         'hand', 'trophy', 'talk', 'door', 'fountain', 'star', 'sparkle', 'bell']
+import sys
+# 1枚目：4×4（assets/raw/ui_icons_sheet.jpg）。2枚目：マイルームのボタン 2×2（assets/raw/room_icons.jpg）
+SHEETS = [('assets/raw/ui_icons_sheet.jpg', 4, ['lock', 'check', 'note', 'drop', 'medal_1', 'medal_2', 'medal_3', 'tree',
+           'hand', 'trophy', 'talk', 'door', 'fountain', 'star', 'sparkle', 'bell']),
+          ('assets/raw/room_icons.jpg', 2, ['room_sofa', 'room_gear', 'room_roller', 'room_heart'])]
+if len(sys.argv) > 1:
+    SHEETS = [s for s in SHEETS if sys.argv[1] in s[0]]
 H = 40  # 出来上がりの大きさの目安（いちばん長い辺）
-src = Image.open('assets/raw/ui_icons_sheet.jpg').convert('RGB')
-W = src.width // 4
-for k, n in enumerate(NAMES):
-    c = np.array(src.crop(((k % 4) * W, (k // 4) * W, (k % 4 + 1) * W, (k // 4 + 1) * W))).astype(int)
+for path, G, NAMES in SHEETS:
+  src = Image.open(path).convert('RGB')
+  W = src.width // G
+  for k, n in enumerate(NAMES):
+    c = np.array(src.crop(((k % G) * W, (k // G) * W, (k % G + 1) * W, (k // G + 1) * W))).astype(int)
     r, g, b = c[..., 0], c[..., 1], c[..., 2]
     # マゼンタ：赤と青が強く緑が弱い
     bg = (r > 150) & (b > 150) & (g < 120) & (abs(r - b) < 90)
