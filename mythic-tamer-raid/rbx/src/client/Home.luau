@@ -32,11 +32,14 @@ local SEATS = {
 	eggchair = { xs = { 0 }, hip = 32 },
 	csofa = { xs = { -22, 0, 22 }, hip = 17 },
 	oakchair = { xs = { 0 }, hip = 16 },
+	bsofa = { xs = { -15, 15 }, hip = 17 },
+	canechair = { xs = { 0 }, hip = 16 },
 }
 -- 寝る：絵を横にして、頭だけをまくらの上に（体はふとんの下）。家具の下のまん中から見た位置
 local LIE = {
 	bed = { c = Vector2.new(-16.5, -43), cf = Vector2.new(16.5, -38), clip = { -42, -64, -8, -12 } },
 	mbed = { c = Vector2.new(-4, -28), cf = Vector2.new(4, -29), clip = { -46, -60, 46, -18 } }, -- かけ布団がうすいので、体ごとマットレスの上に寝かせる
+	wbed = { c = Vector2.new(-8, -32), cf = Vector2.new(8, -33), clip = { -40, -70, 46, -22 } },
 	-- up＝まくらが奥にある正面向きのベッド：絵は立てたまま、頭（あごまで）だけをまくらの上に。hx,hy＝頭のまん中
 	sbed = { up = true, hx = -6, hy = -52 },
 	pbed = { up = true, hx = 0, hy = -37 },
@@ -1827,7 +1830,7 @@ function M.shop(tab: string?)
 			im.Position = UDim2.fromScale(0.5, 0.5)
 			im.Size = UDim2.fromOffset(w * sc, h * sc)
 			im.Parent = f
-		end, artH = 60, name = c.n, foot = { "coin", c.price }, badge = if have > 0 then "×" .. have else nil, bcol = UI.C.ok }, function()
+		end, artH = 60, name = c.n, foot = if c.gem then { "gem", c.gem } else { "coin", c.price }, badge = if have > 0 then "×" .. have else nil, bcol = UI.C.ok }, function()
 			if have >= C.MAX_OWN then
 				ctx.toast("これ以上は持てません")
 				return
@@ -1838,7 +1841,7 @@ function M.shop(tab: string?)
 					ctx.toast(c.n .. " を買いました（模様替えで置けます）")
 					M.shop(tab)
 				end
-			end, { price = { "coin", c.price } })
+			end, { price = if c.gem then { "gem", c.gem } else { "coin", c.price } })
 		end)
 	end
 end

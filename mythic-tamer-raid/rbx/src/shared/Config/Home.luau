@@ -21,7 +21,7 @@ M.SIZES = {
 
 -- 家具。fw×fd＝床の上で場所をとる大きさ（当たり判定）。wall＝壁にかけるもの。rug＝上を歩ける（ほかの家具とも重ねられる）
 -- act：sit＝座る（sy＝座ったときに体を上げる高さ）／lie＝寝ころぶ／toggle＝つける・消す（Home/<id>_off が消えた絵）／closet＝着せかえ／pet＝ペットが寝る／clock＝時計／chest＝家具をしまう箱
-M.ORDER = { "chair", "stable", "plant", "rug", "lamp", "table", "desk", "sofa", "bed", "shelf", "wardrobe", "chest", "petbed", "tv", "fire", "partition", "poster", "clock", "window", "painting", "upiano", "tank", "mirror", "sunflower", "fridge", "pcdesk", "record", "fan", "wshelf", "rmirror", "wreath", "garland", "cuckoo", "photo", "window2", "cork", "armchair", "stool", "bench", "zabuton", "hsofa", "bchair", "eggchair", "rtable", "kotatsu", "mtable", "marble", "sbed", "pbed", "drawers", "pwardrobe", "vanity", "cloudrug", "monstera", "starlamp", "arclamp", "csofa", "oakchair", "ctable", "sideboard", "ishelf", "mbed", "blamp", "olive" }
+M.ORDER = { "chair", "stable", "plant", "rug", "lamp", "table", "desk", "sofa", "bed", "shelf", "wardrobe", "chest", "petbed", "tv", "fire", "partition", "poster", "clock", "window", "painting", "upiano", "tank", "mirror", "sunflower", "fridge", "pcdesk", "record", "fan", "wshelf", "rmirror", "wreath", "garland", "cuckoo", "photo", "window2", "cork", "armchair", "stool", "bench", "zabuton", "hsofa", "bchair", "eggchair", "rtable", "kotatsu", "mtable", "marble", "sbed", "pbed", "drawers", "pwardrobe", "vanity", "cloudrug", "monstera", "starlamp", "arclamp", "csofa", "oakchair", "ctable", "sideboard", "ishelf", "mbed", "blamp", "olive", "bsofa", "canechair", "wtable", "rdtable", "wwardrobe", "wbed", "tvboard", "ltable", "wart", "bmirror", "wclock", "oshelf", "awindow", "frames3", "ivy", "sconce" }
 -- 家具のカテゴリ（家具屋・模様替えのタブ）。{ キー, 名前, 短い名前 }
 M.CATS = {
 	{ "seat", "いす・ソファ", "いす" },
@@ -98,6 +98,23 @@ M.ITEMS = {
 	mbed = { n = "シンプルなベッド", cat = "bed", price = 12000, fw = 96, fd = 48, act = "lie" },
 	blamp = { n = "モダンなアーチライト", cat = "elec", price = 6000, fw = 40, fd = 14 },
 	olive = { n = "オリーブの木", cat = "deco", price = 5000, fw = 34, fd = 16 },
+	-- シック2（assets/raw/home/furn8.jpg）・シックな壁かざり（wall3.jpg）
+	bsofa = { n = "ベージュの2人がけソファ", cat = "seat", price = 11000, fw = 66, fd = 22, act = "sit" },
+	canechair = { n = "籐のチェア", cat = "seat", price = 4000, fw = 26, fd = 14, act = "sit" },
+	wtable = { n = "ウォルナットのローテーブル", cat = "table", price = 6000, fw = 60, fd = 20 },
+	rdtable = { n = "白いまるテーブル", cat = "table", price = 6000, fw = 46, fd = 20 },
+	wwardrobe = { n = "ウォルナットのクローゼット", cat = "bed", price = 12000, fw = 46, fd = 16, act = "closet" },
+	wbed = { n = "ウォルナットのベッド", cat = "bed", price = 12000, fw = 92, fd = 46, act = "lie" },
+	tvboard = { n = "うすいテレビ", cat = "elec", price = 14000, fw = 62, fd = 16 },
+	ltable = { n = "ランプのサイドテーブル", cat = "elec", price = 4000, fw = 26, fd = 14 },
+	wart = { n = "アートポスター", cat = "wall", price = 4000, wall = true },
+	bmirror = { n = "真ちゅうのまるいかがみ", cat = "wall", price = 5000, wall = true },
+	wclock = { n = "シンプルな時計", cat = "wall", price = 3000, wall = true, act = "clock" },
+	oshelf = { n = "オークのかべだな", cat = "wall", price = 4000, wall = true },
+	awindow = { n = "アーチのまど", cat = "wall", price = 7000, wall = true },
+	frames3 = { n = "3まいのアート", cat = "wall", price = 4000, wall = true },
+	ivy = { n = "アイビーのハンギング", cat = "wall", price = 4000, wall = true },
+	sconce = { n = "かべのランプ", cat = "wall", price = 4000, wall = true },
 	-- ぬいぐるみ：ラウンジのクレーンゲームの景品（お店では買えない）
 	plush_slime = { n = "スライムのぬいぐるみ", cat = "plush", price = 0, crane = true, fw = 32, fd = 16 },
 	plush_rabbit = { n = "ラビットのぬいぐるみ", cat = "plush", price = 0, crane = true, fw = 32, fd = 16 },
@@ -168,7 +185,7 @@ function M.size(w: number, h: number): (number, number)
 end
 
 -- 壁の家具の大きさ（当たり判定用。表示の大きさと同じ。絵の大きさを入れておく）
-M.WSIZE = { poster = { 36, 40 }, clock = { 32, 32 }, window = { 54, 50 }, painting = { 52, 40 }, wshelf = { 50, 30 }, rmirror = { 32, 32 }, wreath = { 36, 39 }, garland = { 60, 20 }, cuckoo = { 30, 54 }, photo = { 36, 30 }, window2 = { 56, 57 }, cork = { 50, 36 } }
+M.WSIZE = { poster = { 36, 40 }, clock = { 32, 32 }, window = { 54, 50 }, painting = { 52, 40 }, wshelf = { 50, 30 }, rmirror = { 32, 32 }, wreath = { 36, 39 }, garland = { 60, 20 }, cuckoo = { 30, 54 }, photo = { 36, 30 }, window2 = { 56, 57 }, cork = { 50, 36 }, wart = { 34, 43 }, bmirror = { 36, 36 }, wclock = { 30, 30 }, oshelf = { 52, 34 }, awindow = { 40, 64 }, frames3 = { 56, 24 }, ivy = { 40, 53 }, sconce = { 32, 27 } }
 
 -- 床の家具 it = { k, x, y, f, on }（x,y＝場所の左上）が部屋の中で、ドアの前にかからず、ほかの家具と重ならないか
 function M.fits(it, list, w: number, d: number, skip: number?): boolean

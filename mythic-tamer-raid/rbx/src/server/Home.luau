@@ -50,11 +50,20 @@ function OPS.buy(d, k, n)
 	if have + n > C.MAX_OWN then
 		return { err = "これ以上は持てません（" .. C.MAX_OWN .. "個まで）" }
 	end
-	local cost = c.price * n
-	if d.coins < cost then
-		return { err = "コインが足りません" }
+	-- gem＝ダイヤで売る家具（プレミアム）。それ以外はコイン
+	if c.gem then
+		local g = c.gem * n
+		if (d.gems or 0) < g then
+			return { err = "ダイヤが足りません" }
+		end
+		d.gems -= g
+	else
+		local cost = c.price * n
+		if d.coins < cost then
+			return { err = "コインが足りません" }
+		end
+		d.coins -= cost
 	end
-	d.coins -= cost
 	d.furn[k] = have + n
 	local _ = h
 	return { ok = true }
