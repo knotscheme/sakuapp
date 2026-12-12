@@ -17,6 +17,7 @@ local Eggs = require(Shared.Config.Eggs)
 local Daily = require(Shared.Config.Daily)
 local Raid = require(Shared.Config.Raid)
 local Story = require(Shared.Config.Story)
+local MonAt = (require(Shared.Sprites.Atlas) :: any).at.Mon or {} -- モンスターの絵の大きさ（主人に重ならない位置にするため）
 
 local Battle = {}
 Battle.__index = Battle
@@ -276,8 +277,9 @@ function Battle:addMon(al, i: number, x: number, y: number, off)
 		owner = al,
 		x = x,
 		y = y,
-		offx = off[1],
-		offy = off[2],
+		-- 大きいモンスターほど主人から横にはなす（絵の半分＋人の半分＋すきま）。真下の子（x=0）はそのまま
+		offx = if off[1] ~= 0 then math.sign(off[1]) * math.max(math.abs(off[1]), ((MonAt[mm.id] and MonAt[mm.id][4]) or 40) / 2 + 30) else off[1],
+		offy = if off[1] == 0 then math.max(off[2], ((MonAt[mm.id] and MonAt[mm.id][5]) or 40) * 0.25 + 26) else off[2],
 		atkV = F.leadAtk(al.party, i, al.cls, al.book, al.upAtk) * Battle.bm("st"), -- 管理者イベントのステータス2倍
 		bspd = q.spd,
 		bcrit = q.crit,

@@ -1517,9 +1517,9 @@ do
 		-- たまご⇔図鑑、ストーリー⇔遊び方は同じ窓のタブで切りかえ（Panels の GROUPS）
 		{ "Misc/egg_gold", "たまご", Color3.fromRGB(232, 96, 168), function() Panels.eggs() end },
 		{ "bag", "バッグ", Color3.fromRGB(70, 140, 240), function() Panels.bag() end },
-		{ "crown", "クラス", Color3.fromRGB(60, 170, 170), function() Panels.classShop() end },
+		{ "menu_class", "クラス", Color3.fromRGB(60, 170, 170), function() Panels.classShop() end },
 		{ "book_grass", "ストーリー", Color3.fromRGB(110, 210, 100), function() Panels.storyMenu() end },
-		{ "room_sofa", "マイルーム", Color3.fromRGB(240, 140, 170), function()
+		{ "menu_room", "マイルーム", Color3.fromRGB(240, 140, 170), function()
 			-- どこからでも館のラウンジへ（部屋へはラウンジのエレベーターから）
 			if not player:GetAttribute("adm") then
 				RV.homeCtx().toast("マイルームは開発中です。もうすぐ入れるようになります")
@@ -6612,10 +6612,16 @@ RunService.RenderStepped:Connect(function(dt)
 			local o = actors[a.owner]
 			if o then
 				local f = if o.flip then -1 else 1
-				local bx, by = o.x - f * 52, o.y + 4
+				-- 大きいペットほど主人から横にはなす（重ならないように）
+				if not a.petOff then
+					local mw = monSize(a.opts.k or "")
+					a.petOff = math.max(52, mw / 2 + 30)
+				end
+				local po = a.petOff
+				local bx, by = o.x - f * po, o.y + 4
 				-- 街のペットも、建物・看板・柱などの上（TownMap）には行かない：後ろがだめなら前・下・上・すぐそばの順
 				if scene == "town" and not TownMap.walkable(bx, by) then
-					for _, c in { { o.x + f * 52, o.y + 4 }, { o.x - f * 30, o.y + 22 }, { o.x + f * 30, o.y + 22 }, { o.x - f * 30, o.y - 18 }, { o.x, o.y + 6 } } do
+					for _, c in { { o.x + f * po, o.y + 4 }, { o.x - f * po, o.y + 22 }, { o.x + f * po, o.y + 22 }, { o.x - f * 30, o.y - 18 }, { o.x, o.y + 6 } } do
 						if TownMap.walkable(c[1], c[2]) then
 							bx, by = c[1], c[2]
 							break
