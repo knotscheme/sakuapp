@@ -59,9 +59,14 @@ F2 = [('rug', 100), ('plant', 38), ('lamp', 24), ('tv', 48), ('stable', 30), ('p
 F3 = [('window', 54), ('poster', 36), ('clock', 32), ('painting', 52), ('lamp_off', 24), ('tv_off', 48), ('fire_off', 64)]
 F4 = [('upiano', 62), ('tank', 56), ('mirror', 30), ('sunflower', 30), ('fridge', 36), ('pcdesk', 58), ('record', 44), ('fan', 24)]
 W2 = [('wshelf', 50), ('rmirror', 32), ('wreath', 36), ('garland', 60), ('cuckoo', 30), ('photo', 36), ('window2', 56), ('cork', 50)]
-for path, names in (('furn1', F1), ('furn2', F2), ('wall_off', F3), ('furn4', F4), ('wall2', W2)):
+F5 = [('armchair', 40), ('stool', 22), ('bench', 64), ('zabuton', 30), ('rtable', 50), ('kotatsu', 58), ('drawers', 46), ('sbed', 52)]
+F6 = [('pbed', 62), ('hsofa', 60), ('bchair', 26), ('mtable', 34), ('vanity', 52), ('pwardrobe', 46), ('starlamp', 28), ('cloudrug', 84)]
+F7 = [(None, 0), ('eggchair', 42), ('marble', 30), ('monstera', 42), ('arclamp', 42), (None, 0), (None, 0), (None, 0)]  # None＝ななめの絵なので使わない
+for path, names in (('furn1', F1), ('furn2', F2), ('wall_off', F3), ('furn4', F4), ('wall2', W2), ('furn3', F5), ('furn5', F6), ('furn6', F7)):
     got = items(f'assets/raw/home/{path}.jpg', len(names))
     for (name, w), im in zip(names, got):
+        if name is None:
+            continue
         W = w * 2
         im = im.resize((W, max(1, round(im.height * W / im.width))), Image.LANCZOS)
         if name == 'fan':

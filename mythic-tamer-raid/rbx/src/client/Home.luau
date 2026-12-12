@@ -23,10 +23,20 @@ local CY_STAND = -(AY - 0.5) * 96
 local SEATS = {
 	chair = { xs = { 0 }, hip = 17 },
 	sofa = { xs = { -18, 18 }, hip = 17 },
+	armchair = { xs = { 0 }, hip = 16 },
+	stool = { xs = { 0 }, hip = 25 },
+	bench = { xs = { -16, 16 }, hip = 18 },
+	zabuton = { xs = { 0 }, hip = 8 },
+	hsofa = { xs = { -14, 14 }, hip = 15 },
+	bchair = { xs = { 0 }, hip = 20 },
+	eggchair = { xs = { 0 }, hip = 32 },
 }
 -- 寝る：絵を横にして、頭だけをまくらの上に（体はふとんの下）。家具の下のまん中から見た位置
 local LIE = {
 	bed = { c = Vector2.new(-16.5, -43), cf = Vector2.new(16.5, -38), clip = { -42, -64, -8, -12 } },
+	-- up＝まくらが奥にある正面向きのベッド：絵は立てたまま、頭（あごまで）だけをまくらの上に。hx,hy＝頭のまん中
+	sbed = { up = true, hx = -6, hy = -52 },
+	pbed = { up = true, hx = 0, hy = -37 },
 }
 -- 使える家具に近づくと出るボタンの名前
 local ACT_N = { sit = "すわる", lie = "ねる", closet = "きがえる", chest = "模様替え" }
@@ -157,12 +167,14 @@ end
 -- 描く
 -- 壁紙・床のタイル：絵は 256×256（tools/cut_home_tiles.py）、部屋では 128×128 で並べる
 local TILE = 128
-local function tiles(parent: Frame, name: string, w: number, h: number)
-	for ty = 0, h - 1, TILE do
+-- th＝タイルの高さ（腰板のように上下にくり返せない壁紙は、壁の高さいっぱいに1段だけ）
+local function tiles(parent: Frame, name: string, w: number, h: number, th: number?)
+	local TH = th or TILE
+	for ty = 0, h - 1, TH do
 		for tx = 0, w - 1, TILE do
 			local t = Sprite.new("Home/" .. name)
 			t.ResampleMode = Enum.ResamplerMode.Default
-			t.Size = UDim2.fromOffset(TILE, TILE)
+			t.Size = UDim2.fromOffset(TILE, TH)
 			t.Position = UDim2.fromOffset(tx, ty)
 			t.ZIndex = 1
 			t.Parent = parent
@@ -338,7 +350,8 @@ local function drawRoom()
 	UI.frame({ BackgroundColor3 = Color3.fromRGB(92, 64, 44), Size = UDim2.new(1, 0, 0, TOP), ZIndex = 3, Parent = room })
 	-- 奥の壁
 	local wall = UI.frame({ BackgroundTransparency = 1, ClipsDescendants = true, Position = UDim2.fromOffset(SIDE, TOP), Size = UDim2.fromOffset(Z.w, C.WALL_H), ZIndex = 1, Parent = room })
-	tiles(wall, "wall_" .. (h.wall or 1), Z.w, C.WALL_H)
+	local wd = C.WALLS[h.wall or 1]
+	tiles(wall, "wall_" .. (h.wall or 1), Z.w, C.WALL_H, if wd and wd.full then C.WALL_H else nil)
 	-- 壁の下の幅木と、床へ落ちる影
 	UI.frame({ BackgroundColor3 = Color3.fromRGB(96, 62, 38), Position = UDim2.fromOffset(SIDE, TOP + C.WALL_H - 7), Size = UDim2.fromOffset(Z.w, 7), ZIndex = 3, Parent = room })
 	-- 床
@@ -653,7 +666,13 @@ local function placeAv(ent, dt: number)
 			z = 100 + math.floor(v[3] + c.fd) + 1
 			px, py = v[2] + c.fw / 2, v[3] + c.fd
 			local L = LIE[v[1]]
-			if ent.seat.act == "lie" and L then
+			if ent.seat.act == "lie" and L and L.up then
+				-- 頭のまん中（絵の 32 ドット目）をまくらに。あご（52 ドット目）から下はふとんの中
+				cx = if v[4] then -L.hx else L.hx
+				cy = L.hy + 16
+				rot = 0
+				clip = { cx - 40, cy - 52, cx + 40, cy + 4 }
+			elseif ent.seat.act == "lie" and L then
 				local cc = if v[4] then L.cf else L.c
 				cx, cy = cc.X, cc.Y
 				rot = if v[4] then 90 else -90

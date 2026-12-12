@@ -21,7 +21,7 @@ M.SIZES = {
 
 -- 家具。fw×fd＝床の上で場所をとる大きさ（当たり判定）。wall＝壁にかけるもの。rug＝上を歩ける（ほかの家具とも重ねられる）
 -- act：sit＝座る（sy＝座ったときに体を上げる高さ）／lie＝寝ころぶ／toggle＝つける・消す（Home/<id>_off が消えた絵）／closet＝着せかえ／pet＝ペットが寝る／clock＝時計／chest＝家具をしまう箱
-M.ORDER = { "chair", "stable", "plant", "rug", "lamp", "table", "desk", "sofa", "bed", "shelf", "wardrobe", "chest", "petbed", "tv", "fire", "partition", "poster", "clock", "window", "painting", "upiano", "tank", "mirror", "sunflower", "fridge", "pcdesk", "record", "fan", "wshelf", "rmirror", "wreath", "garland", "cuckoo", "photo", "window2", "cork" }
+M.ORDER = { "chair", "stable", "plant", "rug", "lamp", "table", "desk", "sofa", "bed", "shelf", "wardrobe", "chest", "petbed", "tv", "fire", "partition", "poster", "clock", "window", "painting", "upiano", "tank", "mirror", "sunflower", "fridge", "pcdesk", "record", "fan", "wshelf", "rmirror", "wreath", "garland", "cuckoo", "photo", "window2", "cork", "armchair", "stool", "bench", "zabuton", "hsofa", "bchair", "eggchair", "rtable", "kotatsu", "mtable", "marble", "sbed", "pbed", "drawers", "pwardrobe", "vanity", "cloudrug", "monstera", "starlamp", "arclamp" }
 -- 家具のカテゴリ（家具屋・模様替えのタブ）。{ キー, 名前, 短い名前 }
 M.CATS = {
 	{ "seat", "いす・ソファ", "いす" },
@@ -69,6 +69,26 @@ M.ITEMS = {
 	photo = { n = "家族の写真", cat = "wall", price = 2000, wall = true },
 	window2 = { n = "レースのまど", cat = "wall", price = 6000, wall = true },
 	cork = { n = "コルクボード", cat = "wall", price = 3000, wall = true },
+	armchair = { n = "ひじかけいす", cat = "seat", price = 5000, fw = 36, fd = 18, act = "sit" },
+	stool = { n = "まるいスツール", cat = "seat", price = 1500, fw = 18, fd = 12, act = "sit" },
+	bench = { n = "木のベンチ", cat = "seat", price = 6000, fw = 60, fd = 16, act = "sit" },
+	zabuton = { n = "ざぶとん", cat = "seat", price = 1000, fw = 28, fd = 16, act = "sit" },
+	hsofa = { n = "ハートのソファ", cat = "seat", price = 12000, fw = 56, fd = 20, act = "sit" },
+	bchair = { n = "うさみみチェア", cat = "seat", price = 4000, fw = 22, fd = 14, act = "sit" },
+	eggchair = { n = "たまごチェア", cat = "seat", price = 11000, fw = 38, fd = 18, act = "sit" },
+	rtable = { n = "まるいテーブル", cat = "table", price = 6000, fw = 46, fd = 22 },
+	kotatsu = { n = "こたつ", cat = "table", price = 8000, fw = 54, fd = 26 },
+	mtable = { n = "マカロンテーブル", cat = "table", price = 5000, fw = 30, fd = 16 },
+	marble = { n = "大理石のカフェテーブル", cat = "table", price = 6000, fw = 28, fd = 14 },
+	sbed = { n = "ハートまくらのベッド", cat = "bed", price = 9000, fw = 50, fd = 44, act = "lie" },
+	pbed = { n = "てんがいつきベッド", cat = "bed", price = 20000, fw = 58, fd = 44, act = "lie" },
+	drawers = { n = "たんす", cat = "bed", price = 6000, fw = 44, fd = 16 },
+	pwardrobe = { n = "白いクローゼット", cat = "bed", price = 14000, fw = 44, fd = 16, act = "closet" },
+	vanity = { n = "ドレッサー", cat = "deco", price = 12000, fw = 50, fd = 18, act = "closet" },
+	cloudrug = { n = "くものラグ", cat = "deco", price = 6000, fw = 84, fd = 40, rug = true },
+	monstera = { n = "モンステラ", cat = "deco", price = 5000, fw = 36, fd = 16 },
+	starlamp = { n = "星のライト", cat = "elec", price = 4000, fw = 24, fd = 14 },
+	arclamp = { n = "アーチライト", cat = "elec", price = 7000, fw = 40, fd = 14 },
 	-- ぬいぐるみ：ラウンジのクレーンゲームの景品（お店では買えない）
 	plush_slime = { n = "スライムのぬいぐるみ", cat = "plush", price = 0, crane = true, fw = 32, fd = 16 },
 	plush_rabbit = { n = "ラビットのぬいぐるみ", cat = "plush", price = 0, crane = true, fw = 32, fd = 16 },
@@ -94,6 +114,12 @@ M.WALLS = {
 	{ n = "木の板", price = 3000 },
 	{ n = "れんが", price = 4000 },
 	{ n = "夜空", price = 6000 },
+	{ n = "ピンクのハート", price = 3000 },
+	{ n = "ミントのギンガム", price = 3000 },
+	{ n = "月と星", price = 4000 },
+	{ n = "白い腰板", price = 5000, full = true },
+	{ n = "リーフ", price = 3000 },
+	{ n = "青空とくも", price = 4000 },
 }
 M.FLOORS = {
 	{ n = "フローリング", price = 0 },
@@ -102,6 +128,12 @@ M.FLOORS = {
 	{ n = "石だたみ", price = 3000 },
 	{ n = "たたみ", price = 4000 },
 	{ n = "タイル", price = 4000 },
+	{ n = "ヘリンボーン", price = 4000 },
+	{ n = "大理石", price = 6000 },
+	{ n = "ピンクのチェック", price = 3000 },
+	{ n = "ふわふわじゅうたん", price = 4000 },
+	{ n = "テラゾー", price = 5000 },
+	{ n = "グレーの木の床", price = 4000 },
 }
 -- 部屋の BGM（Audio の場面名。off＝なし）
 M.BGMS = {
