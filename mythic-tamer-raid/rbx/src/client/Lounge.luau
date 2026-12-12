@@ -377,7 +377,7 @@ local function cafeOrder()
 	end)
 end
 
--- 受付：見学できるお部屋の一覧（このサーバーにいる人。いいねの多い順）
+-- 受付：見学できるお部屋の一覧（このサーバーにいる人 → フレンド（ほかのサーバー・オフライン）。それぞれいいねの多い順）
 visitList = function(ctx)
 	local res = ctx.act("home", "visits")
 	if not res or not res.ok then
@@ -386,7 +386,7 @@ visitList = function(ctx)
 	local list = res.list or {}
 	local _, body = ctx.open("お友だちの部屋を見学", 440, 360)
 	if #list == 0 then
-		UI.text({ Text = "いまこのサーバーに、ほかの人がいません", TextSize = 14, TextWrapped = true, Size = UDim2.fromScale(1, 1), Parent = body })
+		UI.text({ Text = "見学できる部屋がありません\n（このサーバーにいる人と、部屋を作ったことのあるフレンドの部屋を見学できます）", TextSize = 14, TextWrapped = true, Size = UDim2.fromScale(1, 1), Parent = body })
 		return
 	end
 	local sf = UI.scroll(body, UDim2.fromScale(1, 1))
@@ -395,7 +395,7 @@ visitList = function(ctx)
 		local row = UI.frame({ BackgroundColor3 = Color3.fromRGB(30, 26, 48), BackgroundTransparency = 0.2, Size = UDim2.new(1, -10, 0, 52), LayoutOrder = i, Parent = sf })
 		UI.corner(row, 6)
 		UI.text({ Text = tostring(v.n), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(12, 6), Size = UDim2.new(1, -150, 0, 20), Parent = row })
-		UI.text({ Text = "いいね " .. tostring(v.likes) .. "　家具 " .. tostring(v.cnt) .. "こ", TextSize = 11, TextColor3 = Color3.fromRGB(255, 214, 120), TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(12, 28), Size = UDim2.new(1, -150, 0, 16), Parent = row })
+		UI.text({ Text = (if v.off then "フレンド（いまはいません）　" else "このサーバー　") .. "いいね " .. tostring(v.likes) .. "　家具 " .. tostring(v.cnt) .. "こ", TextSize = 11, TextColor3 = Color3.fromRGB(255, 214, 120), TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(12, 28), Size = UDim2.new(1, -150, 0, 16), Parent = row })
 		UI.btn(row, { text = "見学する", kind = "gold", ts = 14, size = UDim2.fromOffset(110, 36), pos = UDim2.new(1, -8, 0.5, 0), anchor = Vector2.new(1, 0.5) }, function()
 			ctx.close()
 			closePiano()

@@ -4833,7 +4833,12 @@ R.Notice.OnClientEvent:Connect(function(kind, a, b, c)
 		return
 	end
 	if kind == "roomlike" then
-		toast(tostring(a) .. " さんがあなたの部屋にいいねしました（いいね " .. tostring(b) .. "）")
+		if a == "" then
+			-- いない間についたいいね
+			toast("いない間に、部屋にいいねが " .. tostring(c) .. " こつきました（いいね " .. tostring(b) .. "）")
+		else
+			toast(tostring(a) .. " さんがあなたの部屋にいいねしました（いいね " .. tostring(b) .. "）")
+		end
 		return
 	end
 	if kind == "snowHold" and scene == "town" then

@@ -3,6 +3,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local C = require(ReplicatedStorage:WaitForChild("Shared").Config.Home)
 
 local M = {}
+M.Show = require(script.Parent.RoomShow) -- オフラインでも見学できる写し
+M.visitOff = {} :: { [Player]: any } -- オフラインの部屋を見学中（値＝写し）
 
 local function home(d)
 	if type(d.home) ~= "table" then
