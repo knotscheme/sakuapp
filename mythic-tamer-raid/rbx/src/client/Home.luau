@@ -1320,6 +1320,12 @@ function M.drawBar()
 		UI.btn(bar, { text = "出る", kind = "red", ts = 14, size = UDim2.fromOffset(76, 36), pos = UDim2.new(1, -10, 0, 8), anchor = Vector2.new(1, 0) }, function()
 			M.close()
 		end).ZIndex = 11
+		-- スタンプ（同じ部屋の人に見える）
+		UI.btn(bar, { text = "スタンプ", kind = "sub", ts = 13, size = UDim2.fromOffset(92, 36), pos = UDim2.new(1, -94, 0, 8), anchor = Vector2.new(1, 0) }, function()
+			if S.ctx.stamp then
+				S.ctx.stamp()
+			end
+		end).ZIndex = 11
 		-- 近づくと出るボタン（すわる・ねる・つける…）
 		local below = if S.visit then 12 + 44 + 10 else 12 + 3 * 42 + 2 * 6 + 10
 		S.actBox = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -12, 1, -below), Size = UDim2.fromOffset(140, 54), ZIndex = 12, Parent = bar })
@@ -2034,6 +2040,50 @@ function M.close(noAct: boolean?)
 	if ctx.scene() == "town" then
 		Audio.bgm("town")
 	end
+end
+
+-- スタンプ・チャットの吹き出し（部屋の中にいる人なら、その人の頭の上に出して true）
+function M.bubble(uid: number, text: string, stamp: boolean?, si: number?): boolean
+	if not S or not S.me or not S.me.root then
+		return false
+	end
+	local ent = if uid == game:GetService("Players").LocalPlayer.UserId then S.me else (S.others and S.others[uid])
+	if not ent or not ent.root or not ent.root.Parent then
+		return false
+	end
+	if ent.bub then
+		ent.bub:Destroy()
+	end
+	local obj
+	local sk = if si then "Stamp/stamp_" .. si else nil
+	if sk and Sprite.content(sk) then
+		local im = Sprite.new(sk)
+		im.ScaleType = Enum.ScaleType.Fit
+		im.ResampleMode = Enum.ResamplerMode.Default
+		im.AnchorPoint = Vector2.new(0.5, 1)
+		im.Size = UDim2.fromOffset(60, 60)
+		im.Position = UDim2.fromOffset(0, -82)
+		im.ZIndex = 20
+		im.Parent = ent.root
+		obj = im
+	else
+		local b = UI.text({ Text = text, TextSize = if stamp then 12 else 11, TextWrapped = true, TextColor3 = Color3.fromRGB(40, 30, 60), BackgroundTransparency = 0, BackgroundColor3 = if stamp then Color3.fromRGB(255, 244, 200) else Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(0, -84), ZIndex = 20, Parent = ent.root })
+		UI.noStroke(b)
+		local ts = game:GetService("TextService"):GetTextSize(text, b.TextSize, b.Font, Vector2.new(140, 1000))
+		b.Size = UDim2.fromOffset(math.ceil(ts.X) + 14, math.min(math.ceil(ts.Y) + 8, 160))
+		UI.corner(b, 7)
+		UI.stroke(b, if stamp then UI.C.gold else Color3.fromRGB(150, 140, 190), 1.5, 0)
+		UI.pad(b, 6, 3)
+		obj = b
+	end
+	UI.pop(obj)
+	ent.bub = obj
+	task.delay(if stamp then 3.5 else 5, function()
+		if obj.Parent then
+			obj:Destroy()
+		end
+	end)
+	return true
 end
 
 function M.isOpen(): boolean

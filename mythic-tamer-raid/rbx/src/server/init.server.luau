@@ -186,6 +186,10 @@ do
 				to[p] = true
 			end
 		end
+		-- マイルームで同じ部屋にいる人
+		for _, p in Home.Mates.peers(plr) do
+			to[p] = true
+		end
 		for p in to do
 			if p.Parent then
 				R.Talk:FireClient(p, plr.UserId, i)

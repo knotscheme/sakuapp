@@ -2817,6 +2817,11 @@ RV.homeCtx = function()
 		monSize = monSize,
 		open = openModal,
 		close = closeModal,
+		stamp = function()
+			if RV.stampOpen then
+				RV.stampOpen()
+			end
+		end,
 	}
 end
 -- 雪合戦：向いている方（だれもいないとき）をつけて投げる
@@ -4677,6 +4682,10 @@ end
 do
 	local Stamps = require(Shared.Config.Stamps)
 	local function bubble(uid: number, text: string, stamp: boolean?, si: number?)
+		-- マイルームの中：部屋の人の頭の上に出す
+		if RV.Home and RV.Home.isOpen() and RV.Home.bubble(uid, text, stamp, si) then
+			return
+		end
 		local inRoom = Panels.roomBubble(uid, text, stamp, si)
 		-- ルームの窓で押したスタンプは、ルームのカードの上だけに出す（街のキャラの頭の上には出さない）
 		if stamp and inRoom then
@@ -4783,7 +4792,11 @@ do
 	RV.stampOpen = function()
 		box.Visible = not box.Visible
 		-- ルームの窓のときはまんなか下、バトルのときはスタンプボタンの上
-		if Panels.current ~= nil then
+		if RV.Home and RV.Home.isOpen() then
+			-- マイルーム：右上のスタンプボタンの下
+			box.AnchorPoint = Vector2.new(1, 0)
+			box.Position = UDim2.new(1, -10, 0, 50)
+		elseif Panels.current ~= nil then
 			box.AnchorPoint = Vector2.new(0.5, 1)
 			box.Position = UDim2.new(0.5, 0, 1, -70)
 		else

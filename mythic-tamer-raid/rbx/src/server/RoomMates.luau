@@ -30,6 +30,12 @@ local function others(plr: Player, room: number): { Player }
 	return list
 end
 
+-- 同じ部屋にいるほかの人（スタンプを送る相手）
+function M.peers(plr: Player): { Player }
+	local room = roomOf[plr]
+	return if room then others(plr, room) else {}
+end
+
 function M.count(room: number): number
 	local n = 0
 	for p, r in roomOf do
