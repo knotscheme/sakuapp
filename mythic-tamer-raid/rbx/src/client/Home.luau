@@ -320,7 +320,7 @@ local function buildAv(ent)
 	end
 	if ent.n then
 		ent.tag = UI.text({ Text = tostring(ent.n), TextSize = 11, TextColor3 = Color3.fromRGB(255, 236, 170), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(0, -78), Size = UDim2.fromOffset(120, 14), ZIndex = 3, Parent = ent.root })
-		UI.stroke(ent.tag, Color3.new(0, 0, 0), 1.5, 0.2)
+		UI.stroke(ent.tag, Color3.new(0, 0, 0), 1.5, 0.2).ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
 	end
 end
 
@@ -1390,14 +1390,14 @@ function M.drawBar()
 		pl.SortOrder = Enum.SortOrder.LayoutOrder
 		pl.Parent = plate
 		local nm = UI.text({ Text = (if S.visit then S.visit.n else (S.ctx.name or "")) .. " のへや", TextSize = 14, TextColor3 = Color3.fromRGB(255, 248, 230), AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 20), LayoutOrder = 1, ZIndex = 12, Parent = plate })
-		UI.stroke(nm, Color3.fromRGB(58, 34, 14), 2, 0)
+		UI.stroke(nm, Color3.fromRGB(58, 34, 14), 2, 0).ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
 		local hi = Sprite.new("Icon/room_heart")
 		hi.Size = UDim2.fromOffset(18, 16)
 		hi.LayoutOrder = 2
 		hi.ZIndex = 12
 		hi.Parent = plate
 		local lk = UI.text({ Text = tostring(likes), TextSize = 14, TextColor3 = Color3.fromRGB(255, 248, 230), AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 20), LayoutOrder = 3, ZIndex = 12, Parent = plate })
-		UI.stroke(lk, Color3.fromRGB(58, 34, 14), 2, 0)
+		UI.stroke(lk, Color3.fromRGB(58, 34, 14), 2, 0).ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
 		-- 丸いアイコンのボタン（下に小さく名前）
 		local function iconBtn(icon: string, label: string, pos: UDim2, fn: () -> (), dim: boolean?): GuiObject
 			local b = Instance.new("TextButton")
@@ -1419,7 +1419,7 @@ function M.drawBar()
 			im.ZIndex = 12
 			im.Parent = b
 			local t = UI.text({ Text = label, TextSize = 11, TextColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 1), Size = UDim2.fromOffset(70, 14), ZIndex = 12, Parent = b })
-			UI.stroke(t, Color3.fromRGB(30, 20, 10), 2, 0)
+			UI.stroke(t, Color3.fromRGB(30, 20, 10), 2, 0).ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
 			b.Activated:Connect(function()
 				UI.pop(b)
 				fn()

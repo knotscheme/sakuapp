@@ -1715,7 +1715,6 @@ end
 -- （do ～ end でかこむ：いちばん外のローカル変数が多すぎるとスクリプトが動かなくなるため）
 do
 local dashOn, dashSt, dashTired = false, 1, false
-local DASH_MUL = 1.8 -- サーバーの DASH.mul と同じ（手元で先に動かすときの速さ）
 -- スタンプ・オート・ダッシュは同じ形の四角いボタンの絵（Icon/btn_*、オンのときは金色の btn_*_on）。58px・下に小さく名前
 local dashBox = UI.frame({ Name = "Dash", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(58, 74), Position = UDim2.new(1, -12, 1, -92), Visible = false, Parent = root })
 local dashBtn = Instance.new("ImageButton")
@@ -1744,6 +1743,7 @@ local function paintDash()
 	dashTx.TextColor3 = if active then Color3.fromRGB(255, 214, 90) else UI.C.lav
 	dashFill.Size = UDim2.fromScale(math.clamp(dashSt, 0, 1), 1)
 	dashFill.BackgroundColor3 = if dashTired then Color3.fromRGB(255, 110, 100) elseif dashSt < 0.25 then Color3.fromRGB(255, 190, 80) else Color3.fromRGB(110, 220, 255)
+	RV.dashOn = active -- 街の移動を手元で先に動かすときの速さに使う
 end
 local function toggleDash()
 	dashOn = not dashOn
@@ -6849,7 +6849,7 @@ RunService.RenderStepped:Connect(function(dt)
 			pred.on, pred.x, pred.y, pred.sx, pred.sy = true, me.tx, me.ty, me.tx, me.ty
 		end
 		pred.rel = 0
-		local spd = 125 * (if dashOn and not dashTired then DASH_MUL + 0.007 * (((profile and profile.up and profile.up.dspd) or 1) - 1) else 1)
+		local spd = 125 * (if RV.dashOn then 1.8 + 0.007 * (((profile and profile.up and profile.up.dspd) or 1) - 1) else 1)
 		local st = math.min(dt, 0.1) * spd
 		local d = joyV.Unit
 		local nx, ny = pred.x + d.X * st, pred.y + d.Y * st
