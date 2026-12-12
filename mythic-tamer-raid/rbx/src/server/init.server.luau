@@ -1091,10 +1091,6 @@ R.Act.OnServerInvoke = function(plr, action, a, b)
 	-- マイルーム：in＝館のドアから入る／out＝出る（ドアの前に立つ）／それ以外は家具・配置・壁紙など（b＝引数の表）
 	if action == "home" then
 		local door = Vector2.new(HomeCfg.MANSION.door[1], HomeCfg.MANSION.door[2])
-		-- 開発中：管理者（管理者画面で設定した人・持ち主）だけ入れる
-		if not plr:GetAttribute("adm") and a ~= "exit" and a ~= "out" then -- 出るのはだれでも（管理者でなくなったときも出られるように）
-			return { err = "マイルームは開発中です" }
-		end
 		local pos = townPos[plr]
 		local function put(p)
 			townPos[plr] = p
