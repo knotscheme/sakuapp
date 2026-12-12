@@ -948,6 +948,15 @@ function H.code(d, code)
 	for t, v in c.tickets or {} do
 		d.tickets[t] = (d.tickets[t] or 0) + v
 	end
+	if c.pass then
+		-- テスト用：ゲームパスを持っている扱いに（passT に残すので、入り直しても消えない）
+		d.pass = if type(d.pass) == "table" then d.pass else {}
+		d.passT = d.passT or {}
+		for _, pk in c.pass do
+			d.pass[pk] = true
+			d.passT[pk] = true
+		end
+	end
 	if c.mon and Monsters[c.mon] then
 		-- 限定キャラ：BOXがいっぱいでも入れる（コードのプレゼント）
 		d.dex[c.mon] = true

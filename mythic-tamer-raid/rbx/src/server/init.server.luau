@@ -311,7 +311,7 @@ local function checkPasses(plr: Player, d)
 		if p.id ~= 0 then
 			local ok, has = pcall(MPS.UserOwnsGamePassAsync, MPS, plr.UserId, p.id)
 			if ok then
-				d.pass[p.key] = has or nil
+				d.pass[p.key] = has or (d.passT and d.passT[p.key]) or nil -- passT＝テスト用コードでもらったパス
 			end
 		end
 	end
