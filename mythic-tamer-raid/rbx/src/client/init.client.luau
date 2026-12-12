@@ -14,12 +14,12 @@ local F = require(Shared.Formulas)
 local Fountain = require(Shared.Config.Fountain)
 local MQ = require(Shared.Config.MainQuest)
 local mqName, mqFill, mqNum, mqRew, mqCard -- 街のメインクエストの札
-local mqChips, mqIdx = nil, -1
+-- mqChips・mqIdx は RV に（ローカルの数の上限）
 local Dungeons = require(Shared.Config.Dungeons)
 local Story = require(Shared.Config.Story)
 -- レイドのもの（ローカル変数の数の上限 200 をこえないよう、1つの表にまとめる）
 local TownMap = require(Shared.Config.TownMap)
-local RV = { BEAT = 60 / 138, extra = {}, R = require(Shared.Config.Raid), on = false, gate = { 1640, 330 }, viewH = 680, npc = { x = 1770, y = 400, n = "メダル商人ギル", av = "3,h3,2,f9,1,blazer,0,crown,cloak,beast" } } -- gate：レイドの門の足もと（サーバーの BLOCK と同じ）
+local RV = { BEAT = 60 / 138, mqIdx = -1, extra = {}, R = require(Shared.Config.Raid), on = false, gate = { 1640, 330 }, viewH = 680, npc = { x = 1770, y = 400, n = "メダル商人ギル", av = "3,h3,2,f9,1,blazer,0,crown,cloak,beast" } } -- gate：レイドの門の足もと（サーバーの BLOCK と同じ）
 local Bal = require(Shared.Config.Balance)
 local Daily = require(Shared.Config.Daily)
 local Sprite = require(script.Sprite)
@@ -425,6 +425,30 @@ local function buildGround(sc: string, did: string?)
 					RV.photoAct("snap")
 				end })
 			end
+		end
+		-- 館（顔ハメパネルの右）：ドアの前で「入る」とマイルーム（client/Home.luau）
+		do
+			local HC = require(Shared.Config.Home)
+			local MS = HC.MANSION
+			if RV.mansion then
+				RV.mansion:Destroy()
+			end
+			local ok, _, mw, mh = pcall(Sprite.content, "Misc/mansion")
+			if ok and mw and mw > 0 then
+				local l = Sprite.new("Misc/mansion")
+				l.Name = "Mansion"
+				l.Size = UDim2.fromOffset(mw, mh)
+				l.AnchorPoint = Vector2.new(0.5, 1)
+				l.Position = UDim2.fromOffset(MS.x, MS.y)
+				l.ZIndex = 2000 + MS.z
+				l.Parent = actorsLayer
+				RV.mansion = l
+			end
+			sign(MS.door[1] + 120, MS.y + 18, "マイルーム")
+			table.insert(townHits, { p = Vector2.new(MS.door[1], MS.door[2]), lbl = "入る", who = "マイルームの館", ic = "Icon/talk", my = -70, far = 90, fn = function()
+				RV.Home = RV.Home or require(script.Home)
+				RV.Home.open(RV.homeCtx())
+			end })
 		end
 		-- レイドの門（絵の足もとが RV.gate）。前に立つと「入る」
 		do
@@ -2725,6 +2749,39 @@ local function act(action: string, a, b)
 	Panels.refresh()
 	return res
 end
+-- マイルーム（client/Home.luau）にわたすもの。自分の見た目・ペットは、入る前の街の様子から（部屋にいるあいだは街の一覧に出ない）
+RV.homeCtx = function()
+	local me = nil
+	if lastState and lastState.scene == "town" then
+		for _, p in lastState.pl do
+			if p.u == myId then
+				me = p
+			end
+		end
+	end
+	return {
+		act = act,
+		prof = function()
+			return profile
+		end,
+		toast = toast,
+		confirm = confirm,
+		townHud = townHud,
+		scene = function()
+			return scene
+		end,
+		av = me and me.av,
+		pet = me and me.pet,
+		ps = me and me.ps,
+		name = player.DisplayName,
+		closet = function()
+			OPENERS.cloth()
+		end,
+		monSize = monSize,
+		open = openModal,
+		close = closeModal,
+	}
+end
 -- 雪合戦：向いている方（だれもいないとき）をつけて投げる
 -- ためている雪玉を、その人の頭の上に出す（自分も、まわりの人も）。pw() が nil を返すか4秒たつと消える
 RV.holdBall = function(uid: number, pw: () -> number?)
@@ -3050,17 +3107,17 @@ local function refreshProfile()
 			mqNum.Text = math.min(p, mq.goal) .. " / " .. mq.goal
 			mqRew.Text = if ok then "受け取れる！" else ""
 			-- 報酬のアイコンと個数（クエストが変わったら作り直す）
-			if mqIdx ~= (profile.mq or 0) then
-				mqIdx = profile.mq or 0
-				if mqChips then
-					mqChips:Destroy()
+			if RV.mqIdx ~= (profile.mq or 0) then
+				RV.mqIdx = profile.mq or 0
+				if RV.mqChips then
+					RV.mqChips:Destroy()
 				end
-				mqChips = Panels.rwChips(mqCard, mq.rw, 13, { Position = UDim2.fromOffset(8, 52) })
+				RV.mqChips = Panels.rwChips(mqCard, mq.rw, 13, { Position = UDim2.fromOffset(8, 52) })
 			end
 		else
-			if mqChips then
-				mqChips:Destroy()
-				mqChips = nil
+			if RV.mqChips then
+				RV.mqChips:Destroy()
+				RV.mqChips = nil
 			end
 			mqName.Text = "すべてクリア！"
 			mqFill.Size = UDim2.fromScale(1, 1)
@@ -3664,10 +3721,10 @@ do
 	-- 管理者だけ：イベントの設定・拡声器・全ワールドの声
 	local chatLog = {}
 	local chatList: ScrollingFrame? = nil
-	local chatN = 0
+	RV.chatN = 0
 	local function chatLine(m, parent)
-		chatN += 1
-		local l = UI.text({ Text = string.format("[%s] %s：%s", tostring(m.s), tostring(m.n), tostring(m.t)), TextSize = 12, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = -chatN, Parent = parent })
+		RV.chatN += 1
+		local l = UI.text({ Text = string.format("[%s] %s：%s", tostring(m.s), tostring(m.n), tostring(m.t)), TextSize = 12, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = -RV.chatN, Parent = parent })
 		return l
 	end
 	local openAdmin
@@ -3686,9 +3743,9 @@ do
 		end
 	end
 	local cfg = { song = 1, sid = nil :: number?, drops = { coin = true }, buffs = {}, max = 100, min = 5, cv = nil, gv = nil, col = { "#ffd84a", "#ff6a6a", "#ff9a3d", "#7ae06a", "#6ad0ff", "#d08aff", "#ff9ad8", "#ffffff" } } -- col：管理者の色（サーバーと同じ）
-	local amOwner = false
+	RV.amOwner = false
 	local adminL = nil -- 持ち主だけ：管理者の一覧（サーバーから）
-	local adminOpen = false
+	RV.adminOpen = false
 	-- 管理者の画面：上のタブでページを切りかえる（RV.admTab）。ページごとにスクロール
 	RV.ADM_TABS = { { "live", "ライブ" }, { "bgm", "BGM" }, { "say", "お知らせ" }, { "sched", "予約" }, { "gift", "プレゼント" }, { "adm", "管理者" } }
 	openAdmin = function()
@@ -3697,7 +3754,7 @@ do
 		-- タブ
 		local tabs = {}
 		for _, t in RV.ADM_TABS do
-			if t[1] ~= "adm" or amOwner then
+			if t[1] ~= "adm" or RV.amOwner then
 				table.insert(tabs, t)
 			end
 		end
@@ -3882,7 +3939,7 @@ do
 			y = 120
 		elseif tab == "sched" or tab == "gift" then
 			y = (if RV.admPage then RV.admPage(tab, sf, W, { label = label, note = note, box = box, toggles = toggles, songName = songName, cfg = cfg, songs = songs }) else 0)
-		elseif tab == "adm" and amOwner then
+		elseif tab == "adm" and RV.amOwner then
 			-- 持ち主だけ：管理者（フレンドなど）を追加・削除
 			label("管理者を追加（持ち主だけ）：ユーザー名かユーザーID", 0)
 			local ab = box(0, 18, W - 104, "", "@ユーザー名 または ID")
@@ -3920,14 +3977,14 @@ do
 			end
 		end
 		UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(1, 8), Position = UDim2.fromOffset(0, y), Parent = sf })
-		adminOpen = true
+		RV.adminOpen = true
 		sf.AncestryChanged:Connect(function()
 			if not sf.Parent then
-				adminOpen = false
+				RV.adminOpen = false
 				RV.admClosed = os.clock()
 				-- 管理者画面を閉じたら試聴をやめて、もとの曲にもどす（作り直しのときはすぐ開き直るので何もしない）
 				task.delay(0.3, function()
-					if not adminOpen and RV.preview then
+					if not RV.adminOpen and RV.preview then
 						Audio.bgm(RV.preview)
 						RV.preview = nil
 					end
@@ -4024,7 +4081,7 @@ do
 			end
 		elseif cmd == "admins" and type(a) == "table" then
 			adminL = a
-			if adminOpen then
+			if RV.adminOpen then
 				openAdmin()
 			end
 		elseif cmd == "msg" and type(a) == "string" then
@@ -4034,11 +4091,11 @@ do
 			if ab then
 				ab:Destroy()
 			end
-			if adminOpen then
+			if RV.adminOpen then
 				closeModal()
 			end
 		elseif cmd == "ok" and a == true then
-			amOwner = true
+			RV.amOwner = true
 		end
 		if cmd == "ok" and not townHud:FindFirstChild("AdminBtn") then
 			-- ダッシュボタンの上
@@ -4057,7 +4114,7 @@ do
 			if typeof(now) == "number" then
 				RV.sch.off = now - os.time()
 			end
-			if adminOpen and (RV.admTab == "sched" or RV.admTab == "gift") then
+			if RV.adminOpen and (RV.admTab == "sched" or RV.admTab == "gift") then
 				openAdmin()
 			end
 		end

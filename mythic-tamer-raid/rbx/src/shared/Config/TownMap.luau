@@ -21,13 +21,17 @@ table.insert(BLOCK, { -26, 0, 40, 226 })
 table.insert(BLOCK, { -26, 330, 40, 768 }) -- 下（y>768）は雪合戦の広場につながる
 -- 街とレイドの門の広場のあいだの木の列（x=1262 あたり）も、道のところだけ通れる
 table.insert(BLOCK, { 1236, 0, 1300, 226 })
-table.insert(BLOCK, { 1236, 330, 1300, 1100 })
+table.insert(BLOCK, { 1236, 330, 1300, 745 }) -- 下（y>745）は館の広場につながる
 -- 街の下の木の列（y=690〜725）：まん中の道のあたり（x=550〜750）だけ通れる。訓練場とレイドの門の広場の下は森
 table.insert(BLOCK, { 40, 690, 550, 725 })
 table.insert(BLOCK, { 750, 690, 1236, 725 })
 table.insert(BLOCK, { -700, 690, -445, 1100 }) -- 訓練場の下の森（右側は雪合戦の広場に切りひらいた。tools/extend_town.py の SNOW_X0）
 table.insert(BLOCK, { -445, 690, 40, 768 })
-table.insert(BLOCK, { 1236, 690, 1960, 1100 })
+-- 顔ハメパネルの右は館の広場（tools/extend_home.py で森を切りひらいた）。上の木の列と右はしの木だけ
+table.insert(BLOCK, { 1236, 690, 1806, 745 })
+table.insert(BLOCK, { 1806, 690, 1960, 1100 })
+-- 館（Config/Home の MANSION：足もと 1590,1000・幅380）：建物には入れない。ドアの前の階段（x=1540〜1600）には立てる
+table.insert(BLOCK, { 1406, 760, 1774, 968 })
 -- ストーリーの門の柱（門の絵の足もと x=640, y=1045。柱は x=640±85）
 table.insert(BLOCK, { 527, 965, 585, 1016 }) -- 柱の根もとまで（手前の 1016〜は立てる＝柱の前に見える）
 table.insert(BLOCK, { 699, 965, 757, 1016 })

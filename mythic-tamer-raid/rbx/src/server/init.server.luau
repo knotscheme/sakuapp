@@ -8,6 +8,8 @@ Players.CharacterAutoLoads = false -- 3Dのキャラは出さない（2DのUIだ
 local PD = require(script.PlayerData)
 local Battle = require(script.Battle)
 local Rooms = require(script.Rooms)
+local Home = require(script.Home)
+local HomeCfg = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config.Home)
 local A = require(script.Actions)
 local Rank = require(script.Ranking)
 local Daily = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config.Daily)
@@ -67,6 +69,7 @@ local townTgt: { [Player]: Vector2 } = {}
 local snowDown: { [Player]: number } = {} -- 雪玉で転んでいる間（この時刻まで）は動けない
 local lastMove: { [Player]: number } = {}
 local lastAct: { [Player]: number } = {}
+local inHome: { [Player]: boolean } = {} -- マイルームの中にいる人（街の一覧に出さない・街では動かない）
 
 local function push(plr: Player)
 	local d = PD.profiles[plr]
@@ -94,6 +97,7 @@ Rooms.onChange = pushRooms
 
 local function toTown(plr: Player)
 	mode[plr] = "town"
+	inHome[plr] = nil -- バトルから戻ったときは街に出る（部屋の中のまま見えなくならないように）
 	townPos[plr] = Vector2.new(640, 230)
 	townTgt[plr] = townPos[plr]
 	push(plr)
@@ -395,6 +399,7 @@ end
 Players.PlayerAdded:Connect(onJoin)
 
 Players.PlayerRemoving:Connect(function(plr)
+	inHome[plr] = nil
 	local b = Battle.of[plr]
 	if b then
 		b:payout(plr) -- 落ちた・閉じた・再起動でも、そこまでの報酬は受け取れる
@@ -689,7 +694,7 @@ local function num(x): boolean
 end
 
 R.Move.OnServerEvent:Connect(function(plr, x, y, stop)
-	if not num(x) or not num(y) then
+	if not num(x) or not num(y) or inHome[plr] then
 		return
 	end
 	-- stop＝スティックを離した：今いる場所で止まる
@@ -1012,6 +1017,33 @@ R.Act.OnServerInvoke = function(plr, action, a, b)
 	lastAct[plr] = now
 	if action == "photo" then
 		return photoAct(plr, a)
+	end
+	-- マイルーム：in＝館のドアから入る／out＝出る（ドアの前に立つ）／それ以外は家具・配置・壁紙など（b＝引数の表）
+	if action == "home" then
+		local door = Vector2.new(HomeCfg.MANSION.door[1], HomeCfg.MANSION.door[2])
+		if a == "in" then
+			local pos = townPos[plr]
+			if not pos or (pos - door).Magnitude > 200 then
+				return { err = "館のドアの前で入ってね" }
+			end
+			inHome[plr] = true
+			Home.home(d)
+			push(plr)
+			return { ok = true }
+		elseif a == "out" then
+			if inHome[plr] then
+				inHome[plr] = nil
+				townPos[plr] = door
+				townTgt[plr] = door
+			end
+			return { ok = true }
+		end
+		local args = if type(b) == "table" then b else {}
+		local res = Home.act(d, a, args[1], args[2])
+		if res.ok then
+			push(plr)
+		end
+		return res
 	end
 	if action == "fountain" then
 		-- 噴水ルーレットは噴水のそばでだけ
@@ -1388,7 +1420,7 @@ RunService.Heartbeat:Connect(function(dt)
 	local list = {}
 	for plr, p in townPos do
 		local d = PD.profiles[plr]
-		if mode[plr] == "town" and d then
+		if mode[plr] == "town" and d and not inHome[plr] then
 			local pet, ps
 			for _, m in d.mons do
 				if m.uid == d.party[1] then

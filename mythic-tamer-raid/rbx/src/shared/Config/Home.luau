@@ -1,0 +1,142 @@
+-- マイルーム（館の自分の部屋）：家具・壁紙・床・BGM・広さ。サーバー（server/Home.luau）とクライアント（client/Home.luau）で同じものを使う
+-- 部屋の座標：床は左上が (0,0)、右へ x（0〜w）、手前へ y（0〜d）。壁は床の上にあり、壁の座標は左下が (0,0)、上へ y（0〜WALL_H）
+-- 家具の絵（Home/<id>）は表示の2倍の大きさで描いてある（tools/cut_home.py）。表示は絵の半分
+local M = {}
+
+M.CELL = 8 -- 床のマス（家具の位置はこのマスにそろう）
+M.WCELL = 4 -- 壁のマス（ポスター・窓・時計。床より細かい）
+M.WALL_H = 150 -- 奥の壁の高さ
+M.DOOR = 40 -- 手前のまん中（ドアの前）は家具を置けない幅（左右あわせて）。入ったときに立つ所
+M.DOOR_D = 32 -- ドアの前の奥行き
+M.MAX_ITEMS = 80 -- 部屋に置ける家具の数（床と壁をあわせて）
+M.MAX_OWN = 20 -- 同じ家具を持てる数
+
+-- 広さ（4段階。コインで広げる）
+M.SIZES = {
+	{ w = 480, d = 208, cost = 0 },
+	{ w = 640, d = 240, cost = 30000 },
+	{ w = 800, d = 280, cost = 100000 },
+	{ w = 960, d = 320, cost = 300000 },
+}
+
+-- 家具。fw×fd＝床の上で場所をとる大きさ（当たり判定）。wall＝壁にかけるもの。rug＝上を歩ける（ほかの家具とも重ねられる）
+-- act：sit＝座る（sy＝座ったときに体を上げる高さ）／lie＝寝ころぶ／toggle＝つける・消す（Home/<id>_off が消えた絵）／closet＝着せかえ／pet＝ペットが寝る／clock＝時計／chest＝家具をしまう箱
+M.ORDER = { "chair", "stable", "plant", "rug", "lamp", "table", "desk", "sofa", "bed", "shelf", "wardrobe", "chest", "petbed", "tv", "fire", "partition", "poster", "clock", "window", "painting" }
+M.ITEMS = {
+	chair = { n = "いす", price = 2500, fw = 32, fd = 16, act = "sit", sy = 18 },
+	stable = { n = "サイドテーブル", price = 3000, fw = 32, fd = 16 },
+	plant = { n = "かんようしょくぶつ", price = 2000, fw = 32, fd = 16 },
+	rug = { n = "ラグ", price = 3000, fw = 120, fd = 72, rug = true },
+	lamp = { n = "スタンドライト", price = 4000, fw = 16, fd = 16, act = "toggle" },
+	table = { n = "テーブル", price = 7000, fw = 88, fd = 40 },
+	desk = { n = "つくえ", price = 6000, fw = 72, fd = 24 },
+	sofa = { n = "ソファ", price = 9000, fw = 96, fd = 32, act = "sit", sy = 16 },
+	bed = { n = "ベッド", price = 10000, fw = 120, fd = 56, act = "lie" },
+	shelf = { n = "本だな", price = 8000, fw = 56, fd = 16 },
+	wardrobe = { n = "クローゼット", price = 10000, fw = 64, fd = 16, act = "closet" },
+	chest = { n = "たからばこ", price = 4000, fw = 48, fd = 24, act = "chest" },
+	petbed = { n = "ペットベッド", price = 5000, fw = 56, fd = 32, act = "pet" },
+	tv = { n = "テレビ", price = 12000, fw = 64, fd = 24, act = "toggle" },
+	fire = { n = "だんろ", price = 15000, fw = 80, fd = 16, act = "toggle" },
+	partition = { n = "しきり", price = 3000, fw = 72, fd = 8 },
+	poster = { n = "ポスター", price = 2000, wall = true, act = nil },
+	clock = { n = "かけ時計", price = 3000, wall = true, act = "clock" },
+	window = { n = "まど", price = 4000, wall = true },
+	painting = { n = "絵画", price = 5000, wall = true },
+}
+
+-- 壁紙・床（Home/wall_<n>・Home/floor_<n>。64×64 のタイル）。price＝コイン（0＝はじめから使える）
+M.WALLS = {
+	{ n = "クリーム", price = 0 },
+	{ n = "ストライプ", price = 2000 },
+	{ n = "水玉", price = 2000 },
+	{ n = "木の板", price = 3000 },
+	{ n = "れんが", price = 4000 },
+	{ n = "夜空", price = 6000 },
+}
+M.FLOORS = {
+	{ n = "フローリング", price = 0 },
+	{ n = "チェック", price = 2000 },
+	{ n = "じゅうたん", price = 3000 },
+	{ n = "石だたみ", price = 3000 },
+	{ n = "たたみ", price = 4000 },
+	{ n = "タイル", price = 4000 },
+}
+-- 部屋の BGM（Audio の場面名。off＝なし）
+M.BGMS = {
+	{ k = "town", n = "街の曲" },
+	{ k = "battle", n = "冒険の曲" },
+	{ k = "xmas", n = "聖夜の曲" },
+	{ k = "party1", n = "トランス1" },
+	{ k = "party2", n = "トランス2" },
+	{ k = "party3", n = "トランス3" },
+	{ k = "off", n = "なし" },
+}
+
+-- 館（街の絵の右下。サーバーの TownMap と、クライアントの絵の場所が同じ）：足もとのまん中 x,y。ドアの前に立つと「入る」
+M.MANSION = { x = 1590, y = 1000, z = 975, door = { 1568, 995 } } -- z＝重なりの基準（これより手前の人は館の前に出る）
+
+function M.default()
+	return { lv = 1, wall = 1, floor = 1, bgm = "town", it = {}, wi = {}, ownW = { ["1"] = true }, ownF = { ["1"] = true } }
+end
+
+-- 家具の表示の大きさ（絵の半分）。ok でなければ 40×40
+function M.size(w: number, h: number): (number, number)
+	return math.floor(w / 2 + 0.5), math.floor(h / 2 + 0.5)
+end
+
+-- 壁の家具の大きさ（当たり判定用。表示の大きさと同じ。絵の大きさを入れておく）
+M.WSIZE = { poster = { 44, 50 }, clock = { 42, 42 }, window = { 64, 60 }, painting = { 64, 50 } }
+
+-- 床の家具 it = { k, x, y, f, on }（x,y＝場所の左上）が部屋の中で、ドアの前にかからず、ほかの家具と重ならないか
+function M.fits(it, list, w: number, d: number, skip: number?): boolean
+	local c = M.ITEMS[it[1]]
+	if not c or c.wall then
+		return false
+	end
+	local x, y = it[2], it[3]
+	if x < 0 or y < 0 or x + c.fw > w or y + c.fd > d then
+		return false
+	end
+	if c.rug then
+		return true
+	end
+	-- ドアの前（手前のまん中）
+	if x < w / 2 + M.DOOR / 2 and x + c.fw > w / 2 - M.DOOR / 2 and y + c.fd > d - M.DOOR_D then
+		return false
+	end
+	for i, o in list do
+		if i ~= skip then
+			local oc = M.ITEMS[o[1]]
+			if oc and not oc.wall and not oc.rug then
+				if x < o[2] + oc.fw and x + c.fw > o[2] and y < o[3] + oc.fd and y + c.fd > o[3] then
+					return false
+				end
+			end
+		end
+	end
+	return true
+end
+
+-- 壁の家具 wi = { k, x, y }（x,y＝絵のまん中）
+function M.wfits(it, list, w: number, skip: number?): boolean
+	local s = M.WSIZE[it[1]]
+	if not s then
+		return false
+	end
+	local x, y = it[2], it[3]
+	if x - s[1] / 2 < 0 or x + s[1] / 2 > w or y - s[2] / 2 < 0 or y + s[2] / 2 > M.WALL_H then
+		return false
+	end
+	for i, o in list do
+		local os_ = M.WSIZE[o[1]]
+		if i ~= skip and os_ then
+			if math.abs(x - o[2]) * 2 < s[1] + os_[1] and math.abs(y - o[3]) * 2 < s[2] + os_[2] then
+				return false
+			end
+		end
+	end
+	return true
+end
+
+return M
