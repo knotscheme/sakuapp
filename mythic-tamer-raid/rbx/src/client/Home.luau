@@ -824,7 +824,7 @@ local function step(dt: number)
 			tgt = Vector2.new(v[2] + c.fw / 2, v[3] + c.fd - 8)
 		else
 			pet.bed = nil
-			tgt = Vector2.new(me.x + (if me.flip then 34 else -34), me.y + 2) -- 主人の後ろ
+			tgt = Vector2.new(me.x + (if me.flip then 34 else -34), math.max(2, me.y - 8)) -- 主人の後ろ（少し奥。大きいモンスターでも自分がかくれない）
 		end
 		local p = Vector2.new(pet.x, pet.y)
 		local v = tgt - p
@@ -847,7 +847,8 @@ local function step(dt: number)
 		end
 		local pp = floorPt(pet.x, pet.y)
 		pet.root.Position = UDim2.fromOffset(pp.X, pp.Y)
-		pet.root.ZIndex = if pet.sleep then 100 + math.floor(pet.y + 9) else 100 + math.floor(pet.y)
+		-- ついてくるときは、いつも自分より奥に描く
+		pet.root.ZIndex = if pet.sleep then 100 + math.floor(pet.y + 9) else math.min(100 + math.floor(pet.y), 99 + math.floor(me.y))
 		pet.zz.Visible = pet.sleep == true
 		-- 寝ているときは、ゆっくり息をする（少しつぶれる）
 		local k = if pet.sleep then 1 + math.sin(os.clock() * 2.4) * 0.03 else 1
