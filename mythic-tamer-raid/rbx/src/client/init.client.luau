@@ -4834,7 +4834,8 @@ do
 			sbShown = sImg
 			Sprite.apply(sb :: any, sImg)
 		end
-		if box.Visible and not on and Panels.current == nil then
+		-- バトル・パネル・マイルームのどれでもないときは閉じる
+		if box.Visible and not on and Panels.current == nil and not (RV.Home and RV.Home.isOpen()) then
 			box.Visible = false
 		end
 	end)
