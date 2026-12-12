@@ -290,6 +290,15 @@ local function drawRoom()
 	local sc = Instance.new("UIScale")
 	sc.Parent = room
 	S.room, S.uiscale = room, sc
+	-- 部屋の外（画面のあまり）は黒ではなく、館の壁の色でうめる
+	local OUT = 1200
+	for _, r in { { -OUT, -OUT, OUT, RH + OUT * 2 }, { RW, -OUT, OUT, RH + OUT * 2 }, { 0, -OUT, RW, OUT }, { 0, RH, RW, OUT } } do
+		local f = UI.frame({ BackgroundColor3 = Color3.fromRGB(52, 36, 27), Position = UDim2.fromOffset(r[1], r[2]), Size = UDim2.fromOffset(r[3], r[4]), ZIndex = 1, Parent = room })
+		-- 縦の板目（うすく）
+		for x = 0, r[3] - 1, 24 do
+			UI.frame({ BackgroundColor3 = Color3.fromRGB(40, 27, 20), Position = UDim2.fromOffset(x, 0), Size = UDim2.new(0, 2, 1, 0), ZIndex = 1, Parent = f })
+		end
+	end
 	-- 天井のふち
 	UI.frame({ BackgroundColor3 = Color3.fromRGB(92, 64, 44), Size = UDim2.new(1, 0, 0, TOP), ZIndex = 3, Parent = room })
 	-- 奥の壁
@@ -441,8 +450,9 @@ local function layout()
 		y = if rh <= ah - 8 then y0 + (ah - rh) / 2 else math.clamp(S.camY, y1 - 4 - rh, y0 + 4)
 		S.camX, S.camY = x, y
 	else
-		-- ふだん：街と同じ大きさ。カメラは自分を追いかける
-		sc = vs.Y / VIEW_H
+		-- ふだん：街と同じ大きさ（狭い部屋は横に合わせて少し大きく。最大 1.25 倍）。カメラは自分を追いかける
+		local town = vs.Y / VIEW_H
+		sc = math.clamp(vs.X / S.RW, town, town * 1.25)
 		local rw, rh = S.RW * sc, S.RH * sc
 		local px, py = S.me.x, S.me.y
 		local fx, fy = SIDE + px, fy0() + py - 30
