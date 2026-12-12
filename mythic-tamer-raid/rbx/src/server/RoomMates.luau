@@ -1,0 +1,112 @@
+-- マイルーム：同じ部屋にいる人どうしで、場所・向き・座っている所を見せあう（このサーバーの中だけ）
+-- 部屋＝部屋の主の UserId（自分の部屋・見学中の部屋・オフラインの部屋の写しも同じキー）
+-- →クライアント（RoomSync）："join" info ／ "pos" uid st ／ "leave" uid ／ "lay" h（主が模様替えした）
+local Players = game:GetService("Players")
+
+local M = {}
+M.MAX = 8 -- 1つの部屋に入れる人数
+M.remote = nil :: RemoteEvent?
+M.info = function(_plr: Player): any
+	return nil
+end
+
+local roomOf: { [Player]: number } = {}
+local stOf: { [Player]: any } = {}
+local lastPos: { [Player]: number } = {}
+
+local function send(p: Player, ...)
+	if M.remote then
+		(M.remote :: RemoteEvent):FireClient(p, ...)
+	end
+end
+
+local function others(plr: Player, room: number): { Player }
+	local list = {}
+	for p, r in roomOf do
+		if r == room and p ~= plr and p.Parent then
+			table.insert(list, p)
+		end
+	end
+	return list
+end
+
+function M.count(room: number): number
+	local n = 0
+	for p, r in roomOf do
+		if r == room and p.Parent then
+			n += 1
+		end
+	end
+	return n
+end
+
+function M.leave(plr: Player)
+	local room = roomOf[plr]
+	if not room then
+		return
+	end
+	roomOf[plr], stOf[plr], lastPos[plr] = nil, nil, nil
+	for _, p in others(plr, room) do
+		send(p, "leave", plr.UserId)
+	end
+end
+
+-- 部屋に入る：いまいる人の一覧を返す（入る人へ）。ほかの人へは "join"
+function M.enter(plr: Player, room: number): { any }
+	M.leave(plr)
+	roomOf[plr] = room
+	local me = M.info(plr)
+	local list = {}
+	for _, p in others(plr, room) do
+		local inf = M.info(p)
+		if inf then
+			inf.st = stOf[p]
+			table.insert(list, inf)
+		end
+		if me then
+			send(p, "join", me)
+		end
+	end
+	return list
+end
+
+-- 場所など（クライアントから）。数字をたしかめて、同じ部屋の人へ
+function M.pos(plr: Player, t: any)
+	local room = roomOf[plr]
+	if not room or type(t) ~= "table" then
+		return
+	end
+	local now = os.clock()
+	if lastPos[plr] and now - lastPos[plr] < 0.05 then
+		return
+	end
+	lastPos[plr] = now
+	local x, y = tonumber(t.x), tonumber(t.y)
+	if not x or not y or x ~= x or y ~= y then
+		return
+	end
+	local st = { x = math.clamp(x, 0, 1000), y = math.clamp(y, 0, 400), f = t.f == true, m = t.m == true }
+	local si = tonumber(t.si)
+	if si and si >= 1 and si <= 100 and si % 1 == 0 then
+		st.si = si
+		st.sa = if t.sa == "lie" then "lie" else "sit"
+		st.sx = math.clamp(tonumber(t.sx) or 0, -60, 60)
+	end
+	stOf[plr] = st
+	for _, p in others(plr, room) do
+		send(p, "pos", plr.UserId, st)
+	end
+end
+
+-- 部屋の主が模様替えした：中にいる人へ新しい部屋を送る
+function M.lay(owner: Player, h)
+	for _, p in others(owner, owner.UserId) do
+		send(p, "lay", { lv = h.lv, wall = h.wall, floor = h.floor, bgm = h.bgm, it = h.it, wi = h.wi, likes = h.likes or 0 })
+	end
+end
+
+Players.PlayerRemoving:Connect(function(plr)
+	M.leave(plr)
+end)
+
+return M

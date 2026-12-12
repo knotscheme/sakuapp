@@ -4,6 +4,7 @@ local C = require(ReplicatedStorage:WaitForChild("Shared").Config.Home)
 
 local M = {}
 M.Show = require(script.Parent.RoomShow) -- オフラインでも見学できる写し
+M.Mates = require(script.Parent.RoomMates) -- 同じ部屋にいる人どうしの同期
 M.visitOff = {} :: { [Player]: any } -- オフラインの部屋を見学中（値＝写し）
 
 local function home(d)

@@ -277,6 +277,41 @@ local function refreshObjs()
 	end
 end
 
+-- 人（自分・同じ部屋のほかの人）の絵を作る。ent.av＝アバターのキー、ent.n＝名前（ほかの人だけ頭の上に出す）
+local function buildAv(ent)
+	ent.root = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(0, 0), Parent = S.ents })
+	local shadow = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.7, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(34, 10), Parent = ent.root })
+	UI.corner(shadow, 100)
+	ent.shadow = shadow
+	-- 体はクリップの中（座ったときはこしから下、寝たときはふとんの下をかくす）
+	ent.clip = UI.frame({ BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 2, Parent = ent.root })
+	local img = Instance.new("ImageLabel")
+	img.BackgroundTransparency = 1
+	img.Size = UDim2.fromOffset(96, 96)
+	img.AnchorPoint = Vector2.new(0.5, 0.5)
+	img.ZIndex = 2
+	img.Parent = ent.clip
+	ent.img = img
+	-- 座ったときの足（ひざから下）。もも（こしの下 5 ドット）をぬいて、こしのすぐ下につなげる
+	ent.clip2 = UI.frame({ BackgroundTransparency = 1, ClipsDescendants = true, Visible = false, ZIndex = 2, Parent = ent.root })
+	local img2 = Instance.new("ImageLabel")
+	img2.BackgroundTransparency = 1
+	img2.Size = UDim2.fromOffset(96, 96)
+	img2.AnchorPoint = Vector2.new(0.5, 0.5)
+	img2.ZIndex = 2
+	img2.Parent = ent.clip2
+	ent.img2, ent.img2f = img2, nil
+	ent.pose = nil
+	if ent.av then
+		Sprite.applyAvatar(img, ent.av, ent.flip, "i0")
+		ent.pose, ent.pf = "i0", ent.flip
+	end
+	if ent.n then
+		ent.tag = UI.text({ Text = tostring(ent.n), TextSize = 11, TextColor3 = Color3.fromRGB(255, 236, 170), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(0, -78), Size = UDim2.fromOffset(120, 14), ZIndex = 3, Parent = ent.root })
+		UI.stroke(ent.tag, Color3.new(0, 0, 0), 1.5, 0.2)
+	end
+end
+
 local function drawRoom()
 	if S.room then
 		S.room:Destroy()
@@ -351,32 +386,11 @@ local function drawRoom()
 	drawItems()
 	-- 自分とペット
 	local me = S.me
-	me.root = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(0, 0), Parent = S.ents })
-	local shadow = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.7, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(34, 10), Parent = me.root })
-	UI.corner(shadow, 100)
-	me.shadow = shadow
-	-- 体はクリップの中（座ったときはこしから下、寝たときはふとんの下をかくす）
-	me.clip = UI.frame({ BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 2, Parent = me.root })
-	local img = Instance.new("ImageLabel")
-	img.BackgroundTransparency = 1
-	img.Size = UDim2.fromOffset(96, 96)
-	img.AnchorPoint = Vector2.new(0.5, 0.5)
-	img.ZIndex = 2
-	img.Parent = me.clip
-	me.img = img
-	-- 座ったときの足（ひざから下）。もも（こしの下 5 ドット）をぬいて、こしのすぐ下につなげる
-	me.clip2 = UI.frame({ BackgroundTransparency = 1, ClipsDescendants = true, Visible = false, ZIndex = 2, Parent = me.root })
-	local img2 = Instance.new("ImageLabel")
-	img2.BackgroundTransparency = 1
-	img2.Size = UDim2.fromOffset(96, 96)
-	img2.AnchorPoint = Vector2.new(0.5, 0.5)
-	img2.ZIndex = 2
-	img2.Parent = me.clip2
-	me.img2, me.img2f = img2, nil
-	me.pose = nil
-	if S.ctx.av then
-		Sprite.applyAvatar(img, S.ctx.av, me.flip, "i0")
-		me.pose, me.pf = "i0", me.flip
+	me.av = S.ctx.av
+	buildAv(me)
+	-- 同じ部屋にいるほかの人
+	for _, o in S.others or {} do
+		buildAv(o)
 	end
 	local pet = S.pet
 	if pet then
@@ -474,9 +488,9 @@ local function layout()
 end
 
 local function setPose(me, pose: string)
-	if (me.pose ~= pose or me.pf ~= me.flip) and S.ctx.av then
+	if (me.pose ~= pose or me.pf ~= me.flip) and me.av then
 		me.pose, me.pf = pose, me.flip
-		Sprite.applyAvatar(me.img, S.ctx.av, me.flip, pose)
+		Sprite.applyAvatar(me.img, me.av, me.flip, pose)
 	end
 end
 
@@ -508,6 +522,63 @@ local function standUp()
 	end
 end
 
+-- 同じ部屋にいるほかの人
+local function applySt(o, st)
+	if type(st) ~= "table" then
+		return
+	end
+	o.tx, o.ty = tonumber(st.x) or o.tx, tonumber(st.y) or o.ty
+	o.flip = st.f == true
+	o.mv = st.m == true
+	o.seat = if st.si then { i = st.si, act = st.sa, sx = st.sx } else nil
+end
+local function addOther(inf)
+	if type(inf) ~= "table" or not inf.u or inf.u == game:GetService("Players").LocalPlayer.UserId then
+		return nil
+	end
+	local Z = size()
+	local old = S.others[inf.u]
+	if old and old.root then
+		old.root:Destroy()
+	end
+	local o = { u = inf.u, n = inf.n or "?", av = inf.av, flip = false, x = Z.w / 2, y = Z.d - 12 }
+	o.tx, o.ty = o.x, o.y
+	applySt(o, inf.st)
+	o.x, o.y = o.tx, o.ty
+	S.others[inf.u] = o
+	return o
+end
+-- ほかの人がその座る所を使っているか
+local function seatTaken(i: number, sx: number?): boolean
+	for _, o in S.others or {} do
+		if o.seat and o.seat.i == i and (o.seat.act == "lie" or (o.seat.sx or 0) == (sx or 0)) then
+			return true
+		end
+	end
+	return false
+end
+-- 自分の場所を同じ部屋の人へ（変わったときだけ。0.1秒に1回まで）
+local function sendPos(dt: number)
+	if not S.sync then
+		return
+	end
+	S.syncT = (S.syncT or 0) + dt
+	if S.syncT < 0.1 then
+		return
+	end
+	S.syncT = 0
+	local me = S.me
+	local st = { x = math.floor(me.x + 0.5), y = math.floor(me.y + 0.5), f = me.flip == true, m = me.moving == true }
+	if me.seat then
+		st.si, st.sa, st.sx = me.seat.i, me.seat.act, me.seat.sx
+	end
+	local key = st.x .. "," .. st.y .. "," .. tostring(st.f) .. tostring(st.m) .. tostring(st.si) .. tostring(st.sx)
+	if key ~= S.syncK then
+		S.syncK = key
+		S.sync:FireServer(st)
+	end
+end
+
 -- 家具を使う（前まで歩いてから）
 local function useItem(i: number)
 	local v = S.lay.it[i]
@@ -524,6 +595,10 @@ local function useItem(i: number)
 			if d < bd then
 				sx, bd = x, d
 			end
+		end
+		if seatTaken(i, sx) then
+			S.ctx.toast("ほかの人が使っています")
+			return
 		end
 		me.seat = { i = i, act = c.act, sx = sx }
 		me.tx, me.ty = nil, nil
@@ -561,6 +636,66 @@ local placePop: () -> () = function() end -- 下で中身を入れる
 local moveSel: (Vector2) -> () = function(_) end
 
 -- 近くの使える家具（前に立っているもの）。出口のマットの上なら "door"
+-- 人を描く（毎フレーム）。ent.x・ent.y＝足もと、ent.seat＝{ i, act, sx }、ent.moving、ent.flip
+local function placeAv(ent, dt: number)
+	-- root＝足もと。座る・寝るときは家具の下のまん中
+	local z = 100 + math.floor(ent.y)
+	local px, py = ent.x, ent.y
+	local cx, cy, rot = 0, CY_STAND, 0
+	local clip = { -70, -130, 70, 20 }
+	local legs = nil
+	if ent.seat then
+		local v = S.lay.it[ent.seat.i]
+		local c = v and C.ITEMS[v[1]]
+		if not c then
+			ent.seat = nil
+		else
+			z = 100 + math.floor(v[3] + c.fd) + 1
+			px, py = v[2] + c.fw / 2, v[3] + c.fd
+			local L = LIE[v[1]]
+			if ent.seat.act == "lie" and L then
+				local cc = if v[4] then L.cf else L.c
+				cx, cy = cc.X, cc.Y
+				rot = if v[4] then 90 else -90
+				local k = L.clip
+				clip = if v[4] then { -k[3], k[2], -k[1], k[4] } else k
+			else
+				local st = SEATS[v[1]] or { hip = 16 }
+				px += ent.seat.sx or 0
+				cx, cy = 0, -st.hip - 27 -- こし（絵の 75 ドット目）が座面に
+				clip = { -70, -130, 70, -st.hip }
+				legs = -st.hip
+			end
+		end
+	end
+	local fp = floorPt(px, py)
+	ent.root.Position = UDim2.fromOffset(fp.X, fp.Y)
+	ent.root.ZIndex = z
+	ent.clip.Position = UDim2.fromOffset(clip[1], clip[2])
+	ent.clip.Size = UDim2.fromOffset(clip[3] - clip[1], clip[4] - clip[2])
+	ent.img.Position = UDim2.fromOffset(cx - clip[1], cy - clip[2])
+	ent.img.Rotation = rot
+	ent.clip2.Visible = legs ~= nil
+	if legs then
+		if ent.img2f ~= ent.flip and ent.av then
+			ent.img2f = ent.flip
+			Sprite.applyAvatar(ent.img2, ent.av, ent.flip, "i0")
+		end
+		-- 絵の 80 ドット目から下（すね・くつ）を、こしの線のすぐ下に
+		ent.clip2.Position = UDim2.fromOffset(-70, legs)
+		ent.clip2.Size = UDim2.fromOffset(140, 17)
+		ent.img2.Position = UDim2.fromOffset(70, 48 - 80)
+	end
+	ent.shadow.Visible = ent.seat == nil
+	if ent.moving then
+		ent.t = (ent.t or 0) + dt
+		setPose(ent, Sprite.WALK[1 + math.floor(ent.t / 0.05) % 8])
+	else
+		ent.t = 0
+		setPose(ent, "i0")
+	end
+end
+
 local function nearUse(): any
 	local me = S.me
 	local Z = size()
@@ -755,61 +890,24 @@ local function step(dt: number)
 	else
 		me.moving = false
 	end
-	-- 自分を描く（root＝足もと。座る・寝るときは家具の下のまん中）
-	local z = 100 + math.floor(me.y)
-	local px, py = me.x, me.y
-	local cx, cy, rot = 0, CY_STAND, 0
-	local clip = { -70, -130, 70, 20 }
-	local legs = nil
-	if me.seat then
-		local v = S.lay.it[me.seat.i]
-		local c = v and C.ITEMS[v[1]]
-		if not c then
-			me.seat = nil
-		else
-			z = 100 + math.floor(v[3] + c.fd) + 1
-			px, py = v[2] + c.fw / 2, v[3] + c.fd
-			local L = LIE[v[1]]
-			if me.seat.act == "lie" and L then
-				local cc = if v[4] then L.cf else L.c
-				cx, cy = cc.X, cc.Y
-				rot = if v[4] then 90 else -90
-				local k = L.clip
-				clip = if v[4] then { -k[3], k[2], -k[1], k[4] } else k
+	placeAv(me, dt)
+	-- 同じ部屋のほかの人：受け取った場所へなめらかに
+	for _, o in S.others or {} do
+		if o.root then
+			local d = Vector2.new(o.tx - o.x, o.ty - o.y)
+			local st = SPEED * 1.3 * dt
+			if d.Magnitude > 120 then
+				o.x, o.y = o.tx, o.ty
+			elseif d.Magnitude > st then
+				o.x += d.Unit.X * st
+				o.y += d.Unit.Y * st
+				o.moving = true
 			else
-				local st = SEATS[v[1]] or { hip = 16 }
-				px += me.seat.sx or 0
-				cx, cy = 0, -st.hip - 27 -- こし（絵の 75 ドット目）が座面に
-				clip = { -70, -130, 70, -st.hip }
-				legs = -st.hip
+				o.x, o.y = o.tx, o.ty
+				o.moving = o.mv == true
 			end
+			placeAv(o, dt)
 		end
-	end
-	local fp = floorPt(px, py)
-	me.root.Position = UDim2.fromOffset(fp.X, fp.Y)
-	me.root.ZIndex = z
-	me.clip.Position = UDim2.fromOffset(clip[1], clip[2])
-	me.clip.Size = UDim2.fromOffset(clip[3] - clip[1], clip[4] - clip[2])
-	me.img.Position = UDim2.fromOffset(cx - clip[1], cy - clip[2])
-	me.img.Rotation = rot
-	me.clip2.Visible = legs ~= nil
-	if legs then
-		if me.img2f ~= me.flip and S.ctx.av then
-			me.img2f = me.flip
-			Sprite.applyAvatar(me.img2, S.ctx.av, me.flip, "i0")
-		end
-		-- 絵の 80 ドット目から下（すね・くつ）を、こしの線のすぐ下に
-		me.clip2.Position = UDim2.fromOffset(-70, legs)
-		me.clip2.Size = UDim2.fromOffset(140, 17)
-		me.img2.Position = UDim2.fromOffset(70, 48 - 80)
-	end
-	me.shadow.Visible = me.seat == nil
-	if me.moving then
-		me.t = (me.t or 0) + dt
-		setPose(me, Sprite.WALK[1 + math.floor(me.t / 0.05) % 8])
-	else
-		me.t = 0
-		setPose(me, "i0")
 	end
 	-- ペット：ついてくる／ペットベッドで寝る
 	local pet = S.pet
@@ -855,6 +953,7 @@ local function step(dt: number)
 		pet.img.Size = UDim2.fromOffset(pet.w, pet.h * k)
 	end
 	updateAct()
+	sendPos(dt)
 end
 
 --------------------------------------------------------------------------------
@@ -1699,6 +1798,7 @@ function M.style(tab: string?)
 end
 
 --------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
 -- 開く・閉じる
 -- visitUid＝友だちの部屋を見学（見るだけ・いいねできる）。なし＝自分の部屋
 function M.open(ctx, visitUid: number?)
@@ -1745,12 +1845,54 @@ function M.open(ctx, visitUid: number?)
 		S.pet = { k = ctx.pet, shiny = ctx.ps, x = Z.w / 2 - 30, y = Z.d - 10, flip = false, w = w, h = h }
 	end
 	S.edit = false
+	S.others = {}
+	for _, inf in res.mates or {} do
+		addOther(inf)
+	end
 	drawRoom()
 	M.drawBar()
 	ctx.townHud.Visible = false
 	Audio.bgm(home().bgm or "town")
 	-- タップ（背景のボタンが部屋の下にもあるので、ここで部屋の座標に直す）
 	S.conns = {}
+	-- 同じ部屋の人の出入り・場所・模様替え
+	local sync = RS:WaitForChild("Remotes"):FindFirstChild("RoomSync")
+	if sync then
+		S.sync = sync
+		table.insert(S.conns, sync.OnClientEvent:Connect(function(kind, a, b)
+			if not S or not S.others then
+				return
+			end
+			if kind == "join" then
+				local o = addOther(a)
+				if o and S.ents then
+					buildAv(o)
+				end
+				S.syncK = nil -- 入ってきた人に自分の場所を送りなおす
+			elseif kind == "pos" then
+				local o = S.others[a]
+				if o then
+					applySt(o, b)
+				end
+			elseif kind == "leave" then
+				local o = S.others[a]
+				if o and o.root then
+					o.root:Destroy()
+				end
+				S.others[a] = nil
+			elseif kind == "lay" and S.visit and type(a) == "table" then
+				-- 部屋の主が模様替えした
+				a.it, a.wi = a.it or {}, a.wi or {}
+				S.visit.h = a
+				S.visit.likes = tonumber(a.likes) or S.visit.likes
+				S.me.seat = nil
+				S.lay = copyLay()
+				S.base = copyLay()
+				drawRoom()
+				M.drawBar()
+			end
+		end))
+	end
 	local function isPress(input: InputObject): boolean
 		return input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch
 	end

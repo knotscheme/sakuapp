@@ -59,6 +59,7 @@ local R = {
 	Cont = fn("Cont"), -- ストーリー：コンティニュー（ダイヤ）
 	Auto = ev("Auto"), -- オートの設定（いつでも変えられる）
 	Pick = fn("Pick"), -- ストーリー：画面クリアのバフのカードをえらぶ
+	RoomSync = ev("RoomSync"), -- マイルーム：同じ部屋の人どうしの場所（←自分の場所／→ほかの人の出入り・場所・模様替え）
 	Talk = ev("Talk"), -- スタンプ（←番号／→同じルーム・同じバトルの人へ：送った人の UserId と番号）
 }
 folder.Parent = ReplicatedStorage
@@ -98,12 +99,21 @@ local function pushRooms()
 	end
 end
 Rooms.onChange = pushRooms
+Home.Mates.remote = R.RoomSync
+Home.Mates.info = function(p: Player)
+	local a = avOf(p)
+	return { u = p.UserId, n = p.DisplayName, av = a and a.av }
+end
+R.RoomSync.OnServerEvent:Connect(function(p, t)
+	Home.Mates.pos(p, t)
+end)
 
 local function toTown(plr: Player)
 	mode[plr] = "town"
 	inHome[plr] = nil -- バトルから戻ったときは街に出る（部屋の中のまま見えなくならないように）
 	visitAt[plr] = nil
 	Home.visitOff[plr] = nil
+	Home.Mates.leave(plr)
 	sitAt[plr] = nil
 	townPos[plr] = Vector2.new(640, 230)
 	townTgt[plr] = townPos[plr]
@@ -217,6 +227,10 @@ Rooms.onStart = function(r)
 				dq.m = (dq.m or 0) + 1 -- デイリークエスト「だれかと一緒にプレイ」
 			end
 			mode[p] = "battle"
+			inHome[p] = nil
+			visitAt[p] = nil
+			Home.visitOff[p] = nil
+			Home.Mates.leave(p)
 		end
 	end
 	-- 放置で入り直した直後のひとりバトル：同じダンジョン・難易度なら、そのWAVEから
@@ -427,6 +441,7 @@ Players.PlayerRemoving:Connect(function(plr)
 	inHome[plr] = nil
 	visitAt[plr] = nil
 	Home.visitOff[plr] = nil
+	Home.Mates.leave(plr)
 	do
 		local dh = PD.profiles[plr] and PD.profiles[plr].home
 		if dh then
@@ -1144,7 +1159,7 @@ R.Act.OnServerInvoke = function(plr, action, a, b)
 				local td = PD.profiles[q]
 				if q ~= plr and td then
 					local h = Home.home(td)
-					table.insert(list, { u = q.UserId, n = q.DisplayName, likes = h.likes or 0, cnt = #h.it + #h.wi })
+					table.insert(list, { u = q.UserId, n = q.DisplayName, likes = h.likes or 0, cnt = #h.it + #h.wi, ppl = Home.Mates.count(q.UserId) })
 				end
 			end
 			table.sort(list, function(x, y)
@@ -1166,7 +1181,7 @@ R.Act.OnServerInvoke = function(plr, action, a, b)
 				task.spawn(function()
 					local v = Home.Show.get(f.u)
 					if v then
-						table.insert(fl, { u = f.u, n = f.n, likes = tonumber(v.likes) or 0, cnt = #(v.h.it or {}) + #(v.h.wi or {}), off = true })
+						table.insert(fl, { u = f.u, n = f.n, likes = tonumber(v.likes) or 0, cnt = #(v.h.it or {}) + #(v.h.wi or {}), off = true, ppl = Home.Mates.count(f.u) })
 					end
 					left -= 1
 				end)
@@ -1195,10 +1210,14 @@ R.Act.OnServerInvoke = function(plr, action, a, b)
 			local liked = type(lg) == "table" and lg.day == day and lg[tostring(uid)] == true
 			if td then
 				local h = Home.home(td)
+				if Home.Mates.count(q.UserId) >= Home.Mates.MAX then
+					return { err = "その部屋はいっぱいです" }
+				end
 				inHome[plr] = true
 				visitAt[plr] = q.UserId
 				Home.visitOff[plr] = nil
-				return { ok = true, n = q.DisplayName, liked = liked, h = { lv = h.lv, wall = h.wall, floor = h.floor, bgm = h.bgm, it = h.it, wi = h.wi, likes = h.likes or 0 } }
+				local mates = Home.Mates.enter(plr, q.UserId)
+				return { ok = true, mates = mates, n = q.DisplayName, liked = liked, h = { lv = h.lv, wall = h.wall, floor = h.floor, bgm = h.bgm, it = h.it, wi = h.wi, likes = h.likes or 0 } }
 			end
 			-- このサーバーにいない：フレンドなら見せる用の写しで見学
 			local isF = false
@@ -1211,11 +1230,15 @@ R.Act.OnServerInvoke = function(plr, action, a, b)
 			if not v then
 				return { err = "その人の部屋は見学できません" }
 			end
+			if Home.Mates.count(uid) >= Home.Mates.MAX then
+				return { err = "その部屋はいっぱいです" }
+			end
 			inHome[plr] = true
 			visitAt[plr] = uid
 			Home.visitOff[plr] = v
+			local mates = Home.Mates.enter(plr, uid)
 			local h = v.h
-			return { ok = true, n = v.n, liked = liked, h = { lv = h.lv, wall = h.wall, floor = h.floor, bgm = h.bgm, it = h.it or {}, wi = h.wi or {}, likes = tonumber(v.likes) or 0 } }
+			return { ok = true, mates = mates, n = v.n, liked = liked, h = { lv = h.lv, wall = h.wall, floor = h.floor, bgm = h.bgm, it = h.it or {}, wi = h.wi or {}, likes = tonumber(v.likes) or 0 } }
 		elseif a == "like" then
 			-- 見学中の部屋に「いいね」（同じ人には1日1回。ごほうびはない）
 			local u = visitAt[plr]
@@ -1260,12 +1283,14 @@ R.Act.OnServerInvoke = function(plr, action, a, b)
 			inHome[plr] = true
 			visitAt[plr] = nil
 			Home.visitOff[plr] = nil
+			Home.Mates.leave(plr)
 			Home.home(d)
 			push(plr)
-			return { ok = true }
+			return { ok = true, mates = Home.Mates.enter(plr, plr.UserId) }
 		elseif a == "out" then
 			visitAt[plr] = nil
 			Home.visitOff[plr] = nil
+			Home.Mates.leave(plr)
 			if inHome[plr] then
 				inHome[plr] = nil
 				put(Vector2.new(Lounge.ELEV_FRONT[1], Lounge.ELEV_FRONT[2])) -- 部屋から出たら、ラウンジのエレベーターの前
@@ -1280,6 +1305,7 @@ R.Act.OnServerInvoke = function(plr, action, a, b)
 		if res.ok then
 			push(plr)
 			if a == "save" or a == "style" or a == "bgm" or a == "expand" then
+				Home.Mates.lay(plr, Home.home(d))
 				Home.Show.touch(plr, function()
 					local x = PD.profiles[plr]
 					return x and x.home
