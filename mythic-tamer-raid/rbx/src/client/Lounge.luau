@@ -242,15 +242,82 @@ local function cafeOrder()
 			table.insert(steam, sm)
 		end
 	end
-	task.delay(12, function()
+	-- 食べる・飲む：3口で なくなる（頭の上に「もぐもぐ」、さいごに「おいしい！」とキラキラ）
+	local gone = false
+	local hit
+	local function remove()
+		if gone then
+			return
+		end
+		gone = true
+		local hs = S.ctx and S.ctx.hits
+		if hs then
+			local i = table.find(hs, hit)
+			if i then
+				table.remove(hs, i)
+			end
+		end
+		for _, sm in steam do
+			sm:Destroy()
+		end
+	end
+	local bites = 0
+	local w0, h0 = l.Size.X.Offset, l.Size.Y.Offset
+	hit = { p = Vector2.new(x, 586), lbl = if cake then "食べる" else "飲む", who = if cake then "ショートケーキ" else "カフェラテ", ic = "Icon/talk", my = -150, far = 60, fn = function()
+		if gone or S.eating then
+			return
+		end
+		S.eating = true
+		local me = S.me
+		local hx, hy = if me then me.x else x, if me then me.y - 96 else 480
+		local word = if cake then "もぐもぐ" else "ごくごく"
+		local t = UI.text({ Text = word, TextSize = 12, TextColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(80, 16), Position = UDim2.fromOffset(hx, hy), ZIndex = 4600, Parent = a })
+		UI.stroke(t, Color3.fromRGB(60, 30, 20), 2, 0)
+		TweenService:Create(t, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 1, true), { Position = UDim2.fromOffset(hx, hy - 6) }):Play()
+		Audio.sfx("pin")
+		bites += 1
+		local k = 1 - bites / 3
+		TweenService:Create(l, TweenInfo.new(0.3), { Size = UDim2.fromOffset(math.max(1, w0 * (0.4 + 0.6 * k)), math.max(1, h0 * (0.4 + 0.6 * k))) }):Play()
+		task.delay(0.6, function()
+			t:Destroy()
+			S.eating = false
+			if bites >= 3 then
+				-- 食べ終わり
+				remove()
+				TweenService:Create(l, TweenInfo.new(0.3), { ImageTransparency = 1 }):Play()
+				task.delay(0.35, function()
+					l:Destroy()
+				end)
+				local ok = UI.text({ Text = "おいしい！", TextSize = 13, TextColor3 = Color3.fromRGB(255, 200, 220), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(90, 18), Position = UDim2.fromOffset(hx, hy), ZIndex = 4600, Parent = a })
+				UI.stroke(ok, Color3.fromRGB(90, 30, 50), 2, 0)
+				for i = 1, 5 do
+					local hrt = UI.text({ Text = "+", TextSize = 12 + i % 3 * 3, TextColor3 = Color3.fromRGB(255, 120, 160), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(16, 16), Position = UDim2.fromOffset(hx + (i - 3) * 12, hy + 4), ZIndex = 4600, Parent = a })
+					TweenService:Create(hrt, TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(hx + (i - 3) * 18, hy - 40 - i * 4), TextTransparency = 1 }):Play()
+					task.delay(1.15, function()
+						hrt:Destroy()
+					end)
+				end
+				TweenService:Create(ok, TweenInfo.new(1.2), { Position = UDim2.fromOffset(hx, hy - 24), TextTransparency = 1 }):Play()
+				task.delay(1.25, function()
+					ok:Destroy()
+				end)
+			end
+		end)
+	end }
+	if S.ctx and S.ctx.hits then
+		table.insert(S.ctx.hits, hit)
+	end
+	-- しばらく手をつけないと下げる
+	task.delay(40, function()
+		if gone then
+			return
+		end
+		remove()
 		if l.Parent then
 			TweenService:Create(l, TweenInfo.new(0.5), { ImageTransparency = 1 }):Play()
 		end
 		task.wait(0.55)
 		l:Destroy()
-		for _, sm in steam do
-			sm:Destroy()
-		end
 	end)
 end
 
@@ -460,6 +527,7 @@ end
 M.BARISTA = L.BARISTA
 
 function M.update(_dt: number, st, me)
+	S.me = me
 	if S.keys and (not me or (Vector2.new(me.x, me.y) - Vector2.new(L.PIANO[1], L.PIANO[2])).Magnitude > 170) then
 		closePiano()
 	end
