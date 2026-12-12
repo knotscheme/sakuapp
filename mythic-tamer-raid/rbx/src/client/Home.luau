@@ -288,7 +288,15 @@ local function placeObj(o)
 					vf.BackgroundTransparency = 1
 					vf.Size = UDim2.fromScale(1, 1)
 					vf.Parent = o.scr
-					vf:Play()
+					-- 読みこみが終わってから再生（すぐ Play すると映らないことがある）
+					task.spawn(function()
+						if not vf.IsLoaded then
+							vf.Loaded:Wait()
+						end
+						if vf.Parent then
+							vf:Play()
+						end
+					end)
 					o.med = vf
 				elseif cd and cd.img then
 					local im = Instance.new("ImageLabel")
