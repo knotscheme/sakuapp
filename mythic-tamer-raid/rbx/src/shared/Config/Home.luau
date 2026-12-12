@@ -21,7 +21,7 @@ M.SIZES = {
 
 -- 家具。fw×fd＝床の上で場所をとる大きさ（当たり判定）。wall＝壁にかけるもの。rug＝上を歩ける（ほかの家具とも重ねられる）
 -- act：sit＝座る（sy＝座ったときに体を上げる高さ）／lie＝寝ころぶ／toggle＝つける・消す（Home/<id>_off が消えた絵）／closet＝着せかえ／pet＝ペットが寝る／clock＝時計／chest＝家具をしまう箱
-M.ORDER = { "chair", "stable", "plant", "rug", "lamp", "table", "desk", "sofa", "bed", "shelf", "wardrobe", "chest", "petbed", "tv", "fire", "partition", "poster", "clock", "window", "painting", "upiano", "tank", "mirror", "sunflower", "fridge", "pcdesk", "record", "fan", "wshelf", "rmirror", "wreath", "garland", "cuckoo", "photo", "window2", "cork", "armchair", "stool", "bench", "zabuton", "hsofa", "bchair", "eggchair", "rtable", "kotatsu", "mtable", "marble", "sbed", "pbed", "drawers", "pwardrobe", "vanity", "cloudrug", "monstera", "starlamp", "arclamp", "csofa", "oakchair", "ctable", "sideboard", "ishelf", "mbed", "blamp", "olive", "bsofa", "canechair", "wtable", "rdtable", "wwardrobe", "wbed", "tvboard", "ltable", "wart", "bmirror", "wclock", "oshelf", "awindow", "frames3", "ivy", "sconce" }
+M.ORDER = { "chair", "stable", "plant", "rug", "lamp", "table", "desk", "sofa", "bed", "shelf", "wardrobe", "chest", "petbed", "tv", "fire", "partition", "poster", "clock", "window", "painting", "upiano", "tank", "mirror", "sunflower", "fridge", "pcdesk", "record", "fan", "wshelf", "rmirror", "wreath", "garland", "cuckoo", "photo", "window2", "cork", "armchair", "stool", "bench", "zabuton", "hsofa", "bchair", "eggchair", "rtable", "kotatsu", "mtable", "marble", "sbed", "pbed", "drawers", "pwardrobe", "vanity", "cloudrug", "monstera", "starlamp", "arclamp", "csofa", "oakchair", "ctable", "sideboard", "ishelf", "mbed", "blamp", "olive", "bsofa", "canechair", "wtable", "rdtable", "wwardrobe", "wbed", "tvboard", "ltable", "wart", "bmirror", "wclock", "oshelf", "awindow", "frames3", "ivy", "sconce", "lxsofa", "lxchair", "lxtable", "lxbed", "lxcabinet", "lxbook", "lxvanity", "lxlamp" }
 -- 家具のカテゴリ（家具屋・模様替えのタブ）。{ キー, 名前, 短い名前 }
 M.CATS = {
 	{ "seat", "いす・ソファ", "いす" },
@@ -115,6 +115,15 @@ M.ITEMS = {
 	frames3 = { n = "3まいのアート", cat = "wall", price = 4000, wall = true },
 	ivy = { n = "アイビーのハンギング", cat = "wall", price = 4000, wall = true },
 	sconce = { n = "かべのランプ", cat = "wall", price = 4000, wall = true },
+	-- プレミアム（ダイヤで買う）：月夜のラグジュアリー（assets/raw/home/furn9.jpg）
+	lxsofa = { n = "月夜のチェスターソファ", cat = "seat", price = 0, gem = 250, fw = 82, fd = 24, act = "sit" },
+	lxchair = { n = "月夜のウィングチェア", cat = "seat", price = 0, gem = 150, fw = 48, fd = 20, act = "sit" },
+	lxtable = { n = "大理石のまるテーブル", cat = "table", price = 0, gem = 120, fw = 54, fd = 22 },
+	lxbed = { n = "月夜の天がいベッド", cat = "bed", price = 0, gem = 300, fw = 76, fd = 46, act = "lie" },
+	lxcabinet = { n = "金のかざり棚", cat = "bed", price = 0, gem = 200, fw = 46, fd = 16 },
+	lxbook = { n = "金の本だな", cat = "bed", price = 0, gem = 200, fw = 52, fd = 16 },
+	lxvanity = { n = "月夜のドレッサー", cat = "bed", price = 0, gem = 200, fw = 58, fd = 18, act = "closet" },
+	lxlamp = { n = "三日月のランプ", cat = "elec", price = 0, gem = 80, fw = 26, fd = 14 },
 	-- ぬいぐるみ：ラウンジのクレーンゲームの景品（お店では買えない）
 	plush_slime = { n = "スライムのぬいぐるみ", cat = "plush", price = 0, crane = true, fw = 32, fd = 16 },
 	plush_rabbit = { n = "ラビットのぬいぐるみ", cat = "plush", price = 0, crane = true, fw = 32, fd = 16 },

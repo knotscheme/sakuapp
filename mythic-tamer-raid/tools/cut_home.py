@@ -64,8 +64,9 @@ F6 = [('pbed', 62), ('hsofa', 60), ('bchair', 26), ('mtable', 34), ('vanity', 52
 F8 = [('csofa', 80), ('ctable', 22), ('sideboard', 64), ('blamp', 40), ('oakchair', 34), ('ishelf', 32), ('mbed', 96), ('olive', 34)]  # シンプル・シック
 W3 = [('wart', 34), ('bmirror', 36), ('wclock', 30), ('oshelf', 52), ('awindow', 40), ('frames3', 56), ('ivy', 40), ('sconce', 32)]  # シック・壁
 F9 = [('bsofa', 66), ('wtable', 60), ('rdtable', 46), ('canechair', 26), ('wwardrobe', 46), ('tvboard', 62), ('wbed', 92), ('ltable', 26)]  # シック2
+F10 = [('lxsofa', 82), ('lxtable', 54), ('lxcabinet', 46), ('lxbed', 76), ('lxlamp', 26), ('lxchair', 48), ('lxvanity', 58), ('lxbook', 52)]  # プレミアム（ダイヤ）：月夜のラグジュアリー
 F7 = [(None, 0), ('eggchair', 42), ('marble', 30), ('monstera', 42), ('arclamp', 42), (None, 0), (None, 0), (None, 0)]  # None＝ななめの絵なので使わない
-for path, names in (('furn1', F1), ('furn2', F2), ('wall_off', F3), ('furn4', F4), ('wall2', W2), ('furn3', F5), ('furn5', F6), ('furn6', F7), ('furn7', F8), ('wall3', W3), ('furn8', F9)):
+for path, names in (('furn1', F1), ('furn2', F2), ('wall_off', F3), ('furn4', F4), ('wall2', W2), ('furn3', F5), ('furn5', F6), ('furn6', F7), ('furn7', F8), ('wall3', W3), ('furn8', F9), ('furn9', F10)):
     got = items(f'assets/raw/home/{path}.jpg', len(names))
     for (name, w), im in zip(names, got):
         if name is None:
