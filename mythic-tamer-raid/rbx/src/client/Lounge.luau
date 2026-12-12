@@ -840,5 +840,6 @@ function M.inLounge(x: number): boolean
 end
 M.BOUNDS = L.BOUNDS
 M.RECEP = L.RECEP
+M.FLOOR = L.FLOOR
 
 return M

@@ -1715,6 +1715,7 @@ end
 -- （do ～ end でかこむ：いちばん外のローカル変数が多すぎるとスクリプトが動かなくなるため）
 do
 local dashOn, dashSt, dashTired = false, 1, false
+local DASH_MUL = 1.8 -- サーバーの DASH.mul と同じ（手元で先に動かすときの速さ）
 -- スタンプ・オート・ダッシュは同じ形の四角いボタンの絵（Icon/btn_*、オンのときは金色の btn_*_on）。58px・下に小さく名前
 local dashBox = UI.frame({ Name = "Dash", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Size = UDim2.fromOffset(58, 74), Position = UDim2.new(1, -12, 1, -92), Visible = false, Parent = root })
 local dashBtn = Instance.new("ImageButton")
@@ -6021,6 +6022,10 @@ do
 	end)
 end
 
+-- 街のスティック移動は手元で先に動かす（サーバーの返事を待つと通信が遅いとき反応が悪い）
+-- on：先読み中、x,y：手元の場所、sx,sy：サーバーの最新の場所、rel：指を離した時刻（サーバーが追いつくまで待つ）
+local pred = { on = false, x = 0, y = 0, sx = 0, sy = 0, rel = 0 }
+
 local function syncActor(key: string, kind: string, x: number, y: number, opts)
 	local a = actors[key]
 	if a and kind == "player" and (a.opts.c ~= opts.c or a.opts.bw ~= opts.bw or a.opts.name ~= opts.name or a.opts.ti ~= opts.ti or a.opts.au ~= opts.au or a.opts.vip ~= opts.vip or a.opts.adm ~= opts.adm) then
@@ -6048,7 +6053,12 @@ local function syncActor(key: string, kind: string, x: number, y: number, opts)
 		end
 		a = r
 	end
-	a.tx, a.ty = x, y
+	if key == "p" .. myId and pred.on then
+		-- 自分の場所は手元で先に動かしている（スティック）：サーバーの場所は覚えておくだけ
+		pred.sx, pred.sy = x, y
+	else
+		a.tx, a.ty = x, y
+	end
 	a.seen = true
 	if opts.hp and a.fill then
 		local r = math.clamp(opts.hp / math.max(1, opts.mh), 0, 1)
@@ -6544,7 +6554,12 @@ UserInputService.InputEnded:Connect(function(input)
 		joy.Visible = false
 		-- 離したらその場で止まる（画面の位置はサーバーより少し遅れているので、それを送ると後ろへ戻って振り向いてしまう。サーバーの今の位置で止める）
 		local me = actors["p" .. myId]
-		if me and joyV.Magnitude > 0.2 then
+		if pred.on then
+			-- 手元で動かした場所で止まる：サーバーにはそこまで歩いてもらう
+			R.Move:FireServer(pred.x, pred.y)
+			lastSend = os.clock()
+			pred.rel = os.clock()
+		elseif me and joyV.Magnitude > 0.2 then
 			R.Move:FireServer(me.x, me.y, true)
 		end
 		joyV = Vector2.zero
@@ -6829,7 +6844,52 @@ RunService.RenderStepped:Connect(function(dt)
 	map.Position = UDim2.fromOffset(math.floor(vs.X / 2 - cx * s + sx), math.floor(vs.Y / 2 - cy * s + sy))
 	Fx.update(dt)
 	-- スティック：倒した向きの少し先へ歩き続ける
-	if joyIn and joyV.Magnitude > 0.2 and os.clock() - lastSend > 0.1 then
+	if scene == "town" and me and joyIn and joyV.Magnitude > 0.2 then
+		if not pred.on then
+			pred.on, pred.x, pred.y, pred.sx, pred.sy = true, me.tx, me.ty, me.tx, me.ty
+		end
+		pred.rel = 0
+		local spd = 125 * (if dashOn and not dashTired then DASH_MUL + 0.007 * (((profile and profile.up and profile.up.dspd) or 1) - 1) else 1)
+		local st = math.min(dt, 0.1) * spd
+		local d = joyV.Unit
+		local nx, ny = pred.x + d.X * st, pred.y + d.Y * st
+		local lb = if RV.Lounge and RV.Lounge.inLounge(pred.x) then RV.Lounge.FLOOR else nil
+		local function ok(x, y)
+			if lb then
+				return x >= lb[1] and x <= lb[3] and y >= lb[2] and y <= lb[4]
+			end
+			return x >= -600 and x <= 1872 and y >= 200 and y <= 1040 and TownMap.walkable(x, y)
+		end
+		if ok(nx, ny) then
+			pred.x, pred.y = nx, ny
+		elseif math.abs(d.X) > 0.2 and ok(nx, pred.y) then
+			pred.x = nx
+		elseif math.abs(d.Y) > 0.2 and ok(pred.x, ny) then
+			pred.y = ny
+		end
+		-- サーバーと大きくずれた（雪玉で止められた・まわりこみ方の違いなど）：サーバーの場所へ寄せる
+		local gap = Vector2.new(pred.sx - pred.x, pred.sy - pred.y)
+		if gap.Magnitude > 260 then
+			pred.x, pred.y = pred.sx, pred.sy
+		end
+		if os.clock() - lastSend > 0.1 then
+			R.Move:FireServer(pred.x + d.X * 60, pred.y + d.Y * 60)
+			lastSend = os.clock()
+		end
+	end
+	if pred.on and not joyIn then
+		-- 離したあと：サーバーが手元の場所に追いついたら（または2秒たったら）ふつうに戻す
+		if scene ~= "town" or not me or pred.rel == 0 or (Vector2.new(pred.sx - pred.x, pred.sy - pred.y)).Magnitude > 260 or (Vector2.new(pred.sx - pred.x, pred.sy - pred.y)).Magnitude < 6 or os.clock() - pred.rel > 2 then
+			pred.on = false
+			if me then
+				me.tx, me.ty = pred.sx, pred.sy
+			end
+		end
+	end
+	if pred.on and me then
+		me.tx, me.ty = pred.x, pred.y
+	end
+	if not pred.on and joyIn and joyV.Magnitude > 0.2 and os.clock() - lastSend > 0.1 then
 		local me = actors["p" .. myId]
 		if me then
 			-- サーバーの最新の位置（tx,ty）から先を指す（画面の位置は少し遅れているので、そこからだと後ろを指して止まることがある）
