@@ -105,6 +105,10 @@ Home.Mates.info = function(p: Player)
 	return { u = p.UserId, n = p.DisplayName, av = a and a.av }
 end
 R.RoomSync.OnServerEvent:Connect(function(p, t)
+	if t == "reav" then
+		Home.Mates.reav(p)
+		return
+	end
 	Home.Mates.pos(p, t)
 end)
 

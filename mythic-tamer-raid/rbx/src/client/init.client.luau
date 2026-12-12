@@ -2852,6 +2852,10 @@ RV.homeCtx = function()
 			return scene
 		end,
 		av = me and me.av,
+		-- いまの自分の見た目（部屋の中で着替えたとき用）
+		myAv = function()
+			return profile and profile.av and Panels.avKey(profile.av, profile.weapon)
+		end,
 		pet = me and me.pet,
 		ps = me and me.ps,
 		name = player.DisplayName,

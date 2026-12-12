@@ -855,6 +855,20 @@ local function step(dt: number)
 		M.close(true)
 		return
 	end
+	-- 着替えた（部屋のクローゼットから服屋を開いたときなど）：自分の絵を新しい見た目に。同じ部屋の人にも知らせる
+	S.avT = (S.avT or 0) + dt
+	if S.avT > 0.5 and S.ctx.myAv then
+		S.avT = 0
+		local nav = S.ctx.myAv()
+		local me = S.me
+		if nav and me and me.av and nav ~= me.av then
+			me.av = nav
+			me.pose, me.img2f = nil, nil
+			if S.sync then
+				S.sync:FireServer("reav")
+			end
+		end
+	end
 	layout()
 	if S.edit then
 		if S.drag and S.dragMove and S.dragP then

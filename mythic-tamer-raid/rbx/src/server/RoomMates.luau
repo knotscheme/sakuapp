@@ -104,6 +104,19 @@ function M.pos(plr: Player, t: any)
 	end
 end
 
+-- 着替えた：同じ部屋の人へ入りなおしと同じ "join" を送る（新しい見た目・いまの場所つき）
+function M.reav(plr: Player)
+	local room = roomOf[plr]
+	local me = room and M.info(plr)
+	if not me then
+		return
+	end
+	me.st = stOf[plr]
+	for _, p in others(plr, room) do
+		send(p, "join", me)
+	end
+end
+
 -- 部屋の主が模様替えした：中にいる人へ新しい部屋を送る
 function M.lay(owner: Player, h)
 	for _, p in others(owner, owner.UserId) do
