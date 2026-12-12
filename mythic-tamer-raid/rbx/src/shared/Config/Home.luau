@@ -23,35 +23,35 @@ M.SIZES = {
 -- act：sit＝座る（sy＝座ったときに体を上げる高さ）／lie＝寝ころぶ／toggle＝つける・消す（Home/<id>_off が消えた絵）／closet＝着せかえ／pet＝ペットが寝る／clock＝時計／chest＝家具をしまう箱
 M.ORDER = { "chair", "stable", "plant", "rug", "lamp", "table", "desk", "sofa", "bed", "shelf", "wardrobe", "chest", "petbed", "tv", "fire", "partition", "poster", "clock", "window", "painting" }
 M.ITEMS = {
-	chair = { n = "いす", price = 2500, fw = 32, fd = 16, act = "sit", sy = 18 },
-	stable = { n = "サイドテーブル", price = 3000, fw = 32, fd = 16 },
+	chair = { n = "いす", price = 2500, fw = 24, fd = 16, act = "sit", sy = 14 },
+	stable = { n = "サイドテーブル", price = 3000, fw = 24, fd = 16 },
 	plant = { n = "かんようしょくぶつ", price = 2000, fw = 32, fd = 16 },
-	rug = { n = "ラグ", price = 3000, fw = 120, fd = 72, rug = true },
+	rug = { n = "ラグ", price = 3000, fw = 96, fd = 56, rug = true },
 	lamp = { n = "スタンドライト", price = 4000, fw = 16, fd = 16, act = "toggle" },
-	table = { n = "テーブル", price = 7000, fw = 88, fd = 40 },
-	desk = { n = "つくえ", price = 6000, fw = 72, fd = 24 },
-	sofa = { n = "ソファ", price = 9000, fw = 96, fd = 32, act = "sit", sy = 16 },
-	bed = { n = "ベッド", price = 10000, fw = 120, fd = 56, act = "lie" },
-	shelf = { n = "本だな", price = 8000, fw = 56, fd = 16 },
-	wardrobe = { n = "クローゼット", price = 10000, fw = 64, fd = 16, act = "closet" },
-	chest = { n = "たからばこ", price = 4000, fw = 48, fd = 24, act = "chest" },
-	petbed = { n = "ペットベッド", price = 5000, fw = 56, fd = 32, act = "pet" },
-	tv = { n = "テレビ", price = 12000, fw = 64, fd = 24, act = "toggle" },
-	fire = { n = "だんろ", price = 15000, fw = 80, fd = 16, act = "toggle" },
-	partition = { n = "しきり", price = 3000, fw = 72, fd = 8 },
+	table = { n = "テーブル", price = 7000, fw = 64, fd = 32 },
+	desk = { n = "つくえ", price = 6000, fw = 56, fd = 24 },
+	sofa = { n = "ソファ", price = 9000, fw = 80, fd = 24, act = "sit", sy = 12 },
+	bed = { n = "ベッド", price = 10000, fw = 96, fd = 48, act = "lie" },
+	shelf = { n = "本だな", price = 8000, fw = 48, fd = 16 },
+	wardrobe = { n = "クローゼット", price = 10000, fw = 48, fd = 16, act = "closet" },
+	chest = { n = "たからばこ", price = 4000, fw = 40, fd = 16, act = "chest" },
+	petbed = { n = "ペットベッド", price = 5000, fw = 40, fd = 24, act = "pet" },
+	tv = { n = "テレビ", price = 12000, fw = 48, fd = 16, act = "toggle" },
+	fire = { n = "だんろ", price = 15000, fw = 64, fd = 16, act = "toggle" },
+	partition = { n = "しきり", price = 3000, fw = 56, fd = 8 },
 	poster = { n = "ポスター", price = 2000, wall = true, act = nil },
 	clock = { n = "かけ時計", price = 3000, wall = true, act = "clock" },
 	window = { n = "まど", price = 4000, wall = true },
 	painting = { n = "絵画", price = 5000, wall = true },
 	-- ぬいぐるみ：ラウンジのクレーンゲームの景品（お店では買えない）
-	plush_slime = { n = "スライムのぬいぐるみ", price = 0, crane = true, fw = 40, fd = 16 },
-	plush_rabbit = { n = "ラビットのぬいぐるみ", price = 0, crane = true, fw = 40, fd = 16 },
-	plush_mush = { n = "マッシュのぬいぐるみ", price = 0, crane = true, fw = 40, fd = 16 },
-	plush_cat = { n = "キャットのぬいぐるみ", price = 0, crane = true, fw = 40, fd = 16 },
-	plush_owl = { n = "オウルのぬいぐるみ", price = 0, crane = true, fw = 40, fd = 16 },
-	plush_ghost = { n = "ゴーストのぬいぐるみ", price = 0, crane = true, fw = 40, fd = 16 },
-	plush_dragon = { n = "ドラゴンのぬいぐるみ", price = 0, crane = true, fw = 40, fd = 16 },
-	plush_white = { n = "白竜のぬいぐるみ", price = 0, crane = true, fw = 40, fd = 16 },
+	plush_slime = { n = "スライムのぬいぐるみ", price = 0, crane = true, fw = 32, fd = 16 },
+	plush_rabbit = { n = "ラビットのぬいぐるみ", price = 0, crane = true, fw = 32, fd = 16 },
+	plush_mush = { n = "マッシュのぬいぐるみ", price = 0, crane = true, fw = 32, fd = 16 },
+	plush_cat = { n = "キャットのぬいぐるみ", price = 0, crane = true, fw = 32, fd = 16 },
+	plush_owl = { n = "オウルのぬいぐるみ", price = 0, crane = true, fw = 32, fd = 16 },
+	plush_ghost = { n = "ゴーストのぬいぐるみ", price = 0, crane = true, fw = 32, fd = 16 },
+	plush_dragon = { n = "ドラゴンのぬいぐるみ", price = 0, crane = true, fw = 32, fd = 16 },
+	plush_white = { n = "白竜のぬいぐるみ", price = 0, crane = true, fw = 32, fd = 16 },
 }
 -- 持ち物（しまってある家具）の並び：お店の家具＋ぬいぐるみ
 M.CRANE_ORDER = { "plush_slime", "plush_rabbit", "plush_mush", "plush_cat", "plush_owl", "plush_ghost", "plush_dragon", "plush_white" }
@@ -101,7 +101,7 @@ function M.size(w: number, h: number): (number, number)
 end
 
 -- 壁の家具の大きさ（当たり判定用。表示の大きさと同じ。絵の大きさを入れておく）
-M.WSIZE = { poster = { 44, 50 }, clock = { 42, 42 }, window = { 64, 60 }, painting = { 64, 50 } }
+M.WSIZE = { poster = { 36, 40 }, clock = { 32, 32 }, window = { 54, 50 }, painting = { 52, 40 } }
 
 -- 床の家具 it = { k, x, y, f, on }（x,y＝場所の左上）が部屋の中で、ドアの前にかからず、ほかの家具と重ならないか
 function M.fits(it, list, w: number, d: number, skip: number?): boolean

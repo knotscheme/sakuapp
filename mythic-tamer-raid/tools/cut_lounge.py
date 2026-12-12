@@ -181,7 +181,7 @@ for (name, w), im in zip([('claw_o', 56), ('claw_c', 42), ('claw_top', 46), ('cr
 # ぬいぐるみ（クレーンの景品＝マイルームの家具）：rbx/assets/home/plush_<k>.png（2倍で保存）
 PL = ['plush_slime', 'plush_rabbit', 'plush_mush', 'plush_cat', 'plush_owl', 'plush_ghost', 'plush_dragon', 'plush_white']
 for name, im in zip(PL, cans_of('assets/raw/home/plush.png', 8, 3, True)):
-    W = 96
+    W = 72
     im = im.resize((W, max(1, round(im.height * W / im.width))), Image.LANCZOS)
     im.save(f'rbx/assets/home/{name}.png')
     print(name, im.size)

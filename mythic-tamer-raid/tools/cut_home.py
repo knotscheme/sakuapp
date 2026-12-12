@@ -54,9 +54,9 @@ def items(path, n):
 
 
 # 名前と、ゲームでの幅（ワールドの px）。保存はその2倍
-F1 = [('bed', 120), ('sofa', 100), ('chair', 34), ('table', 92), ('desk', 76), ('shelf', 60), ('wardrobe', 66), ('fire', 80)]
-F2 = [('rug', 120), ('plant', 46), ('lamp', 30), ('tv', 64), ('stable', 40), ('partition', 76), ('petbed', 60), ('chest', 50)]
-F3 = [('window', 64), ('poster', 44), ('clock', 42), ('painting', 64), ('lamp_off', 30), ('tv_off', 64), ('fire_off', 80)]
+F1 = [('bed', 96), ('sofa', 80), ('chair', 26), ('table', 66), ('desk', 58), ('shelf', 48), ('wardrobe', 50), ('fire', 64)]
+F2 = [('rug', 100), ('plant', 38), ('lamp', 24), ('tv', 48), ('stable', 30), ('partition', 58), ('petbed', 46), ('chest', 40)]
+F3 = [('window', 54), ('poster', 36), ('clock', 32), ('painting', 52), ('lamp_off', 24), ('tv_off', 48), ('fire_off', 64)]
 for path, names in (('furn1', F1), ('furn2', F2), ('wall_off', F3)):
     got = items(f'assets/raw/home/{path}.jpg', len(names))
     for (name, w), im in zip(names, got):
