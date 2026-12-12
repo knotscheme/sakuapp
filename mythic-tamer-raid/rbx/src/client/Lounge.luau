@@ -11,6 +11,7 @@ local Crane = require(script.Parent.Crane)
 
 local M = {}
 local S: any = { fish = {} }
+local visitList: (any) -> ()
 
 local function spr(name: string): (ImageLabel, number, number)
 	local l = Sprite.new("Lounge/" .. name)
@@ -376,6 +377,34 @@ local function cafeOrder()
 	end)
 end
 
+-- 受付：見学できるお部屋の一覧（このサーバーにいる人。いいねの多い順）
+visitList = function(ctx)
+	local res = ctx.act("home", "visits")
+	if not res or not res.ok then
+		return
+	end
+	local list = res.list or {}
+	local _, body = ctx.open("お友だちの部屋を見学", 440, 360)
+	if #list == 0 then
+		UI.text({ Text = "いまこのサーバーに、ほかの人がいません", TextSize = 14, TextWrapped = true, Size = UDim2.fromScale(1, 1), Parent = body })
+		return
+	end
+	local sf = UI.scroll(body, UDim2.fromScale(1, 1))
+	UI.vlist(sf, 6)
+	for i, v in list do
+		local row = UI.frame({ BackgroundColor3 = Color3.fromRGB(30, 26, 48), BackgroundTransparency = 0.2, Size = UDim2.new(1, -10, 0, 52), LayoutOrder = i, Parent = sf })
+		UI.corner(row, 6)
+		UI.text({ Text = tostring(v.n), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(12, 6), Size = UDim2.new(1, -150, 0, 20), Parent = row })
+		UI.text({ Text = "いいね " .. tostring(v.likes) .. "　家具 " .. tostring(v.cnt) .. "こ", TextSize = 11, TextColor3 = Color3.fromRGB(255, 214, 120), TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(12, 28), Size = UDim2.new(1, -150, 0, 16), Parent = row })
+		UI.btn(row, { text = "見学する", kind = "gold", ts = 14, size = UDim2.fromOffset(110, 36), pos = UDim2.new(1, -8, 0.5, 0), anchor = Vector2.new(1, 0.5) }, function()
+			ctx.close()
+			closePiano()
+			Crane.close()
+			ctx.visitHome(v.u)
+		end)
+	end
+end
+
 -- 街の絵を作るときに呼ぶ。ctx = homeCtx に ground・actors・hits・invoke・openHome を足したもの
 function M.build(ctx)
 	S.ctx = ctx
@@ -555,7 +584,8 @@ function M.build(ctx)
 		end)
 	end })
 	table.insert(hits, { p = Vector2.new(L.DESK[1], L.DESK[2]), lbl = "話す", who = "受付のメアリ", ic = "Icon/talk", my = -150, far = 80, fn = function()
-		bubble(L.RECEP[1], L.RECEP[2] - 80, "いらっしゃいませ！お部屋へは、となりのエレベーターでどうぞ。お友だちのお部屋へのご案内は、もうすぐはじまります。")
+		bubble(L.RECEP[1], L.RECEP[2] - 80, "いらっしゃいませ！お友だちのお部屋を見学できますよ。ご自分のお部屋へは、となりのエレベーターでどうぞ。")
+		visitList(ctx)
 	end })
 	table.insert(hits, { p = Vector2.new(L.ELEV_FRONT[1], L.ELEV_FRONT[2]), lbl = "乗る", who = "エレベーター", ic = "Icon/talk", my = -230, far = 70, fn = function()
 		closePiano()

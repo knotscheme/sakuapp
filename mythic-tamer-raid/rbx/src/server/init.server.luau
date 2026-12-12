@@ -71,6 +71,7 @@ local snowDown: { [Player]: number } = {} -- 雪玉で転んでいる間（こ�
 local lastMove: { [Player]: number } = {}
 local lastAct: { [Player]: number } = {}
 local inHome: { [Player]: boolean } = {} -- マイルームの中にいる人（街の一覧に出さない・街では動かない）
+local visitAt: { [Player]: number } = {} -- 友だちの部屋を見学中（値＝部屋の主の UserId）
 local sitAt: { [Player]: number } = {} -- ラウンジのソファなどに座っている人（値＝体を上げる高さ。動いたら立つ）
 local pianoT: { [Player]: number } = {}
 
@@ -101,6 +102,7 @@ Rooms.onChange = pushRooms
 local function toTown(plr: Player)
 	mode[plr] = "town"
 	inHome[plr] = nil -- バトルから戻ったときは街に出る（部屋の中のまま見えなくならないように）
+	visitAt[plr] = nil
 	sitAt[plr] = nil
 	townPos[plr] = Vector2.new(640, 230)
 	townTgt[plr] = townPos[plr]
@@ -404,6 +406,7 @@ Players.PlayerAdded:Connect(onJoin)
 
 Players.PlayerRemoving:Connect(function(plr)
 	inHome[plr] = nil
+	visitAt[plr] = nil
 	sitAt[plr] = nil
 	pianoT[plr] = nil
 	local b = Battle.of[plr]
@@ -1108,21 +1111,79 @@ R.Act.OnServerInvoke = function(plr, action, a, b)
 			end
 			return res
 		end
-		if a == "in" then
+		if a == "visits" then
+			-- 見学できる部屋：このサーバーにいるほかの人
+			local list = {}
+			for _, q in Players:GetPlayers() do
+				local td = PD.profiles[q]
+				if q ~= plr and td then
+					local h = Home.home(td)
+					table.insert(list, { u = q.UserId, n = q.DisplayName, likes = h.likes or 0, cnt = #h.it + #h.wi })
+				end
+			end
+			table.sort(list, function(x, y)
+				return x.likes > y.likes
+			end)
+			return { ok = true, list = list }
+		elseif a == "visit" then
+			-- 友だちの部屋へ（見るだけ。家具は動かせない）
+			if not near(Lounge.ELEV_FRONT, 200) and not near(Lounge.DESK, 200) then
+				return { err = "受付かエレベーターの前で選んでね" }
+			end
+			local q = Players:GetPlayerByUserId(tonumber(b) or 0)
+			local td = q and q ~= plr and PD.profiles[q]
+			if not td then
+				return { err = "その人はもうこのサーバーにいません" }
+			end
+			local h = Home.home(td)
+			inHome[plr] = true
+			visitAt[plr] = q.UserId
+			local day = os.date("!%Y-%m-%d", os.time() + 9 * 3600)
+			local lg = d.likeG
+			local liked = type(lg) == "table" and lg.day == day and lg[tostring(q.UserId)] == true
+			return { ok = true, n = q.DisplayName, liked = liked, h = { lv = h.lv, wall = h.wall, floor = h.floor, bgm = h.bgm, it = h.it, wi = h.wi, likes = h.likes or 0 } }
+		elseif a == "like" then
+			-- 見学中の部屋に「いいね」（同じ人には1日1回。ごほうびはない）
+			local u = visitAt[plr]
+			local q = u and Players:GetPlayerByUserId(u)
+			local td = q and PD.profiles[q]
+			if not td then
+				return { err = "?" }
+			end
+			local day = os.date("!%Y-%m-%d", os.time() + 9 * 3600)
+			if type(d.likeG) ~= "table" or d.likeG.day ~= day then
+				d.likeG = { day = day }
+			end
+			local key = tostring(u)
+			if d.likeG[key] then
+				return { err = "今日はもういいねしました" }
+			end
+			d.likeG[key] = true
+			local h = Home.home(td)
+			h.likes = (tonumber(h.likes) or 0) + 1
+			push(q)
+			R.Notice:FireClient(q, "roomlike", plr.DisplayName, h.likes)
+			return { ok = true, likes = h.likes }
+		elseif a == "in" then
 			-- ラウンジのエレベーター → 自分の部屋
 			if not near(Lounge.ELEV_FRONT, 160) then
 				return { err = "エレベーターの前で乗ってね" }
 			end
 			inHome[plr] = true
+			visitAt[plr] = nil
 			Home.home(d)
 			push(plr)
 			return { ok = true }
 		elseif a == "out" then
+			visitAt[plr] = nil
 			if inHome[plr] then
 				inHome[plr] = nil
 				put(Vector2.new(Lounge.ELEV_FRONT[1], Lounge.ELEV_FRONT[2])) -- 部屋から出たら、ラウンジのエレベーターの前
 			end
 			return { ok = true }
+		end
+		if visitAt[plr] then
+			return { err = "見学中は使えません" }
 		end
 		local args = if type(b) == "table" then b else {}
 		local res = Home.act(d, a, args[1], args[2])

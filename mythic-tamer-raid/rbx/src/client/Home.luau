@@ -22,6 +22,9 @@ local function prof()
 	return S.ctx.prof()
 end
 local function home()
+	if S and S.visit then
+		return S.visit.h -- 友だちの部屋を見学中
+	end
 	local p = prof()
 	return (p and p.home) or C.default()
 end
@@ -438,6 +441,8 @@ local function useItem(i: number)
 		v[5] = not (v[5] ~= false)
 		refreshObjs()
 		Audio.sfx("click")
+	elseif S.visit and (c.act == "closet" or c.act == "chest") then
+		S.ctx.toast("見学中は使えません")
 	elseif c.act == "closet" then
 		S.ctx.closet()
 	elseif c.act == "pet" then
@@ -842,7 +847,7 @@ local function invalidCount(): number
 end
 
 local function save(): boolean
-	if sameLay(S.lay, copyLay()) then
+	if S.visit or sameLay(S.lay, copyLay()) then
 		return true
 	end
 	local res = S.ctx.act("home", "save", { S.lay })
@@ -856,7 +861,8 @@ function M.drawBar()
 	local bar = clearBar()
 	-- 上：タイトルと出るボタン
 	local tb = UI.frame({ BackgroundColor3 = Color3.fromRGB(11, 8, 20), BackgroundTransparency = 0.35, Size = UDim2.new(1, 0, 0, 44), ZIndex = 10, Parent = bar })
-	UI.text({ Text = if S.edit then "模様替え" else (S.ctx.name or "") .. " のへや", TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(14, 0), Size = UDim2.new(0.5, 0, 1, 0), ZIndex = 11, Parent = tb })
+	local likes = if S.visit then S.visit.likes else (home().likes or 0)
+	UI.text({ Text = if S.edit then "模様替え" else (if S.visit then S.visit.n else (S.ctx.name or "")) .. " のへや　いいね " .. tostring(likes), TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(14, 0), Size = UDim2.new(0.5, 0, 1, 0), ZIndex = 11, Parent = tb })
 	if S.edit then
 		UI.btn(tb, { text = "完了", kind = "green", ts = 14, size = UDim2.fromOffset(78, 32), pos = UDim2.new(1, -8, 0.5, 0), anchor = Vector2.new(1, 0.5) }, function()
 			local bad = invalidCount()
@@ -883,6 +889,28 @@ function M.drawBar()
 		UI.btn(tb, { text = "出る", kind = "red", ts = 14, size = UDim2.fromOffset(70, 32), pos = UDim2.new(1, -8, 0.5, 0), anchor = Vector2.new(1, 0.5) }, function()
 			M.close()
 		end)
+	end
+	if S.visit then
+		-- 見学中：いいねだけ（同じ人には1日1回）
+		local v = S.visit
+		local lb = UI.btn(bar, { text = if v.liked then "いいねしました" else "いいね", kind = if v.liked then "gray" else "gold", dis = v.liked, ts = 16, size = UDim2.fromOffset(200, 44), pos = UDim2.new(0.5, 0, 1, -10), anchor = Vector2.new(0.5, 1) }, function()
+			if v.liked then
+				return
+			end
+			local res = S.ctx.act("home", "like")
+			if res and res.ok then
+				v.liked = true
+				v.likes = res.likes or (v.likes + 1)
+				Audio.sfx("coin")
+				S.ctx.toast(v.n .. " さんの部屋にいいねしました")
+				M.drawBar()
+			elseif res and res.err == "今日はもういいねしました" then
+				v.liked = true
+				M.drawBar()
+			end
+		end)
+		lb.ZIndex = 11
+		return
 	end
 	if not S.edit then
 		local row = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -10), Size = UDim2.fromOffset(360, 44), ZIndex = 10, Parent = bar })
@@ -965,7 +993,7 @@ function M.drawBar()
 end
 
 function M.editMode(on: boolean)
-	if not S then
+	if not S or (on and S.visit) then
 		return
 	end
 	if on and not S.edit then
@@ -1074,7 +1102,7 @@ function M.style(tab: string?)
 		UI.grid(sf, 3, 44, 8)
 		for i, b in C.BGMS do
 			local on = (h.bgm or "town") == b.k
-			local bt = UI.btn(sf, { text = b.n, kind = if on then "gold" else "blue", ts = 14, order = i }, function()
+			local bt = UI.btn(sf, { text = b.n, kind = if on then "gold" else "sub", ts = 14, order = i }, function()
 				local res = ctx.act("home", "bgm", { b.k })
 				if res and res.ok and S then
 					Audio.bgm(b.k)
@@ -1117,15 +1145,22 @@ end
 
 --------------------------------------------------------------------------------
 -- 開く・閉じる
-function M.open(ctx)
+-- visitUid＝友だちの部屋を見学（見るだけ・いいねできる）。なし＝自分の部屋
+function M.open(ctx, visitUid: number?)
 	if S then
 		return
 	end
 	S = { ctx = ctx, opening = true, scale = 1 }
-	local res = ctx.act("home", "in")
+	local res = if visitUid then ctx.act("home", "visit", visitUid) else ctx.act("home", "in")
 	if not res or not res.ok then
 		S = nil
 		return
+	end
+	if visitUid then
+		local h = res.h or {}
+		h.it = h.it or {}
+		h.wi = h.wi or {}
+		S.visit = { h = h, n = res.n or "?", liked = res.liked == true, likes = tonumber(h.likes) or 0 }
 	end
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "MyRoom"

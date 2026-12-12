@@ -481,6 +481,10 @@ local function buildGround(sc: string, did: string?)
 				RV.Home = RV.Home or require(script.Home)
 				RV.Home.open(RV.homeCtx())
 			end
+			lc.visitHome = function(uid)
+				RV.Home = RV.Home or require(script.Home)
+				RV.Home.open(RV.homeCtx(), uid)
+			end
 			RV.Lounge.build(lc)
 		end
 		-- レイドの門（絵の足もとが RV.gate）。前に立つと「入る」
@@ -4826,6 +4830,10 @@ end
 R.Notice.OnClientEvent:Connect(function(kind, a, b, c)
 	if kind == "piano" and RV.Lounge then
 		RV.Lounge.note(a, b)
+		return
+	end
+	if kind == "roomlike" then
+		toast(tostring(a) .. " さんがあなたの部屋にいいねしました（いいね " .. tostring(b) .. "）")
 		return
 	end
 	if kind == "snowHold" and scene == "town" then
