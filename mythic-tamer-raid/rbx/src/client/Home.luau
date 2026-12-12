@@ -39,7 +39,7 @@ local SEATS = {
 	cfsofa = { xs = { -18, 18 }, hip = 17 },
 	cfchair = { xs = { 0 }, hip = 17 },
 	ubsofa = { xs = { -18, 18 }, hip = 17 },
-	ubchair = { xs = { -18 }, hip = 18 }, -- 左がいす・右はオットマン
+	ubchair = { xs = { -13 }, hip = 18 }, -- 左がいす・右はオットマン
 	ubstool = { xs = { 0 }, hip = 28 },
 	ubpchair = { xs = { 0 }, hip = 20 },
 }
@@ -51,7 +51,7 @@ local LIE = {
 	lxbed = { c = Vector2.new(-2, -45), cf = Vector2.new(2, -45), clip = ON_BED },
 	wbed = { c = Vector2.new(-6, -41), cf = Vector2.new(6, -41), clip = ON_BED },
 	cfbed = { c = Vector2.new(-4, -35), cf = Vector2.new(4, -35), clip = ON_BED },
-	ubbed = { c = Vector2.new(-4, -33), cf = Vector2.new(4, -33), clip = ON_BED },
+	ubbed = { c = Vector2.new(-12, -34), cf = Vector2.new(12, -34), clip = ON_BED },
 	-- up＝まくらが奥にある正面向きのベッド：絵は立てたまま、頭（あごまで）だけをまくらの上に。hx,hy＝頭のまん中
 	sbed = { c = Vector2.new(-6, -32), cf = Vector2.new(6, -32), clip = ON_BED },
 	pbed = { c = Vector2.new(-4, -34), cf = Vector2.new(4, -34), clip = ON_BED },
@@ -296,7 +296,7 @@ local function placeObj(o)
 				o.med.ZIndex = o.scr.ZIndex
 			end
 		end
-		o.dim = c.act == "toggle" and not on and not hasOff(v[1]) and not (fx and fx.screen)
+		o.dim = c.act == "toggle" and not on and not hasOff(v[1]) and fx ~= nil and fx.light ~= nil and not fx.mist -- 消すと暗くなるのはライトだけ
 	else
 		local v = S.lay.wi[o.i]
 		if o.nm ~= v[1] then
@@ -729,6 +729,7 @@ local function bit(o, p: Vector2, txt: string?, col: Color3, sz: number, to: Vec
 	task.delay(t, function()
 		g:Destroy()
 	end)
+	return g
 end
 local function objOf(i: number)
 	for _, o in S.objs or {} do
@@ -798,9 +799,9 @@ local function fxTick(dt: number)
 					bit(o, p, if math.random() < 0.5 then "♪" else "♫", cols[math.random(#cols)], 11, Vector2.new(math.random(-14, 14), -34), 1.8)
 				elseif fx.mist then
 					-- 加湿器：ついている間、上から水蒸気がふわっと出つづける
-					o.fxN = 0.22
+					o.fxN = 0.12
 					local p = o.at(fx.mist[1], fx.mist[2])
-					bit(o, p + Vector2.new(math.random(-2, 2), 0), nil, Color3.fromRGB(235, 245, 255), 5, Vector2.new(math.random(-5, 5), -26), 1.4)
+					bit(o, p + Vector2.new(math.random(-2, 2), 0), nil, Color3.fromRGB(196, 222, 245), 8, Vector2.new(math.random(-8, 8), -40), 1.8)
 				elseif fx.bubbles then
 					o.fxN = 0.3
 					local p = o.at(fx.bubbles[1], fx.bubbles[2])

@@ -140,7 +140,7 @@ M.ITEMS = {
 	ubsofa = { n = "アーバンのブークレソファ", cat = "seat", price = 0, gem = 250, fw = 80, fd = 24, act = "sit" },
 	ubchair = { n = "ラウンジチェアとオットマン", cat = "seat", price = 0, gem = 200, fw = 74, fd = 20, act = "sit" },
 	ubtable = { n = "ガラスのローテーブル", cat = "table", price = 0, gem = 120, fw = 60, fd = 18 },
-	ubbed = { n = "アーバンのローベッド", cat = "bed", price = 0, gem = 300, fw = 84, fd = 46, act = "lie" },
+	ubbed = { n = "アーバンのローベッド", cat = "bed", price = 0, gem = 300, fw = 104, fd = 50, act = "lie" },
 	ubshelf = { n = "アイアンのオープンラック", cat = "deco", price = 0, gem = 200, fw = 42, fd = 14 },
 	ubtv = { n = "大きいテレビ", cat = "elec", price = 0, gem = 300, fw = 70, fd = 18, act = "toggle", fx = { screen = { 0.12, 0.03, 0.88, 0.53 } } },
 	ublamp = { n = "まるいアーチライト", cat = "elec", price = 0, gem = 80, fw = 40, fd = 14, act = "toggle", fx = { light = { 0.69, 0.1, 90 } } },
