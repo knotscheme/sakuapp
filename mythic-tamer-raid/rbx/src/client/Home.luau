@@ -1054,7 +1054,7 @@ local function tapPlay(rp: Vector2)
 	local kind, i = hitItem(rp, true)
 	if kind == "w" and i then
 		local v = S.lay.wi[i]
-		if v[1] == "clock" then
+		if C.ITEMS[v[1]] and C.ITEMS[v[1]].act == "clock" then
 			bubble(wallPt(v[2], v[3] + 24), "いまは " .. os.date("%H:%M"))
 			Audio.sfx("click")
 		end

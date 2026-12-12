@@ -57,11 +57,20 @@ def items(path, n):
 F1 = [('bed', 96), ('sofa', 80), ('chair', 26), ('table', 66), ('desk', 58), ('shelf', 48), ('wardrobe', 50), ('fire', 64)]
 F2 = [('rug', 100), ('plant', 38), ('lamp', 24), ('tv', 48), ('stable', 30), ('partition', 58), ('petbed', 46), ('chest', 40)]
 F3 = [('window', 54), ('poster', 36), ('clock', 32), ('painting', 52), ('lamp_off', 24), ('tv_off', 48), ('fire_off', 64)]
-for path, names in (('furn1', F1), ('furn2', F2), ('wall_off', F3)):
+F4 = [('upiano', 62), ('tank', 56), ('mirror', 30), ('sunflower', 30), ('fridge', 36), ('pcdesk', 58), ('record', 44), ('fan', 24)]
+W2 = [('wshelf', 50), ('rmirror', 32), ('wreath', 36), ('garland', 60), ('cuckoo', 30), ('photo', 36), ('window2', 56), ('cork', 50)]
+for path, names in (('furn1', F1), ('furn2', F2), ('wall_off', F3), ('furn4', F4), ('wall2', W2)):
     got = items(f'assets/raw/home/{path}.jpg', len(names))
     for (name, w), im in zip(names, got):
         W = w * 2
         im = im.resize((W, max(1, round(im.height * W / im.width))), Image.LANCZOS)
+        if name == 'fan':
+            # 網のすきまから背景のマゼンタが見えているので、絵全体からマゼンタ分（min(R,B)-G）を抜く
+            px = np.asarray(im).astype(np.int16)
+            sp = np.clip(np.minimum(px[..., 0], px[..., 2]) - px[..., 1], 0, None)
+            px[..., 0] -= sp
+            px[..., 2] -= sp
+            im = Image.fromarray(np.clip(px, 0, 255).astype(np.uint8), 'RGBA')
         im.save(f'{OUT}/{name}.png')
         print(name, im.size)
 

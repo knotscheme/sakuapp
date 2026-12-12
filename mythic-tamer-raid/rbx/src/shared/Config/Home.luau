@@ -21,7 +21,7 @@ M.SIZES = {
 
 -- 家具。fw×fd＝床の上で場所をとる大きさ（当たり判定）。wall＝壁にかけるもの。rug＝上を歩ける（ほかの家具とも重ねられる）
 -- act：sit＝座る（sy＝座ったときに体を上げる高さ）／lie＝寝ころぶ／toggle＝つける・消す（Home/<id>_off が消えた絵）／closet＝着せかえ／pet＝ペットが寝る／clock＝時計／chest＝家具をしまう箱
-M.ORDER = { "chair", "stable", "plant", "rug", "lamp", "table", "desk", "sofa", "bed", "shelf", "wardrobe", "chest", "petbed", "tv", "fire", "partition", "poster", "clock", "window", "painting" }
+M.ORDER = { "chair", "stable", "plant", "rug", "lamp", "table", "desk", "sofa", "bed", "shelf", "wardrobe", "chest", "petbed", "tv", "fire", "partition", "poster", "clock", "window", "painting", "upiano", "tank", "mirror", "sunflower", "fridge", "pcdesk", "record", "fan", "wshelf", "rmirror", "wreath", "garland", "cuckoo", "photo", "window2", "cork" }
 -- 家具のカテゴリ（家具屋・模様替えのタブ）。{ キー, 名前, 短い名前 }
 M.CATS = {
 	{ "seat", "いす・ソファ", "いす" },
@@ -53,6 +53,22 @@ M.ITEMS = {
 	clock = { n = "かけ時計", cat = "wall", price = 3000, wall = true, act = "clock" },
 	window = { n = "まど", cat = "wall", price = 4000, wall = true },
 	painting = { n = "絵画", cat = "wall", price = 5000, wall = true },
+	upiano = { n = "アップライトピアノ", cat = "deco", price = 14000, fw = 60, fd = 20 },
+	tank = { n = "水そう", cat = "deco", price = 9000, fw = 54, fd = 18 },
+	mirror = { n = "スタンドミラー", cat = "deco", price = 6000, fw = 28, fd = 10, act = "closet" },
+	sunflower = { n = "ひまわりの花かざり", cat = "deco", price = 3000, fw = 26, fd = 14 },
+	fridge = { n = "れいぞうこ", cat = "elec", price = 8000, fw = 34, fd = 16 },
+	pcdesk = { n = "パソコンデスク", cat = "elec", price = 12000, fw = 56, fd = 24 },
+	record = { n = "レコードプレーヤー", cat = "elec", price = 7000, fw = 42, fd = 16 },
+	fan = { n = "せんぷうき", cat = "elec", price = 3000, fw = 22, fd = 12 },
+	wshelf = { n = "かべのたな", cat = "wall", price = 3000, wall = true },
+	rmirror = { n = "まるいかがみ", cat = "wall", price = 3000, wall = true },
+	wreath = { n = "リース", cat = "wall", price = 2500, wall = true },
+	garland = { n = "ガーランド", cat = "wall", price = 2000, wall = true },
+	cuckoo = { n = "はと時計", cat = "wall", price = 5000, wall = true, act = "clock" },
+	photo = { n = "家族の写真", cat = "wall", price = 2000, wall = true },
+	window2 = { n = "レースのまど", cat = "wall", price = 6000, wall = true },
+	cork = { n = "コルクボード", cat = "wall", price = 3000, wall = true },
 	-- ぬいぐるみ：ラウンジのクレーンゲームの景品（お店では買えない）
 	plush_slime = { n = "スライムのぬいぐるみ", cat = "plush", price = 0, crane = true, fw = 32, fd = 16 },
 	plush_rabbit = { n = "ラビットのぬいぐるみ", cat = "plush", price = 0, crane = true, fw = 32, fd = 16 },
@@ -111,7 +127,7 @@ function M.size(w: number, h: number): (number, number)
 end
 
 -- 壁の家具の大きさ（当たり判定用。表示の大きさと同じ。絵の大きさを入れておく）
-M.WSIZE = { poster = { 36, 40 }, clock = { 32, 32 }, window = { 54, 50 }, painting = { 52, 40 } }
+M.WSIZE = { poster = { 36, 40 }, clock = { 32, 32 }, window = { 54, 50 }, painting = { 52, 40 }, wshelf = { 50, 30 }, rmirror = { 32, 32 }, wreath = { 36, 39 }, garland = { 60, 20 }, cuckoo = { 30, 54 }, photo = { 36, 30 }, window2 = { 56, 57 }, cork = { 50, 36 } }
 
 -- 床の家具 it = { k, x, y, f, on }（x,y＝場所の左上）が部屋の中で、ドアの前にかからず、ほかの家具と重ならないか
 function M.fits(it, list, w: number, d: number, skip: number?): boolean
