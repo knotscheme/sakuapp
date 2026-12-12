@@ -6068,6 +6068,7 @@ local function ensureTown()
 	-- 館のラウンジの受付の人（机のうしろ。机の絵が手前にかさなる）
 	if RV.Lounge then
 		put("npc_recep", "player", RV.Lounge.RECEP[1], RV.Lounge.RECEP[2], { av = "1,h9,4,f6,4,maid,0,beret,none,novice" })
+		put("npc_barista", "player", RV.Lounge.BARISTA[1], RV.Lounge.BARISTA[2], { av = "1,h10,1,f10,0,suit,0,none,none,novice" })
 	end
 	for i, n in FOLK do
 		local a = put("folk" .. i, "player", n.x, n.y, { av = n.av })

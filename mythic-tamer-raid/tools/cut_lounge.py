@@ -177,3 +177,20 @@ for name, im in zip(PL, cans_of('assets/raw/home/plush.png', 8, 3, True)):
     im = im.resize((W, max(1, round(im.height * W / im.width))), Image.LANCZOS)
     im.save(f'rbx/assets/home/{name}.png')
     print(name, im.size)
+
+
+# 記念撮影スポット（背景パネル＋ライト・カメラ）とカフェ（カウンター・いす・ラテ・ケーキ）：シートの決まった範囲を切る
+def region(path, box, w, name):
+    im = unmix(path).crop(box)
+    a = np.asarray(im).copy()
+    a[a[..., 3] < 60] = 0
+    im = Image.fromarray(a, 'RGBA')
+    save_w(name, im.crop(im.getbbox()), w)
+
+
+region('assets/raw/home/photo.jpg', (40, 60, 680, 700), 210, 'photo')
+region('assets/raw/home/photo.jpg', (860, 100, 1160, 700), 88, 'camera')
+region('assets/raw/home/cafe.jpg', (150, 50, 830, 480), 250, 'cafe')
+region('assets/raw/home/cafe.jpg', (960, 160, 1160, 470), 56, 'stool')
+region('assets/raw/home/cafe.jpg', (400, 550, 580, 700), 30, 'latte')
+region('assets/raw/home/cafe.jpg', (740, 520, 960, 700), 36, 'cake')

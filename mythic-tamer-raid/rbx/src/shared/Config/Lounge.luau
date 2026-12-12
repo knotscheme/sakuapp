@@ -24,6 +24,11 @@ M.ITEMS = {
 	{ k = "piano", x = X0 + 900, y = 520, bw = 88, bd = 50 },
 	{ k = "vending", x = X0 + 1850, y = 304, wall = true },
 	{ k = "aquarium", x = X0 + 2110, y = 322, wall = true },
+	{ k = "photo", x = X0 + 270, y = 440, bw = 96, bd = 22 }, -- 記念撮影の背景パネル
+	{ k = "camera", x = X0 + 430, y = 650, bw = 18, bd = 12 },
+	{ k = "cafe", x = X0 + 2270, y = 560, bw = 122, bd = 92 }, -- カフェのカウンター
+	{ k = "stool", x = X0 + 2190, y = 616, nob = true },
+	{ k = "stool", x = X0 + 2300, y = 616, nob = true },
 }
 -- 座る所：{ x, y（足もと＝家具のすぐ手前）, lift＝体を上げる高さ }
 M.SEATS = {
@@ -32,7 +37,12 @@ M.SEATS = {
 	{ X0 + 700, 452, 26 },
 	{ X0 + 510, 542, 28 },
 	{ X0 + 790, 542, 28 },
+	{ X0 + 2190, 618, 50, "カフェのいす" },
+	{ X0 + 2300, 618, 50, "カフェのいす" },
 }
+M.PHOTO = { X0 + 270, 470 } -- 記念撮影：ここに立って「撮る」
+M.CAFE = { X0 + 2384, 576 } -- カフェの注文（カウンターの右はし）
+M.BARISTA = { X0 + 2160, 470 } -- カフェの店員の足もと（カウンターのうしろ）
 M.PIANO = { X0 + 900, 528 } -- ピアノの前（ひく所）
 M.VEND = { X0 + 1850, 318 } -- 自販機の前
 M.TANK = { X0 + 2110 - 104, 322 - 210, X0 + 2110 + 104, 322 - 120 } -- 水槽の水の中（魚が泳ぐ所）
@@ -76,7 +86,7 @@ for _, it in M.ITEMS do
 	if it.wall then
 		local w = ({ fire = 70, vending = 44, aquarium = 112 })[it.k] or 40
 		table.insert(M.BLOCK, { it.x - w, 280, it.x + w, it.y + 2 })
-	else
+	elseif not it.nob then
 		table.insert(M.BLOCK, { it.x - it.bw, it.y - it.bd, it.x + it.bw, it.y - 2 })
 	end
 end

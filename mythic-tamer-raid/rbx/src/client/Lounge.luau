@@ -174,6 +174,86 @@ local function elevatorTo(ctx)
 	end)
 end
 
+-- 記念撮影：カメラが光って画面がまっしろ →「パシャ！」
+local function photo(ctx)
+	if S.shooting then
+		return
+	end
+	S.shooting = true
+	local a = S.actors
+	local cx, cy = 0, 0
+	for _, it in L.ITEMS do
+		if it.k == "camera" then
+			cx, cy = it.x, it.y
+		end
+	end
+	local t = UI.text({ Text = "3", TextSize = 22, TextColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(60, 26), Position = UDim2.fromOffset(L.PHOTO[1], L.PHOTO[2] - 110), ZIndex = 4600, Parent = a })
+	UI.stroke(t, Color3.new(0, 0, 0), 2, 0)
+	task.spawn(function()
+		for _, n in { "3", "2", "1" } do
+			t.Text = n
+			Audio.sfx("pin")
+			task.wait(0.6)
+		end
+		t.Text = "パシャ！"
+		Audio.sfx("coin")
+		-- カメラのフラッシュ
+		local g = Sprite.new("Misc/glow")
+		g.AnchorPoint = Vector2.new(0.5, 0.5)
+		g.Size = UDim2.fromOffset(160, 160)
+		g.Position = UDim2.fromOffset(cx - 22, cy - 175)
+		g.ZIndex = 4600
+		g.Parent = a
+		TweenService:Create(g, TweenInfo.new(0.6), { ImageTransparency = 1, Size = UDim2.fromOffset(260, 260) }):Play()
+		-- 画面がまっしろに光る
+		local w = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0, Size = UDim2.fromScale(1, 1), ZIndex = 200, Parent = ctx.townHud })
+		TweenService:Create(w, TweenInfo.new(0.7), { BackgroundTransparency = 1 }):Play()
+		task.wait(0.8)
+		w:Destroy()
+		g:Destroy()
+		t:Destroy()
+		ctx.toast("いい写真が撮れました！ スクリーンショットで残してね")
+		S.shooting = false
+	end)
+end
+
+-- カフェ：店員が言って、カウンターにラテかケーキが出てくる（しばらくすると消える）
+local function cafeOrder()
+	local a = S.actors
+	if not a or not a.Parent then
+		return
+	end
+	local cake = math.random() < 0.4
+	bubble(L.BARISTA[1], L.BARISTA[2] - 80, if cake then "いちごのショートケーキです。どうぞ！" else "カフェラテです。ごゆっくり！")
+	local x = L.CAFE[1] - 40 - math.random(0, 120)
+	local l = spr(if cake then "cake" else "latte")
+	l.AnchorPoint = Vector2.new(0.5, 1)
+	l.Position = UDim2.fromOffset(x, 462)
+	l.ZIndex = 2000 + 561
+	l.ImageTransparency = 1
+	l.Parent = a
+	TweenService:Create(l, TweenInfo.new(0.4), { ImageTransparency = 0 }):Play()
+	-- ラテの湯気
+	local steam = {}
+	if not cake then
+		for i = 1, 3 do
+			local sm = UI.text({ Text = "~", TextSize = 12, TextColor3 = Color3.fromRGB(255, 255, 255), TextTransparency = 0.3, AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(12, 12), Position = UDim2.fromOffset(x - 6 + i * 3, 440), ZIndex = 2000 + 562, Parent = a })
+			TweenService:Create(sm, TweenInfo.new(1.4, Enum.EasingStyle.Sine, Enum.EasingDirection.Out, -1, false, i * 0.4), { Position = UDim2.fromOffset(x - 6 + i * 3, 420), TextTransparency = 1 }):Play()
+			table.insert(steam, sm)
+		end
+	end
+	task.delay(12, function()
+		if l.Parent then
+			TweenService:Create(l, TweenInfo.new(0.5), { ImageTransparency = 1 }):Play()
+		end
+		task.wait(0.55)
+		l:Destroy()
+		for _, sm in steam do
+			sm:Destroy()
+		end
+	end)
+end
+
 -- 街の絵を作るときに呼ぶ。ctx = homeCtx に ground・actors・hits・invoke・openHome を足したもの
 function M.build(ctx)
 	S.ctx = ctx
@@ -298,6 +378,19 @@ function M.build(ctx)
 		table.insert(S.chands, keep(l))
 	end
 	S.twinkle = 0
+	-- 記念撮影のライト（やわらかく光る）
+	for _, o in { { L.PHOTO[1] - 92, 316 }, { L.PHOTO[1] + 72, 298 } } do
+		local g = Sprite.new("Misc/glow")
+		g.AnchorPoint = Vector2.new(0.5, 0.5)
+		g.Size = UDim2.fromOffset(70, 60)
+		g.Position = UDim2.fromOffset(o[1], o[2])
+		g.ImageColor3 = Color3.fromRGB(255, 236, 170)
+		g.ImageTransparency = 0.5
+		g.ZIndex = 2000 + 441
+		g.Parent = ctx.actors
+		keep(g)
+		TweenService:Create(g, TweenInfo.new(1.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { ImageTransparency = 0.7 }):Play()
+	end
 	-- クレーンゲームの台（ライトが点滅）
 	local cr = spr("crane_a")
 	cr.AnchorPoint = Vector2.new(0.5, 1)
@@ -309,6 +402,12 @@ function M.build(ctx)
 	Crane.close()
 	-- タップ・近くで押すボタン
 	local hits = ctx.hits
+	table.insert(hits, { p = Vector2.new(L.PHOTO[1], L.PHOTO[2]), lbl = "撮る", who = "記念撮影", ic = "Icon/talk", my = -120, far = 50, fn = function()
+		photo(ctx)
+	end })
+	table.insert(hits, { p = Vector2.new(L.CAFE[1], L.CAFE[2]), lbl = "注文", who = "カフェ", ic = "Icon/talk", my = -150, far = 60, fn = function()
+		cafeOrder()
+	end })
 	table.insert(hits, { p = Vector2.new(L.CRANE_FRONT[1], L.CRANE_FRONT[2]), lbl = "あそぶ", who = "クレーンゲーム（1回 " .. L.CRANE_COST .. "コイン）", ic = "Icon/coin", my = -240, far = 70, fn = function()
 		if Crane.isOpen() then
 			Crane.close()
@@ -331,7 +430,7 @@ function M.build(ctx)
 		elevatorTo(ctx)
 	end })
 	for i, st in L.SEATS do
-		table.insert(hits, { p = Vector2.new(st[1], st[2]), lbl = "座る", who = if i <= 3 then "ソファ" else "ひじかけいす", ic = "Icon/talk", my = -90, far = 34, fn = function()
+		table.insert(hits, { p = Vector2.new(st[1], st[2]), lbl = "座る", who = st[4] or (if i <= 3 then "ソファ" else "ひじかけいす"), ic = "Icon/talk", my = -90, far = 34, fn = function()
 			task.spawn(function()
 				local ok, res = pcall(ctx.invoke, "home", "sit", i)
 				if ok and res and res.err and res.err ~= "?" then
@@ -358,6 +457,8 @@ function M.build(ctx)
 end
 
 -- 毎フレーム：水槽の魚（ラウンジにいる人の先頭のペット）・ピアノから離れたら鍵盤を閉じる
+M.BARISTA = L.BARISTA
+
 function M.update(_dt: number, st, me)
 	if S.keys and (not me or (Vector2.new(me.x, me.y) - Vector2.new(L.PIANO[1], L.PIANO[2])).Magnitude > 170) then
 		closePiano()
