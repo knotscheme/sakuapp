@@ -22,7 +22,15 @@ def unmix(path):
     for c in range(3):
         fg[..., c] = np.where(al > 0.01, (a[..., c] - (1 - al) * M[c]) / np.maximum(al, 0.01), 0)
     px = np.dstack([np.clip(fg, 0, 255), al * 255]).astype(np.uint8)
-    px[px[..., 3] < 24] = 0
+    # ふちのバリ取り：半分より濃い所だけ残す（くっきり）。ふちの1画素と、色がにじんだ所は、内側のいちばん近い画素の色にする
+    mask = al > 0.5
+    core = ndimage.binary_erosion(mask, iterations=1) & (al > 0.92)
+    if core.any():
+        _, (iy, ix) = ndimage.distance_transform_edt(~core, return_indices=True)
+        ring = mask & ~core
+        px[ring, :3] = px[iy[ring], ix[ring], :3]
+    px[..., 3] = np.where(mask, 255, 0)
+    px[~mask] = 0
     return Image.fromarray(px, 'RGBA')
 
 

@@ -45,7 +45,7 @@ local function floatNote(k: number)
 	if not a or not a.Parent then
 		return
 	end
-	local t = UI.text({ Text = L.NOTE_NAMES[k] or "", TextSize = 14, TextColor3 = Color3.fromHSV((k - 1) / 8, 0.5, 1), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(40, 18), Position = UDim2.fromOffset(L.PIANO[1] + math.random(-50, 50), L.PIANO[2] - 190), ZIndex = 4000, Parent = a })
+	local t = UI.text({ Text = L.NOTE_NAMES[k] or "", TextSize = 14, TextColor3 = Color3.fromHSV((k - 1) / 8, 0.5, 1), AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(40, 18), Position = UDim2.fromOffset(L.PIANO[1] + math.random(-50, 50), L.PIANO[2] - 150), ZIndex = 4000, Parent = a })
 	TweenService:Create(t, TweenInfo.new(1.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = t.Position - UDim2.fromOffset(0, 50), TextTransparency = 1 }):Play()
 	task.delay(1.45, function()
 		t:Destroy()
@@ -193,7 +193,7 @@ local function wish()
 	S.wishing = true
 	local me = S.me
 	local sx, sy = if me then me.x else L.FOUNT[1], if me then me.y - 60 else L.FOUNT[2] - 60
-	local tx, ty = L.FOUNT[1] + math.random(-30, 30), L.FOUNT[2] - 90
+	local tx, ty = L.FOUNT[1] + math.random(-22, 22), L.FOUNT[2] - 72
 	local c = Sprite.new("Icon/coin")
 	c.AnchorPoint = Vector2.new(0.5, 0.5)
 	c.Size = UDim2.fromOffset(16, 16)
@@ -224,7 +224,7 @@ local function wish()
 		end
 		Audio.sfx("pin")
 		task.wait(0.4)
-		bubble(L.FOUNT[1], L.FOUNT[2] - 240, WISH[math.random(1, #WISH)])
+		bubble(L.FOUNT[1], L.FOUNT[2] - 190, WISH[math.random(1, #WISH)])
 		task.wait(1.5)
 		S.wishing = false
 	end)
@@ -257,7 +257,7 @@ local function photo(ctx)
 		local g = Sprite.new("Misc/glow")
 		g.AnchorPoint = Vector2.new(0.5, 0.5)
 		g.Size = UDim2.fromOffset(160, 160)
-		g.Position = UDim2.fromOffset(cx - 22, cy - 175)
+		g.Position = UDim2.fromOffset(cx - 12, cy - 88)
 		g.ZIndex = 4600
 		g.Parent = a
 		TweenService:Create(g, TweenInfo.new(0.6), { ImageTransparency = 1, Size = UDim2.fromOffset(260, 260) }):Play()
@@ -281,10 +281,10 @@ local function cafeOrder()
 	end
 	local cake = math.random() < 0.4
 	bubble(L.BARISTA[1], L.BARISTA[2] - 80, if cake then "いちごのショートケーキです。どうぞ！" else "カフェラテです。ごゆっくり！")
-	local x = L.CAFE[1] - 40 - math.random(0, 120)
+	local x = L.CAFE[1] - 60 - math.random(0, 90)
 	local l = spr(if cake then "cake" else "latte")
 	l.AnchorPoint = Vector2.new(0.5, 1)
-	l.Position = UDim2.fromOffset(x, 462)
+	l.Position = UDim2.fromOffset(x, 482)
 	l.ZIndex = 2000 + 561
 	l.ImageTransparency = 1
 	l.Parent = a
@@ -293,8 +293,8 @@ local function cafeOrder()
 	local steam = {}
 	if not cake then
 		for i = 1, 3 do
-			local sm = UI.text({ Text = "~", TextSize = 12, TextColor3 = Color3.fromRGB(255, 255, 255), TextTransparency = 0.3, AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(12, 12), Position = UDim2.fromOffset(x - 6 + i * 3, 440), ZIndex = 2000 + 562, Parent = a })
-			TweenService:Create(sm, TweenInfo.new(1.4, Enum.EasingStyle.Sine, Enum.EasingDirection.Out, -1, false, i * 0.4), { Position = UDim2.fromOffset(x - 6 + i * 3, 420), TextTransparency = 1 }):Play()
+			local sm = UI.text({ Text = "~", TextSize = 12, TextColor3 = Color3.fromRGB(255, 255, 255), TextTransparency = 0.3, AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(12, 12), Position = UDim2.fromOffset(x - 6 + i * 3, 466), ZIndex = 2000 + 562, Parent = a })
+			TweenService:Create(sm, TweenInfo.new(1.4, Enum.EasingStyle.Sine, Enum.EasingDirection.Out, -1, false, i * 0.4), { Position = UDim2.fromOffset(x - 6 + i * 3, 446), TextTransparency = 1 }):Play()
 			table.insert(steam, sm)
 		end
 	end
@@ -509,7 +509,7 @@ function M.build(ctx)
 	sg.ZIndex = 2000 + L.SIGN[2]
 	sg.Parent = ctx.actors
 	keep(sg)
-	keep(UI.text({ Text = "LOUNGE", TextSize = 10, TextColor3 = Color3.fromRGB(110, 70, 20), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(50, 14), Position = UDim2.fromOffset(L.SIGN[1], L.SIGN[2] - 93), ZIndex = 2000 + L.SIGN[2] + 1, Parent = ctx.actors }))
+	keep(UI.text({ Text = "LOUNGE", TextSize = 8, TextColor3 = Color3.fromRGB(110, 70, 20), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(50, 14), Position = UDim2.fromOffset(L.SIGN[1], L.SIGN[2] - 69), ZIndex = 2000 + L.SIGN[2] + 1, Parent = ctx.actors }))
 	-- シャンデリア（天井から。人より手前）：やわらかい光がゆれる
 	S.chands = {}
 	for _, x in L.CHANDS do
@@ -532,14 +532,14 @@ function M.build(ctx)
 	end
 	S.twinkle = 0
 	-- 記念撮影のライト（やわらかく光る）
-	for _, o in { { L.PHOTO[1] - 92, 316 }, { L.PHOTO[1] + 72, 298 } } do
+	for _, o in { { L.PHOTO[1] - 61, 347 }, { L.PHOTO[1] + 48, 335 } } do
 		local g = Sprite.new("Misc/glow")
 		g.AnchorPoint = Vector2.new(0.5, 0.5)
-		g.Size = UDim2.fromOffset(70, 60)
+		g.Size = UDim2.fromOffset(50, 44)
 		g.Position = UDim2.fromOffset(o[1], o[2])
 		g.ImageColor3 = Color3.fromRGB(255, 236, 170)
 		g.ImageTransparency = 0.5
-		g.ZIndex = 2000 + 441
+		g.ZIndex = 2000 + 431
 		g.Parent = ctx.actors
 		keep(g)
 		TweenService:Create(g, TweenInfo.new(1.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { ImageTransparency = 0.7 }):Play()
@@ -561,14 +561,14 @@ function M.build(ctx)
 	table.insert(hits, { p = Vector2.new(L.PHOTO[1], L.PHOTO[2]), lbl = "撮る", who = "記念撮影", ic = "Icon/talk", my = -120, far = 50, fn = function()
 		photo(ctx)
 	end })
-	table.insert(hits, { p = Vector2.new(L.FOUNT[1], L.FOUNT[2]), lbl = "投げる", who = "噴水（コインを投げてねがいごと）", ic = "Icon/coin", my = -250, far = 70, fn = function()
+	table.insert(hits, { p = Vector2.new(L.FOUNT[1], L.FOUNT[2]), lbl = "投げる", who = "噴水（コインを投げてねがいごと）", ic = "Icon/coin", my = -190, far = 70, fn = function()
 		wish()
 	end })
 	table.insert(hits, { p = Vector2.new(L.CAFE[1], L.CAFE[2]), lbl = "注文", who = "カフェ", ic = "Icon/talk", my = -150, far = 60, fn = function()
 		cafeOrder()
 	end })
 	for _, x in L.CRANES do
-		table.insert(hits, { p = Vector2.new(x, L.CRANE_Y + 24), lbl = "あそぶ", who = "クレーンゲーム（1回 " .. L.CRANE_COST .. "コイン）", ic = "Icon/coin", my = -240, far = 60, fn = function()
+		table.insert(hits, { p = Vector2.new(x, L.CRANE_Y + 24), lbl = "あそぶ", who = "クレーンゲーム（1回 " .. L.CRANE_COST .. "コイン）", ic = "Icon/coin", my = -160, far = 50, fn = function()
 			if Crane.isOpen() then
 				Crane.close()
 			else
@@ -601,14 +601,14 @@ function M.build(ctx)
 			end)
 		end })
 	end
-	table.insert(hits, { p = Vector2.new(L.PIANO[1], L.PIANO[2]), lbl = "ひく", who = "ピアノ", ic = "Icon/talk", my = -230, far = 70, fn = function()
+	table.insert(hits, { p = Vector2.new(L.PIANO[1], L.PIANO[2]), lbl = "ひく", who = "ピアノ", ic = "Icon/talk", my = -180, far = 70, fn = function()
 		if S.keys then
 			closePiano()
 		else
 			openPiano()
 		end
 	end })
-	table.insert(hits, { p = Vector2.new(L.VEND[1], L.VEND[2]), lbl = "買う", who = "自販機（1日1本無料）", ic = "Icon/coin", my = -180, far = 70, fn = function()
+	table.insert(hits, { p = Vector2.new(L.VEND[1], L.VEND[2]), lbl = "買う", who = "自販機（1日1本無料）", ic = "Icon/coin", my = -150, far = 70, fn = function()
 		local res = ctx.act("home", "vend")
 		if res and res.ok then
 			Audio.sfx("coin")

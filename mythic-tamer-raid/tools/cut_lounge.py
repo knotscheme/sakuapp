@@ -78,7 +78,15 @@ def unmix(path):
     for c in range(3):
         fg[..., c] = np.where(al > 0.01, (a[..., c] - (1 - al) * M[c]) / np.maximum(al, 0.01), 0)
     px = np.dstack([np.clip(fg, 0, 255), al * 255]).astype(np.uint8)
-    px[px[..., 3] < 24] = 0
+    # ふちのバリ取り：半分より濃い所だけ残す（くっきり）。ふちの1画素と、色がにじんだ所は、内側のいちばん近い画素の色にする
+    mask = al > 0.5
+    core = ndimage.binary_erosion(mask, iterations=1) & (al > 0.92)
+    if core.any():
+        _, (iy, ix) = ndimage.distance_transform_edt(~core, return_indices=True)
+        ring = mask & ~core
+        px[ring, :3] = px[iy[ring], ix[ring], :3]
+    px[..., 3] = np.where(mask, 255, 0)
+    px[~mask] = 0
     return Image.fromarray(px, 'RGBA')
 
 
@@ -102,7 +110,7 @@ def items(path, n):
 
 
 # 名前と、ゲームでの幅（ワールドの px）
-FURN = [('piano', 190), ('aquarium', 230), ('vending', 92), ('sofa', 200), ('armchair', 92), ('table', 104), ('fire', 150), ('fire_off', 150)]
+FURN = [('piano', 150), ('aquarium', 230), ('vending', 76), ('sofa', 160), ('armchair', 72), ('table', 84), ('fire', 150), ('fire_off', 150)]
 for (name, w), im in zip(FURN, items('assets/raw/home/lounge_furn.jpg', len(FURN))):
     im = im.resize((w, max(1, round(im.height * w / im.width))), Image.LANCZOS)
     im.save(f'{OUT}/{name}.png')
@@ -159,13 +167,13 @@ car = cans_of('assets/raw/home/carpet.png', 3, 4)
 # じゅうたんは入口〜受付のラグまで（幅 112・高さ 220 に引きのばす）
 car[0].resize((112, 220), Image.LANCZOS).save(f'{OUT}/carpet.png')
 print('carpet')
-save_w('rope', car[1], 72)
-save_w('sign', car[2], 60)
+save_w('rope', car[1], 50)
+save_w('sign', car[2], 44)
 for name, im in zip(['win_day', 'win_night'], cans_of('assets/raw/home/window.png', 2, 4)):
     save_w(name, im, 92)
 # クレーンゲーム：台（2コマ）・アーム（開・閉）・つり具・中の奥の壁・景品口
 for name, im in zip(['crane_a', 'crane_b'], cans_of('assets/raw/home/crane.jpg', 2, 4)):
-    save_w(name, im, 150)
+    save_w(name, im, 96)
 cl = cans_of('assets/raw/home/claw.jpg', 5, 2)
 for (name, w), im in zip([('claw_o', 56), ('claw_c', 42), ('claw_top', 46), ('crane_bg', 340), ('chute', 64)], cl):
     save_w(name, im, w)
@@ -188,15 +196,15 @@ def region(path, box, w, name):
     save_w(name, im.crop(im.getbbox()), w)
 
 
-region('assets/raw/home/photo.jpg', (40, 60, 680, 700), 210, 'photo')
-region('assets/raw/home/photo.jpg', (860, 100, 1160, 700), 88, 'camera')
-region('assets/raw/home/cafe.jpg', (150, 50, 830, 480), 250, 'cafe')
-region('assets/raw/home/cafe.jpg', (960, 160, 1160, 470), 56, 'stool')
-region('assets/raw/home/cafe.jpg', (400, 550, 580, 700), 30, 'latte')
-region('assets/raw/home/cafe.jpg', (740, 520, 960, 700), 36, 'cake')
+region('assets/raw/home/photo.jpg', (40, 60, 680, 700), 140, 'photo')
+region('assets/raw/home/photo.jpg', (860, 100, 1160, 700), 46, 'camera')
+region('assets/raw/home/cafe.jpg', (150, 50, 830, 480), 180, 'cafe')
+region('assets/raw/home/cafe.jpg', (960, 160, 1160, 470), 32, 'stool')
+region('assets/raw/home/cafe.jpg', (400, 550, 580, 700), 20, 'latte')
+region('assets/raw/home/cafe.jpg', (740, 520, 960, 700), 24, 'cake')
 
 # 飾り6種・噴水（2コマ）
-for (name, w), im in zip([('vase', 46), ('dstatue', 70), ('palm', 96), ('champ', 60), ('gclock', 60), ('bust', 48)], cans_of('assets/raw/home/decor.jpg', 6, 4)):
+for (name, w), im in zip([('vase', 32), ('dstatue', 50), ('palm', 70), ('champ', 40), ('gclock', 44), ('bust', 34)], cans_of('assets/raw/home/decor.jpg', 6, 4)):
     save_w(name, im, w)
 for name, im in zip(['fount_a', 'fount_b'], cans_of('assets/raw/home/fountain.jpg', 2, 4)):
-    save_w(name, im, 176)
+    save_w(name, im, 130)
