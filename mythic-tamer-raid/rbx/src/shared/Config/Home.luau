@@ -43,7 +43,22 @@ M.ITEMS = {
 	clock = { n = "かけ時計", price = 3000, wall = true, act = "clock" },
 	window = { n = "まど", price = 4000, wall = true },
 	painting = { n = "絵画", price = 5000, wall = true },
+	-- ぬいぐるみ：ラウンジのクレーンゲームの景品（お店では買えない）
+	plush_slime = { n = "スライムのぬいぐるみ", price = 0, crane = true, fw = 40, fd = 16 },
+	plush_rabbit = { n = "ラビットのぬいぐるみ", price = 0, crane = true, fw = 40, fd = 16 },
+	plush_mush = { n = "マッシュのぬいぐるみ", price = 0, crane = true, fw = 40, fd = 16 },
+	plush_cat = { n = "キャットのぬいぐるみ", price = 0, crane = true, fw = 40, fd = 16 },
+	plush_owl = { n = "オウルのぬいぐるみ", price = 0, crane = true, fw = 40, fd = 16 },
+	plush_ghost = { n = "ゴーストのぬいぐるみ", price = 0, crane = true, fw = 40, fd = 16 },
+	plush_dragon = { n = "ドラゴンのぬいぐるみ", price = 0, crane = true, fw = 40, fd = 16 },
+	plush_white = { n = "白竜のぬいぐるみ", price = 0, crane = true, fw = 40, fd = 16 },
 }
+-- 持ち物（しまってある家具）の並び：お店の家具＋ぬいぐるみ
+M.CRANE_ORDER = { "plush_slime", "plush_rabbit", "plush_mush", "plush_cat", "plush_owl", "plush_ghost", "plush_dragon", "plush_white" }
+M.ALL = table.clone(M.ORDER)
+for _, k in M.CRANE_ORDER do
+	table.insert(M.ALL, k)
+end
 
 -- 壁紙・床（Home/wall_<n>・Home/floor_<n>。tools/cut_home_tiles.py。部屋では 128×128 のタイル）。price＝コイン（0＝はじめから使える）
 M.WALLS = {

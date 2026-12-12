@@ -940,7 +940,7 @@ function M.drawBar()
 	sf.Parent = tray
 	UI.hlist(sf, 6)
 	local any = false
-	for n, k in C.ORDER do
+	for n, k in C.ALL do
 		local cnt = spare(k)
 		if cnt > 0 then
 			any = true

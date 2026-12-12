@@ -40,7 +40,7 @@ function OPS.buy(d, k, n)
 	local h = home(d)
 	local c = C.ITEMS[k]
 	n = math.floor(num(n) or 1)
-	if not c or n < 1 or n > 10 then
+	if not c or c.crane or n < 1 or n > 10 then
 		return { err = "?" }
 	end
 	local have = d.furn[k] or 0
@@ -192,6 +192,32 @@ function OPS.vend(d)
 	d.vendDay = day
 	d.coins += pick.coins
 	return { ok = true, id = pick.id, n = pick.n, coins = pick.coins }
+end
+
+-- クレーンゲーム：1回 CRANE_COST コイン。k＝アームの下にあった景品（なければはずれ）。取れるかはここで決める
+function OPS.crane(d, k)
+	home(d)
+	if d.coins < Lounge.CRANE_COST then
+		return { err = "コインが足りません" }
+	end
+	d.coins -= Lounge.CRANE_COST
+	local pz = nil
+	for _, v in Lounge.PRIZES do
+		if v.k == k then
+			pz = v
+		end
+	end
+	if not pz or math.random() >= pz.p then
+		return { ok = true, win = false }
+	end
+	local have = d.furn[k] or 0
+	if have >= C.MAX_OWN then
+		-- もう持てない：コインで返す
+		d.coins += Lounge.CRANE_COST * 2
+		return { ok = true, win = true, k = k, full = true }
+	end
+	d.furn[k] = have + 1
+	return { ok = true, win = true, k = k }
 end
 
 function M.act(d, op, a, b)

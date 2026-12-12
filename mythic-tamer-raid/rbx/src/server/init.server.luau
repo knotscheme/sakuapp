@@ -1089,6 +1089,15 @@ R.Act.OnServerInvoke = function(plr, action, a, b)
 				end
 			end
 			return { ok = true }
+		elseif a == "crane" then
+			if not near(Lounge.CRANE_FRONT, 150) then
+				return { err = "クレーンゲームの前であそんでね" }
+			end
+			local res = Home.act(d, "crane", b)
+			if res.ok then
+				push(plr)
+			end
+			return res
 		elseif a == "vend" then
 			if not near(Lounge.VEND, 150) then
 				return { err = "自販機の前で買ってね" }

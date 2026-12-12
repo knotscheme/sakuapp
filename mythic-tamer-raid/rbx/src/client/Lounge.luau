@@ -7,6 +7,7 @@ local L = require(RS:WaitForChild("Shared").Config.Lounge)
 local Sprite = require(script.Parent.Sprite)
 local UI = require(script.Parent.UI)
 local Audio = require(script.Parent.Audio)
+local Crane = require(script.Parent.Crane)
 
 local M = {}
 local S: any = { fish = {} }
@@ -238,8 +239,84 @@ function M.build(ctx)
 	dk.ZIndex = 2000 + 362
 	dk.Parent = ctx.actors
 	keep(dk)
+	-- 赤じゅうたん（床の上・人の下）
+	local cp = spr("carpet")
+	cp.AnchorPoint = Vector2.new(0.5, 1)
+	cp.Position = UDim2.fromOffset(L.CARPET[1], L.CARPET[2])
+	cp.ZIndex = 2
+	cp.Parent = ctx.ground
+	keep(cp)
+	-- 窓：日本の昼（6〜18時）は青空、夜は夜景
+	local hr = os.date("!*t", os.time() + 9 * 3600).hour
+	S.winName = if hr >= 6 and hr < 18 then "win_day" else "win_night"
+	S.wins = {}
+	for _, w in L.WINDOWS do
+		local l = spr(S.winName)
+		l.AnchorPoint = Vector2.new(0.5, 1)
+		l.Position = UDim2.fromOffset(w[1], w[2])
+		l.ZIndex = 2000 + 100
+		l.Parent = ctx.actors
+		table.insert(S.wins, keep(l))
+	end
+	-- ロープの柵・看板（足もとで人と重ねる）
+	for _, r in L.ROPES do
+		local l = spr("rope")
+		l.AnchorPoint = Vector2.new(0.5, 1)
+		l.Position = UDim2.fromOffset(r[1], r[2])
+		l.ZIndex = 2000 + r[2]
+		if r[3] then
+			Sprite.apply(l, "Lounge/rope", true)
+		end
+		l.Parent = ctx.actors
+		keep(l)
+	end
+	local sg = spr("sign")
+	sg.AnchorPoint = Vector2.new(0.5, 1)
+	sg.Position = UDim2.fromOffset(L.SIGN[1], L.SIGN[2])
+	sg.ZIndex = 2000 + L.SIGN[2]
+	sg.Parent = ctx.actors
+	keep(sg)
+	keep(UI.text({ Text = "LOUNGE", TextSize = 10, TextColor3 = Color3.fromRGB(110, 70, 20), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(50, 14), Position = UDim2.fromOffset(L.SIGN[1], L.SIGN[2] - 93), ZIndex = 2000 + L.SIGN[2] + 1, Parent = ctx.actors }))
+	-- シャンデリア（天井から。人より手前）：やわらかい光がゆれる
+	S.chands = {}
+	for _, x in L.CHANDS do
+		local g = Sprite.new("Misc/glow")
+		g.AnchorPoint = Vector2.new(0.5, 0.5)
+		g.Size = UDim2.fromOffset(220, 160)
+		g.Position = UDim2.fromOffset(x, 120)
+		g.ImageColor3 = Color3.fromRGB(255, 214, 140)
+		g.ImageTransparency = 0.55
+		g.ZIndex = 4500
+		g.Parent = ctx.actors
+		keep(g)
+		TweenService:Create(g, TweenInfo.new(1.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { ImageTransparency = 0.72, Size = UDim2.fromOffset(200, 146) }):Play()
+		local l = spr("chand")
+		l.AnchorPoint = Vector2.new(0.5, 0)
+		l.Position = UDim2.fromOffset(x, 0)
+		l.ZIndex = 4501
+		l.Parent = ctx.actors
+		table.insert(S.chands, keep(l))
+	end
+	S.twinkle = 0
+	-- クレーンゲームの台（ライトが点滅）
+	local cr = spr("crane_a")
+	cr.AnchorPoint = Vector2.new(0.5, 1)
+	cr.Position = UDim2.fromOffset(L.CRANE[1], L.CRANE[2])
+	cr.ZIndex = 2000 + L.CRANE[2]
+	cr.Parent = ctx.actors
+	S.crane = keep(cr)
+	S.blink = 0
+	Crane.close()
 	-- タップ・近くで押すボタン
 	local hits = ctx.hits
+	table.insert(hits, { p = Vector2.new(L.CRANE_FRONT[1], L.CRANE_FRONT[2]), lbl = "あそぶ", who = "クレーンゲーム（1回 " .. L.CRANE_COST .. "コイン）", ic = "Icon/coin", my = -240, far = 70, fn = function()
+		if Crane.isOpen() then
+			Crane.close()
+		else
+			closePiano()
+			Crane.open(ctx)
+		end
+	end })
 	table.insert(hits, { p = Vector2.new(L.EXIT[1], L.EXIT[2]), lbl = "出る", who = "館の入口", ic = "Icon/talk", my = -60, far = 70, fn = function()
 		closePiano()
 		task.spawn(function()
@@ -284,6 +361,34 @@ end
 function M.update(_dt: number, st, me)
 	if S.keys and (not me or (Vector2.new(me.x, me.y) - Vector2.new(L.PIANO[1], L.PIANO[2])).Magnitude > 170) then
 		closePiano()
+	end
+	if Crane.isOpen() and (not me or (Vector2.new(me.x, me.y) - Vector2.new(L.CRANE_FRONT[1], L.CRANE_FRONT[2])).Magnitude > 170) then
+		Crane.close()
+	end
+	-- クレーンの台のライト・シャンデリアのきらめき
+	local cr = S.crane
+	if cr and cr.Parent then
+		S.blink += _dt
+		if S.blink > 0.45 then
+			S.blink = 0
+			S.blinkB = not S.blinkB
+			Sprite.apply(cr, if S.blinkB then "Lounge/crane_b" else "Lounge/crane_a")
+		end
+	end
+	if S.chands and S.actors and S.actors.Parent then
+		S.twinkle += _dt
+		if S.twinkle > 0.35 then
+			S.twinkle = 0
+			local c = S.chands[math.random(1, #S.chands)]
+			if c and c.Parent then
+				local p = c.Position
+				local sp = UI.text({ Text = "+", TextSize = math.random(8, 13), TextColor3 = Color3.fromRGB(255, 246, 200), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(14, 14), Position = UDim2.fromOffset(p.X.Offset + math.random(-52, 52), math.random(80, 180)), ZIndex = 4502, Parent = S.actors })
+				TweenService:Create(sp, TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { TextTransparency = 1, Rotation = 45 }):Play()
+				task.delay(0.75, function()
+					sp:Destroy()
+				end)
+			end
+		end
 	end
 	local tank = S.tank
 	if not tank or not tank.Parent then

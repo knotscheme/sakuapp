@@ -107,13 +107,15 @@ print('desk')
 CANS = ['can_milk', 'can_cocoa', 'can_melon', 'can_gold', 'can_orange', 'can_grape', 'can_lemon', 'can_matcha', 'can_ramune', 'can_rainbow']
 
 
-def cans_of(path, n):
-    # キラキラ（小さいかたまり）は捨てて、缶だけを左から順に
+def cans_of(path, n, close=3, rows=False):
+    # キラキラ（小さいかたまり）は捨てて、大きいものだけを上の段から左→右の順に
     im = unmix(path)
     a = np.asarray(im)[..., 3] > 60
-    lab, k = ndimage.label(ndimage.binary_closing(a, iterations=3))
+    lab, k = ndimage.label(ndimage.binary_closing(a, iterations=close))
     sizes = ndimage.sum(a, lab, range(1, k + 1))
-    big = sorted(sorted(range(k), key=lambda i: -sizes[i])[:n], key=lambda i: ndimage.find_objects(lab)[i][1].start)
+    objs = ndimage.find_objects(lab)
+    Hh = im.height
+    big = sorted(sorted(range(k), key=lambda i: -sizes[i])[:n], key=lambda i: (int(rows and (objs[i][0].start + objs[i][0].stop) / 2 > Hh / 2), objs[i][1].start))
     out = []
     for i in big:
         s = ndimage.find_objects(lab)[i]
@@ -128,4 +130,37 @@ cans = cans_of('assets/raw/home/cans1.png', 4) + cans_of('assets/raw/home/cans2.
 for name, im in zip(CANS, cans):
     im = im.resize((48, max(1, round(im.height * 48 / im.width))), Image.LANCZOS)
     im.save(f'{OUT}/{name}.png')
+    print(name, im.size)
+
+
+# 豪華な飾り：シャンデリア（点灯・消灯）・赤じゅうたん・ロープの柵・看板・窓（昼・夜）
+def save_w(name, im, w):
+    im = im.resize((w, max(1, round(im.height * w / im.width))), Image.LANCZOS)
+    im.save(f'{OUT}/{name}.png')
+    print(name, im.size)
+
+
+for name, im in zip(['chand', 'chand_off'], cans_of('assets/raw/home/chandelier.jpg', 2, 6)):
+    save_w(name, im, 120)
+car = cans_of('assets/raw/home/carpet.png', 3, 4)
+# じゅうたんは入口〜受付のラグまで（幅 112・高さ 220 に引きのばす）
+car[0].resize((112, 220), Image.LANCZOS).save(f'{OUT}/carpet.png')
+print('carpet')
+save_w('rope', car[1], 72)
+save_w('sign', car[2], 60)
+for name, im in zip(['win_day', 'win_night'], cans_of('assets/raw/home/window.png', 2, 4)):
+    save_w(name, im, 92)
+# クレーンゲーム：台（2コマ）・アーム（開・閉）・つり具・中の奥の壁・景品口
+for name, im in zip(['crane_a', 'crane_b'], cans_of('assets/raw/home/crane.jpg', 2, 4)):
+    save_w(name, im, 150)
+cl = cans_of('assets/raw/home/claw.jpg', 5, 2)
+for (name, w), im in zip([('claw_o', 56), ('claw_c', 42), ('claw_top', 46), ('crane_bg', 340), ('chute', 64)], cl):
+    save_w(name, im, w)
+
+# ぬいぐるみ（クレーンの景品＝マイルームの家具）：rbx/assets/home/plush_<k>.png（2倍で保存）
+PL = ['plush_slime', 'plush_rabbit', 'plush_mush', 'plush_cat', 'plush_owl', 'plush_ghost', 'plush_dragon', 'plush_white']
+for name, im in zip(PL, cans_of('assets/raw/home/plush.png', 8, 3, True)):
+    W = 96
+    im = im.resize((W, max(1, round(im.height * W / im.width))), Image.LANCZOS)
+    im.save(f'rbx/assets/home/{name}.png')
     print(name, im.size)
