@@ -662,6 +662,12 @@ local function step(dt: number)
 			me.use, me.exit = nil, nil
 		end
 	end
+	-- 座っているとき：左右だけなら向きを変える（立たない）。上下に入れると立って歩く
+	if me.seat and me.seat.act == "sit" and kv.Magnitude > 0 and math.abs(kv.X) >= math.abs(kv.Y) then
+		me.flip = kv.X < 0
+		me.moving = false
+		kv = Vector2.zero
+	end
 	if kv.Magnitude > 0 then
 		standUp()
 		me.tx, me.ty, me.use, me.exit = nil, nil, nil, nil
