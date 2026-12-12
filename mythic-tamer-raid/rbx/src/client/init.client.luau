@@ -433,6 +433,10 @@ local function buildGround(sc: string, did: string?)
 			if RV.mansion then
 				RV.mansion:Destroy()
 			end
+			local oldNote = actorsLayer:FindFirstChild("MansionNote")
+			if oldNote then
+				oldNote:Destroy()
+			end
 			local ok, _, mw, mh = pcall(Sprite.content, "Misc/mansion")
 			if ok and mw and mw > 0 then
 				local l = Sprite.new("Misc/mansion")
@@ -445,7 +449,17 @@ local function buildGround(sc: string, did: string?)
 				RV.mansion = l
 			end
 			sign(MS.door[1] + 120, MS.y + 18, "マイルーム")
-			table.insert(townHits, { p = Vector2.new(MS.door[1], MS.door[2]), lbl = "入る", who = "マイルームの館", ic = "Icon/talk", my = -70, far = 90, fn = function()
+			-- 開発中：ドアの前に案内の看板。入れるのは管理者だけ（サーバーでも確かめる）
+			sign(MS.door[1] - 56, MS.y + 22, "開発中")
+			local note = UI.text({ Text = "マイルーム 開発中（もうすぐ公開）", TextSize = 11, TextColor3 = UI.C.on, BackgroundTransparency = 0.25, BackgroundColor3 = Color3.fromRGB(20, 14, 40), AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 18), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(MS.door[1], MS.y - 44), ZIndex = 2000 + MS.z + 40, Parent = actorsLayer })
+			note.Name = "MansionNote"
+			UI.corner(note, 4)
+			UI.pad(note, 6, 0)
+			table.insert(townHits, { p = Vector2.new(MS.door[1], MS.door[2]), lbl = "入る", who = "マイルームの館（開発中）", ic = "Icon/talk", my = -70, far = 90, fn = function()
+				if not player:GetAttribute("adm") then
+					RV.homeCtx().toast("マイルームは開発中です。もうすぐ入れるようになります")
+					return
+				end
 				RV.Home = RV.Home or require(script.Home)
 				RV.Home.open(RV.homeCtx())
 			end })
