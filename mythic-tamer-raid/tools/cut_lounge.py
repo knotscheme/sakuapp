@@ -38,7 +38,20 @@ def band(y0, y1, strip, xl, xr):
 
 
 wall = band(0, YB, WSTRIP, WALL_L, WALL_R)
-floor = band(YB, H, FSTRIP, FLOOR_L, FLOOR_R)
+# 床：寄せ木は2列（2P）で1つの柄。入れる所と同じ位置から2列ずつ切って入れると、継ぎ目も柄もそろう
+def fband(y0, y1, xl, xr):
+    sl = src.crop((xl, y0, xl + 2 * P, y1))
+    sr = src.crop((xr, y0, xr + 2 * P, y1))
+    parts = [src.crop((0, y0, xl, y1))] + [sl] * (NL // 2) + [src.crop((xl, y0, xr, y1))] + [sr] * (NR // 2) + [src.crop((xr, y0, src.width, y1))]
+    o = Image.new('RGB', (sum(p.width for p in parts), y1 - y0))
+    x = 0
+    for p in parts:
+        o.paste(p, (x, 0))
+        x += p.width
+    return o
+
+
+floor = fband(YB, H, FLOOR_L, FLOOR_R)
 W = 2560
 bg = Image.new('RGB', (W, H), src.getpixel((5, 5)))
 bg.paste(floor, (0, YB))
