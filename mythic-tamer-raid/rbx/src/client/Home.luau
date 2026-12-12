@@ -768,7 +768,7 @@ local function updateAct()
 		end
 	end
 	S.actI = target
-	if key == S.actK then
+	if key == S.actK and (key ~= nil or #S.actBox:GetChildren() == 0) then
 		return
 	end
 	S.actK = key
