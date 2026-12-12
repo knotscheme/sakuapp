@@ -82,8 +82,8 @@ M.ITEMS = {
 	kotatsu = { n = "こたつ", cat = "table", price = 8000, fw = 54, fd = 26 },
 	mtable = { n = "マカロンテーブル", cat = "table", price = 5000, fw = 30, fd = 16 },
 	marble = { n = "大理石のカフェテーブル", cat = "table", price = 6000, fw = 28, fd = 14 },
-	sbed = { n = "ハートまくらのベッド", cat = "bed", price = 9000, fw = 50, fd = 44, act = "lie" },
-	pbed = { n = "てんがいつきベッド", cat = "bed", price = 20000, fw = 58, fd = 44, act = "lie" },
+	sbed = { n = "ハートまくらのベッド", cat = "bed", price = 9000, fw = 50, fd = 44 }, -- 正面向きの絵なので寝られない（かざり）
+	pbed = { n = "てんがいつきベッド", cat = "bed", price = 20000, fw = 58, fd = 44 }, -- 正面向きの絵なので寝られない（かざり）
 	drawers = { n = "たんす", cat = "bed", price = 6000, fw = 44, fd = 16 },
 	pwardrobe = { n = "白いクローゼット", cat = "bed", price = 14000, fw = 44, fd = 16, act = "closet" },
 	vanity = { n = "ドレッサー", cat = "deco", price = 12000, fw = 50, fd = 18, act = "closet" },
