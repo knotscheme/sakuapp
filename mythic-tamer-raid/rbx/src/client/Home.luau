@@ -46,15 +46,15 @@ local SEATS = {
 -- 寝る：絵を横にして、体ごとマットレスの上に（ふとんに埋めない）。家具の下のまん中から見た位置
 local ON_BED = { -80, -130, 80, 20 }
 local LIE = {
-	bed = { c = Vector2.new(-10, -44), cf = Vector2.new(10, -44), clip = ON_BED },
-	mbed = { c = Vector2.new(-4, -37), cf = Vector2.new(4, -37), clip = ON_BED },
-	lxbed = { c = Vector2.new(-2, -45), cf = Vector2.new(2, -45), clip = ON_BED },
-	wbed = { c = Vector2.new(-6, -41), cf = Vector2.new(6, -41), clip = ON_BED },
-	cfbed = { c = Vector2.new(-4, -35), cf = Vector2.new(4, -35), clip = ON_BED },
-	ubbed = { c = Vector2.new(-12, -34), cf = Vector2.new(12, -34), clip = ON_BED },
+	bed = { c = Vector2.new(-10, -48), cf = Vector2.new(10, -48), clip = ON_BED },
+	mbed = { c = Vector2.new(-4, -41), cf = Vector2.new(4, -41), clip = ON_BED },
+	lxbed = { c = Vector2.new(-2, -49), cf = Vector2.new(2, -49), clip = ON_BED },
+	wbed = { c = Vector2.new(-6, -45), cf = Vector2.new(6, -45), clip = ON_BED },
+	cfbed = { c = Vector2.new(-4, -39), cf = Vector2.new(4, -39), clip = ON_BED },
+	ubbed = { c = Vector2.new(-12, -40), cf = Vector2.new(12, -40), clip = ON_BED },
 	-- up＝まくらが奥にある正面向きのベッド：絵は立てたまま、頭（あごまで）だけをまくらの上に。hx,hy＝頭のまん中
-	sbed = { c = Vector2.new(-6, -32), cf = Vector2.new(6, -32), clip = ON_BED },
-	pbed = { c = Vector2.new(-4, -34), cf = Vector2.new(4, -34), clip = ON_BED },
+	sbed = { c = Vector2.new(-6, -36), cf = Vector2.new(6, -36), clip = ON_BED },
+	pbed = { c = Vector2.new(-4, -38), cf = Vector2.new(4, -38), clip = ON_BED },
 }
 -- 使える家具に近づくと出るボタンの名前
 local ACT_N = { sit = "すわる", lie = "ねる", closet = "きがえる", chest = "模様替え" }
@@ -621,10 +621,22 @@ local function layout()
 	local _ = Z
 end
 
+-- 寝ているときは目を閉じた顔（Av/face_zz_<瞳の色>。tools/make_sleep_face.py）
+local function avFor(me): string?
+	if me.av and me.seat and me.seat.act == "lie" then
+		local p = string.split(me.av, ",")
+		if #p >= 5 then
+			p[4] = "zz"
+			return table.concat(p, ",")
+		end
+	end
+	return me.av
+end
 local function setPose(me, pose: string)
-	if (me.pose ~= pose or me.pf ~= me.flip) and me.av then
-		me.pose, me.pf = pose, me.flip
-		Sprite.applyAvatar(me.img, me.av, me.flip, pose)
+	local k = avFor(me)
+	if (me.pose ~= pose or me.pf ~= me.flip or me.avK ~= k) and k then
+		me.pose, me.pf, me.avK = pose, me.flip, k
+		Sprite.applyAvatar(me.img, k, me.flip, pose)
 	end
 end
 
