@@ -95,6 +95,10 @@ function OPS.save(d, lay)
 			return { err = "持っていない家具があります" }
 		end
 		local e = { k, snap(x, C.CELL), snap(y, C.CELL), v[4] == true, v[5] ~= false }
+		-- 画面のある家電：部屋の主が決めた画像・動画（"i<ID>"・"v<ID>"）
+		if c.fx and c.fx.screen and type(v[6]) == "string" and string.match(v[6], "^[iv]%d+$") and #v[6] <= 21 then
+			e[6] = v[6]
+		end
 		if not C.fits(e, it, S.w, S.d) then
 			return { err = "置けない場所の家具があります" }
 		end

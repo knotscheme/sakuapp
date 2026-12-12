@@ -87,7 +87,7 @@ local function copyLay()
 	local h = home()
 	local it, wi = {}, {}
 	for _, v in h.it or {} do
-		table.insert(it, { v[1], v[2], v[3], v[4] == true, v[5] ~= false })
+		table.insert(it, { v[1], v[2], v[3], v[4] == true, v[5] ~= false, if type(v[6]) == "string" then v[6] else nil })
 	end
 	for _, v in h.wi or {} do
 		table.insert(wi, { v[1], v[2], v[3] })
@@ -100,7 +100,7 @@ local function sameLay(a, b): boolean
 	end
 	for i, v in a.it do
 		local o = b.it[i]
-		for j = 1, 5 do
+		for j = 1, 6 do
 			if v[j] ~= o[j] then
 				return false
 			end
@@ -264,8 +264,16 @@ local function placeObj(o)
 			o.scrG.Enabled = on
 			o.scr.BackgroundTransparency = if on then 0 else 0.15
 			-- チャンネル：Roblox の画像・動画を画面に
+			-- 部屋の主が設定した画像・動画（v[6]＝"i<ID>"・"v<ID>"）。なければチャンネル
 			local cd = on and S.ch and C.TV_CH[S.ch[o.i] or 0] or nil
 			local mk = if cd then (if cd.vid then "v" .. tostring(cd.vid) else "i" .. tostring(cd.img)) else nil
+			if on and type(v[6]) == "string" then
+				mk = v[6]
+			end
+			if mk then
+				local id = tonumber(string.sub(mk, 2))
+				cd = if string.sub(mk, 1, 1) == "v" then { vid = id } else { img = id }
+			end
 			if o.medK ~= mk then
 				if o.med then
 					o.med:Destroy()
@@ -1013,6 +1021,83 @@ end
 
 -- 右下の大きいボタン（近づくと出る）
 local mkActBtn: any
+local save: () -> boolean
+-- 画面に映すもの：Roblox の画像（デカール）・動画の ID を入れる
+local function screenDlg(i: number)
+	local v = S.lay.it[i]
+	if not v or S.dlg then
+		return
+	end
+	local cur = if type(v[6]) == "string" then v[6] else ""
+	local kind = if string.sub(cur, 1, 1) == "v" then "v" else "i"
+	local dim = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, Size = UDim2.fromScale(1, 1), ZIndex = 50, Parent = S.gui })
+	S.dlg = dim
+	local B = UI.frame({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(380, 220), ZIndex = 51, Parent = dim })
+	UI.corner(B, 12)
+	UI.stroke(B, Color3.fromRGB(18, 10, 34), 2, 0)
+	local function close()
+		dim:Destroy()
+		if S then
+			S.dlg = nil
+		end
+	end
+	UI.text({ Text = "がめんに映すもの", TextSize = 17, TextColor3 = UI.C.gold, Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromOffset(0, 10), ZIndex = 52, Parent = B })
+	UI.text({ Text = "Roblox にアップロードした画像（デカール）か動画の ID を入れてね", TextSize = 11, TextColor3 = UI.C.lav, TextWrapped = true, Size = UDim2.new(1, -24, 0, 28), Position = UDim2.fromOffset(12, 34), ZIndex = 52, Parent = B })
+	local tabs = {}
+	local function paint()
+		for k, b in tabs do
+			b.BackgroundColor3 = if k == kind then Color3.fromRGB(90, 200, 120) else Color3.fromRGB(70, 64, 92)
+		end
+	end
+	for n, t in { { "i", "画像" }, { "v", "動画" } } do
+		local b = UI.button({ Text = t[2], TextSize = 14, Size = UDim2.fromOffset(90, 28), Position = UDim2.new(0.5, if n == 1 then -95 else 5, 0, 66), ZIndex = 52, Parent = B }, function()
+			kind = t[1]
+			paint()
+		end)
+		tabs[t[1]] = b
+	end
+	paint()
+	local box = Instance.new("TextBox")
+	box.PlaceholderText = "ID（数字）"
+	box.Text = string.sub(cur, 2)
+	box.ClearTextOnFocus = false
+	box.Font = Enum.Font.GothamBold
+	box.TextSize = 18
+	box.TextColor3 = Color3.fromRGB(30, 30, 40)
+	box.PlaceholderColor3 = Color3.fromRGB(140, 140, 150)
+	box.BackgroundColor3 = Color3.new(1, 1, 1)
+	box.AnchorPoint = Vector2.new(0.5, 0)
+	box.Size = UDim2.fromOffset(300, 38)
+	box.Position = UDim2.new(0.5, 0, 0, 102)
+	box.ZIndex = 52
+	box.Parent = B
+	UI.corner(box, 8)
+	local function apply(val: string?)
+		local before = v[6]
+		v[6] = val
+		refreshObjs()
+		task.spawn(function()
+			if not save() then
+				v[6] = before
+				refreshObjs()
+				S.ctx.toast("保存できませんでした")
+			end
+		end)
+		close()
+	end
+	UI.btn(B, { text = "映す", kind = "green", ts = 15, size = UDim2.fromOffset(100, 36), anchor = Vector2.new(0.5, 0), pos = UDim2.new(0.5, -110, 0, 158) }, function()
+		local id = string.match(box.Text, "%d+")
+		if not id or #id < 4 or #id > 20 then
+			S.ctx.toast("ID（数字）を入れてね")
+			return
+		end
+		apply(kind .. id)
+	end).ZIndex = 52
+	UI.btn(B, { text = "もとにもどす", kind = "gray", ts = 13, size = UDim2.fromOffset(100, 36), anchor = Vector2.new(0.5, 0), pos = UDim2.new(0.5, 0, 0, 158) }, function()
+		apply(nil)
+	end).ZIndex = 52
+	UI.btn(B, { text = "とじる", kind = "gold", ts = 13, size = UDim2.fromOffset(100, 36), anchor = Vector2.new(0.5, 0), pos = UDim2.new(0.5, 110, 0, 158) }, close).ZIndex = 52
+end
 -- テレビのチャンネル（C.TV_CH の番号。0＝いつもの色の番組）。send＝同じ部屋の人へ
 local function setCh(i: number, ch: number, send: boolean)
 	S.ch = S.ch or {}
@@ -1070,6 +1155,12 @@ local function updateAct()
 	if tc and tc.fx and tc.fx.screen and tv[5] ~= false and #C.TV_CH > 0 and not S.visit then
 		table.insert(btns, { "チャンネル", function()
 			setCh(target, ((S.ch and S.ch[target] or 0) + 1) % (#C.TV_CH + 1), true)
+		end })
+	end
+	-- 画面に映す画像・動画を自分で決める（部屋の主だけ）
+	if tc and tc.fx and tc.fx.screen and not S.visit then
+		table.insert(btns, { "がめん", function()
+			screenDlg(target)
 		end })
 	end
 	-- 手に持っているのみもの
@@ -1662,7 +1753,7 @@ local function invalidCount(): number
 	return n
 end
 
-local function save(): boolean
+save = function(): boolean
 	if S.visit or sameLay(S.lay, copyLay()) then
 		return true
 	end
