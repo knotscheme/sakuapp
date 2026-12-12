@@ -361,32 +361,50 @@ end
 local function layout()
 	local gui = S.gui
 	local vs = gui.AbsoluteSize
-	local topH, botH = 52, if S.edit then 150 else 70
-	local availH = math.max(120, vs.Y - topH - botH)
-	local availW = vs.X - 20
-	local sc = math.clamp(availH / S.RH, 0.45, 1.8)
-	-- 横はみ出すときは自分（模様替えは選んだ家具）を追いかける
-	if S.RW * sc > availW and sc > 0.7 then
-		sc = math.max(0.7, availW / S.RW)
-	end
-	S.scale = sc
-	S.uiscale.Scale = sc
-	local rw = S.RW * sc
-	local x
-	if rw <= availW then
-		x = (vs.X - rw) / 2
-	else
-		local fx = SIDE + S.me.x
-		if S.edit and S.sel then
+	local x, y, sc
+	if S.edit then
+		-- 模様替え：部屋をまるごと見せる（下に家具の列）
+		local topH, botH = 52, 150
+		local availH = math.max(120, vs.Y - topH - botH)
+		local availW = vs.X - 20
+		sc = math.clamp(availH / S.RH, 0.45, 1.8)
+		if S.RW * sc > availW and sc > 0.7 then
+			sc = math.max(0.7, availW / S.RW)
+		end
+		local rw = S.RW * sc
+		if rw <= availW then
+			x = (vs.X - rw) / 2
+		else
+			local fx = SIDE + S.me.x
 			local o = S.sel
-			local v = if o.kind == "f" then S.lay.it[o.i] else S.lay.wi[o.i]
+			local v = o and (if o.kind == "f" then S.lay.it[o.i] else S.lay.wi[o.i])
 			if v then
 				fx = SIDE + v[2]
 			end
+			x = math.clamp(vs.X / 2 - fx * sc, vs.X - 10 - rw, 10)
 		end
-		x = math.clamp(vs.X / 2 - fx * sc, vs.X - 10 - rw, 10)
+		y = topH + (availH - S.RH * sc) / 2
+		S.camX, S.camY = nil, nil
+	else
+		-- ふだん：床と壁の下のほうが画面いっぱいになるくらい大きく。カメラは自分を追いかける
+		local Z = size()
+		local viewH = Z.d + BOT + 96
+		sc = math.clamp(vs.Y / viewH, 0.6, 3)
+		local rw, rh = S.RW * sc, S.RH * sc
+		local fx, fy = SIDE + S.me.x, fy0() + S.me.y - 30
+		local tx = if rw <= vs.X then (vs.X - rw) / 2 else math.clamp(vs.X / 2 - fx * sc, vs.X - rw, 0)
+		local ty = if rh <= vs.Y then (vs.Y - rh) / 2 else math.clamp(vs.Y / 2 - fy * sc, vs.Y - rh, 0)
+		if S.camX == nil or S.camSc ~= sc then
+			S.camX, S.camY = tx, ty
+		else
+			S.camX += (tx - S.camX) * 0.15
+			S.camY += (ty - S.camY) * 0.15
+		end
+		S.camSc = sc
+		x, y = S.camX, S.camY
 	end
-	local y = topH + (availH - S.RH * sc) / 2
+	S.scale = sc
+	S.uiscale.Scale = sc
 	S.room.Position = UDim2.fromOffset(math.floor(x), math.floor(y))
 end
 
@@ -699,6 +717,16 @@ local function tapPlay(rp: Vector2)
 	end
 	me.tx, me.ty = math.clamp(x, 8, Z.w - 8), math.clamp(y, 4, Z.d - 3)
 	me.use, me.exit = nil, nil
+	-- 歩いていく所に印（すぐ消える）
+	local p = floorPt(me.tx, me.ty)
+	local mk = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(p.X, p.Y), Size = UDim2.fromOffset(22, 9), ZIndex = 6, Parent = S.footL })
+	UI.corner(mk, 100)
+	local st = UI.stroke(mk, Color3.new(1, 1, 1), 2, 0.1)
+	game:GetService("TweenService"):Create(mk, TweenInfo.new(0.45), { Size = UDim2.fromOffset(34, 14) }):Play()
+	game:GetService("TweenService"):Create(st, TweenInfo.new(0.45), { Transparency = 1 }):Play()
+	task.delay(0.5, function()
+		mk:Destroy()
+	end)
 end
 
 -- 模様替え：家具をつかむ・動かす
@@ -858,9 +886,17 @@ function M.drawBar()
 	end
 	local bar = clearBar()
 	-- 上：タイトルと出るボタン
-	local tb = UI.frame({ BackgroundColor3 = Color3.fromRGB(11, 8, 20), BackgroundTransparency = 0.35, Size = UDim2.new(1, 0, 0, 44), ZIndex = 10, Parent = bar })
+	local tb = UI.frame({ BackgroundColor3 = Color3.fromRGB(11, 8, 20), BackgroundTransparency = if S.edit then 0.35 else 1, Size = UDim2.new(1, 0, 0, 44), ZIndex = 10, Parent = bar })
+	-- 左上の Roblox のボタンにかからない所から
+	local insX = 14
+	pcall(function()
+		local r = game:GetService("GuiService").TopbarInset
+		if r and r.Min.X > 0 then
+			insX = r.Min.X + 8
+		end
+	end)
 	local likes = if S.visit then S.visit.likes else (home().likes or 0)
-	UI.text({ Text = if S.edit then "模様替え" else (if S.visit then S.visit.n else (S.ctx.name or "")) .. " のへや　いいね " .. tostring(likes), TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(14, 0), Size = UDim2.new(0.5, 0, 1, 0), ZIndex = 11, Parent = tb })
+	UI.text({ Text = if S.edit then "模様替え" else (if S.visit then S.visit.n else (S.ctx.name or "")) .. " のへや　いいね " .. tostring(likes), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(insX, 0), Size = UDim2.new(0.6, -insX, 1, 0), ZIndex = 11, Parent = tb })
 	if S.edit then
 		UI.btn(tb, { text = "完了", kind = "green", ts = 14, size = UDim2.fromOffset(78, 32), pos = UDim2.new(1, -8, 0.5, 0), anchor = Vector2.new(1, 0.5) }, function()
 			local bad = invalidCount()
@@ -891,7 +927,7 @@ function M.drawBar()
 	if S.visit then
 		-- 見学中：いいねだけ（同じ人には1日1回）
 		local v = S.visit
-		local lb = UI.btn(bar, { text = if v.liked then "いいねしました" else "いいね", kind = if v.liked then "gray" else "gold", dis = v.liked, ts = 16, size = UDim2.fromOffset(200, 44), pos = UDim2.new(0.5, 0, 1, -10), anchor = Vector2.new(0.5, 1) }, function()
+		local lb = UI.btn(bar, { text = if v.liked then "いいねしました" else "いいね", kind = if v.liked then "gray" else "gold", dis = v.liked, ts = 15, size = UDim2.fromOffset(150, 42), pos = UDim2.new(1, -12, 1, -12), anchor = Vector2.new(1, 1) }, function()
 			if v.liked then
 				return
 			end
@@ -911,15 +947,16 @@ function M.drawBar()
 		return
 	end
 	if not S.edit then
-		local row = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -10), Size = UDim2.fromOffset(360, 44), ZIndex = 10, Parent = bar })
-		UI.hlist(row, 8, true)
-		local b1 = UI.btn(row, { text = "模様替え", kind = "gold", ts = 14, size = UDim2.fromOffset(112, 42), order = 1 }, function()
+		-- 右下にたてに並べる（部屋を広く見せる）
+		local row = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -12, 1, -12), Size = UDim2.fromOffset(120, 3 * 40 + 2 * 6), ZIndex = 10, Parent = bar })
+		UI.vlist(row, 6)
+		local b1 = UI.btn(row, { text = "模様替え", kind = "gold", ts = 14, size = UDim2.fromOffset(120, 40), order = 1 }, function()
 			M.editMode(true)
 		end)
-		local b2 = UI.btn(row, { text = "家具屋", kind = "sub", ts = 14, size = UDim2.fromOffset(100, 42), order = 2 }, function()
+		local b2 = UI.btn(row, { text = "家具屋", kind = "sub", ts = 14, size = UDim2.fromOffset(120, 40), order = 2 }, function()
 			M.shop()
 		end)
-		local b3 = UI.btn(row, { text = "へやの設定", kind = "sub", ts = 14, size = UDim2.fromOffset(120, 42), order = 3 }, function()
+		local b3 = UI.btn(row, { text = "へやの設定", kind = "sub", ts = 14, size = UDim2.fromOffset(120, 40), order = 3 }, function()
 			M.style()
 		end)
 		local _ = { b1, b2, b3 }
