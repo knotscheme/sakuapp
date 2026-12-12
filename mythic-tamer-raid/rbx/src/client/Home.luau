@@ -505,10 +505,26 @@ local function step(dt: number)
 			kv += Vector2.new(1, 0)
 		end
 	end
+	local spd = 1
+	if kv.Magnitude == 0 and S.joyV and S.joyV.Magnitude > 0.2 and not S.edit then
+		kv = S.joyV
+		spd = math.min(1, kv.Magnitude)
+	end
+	-- 押したまま：指の方へ歩き続ける（街と同じ）
+	if S.hold and not S.edit and kv.Magnitude == 0 then
+		S.holdT = (S.holdT or 0) + dt
+		if S.holdT > 0.12 then
+			S.holdT = 0
+			local rp = toRoom(S.holdP)
+			local Z = size()
+			me.tx, me.ty = math.clamp(rp.X - SIDE, 8, Z.w - 8), math.clamp(rp.Y - fy0(), 4, Z.d - 3)
+			me.use, me.exit = nil, nil
+		end
+	end
 	if kv.Magnitude > 0 then
 		standUp()
 		me.tx, me.ty, me.use, me.exit = nil, nil, nil, nil
-		local q = Vector2.new(me.x, me.y) + kv.Unit * SPEED * dt
+		local q = Vector2.new(me.x, me.y) + kv.Unit * SPEED * spd * dt
 		me.flip = kv.X > 0 or (kv.X == 0 and me.flip)
 		if walkable(q.X, q.Y) then
 			me.x, me.y = q.X, q.Y
@@ -579,8 +595,9 @@ local function step(dt: number)
 				lift = c.sy or 16
 			else
 				-- ベッド：まくらの方（反転していなければ左）に頭
-				px, py = v[2] + c.fw / 2 + (if v[4] then -8 else 8), v[3] + c.fd - 2
-				lift = 36
+				-- 絵の中心（足もとから 40 上）でまわるので、ふとんのまん中に体がくるように
+				px, py = v[2] + c.fw / 2 + (if v[4] then 4 else -4), v[3] + c.fd - 2
+				lift = -5
 				rot = if v[4] then 90 else -90
 			end
 		end
@@ -719,14 +736,15 @@ local function tapPlay(rp: Vector2)
 	me.use, me.exit = nil, nil
 	-- 歩いていく所に印（すぐ消える）
 	local p = floorPt(me.tx, me.ty)
-	local mk = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(p.X, p.Y), Size = UDim2.fromOffset(22, 9), ZIndex = 6, Parent = S.footL })
-	UI.corner(mk, 100)
-	local st = UI.stroke(mk, Color3.new(1, 1, 1), 2, 0.1)
-	game:GetService("TweenService"):Create(mk, TweenInfo.new(0.45), { Size = UDim2.fromOffset(34, 14) }):Play()
+	local mk = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(p.X, p.Y), Size = UDim2.fromOffset(4, 4), ZIndex = 6, Parent = S.footL })
+	UI.corner(mk, 999)
+	local st = UI.stroke(mk, UI.C.green, 2, 0)
+	game:GetService("TweenService"):Create(mk, TweenInfo.new(0.45), { Size = UDim2.fromOffset(24, 14) }):Play()
 	game:GetService("TweenService"):Create(st, TweenInfo.new(0.45), { Transparency = 1 }):Play()
 	task.delay(0.5, function()
 		mk:Destroy()
 	end)
+	return true
 end
 
 -- 模様替え：家具をつかむ・動かす
@@ -1033,6 +1051,10 @@ function M.editMode(on: boolean)
 	end
 	if on and not S.edit then
 		S.me.tx, S.me.ty, S.me.use = nil, nil, nil
+		S.hold, S.joyIn, S.joyV = nil, nil, nil
+		if S.joy then
+			S.joy.Visible = false
+		end
 		standUp()
 	end
 	S.edit = on
@@ -1235,11 +1257,61 @@ function M.open(ctx, visitUid: number?)
 		if not S or (input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch) then
 			return
 		end
-		local rp = toRoom(Vector2.new(input.Position.X, input.Position.Y))
+		local sp = Vector2.new(input.Position.X, input.Position.Y)
+		local rp = toRoom(sp)
 		if S.edit then
 			pressEdit(rp, input)
-		else
-			tapPlay(rp)
+			return
+		end
+		-- 画面の左側をさわると、その場所にスティック（街と同じ）。家具をさわったときは使う
+		if input.UserInputType == Enum.UserInputType.Touch and not S.joyIn and sp.X < gui.AbsoluteSize.X * 0.45 and not hitItem(rp, true) then
+			S.joyIn, S.joyO, S.joyV = input, sp, Vector2.zero
+			S.joy.Position = UDim2.fromOffset(sp.X, sp.Y)
+			S.knob.Position = UDim2.fromScale(0.5, 0.5)
+			S.joy.Visible = true
+			standUp()
+			S.me.tx, S.me.ty, S.me.use, S.me.exit = nil, nil, nil, nil
+			return
+		end
+		if S.joyIn then
+			return
+		end
+		if tapPlay(rp) then
+			S.hold, S.holdP, S.holdT = input, sp, 0
+		end
+	end))
+	-- スティック
+	local joy = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.78, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(120, 120), Visible = false, ZIndex = 60, Parent = gui })
+	UI.corner(joy, 999)
+	UI.stroke(joy, Color3.new(1, 1, 1), 2, 0.5)
+	S.knob = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.35, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(50, 50), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 61, Parent = joy })
+	UI.corner(S.knob, 999)
+	S.joy = joy
+	table.insert(S.conns, UIS.InputChanged:Connect(function(input)
+		if not S then
+			return
+		end
+		if S.joyIn and input == S.joyIn then
+			local d = Vector2.new(input.Position.X, input.Position.Y) - S.joyO
+			if d.Magnitude > 50 then
+				d = d.Unit * 50
+			end
+			S.joyV = d / 50
+			S.knob.Position = UDim2.new(0.5, d.X, 0.5, d.Y)
+		elseif S.hold and (input == S.hold or (input.UserInputType == Enum.UserInputType.MouseMovement and S.hold.UserInputType == Enum.UserInputType.MouseButton1)) then
+			S.holdP = Vector2.new(input.Position.X, input.Position.Y)
+		end
+	end))
+	table.insert(S.conns, UIS.InputEnded:Connect(function(input)
+		if not S then
+			return
+		end
+		if S.joyIn and input == S.joyIn then
+			S.joyIn, S.joyV = nil, nil
+			S.joy.Visible = false
+		end
+		if S.hold and (input == S.hold or input.UserInputType == Enum.UserInputType.MouseButton1) then
+			S.hold = nil
 		end
 	end))
 	table.insert(S.conns, UIS.InputChanged:Connect(function(input)
