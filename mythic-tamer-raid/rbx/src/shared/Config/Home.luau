@@ -178,7 +178,9 @@ M.ITEMS = {
 }
 -- テレビのチャンネル（画面のあるテレビ：tvboard・ubtv・pcdesk）。Roblox にアップロードした画像・動画の ID
 -- { n = "名前", img = 画像（デカール）の ID } か { n = "名前", vid = 動画の ID }。0 番目はいつもの色の番組
-M.TV_CH = {}
+M.TV_CH = {
+	{ n = "ゲームの紹介動画", vid = 104214932655876 },
+}
 -- 持ち物（しまってある家具）の並び：お店の家具＋ぬいぐるみ
 M.CRANE_ORDER = { "plush_slime", "plush_rabbit", "plush_mush", "plush_cat", "plush_owl", "plush_ghost", "plush_dragon", "plush_white" }
 M.ALL = table.clone(M.ORDER)
