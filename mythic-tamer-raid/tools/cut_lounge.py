@@ -102,3 +102,30 @@ for (name, w), im in zip([('elev_c', 176), ('elev_o', 176)], items('assets/raw/h
 # 受付の机だけ（背景と同じ画素）：受付の人（机のうしろ）の手前にかさねる
 bg.crop((1084, 258, 1333, 362)).convert('RGBA').save(f'{OUT}/desk.png')
 print('desk')
+
+# 自販機の缶（10種）：1枚目4本＋2枚目6本
+CANS = ['can_milk', 'can_cocoa', 'can_melon', 'can_gold', 'can_orange', 'can_grape', 'can_lemon', 'can_matcha', 'can_ramune', 'can_rainbow']
+
+
+def cans_of(path, n):
+    # キラキラ（小さいかたまり）は捨てて、缶だけを左から順に
+    im = unmix(path)
+    a = np.asarray(im)[..., 3] > 60
+    lab, k = ndimage.label(ndimage.binary_closing(a, iterations=3))
+    sizes = ndimage.sum(a, lab, range(1, k + 1))
+    big = sorted(sorted(range(k), key=lambda i: -sizes[i])[:n], key=lambda i: ndimage.find_objects(lab)[i][1].start)
+    out = []
+    for i in big:
+        s = ndimage.find_objects(lab)[i]
+        sub = np.asarray(im)[s].copy()
+        sub[lab[s] != i + 1] = 0
+        c = Image.fromarray(sub, 'RGBA')
+        out.append(c.crop(c.getbbox()))
+    return out
+
+
+cans = cans_of('assets/raw/home/cans1.png', 4) + cans_of('assets/raw/home/cans2.png', 6)
+for name, im in zip(CANS, cans):
+    im = im.resize((48, max(1, round(im.height * 48 / im.width))), Image.LANCZOS)
+    im.save(f'{OUT}/{name}.png')
+    print(name, im.size)

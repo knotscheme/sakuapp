@@ -61,10 +61,16 @@ M.NOTE_NAMES = { "ド", "レ", "ミ", "ファ", "ソ", "ラ", "シ", "ド" }
 
 -- 自販機（1日1本・無料）：{ 名前, コイン, 出やすさ }
 M.DRINKS = {
-	{ n = "いちごミルク", coins = 300, w = 35 },
-	{ n = "ホットココア", coins = 500, w = 30 },
-	{ n = "メロンソーダ", coins = 800, w = 25 },
-	{ n = "ゴールドエナジー", coins = 3000, w = 10 },
+	{ id = "milk", n = "いちごミルク", coins = 300, w = 15 },
+	{ id = "orange", n = "オレンジ", coins = 300, w = 15 },
+	{ id = "lemon", n = "レモンスカッシュ", coins = 300, w = 15 },
+	{ id = "cocoa", n = "ホットココア", coins = 500, w = 11 },
+	{ id = "grape", n = "グレープ", coins = 500, w = 11 },
+	{ id = "matcha", n = "抹茶ラテ", coins = 500, w = 11 },
+	{ id = "melon", n = "メロンソーダ", coins = 800, w = 8 },
+	{ id = "ramune", n = "ラムネ", coins = 800, w = 8 },
+	{ id = "gold", n = "ゴールドエナジー", coins = 3000, w = 5 },
+	{ id = "rainbow", n = "レインボー", coins = 10000, w = 1 },
 }
 
 function M.inLounge(x: number): boolean

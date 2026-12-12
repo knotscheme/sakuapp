@@ -191,7 +191,7 @@ function OPS.vend(d)
 	end
 	d.vendDay = day
 	d.coins += pick.coins
-	return { ok = true, n = pick.n, coins = pick.coins }
+	return { ok = true, id = pick.id, n = pick.n, coins = pick.coins }
 end
 
 function M.act(d, op, a, b)

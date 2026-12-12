@@ -50,6 +50,48 @@ local function floatNote(k: number)
 	end)
 end
 
+-- 自販機から缶が「ガコン」と出て、上にふわっと浮かんで消える（レインボー・ゴールドはキラキラ）
+local function dropCan(res)
+	local a = S.actors
+	if not a or not a.Parent then
+		return
+	end
+	local x, y = L.VEND[1], L.VEND[2]
+	local c = spr("can_" .. tostring(res.id or "milk"))
+	c.AnchorPoint = Vector2.new(0.5, 1)
+	c.Size = UDim2.fromOffset(24, 43)
+	c.Position = UDim2.fromOffset(x + 14, y - 50)
+	c.ZIndex = 4000
+	c.Parent = a
+	local rare = res.id == "rainbow" or res.id == "gold"
+	TweenService:Create(c, TweenInfo.new(0.35, Enum.EasingStyle.Bounce, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(x + 14, y - 22) }):Play()
+	task.delay(0.6, function()
+		if not c.Parent then
+			return
+		end
+		TweenService:Create(c, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(48, 86), Position = UDim2.fromOffset(x, y - 190) }):Play()
+		local t = UI.text({ Text = tostring(res.n or ""), TextSize = 13, TextColor3 = rare and Color3.fromRGB(255, 224, 110) or Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(160, 18), Position = UDim2.fromOffset(x, y - 186), ZIndex = 4001, Parent = a })
+		if rare then
+			for i = 1, 8 do
+				local sp = UI.text({ Text = "+", TextSize = 16, TextColor3 = Color3.fromHSV(i / 8, res.id == "rainbow" and 0.6 or 0.1, 1), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(16, 16), Position = UDim2.fromOffset(x, y - 230), ZIndex = 4002, Parent = a })
+				local ang = i / 8 * math.pi * 2
+				TweenService:Create(sp, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(x + math.cos(ang) * 60, y - 230 + math.sin(ang) * 60), TextTransparency = 1 }):Play()
+				task.delay(1, function()
+					sp:Destroy()
+				end)
+			end
+		end
+		task.delay(1.8, function()
+			TweenService:Create(c, TweenInfo.new(0.5), { ImageTransparency = 1, Position = UDim2.fromOffset(x, y - 220) }):Play()
+			TweenService:Create(t, TweenInfo.new(0.5), { TextTransparency = 1 }):Play()
+			task.delay(0.55, function()
+				c:Destroy()
+				t:Destroy()
+			end)
+		end)
+	end)
+end
+
 -- ほかの人がひいた音（サーバーから）
 function M.note(_uid: number, k: number)
 	k = tonumber(k) or 0
@@ -232,6 +274,7 @@ function M.build(ctx)
 		local res = ctx.act("home", "vend")
 		if res and res.ok then
 			Audio.sfx("coin")
+			dropCan(res)
 			ctx.toast(tostring(res.n) .. " が出てきた！ コイン +" .. tostring(res.coins), "Icon/coin")
 		end
 	end })
