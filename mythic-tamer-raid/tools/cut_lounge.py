@@ -150,7 +150,12 @@ for (name, w), im in zip([('elev_c', 176), ('elev_o', 176)], items('assets/raw/h
     print(name, im.size)
 
 # 受付の机だけ（背景と同じ画素）：受付の人（机のうしろ）の手前にかさねる
-bg.crop((1084, 258, 1333, 362)).convert('RGBA').save(f'{OUT}/desk.png')
+_dk = bg.crop((1084, 258, 1333, 362)).convert('RGBA')
+# 上のはし（まん中の低いところ）は机のうしろの壁：透明にして受付の人を隠さない
+for _x in range(37, 210):
+    for _y in range(6):
+        _dk.putpixel((_x, _y), (0, 0, 0, 0))
+_dk.save(f'{OUT}/desk.png')
 print('desk')
 
 # 自販機の缶（10種）：1枚目4本＋2枚目6本

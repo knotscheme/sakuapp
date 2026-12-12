@@ -501,12 +501,20 @@ visitList = function(ctx)
 		return
 	end
 	local list = res.list or {}
-	local _, body = ctx.open("お友だちの部屋を見学", 440, 360)
+	local _, body = ctx.open("受付", 440, 400)
+	-- 自分のお部屋へ（エレベーターに乗るのと同じ）
+	UI.btn(body, { text = "自分のお部屋へ行く", kind = "gold", ts = 15, size = UDim2.new(1, -10, 0, 40), pos = UDim2.fromOffset(0, 0) }, function()
+		ctx.close()
+		closePiano()
+		elevatorTo(S.ctx or ctx)
+	end)
+	UI.text({ Text = "お友だちの部屋を見学", TextSize = 13, TextColor3 = Color3.fromRGB(255, 214, 120), TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(4, 48), Size = UDim2.new(1, -8, 0, 18), Parent = body })
 	if #list == 0 then
-		UI.text({ Text = "見学できる部屋がありません\n（このサーバーにいる人と、部屋を作ったことのあるフレンドの部屋を見学できます）", TextSize = 14, TextWrapped = true, Size = UDim2.fromScale(1, 1), Parent = body })
+		UI.text({ Text = "見学できる部屋がありません\n（このサーバーにいる人と、部屋を作ったことのあるフレンドの部屋を見学できます）", TextSize = 14, TextWrapped = true, Position = UDim2.fromOffset(0, 70), Size = UDim2.new(1, 0, 1, -70), Parent = body })
 		return
 	end
-	local sf = UI.scroll(body, UDim2.fromScale(1, 1))
+	local sf = UI.scroll(body, UDim2.new(1, 0, 1, -70))
+	sf.Position = UDim2.fromOffset(0, 70)
 	UI.vlist(sf, 6)
 	for i, v in list do
 		local row = UI.frame({ BackgroundColor3 = Color3.fromRGB(30, 26, 48), BackgroundTransparency = 0.2, Size = UDim2.new(1, -10, 0, 52), LayoutOrder = i, Parent = sf })
@@ -701,7 +709,7 @@ function M.build(ctx)
 		end)
 	end })
 	table.insert(hits, { p = Vector2.new(L.DESK[1], L.DESK[2]), lbl = "話す", who = "受付のメアリ", ic = "Icon/talk", my = -150, far = 80, fn = function()
-		bubble(L.RECEP[1], L.RECEP[2] - 80, "いらっしゃいませ！お友だちのお部屋を見学できますよ。ご自分のお部屋へは、となりのエレベーターでどうぞ。")
+		bubble(L.RECEP[1], L.RECEP[2] - 80, "いらっしゃいませ！ご自分のお部屋へご案内しますね。お友だちのお部屋の見学もできますよ。")
 		visitList(ctx)
 	end })
 	table.insert(hits, { p = Vector2.new(L.ELEV_FRONT[1], L.ELEV_FRONT[2]), lbl = "乗る", who = "エレベーター", ic = "Icon/talk", my = -230, far = 70, fn = function()

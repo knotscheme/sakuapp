@@ -6727,8 +6727,27 @@ RunService.RenderStepped:Connect(function(dt)
 					oy += math.floor(4 * d + 0.5)
 					rot += 7 * d * (if a.flip then -1 else 1) + (if math.floor(b / 2) % 2 == 0 then 2 else -2)
 				end
-				if a.sit and scene == "town" then
-					oy -= a.sit -- ラウンジのソファに座っている
+				-- ラウンジのソファに座っている：マイルームと同じ形（こしから下をかくして、靴の裏を見せる）。a.sit＝座面の高さ
+				local sit = if scene == "town" and not a.fall then a.sit else nil
+				if sit and not a.sclip then
+					a.sclip = UI.frame({ BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 2, Parent = a.root })
+					local so = Sprite.new("Home/soles")
+					so.Size = UDim2.fromOffset(20, 9)
+					so.AnchorPoint = Vector2.new(0.5, 0)
+					so.ZIndex = 3
+					so.Parent = a.root
+					a.soles = so
+				end
+				if a.sclip then
+					a.sclip.Visible = sit ~= nil
+					a.soles.Visible = sit ~= nil
+					a.img.Parent = if sit then a.sclip else a.root
+				end
+				if sit then
+					a.sclip.Position = UDim2.fromOffset(-70, -130)
+					a.sclip.Size = UDim2.fromOffset(140, 130 - sit)
+					a.soles.Position = UDim2.fromOffset(0, -sit - 1)
+					ox, oy = ox + 70, oy + 130 - sit + 13
 				end
 				a.img.Position = UDim2.fromOffset(ox, oy)
 				a.img.Rotation = rot
