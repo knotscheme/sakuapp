@@ -365,14 +365,8 @@ local function funnel(plr: Player, d, st: number)
 	end
 	d.fun = st
 end
-local ownerTest: ((Player) -> boolean)? = nil -- 下で isOwner を入れる（オーナーは入るたびに序章を見なおせる）
 local function onJoin(plr: Player)
 	local d = PD.load(plr)
-	if d and ownerTest and ownerTest(plr) then
-		-- 確認用：オーナーは入るたびに序章とキャラ作成をもう一度
-		d.pro = nil
-		d.made = nil
-	end
 	if d and d.fun == nil then
 		d.fun = if (d.tut or 0) == 0 then 0 else -1
 	end
@@ -1437,7 +1431,6 @@ local function isOwner(plr: Player): boolean
 	return ok and rk >= 255
 end
 local admins: { [string]: any } = {} -- [ユーザーID] = ユーザー名、または { n = ユーザー名, c = 表示の色 }（DataStore MTR_Admin の "admins"）
-ownerTest = isOwner
 local function isAdmin(plr: Player): boolean
 	return isOwner(plr) or admins[tostring(plr.UserId)] ~= nil
 end

@@ -3666,7 +3666,7 @@ function P.story(ch: number?, st: number?)
 		local total = Story.stars(s, SS.ch)
 		local got = s.chest[tostring(SS.ch)] or 0
 		local nextC = C.chest[got + 1]
-		UI.btn(bar, { text = "★報酬 " .. total .. "/" .. #C.st * 3, kind = if nextC and total >= nextC.need then "gold" else "sub", ts = 12, size = UDim2.fromOffset(130, 36), order = 1 }, function()
+		UI.btn(bar, { text = "★報酬 " .. total .. "/" .. #C.st * 3, kind = if nextC and total >= nextC.need then "gold" else "sub", ts = 11, size = UDim2.fromOffset(88, 36), order = 1 }, function()
 			P.storyChest()
 		end)
 		local achN = 0
@@ -3675,11 +3675,19 @@ function P.story(ch: number?, st: number?)
 				achN += 1
 			end
 		end
-		UI.btn(bar, { text = "実績" .. (if achN > 0 then "（" .. achN .. "）" else ""), kind = if achN > 0 then "gold" else "sub", ts = 12, size = UDim2.fromOffset(110, 36), order = 2 }, function()
+		UI.btn(bar, { text = "実績" .. (if achN > 0 then "（" .. achN .. "）" else ""), kind = if achN > 0 then "gold" else "sub", ts = 11, size = UDim2.fromOffset(58, 36), order = 2 }, function()
 			P.event("story")
 		end)
-		UI.btn(bar, { text = "本・称号", kind = "sub", ts = 12, size = UDim2.fromOffset(110, 36), order = 3 }, function()
+		UI.btn(bar, { text = "本・称号", kind = "sub", ts = 11, size = UDim2.fromOffset(66, 36), order = 3 }, function()
 			P.storyMenu()
+		end)
+		-- 記憶のかけら：集めた数と、回想をもう一度
+		local memN = 0
+		for _ in (d and d.mem) or {} do
+			memN += 1
+		end
+		UI.btn(bar, { text = "かけら " .. memN .. "/7", kind = "sub", ts = 11, size = UDim2.fromOffset(70, 36), order = 4 }, function()
+			P.memories()
 		end)
 		-- 右：えらんだステージ
 		local sd = C.st[SS.st]
@@ -3765,6 +3773,58 @@ end
 
 -- 街の右上「ストーリー」：ストーリーの本（一度見たお話を読みかえす）と称号（つける・はずす）
 local smTab = "book"
+-- 記憶のかけら：章ボスをクリアすると1つずつもどる。集めたものは回想をもう一度見られる
+function P.memories()
+	local Memory = require(ReplicatedStorage:WaitForChild("Shared").Config.Memory)
+	open("memory", "記憶のかけら", 560, 340, function(body)
+		local d = ctx.prof()
+		local got = (d and d.mem) or {}
+		local n = 0
+		for _ in got do
+			n += 1
+		end
+		UI.text({ Text = "集めたかけら　<font color=\"#aee6ff\">" .. n .. " / " .. Memory.N .. "</font>　（ストーリーの各章のボスをクリアすると1つもどる）", RichText = true, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -110, 0, 28), Parent = body })
+		UI.btn(body, { text = "ステージへ", kind = "green", ts = 12, size = UDim2.fromOffset(100, 28), anchor = Vector2.new(1, 0), pos = UDim2.new(1, 0, 0, 0) }, function()
+			P.story()
+		end)
+		local sf = UI.scroll(body, UDim2.new(1, 0, 1, -34), UDim2.fromOffset(0, 34))
+		UI.vlist(sf, 5)
+		for i, M in Memory.LIST do
+			local has = got["c" .. i] == true
+			local r = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, -4, 0, 44), LayoutOrder = i, Parent = sf })
+			UI.grad(r, if has then UI.C.cardOn else UI.C.card, UI.C.card2)
+			UI.corner(r, 8)
+			UI.stroke(r, if has then Color3.fromRGB(140, 210, 255) else UI.C.edge, 1, if has then 0.2 else 0.55)
+			local ic = Sprite.new("Prologue/shard")
+			ic.Size = UDim2.fromOffset(32, 32)
+			ic.Position = UDim2.fromOffset(8, 6)
+			ic.ImageTransparency = if has then 0 else 0.75
+			ic.Parent = r
+			local rw = M.rw or {}
+			local rt = {}
+			if rw.mon and Monsters[rw.mon] then
+				table.insert(rt, Monsters[rw.mon].n)
+			end
+			if rw.book then
+				table.insert(rt, "魔導書")
+			end
+			if rw.gem then
+				table.insert(rt, "ダイヤ" .. rw.gem)
+			end
+			local open_ = Story.CH[i] ~= nil
+			local title = if has then "<font color=\"#aee6ff\">" .. i .. ".</font> " .. M.t else i .. ". ？？？"
+			local sub = if has then "もどったもの：" .. table.concat(rt, "・") elseif open_ then "第" .. i .. "章のボスをクリアでもどる" else "第" .. i .. "章（準備中）"
+			UI.text({ Text = title .. "\n<font size=\"11\" color=\"#a99cc8\">" .. sub .. "</font>", RichText = true, TextSize = 14, TextColor3 = if has then UI.C.text else UI.C.mute, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -170, 1, 0), Position = UDim2.fromOffset(48, 0), Parent = r })
+			if has then
+				UI.btn(r, { text = "回想を見る", kind = "sub", ts = 12, size = UDim2.fromOffset(100, 32), anchor = Vector2.new(1, 0.5), pos = UDim2.new(1, -6, 0.5, 0) }, function()
+					ctx.close()
+					require(script.Parent.Prologue).memory(i)
+				end)
+			end
+		end
+	end)
+end
+
 function P.storyMenu(tab: string?)
 	smTab = tab or smTab
 	open("smenu", "ストーリー", 640, 340, function(body)

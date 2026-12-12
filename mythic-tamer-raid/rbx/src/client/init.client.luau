@@ -196,6 +196,8 @@ local FOLK = {
 -- 野生のモンスター：草むらでじっとしている
 local WILD = { { 150, 360, "slime_Grass" }, { 250, 352, "rabbit_Grass" }, { 1110, 376, "turtle_Water" }, { 548, 540, "mushroom_Grass" }, { 800, 586, "beetle_Fire" } }
 -- 訓練場（街の左・x<0）のダミー：{ x, 足もとの y, 絵の番号（1 わら・2 よろい・3 丸太ゴーレム） }。石の台（中心 -340,440）の上
+-- 顔ハメパネルの穴の後ろに立つ足もと（サーバーの PHOTO.slots と同じ。tools/photopanel_cut.py の穴の中心から。実機で顔の中心が穴の中心にくる高さ）
+RV.PHOTO_SLOTS = { { 930, 921 }, { 987, 933 }, { 1042, 939 }, { 1107, 929 } }
 local TRAIN_DUMMY = { { -415, 458, 1 }, { -340, 440, 3 }, { -265, 458, 2 } }
 local TALK = { "10WAVEごとにボスが出るんだって。", "ボスを倒すとたまごが出るよ！", "深いWAVEのボスほど、いいたまごを落とすらしい。", "みんなでWAVEスキップにチェックすると、敵が早く出てくるよ。", "金のたまご、いつか孵してみたいなあ。", "噴水の水、きれいでしょ？", "餌の店の木の実、回復にべんりだよ。", "魔導書を変えると、モンスターがぐっと強くなるよ。", "クラスの館でクラスロールができるよ。英雄の心を宿すと、その力が使えるようになるよ。", "色ちがいのモンスターを見たことある？", "強化の鍛冶屋さん、腕はたしかだよ。", "モンスターはドラッグで編成を入れかえられるよ。", "ハードはきびしいけど、レアなたまごが出やすいんだ。", "服屋の新作、かわいかったなあ。" }
 local townHits = {} -- { p = 立つ場所, lbl = ボタンの字, far = 届く距離, fn = function }（近くで「話す」ボタン）
@@ -400,7 +402,7 @@ local function buildGround(sc: string, did: string?)
 		-- 顔ハメパネル（門の右の広場）：前で「顔を入れる」と、空いている穴の後ろに立つ（キャラの層で足もとの y で重ねる＝顔だけ見える）。穴の後ろで「撮影」
 		do
 			local PX, PY = 1015, 985 -- サーバーの PHOTO と同じ
-			local SLOTS = { { 930, 921 }, { 987, 933 }, { 1042, 939 }, { 1107, 929 } } -- tools/photopanel_cut.py の穴の中心から（実機で顔の中心が穴の中心にくる高さ。足もとの約 35 上）
+			local SLOTS = RV.PHOTO_SLOTS
 			if RV.photo then
 				RV.photo:Destroy()
 			end
@@ -6021,6 +6023,15 @@ R.State.OnClientEvent:Connect(function(st)
 				end
 				pa.seen = true
 				pa.owner = "p" .. p.u
+				-- 顔ハメパネルの穴に入っているあいだは、モンスターをかくす（パネルの前に出て写真のじゃまになるので）
+				local inPanel = false
+				for _, sl in RV.PHOTO_SLOTS do
+					if math.abs(p.x - sl[1]) < 8 and math.abs(p.y - sl[2]) < 8 then
+						inPanel = true
+						break
+					end
+				end
+				pa.root.Visible = not inPanel
 			end
 		end
 	else
