@@ -900,6 +900,17 @@ end
 
 local function tapPlay(rp: Vector2)
 	local me = S.me
+	-- ペットをタップ：かくすか聞く
+	local pet = S.pet
+	if pet and pet.img and not petHidden() and not S.visit then
+		local b = floorPt(pet.x, pet.y)
+		if math.abs(rp.X - b.X) * 2 < pet.w * 0.7 and rp.Y < b.Y + 4 and rp.Y > b.Y - pet.h * 0.9 then
+			S.ctx.confirm("ペットをかくしますか？", "部屋の中だけかくします（へやの設定でいつでも出せます）", "かくす", function()
+				M.setPet(false)
+			end)
+			return
+		end
+	end
 	local kind, i = hitItem(rp, true)
 	if kind == "w" and i then
 		local v = S.lay.wi[i]
@@ -1577,13 +1588,33 @@ function M.shop()
 	end
 end
 
+-- 部屋の中でペットを出す（on）・かくす。保存される
+function M.setPet(on: boolean)
+	if not S or S.visit then
+		return
+	end
+	local res = S.ctx.act("home", "pet", { on })
+	if res and res.ok and S then
+		if S.pet and not on then
+			S.pet.bed, S.pet.sleep = nil, false
+		end
+		S.ctx.toast(if on then "ペットを出しました" else "ペットをかくしました（へやの設定で出せます）")
+	end
+end
+
 -- 壁紙・床・BGM・広さ
 function M.style(tab: string?)
 	local ctx = S.ctx
 	tab = tab or "wall"
 	local _, body = ctx.open("へやの設定", 600, 400)
-	UI.tabs(body, { { "wall", "壁紙" }, { "floor", "床" }, { "bgm", "BGM" }, { "size", "広さ" }, { "pet", "ペット" } }, tab, function(k)
+	UI.tabs(body, { { "wall", "壁紙" }, { "floor", "床" }, { "bgm", "BGM" }, { "size", "広さ" } }, tab, function(k)
 		M.style(k)
+	end)
+	-- ペットを出す・かくす（どのタブでも右上に見える）
+	local hidP = petHidden()
+	UI.btn(body, { text = if hidP then "ペットを出す" else "ペットをかくす", kind = if hidP then "gold" else "sub", ts = 13, size = UDim2.fromOffset(130, 28), pos = UDim2.new(1, 0, 0, -1), anchor = Vector2.new(1, 0) }, function()
+		M.setPet(hidP)
+		M.style(tab)
 	end)
 	local area = UI.frame({ BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 34), Size = UDim2.new(1, 0, 1, -34), Parent = body })
 	local h = home()
@@ -1618,27 +1649,6 @@ function M.style(tab: string?)
 					go()
 				else
 					ctx.confirm((if tab == "wall" then "壁紙" else "床") .. "を買いますか？", s.n, "購入する", go, { price = { "coin", s.price } })
-				end
-			end)
-		end
-	elseif tab == "pet" then
-		-- 部屋の中でペット（モンスター）を出す・かくす（保存される。街やバトルでは出たまま）
-		local hid = petHidden()
-		UI.text({ Text = "部屋の中でペットを出すかどうか（街やバトルでは出たままです）", TextSize = 14, TextColor3 = UI.C.lav, TextWrapped = true, Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, 10), Parent = area })
-		local row = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 64), Size = UDim2.fromOffset(340, 48), Parent = area })
-		UI.hlist(row, 12, true)
-		for n, on in { true, false } do
-			local cur = (not hid) == on
-			UI.btn(row, { text = if on then "出す" else "かくす", kind = if cur then "gold" else "sub", ts = 16, size = UDim2.fromOffset(150, 46), order = n }, function()
-				if cur then
-					return
-				end
-				local res = ctx.act("home", "pet", { on })
-				if res and res.ok and S then
-					if S.pet and not on then
-						S.pet.bed, S.pet.sleep = nil, false
-					end
-					M.style("pet")
 				end
 			end)
 		end
