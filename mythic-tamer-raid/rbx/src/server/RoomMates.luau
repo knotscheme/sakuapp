@@ -117,6 +117,31 @@ function M.reav(plr: Player)
 	end
 end
 
+-- 家電を使った・つけた／消した：同じ部屋の人へ（i＝家具の番号、on＝つけた・消した。ないときはその場で使った）
+local lastFx: { [Player]: number } = {}
+function M.fx(plr: Player, t: any)
+	local room = roomOf[plr]
+	local i = tonumber(t.fx)
+	if not room or not i or i < 1 or i > 200 or i % 1 ~= 0 then
+		return
+	end
+	local now = os.clock()
+	if lastFx[plr] and now - lastFx[plr] < 0.2 then
+		return
+	end
+	lastFx[plr] = now
+	local e = { i = i }
+	if type(t.on) == "boolean" then
+		if room ~= plr.UserId then
+			return -- つける・消すは部屋の主だけ
+		end
+		e.on = t.on
+	end
+	for _, p in others(plr, room) do
+		send(p, "fx", plr.UserId, e)
+	end
+end
+
 -- 部屋の主が模様替えした：中にいる人へ新しい部屋を送る
 function M.lay(owner: Player, h)
 	for _, p in others(owner, owner.UserId) do
@@ -126,6 +151,7 @@ end
 
 Players.PlayerRemoving:Connect(function(plr)
 	M.leave(plr)
+	lastFx[plr] = nil
 end)
 
 return M

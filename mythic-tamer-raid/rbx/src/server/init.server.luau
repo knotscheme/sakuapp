@@ -109,6 +109,10 @@ R.RoomSync.OnServerEvent:Connect(function(p, t)
 		Home.Mates.reav(p)
 		return
 	end
+	if type(t) == "table" and t.fx ~= nil then
+		Home.Mates.fx(p, t)
+		return
+	end
 	Home.Mates.pos(p, t)
 end)
 

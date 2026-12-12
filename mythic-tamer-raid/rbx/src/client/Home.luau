@@ -36,13 +36,20 @@ local SEATS = {
 	canechair = { xs = { 0 }, hip = 16 },
 	lxsofa = { xs = { -18, 18 }, hip = 18 },
 	lxchair = { xs = { 0 }, hip = 18 },
+	cfsofa = { xs = { -18, 18 }, hip = 17 },
+	cfchair = { xs = { 0 }, hip = 17 },
+	ubsofa = { xs = { -18, 18 }, hip = 17 },
+	ubchair = { xs = { -18 }, hip = 18 }, -- 左がいす・右はオットマン
 }
--- 寝る：絵を横にして、頭だけをまくらの上に（体はふとんの下）。家具の下のまん中から見た位置
+-- 寝る：絵を横にして、体ごとマットレスの上に（ふとんに埋めない）。家具の下のまん中から見た位置
+local ON_BED = { -80, -130, 80, 20 }
 local LIE = {
-	bed = { c = Vector2.new(-16.5, -43), cf = Vector2.new(16.5, -38), clip = { -42, -64, -8, -12 } },
-	mbed = { c = Vector2.new(-4, -28), cf = Vector2.new(4, -29), clip = { -46, -60, 46, -18 } }, -- かけ布団がうすいので、体ごとマットレスの上に寝かせる
-	lxbed = { c = Vector2.new(-2, -36), cf = Vector2.new(2, -37), clip = { -32, -75, 38, -26 } },
-	wbed = { c = Vector2.new(-8, -32), cf = Vector2.new(8, -33), clip = { -40, -70, 46, -22 } },
+	bed = { c = Vector2.new(-10, -44), cf = Vector2.new(10, -44), clip = ON_BED },
+	mbed = { c = Vector2.new(-4, -37), cf = Vector2.new(4, -37), clip = ON_BED },
+	lxbed = { c = Vector2.new(-2, -45), cf = Vector2.new(2, -45), clip = ON_BED },
+	wbed = { c = Vector2.new(-6, -41), cf = Vector2.new(6, -41), clip = ON_BED },
+	cfbed = { c = Vector2.new(-4, -35), cf = Vector2.new(4, -35), clip = ON_BED },
+	ubbed = { c = Vector2.new(-4, -33), cf = Vector2.new(4, -33), clip = ON_BED },
 	-- up＝まくらが奥にある正面向きのベッド：絵は立てたまま、頭（あごまで）だけをまくらの上に。hx,hy＝頭のまん中
 	sbed = { up = true, hx = -6, hy = -52 },
 	pbed = { up = true, hx = 0, hy = -37 },
@@ -131,9 +138,18 @@ local function dispSize(name: string): (number, number)
 	end
 	return 40, 40
 end
+-- 消えた絵（Home/<id>_off）があるか
+local offOK: { [string]: boolean } = {}
+local function hasOff(k: string): boolean
+	if offOK[k] == nil then
+		local ok, id = pcall(Sprite.content, "Home/" .. k .. "_off")
+		offOK[k] = ok and id ~= nil and id ~= ""
+	end
+	return offOK[k]
+end
 local function itemImg(v): string
 	local c = C.ITEMS[v[1]]
-	if c and c.act == "toggle" and v[5] == false then
+	if c and c.act == "toggle" and v[5] == false and hasOff(v[1]) then
 		return v[1] .. "_off"
 	end
 	return v[1]
@@ -221,12 +237,31 @@ local function placeObj(o)
 			o.foot.Position = UDim2.fromOffset(SIDE + v[2], fy0() + v[3])
 			o.foot.Size = UDim2.fromOffset(c.fw, c.fd)
 		end
-		-- 明かり（スタンドライト・だんろ）：ついていれば後ろにやわらかい光
-		if o.glow then
-			o.glow.Visible = v[5] ~= false
-			o.glow.Position = UDim2.fromOffset(p.X, p.Y - o.h * (if v[1] == "lamp" then 0.78 else 0.35))
+		-- 家電：明かり（ついていれば後ろにやわらかい光）・画面（つけると映る）。絵の左上からの割合
+		local on = v[5] ~= false
+		o.on = on
+		local fx = c.fx
+		local function at(fx0: number, fy0: number): Vector2
+			local fxx = if v[4] then 1 - fx0 else fx0
+			return Vector2.new(p.X - o.w / 2 + o.w * fxx, p.Y - o.h + o.h * fy0)
+		end
+		o.at = at
+		if o.glow and fx and fx.light then
+			local q = at(fx.light[1], fx.light[2])
+			o.glow.Visible = on
+			o.glow.Position = UDim2.fromOffset(q.X, q.Y)
 			o.glow.ZIndex = img.ZIndex - 1
 		end
+		if o.scr and fx and fx.screen then
+			local a, b = at(fx.screen[1], fx.screen[2]), at(fx.screen[3], fx.screen[4])
+			o.scr.Position = UDim2.fromOffset(math.min(a.X, b.X), a.Y)
+			o.scr.Size = UDim2.fromOffset(math.abs(b.X - a.X), b.Y - a.Y)
+			o.scr.ZIndex = img.ZIndex + 1
+			o.scr.BackgroundColor3 = if on then Color3.new(1, 1, 1) else Color3.fromRGB(14, 16, 22)
+			o.scrG.Enabled = on
+			o.scr.BackgroundTransparency = if on then 0 else 0.15
+		end
+		o.dim = c.act == "toggle" and not on and not hasOff(v[1]) and not (fx and fx.screen)
 	else
 		local v = S.lay.wi[o.i]
 		if o.nm ~= v[1] then
@@ -242,7 +277,7 @@ local function placeObj(o)
 	end
 	local sel = S.edit and S.sel and S.sel.kind == o.kind and S.sel.i == o.i
 	local bad = S.edit and not valid(o.kind, o.i)
-	img.ImageColor3 = if bad then Color3.fromRGB(255, 110, 110) elseif sel then Color3.fromRGB(255, 240, 170) else Color3.new(1, 1, 1)
+	img.ImageColor3 = if bad then Color3.fromRGB(255, 110, 110) elseif sel then Color3.fromRGB(255, 240, 170) elseif o.dim then Color3.fromRGB(165, 160, 175) else Color3.new(1, 1, 1)
 	if o.foot then
 		o.foot.Visible = S.edit and o.kind == "f"
 		o.foot.BackgroundColor3 = if bad then UI.C.red elseif sel then Color3.fromRGB(90, 225, 120) else Color3.fromRGB(120, 200, 255)
@@ -258,6 +293,9 @@ local function drawItems()
 		if o.glow then
 			o.glow:Destroy()
 		end
+		if o.scr then
+			o.scr:Destroy()
+		end
 	end
 	S.objs = {}
 	for i, _ in S.lay.it do
@@ -267,15 +305,22 @@ local function drawItems()
 		img.Parent = S.ents
 		local foot = UI.frame({ BackgroundTransparency = 0.6, ZIndex = 6, Parent = S.footL })
 		local o = { kind = "f", i = i, img = img, foot = foot }
-		local k = S.lay.it[i][1]
-		if k == "lamp" or k == "fire" then
+		local fx = C.ITEMS[S.lay.it[i][1]] and C.ITEMS[S.lay.it[i][1]].fx
+		if fx and fx.light then
 			local g = Sprite.new("Misc/glow")
 			g.AnchorPoint = Vector2.new(0.5, 0.5)
-			g.Size = UDim2.fromOffset(if k == "lamp" then 90 else 130, if k == "lamp" then 90 else 110)
+			g.Size = UDim2.fromOffset(fx.light[3], math.floor(fx.light[3] * 0.9))
 			g.ImageColor3 = Color3.fromRGB(255, 200, 110)
 			g.ImageTransparency = 0.35
 			g.Parent = S.ents
 			o.glow = g
+		end
+		if fx and fx.screen then
+			-- テレビ・パソコンの画面：ついていると色がゆっくり変わる番組
+			local f = UI.frame({ BorderSizePixel = 0, Parent = S.ents })
+			local g = Instance.new("UIGradient")
+			g.Parent = f
+			o.scr, o.scrG = f, g
 		end
 		placeObj(o)
 		table.insert(S.objs, o)
@@ -609,6 +654,100 @@ local function sendPos(dt: number)
 	end
 end
 
+-- 家電の動き（音符・風・湯気・画面）。部屋の絵の上に小さい絵を出して、動かしてから消す
+local TS = game:GetService("TweenService")
+local PROG = { -- テレビの番組（色の組み合わせ）
+	{ Color3.fromRGB(90, 170, 255), Color3.fromRGB(140, 230, 160) },
+	{ Color3.fromRGB(255, 150, 90), Color3.fromRGB(255, 220, 120) },
+	{ Color3.fromRGB(170, 120, 255), Color3.fromRGB(255, 140, 200) },
+	{ Color3.fromRGB(80, 200, 200), Color3.fromRGB(40, 90, 170) },
+}
+local function bit(o, p: Vector2, txt: string?, col: Color3, sz: number, to: Vector2, t: number)
+	local g
+	if txt then
+		g = UI.text({ Text = txt, TextSize = sz, TextColor3 = col, Font = Enum.Font.GothamBold, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(sz * 2, sz * 2), Parent = S.ents })
+		UI.stroke(g, Color3.fromRGB(40, 30, 50), 1).ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+	else
+		g = UI.frame({ BackgroundColor3 = col, BackgroundTransparency = 0.35, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(sz, sz), Parent = S.ents })
+		UI.corner(g, 99)
+	end
+	g.Position = UDim2.fromOffset(p.X, p.Y)
+	g.ZIndex = o.img.ZIndex + 2
+	local info = TweenInfo.new(t, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+	TS:Create(g, info, { Position = UDim2.fromOffset(p.X + to.X, p.Y + to.Y) }):Play()
+	if txt then
+		TS:Create(g, info, { TextTransparency = 1 }):Play()
+	else
+		TS:Create(g, info, { BackgroundTransparency = 1, Size = UDim2.fromOffset(sz * 1.8, sz * 1.8) }):Play()
+	end
+	task.delay(t, function()
+		g:Destroy()
+	end)
+end
+local function objOf(i: number)
+	for _, o in S.objs or {} do
+		if o.kind == "f" and o.i == i then
+			return o
+		end
+	end
+	return nil
+end
+local function useFx(i: number)
+	local o = objOf(i)
+	local v = S.lay.it[i]
+	local c = v and C.ITEMS[v[1]]
+	if not o or not o.at or not c or not c.fx or not c.fx.puff then
+		return
+	end
+	local pf = c.fx.puff
+	local p = o.at(pf[1], pf[2])
+	local col = if pf.cold then Color3.fromRGB(200, 235, 255) else Color3.fromRGB(255, 255, 255)
+	for n = 0, 5 do
+		task.delay(n * 0.15, function()
+			if S and o.img.Parent then
+				bit(o, p + Vector2.new(math.random(-3, 3), 0), nil, col, 6, Vector2.new(math.random(-6, 6), if pf.cold then 14 else -22), 1.1)
+			end
+		end)
+	end
+end
+-- 毎フレーム：ついている家電を動かす
+local function fxTick(dt: number)
+	S.fxT = (S.fxT or 0) + dt
+	local t = S.fxT
+	for _, o in S.objs or {} do
+		local v = o.kind == "f" and S.lay.it[o.i]
+		local c = v and C.ITEMS[v[1]]
+		local fx = c and c.fx
+		if fx and o.at then
+			if o.scr and o.on then
+				local pr = PROG[math.floor(t / 4 + o.i) % #PROG + 1]
+				o.scrG.Color = ColorSequence.new(pr[1], pr[2])
+				o.scrG.Rotation = 90
+				o.scrG.Offset = Vector2.new(0, math.sin(t * 1.3 + o.i) * 0.35)
+			end
+			if fx.sway then
+				o.img.Rotation = if o.on then math.sin(t * 1.6 + o.i) * 3 else 0
+			end
+			o.fxN = (o.fxN or 0) - dt
+			if o.on and o.fxN <= 0 then
+				if fx.notes then
+					o.fxN = 0.9
+					local p = o.at(fx.notes[1], fx.notes[2])
+					local cols = { Color3.fromRGB(255, 220, 120), Color3.fromRGB(160, 220, 255), Color3.fromRGB(255, 170, 210) }
+					bit(o, p, if math.random() < 0.5 then "♪" else "♫", cols[math.random(#cols)], 11, Vector2.new(math.random(-14, 14), -34), 1.8)
+				elseif fx.wind then
+					o.fxN = 0.35
+					local p = o.at(fx.wind[1], fx.wind[2])
+					local dir = if math.sin(t * 1.6 + o.i) > 0 then 1 else -1
+					bit(o, p + Vector2.new(0, math.random(-4, 4)), nil, Color3.fromRGB(225, 245, 255), 4, Vector2.new(dir * 26, math.random(-3, 6)), 0.8)
+				else
+					o.fxN = 1e9
+				end
+			end
+		end
+	end
+end
+
 -- 家具を使う（前まで歩いてから）
 local function useItem(i: number)
 	local v = S.lay.it[i]
@@ -640,6 +779,18 @@ local function useItem(i: number)
 		v[5] = not (v[5] ~= false)
 		refreshObjs()
 		Audio.sfx("click")
+		if S.sync then
+			S.sync:FireServer({ fx = i, on = v[5] })
+		end
+	elseif c.act == "use" then
+		useFx(i)
+		Audio.sfx("click")
+		if c.said then
+			S.ctx.toast(c.said)
+		end
+		if S.sync then
+			S.sync:FireServer({ fx = i })
+		end
 	elseif S.visit and (c.act == "closet" or c.act == "chest") then
 		S.ctx.toast("見学中は使えません")
 	elseif c.act == "closet" then
@@ -703,8 +854,8 @@ local function placeAv(ent, dt: number)
 				-- すねだけを座面の下に出すと、足が短く浮いて見えて不自然だった
 				-- 上半身ともも（こしの下 6 ドット）を座面に。その下に靴の裏を見せる（足をこちらに向けて座る形）
 				cx, cy = 0, -st.hip - 27
-				clip = { -70, -130, 70, -st.hip + 5 }
-				soles = -st.hip + 4
+				clip = { -70, -130, 70, -st.hip }
+				soles = -st.hip - 1
 			end
 		end
 	end
@@ -751,7 +902,7 @@ local function nearUse(): any
 	local best, bd = nil, math.huge
 	for i, v in S.lay.it do
 		local c = C.ITEMS[v[1]]
-		if c and c.act and (not S.visit or c.act == "sit" or c.act == "lie") then
+		if c and c.act and (not S.visit or c.act == "sit" or c.act == "lie" or c.act == "use") then
 			local ex = math.clamp(me.x, v[2], v[2] + c.fw)
 			local dx = math.abs(me.x - ex)
 			local dy = me.y - (v[3] + c.fd)
@@ -785,7 +936,10 @@ local function updateAct()
 			local v = S.lay.it[target]
 			local c = C.ITEMS[v[1]]
 			if c.act == "toggle" then
-				label = if v[5] ~= false then "けす" else "つける"
+				local tl = c.tl or { "つける", "けす" }
+				label = if v[5] ~= false then tl[2] else tl[1]
+			elseif c.act == "use" then
+				label = c.use
 			elseif c.act == "pet" then
 				label = if S.pet and S.pet.bed == target then "ペットをおこす" else "ペットをねかせる"
 			else
@@ -897,6 +1051,7 @@ local function step(dt: number)
 		end
 	end
 	layout()
+	fxTick(dt)
 	if S.edit then
 		if S.drag and S.dragMove and S.dragP then
 			S.dragMove = false
@@ -2053,6 +2208,17 @@ function M.open(ctx, visitUid: number?)
 				local o = S.others[a]
 				if o then
 					applySt(o, b)
+				end
+			elseif kind == "fx" and type(b) == "table" and not S.edit then
+				-- 同じ部屋の人が家電を使った・つけた／消した
+				local i = tonumber(b.i)
+				local v = i and S.lay.it[i]
+				local c = v and C.ITEMS[v[1]]
+				if c and c.act == "toggle" and type(b.on) == "boolean" then
+					v[5] = b.on
+					refreshObjs()
+				elseif c and c.act == "use" then
+					useFx(i)
 				end
 			elseif kind == "leave" then
 				local o = S.others[a]
