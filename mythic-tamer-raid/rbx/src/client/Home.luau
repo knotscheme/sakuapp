@@ -749,7 +749,7 @@ local function updateAct()
 	if S.edit then
 		key = nil
 	elseif me.seat then
-		key, label = "up", "たつ"
+		key = nil -- 立つのは歩くか床をタップ（ボタンは出さない）
 	else
 		target = nearUse()
 		if target == "door" then
@@ -778,13 +778,29 @@ local function updateAct()
 	if not label then
 		return
 	end
-	local b = UI.btn(S.actBox, { text = label, kind = "gold", ts = 14, size = UDim2.new(1, 0, 0, 32) }, function()
+	-- 小さく控えめに：うす暗い半透明の札に白い文字
+	local b = Instance.new("TextButton")
+	b.Text = label
+	b.Font = UI.FONT
+	b.TextSize = 12
+	b.TextColor3 = Color3.new(1, 1, 1)
+	b.AutoButtonColor = false
+	b.BackgroundColor3 = Color3.fromRGB(12, 10, 20)
+	b.BackgroundTransparency = 0.45
+	b.AnchorPoint = Vector2.new(0.5, 1)
+	b.Position = UDim2.new(0.5, 0, 1, 0)
+	b.AutomaticSize = Enum.AutomaticSize.X
+	b.Size = UDim2.fromOffset(0, 24)
+	b.ZIndex = 12
+	b.Parent = S.actBox
+	UI.corner(b, 12)
+	UI.pad(b, 10, 0)
+	b.Activated:Connect(function()
 		if not S or S.edit then
 			return
 		end
-		if S.me.seat then
-			standUp()
-		elseif S.actI == "door" then
+		UI.click()
+		if S.actI == "door" then
 			M.close()
 			return
 		elseif S.actI then
@@ -792,10 +808,6 @@ local function updateAct()
 		end
 		S.actK = nil
 	end)
-	b.ZIndex = 12
-	-- 下向きの小さな三角（吹き出しのしっぽ）
-	local tail = UI.frame({ BackgroundColor3 = Color3.fromRGB(255, 206, 84), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 33), Size = UDim2.fromOffset(9, 9), Rotation = 45, ZIndex = 11, Parent = S.actBox })
-	UI.stroke(tail, Color3.fromRGB(58, 34, 14), 2, 0)
 	UI.pop(S.actBox)
 end
 
