@@ -133,6 +133,21 @@ function M.fits(it, list, w: number, d: number, skip: number?): boolean
 	return true
 end
 
+-- 壁の家具のまん中を壁のマス（WCELL）にそろえて、壁の中に入るようにする
+-- （大きさの半分がマスの倍数でない家具は、端でそろえると はみ出すので、内側のマスにする）
+function M.wsnap(k: string, x: number, y: number, w: number): (number, number)
+	local s = M.WSIZE[k]
+	if not s then
+		return x, y
+	end
+	local g = M.WCELL
+	local x0, x1 = math.ceil(s[1] / 2 / g) * g, math.floor((w - s[1] / 2) / g) * g
+	local y0, y1 = math.ceil(s[2] / 2 / g) * g, math.floor((M.WALL_H - s[2] / 2) / g) * g
+	x = math.clamp(math.floor(x / g + 0.5) * g, x0, math.max(x0, x1))
+	y = math.clamp(math.floor(y / g + 0.5) * g, y0, math.max(y0, y1))
+	return x, y
+end
+
 -- 壁の家具 wi = { k, x, y }（x,y＝絵のまん中）
 function M.wfits(it, list, w: number, skip: number?): boolean
 	local s = M.WSIZE[it[1]]

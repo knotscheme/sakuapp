@@ -723,9 +723,7 @@ local function moveSel(rp: Vector2)
 		end
 	else
 		local v = S.lay.wi[d.i]
-		local s = C.WSIZE[v[1]]
-		local x = math.clamp(snapTo(rp.X - SIDE - d.off.X, C.WCELL), s[1] / 2, Z.w - s[1] / 2)
-		local y = math.clamp(snapTo(TOP + C.WALL_H - rp.Y - d.off.Y, C.WCELL), s[2] / 2, C.WALL_H - s[2] / 2)
+		local x, y = C.wsnap(v[1], rp.X - SIDE - d.off.X, TOP + C.WALL_H - rp.Y - d.off.Y, Z.w)
 		if x ~= v[2] or y ~= v[3] then
 			v[2], v[3] = x, y
 			refreshObjs()
@@ -773,7 +771,7 @@ local function findSpot(k: string): (number?, number?)
 		local best, bd = nil, math.huge
 		for y = s[2] / 2, C.WALL_H - s[2] / 2, C.WCELL * 2 do
 			for x = s[1] / 2, Z.w - s[1] / 2, C.WCELL * 2 do
-				local x2, y2 = snapTo(x, C.WCELL), snapTo(y, C.WCELL)
+				local x2, y2 = C.wsnap(k, x, y, Z.w)
 				local e = { k, x2, y2 }
 				if C.wfits(e, S.lay.wi, Z.w) then
 					local dd = math.abs(x2 - Z.w / 2) + math.abs(y2 - C.WALL_H * 0.6) * 2

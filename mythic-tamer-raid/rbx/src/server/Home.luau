@@ -101,7 +101,8 @@ function OPS.save(d, lay)
 		if used[k] > (d.furn[k] or 0) then
 			return { err = "持っていない家具があります" }
 		end
-		local e = { k, snap(x, C.WCELL), snap(y, C.WCELL) }
+		local sx, sy = C.wsnap(k, x, y, S.w)
+		local e = { k, sx, sy }
 		if not C.wfits(e, wi, S.w) then
 			return { err = "置けない場所の家具があります" }
 		end
