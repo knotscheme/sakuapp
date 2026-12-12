@@ -18,7 +18,7 @@ local AY = 118 / 128 -- アバターの絵の足もとの高さ（街と同じ�
 local VIEW_H = 380 -- 街と同じ：画面の縦に入るピクセル（キャラの大きさを街とそろえる）
 -- アバターの絵（96×96 で表示）：まん中から足もとまで 40.5、こしは足もとから 13.5 上
 local CY_STAND = -(AY - 0.5) * 96
--- 座る：xs＝座る所（家具のまん中から）、hip＝床からこしまでの高さ。こしより下は見せない（座った形に見える）
+-- 座る：xs＝座る所（家具のまん中から）、hip＝床からこしまでの高さ。もも（絵の 75〜80 ドット目）をぬいて、足を短く見せる（座った形）
 -- 家具の絵と重ねた見本で決めた（scratchpad/seatprev.py）
 local SEATS = {
 	chair = { xs = { 0 }, hip = 17 },
@@ -350,6 +350,15 @@ local function drawRoom()
 	img.ZIndex = 2
 	img.Parent = me.clip
 	me.img = img
+	-- 座ったときの足（ひざから下）。もも（こしの下 5 ドット）をぬいて、こしのすぐ下につなげる
+	me.clip2 = UI.frame({ BackgroundTransparency = 1, ClipsDescendants = true, Visible = false, ZIndex = 2, Parent = me.root })
+	local img2 = Instance.new("ImageLabel")
+	img2.BackgroundTransparency = 1
+	img2.Size = UDim2.fromOffset(96, 96)
+	img2.AnchorPoint = Vector2.new(0.5, 0.5)
+	img2.ZIndex = 2
+	img2.Parent = me.clip2
+	me.img2, me.img2f = img2, nil
 	me.pose = nil
 	if S.ctx.av then
 		Sprite.applyAvatar(img, S.ctx.av, me.flip, "i0")
@@ -717,6 +726,7 @@ local function step(dt: number)
 	local px, py = me.x, me.y
 	local cx, cy, rot = 0, CY_STAND, 0
 	local clip = { -70, -130, 70, 20 }
+	local legs = nil
 	if me.seat then
 		local v = S.lay.it[me.seat.i]
 		local c = v and C.ITEMS[v[1]]
@@ -735,8 +745,9 @@ local function step(dt: number)
 			else
 				local st = SEATS[v[1]] or { hip = 16 }
 				px += me.seat.sx or 0
-				cx, cy = 0, -st.hip + CY_STAND + 13.5
-				clip = { -70, -130, 70, -st.hip + 3 }
+				cx, cy = 0, -st.hip - 27 -- こし（絵の 75 ドット目）が座面に
+				clip = { -70, -130, 70, -st.hip }
+				legs = -st.hip
 			end
 		end
 	end
@@ -747,6 +758,17 @@ local function step(dt: number)
 	me.clip.Size = UDim2.fromOffset(clip[3] - clip[1], clip[4] - clip[2])
 	me.img.Position = UDim2.fromOffset(cx - clip[1], cy - clip[2])
 	me.img.Rotation = rot
+	me.clip2.Visible = legs ~= nil
+	if legs then
+		if me.img2f ~= me.flip and S.ctx.av then
+			me.img2f = me.flip
+			Sprite.applyAvatar(me.img2, S.ctx.av, me.flip, "i0")
+		end
+		-- 絵の 80 ドット目から下（すね・くつ）を、こしの線のすぐ下に
+		me.clip2.Position = UDim2.fromOffset(-70, legs)
+		me.clip2.Size = UDim2.fromOffset(140, 17)
+		me.img2.Position = UDim2.fromOffset(70, 48 - 80)
+	end
 	me.shadow.Visible = me.seat == nil
 	if me.moving then
 		me.t = (me.t or 0) + dt
