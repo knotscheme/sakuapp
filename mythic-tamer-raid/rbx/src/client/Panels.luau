@@ -112,6 +112,7 @@ end
 local function open(name: string, title: string, w: number, h: number, draw: (body: Frame) -> ())
 	if GROUPS[name] then
 		title = "" -- タイトルのかわりにタブ
+		w, h = 740, 340 -- タブで切りかえる窓は同じ大きさ（切りかえても窓がガタつかない）
 	end
 	local box, body, bw, bh = ctx.open(title, w, h, function()
 		if P.current == name then

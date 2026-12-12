@@ -1528,9 +1528,12 @@ do
 			if scene ~= "town" then
 				return
 			end
+			-- ラウンジの中では「街へ」（館の前にもどる）
+			local me = actors["p" .. myId]
+			local inL = me and RV.Lounge and RV.Lounge.inLounge(me.x)
 			task.spawn(function()
 				local ok, res = pcall(function()
-					return R.Act:InvokeServer("home", "lobby", "menu")
+					return R.Act:InvokeServer("home", if inL then "exit" else "lobby", "menu")
 				end)
 				if ok and res and res.err then
 					RV.homeCtx().toast(res.err)
@@ -1593,6 +1596,25 @@ do
 					c.Thickness = 2.5
 				end
 			end
+		end
+		if it[2] == "マイルーム" then
+			-- ラウンジにいるあいだは「街へ」に変わる
+			local inL = false
+			RunService.Heartbeat:Connect(function()
+				local me = actors["p" .. myId]
+				local now = scene == "town" and me ~= nil and RV.Lounge ~= nil and RV.Lounge.inLounge(me.x)
+				if now ~= inL then
+					inL = now
+					lt.Text = if now then "街へ" else "マイルーム"
+					lt.TextSize = if now then 10 else 8
+					local k = "Icon/menu_town"
+					local okT, _, tw = pcall(Sprite.content, k)
+					if not (okT and tw and tw > 0) then
+						k = "Icon/fountain" -- 街のアイコンの絵がまだないとき
+					end
+					Sprite.apply(ic :: any, if now then k else "Icon/menu_room")
+				end
+			end)
 		end
 		if it[2] == "たまご" then
 			eggBadge = badge(b)
