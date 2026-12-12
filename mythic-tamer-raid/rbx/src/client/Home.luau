@@ -322,6 +322,14 @@ local function buildAv(ent)
 	img2.ZIndex = 2
 	img2.Parent = ent.clip2
 	ent.img2, ent.img2f = img2, nil
+	-- 座ったときの靴の裏（こちらに足を向けて座っている形）。assets/raw/home/soles_1x.png
+	local so = Sprite.new("Home/soles")
+	so.Size = UDim2.fromOffset(20, 9)
+	so.AnchorPoint = Vector2.new(0.5, 0)
+	so.ZIndex = 3
+	so.Visible = false
+	so.Parent = ent.root
+	ent.soles = so
 	ent.pose = nil
 	if ent.av then
 		Sprite.applyAvatar(img, ent.av, ent.flip, "i0")
@@ -666,6 +674,7 @@ local function placeAv(ent, dt: number)
 	local cx, cy, rot = 0, CY_STAND, 0
 	local clip = { -70, -130, 70, 20 }
 	local legs = nil
+	local soles = nil
 	if ent.seat then
 		local v = S.lay.it[ent.seat.i]
 		local c = v and C.ITEMS[v[1]]
@@ -692,8 +701,10 @@ local function placeAv(ent, dt: number)
 				px += ent.seat.sx or 0
 				-- こし（絵の 75 ドット目）を座面に沈めて、下（もも・すね）は見せない。
 				-- すねだけを座面の下に出すと、足が短く浮いて見えて不自然だった
-				cx, cy = 0, -st.hip - 23
-				clip = { -70, -130, 70, -st.hip + 2 }
+				-- 上半身ともも（こしの下 6 ドット）を座面に。その下に靴の裏を見せる（足をこちらに向けて座る形）
+				cx, cy = 0, -st.hip - 27
+				clip = { -70, -130, 70, -st.hip + 5 }
+				soles = -st.hip + 4
 			end
 		end
 	end
@@ -705,6 +716,12 @@ local function placeAv(ent, dt: number)
 	ent.img.Position = UDim2.fromOffset(cx - clip[1], cy - clip[2])
 	ent.img.Rotation = rot
 	ent.clip2.Visible = legs ~= nil
+	if ent.soles then
+		ent.soles.Visible = soles ~= nil
+		if soles then
+			ent.soles.Position = UDim2.fromOffset(0, soles) -- root は座る所（家具のまん中＋sx）の床
+		end
+	end
 	if legs then
 		if ent.img2f ~= ent.flip and ent.av then
 			ent.img2f = ent.flip
