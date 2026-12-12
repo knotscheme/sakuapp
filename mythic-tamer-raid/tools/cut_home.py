@@ -67,10 +67,12 @@ F9 = [('bsofa', 66), ('wtable', 60), ('rdtable', 46), ('canechair', 26), ('wward
 F10 = [('lxsofa', 82), ('lxtable', 54), ('lxcabinet', 46), ('lxbed', 76), ('lxlamp', 26), ('lxchair', 48), ('lxvanity', 58), ('lxbook', 52)]  # プレミアム（ダイヤ）：月夜のラグジュアリー
 F11 = [('cfsofa', 82), ('cftable', 54), ('cfshelf', 44), ('cfbed', 84), ('cflamp', 36), ('cfchair', 44), ('cfcounter', 62), ('cfplant', 38)]  # プレミアム（ダイヤ）：カフェモダン
 F12 = [('ubsofa', 80), ('ubtable', 60), ('ubshelf', 42), ('ubbed', 84), ('ublamp', 40), ('ubchair', 74), ('ubtv', 70), ('ubplant', 30)]  # プレミアム（ダイヤ）：アーバンモダン
+F13 = [('ubisland', 74), ('ubstool', 22), ('ubdesk', 68), ('ubpchair', 32), ('ubside', 72), ('ubflamp', 36), ('ubrug', 84), ('ubcart', 42)]  # プレミアム（ダイヤ）：アーバンモダン2
+F14 = [('ubfridge', 38), (None, 0), (None, 0), (None, 0), ('ubrobo', 30), (None, 0), (None, 0), (None, 0)]  # アーバンの家電（ほかは作り直し待ち）
 B2 = [('sbed', 92), ('pbed', 100)]  # 横向きに作り直したベッド（寝られる）
 F7 = [(None, 0), ('eggchair', 42), ('marble', 30), ('monstera', 42), ('arclamp', 42), (None, 0), (None, 0), (None, 0)]  # None＝ななめの絵なので使わない
-for path, names in (('furn1', F1), ('furn2', F2), ('wall_off', F3), ('furn4', F4), ('wall2', W2), ('furn3', F5), ('furn5', F6), ('furn6', F7), ('furn7', F8), ('wall3', W3), ('furn8', F9), ('furn9', F10), ('furn10', F11), ('furn11', F12), ('beds2', B2)):
-    got = items(f'assets/raw/home/{path}.jpg', len(names))
+for path, names in (('furn1', F1), ('furn2', F2), ('wall_off', F3), ('furn4', F4), ('wall2', W2), ('furn3', F5), ('furn5', F6), ('furn6', F7), ('furn7', F8), ('wall3', W3), ('furn8', F9), ('furn9', F10), ('furn10', F11), ('furn11', F12), ('beds2', B2), ('furn12', F13), ('furn13', F14)):
+    got = items(f'assets/raw/home/{path}.jpg' if os.path.exists(f'assets/raw/home/{path}.jpg') else f'assets/raw/home/{path}.png', len(names))
     for (name, w), im in zip(names, got):
         if name is None:
             continue

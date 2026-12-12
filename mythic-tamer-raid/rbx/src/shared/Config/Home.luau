@@ -23,8 +23,8 @@ M.SIZES = {
 -- act：sit＝座る（sy＝座ったときに体を上げる高さ）／lie＝寝ころぶ／toggle＝つける・消す（Home/<id>_off が消えた絵。なければ暗くする）／use＝その場で使う（use＝ボタンの名前、said＝使ったときの言葉）／closet＝着せかえ／pet＝ペットが寝る／clock＝時計／chest＝家具をしまう箱
 -- give＝使うと手に持つのみもの（coffee・juice。「のむ」で3回のむとなくなる）
 -- tl＝つける・消すのボタンの名前（ないときは「つける」「けす」）
--- fx：家電の見た目（数字は絵の左上からの割合）。light＝{x, y, 大きさ} の明かり／screen＝{x0, y0, x1, y1} の画面（つけると映る）／notes＝{x, y} 音符／wind＝{x, y} 風（sway＝首をふる）／puff＝{x, y} 使ったときの湯気（cold＝冷気）
-M.ORDER = { "chair", "stable", "plant", "rug", "lamp", "table", "desk", "sofa", "bed", "shelf", "wardrobe", "chest", "petbed", "tv", "fire", "partition", "poster", "clock", "window", "painting", "upiano", "tank", "mirror", "sunflower", "fridge", "pcdesk", "record", "fan", "wshelf", "rmirror", "wreath", "garland", "cuckoo", "photo", "window2", "cork", "armchair", "stool", "bench", "zabuton", "hsofa", "bchair", "eggchair", "rtable", "kotatsu", "mtable", "marble", "sbed", "pbed", "drawers", "pwardrobe", "vanity", "cloudrug", "monstera", "starlamp", "arclamp", "csofa", "oakchair", "ctable", "sideboard", "ishelf", "mbed", "blamp", "olive", "bsofa", "canechair", "wtable", "rdtable", "wwardrobe", "wbed", "tvboard", "ltable", "wart", "bmirror", "wclock", "oshelf", "awindow", "frames3", "ivy", "sconce", "lxsofa", "lxchair", "lxtable", "lxbed", "lxcabinet", "lxbook", "lxvanity", "lxlamp", "cfsofa", "cfchair", "cftable", "cfbed", "cfshelf", "cfcounter", "cflamp", "cfplant", "ubsofa", "ubchair", "ubtable", "ubbed", "ubshelf", "ubtv", "ublamp", "ubplant" }
+-- fx：家電の見た目（数字は絵の左上からの割合）。light＝{x, y, 大きさ} の明かり／screen＝{x0, y0, x1, y1} の画面（つけると映る）／notes＝{x, y} 音符／wind＝{x, y} 風（sway＝首をふる）／puff＝{x, y} 使ったときの湯気（cold＝冷気）／mist＝{x, y} ついている間ずっと出る水蒸気（加湿器）／roam＝ついている間、部屋をうろうろ動く（ロボット掃除機）
+M.ORDER = { "chair", "stable", "plant", "rug", "lamp", "table", "desk", "sofa", "bed", "shelf", "wardrobe", "chest", "petbed", "tv", "fire", "partition", "poster", "clock", "window", "painting", "upiano", "tank", "mirror", "sunflower", "fridge", "pcdesk", "record", "fan", "wshelf", "rmirror", "wreath", "garland", "cuckoo", "photo", "window2", "cork", "armchair", "stool", "bench", "zabuton", "hsofa", "bchair", "eggchair", "rtable", "kotatsu", "mtable", "marble", "sbed", "pbed", "drawers", "pwardrobe", "vanity", "cloudrug", "monstera", "starlamp", "arclamp", "csofa", "oakchair", "ctable", "sideboard", "ishelf", "mbed", "blamp", "olive", "bsofa", "canechair", "wtable", "rdtable", "wwardrobe", "wbed", "tvboard", "ltable", "wart", "bmirror", "wclock", "oshelf", "awindow", "frames3", "ivy", "sconce", "lxsofa", "lxchair", "lxtable", "lxbed", "lxcabinet", "lxbook", "lxvanity", "lxlamp", "cfsofa", "cfchair", "cftable", "cfbed", "cfshelf", "cfcounter", "cflamp", "cfplant", "ubsofa", "ubchair", "ubtable", "ubbed", "ubshelf", "ubtv", "ublamp", "ubplant", "ubisland", "ubstool", "ubdesk", "ubpchair", "ubside", "ubflamp", "ubrug", "ubcart", "ubfridge", "ubrobo" }
 -- 家具のカテゴリ（家具屋・模様替えのタブ）。{ キー, 名前, 短い名前 }
 M.CATS = {
 	{ "seat", "いす・ソファ", "いす" },
@@ -145,6 +145,18 @@ M.ITEMS = {
 	ubtv = { n = "大きいテレビ", cat = "elec", price = 0, gem = 300, fw = 70, fd = 18, act = "toggle", fx = { screen = { 0.12, 0.03, 0.88, 0.53 } } },
 	ublamp = { n = "まるいアーチライト", cat = "elec", price = 0, gem = 80, fw = 40, fd = 14, act = "toggle", fx = { light = { 0.69, 0.1, 90 } } },
 	ubplant = { n = "サンスベリア", cat = "deco", price = 0, gem = 60, fw = 30, fd = 14 },
+	-- プレミアム（ダイヤ）：アーバンモダン2
+	ubisland = { n = "キッチンアイランド", cat = "table", price = 0, gem = 250, fw = 74, fd = 22 },
+	ubstool = { n = "バースツール", cat = "seat", price = 0, gem = 60, fw = 22, fd = 12, act = "sit" },
+	ubdesk = { n = "ウォルナットのワークデスク", cat = "table", price = 0, gem = 200, fw = 68, fd = 20, act = "toggle", tl = { "ライトをつける", "ライトをけす" }, fx = { light = { 0.92, 0.12, 60 } } },
+	ubpchair = { n = "メッシュのデスクチェア", cat = "seat", price = 0, gem = 150, fw = 32, fd = 14, act = "sit" },
+	ubside = { n = "レコードのサイドボード", cat = "elec", price = 0, gem = 200, fw = 72, fd = 18, act = "toggle", tl = { "レコードをかける", "とめる" }, fx = { notes = { 0.4, 0.12 } } },
+	ubflamp = { n = "グローブのフロアライト", cat = "elec", price = 0, gem = 80, fw = 36, fd = 14, act = "toggle", fx = { light = { 0.75, 0.27, 90 } } },
+	ubrug = { n = "ジオメトリックラグ", cat = "deco", price = 0, gem = 120, fw = 84, fd = 44, rug = true },
+	ubcart = { n = "バーカート", cat = "deco", price = 0, gem = 150, fw = 42, fd = 16, act = "use", use = "のみものをとる", said = "ジュースをとった", give = "juice" },
+	-- アーバンの家電（ダイヤ）
+	ubfridge = { n = "ブラックの冷蔵庫", cat = "elec", price = 0, gem = 200, fw = 38, fd = 16, act = "use", use = "のみものをとる", said = "ジュースをとった", give = "juice", fx = { puff = { 0.5, 0.4, cold = true } } },
+	ubrobo = { n = "ロボット掃除機", cat = "elec", price = 0, gem = 150, fw = 30, fd = 16, act = "toggle", tl = { "そうじする", "とめる" }, fx = { roam = true } },
 	-- ぬいぐるみ：ラウンジのクレーンゲームの景品（お店では買えない）
 	plush_slime = { n = "スライムのぬいぐるみ", cat = "plush", price = 0, crane = true, fw = 32, fd = 16 },
 	plush_rabbit = { n = "ラビットのぬいぐるみ", cat = "plush", price = 0, crane = true, fw = 32, fd = 16 },

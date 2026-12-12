@@ -40,6 +40,8 @@ local SEATS = {
 	cfchair = { xs = { 0 }, hip = 17 },
 	ubsofa = { xs = { -18, 18 }, hip = 17 },
 	ubchair = { xs = { -18 }, hip = 18 }, -- 左がいす・右はオットマン
+	ubstool = { xs = { 0 }, hip = 28 },
+	ubpchair = { xs = { 0 }, hip = 20 },
 }
 -- 寝る：絵を横にして、体ごとマットレスの上に（ふとんに埋めない）。家具の下のまん中から見た位置
 local ON_BED = { -80, -130, 80, 20 }
@@ -232,6 +234,7 @@ local function placeObj(o)
 		end
 		local p = floorPt(v[2] + c.fw / 2, v[3] + c.fd)
 		img.Position = UDim2.fromOffset(p.X, p.Y)
+		o.base = p
 		img.ZIndex = if c.rug then 20 else 100 + math.floor(v[3] + c.fd)
 		if o.foot then
 			o.foot.Position = UDim2.fromOffset(SIDE + v[2], fy0() + v[3])
@@ -768,6 +771,18 @@ local function fxTick(dt: number)
 				o.scrG.Rotation = 90
 				o.scrG.Offset = Vector2.new(0, math.sin(t * 1.3 + o.i) * 0.35)
 			end
+			if fx.roam and o.base then
+				-- ロボット掃除機：置いた所のまわりをゆっくり回る（消すと元の場所）
+				if o.on then
+					o.roamT = (o.roamT or 0) + dt
+					local rt = o.roamT
+					local dx = math.sin(rt * 0.5) * 46
+					o.img.Position = UDim2.fromOffset(o.base.X + dx, o.base.Y + math.sin(rt * 0.9) * 14)
+					o.img.ImageTransparency = 0
+				else
+					o.roamT = nil
+				end
+			end
 			if fx.sway then
 				o.img.Rotation = if o.on then math.sin(t * 1.6 + o.i) * 3 else 0
 			end
@@ -778,6 +793,11 @@ local function fxTick(dt: number)
 					local p = o.at(fx.notes[1], fx.notes[2])
 					local cols = { Color3.fromRGB(255, 220, 120), Color3.fromRGB(160, 220, 255), Color3.fromRGB(255, 170, 210) }
 					bit(o, p, if math.random() < 0.5 then "♪" else "♫", cols[math.random(#cols)], 11, Vector2.new(math.random(-14, 14), -34), 1.8)
+				elseif fx.mist then
+					-- 加湿器：ついている間、上から水蒸気がふわっと出つづける
+					o.fxN = 0.22
+					local p = o.at(fx.mist[1], fx.mist[2])
+					bit(o, p + Vector2.new(math.random(-2, 2), 0), nil, Color3.fromRGB(235, 245, 255), 5, Vector2.new(math.random(-5, 5), -26), 1.4)
 				elseif fx.wind then
 					o.fxN = 0.35
 					local p = o.at(fx.wind[1], fx.wind[2])
