@@ -1208,7 +1208,7 @@ R.Act.OnServerInvoke = function(plr, action, a, b)
 			return { ok = true, list = list }
 		elseif a == "visit" then
 			-- 友だちの部屋へ（見るだけ。家具は動かせない）
-			if not near(Lounge.ELEV_FRONT, 200) and not near(Lounge.DESK, 200) then
+			if not inHome[plr] and not near(Lounge.ELEV_FRONT, 200) and not near(Lounge.DESK, 200) then -- 部屋の中からも（おへやめぐり）
 				return { err = "受付かエレベーターの前で選んでね" }
 			end
 			local uid = tonumber(b) or 0
@@ -1286,7 +1286,7 @@ R.Act.OnServerInvoke = function(plr, action, a, b)
 			return { ok = true, likes = h.likes }
 		elseif a == "in" then
 			-- ラウンジのエレベーター → 自分の部屋
-			if not near(Lounge.ELEV_FRONT, 160) and not near(Lounge.DESK, 200) then
+			if not inHome[plr] and not near(Lounge.ELEV_FRONT, 160) and not near(Lounge.DESK, 200) then
 				return { err = "エレベーターの前で乗ってね" }
 			end
 			inHome[plr] = true

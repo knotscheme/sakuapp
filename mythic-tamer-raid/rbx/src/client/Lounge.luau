@@ -10,7 +10,7 @@ local Crane = require(script.Parent.Crane)
 
 local M = {}
 local S: any = { fish = {} }
-local visitList: (any) -> ()
+local visitList: (any, any?) -> ()
 
 local function spr(name: string): (ImageLabel, number, number)
 	local l = Sprite.new("Lounge/" .. name)
@@ -495,29 +495,42 @@ local function cafeOrder()
 end
 
 -- 受付：見学できるお部屋の一覧（このサーバーにいる人 → フレンド（ほかのサーバー・オフライン）。それぞれいいねの多い順）
-visitList = function(ctx)
+-- opt（部屋の中から開くとき）：cur＝いまいる部屋の人（一覧に出さない）、home＝自分の部屋へもどる（nil なら自分の部屋にいるのでボタンなし）、go＝その人の部屋へ
+visitList = function(ctx, opt)
 	local res = ctx.act("home", "visits")
 	if not res or not res.ok then
 		return
 	end
-	local list = res.list or {}
-	local _, body = ctx.open("受付", 440, 400)
-	-- 自分のお部屋へ（エレベーターに乗るのと同じ）
-	UI.btn(body, { text = "自分のお部屋へ行く", kind = "gold", ts = 15, size = UDim2.new(1, -10, 0, 40), pos = UDim2.fromOffset(0, 0) }, function()
-		ctx.close()
-		closePiano()
-		elevatorTo(S.ctx or ctx)
-	end)
-	UI.text({ Text = "お部屋のいいねランキング（見学できるお部屋）", TextSize = 13, TextColor3 = Color3.fromRGB(255, 214, 120), TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(4, 48), Size = UDim2.new(1, -8, 0, 18), Parent = body })
+	local list = {}
+	for _, v in res.list or {} do
+		if not (opt and v.u == opt.cur) then
+			table.insert(list, v)
+		end
+	end
+	local _, body = ctx.open(if opt then "おへやめぐり" else "受付", 440, 400)
+	if not opt or opt.home then
+		-- 自分のお部屋へ（エレベーターに乗るのと同じ）
+		UI.btn(body, { text = if opt then "自分のお部屋へもどる" else "自分のお部屋へ行く", kind = "gold", ts = 15, size = UDim2.new(1, -10, 0, 40), pos = UDim2.fromOffset(0, 0) }, function()
+			ctx.close()
+			if opt then
+				opt.home()
+				return
+			end
+			closePiano()
+			elevatorTo(S.ctx or ctx)
+		end)
+	end
+	local top = if opt and not opt.home then -48 else 0
+	UI.text({ Text = "お部屋のいいねランキング（見学できるお部屋）", TextSize = 13, TextColor3 = Color3.fromRGB(255, 214, 120), TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(4, 48 + top), Size = UDim2.new(1, -8, 0, 18), Parent = body })
 	if #list == 0 then
-		UI.text({ Text = "見学できる部屋がありません\n（このサーバーにいる人と、部屋を作ったことのあるフレンドの部屋を見学できます）", TextSize = 14, TextWrapped = true, Position = UDim2.fromOffset(0, 70), Size = UDim2.new(1, 0, 1, -70), Parent = body })
+		UI.text({ Text = "見学できる部屋がありません\n（このサーバーにいる人と、部屋を作ったことのあるフレンドの部屋を見学できます）", TextSize = 14, TextWrapped = true, Position = UDim2.fromOffset(0, 70 + top), Size = UDim2.new(1, 0, 1, -70 - top), Parent = body })
 		return
 	end
 	table.sort(list, function(a, b)
 		return (tonumber(a.likes) or 0) > (tonumber(b.likes) or 0)
 	end)
-	local sf = UI.scroll(body, UDim2.new(1, 0, 1, -70))
-	sf.Position = UDim2.fromOffset(0, 70)
+	local sf = UI.scroll(body, UDim2.new(1, 0, 1, -70 - top))
+	sf.Position = UDim2.fromOffset(0, 70 + top)
 	UI.vlist(sf, 6)
 	for i, v in list do
 		-- ランキング表の形：順位（1〜3位はメダル）・アバターの顔・名前・いいね・見学ボタン
@@ -552,11 +565,19 @@ visitList = function(ctx)
 		UI.text({ Text = tostring(v.likes) .. "　" .. (if v.off then "フレンド" else "このサーバー") .. (if (v.ppl or 0) > 0 then "・いま " .. v.ppl .. "人" else ""), TextSize = 11, TextColor3 = Color3.fromRGB(255, 214, 120), TextXAlignment = Enum.TextXAlignment.Left, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.new(0, 0, 1, 0), LayoutOrder = 2, Parent = sub })
 		UI.btn(row, { text = "見学する", kind = "gold", ts = 14, size = UDim2.fromOffset(100, 38), pos = UDim2.new(1, -8, 0.5, 0), anchor = Vector2.new(1, 0.5) }, function()
 			ctx.close()
+			if opt then
+				opt.go(v.u, v.n)
+				return
+			end
 			closePiano()
 			Crane.close()
 			ctx.visitHome(v.u, v.n)
 		end)
 	end
+end
+
+M.visitList = function(ctx, opt)
+	visitList(ctx, opt)
 end
 
 -- 街の絵を作るときに呼ぶ。ctx = homeCtx に ground・actors・hits・invoke・openHome を足したもの

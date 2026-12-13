@@ -2108,6 +2108,20 @@ function M.drawBar()
 				S.ctx.stamp()
 			end
 		end)
+		-- おへやめぐり：部屋の中から、ほかの人の部屋・自分の部屋へそのまま移動
+		iconBtn("Icon/menu_room", "おへやめぐり", UDim2.new(1, -126, 0, 6), function()
+			local Lounge = require(script.Parent.Lounge)
+			local me = game:GetService("Players").LocalPlayer.UserId
+			Lounge.visitList(S.ctx, {
+				cur = if S.visit then S.visit.u else me,
+				home = if S.visit then function()
+					M.hop(nil, nil)
+				end else nil,
+				go = function(u, n)
+					M.hop(u, n)
+				end,
+			})
+		end)
 		-- 近づくと家具の上に出るボタン（すわる・ねる・つける…）。場所は毎フレーム placeAct
 		S.actBox = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(96, 40), Visible = false, ZIndex = 12, Parent = bar })
 		if S.visit then
@@ -2659,7 +2673,7 @@ function M.open(ctx, visitUid: number?, visitName: string?)
 		local h = res.h or {}
 		h.it = h.it or {}
 		h.wi = h.wi or {}
-		S.visit = { h = h, n = res.n or "?", liked = res.liked == true, likes = tonumber(h.likes) or 0 }
+		S.visit = { u = visitUid, h = h, n = res.n or "?", liked = res.liked == true, likes = tonumber(h.likes) or 0 }
 	end
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "MyRoom"
@@ -2876,6 +2890,27 @@ function M.open(ctx, visitUid: number?, visitName: string?)
 end
 
 -- noAct＝バトルが始まったなどで、サーバーに「出る」を送らない
+-- 部屋から部屋へ（街にもどらずに）。uid＝nil なら自分の部屋
+function M.hop(uid: number?, name: string?)
+	if not S or S.closing then
+		return
+	end
+	local ctx = S.ctx
+	local done = loadingCover(if uid then (if name then name .. "さんのお家に移動中" else "お友だちのお家に移動中") else "マイルームに移動中")
+	if not S.visit then
+		if S.edit and invalidCount() > 0 then
+			S.lay = copyLay()
+		end
+		pcall(save)
+	end
+	M.close(true)
+	M.open(ctx, uid, name)
+	if not S then
+		ctx.act("home", "out") -- 入れなかったときは街（ラウンジ）へ
+	end
+	task.delay(0.3, done)
+end
+
 function M.close(noAct: boolean?)
 	if not S or S.closing then
 		return
