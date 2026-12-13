@@ -2327,10 +2327,25 @@ do
 			end
 		end
 	end)
+	-- 15分なにもさわらなかったら、バトル中は自動で省エネに入る
+	local lastIn = os.clock()
+	UIS.InputBegan:Connect(function()
+		lastIn = os.clock()
+	end)
+	UIS.InputChanged:Connect(function(input)
+		-- マウスを動かす・指でなぞるだけでも「さわった」（スマホの傾きなどは数えない）
+		if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+			lastIn = os.clock()
+		end
+	end)
 	-- 0.5秒ごとに中身を書きかえる。文字は少しずつ動かして画面の焼きつきをふせぐ
 	task.spawn(function()
 		while true do
 			task.wait(0.5)
+			if not on and scene == "battle" and os.clock() - lastIn >= 15 * 60 then
+				lastIn = os.clock()
+				setOn(true)
+			end
 			if on then
 				if scene ~= "battle" then
 					-- バトルが終わった：オートで「次へ・くり返し」のときは、次のバトルが始まるまで（30秒まで）省エネのまま待つ。
