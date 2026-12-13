@@ -500,6 +500,7 @@ function UI.tabs(parent: Instance, list, cur, onPick, y: number?)
 	local f = UI.frame({ BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 26), Position = UDim2.fromOffset(0, y or 0), Parent = parent })
 	local row = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = f })
 	UI.hlist(row, 4)
+	local pd = if #list > 9 then 7 else 12 -- タブが多いときは文字の左右をつめる（家具屋）
 	for i, t in list do
 		local on = t[1] == cur
 		local b = Instance.new("TextButton")
@@ -514,14 +515,14 @@ function UI.tabs(parent: Instance, list, cur, onPick, y: number?)
 		b.Size = UDim2.new(0, 0, 1, -2)
 		b.LayoutOrder = i
 		b.Parent = row
-		UI.pad(b, 12, 0)
+		UI.pad(b, pd, 0)
 		UI.corner(b, 5)
 		UI.stroke(b, Color3.new(0, 0, 0), 2, 0.15)
 		-- 選んでいるタブは黄色（色の帯は下の別フレームに。文字に色がうつらないように）
 		-- 子は親の文字より上に描かれるので、ボタンの文字は消して（大きさを決めるためだけに使う）、色の帯の上にラベルを重ねる
 		b.BackgroundTransparency = 1
 		b.TextTransparency = 1
-		local bg = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, 24, 1, 0), Position = UDim2.fromOffset(-12, 0), ZIndex = 1, Parent = b })
+		local bg = UI.frame({ BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, pd * 2, 1, 0), Position = UDim2.fromOffset(-pd, 0), ZIndex = 1, Parent = b })
 		UI.corner(bg, 5)
 		local lb = Instance.new("TextLabel")
 		lb.BackgroundTransparency = 1

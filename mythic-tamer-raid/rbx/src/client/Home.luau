@@ -42,8 +42,15 @@ local SEATS = {
 	ubchair = { xs = { -13 }, hip = 18 }, -- 左がいす・右はオットマン
 	ubstool = { xs = { 0 }, hip = 28 },
 	ubpchair = { xs = { 0 }, hip = 20 },
+	toilet = { xs = { 0 }, hip = 15 },
+	bath = { xs = { -6 }, hip = 0 }, -- お風呂は BATHS で
 }
 -- 寝る：絵を横にして、体ごとマットレスの上に（ふとんに埋めない）。家具の下のまん中から見た位置
+-- お風呂：cy＝絵のまん中の高さ、cut＝ここから下は泡の中（あごの下）。泡の上に頭だけ出す（scratchpad/bp.py で合わせた）
+local BATHS = {
+	bath = { cy = -56, cut = -41 },
+}
+local FOAM = { { -15, 2, 4 }, { -9, 0, 5 }, { -3, -1, 5 }, { 3, -1, 5 }, { 9, 0, 5 }, { 15, 2, 4 }, { -12, 4, 4 }, { 0, 3, 4 }, { 12, 4, 4 } }
 local ON_BED = { -80, -130, 80, 20 }
 local LIE = {
 	bed = { c = Vector2.new(-10, -48), cf = Vector2.new(10, -48), clip = ON_BED },
@@ -57,7 +64,7 @@ local LIE = {
 	pbed = { c = Vector2.new(-4, -38), cf = Vector2.new(4, -38), clip = ON_BED },
 }
 -- 使える家具に近づくと出るボタンの名前
-local ACT_N = { sit = "すわる", lie = "ねる", closet = "きがえる", chest = "模様替え" }
+local ACT_N = { sit = "すわる", lie = "ねる", bath = "おふろに入る", closet = "きがえる", chest = "模様替え" }
 
 --------------------------------------------------------------------------------
 -- データ
@@ -622,11 +629,22 @@ local function layout()
 end
 
 -- 寝ているときは目を閉じた顔（Av/face_zz_<瞳の色>。tools/make_sleep_face.py）
+-- お風呂では帽子・マント・着ぐるみをぬぐ（首から下は泡の中なので、服は見えない）
 local function avFor(me): string?
 	if me.av and me.seat and me.seat.act == "lie" then
 		local p = string.split(me.av, ",")
 		if #p >= 5 then
 			p[4] = "zz"
+			return table.concat(p, ",")
+		end
+	end
+	if me.av and me.seat and me.seat.act == "bath" then
+		local p = string.split(me.av, ",")
+		if #p >= 9 then
+			if Sprite.KIGU[p[6]] then
+				p[6] = "apprentice"
+			end
+			p[8], p[9] = "none", "none"
 			return table.concat(p, ",")
 		end
 	end
@@ -699,7 +717,7 @@ end
 -- ほかの人がその座る所を使っているか
 local function seatTaken(i: number, sx: number?): boolean
 	for _, o in S.others or {} do
-		if o.seat and o.seat.i == i and (o.seat.act == "lie" or (o.seat.sx or 0) == (sx or 0)) then
+		if o.seat and o.seat.i == i and (o.seat.act == "lie" or o.seat.act == "bath" or (o.seat.sx or 0) == (sx or 0)) then
 			return true
 		end
 	end
@@ -771,6 +789,17 @@ local function useFx(i: number)
 	local o = objOf(i)
 	local v = S.lay.it[i]
 	local c = v and C.ITEMS[v[1]]
+	if o and o.base and c and c.fx and c.fx.jolt then
+		-- ガタガタっとゆれる（人体模型・ミミック・ガチャなど）
+		local b = o.base
+		for n = 0, 7 do
+			task.delay(n * 0.05, function()
+				if S and o.img.Parent then
+					o.img.Position = if n == 7 then UDim2.fromOffset(b.X, b.Y) else UDim2.fromOffset(b.X + (if n % 2 == 0 then 2 else -2), b.Y - (if n < 3 then 2 else 0))
+				end
+			end)
+		end
+	end
 	if not o or not o.at or not c or not c.fx or not c.fx.puff then
 		return
 	end
@@ -855,7 +884,7 @@ local function useItem(i: number)
 		return
 	end
 	local me = S.me
-	if c.act == "sit" or c.act == "lie" then
+	if c.act == "sit" or c.act == "lie" or c.act == "bath" then
 		-- いちばん近い座る所
 		local sx, bd = 0, math.huge
 		for _, x0 in (SEATS[v[1]] or { xs = { 0 } }).xs do
@@ -888,7 +917,9 @@ local function useItem(i: number)
 		if c.give then
 			me.hold, me.sips, me.drinkT = c.give, 3, nil
 		end
-		if c.said then
+		if type(c.said) == "table" then
+			S.ctx.toast(c.said[math.random(#c.said)])
+		elseif c.said then
 			S.ctx.toast(c.said)
 		end
 		if S.sync then
@@ -929,6 +960,7 @@ local function placeAv(ent, dt: number)
 	local clip = { -70, -130, 70, 20 }
 	local legs = nil
 	local soles = nil
+	local foam = nil
 	if ent.seat then
 		local v = S.lay.it[ent.seat.i]
 		local c = v and C.ITEMS[v[1]]
@@ -944,6 +976,13 @@ local function placeAv(ent, dt: number)
 				cy = L.hy + 16
 				rot = 0
 				clip = { cx - 40, cy - 52, cx + 40, cy + 4 }
+			elseif ent.seat.act == "bath" then
+				-- 泡の上に頭だけ。あごの下で切って、首のまわりに泡を重ねる
+				local B = BATHS[v[1]] or BATHS.bath
+				px += ent.seat.sx or 0
+				cx, cy = 0, B.cy
+				clip = { -70, -130, 70, B.cut }
+				foam = B.cut
 			elseif ent.seat.act == "lie" and L then
 				local cc = if v[4] then L.cf else L.c
 				cx, cy = cc.X, cc.Y
@@ -976,6 +1015,29 @@ local function placeAv(ent, dt: number)
 			ent.soles.Position = UDim2.fromOffset(0, soles) -- root は座る所（家具のまん中＋sx）の床
 		end
 	end
+	if foam and not ent.foam then
+		local f = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(0, 0), ZIndex = 3, Parent = ent.root })
+		for _, b in FOAM do
+			local r = b[3]
+			local g = UI.frame({ BackgroundColor3 = Color3.fromRGB(250, 252, 255), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(b[1], b[2]), Size = UDim2.fromOffset(r * 2 + 1, r * 2 + 1), ZIndex = 3, Parent = f })
+			UI.corner(g, 99)
+			UI.stroke(g, Color3.fromRGB(176, 206, 230), 1, 0)
+		end
+		ent.foam = f
+	end
+	if ent.foam then
+		ent.foam.Visible = foam ~= nil
+		if foam then
+			ent.foam.Position = UDim2.fromOffset(0, foam)
+			-- 泡がときどき ぷくっと上がる
+			ent.bubT = (ent.bubT or 0) - dt
+			if ent.bubT <= 0 then
+				ent.bubT = 0.5 + math.random() * 0.6
+				local p = Vector2.new(fp.X + math.random(-18, 18), fp.Y + foam - 2)
+				bit({ img = { ZIndex = z } }, p, nil, Color3.fromRGB(200, 232, 255), math.random(3, 6), Vector2.new(math.random(-4, 4), -16), 1.2)
+			end
+		end
+	end
 	if legs then
 		if ent.img2f ~= ent.flip and ent.av then
 			ent.img2f = ent.flip
@@ -988,7 +1050,7 @@ local function placeAv(ent, dt: number)
 	end
 	ent.shadow.Visible = ent.seat == nil
 	-- 手に持つのみもの：ふだんは前の手に。のむときは口もとへ。寝ているときはかくす
-	local hk = if ent.hold and rot == 0 then ent.hold else nil
+	local hk = if ent.hold and rot == 0 and not foam then ent.hold else nil
 	ent.cup.Visible = hk ~= nil
 	if hk then
 		if ent.cupK ~= hk then
@@ -1024,7 +1086,7 @@ local function nearUse(): any
 	local best, bd = nil, math.huge
 	for i, v in S.lay.it do
 		local c = C.ITEMS[v[1]]
-		if c and c.act and (not S.visit or c.act == "sit" or c.act == "lie" or c.act == "use") then
+		if c and c.act and (not S.visit or c.act == "sit" or c.act == "lie" or c.act == "bath" or c.act == "use") then
 			local ex = math.clamp(me.x, v[2], v[2] + c.fw)
 			local dx = math.abs(me.x - ex)
 			local dy = me.y - (v[3] + c.fd)

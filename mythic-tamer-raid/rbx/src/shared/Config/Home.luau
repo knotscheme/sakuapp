@@ -21,10 +21,12 @@ M.SIZES = {
 
 -- 家具。fw×fd＝床の上で場所をとる大きさ（当たり判定）。wall＝壁にかけるもの。rug＝上を歩ける（ほかの家具とも重ねられる）
 -- act：sit＝座る（sy＝座ったときに体を上げる高さ）／lie＝寝ころぶ／toggle＝つける・消す（Home/<id>_off が消えた絵。なければ暗くする）／use＝その場で使う（use＝ボタンの名前、said＝使ったときの言葉）／closet＝着せかえ／pet＝ペットが寝る／clock＝時計／chest＝家具をしまう箱
+-- bath＝お風呂に入る（服をぬいで、首から下は泡の中）
+-- use の said は、いくつか入れると毎回どれか1つ（ガチャなど）。fx.jolt＝使ったときにガタガタゆれる
 -- give＝使うと手に持つのみもの（coffee・juice。「のむ」で3回のむとなくなる）
 -- tl＝つける・消すのボタンの名前（ないときは「つける」「けす」）
 -- fx：家電の見た目（数字は絵の左上からの割合）。light＝{x, y, 大きさ} の明かり（lightC＝光の色）／screen＝{x0, y0, x1, y1} の画面（つけると映る）／notes＝{x, y} 音符／wind＝{x, y} 風（sway＝首をふる）／puff＝{x, y} 使ったときの湯気（cold＝冷気）／mist＝{x, y} ついている間ずっと出る水蒸気（加湿器）／roam＝ついている間、部屋をうろうろ動く（ロボット掃除機）／shake＝ついている間ゆれる／bubbles＝{x, y} ついている間あわが出る（洗濯機）
-M.ORDER = { "chair", "stable", "plant", "rug", "lamp", "table", "desk", "sofa", "bed", "shelf", "wardrobe", "chest", "petbed", "tv", "fire", "partition", "poster", "clock", "window", "painting", "upiano", "tank", "mirror", "sunflower", "fridge", "pcdesk", "record", "fan", "wshelf", "rmirror", "wreath", "garland", "cuckoo", "photo", "window2", "cork", "armchair", "stool", "bench", "zabuton", "hsofa", "bchair", "eggchair", "rtable", "kotatsu", "mtable", "marble", "sbed", "pbed", "drawers", "pwardrobe", "vanity", "cloudrug", "monstera", "starlamp", "arclamp", "csofa", "oakchair", "ctable", "sideboard", "ishelf", "mbed", "blamp", "olive", "bsofa", "canechair", "wtable", "rdtable", "wwardrobe", "wbed", "tvboard", "ltable", "wart", "bmirror", "wclock", "oshelf", "awindow", "frames3", "ivy", "sconce", "lxsofa", "lxchair", "lxtable", "lxbed", "lxcabinet", "lxbook", "lxvanity", "lxlamp", "cfsofa", "cfchair", "cftable", "cfbed", "cfshelf", "cfcounter", "cflamp", "cfplant", "ubsofa", "ubchair", "ubtable", "ubbed", "ubshelf", "ubtv", "ublamp", "ubplant", "ubisland", "ubstool", "ubdesk", "ubpchair", "ubside", "ubflamp", "ubrug", "ubcart", "ubfridge", "ubrobo", "ubhumid", "ubpc", "ubmicro", "ubpure", "ubwash", "ubkettle" }
+M.ORDER = { "chair", "stable", "plant", "rug", "lamp", "table", "desk", "sofa", "bed", "shelf", "wardrobe", "chest", "petbed", "tv", "fire", "partition", "poster", "clock", "window", "painting", "upiano", "tank", "mirror", "sunflower", "fridge", "pcdesk", "record", "fan", "wshelf", "rmirror", "wreath", "garland", "cuckoo", "photo", "window2", "cork", "armchair", "stool", "bench", "zabuton", "hsofa", "bchair", "eggchair", "rtable", "kotatsu", "mtable", "marble", "sbed", "pbed", "drawers", "pwardrobe", "vanity", "cloudrug", "monstera", "starlamp", "arclamp", "csofa", "oakchair", "ctable", "sideboard", "ishelf", "mbed", "blamp", "olive", "bsofa", "canechair", "wtable", "rdtable", "wwardrobe", "wbed", "tvboard", "ltable", "wart", "bmirror", "wclock", "oshelf", "awindow", "frames3", "ivy", "sconce", "lxsofa", "lxchair", "lxtable", "lxbed", "lxcabinet", "lxbook", "lxvanity", "lxlamp", "cfsofa", "cfchair", "cftable", "cfbed", "cfshelf", "cfcounter", "cflamp", "cfplant", "ubsofa", "ubchair", "ubtable", "ubbed", "ubshelf", "ubtv", "ublamp", "ubplant", "ubisland", "ubstool", "ubdesk", "ubpchair", "ubside", "ubflamp", "ubrug", "ubcart", "ubfridge", "ubrobo", "ubhumid", "ubpc", "ubmicro", "ubpure", "ubwash", "ubkettle", "bath", "toilet", "skeleton", "mimic", "maneki", "gacha", "tanuki", "armor" }
 -- 家具のカテゴリ（家具屋・模様替えのタブ）。{ キー, 名前, 短い名前 }
 M.CATS = {
 	{ "seat", "いす・ソファ", "いす" },
@@ -37,6 +39,8 @@ M.CATS = {
 	{ "deco", "かざり・ラグ", "かざり" },
 	{ "wall", "壁かざり", "壁" },
 	{ "plush", "ぬいぐるみ", "ぬいぐるみ" },
+	{ "bath", "お風呂・トイレ", "お風呂" },
+	{ "fun", "おもしろ家具", "おもしろ" },
 }
 M.ITEMS = {
 	chair = { n = "いす", cat = "seat", price = 2500, fw = 24, fd = 16, act = "sit", sy = 14 },
@@ -166,6 +170,15 @@ M.ITEMS = {
 	ubpure = { n = "空気清浄機", cat = "elec", price = 0, gem = 100, fw = 24, fd = 12, act = "toggle", fx = { light = { 0.5, 0.15, 40 }, lightC = Color3.fromRGB(150, 255, 170) } },
 	ubwash = { n = "ドラム式洗濯機", cat = "elec", price = 0, gem = 200, fw = 38, fd = 16, act = "toggle", tl = { "せんたくする", "とめる" }, fx = { shake = true, bubbles = { 0.49, 0.55 } } },
 	ubkettle = { n = "ケトルとトースター", cat = "elec", price = 0, gem = 120, fw = 52, fd = 16, act = "use", use = "コーヒーをいれる", said = "コーヒーをいれた", give = "coffee", fx = { puff = { 0.22, 0.02 } } },
+	-- おもしろ家具（assets/raw/home/furn15.jpg）
+	skeleton = { n = "人体模型", cat = "fun", price = 6000, fw = 30, fd = 12, act = "use", use = "さわる", said = { "カタカタカタ…", "ホネッ！", "…じっとこっちを見ている" }, fx = { jolt = true } },
+	toilet = { n = "トイレ", cat = "bath", price = 5000, fw = 30, fd = 16, act = "sit" },
+	bath = { n = "猫足のバスタブ", cat = "bath", price = 12000, fw = 72, fd = 24, act = "bath" },
+	mimic = { n = "ミミック", cat = "fun", price = 8000, fw = 40, fd = 16, act = "use", use = "あける", said = { "ガブッ！", "かまれた！", "中はからっぽだった…" }, fx = { jolt = true } },
+	maneki = { n = "まねきねこ", cat = "fun", price = 4000, fw = 28, fd = 12, act = "toggle", tl = { "手をふる", "とめる" }, fx = { sway = true } },
+	gacha = { n = "ガチャガチャ", cat = "fun", price = 7000, fw = 30, fd = 14, act = "use", use = "まわす", said = { "中身は…ドングリ", "中身は…からっぽ", "中身は…「アタリ」と書いた紙", "中身は…小さいスライム（すぐ逃げた）", "中身は…ボタン1こ" }, fx = { jolt = true } },
+	tanuki = { n = "たぬきの置物", cat = "fun", price = 5000, fw = 34, fd = 14, act = "use", use = "なでる", said = { "ポンポコ♪", "なんだかいいことがありそう" }, fx = { jolt = true } },
+	armor = { n = "よろいの置物", cat = "fun", price = 9000, fw = 32, fd = 12, act = "use", use = "さわる", said = { "…ガシャン", "中にだれかいる…？", "目が光った気がする" }, fx = { jolt = true } },
 	-- ぬいぐるみ：ラウンジのクレーンゲームの景品（お店では買えない）
 	plush_slime = { n = "スライムのぬいぐるみ", cat = "plush", price = 0, crane = true, fw = 32, fd = 16 },
 	plush_rabbit = { n = "ラビットのぬいぐるみ", cat = "plush", price = 0, crane = true, fw = 32, fd = 16 },

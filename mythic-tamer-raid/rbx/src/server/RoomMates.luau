@@ -95,7 +95,7 @@ function M.pos(plr: Player, t: any)
 	local si = tonumber(t.si)
 	if si and si >= 1 and si <= 100 and si % 1 == 0 then
 		st.si = si
-		st.sa = if t.sa == "lie" then "lie" else "sit"
+		st.sa = if t.sa == "lie" or t.sa == "bath" then t.sa else "sit"
 		st.sx = math.clamp(tonumber(t.sx) or 0, -60, 60)
 	end
 	if t.h == "coffee" or t.h == "juice" then
