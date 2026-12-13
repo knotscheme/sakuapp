@@ -87,6 +87,7 @@
   "Fx",
   "FxSheet",
   "GachaBg",
+  "HallBg",
   "Home",
   "Icon",
   "Loading",
@@ -598,5 +599,9 @@
  "Home_3.png": {
   "sha": "f7690e42fda703e8703e53aa4f02a9eba1932a7f",
   "id": 98880311040498
+ },
+ "HallBg_0.png": {
+  "sha": "2b27c81ddbb9aa5c3facb9ed3f5ea4418e448905",
+  "id": 123759750709749
  }
 }
