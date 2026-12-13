@@ -94,7 +94,11 @@ function OPS.save(d, lay)
 		if used[k] > (d.furn[k] or 0) then
 			return { err = "持っていない家具があります" }
 		end
-		local e = { k, snap(x, C.CELL), snap(y, C.CELL), v[4] == true, v[5] ~= false }
+		-- マスにそろえる。ただし右・手前の壁ぎわ（部屋の端に合わせた位置）はそのまま（マスにそろえるとはみ出して保存できなかった）
+		local ex, ey = S.w - c.fw, S.d - c.fd
+		x = if math.abs(x - ex) < 0.01 then ex else math.clamp(snap(x, C.CELL), 0, math.max(0, ex))
+		y = if math.abs(y - ey) < 0.01 then ey else math.clamp(snap(y, C.CELL), 0, math.max(0, ey))
+		local e = { k, x, y, v[4] == true, v[5] ~= false }
 		-- 画面のある家電：部屋の主が決めた画像・動画（"i<ID>"・"v<ID>"）
 		if c.fx and c.fx.screen and type(v[6]) == "string" and string.match(v[6], "^[iv]%d+$") and #v[6] <= 21 then
 			e[6] = v[6]

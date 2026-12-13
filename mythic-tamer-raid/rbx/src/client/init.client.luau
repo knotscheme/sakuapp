@@ -471,9 +471,9 @@ local function buildGround(sc: string, did: string?)
 				RV.Home = RV.Home or require(script.Home)
 				RV.Home.open(RV.homeCtx())
 			end
-			lc.visitHome = function(uid)
+			lc.visitHome = function(uid, name)
 				RV.Home = RV.Home or require(script.Home)
-				RV.Home.open(RV.homeCtx(), uid)
+				RV.Home.open(RV.homeCtx(), uid, name)
 			end
 			RV.Lounge.build(lc)
 		end
@@ -6911,10 +6911,10 @@ RunService.RenderStepped:Connect(function(dt)
 		local st = math.min(dt, 0.1) * spd
 		local d = joyV.Unit
 		local nx, ny = pred.x + d.X * st, pred.y + d.Y * st
-		local lb = if RV.Lounge and RV.Lounge.inLounge(pred.x) then RV.Lounge.FLOOR else nil
+		local inL = RV.Lounge and RV.Lounge.inLounge(pred.x)
 		local function ok(x, y)
-			if lb then
-				return x >= lb[1] and x <= lb[3] and y >= lb[2] and y <= lb[4]
+			if inL then
+				return TownMap.walkable(x, y) -- ラウンジ：床と家具の当たり（受付の机・ピアノの中に入らない）
 			end
 			return x >= -600 and x <= 1872 and y >= 200 and y <= 1040 and TownMap.walkable(x, y)
 		end

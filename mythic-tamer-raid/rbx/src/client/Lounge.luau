@@ -508,24 +508,53 @@ visitList = function(ctx)
 		closePiano()
 		elevatorTo(S.ctx or ctx)
 	end)
-	UI.text({ Text = "お友だちの部屋を見学", TextSize = 13, TextColor3 = Color3.fromRGB(255, 214, 120), TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(4, 48), Size = UDim2.new(1, -8, 0, 18), Parent = body })
+	UI.text({ Text = "お部屋のいいねランキング（見学できるお部屋）", TextSize = 13, TextColor3 = Color3.fromRGB(255, 214, 120), TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(4, 48), Size = UDim2.new(1, -8, 0, 18), Parent = body })
 	if #list == 0 then
 		UI.text({ Text = "見学できる部屋がありません\n（このサーバーにいる人と、部屋を作ったことのあるフレンドの部屋を見学できます）", TextSize = 14, TextWrapped = true, Position = UDim2.fromOffset(0, 70), Size = UDim2.new(1, 0, 1, -70), Parent = body })
 		return
 	end
+	table.sort(list, function(a, b)
+		return (tonumber(a.likes) or 0) > (tonumber(b.likes) or 0)
+	end)
 	local sf = UI.scroll(body, UDim2.new(1, 0, 1, -70))
 	sf.Position = UDim2.fromOffset(0, 70)
 	UI.vlist(sf, 6)
 	for i, v in list do
-		local row = UI.frame({ BackgroundColor3 = Color3.fromRGB(30, 26, 48), BackgroundTransparency = 0.2, Size = UDim2.new(1, -10, 0, 52), LayoutOrder = i, Parent = sf })
-		UI.corner(row, 6)
-		UI.text({ Text = tostring(v.n), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(12, 6), Size = UDim2.new(1, -150, 0, 20), Parent = row })
-		UI.text({ Text = (if v.off then "フレンド（いまはいません）　" else "このサーバー　") .. "いいね " .. tostring(v.likes) .. "　家具 " .. tostring(v.cnt) .. "こ" .. (if (v.ppl or 0) > 0 then "　いま " .. v.ppl .. "人" else ""), TextSize = 11, TextColor3 = Color3.fromRGB(255, 214, 120), TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(12, 28), Size = UDim2.new(1, -150, 0, 16), Parent = row })
-		UI.btn(row, { text = "見学する", kind = "gold", ts = 14, size = UDim2.fromOffset(110, 36), pos = UDim2.new(1, -8, 0.5, 0), anchor = Vector2.new(1, 0.5) }, function()
+		-- ランキング表の形：順位（1〜3位はメダル）・アバターの顔・名前・いいね・見学ボタン
+		local row = UI.frame({ BackgroundColor3 = if i <= 3 then Color3.fromRGB(52, 40, 70) else Color3.fromRGB(30, 26, 48), BackgroundTransparency = 0.1, Size = UDim2.new(1, -10, 0, 56), LayoutOrder = i, Parent = sf })
+		UI.corner(row, 8)
+		if i <= 3 then
+			UI.stroke(row, ({ Color3.fromRGB(255, 206, 84), Color3.fromRGB(200, 210, 225), Color3.fromRGB(214, 140, 84) })[i], 1.5, 0.2)
+			local md = Sprite.new("Icon/medal_" .. i)
+			md.Size = UDim2.fromOffset(30, 30)
+			md.AnchorPoint = Vector2.new(0.5, 0.5)
+			md.Position = UDim2.new(0, 22, 0.5, 0)
+			md.Parent = row
+		else
+			UI.text({ Text = tostring(i), TextSize = 16, TextColor3 = Color3.fromRGB(200, 190, 230), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 22, 0.5, 0), Size = UDim2.fromOffset(36, 24), Parent = row })
+		end
+		local face = Instance.new("ImageLabel")
+		face.BackgroundColor3 = Color3.fromRGB(70, 62, 100)
+		face.BorderSizePixel = 0
+		face.Size = UDim2.fromOffset(44, 44)
+		face.AnchorPoint = Vector2.new(0, 0.5)
+		face.Position = UDim2.new(0, 42, 0.5, 0)
+		face.Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(v.u) .. "&w=150&h=150"
+		face.Parent = row
+		UI.corner(face, 999)
+		UI.text({ Text = tostring(v.n), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(94, 7), Size = UDim2.new(1, -214, 0, 20), TextTruncate = Enum.TextTruncate.AtEnd, Parent = row })
+		local sub = UI.frame({ BackgroundTransparency = 1, Position = UDim2.fromOffset(94, 30), Size = UDim2.new(1, -214, 0, 18), Parent = row })
+		UI.hlist(sub, 4)
+		local ht = Sprite.new("Icon/room_heart")
+		ht.Size = UDim2.fromOffset(16, 16)
+		ht.LayoutOrder = 1
+		ht.Parent = sub
+		UI.text({ Text = tostring(v.likes) .. "　" .. (if v.off then "フレンド" else "このサーバー") .. (if (v.ppl or 0) > 0 then "・いま " .. v.ppl .. "人" else ""), TextSize = 11, TextColor3 = Color3.fromRGB(255, 214, 120), TextXAlignment = Enum.TextXAlignment.Left, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.new(0, 0, 1, 0), LayoutOrder = 2, Parent = sub })
+		UI.btn(row, { text = "見学する", kind = "gold", ts = 14, size = UDim2.fromOffset(100, 38), pos = UDim2.new(1, -8, 0.5, 0), anchor = Vector2.new(1, 0.5) }, function()
 			ctx.close()
 			closePiano()
 			Crane.close()
-			ctx.visitHome(v.u)
+			ctx.visitHome(v.u, v.n)
 		end)
 	end
 end
@@ -559,7 +588,8 @@ function M.build(ctx)
 		local l = spr(it.k)
 		l.AnchorPoint = Vector2.new(0.5, 1)
 		l.Position = UDim2.fromOffset(it.x, it.y)
-		l.ZIndex = 2000 + it.y
+		-- 立てない四角（足もとの 2 ドット上まで）のすぐ手前に立った人が、家具のうしろにかくれないように少し奥へ
+		l.ZIndex = 2000 + it.y - (if it.wall or it.nob then 0 else 6)
 		l.Parent = ctx.actors
 		keep(l)
 		if it.k == "fire" then
@@ -594,7 +624,7 @@ function M.build(ctx)
 	-- 受付の机（背景と同じ絵）：受付の人の手前にかさねる
 	local dk = spr("desk")
 	dk.Position = UDim2.fromOffset(L.X0 + 1084, 258)
-	dk.ZIndex = 2000 + 362
+	dk.ZIndex = 2000 + 356 -- 机の手前（y=362）に立った人が机のうしろにかくれないように
 	dk.Parent = ctx.actors
 	keep(dk)
 	-- 赤じゅうたん（床の上・人の下）

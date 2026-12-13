@@ -1286,7 +1286,7 @@ R.Act.OnServerInvoke = function(plr, action, a, b)
 			return { ok = true, likes = h.likes }
 		elseif a == "in" then
 			-- ラウンジのエレベーター → 自分の部屋
-			if not near(Lounge.ELEV_FRONT, 160) then
+			if not near(Lounge.ELEV_FRONT, 160) and not near(Lounge.DESK, 200) then
 				return { err = "エレベーターの前で乗ってね" }
 			end
 			inHome[plr] = true

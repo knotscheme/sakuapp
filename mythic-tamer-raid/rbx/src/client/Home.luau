@@ -547,7 +547,7 @@ end
 --------------------------------------------------------------------------------
 -- 見た目の更新（毎フレーム）
 local EDIT_TOP = 50
-local PANEL_W = 250 -- 横長の画面：持ち物とボタンは右の縦の板に（部屋を縦いっぱいに見せる）
+local PANEL_W = 214 -- 横長の画面：持ち物とボタンは右の縦の板に（部屋を縦いっぱいに見せる）
 local function sideMode(): boolean
 	return S.gui.AbsoluteSize.X >= 640
 end
@@ -1823,6 +1823,41 @@ placePop = function()
 	pop.Visible = true
 end
 
+-- 模様替えの操作ボタン：白い線のアイコン（Icon/ed_*）＋小さい文字。平らで角の丸いボタン
+local ED_COL = { green = Color3.fromRGB(64, 178, 96), red = Color3.fromRGB(214, 72, 72), sub = Color3.fromRGB(70, 82, 150), gray = Color3.fromRGB(62, 60, 82) }
+local function ibtn(parent: Instance, ic: string, label: string?, col: string, w: number, h: number, fn, dis: boolean?)
+	local b = Instance.new("TextButton")
+	b.Text = ""
+	b.AutoButtonColor = not dis
+	b.BorderSizePixel = 0
+	b.BackgroundColor3 = ED_COL[if dis then "gray" else col] or ED_COL.sub
+	b.Size = UDim2.fromOffset(w, h)
+	b.ZIndex = 21
+	b.Parent = parent
+	UI.corner(b, if label then 8 else 999)
+	local isz = if label then math.min(22, h - 18) else math.floor(h * 0.58)
+	local im = Sprite.new("Icon/" .. ic)
+	im.ResampleMode = Enum.ResamplerMode.Default
+	im.AnchorPoint = Vector2.new(0.5, 0.5)
+	im.Size = UDim2.fromOffset(isz, isz)
+	im.Position = if label then UDim2.new(0.5, 0, 0, 3 + isz / 2) else UDim2.fromScale(0.5, 0.5)
+	im.ImageTransparency = if dis then 0.6 else 0
+	im.ZIndex = 22
+	im.Parent = b
+	if label then
+		local t = UI.text({ Text = label, TextSize = 10, TextColor3 = if dis then Color3.fromRGB(150, 146, 170) else Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -2), Size = UDim2.new(1, -2, 0, 12), ZIndex = 22, Parent = b })
+		t.TextStrokeTransparency = 1
+	end
+	if fn and not dis then
+		b.Activated:Connect(function()
+			UI.pop(b)
+			UI.click()
+			fn()
+		end)
+	end
+	return b
+end
+
 local DRAWER_TABS = C.CATS -- { キー, 名前, 短い名前 }
 local function tabOf(k: string): string
 	local c = C.ITEMS[k]
@@ -1834,7 +1869,7 @@ function M.drawBar()
 		return
 	end
 	local bar = clearBar()
-	S.pop, S.actBox, S.actK = nil, nil, nil
+	S.pop, S.actBox, S.actK, S.edUI = nil, nil, nil, nil
 	local insX = 14
 	pcall(function()
 		local r = game:GetService("GuiService").TopbarInset
@@ -1992,17 +2027,17 @@ function M.drawBar()
 				any = true
 				local cell = UI.card(sf, { order = n, art = function(f)
 					local w, h = dispSize(k)
-					local sc = math.min(64 / w, 46 / h, 1.4)
+					local sc = math.min((cw - 10) / w, 36 / h, 1.4)
 					local im = Sprite.new("Home/" .. k)
 					im.ResampleMode = Enum.ResamplerMode.Default
 					im.AnchorPoint = Vector2.new(0.5, 0.5)
 					im.Position = UDim2.fromScale(0.5, 0.5)
 					im.Size = UDim2.fromOffset(w * sc, h * sc)
 					im.Parent = f
-				end, artH = 52, name = C.ITEMS[k].n, badge = "×" .. cnt, bcol = UI.C.ok }, function()
+				end, artH = 40, name = C.ITEMS[k].n, badge = "×" .. cnt, bcol = UI.C.ok }, function()
 					putOut(k)
 				end)
-				cell.Size = UDim2.fromOffset(cw, 84)
+				cell.Size = UDim2.fromOffset(cw, 70)
 			end
 		end
 		if not any then
@@ -2023,25 +2058,39 @@ function M.drawBar()
 		-- 横長の画面：右に縦の板（ボタン・タブ・持ち物）。部屋は左に縦いっぱい
 		local pn = UI.frame({ BackgroundColor3 = Color3.fromRGB(16, 12, 28), BackgroundTransparency = 0.04, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, PANEL_W, 1, 0), ZIndex = 10, Parent = bar })
 		UI.stroke(pn, Color3.fromRGB(70, 56, 110), 2, 0)
-		UI.text({ Text = "模様替え", TextSize = 16, Position = UDim2.fromOffset(0, 6), Size = UDim2.new(1, 0, 0, 24), ZIndex = 11, Parent = pn })
-		local bw = (PANEL_W - 30) / 2
-		local function b(t, kind, x, y, fn, dis)
-			UI.btn(pn, { text = t, kind = kind, dis = dis, ts = 14, size = UDim2.fromOffset(bw, 38), pos = UDim2.fromOffset(x, y) }, fn).ZIndex = 11
-		end
-		b("保存", "green", 10, 34, onSave)
-		b("やめる", "gray", 20 + bw, 34, onCancel)
-		b("もどす", if nh > 0 then "sub" else "gray", 10, 78, onUndo, nh == 0)
-		b(zLabel, "sub", 20 + bw, 78, onZoom)
-		local tw = math.floor((PANEL_W - 20 - 3 * 4) / 4)
+		S.edUI = { pn }
+		-- 上：保存・やめる・もどす・大きさ（アイコンのボタンを1列に）
+		local row = UI.frame({ BackgroundTransparency = 1, Position = UDim2.fromOffset(8, 8), Size = UDim2.new(1, -16, 0, 44), ZIndex = 11, Parent = pn })
+		UI.hlist(row, 5)
+		local iw = math.floor((PANEL_W - 16 - 15) / 4)
+		ibtn(row, "ed_save", "保存", "green", iw, 44, onSave).LayoutOrder = 1
+		ibtn(row, "ed_close", "やめる", "gray", iw, 44, onCancel).LayoutOrder = 2
+		ibtn(row, "ed_undo", "もどす", "sub", iw, 44, onUndo, nh == 0).LayoutOrder = 3
+		ibtn(row, "ed_zoom", zLabel, "sub", iw, 44, onZoom).LayoutOrder = 4
+		local tw = math.floor((PANEL_W - 16 - 3 * 4) / 4)
 		for n, t in DRAWER_TABS do
 			local cnt = tabCount(t[1])
-			local col, row = (n - 1) % 4, (n - 1) // 4
-			UI.btn(pn, { text = t[3], kind = if S.dtab == t[1] then "gold" elseif cnt > 0 then "sub" else "gray", ts = if #t[3] > 12 then 9 else 12, size = UDim2.fromOffset(tw, 30), pos = UDim2.fromOffset(10 + col * (tw + 4), 122 + row * 34) }, function()
+			local col, rw = (n - 1) % 4, (n - 1) // 4
+			local on = S.dtab == t[1]
+			local tb = Instance.new("TextButton")
+			tb.Text = t[3]
+			tb.Font = Enum.Font.GothamBold
+			tb.TextSize = if #t[3] > 12 then 9 else 11
+			tb.TextColor3 = if on then Color3.fromRGB(40, 28, 8) elseif cnt > 0 then Color3.new(1, 1, 1) else Color3.fromRGB(140, 136, 160)
+			tb.BackgroundColor3 = if on then Color3.fromRGB(255, 200, 80) elseif cnt > 0 then Color3.fromRGB(56, 62, 120) else Color3.fromRGB(40, 38, 58)
+			tb.BorderSizePixel = 0
+			tb.Size = UDim2.fromOffset(tw, 24)
+			tb.Position = UDim2.fromOffset(8 + col * (tw + 4), 60 + rw * 28)
+			tb.ZIndex = 11
+			tb.Parent = pn
+			UI.corner(tb, 6)
+			tb.Activated:Connect(function()
+				UI.click()
 				S.dtab = t[1]
 				M.drawBar()
-			end).ZIndex = 11
+			end)
 		end
-		local sfY = 122 + math.ceil(#DRAWER_TABS / 4) * 34 + 4 -- タブの段の下から
+		local sfY = 60 + math.ceil(#DRAWER_TABS / 4) * 28 + 4 -- タブの段の下から
 		local sf = Instance.new("ScrollingFrame")
 		sf.BackgroundTransparency = 1
 		sf.BorderSizePixel = 0
@@ -2053,9 +2102,9 @@ function M.drawBar()
 		sf.ScrollBarThickness = 4
 		sf.ZIndex = 11
 		sf.Parent = pn
-		local cw = math.floor((PANEL_W - 30) / 2)
+		local cw = math.floor((PANEL_W - 30) / 3)
 		local gl = Instance.new("UIGridLayout")
-		gl.CellSize = UDim2.fromOffset(cw, 84)
+		gl.CellSize = UDim2.fromOffset(cw, 70)
 		gl.CellPadding = UDim2.fromOffset(6, 6)
 		gl.SortOrder = Enum.SortOrder.LayoutOrder
 		gl.Parent = sf
@@ -2067,59 +2116,33 @@ function M.drawBar()
 	else
 		local tb = UI.frame({ BackgroundColor3 = Color3.fromRGB(11, 8, 20), BackgroundTransparency = 0.25, Size = UDim2.new(1, 0, 0, EDIT_TOP), ZIndex = 10, Parent = bar })
 		UI.text({ Text = "模様替え", TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(insX, 0), Size = UDim2.fromOffset(100, EDIT_TOP), ZIndex = 11, Parent = tb })
-		local right = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.fromOffset(0, 36), AutomaticSize = Enum.AutomaticSize.X, ZIndex = 11, Parent = tb })
+		local right = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.fromOffset(0, 42), AutomaticSize = Enum.AutomaticSize.X, ZIndex = 11, Parent = tb })
 		local hl = UI.hlist(right, 6)
 		hl.HorizontalAlignment = Enum.HorizontalAlignment.Right
 		local nh = S.hist and #S.hist or 0
-		UI.btn(right, { text = zLabel, kind = "sub", ts = 12, size = UDim2.fromOffset(84, 36), order = 1 }, onZoom)
-		UI.btn(right, { text = "もどす", kind = if nh > 0 then "sub" else "gray", dis = nh == 0, ts = 13, size = UDim2.fromOffset(70, 36), order = 2 }, function()
-			if not S.hist or #S.hist == 0 then
-				return
-			end
-			S.lay = table.remove(S.hist)
-			S.sel = nil
-			drawItems()
-			M.drawBar()
-		end)
-		UI.btn(right, { text = "やめる", kind = "gray", ts = 13, size = UDim2.fromOffset(70, 36), order = 3 }, function()
-			S.lay = copyLay()
-			S.base = copyLay()
-			S.sel = nil
-			drawItems()
-			M.editMode(false)
-		end)
-		UI.btn(right, { text = "保存", kind = "green", ts = 14, size = UDim2.fromOffset(78, 36), order = 4 }, function()
-			if invalidCount() > 0 then
-				S.ctx.toast("赤い家具が置けない場所にあります")
-				return
-			end
-			if save() then
-				S.lay = copyLay()
-				S.base = copyLay()
-				drawItems()
-				S.ctx.toast("保存しました")
-				M.editMode(false)
-			end
-		end)
+		ibtn(right, "ed_zoom", zLabel, "sub", 52, 42, onZoom).LayoutOrder = 1
+		ibtn(right, "ed_undo", "もどす", "sub", 52, 42, onUndo, nh == 0).LayoutOrder = 2
+		ibtn(right, "ed_close", "やめる", "gray", 52, 42, onCancel).LayoutOrder = 3
+		ibtn(right, "ed_save", "保存", "green", 52, 42, onSave).LayoutOrder = 4
+		S.edUI = { tb }
 	end
 	-- 選んだ家具の操作（家具のすぐ上に出る）
 	local sel = S.sel
 	local sv = sel and (if sel.kind == "f" then S.lay.it[sel.i] else S.lay.wi[sel.i])
 	if sv then
-		local pop = UI.frame({ BackgroundColor3 = Color3.fromRGB(11, 8, 20), BackgroundTransparency = 0.15, Size = UDim2.fromOffset(0, 50), AutomaticSize = Enum.AutomaticSize.X, Visible = false, ZIndex = 20, Parent = bar })
-		UI.corner(pop, 10)
-		UI.stroke(pop, UI.C.on, 2, 0.3)
-		UI.pad(pop, 6, 5)
+		local pop = UI.frame({ BackgroundColor3 = Color3.fromRGB(11, 8, 20), BackgroundTransparency = 0.25, Size = UDim2.fromOffset(0, 40), AutomaticSize = Enum.AutomaticSize.X, Visible = false, ZIndex = 20, Parent = bar })
+		UI.corner(pop, 999)
+		UI.pad(pop, 4, 4)
 		UI.hlist(pop, 6, true)
 		if sel.kind == "f" then
-			UI.btn(pop, { text = "反転", kind = "sub", ts = 14, size = UDim2.fromOffset(64, 40), order = 1 }, function()
+			ibtn(pop, "ed_flip", nil, "sub", 32, 32, function()
 				pushHist()
 				sv[4] = not sv[4]
 				refreshObjs()
 				M.drawBar()
-			end).ZIndex = 21
+			end).LayoutOrder = 1
 		end
-		UI.btn(pop, { text = "しまう", kind = "red", ts = 14, size = UDim2.fromOffset(70, 40), order = 2 }, function()
+		ibtn(pop, "ed_store", nil, "red", 32, 32, function()
 			pushHist()
 			if sel.kind == "f" then
 				table.remove(S.lay.it, sel.i)
@@ -2129,12 +2152,13 @@ function M.drawBar()
 			S.sel = nil
 			drawItems()
 			M.drawBar()
-		end).ZIndex = 21
-		UI.btn(pop, { text = "OK", kind = "green", ts = 14, size = UDim2.fromOffset(56, 40), order = 3 }, function()
+		end).LayoutOrder = 2
+		ibtn(pop, "ed_ok", nil, "green", 32, 32, function()
 			S.sel = nil
 			refreshObjs()
 			M.drawBar()
-		end).ZIndex = 21
+		end).LayoutOrder = 3
+		table.insert(S.edUI, pop)
 		S.pop = pop
 	end
 	if sideMode() then
@@ -2143,6 +2167,7 @@ function M.drawBar()
 	-- 下の引き出し（持ち物）
 	local dh = editBot()
 	local dr = UI.frame({ BackgroundColor3 = Color3.fromRGB(11, 8, 20), BackgroundTransparency = 0.15, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, dh), ZIndex = 10, Parent = bar })
+	table.insert(S.edUI, dr)
 	local tabsRow = UI.frame({ BackgroundTransparency = 1, Position = UDim2.fromOffset(8, 5), Size = UDim2.new(1, -16, 0, 36), ZIndex = 11, Parent = dr })
 	UI.hlist(tabsRow, 6)
 	S.dtab = S.dtab or "seat"
@@ -2405,14 +2430,54 @@ end
 --------------------------------------------------------------------------------
 -- 開く・閉じる
 -- visitUid＝友だちの部屋を見学（見るだけ・いいねできる）。なし＝自分の部屋
-function M.open(ctx, visitUid: number?)
+-- 移動中の画面（部屋の絵ができるまで、うしろの街やレイドの絵を見せない）
+local function loadingCover(txt: string)
+	local g = Instance.new("ScreenGui")
+	g.Name = "RoomLoading"
+	g.IgnoreGuiInset = true
+	g.ScreenInsets = Enum.ScreenInsets.None
+	g.ResetOnSpawn = false
+	g.DisplayOrder = 6
+	g.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+	local f = Instance.new("TextButton")
+	f.Text = ""
+	f.AutoButtonColor = false
+	f.BorderSizePixel = 0
+	f.BackgroundColor3 = Color3.fromRGB(20, 16, 26)
+	f.Size = UDim2.fromScale(1, 1)
+	f.Parent = g
+	local t = UI.text({ Text = txt, TextSize = 18, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -40, 0, 30), Parent = f })
+	local dots = 0
+	task.spawn(function()
+		while g.Parent do
+			dots = dots % 3 + 1
+			t.Text = txt .. string.rep(".", dots)
+			task.wait(0.35)
+		end
+	end)
+	return function()
+		if not g.Parent then
+			return
+		end
+		local TS = game:GetService("TweenService")
+		TS:Create(f, TweenInfo.new(0.3), { BackgroundTransparency = 1 }):Play()
+		TS:Create(t, TweenInfo.new(0.3), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+		task.delay(0.32, function()
+			g:Destroy()
+		end)
+	end
+end
+
+function M.open(ctx, visitUid: number?, visitName: string?)
 	if S then
 		return
 	end
 	S = { ctx = ctx, opening = true, scale = 1 }
+	local done = loadingCover(if visitUid then (if visitName then visitName .. "さんのお家に移動中" else "お友だちのお家に移動中") else "マイルームに移動中")
 	local res = if visitUid then ctx.act("home", "visit", visitUid) else ctx.act("home", "in")
 	if not res or not res.ok then
 		S = nil
+		done()
 		return
 	end
 	if visitUid then
@@ -2456,6 +2521,7 @@ function M.open(ctx, visitUid: number?)
 	drawRoom()
 	M.drawBar()
 	ctx.townHud.Visible = false
+	task.delay(0.25, done) -- 部屋の絵が出てから、移動中の画面を消す
 	Audio.bgm(home().bgm or "town")
 	-- タップ（背景のボタンが部屋の下にもあるので、ここで部屋の座標に直す）
 	S.conns = {}
@@ -2520,6 +2586,15 @@ function M.open(ctx, visitUid: number?)
 		local sp = Vector2.new(input.Position.X, input.Position.Y)
 		local rp = toRoom(sp)
 		if S.edit then
+			-- 模様替えの板・ボタンの上（ボタンのふちなど）を押したときは、部屋の操作にしない（ボタンが反応しない原因になる）
+			for _, g in S.edUI or {} do
+				if g.Parent and g.Visible then
+					local a, z = g.AbsolutePosition, g.AbsoluteSize
+					if sp.X >= a.X - 4 and sp.X <= a.X + z.X + 4 and sp.Y >= a.Y - 4 and sp.Y <= a.Y + z.Y + 4 then
+						return
+					end
+				end
+			end
 			pressEdit(rp, input)
 			S.dragP = sp
 			return
