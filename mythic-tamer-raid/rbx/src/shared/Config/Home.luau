@@ -171,7 +171,7 @@ M.ITEMS = {
 	ubwash = { n = "ドラム式洗濯機", cat = "elec", price = 0, gem = 200, fw = 38, fd = 16, act = "toggle", tl = { "せんたくする", "とめる" }, fx = { shake = true, bubbles = { 0.49, 0.55 } } },
 	ubkettle = { n = "ケトルとトースター", cat = "elec", price = 0, gem = 120, fw = 52, fd = 16, act = "use", use = "コーヒーをいれる", said = "コーヒーをいれた", give = "coffee", fx = { puff = { 0.22, 0.02 } } },
 	-- おもしろ家具（assets/raw/home/furn15.jpg）
-	skeleton = { n = "人体模型", cat = "fun", price = 6000, fw = 30, fd = 12, act = "use", use = "さわる", said = { "カタカタカタ…", "ホネッ！", "…じっとこっちを見ている" }, fx = { jolt = true } },
+	skeleton = { n = "人体模型", cat = "fun", price = 6000, fw = 30, fd = 12, act = "use", use = "さわる", said = { "ガラガラガラッ！", "くずれちゃった…", "ホネッ！" }, fx = { crumble = true } }, -- さわると骨の山（Home/skeleton_off）になって、5秒で元にもどる
 	toilet = { n = "トイレ", cat = "bath", price = 5000, fw = 30, fd = 16, act = "sit", lid = true }, -- lid＝ふたを開けてから座る（Home/toilet_off がふたの開いた絵）
 	cauldron = { n = "魔女の大釜ぶろ", cat = "bath", price = 0, gem = 200, fw = 80, fd = 28, act = "bath" },
 	shellbath = { n = "貝がらのバスタブ", cat = "bath", price = 0, gem = 200, fw = 88, fd = 28, act = "bath" },

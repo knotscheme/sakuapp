@@ -165,6 +165,9 @@ local function hasOff(k: string): boolean
 end
 local function itemImg(v): string
 	local c = C.ITEMS[v[1]]
+	if S and S.down and S.down[v] and hasOff(v[1]) then
+		return v[1] .. "_off" -- くずれている人体模型
+	end
 	if c and (c.act == "toggle" or c.lid) and v[5] == false and hasOff(v[1]) then
 		return v[1] .. "_off"
 	end
@@ -796,6 +799,58 @@ local function useFx(i: number)
 	local o = objOf(i)
 	local v = S.lay.it[i]
 	local c = v and C.ITEMS[v[1]]
+	if o and o.base and c and c.fx and c.fx.crumble then
+		-- 人体模型：ガタガタ → 下につぶれながら消える＋骨が飛びちる → 骨の山 → しばらくして立ち上がる
+		if S.down and S.down[v] then
+			return
+		end
+		S.down = S.down or setmetatable({}, { __mode = "k" })
+		local b = o.base
+		for n = 0, 5 do
+			task.delay(n * 0.05, function()
+				if S and o.img.Parent then
+					o.img.Position = UDim2.fromOffset(b.X + (if n % 2 == 0 then 2 else -2), b.Y)
+				end
+			end)
+		end
+		task.delay(0.32, function()
+			if not S or not o.img.Parent or S.lay.it[i] ~= v then
+				return
+			end
+			local w, h = o.w or 30, o.h or 76
+			local ghost = o.img:Clone()
+			ghost:ClearAllChildren()
+			ghost.Position = UDim2.fromOffset(b.X, b.Y)
+			ghost.Parent = S.ents
+			TS:Create(ghost, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Size = UDim2.fromOffset(w * 1.15, h * 0.25), ImageTransparency = 1 }):Play()
+			task.delay(0.34, function()
+				ghost:Destroy()
+			end)
+			S.down[v] = true
+			placeObj(o)
+			o.img.ImageTransparency = 1
+			TS:Create(o.img, TweenInfo.new(0.25), { ImageTransparency = 0 }):Play()
+			-- 骨のかけらが左右に飛ぶ
+			local bone = Color3.fromRGB(236, 222, 190)
+			for n = 1, 7 do
+				local dir = if n % 2 == 0 then 1 else -1
+				bit(o, Vector2.new(b.X + math.random(-6, 6), b.Y - h * 0.45), nil, bone, math.random(3, 5), Vector2.new(dir * math.random(14, 30), h * 0.4 + math.random(-4, 4)), 0.45)
+			end
+			Audio.sfx("click")
+			task.delay(5, function()
+				if not S or not S.down or not S.down[v] then
+					return
+				end
+				S.down[v] = nil
+				if o.img.Parent and S.lay.it[i] == v then
+					placeObj(o)
+					local w2, h2 = o.w or w, o.h or h
+					o.img.Size = UDim2.fromOffset(w2 * 1.1, h2 * 0.3)
+					TS:Create(o.img, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(w2, h2) }):Play()
+				end
+			end)
+		end)
+	end
 	if o and o.base and c and c.fx and c.fx.jolt then
 		-- ガタガタっとゆれる（人体模型・ミミック・ガチャなど）
 		local b = o.base

@@ -70,15 +70,16 @@ F12 = [('ubsofa', 80), ('ubtable', 60), ('ubshelf', 42), ('ubbed', 104), ('ublam
 F13 = [('ubisland', 74), ('ubstool', 22), ('ubdesk', 68), ('ubpchair', 32), ('ubside', 72), ('ubflamp', 36), ('ubrug', 84), ('ubcart', 42)]  # プレミアム（ダイヤ）：アーバンモダン2
 F14 = [('ubfridge', 38), (None, 0), (None, 0), (None, 0), ('ubrobo', 30), (None, 0), (None, 0), (None, 0)]  # アーバンの家電（ほかは作り直し待ち）
 F15 = [('ubhumid', 24), ('ubpc', 74), ('ubmicro', 48), ('ubpure', 24), ('ubwash', 38), ('ubkettle', 52)]  # アーバンの家電2（今どきのデザイン）
-F16 = [('skeleton', 30), (None, 0), ('bath', 90), ('mimic', 40), ('maneki', 28), ('gacha', 30), ('tanuki', 34), ('armor', 32)]  # おもしろ家具
+F16 = [(None, 0), (None, 0), ('bath', 90), ('mimic', 40), ('maneki', 28), ('gacha', 30), ('tanuki', 34), ('armor', 32)]  # おもしろ家具
 F17 = [('cauldron', 80), ('shellbath', 88)]  # お風呂2・3
 F18 = [('toilet_off', 30), ('toilet', 30)]  # トイレ：ふたを閉じた絵（ふだん）と開けた絵（_off）
 F19 = [('sbath', 88)]  # シンプルなお風呂
 F20 = [('byobu', 60), ('shoji', 60), ('wscreen', 60), ('pscreen', 60)]  # ついたて
 F21 = [('flscreen', 60), ('stscreen', 60), ('decoscreen', 60), ('seascreen', 60)]  # ついたて2
+F22 = [('skeleton', 30), ('skeleton_off', 31)]  # 人体模型（立っている・くずれた）。土台の幅がそろう大きさ
 B2 = [('sbed', 92), ('pbed', 100)]  # 横向きに作り直したベッド（寝られる）
 F7 = [(None, 0), ('eggchair', 42), ('marble', 30), ('monstera', 42), ('arclamp', 42), (None, 0), (None, 0), (None, 0)]  # None＝ななめの絵なので使わない
-for path, names in (('furn1', F1), ('furn2', F2), ('wall_off', F3), ('furn4', F4), ('wall2', W2), ('furn3', F5), ('furn5', F6), ('furn6', F7), ('furn7', F8), ('wall3', W3), ('furn8', F9), ('furn9', F10), ('furn10', F11), ('furn11', F12), ('beds2', B2), ('furn12', F13), ('furn13', F14), ('furn14', F15), ('furn15', F16), ('furn16', F17), ('furn17', F18), ('furn18', F19), ('furn19', F20), ('furn20', F21)):
+for path, names in (('furn1', F1), ('furn2', F2), ('wall_off', F3), ('furn4', F4), ('wall2', W2), ('furn3', F5), ('furn5', F6), ('furn6', F7), ('furn7', F8), ('wall3', W3), ('furn8', F9), ('furn9', F10), ('furn10', F11), ('furn11', F12), ('beds2', B2), ('furn12', F13), ('furn13', F14), ('furn14', F15), ('furn15', F16), ('furn16', F17), ('furn17', F18), ('furn18', F19), ('furn19', F20), ('furn20', F21), ('furn21', F22)):
     got = items(f'assets/raw/home/{path}.jpg' if os.path.exists(f'assets/raw/home/{path}.jpg') else f'assets/raw/home/{path}.png', len(names))
     for (name, w), im in zip(names, got):
         if name is None:
