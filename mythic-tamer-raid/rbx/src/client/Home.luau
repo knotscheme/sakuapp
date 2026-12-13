@@ -2446,7 +2446,17 @@ local function loadingCover(txt: string)
 	f.BackgroundColor3 = Color3.fromRGB(20, 16, 26)
 	f.Size = UDim2.fromScale(1, 1)
 	f.Parent = g
-	local t = UI.text({ Text = txt, TextSize = 18, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -40, 0, 30), Parent = f })
+	-- 館の廊下の絵（画面いっぱいに、はみ出す所は切る）
+	local bgi = Sprite.new("HallBg/bg")
+	bgi.ResampleMode = Enum.ResamplerMode.Default
+	local vs = g.AbsoluteSize
+	local sc = math.max(vs.X / 1024, vs.Y / 576, 0.1)
+	bgi.AnchorPoint = Vector2.new(0.5, 0.5)
+	bgi.Position = UDim2.fromScale(0.5, 0.5)
+	bgi.Size = UDim2.fromOffset(1024 * sc, 576 * sc)
+	bgi.Parent = f
+	local band = UI.frame({ BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 0, 0, 54), ZIndex = 2, Parent = f })
+	local t = UI.text({ Text = txt, TextSize = 20, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -40, 0, 30), ZIndex = 3, Parent = f })
 	local dots = 0
 	task.spawn(function()
 		while g.Parent do
@@ -2461,6 +2471,8 @@ local function loadingCover(txt: string)
 		end
 		local TS = game:GetService("TweenService")
 		TS:Create(f, TweenInfo.new(0.3), { BackgroundTransparency = 1 }):Play()
+		TS:Create(bgi, TweenInfo.new(0.3), { ImageTransparency = 1 }):Play()
+		TS:Create(band, TweenInfo.new(0.3), { BackgroundTransparency = 1 }):Play()
 		TS:Create(t, TweenInfo.new(0.3), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
 		task.delay(0.32, function()
 			g:Destroy()

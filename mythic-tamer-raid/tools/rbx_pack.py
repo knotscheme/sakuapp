@@ -159,6 +159,9 @@ for f in sorted(glob.glob('assets/class/class_*.png')):
 module('Loading', [('logo', _logo.resize((640, round(_logo.height * 640 / _logo.width)), Image.LANCZOS))] + _arts)
 _lbg = Image.open('assets/class/loading_bg.png').convert('RGBA')
 module('LoadingBg', [('bg', _lbg.resize((1024, round(_lbg.height * 1024 / _lbg.width)), Image.LANCZOS))])
+# 部屋へ移動中の画面の背景（館の廊下。assets/raw/home/hall_loading.jpg）
+_hall = Image.open('assets/raw/home/hall_loading.jpg').convert('RGBA')
+module('HallBg', [('bg', _hall.resize((1024, round(_hall.height * 1024 / _hall.width)), Image.LANCZOS))])
 # ロード画面のポスター（tools/poster で作った 1920×1080 を 960×540 の4枚に分ける。左上・右上・左下・右下）
 _pst = Image.open('assets/class/poster.png').convert('RGBA')
 module('LoadingPoster', [(f'p{i}', _pst.crop(((i % 2) * 960, (i // 2) * 540, (i % 2) * 960 + 960, (i // 2) * 540 + 540))) for i in range(4)])
