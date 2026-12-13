@@ -1773,7 +1773,19 @@ local function tapPlay(rp: Vector2)
 		end
 		return
 	end
-	-- 家具をタップしても使わない（歩くだけ）。使うのは近づくと出るボタンで
+	-- 家具をタップ：使わずに、家具の前まで歩くだけ（着くとボタンが出る。使うのはボタンで）
+	if kind == "f" and i then
+		local v = S.lay.it[i]
+		if me.seat and me.seat.i == i then
+			standUp()
+			return
+		end
+		standUp()
+		local f = frontOf(v)
+		me.tx, me.ty = math.clamp(f.X, 8, size().w - 8), math.clamp(f.Y, 4, size().d - 3)
+		me.use, me.exit = nil, nil
+		return
+	end
 	standUp()
 	local Z = size()
 	local x, y = rp.X - SIDE, rp.Y - fy0()
