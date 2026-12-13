@@ -79,9 +79,11 @@ F21 = [('flscreen', 60), ('stscreen', 60), ('decoscreen', 60), ('seascreen', 60)
 F22 = [('skeleton', 30), ('skeleton_off', 31)]  # 人体模型（立っている・くずれた）。土台の幅がそろう大きさ
 F23 = [('gtsofa', 96), ('gtthrone', 46), ('gttable', 48), ('gtshelf', 52), ('gtwardrobe', 60), ('gtcandle', 31), ('gtorgan', 70), ('gtvanity', 66)]  # ゴシック
 F24 = [('gtbed', 118), ('gtwindow', 44), ('gtportrait', 44), ('gtsconce', 40), ('gtclock', 52), ('gtwreath', 40)]  # ゴシックのベッド・壁かざり
+F25 = [('gttv', 72), ('gtpc', 70), ('gtcafe', 74), ('gtdead', 40), ('gtlowshelf', 64), ('gtfire', 66), ('gtlamp', 30), ('gtrug', 84)]  # ゴシック2
+F26 = [('gtcoffin', 96), ('gtcoffin_off', 99)]  # 棺おけ：ふたを閉じた絵（ふだん）と開いた絵（入っている間）。箱の大きさがそろう幅
 B2 = [('sbed', 92), ('pbed', 100)]  # 横向きに作り直したベッド（寝られる）
 F7 = [(None, 0), ('eggchair', 42), ('marble', 30), ('monstera', 42), ('arclamp', 42), (None, 0), (None, 0), (None, 0)]  # None＝ななめの絵なので使わない
-for path, names in (('furn1', F1), ('furn2', F2), ('wall_off', F3), ('furn4', F4), ('wall2', W2), ('furn3', F5), ('furn5', F6), ('furn6', F7), ('furn7', F8), ('wall3', W3), ('furn8', F9), ('furn9', F10), ('furn10', F11), ('furn11', F12), ('beds2', B2), ('furn12', F13), ('furn13', F14), ('furn14', F15), ('furn15', F16), ('furn16', F17), ('furn17', F18), ('furn18', F19), ('furn19', F20), ('furn20', F21), ('furn21', F22), ('furn22', F23), ('furn23', F24)):
+for path, names in (('furn1', F1), ('furn2', F2), ('wall_off', F3), ('furn4', F4), ('wall2', W2), ('furn3', F5), ('furn5', F6), ('furn6', F7), ('furn7', F8), ('wall3', W3), ('furn8', F9), ('furn9', F10), ('furn10', F11), ('furn11', F12), ('beds2', B2), ('furn12', F13), ('furn13', F14), ('furn14', F15), ('furn15', F16), ('furn16', F17), ('furn17', F18), ('furn18', F19), ('furn19', F20), ('furn20', F21), ('furn21', F22), ('furn22', F23), ('furn23', F24), ('furn24', F25), ('furn25', F26)):
     got = items(f'assets/raw/home/{path}.jpg' if os.path.exists(f'assets/raw/home/{path}.jpg') else f'assets/raw/home/{path}.png', len(names))
     for (name, w), im in zip(names, got):
         if name is None:
@@ -126,6 +128,30 @@ for path, names in (('furn1', F1), ('furn2', F2), ('wall_off', F3), ('furn4', F4
             im = im.crop(im.getbbox())
         im.save(f'{OUT}/{name}.png')
         print(name, im.size)
+        if name == 'gtfire':
+            # 消した暖炉（Home/gtfire_off）：火床の中の炎と光を消して、まわりの奥の壁（れんが）でうめる
+            px = np.asarray(im).astype(np.int16).copy()
+            h, w = px.shape[:2]
+            r, g, b = px[..., 0], px[..., 1], px[..., 2]
+            y0, y1, x0, x1 = int(h * 0.36), int(h * 0.80), int(w * 0.27), int(w * 0.73)
+            box = np.zeros((h, w), bool)
+            box[y0:y1, x0:x1] = True
+            fire = box & (((b - g) > 10) | (np.minimum(np.minimum(r, g), b) > 120))
+            fire = ndimage.binary_closing(ndimage.binary_dilation(fire, iterations=2), iterations=2) & box
+            # 暗い火床の色（上は黒っぽく、下は少しあたたかいすす色）。少しざらつかせる
+            ys, xs = np.where(fire)
+            t = (ys - y0) / max(1, y1 - y0)
+            rng = np.random.default_rng(1)
+            nz = rng.integers(-3, 4, len(ys))
+            px[ys, xs, 0] = (30 + t * 22 + nz).astype(np.int16)
+            px[ys, xs, 1] = (26 + t * 14 + nz).astype(np.int16)
+            px[ys, xs, 2] = (30 + t * 8 + nz).astype(np.int16)
+            # 火床の中に残った青むらさきの光をぬく
+            sub = px[y0:y1, x0:x1]
+            sb = np.clip(sub[..., 2] - (sub[..., 0] + sub[..., 1]) // 2 - 4, 0, None)
+            sub[..., 2] -= sb
+            Image.fromarray(np.clip(px, 0, 255).astype(np.uint8), 'RGBA').save(f'{OUT}/gtfire_off.png')
+            print('gtfire_off', im.size)
 
 # 街のマンション（幅 380）
 m = unmix('assets/raw/home/mansion.jpg')

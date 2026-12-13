@@ -72,6 +72,7 @@ local LIE = {
 	sbed = { c = Vector2.new(-6, -36), cf = Vector2.new(6, -36), clip = ON_BED },
 	pbed = { c = Vector2.new(-4, -38), cf = Vector2.new(4, -38), clip = ON_BED },
 	gtbed = { c = Vector2.new(-10, -38), cf = Vector2.new(10, -38), clip = ON_BED },
+	gtcoffin = { c = Vector2.new(-4, -32), cf = Vector2.new(4, -32), clip = { -80, -130, 80, -20 } }, -- 棺おけのふちから下はかくす
 }
 -- 使える家具に近づくと出るボタンの名前
 local ACT_N = { sit = "すわる", lie = "ねる", bath = "おふろに入る", piano = "ひく", closet = "きがえる", chest = "模様替え" }
@@ -168,6 +169,18 @@ local function hasOff(k: string): boolean
 end
 local function itemImg(v): string
 	local c = C.ITEMS[v[1]]
+	if c and c.coffin and S and hasOff(v[1]) then
+		-- 棺おけ：だれかが入っている間はふたを開ける
+		local me = S.me
+		if me and me.seat and S.lay.it[me.seat.i] == v then
+			return v[1] .. "_off"
+		end
+		for _, o in S.others or {} do
+			if o.seat and S.lay.it[o.seat.i] == v then
+				return v[1] .. "_off"
+			end
+		end
+	end
 	if S and S.down and S.down[v] and hasOff(v[1]) then
 		return v[1] .. "_off" -- くずれている人体模型
 	end
@@ -886,6 +899,9 @@ local function fxTick(dt: number)
 	for _, o in S.objs or {} do
 		local v = o.kind == "f" and S.lay.it[o.i]
 		local c = v and C.ITEMS[v[1]]
+		if c and c.coffin and o.nm ~= itemImg(v) then
+			placeObj(o) -- 入った・出たときに、ふたの絵をかえる
+		end
 		local fx = c and c.fx
 		if fx and o.at then
 			if o.scr and o.on then
@@ -1338,7 +1354,7 @@ local function updateAct()
 			elseif c.lid and v[5] ~= false then
 				label = if S.visit then nil else "ふたをあける"
 			else
-				label = ACT_N[c.act]
+				label = c.actN or ACT_N[c.act]
 			end
 			key = label and (tostring(target) .. label)
 		end
