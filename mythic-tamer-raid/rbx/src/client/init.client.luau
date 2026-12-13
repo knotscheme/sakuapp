@@ -2044,7 +2044,7 @@ do
 end
 
 -- WAVEスキップの下：ここまでのドロップ（コイン・ダイヤ・たまご・チケット）
-local dropPanel = UI.frame({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 40), Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 0.25, Parent = topBtns })
+local dropPanel = UI.frame({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -74, 0, 40), Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 0.25, Parent = topBtns })
 UI.corner(dropPanel, 6)
 UI.stroke(dropPanel, Color3.fromRGB(6, 8, 18), 2, 0.1)
 UI.pad(dropPanel, 6, 0)
@@ -2127,6 +2127,7 @@ local function refreshDrops(dr)
 		end
 		cnt[r] = (cnt[r] or 0) + 1
 	end
+	RV.ecoDr = dr -- 省エネ画面に出す
 	local sig = dr.c .. "|" .. dr.g .. "|" .. dr.t .. "|" .. table.concat(dr.e or {}, ",")
 	if sig == dropSig then
 		return
@@ -2158,6 +2159,204 @@ local function refreshDrops(dr)
 	end
 	if dr.t > 0 then
 		chip("Icon/ticket_xmas", "×" .. dr.t, Color3.fromRGB(255, 150, 200))
+	end
+end
+
+-- 省エネモード：放置するときに。画面をほぼ黒にして、バトルの絵（ワールド）は描かない。
+-- 自分の顔・Lv・仲間・WAVE・HP・ここまでのドロップだけを出す。もどるときは下のつまみを右へスライド
+do
+	local UIS = game:GetService("UserInputService")
+	local TS = game:GetService("TweenService")
+	local ecoBtn = Instance.new("TextButton")
+	ecoBtn.Name = "EcoBtn"
+	ecoBtn.Text = ""
+	ecoBtn.AutoButtonColor = true
+	ecoBtn.BorderSizePixel = 0
+	ecoBtn.BackgroundColor3 = Color3.fromRGB(44, 52, 92)
+	ecoBtn.AnchorPoint = Vector2.new(1, 0)
+	ecoBtn.Position = UDim2.new(1, 0, 0, 40)
+	ecoBtn.Size = UDim2.fromOffset(68, 24)
+	ecoBtn.Parent = topBtns
+	UI.corner(ecoBtn, 6)
+	UI.stroke(ecoBtn, Color3.fromRGB(6, 8, 18), 2, 0.1)
+	local mi = Sprite.new("Icon/eco_moon")
+	mi.ResampleMode = Enum.ResamplerMode.Default
+	mi.Size = UDim2.fromOffset(16, 16)
+	mi.AnchorPoint = Vector2.new(0, 0.5)
+	mi.Position = UDim2.new(0, 5, 0.5, 0)
+	mi.Parent = ecoBtn
+	UI.text({ Text = "省エネ", TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(23, 0), Size = UDim2.new(1, -24, 1, 0), Parent = ecoBtn })
+
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "Eco"
+	gui.IgnoreGuiInset = true
+	gui.ScreenInsets = Enum.ScreenInsets.None
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 60
+	gui.Enabled = false
+	gui.Parent = pgui
+	-- うしろをかくして、タップを下に通さない（さわると文字が少し明るくなる）
+	local bg = Instance.new("TextButton")
+	bg.Text = ""
+	bg.AutoButtonColor = false
+	bg.BorderSizePixel = 0
+	bg.BackgroundColor3 = Color3.fromRGB(4, 4, 8)
+	bg.Size = UDim2.fromScale(1, 1)
+	bg.Parent = gui
+	local box = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(340, 300), Parent = bg })
+	local sc = Instance.new("UIScale")
+	sc.Parent = box
+	local dimmers = {}
+	local function dimText(t)
+		table.insert(dimmers, t)
+		return t
+	end
+	-- 自分の顔・Lv
+	local face = Instance.new("ImageLabel")
+	face.BackgroundColor3 = Color3.fromRGB(30, 30, 44)
+	face.BorderSizePixel = 0
+	face.Size = UDim2.fromOffset(52, 52)
+	face.Position = UDim2.fromOffset(40, 0)
+	face.Image = "rbxthumb://type=AvatarHeadShot&id=" .. myId .. "&w=150&h=150"
+	face.ImageTransparency = 0.25
+	face.Parent = box
+	UI.corner(face, 999)
+	local nameT = dimText(UI.text({ Text = "", TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(102, 4), Size = UDim2.fromOffset(200, 20), Parent = box }))
+	local partyF = UI.frame({ BackgroundTransparency = 1, Position = UDim2.fromOffset(102, 26), Size = UDim2.fromOffset(200, 26), Parent = box })
+	UI.hlist(partyF, 4)
+	local dunT = dimText(UI.text({ Text = "", TextSize = 12, Position = UDim2.fromOffset(0, 66), Size = UDim2.new(1, 0, 0, 16), Parent = box }))
+	local waveT = dimText(UI.text({ Text = "", TextSize = 22, Position = UDim2.fromOffset(0, 84), Size = UDim2.new(1, 0, 0, 28), Parent = box }))
+	local hpBg, hpF = UI.bar(box, { Size = UDim2.new(1, -60, 0, 8), Position = UDim2.fromOffset(30, 122) }, Color3.fromRGB(60, 170, 90))
+	local hpT = dimText(UI.text({ Text = "", TextSize = 12, Position = UDim2.fromOffset(0, 132), Size = UDim2.new(1, 0, 0, 16), Parent = box }))
+	local dropT = dimText(UI.text({ Text = "", TextSize = 13, TextColor3 = Color3.fromRGB(220, 190, 110), RichText = true, Position = UDim2.fromOffset(0, 158), Size = UDim2.new(1, 0, 0, 36), TextWrapped = true, Parent = box }))
+	-- スライドでもどる
+	local track = UI.frame({ BackgroundColor3 = Color3.fromRGB(26, 26, 38), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 220), Size = UDim2.fromOffset(280, 50), Parent = box })
+	UI.corner(track, 999)
+	UI.stroke(track, Color3.fromRGB(70, 70, 96), 1.5, 0.2)
+	local hint = dimText(UI.text({ Text = "スライドでもどる", TextSize = 13, TextColor3 = Color3.fromRGB(150, 150, 175), Size = UDim2.fromScale(1, 1), Position = UDim2.fromOffset(18, 0), Parent = track }))
+	local knob = Instance.new("TextButton")
+	knob.Text = ""
+	knob.AutoButtonColor = false
+	knob.BorderSizePixel = 0
+	knob.BackgroundColor3 = Color3.fromRGB(86, 96, 160)
+	knob.Size = UDim2.fromOffset(42, 42)
+	knob.Position = UDim2.fromOffset(4, 4)
+	knob.ZIndex = 3
+	knob.Parent = track
+	UI.corner(knob, 999)
+	local ar = Sprite.new("Icon/eco_arrow")
+	ar.ResampleMode = Enum.ResamplerMode.Default
+	ar.AnchorPoint = Vector2.new(0.5, 0.5)
+	ar.Position = UDim2.fromScale(0.5, 0.5)
+	ar.Size = UDim2.fromOffset(22, 22)
+	ar.ZIndex = 4
+	ar.Parent = knob
+	local MAXX = 280 - 46
+	local on, drag, dragX0, knobX0 = false, nil, 0, 4
+	local t0 = 0
+	local function setOn(v: boolean)
+		if on == v then
+			return
+		end
+		on = v
+		gui.Enabled = v
+		view.Visible = not v -- バトルの絵を描かない（いちばんの省エネ）
+		pcall(function()
+			RunService:Set3dRenderingEnabled(not v)
+		end)
+		knob.Position = UDim2.fromOffset(4, 4)
+		drag = nil
+		if v then
+			t0 = os.clock()
+			-- 仲間のアイコン
+			clearChildren(partyF)
+			UI.hlist(partyF, 4)
+			for i, uid in (profile and profile.party) or {} do
+				for _, m in profile.mons do
+					if m.uid == uid then
+						local ic = Sprite.new("Mon/" .. m.id, false, m.shiny)
+						ic.Size = UDim2.fromOffset(26, 26)
+						ic.ImageTransparency = 0.3
+						ic.LayoutOrder = i
+						ic.Parent = partyF
+					end
+				end
+			end
+		end
+	end
+	RV.ecoOff = function()
+		setOn(false)
+	end
+	ecoBtn.Activated:Connect(function()
+		UI.click()
+		setOn(true)
+	end)
+	bg.Activated:Connect(function()
+		for _, t in dimmers do
+			t.TextTransparency = 0
+			TS:Create(t, TweenInfo.new(1.2), { TextTransparency = 0.35 }):Play()
+		end
+	end)
+	knob.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			drag, dragX0, knobX0 = input, input.Position.X, knob.Position.X.Offset
+		end
+	end)
+	UIS.InputChanged:Connect(function(input)
+		if not drag then
+			return
+		end
+		if input == drag or (drag.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseMovement) then
+			local dx = (input.Position.X - dragX0) / math.max(0.1, sc.Scale)
+			knob.Position = UDim2.fromOffset(math.clamp(knobX0 + dx, 4, MAXX), 4)
+			hint.TextTransparency = math.clamp((knob.Position.X.Offset - 4) / 120, 0, 1)
+		end
+	end)
+	UIS.InputEnded:Connect(function(input)
+		if not drag then
+			return
+		end
+		if input == drag or (drag.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseButton1) then
+			drag = nil
+			if knob.Position.X.Offset >= MAXX - 8 then
+				setOn(false)
+			else
+				TS:Create(knob, TweenInfo.new(0.2, Enum.EasingStyle.Quad), { Position = UDim2.fromOffset(4, 4) }):Play()
+				hint.TextTransparency = 0.35
+			end
+		end
+	end)
+	-- 0.5秒ごとに中身を書きかえる。文字は少しずつ動かして画面の焼きつきをふせぐ
+	task.spawn(function()
+		while true do
+			task.wait(0.5)
+			if on then
+				if scene ~= "battle" then
+					setOn(false) -- バトルが終わったら自動で消す
+					continue
+				end
+				local vs = gui.AbsoluteSize
+				sc.Scale = math.clamp(math.min(vs.X / 520, vs.Y / 360), 0.7, 1.6)
+				local tt = os.clock() - t0
+				box.Position = UDim2.new(0.5, math.floor(math.sin(tt / 40) * 24), 0.5, math.floor(math.cos(tt / 53) * 18))
+				nameT.Text = player.DisplayName .. "　Lv " .. ((profile and profile.lv) or 1)
+				dunT.Text = dunText.Text
+				waveT.Text = waveText.Text
+				local h = RV.ecoHp
+				if h then
+					hpF.Size = UDim2.fromScale(math.clamp(h[1] / math.max(1, h[2]), 0, 1), 1)
+					hpT.Text = "HP " .. Panels.fmt(math.max(0, h[1])) .. " / " .. Panels.fmt(h[2])
+				end
+				local dr = RV.ecoDr
+				if dr then
+					local ne = #(dr.e or {})
+					dropT.Text = "ここまでのドロップ　コイン " .. Panels.fmt(dr.c) .. (if (dr.g or 0) > 0 then "　ダイヤ " .. Panels.fmt(dr.g) else "") .. (if ne > 0 then "　たまご ×" .. ne else "")
+				end
+			end
+		end
+	end)
+	for _, t in dimmers do
+		t.TextTransparency = 0.35
 	end
 end
 
@@ -6216,6 +6415,7 @@ R.State.OnClientEvent:Connect(function(st)
 			syncActor("p" .. p.u, "player", p.x, p.y, { name = p.n, av = p.av, hp = p.hp, mh = p.mh, barCol = UI.C.green, down = p.dn, c = p.c, bw = p.bw, ti = p.ti, au = p.au })
 			if p.u == myId then
 				hpLabel.Text = (if profile then "Lv " .. profile.lv .. "   " else "") .. "HP " .. Panels.fmt(math.max(0, p.hp)) .. " / " .. Panels.fmt(p.mh)
+				RV.ecoHp = { p.hp, p.mh } -- 省エネ画面に出す
 				hpFill.Size = UDim2.fromScale(math.clamp(p.hp / math.max(1, p.mh), 0, 1), 1)
 			end
 		end
