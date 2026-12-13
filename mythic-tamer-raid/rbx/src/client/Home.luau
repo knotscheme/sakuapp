@@ -1773,28 +1773,14 @@ local function tapPlay(rp: Vector2)
 		end
 		return
 	end
-	if kind == "f" and i then
-		local v = S.lay.it[i]
-		if me.seat and me.seat.i == i then
-			standUp()
-			return
-		end
-		standUp()
-		local f = frontOf(v)
-		-- 家具の前がふさがっていても、近くまで歩いて使う
-		me.tx, me.ty = math.clamp(f.X, 8, size().w - 8), math.clamp(f.Y, 4, size().d - 3)
-		me.use = i
-		me.exit = nil
-		return
-	end
+	-- 家具をタップしても使わない（歩くだけ）。使うのは近づくと出るボタンで
 	standUp()
 	local Z = size()
 	local x, y = rp.X - SIDE, rp.Y - fy0()
 	-- 出口のマット
 	if y > Z.d - 8 and math.abs(x - Z.w / 2) < C.DOOR / 2 + 8 then
-		me.tx, me.ty = Z.w / 2, Z.d - 6
-		me.exit = true
-		me.use = nil
+		me.tx, me.ty = Z.w / 2, Z.d - 6 -- 出るのは「へやを出る」ボタンで
+		me.use, me.exit = nil, nil
 		return
 	end
 	me.tx, me.ty = math.clamp(x, 8, Z.w - 8), math.clamp(y, 4, Z.d - 3)
@@ -2134,20 +2120,20 @@ function M.drawBar()
 			b.AutoButtonColor = false
 			b.AnchorPoint = Vector2.new(1, 0)
 			b.Position = pos
-			b.Size = UDim2.fromOffset(50, 50)
+			b.Size = UDim2.fromOffset(42, 42)
 			b.BackgroundColor3 = if dim then Color3.fromRGB(150, 140, 130) else Color3.fromRGB(255, 244, 222)
 			b.ZIndex = 11
 			b.Parent = bar
 			UI.corner(b, 999)
-			UI.stroke(b, Color3.fromRGB(58, 34, 14), 3, 0)
+			UI.stroke(b, Color3.fromRGB(58, 34, 14), 2, 0)
 			local im = Sprite.new(icon)
 			im.ScaleType = Enum.ScaleType.Fit
 			im.AnchorPoint = Vector2.new(0.5, 0.5)
 			im.Position = UDim2.fromScale(0.5, 0.5)
-			im.Size = UDim2.fromOffset(34, 34)
+			im.Size = UDim2.fromOffset(28, 28)
 			im.ZIndex = 12
 			im.Parent = b
-			local t = UI.text({ Text = label, TextSize = 11, TextColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 1), Size = UDim2.fromOffset(70, 14), ZIndex = 12, Parent = b })
+			local t = UI.text({ Text = label, TextSize = 10, TextColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 1), Size = UDim2.fromOffset(70, 14), ZIndex = 12, Parent = b })
 			UI.stroke(t, Color3.fromRGB(30, 20, 10), 2, 0).ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
 			b.Activated:Connect(function()
 				UI.pop(b)
@@ -2158,13 +2144,13 @@ function M.drawBar()
 		iconBtn("Icon/door", "出る", UDim2.new(1, -10, 0, 6), function()
 			M.close()
 		end)
-		iconBtn("Icon/talk", "スタンプ", UDim2.new(1, -68, 0, 6), function()
+		iconBtn("Icon/talk", "スタンプ", UDim2.new(1, -60, 0, 6), function()
 			if S.ctx.stamp then
 				S.ctx.stamp()
 			end
 		end)
 		-- おへやめぐり：部屋の中から、ほかの人の部屋・自分の部屋へそのまま移動
-		iconBtn("Icon/menu_room", "おへやめぐり", UDim2.new(1, -126, 0, 6), function()
+		iconBtn("Icon/menu_room", "おへやめぐり", UDim2.new(1, -110, 0, 6), function()
 			local Lounge = require(script.Parent.Lounge)
 			local me = game:GetService("Players").LocalPlayer.UserId
 			Lounge.visitList(S.ctx, {
@@ -2181,7 +2167,7 @@ function M.drawBar()
 		S.actBox = UI.frame({ BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(96, 40), Visible = false, ZIndex = 12, Parent = bar })
 		if S.visit then
 			local v = S.visit
-			iconBtn("Icon/room_heart", if v.liked then "いいね済み" else "いいね", UDim2.new(1, -12, 1, -72), function()
+			iconBtn("Icon/room_heart", if v.liked then "いいね済み" else "いいね", UDim2.new(1, -12, 1, -62), function()
 				if v.liked then
 					return
 				end
@@ -2199,13 +2185,13 @@ function M.drawBar()
 			end, v.liked)
 			return
 		end
-		iconBtn("Icon/room_gear", "へやの設定", UDim2.new(1, -12, 1, -72), function()
+		iconBtn("Icon/room_gear", "へやの設定", UDim2.new(1, -12, 1, -62), function()
 			M.style()
 		end)
-		iconBtn("Icon/room_sofa", "家具屋", UDim2.new(1, -72, 1, -72), function()
+		iconBtn("Icon/room_sofa", "家具屋", UDim2.new(1, -62, 1, -62), function()
 			M.shop()
 		end)
-		iconBtn("Icon/room_roller", "模様替え", UDim2.new(1, -132, 1, -72), function()
+		iconBtn("Icon/room_roller", "模様替え", UDim2.new(1, -112, 1, -62), function()
 			M.editMode(true)
 		end)
 		return
@@ -2850,8 +2836,8 @@ function M.open(ctx, visitUid: number?, visitName: string?)
 			S.dragP = sp
 			return
 		end
-		-- 画面の左側（スティックの場所）をさわった：家具なら使う、それ以外はスティック（街と同じ）
-		if onPad and input.UserInputType == Enum.UserInputType.Touch and not S.joyIn and not hitItem(rp, true) then
+		-- 画面の左側（スティックの場所）をさわった：壁の時計いがいはスティック（街と同じ）
+		if onPad and input.UserInputType == Enum.UserInputType.Touch and not S.joyIn and hitItem(rp, true) ~= "w" then
 			S.joyIn, S.joyO, S.joyV = input, sp, Vector2.zero
 			S.joy.Position = UDim2.fromOffset(sp.X, sp.Y)
 			S.knob.Position = UDim2.fromScale(0.5, 0.5)
