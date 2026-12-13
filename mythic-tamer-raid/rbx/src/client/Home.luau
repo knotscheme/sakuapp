@@ -43,8 +43,8 @@ local SEATS = {
 	ubstool = { xs = { 0 }, hip = 28 },
 	ubpchair = { xs = { 0 }, hip = 20 },
 	toilet = { xs = { 0 }, hip = 17 },
-	gtsofa = { xs = { -20, 20 }, hip = 19 },
-	gtthrone = { xs = { 0 }, hip = 19 },
+	gtsofa = { xs = { -24, 24 }, hip = 21 },
+	gtthrone = { xs = { 0 }, hip = 21 },
 	bath = { xs = { -8 }, hip = 0 }, -- お風呂は BATHS で
 	cauldron = { xs = { -5 }, hip = 0 },
 	shellbath = { xs = { -8 }, hip = 0 },
@@ -71,7 +71,7 @@ local LIE = {
 	-- up＝まくらが奥にある正面向きのベッド：絵は立てたまま、頭（あごまで）だけをまくらの上に。hx,hy＝頭のまん中
 	sbed = { c = Vector2.new(-6, -36), cf = Vector2.new(6, -36), clip = ON_BED },
 	pbed = { c = Vector2.new(-4, -38), cf = Vector2.new(4, -38), clip = ON_BED },
-	gtbed = { c = Vector2.new(-8, -32), cf = Vector2.new(8, -32), clip = ON_BED },
+	gtbed = { c = Vector2.new(-10, -38), cf = Vector2.new(10, -38), clip = ON_BED },
 }
 -- 使える家具に近づくと出るボタンの名前
 local ACT_N = { sit = "すわる", lie = "ねる", bath = "おふろに入る", piano = "ひく", closet = "きがえる", chest = "模様替え" }

@@ -77,8 +77,8 @@ F19 = [('sbath', 88)]  # シンプルなお風呂
 F20 = [('byobu', 60), ('shoji', 60), ('wscreen', 60), ('pscreen', 60)]  # ついたて
 F21 = [('flscreen', 60), ('stscreen', 60), ('decoscreen', 60), ('seascreen', 60)]  # ついたて2
 F22 = [('skeleton', 30), ('skeleton_off', 31)]  # 人体模型（立っている・くずれた）。土台の幅がそろう大きさ
-F23 = [('gtsofa', 80), ('gtthrone', 38), ('gttable', 40), ('gtshelf', 44), ('gtwardrobe', 50), ('gtcandle', 26), ('gtorgan', 58), ('gtvanity', 56)]  # ゴシック
-F24 = [('gtbed', 100), ('gtwindow', 38), ('gtportrait', 38), ('gtsconce', 34), ('gtclock', 44), ('gtwreath', 34)]  # ゴシックのベッド・壁かざり
+F23 = [('gtsofa', 96), ('gtthrone', 46), ('gttable', 48), ('gtshelf', 52), ('gtwardrobe', 60), ('gtcandle', 31), ('gtorgan', 70), ('gtvanity', 66)]  # ゴシック
+F24 = [('gtbed', 118), ('gtwindow', 44), ('gtportrait', 44), ('gtsconce', 40), ('gtclock', 52), ('gtwreath', 40)]  # ゴシックのベッド・壁かざり
 B2 = [('sbed', 92), ('pbed', 100)]  # 横向きに作り直したベッド（寝られる）
 F7 = [(None, 0), ('eggchair', 42), ('marble', 30), ('monstera', 42), ('arclamp', 42), (None, 0), (None, 0), (None, 0)]  # None＝ななめの絵なので使わない
 for path, names in (('furn1', F1), ('furn2', F2), ('wall_off', F3), ('furn4', F4), ('wall2', W2), ('furn3', F5), ('furn5', F6), ('furn6', F7), ('furn7', F8), ('wall3', W3), ('furn8', F9), ('furn9', F10), ('furn10', F11), ('furn11', F12), ('beds2', B2), ('furn12', F13), ('furn13', F14), ('furn14', F15), ('furn15', F16), ('furn16', F17), ('furn17', F18), ('furn18', F19), ('furn19', F20), ('furn20', F21), ('furn21', F22), ('furn22', F23), ('furn23', F24)):

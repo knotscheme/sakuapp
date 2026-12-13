@@ -171,15 +171,15 @@ M.ITEMS = {
 	ubwash = { n = "ドラム式洗濯機", cat = "elec", price = 0, gem = 200, fw = 38, fd = 16, act = "toggle", tl = { "せんたくする", "とめる" }, fx = { shake = true, bubbles = { 0.49, 0.55 } } },
 	ubkettle = { n = "ケトルとトースター", cat = "elec", price = 0, gem = 120, fw = 52, fd = 16, act = "use", use = "コーヒーをいれる", said = "コーヒーをいれた", give = "coffee", fx = { puff = { 0.22, 0.02 } } },
 	-- ゴシック（assets/raw/home/furn22.jpg・furn23.jpg）
-	gtsofa = { n = "ゴシックのソファ", cat = "seat", price = 0, gem = 250, fw = 80, fd = 24, act = "sit" },
-	gtthrone = { n = "玉座", cat = "seat", price = 0, gem = 200, fw = 38, fd = 20, act = "sit" },
-	gttable = { n = "レースのまるテーブル", cat = "table", price = 0, gem = 100, fw = 40, fd = 18 },
-	gtshelf = { n = "ゴシックの本だな", cat = "store", price = 0, gem = 200, fw = 44, fd = 16 },
-	gtwardrobe = { n = "ゴシックのクローゼット", cat = "store", price = 0, gem = 200, fw = 50, fd = 16, act = "closet" },
-	gtcandle = { n = "しょく台", cat = "light", price = 0, gem = 100, fw = 26, fd = 12, act = "toggle", fx = { light = { 0.5, 0.1, 90 } } },
-	gtorgan = { n = "パイプオルガン", cat = "deco", price = 0, gem = 300, fw = 58, fd = 20, act = "piano" },
-	gtvanity = { n = "ゴシックのドレッサー", cat = "store", price = 0, gem = 200, fw = 56, fd = 18, act = "closet" },
-	gtbed = { n = "ゴシックの天がいベッド", cat = "bed", price = 0, gem = 300, fw = 96, fd = 46, act = "lie" },
+	gtsofa = { n = "ゴシックのソファ", cat = "seat", price = 0, gem = 250, fw = 96, fd = 28, act = "sit" },
+	gtthrone = { n = "玉座", cat = "seat", price = 0, gem = 200, fw = 46, fd = 22, act = "sit" },
+	gttable = { n = "レースのまるテーブル", cat = "table", price = 0, gem = 100, fw = 48, fd = 20 },
+	gtshelf = { n = "ゴシックの本だな", cat = "store", price = 0, gem = 200, fw = 52, fd = 18 },
+	gtwardrobe = { n = "ゴシックのクローゼット", cat = "store", price = 0, gem = 200, fw = 60, fd = 18, act = "closet" },
+	gtcandle = { n = "しょく台", cat = "light", price = 0, gem = 100, fw = 30, fd = 12, act = "toggle", fx = { light = { 0.5, 0.1, 90 } } },
+	gtorgan = { n = "パイプオルガン", cat = "deco", price = 0, gem = 300, fw = 70, fd = 22, act = "piano" },
+	gtvanity = { n = "ゴシックのドレッサー", cat = "store", price = 0, gem = 200, fw = 66, fd = 20, act = "closet" },
+	gtbed = { n = "ゴシックの天がいベッド", cat = "bed", price = 0, gem = 300, fw = 114, fd = 52, act = "lie" },
 	gtwindow = { n = "バラのステンドグラス", cat = "wall", price = 0, gem = 150, wall = true },
 	gtportrait = { n = "なぞの貴族の肖像画", cat = "wall", price = 0, gem = 100, wall = true },
 	gtsconce = { n = "しょく台のかべランプ", cat = "wall", price = 0, gem = 80, wall = true },
@@ -295,7 +295,7 @@ function M.size(w: number, h: number): (number, number)
 end
 
 -- 壁の家具の大きさ（当たり判定用。表示の大きさと同じ。絵の大きさを入れておく）
-M.WSIZE = { poster = { 36, 40 }, clock = { 32, 32 }, window = { 54, 50 }, painting = { 52, 40 }, wshelf = { 50, 30 }, rmirror = { 32, 32 }, wreath = { 36, 39 }, garland = { 60, 20 }, cuckoo = { 30, 54 }, photo = { 36, 30 }, window2 = { 56, 57 }, cork = { 50, 36 }, wart = { 34, 43 }, bmirror = { 36, 36 }, wclock = { 30, 30 }, oshelf = { 52, 34 }, awindow = { 40, 64 }, frames3 = { 56, 24 }, ivy = { 40, 53 }, sconce = { 32, 27 } }
+M.WSIZE = { poster = { 36, 40 }, clock = { 32, 32 }, window = { 54, 50 }, painting = { 52, 40 }, wshelf = { 50, 30 }, rmirror = { 32, 32 }, wreath = { 36, 39 }, garland = { 60, 20 }, cuckoo = { 30, 54 }, photo = { 36, 30 }, window2 = { 56, 57 }, cork = { 50, 36 }, wart = { 34, 43 }, bmirror = { 36, 36 }, wclock = { 30, 30 }, oshelf = { 52, 34 }, awindow = { 40, 64 }, frames3 = { 56, 24 }, ivy = { 40, 53 }, sconce = { 32, 27 }, gtwindow = { 44, 70 }, gtportrait = { 44, 52 }, gtsconce = { 40, 46 }, gtclock = { 52, 37 }, gtwreath = { 40, 44 } }
 
 -- 床の家具 it = { k, x, y, f, on }（x,y＝場所の左上）が部屋の中で、ドアの前にかからず、ほかの家具と重ならないか
 function M.fits(it, list, w: number, d: number, skip: number?): boolean
