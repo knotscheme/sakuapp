@@ -1203,8 +1203,14 @@ function Battle:stepOne(dt: number)
 		elseif (m.faceT or 0) <= 0 then
 			if math.abs(walkX) > 6 then
 				m.f = if walkX < 0 then -1 else 1
-			elseif d <= 2 and o.face then
-				m.f = o.face
+			elseif d <= 2 then
+				-- 止まっているとき：近くに敵がいればその方を向く（攻撃の間があいても後ろを向かない）。いなければ主人と同じ向き
+				local ne = self:nearest(m.x, m.y, 280)
+				if ne then
+					m.f = if ne.x < m.x then -1 else 1
+				elseif o.face then
+					m.f = o.face
+				end
 			end
 		end
 	end
