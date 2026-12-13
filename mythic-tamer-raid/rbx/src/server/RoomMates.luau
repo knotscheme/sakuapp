@@ -123,6 +123,7 @@ end
 
 -- 家電を使った・つけた／消した：同じ部屋の人へ（i＝家具の番号、on＝つけた・消した。ないときはその場で使った）
 local lastFx: { [Player]: number } = {}
+local lastNote: { [Player]: number } = {}
 function M.fx(plr: Player, t: any)
 	local room = roomOf[plr]
 	local i = tonumber(t.fx)
@@ -130,6 +131,18 @@ function M.fx(plr: Player, t: any)
 		return
 	end
 	local now = os.clock()
+	-- ピアノ・オルガン：おした鍵盤（音符）。速くひけるように別に数える
+	local note = tonumber(t.note)
+	if note then
+		if note < 1 or note > 30 or note % 1 ~= 0 or (lastNote[plr] and now - lastNote[plr] < 0.08) then
+			return
+		end
+		lastNote[plr] = now
+		for _, p in others(plr, room) do
+			send(p, "fx", plr.UserId, { i = i, note = note })
+		end
+		return
+	end
 	if lastFx[plr] and now - lastFx[plr] < 0.2 then
 		return
 	end
@@ -162,6 +175,7 @@ end
 Players.PlayerRemoving:Connect(function(plr)
 	M.leave(plr)
 	lastFx[plr] = nil
+	lastNote[plr] = nil
 end)
 
 return M

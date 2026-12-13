@@ -26,7 +26,7 @@ M.SIZES = {
 -- give＝使うと手に持つのみもの（coffee・juice。「のむ」で3回のむとなくなる）
 -- tl＝つける・消すのボタンの名前（ないときは「つける」「けす」）
 -- fx：家電の見た目（数字は絵の左上からの割合）。light＝{x, y, 大きさ} の明かり（lightC＝光の色）／screen＝{x0, y0, x1, y1} の画面（つけると映る）／notes＝{x, y} 音符／wind＝{x, y} 風（sway＝首をふる）／puff＝{x, y} 使ったときの湯気（cold＝冷気）／mist＝{x, y} ついている間ずっと出る水蒸気（加湿器）／roam＝ついている間、部屋をうろうろ動く（ロボット掃除機）／shake＝ついている間ゆれる／bubbles＝{x, y} ついている間あわが出る（洗濯機）
-M.ORDER = { "chair", "stable", "plant", "rug", "lamp", "table", "desk", "sofa", "bed", "shelf", "wardrobe", "chest", "petbed", "tv", "fire", "partition", "byobu", "shoji", "wscreen", "pscreen", "flscreen", "stscreen", "decoscreen", "seascreen", "poster", "clock", "window", "painting", "upiano", "tank", "mirror", "sunflower", "fridge", "pcdesk", "record", "fan", "wshelf", "rmirror", "wreath", "garland", "cuckoo", "photo", "window2", "cork", "armchair", "stool", "bench", "zabuton", "hsofa", "bchair", "eggchair", "rtable", "kotatsu", "mtable", "marble", "sbed", "pbed", "drawers", "pwardrobe", "vanity", "cloudrug", "monstera", "starlamp", "arclamp", "csofa", "oakchair", "ctable", "sideboard", "ishelf", "mbed", "blamp", "olive", "bsofa", "canechair", "wtable", "rdtable", "wwardrobe", "wbed", "tvboard", "ltable", "wart", "bmirror", "wclock", "oshelf", "awindow", "frames3", "ivy", "sconce", "lxsofa", "lxchair", "lxtable", "lxbed", "lxcabinet", "lxbook", "lxvanity", "lxlamp", "cfsofa", "cfchair", "cftable", "cfbed", "cfshelf", "cfcounter", "cflamp", "cfplant", "ubsofa", "ubchair", "ubtable", "ubbed", "ubshelf", "ubtv", "ublamp", "ubplant", "ubisland", "ubstool", "ubdesk", "ubpchair", "ubside", "ubflamp", "ubrug", "ubcart", "ubfridge", "ubrobo", "ubhumid", "ubpc", "ubmicro", "ubpure", "ubwash", "ubkettle", "bath", "sbath", "cauldron", "shellbath", "toilet", "skeleton", "mimic", "maneki", "gacha", "tanuki", "armor" }
+M.ORDER = { "chair", "stable", "plant", "rug", "lamp", "table", "desk", "sofa", "bed", "shelf", "wardrobe", "chest", "petbed", "tv", "fire", "partition", "byobu", "shoji", "wscreen", "pscreen", "flscreen", "stscreen", "decoscreen", "seascreen", "poster", "clock", "window", "painting", "upiano", "tank", "mirror", "sunflower", "fridge", "pcdesk", "record", "fan", "wshelf", "rmirror", "wreath", "garland", "cuckoo", "photo", "window2", "cork", "armchair", "stool", "bench", "zabuton", "hsofa", "bchair", "eggchair", "rtable", "kotatsu", "mtable", "marble", "sbed", "pbed", "drawers", "pwardrobe", "vanity", "cloudrug", "monstera", "starlamp", "arclamp", "csofa", "oakchair", "ctable", "sideboard", "ishelf", "mbed", "blamp", "olive", "bsofa", "canechair", "wtable", "rdtable", "wwardrobe", "wbed", "tvboard", "ltable", "wart", "bmirror", "wclock", "oshelf", "awindow", "frames3", "ivy", "sconce", "lxsofa", "lxchair", "lxtable", "lxbed", "lxcabinet", "lxbook", "lxvanity", "lxlamp", "cfsofa", "cfchair", "cftable", "cfbed", "cfshelf", "cfcounter", "cflamp", "cfplant", "ubsofa", "ubchair", "ubtable", "ubbed", "ubshelf", "ubtv", "ublamp", "ubplant", "ubisland", "ubstool", "ubdesk", "ubpchair", "ubside", "ubflamp", "ubrug", "ubcart", "ubfridge", "ubrobo", "ubhumid", "ubpc", "ubmicro", "ubpure", "ubwash", "ubkettle", "gtsofa", "gtthrone", "gttable", "gtbed", "gtshelf", "gtwardrobe", "gtvanity", "gtcandle", "gtorgan", "gtwindow", "gtportrait", "gtsconce", "gtclock", "gtwreath", "bath", "sbath", "cauldron", "shellbath", "toilet", "skeleton", "mimic", "maneki", "gacha", "tanuki", "armor" }
 -- 家具のカテゴリ（家具屋・模様替えのタブ）。{ キー, 名前, 短い名前 }
 M.CATS = {
 	{ "seat", "いす・ソファ", "いす" },
@@ -63,7 +63,7 @@ M.ITEMS = {
 	clock = { n = "かけ時計", cat = "wall", price = 3000, wall = true, act = "clock" },
 	window = { n = "まど", cat = "wall", price = 4000, wall = true },
 	painting = { n = "絵画", cat = "wall", price = 5000, wall = true },
-	upiano = { n = "アップライトピアノ", cat = "deco", price = 14000, fw = 60, fd = 20 },
+	upiano = { n = "アップライトピアノ", cat = "deco", price = 14000, fw = 60, fd = 20, act = "piano" }, -- piano＝ラウンジと同じ鍵盤でひける
 	tank = { n = "水そう", cat = "deco", price = 9000, fw = 54, fd = 18 },
 	mirror = { n = "スタンドミラー", cat = "store", price = 6000, fw = 28, fd = 10, act = "closet" },
 	sunflower = { n = "ひまわりの花かざり", cat = "plant", price = 3000, fw = 26, fd = 14 },
@@ -170,6 +170,21 @@ M.ITEMS = {
 	ubpure = { n = "空気清浄機", cat = "elec", price = 0, gem = 100, fw = 24, fd = 12, act = "toggle", fx = { light = { 0.5, 0.15, 40 }, lightC = Color3.fromRGB(150, 255, 170) } },
 	ubwash = { n = "ドラム式洗濯機", cat = "elec", price = 0, gem = 200, fw = 38, fd = 16, act = "toggle", tl = { "せんたくする", "とめる" }, fx = { shake = true, bubbles = { 0.49, 0.55 } } },
 	ubkettle = { n = "ケトルとトースター", cat = "elec", price = 0, gem = 120, fw = 52, fd = 16, act = "use", use = "コーヒーをいれる", said = "コーヒーをいれた", give = "coffee", fx = { puff = { 0.22, 0.02 } } },
+	-- ゴシック（assets/raw/home/furn22.jpg・furn23.jpg）
+	gtsofa = { n = "ゴシックのソファ", cat = "seat", price = 0, gem = 250, fw = 80, fd = 24, act = "sit" },
+	gtthrone = { n = "玉座", cat = "seat", price = 0, gem = 200, fw = 38, fd = 20, act = "sit" },
+	gttable = { n = "レースのまるテーブル", cat = "table", price = 0, gem = 100, fw = 40, fd = 18 },
+	gtshelf = { n = "ゴシックの本だな", cat = "store", price = 0, gem = 200, fw = 44, fd = 16 },
+	gtwardrobe = { n = "ゴシックのクローゼット", cat = "store", price = 0, gem = 200, fw = 50, fd = 16, act = "closet" },
+	gtcandle = { n = "しょく台", cat = "light", price = 0, gem = 100, fw = 26, fd = 12, act = "toggle", fx = { light = { 0.5, 0.1, 90 } } },
+	gtorgan = { n = "パイプオルガン", cat = "deco", price = 0, gem = 300, fw = 58, fd = 20, act = "piano" },
+	gtvanity = { n = "ゴシックのドレッサー", cat = "store", price = 0, gem = 200, fw = 56, fd = 18, act = "closet" },
+	gtbed = { n = "ゴシックの天がいベッド", cat = "bed", price = 0, gem = 300, fw = 96, fd = 46, act = "lie" },
+	gtwindow = { n = "バラのステンドグラス", cat = "wall", price = 0, gem = 150, wall = true },
+	gtportrait = { n = "なぞの貴族の肖像画", cat = "wall", price = 0, gem = 100, wall = true },
+	gtsconce = { n = "しょく台のかべランプ", cat = "wall", price = 0, gem = 80, wall = true },
+	gtclock = { n = "コウモリの時計", cat = "wall", price = 0, gem = 100, wall = true, act = "clock" },
+	gtwreath = { n = "黒バラのリース", cat = "wall", price = 0, gem = 80, wall = true },
 	-- おもしろ家具（assets/raw/home/furn15.jpg）
 	skeleton = { n = "人体模型", cat = "fun", price = 6000, fw = 30, fd = 12, act = "use", use = "さわる", said = { "ガラガラガラッ！", "くずれちゃった…", "ホネッ！" }, fx = { crumble = true } }, -- さわると骨の山（Home/skeleton_off）になって、5秒で元にもどる
 	toilet = { n = "トイレ", cat = "bath", price = 5000, fw = 30, fd = 16, act = "sit", lid = true }, -- lid＝ふたを開けてから座る（Home/toilet_off がふたの開いた絵）
@@ -227,6 +242,13 @@ M.WALLS = {
 	{ n = "白い腰板", price = 5000, full = true },
 	{ n = "リーフ", price = 3000 },
 	{ n = "青空とくも", price = 4000 },
+	-- ゴシック（assets/raw/home/walls3.jpg）
+	{ n = "むらさきのダマスク", price = 6000 },
+	{ n = "赤と黒のストライプ", price = 6000 },
+	{ n = "古城の石かべ", price = 6000 },
+	{ n = "黒レースとワイン色", price = 6000 },
+	{ n = "コウモリと三日月", price = 6000 },
+	{ n = "黒バラとイバラ", price = 6000 },
 }
 M.FLOORS = {
 	{ n = "フローリング", price = 0 },
@@ -241,6 +263,13 @@ M.FLOORS = {
 	{ n = "ふわふわじゅうたん", price = 4000 },
 	{ n = "テラゾー", price = 5000 },
 	{ n = "グレーの木の床", price = 4000 },
+	-- ゴシック（assets/raw/home/floors3.jpg）
+	{ n = "白と黒の大理石", price = 6000 },
+	{ n = "黒たんの木の床", price = 6000 },
+	{ n = "古城の石だたみ", price = 6000 },
+	{ n = "赤と金のじゅうたん", price = 6000 },
+	{ n = "黒とむらさきのタイル", price = 6000 },
+	{ n = "ワイン色のバラのじゅうたん", price = 6000 },
 }
 -- 部屋の BGM（Audio の場面名。off＝なし）
 M.BGMS = {

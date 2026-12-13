@@ -199,13 +199,14 @@ local function closePiano()
 		S.keys = nil
 	end
 end
-local function openPiano()
+-- opt（マイルームのピアノ・オルガン）：parent＝出す所、title＝上の文字、onKey(k)＝鍵盤をおしたとき（音符を出す・同じ部屋へ送る）
+local function openPiano(opt: any?)
 	closePiano()
 	local ctx = S.ctx
 	local KW, KG = 40, 2 -- 白鍵の幅・すきま
 	local W = 8 * (KW + KG) - KG
 	-- 本体：黒いつやのある板に金のふち
-	local f = UI.frame({ Name = "LoungePiano", BackgroundColor3 = Color3.fromRGB(26, 22, 30), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -10), Size = UDim2.fromOffset(W + 24, 130), ZIndex = 50, Parent = ctx.townHud })
+	local f = UI.frame({ Name = "LoungePiano", BackgroundColor3 = Color3.fromRGB(26, 22, 30), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -10), Size = UDim2.fromOffset(W + 24, 130), ZIndex = 50, Parent = if opt then opt.parent else ctx.townHud })
 	UI.corner(f, 10)
 	UI.stroke(f, Color3.fromRGB(214, 170, 82), 3, 0)
 	local gr = Instance.new("UIGradient")
@@ -213,19 +214,25 @@ local function openPiano()
 	gr.Rotation = 90
 	gr.Parent = f
 	S.keys = f
-	UI.text({ Text = "PIANO", TextSize = 11, TextColor3 = Color3.fromRGB(230, 192, 110), AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(80, 14), Position = UDim2.new(0.5, 0, 0, 6), ZIndex = 51, Parent = f })
+	UI.text({ Text = if opt and opt.title then opt.title else "PIANO", TextSize = 11, TextColor3 = Color3.fromRGB(230, 192, 110), AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(80, 14), Position = UDim2.new(0.5, 0, 0, 6), ZIndex = 51, Parent = f })
 	-- 鍵盤の奥の赤いフェルト
 	local felt = UI.frame({ BackgroundColor3 = Color3.fromRGB(150, 30, 44), Size = UDim2.fromOffset(W + 4, 4), Position = UDim2.fromOffset(10, 22), ZIndex = 51, Parent = f })
 	local _ = felt
 	local function press(b: GuiObject, k: number, base: Color3, y: number)
 		playNote(k)
-		floatNote(k)
+		if opt then
+			opt.onKey(k)
+		else
+			floatNote(k)
+		end
 		b.BackgroundColor3 = noteColor(k)
 		b.Position = UDim2.fromOffset(b.Position.X.Offset, y + 3)
 		TweenService:Create(b, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundColor3 = base, Position = UDim2.fromOffset(b.Position.X.Offset, y) }):Play()
-		task.spawn(function()
-			pcall(ctx.invoke, "home", "piano", k)
-		end)
+		if not opt then
+			task.spawn(function()
+				pcall(ctx.invoke, "home", "piano", k)
+			end)
+		end
 	end
 	local function key(k: number, x: number, w: number, h: number, black: boolean)
 		local base = if black then Color3.fromRGB(28, 24, 32) else Color3.fromRGB(252, 250, 242)
@@ -575,6 +582,20 @@ visitList = function(ctx, opt)
 		end)
 	end
 end
+
+-- マイルームから使う：鍵盤を出す・しまう、音を鳴らす、音符の色
+M.openPiano = function(opt)
+	openPiano(opt)
+end
+M.closePiano = function()
+	closePiano()
+end
+M.pianoOpen = function(): boolean
+	return S.keys ~= nil and S.keys.Parent ~= nil
+end
+M.playNote = playNote
+M.noteColor = noteColor
+M.NOTES = #L.NOTES
 
 M.visitList = function(ctx, opt)
 	visitList(ctx, opt)

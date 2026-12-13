@@ -1137,7 +1137,7 @@ R.Act.OnServerInvoke = function(plr, action, a, b)
 			end
 			pianoT[plr] = now2
 			for _, q in Players:GetPlayers() do
-				if q ~= plr and mode[q] == "town" and townPos[q] and Lounge.inLounge(townPos[q].X) then
+				if q ~= plr and mode[q] == "town" and not inHome[q] and townPos[q] and Lounge.inLounge(townPos[q].X) then -- 部屋の中の人には聞こえない
 					R.Notice:FireClient(q, "piano", plr.UserId, k)
 				end
 			end

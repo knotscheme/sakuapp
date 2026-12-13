@@ -44,3 +44,5 @@ _o = Image.new('RGB', (256, 256))
 _o.paste(_t, (0, 0)); _o.paste(_t.transpose(Image.FLIP_LEFT_RIGHT), (128, 0))
 _o.paste(_t.transpose(Image.FLIP_TOP_BOTTOM), (0, 128)); _o.paste(_t.transpose(Image.ROTATE_180), (128, 128))
 _o.convert('RGBA').save('rbx/assets/home/floor_10.png')
+# 3枚目（ゴシック）：壁紙 13〜18・床 13〜18
+print(cut('assets/raw/home/walls3.jpg', 'wall', 12), cut('assets/raw/home/floors3.jpg', 'floor', 12))

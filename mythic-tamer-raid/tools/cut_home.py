@@ -77,9 +77,11 @@ F19 = [('sbath', 88)]  # シンプルなお風呂
 F20 = [('byobu', 60), ('shoji', 60), ('wscreen', 60), ('pscreen', 60)]  # ついたて
 F21 = [('flscreen', 60), ('stscreen', 60), ('decoscreen', 60), ('seascreen', 60)]  # ついたて2
 F22 = [('skeleton', 30), ('skeleton_off', 31)]  # 人体模型（立っている・くずれた）。土台の幅がそろう大きさ
+F23 = [('gtsofa', 80), ('gtthrone', 38), ('gttable', 40), ('gtshelf', 44), ('gtwardrobe', 50), ('gtcandle', 26), ('gtorgan', 58), ('gtvanity', 56)]  # ゴシック
+F24 = [('gtbed', 100), ('gtwindow', 38), ('gtportrait', 38), ('gtsconce', 34), ('gtclock', 44), ('gtwreath', 34)]  # ゴシックのベッド・壁かざり
 B2 = [('sbed', 92), ('pbed', 100)]  # 横向きに作り直したベッド（寝られる）
 F7 = [(None, 0), ('eggchair', 42), ('marble', 30), ('monstera', 42), ('arclamp', 42), (None, 0), (None, 0), (None, 0)]  # None＝ななめの絵なので使わない
-for path, names in (('furn1', F1), ('furn2', F2), ('wall_off', F3), ('furn4', F4), ('wall2', W2), ('furn3', F5), ('furn5', F6), ('furn6', F7), ('furn7', F8), ('wall3', W3), ('furn8', F9), ('furn9', F10), ('furn10', F11), ('furn11', F12), ('beds2', B2), ('furn12', F13), ('furn13', F14), ('furn14', F15), ('furn15', F16), ('furn16', F17), ('furn17', F18), ('furn18', F19), ('furn19', F20), ('furn20', F21), ('furn21', F22)):
+for path, names in (('furn1', F1), ('furn2', F2), ('wall_off', F3), ('furn4', F4), ('wall2', W2), ('furn3', F5), ('furn5', F6), ('furn6', F7), ('furn7', F8), ('wall3', W3), ('furn8', F9), ('furn9', F10), ('furn10', F11), ('furn11', F12), ('beds2', B2), ('furn12', F13), ('furn13', F14), ('furn14', F15), ('furn15', F16), ('furn16', F17), ('furn17', F18), ('furn18', F19), ('furn19', F20), ('furn20', F21), ('furn21', F22), ('furn22', F23), ('furn23', F24)):
     got = items(f'assets/raw/home/{path}.jpg' if os.path.exists(f'assets/raw/home/{path}.jpg') else f'assets/raw/home/{path}.png', len(names))
     for (name, w), im in zip(names, got):
         if name is None:
@@ -92,6 +94,26 @@ for path, names in (('furn1', F1), ('furn2', F2), ('wall_off', F3), ('furn4', F4
             sp = np.clip(np.minimum(px[..., 0], px[..., 2]) - px[..., 1], 0, None)
             px[..., 0] -= sp
             px[..., 2] -= sp
+            im = Image.fromarray(np.clip(px, 0, 255).astype(np.uint8), 'RGBA')
+        if name.startswith('gt') and name not in ('gtwindow', 'gtportrait'):
+            # ゴシック（黒くて細かい）：黒いふちにマゼンタがにじんで紫のバリになるので、マゼンタ分を抜く（ステンドグラスは本当に紫なのでぬかない）
+            px = np.asarray(im).astype(np.int16)
+            sp = np.clip(np.minimum(px[..., 0], px[..., 2]) - px[..., 1], 0, None)
+            px[..., 2] -= sp
+            px[..., 0] -= sp // 2
+            # ふちの1画素で、マゼンタが強くにじんでいた所は消す
+            al = px[..., 3] > 0
+            edge = al & ~ndimage.binary_erosion(al)
+            px[edge & (sp > 18)] = 0
+            im = Image.fromarray(np.clip(px, 0, 255).astype(np.uint8), 'RGBA')
+        if name in ('gtwindow', 'gtportrait'):
+            # 中の色はそのまま。外のふちの、マゼンタがにじんだ画素だけ消す
+            px = np.asarray(im).astype(np.int16)
+            sp = np.clip(np.minimum(px[..., 0], px[..., 2]) - px[..., 1], 0, None)
+            for _ in range(2):
+                al = px[..., 3] > 0
+                edge = al & ~ndimage.binary_erosion(al)
+                px[edge & (sp > 12)] = 0
             im = Image.fromarray(np.clip(px, 0, 255).astype(np.uint8), 'RGBA')
         if name in ('bath', 'shellbath'):
             # 浴そうの上に浮いている泡の粒は、入った人の顔にかぶるのでぬく（泡はゲームの中で動かして出す）

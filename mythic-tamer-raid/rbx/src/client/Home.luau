@@ -43,6 +43,8 @@ local SEATS = {
 	ubstool = { xs = { 0 }, hip = 28 },
 	ubpchair = { xs = { 0 }, hip = 20 },
 	toilet = { xs = { 0 }, hip = 17 },
+	gtsofa = { xs = { -20, 20 }, hip = 19 },
+	gtthrone = { xs = { 0 }, hip = 19 },
 	bath = { xs = { -8 }, hip = 0 }, -- お風呂は BATHS で
 	cauldron = { xs = { -5 }, hip = 0 },
 	shellbath = { xs = { -8 }, hip = 0 },
@@ -69,9 +71,10 @@ local LIE = {
 	-- up＝まくらが奥にある正面向きのベッド：絵は立てたまま、頭（あごまで）だけをまくらの上に。hx,hy＝頭のまん中
 	sbed = { c = Vector2.new(-6, -36), cf = Vector2.new(6, -36), clip = ON_BED },
 	pbed = { c = Vector2.new(-4, -38), cf = Vector2.new(4, -38), clip = ON_BED },
+	gtbed = { c = Vector2.new(-8, -32), cf = Vector2.new(8, -32), clip = ON_BED },
 }
 -- 使える家具に近づくと出るボタンの名前
-local ACT_N = { sit = "すわる", lie = "ねる", bath = "おふろに入る", closet = "きがえる", chest = "模様替え" }
+local ACT_N = { sit = "すわる", lie = "ねる", bath = "おふろに入る", piano = "ひく", closet = "きがえる", chest = "模様替え" }
 
 --------------------------------------------------------------------------------
 -- データ
@@ -938,6 +941,23 @@ local function fxTick(dt: number)
 	end
 end
 
+-- ピアノ・オルガン：音符を家具の上に出す（自分がひいた・同じ部屋の人がひいた）
+local function pianoNote(i: number, k: number)
+	local o = objOf(i)
+	if not o or not o.at then
+		return
+	end
+	local Lounge = require(script.Parent.Lounge)
+	local p = o.at(0.5, 0.1)
+	bit(o, p + Vector2.new(math.random(-14, 14), 0), if math.random() < 0.5 then "♪" else "♫", Lounge.noteColor(k), 12, Vector2.new(math.random(-12, 12), -34), 1.4)
+end
+local function closePiano()
+	if S and S.pianoI then
+		S.pianoI = nil
+		require(script.Parent.Lounge).closePiano()
+	end
+end
+
 -- 家具を使う（前まで歩いてから）
 local function useItem(i: number)
 	local v = S.lay.it[i]
@@ -979,6 +999,21 @@ local function useItem(i: number)
 		if c.act == "lie" then
 			me.flip = false
 		end
+		Audio.sfx("click")
+	elseif c.act == "piano" then
+		-- ラウンジのピアノと同じ鍵盤。音は同じ部屋の人にだけ
+		local Lounge = require(script.Parent.Lounge)
+		S.pianoI = i
+		Lounge.openPiano({
+			parent = S.gui,
+			title = c.n,
+			onKey = function(k)
+				pianoNote(i, k)
+				if S and S.sync then
+					S.sync:FireServer({ fx = i, note = k })
+				end
+			end,
+		})
 		Audio.sfx("click")
 	elseif c.act == "toggle" then
 		v[5] = not (v[5] ~= false)
@@ -1169,7 +1204,7 @@ local function nearUse(): any
 	local best, bd = nil, math.huge
 	for i, v in S.lay.it do
 		local c = C.ITEMS[v[1]]
-		if c and c.act and (not S.visit or c.act == "sit" or c.act == "lie" or c.act == "bath" or c.act == "use") then
+		if c and c.act and (not S.visit or c.act == "sit" or c.act == "lie" or c.act == "bath" or c.act == "use" or c.act == "piano") then
 			local ex = math.clamp(me.x, v[2], v[2] + c.fw)
 			local dx = math.abs(me.x - ex)
 			local dy = me.y - (v[3] + c.fd)
@@ -1278,6 +1313,10 @@ local function updateAct()
 	end
 	local me = S.me
 	local key, label, target = nil, nil, nil
+	-- ピアノからはなれたら鍵盤をしまう
+	if S.pianoI and (S.edit or me.seat or nearUse() ~= S.pianoI) then
+		closePiano()
+	end
 	if S.edit then
 		key = nil
 	elseif me.seat then
@@ -2738,7 +2777,14 @@ function M.open(ctx, visitUid: number?, visitName: string?)
 				local i = tonumber(b.i)
 				local v = i and S.lay.it[i]
 				local c = v and C.ITEMS[v[1]]
-				if c and c.act == "toggle" and tonumber(b.ch) then
+				if c and c.act == "piano" and tonumber(b.note) then
+					local k = tonumber(b.note) :: number
+					local Lounge = require(script.Parent.Lounge)
+					if k >= 1 and k <= Lounge.NOTES then
+						Lounge.playNote(k)
+						pianoNote(i, k)
+					end
+				elseif c and c.act == "toggle" and tonumber(b.ch) then
 					setCh(i, tonumber(b.ch) :: number, false)
 				elseif c and (c.act == "toggle" or c.lid) and type(b.on) == "boolean" then
 					v[5] = b.on
@@ -2916,6 +2962,7 @@ function M.close(noAct: boolean?)
 		return
 	end
 	S.closing = true
+	closePiano()
 	local ctx = S.ctx
 	if not noAct then
 		-- 模様替えの途中で置けない家具があるときは、模様替えの前にもどす
