@@ -1224,7 +1224,8 @@ local function nearUse(): any
 			local ex = math.clamp(me.x, v[2], v[2] + c.fw)
 			local dx = math.abs(me.x - ex)
 			local dy = me.y - (v[3] + c.fd)
-			if dx <= 16 and dy >= -6 and dy <= 30 then
+			-- 前だけでなく横からでもボタンが出るよう、少し広めに
+			if dx <= 30 and dy >= -(c.fd + 8) and dy <= 42 then
 				local d = dx + math.abs(dy - 8)
 				if d < bd then
 					best, bd = i, d
@@ -1773,19 +1774,7 @@ local function tapPlay(rp: Vector2)
 		end
 		return
 	end
-	-- 家具をタップ：使わずに、家具の前まで歩くだけ（着くとボタンが出る。使うのはボタンで）
-	if kind == "f" and i then
-		local v = S.lay.it[i]
-		if me.seat and me.seat.i == i then
-			standUp()
-			return
-		end
-		standUp()
-		local f = frontOf(v)
-		me.tx, me.ty = math.clamp(f.X, 8, size().w - 8), math.clamp(f.Y, 4, size().d - 3)
-		me.use, me.exit = nil, nil
-		return
-	end
+	-- 家具をタップしても使わない・寄らない（その場所へ歩くだけ）。使うのは近づくと出るボタンで
 	standUp()
 	local Z = size()
 	local x, y = rp.X - SIDE, rp.Y - fy0()
