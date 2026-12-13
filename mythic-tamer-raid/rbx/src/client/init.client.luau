@@ -6878,7 +6878,10 @@ RunService.RenderStepped:Connect(function(dt)
 		-- 1体でエラーが出ても、ほかの動き・演出（Fx.update）は止めない
 		local ok, er = pcall(function()
 			local dx, dy = a.tx - a.x, a.ty - a.y
-			if math.abs(dx) > 200 or math.abs(dy) > 200 then
+			-- 遠くへとんだときだけ、すぐその場所へ。街のペットは主人がふり向くと反対側（大きいペットは200より遠い）へ回るので、
+			-- ワープのとき（600より遠い）以外は歩いて追いかける（瞬間移動して見えないように）
+			local far = if a.owner then 600 else 200
+			if math.abs(dx) > far or math.abs(dy) > far then
 				a.x, a.y = a.tx, a.ty
 			else
 				local kk = if a.owner then 1 - math.exp(-4 * dt) else k
