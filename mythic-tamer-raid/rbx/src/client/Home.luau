@@ -42,13 +42,17 @@ local SEATS = {
 	ubchair = { xs = { -13 }, hip = 18 }, -- 左がいす・右はオットマン
 	ubstool = { xs = { 0 }, hip = 28 },
 	ubpchair = { xs = { 0 }, hip = 20 },
-	toilet = { xs = { 0 }, hip = 15 },
+	toilet = { xs = { 0 }, hip = 17 },
 	bath = { xs = { -6 }, hip = 0 }, -- お風呂は BATHS で
+	cauldron = { xs = { -4 }, hip = 0 },
+	shellbath = { xs = { -6 }, hip = 0 },
 }
 -- 寝る：絵を横にして、体ごとマットレスの上に（ふとんに埋めない）。家具の下のまん中から見た位置
 -- お風呂：cy＝絵のまん中の高さ、cut＝ここから下は泡の中（あごの下）。泡の上に頭だけ出す（scratchpad/bp.py で合わせた）
 local BATHS = {
 	bath = { cy = -56, cut = -41 },
+	cauldron = { cy = -66, cut = -51, col = Color3.fromRGB(226, 204, 255), line = Color3.fromRGB(170, 140, 215) }, -- むらさきの泡
+	shellbath = { cy = -50, cut = -35, col = Color3.fromRGB(255, 244, 248), line = Color3.fromRGB(232, 190, 205) },
 }
 local FOAM = { { -15, 2, 4 }, { -9, 0, 5 }, { -3, -1, 5 }, { 3, -1, 5 }, { 9, 0, 5 }, { 15, 2, 4 }, { -12, 4, 4 }, { 0, 3, 4 }, { 12, 4, 4 } }
 local ON_BED = { -80, -130, 80, 20 }
@@ -158,7 +162,7 @@ local function hasOff(k: string): boolean
 end
 local function itemImg(v): string
 	local c = C.ITEMS[v[1]]
-	if c and c.act == "toggle" and v[5] == false and hasOff(v[1]) then
+	if c and (c.act == "toggle" or c.lid) and v[5] == false and hasOff(v[1]) then
 		return v[1] .. "_off"
 	end
 	return v[1]
@@ -884,6 +888,20 @@ local function useItem(i: number)
 		return
 	end
 	local me = S.me
+	if c.lid and v[5] ~= false then
+		-- トイレ：ふたが閉じていれば、まず開ける（v[5]＝false がふたの開いた絵 Home/<id>_off）
+		if S.visit then
+			S.ctx.toast("ふたが閉まっています")
+			return
+		end
+		v[5] = false
+		refreshObjs()
+		Audio.sfx("click")
+		if S.sync then
+			S.sync:FireServer({ fx = i, on = false })
+		end
+		return
+	end
 	if c.act == "sit" or c.act == "lie" or c.act == "bath" then
 		-- いちばん近い座る所
 		local sx, bd = 0, math.huge
@@ -1015,13 +1033,20 @@ local function placeAv(ent, dt: number)
 			ent.soles.Position = UDim2.fromOffset(0, soles) -- root は座る所（家具のまん中＋sx）の床
 		end
 	end
+	local fk = foam and ent.seat and S.lay.it[ent.seat.i] and S.lay.it[ent.seat.i][1]
+	if foam and ent.foam and ent.foamK ~= fk then
+		ent.foam:Destroy()
+		ent.foam = nil
+	end
 	if foam and not ent.foam then
+		local B = BATHS[fk] or BATHS.bath
+		ent.foamK = fk
 		local f = UI.frame({ BackgroundTransparency = 1, Size = UDim2.fromOffset(0, 0), ZIndex = 3, Parent = ent.root })
 		for _, b in FOAM do
 			local r = b[3]
-			local g = UI.frame({ BackgroundColor3 = Color3.fromRGB(250, 252, 255), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(b[1], b[2]), Size = UDim2.fromOffset(r * 2 + 1, r * 2 + 1), ZIndex = 3, Parent = f })
+			local g = UI.frame({ BackgroundColor3 = B.col or Color3.fromRGB(250, 252, 255), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(b[1], b[2]), Size = UDim2.fromOffset(r * 2 + 1, r * 2 + 1), ZIndex = 3, Parent = f })
 			UI.corner(g, 99)
-			UI.stroke(g, Color3.fromRGB(176, 206, 230), 1, 0)
+			UI.stroke(g, B.line or Color3.fromRGB(176, 206, 230), 1, 0)
 		end
 		ent.foam = f
 	end
@@ -1213,6 +1238,8 @@ local function updateAct()
 				label = c.use
 			elseif c.act == "pet" then
 				label = if S.pet and S.pet.bed == target then "ペットをおこす" else "ペットをねかせる"
+			elseif c.lid and v[5] ~= false then
+				label = if S.visit then nil else "ふたをあける"
 			else
 				label = ACT_N[c.act]
 			end
@@ -1228,6 +1255,22 @@ local function updateAct()
 				M.close()
 			elseif S.actI then
 				useItem(S.actI)
+			end
+		end })
+	end
+	-- トイレ：ふたが開いていれば「ふたをしめる」も
+	local lv = target and target ~= "door" and S.lay.it[target]
+	local lc = lv and C.ITEMS[lv[1]]
+	if lc and lc.lid and lv[5] == false and not S.visit then
+		table.insert(btns, { "ふたをしめる", function()
+			local v = S.lay.it[target]
+			if v then
+				v[5] = true
+				refreshObjs()
+				Audio.sfx("click")
+				if S.sync then
+					S.sync:FireServer({ fx = target, on = true })
+				end
 			end
 		end })
 	end
@@ -2625,7 +2668,7 @@ function M.open(ctx, visitUid: number?, visitName: string?)
 				local c = v and C.ITEMS[v[1]]
 				if c and c.act == "toggle" and tonumber(b.ch) then
 					setCh(i, tonumber(b.ch) :: number, false)
-				elseif c and c.act == "toggle" and type(b.on) == "boolean" then
+				elseif c and (c.act == "toggle" or c.lid) and type(b.on) == "boolean" then
 					v[5] = b.on
 					refreshObjs()
 				elseif c and c.act == "use" then
