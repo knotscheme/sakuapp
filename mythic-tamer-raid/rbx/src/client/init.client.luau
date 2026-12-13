@@ -2253,6 +2253,7 @@ do
 	ar.Parent = knob
 	local MAXX = 280 - 46
 	local on, drag, dragX0, knobX0 = false, nil, 0, 4
+	local offT = nil -- バトルの外に出た時刻（オートの次のバトル待ち）
 	local t0 = 0
 	local function setOn(v: boolean)
 		if on == v then
@@ -2332,9 +2333,21 @@ do
 			task.wait(0.5)
 			if on then
 				if scene ~= "battle" then
-					setOn(false) -- バトルが終わったら自動で消す
+					-- バトルが終わった：オートで「次へ・くり返し」のときは、次のバトルが始まるまで（30秒まで）省エネのまま待つ。
+					-- それ以外（オートで止める・手で街へ）はすぐ消す
+					local A = profile and profile.auto
+					local autoGo = type(A) == "table" and A.on and (A.af == "next" or A.af == "repeat")
+					offT = offT or os.clock()
+					if not autoGo or os.clock() - offT > 30 then
+						offT = nil
+						setOn(false)
+					else
+						dunT.Text = ""
+						waveT.Text = "次のバトルを待っています"
+					end
 					continue
 				end
+				offT = nil
 				local vs = gui.AbsoluteSize
 				sc.Scale = math.clamp(math.min(vs.X / 520, vs.Y / 360), 0.7, 1.6)
 				local tt = os.clock() - t0
