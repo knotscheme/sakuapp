@@ -43,16 +43,19 @@ local SEATS = {
 	ubstool = { xs = { 0 }, hip = 28 },
 	ubpchair = { xs = { 0 }, hip = 20 },
 	toilet = { xs = { 0 }, hip = 17 },
-	bath = { xs = { -6 }, hip = 0 }, -- お風呂は BATHS で
-	cauldron = { xs = { -4 }, hip = 0 },
-	shellbath = { xs = { -6 }, hip = 0 },
+	bath = { xs = { -8 }, hip = 0 }, -- お風呂は BATHS で
+	cauldron = { xs = { -5 }, hip = 0 },
+	shellbath = { xs = { -8 }, hip = 0 },
+	sbath = { xs = { 12 }, hip = 0 },
 }
 -- 寝る：絵を横にして、体ごとマットレスの上に（ふとんに埋めない）。家具の下のまん中から見た位置
 -- お風呂：cy＝絵のまん中の高さ、cut＝ここから下は泡の中（あごの下）。泡の上に頭だけ出す（scratchpad/bp.py で合わせた）
 local BATHS = {
-	bath = { cy = -56, cut = -41 },
-	cauldron = { cy = -66, cut = -51, col = Color3.fromRGB(226, 204, 255), line = Color3.fromRGB(170, 140, 215) }, -- むらさきの泡
-	shellbath = { cy = -50, cut = -35, col = Color3.fromRGB(255, 244, 248), line = Color3.fromRGB(232, 190, 205) },
+	-- col・line＝泡の色（それぞれの絵の泡から取った色）
+	bath = { cy = -66, cut = -51, col = Color3.fromRGB(232, 246, 250), line = Color3.fromRGB(190, 212, 222) },
+	cauldron = { cy = -80, cut = -65, col = Color3.fromRGB(226, 196, 242), line = Color3.fromRGB(170, 135, 205) },
+	shellbath = { cy = -60, cut = -45, col = Color3.fromRGB(250, 238, 236), line = Color3.fromRGB(226, 186, 190) },
+	sbath = { cy = -62, cut = -47, col = Color3.fromRGB(236, 247, 250), line = Color3.fromRGB(194, 204, 213) },
 }
 local FOAM = { { -15, 2, 4 }, { -9, 0, 5 }, { -3, -1, 5 }, { 3, -1, 5 }, { 9, 0, 5 }, { 15, 2, 4 }, { -12, 4, 4 }, { 0, 3, 4 }, { 12, 4, 4 } }
 local ON_BED = { -80, -130, 80, 20 }

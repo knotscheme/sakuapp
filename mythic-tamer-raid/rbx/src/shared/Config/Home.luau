@@ -26,7 +26,7 @@ M.SIZES = {
 -- give＝使うと手に持つのみもの（coffee・juice。「のむ」で3回のむとなくなる）
 -- tl＝つける・消すのボタンの名前（ないときは「つける」「けす」）
 -- fx：家電の見た目（数字は絵の左上からの割合）。light＝{x, y, 大きさ} の明かり（lightC＝光の色）／screen＝{x0, y0, x1, y1} の画面（つけると映る）／notes＝{x, y} 音符／wind＝{x, y} 風（sway＝首をふる）／puff＝{x, y} 使ったときの湯気（cold＝冷気）／mist＝{x, y} ついている間ずっと出る水蒸気（加湿器）／roam＝ついている間、部屋をうろうろ動く（ロボット掃除機）／shake＝ついている間ゆれる／bubbles＝{x, y} ついている間あわが出る（洗濯機）
-M.ORDER = { "chair", "stable", "plant", "rug", "lamp", "table", "desk", "sofa", "bed", "shelf", "wardrobe", "chest", "petbed", "tv", "fire", "partition", "poster", "clock", "window", "painting", "upiano", "tank", "mirror", "sunflower", "fridge", "pcdesk", "record", "fan", "wshelf", "rmirror", "wreath", "garland", "cuckoo", "photo", "window2", "cork", "armchair", "stool", "bench", "zabuton", "hsofa", "bchair", "eggchair", "rtable", "kotatsu", "mtable", "marble", "sbed", "pbed", "drawers", "pwardrobe", "vanity", "cloudrug", "monstera", "starlamp", "arclamp", "csofa", "oakchair", "ctable", "sideboard", "ishelf", "mbed", "blamp", "olive", "bsofa", "canechair", "wtable", "rdtable", "wwardrobe", "wbed", "tvboard", "ltable", "wart", "bmirror", "wclock", "oshelf", "awindow", "frames3", "ivy", "sconce", "lxsofa", "lxchair", "lxtable", "lxbed", "lxcabinet", "lxbook", "lxvanity", "lxlamp", "cfsofa", "cfchair", "cftable", "cfbed", "cfshelf", "cfcounter", "cflamp", "cfplant", "ubsofa", "ubchair", "ubtable", "ubbed", "ubshelf", "ubtv", "ublamp", "ubplant", "ubisland", "ubstool", "ubdesk", "ubpchair", "ubside", "ubflamp", "ubrug", "ubcart", "ubfridge", "ubrobo", "ubhumid", "ubpc", "ubmicro", "ubpure", "ubwash", "ubkettle", "bath", "cauldron", "shellbath", "toilet", "skeleton", "mimic", "maneki", "gacha", "tanuki", "armor" }
+M.ORDER = { "chair", "stable", "plant", "rug", "lamp", "table", "desk", "sofa", "bed", "shelf", "wardrobe", "chest", "petbed", "tv", "fire", "partition", "byobu", "shoji", "wscreen", "pscreen", "flscreen", "stscreen", "decoscreen", "seascreen", "poster", "clock", "window", "painting", "upiano", "tank", "mirror", "sunflower", "fridge", "pcdesk", "record", "fan", "wshelf", "rmirror", "wreath", "garland", "cuckoo", "photo", "window2", "cork", "armchair", "stool", "bench", "zabuton", "hsofa", "bchair", "eggchair", "rtable", "kotatsu", "mtable", "marble", "sbed", "pbed", "drawers", "pwardrobe", "vanity", "cloudrug", "monstera", "starlamp", "arclamp", "csofa", "oakchair", "ctable", "sideboard", "ishelf", "mbed", "blamp", "olive", "bsofa", "canechair", "wtable", "rdtable", "wwardrobe", "wbed", "tvboard", "ltable", "wart", "bmirror", "wclock", "oshelf", "awindow", "frames3", "ivy", "sconce", "lxsofa", "lxchair", "lxtable", "lxbed", "lxcabinet", "lxbook", "lxvanity", "lxlamp", "cfsofa", "cfchair", "cftable", "cfbed", "cfshelf", "cfcounter", "cflamp", "cfplant", "ubsofa", "ubchair", "ubtable", "ubbed", "ubshelf", "ubtv", "ublamp", "ubplant", "ubisland", "ubstool", "ubdesk", "ubpchair", "ubside", "ubflamp", "ubrug", "ubcart", "ubfridge", "ubrobo", "ubhumid", "ubpc", "ubmicro", "ubpure", "ubwash", "ubkettle", "bath", "sbath", "cauldron", "shellbath", "toilet", "skeleton", "mimic", "maneki", "gacha", "tanuki", "armor" }
 -- 家具のカテゴリ（家具屋・模様替えのタブ）。{ キー, 名前, 短い名前 }
 M.CATS = {
 	{ "seat", "いす・ソファ", "いす" },
@@ -173,9 +173,19 @@ M.ITEMS = {
 	-- おもしろ家具（assets/raw/home/furn15.jpg）
 	skeleton = { n = "人体模型", cat = "fun", price = 6000, fw = 30, fd = 12, act = "use", use = "さわる", said = { "カタカタカタ…", "ホネッ！", "…じっとこっちを見ている" }, fx = { jolt = true } },
 	toilet = { n = "トイレ", cat = "bath", price = 5000, fw = 30, fd = 16, act = "sit", lid = true }, -- lid＝ふたを開けてから座る（Home/toilet_off がふたの開いた絵）
-	cauldron = { n = "魔女の大釜ぶろ", cat = "bath", price = 0, gem = 200, fw = 64, fd = 24, act = "bath" },
-	shellbath = { n = "貝がらのバスタブ", cat = "bath", price = 0, gem = 200, fw = 70, fd = 24, act = "bath" },
-	bath = { n = "猫足のバスタブ", cat = "bath", price = 12000, fw = 72, fd = 24, act = "bath" },
+	cauldron = { n = "魔女の大釜ぶろ", cat = "bath", price = 0, gem = 200, fw = 80, fd = 28, act = "bath" },
+	shellbath = { n = "貝がらのバスタブ", cat = "bath", price = 0, gem = 200, fw = 88, fd = 28, act = "bath" },
+	sbath = { n = "シンプルなバスタブ", cat = "bath", price = 8000, fw = 88, fd = 28, act = "bath" },
+	-- ついたて（assets/raw/home/furn19.jpg・furn20.jpg）
+	byobu = { n = "金びょうぶ", cat = "deco", price = 9000, fw = 56, fd = 8 },
+	shoji = { n = "しょうじのついたて", cat = "deco", price = 4000, fw = 56, fd = 8 },
+	wscreen = { n = "シックなついたて", cat = "deco", price = 4000, fw = 56, fd = 8 },
+	pscreen = { n = "パステルのついたて", cat = "deco", price = 4000, fw = 56, fd = 8 },
+	flscreen = { n = "お花のついたて", cat = "deco", price = 5000, fw = 56, fd = 8 },
+	stscreen = { n = "ステンドグラスのついたて", cat = "deco", price = 0, gem = 150, fw = 56, fd = 8 },
+	decoscreen = { n = "アールデコのついたて", cat = "deco", price = 0, gem = 120, fw = 56, fd = 8 },
+	seascreen = { n = "海辺のついたて", cat = "deco", price = 5000, fw = 56, fd = 8 },
+	bath = { n = "猫足のバスタブ", cat = "bath", price = 12000, fw = 90, fd = 28, act = "bath" },
 	mimic = { n = "ミミック", cat = "fun", price = 8000, fw = 40, fd = 16, act = "use", use = "あける", said = { "ガブッ！", "かまれた！", "中はからっぽだった…" }, fx = { jolt = true } },
 	maneki = { n = "まねきねこ", cat = "fun", price = 4000, fw = 28, fd = 12, act = "toggle", tl = { "手をふる", "とめる" }, fx = { sway = true } },
 	gacha = { n = "ガチャガチャ", cat = "fun", price = 7000, fw = 30, fd = 14, act = "use", use = "まわす", said = { "中身は…ドングリ", "中身は…からっぽ", "中身は…「アタリ」と書いた紙", "中身は…小さいスライム（すぐ逃げた）", "中身は…ボタン1こ" }, fx = { jolt = true } },
