@@ -1712,8 +1712,10 @@ tHint.Text = "CPU の枠をタップすると、そのチームに移れます"
 local vs = utext(tUi, UDim2.fromOffset(80, 60), UDim2.new(0.5, 0, 0.47, 0), 40, YEL, Vector2.new(0.5, 0.5))
 vs.Text = "VS"
 if SS.tmVs then
-	vs.Text = ""
-	uimg("tmVs", vs, UDim2.fromOffset(110, 110), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
+	-- 文字は絵の上にのせる（絵に文字は入れない）
+	local vi = uimg("tmVs", tUi, UDim2.fromOffset(130, 130), UDim2.new(0.5, 0, 0.47, 0), Vector2.new(0.5, 0.5))
+	vi.ZIndex = 0
+	vs.ZIndex = 2
 end
 
 type TSlot = { b: ImageButton, st: UIStroke, ring: ImageLabel, face: ImageLabel, name: TextLabel, sub: TextLabel, stat: TextLabel, you: TextLabel, bgi: ImageLabel? }
