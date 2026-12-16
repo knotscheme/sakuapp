@@ -11,6 +11,7 @@ local Config = require(RS:WaitForChild("Config"))
 local Grid = require(RS:WaitForChild("Shared"):WaitForChild("Grid"))
 local Stats = require(RS:WaitForChild("Shared"):WaitForChild("Stats"))
 local Data = require(script:WaitForChild("Data"))
+local Board = require(script:WaitForChild("Board"))
 local TPS = game:GetService("TeleportService")
 
 -- ストーリー用のサーバーか（予約サーバー＝ストーリー。ふつうの公開サーバー＝対戦）
@@ -74,7 +75,7 @@ local rng = Random.new()
 local soulT, boxT = 0, 0
 
 -- 試合
-local match = { phase = "wait", t = 0, ko = { 0, 0 }, rings = 0, id = 0 }
+local match = { phase = "wait", t = 0, ko = { 0, 0 }, rings = 0, id = 0, rule = 1, ruleSeq = 0, koEnd = false }
 -- 試合の途中で抜けた人の状態（同じ試合に戻ったら続きから）
 type Away = { mid: number, slot: number, char: number, hp: number, gauge: number, ko: number, earn: number, xb: number }
 local away: { [number]: Away } = {}
@@ -149,6 +150,10 @@ local function pItem(p: P): number
 	return if p.ek then 1 else Stats.itemRate(p.char, p.lv)
 end
 local function pMaxHp(p: P): number
+	local rl = Config.Rules[match.rule]
+	if not STORY_MODE and rl and rl.hp then
+		return rl.hp -- 一撃ルール
+	end
 	local e = enemyOf(p)
 	return if e then e.hp else Stats.maxHp(p.lv)
 end
@@ -479,11 +484,14 @@ lobbyInfo = function()
 			lv = p.lv,
 		}
 	end
-	ev:FireAllClients({ t = "lobby", sec = math.max(0, math.ceil(match.t)), slots = slots })
+	ev:FireAllClients({ t = "lobby", sec = math.max(0, math.ceil(match.t)), slots = slots, rule = match.rule })
 end
 local function enterLobby()
 	match.phase = "lobby"
 	match.t = MT.LOBBY
+	-- ルールは試合ごとに順番に変える
+	match.ruleSeq += 1
+	match.rule = (match.ruleSeq - 1) % #Config.Rules + 1
 	for _, p in ents do
 		p.rdy = false
 		if p.plr then
@@ -536,6 +544,15 @@ local function mCount(uid: number, id: string, n: number)
 		dailyFix(prof)
 		prof.dm.c[id] = (prof.dm.c[id] or 0) + n
 		prof.ac[id] = (prof.ac[id] or 0) + n -- 実績もずっと数える
+		if (id == "ko" or id == "win") and not STORY_MODE then
+			-- 週間ランキング（対戦だけ）
+			local w = Board.week()
+			if prof.wk.w ~= w then
+				prof.wk = { w = w, ko = 0, win = 0 }
+			end
+			prof.wk[id] += n
+			Board.set(uid, w, prof.wk.ko, prof.wk.win)
+		end
 		Data.touch(uid)
 	end
 end
@@ -607,6 +624,7 @@ local function leaveMatch(uid: number)
 end
 Players.PlayerRemoving:Connect(function(plr)
 	leaveMatch(plr.UserId)
+	task.spawn(Board.flush, plr.UserId)
 	Data.drop(plr.UserId)
 end)
 
@@ -782,6 +800,10 @@ hurt = function(p: P, by: P?)
 		sendBuffs(p)
 		local other = if p.team == 1 then 2 else 1
 		match.ko[other] += 1
+		local rl = Config.Rules[match.rule]
+		if not STORY_MODE and rl and rl.KO and match.ko[other] >= rl.KO then
+			match.koEnd = true -- 先取ルール：ここで試合終了
+		end
 		if by and by.team ~= p.team then
 			by.ko += 1
 			if by.plr then
@@ -1182,6 +1204,24 @@ local function lobby(plr: Player, msg: any): boolean
 				end
 			end
 		end
+	elseif msg.t == "cfg" then
+		if type(msg.b) == "number" and type(msg.s) == "number" then
+			prof.cfg = { b = math.clamp(math.floor(msg.b), 0, 10), s = math.clamp(math.floor(msg.s), 0, 10) }
+			Data.touch(uid)
+		end
+		return true
+	elseif msg.t == "board" then
+		-- ランキングを見る（読みこみに時間がかかることがあるので別に）
+		task.spawn(function()
+			local b = Board.get()
+			local w = Board.week()
+			local my = if prof.wk.w == w then prof.wk else { ko = 0, win = 0 }
+			ev:FireClient(plr, { t = "board", ko = b.ko, win = b.win, my = { ko = my.ko, win = my.win } })
+		end)
+		return true
+	elseif msg.t == "tutReset" then
+		prof.tut = false
+		Data.touch(uid)
 	elseif msg.t == "tutDone" then
 		prof.tut = true
 		Data.touch(uid)
@@ -1327,8 +1367,18 @@ local function lobby(plr: Player, msg: any): boolean
 	return true
 end
 
+local stampT: { [number]: number } = {}
 ev.OnServerEvent:Connect(function(plr, msg: any)
 	if type(msg) ~= "table" then
+		return
+	end
+	if msg.t == "stamp" then
+		-- 文字スタンプ（1.5秒に1回まで）
+		local i = msg.i
+		if type(i) == "number" and Config.Stamps[i] and ents[plr.UserId] and now() - (stampT[plr.UserId] or 0) >= 1.5 then
+			stampT[plr.UserId] = now()
+			ev:FireAllClients({ t = "stamp", uid = plr.UserId, i = i })
+		end
 		return
 	end
 	if lobby(plr, msg) then
@@ -1708,6 +1758,10 @@ local function startMatch()
 	match.phase = "ready"
 	match.t = MT.READY
 	match.ko = { 0, 0 }
+	match.koEnd = false
+	if STORY_MODE then
+		match.rule = 1
+	end
 	if STORY_MODE then
 		for _, p in ents do
 			if p.plr then
@@ -1733,7 +1787,7 @@ local function startMatch()
 		end
 		spawnAt(p)
 	end
-	ev:FireAllClients({ t = "ready", sec = MT.READY })
+	ev:FireAllClients({ t = "ready", sec = MT.READY, rule = match.rule })
 end
 
 local function endMatch()
@@ -2046,7 +2100,7 @@ RunService.Heartbeat:Connect(function(dt)
 			elseif (anyP and aliveP == 0) or left <= 0 then
 				storyEnd(false)
 			end
-		elseif left <= 0 then
+		elseif left <= 0 or match.koEnd then
 			endMatch()
 		end
 	elseif match.phase == "result" then

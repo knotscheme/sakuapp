@@ -49,6 +49,7 @@ sndGrp.Name = "BC_Sound"
 sndGrp.Volume = 0.6
 sndGrp.Parent = game:GetService("SoundService")
 local sfxLast: { [string]: number } = {}
+local vols = { bgm = 1, se = 1 } -- 設定の音量（0〜1）
 local function sfx(name: string, vol: number?)
 	local id = SND[name]
 	if not id then
@@ -61,7 +62,7 @@ local function sfx(name: string, vol: number?)
 	sfxLast[name] = now
 	local snd = Instance.new("Sound")
 	snd.SoundId = id
-	snd.Volume = vol or 0.7
+	snd.Volume = (vol or 0.7) * vols.se
 	snd.SoundGroup = sndGrp
 	snd.Parent = sndGrp
 	snd:Play()
@@ -92,6 +93,8 @@ local function playBgm(name: string)
 	end
 end
 local muted = false
+local openPanelRef: (string) -> () = function() end
+local onBoard: (any) -> () = function() end
 local muteHome: (Instance) -> () = function() end
 
 local function hideTpLoad()
@@ -1084,8 +1087,63 @@ do
 		table.insert(muteBtns, b)
 	end
 	muteBtn(homeBtn, 44, UDim2.new(1, 8, 0.5, 0), Vector2.new(0, 0.5))
+	-- 文字スタンプ（ボタンで一覧を開いて、えらぶと頭の上に出る）
+	local stBtn = Instance.new("ImageButton")
+	stBtn.BackgroundTransparency = 1
+	stBtn.ScaleType = Enum.ScaleType.Fit
+	stBtn.Size = UDim2.fromOffset(44, 44)
+	stBtn.AnchorPoint = Vector2.new(0, 0.5)
+	stBtn.Position = UDim2.new(1, 60, 0.5, 0)
+	setImg(stBtn :: any, "btnChat")
+	stBtn.Parent = homeBtn
+	local stList = Instance.new("Frame")
+	stList.BackgroundTransparency = 1
+	stList.Position = UDim2.fromOffset(10, 176)
+	stList.Size = UDim2.fromOffset(150, #Config.Stamps * 40)
+	stList.Visible = false
+	stList.Parent = gui
+	local stLay = Instance.new("UIListLayout")
+	stLay.Padding = UDim.new(0, 6)
+	stLay.Parent = stList
+	for i, txt in Config.Stamps do
+		local b = Instance.new("TextButton")
+		b.BackgroundColor3 = NAVY
+		b.BackgroundTransparency = 0.1
+		b.Size = UDim2.fromOffset(150, 34)
+		b.Font = Enum.Font.GothamBlack
+		b.TextSize = 16
+		b.TextColor3 = CREAM
+		b.Text = txt
+		b.LayoutOrder = i
+		b.Parent = stList
+		Instance.new("UICorner", b).CornerRadius = UDim.new(1, 0)
+		local bs = Instance.new("UIStroke")
+		bs.Color = YEL
+		bs.Thickness = 2
+		bs.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		bs.Parent = b
+		b.Activated:Connect(function()
+			ev:FireServer({ t = "stamp", i = i })
+			stList.Visible = false
+		end)
+	end
+	stBtn.Activated:Connect(function()
+		stList.Visible = not stList.Visible
+	end)
 	muteHome = function(parent: Instance)
 		muteBtn(parent, 50, UDim2.new(1, -16, 0, 10), Vector2.new(1, 0))
+		-- 設定（音量など）
+		local gb = Instance.new("ImageButton")
+		gb.BackgroundTransparency = 1
+		gb.ScaleType = Enum.ScaleType.Fit
+		gb.Size = UDim2.fromOffset(46, 46)
+		gb.Position = UDim2.new(1, -76, 0, 12)
+		gb.AnchorPoint = Vector2.new(1, 0)
+		setImg(gb :: any, "dGear")
+		gb.Parent = parent
+		gb.Activated:Connect(function()
+			openPanelRef("settings")
+		end)
 		drawMute()
 	end
 	local coinPlate = uimg("coinPlate", gui, UDim2.fromOffset(130, 50), UDim2.fromOffset(10, 118))
@@ -1872,6 +1930,7 @@ do
 	pnLay.SortOrder = Enum.SortOrder.LayoutOrder
 	pnLay.Parent = pnList
 	local pnKind = ""
+	local boardData: any = nil -- ランキング（サーバーから）
 	pnClose.Activated:Connect(function()
 		pnGui.Enabled = false
 		pnKind = ""
@@ -2042,6 +2101,91 @@ do
 					end
 				end)
 			end
+		elseif pnKind == "board" then
+			pnTitle.Text = "週間ランキング"
+			local f0 = pnRow(0, 30)
+			f0.BackgroundTransparency = 1
+			local l0 = utext(f0, UDim2.fromScale(1, 1), UDim2.new(), 15, CREAM)
+			l0.RichText = true
+			if not boardData then
+				l0.Text = "読み込み中…"
+			else
+				l0.Text = "あなたの今週　撃破 <font color=\"#FFD21E\">" .. boardData.my.ko .. "</font>　勝利 <font color=\"#FFD21E\">" .. boardData.my.win .. "</font>　（対戦だけ・月曜0時に新しくなります）"
+				for k, it in { { "ko", "撃破ランキング", "撃破" }, { "win", "勝利ランキング", "勝利" } } do
+					local hf = pnRow(k * 100, 30)
+					hf.BackgroundTransparency = 1
+					local hl = utext(hf, UDim2.fromScale(1, 1), UDim2.fromOffset(6, 0), 19, YEL)
+					hl.TextXAlignment = Enum.TextXAlignment.Left
+					hl.Text = it[2]
+					local list = boardData[it[1]] or {}
+					if #list == 0 then
+						local ef = pnRow(k * 100 + 1, 34)
+						local el = utext(ef, UDim2.fromScale(1, 1), UDim2.new(), 15, CREAM)
+						el.Text = "まだ記録がありません"
+					end
+					for j, e in list do
+						if j > 10 then
+							break
+						end
+						local rf = pnRow(k * 100 + j, 36)
+						if e.uid == me.UserId then
+							rf.BackgroundColor3 = Color3.fromRGB(110, 90, 30)
+						end
+						local rl = utext(rf, UDim2.fromOffset(50, 36), UDim2.fromOffset(8, 0), 18, if j <= 3 then YEL else CREAM)
+						rl.Text = j .. "位"
+						local nl = utext(rf, UDim2.new(1, -200, 1, 0), UDim2.fromOffset(64, 0), 17)
+						nl.TextXAlignment = Enum.TextXAlignment.Left
+						nl.TextTruncate = Enum.TextTruncate.AtEnd
+						nl.Text = e.name
+						local vl = utext(rf, UDim2.fromOffset(120, 36), UDim2.new(1, -10, 0, 0), 17, YEL, Vector2.new(1, 0))
+						vl.TextXAlignment = Enum.TextXAlignment.Right
+						vl.Text = it[3] .. " " .. e.n
+					end
+				end
+			end
+		elseif pnKind == "settings" then
+			pnTitle.Text = "設定"
+			for i, it in { { "bgm", "BGM の音量" }, { "se", "効果音の音量" } } do
+				local f = pnRow(i, 64)
+				local l = utext(f, UDim2.new(0.5, 0, 1, 0), UDim2.fromOffset(14, 0), 18)
+				l.TextXAlignment = Enum.TextXAlignment.Left
+				l.Text = it[2]
+				local v = math.floor(vols[it[1]] * 10 + 0.5)
+				local vl = utext(f, UDim2.fromOffset(60, 44), UDim2.new(1, -90, 0.5, 0), 24, YEL, Vector2.new(0.5, 0.5))
+				vl.Text = tostring(v)
+				local minus, ml = homeBtnMake(f, "－", UDim2.fromOffset(56, 44), UDim2.new(1, -130, 0.5, 0), Vector2.new(1, 0.5))
+				local plus, pl = homeBtnMake(f, "＋", UDim2.fromOffset(56, 44), UDim2.new(1, -4, 0.5, 0), Vector2.new(1, 0.5))
+				btnState(minus, ml, "－", v > 0)
+				btnState(plus, pl, "＋", v < 10)
+				local function set(n: number)
+					vols[it[1]] = math.clamp(n, 0, 10) / 10
+					bgm.Volume = 0.35 * vols.bgm
+					if prof then
+						prof.cfg = { b = math.floor(vols.bgm * 10 + 0.5), s = math.floor(vols.se * 10 + 0.5) }
+						ev:FireServer({ t = "cfg", b = prof.cfg.b, s = prof.cfg.s })
+					end
+					sfx("sfx_tap", 0.7)
+					drawPanel()
+				end
+				minus.Activated:Connect(function()
+					set(v - 1)
+				end)
+				plus.Activated:Connect(function()
+					set(v + 1)
+				end)
+			end
+			local f = pnRow(3, 64)
+			local l = utext(f, UDim2.new(1, -220, 1, 0), UDim2.fromOffset(14, 0), 18)
+			l.TextXAlignment = Enum.TextXAlignment.Left
+			l.Text = "チュートリアル"
+			local b, bl = homeBtnMake(f, "", UDim2.fromOffset(200, 44), UDim2.new(1, -10, 0.5, 0), Vector2.new(1, 0.5))
+			btnState(b, bl, "次の試合でもう一度", prof.tut == true)
+			b.Activated:Connect(function()
+				if b.Active then
+					ev:FireServer({ t = "tutReset" })
+					toast("次の試合でチュートリアルが出ます")
+				end
+			end)
 		elseif pnKind == "news" then
 			pnTitle.Text = "お知らせ"
 			for i, nw in Config.News do
@@ -2058,20 +2202,28 @@ do
 	end
 	local function openPanel(kind: string)
 		pnKind = kind
+		if kind == "board" then
+			ev:FireServer({ t = "board" })
+		end
 		pnGui.Enabled = true
+		drawPanel()
+	end
+	openPanelRef = openPanel
+	onBoard = function(m: any)
+		boardData = m
 		drawPanel()
 	end
 
 	-- ホームの右：ミッション・プレゼント・お知らせ
 	type SideB = { b: ImageButton, dot: ImageLabel }
 	local sideBtns: { [string]: SideB } = {}
-	for i, it in { { "mission", "dMission", "ミッション" }, { "gift", "dGift", "プレゼント" }, { "ach", "dRank", "実績" }, { "news", "dNews", "お知らせ" } } do
+	for i, it in { { "mission", "dMission", "ミッション" }, { "gift", "dGift", "プレゼント" }, { "ach", "dRank", "実績" }, { "board", "dFlame", "ランキング" }, { "news", "dNews", "お知らせ" } } do
 		local b = Instance.new("ImageButton")
 		b.BackgroundTransparency = 1
 		b.ScaleType = Enum.ScaleType.Fit
-		b.Size = UDim2.fromOffset(62, 62)
+		b.Size = UDim2.fromOffset(54, 54)
 		b.AnchorPoint = Vector2.new(1, 0)
-		b.Position = UDim2.new(1, -18, 0, (i - 1) * 84)
+		b.Position = UDim2.new(1, -22, 0, (i - 1) * 72)
 		setImg(b :: any, it[2])
 		b.Parent = pHome
 		local l = utext(b, UDim2.new(1, 30, 0, 18), UDim2.new(0.5, 0, 1, 0), 13, CREAM, Vector2.new(0.5, 0))
@@ -2092,6 +2244,11 @@ do
 	onData = function(d: any, inMatch: boolean, td: number?)
 		me:SetAttribute("BC_Ready", true) -- スタートのロード画面を閉じる合図
 		prof = d
+		if d.cfg then
+			vols.bgm = math.clamp(d.cfg.b or 10, 0, 10) / 10
+			vols.se = math.clamp(d.cfg.s or 10, 0, 10) / 10
+			bgm.Volume = 0.35 * vols.bgm
+		end
 		mine.inMatch = inMatch
 		if td then
 			srvToday = td
@@ -2494,6 +2651,8 @@ do
 
 	local tTitle = utext(tUi, UDim2.fromOffset(400, 36), UDim2.new(0.5, 0, 0, 14), 28, YEL, Vector2.new(0.5, 0))
 	tTitle.Text = "チーム編成"
+	local tRule = utext(tUi, UDim2.fromOffset(700, 24), UDim2.new(0.5, 0, 1, -110), 18, CREAM, Vector2.new(0.5, 0))
+	tRule.RichText = true
 	local tTime = utext(tUi, UDim2.fromOffset(400, 24), UDim2.new(0.5, 0, 0, 52), 18, CREAM, Vector2.new(0.5, 0))
 	local tHint = utext(tUi, UDim2.fromOffset(600, 20), UDim2.new(0.5, 0, 1, -86), 14, CREAM, Vector2.new(0.5, 0))
 	tHint.Text = "CPU の枠をタップで移動　人の枠をタップで入れかえのお願い　左下の顔でキャラ変更"
@@ -2602,6 +2761,10 @@ do
 		local m = lastLobby
 		if not m then
 			return
+		end
+		local rl = Config.Rules[m.rule or 1]
+		if rl then
+			tRule.Text = "ルール：<font color=\"#FFD21E\">" .. rl.name .. "</font>　" .. rl.desc
 		end
 		local inIt = false
 		for slot, d in m.slots do
@@ -3347,6 +3510,65 @@ do
 	end)
 end
 
+------------------------------------------------------------------------
+-- 文字スタンプの吹き出し（頭の上に2秒）
+------------------------------------------------------------------------
+local showStamp: (number, number) -> ()
+do
+	local bubbles: { [number]: BillboardGui } = {}
+	showStamp = function(uid: number, i: number)
+		local a = avs[uid]
+		local txt = Config.Stamps[i]
+		if not a or not txt then
+			return
+		end
+		if bubbles[uid] then
+			bubbles[uid]:Destroy()
+		end
+		local bb = Instance.new("BillboardGui")
+		bb.Adornee = a.spr.att
+		bb.AlwaysOnTop = true
+		bb.LightInfluence = 0
+		bb.MaxDistance = 100000
+		bb.Size = UDim2.fromOffset(170, 40)
+		bb.StudsOffset = Vector3.new(0, a.spr.h + T * 0.9, 0)
+		bb.Parent = sprRoot
+		local l = Instance.new("TextLabel")
+		l.AnchorPoint = Vector2.new(0.5, 0.5)
+		l.Position = UDim2.fromScale(0.5, 0.5)
+		l.Size = UDim2.fromOffset(0, 34)
+		l.AutomaticSize = Enum.AutomaticSize.X
+		l.BackgroundColor3 = Color3.fromRGB(255, 252, 235)
+		l.Font = Enum.Font.GothamBlack
+		l.TextSize = 17
+		l.TextColor3 = NAVY
+		l.Text = txt
+		l.Parent = bb
+		Instance.new("UICorner", l).CornerRadius = UDim.new(1, 0)
+		local pd = Instance.new("UIPadding")
+		pd.PaddingLeft = UDim.new(0, 12)
+		pd.PaddingRight = UDim.new(0, 12)
+		pd.Parent = l
+		local st = Instance.new("UIStroke")
+		st.Color = NAVY
+		st.Thickness = 2
+		st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		st.Parent = l
+		local sc = Instance.new("UIScale")
+		sc.Scale = 0.3
+		sc.Parent = l
+		TS:Create(sc, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+		bubbles[uid] = bb
+		sfx("sfx_tap", if uid == me.UserId then 0.6 else 0.35)
+		task.delay(2.2, function()
+			if bubbles[uid] == bb then
+				bubbles[uid] = nil
+			end
+			bb:Destroy()
+		end)
+	end
+end
+
 ev.OnClientEvent:Connect(function(m)
 	if type(m) ~= "table" then
 		return
@@ -3464,6 +3686,10 @@ ev.OnClientEvent:Connect(function(m)
 		mine.lv, mine.maxHp, mine.sp = m.lv or 1, m.maxHp or R.HP, m.sp or "burst"
 		myAv.char, myAv.team, myAv.maxHp = m.char, m.team, mine.maxHp
 		drawHearts()
+	elseif m.t == "board" then
+		onBoard(m)
+	elseif m.t == "stamp" then
+		showStamp(m.uid, m.i)
 	elseif m.t == "swapAsk" then
 		local from = m.from
 		askBox("入れかえのお願い", (m.n or "") .. " さんが、あなたの枠と入れかえたいそうです。\n入れかえると、チームや位置が交代します。", "入れかえる", "断る", function()
@@ -3487,7 +3713,8 @@ ev.OnClientEvent:Connect(function(m)
 		end
 		phase = "ready"
 		winTeam = -1
-		showBig("READY", m.sec)
+		local rl = Config.Rules[m.rule or 1]
+		showBig(if rl and not storyModeRef() then rl.name .. "\nREADY" else "READY", m.sec)
 		sfx("sfx_ready", 0.6)
 	elseif m.t == "go" then
 		phase = "play"

@@ -17,6 +17,8 @@ export type Profile = {
 	ac: { [string]: number }, -- 実績のカウント
 	ag: { [string]: boolean }, -- 受け取った実績
 	tut: boolean, -- チュートリアルを終えた
+	cfg: { b: number, s: number }, -- 音量（0〜10）
+	wk: { w: number, ko: number, win: number }, -- 週間ランキング用（週番号と数）
 	dm: { day: number, c: { [string]: number }, got: { [string]: boolean } }, -- デイリーミッション
 	lb: { day: number, n: number }, -- ログインボーナス（最後にもらった日・何日目）
 	rk: { lv: number, xp: number }, -- リーダーランク
@@ -32,7 +34,7 @@ local ok: { [number]: boolean } = {} -- 読めた（保存してよい）
 local dirty: { [number]: boolean } = {}
 
 local function fresh(): Profile
-	return { coins = 0, own = { minato = true }, lv = { minato = 1 }, sel = "minato", sp = "burst", spu = { burst = true }, st = {}, dm = { day = 0, c = {}, got = {} }, lb = { day = 0, n = 0 }, rk = { lv = 1, xp = 0 }, sr = {}, ac = {}, ag = {}, tut = false }
+	return { coins = 0, own = { minato = true }, lv = { minato = 1 }, sel = "minato", sp = "burst", spu = { burst = true }, st = {}, dm = { day = 0, c = {}, got = {} }, lb = { day = 0, n = 0 }, rk = { lv = 1, xp = 0 }, sr = {}, ac = {}, ag = {}, tut = false, cfg = { b = 10, s = 10 }, wk = { w = 0, ko = 0, win = 0 } }
 end
 
 -- 足りない項目をうめる（あとで項目が増えても大丈夫なように）
@@ -114,6 +116,12 @@ local function fix(d: any): Profile
 		end
 	end
 	p.tut = d.tut == true
+	if type(d.wk) == "table" and type(d.wk.w) == "number" and type(d.wk.ko) == "number" and type(d.wk.win) == "number" then
+		p.wk = { w = d.wk.w, ko = math.max(0, math.floor(d.wk.ko)), win = math.max(0, math.floor(d.wk.win)) }
+	end
+	if type(d.cfg) == "table" and type(d.cfg.b) == "number" and type(d.cfg.s) == "number" then
+		p.cfg = { b = math.clamp(math.floor(d.cfg.b), 0, 10), s = math.clamp(math.floor(d.cfg.s), 0, 10) }
+	end
 	if type(d.sel) == "string" and p.own[d.sel] then
 		p.sel = d.sel
 	end
