@@ -68,7 +68,7 @@ ROWNAMES = [
 ]
 CH_SCALE = 0.62
 PITCH = 1113 / 6
-SKINS = ['minatokimono']  # スキン（フォルダ名＝絵の名前の頭）
+SKINS = ['minatokimono', 'chloegoth']  # スキン（フォルダ名＝絵の名前の頭）
 for ch in ['minato', 'chloe', 'rin', 'serena'] + SKINS:
     a = load(f'{ch}/pixel_sheet.png')
     mask = (np.minimum(a[..., 0], a[..., 2]) - a[..., 1]) < 90
