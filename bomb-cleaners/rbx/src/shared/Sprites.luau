@@ -36,6 +36,7 @@ M.IMG = {
 	["floor6"] = "rbxassetid://122691494808542",
 	["floor7"] = "rbxassetid://108974015768807",
 	["home_bg"] = "rbxassetid://136323567447025",
+	["load_raid"] = "rbxassetid://106575252242297",
 	["load_start"] = "rbxassetid://137269926253150",
 	["load_story"] = "rbxassetid://120039947632092",
 	["load_vs"] = "rbxassetid://131406168871190",
