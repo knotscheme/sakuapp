@@ -2,6 +2,10 @@
 変わっていない音（sha が同じ）はアップロードしない。番号は assets/audio/ids.json。
 使い方: python3 -I tools/rbx_audio.py   （bomb-cleaners フォルダで）
 """
+# Roblox の素材（クリエイターストアの公開音声）を使う音。自分で上げた音より優先
+ROBLOX_AUDIO = {
+    'sfx_down': 79348298352567,  # Roblox 公式「Official OOF Sound Effect」（やられた時）
+}
 import hashlib, json, os, sys, time, uuid, urllib.request, urllib.error
 
 USER_ID = '11694137373'
@@ -64,8 +68,10 @@ def main():
                 print('retry', ex, flush=True)
                 time.sleep(5)
     L = ['-- 自動生成（tools/rbx_audio.py）。手で直さない', 'return {']
-    for fn, e in sorted(IDS.items()):
-        L.append(f'\t["{fn[:-4]}"] = "rbxassetid://{e["id"]}",')
+    names = {fn[:-4]: e['id'] for fn, e in IDS.items()}
+    names.update(ROBLOX_AUDIO)
+    for nm, aid in sorted(names.items()):
+        L.append(f'\t["{nm}"] = "rbxassetid://{aid}",')
     L += ['}', '']
     open('rbx/src/shared/Sounds.luau', 'w').write('\n'.join(L))
     print('Sounds.luau', len(IDS))

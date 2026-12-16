@@ -5,7 +5,7 @@ return {
 	["bgm_story"] = "rbxassetid://115231325138426",
 	["sfx_boom"] = "rbxassetid://90279123502873",
 	["sfx_coin"] = "rbxassetid://85529969645628",
-	["sfx_down"] = "rbxassetid://111112335644156",
+	["sfx_down"] = "rbxassetid://79348298352567",
 	["sfx_full"] = "rbxassetid://107164169876102",
 	["sfx_go"] = "rbxassetid://72395188064652",
 	["sfx_hit"] = "rbxassetid://129287146955245",
