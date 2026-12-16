@@ -2202,31 +2202,78 @@ do
 
 	-- 協力レイドのページ
 	local pRaid = page("raid")
-	local raidTitle = utext(pRaid, UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, 4), 20, YEL)
-	raidTitle.Text = "協力レイド　最大3人でボスをたおしてコインをかせごう（足りない分は CPU が味方）"
-	raidTitle.TextScaled = true
-	local raidBack = homeBtnMake(pRaid, "もどる", UDim2.fromOffset(90, 34), UDim2.new(0, 12, 0, 40))
+	-- 見出し（リボン）と、ひとことの説明
+	local raidRib = uimg("resRibbon", pRaid, UDim2.fromOffset(300, 72), UDim2.new(0.5, 0, 0, -22), Vector2.new(0.5, 0))
+	raidRib.ScaleType = Enum.ScaleType.Stretch
+	local raidTitle = utext(raidRib, UDim2.new(0.66, 0, 0, 26), UDim2.new(0.5, 0, 0, 24), 18, NAVY, Vector2.new(0.5, 0.5))
+	raidTitle.TextStrokeTransparency = 1
+	raidTitle.Text = "協力レイド"
+	local raidSub = utext(pRaid, UDim2.fromOffset(600, 20), UDim2.new(0.5, 0, 0, 46), 14, CREAM, Vector2.new(0.5, 0))
+	raidSub.Text = "最大3人でボスをたおしてコインをかせごう（足りない分は CPU が味方）"
+	local raidBack = homeBtnMake(pRaid, "もどる", UDim2.fromOffset(90, 34), UDim2.new(0, 12, 0, 2))
 	raidBack.Activated:Connect(function()
 		showTab("home")
 	end)
-	type RCard = { b: ImageButton, bl: TextLabel, sub: TextLabel, r: any }
+	type RCard = { b: ImageButton, bl: TextLabel, sub: TextLabel, r: any, shade: Frame, lock: ImageLabel, foe: ImageLabel }
 	local rCards: { RCard } = {}
 	local queued: string? = nil
 	local openOf: { [string]: boolean } = {}
+	-- ボスのカード（ストーリーのカードと同じ枠）を横にならべる。多いときは横にスクロール
+	local rList = Instance.new("ScrollingFrame")
+	rList.BackgroundTransparency = 1
+	rList.BorderSizePixel = 0
+	rList.AnchorPoint = Vector2.new(0.5, 0)
+	rList.Position = UDim2.new(0.5, 0, 0, 70)
+	rList.Size = UDim2.fromOffset(860, 238)
+	rList.CanvasSize = UDim2.new()
+	rList.AutomaticCanvasSize = Enum.AutomaticSize.X
+	rList.ScrollingDirection = Enum.ScrollingDirection.X
+	rList.ScrollBarThickness = 6
+	rList.ScrollBarImageColor3 = YEL
+	rList.Parent = pRaid
+	local rll = Instance.new("UIListLayout")
+	rll.FillDirection = Enum.FillDirection.Horizontal
+	rll.Padding = UDim.new(0, 12)
+	rll.SortOrder = Enum.SortOrder.LayoutOrder
+	rll.Parent = rList
 	for i, r in Config.Coop.Raids do
-		local col, rw = (i - 1) % 4, (i - 1) // 4
-		local f = card(pRaid, UDim2.fromOffset(190, 150), UDim2.new(0.5, -392 + col * 198 + (if rw == 1 then 99 else 0), 0, 40 + rw * 158))
-		uimg("por_" .. r.boss .. "_normal", f, UDim2.fromOffset(64, 64), UDim2.fromOffset(8, 8))
+		local f = Instance.new("Frame")
+		f.BackgroundTransparency = 1
+		f.Size = UDim2.fromOffset(150, 226)
+		f.LayoutOrder = i
+		f.Parent = rList
+		local win = Instance.new("Frame")
+		win.BackgroundColor3 = Color3.fromRGB(20, 18, 40)
+		win.ClipsDescendants = true
+		win.Position = UDim2.fromScale(0.1, 0.07)
+		win.Size = UDim2.fromScale(0.8, 0.44)
+		win.Parent = f
+		local bgI = Instance.new("ImageLabel")
+		bgI.BackgroundTransparency = 1
+		bgI.ScaleType = Enum.ScaleType.Crop
+		bgI.Image = IMG["bg_ch" .. r.ch .. "_night"] or ""
+		bgI.Size = UDim2.fromScale(1, 1)
+		bgI.Parent = win
+		local foe = uimg("por_" .. r.boss .. "_normal", win, UDim2.fromScale(0.95, 1.0), UDim2.fromScale(0.5, 1.03), Vector2.new(0.5, 1))
+		local shade = Instance.new("Frame")
+		shade.BackgroundColor3 = Color3.new(0, 0, 0)
+		shade.BackgroundTransparency = 0.45
+		shade.Size = UDim2.fromScale(1, 1)
+		shade.Parent = win
+		local frame = uimg("stCardBoss", f, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0))
+		frame.ScaleType = Enum.ScaleType.Stretch
+		local lock = uimg("stLock", f, UDim2.fromOffset(42, 56), UDim2.fromScale(0.5, 0.29), Vector2.new(0.5, 0.5))
+		-- 帯：第何章
+		local chL = utext(f, UDim2.new(1, -30, 0, 22), UDim2.new(0.5, 0, 0.565, 0), 17, Color3.new(1, 1, 1), Vector2.new(0.5, 0.5))
+		chL.Text = "第" .. r.ch .. "章"
+		-- 下のパネル：ボスの名前・報酬・説明・ボタン
 		local en = Config.Enemies[r.boss]
-		local nm = utext(f, UDim2.new(1, -80, 0, 22), UDim2.fromOffset(76, 12), 15)
-		nm.TextXAlignment = Enum.TextXAlignment.Left
-		nm.TextScaled = true
-		nm.Text = "第" .. r.ch .. "章　" .. (if en then en.name else "")
-		local rwd = utext(f, UDim2.new(1, -80, 0, 18), UDim2.fromOffset(76, 40), 14, YEL)
-		rwd.TextXAlignment = Enum.TextXAlignment.Left
+		local nm = utext(f, UDim2.new(1, -28, 0, 16), UDim2.new(0.5, 0, 0, 142), 13, CREAM, Vector2.new(0.5, 0))
+		nm.Text = if en then en.name else ""
+		local rwd = utext(f, UDim2.new(1, -28, 0, 15), UDim2.new(0.5, 0, 0, 158), 13, YEL, Vector2.new(0.5, 0))
 		rwd.Text = r.coins .. " コイン"
-		local sub = utext(f, UDim2.new(1, -12, 0, 18), UDim2.fromOffset(6, 76), 13)
-		local b, bl = homeBtnMake(f, "", UDim2.fromOffset(140, 34), UDim2.new(0.5, 0, 1, -8), Vector2.new(0.5, 1))
+		local sub = utext(f, UDim2.new(1, -28, 0, 13), UDim2.new(0.5, 0, 0, 173), 10, Color3.fromRGB(200, 204, 240), Vector2.new(0.5, 0))
+		local b, bl = homeBtnMake(f, "", UDim2.fromOffset(112, 26), UDim2.new(0.5, 0, 0, 188), Vector2.new(0.5, 0))
 		local rid = r.id
 		b.Activated:Connect(function()
 			if queued == rid then
@@ -2240,9 +2287,9 @@ do
 			ev:FireServer({ t = "coopQ", r = rid })
 			onCoopQ({ r = rid, n = 1, sec = Config.Coop.QUEUE_WAIT })
 		end)
-		table.insert(rCards, { b = b, bl = bl, sub = sub, r = r })
+		table.insert(rCards, { b = b, bl = bl, sub = sub, r = r, shade = shade, lock = lock, foe = foe })
 	end
-	local qBar = card(pRaid, UDim2.fromOffset(520, 46), UDim2.new(0.5, 0, 0, 40 + 2 * 158))
+	local qBar = card(pRaid, UDim2.fromOffset(520, 46), UDim2.new(0.5, 0, 0, 314))
 	qBar.AnchorPoint = Vector2.new(0.5, 0)
 	qBar.Visible = false
 	local qTxt = utext(qBar, UDim2.new(1, -150, 1, 0), UDim2.fromOffset(14, 0), 17)
@@ -2270,6 +2317,9 @@ do
 		for _, rc in rCards do
 			local open = raidOpenC(rc.r)
 			openOf[rc.r.id] = open
+			rc.shade.Visible = not open
+			rc.lock.Visible = not open
+			rc.foe.ImageColor3 = if open then Color3.new(1, 1, 1) else Color3.fromRGB(40, 40, 60)
 			if queued == rc.r.id then
 				btnState(rc.b, rc.bl, "募集をやめる", true, true)
 				rc.sub.Text = "仲間を募集中…"
@@ -2277,7 +2327,7 @@ do
 				btnState(rc.b, rc.bl, if queued then "こちらに変える" else "参加する", true)
 				rc.sub.Text = "撃破ごとに +" .. Config.Coop.KO_COINS .. " コイン"
 			else
-				btnState(rc.b, rc.bl, "まだ参加できない", false)
+				btnState(rc.b, rc.bl, "ロック", false)
 				rc.sub.Text = if rc.r.need then "ストーリー " .. rc.r.need .. " クリアで解放" else "読み込み中…"
 			end
 		end
