@@ -224,6 +224,38 @@ rc = load('ui/ready_check.png')
 cut(rc, (172, 123, 631, 580), 0.2, 'tmOk')
 cut(rc, (777, 123, 1236, 580), 0.2, 'tmNo')
 
+# ---- キャラ専用奥義のエフェクト（横1列に4つ。すき間で分ける）
+def split_row(path):
+    k = key(load(path))
+    col = (k[..., 3] > 8).any(axis=0)
+    parts, x = [], 0
+    W_ = len(col)
+    while x < W_:
+        if col[x]:
+            x0 = x
+            gap = 0
+            while x < W_ and gap < 40:
+                gap = 0 if col[x] else gap + 1
+                x += 1
+            parts.append((x0, x - gap))
+        else:
+            x += 1
+    out = []
+    for x0, x1 in parts:
+        sub = k[:, x0:x1]
+        tx0, ty0, tx1, ty1 = tight(sub)
+        out.append(Image.fromarray(sub[ty0:ty1, tx0:tx1], 'RGBA'))
+    return out
+for ch, names in [('minato', ['oMiStar', 'oMiTrail', 'oMiBoom', 'oMiSpark']),
+                  ('chloe', ['oChBeam', 'oChEnd', 'oChCross', 'oChCircle']),
+                  ('rin', ['oRiBomb1', 'oRiBomb2', 'oRiBoom', 'oRiMark']),
+                  ('serena', ['oSeCircle', 'oSePillar', 'oSeBox', 'oSeSpark'])]:
+    ims = split_row(f'battle/ougi_{ch}.png')
+    assert len(ims) == 4, (ch, len(ims))
+    for nm, im in zip(names, ims):
+        sc = 0.8 if nm == 'oSeCircle' else 0.6
+        add(nm, im.resize((max(1, round(im.width * sc)), max(1, round(im.height * sc))), Image.LANCZOS), 0.5, 1.0 if nm in ('oRiBomb1', 'oRiBomb2', 'oSeBox') else 0.5)
+
 # ---- 詰める（高い順に棚に並べる）
 def group_of(name):
     if name.startswith('por_'):

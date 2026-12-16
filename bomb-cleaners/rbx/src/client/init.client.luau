@@ -247,7 +247,7 @@ end
 ------------------------------------------------------------------------
 local grid: { { number } } = {}
 local cellSpr: { [number]: Spr } = {}
-local bombs: { [number]: { spr: Spr, t0: number, t1: number } } = {}
+local bombs: { [number]: { spr: Spr, glow: Spr, t0: number, t1: number } } = {}
 local passOK: { [number]: boolean } = {}
 
 local BOX_W = T * 1.0
@@ -538,15 +538,20 @@ do
 		local b = bombs[k]
 		if b then
 			sprKill(b.spr)
+			sprKill(b.glow)
 			bombs[k] = nil
 		end
 	end
 	addBomb = function(x: number, y: number, fuse: number)
 		local k = Grid.key(x, y)
 		killBomb(k)
+		-- 足元の光（見やすくするため。爆発が近いと赤く速く点滅）
+		local gl = newSpr("oSePillar", kForWidth("oSePillar", T * 1.25), { flat = true })
+		gl.img.ImageColor3 = Color3.fromRGB(255, 200, 90)
+		sprAt(gl, x, y)
 		local o = newSpr("bomb1", BOMB_K, { fz = T * 0.25 })
 		sprAt(o, x, y)
-		bombs[k] = { spr = o, t0 = os.clock(), t1 = os.clock() + fuse }
+		bombs[k] = { spr = o, glow = gl, t0 = os.clock(), t1 = os.clock() + fuse }
 		if Grid.overlaps(mine.x, mine.y, x, y) then
 			passOK[k] = true
 		end
@@ -671,6 +676,9 @@ do
 	topBar.Position = UDim2.new(0.5, 0, 0, 6)
 	topBar.Size = UDim2.fromOffset(600, 74)
 	topBar.Parent = gui
+	local topScale = Instance.new("UIScale")
+	topScale.Scale = 0.8 -- 盤面を大きく見せるため、上の顔の列は少し小さく
+	topScale.Parent = topBar
 
 	timerImg = uimg("timer", topBar, UDim2.fromOffset(140, 76), UDim2.new(0.5, 0, 0, 0), Vector2.new(0.5, 0))
 	timerTxt = utext(timerImg, UDim2.fromScale(0.8, 0.45), UDim2.fromScale(0.5, 0.66), 24, NAVY, Vector2.new(0.5, 0.5))
@@ -860,7 +868,7 @@ do
 		local hint = utext(gui, UDim2.fromOffset(420, 20), UDim2.new(0.5, 0, 1, -8), 14, CREAM, Vector2.new(0.5, 1))
 		hint.Font = Enum.Font.GothamBold
 		hint.TextStrokeTransparency = 0.4
-		hint.Text = "移動：WASD / 矢印　　爆弾：Space　　" .. Config.Special.NAME .. "：E"
+		hint.Text = "移動：WASD / 矢印　　爆弾：Space　　" .. "奥義：E"
 	end
 
 	-- 画面の大きさに合わせて HUD を縮める
@@ -1006,11 +1014,11 @@ local function placeCamera()
 	local aspect = math.max(vp.X, 1) / math.max(vp.Y, 1)
 	local pitch = math.rad(Config.Camera.PITCH)
 	local Wd = (B.W + 2) * T * Config.Camera.MARGIN
-	local Dd = (B.H + 2) * T * Config.Camera.MARGIN
+	local Dd = (B.H + 1) * T * Config.Camera.MARGIN -- 外壁は上下半分ずつ見切れてよい
 	local half = math.tan(math.rad(Config.Camera.FOV) / 2)
 	local useH = 1 - Config.Camera.HUD_TOP
 	-- 縦：奥行きの見かけの高さ＋いちばん奥の壁の絵の高さ / 横：盤面の幅
-	local needV = (Dd * math.sin(pitch) + T * 0.6) / 2 / (half * useH)
+	local needV = (Dd * math.sin(pitch) + T * 0.35) / 2 / (half * useH)
 	local needH = Wd / 2 / (half * aspect)
 	local dist = math.max(needV, needH)
 	local center = wpos((B.W + 1) / 2, (B.H + 1) / 2, 0)
@@ -1243,7 +1251,7 @@ do
 		coinPlate.Position = UDim2.fromOffset(10 / us, (h + 6 - gy) / us + 54)
 		-- 上の顔の列：ロブロックスのボタンにかかるなら右へずらす
 		local center = gui.AbsolutePosition.X + gui.AbsoluteSize.X / 2
-		local half = topBar.Size.X.Offset / 2 * us
+		local half = topBar.Size.X.Offset / 2 * us * 0.8
 		local over = (left + 8) - (center - half)
 		local room = (gui.AbsolutePosition.X + gui.AbsoluteSize.X) - (center + half) - 4
 		local shift = math.clamp(over, 0, math.max(0, room))
@@ -1546,9 +1554,9 @@ do
 	hireTitle.Text = "仲間を雇う"
 	type HRow = { f: Frame, l: TextLabel, b: ImageButton, bl: TextLabel }
 	local hireRows: { [number]: HRow } = {}
-	local spBox = card(pHide, UDim2.fromOffset(400, 290), UDim2.new(0.5, 0, 0, 10))
+	local spBox = card(pHide, UDim2.fromOffset(420, 310), UDim2.new(0.5, 0, 0, 10))
 	local spTitle = utext(spBox, UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, 6), 20, YEL)
-	spTitle.Text = "必殺技"
+	spTitle.Text = "奥義（キャラ専用）"
 	local spRows: { HRow } = {}
 	row = function(parent: Frame, y: number, w: number): HRow
 		local f = Instance.new("Frame")
@@ -1574,15 +1582,14 @@ do
 		end)
 		hireRows[i] = r
 	end
-	for i, sp in Config.Specials do
-		local r = row(spBox, 40 + (i - 1) * 80, 120)
-		r.b.Activated:Connect(function()
-			if prof and prof.spu[sp.id] then
-				ev:FireServer({ t = "sp", c = sp.id })
-			else
-				ev:FireServer({ t = "unlock", c = sp.id })
-			end
-		end)
+	for i, c in Config.Characters do
+		local r = row(spBox, 38 + (i - 1) * 66, 0)
+		r.b.Visible = false
+		uimg("face_" .. c.id, r.f, UDim2.fromOffset(48, 48), UDim2.new(0, 0, 0.5, 0), Vector2.new(0, 0.5))
+		r.l.Position = UDim2.fromOffset(56, 0)
+		r.l.Size = UDim2.new(1, -56, 1, 0)
+		local O = Config.Ougi[c.id]
+		r.l.Text = "<b>" .. c.name .. "　" .. (if O then O.name else "") .. "</b>\n" .. (if O then O.desc else "")
 		spRows[i] = r
 	end
 
@@ -1607,12 +1614,7 @@ do
 		actImg.Image = IMG["act_" .. sc.id] or ""
 		actImg.Position = UDim2.fromScale(if sc.id == "serena" then 0.61 else 0.64, 1.04) -- セレナは右のボタンとかぶらないよう左へ
 		hName.Text = sc.name
-		local spName = ""
-		for _, sp in Config.Specials do
-			if sp.id == prof.sp then
-				spName = sp.name
-			end
-		end
+		local spName = if Config.Ougi[sc.id] then Config.Ougi[sc.id].name else ""
 		hLv.Text = string.format("Lv%d　Tier%d　HP%d　%s", slv, Stats.tier(slv), Stats.maxHp(slv), spName)
 		-- つづきから
 		contStage = nil
@@ -1683,16 +1685,11 @@ do
 			sc2.l.Text = txt
 			btnState(sc2.b, sc2.bl, if open then "出撃" else "ロック", open)
 		end
-		for i, sp in Config.Specials do
+		for i, c in Config.Characters do
 			local r = spRows[i]
-			r.l.Text = "<b>" .. sp.name .. "</b>\n" .. sp.desc
-			if prof.spu[sp.id] then
-				btnState(r.b, r.bl, if prof.sp == sp.id then "使用中" else "使う", prof.sp ~= sp.id)
-			elseif best < sp.tier then
-				r.l.Text ..= "\n<font color=\"#FFD21E\">Tier" .. sp.tier .. " のキャラが必要</font>"
-				btnState(r.b, r.bl, "解放 " .. sp.cost, false)
-			else
-				btnState(r.b, r.bl, "解放 " .. sp.cost, prof.coins >= sp.cost)
+			if r then
+				r.f.BackgroundTransparency = 1
+				r.l.TextTransparency = if prof.own[c.id] or i == 1 then 0 else 0.45
 			end
 		end
 	end
@@ -2591,6 +2588,383 @@ do
 	end)
 
 end
+------------------------------------------------------------------------
+-- 奥義：カットイン（キャラのアクション絵）と、キャラごとの盤面演出
+------------------------------------------------------------------------
+local ougiStart: (any) -> ()
+local ougiFx: (any) -> ()
+do
+	-- 画面のゆれ
+	local shakeEnd, shakeAmp = 0, 0
+	local shakeConn: RBXScriptConnection? = nil
+	local shakeBase: CFrame = cam.CFrame
+	local function shakeCam(amp: number, dur: number)
+		local t = os.clock()
+		if not shakeConn then
+			shakeBase = cam.CFrame
+			shakeConn = RunService.RenderStepped:Connect(function()
+				local now = os.clock()
+				if now >= shakeEnd then
+					cam.CFrame = shakeBase
+					if shakeConn then
+						shakeConn:Disconnect()
+						shakeConn = nil
+					end
+					shakeAmp = 0
+					return
+				end
+				local k = shakeAmp * (shakeEnd - now) / math.max(dur, 0.01)
+				cam.CFrame = shakeBase * CFrame.new((math.random() - 0.5) * k, (math.random() - 0.5) * k, 0)
+			end)
+		end
+		shakeEnd = math.max(shakeEnd, t + dur)
+		shakeAmp = math.max(shakeAmp, amp)
+	end
+
+	local function tw(o: Instance, sec: number, props: { [string]: any }, style: Enum.EasingStyle?, dir: Enum.EasingDirection?)
+		local t = TS:Create(o, TweenInfo.new(sec, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out), props)
+		t:Play()
+		return t
+	end
+
+	-- カットイン（約0.8秒）
+	local function cutIn(k: string, mineSide: boolean)
+		local O = Config.Ougi[k]
+		if not O then
+			return
+		end
+		local col: Color3 = O.color
+		local g = Instance.new("ScreenGui")
+		g.Name = "BC_Ougi"
+		g.IgnoreGuiInset = true
+		g.ScreenInsets = Enum.ScreenInsets.None
+		g.DisplayOrder = 40
+		g.ResetOnSpawn = false
+		g.Parent = pgui
+		-- 白いフラッシュ → 暗転
+		local fl = Instance.new("Frame")
+		fl.BorderSizePixel = 0
+		fl.BackgroundColor3 = Color3.new(1, 1, 1)
+		fl.Size = UDim2.fromScale(1, 1)
+		fl.ZIndex = 1
+		fl.Parent = g
+		tw(fl, 0.18, { BackgroundTransparency = 1 })
+		local dim = Instance.new("Frame")
+		dim.BorderSizePixel = 0
+		dim.BackgroundColor3 = Color3.fromRGB(10, 10, 30)
+		dim.BackgroundTransparency = 1
+		dim.Size = UDim2.fromScale(1, 1)
+		dim.ZIndex = 0
+		dim.Parent = g
+		tw(dim, 0.12, { BackgroundTransparency = 0.45 })
+		-- 斜めの帯（キャラの色＋黄色の背景グラフィック）
+		local band = Instance.new("Frame")
+		band.BorderSizePixel = 0
+		band.AnchorPoint = Vector2.new(0.5, 0.5)
+		band.Position = UDim2.fromScale(0.5, 0.52)
+		band.Size = UDim2.fromScale(1.6, 0)
+		band.Rotation = if mineSide then -7 else 7
+		band.BackgroundColor3 = col
+		band.ZIndex = 2
+		band.Parent = g
+		local bg = Instance.new("ImageLabel")
+		bg.BackgroundTransparency = 1
+		bg.Image = IMG.home_bg or ""
+		bg.ScaleType = Enum.ScaleType.Crop
+		bg.ImageTransparency = 0.25
+		bg.Size = UDim2.fromScale(1, 1)
+		bg.ZIndex = 2
+		bg.Parent = band
+		for _, yy in { 0, 1 } do
+			local edge = Instance.new("Frame")
+			edge.BorderSizePixel = 0
+			edge.BackgroundColor3 = Color3.new(1, 1, 1)
+			edge.AnchorPoint = Vector2.new(0, 0.5)
+			edge.Position = UDim2.fromScale(0, yy)
+			edge.Size = UDim2.new(1, 0, 0, 6)
+			edge.ZIndex = 3
+			edge.Parent = band
+		end
+		tw(band, 0.16, { Size = UDim2.fromScale(1.6, 0.5) }, Enum.EasingStyle.Back)
+		-- 集中線（帯の中を走る白い線）
+		local lines = Instance.new("Frame")
+		lines.BackgroundTransparency = 1
+		lines.Size = UDim2.fromScale(1, 1)
+		lines.ClipsDescendants = true
+		lines.ZIndex = 3
+		lines.Parent = band
+		local alive = true
+		task.spawn(function()
+			while alive do
+				for _ = 1, 3 do
+					local ln = Instance.new("Frame")
+					ln.BorderSizePixel = 0
+					ln.BackgroundColor3 = Color3.new(1, 1, 1)
+					ln.BackgroundTransparency = 0.15
+					ln.AnchorPoint = Vector2.new(0, 0.5)
+					ln.Size = UDim2.new(0.12 + math.random() * 0.25, 0, 0, math.random(3, 9))
+					ln.Position = UDim2.fromScale(if mineSide then 1.05 else -0.4, math.random())
+					ln.ZIndex = 3
+					ln.Parent = lines
+					local t = tw(ln, 0.22, { Position = UDim2.fromScale(if mineSide then -0.4 else 1.05, ln.Position.Y.Scale) }, Enum.EasingStyle.Linear)
+					t.Completed:Once(function()
+						ln:Destroy()
+					end)
+				end
+				task.wait(0.03)
+			end
+		end)
+		-- アクション絵（色の残像つき）
+		local function art(z: number): ImageLabel
+			local a = Instance.new("ImageLabel")
+			a.BackgroundTransparency = 1
+			a.Image = IMG["act_" .. k] or ""
+			a.ScaleType = Enum.ScaleType.Fit
+			a.AnchorPoint = Vector2.new(0.5, 0.5)
+			a.Size = UDim2.fromScale(0.62, 1.05)
+			a.Position = UDim2.fromScale(if mineSide then 1.4 else -0.4, 0.5)
+			a.ZIndex = z
+			a.Parent = g
+			return a
+		end
+		local ghost = art(4)
+		ghost.ImageColor3 = col
+		ghost.ImageTransparency = 0.35
+		local hero = art(5)
+		local x1 = if mineSide then 0.64 else 0.36
+		local x2 = if mineSide then 0.6 else 0.4
+		tw(hero, 0.16, { Position = UDim2.fromScale(x1, 0.5) })
+		tw(ghost, 0.22, { Position = UDim2.fromScale(x1 + (if mineSide then 0.03 else -0.03), 0.5) })
+		task.delay(0.16, function()
+			tw(hero, 0.5, { Position = UDim2.fromScale(x2, 0.5), Size = UDim2.fromScale(0.66, 1.12) }, Enum.EasingStyle.Linear)
+			tw(ghost, 0.5, { Position = UDim2.fromScale(x2 + (if mineSide then 0.05 else -0.05), 0.5), Size = UDim2.fromScale(0.72, 1.2), ImageTransparency = 0.7 }, Enum.EasingStyle.Linear)
+		end)
+		-- 奥義名
+		local nm = Instance.new("TextLabel")
+		nm.BackgroundTransparency = 1
+		nm.Font = Enum.Font.GothamBlack
+		nm.Text = O.name
+		nm.TextScaled = true
+		nm.TextColor3 = Color3.new(1, 1, 1)
+		nm.TextXAlignment = if mineSide then Enum.TextXAlignment.Left else Enum.TextXAlignment.Right
+		nm.AnchorPoint = Vector2.new(if mineSide then 0 else 1, 0.5)
+		nm.Size = UDim2.fromScale(0.5, 0.13)
+		nm.Position = UDim2.fromScale(if mineSide then -0.6 else 1.6, 0.56)
+		nm.ZIndex = 6
+		nm.Parent = g
+		local st = Instance.new("UIStroke")
+		st.Color = Color3.fromRGB(20, 20, 50)
+		st.Thickness = 5
+		st.Parent = nm
+		local gr = Instance.new("UIGradient")
+		gr.Color = ColorSequence.new(Color3.new(1, 1, 1), col:Lerp(Color3.new(1, 1, 1), 0.35))
+		gr.Rotation = 90
+		gr.Parent = nm
+		local sub = Instance.new("TextLabel")
+		sub.BackgroundTransparency = 1
+		sub.Font = Enum.Font.GothamBlack
+		sub.Text = "奥義"
+		sub.TextScaled = true
+		sub.TextColor3 = Color3.fromRGB(255, 210, 30)
+		sub.TextXAlignment = nm.TextXAlignment
+		sub.AnchorPoint = nm.AnchorPoint
+		sub.Size = UDim2.fromScale(0.2, 0.07)
+		sub.Position = UDim2.fromScale(if mineSide then -0.6 else 1.6, 0.44)
+		sub.ZIndex = 6
+		sub.Parent = g
+		local st2 = Instance.new("UIStroke")
+		st2.Color = Color3.fromRGB(20, 20, 50)
+		st2.Thickness = 3
+		st2.Parent = sub
+		local nx = if mineSide then 0.05 else 0.95
+		task.delay(0.08, function()
+			tw(sub, 0.14, { Position = UDim2.fromScale(nx, 0.44) }, Enum.EasingStyle.Back)
+			tw(nm, 0.16, { Position = UDim2.fromScale(nx, 0.56) }, Enum.EasingStyle.Back)
+		end)
+		-- 終わり：全部まとめて抜けていく
+		task.delay(0.62, function()
+			tw(hero, 0.16, { Position = UDim2.fromScale(x2 + (if mineSide then -1 else 1), 0.5) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+			tw(ghost, 0.16, { ImageTransparency = 1 })
+			tw(nm, 0.14, { TextTransparency = 1 })
+			tw(st, 0.14, { Transparency = 1 })
+			tw(sub, 0.14, { TextTransparency = 1 })
+			tw(st2, 0.14, { Transparency = 1 })
+			tw(band, 0.16, { Size = UDim2.fromScale(1.6, 0) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+			tw(dim, 0.2, { BackgroundTransparency = 1 })
+			task.delay(0.22, function()
+				alive = false
+				g:Destroy()
+			end)
+		end)
+	end
+
+	local function avPos(uid: number): (number?, number?)
+		local a = avs[uid]
+		if a then
+			return a.x, a.y
+		end
+		return nil, nil
+	end
+
+	-- ためのオーラ（発動まで足元が光る）
+	local AURA = { minato = "oMiSpark", chloe = "oChCircle", rin = "oRiMark", serena = "oSeCircle" }
+	ougiStart = function(m: any)
+		sfx("sfx_full", 0.8)
+		sfx("sfx_special", 0.6)
+		local x, y = avPos(m.uid)
+		if x and y then
+			local nm = AURA[m.k] or "starburst"
+			flash(nm, x, y, kForWidth(nm, T * 1.6), Config.OUGI_WAIT, { flat = true }, 1.6)
+		end
+		if Config.Ougi[m.k] then
+			cutIn(m.k, m.team == mine.team)
+		end
+	end
+
+	local function rotOf(dx: number, dy: number): number
+		if dx < 0 then
+			return 180
+		elseif dy > 0 then
+			return 90
+		elseif dy < 0 then
+			return -90
+		end
+		return 0
+	end
+
+	ougiFx = function(m: any)
+		local k = m.k
+		sfx("sfx_special", 0.9)
+		if k == "minato" then
+			-- 星の軌跡と、通り道の連続爆発
+			local c = m.cells
+			local dx, dy = 0, 0
+			if #c >= 2 then
+				dx, dy = c[2][1] - c[1][1], c[2][2] - c[1][2]
+			end
+			local trail = newSpr("oMiTrail", 1, { flat = true, top = true, sq = T * 1.6 })
+			trail.img.Rotation = rotOf(dx, dy)
+			sprAt(trail, c[1][1], c[1][2])
+			local last = c[#c]
+			TS:Create(trail.att, TweenInfo.new(0.15), { WorldPosition = Vector3.new(last[1] * T, 0.05, last[2] * T + trail.h / 2 / SIN) }):Play()
+			TS:Create(trail.img, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { ImageTransparency = 1 }):Play()
+			task.delay(0.4, function()
+				sprKill(trail)
+			end)
+			for i, cc in c do
+				task.delay(0.04 * i, function()
+					flash("oMiBoom", cc[1], cc[2], kForWidth("oMiBoom", T * 1.3), 0.45, { flat = true, top = true }, 1.4)
+					flash("oMiSpark", cc[1], cc[2], kForWidth("oMiSpark", T * 0.9), 0.6, { top = true }, 1.3)
+					if i % 2 == 0 then
+						sfx("sfx_boom", 0.5)
+					end
+				end)
+			end
+			task.delay(0.04 * #c + 0.05, function()
+				flash("oMiStar", last[1], last[2], kForWidth("oMiStar", T * 1.2), 0.6, { flat = true, top = true }, 2.2)
+				shakeCam(0.9, 0.35)
+			end)
+		elseif k == "chloe" then
+			-- 十字の光線（中心から外へのびる）
+			local cx, cy = m.x, m.y
+			flash("oChCircle", cx, cy, kForWidth("oChCircle", T * 1.5), 0.9, { flat = true }, 2.5)
+			flash("oChCross", cx, cy, kForWidth("oChCross", T * 1.6), 0.7, { flat = true, top = true }, 1.6)
+			local far: { [string]: number } = {}
+			for _, cc in m.cells do
+				local ddx, ddy = cc[1] - cx, cc[2] - cy
+				local dk = (if ddx > 0 then "r" elseif ddx < 0 then "l" elseif ddy > 0 then "d" elseif ddy < 0 then "u" else "")
+				local dist = math.abs(ddx) + math.abs(ddy)
+				if dk ~= "" and dist > (far[dk] or 0) then
+					far[dk] = dist
+				end
+			end
+			for _, cc in m.cells do
+				local ddx, ddy = cc[1] - cx, cc[2] - cy
+				local dist = math.abs(ddx) + math.abs(ddy)
+				if dist > 0 then
+					local dk = (if ddx > 0 then "r" elseif ddx < 0 then "l" elseif ddy > 0 then "d" else "u")
+					local isEnd = dist == far[dk]
+					task.delay(0.018 * dist, function()
+						local nm = if isEnd then "oChEnd" else "oChBeam"
+						local o = newSpr(nm, 1, { flat = true, top = true, sq = T * 1.04 })
+						o.img.Rotation = rotOf(math.sign(ddx), math.sign(ddy))
+						sprAt(o, cc[1], cc[2])
+						TS:Create(o.img, TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { ImageTransparency = 1 }):Play()
+						task.delay(0.6, function()
+							sprKill(o)
+						end)
+					end)
+				end
+			end
+			sfx("sfx_boom", 0.8)
+			shakeCam(1.2, 0.45)
+		elseif k == "rin" then
+			-- メカボムがふってきて、少しあとに爆発
+			local d = m.delay or 1
+			for i, cc in m.cells do
+				task.delay(0.05 * i, function()
+					local mk = newSpr("oRiMark", kForWidth("oRiMark", T * 1.0), { flat = true })
+					sprAt(mk, cc[1], cc[2])
+					local b = newSpr("oRiBomb1", kForWidth("oRiBomb1", T * 0.95), { fz = T * 0.25 })
+					sprAt(b, cc[1], cc[2], T * 4)
+					local off = b.bb.StudsOffset
+					TS:Create(b.bb, TweenInfo.new(0.25, Enum.EasingStyle.Bounce), { StudsOffset = off - Vector3.new(0, T * 4, 0) }):Play()
+					task.delay(math.max(0.1, d - 0.05 * i - 0.35), function()
+						sprSet(b, "oRiBomb2")
+					end)
+					task.delay(math.max(0.15, d - 0.05 * i), function()
+						sprKill(b)
+						sprKill(mk)
+						flash("oRiBoom", cc[1], cc[2], kForWidth("oRiBoom", T * 1.5), 0.5, { flat = true, top = true }, 1.5)
+					end)
+				end)
+			end
+			task.delay(d, function()
+				shakeCam(1.0, 0.4)
+			end)
+		elseif k == "serena" then
+			-- 金の魔法陣 → 光の柱、箱は金に変わってこわれる
+			local cx, cy, r = m.x, m.y, m.r or 2
+			local size = T * (r * 2 + 1)
+			local circ = newSpr("oSeCircle", kForWidth("oSeCircle", size), { flat = true })
+			sprAt(circ, cx, cy)
+			circ.img.ImageTransparency = 1
+			TS:Create(circ.img, TweenInfo.new(0.2), { ImageTransparency = 0 }):Play()
+			TS:Create(circ.img, TweenInfo.new(1.4, Enum.EasingStyle.Linear), { Rotation = 120 }):Play()
+			task.delay(0.9, function()
+				TS:Create(circ.img, TweenInfo.new(0.5), { ImageTransparency = 1 }):Play()
+			end)
+			task.delay(1.45, function()
+				sprKill(circ)
+			end)
+			task.delay(0.2, function()
+				flash("oSePillar", cx, cy, kForWidth("oSePillar", size * 0.9), 0.8, { flat = true, top = true }, 1.3)
+				sfx("sfx_boom", 0.7)
+				shakeCam(1.0, 0.4)
+			end)
+			for _, bx in (m.boxes or {}) do
+				local x, y = bx[1], bx[2]
+				setCell(x, y, Grid.EMPTY)
+				local gb = newSpr("oSeBox", kForWidth("oSeBox", T * 1.0), { fz = T * 0.45 })
+				sprAt(gb, x, y)
+				task.delay(0.35, function()
+					TS:Create(gb.img, TweenInfo.new(0.25), { ImageTransparency = 1 }):Play()
+					flash("oSeSpark", x, y, kForWidth("oSeSpark", T * 1.2), 0.7, { top = true }, 1.4)
+					task.delay(0.3, function()
+						sprKill(gb)
+					end)
+				end)
+			end
+			task.delay(0.4, function()
+				for _, dd in (m.drops or {}) do
+					addItem(dd[1], dd[2], dd[3])
+				end
+				sfx("sfx_coin", 0.7)
+			end)
+		end
+	end
+end
+
 ev.OnClientEvent:Connect(function(m)
 	if type(m) ~= "table" then
 		return
@@ -2667,6 +3041,10 @@ ev.OnClientEvent:Connect(function(m)
 		for _, c in m.add do
 			addBox(c[1], c[2])
 		end
+	elseif m.t == "ougiStart" then
+		ougiStart(m)
+	elseif m.t == "ougi" then
+		ougiFx(m)
 	elseif m.t == "burst" then
 		burstFx(m.x, m.y, m.r)
 		sfx("sfx_special", 0.8)
@@ -2928,5 +3306,9 @@ RunService.RenderStepped:Connect(function(dt)
 		local nm = if left <= R.RED_AT then "bombRed" else ("bomb" .. (math.floor((t - b.t0) * 6) % 3 + 1))
 		sprSet(b.spr, nm)
 		sprAt(b.spr, k % 100, k // 100)
+		local red = left <= R.RED_AT
+		local wave = 0.5 + 0.5 * math.sin((t - b.t0) * (if red then 22 else 7))
+		b.glow.img.ImageTransparency = 0.05 + wave * 0.35
+		b.glow.img.ImageColor3 = if red then Color3.fromRGB(255, 70, 50) else Color3.fromRGB(255, 200, 90)
 	end
 end)

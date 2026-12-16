@@ -59,6 +59,7 @@ type P = {
 	ko: number, -- この試合で倒した数
 	earn: number, -- この試合のお宝コイン
 	ek: string?, -- ストーリーの敵（Config.Enemies のキー）
+	ougiT: number?, -- 奥義の発動待ち（この時刻まで）
 	rdy: boolean?, -- チーム画面で準備OK
 }
 type Bomb = { x: number, y: number, owner: number, team: number, t: number, len: number }
@@ -825,11 +826,7 @@ for _, sp in Config.Specials do
 end
 local FDIR = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }
 
-local function special(p: P): boolean
-	if p.down > 0 or match.phase ~= "play" or p.gauge < G.MAX then
-		return false
-	end
-	p.gauge = 0
+local function doOugi(p: P): boolean
 	local cx, cy = Grid.round(p.x), Grid.round(p.y)
 	local function canHit(q: P): boolean
 		return q ~= p and q.team ~= p.team and q.down <= 0 and q.inv <= 0
@@ -996,6 +993,27 @@ local function special(p: P): boolean
 			end
 		end
 	end
+	return true
+end
+
+-- 奥義：ゲージを使って、カットインのあいだ少し待ってから発動（そのあいだは無敵）
+local function special(p: P): boolean
+	if p.down > 0 or match.phase ~= "play" or p.gauge < G.MAX or (p.ougiT or 0) > now() then
+		return false
+	end
+	p.gauge = 0
+	local wait = Config.OUGI_WAIT
+	p.ougiT = now() + wait
+	p.inv = math.max(p.inv, wait + 0.2)
+	local ch = if p.ek then nil else Config.Characters[p.char]
+	ev:FireAllClients({ t = "ougiStart", uid = p.id, k = if ch and Config.Ougi[ch.id] then ch.id else "", team = p.team })
+	local mid = match.id
+	task.delay(wait, function()
+		if match.id ~= mid or match.phase ~= "play" or ents[p.id] ~= p or p.down > 0 then
+			return
+		end
+		doOugi(p)
+	end)
 	return true
 end
 
