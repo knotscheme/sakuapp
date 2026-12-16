@@ -351,7 +351,7 @@ local function itemImg(kind: string): (string, Color3?)
 	end
 	return nm, nil
 end
-local itemSpr: { [number]: { spr: Spr, kind: string, glow: Spr? } } = {}
+local itemSpr: { [number]: { spr: Spr, kind: string, glow: Spr?, spark: number? } } = {}
 local warnSpr: { [number]: Spr } = {}
 local function removeItem(k: number)
 	if itemSpr[k] then
@@ -374,14 +374,7 @@ local function addItem(x: number, y: number, kind: string)
 	end
 	sprAt(o, x, y)
 	popUp(o, 0.25)
-	-- 足元の光（黒いアイコンでも見つけやすく）
-	local gl = nil
-	if kind ~= "soul" then
-		gl = newSpr("oSePillar", kForWidth("oSePillar", T * 0.9), { flat = true })
-		gl.img.ImageColor3 = Color3.fromRGB(140, 255, 240)
-		sprAt(gl, x, y)
-	end
-	itemSpr[k] = { spr = o, kind = kind, glow = gl }
+	itemSpr[k] = { spr = o, kind = kind }
 end
 local function addWarn(x: number, y: number)
 	local k = Grid.key(x, y)
@@ -634,6 +627,7 @@ do
 		-- 足元の光（見やすくするため。爆発が近いと赤く速く点滅）
 		local gl = newSpr("oSePillar", kForWidth("oSePillar", T * (if big then 1.9 else 0.95)), { flat = true })
 		gl.img.ImageColor3 = Color3.fromRGB(255, 200, 90)
+		gl.bb.Enabled = false -- 足元の膜は出さない（ボムは赤くなる絵で知らせる）
 		sprAt(gl, x, y)
 		local pre = if sk and sk ~= "" and SS["bomb_" .. sk .. "1"] then "bomb_" .. sk else "bomb"
 		local o = newSpr(pre .. "1", BOMB_K * (if big then 2 else 1), { fz = T * 0.25 })
@@ -5315,8 +5309,15 @@ RunService.RenderStepped:Connect(function(dt)
 		-- 大きめにふわふわ上下（光は下で点滅）
 		local up = math.sin(t * 3.2 + k)
 		sprAt(it.spr, x, y, T * 0.18 + up * T * 0.14)
-		if it.glow then
-			it.glow.img.ImageTransparency = 0.25 + 0.3 * (0.5 + 0.5 * up)
+		-- ときどきキランと光る（アイテムそのものに星のきらめき）
+		if it.kind ~= "soul" then
+			if not it.spark then
+				it.spark = t + math.random() * 1.2
+			elseif t >= it.spark then
+				it.spark = t + 1.1 + math.random() * 0.6
+				local sx, sy = x + 0.22 + (math.random() - 0.5) * 0.2, y - 0.3 + (math.random() - 0.5) * 0.2
+				flash("oSuSpark", sx, sy, kForWidth("oSuSpark", T * 0.42), 0.45, { top = true }, 1.4)
+			end
 		end
 	end
 	for k, o in warnSpr do
