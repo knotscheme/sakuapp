@@ -2406,7 +2406,7 @@ do
 	tTitle.Text = "チーム編成"
 	local tTime = utext(tUi, UDim2.fromOffset(400, 24), UDim2.new(0.5, 0, 0, 52), 18, CREAM, Vector2.new(0.5, 0))
 	local tHint = utext(tUi, UDim2.fromOffset(600, 20), UDim2.new(0.5, 0, 1, -86), 14, CREAM, Vector2.new(0.5, 0))
-	tHint.Text = "CPU の枠をタップすると、そのチームに移れます"
+	tHint.Text = "CPU の枠をタップでチーム移動　左下の顔でキャラ変更"
 	tHint.Position = UDim2.new(0.5, 0, 1, -84)
 	local vs = utext(tUi, UDim2.fromOffset(80, 60), UDim2.new(0.5, 0, 0, 84 + 165), 40, YEL, Vector2.new(0.5, 0.5))
 	vs.Text = "VS"
@@ -2467,6 +2467,39 @@ do
 		tSlots[slot] = { b = b, st = st, ring = ring, face = face, name = name, sub = sub, stat = stat, you = you, bgi = bgi, ok = ok }
 	end
 
+	-- キャラを変える（雇っているキャラだけ）
+	local pickRow = Instance.new("Frame")
+	pickRow.BackgroundTransparency = 1
+	pickRow.AnchorPoint = Vector2.new(1, 1)
+	pickRow.Position = UDim2.new(0.5, -166, 1, -16)
+	pickRow.Size = UDim2.fromOffset(4 * 56, 54)
+	pickRow.Parent = tUi
+	local pickBtns: { [string]: { b: ImageButton, st: UIStroke } } = {}
+	for i, c in Config.Characters do
+		local b = Instance.new("ImageButton")
+		b.AutoButtonColor = false
+		b.BackgroundColor3 = NAVY
+		b.Size = UDim2.fromOffset(50, 50)
+		b.Position = UDim2.fromOffset((i - 1) * 56, 2)
+		b.Parent = pickRow
+		Instance.new("UICorner", b).CornerRadius = UDim.new(1, 0)
+		local st = Instance.new("UIStroke")
+		st.Thickness = 3
+		st.Color = YEL
+		st.Parent = b
+		local f = uimg("face_" .. c.id, b, UDim2.fromScale(0.92, 0.92), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
+		Instance.new("UICorner", f).CornerRadius = UDim.new(1, 0)
+		b.Activated:Connect(function()
+			if prof and not prof.own[c.id] then
+				toast(c.name .. "はアジトで雇うと使えます")
+				return
+			end
+			sfx("sfx_tap", 0.5)
+			ev:FireServer({ t = "pick", c = c.id })
+		end)
+		pickBtns[c.id] = { b = b, st = st }
+	end
+
 	local tReady, tReadyL = homeBtnMake(tUi, "準備OK", UDim2.fromOffset(200, 54), UDim2.new(0.5, 10, 1, -16), Vector2.new(0, 1))
 	local tBack = homeBtnMake(tUi, "もどる", UDim2.fromOffset(140, 54), UDim2.new(0.5, -10, 1, -16), Vector2.new(1, 1))
 	local myRdy = false
@@ -2521,6 +2554,21 @@ do
 			end
 		end
 		tReadyL.Text = if myRdy then "準備OK！" else "準備OK"
+		local myC = ""
+		for _, d in m.slots do
+			if d.uid == me.UserId then
+				myC = d.c
+			end
+		end
+		for id, pb in pickBtns do
+			local own = prof ~= nil and prof.own[id] == true
+			pb.st.Enabled = id == myC
+			pb.b.BackgroundTransparency = if own then 0 else 0.5
+			local f = pb.b:FindFirstChildOfClass("ImageLabel")
+			if f then
+				f.ImageTransparency = if own then 0 else 0.6
+			end
+		end
 		setImg(tReady :: any, if myRdy then "dBtnOn" else "dBtn")
 	end
 	tBack.Activated:Connect(function()

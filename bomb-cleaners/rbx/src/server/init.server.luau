@@ -996,6 +996,29 @@ local function lobby(plr: Player, msg: any): boolean
 			lobbyInfo()
 		end
 		return true
+	elseif msg.t == "pick" then
+		-- チーム画面でキャラを変える（同じチームの人が使っているキャラは不可）
+		local p = ents[uid]
+		if p and match.phase == "lobby" and ch and ci and prof.own[c] then
+			local taken = false
+			for _, q in ents do
+				if q ~= p and q.plr and q.team == p.team and q.char == ci then
+					taken = true
+				end
+			end
+			if taken then
+				ev:FireClient(plr, { t = "toast", text = "同じチームの仲間が使っています" })
+			else
+				prof.sel = c
+				Data.touch(uid)
+				giveChar(p, ci)
+				applyProfile(p)
+				p.hp = pMaxHp(p)
+				p.rdy = false
+				youMsg(p)
+				lobbyInfo()
+			end
+		end
 	elseif msg.t == "rdy" then
 		local p = ents[uid]
 		if p and match.phase == "lobby" then
