@@ -1407,6 +1407,12 @@ do
 	local function goPlay()
 		ev:FireServer({ t = "play" })
 		homeGui.Enabled = false
+		-- 対戦のロード画面（チーム画面に入る前に見せる）
+		local lg = LoadUI.make("vs")
+		lg.Parent = pgui
+		task.delay(2.2, function()
+			LoadUI.fadeOut(lg, 0.4)
+		end)
 	end
 	startBtn.Activated:Connect(goPlay)
 	contBtn.Activated:Connect(function()
@@ -2695,7 +2701,7 @@ ev.OnClientEvent:Connect(function(m)
 			-- 対戦のロード画面を少しだけ見せる
 			local lg = LoadUI.make("vs")
 			lg.Parent = pgui
-			task.delay(1.6, function()
+			task.delay(2, function()
 				LoadUI.fadeOut(lg, 0.4)
 			end)
 		end
