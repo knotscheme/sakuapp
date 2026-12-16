@@ -1948,6 +1948,9 @@ do
 		if not prof then
 			return false
 		end
+		if not r.need then
+			return true
+		end
 		for _, ch in Config.Characters do
 			local key = if ch.id == "minato" then r.need else ch.id .. ":" .. r.need
 			if prof.st[key] then

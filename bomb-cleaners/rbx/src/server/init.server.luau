@@ -1222,6 +1222,9 @@ local function bestTier(prof: Data.Profile): number
 end
 -- レイドに入れるか：どれかのキャラでその章のボス（need）をクリア済み
 local function raidOpen(prof: Data.Profile, r: any): boolean
+	if not r.need then
+		return true
+	end
 	for _, ch in Config.Characters do
 		if prof.st[skey(ch.id, r.need)] ~= nil then
 			return true
