@@ -78,6 +78,7 @@ local match = { phase = "wait", t = 0, ko = { 0, 0 }, rings = 0, id = 0 }
 -- 試合の途中で抜けた人の状態（同じ試合に戻ったら続きから）
 type Away = { mid: number, slot: number, char: number, hp: number, gauge: number, ko: number, earn: number, xb: number }
 local away: { [number]: Away } = {}
+local swapReq: { [number]: { from: number, t: number } } = {} -- チーム画面の入れかえのお願い（相手の uid → お願いした人）
 local cpuSeq = 0
 
 local function now(): number
@@ -534,6 +535,7 @@ local function mCount(uid: number, id: string, n: number)
 	if prof then
 		dailyFix(prof)
 		prof.dm.c[id] = (prof.dm.c[id] or 0) + n
+		prof.ac[id] = (prof.ac[id] or 0) + n -- 実績もずっと数える
 		Data.touch(uid)
 	end
 end
@@ -664,6 +666,7 @@ posEv.OnServerEvent:Connect(function(plr, x: any, y: any, f: any)
 end)
 
 local hurt: (P, P?) -> ()
+local ougiBy: P? = nil -- いま奥義でダメージを与えている人（奥義での撃破を数える）
 
 -- 爆発（誘爆もまとめて）
 local function explode(first: number)
@@ -783,6 +786,9 @@ hurt = function(p: P, by: P?)
 			by.ko += 1
 			if by.plr then
 				mCount(by.id, "ko", 1)
+				if ougiBy == by then
+					mCount(by.id, "ougiko", 1)
+				end
 			end
 		end
 		ev:FireAllClients({ t = "down", uid = p.id, by = if by then by.id else nil })
@@ -833,6 +839,7 @@ local function doOugi(p: P): boolean
 	end
 	-- マスの集合に入っている敵にダメージ
 	local function hitCells(hitSet: { [number]: boolean })
+		ougiBy = p
 		for _, q in ents do
 			if canHit(q) then
 				for _, c in Grid.cellsAt(q.x, q.y) do
@@ -843,6 +850,7 @@ local function doOugi(p: P): boolean
 				end
 			end
 		end
+		ougiBy = nil
 	end
 	local ch = if p.ek then nil else Config.Characters[p.char]
 	local oid = if ch and Config.Ougi[ch.id] then ch.id else ""
@@ -1002,6 +1010,9 @@ local function special(p: P): boolean
 		return false
 	end
 	p.gauge = 0
+	if p.plr then
+		mCount(p.id, "ougi", 1)
+	end
 	local wait = Config.OUGI_WAIT
 	p.ougiT = now() + wait
 	p.inv = math.max(p.inv, wait + 0.2)
@@ -1148,6 +1159,32 @@ local function lobby(plr: Player, msg: any): boolean
 				Data.touch(uid)
 			end
 		end
+	elseif msg.t == "aclaim" then
+		-- 実績の報酬を受け取る
+		for _, a in Config.Achievements do
+			if a.id == c and not prof.ag[c] then
+				local have = 0
+				if a.key == "stars" then
+					for _, rec in prof.st do
+						have += rec.s or 1
+					end
+				elseif a.key == "hire" then
+					for _ in prof.own do
+						have += 1
+					end
+				else
+					have = prof.ac[a.key] or 0
+				end
+				if have >= a.n then
+					prof.ag[c] = true
+					prof.coins += a.coins
+					Data.touch(uid)
+				end
+			end
+		end
+	elseif msg.t == "tutDone" then
+		prof.tut = true
+		Data.touch(uid)
 	elseif msg.t == "login" then
 		-- ログインボーナス（1日1回。7日でひとまわり）
 		local d = today()
@@ -1160,9 +1197,51 @@ local function lobby(plr: Player, msg: any): boolean
 	elseif msg.t == "slot" then
 		local p = ents[uid]
 		if p and match.phase == "lobby" and type(msg.s) == "number" then
-			moveSlot(p, math.floor(msg.s))
-			lobbyInfo()
+			local s2 = math.floor(msg.s)
+			local q: P? = nil
+			for _, e in ents do
+				if e.slot == s2 and e.plr and e ~= p then
+					q = e
+				end
+			end
+			if q then
+				-- 人がいる枠：入れかえをお願いする（相手が OK したら交代）
+				swapReq[q.id] = { from = uid, t = now() }
+				fire(q, { t = "swapAsk", from = uid, n = plr.DisplayName })
+				fire(p, { t = "toast", text = "入れかえをお願いしました" })
+			else
+				moveSlot(p, s2)
+				lobbyInfo()
+			end
 		end
+		return true
+	elseif msg.t == "swapOk" or msg.t == "swapNo" then
+		local rq = swapReq[uid]
+		swapReq[uid] = nil
+		local p = ents[uid]
+		local q = rq and ents[rq.from]
+		if not (rq and p and q and q.plr and match.phase == "lobby" and now() - rq.t < 20) then
+			return true
+		end
+		if msg.t == "swapNo" then
+			fire(q, { t = "toast", text = "入れかえは見送られました" })
+			return true
+		end
+		p.slot, q.slot = q.slot, p.slot
+		for _, e in { p, q } do
+			e.team = if e.slot <= MT.TEAM_SIZE then 1 else 2
+			e.rdy = false
+		end
+		for _, e in { p, q } do
+			giveChar(e, wantChar(e))
+			applyProfile(e)
+			e.hp = pMaxHp(e)
+			youMsg(e)
+		end
+		fillTeams()
+		fire(q, { t = "toast", text = "入れかえました" })
+		fire(p, { t = "toast", text = "入れかえました" })
+		lobbyInfo()
 		return true
 	elseif msg.t == "pick" then
 		-- チーム画面でキャラを変える（同じチームの人が使っているキャラは不可）
@@ -1671,7 +1750,22 @@ local function endMatch()
 	elseif hp[1] ~= hp[2] then
 		win = if hp[1] > hp[2] then 1 else 2
 	end
-	ev:FireAllClients({ t = "result", win = win, ko = match.ko, hp = hp })
+	-- 結果画面用：全員の撃破数と MVP（撃破がいちばん多い人。同じなら勝ったチーム、残りHP）
+	local list = {}
+	local mvp, mvpScore = nil, -1
+	for _, p in ents do
+		local ch = Config.Characters[p.char]
+		local cid = if ch then ch.id else "minato"
+		table.insert(list, { uid = p.id, team = p.team, slot = p.slot, c = cid, n = if p.plr then p.plr.DisplayName else (if ch then ch.name else ""), ko = p.ko, cpu = p.plr == nil })
+		local sc = p.ko * 100 + (if p.team == win then 10 else 0) + (if p.down > 0 then 0 else math.max(0, p.hp))
+		if sc > mvpScore then
+			mvp, mvpScore = p.id, sc
+		end
+	end
+	table.sort(list, function(a, b)
+		return a.slot < b.slot
+	end)
+	ev:FireAllClients({ t = "result", win = win, ko = match.ko, hp = hp, list = list, mvp = mvp })
 	-- コイン
 	local CO = Config.Coins
 	for _, p in ents do
@@ -1682,6 +1776,9 @@ local function endMatch()
 			prof.coins += n
 			Data.touch(p.id)
 			mCount(p.id, "play", 1)
+			if win == p.team then
+				mCount(p.id, "win", 1)
+			end
 			addXp(p.plr, Config.Rank.MATCH + (if win == p.team then Config.Rank.WIN else 0) + p.ko * Config.Rank.KO)
 			fire(p, { t = "reward", base = base, ko = p.ko, koCoins = p.ko * CO.KO, treasure = p.earn, total = n + p.earn })
 			sendData(p.plr)
@@ -1733,11 +1830,29 @@ storyEnd = function(clear: boolean)
 			local prev = prof.st[key]
 			local first = clear and prev == nil
 			local coins = if not clear then 0 elseif first then st.coins else st.again
+			-- 星：★1 クリア / ★2 ノーダメージ / ★3 制限時間の半分以内
+			local stars = 0
+			local starGain = {}
 			if clear then
+				stars = 1 + (if hpLeft >= pMaxHp(p) then 1 else 0) + (if used <= st.time * 0.5 then 1 else 0)
 				prof.st[key] = {
 					best = math.max(if prev then prev.best else 0, score),
 					time = if prev and prev.time > 0 then math.min(prev.time, used) else used,
+					s = math.max(if prev then prev.s or 1 else 0, stars),
 				}
+				local total = 0
+				for _, st2 in Config.Story do
+					local rec = prof.st[skey(story.who, st2.id)]
+					total += if rec then rec.s or 1 else 0
+				end
+				for _, rw in Config.StoryStars.REWARDS do
+					local rk = story.who .. ":" .. rw.n
+					if total >= rw.n and not prof.sr[rk] then
+						prof.sr[rk] = true
+						coins += rw.coins
+						table.insert(starGain, { n = rw.n, coins = rw.coins })
+					end
+				end
 			end
 			prof.coins += coins
 			Data.touch(p.id)
@@ -1758,6 +1873,8 @@ storyEnd = function(clear: boolean)
 				coins = coins,
 				treasure = p.earn,
 				first = first,
+				stars = stars,
+				starGain = starGain,
 				nxt = if clear and nxt then nxt.id else nil,
 			})
 			sendData(p.plr)

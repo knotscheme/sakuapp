@@ -1040,6 +1040,7 @@ local rewardTxt
 local homeGui
 local prof: any
 local storyModeRef: () -> boolean
+local askBox: (string, string, string, string, () -> (), () -> ()) -> () -- はい／いいえ の確認（チーム画面の入れかえなど）
 local drawCoins: () -> ()
 local treasureFx
 local YEL
@@ -1660,7 +1661,12 @@ do
 		end
 		local who = curWho()
 		local wci = Stats.charIndex(who) or 1
-		stHead.Text = "第1章　ネオンの路地裏（" .. Config.Characters[wci].name .. "編）"
+		local starTotal = 0
+		for _, st in Config.Story do
+			local rec = prof.st and prof.st[skey(who, st.id)]
+			starTotal += if rec then rec.s or 1 else 0
+		end
+		stHead.Text = "第1章　ネオンの路地裏（" .. Config.Characters[wci].name .. "編）　★" .. starTotal .. "/" .. (#Config.Story * 3)
 		for i, c in Config.Characters do
 			local pk = stPicks[i]
 			local own = prof.own[c.id] == true
@@ -1673,7 +1679,8 @@ do
 			local open = i == 1 or (prof.st and prof.st[skey(who, Config.Story[i - 1].id)] ~= nil)
 			local txt = "<font size=\"26\"><b>" .. st.id .. "</b></font>\n" .. st.sub
 			if rec then
-				txt ..= "\n<font color=\"#FFD21E\">クリア済み　ベスト " .. rec.best .. "</font>"
+				local ns = rec.s or 1
+				txt ..= "\n<font color=\"#FFD21E\">" .. string.rep("★", ns) .. "</font><font color=\"#5A6090\">" .. string.rep("★", 3 - ns) .. "</font>　<font color=\"#FFD21E\">ベスト " .. rec.best .. "</font>"
 			elseif open then
 				txt ..= "\n初回クリア報酬 " .. st.coins .. "コイン"
 			else
@@ -1757,19 +1764,28 @@ do
 	cfBody.TextWrapped = true
 	cfBody.Font = Enum.Font.GothamBold
 	local cfYes, cfYesL = homeBtnMake(cfCard, "抜ける", UDim2.fromOffset(170, 52), UDim2.new(0.5, -10, 1, -18), Vector2.new(1, 1))
-	local cfNo = homeBtnMake(cfCard, "続ける", UDim2.fromOffset(170, 52), UDim2.new(0.5, 10, 1, -18), Vector2.new(0, 1))
+	local cfNo, cfNoL = homeBtnMake(cfCard, "続ける", UDim2.fromOffset(170, 52), UDim2.new(0.5, 10, 1, -18), Vector2.new(0, 1))
 	local cfAct: (() -> ())? = nil
+	local cfNoAct: (() -> ())? = nil
 	local function confirmBox(title: string, body: string, yes: string, act: () -> ())
 		cfTitle.Text = title
 		cfBody.Text = body
 		cfYesL.Text = yes
+		cfNoL.Text = "続ける"
 		cfAct = act
+		cfNoAct = nil
 		cfGui.Enabled = true
+	end
+	askBox = function(title: string, body: string, yes: string, no: string, act: () -> (), noAct: () -> ())
+		confirmBox(title, body, yes, act)
+		cfNoL.Text = no
+		cfNoAct = noAct
 	end
 	cfYes.Activated:Connect(function()
 		cfGui.Enabled = false
 		local a = cfAct
 		cfAct = nil
+		cfNoAct = nil
 		if a then
 			a()
 		end
@@ -1777,6 +1793,11 @@ do
 	cfNo.Activated:Connect(function()
 		cfGui.Enabled = false
 		cfAct = nil
+		local n = cfNoAct
+		cfNoAct = nil
+		if n then
+			n()
+		end
 	end)
 
 	local function leaveNow()
@@ -1879,6 +1900,36 @@ do
 		end
 		return false
 	end
+	local function achHave(a: any): number
+		if not prof then
+			return 0
+		end
+		if a.key == "stars" then
+			local n = 0
+			for _, rec in prof.st do
+				n += rec.s or 1
+			end
+			return n
+		elseif a.key == "hire" then
+			local n = 0
+			for _ in prof.own do
+				n += 1
+			end
+			return n
+		end
+		return (prof.ac and prof.ac[a.key]) or 0
+	end
+	local function achReady(): boolean
+		if not prof or not prof.ag then
+			return false
+		end
+		for _, a in Config.Achievements do
+			if not prof.ag[a.id] and achHave(a) >= a.n then
+				return true
+			end
+		end
+		return false
+	end
 	local function loginReady(): boolean
 		return prof ~= nil and prof.lb ~= nil and prof.lb.day ~= srvToday and srvToday > 0
 	end
@@ -1967,6 +2018,30 @@ do
 					ev:FireServer({ t = "login" })
 				end
 			end)
+		elseif pnKind == "ach" then
+			pnTitle.Text = "実績"
+			for i, a in Config.Achievements do
+				local have = achHave(a)
+				local got = prof.ag and prof.ag[a.id] == true
+				local f = pnRow(i, 64)
+				local l = utext(f, UDim2.new(1, -170, 1, 0), UDim2.fromOffset(14, 0), 17)
+				l.TextXAlignment = Enum.TextXAlignment.Left
+				l.RichText = true
+				l.Text = a.name .. "\n<font color=\"#FFD21E\" size=\"14\">" .. math.min(have, a.n) .. " / " .. a.n .. "　報酬 " .. a.coins .. "コイン</font>"
+				local b, bl = homeBtnMake(f, "", UDim2.fromOffset(140, 44), UDim2.new(1, -10, 0.5, 0), Vector2.new(1, 0.5))
+				if got then
+					btnState(b, bl, "受け取り済み", false)
+				elseif have >= a.n then
+					btnState(b, bl, "受け取る", true)
+				else
+					btnState(b, bl, "まだ", false)
+				end
+				b.Activated:Connect(function()
+					if b.Active then
+						ev:FireServer({ t = "aclaim", c = a.id })
+					end
+				end)
+			end
 		elseif pnKind == "news" then
 			pnTitle.Text = "お知らせ"
 			for i, nw in Config.News do
@@ -1990,7 +2065,7 @@ do
 	-- ホームの右：ミッション・プレゼント・お知らせ
 	type SideB = { b: ImageButton, dot: ImageLabel }
 	local sideBtns: { [string]: SideB } = {}
-	for i, it in { { "mission", "dMission", "ミッション" }, { "gift", "dGift", "プレゼント" }, { "news", "dNews", "お知らせ" } } do
+	for i, it in { { "mission", "dMission", "ミッション" }, { "gift", "dGift", "プレゼント" }, { "ach", "dRank", "実績" }, { "news", "dNews", "お知らせ" } } do
 		local b = Instance.new("ImageButton")
 		b.BackgroundTransparency = 1
 		b.ScaleType = Enum.ScaleType.Fit
@@ -2011,6 +2086,7 @@ do
 	local function drawSide()
 		sideBtns.mission.dot.Visible = missionReady()
 		sideBtns.gift.dot.Visible = loginReady()
+		sideBtns.ach.dot.Visible = achReady()
 	end
 
 	onData = function(d: any, inMatch: boolean, td: number?)
@@ -2299,11 +2375,15 @@ do
 		rTitle.TextColor3 = if m.clear then YEL else Color3.fromRGB(150, 170, 230)
 		local lines = {}
 		if m.clear then
-			table.insert(lines, "クリアタイム　" .. fmtTime(m.time))
-			table.insert(lines, "残りHPボーナス　+" .. m.hpBonus)
-			table.insert(lines, "残り時間ボーナス　+" .. m.timeBonus)
+			local ns = m.stars or 1
+			table.insert(lines, "<font color=\"#FFD21E\" size=\"30\">" .. string.rep("★", ns) .. "</font><font color=\"#5A6090\" size=\"30\">" .. string.rep("★", 3 - ns) .. "</font>")
+			table.insert(lines, "<font size=\"14\">★2 ノーダメージ　★3 制限時間の半分以内</font>")
+			table.insert(lines, "クリアタイム　" .. fmtTime(m.time) .. "　ボーナス　HP +" .. m.hpBonus .. "　時間 +" .. m.timeBonus)
 			table.insert(lines, "<font color=\"#FFD21E\">スコア　" .. m.score .. "</font>　（ベスト " .. m.best .. "）")
 			table.insert(lines, "報酬コイン　+" .. m.coins .. (if m.first then "（初回クリア）" else ""))
+			for _, sg in (m.starGain or {}) do
+				table.insert(lines, "<font color=\"#FFD21E\">星" .. sg.n .. "個の報酬　+" .. sg.coins .. "コイン</font>")
+			end
 		else
 			local hc = Config.Characters[Stats.charIndex(storyHero) or 1]
 			table.insert(lines, hc.name .. "が目を回してしまった……")
@@ -2416,7 +2496,7 @@ do
 	tTitle.Text = "チーム編成"
 	local tTime = utext(tUi, UDim2.fromOffset(400, 24), UDim2.new(0.5, 0, 0, 52), 18, CREAM, Vector2.new(0.5, 0))
 	local tHint = utext(tUi, UDim2.fromOffset(600, 20), UDim2.new(0.5, 0, 1, -86), 14, CREAM, Vector2.new(0.5, 0))
-	tHint.Text = "CPU の枠をタップでチーム移動　左下の顔でキャラ変更"
+	tHint.Text = "CPU の枠をタップで移動　人の枠をタップで入れかえのお願い　左下の顔でキャラ変更"
 	tHint.Position = UDim2.new(0.5, 0, 1, -84)
 	local vs = utext(tUi, UDim2.fromOffset(80, 60), UDim2.new(0.5, 0, 0, 84 + 165), 40, YEL, Vector2.new(0.5, 0.5))
 	vs.Text = "VS"
@@ -2965,6 +3045,308 @@ do
 	end
 end
 
+------------------------------------------------------------------------
+-- 対戦の結果画面（勝敗・MVP・チームごとの撃破・もらったコイン）
+------------------------------------------------------------------------
+local vsResult: (any) -> ()
+local vsReward: (any) -> ()
+do
+	local g = Instance.new("ScreenGui")
+	g.Name = "BC_VsResult"
+	g.ResetOnSpawn = false
+	g.IgnoreGuiInset = true
+	g.DisplayOrder = 16
+	g.Enabled = false
+	g.Parent = pgui
+	local dim = Instance.new("Frame")
+	dim.BorderSizePixel = 0
+	dim.BackgroundColor3 = Color3.fromRGB(12, 12, 32)
+	dim.BackgroundTransparency = 0.2
+	dim.Size = UDim2.fromScale(1, 1)
+	dim.Parent = g
+	local root = Instance.new("Frame")
+	root.BackgroundTransparency = 1
+	root.AnchorPoint = Vector2.new(0.5, 0.5)
+	root.Position = UDim2.fromScale(0.5, 0.5)
+	root.Size = UDim2.fromOffset(900, 500)
+	root.Parent = g
+	local sc = Instance.new("UIScale")
+	sc.Parent = root
+	local function fit()
+		local vp = workspace.CurrentCamera.ViewportSize
+		sc.Scale = math.clamp(math.min(vp.X / 940, vp.Y / 520), 0.4, 1.4)
+	end
+	fit()
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
+
+	local function lbl(parent: Instance, size: UDim2, pos: UDim2, ts: number, col: Color3, anchor: Vector2?): TextLabel
+		local l = Instance.new("TextLabel")
+		l.BackgroundTransparency = 1
+		l.Font = Enum.Font.GothamBlack
+		l.TextSize = ts
+		l.TextColor3 = col
+		l.TextStrokeTransparency = 0.3
+		l.RichText = true
+		l.Size = size
+		l.Position = pos
+		l.AnchorPoint = anchor or Vector2.new(0, 0)
+		l.Text = ""
+		l.Parent = parent
+		return l
+	end
+
+	-- 上：勝敗
+	local head = lbl(root, UDim2.fromOffset(600, 70), UDim2.new(0.5, 0, 0, 0), 60, YEL, Vector2.new(0.5, 0))
+	local score = lbl(root, UDim2.fromOffset(600, 34), UDim2.new(0.5, 0, 0, 70), 28, CREAM, Vector2.new(0.5, 0))
+	-- 左：MVP
+	local mvpArt = Instance.new("ImageLabel")
+	mvpArt.BackgroundTransparency = 1
+	mvpArt.ScaleType = Enum.ScaleType.Fit
+	mvpArt.AnchorPoint = Vector2.new(0.5, 1)
+	mvpArt.Position = UDim2.new(0, 190, 1, -40)
+	mvpArt.Size = UDim2.fromOffset(380, 360)
+	mvpArt.Parent = root
+	local mvpTag = lbl(root, UDim2.fromOffset(160, 50), UDim2.new(0, 40, 0, 110), 44, YEL)
+	mvpTag.Text = "MVP"
+	mvpTag.TextXAlignment = Enum.TextXAlignment.Left
+	local mvpName = lbl(root, UDim2.fromOffset(360, 30), UDim2.new(0, 190, 1, -38), 22, CREAM, Vector2.new(0.5, 0))
+	-- 右：チームの表
+	type RRow = { f: Frame, face: ImageLabel, name: TextLabel, ko: TextLabel, star: ImageLabel }
+	local rows: { [number]: { RRow } } = { {}, {} }
+	for team = 1, 2 do
+		local box = Instance.new("Frame")
+		box.BackgroundColor3 = if team == 1 then Color3.fromRGB(120, 30, 45) else Color3.fromRGB(25, 70, 130)
+		box.BackgroundTransparency = 0.15
+		box.Position = UDim2.new(0, 400, 0, 118 + (team - 1) * 178)
+		box.Size = UDim2.fromOffset(480, 166)
+		box.Parent = root
+		Instance.new("UICorner", box).CornerRadius = UDim.new(0, 14)
+		local st = Instance.new("UIStroke")
+		st.Color = if team == 1 then Color3.fromRGB(255, 107, 107) else Color3.fromRGB(53, 214, 232)
+		st.Thickness = 3
+		st.Parent = box
+		for i = 1, Config.Match.TEAM_SIZE do
+			local f = Instance.new("Frame")
+			f.BackgroundColor3 = YEL
+			f.BackgroundTransparency = 1
+			f.Position = UDim2.fromOffset(8, 6 + (i - 1) * 52)
+			f.Size = UDim2.new(1, -16, 0, 50)
+			f.Parent = box
+			Instance.new("UICorner", f).CornerRadius = UDim.new(0, 10)
+			local face = Instance.new("ImageLabel")
+			face.BackgroundColor3 = NAVY
+			face.Size = UDim2.fromOffset(42, 42)
+			face.Position = UDim2.fromOffset(4, 4)
+			face.Parent = f
+			Instance.new("UICorner", face).CornerRadius = UDim.new(1, 0)
+			local nm = lbl(f, UDim2.new(1, -190, 1, 0), UDim2.fromOffset(56, 0), 22, CREAM)
+			nm.TextXAlignment = Enum.TextXAlignment.Left
+			nm.TextTruncate = Enum.TextTruncate.AtEnd
+			local ko = lbl(f, UDim2.fromOffset(120, 50), UDim2.new(1, -124, 0, 0), 24, CREAM)
+			ko.TextXAlignment = Enum.TextXAlignment.Right
+			local star = Instance.new("ImageLabel")
+			star.BackgroundTransparency = 1
+			star.Image = IMG.starBadge or ""
+			star.Size = UDim2.fromOffset(30, 30)
+			star.Position = UDim2.new(1, -170, 0.5, -15)
+			star.Visible = false
+			star.Parent = f
+			rows[team][i] = { f = f, face = face, name = nm, ko = ko, star = star }
+		end
+	end
+	-- 下：もらったコイン
+	local coinL = lbl(root, UDim2.fromOffset(500, 34), UDim2.new(0, 640, 1, -40), 24, YEL, Vector2.new(0.5, 0))
+
+	local seq = 0
+	vsResult = function(m: any)
+		seq += 1
+		local my = seq
+		local res = if m.win == 0 then "引き分け" elseif m.win == mine.team then "勝利！" else "敗北…"
+		head.Text = res
+		head.TextColor3 = if m.win == 0 then CREAM elseif m.win == mine.team then YEL else Color3.fromRGB(170, 180, 220)
+		score.Text = '<font color="#FF6B6B">' .. m.ko[1] .. '</font>  撃破  <font color="#35D6E8">' .. m.ko[2] .. "</font>"
+		coinL.Text = ""
+		local n = { 0, 0 }
+		for _, r in rows do
+			for _, rr in r do
+				rr.f.Visible = false
+			end
+		end
+		for _, e in (m.list or {}) do
+			local t = e.team
+			if t == 1 or t == 2 then
+				n[t] += 1
+				local rr = rows[t][n[t]]
+				if rr then
+					rr.f.Visible = true
+					rr.face.Image = IMG["face_" .. e.c] or ""
+					rr.name.Text = e.n
+					rr.ko.Text = "撃破 " .. e.ko
+					rr.star.Visible = e.uid == m.mvp
+					rr.f.BackgroundTransparency = if e.uid == me.UserId then 0.7 else 1
+				end
+				if e.uid == m.mvp then
+					mvpArt.Image = IMG["act_" .. e.c] or ""
+					mvpName.Text = e.n .. "　撃破 " .. e.ko
+				end
+			end
+		end
+		g.Enabled = true
+		-- 出てくる動き
+		root.Position = UDim2.fromScale(0.5, 0.56)
+		TS:Create(root, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Position = UDim2.fromScale(0.5, 0.5) }):Play()
+		mvpArt.Position = UDim2.new(0, 60, 1, -40)
+		mvpArt.ImageTransparency = 1
+		TS:Create(mvpArt, TweenInfo.new(0.45, Enum.EasingStyle.Quad), { Position = UDim2.new(0, 190, 1, -40), ImageTransparency = 0 }):Play()
+		task.delay(math.max(1, Config.Match.RESULT - 1.4), function()
+			if seq == my then
+				g.Enabled = false
+			end
+		end)
+	end
+	vsReward = function(m: any)
+		local parts = { "勝敗 " .. m.base }
+		if m.koCoins > 0 then
+			table.insert(parts, "撃破 " .. m.koCoins)
+		end
+		if m.treasure > 0 then
+			table.insert(parts, "お宝 " .. m.treasure)
+		end
+		coinL.Text = "コイン +" .. m.total .. "（" .. table.concat(parts, "・") .. "）"
+	end
+end
+
+------------------------------------------------------------------------
+-- はじめてのチュートリアル（最初の試合で、上に短い案内を順番に出す）
+------------------------------------------------------------------------
+local tutEvent: (string, any?) -> ()
+do
+	local done = true -- データが来るまでは出さない
+	local step = 0
+	local stepT = 0
+	local sx, sy = 0, 0
+	local g = Instance.new("ScreenGui")
+	g.Name = "BC_Tutorial"
+	g.ResetOnSpawn = false
+	g.IgnoreGuiInset = true
+	g.DisplayOrder = 14
+	g.Enabled = false
+	g.Parent = pgui
+	local box = Instance.new("TextLabel")
+	box.AnchorPoint = Vector2.new(0.5, 0)
+	box.Position = UDim2.new(0.5, 0, 0, 96)
+	box.Size = UDim2.fromOffset(0, 46)
+	box.AutomaticSize = Enum.AutomaticSize.X
+	box.BackgroundColor3 = NAVY
+	box.BackgroundTransparency = 0.08
+	box.Font = Enum.Font.GothamBlack
+	box.TextSize = 20
+	box.TextColor3 = CREAM
+	box.RichText = true
+	box.Text = ""
+	box.Parent = g
+	Instance.new("UICorner", box).CornerRadius = UDim.new(0, 14)
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, 22)
+	pad.PaddingRight = UDim.new(0, 22)
+	pad.Parent = box
+	local st = Instance.new("UIStroke")
+	st.Color = YEL
+	st.Thickness = 3
+	st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	st.Parent = box
+	local sc = Instance.new("UIScale")
+	sc.Parent = box
+	local function fit()
+		local vp = workspace.CurrentCamera.ViewportSize
+		sc.Scale = math.clamp(math.min(vp.X / 900, vp.Y / 520), 0.6, 1.3)
+	end
+	fit()
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
+
+	local touch = UIS.TouchEnabled and not UIS.KeyboardEnabled
+	local TEXT = {
+		if touch then "左の十字キーで移動しよう" else "WASD か 矢印キーで移動しよう",
+		if touch then "右下の<font color=\"#FFD21E\">爆弾ボタン</font>で爆弾を置こう" else "<font color=\"#FFD21E\">Space</font>で爆弾を置こう",
+		"爆風は十字にのびる。すぐ離れよう！　箱をこわすとアイテムが出るよ",
+		if touch then "ゲージが満タン！　<font color=\"#FFD21E\">星ボタン</font>で奥義を出そう" else "ゲージが満タン！　<font color=\"#FFD21E\">E</font>で奥義を出そう",
+		"相手を多く撃破したチームの勝ち！　がんばって！",
+	}
+	local function show(n: number)
+		step = n
+		stepT = os.clock()
+		if n > #TEXT then
+			g.Enabled = false
+			if not done then
+				done = true
+				ev:FireServer({ t = "tutDone" })
+			end
+			return
+		end
+		box.Text = if n == 5 and storyModeRef() then "敵を全員たおせばクリア！　がんばって！" else TEXT[n]
+		g.Enabled = n ~= 4 -- 4 はゲージが満タンになってから出す
+		box.Position = UDim2.new(0.5, 0, 0, 80)
+		TS:Create(box, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Position = UDim2.new(0.5, 0, 0, 96) }):Play()
+		sfx("sfx_tap", 0.6)
+	end
+
+	tutEvent = function(kind: string, arg: any?)
+		if kind == "data" then
+			if type(arg) == "table" then
+				done = arg.tut == true
+			end
+			return
+		end
+		if done or step == 0 then
+			return
+		end
+		if kind == "bomb" and step == 2 then
+			show(3)
+		elseif kind == "ougi" and step == 4 then
+			show(5)
+		end
+	end
+
+	RunService.Heartbeat:Connect(function()
+		local playing = phase == "play" and mine.ready
+		if done or not playing then
+			if g.Enabled and (done or phase ~= "play") then
+				g.Enabled = false
+			end
+			if phase ~= "play" and step > 0 and step <= 5 and not done then
+				step = 0 -- 試合が終わったら、次の試合で最初から
+			end
+			return
+		end
+		local t = os.clock()
+		if step == 0 then
+			sx, sy = mine.x, mine.y
+			show(1)
+		elseif step == 1 then
+			if math.abs(mine.x - sx) + math.abs(mine.y - sy) >= 2 then
+				show(2)
+			end
+		elseif step == 3 then
+			if t - stepT > 4.5 then
+				show(4)
+			end
+		elseif step == 4 then
+			if not g.Enabled and mine.gauge >= Config.Gauge.MAX then
+				g.Enabled = true
+				stepT = t
+			elseif g.Enabled and t - stepT > 12 then
+				show(5)
+			elseif not g.Enabled and t - stepT > 60 then
+				show(5) -- ゲージがなかなかたまらないときは先へ
+			end
+		elseif step == 5 then
+			if t - stepT > 4 then
+				show(6)
+			end
+		end
+	end)
+end
+
 ev.OnClientEvent:Connect(function(m)
 	if type(m) ~= "table" then
 		return
@@ -3001,6 +3383,9 @@ ev.OnClientEvent:Connect(function(m)
 		end
 	elseif m.t == "bomb" then
 		addBomb(m.x, m.y, m.fuse)
+		if m.uid == me.UserId then
+			tutEvent("bomb")
+		end
 		sfx("sfx_put", if m.uid == me.UserId then 0.7 else 0.35)
 		local a = m.uid and avs[m.uid]
 		if a then
@@ -3043,6 +3428,9 @@ ev.OnClientEvent:Connect(function(m)
 		end
 	elseif m.t == "ougiStart" then
 		ougiStart(m)
+		if m.uid == me.UserId then
+			tutEvent("ougi")
+		end
 	elseif m.t == "ougi" then
 		ougiFx(m)
 	elseif m.t == "burst" then
@@ -3058,8 +3446,9 @@ ev.OnClientEvent:Connect(function(m)
 		end
 	elseif m.t == "data" then
 		onData(m.d, m.inMatch, m.today)
+		tutEvent("data", m.d)
 	elseif m.t == "reward" then
-		onReward(m)
+		vsReward(m)
 	elseif m.t == "mode" then
 		onMode(m)
 	elseif m.t == "storyResult" then
@@ -3075,6 +3464,13 @@ ev.OnClientEvent:Connect(function(m)
 		mine.lv, mine.maxHp, mine.sp = m.lv or 1, m.maxHp or R.HP, m.sp or "burst"
 		myAv.char, myAv.team, myAv.maxHp = m.char, m.team, mine.maxHp
 		drawHearts()
+	elseif m.t == "swapAsk" then
+		local from = m.from
+		askBox("入れかえのお願い", (m.n or "") .. " さんが、あなたの枠と入れかえたいそうです。\n入れかえると、チームや位置が交代します。", "入れかえる", "断る", function()
+			ev:FireServer({ t = "swapOk", from = from })
+		end, function()
+			ev:FireServer({ t = "swapNo", from = from })
+		end)
 	elseif m.t == "lobby" then
 		phase = "lobby"
 		lastLobby = m
@@ -3103,7 +3499,12 @@ ev.OnClientEvent:Connect(function(m)
 		local res = if m.win == 0 then "引き分け" elseif m.win == mine.team then "勝利！" else "敗北…"
 		playBgm("")
 		sfx(if m.win == mine.team then "sfx_win" else "sfx_lose", 0.7)
-		showBig("TIME UP\n" .. res .. "\n撃破 " .. m.ko[1] .. " - " .. m.ko[2], Config.Match.RESULT, 42)
+		showBig("TIME UP\n" .. res, 1.3, 48)
+		task.delay(1.3, function()
+			if phase == "result" then
+				vsResult(m)
+			end
+		end)
 	elseif m.t == "dawn" then
 		showBig("夜明け", 1.2, 40)
 		sfx("sfx_wall", 0.8)

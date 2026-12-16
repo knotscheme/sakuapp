@@ -12,7 +12,11 @@ export type Profile = {
 	sel: string, -- 使うキャラ
 	sp: string, -- 使う必殺技
 	spu: { [string]: boolean }, -- 解放した必殺技
-	st: { [string]: { best: number, time: number } }, -- ストーリーのクリア記録
+	st: { [string]: { best: number, time: number, s: number } }, -- ストーリーのクリア記録（s は星の数 1〜3）
+	sr: { [string]: boolean }, -- 星の報酬を受け取った（"<キャラ>:<星数>"）
+	ac: { [string]: number }, -- 実績のカウント
+	ag: { [string]: boolean }, -- 受け取った実績
+	tut: boolean, -- チュートリアルを終えた
 	dm: { day: number, c: { [string]: number }, got: { [string]: boolean } }, -- デイリーミッション
 	lb: { day: number, n: number }, -- ログインボーナス（最後にもらった日・何日目）
 	rk: { lv: number, xp: number }, -- リーダーランク
@@ -28,7 +32,7 @@ local ok: { [number]: boolean } = {} -- 読めた（保存してよい）
 local dirty: { [number]: boolean } = {}
 
 local function fresh(): Profile
-	return { coins = 0, own = { minato = true }, lv = { minato = 1 }, sel = "minato", sp = "burst", spu = { burst = true }, st = {}, dm = { day = 0, c = {}, got = {} }, lb = { day = 0, n = 0 }, rk = { lv = 1, xp = 0 } }
+	return { coins = 0, own = { minato = true }, lv = { minato = 1 }, sel = "minato", sp = "burst", spu = { burst = true }, st = {}, dm = { day = 0, c = {}, got = {} }, lb = { day = 0, n = 0 }, rk = { lv = 1, xp = 0 }, sr = {}, ac = {}, ag = {}, tut = false }
 end
 
 -- 足りない項目をうめる（あとで項目が増えても大丈夫なように）
@@ -64,7 +68,7 @@ local function fix(d: any): Profile
 	if type(d.st) == "table" then
 		for k, v in d.st do
 			if type(k) == "string" and type(v) == "table" and type(v.best) == "number" then
-				p.st[k] = { best = v.best, time = if type(v.time) == "number" then v.time else 0 }
+				p.st[k] = { best = v.best, time = if type(v.time) == "number" then v.time else 0, s = if type(v.s) == "number" then math.clamp(math.floor(v.s), 1, 3) else 1 }
 			end
 		end
 	end
@@ -93,6 +97,23 @@ local function fix(d: any): Profile
 		p.rk.lv = math.clamp(math.floor(d.rk.lv), 1, 99)
 		p.rk.xp = math.max(0, math.floor(d.rk.xp))
 	end
+	for _, f in { "sr", "ag" } do
+		if type(d[f]) == "table" then
+			for k, v in d[f] do
+				if type(k) == "string" and v == true then
+					(p :: any)[f][k] = true
+				end
+			end
+		end
+	end
+	if type(d.ac) == "table" then
+		for k, v in d.ac do
+			if type(k) == "string" and type(v) == "number" then
+				p.ac[k] = math.max(0, math.floor(v))
+			end
+		end
+	end
+	p.tut = d.tut == true
 	if type(d.sel) == "string" and p.own[d.sel] then
 		p.sel = d.sel
 	end

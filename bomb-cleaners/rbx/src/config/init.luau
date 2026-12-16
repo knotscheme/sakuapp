@@ -127,6 +127,27 @@ M.Ougi = {
 }
 M.OUGI_WAIT = 0.8 -- 奥義：カットインのあと発動するまでの秒数
 
+-- ストーリーの星（★1 クリア / ★2 ノーダメージ / ★3 制限時間の半分以内）と、キャラごとの星の報酬
+M.StoryStars = {
+	REWARDS = { { n = 3, coins = 200 }, { n = 6, coins = 400 }, { n = 9, coins = 800 } },
+}
+
+-- 実績（ずっと数える。達成したらホームの「実績」で受け取る）
+M.Achievements = {
+	{ id = "box100", key = "box", n = 100, coins = 300, name = "箱を100個こわす" },
+	{ id = "box1000", key = "box", n = 1000, coins = 1500, name = "箱を1000個こわす" },
+	{ id = "ko50", key = "ko", n = 50, coins = 500, name = "50人撃破する" },
+	{ id = "ko300", key = "ko", n = 300, coins = 2000, name = "300人撃破する" },
+	{ id = "ougi20", key = "ougi", n = 20, coins = 300, name = "奥義を20回使う" },
+	{ id = "ougiko10", key = "ougiko", n = 10, coins = 500, name = "奥義で10人撃破する" },
+	{ id = "win10", key = "win", n = 10, coins = 400, name = "対戦で10回勝つ" },
+	{ id = "win100", key = "win", n = 100, coins = 3000, name = "対戦で100回勝つ" },
+	{ id = "play50", key = "play", n = 50, coins = 500, name = "対戦を50回遊ぶ" },
+	{ id = "star9", key = "stars", n = 9, coins = 500, name = "ストーリーの星を9個集める" },
+	{ id = "star36", key = "stars", n = 36, coins = 2000, name = "ストーリーの星を36個集める" },
+	{ id = "hire4", key = "hire", n = 4, coins = 1000, name = "4人全員を仲間にする" },
+}
+
 -- ソウル（画面上の名前）
 M.Soul = {
 	NAME = "ソウル",
