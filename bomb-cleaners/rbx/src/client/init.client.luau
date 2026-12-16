@@ -1121,6 +1121,12 @@ local rewardTxt
 local homeGui
 local prof: any
 local storyModeRef: () -> boolean
+-- 協力レイド：いまのレイドID（レイド用サーバーのときだけ）・ボスの uid・届いた知らせを処理する関数
+local coopRaid: string? = nil
+local coopBossUid = 0
+local onCoopQ: (any) -> () = function() end
+local onCoopMsg: (any) -> () = function() end
+local bossBarUpd: (any) -> () = function() end
 local askBox: (string, string, string, string, () -> (), () -> ()) -> () -- はい／いいえ の確認（チーム画面の入れかえなど）
 local drawCoins: () -> ()
 local treasureFx
@@ -1499,30 +1505,43 @@ do
 	startBtn.BackgroundTransparency = 1
 	startBtn.ScaleType = Enum.ScaleType.Stretch
 	startBtn.Size = UDim2.fromOffset(300, 92)
-	startBtn.Position = UDim2.new(0, 24, 0.36, 0)
+	startBtn.Position = UDim2.new(0, 24, 0.30, 0)
 	setImg(startBtn :: any, "dBanner")
 	startBtn.Parent = pHome
 	uimg("dBattle", startBtn, UDim2.fromOffset(58, 58), UDim2.new(0, 22, 0.5, 0), Vector2.new(0, 0.5))
 	local sl = utext(startBtn, UDim2.new(1, -96, 0.7, 0), UDim2.new(0, 90, 0.5, 0), 30, YEL, Vector2.new(0, 0.5))
 	sl.TextXAlignment = Enum.TextXAlignment.Left
 	sl.Text = "チーム対戦"
-	sub = utext(pHome, UDim2.fromOffset(300, 24), UDim2.new(0, 24, 0.36, 96), 15)
+	sub = utext(pHome, UDim2.fromOffset(300, 24), UDim2.new(0, 24, 0.30, 96), 15)
 	sub.Text = "オンラインで3対3　3分　撃破数で勝負"
-	local hName = utext(pHome, UDim2.fromOffset(300, 34), UDim2.new(0, 24, 0.36, -70), 26)
+	local hName = utext(pHome, UDim2.fromOffset(300, 34), UDim2.new(0, 24, 0.30, -70), 26)
 	hName.TextXAlignment = Enum.TextXAlignment.Left
-	local hLv = utext(pHome, UDim2.fromOffset(300, 24), UDim2.new(0, 24, 0.36, -38), 16, YEL)
+	local hLv = utext(pHome, UDim2.fromOffset(300, 24), UDim2.new(0, 24, 0.30, -38), 16, YEL)
 	-- つづきから（使用中のキャラの編の、次のステージ）
 	local contBtn = Instance.new("ImageButton")
 	contBtn.BackgroundTransparency = 1
 	contBtn.ScaleType = Enum.ScaleType.Stretch
 	contBtn.Size = UDim2.fromOffset(300, 52)
-	contBtn.Position = UDim2.new(0, 24, 0.36, 124)
+	contBtn.Position = UDim2.new(0, 24, 0.30, 124)
 	setImg(contBtn :: any, "dPlate")
 	contBtn.Parent = pHome
 	uimg("dStory", contBtn, UDim2.fromOffset(38, 38), UDim2.new(0, 16, 0.5, 0), Vector2.new(0, 0.5))
 	local contL = utext(contBtn, UDim2.new(1, -74, 0.7, 0), UDim2.new(0, 62, 0.5, 0), 17, CREAM, Vector2.new(0, 0.5))
 	contL.TextScaled = true
 	contL.TextXAlignment = Enum.TextXAlignment.Left
+	-- 協力レイド（みんなでボスをたおす）
+	local raidBtn = Instance.new("ImageButton")
+	raidBtn.BackgroundTransparency = 1
+	raidBtn.ScaleType = Enum.ScaleType.Stretch
+	raidBtn.Size = UDim2.fromOffset(300, 52)
+	raidBtn.Position = UDim2.new(0, 24, 0.30, 184)
+	setImg(raidBtn :: any, "dPlate")
+	raidBtn.Parent = pHome
+	uimg("dFlame", raidBtn, UDim2.fromOffset(38, 38), UDim2.new(0, 16, 0.5, 0), Vector2.new(0, 0.5))
+	local raidL = utext(raidBtn, UDim2.new(1, -74, 0.7, 0), UDim2.new(0, 62, 0.5, 0), 17, YEL, Vector2.new(0, 0.5))
+	raidL.TextScaled = true
+	raidL.TextXAlignment = Enum.TextXAlignment.Left
+	raidL.Text = "協力レイド　みんなでボス討伐"
 	local contStage: string? = nil
 
 	-- キャラをタップすると一言
@@ -1570,6 +1589,10 @@ do
 		end)
 	end
 	startBtn.Activated:Connect(goPlay)
+	raidBtn.Activated:Connect(function()
+		sfx("sfx_tap", 0.5)
+		showTab("raid")
+	end)
 	contBtn.Activated:Connect(function()
 		if contStage and prof then
 			ev:FireServer({ t = "story", c = contStage, w = prof.sel })
@@ -1870,8 +1893,105 @@ do
 		end
 	end
 
+	-- 協力レイドのページ
+	local pRaid = page("raid")
+	local raidTitle = utext(pRaid, UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, 4), 20, YEL)
+	raidTitle.Text = "協力レイド　最大3人でボスをたおしてコインをかせごう（足りない分は CPU が味方）"
+	raidTitle.TextScaled = true
+	local raidBack = homeBtnMake(pRaid, "もどる", UDim2.fromOffset(90, 34), UDim2.new(0, 12, 0, 40))
+	raidBack.Activated:Connect(function()
+		showTab("home")
+	end)
+	type RCard = { b: ImageButton, bl: TextLabel, sub: TextLabel, r: any }
+	local rCards: { RCard } = {}
+	local queued: string? = nil
+	local openOf: { [string]: boolean } = {}
+	for i, r in Config.Coop.Raids do
+		local col, rw = (i - 1) % 4, (i - 1) // 4
+		local f = card(pRaid, UDim2.fromOffset(190, 150), UDim2.new(0.5, -392 + col * 198 + (if rw == 1 then 99 else 0), 0, 40 + rw * 158))
+		uimg("por_" .. r.boss .. "_normal", f, UDim2.fromOffset(64, 64), UDim2.fromOffset(8, 8))
+		local en = Config.Enemies[r.boss]
+		local nm = utext(f, UDim2.new(1, -80, 0, 22), UDim2.fromOffset(76, 12), 15)
+		nm.TextXAlignment = Enum.TextXAlignment.Left
+		nm.TextScaled = true
+		nm.Text = "第" .. r.ch .. "章　" .. (if en then en.name else "")
+		local rwd = utext(f, UDim2.new(1, -80, 0, 18), UDim2.fromOffset(76, 40), 14, YEL)
+		rwd.TextXAlignment = Enum.TextXAlignment.Left
+		rwd.Text = r.coins .. " コイン"
+		local sub = utext(f, UDim2.new(1, -12, 0, 18), UDim2.fromOffset(6, 76), 13)
+		local b, bl = homeBtnMake(f, "", UDim2.fromOffset(140, 34), UDim2.new(0.5, 0, 1, -8), Vector2.new(0.5, 1))
+		local rid = r.id
+		b.Activated:Connect(function()
+			if queued == rid then
+				ev:FireServer({ t = "coopCancel" })
+				return
+			end
+			if not openOf[rid] then
+				toast("ストーリー " .. r.need .. " をクリアすると参加できます")
+				return
+			end
+			ev:FireServer({ t = "coopQ", r = rid })
+			onCoopQ({ r = rid, n = 1, sec = Config.Coop.QUEUE_WAIT })
+		end)
+		table.insert(rCards, { b = b, bl = bl, sub = sub, r = r })
+	end
+	local qBar = card(pRaid, UDim2.fromOffset(520, 46), UDim2.new(0.5, 0, 0, 40 + 2 * 158))
+	qBar.AnchorPoint = Vector2.new(0.5, 0)
+	qBar.Visible = false
+	local qTxt = utext(qBar, UDim2.new(1, -150, 1, 0), UDim2.fromOffset(14, 0), 17)
+	qTxt.TextXAlignment = Enum.TextXAlignment.Left
+	local qCancel = homeBtnMake(qBar, "やめる", UDim2.fromOffset(110, 34), UDim2.new(1, -10, 0.5, 0), Vector2.new(1, 0.5))
+	qCancel.Activated:Connect(function()
+		ev:FireServer({ t = "coopCancel" })
+	end)
+	local function raidOpenC(r: any): boolean
+		if not prof then
+			return false
+		end
+		for _, ch in Config.Characters do
+			local key = if ch.id == "minato" then r.need else ch.id .. ":" .. r.need
+			if prof.st[key] then
+				return true
+			end
+		end
+		return false
+	end
+	local function drawRaid()
+		for _, rc in rCards do
+			local open = raidOpenC(rc.r)
+			openOf[rc.r.id] = open
+			if queued == rc.r.id then
+				btnState(rc.b, rc.bl, "募集をやめる", true)
+				rc.sub.Text = "仲間を募集中…"
+			elseif open then
+				btnState(rc.b, rc.bl, if queued then "こちらに変える" else "参加する", true)
+				rc.sub.Text = "撃破ごとに +" .. Config.Coop.KO_COINS .. " コイン"
+			else
+				btnState(rc.b, rc.bl, "まだ参加できない", false)
+				rc.sub.Text = "ストーリー " .. rc.r.need .. " クリアで解放"
+			end
+		end
+	end
+	onCoopQ = function(m: any)
+		if m.r == "" or m.r == nil then
+			queued = nil
+			qBar.Visible = false
+		else
+			queued = m.r
+			qBar.Visible = true
+			if m.go then
+				qTxt.Text = "出発！　レイドへ移動中…"
+				showTpLoad("story")
+			else
+				qTxt.Text = string.format("仲間を募集中　%d/%d人　あと %d 秒で出発", m.n or 1, Config.Coop.MAX, m.sec or 0)
+			end
+		end
+		drawRaid()
+	end
+
 	drawHome = function()
 		drawShop()
+		drawRaid()
 		if not prof then
 			hName.Text = "読み込み中…"
 			return
@@ -2120,7 +2240,9 @@ do
 	end
 	homeBtn.Activated:Connect(function()
 		local fighting = phase == "play" or phase == "ready"
-		if storyModeRef() and fighting then
+		if coopRaid and fighting then
+			confirmBox("レイドを抜けますか？", "抜けるとホームに戻ります。\nこの回の討伐報酬はもらえません。", "抜ける", leaveNow)
+		elseif storyModeRef() and fighting then
 			confirmBox("リタイアしますか？", "このステージは失敗になり、クリア報酬はもらえません。\n拾ったお宝のコインはそのままです。", "リタイア", leaveNow)
 		elseif fighting then
 			confirmBox("試合を抜けますか？", "抜けている間、あなたの枠には CPU が入ります。\n試合が終わる前に「チーム対戦」で戻れば、続きから参加できます。\n戻らなければ、勝敗と撃破のコインはもらえません。", "抜ける", leaveNow)
@@ -2799,7 +2921,7 @@ do
 	rBody.LineHeight = 1.25
 	local rNext, rNextL = homeBtnMake(rCard, "次のステージへ", UDim2.fromOffset(140, 46), UDim2.new(0, 14, 1, -60))
 	local rRetry = homeBtnMake(rCard, "もう一度", UDim2.fromOffset(140, 46), UDim2.new(0.5, 0, 1, -60), Vector2.new(0.5, 0))
-	local rMap = homeBtnMake(rCard, "マップに戻る", UDim2.fromOffset(140, 46), UDim2.new(1, -154, 1, -60))
+	local rMap, rMapL = homeBtnMake(rCard, "マップに戻る", UDim2.fromOffset(140, 46), UDim2.new(1, -154, 1, -60))
 	_ = rNextL
 
 	local function enemyOfStage(id: string): string
@@ -2851,6 +2973,7 @@ do
 		end
 		rBody.Text = table.concat(lines, "\n")
 		rNext.Visible = m.nxt ~= nil
+		rMapL.Text = "マップに戻る"
 		resGui.Enabled = true
 	end
 
@@ -2870,8 +2993,86 @@ do
 		ev:FireServer({ t = "home" })
 		showTpLoad("start")
 		homeGui.Enabled = true
-		showTab("story")
+		showTab(if coopRaid then "home" else "story")
 	end)
+
+	-- 協力レイド：ボスの体力バー
+	local bossGui = Instance.new("ScreenGui")
+	bossGui.Name = "BC_Boss"
+	bossGui.ResetOnSpawn = false
+	bossGui.IgnoreGuiInset = true
+	bossGui.DisplayOrder = 4
+	bossGui.Enabled = false
+	bossGui.Parent = pgui
+	local bossBg = Instance.new("Frame")
+	bossBg.BackgroundColor3 = NAVY
+	bossBg.BackgroundTransparency = 0.15
+	bossBg.AnchorPoint = Vector2.new(0.5, 0)
+	bossBg.Position = UDim2.new(0.5, 0, 0, 70)
+	bossBg.Size = UDim2.fromOffset(340, 26)
+	bossBg.Parent = bossGui
+	Instance.new("UICorner", bossBg).CornerRadius = UDim.new(0, 8)
+	local bossSt = Instance.new("UIStroke")
+	bossSt.Color = YEL
+	bossSt.Thickness = 2
+	bossSt.Parent = bossBg
+	local bossFill = Instance.new("Frame")
+	bossFill.BackgroundColor3 = Color3.fromRGB(230, 50, 80)
+	bossFill.BorderSizePixel = 0
+	bossFill.Size = UDim2.fromScale(1, 1)
+	bossFill.Parent = bossBg
+	Instance.new("UICorner", bossFill).CornerRadius = UDim.new(0, 8)
+	local bossTxt = utext(bossBg, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), 15)
+	bossTxt.ZIndex = 2
+	bossBarUpd = function(s: any)
+		local hp, mx = math.max(0, s[5] or 0), math.max(1, s[11] or 1)
+		local en = type(s[12]) == "string" and Config.Enemies[s[12]]
+		bossFill.Size = UDim2.fromScale(math.clamp(hp / mx, 0, 1), 1)
+		bossTxt.Text = (if en then en.name else "ボス") .. "　" .. hp .. " / " .. mx
+		bossGui.Enabled = phase == "play" or phase == "ready"
+	end
+
+	local function showCoop(m: any)
+		rTitle.Text = if m.clear then "討伐成功！" else "時間切れ…"
+		rTitle.TextColor3 = if m.clear then YEL else Color3.fromRGB(150, 170, 230)
+		local lines = {}
+		if m.clear then
+			table.insert(lines, "みんなでボスをたおした！")
+		else
+			table.insert(lines, "ボスに与えたダメージ　" .. (m.dmg or 0) .. "%")
+		end
+		table.insert(lines, "討伐の報酬　+" .. (m.base or 0))
+		table.insert(lines, "撃破 " .. (m.ko or 0) .. " 体　+" .. (m.koCoins or 0))
+		if m.vip then
+			table.insert(lines, "<font color=\"#FFD21E\">VIP ボーナスつき</font>")
+		end
+		table.insert(lines, "<font color=\"#FFD21E\" size=\"26\">合計　+" .. (m.coins or 0) .. " コイン</font>")
+		if m.treasure and m.treasure > 0 then
+			table.insert(lines, "お宝コイン　+" .. m.treasure)
+		end
+		rBody.Text = table.concat(lines, "\n")
+		rNext.Visible = false
+		rMapL.Text = "ホームへ"
+		resGui.Enabled = true
+	end
+	onCoopMsg = function(m: any)
+		if m.t == "coopBoss" then
+			coopBossUid = m.uid
+		elseif m.t == "ready" then
+			if coopRaid then
+				resGui.Enabled = false
+			end
+		elseif m.t == "coopResult" then
+			bossGui.Enabled = false
+			playBgm("")
+			sfx(if m.clear then "sfx_win" else "sfx_lose", 0.7)
+			phase = "result"
+			winTeam = if m.clear then 1 else 2
+			task.delay(1.6, function()
+				showCoop(m)
+			end)
+		end
+	end
 
 	storyModeRef = function()
 		return storyMode
@@ -2883,7 +3084,16 @@ do
 		if type(m.who) == "string" and Script[m.who] then
 			storyHero = m.who
 		end
-		if storyMode then
+		if type(m.coop) == "string" then
+			-- 協力レイド：会話はなし。仲間がそろうと始まる
+			coopRaid = m.coop
+			coopBossUid = if type(m.boss) == "number" then m.boss else 0
+			resGui.Enabled = false
+			homeGui.Enabled = false
+			if phase == "wait" or phase == "" then
+				toast("仲間を待っています…")
+			end
+		elseif storyMode then
 			preDialogue(m.stage)
 		end
 	end
@@ -3999,6 +4209,10 @@ ev.OnClientEvent:Connect(function(m)
 		onMode(m)
 	elseif m.t == "storyResult" then
 		onStoryResult(m)
+	elseif m.t == "coopBoss" or m.t == "coopResult" then
+		onCoopMsg(m)
+	elseif m.t == "coopQ" then
+		onCoopQ(m)
 	elseif m.t == "rankUp" then
 		sfx("sfx_full", 0.7)
 		toast("リーダーランクが " .. m.lv .. " に上がった！　+" .. m.coins .. "コイン")
@@ -4027,6 +4241,7 @@ ev.OnClientEvent:Connect(function(m)
 		drawTeam()
 	elseif m.t == "ready" then
 		teamGui.Enabled = false
+		onCoopMsg(m)
 		if not storyModeRef() then
 			-- 対戦のロード画面を少しだけ見せる
 			local lg = LoadUI.make("vs")
@@ -4155,6 +4370,9 @@ stateEv.OnClientEvent:Connect(function(list, info)
 		a.char = s[10] or 1
 		a.ek = if type(s[12]) == "string" then s[12] else nil
 		a.skin = if type(s[13]) == "string" then s[13] else nil
+		if uid == coopBossUid and coopRaid then
+			bossBarUpd(s)
+		end
 		if uid == me.UserId then
 			mine.gauge = s[8] or 0
 		end

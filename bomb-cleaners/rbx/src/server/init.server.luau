@@ -24,7 +24,7 @@ local storyJoin: (Player) -> () = function() end
 local startStory: () -> () = function() end
 local storyEnd: (boolean) -> () = function() end
 -- 協力レイド（レイド用サーバーのときだけ raid が入る）
-local coop: { raid: any, n: number, first: number, reinfT: number, started: boolean, bossMax: number, reinfN: number } = { raid = nil, n = 1, first = 0, reinfT = 0, started = false, bossMax = 1, reinfN = 0 }
+local coop: { raid: any, n: number, first: number, reinfT: number, started: boolean, bossMax: number, reinfN: number, bossId: number } = { raid = nil, n = 1, first = 0, reinfT = 0, started = false, bossMax = 1, reinfN = 0, bossId = 0 }
 local startCoop: () -> () = function() end
 local coopEnd: (boolean) -> () = function() end
 local coopQ: { [string]: { uids: { number }, t0: number } } = {} -- 対戦サーバーでの募集
@@ -1163,17 +1163,24 @@ storyJoin = function(plr: Player)
 					slot += 1
 				end
 			end
-			local p = newEnt(plr.UserId, plr, math.min(slot, MT.TEAM_SIZE), wantChar({ id = plr.UserId, plr = plr } :: any))
+			local p = newEnt(plr.UserId, plr, math.min(slot, MT.TEAM_SIZE), 1)
 			ents[p.id] = p
+			-- 途中から：同じ枠の味方 CPU と入れかわる
+			for id, q in ents do
+				if not q.plr and q.team == 1 and q.slot == p.slot then
+					ents[id] = nil
+				end
+			end
+			giveChar(p, wantChar(p))
 			applyProfile(p)
 			p.hp = pMaxHp(p)
+			if match.phase ~= "wait" then
+				spawnAt(p)
+			end
 		end
 		ev:FireClient(plr, snapshot())
 		sendData(plr)
-		ev:FireClient(plr, { t = "mode", story = true, coop = coop.raid.id, stage = "", who = "minato", n = coop.n })
-		if coop.started and match.phase ~= "wait" then
-			ev:FireClient(plr, { t = "toast", text = "レイドはもう始まっています。次の回から参加できます" })
-		end
+		ev:FireClient(plr, { t = "mode", story = true, coop = coop.raid.id, stage = "", who = "minato", n = coop.n, boss = coop.bossId })
 		return
 	end
 	local idx = (type(td) == "table" and type(td.stage) == "string" and storyIndex(td.stage)) or 1
@@ -1213,6 +1220,75 @@ local function bestTier(prof: Data.Profile): number
 	end
 	return t
 end
+-- レイドに入れるか：どれかのキャラでその章のボス（need）をクリア済み
+local function raidOpen(prof: Data.Profile, r: any): boolean
+	for _, ch in Config.Characters do
+		if prof.st[skey(ch.id, r.need)] ~= nil then
+			return true
+		end
+	end
+	return false
+end
+-- 募集中の人に、人数と残り時間を知らせる
+local function coopInfo()
+	for rid, q in coopQ do
+		for i = #q.uids, 1, -1 do
+			if not Players:GetPlayerByUserId(q.uids[i]) then
+				table.remove(q.uids, i)
+			end
+		end
+		local sec = math.max(0, math.ceil(Config.Coop.QUEUE_WAIT - (now() - q.t0)))
+		for _, u in q.uids do
+			local pl = Players:GetPlayerByUserId(u)
+			if pl then
+				ev:FireClient(pl, { t = "coopQ", r = rid, n = #q.uids, sec = sec })
+			end
+		end
+	end
+end
+-- 3人そろうか時間がたったら、みんなでレイド用のサーバーへ
+if not STORY_MODE then
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			coopInfo()
+			for rid, q in coopQ do
+				if #q.uids > 0 and (#q.uids >= Config.Coop.MAX or now() - q.t0 >= Config.Coop.QUEUE_WAIT) then
+					coopQ[rid] = nil
+					local list = {}
+					for _, u in q.uids do
+						local pl = Players:GetPlayerByUserId(u)
+						if pl then
+							leaveMatch(u)
+							task.spawn(Data.save, u)
+							table.insert(list, pl)
+						end
+					end
+					if #list > 0 then
+						for _, pl in list do
+							ev:FireClient(pl, { t = "coopQ", r = rid, n = #list, sec = 0, go = true })
+						end
+						task.spawn(function()
+							local opt = Instance.new("TeleportOptions")
+							opt.ShouldReserveServer = true
+							opt:SetTeleportData({ mode = "coop", raid = rid, n = #list })
+							local okT = pcall(function()
+								TPS:TeleportAsync(game.PlaceId, list, opt)
+							end)
+							if not okT then
+								for _, pl in list do
+									ev:FireClient(pl, { t = "coopQ", r = "" })
+									ev:FireClient(pl, { t = "toast", text = "移動できませんでした。もう一度ためしてください" })
+								end
+							end
+						end)
+					end
+				end
+			end
+		end
+	end)
+end
+
 local function lobby(plr: Player, msg: any): boolean
 	local uid = plr.UserId
 	local prof = Data.get(uid)
@@ -1470,6 +1546,38 @@ local function lobby(plr: Player, msg: any): boolean
 				end
 			end)
 		end
+	elseif (msg.t == "storyGo" or msg.t == "storyRetry") and coop.raid then
+		-- レイド：もう一度（全員でやり直し）
+		if match.phase == "result" then
+			startCoop()
+		end
+	elseif msg.t == "coopQ" then
+		-- レイドの仲間募集に入る
+		local r = if type(msg.r) == "string" then RAID_BY_ID[msg.r] else nil
+		if not STORY_MODE and r and raidOpen(prof, r) then
+			for _, q in coopQ do
+				local i = table.find(q.uids, uid)
+				if i then
+					table.remove(q.uids, i)
+				end
+			end
+			local q = coopQ[r.id]
+			if not q or #q.uids == 0 then
+				q = { uids = {}, t0 = now() }
+				coopQ[r.id] = q
+			end
+			table.insert(q.uids, uid)
+			coopInfo()
+		end
+	elseif msg.t == "coopCancel" then
+		for _, q in coopQ do
+			local i = table.find(q.uids, uid)
+			if i then
+				table.remove(q.uids, i)
+			end
+		end
+		ev:FireClient(plr, { t = "coopQ", r = "" })
+		coopInfo()
 	elseif msg.t == "storyGo" or msg.t == "storyRetry" then
 		if STORY_MODE and (match.phase == "wait" or match.phase == "result") then
 			if msg.t == "storyRetry" then
@@ -1481,7 +1589,7 @@ local function lobby(plr: Player, msg: any): boolean
 			end
 		end
 	elseif msg.t == "storyNext" then
-		if STORY_MODE and match.phase == "result" and story.cleared and Config.Story[story.idx + 1] then
+		if STORY_MODE and not coop.raid and match.phase == "result" and story.cleared and Config.Story[story.idx + 1] then
 			story.idx += 1
 			story.cleared = false
 			match.phase = "wait"
@@ -2148,6 +2256,80 @@ storyEnd = function(clear: boolean)
 	end
 end
 
+-- 協力レイド：人＋味方CPUで3人、相手はボスと手下2体
+startCoop = function()
+	local r = coop.raid
+	local C = Config.Coop
+	coop.started = true
+	coop.reinfT = 0
+	coop.reinfN = 0
+	for id, p in ents do
+		if not p.plr then
+			ents[id] = nil
+		end
+	end
+	local slot = 0
+	for _, p in ents do
+		slot += 1
+		p.slot, p.team, p.mhp, p.boss, p.deadT = math.min(slot, MT.TEAM_SIZE), 1, nil, nil, nil
+	end
+	local humans = slot
+	for s2 = slot + 1, MT.TEAM_SIZE do
+		cpuSeq += 1
+		local a = newEnt(-cpuSeq, nil, s2, 1)
+		a.char = freeChar(1, nil)
+		ents[a.id] = a
+	end
+	cpuSeq += 1
+	local b = newEnt(-cpuSeq, nil, MT.TEAM_SIZE + 1, 2)
+	b.ek = r.boss
+	b.boss = true
+	local base = math.max(1, math.ceil(Config.Enemies[r.boss].hp * Config.StoryEase.HP))
+	b.mhp = math.ceil(base * C.HP_MUL * (1 + C.HP_PER_PLAYER * (math.max(1, humans) - 1)))
+	coop.bossMax = b.mhp :: number
+	coop.bossId = b.id
+	ents[b.id] = b
+	for i, ek in r.mobs do
+		cpuSeq += 1
+		local m = newEnt(-cpuSeq, nil, MT.TEAM_SIZE + 1 + i, 2 + i)
+		m.ek = ek
+		ents[m.id] = m
+	end
+	startMatch()
+	ev:FireAllClients({ t = "coopBoss", uid = b.id, raid = r.id })
+end
+
+-- レイドの結果：成功なら報酬、失敗でもボスに与えたダメージ分を少し
+coopEnd = function(clear: boolean)
+	local r = coop.raid
+	local C = Config.Coop
+	match.phase = "result"
+	match.t = math.huge
+	local boss = ents[coop.bossId]
+	local dmg = 0
+	if boss then
+		dmg = if boss.down > 0 then 1 else 1 - math.max(0, boss.hp) / coop.bossMax
+	end
+	for _, p in ents do
+		local prof = p.plr and Data.get(p.id)
+		if prof and p.plr then
+			local base = if clear then r.coins else math.floor(r.coins * C.FAIL_RATE * dmg)
+			local koC = p.ko * C.KO_COINS
+			local coins = base + koC
+			local vip = vipOf(p.id)
+			if vip then
+				coins = math.floor(coins * Config.Shop.VIP_MUL)
+			end
+			prof.coins += coins
+			Data.touch(p.id)
+			addXp(p.plr, (if clear then Config.Rank.STORY_CLEAR else Config.Rank.STORY_FAIL) + p.ko * Config.Rank.KO)
+			fire(p, { t = "coopResult", clear = clear, raid = r.id, coins = coins, base = base, ko = p.ko, koCoins = koC, treasure = p.earn, vip = vip, dmg = math.floor(dmg * 100) })
+			sendData(p.plr)
+			task.spawn(Data.save, p.id)
+		end
+	end
+end
+
 -- 夜明け：外周から1周ずつ壁にする
 local function dawnRing()
 	match.rings += 1
@@ -2246,6 +2428,8 @@ RunService.Heartbeat:Connect(function(dt)
 	if match.phase == "wait" then
 		if humanCount() > 0 and not STORY_MODE then
 			enterLobby()
+		elseif coop.raid and not coop.started and humanCount() > 0 and (humanCount() >= coop.n or t - coop.first >= Config.Coop.JOIN_WAIT) then
+			startCoop()
 		end
 	elseif match.phase == "lobby" then
 		match.t -= dt
@@ -2278,20 +2462,63 @@ RunService.Heartbeat:Connect(function(dt)
 		match.t -= dt
 		if match.t <= 0 then
 			match.phase = "play"
-			match.t = if STORY_MODE then Config.Story[story.idx].time else MT.TIME
+			match.t = if coop.raid then Config.Coop.TIME elseif STORY_MODE then Config.Story[story.idx].time else MT.TIME
 			ev:FireAllClients({ t = "go" })
 		end
 	elseif match.phase == "play" then
 		match.t -= dt
 		local left = match.t
 		local due = 0
-		if left <= MT.DAWN_AT and (not STORY_MODE or Config.Story[story.idx].dawn) then
+		if left <= MT.DAWN_AT and (not STORY_MODE or (not coop.raid and Config.Story[story.idx].dawn)) then
 			due = math.min(MT.DAWN_RINGS, 1 + math.floor((MT.DAWN_AT - left) / MT.DAWN_EVERY))
 		end
 		while match.rings < due do
 			dawnRing()
 		end
-		if STORY_MODE then
+		if coop.raid then
+			-- レイド：ボスを倒せば成功、時間切れで失敗。手下は増援で出てくる
+			local bossDown, mobs = false, 0
+			for id, p in ents do
+				if p.boss then
+					bossDown = p.down > 0
+				elseif p.team == 2 then
+					if p.down > 0 then
+						p.deadT = p.deadT or t
+						if t - (p.deadT :: number) > 2.5 then
+							ents[id] = nil
+						end
+					else
+						mobs += 1
+					end
+				end
+			end
+			if humanCount() == 0 then
+				match.phase = "wait"
+				coop.started = false
+				coop.first = t
+			elseif bossDown then
+				coopEnd(true)
+			elseif left <= 0 then
+				coopEnd(false)
+			else
+				coop.reinfT += dt
+				if coop.reinfT >= Config.Coop.REINF_EVERY then
+					coop.reinfT = 0
+					if mobs < Config.Coop.REINF_MAX then
+						coop.reinfN += 1
+						cpuSeq += 1
+						local list = coop.raid.mobs
+						local e = newEnt(-cpuSeq, nil, MT.TEAM_SIZE + 2 + coop.reinfN % 2, 2)
+						e.ek = list[rng:NextInteger(1, #list)]
+						ents[e.id] = e
+						applyProfile(e)
+						e.hp = pMaxHp(e)
+						e.inv = R.RESPAWN_INVULN
+						spawnAt(e)
+					end
+				end
+			end
+		elseif STORY_MODE then
 			-- 敵が全員気絶でクリア、自分たちが全員気絶か時間切れで失敗
 			local aliveE, aliveP, anyP = 0, 0, false
 			for _, p in ents do
@@ -2388,7 +2615,7 @@ RunService.Heartbeat:Connect(function(dt)
 		for _, p in ents do
 			if p.down > 0 then
 				p.down -= dt
-				if p.down <= 0 and STORY_MODE then
+				if p.down <= 0 and STORY_MODE and not (coop.raid and p.team == 1) then
 					p.down = 0.001 -- ストーリーは再出現しない
 				elseif p.down <= 0 then
 					p.down = 0
