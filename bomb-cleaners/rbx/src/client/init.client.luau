@@ -2203,14 +2203,14 @@ do
 	-- 協力レイドのページ
 	local pRaid = page("raid")
 	-- 見出し（リボン）と、ひとことの説明
-	local raidRib = uimg("resRibbon", pRaid, UDim2.fromOffset(300, 72), UDim2.new(0.5, 0, 0, -22), Vector2.new(0.5, 0))
+	local raidRib = uimg("resRibbon", pRaid, UDim2.fromOffset(240, 58), UDim2.new(0.5, 0, 0, 0), Vector2.new(0.5, 0))
 	raidRib.ScaleType = Enum.ScaleType.Stretch
-	local raidTitle = utext(raidRib, UDim2.new(0.66, 0, 0, 26), UDim2.new(0.5, 0, 0, 24), 18, NAVY, Vector2.new(0.5, 0.5))
+	local raidTitle = utext(raidRib, UDim2.new(0.66, 0, 0, 22), UDim2.new(0.5, 0, 0, 20), 16, NAVY, Vector2.new(0.5, 0.5))
 	raidTitle.TextStrokeTransparency = 1
 	raidTitle.Text = "協力レイド"
-	local raidSub = utext(pRaid, UDim2.fromOffset(600, 20), UDim2.new(0.5, 0, 0, 46), 14, CREAM, Vector2.new(0.5, 0))
+	local raidSub = utext(pRaid, UDim2.fromOffset(600, 18), UDim2.new(0.5, 0, 0, 58), 13, CREAM, Vector2.new(0.5, 0))
 	raidSub.Text = "最大3人でボスをたおしてコインをかせごう（足りない分は CPU が味方）"
-	local raidBack = homeBtnMake(pRaid, "もどる", UDim2.fromOffset(90, 34), UDim2.new(0, 12, 0, 2))
+	local raidBack = homeBtnMake(pRaid, "もどる", UDim2.fromOffset(90, 34), UDim2.new(0, 12, 0, 12))
 	raidBack.Activated:Connect(function()
 		showTab("home")
 	end)
@@ -2223,8 +2223,8 @@ do
 	rList.BackgroundTransparency = 1
 	rList.BorderSizePixel = 0
 	rList.AnchorPoint = Vector2.new(0.5, 0)
-	rList.Position = UDim2.new(0.5, 0, 0, 70)
-	rList.Size = UDim2.fromOffset(860, 238)
+	rList.Position = UDim2.new(0.5, 0, 0, 82)
+	rList.Size = UDim2.fromOffset(900, 282)
 	rList.CanvasSize = UDim2.new()
 	rList.AutomaticCanvasSize = Enum.AutomaticSize.X
 	rList.ScrollingDirection = Enum.ScrollingDirection.X
@@ -2239,7 +2239,7 @@ do
 	for i, r in Config.Coop.Raids do
 		local f = Instance.new("Frame")
 		f.BackgroundTransparency = 1
-		f.Size = UDim2.fromOffset(150, 226)
+		f.Size = UDim2.fromOffset(180, 270)
 		f.LayoutOrder = i
 		f.Parent = rList
 		local win = Instance.new("Frame")
@@ -2262,18 +2262,18 @@ do
 		shade.Parent = win
 		local frame = uimg("stCardBoss", f, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0))
 		frame.ScaleType = Enum.ScaleType.Stretch
-		local lock = uimg("stLock", f, UDim2.fromOffset(42, 56), UDim2.fromScale(0.5, 0.29), Vector2.new(0.5, 0.5))
+		local lock = uimg("stLock", f, UDim2.fromOffset(50, 66), UDim2.fromScale(0.5, 0.29), Vector2.new(0.5, 0.5))
 		-- 帯：第何章
-		local chL = utext(f, UDim2.new(1, -30, 0, 22), UDim2.new(0.5, 0, 0.565, 0), 17, Color3.new(1, 1, 1), Vector2.new(0.5, 0.5))
+		local chL = utext(f, UDim2.new(1, -30, 0, 24), UDim2.new(0.5, 0, 0.565, 0), 20, Color3.new(1, 1, 1), Vector2.new(0.5, 0.5))
 		chL.Text = "第" .. r.ch .. "章"
 		-- 下のパネル：ボスの名前・報酬・説明・ボタン
 		local en = Config.Enemies[r.boss]
-		local nm = utext(f, UDim2.new(1, -28, 0, 16), UDim2.new(0.5, 0, 0, 142), 13, CREAM, Vector2.new(0.5, 0))
+		local nm = utext(f, UDim2.new(1, -34, 0, 18), UDim2.new(0.5, 0, 0, 170), 15, CREAM, Vector2.new(0.5, 0))
 		nm.Text = if en then en.name else ""
-		local rwd = utext(f, UDim2.new(1, -28, 0, 15), UDim2.new(0.5, 0, 0, 158), 13, YEL, Vector2.new(0.5, 0))
+		local rwd = utext(f, UDim2.new(1, -34, 0, 17), UDim2.new(0.5, 0, 0, 189), 15, YEL, Vector2.new(0.5, 0))
 		rwd.Text = r.coins .. " コイン"
-		local sub = utext(f, UDim2.new(1, -28, 0, 13), UDim2.new(0.5, 0, 0, 173), 10, Color3.fromRGB(200, 204, 240), Vector2.new(0.5, 0))
-		local b, bl = homeBtnMake(f, "", UDim2.fromOffset(112, 26), UDim2.new(0.5, 0, 0, 188), Vector2.new(0.5, 0))
+		local sub = utext(f, UDim2.new(1, -34, 0, 14), UDim2.new(0.5, 0, 0, 207), 11, Color3.fromRGB(200, 204, 240), Vector2.new(0.5, 0))
+		local b, bl = homeBtnMake(f, "", UDim2.fromOffset(130, 30), UDim2.new(0.5, 0, 0, 224), Vector2.new(0.5, 0))
 		local rid = r.id
 		b.Activated:Connect(function()
 			if queued == rid then
@@ -2289,7 +2289,7 @@ do
 		end)
 		table.insert(rCards, { b = b, bl = bl, sub = sub, r = r, shade = shade, lock = lock, foe = foe })
 	end
-	local qBar = card(pRaid, UDim2.fromOffset(520, 46), UDim2.new(0.5, 0, 0, 314))
+	local qBar = card(pRaid, UDim2.fromOffset(520, 44), UDim2.new(0.5, 0, 0, 368))
 	qBar.AnchorPoint = Vector2.new(0.5, 0)
 	qBar.Visible = false
 	local qTxt = utext(qBar, UDim2.new(1, -150, 1, 0), UDim2.fromOffset(14, 0), 17)
