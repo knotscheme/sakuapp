@@ -1656,7 +1656,16 @@ do
 
 	-- ストーリー（準備中）
 	local pStory = page("story")
-	local stHead = utext(pStory, UDim2.fromOffset(600, 34), UDim2.new(0.5, 0, 0, 4), 26, CREAM, Vector2.new(0.5, 0))
+	-- 見出しは暗い帯の上に（黄色い背景でも読めるように）
+	local stHeadBg = Instance.new("Frame")
+	stHeadBg.BackgroundColor3 = NAVY
+	stHeadBg.BackgroundTransparency = 0.15
+	stHeadBg.AnchorPoint = Vector2.new(0.5, 0)
+	stHeadBg.Position = UDim2.new(0.5, 0, 0, 2)
+	stHeadBg.Size = UDim2.fromOffset(600, 38)
+	stHeadBg.Parent = pStory
+	Instance.new("UICorner", stHeadBg).CornerRadius = UDim.new(0, 12)
+	local stHead = utext(pStory, UDim2.fromOffset(580, 34), UDim2.new(0.5, 0, 0, 4), 24, CREAM, Vector2.new(0.5, 0))
 	stHead.Text = "第1章　ネオンの路地裏（ミナト編）"
 	type SCard = { f: Frame, l: TextLabel, b: ImageButton, bl: TextLabel, gi: number, mb: ImageButton, mbl: TextLabel }
 	local storyCh = 0 -- 見ている章（0 なら「つづき」の章）
@@ -1912,12 +1921,14 @@ do
 		spRows[i] = r
 	end
 
-	btnState = function(b: ImageButton, l: TextLabel, text: string, on: boolean)
+	-- on：押せる。sel：いま選ばれている（金色に光る）。どちらでもなければ灰色（押せない）
+	btnState = function(b: ImageButton, l: TextLabel, text: string, on: boolean, sel: boolean?)
 		l.Text = text
 		b.Active = on
 		b.AutoButtonColor = on
-		setImg(b :: any, if on then "dBtn" else "dBtnOn")
-		l.TextTransparency = if on then 0 else 0.35
+		setImg(b :: any, if sel then "dBtnOn" else "dBtn")
+		b.ImageColor3 = if on or sel then Color3.new(1, 1, 1) else Color3.fromRGB(120, 120, 140)
+		l.TextTransparency = if on or sel then 0 else 0.4
 	end
 
 	-- ショップ：ボムの着せかえ（コインで買う・つける）
@@ -1975,7 +1986,7 @@ do
 			end
 			bc.price.Text = if own then "持っている" else (if bk then bk.price .. " コイン" else "")
 			if cur == bc.id then
-				btnState(bc.b, bc.bl, "つけている", false)
+				btnState(bc.b, bc.bl, "つけている", false, true)
 			elseif own then
 				btnState(bc.b, bc.bl, "つける", true)
 			else
@@ -2055,7 +2066,7 @@ do
 			local open = raidOpenC(rc.r)
 			openOf[rc.r.id] = open
 			if queued == rc.r.id then
-				btnState(rc.b, rc.bl, "募集をやめる", true)
+				btnState(rc.b, rc.bl, "募集をやめる", true, true)
 				rc.sub.Text = "仲間を募集中…"
 			elseif open then
 				btnState(rc.b, rc.bl, if queued then "こちらに変える" else "参加する", true)
@@ -2152,7 +2163,7 @@ do
 			cc.trait.Text = c.trait .. "\n" .. Stats.traitText(i, lv)
 			cc.use.Visible, cc.up.Visible = own, own
 			if own then
-				btnState(cc.use, cc.useL, if prof.sel == c.id then "使用中" else "使う", prof.sel ~= c.id)
+				btnState(cc.use, cc.useL, if prof.sel == c.id then "使用中" else "使う", prof.sel ~= c.id, prof.sel == c.id)
 				local cost = Config.Progress.UP_COST[lv]
 				if lv >= Config.Progress.MAX_LV or not cost then
 					btnState(cc.up, cc.upL, "最大", false)
@@ -2225,7 +2236,7 @@ do
 			elseif open then
 				txt ..= "\n初回クリア報酬 " .. st.coins .. "コイン"
 			else
-				txt ..= "\n<font color=\"#9AA0C8\">ひとつ前をクリアで解放</font>"
+				txt ..= "\n<font color=\"#C8CCF0\">ひとつ前をクリアで解放</font>"
 			end
 			if st.boss then
 				txt ..= "\n<font color=\"#FF6B6B\">制限時間 " .. st.time .. "秒</font>"
@@ -3382,18 +3393,18 @@ do
 
 	local tTitle = utext(tUi, UDim2.fromOffset(400, 36), UDim2.new(0.5, 0, 0, 14), 28, YEL, Vector2.new(0.5, 0))
 	tTitle.Text = "チーム編成"
-	local tRule = utext(tUi, UDim2.fromOffset(700, 24), UDim2.new(0.5, 0, 1, -110), 18, CREAM, Vector2.new(0.5, 0))
+	local tRule = utext(tUi, UDim2.fromOffset(700, 22), UDim2.new(0.5, 0, 0, 380), 17, CREAM, Vector2.new(0.5, 0))
 	tRule.RichText = true
 	local tTime = utext(tUi, UDim2.fromOffset(400, 24), UDim2.new(0.5, 0, 0, 52), 18, CREAM, Vector2.new(0.5, 0))
 	local tHint = utext(tUi, UDim2.fromOffset(600, 20), UDim2.new(0.5, 0, 1, -86), 14, CREAM, Vector2.new(0.5, 0))
 	tHint.Text = "CPU の枠をタップで移動　人の枠をタップで入れかえのお願い　左下の顔でキャラ変更"
-	tHint.Position = UDim2.new(0.5, 0, 1, -84)
-	local vs = utext(tUi, UDim2.fromOffset(80, 60), UDim2.new(0.5, 0, 0, 84 + 165), 40, YEL, Vector2.new(0.5, 0.5))
+	tHint.Position = UDim2.new(0.5, 0, 0, 404)
+	local vs = utext(tUi, UDim2.fromOffset(80, 60), UDim2.new(0.5, 0, 0, 80 + 147), 40, YEL, Vector2.new(0.5, 0.5))
 	vs.Text = "VS"
 	if SS.tmVs then
 		-- 文字は絵の上にのせる（絵に文字は入れない）
 		local vi = uimg("tmVs", tUi, UDim2.fromOffset(150, 118), UDim2.new(0, 0, 0, 0), Vector2.new(0.5, 0.5))
-		vi.Position = UDim2.new(0.5, 0, 0, 84 + 165)
+		vi.Position = UDim2.new(0.5, 0, 0, 80 + 147)
 		vi.ZIndex = 0
 		vs.ZIndex = 2
 	end
@@ -3409,9 +3420,9 @@ do
 		b.AutoButtonColor = false
 		b.BackgroundColor3 = if team == 1 then Color3.fromRGB(70, 30, 50) else Color3.fromRGB(25, 45, 80)
 		b.BackgroundTransparency = 0.1
-		b.Size = UDim2.fromOffset(286, 104)
+		b.Size = UDim2.fromOffset(286, 94)
 		b.AnchorPoint = Vector2.new(if team == 1 then 1 else 0, 0)
-		b.Position = UDim2.new(0.5, if team == 1 then -66 else 66, 0, 84 + row * 112)
+		b.Position = UDim2.new(0.5, if team == 1 then -66 else 66, 0, 80 + row * 100)
 		b.Parent = tUi
 		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 14)
 		local st = Instance.new("UIStroke")
@@ -4725,6 +4736,10 @@ do
 			return
 		end
 		local t = o :: TextLabel
+		-- キャラの頭の上の名前など（世界に置く札）は対象外
+		if t:FindFirstAncestorWhichIsA("BillboardGui") or t:FindFirstAncestorWhichIsA("SurfaceGui") then
+			return
+		end
 		if t.RichText or t.TextScaled or t.AutomaticSize ~= Enum.AutomaticSize.None or t:GetAttribute("noFit") then
 			return
 		end
