@@ -1100,6 +1100,20 @@ do
 	uimg("dCoin", hCoin, UDim2.fromOffset(44, 44), UDim2.fromOffset(4, 5))
 	local hCoinTxt = utext(hCoin, UDim2.new(1, -60, 1, 0), UDim2.fromOffset(54, 0), 22)
 	hCoinTxt.TextXAlignment = Enum.TextXAlignment.Left
+	-- テスト用：ゲームの持ち主だけ、コインを増やせる「＋」
+	if me.UserId == game.CreatorId and game.CreatorType == Enum.CreatorType.User then
+		local plus = Instance.new("ImageButton")
+		plus.BackgroundTransparency = 1
+		plus.ScaleType = Enum.ScaleType.Fit
+		plus.Size = UDim2.fromOffset(44, 44)
+		plus.AnchorPoint = Vector2.new(0, 0.5)
+		plus.Position = UDim2.new(1, 8, 0.5, 0)
+		setImg(plus :: any, "dPlus")
+		plus.Parent = hCoin
+		plus.Activated:Connect(function()
+			ev:FireServer({ t = "testCoins" })
+		end)
+	end
 	placeTopLeft = function()
 		local GS = game:GetService("GuiService")
 		local ins = GS.TopbarInset
@@ -1897,7 +1911,29 @@ do
 	toastGui.IgnoreGuiInset = true
 	toastGui.DisplayOrder = 30
 	toastGui.Parent = pgui
-	local toastL = utext(toastGui, UDim2.fromOffset(520, 40), UDim2.fromScale(0.5, 0.2), 22, CREAM, Vector2.new(0.5, 0.5))
+	-- 画面の下のほう（タブの上）に、黒い帯で出す（文字とかぶらないように）
+	local toastL = Instance.new("TextLabel")
+	toastL.AnchorPoint = Vector2.new(0.5, 1)
+	toastL.Position = UDim2.fromScale(0.5, 0.8)
+	toastL.Size = UDim2.fromOffset(0, 40)
+	toastL.AutomaticSize = Enum.AutomaticSize.X
+	toastL.BackgroundColor3 = NAVY
+	toastL.BackgroundTransparency = 0.1
+	toastL.Font = Enum.Font.GothamBlack
+	toastL.TextSize = 18
+	toastL.TextColor3 = CREAM
+	toastL.Text = ""
+	toastL.Parent = toastGui
+	Instance.new("UICorner", toastL).CornerRadius = UDim.new(1, 0)
+	local tpad = Instance.new("UIPadding")
+	tpad.PaddingLeft = UDim.new(0, 22)
+	tpad.PaddingRight = UDim.new(0, 22)
+	tpad.Parent = toastL
+	local tst = Instance.new("UIStroke")
+	tst.Color = YEL
+	tst.Thickness = 2
+	tst.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	tst.Parent = toastL
 	toastL.Visible = false
 	local toastSeq = 0
 	toast = function(text: string)

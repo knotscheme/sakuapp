@@ -939,6 +939,12 @@ local function lobby(plr: Player, msg: any): boolean
 		if not ents[uid] and not STORY_MODE then
 			addHuman(plr)
 		end
+	elseif msg.t == "testCoins" then
+		-- テスト用：ゲームの持ち主だけ +5000
+		if game.CreatorType == Enum.CreatorType.User and uid == game.CreatorId then
+			prof.coins += 5000
+			Data.touch(uid)
+		end
 	elseif msg.t == "mclaim" then
 		-- ミッションの報酬を受け取る
 		dailyFix(prof)
