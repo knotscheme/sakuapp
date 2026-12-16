@@ -1,10 +1,10 @@
 --!strict
--- ストーリーの台本（キャラ別。第1章〜第6章：ミナト・クロエ・リン・セレナ）
+-- ストーリーの台本（キャラ別。第1章〜第7章：ミナト・クロエ・リン・セレナ）
 -- 1行 = { 話す人, 表情, せりふ }。話す人が主人公なら左、敵なら右に立ち絵
 -- 表情：主人公 normal / smile / serious / panic / jitome / down、敵 normal / smirk / faint
 local M = {}
 
-M.names = { minato = "ミナト", chloe = "クロエ", rin = "リン", serena = "セレナ", thug = "同業者", guard = "警備員", broker = "謎の仲介人", punk = "ゲーセン不良", collector = "取り立て屋", promoter = "地下の興行主", dockman = "倉庫番", courier = "運び屋", harborboss = "港の顔役", bellhop = "見張りのベルボーイ", concierge = "コンシェルジュ", madam = "ホテルの女主人", researcher = "白衣の研究員", secchief = "セキュリティ主任", director = "施設の所長", footman = "洋館の使用人", keykeeper = "金庫番", patriarch = "財閥の当主" }
+M.names = { minato = "ミナト", chloe = "クロエ", rin = "リン", serena = "セレナ", thug = "同業者", guard = "警備員", broker = "謎の仲介人", punk = "ゲーセン不良", collector = "取り立て屋", promoter = "地下の興行主", dockman = "倉庫番", courier = "運び屋", harborboss = "港の顔役", bellhop = "見張りのベルボーイ", concierge = "コンシェルジュ", madam = "ホテルの女主人", researcher = "白衣の研究員", secchief = "セキュリティ主任", director = "施設の所長", footman = "洋館の使用人", keykeeper = "金庫番", patriarch = "財閥の当主", crew = "ヘリポートの誘導員", rightarm = "当主の右腕", lastboss = "財閥の当主" }
 
 M.minato = {
 	["1-1"] = {
@@ -1248,6 +1248,221 @@ M.serena["6-3"] = {
 			{ "patriarch", "normal", "……ふん。命令書の原本は、もうヘリポートへ運ばせた。夜明けには海の向こう。おまえの汚名は、そのまま残る。" },
 			{ "serena", "down", "……最後まで、逃げるのね。" },
 			{ "serena", "smile", "いいわ、追いかけましょう。リーダー、最後の現場も、あなたと一緒なら怖くないわ。" },
+		},
+}
+
+
+-- ---- 第7章（湾岸ブリッジ・ヘリポート）最終章
+M.minato["7-1"] = {
+		bg = "bg_ch7_night",
+		bgAfter = "bg_ch7_night",
+		enemy = "crew",
+		pre = {
+			{ "minato", "serious", "あれがヘリポート……！ まだヘリは飛んでない、間に合う！" },
+			{ "crew", "normal", "止まれ！ ここから先は立ち入り禁止だ！" },
+			{ "minato", "smile", "ごめん、急いでるんだ！ 通らせてもらうね！" },
+			{ "minato", "serious", "リーダー、最後の現場だ。全力で走るよ！" },
+		},
+		post = {
+			{ "crew", "faint", "は、速い……誘導のひまもない……。" },
+			{ "minato", "normal", "はあ、はあ……。まだまだいける！" },
+			{ "minato", "down", "ここまで来られたの、ひとりの力じゃないよね。" },
+			{ "minato", "smile", "リーダー、ありがと。……って言うのは、ぜんぶ終わってからにする！" },
+		},
+}
+M.minato["7-2"] = {
+		bg = "bg_ch7_night",
+		bgAfter = "bg_ch7_night",
+		enemy = "rightarm",
+		pre = {
+			{ "rightarm", "normal", "当主さまの出発の邪魔はさせません。ここで終わりです。" },
+			{ "minato", "jitome", "終わるのはそっちだよ。オレ、もう逃げないって決めたんだ。" },
+			{ "rightarm", "smirk", "借金の子が、ずいぶん大きな口を。" },
+			{ "minato", "serious", "借金の子じゃない。オレはミナト。リーダーの仲間だ！" },
+		},
+		post = {
+			{ "rightarm", "faint", "……この私が……子どもに……。" },
+			{ "minato", "normal", "見て、リーダー。空がちょっと明るくなってきた。" },
+			{ "minato", "serious", "夜明けまでに、ぜったい止める。" },
+			{ "minato", "smile", "行こう、最後の一歩！" },
+		},
+}
+M.minato["7-3"] = {
+		bg = "bg_ch7_night",
+		bgAfter = "bg_ch7_after",
+		enemy = "lastboss",
+		pre = {
+			{ "lastboss", "normal", "しつこい小僧だ。おまえ一人が何をしようと、世の帳簿は変わらん。" },
+			{ "minato", "serious", "変えるよ。少なくとも、オレの家の帳簿はね！" },
+			{ "lastboss", "smirk", "ならば夜明けまでに、この私を止めてみせよ！" },
+			{ "minato", "smile", "リーダー、いっしょに走りぬけよう！ これが最後だ！" },
+		},
+		post = {
+			{ "lastboss", "faint", "……ばかな……この私が……ここで……。" },
+			{ "minato", "down", "……終わった。父さん、母さん、借金の証拠、ぜんぶ取りもどしたよ。" },
+			{ "minato", "normal", "これでもう、だれにも「借金の子」なんて言わせない。" },
+			{ "minato", "smile", "朝日、まぶしいね。オレ、これからは自分の足で立って生きていくよ。" },
+			{ "minato", "serious", "……でもさ、リーダー。この仕事、やめる気はないんだ。" },
+			{ "minato", "smile", "次の現場も、いっしょに行こう！ これからもよろしくね、リーダー！" },
+		},
+}
+M.chloe["7-1"] = {
+		bg = "bg_ch7_night",
+		bgAfter = "bg_ch7_night",
+		enemy = "crew",
+		pre = {
+			{ "chloe", "serious", "ヘリの出発まで、あとわずか。計算する時間も惜しいわね。" },
+			{ "crew", "normal", "お嬢さん、ここは危ない！ さがって！" },
+			{ "chloe", "normal", "危ない場所には、もう慣れたわ。" },
+			{ "chloe", "serious", "リーダー、最短の道を。……ううん、あなたの判断でいいわ。" },
+		},
+		post = {
+			{ "crew", "faint", "こんな上品な人が……こんな……。" },
+			{ "chloe", "smile", "わたし、ずいぶん変わったわね。前なら、全部自分で決めないと気がすまなかった。" },
+			{ "chloe", "normal", "今は、あなたの判断を信じられる。" },
+			{ "chloe", "serious", "先へ。当主は目の前よ。" },
+		},
+}
+M.chloe["7-2"] = {
+		bg = "bg_ch7_night",
+		bgAfter = "bg_ch7_night",
+		enemy = "rightarm",
+		pre = {
+			{ "rightarm", "normal", "分家のお嬢さま。お戻りになれば、すべて水に流すと当主さまは仰せです。" },
+			{ "chloe", "jitome", "水に流す？ それは、あなたたちの都合でしょう。" },
+			{ "rightarm", "smirk", "お嬢さまに、ほかの生き方などありませんよ。" },
+			{ "chloe", "serious", "あるわ。わたしが選ぶ生き方が。リーダー、いくわよ。" },
+		},
+		post = {
+			{ "rightarm", "faint", "……お嬢さまが……ここまで……。" },
+			{ "chloe", "normal", "お嬢さまでも、だれかの駒でもない。" },
+			{ "chloe", "smile", "わたしは、わたし。それを言うのに、ずいぶん時間がかかったわね。" },
+			{ "chloe", "serious", "最後の一手よ。リーダー、見ていて。" },
+		},
+}
+M.chloe["7-3"] = {
+		bg = "bg_ch7_night",
+		bgAfter = "bg_ch7_after",
+		enemy = "lastboss",
+		pre = {
+			{ "lastboss", "normal", "分家の娘よ。家を捨てるというのか。" },
+			{ "chloe", "serious", "捨てるのではありません。あなたの帳簿から、自由にするんです。" },
+			{ "lastboss", "smirk", "ならば夜明けまでに、この私を止めてみよ！" },
+			{ "chloe", "normal", "言われなくても。リーダー、これがわたしの答えよ！" },
+		},
+		post = {
+			{ "lastboss", "faint", "……分家の……娘に……。" },
+			{ "chloe", "down", "……終わったのね。帳簿の原本も、もう海へは行かない。" },
+			{ "chloe", "normal", "家に帰ったら、父と話すわ。全部、正直に。" },
+			{ "chloe", "smile", "きっと大変よ。でも、もうこわくない。" },
+			{ "chloe", "jitome", "……何をにやにやしているの？ べつに、あなたのおかげだなんて言ってないわ。" },
+			{ "chloe", "smile", "……ありがとう、リーダー。これからも、わたしの判断を試させてもらうわよ。" },
+		},
+}
+M.rin["7-1"] = {
+		bg = "bg_ch7_night",
+		bgAfter = "bg_ch7_night",
+		enemy = "crew",
+		pre = {
+			{ "rin", "serious", "ヘリにデータの本体が積まれてる……。飛ばれたら、もう追えない！" },
+			{ "crew", "normal", "こら、子どもがこんなところに来ちゃだめだ！" },
+			{ "rin", "jitome", "子どもじゃないって、何回言えばいいの。" },
+			{ "rin", "serious", "リーダー、照明を止めるね。そのあいだに！" },
+		},
+		post = {
+			{ "crew", "faint", "真っ暗で……何も……見えない……。" },
+			{ "rin", "smile", "ふふ、いい感じ。わたしのボム、今日いちばん調子いいよ。" },
+			{ "rin", "normal", "前はずっと逃げてばかりだった。今は、追いかけてる。" },
+			{ "rin", "serious", "変だね。追いかける方が、ずっとこわくない。" },
+		},
+}
+M.rin["7-2"] = {
+		bg = "bg_ch7_night",
+		bgAfter = "bg_ch7_night",
+		enemy = "rightarm",
+		pre = {
+			{ "rightarm", "normal", "天才くん。研究所に戻れば、何でも作らせてあげますよ。" },
+			{ "rin", "serious", "何でも、じゃない。あなたたちが作らせたいものだけでしょ。" },
+			{ "rightarm", "smirk", "それの何がいけないのです？" },
+			{ "rin", "smile", "わたしが作りたいのは、楽しいボム。リーダーと、みんなのためのボム！" },
+		},
+		post = {
+			{ "rightarm", "faint", "……こんな発明……計算外だ……。" },
+			{ "rin", "normal", "リーダー、ずっとわたしの前に立ってくれたね。" },
+			{ "rin", "smile", "わたしの盾。……ううん、わたしの居場所、かな。" },
+			{ "rin", "serious", "最後だよ。いっしょに終わらせよう！" },
+		},
+}
+M.rin["7-3"] = {
+		bg = "bg_ch7_night",
+		bgAfter = "bg_ch7_after",
+		enemy = "lastboss",
+		pre = {
+			{ "lastboss", "normal", "小娘。おまえのデータは、この国を動かす力だぞ。" },
+			{ "rin", "serious", "そんな力、いらない。わたしが作ったものは、わたしが終わらせる！" },
+			{ "lastboss", "smirk", "ならば夜明けまでに、この私を止めてみせよ！" },
+			{ "rin", "smile", "とっておきのメカボム、ぜんぶ見せてあげる！ リーダー、いくよ！" },
+		},
+		post = {
+			{ "lastboss", "faint", "……こんな……小さな発明家に……。" },
+			{ "rin", "down", "……データ、ぜんぶ消えた。わたしの昔の研究も、これでおしまい。" },
+			{ "rin", "normal", "もう、だれもわたしを追いかけてこない。" },
+			{ "rin", "smile", "朝日、きれい……。こんな気持ちで朝をむかえるの、はじめてかも。" },
+			{ "rin", "normal", "ねえリーダー。わたし、これからも組織にいていい？" },
+			{ "rin", "smile", "……やった！ じゃあ次は、もっと楽しいボム作るね。ここが、わたしの居場所だから！" },
+		},
+}
+M.serena["7-1"] = {
+		bg = "bg_ch7_night",
+		bgAfter = "bg_ch7_night",
+		enemy = "crew",
+		pre = {
+			{ "serena", "normal", "夜明け前の海風。……いいものね、最後の現場にしては。" },
+			{ "crew", "normal", "そ、そこの人！ ここは立ち入り禁止です！" },
+			{ "serena", "smile", "知っているわ。だから来たのよ。" },
+			{ "serena", "serious", "リーダー、肩の力をぬいて。わたしたちなら、だいじょうぶ。" },
+		},
+		post = {
+			{ "crew", "faint", "な、なんて落ちついた人なんだ……。" },
+			{ "serena", "normal", "昔のわたしは、いつも追われる側だった。" },
+			{ "serena", "smile", "今日は、追いかける側。それも、信じられる人と一緒に。" },
+			{ "serena", "serious", "いきましょう。ヘリはすぐそこよ。" },
+		},
+}
+M.serena["7-2"] = {
+		bg = "bg_ch7_night",
+		bgAfter = "bg_ch7_night",
+		enemy = "rightarm",
+		pre = {
+			{ "rightarm", "normal", "あなたは昔から、ひとりの方が強かった。なぜ群れるのです？" },
+			{ "serena", "normal", "ひとりの方が強い？ ……それは、強がっていただけよ。" },
+			{ "rightarm", "smirk", "その男も、いずれあなたを裏切りますよ。" },
+			{ "serena", "smile", "かもしれないわね。でも、わたしはこの人を選んだの。リーダー、いくわよ。" },
+		},
+		post = {
+			{ "rightarm", "faint", "……信じる者は……こんなに強いのか……。" },
+			{ "serena", "down", "過去は消えない。港の記憶も、裏切られた夜も。" },
+			{ "serena", "normal", "でも、過去にしばられて生きるのは、もうおしまい。" },
+			{ "serena", "serious", "わたしが選ぶのは「今」。最後の扉を開けましょう。" },
+		},
+}
+M.serena["7-3"] = {
+		bg = "bg_ch7_night",
+		bgAfter = "bg_ch7_after",
+		enemy = "lastboss",
+		pre = {
+			{ "lastboss", "normal", "港の身代わりよ。復讐のつもりか。" },
+			{ "serena", "normal", "いいえ。わたしの過去に、けじめをつけに来ただけ。" },
+			{ "lastboss", "smirk", "ならば夜明けまでに、この私を止めてみよ！" },
+			{ "serena", "smile", "ええ、よろこんで。リーダー、いちばん華やかなフィナーレにしましょう。" },
+		},
+		post = {
+			{ "lastboss", "faint", "……あのときの女に……ここで……。" },
+			{ "serena", "down", "……命令書の原本。これで、わたしの汚名も晴れるわね。" },
+			{ "serena", "normal", "ずいぶん長い夜だった。……何年も、ずっと。" },
+			{ "serena", "smile", "でも、夜はちゃんと明けるのね。あなたと見る朝日、悪くないわ。" },
+			{ "serena", "normal", "これからのこと？ そうね……もう少し、あなたの組織にいさせてもらおうかしら。" },
+			{ "serena", "smile", "誰も信じない女が、ひとりだけ信じた人。……光栄に思ってちょうだい、リーダー。" },
 		},
 }
 

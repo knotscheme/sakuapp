@@ -49,9 +49,9 @@ M.Match = {
 M.Characters = {
 	-- grow*：Lv が1上がるごとに足す量。blastAt：この Lv から爆風さらに +1。cost：使わない（昔の雇う値段）。unlock：この編のこのステージをクリアすると仲間になる
 	{ id = "minato", name = "ミナト", color = Color3.fromRGB(242, 118, 46), speed = 1.1, growSpeed = 0.02, cost = 0, trait = "足が速い" },
-	{ id = "chloe", name = "クロエ", color = Color3.fromRGB(42, 79, 201), blast = 1, blastAt = 5, cost = 500, trait = "爆風が長い", unlock = { who = "minato", stage = "1-3", text = "ミナト編 1-3 をクリア" } },
-	{ id = "rin", name = "リン", color = Color3.fromRGB(120, 200, 80), fuse = 2.2, growFuse = -0.05, cost = 800, trait = "爆発が早い", unlock = { who = "chloe", stage = "1-3", text = "クロエ編 1-3 をクリア" } },
-	{ id = "serena", name = "セレナ", color = Color3.fromRGB(245, 225, 160), itemRate = 1.3, growItem = 0.05, cost = 1200, trait = "アイテムが出やすい", unlock = { who = "rin", stage = "1-3", text = "リン編 1-3 をクリア" } },
+	{ id = "chloe", name = "クロエ", color = Color3.fromRGB(42, 79, 201), blast = 1, blastAt = 5, cost = 500, trait = "爆風が長い", unlock = { who = "minato", stage = "3-3", text = "ミナト編 3-3 をクリア" } },
+	{ id = "rin", name = "リン", color = Color3.fromRGB(120, 200, 80), fuse = 2.2, growFuse = -0.05, cost = 800, trait = "爆発が早い", unlock = { who = "chloe", stage = "3-3", text = "クロエ編 3-3 をクリア" } },
+	{ id = "serena", name = "セレナ", color = Color3.fromRGB(245, 225, 160), itemRate = 1.3, growItem = 0.05, cost = 1200, trait = "アイテムが出やすい", unlock = { who = "rin", stage = "3-3", text = "リン編 3-3 をクリア" } },
 }
 M.PLAYER_CHAR = 1 -- 最初のキャラ
 
@@ -118,6 +118,9 @@ M.Enemies = {
 	footman = { name = "洋館の使用人", hp = 4, speed = 1.2, blast = 2, react = 0.2 },
 	keykeeper = { name = "金庫番", hp = 6, speed = 1.05, blast = 3, react = 0.18 },
 	patriarch = { name = "財閥の当主", hp = 14, speed = 1.15, blast = 3, react = 0.14 },
+	crew = { name = "ヘリポートの誘導員", hp = 5, speed = 1.25, blast = 2, react = 0.18 },
+	rightarm = { name = "当主の右腕", hp = 7, speed = 1.2, blast = 3, react = 0.16 },
+	lastboss = { name = "財閥の当主", hp = 18, speed = 1.2, blast = 3, react = 0.12 },
 }
 -- 章（ch）ごとの名前・見た目（theme：箱・壁・床の絵）
 M.Chapters = {
@@ -127,6 +130,7 @@ M.Chapters = {
 	{ name = "高級ホテル" },
 	{ name = "サーバー施設" },
 	{ name = "旧財閥の洋館" },
+	{ name = "湾岸ブリッジ・ヘリポート" },
 }
 M.Story = {
 	{ id = "1-1", ch = 1, title = "第1章 ネオンの路地裏", sub = "潜入・下働き排除", enemies = { "thug", "thug", "thug" }, time = 180, dawn = false, coins = 300, again = 60 },
@@ -147,6 +151,9 @@ M.Story = {
 	{ id = "6-1", ch = 6, title = "第6章 旧財閥の洋館", sub = "月明かりの大広間", enemies = { "footman", "footman", "researcher" }, time = 180, dawn = false, coins = 5000, again = 1000 },
 	{ id = "6-2", ch = 6, title = "第6章 旧財閥の洋館", sub = "金庫番の鍵束", enemies = { "keykeeper", "footman", "secchief" }, time = 180, dawn = false, coins = 5600, again = 1120 },
 	{ id = "6-3", ch = 6, title = "第6章 旧財閥の洋館", sub = "章ボス・財閥の当主", enemies = { "patriarch", "keykeeper", "footman" }, time = 150, dawn = true, coins = 6500, again = 1300, boss = "patriarch" },
+	{ id = "7-1", ch = 7, title = "第7章 湾岸ブリッジ・ヘリポート", sub = "夜明け前の滑走", enemies = { "crew", "crew", "footman" }, time = 180, dawn = false, coins = 7000, again = 1400 },
+	{ id = "7-2", ch = 7, title = "第7章 湾岸ブリッジ・ヘリポート", sub = "当主の右腕", enemies = { "rightarm", "crew", "keykeeper" }, time = 180, dawn = false, coins = 8000, again = 1600 },
+	{ id = "7-3", ch = 7, title = "第7章 湾岸ブリッジ・ヘリポート", sub = "最終決戦・財閥の当主", enemies = { "lastboss", "rightarm", "crew" }, time = 150, dawn = true, coins = 10000, again = 2000, boss = "lastboss" },
 }
 M.StoryScore = { BASE = 1000, HP = 200, SEC = 5 } -- スコア＝基本＋残りHP×200＋残り秒×5
 
@@ -168,7 +175,7 @@ M.OUGI_WAIT = 0.8 -- 奥義：カットインのあと発動するまでの秒�
 
 -- ストーリーの星（★1 クリア / ★2 ノーダメージ / ★3 制限時間の半分以内）と、キャラごとの星の報酬
 M.StoryStars = {
-	REWARDS = { { n = 3, coins = 200 }, { n = 6, coins = 400 }, { n = 9, coins = 800 }, { n = 12, coins = 1000 }, { n = 15, coins = 1400 }, { n = 18, coins = 2000 }, { n = 21, coins = 2400 }, { n = 24, coins = 3000 }, { n = 27, coins = 4000 }, { n = 30, coins = 4500 }, { n = 33, coins = 5500 }, { n = 36, coins = 7000 }, { n = 39, coins = 7500 }, { n = 42, coins = 9000 }, { n = 45, coins = 11000 }, { n = 48, coins = 12000 }, { n = 51, coins = 14000 }, { n = 54, coins = 17000 } },
+	REWARDS = { { n = 3, coins = 200 }, { n = 6, coins = 400 }, { n = 9, coins = 800 }, { n = 12, coins = 1000 }, { n = 15, coins = 1400 }, { n = 18, coins = 2000 }, { n = 21, coins = 2400 }, { n = 24, coins = 3000 }, { n = 27, coins = 4000 }, { n = 30, coins = 4500 }, { n = 33, coins = 5500 }, { n = 36, coins = 7000 }, { n = 39, coins = 7500 }, { n = 42, coins = 9000 }, { n = 45, coins = 11000 }, { n = 48, coins = 12000 }, { n = 51, coins = 14000 }, { n = 54, coins = 17000 }, { n = 57, coins = 18000 }, { n = 60, coins = 21000 }, { n = 63, coins = 25000 } },
 }
 
 -- 実績（ずっと数える。達成したらホームの「実績」で受け取る）
@@ -330,11 +337,12 @@ end
 
 -- お知らせ（新しい順）
 M.News = {
+	{ date = "12/16", title = "最終章「湾岸ブリッジ・ヘリポート」", body = "6-3 をクリアすると最終章が遊べます。4人それぞれの物語の結末を見届けてください。仲間の開放は各編の 3-3 クリアに変わりました。" },
 	{ date = "12/16", title = "ストーリー第6章「旧財閥の洋館」", body = "5-3 をクリアすると第6章が遊べます。すべての始まりの屋敷で、黒幕と向き合います。" },
 	{ date = "12/16", title = "ストーリー第5章「サーバー施設」", body = "4-3 をクリアすると第5章が遊べます。冷たい機械の森で、それぞれの過去の記録に近づきます。" },
 	{ date = "12/16", title = "ストーリー第4章「高級ホテル」", body = "3-3 をクリアすると第4章が遊べます。きらびやかな最上階で、物語の黒幕に近づきます。" },
 	{ date = "12/16", title = "ストーリー第3章「港の倉庫街」", body = "2-3 をクリアすると第3章が遊べます。港のコンテナの間で、4人それぞれの物語が大きく動きます。" },
-	{ date = "12/16", title = "仲間はストーリーで開放", body = "仲間はコインで雇うのではなく、ストーリーのクリアで仲間になるようになりました。ミナト編 1-3 でクロエ、クロエ編 1-3 でリン、リン編 1-3 でセレナが仲間になります。もう雇った仲間はそのままです。" },
+	{ date = "12/16", title = "仲間はストーリーで開放", body = "仲間はコインで雇うのではなく、ストーリーのクリアで仲間になるようになりました。ミナト編 3-3 でクロエ、クロエ編 3-3 でリン、リン編 3-3 でセレナが仲間になります。もう雇った仲間はそのままです。" },
 	{ date = "12/16", title = "ストーリー第2章「地下ゲームセンター」", body = "第1章の 1-3 をクリアすると第2章が遊べます。4人それぞれの物語のつづきです。ストーリー画面の左右の矢印で章を切りかえられます。" },
 	{ date = "12/16", title = "キャラ専用の奥義・ランキングなど", body = "4人それぞれの奥義を追加しました。ほかに週間ランキング、実績、ストーリーの星、文字スタンプ、日替わりのデイリーミッション、試合ごとに変わるルールが入りました。" },
 	{ date = "12/16", title = "クロエ・リン・セレナのストーリー公開", body = "第1章「ネオンの路地裏」を、クロエ・リン・セレナでも遊べるようになりました。ストーリー画面の上でキャラを選んでください。" },
