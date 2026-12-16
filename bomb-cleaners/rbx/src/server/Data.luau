@@ -22,6 +22,8 @@ export type Profile = {
 	rc: { string }, -- 処理した購入（同じ購入を2回足さないため）
 	sb: boolean, -- スターターパックを買った
 	sku: { [string]: boolean }, -- 持っているスキン
+	bsu: { [string]: boolean }, -- 持っているボムの着せかえ
+	bs: string, -- つけているボム（"" ならいつものボム）
 	sk: { [string]: string }, -- キャラごとに着ているスキン（キャラID → スキンID）
 	dm: { day: number, c: { [string]: number }, got: { [string]: boolean } }, -- デイリーミッション
 	lb: { day: number, n: number }, -- ログインボーナス（最後にもらった日・何日目）
@@ -38,7 +40,7 @@ local ok: { [number]: boolean } = {} -- 読めた（保存してよい）
 local dirty: { [number]: boolean } = {}
 
 local function fresh(): Profile
-	return { coins = 0, own = { minato = true }, lv = { minato = 1 }, sel = "minato", sp = "burst", spu = { burst = true }, st = {}, dm = { day = 0, c = {}, got = {} }, lb = { day = 0, n = 0 }, rk = { lv = 1, xp = 0 }, sr = {}, ac = {}, ag = {}, tut = false, cfg = { b = 10, s = 10 }, wk = { w = 0, ko = 0, win = 0 }, rc = {}, sb = false, sku = {}, sk = {} }
+	return { coins = 0, own = { minato = true }, lv = { minato = 1 }, sel = "minato", sp = "burst", spu = { burst = true }, st = {}, dm = { day = 0, c = {}, got = {} }, lb = { day = 0, n = 0 }, rk = { lv = 1, xp = 0 }, sr = {}, ac = {}, ag = {}, tut = false, cfg = { b = 10, s = 10 }, wk = { w = 0, ko = 0, win = 0 }, rc = {}, sb = false, sku = {}, sk = {}, bsu = {}, bs = "" }
 end
 
 -- 足りない項目をうめる（あとで項目が増えても大丈夫なように）
@@ -140,6 +142,16 @@ local function fix(d: any): Profile
 				p.sku[k] = true
 			end
 		end
+	end
+	if type(d.bsu) == "table" then
+		for k, v in d.bsu do
+			if type(k) == "string" and v == true then
+				p.bsu[k] = true
+			end
+		end
+	end
+	if type(d.bs) == "string" and p.bsu[d.bs] then
+		p.bs = d.bs
 	end
 	if type(d.sk) == "table" then
 		for k, v in d.sk do

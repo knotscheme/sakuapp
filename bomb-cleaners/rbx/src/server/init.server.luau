@@ -64,10 +64,11 @@ type P = {
 	earn: number, -- この試合のお宝コイン
 	ek: string?, -- ストーリーの敵（Config.Enemies のキー）
 	skin: string?, -- 着ているスキンの絵の名前（なければ普通の絵）
+	bsk: string?, -- つけているボムの着せかえ（なければいつものボム）
 	ougiT: number?, -- 奥義の発動待ち（この時刻まで）
 	rdy: boolean?, -- チーム画面で準備OK
 }
-type Bomb = { x: number, y: number, owner: number, team: number, t: number, len: number }
+type Bomb = { x: number, y: number, owner: number, team: number, t: number, len: number, sk: string? }
 
 local grid: { { number } } = Grid.generate()
 local bombs: { [number]: Bomb } = {}
@@ -365,8 +366,12 @@ local SKIN_BY_ID: { [string]: any } = {}
 for _, sk in Config.Skins do
 	SKIN_BY_ID[sk.id] = sk
 end
+local BOMB_SKIN: { [string]: any } = {}
+for _, b in Config.BombSkins do
+	BOMB_SKIN[b.id] = b
+end
 local function applyProfile(p: P)
-	p.lv, p.sp, p.skin = 1, "burst", nil
+	p.lv, p.sp, p.skin, p.bsk = 1, "burst", nil, nil
 	local prof = p.plr and Data.get(p.id)
 	if prof then
 		local c = Config.Characters[p.char]
@@ -378,6 +383,9 @@ local function applyProfile(p: P)
 			end
 		end
 		p.sp = prof.sp
+		if prof.bs ~= "" and prof.bsu[prof.bs] and BOMB_SKIN[prof.bs] then
+			p.bsk = prof.bs
+		end
 	end
 end
 
@@ -748,7 +756,7 @@ local function explode(first: number)
 		e.t = t + R.BLAST_TIME
 		table.insert(e.owners, b.owner)
 		table.insert(e.teams, b.team)
-		table.insert(cells, { cx, cy })
+		table.insert(cells, { cx, cy, b.sk or "" })
 	end
 	while #queue > 0 do
 		local k = table.remove(queue, 1) :: number
@@ -879,7 +887,7 @@ local function placeBomb(p: P, ax: number?, ay: number?): boolean
 		return false
 	end
 	local fuse = pFuse(p)
-	bombs[k] = { x = cx, y = cy, owner = p.id, team = p.team, t = now() + fuse, len = blastLen(p) }
+	bombs[k] = { x = cx, y = cy, owner = p.id, team = p.team, t = now() + fuse, len = blastLen(p), sk = p.bsk }
 	p.bombs += 1
 	p.pass[k] = true -- 置いた本人は離れるまでOK
 	for _, q in ents do
@@ -887,7 +895,7 @@ local function placeBomb(p: P, ax: number?, ay: number?): boolean
 			q.pass[k] = true
 		end
 	end
-	ev:FireAllClients({ t = "bomb", x = cx, y = cy, fuse = fuse, uid = p.id })
+	ev:FireAllClients({ t = "bomb", x = cx, y = cy, fuse = fuse, uid = p.id, sk = p.bsk })
 	return true
 end
 
@@ -1194,6 +1202,30 @@ local function lobby(plr: Player, msg: any): boolean
 			end
 			local e = ents[uid]
 			if e and Config.Characters[e.char] and Config.Characters[e.char].id == c then
+				applyProfile(e)
+			end
+		end
+	elseif msg.t == "buyBomb" then
+		-- ボムの着せかえを買う（買ったらすぐつける）
+		local b = if type(msg.k) == "string" then BOMB_SKIN[msg.k] else nil
+		if b and not prof.bsu[b.id] and prof.coins >= b.price then
+			prof.coins -= b.price
+			prof.bsu[b.id] = true
+			prof.bs = b.id
+			Data.touch(uid)
+			local e = ents[uid]
+			if e then
+				applyProfile(e)
+			end
+		end
+	elseif msg.t == "bombSkin" then
+		-- つけるボムを変える（"" ならいつものボム）
+		local k = msg.k
+		if k == "" or (type(k) == "string" and prof.bsu[k]) then
+			prof.bs = k
+			Data.touch(uid)
+			local e = ents[uid]
+			if e then
 				applyProfile(e)
 			end
 		end

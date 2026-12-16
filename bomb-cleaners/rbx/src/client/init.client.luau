@@ -250,7 +250,7 @@ end
 ------------------------------------------------------------------------
 local grid: { { number } } = {}
 local cellSpr: { [number]: Spr } = {}
-local bombs: { [number]: { spr: Spr, glow: Spr, t0: number, t1: number } } = {}
+local bombs: { [number]: { spr: Spr, glow: Spr, t0: number, t1: number, pre: string } } = {}
 local passOK: { [number]: boolean } = {}
 
 local BOX_W = T * 1.0
@@ -596,23 +596,24 @@ do
 			bombs[k] = nil
 		end
 	end
-	addBomb = function(x: number, y: number, fuse: number)
+	addBomb = function(x: number, y: number, fuse: number, sk: string?)
 		local k = Grid.key(x, y)
 		killBomb(k)
 		-- 足元の光（見やすくするため。爆発が近いと赤く速く点滅）
 		local gl = newSpr("oSePillar", kForWidth("oSePillar", T * 1.25), { flat = true })
 		gl.img.ImageColor3 = Color3.fromRGB(255, 200, 90)
 		sprAt(gl, x, y)
-		local o = newSpr("bomb1", BOMB_K, { fz = T * 0.25 })
+		local pre = if sk and IMG["bomb_" .. sk .. "1"] then "bomb_" .. sk else "bomb"
+		local o = newSpr(pre .. "1", BOMB_K, { fz = T * 0.25 })
 		sprAt(o, x, y)
-		bombs[k] = { spr = o, glow = gl, t0 = os.clock(), t1 = os.clock() + fuse }
+		bombs[k] = { spr = o, glow = gl, t0 = os.clock(), t1 = os.clock() + fuse, pre = pre }
 		if Grid.overlaps(mine.x, mine.y, x, y) then
 			passOK[k] = true
 		end
 	end
 
 	-- 爆風：中心は十字、のびる先は帯、いちばん先は丸い先端（向きはとなりのマスから決める）
-	blastFx = function(cells: { { number } }, centers: { { number } }, dur: number)
+	blastFx = function(cells: { { any } }, centers: { { number } }, dur: number)
 		local set: { [number]: boolean } = {}
 		for _, c in cells do
 			set[Grid.key(c[1], c[2])] = true
@@ -641,6 +642,32 @@ do
 					nm, rot = "blastM", 90
 				else
 					nm, rot = "blastE", if D then -90 else 90
+				end
+			end
+			local bsk = c[3]
+			if type(bsk) == "string" and bsk ~= "" and IMG[nm .. "_" .. bsk] then
+				nm = nm .. "_" .. bsk
+				-- 飛び散る粒（中心だけ）
+				if isC[k] and IMG["pt_" .. bsk] then
+					for pi = 1, 5 do
+						local ang = pi * 1.2566 + math.random() * 0.6
+						local d = 0.6 + math.random() * 0.5
+						local pk = kForWidth("pt_" .. bsk, T * 0.32)
+						local po = newSpr("pt_" .. bsk, pk, { fz = T * 0.3 })
+						sprAt(po, x, y)
+						po.img.Rotation = math.random(0, 359)
+						local tx, ty = x + math.cos(ang) * d, y + math.sin(ang) * d
+						local t0 = os.clock()
+						task.spawn(function()
+							while os.clock() - t0 < 0.55 and po.bb.Parent do
+								local q = (os.clock() - t0) / 0.55
+								sprAt(po, x + (tx - x) * q, y + (ty - y) * q)
+								po.img.ImageTransparency = q * q
+								task.wait()
+							end
+							sprKill(po)
+						end)
+					end
 				end
 			end
 			local o = newSpr(nm, 1, { flat = true, sq = T * 1.02 })
@@ -1424,13 +1451,13 @@ do
 	local pages: { [string]: Frame } = {}
 	local tabBtns: { [string]: ImageButton } = {}
 	local curTab = "home"
-	local TABS = { { "home", "ホーム", "dHome" }, { "char", "キャラ", "dTeam" }, { "story", "ストーリー", "dStory" }, { "battle", "対戦", "dBattle" }, { "hideout", "アジト", "dHideout" } }
+	local TABS = { { "home", "ホーム", "dHome" }, { "char", "キャラ", "dTeam" }, { "story", "ストーリー", "dStory" }, { "battle", "対戦", "dBattle" }, { "shop", "ショップ", "dShop" }, { "hideout", "アジト", "dHideout" } }
 	local tabBar = Instance.new("Frame")
 	tabBar.BackgroundColor3 = NAVY
 	tabBar.BackgroundTransparency = 0.1
 	tabBar.AnchorPoint = Vector2.new(0.5, 1)
 	tabBar.Position = UDim2.new(0.5, 0, 1, -8)
-	tabBar.Size = UDim2.fromOffset(560, 76)
+	tabBar.Size = UDim2.fromOffset(670, 76)
 	tabBar.Parent = hui
 	Instance.new("UICorner", tabBar).CornerRadius = UDim.new(0, 16)
 	local tbs = Instance.new("UIStroke")
@@ -1775,7 +1802,72 @@ do
 		l.TextTransparency = if on then 0 else 0.35
 	end
 
+	-- ショップ：ボムの着せかえ（コインで買う・つける）
+	local pShop = page("shop")
+	local shopTitle = utext(pShop, UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, 4), 20, YEL)
+	shopTitle.Text = "ボムの着せかえ（爆風の色も変わる）"
+	type BCard = { b: ImageButton, bl: TextLabel, price: TextLabel, id: string }
+	local bCards: { BCard } = {}
+	local bList = { { id = "", name = "いつものボム", price = 0 } }
+	for _, b in Config.BombSkins do
+		table.insert(bList, b)
+	end
+	for i, bk in bList do
+		local col, rw = (i - 1) % 4, (i - 1) // 4
+		local f = card(pShop, UDim2.fromOffset(190, 150), UDim2.new(0.5, -392 + col * 198, 0, 40 + rw * 158))
+		uimg(if bk.id == "" then "bomb2" else "bomb_" .. bk.id .. "2", f, UDim2.fromOffset(56, 56), UDim2.new(0.5, 0, 0, 8), Vector2.new(0.5, 0))
+		local nm = utext(f, UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 66), 16)
+		nm.Text = bk.name
+		local pr = utext(f, UDim2.new(1, 0, 0, 18), UDim2.fromOffset(0, 88), 14, YEL)
+		local b, bl = homeBtnMake(f, "", UDim2.fromOffset(120, 34), UDim2.new(0.5, 0, 1, -8), Vector2.new(0.5, 1))
+		local id, price, name = bk.id, bk.price, bk.name
+		b.Activated:Connect(function()
+			if not prof then
+				return
+			end
+			prof.bsu = prof.bsu or {}
+			if id == "" or prof.bsu[id] then
+				if (prof.bs or "") ~= id then
+					prof.bs = id
+					ev:FireServer({ t = "bombSkin", k = id })
+					toast(name .. "をつけた")
+				end
+			elseif prof.coins >= price then
+				ev:FireServer({ t = "buyBomb", k = id })
+				toast(name .. "を買った！")
+			else
+				toast("コインが足りません（あと " .. (price - prof.coins) .. "）")
+			end
+		end)
+		table.insert(bCards, { b = b, bl = bl, price = pr, id = id })
+	end
+	local function drawShop()
+		if not prof then
+			return
+		end
+		local bsu = prof.bsu or {}
+		local cur = prof.bs or ""
+		for _, bc in bCards do
+			local own = bc.id == "" or bsu[bc.id] == true
+			local bk = nil
+			for _, b in Config.BombSkins do
+				if b.id == bc.id then
+					bk = b
+				end
+			end
+			bc.price.Text = if own then "持っている" else (if bk then bk.price .. " コイン" else "")
+			if cur == bc.id then
+				btnState(bc.b, bc.bl, "つけている", false)
+			elseif own then
+				btnState(bc.b, bc.bl, "つける", true)
+			else
+				btnState(bc.b, bc.bl, "買う", prof.coins >= (if bk then bk.price else 0))
+			end
+		end
+	end
+
 	drawHome = function()
+		drawShop()
 		if not prof then
 			hName.Text = "読み込み中…"
 			return
@@ -3832,7 +3924,7 @@ ev.OnClientEvent:Connect(function(m)
 			end
 		end
 	elseif m.t == "bomb" then
-		addBomb(m.x, m.y, m.fuse)
+		addBomb(m.x, m.y, m.fuse, if type(m.sk) == "string" then m.sk else nil)
 		if m.uid == me.UserId then
 			tutEvent("bomb")
 		end
@@ -4161,7 +4253,7 @@ RunService.RenderStepped:Connect(function(dt)
 	-- 爆弾：火花がぱちぱち、最後の 0.5 秒は赤
 	for k, b in bombs do
 		local left = b.t1 - t
-		local nm = if left <= R.RED_AT then "bombRed" else ("bomb" .. (math.floor((t - b.t0) * 6) % 3 + 1))
+		local nm = b.pre .. (if left <= R.RED_AT then "Red" else tostring(math.floor((t - b.t0) * 6) % 3 + 1))
 		sprSet(b.spr, nm)
 		sprAt(b.spr, k % 100, k // 100)
 		local red = left <= R.RED_AT

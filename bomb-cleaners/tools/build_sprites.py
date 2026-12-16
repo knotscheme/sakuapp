@@ -204,6 +204,50 @@ for nm, box, ay in [
     ('stars1', (185, 630, 370, 745), 0.5), ('stars2', (495, 635, 675, 750), 0.5), ('starburst', (750, 577, 979, 806), 0.5),
 ]:
     cut(ex, box, S, nm, 0.5, ay)
+# ボムの着せかえ（6段×4コマ：小・中・大・赤）と、色を変えた爆風
+BOMB_SKINS = ['gold', 'panda', 'ice', 'cyber', 'sakura', 'melon']
+BLAST_PAL = {  # 外・中・芯
+    'gold': ((200, 140, 20), (255, 215, 60), (255, 250, 220)),
+    'panda': ((40, 40, 48), (150, 150, 160), (250, 250, 250)),
+    'ice': ((40, 110, 230), (120, 220, 255), (235, 250, 255)),
+    'cyber': ((140, 50, 220), (40, 230, 255), (230, 255, 255)),
+    'sakura': ((235, 90, 150), (255, 170, 205), (255, 240, 245)),
+    'melon': ((40, 150, 60), (240, 70, 80), (255, 210, 210)),
+}
+bsk = load('battle/bomb_skins.png')
+_cw, _ch = bsk.shape[1] / 4, bsk.shape[0] / 6
+for ri, bid in enumerate(BOMB_SKINS):
+    # 中くらいのコマの幅を、いつものボム（bomb2）とそろえる
+    _b2 = key(bsk[int(ri * _ch) + 4:int((ri + 1) * _ch) - 4, int(_cw) + 4:int(2 * _cw) - 4])
+    _x0, _y0, _x1, _y1 = tight(_b2)
+    _sc = (522 - 426) * S / (_x1 - _x0)
+    for ci, fr in enumerate(['1', '2', '3', 'Red']):
+        cut(bsk, (int(ci * _cw) + 4, int(ri * _ch) + 4, int((ci + 1) * _cw) - 4, int((ri + 1) * _ch) - 4), _sc, f'bomb_{bid}{fr}', 0.5, 1.0)
+    o, m, c = [np.array(v, np.float32) for v in BLAST_PAL[bid]]
+    for bn in ['blastC', 'blastM', 'blastE']:
+        bim, bax, bay = SPR[bn]
+        ba = np.array(bim.convert('RGBA')).astype(np.float32)
+        tt = np.clip((ba[..., 1] - 100) / 125, 0, 1)[..., None]
+        lo = o + (m - o) * np.clip(tt / 0.55, 0, 1)
+        hi = m + (c - m) * np.clip((tt - 0.55) / 0.45, 0, 1)
+        ba[..., :3] = np.where(tt < 0.55, lo, hi)
+        SPR[f'{bn}_{bid}'] = (Image.fromarray(np.clip(ba, 0, 255).astype(np.uint8), 'RGBA'), bax, bay)
+# 爆発で飛び散る粒（ボムごと。左から BOMB_SKINS の順）
+_pt = load('battle/bomb_particles.png')
+_pk = key(_pt)
+_col = (_pk[..., 3] > 8).any(axis=0)
+_xs, _x = [], 0
+while _x < len(_col):
+    if _col[_x]:
+        _s0 = _x
+        while _x < len(_col) and _col[_x]:
+            _x += 1
+        if _x - _s0 > 8:
+            _xs.append((_s0, _x))
+    _x += 1
+assert len(_xs) == 6, _xs
+for bid, (_a0, _a1) in zip(BOMB_SKINS, _xs):
+    cut(_pt, (_a0, 0, _a1, _pt.shape[0]), 0.5, f'pt_{bid}', 0.5, 0.5)
 # 自分の足元の輪（赤い輪を明るい金色にぬりかえる）
 _rr, _rax, _ray = SPR['ringRed']
 _a = np.array(_rr.convert('RGBA')).astype(np.float32)
