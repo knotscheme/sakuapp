@@ -1506,43 +1506,56 @@ do
 	startBtn.BackgroundTransparency = 1
 	startBtn.ScaleType = Enum.ScaleType.Stretch
 	startBtn.Size = UDim2.fromOffset(300, 92)
-	startBtn.Position = UDim2.new(0, 24, 0.30, 0)
+	startBtn.Position = UDim2.new(0, 24, 0.33, 0)
 	setImg(startBtn :: any, "dBanner")
 	startBtn.Parent = pHome
 	uimg("dBattle", startBtn, UDim2.fromOffset(58, 58), UDim2.new(0, 22, 0.5, 0), Vector2.new(0, 0.5))
-	local sl = utext(startBtn, UDim2.new(1, -96, 0.7, 0), UDim2.new(0, 90, 0.5, 0), 30, YEL, Vector2.new(0, 0.5))
+	local sl = utext(startBtn, UDim2.new(1, -104, 0.4, 0), UDim2.new(0, 90, 0.42, 0), 30, YEL, Vector2.new(0, 0.5))
 	sl.TextXAlignment = Enum.TextXAlignment.Left
 	sl.Text = "チーム対戦"
-	sub = utext(pHome, UDim2.fromOffset(300, 24), UDim2.new(0, 24, 0.30, 96), 15)
+	-- 説明はボタンの中に小さく
+	sub = utext(startBtn, UDim2.new(1, -110, 0.22, 0), UDim2.new(0, 92, 0.72, 0), 12, CREAM, Vector2.new(0, 0.5))
+	sub.TextXAlignment = Enum.TextXAlignment.Left
 	sub.Text = "オンラインで3対3　3分　撃破数で勝負"
-	local hName = utext(pHome, UDim2.fromOffset(300, 34), UDim2.new(0, 24, 0.30, -70), 26)
+	local hName = utext(pHome, UDim2.fromOffset(300, 34), UDim2.new(0, 24, 0.33, -70), 26)
 	hName.TextXAlignment = Enum.TextXAlignment.Left
-	local hLv = utext(pHome, UDim2.fromOffset(300, 24), UDim2.new(0, 24, 0.30, -38), 16, YEL)
+	local hLv = utext(pHome, UDim2.fromOffset(300, 24), UDim2.new(0, 24, 0.33, -38), 16, YEL)
+	-- 下の小さい四角ボタン2つ（ストーリー・協力レイド）
+	local function tile(x: number, icon: string, title: string, col: Color3): (ImageButton, TextLabel)
+		local b = Instance.new("ImageButton")
+		b.AutoButtonColor = true
+		b.BackgroundColor3 = NAVY
+		b.BackgroundTransparency = 0.05
+		b.Size = UDim2.fromOffset(146, 100)
+		b.Position = UDim2.new(0, x, 0.33, 102)
+		b.Parent = pHome
+		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 14)
+		local st = Instance.new("UIStroke")
+		st.Thickness = 3
+		st.Color = Color3.fromRGB(110, 80, 190)
+		st.Parent = b
+		local gr = Instance.new("UIGradient")
+		gr.Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(150, 140, 200))
+		gr.Rotation = 90
+		gr.Parent = b
+		uimg(icon, b, UDim2.fromOffset(46, 46), UDim2.new(0.5, 0, 0, 6), Vector2.new(0.5, 0))
+		local t = utext(b, UDim2.new(1, -8, 0, 22), UDim2.new(0.5, 0, 0, 54), 18, col, Vector2.new(0.5, 0))
+		t.Text = title
+		local d = utext(b, UDim2.new(1, -10, 0, 18), UDim2.new(0.5, 0, 0, 77), 13, CREAM, Vector2.new(0.5, 0))
+		d.TextScaled = true
+		local dc = Instance.new("UITextSizeConstraint")
+		dc.MaxTextSize = 13
+		dc.Parent = d
+		b.Activated:Connect(function()
+			sfx("sfx_tap", 0.5)
+		end)
+		return b, d
+	end
 	-- つづきから（使用中のキャラの編の、次のステージ）
-	local contBtn = Instance.new("ImageButton")
-	contBtn.BackgroundTransparency = 1
-	contBtn.ScaleType = Enum.ScaleType.Stretch
-	contBtn.Size = UDim2.fromOffset(300, 52)
-	contBtn.Position = UDim2.new(0, 24, 0.30, 124)
-	setImg(contBtn :: any, "dPlate")
-	contBtn.Parent = pHome
-	uimg("dStory", contBtn, UDim2.fromOffset(38, 38), UDim2.new(0, 16, 0.5, 0), Vector2.new(0, 0.5))
-	local contL = utext(contBtn, UDim2.new(1, -74, 0.7, 0), UDim2.new(0, 62, 0.5, 0), 17, CREAM, Vector2.new(0, 0.5))
-	contL.TextScaled = true
-	contL.TextXAlignment = Enum.TextXAlignment.Left
+	local contBtn, contL = tile(24, "dStory", "ストーリー", CREAM)
 	-- 協力レイド（みんなでボスをたおす）
-	local raidBtn = Instance.new("ImageButton")
-	raidBtn.BackgroundTransparency = 1
-	raidBtn.ScaleType = Enum.ScaleType.Stretch
-	raidBtn.Size = UDim2.fromOffset(300, 52)
-	raidBtn.Position = UDim2.new(0, 24, 0.30, 184)
-	setImg(raidBtn :: any, "dPlate")
-	raidBtn.Parent = pHome
-	uimg("dFlame", raidBtn, UDim2.fromOffset(38, 38), UDim2.new(0, 16, 0.5, 0), Vector2.new(0, 0.5))
-	local raidL = utext(raidBtn, UDim2.new(1, -74, 0.7, 0), UDim2.new(0, 62, 0.5, 0), 17, YEL, Vector2.new(0, 0.5))
-	raidL.TextScaled = true
-	raidL.TextXAlignment = Enum.TextXAlignment.Left
-	raidL.Text = "協力レイド　みんなでボス討伐"
+	local raidBtn, raidL = tile(178, "dFlame", "協力レイド", YEL)
+	raidL.Text = "みんなでボス討伐"
 	local contStage: string? = nil
 
 	-- キャラをタップすると一言
@@ -1591,7 +1604,6 @@ do
 	end
 	startBtn.Activated:Connect(goPlay)
 	raidBtn.Activated:Connect(function()
-		sfx("sfx_tap", 0.5)
 		showTab("raid")
 	end)
 	contBtn.Activated:Connect(function()
@@ -2094,7 +2106,7 @@ do
 				break
 			end
 		end
-		contL.Text = if contStage then "ストーリー　" .. contStage .. "（" .. sc.name .. "編）" else "ストーリー　" .. sc.name .. "編 完結！"
+		contL.Text = if contStage then contStage .. "　" .. sc.name .. "編" else sc.name .. "編 完結！"
 		local best = 1
 		for i, c in Config.Characters do
 			local cc = cCards[i]
