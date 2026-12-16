@@ -2410,7 +2410,8 @@ do
 			local ns = if rec then rec.s or 1 else 0
 			for k, full in sc2.stars do
 				full.Visible = k <= ns
-				(full.Parent :: ImageLabel).Visible = open
+				local holder = full.Parent :: ImageLabel
+				holder.Visible = open
 			end
 			sc2.id.Text = st.id
 			sc2.l.Text = st.sub
