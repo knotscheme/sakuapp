@@ -1533,30 +1533,14 @@ do
 	hLvC.MaxTextSize = 13
 	hLvC.Parent = hLv
 	-- 下の小さい四角ボタン2つ（ストーリー・協力レイド）
-	local function tile(x: number, icon: string, title: string, col: Color3): (ImageButton, TextLabel)
+	local function tile(x: number, frame: string, icon: string, title: string, col: Color3): (ImageButton, TextLabel)
 		local b = Instance.new("ImageButton")
-		b.AutoButtonColor = true
-		b.BackgroundColor3 = NAVY
-		b.BackgroundTransparency = 0.05
+		b.BackgroundTransparency = 1
+		b.ScaleType = Enum.ScaleType.Stretch
 		b.Size = UDim2.fromOffset(146, 100)
 		b.Position = UDim2.new(0, x, 0.33, 102)
+		setImg(b :: any, frame)
 		b.Parent = pHome
-		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 14)
-		-- 大きいボタンと同じ見た目：外は紫の太いふち、内側に水色の細い線
-		local st = Instance.new("UIStroke")
-		st.Thickness = 4
-		st.Color = Color3.fromRGB(75, 55, 140)
-		st.Parent = b
-		local inner = Instance.new("Frame")
-		inner.BackgroundTransparency = 1
-		inner.Size = UDim2.new(1, -12, 1, -12)
-		inner.Position = UDim2.fromOffset(6, 6)
-		inner.Parent = b
-		Instance.new("UICorner", inner).CornerRadius = UDim.new(0, 10)
-		local ist = Instance.new("UIStroke")
-		ist.Thickness = 2
-		ist.Color = Color3.fromRGB(70, 205, 235)
-		ist.Parent = inner
 		uimg(icon, b, UDim2.fromOffset(46, 46), UDim2.new(0.5, 0, 0, 6), Vector2.new(0.5, 0))
 		local t = utext(b, UDim2.new(1, -8, 0, 22), UDim2.new(0.5, 0, 0, 54), 18, col, Vector2.new(0.5, 0))
 		t.Text = title
@@ -1571,9 +1555,9 @@ do
 		return b, d
 	end
 	-- つづきから（使用中のキャラの編の、次のステージ）
-	local contBtn, contL = tile(24, "dStory", "ストーリー", CREAM)
+	local contBtn, contL = tile(24, "dTile", "dStory", "ストーリー", CREAM)
 	-- 協力レイド（みんなでボスをたおす）
-	local raidBtn, raidL = tile(178, "dFlame", "協力レイド", YEL)
+	local raidBtn, raidL = tile(178, "dTileGold", "dFlame", "協力レイド", YEL)
 	raidL.Text = "みんなでボス討伐"
 	local contStage: string? = nil
 

@@ -316,6 +316,11 @@ rc = load('ui/ready_check.png')
 cut(rc, (172, 123, 631, 580), 0.2, 'tmOk')
 cut(rc, (777, 123, 1236, 580), 0.2, 'tmNo')
 
+# ---- ホームの小さいボタン（紫・金）
+ht = load('ui/home_tiles.png')
+cut(ht, (64, 261, 551, 603), 0.45, 'dTile')
+cut(ht, (601, 261, 1088, 603), 0.45, 'dTileGold')
+
 # ---- 結果画面（リボン・星・光・パネル）
 rp = load('ui/result_parts.png')
 cut(rp, (56, 76, 562, 255), 0.6, 'resRibbon')
