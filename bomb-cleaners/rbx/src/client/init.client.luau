@@ -1986,7 +1986,7 @@ do
 				return
 			end
 			if not openOf[rid] then
-				toast("ストーリー " .. r.need .. " をクリアすると参加できます")
+				toast(if r.need then "ストーリー " .. r.need .. " をクリアすると参加できます" else "読み込み中です。少し待ってください")
 				return
 			end
 			ev:FireServer({ t = "coopQ", r = rid })
@@ -2030,7 +2030,7 @@ do
 				rc.sub.Text = "撃破ごとに +" .. Config.Coop.KO_COINS .. " コイン"
 			else
 				btnState(rc.b, rc.bl, "まだ参加できない", false)
-				rc.sub.Text = "ストーリー " .. rc.r.need .. " クリアで解放"
+				rc.sub.Text = if rc.r.need then "ストーリー " .. rc.r.need .. " クリアで解放" else "読み込み中…"
 			end
 		end
 	end
