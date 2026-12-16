@@ -665,10 +665,36 @@ local function checkUnlocks(prof: any): { string }
 	end
 	return got
 end
+-- 管理者（ゲームの持ち主）：服のスキンを全部使える
+local ownerCache: { [number]: boolean } = {}
+local function isOwner(plr: Player): boolean
+	local v = ownerCache[plr.UserId]
+	if v ~= nil then
+		return v
+	end
+	if game:GetService("RunService"):IsStudio() then
+		v = true
+	elseif game.CreatorType == Enum.CreatorType.User then
+		v = plr.UserId == game.CreatorId
+	else
+		local ok, rk = pcall(function()
+			return plr:GetRankInGroup(game.CreatorId)
+		end)
+		v = ok and rk >= 255
+	end
+	ownerCache[plr.UserId] = v
+	return v
+end
 local function sendData(plr: Player)
 	local prof = Data.get(plr.UserId)
 	if prof then
 		dailyFix(prof)
+		if isOwner(plr) then
+			prof.sku = prof.sku or {}
+			for _, sk in Config.Skins do
+				prof.sku[sk.id] = true
+			end
+		end
 		if #checkUnlocks(prof) > 0 then
 			Data.touch(plr.UserId)
 		end
