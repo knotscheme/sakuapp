@@ -1512,10 +1512,18 @@ do
 	uimg("dBattle", startBtn, UDim2.fromOffset(58, 58), UDim2.new(0, 22, 0.5, 0), Vector2.new(0, 0.5))
 	local sl = utext(startBtn, UDim2.new(1, -104, 0.4, 0), UDim2.new(0, 90, 0.42, 0), 30, YEL, Vector2.new(0, 0.5))
 	sl.TextXAlignment = Enum.TextXAlignment.Left
+	sl.TextScaled = true
+	local slc = Instance.new("UITextSizeConstraint")
+	slc.MaxTextSize = 30
+	slc.Parent = sl
 	sl.Text = "チーム対戦"
 	-- 説明はボタンの中に小さく
 	sub = utext(startBtn, UDim2.new(1, -110, 0.22, 0), UDim2.new(0, 92, 0.72, 0), 12, CREAM, Vector2.new(0, 0.5))
 	sub.TextXAlignment = Enum.TextXAlignment.Left
+	sub.TextScaled = true
+	local subc = Instance.new("UITextSizeConstraint")
+	subc.MaxTextSize = 12
+	subc.Parent = sub
 	sub.Text = "オンラインで3対3　3分　撃破数で勝負"
 	-- 名前の札（黄色い背景でも読めるように、暗い札の上にのせる）
 	local namePlate = Instance.new("ImageLabel")
@@ -1527,6 +1535,10 @@ do
 	namePlate.Parent = pHome
 	local hName = utext(namePlate, UDim2.new(1, -64, 0, 28), UDim2.fromOffset(32, 7), 22, Color3.new(1, 1, 1))
 	hName.TextXAlignment = Enum.TextXAlignment.Left
+	hName.TextScaled = true
+	local hnc = Instance.new("UITextSizeConstraint")
+	hnc.MaxTextSize = 22
+	hnc.Parent = hName
 	local hLv = utext(namePlate, UDim2.new(1, -64, 0, 20), UDim2.fromOffset(32, 35), 13, YEL)
 	hLv.TextScaled = true
 	local hLvC = Instance.new("UITextSizeConstraint")
@@ -1541,13 +1553,18 @@ do
 		b.Position = UDim2.new(0, x, 0.33, 102)
 		setImg(b :: any, frame)
 		b.Parent = pHome
-		uimg(icon, b, UDim2.fromOffset(46, 46), UDim2.new(0.5, 0, 0, 6), Vector2.new(0.5, 0))
-		local t = utext(b, UDim2.new(1, -8, 0, 22), UDim2.new(0.5, 0, 0, 54), 18, col, Vector2.new(0.5, 0))
+		-- ふちの内側（上下左右 約13）におさめる。英語など長い文字は自動で小さくなる
+		uimg(icon, b, UDim2.fromOffset(36, 36), UDim2.new(0.5, 0, 0, 12), Vector2.new(0.5, 0))
+		local t = utext(b, UDim2.new(1, -30, 0, 18), UDim2.new(0.5, 0, 0, 49), 17, col, Vector2.new(0.5, 0))
+		t.TextScaled = true
+		local tc = Instance.new("UITextSizeConstraint")
+		tc.MaxTextSize = 17
+		tc.Parent = t
 		t.Text = title
-		local d = utext(b, UDim2.new(1, -10, 0, 18), UDim2.new(0.5, 0, 0, 77), 13, CREAM, Vector2.new(0.5, 0))
+		local d = utext(b, UDim2.new(1, -30, 0, 15), UDim2.new(0.5, 0, 0, 68), 12, CREAM, Vector2.new(0.5, 0))
 		d.TextScaled = true
 		local dc = Instance.new("UITextSizeConstraint")
-		dc.MaxTextSize = 13
+		dc.MaxTextSize = 12
 		dc.Parent = d
 		b.Activated:Connect(function()
 			sfx("sfx_tap", 0.5)
