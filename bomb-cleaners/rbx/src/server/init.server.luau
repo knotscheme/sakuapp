@@ -58,6 +58,7 @@ type P = {
 	ko: number, -- この試合で倒した数
 	earn: number, -- この試合のお宝コイン
 	ek: string?, -- ストーリーの敵（Config.Enemies のキー）
+	rdy: boolean?, -- チーム画面で準備OK
 }
 type Bomb = { x: number, y: number, owner: number, team: number, t: number, len: number }
 
@@ -309,6 +310,7 @@ end
 
 -- 人にキャラを決める：ほしいキャラを同じチームの CPU が使っていれば、CPU と取りかえる
 local function giveChar(p: P, want: number)
+	p.char = 0 -- 自分の今のキャラは数えない
 	for _, q in ents do
 		if q ~= p and q.team == p.team and q.char == want then
 			if q.plr then
@@ -358,6 +360,8 @@ local function youMsg(p: P)
 	fire(p, { t = "you", char = p.char, team = p.team, lv = p.lv, maxHp = pMaxHp(p), sp = p.sp })
 end
 
+local lobbyInfo: () -> () = function() end
+
 -- 人をどこに入れるか：人の少ないチームへ（同じなら左）。そこの CPU と入れかわる
 local function addHuman(plr: Player)
 	local team = if humansIn(2) < humansIn(1) then 2 else 1
@@ -381,6 +385,10 @@ local function addHuman(plr: Player)
 		spawnAt(p)
 	end
 	fillTeams()
+	if match.phase == "lobby" then
+		match.t = math.max(match.t, MT.LOBBY_MIN)
+		lobbyInfo()
+	end
 end
 
 -- 試合の前に：人の数が2人以上ちがえば、多いほうから少ないほうへ1人ずつ移す
@@ -420,6 +428,59 @@ local function balanceTeams()
 	end
 end
 
+-- チーム画面：6枠の様子を全員に配る
+lobbyInfo = function()
+	local slots = {}
+	for _, p in ents do
+		local c = Config.Characters[p.char]
+		slots[p.slot] = {
+			c = if c then c.id else "minato",
+			n = if p.plr then p.plr.DisplayName else "",
+			uid = if p.plr then p.id else 0,
+			r = p.rdy == true,
+			lv = p.lv,
+		}
+	end
+	ev:FireAllClients({ t = "lobby", sec = math.max(0, math.ceil(match.t)), slots = slots })
+end
+local function enterLobby()
+	match.phase = "lobby"
+	match.t = MT.LOBBY
+	for _, p in ents do
+		p.rdy = false
+		if p.plr then
+			giveChar(p, wantChar(p))
+			applyProfile(p)
+		end
+	end
+	fillTeams()
+	lobbyInfo()
+end
+-- 空いている（CPU の）枠へ移る
+local function moveSlot(p: P, slot: number)
+	if slot < 1 or slot > MT.TEAM_SIZE * 2 or slot == p.slot then
+		return
+	end
+	for _, q in ents do
+		if q.slot == slot and q.plr then
+			return -- 人がいる
+		end
+	end
+	for id, q in ents do
+		if q.slot == slot then
+			ents[id] = nil
+		end
+	end
+	p.slot = slot
+	p.team = if slot <= MT.TEAM_SIZE then 1 else 2
+	p.rdy = false
+	giveChar(p, wantChar(p))
+	applyProfile(p)
+	p.hp = pMaxHp(p)
+	fillTeams()
+	youMsg(p)
+end
+
 -- 入った人はまずホーム画面（対戦ボタンで試合に入る）
 local function sendData(plr: Player)
 	local prof = Data.get(plr.UserId)
@@ -449,6 +510,9 @@ local function leaveMatch(uid: number)
 		ents[uid] = nil
 		if match.phase ~= "wait" and not STORY_MODE then
 			fillTeams()
+			if match.phase == "lobby" then
+				lobbyInfo()
+			end
 		end
 	end
 end
@@ -836,6 +900,20 @@ local function lobby(plr: Player, msg: any): boolean
 		if not ents[uid] and not STORY_MODE then
 			addHuman(plr)
 		end
+	elseif msg.t == "slot" then
+		local p = ents[uid]
+		if p and match.phase == "lobby" and type(msg.s) == "number" then
+			moveSlot(p, math.floor(msg.s))
+			lobbyInfo()
+		end
+		return true
+	elseif msg.t == "rdy" then
+		local p = ents[uid]
+		if p and match.phase == "lobby" then
+			p.rdy = not p.rdy
+			lobbyInfo()
+		end
+		return true
 	elseif msg.t == "home" then
 		leaveMatch(uid)
 		Data.save(uid)
@@ -1246,14 +1324,18 @@ local function newBoard()
 end
 
 local function startMatch()
-	balanceTeams()
+	if STORY_MODE then
+		balanceTeams()
+	end
 	newBoard()
 	match.phase = "ready"
 	match.t = MT.READY
 	match.ko = { 0, 0 }
-	for _, p in ents do
-		if p.plr then
-			giveChar(p, wantChar(p))
+	if STORY_MODE then
+		for _, p in ents do
+			if p.plr then
+				giveChar(p, wantChar(p))
+			end
 		end
 	end
 	ev:FireAllClients(snapshot())
@@ -1468,13 +1550,40 @@ local function countSouls(): number
 end
 
 local sendT = 0
+local lobbyT = 0
 RunService.Heartbeat:Connect(function(dt)
 	local t = now()
 	-- 試合の時間
 	if match.phase == "wait" then
 		if humanCount() > 0 and not STORY_MODE then
-			fillTeams()
+			enterLobby()
+		end
+	elseif match.phase == "lobby" then
+		match.t -= dt
+		local n, ok = 0, true
+		for _, p in ents do
+			if p.plr then
+				n += 1
+				if not p.rdy then
+					ok = false
+				end
+			end
+		end
+		if n == 0 then
+			match.phase = "wait"
+			for id, p in ents do
+				if not p.plr then
+					ents[id] = nil
+				end
+			end
+		elseif ok or match.t <= 0 then
 			startMatch()
+		else
+			lobbyT += dt
+			if lobbyT >= 1 then
+				lobbyT = 0
+				lobbyInfo()
+			end
 		end
 	elseif match.phase == "ready" then
 		match.t -= dt
@@ -1519,7 +1628,9 @@ RunService.Heartbeat:Connect(function(dt)
 	elseif match.phase == "result" then
 		match.t -= dt
 		if match.t <= 0 then
-			if humanCount() > 0 then
+			if humanCount() > 0 and not STORY_MODE then
+				enterLobby()
+			elseif humanCount() > 0 then
 				startMatch()
 			else
 				match.phase = "wait"

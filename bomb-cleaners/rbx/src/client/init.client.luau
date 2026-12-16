@@ -1674,6 +1674,153 @@ local function setCell(x: number, y: number, v: number)
 	cellSpr[k] = nil
 end
 
+------------------------------------------------------------------------
+-- チーム画面（試合の前）
+------------------------------------------------------------------------
+local teamGui = Instance.new("ScreenGui")
+teamGui.Name = "BC_Team"
+teamGui.ResetOnSpawn = false
+teamGui.IgnoreGuiInset = true
+teamGui.DisplayOrder = 12
+teamGui.Enabled = false
+teamGui.Parent = pgui
+local tBg = Instance.new("Frame")
+tBg.BackgroundColor3 = NAVY
+tBg.BackgroundTransparency = 0.2
+tBg.Size = UDim2.fromScale(1, 1)
+tBg.Parent = teamGui
+local tUi = Instance.new("Frame")
+tUi.BackgroundTransparency = 1
+tUi.Size = UDim2.fromScale(1, 1)
+tUi.Parent = tBg
+local tScale = Instance.new("UIScale")
+tScale.Parent = tUi
+local function fitTeam()
+	local vp = workspace.CurrentCamera.ViewportSize
+	local sc = math.clamp(math.min(vp.X / 820, vp.Y / 500), 0.5, 1.3)
+	tScale.Scale = sc
+	tUi.Size = UDim2.fromScale(1 / sc, 1 / sc)
+end
+fitTeam()
+workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitTeam)
+
+local tTitle = utext(tUi, UDim2.fromOffset(400, 36), UDim2.new(0.5, 0, 0, 14), 28, YEL, Vector2.new(0.5, 0))
+tTitle.Text = "チーム編成"
+local tTime = utext(tUi, UDim2.fromOffset(400, 24), UDim2.new(0.5, 0, 0, 52), 18, CREAM, Vector2.new(0.5, 0))
+local tHint = utext(tUi, UDim2.fromOffset(600, 20), UDim2.new(0.5, 0, 1, -86), 14, CREAM, Vector2.new(0.5, 0))
+tHint.Text = "CPU の枠をタップすると、そのチームに移れます"
+local vs = utext(tUi, UDim2.fromOffset(80, 60), UDim2.new(0.5, 0, 0.47, 0), 40, YEL, Vector2.new(0.5, 0.5))
+vs.Text = "VS"
+if SS.tmVs then
+	vs.Text = ""
+	uimg("tmVs", vs, UDim2.fromOffset(110, 110), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
+end
+
+type TSlot = { b: ImageButton, st: UIStroke, ring: ImageLabel, face: ImageLabel, name: TextLabel, sub: TextLabel, stat: TextLabel, you: TextLabel, bgi: ImageLabel? }
+local tSlots: { TSlot } = {}
+local RED = Color3.fromRGB(255, 107, 107)
+local BLUE = Color3.fromRGB(90, 200, 255)
+for slot = 1, Config.Match.TEAM_SIZE * 2 do
+	local team = if slot <= Config.Match.TEAM_SIZE then 1 else 2
+	local row = (slot - 1) % Config.Match.TEAM_SIZE
+	local b = Instance.new("ImageButton")
+	b.AutoButtonColor = false
+	b.BackgroundColor3 = if team == 1 then Color3.fromRGB(70, 30, 50) else Color3.fromRGB(25, 45, 80)
+	b.BackgroundTransparency = 0.1
+	b.Size = UDim2.fromOffset(300, 92)
+	b.AnchorPoint = Vector2.new(if team == 1 then 1 else 0, 0)
+	b.Position = UDim2.new(0.5, if team == 1 then -50 else 50, 0, 92 + row * 104)
+	b.Parent = tUi
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 14)
+	local st = Instance.new("UIStroke")
+	st.Thickness = 3
+	st.Color = if team == 1 then RED else BLUE
+	st.Parent = b
+	local bgi: ImageLabel? = nil
+	local frameName = if team == 1 then "tmSlotRed" else "tmSlotBlue"
+	if SS[frameName] then
+		b.BackgroundTransparency = 1
+		st.Enabled = false
+		local im = uimg(frameName, b, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0))
+		im.ScaleType = Enum.ScaleType.Stretch
+		bgi = im
+	end
+	local face = uimg("face_minato", b, UDim2.fromOffset(56, 56), UDim2.fromOffset(46, 46), Vector2.new(0.5, 0.5))
+	local ring = uimg(if team == 1 then "faceRed" else "faceBlue", b, UDim2.fromOffset(72, 72), UDim2.fromOffset(10, 10))
+	local name = utext(b, UDim2.fromOffset(190, 28), UDim2.fromOffset(92, 12), 20)
+	name.TextXAlignment = Enum.TextXAlignment.Left
+	name.TextTruncate = Enum.TextTruncate.AtEnd
+	local sub = utext(b, UDim2.fromOffset(190, 20), UDim2.fromOffset(92, 42), 15, YEL)
+	sub.TextXAlignment = Enum.TextXAlignment.Left
+	local stat = utext(b, UDim2.fromOffset(120, 20), UDim2.new(1, -12, 1, -26), 14, CREAM, Vector2.new(1, 0))
+	stat.TextXAlignment = Enum.TextXAlignment.Right
+	local you = utext(b, UDim2.fromOffset(60, 18), UDim2.new(1, -12, 0, 8), 13, YEL, Vector2.new(1, 0))
+	you.Text = "あなた"
+	you.Visible = false
+	b.Activated:Connect(function()
+		ev:FireServer({ t = "slot", s = slot })
+	end)
+	tSlots[slot] = { b = b, st = st, ring = ring, face = face, name = name, sub = sub, stat = stat, you = you, bgi = bgi }
+end
+
+local tReady, tReadyL = homeBtnMake(tUi, "準備OK", UDim2.fromOffset(200, 54), UDim2.new(0.5, 10, 1, -16), Vector2.new(0, 1))
+local tBack = homeBtnMake(tUi, "もどる", UDim2.fromOffset(140, 54), UDim2.new(0.5, -10, 1, -16), Vector2.new(1, 1))
+local myRdy = false
+tReady.Activated:Connect(function()
+	ev:FireServer({ t = "rdy" })
+end)
+
+local lastLobby: any = nil
+local function drawTeam()
+	local m = lastLobby
+	if not m then
+		return
+	end
+	local inIt = false
+	for slot, d in m.slots do
+		if d.uid == me.UserId then
+			inIt = true
+			myRdy = d.r
+		end
+	end
+	teamGui.Enabled = inIt and phase == "lobby" and not homeGui.Enabled
+	if not teamGui.Enabled then
+		return
+	end
+	tTime.Text = "開始まで " .. m.sec .. " 秒"
+	for slot, ts in tSlots do
+		local d = m.slots[slot] or m.slots[tostring(slot)]
+		local team = if slot <= Config.Match.TEAM_SIZE then 1 else 2
+		if d then
+			local ci = Stats.charIndex(d.c) or 1
+			local ch = Config.Characters[ci]
+			setImg(ts.face, "face_" .. d.c)
+			local human = d.uid ~= 0
+			local isMe = d.uid == me.UserId
+			ts.name.Text = if human then d.n else "CPU"
+			ts.sub.Text = ch.name .. (if human then "  Lv" .. (d.lv or 1) else "")
+			ts.you.Visible = isMe
+			if human then
+				ts.stat.Text = if d.r then "準備OK" else "準備中…"
+				ts.stat.TextColor3 = if d.r then Color3.fromRGB(120, 255, 140) else CREAM
+			else
+				ts.stat.Text = "タップで入る"
+				ts.stat.TextColor3 = CREAM
+			end
+			ts.face.ImageTransparency = if human then 0 else 0.35
+			ts.st.Color = if isMe then YEL elseif team == 1 then RED else BLUE
+			ts.st.Thickness = if isMe then 4 else 3
+		end
+	end
+	tReadyL.Text = if myRdy then "準備OK！" else "準備OK"
+	setImg(tReady :: any, if myRdy then "dBtnOn" else "dBtn")
+end
+tBack.Activated:Connect(function()
+	ev:FireServer({ t = "home" })
+	teamGui.Enabled = false
+	openHome()
+end)
+
 ev.OnClientEvent:Connect(function(m)
 	if type(m) ~= "table" then
 		return
@@ -1765,7 +1912,12 @@ ev.OnClientEvent:Connect(function(m)
 		mine.lv, mine.maxHp, mine.sp = m.lv or 1, m.maxHp or R.HP, m.sp or "burst"
 		myAv.char, myAv.team, myAv.maxHp = m.char, m.team, mine.maxHp
 		drawHearts()
+	elseif m.t == "lobby" then
+		phase = "lobby"
+		lastLobby = m
+		drawTeam()
 	elseif m.t == "ready" then
+		teamGui.Enabled = false
 		phase = "ready"
 		winTeam = -1
 		showBig("READY", m.sec)
@@ -1819,6 +1971,9 @@ end)
 stateEv.OnClientEvent:Connect(function(list, info)
 	if type(info) == "table" then
 		phase = info[1]
+		if phase ~= "lobby" and teamGui.Enabled then
+			teamGui.Enabled = false
+		end
 		local sec = info[2]
 		local warn = phase == "play" and sec <= Config.Match.DAWN_AT
 		timerTxt.Text = if phase == "play" or phase == "ready" then string.format("%d:%02d", sec // 60, sec % 60) else "-:--"
