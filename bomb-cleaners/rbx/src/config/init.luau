@@ -112,6 +112,9 @@ M.Enemies = {
 	bellhop = { name = "見張りのベルボーイ", hp = 3, speed = 1.25, blast = 1, react = 0.24 },
 	concierge = { name = "コンシェルジュ", hp = 4, speed = 1.05, blast = 2, react = 0.22 },
 	madam = { name = "ホテルの女主人", hp = 10, speed = 1.15, blast = 2, react = 0.16 },
+	researcher = { name = "白衣の研究員", hp = 4, speed = 1.15, blast = 2, react = 0.22 },
+	secchief = { name = "セキュリティ主任", hp = 5, speed = 1.2, blast = 2, react = 0.2 },
+	director = { name = "施設の所長", hp = 12, speed = 1.15, blast = 3, react = 0.15 },
 }
 -- 章（ch）ごとの名前・見た目（theme：箱・壁・床の絵）
 M.Chapters = {
@@ -119,6 +122,7 @@ M.Chapters = {
 	{ name = "地下ゲームセンター" },
 	{ name = "港の倉庫街" },
 	{ name = "高級ホテル" },
+	{ name = "サーバー施設" },
 }
 M.Story = {
 	{ id = "1-1", ch = 1, title = "第1章 ネオンの路地裏", sub = "潜入・下働き排除", enemies = { "thug", "thug", "thug" }, time = 180, dawn = false, coins = 300, again = 60 },
@@ -133,6 +137,9 @@ M.Story = {
 	{ id = "4-1", ch = 4, title = "第4章 高級ホテル", sub = "きらびやかなロビー", enemies = { "bellhop", "bellhop", "dockman" }, time = 180, dawn = false, coins = 2100, again = 420 },
 	{ id = "4-2", ch = 4, title = "第4章 高級ホテル", sub = "会員専用フロア", enemies = { "concierge", "bellhop", "courier" }, time = 180, dawn = false, coins = 2400, again = 480 },
 	{ id = "4-3", ch = 4, title = "第4章 高級ホテル", sub = "章ボス・ホテルの女主人", enemies = { "madam", "concierge", "bellhop" }, time = 150, dawn = true, coins = 3000, again = 600, boss = "madam" },
+	{ id = "5-1", ch = 5, title = "第5章 サーバー施設", sub = "冷たい機械の森", enemies = { "researcher", "researcher", "bellhop" }, time = 180, dawn = false, coins = 3300, again = 660 },
+	{ id = "5-2", ch = 5, title = "第5章 サーバー施設", sub = "封鎖された区画", enemies = { "secchief", "researcher", "concierge" }, time = 180, dawn = false, coins = 3700, again = 740 },
+	{ id = "5-3", ch = 5, title = "第5章 サーバー施設", sub = "章ボス・施設の所長", enemies = { "director", "secchief", "researcher" }, time = 150, dawn = true, coins = 4500, again = 900, boss = "director" },
 }
 M.StoryScore = { BASE = 1000, HP = 200, SEC = 5 } -- スコア＝基本＋残りHP×200＋残り秒×5
 
@@ -154,7 +161,7 @@ M.OUGI_WAIT = 0.8 -- 奥義：カットインのあと発動するまでの秒�
 
 -- ストーリーの星（★1 クリア / ★2 ノーダメージ / ★3 制限時間の半分以内）と、キャラごとの星の報酬
 M.StoryStars = {
-	REWARDS = { { n = 3, coins = 200 }, { n = 6, coins = 400 }, { n = 9, coins = 800 }, { n = 12, coins = 1000 }, { n = 15, coins = 1400 }, { n = 18, coins = 2000 }, { n = 21, coins = 2400 }, { n = 24, coins = 3000 }, { n = 27, coins = 4000 }, { n = 30, coins = 4500 }, { n = 33, coins = 5500 }, { n = 36, coins = 7000 } },
+	REWARDS = { { n = 3, coins = 200 }, { n = 6, coins = 400 }, { n = 9, coins = 800 }, { n = 12, coins = 1000 }, { n = 15, coins = 1400 }, { n = 18, coins = 2000 }, { n = 21, coins = 2400 }, { n = 24, coins = 3000 }, { n = 27, coins = 4000 }, { n = 30, coins = 4500 }, { n = 33, coins = 5500 }, { n = 36, coins = 7000 }, { n = 39, coins = 7500 }, { n = 42, coins = 9000 }, { n = 45, coins = 11000 } },
 }
 
 -- 実績（ずっと数える。達成したらホームの「実績」で受け取る）
@@ -316,6 +323,7 @@ end
 
 -- お知らせ（新しい順）
 M.News = {
+	{ date = "12/16", title = "ストーリー第5章「サーバー施設」", body = "4-3 をクリアすると第5章が遊べます。冷たい機械の森で、それぞれの過去の記録に近づきます。" },
 	{ date = "12/16", title = "ストーリー第4章「高級ホテル」", body = "3-3 をクリアすると第4章が遊べます。きらびやかな最上階で、物語の黒幕に近づきます。" },
 	{ date = "12/16", title = "ストーリー第3章「港の倉庫街」", body = "2-3 をクリアすると第3章が遊べます。港のコンテナの間で、4人それぞれの物語が大きく動きます。" },
 	{ date = "12/16", title = "仲間はストーリーで開放", body = "仲間はコインで雇うのではなく、ストーリーのクリアで仲間になるようになりました。ミナト編 1-3 でクロエ、クロエ編 1-3 でリン、リン編 1-3 でセレナが仲間になります。もう雇った仲間はそのままです。" },
