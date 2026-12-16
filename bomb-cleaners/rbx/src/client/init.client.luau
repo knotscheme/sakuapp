@@ -1637,6 +1637,7 @@ do
 	local raidBtn, raidL = tile(178, "dTileGold", "dFlame", "協力レイド", YEL)
 	raidL.Text = "みんなでボス討伐"
 	local contStage: string? = nil
+	local storyDiff = 1 -- ストーリーの難しさ（1 ノーマル・2 ハード・3 ベリーハード）
 	local contWho = "minato" -- つづきの編のキャラ（ストーリーのないキャラを使っているときはミナト）
 
 	-- キャラをタップすると一言
@@ -1694,7 +1695,7 @@ do
 			toast("このキャラのストーリーはありません。ストーリー画面でほかのキャラの編を遊べます")
 			showTab("story")
 		elseif contStage and prof then
-			ev:FireServer({ t = "story", c = contStage, w = contWho })
+			ev:FireServer({ t = "story", c = contStage, w = contWho, d = storyDiff })
 			showTpLoad("story")
 			toast("現場へ移動中…")
 		end
@@ -1737,6 +1738,24 @@ do
 	local storyCh = 0 -- 見ている章（0 なら「つづき」の章）
 	local NCH = #Config.Chapters
 	local stCards: { SCard } = {}
+	-- 難しさ（敵の数）を選ぶ
+	local diffBtns: { { b: ImageButton, l: TextLabel } } = {}
+	local function drawDiff()
+		for i, d in diffBtns do
+			setImg(d.b :: any, if i == storyDiff then "dBtnOn" else "dBtn")
+		end
+	end
+	for i, dc in Config.StoryDiff do
+		local b, l = homeBtnMake(pStory, dc.name, UDim2.fromOffset(96, 40), UDim2.new(0.5, 132 + (i - 1) * 100, 0, 50))
+		l.TextSize = 15
+		b.Activated:Connect(function()
+			storyDiff = i
+			drawDiff()
+			toast(dc.name .. "：敵 " .. dc.n .. " 人" .. (if dc.coin > 1 then "　コイン ×" .. dc.coin else ""))
+		end)
+		diffBtns[i] = { b = b, l = l }
+	end
+	drawDiff()
 	local storyWho = "" -- ストーリーで選んでいるキャラ（空なら使用中のキャラ）
 	local drawHomeRef: () -> () = function() end
 	-- キャラ選び（だれの編を遊ぶか）
@@ -1861,7 +1880,7 @@ do
 		b.Activated:Connect(function()
 			local st = Config.Story[stCards[i].gi]
 			if b.Active and st then
-				ev:FireServer({ t = "story", c = st.id, w = curWho() })
+				ev:FireServer({ t = "story", c = st.id, w = curWho(), d = storyDiff })
 				showTpLoad("story")
 				toast("現場へ移動中…")
 			end
@@ -1873,7 +1892,7 @@ do
 		mb.Activated:Connect(function()
 			local st = Config.Story[stCards[i].gi]
 			if mb.Active and st then
-				ev:FireServer({ t = "storyQ", c = st.id, w = curWho() })
+				ev:FireServer({ t = "storyQ", c = st.id, w = curWho(), d = storyDiff })
 			end
 		end)
 		stCards[i] = { f = f, l = l, b = b, bl = bl, gi = i, mb = mb, mbl = mbl, bg = bgImg, foe = foe, shade = shade, frame = frame, lock = lock, boss = boss, stars = stars, id = idL, info = info }
@@ -1928,7 +1947,8 @@ do
 				local r = sRows[n]
 				local ci = Stats.charIndex(e.who or "minato") or 1
 				r.stage = e.stage
-				r.l.Text = e.stage .. "　" .. Config.Characters[ci].name .. "編　" .. e.n .. "/" .. Config.Coop.MAX
+				local dn = Config.StoryDiff[e.d or 1]
+				r.l.Text = e.stage .. "　" .. Config.Characters[ci].name .. "編　" .. (if dn then dn.name .. "　" else "") .. e.n .. "/" .. Config.Coop.MAX
 				r.b.Visible = true
 			end
 		end

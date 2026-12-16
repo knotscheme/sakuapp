@@ -19,7 +19,7 @@ local TPS = game:GetService("TeleportService")
 
 -- ストーリー用のサーバーか（予約サーバー＝ストーリー。ふつうの公開サーバー＝対戦）
 local STORY_MODE = game.PrivateServerId ~= "" and game.PrivateServerOwnerId == 0
-local story = { idx = 0, cleared = false, who = "minato", n = 1, lead = 0, go = {} :: { [number]: boolean }, goT = 0 } -- n：みんなで来た人数、lead：募集した人
+local story = { idx = 0, cleared = false, who = "minato", n = 1, lead = 0, go = {} :: { [number]: boolean }, goT = 0, diff = 1 } -- n：みんなで来た人数、lead：募集した人
 local storyJoin: (Player) -> () = function() end
 local startStory: () -> () = function() end
 local storyEnd: (boolean) -> () = function() end
@@ -1489,6 +1489,7 @@ storyJoin = function(plr: Player)
 	if story.idx == 0 then
 		story.idx = idx
 		story.who = who
+		story.diff = if type(td) == "table" and type(td.d) == "number" and Config.StoryDiff[math.floor(td.d)] then math.floor(td.d) else 1
 		if group then
 			-- みんなで遊ぶ（募集した人の編・ステージ。対戦サーバーで確認ずみ）
 			story.n = math.clamp(math.floor(td.n), 1, Config.Coop.MAX)
@@ -1575,7 +1576,7 @@ local function storyQs()
 	local list = {}
 	for _, q in coopQ do
 		if q.kind == "story" and #q.uids > 0 and #q.uids < Config.Coop.MAX then
-			table.insert(list, { stage = q.stage, who = q.who, n = #q.uids, sec = math.max(0, math.ceil(Config.Coop.QUEUE_WAIT - (now() - q.t0))) })
+			table.insert(list, { stage = q.stage, who = q.who, d = q.d or 1, n = #q.uids, sec = math.max(0, math.ceil(Config.Coop.QUEUE_WAIT - (now() - q.t0))) })
 		end
 	end
 	if #list > 0 or not sQsEmpty then
@@ -1610,7 +1611,7 @@ if not STORY_MODE then
 							local opt = Instance.new("TeleportOptions")
 							opt.ShouldReserveServer = true
 							if q.kind == "story" then
-								opt:SetTeleportData({ mode = "story", stage = q.stage, who = q.who, n = #list, lead = q.lead })
+								opt:SetTeleportData({ mode = "story", stage = q.stage, who = q.who, n = #list, lead = q.lead, d = q.d or 1 })
 							else
 								opt:SetTeleportData({ mode = "coop", raid = rid, n = #list })
 							end
@@ -1940,7 +1941,8 @@ local function lobby(plr: Player, msg: any): boolean
 			task.spawn(function()
 				local opt = Instance.new("TeleportOptions")
 				opt.ShouldReserveServer = true
-				opt:SetTeleportData({ mode = "story", stage = c, who = who })
+				local d = if type(msg.d) == "number" and Config.StoryDiff[math.floor(msg.d)] then math.floor(msg.d) else 1
+				opt:SetTeleportData({ mode = "story", stage = c, who = who, d = d })
 				local okT = pcall(function()
 					TPS:TeleportAsync(game.PlaceId, { plr }, opt)
 				end)
@@ -1996,7 +1998,8 @@ local function lobby(plr: Player, msg: any): boolean
 				ok = storyOpen(prof, who, idx)
 				if ok then
 					qLeave(uid)
-					coopQ[key] = { uids = { uid }, t0 = now(), kind = "story", stage = c, who = who, lead = uid }
+					local d = if type(msg.d) == "number" and Config.StoryDiff[math.floor(msg.d)] then math.floor(msg.d) else 1
+					coopQ[key] = { uids = { uid }, t0 = now(), kind = "story", stage = c, who = who, lead = uid, d = d }
 				end
 			end
 			if not ok then
@@ -2629,7 +2632,11 @@ startStory = function()
 		slot += 1
 		p.slot, p.team, p.char = math.min(slot, MT.TEAM_SIZE), 1, wantChar(p)
 	end
+	local nEn = (Config.StoryDiff[story.diff] or Config.StoryDiff[1]).n
 	for i, ek in st.enemies do
+		if i > nEn then
+			break -- 難しさで敵の数を変える（前から順に。章ボスは1番目）
+		end
 		cpuSeq += 1
 		local e = newEnt(-cpuSeq, nil, MT.TEAM_SIZE + i, 1 + i)
 		e.ek = ek
@@ -2660,6 +2667,7 @@ storyEnd = function(clear: boolean)
 			local rec = storyOpen(prof, story.who, story.idx)
 			local first = clear and rec and prev == nil
 			local coins = if not clear then 0 elseif first then st.coins else st.again
+			coins = math.floor(coins * (Config.StoryDiff[story.diff] or Config.StoryDiff[1]).coin)
 			if vipOf(p.id) then
 				coins = math.floor(coins * Config.Shop.VIP_MUL)
 			end

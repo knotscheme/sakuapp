@@ -159,6 +159,12 @@ M.Chapters = {
 	{ name = "旧財閥の洋館" },
 	{ name = "湾岸ブリッジ・ヘリポート" },
 }
+-- ストーリーの難しさ：敵の数（ステージの enemies の前から）と、クリアのコイン倍率
+M.StoryDiff = {
+	{ name = "ノーマル", n = 1, coin = 1 },
+	{ name = "ハード", n = 2, coin = 1.5 },
+	{ name = "ベリーハード", n = 3, coin = 2 },
+}
 M.Story = {
 	{ id = "1-1", ch = 1, title = "第1章 ネオンの路地裏", sub = "潜入・下働き排除", enemies = { "thug", "thug", "thug" }, time = 180, dawn = false, coins = 300, again = 60 },
 	{ id = "1-2", ch = 1, title = "第1章 ネオンの路地裏", sub = "黒服の乱入", enemies = { "guard", "guard", "thug" }, time = 180, dawn = false, coins = 400, again = 80 },
