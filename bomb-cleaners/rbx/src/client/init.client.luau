@@ -351,11 +351,12 @@ local function itemImg(kind: string): (string, Color3?)
 	end
 	return nm, nil
 end
-local itemSpr: { [number]: { spr: Spr, kind: string } } = {}
+local itemSpr: { [number]: { spr: Spr, kind: string, glow: Spr? } } = {}
 local warnSpr: { [number]: Spr } = {}
 local function removeItem(k: number)
 	if itemSpr[k] then
 		sprKill(itemSpr[k].spr)
+		sprKill(itemSpr[k].glow)
 		itemSpr[k] = nil
 	end
 	if warnSpr[k] then
@@ -373,7 +374,14 @@ local function addItem(x: number, y: number, kind: string)
 	end
 	sprAt(o, x, y)
 	popUp(o, 0.25)
-	itemSpr[k] = { spr = o, kind = kind }
+	-- 足元の光（黒いアイコンでも見つけやすく）
+	local gl = nil
+	if kind ~= "soul" then
+		gl = newSpr("oSePillar", kForWidth("oSePillar", T * 0.9), { flat = true })
+		gl.img.ImageColor3 = Color3.fromRGB(140, 255, 240)
+		sprAt(gl, x, y)
+	end
+	itemSpr[k] = { spr = o, kind = kind, glow = gl }
 end
 local function addWarn(x: number, y: number)
 	local k = Grid.key(x, y)
@@ -5304,7 +5312,12 @@ RunService.RenderStepped:Connect(function(dt)
 		if it.kind == "soul" then
 			sprSet(it.spr, if math.floor(t * 3) % 2 == 0 then "soul1" else "soul2")
 		end
-		sprAt(it.spr, x, y, 0.35 + math.sin(t * 3 + k) * 0.35)
+		-- 大きめにふわふわ上下（光は下で点滅）
+		local up = math.sin(t * 3.2 + k)
+		sprAt(it.spr, x, y, T * 0.18 + up * T * 0.14)
+		if it.glow then
+			it.glow.img.ImageTransparency = 0.25 + 0.3 * (0.5 + 0.5 * up)
+		end
 	end
 	for k, o in warnSpr do
 		sprSet(o, if math.floor(t * 4) % 2 == 0 then "shadow1" else "shadow2")

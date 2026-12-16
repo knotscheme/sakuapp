@@ -432,6 +432,13 @@ for ch, names in [('minato', ['oMiStar', 'oMiTrail', 'oMiBoom', 'oMiSpark']),
         if nm in ('oHaRun1', 'oHaRun2', 'oSuShot'):  # 左向き
             SPR[nm + 'L'] = (SPR[nm][0].transpose(Image.FLIP_LEFT_RIGHT), 0.5, 0.5)
 
+# 追加アイテム（手ぶくろ・キック・スター）
+_ims = split_row('battle/items_new.png')
+assert len(_ims) == 3, len(_ims)
+for nm, im in zip(['itGlove', 'itKick', 'itStar'], _ims):
+    _h = 52
+    add(nm, im.resize((max(1, round(im.width * _h / im.height)), _h), Image.LANCZOS), 0.5, 1.0)
+
 # ---- 詰める（高い順に棚に並べる）
 def group_of(name):
     if name.startswith('por_'):
