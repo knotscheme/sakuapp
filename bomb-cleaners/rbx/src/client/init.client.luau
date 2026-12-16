@@ -1555,7 +1555,7 @@ do
 		Instance.new("UICorner", face).CornerRadius = UDim.new(1, 0)
 		b.Activated:Connect(function()
 			if prof and not prof.own[c.id] then
-				toast(c.name .. "はアジトで雇うと遊べます")
+				toast(c.name .. "は" .. (if c.unlock then c.unlock.text else "ストーリーをクリア") .. "すると仲間になります")
 				return
 			end
 			storyWho = c.id
@@ -1634,7 +1634,7 @@ do
 	local pHide = page("hideout")
 	local hireBox = card(pHide, UDim2.fromOffset(360, 290), UDim2.new(0.5, -380, 0, 10))
 	local hireTitle = utext(hireBox, UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, 6), 20, YEL)
-	hireTitle.Text = "仲間を雇う"
+	hireTitle.Text = "仲間（ストーリーで開放）"
 	type HRow = { f: Frame, l: TextLabel, b: ImageButton, bl: TextLabel }
 	local hireRows: { [number]: HRow } = {}
 	local spBox = card(pHide, UDim2.fromOffset(420, 310), UDim2.new(0.5, 0, 0, 10))
@@ -1661,7 +1661,9 @@ do
 		r.l.Position = UDim2.fromOffset(62, 0)
 		r.l.Size = UDim2.new(1, -62 - 128, 1, 0)
 		r.b.Activated:Connect(function()
-			ev:FireServer({ t = "hire", c = c.id })
+			if not (prof and prof.own[c.id]) then
+				toast(c.name .. "は" .. (if c.unlock then c.unlock.text else "ストーリーをクリア") .. "すると仲間になります")
+			end
 		end)
 		hireRows[i] = r
 	end
@@ -1738,7 +1740,8 @@ do
 			if own then
 				btnState(r.b, r.bl, "仲間", false)
 			else
-				btnState(r.b, r.bl, "雇う " .. c.cost, prof.coins >= c.cost)
+				r.l.Text ..= "\n<font color=\"#FFD21E\">" .. (if c.unlock then c.unlock.text else "") .. "で仲間に</font>"
+				btnState(r.b, r.bl, "ロック", false)
 			end
 		end
 		local who = curWho()
@@ -2634,6 +2637,9 @@ do
 			table.insert(lines, "クリアタイム　" .. fmtTime(m.time) .. "　ボーナス　HP +" .. m.hpBonus .. "　時間 +" .. m.timeBonus)
 			table.insert(lines, "<font color=\"#FFD21E\">スコア　" .. m.score .. "</font>　（ベスト " .. m.best .. "）")
 			table.insert(lines, "報酬コイン　+" .. m.coins .. (if m.first then "（初回クリア）" else ""))
+			for _, nm in (m.unlocked or {}) do
+				table.insert(lines, "<font color=\"#7CFF8A\">" .. nm .. "が仲間になった！</font>")
+			end
 			for _, sg in (m.starGain or {}) do
 				table.insert(lines, "<font color=\"#FFD21E\">星" .. sg.n .. "個の報酬　+" .. sg.coins .. "コイン</font>")
 			end
@@ -2836,7 +2842,7 @@ do
 		Instance.new("UICorner", f).CornerRadius = UDim.new(1, 0)
 		b.Activated:Connect(function()
 			if prof and not prof.own[c.id] then
-				toast(c.name .. "はアジトで雇うと使えます")
+				toast(c.name .. "は" .. (if c.unlock then c.unlock.text else "ストーリーをクリア") .. "すると仲間になります")
 				return
 			end
 			sfx("sfx_tap", 0.5)

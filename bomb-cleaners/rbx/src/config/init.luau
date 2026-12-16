@@ -47,11 +47,11 @@ M.Match = {
 
 -- キャラ（性能差は設定値。同じチーム内は重複不可）
 M.Characters = {
-	-- grow*：Lv が1上がるごとに足す量。blastAt：この Lv から爆風さらに +1。cost：雇う値段（0＝最初から）
+	-- grow*：Lv が1上がるごとに足す量。blastAt：この Lv から爆風さらに +1。cost：使わない（昔の雇う値段）。unlock：この編のこのステージをクリアすると仲間になる
 	{ id = "minato", name = "ミナト", color = Color3.fromRGB(242, 118, 46), speed = 1.1, growSpeed = 0.02, cost = 0, trait = "足が速い" },
-	{ id = "chloe", name = "クロエ", color = Color3.fromRGB(42, 79, 201), blast = 1, blastAt = 5, cost = 500, trait = "爆風が長い" },
-	{ id = "rin", name = "リン", color = Color3.fromRGB(120, 200, 80), fuse = 2.2, growFuse = -0.05, cost = 800, trait = "爆発が早い" },
-	{ id = "serena", name = "セレナ", color = Color3.fromRGB(245, 225, 160), itemRate = 1.3, growItem = 0.05, cost = 1200, trait = "アイテムが出やすい" },
+	{ id = "chloe", name = "クロエ", color = Color3.fromRGB(42, 79, 201), blast = 1, blastAt = 5, cost = 500, trait = "爆風が長い", unlock = { who = "minato", stage = "1-3", text = "ミナト編 1-3 をクリア" } },
+	{ id = "rin", name = "リン", color = Color3.fromRGB(120, 200, 80), fuse = 2.2, growFuse = -0.05, cost = 800, trait = "爆発が早い", unlock = { who = "chloe", stage = "1-3", text = "クロエ編 1-3 をクリア" } },
+	{ id = "serena", name = "セレナ", color = Color3.fromRGB(245, 225, 160), itemRate = 1.3, growItem = 0.05, cost = 1200, trait = "アイテムが出やすい", unlock = { who = "rin", stage = "1-3", text = "リン編 1-3 をクリア" } },
 }
 M.PLAYER_CHAR = 1 -- 最初のキャラ
 
@@ -302,6 +302,7 @@ end
 
 -- お知らせ（新しい順）
 M.News = {
+	{ date = "12/16", title = "仲間はストーリーで開放", body = "仲間はコインで雇うのではなく、ストーリーのクリアで仲間になるようになりました。ミナト編 1-3 でクロエ、クロエ編 1-3 でリン、リン編 1-3 でセレナが仲間になります。もう雇った仲間はそのままです。" },
 	{ date = "12/16", title = "ストーリー第2章「地下ゲームセンター」", body = "第1章の 1-3 をクリアすると第2章が遊べます。4人それぞれの物語のつづきです。ストーリー画面の左右の矢印で章を切りかえられます。" },
 	{ date = "12/16", title = "キャラ専用の奥義・ランキングなど", body = "4人それぞれの奥義を追加しました。ほかに週間ランキング、実績、ストーリーの星、文字スタンプ、日替わりのデイリーミッション、試合ごとに変わるルールが入りました。" },
 	{ date = "12/16", title = "クロエ・リン・セレナのストーリー公開", body = "第1章「ネオンの路地裏」を、クロエ・リン・セレナでも遊べるようになりました。ストーリー画面の上でキャラを選んでください。" },

@@ -587,10 +587,29 @@ local function addXp(plr: Player, n: number)
 end
 
 -- 入った人はまずホーム画面（対戦ボタンで試合に入る）
+-- 仲間の開放：決まった編のステージをクリアしていたら仲間にする。新しく仲間になったキャラの名前を返す
+local function checkUnlocks(prof: any): { string }
+	local got = {}
+	for _, c in Config.Characters do
+		local u = c.unlock
+		if u and not prof.own[c.id] then
+			local key = if u.who == "minato" then u.stage else u.who .. ":" .. u.stage
+			if prof.st[key] then
+				prof.own[c.id] = true
+				prof.lv[c.id] = prof.lv[c.id] or 1
+				table.insert(got, c.name)
+			end
+		end
+	end
+	return got
+end
 local function sendData(plr: Player)
 	local prof = Data.get(plr.UserId)
 	if prof then
 		dailyFix(prof)
+		if #checkUnlocks(prof) > 0 then
+			Data.touch(plr.UserId)
+		end
 		ev:FireClient(plr, { t = "data", d = prof, inMatch = ents[plr.UserId] ~= nil, today = today() })
 	end
 end
@@ -1133,14 +1152,7 @@ local function lobby(plr: Player, msg: any): boolean
 	local c = if type(msg.c) == "string" then msg.c else ""
 	local ci = Stats.charIndex(c)
 	local ch = ci and Config.Characters[ci]
-	if msg.t == "hire" then
-		if ch and not prof.own[c] and prof.coins >= ch.cost then
-			prof.coins -= ch.cost
-			prof.own[c] = true
-			prof.lv[c] = 1
-			Data.touch(uid)
-		end
-	elseif msg.t == "up" then
+	if msg.t == "up" then
 		local lv = prof.lv[c] or 1
 		local cost = Config.Progress.UP_COST[lv]
 		if ch and prof.own[c] and lv < Config.Progress.MAX_LV and cost and prof.coins >= cost then
@@ -2016,6 +2028,7 @@ storyEnd = function(clear: boolean)
 				first = first,
 				stars = stars,
 				starGain = starGain,
+				unlocked = if clear then checkUnlocks(prof) else nil,
 				nxt = if clear and nxt then nxt.id else nil,
 			})
 			sendData(p.plr)
