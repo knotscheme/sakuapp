@@ -3808,7 +3808,7 @@ do
 	tTitle.Text = "チーム編成"
 	local tRule = utext(tUi, UDim2.fromOffset(700, 22), UDim2.new(0.5, 0, 0, 380), 17, CREAM, Vector2.new(0.5, 0))
 	tRule.RichText = true
-	local tTime = utext(tUi, UDim2.fromOffset(400, 24), UDim2.new(0.5, 0, 0, 52), 18, CREAM, Vector2.new(0.5, 0))
+	local tTime = utext(tUi, UDim2.fromOffset(760, 24), UDim2.new(0.5, 0, 0, 52), 18, CREAM, Vector2.new(0.5, 0))
 	local tHint = utext(tUi, UDim2.fromOffset(600, 20), UDim2.new(0.5, 0, 1, -86), 14, CREAM, Vector2.new(0.5, 0))
 	tHint.Text = "CPU の枠をタップで移動　人の枠をタップで入れかえのお願い　自分の枠か「キャラ変更」でキャラを変える"
 	tHint.Position = UDim2.new(0.5, 0, 0, 404)
@@ -3985,6 +3985,13 @@ do
 	tReady.Activated:Connect(function()
 		ev:FireServer({ t = "rdy" })
 	end)
+	-- リーダーだけ：強制スタート
+	local tForce, tForceL = homeBtnMake(tUi, "強制スタート", UDim2.fromOffset(160, 54), UDim2.new(0.5, 220, 1, -16), Vector2.new(0, 1))
+	tForceL.TextSize = 16
+	tForce.Visible = false
+	tForce.Activated:Connect(function()
+		ev:FireServer({ t = "forceStart" })
+	end)
 
 	lastLobby = nil
 	drawTeam = function()
@@ -4007,7 +4014,16 @@ do
 		if not teamGui.Enabled then
 			return
 		end
-		tTime.Text = "開始まで " .. m.sec .. " 秒"
+		local auto = m.auto or 0
+		local autoS = string.format("%d:%02d", auto // 60, auto % 60)
+		if (m.sec or -1) >= 0 then
+			tTime.Text = "開始まで " .. m.sec .. " 秒"
+		elseif m.wait and #m.wait > 0 then
+			tTime.Text = "ホームにいます：" .. table.concat(m.wait, "、") .. "（来るまで待ちます／" .. autoS .. " で自動スタート）"
+		else
+			tTime.Text = "全員が「準備OK」でスタート（" .. autoS .. " で自動スタート）"
+		end
+		tForce.Visible = m.leader == me.UserId and (m.sec or -1) < 0
 		for slot, ts in tSlots do
 			local d = m.slots[slot] or m.slots[tostring(slot)]
 			local team = if slot <= Config.Match.TEAM_SIZE then 1 else 2

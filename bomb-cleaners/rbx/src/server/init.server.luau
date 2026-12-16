@@ -93,7 +93,10 @@ local rng = Random.new()
 local soulT, boxT, rainT = 0, 0, 0
 
 -- 試合
-local match = { phase = "wait", t = 0, ko = { 0, 0 }, rings = 0, id = 0, rule = 1, ruleSeq = 0, koEnd = false }
+local match: any = { phase = "wait", t = 0, ko = { 0, 0 }, rings = 0, id = 0, rule = 1, ruleSeq = 0, koEnd = false, cd = nil, lobby0 = 0, leader = nil }
+-- チーム画面の人のフレンドで、まだホームにいる人（この人たちが来るまでカウントしない）
+local lobbyWait: { Player } = {}
+local friendCache: { [string]: boolean } = {}
 -- 試合の途中で抜けた人の状態（同じ試合に戻ったら続きから）
 type Away = { mid: number, slot: number, char: number, hp: number, gauge: number, ko: number, earn: number, xb: number }
 local away: { [number]: Away } = {}
@@ -488,7 +491,7 @@ local function addHuman(plr: Player)
 	end
 	fillTeams()
 	if match.phase == "lobby" then
-		match.t = math.max(match.t, MT.LOBBY_MIN)
+		match.cd = nil -- 新しい人が来たらカウントはやり直し
 		lobbyInfo()
 	end
 end
@@ -543,11 +546,37 @@ lobbyInfo = function()
 			lv = p.lv,
 		}
 	end
-	ev:FireAllClients({ t = "lobby", sec = math.max(0, math.ceil(match.t)), slots = slots, rule = match.rule })
+	-- リーダー：いちばん先にチーム画面に来た人（いなくなったら次の人）
+	if not (match.leader and ents[match.leader] and ents[match.leader].plr) then
+		match.leader = nil
+		for _, p in ents do
+			if p.plr then
+				match.leader = p.id
+				break
+			end
+		end
+	end
+	local waitNames = {}
+	for _, w in lobbyWait do
+		table.insert(waitNames, w.DisplayName)
+	end
+	ev:FireAllClients({
+		t = "lobby",
+		sec = if match.cd then math.max(0, math.ceil(match.cd)) else -1,
+		auto = math.max(0, math.ceil(MT.LOBBY_AUTO - (now() - match.lobby0))),
+		wait = waitNames,
+		leader = match.leader or 0,
+		slots = slots,
+		rule = match.rule,
+	})
 end
 local function enterLobby()
 	match.phase = "lobby"
 	match.t = MT.LOBBY
+	match.cd = nil
+	match.forced = false
+	match.lobby0 = now()
+	match.leader = nil
 	-- ルールは試合ごとに順番に変える
 	match.ruleSeq += 1
 	match.rule = (match.ruleSeq - 1) % #Config.Rules + 1
@@ -1850,6 +1879,19 @@ local function lobby(plr: Player, msg: any): boolean
 				lobbyInfo()
 			end
 		end
+	elseif msg.t == "forceStart" then
+		-- リーダーの強制スタート（準備中の人やホームのフレンドを待たない）
+		if match.phase == "lobby" and uid == match.leader then
+			match.forced = true
+			match.cd = MT.FORCE_CD
+			for _, q in ents do
+				if q.plr then
+					fire(q, { t = "toast", text = "リーダーがスタートしました" })
+				end
+			end
+			lobbyInfo()
+		end
+		return true
 	elseif msg.t == "rdy" then
 		local p = ents[uid]
 		if p and match.phase == "lobby" then
@@ -2822,6 +2864,49 @@ end
 
 local sendT = 0
 local lobbyT = 0
+
+-- ホームにいるフレンドを調べる（2秒ごと。フレンドかどうかは覚えておく）
+if not STORY_MODE then
+	task.spawn(function()
+		while true do
+			task.wait(2)
+			local list: { Player } = {}
+			if match.phase == "lobby" then
+				for _, other in Players:GetPlayers() do
+					if not ents[other.UserId] then
+						local fr = false
+						for _, p in ents do
+							if p.plr then
+								local a, b = math.min(p.id, other.UserId), math.max(p.id, other.UserId)
+								local key = a .. ":" .. b
+								if friendCache[key] == nil then
+									local ok, v = pcall(function()
+										return (p.plr :: Player):IsFriendsWith(other.UserId)
+									end)
+									if ok then
+										friendCache[key] = v == true
+									end
+								end
+								if friendCache[key] then
+									fr = true
+									break
+								end
+							end
+						end
+						if fr then
+							table.insert(list, other)
+						end
+					end
+				end
+			end
+			local changed = #list ~= #lobbyWait
+			lobbyWait = list
+			if changed and match.phase == "lobby" then
+				lobbyInfo()
+			end
+		end
+	end)
+end
 RunService.Heartbeat:Connect(function(dt)
 	local t = now()
 	-- 試合の時間
@@ -2861,9 +2946,23 @@ RunService.Heartbeat:Connect(function(dt)
 					ents[id] = nil
 				end
 			end
-		elseif ok or match.t <= 0 then
+		elseif match.cd and match.cd <= 0 or now() - match.lobby0 >= MT.LOBBY_AUTO then
+			match.cd = nil
 			startMatch()
 		else
+			-- 全員が準備OK、待っているフレンドもいない → カウント開始。だれかが外れたら止める
+			if ok and #lobbyWait == 0 then
+				if not match.cd then
+					match.cd = if n == 1 then MT.START_CD_SOLO else MT.START_CD
+					lobbyInfo()
+				end
+			elseif match.cd and not match.forced then
+				match.cd = nil
+				lobbyInfo()
+			end
+			if match.cd then
+				match.cd -= dt
+			end
 			lobbyT += dt
 			if lobbyT >= 1 then
 				lobbyT = 0
