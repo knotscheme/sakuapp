@@ -29,6 +29,46 @@ M.Rule = {
 	CORNER = 0.6, -- 曲がり角の自動合わせ：となりの通路までこれ以内なら、そちらへよせて曲がる（マス単位）
 }
 
+-- スキルゲージ（最大100。満タンで必殺技、使うと0）
+M.Gauge = {
+	MAX = 100,
+	BOX = 8, -- 箱を壊す
+	SOUL = 35, -- ソウルを拾う
+	PER_SEC = 1, -- 時間経過（毎秒）
+	HIT = 10, -- 敵に当てる
+	HURT = 5, -- 被弾する
+}
+
+-- 必殺技「スターバースト」：自分を中心に半径2マス（5×5）の敵に1ダメージ
+M.Special = {
+	NAME = "スターバースト",
+	RADIUS = 2,
+	DAMAGE = 1,
+}
+
+-- ソウル（画面上の名前）
+M.Soul = {
+	NAME = "ソウル",
+	EVERY = 20, -- 何秒ごとに出るか
+	WARN = 2, -- 何秒前に影で予告するか
+	MAX = 2, -- 盤面に最大いくつ
+}
+
+-- 箱の再出現（人・爆弾・アイテムの上と、人の隣には出さない）
+M.BoxRespawn = {
+	EVERY = 20,
+	COUNT = 4, -- 1回に最大いくつ
+}
+
+-- 時限アイテム（箱1個あたりの出現率。同じ効果は重ねがけせず時間を更新。倒されたら解除）
+M.Items = {
+	fire = { name = "火力アップ", rate = 0.08, time = 10, add = 2 }, -- 爆風 +2マス
+	speed = { name = "スピードアップ", rate = 0.08, time = 8, mul = 1.3 }, -- 移動 1.3倍
+	bomb = { name = "ボム数アップ", rate = 0.08, time = 10, add = 1 }, -- 同時に置ける爆弾 +1
+}
+M.ITEM_ORDER = { "fire", "speed", "bomb" }
+M.ITEM_BLINK = 3 -- 切れる何秒前からアイコンを点滅
+
 -- サーバーでの移動の検証
 M.Net = {
 	SEND_HZ = 20, -- クライアントが位置を送る回数（毎秒）
@@ -57,6 +97,15 @@ M.Colors = {
 	BlastCore = Color3.fromRGB(255, 241, 201),
 	Minato = Color3.fromRGB(242, 118, 46),
 	RingRed = Color3.fromRGB(232, 48, 58),
+	RingBlue = Color3.fromRGB(53, 214, 232),
+	Soul = Color3.fromRGB(150, 230, 255),
+	SoulShadow = Color3.fromRGB(20, 18, 40),
+	ItemFire = Color3.fromRGB(242, 118, 46),
+	ItemSpeed = Color3.fromRGB(42, 79, 201),
+	ItemBomb = Color3.fromRGB(40, 40, 60),
+	Burst = Color3.fromRGB(255, 79, 154),
+	Gauge = Color3.fromRGB(255, 79, 154),
+	GaugeFull = Color3.fromRGB(245, 185, 66),
 }
 
 -- 画像ID（素材をアップロードしたらここに入れる。0 のあいだは仮パーツ）

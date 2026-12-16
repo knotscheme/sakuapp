@@ -83,8 +83,69 @@ local function buildBoard(str: string)
 	end
 end
 
+-- 拾いもの（時限アイテム・ソウル）と、ソウルの予告の影
+local ITEM_COL: { [string]: Color3 } = { fire = C.ItemFire, speed = C.ItemSpeed, bomb = C.ItemBomb, soul = C.Soul }
+local itemParts: { [number]: { part: Part, kind: string } } = {}
+local warnParts: { [number]: Part } = {}
+local function removeItem(k: number)
+	if itemParts[k] then
+		itemParts[k].part:Destroy()
+		itemParts[k] = nil
+	end
+	if warnParts[k] then
+		warnParts[k]:Destroy()
+		warnParts[k] = nil
+	end
+end
+local function addItem(x: number, y: number, kind: string)
+	local k = Grid.key(x, y)
+	removeItem(k)
+	local soul = kind == "soul"
+	local sz = if soul then T * 0.5 else T * 0.55
+	local p = part(Vector3.new(sz, sz, sz), CFrame.new(wpos(x, y, T * 0.35)), ITEM_COL[kind] or C.Soul, world, if soul then Enum.PartType.Ball else Enum.PartType.Block)
+	if soul or kind == "fire" then
+		p.Material = Enum.Material.Neon
+	end
+	itemParts[k] = { part = p, kind = kind }
+end
+local function addWarn(x: number, y: number)
+	local k = Grid.key(x, y)
+	removeItem(k)
+	local p = part(Vector3.new(0.2, T * 0.7, T * 0.7), CFrame.new(wpos(x, y, 0.1)) * CFrame.Angles(0, 0, math.rad(90)), C.SoulShadow, world, Enum.PartType.Cylinder)
+	p.Transparency = 0.4
+	warnParts[k] = p
+end
+local function addBox(x: number, y: number)
+	grid[x][y] = Grid.BOX
+	local k = Grid.key(x, y)
+	if cellParts[k] then
+		cellParts[k]:Destroy()
+	end
+	local h = T * 0.8
+	local p = part(Vector3.new(T * 0.86, h, T * 0.86), CFrame.new(wpos(x, y, h / 2)), C.Box, world)
+	cellParts[k] = p
+	-- にゅっと出てくる
+	p.Size = Vector3.new(T * 0.86, 0.2, T * 0.86)
+	p.CFrame = CFrame.new(wpos(x, y, 0.1))
+	game:GetService("TweenService"):Create(p, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Size = Vector3.new(T * 0.86, h, T * 0.86), CFrame = CFrame.new(wpos(x, y, h / 2)) }):Play()
+end
+
+-- 必殺技の演出：5×5 のマスが光って広がる
+local function burstFx(cx: number, cy: number, r: number)
+	local n = r * 2 + 1
+	local p = part(Vector3.new(T * 0.6, T * 0.3, T * 0.6), CFrame.new(wpos(cx, cy, T * 0.2)), C.Burst, world)
+	p.Material = Enum.Material.Neon
+	p.Transparency = 0.2
+	local TS = game:GetService("TweenService")
+	TS:Create(p, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(T * n, T * 0.3, T * n) }):Play()
+	TS:Create(p, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Transparency = 1 }):Play()
+	task.delay(0.65, function()
+		p:Destroy()
+	end)
+end
+
 -- キャラ（仮パーツ：体＋向きの印＋足元のチームリング）
-type Av = { body: Part, nose: Part, ring: Part, x: number, y: number, tx: number, ty: number, f: number, inv: boolean, down: boolean }
+type Av = { body: Part, nose: Part, ring: Part, x: number, y: number, tx: number, ty: number, f: number, inv: boolean, down: boolean, team: number }
 local avs: { [number]: Av } = {}
 local avFolder = Instance.new("Folder")
 avFolder.Name = "Avatars"
@@ -95,7 +156,7 @@ local function newAv(): Av
 	local nose = part(Vector3.new(T * 0.2, T * 0.2, T * 0.2), CFrame.new(), Color3.new(1, 1, 1), avFolder)
 	local ring = part(Vector3.new(0.2, T * 0.85, T * 0.85), CFrame.new(), C.RingRed, avFolder, Enum.PartType.Cylinder)
 	ring.Transparency = 0.3
-	return { body = body, nose = nose, ring = ring, x = 0, y = 0, tx = 0, ty = 0, f = 3, inv = false, down = false }
+	return { body = body, nose = nose, ring = ring, x = 0, y = 0, tx = 0, ty = 0, f = 3, inv = false, down = false, team = 1 }
 end
 
 local FV = { Vector2.new(1, 0), Vector2.new(-1, 0), Vector2.new(0, 1), Vector2.new(0, -1) }
@@ -112,12 +173,14 @@ local function drawAv(a: Av, t: number)
 	local fv = FV[a.f] or FV[3]
 	a.nose.CFrame = CFrame.new(p + Vector3.new(fv.X * T * 0.3, T * 0.7, fv.Y * T * 0.3))
 	a.ring.CFrame = CFrame.new(p + Vector3.new(0, 0.12, 0)) * CFrame.Angles(0, 0, math.rad(90))
+	a.ring.Color = if a.team == 2 then C.RingBlue else C.RingRed
 	a.body.Transparency = tr
 	a.nose.Transparency = if a.down then 1 else tr
 end
 
 -- 自分
-local mine = { x = 1, y = 1, f = 3, ready = false, down = false, hp = R.HP }
+local mine = { x = 1, y = 1, f = 3, ready = false, down = false, hp = R.HP, gauge = 0 }
+local buffEnd: { [string]: number } = {} -- 時限アイテムが切れる時刻（os.clock）
 local myAv = newAv()
 avs[me.UserId] = myAv
 
@@ -176,6 +239,63 @@ local function drawHp()
 end
 drawHp()
 
+-- スキルゲージ
+local gBack = Instance.new("Frame")
+gBack.BackgroundColor3 = Color3.fromRGB(27, 31, 59)
+gBack.BackgroundTransparency = 0.2
+gBack.Position = UDim2.fromOffset(12, 52)
+gBack.Size = UDim2.fromOffset(150, 14)
+gBack.Parent = gui
+Instance.new("UICorner", gBack).CornerRadius = UDim.new(0, 7)
+local gFill = Instance.new("Frame")
+gFill.BackgroundColor3 = C.Gauge
+gFill.BorderSizePixel = 0
+gFill.Size = UDim2.fromScale(0, 1)
+gFill.Parent = gBack
+Instance.new("UICorner", gFill).CornerRadius = UDim.new(0, 7)
+
+-- 時限アイテムのアイコン（残り秒。切れる3秒前から点滅）
+local buffRow = Instance.new("Frame")
+buffRow.BackgroundTransparency = 1
+buffRow.Position = UDim2.fromOffset(12, 72)
+buffRow.Size = UDim2.fromOffset(200, 30)
+buffRow.Parent = gui
+local bl = Instance.new("UIListLayout")
+bl.FillDirection = Enum.FillDirection.Horizontal
+bl.Padding = UDim.new(0, 6)
+bl.SortOrder = Enum.SortOrder.LayoutOrder
+bl.Parent = buffRow
+local buffIcons: { [string]: TextLabel } = {}
+local BUFF_SHORT = { fire = "火力", speed = "速さ", bomb = "ボム" }
+for i, id in Config.ITEM_ORDER do
+	local l = Instance.new("TextLabel")
+	l.LayoutOrder = i
+	l.BackgroundColor3 = ITEM_COL[id]
+	l.TextColor3 = Color3.new(1, 1, 1)
+	l.Font = Enum.Font.GothamBold
+	l.TextSize = 12
+	l.Size = UDim2.fromOffset(58, 28)
+	l.Visible = false
+	l.Parent = buffRow
+	Instance.new("UICorner", l).CornerRadius = UDim.new(0, 6)
+	buffIcons[id] = l
+end
+local function drawBuffs(t: number)
+	for id, l in buffIcons do
+		local left = (buffEnd[id] or 0) - t
+		l.Visible = left > 0 and not (left <= Config.ITEM_BLINK and math.floor(t * 6) % 2 == 0)
+		if left > 0 then
+			l.Text = BUFF_SHORT[id] .. " " .. math.ceil(left)
+		end
+	end
+end
+
+local function useSpecial()
+	if mine.ready and not mine.down and mine.gauge >= Config.Gauge.MAX then
+		ev:FireServer({ t = "special" })
+	end
+end
+
 local touch = UIS.TouchEnabled and not UIS.KeyboardEnabled
 if not touch then
 	local hint = Instance.new("TextLabel")
@@ -183,7 +303,7 @@ if not touch then
 	hint.TextColor3 = Color3.fromRGB(255, 241, 201)
 	hint.Font = Enum.Font.Gotham
 	hint.TextSize = 14
-	hint.Text = "移動：WASD / 矢印　　爆弾：Space"
+	hint.Text = "移動：WASD / 矢印　　爆弾：Space　　" .. Config.Special.NAME .. "：E"
 	hint.AnchorPoint = Vector2.new(0.5, 1)
 	hint.Position = UDim2.new(0.5, 0, 1, -8)
 	hint.Size = UDim2.fromOffset(400, 20)
@@ -218,6 +338,8 @@ UIS.InputBegan:Connect(function(input, gp)
 		table.insert(held, input.KeyCode)
 	elseif input.KeyCode == Enum.KeyCode.Space then
 		placeBomb()
+	elseif input.KeyCode == Enum.KeyCode.E then
+		useSpecial()
 	end
 end)
 UIS.InputEnded:Connect(function(input)
@@ -259,6 +381,20 @@ if UIS.TouchEnabled then
 	btn.Parent = gui
 	Instance.new("UICorner", btn).CornerRadius = UDim.new(1, 0)
 	btn.Activated:Connect(placeBomb)
+
+	local sp = Instance.new("TextButton")
+	sp.Name = "Special"
+	sp.Text = "必殺"
+	sp.Font = Enum.Font.GothamBold
+	sp.TextSize = 18
+	sp.TextColor3 = Color3.fromRGB(255, 241, 201)
+	sp.BackgroundColor3 = Color3.fromRGB(58, 46, 92)
+	sp.AnchorPoint = Vector2.new(1, 1)
+	sp.Position = UDim2.new(1, -132, 1, -40)
+	sp.Size = UDim2.fromOffset(72, 72)
+	sp.Parent = gui
+	Instance.new("UICorner", sp).CornerRadius = UDim.new(1, 0)
+	sp.Activated:Connect(useSpecial)
 
 	local jIn: InputObject? = nil
 	local jO = Vector2.zero
@@ -348,6 +484,13 @@ ev.OnClientEvent:Connect(function(m)
 		for _, b in m.bombs do
 			addBomb(b[1], b[2], b[3])
 		end
+		itemParts, warnParts = {}, {}
+		for _, it in m.items do
+			addItem(it[1], it[2], it[3])
+		end
+		for _, w in m.warn do
+			addWarn(w[1], w[2])
+		end
 	elseif m.t == "warp" then
 		mine.x, mine.y, mine.f = m.x, m.y, m.f
 		mine.ready = true
@@ -376,7 +519,28 @@ ev.OnClientEvent:Connect(function(m)
 				cellParts[k] = nil
 			end
 		end
+		for _, d in m.drops do
+			addItem(d[1], d[2], d[3])
+		end
 		blastFx(m.cells, m.dur)
+	elseif m.t == "item" then
+		addItem(m.x, m.y, m.kind)
+	elseif m.t == "take" then
+		removeItem(Grid.key(m.x, m.y))
+	elseif m.t == "soulWarn" then
+		addWarn(m.x, m.y)
+	elseif m.t == "boxes" then
+		for _, c in m.add do
+			addBox(c[1], c[2])
+		end
+	elseif m.t == "burst" then
+		burstFx(m.x, m.y, m.r)
+	elseif m.t == "buffs" then
+		local t = os.clock()
+		buffEnd = {}
+		for id, left in m.b do
+			buffEnd[id] = t + left
+		end
 	elseif m.t == "hit" then
 		if m.uid == me.UserId then
 			mine.hp = m.hp
@@ -409,6 +573,10 @@ stateEv.OnClientEvent:Connect(function(list)
 		end
 		a.inv = s[6] == 1
 		a.down = s[7] == 1
+		a.team = s[9] or 1
+		if uid == me.UserId then
+			mine.gauge = s[8] or 0
+		end
 	end
 	drawHp()
 	for uid, a in avs do
@@ -442,7 +610,8 @@ RunService.RenderStepped:Connect(function(dt)
 		if d ~= 0 then
 			local v = FV[d]
 			mine.f = d
-			mine.x, mine.y = Grid.step(mine.x, mine.y, v.X, v.Y, R.SPEED * dt, blocked)
+			local mul = if (buffEnd.speed or 0) > t then Config.Items.speed.mul else 1
+			mine.x, mine.y = Grid.step(mine.x, mine.y, v.X, v.Y, R.SPEED * mul * dt, blocked)
 		end
 		for k in passOK do
 			if not bombs[k] or not Grid.overlaps(mine.x, mine.y, k % 100, k // 100) then
@@ -466,6 +635,21 @@ RunService.RenderStepped:Connect(function(dt)
 			a.y += (a.ty - a.y) * k
 		end
 		drawAv(a, t)
+	end
+	-- ゲージ・アイテム
+	local full = mine.gauge >= Config.Gauge.MAX
+	gFill.Size = UDim2.fromScale(math.clamp(mine.gauge / Config.Gauge.MAX, 0, 1), 1)
+	gFill.BackgroundColor3 = if full and math.floor(t * 4) % 2 == 0 then C.GaugeFull else C.Gauge
+	local spb = gui:FindFirstChild("Special") :: TextButton?
+	if spb then
+		spb.BackgroundColor3 = if full then C.GaugeFull else Color3.fromRGB(58, 46, 92)
+	end
+	drawBuffs(t)
+	-- ソウル・アイテムはふわふわ
+	for k, it in itemParts do
+		local x, y = k % 100, k // 100
+		local bob = if it.kind == "soul" then math.sin(t * 3 + k) * 0.4 else 0
+		it.part.CFrame = CFrame.new(wpos(x, y, T * 0.35 + bob)) * CFrame.Angles(0, t * 1.5, 0)
 	end
 	-- 爆弾：ドクンドクンとふくらみ、最後の 0.5 秒は赤
 	for _, b in bombs do
