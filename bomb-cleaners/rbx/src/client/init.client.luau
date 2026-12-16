@@ -1072,8 +1072,8 @@ do
 	actImg.BackgroundTransparency = 1
 	actImg.ScaleType = Enum.ScaleType.Fit
 	actImg.AnchorPoint = Vector2.new(0.5, 0.5)
-	actImg.Position = UDim2.fromScale(0.62, 0.47)
-	actImg.Size = UDim2.fromScale(0.62, 0.78)
+	actImg.Position = UDim2.fromScale(0.66, 0.55)
+	actImg.Size = UDim2.fromScale(0.8, 1.25) -- 迫力が出るように大きめ（下はタブの裏まではみ出す）
 	actImg.Parent = hroot
 
 	hui = Instance.new("Frame") -- ボタン類（UIScale で縮める）
@@ -1244,12 +1244,12 @@ do
 	talkBtn.BackgroundTransparency = 1
 	talkBtn.AnchorPoint = Vector2.new(0.5, 0.5)
 	talkBtn.Position = UDim2.fromScale(0.66, 0.45)
-	talkBtn.Size = UDim2.fromScale(0.3, 0.6)
+	talkBtn.Size = UDim2.fromScale(0.36, 0.66)
 	talkBtn.Parent = hroot
 	local bubble = Instance.new("Frame")
 	bubble.BackgroundColor3 = Color3.new(1, 1, 1)
 	bubble.AnchorPoint = Vector2.new(0.5, 1)
-	bubble.Position = UDim2.fromScale(0.62, 0.2)
+	bubble.Position = UDim2.fromScale(0.5, 0.24)
 	bubble.Size = UDim2.fromOffset(300, 54)
 	bubble.Visible = false
 	bubble.Parent = hroot
