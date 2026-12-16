@@ -1949,31 +1949,33 @@ do
 	cScroll.Position = UDim2.fromOffset(12, 0)
 	cScroll.Size = UDim2.new(1, -24, 1, -64)
 	cScroll.ScrollingDirection = Enum.ScrollingDirection.X
-	cScroll.CanvasSize = UDim2.fromScale(0, 1)
-	cScroll.AutomaticCanvasSize = Enum.AutomaticSize.X
+	cScroll.CanvasSize = UDim2.new()
 	cScroll.ScrollBarThickness = 0
 	cScroll.ElasticBehavior = Enum.ElasticBehavior.Always
 	cScroll.Parent = pChar
-	local cLay = Instance.new("UIListLayout")
-	cLay.FillDirection = Enum.FillDirection.Horizontal
-	cLay.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	cLay.SortOrder = Enum.SortOrder.LayoutOrder
-	cLay.Padding = UDim.new(0, 6)
-	cLay.Parent = cScroll
-	local cPad = Instance.new("UIPadding")
-	cPad.PaddingTop = UDim.new(0, 6)
-	cPad.PaddingLeft = UDim.new(0, 2)
-	cPad.PaddingRight = UDim.new(0, 2)
-	cPad.Parent = cScroll
+	-- 並べ方は自分で計算する（入りきるときは真ん中、入らないときは左はしから）
+	local cFrames: { Frame } = {}
+	local function layChars()
+		local sc = math.max(hScale.Scale, 0.01) -- AbsoluteSize は縮んだあとの大きさなので割り戻す
+		local w, h = cScroll.AbsoluteSize.X / sc, cScroll.AbsoluteSize.Y / sc
+		local n = #cFrames
+		local total = n * 168 + (n - 1) * 6
+		local x0 = if total < w then math.floor((w - total) / 2) else 0
+		local ch = math.clamp(h - 6, 240, 400)
+		for i, f in cFrames do
+			f.Size = UDim2.fromOffset(168, ch)
+			f.Position = UDim2.fromOffset(x0 + (i - 1) * 174, 4)
+		end
+		cScroll.CanvasSize = UDim2.fromOffset(math.max(total, w), 0)
+	end
+	cScroll:GetPropertyChangedSignal("AbsoluteSize"):Connect(layChars)
+	hScale:GetPropertyChangedSignal("Scale"):Connect(layChars)
 	for i, c in Config.Characters do
 		local CWD = 168
 		-- 下のタブまで使う（小さい画面でも 296 より小さくしない）
-		local f = card(cScroll, UDim2.new(0, CWD, 1, -6), UDim2.fromOffset(0, 0))
-		f.LayoutOrder = i
-		local csz = Instance.new("UISizeConstraint")
-		csz.MinSize = Vector2.new(CWD, 296)
-		csz.MaxSize = Vector2.new(CWD, 400)
-		csz.Parent = f
+		local f = card(cScroll, UDim2.fromOffset(CWD, 296), UDim2.fromOffset(0, 0))
+		table.insert(cFrames, f)
+		layChars()
 		-- 上の窓：章の夜景の上に立ち絵（上半身が見える）
 		local win = Instance.new("Frame")
 		win.BackgroundColor3 = Color3.fromRGB(20, 18, 40)
