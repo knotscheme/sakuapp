@@ -210,3 +210,5 @@ M.News = {
 	{ date = "12/16", title = "BOMB CLEANERS 公開", body = "夜の街のお片付け、はじめました。3対3の対戦とストーリーを楽しんでください。" },
 }
 
+
+return M
