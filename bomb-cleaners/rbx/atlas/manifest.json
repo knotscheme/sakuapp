@@ -31,11 +31,23 @@
   "files": [
    {
     "file": "por_0.png",
-    "sha": "4922711c16e4f9d862368593ba02e2c335db68ca"
+    "sha": "1e929f6ea1e08a1369077617b954183ca67ddec0"
    },
    {
     "file": "por_1.png",
-    "sha": "277985e9aaf3d09665bda05e56cd6ecade6125e1"
+    "sha": "367e0f76aabb8d0a69a2aeff55beb74700780eb4"
+   },
+   {
+    "file": "por_2.png",
+    "sha": "3fbf1eeaa9dc8934647b4b5854a45a2cc43b77fd"
+   },
+   {
+    "file": "por_3.png",
+    "sha": "7a611e23301ec36cfa0ac4db00d9836b5c7df6c2"
+   },
+   {
+    "file": "por_4.png",
+    "sha": "a92bc36d129400b11b2b84e44b47e27cfbf66fab"
    }
   ]
  },

@@ -147,13 +147,15 @@ for ri, (ek, y0, y1) in enumerate([('thug', 0, 288), ('guard', 288, 576), ('brok
 
 # ---- 会話の立ち絵（ミナト6表情・敵3人×3表情）
 FACES = [('normal', 'full_normal'), ('smile', 'full_smug'), ('serious', 'full_serious'), ('panic', 'full_panic'), ('jitome', 'full_jitome'), ('down', 'full_downcast')]
-for ex, fn in FACES:
-    a = load(f'minato/{fn}.jpg')
-    k = key(a)
-    x0, y0, x1, y1 = tight(k)
-    im = Image.fromarray(k[y0:y1, x0:x1], 'RGBA')
-    sc = 500 / im.height
-    add(f'por_minato_{ex}', im.resize((round(im.width * sc), 500), Image.LANCZOS), 0.5, 1.0)
+for who in ['minato', 'chloe', 'rin', 'serena']:
+    for ex, fn in FACES:
+        fp = f'{who}/{fn}.jpg' if os.path.exists(os.path.join(RAW, who, fn + '.jpg')) else f'{who}/{fn}.png'
+        a = load(fp)
+        k = key(a)
+        x0, y0, x1, y1 = tight(k)
+        im = Image.fromarray(k[y0:y1, x0:x1], 'RGBA')
+        sc = 500 / im.height
+        add(f'por_{who}_{ex}', im.resize((round(im.width * sc), 500), Image.LANCZOS), 0.5, 1.0)
 ep = load('enemy/ch1_portraits.jpg')
 for ri, (ek, y0, y1) in enumerate([('thug', 0, 384), ('guard', 384, 768), ('broker', 768, 1152)]):
     for ci, ex in enumerate(['normal', 'smirk', 'faint']):
