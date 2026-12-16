@@ -1667,7 +1667,7 @@ do
 	Instance.new("UICorner", stHeadBg).CornerRadius = UDim.new(0, 12)
 	local stHead = utext(pStory, UDim2.fromOffset(580, 34), UDim2.new(0.5, 0, 0, 4), 24, CREAM, Vector2.new(0.5, 0))
 	stHead.Text = "第1章　ネオンの路地裏（ミナト編）"
-	type SCard = { f: Frame, l: TextLabel, b: ImageButton, bl: TextLabel, gi: number, mb: ImageButton, mbl: TextLabel }
+	type SCard = { f: Frame, l: TextLabel, b: ImageButton, bl: TextLabel, gi: number, mb: ImageButton, mbl: TextLabel, bg: ImageLabel, foe: ImageLabel, shade: Frame, frame: ImageLabel, lock: ImageLabel, boss: ImageLabel, stars: { ImageLabel }, id: TextLabel, info: TextLabel }
 	local storyCh = 0 -- 見ている章（0 なら「つづき」の章）
 	local NCH = #Config.Chapters
 	local stCards: { SCard } = {}
@@ -1727,13 +1727,64 @@ do
 		end)
 		chArrows[k] = { b = ab, l = abl }
 	end
+	-- ステージカード（縦長。上の窓に章の絵と敵の顔、下に説明とボタン）
+	local CW, CH = 160, 238
 	for i = 1, 3 do
-		local f = card(pStory, UDim2.fromOffset(250, 186), UDim2.new(0.5, -385 + (i - 1) * 260, 0, 108))
-		local l = utext(f, UDim2.new(1, -16, 0, 130), UDim2.fromOffset(8, 6), 16)
-		l.RichText = true
-		l.TextWrapped = true
-		l.TextYAlignment = Enum.TextYAlignment.Top
-		local b, bl = homeBtnMake(f, "ひとりで", UDim2.fromOffset(112, 44), UDim2.new(0, 8, 1, -10), Vector2.new(0, 1))
+		local f = Instance.new("Frame")
+		f.BackgroundTransparency = 1
+		f.Size = UDim2.fromOffset(CW, CH)
+		f.Position = UDim2.new(0.5, -114 + (i - 2) * 168, 0, 104)
+		f.AnchorPoint = Vector2.new(0.5, 0)
+		f.Parent = pStory
+		-- 窓の中（枠の下に置く）
+		local win = Instance.new("Frame")
+		win.BackgroundColor3 = Color3.fromRGB(20, 18, 40)
+		win.ClipsDescendants = true
+		win.Position = UDim2.fromScale(0.1, 0.07)
+		win.Size = UDim2.fromScale(0.8, 0.44)
+		win.ZIndex = 1
+		win.Parent = f
+		local bgImg = Instance.new("ImageLabel")
+		bgImg.BackgroundTransparency = 1
+		bgImg.ScaleType = Enum.ScaleType.Crop
+		bgImg.Size = UDim2.fromScale(1, 1)
+		bgImg.ZIndex = 1
+		bgImg.Parent = win
+		local foe = uimg("por_thug_normal", win, UDim2.fromScale(0.62, 0.95), UDim2.fromScale(1.02, 1.04), Vector2.new(1, 1))
+		foe.ZIndex = 2
+		local shade = Instance.new("Frame")
+		shade.BackgroundColor3 = Color3.new(0, 0, 0)
+		shade.BackgroundTransparency = 0.45
+		shade.Size = UDim2.fromScale(1, 1)
+		shade.ZIndex = 3
+		shade.Parent = win
+		local frame = uimg("stCard", f, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0))
+		frame.ScaleType = Enum.ScaleType.Stretch
+		frame.ZIndex = 4
+		local lock = uimg("stLock", f, UDim2.fromOffset(48, 64), UDim2.fromScale(0.5, 0.29), Vector2.new(0.5, 0.5))
+		lock.ZIndex = 6
+		local boss = uimg("stBoss", f, UDim2.fromOffset(38, 38), UDim2.fromOffset(4, 4))
+		boss.ZIndex = 6
+		-- 星（取った数）
+		local stars: { ImageLabel } = {}
+		for k = 1, 3 do
+			local e = uimg("resStarEmpty", f, UDim2.fromOffset(20, 20), UDim2.new(0.1, 3 + (k - 1) * 21, 0.51, -24))
+			e.ZIndex = 5
+			local full = uimg("resStar", e, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0))
+			full.ZIndex = 6
+			stars[k] = full
+		end
+		-- 帯の上にステージ番号
+		local idL = utext(f, UDim2.new(1, -30, 0, 24), UDim2.new(0.5, 0, 0.565, 0), 20, Color3.new(1, 1, 1), Vector2.new(0.5, 0.5))
+		idL.ZIndex = 6
+		-- 下のパネル：説明・報酬・ボタン
+		local l = utext(f, UDim2.new(1, -30, 0, 15), UDim2.new(0.5, 0, 0, 150), 12, CREAM, Vector2.new(0.5, 0))
+		l.ZIndex = 6
+		local info = utext(f, UDim2.new(1, -30, 0, 13), UDim2.new(0.5, 0, 0, 166), 11, YEL, Vector2.new(0.5, 0))
+		info.ZIndex = 6
+		local b, bl = homeBtnMake(f, "ひとりで", UDim2.fromOffset(62, 28), UDim2.new(0.5, -2, 0, 184), Vector2.new(1, 0))
+		b.ZIndex = 6
+		bl.ZIndex = 7
 		b.Activated:Connect(function()
 			local st = Config.Story[stCards[i].gi]
 			if b.Active and st then
@@ -1743,34 +1794,36 @@ do
 			end
 		end)
 		-- みんなで：同じステージの仲間を募集（だれでも）
-		local mb, mbl = homeBtnMake(f, "みんなで", UDim2.fromOffset(112, 44), UDim2.new(1, -8, 1, -10), Vector2.new(1, 1))
+		local mb, mbl = homeBtnMake(f, "みんなで", UDim2.fromOffset(62, 28), UDim2.new(0.5, 2, 0, 184), Vector2.new(0, 0))
+		mb.ZIndex = 6
+		mbl.ZIndex = 7
 		mb.Activated:Connect(function()
 			local st = Config.Story[stCards[i].gi]
 			if mb.Active and st then
 				ev:FireServer({ t = "storyQ", c = st.id, w = curWho() })
 			end
 		end)
-		stCards[i] = { f = f, l = l, b = b, bl = bl, gi = i, mb = mb, mbl = mbl }
+		stCards[i] = { f = f, l = l, b = b, bl = bl, gi = i, mb = mb, mbl = mbl, bg = bgImg, foe = foe, shade = shade, frame = frame, lock = lock, boss = boss, stars = stars, id = idL, info = info }
 	end
 
 	-- みんなで：自分の募集の様子と、募集中のストーリーの一覧
-	local sBar = card(pStory, UDim2.fromOffset(520, 44), UDim2.new(0.5, 0, 0, 302))
-	sBar.AnchorPoint = Vector2.new(0.5, 0)
+	local sBar = card(pStory, UDim2.fromOffset(240, 70), UDim2.new(0.5, 142, 0, 104))
 	sBar.Visible = false
-	local sTxt = utext(sBar, UDim2.new(1, -140, 1, 0), UDim2.fromOffset(14, 0), 16)
+	local sTxt = utext(sBar, UDim2.new(1, -16, 0, 30), UDim2.fromOffset(8, 4), 14)
+	sTxt.TextWrapped = true
 	sTxt.TextXAlignment = Enum.TextXAlignment.Left
 	sTxt.TextScaled = true
-	local sCancel = homeBtnMake(sBar, "やめる", UDim2.fromOffset(110, 32), UDim2.new(1, -8, 0.5, 0), Vector2.new(1, 0.5))
+	local sCancel = homeBtnMake(sBar, "やめる", UDim2.fromOffset(100, 28), UDim2.new(0.5, 0, 1, -6), Vector2.new(0.5, 1))
 	sCancel.Activated:Connect(function()
 		ev:FireServer({ t = "coopCancel" })
 	end)
-	local sListT = utext(pStory, UDim2.fromOffset(520, 20), UDim2.new(0.5, 0, 0, 350), 15, YEL, Vector2.new(0.5, 0))
+	local sListT = utext(pStory, UDim2.fromOffset(240, 20), UDim2.new(0.5, 142, 0, 184), 13, YEL)
 	sListT.Text = "仲間を募集中のストーリー（タップで参加）"
 	sListT.Visible = false
 	type SQRow = { b: ImageButton, l: TextLabel, stage: string }
 	local sRows: { SQRow } = {}
 	for i = 1, 3 do
-		local b, l = homeBtnMake(pStory, "", UDim2.fromOffset(170, 36), UDim2.new(0.5, -262 + (i - 1) * 176, 0, 372))
+		local b, l = homeBtnMake(pStory, "", UDim2.fromOffset(240, 34), UDim2.new(0.5, 142, 0, 206 + (i - 1) * 38))
 		b.Visible = false
 		local row: SQRow = { b = b, l = l, stage = "" }
 		b.Activated:Connect(function()
@@ -2229,19 +2282,35 @@ do
 			sc2.gi = i
 			local rec = prof.st and prof.st[skey(who, st.id)]
 			local open = i == 1 or (prof.st and prof.st[skey(who, Config.Story[i - 1].id)] ~= nil)
-			local txt = "<font size=\"26\"><b>" .. st.id .. "</b></font>\n" .. st.sub
+			local isBoss = st.boss ~= nil
+			sc2.bg.Image = IMG["bg_ch" .. (st.ch or 1) .. "_night"] or ""
+			local fk = st.boss or (st.enemies and st.enemies[1]) or "thug"
+			setImg(sc2.foe, "por_" .. fk .. "_normal")
+			setImg(sc2.frame, if isBoss then "stCardBoss" else "stCard")
+			sc2.boss.Visible = isBoss
+			sc2.shade.Visible = not open
+			sc2.lock.Visible = not open
+			sc2.foe.ImageColor3 = if open then Color3.new(1, 1, 1) else Color3.fromRGB(40, 40, 60)
+			local ns = if rec then rec.s or 1 else 0
+			for k, full in sc2.stars do
+				full.Visible = k <= ns
+				(full.Parent :: ImageLabel).Visible = open
+			end
+			sc2.id.Text = st.id
+			sc2.l.Text = st.sub
 			if rec then
-				local ns = rec.s or 1
-				txt ..= "\n<font color=\"#FFD21E\">" .. string.rep("★", ns) .. "</font><font color=\"#5A6090\">" .. string.rep("★", 3 - ns) .. "</font>　<font color=\"#FFD21E\">ベスト " .. rec.best .. "</font>"
-			elseif open then
-				txt ..= "\n初回クリア報酬 " .. st.coins .. "コイン"
+				sc2.info.Text = "ベスト " .. rec.best
+				sc2.info.TextColor3 = YEL
+			elseif not open then
+				sc2.info.Text = "ひとつ前をクリアで解放"
+				sc2.info.TextColor3 = Color3.fromRGB(200, 204, 240)
+			elseif isBoss then
+				sc2.info.Text = "制限時間 " .. st.time .. "秒　報酬 " .. st.coins
+				sc2.info.TextColor3 = Color3.fromRGB(255, 120, 120)
 			else
-				txt ..= "\n<font color=\"#C8CCF0\">ひとつ前をクリアで解放</font>"
+				sc2.info.Text = "初回クリア " .. st.coins .. " コイン"
+				sc2.info.TextColor3 = YEL
 			end
-			if st.boss then
-				txt ..= "\n<font color=\"#FF6B6B\">制限時間 " .. st.time .. "秒</font>"
-			end
-			sc2.l.Text = txt
 			btnState(sc2.b, sc2.bl, if open then "ひとりで" else "ロック", open)
 			btnState(sc2.mb, sc2.mbl, "みんなで", open)
 		end

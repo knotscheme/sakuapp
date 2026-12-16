@@ -321,6 +321,13 @@ ht = load('ui/home_tiles.png')
 cut(ht, (64, 261, 551, 603), 0.45, 'dTile')
 cut(ht, (601, 261, 1088, 603), 0.45, 'dTileGold')
 
+# ---- ストーリーのステージカード（窓の部分はマゼンタ＝透明。うしろに章の絵を置く）
+sp_ = load('ui/stage_parts.png')
+cut(sp_, (40, 139, 368, 618), 0.6, 'stCard')
+cut(sp_, (384, 139, 713, 618), 0.6, 'stCardBoss')
+cut(sp_, (747, 192, 1028, 564), 0.35, 'stLock')
+cut(sp_, (1052, 252, 1304, 504), 0.3, 'stBoss')
+
 # ---- 結果画面（リボン・星・光・パネル）
 rp = load('ui/result_parts.png')
 cut(rp, (56, 76, 562, 255), 0.6, 'resRibbon')
