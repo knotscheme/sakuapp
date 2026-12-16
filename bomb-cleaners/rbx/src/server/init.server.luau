@@ -501,6 +501,31 @@ local function mCount(uid: number, id: string, n: number)
 	end
 end
 
+-- リーダーランクの経験値。上がったらコインとお知らせ
+local function addXp(plr: Player, n: number)
+	local prof = Data.get(plr.UserId)
+	if not prof or n <= 0 then
+		return
+	end
+	local RK = Config.Rank
+	prof.rk.xp += n
+	local got = 0
+	while prof.rk.lv < RK.MAX do
+		local need = RK.NEED_BASE + (prof.rk.lv - 1) * RK.NEED_STEP
+		if prof.rk.xp < need then
+			break
+		end
+		prof.rk.xp -= need
+		prof.rk.lv += 1
+		got += RK.REWARD * prof.rk.lv
+	end
+	if got > 0 then
+		prof.coins += got
+		ev:FireClient(plr, { t = "rankUp", lv = prof.rk.lv, coins = got })
+	end
+	Data.touch(plr.UserId)
+end
+
 -- 入った人はまずホーム画面（対戦ボタンで試合に入る）
 local function sendData(plr: Player)
 	local prof = Data.get(plr.UserId)
@@ -1448,6 +1473,7 @@ local function endMatch()
 			prof.coins += n
 			Data.touch(p.id)
 			mCount(p.id, "play", 1)
+			addXp(p.plr, Config.Rank.MATCH + (if win == p.team then Config.Rank.WIN else 0) + p.ko * Config.Rank.KO)
 			fire(p, { t = "reward", base = base, ko = p.ko, koCoins = p.ko * CO.KO, treasure = p.earn, total = n + p.earn })
 			sendData(p.plr)
 			task.spawn(Data.save, p.id)
@@ -1509,6 +1535,7 @@ storyEnd = function(clear: boolean)
 			if clear then
 				mCount(p.id, "story", 1)
 			end
+			addXp(p.plr, (if clear then Config.Rank.STORY_CLEAR else Config.Rank.STORY_FAIL) + p.ko * Config.Rank.KO)
 			fire(p, {
 				t = "storyResult",
 				clear = clear,

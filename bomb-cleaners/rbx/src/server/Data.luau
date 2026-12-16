@@ -15,6 +15,7 @@ export type Profile = {
 	st: { [string]: { best: number, time: number } }, -- ストーリーのクリア記録
 	dm: { day: number, c: { [string]: number }, got: { [string]: boolean } }, -- デイリーミッション
 	lb: { day: number, n: number }, -- ログインボーナス（最後にもらった日・何日目）
+	rk: { lv: number, xp: number }, -- リーダーランク
 }
 
 local store: DataStore? = nil
@@ -27,7 +28,7 @@ local ok: { [number]: boolean } = {} -- 読めた（保存してよい）
 local dirty: { [number]: boolean } = {}
 
 local function fresh(): Profile
-	return { coins = 0, own = { minato = true }, lv = { minato = 1 }, sel = "minato", sp = "burst", spu = { burst = true }, st = {}, dm = { day = 0, c = {}, got = {} }, lb = { day = 0, n = 0 } }
+	return { coins = 0, own = { minato = true }, lv = { minato = 1 }, sel = "minato", sp = "burst", spu = { burst = true }, st = {}, dm = { day = 0, c = {}, got = {} }, lb = { day = 0, n = 0 }, rk = { lv = 1, xp = 0 } }
 end
 
 -- 足りない項目をうめる（あとで項目が増えても大丈夫なように）
@@ -87,6 +88,10 @@ local function fix(d: any): Profile
 	if type(d.lb) == "table" and type(d.lb.day) == "number" and type(d.lb.n) == "number" then
 		p.lb.day = d.lb.day
 		p.lb.n = math.clamp(math.floor(d.lb.n), 0, 7)
+	end
+	if type(d.rk) == "table" and type(d.rk.lv) == "number" and type(d.rk.xp) == "number" then
+		p.rk.lv = math.clamp(math.floor(d.rk.lv), 1, 99)
+		p.rk.xp = math.max(0, math.floor(d.rk.xp))
 	end
 	if type(d.sel) == "string" and p.own[d.sel] then
 		p.sel = d.sel

@@ -1252,10 +1252,37 @@ do
 		task.defer(placeTopLeft)
 	end)
 	task.delay(1, placeTopLeft)
+	-- リーダーランク（コインの右）
+	local rkPlate = uimg("dPlate", hCoin, UDim2.fromOffset(200, 54), UDim2.new(1, 64, 0, 0))
+	rkPlate.ScaleType = Enum.ScaleType.Stretch
+	uimg("dRank", rkPlate, UDim2.fromOffset(46, 46), UDim2.fromOffset(4, 4))
+	local rkTxt = utext(rkPlate, UDim2.new(1, -62, 0, 24), UDim2.fromOffset(54, 5), 17)
+	rkTxt.TextXAlignment = Enum.TextXAlignment.Left
+	local rkBar = Instance.new("Frame")
+	rkBar.BackgroundColor3 = Color3.fromRGB(20, 22, 44)
+	rkBar.BorderSizePixel = 0
+	rkBar.Size = UDim2.new(1, -72, 0, 10)
+	rkBar.Position = UDim2.fromOffset(56, 32)
+	rkBar.Parent = rkPlate
+	Instance.new("UICorner", rkBar).CornerRadius = UDim.new(1, 0)
+	local rkFill = Instance.new("Frame")
+	rkFill.BackgroundColor3 = YEL
+	rkFill.BorderSizePixel = 0
+	rkFill.Size = UDim2.fromScale(0, 1)
+	rkFill.Parent = rkBar
+	Instance.new("UICorner", rkFill).CornerRadius = UDim.new(1, 0)
 	drawCoins = function()
 		local s = tostring(mine.coins)
 		hCoinTxt.Text = s
 		coinTxt.Text = s
+		local rk = prof and prof.rk
+		if rk then
+			local need = Config.Rank.NEED_BASE + (rk.lv - 1) * Config.Rank.NEED_STEP
+			rkTxt.Text = "ランク " .. rk.lv
+			rkFill.Size = UDim2.fromScale(math.clamp(rk.xp / need, 0, 1), 1)
+		else
+			rkTxt.Text = "ランク -"
+		end
 	end
 	drawCoins()
 
@@ -2598,6 +2625,9 @@ ev.OnClientEvent:Connect(function(m)
 		onMode(m)
 	elseif m.t == "storyResult" then
 		onStoryResult(m)
+	elseif m.t == "rankUp" then
+		sfx("sfx_full", 0.7)
+		toast("リーダーランクが " .. m.lv .. " に上がった！　+" .. m.coins .. "コイン")
 	elseif m.t == "toast" then
 		hideTpLoad() -- 移動に失敗したとき
 		toast(m.text)
