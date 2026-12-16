@@ -1055,7 +1055,7 @@ local storyModeRef: () -> boolean
 local askBox: (string, string, string, string, () -> (), () -> ()) -> () -- はい／いいえ の確認（チーム画面の入れかえなど）
 local drawCoins: () -> ()
 local treasureFx
-local YEL
+local YEL = Color3.fromRGB(255, 210, 30)
 local homeBtnMake
 local card
 local hroot
