@@ -1942,12 +1942,34 @@ do
 		a.Position = UDim2.new(0.5, 0, 0, 56 * k)
 		a:SetAttribute("act", id)
 	end
+	-- カードは横にスクロール（入りきるときは真ん中にそろえる）
+	local cScroll = Instance.new("ScrollingFrame")
+	cScroll.BackgroundTransparency = 1
+	cScroll.BorderSizePixel = 0
+	cScroll.Position = UDim2.fromOffset(12, 0)
+	cScroll.Size = UDim2.new(1, -24, 1, -64)
+	cScroll.ScrollingDirection = Enum.ScrollingDirection.X
+	cScroll.CanvasSize = UDim2.fromScale(0, 1)
+	cScroll.AutomaticCanvasSize = Enum.AutomaticSize.X
+	cScroll.ScrollBarThickness = 0
+	cScroll.ElasticBehavior = Enum.ElasticBehavior.Always
+	cScroll.Parent = pChar
+	local cLay = Instance.new("UIListLayout")
+	cLay.FillDirection = Enum.FillDirection.Horizontal
+	cLay.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	cLay.SortOrder = Enum.SortOrder.LayoutOrder
+	cLay.Padding = UDim.new(0, 6)
+	cLay.Parent = cScroll
+	local cPad = Instance.new("UIPadding")
+	cPad.PaddingTop = UDim.new(0, 6)
+	cPad.PaddingLeft = UDim.new(0, 2)
+	cPad.PaddingRight = UDim.new(0, 2)
+	cPad.Parent = cScroll
 	for i, c in Config.Characters do
-		local NC = #Config.Characters
-		local CWD = if NC >= 5 then 168 else 200
-		local GAP = CWD + (if NC >= 5 then 6 else 12)
+		local CWD = 168
 		-- 下のタブまで使う（小さい画面でも 296 より小さくしない）
-		local f = card(pChar, UDim2.new(0, CWD, 1, -70), UDim2.new(0.5, -(NC * GAP - (GAP - CWD)) / 2 + (i - 1) * GAP, 0, 6))
+		local f = card(cScroll, UDim2.new(0, CWD, 1, -6), UDim2.fromOffset(0, 0))
+		f.LayoutOrder = i
 		local csz = Instance.new("UISizeConstraint")
 		csz.MinSize = Vector2.new(CWD, 296)
 		csz.MaxSize = Vector2.new(CWD, 400)
