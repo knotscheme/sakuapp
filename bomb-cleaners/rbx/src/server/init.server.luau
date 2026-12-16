@@ -51,6 +51,7 @@ type P = {
 	lastFix: number,
 	gauge: number,
 	buffs: { [string]: number },
+	xb: number, -- ボム数アップを拾った数（死んだら0）
 	fastT: number,
 	ai: any, -- CPU の考え
 	lv: number, -- キャラの Lv（CPU は 1）
@@ -74,7 +75,7 @@ local soulT, boxT = 0, 0
 -- 試合
 local match = { phase = "wait", t = 0, ko = { 0, 0 }, rings = 0, id = 0 }
 -- 試合の途中で抜けた人の状態（同じ試合に戻ったら続きから）
-type Away = { mid: number, slot: number, char: number, hp: number, gauge: number, ko: number, earn: number }
+type Away = { mid: number, slot: number, char: number, hp: number, gauge: number, ko: number, earn: number, xb: number }
 local away: { [number]: Away } = {}
 local cpuSeq = 0
 
@@ -124,7 +125,7 @@ local function sendBuffs(p: P)
 			b[k] = v
 		end
 	end
-	fire(p, { t = "buffs", b = b })
+	fire(p, { t = "buffs", b = b, xb = p.xb })
 end
 
 -- 強さ（ストーリーの敵は Config.Enemies の値）
@@ -158,7 +159,7 @@ local function speedMul(p: P): number
 	return m
 end
 local function maxBombs(p: P): number
-	return R.MAX_BOMBS + (if (p.buffs.bomb or 0) > 0 then Config.Items.bomb.add else 0)
+	return R.MAX_BOMBS + p.xb
 end
 local function blastLen(p: P): number
 	return R.BLAST_LEN + pBlast(p) + (if (p.buffs.fire or 0) > 0 then Config.Items.fire.add else 0)
@@ -229,6 +230,7 @@ local function newEnt(id: number, plr: Player?, slot: number, char: number): P
 		lastFix = 0,
 		gauge = 0,
 		buffs = {},
+		xb = 0,
 		fastT = 0,
 		ai = if plr then nil else { think = 0, dir = 0, mode = "", react = 0 },
 	}
@@ -388,7 +390,7 @@ local function addHuman(plr: Player)
 			giveChar(p, aw.char)
 			applyProfile(p)
 			p.hp = if aw.hp > 0 then math.min(aw.hp, pMaxHp(p)) else pMaxHp(p)
-			p.gauge, p.ko, p.earn = aw.gauge, aw.ko, aw.earn
+			p.gauge, p.ko, p.earn, p.xb = aw.gauge, aw.ko, aw.earn, aw.xb
 			ev:FireClient(plr, snapshot())
 			youMsg(p)
 			spawnAt(p)
@@ -588,7 +590,7 @@ end
 local function leaveMatch(uid: number)
 	local p = ents[uid]
 	if p and p.plr and not STORY_MODE and (match.phase == "ready" or match.phase == "play") then
-		away[uid] = { mid = match.id, slot = p.slot, char = p.char, hp = if p.down > 0 then 0 else p.hp, gauge = p.gauge, ko = p.ko, earn = p.earn }
+		away[uid] = { mid = match.id, slot = p.slot, char = p.char, hp = if p.down > 0 then 0 else p.hp, gauge = p.gauge, ko = p.ko, earn = p.earn, xb = if p.down > 0 then 0 else p.xb }
 	end
 	if ents[uid] then
 		ents[uid] = nil
@@ -772,6 +774,7 @@ hurt = function(p: P, by: P?)
 		-- 気絶（目を回す）→ 3秒後に再出現。相手チームの撃破数 +1。時限アイテムは解除
 		p.down = MT.RESPAWN
 		p.buffs = {}
+		p.xb = 0
 		sendBuffs(p)
 		local other = if p.team == 1 then 2 else 1
 		match.ko[other] += 1
@@ -1501,6 +1504,7 @@ local function startMatch()
 		p.bombs = 0
 		p.gauge = 0
 		p.buffs = {}
+		p.xb = 0
 		p.earn = 0
 		if p.plr then
 			sendBuffs(p)
@@ -1908,6 +1912,10 @@ RunService.Heartbeat:Connect(function(dt)
 					items[ck] = nil
 					if it == "soul" then
 						addGauge(p, G.SOUL)
+					elseif it == "bomb" then
+						-- ボム数アップは試合中ずっと（気絶で0に戻る）
+						p.xb = math.min(p.xb + Config.Items.bomb.add, Config.Items.bomb.max)
+						sendBuffs(p)
 					else
 						p.buffs[it] = Config.Items[it].time
 						sendBuffs(p)

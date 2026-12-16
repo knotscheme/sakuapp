@@ -377,6 +377,7 @@ local hideAv
 local drawAv
 local mine
 local buffEnd: { [string]: number }
+local myXb = 0 -- ボム数アップの数
 local myAv
 local killBomb
 local addBomb
@@ -813,6 +814,11 @@ do
 	end
 	drawBuffs = function(t: number)
 		for id, b in buffIcons do
+			if id == "bomb" then
+				b.f.Visible = myXb > 0
+				b.t.Text = "+" .. myXb
+				continue
+			end
 			local left = (buffEnd[id] or 0) - t
 			b.f.Visible = left > 0 and not (left <= Config.ITEM_BLINK and math.floor(t * 6) % 2 == 0)
 			if left > 0 then
@@ -2736,6 +2742,7 @@ ev.OnClientEvent:Connect(function(m)
 	elseif m.t == "buffs" then
 		local t = os.clock()
 		buffEnd = {}
+		myXb = m.xb or 0
 		for id, left in m.b do
 			buffEnd[id] = t + left
 		end

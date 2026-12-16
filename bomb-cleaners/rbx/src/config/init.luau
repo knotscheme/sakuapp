@@ -136,7 +136,7 @@ M.BoxRespawn = {
 M.Items = {
 	fire = { name = "火力アップ", rate = 0.08, time = 10, add = 2 }, -- 爆風 +2マス
 	speed = { name = "スピードアップ", rate = 0.08, time = 8, mul = 1.3 }, -- 移動 1.3倍
-	bomb = { name = "ボム数アップ", rate = 0.08, time = 10, add = 1 }, -- 同時に置ける爆弾 +1
+	bomb = { name = "ボム数アップ", rate = 0.08, add = 1, max = 5 }, -- 同時に置ける爆弾 +1（試合中ずっと・気絶で戻る。最大+5）
 }
 M.ITEM_ORDER = { "fire", "speed", "bomb" }
 M.ITEM_BLINK = 3 -- 切れる何秒前からアイコンを点滅
