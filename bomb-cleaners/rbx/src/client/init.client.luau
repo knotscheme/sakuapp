@@ -1052,15 +1052,28 @@ placeTopLeft = function()
 	local ins = GS.TopbarInset
 	local left = if ins.Max.X > 0 then ins.Min.X else 260
 	local h = if ins.Max.Y > 0 then ins.Max.Y else 58
-	-- 試合中：ロブロックスのボタンの下に縦にならべる
-	homeBtn.Position = UDim2.fromOffset(10, h + 6)
-	coinPlate.Position = UDim2.fromOffset(10, h + 60)
+	-- 試合中：ロブロックスのボタンの下に縦にならべる（HUD は UIScale で縮むので割り戻す）
+	local us = math.max(uiScale.Scale, 0.01)
+	local gy = gui.AbsolutePosition.Y
+	homeBtn.Position = UDim2.fromOffset(10 / us, (h + 6 - gy) / us)
+	coinPlate.Position = UDim2.fromOffset(10 / us, (h + 6 - gy) / us + 54)
+	-- 上の顔の列：ロブロックスのボタンにかかるなら右へずらす
+	local center = gui.AbsolutePosition.X + gui.AbsoluteSize.X / 2
+	local half = topBar.Size.X.Offset / 2 * us
+	local over = (left + 8) - (center - half)
+	local room = (gui.AbsolutePosition.X + gui.AbsoluteSize.X) - (center + half) - 4
+	local shift = math.clamp(over, 0, math.max(0, room))
+	topBar.Position = UDim2.new(0.5, shift / us, 0, 6)
 	-- ホーム：ボタンの右に（UIScale の分を割り戻す）
 	local sc = math.max(hScale.Scale, 0.01)
 	hCoin.Position = UDim2.fromOffset((left + 8) / sc, 4 / sc)
 end
 placeTopLeft()
 game:GetService("GuiService"):GetPropertyChangedSignal("TopbarInset"):Connect(placeTopLeft)
+workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+	task.defer(placeTopLeft)
+end)
+task.delay(1, placeTopLeft)
 drawCoins = function()
 	local s = tostring(mine.coins)
 	hCoinTxt.Text = s
@@ -1345,11 +1358,79 @@ local function openHome()
 	rewardTxt.Visible = false
 	showTab("home")
 end
-homeBtn.Activated:Connect(function()
+-- 確認ダイアログ
+local cfGui = Instance.new("ScreenGui")
+cfGui.Name = "BC_Confirm"
+cfGui.ResetOnSpawn = false
+cfGui.IgnoreGuiInset = true
+cfGui.DisplayOrder = 25
+cfGui.Enabled = false
+cfGui.Parent = pgui
+local cfBg = Instance.new("TextButton") -- うしろを押せないように
+cfBg.Text = ""
+cfBg.AutoButtonColor = false
+cfBg.BackgroundColor3 = Color3.new(0, 0, 0)
+cfBg.BackgroundTransparency = 0.45
+cfBg.Size = UDim2.fromScale(1, 1)
+cfBg.Parent = cfGui
+local cfUi = Instance.new("Frame")
+cfUi.BackgroundTransparency = 1
+cfUi.Size = UDim2.fromScale(1, 1)
+cfUi.Parent = cfBg
+local cfScale = Instance.new("UIScale")
+cfScale.Parent = cfUi
+local function fitCf()
+	local vp = workspace.CurrentCamera.ViewportSize
+	local sc = math.clamp(math.min(vp.X / 820, vp.Y / 500), 0.5, 1.3)
+	cfScale.Scale = sc
+	cfUi.Size = UDim2.fromScale(1 / sc, 1 / sc)
+end
+fitCf()
+workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitCf)
+local cfCard = card(cfUi, UDim2.fromOffset(440, 230), UDim2.fromScale(0.5, 0.5))
+cfCard.AnchorPoint = Vector2.new(0.5, 0.5)
+local cfTitle = utext(cfCard, UDim2.new(1, -20, 0, 34), UDim2.new(0.5, 0, 0, 18), 24, YEL, Vector2.new(0.5, 0))
+local cfBody = utext(cfCard, UDim2.new(1, -40, 0, 80), UDim2.new(0.5, 0, 0, 58), 16, CREAM, Vector2.new(0.5, 0))
+cfBody.TextWrapped = true
+cfBody.Font = Enum.Font.GothamBold
+local cfYes, cfYesL = homeBtnMake(cfCard, "抜ける", UDim2.fromOffset(170, 52), UDim2.new(0.5, -10, 1, -18), Vector2.new(1, 1))
+local cfNo = homeBtnMake(cfCard, "続ける", UDim2.fromOffset(170, 52), UDim2.new(0.5, 10, 1, -18), Vector2.new(0, 1))
+local cfAct: (() -> ())? = nil
+local function confirmBox(title: string, body: string, yes: string, act: () -> ())
+	cfTitle.Text = title
+	cfBody.Text = body
+	cfYesL.Text = yes
+	cfAct = act
+	cfGui.Enabled = true
+end
+cfYes.Activated:Connect(function()
+	cfGui.Enabled = false
+	local a = cfAct
+	cfAct = nil
+	if a then
+		a()
+	end
+end)
+cfNo.Activated:Connect(function()
+	cfGui.Enabled = false
+	cfAct = nil
+end)
+
+local function leaveNow()
 	ev:FireServer({ t = "home" })
 	openHome()
 	if storyModeRef() then
 		toast("マップに戻っています…")
+	end
+end
+homeBtn.Activated:Connect(function()
+	local fighting = phase == "play" or phase == "ready"
+	if storyModeRef() and fighting then
+		confirmBox("リタイアしますか？", "このステージは失敗になり、クリア報酬はもらえません。\n拾ったお宝のコインはそのままです。", "リタイア", leaveNow)
+	elseif fighting then
+		confirmBox("試合を抜けますか？", "勝敗と撃破のコインはもらえません。\n拾ったお宝のコインはそのままです。\nあなたの枠には CPU が入ります。", "抜ける", leaveNow)
+	else
+		leaveNow()
 	end
 end)
 
