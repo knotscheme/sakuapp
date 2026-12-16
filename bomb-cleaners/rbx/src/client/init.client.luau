@@ -3872,7 +3872,15 @@ do
 				local rr = rows[t][n[t]]
 				if rr then
 					rr.f.Visible = true
-					rr.face.Image = IMG["face_" .. e.c] or ""
+					-- 人は Roblox のアバターの顔、CPU はキャラの顔
+					if e.uid > 0 and not e.cpu then
+						rr.face.Image = "rbxthumb://type=AvatarHeadShot&id=" .. e.uid .. "&w=150&h=150"
+						rr.face.ImageRectOffset = Vector2.zero
+						rr.face.ImageRectSize = Vector2.zero
+					else
+						rr.face.Image = ""
+						setImg(rr.face, "face_" .. e.c)
+					end
 					rr.name.Text = e.n
 					rr.ko.Text = "撃破 " .. e.ko
 					rr.star.Visible = e.uid == m.mvp
