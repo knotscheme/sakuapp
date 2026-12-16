@@ -257,7 +257,7 @@ local BOX_W = T * 1.0
 local WALL_W = T * 1.04
 -- 章ごとの見た目（1：路地裏、2：地下ゲームセンター）。サーバーの init で届く
 local boardTheme = 1
-local BOX_KINDS = { { "box", "box", "box", "neonbox", "cardboard", "dumpster" }, { "toybox", "partsbox", "crtstack", "toybox", "partsbox", "box" }, { "cargocrate", "barrels", "sacks", "cargocrate", "sacks", "box" } }
+local BOX_KINDS = { { "box", "box", "box", "neonbox", "cardboard", "dumpster" }, { "toybox", "partsbox", "crtstack", "toybox", "partsbox", "box" }, { "cargocrate", "barrels", "sacks", "cargocrate", "sacks", "box" }, { "luggage", "gifts", "flowers", "luggage", "gifts", "box" } }
 local function boxName(x: number, y: number): string
 	local h = (x * 7919 + y * 104729) % 97
 	local kinds = BOX_KINDS[boardTheme] or BOX_KINDS[1]
@@ -281,10 +281,10 @@ end
 
 local function newCell(x: number, y: number, v: number, edge: boolean): Spr?
 	if v == Grid.WALL then
-		local wn = if edge then "hardLow" elseif boardTheme == 2 then "arcade" elseif boardTheme == 3 then "container" else "hardLow"
+		local wn = if edge then "hardLow" elseif boardTheme == 2 then "arcade" elseif boardTheme == 3 then "container" elseif boardTheme == 4 then "pillar" else "hardLow"
 		local o = newSpr(wn, kForWidth(wn, WALL_W), { fz = T * 0.45 })
 		if edge then
-			o.img.ImageColor3 = if boardTheme == 2 then Color3.fromRGB(150, 120, 190) elseif boardTheme == 3 then Color3.fromRGB(120, 150, 170) else Color3.fromRGB(150, 155, 185)
+			o.img.ImageColor3 = if boardTheme == 2 then Color3.fromRGB(150, 120, 190) elseif boardTheme == 3 then Color3.fromRGB(120, 150, 170) elseif boardTheme == 4 then Color3.fromRGB(190, 160, 150) else Color3.fromRGB(150, 155, 185)
 		end
 		sprAt(o, x, y)
 		return o
@@ -3866,7 +3866,7 @@ ev.OnClientEvent:Connect(function(m)
 			setCell(x, y, Grid.WALL)
 			killBomb(Grid.key(x, y))
 			removeItem(Grid.key(x, y))
-			local dn = if boardTheme == 2 then "arcade" elseif boardTheme == 3 then "container" else "dawnwall"
+			local dn = if boardTheme == 2 then "arcade" elseif boardTheme == 3 then "container" elseif boardTheme == 4 then "pillar" else "dawnwall"
 			local o = newSpr(dn, kForWidth(dn, WALL_W), { fz = T * 0.45 })
 			sprAt(o, x, y)
 			popUp(o, 0.3)
