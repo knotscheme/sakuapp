@@ -1133,23 +1133,93 @@ local startBtn = Instance.new("ImageButton")
 startBtn.BackgroundTransparency = 1
 startBtn.ScaleType = Enum.ScaleType.Stretch
 startBtn.Size = UDim2.fromOffset(300, 92)
-startBtn.Position = UDim2.new(0, 24, 0.42, 0)
+startBtn.Position = UDim2.new(0, 24, 0.36, 0)
 setImg(startBtn :: any, "dBanner")
 startBtn.Parent = pHome
 local sl = utext(startBtn, UDim2.fromScale(0.9, 0.7), UDim2.fromScale(0.5, 0.5), 30, YEL, Vector2.new(0.5, 0.5))
 sl.Text = "対戦スタート"
-local sub = utext(pHome, UDim2.fromOffset(300, 24), UDim2.new(0, 24, 0.42, 96), 15)
+local sub = utext(pHome, UDim2.fromOffset(300, 24), UDim2.new(0, 24, 0.36, 96), 15)
 sub.Text = "3対3　3分　撃破数で勝負"
-local hName = utext(pHome, UDim2.fromOffset(300, 34), UDim2.new(0, 24, 0.42, -70), 26)
+local hName = utext(pHome, UDim2.fromOffset(300, 34), UDim2.new(0, 24, 0.36, -70), 26)
 hName.TextXAlignment = Enum.TextXAlignment.Left
-local hLv = utext(pHome, UDim2.fromOffset(300, 24), UDim2.new(0, 24, 0.42, -38), 16, YEL)
+local hLv = utext(pHome, UDim2.fromOffset(300, 24), UDim2.new(0, 24, 0.36, -38), 16, YEL)
+-- つづきから（使用中のキャラの編の、次のステージ）
+local contBtn = Instance.new("ImageButton")
+contBtn.BackgroundTransparency = 1
+contBtn.ScaleType = Enum.ScaleType.Stretch
+contBtn.Size = UDim2.fromOffset(300, 52)
+contBtn.Position = UDim2.new(0, 24, 0.36, 124)
+setImg(contBtn :: any, "dPlate")
+contBtn.Parent = pHome
+local contL = utext(contBtn, UDim2.fromScale(0.86, 0.7), UDim2.fromScale(0.5, 0.5), 17, CREAM, Vector2.new(0.5, 0.5))
+contL.TextScaled = true
+local contStage: string? = nil
+
+-- キャラをタップすると一言
+local TALK = {
+	minato = { "今日も現場、がんばろうね！", "足の速さなら、だれにも負けないよ！", "借金返すまで、休んでられないんだから！", "リーダー、次はどこ行く？" },
+	chloe = { "準備は整っているわ。いつでもどうぞ。", "爆弾の配置は、計算がすべてよ。", "……学園のみんなには内緒よ？", "リーダー、判断が遅いわ。" },
+	rin = { "新しいボム、試してみたいな。", "導火線、もうちょっと短くできるかも……。", "ここなら、ちょっと安心できるんだ。", "リーダー、この部品どこで拾ったの？" },
+	serena = { "あら、何か用かしら？", "現場はね、片付けるついでに拾うものよ。", "焦らないの。いい仕事は余裕から生まれるわ。", "ふふ、少しはあなたを信用してあげる。" },
+}
+local talkBtn = Instance.new("TextButton")
+talkBtn.Text = ""
+talkBtn.BackgroundTransparency = 1
+talkBtn.AnchorPoint = Vector2.new(0.5, 0.5)
+talkBtn.Position = UDim2.fromScale(0.66, 0.45)
+talkBtn.Size = UDim2.fromScale(0.3, 0.6)
+talkBtn.Parent = hroot
+local bubble = Instance.new("Frame")
+bubble.BackgroundColor3 = Color3.new(1, 1, 1)
+bubble.AnchorPoint = Vector2.new(0.5, 1)
+bubble.Position = UDim2.fromScale(0.62, 0.2)
+bubble.Size = UDim2.fromOffset(300, 54)
+bubble.Visible = false
+bubble.Parent = hroot
+Instance.new("UICorner", bubble).CornerRadius = UDim.new(0, 16)
+local bst = Instance.new("UIStroke")
+bst.Color = NAVY
+bst.Thickness = 3
+bst.Parent = bubble
+local bubbleL = utext(bubble, UDim2.new(1, -20, 1, -8), UDim2.fromScale(0.5, 0.5), 18, NAVY, Vector2.new(0.5, 0.5))
+bubbleL.TextStrokeTransparency = 1
+bubbleL.TextWrapped = true
+bubbleL.Font = Enum.Font.GothamBold
+local talkSeq, talkLast = 0, 0
 hLv.TextXAlignment = Enum.TextXAlignment.Left
 
+local toast: (string) -> () = function() end
 local function goPlay()
 	ev:FireServer({ t = "play" })
 	homeGui.Enabled = false
 end
 startBtn.Activated:Connect(goPlay)
+contBtn.Activated:Connect(function()
+	if contStage and prof then
+		ev:FireServer({ t = "story", c = contStage, w = prof.sel })
+		toast("現場へ移動中…")
+	end
+end)
+talkBtn.Activated:Connect(function()
+	if not prof then
+		return
+	end
+	local list = TALK[prof.sel] or TALK.minato
+	local k = math.random(1, #list)
+	if k == talkLast and #list > 1 then
+		k = k % #list + 1
+	end
+	talkLast = k
+	bubbleL.Text = list[k]
+	bubble.Visible = true
+	talkSeq += 1
+	local my = talkSeq
+	task.delay(3, function()
+		if talkSeq == my then
+			bubble.Visible = false
+		end
+	end)
+end)
 
 -- ストーリー（準備中）
 local pStory = page("story")
@@ -1157,7 +1227,6 @@ local stHead = utext(pStory, UDim2.fromOffset(600, 34), UDim2.new(0.5, 0, 0, 4),
 stHead.Text = "第1章　ネオンの路地裏（ミナト編）"
 type SCard = { f: Frame, l: TextLabel, b: ImageButton, bl: TextLabel }
 local stCards: { SCard } = {}
-local toast: (string) -> () = function() end
 local storyWho = "" -- ストーリーで選んでいるキャラ（空なら使用中のキャラ）
 local drawHomeRef: () -> () = function() end
 -- キャラ選び（だれの編を遊ぶか）
@@ -1315,6 +1384,16 @@ local function drawHome()
 		end
 	end
 	hLv.Text = string.format("Lv%d　Tier%d　HP%d　%s", slv, Stats.tier(slv), Stats.maxHp(slv), spName)
+	-- つづきから
+	contStage = nil
+	for _, st in Config.Story do
+		local key = if sc.id == "minato" then st.id else sc.id .. ":" .. st.id
+		if not prof.st[key] then
+			contStage = st.id
+			break
+		end
+	end
+	contL.Text = if contStage then "つづきから　" .. contStage .. "（" .. sc.name .. "編）" else "第1章クリア！　第2章は準備中"
 	local best = 1
 	for i, c in Config.Characters do
 		local cc = cCards[i]
@@ -1401,6 +1480,8 @@ showTab = function(name: string)
 		b.BackgroundTransparency = if n == name then 0.55 else 1
 	end
 	actImg.Visible = name == "home"
+	talkBtn.Visible = name == "home"
+	bubble.Visible = false
 	drawHome()
 end
 drawHomeRef = drawHome
