@@ -1503,9 +1503,9 @@ do
 	setImg(startBtn :: any, "dBanner")
 	startBtn.Parent = pHome
 	local sl = utext(startBtn, UDim2.fromScale(0.9, 0.7), UDim2.fromScale(0.5, 0.5), 30, YEL, Vector2.new(0.5, 0.5))
-	sl.Text = "対戦スタート"
+	sl.Text = "チーム対戦"
 	sub = utext(pHome, UDim2.fromOffset(300, 24), UDim2.new(0, 24, 0.36, 96), 15)
-	sub.Text = "3対3　3分　撃破数で勝負"
+	sub.Text = "オンラインで3対3　3分　撃破数で勝負"
 	local hName = utext(pHome, UDim2.fromOffset(300, 34), UDim2.new(0, 24, 0.36, -70), 26)
 	hName.TextXAlignment = Enum.TextXAlignment.Left
 	local hLv = utext(pHome, UDim2.fromOffset(300, 24), UDim2.new(0, 24, 0.36, -38), 16, YEL)
@@ -1892,7 +1892,7 @@ do
 				break
 			end
 		end
-		contL.Text = if contStage then "つづきから　" .. contStage .. "（" .. sc.name .. "編）" else "全章クリア！　" .. sc.name .. "編 完結"
+		contL.Text = if contStage then "ストーリー　" .. contStage .. "（" .. sc.name .. "編）" else "ストーリー　" .. sc.name .. "編 完結！"
 		local best = 1
 		for i, c in Config.Characters do
 			local cc = cCards[i]
@@ -2119,7 +2119,7 @@ do
 		if storyModeRef() and fighting then
 			confirmBox("リタイアしますか？", "このステージは失敗になり、クリア報酬はもらえません。\n拾ったお宝のコインはそのままです。", "リタイア", leaveNow)
 		elseif fighting then
-			confirmBox("試合を抜けますか？", "抜けている間、あなたの枠には CPU が入ります。\n試合が終わる前に「対戦スタート」で戻れば、続きから参加できます。\n戻らなければ、勝敗と撃破のコインはもらえません。", "抜ける", leaveNow)
+			confirmBox("試合を抜けますか？", "抜けている間、あなたの枠には CPU が入ります。\n試合が終わる前に「チーム対戦」で戻れば、続きから参加できます。\n戻らなければ、勝敗と撃破のコインはもらえません。", "抜ける", leaveNow)
 		else
 			leaveNow()
 		end
