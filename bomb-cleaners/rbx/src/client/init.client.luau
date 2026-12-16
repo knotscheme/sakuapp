@@ -2005,73 +2005,77 @@ do
 
 	-- アジト：雇う・必殺技
 	local pHide = page("hideout")
-	local hireBox = card(pHide, UDim2.fromOffset(360, 352), UDim2.new(0.5, -380, 0, 24))
-	local hireRib = uimg("resRibbon", hireBox, UDim2.fromOffset(330, 54), UDim2.new(0.5, 0, 0, -22), Vector2.new(0.5, 0))
-	hireRib.ZIndex = 3
-	local hireTitle = utext(hireRib, UDim2.new(0.66, 0, 0.5, 0), UDim2.fromScale(0.5, 0.42), 18, NAVY, Vector2.new(0.5, 0.5))
-	hireTitle.TextStrokeTransparency = 1
-	hireTitle.ZIndex = 4
-	hireTitle.Text = "仲間（ストーリーで開放）"
+	-- 1枚のパネルに「キャラ1人＝1行」（仲間の状態と奥義）。人数が増えたらスクロール
+	local hideBox = card(pHide, UDim2.fromOffset(800, 330), UDim2.new(0.5, 0, 0, 34))
+	hideBox.AnchorPoint = Vector2.new(0.5, 0)
+	local hideRib = uimg("resRibbon", hideBox, UDim2.fromOffset(270, 90), UDim2.new(0.5, 0, 0, -44), Vector2.new(0.5, 0))
+	hideRib.ScaleType = Enum.ScaleType.Stretch
+	hideRib.ZIndex = 3
+	local hideTitle = utext(hideRib, UDim2.new(0.62, 0, 0, 30), UDim2.new(0.5, 0, 0, 30), 20, NAVY, Vector2.new(0.5, 0.5))
+	hideTitle.TextStrokeTransparency = 1
+	hideTitle.ZIndex = 4
+	hideTitle.Text = "仲間と奥義"
+	local hideList = Instance.new("ScrollingFrame")
+	hideList.BackgroundTransparency = 1
+	hideList.BorderSizePixel = 0
+	hideList.Position = UDim2.fromOffset(18, 40)
+	hideList.Size = UDim2.new(1, -36, 1, -56)
+	hideList.CanvasSize = UDim2.new()
+	hideList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	hideList.ScrollBarThickness = 6
+	hideList.ScrollBarImageColor3 = YEL
+	hideList.ScrollingDirection = Enum.ScrollingDirection.Y
+	hideList.Parent = hideBox
+	local hll = Instance.new("UIListLayout")
+	hll.Padding = UDim.new(0, 6)
+	hll.SortOrder = Enum.SortOrder.LayoutOrder
+	hll.Parent = hideList
 	type HRow = { f: Frame, l: TextLabel, b: ImageButton, bl: TextLabel, lock: ImageLabel? }
 	local hireRows: { [number]: HRow } = {}
-	local spBox = card(pHide, UDim2.fromOffset(420, 352), UDim2.new(0.5, 0, 0, 24))
-	local spRib = uimg("resRibbon", spBox, UDim2.fromOffset(330, 54), UDim2.new(0.5, 0, 0, -22), Vector2.new(0.5, 0))
-	spRib.ZIndex = 3
-	local spTitle = utext(spRib, UDim2.new(0.66, 0, 0.5, 0), UDim2.fromScale(0.5, 0.42), 18, NAVY, Vector2.new(0.5, 0.5))
-	spTitle.TextStrokeTransparency = 1
-	spTitle.ZIndex = 4
-	spTitle.Text = "奥義（キャラ専用）"
 	local spRows: { HRow } = {}
-	row = function(parent: Frame, y: number, w: number): HRow
+	for i, c in Config.Characters do
 		local f = Instance.new("Frame")
 		f.BackgroundColor3 = Color3.fromRGB(14, 12, 34)
 		f.BackgroundTransparency = 0.35
-		f.Size = UDim2.new(1, -36, 0, if w > 0 then 70 else 56)
-		f.Position = UDim2.fromOffset(18, y)
-		f.Parent = parent
+		f.Size = UDim2.new(1, -10, 0, 74)
+		f.LayoutOrder = i
+		f.Parent = hideList
 		Instance.new("UICorner", f).CornerRadius = UDim.new(0, 10)
-		local l = utext(f, UDim2.new(1, -w - 8, 1, 0), UDim2.fromOffset(0, 0), 14)
-		l.TextXAlignment = Enum.TextXAlignment.Left
-		l.TextWrapped = true
-		l.RichText = true
-		local b, bl = homeBtnMake(f, "", UDim2.fromOffset(w, 42), UDim2.new(1, -w, 0.5, 0), Vector2.new(0, 0.5))
-		return { f = f, l = l, b = b, bl = bl }
-	end
-	for i = 2, #Config.Characters do
-		local c = Config.Characters[i]
-		local r = row(hireBox, 38 + (i - 2) * 76, 110)
-		local fc = uimg("face_" .. c.id, r.f, UDim2.fromOffset(56, 56), UDim2.new(0, 6, 0.5, 0), Vector2.new(0, 0.5))
+		local fc = uimg("face_" .. c.id, f, UDim2.fromOffset(58, 58), UDim2.new(0, 8, 0.5, 0), Vector2.new(0, 0.5))
 		Instance.new("UICorner", fc).CornerRadius = UDim.new(1, 0)
 		local fs = Instance.new("UIStroke")
 		fs.Color = YEL
 		fs.Thickness = 2
 		fs.Parent = fc
-		r.l.Position = UDim2.fromOffset(70, 0)
-		r.l.Size = UDim2.new(1, -70 - 118, 1, 0)
-		r.b.Position = UDim2.new(1, -116, 0.5, 0)
-		r.b.Size = UDim2.fromOffset(108, 38)
-		r.lock = uimg("stLock", r.f, UDim2.fromOffset(30, 40), UDim2.new(1, -62, 0.5, 0), Vector2.new(0.5, 0.5))
-		r.b.Activated:Connect(function()
+		-- 左：名前・持ち味・仲間になる条件
+		local l = utext(f, UDim2.fromOffset(196, 66), UDim2.new(0, 76, 0.5, 0), 14, CREAM, Vector2.new(0, 0.5))
+		l.TextXAlignment = Enum.TextXAlignment.Left
+		l.TextWrapped = true
+		l.RichText = true
+		-- まん中：加入ずみ／鍵
+		local b, bl = homeBtnMake(f, "", UDim2.fromOffset(100, 34), UDim2.new(0, 330, 0.5, 0), Vector2.new(0.5, 0.5))
+		local lock = uimg("stLock", f, UDim2.fromOffset(28, 38), UDim2.new(0, 330, 0.5, 0), Vector2.new(0.5, 0.5))
+		b.Activated:Connect(function()
 			if not (prof and prof.own[c.id]) then
 				toast(c.name .. "は" .. (if c.unlock then c.unlock.text else "ストーリーをクリア") .. "すると仲間になります")
 			end
 		end)
-		hireRows[i] = r
-	end
-	for i, c in Config.Characters do
-		local r = row(spBox, 38 + (i - 1) * 61, 0)
-		r.b.Visible = false
-		local fc = uimg("face_" .. c.id, r.f, UDim2.fromOffset(46, 46), UDim2.new(0, 6, 0.5, 0), Vector2.new(0, 0.5))
-		Instance.new("UICorner", fc).CornerRadius = UDim.new(1, 0)
-		local fs = Instance.new("UIStroke")
-		fs.Color = YEL
-		fs.Thickness = 2
-		fs.Parent = fc
-		r.l.Position = UDim2.fromOffset(60, 0)
-		r.l.Size = UDim2.new(1, -66, 1, 0)
+		local sep = Instance.new("Frame")
+		sep.BackgroundColor3 = YEL
+		sep.BackgroundTransparency = 0.6
+		sep.BorderSizePixel = 0
+		sep.Position = UDim2.new(0, 392, 0.15, 0)
+		sep.Size = UDim2.new(0, 2, 0.7, 0)
+		sep.Parent = f
+		-- 右：奥義
 		local O = Config.Ougi[c.id]
-		r.l.Text = "<b>" .. c.name .. "　" .. (if O then O.name else "") .. "</b>\n" .. (if O then O.desc else "")
-		spRows[i] = r
+		local sl = utext(f, UDim2.new(1, -414, 0, 66), UDim2.new(0, 404, 0.5, 0), 14, CREAM, Vector2.new(0, 0.5))
+		sl.TextXAlignment = Enum.TextXAlignment.Left
+		sl.TextWrapped = true
+		sl.RichText = true
+		sl.Text = "<font color=\"#FFD21E\"><b>奥義　" .. (if O then O.name else "") .. "</b></font>\n" .. (if O then O.desc else "")
+		hireRows[i] = { f = f, l = l, b = b, bl = bl, lock = lock }
+		spRows[i] = { f = f, l = sl, b = b, bl = bl }
 	end
 
 	-- on：押せる。sel：いま選ばれている（金色に光る）。どちらでもなければ灰色（押せない）
