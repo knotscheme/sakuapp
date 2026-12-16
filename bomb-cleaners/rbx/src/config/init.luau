@@ -115,6 +115,9 @@ M.Enemies = {
 	researcher = { name = "白衣の研究員", hp = 4, speed = 1.15, blast = 2, react = 0.22 },
 	secchief = { name = "セキュリティ主任", hp = 5, speed = 1.2, blast = 2, react = 0.2 },
 	director = { name = "施設の所長", hp = 12, speed = 1.15, blast = 3, react = 0.15 },
+	footman = { name = "洋館の使用人", hp = 4, speed = 1.2, blast = 2, react = 0.2 },
+	keykeeper = { name = "金庫番", hp = 6, speed = 1.05, blast = 3, react = 0.18 },
+	patriarch = { name = "財閥の当主", hp = 14, speed = 1.15, blast = 3, react = 0.14 },
 }
 -- 章（ch）ごとの名前・見た目（theme：箱・壁・床の絵）
 M.Chapters = {
@@ -123,6 +126,7 @@ M.Chapters = {
 	{ name = "港の倉庫街" },
 	{ name = "高級ホテル" },
 	{ name = "サーバー施設" },
+	{ name = "旧財閥の洋館" },
 }
 M.Story = {
 	{ id = "1-1", ch = 1, title = "第1章 ネオンの路地裏", sub = "潜入・下働き排除", enemies = { "thug", "thug", "thug" }, time = 180, dawn = false, coins = 300, again = 60 },
@@ -140,6 +144,9 @@ M.Story = {
 	{ id = "5-1", ch = 5, title = "第5章 サーバー施設", sub = "冷たい機械の森", enemies = { "researcher", "researcher", "bellhop" }, time = 180, dawn = false, coins = 3300, again = 660 },
 	{ id = "5-2", ch = 5, title = "第5章 サーバー施設", sub = "封鎖された区画", enemies = { "secchief", "researcher", "concierge" }, time = 180, dawn = false, coins = 3700, again = 740 },
 	{ id = "5-3", ch = 5, title = "第5章 サーバー施設", sub = "章ボス・施設の所長", enemies = { "director", "secchief", "researcher" }, time = 150, dawn = true, coins = 4500, again = 900, boss = "director" },
+	{ id = "6-1", ch = 6, title = "第6章 旧財閥の洋館", sub = "月明かりの大広間", enemies = { "footman", "footman", "researcher" }, time = 180, dawn = false, coins = 5000, again = 1000 },
+	{ id = "6-2", ch = 6, title = "第6章 旧財閥の洋館", sub = "金庫番の鍵束", enemies = { "keykeeper", "footman", "secchief" }, time = 180, dawn = false, coins = 5600, again = 1120 },
+	{ id = "6-3", ch = 6, title = "第6章 旧財閥の洋館", sub = "章ボス・財閥の当主", enemies = { "patriarch", "keykeeper", "footman" }, time = 150, dawn = true, coins = 6500, again = 1300, boss = "patriarch" },
 }
 M.StoryScore = { BASE = 1000, HP = 200, SEC = 5 } -- スコア＝基本＋残りHP×200＋残り秒×5
 
@@ -161,7 +168,7 @@ M.OUGI_WAIT = 0.8 -- 奥義：カットインのあと発動するまでの秒�
 
 -- ストーリーの星（★1 クリア / ★2 ノーダメージ / ★3 制限時間の半分以内）と、キャラごとの星の報酬
 M.StoryStars = {
-	REWARDS = { { n = 3, coins = 200 }, { n = 6, coins = 400 }, { n = 9, coins = 800 }, { n = 12, coins = 1000 }, { n = 15, coins = 1400 }, { n = 18, coins = 2000 }, { n = 21, coins = 2400 }, { n = 24, coins = 3000 }, { n = 27, coins = 4000 }, { n = 30, coins = 4500 }, { n = 33, coins = 5500 }, { n = 36, coins = 7000 }, { n = 39, coins = 7500 }, { n = 42, coins = 9000 }, { n = 45, coins = 11000 } },
+	REWARDS = { { n = 3, coins = 200 }, { n = 6, coins = 400 }, { n = 9, coins = 800 }, { n = 12, coins = 1000 }, { n = 15, coins = 1400 }, { n = 18, coins = 2000 }, { n = 21, coins = 2400 }, { n = 24, coins = 3000 }, { n = 27, coins = 4000 }, { n = 30, coins = 4500 }, { n = 33, coins = 5500 }, { n = 36, coins = 7000 }, { n = 39, coins = 7500 }, { n = 42, coins = 9000 }, { n = 45, coins = 11000 }, { n = 48, coins = 12000 }, { n = 51, coins = 14000 }, { n = 54, coins = 17000 } },
 }
 
 -- 実績（ずっと数える。達成したらホームの「実績」で受け取る）
@@ -323,6 +330,7 @@ end
 
 -- お知らせ（新しい順）
 M.News = {
+	{ date = "12/16", title = "ストーリー第6章「旧財閥の洋館」", body = "5-3 をクリアすると第6章が遊べます。すべての始まりの屋敷で、黒幕と向き合います。" },
 	{ date = "12/16", title = "ストーリー第5章「サーバー施設」", body = "4-3 をクリアすると第5章が遊べます。冷たい機械の森で、それぞれの過去の記録に近づきます。" },
 	{ date = "12/16", title = "ストーリー第4章「高級ホテル」", body = "3-3 をクリアすると第4章が遊べます。きらびやかな最上階で、物語の黒幕に近づきます。" },
 	{ date = "12/16", title = "ストーリー第3章「港の倉庫街」", body = "2-3 をクリアすると第3章が遊べます。港のコンテナの間で、4人それぞれの物語が大きく動きます。" },
