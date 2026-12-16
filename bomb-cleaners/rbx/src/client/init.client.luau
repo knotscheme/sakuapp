@@ -2990,10 +2990,38 @@ do
 	end
 	fitRes()
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitRes)
-	local rCard = card(rUi, UDim2.fromOffset(460, 360), UDim2.fromScale(0.5, 0.5))
+	-- 左：主人公の絵（クリアは明るく、失敗は暗く）
+	local rArt = Instance.new("ImageLabel")
+	rArt.BackgroundTransparency = 1
+	rArt.ScaleType = Enum.ScaleType.Fit
+	rArt.AnchorPoint = Vector2.new(0.5, 1)
+	rArt.Position = UDim2.new(0.27, 0, 1, 0)
+	rArt.Size = UDim2.fromScale(0.5, 0.95)
+	rArt.Parent = rUi
+	local rCard = card(rUi, UDim2.fromOffset(470, 400), UDim2.fromScale(0.68, 0.5))
 	rCard.AnchorPoint = Vector2.new(0.5, 0.5)
-	local rTitle = utext(rCard, UDim2.new(1, 0, 0, 50), UDim2.fromOffset(0, 8), 40, YEL)
-	local rBody = utext(rCard, UDim2.new(1, -40, 0, 200), UDim2.fromOffset(20, 64), 19)
+	local rTitle = utext(rCard, UDim2.new(1, 0, 0, 56), UDim2.fromOffset(0, 4), 50, YEL)
+	-- 星（ひとつずつポンと出る）
+	local rStars: { TextLabel } = {}
+	for i = 1, 3 do
+		local sl = utext(rCard, UDim2.fromOffset(70, 70), UDim2.new(0.5, (i - 2) * 78, 0, 96), 62, YEL, Vector2.new(0.5, 0.5))
+		sl.Text = "★"
+		local sc = Instance.new("UIScale")
+		sc.Parent = sl
+		rStars[i] = sl
+	end
+	-- コイン（数字が増えていく）
+	local rCoinRow = Instance.new("Frame")
+	rCoinRow.BackgroundColor3 = Color3.fromRGB(20, 18, 50)
+	rCoinRow.BackgroundTransparency = 0.2
+	rCoinRow.AnchorPoint = Vector2.new(0.5, 0)
+	rCoinRow.Position = UDim2.new(0.5, 0, 1, -128)
+	rCoinRow.Size = UDim2.fromOffset(300, 54)
+	rCoinRow.Parent = rCard
+	Instance.new("UICorner", rCoinRow).CornerRadius = UDim.new(1, 0)
+	uimg("dCoin", rCoinRow, UDim2.fromOffset(46, 46), UDim2.new(0, 6, 0.5, 0), Vector2.new(0, 0.5))
+	local rCoinL = utext(rCoinRow, UDim2.new(1, -64, 1, 0), UDim2.fromOffset(58, 0), 32, YEL)
+	local rBody = utext(rCard, UDim2.new(1, -40, 0, 136), UDim2.fromOffset(20, 134), 17)
 	rBody.Font = Enum.Font.GothamBold
 	rBody.RichText = true
 	rBody.TextYAlignment = Enum.TextYAlignment.Top
@@ -3025,17 +3053,70 @@ do
 		return string.format("%d:%02d", sec // 60, sec % 60)
 	end
 
+	local resSeq = 0
+	local function myCharId(): string
+		local c = Config.Characters[mine.char or 1]
+		return if c then c.id else "minato"
+	end
+	-- 共通の見せ方：絵・タイトル・星・コイン
+	local function resIntro(clear: boolean, art: string, stars: number?, coins: number)
+		resSeq += 1
+		local my = resSeq
+		rArt.Image = IMG["act_" .. art] or IMG.act_minato or ""
+		rArt.ImageColor3 = if clear then Color3.new(1, 1, 1) else Color3.fromRGB(110, 110, 150)
+		rArt.Position = UDim2.new(0.12, 0, 1, 0)
+		rArt.ImageTransparency = 1
+		TS:Create(rArt, TweenInfo.new(0.45, Enum.EasingStyle.Quad), { Position = UDim2.new(0.27, 0, 1, 0), ImageTransparency = 0 }):Play()
+		rCard.Position = UDim2.fromScale(0.68, 0.56)
+		TS:Create(rCard, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Position = UDim2.fromScale(0.68, 0.5) }):Play()
+		local ns = stars or 0
+		for i, sl in rStars do
+			sl.Visible = stars ~= nil
+			sl.TextColor3 = Color3.fromRGB(80, 86, 130)
+			local sc = sl:FindFirstChildOfClass("UIScale") :: UIScale
+			sc.Scale = 1
+			if i <= ns then
+				task.delay(0.35 + i * 0.3, function()
+					if resSeq ~= my then
+						return
+					end
+					sl.TextColor3 = YEL
+					sc.Scale = 1.8
+					TS:Create(sc, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+					sfx("sfx_item", 0.6)
+				end)
+			end
+		end
+		rBody.Position = UDim2.fromOffset(20, if stars ~= nil then 134 else 76)
+		rCoinL.Text = "+0"
+		local nv = Instance.new("NumberValue")
+		nv.Changed:Connect(function(v)
+			if resSeq == my then
+				rCoinL.Text = "+" .. math.floor(v)
+			end
+		end)
+		task.delay(0.4 + ns * 0.3, function()
+			TS:Create(nv, TweenInfo.new(0.8, Enum.EasingStyle.Quad), { Value = coins }):Play()
+			if coins > 0 then
+				sfx("sfx_coin", 0.6)
+			end
+			task.delay(1, function()
+				nv:Destroy()
+			end)
+		end)
+	end
+
 	local function showResult(m: any)
 		rTitle.Text = if m.clear then "クリア！" else "失敗…"
 		rTitle.TextColor3 = if m.clear then YEL else Color3.fromRGB(150, 170, 230)
 		local lines = {}
 		if m.clear then
-			local ns = m.stars or 1
-			table.insert(lines, "<font color=\"#FFD21E\" size=\"30\">" .. string.rep("★", ns) .. "</font><font color=\"#5A6090\" size=\"30\">" .. string.rep("★", 3 - ns) .. "</font>")
-			table.insert(lines, "<font size=\"14\">★2 ノーダメージ　★3 制限時間の半分以内</font>")
+			table.insert(lines, "<font size=\"14\" color=\"#9AA0C8\">★1 クリア　★2 ノーダメージ　★3 制限時間の半分以内</font>")
 			table.insert(lines, "クリアタイム　" .. fmtTime(m.time) .. "　ボーナス　HP +" .. m.hpBonus .. "　時間 +" .. m.timeBonus)
 			table.insert(lines, "<font color=\"#FFD21E\">スコア　" .. m.score .. "</font>　（ベスト " .. m.best .. "）")
-			table.insert(lines, "報酬コイン　+" .. m.coins .. (if m.first then "（初回クリア）" else ""))
+			if m.first then
+				table.insert(lines, "<font color=\"#7CFF8A\">初回クリアボーナス！</font>")
+			end
 			if m.norec then
 				table.insert(lines, "<font color=\"#9AA0C8\" size=\"15\">まだ進んでいないステージなので、記録と★は付きません</font>")
 			end
@@ -3057,6 +3138,7 @@ do
 		rNext.Visible = m.nxt ~= nil
 		rMapL.Text = "マップに戻る"
 		resGui.Enabled = true
+		resIntro(m.clear, myCharId(), if m.clear then m.stars or 0 else nil, (m.coins or 0) + (m.treasure or 0))
 	end
 
 	local lastNxt: string? = nil
@@ -3128,7 +3210,6 @@ do
 		if m.vip then
 			table.insert(lines, "<font color=\"#FFD21E\">VIP ボーナスつき</font>")
 		end
-		table.insert(lines, "<font color=\"#FFD21E\" size=\"26\">合計　+" .. (m.coins or 0) .. " コイン</font>")
 		if m.treasure and m.treasure > 0 then
 			table.insert(lines, "お宝コイン　+" .. m.treasure)
 		end
@@ -3136,6 +3217,7 @@ do
 		rNext.Visible = false
 		rMapL.Text = "ホームへ"
 		resGui.Enabled = true
+		resIntro(m.clear, myCharId(), nil, (m.coins or 0) + (m.treasure or 0))
 	end
 	onCoopMsg = function(m: any)
 		if m.t == "coopBoss" then
@@ -3918,7 +4000,7 @@ do
 			ko.TextXAlignment = Enum.TextXAlignment.Right
 			local star = Instance.new("ImageLabel")
 			star.BackgroundTransparency = 1
-			star.Image = IMG.starBadge or ""
+			setImg(star, "starBadge")
 			star.Size = UDim2.fromOffset(30, 30)
 			star.Position = UDim2.new(1, -170, 0.5, -15)
 			star.Visible = false

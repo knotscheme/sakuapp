@@ -181,7 +181,7 @@ local function pMaxHp(p: P): number
 		local m = if STORY_MODE and not coop.raid then 1 + Config.Coop.HP_PER_PLAYER * (math.max(1, story.n) - 1) else 1
 		return math.max(1, math.ceil(e.hp * Config.StoryEase.HP * m))
 	end
-	return Stats.maxHp(p.lv)
+	return Stats.maxHp(p.lv) + (if STORY_MODE then Config.StoryEase.PLAYER_HP else 0)
 end
 
 local function speedMul(p: P): number
