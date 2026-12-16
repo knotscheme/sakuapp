@@ -288,590 +288,629 @@ local function burstFx(cx: number, cy: number, r: number)
 end
 
 ------------------------------------------------------------------------
--- キャラ
-------------------------------------------------------------------------
-local CH_IDS = { "minato", "chloe", "rin", "serena" }
-local CH_K = 0.068 -- キャラを大きめに
-local DIR_P = { "r_", "l_", "f_", "b_" }
-type Av = {
-	spr: Spr,
-	ring: Spr,
-	tag: BillboardGui,
-	label: TextLabel,
-	x: number,
-	y: number,
-	tx: number,
-	ty: number,
-	px: number,
-	py: number,
-	f: number,
-	inv: boolean,
-	down: boolean,
-	downT: number,
-	putT: number,
-	walkT: number,
-	moveT: number,
-	team: number,
-	char: number,
-	hp: number,
-	maxHp: number,
-	who: string,
-	hidden: boolean,
-	ek: string?, -- ストーリーの敵
-}
-local avs: { [number]: Av } = {}
-
-local function newAv(): Av
-	local s = newSpr("minato_f_idle1", CH_K, { fz = T * 0.2 })
-	local ring = newSpr("ringRed", kForWidth("ringRed", T * 0.85), { flat = true })
-	ring.img.ImageTransparency = 0.15
-	local tag = Instance.new("BillboardGui")
-	tag.Adornee = s.att
-	tag.Size = UDim2.fromOffset(120, 30)
-	tag.StudsOffset = Vector3.new(0, T * 2.15, 0)
-	tag.AlwaysOnTop = true
-	tag.LightInfluence = 0
-	tag.MaxDistance = 100000
-	tag.ResetOnSpawn = false
-	tag.Parent = sprRoot
-	local lb = Instance.new("TextLabel")
-	lb.BackgroundTransparency = 1
-	lb.Size = UDim2.fromScale(1, 1)
-	lb.Font = Enum.Font.GothamBold
-	lb.TextSize = 12
-	lb.TextColor3 = Color3.new(1, 1, 1)
-	lb.TextStrokeTransparency = 0.2
-	lb.TextYAlignment = Enum.TextYAlignment.Bottom
-	lb.Parent = tag
-	return {
-		spr = s,
-		ring = ring,
-		tag = tag,
-		label = lb,
-		x = 0,
-		y = 0,
-		tx = 0,
-		ty = 0,
-		px = 0,
-		py = 0,
-		f = 3,
-		inv = false,
-		down = false,
-		downT = 0,
-		putT = -10,
-		walkT = 0,
-		moveT = -10,
-		team = 1,
-		char = 1,
-		hp = R.HP,
-		maxHp = R.HP,
-		who = "",
-		hidden = false,
+local CH_IDS
+local avs: { [number]: Av }
+local newAv
+local killAv
+local phase
+local winTeam
+local hideAv
+local drawAv
+local mine
+local buffEnd: { [string]: number }
+local myAv
+local killBomb
+local addBomb
+local blastFx
+do
+	-- キャラ
+	------------------------------------------------------------------------
+	CH_IDS = { "minato", "chloe", "rin", "serena" }
+	local CH_K = 0.068 -- キャラを大きめに
+	local DIR_P = { "r_", "l_", "f_", "b_" }
+	type Av = {
+		spr: Spr,
+		ring: Spr,
+		tag: BillboardGui,
+		label: TextLabel,
+		x: number,
+		y: number,
+		tx: number,
+		ty: number,
+		px: number,
+		py: number,
+		f: number,
+		inv: boolean,
+		down: boolean,
+		downT: number,
+		putT: number,
+		walkT: number,
+		moveT: number,
+		team: number,
+		char: number,
+		hp: number,
+		maxHp: number,
+		who: string,
+		hidden: boolean,
+		ek: string?, -- ストーリーの敵
 	}
-end
+	avs = {}
 
-local function killAv(a: Av)
-	sprKill(a.spr)
-	sprKill(a.ring)
-	a.tag:Destroy()
-end
-
-local phase = "wait" -- 試合の様子（wait / ready / play / result）
-local winTeam = -1
-
-local function hideAv(a: Av, on: boolean)
-	a.hidden = on
-	a.spr.bb.Enabled = not on
-	a.ring.bb.Enabled = not on
-	a.tag.Enabled = not on
-end
-
-local function drawAv(a: Av, t: number, dt: number)
-	if a.hidden then
-		return
+	newAv = function(): Av
+		local s = newSpr("minato_f_idle1", CH_K, { fz = T * 0.2 })
+		local ring = newSpr("ringRed", kForWidth("ringRed", T * 0.85), { flat = true })
+		ring.img.ImageTransparency = 0.15
+		local tag = Instance.new("BillboardGui")
+		tag.Adornee = s.att
+		tag.Size = UDim2.fromOffset(120, 30)
+		tag.StudsOffset = Vector3.new(0, T * 2.15, 0)
+		tag.AlwaysOnTop = true
+		tag.LightInfluence = 0
+		tag.MaxDistance = 100000
+		tag.ResetOnSpawn = false
+		tag.Parent = sprRoot
+		local lb = Instance.new("TextLabel")
+		lb.BackgroundTransparency = 1
+		lb.Size = UDim2.fromScale(1, 1)
+		lb.Font = Enum.Font.GothamBold
+		lb.TextSize = 12
+		lb.TextColor3 = Color3.new(1, 1, 1)
+		lb.TextStrokeTransparency = 0.2
+		lb.TextYAlignment = Enum.TextYAlignment.Bottom
+		lb.Parent = tag
+		return {
+			spr = s,
+			ring = ring,
+			tag = tag,
+			label = lb,
+			x = 0,
+			y = 0,
+			tx = 0,
+			ty = 0,
+			px = 0,
+			py = 0,
+			f = 3,
+			inv = false,
+			down = false,
+			downT = 0,
+			putT = -10,
+			walkT = 0,
+			moveT = -10,
+			team = 1,
+			char = 1,
+			hp = R.HP,
+			maxHp = R.HP,
+			who = "",
+			hidden = false,
+		}
 	end
-	local cid = a.ek or CH_IDS[a.char] or "minato"
-	-- 動いているか（少しの間は歩きのまま）
-	local moved = math.abs(a.x - a.px) + math.abs(a.y - a.py)
-	a.px, a.py = a.x, a.y
-	if moved > 0.001 then
-		a.moveT = t
-		a.walkT += dt
+
+	killAv = function(a: Av)
+		sprKill(a.spr)
+		sprKill(a.ring)
+		a.tag:Destroy()
 	end
-	local nm: string
-	if a.down then
-		local k = t - a.downT
-		nm = if k < 0.5 then "faint1" elseif k < 1.2 then "faint2" else "faint3"
-	elseif phase == "result" and winTeam == a.team then
-		nm = if math.floor(t * 2.5) % 2 == 0 then "win1" else "win2"
-	else
-		local d = DIR_P[a.f] or "f_"
-		if t - a.putT < 0.35 then
-			nm = d .. (if t - a.putT < 0.15 then "put1" else "put2")
-		elseif t - a.moveT < 0.12 then
-			nm = d .. "walk" .. (math.floor(a.walkT * 9) % 4 + 1)
+
+	phase = "wait" -- 試合の様子（wait / ready / play / result）
+	winTeam = -1
+
+	hideAv = function(a: Av, on: boolean)
+		a.hidden = on
+		a.spr.bb.Enabled = not on
+		a.ring.bb.Enabled = not on
+		a.tag.Enabled = not on
+	end
+
+	drawAv = function(a: Av, t: number, dt: number)
+		if a.hidden then
+			return
+		end
+		local cid = a.ek or CH_IDS[a.char] or "minato"
+		-- 動いているか（少しの間は歩きのまま）
+		local moved = math.abs(a.x - a.px) + math.abs(a.y - a.py)
+		a.px, a.py = a.x, a.y
+		if moved > 0.001 then
+			a.moveT = t
+			a.walkT += dt
+		end
+		local nm: string
+		if a.down then
+			local k = t - a.downT
+			nm = if k < 0.5 then "faint1" elseif k < 1.2 then "faint2" else "faint3"
+		elseif phase == "result" and winTeam == a.team then
+			nm = if math.floor(t * 2.5) % 2 == 0 then "win1" else "win2"
 		else
-			nm = d .. "idle" .. (math.floor(t * 2) % 2 + 1)
+			local d = DIR_P[a.f] or "f_"
+			if t - a.putT < 0.35 then
+				nm = d .. (if t - a.putT < 0.15 then "put1" else "put2")
+			elseif t - a.moveT < 0.12 then
+				nm = d .. "walk" .. (math.floor(a.walkT * 9) % 4 + 1)
+			else
+				nm = d .. "idle" .. (math.floor(t * 2) % 2 + 1)
+			end
+		end
+		sprSet(a.spr, cid .. "_" .. nm)
+		sprAt(a.spr, a.x, a.y)
+		sprAt(a.ring, a.x, a.y)
+		sprSet(a.ring, if a.team == 2 then "ringBlue" else "ringRed")
+		local blink = a.inv and (math.floor(t * 12) % 2 == 0)
+		a.spr.img.ImageTransparency = if blink then 0.7 else 0
+		local ch = Config.Characters[a.char] or Config.Characters[1]
+		if a.ek then
+			a.label.Text = (Config.Enemies[a.ek] or {}).name or ""
+		else
+			a.label.Text = if a.who ~= "" and a.who ~= "CPU" then a.who .. "\n" .. ch.name else ch.name
+		end
+		a.label.TextColor3 = if a.team == 2 then Color3.fromRGB(120, 230, 255) else Color3.fromRGB(255, 150, 150)
+	end
+
+	-- 自分
+	mine = { x = 1, y = 1, f = 3, ready = false, down = false, hp = R.HP, gauge = 0, char = Config.PLAYER_CHAR, team = 1, lv = 1, maxHp = R.HP, sp = "burst", coins = 0, inMatch = false }
+	buffEnd = {} -- 時限アイテムが切れる時刻（os.clock）
+	myAv = newAv()
+	myAv.who = "あなた"
+	avs[me.UserId] = myAv
+	hideAv(myAv, true)
+
+	-- 爆弾
+	local BOMB_K = kForWidth("bomb2", T * 0.72)
+	killBomb = function(k: number)
+		local b = bombs[k]
+		if b then
+			sprKill(b.spr)
+			bombs[k] = nil
 		end
 	end
-	sprSet(a.spr, cid .. "_" .. nm)
-	sprAt(a.spr, a.x, a.y)
-	sprAt(a.ring, a.x, a.y)
-	sprSet(a.ring, if a.team == 2 then "ringBlue" else "ringRed")
-	local blink = a.inv and (math.floor(t * 12) % 2 == 0)
-	a.spr.img.ImageTransparency = if blink then 0.7 else 0
-	local ch = Config.Characters[a.char] or Config.Characters[1]
-	if a.ek then
-		a.label.Text = (Config.Enemies[a.ek] or {}).name or ""
-	else
-		a.label.Text = if a.who ~= "" and a.who ~= "CPU" then a.who .. "\n" .. ch.name else ch.name
-	end
-	a.label.TextColor3 = if a.team == 2 then Color3.fromRGB(120, 230, 255) else Color3.fromRGB(255, 150, 150)
-end
-
--- 自分
-local mine = { x = 1, y = 1, f = 3, ready = false, down = false, hp = R.HP, gauge = 0, char = Config.PLAYER_CHAR, team = 1, lv = 1, maxHp = R.HP, sp = "burst", coins = 0, inMatch = false }
-local buffEnd: { [string]: number } = {} -- 時限アイテムが切れる時刻（os.clock）
-local myAv = newAv()
-myAv.who = "あなた"
-avs[me.UserId] = myAv
-hideAv(myAv, true)
-
--- 爆弾
-local BOMB_K = kForWidth("bomb2", T * 0.72)
-local function killBomb(k: number)
-	local b = bombs[k]
-	if b then
-		sprKill(b.spr)
-		bombs[k] = nil
-	end
-end
-local function addBomb(x: number, y: number, fuse: number)
-	local k = Grid.key(x, y)
-	killBomb(k)
-	local o = newSpr("bomb1", BOMB_K, { fz = T * 0.25 })
-	sprAt(o, x, y)
-	bombs[k] = { spr = o, t0 = os.clock(), t1 = os.clock() + fuse }
-	if Grid.overlaps(mine.x, mine.y, x, y) then
-		passOK[k] = true
-	end
-end
-
--- 爆風：中心は十字、のびる先は帯、いちばん先は丸い先端（向きはとなりのマスから決める）
-local function blastFx(cells: { { number } }, centers: { { number } }, dur: number)
-	local set: { [number]: boolean } = {}
-	for _, c in cells do
-		set[Grid.key(c[1], c[2])] = true
-	end
-	local isC: { [number]: boolean } = {}
-	for _, c in centers do
-		isC[Grid.key(c[1], c[2])] = true
-	end
-	for _, c in cells do
-		local x, y = c[1], c[2]
+	addBomb = function(x: number, y: number, fuse: number)
 		local k = Grid.key(x, y)
-		local L, Rr, U, D = set[Grid.key(x - 1, y)], set[Grid.key(x + 1, y)], set[Grid.key(x, y - 1)], set[Grid.key(x, y + 1)]
-		local h = (L or Rr) and true or false
-		local v = (U or D) and true or false
-		local nm, rot = "blastC", 0
-		if isC[k] or (h and v) then
-			nm = "blastC"
-		elseif h then
-			if L and Rr then
-				nm = "blastM"
-			else
-				nm, rot = "blastE", if Rr then 180 else 0
-			end
-		elseif v then
-			if U and D then
-				nm, rot = "blastM", 90
-			else
-				nm, rot = "blastE", if D then -90 else 90
-			end
-		end
-		local o = newSpr(nm, 1, { flat = true, sq = T * 1.02 })
-		o.img.Rotation = rot
+		killBomb(k)
+		local o = newSpr("bomb1", BOMB_K, { fz = T * 0.25 })
 		sprAt(o, x, y)
-		TS:Create(o.img, TweenInfo.new(dur, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { ImageTransparency = 1 }):Play()
-		task.delay(dur + 0.05, function()
-			sprKill(o)
-		end)
-	end
-end
-
-------------------------------------------------------------------------
--- HUD
-------------------------------------------------------------------------
-local gui = Instance.new("ScreenGui")
-gui.Name = "BC_HUD"
-gui.ResetOnSpawn = false
-gui.IgnoreGuiInset = true
-gui.Parent = pgui
-local uiScale = Instance.new("UIScale")
-uiScale.Parent = gui
-local joyGui = Instance.new("ScreenGui") -- スティックは画面の画素のまま
-joyGui.Name = "BC_Joy"
-joyGui.ResetOnSpawn = false
-joyGui.IgnoreGuiInset = true
-joyGui.Parent = pgui
-
-local CREAM = Color3.fromRGB(255, 241, 201)
-local NAVY = Color3.fromRGB(27, 31, 59)
-
-local function uimg(name: string, parent: Instance, size: UDim2, pos: UDim2, anchor: Vector2?): ImageLabel
-	local l = Instance.new("ImageLabel")
-	l.BackgroundTransparency = 1
-	l.ScaleType = Enum.ScaleType.Fit
-	l.Size = size
-	l.Position = pos
-	l.AnchorPoint = anchor or Vector2.zero
-	setImg(l, name)
-	l.Parent = parent
-	return l
-end
-
-local function utext(parent: Instance, size: UDim2, pos: UDim2, ts: number, col: Color3?, anchor: Vector2?): TextLabel
-	local l = Instance.new("TextLabel")
-	l.BackgroundTransparency = 1
-	l.Size = size
-	l.Position = pos
-	l.AnchorPoint = anchor or Vector2.zero
-	l.Font = Enum.Font.GothamBlack
-	l.TextSize = ts
-	l.TextColor3 = col or CREAM
-	l.TextStrokeColor3 = NAVY
-	l.TextStrokeTransparency = 0
-	l.Text = ""
-	l.Parent = parent
-	return l
-end
-
--- 上のまん中：両チームの顔・撃破数・残り時間
-local topBar = Instance.new("Frame")
-topBar.BackgroundTransparency = 1
-topBar.AnchorPoint = Vector2.new(0.5, 0)
-topBar.Position = UDim2.new(0.5, 0, 0, 6)
-topBar.Size = UDim2.fromOffset(600, 74)
-topBar.Parent = gui
-
-local timerImg = uimg("timer", topBar, UDim2.fromOffset(140, 76), UDim2.new(0.5, 0, 0, 0), Vector2.new(0.5, 0))
-local timerTxt = utext(timerImg, UDim2.fromScale(0.8, 0.45), UDim2.fromScale(0.5, 0.66), 24, NAVY, Vector2.new(0.5, 0.5))
-timerTxt.TextStrokeTransparency = 1
-local koRed = utext(topBar, UDim2.fromOffset(50, 50), UDim2.new(0.5, -76, 0, 34), 34, Color3.fromRGB(255, 107, 107), Vector2.new(1, 0.5))
-local koBlue = utext(topBar, UDim2.fromOffset(50, 50), UDim2.new(0.5, 76, 0, 34), 34, Color3.fromRGB(53, 214, 232), Vector2.new(0, 0.5))
-koRed.Text, koBlue.Text = "0", "0"
-
-type Slot = { frame: Frame, face: ImageLabel, ring: ImageLabel, hearts: { ImageLabel }, you: TextLabel }
-local slots: { { Slot } } = { {}, {} }
-for team = 1, 2 do
-	for i = 1, Config.Match.TEAM_SIZE do
-		local f = Instance.new("Frame")
-		f.BackgroundTransparency = 1
-		f.Size = UDim2.fromOffset(52, 70)
-		local off = 132 + (i - 1) * 56
-		f.Position = if team == 1 then UDim2.new(0.5, -off - 52, 0, 0) else UDim2.new(0.5, off, 0, 0)
-		f.Parent = topBar
-		local face = uimg("face_minato", f, UDim2.fromOffset(40, 40), UDim2.fromOffset(26, 26), Vector2.new(0.5, 0.5))
-		Instance.new("UICorner", face).CornerRadius = UDim.new(1, 0)
-		face.BackgroundColor3 = NAVY
-		face.BackgroundTransparency = 0
-		local ring = uimg(if team == 1 then "faceRed" else "faceBlue", f, UDim2.fromOffset(52, 52), UDim2.fromOffset(0, 0))
-		local hearts = {}
-		for h = 1, 5 do
-			hearts[h] = uimg("heart", f, UDim2.fromOffset(11, 10), UDim2.fromOffset(1 + (h - 1) * 10.2, 55))
-		end
-		local you = utext(f, UDim2.fromOffset(52, 12), UDim2.fromOffset(26, -2), 11, Color3.fromRGB(255, 226, 92), Vector2.new(0.5, 0))
-		you.Font = Enum.Font.GothamBold
-		f.Visible = false
-		slots[team][i] = { frame = f, face = face, ring = ring, hearts = hearts, you = you }
-	end
-end
-
-local function drawSlots()
-	local lists: { { Av } } = { {}, {} }
-	local ids: { { number } } = { {}, {} }
-	for uid, a in avs do
-		if not a.hidden then
-			local tm = if a.team == 2 then 2 else 1
-			table.insert(ids[tm], uid)
+		bombs[k] = { spr = o, t0 = os.clock(), t1 = os.clock() + fuse }
+		if Grid.overlaps(mine.x, mine.y, x, y) then
+			passOK[k] = true
 		end
 	end
-	for tm = 1, 2 do
-		table.sort(ids[tm], function(p, q)
-			return p > q
-		end)
-		for _, uid in ids[tm] do
-			table.insert(lists[tm], avs[uid])
+
+	-- 爆風：中心は十字、のびる先は帯、いちばん先は丸い先端（向きはとなりのマスから決める）
+	blastFx = function(cells: { { number } }, centers: { { number } }, dur: number)
+		local set: { [number]: boolean } = {}
+		for _, c in cells do
+			set[Grid.key(c[1], c[2])] = true
 		end
-		for i, sl in slots[tm] do
-			local a = lists[tm][i]
-			sl.frame.Visible = a ~= nil
-			if a then
-				setImg(sl.face, "face_" .. (a.ek or CH_IDS[a.char] or "minato"))
-				sl.face.ImageTransparency = if a.down then 0.55 else 0
-				setImg(sl.ring, if a.down then "faceGray" elseif tm == 2 then "faceBlue" else "faceRed")
-				for h, hi in sl.hearts do
-					hi.Visible = h <= a.maxHp
-					setImg(hi, if h <= a.hp then "heart" else "heartEmpty")
+		local isC: { [number]: boolean } = {}
+		for _, c in centers do
+			isC[Grid.key(c[1], c[2])] = true
+		end
+		for _, c in cells do
+			local x, y = c[1], c[2]
+			local k = Grid.key(x, y)
+			local L, Rr, U, D = set[Grid.key(x - 1, y)], set[Grid.key(x + 1, y)], set[Grid.key(x, y - 1)], set[Grid.key(x, y + 1)]
+			local h = (L or Rr) and true or false
+			local v = (U or D) and true or false
+			local nm, rot = "blastC", 0
+			if isC[k] or (h and v) then
+				nm = "blastC"
+			elseif h then
+				if L and Rr then
+					nm = "blastM"
+				else
+					nm, rot = "blastE", if Rr then 180 else 0
 				end
-				sl.you.Text = if a == myAv then "あなた" else ""
+			elseif v then
+				if U and D then
+					nm, rot = "blastM", 90
+				else
+					nm, rot = "blastE", if D then -90 else 90
+				end
+			end
+			local o = newSpr(nm, 1, { flat = true, sq = T * 1.02 })
+			o.img.Rotation = rot
+			sprAt(o, x, y)
+			TS:Create(o.img, TweenInfo.new(dur, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { ImageTransparency = 1 }):Play()
+			task.delay(dur + 0.05, function()
+				sprKill(o)
+			end)
+		end
+	end
+
+	------------------------------------------------------------------------
+end
+local gui
+local uiScale
+local CREAM
+local NAVY
+local uimg
+local utext
+local topBar
+local timerImg
+local timerTxt
+local koRed
+local koBlue
+local slots: { { Slot } }
+local drawSlots
+local showBig
+local gClip
+local gGlow
+local bl
+local drawBuffs
+local spBtn
+local drawHearts
+local curDir
+do
+	-- HUD
+	------------------------------------------------------------------------
+	gui = Instance.new("ScreenGui")
+	gui.Name = "BC_HUD"
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.Parent = pgui
+	uiScale = Instance.new("UIScale")
+	uiScale.Parent = gui
+	local joyGui = Instance.new("ScreenGui") -- スティックは画面の画素のまま
+	joyGui.Name = "BC_Joy"
+	joyGui.ResetOnSpawn = false
+	joyGui.IgnoreGuiInset = true
+	joyGui.Parent = pgui
+
+	CREAM = Color3.fromRGB(255, 241, 201)
+	NAVY = Color3.fromRGB(27, 31, 59)
+
+	uimg = function(name: string, parent: Instance, size: UDim2, pos: UDim2, anchor: Vector2?): ImageLabel
+		local l = Instance.new("ImageLabel")
+		l.BackgroundTransparency = 1
+		l.ScaleType = Enum.ScaleType.Fit
+		l.Size = size
+		l.Position = pos
+		l.AnchorPoint = anchor or Vector2.zero
+		setImg(l, name)
+		l.Parent = parent
+		return l
+	end
+
+	utext = function(parent: Instance, size: UDim2, pos: UDim2, ts: number, col: Color3?, anchor: Vector2?): TextLabel
+		local l = Instance.new("TextLabel")
+		l.BackgroundTransparency = 1
+		l.Size = size
+		l.Position = pos
+		l.AnchorPoint = anchor or Vector2.zero
+		l.Font = Enum.Font.GothamBlack
+		l.TextSize = ts
+		l.TextColor3 = col or CREAM
+		l.TextStrokeColor3 = NAVY
+		l.TextStrokeTransparency = 0
+		l.Text = ""
+		l.Parent = parent
+		return l
+	end
+
+	-- 上のまん中：両チームの顔・撃破数・残り時間
+	topBar = Instance.new("Frame")
+	topBar.BackgroundTransparency = 1
+	topBar.AnchorPoint = Vector2.new(0.5, 0)
+	topBar.Position = UDim2.new(0.5, 0, 0, 6)
+	topBar.Size = UDim2.fromOffset(600, 74)
+	topBar.Parent = gui
+
+	timerImg = uimg("timer", topBar, UDim2.fromOffset(140, 76), UDim2.new(0.5, 0, 0, 0), Vector2.new(0.5, 0))
+	timerTxt = utext(timerImg, UDim2.fromScale(0.8, 0.45), UDim2.fromScale(0.5, 0.66), 24, NAVY, Vector2.new(0.5, 0.5))
+	timerTxt.TextStrokeTransparency = 1
+	koRed = utext(topBar, UDim2.fromOffset(50, 50), UDim2.new(0.5, -76, 0, 34), 34, Color3.fromRGB(255, 107, 107), Vector2.new(1, 0.5))
+	koBlue = utext(topBar, UDim2.fromOffset(50, 50), UDim2.new(0.5, 76, 0, 34), 34, Color3.fromRGB(53, 214, 232), Vector2.new(0, 0.5))
+	koRed.Text, koBlue.Text = "0", "0"
+
+	type Slot = { frame: Frame, face: ImageLabel, ring: ImageLabel, hearts: { ImageLabel }, you: TextLabel }
+	slots = { {}, {} }
+	for team = 1, 2 do
+		for i = 1, Config.Match.TEAM_SIZE do
+			local f = Instance.new("Frame")
+			f.BackgroundTransparency = 1
+			f.Size = UDim2.fromOffset(52, 70)
+			local off = 132 + (i - 1) * 56
+			f.Position = if team == 1 then UDim2.new(0.5, -off - 52, 0, 0) else UDim2.new(0.5, off, 0, 0)
+			f.Parent = topBar
+			local face = uimg("face_minato", f, UDim2.fromOffset(40, 40), UDim2.fromOffset(26, 26), Vector2.new(0.5, 0.5))
+			Instance.new("UICorner", face).CornerRadius = UDim.new(1, 0)
+			face.BackgroundColor3 = NAVY
+			face.BackgroundTransparency = 0
+			local ring = uimg(if team == 1 then "faceRed" else "faceBlue", f, UDim2.fromOffset(52, 52), UDim2.fromOffset(0, 0))
+			local hearts = {}
+			for h = 1, 5 do
+				hearts[h] = uimg("heart", f, UDim2.fromOffset(11, 10), UDim2.fromOffset(1 + (h - 1) * 10.2, 55))
+			end
+			local you = utext(f, UDim2.fromOffset(52, 12), UDim2.fromOffset(26, -2), 11, Color3.fromRGB(255, 226, 92), Vector2.new(0.5, 0))
+			you.Font = Enum.Font.GothamBold
+			f.Visible = false
+			slots[team][i] = { frame = f, face = face, ring = ring, hearts = hearts, you = you }
+		end
+	end
+
+	drawSlots = function()
+		local lists: { { Av } } = { {}, {} }
+		local ids: { { number } } = { {}, {} }
+		for uid, a in avs do
+			if not a.hidden then
+				local tm = if a.team == 2 then 2 else 1
+				table.insert(ids[tm], uid)
+			end
+		end
+		for tm = 1, 2 do
+			table.sort(ids[tm], function(p, q)
+				return p > q
+			end)
+			for _, uid in ids[tm] do
+				table.insert(lists[tm], avs[uid])
+			end
+			for i, sl in slots[tm] do
+				local a = lists[tm][i]
+				sl.frame.Visible = a ~= nil
+				if a then
+					setImg(sl.face, "face_" .. (a.ek or CH_IDS[a.char] or "minato"))
+					sl.face.ImageTransparency = if a.down then 0.55 else 0
+					setImg(sl.ring, if a.down then "faceGray" elseif tm == 2 then "faceBlue" else "faceRed")
+					for h, hi in sl.hearts do
+						hi.Visible = h <= a.maxHp
+						setImg(hi, if h <= a.hp then "heart" else "heartEmpty")
+					end
+					sl.you.Text = if a == myAv then "あなた" else ""
+				end
 			end
 		end
 	end
-end
 
--- まん中の大きい文字（READY / GO! / TIME UP / 結果）
-local big = utext(gui, UDim2.fromOffset(600, 160), UDim2.fromScale(0.5, 0.45), 52, CREAM, Vector2.new(0.5, 0.5))
-big.TextWrapped = true
-big.Visible = false
-local bigSeq = 0
-local function showBig(txt: string, sec: number, size: number?)
-	bigSeq += 1
-	local my = bigSeq
-	big.Text = txt
-	big.TextSize = size or 52
-	big.Visible = true
-	local sc = big:FindFirstChildOfClass("UIScale") or Instance.new("UIScale", big)
-	sc.Scale = 1.6
-	TS:Create(sc, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
-	task.delay(sec, function()
-		if bigSeq == my then
-			big.Visible = false
+	-- まん中の大きい文字（READY / GO! / TIME UP / 結果）
+	local big = utext(gui, UDim2.fromOffset(600, 160), UDim2.fromScale(0.5, 0.45), 52, CREAM, Vector2.new(0.5, 0.5))
+	big.TextWrapped = true
+	big.Visible = false
+	local bigSeq = 0
+	showBig = function(txt: string, sec: number, size: number?)
+		bigSeq += 1
+		local my = bigSeq
+		big.Text = txt
+		big.TextSize = size or 52
+		big.Visible = true
+		local sc = big:FindFirstChildOfClass("UIScale") or Instance.new("UIScale", big)
+		sc.Scale = 1.6
+		TS:Create(sc, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+		task.delay(sec, function()
+			if bigSeq == my then
+				big.Visible = false
+			end
+		end)
+	end
+
+	-- 右下：ハート・ゲージ・時限アイテム・ボタン
+	local pad = Instance.new("Frame")
+	pad.BackgroundTransparency = 1
+	pad.AnchorPoint = Vector2.new(1, 1)
+	pad.Position = UDim2.new(1, -14, 1, -14)
+	pad.Size = UDim2.fromOffset(250, 210)
+	pad.Parent = gui
+
+	local myHearts: { ImageLabel } = {}
+	for h = 1, 5 do
+		myHearts[h] = uimg("heart", pad, UDim2.fromOffset(30, 26), UDim2.fromOffset(40 + (h - 1) * 32, 0))
+	end
+	local gFrame = uimg("gaugeFrame", pad, UDim2.fromOffset(190, 42), UDim2.fromOffset(40, 30))
+	gFrame.ScaleType = Enum.ScaleType.Stretch
+	gClip = Instance.new("Frame")
+	gClip.BackgroundTransparency = 1
+	gClip.ClipsDescendants = true
+	gClip.Position = UDim2.fromScale(0.04, 0.22)
+	gClip.Size = UDim2.fromScale(0, 0.58)
+	gClip.Parent = gFrame
+	local gFill = uimg("gaugeFill", gClip, UDim2.fromOffset(190 * 0.92, 42 * 0.58), UDim2.fromOffset(0, 0))
+	gFill.ScaleType = Enum.ScaleType.Stretch
+	gGlow = uimg("gaugeFull", pad, UDim2.fromOffset(212, 62), UDim2.fromOffset(29, 20))
+	gGlow.ScaleType = Enum.ScaleType.Stretch
+	gGlow.Visible = false
+	uimg("starBadge", pad, UDim2.fromOffset(40, 40), UDim2.fromOffset(222, 31))
+
+	local buffRow = Instance.new("Frame")
+	buffRow.BackgroundTransparency = 1
+	buffRow.AnchorPoint = Vector2.new(1, 0)
+	buffRow.Position = UDim2.new(1, 0, 0, -44)
+	buffRow.Size = UDim2.fromOffset(240, 40)
+	buffRow.Parent = pad
+	bl = Instance.new("UIListLayout")
+	bl.FillDirection = Enum.FillDirection.Horizontal
+	bl.HorizontalAlignment = Enum.HorizontalAlignment.Right
+	bl.Padding = UDim.new(0, 6)
+	bl.SortOrder = Enum.SortOrder.LayoutOrder
+	bl.Parent = buffRow
+	local buffIcons: { [string]: { f: Frame, t: TextLabel } } = {}
+	for i, id in Config.ITEM_ORDER do
+		local f = Instance.new("Frame")
+		f.LayoutOrder = i
+		f.BackgroundColor3 = NAVY
+		f.BackgroundTransparency = 0.25
+		f.Size = UDim2.fromOffset(64, 38)
+		f.Visible = false
+		f.Parent = buffRow
+		Instance.new("UICorner", f).CornerRadius = UDim.new(0, 10)
+		uimg(ITEM_SPR[id], f, UDim2.fromOffset(30, 30), UDim2.fromOffset(4, 4))
+		local tl = utext(f, UDim2.fromOffset(28, 38), UDim2.fromOffset(34, 0), 18)
+		buffIcons[id] = { f = f, t = tl }
+	end
+	drawBuffs = function(t: number)
+		for id, b in buffIcons do
+			local left = (buffEnd[id] or 0) - t
+			b.f.Visible = left > 0 and not (left <= Config.ITEM_BLINK and math.floor(t * 6) % 2 == 0)
+			if left > 0 then
+				b.t.Text = tostring(math.ceil(left))
+			end
 		end
-	end)
-end
+	end
 
--- 右下：ハート・ゲージ・時限アイテム・ボタン
-local pad = Instance.new("Frame")
-pad.BackgroundTransparency = 1
-pad.AnchorPoint = Vector2.new(1, 1)
-pad.Position = UDim2.new(1, -14, 1, -14)
-pad.Size = UDim2.fromOffset(250, 210)
-pad.Parent = gui
-
-local myHearts: { ImageLabel } = {}
-for h = 1, 5 do
-	myHearts[h] = uimg("heart", pad, UDim2.fromOffset(30, 26), UDim2.fromOffset(40 + (h - 1) * 32, 0))
-end
-local gFrame = uimg("gaugeFrame", pad, UDim2.fromOffset(190, 42), UDim2.fromOffset(40, 30))
-gFrame.ScaleType = Enum.ScaleType.Stretch
-local gClip = Instance.new("Frame")
-gClip.BackgroundTransparency = 1
-gClip.ClipsDescendants = true
-gClip.Position = UDim2.fromScale(0.04, 0.22)
-gClip.Size = UDim2.fromScale(0, 0.58)
-gClip.Parent = gFrame
-local gFill = uimg("gaugeFill", gClip, UDim2.fromOffset(190 * 0.92, 42 * 0.58), UDim2.fromOffset(0, 0))
-gFill.ScaleType = Enum.ScaleType.Stretch
-local gGlow = uimg("gaugeFull", pad, UDim2.fromOffset(212, 62), UDim2.fromOffset(29, 20))
-gGlow.ScaleType = Enum.ScaleType.Stretch
-gGlow.Visible = false
-uimg("starBadge", pad, UDim2.fromOffset(40, 40), UDim2.fromOffset(222, 31))
-
-local buffRow = Instance.new("Frame")
-buffRow.BackgroundTransparency = 1
-buffRow.AnchorPoint = Vector2.new(1, 0)
-buffRow.Position = UDim2.new(1, 0, 0, -44)
-buffRow.Size = UDim2.fromOffset(240, 40)
-buffRow.Parent = pad
-local bl = Instance.new("UIListLayout")
-bl.FillDirection = Enum.FillDirection.Horizontal
-bl.HorizontalAlignment = Enum.HorizontalAlignment.Right
-bl.Padding = UDim.new(0, 6)
-bl.SortOrder = Enum.SortOrder.LayoutOrder
-bl.Parent = buffRow
-local buffIcons: { [string]: { f: Frame, t: TextLabel } } = {}
-for i, id in Config.ITEM_ORDER do
-	local f = Instance.new("Frame")
-	f.LayoutOrder = i
-	f.BackgroundColor3 = NAVY
-	f.BackgroundTransparency = 0.25
-	f.Size = UDim2.fromOffset(64, 38)
-	f.Visible = false
-	f.Parent = buffRow
-	Instance.new("UICorner", f).CornerRadius = UDim.new(0, 10)
-	uimg(ITEM_SPR[id], f, UDim2.fromOffset(30, 30), UDim2.fromOffset(4, 4))
-	local tl = utext(f, UDim2.fromOffset(28, 38), UDim2.fromOffset(34, 0), 18)
-	buffIcons[id] = { f = f, t = tl }
-end
-local function drawBuffs(t: number)
-	for id, b in buffIcons do
-		local left = (buffEnd[id] or 0) - t
-		b.f.Visible = left > 0 and not (left <= Config.ITEM_BLINK and math.floor(t * 6) % 2 == 0)
-		if left > 0 then
-			b.t.Text = tostring(math.ceil(left))
+	local function useSpecial()
+		if mine.ready and not mine.down and mine.gauge >= Config.Gauge.MAX then
+			ev:FireServer({ t = "special" })
 		end
 	end
-end
 
-local function useSpecial()
-	if mine.ready and not mine.down and mine.gauge >= Config.Gauge.MAX then
-		ev:FireServer({ t = "special" })
+	local function imgButton(name: string, size: number, pos: UDim2): ImageButton
+		local b = Instance.new("ImageButton")
+		b.BackgroundTransparency = 1
+		b.ScaleType = Enum.ScaleType.Fit
+		b.AnchorPoint = Vector2.new(1, 1)
+		b.Size = UDim2.fromOffset(size, size)
+		b.Position = pos
+		setImg(b :: any, name)
+		b.Parent = pad
+		return b
 	end
-end
+	local bombBtn = imgButton("btnBomb", 100, UDim2.new(1, 0, 1, 0))
+	spBtn = imgButton("btnSp", 78, UDim2.new(1, -108, 1, -6))
 
-local function imgButton(name: string, size: number, pos: UDim2): ImageButton
-	local b = Instance.new("ImageButton")
-	b.BackgroundTransparency = 1
-	b.ScaleType = Enum.ScaleType.Fit
-	b.AnchorPoint = Vector2.new(1, 1)
-	b.Size = UDim2.fromOffset(size, size)
-	b.Position = pos
-	setImg(b :: any, name)
-	b.Parent = pad
-	return b
-end
-local bombBtn = imgButton("btnBomb", 100, UDim2.new(1, 0, 1, 0))
-local spBtn = imgButton("btnSp", 78, UDim2.new(1, -108, 1, -6))
-
-local function drawHearts()
-	for h, hi in myHearts do
-		hi.Visible = h <= mine.maxHp
-		setImg(hi, if h <= mine.hp then "heart" else "heartEmpty")
+	drawHearts = function()
+		for h, hi in myHearts do
+			hi.Visible = h <= mine.maxHp
+			setImg(hi, if h <= mine.hp then "heart" else "heartEmpty")
+		end
 	end
-end
-drawHearts()
+	drawHearts()
 
-local touch = UIS.TouchEnabled and not UIS.KeyboardEnabled
-if not touch then
-	local hint = utext(gui, UDim2.fromOffset(420, 20), UDim2.new(0.5, 0, 1, -8), 14, CREAM, Vector2.new(0.5, 1))
-	hint.Font = Enum.Font.GothamBold
-	hint.TextStrokeTransparency = 0.4
-	hint.Text = "移動：WASD / 矢印　　爆弾：Space　　" .. Config.Special.NAME .. "：E"
-end
-
--- 画面の大きさに合わせて HUD を縮める
-local function fitHud()
-	local vp = workspace.CurrentCamera.ViewportSize
-	uiScale.Scale = math.clamp(math.min(vp.X / 900, vp.Y / 520), 0.55, 1.25)
-end
-fitHud()
-workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitHud)
-
-------------------------------------------------------------------------
--- 入力
-------------------------------------------------------------------------
-local keyDir: { [Enum.KeyCode]: number } = {
-	[Enum.KeyCode.D] = 1,
-	[Enum.KeyCode.Right] = 1,
-	[Enum.KeyCode.A] = 2,
-	[Enum.KeyCode.Left] = 2,
-	[Enum.KeyCode.S] = 3,
-	[Enum.KeyCode.Down] = 3,
-	[Enum.KeyCode.W] = 4,
-	[Enum.KeyCode.Up] = 4,
-}
-local held: { Enum.KeyCode } = {} -- 押した順（あとに押した向きが勝つ）
-local stickDir = 0
-
-local function placeBomb()
-	if mine.ready and not mine.down then
-		ev:FireServer({ t = "bomb", x = mine.x, y = mine.y })
+	local touch = UIS.TouchEnabled and not UIS.KeyboardEnabled
+	if not touch then
+		local hint = utext(gui, UDim2.fromOffset(420, 20), UDim2.new(0.5, 0, 1, -8), 14, CREAM, Vector2.new(0.5, 1))
+		hint.Font = Enum.Font.GothamBold
+		hint.TextStrokeTransparency = 0.4
+		hint.Text = "移動：WASD / 矢印　　爆弾：Space　　" .. Config.Special.NAME .. "：E"
 	end
-end
 
-local function press(b: ImageButton, on: string, off: string)
-	setImg(b :: any, on)
-	task.delay(0.12, function()
-		setImg(b :: any, off)
-	end)
-end
-bombBtn.Activated:Connect(function()
-	press(bombBtn, "btnBombOn", "btnBomb")
-	placeBomb()
-end)
-spBtn.Activated:Connect(function()
-	useSpecial()
-end)
-
-UIS.InputBegan:Connect(function(input, gp)
-	if gp then
-		return
+	-- 画面の大きさに合わせて HUD を縮める
+	local function fitHud()
+		local vp = workspace.CurrentCamera.ViewportSize
+		uiScale.Scale = math.clamp(math.min(vp.X / 900, vp.Y / 520), 0.55, 1.25)
 	end
-	if keyDir[input.KeyCode] then
-		table.insert(held, input.KeyCode)
-	elseif input.KeyCode == Enum.KeyCode.Space then
+	fitHud()
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitHud)
+
+	------------------------------------------------------------------------
+	-- 入力
+	------------------------------------------------------------------------
+	local keyDir: { [Enum.KeyCode]: number } = {
+		[Enum.KeyCode.D] = 1,
+		[Enum.KeyCode.Right] = 1,
+		[Enum.KeyCode.A] = 2,
+		[Enum.KeyCode.Left] = 2,
+		[Enum.KeyCode.S] = 3,
+		[Enum.KeyCode.Down] = 3,
+		[Enum.KeyCode.W] = 4,
+		[Enum.KeyCode.Up] = 4,
+	}
+	local held: { Enum.KeyCode } = {} -- 押した順（あとに押した向きが勝つ）
+	local stickDir = 0
+
+	local function placeBomb()
+		if mine.ready and not mine.down then
+			ev:FireServer({ t = "bomb", x = mine.x, y = mine.y })
+		end
+	end
+
+	local function press(b: ImageButton, on: string, off: string)
+		setImg(b :: any, on)
+		task.delay(0.12, function()
+			setImg(b :: any, off)
+		end)
+	end
+	bombBtn.Activated:Connect(function()
+		press(bombBtn, "btnBombOn", "btnBomb")
 		placeBomb()
-	elseif input.KeyCode == Enum.KeyCode.E then
-		useSpecial()
-	end
-end)
-UIS.InputEnded:Connect(function(input)
-	for i = #held, 1, -1 do
-		if held[i] == input.KeyCode then
-			table.remove(held, i)
-		end
-	end
-end)
-
--- スマホ：左半分のスティック（向きは4方向にまるめる）
-if UIS.TouchEnabled then
-	local joy = Instance.new("Frame")
-	joy.BackgroundColor3 = Color3.new(1, 1, 1)
-	joy.BackgroundTransparency = 0.8
-	joy.AnchorPoint = Vector2.new(0.5, 0.5)
-	joy.Size = UDim2.fromOffset(120, 120)
-	joy.Visible = false
-	joy.Parent = joyGui
-	Instance.new("UICorner", joy).CornerRadius = UDim.new(1, 0)
-	local knob = Instance.new("Frame")
-	knob.BackgroundColor3 = Color3.new(1, 1, 1)
-	knob.BackgroundTransparency = 0.35
-	knob.AnchorPoint = Vector2.new(0.5, 0.5)
-	knob.Size = UDim2.fromOffset(50, 50)
-	knob.Position = UDim2.fromScale(0.5, 0.5)
-	knob.Parent = joy
-	Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
-
-	local jIn: InputObject? = nil
-	local jO = Vector2.zero
-	UIS.InputBegan:Connect(function(input, gp)
-		if gp or input.UserInputType ~= Enum.UserInputType.Touch or jIn then
-			return
-		end
-		local p = Vector2.new(input.Position.X, input.Position.Y)
-		if p.X < joyGui.AbsoluteSize.X * 0.5 then
-			jIn, jO = input, p
-			joy.Position = UDim2.fromOffset(p.X, p.Y)
-			knob.Position = UDim2.fromScale(0.5, 0.5)
-			joy.Visible = true
-		end
 	end)
-	UIS.InputChanged:Connect(function(input)
-		if input ~= jIn then
+	spBtn.Activated:Connect(function()
+		useSpecial()
+	end)
+
+	UIS.InputBegan:Connect(function(input, gp)
+		if gp then
 			return
 		end
-		local d = Vector2.new(input.Position.X, input.Position.Y) - jO
-		if d.Magnitude > 50 then
-			d = d.Unit * 50
-		end
-		knob.Position = UDim2.new(0.5, d.X, 0.5, d.Y)
-		if d.Magnitude < 15 then
-			stickDir = 0
-		elseif math.abs(d.X) > math.abs(d.Y) then
-			stickDir = if d.X > 0 then 1 else 2
-		else
-			stickDir = if d.Y > 0 then 3 else 4
+		if keyDir[input.KeyCode] then
+			table.insert(held, input.KeyCode)
+		elseif input.KeyCode == Enum.KeyCode.Space then
+			placeBomb()
+		elseif input.KeyCode == Enum.KeyCode.E then
+			useSpecial()
 		end
 	end)
 	UIS.InputEnded:Connect(function(input)
-		if input == jIn then
-			jIn = nil
-			stickDir = 0
-			joy.Visible = false
+		for i = #held, 1, -1 do
+			if held[i] == input.KeyCode then
+				table.remove(held, i)
+			end
 		end
 	end)
-end
 
-local function curDir(): number
-	if stickDir ~= 0 then
-		return stickDir
+	-- スマホ：左半分のスティック（向きは4方向にまるめる）
+	if UIS.TouchEnabled then
+		local joy = Instance.new("Frame")
+		joy.BackgroundColor3 = Color3.new(1, 1, 1)
+		joy.BackgroundTransparency = 0.8
+		joy.AnchorPoint = Vector2.new(0.5, 0.5)
+		joy.Size = UDim2.fromOffset(120, 120)
+		joy.Visible = false
+		joy.Parent = joyGui
+		Instance.new("UICorner", joy).CornerRadius = UDim.new(1, 0)
+		local knob = Instance.new("Frame")
+		knob.BackgroundColor3 = Color3.new(1, 1, 1)
+		knob.BackgroundTransparency = 0.35
+		knob.AnchorPoint = Vector2.new(0.5, 0.5)
+		knob.Size = UDim2.fromOffset(50, 50)
+		knob.Position = UDim2.fromScale(0.5, 0.5)
+		knob.Parent = joy
+		Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
+
+		local jIn: InputObject? = nil
+		local jO = Vector2.zero
+		UIS.InputBegan:Connect(function(input, gp)
+			if gp or input.UserInputType ~= Enum.UserInputType.Touch or jIn then
+				return
+			end
+			local p = Vector2.new(input.Position.X, input.Position.Y)
+			if p.X < joyGui.AbsoluteSize.X * 0.5 then
+				jIn, jO = input, p
+				joy.Position = UDim2.fromOffset(p.X, p.Y)
+				knob.Position = UDim2.fromScale(0.5, 0.5)
+				joy.Visible = true
+			end
+		end)
+		UIS.InputChanged:Connect(function(input)
+			if input ~= jIn then
+				return
+			end
+			local d = Vector2.new(input.Position.X, input.Position.Y) - jO
+			if d.Magnitude > 50 then
+				d = d.Unit * 50
+			end
+			knob.Position = UDim2.new(0.5, d.X, 0.5, d.Y)
+			if d.Magnitude < 15 then
+				stickDir = 0
+			elseif math.abs(d.X) > math.abs(d.Y) then
+				stickDir = if d.X > 0 then 1 else 2
+			else
+				stickDir = if d.Y > 0 then 3 else 4
+			end
+		end)
+		UIS.InputEnded:Connect(function(input)
+			if input == jIn then
+				jIn = nil
+				stickDir = 0
+				joy.Visible = false
+			end
+		end)
 	end
-	local k = held[#held]
-	return if k then keyDir[k] else 0
-end
 
-------------------------------------------------------------------------
+	curDir = function(): number
+		if stickDir ~= 0 then
+			return stickDir
+		end
+		local k = held[#held]
+		return if k then keyDir[k] else 0
+	end
+
+	------------------------------------------------------------------------
+end
 -- カメラ：盤面全体が画面に入る距離を計算（斜め上から固定）
 ------------------------------------------------------------------------
 local cam = workspace.CurrentCamera
@@ -903,1371 +942,1414 @@ cam:GetPropertyChangedSignal("ViewportSize"):Connect(placeCamera)
 -- サーバーから
 ------------------------------------------------------------------------
 ------------------------------------------------------------------------
--- お宝・コイン・ホーム画面（フェーズ6）
-------------------------------------------------------------------------
--- 試合中の左上：ホームへ戻るボタンとコイン
-local homeBtn = Instance.new("ImageButton")
-homeBtn.BackgroundTransparency = 1
-homeBtn.ScaleType = Enum.ScaleType.Fit
-homeBtn.Size = UDim2.fromOffset(50, 50)
-homeBtn.Position = UDim2.fromOffset(10, 64)
-setImg(homeBtn :: any, "dHome")
-homeBtn.Parent = gui
-local coinPlate = uimg("coinPlate", gui, UDim2.fromOffset(130, 50), UDim2.fromOffset(10, 118))
-local coinTxt = utext(coinPlate, UDim2.fromScale(0.62, 0.8), UDim2.fromScale(0.34, 0.1), 18)
-coinTxt.TextXAlignment = Enum.TextXAlignment.Left
+local homeBtn
+local rewardTxt
+local homeGui
+local prof: any
+local storyModeRef: () -> boolean
+local drawCoins: () -> ()
+local treasureFx
+local YEL
+local homeBtnMake
+local card
+local hroot
+local actImg
+local hui
+do
+	-- お宝・コイン・ホーム画面（フェーズ6）
+	------------------------------------------------------------------------
+	-- 試合中の左上：ホームへ戻るボタンとコイン
+	homeBtn = Instance.new("ImageButton")
+	homeBtn.BackgroundTransparency = 1
+	homeBtn.ScaleType = Enum.ScaleType.Fit
+	homeBtn.Size = UDim2.fromOffset(50, 50)
+	homeBtn.Position = UDim2.fromOffset(10, 64)
+	setImg(homeBtn :: any, "dHome")
+	homeBtn.Parent = gui
+	local coinPlate = uimg("coinPlate", gui, UDim2.fromOffset(130, 50), UDim2.fromOffset(10, 118))
+	local coinTxt = utext(coinPlate, UDim2.fromScale(0.62, 0.8), UDim2.fromScale(0.34, 0.1), 18)
+	coinTxt.TextXAlignment = Enum.TextXAlignment.Left
 
--- 結果のコイン
-local rewardTxt = utext(gui, UDim2.fromOffset(600, 40), UDim2.fromScale(0.5, 0.66), 24, Color3.fromRGB(255, 226, 92), Vector2.new(0.5, 0.5))
-rewardTxt.Visible = false
+	-- 結果のコイン
+	rewardTxt = utext(gui, UDim2.fromOffset(600, 40), UDim2.fromScale(0.5, 0.66), 24, Color3.fromRGB(255, 226, 92), Vector2.new(0.5, 0.5))
+	rewardTxt.Visible = false
 
-local homeGui = Instance.new("ScreenGui")
-homeGui.Name = "BC_Home"
-homeGui.ResetOnSpawn = false
-homeGui.IgnoreGuiInset = true
-homeGui.DisplayOrder = 10
-homeGui.Parent = pgui
+	homeGui = Instance.new("ScreenGui")
+	homeGui.Name = "BC_Home"
+	homeGui.ResetOnSpawn = false
+	homeGui.IgnoreGuiInset = true
+	homeGui.DisplayOrder = 10
+	homeGui.Parent = pgui
 
-local prof: any = nil -- サーバーから届いたセーブデータ
-local storyModeRef: () -> boolean = function()
-	return false
-end
-local drawCoins: () -> () = function() end
-
-local function treasureFx(x: number, y: number, kind: string, n: number, isMe: boolean)
-	local o = newSpr(kind, kForWidth(kind, T * 0.55), { fz = T * 0.3, top = true })
-	sprAt(o, x, y, 0.5)
-	local lb: TextLabel? = nil
-	if isMe then
-		mine.coins += n
-		drawCoins()
-		local tb = Instance.new("BillboardGui")
-		tb.Adornee = o.att
-		tb.Size = UDim2.fromOffset(60, 24)
-		tb.AlwaysOnTop = true
-		tb.LightInfluence = 0
-		tb.MaxDistance = 100000
-		tb.Parent = o.bb
-		local l = utext(tb, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), 18, Color3.fromRGB(255, 226, 92))
-		l.Text = "+" .. n
-		lb = l
+	prof = nil -- サーバーから届いたセーブデータ
+	storyModeRef = function()
+		return false
 	end
-	task.spawn(function()
-		local t0 = os.clock()
-		while os.clock() - t0 < 0.9 do
-			local k = (os.clock() - t0) / 0.9
-			sprAt(o, x, y, 0.5 + k * 3)
-			o.img.ImageTransparency = math.max(0, k - 0.5) * 2
-			if lb then
-				local tb = lb.Parent :: BillboardGui
-				tb.StudsOffset = o.bb.StudsOffset + Vector3.new(0, o.h * 0.6, 0)
-				lb.TextTransparency = math.max(0, k - 0.6) * 2.5
-				lb.TextStrokeTransparency = lb.TextTransparency
+	drawCoins = function() end
+
+	treasureFx = function(x: number, y: number, kind: string, n: number, isMe: boolean)
+		local o = newSpr(kind, kForWidth(kind, T * 0.55), { fz = T * 0.3, top = true })
+		sprAt(o, x, y, 0.5)
+		local lb: TextLabel? = nil
+		if isMe then
+			mine.coins += n
+			drawCoins()
+			local tb = Instance.new("BillboardGui")
+			tb.Adornee = o.att
+			tb.Size = UDim2.fromOffset(60, 24)
+			tb.AlwaysOnTop = true
+			tb.LightInfluence = 0
+			tb.MaxDistance = 100000
+			tb.Parent = o.bb
+			local l = utext(tb, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), 18, Color3.fromRGB(255, 226, 92))
+			l.Text = "+" .. n
+			lb = l
+		end
+		task.spawn(function()
+			local t0 = os.clock()
+			while os.clock() - t0 < 0.9 do
+				local k = (os.clock() - t0) / 0.9
+				sprAt(o, x, y, 0.5 + k * 3)
+				o.img.ImageTransparency = math.max(0, k - 0.5) * 2
+				if lb then
+					local tb = lb.Parent :: BillboardGui
+					tb.StudsOffset = o.bb.StudsOffset + Vector3.new(0, o.h * 0.6, 0)
+					lb.TextTransparency = math.max(0, k - 0.6) * 2.5
+					lb.TextStrokeTransparency = lb.TextTransparency
+				end
+				task.wait()
 			end
-			task.wait()
-		end
-		sprKill(o)
-	end)
-end
+			sprKill(o)
+		end)
+	end
 
--- 共通の部品
-local YEL = Color3.fromRGB(255, 210, 30)
-local function homeBtnMake(parent: Instance, text: string, size: UDim2, pos: UDim2, anchor: Vector2?): (ImageButton, TextLabel)
-	local b = Instance.new("ImageButton")
-	b.BackgroundTransparency = 1
-	b.ScaleType = Enum.ScaleType.Stretch
-	b.Size = size
-	b.Position = pos
-	b.AnchorPoint = anchor or Vector2.zero
-	setImg(b :: any, "dBtn")
-	b.Parent = parent
-	local l = utext(b, UDim2.fromScale(0.9, 0.8), UDim2.fromScale(0.5, 0.5), 16, CREAM, Vector2.new(0.5, 0.5))
-	l.TextScaled = true
-	l.Text = text
-	local c = Instance.new("UITextSizeConstraint")
-	c.MaxTextSize = 20
-	c.Parent = l
-	return b, l
-end
-local function card(parent: Instance, size: UDim2, pos: UDim2): Frame
-	local f = Instance.new("Frame")
-	f.BackgroundColor3 = NAVY
-	f.BackgroundTransparency = 0.12
-	f.Size = size
-	f.Position = pos
-	f.Parent = parent
-	Instance.new("UICorner", f).CornerRadius = UDim.new(0, 14)
-	local st = Instance.new("UIStroke")
-	st.Color = YEL
-	st.Thickness = 2
-	st.Parent = f
-	return f
-end
+	-- 共通の部品
+	YEL = Color3.fromRGB(255, 210, 30)
+	homeBtnMake = function(parent: Instance, text: string, size: UDim2, pos: UDim2, anchor: Vector2?): (ImageButton, TextLabel)
+		local b = Instance.new("ImageButton")
+		b.BackgroundTransparency = 1
+		b.ScaleType = Enum.ScaleType.Stretch
+		b.Size = size
+		b.Position = pos
+		b.AnchorPoint = anchor or Vector2.zero
+		setImg(b :: any, "dBtn")
+		b.Parent = parent
+		local l = utext(b, UDim2.fromScale(0.9, 0.8), UDim2.fromScale(0.5, 0.5), 16, CREAM, Vector2.new(0.5, 0.5))
+		l.TextScaled = true
+		l.Text = text
+		local c = Instance.new("UITextSizeConstraint")
+		c.MaxTextSize = 20
+		c.Parent = l
+		return b, l
+	end
+	card = function(parent: Instance, size: UDim2, pos: UDim2): Frame
+		local f = Instance.new("Frame")
+		f.BackgroundColor3 = NAVY
+		f.BackgroundTransparency = 0.12
+		f.Size = size
+		f.Position = pos
+		f.Parent = parent
+		Instance.new("UICorner", f).CornerRadius = UDim.new(0, 14)
+		local st = Instance.new("UIStroke")
+		st.Color = YEL
+		st.Thickness = 2
+		st.Parent = f
+		return f
+	end
 
--- 画面
-local hroot = Instance.new("Frame")
-hroot.BackgroundColor3 = YEL
-hroot.Size = UDim2.fromScale(1, 1)
-hroot.Parent = homeGui
-local bgImg = Instance.new("ImageLabel")
-bgImg.BackgroundTransparency = 1
-bgImg.Image = IMG.home_bg or ""
-bgImg.ScaleType = Enum.ScaleType.Crop
-bgImg.Size = UDim2.fromScale(1, 1)
-bgImg.Parent = hroot
-local actImg = Instance.new("ImageLabel")
-actImg.BackgroundTransparency = 1
-actImg.ScaleType = Enum.ScaleType.Fit
-actImg.AnchorPoint = Vector2.new(0.5, 0.5)
-actImg.Position = UDim2.fromScale(0.62, 0.47)
-actImg.Size = UDim2.fromScale(0.62, 0.78)
-actImg.Parent = hroot
+	-- 画面
+	hroot = Instance.new("Frame")
+	hroot.BackgroundColor3 = YEL
+	hroot.Size = UDim2.fromScale(1, 1)
+	hroot.Parent = homeGui
+	local bgImg = Instance.new("ImageLabel")
+	bgImg.BackgroundTransparency = 1
+	bgImg.Image = IMG.home_bg or ""
+	bgImg.ScaleType = Enum.ScaleType.Crop
+	bgImg.Size = UDim2.fromScale(1, 1)
+	bgImg.Parent = hroot
+	actImg = Instance.new("ImageLabel")
+	actImg.BackgroundTransparency = 1
+	actImg.ScaleType = Enum.ScaleType.Fit
+	actImg.AnchorPoint = Vector2.new(0.5, 0.5)
+	actImg.Position = UDim2.fromScale(0.62, 0.47)
+	actImg.Size = UDim2.fromScale(0.62, 0.78)
+	actImg.Parent = hroot
 
-local hui = Instance.new("Frame") -- ボタン類（UIScale で縮める）
-hui.BackgroundTransparency = 1
-hui.Size = UDim2.fromScale(1, 1)
-hui.Parent = hroot
-local hScale = Instance.new("UIScale")
-hScale.Parent = hui
-local placeTopLeft: () -> () = function() end
-local function fitHome()
-	local vp = workspace.CurrentCamera.ViewportSize
-	local sc = math.clamp(math.min(vp.X / 900, vp.Y / 520), 0.55, 1.25)
-	hScale.Scale = sc
+	hui = Instance.new("Frame") -- ボタン類（UIScale で縮める）
+	hui.BackgroundTransparency = 1
+	hui.Size = UDim2.fromScale(1, 1)
+	hui.Parent = hroot
+	local hScale = Instance.new("UIScale")
+	hScale.Parent = hui
+	local placeTopLeft: () -> () = function() end
+	local function fitHome()
+		local vp = workspace.CurrentCamera.ViewportSize
+		local sc = math.clamp(math.min(vp.X / 900, vp.Y / 520), 0.55, 1.25)
+		hScale.Scale = sc
+		placeTopLeft()
+		-- UIScale で中身が大きく/小さくなるので、枠は逆に割って画面いっぱいにする
+		hui.Size = UDim2.fromScale(1 / sc, 1 / sc)
+	end
+	fitHome()
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitHome)
+
+	-- 上：コイン（ロブロックスのメニューボタンの右）
+	local hCoin = uimg("dPlate", hui, UDim2.fromOffset(190, 54), UDim2.fromOffset(14, 10))
+	hCoin.ScaleType = Enum.ScaleType.Stretch
+	uimg("dCoin", hCoin, UDim2.fromOffset(44, 44), UDim2.fromOffset(4, 5))
+	local hCoinTxt = utext(hCoin, UDim2.new(1, -60, 1, 0), UDim2.fromOffset(54, 0), 22)
+	hCoinTxt.TextXAlignment = Enum.TextXAlignment.Left
+	placeTopLeft = function()
+		local GS = game:GetService("GuiService")
+		local ins = GS.TopbarInset
+		local left = if ins.Max.X > 0 then ins.Min.X else 260
+		local h = if ins.Max.Y > 0 then ins.Max.Y else 58
+		-- 試合中：ロブロックスのボタンの下に縦にならべる（HUD は UIScale で縮むので割り戻す）
+		local us = math.max(uiScale.Scale, 0.01)
+		local gy = gui.AbsolutePosition.Y
+		homeBtn.Position = UDim2.fromOffset(10 / us, (h + 6 - gy) / us)
+		coinPlate.Position = UDim2.fromOffset(10 / us, (h + 6 - gy) / us + 54)
+		-- 上の顔の列：ロブロックスのボタンにかかるなら右へずらす
+		local center = gui.AbsolutePosition.X + gui.AbsoluteSize.X / 2
+		local half = topBar.Size.X.Offset / 2 * us
+		local over = (left + 8) - (center - half)
+		local room = (gui.AbsolutePosition.X + gui.AbsoluteSize.X) - (center + half) - 4
+		local shift = math.clamp(over, 0, math.max(0, room))
+		topBar.Position = UDim2.new(0.5, shift / us, 0, 6)
+		-- ホーム：ボタンの右に（UIScale の分を割り戻す）
+		local sc = math.max(hScale.Scale, 0.01)
+		hCoin.Position = UDim2.fromOffset((left + 8) / sc, 4 / sc)
+	end
 	placeTopLeft()
-	-- UIScale で中身が大きく/小さくなるので、枠は逆に割って画面いっぱいにする
-	hui.Size = UDim2.fromScale(1 / sc, 1 / sc)
-end
-fitHome()
-workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitHome)
-
--- 上：コイン（ロブロックスのメニューボタンの右）
-local hCoin = uimg("dPlate", hui, UDim2.fromOffset(190, 54), UDim2.fromOffset(14, 10))
-hCoin.ScaleType = Enum.ScaleType.Stretch
-uimg("dCoin", hCoin, UDim2.fromOffset(44, 44), UDim2.fromOffset(4, 5))
-local hCoinTxt = utext(hCoin, UDim2.new(1, -60, 1, 0), UDim2.fromOffset(54, 0), 22)
-hCoinTxt.TextXAlignment = Enum.TextXAlignment.Left
-placeTopLeft = function()
-	local GS = game:GetService("GuiService")
-	local ins = GS.TopbarInset
-	local left = if ins.Max.X > 0 then ins.Min.X else 260
-	local h = if ins.Max.Y > 0 then ins.Max.Y else 58
-	-- 試合中：ロブロックスのボタンの下に縦にならべる（HUD は UIScale で縮むので割り戻す）
-	local us = math.max(uiScale.Scale, 0.01)
-	local gy = gui.AbsolutePosition.Y
-	homeBtn.Position = UDim2.fromOffset(10 / us, (h + 6 - gy) / us)
-	coinPlate.Position = UDim2.fromOffset(10 / us, (h + 6 - gy) / us + 54)
-	-- 上の顔の列：ロブロックスのボタンにかかるなら右へずらす
-	local center = gui.AbsolutePosition.X + gui.AbsoluteSize.X / 2
-	local half = topBar.Size.X.Offset / 2 * us
-	local over = (left + 8) - (center - half)
-	local room = (gui.AbsolutePosition.X + gui.AbsoluteSize.X) - (center + half) - 4
-	local shift = math.clamp(over, 0, math.max(0, room))
-	topBar.Position = UDim2.new(0.5, shift / us, 0, 6)
-	-- ホーム：ボタンの右に（UIScale の分を割り戻す）
-	local sc = math.max(hScale.Scale, 0.01)
-	hCoin.Position = UDim2.fromOffset((left + 8) / sc, 4 / sc)
-end
-placeTopLeft()
-game:GetService("GuiService"):GetPropertyChangedSignal("TopbarInset"):Connect(placeTopLeft)
-workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
-	task.defer(placeTopLeft)
-end)
-task.delay(1, placeTopLeft)
-drawCoins = function()
-	local s = tostring(mine.coins)
-	hCoinTxt.Text = s
-	coinTxt.Text = s
-end
-drawCoins()
-
--- 下：タブ
-local pages: { [string]: Frame } = {}
-local tabBtns: { [string]: ImageButton } = {}
-local curTab = "home"
-local TABS = { { "home", "ホーム", "dHome" }, { "char", "キャラ", "dTeam" }, { "story", "ストーリー", "dStory" }, { "battle", "対戦", "dBattle" }, { "hideout", "アジト", "dHideout" } }
-local tabBar = Instance.new("Frame")
-tabBar.BackgroundColor3 = NAVY
-tabBar.BackgroundTransparency = 0.1
-tabBar.AnchorPoint = Vector2.new(0.5, 1)
-tabBar.Position = UDim2.new(0.5, 0, 1, -8)
-tabBar.Size = UDim2.fromOffset(560, 76)
-tabBar.Parent = hui
-Instance.new("UICorner", tabBar).CornerRadius = UDim.new(0, 16)
-local tbs = Instance.new("UIStroke")
-tbs.Color = YEL
-tbs.Thickness = 3
-tbs.Parent = tabBar
-local showTab: (string) -> () = function() end
-for i, tb in TABS do
-	local b = Instance.new("ImageButton")
-	b.BackgroundColor3 = YEL
-	b.BackgroundTransparency = 1
-	b.Size = UDim2.fromOffset(104, 68)
-	b.Position = UDim2.fromOffset(6 + (i - 1) * 110, 4)
-	b.Parent = tabBar
-	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 12)
-	uimg(tb[3], b, UDim2.fromOffset(42, 42), UDim2.new(0.5, 0, 0, 2), Vector2.new(0.5, 0))
-	local l = utext(b, UDim2.new(1, 0, 0, 20), UDim2.new(0, 0, 1, -22), 14)
-	l.Text = tb[2]
-	tabBtns[tb[1]] = b
-	b.Activated:Connect(function()
-		showTab(tb[1])
+	game:GetService("GuiService"):GetPropertyChangedSignal("TopbarInset"):Connect(placeTopLeft)
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+		task.defer(placeTopLeft)
 	end)
-end
-
-local function page(name: string): Frame
-	local f = Instance.new("Frame")
-	f.BackgroundTransparency = 1
-	f.Size = UDim2.new(1, 0, 1, -100)
-	f.Position = UDim2.fromOffset(0, 70)
-	f.Visible = false
-	f.Parent = hui
-	pages[name] = f
-	return f
-end
-
--- ホーム：大きな「対戦スタート」
-local pHome = page("home")
-local startBtn = Instance.new("ImageButton")
-startBtn.BackgroundTransparency = 1
-startBtn.ScaleType = Enum.ScaleType.Stretch
-startBtn.Size = UDim2.fromOffset(300, 92)
-startBtn.Position = UDim2.new(0, 24, 0.36, 0)
-setImg(startBtn :: any, "dBanner")
-startBtn.Parent = pHome
-local sl = utext(startBtn, UDim2.fromScale(0.9, 0.7), UDim2.fromScale(0.5, 0.5), 30, YEL, Vector2.new(0.5, 0.5))
-sl.Text = "対戦スタート"
-local sub = utext(pHome, UDim2.fromOffset(300, 24), UDim2.new(0, 24, 0.36, 96), 15)
-sub.Text = "3対3　3分　撃破数で勝負"
-local hName = utext(pHome, UDim2.fromOffset(300, 34), UDim2.new(0, 24, 0.36, -70), 26)
-hName.TextXAlignment = Enum.TextXAlignment.Left
-local hLv = utext(pHome, UDim2.fromOffset(300, 24), UDim2.new(0, 24, 0.36, -38), 16, YEL)
--- つづきから（使用中のキャラの編の、次のステージ）
-local contBtn = Instance.new("ImageButton")
-contBtn.BackgroundTransparency = 1
-contBtn.ScaleType = Enum.ScaleType.Stretch
-contBtn.Size = UDim2.fromOffset(300, 52)
-contBtn.Position = UDim2.new(0, 24, 0.36, 124)
-setImg(contBtn :: any, "dPlate")
-contBtn.Parent = pHome
-local contL = utext(contBtn, UDim2.fromScale(0.86, 0.7), UDim2.fromScale(0.5, 0.5), 17, CREAM, Vector2.new(0.5, 0.5))
-contL.TextScaled = true
-local contStage: string? = nil
-
--- キャラをタップすると一言
-local TALK = {
-	minato = { "今日も現場、がんばろうね！", "足の速さなら、だれにも負けないよ！", "借金返すまで、休んでられないんだから！", "リーダー、次はどこ行く？" },
-	chloe = { "準備は整っているわ。いつでもどうぞ。", "爆弾の配置は、計算がすべてよ。", "……学園のみんなには内緒よ？", "リーダー、判断が遅いわ。" },
-	rin = { "新しいボム、試してみたいな。", "導火線、もうちょっと短くできるかも……。", "ここなら、ちょっと安心できるんだ。", "リーダー、この部品どこで拾ったの？" },
-	serena = { "あら、何か用かしら？", "現場はね、片付けるついでに拾うものよ。", "焦らないの。いい仕事は余裕から生まれるわ。", "ふふ、少しはあなたを信用してあげる。" },
-}
-local talkBtn = Instance.new("TextButton")
-talkBtn.Text = ""
-talkBtn.BackgroundTransparency = 1
-talkBtn.AnchorPoint = Vector2.new(0.5, 0.5)
-talkBtn.Position = UDim2.fromScale(0.66, 0.45)
-talkBtn.Size = UDim2.fromScale(0.3, 0.6)
-talkBtn.Parent = hroot
-local bubble = Instance.new("Frame")
-bubble.BackgroundColor3 = Color3.new(1, 1, 1)
-bubble.AnchorPoint = Vector2.new(0.5, 1)
-bubble.Position = UDim2.fromScale(0.62, 0.2)
-bubble.Size = UDim2.fromOffset(300, 54)
-bubble.Visible = false
-bubble.Parent = hroot
-Instance.new("UICorner", bubble).CornerRadius = UDim.new(0, 16)
-local bst = Instance.new("UIStroke")
-bst.Color = NAVY
-bst.Thickness = 3
-bst.Parent = bubble
-local bubbleL = utext(bubble, UDim2.new(1, -20, 1, -8), UDim2.fromScale(0.5, 0.5), 18, NAVY, Vector2.new(0.5, 0.5))
-bubbleL.TextStrokeTransparency = 1
-bubbleL.TextWrapped = true
-bubbleL.Font = Enum.Font.GothamBold
-local talkSeq, talkLast = 0, 0
-hLv.TextXAlignment = Enum.TextXAlignment.Left
-
-local toast: (string) -> () = function() end
-local function goPlay()
-	ev:FireServer({ t = "play" })
-	homeGui.Enabled = false
-end
-startBtn.Activated:Connect(goPlay)
-contBtn.Activated:Connect(function()
-	if contStage and prof then
-		ev:FireServer({ t = "story", c = contStage, w = prof.sel })
-		toast("現場へ移動中…")
+	task.delay(1, placeTopLeft)
+	drawCoins = function()
+		local s = tostring(mine.coins)
+		hCoinTxt.Text = s
+		coinTxt.Text = s
 	end
-end)
-talkBtn.Activated:Connect(function()
-	if not prof then
-		return
-	end
-	local list = TALK[prof.sel] or TALK.minato
-	local k = math.random(1, #list)
-	if k == talkLast and #list > 1 then
-		k = k % #list + 1
-	end
-	talkLast = k
-	bubbleL.Text = list[k]
-	bubble.Visible = true
-	talkSeq += 1
-	local my = talkSeq
-	task.delay(3, function()
-		if talkSeq == my then
-			bubble.Visible = false
-		end
-	end)
-end)
+	drawCoins()
 
--- ストーリー（準備中）
-local pStory = page("story")
-local stHead = utext(pStory, UDim2.fromOffset(600, 34), UDim2.new(0.5, 0, 0, 4), 26, CREAM, Vector2.new(0.5, 0))
-stHead.Text = "第1章　ネオンの路地裏（ミナト編）"
-type SCard = { f: Frame, l: TextLabel, b: ImageButton, bl: TextLabel }
-local stCards: { SCard } = {}
-local storyWho = "" -- ストーリーで選んでいるキャラ（空なら使用中のキャラ）
-local drawHomeRef: () -> () = function() end
--- キャラ選び（だれの編を遊ぶか）
-type SPick = { b: ImageButton, face: ImageLabel, st: UIStroke }
-local stPicks: { SPick } = {}
-for i, c in Config.Characters do
-	local b = Instance.new("ImageButton")
-	b.AutoButtonColor = false
-	b.BackgroundColor3 = NAVY
-	b.BackgroundTransparency = 0.1
-	b.Size = UDim2.fromOffset(56, 56)
-	b.AnchorPoint = Vector2.new(0.5, 0)
-	b.Position = UDim2.new(0.5, (i - 2.5) * 66, 0, 42)
-	b.Parent = pStory
-	Instance.new("UICorner", b).CornerRadius = UDim.new(1, 0)
-	local st = Instance.new("UIStroke")
-	st.Thickness = 3
-	st.Color = YEL
-	st.Parent = b
-	local face = uimg("face_" .. c.id, b, UDim2.fromScale(0.9, 0.9), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
-	Instance.new("UICorner", face).CornerRadius = UDim.new(1, 0)
-	b.Activated:Connect(function()
-		if prof and not prof.own[c.id] then
-			toast(c.name .. "はアジトで雇うと遊べます")
-			return
-		end
-		storyWho = c.id
-		drawHomeRef()
-	end)
-	stPicks[i] = { b = b, face = face, st = st }
 end
-local function curWho(): string
-	if not prof then
-		return "minato"
+local showTab: (string) -> ()
+local pHome
+local sub
+local toast: (string) -> ()
+local row
+local btnState
+local drawHome
+local openHome
+do
+	-- 下：タブ
+	local pages: { [string]: Frame } = {}
+	local tabBtns: { [string]: ImageButton } = {}
+	local curTab = "home"
+	local TABS = { { "home", "ホーム", "dHome" }, { "char", "キャラ", "dTeam" }, { "story", "ストーリー", "dStory" }, { "battle", "対戦", "dBattle" }, { "hideout", "アジト", "dHideout" } }
+	local tabBar = Instance.new("Frame")
+	tabBar.BackgroundColor3 = NAVY
+	tabBar.BackgroundTransparency = 0.1
+	tabBar.AnchorPoint = Vector2.new(0.5, 1)
+	tabBar.Position = UDim2.new(0.5, 0, 1, -8)
+	tabBar.Size = UDim2.fromOffset(560, 76)
+	tabBar.Parent = hui
+	Instance.new("UICorner", tabBar).CornerRadius = UDim.new(0, 16)
+	local tbs = Instance.new("UIStroke")
+	tbs.Color = YEL
+	tbs.Thickness = 3
+	tbs.Parent = tabBar
+	showTab = function() end
+	for i, tb in TABS do
+		local b = Instance.new("ImageButton")
+		b.BackgroundColor3 = YEL
+		b.BackgroundTransparency = 1
+		b.Size = UDim2.fromOffset(104, 68)
+		b.Position = UDim2.fromOffset(6 + (i - 1) * 110, 4)
+		b.Parent = tabBar
+		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 12)
+		uimg(tb[3], b, UDim2.fromOffset(42, 42), UDim2.new(0.5, 0, 0, 2), Vector2.new(0.5, 0))
+		local l = utext(b, UDim2.new(1, 0, 0, 20), UDim2.new(0, 0, 1, -22), 14)
+		l.Text = tb[2]
+		tabBtns[tb[1]] = b
+		b.Activated:Connect(function()
+			showTab(tb[1])
+		end)
 	end
-	if storyWho ~= "" and prof.own[storyWho] then
-		return storyWho
+
+	local function page(name: string): Frame
+		local f = Instance.new("Frame")
+		f.BackgroundTransparency = 1
+		f.Size = UDim2.new(1, 0, 1, -100)
+		f.Position = UDim2.fromOffset(0, 70)
+		f.Visible = false
+		f.Parent = hui
+		pages[name] = f
+		return f
 	end
-	return if prof.own[prof.sel] then prof.sel else "minato"
-end
-local function skey(who: string, id: string): string
-	return if who == "minato" then id else who .. ":" .. id
-end
-for i, st in Config.Story do
-	local f = card(pStory, UDim2.fromOffset(250, 186), UDim2.new(0.5, -385 + (i - 1) * 260, 0, 108))
-	local l = utext(f, UDim2.new(1, -16, 0, 130), UDim2.fromOffset(8, 6), 16)
-	l.RichText = true
-	l.TextWrapped = true
-	l.TextYAlignment = Enum.TextYAlignment.Top
-	local b, bl = homeBtnMake(f, "出撃", UDim2.fromOffset(150, 46), UDim2.new(0.5, 0, 1, -10), Vector2.new(0.5, 1))
-	b.Activated:Connect(function()
-		if b.Active then
-			ev:FireServer({ t = "story", c = st.id, w = curWho() })
+
+	-- ホーム：大きな「対戦スタート」
+	pHome = page("home")
+	local startBtn = Instance.new("ImageButton")
+	startBtn.BackgroundTransparency = 1
+	startBtn.ScaleType = Enum.ScaleType.Stretch
+	startBtn.Size = UDim2.fromOffset(300, 92)
+	startBtn.Position = UDim2.new(0, 24, 0.36, 0)
+	setImg(startBtn :: any, "dBanner")
+	startBtn.Parent = pHome
+	local sl = utext(startBtn, UDim2.fromScale(0.9, 0.7), UDim2.fromScale(0.5, 0.5), 30, YEL, Vector2.new(0.5, 0.5))
+	sl.Text = "対戦スタート"
+	sub = utext(pHome, UDim2.fromOffset(300, 24), UDim2.new(0, 24, 0.36, 96), 15)
+	sub.Text = "3対3　3分　撃破数で勝負"
+	local hName = utext(pHome, UDim2.fromOffset(300, 34), UDim2.new(0, 24, 0.36, -70), 26)
+	hName.TextXAlignment = Enum.TextXAlignment.Left
+	local hLv = utext(pHome, UDim2.fromOffset(300, 24), UDim2.new(0, 24, 0.36, -38), 16, YEL)
+	-- つづきから（使用中のキャラの編の、次のステージ）
+	local contBtn = Instance.new("ImageButton")
+	contBtn.BackgroundTransparency = 1
+	contBtn.ScaleType = Enum.ScaleType.Stretch
+	contBtn.Size = UDim2.fromOffset(300, 52)
+	contBtn.Position = UDim2.new(0, 24, 0.36, 124)
+	setImg(contBtn :: any, "dPlate")
+	contBtn.Parent = pHome
+	local contL = utext(contBtn, UDim2.fromScale(0.86, 0.7), UDim2.fromScale(0.5, 0.5), 17, CREAM, Vector2.new(0.5, 0.5))
+	contL.TextScaled = true
+	local contStage: string? = nil
+
+	-- キャラをタップすると一言
+	local TALK = {
+		minato = { "今日も現場、がんばろうね！", "足の速さなら、だれにも負けないよ！", "借金返すまで、休んでられないんだから！", "リーダー、次はどこ行く？" },
+		chloe = { "準備は整っているわ。いつでもどうぞ。", "爆弾の配置は、計算がすべてよ。", "……学園のみんなには内緒よ？", "リーダー、判断が遅いわ。" },
+		rin = { "新しいボム、試してみたいな。", "導火線、もうちょっと短くできるかも……。", "ここなら、ちょっと安心できるんだ。", "リーダー、この部品どこで拾ったの？" },
+		serena = { "あら、何か用かしら？", "現場はね、片付けるついでに拾うものよ。", "焦らないの。いい仕事は余裕から生まれるわ。", "ふふ、少しはあなたを信用してあげる。" },
+	}
+	local talkBtn = Instance.new("TextButton")
+	talkBtn.Text = ""
+	talkBtn.BackgroundTransparency = 1
+	talkBtn.AnchorPoint = Vector2.new(0.5, 0.5)
+	talkBtn.Position = UDim2.fromScale(0.66, 0.45)
+	talkBtn.Size = UDim2.fromScale(0.3, 0.6)
+	talkBtn.Parent = hroot
+	local bubble = Instance.new("Frame")
+	bubble.BackgroundColor3 = Color3.new(1, 1, 1)
+	bubble.AnchorPoint = Vector2.new(0.5, 1)
+	bubble.Position = UDim2.fromScale(0.62, 0.2)
+	bubble.Size = UDim2.fromOffset(300, 54)
+	bubble.Visible = false
+	bubble.Parent = hroot
+	Instance.new("UICorner", bubble).CornerRadius = UDim.new(0, 16)
+	local bst = Instance.new("UIStroke")
+	bst.Color = NAVY
+	bst.Thickness = 3
+	bst.Parent = bubble
+	local bubbleL = utext(bubble, UDim2.new(1, -20, 1, -8), UDim2.fromScale(0.5, 0.5), 18, NAVY, Vector2.new(0.5, 0.5))
+	bubbleL.TextStrokeTransparency = 1
+	bubbleL.TextWrapped = true
+	bubbleL.Font = Enum.Font.GothamBold
+	local talkSeq, talkLast = 0, 0
+	hLv.TextXAlignment = Enum.TextXAlignment.Left
+
+	toast = function() end
+	local function goPlay()
+		ev:FireServer({ t = "play" })
+		homeGui.Enabled = false
+	end
+	startBtn.Activated:Connect(goPlay)
+	contBtn.Activated:Connect(function()
+		if contStage and prof then
+			ev:FireServer({ t = "story", c = contStage, w = prof.sel })
 			toast("現場へ移動中…")
 		end
 	end)
-	stCards[i] = { f = f, l = l, b = b, bl = bl }
-end
-
--- キャラ：4人のカード（使う・強化）
-local pChar = page("char")
-type CCard = { f: Frame, face: ImageLabel, name: TextLabel, lv: TextLabel, trait: TextLabel, use: ImageButton, useL: TextLabel, up: ImageButton, upL: TextLabel }
-local cCards: { CCard } = {}
-for i, c in Config.Characters do
-	local f = card(pChar, UDim2.fromOffset(200, 250), UDim2.new(0.5, -424 + (i - 1) * 212, 0, 20))
-	local face = uimg("face_" .. c.id, f, UDim2.fromOffset(80, 80), UDim2.new(0.5, 0, 0, 10), Vector2.new(0.5, 0))
-	Instance.new("UICorner", face).CornerRadius = UDim.new(1, 0)
-	local nm = utext(f, UDim2.new(1, 0, 0, 26), UDim2.fromOffset(0, 92), 20)
-	nm.Text = c.name
-	local lv = utext(f, UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 118), 15, YEL)
-	local tr = utext(f, UDim2.new(1, -10, 0, 34), UDim2.fromOffset(5, 138), 13)
-	tr.TextWrapped = true
-	local use, useL = homeBtnMake(f, "使う", UDim2.fromOffset(84, 40), UDim2.new(0, 10, 1, -50))
-	local up, upL = homeBtnMake(f, "強化", UDim2.fromOffset(92, 40), UDim2.new(1, -102, 1, -50))
-	use.Activated:Connect(function()
-		ev:FireServer({ t = "sel", c = c.id })
-	end)
-	up.Activated:Connect(function()
-		ev:FireServer({ t = "up", c = c.id })
-	end)
-	cCards[i] = { f = f, face = face, name = nm, lv = lv, trait = tr, use = use, useL = useL, up = up, upL = upL }
-end
-
--- アジト：雇う・必殺技
-local pHide = page("hideout")
-local hireBox = card(pHide, UDim2.fromOffset(360, 290), UDim2.new(0.5, -380, 0, 10))
-local hireTitle = utext(hireBox, UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, 6), 20, YEL)
-hireTitle.Text = "仲間を雇う"
-type HRow = { f: Frame, l: TextLabel, b: ImageButton, bl: TextLabel }
-local hireRows: { [number]: HRow } = {}
-local spBox = card(pHide, UDim2.fromOffset(400, 290), UDim2.new(0.5, 0, 0, 10))
-local spTitle = utext(spBox, UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, 6), 20, YEL)
-spTitle.Text = "必殺技"
-local spRows: { HRow } = {}
-local function row(parent: Frame, y: number, w: number): HRow
-	local f = Instance.new("Frame")
-	f.BackgroundTransparency = 1
-	f.Size = UDim2.new(1, -20, 0, 76)
-	f.Position = UDim2.fromOffset(10, y)
-	f.Parent = parent
-	local l = utext(f, UDim2.new(1, -w - 8, 1, 0), UDim2.fromOffset(0, 0), 14)
-	l.TextXAlignment = Enum.TextXAlignment.Left
-	l.TextWrapped = true
-	l.RichText = true
-	local b, bl = homeBtnMake(f, "", UDim2.fromOffset(w, 42), UDim2.new(1, -w, 0.5, 0), Vector2.new(0, 0.5))
-	return { f = f, l = l, b = b, bl = bl }
-end
-for i = 2, #Config.Characters do
-	local c = Config.Characters[i]
-	local r = row(hireBox, 40 + (i - 2) * 80, 120)
-	uimg("face_" .. c.id, r.f, UDim2.fromOffset(56, 56), UDim2.new(0, 0, 0.5, 0), Vector2.new(0, 0.5))
-	r.l.Position = UDim2.fromOffset(62, 0)
-	r.l.Size = UDim2.new(1, -62 - 128, 1, 0)
-	r.b.Activated:Connect(function()
-		ev:FireServer({ t = "hire", c = c.id })
-	end)
-	hireRows[i] = r
-end
-for i, sp in Config.Specials do
-	local r = row(spBox, 40 + (i - 1) * 80, 120)
-	r.b.Activated:Connect(function()
-		if prof and prof.spu[sp.id] then
-			ev:FireServer({ t = "sp", c = sp.id })
-		else
-			ev:FireServer({ t = "unlock", c = sp.id })
+	talkBtn.Activated:Connect(function()
+		if not prof then
+			return
 		end
+		local list = TALK[prof.sel] or TALK.minato
+		local k = math.random(1, #list)
+		if k == talkLast and #list > 1 then
+			k = k % #list + 1
+		end
+		talkLast = k
+		bubbleL.Text = list[k]
+		bubble.Visible = true
+		talkSeq += 1
+		local my = talkSeq
+		task.delay(3, function()
+			if talkSeq == my then
+				bubble.Visible = false
+			end
+		end)
 	end)
-	spRows[i] = r
-end
 
-local function btnState(b: ImageButton, l: TextLabel, text: string, on: boolean)
-	l.Text = text
-	b.Active = on
-	b.AutoButtonColor = on
-	setImg(b :: any, if on then "dBtn" else "dBtnOn")
-	l.TextTransparency = if on then 0 else 0.35
-end
-
-local function drawHome()
-	if not prof then
-		hName.Text = "読み込み中…"
-		return
-	end
-	mine.coins = prof.coins
-	drawCoins()
-	local sel = Stats.charIndex(prof.sel) or 1
-	local sc = Config.Characters[sel]
-	local slv = prof.lv[sc.id] or 1
-	actImg.Image = IMG["act_" .. sc.id] or ""
-	hName.Text = sc.name
-	local spName = ""
-	for _, sp in Config.Specials do
-		if sp.id == prof.sp then
-			spName = sp.name
-		end
-	end
-	hLv.Text = string.format("Lv%d　Tier%d　HP%d　%s", slv, Stats.tier(slv), Stats.maxHp(slv), spName)
-	-- つづきから
-	contStage = nil
-	for _, st in Config.Story do
-		local key = if sc.id == "minato" then st.id else sc.id .. ":" .. st.id
-		if not prof.st[key] then
-			contStage = st.id
-			break
-		end
-	end
-	contL.Text = if contStage then "つづきから　" .. contStage .. "（" .. sc.name .. "編）" else "第1章クリア！　第2章は準備中"
-	local best = 1
+	-- ストーリー（準備中）
+	local pStory = page("story")
+	local stHead = utext(pStory, UDim2.fromOffset(600, 34), UDim2.new(0.5, 0, 0, 4), 26, CREAM, Vector2.new(0.5, 0))
+	stHead.Text = "第1章　ネオンの路地裏（ミナト編）"
+	type SCard = { f: Frame, l: TextLabel, b: ImageButton, bl: TextLabel }
+	local stCards: { SCard } = {}
+	local storyWho = "" -- ストーリーで選んでいるキャラ（空なら使用中のキャラ）
+	local drawHomeRef: () -> () = function() end
+	-- キャラ選び（だれの編を遊ぶか）
+	type SPick = { b: ImageButton, face: ImageLabel, st: UIStroke }
+	local stPicks: { SPick } = {}
 	for i, c in Config.Characters do
-		local cc = cCards[i]
-		local own = prof.own[c.id] == true
-		local lv = prof.lv[c.id] or 1
-		if own then
-			best = math.max(best, Stats.tier(lv))
+		local b = Instance.new("ImageButton")
+		b.AutoButtonColor = false
+		b.BackgroundColor3 = NAVY
+		b.BackgroundTransparency = 0.1
+		b.Size = UDim2.fromOffset(56, 56)
+		b.AnchorPoint = Vector2.new(0.5, 0)
+		b.Position = UDim2.new(0.5, (i - 2.5) * 66, 0, 42)
+		b.Parent = pStory
+		Instance.new("UICorner", b).CornerRadius = UDim.new(1, 0)
+		local st = Instance.new("UIStroke")
+		st.Thickness = 3
+		st.Color = YEL
+		st.Parent = b
+		local face = uimg("face_" .. c.id, b, UDim2.fromScale(0.9, 0.9), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
+		Instance.new("UICorner", face).CornerRadius = UDim.new(1, 0)
+		b.Activated:Connect(function()
+			if prof and not prof.own[c.id] then
+				toast(c.name .. "はアジトで雇うと遊べます")
+				return
+			end
+			storyWho = c.id
+			drawHomeRef()
+		end)
+		stPicks[i] = { b = b, face = face, st = st }
+	end
+	local function curWho(): string
+		if not prof then
+			return "minato"
 		end
-		cc.face.ImageTransparency = if own then 0 else 0.6
-		cc.lv.Text = if own then string.format("Lv%d / Tier%d", lv, Stats.tier(lv)) else "まだ仲間ではない"
-		cc.trait.Text = c.trait .. "\n" .. Stats.traitText(i, lv)
-		cc.use.Visible, cc.up.Visible = own, own
-		if own then
-			btnState(cc.use, cc.useL, if prof.sel == c.id then "使用中" else "使う", prof.sel ~= c.id)
-			local cost = Config.Progress.UP_COST[lv]
-			if lv >= Config.Progress.MAX_LV or not cost then
-				btnState(cc.up, cc.upL, "最大", false)
+		if storyWho ~= "" and prof.own[storyWho] then
+			return storyWho
+		end
+		return if prof.own[prof.sel] then prof.sel else "minato"
+	end
+	local function skey(who: string, id: string): string
+		return if who == "minato" then id else who .. ":" .. id
+	end
+	for i, st in Config.Story do
+		local f = card(pStory, UDim2.fromOffset(250, 186), UDim2.new(0.5, -385 + (i - 1) * 260, 0, 108))
+		local l = utext(f, UDim2.new(1, -16, 0, 130), UDim2.fromOffset(8, 6), 16)
+		l.RichText = true
+		l.TextWrapped = true
+		l.TextYAlignment = Enum.TextYAlignment.Top
+		local b, bl = homeBtnMake(f, "出撃", UDim2.fromOffset(150, 46), UDim2.new(0.5, 0, 1, -10), Vector2.new(0.5, 1))
+		b.Activated:Connect(function()
+			if b.Active then
+				ev:FireServer({ t = "story", c = st.id, w = curWho() })
+				toast("現場へ移動中…")
+			end
+		end)
+		stCards[i] = { f = f, l = l, b = b, bl = bl }
+	end
+
+	-- キャラ：4人のカード（使う・強化）
+	local pChar = page("char")
+	type CCard = { f: Frame, face: ImageLabel, name: TextLabel, lv: TextLabel, trait: TextLabel, use: ImageButton, useL: TextLabel, up: ImageButton, upL: TextLabel }
+	local cCards: { CCard } = {}
+	for i, c in Config.Characters do
+		local f = card(pChar, UDim2.fromOffset(200, 250), UDim2.new(0.5, -424 + (i - 1) * 212, 0, 20))
+		local face = uimg("face_" .. c.id, f, UDim2.fromOffset(80, 80), UDim2.new(0.5, 0, 0, 10), Vector2.new(0.5, 0))
+		Instance.new("UICorner", face).CornerRadius = UDim.new(1, 0)
+		local nm = utext(f, UDim2.new(1, 0, 0, 26), UDim2.fromOffset(0, 92), 20)
+		nm.Text = c.name
+		local lv = utext(f, UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 118), 15, YEL)
+		local tr = utext(f, UDim2.new(1, -10, 0, 34), UDim2.fromOffset(5, 138), 13)
+		tr.TextWrapped = true
+		local use, useL = homeBtnMake(f, "使う", UDim2.fromOffset(84, 40), UDim2.new(0, 10, 1, -50))
+		local up, upL = homeBtnMake(f, "強化", UDim2.fromOffset(92, 40), UDim2.new(1, -102, 1, -50))
+		use.Activated:Connect(function()
+			ev:FireServer({ t = "sel", c = c.id })
+		end)
+		up.Activated:Connect(function()
+			ev:FireServer({ t = "up", c = c.id })
+		end)
+		cCards[i] = { f = f, face = face, name = nm, lv = lv, trait = tr, use = use, useL = useL, up = up, upL = upL }
+	end
+
+	-- アジト：雇う・必殺技
+	local pHide = page("hideout")
+	local hireBox = card(pHide, UDim2.fromOffset(360, 290), UDim2.new(0.5, -380, 0, 10))
+	local hireTitle = utext(hireBox, UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, 6), 20, YEL)
+	hireTitle.Text = "仲間を雇う"
+	type HRow = { f: Frame, l: TextLabel, b: ImageButton, bl: TextLabel }
+	local hireRows: { [number]: HRow } = {}
+	local spBox = card(pHide, UDim2.fromOffset(400, 290), UDim2.new(0.5, 0, 0, 10))
+	local spTitle = utext(spBox, UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, 6), 20, YEL)
+	spTitle.Text = "必殺技"
+	local spRows: { HRow } = {}
+	row = function(parent: Frame, y: number, w: number): HRow
+		local f = Instance.new("Frame")
+		f.BackgroundTransparency = 1
+		f.Size = UDim2.new(1, -20, 0, 76)
+		f.Position = UDim2.fromOffset(10, y)
+		f.Parent = parent
+		local l = utext(f, UDim2.new(1, -w - 8, 1, 0), UDim2.fromOffset(0, 0), 14)
+		l.TextXAlignment = Enum.TextXAlignment.Left
+		l.TextWrapped = true
+		l.RichText = true
+		local b, bl = homeBtnMake(f, "", UDim2.fromOffset(w, 42), UDim2.new(1, -w, 0.5, 0), Vector2.new(0, 0.5))
+		return { f = f, l = l, b = b, bl = bl }
+	end
+	for i = 2, #Config.Characters do
+		local c = Config.Characters[i]
+		local r = row(hireBox, 40 + (i - 2) * 80, 120)
+		uimg("face_" .. c.id, r.f, UDim2.fromOffset(56, 56), UDim2.new(0, 0, 0.5, 0), Vector2.new(0, 0.5))
+		r.l.Position = UDim2.fromOffset(62, 0)
+		r.l.Size = UDim2.new(1, -62 - 128, 1, 0)
+		r.b.Activated:Connect(function()
+			ev:FireServer({ t = "hire", c = c.id })
+		end)
+		hireRows[i] = r
+	end
+	for i, sp in Config.Specials do
+		local r = row(spBox, 40 + (i - 1) * 80, 120)
+		r.b.Activated:Connect(function()
+			if prof and prof.spu[sp.id] then
+				ev:FireServer({ t = "sp", c = sp.id })
 			else
-				btnState(cc.up, cc.upL, "強化 " .. cost, prof.coins >= cost)
+				ev:FireServer({ t = "unlock", c = sp.id })
+			end
+		end)
+		spRows[i] = r
+	end
+
+	btnState = function(b: ImageButton, l: TextLabel, text: string, on: boolean)
+		l.Text = text
+		b.Active = on
+		b.AutoButtonColor = on
+		setImg(b :: any, if on then "dBtn" else "dBtnOn")
+		l.TextTransparency = if on then 0 else 0.35
+	end
+
+	drawHome = function()
+		if not prof then
+			hName.Text = "読み込み中…"
+			return
+		end
+		mine.coins = prof.coins
+		drawCoins()
+		local sel = Stats.charIndex(prof.sel) or 1
+		local sc = Config.Characters[sel]
+		local slv = prof.lv[sc.id] or 1
+		actImg.Image = IMG["act_" .. sc.id] or ""
+		hName.Text = sc.name
+		local spName = ""
+		for _, sp in Config.Specials do
+			if sp.id == prof.sp then
+				spName = sp.name
+			end
+		end
+		hLv.Text = string.format("Lv%d　Tier%d　HP%d　%s", slv, Stats.tier(slv), Stats.maxHp(slv), spName)
+		-- つづきから
+		contStage = nil
+		for _, st in Config.Story do
+			local key = if sc.id == "minato" then st.id else sc.id .. ":" .. st.id
+			if not prof.st[key] then
+				contStage = st.id
+				break
+			end
+		end
+		contL.Text = if contStage then "つづきから　" .. contStage .. "（" .. sc.name .. "編）" else "第1章クリア！　第2章は準備中"
+		local best = 1
+		for i, c in Config.Characters do
+			local cc = cCards[i]
+			local own = prof.own[c.id] == true
+			local lv = prof.lv[c.id] or 1
+			if own then
+				best = math.max(best, Stats.tier(lv))
+			end
+			cc.face.ImageTransparency = if own then 0 else 0.6
+			cc.lv.Text = if own then string.format("Lv%d / Tier%d", lv, Stats.tier(lv)) else "まだ仲間ではない"
+			cc.trait.Text = c.trait .. "\n" .. Stats.traitText(i, lv)
+			cc.use.Visible, cc.up.Visible = own, own
+			if own then
+				btnState(cc.use, cc.useL, if prof.sel == c.id then "使用中" else "使う", prof.sel ~= c.id)
+				local cost = Config.Progress.UP_COST[lv]
+				if lv >= Config.Progress.MAX_LV or not cost then
+					btnState(cc.up, cc.upL, "最大", false)
+				else
+					btnState(cc.up, cc.upL, "強化 " .. cost, prof.coins >= cost)
+				end
+			end
+		end
+		for i, r in hireRows do
+			local c = Config.Characters[i]
+			local own = prof.own[c.id] == true
+			r.l.Text = "<b>" .. c.name .. "</b>\n" .. c.trait
+			if own then
+				btnState(r.b, r.bl, "仲間", false)
+			else
+				btnState(r.b, r.bl, "雇う " .. c.cost, prof.coins >= c.cost)
+			end
+		end
+		local who = curWho()
+		local wci = Stats.charIndex(who) or 1
+		stHead.Text = "第1章　ネオンの路地裏（" .. Config.Characters[wci].name .. "編）"
+		for i, c in Config.Characters do
+			local pk = stPicks[i]
+			local own = prof.own[c.id] == true
+			pk.face.ImageTransparency = if own then 0 else 0.6
+			pk.st.Enabled = c.id == who
+		end
+		for i, st in Config.Story do
+			local sc2 = stCards[i]
+			local rec = prof.st and prof.st[skey(who, st.id)]
+			local open = i == 1 or (prof.st and prof.st[skey(who, Config.Story[i - 1].id)] ~= nil)
+			local txt = "<font size=\"26\"><b>" .. st.id .. "</b></font>\n" .. st.sub
+			if rec then
+				txt ..= "\n<font color=\"#FFD21E\">クリア済み　ベスト " .. rec.best .. "</font>"
+			elseif open then
+				txt ..= "\n初回クリア報酬 " .. st.coins .. "コイン"
+			else
+				txt ..= "\n<font color=\"#9AA0C8\">ひとつ前をクリアで解放</font>"
+			end
+			if st.boss then
+				txt ..= "\n<font color=\"#FF6B6B\">制限時間 " .. st.time .. "秒</font>"
+			end
+			sc2.l.Text = txt
+			btnState(sc2.b, sc2.bl, if open then "出撃" else "ロック", open)
+		end
+		for i, sp in Config.Specials do
+			local r = spRows[i]
+			r.l.Text = "<b>" .. sp.name .. "</b>\n" .. sp.desc
+			if prof.spu[sp.id] then
+				btnState(r.b, r.bl, if prof.sp == sp.id then "使用中" else "使う", prof.sp ~= sp.id)
+			elseif best < sp.tier then
+				r.l.Text ..= "\n<font color=\"#FFD21E\">Tier" .. sp.tier .. " のキャラが必要</font>"
+				btnState(r.b, r.bl, "解放 " .. sp.cost, false)
+			else
+				btnState(r.b, r.bl, "解放 " .. sp.cost, prof.coins >= sp.cost)
 			end
 		end
 	end
-	for i, r in hireRows do
-		local c = Config.Characters[i]
-		local own = prof.own[c.id] == true
-		r.l.Text = "<b>" .. c.name .. "</b>\n" .. c.trait
-		if own then
-			btnState(r.b, r.bl, "仲間", false)
-		else
-			btnState(r.b, r.bl, "雇う " .. c.cost, prof.coins >= c.cost)
-		end
-	end
-	local who = curWho()
-	local wci = Stats.charIndex(who) or 1
-	stHead.Text = "第1章　ネオンの路地裏（" .. Config.Characters[wci].name .. "編）"
-	for i, c in Config.Characters do
-		local pk = stPicks[i]
-		local own = prof.own[c.id] == true
-		pk.face.ImageTransparency = if own then 0 else 0.6
-		pk.st.Enabled = c.id == who
-	end
-	for i, st in Config.Story do
-		local sc2 = stCards[i]
-		local rec = prof.st and prof.st[skey(who, st.id)]
-		local open = i == 1 or (prof.st and prof.st[skey(who, Config.Story[i - 1].id)] ~= nil)
-		local txt = "<font size=\"26\"><b>" .. st.id .. "</b></font>\n" .. st.sub
-		if rec then
-			txt ..= "\n<font color=\"#FFD21E\">クリア済み　ベスト " .. rec.best .. "</font>"
-		elseif open then
-			txt ..= "\n初回クリア報酬 " .. st.coins .. "コイン"
-		else
-			txt ..= "\n<font color=\"#9AA0C8\">ひとつ前をクリアで解放</font>"
-		end
-		if st.boss then
-			txt ..= "\n<font color=\"#FF6B6B\">制限時間 " .. st.time .. "秒</font>"
-		end
-		sc2.l.Text = txt
-		btnState(sc2.b, sc2.bl, if open then "出撃" else "ロック", open)
-	end
-	for i, sp in Config.Specials do
-		local r = spRows[i]
-		r.l.Text = "<b>" .. sp.name .. "</b>\n" .. sp.desc
-		if prof.spu[sp.id] then
-			btnState(r.b, r.bl, if prof.sp == sp.id then "使用中" else "使う", prof.sp ~= sp.id)
-		elseif best < sp.tier then
-			r.l.Text ..= "\n<font color=\"#FFD21E\">Tier" .. sp.tier .. " のキャラが必要</font>"
-			btnState(r.b, r.bl, "解放 " .. sp.cost, false)
-		else
-			btnState(r.b, r.bl, "解放 " .. sp.cost, prof.coins >= sp.cost)
-		end
-	end
-end
 
-showTab = function(name: string)
-	if name == "battle" then
-		goPlay()
-		return
+	showTab = function(name: string)
+		if name == "battle" then
+			goPlay()
+			return
+		end
+		curTab = name
+		for n, f in pages do
+			f.Visible = n == name
+		end
+		for n, b in tabBtns do
+			b.BackgroundTransparency = if n == name then 0.55 else 1
+		end
+		actImg.Visible = name == "home"
+		talkBtn.Visible = name == "home"
+		bubble.Visible = false
+		drawHome()
 	end
-	curTab = name
-	for n, f in pages do
-		f.Visible = n == name
-	end
-	for n, b in tabBtns do
-		b.BackgroundTransparency = if n == name then 0.55 else 1
-	end
-	actImg.Visible = name == "home"
-	talkBtn.Visible = name == "home"
-	bubble.Visible = false
-	drawHome()
-end
-drawHomeRef = drawHome
-showTab("home")
-
-local function openHome()
-	homeGui.Enabled = true
-	rewardTxt.Visible = false
+	drawHomeRef = drawHome
 	showTab("home")
-end
--- 確認ダイアログ
-local cfGui = Instance.new("ScreenGui")
-cfGui.Name = "BC_Confirm"
-cfGui.ResetOnSpawn = false
-cfGui.IgnoreGuiInset = true
-cfGui.DisplayOrder = 25
-cfGui.Enabled = false
-cfGui.Parent = pgui
-local cfBg = Instance.new("TextButton") -- うしろを押せないように
-cfBg.Text = ""
-cfBg.AutoButtonColor = false
-cfBg.BackgroundColor3 = Color3.new(0, 0, 0)
-cfBg.BackgroundTransparency = 0.45
-cfBg.Size = UDim2.fromScale(1, 1)
-cfBg.Parent = cfGui
-local cfUi = Instance.new("Frame")
-cfUi.BackgroundTransparency = 1
-cfUi.Size = UDim2.fromScale(1, 1)
-cfUi.Parent = cfBg
-local cfScale = Instance.new("UIScale")
-cfScale.Parent = cfUi
-local function fitCf()
-	local vp = workspace.CurrentCamera.ViewportSize
-	local sc = math.clamp(math.min(vp.X / 820, vp.Y / 500), 0.5, 1.3)
-	cfScale.Scale = sc
-	cfUi.Size = UDim2.fromScale(1 / sc, 1 / sc)
-end
-fitCf()
-workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitCf)
-local cfCard = card(cfUi, UDim2.fromOffset(440, 230), UDim2.fromScale(0.5, 0.5))
-cfCard.AnchorPoint = Vector2.new(0.5, 0.5)
-local cfTitle = utext(cfCard, UDim2.new(1, -20, 0, 34), UDim2.new(0.5, 0, 0, 18), 24, YEL, Vector2.new(0.5, 0))
-local cfBody = utext(cfCard, UDim2.new(1, -40, 0, 80), UDim2.new(0.5, 0, 0, 58), 16, CREAM, Vector2.new(0.5, 0))
-cfBody.TextWrapped = true
-cfBody.Font = Enum.Font.GothamBold
-local cfYes, cfYesL = homeBtnMake(cfCard, "抜ける", UDim2.fromOffset(170, 52), UDim2.new(0.5, -10, 1, -18), Vector2.new(1, 1))
-local cfNo = homeBtnMake(cfCard, "続ける", UDim2.fromOffset(170, 52), UDim2.new(0.5, 10, 1, -18), Vector2.new(0, 1))
-local cfAct: (() -> ())? = nil
-local function confirmBox(title: string, body: string, yes: string, act: () -> ())
-	cfTitle.Text = title
-	cfBody.Text = body
-	cfYesL.Text = yes
-	cfAct = act
-	cfGui.Enabled = true
-end
-cfYes.Activated:Connect(function()
-	cfGui.Enabled = false
-	local a = cfAct
-	cfAct = nil
-	if a then
-		a()
-	end
-end)
-cfNo.Activated:Connect(function()
-	cfGui.Enabled = false
-	cfAct = nil
-end)
 
-local function leaveNow()
-	ev:FireServer({ t = "home" })
-	openHome()
-	if storyModeRef() then
-		toast("マップに戻っています…")
+	openHome = function()
+		homeGui.Enabled = true
+		rewardTxt.Visible = false
+		showTab("home")
 	end
 end
-homeBtn.Activated:Connect(function()
-	local fighting = phase == "play" or phase == "ready"
-	if storyModeRef() and fighting then
-		confirmBox("リタイアしますか？", "このステージは失敗になり、クリア報酬はもらえません。\n拾ったお宝のコインはそのままです。", "リタイア", leaveNow)
-	elseif fighting then
-		confirmBox("試合を抜けますか？", "勝敗と撃破のコインはもらえません。\n拾ったお宝のコインはそのままです。\nあなたの枠には CPU が入ります。", "抜ける", leaveNow)
-	else
-		leaveNow()
+do
+	-- 確認ダイアログ
+	local cfGui = Instance.new("ScreenGui")
+	cfGui.Name = "BC_Confirm"
+	cfGui.ResetOnSpawn = false
+	cfGui.IgnoreGuiInset = true
+	cfGui.DisplayOrder = 25
+	cfGui.Enabled = false
+	cfGui.Parent = pgui
+	local cfBg = Instance.new("TextButton") -- うしろを押せないように
+	cfBg.Text = ""
+	cfBg.AutoButtonColor = false
+	cfBg.BackgroundColor3 = Color3.new(0, 0, 0)
+	cfBg.BackgroundTransparency = 0.45
+	cfBg.Size = UDim2.fromScale(1, 1)
+	cfBg.Parent = cfGui
+	local cfUi = Instance.new("Frame")
+	cfUi.BackgroundTransparency = 1
+	cfUi.Size = UDim2.fromScale(1, 1)
+	cfUi.Parent = cfBg
+	local cfScale = Instance.new("UIScale")
+	cfScale.Parent = cfUi
+	local function fitCf()
+		local vp = workspace.CurrentCamera.ViewportSize
+		local sc = math.clamp(math.min(vp.X / 820, vp.Y / 500), 0.5, 1.3)
+		cfScale.Scale = sc
+		cfUi.Size = UDim2.fromScale(1 / sc, 1 / sc)
 	end
-end)
+	fitCf()
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitCf)
+	local cfCard = card(cfUi, UDim2.fromOffset(440, 230), UDim2.fromScale(0.5, 0.5))
+	cfCard.AnchorPoint = Vector2.new(0.5, 0.5)
+	local cfTitle = utext(cfCard, UDim2.new(1, -20, 0, 34), UDim2.new(0.5, 0, 0, 18), 24, YEL, Vector2.new(0.5, 0))
+	local cfBody = utext(cfCard, UDim2.new(1, -40, 0, 80), UDim2.new(0.5, 0, 0, 58), 16, CREAM, Vector2.new(0.5, 0))
+	cfBody.TextWrapped = true
+	cfBody.Font = Enum.Font.GothamBold
+	local cfYes, cfYesL = homeBtnMake(cfCard, "抜ける", UDim2.fromOffset(170, 52), UDim2.new(0.5, -10, 1, -18), Vector2.new(1, 1))
+	local cfNo = homeBtnMake(cfCard, "続ける", UDim2.fromOffset(170, 52), UDim2.new(0.5, 10, 1, -18), Vector2.new(0, 1))
+	local cfAct: (() -> ())? = nil
+	local function confirmBox(title: string, body: string, yes: string, act: () -> ())
+		cfTitle.Text = title
+		cfBody.Text = body
+		cfYesL.Text = yes
+		cfAct = act
+		cfGui.Enabled = true
+	end
+	cfYes.Activated:Connect(function()
+		cfGui.Enabled = false
+		local a = cfAct
+		cfAct = nil
+		if a then
+			a()
+		end
+	end)
+	cfNo.Activated:Connect(function()
+		cfGui.Enabled = false
+		cfAct = nil
+	end)
 
-------------------------------------------------------------------------
--- ミッション・プレゼント（ログインボーナス）・お知らせ
-------------------------------------------------------------------------
-local srvToday = 0
-local pnGui = Instance.new("ScreenGui")
-pnGui.Name = "BC_Panel"
-pnGui.ResetOnSpawn = false
-pnGui.IgnoreGuiInset = true
-pnGui.DisplayOrder = 14
-pnGui.Enabled = false
-pnGui.Parent = pgui
-local pnBg = Instance.new("TextButton")
-pnBg.Text = ""
-pnBg.AutoButtonColor = false
-pnBg.BackgroundColor3 = Color3.new(0, 0, 0)
-pnBg.BackgroundTransparency = 0.45
-pnBg.Size = UDim2.fromScale(1, 1)
-pnBg.Parent = pnGui
-local pnUi = Instance.new("Frame")
-pnUi.BackgroundTransparency = 1
-pnUi.Size = UDim2.fromScale(1, 1)
-pnUi.Parent = pnBg
-local pnScale = Instance.new("UIScale")
-pnScale.Parent = pnUi
-local function fitPn()
-	local vp = workspace.CurrentCamera.ViewportSize
-	local sc = math.clamp(math.min(vp.X / 820, vp.Y / 500), 0.5, 1.3)
-	pnScale.Scale = sc
-	pnUi.Size = UDim2.fromScale(1 / sc, 1 / sc)
+	local function leaveNow()
+		ev:FireServer({ t = "home" })
+		openHome()
+		if storyModeRef() then
+			toast("マップに戻っています…")
+		end
+	end
+	homeBtn.Activated:Connect(function()
+		local fighting = phase == "play" or phase == "ready"
+		if storyModeRef() and fighting then
+			confirmBox("リタイアしますか？", "このステージは失敗になり、クリア報酬はもらえません。\n拾ったお宝のコインはそのままです。", "リタイア", leaveNow)
+		elseif fighting then
+			confirmBox("試合を抜けますか？", "勝敗と撃破のコインはもらえません。\n拾ったお宝のコインはそのままです。\nあなたの枠には CPU が入ります。", "抜ける", leaveNow)
+		else
+			leaveNow()
+		end
+	end)
+
+	------------------------------------------------------------------------
 end
-fitPn()
-workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitPn)
-local pnCard = card(pnUi, UDim2.fromOffset(600, 400), UDim2.fromScale(0.5, 0.5))
-pnCard.AnchorPoint = Vector2.new(0.5, 0.5)
-local pnTitle = utext(pnCard, UDim2.new(1, -120, 0, 34), UDim2.new(0.5, 0, 0, 12), 24, YEL, Vector2.new(0.5, 0))
-local pnClose = homeBtnMake(pnCard, "閉じる", UDim2.fromOffset(110, 40), UDim2.new(1, -12, 0, 10), Vector2.new(1, 0))
-local pnList = Instance.new("ScrollingFrame")
-pnList.BackgroundTransparency = 1
-pnList.BorderSizePixel = 0
-pnList.Size = UDim2.new(1, -28, 1, -70)
-pnList.Position = UDim2.fromOffset(14, 58)
-pnList.ScrollBarThickness = 6
-pnList.AutomaticCanvasSize = Enum.AutomaticSize.Y
-pnList.CanvasSize = UDim2.new()
-pnList.Parent = pnCard
-local pnLay = Instance.new("UIListLayout")
-pnLay.Padding = UDim.new(0, 8)
-pnLay.SortOrder = Enum.SortOrder.LayoutOrder
-pnLay.Parent = pnList
-local pnKind = ""
-pnClose.Activated:Connect(function()
+local onData
+local onReward
+do
+	-- ミッション・プレゼント（ログインボーナス）・お知らせ
+	------------------------------------------------------------------------
+	local srvToday = 0
+	local pnGui = Instance.new("ScreenGui")
+	pnGui.Name = "BC_Panel"
+	pnGui.ResetOnSpawn = false
+	pnGui.IgnoreGuiInset = true
+	pnGui.DisplayOrder = 14
 	pnGui.Enabled = false
-	pnKind = ""
-end)
+	pnGui.Parent = pgui
+	local pnBg = Instance.new("TextButton")
+	pnBg.Text = ""
+	pnBg.AutoButtonColor = false
+	pnBg.BackgroundColor3 = Color3.new(0, 0, 0)
+	pnBg.BackgroundTransparency = 0.45
+	pnBg.Size = UDim2.fromScale(1, 1)
+	pnBg.Parent = pnGui
+	local pnUi = Instance.new("Frame")
+	pnUi.BackgroundTransparency = 1
+	pnUi.Size = UDim2.fromScale(1, 1)
+	pnUi.Parent = pnBg
+	local pnScale = Instance.new("UIScale")
+	pnScale.Parent = pnUi
+	local function fitPn()
+		local vp = workspace.CurrentCamera.ViewportSize
+		local sc = math.clamp(math.min(vp.X / 820, vp.Y / 500), 0.5, 1.3)
+		pnScale.Scale = sc
+		pnUi.Size = UDim2.fromScale(1 / sc, 1 / sc)
+	end
+	fitPn()
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitPn)
+	local pnCard = card(pnUi, UDim2.fromOffset(600, 400), UDim2.fromScale(0.5, 0.5))
+	pnCard.AnchorPoint = Vector2.new(0.5, 0.5)
+	local pnTitle = utext(pnCard, UDim2.new(1, -120, 0, 34), UDim2.new(0.5, 0, 0, 12), 24, YEL, Vector2.new(0.5, 0))
+	local pnClose = homeBtnMake(pnCard, "閉じる", UDim2.fromOffset(110, 40), UDim2.new(1, -12, 0, 10), Vector2.new(1, 0))
+	local pnList = Instance.new("ScrollingFrame")
+	pnList.BackgroundTransparency = 1
+	pnList.BorderSizePixel = 0
+	pnList.Size = UDim2.new(1, -28, 1, -70)
+	pnList.Position = UDim2.fromOffset(14, 58)
+	pnList.ScrollBarThickness = 6
+	pnList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	pnList.CanvasSize = UDim2.new()
+	pnList.Parent = pnCard
+	local pnLay = Instance.new("UIListLayout")
+	pnLay.Padding = UDim.new(0, 8)
+	pnLay.SortOrder = Enum.SortOrder.LayoutOrder
+	pnLay.Parent = pnList
+	local pnKind = ""
+	pnClose.Activated:Connect(function()
+		pnGui.Enabled = false
+		pnKind = ""
+	end)
 
-local function pnRow(order: number, h: number): Frame
-	local f = Instance.new("Frame")
-	f.BackgroundColor3 = Color3.fromRGB(45, 50, 90)
-	f.Size = UDim2.new(1, -10, 0, h)
-	f.LayoutOrder = order
-	f.Parent = pnList
-	Instance.new("UICorner", f).CornerRadius = UDim.new(0, 10)
-	return f
-end
+	local function pnRow(order: number, h: number): Frame
+		local f = Instance.new("Frame")
+		f.BackgroundColor3 = Color3.fromRGB(45, 50, 90)
+		f.Size = UDim2.new(1, -10, 0, h)
+		f.LayoutOrder = order
+		f.Parent = pnList
+		Instance.new("UICorner", f).CornerRadius = UDim.new(0, 10)
+		return f
+	end
 
-local function missionReady(): boolean
-	if not prof or not prof.dm then
+	local function missionReady(): boolean
+		if not prof or not prof.dm then
+			return false
+		end
+		local fresh = prof.dm.day ~= srvToday
+		for _, m in Config.Daily.MISSIONS do
+			local c = if fresh then 0 else (prof.dm.c[m.id] or 0)
+			if c >= m.n and not (not fresh and prof.dm.got[m.id]) then
+				return true
+			end
+		end
 		return false
 	end
-	local fresh = prof.dm.day ~= srvToday
-	for _, m in Config.Daily.MISSIONS do
-		local c = if fresh then 0 else (prof.dm.c[m.id] or 0)
-		if c >= m.n and not (not fresh and prof.dm.got[m.id]) then
-			return true
-		end
+	local function loginReady(): boolean
+		return prof ~= nil and prof.lb ~= nil and prof.lb.day ~= srvToday and srvToday > 0
 	end
-	return false
-end
-local function loginReady(): boolean
-	return prof ~= nil and prof.lb ~= nil and prof.lb.day ~= srvToday and srvToday > 0
-end
 
-local function drawPanel()
-	if not pnGui.Enabled or not prof then
-		return
-	end
-	for _, ch in pnList:GetChildren() do
-		if ch:IsA("Frame") then
-			ch:Destroy()
+	local function drawPanel()
+		if not pnGui.Enabled or not prof then
+			return
 		end
-	end
-	if pnKind == "mission" then
-		pnTitle.Text = "デイリーミッション"
-		local fresh = prof.dm.day ~= srvToday
-		for i, m in Config.Daily.MISSIONS do
-			local c = if fresh then 0 else (prof.dm.c[m.id] or 0)
-			local got = not fresh and prof.dm.got[m.id] == true
-			local f = pnRow(i, 64)
-			local l = utext(f, UDim2.new(1, -170, 1, 0), UDim2.fromOffset(14, 0), 17)
-			l.TextXAlignment = Enum.TextXAlignment.Left
-			l.RichText = true
-			l.Text = m.name .. "\n<font color=\"#FFD21E\" size=\"14\">" .. math.min(c, m.n) .. " / " .. m.n .. "　報酬 " .. m.coins .. "コイン</font>"
-			local b, bl = homeBtnMake(f, "", UDim2.fromOffset(140, 44), UDim2.new(1, -10, 0.5, 0), Vector2.new(1, 0.5))
-			if got then
-				btnState(b, bl, "受け取り済み", false)
-			elseif c >= m.n then
-				btnState(b, bl, "受け取る", true)
+		for _, ch in pnList:GetChildren() do
+			if ch:IsA("Frame") then
+				ch:Destroy()
+			end
+		end
+		if pnKind == "mission" then
+			pnTitle.Text = "デイリーミッション"
+			local fresh = prof.dm.day ~= srvToday
+			for i, m in Config.Daily.MISSIONS do
+				local c = if fresh then 0 else (prof.dm.c[m.id] or 0)
+				local got = not fresh and prof.dm.got[m.id] == true
+				local f = pnRow(i, 64)
+				local l = utext(f, UDim2.new(1, -170, 1, 0), UDim2.fromOffset(14, 0), 17)
+				l.TextXAlignment = Enum.TextXAlignment.Left
+				l.RichText = true
+				l.Text = m.name .. "\n<font color=\"#FFD21E\" size=\"14\">" .. math.min(c, m.n) .. " / " .. m.n .. "　報酬 " .. m.coins .. "コイン</font>"
+				local b, bl = homeBtnMake(f, "", UDim2.fromOffset(140, 44), UDim2.new(1, -10, 0.5, 0), Vector2.new(1, 0.5))
+				if got then
+					btnState(b, bl, "受け取り済み", false)
+				elseif c >= m.n then
+					btnState(b, bl, "受け取る", true)
+				else
+					btnState(b, bl, "まだ", false)
+				end
+				b.Activated:Connect(function()
+					if b.Active then
+						ev:FireServer({ t = "mclaim", c = m.id })
+					end
+				end)
+			end
+			local f = pnRow(99, 30)
+			f.BackgroundTransparency = 1
+			local l = utext(f, UDim2.fromScale(1, 1), UDim2.new(), 14, CREAM)
+			l.Text = "毎日 日本時間の0時に新しくなります"
+		elseif pnKind == "gift" then
+			pnTitle.Text = "ログインボーナス"
+			local n = prof.lb.n
+			local ready = loginReady()
+			local f = pnRow(1, 150)
+			f.BackgroundTransparency = 1
+			local grid = Instance.new("UIGridLayout")
+			grid.CellSize = UDim2.fromOffset(72, 120)
+			grid.CellPadding = UDim2.fromOffset(8, 0)
+			grid.HorizontalAlignment = Enum.HorizontalAlignment.Center
+			grid.Parent = f
+			local nextN = n % #Config.Daily.LOGIN + 1
+			for d, coins in Config.Daily.LOGIN do
+				local cell = Instance.new("Frame")
+				cell.BackgroundColor3 = Color3.fromRGB(45, 50, 90)
+				cell.Parent = f
+				Instance.new("UICorner", cell).CornerRadius = UDim.new(0, 10)
+				local stc = Instance.new("UIStroke")
+				stc.Color = YEL
+				stc.Thickness = 3
+				stc.Enabled = ready and d == nextN
+				stc.Parent = cell
+				local dl = utext(cell, UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 6), 14)
+				dl.Text = d .. "日目"
+				uimg("dCoin", cell, UDim2.fromOffset(44, 44), UDim2.new(0.5, 0, 0, 32), Vector2.new(0.5, 0))
+				local cl = utext(cell, UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 82), 16, YEL)
+				cl.Text = tostring(coins)
+				local done = if ready then d < nextN else d <= n
+				if done then
+					cell.BackgroundTransparency = 0.5
+					cl.Text = "済"
+				end
+			end
+			local f2 = pnRow(2, 70)
+			f2.BackgroundTransparency = 1
+			local b, bl = homeBtnMake(f2, "", UDim2.fromOffset(220, 52), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
+			if ready then
+				btnState(b, bl, nextN .. "日目を受け取る", true)
 			else
-				btnState(b, bl, "まだ", false)
+				btnState(b, bl, "今日は受け取り済み", false)
 			end
 			b.Activated:Connect(function()
 				if b.Active then
-					ev:FireServer({ t = "mclaim", c = m.id })
+					ev:FireServer({ t = "login" })
 				end
 			end)
-		end
-		local f = pnRow(99, 30)
-		f.BackgroundTransparency = 1
-		local l = utext(f, UDim2.fromScale(1, 1), UDim2.new(), 14, CREAM)
-		l.Text = "毎日 日本時間の0時に新しくなります"
-	elseif pnKind == "gift" then
-		pnTitle.Text = "ログインボーナス"
-		local n = prof.lb.n
-		local ready = loginReady()
-		local f = pnRow(1, 150)
-		f.BackgroundTransparency = 1
-		local grid = Instance.new("UIGridLayout")
-		grid.CellSize = UDim2.fromOffset(72, 120)
-		grid.CellPadding = UDim2.fromOffset(8, 0)
-		grid.HorizontalAlignment = Enum.HorizontalAlignment.Center
-		grid.Parent = f
-		local nextN = n % #Config.Daily.LOGIN + 1
-		for d, coins in Config.Daily.LOGIN do
-			local cell = Instance.new("Frame")
-			cell.BackgroundColor3 = Color3.fromRGB(45, 50, 90)
-			cell.Parent = f
-			Instance.new("UICorner", cell).CornerRadius = UDim.new(0, 10)
-			local stc = Instance.new("UIStroke")
-			stc.Color = YEL
-			stc.Thickness = 3
-			stc.Enabled = ready and d == nextN
-			stc.Parent = cell
-			local dl = utext(cell, UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 6), 14)
-			dl.Text = d .. "日目"
-			uimg("dCoin", cell, UDim2.fromOffset(44, 44), UDim2.new(0.5, 0, 0, 32), Vector2.new(0.5, 0))
-			local cl = utext(cell, UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 82), 16, YEL)
-			cl.Text = tostring(coins)
-			local done = if ready then d < nextN else d <= n
-			if done then
-				cell.BackgroundTransparency = 0.5
-				cl.Text = "済"
+		elseif pnKind == "news" then
+			pnTitle.Text = "お知らせ"
+			for i, nw in Config.News do
+				local f = pnRow(i, 96)
+				local l = utext(f, UDim2.new(1, -24, 1, -12), UDim2.fromOffset(12, 6), 15)
+				l.TextXAlignment = Enum.TextXAlignment.Left
+				l.TextYAlignment = Enum.TextYAlignment.Top
+				l.TextWrapped = true
+				l.RichText = true
+				l.Font = Enum.Font.GothamBold
+				l.Text = "<font color=\"#FFD21E\">" .. nw.date .. "　" .. nw.title .. "</font>\n" .. nw.body
 			end
 		end
-		local f2 = pnRow(2, 70)
-		f2.BackgroundTransparency = 1
-		local b, bl = homeBtnMake(f2, "", UDim2.fromOffset(220, 52), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
-		if ready then
-			btnState(b, bl, nextN .. "日目を受け取る", true)
-		else
-			btnState(b, bl, "今日は受け取り済み", false)
-		end
-		b.Activated:Connect(function()
-			if b.Active then
-				ev:FireServer({ t = "login" })
-			end
-		end)
-	elseif pnKind == "news" then
-		pnTitle.Text = "お知らせ"
-		for i, nw in Config.News do
-			local f = pnRow(i, 96)
-			local l = utext(f, UDim2.new(1, -24, 1, -12), UDim2.fromOffset(12, 6), 15)
-			l.TextXAlignment = Enum.TextXAlignment.Left
-			l.TextYAlignment = Enum.TextYAlignment.Top
-			l.TextWrapped = true
-			l.RichText = true
-			l.Font = Enum.Font.GothamBold
-			l.Text = "<font color=\"#FFD21E\">" .. nw.date .. "　" .. nw.title .. "</font>\n" .. nw.body
-		end
 	end
-end
-local function openPanel(kind: string)
-	pnKind = kind
-	pnGui.Enabled = true
-	drawPanel()
-end
-
--- ホームの右：ミッション・プレゼント・お知らせ
-type SideB = { b: ImageButton, dot: ImageLabel }
-local sideBtns: { [string]: SideB } = {}
-for i, it in { { "mission", "dMission", "ミッション" }, { "gift", "dGift", "プレゼント" }, { "news", "dNews", "お知らせ" } } do
-	local b = Instance.new("ImageButton")
-	b.BackgroundTransparency = 1
-	b.ScaleType = Enum.ScaleType.Fit
-	b.Size = UDim2.fromOffset(62, 62)
-	b.AnchorPoint = Vector2.new(1, 0)
-	b.Position = UDim2.new(1, -18, 0, (i - 1) * 84)
-	setImg(b :: any, it[2])
-	b.Parent = pHome
-	local l = utext(b, UDim2.new(1, 30, 0, 18), UDim2.new(0.5, 0, 1, 0), 13, CREAM, Vector2.new(0.5, 0))
-	l.Text = it[3]
-	local dot = uimg("dDot", b, UDim2.fromOffset(20, 20), UDim2.new(1, 2, 0, -2), Vector2.new(1, 0))
-	dot.Visible = false
-	b.Activated:Connect(function()
-		openPanel(it[1])
-	end)
-	sideBtns[it[1]] = { b = b, dot = dot }
-end
-local function drawSide()
-	sideBtns.mission.dot.Visible = missionReady()
-	sideBtns.gift.dot.Visible = loginReady()
-end
-
-local function onData(d: any, inMatch: boolean, td: number?)
-	prof = d
-	mine.inMatch = inMatch
-	if td then
-		srvToday = td
+	local function openPanel(kind: string)
+		pnKind = kind
+		pnGui.Enabled = true
+		drawPanel()
 	end
-	drawHome()
-	drawSide()
-	drawPanel()
-end
 
-local function onReward(m: any)
-	local parts = { "勝敗 " .. m.base }
-	if m.koCoins > 0 then
-		table.insert(parts, "撃破 " .. m.koCoins)
-	end
-	if m.treasure > 0 then
-		table.insert(parts, "お宝 " .. m.treasure)
-	end
-	rewardTxt.Text = "コイン +" .. m.total .. "（" .. table.concat(parts, "・") .. "）"
-	rewardTxt.Visible = true
-	task.delay(Config.Match.RESULT, function()
-		rewardTxt.Visible = false
-	end)
-end
-
-------------------------------------------------------------------------
--- ストーリー（フェーズ7）：会話・結果
-------------------------------------------------------------------------
-local Script = require(Shared:WaitForChild("StoryScript")) :: any
-local storyMode = false
-local storyStage = ""
-local storyHero = "minato" -- 今のストーリーの主人公
-
--- 短いお知らせ
-local toastGui = Instance.new("ScreenGui")
-toastGui.Name = "BC_Toast"
-toastGui.ResetOnSpawn = false
-toastGui.IgnoreGuiInset = true
-toastGui.DisplayOrder = 30
-toastGui.Parent = pgui
-local toastL = utext(toastGui, UDim2.fromOffset(520, 40), UDim2.fromScale(0.5, 0.2), 22, CREAM, Vector2.new(0.5, 0.5))
-toastL.Visible = false
-local toastSeq = 0
-toast = function(text: string)
-	toastSeq += 1
-	local my = toastSeq
-	toastL.Text = text
-	toastL.Visible = true
-	task.delay(3, function()
-		if toastSeq == my then
-			toastL.Visible = false
-		end
-	end)
-end
-
-local dlgGui = Instance.new("ScreenGui")
-dlgGui.Name = "BC_Story"
-dlgGui.ResetOnSpawn = false
-dlgGui.IgnoreGuiInset = true
-dlgGui.DisplayOrder = 20
-dlgGui.Enabled = false
-dlgGui.Parent = pgui
-local dBg = Instance.new("ImageLabel")
-dBg.BackgroundColor3 = NAVY
-dBg.ScaleType = Enum.ScaleType.Crop
-dBg.Size = UDim2.fromScale(1, 1)
-dBg.Parent = dlgGui
-local dShade = Instance.new("Frame")
-dShade.BackgroundColor3 = Color3.new(0, 0, 0)
-dShade.BackgroundTransparency = 0.6
-dShade.Size = UDim2.fromScale(1, 1)
-dShade.Parent = dlgGui
-local dLeft = Instance.new("ImageLabel")
-dLeft.BackgroundTransparency = 1
-dLeft.ScaleType = Enum.ScaleType.Fit
-dLeft.AnchorPoint = Vector2.new(0, 1)
-dLeft.Position = UDim2.new(0.02, 0, 1, 0)
-dLeft.Size = UDim2.fromScale(0.36, 0.92)
-dLeft.Parent = dlgGui
-local dRight = Instance.new("ImageLabel")
-dRight.BackgroundTransparency = 1
-dRight.ScaleType = Enum.ScaleType.Fit
-dRight.AnchorPoint = Vector2.new(1, 1)
-dRight.Position = UDim2.new(0.98, 0, 0.74, 0)
-dRight.Size = UDim2.fromScale(0.34, 0.6)
-dRight.Parent = dlgGui
-local dUi = Instance.new("Frame")
-dUi.BackgroundTransparency = 1
-dUi.Size = UDim2.fromScale(1, 1)
-dUi.Parent = dlgGui
-local dScale = Instance.new("UIScale")
-dScale.Parent = dUi
-local function fitDlg()
-	local vp = workspace.CurrentCamera.ViewportSize
-	local sc = math.clamp(math.min(vp.X / 900, vp.Y / 520), 0.55, 1.25)
-	dScale.Scale = sc
-	dUi.Size = UDim2.fromScale(1 / sc, 1 / sc)
-end
-fitDlg()
-workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitDlg)
-local dBox = card(dUi, UDim2.new(1, -40, 0, 130), UDim2.new(0, 20, 1, -142))
-local dName = utext(dBox, UDim2.fromOffset(260, 30), UDim2.fromOffset(16, 6), 22, YEL)
-dName.TextXAlignment = Enum.TextXAlignment.Left
-local dText = utext(dBox, UDim2.new(1, -32, 1, -44), UDim2.fromOffset(16, 38), 20)
-dText.Font = Enum.Font.GothamBold
-dText.TextXAlignment = Enum.TextXAlignment.Left
-dText.TextYAlignment = Enum.TextYAlignment.Top
-dText.TextWrapped = true
-dText.TextStrokeTransparency = 0.6
-local dNext = utext(dBox, UDim2.fromOffset(40, 24), UDim2.new(1, -44, 1, -28), 18, YEL)
-dNext.Text = "▼"
-local dSkip = homeBtnMake(dUi, "スキップ", UDim2.fromOffset(120, 44), UDim2.new(1, -16, 0, 12), Vector2.new(1, 0))
-local dTap = Instance.new("TextButton")
-dTap.BackgroundTransparency = 1
-dTap.Text = ""
-dTap.Size = UDim2.fromScale(1, 1)
-dTap.ZIndex = 0
-dTap.Parent = dlgGui
-
-local dlgSeq = 0
--- lines を順に見せる。終わったら done
-local function runDialogue(lines: { any }, bg: string, enemy: string, done: () -> ())
-	dlgSeq += 1
-	local my = dlgSeq
-	dBg.Image = IMG[bg] or ""
-	dlgGui.Enabled = true
-	local i = 0
-	local typing = false
-	local full = ""
-	local conns: { RBXScriptConnection } = {}
-	local finished = false
-	local function finish()
-		if finished then
-			return
-		end
-		finished = true
-		for _, c in conns do
-			c:Disconnect()
-		end
-		dlgGui.Enabled = false
-		done()
-	end
-	local function show()
-		i += 1
-		local ln = lines[i]
-		if not ln or dlgSeq ~= my then
-			finish()
-			return
-		end
-		local who, face, text = ln[1], ln[2], ln[3]
-		local isMe = who == storyHero
-		dName.Text = Script.names[who] or who
-		if isMe then
-			setImg(dLeft, "por_" .. storyHero .. "_" .. face)
-		else
-			setImg(dRight, "por_" .. who .. "_" .. face)
-		end
-		dLeft.ImageColor3 = if isMe then Color3.new(1, 1, 1) else Color3.fromRGB(120, 120, 140)
-		dRight.ImageColor3 = if isMe then Color3.fromRGB(120, 120, 140) else Color3.new(1, 1, 1)
-		full = text
-		dText.Text = text
-		dText.MaxVisibleGraphemes = 0
-		typing = true
-		task.spawn(function()
-			local n = utf8.len(text) or #text
-			for k = 1, n do
-				if not typing or dlgSeq ~= my then
-					break
-				end
-				dText.MaxVisibleGraphemes = k
-				task.wait(0.03)
-			end
-			dText.MaxVisibleGraphemes = -1
-			typing = false
-		end)
-	end
-	-- 最初の立ち絵
-	setImg(dLeft, "por_" .. storyHero .. "_normal")
-	setImg(dRight, "por_" .. enemy .. "_normal")
-	table.insert(conns, dTap.Activated:Connect(function()
-		if typing then
-			typing = false
-			dText.MaxVisibleGraphemes = -1
-		else
-			show()
-		end
-	end))
-	table.insert(conns, dSkip.Activated:Connect(finish))
-	show()
-	local _ = full
-end
-
--- 結果パネル
-local resGui = Instance.new("ScreenGui")
-resGui.Name = "BC_Result"
-resGui.ResetOnSpawn = false
-resGui.IgnoreGuiInset = true
-resGui.DisplayOrder = 15
-resGui.Enabled = false
-resGui.Parent = pgui
-local rUi = Instance.new("Frame")
-rUi.BackgroundColor3 = Color3.new(0, 0, 0)
-rUi.BackgroundTransparency = 0.45
-rUi.Size = UDim2.fromScale(1, 1)
-rUi.Parent = resGui
-local rScale = Instance.new("UIScale")
-rScale.Parent = rUi
-local function fitRes()
-	local vp = workspace.CurrentCamera.ViewportSize
-	local sc = math.clamp(math.min(vp.X / 900, vp.Y / 520), 0.55, 1.25)
-	rScale.Scale = sc
-	rUi.Size = UDim2.fromScale(1 / sc, 1 / sc)
-end
-fitRes()
-workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitRes)
-local rCard = card(rUi, UDim2.fromOffset(460, 360), UDim2.fromScale(0.5, 0.5))
-rCard.AnchorPoint = Vector2.new(0.5, 0.5)
-local rTitle = utext(rCard, UDim2.new(1, 0, 0, 50), UDim2.fromOffset(0, 8), 40, YEL)
-local rBody = utext(rCard, UDim2.new(1, -40, 0, 200), UDim2.fromOffset(20, 64), 19)
-rBody.Font = Enum.Font.GothamBold
-rBody.RichText = true
-rBody.TextYAlignment = Enum.TextYAlignment.Top
-rBody.LineHeight = 1.25
-local rNext, rNextL = homeBtnMake(rCard, "次のステージへ", UDim2.fromOffset(140, 46), UDim2.new(0, 14, 1, -60))
-local rRetry = homeBtnMake(rCard, "もう一度", UDim2.fromOffset(140, 46), UDim2.new(0.5, 0, 1, -60), Vector2.new(0.5, 0))
-local rMap = homeBtnMake(rCard, "マップに戻る", UDim2.fromOffset(140, 46), UDim2.new(1, -154, 1, -60))
-local _ = rNextL
-
-local function enemyOfStage(id: string): string
-	local sc = (Script[storyHero] or Script.minato)[id]
-	return if sc then sc.enemy else "thug"
-end
-
-local function preDialogue(id: string)
-	resGui.Enabled = false
-	homeGui.Enabled = false
-	local sc = (Script[storyHero] or Script.minato)[id]
-	if not sc then
-		ev:FireServer({ t = "storyGo" })
-		return
-	end
-	runDialogue(sc.pre, sc.bg, sc.enemy, function()
-		ev:FireServer({ t = "storyGo" })
-	end)
-end
-
-local function fmtTime(sec: number): string
-	return string.format("%d:%02d", sec // 60, sec % 60)
-end
-
-local function showResult(m: any)
-	rTitle.Text = if m.clear then "クリア！" else "失敗…"
-	rTitle.TextColor3 = if m.clear then YEL else Color3.fromRGB(150, 170, 230)
-	local lines = {}
-	if m.clear then
-		table.insert(lines, "クリアタイム　" .. fmtTime(m.time))
-		table.insert(lines, "残りHPボーナス　+" .. m.hpBonus)
-		table.insert(lines, "残り時間ボーナス　+" .. m.timeBonus)
-		table.insert(lines, "<font color=\"#FFD21E\">スコア　" .. m.score .. "</font>　（ベスト " .. m.best .. "）")
-		table.insert(lines, "報酬コイン　+" .. m.coins .. (if m.first then "（初回クリア）" else ""))
-	else
-		local hc = Config.Characters[Stats.charIndex(storyHero) or 1]
-		table.insert(lines, hc.name .. "が目を回してしまった……")
-		table.insert(lines, "強化してから、もう一度ためそう")
-	end
-	if m.treasure and m.treasure > 0 then
-		table.insert(lines, "お宝コイン　+" .. m.treasure)
-	end
-	rBody.Text = table.concat(lines, "\n")
-	rNext.Visible = m.nxt ~= nil
-	resGui.Enabled = true
-end
-
-local lastNxt: string? = nil
-rNext.Activated:Connect(function()
-	if lastNxt then
-		resGui.Enabled = false
-		ev:FireServer({ t = "storyNext" })
-	end
-end)
-rRetry.Activated:Connect(function()
-	resGui.Enabled = false
-	ev:FireServer({ t = "storyRetry" })
-end)
-rMap.Activated:Connect(function()
-	resGui.Enabled = false
-	ev:FireServer({ t = "home" })
-	toast("マップに戻っています…")
-	homeGui.Enabled = true
-	showTab("story")
-end)
-
-storyModeRef = function()
-	return storyMode
-end
-local function onMode(m: any)
-	storyMode = m.story == true
-	storyStage = m.stage
-	if type(m.who) == "string" and Script[m.who] then
-		storyHero = m.who
-	end
-	if storyMode then
-		preDialogue(m.stage)
-	end
-end
-
-local function onStoryResult(m: any)
-	lastNxt = m.nxt
-	phase = "result"
-	winTeam = if m.clear then 1 else 2
-	task.delay(1.6, function()
-		local sc = (Script[storyHero] or Script.minato)[m.stage]
-		if m.clear and sc then
-			runDialogue(sc.post, sc.bgAfter, sc.enemy, function()
-				showResult(m)
-			end)
-		else
-			showResult(m)
-		end
-	end)
-end
-local _ = enemyOfStage
-
-local function setCell(x: number, y: number, v: number)
-	grid[x][y] = v
-	local k = Grid.key(x, y)
-	sprKill(cellSpr[k])
-	cellSpr[k] = nil
-end
-
-------------------------------------------------------------------------
--- チーム画面（試合の前）
-------------------------------------------------------------------------
-local teamGui = Instance.new("ScreenGui")
-teamGui.Name = "BC_Team"
-teamGui.ResetOnSpawn = false
-teamGui.IgnoreGuiInset = true
-teamGui.DisplayOrder = 12
-teamGui.Enabled = false
-teamGui.Parent = pgui
-local tBg = Instance.new("Frame")
-tBg.BackgroundColor3 = NAVY
-tBg.BackgroundTransparency = 0.2
-tBg.Size = UDim2.fromScale(1, 1)
-tBg.Parent = teamGui
-local tUi = Instance.new("Frame")
-tUi.BackgroundTransparency = 1
-tUi.Size = UDim2.fromScale(1, 1)
-tUi.Parent = tBg
-local tScale = Instance.new("UIScale")
-tScale.Parent = tUi
-local function fitTeam()
-	local vp = workspace.CurrentCamera.ViewportSize
-	local sc = math.clamp(math.min(vp.X / 820, vp.Y / 500), 0.5, 1.3)
-	tScale.Scale = sc
-	tUi.Size = UDim2.fromScale(1 / sc, 1 / sc)
-end
-fitTeam()
-workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitTeam)
-
-local tTitle = utext(tUi, UDim2.fromOffset(400, 36), UDim2.new(0.5, 0, 0, 14), 28, YEL, Vector2.new(0.5, 0))
-tTitle.Text = "チーム編成"
-local tTime = utext(tUi, UDim2.fromOffset(400, 24), UDim2.new(0.5, 0, 0, 52), 18, CREAM, Vector2.new(0.5, 0))
-local tHint = utext(tUi, UDim2.fromOffset(600, 20), UDim2.new(0.5, 0, 1, -86), 14, CREAM, Vector2.new(0.5, 0))
-tHint.Text = "CPU の枠をタップすると、そのチームに移れます"
-tHint.Position = UDim2.new(0.5, 0, 1, -84)
-local vs = utext(tUi, UDim2.fromOffset(80, 60), UDim2.new(0.5, 0, 0, 84 + 165), 40, YEL, Vector2.new(0.5, 0.5))
-vs.Text = "VS"
-if SS.tmVs then
-	-- 文字は絵の上にのせる（絵に文字は入れない）
-	local vi = uimg("tmVs", tUi, UDim2.fromOffset(150, 118), UDim2.new(0, 0, 0, 0), Vector2.new(0.5, 0.5))
-	vi.Position = UDim2.new(0.5, 0, 0, 84 + 165)
-	vi.ZIndex = 0
-	vs.ZIndex = 2
-end
-
-type TSlot = { b: ImageButton, st: UIStroke, ring: ImageLabel, face: ImageLabel, name: TextLabel, sub: TextLabel, stat: TextLabel, you: TextLabel, bgi: ImageLabel?, ok: ImageLabel }
-local tSlots: { TSlot } = {}
-local RED = Color3.fromRGB(255, 107, 107)
-local BLUE = Color3.fromRGB(90, 200, 255)
-for slot = 1, Config.Match.TEAM_SIZE * 2 do
-	local team = if slot <= Config.Match.TEAM_SIZE then 1 else 2
-	local row = (slot - 1) % Config.Match.TEAM_SIZE
-	local b = Instance.new("ImageButton")
-	b.AutoButtonColor = false
-	b.BackgroundColor3 = if team == 1 then Color3.fromRGB(70, 30, 50) else Color3.fromRGB(25, 45, 80)
-	b.BackgroundTransparency = 0.1
-	b.Size = UDim2.fromOffset(286, 104)
-	b.AnchorPoint = Vector2.new(if team == 1 then 1 else 0, 0)
-	b.Position = UDim2.new(0.5, if team == 1 then -66 else 66, 0, 84 + row * 112)
-	b.Parent = tUi
-	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 14)
-	local st = Instance.new("UIStroke")
-	st.Thickness = 3
-	st.Color = if team == 1 then RED else BLUE
-	st.Parent = b
-	local bgi: ImageLabel? = nil
-	local frameName = if team == 1 then "tmSlotRed" else "tmSlotBlue"
-	if SS[frameName] then
+	-- ホームの右：ミッション・プレゼント・お知らせ
+	type SideB = { b: ImageButton, dot: ImageLabel }
+	local sideBtns: { [string]: SideB } = {}
+	for i, it in { { "mission", "dMission", "ミッション" }, { "gift", "dGift", "プレゼント" }, { "news", "dNews", "お知らせ" } } do
+		local b = Instance.new("ImageButton")
 		b.BackgroundTransparency = 1
-		st.Enabled = false
-		local im = uimg(frameName, b, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0))
-		im.ScaleType = Enum.ScaleType.Stretch
-		bgi = im
+		b.ScaleType = Enum.ScaleType.Fit
+		b.Size = UDim2.fromOffset(62, 62)
+		b.AnchorPoint = Vector2.new(1, 0)
+		b.Position = UDim2.new(1, -18, 0, (i - 1) * 84)
+		setImg(b :: any, it[2])
+		b.Parent = pHome
+		local l = utext(b, UDim2.new(1, 30, 0, 18), UDim2.new(0.5, 0, 1, 0), 13, CREAM, Vector2.new(0.5, 0))
+		l.Text = it[3]
+		local dot = uimg("dDot", b, UDim2.fromOffset(20, 20), UDim2.new(1, 2, 0, -2), Vector2.new(1, 0))
+		dot.Visible = false
+		b.Activated:Connect(function()
+			openPanel(it[1])
+		end)
+		sideBtns[it[1]] = { b = b, dot = dot }
 	end
-	local face = uimg("face_minato", b, UDim2.fromOffset(58, 58), UDim2.fromOffset(52, 52), Vector2.new(0.5, 0.5))
-	local ring = uimg(if team == 1 then "faceRed" else "faceBlue", b, UDim2.fromOffset(74, 74), UDim2.fromOffset(52, 52), Vector2.new(0.5, 0.5))
-	ring.Visible = bgi == nil -- 枠の絵に丸があるときは使わない
-	local name = utext(b, UDim2.fromOffset(170, 28), UDim2.fromOffset(100, 14), 20)
-	name.TextXAlignment = Enum.TextXAlignment.Left
-	name.TextTruncate = Enum.TextTruncate.AtEnd
-	local sub = utext(b, UDim2.fromOffset(170, 20), UDim2.fromOffset(100, 44), 15, YEL)
-	sub.TextXAlignment = Enum.TextXAlignment.Left
-	local stat = utext(b, UDim2.fromOffset(120, 20), UDim2.new(1, -48, 1, -32), 14, CREAM, Vector2.new(1, 0))
-	local ok = uimg("tmNo", b, UDim2.fromOffset(28, 28), UDim2.new(1, -16, 1, -36), Vector2.new(1, 0))
-	stat.TextXAlignment = Enum.TextXAlignment.Right
-	local you = utext(b, UDim2.fromOffset(60, 18), UDim2.new(1, -26, 0, 14), 13, YEL, Vector2.new(1, 0))
-	you.Text = "あなた"
-	you.Visible = false
-	b.Activated:Connect(function()
-		ev:FireServer({ t = "slot", s = slot })
-	end)
-	tSlots[slot] = { b = b, st = st, ring = ring, face = face, name = name, sub = sub, stat = stat, you = you, bgi = bgi, ok = ok }
-end
-
-local tReady, tReadyL = homeBtnMake(tUi, "準備OK", UDim2.fromOffset(200, 54), UDim2.new(0.5, 10, 1, -16), Vector2.new(0, 1))
-local tBack = homeBtnMake(tUi, "もどる", UDim2.fromOffset(140, 54), UDim2.new(0.5, -10, 1, -16), Vector2.new(1, 1))
-local myRdy = false
-tReady.Activated:Connect(function()
-	ev:FireServer({ t = "rdy" })
-end)
-
-local lastLobby: any = nil
-local function drawTeam()
-	local m = lastLobby
-	if not m then
-		return
+	local function drawSide()
+		sideBtns.mission.dot.Visible = missionReady()
+		sideBtns.gift.dot.Visible = loginReady()
 	end
-	local inIt = false
-	for slot, d in m.slots do
-		if d.uid == me.UserId then
-			inIt = true
-			myRdy = d.r
+
+	onData = function(d: any, inMatch: boolean, td: number?)
+		prof = d
+		mine.inMatch = inMatch
+		if td then
+			srvToday = td
 		end
+		drawHome()
+		drawSide()
+		drawPanel()
 	end
-	teamGui.Enabled = inIt and phase == "lobby" and not homeGui.Enabled
-	if not teamGui.Enabled then
-		return
+
+	onReward = function(m: any)
+		local parts = { "勝敗 " .. m.base }
+		if m.koCoins > 0 then
+			table.insert(parts, "撃破 " .. m.koCoins)
+		end
+		if m.treasure > 0 then
+			table.insert(parts, "お宝 " .. m.treasure)
+		end
+		rewardTxt.Text = "コイン +" .. m.total .. "（" .. table.concat(parts, "・") .. "）"
+		rewardTxt.Visible = true
+		task.delay(Config.Match.RESULT, function()
+			rewardTxt.Visible = false
+		end)
 	end
-	tTime.Text = "開始まで " .. m.sec .. " 秒"
-	for slot, ts in tSlots do
-		local d = m.slots[slot] or m.slots[tostring(slot)]
-		local team = if slot <= Config.Match.TEAM_SIZE then 1 else 2
-		if d then
-			local ci = Stats.charIndex(d.c) or 1
-			local ch = Config.Characters[ci]
-			setImg(ts.face, "face_" .. d.c)
-			local human = d.uid ~= 0
-			local isMe = d.uid == me.UserId
-			ts.name.Text = if human then d.n else "CPU"
-			ts.sub.Text = ch.name .. (if human then "  Lv" .. (d.lv or 1) else "")
-			ts.you.Visible = isMe
-			if human then
-				ts.stat.Text = if d.r then "準備OK" else "準備中…"
-				ts.stat.TextColor3 = if d.r then Color3.fromRGB(120, 255, 140) else CREAM
-				setImg(ts.ok, if d.r then "tmOk" else "tmNo")
-				ts.ok.Visible = true
-			else
-				ts.stat.Text = "タップで入る"
-				ts.stat.TextColor3 = CREAM
-				ts.ok.Visible = false
+
+	------------------------------------------------------------------------
+end
+local _
+local onMode
+local onStoryResult
+local _
+local setCell
+do
+	-- ストーリー（フェーズ7）：会話・結果
+	------------------------------------------------------------------------
+	local Script = require(Shared:WaitForChild("StoryScript")) :: any
+	local storyMode = false
+	local storyStage = ""
+	local storyHero = "minato" -- 今のストーリーの主人公
+
+	-- 短いお知らせ
+	local toastGui = Instance.new("ScreenGui")
+	toastGui.Name = "BC_Toast"
+	toastGui.ResetOnSpawn = false
+	toastGui.IgnoreGuiInset = true
+	toastGui.DisplayOrder = 30
+	toastGui.Parent = pgui
+	local toastL = utext(toastGui, UDim2.fromOffset(520, 40), UDim2.fromScale(0.5, 0.2), 22, CREAM, Vector2.new(0.5, 0.5))
+	toastL.Visible = false
+	local toastSeq = 0
+	toast = function(text: string)
+		toastSeq += 1
+		local my = toastSeq
+		toastL.Text = text
+		toastL.Visible = true
+		task.delay(3, function()
+			if toastSeq == my then
+				toastL.Visible = false
 			end
-			ts.face.ImageTransparency = if human then 0 else 0.35
-			ts.st.Color = if isMe then YEL elseif team == 1 then RED else BLUE
-			ts.st.Thickness = if isMe then 4 else 3
-			ts.st.Enabled = ts.bgi == nil or isMe -- 自分の枠は黄色でかこむ
+		end)
+	end
+
+	local dlgGui = Instance.new("ScreenGui")
+	dlgGui.Name = "BC_Story"
+	dlgGui.ResetOnSpawn = false
+	dlgGui.IgnoreGuiInset = true
+	dlgGui.DisplayOrder = 20
+	dlgGui.Enabled = false
+	dlgGui.Parent = pgui
+	local dBg = Instance.new("ImageLabel")
+	dBg.BackgroundColor3 = NAVY
+	dBg.ScaleType = Enum.ScaleType.Crop
+	dBg.Size = UDim2.fromScale(1, 1)
+	dBg.Parent = dlgGui
+	local dShade = Instance.new("Frame")
+	dShade.BackgroundColor3 = Color3.new(0, 0, 0)
+	dShade.BackgroundTransparency = 0.6
+	dShade.Size = UDim2.fromScale(1, 1)
+	dShade.Parent = dlgGui
+	local dLeft = Instance.new("ImageLabel")
+	dLeft.BackgroundTransparency = 1
+	dLeft.ScaleType = Enum.ScaleType.Fit
+	dLeft.AnchorPoint = Vector2.new(0, 1)
+	dLeft.Position = UDim2.new(0.02, 0, 1, 0)
+	dLeft.Size = UDim2.fromScale(0.36, 0.92)
+	dLeft.Parent = dlgGui
+	local dRight = Instance.new("ImageLabel")
+	dRight.BackgroundTransparency = 1
+	dRight.ScaleType = Enum.ScaleType.Fit
+	dRight.AnchorPoint = Vector2.new(1, 1)
+	dRight.Position = UDim2.new(0.98, 0, 0.74, 0)
+	dRight.Size = UDim2.fromScale(0.34, 0.6)
+	dRight.Parent = dlgGui
+	local dUi = Instance.new("Frame")
+	dUi.BackgroundTransparency = 1
+	dUi.Size = UDim2.fromScale(1, 1)
+	dUi.Parent = dlgGui
+	local dScale = Instance.new("UIScale")
+	dScale.Parent = dUi
+	local function fitDlg()
+		local vp = workspace.CurrentCamera.ViewportSize
+		local sc = math.clamp(math.min(vp.X / 900, vp.Y / 520), 0.55, 1.25)
+		dScale.Scale = sc
+		dUi.Size = UDim2.fromScale(1 / sc, 1 / sc)
+	end
+	fitDlg()
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitDlg)
+	local dBox = card(dUi, UDim2.new(1, -40, 0, 130), UDim2.new(0, 20, 1, -142))
+	local dName = utext(dBox, UDim2.fromOffset(260, 30), UDim2.fromOffset(16, 6), 22, YEL)
+	dName.TextXAlignment = Enum.TextXAlignment.Left
+	local dText = utext(dBox, UDim2.new(1, -32, 1, -44), UDim2.fromOffset(16, 38), 20)
+	dText.Font = Enum.Font.GothamBold
+	dText.TextXAlignment = Enum.TextXAlignment.Left
+	dText.TextYAlignment = Enum.TextYAlignment.Top
+	dText.TextWrapped = true
+	dText.TextStrokeTransparency = 0.6
+	local dNext = utext(dBox, UDim2.fromOffset(40, 24), UDim2.new(1, -44, 1, -28), 18, YEL)
+	dNext.Text = "▼"
+	local dSkip = homeBtnMake(dUi, "スキップ", UDim2.fromOffset(120, 44), UDim2.new(1, -16, 0, 12), Vector2.new(1, 0))
+	local dTap = Instance.new("TextButton")
+	dTap.BackgroundTransparency = 1
+	dTap.Text = ""
+	dTap.Size = UDim2.fromScale(1, 1)
+	dTap.ZIndex = 0
+	dTap.Parent = dlgGui
+
+	local dlgSeq = 0
+	-- lines を順に見せる。終わったら done
+	local function runDialogue(lines: { any }, bg: string, enemy: string, done: () -> ())
+		dlgSeq += 1
+		local my = dlgSeq
+		dBg.Image = IMG[bg] or ""
+		dlgGui.Enabled = true
+		local i = 0
+		local typing = false
+		local full = ""
+		local conns: { RBXScriptConnection } = {}
+		local finished = false
+		local function finish()
+			if finished then
+				return
+			end
+			finished = true
+			for _, c in conns do
+				c:Disconnect()
+			end
+			dlgGui.Enabled = false
+			done()
+		end
+		local function show()
+			i += 1
+			local ln = lines[i]
+			if not ln or dlgSeq ~= my then
+				finish()
+				return
+			end
+			local who, face, text = ln[1], ln[2], ln[3]
+			local isMe = who == storyHero
+			dName.Text = Script.names[who] or who
+			if isMe then
+				setImg(dLeft, "por_" .. storyHero .. "_" .. face)
+			else
+				setImg(dRight, "por_" .. who .. "_" .. face)
+			end
+			dLeft.ImageColor3 = if isMe then Color3.new(1, 1, 1) else Color3.fromRGB(120, 120, 140)
+			dRight.ImageColor3 = if isMe then Color3.fromRGB(120, 120, 140) else Color3.new(1, 1, 1)
+			full = text
+			dText.Text = text
+			dText.MaxVisibleGraphemes = 0
+			typing = true
+			task.spawn(function()
+				local n = utf8.len(text) or #text
+				for k = 1, n do
+					if not typing or dlgSeq ~= my then
+						break
+					end
+					dText.MaxVisibleGraphemes = k
+					task.wait(0.03)
+				end
+				dText.MaxVisibleGraphemes = -1
+				typing = false
+			end)
+		end
+		-- 最初の立ち絵
+		setImg(dLeft, "por_" .. storyHero .. "_normal")
+		setImg(dRight, "por_" .. enemy .. "_normal")
+		table.insert(conns, dTap.Activated:Connect(function()
+			if typing then
+				typing = false
+				dText.MaxVisibleGraphemes = -1
+			else
+				show()
+			end
+		end))
+		table.insert(conns, dSkip.Activated:Connect(finish))
+		show()
+		local _ = full
+	end
+
+	-- 結果パネル
+	local resGui = Instance.new("ScreenGui")
+	resGui.Name = "BC_Result"
+	resGui.ResetOnSpawn = false
+	resGui.IgnoreGuiInset = true
+	resGui.DisplayOrder = 15
+	resGui.Enabled = false
+	resGui.Parent = pgui
+	local rUi = Instance.new("Frame")
+	rUi.BackgroundColor3 = Color3.new(0, 0, 0)
+	rUi.BackgroundTransparency = 0.45
+	rUi.Size = UDim2.fromScale(1, 1)
+	rUi.Parent = resGui
+	local rScale = Instance.new("UIScale")
+	rScale.Parent = rUi
+	local function fitRes()
+		local vp = workspace.CurrentCamera.ViewportSize
+		local sc = math.clamp(math.min(vp.X / 900, vp.Y / 520), 0.55, 1.25)
+		rScale.Scale = sc
+		rUi.Size = UDim2.fromScale(1 / sc, 1 / sc)
+	end
+	fitRes()
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitRes)
+	local rCard = card(rUi, UDim2.fromOffset(460, 360), UDim2.fromScale(0.5, 0.5))
+	rCard.AnchorPoint = Vector2.new(0.5, 0.5)
+	local rTitle = utext(rCard, UDim2.new(1, 0, 0, 50), UDim2.fromOffset(0, 8), 40, YEL)
+	local rBody = utext(rCard, UDim2.new(1, -40, 0, 200), UDim2.fromOffset(20, 64), 19)
+	rBody.Font = Enum.Font.GothamBold
+	rBody.RichText = true
+	rBody.TextYAlignment = Enum.TextYAlignment.Top
+	rBody.LineHeight = 1.25
+	local rNext, rNextL = homeBtnMake(rCard, "次のステージへ", UDim2.fromOffset(140, 46), UDim2.new(0, 14, 1, -60))
+	local rRetry = homeBtnMake(rCard, "もう一度", UDim2.fromOffset(140, 46), UDim2.new(0.5, 0, 1, -60), Vector2.new(0.5, 0))
+	local rMap = homeBtnMake(rCard, "マップに戻る", UDim2.fromOffset(140, 46), UDim2.new(1, -154, 1, -60))
+	_ = rNextL
+
+	local function enemyOfStage(id: string): string
+		local sc = (Script[storyHero] or Script.minato)[id]
+		return if sc then sc.enemy else "thug"
+	end
+
+	local function preDialogue(id: string)
+		resGui.Enabled = false
+		homeGui.Enabled = false
+		local sc = (Script[storyHero] or Script.minato)[id]
+		if not sc then
+			ev:FireServer({ t = "storyGo" })
+			return
+		end
+		runDialogue(sc.pre, sc.bg, sc.enemy, function()
+			ev:FireServer({ t = "storyGo" })
+		end)
+	end
+
+	local function fmtTime(sec: number): string
+		return string.format("%d:%02d", sec // 60, sec % 60)
+	end
+
+	local function showResult(m: any)
+		rTitle.Text = if m.clear then "クリア！" else "失敗…"
+		rTitle.TextColor3 = if m.clear then YEL else Color3.fromRGB(150, 170, 230)
+		local lines = {}
+		if m.clear then
+			table.insert(lines, "クリアタイム　" .. fmtTime(m.time))
+			table.insert(lines, "残りHPボーナス　+" .. m.hpBonus)
+			table.insert(lines, "残り時間ボーナス　+" .. m.timeBonus)
+			table.insert(lines, "<font color=\"#FFD21E\">スコア　" .. m.score .. "</font>　（ベスト " .. m.best .. "）")
+			table.insert(lines, "報酬コイン　+" .. m.coins .. (if m.first then "（初回クリア）" else ""))
+		else
+			local hc = Config.Characters[Stats.charIndex(storyHero) or 1]
+			table.insert(lines, hc.name .. "が目を回してしまった……")
+			table.insert(lines, "強化してから、もう一度ためそう")
+		end
+		if m.treasure and m.treasure > 0 then
+			table.insert(lines, "お宝コイン　+" .. m.treasure)
+		end
+		rBody.Text = table.concat(lines, "\n")
+		rNext.Visible = m.nxt ~= nil
+		resGui.Enabled = true
+	end
+
+	local lastNxt: string? = nil
+	rNext.Activated:Connect(function()
+		if lastNxt then
+			resGui.Enabled = false
+			ev:FireServer({ t = "storyNext" })
+		end
+	end)
+	rRetry.Activated:Connect(function()
+		resGui.Enabled = false
+		ev:FireServer({ t = "storyRetry" })
+	end)
+	rMap.Activated:Connect(function()
+		resGui.Enabled = false
+		ev:FireServer({ t = "home" })
+		toast("マップに戻っています…")
+		homeGui.Enabled = true
+		showTab("story")
+	end)
+
+	storyModeRef = function()
+		return storyMode
+	end
+	onMode = function(m: any)
+		storyMode = m.story == true
+		storyStage = m.stage
+		if type(m.who) == "string" and Script[m.who] then
+			storyHero = m.who
+		end
+		if storyMode then
+			preDialogue(m.stage)
 		end
 	end
-	tReadyL.Text = if myRdy then "準備OK！" else "準備OK"
-	setImg(tReady :: any, if myRdy then "dBtnOn" else "dBtn")
-end
-tBack.Activated:Connect(function()
-	ev:FireServer({ t = "home" })
-	teamGui.Enabled = false
-	openHome()
-end)
 
+	onStoryResult = function(m: any)
+		lastNxt = m.nxt
+		phase = "result"
+		winTeam = if m.clear then 1 else 2
+		task.delay(1.6, function()
+			local sc = (Script[storyHero] or Script.minato)[m.stage]
+			if m.clear and sc then
+				runDialogue(sc.post, sc.bgAfter, sc.enemy, function()
+					showResult(m)
+				end)
+			else
+				showResult(m)
+			end
+		end)
+	end
+	_ = enemyOfStage
+
+	setCell = function(x: number, y: number, v: number)
+		grid[x][y] = v
+		local k = Grid.key(x, y)
+		sprKill(cellSpr[k])
+		cellSpr[k] = nil
+	end
+
+	------------------------------------------------------------------------
+end
+local teamGui
+local lastLobby: any
+local drawTeam
+do
+	-- チーム画面（試合の前）
+	------------------------------------------------------------------------
+	teamGui = Instance.new("ScreenGui")
+	teamGui.Name = "BC_Team"
+	teamGui.ResetOnSpawn = false
+	teamGui.IgnoreGuiInset = true
+	teamGui.DisplayOrder = 12
+	teamGui.Enabled = false
+	teamGui.Parent = pgui
+	local tBg = Instance.new("Frame")
+	tBg.BackgroundColor3 = NAVY
+	tBg.BackgroundTransparency = 0.2
+	tBg.Size = UDim2.fromScale(1, 1)
+	tBg.Parent = teamGui
+	local tUi = Instance.new("Frame")
+	tUi.BackgroundTransparency = 1
+	tUi.Size = UDim2.fromScale(1, 1)
+	tUi.Parent = tBg
+	local tScale = Instance.new("UIScale")
+	tScale.Parent = tUi
+	local function fitTeam()
+		local vp = workspace.CurrentCamera.ViewportSize
+		local sc = math.clamp(math.min(vp.X / 820, vp.Y / 500), 0.5, 1.3)
+		tScale.Scale = sc
+		tUi.Size = UDim2.fromScale(1 / sc, 1 / sc)
+	end
+	fitTeam()
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitTeam)
+
+	local tTitle = utext(tUi, UDim2.fromOffset(400, 36), UDim2.new(0.5, 0, 0, 14), 28, YEL, Vector2.new(0.5, 0))
+	tTitle.Text = "チーム編成"
+	local tTime = utext(tUi, UDim2.fromOffset(400, 24), UDim2.new(0.5, 0, 0, 52), 18, CREAM, Vector2.new(0.5, 0))
+	local tHint = utext(tUi, UDim2.fromOffset(600, 20), UDim2.new(0.5, 0, 1, -86), 14, CREAM, Vector2.new(0.5, 0))
+	tHint.Text = "CPU の枠をタップすると、そのチームに移れます"
+	tHint.Position = UDim2.new(0.5, 0, 1, -84)
+	local vs = utext(tUi, UDim2.fromOffset(80, 60), UDim2.new(0.5, 0, 0, 84 + 165), 40, YEL, Vector2.new(0.5, 0.5))
+	vs.Text = "VS"
+	if SS.tmVs then
+		-- 文字は絵の上にのせる（絵に文字は入れない）
+		local vi = uimg("tmVs", tUi, UDim2.fromOffset(150, 118), UDim2.new(0, 0, 0, 0), Vector2.new(0.5, 0.5))
+		vi.Position = UDim2.new(0.5, 0, 0, 84 + 165)
+		vi.ZIndex = 0
+		vs.ZIndex = 2
+	end
+
+	type TSlot = { b: ImageButton, st: UIStroke, ring: ImageLabel, face: ImageLabel, name: TextLabel, sub: TextLabel, stat: TextLabel, you: TextLabel, bgi: ImageLabel?, ok: ImageLabel }
+	local tSlots: { TSlot } = {}
+	local RED = Color3.fromRGB(255, 107, 107)
+	local BLUE = Color3.fromRGB(90, 200, 255)
+	for slot = 1, Config.Match.TEAM_SIZE * 2 do
+		local team = if slot <= Config.Match.TEAM_SIZE then 1 else 2
+		local row = (slot - 1) % Config.Match.TEAM_SIZE
+		local b = Instance.new("ImageButton")
+		b.AutoButtonColor = false
+		b.BackgroundColor3 = if team == 1 then Color3.fromRGB(70, 30, 50) else Color3.fromRGB(25, 45, 80)
+		b.BackgroundTransparency = 0.1
+		b.Size = UDim2.fromOffset(286, 104)
+		b.AnchorPoint = Vector2.new(if team == 1 then 1 else 0, 0)
+		b.Position = UDim2.new(0.5, if team == 1 then -66 else 66, 0, 84 + row * 112)
+		b.Parent = tUi
+		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 14)
+		local st = Instance.new("UIStroke")
+		st.Thickness = 3
+		st.Color = if team == 1 then RED else BLUE
+		st.Parent = b
+		local bgi: ImageLabel? = nil
+		local frameName = if team == 1 then "tmSlotRed" else "tmSlotBlue"
+		if SS[frameName] then
+			b.BackgroundTransparency = 1
+			st.Enabled = false
+			local im = uimg(frameName, b, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0))
+			im.ScaleType = Enum.ScaleType.Stretch
+			bgi = im
+		end
+		local face = uimg("face_minato", b, UDim2.fromOffset(58, 58), UDim2.fromOffset(52, 52), Vector2.new(0.5, 0.5))
+		local ring = uimg(if team == 1 then "faceRed" else "faceBlue", b, UDim2.fromOffset(74, 74), UDim2.fromOffset(52, 52), Vector2.new(0.5, 0.5))
+		ring.Visible = bgi == nil -- 枠の絵に丸があるときは使わない
+		local name = utext(b, UDim2.fromOffset(170, 28), UDim2.fromOffset(100, 14), 20)
+		name.TextXAlignment = Enum.TextXAlignment.Left
+		name.TextTruncate = Enum.TextTruncate.AtEnd
+		local sub = utext(b, UDim2.fromOffset(170, 20), UDim2.fromOffset(100, 44), 15, YEL)
+		sub.TextXAlignment = Enum.TextXAlignment.Left
+		local stat = utext(b, UDim2.fromOffset(120, 20), UDim2.new(1, -48, 1, -32), 14, CREAM, Vector2.new(1, 0))
+		local ok = uimg("tmNo", b, UDim2.fromOffset(28, 28), UDim2.new(1, -16, 1, -36), Vector2.new(1, 0))
+		stat.TextXAlignment = Enum.TextXAlignment.Right
+		local you = utext(b, UDim2.fromOffset(60, 18), UDim2.new(1, -26, 0, 14), 13, YEL, Vector2.new(1, 0))
+		you.Text = "あなた"
+		you.Visible = false
+		b.Activated:Connect(function()
+			ev:FireServer({ t = "slot", s = slot })
+		end)
+		tSlots[slot] = { b = b, st = st, ring = ring, face = face, name = name, sub = sub, stat = stat, you = you, bgi = bgi, ok = ok }
+	end
+
+	local tReady, tReadyL = homeBtnMake(tUi, "準備OK", UDim2.fromOffset(200, 54), UDim2.new(0.5, 10, 1, -16), Vector2.new(0, 1))
+	local tBack = homeBtnMake(tUi, "もどる", UDim2.fromOffset(140, 54), UDim2.new(0.5, -10, 1, -16), Vector2.new(1, 1))
+	local myRdy = false
+	tReady.Activated:Connect(function()
+		ev:FireServer({ t = "rdy" })
+	end)
+
+	lastLobby = nil
+	drawTeam = function()
+		local m = lastLobby
+		if not m then
+			return
+		end
+		local inIt = false
+		for slot, d in m.slots do
+			if d.uid == me.UserId then
+				inIt = true
+				myRdy = d.r
+			end
+		end
+		teamGui.Enabled = inIt and phase == "lobby" and not homeGui.Enabled
+		if not teamGui.Enabled then
+			return
+		end
+		tTime.Text = "開始まで " .. m.sec .. " 秒"
+		for slot, ts in tSlots do
+			local d = m.slots[slot] or m.slots[tostring(slot)]
+			local team = if slot <= Config.Match.TEAM_SIZE then 1 else 2
+			if d then
+				local ci = Stats.charIndex(d.c) or 1
+				local ch = Config.Characters[ci]
+				setImg(ts.face, "face_" .. d.c)
+				local human = d.uid ~= 0
+				local isMe = d.uid == me.UserId
+				ts.name.Text = if human then d.n else "CPU"
+				ts.sub.Text = ch.name .. (if human then "  Lv" .. (d.lv or 1) else "")
+				ts.you.Visible = isMe
+				if human then
+					ts.stat.Text = if d.r then "準備OK" else "準備中…"
+					ts.stat.TextColor3 = if d.r then Color3.fromRGB(120, 255, 140) else CREAM
+					setImg(ts.ok, if d.r then "tmOk" else "tmNo")
+					ts.ok.Visible = true
+				else
+					ts.stat.Text = "タップで入る"
+					ts.stat.TextColor3 = CREAM
+					ts.ok.Visible = false
+				end
+				ts.face.ImageTransparency = if human then 0 else 0.35
+				ts.st.Color = if isMe then YEL elseif team == 1 then RED else BLUE
+				ts.st.Thickness = if isMe then 4 else 3
+				ts.st.Enabled = ts.bgi == nil or isMe -- 自分の枠は黄色でかこむ
+			end
+		end
+		tReadyL.Text = if myRdy then "準備OK！" else "準備OK"
+		setImg(tReady :: any, if myRdy then "dBtnOn" else "dBtn")
+	end
+	tBack.Activated:Connect(function()
+		ev:FireServer({ t = "home" })
+		teamGui.Enabled = false
+		openHome()
+	end)
+
+end
 ev.OnClientEvent:Connect(function(m)
 	if type(m) ~= "table" then
 		return
