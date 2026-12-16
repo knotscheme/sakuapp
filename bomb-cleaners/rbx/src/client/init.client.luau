@@ -1887,6 +1887,26 @@ do
 		return nil
 	end
 	local cCards: { CCard } = {}
+	-- アクション絵の顔の位置（fx, fy：絵の中の顔の中心 0〜1、hf：顔の高さ ÷ 絵の高さ、ar：横 ÷ 縦）
+	local ACT_FACE: { [string]: { number } } = {
+		minato = { 0.47, 0.18, 0.2, 818 / 687 },
+		minatokimono = { 0.38, 0.19, 0.19, 757 / 713 },
+		chloe = { 0.56, 0.2, 0.17, 706 / 740 },
+		chloegoth = { 0.37, 0.72, 0.17, 758 / 738 },
+		rin = { 0.55, 0.18, 0.17, 551 / 696 },
+		rinchina = { 0.56, 0.18, 0.15, 380 / 690 },
+		serena = { 0.36, 0.19, 0.17, 824 / 710 },
+		serenathief = { 0.3, 0.26, 0.16, 764 / 725 },
+		hanachan = { 0.48, 0.27, 0.3, 672 / 687 },
+	}
+	-- 顔が窓の上のほう（リボンにかからない所）に、同じくらいの大きさで出るように置く
+	local function placeAct(a: ImageLabel, id: string)
+		local fdat = ACT_FACE[id] or { 0.5, 0.2, 0.18, 1 }
+		local h = 62 / fdat[3]
+		a.Size = UDim2.fromOffset(h * fdat[4], h)
+		a.AnchorPoint = Vector2.new(fdat[1], fdat[2])
+		a.Position = UDim2.new(0.5, 0, 0, 56)
+	end
 	for i, c in Config.Characters do
 		local NC = #Config.Characters
 		local CWD = if NC >= 5 then 168 else 200
@@ -1909,11 +1929,7 @@ do
 		wbg.Parent = win
 		local art = Instance.new("ImageLabel")
 		art.BackgroundTransparency = 1
-		art.ScaleType = Enum.ScaleType.Fit
-		art.AnchorPoint = Vector2.new(0.5, 0)
-		art.Position = UDim2.new(0.5, 0, 0, 4)
-		art.Size = UDim2.fromScale(1.3, 2.3)
-		art.Image = IMG["act_" .. c.id] or ""
+		art.ScaleType = Enum.ScaleType.Stretch
 		art.Parent = win
 		-- 小さい顔（まだ仲間でないときのシルエット用に残す）
 		local face = uimg("face_" .. c.id, f, UDim2.fromOffset(1, 1), UDim2.fromOffset(0, 0))
@@ -1924,12 +1940,12 @@ do
 		local nm = utext(rib, UDim2.new(0.6, 0, 0.5, 0), UDim2.fromScale(0.5, 0.42), 20, Color3.new(1, 1, 1), Vector2.new(0.5, 0.5))
 		nm.ZIndex = 4
 		nm.Text = c.name
-		local lv = utext(f, UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 196), 15, YEL)
-		local tr = utext(f, UDim2.new(1, -24, 0, 34), UDim2.fromOffset(12, 216), 13)
+		local lv = utext(f, UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 190), 15, YEL)
+		local tr = utext(f, UDim2.new(1, -24, 0, 32), UDim2.fromOffset(12, 209), 12)
 		tr.TextWrapped = true
 		local bw = (CWD - 28) / 2
-		local use, useL = homeBtnMake(f, "使う", UDim2.fromOffset(bw, 40), UDim2.new(0, 12, 1, -52))
-		local up, upL = homeBtnMake(f, "強化", UDim2.fromOffset(bw, 40), UDim2.new(1, -12 - bw, 1, -52))
+		local use, useL = homeBtnMake(f, "使う", UDim2.fromOffset(bw, 36), UDim2.new(0, 12, 1, -48))
+		local up, upL = homeBtnMake(f, "強化", UDim2.fromOffset(bw, 36), UDim2.new(1, -12 - bw, 1, -48))
 		use.Activated:Connect(function()
 			ev:FireServer({ t = "sel", c = c.id })
 		end)
@@ -2312,7 +2328,9 @@ do
 			cc.face.ImageTransparency = if own then 0 else 0.6
 			local csp = skinSpr(c.id)
 			setImg(cc.face :: any, "face_" .. (csp or c.id))
-			cc.art.Image = (if csp then IMG["act_" .. csp] else nil) or IMG["act_" .. c.id] or ""
+			local aid = if csp and IMG["act_" .. csp] then csp else c.id
+			cc.art.Image = IMG["act_" .. aid] or ""
+			placeAct(cc.art, aid)
 			cc.art.ImageColor3 = if own then Color3.new(1, 1, 1) else Color3.fromRGB(30, 30, 50)
 			setImg(cc.rib, if own and prof.sel == c.id then "resRibbon" else "resRibbonGray")
 			local hasSk = false
