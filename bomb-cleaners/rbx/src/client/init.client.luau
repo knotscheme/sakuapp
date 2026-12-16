@@ -1781,7 +1781,7 @@ do
 		if storyModeRef() and fighting then
 			confirmBox("リタイアしますか？", "このステージは失敗になり、クリア報酬はもらえません。\n拾ったお宝のコインはそのままです。", "リタイア", leaveNow)
 		elseif fighting then
-			confirmBox("試合を抜けますか？", "勝敗と撃破のコインはもらえません。\n拾ったお宝のコインはそのままです。\nあなたの枠には CPU が入ります。", "抜ける", leaveNow)
+			confirmBox("試合を抜けますか？", "抜けている間、あなたの枠には CPU が入ります。\n試合が終わる前に「対戦スタート」で戻れば、続きから参加できます。\n戻らなければ、勝敗と撃破のコインはもらえません。", "抜ける", leaveNow)
 		else
 			leaveNow()
 		end

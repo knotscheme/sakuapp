@@ -72,7 +72,10 @@ local rng = Random.new()
 local soulT, boxT = 0, 0
 
 -- 試合
-local match = { phase = "wait", t = 0, ko = { 0, 0 }, rings = 0 }
+local match = { phase = "wait", t = 0, ko = { 0, 0 }, rings = 0, id = 0 }
+-- 試合の途中で抜けた人の状態（同じ試合に戻ったら続きから）
+type Away = { mid: number, slot: number, char: number, hp: number, gauge: number, ko: number, earn: number }
+local away: { [number]: Away } = {}
 local cpuSeq = 0
 
 local function now(): number
@@ -364,6 +367,37 @@ local lobbyInfo: () -> () = function() end
 
 -- 人をどこに入れるか：人の少ないチームへ（同じなら左）。そこの CPU と入れかわる
 local function addHuman(plr: Player)
+	-- 同じ試合に戻ってきた：元の枠に、抜けたときの状態で戻す
+	local aw = away[plr.UserId]
+	away[plr.UserId] = nil
+	if aw and aw.mid == match.id and (match.phase == "ready" or match.phase == "play") then
+		local free = true
+		for _, q in ents do
+			if q.slot == aw.slot and q.plr then
+				free = false -- ほかの人が入っている
+			end
+		end
+		if free then
+			for id, q in ents do
+				if q.slot == aw.slot then
+					ents[id] = nil
+				end
+			end
+			local p = newEnt(plr.UserId, plr, aw.slot, 0)
+			ents[p.id] = p
+			giveChar(p, aw.char)
+			applyProfile(p)
+			p.hp = if aw.hp > 0 then math.min(aw.hp, pMaxHp(p)) else pMaxHp(p)
+			p.gauge, p.ko, p.earn = aw.gauge, aw.ko, aw.earn
+			ev:FireClient(plr, snapshot())
+			youMsg(p)
+			spawnAt(p)
+			sendBuffs(p)
+			fillTeams()
+			ev:FireClient(plr, { t = "toast", text = "試合に戻りました（続きから）" })
+			return
+		end
+	end
 	local team = if humansIn(2) < humansIn(1) then 2 else 1
 	local slot = cpuSlot(team) or cpuSlot(if team == 1 then 2 else 1)
 	if not slot then
@@ -552,6 +586,10 @@ for _, plr in Players:GetPlayers() do
 	task.spawn(onJoin, plr)
 end
 local function leaveMatch(uid: number)
+	local p = ents[uid]
+	if p and p.plr and not STORY_MODE and (match.phase == "ready" or match.phase == "play") then
+		away[uid] = { mid = match.id, slot = p.slot, char = p.char, hp = if p.down > 0 then 0 else p.hp, gauge = p.gauge, ko = p.ko, earn = p.earn }
+	end
 	if ents[uid] then
 		ents[uid] = nil
 		if match.phase ~= "wait" and not STORY_MODE then
@@ -1437,6 +1475,8 @@ local function newBoard()
 end
 
 local function startMatch()
+	match.id += 1
+	away = {}
 	if STORY_MODE then
 		balanceTeams()
 	end
