@@ -255,10 +255,13 @@ local passOK: { [number]: boolean } = {}
 
 local BOX_W = T * 1.0
 local WALL_W = T * 1.04
-local BOX_KINDS = { "box", "box", "box", "neonbox", "cardboard", "dumpster" }
+-- 章ごとの見た目（1：路地裏、2：地下ゲームセンター）。サーバーの init で届く
+local boardTheme = 1
+local BOX_KINDS = { { "box", "box", "box", "neonbox", "cardboard", "dumpster" }, { "toybox", "partsbox", "crtstack", "toybox", "partsbox", "box" } }
 local function boxName(x: number, y: number): string
 	local h = (x * 7919 + y * 104729) % 97
-	return BOX_KINDS[h % #BOX_KINDS + 1]
+	local kinds = BOX_KINDS[boardTheme] or BOX_KINDS[1]
+	return kinds[h % #kinds + 1]
 end
 
 -- 床（盤面の下に大きな暗い土台、その上に市松模様の床）
@@ -278,9 +281,10 @@ end
 
 local function newCell(x: number, y: number, v: number, edge: boolean): Spr?
 	if v == Grid.WALL then
-		local o = newSpr("hardLow", kForWidth("hardLow", WALL_W), { fz = T * 0.45 })
+		local wn = if boardTheme == 2 and not edge then "arcade" else "hardLow"
+		local o = newSpr(wn, kForWidth(wn, WALL_W), { fz = T * 0.45 })
 		if edge then
-			o.img.ImageColor3 = Color3.fromRGB(150, 155, 185)
+			o.img.ImageColor3 = if boardTheme == 2 then Color3.fromRGB(150, 120, 190) else Color3.fromRGB(150, 155, 185)
 		end
 		sprAt(o, x, y)
 		return o
@@ -299,6 +303,10 @@ local function buildBoard(str: string)
 	end
 	cellSpr = {}
 	world:ClearAllChildren()
+	local ftx = floor:FindFirstChildOfClass("Texture")
+	if ftx then
+		ftx.Texture = (if boardTheme == 2 then IMG.floor2 else IMG.floor) or ""
+	end
 	local W2 = B.W + 2
 	for x = 0, B.W + 1 do
 		grid[x] = {}
@@ -1520,7 +1528,9 @@ do
 	local pStory = page("story")
 	local stHead = utext(pStory, UDim2.fromOffset(600, 34), UDim2.new(0.5, 0, 0, 4), 26, CREAM, Vector2.new(0.5, 0))
 	stHead.Text = "第1章　ネオンの路地裏（ミナト編）"
-	type SCard = { f: Frame, l: TextLabel, b: ImageButton, bl: TextLabel }
+	type SCard = { f: Frame, l: TextLabel, b: ImageButton, bl: TextLabel, gi: number }
+	local storyCh = 0 -- 見ている章（0 なら「つづき」の章）
+	local NCH = #Config.Chapters
 	local stCards: { SCard } = {}
 	local storyWho = "" -- ストーリーで選んでいるキャラ（空なら使用中のキャラ）
 	local drawHomeRef: () -> () = function() end
@@ -1549,6 +1559,7 @@ do
 				return
 			end
 			storyWho = c.id
+			storyCh = 0
 			drawHomeRef()
 		end)
 		stPicks[i] = { b = b, face = face, st = st }
@@ -1565,7 +1576,19 @@ do
 	local function skey(who: string, id: string): string
 		return if who == "minato" then id else who .. ":" .. id
 	end
-	for i, st in Config.Story do
+	-- 章の切りかえ（左右の矢印）
+	local chArrows: { { b: ImageButton, l: TextLabel } } = {}
+	for k, dir in { -1, 1 } do
+		local ab, abl = homeBtnMake(pStory, if dir < 0 then "<" else ">", UDim2.fromOffset(44, 36), UDim2.new(0.5, dir * 330, 0, 2), Vector2.new(0.5, 0))
+		ab.Activated:Connect(function()
+			if ab.Active then
+				storyCh = math.clamp(storyCh + dir, 1, NCH)
+				drawHomeRef()
+			end
+		end)
+		chArrows[k] = { b = ab, l = abl }
+	end
+	for i = 1, 3 do
 		local f = card(pStory, UDim2.fromOffset(250, 186), UDim2.new(0.5, -385 + (i - 1) * 260, 0, 108))
 		local l = utext(f, UDim2.new(1, -16, 0, 130), UDim2.fromOffset(8, 6), 16)
 		l.RichText = true
@@ -1573,13 +1596,14 @@ do
 		l.TextYAlignment = Enum.TextYAlignment.Top
 		local b, bl = homeBtnMake(f, "出撃", UDim2.fromOffset(150, 46), UDim2.new(0.5, 0, 1, -10), Vector2.new(0.5, 1))
 		b.Activated:Connect(function()
-			if b.Active then
+			local st = Config.Story[stCards[i].gi]
+			if b.Active and st then
 				ev:FireServer({ t = "story", c = st.id, w = curWho() })
 				showTpLoad("story")
 				toast("現場へ移動中…")
 			end
 		end)
-		stCards[i] = { f = f, l = l, b = b, bl = bl }
+		stCards[i] = { f = f, l = l, b = b, bl = bl, gi = i }
 	end
 
 	-- キャラ：4人のカード（使う・強化）
@@ -1684,7 +1708,7 @@ do
 				break
 			end
 		end
-		contL.Text = if contStage then "つづきから　" .. contStage .. "（" .. sc.name .. "編）" else "第1章クリア！　第2章は準備中"
+		contL.Text = if contStage then "つづきから　" .. contStage .. "（" .. sc.name .. "編）" else "全章クリア！　つづきは準備中"
 		local best = 1
 		for i, c in Config.Characters do
 			local cc = cCards[i]
@@ -1719,20 +1743,48 @@ do
 		end
 		local who = curWho()
 		local wci = Stats.charIndex(who) or 1
-		local starTotal = 0
+		-- 見る章：決めていなければ、まだクリアしていない最初のステージの章
+		if storyCh == 0 then
+			storyCh = NCH
+			for _, st in Config.Story do
+				if not (prof.st and prof.st[skey(who, st.id)]) then
+					storyCh = st.ch or 1
+					break
+				end
+			end
+		end
+		local idxs = {}
+		for gi, st in Config.Story do
+			if (st.ch or 1) == storyCh then
+				table.insert(idxs, gi)
+			end
+		end
+		local starTotal, starCh = 0, 0
 		for _, st in Config.Story do
 			local rec = prof.st and prof.st[skey(who, st.id)]
 			starTotal += if rec then rec.s or 1 else 0
+			if rec and (st.ch or 1) == storyCh then
+				starCh += rec.s or 1
+			end
 		end
-		stHead.Text = "第1章　ネオンの路地裏（" .. Config.Characters[wci].name .. "編）　★" .. starTotal .. "/" .. (#Config.Story * 3)
+		local chn = Config.Chapters[storyCh] and Config.Chapters[storyCh].name or ""
+		stHead.Text = "第" .. storyCh .. "章　" .. chn .. "（" .. Config.Characters[wci].name .. "編）　★" .. starCh .. "/" .. (#idxs * 3) .. "　合計★" .. starTotal
+		btnState(chArrows[1].b, chArrows[1].l, "<", storyCh > 1)
+		btnState(chArrows[2].b, chArrows[2].l, ">", storyCh < NCH)
 		for i, c in Config.Characters do
 			local pk = stPicks[i]
 			local own = prof.own[c.id] == true
 			pk.face.ImageTransparency = if own then 0 else 0.6
 			pk.st.Enabled = c.id == who
 		end
-		for i, st in Config.Story do
-			local sc2 = stCards[i]
+		for ci, sc2 in stCards do
+			local i = idxs[ci]
+			local st = i and Config.Story[i]
+			sc2.f.Visible = st ~= nil
+			if not st then
+				continue
+			end
+			sc2.gi = i
 			local rec = prof.st and prof.st[skey(who, st.id)]
 			local open = i == 1 or (prof.st and prof.st[skey(who, Config.Story[i - 1].id)] ~= nil)
 			local txt = "<font size=\"26\"><b>" .. st.id .. "</b></font>\n" .. st.sub
@@ -3651,6 +3703,7 @@ ev.OnClientEvent:Connect(function(m)
 		for k in warnSpr do
 			removeItem(k)
 		end
+		boardTheme = if type(m.theme) == "number" then m.theme else 1
 		buildBoard(m.grid)
 		for _, b in m.bombs do
 			addBomb(b[1], b[2], b[3])
@@ -3807,7 +3860,8 @@ ev.OnClientEvent:Connect(function(m)
 			setCell(x, y, Grid.WALL)
 			killBomb(Grid.key(x, y))
 			removeItem(Grid.key(x, y))
-			local o = newSpr("dawnwall", kForWidth("dawnwall", WALL_W), { fz = T * 0.45 })
+			local dn = if boardTheme == 2 then "arcade" else "dawnwall"
+			local o = newSpr(dn, kForWidth(dn, WALL_W), { fz = T * 0.45 })
 			sprAt(o, x, y)
 			popUp(o, 0.3)
 			cellSpr[Grid.key(x, y)] = o

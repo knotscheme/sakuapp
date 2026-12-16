@@ -121,7 +121,8 @@ local function snapshot()
 	for k in soulWarn do
 		table.insert(warn, { k % 100, k // 100 })
 	end
-	return { t = "init", grid = table.concat(rows), bombs = bl, items = itemList(), warn = warn }
+	local th = if STORY_MODE and Config.Story[story.idx] then Config.Story[story.idx].ch or 1 else 1
+	return { t = "init", grid = table.concat(rows), bombs = bl, items = itemList(), warn = warn, theme = th }
 end
 
 local function sendBuffs(p: P)

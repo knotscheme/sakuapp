@@ -107,43 +107,46 @@ for ch in ['minato', 'chloe', 'rin', 'serena']:
 # ---- 第1章の敵（3段×6コマ：正面・後ろ・横・歩き2・気絶）。足りないコマは ALIAS で同じ絵を指す
 ALIAS = {}
 EN_SCALE = 0.46
-en = load('enemy/ch1_pixel.jpg')
-emask = (np.minimum(en[..., 0], en[..., 2]) - en[..., 1]) < 90
-for ri, (ek, y0, y1) in enumerate([('thug', 0, 288), ('guard', 288, 576), ('broker', 576, 864)]):
-    lab, n = nd.label(nd.binary_dilation(emask[y0:y1], iterations=12))
-    objs = sorted([s for i, s in enumerate(nd.find_objects(lab)) if (lab[s] == i + 1).sum() > 800], key=lambda s: s[1].start)
-    assert len(objs) == 6, (ek, len(objs))
-    for ci, (nm, sl) in enumerate(zip(['front', 'back', 'side', 'walk1', 'walk2', 'faint'], objs)):
-        reg = (lab[sl] == lab[sl].max()) & emask[y0:y1][sl]
-        ys, xs = np.nonzero(reg)
-        bx0, by0 = sl[1].start + xs.min(), y0 + sl[0].start + ys.min()
-        bx1, by1 = sl[1].start + xs.max() + 1, y0 + sl[0].start + ys.max() + 1
-        sub = key(en[by0:by1, bx0:bx1])
-        sub[..., 3] = np.where(reg[ys.min():ys.max() + 1, xs.min():xs.max() + 1], sub[..., 3], 0)
-        im = Image.fromarray(sub, 'RGBA')
-        im = im.resize((max(1, round(im.width * EN_SCALE)), max(1, round(im.height * EN_SCALE))), Image.LANCZOS)
-        cx = (ci + 0.5) * 192
-        ax = min(1, max(0, (cx - bx0) / (bx1 - bx0))) if nm != 'faint' else 0.5
-        add(f'{ek}_{nm}', im, ax, 1.0)
-        if nm in ('side', 'walk1', 'walk2'):
-            add(f'{ek}_l{nm}', im.transpose(Image.FLIP_LEFT_RIGHT), 1 - ax, 1.0)
-        if nm == 'front':
-            fs = sub
-            fw = bx1 - bx0
-            side = int(fw * 0.8)
-            fx = int((fw - side) / 2)
-            add(f'face_{ek}', Image.fromarray(fs, 'RGBA').crop((fx, 2, fx + side, 2 + side)).resize((96, 96), Image.LANCZOS))
-    E = ek + '_'
-    for d, base in [('f_', 'front'), ('b_', 'back')]:
-        for k in ['idle1', 'idle2', 'walk1', 'walk2', 'walk3', 'walk4', 'put1', 'put2']:
-            ALIAS[E + d + k] = E + base
-    for d, side, w1, w2 in [('r_', 'side', 'walk1', 'walk2'), ('l_', 'lside', 'lwalk1', 'lwalk2')]:
-        for k, v in [('idle1', side), ('idle2', side), ('walk1', w1), ('walk2', side), ('walk3', w2), ('walk4', side), ('put1', side), ('put2', side)]:
-            ALIAS[E + d + k] = E + v
-    for k in ['faint1', 'faint2', 'faint3']:
-        ALIAS[E + k] = E + 'faint'
-    for k in ['win1', 'win2']:
-        ALIAS[E + k] = E + 'front'
+ENEMY_SHEETS = [('enemy/ch1_pixel.jpg', ['thug', 'guard', 'broker']), ('enemy/ch2_pixel.png', ['punk', 'collector', 'promoter'])]
+ENEMY_IDS = [k for _, ks in ENEMY_SHEETS for k in ks]
+for en_path, en_ids in ENEMY_SHEETS:
+  en = load(en_path)
+  emask = (np.minimum(en[..., 0], en[..., 2]) - en[..., 1]) < 90
+  for ri, (ek, y0, y1) in enumerate([(en_ids[0], 0, 288), (en_ids[1], 288, 576), (en_ids[2], 576, 864)]):
+      lab, n = nd.label(nd.binary_dilation(emask[y0:y1], iterations=12))
+      objs = sorted([s for i, s in enumerate(nd.find_objects(lab)) if (lab[s] == i + 1).sum() > 800], key=lambda s: s[1].start)
+      assert len(objs) == 6, (ek, len(objs))
+      for ci, (nm, sl) in enumerate(zip(['front', 'back', 'side', 'walk1', 'walk2', 'faint'], objs)):
+          reg = (lab[sl] == lab[sl].max()) & emask[y0:y1][sl]
+          ys, xs = np.nonzero(reg)
+          bx0, by0 = sl[1].start + xs.min(), y0 + sl[0].start + ys.min()
+          bx1, by1 = sl[1].start + xs.max() + 1, y0 + sl[0].start + ys.max() + 1
+          sub = key(en[by0:by1, bx0:bx1])
+          sub[..., 3] = np.where(reg[ys.min():ys.max() + 1, xs.min():xs.max() + 1], sub[..., 3], 0)
+          im = Image.fromarray(sub, 'RGBA')
+          im = im.resize((max(1, round(im.width * EN_SCALE)), max(1, round(im.height * EN_SCALE))), Image.LANCZOS)
+          cx = (ci + 0.5) * 192
+          ax = min(1, max(0, (cx - bx0) / (bx1 - bx0))) if nm != 'faint' else 0.5
+          add(f'{ek}_{nm}', im, ax, 1.0)
+          if nm in ('side', 'walk1', 'walk2'):
+              add(f'{ek}_l{nm}', im.transpose(Image.FLIP_LEFT_RIGHT), 1 - ax, 1.0)
+          if nm == 'front':
+              fs = sub
+              fw = bx1 - bx0
+              side = int(fw * 0.8)
+              fx = int((fw - side) / 2)
+              add(f'face_{ek}', Image.fromarray(fs, 'RGBA').crop((fx, 2, fx + side, 2 + side)).resize((96, 96), Image.LANCZOS))
+      E = ek + '_'
+      for d, base in [('f_', 'front'), ('b_', 'back')]:
+          for k in ['idle1', 'idle2', 'walk1', 'walk2', 'walk3', 'walk4', 'put1', 'put2']:
+              ALIAS[E + d + k] = E + base
+      for d, side, w1, w2 in [('r_', 'side', 'walk1', 'walk2'), ('l_', 'lside', 'lwalk1', 'lwalk2')]:
+          for k, v in [('idle1', side), ('idle2', side), ('walk1', w1), ('walk2', side), ('walk3', w2), ('walk4', side), ('put1', side), ('put2', side)]:
+              ALIAS[E + d + k] = E + v
+      for k in ['faint1', 'faint2', 'faint3']:
+          ALIAS[E + k] = E + 'faint'
+      for k in ['win1', 'win2']:
+          ALIAS[E + k] = E + 'front'
 
 # ---- 会話の立ち絵（ミナト6表情・敵3人×3表情）
 FACES = [('normal', 'full_normal'), ('smile', 'full_smug'), ('serious', 'full_serious'), ('panic', 'full_panic'), ('jitome', 'full_jitome'), ('down', 'full_downcast')]
@@ -156,14 +159,15 @@ for who in ['minato', 'chloe', 'rin', 'serena']:
         im = Image.fromarray(k[y0:y1, x0:x1], 'RGBA')
         sc = 500 / im.height
         add(f'por_{who}_{ex}', im.resize((round(im.width * sc), 500), Image.LANCZOS), 0.5, 1.0)
-ep = load('enemy/ch1_portraits.jpg')
-for ri, (ek, y0, y1) in enumerate([('thug', 0, 384), ('guard', 384, 768), ('broker', 768, 1152)]):
-    for ci, ex in enumerate(['normal', 'smirk', 'faint']):
-        k = key(ep[y0:y1, ci * 288:(ci + 1) * 288])
-        x0, yy0, x1, yy1 = tight(k)
-        im = Image.fromarray(k[yy0:yy1, x0:x1], 'RGBA')
-        sc = 300 / im.height
-        add(f'por_{ek}_{ex}', im.resize((round(im.width * sc), 300), Image.LANCZOS), 0.5, 1.0)
+for ep_path, ep_ids in [('enemy/ch1_portraits.jpg', ['thug', 'guard', 'broker']), ('enemy/ch2_portraits.png', ['punk', 'collector', 'promoter'])]:
+  ep = load(ep_path)
+  for ri, (ek, y0, y1) in enumerate([(ep_ids[0], 0, 384), (ep_ids[1], 384, 768), (ep_ids[2], 768, 1152)]):
+      for ci, ex in enumerate(['normal', 'smirk', 'faint']):
+          k = key(ep[y0:y1, ci * 288:(ci + 1) * 288])
+          x0, yy0, x1, yy1 = tight(k)
+          im = Image.fromarray(k[yy0:yy1, x0:x1], 'RGBA')
+          sc = 300 / im.height
+          add(f'por_{ek}_{ex}', im.resize((round(im.width * sc), 300), Image.LANCZOS), 0.5, 1.0)
 
 # ---- 盤面・アイテム
 st = load('battle/stage_items.jpg')
@@ -187,6 +191,11 @@ for nm, box, ay in [
     ('stars1', (185, 630, 370, 745), 0.5), ('stars2', (495, 635, 675, 750), 0.5), ('starburst', (750, 577, 979, 806), 0.5),
 ]:
     cut(ex, box, S, nm, 0.5, ay)
+
+# 第2章（地下ゲームセンター）：箱3種・こわれない壁（筐体）
+ex2 = load('battle/ch2_extra.png')
+for nm, box, sc in [('toybox', (124, 100, 321, 349), 0.42), ('partsbox', (462, 110, 696, 352), 0.4), ('crtstack', (848, 91, 1020, 364), 0.42), ('arcade', (138, 460, 320, 781), 0.42)]:
+    cut(ex2, box, sc, nm, 0.5, 1.0)
 
 # ---- HUD
 hu = load('ui/battle_hud.jpg')
@@ -260,7 +269,7 @@ for ch, names in [('minato', ['oMiStar', 'oMiTrail', 'oMiBoom', 'oMiSpark']),
 def group_of(name):
     if name.startswith('por_'):
         return 'por'
-    for ch in ['minato', 'chloe', 'rin', 'serena', 'thug', 'guard', 'broker']:
+    for ch in ['minato', 'chloe', 'rin', 'serena'] + ENEMY_IDS:
         if name.startswith(ch + '_'):
             return 'ch'
     return 'ui' if name in HUDNAMES else 'st'
@@ -313,6 +322,13 @@ fl = Image.new('RGB', (256, 256))
 fl.paste(A, (0, 0)); fl.paste(A, (128, 128)); fl.paste(Bt, (128, 0)); fl.paste(Bt, (0, 128))
 fl.save(f'{ATL}/floor.png', optimize=True)
 manifest['floor'] = {'files': [{'file': 'floor.png', 'sha': hashlib.sha1(open(f'{ATL}/floor.png', 'rb').read()).hexdigest()}]}
+fb = Image.open(f'{RAW}/battle/ch2_extra.png').convert('RGB')
+A = fb.crop((446, 516, 706, 773)).resize((128, 128), Image.LANCZOS)
+Bt = fb.crop((800, 516, 1062, 774)).resize((128, 128), Image.LANCZOS)
+fl = Image.new('RGB', (256, 256))
+fl.paste(A, (0, 0)); fl.paste(A, (128, 128)); fl.paste(Bt, (128, 0)); fl.paste(Bt, (0, 128))
+fl.save(f'{ATL}/floor2.png', optimize=True)
+manifest['floor2'] = {'files': [{'file': 'floor2.png', 'sha': hashlib.sha1(open(f'{ATL}/floor2.png', 'rb').read()).hexdigest()}]}
 # 1枚ものの絵：ホームの背景、キャラのアクションイラスト（透過して長辺1024以下）
 def single(fn, im):
     im.thumbnail((1024, 1024), Image.LANCZOS)
@@ -321,6 +337,8 @@ def single(fn, im):
 big = [single('home_bg.png', Image.open(f'{RAW}/bg/home_yellow.png').convert('RGB'))]
 big.append(single('bg_ch1_night.png', Image.open(f'{RAW}/bg/ch1_alley_night.jpg').convert('RGB')))
 big.append(single('bg_ch1_dawn.png', Image.open(f'{RAW}/bg/ch1_alley_dawn.jpg').convert('RGB')))
+big.append(single('bg_ch2_night.png', Image.open(f'{RAW}/bg/ch2_arcade_night.png').convert('RGB')))
+big.append(single('bg_ch2_after.png', Image.open(f'{RAW}/bg/ch2_arcade_after.png').convert('RGB')))
 for nm in ['load_start', 'load_vs', 'load_story']:
     big.append(single(f'{nm}.png', Image.open(f'{RAW}/bg/{nm}.png').convert('RGB')))
 for ch in ['minato', 'chloe', 'rin', 'serena']:
