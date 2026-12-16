@@ -69,7 +69,7 @@ ROWNAMES = [
 CH_SCALE = 0.62
 PITCH = 1113 / 6
 SKINS = ['minatokimono', 'chloegoth', 'rinchina', 'serenathief']  # スキン（フォルダ名＝絵の名前の頭）
-for ch in ['minato', 'chloe', 'rin', 'serena'] + SKINS:
+for ch in ['minato', 'chloe', 'rin', 'serena', 'hanachan'] + SKINS:
     a = load(f'{ch}/pixel_sheet.png')
     mask = (np.minimum(a[..., 0], a[..., 2]) - a[..., 1]) < 90
     for ri, (y0, y1) in enumerate(ROWS):
@@ -248,6 +248,37 @@ while _x < len(_col):
 assert len(_xs) == 6, _xs
 for bid, (_a0, _a1) in zip(BOMB_SKINS, _xs):
     cut(_pt, (_a0, 0, _a1, _pt.shape[0]), 0.5, f'pt_{bid}', 0.5, 0.5)
+# はなちんのボム（コード限定。横1列に4つ：小・中・大・赤）
+_hb = load('battle/bomb_hana.png')
+_hk = key(_hb)
+_hc = (_hk[..., 3] > 8).any(axis=0)
+_hx, _x = [], 0
+while _x < len(_hc):
+    if _hc[_x]:
+        _s0, _gap = _x, 0
+        while _x < len(_hc) and _gap < 30:
+            _gap = 0 if _hc[_x] else _gap + 1
+            _x += 1
+        if _x - _s0 > 60:
+            _hx.append((_s0, _x - _gap))
+    _x += 1
+assert len(_hx) == 4, _hx
+_m0, _m1 = _hx[1]
+_hb2 = key(_hb[:, _m0:_m1])
+_x0, _y0, _x1, _y1 = tight(_hb2)
+_hsc = (522 - 426) * S / (_x1 - _x0) * 0.82  # 導火線の火花ぶん幅が広いので少し小さく
+for (_a0, _a1), fr in zip(_hx, ['1', '2', '3', 'Red']):
+    cut(_hb, (_a0, 0, _a1, _hb.shape[0]), _hsc, f'bomb_hana{fr}', 0.5, 1.0)
+o, m, c = [np.array(v, np.float32) for v in ((215, 60, 130), (255, 140, 195), (255, 238, 246))]
+for bn in ['blastC', 'blastM', 'blastE']:
+    bim, bax, bay = SPR[bn]
+    ba = np.array(bim.convert('RGBA')).astype(np.float32)
+    tt = np.clip((ba[..., 1] - 100) / 125, 0, 1)[..., None]
+    lo = o + (m - o) * np.clip(tt / 0.55, 0, 1)
+    hi = m + (c - m) * np.clip((tt - 0.55) / 0.45, 0, 1)
+    ba[..., :3] = np.where(tt < 0.55, lo, hi)
+    SPR[f'{bn}_hana'] = (Image.fromarray(np.clip(ba, 0, 255).astype(np.uint8), 'RGBA'), bax, bay)
+SPR['pt_hana'] = SPR['pt_sakura']
 # 自分の足元の輪（赤い輪を明るい金色にぬりかえる）
 _rr, _rax, _ray = SPR['ringRed']
 _a = np.array(_rr.convert('RGBA')).astype(np.float32)
@@ -381,7 +412,7 @@ for ch, names in [('minato', ['oMiStar', 'oMiTrail', 'oMiBoom', 'oMiSpark']),
 def group_of(name):
     if name.startswith('por_'):
         return 'por'
-    for ch in ['minato', 'chloe', 'rin', 'serena'] + SKINS + ENEMY_IDS:
+    for ch in ['minato', 'chloe', 'rin', 'serena', 'hanachan'] + SKINS + ENEMY_IDS:
         if name.startswith(ch + '_'):
             return 'ch'
     return 'ui' if name in HUDNAMES else 'st'
@@ -464,7 +495,7 @@ big.append(single('bg_ch7_night.png', Image.open(f'{RAW}/bg/ch7_bridge_night.png
 big.append(single('bg_ch7_after.png', Image.open(f'{RAW}/bg/ch7_bridge_after.png').convert('RGB')))
 for nm in ['load_start', 'load_vs', 'load_story', 'load_raid']:
     big.append(single(f'{nm}.png', Image.open(f'{RAW}/bg/{nm}.png').convert('RGB')))
-for ch in ['minato', 'chloe', 'rin', 'serena'] + SKINS:
+for ch in ['minato', 'chloe', 'rin', 'serena', 'hanachan'] + SKINS:
     ac = load(f'{ch}/action.jpg' if os.path.exists(os.path.join(RAW, ch, 'action.jpg')) else f'{ch}/action.png')
     if ch in SKINS:  # ふちに線が入っていることがあるので、ふち4pxをマゼンタでぬる
         ac = ac.copy()
