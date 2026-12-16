@@ -1598,6 +1598,7 @@ do
 	local raidBtn, raidL = tile(178, "dTileGold", "dFlame", "協力レイド", YEL)
 	raidL.Text = "みんなでボス討伐"
 	local contStage: string? = nil
+	local contWho = "minato" -- つづきの編のキャラ（ストーリーのないキャラを使っているときはミナト）
 
 	-- キャラをタップすると一言
 	local TALK = {
@@ -1649,7 +1650,7 @@ do
 	end)
 	contBtn.Activated:Connect(function()
 		if contStage and prof then
-			ev:FireServer({ t = "story", c = contStage, w = prof.sel })
+			ev:FireServer({ t = "story", c = contStage, w = contWho })
 			showTpLoad("story")
 			toast("現場へ移動中…")
 		end
@@ -2385,14 +2386,16 @@ do
 		hLv.Text = string.format("Lv%d　HP%d　奥義：%s", slv, Stats.maxHp(slv), spName)
 		-- つづきから
 		contStage = nil
+		local wc = if sc.noStory then Config.Characters[1] else sc
+		contWho = wc.id
 		for _, st in Config.Story do
-			local key = if sc.id == "minato" then st.id else sc.id .. ":" .. st.id
+			local key = if wc.id == "minato" then st.id else wc.id .. ":" .. st.id
 			if not prof.st[key] then
 				contStage = st.id
 				break
 			end
 		end
-		contL.Text = if contStage then contStage .. "　" .. sc.name .. "編" else sc.name .. "編 完結！"
+		contL.Text = if contStage then contStage .. "　" .. wc.name .. "編" else wc.name .. "編 完結！"
 		local best = 1
 		for i, c in Config.Characters do
 			local cc = cCards[i]

@@ -1687,7 +1687,7 @@ local function lobby(plr: Player, msg: any): boolean
 	elseif msg.t == "story" then
 		-- ストーリーへ：自分専用のサーバーを作って移動
 		local idx = storyIndex(c)
-		local who = if type(msg.w) == "string" and Stats.charIndex(msg.w) then msg.w else "minato"
+		local who = if type(msg.w) == "string" and Stats.charIndex(msg.w) and not Config.Characters[Stats.charIndex(msg.w) :: number].noStory then msg.w else "minato"
 		if not STORY_MODE and idx and storyOpen(prof, who, idx) then
 			leaveMatch(uid)
 			Data.save(uid)
@@ -1746,7 +1746,7 @@ local function lobby(plr: Player, msg: any): boolean
 					table.insert(q.uids, uid)
 				end
 			else
-				local who = if type(msg.w) == "string" and Stats.charIndex(msg.w) then msg.w else "minato"
+				local who = if type(msg.w) == "string" and Stats.charIndex(msg.w) and not Config.Characters[Stats.charIndex(msg.w) :: number].noStory then msg.w else "minato"
 				ok = storyOpen(prof, who, idx)
 				if ok then
 					qLeave(uid)
