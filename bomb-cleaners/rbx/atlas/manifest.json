@@ -3,15 +3,19 @@
   "files": [
    {
     "file": "ch_0.png",
-    "sha": "bc156113873e098bebb43c74ba97935155e5bbbc"
+    "sha": "0a3f2694eafba27fce8ac051ad34f5535756283b"
    },
    {
     "file": "ch_1.png",
-    "sha": "9f9815f5065111e4805b4df676b471f8e307cd26"
+    "sha": "90af7b73f6467753c34da3c6afcc41ff60245c39"
    },
    {
     "file": "ch_2.png",
-    "sha": "edb5be4cb82f23ff260125b500551a9fb3dc8c1e"
+    "sha": "bae093c07567f0d8b1ad32a930475fe4a37aa367"
+   },
+   {
+    "file": "ch_3.png",
+    "sha": "dcab4baa7ad8ea0dcc8576cc41ae36b1bc0d7d8c"
    }
   ]
  },
@@ -27,7 +31,7 @@
   "files": [
    {
     "file": "ui_0.png",
-    "sha": "aa838ece797f778f1d34eea1d588a6fe984adab0"
+    "sha": "c172350f557e7e2b1f8e68acd1d018f9ff4d47d0"
    }
   ]
  },
@@ -231,11 +235,15 @@
    },
    {
     "file": "act_chloegoth.png",
-    "sha": "fd89edf74e1a3a49809050dc54938bdb7c292046"
+    "sha": "8000b12a260735963653a9604b2acb3b69fb1f9a"
    },
    {
     "file": "act_rinchina.png",
     "sha": "3288cb987bb3857e3fc51472ea1048d4d14153df"
+   },
+   {
+    "file": "act_serenathief.png",
+    "sha": "0c1f1f515c099c761ff41e5492370cd7907e0f4c"
    }
   ]
  }

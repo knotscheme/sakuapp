@@ -68,7 +68,7 @@ ROWNAMES = [
 ]
 CH_SCALE = 0.62
 PITCH = 1113 / 6
-SKINS = ['minatokimono', 'chloegoth', 'rinchina']  # スキン（フォルダ名＝絵の名前の頭）
+SKINS = ['minatokimono', 'chloegoth', 'rinchina', 'serenathief']  # スキン（フォルダ名＝絵の名前の頭）
 for ch in ['minato', 'chloe', 'rin', 'serena'] + SKINS:
     a = load(f'{ch}/pixel_sheet.png')
     mask = (np.minimum(a[..., 0], a[..., 2]) - a[..., 1]) < 90
@@ -383,7 +383,12 @@ big.append(single('bg_ch7_after.png', Image.open(f'{RAW}/bg/ch7_bridge_after.png
 for nm in ['load_start', 'load_vs', 'load_story']:
     big.append(single(f'{nm}.png', Image.open(f'{RAW}/bg/{nm}.png').convert('RGB')))
 for ch in ['minato', 'chloe', 'rin', 'serena'] + SKINS:
-    k = key(load(f'{ch}/action.jpg' if os.path.exists(os.path.join(RAW, ch, 'action.jpg')) else f'{ch}/action.png'))
+    ac = load(f'{ch}/action.jpg' if os.path.exists(os.path.join(RAW, ch, 'action.jpg')) else f'{ch}/action.png')
+    if ch in SKINS:  # ふちに線が入っていることがあるので、ふち4pxをマゼンタでぬる
+        ac = ac.copy()
+        for sl in (np.s_[:4], np.s_[-4:], np.s_[:, :4], np.s_[:, -4:]):
+            ac[sl] = (255, 0, 255)
+    k = key(ac)
     x0, y0, x1, y1 = tight(k)
     big.append(single(f'act_{ch}.png', Image.fromarray(k[y0:y1, x0:x1], 'RGBA')))
 manifest['big'] = {'files': big}

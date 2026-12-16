@@ -127,6 +127,7 @@ M.Skins = {
 	{ id = "kimono", char = "minato", name = "姉御の着物", spr = "minatokimono", unlock = { who = "minato", stage = "7-3", text = "ミナト編 7-3 をクリア" } },
 	{ id = "goth", char = "chloe", name = "ゴスロリドレス", spr = "chloegoth", unlock = { who = "chloe", stage = "7-3", text = "クロエ編 7-3 をクリア" } },
 	{ id = "china", char = "rin", name = "チャイナドレス", spr = "rinchina", unlock = { who = "rin", stage = "7-3", text = "リン編 7-3 をクリア" } },
+	{ id = "thief", char = "serena", name = "怪盗スタイル", spr = "serenathief", unlock = { who = "serena", stage = "7-3", text = "セレナ編 7-3 をクリア" } },
 }
 -- 章（ch）ごとの名前・見た目（theme：箱・壁・床の絵）
 M.Chapters = {
@@ -343,6 +344,7 @@ end
 
 -- お知らせ（新しい順）
 M.News = {
+	{ date = "12/16", title = "セレナのスキン「怪盗スタイル」", body = "セレナ編の最終章 7-3 をクリアすると、セレナのスキン「怪盗スタイル」が手に入ります。これで4人全員のスキンがそろいました。キャラ画面の「着がえ」で切りかえられます。" },
 	{ date = "12/16", title = "リンのスキン「チャイナドレス」", body = "リン編の最終章 7-3 をクリアすると、リンのスキン「チャイナドレス」が手に入ります。キャラ画面の「着がえ」で切りかえられます。" },
 	{ date = "12/16", title = "クロエのスキン「ゴスロリドレス」", body = "クロエ編の最終章 7-3 をクリアすると、クロエのスキン「ゴスロリドレス」が手に入ります。キャラ画面の「着がえ」で切りかえられます。" },
 	{ date = "12/16", title = "ミナトのスキン「姉御の着物」", body = "ミナト編の最終章 7-3 をクリアすると、ミナトのスキン「姉御の着物」が手に入ります。キャラ画面の「着がえ」で切りかえられます。" },
