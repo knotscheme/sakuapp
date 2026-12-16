@@ -1808,6 +1808,11 @@ local function lobby(plr: Player, msg: any): boolean
 			Data.touch(uid)
 		end
 	elseif msg.t == "slot" then
+		-- カウント中はロック（一度そろったら必ず始まる）
+		if match.phase == "lobby" and match.cd ~= nil then
+			ev:FireClient(plr, { t = "toast", text = "カウント中は変えられません" })
+			return true
+		end
 		local p = ents[uid]
 		if p and match.phase == "lobby" and type(msg.s) == "number" then
 			local s2 = math.floor(msg.s)
@@ -1829,6 +1834,11 @@ local function lobby(plr: Player, msg: any): boolean
 		end
 		return true
 	elseif msg.t == "swapOk" or msg.t == "swapNo" then
+		-- カウント中はロック（一度そろったら必ず始まる）
+		if msg.t == "swapOk" and match.phase == "lobby" and match.cd ~= nil then
+			ev:FireClient(plr, { t = "toast", text = "カウント中は変えられません" })
+			return true
+		end
 		local rq = swapReq[uid]
 		swapReq[uid] = nil
 		local p = ents[uid]
@@ -1857,6 +1867,11 @@ local function lobby(plr: Player, msg: any): boolean
 		lobbyInfo()
 		return true
 	elseif msg.t == "pick" then
+		-- カウント中はロック（一度そろったら必ず始まる）
+		if match.phase == "lobby" and match.cd ~= nil then
+			ev:FireClient(plr, { t = "toast", text = "カウント中は変えられません" })
+			return true
+		end
 		-- チーム画面でキャラを変える（同じチームの人が使っているキャラは不可）
 		local p = ents[uid]
 		if p and match.phase == "lobby" and ch and ci and prof.own[c] then
@@ -1893,6 +1908,11 @@ local function lobby(plr: Player, msg: any): boolean
 		end
 		return true
 	elseif msg.t == "rdy" then
+		-- カウント中はロック（一度そろったら必ず始まる）
+		if match.phase == "lobby" and match.cd ~= nil then
+			ev:FireClient(plr, { t = "toast", text = "カウント中は変えられません" })
+			return true
+		end
 		local p = ents[uid]
 		if p and match.phase == "lobby" then
 			p.rdy = not p.rdy
