@@ -7,11 +7,11 @@
    },
    {
     "file": "ch_1.png",
-    "sha": "c8f117e2156ba3b045fcab2fbea00208a991cb0e"
+    "sha": "9f9815f5065111e4805b4df676b471f8e307cd26"
    },
    {
     "file": "ch_2.png",
-    "sha": "b8cb10215c7f5360ad9a5c0b5bda995e5c9032b1"
+    "sha": "edb5be4cb82f23ff260125b500551a9fb3dc8c1e"
    }
   ]
  },
@@ -27,7 +27,7 @@
   "files": [
    {
     "file": "ui_0.png",
-    "sha": "db7490b26c9d279b9ce3950c4dedb5b6771708bd"
+    "sha": "aa838ece797f778f1d34eea1d588a6fe984adab0"
    }
   ]
  },
@@ -232,6 +232,10 @@
    {
     "file": "act_chloegoth.png",
     "sha": "fd89edf74e1a3a49809050dc54938bdb7c292046"
+   },
+   {
+    "file": "act_rinchina.png",
+    "sha": "3288cb987bb3857e3fc51472ea1048d4d14153df"
    }
   ]
  }

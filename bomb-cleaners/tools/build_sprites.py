@@ -68,7 +68,7 @@ ROWNAMES = [
 ]
 CH_SCALE = 0.62
 PITCH = 1113 / 6
-SKINS = ['minatokimono', 'chloegoth']  # スキン（フォルダ名＝絵の名前の頭）
+SKINS = ['minatokimono', 'chloegoth', 'rinchina']  # スキン（フォルダ名＝絵の名前の頭）
 for ch in ['minato', 'chloe', 'rin', 'serena'] + SKINS:
     a = load(f'{ch}/pixel_sheet.png')
     mask = (np.minimum(a[..., 0], a[..., 2]) - a[..., 1]) < 90
@@ -77,11 +77,11 @@ for ch in ['minato', 'chloe', 'rin', 'serena'] + SKINS:
         objs = []
         for i, s in enumerate(nd.find_objects(lab)):
             if (lab[s] == i + 1).sum() > 800:
-                objs.append(s)
-        objs.sort(key=lambda s: s[1].start)
+                objs.append((s, i + 1))
+        objs.sort(key=lambda o: o[0][1].start)
         assert len(objs) == len(ROWNAMES[ri]), (ch, ri, len(objs))
-        for nm, s in zip(ROWNAMES[ri], objs):
-            reg = (lab[s] == lab[s].max()) & mask[y0:y1][s]  # 元の画素だけ
+        for nm, (s, li) in zip(ROWNAMES[ri], objs):
+            reg = (lab[s] == li) & mask[y0:y1][s]  # 元の画素だけ（そのかたまりの番号で選ぶ）
             ys, xs = np.nonzero(reg)
             bx0, by0 = s[1].start + xs.min(), y0 + s[0].start + ys.min()
             bx1, by1 = s[1].start + xs.max() + 1, y0 + s[0].start + ys.max() + 1
