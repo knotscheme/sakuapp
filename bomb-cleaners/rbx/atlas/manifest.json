@@ -3,19 +3,19 @@
   "files": [
    {
     "file": "ch_0.png",
-    "sha": "2aa2e9671240629047907d04fe4569bc32cab3f2"
+    "sha": "cc2c21302cc7c6c73f6e67d3888850cb5a9dead3"
    },
    {
     "file": "ch_1.png",
-    "sha": "08640bf4b7c0ddd77ba3702cd6385212f0d1a8b5"
+    "sha": "53ee5e5317528234120152842a8708e40493bfd4"
    },
    {
     "file": "ch_2.png",
-    "sha": "28ff87e8674379ed3fb2523513228b326c2a5950"
+    "sha": "f72969a523deccebe757577481c812efffa738de"
    },
    {
     "file": "ch_3.png",
-    "sha": "c809938262f0c627cb4003094dc969403b14aa0b"
+    "sha": "e296a876044ac24e14bb9a9b49b357aeec856598"
    }
   ]
  },
@@ -23,11 +23,11 @@
   "files": [
    {
     "file": "st_0.png",
-    "sha": "da78fffdb4b477bb69d43bf1d1b067ab56ded7eb"
+    "sha": "63a87f7e4f7d4ffb90ac8ab8f09c97a9697443ff"
    },
    {
     "file": "st_1.png",
-    "sha": "f75822d3932a92c12b6fbb04333e56cad0a694b7"
+    "sha": "72c4f608f6a0c3205046a9b0f9562d68712aabc0"
    }
   ]
  },
@@ -35,7 +35,7 @@
   "files": [
    {
     "file": "ui_0.png",
-    "sha": "a6f17dc6e61c6ea9cab059f06d0068e90e4c8393"
+    "sha": "4c0065ee3bf9adae4ac888f4989d27a07a099898"
    }
   ]
  },
@@ -256,6 +256,10 @@
    {
     "file": "act_hanachan.png",
     "sha": "fafdf60fa0b35899c0fe5f966e755917b3436465"
+   },
+   {
+    "file": "act_surao.png",
+    "sha": "76be62d521b40666130f93d05a1636fb070ebeca"
    },
    {
     "file": "act_minatokimono.png",

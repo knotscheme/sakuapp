@@ -1609,6 +1609,8 @@ do
 		chloe = { "準備は整っているわ。いつでもどうぞ。", "爆弾の配置は、計算がすべてよ。", "……学園のみんなには内緒よ？", "リーダー、判断が遅いわ。" },
 		rin = { "新しいボム、試してみたいな。", "導火線、もうちょっと短くできるかも……。", "ここなら、ちょっと安心できるんだ。", "リーダー、この部品どこで拾ったの？" },
 		serena = { "あら、何か用かしら？", "現場はね、片付けるついでに拾うものよ。", "焦らないの。いい仕事は余裕から生まれるわ。", "ふふ、少しはあなたを信用してあげる。" },
+		hanachan = { "はなちん、きょうもがんばる！", "ピンクのヒョウさん、いっしょに走ろ！", "おやつのあとで、おそうじする〜！", "リーダー、はなちんのこと見てた？" },
+		surao = { "……あ、音楽聞いてた。なに？", "ボムは、けるとよく飛ぶんだよね。", "頭の芽？　水やりはしなくていいよ。", "リーダー、ナイスパス待ってるよ。" },
 	}
 	local talkBtn = Instance.new("TextButton")
 	talkBtn.Text = ""
@@ -1926,6 +1928,7 @@ do
 		serena = { 0.37, 0.15, 0.15, 824 / 710 },
 		serenathief = { 0.34, 0.2, 0.13, 764 / 725 },
 		hanachan = { 0.48, 0.27, 0.3, 672 / 687 },
+		surao = { 0.5, 0.25, 0.2, 740 / 1024 },
 	}
 	-- 顔が窓の上のほう（リボンにかからない所）に、同じくらいの大きさで出るように置く
 	local function placeAct(a: ImageLabel, id: string)
@@ -4196,7 +4199,7 @@ do
 	end
 
 	-- ためのオーラ（発動まで足元が光る）
-	local AURA = { minato = "oMiSpark", chloe = "oChCircle", rin = "oRiMark", serena = "oSeCircle", hanachan = "oHaPaw" }
+	local AURA = { minato = "oMiSpark", chloe = "oChCircle", rin = "oRiMark", serena = "oSeCircle", hanachan = "oHaPaw", surao = "oSuSpark" }
 	ougiStart = function(m: any)
 		sfx("sfx_full", 0.8)
 		sfx("sfx_special", 0.6)
@@ -4361,6 +4364,29 @@ do
 			end
 			task.delay(dur * 0.5, function()
 				shakeCam(0.8, 0.3)
+			end)
+		elseif k == "surao" then
+			-- 燃えるボールをけって、止まったところで 3×3 の爆発
+			local d = ({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } })[m.f or 1] or { 1, 0 }
+			local sx, sy, ex, ey = m.x, m.y, m.ex or m.x, m.ey or m.y
+			local fly = m.fly or 0.3
+			flash("oSuFire", sx, sy, kForWidth("oSuFire", T * 1.1), 0.3, { top = true }, 1.2)
+			local ball = newSpr("oSuShot", kForWidth("oSuShot", T * 1.9), { flat = true, top = true })
+			ball.img.Rotation = rotOf(d[1], d[2])
+			sprAt(ball, sx, sy)
+			local off = ball.att.WorldPosition - Vector3.new(sx * T, 0, sy * T)
+			TS:Create(ball.att, TweenInfo.new(fly, Enum.EasingStyle.Linear), { WorldPosition = Vector3.new(ex * T, 0, ey * T) + off }):Play()
+			task.delay(fly, function()
+				sprKill(ball)
+				flash("oSuBoom", ex, ey, kForWidth("oSuBoom", T * 3.2), 0.55, { top = true }, 1.3)
+				for _, cc in (m.cells or {}) do
+					flash("blastC_soccer", cc[1], cc[2], kForWidth("blastC_soccer", T * 1.05), 0.35, { flat = true }, 1.1)
+				end
+				for i = 1, 3 do
+					flash("oSuSpark", ex + (math.random() - 0.5) * 2.4, ey + (math.random() - 0.5) * 2.4, kForWidth("oSuSpark", T * 0.8), 0.6, { top = true }, 1.3)
+				end
+				sfx("sfx_boom", 0.8)
+				shakeCam(1.0, 0.35)
 			end)
 		elseif k == "serena" then
 			-- 金の魔法陣 → 光の柱、箱は金に変わってこわれる

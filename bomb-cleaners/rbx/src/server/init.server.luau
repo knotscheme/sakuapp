@@ -1127,6 +1127,51 @@ local function doOugi(p: P): boolean
 		ev:FireAllClients({ t = "ougi", k = oid, uid = p.id, cells = cells, x = cx, y = cy, f = p.f, hits = hits })
 		hitCells(hitSet)
 		return true
+	elseif oid == "surao" then
+		-- ファイアシュート：向いている方へボールが飛ぶ。壁・箱・敵で止まって 3×3 爆発
+		local d = FDIR[p.f] or FDIR[1]
+		local enemyAt: { [number]: boolean } = {}
+		for _, q in ents do
+			if canHit(q) then
+				for _, c in Grid.cellsAt(q.x, q.y) do
+					enemyAt[Grid.key(c[1], c[2])] = true
+				end
+			end
+		end
+		local ex, ey = cx, cy
+		for i = 1, math.max(W, H) do
+			local x, y = cx + d[1] * i, cy + d[2] * i
+			local col = grid[x]
+			if not col or col[y] == nil or col[y] ~= Grid.EMPTY or not inside(x, y) then
+				break
+			end
+			ex, ey = x, y
+			if enemyAt[Grid.key(x, y)] then
+				break
+			end
+		end
+		local hitSet: { [number]: boolean } = {}
+		local cells: { { number } } = {}
+		for ox = -1, 1 do
+			for oy = -1, 1 do
+				hitSet[Grid.key(ex + ox, ey + oy)] = true
+				local col = grid[ex + ox]
+				if col and col[ey + oy] == Grid.EMPTY then
+					table.insert(cells, { ex + ox, ey + oy })
+				end
+			end
+		end
+		local dist = math.abs(ex - cx) + math.abs(ey - cy)
+		local fly = math.clamp(dist * 0.05, 0.15, 0.6)
+		ev:FireAllClients({ t = "ougi", k = oid, uid = p.id, x = cx, y = cy, ex = ex, ey = ey, f = p.f, fly = fly, cells = cells })
+		local mid = match.id
+		task.delay(fly, function()
+			if match.id ~= mid or match.phase ~= "play" then
+				return
+			end
+			hitCells(hitSet)
+		end)
+		return true
 	elseif oid == "serena" then
 		-- ゴールデンフィナーレ：まわり5×5の敵にダメージ、箱はこわれてアイテム確定
 		local rad = Config.Ougi.serena.R
@@ -2087,6 +2132,10 @@ local function cpuThink(p: P)
 					hit = qx == cx or qy == cy
 				elseif oid == "rin" then
 					hit = true
+				elseif oid == "surao" then
+					local d = FDIR[p.f] or FDIR[1]
+					local dx, dy = qx - cx, qy - cy
+					hit = (d[1] ~= 0 and math.abs(dy) <= 1 and dx * d[1] > 0 and math.abs(dx) <= 8) or (d[2] ~= 0 and math.abs(dx) <= 1 and dy * d[2] > 0 and math.abs(dy) <= 8)
 				elseif oid == "hanachan" then
 					local d = FDIR[p.f] or FDIR[1]
 					local dx, dy = qx - cx, qy - cy
