@@ -29,6 +29,38 @@ M.Rule = {
 	CORNER = 0.6, -- 曲がり角の自動合わせ：となりの通路までこれ以内なら、そちらへよせて曲がる（マス単位）
 }
 
+-- 試合（3v3。足りない分はCPU）
+M.Match = {
+	TIME = 180, -- 試合時間（秒）
+	READY = 3, -- 始まる前の READY の秒数
+	RESULT = 7, -- 結果を見せる秒数（そのあと次の試合）
+	RESPAWN = 3, -- 気絶から再出現までの秒数
+	TEAM_SIZE = 3,
+	-- 夜明け：残り30秒から、外周から10秒ごとに1周ずつ壁になる（最大3周）
+	DAWN_AT = 30,
+	DAWN_EVERY = 10,
+	DAWN_RINGS = 3,
+	DAWN_DAMAGE = 1,
+}
+
+-- キャラ（性能差は設定値。同じチーム内は重複不可）
+M.Characters = {
+	{ id = "minato", name = "ミナト", color = Color3.fromRGB(242, 118, 46), speed = 1.1 },
+	{ id = "chloe", name = "クロエ", color = Color3.fromRGB(42, 79, 201), blast = 1 },
+	{ id = "rin", name = "リン", color = Color3.fromRGB(120, 200, 80), fuse = 2.2 },
+	{ id = "serena", name = "セレナ", color = Color3.fromRGB(245, 225, 160), itemRate = 1.3 },
+}
+M.PLAYER_CHAR = 1 -- 今はプレイヤーはミナト（キャラ選択はまだない）
+
+-- CPU（ふつう：爆弾から逃げる・箱を壊す・近くの敵をねらう）
+M.Cpu = {
+	THINK = 0.15, -- 考える間かく（秒）
+	REACT = 0.2, -- 気づくまでの遅れ（秒）
+	PICKUP_RANGE = 6, -- これ以内のマス数ならアイテム・ソウルを取りに行く
+	SAFE_MARGIN = 0.35, -- 逃げるときの余ゆう（秒）
+	SPECIAL_MIN = 1, -- 必殺技は範囲に敵がこれ以上いたら使う
+}
+
 -- スキルゲージ（最大100。満タンで必殺技、使うと0）
 M.Gauge = {
 	MAX = 100,
@@ -98,6 +130,7 @@ M.Colors = {
 	Minato = Color3.fromRGB(242, 118, 46),
 	RingRed = Color3.fromRGB(232, 48, 58),
 	RingBlue = Color3.fromRGB(53, 214, 232),
+	Dawn = Color3.fromRGB(150, 110, 140), -- 夜明けで閉じる壁
 	Soul = Color3.fromRGB(150, 230, 255),
 	SoulShadow = Color3.fromRGB(20, 18, 40),
 	ItemFire = Color3.fromRGB(242, 118, 46),

@@ -145,7 +145,7 @@ local function burstFx(cx: number, cy: number, r: number)
 end
 
 -- キャラ（仮パーツ：体＋向きの印＋足元のチームリング）
-type Av = { body: Part, nose: Part, ring: Part, x: number, y: number, tx: number, ty: number, f: number, inv: boolean, down: boolean, team: number }
+type Av = { body: Part, nose: Part, ring: Part, x: number, y: number, tx: number, ty: number, f: number, inv: boolean, down: boolean, team: number, char: number, label: TextLabel }
 local avs: { [number]: Av } = {}
 local avFolder = Instance.new("Folder")
 avFolder.Name = "Avatars"
@@ -156,7 +156,22 @@ local function newAv(): Av
 	local nose = part(Vector3.new(T * 0.2, T * 0.2, T * 0.2), CFrame.new(), Color3.new(1, 1, 1), avFolder)
 	local ring = part(Vector3.new(0.2, T * 0.85, T * 0.85), CFrame.new(), C.RingRed, avFolder, Enum.PartType.Cylinder)
 	ring.Transparency = 0.3
-	return { body = body, nose = nose, ring = ring, x = 0, y = 0, tx = 0, ty = 0, f = 3, inv = false, down = false, team = 1 }
+	-- 頭の上にキャラ名
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.fromOffset(80, 18)
+	bb.StudsOffset = Vector3.new(0, T * 0.75, 0)
+	bb.AlwaysOnTop = true
+	bb.Adornee = body
+	bb.Parent = body
+	local lb = Instance.new("TextLabel")
+	lb.BackgroundTransparency = 1
+	lb.Size = UDim2.fromScale(1, 1)
+	lb.Font = Enum.Font.GothamBold
+	lb.TextSize = 12
+	lb.TextColor3 = Color3.new(1, 1, 1)
+	lb.TextStrokeTransparency = 0.3
+	lb.Parent = bb
+	return { body = body, nose = nose, ring = ring, x = 0, y = 0, tx = 0, ty = 0, f = 3, inv = false, down = false, team = 1, char = 1, label = lb }
 end
 
 local FV = { Vector2.new(1, 0), Vector2.new(-1, 0), Vector2.new(0, 1), Vector2.new(0, -1) }
@@ -174,12 +189,17 @@ local function drawAv(a: Av, t: number)
 	a.nose.CFrame = CFrame.new(p + Vector3.new(fv.X * T * 0.3, T * 0.7, fv.Y * T * 0.3))
 	a.ring.CFrame = CFrame.new(p + Vector3.new(0, 0.12, 0)) * CFrame.Angles(0, 0, math.rad(90))
 	a.ring.Color = if a.team == 2 then C.RingBlue else C.RingRed
+	local ch = Config.Characters[a.char] or Config.Characters[1]
+	a.body.Color = ch.color
+	a.label.Text = ch.name
+	a.label.TextColor3 = if a.team == 2 then C.RingBlue else Color3.fromRGB(255, 140, 140)
 	a.body.Transparency = tr
 	a.nose.Transparency = if a.down then 1 else tr
 end
 
 -- 自分
-local mine = { x = 1, y = 1, f = 3, ready = false, down = false, hp = R.HP, gauge = 0 }
+local mine = { x = 1, y = 1, f = 3, ready = false, down = false, hp = R.HP, gauge = 0, char = Config.PLAYER_CHAR, team = 1 }
+local phase = "wait" -- 試合の様子（wait / ready / play / result）
 local buffEnd: { [string]: number } = {} -- 時限アイテムが切れる時刻（os.clock）
 local myAv = newAv()
 avs[me.UserId] = myAv
@@ -235,9 +255,52 @@ hpLabel.Position = UDim2.fromOffset(12, 12)
 hpLabel.Parent = gui
 Instance.new("UICorner", hpLabel).CornerRadius = UDim.new(0, 8)
 local function drawHp()
-	hpLabel.Text = "ミナト  HP " .. mine.hp .. " / " .. R.HP
+	local ch = Config.Characters[mine.char] or Config.Characters[1]
+	hpLabel.Text = ch.name .. "  HP " .. mine.hp .. " / " .. R.HP
 end
 drawHp()
+
+-- 残り時間と撃破数（上のまん中）
+local top = Instance.new("TextLabel")
+top.BackgroundColor3 = Color3.fromRGB(27, 31, 59)
+top.BackgroundTransparency = 0.2
+top.TextColor3 = Color3.fromRGB(255, 241, 201)
+top.Font = Enum.Font.GothamBold
+top.TextSize = 18
+top.RichText = true
+top.AnchorPoint = Vector2.new(0.5, 0)
+top.Position = UDim2.new(0.5, 0, 0, 8)
+top.Size = UDim2.fromOffset(260, 34)
+top.Parent = gui
+Instance.new("UICorner", top).CornerRadius = UDim.new(0, 8)
+
+-- まん中の大きい文字（READY / GO! / TIME UP / 結果）
+local big = Instance.new("TextLabel")
+big.BackgroundTransparency = 1
+big.TextColor3 = Color3.fromRGB(255, 241, 201)
+big.TextStrokeColor3 = Color3.fromRGB(27, 31, 59)
+big.TextStrokeTransparency = 0
+big.Font = Enum.Font.GothamBlack
+big.TextSize = 48
+big.AnchorPoint = Vector2.new(0.5, 0.5)
+big.Position = UDim2.fromScale(0.5, 0.42)
+big.Size = UDim2.fromOffset(600, 140)
+big.TextWrapped = true
+big.Visible = false
+big.Parent = gui
+local bigSeq = 0
+local function showBig(txt: string, sec: number, size: number?)
+	bigSeq += 1
+	local my = bigSeq
+	big.Text = txt
+	big.TextSize = size or 48
+	big.Visible = true
+	task.delay(sec, function()
+		if bigSeq == my then
+			big.Visible = false
+		end
+	end)
+end
 
 -- スキルゲージ
 local gBack = Instance.new("Frame")
@@ -535,6 +598,40 @@ ev.OnClientEvent:Connect(function(m)
 		end
 	elseif m.t == "burst" then
 		burstFx(m.x, m.y, m.r)
+	elseif m.t == "you" then
+		mine.char, mine.team = m.char, m.team
+		drawHp()
+	elseif m.t == "ready" then
+		phase = "ready"
+		showBig("READY", m.sec)
+	elseif m.t == "go" then
+		phase = "play"
+		showBig("GO!", 1)
+	elseif m.t == "result" then
+		phase = "result"
+		local res = if m.win == 0 then "引き分け" elseif m.win == mine.team then "勝利！" else "敗北…"
+		showBig("TIME UP\n" .. res .. "\n撃破 " .. m.ko[1] .. " - " .. m.ko[2], Config.Match.RESULT, 40)
+	elseif m.t == "dawn" then
+		showBig("夜明け", 1.2, 36)
+		for _, c in m.add do
+			local x, y = c[1], c[2]
+			grid[x][y] = Grid.WALL
+			local k = Grid.key(x, y)
+			if cellParts[k] then
+				cellParts[k]:Destroy()
+				cellParts[k] = nil
+			end
+			if bombs[k] then
+				bombs[k].part:Destroy()
+				bombs[k] = nil
+			end
+			removeItem(k)
+			local h = T * 0.9
+			local w = part(Vector3.new(T, h, T), CFrame.new(wpos(x, y, h / 2)), C.Dawn, world)
+			w.Size = Vector3.new(T, 0.2, T)
+			w.CFrame = CFrame.new(wpos(x, y, 0.1))
+			game:GetService("TweenService"):Create(w, TweenInfo.new(0.3), { Size = Vector3.new(T, h, T), CFrame = CFrame.new(wpos(x, y, h / 2)) }):Play()
+		end
 	elseif m.t == "buffs" then
 		local t = os.clock()
 		buffEnd = {}
@@ -553,7 +650,18 @@ ev.OnClientEvent:Connect(function(m)
 	end
 end)
 
-stateEv.OnClientEvent:Connect(function(list)
+stateEv.OnClientEvent:Connect(function(list, info)
+	if type(info) == "table" then
+		phase = info[1]
+		local sec = info[2]
+		local tm = string.format("%d:%02d", sec // 60, sec % 60)
+		if phase == "play" and sec <= Config.Match.DAWN_AT then
+			tm = '<font color="#FF4F9A">' .. tm .. "</font>"
+		elseif phase ~= "play" then
+			tm = "-:--"
+		end
+		top.Text = '<font color="#FF6B6B">' .. info[3] .. "</font>  " .. tm .. '  <font color="#35D6E8">' .. info[4] .. "</font>"
+	end
 	local seen = {}
 	for _, s in list do
 		local uid = s[1]
@@ -574,6 +682,7 @@ stateEv.OnClientEvent:Connect(function(list)
 		a.inv = s[6] == 1
 		a.down = s[7] == 1
 		a.team = s[9] or 1
+		a.char = s[10] or 1
 		if uid == me.UserId then
 			mine.gauge = s[8] or 0
 		end
@@ -605,12 +714,12 @@ RunService.RenderStepped:Connect(function(dt)
 	local t = os.clock()
 	dt = math.min(dt, 0.1)
 	-- 自分の移動
-	if mine.ready and not mine.down then
+	if mine.ready and not mine.down and phase == "play" then
 		local d = curDir()
 		if d ~= 0 then
 			local v = FV[d]
 			mine.f = d
-			local mul = if (buffEnd.speed or 0) > t then Config.Items.speed.mul else 1
+			local mul = (Config.Characters[mine.char].speed or 1) * (if (buffEnd.speed or 0) > t then Config.Items.speed.mul else 1)
 			mine.x, mine.y = Grid.step(mine.x, mine.y, v.X, v.Y, R.SPEED * mul * dt, blocked)
 		end
 		for k in passOK do
