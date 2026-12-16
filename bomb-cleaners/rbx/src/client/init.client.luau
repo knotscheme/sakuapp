@@ -1325,7 +1325,7 @@ do
 			pnl.ScaleType = Enum.ScaleType.Slice
 			pnl.SliceCenter = Rect.new(56, 56, SS.resPanel[4] - 56, SS.resPanel[5] - 56)
 			pnl.SliceScale = 0.5
-			pnl.ZIndex = 0
+			pnl.ZIndex = 1
 		else
 			local st = Instance.new("UIStroke")
 			st.Color = YEL
@@ -2081,7 +2081,7 @@ do
 		tile.ScaleType = Enum.ScaleType.Slice
 		tile.SliceCenter = Rect.new(40, 40, 171, 106)
 		tile.SliceScale = 0.7
-		tile.ZIndex = 0
+		tile.ZIndex = 1
 		-- うしろの光（つけているボムだけ回る）
 		local glow = uimg("resBurst", f, UDim2.fromOffset(110, 110), UDim2.new(0.5, 0, 0, 38), Vector2.new(0.5, 0.5))
 		glow.ImageTransparency = 0.35
