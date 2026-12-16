@@ -390,6 +390,7 @@ local mine
 local buffEnd: { [string]: number }
 local myXb = 0 -- ボム数アップの数
 local myAv
+local myArrow: BillboardGui? -- 自分の頭の上の矢印
 local killBomb
 local addBomb
 local blastFx
@@ -491,6 +492,9 @@ do
 		a.spr.bb.Enabled = not on
 		a.ring.bb.Enabled = not on
 		a.tag.Enabled = not on
+		if a == myAv and myArrow then
+			myArrow.Enabled = not on
+		end
 	end
 
 	drawAv = function(a: Av, t: number, dt: number)
@@ -534,6 +538,17 @@ do
 			a.label.Text = if a.who ~= "" and a.who ~= "CPU" then a.who .. "\n" .. ch.name else ch.name
 		end
 		a.label.TextColor3 = if a.team == 2 then Color3.fromRGB(120, 230, 255) else Color3.fromRGB(255, 150, 150)
+		if a == myAv then
+			-- 自分：名前を黄色で大きく、頭の上に上下にゆれる矢印
+			a.label.Text = "あなた"
+			a.label.TextColor3 = Color3.fromRGB(255, 220, 40)
+			a.label.TextSize = 17
+			a.label.Font = Enum.Font.GothamBlack
+			if myArrow then
+				myArrow.StudsOffset = Vector3.new(0, T * (2.75 + 0.18 * math.abs(math.sin(t * 5))), 0)
+				myArrow.Enabled = not a.down
+			end
+		end
 	end
 
 	-- 自分
@@ -541,6 +556,27 @@ do
 	buffEnd = {} -- 時限アイテムが切れる時刻（os.clock）
 	myAv = newAv()
 	myAv.who = "あなた"
+	myArrow = Instance.new("BillboardGui")
+	myArrow.Adornee = myAv.spr.att
+	myArrow.Size = UDim2.fromOffset(40, 30)
+	myArrow.StudsOffset = Vector3.new(0, T * 2.75, 0)
+	myArrow.AlwaysOnTop = true
+	myArrow.LightInfluence = 0
+	myArrow.MaxDistance = 100000
+	myArrow.ResetOnSpawn = false
+	myArrow.Parent = sprRoot
+	do
+		local ar = Instance.new("TextLabel")
+		ar.BackgroundTransparency = 1
+		ar.Size = UDim2.fromScale(1, 1)
+		ar.Font = Enum.Font.GothamBlack
+		ar.TextSize = 28
+		ar.Text = "▼"
+		ar.TextColor3 = Color3.fromRGB(255, 220, 40)
+		ar.TextStrokeTransparency = 0
+		ar.TextStrokeColor3 = Color3.fromRGB(40, 20, 0)
+		ar.Parent = myArrow
+	end
 	avs[me.UserId] = myAv
 	hideAv(myAv, true)
 
