@@ -2155,6 +2155,18 @@ do
 	shopTitle.Text = "ボムの着せかえ（爆風の色も変わる）"
 	type BCard = { b: ImageButton, bl: TextLabel, price: TextLabel, id: string, tile: ImageLabel, glow: ImageLabel, coin: ImageLabel }
 	local bCards: { BCard } = {}
+	-- ボムが増えても入るように、たてにスクロール
+	local shopScroll = Instance.new("ScrollingFrame")
+	shopScroll.BackgroundTransparency = 1
+	shopScroll.BorderSizePixel = 0
+	shopScroll.AnchorPoint = Vector2.new(0.5, 0)
+	shopScroll.Position = UDim2.new(0.5, 0, 0, 50)
+	shopScroll.Size = UDim2.new(0, 800, 1, -116)
+	shopScroll.ScrollingDirection = Enum.ScrollingDirection.Y
+	shopScroll.CanvasSize = UDim2.new()
+	shopScroll.ScrollBarThickness = 6
+	shopScroll.ScrollBarImageColor3 = YEL
+	shopScroll.Parent = pShop
 	local bList = { { id = "", name = "いつものボム", price = 0 } }
 	for _, b in Config.BombSkins do
 		table.insert(bList, b)
@@ -2164,8 +2176,9 @@ do
 		local f = Instance.new("Frame")
 		f.BackgroundTransparency = 1
 		f.Size = UDim2.fromOffset(190, 150)
-		f.Position = UDim2.new(0.5, -392 + col * 198, 0, 50 + rw * 155)
-		f.Parent = pShop
+		f.Position = UDim2.fromOffset(4 + col * 198, rw * 155)
+		f.Parent = shopScroll
+		shopScroll.CanvasSize = UDim2.fromOffset(0, rw * 155 + 154)
 		local tile = uimg("dTile", f, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0))
 		tile.ScaleType = Enum.ScaleType.Slice
 		tile.SliceCenter = Rect.new(40, 40, 171, 106)
@@ -2584,6 +2597,14 @@ do
 	end
 
 	showTab = function(name: string)
+		-- 募集中にほかのページへ行ったら、募集をやめる（勝手に出発しないように）
+		if name ~= curTab and ((curTab == "raid" and queued) or (curTab == "story" and sQueued)) then
+			ev:FireServer({ t = "coopCancel" })
+			queued, sQueued = nil, nil
+			qBar.Visible = false
+			sBar.Visible = false
+			toast("ページをはなれたので、募集をやめました")
+		end
 		if name == "battle" then
 			goPlay()
 			return
