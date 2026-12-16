@@ -221,6 +221,29 @@ M.Shop = {
 	VIP_MUL = 1.5,
 }
 
+-- 協力レイド：みんなで章ボスを倒してコインをかせぐ（最大3人。足りない分は CPU の味方）
+M.Coop = {
+	MAX = 3, -- 1チームの人数
+	QUEUE_WAIT = 20, -- 募集の待ち時間（秒）。3人そろうか、これをすぎたら出発
+	JOIN_WAIT = 15, -- レイド用サーバーで仲間を待つ最大の時間（秒）
+	TIME = 240, -- 制限時間（秒）
+	HP_MUL = 2.5, -- ボスの体力（ストーリーの何倍か）
+	HP_PER_PLAYER = 0.5, -- 人が1人ふえるごとにボスの体力をこれだけ増やす
+	REINF_EVERY = 20, -- 手下の増援（秒）
+	REINF_MAX = 3, -- 手下は同時にこれまで
+	KO_COINS = 30, -- 敵を1体倒すごとのコイン
+	FAIL_RATE = 0.2, -- 失敗でも、ボスに与えたダメージの割合に応じて報酬のこれだけ
+	Raids = {
+		{ id = "r1", ch = 1, boss = "broker", mobs = { "guard", "thug" }, coins = 400, need = "1-3" },
+		{ id = "r2", ch = 2, boss = "promoter", mobs = { "collector", "punk" }, coins = 650, need = "2-3" },
+		{ id = "r3", ch = 3, boss = "harborboss", mobs = { "courier", "dockman" }, coins = 900, need = "3-3" },
+		{ id = "r4", ch = 4, boss = "madam", mobs = { "concierge", "bellhop" }, coins = 1150, need = "4-3" },
+		{ id = "r5", ch = 5, boss = "director", mobs = { "secchief", "researcher" }, coins = 1400, need = "5-3" },
+		{ id = "r6", ch = 6, boss = "patriarch", mobs = { "keykeeper", "footman" }, coins = 1700, need = "6-3" },
+		{ id = "r7", ch = 7, boss = "lastboss", mobs = { "rightarm", "crew" }, coins = 2000, need = "7-3" },
+	},
+}
+
 -- ボムの着せかえ（ショップでコインで買う。見た目と爆風の色・飛び散る粒が変わる。強さは同じ）
 M.BombSkins = {
 	{ id = "panda", name = "パンダボム", price = 3000 },

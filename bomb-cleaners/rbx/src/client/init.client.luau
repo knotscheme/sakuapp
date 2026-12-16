@@ -1503,7 +1503,8 @@ do
 	setImg(startBtn :: any, "dBanner")
 	startBtn.Parent = pHome
 	uimg("dBattle", startBtn, UDim2.fromOffset(58, 58), UDim2.new(0, 22, 0.5, 0), Vector2.new(0, 0.5))
-	local sl = utext(startBtn, UDim2.fromScale(0.68, 0.7), UDim2.new(0.6, 0, 0.5, 0), 30, YEL, Vector2.new(0.5, 0.5))
+	local sl = utext(startBtn, UDim2.new(1, -96, 0.7, 0), UDim2.new(0, 90, 0.5, 0), 30, YEL, Vector2.new(0, 0.5))
+	sl.TextXAlignment = Enum.TextXAlignment.Left
 	sl.Text = "チーム対戦"
 	sub = utext(pHome, UDim2.fromOffset(300, 24), UDim2.new(0, 24, 0.36, 96), 15)
 	sub.Text = "オンラインで3対3　3分　撃破数で勝負"
@@ -1519,8 +1520,9 @@ do
 	setImg(contBtn :: any, "dPlate")
 	contBtn.Parent = pHome
 	uimg("dStory", contBtn, UDim2.fromOffset(38, 38), UDim2.new(0, 16, 0.5, 0), Vector2.new(0, 0.5))
-	local contL = utext(contBtn, UDim2.fromScale(0.74, 0.7), UDim2.new(0.58, 0, 0.5, 0), 17, CREAM, Vector2.new(0.5, 0.5))
+	local contL = utext(contBtn, UDim2.new(1, -74, 0.7, 0), UDim2.new(0, 62, 0.5, 0), 17, CREAM, Vector2.new(0, 0.5))
 	contL.TextScaled = true
+	contL.TextXAlignment = Enum.TextXAlignment.Left
 	local contStage: string? = nil
 
 	-- キャラをタップすると一言

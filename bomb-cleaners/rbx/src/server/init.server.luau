@@ -23,6 +23,15 @@ local story = { idx = 0, cleared = false, who = "minato" }
 local storyJoin: (Player) -> () = function() end
 local startStory: () -> () = function() end
 local storyEnd: (boolean) -> () = function() end
+-- 協力レイド（レイド用サーバーのときだけ raid が入る）
+local coop: { raid: any, n: number, first: number, reinfT: number, started: boolean, bossMax: number, reinfN: number } = { raid = nil, n = 1, first = 0, reinfT = 0, started = false, bossMax = 1, reinfN = 0 }
+local startCoop: () -> () = function() end
+local coopEnd: (boolean) -> () = function() end
+local coopQ: { [string]: { uids: { number }, t0: number } } = {} -- 対戦サーバーでの募集
+local RAID_BY_ID: { [string]: any } = {}
+for _, r in Config.Coop.Raids do
+	RAID_BY_ID[r.id] = r
+end
 local R, G, MT = Config.Rule, Config.Gauge, Config.Match
 local W, H = Config.Board.W, Config.Board.H
 
@@ -63,6 +72,9 @@ type P = {
 	ko: number, -- この試合で倒した数
 	earn: number, -- この試合のお宝コイン
 	ek: string?, -- ストーリーの敵（Config.Enemies のキー）
+	mhp: number?, -- 体力の上書き（レイドのボス）
+	boss: boolean?, -- レイドのボス
+	deadT: number?, -- 気絶した時刻（レイドの手下を片付ける）
 	skin: string?, -- 着ているスキンの絵の名前（なければ普通の絵）
 	bsk: string?, -- つけているボムの着せかえ（なければいつものボム）
 	ougiT: number?, -- 奥義の発動待ち（この時刻まで）
@@ -123,7 +135,7 @@ local function snapshot()
 	for k in soulWarn do
 		table.insert(warn, { k % 100, k // 100 })
 	end
-	local th = if STORY_MODE and Config.Story[story.idx] then Config.Story[story.idx].ch or 1 else 1
+	local th = if coop.raid then coop.raid.ch elseif STORY_MODE and Config.Story[story.idx] then Config.Story[story.idx].ch or 1 else 1
 	return { t = "init", grid = table.concat(rows), bombs = bl, items = itemList(), warn = warn, theme = th }
 end
 
@@ -156,6 +168,9 @@ local function pItem(p: P): number
 	return if p.ek then 1 else Stats.itemRate(p.char, p.lv)
 end
 local function pMaxHp(p: P): number
+	if p.mhp then
+		return p.mhp
+	end
 	local rl = Config.Rules[match.rule]
 	if not STORY_MODE and rl and rl.hp then
 		return rl.hp -- 一撃ルール
@@ -354,7 +369,7 @@ end
 
 -- 使いたいキャラ（セーブデータの選択）
 local function wantChar(p: P): number
-	if STORY_MODE then
+	if STORY_MODE and not coop.raid then
 		return Stats.charIndex(story.who) or 1 -- そのキャラの編
 	end
 	local prof = p.plr and Data.get(p.id)
@@ -1134,6 +1149,33 @@ storyJoin = function(plr: Player)
 	local prof = Data.get(plr.UserId)
 	local jd = plr:GetJoinData()
 	local td = jd and jd.TeleportData
+	if type(td) == "table" and td.mode == "coop" and type(td.raid) == "string" and RAID_BY_ID[td.raid] then
+		-- 協力レイド：仲間がそろうか時間がたったら始める
+		if not coop.raid then
+			coop.raid = RAID_BY_ID[td.raid]
+			coop.n = math.clamp(if type(td.n) == "number" then math.floor(td.n) else 1, 1, Config.Coop.MAX)
+			coop.first = now()
+		end
+		if not ents[plr.UserId] then
+			local slot = 1
+			for _, q in ents do
+				if q.plr then
+					slot += 1
+				end
+			end
+			local p = newEnt(plr.UserId, plr, math.min(slot, MT.TEAM_SIZE), wantChar({ id = plr.UserId, plr = plr } :: any))
+			ents[p.id] = p
+			applyProfile(p)
+			p.hp = pMaxHp(p)
+		end
+		ev:FireClient(plr, snapshot())
+		sendData(plr)
+		ev:FireClient(plr, { t = "mode", story = true, coop = coop.raid.id, stage = "", who = "minato", n = coop.n })
+		if coop.started and match.phase ~= "wait" then
+			ev:FireClient(plr, { t = "toast", text = "レイドはもう始まっています。次の回から参加できます" })
+		end
+		return
+	end
 	local idx = (type(td) == "table" and type(td.stage) == "string" and storyIndex(td.stage)) or 1
 	local who = if type(td) == "table" and type(td.who) == "string" and Stats.charIndex(td.who) then td.who else "minato"
 	if prof and not prof.own[who] then
