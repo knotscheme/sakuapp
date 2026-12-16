@@ -3,19 +3,23 @@
   "files": [
    {
     "file": "ch_0.png",
-    "sha": "cc2c21302cc7c6c73f6e67d3888850cb5a9dead3"
+    "sha": "725a3ca8fb8108aaf9c0ac90ae64a50cd3ade5e7"
    },
    {
     "file": "ch_1.png",
-    "sha": "53ee5e5317528234120152842a8708e40493bfd4"
+    "sha": "3027e01c36e29f526099118d2c7571f47fa9d3a4"
    },
    {
     "file": "ch_2.png",
-    "sha": "f72969a523deccebe757577481c812efffa738de"
+    "sha": "5529197cf9aea08c2c310201b433a547f4f1bded"
    },
    {
     "file": "ch_3.png",
-    "sha": "e296a876044ac24e14bb9a9b49b357aeec856598"
+    "sha": "ff93f13fa507ae6ec45cacf17f24c83a59f4f86f"
+   },
+   {
+    "file": "ch_4.png",
+    "sha": "a110b159442a1dd18321cf38fba7dd03fa9028c2"
    }
   ]
  },
@@ -23,11 +27,11 @@
   "files": [
    {
     "file": "st_0.png",
-    "sha": "63a87f7e4f7d4ffb90ac8ab8f09c97a9697443ff"
+    "sha": "84b3a7cce7236cf8482b1a7df3669141db81750e"
    },
    {
     "file": "st_1.png",
-    "sha": "1fd43b5e32307095e80649ce10ea5cad6915cf07"
+    "sha": "cec472f6ef1dd62e1f8ad866df14c2c358e77d65"
    }
   ]
  },
@@ -35,7 +39,11 @@
   "files": [
    {
     "file": "ui_0.png",
-    "sha": "4c0065ee3bf9adae4ac888f4989d27a07a099898"
+    "sha": "296652bcf614161f6b5bd1f50cd38be8d7194f45"
+   },
+   {
+    "file": "ui_1.png",
+    "sha": "4a5c441cda62d7c5b16c0b38020b45eefaa54463"
    }
   ]
  },
@@ -260,6 +268,10 @@
    {
     "file": "act_surao.png",
     "sha": "76be62d521b40666130f93d05a1636fb070ebeca"
+   },
+   {
+    "file": "act_sanen.png",
+    "sha": "1ef212f0ca45687e3ddd22331333f553ef89f8c5"
    },
    {
     "file": "act_minatokimono.png",

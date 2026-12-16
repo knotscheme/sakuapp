@@ -1263,8 +1263,8 @@ local function doOugi(p: P): boolean
 			hitCells(hitSet)
 		end)
 		return true
-	elseif oid == "hanachan" then
-		-- ピンクヒョウ・ダッシュ：向いている方へ盤面の端まで（壁も箱もこえる）。幅3マス
+	elseif oid == "hanachan" or oid == "sanen" then
+		-- ピンクヒョウ・ダッシュ（SANEN はうさぎ。中身は同じ）：向いている方へ盤面の端まで（壁も箱もこえる）。幅3マス
 		local d = FDIR[p.f] or FDIR[1]
 		local cells = { { cx, cy } }
 		local hitSet: { [number]: boolean } = {}
@@ -2356,7 +2356,7 @@ local function cpuThink(p: P)
 					local d = FDIR[p.f] or FDIR[1]
 					local dx, dy = qx - cx, qy - cy
 					hit = (d[1] ~= 0 and math.abs(dy) <= 1 and dx * d[1] > 0 and math.abs(dx) <= 8) or (d[2] ~= 0 and math.abs(dx) <= 1 and dy * d[2] > 0 and math.abs(dy) <= 8)
-				elseif oid == "hanachan" then
+				elseif oid == "hanachan" or oid == "sanen" then
 					local d = FDIR[p.f] or FDIR[1]
 					local dx, dy = qx - cx, qy - cy
 					hit = (d[1] ~= 0 and math.abs(dy) <= 1 and dx * d[1] >= 0) or (d[2] ~= 0 and math.abs(dx) <= 1 and dy * d[2] >= 0)

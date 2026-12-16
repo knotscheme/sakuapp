@@ -24,7 +24,8 @@ def key(a):
     """マゼンタを透明に。ふちのマゼンタ混じりは色を抜く"""
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     if SOFT[0]:
-        d = np.sqrt((255 - r).astype(np.float32) ** 2 + g.astype(np.float32) ** 2 + (255 - b).astype(np.float32) ** 2)
+        bg = SOFT[0] if isinstance(SOFT[0], tuple) else (255, 0, 255)  # 背景の色（ピンク寄りの絵もある）
+        d = np.sqrt((bg[0] - r).astype(np.float32) ** 2 + (g - bg[1]).astype(np.float32) ** 2 + (bg[2] - b).astype(np.float32) ** 2)
         alpha = np.clip((d - 34) * 255 / 40, 0, 255)
         return np.dstack([np.clip(a, 0, 255), alpha]).astype(np.uint8)
     m = np.minimum(r, b) - g  # マゼンタらしさ
@@ -76,10 +77,10 @@ ROWNAMES = [
 CH_SCALE = 0.62
 PITCH = 1113 / 6
 SKINS = ['minatokimono', 'chloegoth', 'rinchina', 'serenathief']  # スキン（フォルダ名＝絵の名前の頭）
-CH_ROWS = {'surao': [(0, 186), (186, 369), (369, 542), (542, 706), (706, 864)]}  # 絵ごとに段の高さがちがうもの
-for ch in ['minato', 'chloe', 'rin', 'serena', 'hanachan', 'surao'] + SKINS:
+CH_ROWS = {'surao': [(0, 186), (186, 369), (369, 542), (542, 706), (706, 864)], 'sanen': [(0, 188), (188, 372), (372, 557), (557, 744), (744, 928)]}  # 絵ごとに段の高さがちがうもの
+for ch in ['minato', 'chloe', 'rin', 'serena', 'hanachan', 'surao', 'sanen'] + SKINS:
     a = load(f'{ch}/pixel_sheet.png')
-    SOFT[0] = ch == 'hanachan'
+    SOFT[0] = (255, 0, 182) if ch == 'sanen' else ch == 'hanachan'
     PITCH = a.shape[1] / 6
     mask = (np.minimum(a[..., 0], a[..., 2]) - a[..., 1]) < 90
     if SOFT[0]:
@@ -421,15 +422,16 @@ for ch, names in [('minato', ['oMiStar', 'oMiTrail', 'oMiBoom', 'oMiSpark']),
                   ('rin', ['oRiBomb1', 'oRiBomb2', 'oRiBoom', 'oRiMark']),
                   ('serena', ['oSeCircle', 'oSePillar', 'oSeBox', 'oSeSpark']),
                   ('hanachan', ['oHaRun1', 'oHaRun2', 'oHaPaw', 'oHaClaw']),
-                  ('surao', ['oSuFire', 'oSuShot', 'oSuBoom', 'oSuSpark'])]:
-    SOFT[0] = ch == 'hanachan'
+                  ('surao', ['oSuFire', 'oSuShot', 'oSuBoom', 'oSuSpark']),
+                  ('sanen', ['oSaRun1', 'oSaRun2', 'oSaPaw', 'oSaClaw'])]:
+    SOFT[0] = (255, 1, 187) if ch == 'sanen' else ch == 'hanachan'
     ims = split_row(f'battle/ougi_{ch}.png')
     SOFT[0] = False
     assert len(ims) == 4, (ch, len(ims))
     for nm, im in zip(names, ims):
         sc = 0.8 if nm == 'oSeCircle' else 0.6
         add(nm, im.resize((max(1, round(im.width * sc)), max(1, round(im.height * sc))), Image.LANCZOS), 0.5, 1.0 if nm in ('oRiBomb1', 'oRiBomb2', 'oSeBox') else 0.5)
-        if nm in ('oHaRun1', 'oHaRun2', 'oSuShot'):  # 左向き
+        if nm in ('oHaRun1', 'oHaRun2', 'oSuShot', 'oSaRun1', 'oSaRun2'):  # 左向き
             SPR[nm + 'L'] = (SPR[nm][0].transpose(Image.FLIP_LEFT_RIGHT), 0.5, 0.5)
 
 # 追加アイテム（手ぶくろ・キック・スター）
@@ -439,11 +441,24 @@ for nm, im in zip(['itGlove', 'itKick', 'itStar'], _ims):
     _h = 52
     add(nm, im.resize((max(1, round(im.width * _h / im.height)), _h), Image.LANCZOS), 0.5, 1.0)
 
+# 文字スタンプ（2列×4段。左上から右へ：ナイス・ありがとう・ごめん・いくよ・たすけて・おつかれさま・ドンマイ・やったー）
+SOFT[0] = True
+_st = key(load('battle/stamps.png'))
+SOFT[0] = False
+_sh, _sw = _st.shape[0] / 4, _st.shape[1] / 2
+for _i in range(8):
+    _r, _c = _i // 2, _i % 2
+    _sub = _st[int(_r * _sh):int((_r + 1) * _sh), int(_c * _sw):int((_c + 1) * _sw)]
+    _x0, _y0, _x1, _y1 = tight(_sub)
+    _im = Image.fromarray(_sub[_y0:_y1, _x0:_x1], 'RGBA')
+    _h = 84
+    add(f'stamp{_i + 1}', _im.resize((max(1, round(_im.width * _h / _im.height)), _h), Image.LANCZOS), 0.5, 0.5)
+
 # ---- 詰める（高い順に棚に並べる）
 def group_of(name):
     if name.startswith('por_'):
         return 'por'
-    for ch in ['minato', 'chloe', 'rin', 'serena', 'hanachan', 'surao'] + SKINS + ENEMY_IDS:
+    for ch in ['minato', 'chloe', 'rin', 'serena', 'hanachan', 'surao', 'sanen'] + SKINS + ENEMY_IDS:
         if name.startswith(ch + '_'):
             return 'ch'
     return 'ui' if name in HUDNAMES else 'st'
@@ -526,10 +541,10 @@ big.append(single('bg_ch7_night.png', Image.open(f'{RAW}/bg/ch7_bridge_night.png
 big.append(single('bg_ch7_after.png', Image.open(f'{RAW}/bg/ch7_bridge_after.png').convert('RGB')))
 for nm in ['load_start', 'load_vs', 'load_story', 'load_raid']:
     big.append(single(f'{nm}.png', Image.open(f'{RAW}/bg/{nm}.png').convert('RGB')))
-for ch in ['minato', 'chloe', 'rin', 'serena', 'hanachan', 'surao'] + SKINS:
+for ch in ['minato', 'chloe', 'rin', 'serena', 'hanachan', 'surao', 'sanen'] + SKINS:
     ac = load(f'{ch}/action.jpg' if os.path.exists(os.path.join(RAW, ch, 'action.jpg')) else f'{ch}/action.png')
-    SOFT[0] = ch == 'hanachan'
-    if ch in SKINS or ch in ('hanachan', 'surao'):  # ふちに線が入っていることがあるので、ふち4pxをマゼンタでぬる
+    SOFT[0] = ch in ('hanachan', 'sanen')
+    if ch in SKINS or ch in ('hanachan', 'surao', 'sanen'):  # ふちに線が入っていることがあるので、ふち4pxをマゼンタでぬる
         ac = ac.copy()
         for sl in (np.s_[:4], np.s_[-4:], np.s_[:, :4], np.s_[:, -4:]):
             ac[sl] = (255, 0, 255)

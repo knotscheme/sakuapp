@@ -53,6 +53,8 @@ function M.traitText(ci: number, lv: number): string
 		return string.format("爆風 +%d", M.blast(ci, lv))
 	elseif c.id == "rin" then
 		return string.format("導火線 %.2f秒", M.fuse(ci, lv))
+	elseif c.id == "sanen" then
+		return string.format("移動 ×%.2f　導火線 %.2f秒", M.speed(ci, lv), M.fuse(ci, lv))
 	elseif c.id == "surao" then
 		return string.format("爆風 +%d　導火線 %.2f秒", M.blast(ci, lv), M.fuse(ci, lv))
 	elseif c.id == "hanachan" then

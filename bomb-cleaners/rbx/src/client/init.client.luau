@@ -167,6 +167,63 @@ local function setImg(lbl: ImageLabel, name: string)
 	lbl.ImageRectSize = Vector2.new(s[4], s[5])
 end
 
+-- 文字スタンプの一覧（2列。絵があれば絵、なければ文字）。えらぶとサーバーへ送って閉じる
+local stampImgW = function(i: number, h: number): number
+	local s = SS["stamp" .. i]
+	if s then
+		return math.floor(h * s[4] / s[5])
+	end
+	return 0
+end
+local function makeStampPick(parent: Instance, pos: UDim2, anchor: Vector2): Frame
+	local f = Instance.new("Frame")
+	f.BackgroundColor3 = Color3.fromRGB(20, 28, 60)
+	f.BackgroundTransparency = 0.15
+	f.AnchorPoint = anchor
+	f.Position = pos
+	local rows = math.ceil(#Config.Stamps / 2)
+	f.Size = UDim2.fromOffset(2 * 150 + 3 * 6, rows * 52 + (rows + 1) * 6)
+	f.Visible = false
+	f.ZIndex = 20
+	f.Parent = parent
+	Instance.new("UICorner", f).CornerRadius = UDim.new(0, 14)
+	local fs = Instance.new("UIStroke")
+	fs.Color = Color3.fromRGB(255, 210, 30)
+	fs.Thickness = 2
+	fs.Parent = f
+	for i, txt in Config.Stamps do
+		local col = (i - 1) % 2
+		local row = (i - 1) // 2
+		local b = Instance.new("ImageButton")
+		b.BackgroundColor3 = Color3.fromRGB(255, 252, 235)
+		b.BackgroundTransparency = 0.9
+		b.Size = UDim2.fromOffset(150, 52)
+		b.Position = UDim2.fromOffset(6 + col * 156, 6 + row * 58)
+		b.ScaleType = Enum.ScaleType.Fit
+		b.ZIndex = 21
+		b.Parent = f
+		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 10)
+		if SS["stamp" .. i] then
+			setImg(b :: any, "stamp" .. i)
+		else
+			local l = Instance.new("TextLabel")
+			l.BackgroundTransparency = 1
+			l.Size = UDim2.fromScale(1, 1)
+			l.Font = Enum.Font.GothamBlack
+			l.TextSize = 16
+			l.TextColor3 = Color3.fromRGB(255, 252, 235)
+			l.Text = txt
+			l.ZIndex = 22
+			l.Parent = b
+		end
+		b.Activated:Connect(function()
+			ev:FireServer({ t = "stamp", i = i })
+			f.Visible = false
+		end)
+	end
+	return f
+end
+
 -- k：画素あたりのスタッド数。flat：床に寝かせた見え方（画面上でマスの中心に重なる）。fz：足元を手前へずらす量
 type Spr = { bb: BillboardGui, img: ImageLabel, att: Attachment, name: string, k: number, w: number, h: number, ax: number, ay: number, flat: boolean, fz: number, sq: number? }
 
@@ -1231,37 +1288,7 @@ do
 	stBtn.Position = UDim2.new(1, 60, 0.5, 0)
 	setImg(stBtn :: any, "btnChat")
 	stBtn.Parent = homeBtn
-	local stList = Instance.new("Frame")
-	stList.BackgroundTransparency = 1
-	stList.Position = UDim2.fromOffset(10, 176)
-	stList.Size = UDim2.fromOffset(150, #Config.Stamps * 40)
-	stList.Visible = false
-	stList.Parent = gui
-	local stLay = Instance.new("UIListLayout")
-	stLay.Padding = UDim.new(0, 6)
-	stLay.Parent = stList
-	for i, txt in Config.Stamps do
-		local b = Instance.new("TextButton")
-		b.BackgroundColor3 = NAVY
-		b.BackgroundTransparency = 0.1
-		b.Size = UDim2.fromOffset(150, 34)
-		b.Font = Enum.Font.GothamBlack
-		b.TextSize = 16
-		b.TextColor3 = CREAM
-		b.Text = txt
-		b.LayoutOrder = i
-		b.Parent = stList
-		Instance.new("UICorner", b).CornerRadius = UDim.new(1, 0)
-		local bs = Instance.new("UIStroke")
-		bs.Color = YEL
-		bs.Thickness = 2
-		bs.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		bs.Parent = b
-		b.Activated:Connect(function()
-			ev:FireServer({ t = "stamp", i = i })
-			stList.Visible = false
-		end)
-	end
+	local stList = makeStampPick(gui, UDim2.fromOffset(10, 176), Vector2.new(0, 0))
 	stBtn.Activated:Connect(function()
 		stList.Visible = not stList.Visible
 	end)
@@ -1647,6 +1674,7 @@ do
 		rin = { "新しいボム、試してみたいな。", "導火線、もうちょっと短くできるかも……。", "ここなら、ちょっと安心できるんだ。", "リーダー、この部品どこで拾ったの？" },
 		serena = { "あら、何か用かしら？", "現場はね、片付けるついでに拾うものよ。", "焦らないの。いい仕事は余裕から生まれるわ。", "ふふ、少しはあなたを信用してあげる。" },
 		hanachan = { "はなちん、きょうもがんばる！", "ピンクのヒョウさん、いっしょに走ろ！", "おやつのあとで、おそうじする〜！", "リーダー、はなちんのこと見てた？" },
+		sanen = { "ぴょん！　今日もはねていくよ！", "この髪？　気合いで立ててるの。", "ボムをよけるのは、ジャンプが一番！", "リーダー、にんじん持ってない？" },
 		surao = { "……あ、音楽聞いてた。なに？", "ボムは、けるとよく飛ぶんだよね。", "頭の芽？　水やりはしなくていいよ。", "リーダー、ナイスパス待ってるよ。" },
 	}
 	local talkBtn = Instance.new("TextButton")
@@ -1985,6 +2013,7 @@ do
 		serenathief = { 0.34, 0.2, 0.13, 764 / 725 },
 		hanachan = { 0.48, 0.27, 0.3, 672 / 687 },
 		surao = { 0.5, 0.25, 0.2, 740 / 1024 },
+		sanen = { 0.47, 0.3, 0.2, 0.75 },
 	}
 	-- 顔が窓の上のほう（リボンにかからない所）に、同じくらいの大きさで出るように置く
 	local function placeAct(a: ImageLabel, id: string)
@@ -3793,6 +3822,9 @@ do
 end
 local teamGui
 local lastLobby: any
+local teamStamp: (number, number) -> boolean = function()
+	return false
+end
 local drawTeam
 do
 	-- チーム画面（試合の前）
@@ -4012,6 +4044,76 @@ do
 	tForce.Activated:Connect(function()
 		ev:FireServer({ t = "forceStart" })
 	end)
+	-- スタンプ（チーム画面）
+	local tStBtn = Instance.new("ImageButton")
+	tStBtn.BackgroundTransparency = 1
+	tStBtn.ScaleType = Enum.ScaleType.Fit
+	tStBtn.Size = UDim2.fromOffset(54, 54)
+	tStBtn.AnchorPoint = Vector2.new(1, 1)
+	tStBtn.Position = UDim2.new(0.5, -170, 1, -16)
+	setImg(tStBtn :: any, "btnChat")
+	tStBtn.Parent = tUi
+	local tStList = makeStampPick(tUi, UDim2.new(0.5, -170, 1, -78), Vector2.new(0, 1))
+	tStList.Position = UDim2.new(0.5, -224, 1, -78)
+	tStBtn.Activated:Connect(function()
+		tStList.Visible = not tStList.Visible
+	end)
+	local tBubbles: { [number]: Instance } = {}
+	teamStamp = function(uid: number, i: number): boolean
+		if not teamGui.Enabled or not lastLobby then
+			return false
+		end
+		local ts: any = nil
+		for slot, d in lastLobby.slots do
+			if d.uid == uid then
+				ts = tSlots[tonumber(slot) or 0]
+			end
+		end
+		if not ts then
+			return false
+		end
+		if tBubbles[uid] then
+			tBubbles[uid]:Destroy()
+		end
+		local h = 56
+		local w = stampImgW(i, h)
+		local o: GuiObject
+		if w > 0 then
+			local im = Instance.new("ImageLabel")
+			im.BackgroundTransparency = 1
+			im.Size = UDim2.fromOffset(w, h)
+			setImg(im, "stamp" .. i)
+			o = im
+		else
+			local l = Instance.new("TextLabel")
+			l.Size = UDim2.fromOffset(0, 34)
+			l.AutomaticSize = Enum.AutomaticSize.X
+			l.BackgroundColor3 = Color3.fromRGB(255, 252, 235)
+			l.Font = Enum.Font.GothamBlack
+			l.TextSize = 18
+			l.TextColor3 = NAVY
+			l.Text = "  " .. Config.Stamps[i] .. "  "
+			Instance.new("UICorner", l).CornerRadius = UDim.new(1, 0)
+			o = l
+		end
+		o.AnchorPoint = Vector2.new(0.5, 0.5)
+		o.Position = UDim2.new(0.62, 0, 0, 4)
+		o.ZIndex = 30
+		o.Parent = ts.b
+		local sc = Instance.new("UIScale")
+		sc.Scale = 0.3
+		sc.Parent = o
+		TS:Create(sc, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+		tBubbles[uid] = o
+		sfx("sfx_tap", if uid == me.UserId then 0.6 else 0.35)
+		task.delay(2.2, function()
+			if tBubbles[uid] == o then
+				tBubbles[uid] = nil
+			end
+			o:Destroy()
+		end)
+		return true
+	end
 
 	lastLobby = nil
 	drawTeam = function()
@@ -4322,7 +4424,7 @@ do
 	end
 
 	-- ためのオーラ（発動まで足元が光る）
-	local AURA = { minato = "oMiSpark", chloe = "oChCircle", rin = "oRiMark", serena = "oSeCircle", hanachan = "oHaPaw", surao = "oSuSpark" }
+	local AURA = { minato = "oMiSpark", chloe = "oChCircle", rin = "oRiMark", serena = "oSeCircle", hanachan = "oHaPaw", surao = "oSuSpark", sanen = "oSaPaw" }
 	ougiStart = function(m: any)
 		sfx("sfx_full", 0.8)
 		sfx("sfx_special", 0.6)
@@ -4437,7 +4539,8 @@ do
 			task.delay(d, function()
 				shakeCam(1.0, 0.4)
 			end)
-		elseif k == "hanachan" then
+		elseif k == "hanachan" or k == "sanen" then
+			local P = if k == "sanen" then "oSa" else "oHa"
 			-- ピンクのヒョウが走りぬける（足あとが残る）・当たった敵にひっかき
 			local c = m.cells
 			local d = ({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } })[m.f or 1] or { 1, 0 }
@@ -4446,7 +4549,7 @@ do
 			local sx, sy = c[1][1] - d[1] * 2, c[1][2] - d[2] * 2
 			local last = c[#c]
 			local ex, ey = last[1] + d[1] * 2, last[2] + d[2] * 2
-			local cat = newSpr("oHaRun1" .. fr, kForWidth("oHaRun1", T * 2.2), { fz = T * 0.2 })
+			local cat = newSpr(P .. "Run1" .. fr, kForWidth(P .. "Run1", T * 2.2), { fz = T * 0.2 })
 			sprAt(cat, sx, sy)
 			local dist = math.abs(ex - sx) + math.abs(ey - sy)
 			local dur = math.clamp(dist * 0.045, 0.35, 0.8)
@@ -4456,7 +4559,7 @@ do
 				local n = 0
 				while run do
 					n += 1
-					sprSet(cat, (if n % 2 == 0 then "oHaRun1" else "oHaRun2") .. fr)
+					sprSet(cat, (if n % 2 == 0 then P .. "Run1" else P .. "Run2") .. fr)
 					task.wait(0.07)
 				end
 			end)
@@ -4466,7 +4569,7 @@ do
 			end)
 			for i, cc in c do
 				task.delay(dur * (i + 1) / (#c + 4), function()
-					local paw = newSpr("oHaPaw", kForWidth("oHaPaw", T * 0.55), { flat = true })
+					local paw = newSpr(P .. "Paw", kForWidth(P .. "Paw", T * 0.55), { flat = true })
 					sprAt(paw, cc[1], cc[2])
 					paw.img.Rotation = rotOf(d[1], d[2]) + 90 + (if i % 2 == 0 then 12 else -12)
 					task.delay(0.5, function()
@@ -4481,7 +4584,7 @@ do
 				local hx, hy = h[1], h[2]
 				local along = math.abs((hx - sx) * d[1] + (hy - sy) * d[2])
 				task.delay(math.clamp(along / math.max(dist, 1), 0, 1) * dur, function()
-					flash("oHaClaw", hx, hy, kForWidth("oHaClaw", T * 1.4), 0.5, { top = true }, 1.4)
+					flash(P .. "Claw", hx, hy, kForWidth(P .. "Claw", T * 1.4), 0.5, { top = true }, 1.4)
 					sfx("sfx_boom", 0.5)
 				end)
 			end
@@ -4877,9 +4980,12 @@ local showStamp: (number, number) -> ()
 do
 	local bubbles: { [number]: BillboardGui } = {}
 	showStamp = function(uid: number, i: number)
-		local a = avs[uid]
 		local txt = Config.Stamps[i]
-		if not a or not txt then
+		if not txt or teamStamp(uid, i) then
+			return
+		end
+		local a = avs[uid]
+		if not a then
 			return
 		end
 		if bubbles[uid] then
@@ -4893,6 +4999,28 @@ do
 		bb.Size = UDim2.fromOffset(170, 40)
 		bb.StudsOffset = Vector3.new(0, a.spr.h + T * 0.9, 0)
 		bb.Parent = sprRoot
+		local iw = stampImgW(i, 56)
+		if iw > 0 then
+			bb.Size = UDim2.fromOffset(iw, 56)
+			local im = Instance.new("ImageLabel")
+			im.BackgroundTransparency = 1
+			im.Size = UDim2.fromScale(1, 1)
+			setImg(im, "stamp" .. i)
+			im.Parent = bb
+			local isc = Instance.new("UIScale")
+			isc.Scale = 0.3
+			isc.Parent = im
+			TS:Create(isc, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+			bubbles[uid] = bb
+			sfx("sfx_tap", if uid == me.UserId then 0.6 else 0.35)
+			task.delay(2.2, function()
+				if bubbles[uid] == bb then
+					bubbles[uid] = nil
+				end
+				bb:Destroy()
+			end)
+			return
+		end
 		local l = Instance.new("TextLabel")
 		l.AnchorPoint = Vector2.new(0.5, 0.5)
 		l.Position = UDim2.fromScale(0.5, 0.5)
