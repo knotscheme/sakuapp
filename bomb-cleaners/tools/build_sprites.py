@@ -68,7 +68,8 @@ ROWNAMES = [
 ]
 CH_SCALE = 0.62
 PITCH = 1113 / 6
-for ch in ['minato', 'chloe', 'rin', 'serena']:
+SKINS = ['minatokimono']  # スキン（フォルダ名＝絵の名前の頭）
+for ch in ['minato', 'chloe', 'rin', 'serena'] + SKINS:
     a = load(f'{ch}/pixel_sheet.png')
     mask = (np.minimum(a[..., 0], a[..., 2]) - a[..., 1]) < 90
     for ri, (y0, y1) in enumerate(ROWS):
@@ -298,7 +299,7 @@ for ch, names in [('minato', ['oMiStar', 'oMiTrail', 'oMiBoom', 'oMiSpark']),
 def group_of(name):
     if name.startswith('por_'):
         return 'por'
-    for ch in ['minato', 'chloe', 'rin', 'serena'] + ENEMY_IDS:
+    for ch in ['minato', 'chloe', 'rin', 'serena'] + SKINS + ENEMY_IDS:
         if name.startswith(ch + '_'):
             return 'ch'
     return 'ui' if name in HUDNAMES else 'st'
@@ -381,8 +382,8 @@ big.append(single('bg_ch7_night.png', Image.open(f'{RAW}/bg/ch7_bridge_night.png
 big.append(single('bg_ch7_after.png', Image.open(f'{RAW}/bg/ch7_bridge_after.png').convert('RGB')))
 for nm in ['load_start', 'load_vs', 'load_story']:
     big.append(single(f'{nm}.png', Image.open(f'{RAW}/bg/{nm}.png').convert('RGB')))
-for ch in ['minato', 'chloe', 'rin', 'serena']:
-    k = key(load(f'{ch}/action.jpg'))
+for ch in ['minato', 'chloe', 'rin', 'serena'] + SKINS:
+    k = key(load(f'{ch}/action.jpg' if os.path.exists(os.path.join(RAW, ch, 'action.jpg')) else f'{ch}/action.png'))
     x0, y0, x1, y1 = tight(k)
     big.append(single(f'act_{ch}.png', Image.fromarray(k[y0:y1, x0:x1], 'RGBA')))
 manifest['big'] = {'files': big}

@@ -424,6 +424,7 @@ do
 		who: string,
 		hidden: boolean,
 		ek: string?, -- ストーリーの敵
+		skin: string?, -- 着ているスキンの絵の名前
 	}
 	avs = {}
 
@@ -496,7 +497,7 @@ do
 		if a.hidden then
 			return
 		end
-		local cid = a.ek or CH_IDS[a.char] or "minato"
+		local cid = a.ek or a.skin or CH_IDS[a.char] or "minato"
 		-- 動いているか（少しの間は歩きのまま）
 		local moved = math.abs(a.x - a.px) + math.abs(a.y - a.py)
 		a.px, a.py = a.x, a.y
@@ -744,7 +745,7 @@ do
 				local a = lists[tm][i]
 				sl.frame.Visible = a ~= nil
 				if a then
-					setImg(sl.face, "face_" .. (a.ek or CH_IDS[a.char] or "minato"))
+					setImg(sl.face, "face_" .. (a.ek or a.skin or CH_IDS[a.char] or "minato"))
 					sl.face.ImageTransparency = if a.down then 0.55 else 0
 					setImg(sl.ring, if a.down then "faceGray" elseif tm == 2 then "faceBlue" else "faceRed")
 					for h, hi in sl.hearts do
@@ -1608,7 +1609,17 @@ do
 
 	-- キャラ：4人のカード（使う・強化）
 	local pChar = page("char")
-	type CCard = { f: Frame, face: ImageLabel, name: TextLabel, lv: TextLabel, trait: TextLabel, use: ImageButton, useL: TextLabel, up: ImageButton, upL: TextLabel }
+	type CCard = { f: Frame, face: ImageLabel, name: TextLabel, lv: TextLabel, trait: TextLabel, use: ImageButton, useL: TextLabel, up: ImageButton, upL: TextLabel, sk: ImageButton, skL: TextLabel }
+	-- スキン：キャラが着ているスキンの絵の名前（なければ nil）
+	local function skinSpr(cid: string): string?
+		local want = prof and prof.sk and prof.sk[cid]
+		for _, sk in Config.Skins do
+			if sk.id == want and sk.char == cid and prof.sku and prof.sku[sk.id] then
+				return sk.spr
+			end
+		end
+		return nil
+	end
 	local cCards: { CCard } = {}
 	for i, c in Config.Characters do
 		local f = card(pChar, UDim2.fromOffset(200, 250), UDim2.new(0.5, -424 + (i - 1) * 212, 0, 20))
@@ -1627,7 +1638,43 @@ do
 		up.Activated:Connect(function()
 			ev:FireServer({ t = "up", c = c.id })
 		end)
-		cCards[i] = { f = f, face = face, name = nm, lv = lv, trait = tr, use = use, useL = useL, up = up, upL = upL }
+		-- 着がえ（押すたびに いつもの服 → 持っているスキン → … と切りかえ）
+		local sk, skL = homeBtnMake(f, "着がえ", UDim2.fromOffset(92, 30), UDim2.new(1, -6, 0, 6), Vector2.new(1, 0))
+		skL.TextSize = 13
+		local mySkins = {}
+		for _, s2 in Config.Skins do
+			if s2.char == c.id then
+				table.insert(mySkins, s2)
+			end
+		end
+		sk.Activated:Connect(function()
+			if not prof then
+				return
+			end
+			local opts = { "" }
+			for _, s2 in mySkins do
+				if prof.sku and prof.sku[s2.id] then
+					table.insert(opts, s2.id)
+				end
+			end
+			if #opts == 1 then
+				local s2 = mySkins[1]
+				toast("スキン「" .. s2.name .. "」は" .. s2.unlock.text .. "すると手に入ります")
+				return
+			end
+			local cur = (prof.sk and prof.sk[c.id]) or ""
+			local nxt = opts[1]
+			for oi, o in opts do
+				if o == cur then
+					nxt = opts[oi % #opts + 1]
+				end
+			end
+			prof.sk = prof.sk or {}
+			prof.sk[c.id] = if nxt == "" then nil else nxt
+			ev:FireServer({ t = "skin", c = c.id, k = nxt })
+			drawHomeRef()
+		end)
+		cCards[i] = { f = f, face = face, name = nm, lv = lv, trait = tr, use = use, useL = useL, up = up, upL = upL, sk = sk, skL = skL }
 	end
 
 	-- アジト：雇う・必殺技
@@ -1696,7 +1743,8 @@ do
 		local sel = Stats.charIndex(prof.sel) or 1
 		local sc = Config.Characters[sel]
 		local slv = prof.lv[sc.id] or 1
-		actImg.Image = IMG["act_" .. sc.id] or ""
+		local ssp = skinSpr(sc.id)
+		actImg.Image = (if ssp then IMG["act_" .. ssp] else nil) or IMG["act_" .. sc.id] or ""
 		actImg.Position = UDim2.fromScale(if sc.id == "serena" then 0.61 else 0.64, 1.04) -- セレナは右のボタンとかぶらないよう左へ
 		hName.Text = sc.name
 		local spName = if Config.Ougi[sc.id] then Config.Ougi[sc.id].name else ""
@@ -1720,6 +1768,18 @@ do
 				best = math.max(best, Stats.tier(lv))
 			end
 			cc.face.ImageTransparency = if own then 0 else 0.6
+			local csp = skinSpr(c.id)
+			setImg(cc.face :: any, "face_" .. (csp or c.id))
+			local hasSk = false
+			local cskn = "いつもの服"
+			for _, s2 in Config.Skins do
+				hasSk = hasSk or s2.char == c.id
+				if csp and s2.spr == csp then
+					cskn = s2.name
+				end
+			end
+			cc.sk.Visible = own and hasSk
+			cc.skL.Text = cskn
 			cc.lv.Text = if own then string.format("Lv%d / Tier%d", lv, Stats.tier(lv)) else "まだ仲間ではない"
 			cc.trait.Text = c.trait .. "\n" .. Stats.traitText(i, lv)
 			cc.use.Visible, cc.up.Visible = own, own
@@ -2638,7 +2698,7 @@ do
 			table.insert(lines, "<font color=\"#FFD21E\">スコア　" .. m.score .. "</font>　（ベスト " .. m.best .. "）")
 			table.insert(lines, "報酬コイン　+" .. m.coins .. (if m.first then "（初回クリア）" else ""))
 			for _, nm in (m.unlocked or {}) do
-				table.insert(lines, "<font color=\"#7CFF8A\">" .. nm .. "が仲間になった！</font>")
+				table.insert(lines, "<font color=\"#7CFF8A\">" .. nm .. "</font>")
 			end
 			for _, sg in (m.starGain or {}) do
 				table.insert(lines, "<font color=\"#FFD21E\">星" .. sg.n .. "個の報酬　+" .. sg.coins .. "コイン</font>")
@@ -2990,7 +3050,7 @@ do
 	end
 
 	-- カットイン（約0.8秒）
-	local function cutIn(k: string, mineSide: boolean)
+	local function cutIn(k: string, mineSide: boolean, sk: string?)
 		local O = Config.Ougi[k]
 		if not O then
 			return
@@ -3080,7 +3140,7 @@ do
 		local function art(z: number): ImageLabel
 			local a = Instance.new("ImageLabel")
 			a.BackgroundTransparency = 1
-			a.Image = IMG["act_" .. k] or ""
+			a.Image = (if sk then IMG["act_" .. sk] else nil) or IMG["act_" .. k] or ""
 			a.ScaleType = Enum.ScaleType.Fit
 			a.AnchorPoint = Vector2.new(0.5, 0.5)
 			a.Size = UDim2.fromScale(0.62, 1.05)
@@ -3179,7 +3239,7 @@ do
 			flash(nm, x, y, kForWidth(nm, T * 1.6), Config.OUGI_WAIT, { flat = true }, 1.6)
 		end
 		if Config.Ougi[m.k] then
-			cutIn(m.k, m.team == mine.team)
+			cutIn(m.k, m.team == mine.team, if type(m.sk) == "string" then m.sk else nil)
 		end
 	end
 
@@ -3956,6 +4016,7 @@ stateEv.OnClientEvent:Connect(function(list, info)
 		a.team = s[9] or 1
 		a.char = s[10] or 1
 		a.ek = if type(s[12]) == "string" then s[12] else nil
+		a.skin = if type(s[13]) == "string" then s[13] else nil
 		if uid == me.UserId then
 			mine.gauge = s[8] or 0
 		end

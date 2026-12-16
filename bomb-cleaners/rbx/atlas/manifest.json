@@ -3,15 +3,15 @@
   "files": [
    {
     "file": "ch_0.png",
-    "sha": "e78422be8a5ae2ca362569df571b57db99baa2da"
+    "sha": "7ceec3d973cb369ba729073a0890a4b16117f431"
    },
    {
     "file": "ch_1.png",
-    "sha": "b76b6aac35a8f134406863bdbefa31e84aca3869"
+    "sha": "4d26e60c339c3bbb453375a4fc355c039de97403"
    },
    {
     "file": "ch_2.png",
-    "sha": "09ef3fbb23656d67c2965faca5e3c9ed98282130"
+    "sha": "09dc689f69964287548964228c5f7734816e2463"
    }
   ]
  },
@@ -27,7 +27,7 @@
   "files": [
    {
     "file": "ui_0.png",
-    "sha": "e4011dc9c9a0f99a93fb9e040790dd60fd9e1690"
+    "sha": "80824a7ddc369888c9b797efa58e705723f1de04"
    }
   ]
  },
@@ -224,6 +224,10 @@
    {
     "file": "act_serena.png",
     "sha": "1afb4ce3b95d97297fb9d3325e38dd3f8b0fb942"
+   },
+   {
+    "file": "act_minatokimono.png",
+    "sha": "51bd163a8594fd484a87964a1e41f65517300e92"
    }
   ]
  }

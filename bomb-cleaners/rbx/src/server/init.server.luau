@@ -63,6 +63,7 @@ type P = {
 	ko: number, -- この試合で倒した数
 	earn: number, -- この試合のお宝コイン
 	ek: string?, -- ストーリーの敵（Config.Enemies のキー）
+	skin: string?, -- 着ているスキンの絵の名前（なければ普通の絵）
 	ougiT: number?, -- 奥義の発動待ち（この時刻まで）
 	rdy: boolean?, -- チーム画面で準備OK
 }
@@ -360,13 +361,21 @@ local function wantChar(p: P): number
 end
 
 -- セーブデータの Lv・必殺技を反映（CPU は Lv1・スターバースト）
+local SKIN_BY_ID: { [string]: any } = {}
+for _, sk in Config.Skins do
+	SKIN_BY_ID[sk.id] = sk
+end
 local function applyProfile(p: P)
-	p.lv, p.sp = 1, "burst"
+	p.lv, p.sp, p.skin = 1, "burst", nil
 	local prof = p.plr and Data.get(p.id)
 	if prof then
 		local c = Config.Characters[p.char]
 		if c and prof.own[c.id] then
 			p.lv = prof.lv[c.id] or 1
+			local sk = SKIN_BY_ID[prof.sk[c.id] or ""]
+			if sk and prof.sku[sk.id] and sk.char == c.id then
+				p.skin = sk.spr
+			end
 		end
 		p.sp = prof.sp
 	end
@@ -597,7 +606,18 @@ local function checkUnlocks(prof: any): { string }
 			if prof.st[key] then
 				prof.own[c.id] = true
 				prof.lv[c.id] = prof.lv[c.id] or 1
-				table.insert(got, c.name)
+				table.insert(got, c.name .. "が仲間になった！")
+			end
+		end
+	end
+	for _, sk in Config.Skins do
+		local u = sk.unlock
+		if u and not prof.sku[sk.id] then
+			local key = if u.who == "minato" then u.stage else u.who .. ":" .. u.stage
+			if prof.st[key] then
+				prof.sku[sk.id] = true
+				prof.sk[sk.char] = sk.id -- 手に入れたらすぐ着る
+				table.insert(got, "スキン「" .. sk.name .. "」を手に入れた！（キャラ画面で着がえ）")
 			end
 		end
 	end
@@ -1062,7 +1082,7 @@ local function special(p: P): boolean
 	p.ougiT = now() + wait
 	p.inv = math.max(p.inv, wait + 0.2)
 	local ch = if p.ek then nil else Config.Characters[p.char]
-	ev:FireAllClients({ t = "ougiStart", uid = p.id, k = if ch and Config.Ougi[ch.id] then ch.id else "", team = p.team })
+	ev:FireAllClients({ t = "ougiStart", uid = p.id, k = if ch and Config.Ougi[ch.id] then ch.id else "", team = p.team, sk = p.skin })
 	local mid = match.id
 	task.delay(wait, function()
 		if match.id ~= mid or match.phase ~= "play" or ents[p.id] ~= p or p.down > 0 then
@@ -1159,6 +1179,23 @@ local function lobby(plr: Player, msg: any): boolean
 			prof.coins -= cost
 			prof.lv[c] = lv + 1
 			Data.touch(uid)
+		end
+	elseif msg.t == "skin" then
+		-- 着がえ：k がスキンID（"" なら普通の服）
+		local k = msg.k
+		local sk = if type(k) == "string" then SKIN_BY_ID[k] else nil
+		if ch and prof.own[c] then
+			if k == "" then
+				prof.sk[c] = nil
+				Data.touch(uid)
+			elseif sk and sk.char == c and prof.sku[sk.id] then
+				prof.sk[c] = sk.id
+				Data.touch(uid)
+			end
+			local e = ents[uid]
+			if e and Config.Characters[e.char] and Config.Characters[e.char].id == c then
+				applyProfile(e)
+			end
 		end
 	elseif msg.t == "sel" then
 		if ch and prof.own[c] then
@@ -2369,6 +2406,7 @@ RunService.Heartbeat:Connect(function(dt)
 				p.char,
 				pMaxHp(p),
 				p.ek or false,
+				p.skin or false,
 			})
 		end
 		stateEv:FireAllClients(list, { match.phase, math.max(0, math.ceil(match.t)), match.ko[1], match.ko[2] })
