@@ -1510,7 +1510,7 @@ do
 	setImg(startBtn :: any, "dBanner")
 	startBtn.Parent = pHome
 	uimg("dBattle", startBtn, UDim2.fromOffset(58, 58), UDim2.new(0, 22, 0.5, 0), Vector2.new(0, 0.5))
-	local sl = utext(startBtn, UDim2.new(1, -104, 0.4, 0), UDim2.new(0, 90, 0.42, 0), 30, YEL, Vector2.new(0, 0.5))
+	local sl = utext(startBtn, UDim2.new(1, -130, 0.36, 0), UDim2.new(0, 90, 0.42, 0), 30, YEL, Vector2.new(0, 0.5))
 	sl.TextXAlignment = Enum.TextXAlignment.Left
 	sl.TextScaled = true
 	local slc = Instance.new("UITextSizeConstraint")
@@ -1518,7 +1518,7 @@ do
 	slc.Parent = sl
 	sl.Text = "チーム対戦"
 	-- 説明はボタンの中に小さく
-	sub = utext(startBtn, UDim2.new(1, -110, 0.22, 0), UDim2.new(0, 92, 0.72, 0), 12, CREAM, Vector2.new(0, 0.5))
+	sub = utext(startBtn, UDim2.new(1, -140, 0.2, 0), UDim2.new(0, 92, 0.72, 0), 12, CREAM, Vector2.new(0, 0.5))
 	sub.TextXAlignment = Enum.TextXAlignment.Left
 	sub.TextScaled = true
 	local subc = Instance.new("UITextSizeConstraint")
@@ -1533,13 +1533,13 @@ do
 	namePlate.Position = UDim2.new(0, 24, 0.33, -74)
 	setImg(namePlate, "dPlate")
 	namePlate.Parent = pHome
-	local hName = utext(namePlate, UDim2.new(1, -64, 0, 28), UDim2.fromOffset(32, 7), 22, Color3.new(1, 1, 1))
+	local hName = utext(namePlate, UDim2.new(1, -80, 0, 28), UDim2.fromOffset(34, 7), 22, Color3.new(1, 1, 1))
 	hName.TextXAlignment = Enum.TextXAlignment.Left
 	hName.TextScaled = true
 	local hnc = Instance.new("UITextSizeConstraint")
 	hnc.MaxTextSize = 22
 	hnc.Parent = hName
-	local hLv = utext(namePlate, UDim2.new(1, -64, 0, 20), UDim2.fromOffset(32, 35), 13, YEL)
+	local hLv = utext(namePlate, UDim2.new(1, -80, 0, 20), UDim2.fromOffset(34, 35), 13, YEL)
 	hLv.TextScaled = true
 	local hLvC = Instance.new("UITextSizeConstraint")
 	hLvC.MaxTextSize = 13
@@ -1595,7 +1595,7 @@ do
 	local bubble = Instance.new("Frame")
 	bubble.BackgroundColor3 = Color3.new(1, 1, 1)
 	bubble.AnchorPoint = Vector2.new(0.5, 1)
-	bubble.Position = UDim2.fromScale(0.5, 0.24)
+	bubble.Position = UDim2.fromScale(0.62, 0.8) -- 顔や上のバーにかぶらないよう、下のタブの少し上
 	bubble.Size = UDim2.fromOffset(300, 54)
 	bubble.Visible = false
 	bubble.Parent = hroot
