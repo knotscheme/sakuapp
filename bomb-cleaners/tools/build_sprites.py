@@ -204,6 +204,12 @@ for nm, box, ay in [
     ('stars1', (185, 630, 370, 745), 0.5), ('stars2', (495, 635, 675, 750), 0.5), ('starburst', (750, 577, 979, 806), 0.5),
 ]:
     cut(ex, box, S, nm, 0.5, ay)
+# 自分の足元の輪（赤い輪を明るい金色にぬりかえる）
+_rr, _rax, _ray = SPR['ringRed']
+_a = np.array(_rr.convert('RGBA')).astype(np.float32)
+_l = (_a[..., :3].max(axis=2) / 255.0)[..., None]
+_a[..., :3] = np.clip(np.array([255, 215, 40]) * (0.55 + 0.6 * _l), 0, 255)
+SPR['ringYellow'] = (Image.fromarray(_a.astype(np.uint8), 'RGBA'), _rax, _ray)
 
 # 第2章（地下ゲームセンター）：箱3種・こわれない壁（筐体）
 ex2 = load('battle/ch2_extra.png')
@@ -311,7 +317,7 @@ def group_of(name):
 HUDNAMES = set()
 for nm in list(SPR):
     pass
-HUDNAMES = {n for n in SPR if n.startswith('tm') or (n[0] == 'd' and n[1].isupper()) or n[:3] in ('fac', 'fa_', 'rin', 'hea', 'gau', 'sta', 'tim', 'koP', 'coi', 'cdE', 'cdP', 'cdG', 'sou', 'btn') and n not in ('ringRed', 'ringBlue', 'soul1', 'soul2', 'coin', 'stars1', 'stars2', 'starburst')}
+HUDNAMES = {n for n in SPR if n.startswith('tm') or (n[0] == 'd' and n[1].isupper()) or n[:3] in ('fac', 'fa_', 'rin', 'hea', 'gau', 'sta', 'tim', 'koP', 'coi', 'cdE', 'cdP', 'cdG', 'sou', 'btn') and n not in ('ringRed', 'ringBlue', 'ringYellow', 'soul1', 'soul2', 'coin', 'stars1', 'stars2', 'starburst')}
 
 manifest, rects = {}, {}
 for g in ['ch', 'st', 'ui', 'por']:

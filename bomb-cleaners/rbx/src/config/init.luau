@@ -122,6 +122,13 @@ M.Enemies = {
 	rightarm = { name = "当主の右腕", hp = 7, speed = 1.2, blast = 3, react = 0.16 },
 	lastboss = { name = "財閥の当主", hp = 18, speed = 1.2, blast = 3, react = 0.12 },
 }
+-- ストーリーのやさしさ調整（敵の強さにかける）
+M.StoryEase = {
+	HP = 0.6, -- 敵の体力（切り上げ・最低1）
+	SPEED = 0.85, -- 敵の歩く速さ
+	BLAST = 1, -- 敵の火力をこれだけ下げる（0未満にはしない）
+	REACT = 0.15, -- 敵の考える遅れを足す（秒）
+}
 -- スキン（ストーリーなどで手に入る着がえ）。spr：絵の名前の頭（<spr>_f_idle1 など）、act_<spr> がアクション絵
 M.Skins = {
 	{ id = "kimono", char = "minato", name = "姉御の着物", spr = "minatokimono", unlock = { who = "minato", stage = "7-3", text = "ミナト編 7-3 をクリア" } },

@@ -528,7 +528,13 @@ do
 		sprSet(a.spr, cid .. "_" .. nm)
 		sprAt(a.spr, a.x, a.y)
 		sprAt(a.ring, a.x, a.y)
-		sprSet(a.ring, if a.team == 2 then "ringBlue" else "ringRed")
+		if a == myAv then
+			-- 自分の足元は金色の輪（ふわっと光る）
+			sprSet(a.ring, "ringYellow")
+			a.ring.img.ImageTransparency = 0.25 * math.abs(math.sin(t * 4))
+		else
+			sprSet(a.ring, if a.team == 2 then "ringBlue" else "ringRed")
+		end
 		local blink = a.inv and (math.floor(t * 12) % 2 == 0)
 		a.spr.img.ImageTransparency = if blink then 0.7 else 0
 		local ch = Config.Characters[a.char] or Config.Characters[1]

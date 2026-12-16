@@ -142,11 +142,11 @@ local function enemyOf(p: P): any
 end
 local function pSpeed(p: P): number
 	local e = enemyOf(p)
-	return if e then e.speed else Stats.speed(p.char, p.lv)
+	return if e then e.speed * Config.StoryEase.SPEED else Stats.speed(p.char, p.lv)
 end
 local function pBlast(p: P): number
 	local e = enemyOf(p)
-	return if e then e.blast else Stats.blast(p.char, p.lv)
+	return if e then math.max(0, e.blast - Config.StoryEase.BLAST) else Stats.blast(p.char, p.lv)
 end
 local function pFuse(p: P): number
 	return if p.ek then R.FUSE else Stats.fuse(p.char, p.lv)
@@ -160,7 +160,7 @@ local function pMaxHp(p: P): number
 		return rl.hp -- 一撃ルール
 	end
 	local e = enemyOf(p)
-	return if e then e.hp else Stats.maxHp(p.lv)
+	return if e then math.max(1, math.ceil(e.hp * Config.StoryEase.HP)) else Stats.maxHp(p.lv)
 end
 
 local function speedMul(p: P): number
@@ -1822,7 +1822,7 @@ local function cpuMove(p: P, dt: number)
 	local ai = p.ai
 	ai.think -= dt
 	if ai.think <= 0 then
-		local react = if p.ek then Config.Enemies[p.ek].react else Config.Cpu.REACT
+		local react = if p.ek then Config.Enemies[p.ek].react + Config.StoryEase.REACT else Config.Cpu.REACT
 		ai.think = Config.Cpu.THINK + rng:NextNumber() * react
 		cpuThink(p)
 	end
