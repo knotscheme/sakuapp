@@ -18,7 +18,7 @@ local NAVY = Color3.fromRGB(27, 31, 59)
 local CREAM = Color3.fromRGB(255, 241, 201)
 local YEL = Color3.fromRGB(255, 210, 30)
 
--- kind: "start" / "vs" / "story"
+-- kind: "start" / "vs" / "story" / "raid"
 function M.make(kind: string): ScreenGui
 	local g = Instance.new("ScreenGui")
 	g.Name = "BC_Loading"
@@ -72,7 +72,7 @@ function M.make(kind: string): ScreenGui
 	local tip = text("Tip", 16, CREAM, -14)
 	tip.Text = "ヒント：" .. TIPS[math.random(1, #TIPS)]
 	local load = text("Load", 22, YEL, -44)
-	load.Text = if kind == "vs" then "対戦の準備中" elseif kind == "story" then "現場へ移動中" else "読み込み中"
+	load.Text = if kind == "vs" then "対戦の準備中" elseif kind == "story" then "現場へ移動中" elseif kind == "raid" then "レイドへ移動中" else "読み込み中"
 	-- 点を動かす
 	task.spawn(function()
 		local base = load.Text

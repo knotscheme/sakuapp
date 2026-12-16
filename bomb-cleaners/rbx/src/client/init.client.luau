@@ -1981,7 +1981,7 @@ do
 			qBar.Visible = true
 			if m.go then
 				qTxt.Text = "出発！　レイドへ移動中…"
-				showTpLoad("story")
+				showTpLoad("raid")
 			else
 				qTxt.Text = string.format("仲間を募集中　%d/%d人　あと %d 秒で出発", m.n or 1, Config.Coop.MAX, m.sec or 0)
 			end

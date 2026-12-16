@@ -433,7 +433,7 @@ big.append(single('bg_ch6_night.png', Image.open(f'{RAW}/bg/ch6_mansion_night.pn
 big.append(single('bg_ch6_after.png', Image.open(f'{RAW}/bg/ch6_mansion_after.png').convert('RGB')))
 big.append(single('bg_ch7_night.png', Image.open(f'{RAW}/bg/ch7_bridge_night.png').convert('RGB')))
 big.append(single('bg_ch7_after.png', Image.open(f'{RAW}/bg/ch7_bridge_after.png').convert('RGB')))
-for nm in ['load_start', 'load_vs', 'load_story']:
+for nm in ['load_start', 'load_vs', 'load_story', 'load_raid']:
     big.append(single(f'{nm}.png', Image.open(f'{RAW}/bg/{nm}.png').convert('RGB')))
 for ch in ['minato', 'chloe', 'rin', 'serena'] + SKINS:
     ac = load(f'{ch}/action.jpg' if os.path.exists(os.path.join(RAW, ch, 'action.jpg')) else f'{ch}/action.png')
