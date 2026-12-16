@@ -881,10 +881,22 @@ do
 	gClip.Parent = gFrame
 	local gFill = uimg("gaugeFill", gClip, UDim2.fromOffset(190 * 0.92, 42 * 0.58), UDim2.fromOffset(0, 0))
 	gFill.ScaleType = Enum.ScaleType.Stretch
+	-- 絵のゲージは右が空いた形なので、明るい部分だけを使って端までのばす（満タンで端までうまる）
+	local gr = SS.gaugeFill
+	if gr then
+		gFill.ImageRectOffset = Vector2.new(gr[2] + 56, gr[3] + 2)
+		gFill.ImageRectSize = Vector2.new(92, gr[5] - 4)
+	end
+	-- 満タンの光は枠のうしろに（中の絵が見えないように）
 	gGlow = uimg("gaugeFull", pad, UDim2.fromOffset(212, 62), UDim2.fromOffset(29, 20))
 	gGlow.ScaleType = Enum.ScaleType.Stretch
 	gGlow.Visible = false
-	uimg("starBadge", pad, UDim2.fromOffset(40, 40), UDim2.fromOffset(222, 31))
+	gGlow.ZIndex = 1
+	gFrame.ZIndex = 2
+	gClip.ZIndex = 3
+	gFill.ZIndex = 3
+	local gBadge = uimg("starBadge", pad, UDim2.fromOffset(40, 40), UDim2.fromOffset(222, 31))
+	gBadge.ZIndex = 4
 
 	local buffRow = Instance.new("Frame")
 	buffRow.BackgroundTransparency = 1
