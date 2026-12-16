@@ -600,10 +600,10 @@ do
 		local k = Grid.key(x, y)
 		killBomb(k)
 		-- 足元の光（見やすくするため。爆発が近いと赤く速く点滅）
-		local gl = newSpr("oSePillar", kForWidth("oSePillar", T * 1.25), { flat = true })
+		local gl = newSpr("oSePillar", kForWidth("oSePillar", T * 0.95), { flat = true })
 		gl.img.ImageColor3 = Color3.fromRGB(255, 200, 90)
 		sprAt(gl, x, y)
-		local pre = if sk and IMG["bomb_" .. sk .. "1"] then "bomb_" .. sk else "bomb"
+		local pre = if sk and sk ~= "" and SS["bomb_" .. sk .. "1"] then "bomb_" .. sk else "bomb"
 		local o = newSpr(pre .. "1", BOMB_K, { fz = T * 0.25 })
 		sprAt(o, x, y)
 		bombs[k] = { spr = o, glow = gl, t0 = os.clock(), t1 = os.clock() + fuse, pre = pre }
@@ -645,10 +645,10 @@ do
 				end
 			end
 			local bsk = c[3]
-			if type(bsk) == "string" and bsk ~= "" and IMG[nm .. "_" .. bsk] then
+			if type(bsk) == "string" and bsk ~= "" and SS[nm .. "_" .. bsk] then
 				nm = nm .. "_" .. bsk
 				-- 飛び散る粒（中心だけ）
-				if isC[k] and IMG["pt_" .. bsk] then
+				if isC[k] and SS["pt_" .. bsk] then
 					for pi = 1, 5 do
 						local ang = pi * 1.2566 + math.random() * 0.6
 						local d = 0.6 + math.random() * 0.5
@@ -4491,7 +4491,7 @@ RunService.RenderStepped:Connect(function(dt)
 		sprAt(b.spr, k % 100, k // 100)
 		local red = left <= R.RED_AT
 		local wave = 0.5 + 0.5 * math.sin((t - b.t0) * (if red then 22 else 7))
-		b.glow.img.ImageTransparency = 0.05 + wave * 0.35
+		b.glow.img.ImageTransparency = (if red then 0.35 else 0.55) + wave * 0.3 -- うすく（爆弾が見えるように）
 		b.glow.img.ImageColor3 = if red then Color3.fromRGB(255, 70, 50) else Color3.fromRGB(255, 200, 90)
 	end
 end)
