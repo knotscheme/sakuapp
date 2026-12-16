@@ -1968,7 +1968,8 @@ do
 	-- 並べ方は自分で計算する（入りきるときは真ん中、入らないときは左はしから）
 	local cFrames: { Frame } = {}
 	local function layChars()
-		local sc = math.max(hScale.Scale, 0.01) -- AbsoluteSize は縮んだあとの大きさなので割り戻す
+		local hs = hui:FindFirstChildOfClass("UIScale")
+		local sc = math.max(if hs then hs.Scale else 1, 0.01) -- AbsoluteSize は縮んだあとの大きさなので割り戻す
 		local w, h = cScroll.AbsoluteSize.X / sc, cScroll.AbsoluteSize.Y / sc
 		local n = #cFrames
 		local total = n * 168 + (n - 1) * 6
@@ -1981,7 +1982,12 @@ do
 		cScroll.CanvasSize = UDim2.fromOffset(math.max(total, w), 0)
 	end
 	cScroll:GetPropertyChangedSignal("AbsoluteSize"):Connect(layChars)
-	hScale:GetPropertyChangedSignal("Scale"):Connect(layChars)
+	do
+		local hs = hui:FindFirstChildOfClass("UIScale")
+		if hs then
+			hs:GetPropertyChangedSignal("Scale"):Connect(layChars)
+		end
+	end
 	for i, c in Config.Characters do
 		local CWD = 168
 		-- 下のタブまで使う（小さい画面でも 296 より小さくしない）
