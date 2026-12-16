@@ -4,6 +4,7 @@ local M = {}
 M.IMG = {
 	["ch_0"] = "rbxassetid://115449222269790",
 	["ch_1"] = "rbxassetid://107807388105288",
+	["floor"] = "rbxassetid://90512493908431",
 	["st_0"] = "rbxassetid://82294577500843",
 	["ui_0"] = "rbxassetid://113740174870850",
 }

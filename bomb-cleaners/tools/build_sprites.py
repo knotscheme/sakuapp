@@ -189,6 +189,14 @@ for g in ['ch', 'st', 'ui']:
         img.save(f'{ATL}/{fn}', optimize=True)
         files.append({'file': fn, 'sha': hashlib.sha1(open(f'{ATL}/{fn}', 'rb').read()).hexdigest()})
     manifest[g] = {'files': files}
+# 床：2×2 の市松模様（Texture で敷きつめる）
+fa = Image.open(f'{RAW}/battle/stage_items.jpg').convert('RGB')
+A = fa.crop((72, 72, 216, 216)).resize((128, 128), Image.LANCZOS)
+Bt = fa.crop((270, 72, 414, 216)).resize((128, 128), Image.LANCZOS)
+fl = Image.new('RGB', (256, 256))
+fl.paste(A, (0, 0)); fl.paste(A, (128, 128)); fl.paste(Bt, (128, 0)); fl.paste(Bt, (0, 128))
+fl.save(f'{ATL}/floor.png', optimize=True)
+manifest['floor'] = {'files': [{'file': 'floor.png', 'sha': hashlib.sha1(open(f'{ATL}/floor.png', 'rb').read()).hexdigest()}]}
 json.dump(manifest, open(f'{ATL}/manifest.json', 'w'), indent=1)
 json.dump(rects, open(f'{ATL}/rects.json', 'w'), indent=0)
 print({g: len(m['files']) for g, m in manifest.items()}, len(rects), 'sprites')

@@ -545,7 +545,7 @@ local function placeBomb(p: P, ax: number?, ay: number?): boolean
 			q.pass[k] = true
 		end
 	end
-	ev:FireAllClients({ t = "bomb", x = cx, y = cy, fuse = fuse })
+	ev:FireAllClients({ t = "bomb", x = cx, y = cy, fuse = fuse, uid = p.id })
 	return true
 end
 

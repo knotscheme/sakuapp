@@ -26,5 +26,13 @@
     "sha": "446833ffe62ee65aff4427afb23f2fb52abba3b3"
    }
   ]
+ },
+ "floor": {
+  "files": [
+   {
+    "file": "floor.png",
+    "sha": "1970779b284edfd23f233c23c7d08057a6b0024c"
+   }
+  ]
  }
 }

@@ -1,18 +1,26 @@
 --!strict
--- BOMB CLEANERS クライアント（フェーズ1：盤面の表示・カメラ・入力・自分の移動）
+-- BOMB CLEANERS クライアント
 -- 判定はサーバー。自分の移動だけ先に動かし、サーバーが確かめる（ずれたら戻される）
+-- 表示：床は Texture、ほかはすべてドット絵（BillboardGui）。カメラは斜め上から固定
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UIS = game:GetService("UserInputService")
 local StarterGui = game:GetService("StarterGui")
+local TS = game:GetService("TweenService")
 
 local Config = require(RS:WaitForChild("Config"))
-local Grid = require(RS:WaitForChild("Shared"):WaitForChild("Grid"))
+local Shared = RS:WaitForChild("Shared")
+local Grid = require(Shared:WaitForChild("Grid"))
+local Sprites = require(Shared:WaitForChild("Sprites")) :: any
 local R, B, C = Config.Rule, Config.Board, Config.Colors
 local T = B.TILE
+local SS: { [string]: { any } } = Sprites.S
+local IMG: { [string]: string } = Sprites.IMG
+local SIN = math.sin(math.rad(Config.Camera.PITCH))
 
 local me = Players.LocalPlayer
+local pgui = me:WaitForChild("PlayerGui")
 local ev = RS:WaitForChild("BC") :: RemoteEvent
 local posEv = RS:WaitForChild("BCPos") :: UnreliableRemoteEvent
 local stateEv = RS:WaitForChild("BCState") :: UnreliableRemoteEvent
@@ -31,7 +39,7 @@ local world = Instance.new("Folder")
 world.Name = "Board"
 world.Parent = workspace
 
-local function part(size: Vector3, cf: CFrame, color: Color3, parent: Instance, shape: Enum.PartType?): Part
+local function part(size: Vector3, cf: CFrame, color: Color3, parent: Instance): Part
 	local p = Instance.new("Part")
 	p.Anchored = true
 	p.CanCollide = false
@@ -41,9 +49,6 @@ local function part(size: Vector3, cf: CFrame, color: Color3, parent: Instance, 
 	p.Material = Enum.Material.SmoothPlastic
 	p.TopSurface = Enum.SurfaceType.Smooth
 	p.BottomSurface = Enum.SurfaceType.Smooth
-	if shape then
-		p.Shape = shape
-	end
 	p.Size = size
 	p.CFrame = cf
 	p.Color = color
@@ -51,15 +56,166 @@ local function part(size: Vector3, cf: CFrame, color: Color3, parent: Instance, 
 	return p
 end
 
+------------------------------------------------------------------------
+-- ドット絵（世界に立てる板）
+------------------------------------------------------------------------
+local anchorPart = part(Vector3.new(1, 1, 1), CFrame.new(), Color3.new(), workspace)
+anchorPart.Name = "BC_Anchor"
+anchorPart.Transparency = 1
+local sprRoot = Instance.new("Folder")
+sprRoot.Name = "BC_Sprites"
+sprRoot.Parent = pgui
+
+local function setImg(lbl: ImageLabel, name: string)
+	local s = SS[name]
+	if not s then
+		return
+	end
+	lbl.Image = IMG[s[1]] or ""
+	lbl.ImageRectOffset = Vector2.new(s[2], s[3])
+	lbl.ImageRectSize = Vector2.new(s[4], s[5])
+end
+
+-- k：画素あたりのスタッド数。flat：床に寝かせた見え方（画面上でマスの中心に重なる）。fz：足元を手前へずらす量
+type Spr = { bb: BillboardGui, img: ImageLabel, att: Attachment, name: string, k: number, w: number, h: number, ax: number, ay: number, flat: boolean, fz: number, sq: number? }
+
+local function sprSet(o: Spr, name: string)
+	if o.name == name then
+		return
+	end
+	local s = SS[name]
+	if not s then
+		return
+	end
+	o.name = name
+	setImg(o.img, name)
+	if o.sq then
+		-- 正方形の板にして、中の絵を回せるようにする（爆風）
+		local sq = o.sq :: number
+		o.w, o.h, o.ax, o.ay = sq, sq, 0.5, 0.5
+		o.img.Size = UDim2.fromScale(1, s[5] / s[4])
+	else
+		o.w, o.h, o.ax, o.ay = s[4] * o.k, s[5] * o.k, s[6], s[7]
+	end
+	o.bb.Size = UDim2.fromScale(o.w, o.h)
+end
+
+local function newSpr(name: string, k: number, opt: { flat: boolean?, fz: number?, top: boolean?, sq: number?, z: number? }?): Spr
+	local o = opt or {}
+	local att = Instance.new("Attachment")
+	att.Parent = anchorPart
+	local bb = Instance.new("BillboardGui")
+	bb.Adornee = att
+	bb.LightInfluence = 0
+	bb.MaxDistance = 100000
+	bb.ResetOnSpawn = false
+	bb.AlwaysOnTop = o.top == true
+	bb.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	bb.Parent = sprRoot
+	local img = Instance.new("ImageLabel")
+	img.BackgroundTransparency = 1
+	img.AnchorPoint = Vector2.new(0.5, 0.5)
+	img.Position = UDim2.fromScale(0.5, 0.5)
+	img.Size = UDim2.fromScale(1, 1)
+	img.Parent = bb
+	local s: Spr = { bb = bb, img = img, att = att, name = "", k = k, w = 1, h = 1, ax = 0.5, ay = 1, flat = o.flat == true, fz = o.fz or 0, sq = o.sq }
+	sprSet(s, name)
+	return s
+end
+
+local function sprAt(o: Spr, x: number, y: number, lift: number?)
+	local l = lift or 0
+	if o.flat then
+		o.att.WorldPosition = Vector3.new(x * T, 0.05, y * T + o.h / 2 / SIN)
+		o.bb.StudsOffset = Vector3.new(0, o.h / 2 + l, 0)
+	else
+		o.att.WorldPosition = Vector3.new(x * T, 0.05, y * T + o.fz)
+		o.bb.StudsOffset = Vector3.new((0.5 - o.ax) * o.w, (o.ay - 0.5) * o.h + l, 0)
+	end
+end
+
+local function sprKill(o: Spr?)
+	if o then
+		o.bb:Destroy()
+		o.att:Destroy()
+	end
+end
+
+-- 幅（スタッド）から k を出す
+local function kForWidth(name: string, studs: number): number
+	local s = SS[name]
+	return if s then studs / s[4] else 0.05
+end
+
+-- 少しの間だけ出す絵（消えていく）
+local function flash(name: string, x: number, y: number, k: number, dur: number, opt: { flat: boolean?, fz: number?, top: boolean?, sq: number? }?, grow: number?)
+	local o = newSpr(name, k, opt)
+	sprAt(o, x, y)
+	local w0, h0 = o.w, o.h
+	local g = grow or 1
+	TS:Create(o.img, TweenInfo.new(dur, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { ImageTransparency = 1 }):Play()
+	if g ~= 1 then
+		TS:Create(o.bb, TweenInfo.new(dur * 0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = UDim2.fromScale(w0 * g, h0 * g) }):Play()
+	end
+	task.delay(dur + 0.05, function()
+		sprKill(o)
+	end)
+end
+
+------------------------------------------------------------------------
 -- 盤面
+------------------------------------------------------------------------
 local grid: { { number } } = {}
-local cellParts: { [number]: Part } = {}
-local bombs: { [number]: { part: Part, t0: number, t1: number } } = {}
+local cellSpr: { [number]: Spr } = {}
+local bombs: { [number]: { spr: Spr, t0: number, t1: number } } = {}
 local passOK: { [number]: boolean } = {}
 
+local BOX_W = T * 1.0
+local WALL_W = T * 1.04
+local BOX_KINDS = { "box", "box", "box", "neonbox", "cardboard", "dumpster" }
+local function boxName(x: number, y: number): string
+	local h = (x * 7919 + y * 104729) % 97
+	return BOX_KINDS[h % #BOX_KINDS + 1]
+end
+
+-- 床（盤面の下に大きな暗い土台、その上に市松模様の床）
+local base = part(Vector3.new((B.W + 2) * T * 3, 1, (B.H + 2) * T * 3), CFrame.new(wpos((B.W + 1) / 2, (B.H + 1) / 2, -0.6)), Color3.fromRGB(14, 16, 34), workspace)
+base.Name = "BC_Base"
+base.Material = Enum.Material.SmoothPlastic
+local floor = part(Vector3.new((B.W + 2) * T, 1, (B.H + 2) * T), CFrame.new(wpos((B.W + 1) / 2, (B.H + 1) / 2, -0.5)), Color3.new(1, 1, 1), workspace)
+floor.Name = "BC_Floor"
+do
+	local tx = Instance.new("Texture")
+	tx.Face = Enum.NormalId.Top
+	tx.Texture = IMG.floor or ""
+	tx.StudsPerTileU = T * 2
+	tx.StudsPerTileV = T * 2
+	tx.Parent = floor
+end
+
+local function newCell(x: number, y: number, v: number, edge: boolean): Spr?
+	if v == Grid.WALL then
+		local o = newSpr("hardLow", kForWidth("hardLow", WALL_W), { fz = T * 0.45 })
+		if edge then
+			o.img.ImageColor3 = Color3.fromRGB(150, 155, 185)
+		end
+		sprAt(o, x, y)
+		return o
+	elseif v == Grid.BOX then
+		local nm = boxName(x, y)
+		local o = newSpr(nm, kForWidth(nm, BOX_W), { fz = T * 0.45 })
+		sprAt(o, x, y)
+		return o
+	end
+	return nil
+end
+
 local function buildBoard(str: string)
+	for _, o in cellSpr do
+		sprKill(o)
+	end
+	cellSpr = {}
 	world:ClearAllChildren()
-	cellParts = {}
 	local W2 = B.W + 2
 	for x = 0, B.W + 1 do
 		grid[x] = {}
@@ -69,233 +225,391 @@ local function buildBoard(str: string)
 			local i = y * W2 + x + 1
 			local v = tonumber(string.sub(str, i, i)) or 0
 			grid[x][y] = v
-			local col = if (x + y) % 2 == 0 then C.FloorA else C.FloorB
-			part(Vector3.new(T, 1, T), CFrame.new(wpos(x, y, -0.5)), col, world)
-			if v == Grid.WALL then
-				local edge = x == 0 or y == 0 or x == B.W + 1 or y == B.H + 1
-				local h = T * 0.9
-				part(Vector3.new(T, h, T), CFrame.new(wpos(x, y, h / 2)), if edge then C.Wall else C.Hard, world)
-			elseif v == Grid.BOX then
-				local h = T * 0.8
-				cellParts[Grid.key(x, y)] = part(Vector3.new(T * 0.86, h, T * 0.86), CFrame.new(wpos(x, y, h / 2)), C.Box, world)
+			local edge = x == 0 or y == 0 or x == B.W + 1 or y == B.H + 1
+			local o = newCell(x, y, v, edge)
+			if o then
+				cellSpr[Grid.key(x, y)] = o
 			end
 		end
 	end
 end
 
+-- 下からにゅっと出す
+local function popUp(o: Spr, dur: number)
+	local w, h = o.w, o.h
+	o.bb.Size = UDim2.fromScale(w, h * 0.1)
+	TS:Create(o.bb, TweenInfo.new(dur, Enum.EasingStyle.Back), { Size = UDim2.fromScale(w, h) }):Play()
+end
+
 -- 拾いもの（時限アイテム・ソウル）と、ソウルの予告の影
-local ITEM_COL: { [string]: Color3 } = { fire = C.ItemFire, speed = C.ItemSpeed, bomb = C.ItemBomb, soul = C.Soul }
-local itemParts: { [number]: { part: Part, kind: string } } = {}
-local warnParts: { [number]: Part } = {}
+local ITEM_SPR: { [string]: string } = { fire = "fire", speed = "speed", bomb = "bombup", soul = "soul1" }
+local itemSpr: { [number]: { spr: Spr, kind: string } } = {}
+local warnSpr: { [number]: Spr } = {}
 local function removeItem(k: number)
-	if itemParts[k] then
-		itemParts[k].part:Destroy()
-		itemParts[k] = nil
+	if itemSpr[k] then
+		sprKill(itemSpr[k].spr)
+		itemSpr[k] = nil
 	end
-	if warnParts[k] then
-		warnParts[k]:Destroy()
-		warnParts[k] = nil
+	if warnSpr[k] then
+		sprKill(warnSpr[k])
+		warnSpr[k] = nil
 	end
 end
 local function addItem(x: number, y: number, kind: string)
 	local k = Grid.key(x, y)
 	removeItem(k)
-	local soul = kind == "soul"
-	local sz = if soul then T * 0.5 else T * 0.55
-	local p = part(Vector3.new(sz, sz, sz), CFrame.new(wpos(x, y, T * 0.35)), ITEM_COL[kind] or C.Soul, world, if soul then Enum.PartType.Ball else Enum.PartType.Block)
-	if soul or kind == "fire" then
-		p.Material = Enum.Material.Neon
-	end
-	itemParts[k] = { part = p, kind = kind }
+	local nm = ITEM_SPR[kind] or "soul1"
+	local o = newSpr(nm, kForWidth(nm, if kind == "soul" then T * 0.5 else T * 0.6), { fz = T * 0.3 })
+	sprAt(o, x, y)
+	popUp(o, 0.25)
+	itemSpr[k] = { spr = o, kind = kind }
 end
 local function addWarn(x: number, y: number)
 	local k = Grid.key(x, y)
 	removeItem(k)
-	local p = part(Vector3.new(0.2, T * 0.7, T * 0.7), CFrame.new(wpos(x, y, 0.1)) * CFrame.Angles(0, 0, math.rad(90)), C.SoulShadow, world, Enum.PartType.Cylinder)
-	p.Transparency = 0.4
-	warnParts[k] = p
+	local o = newSpr("shadow1", kForWidth("shadow1", T * 0.8), { flat = true })
+	sprAt(o, x, y)
+	warnSpr[k] = o
 end
 local function addBox(x: number, y: number)
 	grid[x][y] = Grid.BOX
 	local k = Grid.key(x, y)
-	if cellParts[k] then
-		cellParts[k]:Destroy()
-	end
-	local h = T * 0.8
-	local p = part(Vector3.new(T * 0.86, h, T * 0.86), CFrame.new(wpos(x, y, h / 2)), C.Box, world)
-	cellParts[k] = p
-	-- にゅっと出てくる
-	p.Size = Vector3.new(T * 0.86, 0.2, T * 0.86)
-	p.CFrame = CFrame.new(wpos(x, y, 0.1))
-	game:GetService("TweenService"):Create(p, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Size = Vector3.new(T * 0.86, h, T * 0.86), CFrame = CFrame.new(wpos(x, y, h / 2)) }):Play()
+	sprKill(cellSpr[k])
+	local o = newCell(x, y, Grid.BOX, false) :: Spr
+	cellSpr[k] = o
+	popUp(o, 0.3)
 end
 
--- 必殺技の演出：5×5 のマスが光って広がる
+-- 必殺技の演出：大きな星が広がる
 local function burstFx(cx: number, cy: number, r: number)
 	local n = r * 2 + 1
-	local p = part(Vector3.new(T * 0.6, T * 0.3, T * 0.6), CFrame.new(wpos(cx, cy, T * 0.2)), C.Burst, world)
-	p.Material = Enum.Material.Neon
-	p.Transparency = 0.2
-	local TS = game:GetService("TweenService")
-	TS:Create(p, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(T * n, T * 0.3, T * n) }):Play()
-	TS:Create(p, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Transparency = 1 }):Play()
-	task.delay(0.65, function()
-		p:Destroy()
-	end)
+	flash("starburst", cx, cy, kForWidth("starburst", T * 1.2), 0.7, { flat = true, top = true }, n / 1.2)
 end
 
--- キャラ（仮パーツ：体＋向きの印＋足元のチームリング）
-type Av = { body: Part, nose: Part, ring: Part, x: number, y: number, tx: number, ty: number, f: number, inv: boolean, down: boolean, team: number, char: number, label: TextLabel, who: string }
+------------------------------------------------------------------------
+-- キャラ
+------------------------------------------------------------------------
+local CH_IDS = { "minato", "chloe", "rin", "serena" }
+local CH_K = 0.047
+local DIR_P = { "r_", "l_", "f_", "b_" }
+type Av = {
+	spr: Spr,
+	ring: Spr,
+	tag: BillboardGui,
+	label: TextLabel,
+	x: number,
+	y: number,
+	tx: number,
+	ty: number,
+	px: number,
+	py: number,
+	f: number,
+	inv: boolean,
+	down: boolean,
+	downT: number,
+	putT: number,
+	walkT: number,
+	moveT: number,
+	team: number,
+	char: number,
+	hp: number,
+	who: string,
+}
 local avs: { [number]: Av } = {}
-local avFolder = Instance.new("Folder")
-avFolder.Name = "Avatars"
-avFolder.Parent = workspace
 
 local function newAv(): Av
-	local body = part(Vector3.new(T * 0.55, T * 0.95, T * 0.55), CFrame.new(), C.Minato, avFolder)
-	local nose = part(Vector3.new(T * 0.2, T * 0.2, T * 0.2), CFrame.new(), Color3.new(1, 1, 1), avFolder)
-	local ring = part(Vector3.new(0.2, T * 0.85, T * 0.85), CFrame.new(), C.RingRed, avFolder, Enum.PartType.Cylinder)
-	ring.Transparency = 0.3
-	-- 頭の上にキャラ名
-	local bb = Instance.new("BillboardGui")
-	bb.Size = UDim2.fromOffset(120, 30)
-	bb.StudsOffset = Vector3.new(0, T * 0.75, 0)
-	bb.AlwaysOnTop = true
-	bb.Adornee = body
-	bb.Parent = body
+	local s = newSpr("minato_f_idle1", CH_K, { fz = T * 0.2 })
+	local ring = newSpr("ringRed", kForWidth("ringRed", T * 0.85), { flat = true })
+	ring.img.ImageTransparency = 0.15
+	local tag = Instance.new("BillboardGui")
+	tag.Adornee = s.att
+	tag.Size = UDim2.fromOffset(120, 30)
+	tag.StudsOffset = Vector3.new(0, T * 1.55, 0)
+	tag.AlwaysOnTop = true
+	tag.LightInfluence = 0
+	tag.MaxDistance = 100000
+	tag.ResetOnSpawn = false
+	tag.Parent = sprRoot
 	local lb = Instance.new("TextLabel")
 	lb.BackgroundTransparency = 1
 	lb.Size = UDim2.fromScale(1, 1)
 	lb.Font = Enum.Font.GothamBold
 	lb.TextSize = 11
 	lb.TextColor3 = Color3.new(1, 1, 1)
-	lb.TextStrokeTransparency = 0.3
-	lb.Parent = bb
-	return { body = body, nose = nose, ring = ring, x = 0, y = 0, tx = 0, ty = 0, f = 3, inv = false, down = false, team = 1, char = 1, label = lb, who = "" }
+	lb.TextStrokeTransparency = 0.2
+	lb.TextYAlignment = Enum.TextYAlignment.Bottom
+	lb.Parent = tag
+	return {
+		spr = s,
+		ring = ring,
+		tag = tag,
+		label = lb,
+		x = 0,
+		y = 0,
+		tx = 0,
+		ty = 0,
+		px = 0,
+		py = 0,
+		f = 3,
+		inv = false,
+		down = false,
+		downT = 0,
+		putT = -10,
+		walkT = 0,
+		moveT = -10,
+		team = 1,
+		char = 1,
+		hp = R.HP,
+		who = "",
+	}
 end
 
-local FV = { Vector2.new(1, 0), Vector2.new(-1, 0), Vector2.new(0, 1), Vector2.new(0, -1) }
-local function drawAv(a: Av, t: number)
-	local p = wpos(a.x, a.y, 0)
-	local blink = a.inv and (math.floor(t * 12) % 2 == 0)
-	local tr = if blink then 0.75 else 0
-	if a.down then
-		-- 気絶：横にたおれて回る
-		a.body.CFrame = CFrame.new(p + Vector3.new(0, T * 0.3, 0)) * CFrame.Angles(0, t * 6, math.rad(80))
-	else
-		a.body.CFrame = CFrame.new(p + Vector3.new(0, T * 0.475, 0))
+local function killAv(a: Av)
+	sprKill(a.spr)
+	sprKill(a.ring)
+	a.tag:Destroy()
+end
+
+local phase = "wait" -- 試合の様子（wait / ready / play / result）
+local winTeam = -1
+
+local function drawAv(a: Av, t: number, dt: number)
+	local cid = CH_IDS[a.char] or "minato"
+	-- 動いているか（少しの間は歩きのまま）
+	local moved = math.abs(a.x - a.px) + math.abs(a.y - a.py)
+	a.px, a.py = a.x, a.y
+	if moved > 0.001 then
+		a.moveT = t
+		a.walkT += dt
 	end
-	local fv = FV[a.f] or FV[3]
-	a.nose.CFrame = CFrame.new(p + Vector3.new(fv.X * T * 0.3, T * 0.7, fv.Y * T * 0.3))
-	a.ring.CFrame = CFrame.new(p + Vector3.new(0, 0.12, 0)) * CFrame.Angles(0, 0, math.rad(90))
-	a.ring.Color = if a.team == 2 then C.RingBlue else C.RingRed
+	local nm: string
+	if a.down then
+		local k = t - a.downT
+		nm = if k < 0.5 then "faint1" elseif k < 1.2 then "faint2" else "faint3"
+	elseif phase == "result" and winTeam == a.team then
+		nm = if math.floor(t * 2.5) % 2 == 0 then "win1" else "win2"
+	else
+		local d = DIR_P[a.f] or "f_"
+		if t - a.putT < 0.35 then
+			nm = d .. (if t - a.putT < 0.15 then "put1" else "put2")
+		elseif t - a.moveT < 0.12 then
+			nm = d .. "walk" .. (math.floor(a.walkT * 9) % 4 + 1)
+		else
+			nm = d .. "idle" .. (math.floor(t * 2) % 2 + 1)
+		end
+	end
+	sprSet(a.spr, cid .. "_" .. nm)
+	sprAt(a.spr, a.x, a.y)
+	sprAt(a.ring, a.x, a.y)
+	sprSet(a.ring, if a.team == 2 then "ringBlue" else "ringRed")
+	local blink = a.inv and (math.floor(t * 12) % 2 == 0)
+	a.spr.img.ImageTransparency = if blink then 0.7 else 0
 	local ch = Config.Characters[a.char] or Config.Characters[1]
-	a.body.Color = ch.color
 	a.label.Text = if a.who ~= "" then a.who .. "\n" .. ch.name else ch.name
-	a.label.TextColor3 = if a.team == 2 then C.RingBlue else Color3.fromRGB(255, 140, 140)
-	a.body.Transparency = tr
-	a.nose.Transparency = if a.down then 1 else tr
+	a.label.TextColor3 = if a.team == 2 then Color3.fromRGB(120, 230, 255) else Color3.fromRGB(255, 150, 150)
 end
 
 -- 自分
 local mine = { x = 1, y = 1, f = 3, ready = false, down = false, hp = R.HP, gauge = 0, char = Config.PLAYER_CHAR, team = 1 }
-local phase = "wait" -- 試合の様子（wait / ready / play / result）
 local buffEnd: { [string]: number } = {} -- 時限アイテムが切れる時刻（os.clock）
 local myAv = newAv()
 myAv.who = "あなた"
 avs[me.UserId] = myAv
 
 -- 爆弾
+local BOMB_K = kForWidth("bomb2", T * 0.72)
+local function killBomb(k: number)
+	local b = bombs[k]
+	if b then
+		sprKill(b.spr)
+		bombs[k] = nil
+	end
+end
 local function addBomb(x: number, y: number, fuse: number)
 	local k = Grid.key(x, y)
-	if bombs[k] then
-		bombs[k].part:Destroy()
-	end
-	local p = part(Vector3.new(T * 0.7, T * 0.7, T * 0.7), CFrame.new(wpos(x, y, T * 0.35)), C.Bomb, world, Enum.PartType.Ball)
-	bombs[k] = { part = p, t0 = os.clock(), t1 = os.clock() + fuse }
+	killBomb(k)
+	local o = newSpr("bomb1", BOMB_K, { fz = T * 0.25 })
+	sprAt(o, x, y)
+	bombs[k] = { spr = o, t0 = os.clock(), t1 = os.clock() + fuse }
 	if Grid.overlaps(mine.x, mine.y, x, y) then
 		passOK[k] = true
 	end
 end
 
-local function blastFx(cells: { { number } }, dur: number)
+-- 爆風：中心は十字、のびる先は帯、いちばん先は丸い先端（向きはとなりのマスから決める）
+local function blastFx(cells: { { number } }, centers: { { number } }, dur: number)
+	local set: { [number]: boolean } = {}
 	for _, c in cells do
-		local p = part(Vector3.new(T * 0.92, T * 0.5, T * 0.92), CFrame.new(wpos(c[1], c[2], T * 0.25)), C.Blast, world)
-		p.Material = Enum.Material.Neon
-		local core = part(Vector3.new(T * 0.5, T * 0.55, T * 0.5), CFrame.new(wpos(c[1], c[2], T * 0.28)), C.BlastCore, world)
-		core.Material = Enum.Material.Neon
-		task.spawn(function()
-			local t0 = os.clock()
-			while os.clock() - t0 < dur do
-				local k = (os.clock() - t0) / dur
-				p.Transparency = k * 0.8
-				core.Transparency = k * 0.8
-				task.wait()
+		set[Grid.key(c[1], c[2])] = true
+	end
+	local isC: { [number]: boolean } = {}
+	for _, c in centers do
+		isC[Grid.key(c[1], c[2])] = true
+	end
+	for _, c in cells do
+		local x, y = c[1], c[2]
+		local k = Grid.key(x, y)
+		local L, Rr, U, D = set[Grid.key(x - 1, y)], set[Grid.key(x + 1, y)], set[Grid.key(x, y - 1)], set[Grid.key(x, y + 1)]
+		local h = (L or Rr) and true or false
+		local v = (U or D) and true or false
+		local nm, rot = "blastC", 0
+		if isC[k] or (h and v) then
+			nm = "blastC"
+		elseif h then
+			if L and Rr then
+				nm = "blastM"
+			else
+				nm, rot = "blastE", if Rr then 180 else 0
 			end
-			p:Destroy()
-			core:Destroy()
+		elseif v then
+			if U and D then
+				nm, rot = "blastM", 90
+			else
+				nm, rot = "blastE", if D then -90 else 90
+			end
+		end
+		local o = newSpr(nm, 1, { flat = true, sq = T * 1.02 })
+		o.img.Rotation = rot
+		sprAt(o, x, y)
+		TS:Create(o.img, TweenInfo.new(dur, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { ImageTransparency = 1 }):Play()
+		task.delay(dur + 0.05, function()
+			sprKill(o)
 		end)
 	end
 end
 
--- HUD（仮）
+------------------------------------------------------------------------
+-- HUD
+------------------------------------------------------------------------
 local gui = Instance.new("ScreenGui")
 gui.Name = "BC_HUD"
 gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = true
-gui.Parent = me:WaitForChild("PlayerGui")
+gui.Parent = pgui
+local uiScale = Instance.new("UIScale")
+uiScale.Parent = gui
+local joyGui = Instance.new("ScreenGui") -- スティックは画面の画素のまま
+joyGui.Name = "BC_Joy"
+joyGui.ResetOnSpawn = false
+joyGui.IgnoreGuiInset = true
+joyGui.Parent = pgui
 
-local hpLabel = Instance.new("TextLabel")
-hpLabel.BackgroundColor3 = Color3.fromRGB(27, 31, 59)
-hpLabel.BackgroundTransparency = 0.2
-hpLabel.TextColor3 = Color3.fromRGB(255, 241, 201)
-hpLabel.Font = Enum.Font.GothamBold
-hpLabel.TextSize = 18
-hpLabel.Size = UDim2.fromOffset(150, 34)
-hpLabel.Position = UDim2.fromOffset(12, 12)
-hpLabel.Parent = gui
-Instance.new("UICorner", hpLabel).CornerRadius = UDim.new(0, 8)
-local function drawHp()
-	local ch = Config.Characters[mine.char] or Config.Characters[1]
-	hpLabel.Text = ch.name .. "  HP " .. mine.hp .. " / " .. R.HP
+local CREAM = Color3.fromRGB(255, 241, 201)
+local NAVY = Color3.fromRGB(27, 31, 59)
+
+local function uimg(name: string, parent: Instance, size: UDim2, pos: UDim2, anchor: Vector2?): ImageLabel
+	local l = Instance.new("ImageLabel")
+	l.BackgroundTransparency = 1
+	l.ScaleType = Enum.ScaleType.Fit
+	l.Size = size
+	l.Position = pos
+	l.AnchorPoint = anchor or Vector2.zero
+	setImg(l, name)
+	l.Parent = parent
+	return l
 end
-drawHp()
 
--- 残り時間と撃破数（上のまん中）
-local top = Instance.new("TextLabel")
-top.BackgroundColor3 = Color3.fromRGB(27, 31, 59)
-top.BackgroundTransparency = 0.2
-top.TextColor3 = Color3.fromRGB(255, 241, 201)
-top.Font = Enum.Font.GothamBold
-top.TextSize = 18
-top.RichText = true
-top.AnchorPoint = Vector2.new(0.5, 0)
-top.Position = UDim2.new(0.5, 0, 0, 8)
-top.Size = UDim2.fromOffset(260, 34)
-top.Parent = gui
-Instance.new("UICorner", top).CornerRadius = UDim.new(0, 8)
+local function utext(parent: Instance, size: UDim2, pos: UDim2, ts: number, col: Color3?, anchor: Vector2?): TextLabel
+	local l = Instance.new("TextLabel")
+	l.BackgroundTransparency = 1
+	l.Size = size
+	l.Position = pos
+	l.AnchorPoint = anchor or Vector2.zero
+	l.Font = Enum.Font.GothamBlack
+	l.TextSize = ts
+	l.TextColor3 = col or CREAM
+	l.TextStrokeColor3 = NAVY
+	l.TextStrokeTransparency = 0
+	l.Text = ""
+	l.Parent = parent
+	return l
+end
+
+-- 上のまん中：両チームの顔・撃破数・残り時間
+local topBar = Instance.new("Frame")
+topBar.BackgroundTransparency = 1
+topBar.AnchorPoint = Vector2.new(0.5, 0)
+topBar.Position = UDim2.new(0.5, 0, 0, 6)
+topBar.Size = UDim2.fromOffset(600, 74)
+topBar.Parent = gui
+
+local timerImg = uimg("timer", topBar, UDim2.fromOffset(140, 76), UDim2.new(0.5, 0, 0, 0), Vector2.new(0.5, 0))
+local timerTxt = utext(timerImg, UDim2.fromScale(0.8, 0.45), UDim2.fromScale(0.5, 0.66), 24, NAVY, Vector2.new(0.5, 0.5))
+timerTxt.TextStrokeTransparency = 1
+local koRed = utext(topBar, UDim2.fromOffset(50, 50), UDim2.new(0.5, -76, 0, 34), 34, Color3.fromRGB(255, 107, 107), Vector2.new(1, 0.5))
+local koBlue = utext(topBar, UDim2.fromOffset(50, 50), UDim2.new(0.5, 76, 0, 34), 34, Color3.fromRGB(53, 214, 232), Vector2.new(0, 0.5))
+koRed.Text, koBlue.Text = "0", "0"
+
+type Slot = { frame: Frame, face: ImageLabel, ring: ImageLabel, hearts: { ImageLabel }, you: TextLabel }
+local slots: { { Slot } } = { {}, {} }
+for team = 1, 2 do
+	for i = 1, Config.Match.TEAM_SIZE do
+		local f = Instance.new("Frame")
+		f.BackgroundTransparency = 1
+		f.Size = UDim2.fromOffset(52, 70)
+		local off = 132 + (i - 1) * 56
+		f.Position = if team == 1 then UDim2.new(0.5, -off - 52, 0, 0) else UDim2.new(0.5, off, 0, 0)
+		f.Parent = topBar
+		local face = uimg("face_minato", f, UDim2.fromOffset(40, 40), UDim2.fromOffset(26, 26), Vector2.new(0.5, 0.5))
+		Instance.new("UICorner", face).CornerRadius = UDim.new(1, 0)
+		face.BackgroundColor3 = NAVY
+		face.BackgroundTransparency = 0
+		local ring = uimg(if team == 1 then "faceRed" else "faceBlue", f, UDim2.fromOffset(52, 52), UDim2.fromOffset(0, 0))
+		local hearts = {}
+		for h = 1, R.HP do
+			hearts[h] = uimg("heart", f, UDim2.fromOffset(16, 14), UDim2.fromOffset(2 + (h - 1) * 16, 54))
+		end
+		local you = utext(f, UDim2.fromOffset(52, 12), UDim2.fromOffset(26, -2), 11, Color3.fromRGB(255, 226, 92), Vector2.new(0.5, 0))
+		you.Font = Enum.Font.GothamBold
+		f.Visible = false
+		slots[team][i] = { frame = f, face = face, ring = ring, hearts = hearts, you = you }
+	end
+end
+
+local function drawSlots()
+	local lists: { { Av } } = { {}, {} }
+	local ids: { { number } } = { {}, {} }
+	for uid, a in avs do
+		local tm = if a.team == 2 then 2 else 1
+		table.insert(ids[tm], uid)
+	end
+	for tm = 1, 2 do
+		table.sort(ids[tm], function(p, q)
+			return p > q
+		end)
+		for _, uid in ids[tm] do
+			table.insert(lists[tm], avs[uid])
+		end
+		for i, sl in slots[tm] do
+			local a = lists[tm][i]
+			sl.frame.Visible = a ~= nil
+			if a then
+				setImg(sl.face, "face_" .. (CH_IDS[a.char] or "minato"))
+				sl.face.ImageTransparency = if a.down then 0.55 else 0
+				setImg(sl.ring, if a.down then "faceGray" elseif tm == 2 then "faceBlue" else "faceRed")
+				for h, hi in sl.hearts do
+					setImg(hi, if h <= a.hp then "heart" else "heartEmpty")
+				end
+				sl.you.Text = if a == myAv then "あなた" else ""
+			end
+		end
+	end
+end
 
 -- まん中の大きい文字（READY / GO! / TIME UP / 結果）
-local big = Instance.new("TextLabel")
-big.BackgroundTransparency = 1
-big.TextColor3 = Color3.fromRGB(255, 241, 201)
-big.TextStrokeColor3 = Color3.fromRGB(27, 31, 59)
-big.TextStrokeTransparency = 0
-big.Font = Enum.Font.GothamBlack
-big.TextSize = 48
-big.AnchorPoint = Vector2.new(0.5, 0.5)
-big.Position = UDim2.fromScale(0.5, 0.42)
-big.Size = UDim2.fromOffset(600, 140)
+local big = utext(gui, UDim2.fromOffset(600, 160), UDim2.fromScale(0.5, 0.45), 52, CREAM, Vector2.new(0.5, 0.5))
 big.TextWrapped = true
 big.Visible = false
-big.Parent = gui
 local bigSeq = 0
 local function showBig(txt: string, sec: number, size: number?)
 	bigSeq += 1
 	local my = bigSeq
 	big.Text = txt
-	big.TextSize = size or 48
+	big.TextSize = size or 52
 	big.Visible = true
+	local sc = big:FindFirstChildOfClass("UIScale") or Instance.new("UIScale", big)
+	sc.Scale = 1.6
+	TS:Create(sc, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 	task.delay(sec, function()
 		if bigSeq == my then
 			big.Visible = false
@@ -303,53 +617,65 @@ local function showBig(txt: string, sec: number, size: number?)
 	end)
 end
 
--- スキルゲージ
-local gBack = Instance.new("Frame")
-gBack.BackgroundColor3 = Color3.fromRGB(27, 31, 59)
-gBack.BackgroundTransparency = 0.2
-gBack.Position = UDim2.fromOffset(12, 52)
-gBack.Size = UDim2.fromOffset(150, 14)
-gBack.Parent = gui
-Instance.new("UICorner", gBack).CornerRadius = UDim.new(0, 7)
-local gFill = Instance.new("Frame")
-gFill.BackgroundColor3 = C.Gauge
-gFill.BorderSizePixel = 0
-gFill.Size = UDim2.fromScale(0, 1)
-gFill.Parent = gBack
-Instance.new("UICorner", gFill).CornerRadius = UDim.new(0, 7)
+-- 右下：ハート・ゲージ・時限アイテム・ボタン
+local pad = Instance.new("Frame")
+pad.BackgroundTransparency = 1
+pad.AnchorPoint = Vector2.new(1, 1)
+pad.Position = UDim2.new(1, -14, 1, -14)
+pad.Size = UDim2.fromOffset(250, 210)
+pad.Parent = gui
 
--- 時限アイテムのアイコン（残り秒。切れる3秒前から点滅）
+local myHearts: { ImageLabel } = {}
+for h = 1, R.HP do
+	myHearts[h] = uimg("heart", pad, UDim2.fromOffset(30, 26), UDim2.fromOffset(40 + (h - 1) * 32, 0))
+end
+local gFrame = uimg("gaugeFrame", pad, UDim2.fromOffset(190, 42), UDim2.fromOffset(40, 30))
+gFrame.ScaleType = Enum.ScaleType.Stretch
+local gClip = Instance.new("Frame")
+gClip.BackgroundTransparency = 1
+gClip.ClipsDescendants = true
+gClip.Position = UDim2.fromScale(0.04, 0.22)
+gClip.Size = UDim2.fromScale(0, 0.58)
+gClip.Parent = gFrame
+local gFill = uimg("gaugeFill", gClip, UDim2.fromOffset(190 * 0.92, 42 * 0.58), UDim2.fromOffset(0, 0))
+gFill.ScaleType = Enum.ScaleType.Stretch
+local gGlow = uimg("gaugeFull", pad, UDim2.fromOffset(212, 62), UDim2.fromOffset(29, 20))
+gGlow.ScaleType = Enum.ScaleType.Stretch
+gGlow.Visible = false
+uimg("starBadge", pad, UDim2.fromOffset(40, 40), UDim2.fromOffset(222, 31))
+
 local buffRow = Instance.new("Frame")
 buffRow.BackgroundTransparency = 1
-buffRow.Position = UDim2.fromOffset(12, 72)
-buffRow.Size = UDim2.fromOffset(200, 30)
-buffRow.Parent = gui
+buffRow.AnchorPoint = Vector2.new(1, 0)
+buffRow.Position = UDim2.new(1, 0, 0, -44)
+buffRow.Size = UDim2.fromOffset(240, 40)
+buffRow.Parent = pad
 local bl = Instance.new("UIListLayout")
 bl.FillDirection = Enum.FillDirection.Horizontal
+bl.HorizontalAlignment = Enum.HorizontalAlignment.Right
 bl.Padding = UDim.new(0, 6)
 bl.SortOrder = Enum.SortOrder.LayoutOrder
 bl.Parent = buffRow
-local buffIcons: { [string]: TextLabel } = {}
-local BUFF_SHORT = { fire = "火力", speed = "速さ", bomb = "ボム" }
+local buffIcons: { [string]: { f: Frame, t: TextLabel } } = {}
 for i, id in Config.ITEM_ORDER do
-	local l = Instance.new("TextLabel")
-	l.LayoutOrder = i
-	l.BackgroundColor3 = ITEM_COL[id]
-	l.TextColor3 = Color3.new(1, 1, 1)
-	l.Font = Enum.Font.GothamBold
-	l.TextSize = 12
-	l.Size = UDim2.fromOffset(58, 28)
-	l.Visible = false
-	l.Parent = buffRow
-	Instance.new("UICorner", l).CornerRadius = UDim.new(0, 6)
-	buffIcons[id] = l
+	local f = Instance.new("Frame")
+	f.LayoutOrder = i
+	f.BackgroundColor3 = NAVY
+	f.BackgroundTransparency = 0.25
+	f.Size = UDim2.fromOffset(64, 38)
+	f.Visible = false
+	f.Parent = buffRow
+	Instance.new("UICorner", f).CornerRadius = UDim.new(0, 10)
+	uimg(ITEM_SPR[id], f, UDim2.fromOffset(30, 30), UDim2.fromOffset(4, 4))
+	local tl = utext(f, UDim2.fromOffset(28, 38), UDim2.fromOffset(34, 0), 18)
+	buffIcons[id] = { f = f, t = tl }
 end
 local function drawBuffs(t: number)
-	for id, l in buffIcons do
+	for id, b in buffIcons do
 		local left = (buffEnd[id] or 0) - t
-		l.Visible = left > 0 and not (left <= Config.ITEM_BLINK and math.floor(t * 6) % 2 == 0)
+		b.f.Visible = left > 0 and not (left <= Config.ITEM_BLINK and math.floor(t * 6) % 2 == 0)
 		if left > 0 then
-			l.Text = BUFF_SHORT[id] .. " " .. math.ceil(left)
+			b.t.Text = tostring(math.ceil(left))
 		end
 	end
 end
@@ -360,21 +686,46 @@ local function useSpecial()
 	end
 end
 
+local function imgButton(name: string, size: number, pos: UDim2): ImageButton
+	local b = Instance.new("ImageButton")
+	b.BackgroundTransparency = 1
+	b.ScaleType = Enum.ScaleType.Fit
+	b.AnchorPoint = Vector2.new(1, 1)
+	b.Size = UDim2.fromOffset(size, size)
+	b.Position = pos
+	setImg(b :: any, name)
+	b.Parent = pad
+	return b
+end
+local bombBtn = imgButton("btnBomb", 100, UDim2.new(1, 0, 1, 0))
+local spBtn = imgButton("btnSp", 78, UDim2.new(1, -108, 1, -6))
+
+local function drawHearts()
+	for h, hi in myHearts do
+		setImg(hi, if h <= mine.hp then "heart" else "heartEmpty")
+	end
+end
+drawHearts()
+
 local touch = UIS.TouchEnabled and not UIS.KeyboardEnabled
 if not touch then
-	local hint = Instance.new("TextLabel")
-	hint.BackgroundTransparency = 1
-	hint.TextColor3 = Color3.fromRGB(255, 241, 201)
-	hint.Font = Enum.Font.Gotham
-	hint.TextSize = 14
+	local hint = utext(gui, UDim2.fromOffset(420, 20), UDim2.new(0.5, 0, 1, -8), 14, CREAM, Vector2.new(0.5, 1))
+	hint.Font = Enum.Font.GothamBold
+	hint.TextStrokeTransparency = 0.4
 	hint.Text = "移動：WASD / 矢印　　爆弾：Space　　" .. Config.Special.NAME .. "：E"
-	hint.AnchorPoint = Vector2.new(0.5, 1)
-	hint.Position = UDim2.new(0.5, 0, 1, -8)
-	hint.Size = UDim2.fromOffset(400, 20)
-	hint.Parent = gui
 end
 
+-- 画面の大きさに合わせて HUD を縮める
+local function fitHud()
+	local vp = workspace.CurrentCamera.ViewportSize
+	uiScale.Scale = math.clamp(math.min(vp.X / 900, vp.Y / 520), 0.55, 1.25)
+end
+fitHud()
+workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitHud)
+
+------------------------------------------------------------------------
 -- 入力
+------------------------------------------------------------------------
 local keyDir: { [Enum.KeyCode]: number } = {
 	[Enum.KeyCode.D] = 1,
 	[Enum.KeyCode.Right] = 1,
@@ -393,6 +744,20 @@ local function placeBomb()
 		ev:FireServer({ t = "bomb", x = mine.x, y = mine.y })
 	end
 end
+
+local function press(b: ImageButton, on: string, off: string)
+	setImg(b :: any, on)
+	task.delay(0.12, function()
+		setImg(b :: any, off)
+	end)
+end
+bombBtn.Activated:Connect(function()
+	press(bombBtn, "btnBombOn", "btnBomb")
+	placeBomb()
+end)
+spBtn.Activated:Connect(function()
+	useSpecial()
+end)
 
 UIS.InputBegan:Connect(function(input, gp)
 	if gp then
@@ -414,7 +779,7 @@ UIS.InputEnded:Connect(function(input)
 	end
 end)
 
--- スマホ：左半分のスティック（向きは4方向にまるめる）と右下の爆弾ボタン
+-- スマホ：左半分のスティック（向きは4方向にまるめる）
 if UIS.TouchEnabled then
 	local joy = Instance.new("Frame")
 	joy.BackgroundColor3 = Color3.new(1, 1, 1)
@@ -422,7 +787,7 @@ if UIS.TouchEnabled then
 	joy.AnchorPoint = Vector2.new(0.5, 0.5)
 	joy.Size = UDim2.fromOffset(120, 120)
 	joy.Visible = false
-	joy.Parent = gui
+	joy.Parent = joyGui
 	Instance.new("UICorner", joy).CornerRadius = UDim.new(1, 0)
 	local knob = Instance.new("Frame")
 	knob.BackgroundColor3 = Color3.new(1, 1, 1)
@@ -433,33 +798,6 @@ if UIS.TouchEnabled then
 	knob.Parent = joy
 	Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
 
-	local btn = Instance.new("TextButton")
-	btn.Text = "ボム"
-	btn.Font = Enum.Font.GothamBold
-	btn.TextSize = 22
-	btn.TextColor3 = Color3.fromRGB(255, 241, 201)
-	btn.BackgroundColor3 = Color3.fromRGB(58, 46, 92)
-	btn.AnchorPoint = Vector2.new(1, 1)
-	btn.Position = UDim2.new(1, -24, 1, -24)
-	btn.Size = UDim2.fromOffset(96, 96)
-	btn.Parent = gui
-	Instance.new("UICorner", btn).CornerRadius = UDim.new(1, 0)
-	btn.Activated:Connect(placeBomb)
-
-	local sp = Instance.new("TextButton")
-	sp.Name = "Special"
-	sp.Text = "必殺"
-	sp.Font = Enum.Font.GothamBold
-	sp.TextSize = 18
-	sp.TextColor3 = Color3.fromRGB(255, 241, 201)
-	sp.BackgroundColor3 = Color3.fromRGB(58, 46, 92)
-	sp.AnchorPoint = Vector2.new(1, 1)
-	sp.Position = UDim2.new(1, -132, 1, -40)
-	sp.Size = UDim2.fromOffset(72, 72)
-	sp.Parent = gui
-	Instance.new("UICorner", sp).CornerRadius = UDim.new(1, 0)
-	sp.Activated:Connect(useSpecial)
-
 	local jIn: InputObject? = nil
 	local jO = Vector2.zero
 	UIS.InputBegan:Connect(function(input, gp)
@@ -467,7 +805,7 @@ if UIS.TouchEnabled then
 			return
 		end
 		local p = Vector2.new(input.Position.X, input.Position.Y)
-		if p.X < gui.AbsoluteSize.X * 0.5 then
+		if p.X < joyGui.AbsoluteSize.X * 0.5 then
 			jIn, jO = input, p
 			joy.Position = UDim2.fromOffset(p.X, p.Y)
 			knob.Position = UDim2.fromScale(0.5, 0.5)
@@ -508,7 +846,9 @@ local function curDir(): number
 	return if k then keyDir[k] else 0
 end
 
+------------------------------------------------------------------------
 -- カメラ：盤面全体が画面に入る距離を計算（斜め上から固定）
+------------------------------------------------------------------------
 local cam = workspace.CurrentCamera
 local function placeCamera()
 	cam.CameraType = Enum.CameraType.Scriptable
@@ -520,8 +860,8 @@ local function placeCamera()
 	local Dd = (B.H + 2) * T * Config.Camera.MARGIN
 	local half = math.tan(math.rad(Config.Camera.FOV) / 2)
 	local useH = 1 - Config.Camera.HUD_TOP
-	-- 縦：奥行きの見かけの高さ＋壁の高さ / 横：盤面の幅
-	local needV = (Dd * math.sin(pitch) + T * math.cos(pitch)) / 2 / (half * useH)
+	-- 縦：奥行きの見かけの高さ＋いちばん奥の壁の絵の高さ / 横：盤面の幅
+	local needV = (Dd * math.sin(pitch) + T * 0.6) / 2 / (half * useH)
 	local needH = Wd / 2 / (half * aspect)
 	local dist = math.max(needV, needH)
 	local center = wpos((B.W + 1) / 2, (B.H + 1) / 2, 0)
@@ -534,21 +874,35 @@ end
 placeCamera()
 cam:GetPropertyChangedSignal("ViewportSize"):Connect(placeCamera)
 
+------------------------------------------------------------------------
 -- サーバーから
+------------------------------------------------------------------------
+local function setCell(x: number, y: number, v: number)
+	grid[x][y] = v
+	local k = Grid.key(x, y)
+	sprKill(cellSpr[k])
+	cellSpr[k] = nil
+end
+
 ev.OnClientEvent:Connect(function(m)
 	if type(m) ~= "table" then
 		return
 	end
 	if m.t == "init" then
-		for _, b in bombs do
-			b.part:Destroy()
+		for k in bombs do
+			killBomb(k)
 		end
 		bombs, passOK = {}, {}
+		for k in itemSpr do
+			removeItem(k)
+		end
+		for k in warnSpr do
+			removeItem(k)
+		end
 		buildBoard(m.grid)
 		for _, b in m.bombs do
 			addBomb(b[1], b[2], b[3])
 		end
-		itemParts, warnParts = {}, {}
 		for _, it in m.items do
 			addItem(it[1], it[2], it[3])
 		end
@@ -566,27 +920,25 @@ ev.OnClientEvent:Connect(function(m)
 		end
 	elseif m.t == "bomb" then
 		addBomb(m.x, m.y, m.fuse)
+		local a = m.uid and avs[m.uid]
+		if a then
+			a.putT = os.clock()
+		end
 	elseif m.t == "boom" then
 		for _, b in m.bombs do
 			local k = Grid.key(b[1], b[2])
-			if bombs[k] then
-				bombs[k].part:Destroy()
-				bombs[k] = nil
-			end
+			killBomb(k)
 			passOK[k] = nil
 		end
 		for _, b in m.boxes do
-			grid[b[1]][b[2]] = Grid.EMPTY
-			local k = Grid.key(b[1], b[2])
-			if cellParts[k] then
-				cellParts[k]:Destroy()
-				cellParts[k] = nil
-			end
+			local x, y = b[1], b[2]
+			setCell(x, y, Grid.EMPTY)
+			flash("boxBroken", x, y, kForWidth("boxBroken", T * 1.1), 0.45, { fz = T * 0.45 })
 		end
 		for _, d in m.drops do
 			addItem(d[1], d[2], d[3])
 		end
-		blastFx(m.cells, m.dur)
+		blastFx(m.cells, m.bombs, m.dur)
 	elseif m.t == "item" then
 		addItem(m.x, m.y, m.kind)
 	elseif m.t == "take" then
@@ -601,38 +953,31 @@ ev.OnClientEvent:Connect(function(m)
 		burstFx(m.x, m.y, m.r)
 	elseif m.t == "you" then
 		mine.char, mine.team = m.char, m.team
-		drawHp()
-		hpLabel.BackgroundColor3 = if mine.team == 2 then Color3.fromRGB(20, 70, 90) else Color3.fromRGB(90, 24, 36)
+		myAv.char, myAv.team = m.char, m.team
+		drawHearts()
 	elseif m.t == "ready" then
 		phase = "ready"
+		winTeam = -1
 		showBig("READY", m.sec)
 	elseif m.t == "go" then
 		phase = "play"
-		showBig("GO!", 1)
+		showBig("GO!", 1, 64)
 	elseif m.t == "result" then
 		phase = "result"
+		winTeam = m.win
 		local res = if m.win == 0 then "引き分け" elseif m.win == mine.team then "勝利！" else "敗北…"
-		showBig("TIME UP\n" .. res .. "\n撃破 " .. m.ko[1] .. " - " .. m.ko[2], Config.Match.RESULT, 40)
+		showBig("TIME UP\n" .. res .. "\n撃破 " .. m.ko[1] .. " - " .. m.ko[2], Config.Match.RESULT, 42)
 	elseif m.t == "dawn" then
-		showBig("夜明け", 1.2, 36)
+		showBig("夜明け", 1.2, 40)
 		for _, c in m.add do
 			local x, y = c[1], c[2]
-			grid[x][y] = Grid.WALL
-			local k = Grid.key(x, y)
-			if cellParts[k] then
-				cellParts[k]:Destroy()
-				cellParts[k] = nil
-			end
-			if bombs[k] then
-				bombs[k].part:Destroy()
-				bombs[k] = nil
-			end
-			removeItem(k)
-			local h = T * 0.9
-			local w = part(Vector3.new(T, h, T), CFrame.new(wpos(x, y, h / 2)), C.Dawn, world)
-			w.Size = Vector3.new(T, 0.2, T)
-			w.CFrame = CFrame.new(wpos(x, y, 0.1))
-			game:GetService("TweenService"):Create(w, TweenInfo.new(0.3), { Size = Vector3.new(T, h, T), CFrame = CFrame.new(wpos(x, y, h / 2)) }):Play()
+			setCell(x, y, Grid.WALL)
+			killBomb(Grid.key(x, y))
+			removeItem(Grid.key(x, y))
+			local o = newSpr("dawnwall", kForWidth("dawnwall", WALL_W), { fz = T * 0.45 })
+			sprAt(o, x, y)
+			popUp(o, 0.3)
+			cellSpr[Grid.key(x, y)] = o
 		end
 	elseif m.t == "buffs" then
 		local t = os.clock()
@@ -643,11 +988,20 @@ ev.OnClientEvent:Connect(function(m)
 	elseif m.t == "hit" then
 		if m.uid == me.UserId then
 			mine.hp = m.hp
-			drawHp()
+			drawHearts()
+		end
+		local a = avs[m.uid]
+		if a then
+			a.hp = m.hp
 		end
 	elseif m.t == "down" then
 		if m.uid == me.UserId then
 			mine.down = true
+		end
+		local a = avs[m.uid]
+		if a and not a.down then
+			a.down = true
+			a.downT = os.clock()
 		end
 	end
 end)
@@ -656,15 +1010,14 @@ stateEv.OnClientEvent:Connect(function(list, info)
 	if type(info) == "table" then
 		phase = info[1]
 		local sec = info[2]
-		local tm = string.format("%d:%02d", sec // 60, sec % 60)
-		if phase == "play" and sec <= Config.Match.DAWN_AT then
-			tm = '<font color="#FF4F9A">' .. tm .. "</font>"
-		elseif phase ~= "play" then
-			tm = "-:--"
-		end
-		top.Text = '<font color="#FF6B6B">' .. info[3] .. "</font>  " .. tm .. '  <font color="#35D6E8">' .. info[4] .. "</font>"
+		local warn = phase == "play" and sec <= Config.Match.DAWN_AT
+		timerTxt.Text = if phase == "play" or phase == "ready" then string.format("%d:%02d", sec // 60, sec % 60) else "-:--"
+		setImg(timerImg, if warn then "timerWarn" else "timer")
+		timerTxt.TextColor3 = if warn then Color3.fromRGB(150, 20, 60) else NAVY
+		koRed.Text, koBlue.Text = tostring(info[3]), tostring(info[4])
 	end
 	local seen = {}
+	local t = os.clock()
 	for _, s in list do
 		local uid = s[1]
 		seen[uid] = true
@@ -672,6 +1025,7 @@ stateEv.OnClientEvent:Connect(function(list, info)
 		if not a then
 			a = newAv()
 			a.x, a.y = s[2], s[3]
+			a.px, a.py = a.x, a.y
 			-- 人は名前、CPU は「CPU」
 			if uid > 0 then
 				local pl = Players:GetPlayerByUserId(uid)
@@ -688,23 +1042,27 @@ stateEv.OnClientEvent:Connect(function(list, info)
 			mine.hp = s[5]
 			mine.down = s[7] == 1
 		end
+		a.hp = s[5]
 		a.inv = s[6] == 1
-		a.down = s[7] == 1
+		local dn = s[7] == 1
+		if dn and not a.down then
+			a.downT = t
+		end
+		a.down = dn
 		a.team = s[9] or 1
 		a.char = s[10] or 1
 		if uid == me.UserId then
 			mine.gauge = s[8] or 0
 		end
 	end
-	drawHp()
+	drawHearts()
 	for uid, a in avs do
 		if not seen[uid] and uid ~= me.UserId then
-			a.body:Destroy()
-			a.nose:Destroy()
-			a.ring:Destroy()
+			killAv(a)
 			avs[uid] = nil
 		end
 	end
+	drawSlots()
 end)
 
 local function blocked(cx: number, cy: number): boolean
@@ -718,6 +1076,7 @@ local function blocked(cx: number, cy: number): boolean
 	return bombs[k] ~= nil and not passOK[k] and not Grid.overlaps(mine.x, mine.y, cx, cy)
 end
 
+local FV = { Vector2.new(1, 0), Vector2.new(-1, 0), Vector2.new(0, 1), Vector2.new(0, -1) }
 local sendT = 0
 local lx, ly, lf = -1, -1, -1
 RunService.RenderStepped:Connect(function(dt)
@@ -744,7 +1103,7 @@ RunService.RenderStepped:Connect(function(dt)
 			posEv:FireServer(mine.x, mine.y, mine.f)
 		end
 	end
-	-- 表示
+	-- キャラ
 	for uid, a in avs do
 		if uid == me.UserId then
 			a.x, a.y, a.f = mine.x, mine.y, mine.f
@@ -753,28 +1112,32 @@ RunService.RenderStepped:Connect(function(dt)
 			a.x += (a.tx - a.x) * k
 			a.y += (a.ty - a.y) * k
 		end
-		drawAv(a, t)
+		drawAv(a, t, dt)
 	end
-	-- ゲージ・アイテム
+	-- ゲージ・ボタン
 	local full = mine.gauge >= Config.Gauge.MAX
-	gFill.Size = UDim2.fromScale(math.clamp(mine.gauge / Config.Gauge.MAX, 0, 1), 1)
-	gFill.BackgroundColor3 = if full and math.floor(t * 4) % 2 == 0 then C.GaugeFull else C.Gauge
-	local spb = gui:FindFirstChild("Special") :: TextButton?
-	if spb then
-		spb.BackgroundColor3 = if full then C.GaugeFull else Color3.fromRGB(58, 46, 92)
-	end
+	gClip.Size = UDim2.fromScale(0.92 * math.clamp(mine.gauge / Config.Gauge.MAX, 0, 1), 0.58)
+	gGlow.Visible = full
+	gGlow.ImageTransparency = if full then 0.15 + 0.25 * math.sin(t * 6) else 1
+	setImg(spBtn :: any, if full then "btnSpFull" else "btnSp")
 	drawBuffs(t)
-	-- ソウル・アイテムはふわふわ
-	for k, it in itemParts do
+	-- アイテムはふわふわ、ソウルは2コマ
+	for k, it in itemSpr do
 		local x, y = k % 100, k // 100
-		local bob = if it.kind == "soul" then math.sin(t * 3 + k) * 0.4 else 0
-		it.part.CFrame = CFrame.new(wpos(x, y, T * 0.35 + bob)) * CFrame.Angles(0, t * 1.5, 0)
+		if it.kind == "soul" then
+			sprSet(it.spr, if math.floor(t * 3) % 2 == 0 then "soul1" else "soul2")
+		end
+		sprAt(it.spr, x, y, 0.35 + math.sin(t * 3 + k) * 0.35)
 	end
-	-- 爆弾：ドクンドクンとふくらみ、最後の 0.5 秒は赤
-	for _, b in bombs do
+	for k, o in warnSpr do
+		sprSet(o, if math.floor(t * 4) % 2 == 0 then "shadow1" else "shadow2")
+		sprAt(o, k % 100, k // 100)
+	end
+	-- 爆弾：火花がぱちぱち、最後の 0.5 秒は赤
+	for k, b in bombs do
 		local left = b.t1 - t
-		local s = 1 + 0.08 * math.sin((t - b.t0) * 10)
-		b.part.Size = Vector3.new(T * 0.7, T * 0.7, T * 0.7) * s
-		b.part.Color = if left <= R.RED_AT then C.BombRed else C.Bomb
+		local nm = if left <= R.RED_AT then "bombRed" else ("bomb" .. (math.floor((t - b.t0) * 6) % 3 + 1))
+		sprSet(b.spr, nm)
+		sprAt(b.spr, k % 100, k // 100)
 	end
 end)
