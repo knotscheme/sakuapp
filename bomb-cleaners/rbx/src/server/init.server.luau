@@ -12,6 +12,9 @@ local Grid = require(RS:WaitForChild("Shared"):WaitForChild("Grid"))
 local Stats = require(RS:WaitForChild("Shared"):WaitForChild("Stats"))
 local Data = require(script:WaitForChild("Data"))
 local Board = require(script:WaitForChild("Board"))
+local vipOf: (number) -> boolean = function()
+	return false
+end
 local TPS = game:GetService("TeleportService")
 
 -- ストーリー用のサーバーか（予約サーバー＝ストーリー。ふつうの公開サーバー＝対戦）
@@ -1231,7 +1234,7 @@ local function lobby(plr: Player, msg: any): boolean
 		if prof.lb.day ~= d then
 			local n = prof.lb.n % #Config.Daily.LOGIN + 1
 			prof.lb = { day = d, n = n }
-			prof.coins += Config.Daily.LOGIN[n]
+			prof.coins += Config.Daily.LOGIN[n] * (if vipOf(uid) then 2 else 1)
 			Data.touch(uid)
 		end
 	elseif msg.t == "slot" then
@@ -1365,6 +1368,85 @@ local function lobby(plr: Player, msg: any): boolean
 	end
 	sendData(plr)
 	return true
+end
+
+-- ショップ：VIP パス（ゲームパス）とコイン（開発者製品）
+do
+	local MPS = game:GetService("MarketplaceService")
+	local vip: { [number]: boolean } = {}
+	vipOf = function(uid: number): boolean
+		return vip[uid] == true
+	end
+	local function setVip(plr: Player)
+		vip[plr.UserId] = true
+		plr:SetAttribute("BC_VIP", true)
+	end
+	local function checkVip(plr: Player)
+		local id = Config.Shop.VIP.id
+		if id == 0 then
+			return
+		end
+		local ok, own = pcall(function()
+			return MPS:UserOwnsGamePassAsync(plr.UserId, id)
+		end)
+		if ok and own then
+			setVip(plr)
+		end
+	end
+	Players.PlayerAdded:Connect(checkVip)
+	for _, plr in Players:GetPlayers() do
+		task.spawn(checkVip, plr)
+	end
+	Players.PlayerRemoving:Connect(function(plr)
+		vip[plr.UserId] = nil
+	end)
+	MPS.PromptGamePassPurchaseFinished:Connect(function(plr, passId, bought)
+		if bought and passId == Config.Shop.VIP.id and passId ~= 0 then
+			setVip(plr)
+			ev:FireClient(plr, { t = "toast", text = "VIP パスを手に入れました！" })
+			sendData(plr)
+		end
+	end)
+	MPS.ProcessReceipt = function(info)
+		local plr = Players:GetPlayerByUserId(info.PlayerId)
+		local prof = Data.get(info.PlayerId)
+		if not plr or not prof then
+			return Enum.ProductPurchaseDecision.NotProcessedYet
+		end
+		for _, r0 in prof.rc do
+			if r0 == info.PurchaseId then
+				return Enum.ProductPurchaseDecision.PurchaseGranted
+			end
+		end
+		local add = 0
+		for _, pk in Config.Shop.PACKS do
+			if pk.id ~= 0 and pk.id == info.ProductId then
+				add = pk.coins + pk.bonus
+			end
+		end
+		local st = Config.Shop.STARTER
+		if st.id ~= 0 and st.id == info.ProductId then
+			add = st.coins
+			prof.sb = true
+		end
+		if add <= 0 then
+			warn("[BC] 知らない開発者製品：", info.ProductId)
+			return Enum.ProductPurchaseDecision.NotProcessedYet
+		end
+		prof.coins += add
+		table.insert(prof.rc, info.PurchaseId)
+		while #prof.rc > 50 do
+			table.remove(prof.rc, 1)
+		end
+		Data.touch(info.PlayerId)
+		-- すぐ保存（買ったコインが消えないように）。失敗したら Roblox があとでもう一度呼ぶ（レシートは記録ずみなので二重にはならない）
+		if not Data.save(info.PlayerId) then
+			return Enum.ProductPurchaseDecision.NotProcessedYet
+		end
+		ev:FireClient(plr, { t = "toast", text = "コイン +" .. add .. "　ありがとうございます！" })
+		sendData(plr)
+		return Enum.ProductPurchaseDecision.PurchaseGranted
+	end
 end
 
 local stampT: { [number]: number } = {}
@@ -1826,7 +1908,8 @@ local function endMatch()
 		local prof = p.plr and Data.get(p.id)
 		if prof and p.plr then
 			local base = if win == 0 then CO.DRAW elseif win == p.team then CO.WIN else CO.LOSE
-			local n = base + p.ko * CO.KO
+			local vipM = if vipOf(p.id) then Config.Shop.VIP_MUL else 1
+			local n = math.floor((base + p.ko * CO.KO) * vipM)
 			prof.coins += n
 			Data.touch(p.id)
 			mCount(p.id, "play", 1)
@@ -1834,7 +1917,7 @@ local function endMatch()
 				mCount(p.id, "win", 1)
 			end
 			addXp(p.plr, Config.Rank.MATCH + (if win == p.team then Config.Rank.WIN else 0) + p.ko * Config.Rank.KO)
-			fire(p, { t = "reward", base = base, ko = p.ko, koCoins = p.ko * CO.KO, treasure = p.earn, total = n + p.earn })
+			fire(p, { t = "reward", base = base, ko = p.ko, koCoins = p.ko * CO.KO, treasure = p.earn, total = n + p.earn, vip = vipM > 1 })
 			sendData(p.plr)
 			task.spawn(Data.save, p.id)
 		end
@@ -1884,6 +1967,9 @@ storyEnd = function(clear: boolean)
 			local prev = prof.st[key]
 			local first = clear and prev == nil
 			local coins = if not clear then 0 elseif first then st.coins else st.again
+			if vipOf(p.id) then
+				coins = math.floor(coins * Config.Shop.VIP_MUL)
+			end
 			-- 星：★1 クリア / ★2 ノーダメージ / ★3 制限時間の半分以内
 			local stars = 0
 			local starGain = {}

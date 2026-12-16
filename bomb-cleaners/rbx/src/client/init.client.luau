@@ -1284,8 +1284,8 @@ do
 	uimg("dCoin", hCoin, UDim2.fromOffset(44, 44), UDim2.fromOffset(4, 5))
 	local hCoinTxt = utext(hCoin, UDim2.new(1, -60, 1, 0), UDim2.fromOffset(54, 0), 22)
 	hCoinTxt.TextXAlignment = Enum.TextXAlignment.Left
-	-- テスト用：ゲームの持ち主だけ、コインを増やせる「＋」
-	if me.UserId == game.CreatorId and game.CreatorType == Enum.CreatorType.User then
+	-- 「＋」：ショップを開く
+	do
 		local plus = Instance.new("ImageButton")
 		plus.BackgroundTransparency = 1
 		plus.ScaleType = Enum.ScaleType.Fit
@@ -1295,7 +1295,7 @@ do
 		setImg(plus :: any, "dPlus")
 		plus.Parent = hCoin
 		plus.Activated:Connect(function()
-			ev:FireServer({ t = "testCoins" })
+			openPanelRef("shop")
 		end)
 	end
 	placeTopLeft = function()
@@ -2101,6 +2101,50 @@ do
 					end
 				end)
 			end
+		elseif pnKind == "shop" then
+			pnTitle.Text = "ショップ"
+			local SH = Config.Shop
+			local MPS = game:GetService("MarketplaceService")
+			local isVip = me:GetAttribute("BC_VIP") == true
+			local function item(order: number, title: string, desc: string, label: string, on: boolean, buy: () -> ())
+				local f = pnRow(order, 72)
+				local l = utext(f, UDim2.new(1, -170, 1, 0), UDim2.fromOffset(14, 0), 17)
+				l.TextXAlignment = Enum.TextXAlignment.Left
+				l.TextWrapped = true
+				l.RichText = true
+				l.Text = "<b>" .. title .. "</b>\n<font color=\"#FFD21E\" size=\"13\">" .. desc .. "</font>"
+				local b, bl = homeBtnMake(f, "", UDim2.fromOffset(140, 46), UDim2.new(1, -10, 0.5, 0), Vector2.new(1, 0.5))
+				btnState(b, bl, label, on)
+				b.Activated:Connect(function()
+					if b.Active then
+						buy()
+					end
+				end)
+			end
+			item(1, SH.VIP.name, SH.VIP.desc, if isVip then "持っています" elseif SH.VIP.id == 0 then "準備中" else "R$ " .. SH.VIP.rb, not isVip and SH.VIP.id ~= 0, function()
+				MPS:PromptGamePassPurchase(me, SH.VIP.id)
+			end)
+			if not prof.sb then
+				item(2, SH.STARTER.name, SH.STARTER.desc, if SH.STARTER.id == 0 then "準備中" else "R$ " .. SH.STARTER.rb, SH.STARTER.id ~= 0, function()
+					MPS:PromptProductPurchase(me, SH.STARTER.id)
+				end)
+			end
+			for i, pk in SH.PACKS do
+				local d = pk.coins .. "コイン" .. (if pk.bonus > 0 then "　＋おまけ " .. pk.bonus else "")
+				item(2 + i, pk.name, d, if pk.id == 0 then "準備中" else "R$ " .. pk.rb, pk.id ~= 0, function()
+					MPS:PromptProductPurchase(me, pk.id)
+				end)
+			end
+			if me.UserId == game.CreatorId and game.CreatorType == Enum.CreatorType.User then
+				item(50, "テスト用（持ち主だけ）", "コイン +5000", "+5000", true, function()
+					ev:FireServer({ t = "testCoins" })
+				end)
+			end
+			local nf = pnRow(60, 40)
+			nf.BackgroundTransparency = 1
+			local nl = utext(nf, UDim2.fromScale(1, 1), UDim2.new(), 13, CREAM)
+			nl.TextWrapped = true
+			nl.Text = "買えるのはコインとVIPだけです。キャラの強化には上限があるので、だれでも遊んで追いつけます。"
 		elseif pnKind == "board" then
 			pnTitle.Text = "週間ランキング"
 			local f0 = pnRow(0, 30)
@@ -3398,7 +3442,7 @@ do
 		if m.treasure > 0 then
 			table.insert(parts, "お宝 " .. m.treasure)
 		end
-		coinL.Text = "コイン +" .. m.total .. "（" .. table.concat(parts, "・") .. "）"
+		coinL.Text = "コイン +" .. m.total .. "（" .. table.concat(parts, "・") .. (if m.vip then "・VIP 1.5倍" else "") .. "）"
 	end
 end
 
@@ -3824,7 +3868,7 @@ stateEv.OnClientEvent:Connect(function(list, info)
 			-- 人は名前、CPU は「CPU」
 			if uid > 0 then
 				local pl = Players:GetPlayerByUserId(uid)
-				a.who = if pl then pl.DisplayName else ""
+				a.who = if pl then pl.DisplayName .. (if pl:GetAttribute("BC_VIP") then " VIP" else "") else ""
 			else
 				a.who = "CPU"
 			end

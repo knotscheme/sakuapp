@@ -19,6 +19,8 @@ export type Profile = {
 	tut: boolean, -- チュートリアルを終えた
 	cfg: { b: number, s: number }, -- 音量（0〜10）
 	wk: { w: number, ko: number, win: number }, -- 週間ランキング用（週番号と数）
+	rc: { string }, -- 処理した購入（同じ購入を2回足さないため）
+	sb: boolean, -- スターターパックを買った
 	dm: { day: number, c: { [string]: number }, got: { [string]: boolean } }, -- デイリーミッション
 	lb: { day: number, n: number }, -- ログインボーナス（最後にもらった日・何日目）
 	rk: { lv: number, xp: number }, -- リーダーランク
@@ -34,7 +36,7 @@ local ok: { [number]: boolean } = {} -- 読めた（保存してよい）
 local dirty: { [number]: boolean } = {}
 
 local function fresh(): Profile
-	return { coins = 0, own = { minato = true }, lv = { minato = 1 }, sel = "minato", sp = "burst", spu = { burst = true }, st = {}, dm = { day = 0, c = {}, got = {} }, lb = { day = 0, n = 0 }, rk = { lv = 1, xp = 0 }, sr = {}, ac = {}, ag = {}, tut = false, cfg = { b = 10, s = 10 }, wk = { w = 0, ko = 0, win = 0 } }
+	return { coins = 0, own = { minato = true }, lv = { minato = 1 }, sel = "minato", sp = "burst", spu = { burst = true }, st = {}, dm = { day = 0, c = {}, got = {} }, lb = { day = 0, n = 0 }, rk = { lv = 1, xp = 0 }, sr = {}, ac = {}, ag = {}, tut = false, cfg = { b = 10, s = 10 }, wk = { w = 0, ko = 0, win = 0 }, rc = {}, sb = false }
 end
 
 -- 足りない項目をうめる（あとで項目が増えても大丈夫なように）
@@ -116,6 +118,14 @@ local function fix(d: any): Profile
 		end
 	end
 	p.tut = d.tut == true
+	p.sb = d.sb == true
+	if type(d.rc) == "table" then
+		for _, v in d.rc do
+			if type(v) == "string" then
+				table.insert(p.rc, v)
+			end
+		end
+	end
 	if type(d.wk) == "table" and type(d.wk.w) == "number" and type(d.wk.ko) == "number" and type(d.wk.win) == "number" then
 		p.wk = { w = d.wk.w, ko = math.max(0, math.floor(d.wk.ko)), win = math.max(0, math.floor(d.wk.win)) }
 	end
@@ -167,10 +177,10 @@ function M.touch(uid: number)
 	dirty[uid] = true
 end
 
-function M.save(uid: number)
+function M.save(uid: number): boolean
 	local p = profiles[uid]
 	if not p or not ok[uid] or not store then
-		return
+		return false
 	end
 	dirty[uid] = nil
 	local good = pcall(function()
@@ -179,6 +189,7 @@ function M.save(uid: number)
 	if not good and profiles[uid] == p then
 		dirty[uid] = true -- 失敗したら次の保存でもう一度
 	end
+	return good
 end
 
 function M.drop(uid: number)
