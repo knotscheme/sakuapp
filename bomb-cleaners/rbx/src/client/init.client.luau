@@ -50,9 +50,17 @@ sndGrp.Volume = 0.6
 sndGrp.Parent = game:GetService("SoundService")
 local sfxLast: { [string]: number } = {}
 local vols = { bgm = 1, se = 1 } -- 設定の音量（0〜1）
+-- 試合の音（ホーム画面にいるときは、ほかの人の試合の音は鳴らさない）
+local MATCH_SND = { sfx_boom = true, sfx_down = true, sfx_full = true, sfx_go = true, sfx_hit = true, sfx_item = true, sfx_put = true, sfx_special = true, sfx_wall = true }
+local atHome: () -> boolean = function()
+	return false
+end
 local function sfx(name: string, vol: number?)
 	local id = SND[name]
 	if not id then
+		return
+	end
+	if MATCH_SND[name] and atHome() then
 		return
 	end
 	local now = os.clock()
@@ -1119,6 +1127,9 @@ cam:GetPropertyChangedSignal("ViewportSize"):Connect(placeCamera)
 local homeBtn
 local rewardTxt
 local homeGui
+atHome = function()
+	return homeGui ~= nil and homeGui.Enabled
+end
 local prof: any
 local storyModeRef: () -> boolean
 -- 協力レイド：いまのレイドID（レイド用サーバーのときだけ）・ボスの uid・届いた知らせを処理する関数
@@ -2090,8 +2101,9 @@ do
 
 	-- ショップ：ボムの着せかえ（コインで買う・つける）
 	local pShop = page("shop")
-	local shopRib = uimg("resRibbon", pShop, UDim2.fromOffset(420, 50), UDim2.new(0.5, 0, 0, -12), Vector2.new(0.5, 0))
-	local shopTitle = utext(shopRib, UDim2.new(0.66, 0, 0.5, 0), UDim2.fromScale(0.5, 0.42), 18, NAVY, Vector2.new(0.5, 0.5))
+	local shopRib = uimg("resRibbon", pShop, UDim2.fromOffset(370, 72), UDim2.new(0.5, 0, 0, -22), Vector2.new(0.5, 0))
+	shopRib.ScaleType = Enum.ScaleType.Stretch
+	local shopTitle = utext(shopRib, UDim2.new(0.68, 0, 0, 24), UDim2.new(0.5, 0, 0, 24), 15, NAVY, Vector2.new(0.5, 0.5))
 	shopTitle.TextStrokeTransparency = 1
 	shopTitle.Text = "ボムの着せかえ（爆風の色も変わる）"
 	type BCard = { b: ImageButton, bl: TextLabel, price: TextLabel, id: string, tile: ImageLabel, glow: ImageLabel, coin: ImageLabel }
