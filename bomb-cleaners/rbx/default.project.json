@@ -26,6 +26,11 @@
       "$properties": {
         "CharacterAutoLoads": false
       }
+    },
+    "ReplicatedFirst": {
+      "Loading": {
+        "$path": "src/first"
+      }
     }
   }
 }

@@ -21,6 +21,33 @@ local IMG: { [string]: string } = Sprites.IMG
 local SIN = math.sin(math.rad(Config.Camera.PITCH))
 
 local me = Players.LocalPlayer
+-- ロード画面（ReplicatedFirst の部品を使う）
+local LoadUI = require(game:GetService("ReplicatedFirst"):WaitForChild("Loading"):WaitForChild("LoadUI")) :: any
+local tpLoad: ScreenGui? = nil
+-- サーバー移動のあいだ出すロード画面（移った先でも同じ絵を出す）
+local function showTpLoad(kind: string)
+	if tpLoad then
+		tpLoad:Destroy()
+	end
+	local g = LoadUI.make(kind)
+	g.Parent = me:WaitForChild("PlayerGui")
+	tpLoad = g
+	pcall(function()
+		game:GetService("TeleportService"):SetTeleportGui(g)
+	end)
+	task.delay(30, function()
+		if tpLoad == g then
+			g:Destroy()
+			tpLoad = nil
+		end
+	end)
+end
+local function hideTpLoad()
+	if tpLoad then
+		tpLoad:Destroy()
+		tpLoad = nil
+	end
+end
 local pgui = me:WaitForChild("PlayerGui")
 local ev = RS:WaitForChild("BC") :: RemoteEvent
 local posEv = RS:WaitForChild("BCPos") :: UnreliableRemoteEvent
@@ -1274,6 +1301,7 @@ do
 	contBtn.Activated:Connect(function()
 		if contStage and prof then
 			ev:FireServer({ t = "story", c = contStage, w = prof.sel })
+			showTpLoad("story")
 			toast("現場へ移動中…")
 		end
 	end)
@@ -1357,6 +1385,7 @@ do
 		b.Activated:Connect(function()
 			if b.Active then
 				ev:FireServer({ t = "story", c = st.id, w = curWho() })
+				showTpLoad("story")
 				toast("現場へ移動中…")
 			end
 		end)
@@ -1633,7 +1662,7 @@ do
 		ev:FireServer({ t = "home" })
 		openHome()
 		if storyModeRef() then
-			toast("マップに戻っています…")
+			showTpLoad("start")
 		end
 	end
 	homeBtn.Activated:Connect(function()
@@ -1864,6 +1893,7 @@ do
 	end
 
 	onData = function(d: any, inMatch: boolean, td: number?)
+		me:SetAttribute("BC_Ready", true) -- スタートのロード画面を閉じる合図
 		prof = d
 		mine.inMatch = inMatch
 		if td then
@@ -2180,7 +2210,7 @@ do
 	rMap.Activated:Connect(function()
 		resGui.Enabled = false
 		ev:FireServer({ t = "home" })
-		toast("マップに戻っています…")
+		showTpLoad("start")
 		homeGui.Enabled = true
 		showTab("story")
 	end)
@@ -2189,6 +2219,7 @@ do
 		return storyMode
 	end
 	onMode = function(m: any)
+		me:SetAttribute("BC_Ready", true)
 		storyMode = m.story == true
 		storyStage = m.stage
 		if type(m.who) == "string" and Script[m.who] then
@@ -2471,6 +2502,7 @@ ev.OnClientEvent:Connect(function(m)
 	elseif m.t == "storyResult" then
 		onStoryResult(m)
 	elseif m.t == "toast" then
+		hideTpLoad() -- 移動に失敗したとき
 		toast(m.text)
 	elseif m.t == "you" then
 		mine.char, mine.team = m.char, m.team
@@ -2483,6 +2515,14 @@ ev.OnClientEvent:Connect(function(m)
 		drawTeam()
 	elseif m.t == "ready" then
 		teamGui.Enabled = false
+		if not storyModeRef() then
+			-- 対戦のロード画面を少しだけ見せる
+			local lg = LoadUI.make("vs")
+			lg.Parent = pgui
+			task.delay(1.6, function()
+				LoadUI.fadeOut(lg, 0.4)
+			end)
+		end
 		phase = "ready"
 		winTeam = -1
 		showBig("READY", m.sec)

@@ -289,6 +289,8 @@ def single(fn, im):
 big = [single('home_bg.png', Image.open(f'{RAW}/bg/home_yellow.png').convert('RGB'))]
 big.append(single('bg_ch1_night.png', Image.open(f'{RAW}/bg/ch1_alley_night.jpg').convert('RGB')))
 big.append(single('bg_ch1_dawn.png', Image.open(f'{RAW}/bg/ch1_alley_dawn.jpg').convert('RGB')))
+for nm in ['load_start', 'load_vs', 'load_story']:
+    big.append(single(f'{nm}.png', Image.open(f'{RAW}/bg/{nm}.png').convert('RGB')))
 for ch in ['minato', 'chloe', 'rin', 'serena']:
     k = key(load(f'{ch}/action.jpg'))
     x0, y0, x1, y1 = tight(k)

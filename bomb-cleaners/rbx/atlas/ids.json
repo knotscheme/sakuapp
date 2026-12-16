@@ -66,5 +66,17 @@
  "por_4.png": {
   "sha": "a92bc36d129400b11b2b84e44b47e27cfbf66fab",
   "id": 128851747603469
+ },
+ "load_start.png": {
+  "sha": "3812695ce9cdf7c9f6e356adde3c847eca27435a",
+  "id": 137269926253150
+ },
+ "load_vs.png": {
+  "sha": "64003a807f1c392c012473a5b17b8735b8fe1311",
+  "id": 131406168871190
+ },
+ "load_story.png": {
+  "sha": "d091ec42306b333f961228951659a8cafaa33c5c",
+  "id": 120039947632092
  }
 }

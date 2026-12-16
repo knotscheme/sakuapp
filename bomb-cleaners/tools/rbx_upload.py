@@ -89,6 +89,14 @@ def gen():
         L.append(f'\t["{n}"] = {{ "{r[0]}", {r[1]}, {r[2]}, {r[3]}, {r[4]}, {r[5]}, {r[6]} }},')
     L += ['}', 'return M', '']
     open('rbx/src/shared/Sprites.luau', 'w').write('\n'.join(L))
+    # ロード画面の絵（ReplicatedFirst から先に使う）
+    F = ['-- 自動生成（tools/rbx_upload.py）。ロード画面の絵', 'return {']
+    for fn, e in sorted(ids.items()):
+        if fn.startswith('load_') and isinstance(e, dict) and e.get('id'):
+            F.append(f'\t["{fn[:-4]}"] = "rbxassetid://{e["id"]}",')
+    F += ['}', '']
+    os.makedirs('rbx/src/first', exist_ok=True)
+    open('rbx/src/first/LoadIds.luau', 'w').write('\n'.join(F))
     print('Sprites.luau', len(rects))
 
 
