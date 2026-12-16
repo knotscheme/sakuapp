@@ -834,21 +834,8 @@ local function special(p: P): boolean
 	local function canHit(q: P): boolean
 		return q ~= p and q.team ~= p.team and q.down <= 0 and q.inv <= 0
 	end
-	if p.sp == "line" then
-		-- 向いている方へ一直線（壁で止まる。箱はつきぬける）
-		local d = FDIR[p.f] or FDIR[1]
-		local cells = { { cx, cy } }
-		local hitSet: { [number]: boolean } = {}
-		for i = 1, SP_BY_ID.line.LEN do
-			local x, y = cx + d[1] * i, cy + d[2] * i
-			local col = grid[x]
-			if not col or col[y] == nil or col[y] == Grid.WALL then
-				break
-			end
-			table.insert(cells, { x, y })
-			hitSet[Grid.key(x, y)] = true
-		end
-		ev:FireAllClients({ t = "line", cells = cells, uid = p.id })
+	-- マスの集合に入っている敵にダメージ
+	local function hitCells(hitSet: { [number]: boolean })
 		for _, q in ents do
 			if canHit(q) then
 				for _, c in Grid.cellsAt(q.x, q.y) do
@@ -859,27 +846,149 @@ local function special(p: P): boolean
 				end
 			end
 		end
+	end
+	local ch = if p.ek then nil else Config.Characters[p.char]
+	local oid = if ch and Config.Ougi[ch.id] then ch.id else ""
+	local function blocked(x: number, y: number): boolean
+		local col = grid[x]
+		return not col or col[y] == nil or col[y] ~= Grid.EMPTY or bombs[Grid.key(x, y)] ~= nil or not inside(x, y)
+	end
+
+	if oid == "minato" then
+		-- スターダッシュ：向いている方へ突進（壁・箱・爆弾の手前で止まる）
+		local d = FDIR[p.f] or FDIR[1]
+		local cells = { { cx, cy } }
+		local hitSet: { [number]: boolean } = { [Grid.key(cx, cy)] = true }
+		local ex, ey = cx, cy
+		for i = 1, Config.Ougi.minato.LEN do
+			local x, y = cx + d[1] * i, cy + d[2] * i
+			if blocked(x, y) then
+				break
+			end
+			ex, ey = x, y
+			table.insert(cells, { x, y })
+			hitSet[Grid.key(x, y)] = true
+		end
+		p.x, p.y = ex, ey
+		p.pass = {}
+		p.last = now()
+		p.inv = math.max(p.inv, 0.6)
+		ev:FireAllClients({ t = "ougi", k = oid, uid = p.id, cells = cells, x = ex, y = ey, f = p.f })
+		if p.plr then
+			fire(p, { t = "warp", x = ex, y = ey, f = p.f })
+		end
+		hitCells(hitSet)
 		return true
-	elseif p.sp == "rain" then
-		-- 盤面の敵全員
-		local hits = {}
-		local targets = {}
-		for _, q in ents do
-			if canHit(q) then
-				table.insert(hits, { q.x, q.y })
-				table.insert(targets, q)
+	elseif oid == "chloe" then
+		-- 蒼の十字：上下左右、盤面の端まで（壁も箱もつきぬける）
+		local cells = { { cx, cy } }
+		local hitSet: { [number]: boolean } = { [Grid.key(cx, cy)] = true }
+		for _, d in FDIR do
+			for i = 1, math.max(W, H) do
+				local x, y = cx + d[1] * i, cy + d[2] * i
+				if x < 1 or y < 1 or x > W or y > H then
+					break
+				end
+				table.insert(cells, { x, y })
+				hitSet[Grid.key(x, y)] = true
 			end
 		end
-		ev:FireAllClients({ t = "rain", hits = hits, uid = p.id })
-		for _, q in targets do
-			hurt(q, p)
+		ev:FireAllClients({ t = "ougi", k = oid, uid = p.id, cells = cells, x = cx, y = cy })
+		hitCells(hitSet)
+		return true
+	elseif oid == "rin" then
+		-- メカボム・カーニバル：敵の近くにばらまいて、少しあとに十字1マスで爆発
+		local O = Config.Ougi.rin
+		local picks: { { number } } = {}
+		local used: { [number]: boolean } = {}
+		local function add(x: number, y: number)
+			local k = Grid.key(x, y)
+			local col = grid[x]
+			if #picks < O.N and not used[k] and col and col[y] == Grid.EMPTY and inside(x, y) then
+				used[k] = true
+				table.insert(picks, { x, y })
+			end
 		end
+		local foes = {}
+		for _, q in ents do
+			if canHit(q) then
+				table.insert(foes, q)
+			end
+		end
+		for _, q in foes do
+			add(Grid.round(q.x), Grid.round(q.y))
+		end
+		for _ = 1, 40 do
+			if #picks >= O.N then
+				break
+			end
+			local q = foes[rng:NextInteger(1, math.max(#foes, 1))]
+			local bx, by = cx, cy
+			if q then
+				bx, by = Grid.round(q.x), Grid.round(q.y)
+			end
+			add(bx + rng:NextInteger(-2, 2), by + rng:NextInteger(-2, 2))
+		end
+		ev:FireAllClients({ t = "ougi", k = oid, uid = p.id, cells = picks, x = cx, y = cy, delay = O.DELAY })
+		local mid = match.id
+		task.delay(O.DELAY, function()
+			if match.id ~= mid or match.phase ~= "play" then
+				return
+			end
+			local cells: { { number } } = {}
+			local hitSet: { [number]: boolean } = {}
+			for _, c in picks do
+				local k = Grid.key(c[1], c[2])
+				if not hitSet[k] then
+					hitSet[k] = true
+					table.insert(cells, { c[1], c[2] })
+				end
+				for _, d in FDIR do
+					local x, y = c[1] + d[1], c[2] + d[2]
+					local col = grid[x]
+					local k2 = Grid.key(x, y)
+					if col and col[y] == Grid.EMPTY and not hitSet[k2] then
+						hitSet[k2] = true
+						table.insert(cells, { x, y })
+					end
+				end
+			end
+			ev:FireAllClients({ t = "boom", bombs = {}, cells = cells, boxes = {}, drops = {}, treasures = {}, dur = R.BLAST_TIME, tint = "rin" })
+			hitCells(hitSet)
+		end)
+		return true
+	elseif oid == "serena" then
+		-- ゴールデンフィナーレ：まわり5×5の敵にダメージ、箱はこわれてアイテム確定
+		local rad = Config.Ougi.serena.R
+		local hitSet: { [number]: boolean } = {}
+		local boxes: { { number } } = {}
+		local drops: { { any } } = {}
+		local cells: { { number } } = {}
+		for x = cx - rad, cx + rad do
+			for y = cy - rad, cy + rad do
+				local col = grid[x]
+				if col and col[y] ~= nil and col[y] ~= Grid.WALL then
+					hitSet[Grid.key(x, y)] = true
+					table.insert(cells, { x, y })
+					if col[y] == Grid.BOX then
+						col[y] = Grid.EMPTY
+						table.insert(boxes, { x, y })
+						local id = Config.ITEM_ORDER[rng:NextInteger(1, #Config.ITEM_ORDER)]
+						items[Grid.key(x, y)] = id
+						table.insert(drops, { x, y, id })
+					end
+				end
+			end
+		end
+		ev:FireAllClients({ t = "ougi", k = oid, uid = p.id, cells = cells, x = cx, y = cy, r = rad, boxes = boxes, drops = drops })
+		hitCells(hitSet)
 		return true
 	end
+	-- それ以外（ストーリーの敵など）：スターバースト
 	local rad = Config.Special.RADIUS
 	ev:FireAllClients({ t = "burst", x = cx, y = cy, r = rad, uid = p.id })
 	for _, q in ents do
-		if q ~= p and q.team ~= p.team and q.down <= 0 and q.inv <= 0 then
+		if canHit(q) then
 			if math.abs(Grid.round(q.x) - cx) <= rad and math.abs(Grid.round(q.y) - cy) <= rad then
 				for _ = 1, Config.Special.DAMAGE do
 					hurt(q, p)
@@ -1321,7 +1430,22 @@ local function cpuThink(p: P)
 		local n = 0
 		for _, q in ents do
 			if q.team ~= p.team and q.down <= 0 and q.inv <= 0 then
-				if math.abs(Grid.round(q.x) - cx) <= Config.Special.RADIUS and math.abs(Grid.round(q.y) - cy) <= Config.Special.RADIUS then
+				local qx, qy = Grid.round(q.x), Grid.round(q.y)
+				local ch = if p.ek then nil else Config.Characters[p.char]
+				local oid = if ch then ch.id else ""
+				local hit
+				if oid == "chloe" then
+					hit = qx == cx or qy == cy
+				elseif oid == "rin" then
+					hit = true
+				elseif oid == "minato" then
+					local d = FDIR[p.f] or FDIR[1]
+					local dx, dy = qx - cx, qy - cy
+					hit = (d[1] ~= 0 and dy == 0 and dx * d[1] > 0 and math.abs(dx) <= Config.Ougi.minato.LEN) or (d[2] ~= 0 and dx == 0 and dy * d[2] > 0 and math.abs(dy) <= Config.Ougi.minato.LEN)
+				else
+					hit = math.abs(qx - cx) <= Config.Special.RADIUS and math.abs(qy - cy) <= Config.Special.RADIUS
+				end
+				if hit then
 					n += 1
 				end
 			end

@@ -118,6 +118,15 @@ M.Specials = {
 	{ id = "rain", name = "スターレイン", tier = 3, cost = 1500, desc = "盤面の敵全員に1ダメージ" },
 }
 
+-- キャラ専用の奥義（ゲージ満タンで使う。キャラごとに効果がちがう）
+M.Ougi = {
+	minato = { name = "スターダッシュ", desc = "向いている方へ最大5マス突進。通り道の敵に1ダメージ", LEN = 5, color = Color3.fromRGB(255, 96, 64) },
+	chloe = { name = "蒼の十字", desc = "上下左右、盤面の端まで届く十字の光。当たった敵に1ダメージ", color = Color3.fromRGB(80, 150, 255) },
+	rin = { name = "メカボム・カーニバル", desc = "敵の近くにメカボムを6個ばらまく。1秒後に十字に爆発", N = 6, DELAY = 1.0, color = Color3.fromRGB(130, 230, 90) },
+	serena = { name = "ゴールデンフィナーレ", desc = "まわり5×5の敵に1ダメージ。範囲の箱はこわれてアイテムが必ず出る", R = 2, color = Color3.fromRGB(255, 214, 90) },
+}
+M.OUGI_CUTIN = 1.0 -- カットインの秒数
+
 -- ソウル（画面上の名前）
 M.Soul = {
 	NAME = "ソウル",
