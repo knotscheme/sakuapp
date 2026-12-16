@@ -3,11 +3,11 @@
   "files": [
    {
     "file": "ch_0.png",
-    "sha": "a0294c6f1c30b88ad3e9559b64786260f6df59e2"
+    "sha": "d278cda411b9b313c1624ae9a91aaa5d8a069dfd"
    },
    {
     "file": "ch_1.png",
-    "sha": "e0666e0e54c92c0f4f6080f4995f54e4b133d93a"
+    "sha": "a417bff0fbd42fd3e8886159d0af0c9f1f23213d"
    }
   ]
  },
@@ -23,7 +23,19 @@
   "files": [
    {
     "file": "ui_0.png",
-    "sha": "41167fff0b323665ef2bf53c3b7b19adaa83dbe4"
+    "sha": "e33800f84fd4e9a5f9171c1ee80b6c687843a555"
+   }
+  ]
+ },
+ "por": {
+  "files": [
+   {
+    "file": "por_0.png",
+    "sha": "4922711c16e4f9d862368593ba02e2c335db68ca"
+   },
+   {
+    "file": "por_1.png",
+    "sha": "277985e9aaf3d09665bda05e56cd6ecade6125e1"
    }
   ]
  },
@@ -40,6 +52,14 @@
    {
     "file": "home_bg.png",
     "sha": "1d810c5bdca3dbf981666ed2e222ffd3c9c5f88e"
+   },
+   {
+    "file": "bg_ch1_night.png",
+    "sha": "ad9faf0c46615ed0743125a1a846b1e563e7e5b0"
+   },
+   {
+    "file": "bg_ch1_dawn.png",
+    "sha": "eff68159ba9ea64b80c405dfb0dea4db5a92fd0a"
    },
    {
     "file": "act_minato.png",

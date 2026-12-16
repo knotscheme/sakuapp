@@ -11,6 +11,14 @@ local Config = require(RS:WaitForChild("Config"))
 local Grid = require(RS:WaitForChild("Shared"):WaitForChild("Grid"))
 local Stats = require(RS:WaitForChild("Shared"):WaitForChild("Stats"))
 local Data = require(script:WaitForChild("Data"))
+local TPS = game:GetService("TeleportService")
+
+-- ストーリー用のサーバーか（予約サーバー＝ストーリー。ふつうの公開サーバー＝対戦）
+local STORY_MODE = game.PrivateServerId ~= "" and game.PrivateServerOwnerId == 0
+local story = { idx = 0, cleared = false }
+local storyJoin: (Player) -> () = function() end
+local startStory: () -> () = function() end
+local storyEnd: (boolean) -> () = function() end
 local R, G, MT = Config.Rule, Config.Gauge, Config.Match
 local W, H = Config.Board.W, Config.Board.H
 
@@ -49,6 +57,7 @@ type P = {
 	sp: string, -- 必殺技
 	ko: number, -- この試合で倒した数
 	earn: number, -- この試合のお宝コイン
+	ek: string?, -- ストーリーの敵（Config.Enemies のキー）
 }
 type Bomb = { x: number, y: number, owner: number, team: number, t: number, len: number }
 
@@ -114,8 +123,31 @@ local function sendBuffs(p: P)
 	fire(p, { t = "buffs", b = b })
 end
 
+-- 強さ（ストーリーの敵は Config.Enemies の値）
+local function enemyOf(p: P): any
+	return p.ek and Config.Enemies[p.ek]
+end
+local function pSpeed(p: P): number
+	local e = enemyOf(p)
+	return if e then e.speed else Stats.speed(p.char, p.lv)
+end
+local function pBlast(p: P): number
+	local e = enemyOf(p)
+	return if e then e.blast else Stats.blast(p.char, p.lv)
+end
+local function pFuse(p: P): number
+	return if p.ek then R.FUSE else Stats.fuse(p.char, p.lv)
+end
+local function pItem(p: P): number
+	return if p.ek then 1 else Stats.itemRate(p.char, p.lv)
+end
+local function pMaxHp(p: P): number
+	local e = enemyOf(p)
+	return if e then e.hp else Stats.maxHp(p.lv)
+end
+
 local function speedMul(p: P): number
-	local m = Stats.speed(p.char, p.lv)
+	local m = pSpeed(p)
 	if (p.buffs.speed or 0) > 0 then
 		m *= Config.Items.speed.mul
 	end
@@ -125,7 +157,7 @@ local function maxBombs(p: P): number
 	return R.MAX_BOMBS + (if (p.buffs.bomb or 0) > 0 then Config.Items.bomb.add else 0)
 end
 local function blastLen(p: P): number
-	return R.BLAST_LEN + Stats.blast(p.char, p.lv) + (if (p.buffs.fire or 0) > 0 then Config.Items.fire.add else 0)
+	return R.BLAST_LEN + pBlast(p) + (if (p.buffs.fire or 0) > 0 then Config.Items.fire.add else 0)
 end
 
 local function addGauge(p: P, n: number)
@@ -302,6 +334,9 @@ end
 
 -- 使いたいキャラ（セーブデータの選択）
 local function wantChar(p: P): number
+	if STORY_MODE then
+		return 1 -- 第1章はミナト
+	end
 	local prof = p.plr and Data.get(p.id)
 	return (prof and Stats.charIndex(prof.sel)) or Config.PLAYER_CHAR
 end
@@ -320,7 +355,7 @@ local function applyProfile(p: P)
 end
 
 local function youMsg(p: P)
-	fire(p, { t = "you", char = p.char, team = p.team, lv = p.lv, maxHp = Stats.maxHp(p.lv), sp = p.sp })
+	fire(p, { t = "you", char = p.char, team = p.team, lv = p.lv, maxHp = pMaxHp(p), sp = p.sp })
 end
 
 -- 人をどこに入れるか：人の少ないチームへ（同じなら左）。そこの CPU と入れかわる
@@ -339,7 +374,7 @@ local function addHuman(plr: Player)
 	ents[p.id] = p
 	giveChar(p, wantChar(p))
 	applyProfile(p)
-	p.hp = Stats.maxHp(p.lv)
+	p.hp = pMaxHp(p)
 	ev:FireClient(plr, snapshot())
 	youMsg(p)
 	if match.phase ~= "wait" then
@@ -350,6 +385,9 @@ end
 
 -- 試合の前に：人の数が2人以上ちがえば、多いほうから少ないほうへ1人ずつ移す
 local function balanceTeams()
+	if STORY_MODE then
+		return
+	end
 	for _ = 1, MT.TEAM_SIZE do
 		local a, b = humansIn(1), humansIn(2)
 		if math.abs(a - b) < 2 then
@@ -391,6 +429,12 @@ local function sendData(plr: Player)
 end
 local function onJoin(plr: Player)
 	Data.load(plr)
+	if STORY_MODE then
+		if plr.Parent then
+			storyJoin(plr)
+		end
+		return
+	end
 	if plr.Parent then
 		ev:FireClient(plr, snapshot())
 		sendData(plr)
@@ -403,7 +447,7 @@ end
 local function leaveMatch(uid: number)
 	if ents[uid] then
 		ents[uid] = nil
-		if match.phase ~= "wait" then
+		if match.phase ~= "wait" and not STORY_MODE then
 			fillTeams()
 		end
 	end
@@ -440,7 +484,7 @@ posEv.OnServerEvent:Connect(function(plr, x: any, y: any, f: any)
 	local ok = true
 	local mul = speedMul(p)
 	if p.fastT > 0 then
-		mul = math.max(mul, Stats.speed(p.char, p.lv) * Config.Items.speed.mul)
+		mul = math.max(mul, pSpeed(p) * Config.Items.speed.mul)
 	end
 	local allow = R.SPEED * mul * dt * Config.Net.SLACK + Config.Net.SLACK_ADD
 	if math.abs(x - p.x) + math.abs(y - p.y) > allow then
@@ -520,7 +564,7 @@ local function explode(first: number)
 						local rate = 1
 						if op then
 							addGauge(op, G.BOX)
-							rate = Stats.itemRate(op.char, op.lv)
+							rate = pItem(op)
 							-- お宝（コイン。勝敗には関係しない）
 							local prof = op.plr and Data.get(op.id)
 							if prof and rng:NextNumber() < Config.Coins.TREASURE_RATE then
@@ -605,7 +649,7 @@ local function placeBomb(p: P, ax: number?, ay: number?): boolean
 	if bombs[k] or grid[cx][cy] ~= Grid.EMPTY then
 		return false
 	end
-	local fuse = Stats.fuse(p.char, p.lv)
+	local fuse = pFuse(p)
 	bombs[k] = { x = cx, y = cy, owner = p.id, team = p.team, t = now() + fuse, len = blastLen(p) }
 	p.bombs += 1
 	p.pass[k] = true -- 置いた本人は離れるまでOK
@@ -689,6 +733,56 @@ local function special(p: P): boolean
 	return true
 end
 
+------------------------------------------------------------------
+-- ストーリー
+------------------------------------------------------------------
+local function storyIndex(id: string): number?
+	for i, st in Config.Story do
+		if st.id == id then
+			return i
+		end
+	end
+	return nil
+end
+-- そのステージに入れるか（最初のステージか、ひとつ前をクリア済み）
+local function storyOpen(prof: Data.Profile, idx: number): boolean
+	return idx == 1 or prof.st[Config.Story[idx - 1].id] ~= nil
+end
+-- 今のステージを全員に知らせる（クライアントは出撃前の会話を出す）
+local function storyAnnounce()
+	local st = Config.Story[story.idx]
+	for _, plr in Players:GetPlayers() do
+		ev:FireClient(plr, { t = "mode", story = true, stage = st.id })
+	end
+end
+storyJoin = function(plr: Player)
+	local prof = Data.get(plr.UserId)
+	local jd = plr:GetJoinData()
+	local td = jd and jd.TeleportData
+	local idx = (type(td) == "table" and type(td.stage) == "string" and storyIndex(td.stage)) or 1
+	while idx > 1 and not (prof and storyOpen(prof, idx)) do
+		idx -= 1
+	end
+	if story.idx == 0 then
+		story.idx = idx
+	end
+	if not ents[plr.UserId] then
+		local slot = 1
+		for _, q in ents do
+			if q.plr then
+				slot += 1
+			end
+		end
+		local p = newEnt(plr.UserId, plr, math.min(slot, MT.TEAM_SIZE), 1)
+		ents[p.id] = p
+		applyProfile(p)
+		p.hp = pMaxHp(p)
+	end
+	ev:FireClient(plr, snapshot())
+	sendData(plr)
+	ev:FireClient(plr, { t = "mode", story = true, stage = Config.Story[story.idx].id })
+end
+
 -- ホーム画面からの操作（雇う・強化・選ぶ・技の解放・対戦へ・ホームへ）
 local function bestTier(prof: Data.Profile): number
 	local t = 1
@@ -739,12 +833,55 @@ local function lobby(plr: Player, msg: any): boolean
 			Data.touch(uid)
 		end
 	elseif msg.t == "play" then
-		if not ents[uid] then
+		if not ents[uid] and not STORY_MODE then
 			addHuman(plr)
 		end
 	elseif msg.t == "home" then
 		leaveMatch(uid)
 		Data.save(uid)
+		if STORY_MODE then
+			-- ストーリーから対戦用のサーバーへ戻る
+			task.spawn(function()
+				pcall(function()
+					TPS:TeleportAsync(game.PlaceId, { plr })
+				end)
+			end)
+		end
+	elseif msg.t == "story" then
+		-- ストーリーへ：自分専用のサーバーを作って移動
+		local idx = storyIndex(c)
+		if not STORY_MODE and idx and storyOpen(prof, idx) then
+			leaveMatch(uid)
+			Data.save(uid)
+			task.spawn(function()
+				local opt = Instance.new("TeleportOptions")
+				opt.ShouldReserveServer = true
+				opt:SetTeleportData({ mode = "story", stage = c })
+				local okT = pcall(function()
+					TPS:TeleportAsync(game.PlaceId, { plr }, opt)
+				end)
+				if not okT then
+					ev:FireClient(plr, { t = "toast", text = "移動できませんでした。もう一度ためしてください" })
+				end
+			end)
+		end
+	elseif msg.t == "storyGo" or msg.t == "storyRetry" then
+		if STORY_MODE and (match.phase == "wait" or match.phase == "result") then
+			if msg.t == "storyRetry" then
+				story.cleared = false
+				match.phase = "wait"
+				storyAnnounce()
+			else
+				startStory()
+			end
+		end
+	elseif msg.t == "storyNext" then
+		if STORY_MODE and match.phase == "result" and story.cleared and Config.Story[story.idx + 1] then
+			story.idx += 1
+			story.cleared = false
+			match.phase = "wait"
+			storyAnnounce()
+		end
 	else
 		return false
 	end
@@ -970,7 +1107,7 @@ local function cpuThink(p: P)
 	end
 	-- 2) 置けば箱か敵に届き、逃げ道もある：置く
 	if p.bombs < maxBombs(p) and not bombs[start] and bombUseful(p, cx, cy) then
-		local fake: Bomb = { x = cx, y = cy, owner = p.id, team = p.team, t = now() + Stats.fuse(p.char, p.lv), len = blastLen(p) }
+		local fake: Bomb = { x = cx, y = cy, owner = p.id, team = p.team, t = now() + pFuse(p), len = blastLen(p) }
 		local d2 = dangerMap(fake)
 		-- 置いたあとの自分の爆弾はすり抜けられる
 		p.pass[start] = true
@@ -1050,7 +1187,8 @@ local function cpuMove(p: P, dt: number)
 	local ai = p.ai
 	ai.think -= dt
 	if ai.think <= 0 then
-		ai.think = Config.Cpu.THINK + rng:NextNumber() * Config.Cpu.REACT
+		local react = if p.ek then Config.Enemies[p.ek].react else Config.Cpu.REACT
+		ai.think = Config.Cpu.THINK + rng:NextNumber() * react
 		cpuThink(p)
 	end
 	local g = ai.goal
@@ -1122,7 +1260,7 @@ local function startMatch()
 	for _, p in ents do
 		p.ko = 0
 		applyProfile(p)
-		p.hp = Stats.maxHp(p.lv)
+		p.hp = pMaxHp(p)
 		p.inv = 0
 		p.down = 0
 		p.bombs = 0
@@ -1163,6 +1301,76 @@ local function endMatch()
 			prof.coins += n
 			Data.touch(p.id)
 			fire(p, { t = "reward", base = base, ko = p.ko, koCoins = p.ko * CO.KO, treasure = p.earn, total = n + p.earn })
+			sendData(p.plr)
+			task.spawn(Data.save, p.id)
+		end
+	end
+end
+
+-- ストーリー：敵を並べて始める（味方の CPU は入れない）
+startStory = function()
+	local st = Config.Story[story.idx]
+	story.cleared = false
+	for id, p in ents do
+		if not p.plr then
+			ents[id] = nil
+		end
+	end
+	local slot = 0
+	for _, p in ents do
+		slot += 1
+		p.slot, p.team, p.char = math.min(slot, MT.TEAM_SIZE), 1, 1
+	end
+	for i, ek in st.enemies do
+		cpuSeq += 1
+		local e = newEnt(-cpuSeq, nil, MT.TEAM_SIZE + i, 1 + i)
+		e.ek = ek
+		ents[e.id] = e
+	end
+	startMatch()
+end
+
+-- ストーリーの結果：クリアなら報酬と記録
+storyEnd = function(clear: boolean)
+	local st = Config.Story[story.idx]
+	local left = math.max(0, match.t)
+	match.phase = "result"
+	match.t = math.huge
+	story.cleared = clear
+	local used = math.floor(st.time - left)
+	local SC = Config.StoryScore
+	local nxt = Config.Story[story.idx + 1]
+	for _, p in ents do
+		local prof = p.plr and Data.get(p.id)
+		if prof and p.plr then
+			local hpLeft = if p.down > 0 then 0 else math.max(0, p.hp)
+			local hpBonus, timeBonus = hpLeft * SC.HP, math.floor(left) * SC.SEC
+			local score = if clear then SC.BASE + hpBonus + timeBonus else 0
+			local prev = prof.st[st.id]
+			local first = clear and prev == nil
+			local coins = if not clear then 0 elseif first then st.coins else st.again
+			if clear then
+				prof.st[st.id] = {
+					best = math.max(if prev then prev.best else 0, score),
+					time = if prev and prev.time > 0 then math.min(prev.time, used) else used,
+				}
+			end
+			prof.coins += coins
+			Data.touch(p.id)
+			fire(p, {
+				t = "storyResult",
+				clear = clear,
+				stage = st.id,
+				time = used,
+				hpBonus = hpBonus,
+				timeBonus = timeBonus,
+				score = score,
+				best = if prof.st[st.id] then prof.st[st.id].best else 0,
+				coins = coins,
+				treasure = p.earn,
+				first = first,
+				nxt = if clear and nxt then nxt.id else nil,
+			})
 			sendData(p.plr)
 			task.spawn(Data.save, p.id)
 		end
@@ -1264,7 +1472,7 @@ RunService.Heartbeat:Connect(function(dt)
 	local t = now()
 	-- 試合の時間
 	if match.phase == "wait" then
-		if humanCount() > 0 then
+		if humanCount() > 0 and not STORY_MODE then
 			fillTeams()
 			startMatch()
 		end
@@ -1272,20 +1480,40 @@ RunService.Heartbeat:Connect(function(dt)
 		match.t -= dt
 		if match.t <= 0 then
 			match.phase = "play"
-			match.t = MT.TIME
+			match.t = if STORY_MODE then Config.Story[story.idx].time else MT.TIME
 			ev:FireAllClients({ t = "go" })
 		end
 	elseif match.phase == "play" then
 		match.t -= dt
 		local left = match.t
 		local due = 0
-		if left <= MT.DAWN_AT then
+		if left <= MT.DAWN_AT and (not STORY_MODE or Config.Story[story.idx].dawn) then
 			due = math.min(MT.DAWN_RINGS, 1 + math.floor((MT.DAWN_AT - left) / MT.DAWN_EVERY))
 		end
 		while match.rings < due do
 			dawnRing()
 		end
-		if left <= 0 then
+		if STORY_MODE then
+			-- 敵が全員気絶でクリア、自分たちが全員気絶か時間切れで失敗
+			local aliveE, aliveP, anyP = 0, 0, false
+			for _, p in ents do
+				if p.team == 2 then
+					if p.down <= 0 then
+						aliveE += 1
+					end
+				elseif p.plr then
+					anyP = true
+					if p.down <= 0 then
+						aliveP += 1
+					end
+				end
+			end
+			if aliveE == 0 then
+				storyEnd(true)
+			elseif (anyP and aliveP == 0) or left <= 0 then
+				storyEnd(false)
+			end
+		elseif left <= 0 then
 			endMatch()
 		end
 	elseif match.phase == "result" then
@@ -1360,9 +1588,11 @@ RunService.Heartbeat:Connect(function(dt)
 		for _, p in ents do
 			if p.down > 0 then
 				p.down -= dt
-				if p.down <= 0 then
+				if p.down <= 0 and STORY_MODE then
+					p.down = 0.001 -- ストーリーは再出現しない
+				elseif p.down <= 0 then
 					p.down = 0
-					p.hp = Stats.maxHp(p.lv)
+					p.hp = pMaxHp(p)
 					p.inv = R.RESPAWN_INVULN
 					spawnAt(p)
 					ev:FireAllClients({ t = "hit", uid = p.id, hp = p.hp })
@@ -1444,7 +1674,8 @@ RunService.Heartbeat:Connect(function(dt)
 				math.floor(p.gauge),
 				p.team,
 				p.char,
-				Stats.maxHp(p.lv),
+				pMaxHp(p),
+				p.ek or false,
 			})
 		end
 		stateEv:FireAllClients(list, { match.phase, math.max(0, math.ceil(match.t)), match.ko[1], match.ko[2] })

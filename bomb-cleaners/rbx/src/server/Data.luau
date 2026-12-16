@@ -12,6 +12,7 @@ export type Profile = {
 	sel: string, -- 使うキャラ
 	sp: string, -- 使う必殺技
 	spu: { [string]: boolean }, -- 解放した必殺技
+	st: { [string]: { best: number, time: number } }, -- ストーリーのクリア記録
 }
 
 local store: DataStore? = nil
@@ -24,7 +25,7 @@ local ok: { [number]: boolean } = {} -- 読めた（保存してよい）
 local dirty: { [number]: boolean } = {}
 
 local function fresh(): Profile
-	return { coins = 0, own = { minato = true }, lv = { minato = 1 }, sel = "minato", sp = "burst", spu = { burst = true } }
+	return { coins = 0, own = { minato = true }, lv = { minato = 1 }, sel = "minato", sp = "burst", spu = { burst = true }, st = {} }
 end
 
 -- 足りない項目をうめる（あとで項目が増えても大丈夫なように）
@@ -54,6 +55,13 @@ local function fix(d: any): Profile
 		for k, v in d.spu do
 			if type(k) == "string" and v == true then
 				p.spu[k] = true
+			end
+		end
+	end
+	if type(d.st) == "table" then
+		for k, v in d.st do
+			if type(k) == "string" and type(v) == "table" and type(v.best) == "number" then
+				p.st[k] = { best = v.best, time = if type(v.time) == "number" then v.time else 0 }
 			end
 		end
 	end

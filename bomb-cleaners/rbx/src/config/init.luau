@@ -96,6 +96,19 @@ M.Special = {
 	RADIUS = 2,
 	DAMAGE = 1,
 }
+-- ストーリー（フェーズ7）。敵を全員気絶させたらクリア（敵は再出現しない）。自分が気絶・時間切れで失敗
+M.Enemies = {
+	thug = { name = "同業者", hp = 1, speed = 0.9, blast = 0, react = 0.45 },
+	guard = { name = "警備員", hp = 2, speed = 1.0, blast = 0, react = 0.35 },
+	broker = { name = "謎の仲介人", hp = 4, speed = 1.1, blast = 1, react = 0.25 },
+}
+M.Story = {
+	{ id = "1-1", title = "第1章 ネオンの路地裏", sub = "潜入・下働き排除", enemies = { "thug", "thug", "thug" }, time = 180, dawn = false, coins = 300, again = 60 },
+	{ id = "1-2", title = "第1章 ネオンの路地裏", sub = "黒服の乱入", enemies = { "guard", "guard", "thug" }, time = 180, dawn = false, coins = 400, again = 80 },
+	{ id = "1-3", title = "第1章 ネオンの路地裏", sub = "章ボス・謎の仲介人", enemies = { "broker", "guard", "guard" }, time = 150, dawn = true, coins = 600, again = 120, boss = "broker" },
+}
+M.StoryScore = { BASE = 1000, HP = 200, SEC = 5 } -- スコア＝基本＋残りHP×200＋残り秒×5
+
 -- 必殺技の種類（Tier の条件を満たしたらアジトでコインを払って解放。試合前に1つ選ぶ）
 M.Specials = {
 	{ id = "burst", name = "スターバースト", tier = 1, cost = 0, desc = "まわり5×5の敵に1ダメージ" },

@@ -317,6 +317,7 @@ type Av = {
 	maxHp: number,
 	who: string,
 	hidden: boolean,
+	ek: string?, -- ストーリーの敵
 }
 local avs: { [number]: Av } = {}
 
@@ -389,7 +390,7 @@ local function drawAv(a: Av, t: number, dt: number)
 	if a.hidden then
 		return
 	end
-	local cid = CH_IDS[a.char] or "minato"
+	local cid = a.ek or CH_IDS[a.char] or "minato"
 	-- 動いているか（少しの間は歩きのまま）
 	local moved = math.abs(a.x - a.px) + math.abs(a.y - a.py)
 	a.px, a.py = a.x, a.y
@@ -420,7 +421,11 @@ local function drawAv(a: Av, t: number, dt: number)
 	local blink = a.inv and (math.floor(t * 12) % 2 == 0)
 	a.spr.img.ImageTransparency = if blink then 0.7 else 0
 	local ch = Config.Characters[a.char] or Config.Characters[1]
-	a.label.Text = if a.who ~= "" then a.who .. "\n" .. ch.name else ch.name
+	if a.ek then
+		a.label.Text = (Config.Enemies[a.ek] or {}).name or ""
+	else
+		a.label.Text = if a.who ~= "" then a.who .. "\n" .. ch.name else ch.name
+	end
 	a.label.TextColor3 = if a.team == 2 then Color3.fromRGB(120, 230, 255) else Color3.fromRGB(255, 150, 150)
 end
 
@@ -602,7 +607,7 @@ local function drawSlots()
 			local a = lists[tm][i]
 			sl.frame.Visible = a ~= nil
 			if a then
-				setImg(sl.face, "face_" .. (CH_IDS[a.char] or "minato"))
+				setImg(sl.face, "face_" .. (a.ek or CH_IDS[a.char] or "minato"))
 				sl.face.ImageTransparency = if a.down then 0.55 else 0
 				setImg(sl.ring, if a.down then "faceGray" elseif tm == 2 then "faceBlue" else "faceRed")
 				for h, hi in sl.hearts do
@@ -924,6 +929,9 @@ homeGui.DisplayOrder = 10
 homeGui.Parent = pgui
 
 local prof: any = nil -- サーバーから届いたセーブデータ
+local storyModeRef: () -> boolean = function()
+	return false
+end
 local drawCoins: () -> () = function() end
 
 local function treasureFx(x: number, y: number, kind: string, n: number, isMe: boolean)
@@ -1116,10 +1124,26 @@ startBtn.Activated:Connect(goPlay)
 
 -- ストーリー（準備中）
 local pStory = page("story")
-local stc = card(pStory, UDim2.fromOffset(360, 120), UDim2.fromScale(0.5, 0.4))
-stc.AnchorPoint = Vector2.new(0.5, 0.5)
-local stl = utext(stc, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), 22)
-stl.Text = "ストーリーは準備中です"
+local stHead = utext(pStory, UDim2.fromOffset(600, 34), UDim2.new(0.5, 0, 0, 4), 26, CREAM, Vector2.new(0.5, 0))
+stHead.Text = "第1章　ネオンの路地裏（ミナト編）"
+type SCard = { f: Frame, l: TextLabel, b: ImageButton, bl: TextLabel }
+local stCards: { SCard } = {}
+local toast: (string) -> () = function() end
+for i, st in Config.Story do
+	local f = card(pStory, UDim2.fromOffset(250, 200), UDim2.new(0.5, -385 + (i - 1) * 260, 0, 50))
+	local l = utext(f, UDim2.new(1, -16, 0, 130), UDim2.fromOffset(8, 6), 16)
+	l.RichText = true
+	l.TextWrapped = true
+	l.TextYAlignment = Enum.TextYAlignment.Top
+	local b, bl = homeBtnMake(f, "出撃", UDim2.fromOffset(150, 46), UDim2.new(0.5, 0, 1, -10), Vector2.new(0.5, 1))
+	b.Activated:Connect(function()
+		if b.Active then
+			ev:FireServer({ t = "story", c = st.id })
+			toast("現場へ移動中…")
+		end
+	end)
+	stCards[i] = { f = f, l = l, b = b, bl = bl }
+end
 
 -- キャラ：4人のカード（使う・強化）
 local pChar = page("char")
@@ -1251,6 +1275,24 @@ local function drawHome()
 			btnState(r.b, r.bl, "雇う " .. c.cost, prof.coins >= c.cost)
 		end
 	end
+	for i, st in Config.Story do
+		local sc2 = stCards[i]
+		local rec = prof.st and prof.st[st.id]
+		local open = i == 1 or (prof.st and prof.st[Config.Story[i - 1].id] ~= nil)
+		local txt = "<font size=\"26\"><b>" .. st.id .. "</b></font>\n" .. st.sub
+		if rec then
+			txt ..= "\n<font color=\"#FFD21E\">クリア済み　ベスト " .. rec.best .. "</font>"
+		elseif open then
+			txt ..= "\n初回クリア報酬 " .. st.coins .. "コイン"
+		else
+			txt ..= "\n<font color=\"#9AA0C8\">ひとつ前をクリアで解放</font>"
+		end
+		if st.boss then
+			txt ..= "\n<font color=\"#FF6B6B\">制限時間 " .. st.time .. "秒</font>"
+		end
+		sc2.l.Text = txt
+		btnState(sc2.b, sc2.bl, if open then "出撃" else "ロック", open)
+	end
 	for i, sp in Config.Specials do
 		local r = spRows[i]
 		r.l.Text = "<b>" .. sp.name .. "</b>\n" .. sp.desc
@@ -1290,6 +1332,9 @@ end
 homeBtn.Activated:Connect(function()
 	ev:FireServer({ t = "home" })
 	openHome()
+	if storyModeRef() then
+		toast("マップに戻っています…")
+	end
 end)
 
 local function onData(d: any, inMatch: boolean)
@@ -1312,6 +1357,299 @@ local function onReward(m: any)
 		rewardTxt.Visible = false
 	end)
 end
+
+------------------------------------------------------------------------
+-- ストーリー（フェーズ7）：会話・結果
+------------------------------------------------------------------------
+local Script = require(Shared:WaitForChild("StoryScript")) :: any
+local storyMode = false
+local storyStage = ""
+
+-- 短いお知らせ
+local toastGui = Instance.new("ScreenGui")
+toastGui.Name = "BC_Toast"
+toastGui.ResetOnSpawn = false
+toastGui.IgnoreGuiInset = true
+toastGui.DisplayOrder = 30
+toastGui.Parent = pgui
+local toastL = utext(toastGui, UDim2.fromOffset(520, 40), UDim2.fromScale(0.5, 0.2), 22, CREAM, Vector2.new(0.5, 0.5))
+toastL.Visible = false
+local toastSeq = 0
+toast = function(text: string)
+	toastSeq += 1
+	local my = toastSeq
+	toastL.Text = text
+	toastL.Visible = true
+	task.delay(3, function()
+		if toastSeq == my then
+			toastL.Visible = false
+		end
+	end)
+end
+
+local dlgGui = Instance.new("ScreenGui")
+dlgGui.Name = "BC_Story"
+dlgGui.ResetOnSpawn = false
+dlgGui.IgnoreGuiInset = true
+dlgGui.DisplayOrder = 20
+dlgGui.Enabled = false
+dlgGui.Parent = pgui
+local dBg = Instance.new("ImageLabel")
+dBg.BackgroundColor3 = NAVY
+dBg.ScaleType = Enum.ScaleType.Crop
+dBg.Size = UDim2.fromScale(1, 1)
+dBg.Parent = dlgGui
+local dShade = Instance.new("Frame")
+dShade.BackgroundColor3 = Color3.new(0, 0, 0)
+dShade.BackgroundTransparency = 0.6
+dShade.Size = UDim2.fromScale(1, 1)
+dShade.Parent = dlgGui
+local dLeft = Instance.new("ImageLabel")
+dLeft.BackgroundTransparency = 1
+dLeft.ScaleType = Enum.ScaleType.Fit
+dLeft.AnchorPoint = Vector2.new(0, 1)
+dLeft.Position = UDim2.new(0.02, 0, 1, 0)
+dLeft.Size = UDim2.fromScale(0.36, 0.92)
+dLeft.Parent = dlgGui
+local dRight = Instance.new("ImageLabel")
+dRight.BackgroundTransparency = 1
+dRight.ScaleType = Enum.ScaleType.Fit
+dRight.AnchorPoint = Vector2.new(1, 1)
+dRight.Position = UDim2.new(0.98, 0, 0.74, 0)
+dRight.Size = UDim2.fromScale(0.34, 0.6)
+dRight.Parent = dlgGui
+local dUi = Instance.new("Frame")
+dUi.BackgroundTransparency = 1
+dUi.Size = UDim2.fromScale(1, 1)
+dUi.Parent = dlgGui
+local dScale = Instance.new("UIScale")
+dScale.Parent = dUi
+local function fitDlg()
+	local vp = workspace.CurrentCamera.ViewportSize
+	local sc = math.clamp(math.min(vp.X / 900, vp.Y / 520), 0.55, 1.25)
+	dScale.Scale = sc
+	dUi.Size = UDim2.fromScale(1 / sc, 1 / sc)
+end
+fitDlg()
+workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitDlg)
+local dBox = card(dUi, UDim2.new(1, -40, 0, 130), UDim2.new(0, 20, 1, -142))
+local dName = utext(dBox, UDim2.fromOffset(260, 30), UDim2.fromOffset(16, 6), 22, YEL)
+dName.TextXAlignment = Enum.TextXAlignment.Left
+local dText = utext(dBox, UDim2.new(1, -32, 1, -44), UDim2.fromOffset(16, 38), 20)
+dText.Font = Enum.Font.GothamBold
+dText.TextXAlignment = Enum.TextXAlignment.Left
+dText.TextYAlignment = Enum.TextYAlignment.Top
+dText.TextWrapped = true
+dText.TextStrokeTransparency = 0.6
+local dNext = utext(dBox, UDim2.fromOffset(40, 24), UDim2.new(1, -44, 1, -28), 18, YEL)
+dNext.Text = "▼"
+local dSkip = homeBtnMake(dUi, "スキップ", UDim2.fromOffset(120, 44), UDim2.new(1, -16, 0, 12), Vector2.new(1, 0))
+local dTap = Instance.new("TextButton")
+dTap.BackgroundTransparency = 1
+dTap.Text = ""
+dTap.Size = UDim2.fromScale(1, 1)
+dTap.ZIndex = 0
+dTap.Parent = dlgGui
+
+local dlgSeq = 0
+-- lines を順に見せる。終わったら done
+local function runDialogue(lines: { any }, bg: string, enemy: string, done: () -> ())
+	dlgSeq += 1
+	local my = dlgSeq
+	dBg.Image = IMG[bg] or ""
+	dlgGui.Enabled = true
+	local i = 0
+	local typing = false
+	local full = ""
+	local conns: { RBXScriptConnection } = {}
+	local finished = false
+	local function finish()
+		if finished then
+			return
+		end
+		finished = true
+		for _, c in conns do
+			c:Disconnect()
+		end
+		dlgGui.Enabled = false
+		done()
+	end
+	local function show()
+		i += 1
+		local ln = lines[i]
+		if not ln or dlgSeq ~= my then
+			finish()
+			return
+		end
+		local who, face, text = ln[1], ln[2], ln[3]
+		local isMe = who == "minato"
+		dName.Text = Script.names[who] or who
+		if isMe then
+			setImg(dLeft, "por_minato_" .. face)
+		else
+			setImg(dRight, "por_" .. who .. "_" .. face)
+		end
+		dLeft.ImageColor3 = if isMe then Color3.new(1, 1, 1) else Color3.fromRGB(120, 120, 140)
+		dRight.ImageColor3 = if isMe then Color3.fromRGB(120, 120, 140) else Color3.new(1, 1, 1)
+		full = text
+		dText.Text = text
+		dText.MaxVisibleGraphemes = 0
+		typing = true
+		task.spawn(function()
+			local n = utf8.len(text) or #text
+			for k = 1, n do
+				if not typing or dlgSeq ~= my then
+					break
+				end
+				dText.MaxVisibleGraphemes = k
+				task.wait(0.03)
+			end
+			dText.MaxVisibleGraphemes = -1
+			typing = false
+		end)
+	end
+	-- 最初の立ち絵
+	setImg(dLeft, "por_minato_normal")
+	setImg(dRight, "por_" .. enemy .. "_normal")
+	table.insert(conns, dTap.Activated:Connect(function()
+		if typing then
+			typing = false
+			dText.MaxVisibleGraphemes = -1
+		else
+			show()
+		end
+	end))
+	table.insert(conns, dSkip.Activated:Connect(finish))
+	show()
+	local _ = full
+end
+
+-- 結果パネル
+local resGui = Instance.new("ScreenGui")
+resGui.Name = "BC_Result"
+resGui.ResetOnSpawn = false
+resGui.IgnoreGuiInset = true
+resGui.DisplayOrder = 15
+resGui.Enabled = false
+resGui.Parent = pgui
+local rUi = Instance.new("Frame")
+rUi.BackgroundColor3 = Color3.new(0, 0, 0)
+rUi.BackgroundTransparency = 0.45
+rUi.Size = UDim2.fromScale(1, 1)
+rUi.Parent = resGui
+local rScale = Instance.new("UIScale")
+rScale.Parent = rUi
+local function fitRes()
+	local vp = workspace.CurrentCamera.ViewportSize
+	local sc = math.clamp(math.min(vp.X / 900, vp.Y / 520), 0.55, 1.25)
+	rScale.Scale = sc
+	rUi.Size = UDim2.fromScale(1 / sc, 1 / sc)
+end
+fitRes()
+workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitRes)
+local rCard = card(rUi, UDim2.fromOffset(460, 360), UDim2.fromScale(0.5, 0.5))
+rCard.AnchorPoint = Vector2.new(0.5, 0.5)
+local rTitle = utext(rCard, UDim2.new(1, 0, 0, 50), UDim2.fromOffset(0, 8), 40, YEL)
+local rBody = utext(rCard, UDim2.new(1, -40, 0, 200), UDim2.fromOffset(20, 64), 19)
+rBody.Font = Enum.Font.GothamBold
+rBody.RichText = true
+rBody.TextYAlignment = Enum.TextYAlignment.Top
+rBody.LineHeight = 1.25
+local rNext, rNextL = homeBtnMake(rCard, "次のステージへ", UDim2.fromOffset(140, 46), UDim2.new(0, 14, 1, -60))
+local rRetry = homeBtnMake(rCard, "もう一度", UDim2.fromOffset(140, 46), UDim2.new(0.5, 0, 1, -60), Vector2.new(0.5, 0))
+local rMap = homeBtnMake(rCard, "マップに戻る", UDim2.fromOffset(140, 46), UDim2.new(1, -154, 1, -60))
+local _ = rNextL
+
+local function enemyOfStage(id: string): string
+	local sc = Script.minato[id]
+	return if sc then sc.enemy else "thug"
+end
+
+local function preDialogue(id: string)
+	resGui.Enabled = false
+	homeGui.Enabled = false
+	local sc = Script.minato[id]
+	if not sc then
+		ev:FireServer({ t = "storyGo" })
+		return
+	end
+	runDialogue(sc.pre, sc.bg, sc.enemy, function()
+		ev:FireServer({ t = "storyGo" })
+	end)
+end
+
+local function fmtTime(sec: number): string
+	return string.format("%d:%02d", sec // 60, sec % 60)
+end
+
+local function showResult(m: any)
+	rTitle.Text = if m.clear then "クリア！" else "失敗…"
+	rTitle.TextColor3 = if m.clear then YEL else Color3.fromRGB(150, 170, 230)
+	local lines = {}
+	if m.clear then
+		table.insert(lines, "クリアタイム　" .. fmtTime(m.time))
+		table.insert(lines, "残りHPボーナス　+" .. m.hpBonus)
+		table.insert(lines, "残り時間ボーナス　+" .. m.timeBonus)
+		table.insert(lines, "<font color=\"#FFD21E\">スコア　" .. m.score .. "</font>　（ベスト " .. m.best .. "）")
+		table.insert(lines, "報酬コイン　+" .. m.coins .. (if m.first then "（初回クリア）" else ""))
+	else
+		table.insert(lines, "ミナトが目を回してしまった……")
+		table.insert(lines, "強化してから、もう一度ためそう")
+	end
+	if m.treasure and m.treasure > 0 then
+		table.insert(lines, "お宝コイン　+" .. m.treasure)
+	end
+	rBody.Text = table.concat(lines, "\n")
+	rNext.Visible = m.nxt ~= nil
+	resGui.Enabled = true
+end
+
+local lastNxt: string? = nil
+rNext.Activated:Connect(function()
+	if lastNxt then
+		resGui.Enabled = false
+		ev:FireServer({ t = "storyNext" })
+	end
+end)
+rRetry.Activated:Connect(function()
+	resGui.Enabled = false
+	ev:FireServer({ t = "storyRetry" })
+end)
+rMap.Activated:Connect(function()
+	resGui.Enabled = false
+	ev:FireServer({ t = "home" })
+	toast("マップに戻っています…")
+	homeGui.Enabled = true
+	showTab("story")
+end)
+
+storyModeRef = function()
+	return storyMode
+end
+local function onMode(m: any)
+	storyMode = m.story == true
+	storyStage = m.stage
+	if storyMode then
+		preDialogue(m.stage)
+	end
+end
+
+local function onStoryResult(m: any)
+	lastNxt = m.nxt
+	phase = "result"
+	winTeam = if m.clear then 1 else 2
+	task.delay(1.6, function()
+		local sc = Script.minato[m.stage]
+		if m.clear and sc then
+			runDialogue(sc.post, sc.bgAfter, sc.enemy, function()
+				showResult(m)
+			end)
+		else
+			showResult(m)
+		end
+	end)
+end
+local _ = enemyOfStage
 
 local function setCell(x: number, y: number, v: number)
 	grid[x][y] = v
@@ -1400,6 +1738,12 @@ ev.OnClientEvent:Connect(function(m)
 		onData(m.d, m.inMatch)
 	elseif m.t == "reward" then
 		onReward(m)
+	elseif m.t == "mode" then
+		onMode(m)
+	elseif m.t == "storyResult" then
+		onStoryResult(m)
+	elseif m.t == "toast" then
+		toast(m.text)
 	elseif m.t == "you" then
 		mine.char, mine.team = m.char, m.team
 		mine.lv, mine.maxHp, mine.sp = m.lv or 1, m.maxHp or R.HP, m.sp or "burst"
@@ -1506,6 +1850,7 @@ stateEv.OnClientEvent:Connect(function(list, info)
 		a.down = dn
 		a.team = s[9] or 1
 		a.char = s[10] or 1
+		a.ek = if type(s[12]) == "string" then s[12] else nil
 		if uid == me.UserId then
 			mine.gauge = s[8] or 0
 		end
