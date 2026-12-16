@@ -213,6 +213,15 @@ for nm, box in [
 ]:
     cut(da, box, 0.6, nm)
 
+# ---- チーム画面
+tm = load('ui/team_slots.png')
+cut(tm, (46, 268, 651, 488), 0.6, 'tmSlotRed')
+cut(tm, (693, 268, 1298, 488), 0.6, 'tmSlotBlue')
+cut(load('ui/team_vs.png'), (68, 164, 956, 860), 0.3, 'tmVs')
+rc = load('ui/ready_check.png')
+cut(rc, (172, 123, 631, 580), 0.2, 'tmOk')
+cut(rc, (777, 123, 1236, 580), 0.2, 'tmNo')
+
 # ---- 詰める（高い順に棚に並べる）
 def group_of(name):
     if name.startswith('por_'):
@@ -226,7 +235,7 @@ def group_of(name):
 HUDNAMES = set()
 for nm in list(SPR):
     pass
-HUDNAMES = {n for n in SPR if (n[0] == 'd' and n[1].isupper()) or n[:3] in ('fac', 'fa_', 'rin', 'hea', 'gau', 'sta', 'tim', 'koP', 'coi', 'cdE', 'cdP', 'cdG', 'sou', 'btn') and n not in ('ringRed', 'ringBlue', 'soul1', 'soul2', 'coin', 'stars1', 'stars2', 'starburst')}
+HUDNAMES = {n for n in SPR if n.startswith('tm') or (n[0] == 'd' and n[1].isupper()) or n[:3] in ('fac', 'fa_', 'rin', 'hea', 'gau', 'sta', 'tim', 'koP', 'coi', 'cdE', 'cdP', 'cdG', 'sou', 'btn') and n not in ('ringRed', 'ringBlue', 'soul1', 'soul2', 'coin', 'stars1', 'stars2', 'starburst')}
 
 manifest, rects = {}, {}
 for g in ['ch', 'st', 'ui', 'por']:

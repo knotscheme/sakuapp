@@ -1709,16 +1709,18 @@ tTitle.Text = "チーム編成"
 local tTime = utext(tUi, UDim2.fromOffset(400, 24), UDim2.new(0.5, 0, 0, 52), 18, CREAM, Vector2.new(0.5, 0))
 local tHint = utext(tUi, UDim2.fromOffset(600, 20), UDim2.new(0.5, 0, 1, -86), 14, CREAM, Vector2.new(0.5, 0))
 tHint.Text = "CPU の枠をタップすると、そのチームに移れます"
-local vs = utext(tUi, UDim2.fromOffset(80, 60), UDim2.new(0.5, 0, 0.47, 0), 40, YEL, Vector2.new(0.5, 0.5))
+tHint.Position = UDim2.new(0.5, 0, 1, -84)
+local vs = utext(tUi, UDim2.fromOffset(80, 60), UDim2.new(0.5, 0, 0, 84 + 165), 40, YEL, Vector2.new(0.5, 0.5))
 vs.Text = "VS"
 if SS.tmVs then
 	-- 文字は絵の上にのせる（絵に文字は入れない）
-	local vi = uimg("tmVs", tUi, UDim2.fromOffset(130, 130), UDim2.new(0.5, 0, 0.47, 0), Vector2.new(0.5, 0.5))
+	local vi = uimg("tmVs", tUi, UDim2.fromOffset(150, 118), UDim2.new(0, 0, 0, 0), Vector2.new(0.5, 0.5))
+	vi.Position = UDim2.new(0.5, 0, 0, 84 + 165)
 	vi.ZIndex = 0
 	vs.ZIndex = 2
 end
 
-type TSlot = { b: ImageButton, st: UIStroke, ring: ImageLabel, face: ImageLabel, name: TextLabel, sub: TextLabel, stat: TextLabel, you: TextLabel, bgi: ImageLabel? }
+type TSlot = { b: ImageButton, st: UIStroke, ring: ImageLabel, face: ImageLabel, name: TextLabel, sub: TextLabel, stat: TextLabel, you: TextLabel, bgi: ImageLabel?, ok: ImageLabel }
 local tSlots: { TSlot } = {}
 local RED = Color3.fromRGB(255, 107, 107)
 local BLUE = Color3.fromRGB(90, 200, 255)
@@ -1729,9 +1731,9 @@ for slot = 1, Config.Match.TEAM_SIZE * 2 do
 	b.AutoButtonColor = false
 	b.BackgroundColor3 = if team == 1 then Color3.fromRGB(70, 30, 50) else Color3.fromRGB(25, 45, 80)
 	b.BackgroundTransparency = 0.1
-	b.Size = UDim2.fromOffset(300, 92)
+	b.Size = UDim2.fromOffset(286, 104)
 	b.AnchorPoint = Vector2.new(if team == 1 then 1 else 0, 0)
-	b.Position = UDim2.new(0.5, if team == 1 then -50 else 50, 0, 92 + row * 104)
+	b.Position = UDim2.new(0.5, if team == 1 then -66 else 66, 0, 84 + row * 112)
 	b.Parent = tUi
 	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 14)
 	local st = Instance.new("UIStroke")
@@ -1747,22 +1749,24 @@ for slot = 1, Config.Match.TEAM_SIZE * 2 do
 		im.ScaleType = Enum.ScaleType.Stretch
 		bgi = im
 	end
-	local face = uimg("face_minato", b, UDim2.fromOffset(56, 56), UDim2.fromOffset(46, 46), Vector2.new(0.5, 0.5))
-	local ring = uimg(if team == 1 then "faceRed" else "faceBlue", b, UDim2.fromOffset(72, 72), UDim2.fromOffset(10, 10))
-	local name = utext(b, UDim2.fromOffset(190, 28), UDim2.fromOffset(92, 12), 20)
+	local face = uimg("face_minato", b, UDim2.fromOffset(58, 58), UDim2.fromOffset(52, 52), Vector2.new(0.5, 0.5))
+	local ring = uimg(if team == 1 then "faceRed" else "faceBlue", b, UDim2.fromOffset(74, 74), UDim2.fromOffset(52, 52), Vector2.new(0.5, 0.5))
+	ring.Visible = bgi == nil -- 枠の絵に丸があるときは使わない
+	local name = utext(b, UDim2.fromOffset(170, 28), UDim2.fromOffset(100, 14), 20)
 	name.TextXAlignment = Enum.TextXAlignment.Left
 	name.TextTruncate = Enum.TextTruncate.AtEnd
-	local sub = utext(b, UDim2.fromOffset(190, 20), UDim2.fromOffset(92, 42), 15, YEL)
+	local sub = utext(b, UDim2.fromOffset(170, 20), UDim2.fromOffset(100, 44), 15, YEL)
 	sub.TextXAlignment = Enum.TextXAlignment.Left
-	local stat = utext(b, UDim2.fromOffset(120, 20), UDim2.new(1, -12, 1, -26), 14, CREAM, Vector2.new(1, 0))
+	local stat = utext(b, UDim2.fromOffset(120, 20), UDim2.new(1, -48, 1, -32), 14, CREAM, Vector2.new(1, 0))
+	local ok = uimg("tmNo", b, UDim2.fromOffset(28, 28), UDim2.new(1, -16, 1, -36), Vector2.new(1, 0))
 	stat.TextXAlignment = Enum.TextXAlignment.Right
-	local you = utext(b, UDim2.fromOffset(60, 18), UDim2.new(1, -12, 0, 8), 13, YEL, Vector2.new(1, 0))
+	local you = utext(b, UDim2.fromOffset(60, 18), UDim2.new(1, -26, 0, 14), 13, YEL, Vector2.new(1, 0))
 	you.Text = "あなた"
 	you.Visible = false
 	b.Activated:Connect(function()
 		ev:FireServer({ t = "slot", s = slot })
 	end)
-	tSlots[slot] = { b = b, st = st, ring = ring, face = face, name = name, sub = sub, stat = stat, you = you, bgi = bgi }
+	tSlots[slot] = { b = b, st = st, ring = ring, face = face, name = name, sub = sub, stat = stat, you = you, bgi = bgi, ok = ok }
 end
 
 local tReady, tReadyL = homeBtnMake(tUi, "準備OK", UDim2.fromOffset(200, 54), UDim2.new(0.5, 10, 1, -16), Vector2.new(0, 1))
@@ -1805,13 +1809,17 @@ local function drawTeam()
 			if human then
 				ts.stat.Text = if d.r then "準備OK" else "準備中…"
 				ts.stat.TextColor3 = if d.r then Color3.fromRGB(120, 255, 140) else CREAM
+				setImg(ts.ok, if d.r then "tmOk" else "tmNo")
+				ts.ok.Visible = true
 			else
 				ts.stat.Text = "タップで入る"
 				ts.stat.TextColor3 = CREAM
+				ts.ok.Visible = false
 			end
 			ts.face.ImageTransparency = if human then 0 else 0.35
 			ts.st.Color = if isMe then YEL elseif team == 1 then RED else BLUE
 			ts.st.Thickness = if isMe then 4 else 3
+			ts.st.Enabled = ts.bgi == nil or isMe -- 自分の枠は黄色でかこむ
 		end
 	end
 	tReadyL.Text = if myRdy then "準備OK！" else "準備OK"
