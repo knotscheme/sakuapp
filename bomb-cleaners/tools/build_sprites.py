@@ -316,6 +316,23 @@ rc = load('ui/ready_check.png')
 cut(rc, (172, 123, 631, 580), 0.2, 'tmOk')
 cut(rc, (777, 123, 1236, 580), 0.2, 'tmNo')
 
+# ---- 結果画面（リボン・星・光・パネル）
+rp = load('ui/result_parts.png')
+cut(rp, (56, 76, 562, 255), 0.6, 'resRibbon')
+cut(rp, (590, 76, 1096, 255), 0.6, 'resRibbonGray')
+cut(rp, (114, 288, 378, 544), 0.4, 'resStar')
+cut(rp, (444, 289, 708, 544), 0.4, 'resStarEmpty')
+# 光はマゼンタの上にぼかしてあるので、緑の量を不透明度にしてマゼンタを抜く
+_bz = rp[270:570, 752:1060].astype(np.float32)
+_mg = np.array([255.0, 0.0, 255.0])
+_al = np.clip(_bz[..., 1] / 235.0, 0, 1)
+_col = (_bz - (1 - _al[..., None]) * _mg) / np.maximum(_al[..., None], 0.05)
+_col = np.clip(_col, 0, 255)
+_bimg = np.dstack([_col, _al * 255]).astype(np.uint8)
+_bi = Image.fromarray(_bimg, 'RGBA')
+add('resBurst', _bi.resize((round(_bi.width * 0.8), round(_bi.height * 0.8)), Image.LANCZOS))
+cut(rp, (330, 577, 822, 808), 0.8, 'resPanel')
+
 # ---- キャラ専用奥義のエフェクト（横1列に4つ。すき間で分ける）
 def split_row(path):
     k = key(load(path))

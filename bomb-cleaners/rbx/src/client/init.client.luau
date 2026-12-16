@@ -2991,6 +2991,8 @@ do
 	fitRes()
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitRes)
 	-- 左：主人公の絵（クリアは明るく、失敗は暗く）
+	local rBurst = uimg("resBurst", rUi, UDim2.fromOffset(560, 560), UDim2.new(0.27, 0, 0.5, 0), Vector2.new(0.5, 0.5))
+	rBurst.Visible = false
 	local rArt = Instance.new("ImageLabel")
 	rArt.BackgroundTransparency = 1
 	rArt.ScaleType = Enum.ScaleType.Fit
@@ -3000,15 +3002,32 @@ do
 	rArt.Parent = rUi
 	local rCard = card(rUi, UDim2.fromOffset(470, 400), UDim2.fromScale(0.68, 0.5))
 	rCard.AnchorPoint = Vector2.new(0.5, 0.5)
-	local rTitle = utext(rCard, UDim2.new(1, 0, 0, 56), UDim2.fromOffset(0, 4), 50, YEL)
+	-- パネルの絵（9分割でのばす）
+	if SS.resPanel then
+		rCard.BackgroundTransparency = 1
+		local cst = rCard:FindFirstChildOfClass("UIStroke")
+		if cst then
+			cst.Enabled = false
+		end
+		local pnl = uimg("resPanel", rCard, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0))
+		pnl.ScaleType = Enum.ScaleType.Slice
+		pnl.SliceCenter = Rect.new(56, 56, SS.resPanel[4] - 56, SS.resPanel[5] - 56)
+		pnl.ZIndex = 0
+	end
+	-- タイトルはリボンの上
+	local rRib = uimg("resRibbon", rCard, UDim2.fromOffset(380, 126), UDim2.new(0.5, 0, 0, -48), Vector2.new(0.5, 0))
+	rRib.ZIndex = 2
+	local rTitle = utext(rCard, UDim2.fromOffset(260, 56), UDim2.new(0.5, 0, 0, -30), 40, Color3.new(1, 1, 1), Vector2.new(0.5, 0))
+	rTitle.ZIndex = 3
 	-- 星（ひとつずつポンと出る）
-	local rStars: { TextLabel } = {}
+	type RStar = { full: ImageLabel, sc: UIScale, box: ImageLabel }
+	local rStars: { RStar } = {}
 	for i = 1, 3 do
-		local sl = utext(rCard, UDim2.fromOffset(70, 70), UDim2.new(0.5, (i - 2) * 78, 0, 96), 62, YEL, Vector2.new(0.5, 0.5))
-		sl.Text = "★"
+		local box = uimg("resStarEmpty", rCard, UDim2.fromOffset(70, 70), UDim2.new(0.5, (i - 2) * 84, 0, 106), Vector2.new(0.5, 0.5))
+		local full = uimg("resStar", box, UDim2.fromScale(1, 1), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
 		local sc = Instance.new("UIScale")
-		sc.Parent = sl
-		rStars[i] = sl
+		sc.Parent = full
+		rStars[i] = { full = full, sc = sc, box = box }
 	end
 	-- コイン（数字が増えていく）
 	local rCoinRow = Instance.new("Frame")
@@ -3021,7 +3040,7 @@ do
 	Instance.new("UICorner", rCoinRow).CornerRadius = UDim.new(1, 0)
 	uimg("dCoin", rCoinRow, UDim2.fromOffset(46, 46), UDim2.new(0, 6, 0.5, 0), Vector2.new(0, 0.5))
 	local rCoinL = utext(rCoinRow, UDim2.new(1, -64, 1, 0), UDim2.fromOffset(58, 0), 32, YEL)
-	local rBody = utext(rCard, UDim2.new(1, -40, 0, 136), UDim2.fromOffset(20, 134), 17)
+	local rBody = utext(rCard, UDim2.new(1, -40, 0, 122), UDim2.fromOffset(20, 146), 17)
 	rBody.Font = Enum.Font.GothamBold
 	rBody.RichText = true
 	rBody.TextYAlignment = Enum.TextYAlignment.Top
@@ -3054,6 +3073,11 @@ do
 	end
 
 	local resSeq = 0
+	RunService.RenderStepped:Connect(function(dt)
+		if rBurst.Visible and resGui.Enabled then
+			rBurst.Rotation = (rBurst.Rotation + dt * 12) % 360
+		end
+	end)
 	local function myCharId(): string
 		local c = Config.Characters[mine.char or 1]
 		return if c then c.id else "minato"
@@ -3062,6 +3086,9 @@ do
 	local function resIntro(clear: boolean, art: string, stars: number?, coins: number)
 		resSeq += 1
 		local my = resSeq
+		setImg(rRib, if clear then "resRibbon" else "resRibbonGray")
+		rTitle.TextColor3 = Color3.new(1, 1, 1)
+		rBurst.Visible = clear
 		rArt.Image = IMG["act_" .. art] or IMG.act_minato or ""
 		rArt.ImageColor3 = if clear then Color3.new(1, 1, 1) else Color3.fromRGB(110, 110, 150)
 		rArt.Position = UDim2.new(0.12, 0, 1, 0)
@@ -3070,24 +3097,24 @@ do
 		rCard.Position = UDim2.fromScale(0.68, 0.56)
 		TS:Create(rCard, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Position = UDim2.fromScale(0.68, 0.5) }):Play()
 		local ns = stars or 0
-		for i, sl in rStars do
-			sl.Visible = stars ~= nil
-			sl.TextColor3 = Color3.fromRGB(80, 86, 130)
-			local sc = sl:FindFirstChildOfClass("UIScale") :: UIScale
+		for i, rs in rStars do
+			rs.box.Visible = stars ~= nil
+			rs.full.Visible = false
+			local sc = rs.sc
 			sc.Scale = 1
 			if i <= ns then
 				task.delay(0.35 + i * 0.3, function()
 					if resSeq ~= my then
 						return
 					end
-					sl.TextColor3 = YEL
+					rs.full.Visible = true
 					sc.Scale = 1.8
 					TS:Create(sc, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 					sfx("sfx_item", 0.6)
 				end)
 			end
 		end
-		rBody.Position = UDim2.fromOffset(20, if stars ~= nil then 134 else 76)
+		rBody.Position = UDim2.fromOffset(20, if stars ~= nil then 146 else 90)
 		rCoinL.Text = "+0"
 		local nv = Instance.new("NumberValue")
 		nv.Changed:Connect(function(v)
@@ -3108,7 +3135,6 @@ do
 
 	local function showResult(m: any)
 		rTitle.Text = if m.clear then "クリア！" else "失敗…"
-		rTitle.TextColor3 = if m.clear then YEL else Color3.fromRGB(150, 170, 230)
 		local lines = {}
 		if m.clear then
 			table.insert(lines, "<font size=\"14\" color=\"#9AA0C8\">★1 クリア　★2 ノーダメージ　★3 制限時間の半分以内</font>")
@@ -3198,7 +3224,6 @@ do
 
 	local function showCoop(m: any)
 		rTitle.Text = if m.clear then "討伐成功！" else "時間切れ…"
-		rTitle.TextColor3 = if m.clear then YEL else Color3.fromRGB(150, 170, 230)
 		local lines = {}
 		if m.clear then
 			table.insert(lines, "みんなでボスをたおした！")
