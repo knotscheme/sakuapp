@@ -17,9 +17,16 @@ def load(path):
     return np.asarray(Image.open(f'{RAW}/{path}').convert('RGB')).astype(np.int16)
 
 
+SOFT = [False]  # ピンクの絵（はなちん）：マゼンタに近い色だけ抜いて、色はそのまま
+
+
 def key(a):
     """マゼンタを透明に。ふちのマゼンタ混じりは色を抜く"""
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    if SOFT[0]:
+        d = np.sqrt((255 - r).astype(np.float32) ** 2 + g.astype(np.float32) ** 2 + (255 - b).astype(np.float32) ** 2)
+        alpha = np.clip((d - 34) * 255 / 40, 0, 255)
+        return np.dstack([np.clip(a, 0, 255), alpha]).astype(np.uint8)
     m = np.minimum(r, b) - g  # マゼンタらしさ
     alpha = np.clip((150 - m) * 255 // 60, 0, 255)
     alpha = np.where(m < 90, 255, alpha)
@@ -71,7 +78,10 @@ PITCH = 1113 / 6
 SKINS = ['minatokimono', 'chloegoth', 'rinchina', 'serenathief']  # スキン（フォルダ名＝絵の名前の頭）
 for ch in ['minato', 'chloe', 'rin', 'serena', 'hanachan'] + SKINS:
     a = load(f'{ch}/pixel_sheet.png')
+    SOFT[0] = ch == 'hanachan'
     mask = (np.minimum(a[..., 0], a[..., 2]) - a[..., 1]) < 90
+    if SOFT[0]:
+        mask = key(a)[..., 3] > 128
     for ri, (y0, y1) in enumerate(ROWS):
         lab, n = nd.label(nd.binary_dilation(mask[y0:y1], iterations=10))
         objs = []
@@ -104,6 +114,7 @@ for ch in ['minato', 'chloe', 'rin', 'serena', 'hanachan'] + SKINS:
                 add(f'face_{ch}', face)
             if nm.startswith('r_'):
                 add(f'{ch}_l_{nm[2:]}', im.transpose(Image.FLIP_LEFT_RIGHT), 1 - ax, 1.0)
+SOFT[0] = False
 
 # ---- 第1章の敵（3段×6コマ：正面・後ろ・横・歩き2・気絶）。足りないコマは ALIAS で同じ絵を指す
 ALIAS = {}
@@ -249,6 +260,7 @@ assert len(_xs) == 6, _xs
 for bid, (_a0, _a1) in zip(BOMB_SKINS, _xs):
     cut(_pt, (_a0, 0, _a1, _pt.shape[0]), 0.5, f'pt_{bid}', 0.5, 0.5)
 # はなちんのボム（コード限定。横1列に4つ：小・中・大・赤）
+SOFT[0] = True
 _hb = load('battle/bomb_hana.png')
 _hk = key(_hb)
 _hc = (_hk[..., 3] > 8).any(axis=0)
@@ -278,6 +290,7 @@ for bn in ['blastC', 'blastM', 'blastE']:
     hi = m + (c - m) * np.clip((tt - 0.55) / 0.45, 0, 1)
     ba[..., :3] = np.where(tt < 0.55, lo, hi)
     SPR[f'{bn}_hana'] = (Image.fromarray(np.clip(ba, 0, 255).astype(np.uint8), 'RGBA'), bax, bay)
+SOFT[0] = False
 SPR['pt_hana'] = SPR['pt_sakura']
 # 自分の足元の輪（赤い輪を明るい金色にぬりかえる）
 _rr, _rax, _ray = SPR['ringRed']
@@ -401,12 +414,17 @@ def split_row(path):
 for ch, names in [('minato', ['oMiStar', 'oMiTrail', 'oMiBoom', 'oMiSpark']),
                   ('chloe', ['oChBeam', 'oChEnd', 'oChCross', 'oChCircle']),
                   ('rin', ['oRiBomb1', 'oRiBomb2', 'oRiBoom', 'oRiMark']),
-                  ('serena', ['oSeCircle', 'oSePillar', 'oSeBox', 'oSeSpark'])]:
+                  ('serena', ['oSeCircle', 'oSePillar', 'oSeBox', 'oSeSpark']),
+                  ('hanachan', ['oHaRun1', 'oHaRun2', 'oHaPaw', 'oHaClaw'])]:
+    SOFT[0] = ch == 'hanachan'
     ims = split_row(f'battle/ougi_{ch}.png')
+    SOFT[0] = False
     assert len(ims) == 4, (ch, len(ims))
     for nm, im in zip(names, ims):
         sc = 0.8 if nm == 'oSeCircle' else 0.6
         add(nm, im.resize((max(1, round(im.width * sc)), max(1, round(im.height * sc))), Image.LANCZOS), 0.5, 1.0 if nm in ('oRiBomb1', 'oRiBomb2', 'oSeBox') else 0.5)
+        if nm in ('oHaRun1', 'oHaRun2'):  # 左向き
+            SPR[nm + 'L'] = (SPR[nm][0].transpose(Image.FLIP_LEFT_RIGHT), 0.5, 0.5)
 
 # ---- 詰める（高い順に棚に並べる）
 def group_of(name):
@@ -497,13 +515,15 @@ for nm in ['load_start', 'load_vs', 'load_story', 'load_raid']:
     big.append(single(f'{nm}.png', Image.open(f'{RAW}/bg/{nm}.png').convert('RGB')))
 for ch in ['minato', 'chloe', 'rin', 'serena', 'hanachan'] + SKINS:
     ac = load(f'{ch}/action.jpg' if os.path.exists(os.path.join(RAW, ch, 'action.jpg')) else f'{ch}/action.png')
-    if ch in SKINS:  # ふちに線が入っていることがあるので、ふち4pxをマゼンタでぬる
+    SOFT[0] = ch == 'hanachan'
+    if ch in SKINS or ch == 'hanachan':  # ふちに線が入っていることがあるので、ふち4pxをマゼンタでぬる
         ac = ac.copy()
         for sl in (np.s_[:4], np.s_[-4:], np.s_[:, :4], np.s_[:, -4:]):
             ac[sl] = (255, 0, 255)
     k = key(ac)
     x0, y0, x1, y1 = tight(k)
     big.append(single(f'act_{ch}.png', Image.fromarray(k[y0:y1, x0:x1], 'RGBA')))
+    SOFT[0] = False
 manifest['big'] = {'files': big}
 json.dump(manifest, open(f'{ATL}/manifest.json', 'w'), indent=1)
 for a_, t_ in ALIAS.items():

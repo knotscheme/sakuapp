@@ -52,6 +52,8 @@ M.Characters = {
 	{ id = "chloe", name = "クロエ", color = Color3.fromRGB(42, 79, 201), blast = 1, blastAt = 5, cost = 500, trait = "爆風が長い", unlock = { who = "minato", stage = "3-3", text = "ミナト編 3-3 をクリア" } },
 	{ id = "rin", name = "リン", color = Color3.fromRGB(120, 200, 80), fuse = 2.2, growFuse = -0.05, cost = 800, trait = "爆発が早い", unlock = { who = "chloe", stage = "3-3", text = "クロエ編 3-3 をクリア" } },
 	{ id = "serena", name = "セレナ", color = Color3.fromRGB(245, 225, 160), itemRate = 1.3, growItem = 0.05, cost = 1200, trait = "アイテムが出やすい", unlock = { who = "rin", stage = "3-3", text = "リン編 3-3 をクリア" } },
+	-- コード限定（ストーリーの編はない）
+	{ id = "hanachan", name = "はなちん", color = Color3.fromRGB(255, 150, 190), speed = 1.05, growSpeed = 0.01, itemRate = 1.1, growItem = 0.02, cost = 0, trait = "足とアイテムがちょっとずつ", noStory = true, unlock = { code = "HANACHAN", text = "コード「HANACHAN」を入力" } },
 }
 M.PLAYER_CHAR = 1 -- 最初のキャラ
 
@@ -184,6 +186,7 @@ M.Ougi = {
 	minato = { name = "スターダッシュ", desc = "向いている方へ最大5マス突進。通り道の敵に1ダメージ", LEN = 5, color = Color3.fromRGB(255, 96, 64) },
 	chloe = { name = "蒼の十字", desc = "上下左右、盤面の端まで届く十字の光。当たった敵に1ダメージ", color = Color3.fromRGB(80, 150, 255) },
 	rin = { name = "メカボム・カーニバル", desc = "敵の近くにメカボムを6個ばらまく。1秒後に十字に爆発", N = 6, DELAY = 1.0, color = Color3.fromRGB(130, 230, 90) },
+	hanachan = { name = "ピンクヒョウ・ダッシュ", desc = "向いている方へピンクのヒョウが盤面の端まで走る。幅3マスの敵に1ダメージ", color = Color3.fromRGB(255, 120, 180) },
 	serena = { name = "ゴールデンフィナーレ", desc = "まわり5×5の敵に1ダメージ。範囲の箱はこわれてアイテムが必ず出る", R = 2, color = Color3.fromRGB(255, 214, 90) },
 }
 M.OUGI_WAIT = 0.8 -- 奥義：カットインのあと発動するまでの秒数
@@ -253,6 +256,13 @@ M.BombSkins = {
 	{ id = "ice", name = "こおりボム", price = 5000 },
 	{ id = "cyber", name = "サイバーボム", price = 5000 },
 	{ id = "gold", name = "ゴールドボム", price = 8000 },
+	{ id = "hana", name = "はなちんボム", price = 0, code = "HANACHAN" },
+}
+
+-- プレゼントコード（大文字で書く。1人1回）。coins：コイン、char：仲間になるキャラ、bomb：ボムの着せかえ
+M.Codes = {
+	START = { coins = 1000 },
+	HANACHAN = { char = "hanachan", bomb = "hana" },
 }
 
 -- 試合中の文字スタンプ

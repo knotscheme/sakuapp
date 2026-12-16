@@ -643,7 +643,7 @@ local function checkUnlocks(prof: any): { string }
 	local got = {}
 	for _, c in Config.Characters do
 		local u = c.unlock
-		if u and not prof.own[c.id] then
+		if u and u.who and not prof.own[c.id] then
 			local key = if u.who == "minato" then u.stage else u.who .. ":" .. u.stage
 			if prof.st[key] then
 				prof.own[c.id] = true
@@ -1095,6 +1095,38 @@ local function doOugi(p: P): boolean
 			hitCells(hitSet)
 		end)
 		return true
+	elseif oid == "hanachan" then
+		-- ピンクヒョウ・ダッシュ：向いている方へ盤面の端まで（壁も箱もこえる）。幅3マス
+		local d = FDIR[p.f] or FDIR[1]
+		local cells = { { cx, cy } }
+		local hitSet: { [number]: boolean } = {}
+		local px, py = d[2], d[1] -- 横の向き
+		for i = 0, math.max(W, H) do
+			local x, y = cx + d[1] * i, cy + d[2] * i
+			if x < 1 or y < 1 or x > W or y > H then
+				break
+			end
+			if i > 0 then
+				table.insert(cells, { x, y })
+			end
+			for w = -1, 1 do
+				hitSet[Grid.key(x + px * w, y + py * w)] = true
+			end
+		end
+		local hits = {}
+		for _, q in ents do
+			if canHit(q) then
+				for _, c in Grid.cellsAt(q.x, q.y) do
+					if hitSet[Grid.key(c[1], c[2])] then
+						table.insert(hits, { q.x, q.y })
+						break
+					end
+				end
+			end
+		end
+		ev:FireAllClients({ t = "ougi", k = oid, uid = p.id, cells = cells, x = cx, y = cy, f = p.f, hits = hits })
+		hitCells(hitSet)
+		return true
 	elseif oid == "serena" then
 		-- ゴールデンフィナーレ：まわり5×5の敵にダメージ、箱はこわれてアイテム確定
 		local rad = Config.Ougi.serena.R
@@ -1423,7 +1455,7 @@ local function lobby(plr: Player, msg: any): boolean
 	elseif msg.t == "buyBomb" then
 		-- ボムの着せかえを買う（買ったらすぐつける）
 		local b = if type(msg.k) == "string" then BOMB_SKIN[msg.k] else nil
-		if b and not prof.bsu[b.id] and prof.coins >= b.price then
+		if b and not b.code and not prof.bsu[b.id] and prof.coins >= b.price then
 			prof.coins -= b.price
 			prof.bsu[b.id] = true
 			prof.bs = b.id
@@ -1525,6 +1557,34 @@ local function lobby(plr: Player, msg: any): boolean
 	elseif msg.t == "tutDone" then
 		prof.tut = true
 		Data.touch(uid)
+	elseif msg.t == "code" then
+		-- プレゼントコード（1人1回。大文字・小文字・空白は気にしない）
+		local raw = if type(msg.code) == "string" then msg.code else ""
+		local cd = string.upper((string.gsub(string.sub(raw, 1, 40), "%s", "")))
+		local def = Config.Codes[cd]
+		if cd == "" or not def then
+			ev:FireClient(plr, { t = "codeRes", ok = false, text = "そのコードは使えません" })
+		elseif prof.cd[cd] then
+			ev:FireClient(plr, { t = "codeRes", ok = false, text = "このコードはもう使いました" })
+		else
+			prof.cd[cd] = true
+			local got = {}
+			if def.coins then
+				prof.coins += def.coins
+				table.insert(got, def.coins .. "コイン")
+			end
+			if def.char and Stats.charIndex(def.char) and not prof.own[def.char] then
+				prof.own[def.char] = true
+				prof.lv[def.char] = prof.lv[def.char] or 1
+				table.insert(got, Config.Characters[Stats.charIndex(def.char) :: number].name .. "が仲間に")
+			end
+			if def.bomb and BOMB_SKIN[def.bomb] and not prof.bsu[def.bomb] then
+				prof.bsu[def.bomb] = true
+				table.insert(got, BOMB_SKIN[def.bomb].name)
+			end
+			Data.touch(uid)
+			ev:FireClient(plr, { t = "codeRes", ok = true, text = if #got > 0 then table.concat(got, "・") .. "！" else "受け取りました" })
+		end
 	elseif msg.t == "login" then
 		-- ログインボーナス（1日1回。7日でひとまわり）
 		local d = today()

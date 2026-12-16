@@ -1687,6 +1687,9 @@ do
 	type SPick = { b: ImageButton, face: ImageLabel, st: UIStroke }
 	local stPicks: { SPick } = {}
 	for i, c in Config.Characters do
+		if c.noStory then
+			continue
+		end
 		local b = Instance.new("ImageButton")
 		b.AutoButtonColor = false
 		b.BackgroundColor3 = NAVY
@@ -1717,10 +1720,14 @@ do
 		if not prof then
 			return "minato"
 		end
-		if storyWho ~= "" and prof.own[storyWho] then
+		local function storyOk(id: string): boolean
+			local ci = Stats.charIndex(id)
+			return prof ~= nil and prof.own[id] == true and ci ~= nil and not Config.Characters[ci].noStory
+		end
+		if storyWho ~= "" and storyOk(storyWho) then
 			return storyWho
 		end
-		return if prof.own[prof.sel] then prof.sel else "minato"
+		return if storyOk(prof.sel) then prof.sel else "minato"
 	end
 	local function skey(who: string, id: string): string
 		return if who == "minato" then id else who .. ":" .. id
@@ -1881,7 +1888,10 @@ do
 	end
 	local cCards: { CCard } = {}
 	for i, c in Config.Characters do
-		local f = card(pChar, UDim2.fromOffset(200, 296), UDim2.new(0.5, -424 + (i - 1) * 212, 0, 6))
+		local NC = #Config.Characters
+		local CWD = if NC >= 5 then 168 else 200
+		local GAP = CWD + (if NC >= 5 then 6 else 12)
+		local f = card(pChar, UDim2.fromOffset(CWD, 296), UDim2.new(0.5, -(NC * GAP - (GAP - CWD)) / 2 + (i - 1) * GAP, 0, 6))
 		-- 上の窓：章の夜景の上に立ち絵（上半身が見える）
 		local win = Instance.new("Frame")
 		win.BackgroundColor3 = Color3.fromRGB(20, 18, 40)
@@ -1909,7 +1919,7 @@ do
 		local face = uimg("face_" .. c.id, f, UDim2.fromOffset(1, 1), UDim2.fromOffset(0, 0))
 		face.Visible = false
 		-- 名前はリボンの上
-		local rib = uimg("resRibbonGray", f, UDim2.fromOffset(196, 64), UDim2.new(0.5, 0, 0, 134), Vector2.new(0.5, 0))
+		local rib = uimg("resRibbonGray", f, UDim2.fromOffset(CWD - 4, 64), UDim2.new(0.5, 0, 0, 134), Vector2.new(0.5, 0))
 		rib.ZIndex = 3
 		local nm = utext(rib, UDim2.new(0.6, 0, 0.5, 0), UDim2.fromScale(0.5, 0.42), 20, Color3.new(1, 1, 1), Vector2.new(0.5, 0.5))
 		nm.ZIndex = 4
@@ -1917,8 +1927,9 @@ do
 		local lv = utext(f, UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 196), 15, YEL)
 		local tr = utext(f, UDim2.new(1, -24, 0, 34), UDim2.fromOffset(12, 216), 13)
 		tr.TextWrapped = true
-		local use, useL = homeBtnMake(f, "使う", UDim2.fromOffset(84, 40), UDim2.new(0, 10, 1, -50))
-		local up, upL = homeBtnMake(f, "強化", UDim2.fromOffset(92, 40), UDim2.new(1, -102, 1, -50))
+		local bw = (CWD - 28) / 2
+		local use, useL = homeBtnMake(f, "使う", UDim2.fromOffset(bw, 40), UDim2.new(0, 12, 1, -52))
+		local up, upL = homeBtnMake(f, "強化", UDim2.fromOffset(bw, 40), UDim2.new(1, -12 - bw, 1, -52))
 		use.Activated:Connect(function()
 			ev:FireServer({ t = "sel", c = c.id })
 		end)
@@ -1926,7 +1937,7 @@ do
 			ev:FireServer({ t = "up", c = c.id })
 		end)
 		-- 着がえ（押すたびに いつもの服 → 持っているスキン → … と切りかえ）
-		local sk, skL = homeBtnMake(f, "着がえ", UDim2.fromOffset(92, 30), UDim2.new(1, -14, 0, 16), Vector2.new(1, 0))
+		local sk, skL = homeBtnMake(f, "着がえ", UDim2.fromOffset(84, 30), UDim2.new(1, -14, 0, 16), Vector2.new(1, 0))
 		skL.TextSize = 13
 		sk.ZIndex = 5
 		skL.ZIndex = 6
@@ -1968,7 +1979,7 @@ do
 
 	-- アジト：雇う・必殺技
 	local pHide = page("hideout")
-	local hireBox = card(pHide, UDim2.fromOffset(360, 290), UDim2.new(0.5, -380, 0, 24))
+	local hireBox = card(pHide, UDim2.fromOffset(360, 352), UDim2.new(0.5, -380, 0, 24))
 	local hireRib = uimg("resRibbon", hireBox, UDim2.fromOffset(330, 54), UDim2.new(0.5, 0, 0, -22), Vector2.new(0.5, 0))
 	hireRib.ZIndex = 3
 	local hireTitle = utext(hireRib, UDim2.new(0.66, 0, 0.5, 0), UDim2.fromScale(0.5, 0.42), 18, NAVY, Vector2.new(0.5, 0.5))
@@ -1977,7 +1988,7 @@ do
 	hireTitle.Text = "仲間（ストーリーで開放）"
 	type HRow = { f: Frame, l: TextLabel, b: ImageButton, bl: TextLabel, lock: ImageLabel? }
 	local hireRows: { [number]: HRow } = {}
-	local spBox = card(pHide, UDim2.fromOffset(420, 310), UDim2.new(0.5, 0, 0, 24))
+	local spBox = card(pHide, UDim2.fromOffset(420, 352), UDim2.new(0.5, 0, 0, 24))
 	local spRib = uimg("resRibbon", spBox, UDim2.fromOffset(330, 54), UDim2.new(0.5, 0, 0, -22), Vector2.new(0.5, 0))
 	spRib.ZIndex = 3
 	local spTitle = utext(spRib, UDim2.new(0.66, 0, 0.5, 0), UDim2.fromScale(0.5, 0.42), 18, NAVY, Vector2.new(0.5, 0.5))
@@ -1989,7 +2000,7 @@ do
 		local f = Instance.new("Frame")
 		f.BackgroundColor3 = Color3.fromRGB(14, 12, 34)
 		f.BackgroundTransparency = 0.35
-		f.Size = UDim2.new(1, -36, 0, if w > 0 then 72 else 60)
+		f.Size = UDim2.new(1, -36, 0, if w > 0 then 70 else 56)
 		f.Position = UDim2.fromOffset(18, y)
 		f.Parent = parent
 		Instance.new("UICorner", f).CornerRadius = UDim.new(0, 10)
@@ -2002,7 +2013,7 @@ do
 	end
 	for i = 2, #Config.Characters do
 		local c = Config.Characters[i]
-		local r = row(hireBox, 40 + (i - 2) * 80, 110)
+		local r = row(hireBox, 38 + (i - 2) * 76, 110)
 		local fc = uimg("face_" .. c.id, r.f, UDim2.fromOffset(56, 56), UDim2.new(0, 6, 0.5, 0), Vector2.new(0, 0.5))
 		Instance.new("UICorner", fc).CornerRadius = UDim.new(1, 0)
 		local fs = Instance.new("UIStroke")
@@ -2022,7 +2033,7 @@ do
 		hireRows[i] = r
 	end
 	for i, c in Config.Characters do
-		local r = row(spBox, 40 + (i - 1) * 66, 0)
+		local r = row(spBox, 38 + (i - 1) * 61, 0)
 		r.b.Visible = false
 		local fc = uimg("face_" .. c.id, r.f, UDim2.fromOffset(46, 46), UDim2.new(0, 6, 0.5, 0), Vector2.new(0, 0.5))
 		Instance.new("UICorner", fc).CornerRadius = UDim.new(1, 0)
@@ -2095,6 +2106,8 @@ do
 					ev:FireServer({ t = "bombSkin", k = id })
 					toast(name .. "をつけた")
 				end
+			elseif bk.code then
+				toast("プレゼントのコードで手に入ります")
 			elseif prof.coins >= price then
 				ev:FireServer({ t = "buyBomb", k = id })
 				toast(name .. "を買った！")
@@ -2127,15 +2140,18 @@ do
 					bk = b
 				end
 			end
-			bc.price.Text = if own then "持っている" else (if bk then tostring(bk.price) else "")
+			local codeOnly = bk ~= nil and bk.code ~= nil
+			bc.price.Text = if own then "持っている" elseif codeOnly then "コード限定" else (if bk then tostring(bk.price) else "")
 			bc.price.TextColor3 = if own then Color3.fromRGB(150, 230, 255) else YEL
-			bc.coin.Visible = not own
+			bc.coin.Visible = not own and not codeOnly
 			setImg(bc.tile, if cur == bc.id then "dTileGold" else "dTile")
 			bc.glow.Visible = cur == bc.id
 			if cur == bc.id then
 				btnState(bc.b, bc.bl, "つけている", false, true)
 			elseif own then
 				btnState(bc.b, bc.bl, "つける", true)
+			elseif codeOnly then
+				btnState(bc.b, bc.bl, "コードで入手", false)
 			else
 				btnState(bc.b, bc.bl, "買う", prof.coins >= (if bk then bk.price else 0))
 			end
@@ -2740,6 +2756,32 @@ do
 			b.Activated:Connect(function()
 				if b.Active then
 					ev:FireServer({ t = "login" })
+				end
+			end)
+			-- プレゼントコード
+			local f3 = pnRow(3, 64)
+			local cl3 = utext(f3, UDim2.fromOffset(110, 44), UDim2.new(0, 12, 0.5, 0), 15, YEL, Vector2.new(0, 0.5))
+			cl3.Text = "コード入力"
+			local box = Instance.new("TextBox")
+			box.Font = Enum.Font.GothamBold
+			box.TextSize = 18
+			box.TextColor3 = Color3.fromRGB(20, 20, 40)
+			box.PlaceholderText = "コードを入れてね"
+			box.PlaceholderColor3 = Color3.fromRGB(120, 120, 140)
+			box.Text = ""
+			box.ClearTextOnFocus = false
+			box.BackgroundColor3 = Color3.fromRGB(245, 240, 225)
+			box.AnchorPoint = Vector2.new(0, 0.5)
+			box.Position = UDim2.new(0, 124, 0.5, 0)
+			box.Size = UDim2.new(1, -124 - 140, 0, 40)
+			box:SetAttribute("noFit", true)
+			box.Parent = f3
+			Instance.new("UICorner", box).CornerRadius = UDim.new(0, 8)
+			local cb, cbl = homeBtnMake(f3, "受け取る", UDim2.fromOffset(120, 44), UDim2.new(1, -10, 0.5, 0), Vector2.new(1, 0.5))
+			btnState(cb, cbl, "受け取る", true)
+			cb.Activated:Connect(function()
+				if box.Text ~= "" then
+					ev:FireServer({ t = "code", code = box.Text })
 				end
 			end)
 		elseif pnKind == "ach" then
@@ -3624,7 +3666,7 @@ do
 	pickRow.BackgroundTransparency = 1
 	pickRow.AnchorPoint = Vector2.new(1, 1)
 	pickRow.Position = UDim2.new(0.5, -166, 1, -16)
-	pickRow.Size = UDim2.fromOffset(4 * 56, 54)
+	pickRow.Size = UDim2.fromOffset(#Config.Characters * 56, 54)
 	pickRow.Parent = tUi
 	local pickBtns: { [string]: { b: ImageButton, st: UIStroke } } = {}
 	for i, c in Config.Characters do
@@ -3819,7 +3861,8 @@ do
 		dim.Size = UDim2.fromScale(1, 1)
 		dim.ZIndex = 0
 		dim.Parent = g
-		tw(dim, 0.12, { BackgroundTransparency = 0.45 })
+		tw(dim, 0.12, { BackgroundTransparency = 0.7 }) -- 盤面が見えるように、暗くしすぎない
+		local bandH = if mineSide then 0.4 else 0.3 -- 相手の奥義は少し小さく
 		-- 斜めの帯（キャラの色＋黄色の背景グラフィック）
 		local band = Instance.new("Frame")
 		band.BorderSizePixel = 0
@@ -3828,13 +3871,14 @@ do
 		band.Size = UDim2.fromScale(1.6, 0)
 		band.Rotation = if mineSide then -7 else 7
 		band.BackgroundColor3 = col
+		band.BackgroundTransparency = 0.35
 		band.ZIndex = 2
 		band.Parent = g
 		local bg = Instance.new("ImageLabel")
 		bg.BackgroundTransparency = 1
 		bg.Image = IMG.home_bg or ""
 		bg.ScaleType = Enum.ScaleType.Crop
-		bg.ImageTransparency = 0.25
+		bg.ImageTransparency = 0.65
 		bg.Size = UDim2.fromScale(1, 1)
 		bg.ZIndex = 2
 		bg.Parent = band
@@ -3848,7 +3892,7 @@ do
 			edge.ZIndex = 3
 			edge.Parent = band
 		end
-		tw(band, 0.16, { Size = UDim2.fromScale(1.6, 0.5) }, Enum.EasingStyle.Back)
+		tw(band, 0.16, { Size = UDim2.fromScale(1.6, bandH) }, Enum.EasingStyle.Back)
 		-- 集中線（帯の中を走る白い線）
 		local lines = Instance.new("Frame")
 		lines.BackgroundTransparency = 1
@@ -3863,7 +3907,7 @@ do
 					local ln = Instance.new("Frame")
 					ln.BorderSizePixel = 0
 					ln.BackgroundColor3 = Color3.new(1, 1, 1)
-					ln.BackgroundTransparency = 0.15
+					ln.BackgroundTransparency = 0.45
 					ln.AnchorPoint = Vector2.new(0, 0.5)
 					ln.Size = UDim2.new(0.12 + math.random() * 0.25, 0, 0, math.random(3, 9))
 					ln.Position = UDim2.fromScale(if mineSide then 1.05 else -0.4, math.random())
@@ -3884,7 +3928,7 @@ do
 			a.Image = (if sk then IMG["act_" .. sk] else nil) or IMG["act_" .. k] or ""
 			a.ScaleType = Enum.ScaleType.Fit
 			a.AnchorPoint = Vector2.new(0.5, 0.5)
-			a.Size = UDim2.fromScale(0.62, 1.05)
+			a.Size = UDim2.fromScale(0.62, 1.05 * bandH / 0.5)
 			a.Position = UDim2.fromScale(if mineSide then 1.4 else -0.4, 0.5)
 			a.ZIndex = z
 			a.Parent = g
@@ -3899,8 +3943,9 @@ do
 		tw(hero, 0.16, { Position = UDim2.fromScale(x1, 0.5) })
 		tw(ghost, 0.22, { Position = UDim2.fromScale(x1 + (if mineSide then 0.03 else -0.03), 0.5) })
 		task.delay(0.16, function()
-			tw(hero, 0.5, { Position = UDim2.fromScale(x2, 0.5), Size = UDim2.fromScale(0.66, 1.12) }, Enum.EasingStyle.Linear)
-			tw(ghost, 0.5, { Position = UDim2.fromScale(x2 + (if mineSide then 0.05 else -0.05), 0.5), Size = UDim2.fromScale(0.72, 1.2), ImageTransparency = 0.7 }, Enum.EasingStyle.Linear)
+			local k2 = bandH / 0.5
+			tw(hero, 0.5, { Position = UDim2.fromScale(x2, 0.5), Size = UDim2.fromScale(0.66, 1.12 * k2) }, Enum.EasingStyle.Linear)
+			tw(ghost, 0.5, { Position = UDim2.fromScale(x2 + (if mineSide then 0.05 else -0.05), 0.5), Size = UDim2.fromScale(0.72, 1.2 * k2), ImageTransparency = 0.7 }, Enum.EasingStyle.Linear)
 		end)
 		-- 奥義名
 		local nm = Instance.new("TextLabel")
@@ -3970,7 +4015,7 @@ do
 	end
 
 	-- ためのオーラ（発動まで足元が光る）
-	local AURA = { minato = "oMiSpark", chloe = "oChCircle", rin = "oRiMark", serena = "oSeCircle" }
+	local AURA = { minato = "oMiSpark", chloe = "oChCircle", rin = "oRiMark", serena = "oSeCircle", hanachan = "oHaPaw" }
 	ougiStart = function(m: any)
 		sfx("sfx_full", 0.8)
 		sfx("sfx_special", 0.6)
@@ -4084,6 +4129,57 @@ do
 			end
 			task.delay(d, function()
 				shakeCam(1.0, 0.4)
+			end)
+		elseif k == "hanachan" then
+			-- ピンクのヒョウが走りぬける（足あとが残る）・当たった敵にひっかき
+			local c = m.cells
+			local d = ({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } })[m.f or 1] or { 1, 0 }
+			local left = d[1] < 0
+			local fr = if left then "L" else ""
+			local sx, sy = c[1][1] - d[1] * 2, c[1][2] - d[2] * 2
+			local last = c[#c]
+			local ex, ey = last[1] + d[1] * 2, last[2] + d[2] * 2
+			local cat = newSpr("oHaRun1" .. fr, kForWidth("oHaRun1", T * 2.2), { fz = T * 0.2 })
+			sprAt(cat, sx, sy)
+			local dist = math.abs(ex - sx) + math.abs(ey - sy)
+			local dur = math.clamp(dist * 0.045, 0.35, 0.8)
+			TS:Create(cat.att, TweenInfo.new(dur, Enum.EasingStyle.Linear), { WorldPosition = Vector3.new(ex * T, 0.05, ey * T + cat.fz) }):Play()
+			local run = true
+			task.spawn(function()
+				local n = 0
+				while run do
+					n += 1
+					sprSet(cat, (if n % 2 == 0 then "oHaRun1" else "oHaRun2") .. fr)
+					task.wait(0.07)
+				end
+			end)
+			task.delay(dur, function()
+				run = false
+				sprKill(cat)
+			end)
+			for i, cc in c do
+				task.delay(dur * (i + 1) / (#c + 4), function()
+					local paw = newSpr("oHaPaw", kForWidth("oHaPaw", T * 0.55), { flat = true })
+					sprAt(paw, cc[1], cc[2])
+					paw.img.Rotation = rotOf(d[1], d[2]) + 90 + (if i % 2 == 0 then 12 else -12)
+					task.delay(0.5, function()
+						TS:Create(paw.img, TweenInfo.new(0.6), { ImageTransparency = 1 }):Play()
+					end)
+					task.delay(1.15, function()
+						sprKill(paw)
+					end)
+				end)
+			end
+			for _, h in (m.hits or {}) do
+				local hx, hy = h[1], h[2]
+				local along = math.abs((hx - sx) * d[1] + (hy - sy) * d[2])
+				task.delay(math.clamp(along / math.max(dist, 1), 0, 1) * dur, function()
+					flash("oHaClaw", hx, hy, kForWidth("oHaClaw", T * 1.4), 0.5, { top = true }, 1.4)
+					sfx("sfx_boom", 0.5)
+				end)
+			end
+			task.delay(dur * 0.5, function()
+				shakeCam(0.8, 0.3)
 			end)
 		elseif k == "serena" then
 			-- 金の魔法陣 → 光の柱、箱は金に変わってこわれる
@@ -4619,6 +4715,13 @@ ev.OnClientEvent:Connect(function(m)
 	elseif m.t == "rankUp" then
 		sfx("sfx_full", 0.7)
 		toast("リーダーランクが " .. m.lv .. " に上がった！　+" .. m.coins .. "コイン")
+	elseif m.t == "codeRes" then
+		if m.ok then
+			sfx("sfx_coin", 0.8)
+			toast(m.text)
+		else
+			toast(m.text)
+		end
 	elseif m.t == "toast" then
 		hideTpLoad() -- 移動に失敗したとき
 		toast(m.text)
