@@ -163,7 +163,10 @@ for who in ['minato', 'chloe', 'rin', 'serena']:
         a = load(fp)
         k = key(a)
         x0, y0, x1, y1 = tight(k)
-        im = Image.fromarray(k[y0:y1, x0:x1], 'RGBA')
+        # 会話は上半身アップ（頭から腰あたりまで）。敵の胸から上の立ち絵と大きさをそろえる
+        bust = k[y0:y0 + int((y1 - y0) * 0.5)]
+        cx0, cy0, cx1, cy1 = tight(bust)
+        im = Image.fromarray(bust[cy0:cy1, cx0:cx1], 'RGBA')
         sc = 500 / im.height
         add(f'por_{who}_{ex}', im.resize((round(im.width * sc), 500), Image.LANCZOS), 0.5, 1.0)
 for ep_path, ep_ids in [('enemy/ch1_portraits.jpg', ['thug', 'guard', 'broker']), ('enemy/ch2_portraits.png', ['punk', 'collector', 'promoter']), ('enemy/ch3_portraits.png', ['dockman', 'courier', 'harborboss']), ('enemy/ch4_portraits.png', ['bellhop', 'concierge', 'madam']), ('enemy/ch5_portraits.png', ['researcher', 'secchief', 'director']), ('enemy/ch6_portraits.png', ['footman', 'keykeeper', 'patriarch']), ('enemy/ch7_portraits.png', ['crew', 'rightarm', 'lastboss'])]:

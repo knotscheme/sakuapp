@@ -1,7 +1,7 @@
 -- 自動生成（tools/rbx_audio.py）。手で直さない
 return {
 	["bgm_battle"] = "rbxassetid://1841067508",
-	["bgm_home"] = "rbxassetid://9038795532",
+	["bgm_home"] = "rbxassetid://1847692770",
 	["bgm_story"] = "rbxassetid://107651138576223",
 	["sfx_boom"] = "rbxassetid://90279123502873",
 	["sfx_coin"] = "rbxassetid://127645268874265",

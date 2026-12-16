@@ -9,7 +9,7 @@ ROBLOX_AUDIO = {
     'sfx_item': 17208319162,  # Roblox 公式「Roblox GUI - Pickup」（アイテム）
     'sfx_coin': 127645268874265,  # Roblox 公式「CoinTransfer_01」（コイン）
     'sfx_win': 1836473422,  # APM「Victory Fanfare Sting」（勝ち）
-    'bgm_home': 9038795532,  # APM「Rooftop Party」（ホーム）
+    'bgm_home': 1847692770,  # APM「Edm Party Time」（ホーム）
     'bgm_battle': 1841067508,  # APM「Starburst」（対戦）
     'bgm_story': 107651138576223,  # APM「Night Fight 1」（ストーリー）
 }

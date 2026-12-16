@@ -2512,8 +2512,8 @@ do
 	dLeft.BackgroundTransparency = 1
 	dLeft.ScaleType = Enum.ScaleType.Fit
 	dLeft.AnchorPoint = Vector2.new(0, 1)
-	dLeft.Position = UDim2.new(0.02, 0, 1, 0)
-	dLeft.Size = UDim2.fromScale(0.36, 0.92)
+	dLeft.Position = UDim2.new(0.02, 0, 0.74, 0) -- 上半身アップ（右の敵と同じ大きさ）
+	dLeft.Size = UDim2.fromScale(0.34, 0.6)
 	dLeft.Parent = dlgGui
 	local dRight = Instance.new("ImageLabel")
 	dRight.BackgroundTransparency = 1
