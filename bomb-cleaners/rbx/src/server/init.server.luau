@@ -292,6 +292,7 @@ Players.PlayerRemoving:Connect(function(plr)
 end)
 
 -- このキャラにとって、そのマスに入れないか
+-- 爆弾は、今その爆弾と少しでも重なっていれば通れる（置いた所・置かれた所から必ず出られる）
 local function blockedFor(p: P, cx: number, cy: number): boolean
 	local col = grid[cx]
 	local v = col and col[cy]
@@ -299,7 +300,7 @@ local function blockedFor(p: P, cx: number, cy: number): boolean
 		return true
 	end
 	local k = Grid.key(cx, cy)
-	return bombs[k] ~= nil and not p.pass[k]
+	return bombs[k] ~= nil and not p.pass[k] and not Grid.overlaps(p.x, p.y, cx, cy)
 end
 
 -- クライアントから届いた位置を確かめる
@@ -442,11 +443,19 @@ hurt = function(p: P, by: P?)
 	ev:FireAllClients({ t = "hit", uid = p.id, hp = p.hp })
 end
 
-local function placeBomb(p: P): boolean
+-- ax, ay：人が画面で立っている位置（サーバーの位置から近ければこちらのマスに置く）
+local function placeBomb(p: P, ax: number?, ay: number?): boolean
 	if p.down > 0 or match.phase ~= "play" or p.bombs >= maxBombs(p) then
 		return false
 	end
 	local cx, cy = Grid.round(p.x), Grid.round(p.y)
+	if ax and ay and math.abs(ax - p.x) + math.abs(ay - p.y) <= 1.0 then
+		local bx, by = Grid.round(ax), Grid.round(ay)
+		local col = grid[bx]
+		if col and col[by] == Grid.EMPTY then
+			cx, cy = bx, by
+		end
+	end
 	local k = Grid.key(cx, cy)
 	if bombs[k] or grid[cx][cy] ~= Grid.EMPTY then
 		return false
@@ -454,6 +463,7 @@ local function placeBomb(p: P): boolean
 	local fuse = charOf(p).fuse or R.FUSE
 	bombs[k] = { x = cx, y = cy, owner = p.id, team = p.team, t = now() + fuse, len = blastLen(p) }
 	p.bombs += 1
+	p.pass[k] = true -- 置いた本人は離れるまでOK
 	for _, q in ents do
 		if Grid.overlaps(q.x, q.y, cx, cy) then
 			q.pass[k] = true
@@ -489,7 +499,11 @@ ev.OnServerEvent:Connect(function(plr, msg: any)
 		return
 	end
 	if msg.t == "bomb" then
-		placeBomb(p)
+		local ax, ay = msg.x, msg.y
+		if type(ax) ~= "number" or type(ay) ~= "number" or ax ~= ax or ay ~= ay then
+			ax, ay = nil, nil
+		end
+		placeBomb(p, ax, ay)
 	elseif msg.t == "special" then
 		special(p)
 	end

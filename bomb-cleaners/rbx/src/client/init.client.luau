@@ -389,7 +389,7 @@ local stickDir = 0
 
 local function placeBomb()
 	if mine.ready and not mine.down then
-		ev:FireServer({ t = "bomb" })
+		ev:FireServer({ t = "bomb", x = mine.x, y = mine.y })
 	end
 end
 
@@ -705,7 +705,8 @@ local function blocked(cx: number, cy: number): boolean
 		return true
 	end
 	local k = Grid.key(cx, cy)
-	return bombs[k] ~= nil and not passOK[k]
+	-- 爆弾は、今その爆弾と少しでも重なっていれば通れる
+	return bombs[k] ~= nil and not passOK[k] and not Grid.overlaps(mine.x, mine.y, cx, cy)
 end
 
 local sendT = 0
