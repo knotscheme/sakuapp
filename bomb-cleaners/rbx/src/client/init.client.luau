@@ -405,7 +405,10 @@ local blastFx
 do
 	-- キャラ
 	------------------------------------------------------------------------
-	CH_IDS = { "minato", "chloe", "rin", "serena" }
+	CH_IDS = {}
+	for i, ch in Config.Characters do
+		CH_IDS[i] = ch.id
+	end
 	local CH_K = 0.068 -- キャラを大きめに
 	local DIR_P = { "r_", "l_", "f_", "b_" }
 	type Av = {
@@ -1927,22 +1930,31 @@ do
 	-- 顔が窓の上のほう（リボンにかからない所）に、同じくらいの大きさで出るように置く
 	local function placeAct(a: ImageLabel, id: string)
 		local fdat = ACT_FACE[id] or { 0.5, 0.2, 0.18, 1 }
-		local h = 62 / fdat[3]
+		-- 窓が高いとき（大きい画面）は少し大きく
+		local wy = (a.Parent :: GuiObject).AbsoluteSize.Y
+		local k = if wy > 150 then math.min(wy / 150, 1.5) else 1
+		local h = 62 * k / fdat[3]
 		a.Size = UDim2.fromOffset(h * fdat[4], h)
 		a.AnchorPoint = Vector2.new(fdat[1], fdat[2])
-		a.Position = UDim2.new(0.5, 0, 0, 56)
+		a.Position = UDim2.new(0.5, 0, 0, 56 * k)
+		a:SetAttribute("act", id)
 	end
 	for i, c in Config.Characters do
 		local NC = #Config.Characters
 		local CWD = if NC >= 5 then 168 else 200
 		local GAP = CWD + (if NC >= 5 then 6 else 12)
-		local f = card(pChar, UDim2.fromOffset(CWD, 296), UDim2.new(0.5, -(NC * GAP - (GAP - CWD)) / 2 + (i - 1) * GAP, 0, 6))
+		-- 下のタブまで使う（小さい画面でも 296 より小さくしない）
+		local f = card(pChar, UDim2.new(0, CWD, 1, -70), UDim2.new(0.5, -(NC * GAP - (GAP - CWD)) / 2 + (i - 1) * GAP, 0, 6))
+		local csz = Instance.new("UISizeConstraint")
+		csz.MinSize = Vector2.new(CWD, 296)
+		csz.MaxSize = Vector2.new(CWD, 400)
+		csz.Parent = f
 		-- 上の窓：章の夜景の上に立ち絵（上半身が見える）
 		local win = Instance.new("Frame")
 		win.BackgroundColor3 = Color3.fromRGB(20, 18, 40)
 		win.ClipsDescendants = true
 		win.Position = UDim2.fromOffset(12, 12)
-		win.Size = UDim2.new(1, -24, 0, 150)
+		win.Size = UDim2.new(1, -24, 1, -146)
 		win.Parent = f
 		Instance.new("UICorner", win).CornerRadius = UDim.new(0, 10)
 		local wbg = Instance.new("ImageLabel")
@@ -1956,17 +1968,23 @@ do
 		art.BackgroundTransparency = 1
 		art.ScaleType = Enum.ScaleType.Stretch
 		art.Parent = win
+		win:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+			local id = art:GetAttribute("act")
+			if type(id) == "string" then
+				placeAct(art, id)
+			end
+		end)
 		-- 小さい顔（まだ仲間でないときのシルエット用に残す）
 		local face = uimg("face_" .. c.id, f, UDim2.fromOffset(1, 1), UDim2.fromOffset(0, 0))
 		face.Visible = false
 		-- 名前はリボンの上
-		local rib = uimg("resRibbonGray", f, UDim2.fromOffset(CWD - 4, 64), UDim2.new(0.5, 0, 0, 134), Vector2.new(0.5, 0))
+		local rib = uimg("resRibbonGray", f, UDim2.fromOffset(CWD - 4, 64), UDim2.new(0.5, 0, 1, -162), Vector2.new(0.5, 0))
 		rib.ZIndex = 3
 		local nm = utext(rib, UDim2.new(0.6, 0, 0.5, 0), UDim2.fromScale(0.5, 0.42), 20, Color3.new(1, 1, 1), Vector2.new(0.5, 0.5))
 		nm.ZIndex = 4
 		nm.Text = c.name
-		local lv = utext(f, UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 190), 15, YEL)
-		local tr = utext(f, UDim2.new(1, -24, 0, 32), UDim2.fromOffset(12, 209), 12)
+		local lv = utext(f, UDim2.new(1, 0, 0, 20), UDim2.new(0, 0, 1, -106), 15, YEL)
+		local tr = utext(f, UDim2.new(1, -24, 0, 32), UDim2.new(0, 12, 1, -87), 12)
 		tr.TextWrapped = true
 		local bw = (CWD - 28) / 2
 		local use, useL = homeBtnMake(f, "使う", UDim2.fromOffset(bw, 36), UDim2.new(0, 12, 1, -48))
@@ -2105,9 +2123,9 @@ do
 
 	-- ショップ：ボムの着せかえ（コインで買う・つける）
 	local pShop = page("shop")
-	local shopRib = uimg("resRibbon", pShop, UDim2.fromOffset(370, 72), UDim2.new(0.5, 0, 0, -22), Vector2.new(0.5, 0))
+	local shopRib = uimg("resRibbon", pShop, UDim2.fromOffset(340, 60), UDim2.new(0.5, 0, 0, -8), Vector2.new(0.5, 0))
 	shopRib.ScaleType = Enum.ScaleType.Stretch
-	local shopTitle = utext(shopRib, UDim2.new(0.68, 0, 0, 24), UDim2.new(0.5, 0, 0, 24), 15, NAVY, Vector2.new(0.5, 0.5))
+	local shopTitle = utext(shopRib, UDim2.new(0.7, 0, 0, 22), UDim2.new(0.5, 0, 0, 20), 14, NAVY, Vector2.new(0.5, 0.5))
 	shopTitle.TextStrokeTransparency = 1
 	shopTitle.Text = "ボムの着せかえ（爆風の色も変わる）"
 	type BCard = { b: ImageButton, bl: TextLabel, price: TextLabel, id: string, tile: ImageLabel, glow: ImageLabel, coin: ImageLabel }
@@ -2121,7 +2139,7 @@ do
 		local f = Instance.new("Frame")
 		f.BackgroundTransparency = 1
 		f.Size = UDim2.fromOffset(190, 150)
-		f.Position = UDim2.new(0.5, -392 + col * 198, 0, 40 + rw * 158)
+		f.Position = UDim2.new(0.5, -392 + col * 198, 0, 50 + rw * 155)
 		f.Parent = pShop
 		local tile = uimg("dTile", f, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0))
 		tile.ScaleType = Enum.ScaleType.Slice
