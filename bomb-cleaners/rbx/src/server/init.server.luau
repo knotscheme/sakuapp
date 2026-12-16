@@ -1174,8 +1174,8 @@ local function lobby(plr: Player, msg: any): boolean
 	elseif msg.t == "mclaim" then
 		-- ミッションの報酬を受け取る
 		dailyFix(prof)
-		for _, m in Config.Daily.MISSIONS do
-			if m.id == c and not prof.dm.got[c] and (prof.dm.c[c] or 0) >= m.n then
+		for _, m in Config.Daily.missions(today()) do
+			if m.id == c and not prof.dm.got[c] and (prof.dm.c[m.key] or 0) >= m.n then
 				prof.dm.got[c] = true
 				prof.coins += m.coins
 				Data.touch(uid)

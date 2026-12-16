@@ -38,7 +38,12 @@ function M.flush(uid: number?)
 	else
 		list = pending
 	end
-	for id, v in list do
+	local ids = {}
+	for id in list do
+		table.insert(ids, id)
+	end
+	for _, id in ids do
+		local v = list[id]
 		pending[id] = nil
 		for _, k in KINDS do
 			local n = if k == "ko" then v.ko else v.win
@@ -106,6 +111,10 @@ function M.get(): { [string]: any }
 	end
 	return cache
 end
+
+game:BindToClose(function()
+	M.flush(nil)
+end)
 
 task.spawn(function()
 	while true do

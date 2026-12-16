@@ -151,6 +151,9 @@ function M.load(plr: Player): Profile
 		end
 	end
 	local p = fix(d)
+	if plr.Parent == nil then
+		return p -- 読みこみ中に抜けた：残さない（あとで古いデータで上書きしないように）
+	end
 	profiles[uid] = p
 	ok[uid] = good
 	return p
@@ -170,13 +173,19 @@ function M.save(uid: number)
 		return
 	end
 	dirty[uid] = nil
-	pcall(function()
+	local good = pcall(function()
 		(store :: DataStore):SetAsync("u_" .. uid, p)
 	end)
+	if not good and profiles[uid] == p then
+		dirty[uid] = true -- 失敗したら次の保存でもう一度
+	end
 end
 
 function M.drop(uid: number)
-	M.save(uid)
+	-- 変わっていなければ保存しない（移動先のサーバーの新しいデータを古いデータで上書きしないため）
+	if dirty[uid] then
+		M.save(uid)
+	end
 	profiles[uid] = nil
 	ok[uid] = nil
 	dirty[uid] = nil
@@ -186,7 +195,11 @@ end
 task.spawn(function()
 	while true do
 		task.wait(60)
+		local list = {}
 		for uid in dirty do
+			table.insert(list, uid)
+		end
+		for _, uid in list do
 			M.save(uid)
 		end
 	end

@@ -233,18 +233,52 @@ M.Assets = {
 
 -- デイリーミッション（日本時間の0時に更新）とログインボーナス（7日でひとまわり）
 M.Daily = {
-	MISSIONS = {
-		{ id = "play", name = "対戦を3回あそぶ", n = 3, coins = 100 },
-		{ id = "box", name = "箱を30個こわす", n = 30, coins = 80 },
-		{ id = "ko", name = "相手を5回気絶させる", n = 5, coins = 100 },
-		{ id = "story", name = "ストーリーを1回クリア", n = 1, coins = 120 },
+	-- 日ごとにこの中から4つ（同じ種類は1日1つ）。key は数えるもの
+	POOL = {
+		{ id = "play3", key = "play", name = "対戦を3回あそぶ", n = 3, coins = 100 },
+		{ id = "play5", key = "play", name = "対戦を5回あそぶ", n = 5, coins = 180 },
+		{ id = "box30", key = "box", name = "箱を30個こわす", n = 30, coins = 80 },
+		{ id = "box60", key = "box", name = "箱を60個こわす", n = 60, coins = 150 },
+		{ id = "ko5", key = "ko", name = "相手を5回気絶させる", n = 5, coins = 100 },
+		{ id = "ko10", key = "ko", name = "相手を10回気絶させる", n = 10, coins = 180 },
+		{ id = "story1", key = "story", name = "ストーリーを1回クリア", n = 1, coins = 120 },
+		{ id = "win2", key = "win", name = "対戦で2回勝つ", n = 2, coins = 150 },
+		{ id = "ougi3", key = "ougi", name = "奥義を3回使う", n = 3, coins = 100 },
+		{ id = "ougiko1", key = "ougiko", name = "奥義で1人撃破する", n = 1, coins = 120 },
 	},
+	COUNT = 4,
 	LOGIN = { 50, 60, 80, 100, 120, 150, 300 },
 	TZ = 9 * 3600, -- 日本時間
 }
 
+-- その日のミッション（日の番号から決まる。サーバーと画面で同じになる）
+function M.Daily.missions(day: number): { any }
+	local rng = Random.new(day * 7919 + 13)
+	local idx = {}
+	for i = 1, #M.Daily.POOL do
+		idx[i] = i
+	end
+	for i = #idx, 2, -1 do
+		local j = rng:NextInteger(1, i)
+		idx[i], idx[j] = idx[j], idx[i]
+	end
+	local out, used = {}, {}
+	for _, i in idx do
+		local m = M.Daily.POOL[i]
+		if not used[m.key] then
+			used[m.key] = true
+			table.insert(out, m)
+			if #out >= M.Daily.COUNT then
+				break
+			end
+		end
+	end
+	return out
+end
+
 -- お知らせ（新しい順）
 M.News = {
+	{ date = "12/16", title = "キャラ専用の奥義・ランキングなど", body = "4人それぞれの奥義を追加しました。ほかに週間ランキング、実績、ストーリーの星、文字スタンプ、日替わりのデイリーミッション、試合ごとに変わるルールが入りました。" },
 	{ date = "12/16", title = "クロエ・リン・セレナのストーリー公開", body = "第1章「ネオンの路地裏」を、クロエ・リン・セレナでも遊べるようになりました。ストーリー画面の上でキャラを選んでください。" },
 	{ date = "12/16", title = "デイリーミッションとログインボーナス", body = "毎日のミッションをクリアするとコインがもらえます。ログインボーナスは7日でひとまわりです。" },
 	{ date = "12/16", title = "BOMB CLEANERS 公開", body = "夜の街のお片付け、はじめました。3対3の対戦とストーリーを楽しんでください。" },

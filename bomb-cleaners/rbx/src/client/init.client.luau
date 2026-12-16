@@ -1951,8 +1951,8 @@ do
 			return false
 		end
 		local fresh = prof.dm.day ~= srvToday
-		for _, m in Config.Daily.MISSIONS do
-			local c = if fresh then 0 else (prof.dm.c[m.id] or 0)
+		for _, m in Config.Daily.missions(srvToday) do
+			local c = if fresh then 0 else (prof.dm.c[m.key] or 0)
 			if c >= m.n and not (not fresh and prof.dm.got[m.id]) then
 				return true
 			end
@@ -2005,8 +2005,8 @@ do
 		if pnKind == "mission" then
 			pnTitle.Text = "デイリーミッション"
 			local fresh = prof.dm.day ~= srvToday
-			for i, m in Config.Daily.MISSIONS do
-				local c = if fresh then 0 else (prof.dm.c[m.id] or 0)
+			for i, m in Config.Daily.missions(srvToday) do
+				local c = if fresh then 0 else (prof.dm.c[m.key] or 0)
 				local got = not fresh and prof.dm.got[m.id] == true
 				local f = pnRow(i, 64)
 				local l = utext(f, UDim2.new(1, -170, 1, 0), UDim2.fromOffset(14, 0), 17)
@@ -2749,6 +2749,23 @@ do
 		pickBtns[c.id] = { b = b, st = st }
 	end
 
+	-- 友だちを招待（Roblox の招待画面）
+	local tInv = homeBtnMake(tUi, "友だちを招待", UDim2.fromOffset(170, 44), UDim2.new(1, -16, 0, 14), Vector2.new(1, 0))
+	tInv.Activated:Connect(function()
+		task.spawn(function()
+			local SS2 = game:GetService("SocialService")
+			local okC, can = pcall(function()
+				return SS2:CanSendGameInviteAsync(me)
+			end)
+			if okC and can then
+				pcall(function()
+					SS2:PromptGameInvite(me)
+				end)
+			else
+				toast("この端末では招待を送れません")
+			end
+		end)
+	end)
 	local tReady, tReadyL = homeBtnMake(tUi, "準備OK", UDim2.fromOffset(200, 54), UDim2.new(0.5, 10, 1, -16), Vector2.new(0, 1))
 	local tBack = homeBtnMake(tUi, "もどる", UDim2.fromOffset(140, 54), UDim2.new(0.5, -10, 1, -16), Vector2.new(1, 1))
 	local myRdy = false
@@ -3361,9 +3378,15 @@ do
 		mvpArt.Position = UDim2.new(0, 60, 1, -40)
 		mvpArt.ImageTransparency = 1
 		TS:Create(mvpArt, TweenInfo.new(0.45, Enum.EasingStyle.Quad), { Position = UDim2.new(0, 190, 1, -40), ImageTransparency = 0 }):Play()
-		task.delay(math.max(1, Config.Match.RESULT - 1.4), function()
-			if seq == my then
-				g.Enabled = false
+		task.spawn(function()
+			local t0 = os.clock()
+			while seq == my and g.Enabled do
+				-- 時間が来たか、ホームへ戻った・次の試合に入ったら閉じる
+				if os.clock() - t0 > math.max(1, Config.Match.RESULT - 1.4) or homeGui.Enabled or phase ~= "result" then
+					g.Enabled = false
+					break
+				end
+				task.wait(0.2)
 			end
 		end)
 	end
