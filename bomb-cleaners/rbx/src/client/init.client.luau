@@ -3635,7 +3635,7 @@ do
 	tRule.RichText = true
 	local tTime = utext(tUi, UDim2.fromOffset(400, 24), UDim2.new(0.5, 0, 0, 52), 18, CREAM, Vector2.new(0.5, 0))
 	local tHint = utext(tUi, UDim2.fromOffset(600, 20), UDim2.new(0.5, 0, 1, -86), 14, CREAM, Vector2.new(0.5, 0))
-	tHint.Text = "CPU の枠をタップで移動　人の枠をタップで入れかえのお願い　左下の顔でキャラ変更"
+	tHint.Text = "CPU の枠をタップで移動　人の枠をタップで入れかえのお願い　自分の枠か「キャラ変更」でキャラを変える"
 	tHint.Position = UDim2.new(0.5, 0, 0, 404)
 	local vs = utext(tUi, UDim2.fromOffset(80, 60), UDim2.new(0.5, 0, 0, 80 + 147), 40, YEL, Vector2.new(0.5, 0.5))
 	vs.Text = "VS"
@@ -3649,6 +3649,7 @@ do
 
 	type TSlot = { b: ImageButton, st: UIStroke, ring: ImageLabel, face: ImageLabel, name: TextLabel, sub: TextLabel, stat: TextLabel, you: TextLabel, bgi: ImageLabel?, ok: ImageLabel }
 	local tSlots: { TSlot } = {}
+	local openPick: () -> () = function() end -- キャラ選びの窓（下で作る）
 	local RED = Color3.fromRGB(255, 107, 107)
 	local BLUE = Color3.fromRGB(90, 200, 255)
 	for slot = 1, Config.Match.TEAM_SIZE * 2 do
@@ -3691,33 +3692,83 @@ do
 		you.Text = "あなた"
 		you.Visible = false
 		b.Activated:Connect(function()
+			if you.Visible then
+				openPick() -- 自分の枠：キャラを変える
+				return
+			end
 			ev:FireServer({ t = "slot", s = slot })
 		end)
 		tSlots[slot] = { b = b, st = st, ring = ring, face = face, name = name, sub = sub, stat = stat, you = you, bgi = bgi, ok = ok }
 	end
 
-	-- キャラを変える（雇っているキャラだけ）
-	local pickRow = Instance.new("Frame")
-	pickRow.BackgroundTransparency = 1
-	pickRow.AnchorPoint = Vector2.new(1, 1)
-	pickRow.Position = UDim2.new(0.5, -166, 1, -16)
-	pickRow.Size = UDim2.fromOffset(#Config.Characters * 56, 54)
-	pickRow.Parent = tUi
+	-- キャラを変える：ボタン1つ → 一覧の窓（人数が増えてもスクロールで選べる）
+	local pickBtn, pickBtnL = homeBtnMake(tUi, "キャラ変更", UDim2.fromOffset(190, 54), UDim2.new(0.5, -166, 1, -16), Vector2.new(1, 1))
+	pickBtnL.Position = UDim2.new(0.5, 22, 0.5, 0)
+	pickBtnL.Size = UDim2.new(1, -70, 0.7, 0)
+	local pickFace = uimg("face_minato", pickBtn, UDim2.fromOffset(42, 42), UDim2.new(0, 10, 0.5, 0), Vector2.new(0, 0.5))
+	Instance.new("UICorner", pickFace).CornerRadius = UDim.new(1, 0)
+	local pickWin = Instance.new("TextButton") -- うしろを押すと閉じる
+	pickWin.Text = ""
+	pickWin.AutoButtonColor = false
+	pickWin.BackgroundColor3 = Color3.new(0, 0, 0)
+	pickWin.BackgroundTransparency = 0.45
+	pickWin.Size = UDim2.fromScale(1, 1)
+	pickWin.ZIndex = 20
+	pickWin.Visible = false
+	pickWin.Parent = tUi
+	local pickCard = card(pickWin, UDim2.fromOffset(620, 260), UDim2.fromScale(0.5, 0.5))
+	pickCard.AnchorPoint = Vector2.new(0.5, 0.5)
+	pickCard.Active = true
+	local pickTitle = utext(pickCard, UDim2.new(1, -120, 0, 30), UDim2.fromOffset(24, 14), 20, YEL)
+	pickTitle.TextXAlignment = Enum.TextXAlignment.Left
+	pickTitle.Text = "使うキャラを選ぶ"
+	local pickClose = homeBtnMake(pickCard, "とじる", UDim2.fromOffset(100, 36), UDim2.new(1, -18, 0, 12), Vector2.new(1, 0))
+	local pickList = Instance.new("ScrollingFrame")
+	pickList.BackgroundTransparency = 1
+	pickList.BorderSizePixel = 0
+	pickList.Position = UDim2.fromOffset(20, 56)
+	pickList.Size = UDim2.new(1, -40, 1, -72)
+	pickList.CanvasSize = UDim2.new()
+	pickList.AutomaticCanvasSize = Enum.AutomaticSize.X
+	pickList.ScrollingDirection = Enum.ScrollingDirection.X
+	pickList.ScrollBarThickness = 6
+	pickList.ScrollBarImageColor3 = YEL
+	pickList.Parent = pickCard
+	local pgl = Instance.new("UIListLayout")
+	pgl.FillDirection = Enum.FillDirection.Horizontal
+	pgl.Padding = UDim.new(0, 10)
+	pgl.SortOrder = Enum.SortOrder.LayoutOrder
+	pgl.Parent = pickList
+	openPick = function()
+		pickWin.Visible = true
+	end
+	pickBtn.Activated:Connect(openPick)
+	pickClose.Activated:Connect(function()
+		pickWin.Visible = false
+	end)
+	pickWin.Activated:Connect(function()
+		pickWin.Visible = false
+	end)
 	local pickBtns: { [string]: { b: ImageButton, st: UIStroke } } = {}
 	for i, c in Config.Characters do
 		local b = Instance.new("ImageButton")
 		b.AutoButtonColor = false
 		b.BackgroundColor3 = NAVY
-		b.Size = UDim2.fromOffset(50, 50)
-		b.Position = UDim2.fromOffset((i - 1) * 56, 2)
-		b.Parent = pickRow
-		Instance.new("UICorner", b).CornerRadius = UDim.new(1, 0)
+		b.Size = UDim2.fromOffset(100, 168)
+		b.LayoutOrder = i
+		b.Parent = pickList
+		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 12)
 		local st = Instance.new("UIStroke")
 		st.Thickness = 3
 		st.Color = YEL
 		st.Parent = b
-		local f = uimg("face_" .. c.id, b, UDim2.fromScale(0.92, 0.92), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
+		local f = uimg("face_" .. c.id, b, UDim2.fromOffset(80, 80), UDim2.new(0.5, 0, 0, 10), Vector2.new(0.5, 0))
 		Instance.new("UICorner", f).CornerRadius = UDim.new(1, 0)
+		local nl = utext(b, UDim2.new(1, -8, 0, 22), UDim2.new(0.5, 0, 0, 96), 16, CREAM, Vector2.new(0.5, 0))
+		nl.Text = c.name
+		local tl = utext(b, UDim2.new(1, -10, 0, 40), UDim2.new(0.5, 0, 0, 120), 11, YEL, Vector2.new(0.5, 0))
+		tl.TextWrapped = true
+		tl.Text = c.trait
 		b.Activated:Connect(function()
 			if prof and not prof.own[c.id] then
 				toast(c.name .. "は" .. (if c.unlock then c.unlock.text else "ストーリーをクリア") .. "すると仲間になります")
@@ -3725,8 +3776,15 @@ do
 			end
 			sfx("sfx_tap", 0.5)
 			ev:FireServer({ t = "pick", c = c.id })
+			pickWin.Visible = false
 		end)
 		pickBtns[c.id] = { b = b, st = st }
+	end
+	-- 窓の中身は、ほかの画面より手前に出す
+	for _, d in pickWin:GetDescendants() do
+		if d:IsA("GuiObject") then
+			d.ZIndex += 20
+		end
 	end
 
 	-- 友だちを招待（Roblox の招待画面）
@@ -3809,6 +3867,9 @@ do
 			if d.uid == me.UserId then
 				myC = d.c
 			end
+		end
+		if myC ~= "" then
+			setImg(pickFace, "face_" .. myC)
 		end
 		for id, pb in pickBtns do
 			local own = prof ~= nil and prof.own[id] == true
