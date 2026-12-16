@@ -1158,8 +1158,51 @@ stHead.Text = "第1章　ネオンの路地裏（ミナト編）"
 type SCard = { f: Frame, l: TextLabel, b: ImageButton, bl: TextLabel }
 local stCards: { SCard } = {}
 local toast: (string) -> () = function() end
+local storyWho = "" -- ストーリーで選んでいるキャラ（空なら使用中のキャラ）
+local drawHomeRef: () -> () = function() end
+-- キャラ選び（だれの編を遊ぶか）
+type SPick = { b: ImageButton, face: ImageLabel, st: UIStroke }
+local stPicks: { SPick } = {}
+for i, c in Config.Characters do
+	local b = Instance.new("ImageButton")
+	b.AutoButtonColor = false
+	b.BackgroundColor3 = NAVY
+	b.BackgroundTransparency = 0.1
+	b.Size = UDim2.fromOffset(56, 56)
+	b.AnchorPoint = Vector2.new(0.5, 0)
+	b.Position = UDim2.new(0.5, (i - 2.5) * 66, 0, 42)
+	b.Parent = pStory
+	Instance.new("UICorner", b).CornerRadius = UDim.new(1, 0)
+	local st = Instance.new("UIStroke")
+	st.Thickness = 3
+	st.Color = YEL
+	st.Parent = b
+	local face = uimg("face_" .. c.id, b, UDim2.fromScale(0.9, 0.9), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
+	Instance.new("UICorner", face).CornerRadius = UDim.new(1, 0)
+	b.Activated:Connect(function()
+		if prof and not prof.own[c.id] then
+			toast(c.name .. "はアジトで雇うと遊べます")
+			return
+		end
+		storyWho = c.id
+		drawHomeRef()
+	end)
+	stPicks[i] = { b = b, face = face, st = st }
+end
+local function curWho(): string
+	if not prof then
+		return "minato"
+	end
+	if storyWho ~= "" and prof.own[storyWho] then
+		return storyWho
+	end
+	return if prof.own[prof.sel] then prof.sel else "minato"
+end
+local function skey(who: string, id: string): string
+	return if who == "minato" then id else who .. ":" .. id
+end
 for i, st in Config.Story do
-	local f = card(pStory, UDim2.fromOffset(250, 200), UDim2.new(0.5, -385 + (i - 1) * 260, 0, 50))
+	local f = card(pStory, UDim2.fromOffset(250, 186), UDim2.new(0.5, -385 + (i - 1) * 260, 0, 108))
 	local l = utext(f, UDim2.new(1, -16, 0, 130), UDim2.fromOffset(8, 6), 16)
 	l.RichText = true
 	l.TextWrapped = true
@@ -1167,7 +1210,7 @@ for i, st in Config.Story do
 	local b, bl = homeBtnMake(f, "出撃", UDim2.fromOffset(150, 46), UDim2.new(0.5, 0, 1, -10), Vector2.new(0.5, 1))
 	b.Activated:Connect(function()
 		if b.Active then
-			ev:FireServer({ t = "story", c = st.id })
+			ev:FireServer({ t = "story", c = st.id, w = curWho() })
 			toast("現場へ移動中…")
 		end
 	end)
@@ -1304,10 +1347,19 @@ local function drawHome()
 			btnState(r.b, r.bl, "雇う " .. c.cost, prof.coins >= c.cost)
 		end
 	end
+	local who = curWho()
+	local wci = Stats.charIndex(who) or 1
+	stHead.Text = "第1章　ネオンの路地裏（" .. Config.Characters[wci].name .. "編）"
+	for i, c in Config.Characters do
+		local pk = stPicks[i]
+		local own = prof.own[c.id] == true
+		pk.face.ImageTransparency = if own then 0 else 0.6
+		pk.st.Enabled = c.id == who
+	end
 	for i, st in Config.Story do
 		local sc2 = stCards[i]
-		local rec = prof.st and prof.st[st.id]
-		local open = i == 1 or (prof.st and prof.st[Config.Story[i - 1].id] ~= nil)
+		local rec = prof.st and prof.st[skey(who, st.id)]
+		local open = i == 1 or (prof.st and prof.st[skey(who, Config.Story[i - 1].id)] ~= nil)
 		local txt = "<font size=\"26\"><b>" .. st.id .. "</b></font>\n" .. st.sub
 		if rec then
 			txt ..= "\n<font color=\"#FFD21E\">クリア済み　ベスト " .. rec.best .. "</font>"
@@ -1351,6 +1403,7 @@ showTab = function(name: string)
 	actImg.Visible = name == "home"
 	drawHome()
 end
+drawHomeRef = drawHome
 showTab("home")
 
 local function openHome()
@@ -1461,6 +1514,7 @@ end
 local Script = require(Shared:WaitForChild("StoryScript")) :: any
 local storyMode = false
 local storyStage = ""
+local storyHero = "minato" -- 今のストーリーの主人公
 
 -- 短いお知らせ
 local toastGui = Instance.new("ScreenGui")
@@ -1579,10 +1633,10 @@ local function runDialogue(lines: { any }, bg: string, enemy: string, done: () -
 			return
 		end
 		local who, face, text = ln[1], ln[2], ln[3]
-		local isMe = who == "minato"
+		local isMe = who == storyHero
 		dName.Text = Script.names[who] or who
 		if isMe then
-			setImg(dLeft, "por_minato_" .. face)
+			setImg(dLeft, "por_" .. storyHero .. "_" .. face)
 		else
 			setImg(dRight, "por_" .. who .. "_" .. face)
 		end
@@ -1606,7 +1660,7 @@ local function runDialogue(lines: { any }, bg: string, enemy: string, done: () -
 		end)
 	end
 	-- 最初の立ち絵
-	setImg(dLeft, "por_minato_normal")
+	setImg(dLeft, "por_" .. storyHero .. "_normal")
 	setImg(dRight, "por_" .. enemy .. "_normal")
 	table.insert(conns, dTap.Activated:Connect(function()
 		if typing then
@@ -1658,14 +1712,14 @@ local rMap = homeBtnMake(rCard, "マップに戻る", UDim2.fromOffset(140, 46),
 local _ = rNextL
 
 local function enemyOfStage(id: string): string
-	local sc = Script.minato[id]
+	local sc = (Script[storyHero] or Script.minato)[id]
 	return if sc then sc.enemy else "thug"
 end
 
 local function preDialogue(id: string)
 	resGui.Enabled = false
 	homeGui.Enabled = false
-	local sc = Script.minato[id]
+	local sc = (Script[storyHero] or Script.minato)[id]
 	if not sc then
 		ev:FireServer({ t = "storyGo" })
 		return
@@ -1690,7 +1744,8 @@ local function showResult(m: any)
 		table.insert(lines, "<font color=\"#FFD21E\">スコア　" .. m.score .. "</font>　（ベスト " .. m.best .. "）")
 		table.insert(lines, "報酬コイン　+" .. m.coins .. (if m.first then "（初回クリア）" else ""))
 	else
-		table.insert(lines, "ミナトが目を回してしまった……")
+		local hc = Config.Characters[Stats.charIndex(storyHero) or 1]
+		table.insert(lines, hc.name .. "が目を回してしまった……")
 		table.insert(lines, "強化してから、もう一度ためそう")
 	end
 	if m.treasure and m.treasure > 0 then
@@ -1726,6 +1781,9 @@ end
 local function onMode(m: any)
 	storyMode = m.story == true
 	storyStage = m.stage
+	if type(m.who) == "string" and Script[m.who] then
+		storyHero = m.who
+	end
 	if storyMode then
 		preDialogue(m.stage)
 	end
@@ -1736,7 +1794,7 @@ local function onStoryResult(m: any)
 	phase = "result"
 	winTeam = if m.clear then 1 else 2
 	task.delay(1.6, function()
-		local sc = Script.minato[m.stage]
+		local sc = (Script[storyHero] or Script.minato)[m.stage]
 		if m.clear and sc then
 			runDialogue(sc.post, sc.bgAfter, sc.enemy, function()
 				showResult(m)

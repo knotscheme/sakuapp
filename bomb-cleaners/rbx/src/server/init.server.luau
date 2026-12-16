@@ -15,7 +15,7 @@ local TPS = game:GetService("TeleportService")
 
 -- ストーリー用のサーバーか（予約サーバー＝ストーリー。ふつうの公開サーバー＝対戦）
 local STORY_MODE = game.PrivateServerId ~= "" and game.PrivateServerOwnerId == 0
-local story = { idx = 0, cleared = false }
+local story = { idx = 0, cleared = false, who = "minato" }
 local storyJoin: (Player) -> () = function() end
 local startStory: () -> () = function() end
 local storyEnd: (boolean) -> () = function() end
@@ -337,7 +337,7 @@ end
 -- 使いたいキャラ（セーブデータの選択）
 local function wantChar(p: P): number
 	if STORY_MODE then
-		return 1 -- 第1章はミナト
+		return Stats.charIndex(story.who) or 1 -- そのキャラの編
 	end
 	local prof = p.plr and Data.get(p.id)
 	return (prof and Stats.charIndex(prof.sel)) or Config.PLAYER_CHAR
@@ -808,15 +808,22 @@ local function storyIndex(id: string): number?
 	end
 	return nil
 end
--- そのステージに入れるか（最初のステージか、ひとつ前をクリア済み）
-local function storyOpen(prof: Data.Profile, idx: number): boolean
-	return idx == 1 or prof.st[Config.Story[idx - 1].id] ~= nil
+-- 記録のキー（ミナトは "1-1"、ほかは "chloe:1-1"）
+local function skey(who: string, id: string): string
+	return if who == "minato" then id else who .. ":" .. id
+end
+-- そのステージに入れるか（そのキャラが仲間で、最初のステージか、ひとつ前をクリア済み）
+local function storyOpen(prof: Data.Profile, who: string, idx: number): boolean
+	if not prof.own[who] then
+		return false
+	end
+	return idx == 1 or prof.st[skey(who, Config.Story[idx - 1].id)] ~= nil
 end
 -- 今のステージを全員に知らせる（クライアントは出撃前の会話を出す）
 local function storyAnnounce()
 	local st = Config.Story[story.idx]
 	for _, plr in Players:GetPlayers() do
-		ev:FireClient(plr, { t = "mode", story = true, stage = st.id })
+		ev:FireClient(plr, { t = "mode", story = true, stage = st.id, who = story.who })
 	end
 end
 storyJoin = function(plr: Player)
@@ -824,11 +831,16 @@ storyJoin = function(plr: Player)
 	local jd = plr:GetJoinData()
 	local td = jd and jd.TeleportData
 	local idx = (type(td) == "table" and type(td.stage) == "string" and storyIndex(td.stage)) or 1
-	while idx > 1 and not (prof and storyOpen(prof, idx)) do
+	local who = if type(td) == "table" and type(td.who) == "string" and Stats.charIndex(td.who) then td.who else "minato"
+	if prof and not prof.own[who] then
+		who = "minato"
+	end
+	while idx > 1 and not (prof and storyOpen(prof, who, idx)) do
 		idx -= 1
 	end
 	if story.idx == 0 then
 		story.idx = idx
+		story.who = who
 	end
 	if not ents[plr.UserId] then
 		local slot = 1
@@ -837,14 +849,14 @@ storyJoin = function(plr: Player)
 				slot += 1
 			end
 		end
-		local p = newEnt(plr.UserId, plr, math.min(slot, MT.TEAM_SIZE), 1)
+		local p = newEnt(plr.UserId, plr, math.min(slot, MT.TEAM_SIZE), Stats.charIndex(story.who) or 1)
 		ents[p.id] = p
 		applyProfile(p)
 		p.hp = pMaxHp(p)
 	end
 	ev:FireClient(plr, snapshot())
 	sendData(plr)
-	ev:FireClient(plr, { t = "mode", story = true, stage = Config.Story[story.idx].id })
+	ev:FireClient(plr, { t = "mode", story = true, stage = Config.Story[story.idx].id, who = story.who })
 end
 
 -- ホーム画面からの操作（雇う・強化・選ぶ・技の解放・対戦へ・ホームへ）
@@ -928,13 +940,14 @@ local function lobby(plr: Player, msg: any): boolean
 	elseif msg.t == "story" then
 		-- ストーリーへ：自分専用のサーバーを作って移動
 		local idx = storyIndex(c)
-		if not STORY_MODE and idx and storyOpen(prof, idx) then
+		local who = if type(msg.w) == "string" and Stats.charIndex(msg.w) then msg.w else "minato"
+		if not STORY_MODE and idx and storyOpen(prof, who, idx) then
 			leaveMatch(uid)
 			Data.save(uid)
 			task.spawn(function()
 				local opt = Instance.new("TeleportOptions")
 				opt.ShouldReserveServer = true
-				opt:SetTeleportData({ mode = "story", stage = c })
+				opt:SetTeleportData({ mode = "story", stage = c, who = who })
 				local okT = pcall(function()
 					TPS:TeleportAsync(game.PlaceId, { plr }, opt)
 				end)
@@ -1401,7 +1414,7 @@ startStory = function()
 	local slot = 0
 	for _, p in ents do
 		slot += 1
-		p.slot, p.team, p.char = math.min(slot, MT.TEAM_SIZE), 1, 1
+		p.slot, p.team, p.char = math.min(slot, MT.TEAM_SIZE), 1, Stats.charIndex(story.who) or 1
 	end
 	for i, ek in st.enemies do
 		cpuSeq += 1
@@ -1428,11 +1441,12 @@ storyEnd = function(clear: boolean)
 			local hpLeft = if p.down > 0 then 0 else math.max(0, p.hp)
 			local hpBonus, timeBonus = hpLeft * SC.HP, math.floor(left) * SC.SEC
 			local score = if clear then SC.BASE + hpBonus + timeBonus else 0
-			local prev = prof.st[st.id]
+			local key = skey(story.who, st.id)
+			local prev = prof.st[key]
 			local first = clear and prev == nil
 			local coins = if not clear then 0 elseif first then st.coins else st.again
 			if clear then
-				prof.st[st.id] = {
+				prof.st[key] = {
 					best = math.max(if prev then prev.best else 0, score),
 					time = if prev and prev.time > 0 then math.min(prev.time, used) else used,
 				}
@@ -1447,7 +1461,8 @@ storyEnd = function(clear: boolean)
 				hpBonus = hpBonus,
 				timeBonus = timeBonus,
 				score = score,
-				best = if prof.st[st.id] then prof.st[st.id].best else 0,
+				best = if prof.st[key] then prof.st[key].best else 0,
+				who = story.who,
 				coins = coins,
 				treasure = p.earn,
 				first = first,
