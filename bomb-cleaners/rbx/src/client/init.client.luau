@@ -145,7 +145,7 @@ local function burstFx(cx: number, cy: number, r: number)
 end
 
 -- キャラ（仮パーツ：体＋向きの印＋足元のチームリング）
-type Av = { body: Part, nose: Part, ring: Part, x: number, y: number, tx: number, ty: number, f: number, inv: boolean, down: boolean, team: number, char: number, label: TextLabel }
+type Av = { body: Part, nose: Part, ring: Part, x: number, y: number, tx: number, ty: number, f: number, inv: boolean, down: boolean, team: number, char: number, label: TextLabel, who: string }
 local avs: { [number]: Av } = {}
 local avFolder = Instance.new("Folder")
 avFolder.Name = "Avatars"
@@ -158,7 +158,7 @@ local function newAv(): Av
 	ring.Transparency = 0.3
 	-- 頭の上にキャラ名
 	local bb = Instance.new("BillboardGui")
-	bb.Size = UDim2.fromOffset(80, 18)
+	bb.Size = UDim2.fromOffset(120, 30)
 	bb.StudsOffset = Vector3.new(0, T * 0.75, 0)
 	bb.AlwaysOnTop = true
 	bb.Adornee = body
@@ -167,11 +167,11 @@ local function newAv(): Av
 	lb.BackgroundTransparency = 1
 	lb.Size = UDim2.fromScale(1, 1)
 	lb.Font = Enum.Font.GothamBold
-	lb.TextSize = 12
+	lb.TextSize = 11
 	lb.TextColor3 = Color3.new(1, 1, 1)
 	lb.TextStrokeTransparency = 0.3
 	lb.Parent = bb
-	return { body = body, nose = nose, ring = ring, x = 0, y = 0, tx = 0, ty = 0, f = 3, inv = false, down = false, team = 1, char = 1, label = lb }
+	return { body = body, nose = nose, ring = ring, x = 0, y = 0, tx = 0, ty = 0, f = 3, inv = false, down = false, team = 1, char = 1, label = lb, who = "" }
 end
 
 local FV = { Vector2.new(1, 0), Vector2.new(-1, 0), Vector2.new(0, 1), Vector2.new(0, -1) }
@@ -191,7 +191,7 @@ local function drawAv(a: Av, t: number)
 	a.ring.Color = if a.team == 2 then C.RingBlue else C.RingRed
 	local ch = Config.Characters[a.char] or Config.Characters[1]
 	a.body.Color = ch.color
-	a.label.Text = ch.name
+	a.label.Text = if a.who ~= "" then a.who .. "\n" .. ch.name else ch.name
 	a.label.TextColor3 = if a.team == 2 then C.RingBlue else Color3.fromRGB(255, 140, 140)
 	a.body.Transparency = tr
 	a.nose.Transparency = if a.down then 1 else tr
@@ -202,6 +202,7 @@ local mine = { x = 1, y = 1, f = 3, ready = false, down = false, hp = R.HP, gaug
 local phase = "wait" -- 試合の様子（wait / ready / play / result）
 local buffEnd: { [string]: number } = {} -- 時限アイテムが切れる時刻（os.clock）
 local myAv = newAv()
+myAv.who = "あなた"
 avs[me.UserId] = myAv
 
 -- 爆弾
@@ -601,6 +602,7 @@ ev.OnClientEvent:Connect(function(m)
 	elseif m.t == "you" then
 		mine.char, mine.team = m.char, m.team
 		drawHp()
+		hpLabel.BackgroundColor3 = if mine.team == 2 then Color3.fromRGB(20, 70, 90) else Color3.fromRGB(90, 24, 36)
 	elseif m.t == "ready" then
 		phase = "ready"
 		showBig("READY", m.sec)
@@ -670,6 +672,13 @@ stateEv.OnClientEvent:Connect(function(list, info)
 		if not a then
 			a = newAv()
 			a.x, a.y = s[2], s[3]
+			-- 人は名前、CPU は「CPU」
+			if uid > 0 then
+				local pl = Players:GetPlayerByUserId(uid)
+				a.who = if pl then pl.DisplayName else ""
+			else
+				a.who = "CPU"
+			end
 			avs[uid] = a
 		end
 		a.tx, a.ty = s[2], s[3]

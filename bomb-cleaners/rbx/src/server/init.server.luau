@@ -242,37 +242,113 @@ local function humanCount(): number
 	return n
 end
 
--- 人をどこに入れるか：まず左チーム、いっぱいなら右（そこにいる CPU と入れかわる）
-local function addHuman(plr: Player)
-	local order = {}
-	for s = 1, MT.TEAM_SIZE * 2 do
-		table.insert(order, s)
+-- チームの人数（人だけ）
+local function humansIn(team: number): number
+	local n = 0
+	for _, p in ents do
+		if p.plr and p.team == team then
+			n += 1
+		end
 	end
+	return n
+end
+
+-- そのチームで CPU がいるスロット（なければ空きスロット）
+local function cpuSlot(team: number): number?
 	local taken: { [number]: P } = {}
 	for _, p in ents do
 		taken[p.slot] = p
 	end
-	local slot = 1
-	for _, s in order do
+	local s0 = if team == 1 then 1 else MT.TEAM_SIZE + 1
+	for s = s0, s0 + MT.TEAM_SIZE - 1 do
 		local q = taken[s]
 		if not q or not q.plr then
-			slot = s
+			return s
+		end
+	end
+	return nil
+end
+
+-- 人にキャラを決める：ほしいキャラを同じチームの CPU が使っていれば、CPU と取りかえる
+local function giveChar(p: P, want: number)
+	for _, q in ents do
+		if q ~= p and q.team == p.team and q.char == want then
+			if q.plr then
+				p.char = freeChar(p.team, nil)
+				return
+			end
+			q.char = 0 -- このあと空いているキャラにする
 			break
 		end
 	end
-	local q = taken[slot]
-	if q then
-		ents[q.id] = nil -- CPU と入れかわる
+	p.char = want
+	-- 念のため：チーム内の重なりを直す
+	local used = {}
+	for _, q in ents do
+		if q.team == p.team and q ~= p then
+			if used[q.char] or q.char == p.char or q.char == 0 then
+				q.char = freeChar(q.team, nil)
+			end
+			used[q.char] = true
+		end
 	end
-	local p = newEnt(plr.UserId, plr, slot, 1)
+end
+
+-- 人をどこに入れるか：人の少ないチームへ（同じなら左）。そこの CPU と入れかわる
+local function addHuman(plr: Player)
+	local team = if humansIn(2) < humansIn(1) then 2 else 1
+	local slot = cpuSlot(team) or cpuSlot(if team == 1 then 2 else 1)
+	if not slot then
+		return -- 6人いっぱい（見るだけ）
+	end
+	for id, q in ents do
+		if q.slot == slot then
+			ents[id] = nil -- CPU と入れかわる
+		end
+	end
+	local p = newEnt(plr.UserId, plr, slot, 0)
 	ents[p.id] = p
-	p.char = freeChar(p.team, Config.PLAYER_CHAR)
+	giveChar(p, Config.PLAYER_CHAR)
 	ev:FireClient(plr, snapshot())
 	fire(p, { t = "you", char = p.char, team = p.team })
 	if match.phase ~= "wait" then
 		spawnAt(p)
 	end
 	fillTeams()
+end
+
+-- 試合の前に：人の数が2人以上ちがえば、多いほうから少ないほうへ1人ずつ移す
+local function balanceTeams()
+	for _ = 1, MT.TEAM_SIZE do
+		local a, b = humansIn(1), humansIn(2)
+		if math.abs(a - b) < 2 then
+			break
+		end
+		local from = if a > b then 1 else 2
+		local to = if from == 1 then 2 else 1
+		local slot = cpuSlot(to)
+		if not slot then
+			break
+		end
+		local mover: P? = nil
+		for _, p in ents do
+			if p.plr and p.team == from then
+				mover = p -- 最後に見つかった人
+			end
+		end
+		if not mover then
+			break
+		end
+		for id, q in ents do
+			if q.slot == slot then
+				ents[id] = nil
+			end
+		end
+		mover.slot = slot
+		mover.team = to
+		giveChar(mover, Config.PLAYER_CHAR)
+		fillTeams()
+	end
 end
 
 Players.PlayerAdded:Connect(addHuman)
@@ -843,6 +919,7 @@ local function newBoard()
 end
 
 local function startMatch()
+	balanceTeams()
 	newBoard()
 	match.phase = "ready"
 	match.t = MT.READY
@@ -857,6 +934,7 @@ local function startMatch()
 		if p.plr then
 			ev:FireClient(p.plr, snapshot())
 			sendBuffs(p)
+			fire(p, { t = "you", char = p.char, team = p.team })
 		end
 		spawnAt(p)
 	end
