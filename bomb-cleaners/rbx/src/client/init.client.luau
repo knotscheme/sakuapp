@@ -2422,7 +2422,7 @@ do
 				sc2.info.Text = "ひとつ前をクリアで解放"
 				sc2.info.TextColor3 = Color3.fromRGB(200, 204, 240)
 			elseif isBoss then
-				sc2.info.Text = "制限時間 " .. st.time .. "秒　報酬 " .. st.coins
+				sc2.info.Text = "制限時間 " .. math.floor(st.time * Config.StoryEase.TIME) .. "秒　報酬 " .. st.coins
 				sc2.info.TextColor3 = Color3.fromRGB(255, 120, 120)
 			else
 				sc2.info.Text = "初回クリア " .. st.coins .. " コイン"

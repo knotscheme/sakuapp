@@ -898,7 +898,7 @@ hurt = function(p: P, by: P?)
 		return
 	end
 	p.hp -= 1
-	p.inv = R.HIT_INVULN
+	p.inv = if STORY_MODE and p.plr then Config.StoryEase.INVULN else R.HIT_INVULN
 	addGauge(p, G.HURT)
 	if by and by ~= p and by.team ~= p.team then
 		addGauge(by, G.HIT)
@@ -2075,7 +2075,7 @@ local function cpuThink(p: P)
 	local start = Grid.key(cx, cy)
 	local danger = dangerMap(nil)
 	-- 必殺技：範囲に敵がいれば
-	if p.gauge >= G.MAX then
+	if p.gauge >= G.MAX and not (STORY_MODE and p.ek and Config.StoryEase.NO_ENEMY_OUGI) then
 		local n = 0
 		for _, q in ents do
 			if q.team ~= p.team and q.down <= 0 and q.inv <= 0 then
@@ -2087,6 +2087,10 @@ local function cpuThink(p: P)
 					hit = qx == cx or qy == cy
 				elseif oid == "rin" then
 					hit = true
+				elseif oid == "hanachan" then
+					local d = FDIR[p.f] or FDIR[1]
+					local dx, dy = qx - cx, qy - cy
+					hit = (d[1] ~= 0 and math.abs(dy) <= 1 and dx * d[1] >= 0) or (d[2] ~= 0 and math.abs(dx) <= 1 and dy * d[2] >= 0)
 				elseif oid == "minato" then
 					local d = FDIR[p.f] or FDIR[1]
 					local dx, dy = qx - cx, qy - cy
@@ -2374,7 +2378,7 @@ storyEnd = function(clear: boolean)
 	match.phase = "result"
 	match.t = math.huge
 	story.cleared = clear
-	local used = math.floor(st.time - left)
+	local used = math.floor(math.floor(st.time * Config.StoryEase.TIME) - left)
 	local SC = Config.StoryScore
 	local nxt = Config.Story[story.idx + 1]
 	for _, p in ents do
@@ -2665,7 +2669,7 @@ RunService.Heartbeat:Connect(function(dt)
 		match.t -= dt
 		if match.t <= 0 then
 			match.phase = "play"
-			match.t = if coop.raid then Config.Coop.TIME elseif STORY_MODE then Config.Story[story.idx].time else MT.TIME
+			match.t = if coop.raid then Config.Coop.TIME elseif STORY_MODE then math.floor(Config.Story[story.idx].time * Config.StoryEase.TIME) else MT.TIME
 			ev:FireAllClients({ t = "go" })
 		end
 	elseif match.phase == "play" then
@@ -2881,7 +2885,7 @@ RunService.Heartbeat:Connect(function(dt)
 					local e = blasts[ck]
 					if e and e.t > t then
 						for i, o in e.owners do
-							if o == p.id or e.teams[i] ~= p.team then
+							if (o == p.id and not (STORY_MODE and p.plr and Config.StoryEase.NO_SELF)) or e.teams[i] ~= p.team then
 								hurt(p, ents[o])
 								break
 							end
