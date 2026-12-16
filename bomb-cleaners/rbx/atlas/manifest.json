@@ -3,11 +3,11 @@
   "files": [
    {
     "file": "ch_0.png",
-    "sha": "c94b13fc482f520109d781b616332360ea890137"
+    "sha": "14a020f22e1094bda31850aec0156e49f113fabb"
    },
    {
     "file": "ch_1.png",
-    "sha": "1167369172457df522bd5871bce468f13dfab3ec"
+    "sha": "79771dff3478f135f8250f361e91ba9e0e2bc487"
    }
   ]
  },
@@ -15,7 +15,7 @@
   "files": [
    {
     "file": "st_0.png",
-    "sha": "5b6cc687b32a1c6136b351b561cfcbec1ed90629"
+    "sha": "9bfad6c96880b4a85d293e89f5e2b90a340650f4"
    }
   ]
  },
@@ -23,7 +23,7 @@
   "files": [
    {
     "file": "ui_0.png",
-    "sha": "8c41a2e4efdf7649db1b3f0bef57d179fb15dbee"
+    "sha": "95d2233b5bef4c4f868057dc246d66a5780f5d29"
    }
   ]
  },
@@ -51,7 +51,11 @@
    },
    {
     "file": "por_5.png",
-    "sha": "b0c51db24e454d58f8151f497ae40a64c8870971"
+    "sha": "4526de36b39e9269868f49fa4b3a5f4a63c09eaa"
+   },
+   {
+    "file": "por_6.png",
+    "sha": "12807f98b5fd94817ef24166fd29bd66b3798fc5"
    }
   ]
  },
@@ -68,6 +72,14 @@
    {
     "file": "floor2.png",
     "sha": "6d26d80b65595a9dda1a6d4a6e1164aa875e83a6"
+   }
+  ]
+ },
+ "floor3": {
+  "files": [
+   {
+    "file": "floor3.png",
+    "sha": "219365a26ec7d3ae490e18685ce4860943d4383a"
    }
   ]
  },
@@ -92,6 +104,14 @@
    {
     "file": "bg_ch2_after.png",
     "sha": "390e9282f247bf23f075212b8b26efb2392f3dba"
+   },
+   {
+    "file": "bg_ch3_night.png",
+    "sha": "e53f0f5d9449c2f5db0cc1f964405275ac784020"
+   },
+   {
+    "file": "bg_ch3_after.png",
+    "sha": "e794eab313643efd002bab2c557dd50fa87d1f9c"
    },
    {
     "file": "load_start.png",

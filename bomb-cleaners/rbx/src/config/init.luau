@@ -106,11 +106,15 @@ M.Enemies = {
 	punk = { name = "ゲーセン不良", hp = 2, speed = 1.15, blast = 0, react = 0.3 },
 	collector = { name = "取り立て屋", hp = 3, speed = 0.95, blast = 1, react = 0.28 },
 	promoter = { name = "地下の興行主", hp = 6, speed = 1.1, blast = 1, react = 0.2 },
+	dockman = { name = "倉庫番", hp = 3, speed = 1.0, blast = 1, react = 0.28 },
+	courier = { name = "運び屋", hp = 3, speed = 1.2, blast = 1, react = 0.24 },
+	harborboss = { name = "港の顔役", hp = 8, speed = 1.1, blast = 2, react = 0.18 },
 }
 -- 章（ch）ごとの名前・見た目（theme：箱・壁・床の絵）
 M.Chapters = {
 	{ name = "ネオンの路地裏" },
 	{ name = "地下ゲームセンター" },
+	{ name = "港の倉庫街" },
 }
 M.Story = {
 	{ id = "1-1", ch = 1, title = "第1章 ネオンの路地裏", sub = "潜入・下働き排除", enemies = { "thug", "thug", "thug" }, time = 180, dawn = false, coins = 300, again = 60 },
@@ -119,6 +123,9 @@ M.Story = {
 	{ id = "2-1", ch = 2, title = "第2章 地下ゲームセンター", sub = "地下への階段", enemies = { "punk", "punk", "thug" }, time = 180, dawn = false, coins = 700, again = 140 },
 	{ id = "2-2", ch = 2, title = "第2章 地下ゲームセンター", sub = "取り立て屋の縄張り", enemies = { "collector", "punk", "punk" }, time = 180, dawn = false, coins = 850, again = 170 },
 	{ id = "2-3", ch = 2, title = "第2章 地下ゲームセンター", sub = "章ボス・地下の興行主", enemies = { "promoter", "collector", "punk" }, time = 150, dawn = true, coins = 1100, again = 220, boss = "promoter" },
+	{ id = "3-1", ch = 3, title = "第3章 港の倉庫街", sub = "コンテナの迷路", enemies = { "dockman", "dockman", "punk" }, time = 180, dawn = false, coins = 1300, again = 260 },
+	{ id = "3-2", ch = 3, title = "第3章 港の倉庫街", sub = "運び屋を追え", enemies = { "courier", "dockman", "collector" }, time = 180, dawn = false, coins = 1500, again = 300 },
+	{ id = "3-3", ch = 3, title = "第3章 港の倉庫街", sub = "章ボス・港の顔役", enemies = { "harborboss", "courier", "dockman" }, time = 150, dawn = true, coins = 1900, again = 380, boss = "harborboss" },
 }
 M.StoryScore = { BASE = 1000, HP = 200, SEC = 5 } -- スコア＝基本＋残りHP×200＋残り秒×5
 
@@ -140,7 +147,7 @@ M.OUGI_WAIT = 0.8 -- 奥義：カットインのあと発動するまでの秒�
 
 -- ストーリーの星（★1 クリア / ★2 ノーダメージ / ★3 制限時間の半分以内）と、キャラごとの星の報酬
 M.StoryStars = {
-	REWARDS = { { n = 3, coins = 200 }, { n = 6, coins = 400 }, { n = 9, coins = 800 }, { n = 12, coins = 1000 }, { n = 15, coins = 1400 }, { n = 18, coins = 2000 } },
+	REWARDS = { { n = 3, coins = 200 }, { n = 6, coins = 400 }, { n = 9, coins = 800 }, { n = 12, coins = 1000 }, { n = 15, coins = 1400 }, { n = 18, coins = 2000 }, { n = 21, coins = 2400 }, { n = 24, coins = 3000 }, { n = 27, coins = 4000 } },
 }
 
 -- 実績（ずっと数える。達成したらホームの「実績」で受け取る）
@@ -302,6 +309,7 @@ end
 
 -- お知らせ（新しい順）
 M.News = {
+	{ date = "12/16", title = "ストーリー第3章「港の倉庫街」", body = "2-3 をクリアすると第3章が遊べます。港のコンテナの間で、4人それぞれの物語が大きく動きます。" },
 	{ date = "12/16", title = "仲間はストーリーで開放", body = "仲間はコインで雇うのではなく、ストーリーのクリアで仲間になるようになりました。ミナト編 1-3 でクロエ、クロエ編 1-3 でリン、リン編 1-3 でセレナが仲間になります。もう雇った仲間はそのままです。" },
 	{ date = "12/16", title = "ストーリー第2章「地下ゲームセンター」", body = "第1章の 1-3 をクリアすると第2章が遊べます。4人それぞれの物語のつづきです。ストーリー画面の左右の矢印で章を切りかえられます。" },
 	{ date = "12/16", title = "キャラ専用の奥義・ランキングなど", body = "4人それぞれの奥義を追加しました。ほかに週間ランキング、実績、ストーリーの星、文字スタンプ、日替わりのデイリーミッション、試合ごとに変わるルールが入りました。" },

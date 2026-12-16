@@ -107,7 +107,7 @@ for ch in ['minato', 'chloe', 'rin', 'serena']:
 # ---- 第1章の敵（3段×6コマ：正面・後ろ・横・歩き2・気絶）。足りないコマは ALIAS で同じ絵を指す
 ALIAS = {}
 EN_SCALE = 0.46
-ENEMY_SHEETS = [('enemy/ch1_pixel.jpg', ['thug', 'guard', 'broker']), ('enemy/ch2_pixel.png', ['punk', 'collector', 'promoter'])]
+ENEMY_SHEETS = [('enemy/ch1_pixel.jpg', ['thug', 'guard', 'broker']), ('enemy/ch2_pixel.png', ['punk', 'collector', 'promoter']), ('enemy/ch3_pixel.png', ['dockman', 'courier', 'harborboss'])]
 ENEMY_IDS = [k for _, ks in ENEMY_SHEETS for k in ks]
 for en_path, en_ids in ENEMY_SHEETS:
   en = load(en_path)
@@ -159,8 +159,11 @@ for who in ['minato', 'chloe', 'rin', 'serena']:
         im = Image.fromarray(k[y0:y1, x0:x1], 'RGBA')
         sc = 500 / im.height
         add(f'por_{who}_{ex}', im.resize((round(im.width * sc), 500), Image.LANCZOS), 0.5, 1.0)
-for ep_path, ep_ids in [('enemy/ch1_portraits.jpg', ['thug', 'guard', 'broker']), ('enemy/ch2_portraits.png', ['punk', 'collector', 'promoter'])]:
-  ep = load(ep_path)
+for ep_path, ep_ids in [('enemy/ch1_portraits.jpg', ['thug', 'guard', 'broker']), ('enemy/ch2_portraits.png', ['punk', 'collector', 'promoter']), ('enemy/ch3_portraits.png', ['dockman', 'courier', 'harborboss'])]:
+  ep = load(ep_path).copy()
+  # 画像のふちに白い線が入っていることがあるので、ふち4pxをマゼンタでぬる
+  for sl in (np.s_[:4], np.s_[-4:], np.s_[:, :4], np.s_[:, -4:]):
+      ep[sl] = (255, 0, 255)
   for ri, (ek, y0, y1) in enumerate([(ep_ids[0], 0, 384), (ep_ids[1], 384, 768), (ep_ids[2], 768, 1152)]):
       for ci, ex in enumerate(['normal', 'smirk', 'faint']):
           k = key(ep[y0:y1, ci * 288:(ci + 1) * 288])
@@ -196,6 +199,10 @@ for nm, box, ay in [
 ex2 = load('battle/ch2_extra.png')
 for nm, box, sc in [('toybox', (124, 100, 321, 349), 0.42), ('partsbox', (462, 110, 696, 352), 0.4), ('crtstack', (848, 91, 1020, 364), 0.42), ('arcade', (138, 460, 320, 781), 0.42)]:
     cut(ex2, box, sc, nm, 0.5, 1.0)
+# 第3章（港の倉庫街）：箱3種・こわれない壁（コンテナ）
+ex3 = load('battle/ch3_extra.png')
+for nm, box, sc in [('cargocrate', (150, 139, 345, 362), 0.42), ('barrels', (467, 150, 685, 360), 0.4), ('sacks', (801, 154, 1008, 360), 0.42), ('container', (144, 473, 351, 737), 0.42)]:
+    cut(ex3, box, sc, nm, 0.5, 1.0)
 
 # ---- HUD
 hu = load('ui/battle_hud.jpg')
@@ -322,13 +329,14 @@ fl = Image.new('RGB', (256, 256))
 fl.paste(A, (0, 0)); fl.paste(A, (128, 128)); fl.paste(Bt, (128, 0)); fl.paste(Bt, (0, 128))
 fl.save(f'{ATL}/floor.png', optimize=True)
 manifest['floor'] = {'files': [{'file': 'floor.png', 'sha': hashlib.sha1(open(f'{ATL}/floor.png', 'rb').read()).hexdigest()}]}
-fb = Image.open(f'{RAW}/battle/ch2_extra.png').convert('RGB')
-A = fb.crop((446, 516, 706, 773)).resize((128, 128), Image.LANCZOS)
-Bt = fb.crop((800, 516, 1062, 774)).resize((128, 128), Image.LANCZOS)
-fl = Image.new('RGB', (256, 256))
-fl.paste(A, (0, 0)); fl.paste(A, (128, 128)); fl.paste(Bt, (128, 0)); fl.paste(Bt, (0, 128))
-fl.save(f'{ATL}/floor2.png', optimize=True)
-manifest['floor2'] = {'files': [{'file': 'floor2.png', 'sha': hashlib.sha1(open(f'{ATL}/floor2.png', 'rb').read()).hexdigest()}]}
+for fname, src, ba, bb in [('floor2', 'battle/ch2_extra.png', (446, 516, 706, 773), (800, 516, 1062, 774)), ('floor3', 'battle/ch3_extra.png', (469, 512, 683, 712), (805, 512, 1000, 712))]:
+    fb = Image.open(f'{RAW}/{src}').convert('RGB')
+    A = fb.crop(ba).resize((128, 128), Image.LANCZOS)
+    Bt = fb.crop(bb).resize((128, 128), Image.LANCZOS)
+    fl = Image.new('RGB', (256, 256))
+    fl.paste(A, (0, 0)); fl.paste(A, (128, 128)); fl.paste(Bt, (128, 0)); fl.paste(Bt, (0, 128))
+    fl.save(f'{ATL}/{fname}.png', optimize=True)
+    manifest[fname] = {'files': [{'file': f'{fname}.png', 'sha': hashlib.sha1(open(f'{ATL}/{fname}.png', 'rb').read()).hexdigest()}]}
 # 1枚ものの絵：ホームの背景、キャラのアクションイラスト（透過して長辺1024以下）
 def single(fn, im):
     im.thumbnail((1024, 1024), Image.LANCZOS)
@@ -339,6 +347,8 @@ big.append(single('bg_ch1_night.png', Image.open(f'{RAW}/bg/ch1_alley_night.jpg'
 big.append(single('bg_ch1_dawn.png', Image.open(f'{RAW}/bg/ch1_alley_dawn.jpg').convert('RGB')))
 big.append(single('bg_ch2_night.png', Image.open(f'{RAW}/bg/ch2_arcade_night.png').convert('RGB')))
 big.append(single('bg_ch2_after.png', Image.open(f'{RAW}/bg/ch2_arcade_after.png').convert('RGB')))
+big.append(single('bg_ch3_night.png', Image.open(f'{RAW}/bg/ch3_harbor_night.png').convert('RGB')))
+big.append(single('bg_ch3_after.png', Image.open(f'{RAW}/bg/ch3_harbor_after.png').convert('RGB')))
 for nm in ['load_start', 'load_vs', 'load_story']:
     big.append(single(f'{nm}.png', Image.open(f'{RAW}/bg/{nm}.png').convert('RGB')))
 for ch in ['minato', 'chloe', 'rin', 'serena']:
