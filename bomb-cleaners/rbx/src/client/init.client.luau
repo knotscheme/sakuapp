@@ -4715,3 +4715,37 @@ RunService.RenderStepped:Connect(function(dt)
 		b.glow.img.ImageColor3 = if red then Color3.fromRGB(255, 70, 50) else Color3.fromRGB(255, 200, 90)
 	end
 end)
+
+-- 長い文字（自動翻訳の英語など）でもはみ出さないように：
+-- 画面の文字はすべて「枠に入らないときだけ小さくする」（いつもの大きさが上限）
+-- RichText（色や大きさを文字の中で変えているもの）と、大きさが自動の文字はそのまま
+do
+	local function fit(o: Instance)
+		if not (o:IsA("TextLabel") or o:IsA("TextButton")) then
+			return
+		end
+		local t = o :: TextLabel
+		if t.RichText or t.TextScaled or t.AutomaticSize ~= Enum.AutomaticSize.None or t:GetAttribute("noFit") then
+			return
+		end
+		local c = t:FindFirstChildOfClass("UITextSizeConstraint")
+		if not c then
+			c = Instance.new("UITextSizeConstraint")
+			c.Parent = t
+		end
+		local cc = c :: UITextSizeConstraint
+		cc.MaxTextSize = math.max(1, t.TextSize)
+		cc.MinTextSize = math.min(8, cc.MaxTextSize)
+		t.TextScaled = true
+		-- あとで大きさを変えたときは上限も合わせる
+		t:GetPropertyChangedSignal("TextSize"):Connect(function()
+			cc.MaxTextSize = math.max(1, t.TextSize)
+		end)
+	end
+	for _, o in pgui:GetDescendants() do
+		fit(o)
+	end
+	pgui.DescendantAdded:Connect(function(o)
+		task.defer(fit, o) -- 文字の設定が終わってから
+	end)
+end
