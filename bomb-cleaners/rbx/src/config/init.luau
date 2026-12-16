@@ -298,13 +298,20 @@ M.BoxRespawn = {
 	COUNT = 4, -- 1回に最大いくつ
 }
 
--- 時限アイテム（箱1個あたりの出現率。同じ効果は重ねがけせず時間を更新。倒されたら解除）
+-- 時限アイテム（箱1個あたりの出現率。倒されたら解除）
+-- 同じアイテムをまた拾うと、時間が足される（最大 ITEM_MAX_TIME 秒）。stack まで効果も重なる
 M.Items = {
-	fire = { name = "火力アップ", rate = 0.08, time = 10, add = 2 }, -- 爆風 +2マス
-	speed = { name = "スピードアップ", rate = 0.08, time = 8, mul = 1.3 }, -- 移動 1.3倍
+	fire = { name = "火力アップ", rate = 0.08, time = 10, add = 2, addStk = 1, stack = 3 }, -- 爆風 +2マス（重ねるごとに +1）
+	speed = { name = "スピードアップ", rate = 0.08, time = 8, mul = 1.3, mulStk = 0.1, stack = 3 }, -- 移動 1.3倍（重ねるごとに +0.1）
 	bomb = { name = "ボム数アップ", rate = 0.08, add = 1, max = 5 }, -- 同時に置ける爆弾 +1（試合中ずっと・気絶で戻る。最大+5）
+	glove = { name = "手ぶくろ", rate = 0.04, time = 10, dist = 3 }, -- ボムボタンで足元か前のボムを3マス先へ投げる
+	kick = { name = "キック", rate = 0.04, time = 20 }, -- ボムに向かって歩くとけって転がす
+	star = { name = "スター", rate = 0.02, time = 10, dist = 5 }, -- 大きいボムを5マス先へ投げる。5×5で爆発
 }
-M.ITEM_ORDER = { "fire", "speed", "bomb" }
+M.ITEM_ORDER = { "fire", "speed", "bomb", "glove", "kick", "star" }
+M.ITEM_MAX_TIME = 30
+-- 箱がひとつもないとき、ときどき床にアイテムが落ちる
+M.ItemRain = { EVERY = 6, CHANCE = 0.35 }
 M.ITEM_BLINK = 3 -- 切れる何秒前からアイコンを点滅
 
 -- サーバーでの移動の検証

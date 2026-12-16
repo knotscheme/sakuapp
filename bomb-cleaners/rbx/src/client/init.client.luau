@@ -258,7 +258,7 @@ end
 ------------------------------------------------------------------------
 local grid: { { number } } = {}
 local cellSpr: { [number]: Spr } = {}
-local bombs: { [number]: { spr: Spr, glow: Spr, t0: number, t1: number, pre: string } } = {}
+local bombs: { [number]: { spr: Spr, glow: Spr, t0: number, t1: number, pre: string, mv: { any }? } } = {}
 local passOK: { [number]: boolean } = {}
 
 local BOX_W = T * 1.0
@@ -341,7 +341,16 @@ local function popUp(o: Spr, dur: number)
 end
 
 -- 拾いもの（時限アイテム・ソウル）と、ソウルの予告の影
-local ITEM_SPR: { [string]: string } = { fire = "fire", speed = "speed", bomb = "bombup", soul = "soul1" }
+local ITEM_SPR: { [string]: string } = { fire = "fire", speed = "speed", bomb = "bombup", soul = "soul1", glove = "itGlove", kick = "itKick", star = "itStar" }
+-- 新しいアイテムの絵がまだないときの代わり（色を変えて区別）
+local ITEM_ALT: { [string]: { any } } = { glove = { "bombup", Color3.fromRGB(120, 255, 140) }, kick = { "speed", Color3.fromRGB(255, 150, 60) }, star = { "starBadge", Color3.new(1, 1, 1) } }
+local function itemImg(kind: string): (string, Color3?)
+	local nm = ITEM_SPR[kind] or "soul1"
+	if not SS[nm] and ITEM_ALT[kind] then
+		return ITEM_ALT[kind][1], ITEM_ALT[kind][2]
+	end
+	return nm, nil
+end
 local itemSpr: { [number]: { spr: Spr, kind: string } } = {}
 local warnSpr: { [number]: Spr } = {}
 local function removeItem(k: number)
@@ -357,8 +366,11 @@ end
 local function addItem(x: number, y: number, kind: string)
 	local k = Grid.key(x, y)
 	removeItem(k)
-	local nm = ITEM_SPR[kind] or "soul1"
+	local nm, tint = itemImg(kind)
 	local o = newSpr(nm, kForWidth(nm, if kind == "soul" then T * 0.5 else T * 0.6), { fz = T * 0.3 })
+	if tint then
+		o.img.ImageColor3 = tint
+	end
 	sprAt(o, x, y)
 	popUp(o, 0.25)
 	itemSpr[k] = { spr = o, kind = kind }
@@ -397,6 +409,7 @@ local drawAv
 local mine
 local buffEnd: { [string]: number }
 local myXb = 0 -- ボム数アップの数
+local myStk: { [string]: number } = {} -- 重ねたアイテムの数
 local myAv
 local myArrow: BillboardGui? -- 自分の頭の上の矢印
 local killBomb
@@ -607,17 +620,21 @@ do
 			bombs[k] = nil
 		end
 	end
-	addBomb = function(x: number, y: number, fuse: number, sk: string?)
+	addBomb = function(x: number, y: number, fuse: number, sk: string?, big: boolean?, fx: number?, fy: number?)
 		local k = Grid.key(x, y)
 		killBomb(k)
 		-- 足元の光（見やすくするため。爆発が近いと赤く速く点滅）
-		local gl = newSpr("oSePillar", kForWidth("oSePillar", T * 0.95), { flat = true })
+		local gl = newSpr("oSePillar", kForWidth("oSePillar", T * (if big then 1.9 else 0.95)), { flat = true })
 		gl.img.ImageColor3 = Color3.fromRGB(255, 200, 90)
 		sprAt(gl, x, y)
 		local pre = if sk and sk ~= "" and SS["bomb_" .. sk .. "1"] then "bomb_" .. sk else "bomb"
-		local o = newSpr(pre .. "1", BOMB_K, { fz = T * 0.25 })
+		local o = newSpr(pre .. "1", BOMB_K * (if big then 2 else 1), { fz = T * 0.25 })
 		sprAt(o, x, y)
 		bombs[k] = { spr = o, glow = gl, t0 = os.clock(), t1 = os.clock() + fuse, pre = pre }
+		if fx and fy and (fx ~= x or fy ~= y) then
+			-- 投げた：放物線で飛んでくる
+			bombs[k].mv = { fx, fy, x, y, os.clock(), 0.35, true }
+		end
 		if Grid.overlaps(mine.x, mine.y, x, y) then
 			passOK[k] = true
 		end
@@ -916,12 +933,16 @@ do
 		f.LayoutOrder = i
 		f.BackgroundColor3 = NAVY
 		f.BackgroundTransparency = 0.25
-		f.Size = UDim2.fromOffset(64, 38)
+		f.Size = UDim2.fromOffset(70, 38)
 		f.Visible = false
 		f.Parent = buffRow
 		Instance.new("UICorner", f).CornerRadius = UDim.new(0, 10)
-		uimg(ITEM_SPR[id], f, UDim2.fromOffset(30, 30), UDim2.fromOffset(4, 4))
-		local tl = utext(f, UDim2.fromOffset(28, 38), UDim2.fromOffset(34, 0), 18)
+		local inm, itint = itemImg(id)
+		local ic = uimg(inm, f, UDim2.fromOffset(30, 30), UDim2.fromOffset(4, 4))
+		if itint then
+			ic.ImageColor3 = itint
+		end
+		local tl = utext(f, UDim2.fromOffset(34, 38), UDim2.fromOffset(34, 0), 16)
 		buffIcons[id] = { f = f, t = tl }
 	end
 	drawBuffs = function(t: number)
@@ -934,7 +955,8 @@ do
 			local left = (buffEnd[id] or 0) - t
 			b.f.Visible = left > 0 and not (left <= Config.ITEM_BLINK and math.floor(t * 6) % 2 == 0)
 			if left > 0 then
-				b.t.Text = tostring(math.ceil(left))
+				local n = myStk[id] or 1
+				b.t.Text = tostring(math.ceil(left)) .. (if n > 1 then "×" .. n else "")
 			end
 		end
 	end
@@ -4887,7 +4909,7 @@ ev.OnClientEvent:Connect(function(m)
 		boardTheme = if type(m.theme) == "number" then m.theme else 1
 		buildBoard(m.grid)
 		for _, b in m.bombs do
-			addBomb(b[1], b[2], b[3])
+			addBomb(b[1], b[2], b[3], if type(b[4]) == "string" then b[4] else nil, b[5] == true)
 		end
 		for _, it in m.items do
 			addItem(it[1], it[2], it[3])
@@ -4905,7 +4927,7 @@ ev.OnClientEvent:Connect(function(m)
 			end
 		end
 	elseif m.t == "bomb" then
-		addBomb(m.x, m.y, m.fuse, if type(m.sk) == "string" then m.sk else nil)
+		addBomb(m.x, m.y, m.fuse, if type(m.sk) == "string" then m.sk else nil, m.big == true, m.fx, m.fy)
 		if m.uid == me.UserId then
 			tutEvent("bomb")
 		end
@@ -4913,6 +4935,22 @@ ev.OnClientEvent:Connect(function(m)
 		local a = m.uid and avs[m.uid]
 		if a then
 			a.putT = os.clock()
+		end
+	elseif m.t == "bmove" then
+		-- ボムが動いた（手ぶくろで投げた・キックで転がした）
+		local fk, tk = Grid.key(m.fx, m.fy), Grid.key(m.tx, m.ty)
+		local b = bombs[fk]
+		if b then
+			bombs[fk] = nil
+			killBomb(tk)
+			bombs[tk] = b
+			b.t1 = os.clock() + (m.fuse or 1)
+			b.mv = { m.fx, m.fy, m.tx, m.ty, os.clock(), m.dur or 0.3, m.arc == true }
+			passOK[fk] = nil
+			if Grid.overlaps(mine.x, mine.y, m.tx, m.ty) then
+				passOK[tk] = true
+			end
+			sfx("sfx_put", 0.5)
 		end
 	elseif m.t == "boom" then
 		for _, b in m.bombs do
@@ -4942,6 +4980,10 @@ ev.OnClientEvent:Connect(function(m)
 		removeItem(Grid.key(m.x, m.y))
 		if m.uid == me.UserId then
 			sfx("sfx_item", 0.7)
+			local hint = ({ glove = "手ぶくろ！　ボムボタンで足元か前のボムを投げる", kick = "キック！　ボムに向かって歩くとける", star = "スター！　大きいボムを5マス先へ投げる（5×5で爆発）" })[m.kind or ""]
+			if hint then
+				toast(hint)
+			end
 		end
 	elseif m.t == "soulWarn" then
 		addWarn(m.x, m.y)
@@ -5072,6 +5114,7 @@ ev.OnClientEvent:Connect(function(m)
 		local t = os.clock()
 		buffEnd = {}
 		myXb = m.xb or 0
+		myStk = if type(m.s) == "table" then m.s else {}
 		for id, left in m.b do
 			buffEnd[id] = t + left
 		end
@@ -5189,6 +5232,7 @@ local function blocked(cx: number, cy: number): boolean
 end
 
 local FV = { Vector2.new(1, 0), Vector2.new(-1, 0), Vector2.new(0, 1), Vector2.new(0, -1) }
+local kickT = 0 -- 次にけってよい時刻
 local sendT = 0
 local lx, ly, lf = -1, -1, -1
 local wasFull = false
@@ -5201,8 +5245,19 @@ RunService.RenderStepped:Connect(function(dt)
 		if d ~= 0 then
 			local v = FV[d]
 			mine.f = d
-			local mul = Stats.speed(mine.char, mine.lv) * (if (buffEnd.speed or 0) > t then Config.Items.speed.mul else 1)
+			local si = Config.Items.speed
+			local mul = Stats.speed(mine.char, mine.lv) * (if (buffEnd.speed or 0) > t then si.mul + si.mulStk * math.max(0, (myStk.speed or 1) - 1) else 1)
+			local ox, oy = mine.x, mine.y
 			mine.x, mine.y = Grid.step(mine.x, mine.y, v.X, v.Y, R.SPEED * mul * dt, blocked)
+			-- キック：ボムに向かって歩いて止まったら、ける
+			if (buffEnd.kick or 0) > t and t > kickT and math.abs(mine.x - ox) + math.abs(mine.y - oy) < 0.001 then
+				local ax, ay = Grid.round(mine.x + v.X * 0.6), Grid.round(mine.y + v.Y * 0.6)
+				local ak = Grid.key(ax, ay)
+				if bombs[ak] and not passOK[ak] and (ax ~= Grid.round(mine.x) or ay ~= Grid.round(mine.y)) then
+					kickT = t + 0.3
+					ev:FireServer({ t = "kick", x = ax, y = ay })
+				end
+			end
 		end
 		for k in passOK do
 			if not bombs[k] or not Grid.overlaps(mine.x, mine.y, k % 100, k // 100) then
@@ -5260,7 +5315,22 @@ RunService.RenderStepped:Connect(function(dt)
 		local left = b.t1 - t
 		local nm = b.pre .. (if left <= R.RED_AT then "Red" else tostring(math.floor((t - b.t0) * 6) % 3 + 1))
 		sprSet(b.spr, nm)
-		sprAt(b.spr, k % 100, k // 100)
+		local bx, by = k % 100, k // 100
+		local lift = 0
+		local mv = b.mv
+		if mv then
+			-- 動いているとちゅう（投げは山なり）
+			local q = math.clamp((t - mv[5]) / math.max(mv[6], 0.01), 0, 1)
+			bx, by = mv[1] + (mv[3] - mv[1]) * q, mv[2] + (mv[4] - mv[2]) * q
+			if mv[7] then
+				lift = math.sin(q * math.pi) * T * 1.6
+			end
+			if q >= 1 then
+				b.mv = nil
+			end
+		end
+		sprAt(b.spr, bx, by, lift)
+		sprAt(b.glow, bx, by)
 		local red = left <= R.RED_AT
 		local wave = 0.5 + 0.5 * math.sin((t - b.t0) * (if red then 22 else 7))
 		b.glow.img.ImageTransparency = (if red then 0.35 else 0.55) + wave * 0.3 -- うすく（爆弾が見えるように）

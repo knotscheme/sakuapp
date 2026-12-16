@@ -64,6 +64,7 @@ type P = {
 	lastFix: number,
 	gauge: number,
 	buffs: { [string]: number },
+	stk: { [string]: number }, -- 重ねた数
 	xb: number, -- ボム数アップを拾った数（死んだら0）
 	fastT: number,
 	ai: any, -- CPU の考え
@@ -80,7 +81,7 @@ type P = {
 	ougiT: number?, -- 奥義の発動待ち（この時刻まで）
 	rdy: boolean?, -- チーム画面で準備OK
 }
-type Bomb = { x: number, y: number, owner: number, team: number, t: number, len: number, sk: string? }
+type Bomb = { x: number, y: number, owner: number, team: number, t: number, len: number, sk: string?, big: boolean? }
 
 local grid: { { number } } = Grid.generate()
 local bombs: { [number]: Bomb } = {}
@@ -89,7 +90,7 @@ local items: { [number]: string } = {}
 local soulWarn: { [number]: number } = {}
 local ents: { [number]: P } = {} -- 盤面にいる全員（人とCPU）
 local rng = Random.new()
-local soulT, boxT = 0, 0
+local soulT, boxT, rainT = 0, 0, 0
 
 -- 試合
 local match = { phase = "wait", t = 0, ko = { 0, 0 }, rings = 0, id = 0, rule = 1, ruleSeq = 0, koEnd = false }
@@ -120,7 +121,7 @@ end
 local function snapshot()
 	local bl = {}
 	for _, b in bombs do
-		table.insert(bl, { b.x, b.y, math.max(0, b.t - now()) })
+		table.insert(bl, { b.x, b.y, math.max(0, b.t - now()), b.sk or "", b.big == true })
 	end
 	-- 盤面は文字列で送る（0 始まりの表はそのまま送れないため）。行ごと、y＝0..H+1、x＝0..W+1
 	local rows = {}
@@ -146,7 +147,7 @@ local function sendBuffs(p: P)
 			b[k] = v
 		end
 	end
-	fire(p, { t = "buffs", b = b, xb = p.xb })
+	fire(p, { t = "buffs", b = b, xb = p.xb, s = p.stk })
 end
 
 -- 強さ（ストーリーの敵は Config.Enemies の値）
@@ -187,7 +188,8 @@ end
 local function speedMul(p: P): number
 	local m = pSpeed(p)
 	if (p.buffs.speed or 0) > 0 then
-		m *= Config.Items.speed.mul
+		local it = Config.Items.speed
+		m *= it.mul + it.mulStk * math.max(0, (p.stk.speed or 1) - 1)
 	end
 	return m
 end
@@ -195,7 +197,8 @@ local function maxBombs(p: P): number
 	return R.MAX_BOMBS + p.xb
 end
 local function blastLen(p: P): number
-	return R.BLAST_LEN + pBlast(p) + (if (p.buffs.fire or 0) > 0 then Config.Items.fire.add else 0)
+	local it = Config.Items.fire
+	return R.BLAST_LEN + pBlast(p) + (if (p.buffs.fire or 0) > 0 then it.add + it.addStk * math.max(0, (p.stk.fire or 1) - 1) else 0)
 end
 
 local function addGauge(p: P, n: number)
@@ -263,6 +266,7 @@ local function newEnt(id: number, plr: Player?, slot: number, char: number): P
 		lastFix = 0,
 		gauge = 0,
 		buffs = {},
+		stk = {},
 		xb = 0,
 		fastT = 0,
 		ai = if plr then nil else { think = 0, dir = 0, mode = "", react = 0 },
@@ -766,7 +770,7 @@ posEv.OnServerEvent:Connect(function(plr, x: any, y: any, f: any)
 	local ok = true
 	local mul = speedMul(p)
 	if p.fastT > 0 then
-		mul = math.max(mul, pSpeed(p) * Config.Items.speed.mul)
+		mul = math.max(mul, pSpeed(p) * (Config.Items.speed.mul + Config.Items.speed.mulStk * 2))
 	end
 	local allow = R.SPEED * mul * dt * Config.Net.SLACK + Config.Net.SLACK_ADD
 	if math.abs(x - p.x) + math.abs(y - p.y) > allow then
@@ -832,59 +836,82 @@ local function explode(first: number)
 				q.pass[k] = nil
 			end
 			addBlast(b.x, b.y, b)
-			for _, d in Grid.DIRS do
-				for i = 1, b.len do
-					local cx, cy = b.x + d[1] * i, b.y + d[2] * i
-					local col = grid[cx]
-					local v = col and col[cy]
-					if v == nil or v == Grid.WALL then
-						break
+			-- 1マスに爆風を広げる（箱で止まるときは true）
+			local function hitCell(cx: number, cy: number, v: number): boolean
+				addBlast(cx, cy, b)
+				if v == Grid.BOX then
+					grid[cx][cy] = Grid.EMPTY
+					table.insert(boxes, { cx, cy })
+					local rate = 1
+					if op and op.plr then
+						mCount(op.id, "box", 1)
 					end
-					addBlast(cx, cy, b)
-					if v == Grid.BOX then
-						grid[cx][cy] = Grid.EMPTY
-						table.insert(boxes, { cx, cy })
-						local rate = 1
-						if op and op.plr then
-							mCount(op.id, "box", 1)
-						end
-						if op then
-							addGauge(op, G.BOX)
-							rate = pItem(op)
-							-- お宝（コイン。勝敗には関係しない）
-							local prof = op.plr and Data.get(op.id)
-							if prof and rng:NextNumber() < Config.Coins.TREASURE_RATE then
-								local sum = 0
-								for _, tr in Config.Coins.TREASURE do
-									sum += tr.w
-								end
-								local r2 = rng:NextNumber() * sum
-								for _, tr in Config.Coins.TREASURE do
-									r2 -= tr.w
-									if r2 < 0 then
-										prof.coins += tr.n
-										op.earn += tr.n
-										Data.touch(op.id)
-										table.insert(treasures, { cx, cy, tr.kind, tr.n, op.id })
-										break
-									end
+					if op then
+						addGauge(op, G.BOX)
+						rate = pItem(op)
+						-- お宝（コイン。勝敗には関係しない）
+						local prof = op.plr and Data.get(op.id)
+						if prof and rng:NextNumber() < Config.Coins.TREASURE_RATE then
+							local sum = 0
+							for _, tr in Config.Coins.TREASURE do
+								sum += tr.w
+							end
+							local r2 = rng:NextNumber() * sum
+							for _, tr in Config.Coins.TREASURE do
+								r2 -= tr.w
+								if r2 < 0 then
+									prof.coins += tr.n
+									op.earn += tr.n
+									Data.touch(op.id)
+									table.insert(treasures, { cx, cy, tr.kind, tr.n, op.id })
+									break
 								end
 							end
 						end
-						local r = rng:NextNumber()
-						for _, id in Config.ITEM_ORDER do
-							r -= Config.Items[id].rate * rate
-							if r < 0 then
-								items[Grid.key(cx, cy)] = id
-								table.insert(drops, { cx, cy, id })
-								break
+					end
+					local r = rng:NextNumber()
+					for _, id in Config.ITEM_ORDER do
+						r -= Config.Items[id].rate * rate
+						if r < 0 then
+							items[Grid.key(cx, cy)] = id
+							table.insert(drops, { cx, cy, id })
+							break
+						end
+					end
+					return true -- 箱で止まる
+				end
+				local k2 = Grid.key(cx, cy)
+				if bombs[k2] then
+					table.insert(queue, k2) -- 誘爆
+				end
+				return false
+			end
+			if b.big then
+				-- スターのボム：まわり 5×5（壁のマスはとばす）
+				for ox = -2, 2 do
+					for oy = -2, 2 do
+						if ox ~= 0 or oy ~= 0 then
+							local cx, cy = b.x + ox, b.y + oy
+							local col = grid[cx]
+							local v = col and col[cy]
+							if v ~= nil and v ~= Grid.WALL then
+								hitCell(cx, cy, v)
 							end
 						end
-						break
 					end
-					local k2 = Grid.key(cx, cy)
-					if bombs[k2] then
-						table.insert(queue, k2) -- 誘爆
+				end
+			else
+				for _, d in Grid.DIRS do
+					for i = 1, b.len do
+						local cx, cy = b.x + d[1] * i, b.y + d[2] * i
+						local col = grid[cx]
+						local v = col and col[cy]
+						if v == nil or v == Grid.WALL then
+							break
+						end
+						if hitCell(cx, cy, v) then
+							break
+						end
 					end
 				end
 			end
@@ -907,6 +934,7 @@ hurt = function(p: P, by: P?)
 		-- 気絶（目を回す）→ 3秒後に再出現。相手チームの撃破数 +1。時限アイテムは解除
 		p.down = MT.RESPAWN
 		p.buffs = {}
+		p.stk = {}
 		p.xb = 0
 		sendBuffs(p)
 		local other = if p.team == 1 then 2 else 1
@@ -929,9 +957,108 @@ hurt = function(p: P, by: P?)
 	ev:FireAllClients({ t = "hit", uid = p.id, hp = p.hp })
 end
 
+local TDIR = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } -- 向き 1右 2左 3下 4上
+
+-- ボムが着地・停止できるマスか（床・中・ボムなし）
+local function bombFree(x: number, y: number): boolean
+	local col = grid[x]
+	return col ~= nil and col[y] == Grid.EMPTY and inside(x, y) and not bombs[Grid.key(x, y)]
+end
+
+-- 置いてあるボムを別のマスへ動かす（手ぶくろ・キック）。arc：投げ（放物線）
+local function moveBomb(k: number, tx: number, ty: number, dur: number, arc: boolean)
+	local b = bombs[k]
+	if not b then
+		return
+	end
+	local fx, fy = b.x, b.y
+	bombs[k] = nil
+	for _, q in ents do
+		q.pass[k] = nil
+	end
+	b.x, b.y = tx, ty
+	local nk = Grid.key(tx, ty)
+	bombs[nk] = b
+	-- 着くまでに爆発しないように、少しだけ延ばす
+	b.t = math.max(b.t, now() + dur + 0.4)
+	for _, q in ents do
+		if Grid.overlaps(q.x, q.y, tx, ty) then
+			q.pass[nk] = true
+		end
+	end
+	ev:FireAllClients({ t = "bmove", fx = fx, fy = fy, tx = tx, ty = ty, dur = dur, arc = arc, fuse = b.t - now() })
+end
+
+-- 手ぶくろ：足元か、向いている前のマスのボムを dist マス先へ（壁をこえる。だめなら、もっと先へ）
+local function throwBomb(p: P): boolean
+	local d = TDIR[p.f] or TDIR[1]
+	local cx, cy = Grid.round(p.x), Grid.round(p.y)
+	local k = Grid.key(cx, cy)
+	if not bombs[k] then
+		k = Grid.key(cx + d[1], cy + d[2])
+		if not bombs[k] then
+			return false
+		end
+	end
+	local b = bombs[k]
+	for i = Config.Items.glove.dist, math.max(W, H) do
+		local x, y = b.x + d[1] * i, b.y + d[2] * i
+		if not grid[x] or grid[x][y] == nil then
+			break
+		end
+		if bombFree(x, y) then
+			moveBomb(k, x, y, 0.35, true)
+			return true
+		end
+	end
+	return false
+end
+
+-- キック：となりのボムを向こうへ転がす（何かに当たる手前で止まる）
+local function kickBomb(p: P, bx: number, by: number)
+	if (p.buffs.kick or 0) <= 0 or p.down > 0 or match.phase ~= "play" then
+		return
+	end
+	local k = Grid.key(bx, by)
+	if not bombs[k] then
+		return
+	end
+	local cx, cy = Grid.round(p.x), Grid.round(p.y)
+	local dx, dy = bx - cx, by - cy
+	if math.abs(dx) + math.abs(dy) ~= 1 then
+		return
+	end
+	local occ: { [number]: boolean } = {}
+	for _, q in ents do
+		if q.down <= 0 then
+			for _, c in Grid.cellsAt(q.x, q.y) do
+				occ[Grid.key(c[1], c[2])] = true
+			end
+		end
+	end
+	local tx, ty = bx, by
+	for _ = 1, math.max(W, H) do
+		local x, y = tx + dx, ty + dy
+		if not bombFree(x, y) or occ[Grid.key(x, y)] or items[Grid.key(x, y)] then
+			break
+		end
+		tx, ty = x, y
+	end
+	if tx ~= bx or ty ~= by then
+		moveBomb(k, tx, ty, (math.abs(tx - bx) + math.abs(ty - by)) / 10, false)
+	end
+end
+
 -- ax, ay：人が画面で立っている位置（サーバーの位置から近ければこちらのマスに置く）
 local function placeBomb(p: P, ax: number?, ay: number?): boolean
-	if p.down > 0 or match.phase ~= "play" or p.bombs >= maxBombs(p) then
+	if p.down > 0 or match.phase ~= "play" then
+		return false
+	end
+	-- 手ぶくろ：近くにボムがあれば投げる
+	if (p.buffs.glove or 0) > 0 and throwBomb(p) then
+		return true
+	end
+	if p.bombs >= maxBombs(p) then
 		return false
 	end
 	local cx, cy = Grid.round(p.x), Grid.round(p.y)
@@ -942,20 +1069,32 @@ local function placeBomb(p: P, ax: number?, ay: number?): boolean
 			cx, cy = bx, by
 		end
 	end
+	local fromX, fromY = cx, cy
+	local big = (p.buffs.star or 0) > 0
+	if big then
+		-- スター：大きいボムを5マス先へ投げる（だめなら手前のマス。どこもだめなら足元）
+		local d = TDIR[p.f] or TDIR[1]
+		for i = Config.Items.star.dist, 1, -1 do
+			local x, y = fromX + d[1] * i, fromY + d[2] * i
+			if bombFree(x, y) then
+				cx, cy = x, y
+				break
+			end
+		end
+	end
 	local k = Grid.key(cx, cy)
 	if bombs[k] or grid[cx][cy] ~= Grid.EMPTY then
 		return false
 	end
-	local fuse = pFuse(p)
-	bombs[k] = { x = cx, y = cy, owner = p.id, team = p.team, t = now() + fuse, len = blastLen(p), sk = p.bsk }
+	local fuse = pFuse(p) + (if big and (cx ~= fromX or cy ~= fromY) then 0.35 else 0)
+	bombs[k] = { x = cx, y = cy, owner = p.id, team = p.team, t = now() + fuse, len = blastLen(p), sk = p.bsk, big = if big then true else nil }
 	p.bombs += 1
-	p.pass[k] = true -- 置いた本人は離れるまでOK
 	for _, q in ents do
 		if Grid.overlaps(q.x, q.y, cx, cy) then
-			q.pass[k] = true
+			q.pass[k] = true -- 置いた時に重なっていた人は離れるまでOK
 		end
 	end
-	ev:FireAllClients({ t = "bomb", x = cx, y = cy, fuse = fuse, uid = p.id, sk = p.bsk })
+	ev:FireAllClients({ t = "bomb", x = cx, y = cy, fuse = fuse, uid = p.id, sk = p.bsk, big = big, fx = fromX, fy = fromY })
 	return true
 end
 
@@ -1941,6 +2080,10 @@ ev.OnServerEvent:Connect(function(plr, msg: any)
 			ax, ay = nil, nil
 		end
 		placeBomb(p, ax, ay)
+	elseif msg.t == "kick" then
+		if type(msg.x) == "number" and type(msg.y) == "number" then
+			kickBomb(p, math.floor(msg.x), math.floor(msg.y))
+		end
 	elseif msg.t == "special" then
 		special(p)
 	end
@@ -1967,6 +2110,18 @@ local function dangerMap(extra: Bomb?): { [number]: number }
 	end
 	local function cellsOf(b: Bomb): { number }
 		local out = { Grid.key(b.x, b.y) }
+		if b.big then
+			for ox = -2, 2 do
+				for oy = -2, 2 do
+					local col = grid[b.x + ox]
+					local v = col and col[b.y + oy]
+					if v ~= nil and v ~= Grid.WALL then
+						table.insert(out, Grid.key(b.x + ox, b.y + oy))
+					end
+				end
+			end
+			return out
+		end
 		for _, dd in Grid.DIRS do
 			for i = 1, b.len do
 				local cx, cy = b.x + dd[1] * i, b.y + dd[2] * i
@@ -2300,7 +2455,7 @@ local function newBoard()
 	match.rings = 0
 	grid = Grid.generate(rng)
 	bombs, blasts, items, soulWarn = {}, {}, {}, {}
-	soulT, boxT = 0, 0
+	soulT, boxT, rainT = 0, 0, 0
 end
 
 local function startMatch()
@@ -2334,6 +2489,7 @@ local function startMatch()
 		p.bombs = 0
 		p.gauge = 0
 		p.buffs = {}
+		p.stk = {}
 		p.xb = 0
 		p.earn = 0
 		if p.plr then
@@ -2851,6 +3007,42 @@ RunService.Heartbeat:Connect(function(dt)
 				end
 			end
 		end
+		-- 箱がひとつもないときは、ときどき床にアイテム
+		rainT += dt
+		if rainT >= Config.ItemRain.EVERY then
+			rainT = 0
+			local anyBox = false
+			for x = 1, W do
+				for y = 1, H do
+					if grid[x][y] == Grid.BOX then
+						anyBox = true
+						break
+					end
+				end
+				if anyBox then
+					break
+				end
+			end
+			if not anyBox and rng:NextNumber() < Config.ItemRain.CHANCE then
+				local list = freeCells(true)
+				if #list > 0 then
+					local c = list[rng:NextInteger(1, #list)]
+					local sum = 0
+					for _, id in Config.ITEM_ORDER do
+						sum += Config.Items[id].rate
+					end
+					local r = rng:NextNumber() * sum
+					for _, id in Config.ITEM_ORDER do
+						r -= Config.Items[id].rate
+						if r < 0 then
+							items[Grid.key(c[1], c[2])] = id
+							ev:FireAllClients({ t = "item", x = c[1], y = c[2], kind = id })
+							break
+						end
+					end
+				end
+			end
+		end
 		-- 箱の再出現
 		boxT += dt
 		if boxT >= Config.BoxRespawn.EVERY then
@@ -2893,6 +3085,7 @@ RunService.Heartbeat:Connect(function(dt)
 					left -= dt
 					if left <= 0 then
 						p.buffs[id] = nil
+						p.stk[id] = nil
 						ended = true
 						if id == "speed" then
 							p.fastT = 0.6
@@ -2924,7 +3117,10 @@ RunService.Heartbeat:Connect(function(dt)
 						p.xb = math.min(p.xb + Config.Items.bomb.add, Config.Items.bomb.max)
 						sendBuffs(p)
 					else
-						p.buffs[it] = Config.Items[it].time
+						-- 時間を足す（上乗せ）。効果も stack まで重なる
+						local cfg = Config.Items[it]
+						p.buffs[it] = math.min((p.buffs[it] or 0) + cfg.time, Config.ITEM_MAX_TIME)
+						p.stk[it] = math.min((p.stk[it] or 0) + 1, cfg.stack or 1)
 						sendBuffs(p)
 					end
 					ev:FireAllClients({ t = "take", x = ck % 100, y = ck // 100, uid = p.id, kind = it })
