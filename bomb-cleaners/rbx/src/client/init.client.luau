@@ -3358,10 +3358,10 @@ do
 	end
 	fitDlg()
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitDlg)
-	local dBox = card(dUi, UDim2.new(1, -40, 0, 130), UDim2.new(0, 20, 1, -142))
-	local dName = utext(dBox, UDim2.fromOffset(260, 30), UDim2.fromOffset(16, 6), 22, YEL)
+	local dBox = card(dUi, UDim2.new(1, -40, 0, 168), UDim2.new(0, 20, 1, -178))
+	local dName = utext(dBox, UDim2.fromOffset(320, 36), UDim2.fromOffset(20, 8), 28, YEL)
 	dName.TextXAlignment = Enum.TextXAlignment.Left
-	local dText = utext(dBox, UDim2.new(1, -32, 1, -44), UDim2.fromOffset(16, 38), 20)
+	local dText = utext(dBox, UDim2.new(1, -48, 1, -56), UDim2.fromOffset(20, 46), 28)
 	dText.Font = Enum.Font.GothamBold
 	dText.TextXAlignment = Enum.TextXAlignment.Left
 	dText.TextYAlignment = Enum.TextYAlignment.Top
