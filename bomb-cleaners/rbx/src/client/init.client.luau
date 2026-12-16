@@ -4715,14 +4715,21 @@ ev.OnClientEvent:Connect(function(m)
 			addBox(c[1], c[2])
 		end
 	elseif m.t == "ougiStart" then
-		ougiStart(m)
-		if m.uid == me.UserId then
-			tutEvent("ougi")
+		-- ホーム画面にいるときは、ほかの人の試合の奥義は出さない
+		if not homeGui.Enabled then
+			ougiStart(m)
+			if m.uid == me.UserId then
+				tutEvent("ougi")
+			end
 		end
 	elseif m.t == "ougi" then
-		ougiFx(m)
+		if not homeGui.Enabled then
+			ougiFx(m)
+		end
 	elseif m.t == "burst" then
-		burstFx(m.x, m.y, m.r)
+		if not homeGui.Enabled then
+			burstFx(m.x, m.y, m.r)
+		end
 		sfx("sfx_special", 0.8)
 	elseif m.t == "line" then
 		blastFx(m.cells, {}, 0.5)
