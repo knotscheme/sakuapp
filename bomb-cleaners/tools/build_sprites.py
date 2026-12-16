@@ -142,6 +142,18 @@ for nm, box in [
     cut(hu, box, H, nm)
 
 
+# ---- ダッシュボードのアイコン
+da = load('ui/dashboard_icons.jpg')
+for nm, box in [
+    ('dHome', (66, 100, 200, 227)), ('dTeam', (240, 110, 378, 218)), ('dStory', (421, 104, 553, 226)), ('dBattle', (599, 103, 729, 227)),
+    ('dHideout', (775, 102, 909, 227)), ('dMenu', (959, 110, 1079, 217)),
+    ('dMission', (84, 294, 182, 423)), ('dNews', (239, 298, 380, 418)), ('dGift', (429, 295, 546, 422)), ('dGear', (602, 295, 727, 424)),
+    ('dShop', (775, 302, 908, 416)), ('dCamera', (949, 308, 1090, 409)),
+    ('dCoin', (118, 491, 234, 612)), ('dRank', (304, 484, 461, 618)), ('dDot', (531, 506, 621, 596)), ('dFlame', (728, 488, 819, 615)), ('dPlus', (920, 490, 1034, 612)),
+    ('dBanner', (70, 683, 345, 766)), ('dPlate', (375, 686, 643, 762)), ('dBtn', (682, 683, 862, 766)), ('dBtnOn', (898, 678, 1086, 770)),
+]:
+    cut(da, box, 0.6, nm)
+
 # ---- 詰める（高い順に棚に並べる）
 def group_of(name):
     for ch in ['minato', 'chloe', 'rin', 'serena']:
@@ -153,7 +165,7 @@ def group_of(name):
 HUDNAMES = set()
 for nm in list(SPR):
     pass
-HUDNAMES = {n for n in SPR if n[:3] in ('fac', 'fa_', 'rin', 'hea', 'gau', 'sta', 'tim', 'koP', 'coi', 'cdE', 'cdP', 'cdG', 'sou', 'btn') and n not in ('ringRed', 'ringBlue', 'soul1', 'soul2', 'coin', 'stars1', 'stars2', 'starburst')}
+HUDNAMES = {n for n in SPR if (n[0] == 'd' and n[1].isupper()) or n[:3] in ('fac', 'fa_', 'rin', 'hea', 'gau', 'sta', 'tim', 'koP', 'coi', 'cdE', 'cdP', 'cdG', 'sou', 'btn') and n not in ('ringRed', 'ringBlue', 'soul1', 'soul2', 'coin', 'stars1', 'stars2', 'starburst')}
 
 manifest, rects = {}, {}
 for g in ['ch', 'st', 'ui']:
@@ -197,6 +209,17 @@ fl = Image.new('RGB', (256, 256))
 fl.paste(A, (0, 0)); fl.paste(A, (128, 128)); fl.paste(Bt, (128, 0)); fl.paste(Bt, (0, 128))
 fl.save(f'{ATL}/floor.png', optimize=True)
 manifest['floor'] = {'files': [{'file': 'floor.png', 'sha': hashlib.sha1(open(f'{ATL}/floor.png', 'rb').read()).hexdigest()}]}
+# 1枚ものの絵：ホームの背景、キャラのアクションイラスト（透過して長辺1024以下）
+def single(fn, im):
+    im.thumbnail((1024, 1024), Image.LANCZOS)
+    im.save(f'{ATL}/{fn}', optimize=True)
+    return {'file': fn, 'sha': hashlib.sha1(open(f'{ATL}/{fn}', 'rb').read()).hexdigest()}
+big = [single('home_bg.png', Image.open(f'{RAW}/bg/home_yellow.png').convert('RGB'))]
+for ch in ['minato', 'chloe', 'rin', 'serena']:
+    k = key(load(f'{ch}/action.jpg'))
+    x0, y0, x1, y1 = tight(k)
+    big.append(single(f'act_{ch}.png', Image.fromarray(k[y0:y1, x0:x1], 'RGBA')))
+manifest['big'] = {'files': big}
 json.dump(manifest, open(f'{ATL}/manifest.json', 'w'), indent=1)
 json.dump(rects, open(f'{ATL}/rects.json', 'w'), indent=0)
 print({g: len(m['files']) for g, m in manifest.items()}, len(rects), 'sprites')

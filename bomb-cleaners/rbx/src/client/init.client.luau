@@ -13,6 +13,7 @@ local Config = require(RS:WaitForChild("Config"))
 local Shared = RS:WaitForChild("Shared")
 local Grid = require(Shared:WaitForChild("Grid"))
 local Sprites = require(Shared:WaitForChild("Sprites")) :: any
+local Stats = require(Shared:WaitForChild("Stats"))
 local R, B, C = Config.Rule, Config.Board, Config.Colors
 local T = B.TILE
 local SS: { [string]: { any } } = Sprites.S
@@ -313,7 +314,9 @@ type Av = {
 	team: number,
 	char: number,
 	hp: number,
+	maxHp: number,
 	who: string,
+	hidden: boolean,
 }
 local avs: { [number]: Av } = {}
 
@@ -360,7 +363,9 @@ local function newAv(): Av
 		team = 1,
 		char = 1,
 		hp = R.HP,
+		maxHp = R.HP,
 		who = "",
+		hidden = false,
 	}
 end
 
@@ -373,7 +378,17 @@ end
 local phase = "wait" -- 試合の様子（wait / ready / play / result）
 local winTeam = -1
 
+local function hideAv(a: Av, on: boolean)
+	a.hidden = on
+	a.spr.bb.Enabled = not on
+	a.ring.bb.Enabled = not on
+	a.tag.Enabled = not on
+end
+
 local function drawAv(a: Av, t: number, dt: number)
+	if a.hidden then
+		return
+	end
 	local cid = CH_IDS[a.char] or "minato"
 	-- 動いているか（少しの間は歩きのまま）
 	local moved = math.abs(a.x - a.px) + math.abs(a.y - a.py)
@@ -410,11 +425,12 @@ local function drawAv(a: Av, t: number, dt: number)
 end
 
 -- 自分
-local mine = { x = 1, y = 1, f = 3, ready = false, down = false, hp = R.HP, gauge = 0, char = Config.PLAYER_CHAR, team = 1 }
+local mine = { x = 1, y = 1, f = 3, ready = false, down = false, hp = R.HP, gauge = 0, char = Config.PLAYER_CHAR, team = 1, lv = 1, maxHp = R.HP, sp = "burst", coins = 0, inMatch = false }
 local buffEnd: { [string]: number } = {} -- 時限アイテムが切れる時刻（os.clock）
 local myAv = newAv()
 myAv.who = "あなた"
 avs[me.UserId] = myAv
+hideAv(myAv, true)
 
 -- 爆弾
 local BOMB_K = kForWidth("bomb2", T * 0.72)
@@ -556,8 +572,8 @@ for team = 1, 2 do
 		face.BackgroundTransparency = 0
 		local ring = uimg(if team == 1 then "faceRed" else "faceBlue", f, UDim2.fromOffset(52, 52), UDim2.fromOffset(0, 0))
 		local hearts = {}
-		for h = 1, R.HP do
-			hearts[h] = uimg("heart", f, UDim2.fromOffset(16, 14), UDim2.fromOffset(2 + (h - 1) * 16, 54))
+		for h = 1, 5 do
+			hearts[h] = uimg("heart", f, UDim2.fromOffset(11, 10), UDim2.fromOffset(1 + (h - 1) * 10.2, 55))
 		end
 		local you = utext(f, UDim2.fromOffset(52, 12), UDim2.fromOffset(26, -2), 11, Color3.fromRGB(255, 226, 92), Vector2.new(0.5, 0))
 		you.Font = Enum.Font.GothamBold
@@ -570,8 +586,10 @@ local function drawSlots()
 	local lists: { { Av } } = { {}, {} }
 	local ids: { { number } } = { {}, {} }
 	for uid, a in avs do
-		local tm = if a.team == 2 then 2 else 1
-		table.insert(ids[tm], uid)
+		if not a.hidden then
+			local tm = if a.team == 2 then 2 else 1
+			table.insert(ids[tm], uid)
+		end
 	end
 	for tm = 1, 2 do
 		table.sort(ids[tm], function(p, q)
@@ -588,6 +606,7 @@ local function drawSlots()
 				sl.face.ImageTransparency = if a.down then 0.55 else 0
 				setImg(sl.ring, if a.down then "faceGray" elseif tm == 2 then "faceBlue" else "faceRed")
 				for h, hi in sl.hearts do
+					hi.Visible = h <= a.maxHp
 					setImg(hi, if h <= a.hp then "heart" else "heartEmpty")
 				end
 				sl.you.Text = if a == myAv then "あなた" else ""
@@ -626,7 +645,7 @@ pad.Size = UDim2.fromOffset(250, 210)
 pad.Parent = gui
 
 local myHearts: { ImageLabel } = {}
-for h = 1, R.HP do
+for h = 1, 5 do
 	myHearts[h] = uimg("heart", pad, UDim2.fromOffset(30, 26), UDim2.fromOffset(40 + (h - 1) * 32, 0))
 end
 local gFrame = uimg("gaugeFrame", pad, UDim2.fromOffset(190, 42), UDim2.fromOffset(40, 30))
@@ -702,6 +721,7 @@ local spBtn = imgButton("btnSp", 78, UDim2.new(1, -108, 1, -6))
 
 local function drawHearts()
 	for h, hi in myHearts do
+		hi.Visible = h <= mine.maxHp
 		setImg(hi, if h <= mine.hp then "heart" else "heartEmpty")
 	end
 end
@@ -877,6 +897,422 @@ cam:GetPropertyChangedSignal("ViewportSize"):Connect(placeCamera)
 ------------------------------------------------------------------------
 -- サーバーから
 ------------------------------------------------------------------------
+------------------------------------------------------------------------
+-- お宝・コイン・ホーム画面（フェーズ6）
+------------------------------------------------------------------------
+-- 試合中の左上：ホームへ戻るボタンとコイン
+local homeBtn = Instance.new("ImageButton")
+homeBtn.BackgroundTransparency = 1
+homeBtn.ScaleType = Enum.ScaleType.Fit
+homeBtn.Size = UDim2.fromOffset(50, 50)
+homeBtn.Position = UDim2.fromOffset(10, 8)
+setImg(homeBtn :: any, "dHome")
+homeBtn.Parent = gui
+local coinPlate = uimg("coinPlate", gui, UDim2.fromOffset(130, 50), UDim2.fromOffset(64, 8))
+local coinTxt = utext(coinPlate, UDim2.fromScale(0.62, 0.8), UDim2.fromScale(0.34, 0.1), 18)
+coinTxt.TextXAlignment = Enum.TextXAlignment.Left
+
+-- 結果のコイン
+local rewardTxt = utext(gui, UDim2.fromOffset(600, 40), UDim2.fromScale(0.5, 0.66), 24, Color3.fromRGB(255, 226, 92), Vector2.new(0.5, 0.5))
+rewardTxt.Visible = false
+
+local homeGui = Instance.new("ScreenGui")
+homeGui.Name = "BC_Home"
+homeGui.ResetOnSpawn = false
+homeGui.IgnoreGuiInset = true
+homeGui.DisplayOrder = 10
+homeGui.Parent = pgui
+
+local prof: any = nil -- サーバーから届いたセーブデータ
+local drawCoins: () -> () = function() end
+
+local function treasureFx(x: number, y: number, kind: string, n: number, isMe: boolean)
+	local o = newSpr(kind, kForWidth(kind, T * 0.55), { fz = T * 0.3, top = true })
+	sprAt(o, x, y, 0.5)
+	local lb: TextLabel? = nil
+	if isMe then
+		mine.coins += n
+		drawCoins()
+		local tb = Instance.new("BillboardGui")
+		tb.Adornee = o.att
+		tb.Size = UDim2.fromOffset(60, 24)
+		tb.AlwaysOnTop = true
+		tb.LightInfluence = 0
+		tb.MaxDistance = 100000
+		tb.Parent = o.bb
+		local l = utext(tb, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), 18, Color3.fromRGB(255, 226, 92))
+		l.Text = "+" .. n
+		lb = l
+	end
+	task.spawn(function()
+		local t0 = os.clock()
+		while os.clock() - t0 < 0.9 do
+			local k = (os.clock() - t0) / 0.9
+			sprAt(o, x, y, 0.5 + k * 3)
+			o.img.ImageTransparency = math.max(0, k - 0.5) * 2
+			if lb then
+				local tb = lb.Parent :: BillboardGui
+				tb.StudsOffset = o.bb.StudsOffset + Vector3.new(0, o.h * 0.6, 0)
+				lb.TextTransparency = math.max(0, k - 0.6) * 2.5
+				lb.TextStrokeTransparency = lb.TextTransparency
+			end
+			task.wait()
+		end
+		sprKill(o)
+	end)
+end
+
+-- 共通の部品
+local YEL = Color3.fromRGB(255, 210, 30)
+local function homeBtnMake(parent: Instance, text: string, size: UDim2, pos: UDim2, anchor: Vector2?): (ImageButton, TextLabel)
+	local b = Instance.new("ImageButton")
+	b.BackgroundTransparency = 1
+	b.ScaleType = Enum.ScaleType.Stretch
+	b.Size = size
+	b.Position = pos
+	b.AnchorPoint = anchor or Vector2.zero
+	setImg(b :: any, "dBtn")
+	b.Parent = parent
+	local l = utext(b, UDim2.fromScale(0.9, 0.8), UDim2.fromScale(0.5, 0.5), 16, CREAM, Vector2.new(0.5, 0.5))
+	l.TextScaled = true
+	l.Text = text
+	local c = Instance.new("UITextSizeConstraint")
+	c.MaxTextSize = 20
+	c.Parent = l
+	return b, l
+end
+local function card(parent: Instance, size: UDim2, pos: UDim2): Frame
+	local f = Instance.new("Frame")
+	f.BackgroundColor3 = NAVY
+	f.BackgroundTransparency = 0.12
+	f.Size = size
+	f.Position = pos
+	f.Parent = parent
+	Instance.new("UICorner", f).CornerRadius = UDim.new(0, 14)
+	local st = Instance.new("UIStroke")
+	st.Color = YEL
+	st.Thickness = 2
+	st.Parent = f
+	return f
+end
+
+-- 画面
+local hroot = Instance.new("Frame")
+hroot.BackgroundColor3 = YEL
+hroot.Size = UDim2.fromScale(1, 1)
+hroot.Parent = homeGui
+local bgImg = Instance.new("ImageLabel")
+bgImg.BackgroundTransparency = 1
+bgImg.Image = IMG.home_bg or ""
+bgImg.ScaleType = Enum.ScaleType.Crop
+bgImg.Size = UDim2.fromScale(1, 1)
+bgImg.Parent = hroot
+local actImg = Instance.new("ImageLabel")
+actImg.BackgroundTransparency = 1
+actImg.ScaleType = Enum.ScaleType.Fit
+actImg.AnchorPoint = Vector2.new(0.5, 0.5)
+actImg.Position = UDim2.fromScale(0.62, 0.47)
+actImg.Size = UDim2.fromScale(0.62, 0.78)
+actImg.Parent = hroot
+
+local hui = Instance.new("Frame") -- ボタン類（UIScale で縮める）
+hui.BackgroundTransparency = 1
+hui.Size = UDim2.fromScale(1, 1)
+hui.Parent = hroot
+local hScale = Instance.new("UIScale")
+hScale.Parent = hui
+local function fitHome()
+	local vp = workspace.CurrentCamera.ViewportSize
+	local sc = math.clamp(math.min(vp.X / 900, vp.Y / 520), 0.55, 1.25)
+	hScale.Scale = sc
+	-- UIScale で中身が大きく/小さくなるので、枠は逆に割って画面いっぱいにする
+	hui.Size = UDim2.fromScale(1 / sc, 1 / sc)
+end
+fitHome()
+workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitHome)
+
+-- 上：コイン
+local hCoin = uimg("dPlate", hui, UDim2.fromOffset(190, 54), UDim2.fromOffset(14, 10))
+hCoin.ScaleType = Enum.ScaleType.Stretch
+uimg("dCoin", hCoin, UDim2.fromOffset(44, 44), UDim2.fromOffset(4, 5))
+local hCoinTxt = utext(hCoin, UDim2.new(1, -60, 1, 0), UDim2.fromOffset(54, 0), 22)
+hCoinTxt.TextXAlignment = Enum.TextXAlignment.Left
+drawCoins = function()
+	local s = tostring(mine.coins)
+	hCoinTxt.Text = s
+	coinTxt.Text = s
+end
+drawCoins()
+
+-- 下：タブ
+local pages: { [string]: Frame } = {}
+local tabBtns: { [string]: ImageButton } = {}
+local curTab = "home"
+local TABS = { { "home", "ホーム", "dHome" }, { "char", "キャラ", "dTeam" }, { "story", "ストーリー", "dStory" }, { "battle", "対戦", "dBattle" }, { "hideout", "アジト", "dHideout" } }
+local tabBar = Instance.new("Frame")
+tabBar.BackgroundColor3 = NAVY
+tabBar.BackgroundTransparency = 0.1
+tabBar.AnchorPoint = Vector2.new(0.5, 1)
+tabBar.Position = UDim2.new(0.5, 0, 1, -8)
+tabBar.Size = UDim2.fromOffset(560, 76)
+tabBar.Parent = hui
+Instance.new("UICorner", tabBar).CornerRadius = UDim.new(0, 16)
+local tbs = Instance.new("UIStroke")
+tbs.Color = YEL
+tbs.Thickness = 3
+tbs.Parent = tabBar
+local showTab: (string) -> () = function() end
+for i, tb in TABS do
+	local b = Instance.new("ImageButton")
+	b.BackgroundColor3 = YEL
+	b.BackgroundTransparency = 1
+	b.Size = UDim2.fromOffset(104, 68)
+	b.Position = UDim2.fromOffset(6 + (i - 1) * 110, 4)
+	b.Parent = tabBar
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 12)
+	uimg(tb[3], b, UDim2.fromOffset(42, 42), UDim2.new(0.5, 0, 0, 2), Vector2.new(0.5, 0))
+	local l = utext(b, UDim2.new(1, 0, 0, 20), UDim2.new(0, 0, 1, -22), 14)
+	l.Text = tb[2]
+	tabBtns[tb[1]] = b
+	b.Activated:Connect(function()
+		showTab(tb[1])
+	end)
+end
+
+local function page(name: string): Frame
+	local f = Instance.new("Frame")
+	f.BackgroundTransparency = 1
+	f.Size = UDim2.new(1, 0, 1, -100)
+	f.Position = UDim2.fromOffset(0, 70)
+	f.Visible = false
+	f.Parent = hui
+	pages[name] = f
+	return f
+end
+
+-- ホーム：大きな「対戦スタート」
+local pHome = page("home")
+local startBtn = Instance.new("ImageButton")
+startBtn.BackgroundTransparency = 1
+startBtn.ScaleType = Enum.ScaleType.Stretch
+startBtn.Size = UDim2.fromOffset(300, 92)
+startBtn.Position = UDim2.new(0, 24, 0.42, 0)
+setImg(startBtn :: any, "dBanner")
+startBtn.Parent = pHome
+local sl = utext(startBtn, UDim2.fromScale(0.9, 0.7), UDim2.fromScale(0.5, 0.5), 30, YEL, Vector2.new(0.5, 0.5))
+sl.Text = "対戦スタート"
+local sub = utext(pHome, UDim2.fromOffset(300, 24), UDim2.new(0, 24, 0.42, 96), 15)
+sub.Text = "3対3　3分　撃破数で勝負"
+local hName = utext(pHome, UDim2.fromOffset(300, 34), UDim2.new(0, 24, 0.42, -70), 26)
+hName.TextXAlignment = Enum.TextXAlignment.Left
+local hLv = utext(pHome, UDim2.fromOffset(300, 24), UDim2.new(0, 24, 0.42, -38), 16, YEL)
+hLv.TextXAlignment = Enum.TextXAlignment.Left
+
+local function goPlay()
+	ev:FireServer({ t = "play" })
+	homeGui.Enabled = false
+end
+startBtn.Activated:Connect(goPlay)
+
+-- ストーリー（準備中）
+local pStory = page("story")
+local stc = card(pStory, UDim2.fromOffset(360, 120), UDim2.fromScale(0.5, 0.4))
+stc.AnchorPoint = Vector2.new(0.5, 0.5)
+local stl = utext(stc, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), 22)
+stl.Text = "ストーリーは準備中です"
+
+-- キャラ：4人のカード（使う・強化）
+local pChar = page("char")
+type CCard = { f: Frame, face: ImageLabel, name: TextLabel, lv: TextLabel, trait: TextLabel, use: ImageButton, useL: TextLabel, up: ImageButton, upL: TextLabel }
+local cCards: { CCard } = {}
+for i, c in Config.Characters do
+	local f = card(pChar, UDim2.fromOffset(200, 250), UDim2.new(0.5, -424 + (i - 1) * 212, 0, 20))
+	local face = uimg("face_" .. c.id, f, UDim2.fromOffset(80, 80), UDim2.new(0.5, 0, 0, 10), Vector2.new(0.5, 0))
+	Instance.new("UICorner", face).CornerRadius = UDim.new(1, 0)
+	local nm = utext(f, UDim2.new(1, 0, 0, 26), UDim2.fromOffset(0, 92), 20)
+	nm.Text = c.name
+	local lv = utext(f, UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 118), 15, YEL)
+	local tr = utext(f, UDim2.new(1, -10, 0, 34), UDim2.fromOffset(5, 138), 13)
+	tr.TextWrapped = true
+	local use, useL = homeBtnMake(f, "使う", UDim2.fromOffset(84, 40), UDim2.new(0, 10, 1, -50))
+	local up, upL = homeBtnMake(f, "強化", UDim2.fromOffset(92, 40), UDim2.new(1, -102, 1, -50))
+	use.Activated:Connect(function()
+		ev:FireServer({ t = "sel", c = c.id })
+	end)
+	up.Activated:Connect(function()
+		ev:FireServer({ t = "up", c = c.id })
+	end)
+	cCards[i] = { f = f, face = face, name = nm, lv = lv, trait = tr, use = use, useL = useL, up = up, upL = upL }
+end
+
+-- アジト：雇う・必殺技
+local pHide = page("hideout")
+local hireBox = card(pHide, UDim2.fromOffset(360, 290), UDim2.new(0.5, -380, 0, 10))
+local hireTitle = utext(hireBox, UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, 6), 20, YEL)
+hireTitle.Text = "仲間を雇う"
+type HRow = { f: Frame, l: TextLabel, b: ImageButton, bl: TextLabel }
+local hireRows: { [number]: HRow } = {}
+local spBox = card(pHide, UDim2.fromOffset(400, 290), UDim2.new(0.5, 0, 0, 10))
+local spTitle = utext(spBox, UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, 6), 20, YEL)
+spTitle.Text = "必殺技"
+local spRows: { HRow } = {}
+local function row(parent: Frame, y: number, w: number): HRow
+	local f = Instance.new("Frame")
+	f.BackgroundTransparency = 1
+	f.Size = UDim2.new(1, -20, 0, 76)
+	f.Position = UDim2.fromOffset(10, y)
+	f.Parent = parent
+	local l = utext(f, UDim2.new(1, -w - 8, 1, 0), UDim2.fromOffset(0, 0), 14)
+	l.TextXAlignment = Enum.TextXAlignment.Left
+	l.TextWrapped = true
+	l.RichText = true
+	local b, bl = homeBtnMake(f, "", UDim2.fromOffset(w, 42), UDim2.new(1, -w, 0.5, 0), Vector2.new(0, 0.5))
+	return { f = f, l = l, b = b, bl = bl }
+end
+for i = 2, #Config.Characters do
+	local c = Config.Characters[i]
+	local r = row(hireBox, 40 + (i - 2) * 80, 120)
+	uimg("face_" .. c.id, r.f, UDim2.fromOffset(56, 56), UDim2.new(0, 0, 0.5, 0), Vector2.new(0, 0.5))
+	r.l.Position = UDim2.fromOffset(62, 0)
+	r.l.Size = UDim2.new(1, -62 - 128, 1, 0)
+	r.b.Activated:Connect(function()
+		ev:FireServer({ t = "hire", c = c.id })
+	end)
+	hireRows[i] = r
+end
+for i, sp in Config.Specials do
+	local r = row(spBox, 40 + (i - 1) * 80, 120)
+	r.b.Activated:Connect(function()
+		if prof and prof.spu[sp.id] then
+			ev:FireServer({ t = "sp", c = sp.id })
+		else
+			ev:FireServer({ t = "unlock", c = sp.id })
+		end
+	end)
+	spRows[i] = r
+end
+
+local function btnState(b: ImageButton, l: TextLabel, text: string, on: boolean)
+	l.Text = text
+	b.Active = on
+	b.AutoButtonColor = on
+	setImg(b :: any, if on then "dBtn" else "dBtnOn")
+	l.TextTransparency = if on then 0 else 0.35
+end
+
+local function drawHome()
+	if not prof then
+		hName.Text = "読み込み中…"
+		return
+	end
+	mine.coins = prof.coins
+	drawCoins()
+	local sel = Stats.charIndex(prof.sel) or 1
+	local sc = Config.Characters[sel]
+	local slv = prof.lv[sc.id] or 1
+	actImg.Image = IMG["act_" .. sc.id] or ""
+	hName.Text = sc.name
+	local spName = ""
+	for _, sp in Config.Specials do
+		if sp.id == prof.sp then
+			spName = sp.name
+		end
+	end
+	hLv.Text = string.format("Lv%d　Tier%d　HP%d　%s", slv, Stats.tier(slv), Stats.maxHp(slv), spName)
+	local best = 1
+	for i, c in Config.Characters do
+		local cc = cCards[i]
+		local own = prof.own[c.id] == true
+		local lv = prof.lv[c.id] or 1
+		if own then
+			best = math.max(best, Stats.tier(lv))
+		end
+		cc.face.ImageTransparency = if own then 0 else 0.6
+		cc.lv.Text = if own then string.format("Lv%d / Tier%d", lv, Stats.tier(lv)) else "まだ仲間ではない"
+		cc.trait.Text = c.trait .. "\n" .. Stats.traitText(i, lv)
+		cc.use.Visible, cc.up.Visible = own, own
+		if own then
+			btnState(cc.use, cc.useL, if prof.sel == c.id then "使用中" else "使う", prof.sel ~= c.id)
+			local cost = Config.Progress.UP_COST[lv]
+			if lv >= Config.Progress.MAX_LV or not cost then
+				btnState(cc.up, cc.upL, "最大", false)
+			else
+				btnState(cc.up, cc.upL, "強化 " .. cost, prof.coins >= cost)
+			end
+		end
+	end
+	for i, r in hireRows do
+		local c = Config.Characters[i]
+		local own = prof.own[c.id] == true
+		r.l.Text = "<b>" .. c.name .. "</b>\n" .. c.trait
+		if own then
+			btnState(r.b, r.bl, "仲間", false)
+		else
+			btnState(r.b, r.bl, "雇う " .. c.cost, prof.coins >= c.cost)
+		end
+	end
+	for i, sp in Config.Specials do
+		local r = spRows[i]
+		r.l.Text = "<b>" .. sp.name .. "</b>\n" .. sp.desc
+		if prof.spu[sp.id] then
+			btnState(r.b, r.bl, if prof.sp == sp.id then "使用中" else "使う", prof.sp ~= sp.id)
+		elseif best < sp.tier then
+			r.l.Text ..= "\n<font color=\"#FFD21E\">Tier" .. sp.tier .. " のキャラが必要</font>"
+			btnState(r.b, r.bl, "解放 " .. sp.cost, false)
+		else
+			btnState(r.b, r.bl, "解放 " .. sp.cost, prof.coins >= sp.cost)
+		end
+	end
+end
+
+showTab = function(name: string)
+	if name == "battle" then
+		goPlay()
+		return
+	end
+	curTab = name
+	for n, f in pages do
+		f.Visible = n == name
+	end
+	for n, b in tabBtns do
+		b.BackgroundTransparency = if n == name then 0.55 else 1
+	end
+	actImg.Visible = name == "home"
+	drawHome()
+end
+showTab("home")
+
+local function openHome()
+	homeGui.Enabled = true
+	rewardTxt.Visible = false
+	showTab("home")
+end
+homeBtn.Activated:Connect(function()
+	ev:FireServer({ t = "home" })
+	openHome()
+end)
+
+local function onData(d: any, inMatch: boolean)
+	prof = d
+	mine.inMatch = inMatch
+	drawHome()
+end
+
+local function onReward(m: any)
+	local parts = { "勝敗 " .. m.base }
+	if m.koCoins > 0 then
+		table.insert(parts, "撃破 " .. m.koCoins)
+	end
+	if m.treasure > 0 then
+		table.insert(parts, "お宝 " .. m.treasure)
+	end
+	rewardTxt.Text = "コイン +" .. m.total .. "（" .. table.concat(parts, "・") .. "）"
+	rewardTxt.Visible = true
+	task.delay(Config.Match.RESULT, function()
+		rewardTxt.Visible = false
+	end)
+end
+
 local function setCell(x: number, y: number, v: number)
 	grid[x][y] = v
 	local k = Grid.key(x, y)
@@ -939,6 +1375,9 @@ ev.OnClientEvent:Connect(function(m)
 			addItem(d[1], d[2], d[3])
 		end
 		blastFx(m.cells, m.bombs, m.dur)
+		for _, tr in (m.treasures or {}) do
+			treasureFx(tr[1], tr[2], tr[3], tr[4], tr[5] == me.UserId)
+		end
 	elseif m.t == "item" then
 		addItem(m.x, m.y, m.kind)
 	elseif m.t == "take" then
@@ -951,9 +1390,20 @@ ev.OnClientEvent:Connect(function(m)
 		end
 	elseif m.t == "burst" then
 		burstFx(m.x, m.y, m.r)
+	elseif m.t == "line" then
+		blastFx(m.cells, {}, 0.5)
+	elseif m.t == "rain" then
+		for _, h in m.hits do
+			flash("starburst", h[1], h[2], kForWidth("starburst", T * 1.4), 0.6, { flat = true, top = true }, 1.3)
+		end
+	elseif m.t == "data" then
+		onData(m.d, m.inMatch)
+	elseif m.t == "reward" then
+		onReward(m)
 	elseif m.t == "you" then
 		mine.char, mine.team = m.char, m.team
-		myAv.char, myAv.team = m.char, m.team
+		mine.lv, mine.maxHp, mine.sp = m.lv or 1, m.maxHp or R.HP, m.sp or "burst"
+		myAv.char, myAv.team, myAv.maxHp = m.char, m.team, mine.maxHp
 		drawHearts()
 	elseif m.t == "ready" then
 		phase = "ready"
@@ -1043,6 +1493,11 @@ stateEv.OnClientEvent:Connect(function(list, info)
 			mine.down = s[7] == 1
 		end
 		a.hp = s[5]
+		a.maxHp = s[11] or R.HP
+		if a.hidden then
+			hideAv(a, false)
+			a.x, a.y, a.px, a.py = s[2], s[3], s[2], s[3]
+		end
 		a.inv = s[6] == 1
 		local dn = s[7] == 1
 		if dn and not a.down then
@@ -1057,9 +1512,16 @@ stateEv.OnClientEvent:Connect(function(list, info)
 	end
 	drawHearts()
 	for uid, a in avs do
-		if not seen[uid] and uid ~= me.UserId then
-			killAv(a)
-			avs[uid] = nil
+		if not seen[uid] then
+			if uid == me.UserId then
+				if not a.hidden then
+					hideAv(a, true)
+				end
+				mine.ready = false
+			else
+				killAv(a)
+				avs[uid] = nil
+			end
 		end
 	end
 	drawSlots()
@@ -1088,7 +1550,7 @@ RunService.RenderStepped:Connect(function(dt)
 		if d ~= 0 then
 			local v = FV[d]
 			mine.f = d
-			local mul = (Config.Characters[mine.char].speed or 1) * (if (buffEnd.speed or 0) > t then Config.Items.speed.mul else 1)
+			local mul = Stats.speed(mine.char, mine.lv) * (if (buffEnd.speed or 0) > t then Config.Items.speed.mul else 1)
 			mine.x, mine.y = Grid.step(mine.x, mine.y, v.X, v.Y, R.SPEED * mul * dt, blocked)
 		end
 		for k in passOK do

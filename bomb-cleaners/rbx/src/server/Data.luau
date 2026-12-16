@@ -1,0 +1,136 @@
+--!strict
+-- セーブデータ（DataStore）。読めなかった人のデータは上書きしない
+local DSS = game:GetService("DataStoreService")
+local Players = game:GetService("Players")
+
+local M = {}
+
+export type Profile = {
+	coins: number,
+	own: { [string]: boolean }, -- 雇ったキャラ
+	lv: { [string]: number },
+	sel: string, -- 使うキャラ
+	sp: string, -- 使う必殺技
+	spu: { [string]: boolean }, -- 解放した必殺技
+}
+
+local store: DataStore? = nil
+pcall(function()
+	store = DSS:GetDataStore("BC_v1")
+end)
+
+local profiles: { [number]: Profile } = {}
+local ok: { [number]: boolean } = {} -- 読めた（保存してよい）
+local dirty: { [number]: boolean } = {}
+
+local function fresh(): Profile
+	return { coins = 0, own = { minato = true }, lv = { minato = 1 }, sel = "minato", sp = "burst", spu = { burst = true } }
+end
+
+-- 足りない項目をうめる（あとで項目が増えても大丈夫なように）
+local function fix(d: any): Profile
+	local p = fresh()
+	if type(d) ~= "table" then
+		return p
+	end
+	if type(d.coins) == "number" then
+		p.coins = math.max(0, math.floor(d.coins))
+	end
+	if type(d.own) == "table" then
+		for k, v in d.own do
+			if type(k) == "string" and v == true then
+				p.own[k] = true
+			end
+		end
+	end
+	if type(d.lv) == "table" then
+		for k, v in d.lv do
+			if type(k) == "string" and type(v) == "number" then
+				p.lv[k] = math.clamp(math.floor(v), 1, 99)
+			end
+		end
+	end
+	if type(d.spu) == "table" then
+		for k, v in d.spu do
+			if type(k) == "string" and v == true then
+				p.spu[k] = true
+			end
+		end
+	end
+	if type(d.sel) == "string" and p.own[d.sel] then
+		p.sel = d.sel
+	end
+	if type(d.sp) == "string" and p.spu[d.sp] then
+		p.sp = d.sp
+	end
+	for k in p.own do
+		p.lv[k] = p.lv[k] or 1
+	end
+	return p
+end
+
+function M.load(plr: Player): Profile
+	local uid = plr.UserId
+	local d: any = nil
+	local good = false
+	if store then
+		for i = 1, 3 do
+			local s, res = pcall(function()
+				return (store :: DataStore):GetAsync("u_" .. uid)
+			end)
+			if s then
+				d, good = res, true
+				break
+			end
+			task.wait(i)
+		end
+	end
+	local p = fix(d)
+	profiles[uid] = p
+	ok[uid] = good
+	return p
+end
+
+function M.get(uid: number): Profile?
+	return profiles[uid]
+end
+
+function M.touch(uid: number)
+	dirty[uid] = true
+end
+
+function M.save(uid: number)
+	local p = profiles[uid]
+	if not p or not ok[uid] or not store then
+		return
+	end
+	dirty[uid] = nil
+	pcall(function()
+		(store :: DataStore):SetAsync("u_" .. uid, p)
+	end)
+end
+
+function M.drop(uid: number)
+	M.save(uid)
+	profiles[uid] = nil
+	ok[uid] = nil
+	dirty[uid] = nil
+end
+
+-- 1分ごとに、変わった人だけ保存
+task.spawn(function()
+	while true do
+		task.wait(60)
+		for uid in dirty do
+			M.save(uid)
+		end
+	end
+end)
+
+game:BindToClose(function()
+	for _, plr in Players:GetPlayers() do
+		M.save(plr.UserId)
+	end
+end)
+
+return M

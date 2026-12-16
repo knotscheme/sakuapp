@@ -45,12 +45,31 @@ M.Match = {
 
 -- キャラ（性能差は設定値。同じチーム内は重複不可）
 M.Characters = {
-	{ id = "minato", name = "ミナト", color = Color3.fromRGB(242, 118, 46), speed = 1.1 },
-	{ id = "chloe", name = "クロエ", color = Color3.fromRGB(42, 79, 201), blast = 1 },
-	{ id = "rin", name = "リン", color = Color3.fromRGB(120, 200, 80), fuse = 2.2 },
-	{ id = "serena", name = "セレナ", color = Color3.fromRGB(245, 225, 160), itemRate = 1.3 },
+	-- grow*：Lv が1上がるごとに足す量。blastAt：この Lv から爆風さらに +1。cost：雇う値段（0＝最初から）
+	{ id = "minato", name = "ミナト", color = Color3.fromRGB(242, 118, 46), speed = 1.1, growSpeed = 0.02, cost = 0, trait = "足が速い" },
+	{ id = "chloe", name = "クロエ", color = Color3.fromRGB(42, 79, 201), blast = 1, blastAt = 5, cost = 500, trait = "爆風が長い" },
+	{ id = "rin", name = "リン", color = Color3.fromRGB(120, 200, 80), fuse = 2.2, growFuse = -0.05, cost = 800, trait = "爆発が早い" },
+	{ id = "serena", name = "セレナ", color = Color3.fromRGB(245, 225, 160), itemRate = 1.3, growItem = 0.05, cost = 1200, trait = "アイテムが出やすい" },
 }
-M.PLAYER_CHAR = 1 -- 今はプレイヤーはミナト（キャラ選択はまだない）
+M.PLAYER_CHAR = 1 -- 最初のキャラ
+
+-- 育成（フェーズ6）
+M.Progress = {
+	MAX_LV = 9,
+	UP_COST = { 100, 150, 200, 300, 400, 500, 650, 800 }, -- Lv1→2 … Lv8→9
+	TIER_AT = { 1, 4, 7 }, -- この Lv から Tier1 / 2 / 3
+	HP_PER_TIER = 1, -- Tier が上がるごとに最大HP +1
+}
+
+-- コイン（いいね・お気に入りには報酬をつけない）
+M.Coins = {
+	WIN = 100,
+	DRAW = 60,
+	LOSE = 40,
+	KO = 10, -- 撃破1回
+	TREASURE_RATE = 0.3, -- 自分が壊した箱からお宝が出る確率
+	TREASURE = { { kind = "coin", n = 1, w = 60 }, { kind = "gold", n = 5, w = 30 }, { kind = "diamond", n = 10, w = 10 } },
+}
 
 -- CPU（ふつう：爆弾から逃げる・箱を壊す・近くの敵をねらう）
 M.Cpu = {
@@ -76,6 +95,12 @@ M.Special = {
 	NAME = "スターバースト",
 	RADIUS = 2,
 	DAMAGE = 1,
+}
+-- 必殺技の種類（Tier の条件を満たしたらアジトでコインを払って解放。試合前に1つ選ぶ）
+M.Specials = {
+	{ id = "burst", name = "スターバースト", tier = 1, cost = 0, desc = "まわり5×5の敵に1ダメージ" },
+	{ id = "line", name = "ブレイクライン", tier = 2, cost = 600, desc = "向いている方へ一直線（7マス）の敵に1ダメージ", LEN = 7 },
+	{ id = "rain", name = "スターレイン", tier = 3, cost = 1500, desc = "盤面の敵全員に1ダメージ" },
 }
 
 -- ソウル（画面上の名前）

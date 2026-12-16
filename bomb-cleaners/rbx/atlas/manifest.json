@@ -23,7 +23,7 @@
   "files": [
    {
     "file": "ui_0.png",
-    "sha": "446833ffe62ee65aff4427afb23f2fb52abba3b3"
+    "sha": "41167fff0b323665ef2bf53c3b7b19adaa83dbe4"
    }
   ]
  },
@@ -32,6 +32,30 @@
    {
     "file": "floor.png",
     "sha": "1970779b284edfd23f233c23c7d08057a6b0024c"
+   }
+  ]
+ },
+ "big": {
+  "files": [
+   {
+    "file": "home_bg.png",
+    "sha": "1d810c5bdca3dbf981666ed2e222ffd3c9c5f88e"
+   },
+   {
+    "file": "act_minato.png",
+    "sha": "b493616692f3646e71cd69cdc085e488f48fffa9"
+   },
+   {
+    "file": "act_chloe.png",
+    "sha": "104d63545ff4a4b21508cee9fafe6b6a0927bcaa"
+   },
+   {
+    "file": "act_rin.png",
+    "sha": "c3dbaa71074a1c6959e723112cb927a4f699082e"
+   },
+   {
+    "file": "act_serena.png",
+    "sha": "1afb4ce3b95d97297fb9d3325e38dd3f8b0fb942"
    }
   ]
  }
