@@ -3,7 +3,7 @@
 local M = {}
 M.IMG = {
 	["act_chloe"] = "rbxassetid://137828146983408",
-	["act_chloegoth"] = "rbxassetid://99847332780622",
+	["act_chloegoth"] = "rbxassetid://108596383580979",
 	["act_hanachan"] = "rbxassetid://127355521096680",
 	["act_minato"] = "rbxassetid://85522100512588",
 	["act_minatokimono"] = "rbxassetid://76467332392670",
