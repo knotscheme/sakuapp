@@ -1837,6 +1837,16 @@ do
 	local sListT = utext(pStory, UDim2.fromOffset(240, 20), UDim2.new(0.5, 142, 0, 184), 13, YEL)
 	sListT.Text = "仲間を募集中のストーリー（タップで参加）"
 	sListT.Visible = false
+	-- 右の募集欄が出ていないときは、カードを真ん中に寄せる
+	local function layStory()
+		local side = sBar.Visible or sListT.Visible
+		for i, sc in stCards do
+			sc.f.Position = UDim2.new(0.5, (if side then -114 else 0) + (i - 2) * 168, 0, 104)
+		end
+	end
+	sBar:GetPropertyChangedSignal("Visible"):Connect(layStory)
+	sListT:GetPropertyChangedSignal("Visible"):Connect(layStory)
+	layStory()
 	type SQRow = { b: ImageButton, l: TextLabel, stage: string }
 	local sRows: { SQRow } = {}
 	for i = 1, 3 do
@@ -2402,9 +2412,11 @@ do
 		btnState(chArrows[2].b, chArrows[2].l, ">", storyCh < NCH)
 		for i, c in Config.Characters do
 			local pk = stPicks[i]
-			local own = prof.own[c.id] == true
-			pk.face.ImageTransparency = if own then 0 else 0.6
-			pk.st.Enabled = c.id == who
+			if pk then -- ストーリーのないキャラ（はなちん）はならんでいない
+				local own = prof.own[c.id] == true
+				pk.face.ImageTransparency = if own then 0 else 0.6
+				pk.st.Enabled = c.id == who
+			end
 		end
 		for ci, sc2 in stCards do
 			local i = idxs[ci]
