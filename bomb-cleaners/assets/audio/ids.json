@@ -1,0 +1,70 @@
+{
+ "sfx_tap.ogg": {
+  "sha": "d7d3424a0c95786ba46c5c8f2f5ff8698423f931",
+  "id": 126835300832367
+ },
+ "bgm_battle.ogg": {
+  "sha": "eeee9877a3d2cf448aa1dbebbe86d4b6b738286b",
+  "id": 140404071509987
+ },
+ "bgm_home.ogg": {
+  "sha": "3a2b451fe346bcca49c7871d06926339cf884553",
+  "id": 114665416958861
+ },
+ "bgm_story.ogg": {
+  "sha": "098f58e5674efa9c779351de8f61014de197cf31",
+  "id": 115231325138426
+ },
+ "sfx_boom.ogg": {
+  "sha": "bf4f736bacf24c772e8876fbb1c67ad0d08f921f",
+  "id": 90279123502873
+ },
+ "sfx_coin.ogg": {
+  "sha": "967c97379c62925874e4a20f788997a38cbd41f5",
+  "id": 85529969645628
+ },
+ "sfx_down.ogg": {
+  "sha": "2cb3d0cb70fb629054dd20496280e4b86f12ddc0",
+  "id": 111112335644156
+ },
+ "sfx_full.ogg": {
+  "sha": "256f59ba2a574b9ae34db503218222404a32b9d5",
+  "id": 107164169876102
+ },
+ "sfx_go.ogg": {
+  "sha": "7e32c420fa93d7d4ab24fadf5631264ac4d11517",
+  "id": 72395188064652
+ },
+ "sfx_hit.ogg": {
+  "sha": "981091d7f8d1be4211a60a4e67cb2dce9907fb7f",
+  "id": 129287146955245
+ },
+ "sfx_item.ogg": {
+  "sha": "ec44a6521383f8dd5a75fb2e1b61685b40a070cc",
+  "id": 138178469374754
+ },
+ "sfx_lose.ogg": {
+  "sha": "b0c3b6cd3e629ae428bf26676fb82a26c521ec24",
+  "id": 81181066813997
+ },
+ "sfx_put.ogg": {
+  "sha": "52d6861aede9d9de02607e98462d3927333e0cef",
+  "id": 130994267087355
+ },
+ "sfx_ready.ogg": {
+  "sha": "ab31c36da2ab19b624aefb3b46898530366254fe",
+  "id": 85283289895357
+ },
+ "sfx_special.ogg": {
+  "sha": "65f0175f129d92f7d7b5eb94978fb4ccdef163c6",
+  "id": 101901611252411
+ },
+ "sfx_wall.ogg": {
+  "sha": "4b77bb9614d42c49d92c18842e3893de959cdb07",
+  "id": 75180143775624
+ },
+ "sfx_win.ogg": {
+  "sha": "d6cf93a69c802e24744340e2d44ef94232e6132e",
+  "id": 85491758572510
+ }
+}

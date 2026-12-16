@@ -42,6 +42,58 @@ local function showTpLoad(kind: string)
 		end
 	end)
 end
+-- 音（効果音・BGM。自作のチップチューン）
+local SND = require(Shared:WaitForChild("Sounds")) :: any
+local sndGrp = Instance.new("SoundGroup")
+sndGrp.Name = "BC_Sound"
+sndGrp.Volume = 0.6
+sndGrp.Parent = game:GetService("SoundService")
+local sfxLast: { [string]: number } = {}
+local function sfx(name: string, vol: number?)
+	local id = SND[name]
+	if not id then
+		return
+	end
+	local now = os.clock()
+	if now - (sfxLast[name] or 0) < 0.06 then
+		return -- 同じ音が一度にたくさん鳴らないように
+	end
+	sfxLast[name] = now
+	local snd = Instance.new("Sound")
+	snd.SoundId = id
+	snd.Volume = vol or 0.7
+	snd.SoundGroup = sndGrp
+	snd.Parent = sndGrp
+	snd:Play()
+	snd.Ended:Once(function()
+		snd:Destroy()
+	end)
+	task.delay(8, function()
+		if snd.Parent then
+			snd:Destroy()
+		end
+	end)
+end
+local bgm = Instance.new("Sound")
+bgm.Looped = true
+bgm.Volume = 0.35
+bgm.SoundGroup = sndGrp
+bgm.Parent = sndGrp
+local bgmName = ""
+local function playBgm(name: string)
+	if name == bgmName then
+		return
+	end
+	bgmName = name
+	bgm:Stop()
+	if name ~= "" and SND[name] then
+		bgm.SoundId = SND[name]
+		bgm:Play()
+	end
+end
+local muted = false
+local muteHome: (Instance) -> () = function() end
+
 local function hideTpLoad()
 	if tpLoad then
 		tpLoad:Destroy()
@@ -993,6 +1045,34 @@ do
 	homeBtn.Position = UDim2.fromOffset(10, 64)
 	setImg(homeBtn :: any, "dHome")
 	homeBtn.Parent = gui
+	-- 音のオン・オフ（試合中はホームボタンの右、ホームでは右上）
+	local muteBtns: { ImageButton } = {}
+	local function drawMute()
+		for _, b in muteBtns do
+			b.ImageTransparency = if muted then 0.55 else 0
+		end
+		sndGrp.Volume = if muted then 0 else 0.6
+	end
+	local function muteBtn(parent: Instance, size: number, pos: UDim2, anchor: Vector2)
+		local b = Instance.new("ImageButton")
+		b.BackgroundTransparency = 1
+		b.ScaleType = Enum.ScaleType.Fit
+		b.Size = UDim2.fromOffset(size, size)
+		b.Position = pos
+		b.AnchorPoint = anchor
+		setImg(b :: any, "btnMute")
+		b.Parent = parent
+		b.Activated:Connect(function()
+			muted = not muted
+			drawMute()
+		end)
+		table.insert(muteBtns, b)
+	end
+	muteBtn(homeBtn, 44, UDim2.new(1, 8, 0.5, 0), Vector2.new(0, 0.5))
+	muteHome = function(parent: Instance)
+		muteBtn(parent, 50, UDim2.new(1, -16, 0, 10), Vector2.new(1, 0))
+		drawMute()
+	end
 	local coinPlate = uimg("coinPlate", gui, UDim2.fromOffset(130, 50), UDim2.fromOffset(10, 118))
 	local coinTxt = utext(coinPlate, UDim2.fromScale(0.62, 0.8), UDim2.fromScale(0.34, 0.1), 18)
 	coinTxt.TextXAlignment = Enum.TextXAlignment.Left
@@ -1061,6 +1141,9 @@ do
 		b.AnchorPoint = anchor or Vector2.zero
 		setImg(b :: any, "dBtn")
 		b.Parent = parent
+		b.Activated:Connect(function()
+			sfx("sfx_tap", 0.5)
+		end)
 		local l = utext(b, UDim2.fromScale(0.9, 0.8), UDim2.fromScale(0.5, 0.5), 16, CREAM, Vector2.new(0.5, 0.5))
 		l.TextScaled = true
 		l.Text = text
@@ -1109,6 +1192,7 @@ do
 	hui.Parent = hroot
 	local hScale = Instance.new("UIScale")
 	hScale.Parent = hui
+	muteHome(hui)
 	local placeTopLeft: () -> () = function() end
 	local function fitHome()
 		local vp = workspace.CurrentCamera.ViewportSize
@@ -2232,6 +2316,8 @@ do
 
 	onStoryResult = function(m: any)
 		lastNxt = m.nxt
+		playBgm("")
+		sfx(if m.clear then "sfx_win" else "sfx_lose", 0.7)
 		phase = "result"
 		winTeam = if m.clear then 1 else 2
 		task.delay(1.6, function()
@@ -2453,6 +2539,7 @@ ev.OnClientEvent:Connect(function(m)
 		end
 	elseif m.t == "bomb" then
 		addBomb(m.x, m.y, m.fuse)
+		sfx("sfx_put", if m.uid == me.UserId then 0.7 else 0.35)
 		local a = m.uid and avs[m.uid]
 		if a then
 			a.putT = os.clock()
@@ -2472,13 +2559,20 @@ ev.OnClientEvent:Connect(function(m)
 			addItem(d[1], d[2], d[3])
 		end
 		blastFx(m.cells, m.bombs, m.dur)
+		sfx("sfx_boom", 0.8)
 		for _, tr in (m.treasures or {}) do
 			treasureFx(tr[1], tr[2], tr[3], tr[4], tr[5] == me.UserId)
+			if tr[5] == me.UserId then
+				sfx("sfx_coin", 0.7)
+			end
 		end
 	elseif m.t == "item" then
 		addItem(m.x, m.y, m.kind)
 	elseif m.t == "take" then
 		removeItem(Grid.key(m.x, m.y))
+		if m.uid == me.UserId then
+			sfx("sfx_item", 0.7)
+		end
 	elseif m.t == "soulWarn" then
 		addWarn(m.x, m.y)
 	elseif m.t == "boxes" then
@@ -2487,9 +2581,12 @@ ev.OnClientEvent:Connect(function(m)
 		end
 	elseif m.t == "burst" then
 		burstFx(m.x, m.y, m.r)
+		sfx("sfx_special", 0.8)
 	elseif m.t == "line" then
 		blastFx(m.cells, {}, 0.5)
+		sfx("sfx_special", 0.8)
 	elseif m.t == "rain" then
+		sfx("sfx_special", 0.8)
 		for _, h in m.hits do
 			flash("starburst", h[1], h[2], kForWidth("starburst", T * 1.4), 0.6, { flat = true, top = true }, 1.3)
 		end
@@ -2526,16 +2623,21 @@ ev.OnClientEvent:Connect(function(m)
 		phase = "ready"
 		winTeam = -1
 		showBig("READY", m.sec)
+		sfx("sfx_ready", 0.6)
 	elseif m.t == "go" then
 		phase = "play"
 		showBig("GO!", 1, 64)
+		sfx("sfx_go", 0.6)
 	elseif m.t == "result" then
 		phase = "result"
 		winTeam = m.win
 		local res = if m.win == 0 then "引き分け" elseif m.win == mine.team then "勝利！" else "敗北…"
+		playBgm("")
+		sfx(if m.win == mine.team then "sfx_win" else "sfx_lose", 0.7)
 		showBig("TIME UP\n" .. res .. "\n撃破 " .. m.ko[1] .. " - " .. m.ko[2], Config.Match.RESULT, 42)
 	elseif m.t == "dawn" then
 		showBig("夜明け", 1.2, 40)
+		sfx("sfx_wall", 0.8)
 		for _, c in m.add do
 			local x, y = c[1], c[2]
 			setCell(x, y, Grid.WALL)
@@ -2554,6 +2656,7 @@ ev.OnClientEvent:Connect(function(m)
 		end
 	elseif m.t == "hit" then
 		if m.uid == me.UserId then
+			sfx("sfx_hit", 0.7)
 			mine.hp = m.hp
 			drawHearts()
 		end
@@ -2562,6 +2665,7 @@ ev.OnClientEvent:Connect(function(m)
 			a.hp = m.hp
 		end
 	elseif m.t == "down" then
+		sfx("sfx_down", if m.uid == me.UserId then 0.8 else 0.45)
 		if m.uid == me.UserId then
 			mine.down = true
 		end
@@ -2662,6 +2766,7 @@ end
 local FV = { Vector2.new(1, 0), Vector2.new(-1, 0), Vector2.new(0, 1), Vector2.new(0, -1) }
 local sendT = 0
 local lx, ly, lf = -1, -1, -1
+local wasFull = false
 RunService.RenderStepped:Connect(function(dt)
 	local t = os.clock()
 	dt = math.min(dt, 0.1)
@@ -2699,6 +2804,15 @@ RunService.RenderStepped:Connect(function(dt)
 	end
 	-- ゲージ・ボタン
 	local full = mine.gauge >= Config.Gauge.MAX
+	if full and not wasFull and phase == "play" then
+		sfx("sfx_full", 0.6)
+	end
+	wasFull = full
+	-- BGM：ストーリー／ホーム／試合
+	local want = if phase == "result" then "" elseif storyModeRef() then "bgm_story" elseif homeGui.Enabled or phase == "lobby" or phase == "wait" then "bgm_home" else "bgm_battle"
+	if not (phase == "result" and bgmName == "") then
+		playBgm(want)
+	end
 	gClip.Size = UDim2.fromScale(0.92 * math.clamp(mine.gauge / Config.Gauge.MAX, 0, 1), 0.58)
 	gGlow.Visible = full
 	gGlow.ImageTransparency = if full then 0.15 + 0.25 * math.sin(t * 6) else 1
