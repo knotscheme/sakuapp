@@ -291,7 +291,7 @@ end
 -- キャラ
 ------------------------------------------------------------------------
 local CH_IDS = { "minato", "chloe", "rin", "serena" }
-local CH_K = 0.047
+local CH_K = 0.068 -- キャラを大きめに
 local DIR_P = { "r_", "l_", "f_", "b_" }
 type Av = {
 	spr: Spr,
@@ -328,7 +328,7 @@ local function newAv(): Av
 	local tag = Instance.new("BillboardGui")
 	tag.Adornee = s.att
 	tag.Size = UDim2.fromOffset(120, 30)
-	tag.StudsOffset = Vector3.new(0, T * 1.55, 0)
+	tag.StudsOffset = Vector3.new(0, T * 2.15, 0)
 	tag.AlwaysOnTop = true
 	tag.LightInfluence = 0
 	tag.MaxDistance = 100000
@@ -338,7 +338,7 @@ local function newAv(): Av
 	lb.BackgroundTransparency = 1
 	lb.Size = UDim2.fromScale(1, 1)
 	lb.Font = Enum.Font.GothamBold
-	lb.TextSize = 11
+	lb.TextSize = 12
 	lb.TextColor3 = Color3.new(1, 1, 1)
 	lb.TextStrokeTransparency = 0.2
 	lb.TextYAlignment = Enum.TextYAlignment.Bottom
@@ -424,7 +424,7 @@ local function drawAv(a: Av, t: number, dt: number)
 	if a.ek then
 		a.label.Text = (Config.Enemies[a.ek] or {}).name or ""
 	else
-		a.label.Text = if a.who ~= "" then a.who .. "\n" .. ch.name else ch.name
+		a.label.Text = if a.who ~= "" and a.who ~= "CPU" then a.who .. "\n" .. ch.name else ch.name
 	end
 	a.label.TextColor3 = if a.team == 2 then Color3.fromRGB(120, 230, 255) else Color3.fromRGB(255, 150, 150)
 end
@@ -910,10 +910,10 @@ local homeBtn = Instance.new("ImageButton")
 homeBtn.BackgroundTransparency = 1
 homeBtn.ScaleType = Enum.ScaleType.Fit
 homeBtn.Size = UDim2.fromOffset(50, 50)
-homeBtn.Position = UDim2.fromOffset(10, 8)
+homeBtn.Position = UDim2.fromOffset(10, 64)
 setImg(homeBtn :: any, "dHome")
 homeBtn.Parent = gui
-local coinPlate = uimg("coinPlate", gui, UDim2.fromOffset(130, 50), UDim2.fromOffset(64, 8))
+local coinPlate = uimg("coinPlate", gui, UDim2.fromOffset(130, 50), UDim2.fromOffset(10, 118))
 local coinTxt = utext(coinPlate, UDim2.fromScale(0.62, 0.8), UDim2.fromScale(0.34, 0.1), 18)
 coinTxt.TextXAlignment = Enum.TextXAlignment.Left
 
@@ -1029,22 +1029,38 @@ hui.Size = UDim2.fromScale(1, 1)
 hui.Parent = hroot
 local hScale = Instance.new("UIScale")
 hScale.Parent = hui
+local placeTopLeft: () -> () = function() end
 local function fitHome()
 	local vp = workspace.CurrentCamera.ViewportSize
 	local sc = math.clamp(math.min(vp.X / 900, vp.Y / 520), 0.55, 1.25)
 	hScale.Scale = sc
+	placeTopLeft()
 	-- UIScale で中身が大きく/小さくなるので、枠は逆に割って画面いっぱいにする
 	hui.Size = UDim2.fromScale(1 / sc, 1 / sc)
 end
 fitHome()
 workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitHome)
 
--- 上：コイン
+-- 上：コイン（ロブロックスのメニューボタンの右）
 local hCoin = uimg("dPlate", hui, UDim2.fromOffset(190, 54), UDim2.fromOffset(14, 10))
 hCoin.ScaleType = Enum.ScaleType.Stretch
 uimg("dCoin", hCoin, UDim2.fromOffset(44, 44), UDim2.fromOffset(4, 5))
 local hCoinTxt = utext(hCoin, UDim2.new(1, -60, 1, 0), UDim2.fromOffset(54, 0), 22)
 hCoinTxt.TextXAlignment = Enum.TextXAlignment.Left
+placeTopLeft = function()
+	local GS = game:GetService("GuiService")
+	local ins = GS.TopbarInset
+	local left = if ins.Max.X > 0 then ins.Min.X else 260
+	local h = if ins.Max.Y > 0 then ins.Max.Y else 58
+	-- 試合中：ロブロックスのボタンの下に縦にならべる
+	homeBtn.Position = UDim2.fromOffset(10, h + 6)
+	coinPlate.Position = UDim2.fromOffset(10, h + 60)
+	-- ホーム：ボタンの右に（UIScale の分を割り戻す）
+	local sc = math.max(hScale.Scale, 0.01)
+	hCoin.Position = UDim2.fromOffset((left + 8) / sc, 4 / sc)
+end
+placeTopLeft()
+game:GetService("GuiService"):GetPropertyChangedSignal("TopbarInset"):Connect(placeTopLeft)
 drawCoins = function()
 	local s = tostring(mine.coins)
 	hCoinTxt.Text = s
