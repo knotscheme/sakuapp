@@ -1,0 +1,194 @@
+"""素材シート（マゼンタ背景）から絵を切り出し、透過してアトラス（1024×1024 以内）にまとめる。
+出力: rbx/atlas/<group>_<n>.png と rbx/atlas/manifest.json
+使い方: python3 -I tools/build_sprites.py   （bomb-cleaners フォルダで。そのあと tools/rbx_upload.py → tools/gen_sprites.py）
+"""
+import hashlib, json, os
+import numpy as np
+from PIL import Image
+from scipy import ndimage as nd
+
+RAW = 'assets/raw'
+ATL = 'rbx/atlas'
+os.makedirs(ATL, exist_ok=True)
+PAGE = 1024
+
+
+def load(path):
+    return np.asarray(Image.open(f'{RAW}/{path}').convert('RGB')).astype(np.int16)
+
+
+def key(a):
+    """マゼンタを透明に。ふちのマゼンタ混じりは色を抜く"""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    m = np.minimum(r, b) - g  # マゼンタらしさ
+    alpha = np.clip((150 - m) * 255 // 60, 0, 255)
+    alpha = np.where(m < 90, 255, alpha)
+    out = a.copy()
+    edge = (m > 30) & (alpha > 0)
+    cap = g + 30
+    out[..., 0] = np.where(edge, np.minimum(r, np.maximum(cap, g)), r)
+    out[..., 2] = np.where(edge, np.minimum(b, np.maximum(cap, g)), b)
+    return np.dstack([np.clip(out, 0, 255), alpha]).astype(np.uint8)
+
+
+def tight(rgba):
+    ys, xs = np.nonzero(rgba[..., 3] > 8)
+    return xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+
+
+SPR = {}  # name -> (Image, ax, ay)  ax, ay は絵の中の基準点（0〜1）
+
+
+def add(name, img, ax=0.5, ay=0.5):
+    SPR[name] = (img, ax, ay)
+
+
+def cut(arr, box, scale, name, ax=0.5, ay=0.5, flip=False):
+    x0, y0, x1, y1 = box
+    sub = key(arr[y0:y1, x0:x1])
+    tx0, ty0, tx1, ty1 = tight(sub)
+    sub = sub[ty0:ty1, tx0:tx1]
+    im = Image.fromarray(sub, 'RGBA')
+    w, h = max(1, round(im.width * scale)), max(1, round(im.height * scale))
+    im = im.resize((w, h), Image.LANCZOS)
+    if flip:
+        im = im.transpose(Image.FLIP_LEFT_RIGHT)
+    add(name, im, ax, ay)
+    return im
+
+
+# ---- キャラ（5段×6コマ。3段目は右向き。左向きは反転して作る）
+ROWS = [(0, 190), (190, 375), (375, 560), (560, 748), (748, 928)]
+ROWNAMES = [
+    ['f_idle1', 'f_idle2', 'f_walk1', 'f_walk2', 'f_walk3', 'f_walk4'],
+    ['b_idle1', 'b_idle2', 'b_walk1', 'b_walk2', 'b_walk3', 'b_walk4'],
+    ['r_idle1', 'r_idle2', 'r_walk1', 'r_walk2', 'r_walk3', 'r_walk4'],
+    ['faint1', 'faint2', 'faint3', 'win1', 'win2'],
+    ['f_put1', 'f_put2', 'b_put1', 'b_put2', 'r_put1', 'r_put2'],
+]
+CH_SCALE = 0.62
+PITCH = 1113 / 6
+for ch in ['minato', 'chloe', 'rin', 'serena']:
+    a = load(f'{ch}/pixel_sheet.png')
+    mask = (np.minimum(a[..., 0], a[..., 2]) - a[..., 1]) < 90
+    for ri, (y0, y1) in enumerate(ROWS):
+        lab, n = nd.label(nd.binary_dilation(mask[y0:y1], iterations=10))
+        objs = []
+        for i, s in enumerate(nd.find_objects(lab)):
+            if (lab[s] == i + 1).sum() > 800:
+                objs.append(s)
+        objs.sort(key=lambda s: s[1].start)
+        assert len(objs) == len(ROWNAMES[ri]), (ch, ri, len(objs))
+        for nm, s in zip(ROWNAMES[ri], objs):
+            reg = (lab[s] == lab[s].max()) & mask[y0:y1][s]  # 元の画素だけ
+            ys, xs = np.nonzero(reg)
+            bx0, by0 = s[1].start + xs.min(), y0 + s[0].start + ys.min()
+            bx1, by1 = s[1].start + xs.max() + 1, y0 + s[0].start + ys.max() + 1
+            col = int(((bx0 + bx1) / 2) // PITCH)
+            cx = (col + 0.5) * PITCH
+            sub = key(a[by0:by1, bx0:bx1])
+            sub[..., 3] = np.where(reg[ys.min():ys.max() + 1, xs.min():xs.max() + 1], sub[..., 3], 0)
+            im = Image.fromarray(sub, 'RGBA')
+            im = im.resize((max(1, round(im.width * CH_SCALE)), max(1, round(im.height * CH_SCALE))), Image.LANCZOS)
+            ax = (cx - bx0) / (bx1 - bx0)
+            add(f'{ch}_{nm}', im, ax, 1.0)
+            if nm == 'f_idle1':
+                # 顔アイコン（HUD のリングの中に入れる）：上の方を正方形で
+                fs = key(a[by0:by1, bx0:bx1])
+                fs[..., 3] = np.where(reg[ys.min():ys.max() + 1, xs.min():xs.max() + 1], fs[..., 3], 0)
+                fw = bx1 - bx0
+                side = int(fw * 0.78)
+                fx = int(cx - bx0 - side / 2)
+                face = Image.fromarray(fs, 'RGBA').crop((fx, 4, fx + side, 4 + side)).resize((96, 96), Image.LANCZOS)
+                add(f'face_{ch}', face)
+            if nm.startswith('r_'):
+                add(f'{ch}_l_{nm[2:]}', im.transpose(Image.FLIP_LEFT_RIGHT), 1 - ax, 1.0)
+
+# ---- 盤面・アイテム
+st = load('battle/stage_items.jpg')
+S = 0.6
+for nm, box, ay in [
+    ('floorA', (72, 72, 216, 216), 0.5), ('floorB', (270, 72, 414, 216), 0.5),
+    ('hardTall', (466, 46, 538, 216), 1.0), ('hardLow', (596, 80, 703, 216), 1.0),
+    ('box', (767, 75, 877, 212), 1.0), ('boxBroken', (933, 84, 1083, 223), 1.0),
+    ('bomb1', (217, 295, 303, 383), 1.0), ('bomb2', (426, 282, 522, 383), 1.0), ('bomb3', (635, 256, 754, 383), 1.0), ('bombRed', (851, 257, 969, 383), 1.0),
+    ('blastC', (288, 423, 432, 568), 0.5), ('blastM', (504, 468, 648, 523), 0.5), ('blastE', (720, 455, 864, 536), 0.5),
+    ('soul1', (114, 602, 182, 694), 1.0), ('soul2', (324, 597, 400, 686), 1.0),
+    ('fire', (541, 610, 610, 694), 1.0), ('speed', (748, 616, 838, 694), 1.0), ('bombup', (970, 600, 1052, 683), 1.0),
+    ('diamond', (315, 752, 406, 821), 0.5), ('gold', (524, 749, 628, 818), 0.5), ('coin', (756, 746, 829, 818), 0.5),
+]:
+    cut(st, box, 1.0 if nm.startswith('floor') else S, nm, 0.5, ay)
+ex = load('battle/ch1_extra.jpg')
+for nm, box, ay in [
+    ('neonbox', (242, 87, 366, 228), 1.0), ('dumpster', (504, 92, 648, 228), 1.0), ('cardboard', (778, 90, 907, 228), 1.0),
+    ('dawnwall', (53, 360, 176, 503), 1.0), ('shadow1', (264, 397, 427, 490), 0.5), ('shadow2', (480, 383, 671, 504), 0.5),
+    ('ringRed', (720, 388, 891, 495), 0.5), ('ringBlue', (952, 388, 1122, 495), 0.5),
+    ('stars1', (185, 630, 370, 745), 0.5), ('stars2', (495, 635, 675, 750), 0.5), ('starburst', (750, 577, 979, 806), 0.5),
+]:
+    cut(ex, box, S, nm, 0.5, ay)
+
+# ---- HUD
+hu = load('ui/battle_hud.jpg')
+H = 0.75
+for nm, box in [
+    ('faceRed', (57, 26, 195, 165)), ('faceBlue', (220, 26, 359, 165)), ('faceGray', (384, 26, 522, 165)), ('ringSmall', (549, 46, 650, 147)),
+    ('heart', (68, 190, 172, 280)), ('heartEmpty', (198, 190, 301, 280)), ('heartBroken', (327, 180, 444, 290)),
+    ('gaugeFrame', (60, 303, 347, 367)), ('gaugeFill', (381, 316, 646, 353)), ('gaugeFull', (671, 286, 983, 383)), ('starBadge', (1002, 294, 1085, 377)),
+    ('timer', (66, 382, 267, 492)), ('timerWarn', (298, 382, 499, 492)), ('koPlate', (530, 394, 703, 492)), ('coinPlate', (733, 421, 900, 487)),
+    ('cdEmpty', (67, 514, 179, 626)), ('cdPartial', (207, 514, 319, 626)), ('cdGlow', (344, 506, 470, 634)), ('soulArrow', (486, 528, 553, 592)),
+    ('btnBomb', (274, 644, 387, 758)), ('btnBombOn', (421, 644, 533, 758)), ('btnSp', (567, 644, 680, 758)), ('btnSpOn', (714, 644, 827, 758)), ('btnSpFull', (850, 636, 978, 759)),
+    ('btnPause', (279, 772, 345, 839)), ('btnChat', (368, 772, 434, 839)), ('btnMute', (457, 772, 523, 839)),
+]:
+    cut(hu, box, H, nm)
+
+
+# ---- 詰める（高い順に棚に並べる）
+def group_of(name):
+    for ch in ['minato', 'chloe', 'rin', 'serena']:
+        if name.startswith(ch + '_'):
+            return 'ch'
+    return 'ui' if name in HUDNAMES else 'st'
+
+
+HUDNAMES = set()
+for nm in list(SPR):
+    pass
+HUDNAMES = {n for n in SPR if n[:3] in ('fac', 'fa_', 'rin', 'hea', 'gau', 'sta', 'tim', 'koP', 'coi', 'cdE', 'cdP', 'cdG', 'sou', 'btn') and n not in ('ringRed', 'ringBlue', 'soul1', 'soul2', 'coin', 'stars1', 'stars2', 'starburst')}
+
+manifest, rects = {}, {}
+for g in ['ch', 'st', 'ui']:
+    items = sorted([n for n in SPR if group_of(n) == g], key=lambda n: -SPR[n][0].height)
+    pages = []
+    cur = None
+    for n in items:
+        im = SPR[n][0]
+        w, h = im.width + 2, im.height + 2
+        placed = False
+        for pg in pages:
+            if pg['x'] + w > PAGE:
+                pg['x'], pg['y'], pg['rh'] = 0, pg['y'] + pg['rh'], 0
+            if pg['y'] + h <= PAGE:
+                pg['img'].paste(im, (pg['x'] + 1, pg['y'] + 1))
+                rects[n] = [f"{g}_{pg['i']}", pg['x'] + 1, pg['y'] + 1, im.width, im.height, round(SPR[n][1], 3), round(SPR[n][2], 3)]
+                pg['x'] += w
+                pg['rh'] = max(pg['rh'], h)
+                placed = True
+                break
+        if not placed:
+            pg = {'i': len(pages), 'img': Image.new('RGBA', (PAGE, PAGE)), 'x': 0, 'y': 0, 'rh': 0}
+            pages.append(pg)
+            pg['img'].paste(im, (1, 1))
+            rects[n] = [f"{g}_{pg['i']}", 1, 1, im.width, im.height, round(SPR[n][1], 3), round(SPR[n][2], 3)]
+            pg['x'], pg['rh'] = w, h
+    files = []
+    for pg in pages:
+        fn = f"{g}_{pg['i']}.png"
+        # 使った高さまで切る
+        used = pg['y'] + pg['rh']
+        img = pg['img'].crop((0, 0, PAGE, max(used, 1)))
+        img.save(f'{ATL}/{fn}', optimize=True)
+        files.append({'file': fn, 'sha': hashlib.sha1(open(f'{ATL}/{fn}', 'rb').read()).hexdigest()})
+    manifest[g] = {'files': files}
+json.dump(manifest, open(f'{ATL}/manifest.json', 'w'), indent=1)
+json.dump(rects, open(f'{ATL}/rects.json', 'w'), indent=0)
+print({g: len(m['files']) for g, m in manifest.items()}, len(rects), 'sprites')
