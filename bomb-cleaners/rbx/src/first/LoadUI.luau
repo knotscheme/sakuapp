@@ -84,7 +84,8 @@ function M.make(kind: string): ScreenGui
 				break -- 消された
 			end
 			n = n % 3 + 1
-			load.Text = base .. string.rep("・", n)
+			local pct = load:GetAttribute("Pct")
+			load.Text = base .. string.rep("・", n) .. (if type(pct) == "number" then "　" .. pct .. "%" else "")
 			task.wait(0.4)
 		end
 	end)

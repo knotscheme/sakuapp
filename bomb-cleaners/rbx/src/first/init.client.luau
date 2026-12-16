@@ -26,12 +26,45 @@ local t0 = os.clock()
 if not game:IsLoaded() then
 	game.Loaded:Wait()
 end
--- 画面の準備ができるまで（クライアントが BC_Ready を立てる）。最大25秒
-while not me:GetAttribute("BC_Ready") and os.clock() - t0 < 25 do
+-- 絵と音を先に読み込む（読み込み中の数を表示）。最大40秒
+local CP = game:GetService("ContentProvider")
+local RS = game:GetService("ReplicatedStorage")
+local list = {}
+pcall(function()
+	local shared = RS:WaitForChild("Shared", 10)
+	local spr = require(shared:WaitForChild("Sprites")) :: any
+	for _, id in spr.IMG do
+		table.insert(list, id)
+	end
+	local snd = require(shared:WaitForChild("Sounds")) :: any
+	for _, id in snd do
+		table.insert(list, id)
+	end
+end)
+local loadL = g:FindFirstChild("Load", true) :: TextLabel?
+local done, total = 0, #list
+local finished = false
+task.spawn(function()
+	pcall(function()
+		CP:PreloadAsync(list, function()
+			done += 1
+		end)
+	end)
+	finished = true
+end)
+local t1 = os.clock()
+while not finished and os.clock() - t1 < 40 do
+	if loadL and total > 0 then
+		loadL:SetAttribute("Pct", math.floor(done / total * 100))
+	end
 	task.wait(0.1)
 end
--- 一瞬で消えないように、最低1.5秒は見せる
-local left = 1.5 - (os.clock() - t0)
+-- 画面の準備ができるまで（クライアントが BC_Ready を立てる）。最大15秒
+while not me:GetAttribute("BC_Ready") and os.clock() - t1 < 15 do
+	task.wait(0.1)
+end
+-- 一瞬で消えないように、最低2.5秒は見せる
+local left = 2.5 - (os.clock() - t0)
 if left > 0 then
 	task.wait(left)
 end
