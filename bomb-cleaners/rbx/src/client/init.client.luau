@@ -1517,9 +1517,21 @@ do
 	sub = utext(startBtn, UDim2.new(1, -110, 0.22, 0), UDim2.new(0, 92, 0.72, 0), 12, CREAM, Vector2.new(0, 0.5))
 	sub.TextXAlignment = Enum.TextXAlignment.Left
 	sub.Text = "オンラインで3対3　3分　撃破数で勝負"
-	local hName = utext(pHome, UDim2.fromOffset(300, 34), UDim2.new(0, 24, 0.33, -70), 26)
+	-- 名前の札（黄色い背景でも読めるように、暗い札の上にのせる）
+	local namePlate = Instance.new("ImageLabel")
+	namePlate.BackgroundTransparency = 1
+	namePlate.ScaleType = Enum.ScaleType.Stretch
+	namePlate.Size = UDim2.fromOffset(300, 64)
+	namePlate.Position = UDim2.new(0, 24, 0.33, -74)
+	setImg(namePlate, "dPlate")
+	namePlate.Parent = pHome
+	local hName = utext(namePlate, UDim2.new(1, -64, 0, 28), UDim2.fromOffset(32, 7), 22, Color3.new(1, 1, 1))
 	hName.TextXAlignment = Enum.TextXAlignment.Left
-	local hLv = utext(pHome, UDim2.fromOffset(300, 24), UDim2.new(0, 24, 0.33, -38), 16, YEL)
+	local hLv = utext(namePlate, UDim2.new(1, -64, 0, 20), UDim2.fromOffset(32, 35), 13, YEL)
+	hLv.TextScaled = true
+	local hLvC = Instance.new("UITextSizeConstraint")
+	hLvC.MaxTextSize = 13
+	hLvC.Parent = hLv
 	-- 下の小さい四角ボタン2つ（ストーリー・協力レイド）
 	local function tile(x: number, icon: string, title: string, col: Color3): (ImageButton, TextLabel)
 		local b = Instance.new("ImageButton")
@@ -1530,14 +1542,21 @@ do
 		b.Position = UDim2.new(0, x, 0.33, 102)
 		b.Parent = pHome
 		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 14)
+		-- 大きいボタンと同じ見た目：外は紫の太いふち、内側に水色の細い線
 		local st = Instance.new("UIStroke")
-		st.Thickness = 3
-		st.Color = Color3.fromRGB(110, 80, 190)
+		st.Thickness = 4
+		st.Color = Color3.fromRGB(75, 55, 140)
 		st.Parent = b
-		local gr = Instance.new("UIGradient")
-		gr.Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(150, 140, 200))
-		gr.Rotation = 90
-		gr.Parent = b
+		local inner = Instance.new("Frame")
+		inner.BackgroundTransparency = 1
+		inner.Size = UDim2.new(1, -12, 1, -12)
+		inner.Position = UDim2.fromOffset(6, 6)
+		inner.Parent = b
+		Instance.new("UICorner", inner).CornerRadius = UDim.new(0, 10)
+		local ist = Instance.new("UIStroke")
+		ist.Thickness = 2
+		ist.Color = Color3.fromRGB(70, 205, 235)
+		ist.Parent = inner
 		uimg(icon, b, UDim2.fromOffset(46, 46), UDim2.new(0.5, 0, 0, 6), Vector2.new(0.5, 0))
 		local t = utext(b, UDim2.new(1, -8, 0, 22), UDim2.new(0.5, 0, 0, 54), 18, col, Vector2.new(0.5, 0))
 		t.Text = title
@@ -2096,7 +2115,7 @@ do
 		actImg.Position = UDim2.fromScale(if sc.id == "serena" then 0.61 else 0.64, 1.04) -- セレナは右のボタンとかぶらないよう左へ
 		hName.Text = sc.name
 		local spName = if Config.Ougi[sc.id] then Config.Ougi[sc.id].name else ""
-		hLv.Text = string.format("Lv%d　Tier%d　HP%d　%s", slv, Stats.tier(slv), Stats.maxHp(slv), spName)
+		hLv.Text = string.format("Lv%d　HP%d　奥義：%s", slv, Stats.maxHp(slv), spName)
 		-- つづきから
 		contStage = nil
 		for _, st in Config.Story do
