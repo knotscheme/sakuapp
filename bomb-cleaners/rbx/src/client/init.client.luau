@@ -1181,9 +1181,9 @@ do
 	actImg = Instance.new("ImageLabel")
 	actImg.BackgroundTransparency = 1
 	actImg.ScaleType = Enum.ScaleType.Fit
-	actImg.AnchorPoint = Vector2.new(0.5, 0.5)
-	actImg.Position = UDim2.fromScale(0.66, 0.55)
-	actImg.Size = UDim2.fromScale(0.8, 1.25) -- 迫力が出るように大きめ（下はタブの裏まではみ出す）
+	actImg.AnchorPoint = Vector2.new(0.5, 1)
+	actImg.Position = UDim2.fromScale(0.64, 1.04)
+	actImg.Size = UDim2.fromScale(0.56, 1) -- 画面に収まる最大（足元だけタブの裏へ）
 	actImg.Parent = hroot
 
 	hui = Instance.new("Frame") -- ボタン類（UIScale で縮める）
@@ -1593,6 +1593,7 @@ do
 		local sc = Config.Characters[sel]
 		local slv = prof.lv[sc.id] or 1
 		actImg.Image = IMG["act_" .. sc.id] or ""
+		actImg.Position = UDim2.fromScale(if sc.id == "serena" then 0.61 else 0.64, 1.04) -- セレナは右のボタンとかぶらないよう左へ
 		hName.Text = sc.name
 		local spName = ""
 		for _, sp in Config.Specials do
