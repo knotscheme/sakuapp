@@ -1127,6 +1127,7 @@ local coopBossUid = 0
 local onCoopQ: (any) -> () = function() end
 local onCoopMsg: (any) -> () = function() end
 local bossBarUpd: (any) -> () = function() end
+local onStoryQs: (any) -> () = function() end
 local askBox: (string, string, string, string, () -> (), () -> ()) -> () -- はい／いいえ の確認（チーム画面の入れかえなど）
 local drawCoins: () -> ()
 local treasureFx
@@ -1625,7 +1626,7 @@ do
 	local pStory = page("story")
 	local stHead = utext(pStory, UDim2.fromOffset(600, 34), UDim2.new(0.5, 0, 0, 4), 26, CREAM, Vector2.new(0.5, 0))
 	stHead.Text = "第1章　ネオンの路地裏（ミナト編）"
-	type SCard = { f: Frame, l: TextLabel, b: ImageButton, bl: TextLabel, gi: number }
+	type SCard = { f: Frame, l: TextLabel, b: ImageButton, bl: TextLabel, gi: number, mb: ImageButton, mbl: TextLabel }
 	local storyCh = 0 -- 見ている章（0 なら「つづき」の章）
 	local NCH = #Config.Chapters
 	local stCards: { SCard } = {}
@@ -1691,7 +1692,7 @@ do
 		l.RichText = true
 		l.TextWrapped = true
 		l.TextYAlignment = Enum.TextYAlignment.Top
-		local b, bl = homeBtnMake(f, "出撃", UDim2.fromOffset(150, 46), UDim2.new(0.5, 0, 1, -10), Vector2.new(0.5, 1))
+		local b, bl = homeBtnMake(f, "ひとりで", UDim2.fromOffset(112, 44), UDim2.new(0, 8, 1, -10), Vector2.new(0, 1))
 		b.Activated:Connect(function()
 			local st = Config.Story[stCards[i].gi]
 			if b.Active and st then
@@ -1700,7 +1701,65 @@ do
 				toast("現場へ移動中…")
 			end
 		end)
-		stCards[i] = { f = f, l = l, b = b, bl = bl, gi = i }
+		-- みんなで：同じステージの仲間を募集（だれでも）
+		local mb, mbl = homeBtnMake(f, "みんなで", UDim2.fromOffset(112, 44), UDim2.new(1, -8, 1, -10), Vector2.new(1, 1))
+		mb.Activated:Connect(function()
+			local st = Config.Story[stCards[i].gi]
+			if mb.Active and st then
+				ev:FireServer({ t = "storyQ", c = st.id, w = curWho() })
+			end
+		end)
+		stCards[i] = { f = f, l = l, b = b, bl = bl, gi = i, mb = mb, mbl = mbl }
+	end
+
+	-- みんなで：自分の募集の様子と、募集中のストーリーの一覧
+	local sBar = card(pStory, UDim2.fromOffset(520, 44), UDim2.new(0.5, 0, 0, 302))
+	sBar.AnchorPoint = Vector2.new(0.5, 0)
+	sBar.Visible = false
+	local sTxt = utext(sBar, UDim2.new(1, -140, 1, 0), UDim2.fromOffset(14, 0), 16)
+	sTxt.TextXAlignment = Enum.TextXAlignment.Left
+	sTxt.TextScaled = true
+	local sCancel = homeBtnMake(sBar, "やめる", UDim2.fromOffset(110, 32), UDim2.new(1, -8, 0.5, 0), Vector2.new(1, 0.5))
+	sCancel.Activated:Connect(function()
+		ev:FireServer({ t = "coopCancel" })
+	end)
+	local sListT = utext(pStory, UDim2.fromOffset(520, 20), UDim2.new(0.5, 0, 0, 350), 15, YEL, Vector2.new(0.5, 0))
+	sListT.Text = "仲間を募集中のストーリー（タップで参加）"
+	sListT.Visible = false
+	type SQRow = { b: ImageButton, l: TextLabel, stage: string }
+	local sRows: { SQRow } = {}
+	for i = 1, 3 do
+		local b, l = homeBtnMake(pStory, "", UDim2.fromOffset(170, 36), UDim2.new(0.5, -262 + (i - 1) * 176, 0, 372))
+		b.Visible = false
+		local row: SQRow = { b = b, l = l, stage = "" }
+		b.Activated:Connect(function()
+			if row.stage ~= "" then
+				ev:FireServer({ t = "storyQ", c = row.stage })
+			end
+		end)
+		sRows[i] = row
+	end
+	local sQueued: string? = nil
+	onStoryQs = function(list: any)
+		local n = 0
+		for _, e in (list or {}) do
+			if n >= 3 then
+				break
+			end
+			if e.stage ~= sQueued then
+				n += 1
+				local r = sRows[n]
+				local ci = Stats.charIndex(e.who or "minato") or 1
+				r.stage = e.stage
+				r.l.Text = e.stage .. "　" .. Config.Characters[ci].name .. "編　" .. e.n .. "/" .. Config.Coop.MAX
+				r.b.Visible = true
+			end
+		end
+		for i = n + 1, 3 do
+			sRows[i].b.Visible = false
+			sRows[i].stage = ""
+		end
+		sListT.Visible = n > 0
 	end
 
 	-- キャラ：4人のカード（使う・強化）
@@ -1976,10 +2035,26 @@ do
 		end
 	end
 	onCoopQ = function(m: any)
+		local isStory = type(m.r) == "string" and string.sub(m.r, 1, 2) == "s:"
 		if m.r == "" or m.r == nil then
 			queued = nil
 			qBar.Visible = false
+			sQueued = nil
+			sBar.Visible = false
+		elseif isStory then
+			sQueued = m.stage
+			sBar.Visible = true
+			queued = nil
+			qBar.Visible = false
+			if m.go then
+				sTxt.Text = "出発！　現場へ移動中…"
+				showTpLoad("story")
+			else
+				sTxt.Text = string.format("%s　仲間を募集中　%d/%d人　あと %d 秒で出発", m.stage or "", m.n or 1, Config.Coop.MAX, m.sec or 0)
+			end
 		else
+			sQueued = nil
+			sBar.Visible = false
 			queued = m.r
 			qBar.Visible = true
 			if m.go then
@@ -2124,7 +2199,8 @@ do
 				txt ..= "\n<font color=\"#FF6B6B\">制限時間 " .. st.time .. "秒</font>"
 			end
 			sc2.l.Text = txt
-			btnState(sc2.b, sc2.bl, if open then "出撃" else "ロック", open)
+			btnState(sc2.b, sc2.bl, if open then "ひとりで" else "ロック", open)
+			btnState(sc2.mb, sc2.mbl, "みんなで", open)
 		end
 		for i, c in Config.Characters do
 			local r = spRows[i]
@@ -2960,6 +3036,9 @@ do
 			table.insert(lines, "クリアタイム　" .. fmtTime(m.time) .. "　ボーナス　HP +" .. m.hpBonus .. "　時間 +" .. m.timeBonus)
 			table.insert(lines, "<font color=\"#FFD21E\">スコア　" .. m.score .. "</font>　（ベスト " .. m.best .. "）")
 			table.insert(lines, "報酬コイン　+" .. m.coins .. (if m.first then "（初回クリア）" else ""))
+			if m.norec then
+				table.insert(lines, "<font color=\"#9AA0C8\" size=\"15\">まだ進んでいないステージなので、記録と★は付きません</font>")
+			end
 			for _, nm in (m.unlocked or {}) do
 				table.insert(lines, "<font color=\"#7CFF8A\">" .. nm .. "</font>")
 			end
@@ -4224,6 +4303,8 @@ ev.OnClientEvent:Connect(function(m)
 		onCoopMsg(m)
 	elseif m.t == "coopQ" then
 		onCoopQ(m)
+	elseif m.t == "sQs" then
+		onStoryQs(m.list)
 	elseif m.t == "rankUp" then
 		sfx("sfx_full", 0.7)
 		toast("リーダーランクが " .. m.lv .. " に上がった！　+" .. m.coins .. "コイン")

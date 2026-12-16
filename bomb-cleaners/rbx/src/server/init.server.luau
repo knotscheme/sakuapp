@@ -19,7 +19,7 @@ local TPS = game:GetService("TeleportService")
 
 -- ストーリー用のサーバーか（予約サーバー＝ストーリー。ふつうの公開サーバー＝対戦）
 local STORY_MODE = game.PrivateServerId ~= "" and game.PrivateServerOwnerId == 0
-local story = { idx = 0, cleared = false, who = "minato" }
+local story = { idx = 0, cleared = false, who = "minato", n = 1, lead = 0, go = {} :: { [number]: boolean }, goT = 0 } -- n：みんなで来た人数、lead：募集した人
 local storyJoin: (Player) -> () = function() end
 local startStory: () -> () = function() end
 local storyEnd: (boolean) -> () = function() end
@@ -27,7 +27,7 @@ local storyEnd: (boolean) -> () = function() end
 local coop: { raid: any, n: number, first: number, reinfT: number, started: boolean, bossMax: number, reinfN: number, bossId: number } = { raid = nil, n = 1, first = 0, reinfT = 0, started = false, bossMax = 1, reinfN = 0, bossId = 0 }
 local startCoop: () -> () = function() end
 local coopEnd: (boolean) -> () = function() end
-local coopQ: { [string]: { uids: { number }, t0: number } } = {} -- 対戦サーバーでの募集
+local coopQ: { [string]: { uids: { number }, t0: number, kind: string?, stage: string?, who: string?, lead: number? } } = {} -- 対戦サーバーでの募集（レイド：r1…、ストーリー：s:1-1…）
 local RAID_BY_ID: { [string]: any } = {}
 for _, r in Config.Coop.Raids do
 	RAID_BY_ID[r.id] = r
@@ -176,7 +176,12 @@ local function pMaxHp(p: P): number
 		return rl.hp -- 一撃ルール
 	end
 	local e = enemyOf(p)
-	return if e then math.max(1, math.ceil(e.hp * Config.StoryEase.HP)) else Stats.maxHp(p.lv)
+	if e then
+		-- みんなで遊ぶストーリーは、人数に合わせて敵の体力を増やす
+		local m = if STORY_MODE and not coop.raid then 1 + Config.Coop.HP_PER_PLAYER * (math.max(1, story.n) - 1) else 1
+		return math.max(1, math.ceil(e.hp * Config.StoryEase.HP * m))
+	end
+	return Stats.maxHp(p.lv)
 end
 
 local function speedMul(p: P): number
@@ -369,10 +374,24 @@ end
 
 -- 使いたいキャラ（セーブデータの選択）
 local function wantChar(p: P): number
-	if STORY_MODE and not coop.raid then
-		return Stats.charIndex(story.who) or 1 -- そのキャラの編
-	end
 	local prof = p.plr and Data.get(p.id)
+	if STORY_MODE and not coop.raid then
+		local w = Stats.charIndex(story.who) or 1 -- そのキャラの編
+		if story.n <= 1 or p.id == story.lead then
+			return w
+		end
+		-- いっしょに来た人は自分のキャラ（主人公とはかぶらないように）
+		local c = prof and Stats.charIndex(prof.sel)
+		if c and c ~= w then
+			return c
+		end
+		for i, ch in Config.Characters do
+			if i ~= w and prof and prof.own[ch.id] then
+				return i
+			end
+		end
+		return if w == 1 then 2 else 1
+	end
 	return (prof and Stats.charIndex(prof.sel)) or Config.PLAYER_CHAR
 end
 
@@ -1141,6 +1160,8 @@ end
 -- 今のステージを全員に知らせる（クライアントは出撃前の会話を出す）
 local function storyAnnounce()
 	local st = Config.Story[story.idx]
+	story.go = {}
+	story.goT = 0
 	for _, plr in Players:GetPlayers() do
 		ev:FireClient(plr, { t = "mode", story = true, stage = st.id, who = story.who })
 	end
@@ -1185,15 +1206,23 @@ storyJoin = function(plr: Player)
 	end
 	local idx = (type(td) == "table" and type(td.stage) == "string" and storyIndex(td.stage)) or 1
 	local who = if type(td) == "table" and type(td.who) == "string" and Stats.charIndex(td.who) then td.who else "minato"
-	if prof and not prof.own[who] then
-		who = "minato"
-	end
-	while idx > 1 and not (prof and storyOpen(prof, who, idx)) do
-		idx -= 1
+	local group = type(td) == "table" and type(td.n) == "number" and td.n > 1 and type(td.lead) == "number"
+	if not group then
+		if prof and not prof.own[who] then
+			who = "minato"
+		end
+		while idx > 1 and not (prof and storyOpen(prof, who, idx)) do
+			idx -= 1
+		end
 	end
 	if story.idx == 0 then
 		story.idx = idx
 		story.who = who
+		if group then
+			-- みんなで遊ぶ（募集した人の編・ステージ。対戦サーバーで確認ずみ）
+			story.n = math.clamp(math.floor(td.n), 1, Config.Coop.MAX)
+			story.lead = td.lead
+		end
 	end
 	if not ents[plr.UserId] then
 		local slot = 1
@@ -1202,8 +1231,9 @@ storyJoin = function(plr: Player)
 				slot += 1
 			end
 		end
-		local p = newEnt(plr.UserId, plr, math.min(slot, MT.TEAM_SIZE), Stats.charIndex(story.who) or 1)
+		local p = newEnt(plr.UserId, plr, math.min(slot, MT.TEAM_SIZE), 1)
 		ents[p.id] = p
+		giveChar(p, wantChar(p))
 		applyProfile(p)
 		p.hp = pMaxHp(p)
 	end
@@ -1244,10 +1274,43 @@ local function coopInfo()
 		for _, u in q.uids do
 			local pl = Players:GetPlayerByUserId(u)
 			if pl then
-				ev:FireClient(pl, { t = "coopQ", r = rid, n = #q.uids, sec = sec })
+				ev:FireClient(pl, { t = "coopQ", r = rid, n = #q.uids, sec = sec, stage = q.stage, who = q.who })
 			end
 		end
 	end
+end
+-- 募集から抜ける（ストーリーの募集を始めた人が抜けたら、その募集はおしまい）
+local function qLeave(uid: number)
+	for key, q in coopQ do
+		local i = table.find(q.uids, uid)
+		if i then
+			table.remove(q.uids, i)
+			if q.kind == "story" and q.lead == uid then
+				coopQ[key] = nil
+				for _, u in q.uids do
+					local pl = Players:GetPlayerByUserId(u)
+					if pl then
+						ev:FireClient(pl, { t = "coopQ", r = "" })
+						ev:FireClient(pl, { t = "toast", text = "募集した人が抜けたので、募集は終わりました" })
+					end
+				end
+			end
+		end
+	end
+end
+-- 募集中のストーリーの一覧を全員に（だれでも参加できる）
+local sQsEmpty = true
+local function storyQs()
+	local list = {}
+	for _, q in coopQ do
+		if q.kind == "story" and #q.uids > 0 and #q.uids < Config.Coop.MAX then
+			table.insert(list, { stage = q.stage, who = q.who, n = #q.uids, sec = math.max(0, math.ceil(Config.Coop.QUEUE_WAIT - (now() - q.t0))) })
+		end
+	end
+	if #list > 0 or not sQsEmpty then
+		ev:FireAllClients({ t = "sQs", list = list })
+	end
+	sQsEmpty = #list == 0
 end
 -- 3人そろうか時間がたったら、みんなでレイド用のサーバーへ
 if not STORY_MODE then
@@ -1255,6 +1318,7 @@ if not STORY_MODE then
 		while true do
 			task.wait(1)
 			coopInfo()
+			storyQs()
 			for rid, q in coopQ do
 				if #q.uids > 0 and (#q.uids >= Config.Coop.MAX or now() - q.t0 >= Config.Coop.QUEUE_WAIT) then
 					coopQ[rid] = nil
@@ -1269,12 +1333,16 @@ if not STORY_MODE then
 					end
 					if #list > 0 then
 						for _, pl in list do
-							ev:FireClient(pl, { t = "coopQ", r = rid, n = #list, sec = 0, go = true })
+							ev:FireClient(pl, { t = "coopQ", r = rid, n = #list, sec = 0, go = true, stage = q.stage })
 						end
 						task.spawn(function()
 							local opt = Instance.new("TeleportOptions")
 							opt.ShouldReserveServer = true
-							opt:SetTeleportData({ mode = "coop", raid = rid, n = #list })
+							if q.kind == "story" then
+								opt:SetTeleportData({ mode = "story", stage = q.stage, who = q.who, n = #list, lead = q.lead })
+							else
+								opt:SetTeleportData({ mode = "coop", raid = rid, n = #list })
+							end
 							local okT = pcall(function()
 								TPS:TeleportAsync(game.PlaceId, list, opt)
 							end)
@@ -1558,12 +1626,7 @@ local function lobby(plr: Player, msg: any): boolean
 		-- レイドの仲間募集に入る
 		local r = if type(msg.r) == "string" then RAID_BY_ID[msg.r] else nil
 		if not STORY_MODE and r and raidOpen(prof, r) then
-			for _, q in coopQ do
-				local i = table.find(q.uids, uid)
-				if i then
-					table.remove(q.uids, i)
-				end
-			end
+			qLeave(uid)
 			local q = coopQ[r.id]
 			if not q or #q.uids == 0 then
 				q = { uids = {}, t0 = now() }
@@ -1573,22 +1636,58 @@ local function lobby(plr: Player, msg: any): boolean
 			coopInfo()
 		end
 	elseif msg.t == "coopCancel" then
-		for _, q in coopQ do
-			local i = table.find(q.uids, uid)
-			if i then
-				table.remove(q.uids, i)
-			end
-		end
+		qLeave(uid)
 		ev:FireClient(plr, { t = "coopQ", r = "" })
 		coopInfo()
+	elseif msg.t == "storyQ" then
+		-- ストーリーをみんなで：同じステージの募集があれば入る、なければ募集を始める
+		local idx = storyIndex(c)
+		if not STORY_MODE and idx then
+			local key = "s:" .. c
+			local q = coopQ[key]
+			if q and table.find(q.uids, uid) then
+				return true
+			end
+			local ok = false
+			if q and #q.uids > 0 then
+				for _, ch2 in Config.Characters do
+					if storyOpen(prof, ch2.id, idx) then
+						ok = true
+					end
+				end
+				if ok and #q.uids < Config.Coop.MAX then
+					qLeave(uid)
+					table.insert(q.uids, uid)
+				end
+			else
+				local who = if type(msg.w) == "string" and Stats.charIndex(msg.w) then msg.w else "minato"
+				ok = storyOpen(prof, who, idx)
+				if ok then
+					qLeave(uid)
+					coopQ[key] = { uids = { uid }, t0 = now(), kind = "story", stage = c, who = who, lead = uid }
+				end
+			end
+			if not ok then
+				ev:FireClient(plr, { t = "toast", text = "まだ遊べないステージです" })
+			end
+			coopInfo()
+			storyQs()
+		end
 	elseif msg.t == "storyGo" or msg.t == "storyRetry" then
 		if STORY_MODE and (match.phase == "wait" or match.phase == "result") then
 			if msg.t == "storyRetry" then
 				story.cleared = false
 				match.phase = "wait"
 				storyAnnounce()
-			else
-				startStory()
+			elseif match.phase == "wait" then
+				-- 会話を読み終えた。みんなが読み終えたら始める
+				story.go[uid] = true
+				if story.goT == 0 then
+					story.goT = now()
+				end
+				if story.n > 1 then
+					ev:FireClient(plr, { t = "toast", text = "仲間の準備を待っています…" })
+				end
 			end
 		end
 	elseif msg.t == "storyNext" then
@@ -2171,7 +2270,7 @@ startStory = function()
 	local slot = 0
 	for _, p in ents do
 		slot += 1
-		p.slot, p.team, p.char = math.min(slot, MT.TEAM_SIZE), 1, Stats.charIndex(story.who) or 1
+		p.slot, p.team, p.char = math.min(slot, MT.TEAM_SIZE), 1, wantChar(p)
 	end
 	for i, ek in st.enemies do
 		cpuSeq += 1
@@ -2200,7 +2299,9 @@ storyEnd = function(clear: boolean)
 			local score = if clear then SC.BASE + hpBonus + timeBonus else 0
 			local key = skey(story.who, st.id)
 			local prev = prof.st[key]
-			local first = clear and prev == nil
+			-- 記録が付くのは、このステージがもう遊べる人だけ（ついていっただけの人はコインのみ）
+			local rec = storyOpen(prof, story.who, story.idx)
+			local first = clear and rec and prev == nil
 			local coins = if not clear then 0 elseif first then st.coins else st.again
 			if vipOf(p.id) then
 				coins = math.floor(coins * Config.Shop.VIP_MUL)
@@ -2208,7 +2309,7 @@ storyEnd = function(clear: boolean)
 			-- 星：★1 クリア / ★2 ノーダメージ / ★3 制限時間の半分以内
 			local stars = 0
 			local starGain = {}
-			if clear then
+			if clear and rec then
 				stars = 1 + (if hpLeft >= pMaxHp(p) then 1 else 0) + (if used <= st.time * 0.5 then 1 else 0)
 				prof.st[key] = {
 					best = math.max(if prev then prev.best else 0, score),
@@ -2252,6 +2353,7 @@ storyEnd = function(clear: boolean)
 				starGain = starGain,
 				unlocked = if clear then checkUnlocks(prof) else nil,
 				nxt = if clear and nxt then nxt.id else nil,
+				norec = not rec,
 			})
 			sendData(p.plr)
 			task.spawn(Data.save, p.id)
@@ -2431,6 +2533,18 @@ RunService.Heartbeat:Connect(function(dt)
 	if match.phase == "wait" then
 		if humanCount() > 0 and not STORY_MODE then
 			enterLobby()
+		elseif STORY_MODE and not coop.raid and story.goT > 0 then
+			local all = true
+			for _, p in ents do
+				if p.plr and not story.go[p.id] then
+					all = false
+				end
+			end
+			if (all and humanCount() >= story.n) or t - story.goT >= Config.Coop.JOIN_WAIT + 10 then
+				story.go = {}
+				story.goT = 0
+				startStory()
+			end
 		elseif coop.raid and not coop.started and humanCount() > 0 and (humanCount() >= coop.n or t - coop.first >= Config.Coop.JOIN_WAIT) then
 			startCoop()
 		end
