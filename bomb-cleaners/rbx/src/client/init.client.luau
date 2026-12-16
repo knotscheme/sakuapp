@@ -1318,10 +1318,20 @@ do
 		f.Position = pos
 		f.Parent = parent
 		Instance.new("UICorner", f).CornerRadius = UDim.new(0, 14)
-		local st = Instance.new("UIStroke")
-		st.Color = YEL
-		st.Thickness = 2
-		st.Parent = f
+		if SS.resPanel then
+			-- 金の角のパネルの絵（9分割でのばす）
+			f.BackgroundTransparency = 1
+			local pnl = uimg("resPanel", f, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0))
+			pnl.ScaleType = Enum.ScaleType.Slice
+			pnl.SliceCenter = Rect.new(56, 56, SS.resPanel[4] - 56, SS.resPanel[5] - 56)
+			pnl.SliceScale = 0.5
+			pnl.ZIndex = 0
+		else
+			local st = Instance.new("UIStroke")
+			st.Color = YEL
+			st.Thickness = 2
+			st.Parent = f
+		end
 		return f
 	end
 
@@ -1858,7 +1868,7 @@ do
 
 	-- キャラ：4人のカード（使う・強化）
 	local pChar = page("char")
-	type CCard = { f: Frame, face: ImageLabel, name: TextLabel, lv: TextLabel, trait: TextLabel, use: ImageButton, useL: TextLabel, up: ImageButton, upL: TextLabel, sk: ImageButton, skL: TextLabel }
+	type CCard = { f: Frame, face: ImageLabel, art: ImageLabel, rib: ImageLabel, name: TextLabel, lv: TextLabel, trait: TextLabel, use: ImageButton, useL: TextLabel, up: ImageButton, upL: TextLabel, sk: ImageButton, skL: TextLabel }
 	-- スキン：キャラが着ているスキンの絵の名前（なければ nil）
 	local function skinSpr(cid: string): string?
 		local want = prof and prof.sk and prof.sk[cid]
@@ -1871,13 +1881,41 @@ do
 	end
 	local cCards: { CCard } = {}
 	for i, c in Config.Characters do
-		local f = card(pChar, UDim2.fromOffset(200, 250), UDim2.new(0.5, -424 + (i - 1) * 212, 0, 20))
-		local face = uimg("face_" .. c.id, f, UDim2.fromOffset(80, 80), UDim2.new(0.5, 0, 0, 10), Vector2.new(0.5, 0))
-		Instance.new("UICorner", face).CornerRadius = UDim.new(1, 0)
-		local nm = utext(f, UDim2.new(1, 0, 0, 26), UDim2.fromOffset(0, 92), 20)
+		local f = card(pChar, UDim2.fromOffset(200, 296), UDim2.new(0.5, -424 + (i - 1) * 212, 0, 6))
+		-- 上の窓：章の夜景の上に立ち絵（上半身が見える）
+		local win = Instance.new("Frame")
+		win.BackgroundColor3 = Color3.fromRGB(20, 18, 40)
+		win.ClipsDescendants = true
+		win.Position = UDim2.fromOffset(12, 12)
+		win.Size = UDim2.new(1, -24, 0, 150)
+		win.Parent = f
+		Instance.new("UICorner", win).CornerRadius = UDim.new(0, 10)
+		local wbg = Instance.new("ImageLabel")
+		wbg.BackgroundTransparency = 1
+		wbg.ScaleType = Enum.ScaleType.Crop
+		wbg.Image = IMG["bg_ch" .. math.min(i * 2 - 1, 7) .. "_night"] or ""
+		wbg.ImageColor3 = Color3.fromRGB(150, 150, 190)
+		wbg.Size = UDim2.fromScale(1, 1)
+		wbg.Parent = win
+		local art = Instance.new("ImageLabel")
+		art.BackgroundTransparency = 1
+		art.ScaleType = Enum.ScaleType.Fit
+		art.AnchorPoint = Vector2.new(0.5, 0)
+		art.Position = UDim2.new(0.5, 0, 0, 4)
+		art.Size = UDim2.fromScale(1.3, 2.3)
+		art.Image = IMG["act_" .. c.id] or ""
+		art.Parent = win
+		-- 小さい顔（まだ仲間でないときのシルエット用に残す）
+		local face = uimg("face_" .. c.id, f, UDim2.fromOffset(1, 1), UDim2.fromOffset(0, 0))
+		face.Visible = false
+		-- 名前はリボンの上
+		local rib = uimg("resRibbonGray", f, UDim2.fromOffset(196, 64), UDim2.new(0.5, 0, 0, 134), Vector2.new(0.5, 0))
+		rib.ZIndex = 3
+		local nm = utext(rib, UDim2.new(0.6, 0, 0.5, 0), UDim2.fromScale(0.5, 0.42), 20, Color3.new(1, 1, 1), Vector2.new(0.5, 0.5))
+		nm.ZIndex = 4
 		nm.Text = c.name
-		local lv = utext(f, UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 118), 15, YEL)
-		local tr = utext(f, UDim2.new(1, -10, 0, 34), UDim2.fromOffset(5, 138), 13)
+		local lv = utext(f, UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 196), 15, YEL)
+		local tr = utext(f, UDim2.new(1, -24, 0, 34), UDim2.fromOffset(12, 216), 13)
 		tr.TextWrapped = true
 		local use, useL = homeBtnMake(f, "使う", UDim2.fromOffset(84, 40), UDim2.new(0, 10, 1, -50))
 		local up, upL = homeBtnMake(f, "強化", UDim2.fromOffset(92, 40), UDim2.new(1, -102, 1, -50))
@@ -1888,8 +1926,10 @@ do
 			ev:FireServer({ t = "up", c = c.id })
 		end)
 		-- 着がえ（押すたびに いつもの服 → 持っているスキン → … と切りかえ）
-		local sk, skL = homeBtnMake(f, "着がえ", UDim2.fromOffset(92, 30), UDim2.new(1, -6, 0, 6), Vector2.new(1, 0))
+		local sk, skL = homeBtnMake(f, "着がえ", UDim2.fromOffset(92, 30), UDim2.new(1, -14, 0, 16), Vector2.new(1, 0))
 		skL.TextSize = 13
+		sk.ZIndex = 5
+		skL.ZIndex = 6
 		local mySkins = {}
 		for _, s2 in Config.Skins do
 			if s2.char == c.id then
@@ -1923,26 +1963,36 @@ do
 			ev:FireServer({ t = "skin", c = c.id, k = nxt })
 			drawHomeRef()
 		end)
-		cCards[i] = { f = f, face = face, name = nm, lv = lv, trait = tr, use = use, useL = useL, up = up, upL = upL, sk = sk, skL = skL }
+		cCards[i] = { f = f, face = face, art = art, rib = rib, name = nm, lv = lv, trait = tr, use = use, useL = useL, up = up, upL = upL, sk = sk, skL = skL }
 	end
 
 	-- アジト：雇う・必殺技
 	local pHide = page("hideout")
-	local hireBox = card(pHide, UDim2.fromOffset(360, 290), UDim2.new(0.5, -380, 0, 10))
-	local hireTitle = utext(hireBox, UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, 6), 20, YEL)
+	local hireBox = card(pHide, UDim2.fromOffset(360, 290), UDim2.new(0.5, -380, 0, 24))
+	local hireRib = uimg("resRibbon", hireBox, UDim2.fromOffset(330, 54), UDim2.new(0.5, 0, 0, -22), Vector2.new(0.5, 0))
+	hireRib.ZIndex = 3
+	local hireTitle = utext(hireRib, UDim2.new(0.66, 0, 0.5, 0), UDim2.fromScale(0.5, 0.42), 18, NAVY, Vector2.new(0.5, 0.5))
+	hireTitle.TextStrokeTransparency = 1
+	hireTitle.ZIndex = 4
 	hireTitle.Text = "仲間（ストーリーで開放）"
-	type HRow = { f: Frame, l: TextLabel, b: ImageButton, bl: TextLabel }
+	type HRow = { f: Frame, l: TextLabel, b: ImageButton, bl: TextLabel, lock: ImageLabel? }
 	local hireRows: { [number]: HRow } = {}
-	local spBox = card(pHide, UDim2.fromOffset(420, 310), UDim2.new(0.5, 0, 0, 10))
-	local spTitle = utext(spBox, UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, 6), 20, YEL)
+	local spBox = card(pHide, UDim2.fromOffset(420, 310), UDim2.new(0.5, 0, 0, 24))
+	local spRib = uimg("resRibbon", spBox, UDim2.fromOffset(330, 54), UDim2.new(0.5, 0, 0, -22), Vector2.new(0.5, 0))
+	spRib.ZIndex = 3
+	local spTitle = utext(spRib, UDim2.new(0.66, 0, 0.5, 0), UDim2.fromScale(0.5, 0.42), 18, NAVY, Vector2.new(0.5, 0.5))
+	spTitle.TextStrokeTransparency = 1
+	spTitle.ZIndex = 4
 	spTitle.Text = "奥義（キャラ専用）"
 	local spRows: { HRow } = {}
 	row = function(parent: Frame, y: number, w: number): HRow
 		local f = Instance.new("Frame")
-		f.BackgroundTransparency = 1
-		f.Size = UDim2.new(1, -20, 0, 76)
-		f.Position = UDim2.fromOffset(10, y)
+		f.BackgroundColor3 = Color3.fromRGB(14, 12, 34)
+		f.BackgroundTransparency = 0.35
+		f.Size = UDim2.new(1, -36, 0, if w > 0 then 72 else 60)
+		f.Position = UDim2.fromOffset(18, y)
 		f.Parent = parent
+		Instance.new("UICorner", f).CornerRadius = UDim.new(0, 10)
 		local l = utext(f, UDim2.new(1, -w - 8, 1, 0), UDim2.fromOffset(0, 0), 14)
 		l.TextXAlignment = Enum.TextXAlignment.Left
 		l.TextWrapped = true
@@ -1952,10 +2002,18 @@ do
 	end
 	for i = 2, #Config.Characters do
 		local c = Config.Characters[i]
-		local r = row(hireBox, 40 + (i - 2) * 80, 120)
-		uimg("face_" .. c.id, r.f, UDim2.fromOffset(56, 56), UDim2.new(0, 0, 0.5, 0), Vector2.new(0, 0.5))
-		r.l.Position = UDim2.fromOffset(62, 0)
-		r.l.Size = UDim2.new(1, -62 - 128, 1, 0)
+		local r = row(hireBox, 40 + (i - 2) * 80, 110)
+		local fc = uimg("face_" .. c.id, r.f, UDim2.fromOffset(56, 56), UDim2.new(0, 6, 0.5, 0), Vector2.new(0, 0.5))
+		Instance.new("UICorner", fc).CornerRadius = UDim.new(1, 0)
+		local fs = Instance.new("UIStroke")
+		fs.Color = YEL
+		fs.Thickness = 2
+		fs.Parent = fc
+		r.l.Position = UDim2.fromOffset(70, 0)
+		r.l.Size = UDim2.new(1, -70 - 118, 1, 0)
+		r.b.Position = UDim2.new(1, -116, 0.5, 0)
+		r.b.Size = UDim2.fromOffset(108, 38)
+		r.lock = uimg("stLock", r.f, UDim2.fromOffset(30, 40), UDim2.new(1, -62, 0.5, 0), Vector2.new(0.5, 0.5))
 		r.b.Activated:Connect(function()
 			if not (prof and prof.own[c.id]) then
 				toast(c.name .. "は" .. (if c.unlock then c.unlock.text else "ストーリーをクリア") .. "すると仲間になります")
@@ -1964,11 +2022,16 @@ do
 		hireRows[i] = r
 	end
 	for i, c in Config.Characters do
-		local r = row(spBox, 38 + (i - 1) * 66, 0)
+		local r = row(spBox, 40 + (i - 1) * 66, 0)
 		r.b.Visible = false
-		uimg("face_" .. c.id, r.f, UDim2.fromOffset(48, 48), UDim2.new(0, 0, 0.5, 0), Vector2.new(0, 0.5))
-		r.l.Position = UDim2.fromOffset(56, 0)
-		r.l.Size = UDim2.new(1, -56, 1, 0)
+		local fc = uimg("face_" .. c.id, r.f, UDim2.fromOffset(46, 46), UDim2.new(0, 6, 0.5, 0), Vector2.new(0, 0.5))
+		Instance.new("UICorner", fc).CornerRadius = UDim.new(1, 0)
+		local fs = Instance.new("UIStroke")
+		fs.Color = YEL
+		fs.Thickness = 2
+		fs.Parent = fc
+		r.l.Position = UDim2.fromOffset(60, 0)
+		r.l.Size = UDim2.new(1, -66, 1, 0)
 		local O = Config.Ougi[c.id]
 		r.l.Text = "<b>" .. c.name .. "　" .. (if O then O.name else "") .. "</b>\n" .. (if O then O.desc else "")
 		spRows[i] = r
@@ -1986,9 +2049,11 @@ do
 
 	-- ショップ：ボムの着せかえ（コインで買う・つける）
 	local pShop = page("shop")
-	local shopTitle = utext(pShop, UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, 4), 20, YEL)
+	local shopRib = uimg("resRibbon", pShop, UDim2.fromOffset(420, 50), UDim2.new(0.5, 0, 0, -12), Vector2.new(0.5, 0))
+	local shopTitle = utext(shopRib, UDim2.new(0.66, 0, 0.5, 0), UDim2.fromScale(0.5, 0.42), 18, NAVY, Vector2.new(0.5, 0.5))
+	shopTitle.TextStrokeTransparency = 1
 	shopTitle.Text = "ボムの着せかえ（爆風の色も変わる）"
-	type BCard = { b: ImageButton, bl: TextLabel, price: TextLabel, id: string }
+	type BCard = { b: ImageButton, bl: TextLabel, price: TextLabel, id: string, tile: ImageLabel, glow: ImageLabel, coin: ImageLabel }
 	local bCards: { BCard } = {}
 	local bList = { { id = "", name = "いつものボム", price = 0 } }
 	for _, b in Config.BombSkins do
@@ -1996,12 +2061,28 @@ do
 	end
 	for i, bk in bList do
 		local col, rw = (i - 1) % 4, (i - 1) // 4
-		local f = card(pShop, UDim2.fromOffset(190, 150), UDim2.new(0.5, -392 + col * 198, 0, 40 + rw * 158))
-		uimg(if bk.id == "" then "bomb2" else "bomb_" .. bk.id .. "2", f, UDim2.fromOffset(56, 56), UDim2.new(0.5, 0, 0, 8), Vector2.new(0.5, 0))
-		local nm = utext(f, UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 66), 16)
+		local f = Instance.new("Frame")
+		f.BackgroundTransparency = 1
+		f.Size = UDim2.fromOffset(190, 150)
+		f.Position = UDim2.new(0.5, -392 + col * 198, 0, 40 + rw * 158)
+		f.Parent = pShop
+		local tile = uimg("dTile", f, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0))
+		tile.ScaleType = Enum.ScaleType.Slice
+		tile.SliceCenter = Rect.new(40, 40, 171, 106)
+		tile.SliceScale = 0.7
+		tile.ZIndex = 0
+		-- うしろの光（つけているボムだけ回る）
+		local glow = uimg("resBurst", f, UDim2.fromOffset(110, 110), UDim2.new(0.5, 0, 0, 38), Vector2.new(0.5, 0.5))
+		glow.ImageTransparency = 0.35
+		glow.Visible = false
+		local bomb = uimg(if bk.id == "" then "bomb2" else "bomb_" .. bk.id .. "2", f, UDim2.fromOffset(62, 62), UDim2.new(0.5, 0, 0, 8), Vector2.new(0.5, 0))
+		bomb.ZIndex = 2
+		local nm = utext(f, UDim2.new(1, -30, 0, 20), UDim2.new(0.5, 0, 0, 70), 15, Color3.new(1, 1, 1), Vector2.new(0.5, 0))
 		nm.Text = bk.name
-		local pr = utext(f, UDim2.new(1, 0, 0, 18), UDim2.fromOffset(0, 88), 14, YEL)
-		local b, bl = homeBtnMake(f, "", UDim2.fromOffset(120, 34), UDim2.new(0.5, 0, 1, -8), Vector2.new(0.5, 1))
+		local pr = utext(f, UDim2.new(1, -30, 0, 17), UDim2.new(0.5, 0, 0, 90), 13, YEL, Vector2.new(0.5, 0))
+		local coin = uimg("dCoin", f, UDim2.fromOffset(16, 16), UDim2.new(0.5, -40, 0, 90.5), Vector2.new(0.5, 0))
+		coin.Visible = false
+		local b, bl = homeBtnMake(f, "", UDim2.fromOffset(120, 32), UDim2.new(0.5, 0, 1, -10), Vector2.new(0.5, 1))
 		local id, price, name = bk.id, bk.price, bk.name
 		b.Activated:Connect(function()
 			if not prof then
@@ -2021,8 +2102,17 @@ do
 				toast("コインが足りません（あと " .. (price - prof.coins) .. "）")
 			end
 		end)
-		table.insert(bCards, { b = b, bl = bl, price = pr, id = id })
+		table.insert(bCards, { b = b, bl = bl, price = pr, id = id, tile = tile, glow = glow, coin = coin })
 	end
+	RunService.Heartbeat:Connect(function(dt)
+		if pShop.Visible then
+			for _, bc in bCards do
+				if bc.glow.Visible then
+					bc.glow.Rotation = (bc.glow.Rotation + dt * 30) % 360
+				end
+			end
+		end
+	end)
 	local function drawShop()
 		if not prof then
 			return
@@ -2037,7 +2127,11 @@ do
 					bk = b
 				end
 			end
-			bc.price.Text = if own then "持っている" else (if bk then bk.price .. " コイン" else "")
+			bc.price.Text = if own then "持っている" else (if bk then tostring(bk.price) else "")
+			bc.price.TextColor3 = if own then Color3.fromRGB(150, 230, 255) else YEL
+			bc.coin.Visible = not own
+			setImg(bc.tile, if cur == bc.id then "dTileGold" else "dTile")
+			bc.glow.Visible = cur == bc.id
 			if cur == bc.id then
 				btnState(bc.b, bc.bl, "つけている", false, true)
 			elseif own then
@@ -2202,6 +2296,9 @@ do
 			cc.face.ImageTransparency = if own then 0 else 0.6
 			local csp = skinSpr(c.id)
 			setImg(cc.face :: any, "face_" .. (csp or c.id))
+			cc.art.Image = (if csp then IMG["act_" .. csp] else nil) or IMG["act_" .. c.id] or ""
+			cc.art.ImageColor3 = if own then Color3.new(1, 1, 1) else Color3.fromRGB(30, 30, 50)
+			setImg(cc.rib, if own and prof.sel == c.id then "resRibbon" else "resRibbonGray")
 			local hasSk = false
 			local cskn = "いつもの服"
 			for _, s2 in Config.Skins do
@@ -2229,11 +2326,14 @@ do
 			local c = Config.Characters[i]
 			local own = prof.own[c.id] == true
 			r.l.Text = "<b>" .. c.name .. "</b>\n" .. c.trait
+			r.b.Visible = own
+			if r.lock then
+				r.lock.Visible = not own
+			end
 			if own then
-				btnState(r.b, r.bl, "仲間", false)
+				btnState(r.b, r.bl, "加入ずみ", false, true)
 			else
 				r.l.Text ..= "\n<font color=\"#FFD21E\">" .. (if c.unlock then c.unlock.text else "") .. "で仲間に</font>"
-				btnState(r.b, r.bl, "ロック", false)
 			end
 		end
 		local who = curWho()
@@ -2317,7 +2417,6 @@ do
 		for i, c in Config.Characters do
 			local r = spRows[i]
 			if r then
-				r.f.BackgroundTransparency = 1
 				r.l.TextTransparency = if prof.own[c.id] or i == 1 then 0 else 0.45
 			end
 		end
@@ -3115,16 +3214,9 @@ do
 	local rCard = card(rUi, UDim2.fromOffset(470, 400), UDim2.fromScale(0.68, 0.5))
 	rCard.AnchorPoint = Vector2.new(0.5, 0.5)
 	-- パネルの絵（9分割でのばす）
-	if SS.resPanel then
-		rCard.BackgroundTransparency = 1
-		local cst = rCard:FindFirstChildOfClass("UIStroke")
-		if cst then
-			cst.Enabled = false
-		end
-		local pnl = uimg("resPanel", rCard, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0))
-		pnl.ScaleType = Enum.ScaleType.Slice
-		pnl.SliceCenter = Rect.new(56, 56, SS.resPanel[4] - 56, SS.resPanel[5] - 56)
-		pnl.ZIndex = 0
+	local rPnl = rCard:FindFirstChildOfClass("ImageLabel")
+	if rPnl then
+		rPnl.SliceScale = 1
 	end
 	-- タイトルはリボンの上
 	local rRib = uimg("resRibbon", rCard, UDim2.fromOffset(380, 126), UDim2.new(0.5, 0, 0, -48), Vector2.new(0.5, 0))
