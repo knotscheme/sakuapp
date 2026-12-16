@@ -481,11 +481,32 @@ local function moveSlot(p: P, slot: number)
 	youMsg(p)
 end
 
+-- デイリー：日本時間の日付（通し番号）
+local function today(): number
+	return math.floor((os.time() + Config.Daily.TZ) / 86400)
+end
+local function dailyFix(prof: Data.Profile)
+	local d = today()
+	if prof.dm.day ~= d then
+		prof.dm = { day = d, c = {}, got = {} }
+	end
+end
+-- ミッションを数える（人だけ）
+local function mCount(uid: number, id: string, n: number)
+	local prof = Data.get(uid)
+	if prof then
+		dailyFix(prof)
+		prof.dm.c[id] = (prof.dm.c[id] or 0) + n
+		Data.touch(uid)
+	end
+end
+
 -- 入った人はまずホーム画面（対戦ボタンで試合に入る）
 local function sendData(plr: Player)
 	local prof = Data.get(plr.UserId)
 	if prof then
-		ev:FireClient(plr, { t = "data", d = prof, inMatch = ents[plr.UserId] ~= nil })
+		dailyFix(prof)
+		ev:FireClient(plr, { t = "data", d = prof, inMatch = ents[plr.UserId] ~= nil, today = today() })
 	end
 end
 local function onJoin(plr: Player)
@@ -626,6 +647,9 @@ local function explode(first: number)
 						grid[cx][cy] = Grid.EMPTY
 						table.insert(boxes, { cx, cy })
 						local rate = 1
+						if op and op.plr then
+							mCount(op.id, "box", 1)
+						end
 						if op then
 							addGauge(op, G.BOX)
 							rate = pItem(op)
@@ -690,6 +714,9 @@ hurt = function(p: P, by: P?)
 		match.ko[other] += 1
 		if by and by.team ~= p.team then
 			by.ko += 1
+			if by.plr then
+				mCount(by.id, "ko", 1)
+			end
 		end
 		ev:FireAllClients({ t = "down", uid = p.id, by = if by then by.id else nil })
 	end
@@ -911,6 +938,25 @@ local function lobby(plr: Player, msg: any): boolean
 	elseif msg.t == "play" then
 		if not ents[uid] and not STORY_MODE then
 			addHuman(plr)
+		end
+	elseif msg.t == "mclaim" then
+		-- ミッションの報酬を受け取る
+		dailyFix(prof)
+		for _, m in Config.Daily.MISSIONS do
+			if m.id == c and not prof.dm.got[c] and (prof.dm.c[c] or 0) >= m.n then
+				prof.dm.got[c] = true
+				prof.coins += m.coins
+				Data.touch(uid)
+			end
+		end
+	elseif msg.t == "login" then
+		-- ログインボーナス（1日1回。7日でひとまわり）
+		local d = today()
+		if prof.lb.day ~= d then
+			local n = prof.lb.n % #Config.Daily.LOGIN + 1
+			prof.lb = { day = d, n = n }
+			prof.coins += Config.Daily.LOGIN[n]
+			Data.touch(uid)
 		end
 	elseif msg.t == "slot" then
 		local p = ents[uid]
@@ -1395,6 +1441,7 @@ local function endMatch()
 			local n = base + p.ko * CO.KO
 			prof.coins += n
 			Data.touch(p.id)
+			mCount(p.id, "play", 1)
 			fire(p, { t = "reward", base = base, ko = p.ko, koCoins = p.ko * CO.KO, treasure = p.earn, total = n + p.earn })
 			sendData(p.plr)
 			task.spawn(Data.save, p.id)
@@ -1453,6 +1500,9 @@ storyEnd = function(clear: boolean)
 			end
 			prof.coins += coins
 			Data.touch(p.id)
+			if clear then
+				mCount(p.id, "story", 1)
+			end
 			fire(p, {
 				t = "storyResult",
 				clear = clear,

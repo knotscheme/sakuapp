@@ -13,6 +13,8 @@ export type Profile = {
 	sp: string, -- 使う必殺技
 	spu: { [string]: boolean }, -- 解放した必殺技
 	st: { [string]: { best: number, time: number } }, -- ストーリーのクリア記録
+	dm: { day: number, c: { [string]: number }, got: { [string]: boolean } }, -- デイリーミッション
+	lb: { day: number, n: number }, -- ログインボーナス（最後にもらった日・何日目）
 }
 
 local store: DataStore? = nil
@@ -25,7 +27,7 @@ local ok: { [number]: boolean } = {} -- 読めた（保存してよい）
 local dirty: { [number]: boolean } = {}
 
 local function fresh(): Profile
-	return { coins = 0, own = { minato = true }, lv = { minato = 1 }, sel = "minato", sp = "burst", spu = { burst = true }, st = {} }
+	return { coins = 0, own = { minato = true }, lv = { minato = 1 }, sel = "minato", sp = "burst", spu = { burst = true }, st = {}, dm = { day = 0, c = {}, got = {} }, lb = { day = 0, n = 0 } }
 end
 
 -- 足りない項目をうめる（あとで項目が増えても大丈夫なように）
@@ -64,6 +66,27 @@ local function fix(d: any): Profile
 				p.st[k] = { best = v.best, time = if type(v.time) == "number" then v.time else 0 }
 			end
 		end
+	end
+	if type(d.dm) == "table" and type(d.dm.day) == "number" then
+		p.dm.day = d.dm.day
+		if type(d.dm.c) == "table" then
+			for k, v in d.dm.c do
+				if type(k) == "string" and type(v) == "number" then
+					p.dm.c[k] = math.max(0, math.floor(v))
+				end
+			end
+		end
+		if type(d.dm.got) == "table" then
+			for k, v in d.dm.got do
+				if type(k) == "string" and v == true then
+					p.dm.got[k] = true
+				end
+			end
+		end
+	end
+	if type(d.lb) == "table" and type(d.lb.day) == "number" and type(d.lb.n) == "number" then
+		p.lb.day = d.lb.day
+		p.lb.n = math.clamp(math.floor(d.lb.n), 0, 7)
 	end
 	if type(d.sel) == "string" and p.own[d.sel] then
 		p.sel = d.sel

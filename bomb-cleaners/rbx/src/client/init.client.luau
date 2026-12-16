@@ -1568,10 +1568,227 @@ homeBtn.Activated:Connect(function()
 	end
 end)
 
-local function onData(d: any, inMatch: boolean)
+------------------------------------------------------------------------
+-- ミッション・プレゼント（ログインボーナス）・お知らせ
+------------------------------------------------------------------------
+local srvToday = 0
+local pnGui = Instance.new("ScreenGui")
+pnGui.Name = "BC_Panel"
+pnGui.ResetOnSpawn = false
+pnGui.IgnoreGuiInset = true
+pnGui.DisplayOrder = 14
+pnGui.Enabled = false
+pnGui.Parent = pgui
+local pnBg = Instance.new("TextButton")
+pnBg.Text = ""
+pnBg.AutoButtonColor = false
+pnBg.BackgroundColor3 = Color3.new(0, 0, 0)
+pnBg.BackgroundTransparency = 0.45
+pnBg.Size = UDim2.fromScale(1, 1)
+pnBg.Parent = pnGui
+local pnUi = Instance.new("Frame")
+pnUi.BackgroundTransparency = 1
+pnUi.Size = UDim2.fromScale(1, 1)
+pnUi.Parent = pnBg
+local pnScale = Instance.new("UIScale")
+pnScale.Parent = pnUi
+local function fitPn()
+	local vp = workspace.CurrentCamera.ViewportSize
+	local sc = math.clamp(math.min(vp.X / 820, vp.Y / 500), 0.5, 1.3)
+	pnScale.Scale = sc
+	pnUi.Size = UDim2.fromScale(1 / sc, 1 / sc)
+end
+fitPn()
+workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitPn)
+local pnCard = card(pnUi, UDim2.fromOffset(600, 400), UDim2.fromScale(0.5, 0.5))
+pnCard.AnchorPoint = Vector2.new(0.5, 0.5)
+local pnTitle = utext(pnCard, UDim2.new(1, -120, 0, 34), UDim2.new(0.5, 0, 0, 12), 24, YEL, Vector2.new(0.5, 0))
+local pnClose = homeBtnMake(pnCard, "閉じる", UDim2.fromOffset(110, 40), UDim2.new(1, -12, 0, 10), Vector2.new(1, 0))
+local pnList = Instance.new("ScrollingFrame")
+pnList.BackgroundTransparency = 1
+pnList.BorderSizePixel = 0
+pnList.Size = UDim2.new(1, -28, 1, -70)
+pnList.Position = UDim2.fromOffset(14, 58)
+pnList.ScrollBarThickness = 6
+pnList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+pnList.CanvasSize = UDim2.new()
+pnList.Parent = pnCard
+local pnLay = Instance.new("UIListLayout")
+pnLay.Padding = UDim.new(0, 8)
+pnLay.SortOrder = Enum.SortOrder.LayoutOrder
+pnLay.Parent = pnList
+local pnKind = ""
+pnClose.Activated:Connect(function()
+	pnGui.Enabled = false
+	pnKind = ""
+end)
+
+local function pnRow(order: number, h: number): Frame
+	local f = Instance.new("Frame")
+	f.BackgroundColor3 = Color3.fromRGB(45, 50, 90)
+	f.Size = UDim2.new(1, -10, 0, h)
+	f.LayoutOrder = order
+	f.Parent = pnList
+	Instance.new("UICorner", f).CornerRadius = UDim.new(0, 10)
+	return f
+end
+
+local function missionReady(): boolean
+	if not prof or not prof.dm then
+		return false
+	end
+	local fresh = prof.dm.day ~= srvToday
+	for _, m in Config.Daily.MISSIONS do
+		local c = if fresh then 0 else (prof.dm.c[m.id] or 0)
+		if c >= m.n and not (not fresh and prof.dm.got[m.id]) then
+			return true
+		end
+	end
+	return false
+end
+local function loginReady(): boolean
+	return prof ~= nil and prof.lb ~= nil and prof.lb.day ~= srvToday and srvToday > 0
+end
+
+local function drawPanel()
+	if not pnGui.Enabled or not prof then
+		return
+	end
+	for _, ch in pnList:GetChildren() do
+		if ch:IsA("Frame") then
+			ch:Destroy()
+		end
+	end
+	if pnKind == "mission" then
+		pnTitle.Text = "デイリーミッション"
+		local fresh = prof.dm.day ~= srvToday
+		for i, m in Config.Daily.MISSIONS do
+			local c = if fresh then 0 else (prof.dm.c[m.id] or 0)
+			local got = not fresh and prof.dm.got[m.id] == true
+			local f = pnRow(i, 64)
+			local l = utext(f, UDim2.new(1, -170, 1, 0), UDim2.fromOffset(14, 0), 17)
+			l.TextXAlignment = Enum.TextXAlignment.Left
+			l.RichText = true
+			l.Text = m.name .. "\n<font color=\"#FFD21E\" size=\"14\">" .. math.min(c, m.n) .. " / " .. m.n .. "　報酬 " .. m.coins .. "コイン</font>"
+			local b, bl = homeBtnMake(f, "", UDim2.fromOffset(140, 44), UDim2.new(1, -10, 0.5, 0), Vector2.new(1, 0.5))
+			if got then
+				btnState(b, bl, "受け取り済み", false)
+			elseif c >= m.n then
+				btnState(b, bl, "受け取る", true)
+			else
+				btnState(b, bl, "まだ", false)
+			end
+			b.Activated:Connect(function()
+				if b.Active then
+					ev:FireServer({ t = "mclaim", c = m.id })
+				end
+			end)
+		end
+		local f = pnRow(99, 30)
+		f.BackgroundTransparency = 1
+		local l = utext(f, UDim2.fromScale(1, 1), UDim2.new(), 14, CREAM)
+		l.Text = "毎日 日本時間の0時に新しくなります"
+	elseif pnKind == "gift" then
+		pnTitle.Text = "ログインボーナス"
+		local n = prof.lb.n
+		local ready = loginReady()
+		local f = pnRow(1, 150)
+		f.BackgroundTransparency = 1
+		local grid = Instance.new("UIGridLayout")
+		grid.CellSize = UDim2.fromOffset(72, 120)
+		grid.CellPadding = UDim2.fromOffset(8, 0)
+		grid.HorizontalAlignment = Enum.HorizontalAlignment.Center
+		grid.Parent = f
+		local nextN = n % #Config.Daily.LOGIN + 1
+		for d, coins in Config.Daily.LOGIN do
+			local cell = Instance.new("Frame")
+			cell.BackgroundColor3 = Color3.fromRGB(45, 50, 90)
+			cell.Parent = f
+			Instance.new("UICorner", cell).CornerRadius = UDim.new(0, 10)
+			local stc = Instance.new("UIStroke")
+			stc.Color = YEL
+			stc.Thickness = 3
+			stc.Enabled = ready and d == nextN
+			stc.Parent = cell
+			local dl = utext(cell, UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 6), 14)
+			dl.Text = d .. "日目"
+			uimg("dCoin", cell, UDim2.fromOffset(44, 44), UDim2.new(0.5, 0, 0, 32), Vector2.new(0.5, 0))
+			local cl = utext(cell, UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 82), 16, YEL)
+			cl.Text = tostring(coins)
+			local done = if ready then d < nextN else d <= n
+			if done then
+				cell.BackgroundTransparency = 0.5
+				cl.Text = "済"
+			end
+		end
+		local f2 = pnRow(2, 70)
+		f2.BackgroundTransparency = 1
+		local b, bl = homeBtnMake(f2, "", UDim2.fromOffset(220, 52), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
+		if ready then
+			btnState(b, bl, nextN .. "日目を受け取る", true)
+		else
+			btnState(b, bl, "今日は受け取り済み", false)
+		end
+		b.Activated:Connect(function()
+			if b.Active then
+				ev:FireServer({ t = "login" })
+			end
+		end)
+	elseif pnKind == "news" then
+		pnTitle.Text = "お知らせ"
+		for i, nw in Config.News do
+			local f = pnRow(i, 96)
+			local l = utext(f, UDim2.new(1, -24, 1, -12), UDim2.fromOffset(12, 6), 15)
+			l.TextXAlignment = Enum.TextXAlignment.Left
+			l.TextYAlignment = Enum.TextYAlignment.Top
+			l.TextWrapped = true
+			l.RichText = true
+			l.Font = Enum.Font.GothamBold
+			l.Text = "<font color=\"#FFD21E\">" .. nw.date .. "　" .. nw.title .. "</font>\n" .. nw.body
+		end
+	end
+end
+local function openPanel(kind: string)
+	pnKind = kind
+	pnGui.Enabled = true
+	drawPanel()
+end
+
+-- ホームの右：ミッション・プレゼント・お知らせ
+type SideB = { b: ImageButton, dot: ImageLabel }
+local sideBtns: { [string]: SideB } = {}
+for i, it in { { "mission", "dMission", "ミッション" }, { "gift", "dGift", "プレゼント" }, { "news", "dNews", "お知らせ" } } do
+	local b = Instance.new("ImageButton")
+	b.BackgroundTransparency = 1
+	b.ScaleType = Enum.ScaleType.Fit
+	b.Size = UDim2.fromOffset(62, 62)
+	b.AnchorPoint = Vector2.new(1, 0)
+	b.Position = UDim2.new(1, -18, 0, (i - 1) * 84)
+	setImg(b :: any, it[2])
+	b.Parent = pHome
+	local l = utext(b, UDim2.new(1, 30, 0, 18), UDim2.new(0.5, 0, 1, 0), 13, CREAM, Vector2.new(0.5, 0))
+	l.Text = it[3]
+	local dot = uimg("dDot", b, UDim2.fromOffset(20, 20), UDim2.new(1, 2, 0, -2), Vector2.new(1, 0))
+	dot.Visible = false
+	b.Activated:Connect(function()
+		openPanel(it[1])
+	end)
+	sideBtns[it[1]] = { b = b, dot = dot }
+end
+local function drawSide()
+	sideBtns.mission.dot.Visible = missionReady()
+	sideBtns.gift.dot.Visible = loginReady()
+end
+
+local function onData(d: any, inMatch: boolean, td: number?)
 	prof = d
 	mine.inMatch = inMatch
+	if td then
+		srvToday = td
+	end
 	drawHome()
+	drawSide()
+	drawPanel()
 end
 
 local function onReward(m: any)
@@ -2128,7 +2345,7 @@ ev.OnClientEvent:Connect(function(m)
 			flash("starburst", h[1], h[2], kForWidth("starburst", T * 1.4), 0.6, { flat = true, top = true }, 1.3)
 		end
 	elseif m.t == "data" then
-		onData(m.d, m.inMatch)
+		onData(m.d, m.inMatch, m.today)
 	elseif m.t == "reward" then
 		onReward(m)
 	elseif m.t == "mode" then
