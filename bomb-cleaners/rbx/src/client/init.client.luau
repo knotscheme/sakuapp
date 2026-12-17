@@ -469,7 +469,7 @@ local buffEnd: { [string]: number }
 local myXb = 0 -- ボム数アップの数
 local myStk: { [string]: number } = {} -- 重ねたアイテムの数
 -- 強化ボード：bsp 速さ、dash うさぎの足（この時刻まで速い）、open/draw ボード画面（下で作る）
-local BX = { bsp = 0, dash = 0, open = function(_c: string) end, draw = function() end, gOpen = function() end, gRes = function(_m: any) end, gDraw = function() end, pr = false, today = 0 }
+local BX = { bsp = 0, dash = 0, open = function(_c: string) end, draw = function() end, gOpen = function() end, gRes = function(_m: any) end, gDraw = function() end, pr = false, today = 0, gTabFree = nil :: TextLabel? }
 local myAv
 local myArrow: BillboardGui? -- 自分の頭の上の矢印
 local killBomb
@@ -1547,13 +1547,13 @@ do
 	local pages: { [string]: Frame } = {}
 	local tabBtns: { [string]: ImageButton } = {}
 	local curTab = "home"
-	local TABS = { { "home", "ホーム", "dHome" }, { "char", "キャラ", "dTeam" }, { "story", "ストーリー", "dStory" }, { "battle", "対戦", "dBattle" }, { "shop", "ショップ", "dShop" }, { "hideout", "アジト", "dHideout" } }
+	local TABS = { { "home", "ホーム", "dHome" }, { "char", "キャラ", "dTeam" }, { "story", "ストーリー", "dStory" }, { "battle", "対戦", "dBattle" }, { "gacha", "ガチャ", "gcC5" }, { "shop", "ショップ", "dShop" }, { "hideout", "アジト", "dHideout" } }
 	local tabBar = Instance.new("Frame")
 	tabBar.BackgroundColor3 = NAVY
 	tabBar.BackgroundTransparency = 0.1
 	tabBar.AnchorPoint = Vector2.new(0.5, 1)
 	tabBar.Position = UDim2.new(0.5, 0, 1, -8)
-	tabBar.Size = UDim2.fromOffset(670, 76)
+	tabBar.Size = UDim2.fromOffset(6 + #TABS * 100, 76)
 	tabBar.Parent = hui
 	Instance.new("UICorner", tabBar).CornerRadius = UDim.new(0, 16)
 	local tbs = Instance.new("UIStroke")
@@ -1565,15 +1565,54 @@ do
 		local b = Instance.new("ImageButton")
 		b.BackgroundColor3 = YEL
 		b.BackgroundTransparency = 1
-		b.Size = UDim2.fromOffset(104, 68)
-		b.Position = UDim2.fromOffset(6 + (i - 1) * 110, 4)
+		b.Size = UDim2.fromOffset(96, 68)
+		b.Position = UDim2.fromOffset(6 + (i - 1) * 100, 4)
 		b.Parent = tabBar
 		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 12)
-		uimg(tb[3], b, UDim2.fromOffset(42, 42), UDim2.new(0.5, 0, 0, 2), Vector2.new(0.5, 0))
+		local ic = uimg(tb[3], b, UDim2.fromOffset(42, 42), UDim2.new(0.5, 0, 0, 2), Vector2.new(0.5, 0))
 		local l = utext(b, UDim2.new(1, 0, 0, 20), UDim2.new(0, 0, 1, -22), 14)
 		l.Text = tb[2]
+		if tb[1] == "gacha" then
+			-- ガチャは目立たせる：むらさきの台＋光る線、カプセルがはねる、無料のときは赤い札
+			b.BackgroundColor3 = Color3.fromRGB(120, 60, 200)
+			b.BackgroundTransparency = 0
+			local gs = Instance.new("UIStroke")
+			gs.Color = YEL
+			gs.Thickness = 2
+			gs.Parent = b
+			local gg = Instance.new("UIGradient")
+			gg.Color = ColorSequence.new(Color3.fromRGB(255, 150, 230), Color3.fromRGB(110, 70, 255))
+			gg.Rotation = 90
+			gg.Parent = b
+			l.TextColor3 = YEL
+			ic.Size = UDim2.fromOffset(48, 48)
+			ic.Position = UDim2.new(0.5, 0, 0, -10)
+			TS:Create(ic, TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Position = UDim2.new(0.5, 0, 0, -16), Rotation = 8 }):Play()
+			TS:Create(gs, TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Transparency = 0.7 }):Play()
+			local sp = uimg("gfSpark", b, UDim2.fromOffset(22, 22), UDim2.new(1, -6, 0, 4), Vector2.new(0.5, 0.5))
+			TS:Create(sp, TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Size = UDim2.fromOffset(10, 10), Rotation = 90 }):Play()
+			local ft = Instance.new("TextLabel")
+			ft.BackgroundColor3 = Color3.fromRGB(230, 40, 60)
+			ft.Size = UDim2.fromOffset(44, 20)
+			ft.AnchorPoint = Vector2.new(0.5, 0.5)
+			ft.Position = UDim2.new(0, 10, 0, 6)
+			ft.Font = Enum.Font.GothamBlack
+			ft.TextSize = 12
+			ft.TextColor3 = Color3.new(1, 1, 1)
+			ft.Text = "無料"
+			ft.ZIndex = 5
+			ft.Visible = false
+			ft.Parent = b
+			Instance.new("UICorner", ft).CornerRadius = UDim.new(0, 8)
+			TS:Create(ft, TweenInfo.new(0.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Size = UDim2.fromOffset(50, 23) }):Play()
+			BX.gTabFree = ft
+		end
 		tabBtns[tb[1]] = b
 		b.Activated:Connect(function()
+			if tb[1] == "gacha" then
+				BX.gOpen()
+				return
+			end
 			showTab(tb[1])
 		end)
 	end
@@ -2260,12 +2299,6 @@ do
 	local shopTitle = utext(shopRib, UDim2.new(0.7, 0, 0, 22), UDim2.new(0.5, 0, 0, 20), 14, NAVY, Vector2.new(0.5, 0.5))
 	shopTitle.TextStrokeTransparency = 1
 	shopTitle.Text = "ボムの着せかえ（爆風の色も変わる）"
-	do
-		local gb = homeBtnMake(pShop, "ガチャ", UDim2.fromOffset(130, 44), UDim2.new(1, -8, 0, 0), Vector2.new(1, 0))
-		gb.Activated:Connect(function()
-			BX.gOpen()
-		end)
-	end
 	type BCard = { b: ImageButton, bl: TextLabel, price: TextLabel, id: string, tile: ImageLabel, glow: ImageLabel, coin: ImageLabel }
 	local bCards: { BCard } = {}
 	-- ボムが増えても入るように、たてにスクロール
@@ -2733,7 +2766,9 @@ do
 			f.Visible = n == name
 		end
 		for n, b in tabBtns do
-			b.BackgroundTransparency = if n == name then 0.55 else 1
+			if n ~= "gacha" then
+				b.BackgroundTransparency = if n == name then 0.55 else 1
+			end
 		end
 		actImg.Visible = name == "home"
 		talkBtn.Visible = name == "home"
@@ -6840,6 +6875,9 @@ ev.OnClientEvent:Connect(function(m)
 	elseif m.t == "data" then
 		BX.pr = m.pr == true
 		BX.today = m.today or 0
+		if BX.gTabFree and m.d then
+			BX.gTabFree.Visible = Config.Gacha.FREE_DAILY and m.d.gf ~= BX.today and not m.inMatch
+		end
 		onData(m.d, m.inMatch, m.today)
 		tutEvent("data", m.d)
 	elseif m.t == "reward" then
