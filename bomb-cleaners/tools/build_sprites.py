@@ -530,6 +530,26 @@ for _nm, _im in zip(['gPanel', 'gRib'], split_row('gacha/ui_panel.png')):
     add(_nm, _im.resize((max(1, round(_im.width * _h / _im.height)), _h), Image.LANCZOS), 0.5, 0.5)
 SOFT[0] = False
 
+# ガチャ演出の大きい文字（太いゴシック。白い字に紺のふち。ゲームの中で色をつける）
+import re as _re
+from PIL import ImageDraw, ImageFont
+_FONT = ImageFont.truetype('assets/fonts/NotoSansJP-Black.ttf', 120)
+_cfg = open('rbx/src/config/init.luau', encoding='utf-8').read()
+_gp = _cfg[_cfg.index('POOL = {'):_cfg.index('SOON_TO')]
+_names = _re.findall(r'name = "([^"]+)"', _gp)
+_kinds = {n: k for k, n in _re.findall(r'kind = "(\w+)"[^}]*name = "([^"]+)"', _gp)}
+_SAY = ['！？', '！！！', '王冠マシン！', 'お届けものです！', '……', '確定！'] + [n + '！' for n in _names] + [n + ' が仲間に！' for n, k in _kinds.items() if k == 'char']
+_saymap = {}
+for _i, _t in enumerate(_SAY):
+    _bb = _FONT.getbbox(_t, stroke_width=14)
+    _im = Image.new('RGBA', (_bb[2] - _bb[0] + 8, _bb[3] - _bb[1] + 8), (0, 0, 0, 0))
+    _d = ImageDraw.Draw(_im)
+    _d.text((4 - _bb[0], 4 - _bb[1]), _t, font=_FONT, fill=(255, 255, 255, 255), stroke_width=14, stroke_fill=(24, 20, 48, 255))
+    _nm = f'sayT{_i + 1}'
+    add(_nm, _im.resize((round(_im.width * 0.6), round(_im.height * 0.6)), Image.LANCZOS), 0.5, 0.5)
+    _saymap[_t] = _nm
+open('rbx/src/shared/SayText.luau', 'w', encoding='utf-8').write('-- 自動生成（tools/build_sprites.py）。ガチャ演出の大きい文字 → 文字の絵の名前\nreturn {\n' + ''.join(f'\t["{k}"] = "{v}",\n' for k, v in _saymap.items()) + '}\n')
+
 # ---- 詰める（高い順に棚に並べる）
 def group_of(name):
     if name.startswith('por_'):

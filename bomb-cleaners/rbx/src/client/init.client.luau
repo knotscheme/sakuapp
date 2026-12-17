@@ -3872,6 +3872,22 @@ do
 		banner.TextStrokeTransparency = 0
 		local bsc = Instance.new("UIScale")
 		bsc.Parent = banner
+		-- 太いゴシックの文字の絵（ある言葉だけ）。白い字なので、色は ImageColor3 でつける
+		local SAYT = require(Shared:WaitForChild("SayText")) :: any
+		local bImg = Instance.new("ImageLabel")
+		bImg.BackgroundTransparency = 1
+		bImg.AnchorPoint = Vector2.new(0.5, 0.5)
+		bImg.ScaleType = Enum.ScaleType.Fit
+		bImg.Size = UDim2.fromScale(1, 1.25)
+		bImg.Position = UDim2.fromScale(0.5, 0.5)
+		bImg.ZIndex = 13
+		bImg.Visible = false
+		bImg.Parent = banner
+		banner:GetPropertyChangedSignal("Text"):Connect(function()
+			if banner.Text == "" then
+				bImg.Visible = false
+			end
+		end)
 		local fx = Instance.new("Frame")
 		fx.BackgroundTransparency = 1
 		fx.Size = UDim2.fromScale(1, 1)
@@ -3914,9 +3930,18 @@ do
 			tw(flash, t, { BackgroundTransparency = 1 })
 		end
 		local function say(s: string, col: Color3?)
+			local nm = SAYT[s]
 			banner.Text = "<b>" .. s .. "</b>"
 			banner.TextColor3 = col or YEL
-			banner.TextTransparency = 0
+			banner.TextTransparency = if nm and SS[nm] then 1 else 0
+			banner.TextStrokeTransparency = if nm and SS[nm] then 1 else 0
+			if nm and SS[nm] then
+				setImg(bImg, nm)
+				bImg.ImageColor3 = col or YEL
+				bImg.Visible = true
+			else
+				bImg.Visible = false
+			end
 			bsc.Scale = 0.3
 			tw(bsc, 0.35, { Scale = 1 }, Enum.EasingStyle.Back)
 		end
