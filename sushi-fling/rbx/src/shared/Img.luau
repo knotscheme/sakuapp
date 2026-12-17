@@ -56,4 +56,13 @@ return {
 	s_plates = "rbxassetid://94809988424776",
 	s_vip = "rbxassetid://70497498686920",
 	s_x2 = "rbxassetid://121503300707147",
+	ui_banner = "rbxassetid://95817240300101",
+	ui_card = "rbxassetid://70896412112216",
+	ui_close = "rbxassetid://109300902833282",
+	ui_frame = "rbxassetid://122061893619766",
+	ui_gray = "rbxassetid://102237926751585",
+	ui_green = "rbxassetid://123917269266736",
+	ui_plank = "rbxassetid://77740213243093",
+	ui_red = "rbxassetid://88885355322962",
+	ui_yellow = "rbxassetid://134183290855540",
 } :: { [string]: string }

@@ -68,6 +68,8 @@ local gui = Instance.new("ScreenGui")
 gui.Name = "SF_UI"
 gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = true
+-- 子は親の上にかならず出す（ボタンの文字が隠れないように）
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = pgui
 local ui = Instance.new("Frame")
 ui.BackgroundTransparency = 1
@@ -106,6 +108,7 @@ local function txt(parent: Instance, size: UDim2, pos: UDim2, ts: number, col: C
 	l.TextSize = ts
 	l.TextColor3 = col or Color3.new(1, 1, 1)
 	l.TextStrokeTransparency = 0.4
+	l.TextStrokeColor3 = Color3.fromRGB(60, 36, 18)
 	l.Parent = parent
 	return l
 end
@@ -119,6 +122,66 @@ local function img(parent: Instance, name: string, size: UDim2, pos: UDim2, anch
 	i.AnchorPoint = anchor or Vector2.zero
 	i.Parent = parent
 	return i
+end
+-- ===== UI の絵（木の枠・カード・ぷっくりボタン）=====
+local SLICE = {
+	ui_frame = { Rect.new(40, 40, 250, 174), 0.45 },
+	ui_card = { Rect.new(24, 24, 256, 177), 0.45 },
+	ui_plank = { Rect.new(30, 30, 216, 73), 0.7 },
+	ui_banner = { Rect.new(52, 30, 247, 74), 0.6 },
+	ui_green = { Rect.new(56, 40, 214, 70), 0 },
+	ui_red = { Rect.new(56, 40, 214, 70), 0 },
+	ui_yellow = { Rect.new(56, 40, 214, 70), 0 },
+	ui_gray = { Rect.new(56, 40, 214, 70), 0 },
+}
+local function skin(o: GuiObject, name: string, scale: number?): ImageLabel?
+	if not IMG[name] then
+		return nil
+	end
+	local sl = SLICE[name]
+	local i = o:FindFirstChild("Skin") :: ImageLabel?
+	if not i then
+		i = Instance.new("ImageLabel")
+		i.Name = "Skin"
+		i.BackgroundTransparency = 1
+		i.Size = UDim2.fromScale(1, 1)
+		i.ZIndex = 0
+		i.Parent = o
+	end
+	local im = i :: ImageLabel
+	im.Image = IMG[name]
+	im.ScaleType = Enum.ScaleType.Slice
+	im.SliceCenter = sl[1]
+	im.SliceScale = scale or sl[2]
+	o.BackgroundTransparency = 1
+	for _, d in o:GetChildren() do
+		if d:IsA("UIStroke") or d:IsA("UIGradient") then
+			d:Destroy()
+		end
+	end
+	return im
+end
+local function skinBtn(b: GuiObject, l: TextLabel)
+	local c = b.BackgroundColor3
+	local function near(a: Color3): boolean
+		return math.abs(a.R - c.R) + math.abs(a.G - c.G) + math.abs(a.B - c.B) < 0.25
+	end
+	local name = if near(Color3.fromRGB(110, 200, 70)) then "ui_green"
+		elseif near(Color3.fromRGB(225, 60, 55)) then "ui_red"
+		elseif near(Color3.fromRGB(255, 210, 40)) then "ui_yellow"
+		elseif c.R == c.G and c.G == c.B or near(Color3.fromRGB(150, 150, 160)) then "ui_gray"
+		else nil
+	if not name then
+		return
+	end
+	local h = b.AbsoluteSize.Y
+	if h < 2 then
+		h = b.Size.Y.Offset
+	end
+	skin(b, name, math.clamp(h / 110, 0.2, 1))
+	l.TextStrokeColor3 = if name == "ui_green" then Color3.fromRGB(30, 90, 20) elseif name == "ui_red" then Color3.fromRGB(120, 20, 20) elseif name == "ui_yellow" then Color3.fromRGB(120, 70, 10) else Color3.fromRGB(70, 70, 70)
+	l.TextStrokeTransparency = 0.1
+	l.Position = UDim2.fromOffset(0, -2)
 end
 local function btn(parent: Instance, text: string, size: UDim2, pos: UDim2, col: Color3, anchor: Vector2?): (TextButton, TextLabel)
 	local b = Instance.new("TextButton")
@@ -137,6 +200,10 @@ local function btn(parent: Instance, text: string, size: UDim2, pos: UDim2, col:
 	g.Parent = b
 	local l = txt(b, UDim2.fromScale(1, 1), UDim2.new(), 24)
 	l.Text = text
+	skinBtn(b, l)
+	b:GetPropertyChangedSignal("BackgroundColor3"):Connect(function()
+		skinBtn(b, l)
+	end)
 	return b, l
 end
 
@@ -149,6 +216,7 @@ info.Position = UDim2.fromOffset(16, 70)
 info.Parent = ui
 round(info, 14)
 stroke(info, 3)
+skin(info, "ui_plank")
 img(info, "icCoin", UDim2.fromOffset(34, 34), UDim2.fromOffset(8, 4))
 img(info, "icTrophy", UDim2.fromOffset(26, 26), UDim2.fromOffset(12, 42))
 local coinL = txt(info, UDim2.new(1, -56, 0, 34), UDim2.fromOffset(48, 4), 26, YEL)
@@ -1383,6 +1451,18 @@ local function closeBtn(parent: Instance, z: number): TextButton
 	x.ZIndex = z
 	l.ZIndex = z + 1
 	l.TextSize = 30
+	if IMG.ui_close then
+		x.BackgroundTransparency = 1
+		for _, d in x:GetChildren() do
+			if d:IsA("UIStroke") or d:IsA("UIGradient") or d.Name == "Skin" then
+				d:Destroy()
+			end
+		end
+		l.Text = ""
+		x.Size = UDim2.fromOffset(50, 50)
+		x.Position = UDim2.new(1, 10, 0, -10)
+		img(x, "ui_close", UDim2.fromScale(1, 1), UDim2.new())
+	end
 	return x
 end
 -- 右はしの小さな木の札ボタン（アイコンがあれば絵、なければ短い文字）
@@ -1431,6 +1511,33 @@ gl.CellSize = UDim2.fromOffset(126, 92)
 gl.CellPadding = UDim2.fromOffset(8, 8)
 gl.SortOrder = Enum.SortOrder.LayoutOrder
 gl.Parent = grid
+-- 木の枠と、上の看板にタイトル
+local function frameSkin(f: Frame, t: TextLabel)
+	if not IMG.ui_frame then
+		return
+	end
+	skin(f, "ui_frame")
+	if IMG.ui_banner then
+		local bn = Instance.new("ImageLabel")
+		bn.Name = "Banner"
+		bn.BackgroundTransparency = 1
+		bn.Image = IMG.ui_banner
+		bn.ScaleType = Enum.ScaleType.Slice
+		bn.SliceCenter = SLICE.ui_banner[1]
+		bn.SliceScale = 0.5
+		bn.Size = UDim2.fromOffset(240, 50)
+		bn.AnchorPoint = Vector2.new(0.5, 0)
+		bn.Position = UDim2.new(0.5, 0, 0, -18)
+		bn.Parent = f
+		t.Parent = bn
+		t.Size = UDim2.fromScale(1, 1)
+		t.Position = UDim2.fromOffset(0, -1)
+		t.TextColor3 = CREAM
+		t.TextStrokeTransparency = 0
+		t.TextSize = 24
+	end
+end
+frameSkin(bookF, bookT)
 -- ===== パネルの土台 =====
 local function panel(w: number, h: number, title: string, z: number): (Frame, TextButton)
 	local f = Instance.new("Frame")
@@ -1447,6 +1554,7 @@ local function panel(w: number, h: number, title: string, z: number): (Frame, Te
 	t.Name = "Title"
 	t.Text = title
 	t.ZIndex = z + 1
+	frameSkin(f, t)
 	local x = closeBtn(f, z + 1)
 	x.Activated:Connect(function()
 		f.Visible = false
@@ -1472,7 +1580,7 @@ local function drawDetail()
 	if not nt then
 		return
 	end
-	local tl = detF:FindFirstChild("Title") :: TextLabel
+	local tl = detF:FindFirstChild("Title", true) :: TextLabel
 	tl.Text = nt.n
 	for t = 0, 2 do
 		local k = Cfg.keyOf(detId, t)
@@ -1484,6 +1592,7 @@ local function drawDetail()
 		row.ZIndex = 21
 		row.Parent = detBody
 		round(row, 12)
+		skin(row, "ui_card")
 		sushiVP(row, k, 66, UDim2.fromOffset(4, 3), cnt > 0)
 		local l = txt(row, UDim2.new(0, 230, 1, 0), UDim2.fromOffset(76, 0), 18, Color3.fromRGB(80, 45, 20))
 		l.TextStrokeTransparency = 1
@@ -1532,6 +1641,7 @@ local function drawBook()
 		c.ZIndex = 12
 		c.Parent = grid
 		round(c, 12)
+		skin(c, "ui_card")
 		-- 顔つきの 3D 寿司（いちばん上のランクで見せる）
 		local topK = if (inv[nt.id .. "+2"] or 0) > 0 then nt.id .. "+2" elseif (inv[nt.id .. "+1"] or 0) > 0 then nt.id .. "+1" else nt.id
 		sushiVP(c, topK, 60, UDim2.fromOffset(2, 2), cnt > 0)
@@ -1670,6 +1780,7 @@ local function drawShop()
 		c.ZIndex = 32
 		c.Parent = shopG
 		round(c, 12)
+		skin(c, "ui_card")
 		local ic = img(c, o.icon, UDim2.fromOffset(52, 52), UDim2.fromOffset(6, 4))
 		ic.ZIndex = 33
 		local nm = txt(c, UDim2.new(1, -62, 0, 46), UDim2.fromOffset(58, 8), 18, Color3.fromRGB(80, 45, 20))

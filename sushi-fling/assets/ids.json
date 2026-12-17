@@ -218,5 +218,41 @@
  "ic_sndoff": {
   "sha": "e056e6ce3e797d18bd499863e18f76743189e932",
   "id": 77976824394017
+ },
+ "ui_banner": {
+  "sha": "12737ed6477d78bc304a8f3b293cb08b81a3cbf7",
+  "id": 95817240300101
+ },
+ "ui_card": {
+  "sha": "4e769fe4107d51a859afdb852fb4afb999702df6",
+  "id": 70896412112216
+ },
+ "ui_close": {
+  "sha": "42ad249eff58c0164cd7ef7db1ecbfe2d3ca97f4",
+  "id": 109300902833282
+ },
+ "ui_frame": {
+  "sha": "832d8f1e665a226e4cab844da5569bfde7df3259",
+  "id": 122061893619766
+ },
+ "ui_gray": {
+  "sha": "2dddd79d82d514279337eab162b8eba304247eb6",
+  "id": 102237926751585
+ },
+ "ui_green": {
+  "sha": "e022d5b65de130fe1cfac6f1b1e6132dd8ad4042",
+  "id": 123917269266736
+ },
+ "ui_plank": {
+  "sha": "ba24d9dc5b911a325ee0eaae2195205ea419b46b",
+  "id": 77740213243093
+ },
+ "ui_red": {
+  "sha": "2afaa054724adf0a68e79434850159ccf5194e7f",
+  "id": 88885355322962
+ },
+ "ui_yellow": {
+  "sha": "5795e80ee18edfecf57a34f25855b5eb730a8a73",
+  "id": 134183290855540
  }
 }
