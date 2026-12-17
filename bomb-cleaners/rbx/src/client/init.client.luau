@@ -3834,9 +3834,18 @@ do
 		barB.Position = UDim2.fromScale(0, 1)
 		barB.Parent = stage
 		local sUi = scaled(stage)
-		local rays = uimg("gfRays", sUi, UDim2.fromOffset(520, 280), UDim2.fromOffset(410, 250), Vector2.new(0.5, 1))
+		-- 後ろの光：なめらかな放射の光をゆっくり回す
+		local rays = Instance.new("ImageLabel")
+		rays.BackgroundTransparency = 1
+		rays.Image = IMG["g_rays"] or ""
+		rays.AnchorPoint = Vector2.new(0.5, 0.5)
+		rays.Size = UDim2.fromOffset(560, 560)
+		rays.Position = UDim2.fromOffset(410, 260)
+		rays.ImageTransparency = 0.15
 		rays.ZIndex = 2
 		rays.Visible = false
+		rays.Parent = sUi
+		TS:Create(rays, TweenInfo.new(14, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1), { Rotation = 360 }):Play()
 		local mach = uimg("gmM1", sUi, UDim2.fromOffset(190, 260), UDim2.fromOffset(410, 330), Vector2.new(0.5, 1))
 		mach.ZIndex = 3
 		local sOwl = uimg("gOwl1", sUi, UDim2.fromOffset(110, 120), UDim2.fromOffset(590, 330), Vector2.new(0.5, 1))
@@ -3852,7 +3861,7 @@ do
 		local sil = Instance.new("ImageLabel")
 		sil.BackgroundTransparency = 1
 		sil.ScaleType = Enum.ScaleType.Fit
-		sil.Image = IMG["g_sil"] or ""
+		sil.Image = IMG["g_sil2"] or IMG["g_sil"] or ""
 		sil.Size = UDim2.fromOffset(520, 420)
 		sil.AnchorPoint = Vector2.new(0.5, 0.5)
 		sil.Position = UDim2.fromOffset(1300, 250)
@@ -4021,11 +4030,11 @@ do
 			rAct.Size = UDim2.fromOffset(100, 70)
 			tw(rAct, 0.5, { Size = UDim2.fromOffset(560, 400) }, Enum.EasingStyle.Back)
 			rays.Visible = true
-			rays.Size = UDim2.fromOffset(760, 420)
-			rays.Position = UDim2.fromOffset(410, 470)
+			rays.Size = UDim2.fromOffset(900, 900)
+			rays.Position = UDim2.fromOffset(410, 230)
 			rays.ImageColor3 = rareCol(topNew.rare)
 			say(topNew.name .. " が仲間に！", rareCol(topNew.rare))
-			banner.Position = UDim2.fromOffset(410, 440)
+			banner.Position = UDim2.fromOffset(410, 398)
 			spray(if topNew.rare >= 4 then "gfPetal" else "gfConf", 18, 410, 230, 380, 60, 1.4)
 			sfx("sfx_g_fanfare", 0.9)
 			sfx("sfx_g_shine", 0.6)
@@ -4247,6 +4256,8 @@ do
 			tw(mach, 0.4, { Position = UDim2.fromOffset(410, 600) })
 			if cEnd == 5 then
 				rays.Visible = true
+				rays.Size = UDim2.fromOffset(560, 560)
+				rays.Position = UDim2.fromOffset(410, 260)
 				rays.ImageColor3 = Color3.new(1, 1, 1)
 				say("！！！", Color3.fromRGB(255, 150, 220))
 				spray("gfConf", 12, 410, 260, 260, 50, 1)
@@ -4337,8 +4348,8 @@ do
 			sfx("sfx_g_pop", 0.9)
 			rays.Visible = cEnd >= 2
 			rays.ImageColor3 = if cEnd == 5 then Color3.new(1, 1, 1) else rareCol(math.min(cEnd, 4))
-			rays.Size = UDim2.fromOffset(620, 330)
-			rays.Position = UDim2.fromOffset(410, 300)
+			rays.Size = UDim2.fromOffset(680, 680)
+			rays.Position = UDim2.fromOffset(410, 260)
 			ring(410, 260, rareCol(math.min(cEnd, 4)))
 			if cEnd >= 2 then
 				spray("gfConf", 10, 410, 240, 300, 50, 1)

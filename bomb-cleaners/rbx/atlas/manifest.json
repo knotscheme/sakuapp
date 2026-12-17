@@ -27,19 +27,19 @@
   "files": [
    {
     "file": "st_0.png",
-    "sha": "256d563f14c79306a59b8c9eb40efa4b85dbb45c"
+    "sha": "9d2bf7d0160f5f905c502c5def78f25e5a23f6aa"
    },
    {
     "file": "st_1.png",
-    "sha": "48b945fcad1badf03c7c39566362ba595ddf34d0"
+    "sha": "abfc035e49860b171ed067cefbd3453366e970f2"
    },
    {
     "file": "st_2.png",
-    "sha": "079295fdc0220d7fc456bf89052811267005d0ae"
+    "sha": "f4b60dd17bc3f39e6aaa6e4c008e013a13394457"
    },
    {
     "file": "st_3.png",
-    "sha": "8fce4c0f1a1d462c2872c7fd5e39938d66e6f952"
+    "sha": "64f3cf9b1b13a5a2640120d23eb8996019cc1044"
    }
   ]
  },
@@ -323,15 +323,23 @@
    },
    {
     "file": "g_sil.png",
-    "sha": "73bfdfb268e8b13f6eabb983772e1f675d100cd2"
+    "sha": "bcd2f5fa98b22915fb36cd6df72aeef61944bdef"
+   },
+   {
+    "file": "g_rays.png",
+    "sha": "b65f025bc6d21017a8e09c76bfa5f7b3b84b0359"
+   },
+   {
+    "file": "g_sil2.png",
+    "sha": "8bf7da7925ec160c2fc0c08b7aaab6f112392deb"
    },
    {
     "file": "g_kv.png",
-    "sha": "a3a514eb2962fecd22a03cafadd5e4c217868d6c"
+    "sha": "62097e56f1ae0ead227986e3fb24b431af68e99c"
    },
    {
     "file": "g_kv_step.png",
-    "sha": "8433c3c82a9ea7733e5c4ad7a91f60452eba0a82"
+    "sha": "e59e6a2fbd7b0c9fc85d2349af1045823e6400de"
    }
   ]
  }

@@ -23,6 +23,8 @@ SOFT = [False]  # ピンクの絵（はなちん）：マゼンタに近い色�
 def key(a):
     """マゼンタを透明に。ふちのマゼンタ混じりは色を抜く"""
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    if SOFT[0] == 'unmix':
+        return key_unmix2(a)
     if SOFT[0]:
         bg = SOFT[0] if isinstance(SOFT[0], tuple) else (255, 0, 255)  # 背景の色（ピンク寄りの絵もある）
         d = np.sqrt((bg[0] - r).astype(np.float32) ** 2 + (g - bg[1]).astype(np.float32) ** 2 + (bg[2] - b).astype(np.float32) ** 2)
@@ -50,6 +52,21 @@ def key_unmix(a):
     pink = m > 40
     fg[..., 0] = np.where(pink, np.minimum(fg[..., 0], g + 60), fg[..., 0])
     fg[..., 2] = np.where(pink, np.minimum(fg[..., 2], g + 100), fg[..., 2])
+    return np.dstack([fg, al * 255]).astype(np.uint8)
+
+
+def key_unmix2(a):
+    """マゼンタ背景をきれいに抜く：半とうめいのふちからマゼンタの色を取りのぞき、ピンクのふちを残さない"""
+    a = a.astype(np.float32)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    m = np.minimum(r, b) - g
+    al = np.clip((200 - m) / 80, 0, 1)
+    bg = np.array([255, 0, 255], np.float32)
+    fg = np.clip((a - (1 - al[..., None]) * bg) / np.maximum(al, 0.05)[..., None], 0, 255)
+    part = al < 0.999
+    fg[..., 0] = np.where(part, np.minimum(fg[..., 0], fg[..., 1] + 70), fg[..., 0])
+    fg[..., 2] = np.where(part, np.minimum(fg[..., 2], fg[..., 1] + 90), fg[..., 2])
+    al = np.where(al < 0.12, 0, al)
     return np.dstack([fg, al * 255]).astype(np.uint8)
 
 
@@ -491,13 +508,13 @@ grid_cut('board/icons_common.png', 4, 4, ['bdLock', 'bdCan', 'bdOwn', 'bdBig', '
          lambda n: 96 if n in ('bdLock', 'bdCan', 'bdOwn', 'bdBig') else (16 if n == 'bdLine' else 60))
 grid_cut('board/icons_char.png', 4, 3, ['bcDash', 'bcRespawn', 'bcPierce', 'bcBlastL', 'bcQuick', 'bcTimer', 'bcFlower', 'bcGift', 'bcFire', 'bcGoal', 'bcPaw', 'bcEars'], 60)
 grid_cut('board/icons_serena.png', 2, 2, ['bcClover', 'bcFinale', 'bcShield', 'bcLucky'], 60)
-SOFT[0] = True  # むらさきのバラ・盾が灰色にならないように
+SOFT[0] = 'unmix'  # むらさきのバラ・盾が灰色にならないように
 grid_cut('board/icons_nq_kaito.png', 4, 2, ['bcNqCrown', 'bcNqMoon', 'bcNqGuard', 'bcNqRose', 'bcKaWheel', 'bcKaBox', 'bcKaShoe', 'bcKaScarf'], 60)
 SOFT[0] = False
 SOFT[0] = False
 
 # ガチャの演出：マシン（4）・カプセル（4色×閉じ/ひび/開き）・エフェクト（2×4）・結果のわく（4）
-SOFT[0] = True  # むらさきが多いので、マゼンタに近い色だけ抜く
+SOFT[0] = 'unmix'  # むらさきが多いので、マゼンタの色だけをきれいに抜く
 grid_cut('gacha/machine.png', 4, 1, ['gmM1', 'gmM2', 'gmM3', 'gmMR'], 220)
 grid_cut('gacha/capsules.png', 4, 3, ['gcC1', 'gcC2', 'gcC3', 'gcC4', 'gcK1', 'gcK2', 'gcK3', 'gcK4', 'gcO1', 'gcO2', 'gcO3', 'gcO4'], 110)
 grid_cut('gacha/fx.png', 4, 2, ['gfSpark', 'gfRing', 'gfConf', 'gfShoot', 'gfRays', 'gfPetal', 'gfCrown', 'gfBurst'], 110)
@@ -617,9 +634,38 @@ for ch in ['minato', 'chloe', 'rin', 'serena', 'hanachan', 'surao', 'sanen', 'nq
     SOFT[0] = False
 big.append(single('g_bg.png', Image.open(f'{RAW}/gacha/bg.png').convert('RGB')))
 big.append(single('g_bg_jp.png', Image.open(f'{RAW}/gacha/bg_jp.png').convert('RGB')))
+SOFT[0] = 'unmix'
 _sk = key(load('gacha/silhouette.png'))
+SOFT[0] = False
 _x0, _y0, _x1, _y1 = tight(_sk)
 big.append(single('g_sil.png', Image.fromarray(_sk[_y0:_y1, _x0:_x1], 'RGBA')))
+# 演出の光：なめらかな放射の光（大きくしても荒れないように、絵ではなく計算で作る）
+from PIL import ImageFilter
+_N = 1024
+_yy, _xx = np.mgrid[0:_N, 0:_N].astype(np.float32) - _N / 2
+_rr = np.sqrt(_xx ** 2 + _yy ** 2) / (_N / 2)
+_th = np.arctan2(_yy, _xx)
+_beam = (0.5 + 0.5 * np.cos(_th * 16)) ** 6 * 0.85 + (0.5 + 0.5 * np.cos(_th * 16 + np.pi)) ** 10 * 0.35
+_fall = np.clip(1 - _rr, 0, 1) ** 1.3
+_core = np.exp(-(_rr / 0.22) ** 2)
+_a = np.clip(_beam * _fall + _core * 0.9, 0, 1)
+_rays = np.dstack([np.full_like(_a, 255), np.full_like(_a, 255), np.full_like(_a, 255), _a * 255]).astype(np.uint8)
+big.append(single('g_rays.png', Image.fromarray(_rays, 'RGBA').filter(ImageFilter.GaussianBlur(2))))
+# 大当たり確定のシルエット：立ち絵の形を夜の色でぬりつぶし、金のふちどりと後光をつける
+_act = Image.open(f'{ATL}/act_nqserena.png').convert('RGBA')
+_al = _act.split()[3].point(lambda v: 255 if v > 90 else 0)
+_pad = 60
+_W2, _H2 = _act.width + _pad * 2, _act.height + _pad * 2
+_mask = Image.new('L', (_W2, _H2), 0)
+_mask.paste(_al, (_pad, _pad))
+_mask = _mask.filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MaxFilter(9))  # 小さいキラキラは消して、体の形だけにする
+_rim = _mask.filter(ImageFilter.MaxFilter(9))
+_glow = _mask.filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.GaussianBlur(18))
+_sil = Image.new('RGBA', (_W2, _H2), (0, 0, 0, 0))
+_sil.paste(Image.new('RGBA', (_W2, _H2), (255, 200, 80, 255)), (0, 0), _glow)
+_sil.paste(Image.new('RGBA', (_W2, _H2), (255, 225, 120, 255)), (0, 0), _rim)
+_sil.paste(Image.new('RGBA', (_W2, _H2), (28, 14, 48, 255)), (0, 0), _mask)
+big.append(single('g_sil2.png', _sil))
 
 # ピックアップの絵：満月の背景＋立ち絵を組み合わせる（絵を新しく作らない）
 def _fit_h(im, h):
