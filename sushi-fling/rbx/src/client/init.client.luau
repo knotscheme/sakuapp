@@ -17,7 +17,7 @@ local pgui = me:WaitForChild("PlayerGui")
 local cam = workspace.CurrentCamera
 
 local YEL = Color3.fromRGB(255, 210, 40)
-local NAVY = Color3.fromRGB(30, 36, 70)
+local NAVY = Color3.fromRGB(122, 80, 44) -- 木の板の色
 local CREAM = Color3.fromRGB(255, 246, 225)
 local RED = Color3.fromRGB(225, 60, 55)
 local GREEN = Color3.fromRGB(110, 200, 70)
@@ -92,7 +92,7 @@ end
 local function stroke(o: GuiObject, t: number, col: Color3?)
 	local s = Instance.new("UIStroke")
 	s.Thickness = t
-	s.Color = col or Color3.fromRGB(25, 20, 30)
+	s.Color = col or Color3.fromRGB(60, 36, 18)
 	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	s.Parent = o
 end
@@ -1373,24 +1373,24 @@ RunService.Heartbeat:Connect(function()
 end)
 
 -- ===== ネタ帳 =====
--- 左の小さな丸ボタン（アイコンがあれば絵、なければ短い文字）
-local function iconBtn(name: string, text: string, row: number, col: Color3): (TextButton, TextLabel)
-	local b, l = btn(ui, if IMG[name] then "" else text, UDim2.fromOffset(60, 60), UDim2.fromOffset(16, 182 + row * 68), col)
+-- 右はしの小さな木の札ボタン（アイコンがあれば絵、なければ短い文字）
+local iconBtns: { GuiObject } = {}
+local function iconBtn(name: string, text: string, row: number, _col: Color3): (TextButton, TextLabel)
+	local b, l = btn(ui, if IMG[name] then "" else text, UDim2.fromOffset(58, 58), UDim2.new(1, -14, 0.5, -110 + row * 66), Color3.fromRGB(150, 98, 52), Vector2.new(1, 0))
 	l.TextSize = 15
 	local c = b:FindFirstChildOfClass("UICorner")
 	if c then
-		c.CornerRadius = UDim.new(1, 0)
+		c.CornerRadius = UDim.new(0, 10)
+	end
+	for _, d in b:GetChildren() do
+		if d:IsA("UIGradient") then
+			d.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(215, 200, 185))
+		end
 	end
 	if IMG[name] then
-		-- 絵が丸いバッジなので、ボタンの地と枠は消す
-		b.BackgroundTransparency = 1
-		for _, d in b:GetChildren() do
-			if d:IsA("UIStroke") or d:IsA("UIGradient") then
-				d:Destroy()
-			end
-		end
-		img(b, name, UDim2.fromScale(1.1, 1.1), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
+		img(b, name, UDim2.fromScale(0.86, 0.86), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
 	end
+	table.insert(iconBtns, b)
 	return b, l
 end
 local bookB = iconBtn("ic_book", "ネタ帳", 0, Color3.fromRGB(230, 120, 60))
@@ -1739,6 +1739,9 @@ task.spawn(function()
 		evL.Text = table.concat(lines, "\n")
 		-- 飛んでいるあいだは出さない（すっきり）
 		evL.Visible = mode == "idle"
+		for _, ib in iconBtns do
+			ib.Visible = mode == "idle"
+		end
 		evL.Size = UDim2.fromOffset(330, 26 * #lines)
 		task.wait(1)
 	end
