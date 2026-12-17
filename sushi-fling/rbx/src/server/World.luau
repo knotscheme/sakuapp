@@ -263,6 +263,8 @@ local function buildCustomers()
 		m.Parent = f
 		local body = part(Vector3.new(1.4, 3, 2), CFrame.new(x, 1.5, 0), who.c, m)
 		body.Name = "Body"
+		-- アバターを着るまでは見せない
+		body.Transparency = 1
 		-- 頭：見えない玉に、カメラを向く顔の絵
 		local head = part(Vector3.new(2.4, 2.4, 2.4), CFrame.new(x, 4.3, 0), who.c, m, Enum.PartType.Ball)
 		head.Name = "Head"
@@ -282,8 +284,10 @@ local function buildCustomers()
 		fi.ScaleType = Enum.ScaleType.Fit
 		fi.Image = IMG["cu" .. who.f] or ""
 		fi.Parent = fb
+		fb.Enabled = false
 		local bb = Instance.new("BillboardGui")
 		bb.Name = "NameBB"
+		bb.Enabled = false
 		bb.Size = UDim2.fromOffset(120, 22)
 		bb.StudsOffset = Vector3.new(0, 2.6, 0)
 		bb.MaxDistance = 70
@@ -373,7 +377,10 @@ local function dress(i: number, av: Av)
 		if ah then
 			head.CFrame = CFrame.new(x, ah.Position.Y, 0)
 		end
-		local nb = head:FindFirstChild("NameBB")
+		local nb = head:FindFirstChild("NameBB") :: BillboardGui?
+		if nb then
+			nb.Enabled = true
+		end
 		local l = nb and nb:FindFirstChild("L") :: TextLabel?
 		if l then
 			l.Text = av.n
@@ -431,6 +438,25 @@ local function onJoin(plr: Player)
 		end
 	end
 	if #pool == 0 then
+		-- アバターが読めなかったときだけ、四角のお客さんを出す
+		local f = root:FindFirstChild("Cust")
+		if f then
+			for _, m in f:GetChildren() do
+				if not m:FindFirstChild("Av") then
+					local body = m:FindFirstChild("Body") :: BasePart?
+					local head = m:FindFirstChild("Head")
+					if body then
+						body.Transparency = 0
+					end
+					for _, n in { "FaceBB", "NameBB" } do
+						local g = head and head:FindFirstChild(n) :: BillboardGui?
+						if g then
+							g.Enabled = true
+						end
+					end
+				end
+			end
+		end
 		return
 	end
 	if first then
