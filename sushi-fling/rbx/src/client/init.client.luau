@@ -119,15 +119,17 @@ bestL.TextXAlignment = Enum.TextXAlignment.Left
 local incL = txt(info, UDim2.new(1, -20, 0, 24), UDim2.fromOffset(12, 70), 17, GREEN)
 incL.TextXAlignment = Enum.TextXAlignment.Left
 local incN = 0
+local mulN = 1
 
 local updateLane: () -> () = function() end
+local openDetail: (string) -> () = function(_) end
 
 -- 右：強化
 local upF = Instance.new("Frame")
 upF.BackgroundTransparency = 1
-upF.Size = UDim2.fromOffset(450, 194)
+upF.Size = UDim2.fromOffset(450, 274)
 upF.AnchorPoint = Vector2.new(0.5, 0.5)
-upF.Position = UDim2.fromScale(0.5, 0.4)
+upF.Position = UDim2.fromScale(0.5, 0.36)
 upF.Visible = false
 upF.Parent = ui
 local upT = txt(upF, UDim2.new(1, 0, 0, 34), UDim2.new(), 26, YEL)
@@ -152,6 +154,8 @@ local armB, armL = card(0, 0, "icArm")
 local wasB, wasL = card(230, 0, "btnWasabi")
 local laneB, laneL = card(0, 80, "n_salmon")
 local gateB, gateL = card(230, 80, "icPin")
+local norenB, norenL = card(115, 160, "pnNoren")
+norenL.Text = "のれん分け\n<font size=\"15\">2号店を出す</font>"
 laneB.Activated:Connect(function()
 	ev:FireServer({ t = "buy", k = "lane" })
 end)
@@ -296,7 +300,7 @@ local function draw()
 		return
 	end
 	coinL.Text = "コイン " .. prof.coins
-	bestL.Text = "自己ベスト " .. math.floor(prof.best) .. " m"
+	bestL.Text = "自己ベスト " .. math.floor(prof.best) .. " m" .. (if (prof.noren or 0) > 0 then "　のれん" .. (prof.noren + 1) .. "号店" else "")
 	if prof.arm >= Cfg.ARM_MAX then
 		armL.Text = "うで力 Lv" .. prof.arm .. "\n<font size=\"15\">さいこう！</font>"
 	else
@@ -327,6 +331,8 @@ local function draw()
 		gateB.ImageColor3 = if prof.coins >= c then Color3.new(1, 1, 1) else Color3.fromRGB(150, 140, 140)
 	end
 	incL.Text = "回転レーン +" .. incN .. " / 秒"
+	norenL.Text = "のれん分け\n<font size=\"15\">" .. ((prof.noren or 0) + 2) .. "号店を出す</font>"
+	norenB.ImageColor3 = if prof.gate >= Cfg.NOREN_GATE then Color3.new(1, 1, 1) else Color3.fromRGB(150, 140, 140)
 	-- 開けたゲートは通れる（見えなくする）
 	local w = workspace:FindFirstChild("SF_World")
 	local gf = w and w:FindFirstChild("Gates")
@@ -788,17 +794,20 @@ local function showRes(m: any)
 			c:Destroy()
 		end
 	end
-	for _, id in (m.got or {}) do
-		local nt = Cfg.NETA_BY[id]
-		if nt then
+	for _, k in (m.got or {}) do
+		local id, tier = Cfg.parseKey(k)
+		if id then
 			local f = Instance.new("Frame")
 			f.BackgroundTransparency = 1
-			f.Size = UDim2.fromOffset(110, 44)
+			f.Size = UDim2.fromOffset(130, 44)
 			f.Parent = netaRow
 			img(f, "n_" .. id, UDim2.fromOffset(44, 44), UDim2.new())
-			local l = txt(f, UDim2.new(1, -46, 1, 0), UDim2.fromOffset(46, 0), 15, CREAM)
+			local l = txt(f, UDim2.new(1, -46, 1, 0), UDim2.fromOffset(46, 0), 15, if tier == 2 then YEL else CREAM)
 			l.TextXAlignment = Enum.TextXAlignment.Left
-			l.Text = nt.n .. "\nゲット！"
+			l.Text = Cfg.netaName(k) .. "\nゲット！"
+			if tier == 2 then
+				popText("光るネタ！", YEL, "fxSpark")
+			end
 		end
 	end
 	resF.Size = UDim2.fromOffset(300, 160)
@@ -846,6 +855,88 @@ local function replay(m: any)
 			end)
 		end
 	end)
+end
+
+-- 特上はキラッ、光るはピカピカ
+local function glowUp(sm: Model, tier: number)
+	local neta = sm:FindFirstChild("Neta") :: BasePart?
+	if not neta or tier <= 0 then
+		return
+	end
+	neta.Reflectance = 0.35
+	local pe = Instance.new("ParticleEmitter")
+	pe.Texture = IMG.fxSpark or ""
+	pe.Color = ColorSequence.new(Color3.fromRGB(255, 230, 120))
+	pe.LightEmission = 1
+	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, if tier == 2 then 0.9 else 0.5), NumberSequenceKeypoint.new(1, 0) })
+	pe.Lifetime = NumberRange.new(0.5, 0.9)
+	pe.Speed = NumberRange.new(0.5, 1.5)
+	pe.SpreadAngle = Vector2.new(180, 180)
+	pe.Rate = if tier == 2 then 6 else 2
+	pe.Parent = neta
+	if tier == 2 then
+		local pl = Instance.new("PointLight")
+		pl.Color = Color3.fromRGB(255, 220, 120)
+		pl.Range = 8
+		pl.Brightness = 2
+		pl.Parent = neta
+		local hl = Instance.new("Highlight")
+		hl.FillTransparency = 0.75
+		hl.FillColor = Color3.fromRGB(255, 240, 150)
+		hl.OutlineColor = Color3.fromRGB(255, 220, 80)
+		hl.DepthMode = Enum.HighlightDepthMode.Occluded
+		hl.Parent = sm
+	end
+end
+
+-- 小さな枠の中の 3D 寿司（顔は上に重ねる）
+local function sushiVP(parent: Instance, k: string, size: number, pos: UDim2, owned: boolean): ViewportFrame
+	local id, tier = Cfg.parseKey(k)
+	local vp = Instance.new("ViewportFrame")
+	vp.BackgroundTransparency = 1
+	vp.Size = UDim2.fromOffset(size, size)
+	vp.Position = pos
+	vp.ZIndex = 13
+	vp.Parent = parent
+	local sm = makeSushi(true, id)
+	for _, d in sm:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Transparency = 0
+		elseif d:IsA("SurfaceGui") then
+			d:Destroy()
+		end
+	end
+	placeSushi(sm, 0, 0, 0)
+	sm:PivotTo(CFrame.Angles(0, math.rad(-18), 0))
+	local neta = sm:FindFirstChild("Neta") :: BasePart?
+	if neta and tier == 2 then
+		neta.Material = Enum.Material.Neon
+	elseif neta and tier == 1 then
+		neta.Reflectance = 0.35
+	end
+	sm.Parent = vp
+	local vc = Instance.new("Camera")
+	vc.FieldOfView = 40
+	vc.CFrame = CFrame.lookAt(Vector3.new(0, 1.3, 5.6), Vector3.new(0, 0.2, 0))
+	vc.Parent = vp
+	vp.CurrentCamera = vc
+	if owned then
+		local fc = img(vp, "face1", UDim2.fromScale(0.42, 0.42), UDim2.fromScale(0.5, 0.6), Vector2.new(0.5, 0.5))
+		fc.ZIndex = 14
+		regFace(fc, { fc })
+		if tier > 0 then
+			-- 特上・光るは金のふち
+			local st0 = Instance.new("UIStroke")
+			st0.Thickness = 3
+			st0.Color = if tier == 2 then YEL else Color3.fromRGB(220, 170, 60)
+			st0.Parent = vp
+			round(vp, 10)
+		end
+	else
+		vp.ImageColor3 = Color3.new(0, 0, 0)
+		vp.ImageTransparency = 0.4
+	end
+	return vp
 end
 
 -- ===== 回転レーン（広場：自分の店）=====
@@ -942,7 +1033,7 @@ updateLane = function()
 	local list = Cfg.laneList(prof.inv, prof.lane)
 	local n = Cfg.LANE_START + prof.lane
 	local key = table.concat(list, ",") .. "/" .. n
-	lsT.Text = "回転レーン  +" .. Cfg.income(prof.inv, prof.lane) .. " / 秒"
+	lsT.Text = "回転レーン  +" .. incN .. " / 秒"
 	if key == laneKey then
 		return
 	end
@@ -959,12 +1050,18 @@ updateLane = function()
 	plates = {}
 	for i = 1, n do
 		local id = list[i]
-		local p = lpart(Vector3.new(0.25, 2.2, 2.2), CFrame.new(), if id then Color3.new(1, 1, 1) else Color3.fromRGB(200, 200, 200), Enum.PartType.Cylinder)
+		local base, tier = nil :: string?, 0
+		if id then
+			base, tier = Cfg.parseKey(id)
+		end
+		local p = lpart(Vector3.new(0.25, 2.2, 2.2), CFrame.new(), if tier > 0 then Color3.fromRGB(240, 190, 50) elseif id then Color3.new(1, 1, 1) else Color3.fromRGB(200, 200, 200), Enum.PartType.Cylinder)
+		if tier > 0 then
+			p.Material = Enum.Material.Foil
+		end
 		local pl: Plate = { p = p, bb = nil, u = (i - 1) / n, s = nil, bump = 0 }
 		if id then
-			local nt = Cfg.NETA_BY[id]
 			-- 顔つきの 3D 寿司（両側に顔）
-			local sm = makeSushi(true, id, true)
+			local sm = makeSushi(true, base, true)
 			for _, d in sm:GetDescendants() do
 				if d:IsA("BasePart") then
 					d.Transparency = 0
@@ -974,6 +1071,7 @@ updateLane = function()
 			end
 			placeSushi(sm, 0, 0, 0)
 			sm:ScaleTo(0.55)
+			glowUp(sm, tier)
 			sm.Parent = laneF
 			pl.s = sm
 			setFace(sm, 1)
@@ -993,7 +1091,7 @@ updateLane = function()
 			b.Parent = bb
 			b.Activated:Connect(function()
 				ev:FireServer({ t = "tap", id = id })
-				floatTxt(p, "+" .. (nt.inc * Cfg.TAP_MUL))
+				floatTxt(p, "+" .. math.floor(Cfg.incOf(id) * Cfg.TAP_MUL * mulN))
 				pl.bump = 1
 				flashFace(sm, if math.random() < 0.5 then 4 else 6, 0.6)
 			end)
@@ -1084,6 +1182,91 @@ gl.CellSize = UDim2.fromOffset(126, 92)
 gl.CellPadding = UDim2.fromOffset(8, 8)
 gl.SortOrder = Enum.SortOrder.LayoutOrder
 gl.Parent = grid
+-- ===== パネルの土台 =====
+local function panel(w: number, h: number, title: string, z: number): (Frame, TextButton)
+	local f = Instance.new("Frame")
+	f.BackgroundColor3 = NAVY
+	f.Size = UDim2.fromOffset(w, h)
+	f.AnchorPoint = Vector2.new(0.5, 0.5)
+	f.Position = UDim2.fromScale(0.5, 0.5)
+	f.Visible = false
+	f.ZIndex = z
+	f.Parent = ui
+	round(f, 18)
+	stroke(f, 4)
+	local t = txt(f, UDim2.new(1, 0, 0, 40), UDim2.fromOffset(0, 6), 26, YEL)
+	t.Name = "Title"
+	t.Text = title
+	t.ZIndex = z + 1
+	local x = btn(f, "とじる", UDim2.fromOffset(100, 38), UDim2.new(1, -10, 0, 8), RED, Vector2.new(1, 0))
+	x.ZIndex = z + 1
+	x.Activated:Connect(function()
+		f.Visible = false
+	end)
+	return f, x
+end
+
+-- ネタのくわしく（ランクと合体）
+local detF = panel(520, 300, "", 20)
+local detBody = Instance.new("Frame")
+detBody.BackgroundTransparency = 1
+detBody.Size = UDim2.new(1, -24, 1, -60)
+detBody.Position = UDim2.fromOffset(12, 52)
+detBody.ZIndex = 21
+detBody.Parent = detF
+local detId = ""
+local function drawDetail()
+	for _, c in detBody:GetChildren() do
+		c:Destroy()
+	end
+	local inv = (prof and prof.inv) or {}
+	local nt = Cfg.NETA_BY[detId]
+	if not nt then
+		return
+	end
+	local tl = detF:FindFirstChild("Title") :: TextLabel
+	tl.Text = nt.n
+	for t = 0, 2 do
+		local k = Cfg.keyOf(detId, t)
+		local cnt = inv[k] or 0
+		local row = Instance.new("Frame")
+		row.BackgroundColor3 = CREAM
+		row.Size = UDim2.new(1, 0, 0, 72)
+		row.Position = UDim2.fromOffset(0, t * 80)
+		row.ZIndex = 21
+		row.Parent = detBody
+		round(row, 12)
+		sushiVP(row, k, 66, UDim2.fromOffset(4, 3), cnt > 0)
+		local l = txt(row, UDim2.new(0, 230, 1, 0), UDim2.fromOffset(76, 0), 18, Color3.fromRGB(80, 45, 20))
+		l.TextStrokeTransparency = 1
+		l.RichText = true
+		l.TextXAlignment = Enum.TextXAlignment.Left
+		l.ZIndex = 22
+		local rn = if t == 0 then "ふつう" else Cfg.TIER_NAME[t + 1]
+		l.Text = rn .. "　× " .. cnt .. "\n<font size=\"14\" color=\"#2E9640\">レーンで +" .. math.floor(Cfg.incOf(k) * mulN) .. " / 秒</font>"
+		if t < 2 then
+			local can = cnt >= 3
+			local b = btn(row, "3つで" .. Cfg.TIER_NAME[t + 2] .. "に", UDim2.fromOffset(160, 48), UDim2.new(1, -10, 0.5, 0), if can then GREEN else Color3.fromRGB(150, 150, 150), Vector2.new(1, 0.5))
+			b.ZIndex = 22
+			for _, d in b:GetDescendants() do
+				if d:IsA("GuiObject") then
+					d.ZIndex = 23
+				end
+			end
+			b.Activated:Connect(function()
+				if can then
+					ev:FireServer({ t = "merge", k = k })
+				end
+			end)
+		end
+	end
+end
+openDetail = function(id: string)
+	detId = id
+	detF.Visible = true
+	drawDetail()
+end
+
 local function drawBook()
 	for _, c in grid:GetChildren() do
 		if c:IsA("GuiObject") then
@@ -1092,37 +1275,18 @@ local function drawBook()
 	end
 	local inv = (prof and prof.inv) or {}
 	for i, nt in Cfg.NETA do
-		local cnt = inv[nt.id] or 0
-		local c = Instance.new("Frame")
+		local cnt = (inv[nt.id] or 0) + (inv[nt.id .. "+1"] or 0) + (inv[nt.id .. "+2"] or 0)
+		local c = Instance.new("TextButton")
+		c.Text = ""
+		c.AutoButtonColor = cnt > 0
 		c.BackgroundColor3 = Color3.fromRGB(255, 246, 225)
 		c.LayoutOrder = i
 		c.ZIndex = 12
 		c.Parent = grid
 		round(c, 12)
-		-- 顔つきの 3D 寿司
-		local vp = Instance.new("ViewportFrame")
-		vp.BackgroundTransparency = 1
-		vp.Size = UDim2.fromOffset(60, 60)
-		vp.Position = UDim2.fromOffset(2, 2)
-		vp.ZIndex = 13
-		vp.Parent = c
-		local sm = makeSushi(true, nt.id)
-		for _, d in sm:GetDescendants() do
-			if d:IsA("BasePart") then
-				d.Transparency = 0
-			elseif d:IsA("SurfaceGui") then
-				d:Destroy()
-			end
-		end
-		placeSushi(sm, 0, 0, 0)
-		sm:PivotTo(CFrame.Angles(0, math.rad(-18), 0))
-		sm.Parent = vp
-		local vc = Instance.new("Camera")
-		vc.FieldOfView = 40
-		vc.CFrame = CFrame.lookAt(Vector3.new(0, 1.3, 5.6), Vector3.new(0, 0.2, 0))
-		vc.Parent = vp
-		vp.CurrentCamera = vc
-		local im = vp
+		-- 顔つきの 3D 寿司（いちばん上のランクで見せる）
+		local topK = if (inv[nt.id .. "+2"] or 0) > 0 then nt.id .. "+2" elseif (inv[nt.id .. "+1"] or 0) > 0 then nt.id .. "+1" else nt.id
+		sushiVP(c, topK, 60, UDim2.fromOffset(2, 2), cnt > 0)
 		local nm = txt(c, UDim2.new(1, -62, 0, 22), UDim2.fromOffset(60, 6), 15, Color3.fromRGB(80, 45, 20))
 		nm.TextStrokeTransparency = 1
 		nm.TextXAlignment = Enum.TextXAlignment.Left
@@ -1138,16 +1302,13 @@ local function drawBook()
 		ic.ZIndex = 13
 		ic.Text = "レーンで +" .. nt.inc .. " / 秒"
 		if cnt > 0 then
-			-- 顔（ViewportFrame には顔の絵が出ないので上に重ねる）
-			local fc = img(vp, "face1", UDim2.fromScale(0.42, 0.42), UDim2.fromScale(0.5, 0.6), Vector2.new(0.5, 0.5))
-			fc.ZIndex = 14
-			regFace(fc, { fc })
 			nm.Text = nt.n
 			ct.Text = "× " .. cnt
+			c.Activated:Connect(function()
+				openDetail(nt.id)
+			end)
 		else
 			-- まだ持っていないネタはかげだけ
-			im.ImageColor3 = Color3.new(0, 0, 0)
-			im.ImageTransparency = 0.4
 			nm.Text = "？？？"
 			ct.Text = ""
 		end
@@ -1163,6 +1324,125 @@ bookX.Activated:Connect(function()
 	bookF.Visible = false
 end)
 
+-- ===== 毎日ボーナス =====
+local dailyShown = false
+local dailyF = panel(560, 250, "毎日ボーナス", 30)
+local dRow = Instance.new("Frame")
+dRow.BackgroundTransparency = 1
+dRow.Size = UDim2.new(1, -24, 0, 110)
+dRow.Position = UDim2.fromOffset(12, 56)
+dRow.ZIndex = 31
+dRow.Parent = dailyF
+local dl = Instance.new("UIListLayout")
+dl.FillDirection = Enum.FillDirection.Horizontal
+dl.HorizontalAlignment = Enum.HorizontalAlignment.Center
+dl.Padding = UDim.new(0, 6)
+dl.Parent = dRow
+local dGet = btn(dailyF, "受け取る", UDim2.fromOffset(200, 54), UDim2.new(0.5, 0, 1, -14), GREEN, Vector2.new(0.5, 1))
+dGet.ZIndex = 31
+for _, d in dGet:GetDescendants() do
+	if d:IsA("GuiObject") then
+		d.ZIndex = 32
+	end
+end
+dGet.Activated:Connect(function()
+	ev:FireServer({ t = "daily" })
+end)
+local function openDaily(td: number)
+	for _, c in dRow:GetChildren() do
+		if c:IsA("GuiObject") then
+			c:Destroy()
+		end
+	end
+	-- 今日もらうのは何日目か
+	local day = if prof.dday == td - 1 then (prof.streak % 7) + 1 else 1
+	for i = 1, 7 do
+		local b = Instance.new("Frame")
+		b.BackgroundColor3 = if i == day then YEL elseif i < day then Color3.fromRGB(150, 150, 160) else CREAM
+		b.Size = UDim2.fromOffset(68, 104)
+		b.ZIndex = 32
+		b.Parent = dRow
+		round(b, 10)
+		local t1 = txt(b, UDim2.new(1, 0, 0, 24), UDim2.fromOffset(0, 4), 16, Color3.fromRGB(80, 45, 20))
+		t1.TextStrokeTransparency = 1
+		t1.Text = i .. "日目"
+		t1.ZIndex = 33
+		local ic = img(b, if i == 7 then "fxSpark" else "icCoin", UDim2.fromOffset(40, 40), UDim2.new(0.5, 0, 0, 30), Vector2.new(0.5, 0))
+		ic.ZIndex = 33
+		local t2 = txt(b, UDim2.new(1, 0, 0, 22), UDim2.new(0, 0, 1, -26), 13, Color3.fromRGB(80, 45, 20))
+		t2.TextStrokeTransparency = 1
+		t2.TextScaled = true
+		t2.Text = if i == 7 then "光るネタ" else "×" .. Cfg.DAILY[i]
+		t2.ZIndex = 33
+	end
+	dailyF.Visible = true
+end
+
+-- ===== コード =====
+local codeB = btn(ui, "コード", UDim2.fromOffset(130, 46), UDim2.fromOffset(16, 236), Color3.fromRGB(90, 120, 220))
+local codeF = panel(420, 220, "コード", 30)
+local codeBox = Instance.new("TextBox")
+codeBox.Size = UDim2.fromOffset(300, 50)
+codeBox.AnchorPoint = Vector2.new(0.5, 0)
+codeBox.Position = UDim2.new(0.5, 0, 0, 60)
+codeBox.BackgroundColor3 = CREAM
+codeBox.Font = Enum.Font.GothamBlack
+codeBox.TextSize = 24
+codeBox.PlaceholderText = "コードを入れてね"
+codeBox.Text = ""
+codeBox.ClearTextOnFocus = false
+codeBox.ZIndex = 31
+codeBox.Parent = codeF
+round(codeBox, 10)
+local codeMsg = txt(codeF, UDim2.new(1, 0, 0, 26), UDim2.fromOffset(0, 116), 18, CREAM)
+codeMsg.ZIndex = 31
+local codeGo = btn(codeF, "つかう", UDim2.fromOffset(160, 50), UDim2.new(0.5, 0, 1, -14), GREEN, Vector2.new(0.5, 1))
+codeGo.ZIndex = 31
+for _, d in codeGo:GetDescendants() do
+	if d:IsA("GuiObject") then
+		d.ZIndex = 32
+	end
+end
+codeGo.Activated:Connect(function()
+	ev:FireServer({ t = "code", c = codeBox.Text })
+end)
+codeB.Activated:Connect(function()
+	codeMsg.Text = ""
+	codeF.Visible = not codeF.Visible
+end)
+
+-- ===== のれん分け（強化屋のカード）=====
+local norenF = panel(480, 270, "のれん分け", 30)
+local norenT = txt(norenF, UDim2.new(1, -40, 0, 130), UDim2.fromOffset(20, 50), 18, CREAM)
+norenT.TextWrapped = true
+norenT.RichText = true
+norenT.ZIndex = 31
+local norenGo, norenGoL = btn(norenF, "2号店を出す！", UDim2.fromOffset(220, 54), UDim2.new(0.5, 0, 1, -14), RED, Vector2.new(0.5, 1))
+norenGo.ZIndex = 31
+for _, d in norenGo:GetDescendants() do
+	if d:IsA("GuiObject") then
+		d.ZIndex = 32
+	end
+end
+norenGo.Activated:Connect(function()
+	if prof and prof.gate >= Cfg.NOREN_GATE then
+		ev:FireServer({ t = "noren" })
+		norenF.Visible = false
+	end
+end)
+norenB.Activated:Connect(function()
+	if not prof then
+		return
+	end
+	local lv = prof.noren or 0
+	local ok = prof.gate >= Cfg.NOREN_GATE
+	norenT.Text = "コイン・強化・ゲート・レーンの皿が はじめから。\n<b>ネタはぜんぶ残る！</b>\nかせぎ ×" .. Cfg.norenMul(lv) .. " → <font color=\"#FFD228\">×" .. Cfg.norenMul(lv + 1) .. "</font>"
+		.. (if ok then "" else "\n<font color=\"#FF7070\">" .. Cfg.AREAS[Cfg.NOREN_GATE].name .. "のゲートを開けるとできる</font>")
+	norenGo.Visible = ok
+	norenGoL.Text = (lv + 2) .. "号店を出す！"
+	norenF.Visible = true
+end)
+
 ev.OnClientEvent:Connect(function(m: any)
 	if type(m) ~= "table" then
 		return
@@ -1170,7 +1450,29 @@ ev.OnClientEvent:Connect(function(m: any)
 	if m.t == "data" then
 		prof = m.p
 		incN = m.inc or incN
+		mulN = m.mul or mulN
 		draw()
+		if bookF.Visible then
+			drawBook()
+		end
+		if detF.Visible then
+			drawDetail()
+		end
+		-- 毎日ボーナス（まだなら出す）
+		if m.td and prof.dday ~= m.td and not dailyShown then
+			dailyShown = true
+			openDaily(m.td)
+		end
+	elseif m.t == "merged" then
+		popText(Cfg.netaName(m.k) .. " ができた！", YEL, "fxSpark")
+	elseif m.t == "noren" then
+		popText("のれん分け！ " .. (m.lv + 1) .. "号店オープン", YEL, "fxSpark")
+	elseif m.t == "dailyOk" then
+		dailyF.Visible = false
+		popText("+" .. m.c .. " コイン" .. (if m.k then "　" .. Cfg.netaName(m.k) else ""), YEL, "fxSpark")
+	elseif m.t == "codeRes" then
+		codeMsg.Text = m.msg
+		codeMsg.TextColor3 = if m.ok then GREEN else RED
 	elseif m.t == "c" then
 		if prof then
 			prof.coins = m.c

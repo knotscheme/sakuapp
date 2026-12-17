@@ -113,27 +113,95 @@ function C.laneCost(lv: number): number
 end
 C.TAP_MUL = 3 -- レーンの寿司をつつくと、その皿の 3 秒分
 
+-- ネタのランク：ふつう → 特上（3 つ合体）→ 光る（特上 3 つ合体／たまにお礼で出る）
+-- 持ち物のキーは "maguro" "maguro+1" "maguro+2"
+C.TIER_MUL = { 1, 4, 15 }
+C.TIER_NAME = { "", "特上", "光る" }
+C.GLOW_RATE = 0.03 -- お礼が光るネタになる確率（ぴったりなら 2 倍）
+function C.parseKey(k: string): (string?, number)
+	local id, t = string.match(k, "^(%a+)%+(%d)$")
+	if id then
+		local tn = tonumber(t) or 0
+		if C.NETA_BY[id] and tn >= 1 and tn <= 2 then
+			return id, tn
+		end
+		return nil, 0
+	end
+	if C.NETA_BY[k] then
+		return k, 0
+	end
+	return nil, 0
+end
+function C.keyOf(id: string, tier: number): string
+	return if tier > 0 then id .. "+" .. tier else id
+end
+function C.incOf(k: string): number
+	local id, t = C.parseKey(k)
+	if not id then
+		return 0
+	end
+	return C.NETA_BY[id].inc * C.TIER_MUL[t + 1]
+end
+function C.netaName(k: string): string
+	local id, t = C.parseKey(k)
+	if not id then
+		return "?"
+	end
+	return C.TIER_NAME[t + 1] .. C.NETA_BY[id].n
+end
+
 -- 回転レーンに乗る皿（かせぎの多い順に、皿の数まで）
 function C.laneList(inv: { [string]: number }, lane: number): { string }
+	local keys = {}
+	for k, n in inv do
+		if n > 0 and C.parseKey(k) then
+			table.insert(keys, k)
+		end
+	end
+	table.sort(keys, function(x, y)
+		local a, b = C.incOf(x), C.incOf(y)
+		if a ~= b then
+			return a > b
+		end
+		return x < y
+	end)
 	local list = {}
-	for i = #C.NETA, 1, -1 do
-		local nt = C.NETA[i]
-		for _ = 1, (inv[nt.id] or 0) do
+	for _, k in keys do
+		for _ = 1, inv[k] do
 			if #list >= C.LANE_START + lane then
 				return list
 			end
-			table.insert(list, nt.id)
+			table.insert(list, k)
 		end
 	end
 	return list
 end
 function C.income(inv: { [string]: number }, lane: number): number
 	local n = 0
-	for _, id in C.laneList(inv, lane) do
-		n += C.NETA_BY[id].inc
+	for _, k in C.laneList(inv, lane) do
+		n += C.incOf(k)
 	end
 	return n
 end
+
+-- のれん分け（2 号店を出す）：コイン・強化・ゲート・皿をリセット、ネタは残る。かせぎ全部が増える
+C.NOREN_GATE = 4 -- 山の上のゲートを開けたらできる
+function C.norenMul(lv: number): number
+	return 1 + 0.5 * lv
+end
+
+-- 毎日ボーナス（7 日目は光るネタ）
+C.DAILY = { 1, 1.5, 2, 2.5, 3, 4, 5 }
+function C.dailyCoins(day: number, inc: number): number
+	return math.floor(math.max(300, inc * 60) * (C.DAILY[day] or 1))
+end
+
+-- コード
+C.CODES = {
+	SUSHI = { coins = 1000 },
+	TOBASHI = { neta = "salmon+2" },
+	WASABI = { coins = 3000 },
+} :: { [string]: { coins: number?, neta: string? } }
 
 -- コイン
 C.DIST_COIN = 0.2 -- 1m あたり

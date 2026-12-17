@@ -359,10 +359,19 @@ local function dress(i: number, av: Av)
 	end
 	local x = Cfg.CUST_X[i]
 	-- お店（手前）の方を向いて、足を地面に
-	ch:PivotTo(CFrame.lookAt(Vector3.new(x, 3, 0), Vector3.new(x - 1, 3, 1.2)))
-	local cf, size = ch:GetBoundingBox()
-	ch:PivotTo(ch:GetPivot() + Vector3.new(0, -(cf.Position.Y - size.Y / 2), 0))
+	-- 体の大きさは置いてから決まるので、先に置いてから足の高さを合わせる
+	ch:PivotTo(CFrame.lookAt(Vector3.new(x, 50, 0), Vector3.new(x - 1, 50, 1.2)))
 	ch.Parent = m
+	task.wait()
+	local hrp = ch:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if hum and hrp then
+		local y = hum.HipHeight + hrp.Size.Y / 2
+		ch.PrimaryPart = hrp
+		hrp.CFrame = CFrame.lookAt(Vector3.new(x, y, 0), Vector3.new(x - 1, y, 1.2))
+	else
+		local cf, size = ch:GetBoundingBox()
+		ch:PivotTo(ch:GetPivot() + Vector3.new(0, -(cf.Position.Y - size.Y / 2), 0))
+	end
 	local body = m:FindFirstChild("Body") :: BasePart?
 	if body then
 		body.Transparency = 1

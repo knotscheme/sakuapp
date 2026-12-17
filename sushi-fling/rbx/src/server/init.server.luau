@@ -17,7 +17,7 @@ ev.Parent = RS
 World.build()
 
 -- セーブデータ
-type Prof = { coins: number, best: number, arm: number, was: number, n: number, inv: { [string]: number }, gate: number, lane: number }
+type Prof = { coins: number, best: number, arm: number, was: number, n: number, inv: { [string]: number }, gate: number, lane: number, noren: number, dday: number, streak: number, codes: { [string]: boolean } }
 local store: DataStore? = nil
 local bestStore: OrderedDataStore? = nil
 pcall(function()
@@ -30,7 +30,7 @@ local lastThrow: { [number]: number } = {}
 local tapLog: { [number]: { number } } = {}
 
 local function fresh(): Prof
-	return { coins = 0, best = 0, arm = 0, was = 0, n = 0, inv = {}, gate = 1, lane = 0 }
+	return { coins = 0, best = 0, arm = 0, was = 0, n = 0, inv = {}, gate = 1, lane = 0, noren = 0, dday = 0, streak = 0, codes = {} }
 end
 
 local function fix(d: any): Prof
@@ -54,19 +54,37 @@ local function fix(d: any): Prof
 	p.lane = math.clamp(math.floor(p.lane), 0, Cfg.LANE_MAX)
 	local inv = {}
 	for k, v in p.inv do
-		if Cfg.NETA_BY[k] and type(v) == "number" and v > 0 then
+		if type(k) == "string" and Cfg.parseKey(k) and type(v) == "number" and v > 0 then
 			inv[k] = math.floor(v)
 		end
 	end
 	p.inv = inv
+	p.noren = math.max(0, math.floor(p.noren))
+	p.streak = math.clamp(math.floor(p.streak), 0, 7)
+	local cs = {}
+	for k, v in p.codes do
+		if type(k) == "string" and v == true then
+			cs[k] = true
+		end
+	end
+	p.codes = cs
 	return p
 end
 
 local function laneList(p: Prof): { string }
 	return Cfg.laneList(p.inv, p.lane)
 end
+local function mul(p: Prof): number
+	return Cfg.norenMul(p.noren)
+end
 local function income(p: Prof): number
-	return Cfg.income(p.inv, p.lane)
+	return math.floor(Cfg.income(p.inv, p.lane) * mul(p))
+end
+local function today(): number
+	return math.floor(os.time() / 86400)
+end
+local function addNeta(p: Prof, k: string, n: number)
+	p.inv[k] = (p.inv[k] or 0) + n
 end
 
 -- お客さんのお礼：そのエリアのネタ（前ほど出やすい）
@@ -117,7 +135,7 @@ end
 local function send(plr: Player)
 	local p = profs[plr.UserId]
 	if p then
-		ev:FireClient(plr, { t = "data", p = p, inc = income(p) })
+		ev:FireClient(plr, { t = "data", p = p, inc = income(p), mul = mul(p), td = today() })
 		stats(plr)
 	end
 end
@@ -218,14 +236,18 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 		end
 		lastThrow[uid] = t
 		local dc, pay = Flight.coins(r)
+		dc = math.floor(dc * mul(p))
+		pay = math.floor(pay * mul(p))
 		p.coins += dc + pay
 		-- お礼のネタ（ぴったりなら 2 つ）
 		local got: { string } = {}
 		if r.cust then
 			for _ = 1, (if r.catchPerfect then 2 else 1) do
 				local id = dropNeta(r.cust)
-				p.inv[id] = (p.inv[id] or 0) + 1
-				table.insert(got, id)
+				-- たまに光るネタ
+				local k = if math.random() < Cfg.GLOW_RATE * (if r.catchPerfect then 2 else 1) then Cfg.keyOf(id, 2) else id
+				addNeta(p, k, 1)
+				table.insert(got, k)
 			end
 		end
 		p.n += 1
@@ -292,10 +314,67 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 		tapLog[uid] = tl
 		local id = if type(m.id) == "string" then m.id else ""
 		if table.find(laneList(p), id) then
-			local add = Cfg.NETA_BY[id].inc * Cfg.TAP_MUL
+			local add = math.floor(Cfg.incOf(id) * Cfg.TAP_MUL * mul(p))
 			p.coins += add
 			ev:FireClient(plr, { t = "c", c = p.coins, inc = income(p) })
 			stats(plr)
+		end
+	elseif m.t == "merge" then
+		-- 3 つ合体で 1 つ上のランク
+		local k = if type(m.k) == "string" then m.k else ""
+		local id, tier = Cfg.parseKey(k)
+		if id and tier < 2 and (p.inv[k] or 0) >= 3 then
+			p.inv[k] -= 3
+			if p.inv[k] <= 0 then
+				p.inv[k] = nil
+			end
+			local nk = Cfg.keyOf(id, tier + 1)
+			addNeta(p, nk, 1)
+			ev:FireClient(plr, { t = "merged", k = nk })
+		end
+		send(plr)
+	elseif m.t == "noren" then
+		-- のれん分け
+		if p.gate >= Cfg.NOREN_GATE then
+			p.noren += 1
+			p.coins, p.arm, p.was, p.gate, p.lane = 0, 0, 0, 1, 0
+			ev:FireClient(plr, { t = "noren", lv = p.noren })
+		end
+		send(plr)
+	elseif m.t == "daily" then
+		local td = today()
+		if p.dday ~= td then
+			p.streak = if p.dday == td - 1 then (p.streak % 7) + 1 else 1
+			p.dday = td
+			local c = Cfg.dailyCoins(p.streak, income(p))
+			p.coins += c
+			local nk: string? = nil
+			if p.streak == 7 then
+				local pool = Cfg.POOL[p.gate] or Cfg.POOL[1]
+				nk = Cfg.keyOf(pool[math.random(1, #pool)], 2)
+				addNeta(p, nk :: string, 1)
+			end
+			ev:FireClient(plr, { t = "dailyOk", day = p.streak, c = c, k = nk })
+		end
+		send(plr)
+	elseif m.t == "code" then
+		local code = if type(m.c) == "string" then string.upper((string.gsub(m.c, "%s", ""))) else ""
+		local cd = Cfg.CODES[code]
+		if not cd then
+			ev:FireClient(plr, { t = "codeRes", ok = false, msg = "そのコードはないよ" })
+		elseif p.codes[code] then
+			ev:FireClient(plr, { t = "codeRes", ok = false, msg = "もう使ったよ" })
+		else
+			p.codes[code] = true
+			if cd.coins then
+				p.coins += cd.coins
+			end
+			if cd.neta then
+				addNeta(p, cd.neta, 1)
+			end
+			local msg = if cd.neta then Cfg.netaName(cd.neta) .. " をもらった！" else (cd.coins or 0) .. " コインもらった！"
+			ev:FireClient(plr, { t = "codeRes", ok = true, msg = msg })
+			send(plr)
 		end
 	end
 end)
