@@ -1,0 +1,82 @@
+{
+ "btnThrow": {
+  "sha": "02f5bd0ee4c44162576d363cb45cdaa9d79a96ba",
+  "id": 139146552108258
+ },
+ "btnWasabi": {
+  "sha": "25c57a807cbfa5c51243f28c87ae678e33bf64ea",
+  "id": 111618245668089
+ },
+ "face1": {
+  "sha": "463fed9e605b17d2392112f818dc2cff4380f39b",
+  "id": 80118559913316
+ },
+ "face2": {
+  "sha": "db5de3760d66772419c0342fa03dbf911e202ca2",
+  "id": 133220887415562
+ },
+ "face3": {
+  "sha": "5f9f0e16833b48851ece84d6fb5c8c517e9e10ae",
+  "id": 85927216738648
+ },
+ "face4": {
+  "sha": "bd770d76648928c917e6195e09dcf5efeb1aaac2",
+  "id": 83641916765794
+ },
+ "face5": {
+  "sha": "878b65239770bfc293ccaf39c113fe5739c3c6b4",
+  "id": 79204328022296
+ },
+ "face6": {
+  "sha": "93f496a4bfd4a682947dfa777d23156d132ce5f0",
+  "id": 134683613759743
+ },
+ "face7": {
+  "sha": "b4fd9a3e7aab4c210cc7c2d1b66fad5a9597a0f8",
+  "id": 117311998942914
+ },
+ "face8": {
+  "sha": "7df34cfd615df3e40c0e99182af7205ee24802fb",
+  "id": 100529534190163
+ },
+ "fxSpark": {
+  "sha": "3db5184fbfd65e29789fe4aab68d98db5814fd90",
+  "id": 114360289849638
+ },
+ "fxSplash": {
+  "sha": "215cb66629ccd46d1e2b2b7003f4e7c4f2fb295b",
+  "id": 76131286663764
+ },
+ "icArm": {
+  "sha": "f1e944800cba63a178ff18bfed053fe777f18a26",
+  "id": 99922876932370
+ },
+ "icCoin": {
+  "sha": "e19253506d69262374db705ef4bbe165a0138fb5",
+  "id": 82457421482196
+ },
+ "icPin": {
+  "sha": "55c046b664abf38404cae8f0892500dcd0c6d6ab",
+  "id": 104022061101709
+ },
+ "icTrophy": {
+  "sha": "ce94ee221dc73d25abe7d6529f16dd462a77d7bd",
+  "id": 118599874992199
+ },
+ "pnGauge": {
+  "sha": "7de5eadbe7bcc4ca17b8602283afe335ad05dedf",
+  "id": 124163685050593
+ },
+ "pnNoren": {
+  "sha": "c99105ce6ec2e48347df4169c6b46fbb60a83962",
+  "id": 99623138731984
+ },
+ "pnWood": {
+  "sha": "8141d5b73517db82c2a381d0f9e69390512e2023",
+  "id": 139860358233322
+ },
+ "ribbon": {
+  "sha": "765239323c844a18125667891035700483ae9964",
+  "id": 99073673463967
+ }
+}

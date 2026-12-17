@@ -1,0 +1,58 @@
+"""raw の画像から背景のマゼンタをぬいて、1つずつ切り出す → assets/out/*.png
+使い方: python3 -I tools/cut.py （sushi-fling フォルダで）"""
+import os
+from PIL import Image
+import numpy as np
+
+OUT = 'assets/out'
+os.makedirs(OUT, exist_ok=True)
+
+
+def key(im):
+    a = np.asarray(im.convert('RGB')).astype(np.float32)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    m = np.minimum(r, b) - g  # マゼンタらしさ
+    hue_ok = (np.abs(r - b) < 90)
+    k = np.clip((m - 70) / 110, 0, 1) * hue_ok
+    alpha = 1 - k
+    # ふちのマゼンタのにじみを消す
+    spill = np.clip(np.minimum(r, b) - g, 0, None) * (1 - alpha)
+    r2 = r - spill * 0.8
+    b2 = b - spill * 0.8
+    out = np.dstack([np.clip(r2, 0, 255), g, np.clip(b2, 0, 255), alpha * 255]).astype(np.uint8)
+    out[alpha < 0.08] = 0
+    return Image.fromarray(out, 'RGBA')
+
+
+def bbox(im):
+    a = np.asarray(im)[..., 3]
+    ys, xs = np.where(a > 20)
+    return (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1) if len(xs) else None
+
+
+# 顔：4x2。まばたきで入れかえるので、全部同じ切り取り枠にする
+f = key(Image.open('assets/raw/faces.png'))
+W, H = f.size
+cw, ch = W // 4, H // 2
+cells = [f.crop((c * cw, r * ch, (c + 1) * cw, (r + 1) * ch)) for r in range(2) for c in range(4)]
+boxes = [bbox(c) for c in cells]
+x0 = min(b[0] for b in boxes) - 6
+y0 = min(b[1] for b in boxes) - 6
+x1 = max(b[2] for b in boxes) + 6
+y1 = max(b[3] for b in boxes) + 6
+for i, c in enumerate(cells):
+    c.crop((x0, y0, x1, y1)).save(f'{OUT}/face{i + 1}.png')
+print('face box', x1 - x0, y1 - y0)
+
+# 画面の素材：4x3
+NAMES = ['btnThrow', 'btnWasabi', 'icCoin', 'icArm', 'pnWood', 'pnGauge', 'pnNoren', 'ribbon', 'icTrophy', 'icPin', 'fxSpark', 'fxSplash']
+u = key(Image.open('assets/raw/ui.png'))
+W, H = u.size
+cw, ch = W // 4, H // 3
+for i, n in enumerate(NAMES):
+    r, c = divmod(i, 4)
+    cell = u.crop((c * cw + 6, r * ch + 6, (c + 1) * cw - 6, (r + 1) * ch - 6))
+    b = bbox(cell)
+    cell = cell.crop((max(0, b[0] - 4), max(0, b[1] - 4), min(cell.width, b[2] + 4), min(cell.height, b[3] + 4)))
+    cell.save(f'{OUT}/{n}.png')
+    print(n, cell.size)
