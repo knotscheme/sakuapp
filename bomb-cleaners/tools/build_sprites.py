@@ -454,6 +454,25 @@ for _i in range(8):
     _h = 84
     add(f'stamp{_i + 1}', _im.resize((max(1, round(_im.width * _h / _im.height)), _h), Image.LANCZOS), 0.5, 0.5)
 
+# 強化ボード：共通（4×4）とキャラ用（4×3）のアイコン
+def grid_cut(path, cols, rows, names, h):
+    g = key(load(path))
+    gh, gw = g.shape[0] / rows, g.shape[1] / cols
+    for i, nm in enumerate(names):
+        if not nm:
+            continue
+        r, c = i // cols, i % cols
+        sub = g[int(r * gh):int((r + 1) * gh), int(c * gw):int((c + 1) * gw)]
+        x0, y0, x1, y1 = tight(sub)
+        im = Image.fromarray(sub[y0:y1, x0:x1], 'RGBA')
+        hh = h(nm) if callable(h) else h
+        add(nm, im.resize((max(1, round(im.width * hh / im.height)), hh), Image.LANCZOS), 0.5, 0.5)
+SOFT[0] = True
+grid_cut('board/icons_common.png', 4, 4, ['bdLock', 'bdCan', 'bdOwn', 'bdBig', 'biSpd', 'biFuse', 'biGauge', 'biItem', 'biInv', 'biBlast', 'biBomb', 'biHp', 'biGstart', 'bdPad', 'bdSpark', 'bdLine'],
+         lambda n: 96 if n in ('bdLock', 'bdCan', 'bdOwn', 'bdBig') else (16 if n == 'bdLine' else 60))
+grid_cut('board/icons_char.png', 4, 3, ['bcDash', 'bcRespawn', 'bcPierce', 'bcBlastL', 'bcQuick', 'bcTimer', 'bcFlower', 'bcGift', 'bcFire', 'bcGoal', 'bcPaw', 'bcEars'], 60)
+SOFT[0] = False
+
 # ---- 詰める（高い順に棚に並べる）
 def group_of(name):
     if name.startswith('por_'):
@@ -525,6 +544,7 @@ def single(fn, im):
     im.save(f'{ATL}/{fn}', optimize=True)
     return {'file': fn, 'sha': hashlib.sha1(open(f'{ATL}/{fn}', 'rb').read()).hexdigest()}
 big = [single('home_bg.png', Image.open(f'{RAW}/bg/home_yellow.png').convert('RGB'))]
+big.append(single('bd_bg.png', Image.open(f'{RAW}/board/bg.png').convert('RGB')))
 big.append(single('bg_ch1_night.png', Image.open(f'{RAW}/bg/ch1_alley_night.jpg').convert('RGB')))
 big.append(single('bg_ch1_dawn.png', Image.open(f'{RAW}/bg/ch1_alley_dawn.jpg').convert('RGB')))
 big.append(single('bg_ch2_night.png', Image.open(f'{RAW}/bg/ch2_arcade_night.png').convert('RGB')))

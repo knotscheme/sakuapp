@@ -468,6 +468,8 @@ local mine
 local buffEnd: { [string]: number }
 local myXb = 0 -- ボム数アップの数
 local myStk: { [string]: number } = {} -- 重ねたアイテムの数
+local myBsp = 0 -- 強化ボードの速さ
+local dashEnd = 0 -- うさぎの足（この時刻まで速い）
 local myAv
 local myArrow: BillboardGui? -- 自分の頭の上の矢印
 local killBomb
@@ -1241,6 +1243,8 @@ local treasureFx
 local YEL = Color3.fromRGB(255, 210, 30)
 local homeBtnMake
 local card
+local openBoard: (string) -> () = function() end
+local drawBoard: () -> () = function() end
 local hroot
 local actImg
 local hui
@@ -1989,7 +1993,7 @@ do
 
 	-- キャラ：4人のカード（使う・強化）
 	local pChar = page("char")
-	type CCard = { f: Frame, face: ImageLabel, art: ImageLabel, rib: ImageLabel, name: TextLabel, lv: TextLabel, trait: TextLabel, use: ImageButton, useL: TextLabel, up: ImageButton, upL: TextLabel, sk: ImageButton, skL: TextLabel }
+	type CCard = { f: Frame, face: ImageLabel, art: ImageLabel, rib: ImageLabel, name: TextLabel, lv: TextLabel, trait: TextLabel, use: ImageButton, useL: TextLabel, up: ImageButton, upL: TextLabel, sk: ImageButton, skL: TextLabel, bd: ImageButton, bdL: TextLabel }
 	-- スキン：キャラが着ているスキンの絵の名前（なければ nil）
 	local function skinSpr(cid: string): string?
 		local want = prof and prof.sk and prof.sk[cid]
@@ -2151,7 +2155,15 @@ do
 			ev:FireServer({ t = "skin", c = c.id, k = nxt })
 			drawHomeRef()
 		end)
-		cCards[i] = { f = f, face = face, art = art, rib = rib, name = nm, lv = lv, trait = tr, use = use, useL = useL, up = up, upL = upL, sk = sk, skL = skL }
+		-- 強化ボード（左上）
+		local bdB, bdL = homeBtnMake(f, "ボード", UDim2.fromOffset(84, 30), UDim2.fromOffset(14, 16))
+		bdL.TextSize = 13
+		bdB.ZIndex = 5
+		bdL.ZIndex = 6
+		bdB.Activated:Connect(function()
+			openBoard(c.id)
+		end)
+		cCards[i] = { f = f, face = face, art = art, rib = rib, name = nm, lv = lv, trait = tr, use = use, useL = useL, up = up, upL = upL, sk = sk, skL = skL, bd = bdB, bdL = bdL }
 	end
 
 	-- アジト：雇う・必殺技
@@ -2576,6 +2588,12 @@ do
 			cc.lv.Text = if own then string.format("Lv%d / Tier%d", lv, Stats.tier(lv)) else "まだ仲間ではない"
 			cc.trait.Text = c.trait .. "\n" .. Stats.traitText(i, lv)
 			cc.use.Visible, cc.up.Visible = own, own
+			cc.bd.Visible = own
+			if own then
+				local bpt = (prof.bp and prof.bp[c.id]) or Config.Board.START_PT
+				cc.bdL.Text = if bpt > 0 then "ボード " .. bpt .. "pt" else "ボード"
+				setImg(cc.bd :: any, if bpt > 0 then "dBtnOn" else "dBtn")
+			end
 			if own then
 				btnState(cc.use, cc.useL, if prof.sel == c.id then "使用中" else "使う", prof.sel ~= c.id, prof.sel == c.id)
 				local cost = Config.Progress.UP_COST[lv]
@@ -2818,6 +2836,291 @@ do
 
 	------------------------------------------------------------------------
 end
+-- 強化ボード（キャラごと）：六角形のマスを、まん中から となりへ開けていく
+------------------------------------------------------------------------
+do
+	local bdGui = Instance.new("ScreenGui")
+	bdGui.Name = "BC_Board"
+	bdGui.ResetOnSpawn = false
+	bdGui.IgnoreGuiInset = true
+	bdGui.DisplayOrder = 13
+	bdGui.Enabled = false
+	bdGui.Parent = pgui
+	local bg = Instance.new("ImageLabel")
+	bg.BackgroundColor3 = NAVY
+	bg.ScaleType = Enum.ScaleType.Crop
+	bg.Image = IMG["bd_bg"] or ""
+	bg.Size = UDim2.fromScale(1, 1)
+	bg.Parent = bdGui
+	local ui = Instance.new("Frame")
+	ui.BackgroundTransparency = 1
+	ui.AnchorPoint = Vector2.new(0.5, 0.5)
+	ui.Position = UDim2.fromScale(0.5, 0.5)
+	ui.Size = UDim2.fromOffset(820, 500)
+	ui.Parent = bg
+	local usc = Instance.new("UIScale")
+	usc.Parent = ui
+	local function fit()
+		local vp = workspace.CurrentCamera.ViewportSize
+		usc.Scale = math.clamp(math.min(vp.X / 840, vp.Y / 510), 0.4, 1.6)
+	end
+	fit()
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
+
+	local title = utext(ui, UDim2.fromOffset(500, 32), UDim2.fromOffset(16, 8), 24, YEL)
+	title.TextXAlignment = Enum.TextXAlignment.Left
+	local ptL = utext(ui, UDim2.fromOffset(500, 22), UDim2.fromOffset(16, 40), 17, CREAM)
+	ptL.TextXAlignment = Enum.TextXAlignment.Left
+	local close = homeBtnMake(ui, "とじる", UDim2.fromOffset(120, 46), UDim2.new(1, -10, 0, 8), Vector2.new(1, 0))
+	close.Activated:Connect(function()
+		bdGui.Enabled = false
+	end)
+
+	-- 右：えらんだマスの説明
+	local side = Instance.new("Frame")
+	side.BackgroundColor3 = NAVY
+	side.BackgroundTransparency = 0.15
+	side.Size = UDim2.fromOffset(270, 400)
+	side.Position = UDim2.new(1, -10, 0, 64)
+	side.AnchorPoint = Vector2.new(1, 0)
+	side.Parent = ui
+	Instance.new("UICorner", side).CornerRadius = UDim.new(0, 14)
+	local sst = Instance.new("UIStroke")
+	sst.Color = YEL
+	sst.Thickness = 2
+	sst.Parent = side
+	local sIc = uimg("biSpd", side, UDim2.fromOffset(64, 64), UDim2.new(0.5, 0, 0, 12), Vector2.new(0.5, 0))
+	local sName = utext(side, UDim2.new(1, -20, 0, 26), UDim2.new(0.5, 0, 0, 82), 20, YEL, Vector2.new(0.5, 0))
+	local sDesc = utext(side, UDim2.new(1, -24, 0, 52), UDim2.new(0.5, 0, 0, 110), 15, CREAM, Vector2.new(0.5, 0))
+	sDesc.TextWrapped = true
+	local sNeed = utext(side, UDim2.new(1, -24, 0, 20), UDim2.new(0.5, 0, 0, 164), 14, CREAM, Vector2.new(0.5, 0))
+	local sBtn, sBtnL = homeBtnMake(side, "開ける", UDim2.fromOffset(180, 46), UDim2.new(0.5, 0, 0, 190), Vector2.new(0.5, 0))
+	local sTot = utext(side, UDim2.new(1, -24, 0, 150), UDim2.new(0.5, 0, 0, 244), 13, CREAM, Vector2.new(0.5, 0))
+	sTot.TextWrapped = true
+	sTot.TextYAlignment = Enum.TextYAlignment.Top
+	sTot.RichText = true
+
+	-- 左：ボード
+	local area = Instance.new("Frame")
+	area.BackgroundTransparency = 1
+	area.Size = UDim2.fromOffset(530, 430)
+	area.Position = UDim2.fromOffset(10, 66)
+	area.Parent = ui
+	local HS = 41 -- 六角形の大きさ（中心から角まで）
+	local CX, CY = 265, 215
+	local function hexPos(q: number, r: number): (number, number)
+		return CX + HS * math.sqrt(3) * (q + r / 2), CY + HS * 1.5 * r
+	end
+
+	local cid = "minato"
+	local sel = 0
+	local nodeUi: { [number]: { b: ImageButton, fr: ImageLabel, ic: ImageLabel, lk: ImageLabel } } = {}
+	local lines: { { f: Frame, a: number, b: number } } = {}
+	local lastOwned: { [string]: boolean } = {}
+	local built = ""
+
+	local function owned(): { [string]: boolean }
+		return (prof and prof.bn and prof.bn[cid]) or {}
+	end
+	local function points(): number
+		return (prof and prof.bp and prof.bp[cid]) or Config.Board.START_PT
+	end
+	local function myLv(): number
+		return (prof and prof.lv and prof.lv[cid]) or 1
+	end
+
+	local function build()
+		area:ClearAllChildren()
+		nodeUi, lines = {}, {}
+		local L = Stats.bNodes(cid)
+		-- 線（となりどうし）
+		for i, a in L do
+			for j, b in L do
+				if j > i and Stats.bAdj(a, b) then
+					local ax, ay = hexPos(a.q, a.r)
+					local bx, by = hexPos(b.q, b.r)
+					local f = Instance.new("Frame")
+					f.BorderSizePixel = 0
+					f.AnchorPoint = Vector2.new(0.5, 0.5)
+					f.Position = UDim2.fromOffset((ax + bx) / 2, (ay + by) / 2)
+					f.Size = UDim2.fromOffset(math.sqrt((bx - ax) ^ 2 + (by - ay) ^ 2), 6)
+					f.Rotation = math.deg(math.atan2(by - ay, bx - ax))
+					f.ZIndex = 1
+					f.Parent = area
+					table.insert(lines, { f = f, a = i, b = j })
+				end
+			end
+		end
+		for id, nd in L do
+			local x, y = hexPos(nd.q, nd.r)
+			local w = if nd.big or id == 1 then 78 else 66
+			local b = Instance.new("ImageButton")
+			b.BackgroundTransparency = 1
+			b.Image = ""
+			b.AnchorPoint = Vector2.new(0.5, 0.5)
+			b.Position = UDim2.fromOffset(x, y)
+			b.Size = UDim2.fromOffset(w, w * 1.15)
+			b.ZIndex = 2
+			b.Parent = area
+			local fr = uimg("bdLock", b, UDim2.fromScale(1, 1), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
+			fr.ZIndex = 2
+			local icn = if id == 1 then "face_" .. cid else nd.ic
+			local ic = uimg(icn, b, UDim2.fromScale(0.62, 0.62), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
+			ic.ZIndex = 3
+			local lk = uimg("bdPad", b, UDim2.fromScale(0.34, 0.34), UDim2.fromScale(0.78, 0.8), Vector2.new(0.5, 0.5))
+			lk.ZIndex = 4
+			b.Activated:Connect(function()
+				sfx("sfx_tap", 0.4)
+				sel = id
+				drawBoard()
+			end)
+			nodeUi[id] = { b = b, fr = fr, ic = ic, lk = lk }
+		end
+		built = cid
+	end
+
+	local function spark(id: number)
+		local n = nodeUi[id]
+		if not n then
+			return
+		end
+		local sp = uimg("bdSpark", area, UDim2.fromOffset(40, 40), n.b.Position, Vector2.new(0.5, 0.5))
+		sp.ZIndex = 6
+		TS:Create(sp, TweenInfo.new(0.5, Enum.EasingStyle.Back), { Size = UDim2.fromOffset(130, 130), Rotation = 90 }):Play()
+		TS:Create(sp, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 0.25), { ImageTransparency = 1 }):Play()
+		task.delay(0.8, function()
+			sp:Destroy()
+		end)
+		local sc = Instance.new("UIScale")
+		sc.Scale = 1.35
+		sc.Parent = n.b
+		TS:Create(sc, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+		task.delay(0.4, function()
+			sc:Destroy()
+		end)
+		sfx("sfx_tap", 0.8)
+	end
+
+	drawBoard = function()
+		if homeGui and not homeGui.Enabled then
+			bdGui.Enabled = false -- 試合に入ったら閉じる
+		end
+		if not bdGui.Enabled or not prof then
+			return
+		end
+		if built ~= cid then
+			build()
+		end
+		local L = Stats.bNodes(cid)
+		local own = owned()
+		local pt, lv = points(), myLv()
+		local ci = Stats.charIndex(cid) or 1
+		local ch = Config.Characters[ci]
+		title.Text = ch.name .. " の強化ボード"
+		ptL.Text = string.format("強化ポイント %d　　キャラ Lv%d　　（対戦で +1〜2、ストーリーのクリアで +2〜3）", pt, lv)
+		local function isOwn(id: number): boolean
+			return id == 1 or own[tostring(id)] == true
+		end
+		-- 新しく開いたマスはキラッと
+		for k in own do
+			if not lastOwned[k] then
+				spark(tonumber(k) or 0)
+			end
+		end
+		lastOwned = table.clone(own)
+		for _, ln in lines do
+			local oa, ob = isOwn(ln.a), isOwn(ln.b)
+			ln.f.BackgroundColor3 = if oa and ob then Color3.fromRGB(255, 226, 120) elseif oa or ob then Color3.fromRGB(150, 150, 190) else Color3.fromRGB(70, 70, 110)
+			ln.f.BackgroundTransparency = if oa or ob then 0 else 0.4
+		end
+		if sel == 0 or not L[sel] then
+			sel = 1
+			for id, nd in L do
+				if not isOwn(id) and Stats.bOpen(cid, own, id) and lv >= nd.lv then
+					sel = id
+					break
+				end
+			end
+		end
+		for id, n in nodeUi do
+			local nd = L[id]
+			local o = isOwn(id)
+			local adj = not o and Stats.bOpen(cid, own, id)
+			local can = adj and lv >= nd.lv
+			setImg(n.fr, if o then (if nd.big then "bdBig" else "bdOwn") elseif can then "bdCan" else "bdLock")
+			n.fr.ImageTransparency = if o or adj then 0 else 0.35
+			n.ic.ImageTransparency = if o then 0 elseif adj then 0.15 else 0.6
+			n.ic.ImageColor3 = if o or adj then Color3.new(1, 1, 1) else Color3.fromRGB(120, 120, 150)
+			n.lk.Visible = not o and nd.lv > lv
+			n.b.ZIndex = if id == sel then 5 else 2
+			local st = n.b:FindFirstChild("sel")
+			if id == sel and not st then
+				local ring = uimg("bdCan", n.b, UDim2.fromScale(1.18, 1.18), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
+				ring.Name = "sel"
+				ring.ImageTransparency = 0.3
+				ring.ZIndex = 1
+			elseif id ~= sel and st then
+				st:Destroy()
+			end
+		end
+		-- 説明
+		local nd = L[sel]
+		setImg(sIc, if sel == 1 then "face_" .. cid else nd.ic)
+		sName.Text = nd.n .. (if nd.big then "（大）" else "")
+		sDesc.Text = nd.desc
+		if sel == 1 then
+			sNeed.Text = ""
+			btnState(sBtn, sBtnL, "スタート", false, true)
+		elseif isOwn(sel) then
+			sNeed.Text = ""
+			btnState(sBtn, sBtnL, "開けた", false, true)
+		else
+			sNeed.Text = string.format("ポイント %d　／　キャラ Lv%d から", nd.cost, nd.lv)
+			local adj = Stats.bOpen(cid, own, sel)
+			if not adj then
+				btnState(sBtn, sBtnL, "となりを先に", false)
+			elseif lv < nd.lv then
+				btnState(sBtn, sBtnL, "Lv" .. nd.lv .. " で開く", false)
+			elseif pt < nd.cost then
+				btnState(sBtn, sBtnL, "ポイントが足りない", false)
+			else
+				btnState(sBtn, sBtnL, "開ける（" .. nd.cost .. "）", true)
+			end
+		end
+		-- 合計
+		local t = Stats.board(cid, own, false)
+		local tv = Stats.board(cid, own, true)
+		local rows = {}
+		for _, k in { "spd", "fuse", "gauge", "item", "irate", "inv", "blast", "bomb", "hp", "gstart" } do
+			if t[k] > 0 then
+				local kd = Config.Board.KIND[k]
+				local a = string.format(kd.fmt, if kd.pct then math.floor(t[k] * 100 + 0.5) else t[k])
+				if tv[k] < t[k] then
+					local b2 = if kd.pct then math.floor(tv[k] * 100 + 0.5) .. "%" else tostring(tv[k])
+					a ..= "<font color=\"#9AA0C8\">（対戦 " .. b2 .. "）</font>"
+				end
+				table.insert(rows, a)
+			end
+		end
+		if t.sp then
+			table.insert(rows, (Config.Board.SP[cid] or Config.Board.SP.minato).n)
+		end
+		sTot.Text = "<font color=\"#FFD21E\">いまの強化</font>\n" .. (if #rows > 0 then table.concat(rows, "\n") else "まだなし")
+	end
+	sBtn.Activated:Connect(function()
+		if sel > 1 then
+			ev:FireServer({ t = "bdOpen", c = cid, n = sel })
+		end
+	end)
+	openBoard = function(c: string)
+		cid = c
+		sel = 0
+		lastOwned = table.clone(owned())
+		bdGui.Enabled = true
+		drawBoard()
+	end
+end
+
 local onData
 local onReward
 do
@@ -3264,6 +3567,7 @@ do
 			srvToday = td
 		end
 		drawHome()
+		drawBoard()
 		drawSide()
 		drawPanel()
 	end
@@ -5187,10 +5491,16 @@ ev.OnClientEvent:Connect(function(m)
 		tutEvent("data", m.d)
 	elseif m.t == "reward" then
 		vsReward(m)
+		if (m.bpt or 0) > 0 then
+			toast("強化ポイント +" .. m.bpt)
+		end
 	elseif m.t == "mode" then
 		onMode(m)
 	elseif m.t == "storyResult" then
 		onStoryResult(m)
+		if (m.bpt or 0) > 0 then
+			toast("強化ポイント +" .. m.bpt)
+		end
 	elseif m.t == "coopBoss" or m.t == "coopResult" then
 		onCoopMsg(m)
 	elseif m.t == "coopQ" then
@@ -5281,6 +5591,8 @@ ev.OnClientEvent:Connect(function(m)
 		buffEnd = {}
 		myXb = m.xb or 0
 		myStk = if type(m.s) == "table" then m.s else {}
+		myBsp = if type(m.bsp) == "number" then m.bsp else 0
+		dashEnd = t + (if type(m.dash) == "number" then m.dash else 0)
 		for id, left in m.b do
 			buffEnd[id] = t + left
 		end
@@ -5412,7 +5724,7 @@ RunService.RenderStepped:Connect(function(dt)
 			local v = FV[d]
 			mine.f = d
 			local si = Config.Items.speed
-			local mul = Stats.speed(mine.char, mine.lv) * (if (buffEnd.speed or 0) > t then si.mul + si.mulStk * math.max(0, (myStk.speed or 1) - 1) else 1)
+			local mul = (Stats.speed(mine.char, mine.lv) + myBsp) * (if (buffEnd.speed or 0) > t then si.mul + si.mulStk * math.max(0, (myStk.speed or 1) - 1) else 1) * (if dashEnd > t then 1.3 else 1)
 			local ox, oy = mine.x, mine.y
 			mine.x, mine.y = Grid.step(mine.x, mine.y, v.X, v.Y, R.SPEED * mul * dt, blocked)
 			-- キック：ボムに向かって歩いて止まったら、ける

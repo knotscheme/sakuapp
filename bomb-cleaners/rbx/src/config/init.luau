@@ -71,64 +71,63 @@ M.Progress = {
 	HP_PER_TIER = 1, -- Tier が上がるごとに最大HP +1
 }
 
--- 強化ボード（キャラごと）。まん中から、となりのマスへ「強化ポイント」で開けていく
--- q,r：六角形の座標（まん中が 0,0）。k：効果の種類。v：量。cost：ポイント。lv：開けるのに必要なキャラ Lv
+-- 強化ボード（キャラごとに中身がちがう）。まん中から、となりのマスへ「強化ポイント」で開けていく
+-- 形（POS）は全員同じ：q,r は六角形の座標、ring 1〜3。ring ごとに必要なキャラ Lv とポイントがちがう
+-- 中身（CH）はキャラごと：マス2〜25の効果の種類。小マス（1・2周目）と大マス（3周目）で量がちがう
 -- 対戦（人どうし）では CAP までしか効かない（ストーリー・レイドは全部効く）
 M.Board = {
 	START_PT = 3, -- はじめから持っているポイント（キャラごと）
-	PT_WIN = 2, PT_LOSE = 1, PT_DRAW = 1, -- 対戦のあとにもらえる（使ったキャラに入る）
+	PT_WIN = 2, PT_LOSE = 1, PT_DRAW = 1, -- 対戦のあと（使ったキャラに入る）
 	PT_STORY = 2, PT_STORY_FIRST = 3, -- ストーリーをクリア（はじめては多め）
+	RING = { { cost = 1, lv = 1 }, { cost = 2, lv = 4 }, { cost = 4, lv = 7 } },
+	SP_COST = 5,
+	-- 効果：n 名前、ic アイコン、s 小マスの量、b 大マスの量、fmt 説明
 	KIND = {
-		spd = { n = "速さ", fmt = "移動 +%d%%", mul = 100 },
-		fuse = { n = "導火線", fmt = "導火線 -%.2f秒", mul = 1 },
-		gauge = { n = "奥義", fmt = "奥義ゲージ +%d%%", mul = 100 },
-		item = { n = "アイテム", fmt = "アイテムの時間 +%.1f秒", mul = 1 },
-		inv = { n = "無敵", fmt = "やられた後の無敵 +%.1f秒", mul = 1 },
-		blast = { n = "爆風", fmt = "爆風 +%d", mul = 1 },
-		bomb = { n = "ボム", fmt = "置けるボム +%d", mul = 1 },
-		hp = { n = "HP", fmt = "最大HP +%d（ストーリー・レイドだけ）", mul = 1 },
-		gstart = { n = "スタート奥義", fmt = "奥義ゲージ %d%% から始まる", mul = 1 },
-		sp = { n = "とくべつ", fmt = "%s", mul = 1 },
+		spd = { n = "速さ", ic = "biSpd", s = 0.02, b = 0.04, fmt = "移動 +%d%%", pct = true },
+		fuse = { n = "導火線", ic = "biFuse", s = 0.04, b = 0.1, fmt = "導火線 -%.2f秒" },
+		gauge = { n = "奥義", ic = "biGauge", s = 0.08, b = 0.15, fmt = "奥義ゲージのたまり +%d%%", pct = true },
+		item = { n = "アイテム時間", ic = "biItem", s = 1.5, b = 3, fmt = "アイテムの時間 +%.1f秒" },
+		irate = { n = "アイテム運", ic = "biItem", s = 0.1, b = 0.25, fmt = "アイテムが出やすい +%d%%", pct = true },
+		inv = { n = "無敵", ic = "biInv", s = 0.3, b = 0.6, fmt = "やられた後の無敵 +%.1f秒" },
+		blast = { n = "爆風", ic = "biBlast", s = 1, b = 1, fmt = "爆風 +%d" },
+		bomb = { n = "ボム", ic = "biBomb", s = 1, b = 1, fmt = "置けるボム +%d" },
+		hp = { n = "HP", ic = "biHp", s = 1, b = 1, fmt = "最大HP +%d（ストーリー・レイド）" },
+		gstart = { n = "スタート奥義", ic = "biGstart", s = 30, b = 30, fmt = "奥義ゲージ %d%% から始まる" },
 	},
-	CAP = { spd = 0.06, fuse = 0.12, gauge = 0.16, item = 3, inv = 0.6, blast = 1, bomb = 1, hp = 0, gstart = 30 },
+	CAP = { spd = 0.06, fuse = 0.12, gauge = 0.16, item = 3, irate = 0.2, inv = 0.6, blast = 1, bomb = 1, hp = 0, gstart = 30 },
+	POS = {
+		{ 0, 0, 0 },
+		{ 1, 0, 1 }, { 1, -1, 1 }, { 0, -1, 1 }, { -1, 0, 1 }, { -1, 1, 1 }, { 0, 1, 1 },
+		{ 2, 0, 2 }, { 2, -1, 2 }, { 2, -2, 2 }, { 1, -2, 2 }, { 0, -2, 2 }, { -1, -1, 2 },
+		{ -2, 0, 2 }, { -2, 1, 2 }, { -2, 2, 2 }, { -1, 2, 2 }, { 0, 2, 2 }, { 1, 1, 2 },
+		{ 3, 0, 3 }, { 3, -3, 3 }, { 0, -3, 3 }, { -3, 0, 3 }, { -3, 3, 3 }, { 0, 3, 3 },
+	},
+	-- マス2〜25（1周目6・2周目12・3周目6）。"sp" はそのキャラの「とくべつ」
+	CH = {
+		minato = { "spd", "spd", "fuse", "gauge", "inv", "item", "spd", "spd", "fuse", "gauge", "gauge", "item", "inv", "inv", "spd", "fuse", "spd", "gauge", "bomb", "blast", "gstart", "sp", "hp", "spd" },
+		chloe = { "gauge", "fuse", "gauge", "inv", "spd", "item", "fuse", "gauge", "fuse", "gauge", "gauge", "item", "inv", "inv", "spd", "fuse", "spd", "gauge", "blast", "blast", "gstart", "sp", "hp", "bomb" },
+		rin = { "fuse", "fuse", "gauge", "item", "inv", "spd", "fuse", "fuse", "fuse", "gauge", "gauge", "item", "inv", "inv", "spd", "fuse", "spd", "gauge", "bomb", "fuse", "gstart", "sp", "hp", "blast" },
+		hanachan = { "item", "irate", "gauge", "item", "inv", "spd", "irate", "item", "fuse", "gauge", "item", "irate", "inv", "item", "spd", "fuse", "spd", "irate", "irate", "item", "gstart", "sp", "hp", "bomb" },
+		surao = { "gauge", "gauge", "fuse", "item", "inv", "spd", "gauge", "fuse", "fuse", "gauge", "gauge", "item", "inv", "inv", "spd", "gauge", "spd", "gauge", "blast", "bomb", "gstart", "sp", "hp", "gauge" },
+		sanen = { "spd", "gauge", "fuse", "gauge", "inv", "spd", "spd", "spd", "fuse", "gauge", "gauge", "item", "inv", "inv", "spd", "fuse", "spd", "gauge", "spd", "bomb", "gstart", "sp", "hp", "gauge" },
+	},
+	-- キャラらしいアイコン（その種類のマスだけ差しかえ）
+	ICON = {
+		minato = { spd = "bcDash" },
+		chloe = { blast = "bcBlastL" },
+		rin = { fuse = "bcTimer" },
+		hanachan = { item = "bcGift", irate = "bcGift" },
+		surao = { gauge = "bcFire" },
+		sanen = { spd = "bcEars" },
+	},
 	-- キャラごとの「とくべつ」マス
 	SP = {
-		minato = { id = "respawn", n = "ふっかつダッシュ", desc = "やられた後の無敵が1.5秒のびる" },
-		chloe = { id = "pierce", n = "つらぬく爆風", desc = "爆風が箱を1つつらぬく" },
-		rin = { id = "quick", n = "超はや導火線", desc = "導火線がさらに0.2秒みじかい" },
-		hanachan = { id = "itemGauge", n = "おはなパワー", desc = "アイテムを拾うと奥義ゲージ +15" },
-		surao = { id = "boxGauge", n = "ゴールハンター", desc = "箱を壊したときの奥義ゲージが2倍" },
-		sanen = { id = "ougiDash", n = "うさぎの足", desc = "奥義のあと4秒、移動 +30%" },
-	},
-	NODES = {
-		{ id = 1, q = 0, r = 0, k = "start", v = 0, cost = 0, lv = 1 },
-		-- 1周目（Lv1〜）
-		{ id = 2, q = 1, r = 0, k = "spd", v = 0.02, cost = 1, lv = 1 },
-		{ id = 3, q = 1, r = -1, k = "fuse", v = 0.04, cost = 1, lv = 1 },
-		{ id = 4, q = 0, r = -1, k = "gauge", v = 0.08, cost = 1, lv = 1 },
-		{ id = 5, q = -1, r = 0, k = "item", v = 1.5, cost = 1, lv = 1 },
-		{ id = 6, q = -1, r = 1, k = "inv", v = 0.3, cost = 1, lv = 1 },
-		{ id = 7, q = 0, r = 1, k = "spd", v = 0.02, cost = 1, lv = 1 },
-		-- 2周目（Lv4〜）
-		{ id = 8, q = 2, r = 0, k = "spd", v = 0.02, cost = 2, lv = 4 },
-		{ id = 9, q = 2, r = -1, k = "fuse", v = 0.04, cost = 2, lv = 4 },
-		{ id = 10, q = 2, r = -2, k = "fuse", v = 0.04, cost = 2, lv = 4 },
-		{ id = 11, q = 1, r = -2, k = "gauge", v = 0.08, cost = 2, lv = 4 },
-		{ id = 12, q = 0, r = -2, k = "gauge", v = 0.08, cost = 2, lv = 4 },
-		{ id = 13, q = -1, r = -1, k = "item", v = 1.5, cost = 2, lv = 4 },
-		{ id = 14, q = -2, r = 0, k = "item", v = 1.5, cost = 2, lv = 4 },
-		{ id = 15, q = -2, r = 1, k = "inv", v = 0.3, cost = 2, lv = 4 },
-		{ id = 16, q = -2, r = 2, k = "inv", v = 0.3, cost = 2, lv = 4 },
-		{ id = 17, q = -1, r = 2, k = "spd", v = 0.02, cost = 2, lv = 4 },
-		{ id = 18, q = 0, r = 2, k = "fuse", v = 0.04, cost = 2, lv = 4 },
-		{ id = 19, q = 1, r = 1, k = "gauge", v = 0.08, cost = 2, lv = 4 },
-		-- 3周目：大きいマス（Lv7〜）
-		{ id = 20, q = 3, r = 0, k = "bomb", v = 1, cost = 4, lv = 7 },
-		{ id = 21, q = 3, r = -3, k = "blast", v = 1, cost = 4, lv = 7 },
-		{ id = 22, q = 0, r = -3, k = "gstart", v = 30, cost = 4, lv = 7 },
-		{ id = 23, q = -3, r = 0, k = "sp", v = 0, cost = 5, lv = 7 },
-		{ id = 24, q = -3, r = 3, k = "hp", v = 1, cost = 4, lv = 7 },
-		{ id = 25, q = 0, r = 3, k = "spd", v = 0.04, cost = 4, lv = 7 },
+		minato = { id = "respawn", n = "ふっかつダッシュ", ic = "bcRespawn", desc = "復活したあとの無敵が1.5秒のびる" },
+		chloe = { id = "pierce", n = "つらぬく爆風", ic = "bcPierce", desc = "爆風が箱を1つつらぬく" },
+		rin = { id = "quick", n = "超はや導火線", ic = "bcQuick", desc = "導火線がさらに0.2秒みじかい" },
+		hanachan = { id = "itemGauge", n = "おはなパワー", ic = "bcFlower", desc = "アイテムを拾うと奥義ゲージ +15" },
+		surao = { id = "boxGauge", n = "ゴールハンター", ic = "bcGoal", desc = "箱を壊したときの奥義ゲージが2倍" },
+		sanen = { id = "ougiDash", n = "うさぎの足", ic = "bcPaw", desc = "奥義のあと4秒、移動 +30%" },
 	},
 }
 

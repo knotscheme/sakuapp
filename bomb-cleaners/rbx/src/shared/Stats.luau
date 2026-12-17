@@ -63,29 +63,60 @@ function M.traitText(ci: number, lv: number): string
 	return string.format("アイテム ×%.2f", M.itemRate(ci, lv))
 end
 
--- 強化ボード：開けたマス（{[id]=true}）の合計。versus なら対戦の上限をかける
-local BNODE: { [number]: any } = {}
-for _, nd in Config.Board.NODES do
-	BNODE[nd.id] = nd
+-- 強化ボード。M.bNodes(キャラID) でそのキャラのマスの一覧（id・q・r・ring・k・v・big・cost・lv・ic・n・desc）
+local BD = Config.Board
+local nodeCache: { [string]: { any } } = {}
+function M.bNodes(cid: string): { any }
+	if nodeCache[cid] then
+		return nodeCache[cid]
+	end
+	local kinds = BD.CH[cid] or BD.CH.minato
+	local icons = BD.ICON[cid] or {}
+	local sp = BD.SP[cid] or BD.SP.minato
+	local list = {}
+	for id, pos in BD.POS do
+		local ring = pos[3]
+		local nd: any = { id = id, q = pos[1], r = pos[2], ring = ring, big = ring == 3 }
+		if id == 1 then
+			nd.k, nd.v, nd.cost, nd.lv, nd.ic, nd.n, nd.desc = "start", 0, 0, 1, "", "スタート", "ここから となりのマスへ進もう"
+		else
+			local k = kinds[id - 1] or "spd"
+			local rg = BD.RING[ring]
+			nd.k, nd.cost, nd.lv = k, rg.cost, rg.lv
+			if k == "sp" then
+				nd.v, nd.cost, nd.ic, nd.n, nd.desc = 0, BD.SP_COST, sp.ic, sp.n, sp.desc
+			else
+				local kd = BD.KIND[k]
+				nd.v = if nd.big then kd.b else kd.s
+				nd.ic = icons[k] or kd.ic
+				nd.n = kd.n
+				nd.desc = string.format(kd.fmt, if kd.pct then math.floor(nd.v * 100 + 0.5) else nd.v)
+			end
+		end
+		list[id] = nd
+	end
+	nodeCache[cid] = list
+	return list
 end
-M.BNODE = BNODE
-function M.board(owned: { [any]: any }?, versus: boolean): { [string]: any }
-	local t: { [string]: any } = { spd = 0, fuse = 0, gauge = 0, item = 0, inv = 0, blast = 0, bomb = 0, hp = 0, gstart = 0, sp = false }
+-- 開けたマス（{["2"]=true,...}）の合計。versus なら対戦の上限をかける
+function M.board(cid: string, owned: { [any]: any }?, versus: boolean): { [string]: any }
+	local t: { [string]: any } = { spd = 0, fuse = 0, gauge = 0, item = 0, irate = 0, inv = 0, blast = 0, bomb = 0, hp = 0, gstart = 0, sp = nil }
 	if not owned then
 		return t
 	end
+	local L = M.bNodes(cid)
 	for id in owned do
-		local nd = BNODE[tonumber(id) or 0]
+		local nd = L[tonumber(id) or 0]
 		if nd then
 			if nd.k == "sp" then
-				t.sp = true
+				t.sp = (BD.SP[cid] or BD.SP.minato).id
 			elseif t[nd.k] ~= nil then
 				t[nd.k] += nd.v
 			end
 		end
 	end
 	if versus then
-		for k, cap in Config.Board.CAP do
+		for k, cap in BD.CAP do
 			t[k] = math.min(t[k], cap)
 		end
 	end
@@ -96,23 +127,23 @@ function M.bAdj(a: any, b: any): boolean
 	local dq, dr = b.q - a.q, b.r - a.r
 	return (math.abs(dq) + math.abs(dr) + math.abs(dq + dr)) == 2
 end
--- そのマスを開けられるか（まん中とつながっている）
-function M.bOpen(owned: { [any]: any }?, id: number): boolean
-	local nd = BNODE[id]
-	if not nd then
+-- そのマスがとなりにあるか（まん中はいつも開いている）
+function M.bOpen(cid: string, owned: { [any]: any }?, id: number): boolean
+	local L = M.bNodes(cid)
+	local nd = L[id]
+	if not nd or id == 1 then
 		return false
 	end
-	if nd.k == "start" then
+	if M.bAdj(L[1], nd) then
 		return true
 	end
 	for oid in owned or {} do
-		local o = BNODE[tonumber(oid) or 0]
+		local o = L[tonumber(oid) or 0]
 		if o and M.bAdj(o, nd) then
 			return true
 		end
 	end
-	-- まん中はいつも開いている
-	return M.bAdj(BNODE[1], nd)
+	return false
 end
 
 function M.charIndex(id: string): number?

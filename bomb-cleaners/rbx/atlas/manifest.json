@@ -31,7 +31,7 @@
    },
    {
     "file": "st_1.png",
-    "sha": "cec472f6ef1dd62e1f8ad866df14c2c358e77d65"
+    "sha": "67bfb09667570cbecaebf893c3675f0bb6929e6d"
    }
   ]
  },
@@ -172,6 +172,10 @@
    {
     "file": "home_bg.png",
     "sha": "1d810c5bdca3dbf981666ed2e222ffd3c9c5f88e"
+   },
+   {
+    "file": "bd_bg.png",
+    "sha": "6a747207fd9fdbe4abd862d8a1bcf77b9f7a60d7"
    },
    {
     "file": "bg_ch1_night.png",

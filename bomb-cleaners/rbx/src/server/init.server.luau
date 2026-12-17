@@ -67,6 +67,8 @@ type P = {
 	stk: { [string]: number }, -- 重ねた数
 	xb: number, -- ボム数アップを拾った数（死んだら0）
 	fastT: number,
+	bd: any, -- 強化ボードの効果（Stats.board）
+	dashT: number?, -- うさぎの足（この時刻まで速い）
 	ai: any, -- CPU の考え
 	lv: number, -- キャラの Lv（CPU は 1）
 	sp: string, -- 必殺技
@@ -150,7 +152,7 @@ local function sendBuffs(p: P)
 			b[k] = v
 		end
 	end
-	fire(p, { t = "buffs", b = b, xb = p.xb, s = p.stk })
+	fire(p, { t = "buffs", b = b, xb = p.xb, s = p.stk, bsp = p.bd.spd or 0, dash = math.max(0, (p.dashT or 0) - now()) })
 end
 
 -- 強さ（ストーリーの敵は Config.Enemies の値）
@@ -159,17 +161,20 @@ local function enemyOf(p: P): any
 end
 local function pSpeed(p: P): number
 	local e = enemyOf(p)
-	return if e then e.speed * Config.StoryEase.SPEED else Stats.speed(p.char, p.lv)
+	return if e then e.speed * Config.StoryEase.SPEED else Stats.speed(p.char, p.lv) + (p.bd.spd or 0)
 end
 local function pBlast(p: P): number
 	local e = enemyOf(p)
-	return if e then math.max(0, e.blast - Config.StoryEase.BLAST) else Stats.blast(p.char, p.lv)
+	return if e then math.max(0, e.blast - Config.StoryEase.BLAST) else Stats.blast(p.char, p.lv) + (p.bd.blast or 0)
 end
 local function pFuse(p: P): number
-	return if p.ek then R.FUSE else Stats.fuse(p.char, p.lv)
+	if p.ek then
+		return R.FUSE
+	end
+	return math.max(1, Stats.fuse(p.char, p.lv) - (p.bd.fuse or 0) - (if p.bd.sp == "quick" then 0.2 else 0))
 end
 local function pItem(p: P): number
-	return if p.ek then 1 else Stats.itemRate(p.char, p.lv)
+	return if p.ek then 1 else Stats.itemRate(p.char, p.lv) + (p.bd.irate or 0)
 end
 local function pMaxHp(p: P): number
 	if p.mhp then
@@ -185,7 +190,7 @@ local function pMaxHp(p: P): number
 		local m = if STORY_MODE and not coop.raid then 1 + Config.Coop.HP_PER_PLAYER * (math.max(1, story.n) - 1) else 1
 		return math.max(1, math.ceil(e.hp * Config.StoryEase.HP * m))
 	end
-	return Stats.maxHp(p.lv) + (if STORY_MODE then Config.StoryEase.PLAYER_HP else 0)
+	return Stats.maxHp(p.lv) + (p.bd.hp or 0) + (if STORY_MODE then Config.StoryEase.PLAYER_HP else 0)
 end
 
 local function speedMul(p: P): number
@@ -194,10 +199,13 @@ local function speedMul(p: P): number
 		local it = Config.Items.speed
 		m *= it.mul + it.mulStk * math.max(0, (p.stk.speed or 1) - 1)
 	end
+	if (p.dashT or 0) > now() then
+		m *= 1.3 -- うさぎの足
+	end
 	return m
 end
 local function maxBombs(p: P): number
-	return R.MAX_BOMBS + p.xb
+	return R.MAX_BOMBS + p.xb + (p.bd.bomb or 0)
 end
 local function blastLen(p: P): number
 	local it = Config.Items.fire
@@ -205,6 +213,9 @@ local function blastLen(p: P): number
 end
 
 local function addGauge(p: P, n: number)
+	if n > 0 then
+		n *= 1 + (p.bd.gauge or 0)
+	end
 	p.gauge = math.min(G.MAX, p.gauge + n)
 end
 
@@ -272,6 +283,7 @@ local function newEnt(id: number, plr: Player?, slot: number, char: number): P
 		stk = {},
 		xb = 0,
 		fastT = 0,
+		bd = {},
 		ai = if plr then nil else { think = 0, dir = 0, mode = "", react = 0 },
 	}
 end
@@ -413,11 +425,13 @@ for _, b in Config.BombSkins do
 end
 local function applyProfile(p: P)
 	p.lv, p.sp, p.skin, p.bsk = 1, "burst", nil, nil
+	p.bd, p.dashT = {}, nil
 	local prof = p.plr and Data.get(p.id)
 	if prof then
 		local c = Config.Characters[p.char]
 		if c and prof.own[c.id] then
 			p.lv = prof.lv[c.id] or 1
+			p.bd = Stats.board(c.id, prof.bn[c.id], not STORY_MODE)
 			local sk = SKIN_BY_ID[prof.sk[c.id] or ""]
 			if sk and prof.sku[sk.id] and sk.char == c.id then
 				p.skin = sk.spr
@@ -876,7 +890,7 @@ local function explode(first: number)
 						mCount(op.id, "box", 1)
 					end
 					if op then
-						addGauge(op, G.BOX)
+						addGauge(op, if op.bd.sp == "boxGauge" then G.BOX * 2 else G.BOX)
 						rate = pItem(op)
 						-- お宝（コイン。勝敗には関係しない）
 						local prof = op.plr and Data.get(op.id)
@@ -930,7 +944,9 @@ local function explode(first: number)
 					end
 				end
 			else
+				local pierce = if op and op.bd.sp == "pierce" then 1 else 0 -- つらぬく爆風：箱を1つ通りぬける
 				for _, d in Grid.DIRS do
+					local left = pierce
 					for i = 1, b.len do
 						local cx, cy = b.x + d[1] * i, b.y + d[2] * i
 						local col = grid[cx]
@@ -939,7 +955,10 @@ local function explode(first: number)
 							break
 						end
 						if hitCell(cx, cy, v) then
-							break
+							if left <= 0 then
+								break
+							end
+							left -= 1
 						end
 					end
 				end
@@ -954,7 +973,7 @@ hurt = function(p: P, by: P?)
 		return
 	end
 	p.hp -= 1
-	p.inv = if STORY_MODE and p.plr then Config.StoryEase.INVULN else R.HIT_INVULN
+	p.inv = (if STORY_MODE and p.plr then Config.StoryEase.INVULN else R.HIT_INVULN) + (p.bd.inv or 0)
 	addGauge(p, G.HURT)
 	if by and by ~= p and by.team ~= p.team then
 		addGauge(by, G.HIT)
@@ -1391,6 +1410,17 @@ local function special(p: P): boolean
 	if p.plr then
 		mCount(p.id, "ougi", 1)
 	end
+	if p.bd.sp == "ougiDash" then
+		p.dashT = now() + Config.OUGI_WAIT + 4
+		task.delay(Config.OUGI_WAIT + 4.1, function()
+			if p.plr then
+				sendBuffs(p)
+			end
+		end)
+		if p.plr then
+			sendBuffs(p)
+		end
+	end
 	local wait = Config.OUGI_WAIT
 	p.ougiT = now() + wait
 	p.inv = math.max(p.inv, wait + 0.2)
@@ -1641,7 +1671,20 @@ local function lobby(plr: Player, msg: any): boolean
 	local c = if type(msg.c) == "string" then msg.c else ""
 	local ci = Stats.charIndex(c)
 	local ch = ci and Config.Characters[ci]
-	if msg.t == "up" then
+	if msg.t == "bdOpen" then
+		-- 強化ボード：となりのマスを、ポイントで開ける
+		local id = if type(msg.n) == "number" then math.floor(msg.n) else 0
+		local L = Stats.bNodes(c)
+		local nd = L[id]
+		prof.bn[c] = prof.bn[c] or {}
+		local pt = prof.bp[c] or Config.Board.START_PT
+		local lv = prof.lv[c] or 1
+		if ch and prof.own[c] and nd and id > 1 and not prof.bn[c][tostring(id)] and Stats.bOpen(c, prof.bn[c], id) and lv >= nd.lv and pt >= nd.cost then
+			prof.bp[c] = pt - nd.cost
+			prof.bn[c][tostring(id)] = true
+			Data.touch(uid)
+		end
+	elseif msg.t == "up" then
 		local lv = prof.lv[c] or 1
 		local cost = Config.Progress.UP_COST[lv]
 		if ch and prof.own[c] and lv < Config.Progress.MAX_LV and cost and prof.coins >= cost then
@@ -2549,7 +2592,7 @@ local function startMatch()
 		p.inv = 0
 		p.down = 0
 		p.bombs = 0
-		p.gauge = 0
+		p.gauge = p.bd.gstart or 0
 		p.buffs = {}
 		p.stk = {}
 		p.xb = 0
@@ -2602,13 +2645,18 @@ local function endMatch()
 			local vipM = if vipOf(p.id) then Config.Shop.VIP_MUL else 1
 			local n = math.floor((base + p.ko * CO.KO) * vipM)
 			prof.coins += n
+			local bc = Config.Characters[p.char]
+			local bpt = if win == 0 then Config.Board.PT_DRAW elseif win == p.team then Config.Board.PT_WIN else Config.Board.PT_LOSE
+			if bc and prof.own[bc.id] then
+				prof.bp[bc.id] = (prof.bp[bc.id] or Config.Board.START_PT) + bpt
+			end
 			Data.touch(p.id)
 			mCount(p.id, "play", 1)
 			if win == p.team then
 				mCount(p.id, "win", 1)
 			end
 			addXp(p.plr, Config.Rank.MATCH + (if win == p.team then Config.Rank.WIN else 0) + p.ko * Config.Rank.KO)
-			fire(p, { t = "reward", base = base, ko = p.ko, koCoins = p.ko * CO.KO, treasure = p.earn, total = n + p.earn, vip = vipM > 1 })
+			fire(p, { t = "reward", base = base, ko = p.ko, koCoins = p.ko * CO.KO, treasure = p.earn, total = n + p.earn, vip = vipM > 1, bpt = if bc and prof.own[bc.id] then bpt else 0 })
 			sendData(p.plr)
 			task.spawn(Data.save, p.id)
 		end
@@ -2693,6 +2741,12 @@ storyEnd = function(clear: boolean)
 				end
 			end
 			prof.coins += coins
+			local bpt = 0
+			local bc = Config.Characters[p.char]
+			if clear and bc and prof.own[bc.id] then
+				bpt = if first then Config.Board.PT_STORY_FIRST else Config.Board.PT_STORY
+				prof.bp[bc.id] = (prof.bp[bc.id] or Config.Board.START_PT) + bpt
+			end
 			Data.touch(p.id)
 			if clear then
 				mCount(p.id, "story", 1)
@@ -2713,6 +2767,7 @@ storyEnd = function(clear: boolean)
 				first = first,
 				stars = stars,
 				starGain = starGain,
+				bpt = bpt,
 				unlocked = if clear then checkUnlocks(prof) else nil,
 				nxt = if clear and nxt then nxt.id else nil,
 				norec = not rec,
@@ -3192,7 +3247,7 @@ RunService.Heartbeat:Connect(function(dt)
 				elseif p.down <= 0 then
 					p.down = 0
 					p.hp = pMaxHp(p)
-					p.inv = R.RESPAWN_INVULN
+					p.inv = R.RESPAWN_INVULN + (if p.bd.sp == "respawn" then 1.5 else 0)
 					spawnAt(p)
 					ev:FireAllClients({ t = "hit", uid = p.id, hp = p.hp })
 				end
@@ -3243,9 +3298,12 @@ RunService.Heartbeat:Connect(function(dt)
 					else
 						-- 時間を足す（上乗せ）。効果も stack まで重なる
 						local cfg = Config.Items[it]
-						p.buffs[it] = math.min((p.buffs[it] or 0) + cfg.time, Config.ITEM_MAX_TIME)
+						p.buffs[it] = math.min((p.buffs[it] or 0) + cfg.time + (p.bd.item or 0), Config.ITEM_MAX_TIME)
 						p.stk[it] = math.min((p.stk[it] or 0) + 1, cfg.stack or 1)
 						sendBuffs(p)
+					end
+					if p.bd.sp == "itemGauge" and it ~= "soul" then
+						addGauge(p, 15)
 					end
 					ev:FireAllClients({ t = "take", x = ck % 100, y = ck // 100, uid = p.id, kind = it })
 				end
