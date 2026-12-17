@@ -123,6 +123,7 @@ local mulN = 1
 
 local updateLane: () -> () = function() end
 local openDetail: (string) -> () = function(_) end
+local sushiVP: (Instance, string, number, UDim2, boolean) -> ViewportFrame
 
 -- 右：強化
 local upF = Instance.new("Frame")
@@ -282,7 +283,7 @@ local resB = txt(resF, UDim2.new(1, -40, 0, 26), UDim2.new(0, 20, 0.74, 0), 20, 
 -- もらったネタ（のれんの下）
 local netaRow = Instance.new("Frame")
 netaRow.BackgroundTransparency = 1
-netaRow.Size = UDim2.new(1, 0, 0, 48)
+netaRow.Size = UDim2.new(1, 0, 0, 58)
 netaRow.Position = UDim2.new(0, 0, 1, 6)
 netaRow.Parent = resF
 local nrl = Instance.new("UIListLayout")
@@ -788,6 +789,7 @@ local function showRes(m: any)
 		resW.Text = "とどかなかった…"
 	end
 	resC.Text = "+" .. (m.dc + m.pay) .. " コイン"
+	distL.Visible = false
 	resB.Text = if m.nb then "自己ベスト更新！" elseif m.gate then "ゲートにゴン！ コインで開けよう" else ""
 	for _, c in netaRow:GetChildren() do
 		if c:IsA("GuiObject") then
@@ -799,10 +801,10 @@ local function showRes(m: any)
 		if id then
 			local f = Instance.new("Frame")
 			f.BackgroundTransparency = 1
-			f.Size = UDim2.fromOffset(130, 44)
+			f.Size = UDim2.fromOffset(150, 56)
 			f.Parent = netaRow
-			img(f, "n_" .. id, UDim2.fromOffset(44, 44), UDim2.new())
-			local l = txt(f, UDim2.new(1, -46, 1, 0), UDim2.fromOffset(46, 0), 15, if tier == 2 then YEL else CREAM)
+			sushiVP(f, k, 56, UDim2.new(), true)
+			local l = txt(f, UDim2.new(1, -58, 1, 0), UDim2.fromOffset(58, 0), 15, if tier == 2 then YEL else CREAM)
 			l.TextXAlignment = Enum.TextXAlignment.Left
 			l.Text = Cfg.netaName(k) .. "\nゲット！"
 			if tier == 2 then
@@ -890,7 +892,7 @@ local function glowUp(sm: Model, tier: number)
 end
 
 -- 小さな枠の中の 3D 寿司（顔は上に重ねる）
-local function sushiVP(parent: Instance, k: string, size: number, pos: UDim2, owned: boolean): ViewportFrame
+sushiVP = function(parent: Instance, k: string, size: number, pos: UDim2, owned: boolean): ViewportFrame
 	local id, tier = Cfg.parseKey(k)
 	local vp = Instance.new("ViewportFrame")
 	vp.BackgroundTransparency = 1
