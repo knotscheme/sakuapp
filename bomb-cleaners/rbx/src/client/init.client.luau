@@ -1625,7 +1625,7 @@ do
 	-- ホーム：大きな「対戦スタート」
 	pHome = page("home")
 	-- ボタンのわくの内側に絵を入れて、下を暗くして文字を読みやすくする
-	BX.btnArt = function(b: GuiObject, img: string, l: number, t: number, r: number, bt: number)
+	BX.btnArt = function(b: GuiObject, img: string, l: number, t: number, r: number, bt: number, inner: Color3?)
 		local clip = Instance.new("Frame")
 		clip.BackgroundColor3 = Color3.fromRGB(20, 16, 44)
 		clip.ClipsDescendants = true
@@ -1633,7 +1633,13 @@ do
 		clip.Size = UDim2.new(1, -l - r, 1, -t - bt)
 		clip.ZIndex = 1
 		clip.Parent = b
-		Instance.new("UICorner", clip).CornerRadius = UDim.new(0, 6)
+		Instance.new("UICorner", clip).CornerRadius = UDim.new(0, 8)
+		-- マンガ風のふち：外は黒、内側に細い線（下のメニューとそろえる）
+		local os = Instance.new("UIStroke")
+		os.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		os.Color = Color3.new(0, 0, 0)
+		os.Thickness = 4
+		os.Parent = clip
 		local a = Instance.new("ImageLabel")
 		a.BackgroundTransparency = 1
 		a.ScaleType = Enum.ScaleType.Crop
@@ -1651,38 +1657,50 @@ do
 		gr.Rotation = 90
 		gr.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.45, 1), NumberSequenceKeypoint.new(1, 0.15) })
 		gr.Parent = sh
+		local il = Instance.new("Frame")
+		il.BackgroundTransparency = 1
+		il.Position = UDim2.fromOffset(4, 4)
+		il.Size = UDim2.new(1, -8, 1, -8)
+		il.ZIndex = 2
+		il.Parent = clip
+		Instance.new("UICorner", il).CornerRadius = UDim.new(0, 5)
+		local is = Instance.new("UIStroke")
+		is.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		is.Color = inner or Color3.new(1, 1, 1)
+		is.Thickness = 2
+		is.Transparency = 0.15
+		is.Parent = il
 	end
 	local startBtn = Instance.new("ImageButton")
 	startBtn.BackgroundTransparency = 1
 	startBtn.ScaleType = Enum.ScaleType.Stretch
-	startBtn.Size = UDim2.fromOffset(300, 92)
-	startBtn.Position = UDim2.new(0, 24, 0.33, 0)
-	setImg(startBtn :: any, "dBanner")
+	startBtn.Size = UDim2.fromOffset(340, 116)
+	startBtn.Position = UDim2.new(0, 24, 0.33, -24)
 	startBtn.Parent = pHome
-	BX.btnArt(startBtn, "hb_battle", 11, 10, 30, 10)
-	local sl = utext(startBtn, UDim2.new(1, -60, 0.34, 0), UDim2.new(0, 22, 0.6, 0), 30, YEL, Vector2.new(0, 0.5))
+	BX.btnArt(startBtn, "hb_battle", 0, 0, 0, 0, YEL)
+	local sl = utext(startBtn, UDim2.new(1, -40, 0.3, 0), UDim2.new(0, 16, 0.64, 0), 34, YEL, Vector2.new(0, 0.5))
 	sl.ZIndex = 3
 	sl.TextXAlignment = Enum.TextXAlignment.Left
 	sl.TextScaled = true
 	local slc = Instance.new("UITextSizeConstraint")
-	slc.MaxTextSize = 30
+	slc.MaxTextSize = 34
 	slc.Parent = sl
 	sl.Text = "チーム対戦"
 	-- 説明はボタンの中に小さく
-	sub = utext(startBtn, UDim2.new(1, -60, 0.2, 0), UDim2.new(0, 22, 0.84, 0), 12, CREAM, Vector2.new(0, 0.5))
+	sub = utext(startBtn, UDim2.new(1, -40, 0.15, 0), UDim2.new(0, 16, 0.87, 0), 13, CREAM, Vector2.new(0, 0.5))
 	sub.ZIndex = 3
 	sub.TextXAlignment = Enum.TextXAlignment.Left
 	sub.TextScaled = true
 	local subc = Instance.new("UITextSizeConstraint")
-	subc.MaxTextSize = 12
+	subc.MaxTextSize = 13
 	subc.Parent = sub
 	sub.Text = "オンラインで3対3　3分　撃破数で勝負"
 	-- 名前の札（黄色い背景でも読めるように、暗い札の上にのせる）
 	local namePlate = Instance.new("ImageLabel")
 	namePlate.BackgroundTransparency = 1
 	namePlate.ScaleType = Enum.ScaleType.Stretch
-	namePlate.Size = UDim2.fromOffset(300, 64)
-	namePlate.Position = UDim2.new(0, 24, 0.33, -74)
+	namePlate.Size = UDim2.fromOffset(340, 64)
+	namePlate.Position = UDim2.new(0, 24, 0.33, -96)
 	setImg(namePlate, "dPlate")
 	namePlate.Parent = pHome
 	local hName = utext(namePlate, UDim2.new(1, -80, 0, 28), UDim2.fromOffset(34, 7), 22, Color3.new(1, 1, 1))
@@ -1702,20 +1720,19 @@ do
 		local b = Instance.new("ImageButton")
 		b.BackgroundTransparency = 1
 		b.ScaleType = Enum.ScaleType.Stretch
-		b.Size = UDim2.fromOffset(146, 100)
+		b.Size = UDim2.fromOffset(166, 108)
 		b.Position = UDim2.new(0, x, 0.33, 102)
-		setImg(b :: any, frame)
 		b.Parent = pHome
 		-- ふちの内側（上下左右 約13）におさめる。英語など長い文字は自動で小さくなる
-		BX.btnArt(b, icon, 10, 10, 10, 10)
-		local t = utext(b, UDim2.new(1, -30, 0, 18), UDim2.new(0.5, 0, 0, 52), 17, col, Vector2.new(0.5, 0))
+		BX.btnArt(b, icon, 0, 0, 0, 0, if frame == "dTileGold" then YEL else nil)
+		local t = utext(b, UDim2.new(1, -20, 0, 22), UDim2.new(0.5, 0, 1, -44), 20, col, Vector2.new(0.5, 0))
 		t.ZIndex = 3
 		t.TextScaled = true
 		local tc = Instance.new("UITextSizeConstraint")
-		tc.MaxTextSize = 17
+		tc.MaxTextSize = 20
 		tc.Parent = t
 		t.Text = title
-		local d = utext(b, UDim2.new(1, -30, 0, 15), UDim2.new(0.5, 0, 0, 72), 12, CREAM, Vector2.new(0.5, 0))
+		local d = utext(b, UDim2.new(1, -20, 0, 15), UDim2.new(0.5, 0, 1, -21), 12, CREAM, Vector2.new(0.5, 0))
 		d.ZIndex = 3
 		d.TextScaled = true
 		local dc = Instance.new("UITextSizeConstraint")
@@ -1729,7 +1746,7 @@ do
 	-- つづきから（使用中のキャラの編の、次のステージ）
 	local contBtn, contL = tile(24, "dTile", "hb_story", "ストーリー", CREAM)
 	-- 協力レイド（みんなでボスをたおす）
-	local raidBtn, raidL = tile(178, "dTileGold", "hb_raid", "協力レイド", YEL)
+	local raidBtn, raidL = tile(198, "dTileGold", "hb_raid", "協力レイド", YEL)
 	raidL.Text = "みんなでボス討伐"
 	local contStage: string? = nil
 	local storyDiff = 1 -- ストーリーの難しさ（1 ノーマル・2 ハード・3 ベリーハード）

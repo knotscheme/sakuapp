@@ -777,7 +777,7 @@ def _hb(fn, ratio, cy):
     nh = round(w / ratio)
     y0 = max(0, min(h - nh, round(h * cy - nh / 2)))
     return im.crop((0, y0, w, y0 + nh))
-big.append(single('hb_battle.png', _hb('battle', 3.6, 0.38)))
+big.append(single('hb_battle.png', _hb('battle', 2.9, 0.4)))
 big.append(single('hb_story.png', _hb('story', 1.55, 0.5)))
 big.append(single('hb_raid.png', _hb('raid', 1.55, 0.5)))
 # 大当たり確定のシルエット：立ち絵の形を夜の色でぬりつぶし、金のふちどりと後光をつける
