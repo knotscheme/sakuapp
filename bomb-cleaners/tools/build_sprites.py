@@ -491,6 +491,9 @@ grid_cut('board/icons_common.png', 4, 4, ['bdLock', 'bdCan', 'bdOwn', 'bdBig', '
          lambda n: 96 if n in ('bdLock', 'bdCan', 'bdOwn', 'bdBig') else (16 if n == 'bdLine' else 60))
 grid_cut('board/icons_char.png', 4, 3, ['bcDash', 'bcRespawn', 'bcPierce', 'bcBlastL', 'bcQuick', 'bcTimer', 'bcFlower', 'bcGift', 'bcFire', 'bcGoal', 'bcPaw', 'bcEars'], 60)
 grid_cut('board/icons_serena.png', 2, 2, ['bcClover', 'bcFinale', 'bcShield', 'bcLucky'], 60)
+SOFT[0] = True  # むらさきのバラ・盾が灰色にならないように
+grid_cut('board/icons_nq_kaito.png', 4, 2, ['bcNqCrown', 'bcNqMoon', 'bcNqGuard', 'bcNqRose', 'bcKaWheel', 'bcKaBox', 'bcKaShoe', 'bcKaScarf'], 60)
+SOFT[0] = False
 SOFT[0] = False
 
 # ガチャの演出：マシン（4）・カプセル（4色×閉じ/ひび/開き）・エフェクト（2×4）・結果のわく（4）
