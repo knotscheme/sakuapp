@@ -3586,21 +3586,21 @@ do
 		pop.ZIndex = 20
 		pop.Parent = bg
 		local popUi = scaled(pop)
-		local popP = tileImg("dTile", popUi, UDim2.fromOffset(470, 440), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
+		local popP = tileImg("dTile", popUi, UDim2.fromOffset(480, 380), UDim2.new(0.5, 0, 0.5, 14), Vector2.new(0.5, 0.5))
 		popP.ZIndex = 21
-		local popT = txt(popP, UDim2.new(1, -40, 0, 26), UDim2.new(0.5, 0, 0, 18), 19, YEL, Vector2.new(0.5, 0))
+		local popT = txt(popP, UDim2.new(1, -40, 0, 26), UDim2.new(0.5, 0, 0, 16), 18, YEL, Vector2.new(0.5, 0))
 		popT.ZIndex = 22
 		local popC = Instance.new("ScrollingFrame")
 		popC.BackgroundTransparency = 1
 		popC.BorderSizePixel = 0
-		popC.Size = UDim2.new(1, -40, 1, -110)
-		popC.Position = UDim2.fromOffset(20, 50)
+		popC.Size = UDim2.new(1, -40, 1, -104)
+		popC.Position = UDim2.fromOffset(20, 46)
 		popC.ScrollBarThickness = 6
 		popC.ScrollBarImageColor3 = YEL
 		popC.CanvasSize = UDim2.new()
 		popC.ZIndex = 22
 		popC.Parent = popP
-		local popX, popXL = homeBtnMake(popP, "とじる", UDim2.fromOffset(140, 44), UDim2.new(0.5, 0, 1, -14), Vector2.new(0.5, 1))
+		local popX, popXL = homeBtnMake(popP, "とじる", UDim2.fromOffset(130, 40), UDim2.new(0.5, 0, 1, -12), Vector2.new(0.5, 1))
 		popX.ZIndex = 23
 		popXL.ZIndex = 24
 		popX.Activated:Connect(function()
@@ -3796,13 +3796,13 @@ do
 				return
 			end
 			popOpen(g.name)
-			local f = popRow(0, 300)
+			local f = popRow(0, 268)
 			if g.kind == "char" then
 				local a = Instance.new("ImageLabel")
 				a.BackgroundTransparency = 1
 				a.ScaleType = Enum.ScaleType.Fit
 				a.Image = IMG["act_" .. g.id] or ""
-				a.Size = UDim2.fromOffset(200, 290)
+				a.Size = UDim2.fromOffset(190, 262)
 				a.Parent = f
 				local ci = Stats.charIndex(g.id)
 				local c = ci and Config.Characters[ci]
