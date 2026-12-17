@@ -85,6 +85,9 @@ function M.bNodes(cid: string): { any }
 			nd.k, nd.cost, nd.lv = k, rg.cost, rg.lv
 			if k == "sp" then
 				nd.v, nd.cost, nd.ic, nd.n, nd.desc = 0, BD.SP_COST, sp.ic, sp.n, sp.desc
+			elseif k == "o1" or k == "o2" then
+				local ou = (BD.OU[cid] or BD.OU.minato)[k]
+				nd.v, nd.cost, nd.ic, nd.n, nd.desc = 0, BD.OUGI_COST, ou.ic, ou.n, "奥義：" .. ou.desc
 			else
 				local kd = BD.KIND[k]
 				nd.v = if nd.big then kd.b else kd.s
@@ -99,8 +102,9 @@ function M.bNodes(cid: string): { any }
 	return list
 end
 -- 開けたマス（{["2"]=true,...}）の合計。versus なら対戦の上限をかける
-function M.board(cid: string, owned: { [any]: any }?, versus: boolean): { [string]: any }
-	local t: { [string]: any } = { spd = 0, fuse = 0, gauge = 0, item = 0, irate = 0, inv = 0, blast = 0, bomb = 0, hp = 0, gstart = 0, sp = nil }
+-- 奥義のマス（o1・o2）は t.o1 / t.o2。対戦では first（先に開けた方 "o1"/"o2"）だけ
+function M.board(cid: string, owned: { [any]: any }?, versus: boolean, first: string?): { [string]: any }
+	local t: { [string]: any } = { spd = 0, fuse = 0, gauge = 0, item = 0, irate = 0, inv = 0, blast = 0, bomb = 0, hp = 0, gstart = 0, sp = nil, o1 = false, o2 = false }
 	if not owned then
 		return t
 	end
@@ -110,6 +114,8 @@ function M.board(cid: string, owned: { [any]: any }?, versus: boolean): { [strin
 		if nd then
 			if nd.k == "sp" then
 				t.sp = (BD.SP[cid] or BD.SP.minato).id
+			elseif nd.k == "o1" or nd.k == "o2" then
+				t[nd.k] = true
 			elseif t[nd.k] ~= nil then
 				t[nd.k] += nd.v
 			end
@@ -118,6 +124,10 @@ function M.board(cid: string, owned: { [any]: any }?, versus: boolean): { [strin
 	if versus then
 		for k, cap in BD.CAP do
 			t[k] = math.min(t[k], cap)
+		end
+		if t.o1 and t.o2 then
+			local keep = if first == "o2" then "o2" else "o1"
+			t.o1, t.o2 = keep == "o1", keep == "o2"
 		end
 	end
 	return t

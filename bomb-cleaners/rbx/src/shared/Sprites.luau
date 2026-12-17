@@ -60,6 +60,7 @@ M.IMG = {
 	["por_7"] = "rbxassetid://87244747991909",
 	["por_8"] = "rbxassetid://134882071546725",
 	["por_9"] = "rbxassetid://78289272921942",
+	["sky_navy"] = "rbxassetid://138180951096517",
 	["st_0"] = "rbxassetid://106943195636389",
 	["st_1"] = "rbxassetid://99531082706602",
 	["ui_0"] = "rbxassetid://124367460591174",

@@ -31,6 +31,21 @@
       "Loading": {
         "$path": "src/first"
       }
+    },
+    "Lighting": {
+      "Sky": {
+        "$className": "Sky",
+        "$properties": {
+          "SkyboxBk": "rbxassetid://138180951096517",
+          "SkyboxDn": "rbxassetid://138180951096517",
+          "SkyboxFt": "rbxassetid://138180951096517",
+          "SkyboxLf": "rbxassetid://138180951096517",
+          "SkyboxRt": "rbxassetid://138180951096517",
+          "SkyboxUp": "rbxassetid://138180951096517",
+          "CelestialBodiesShown": false,
+          "StarCount": 0
+        }
+      }
     }
   }
 }

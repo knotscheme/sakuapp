@@ -544,6 +544,7 @@ def single(fn, im):
     im.save(f'{ATL}/{fn}', optimize=True)
     return {'file': fn, 'sha': hashlib.sha1(open(f'{ATL}/{fn}', 'rb').read()).hexdigest()}
 big = [single('home_bg.png', Image.open(f'{RAW}/bg/home_yellow.png').convert('RGB'))]
+big.append(single('sky_navy.png', Image.new('RGB', (64, 64), (20, 22, 45))))  # 空（起動時に青空が見えないように）
 big.append(single('bd_bg.png', Image.open(f'{RAW}/board/bg.png').convert('RGB')))
 big.append(single('bg_ch1_night.png', Image.open(f'{RAW}/bg/ch1_alley_night.jpg').convert('RGB')))
 big.append(single('bg_ch1_dawn.png', Image.open(f'{RAW}/bg/ch1_alley_dawn.jpg').convert('RGB')))

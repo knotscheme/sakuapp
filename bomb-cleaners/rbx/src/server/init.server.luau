@@ -431,7 +431,7 @@ local function applyProfile(p: P)
 		local c = Config.Characters[p.char]
 		if c and prof.own[c.id] then
 			p.lv = prof.lv[c.id] or 1
-			p.bd = Stats.board(c.id, prof.bn[c.id], not STORY_MODE)
+			p.bd = Stats.board(c.id, prof.bn[c.id], not STORY_MODE, prof.bf[c.id])
 			local sk = SKIN_BY_ID[prof.sk[c.id] or ""]
 			if sk and prof.sku[sk.id] and sk.char == c.id then
 				p.skin = sk.spr
@@ -1158,13 +1158,16 @@ local function doOugi(p: P): boolean
 		return q ~= p and q.team ~= p.team and q.down <= 0 and q.inv <= 0
 	end
 	-- マスの集合に入っている敵にダメージ
-	local function hitCells(hitSet: { [number]: boolean })
+	-- dmg：1人あたりのダメージ（強化ボードで2になることがある）。noInv：無敵中でも当てる（往復の戻り）
+	local function hitCells(hitSet: { [number]: boolean }, dmg: number?, noInv: boolean?)
 		ougiBy = p
 		for _, q in ents do
-			if canHit(q) then
+			if canHit(q) or (noInv and q ~= p and q.team ~= p.team and q.down <= 0) then
 				for _, c in Grid.cellsAt(q.x, q.y) do
 					if hitSet[Grid.key(c[1], c[2])] then
-						hurt(q, p)
+						for _ = 1, dmg or 1 do
+							hurt(q, p)
+						end
 						break
 					end
 				end
@@ -1172,6 +1175,7 @@ local function doOugi(p: P): boolean
 		end
 		ougiBy = nil
 	end
+	local bo1, bo2 = p.bd.o1 == true, p.bd.o2 == true -- 強化ボードの奥義マス
 	local ch = if p.ek then nil else Config.Characters[p.char]
 	local oid = if ch and Config.Ougi[ch.id] then ch.id else ""
 	local function blocked(x: number, y: number): boolean
@@ -1185,7 +1189,7 @@ local function doOugi(p: P): boolean
 		local cells = { { cx, cy } }
 		local hitSet: { [number]: boolean } = { [Grid.key(cx, cy)] = true }
 		local ex, ey = cx, cy
-		for i = 1, Config.Ougi.minato.LEN do
+		for i = 1, (if bo1 then 7 else Config.Ougi.minato.LEN) do
 			local x, y = cx + d[1] * i, cy + d[2] * i
 			if blocked(x, y) then
 				break
@@ -1197,7 +1201,7 @@ local function doOugi(p: P): boolean
 		p.x, p.y = ex, ey
 		p.pass = {}
 		p.last = now()
-		p.inv = math.max(p.inv, 0.6)
+		p.inv = math.max(p.inv, if bo2 then 1.6 else 0.6)
 		ev:FireAllClients({ t = "ougi", k = oid, uid = p.id, cells = cells, x = ex, y = ey, f = p.f })
 		if p.plr then
 			fire(p, { t = "warp", x = ex, y = ey, f = p.f })
@@ -1208,22 +1212,29 @@ local function doOugi(p: P): boolean
 		-- 蒼の十字：上下左右、盤面の端まで（壁も箱もつきぬける）
 		local cells = { { cx, cy } }
 		local hitSet: { [number]: boolean } = { [Grid.key(cx, cy)] = true }
+		local wd = if bo2 then 1 else 0 -- ワイド十字：幅3マス
 		for _, d in FDIR do
 			for i = 1, math.max(W, H) do
 				local x, y = cx + d[1] * i, cy + d[2] * i
 				if x < 1 or y < 1 or x > W or y > H then
 					break
 				end
-				table.insert(cells, { x, y })
-				hitSet[Grid.key(x, y)] = true
+				for w = -wd, wd do
+					local x2, y2 = x + d[2] * w, y + d[1] * w
+					if x2 >= 1 and y2 >= 1 and x2 <= W and y2 <= H and not hitSet[Grid.key(x2, y2)] then
+						table.insert(cells, { x2, y2 })
+						hitSet[Grid.key(x2, y2)] = true
+					end
+				end
 			end
 		end
 		ev:FireAllClients({ t = "ougi", k = oid, uid = p.id, cells = cells, x = cx, y = cy })
-		hitCells(hitSet)
+		hitCells(hitSet, if bo1 then 2 else 1)
 		return true
 	elseif oid == "rin" then
 		-- メカボム・カーニバル：敵の近くにばらまいて、少しあとに十字1マスで爆発
-		local O = Config.Ougi.rin
+		local O0 = Config.Ougi.rin
+		local O = { N = if bo1 then 9 else O0.N, DELAY = if bo2 then 0.6 else O0.DELAY }
 		local picks: { { number } } = {}
 		local used: { [number]: boolean } = {}
 		local function add(x: number, y: number)
@@ -1288,17 +1299,75 @@ local function doOugi(p: P): boolean
 		local cells = { { cx, cy } }
 		local hitSet: { [number]: boolean } = {}
 		local px, py = d[2], d[1] -- 横の向き
+		local wd = if bo2 then 2 else 1 -- ワイド：幅5マス
+		local ex, ey = cx, cy
 		for i = 0, math.max(W, H) do
 			local x, y = cx + d[1] * i, cy + d[2] * i
 			if x < 1 or y < 1 or x > W or y > H then
 				break
 			end
+			ex, ey = x, y
 			if i > 0 then
 				table.insert(cells, { x, y })
 			end
-			for w = -1, 1 do
+			for w = -wd, wd do
 				hitSet[Grid.key(x + px * w, y + py * w)] = true
 			end
+		end
+		-- おみやげダッシュ（はなちん）：通り道の空いたマスにアイテムを3個まで
+		if bo1 and oid == "hanachan" then
+			local free = {}
+			for _, c in cells do
+				local col = grid[c[1]]
+				local k = Grid.key(c[1], c[2])
+				if col and col[c[2]] == Grid.EMPTY and not items[k] and not bombs[k] and inside(c[1], c[2]) then
+					table.insert(free, c)
+				end
+			end
+			local drops = {}
+			for _ = 1, 3 do
+				if #free == 0 then
+					break
+				end
+				local c = table.remove(free, rng:NextInteger(1, #free))
+				local list = {}
+				for _, id in Config.ITEM_ORDER do
+					if id ~= "soul" then
+						table.insert(list, id)
+					end
+				end
+				local id = list[rng:NextInteger(1, #list)]
+				items[Grid.key(c[1], c[2])] = id
+				table.insert(drops, { c[1], c[2], id })
+			end
+			if #drops > 0 then
+				local mid = match.id
+				task.delay(0.5, function()
+					if match.id == mid then
+						for _, dp in drops do
+							if items[Grid.key(dp[1], dp[2])] == dp[3] then
+								ev:FireAllClients({ t = "item", x = dp[1], y = dp[2], kind = dp[3] })
+							end
+						end
+					end
+				end)
+			end
+		end
+		-- うさぎの往復（SANEN）：はしから戻ってきて、もう一度当たる
+		if bo1 and oid == "sanen" then
+			local mid = match.id
+			local back = ({ 2, 1, 4, 3 })[p.f] or 2
+			task.delay(0.7, function()
+				if match.id ~= mid or match.phase ~= "play" then
+					return
+				end
+				local bcells = {}
+				for i = #cells, 1, -1 do
+					table.insert(bcells, cells[i])
+				end
+				ev:FireAllClients({ t = "ougi", k = oid, uid = p.id, cells = bcells, x = ex, y = ey, f = back, hits = {} })
+				hitCells(hitSet, 1, true)
+			end)
 		end
 		local hits = {}
 		for _, q in ents do
@@ -1326,6 +1395,8 @@ local function doOugi(p: P): boolean
 			end
 		end
 		local ex, ey = cx, cy
+		local thru = if bo2 then 2 else 0 -- スルーパス：敵を2人までつらぬく
+		local hitSet: { [number]: boolean } = {}
 		for i = 1, math.max(W, H) do
 			local x, y = cx + d[1] * i, cy + d[2] * i
 			local col = grid[x]
@@ -1334,13 +1405,17 @@ local function doOugi(p: P): boolean
 			end
 			ex, ey = x, y
 			if enemyAt[Grid.key(x, y)] then
-				break
+				if thru <= 0 then
+					break
+				end
+				thru -= 1
+				hitSet[Grid.key(x, y)] = true
 			end
 		end
-		local hitSet: { [number]: boolean } = {}
 		local cells: { { number } } = {}
-		for ox = -1, 1 do
-			for oy = -1, 1 do
+		local rr = if bo1 then 2 else 1 -- ビッグバン：5×5
+		for ox = -rr, rr do
+			for oy = -rr, rr do
 				hitSet[Grid.key(ex + ox, ey + oy)] = true
 				local col = grid[ex + ox]
 				if col and col[ey + oy] == Grid.EMPTY then
@@ -1682,6 +1757,9 @@ local function lobby(plr: Player, msg: any): boolean
 		if ch and prof.own[c] and nd and id > 1 and not prof.bn[c][tostring(id)] and Stats.bOpen(c, prof.bn[c], id) and lv >= nd.lv and pt >= nd.cost then
 			prof.bp[c] = pt - nd.cost
 			prof.bn[c][tostring(id)] = true
+			if (nd.k == "o1" or nd.k == "o2") and not prof.bf[c] then
+				prof.bf[c] = nd.k
+			end
 			Data.touch(uid)
 		end
 	elseif msg.t == "up" then

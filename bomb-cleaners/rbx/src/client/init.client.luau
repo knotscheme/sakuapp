@@ -3088,8 +3088,9 @@ do
 			end
 		end
 		-- 合計
-		local t = Stats.board(cid, own, false)
-		local tv = Stats.board(cid, own, true)
+		local bf = prof.bf and prof.bf[cid]
+		local t = Stats.board(cid, own, false, bf)
+		local tv = Stats.board(cid, own, true, bf)
 		local rows = {}
 		for _, k in { "spd", "fuse", "gauge", "item", "irate", "inv", "blast", "bomb", "hp", "gstart" } do
 			if t[k] > 0 then
@@ -3104,6 +3105,16 @@ do
 		end
 		if t.sp then
 			table.insert(rows, (Config.Board.SP[cid] or Config.Board.SP.minato).n)
+		end
+		local ou = Config.Board.OU[cid] or Config.Board.OU.minato
+		for _, k in { "o1", "o2" } do
+			if t[k] then
+				local a = "奥義：" .. ou[k].n
+				if not tv[k] then
+					a ..= "<font color=\"#9AA0C8\">（対戦では効かない）</font>"
+				end
+				table.insert(rows, a)
+			end
 		end
 		sTot.Text = "<font color=\"#FFD21E\">いまの強化</font>\n" .. (if #rows > 0 then table.concat(rows, "\n") else "まだなし")
 	end

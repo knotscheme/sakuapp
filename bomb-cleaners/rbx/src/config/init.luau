@@ -104,12 +104,22 @@ M.Board = {
 	},
 	-- マス2〜25（1周目6・2周目12・3周目6）。"sp" はそのキャラの「とくべつ」
 	CH = {
-		minato = { "spd", "spd", "fuse", "gauge", "inv", "item", "spd", "spd", "fuse", "gauge", "gauge", "item", "inv", "inv", "spd", "fuse", "spd", "gauge", "bomb", "blast", "gstart", "sp", "hp", "spd" },
-		chloe = { "gauge", "fuse", "gauge", "inv", "spd", "item", "fuse", "gauge", "fuse", "gauge", "gauge", "item", "inv", "inv", "spd", "fuse", "spd", "gauge", "blast", "blast", "gstart", "sp", "hp", "bomb" },
-		rin = { "fuse", "fuse", "gauge", "item", "inv", "spd", "fuse", "fuse", "fuse", "gauge", "gauge", "item", "inv", "inv", "spd", "fuse", "spd", "gauge", "bomb", "fuse", "gstart", "sp", "hp", "blast" },
-		hanachan = { "item", "irate", "gauge", "item", "inv", "spd", "irate", "item", "fuse", "gauge", "item", "irate", "inv", "item", "spd", "fuse", "spd", "irate", "irate", "item", "gstart", "sp", "hp", "bomb" },
-		surao = { "gauge", "gauge", "fuse", "item", "inv", "spd", "gauge", "fuse", "fuse", "gauge", "gauge", "item", "inv", "inv", "spd", "gauge", "spd", "gauge", "blast", "bomb", "gstart", "sp", "hp", "gauge" },
-		sanen = { "spd", "gauge", "fuse", "gauge", "inv", "spd", "spd", "spd", "fuse", "gauge", "gauge", "item", "inv", "inv", "spd", "fuse", "spd", "gauge", "spd", "bomb", "gstart", "sp", "hp", "gauge" },
+		minato = { "spd", "spd", "fuse", "gauge", "inv", "item", "spd", "spd", "fuse", "gauge", "gstart", "item", "inv", "inv", "spd", "fuse", "spd", "gauge", "bomb", "blast", "o1", "sp", "hp", "o2" },
+		chloe = { "gauge", "fuse", "gauge", "inv", "spd", "item", "fuse", "gauge", "fuse", "gauge", "gstart", "item", "inv", "inv", "spd", "fuse", "spd", "gauge", "blast", "bomb", "o1", "sp", "hp", "o2" },
+		rin = { "fuse", "fuse", "gauge", "item", "inv", "spd", "fuse", "fuse", "fuse", "gauge", "gstart", "item", "inv", "inv", "spd", "fuse", "spd", "gauge", "bomb", "blast", "o1", "sp", "hp", "o2" },
+		hanachan = { "item", "irate", "gauge", "item", "inv", "spd", "irate", "item", "fuse", "gauge", "gstart", "irate", "inv", "item", "spd", "fuse", "spd", "irate", "irate", "bomb", "o1", "sp", "hp", "o2" },
+		surao = { "gauge", "gauge", "fuse", "item", "inv", "spd", "gauge", "fuse", "fuse", "gauge", "gstart", "item", "inv", "inv", "spd", "gauge", "spd", "gauge", "blast", "bomb", "o1", "sp", "hp", "o2" },
+		sanen = { "spd", "gauge", "fuse", "gauge", "inv", "spd", "spd", "spd", "fuse", "gauge", "gstart", "item", "inv", "inv", "spd", "fuse", "spd", "gauge", "spd", "bomb", "o1", "sp", "hp", "o2" },
+	},
+	-- 奥義を強くするマス（o1・o2）。対戦では先に開けた方だけ効く
+	OUGI_COST = 5,
+	OU = {
+		minato = { o1 = { n = "ロングダッシュ", ic = "bcDash", desc = "スターダッシュの距離が5→7マス" }, o2 = { n = "ダッシュガード", ic = "biInv", desc = "突進したあと1秒無敵" } },
+		chloe = { o1 = { n = "ダブル十字", ic = "bcBlastL", desc = "蒼の十字が2回当たる（2ダメージ）" }, o2 = { n = "ワイド十字", ic = "biBlast", desc = "十字の幅が3マスになる" } },
+		rin = { o1 = { n = "メカボム増量", ic = "biBomb", desc = "メカボムが6→9個" }, o2 = { n = "早爆メカ", ic = "bcTimer", desc = "メカボムの爆発が1秒→0.6秒" } },
+		hanachan = { o1 = { n = "おみやげダッシュ", ic = "bcGift", desc = "ヒョウの通り道にアイテムが落ちる（3個まで）" }, o2 = { n = "ワイドヒョウ", ic = "biSpd", desc = "ヒョウの幅が3→5マス" } },
+		surao = { o1 = { n = "ビッグバン", ic = "bcFire", desc = "ファイアシュートの爆発が3×3→5×5" }, o2 = { n = "スルーパス", ic = "bcDash", desc = "ボールが敵を2人までつらぬく" } },
+		sanen = { o1 = { n = "うさぎの往復", ic = "bcEars", desc = "うさぎが走って戻ってくる（戻りでもう1ダメージ）" }, o2 = { n = "ワイドうさぎ", ic = "bcPaw", desc = "うさぎの幅が3→5マス" } },
 	},
 	-- キャラらしいアイコン（その種類のマスだけ差しかえ）
 	ICON = {

@@ -6,8 +6,6 @@ local TPS = game:GetService("TeleportService")
 
 local LoadUI = require(script:WaitForChild("LoadUI"))
 
-RF:RemoveDefaultLoadingScreen()
-
 local me = Players.LocalPlayer
 local pgui = me:WaitForChild("PlayerGui")
 
@@ -21,6 +19,8 @@ end
 
 local g = LoadUI.make(kind)
 g.Parent = pgui
+-- 自分のロード画面を出してから、ロブロックスの読み込み画面を消す（間に空が見えないように）
+RF:RemoveDefaultLoadingScreen()
 local t0 = os.clock()
 
 if not game:IsLoaded() then
