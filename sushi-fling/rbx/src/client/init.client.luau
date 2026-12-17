@@ -205,7 +205,7 @@ gHint.Position = UDim2.new(0.5, 0, 0, -44)
 -- 上のまん中：飛んでいるきょり
 local distL = txt(ui, UDim2.fromOffset(400, 60), UDim2.new(0.5, 0, 0, 60), 48, Color3.new(1, 1, 1), Vector2.new(0.5, 0))
 distL.Visible = false
-img(distL, "icPin", UDim2.fromOffset(34, 46), UDim2.new(0, 40, 0.5, 0), Vector2.new(0, 0.5))
+img(distL, "icPin", UDim2.fromOffset(34, 46), UDim2.new(0.5, -130, 0.5, 0), Vector2.new(0, 0.5))
 local areaL = txt(ui, UDim2.fromOffset(400, 26), UDim2.new(0.5, 0, 0, 112), 20, YEL, Vector2.new(0.5, 0))
 areaL.Visible = false
 -- 大きな文字（パーフェクト！など）
@@ -624,7 +624,7 @@ RunService.RenderStepped:Connect(function(dt)
 		distL.Text = math.floor(math.max(0, s.x - Cfg.LAUNCH.X)) .. " m"
 		areaL.Text = (Cfg.areaAt(s.x)).name
 		-- カメラ：横から追いかける
-		local want = Vector3.new(s.x - 16, math.max(s.y + 6, 8), 34 + math.min(s.y * 0.4, 30))
+		local want = Vector3.new(s.x - 18, math.max(s.y + 7, 9), 24 + math.min(s.y * 0.3, 12))
 		camPos = camPos:Lerp(want, math.min(1, dt * 5))
 		cam.CFrame = CFrame.lookAt(camPos, Vector3.new(s.x + 8, s.y * 0.8 + 2, 0))
 		if s.done then

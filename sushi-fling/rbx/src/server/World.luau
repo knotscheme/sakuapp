@@ -145,7 +145,7 @@ local function buildSides()
 		local a = Cfg.areaAt(x)
 		for side = -1, 1, 2 do
 			i += 1
-			local z = side * (22 + rnd(i, 1) * 10)
+			local z = side * (44 + rnd(i, 1) * 10) -- カメラ（z = 25 あたり）より外に
 			if a.name == "店の前" or a.name == "商店街" then
 				local w, h, d = 12 + rnd(i, 2) * 6, 10 + rnd(i, 3) * (if a.name == "商店街" then 14 else 8), 10
 				local col = Color3.fromHSV(rnd(i, 4), 0.25 + rnd(i, 5) * 0.2, 0.85 + rnd(i, 6) * 0.1)
@@ -160,8 +160,8 @@ local function buildSides()
 			elseif a.name == "港" then
 				if i % 3 == 0 then
 					-- 小さな船
-					part(Vector3.new(10, 2, 4), CFrame.new(x, 0.6, side * 34), Color3.fromRGB(240, 240, 240), f)
-					part(Vector3.new(0.4, 6, 0.4), CFrame.new(x, 4, side * 34), Color3.fromRGB(120, 90, 60), f)
+					part(Vector3.new(10, 2, 4), CFrame.new(x, 0.6, side * 50), Color3.fromRGB(240, 240, 240), f)
+					part(Vector3.new(0.4, 6, 0.4), CFrame.new(x, 4, side * 50), Color3.fromRGB(120, 90, 60), f)
 				else
 					-- 木箱
 					part(Vector3.new(3, 3, 3), CFrame.new(x, 1.5, side * 12), Color3.fromRGB(170, 120, 70), f)
