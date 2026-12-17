@@ -225,7 +225,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v31"
+verL.Text = "v32"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -379,7 +379,7 @@ img(distL, "icPin", UDim2.fromOffset(34, 46), UDim2.new(0.5, -130, 0.5, 0), Vect
 local areaL = txt(ui, UDim2.fromOffset(400, 26), UDim2.new(0.5, 0, 0, 112), 20, YEL, Vector2.new(0.5, 0))
 areaL.Visible = false
 -- 上のバー：コースのどこまで来たか（エリアごとに同じ幅）
-local END_X = 3400
+local END_X = 3400 * Cfg.XS
 local function prog(x: number): number
 	local n = #Cfg.AREAS
 	for i = n, 1, -1 do
@@ -394,7 +394,7 @@ end
 local BAR_COL = { Color3.fromRGB(120, 200, 90), Color3.fromRGB(240, 160, 70), Color3.fromRGB(80, 170, 230), Color3.fromRGB(90, 170, 120), Color3.fromRGB(240, 180, 220), Color3.fromRGB(120, 100, 190) }
 local barF = Instance.new("Frame")
 barF.BackgroundColor3 = Color3.fromRGB(60, 36, 18)
-barF.Size = UDim2.fromOffset(500, 16)
+barF.Size = UDim2.fromOffset(520, 22)
 barF.AnchorPoint = Vector2.new(0.5, 0)
 barF.Position = UDim2.new(0.5, 0, 0, 18)
 barF.Visible = false
@@ -405,22 +405,30 @@ for i, a in Cfg.AREAS do
 	local seg = Instance.new("Frame")
 	seg.BorderSizePixel = 0
 	seg.BackgroundColor3 = BAR_COL[i] or Color3.new(1, 1, 1)
-	seg.BackgroundTransparency = 0.45
+	seg.BackgroundTransparency = 0
 	seg.Size = UDim2.new(1 / #Cfg.AREAS, -2, 1, -4)
 	seg.Position = UDim2.new((i - 1) / #Cfg.AREAS, 1, 0, 2)
 	seg.Name = "s" .. i
 	seg.Parent = barF
 	round(seg, 6)
-	local l = txt(barF, UDim2.new(1 / #Cfg.AREAS, 0, 0, 16), UDim2.new((i - 1) / #Cfg.AREAS, 0, 1, 3), 12, CREAM)
+	local l = txt(barF, UDim2.new(1 / #Cfg.AREAS, 0, 0, 16), UDim2.new((i - 1) / #Cfg.AREAS, 0, 1, 3), 13, CREAM)
 	l.Text = a.name
+	l.TextStrokeTransparency = 0
+	-- エリアのアイコン（絵があれば）
+	if IMG["st" .. i] then
+		local ic = img(barF, "st" .. i, UDim2.fromOffset(30, 30), UDim2.new((i - 0.5) / #Cfg.AREAS, 0, 0.5, 0), Vector2.new(0.5, 0.5))
+		ic.ZIndex = 2
+	end
 end
--- 進んだぶん（あざやかに塗る）
+-- まだ行っていないところは暗く
 local barFill = Instance.new("Frame")
-barFill.BackgroundColor3 = YEL
-barFill.BackgroundTransparency = 0.2
+barFill.BackgroundColor3 = Color3.new(0, 0, 0)
+barFill.BackgroundTransparency = 0.5
 barFill.BorderSizePixel = 0
-barFill.Size = UDim2.new(0, 0, 1, -6)
-barFill.Position = UDim2.fromOffset(2, 3)
+barFill.AnchorPoint = Vector2.new(1, 0)
+barFill.Size = UDim2.new(1, -4, 1, -4)
+barFill.Position = UDim2.new(1, -2, 0, 2)
+barFill.ZIndex = 1
 barFill.Parent = barF
 round(barFill, 6)
 local function mark(col: Color3, w: number): Frame
@@ -453,7 +461,7 @@ end
 local function barSet(x: number)
 	local p0 = prog(x)
 	barIcon.Position = UDim2.fromScale(p0, 0.5)
-	barFill.Size = UDim2.new(p0, -4, 1, -6)
+	barFill.Size = UDim2.new(1 - p0, -2, 1, -4)
 end
 -- 大きな文字（パーフェクト！など）
 local pop = txt(ui, UDim2.fromOffset(600, 70), UDim2.fromScale(0.5, 0.36), 46, YEL, Vector2.new(0.5, 0.5))
@@ -989,7 +997,7 @@ local AFX = {
 	{ t = 16.9, ac = C3(1, 0.82, 0.62), ad = 0.26, tint = C3(1, 0.9, 0.78), sat = 0.32, br = 0.04, amb = C3(0.78, 0.66, 0.58) }, -- 商店街：夕方の金色
 	{ t = 10.2, ac = C3(0.72, 0.87, 1), ad = 0.3, tint = C3(0.9, 0.97, 1), sat = 0.22, br = 0.06, amb = C3(0.62, 0.72, 0.82) }, -- 港：さわやかな朝の青
 	{ t = 12, ac = C3(0.92, 0.96, 0.95), ad = 0.42, tint = C3(0.94, 1, 0.94), sat = 0.12, br = 0.04, amb = C3(0.66, 0.74, 0.68) }, -- 山の上：きりの中の緑
-	{ t = 13, ac = C3(1, 0.88, 0.96), ad = 0.32, tint = C3(1, 0.94, 1), sat = 0.08, br = 0.14, amb = C3(0.85, 0.8, 0.9) }, -- 雲の上：まぶしいパステル
+	{ t = 13, ac = C3(1, 0.88, 0.96), ad = 0.22, tint = C3(1, 0.94, 1), sat = 0.12, br = 0.04, amb = C3(0.85, 0.8, 0.9) }, -- 雲の上：まぶしいパステル
 	{ t = 21, ac = C3(0.32, 0.26, 0.55), ad = 0.3, tint = C3(0.82, 0.84, 1), sat = 0.05, br = 0.02, amb = C3(0.42, 0.38, 0.6) }, -- 月：むらさきの夜
 }
 local atmo = Lighting:FindFirstChildOfClass("Atmosphere")

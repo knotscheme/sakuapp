@@ -21,12 +21,12 @@ if not okW then
 end
 
 -- セーブデータ
-type Prof = { coins: number, best: number, arm: number, was: number, n: number, inv: { [string]: number }, gate: number, lane: number, noren: number, dday: number, streak: number, codes: { [string]: boolean }, boost: number, rcpt: { string } }
+type Prof = { coins: number, best: number, arm: number, was: number, n: number, inv: { [string]: number }, gate: number, lane: number, noren: number, dday: number, streak: number, codes: { [string]: boolean }, boost: number, rcpt: { string }, xs: number }
 local store: DataStore? = nil
 local bestStore: OrderedDataStore? = nil
 pcall(function()
 	store = DSS:GetDataStore("SF_v1")
-	bestStore = DSS:GetOrderedDataStore("SF_best_v1")
+	bestStore = DSS:GetOrderedDataStore("SF_best_v2")
 end)
 local profs: { [number]: Prof } = {}
 local loaded: { [number]: boolean } = {}
@@ -38,7 +38,7 @@ local vipConn: { [number]: boolean } = {}
 local vipTag: (Player) -> ()
 
 local function fresh(): Prof
-	return { coins = 0, best = 0, arm = 0, was = 0, n = 0, inv = {}, gate = 1, lane = 0, noren = 0, dday = 0, streak = 0, codes = {}, boost = 0, rcpt = {} }
+	return { coins = 0, best = 0, arm = 0, was = 0, n = 0, inv = {}, gate = 1, lane = 0, noren = 0, dday = 0, streak = 0, codes = {}, boost = 0, rcpt = {}, xs = Cfg.XS }
 end
 
 local function fix(d: any): Prof
@@ -53,6 +53,11 @@ local function fix(d: any): Prof
 	end
 	p.arm = math.clamp(math.floor(p.arm), 0, Cfg.ARM_MAX)
 	p.was = math.clamp(math.floor(p.was), 0, Cfg.WAS_MAX)
+	-- エリアを長くする前の記録は、同じ場所になるように倍にする
+	if type(d) == "table" and d.xs == nil then
+		p.best = (tonumber(p.best) or 0) * Cfg.XS
+		p.xs = Cfg.XS
+	end
 	-- ゲートができる前に遊んでいた人：もう届いたエリアまでは開けておく
 	if type(d) == "table" and d.gate == nil then
 		local _, ai = Cfg.areaAt(Cfg.LAUNCH.X + p.best)
@@ -390,7 +395,7 @@ task.spawn(function()
 			-- 手前の 3 エリア（〜山の手前）から選ぶ
 			local cand = {}
 			for i, x in Cfg.CUST_X do
-				if x < 900 then
+				if x < 900 * Cfg.XS then
 					table.insert(cand, i)
 				end
 			end

@@ -37,7 +37,7 @@ function F.new(arm: number, was: number, g: number, gateX: number?): State
 	return {
 		x = Cfg.LAUNCH.X,
 		y = Cfg.LAUNCH.Y,
-		vx = v * math.cos(a),
+		vx = v * math.cos(a) * Cfg.XS,
 		vy = v * math.sin(a),
 		frame = 0,
 		used = 0,
@@ -61,7 +61,7 @@ function F.step(s: State, tap: boolean): (boolean, number?)
 	if tap and s.used < s.was and s.frame - s.last >= Cfg.TAP_GAP then
 		s.used += 1
 		s.last = s.frame
-		s.vx += Cfg.WASABI_VX
+		s.vx += Cfg.WASABI_VX * Cfg.XS
 		s.vy = math.max(s.vy, 0) + Cfg.WASABI_VY
 		usedW = true
 	end
@@ -72,7 +72,7 @@ function F.step(s: State, tap: boolean): (boolean, number?)
 	local hit: number? = nil
 	if s.vy < 0 and s.y >= Cfg.BOUNCE_H and ny < Cfg.BOUNCE_H then
 		for i, b in Cfg.BOUNCERS do
-			if not s.bounced[i] and math.abs(nx - b) <= Cfg.BOUNCE_R then
+			if not s.bounced[i] and math.abs(nx - b) <= Cfg.BOUNCE_R * Cfg.XS then
 				s.bounced[i] = true
 				ny = Cfg.BOUNCE_H
 				s.vy = math.abs(s.vy) * Cfg.BOUNCE_K + Cfg.BOUNCE_UP

@@ -3,6 +3,7 @@
 local C = {}
 
 -- 投げる
+C.XS = 2 -- 横の広さ（エリアを長くした倍率）
 C.LAUNCH = Vector3.new(0, 6, 0) -- 屋台のカウンター（ここから +X へ飛ぶ）
 C.ANGLE = 40 -- 投げる角度（度）
 C.V0 = 50 -- 最初の速さ
@@ -24,18 +25,18 @@ C.BOUNCE_R = 4.5 -- かさの半径
 C.BOUNCE_K = 0.55 -- はね返りの強さ
 C.BOUNCE_UP = 12
 C.BOUNCE_VX = 1.08
-C.BOUNCERS = { 70, 160, 265, 390, 540, 720, 930, 1180, 1470, 1800, 2200, 2700 }
+C.BOUNCERS = { 140, 320, 530, 780, 1080, 1440, 1860, 2360, 2940, 3600, 4400, 5400 }
 
 -- お客さん
-C.CATCH_R = 4 -- この近さに落ちたらキャッチ
-C.PERFECT_R = 1.5 -- ぴったり
+C.CATCH_R = 6 -- この近さに落ちたらキャッチ
+C.PERFECT_R = 2.2 -- ぴったり
 C.CUST_X = {} :: { number }
 do
 	local x, i = 34, 0
-	while x < 3200 do
+	while x < 3200 * C.XS do
 		i += 1
 		table.insert(C.CUST_X, x)
-		x += 15 + (i * 37) % 17
+		x += (15 + (i * 37) % 17) * C.XS
 	end
 end
 
@@ -44,11 +45,11 @@ export type Who = { n: string, c: Color3, f: number }
 export type Area = { x: number, name: string, ground: Color3, pay: number, who: { Who } }
 C.AREAS = {
 	{ x = 0, name = "店の前", ground = Color3.fromRGB(125, 205, 90), pay = 5, who = { { n = "近所の子", c = Color3.fromRGB(255, 170, 90), f = 1 }, { n = "ねこ", c = Color3.fromRGB(240, 230, 220), f = 2 } } },
-	{ x = 150, name = "商店街", ground = Color3.fromRGB(135, 205, 100), pay = 12, who = { { n = "学生", c = Color3.fromRGB(60, 70, 130), f = 3 }, { n = "会社員", c = Color3.fromRGB(70, 70, 80), f = 4 } } },
-	{ x = 450, name = "港", ground = Color3.fromRGB(170, 180, 190), pay = 25, who = { { n = "漁師", c = Color3.fromRGB(60, 120, 170), f = 5 }, { n = "カモメ", c = Color3.fromRGB(250, 250, 250), f = 6 } } },
-	{ x = 900, name = "山の上", ground = Color3.fromRGB(115, 190, 85), pay = 50, who = { { n = "お相撲さん", c = Color3.fromRGB(240, 200, 170), f = 7 }, { n = "天狗", c = Color3.fromRGB(210, 60, 50), f = 8 } } },
-	{ x = 1500, name = "雲の上", ground = Color3.fromRGB(235, 240, 255), pay = 100, who = { { n = "雷さま", c = Color3.fromRGB(250, 220, 60), f = 9 }, { n = "龍", c = Color3.fromRGB(60, 170, 120), f = 10 } } },
-	{ x = 2300, name = "月", ground = Color3.fromRGB(200, 200, 190), pay = 200, who = { { n = "うさぎ", c = Color3.fromRGB(255, 255, 255), f = 11 }, { n = "宇宙人", c = Color3.fromRGB(140, 230, 140), f = 12 } } },
+	{ x = 300, name = "商店街", ground = Color3.fromRGB(135, 205, 100), pay = 12, who = { { n = "学生", c = Color3.fromRGB(60, 70, 130), f = 3 }, { n = "会社員", c = Color3.fromRGB(70, 70, 80), f = 4 } } },
+	{ x = 900, name = "港", ground = Color3.fromRGB(170, 180, 190), pay = 25, who = { { n = "漁師", c = Color3.fromRGB(60, 120, 170), f = 5 }, { n = "カモメ", c = Color3.fromRGB(250, 250, 250), f = 6 } } },
+	{ x = 1800, name = "山の上", ground = Color3.fromRGB(115, 190, 85), pay = 50, who = { { n = "お相撲さん", c = Color3.fromRGB(240, 200, 170), f = 7 }, { n = "天狗", c = Color3.fromRGB(210, 60, 50), f = 8 } } },
+	{ x = 3000, name = "雲の上", ground = Color3.fromRGB(235, 240, 255), pay = 100, who = { { n = "雷さま", c = Color3.fromRGB(250, 220, 60), f = 9 }, { n = "龍", c = Color3.fromRGB(60, 170, 120), f = 10 } } },
+	{ x = 4600, name = "月", ground = Color3.fromRGB(200, 200, 190), pay = 200, who = { { n = "うさぎ", c = Color3.fromRGB(255, 255, 255), f = 11 }, { n = "宇宙人", c = Color3.fromRGB(140, 230, 140), f = 12 } } },
 } :: { Area }
 
 function C.areaAt(x: number): (Area, number)
@@ -230,7 +231,7 @@ C.CODES = {
 } :: { [string]: { coins: number?, neta: string? } }
 
 -- コイン
-C.DIST_COIN = 0.2 -- 1m あたり
+C.DIST_COIN = 0.1 -- 1m あたり
 
 -- 強化
 C.ARM_MAX = 60

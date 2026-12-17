@@ -141,6 +141,7 @@ local function buildShop()
 end
 
 local M_ = Enum.Material
+local XS = Cfg.XS
 local function mat(p: BasePart, m: Enum.Material, shadow: boolean?): BasePart
 	-- 明るい低ポリ風：光る物以外はつるっとした単色
 	p.Material = if m == M_.Neon or m == M_.ForceField then m else M_.SmoothPlastic
@@ -154,7 +155,7 @@ local function buildGround()
 	local f = Instance.new("Folder")
 	f.Name = "Ground"
 	f.Parent = root
-	local endX = 3400
+	local endX = 3400 * XS
 	local gm = { M_.Grass, M_.Cobblestone, M_.Concrete, M_.Grass, M_.SmoothPlastic, M_.Slate }
 	local rm = { M_.Asphalt, M_.Asphalt, M_.Asphalt, M_.Ground, M_.Glass, M_.Slate }
 	local rc = { Color3.fromRGB(232, 218, 190), Color3.fromRGB(232, 218, 190), Color3.fromRGB(165, 165, 170), Color3.fromRGB(150, 115, 80), Color3.fromRGB(230, 236, 255), Color3.fromRGB(150, 150, 145) }
@@ -186,13 +187,13 @@ local function buildGround()
 	workspace.Terrain.WaterTransparency = 0.6
 	workspace.Terrain.WaterWaveSize = 0.3
 	workspace.Terrain.WaterReflectance = 0.6
-	for x = 12, 900, 14 do
+	for x = 12, 900 * XS, 14 do
 		part(Vector3.new(5, 0.22, 0.5), CFrame.new(x, 0.08, 0), Color3.fromRGB(245, 245, 235), f)
 	end
 	-- きょりの看板（50m ごと）
-	for x = 50, endX, 50 do
+	for x = 100, endX, 100 do
 		mat(part(Vector3.new(0.4, 4, 0.4), CFrame.new(x, 2, -9.5), Color3.fromRGB(110, 80, 55), f), M_.Wood)
-		local b = mat(part(Vector3.new(0.3, 1.8, 4), CFrame.new(x, 4.6, -9.5), if x % 500 == 0 then Color3.fromRGB(255, 210, 40) else Color3.fromRGB(245, 235, 215), f), M_.Wood)
+		local b = mat(part(Vector3.new(0.3, 1.8, 4), CFrame.new(x, 4.6, -9.5), if x % 1000 == 0 then Color3.fromRGB(255, 210, 40) else Color3.fromRGB(245, 235, 215), f), M_.Wood)
 		label(b, Enum.NormalId.Right, x .. "m", 70)
 		label(b, Enum.NormalId.Left, x .. "m", 70)
 	end
@@ -333,10 +334,10 @@ local function buildSides()
 	-- 店の前〜商店街：町家がならぶ
 	for side = -1, 1, 2 do
 		local x = 18
-		while x < 445 do
+		while x < 445 * XS do
 			i += 1
 			local w = 11 + math.floor(rnd(i, 2) * 5)
-			local inStreet = x >= 150
+			local inStreet = x >= 150 * XS
 			if not inStreet and rnd(i, 7) < 0.35 then
 				-- 店の前はところどころ 庭（松と石どうろう）
 				tree(f, Vector3.new(x + w / 2, 0, side * 46), 10 + rnd(i, 3) * 5, "pine")
@@ -348,7 +349,7 @@ local function buildSides()
 		end
 	end
 	-- 家のうしろに桜と松、草地に岩（明るい低ポリの庭）
-	for x = 20, 440, 22 do
+	for x = 20, 440 * XS, 22 do
 		local k = math.floor(x)
 		for side = -1, 1, 2 do
 			tree(f, Vector3.new(x + rnd(k, side + 3) * 10, 0, side * (60 + rnd(k, side + 5) * 14)), 13 + rnd(k, 6) * 7, if rnd(k, side + 8) < 0.6 then "sakura" else "pine")
@@ -358,25 +359,25 @@ local function buildSides()
 		end
 	end
 	for k = 1, 8 do
-		rock(f, Vector3.new(950 + k * 60, 0, -(28 + rnd(k, 14) * 30)), 4 + rnd(k, 15) * 5, k + 900)
+		rock(f, Vector3.new((950 + k * 60) * XS, 0, -(28 + rnd(k, 14) * 30)), 4 + rnd(k, 15) * 5, k + 900)
 	end
 	-- 道の奥がわ（カメラに映る側）に石どうろうの街灯
-	for x = 30, 440, 28 do
+	for x = 30, 440 * XS, 28 do
 		tourou(f, Vector3.new(x, 0.3, -15))
 	end
 	-- 商店街の入口アーチ
 	for _, z in { -16, 16 } do
-		mat(part(Vector3.new(1.2, 20, 1.2), CFrame.new(165, 10, z), Color3.fromRGB(60, 45, 35), f), M_.Wood)
+		mat(part(Vector3.new(1.2, 20, 1.2), CFrame.new(165 * XS, 10, z), Color3.fromRGB(60, 45, 35), f), M_.Wood)
 	end
-	local arch = mat(part(Vector3.new(2, 3.2, 34), CFrame.new(165, 19, 0), Color3.fromRGB(180, 40, 40), f), M_.Wood, true)
+	local arch = mat(part(Vector3.new(2, 3.2, 34), CFrame.new(165 * XS, 19, 0), Color3.fromRGB(180, 40, 40), f), M_.Wood, true)
 	label(arch, Enum.NormalId.Left, "すし通り商店街", 40, Color3.fromRGB(255, 230, 150))
 	label(arch, Enum.NormalId.Right, "すし通り商店街", 40, Color3.fromRGB(255, 230, 150))
 	for z = -14, 14, 4 do
-		chochin(f, Vector3.new(165, 16.6, z), Color3.fromRGB(250, 220, 120))
+		chochin(f, Vector3.new(165 * XS, 16.6, z), Color3.fromRGB(250, 220, 120))
 	end
 
 	-- 港：灯台・大きな船・倉庫・木箱・カモメの止まるくい
-	for x = 460, 890, 18 do
+	for x = 460 * XS, 890 * XS, 18 do
 		i += 1
 		for side = -1, 1, 2 do
 			if rnd(i, side + 3) < 0.5 then
@@ -387,7 +388,7 @@ local function buildSides()
 		end
 	end
 	-- 灯台（白と赤）
-	local lh = Vector3.new(640, 0, -90)
+	local lh = Vector3.new(640 * XS, 0, -90)
 	mat(part(Vector3.new(30, 6, 30), CFrame.new(lh + Vector3.new(0, 1, 0)), Color3.fromRGB(150, 145, 135), f), M_.Rock, true)
 	for k = 0, 7 do
 		local c = if k % 2 == 0 then Color3.fromRGB(245, 245, 240) else Color3.fromRGB(215, 55, 50)
@@ -397,35 +398,35 @@ local function buildSides()
 	mat(part(Vector3.new(4, 5, 5), CFrame.new(lh + Vector3.new(0, 46.5, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(255, 240, 170), f, Enum.PartType.Cylinder), M_.Neon)
 	mat(part(Vector3.new(7, 2, 7), CFrame.new(lh + Vector3.new(0, 50, 0)), Color3.fromRGB(215, 55, 50), f), M_.SmoothPlastic)
 	-- 大きな船
-	local sp = Vector3.new(790, 0, -75)
+	local sp = Vector3.new(790 * XS, 0, -75)
 	mat(part(Vector3.new(60, 8, 14), CFrame.new(sp + Vector3.new(0, 2, 0)), Color3.fromRGB(240, 240, 240), f), M_.SmoothPlastic, true)
 	mat(part(Vector3.new(60.2, 2, 14.2), CFrame.new(sp + Vector3.new(0, -1, 0)), Color3.fromRGB(190, 50, 45), f), M_.SmoothPlastic)
 	mat(part(Vector3.new(18, 8, 10), CFrame.new(sp + Vector3.new(10, 10, 0)), Color3.fromRGB(250, 250, 250), f), M_.SmoothPlastic, true)
 	mat(part(Vector3.new(16, 1.5, 10.2), CFrame.new(sp + Vector3.new(10, 9, 0)), Color3.fromRGB(60, 120, 180), f), M_.Glass)
 	mat(part(Vector3.new(4, 9, 4), CFrame.new(sp + Vector3.new(4, 18, 0)), Color3.fromRGB(230, 70, 50), f, Enum.PartType.Cylinder), M_.SmoothPlastic).CFrame = CFrame.new(sp + Vector3.new(4, 18, 0)) * CFrame.Angles(0, 0, math.rad(90))
 	-- 倉庫
-	for k = 0, 3 do
-		local wx = 480 + k * 50
+	for k = 0, 7 do
+		local wx = 480 * XS + k * 100
 		mat(part(Vector3.new(30, 12, 18), CFrame.new(wx, 6, 34), Color3.fromHSV(0.55 + k * 0.03, 0.3, 0.75), f), M_.CorrugatedSteel, true)
 		roof(f, wx, 34, 12, 30, 18, Color3.fromRGB(150, 70, 60))
 	end
 
 	-- 山の上：松と桜、五重塔、遠くの大きな山
-	for x = 905, 1495, 16 do
+	for x = 905 * XS, 1495 * XS, 16 do
 		i += 1
 		for side = -1, 1, 2 do
 			tree(f, Vector3.new(x + rnd(i, side) * 8, 0, side * (34 + rnd(i, 5) * 30)), 10 + rnd(i, 3) * 10, if rnd(i, 9) < 0.45 then "sakura" else "pine")
 		end
 	end
-	tower(f, Vector3.new(1200, 0, -80), 18, 5, Color3.fromRGB(190, 60, 45), ROOF, 9)
+	tower(f, Vector3.new(1200 * XS, 0, -80), 18, 5, Color3.fromRGB(190, 60, 45), ROOF, 9)
 	for k = 0, 5 do
-		tourou(f, Vector3.new(1170 + k * 12, 0, -50))
+		tourou(f, Vector3.new(1200 * XS - 30 + k * 12, 0, -50))
 	end
-	mat(part(Vector3.new(700, 520, 700), CFrame.new(1250, -170, -650), Color3.fromRGB(110, 130, 160), f, Enum.PartType.Ball), M_.Slate)
-	mat(part(Vector3.new(240, 240, 240), CFrame.new(1250, -15, -650), Color3.fromRGB(250, 250, 255), f, Enum.PartType.Ball), M_.Snow)
+	mat(part(Vector3.new(700, 520, 700), CFrame.new(1250 * XS, -170, -650), Color3.fromRGB(110, 130, 160), f, Enum.PartType.Ball), M_.Slate)
+	mat(part(Vector3.new(240, 240, 240), CFrame.new(1250 * XS, -15, -650), Color3.fromRGB(250, 250, 255), f, Enum.PartType.Ball), M_.Snow)
 
 	-- 雲の上：雲のかたまり、雲のお城
-	for x = 1510, 2290, 22 do
+	for x = 1510 * XS, 2290 * XS, 22 do
 		i += 1
 		for side = -1, 1, 2 do
 			local z = side * (30 + rnd(i, side + 4) * 40)
@@ -435,7 +436,7 @@ local function buildSides()
 			end
 		end
 	end
-	local cp = Vector3.new(1900, 0, -95)
+	local cp = Vector3.new(1900 * XS, 0, -95)
 	for k = 1, 8 do
 		local sz = 30 + rnd(k, 2) * 20
 		mat(part(Vector3.new(sz, sz * 0.6, sz), CFrame.new(cp + Vector3.new(math.sin(k) * 20, 2, math.cos(k) * 15)), Color3.new(1, 1, 1), f, Enum.PartType.Ball), M_.SmoothPlastic)
@@ -446,7 +447,7 @@ local function buildSides()
 	end
 
 	-- 月：くぼみ、地球、うさぎのもちつき屋台
-	for x = 2310, 3380, 24 do
+	for x = 2310 * XS, 3380 * XS, 24 do
 		i += 1
 		for side = -1, 1, 2 do
 			local r0 = 8 + rnd(i, 2) * 14
@@ -455,9 +456,9 @@ local function buildSides()
 			mat(part(Vector3.new(0.45, r0, r0), CFrame.new(x, 0.06, cz) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(140, 140, 135), f, Enum.PartType.Cylinder), M_.Slate)
 		end
 	end
-	mat(part(Vector3.new(240, 240, 240), CFrame.new(2900, 260, -900), Color3.fromRGB(60, 120, 210), f, Enum.PartType.Ball), M_.SmoothPlastic)
-	mat(part(Vector3.new(120, 60, 200), CFrame.new(2880, 300, -820), Color3.fromRGB(80, 170, 90), f, Enum.PartType.Ball), M_.SmoothPlastic)
-	local mp = Vector3.new(2600, 0, -40)
+	mat(part(Vector3.new(240, 240, 240), CFrame.new(2900 * XS, 260, -900), Color3.fromRGB(60, 120, 210), f, Enum.PartType.Ball), M_.SmoothPlastic)
+	mat(part(Vector3.new(120, 60, 200), CFrame.new(2880 * XS, 300, -820), Color3.fromRGB(80, 170, 90), f, Enum.PartType.Ball), M_.SmoothPlastic)
+	local mp = Vector3.new(2600 * XS, 0, -40)
 	mat(part(Vector3.new(4, 3, 4), CFrame.new(mp + Vector3.new(0, 1.5, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(140, 95, 60), f, Enum.PartType.Cylinder), M_.WoodPlanks).CFrame = CFrame.new(mp + Vector3.new(0, 1.5, 0)) * CFrame.Angles(0, 0, math.rad(90))
 	mat(part(Vector3.new(3, 1, 3), CFrame.new(mp + Vector3.new(0, 3.2, 0)), Color3.new(1, 1, 1), f, Enum.PartType.Ball), M_.SmoothPlastic)
 	for _, o in { -4, 4 } do
@@ -481,9 +482,9 @@ local function buildBouncers()
 	f.Parent = root
 	for i, x in Cfg.BOUNCERS do
 		part(Vector3.new(0.4, Cfg.BOUNCE_H, 0.4), CFrame.new(x, Cfg.BOUNCE_H / 2, 0), Color3.fromRGB(240, 240, 240), f)
-		local top = part(Vector3.new(0.8, Cfg.BOUNCE_R * 2.2, Cfg.BOUNCE_R * 2.2), CFrame.new(x, Cfg.BOUNCE_H, 0) * CFrame.Angles(0, 0, math.rad(90)), if i % 2 == 0 then Color3.fromRGB(240, 80, 80) else Color3.fromRGB(250, 190, 40), f, Enum.PartType.Cylinder)
+		local top = part(Vector3.new(0.8, Cfg.BOUNCE_R * 3, Cfg.BOUNCE_R * 3), CFrame.new(x, Cfg.BOUNCE_H, 0) * CFrame.Angles(0, 0, math.rad(90)), if i % 2 == 0 then Color3.fromRGB(240, 80, 80) else Color3.fromRGB(250, 190, 40), f, Enum.PartType.Cylinder)
 		top.Name = "b" .. i
-		part(Vector3.new(0.82, Cfg.BOUNCE_R * 1.1, Cfg.BOUNCE_R * 1.1), CFrame.new(x, Cfg.BOUNCE_H + 0.02, 0) * CFrame.Angles(0, 0, math.rad(90)), Color3.new(1, 1, 1), f, Enum.PartType.Cylinder)
+		part(Vector3.new(0.82, Cfg.BOUNCE_R * 1.5, Cfg.BOUNCE_R * 1.5), CFrame.new(x, Cfg.BOUNCE_H + 0.02, 0) * CFrame.Angles(0, 0, math.rad(90)), Color3.new(1, 1, 1), f, Enum.PartType.Cylinder)
 	end
 end
 
