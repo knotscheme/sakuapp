@@ -27,15 +27,15 @@
   "files": [
    {
     "file": "st_0.png",
-    "sha": "47e3de83075bb140e7a7cec4bfced7ad06859d47"
+    "sha": "988df9a51703ac1e58d5fbc9f15d090fd6e83bae"
    },
    {
     "file": "st_1.png",
-    "sha": "a4525e3cb4d4ab60fabd7884dc92e8fea2c1da83"
+    "sha": "6dae8985077a8bfadfb4833843234027a90611ae"
    },
    {
     "file": "st_2.png",
-    "sha": "24905d3e7ff044ee1229646f78db857e8a4643c3"
+    "sha": "a4e81f6069a6400040dd085b6970c76ae04b85d0"
    }
   ]
  },
@@ -308,6 +308,18 @@
    {
     "file": "act_serenathief.png",
     "sha": "0c1f1f515c099c761ff41e5492370cd7907e0f4c"
+   },
+   {
+    "file": "g_bg.png",
+    "sha": "3345d4bb4438fe4f4d11bf48a2df7de0d84efd9b"
+   },
+   {
+    "file": "g_bg_jp.png",
+    "sha": "46139efcb0339734e346d8d6e1002fc2bd8686a3"
+   },
+   {
+    "file": "g_sil.png",
+    "sha": "73bfdfb268e8b13f6eabb983772e1f675d100cd2"
    }
   ]
  }

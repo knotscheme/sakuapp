@@ -479,6 +479,12 @@ grid_cut('board/icons_char.png', 4, 3, ['bcDash', 'bcRespawn', 'bcPierce', 'bcBl
 grid_cut('board/icons_serena.png', 2, 2, ['bcClover', 'bcFinale', 'bcShield', 'bcLucky'], 60)
 SOFT[0] = False
 
+# ガチャの演出：マシン（4）・カプセル（4色×閉じ/ひび/開き）・エフェクト（2×4）・結果のわく（4）
+grid_cut('gacha/machine.png', 4, 1, ['gmM1', 'gmM2', 'gmM3', 'gmMR'], 220)
+grid_cut('gacha/capsules.png', 4, 3, ['gcC1', 'gcC2', 'gcC3', 'gcC4', 'gcK1', 'gcK2', 'gcK3', 'gcK4', 'gcO1', 'gcO2', 'gcO3', 'gcO4'], 110)
+grid_cut('gacha/fx.png', 4, 2, ['gfSpark', 'gfRing', 'gfConf', 'gfShoot', 'gfRays', 'gfPetal', 'gfCrown', 'gfBurst'], 110)
+grid_cut('gacha/frames.png', 4, 1, ['gfr1', 'gfr2', 'gfr3', 'gfr4'], 170)
+
 # ---- 詰める（高い順に棚に並べる）
 def group_of(name):
     if name.startswith('por_'):
@@ -579,6 +585,11 @@ for ch in ['minato', 'chloe', 'rin', 'serena', 'hanachan', 'surao', 'sanen', 'nq
     x0, y0, x1, y1 = tight(k)
     big.append(single(f'act_{ch}.png', Image.fromarray(k[y0:y1, x0:x1], 'RGBA')))
     SOFT[0] = False
+big.append(single('g_bg.png', Image.open(f'{RAW}/gacha/bg.png').convert('RGB')))
+big.append(single('g_bg_jp.png', Image.open(f'{RAW}/gacha/bg_jp.png').convert('RGB')))
+_sk = key(load('gacha/silhouette.png'))
+_x0, _y0, _x1, _y1 = tight(_sk)
+big.append(single('g_sil.png', Image.fromarray(_sk[_y0:_y1, _x0:_x1], 'RGBA')))
 manifest['big'] = {'files': big}
 json.dump(manifest, open(f'{ATL}/manifest.json', 'w'), indent=1)
 for a_, t_ in ALIAS.items():
