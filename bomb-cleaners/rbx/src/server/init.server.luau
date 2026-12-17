@@ -12,6 +12,7 @@ local Grid = require(RS:WaitForChild("Shared"):WaitForChild("Grid"))
 local Stats = require(RS:WaitForChild("Shared"):WaitForChild("Stats"))
 local Data = require(script:WaitForChild("Data"))
 local Board = require(script:WaitForChild("Board"))
+local Plaza = require(script:WaitForChild("Plaza"))
 local vipOf: (number) -> boolean = function()
 	return false
 end
@@ -2570,8 +2571,12 @@ do
 end
 
 local stampT: { [number]: number } = {}
+Plaza.init(ev, Data.get, today, Data.touch)
 ev.OnServerEvent:Connect(function(plr, msg: any)
 	if type(msg) ~= "table" then
+		return
+	end
+	if Plaza.msg(plr, msg) then
 		return
 	end
 	if msg.t == "stamp" then

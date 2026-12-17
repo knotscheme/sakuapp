@@ -181,7 +181,7 @@ local stampImgW = function(i: number, h: number): number
 	end
 	return 0
 end
-local function makeStampPick(parent: Instance, pos: UDim2, anchor: Vector2): Frame
+local function makeStampPick(parent: Instance, pos: UDim2, anchor: Vector2, tName: string?): Frame
 	local f = Instance.new("Frame")
 	f.BackgroundColor3 = Color3.fromRGB(20, 28, 60)
 	f.BackgroundTransparency = 0.15
@@ -223,7 +223,7 @@ local function makeStampPick(parent: Instance, pos: UDim2, anchor: Vector2): Fra
 			l.Parent = b
 		end
 		b.Activated:Connect(function()
-			ev:FireServer({ t = "stamp", i = i })
+			ev:FireServer({ t = tName or "stamp", i = i })
 			f.Visible = false
 		end)
 	end
@@ -475,7 +475,7 @@ local buffEnd: { [string]: number }
 local myXb = 0 -- ボム数アップの数
 local myStk: { [string]: number } = {} -- 重ねたアイテムの数
 -- 強化ボード：bsp 速さ、dash うさぎの足（この時刻まで速い）、open/draw ボード画面（下で作る）
-local BX = { bsp = 0, dash = 0, open = function(_c: string) end, draw = function() end, gOpen = function() end, gRes = function(_m: any) end, gDraw = function() end, pr = false, today = 0, gTabFree = nil :: TextLabel?, homeSnd = nil :: ImageLabel?, actFace = {} :: { [string]: { number } } }
+local BX = { bsp = 0, dash = 0, open = function(_c: string) end, draw = function() end, gOpen = function() end, gRes = function(_m: any) end, gDraw = function() end, pr = false, today = 0, gTabFree = nil :: TextLabel?, homeSnd = nil :: ImageLabel?, pz = nil :: any, actFace = {} :: { [string]: { number } } }
 local myAv
 local myArrow: BillboardGui? -- 自分の頭の上の矢印
 local killBomb
@@ -1632,21 +1632,21 @@ do
 	local pages: { [string]: Frame } = {}
 	local tabBtns: { [string]: ImageButton } = {}
 	local curTab = "home"
-	local TABS = { { "home", "ホーム", "mHome" }, { "char", "キャラ", "mChar" }, { "story", "ストーリー", "mStory" }, { "battle", "対戦", "mBattle" }, { "gacha", "ガチャ", "mGacha" }, { "shop", "ショップ", "mShop" }, { "hideout", "アジト", "mHideout" } }
+	local TABS = { { "home", "ホーム", "mHome" }, { "plaza", "広場", "mPlaza" }, { "char", "キャラ", "mChar" }, { "story", "ストーリー", "mStory" }, { "battle", "対戦", "mBattle" }, { "gacha", "ガチャ", "mGacha" }, { "shop", "ショップ", "mShop" }, { "hideout", "アジト", "mHideout" } }
 	-- マンガ風のななめの板をならべる（えらんでいるタブは黄色で少し上に出る）
 	local tabBar = Instance.new("Frame")
 	tabBar.BackgroundTransparency = 1
 	tabBar.AnchorPoint = Vector2.new(0.5, 1)
 	tabBar.Position = UDim2.new(0.5, 0, 1, -6)
-	tabBar.Size = UDim2.fromOffset(#TABS * 106, 76)
+	tabBar.Size = UDim2.fromOffset(#TABS * 100 + 10, 76)
 	tabBar.Parent = hui
 	showTab = function() end
 	for i, tb in TABS do
 		local b = Instance.new("ImageButton")
 		b.BackgroundTransparency = 1
 		b.ScaleType = Enum.ScaleType.Stretch
-		b.Size = UDim2.fromOffset(110, 56)
-		b.Position = UDim2.fromOffset((i - 1) * 106, 20)
+		b.Size = UDim2.fromOffset(106, 56)
+		b.Position = UDim2.fromOffset((i - 1) * 100, 20)
 		setImg(b :: any, "tabPlate")
 		b.Parent = tabBar
 		-- アイコンは板の上に少しはみ出す（どれも同じ箱・下そろえ）
@@ -2918,6 +2918,11 @@ do
 			goPlay()
 			return
 		end
+		if name == "plaza" then
+			homeGui.Enabled = false
+			BX.pz.enter()
+			return
+		end
 		curTab = name
 		for n, f in pages do
 			f.Visible = n == name
@@ -2936,6 +2941,24 @@ do
 		drawHome()
 	end
 	drawHomeRef = drawHome
+	-- 広場（べつのモジュール）
+	BX.pz = require(script:WaitForChild("Plaza"))
+	BX.pz.init({
+		ev = ev, IMG = IMG, SS = SS, newSpr = newSpr, sprSet = sprSet, sprKill = sprKill, kForWidth = kForWidth,
+		setImg = setImg, utext = utext, homeBtnMake = homeBtnMake, sfx = sfx, toast = toast, stampImgW = stampImgW,
+		Config = Config, placeCamera = placeCamera, pgui = pgui,
+		stampPick = function(p: Instance, pos: UDim2, a: Vector2)
+			return makeStampPick(p, pos, a, "pzSt")
+		end,
+		getC = function(): string
+			local c = (prof and prof.sel) or "minato"
+			return skinSpr(c) or c
+		end,
+		onExit = function()
+			homeGui.Enabled = true
+			showTab("home")
+		end,
+	})
 	showTab("home")
 
 	openHome = function()
@@ -7224,6 +7247,12 @@ end
 
 ev.OnClientEvent:Connect(function(m)
 	if type(m) ~= "table" then
+		return
+	end
+	if type(m.t) == "string" and m.t:sub(1, 2) == "pz" then
+		if BX.pz then
+			BX.pz.msg(m)
+		end
 		return
 	end
 	if m.t == "init" then

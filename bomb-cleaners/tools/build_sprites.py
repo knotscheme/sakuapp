@@ -510,6 +510,10 @@ grid_cut('board/icons_char.png', 4, 3, ['bcDash', 'bcRespawn', 'bcPierce', 'bcBl
 grid_cut('board/icons_serena.png', 2, 2, ['bcClover', 'bcFinale', 'bcShield', 'bcLucky'], 60)
 SOFT[0] = 'unmix'  # むらさきのバラ・盾が灰色にならないように
 grid_cut('board/icons_nq_kaito.png', 4, 2, ['bcNqCrown', 'bcNqMoon', 'bcNqGuard', 'bcNqRose', 'bcKaWheel', 'bcKaBox', 'bcKaShoe', 'bcKaScarf'], 60)
+# 広場の置き物（12こ）
+grid_cut('plaza/props.png', 4, 3, ['pzFountain', 'pzBench', 'pzTree', 'pzLamp', 'pzTarget', 'pzSign', 'pzFlower', 'pzFence', 'pzGate', 'pzStage', 'pzCrate', 'pzBin'], 150)
+for _n in ['pzFountain', 'pzBench', 'pzTree', 'pzLamp', 'pzTarget', 'pzSign', 'pzFlower', 'pzFence', 'pzGate', 'pzStage', 'pzCrate', 'pzBin']:
+    SPR[_n] = (SPR[_n][0], 0.5, 0.97)  # 足もとを基準にする
 def _menu_icons():
     """下のメニューのアイコン：中のすき間は白でうめ（透けないように）、同じ大きさの箱に下そろえで入れる"""
     from scipy import ndimage
@@ -539,6 +543,22 @@ def _menu_icons():
         box.alpha_composite(im, ((BW - im.width) // 2, BH - im.height))
         add(nm, box, 0.5, 0.5)
 _menu_icons()
+
+def _plaza_icon():
+    """下のメニューの「広場」：噴水の形をこい灰色に、水だけ白くする（ほかのアイコンと同じ箱）"""
+    im = SPR['pzFountain'][0]
+    a = np.array(im).astype(np.float32)
+    water = (a[..., 2] > a[..., 0] + 25) & (a[..., 3] > 100)
+    out = np.zeros_like(a)
+    out[..., :3] = 42
+    out[..., 3] = a[..., 3]
+    out[water, :3] = 255
+    g = Image.fromarray(out.astype(np.uint8), 'RGBA')
+    g.thumbnail((96, 80), Image.LANCZOS)
+    box = Image.new('RGBA', (96, 80), (0, 0, 0, 0))
+    box.alpha_composite(g, ((96 - g.width) // 2, 80 - g.height))
+    add('mPlaza', box, 0.5, 0.5)
+_plaza_icon()
 
 def _glyphs():
     """右上の小さなボタンの記号（設定の歯車・音あり・音なし）。こい灰色で描く"""
@@ -812,6 +832,7 @@ def _hb(fn, ratio, cy):
 big.append(single('hb_battle.png', _hb('battle', 2.9, 0.4)))
 big.append(single('hb_story.png', _hb('story', 1.55, 0.5)))
 big.append(single('hb_raid.png', _hb('raid', 1.55, 0.5)))
+big.append(single('pz_floor.png', Image.open(f'{RAW}/plaza/floor.png').convert('RGB').resize((512, 512), Image.LANCZOS)))  # 広場の床
 # 大当たり確定のシルエット：立ち絵の形を夜の色でぬりつぶし、金のふちどりと後光をつける
 _act = Image.open(f'{ATL}/act_nqserena.png').convert('RGBA')
 _al = _act.split()[3].point(lambda v: 255 if v > 90 else 0)

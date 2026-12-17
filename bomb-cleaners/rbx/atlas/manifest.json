@@ -31,19 +31,19 @@
    },
    {
     "file": "st_1.png",
-    "sha": "b80266894a7dc5754e52d4ade9db1a3b9577189a"
+    "sha": "2a270de07b83b6fb8d0cd95f25f1f14a615aa745"
    },
    {
     "file": "st_2.png",
-    "sha": "d26b32be7b1d8d01fcacd7f7d783d0ff8e07baae"
+    "sha": "1b89cabf6586adca7e54d8a8cbce904de54d72ee"
    },
    {
     "file": "st_3.png",
-    "sha": "faf24ac8217a0e20d5b96b823355ad73dfeafc39"
+    "sha": "a92b9b648cca1ab2bd5a37efb97a89d8c38f14ae"
    },
    {
     "file": "st_4.png",
-    "sha": "2723e04f5fa322071c54d12d0f7b5df7745c9df9"
+    "sha": "3c17104771b1a63f55b5c36a755bd234382d6133"
    }
   ]
  },
@@ -360,6 +360,10 @@
    {
     "file": "hb_raid.png",
     "sha": "42636e8096502dcfd84e8f54abb34347e5b174ba"
+   },
+   {
+    "file": "pz_floor.png",
+    "sha": "b1cf13812dace24292b7ac38d7761ca93ad3ab70"
    },
    {
     "file": "g_sil2.png",

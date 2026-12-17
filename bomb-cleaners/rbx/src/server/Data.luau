@@ -40,6 +40,7 @@ export type Profile = {
 	gf: number, -- 無料で引いた日
 	su: number, -- ステップアップの今のステップ
 	gh: { any }, -- 引いた記録（新しい順）
+	pzb: { d: number, n: number }?, -- 広場の的あて：今日のベスト
 }
 
 local store: DataStore? = nil
