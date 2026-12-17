@@ -510,6 +510,7 @@ grid_cut('board/icons_char.png', 4, 3, ['bcDash', 'bcRespawn', 'bcPierce', 'bcBl
 grid_cut('board/icons_serena.png', 2, 2, ['bcClover', 'bcFinale', 'bcShield', 'bcLucky'], 60)
 SOFT[0] = 'unmix'  # むらさきのバラ・盾が灰色にならないように
 grid_cut('board/icons_nq_kaito.png', 4, 2, ['bcNqCrown', 'bcNqMoon', 'bcNqGuard', 'bcNqRose', 'bcKaWheel', 'bcKaBox', 'bcKaShoe', 'bcKaScarf'], 60)
+grid_cut('ui/menu_icons.png', 4, 2, ['mHome', 'mChar', 'mStory', 'mBattle', 'mGacha', 'mShop', 'mHideout', ''], 64)  # 下のメニューのアイコン
 SOFT[0] = False
 SOFT[0] = False
 
@@ -714,6 +715,30 @@ def _ic_from(half):
     return im
 big.append(single('btnSkin.png', _ic_from(0)))
 big.append(single('btnBoard.png', _ic_from(1)))
+# 下のメニューのタブ板（ななめの板・黒ふち・下半分に網点）
+def _tab_plate(fill, dot, hi):
+    W, H, SL, P = 300, 132, 24, 10
+    im = Image.new('RGBA', (W + P * 2 + 8, H + P * 2 + 8), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    poly = lambda ox, oy: [(P + SL + ox, P + oy), (P + W + ox, P + oy), (P + W - SL + ox, P + H + oy), (P + ox, P + H + oy)]
+    d.polygon(poly(7, 7), fill=(0, 0, 0, 255))
+    d.polygon(poly(0, 0), fill=fill)
+    m = Image.new('L', im.size, 0)
+    ImageDraw.Draw(m).polygon(poly(0, 0), fill=255)
+    dots = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    dd = ImageDraw.Draw(dots)
+    for y in range(P + H // 2, P + H, 9):
+        r = 1 + 3 * (y - P - H // 2) / (H / 2)
+        for x in range(P, P + W, 9):
+            xo = x + (4 if (y // 9) % 2 else 0)
+            dd.ellipse((xo - r, y - r, xo + r, y + r), fill=dot)
+    im.paste(dots, (0, 0), Image.composite(dots, Image.new('RGBA', im.size, (0, 0, 0, 0)), m).split()[3])
+    if hi:
+        d.line([(P + SL + 10, P + 9), (P + W - 6, P + 9)], fill=(255, 255, 255, 255), width=5)
+    d.line(poly(0, 0) + [poly(0, 0)[0]], fill=(0, 0, 0, 255), width=8, joint='curve')
+    return im
+big.append(single('tabPlate.png', _tab_plate((246, 241, 228, 255), (222, 214, 196, 255), False)))
+big.append(single('tabPlateOn.png', _tab_plate((255, 212, 30, 255), (240, 170, 20, 255), True)))
 # 大当たり確定のシルエット：立ち絵の形を夜の色でぬりつぶし、金のふちどりと後光をつける
 _act = Image.open(f'{ATL}/act_nqserena.png').convert('RGBA')
 _al = _act.split()[3].point(lambda v: 255 if v > 90 else 0)
