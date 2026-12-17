@@ -298,5 +298,13 @@
  "st_4.png": {
   "sha": "4a8b601a012cd12027b2cf4b0a866205b32d0e3e",
   "id": 127081517919318
+ },
+ "btnSkin.png": {
+  "sha": "9a0ee0c39e3acb03959a63edfc521e92c9e37e2c",
+  "id": 117453914395463
+ },
+ "btnBoard.png": {
+  "sha": "a333b0e06c049b9ad02ff9b2c4cc14907a7299b1",
+  "id": 104040587457056
  }
 }
