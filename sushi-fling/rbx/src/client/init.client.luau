@@ -355,7 +355,7 @@ local function draw()
 					if b and b:IsA("BasePart") then
 						b.LocalTransparencyModifier = if i <= prof.gate then 1 else 0
 						for _, d in b:GetChildren() do
-							if d:IsA("SurfaceGui") then
+							if d:IsA("SurfaceGui") or d:IsA("BillboardGui") then
 								d.Enabled = i > prof.gate
 							end
 						end
@@ -618,6 +618,7 @@ local taps: { number } = {}
 local tapReq = false
 local acc = 0
 local prevX, prevY = 0, 0
+local gateShown = false
 local camY = 0
 local sushi: Model? = nil
 local spin = 0
@@ -663,6 +664,7 @@ local function launch()
 	gauge.Visible = false
 	st = Flight.new(prof.arm, wasE(), gVal, Cfg.gateX(prof.gate or 1))
 	prevX, prevY = Cfg.LAUNCH.X, Cfg.LAUNCH.Y
+	gateShown = false
 	camY = camPos.Y
 	taps = {}
 	tapReq = false
@@ -754,6 +756,11 @@ RunService.RenderStepped:Connect(function(dt)
 					pe:Emit(30)
 				end
 			end
+			if s.gateHit and not gateShown then
+				gateShown = true
+				popText("ゴン！ ゲートが閉まってる", RED)
+				flashFace(sushi, 8, 1.2)
+			end
 			if hit then
 				bounceFx(hit)
 				popText("ぽよーん！", Color3.fromRGB(255, 150, 200))
@@ -823,9 +830,6 @@ local function showRes(m: any)
 	end
 	resF.Size = UDim2.fromOffset(300, 160)
 	TS:Create(resF, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Size = UDim2.fromOffset(380, 200) }):Play()
-	if m.gate then
-		popText("ゴン！", RED)
-	end
 	task.delay(2.6, function()
 		if lastRes == m and mode == "land" then
 			setIdle()

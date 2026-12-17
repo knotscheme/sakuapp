@@ -241,10 +241,26 @@ local function buildGates()
 			local sign = part(Vector3.new(0.6, 3.6, 9), CFrame.new(a.x, 23.8, 0), Color3.fromRGB(30, 30, 40), g)
 			label(sign, Enum.NormalId.Left, a.name, 70, YELLOW)
 			label(sign, Enum.NormalId.Right, a.name, 70, YELLOW)
-			local bar = part(Vector3.new(0.4, 21, 21), CFrame.new(a.x, 10.5, 0), Color3.fromRGB(255, 80, 80), g)
+			-- 空の上までとどく赤いかべ（寿司は高さに関係なくここで止まる）
+			local bar = part(Vector3.new(0.4, 600, 40), CFrame.new(a.x, 300, 0), Color3.fromRGB(255, 70, 70), g)
 			bar.Name = "Barrier"
 			bar.Material = Enum.Material.ForceField
-			bar.Transparency = 0.2
+			bar.Transparency = 0.1
+			local wb = Instance.new("BillboardGui")
+			wb.Size = UDim2.fromOffset(260, 80)
+			wb.StudsOffset = Vector3.new(0, -260, 0)
+			wb.MaxDistance = 1500
+			wb.LightInfluence = 0
+			wb.Parent = bar
+			local wl = Instance.new("TextLabel")
+			wl.Size = UDim2.fromScale(1, 1)
+			wl.BackgroundTransparency = 1
+			wl.Font = Enum.Font.GothamBlack
+			wl.TextSize = 24
+			wl.TextColor3 = Color3.fromRGB(255, 90, 80)
+			wl.TextStrokeTransparency = 0
+			wl.Text = "ここから先は" .. a.name .. "\nゲートを開けると行ける"
+			wl.Parent = wb
 			local lk = part(Vector3.new(0.5, 4, 4), CFrame.new(a.x - 0.3, 12, 0), Color3.fromRGB(240, 200, 60), g)
 			lk.Name = "Lock"
 			label(lk, Enum.NormalId.Left, Cfg.GATE_COST[i] .. "", 50, Color3.new(0.1, 0.1, 0.1))
