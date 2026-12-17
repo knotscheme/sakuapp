@@ -353,32 +353,29 @@ end
 draw()
 
 -- ===== 寿司（部品で作る）=====
-local function makeSushi(ghost: boolean): Model
-	local m = Instance.new("Model")
-	m.Name = "Sushi"
-	local rice = Instance.new("Part")
-	rice.Name = "Rice"
-	rice.Size = Vector3.new(2.8, 1.4, 1.6)
-	rice.Color = Color3.fromRGB(252, 250, 242)
-	rice.Material = Enum.Material.SmoothPlastic
-	rice.Anchored, rice.CanCollide, rice.CanQuery, rice.CanTouch = true, false, false, false
-	rice.Parent = m
-	local neta = Instance.new("Part")
-	neta.Name = "Neta"
-	neta.Size = Vector3.new(3.3, 0.55, 1.8)
-	neta.Color = Color3.fromRGB(215, 40, 60)
-	neta.Material = Enum.Material.Glass
-	neta.Reflectance = 0.15
-	neta.Anchored, neta.CanCollide, neta.CanQuery, neta.CanTouch = true, false, false, false
-	neta.Parent = m
-	m.PrimaryPart = rice
-	-- 顔（カメラのある +Z 側）
+-- ネタごとの見た目（色・のりを巻くか）
+type Look = { c: Color3, rice: Color3?, nori: boolean?, mat: Enum.Material?, small: boolean? }
+local LOOK: { [string]: Look } = {
+	tamago = { c = Color3.fromRGB(250, 210, 70), mat = Enum.Material.SmoothPlastic },
+	kappa = { c = Color3.fromRGB(110, 180, 60), nori = true, small = true },
+	inari = { c = Color3.fromRGB(190, 125, 55), rice = Color3.fromRGB(200, 135, 65), mat = Enum.Material.SmoothPlastic },
+	salmon = { c = Color3.fromRGB(250, 130, 80) },
+	ebi = { c = Color3.fromRGB(255, 120, 90) },
+	ika = { c = Color3.fromRGB(245, 245, 238) },
+	maguro = { c = Color3.fromRGB(215, 40, 60) },
+	hamachi = { c = Color3.fromRGB(245, 195, 175) },
+	tako = { c = Color3.fromRGB(175, 50, 80) },
+	otoro = { c = Color3.fromRGB(245, 150, 165) },
+	uni = { c = Color3.fromRGB(240, 170, 40), nori = true, small = true },
+	ikura = { c = Color3.fromRGB(245, 90, 30), nori = true, small = true, mat = Enum.Material.Neon },
+}
+local function faceGui(p: BasePart, face: Enum.NormalId, ghost: boolean)
 	local sg = Instance.new("SurfaceGui")
-	sg.Face = Enum.NormalId.Back
+	sg.Face = face
 	sg.LightInfluence = 0
 	sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 	sg.PixelsPerStud = 100
-	sg.Parent = rice
+	sg.Parent = p
 	local fi = Instance.new("ImageLabel")
 	fi.Name = "Face"
 	fi.BackgroundTransparency = 1
@@ -389,6 +386,44 @@ local function makeSushi(ghost: boolean): Model
 	fi.Size = UDim2.fromScale(0.92, 0.92)
 	fi.ImageTransparency = if ghost then 0.5 else 0
 	fi.Parent = sg
+end
+local function makeSushi(ghost: boolean, id: string?, bothSides: boolean?): Model
+	local lk = LOOK[id or "maguro"] or LOOK.maguro
+	local m = Instance.new("Model")
+	m.Name = "Sushi"
+	local rice = Instance.new("Part")
+	rice.Name = "Rice"
+	rice.Size = Vector3.new(2.8, 1.4, 1.6)
+	rice.Color = lk.rice or Color3.fromRGB(252, 250, 242)
+	rice.Material = Enum.Material.SmoothPlastic
+	rice.Anchored, rice.CanCollide, rice.CanQuery, rice.CanTouch = true, false, false, false
+	rice.Parent = m
+	local neta = Instance.new("Part")
+	neta.Name = "Neta"
+	neta.Size = if lk.small then Vector3.new(2.5, 0.5, 1.3) else Vector3.new(3.3, 0.55, 1.8)
+	neta.Color = lk.c
+	neta.Material = lk.mat or Enum.Material.Glass
+	neta.Reflectance = 0.15
+	neta.Anchored, neta.CanCollide, neta.CanQuery, neta.CanTouch = true, false, false, false
+	neta.Parent = m
+	m.PrimaryPart = rice
+	-- のり（軍艦・巻き）：顔はのりの上に
+	local facePart: BasePart = rice
+	if lk.nori then
+		local nori = Instance.new("Part")
+		nori.Name = "Nori"
+		nori.Size = Vector3.new(2.9, 1.5, 1.7)
+		nori.Color = Color3.fromRGB(35, 50, 35)
+		nori.Material = Enum.Material.SmoothPlastic
+		nori.Anchored, nori.CanCollide, nori.CanQuery, nori.CanTouch = true, false, false, false
+		nori.Parent = m
+		facePart = nori
+	end
+	-- 顔（カメラのある +Z 側。レーンでは両側）
+	faceGui(facePart, Enum.NormalId.Back, ghost)
+	if bothSides then
+		faceGui(facePart, Enum.NormalId.Front, ghost)
+	end
 	if ghost then
 		rice.Transparency, neta.Transparency = 0.5, 0.5
 	else
@@ -424,28 +459,39 @@ local function placeSushi(m: Model, x: number, y: number, spin: number)
 	local neta = m:FindFirstChild("Neta") :: Part
 	rice.CFrame = cf
 	neta.CFrame = cf * CFrame.new(0, 0.95, 0)
+	local nori = m:FindFirstChild("Nori") :: Part?
+	if nori then
+		nori.CFrame = cf * CFrame.new(0, 0.05, 0)
+	end
 end
 
 -- 寿司の顔：base はふだんの顔。1 のときだけまばたきする。flash は少しの間だけ別の顔
-type FaceSt = { img: ImageLabel, base: number, tmp: number, tmpT: number, nextBlink: number }
-local faces: { [Model]: FaceSt } = {}
+type FaceSt = { imgs: { ImageLabel }, base: number, tmp: number, tmpT: number, nextBlink: number }
+local faces: { [Instance]: FaceSt } = {}
+-- 顔の絵をまばたきさせる（key が消えたら終わり）
+local function regFace(key: Instance, imgs: { ImageLabel }): FaceSt
+	local st: FaceSt = { imgs = imgs, base = 1, tmp = 0, tmpT = 0, nextBlink = os.clock() + 0.5 + math.random() * 3 }
+	faces[key] = st
+	key.Destroying:Connect(function()
+		faces[key] = nil
+	end)
+	return st
+end
 local function faceOf(m: Model): FaceSt?
 	local f = faces[m]
 	if f then
 		return f
 	end
-	local rice = m:FindFirstChild("Rice")
-	local sg = rice and rice:FindFirstChildOfClass("SurfaceGui")
-	local im = sg and sg:FindFirstChild("Face")
-	if not im or not im:IsA("ImageLabel") then
+	local imgs = {}
+	for _, d in m:GetDescendants() do
+		if d.Name == "Face" and d:IsA("ImageLabel") then
+			table.insert(imgs, d)
+		end
+	end
+	if #imgs == 0 then
 		return nil
 	end
-	local st: FaceSt = { img = im, base = 1, tmp = 0, tmpT = 0, nextBlink = os.clock() + 1.5 }
-	faces[m] = st
-	m.Destroying:Connect(function()
-		faces[m] = nil
-	end)
-	return st
+	return regFace(m, imgs)
 end
 local function setFace(m: Model?, n: number)
 	local f = m and faceOf(m)
@@ -476,8 +522,10 @@ RunService.RenderStepped:Connect(function()
 			end
 		end
 		local want = IMG["face" .. n] or ""
-		if f.img.Image ~= want then
-			f.img.Image = want
+		for _, im in f.imgs do
+			if im.Image ~= want then
+				im.Image = want
+			end
 		end
 	end
 end)
@@ -866,7 +914,7 @@ local function lanePos(u: number): Vector3
 	local a = d / LANE_R
 	return LANE_C + Vector3.new(-hl - math.sin(a) * LANE_R, 3.45, -math.cos(a) * LANE_R)
 end
-type Plate = { p: BasePart, bb: BillboardGui?, u: number }
+type Plate = { p: BasePart, bb: BillboardGui?, u: number, s: Model?, bump: number }
 local plates: { Plate } = {}
 local laneKey = ""
 local laneU = 0
@@ -901,6 +949,9 @@ updateLane = function()
 	laneKey = key
 	for _, pl in plates do
 		pl.p:Destroy()
+		if pl.s then
+			pl.s:Destroy()
+		end
 		if pl.bb then
 			pl.bb:Destroy()
 		end
@@ -909,12 +960,26 @@ updateLane = function()
 	for i = 1, n do
 		local id = list[i]
 		local p = lpart(Vector3.new(0.25, 2.2, 2.2), CFrame.new(), if id then Color3.new(1, 1, 1) else Color3.fromRGB(200, 200, 200), Enum.PartType.Cylinder)
-		local pl: Plate = { p = p, bb = nil, u = (i - 1) / n }
+		local pl: Plate = { p = p, bb = nil, u = (i - 1) / n, s = nil, bump = 0 }
 		if id then
 			local nt = Cfg.NETA_BY[id]
+			-- 顔つきの 3D 寿司（両側に顔）
+			local sm = makeSushi(true, id, true)
+			for _, d in sm:GetDescendants() do
+				if d:IsA("BasePart") then
+					d.Transparency = 0
+				elseif d:IsA("ImageLabel") then
+					d.ImageTransparency = 0
+				end
+			end
+			placeSushi(sm, 0, 0, 0)
+			sm:ScaleTo(0.55)
+			sm.Parent = laneF
+			pl.s = sm
+			setFace(sm, 1)
 			local bb = Instance.new("BillboardGui")
-			bb.Size = UDim2.fromScale(2.6, 2.6)
-			bb.StudsOffset = Vector3.new(0, 1.2, 0)
+			bb.Size = UDim2.fromScale(2.4, 2.4)
+			bb.StudsOffset = Vector3.new(0, 0.6, 0)
 			bb.LightInfluence = 0
 			bb.MaxDistance = 90
 			bb.Active = true
@@ -924,13 +989,13 @@ updateLane = function()
 			local b = Instance.new("ImageButton")
 			b.BackgroundTransparency = 1
 			b.Size = UDim2.fromScale(1, 1)
-			b.Image = IMG["n_" .. id] or ""
-			b.ScaleType = Enum.ScaleType.Fit
+			b.Image = ""
 			b.Parent = bb
 			b.Activated:Connect(function()
 				ev:FireServer({ t = "tap", id = id })
 				floatTxt(p, "+" .. (nt.inc * Cfg.TAP_MUL))
-				TS:Create(bb, TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, true), { StudsOffset = Vector3.new(0, 2.2, 0), Size = UDim2.fromScale(3.2, 3.2) }):Play()
+				pl.bump = 1
+				flashFace(sm, if math.random() < 0.5 then 4 else 6, 0.6)
 			end)
 			pl.bb = bb
 		end
@@ -940,7 +1005,14 @@ end
 RunService.Heartbeat:Connect(function(dt)
 	laneU += dt * 0.035
 	for _, pl in plates do
-		pl.p.CFrame = CFrame.new(lanePos(laneU + pl.u)) * CFrame.Angles(0, 0, math.rad(90))
+		local pos = lanePos(laneU + pl.u)
+		pl.p.CFrame = CFrame.new(pos) * CFrame.Angles(0, 0, math.rad(90))
+		if pl.s then
+			-- つつくとぴょんと跳ねる
+			pl.bump = math.max(0, pl.bump - dt * 3)
+			local h = math.sin(pl.bump * math.pi) * 1.2
+			pl.s:PivotTo(CFrame.new(pos + Vector3.new(0, 0.51 + h, 0)) * CFrame.Angles(0, 0, math.sin(pl.bump * 12) * 0.2 * pl.bump))
+		end
 	end
 end)
 
@@ -1027,8 +1099,30 @@ local function drawBook()
 		c.ZIndex = 12
 		c.Parent = grid
 		round(c, 12)
-		local im = img(c, "n_" .. nt.id, UDim2.fromOffset(56, 56), UDim2.fromOffset(4, 4))
-		im.ZIndex = 13
+		-- 顔つきの 3D 寿司
+		local vp = Instance.new("ViewportFrame")
+		vp.BackgroundTransparency = 1
+		vp.Size = UDim2.fromOffset(60, 60)
+		vp.Position = UDim2.fromOffset(2, 2)
+		vp.ZIndex = 13
+		vp.Parent = c
+		local sm = makeSushi(true, nt.id)
+		for _, d in sm:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Transparency = 0
+			elseif d:IsA("SurfaceGui") then
+				d:Destroy()
+			end
+		end
+		placeSushi(sm, 0, 0, 0)
+		sm:PivotTo(CFrame.Angles(0, math.rad(-18), 0))
+		sm.Parent = vp
+		local vc = Instance.new("Camera")
+		vc.FieldOfView = 40
+		vc.CFrame = CFrame.lookAt(Vector3.new(0, 1.3, 5.6), Vector3.new(0, 0.2, 0))
+		vc.Parent = vp
+		vp.CurrentCamera = vc
+		local im = vp
 		local nm = txt(c, UDim2.new(1, -62, 0, 22), UDim2.fromOffset(60, 6), 15, Color3.fromRGB(80, 45, 20))
 		nm.TextStrokeTransparency = 1
 		nm.TextXAlignment = Enum.TextXAlignment.Left
@@ -1044,12 +1138,16 @@ local function drawBook()
 		ic.ZIndex = 13
 		ic.Text = "レーンで +" .. nt.inc .. " / 秒"
 		if cnt > 0 then
+			-- 顔（ViewportFrame には顔の絵が出ないので上に重ねる）
+			local fc = img(vp, "face1", UDim2.fromScale(0.42, 0.42), UDim2.fromScale(0.5, 0.6), Vector2.new(0.5, 0.5))
+			fc.ZIndex = 14
+			regFace(fc, { fc })
 			nm.Text = nt.n
 			ct.Text = "× " .. cnt
 		else
 			-- まだ持っていないネタはかげだけ
 			im.ImageColor3 = Color3.new(0, 0, 0)
-			im.ImageTransparency = 0.5
+			im.ImageTransparency = 0.4
 			nm.Text = "？？？"
 			ct.Text = ""
 		end
