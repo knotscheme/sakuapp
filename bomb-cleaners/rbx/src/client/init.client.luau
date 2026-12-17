@@ -475,7 +475,7 @@ local buffEnd: { [string]: number }
 local myXb = 0 -- ボム数アップの数
 local myStk: { [string]: number } = {} -- 重ねたアイテムの数
 -- 強化ボード：bsp 速さ、dash うさぎの足（この時刻まで速い）、open/draw ボード画面（下で作る）
-local BX = { bsp = 0, dash = 0, open = function(_c: string) end, draw = function() end, gOpen = function() end, gRes = function(_m: any) end, gDraw = function() end, pr = false, today = 0, gTabFree = nil :: TextLabel?, homeSnd = nil :: ImageLabel?, pz = nil :: any, actFace = {} :: { [string]: { number } } }
+local BX = { bsp = 0, dash = 0, open = function(_c: string) end, draw = function() end, gOpen = function() end, gRes = function(_m: any) end, gDraw = function() end, pr = false, today = 0, gTabFree = nil :: TextLabel?, homeSnd = nil :: ImageLabel?, pz = nil :: any, stPick = function(_st: any) end, actFace = {} :: { [string]: { number } } }
 local myAv
 local myArrow: BillboardGui? -- 自分の頭の上の矢印
 local killBomb
@@ -2068,30 +2068,89 @@ do
 		l.ZIndex = 6
 		local info = utext(f, UDim2.new(1, -30, 0, 13), UDim2.new(0.5, 0, 0, 166), 11, YEL, Vector2.new(0.5, 0))
 		info.ZIndex = 6
-		local b, bl = homeBtnMake(f, "ひとりで", UDim2.fromOffset(62, 28), UDim2.new(0.5, -2, 0, 184), Vector2.new(1, 0))
+		-- あそぶ：押すと「ひとりで／仲間を集める」をえらぶ
+		local b, bl = homeBtnMake(f, "あそぶ", UDim2.fromOffset(120, 30), UDim2.new(0.5, 0, 0, 183), Vector2.new(0.5, 0))
 		b.ZIndex = 6
 		bl.ZIndex = 7
 		b.Activated:Connect(function()
 			local st = Config.Story[stCards[i].gi]
 			if b.Active and st then
-				ev:FireServer({ t = "story", c = st.id, w = curWho(), d = storyDiff })
-				showTpLoad("story")
-				toast("現場へ移動中…")
+				BX.stPick(st)
 			end
 		end)
-		-- みんなで：同じステージの仲間を募集（だれでも）
-		local mb, mbl = homeBtnMake(f, "みんなで", UDim2.fromOffset(62, 28), UDim2.new(0.5, 2, 0, 184), Vector2.new(0, 0))
-		mb.ZIndex = 6
-		mbl.ZIndex = 7
-		mb.Activated:Connect(function()
-			local st = Config.Story[stCards[i].gi]
-			if mb.Active and st then
-				ev:FireServer({ t = "storyQ", c = st.id, w = curWho(), d = storyDiff })
-			end
-		end)
+		local mb, mbl = b, bl
 		stCards[i] = { f = f, l = l, b = b, bl = bl, gi = i, mb = mb, mbl = mbl, bg = bgImg, foe = foe, shade = shade, frame = frame, lock = lock, boss = boss, stars = stars, id = idL, info = info }
 	end
 
+	do
+		-- あそび方をえらぶ（ひとりで／仲間を集める）
+		local g = Instance.new("ScreenGui")
+		g.Name = "BC_StPick"
+		g.ResetOnSpawn = false
+		g.IgnoreGuiInset = true
+		g.DisplayOrder = 15
+		g.Enabled = false
+		g.Parent = pgui
+		local dim = Instance.new("TextButton")
+		dim.Text = ""
+		dim.AutoButtonColor = false
+		dim.BackgroundColor3 = Color3.new(0, 0, 0)
+		dim.BackgroundTransparency = 0.45
+		dim.Size = UDim2.fromScale(1, 1)
+		dim.Parent = g
+		local box = card(g, UDim2.fromOffset(460, 300), UDim2.fromScale(0.5, 0.5))
+		box.AnchorPoint = Vector2.new(0.5, 0.5)
+		local us = Instance.new("UIScale")
+		us.Parent = box
+		local function fit()
+			local vp = workspace.CurrentCamera.ViewportSize
+			us.Scale = math.clamp(math.min(vp.X / 620, vp.Y / 400), 0.6, 1.3)
+		end
+		fit()
+		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
+		local ttl = utext(box, UDim2.new(1, -30, 0, 28), UDim2.new(0.5, 0, 0, 14), 20, YEL, Vector2.new(0.5, 0))
+		local sub = utext(box, UDim2.new(1, -30, 0, 18), UDim2.new(0.5, 0, 0, 44), 14, CREAM, Vector2.new(0.5, 0))
+		local cur: any = nil
+		local function opt(y: number, name: string, desc: string, act: () -> ())
+			local ob, ol = homeBtnMake(box, name, UDim2.fromOffset(170, 54), UDim2.new(0, 24, 0, y))
+			ol.TextSize = 20
+			local d = utext(box, UDim2.fromOffset(236, 54), UDim2.new(0, 204, 0, y), 13, CREAM)
+			d.TextXAlignment = Enum.TextXAlignment.Left
+			d.TextWrapped = true
+			d.Text = desc
+			ob.Activated:Connect(function()
+				g.Enabled = false
+				if cur then
+					act()
+				end
+			end)
+		end
+		opt(76, "ひとりで", "すぐに始まります。", function()
+			ev:FireServer({ t = "story", c = cur.id, w = curWho(), d = storyDiff })
+			showTpLoad("story")
+			toast("現場へ移動中…")
+		end)
+		opt(142, "仲間を集める", "最大" .. Config.Coop.MAX .. "人。そろうか " .. Config.Coop.QUEUE_WAIT .. " 秒たつと出発します（そろわなくても出発）。", function()
+			ev:FireServer({ t = "storyQ", c = cur.id, w = curWho(), d = storyDiff })
+		end)
+		local hint = utext(box, UDim2.new(1, -30, 0, 18), UDim2.new(0.5, 0, 0, 206), 12, Color3.fromRGB(170, 176, 220), Vector2.new(0.5, 0))
+		hint.Text = "ほかの人の募集は、右の「募集中」からタップで参加できます"
+		local cb = homeBtnMake(box, "もどる", UDim2.fromOffset(130, 40), UDim2.new(0.5, 0, 1, -16), Vector2.new(0.5, 1))
+		cb.Activated:Connect(function()
+			g.Enabled = false
+		end)
+		dim.Activated:Connect(function()
+			g.Enabled = false
+		end)
+		BX.stPick = function(st: any)
+			cur = st
+			local ci = Stats.charIndex(curWho()) or 1
+			local dn = Config.StoryDiff[storyDiff]
+			ttl.Text = st.id .. "　" .. st.sub
+			sub.Text = Config.Characters[ci].name .. "編　" .. (if dn then dn.name else "")
+			g.Enabled = true
+		end
+	end
 	-- みんなで：自分の募集の様子と、募集中のストーリーの一覧
 	local sBar = card(pStory, UDim2.fromOffset(240, 70), UDim2.new(0.5, 142, 0, 104))
 	sBar.Visible = false
@@ -2104,7 +2163,7 @@ do
 		ev:FireServer({ t = "coopCancel" })
 	end)
 	local sListT = utext(pStory, UDim2.fromOffset(240, 20), UDim2.new(0.5, 142, 0, 184), 13, YEL)
-	sListT.Text = "仲間を募集中のストーリー（タップで参加）"
+	sListT.Text = "募集中（タップで参加）"
 	sListT.Visible = false
 	-- 右の募集欄が出ていないときは、カードを真ん中に寄せる
 	local function layStory()
@@ -2116,15 +2175,15 @@ do
 	sBar:GetPropertyChangedSignal("Visible"):Connect(layStory)
 	sListT:GetPropertyChangedSignal("Visible"):Connect(layStory)
 	layStory()
-	type SQRow = { b: ImageButton, l: TextLabel, stage: string }
+	type SQRow = { b: ImageButton, l: TextLabel, stage: string, who: string, d: number }
 	local sRows: { SQRow } = {}
 	for i = 1, 3 do
 		local b, l = homeBtnMake(pStory, "", UDim2.fromOffset(240, 34), UDim2.new(0.5, 142, 0, 206 + (i - 1) * 38))
 		b.Visible = false
-		local row: SQRow = { b = b, l = l, stage = "" }
+		local row: SQRow = { b = b, l = l, stage = "", who = "minato", d = 1 }
 		b.Activated:Connect(function()
 			if row.stage ~= "" then
-				ev:FireServer({ t = "storyQ", c = row.stage })
+				ev:FireServer({ t = "storyQ", c = row.stage, w = row.who, d = row.d })
 			end
 		end)
 		sRows[i] = row
@@ -2136,13 +2195,13 @@ do
 			if n >= 3 then
 				break
 			end
-			if e.stage ~= sQueued then
+			if e.k ~= sQueued then
 				n += 1
 				local r = sRows[n]
 				local ci = Stats.charIndex(e.who or "minato") or 1
-				r.stage = e.stage
+				r.stage, r.who, r.d = e.stage, e.who or "minato", e.d or 1
 				local dn = Config.StoryDiff[e.d or 1]
-				r.l.Text = e.stage .. "　" .. Config.Characters[ci].name .. "編　" .. (if dn then dn.name .. "　" else "") .. e.n .. "/" .. Config.Coop.MAX
+				r.l.Text = "参加　" .. Config.Characters[ci].name .. "編 " .. e.stage .. "　" .. (if dn then dn.name .. "　" else "") .. e.n .. "/" .. Config.Coop.MAX .. "人"
 				r.b.Visible = true
 			end
 		end
@@ -2700,7 +2759,7 @@ do
 			sQueued = nil
 			sBar.Visible = false
 		elseif isStory then
-			sQueued = m.stage
+			sQueued = m.r
 			sBar.Visible = true
 			queued = nil
 			qBar.Visible = false
@@ -2708,7 +2767,8 @@ do
 				sTxt.Text = "出発！　現場へ移動中…"
 				showTpLoad("story")
 			else
-				sTxt.Text = string.format("%s　仲間を募集中　%d/%d人　あと %d 秒で出発", m.stage or "", m.n or 1, Config.Coop.MAX, m.sec or 0)
+				local ci = Stats.charIndex(m.who or "minato") or 1
+				sTxt.Text = string.format("%s編 %s　仲間を募集中　%d/%d人\nあと %d 秒で出発", Config.Characters[ci].name, m.stage or "", m.n or 1, Config.Coop.MAX, m.sec or 0)
 			end
 		else
 			sQueued = nil
@@ -2894,8 +2954,7 @@ do
 				sc2.info.Text = "初回クリア " .. st.coins .. " コイン"
 				sc2.info.TextColor3 = YEL
 			end
-			btnState(sc2.b, sc2.bl, if open then "ひとりで" else "ロック", open)
-			btnState(sc2.mb, sc2.mbl, "みんなで", open)
+			btnState(sc2.b, sc2.bl, if open then "あそぶ" else "ロック", open)
 		end
 		for i, c in Config.Characters do
 			local r = spRows[i]
@@ -5769,7 +5828,7 @@ do
 				table.insert(lines, "<font color=\"#7CFF8A\">初回クリアボーナス！</font>")
 			end
 			if m.norec then
-				table.insert(lines, "<font color=\"#9AA0C8\" size=\"15\">まだ進んでいないステージなので、記録と★は付きません</font>")
+				table.insert(lines, "<font color=\"#9AA0C8\" size=\"15\">このキャラを持っていないので、記録と★は付きません（コインはもらえます）</font>")
 			end
 			for _, nm in (m.unlocked or {}) do
 				table.insert(lines, "<font color=\"#7CFF8A\">" .. nm .. "</font>")

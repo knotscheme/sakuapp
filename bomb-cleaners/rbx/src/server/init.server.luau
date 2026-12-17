@@ -1785,7 +1785,7 @@ local function coopInfo()
 		for _, u in q.uids do
 			local pl = Players:GetPlayerByUserId(u)
 			if pl then
-				ev:FireClient(pl, { t = "coopQ", r = rid, n = #q.uids, sec = sec, stage = q.stage, who = q.who })
+				ev:FireClient(pl, { t = "coopQ", r = rid, n = #q.uids, sec = sec, stage = q.stage, who = q.who, d = q.d })
 			end
 		end
 	end
@@ -1815,7 +1815,7 @@ local function storyQs()
 	local list = {}
 	for _, q in coopQ do
 		if q.kind == "story" and #q.uids > 0 and #q.uids < Config.Coop.MAX then
-			table.insert(list, { stage = q.stage, who = q.who, d = q.d or 1, n = #q.uids, sec = math.max(0, math.ceil(Config.Coop.QUEUE_WAIT - (now() - q.t0))) })
+			table.insert(list, { k = q.key, stage = q.stage, who = q.who, d = q.d or 1, n = #q.uids, sec = math.max(0, math.ceil(Config.Coop.QUEUE_WAIT - (now() - q.t0))) })
 		end
 	end
 	if #list > 0 or not sQsEmpty then
@@ -2406,36 +2406,34 @@ local function lobby(plr: Player, msg: any): boolean
 		ev:FireClient(plr, { t = "coopQ", r = "" })
 		coopInfo()
 	elseif msg.t == "storyQ" then
-		-- ストーリーをみんなで：同じステージの募集があれば入る、なければ募集を始める
+		-- ストーリーをみんなで：同じキャラの編・ステージ・難しさの募集があれば入る、なければ募集を始める
 		local idx = storyIndex(c)
 		if not STORY_MODE and idx then
-			local key = "s:" .. c
+			local who = if type(msg.w) == "string" and Stats.charIndex(msg.w) and not Config.Characters[Stats.charIndex(msg.w) :: number].noStory then msg.w else "minato"
+			local d = if type(msg.d) == "number" and Config.StoryDiff[math.floor(msg.d)] then math.floor(msg.d) else 1
+			local key = "s:" .. who .. ":" .. c .. ":" .. d
 			local q = coopQ[key]
 			if q and table.find(q.uids, uid) then
 				return true
 			end
 			local ok = false
 			if q and #q.uids > 0 then
-				for _, ch2 in Config.Characters do
-					if storyOpen(prof, ch2.id, idx) then
-						ok = true
-					end
-				end
-				if ok and #q.uids < Config.Coop.MAX then
+				-- 人の募集に参加：だれでも入れる（そのキャラを持っていればクリアが記録される）
+				ok = #q.uids < Config.Coop.MAX
+				if ok then
 					qLeave(uid)
 					table.insert(q.uids, uid)
+				else
+					ev:FireClient(plr, { t = "toast", text = "その募集はもう満員です" })
 				end
 			else
-				local who = if type(msg.w) == "string" and Stats.charIndex(msg.w) and not Config.Characters[Stats.charIndex(msg.w) :: number].noStory then msg.w else "minato"
 				ok = storyOpen(prof, who, idx)
 				if ok then
 					qLeave(uid)
-					local d = if type(msg.d) == "number" and Config.StoryDiff[math.floor(msg.d)] then math.floor(msg.d) else 1
-					coopQ[key] = { uids = { uid }, t0 = now(), kind = "story", stage = c, who = who, lead = uid, d = d }
+					coopQ[key] = { key = key, uids = { uid }, t0 = now(), kind = "story", stage = c, who = who, lead = uid, d = d }
+				else
+					ev:FireClient(plr, { t = "toast", text = "まだ遊べないステージです" })
 				end
-			end
-			if not ok then
-				ev:FireClient(plr, { t = "toast", text = "まだ遊べないステージです" })
 			end
 			coopInfo()
 			storyQs()
@@ -3130,7 +3128,7 @@ storyEnd = function(clear: boolean)
 			local key = skey(story.who, st.id)
 			local prev = prof.st[key]
 			-- 記録が付くのは、このステージがもう遊べる人だけ（ついていっただけの人はコインのみ）
-			local rec = storyOpen(prof, story.who, story.idx)
+			local rec = storyOpen(prof, story.who, story.idx) or (story.n > 1 and prof.own[story.who] == true)
 			local first = clear and rec and prev == nil
 			local coins = if not clear then 0 elseif first then st.coins else st.again
 			coins = math.floor(coins * (Config.StoryDiff[story.diff] or Config.StoryDiff[1]).coin)
