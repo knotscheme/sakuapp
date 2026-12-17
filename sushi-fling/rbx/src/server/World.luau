@@ -3,6 +3,7 @@
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local Cfg = require(RS:WaitForChild("Shared"):WaitForChild("Cfg"))
+local IMG = require(RS:WaitForChild("Shared"):WaitForChild("Img"))
 
 local M = {}
 local root: Folder
@@ -229,21 +230,29 @@ local function buildCustomers()
 		local m = Instance.new("Model")
 		m.Name = "c" .. i
 		m.Parent = f
-		local skin = Color3.fromRGB(255, 220, 190)
 		part(Vector3.new(1.4, 3, 2), CFrame.new(x, 1.5, 0), who.c, m)
-		local head = part(Vector3.new(2.4, 2.4, 2.4), CFrame.new(x, 4.2, 0), if who.n == "ねこ" or who.n == "カモメ" or who.n == "うさぎ" or who.n == "龍" or who.n == "宇宙人" then who.c else skin, m, Enum.PartType.Ball)
+		-- 頭：見えない玉に、カメラを向く顔の絵
+		local head = part(Vector3.new(2.4, 2.4, 2.4), CFrame.new(x, 4.3, 0), who.c, m, Enum.PartType.Ball)
 		head.Name = "Head"
+		head.Transparency = 1
 		m.PrimaryPart = head
-		-- 目と口（店のほう = -X を向く）
-		for _, z in { -0.45, 0.45 } do
-			local e = part(Vector3.new(0.3, 0.42, 0.3), CFrame.new(x - 1.12, 4.45, z), Color3.fromRGB(25, 25, 25), m, Enum.PartType.Ball)
-			e.Name = "Eye"
-		end
-		local mouth = part(Vector3.new(0.2, 0.3, 0.7), CFrame.new(x - 1.15, 3.75, 0), Color3.fromRGB(200, 60, 70), m)
-		mouth.Name = "Mouth"
+		local fb = Instance.new("BillboardGui")
+		fb.Name = "FaceBB"
+		fb.Size = UDim2.fromScale(3.4, 3.4)
+		fb.LightInfluence = 0
+		fb.MaxDistance = 400
+		fb.Adornee = head
+		fb.Parent = head
+		local fi = Instance.new("ImageLabel")
+		fi.Name = "Face"
+		fi.BackgroundTransparency = 1
+		fi.Size = UDim2.fromScale(1, 1)
+		fi.ScaleType = Enum.ScaleType.Fit
+		fi.Image = IMG["cu" .. who.f] or ""
+		fi.Parent = fb
 		local bb = Instance.new("BillboardGui")
 		bb.Size = UDim2.fromOffset(90, 22)
-		bb.StudsOffset = Vector3.new(0, 2.2, 0)
+		bb.StudsOffset = Vector3.new(0, 2.6, 0)
 		bb.MaxDistance = 70
 		bb.LightInfluence = 0
 		bb.Adornee = head

@@ -56,3 +56,22 @@ for i, n in enumerate(NAMES):
     cell = cell.crop((max(0, b[0] - 4), max(0, b[1] - 4), min(cell.width, b[2] + 4), min(cell.height, b[3] + 4)))
     cell.save(f'{OUT}/{n}.png')
     print(n, cell.size)
+
+
+def grid(path, cols, rows, names, pad=6):
+    im = key(Image.open(path))
+    W, H = im.size
+    cw, ch = W // cols, H // rows
+    for i, n in enumerate(names):
+        r, c = divmod(i, cols)
+        cell = im.crop((c * cw + pad, r * ch + pad, (c + 1) * cw - pad, (r + 1) * ch - pad))
+        b = bbox(cell)
+        cell = cell.crop((max(0, b[0] - 4), max(0, b[1] - 4), min(cell.width, b[2] + 4), min(cell.height, b[3] + 4)))
+        cell.save(f'{OUT}/{n}.png')
+        print(n, cell.size)
+
+
+# お客さんの顔（Cfg の who の f の番号と同じ順）
+grid('assets/raw/cust.png', 4, 3, [f'cu{i}' for i in range(1, 13)])
+# ネタ
+grid('assets/raw/neta.png', 4, 3, ['n_tamago', 'n_kappa', 'n_inari', 'n_salmon', 'n_ebi', 'n_ika', 'n_maguro', 'n_hamachi', 'n_tako', 'n_otoro', 'n_uni', 'n_ikura'])

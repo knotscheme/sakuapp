@@ -292,14 +292,14 @@ local function makeSushi(ghost: boolean): Model
 	m.Name = "Sushi"
 	local rice = Instance.new("Part")
 	rice.Name = "Rice"
-	rice.Size = Vector3.new(2.2, 1.1, 1.3)
+	rice.Size = Vector3.new(2.8, 1.4, 1.6)
 	rice.Color = Color3.fromRGB(252, 250, 242)
 	rice.Material = Enum.Material.SmoothPlastic
 	rice.Anchored, rice.CanCollide, rice.CanQuery, rice.CanTouch = true, false, false, false
 	rice.Parent = m
 	local neta = Instance.new("Part")
 	neta.Name = "Neta"
-	neta.Size = Vector3.new(2.6, 0.45, 1.5)
+	neta.Size = Vector3.new(3.3, 0.55, 1.8)
 	neta.Color = Color3.fromRGB(215, 40, 60)
 	neta.Material = Enum.Material.Glass
 	neta.Reflectance = 0.15
@@ -357,7 +357,7 @@ local function placeSushi(m: Model, x: number, y: number, spin: number)
 	local rice = m:FindFirstChild("Rice") :: Part
 	local neta = m:FindFirstChild("Neta") :: Part
 	rice.CFrame = cf
-	neta.CFrame = cf * CFrame.new(0, 0.75, 0)
+	neta.CFrame = cf * CFrame.new(0, 0.95, 0)
 end
 
 -- 寿司の顔：base はふだんの顔。1 のときだけまばたきする。flash は少しの間だけ別の顔
@@ -428,20 +428,10 @@ local function custEat(i: number, perfect: boolean)
 	if not m or not head then
 		return
 	end
-	local mouth = m:FindFirstChild("Mouth") :: BasePart?
-	if mouth then
-		local s0 = mouth.Size
-		mouth.Size = Vector3.new(s0.X, 0.9, 1.1)
-		task.delay(0.35, function()
-			mouth.Size = s0
-		end)
-	end
-	-- 頭・目・口をいっしょにぴょんぴょん
-	for _, pt in m:GetChildren() do
-		if pt:IsA("BasePart") and pt.Position.Y > 3 then
-			local c0 = pt.CFrame
-			TS:Create(pt, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 3, true), { CFrame = c0 + Vector3.new(0, 0.6, 0) }):Play()
-		end
+	-- 顔がぴょんぴょん
+	local fb = head:FindFirstChild("FaceBB")
+	if fb and fb:IsA("BillboardGui") then
+		TS:Create(fb, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 3, true), { StudsOffset = Vector3.new(0, 0.8, 0), Size = UDim2.fromScale(4, 4) }):Play()
 	end
 	local bb = Instance.new("BillboardGui")
 	bb.Size = UDim2.fromOffset(200, 50)
@@ -517,8 +507,8 @@ local function startAim()
 	sushi = makeSushi(false)
 	placeSushi(sushi :: Model, Cfg.LAUNCH.X, Cfg.LAUNCH.Y, 0)
 	cam.CameraType = Enum.CameraType.Scriptable
-	camPos = Vector3.new(-16, 11, 20)
-	cam.CFrame = CFrame.lookAt(camPos, Vector3.new(30, 5, 0))
+	camPos = Vector3.new(-5, 8.5, 12)
+	cam.CFrame = CFrame.lookAt(camPos, Vector3.new(4, 6, 0))
 end
 
 local function launch()
@@ -617,16 +607,18 @@ RunService.RenderStepped:Connect(function(dt)
 				flashFace(sushi, 5, 0.5)
 			end
 		end
-		spin -= dt * 9
+		spin += dt
 		if sushi then
-			placeSushi(sushi :: Model, s.x, s.y, if s.done then 0 else spin)
+			-- くるくる回すと顔が見えないので、ゆらゆら傾けるだけ（上がるときは上向き）
+			local tilt = math.clamp(s.vy / 60, -0.5, 0.5) + math.sin(spin * 7) * 0.15
+			placeSushi(sushi :: Model, s.x, s.y, if s.done then 0 else tilt)
 		end
 		distL.Text = math.floor(math.max(0, s.x - Cfg.LAUNCH.X)) .. " m"
 		areaL.Text = (Cfg.areaAt(s.x)).name
 		-- カメラ：横から追いかける
-		local want = Vector3.new(s.x - 18, math.max(s.y + 7, 9), 24 + math.min(s.y * 0.3, 12))
-		camPos = camPos:Lerp(want, math.min(1, dt * 5))
-		cam.CFrame = CFrame.lookAt(camPos, Vector3.new(s.x + 8, s.y * 0.8 + 2, 0))
+		local want = Vector3.new(s.x - 6, s.y + 2.5, 13)
+		camPos = camPos:Lerp(want, math.min(1, dt * 8))
+		cam.CFrame = CFrame.lookAt(camPos, Vector3.new(s.x + 3, s.y + 0.3, 0))
 		if s.done then
 			landed()
 		end

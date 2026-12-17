@@ -40,14 +40,15 @@ do
 end
 
 -- エリア（x がこれ以上で、そのエリア）
-export type Area = { x: number, name: string, ground: Color3, pay: number, who: { { n: string, c: Color3 } } }
+export type Who = { n: string, c: Color3, f: number }
+export type Area = { x: number, name: string, ground: Color3, pay: number, who: { Who } }
 C.AREAS = {
-	{ x = 0, name = "店の前", ground = Color3.fromRGB(150, 200, 110), pay = 5, who = { { n = "近所の子", c = Color3.fromRGB(255, 170, 90) }, { n = "ねこ", c = Color3.fromRGB(240, 230, 220) } } },
-	{ x = 150, name = "商店街", ground = Color3.fromRGB(200, 185, 160), pay = 12, who = { { n = "学生", c = Color3.fromRGB(60, 70, 130) }, { n = "会社員", c = Color3.fromRGB(70, 70, 80) } } },
-	{ x = 450, name = "港", ground = Color3.fromRGB(170, 180, 190), pay = 25, who = { { n = "漁師", c = Color3.fromRGB(60, 120, 170) }, { n = "カモメ", c = Color3.fromRGB(250, 250, 250) } } },
-	{ x = 900, name = "山の上", ground = Color3.fromRGB(110, 160, 90), pay = 50, who = { { n = "お相撲さん", c = Color3.fromRGB(240, 200, 170) }, { n = "天狗", c = Color3.fromRGB(210, 60, 50) } } },
-	{ x = 1500, name = "雲の上", ground = Color3.fromRGB(235, 240, 255), pay = 100, who = { { n = "雷さま", c = Color3.fromRGB(250, 220, 60) }, { n = "龍", c = Color3.fromRGB(60, 170, 120) } } },
-	{ x = 2300, name = "月", ground = Color3.fromRGB(200, 200, 190), pay = 200, who = { { n = "うさぎ", c = Color3.fromRGB(255, 255, 255) }, { n = "宇宙人", c = Color3.fromRGB(140, 230, 140) } } },
+	{ x = 0, name = "店の前", ground = Color3.fromRGB(150, 200, 110), pay = 5, who = { { n = "近所の子", c = Color3.fromRGB(255, 170, 90), f = 1 }, { n = "ねこ", c = Color3.fromRGB(240, 230, 220), f = 2 } } },
+	{ x = 150, name = "商店街", ground = Color3.fromRGB(200, 185, 160), pay = 12, who = { { n = "学生", c = Color3.fromRGB(60, 70, 130), f = 3 }, { n = "会社員", c = Color3.fromRGB(70, 70, 80), f = 4 } } },
+	{ x = 450, name = "港", ground = Color3.fromRGB(170, 180, 190), pay = 25, who = { { n = "漁師", c = Color3.fromRGB(60, 120, 170), f = 5 }, { n = "カモメ", c = Color3.fromRGB(250, 250, 250), f = 6 } } },
+	{ x = 900, name = "山の上", ground = Color3.fromRGB(110, 160, 90), pay = 50, who = { { n = "お相撲さん", c = Color3.fromRGB(240, 200, 170), f = 7 }, { n = "天狗", c = Color3.fromRGB(210, 60, 50), f = 8 } } },
+	{ x = 1500, name = "雲の上", ground = Color3.fromRGB(235, 240, 255), pay = 100, who = { { n = "雷さま", c = Color3.fromRGB(250, 220, 60), f = 9 }, { n = "龍", c = Color3.fromRGB(60, 170, 120), f = 10 } } },
+	{ x = 2300, name = "月", ground = Color3.fromRGB(200, 200, 190), pay = 200, who = { { n = "うさぎ", c = Color3.fromRGB(255, 255, 255), f = 11 }, { n = "宇宙人", c = Color3.fromRGB(140, 230, 140), f = 12 } } },
 } :: { Area }
 
 function C.areaAt(x: number): (Area, number)
@@ -61,7 +62,7 @@ function C.areaAt(x: number): (Area, number)
 end
 
 -- お客さんの種類（場所で決まる）
-function C.custWho(i: number): { n: string, c: Color3 }
+function C.custWho(i: number): Who
 	local a = C.areaAt(C.CUST_X[i])
 	return a.who[(i % #a.who) + 1]
 end
