@@ -2098,13 +2098,13 @@ do
 		dim.BackgroundTransparency = 0.45
 		dim.Size = UDim2.fromScale(1, 1)
 		dim.Parent = g
-		local box = card(g, UDim2.fromOffset(500, 360), UDim2.fromScale(0.5, 0.5))
+		local box = card(g, UDim2.fromOffset(540, 360), UDim2.fromScale(0.5, 0.5))
 		box.AnchorPoint = Vector2.new(0.5, 0.5)
 		local us = Instance.new("UIScale")
 		us.Parent = box
 		local function fit()
 			local vp = workspace.CurrentCamera.ViewportSize
-			us.Scale = math.clamp(math.min(vp.X / 660, vp.Y / 460), 0.6, 1.3)
+			us.Scale = math.clamp(math.min(vp.X / 700, vp.Y / 460), 0.6, 1.3)
 		end
 		fit()
 		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
@@ -2122,7 +2122,7 @@ do
 		row.Parent = box
 		local ll = Instance.new("UIListLayout")
 		ll.FillDirection = Enum.FillDirection.Horizontal
-		ll.Padding = UDim.new(0, 6)
+		ll.Padding = UDim.new(0, 4)
 		ll.VerticalAlignment = Enum.VerticalAlignment.Center
 		ll.Parent = row
 		local function drawRow()
@@ -2131,12 +2131,20 @@ do
 					ch:Destroy()
 				end
 			end
+			-- 持っている数で顔の大きさを決める（はみ出さないように）
+			local n = 0
+			for _, c in Config.Characters do
+				if prof and prof.own[c.id] then
+					n += 1
+				end
+			end
+			local fs = math.clamp(math.floor((392 - (n - 1) * 4) / math.max(n, 1)), 24, 42)
 			for _, c in Config.Characters do
 				if prof and prof.own[c.id] then
 					local fb = Instance.new("ImageButton")
 					fb.AutoButtonColor = false
 					fb.BackgroundColor3 = NAVY
-					fb.Size = UDim2.fromOffset(42, 42)
+					fb.Size = UDim2.fromOffset(fs, fs)
 					fb.Parent = row
 					Instance.new("UICorner", fb).CornerRadius = UDim.new(1, 0)
 					local stc = Instance.new("UIStroke")
