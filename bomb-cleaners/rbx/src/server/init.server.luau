@@ -69,6 +69,7 @@ type P = {
 	fastT: number,
 	bd: any, -- 強化ボードの効果（Stats.board）
 	dashT: number?, -- うさぎの足（この時刻まで速い）
+	guardUsed: boolean?, -- ロイヤルガードを使った
 	ai: any, -- CPU の考え
 	lv: number, -- キャラの Lv（CPU は 1）
 	sp: string, -- 必殺技
@@ -972,6 +973,13 @@ hurt = function(p: P, by: P?)
 	if p.down > 0 or match.phase ~= "play" then
 		return
 	end
+	-- ロイヤルガード（クイーンセレナ）：試合ごとに最初の1回はダメージなし
+	if p.bd.sp == "royalGuard" and not p.guardUsed then
+		p.guardUsed = true
+		p.inv = R.HIT_INVULN
+		ev:FireAllClients({ t = "guard", uid = p.id })
+		return
+	end
 	p.hp -= 1
 	p.inv = (if STORY_MODE and p.plr then Config.StoryEase.INVULN else R.HIT_INVULN) + (p.bd.inv or 0)
 	addGauge(p, G.HURT)
@@ -1434,6 +1442,32 @@ local function doOugi(p: P): boolean
 			hitCells(hitSet)
 		end)
 		return true
+	elseif oid == "nqserena" then
+		-- ミッドナイト・クラウン：敵全員の足元に影 → 少しあとに王冠が落ちる（動けばよけられる）
+		local wait = if bo2 then 0.6 else Config.Ougi.nqserena.DELAY
+		local rr = if bo1 then 1 else 0
+		local marks: { { number } } = {}
+		local hitSet: { [number]: boolean } = {}
+		for _, q in ents do
+			if canHit(q) then
+				local mx, my = Grid.round(q.x), Grid.round(q.y)
+				table.insert(marks, { mx, my })
+				for ox = -rr, rr do
+					for oy = -rr, rr do
+						hitSet[Grid.key(mx + ox, my + oy)] = true
+					end
+				end
+			end
+		end
+		ev:FireAllClients({ t = "ougi", k = oid, uid = p.id, cells = marks, x = cx, y = cy, delay = wait, r = rr })
+		local mid = match.id
+		task.delay(wait, function()
+			if match.id ~= mid or match.phase ~= "play" then
+				return
+			end
+			hitCells(hitSet)
+		end)
+		return true
 	elseif oid == "serena" then
 		-- ゴールデンフィナーレ：まわり5×5の敵にダメージ、箱はこわれてアイテム確定
 		local rad = Config.Ougi.serena.R + (if bo1 then 1 else 0)
@@ -1740,6 +1774,71 @@ if not STORY_MODE then
 	end)
 end
 
+-- ガチャ：1回ぶん引く（天井・かぶりの変換もここ）。結果 { id, name, rare, got（実際にもらったもの） }
+local GA = Config.Gacha
+local GA_BY: { [string]: any } = {}
+for _, g in GA.POOL do
+	GA_BY[g.id] = g
+end
+local function gachaGive(prof: Data.Profile, g: any): string
+	if g.kind == "char" then
+		if prof.own[g.id] then
+			prof.bp[g.id] = (prof.bp[g.id] or Config.Upg.START_PT) + GA.DUP_PT
+			return "持っているので 強化ポイント +" .. GA.DUP_PT
+		end
+		prof.own[g.id] = true
+		prof.lv[g.id] = prof.lv[g.id] or 1
+		prof.bp[g.id] = prof.bp[g.id] or Config.Upg.START_PT
+		prof.bn[g.id] = prof.bn[g.id] or {}
+		return "仲間になった！"
+	elseif g.kind == "bomb" then
+		if prof.bsu[g.id] then
+			prof.coins += GA.DUP_COINS
+			return "持っているので " .. GA.DUP_COINS .. "コイン"
+		end
+		prof.bsu[g.id] = true
+		return "手に入れた！"
+	elseif g.kind == "coins" then
+		prof.coins += g.n
+		return "+" .. g.n .. "コイン"
+	elseif g.kind == "bpt" then
+		local c = if prof.own[prof.sel] then prof.sel else "minato"
+		prof.bp[c] = (prof.bp[c] or Config.Upg.START_PT) + g.n
+		local ci = Stats.charIndex(c)
+		return (if ci then Config.Characters[ci].name else c) .. "に +" .. g.n
+	end
+	return ""
+end
+local function gachaRoll(prof: Data.Profile): any
+	prof.gp = (prof.gp or 0) + 1
+	prof.gm = (prof.gm or 0) + 1
+	local pick: any = nil
+	if prof.gp >= GA.PITY then
+		pick = GA.POOL[1] -- 天井：大当たり
+	else
+		local sum = 0
+		for _, g in GA.POOL do
+			sum += g.w
+		end
+		local r = rng:NextNumber() * sum
+		for _, g in GA.POOL do
+			r -= g.w
+			if r < 0 then
+				pick = g
+				break
+			end
+		end
+		pick = pick or GA.POOL[#GA.POOL]
+		if pick.soon then
+			pick = GA_BY[GA.SOON_TO]
+		end
+	end
+	if pick.rare >= 4 then
+		prof.gp = 0
+	end
+	return { id = pick.id, name = pick.name, rare = pick.rare, got = gachaGive(prof, pick) }
+end
+
 local function lobby(plr: Player, msg: any): boolean
 	local uid = plr.UserId
 	local prof = Data.get(uid)
@@ -1749,7 +1848,52 @@ local function lobby(plr: Player, msg: any): boolean
 	local c = if type(msg.c) == "string" then msg.c else ""
 	local ci = Stats.charIndex(c)
 	local ch = ci and Config.Characters[ci]
-	if msg.t == "bdOpen" then
+	if msg.t == "gacha" then
+		local n = if msg.n == 10 then 10 else 1
+		local cost = if n == 10 then GA.COST10 else GA.COST1
+		if prof.coins < cost then
+			ev:FireClient(plr, { t = "toast", text = "コインが足りません" })
+			return true
+		end
+		prof.coins -= cost
+		local list = {}
+		for _ = 1, n do
+			table.insert(list, gachaRoll(prof))
+		end
+		Data.touch(uid)
+		ev:FireClient(plr, { t = "gachaRes", list = list })
+		sendData(plr)
+		task.spawn(Data.save, uid)
+		return true
+	elseif msg.t == "gachaEx" then
+		-- メダル交換
+		local ex = nil
+		for _, e in GA.MEDAL_EX do
+			if e.id == msg.id then
+				ex = e
+			end
+		end
+		local g = ex and GA_BY[ex.id]
+		if not g or g.soon then
+			return true
+		end
+		local have = (g.kind == "char" and prof.own[g.id]) or (g.kind == "bomb" and prof.bsu[g.id])
+		if have then
+			ev:FireClient(plr, { t = "toast", text = "もう持っています" })
+			return true
+		end
+		if (prof.gm or 0) < ex.cost then
+			ev:FireClient(plr, { t = "toast", text = "メダルが足りません" })
+			return true
+		end
+		prof.gm -= ex.cost
+		gachaGive(prof, g)
+		Data.touch(uid)
+		ev:FireClient(plr, { t = "gachaRes", list = { { id = g.id, name = g.name, rare = g.rare, got = "交換した！" } }, ex = true })
+		sendData(plr)
+		task.spawn(Data.save, uid)
+		return true
+	elseif msg.t == "bdOpen" then
 		-- 強化ボード：となりのマスを、ポイントで開ける
 		local id = if type(msg.n) == "number" then math.floor(msg.n) else 0
 		local L = Stats.bNodes(c)
@@ -2471,7 +2615,7 @@ local function cpuThink(p: P)
 				local hit
 				if oid == "chloe" then
 					hit = qx == cx or qy == cy
-				elseif oid == "rin" then
+				elseif oid == "rin" or oid == "nqserena" then
 					hit = true
 				elseif oid == "surao" then
 					local d = FDIR[p.f] or FDIR[1]
@@ -2674,6 +2818,7 @@ local function startMatch()
 		p.down = 0
 		p.bombs = 0
 		p.gauge = p.bd.gstart or 0
+		p.guardUsed = nil
 		p.buffs = {}
 		p.stk = {}
 		p.xb = 0

@@ -59,6 +59,7 @@ M.Characters = {
 	-- コード限定（ストーリーの編はない）
 	{ id = "hanachan", name = "はなちん", color = Color3.fromRGB(255, 150, 190), speed = 1.05, growSpeed = 0.01, itemRate = 1.1, growItem = 0.02, cost = 0, trait = "足とアイテムがちょっとずつ", noStory = true, unlock = { code = "HANACHAN", text = "コード「HANACHAN」を入力" } },
 	{ id = "surao", name = "SURAO", color = Color3.fromRGB(110, 215, 195), blast = 1, blastAt = 8, fuse = 2.4, growFuse = -0.03, cost = 0, trait = "爆風と爆発がちょっとずつ", noStory = true, unlock = { code = "SURAO", text = "コード「SURAO」を入力" } },
+	{ id = "nqserena", name = "クイーンセレナ", color = Color3.fromRGB(170, 110, 230), speed = 1.05, growSpeed = 0.01, blast = 1, blastAt = 7, itemRate = 1.15, growItem = 0.02, cost = 0, trait = "足・爆風・アイテムがちょっとずつ", noStory = true, unlock = { gacha = true, text = "ガチャで手に入る" } },
 	{ id = "sanen", name = "SANEN", color = Color3.fromRGB(200, 225, 70), speed = 1.08, growSpeed = 0.01, fuse = 2.3, growFuse = -0.03, cost = 0, trait = "足と爆発がちょっとずつ", noStory = true, unlock = { code = "SANEN", text = "コード「SANEN」を入力" } },
 }
 M.PLAYER_CHAR = 1 -- 最初のキャラ
@@ -110,6 +111,7 @@ M.Upg = {
 		hanachan = { "item", "irate", "gauge", "item", "inv", "spd", "irate", "item", "fuse", "gauge", "gstart", "irate", "inv", "item", "spd", "fuse", "spd", "irate", "irate", "bomb", "o1", "sp", "hp", "o2" },
 		surao = { "gauge", "gauge", "fuse", "item", "inv", "spd", "gauge", "fuse", "fuse", "gauge", "gstart", "item", "inv", "inv", "spd", "gauge", "spd", "gauge", "blast", "bomb", "o1", "sp", "hp", "o2" },
 		sanen = { "spd", "gauge", "fuse", "gauge", "inv", "spd", "spd", "spd", "fuse", "gauge", "gstart", "item", "inv", "inv", "spd", "fuse", "spd", "gauge", "spd", "bomb", "o1", "sp", "hp", "o2" },
+		nqserena = { "gauge", "spd", "irate", "item", "inv", "fuse", "gauge", "spd", "fuse", "gauge", "gstart", "irate", "inv", "item", "spd", "fuse", "spd", "gauge", "blast", "bomb", "o1", "sp", "hp", "o2" },
 		serena = { "irate", "gauge", "irate", "item", "inv", "spd", "irate", "irate", "fuse", "gauge", "gstart", "item", "inv", "gauge", "spd", "fuse", "spd", "irate", "irate", "bomb", "o1", "sp", "hp", "o2" },
 	},
 	-- 奥義を強くするマス（o1・o2）。対戦では先に開けた方だけ効く
@@ -120,6 +122,7 @@ M.Upg = {
 		rin = { o1 = { n = "メカボム増量", ic = "biBomb", desc = "メカボムが6→9個" }, o2 = { n = "早爆メカ", ic = "bcTimer", desc = "メカボムの爆発が1秒→0.6秒" } },
 		hanachan = { o1 = { n = "おみやげダッシュ", ic = "bcGift", desc = "ヒョウの通り道にアイテムが落ちる（3個まで）" }, o2 = { n = "ワイドヒョウ", ic = "biSpd", desc = "ヒョウの幅が3→5マス" } },
 		surao = { o1 = { n = "ビッグバン", ic = "bcFire", desc = "ファイアシュートの爆発が3×3→5×5" }, o2 = { n = "スルーパス", ic = "bcDash", desc = "ボールが敵を2人までつらぬく" } },
+		nqserena = { o1 = { n = "ロイヤルクラウン", ic = "oNqCrown", desc = "王冠が落ちる所が1マス→3×3" }, o2 = { n = "クイックドロップ", ic = "oNqMoon", desc = "王冠が落ちるまで1秒→0.6秒" } },
 		serena = { o1 = { n = "グランドフィナーレ", ic = "bcFinale", desc = "ゴールデンフィナーレの範囲が5×5→7×7" }, o2 = { n = "ゴールドシールド", ic = "bcShield", desc = "フィナーレのあと2秒無敵" } },
 		sanen = { o1 = { n = "うさぎの往復", ic = "bcEars", desc = "うさぎが走って戻ってくる（戻りでもう1ダメージ）" }, o2 = { n = "ワイドうさぎ", ic = "bcPaw", desc = "うさぎの幅が3→5マス" } },
 	},
@@ -132,6 +135,7 @@ M.Upg = {
 		surao = { gauge = "bcFire" },
 		sanen = { spd = "bcEars" },
 		serena = { irate = "bcClover" },
+		nqserena = { gauge = "oNqMoon" },
 	},
 	-- キャラごとの「とくべつ」マス
 	SP = {
@@ -140,6 +144,7 @@ M.Upg = {
 		rin = { id = "quick", n = "超はや導火線", ic = "bcQuick", desc = "導火線がさらに0.2秒みじかい" },
 		hanachan = { id = "itemGauge", n = "おはなパワー", ic = "bcFlower", desc = "アイテムを拾うと奥義ゲージ +15" },
 		surao = { id = "boxGauge", n = "ゴールハンター", ic = "bcGoal", desc = "箱を壊したときの奥義ゲージが2倍" },
+		nqserena = { id = "royalGuard", n = "ロイヤルガード", ic = "oNqBurst", desc = "試合ごとに最初の1回だけダメージを受けない" },
 		serena = { id = "luckyBox", n = "ラッキーボックス", ic = "bcLucky", desc = "箱からアイテムが出る確率が1.5倍" },
 		sanen = { id = "ougiDash", n = "うさぎの足", ic = "bcPaw", desc = "奥義のあと4秒、移動 +30%" },
 	},
@@ -278,6 +283,7 @@ M.Ougi = {
 	chloe = { name = "蒼の十字", desc = "上下左右、盤面の端まで届く十字の光。当たった敵に1ダメージ", color = Color3.fromRGB(80, 150, 255) },
 	rin = { name = "メカボム・カーニバル", desc = "敵の近くにメカボムを6個ばらまく。1秒後に十字に爆発", N = 6, DELAY = 1.0, color = Color3.fromRGB(130, 230, 90) },
 	hanachan = { name = "ピンクヒョウ・ダッシュ", desc = "向いている方へピンクのヒョウが盤面の端まで走る。幅3マスの敵に1ダメージ", color = Color3.fromRGB(255, 120, 180) },
+	nqserena = { name = "ミッドナイト・クラウン", desc = "敵全員の足元に王冠の影。1秒後に王冠が落ちて、そこにいる敵に1ダメージ", DELAY = 1.0, color = Color3.fromRGB(190, 120, 255) },
 	sanen = { name = "ラビット・ダッシュ", desc = "向いている方へうさぎが盤面の端まで走る。幅3マスの敵に1ダメージ", color = Color3.fromRGB(190, 230, 80) },
 	surao = { name = "ファイアシュート", desc = "向いている方へ燃えるボールをける。壁か敵に当たると3×3で爆発して1ダメージ", color = Color3.fromRGB(255, 140, 40) },
 	serena = { name = "ゴールデンフィナーレ", desc = "まわり5×5の敵に1ダメージ。範囲の箱はこわれてアイテムが必ず出る", R = 2, color = Color3.fromRGB(255, 214, 90) },
@@ -342,6 +348,39 @@ M.Coop = {
 }
 
 -- ボムの着せかえ（ショップでコインで買う。見た目と爆風の色・飛び散る粒が変わる。強さは同じ）
+-- ガチャ（コインで引く。確率は画面に出す）
+-- w：重み（合計100 = %）。soon：絵が届くまで出ない（その分はコインへ）
+-- kind：char（キャラ。持っていたら強化ポイント DUP_PT）/ bomb（ボム。持っていたら DUP_COINS）/ coins / bpt（使っているキャラに強化ポイント）
+M.Gacha = {
+	NAME = "ナイトクイーン・ガチャ",
+	COST1 = 1000,
+	COST10 = 9000,
+	PITY = 100, -- この回数で大当たり確定（大当たりが出たら0から）
+	DUP_PT = 10,
+	DUP_COINS = 500,
+	POOL = {
+		{ id = "nqserena", kind = "char", rare = 4, w = 1, name = "クイーンセレナ" },
+		{ id = "kaito", kind = "char", rare = 3, w = 3, name = "カイト", soon = true },
+		{ id = "crown", kind = "bomb", rare = 2, w = 7, name = "クラウンボム", soon = true },
+		{ id = "parcel", kind = "bomb", rare = 2, w = 7, name = "小包ボム", soon = true },
+		{ id = "mirror", kind = "bomb", rare = 2, w = 6, name = "ミラーボールボム", soon = true },
+		{ id = "bpt", kind = "bpt", rare = 1, w = 20, n = 1, name = "強化ポイント +1" },
+		{ id = "c500", kind = "coins", rare = 1, w = 16, n = 500, name = "500コイン" },
+		{ id = "c300", kind = "coins", rare = 1, w = 20, n = 300, name = "300コイン" },
+		{ id = "c200", kind = "coins", rare = 1, w = 20, n = 200, name = "200コイン" },
+	},
+	SOON_TO = "c300", -- まだ出ないものの確率はここへ足す
+	RARE = { { n = "ふつう", c = Color3.fromRGB(170, 180, 210) }, { n = "レア", c = Color3.fromRGB(90, 200, 255) }, { n = "スーパーレア", c = Color3.fromRGB(255, 210, 30) }, { n = "大当たり", c = Color3.fromRGB(200, 120, 255) } },
+	-- メダル（1回で1枚）で交換
+	MEDAL_EX = {
+		{ id = "nqserena", cost = 150 },
+		{ id = "kaito", cost = 80 },
+		{ id = "crown", cost = 30 },
+		{ id = "parcel", cost = 30 },
+		{ id = "mirror", cost = 30 },
+	},
+}
+
 M.BombSkins = {
 	{ id = "panda", name = "パンダボム", price = 3000 },
 	{ id = "sakura", name = "さくらボム", price = 3000 },

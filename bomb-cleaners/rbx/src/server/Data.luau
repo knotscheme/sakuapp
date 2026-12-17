@@ -33,6 +33,8 @@ export type Profile = {
 	bp: { [string]: number }, -- 強化ボードのポイント（キャラごと）
 	bn: { [string]: { [string]: boolean } }, -- 強化ボードで開けたマス（キャラ → マス番号の文字）
 	bf: { [string]: string }, -- 先に開けた奥義のマス（"o1"/"o2"。対戦ではこちらだけ効く）
+	gp: number, -- ガチャ：前の大当たりから引いた回数（天井用）
+	gm: number, -- ガチャメダル
 }
 
 local store: DataStore? = nil
@@ -45,7 +47,7 @@ local ok: { [number]: boolean } = {} -- 読めた（保存してよい）
 local dirty: { [number]: boolean } = {}
 
 local function fresh(): Profile
-	return { coins = 0, own = { minato = true }, lv = { minato = 1 }, sel = "minato", sp = "burst", spu = { burst = true }, st = {}, dm = { day = 0, c = {}, got = {} }, lb = { day = 0, n = 0 }, rk = { lv = 1, xp = 0 }, sr = {}, ac = {}, ag = {}, tut = false, cfg = { b = 10, s = 10 }, wk = { w = 0, ko = 0, win = 0 }, rc = {}, sb = false, sku = {}, sk = {}, bsu = {}, bs = "", cd = {}, bp = {}, bn = {}, bf = {} }
+	return { coins = 0, own = { minato = true }, lv = { minato = 1 }, sel = "minato", sp = "burst", spu = { burst = true }, st = {}, dm = { day = 0, c = {}, got = {} }, lb = { day = 0, n = 0 }, rk = { lv = 1, xp = 0 }, sr = {}, ac = {}, ag = {}, tut = false, cfg = { b = 10, s = 10 }, wk = { w = 0, ko = 0, win = 0 }, rc = {}, sb = false, sku = {}, sk = {}, bsu = {}, bs = "", cd = {}, bp = {}, bn = {}, bf = {}, gp = 0, gm = 0 }
 end
 
 -- 足りない項目をうめる（あとで項目が増えても大丈夫なように）
@@ -197,6 +199,12 @@ local function fix(d: any): Profile
 				p.bn[k] = t
 			end
 		end
+	end
+	if type(d.gp) == "number" then
+		p.gp = math.clamp(math.floor(d.gp), 0, 9999)
+	end
+	if type(d.gm) == "number" then
+		p.gm = math.clamp(math.floor(d.gm), 0, 999999)
 	end
 	if type(d.bf) == "table" then
 		for k, v in d.bf do
