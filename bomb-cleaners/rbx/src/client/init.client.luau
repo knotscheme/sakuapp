@@ -2335,7 +2335,7 @@ do
 		local glow = uimg("resBurst", f, UDim2.fromOffset(110, 110), UDim2.new(0.5, 0, 0, 38), Vector2.new(0.5, 0.5))
 		glow.ImageTransparency = 0.35
 		glow.Visible = false
-		local bomb = uimg(if bk.id == "" then "bomb2" else "bomb_" .. bk.id .. "2", f, UDim2.fromOffset(62, 62), UDim2.new(0.5, 0, 0, 8), Vector2.new(0.5, 0))
+		local bomb = uimg(if bk.id == "" then "bomb2" else "bomb_" .. bk.id .. (if bk.gacha then "1" else "2"), f, UDim2.fromOffset(62, 62), UDim2.new(0.5, 0, 0, 8), Vector2.new(0.5, 0))
 		bomb.ZIndex = 2
 		local nm = utext(f, UDim2.new(1, -30, 0, 20), UDim2.new(0.5, 0, 0, 70), 15, Color3.new(1, 1, 1), Vector2.new(0.5, 0))
 		nm.Text = bk.name
@@ -3264,7 +3264,8 @@ do
 			elseif g.kind == "char" then
 				return "face_" .. g.id
 			elseif g.kind == "bomb" then
-				return if SS["bomb_" .. g.id .. "2"] then "bomb_" .. g.id .. "2" else "bomb2"
+				-- ガチャのボムは 1枚目がふつうの形（2枚目はつぶれた形）
+				return if SS["bomb_" .. g.id .. "1"] then "bomb_" .. g.id .. "1" else "bomb2"
 			elseif g.kind == "bpt" then
 				return "biGauge"
 			end
