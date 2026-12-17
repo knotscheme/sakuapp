@@ -299,6 +299,8 @@ def code_bomb(bid, path, soft, cols, pt):
 code_bomb('hana', 'battle/bomb_hana.png', True, ((215, 60, 130), (255, 140, 195), (255, 238, 246)), 'pt_sakura')
 code_bomb('soccer', 'battle/bomb_soccer.png', False, ((30, 140, 60), (140, 225, 130), (250, 255, 245)), 'pt_panda')
 code_bomb('parcel', 'battle/bomb_parcel.png', False, ((20, 110, 120), (70, 200, 200), (235, 255, 252)), 'pt_cyber')
+code_bomb('crown', 'battle/bomb_crown.png', False, ((120, 50, 170), (210, 160, 60), (255, 240, 200)), 'pt_gold')
+code_bomb('mirror', 'battle/bomb_mirror.png', False, ((120, 130, 160), (200, 210, 235), (255, 255, 255)), 'pt_ice')
 # 自分の足元の輪（赤い輪を明るい金色にぬりかえる）
 _rr, _rax, _ray = SPR['ringRed']
 _a = np.array(_rr.convert('RGBA')).astype(np.float32)

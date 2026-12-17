@@ -303,18 +303,18 @@ M.StoryStars = {
 
 -- 実績（ずっと数える。達成したらホームの「実績」で受け取る）
 M.Achievements = {
-	{ id = "box100", key = "box", n = 100, coins = 300, name = "箱を100個こわす" },
-	{ id = "box1000", key = "box", n = 1000, coins = 1500, name = "箱を1000個こわす" },
-	{ id = "ko50", key = "ko", n = 50, coins = 500, name = "50人撃破する" },
-	{ id = "ko300", key = "ko", n = 300, coins = 2000, name = "300人撃破する" },
-	{ id = "ougi20", key = "ougi", n = 20, coins = 300, name = "奥義を20回使う" },
-	{ id = "ougiko10", key = "ougiko", n = 10, coins = 500, name = "奥義で10人撃破する" },
-	{ id = "win10", key = "win", n = 10, coins = 400, name = "対戦で10回勝つ" },
-	{ id = "win100", key = "win", n = 100, coins = 3000, name = "対戦で100回勝つ" },
-	{ id = "play50", key = "play", n = 50, coins = 500, name = "対戦を50回遊ぶ" },
-	{ id = "star9", key = "stars", n = 9, coins = 500, name = "ストーリーの星を9個集める" },
-	{ id = "star36", key = "stars", n = 36, coins = 2000, name = "ストーリーの星を36個集める" },
-	{ id = "hire4", key = "hire", n = 4, coins = 1000, name = "4人全員を仲間にする" },
+	{ id = "box100", key = "box", n = 100, coins = 300, dia = 30, name = "箱を100個こわす" },
+	{ id = "box1000", key = "box", n = 1000, coins = 1500, dia = 150, name = "箱を1000個こわす" },
+	{ id = "ko50", key = "ko", n = 50, coins = 500, dia = 50, name = "50人撃破する" },
+	{ id = "ko300", key = "ko", n = 300, coins = 2000, dia = 200, name = "300人撃破する" },
+	{ id = "ougi20", key = "ougi", n = 20, coins = 300, dia = 30, name = "奥義を20回使う" },
+	{ id = "ougiko10", key = "ougiko", n = 10, coins = 500, dia = 50, name = "奥義で10人撃破する" },
+	{ id = "win10", key = "win", n = 10, coins = 400, dia = 40, name = "対戦で10回勝つ" },
+	{ id = "win100", key = "win", n = 100, coins = 3000, dia = 300, name = "対戦で100回勝つ" },
+	{ id = "play50", key = "play", n = 50, coins = 500, dia = 50, name = "対戦を50回遊ぶ" },
+	{ id = "star9", key = "stars", n = 9, coins = 500, dia = 50, name = "ストーリーの星を9個集める" },
+	{ id = "star36", key = "stars", n = 36, coins = 2000, dia = 200, name = "ストーリーの星を36個集める" },
+	{ id = "hire4", key = "hire", n = 4, coins = 1000, dia = 100, name = "4人全員を仲間にする" },
 }
 
 -- ショップ（Robux）。id＝Creator Hub で作った番号（0 のあいだは「準備中」）、rb＝値段（表示用）
@@ -328,6 +328,12 @@ M.Shop = {
 	STARTER = { id = 0, coins = 4000, rb = 99, name = "スターターパック", desc = "1回だけ買える。4000コイン（コイン中より約3割お得）" },
 	VIP = { id = 0, rb = 249, name = "VIP パス", desc = "対戦・ストーリーの報酬コイン1.5倍（お宝は別）、ログインボーナス2倍、名前の横に VIP" },
 	VIP_MUL = 1.5,
+	-- ダイヤ（ガチャ用）。有料ランダムアイテムが使えない地域では、買う・ダイヤで引くを止める
+	DIA_PACKS = {
+		{ id = 0, dia = 300, bonus = 0, rb = 80, name = "ダイヤ 小" },
+		{ id = 0, dia = 1000, bonus = 100, rb = 240, name = "ダイヤ 中" },
+		{ id = 0, dia = 3000, bonus = 600, rb = 700, name = "ダイヤ 大" },
+	},
 }
 
 -- 協力レイド：みんなで章ボスを倒してコインをかせぐ（最大3人。足りない分は CPU の味方）
@@ -359,17 +365,21 @@ M.Coop = {
 -- kind：char（キャラ。持っていたら強化ポイント DUP_PT）/ bomb（ボム。持っていたら DUP_COINS）/ coins / bpt（使っているキャラに強化ポイント）
 M.Gacha = {
 	NAME = "ナイトクイーン・ガチャ",
-	COST1 = 1000,
-	COST10 = 9000,
+	-- ダイヤかチケットで引く（コインでは引けない）
+	DIA1 = 300,
+	DIA10 = 3000,
+	TK1 = 1,
+	TK10 = 10,
+	TEN_RARE = 2, -- 10回引くと、このレア度以上が1つは出る
 	PITY = 100, -- この回数で大当たり確定（大当たりが出たら0から）
 	DUP_PT = 10,
 	DUP_COINS = 500,
 	POOL = {
 		{ id = "nqserena", kind = "char", rare = 4, w = 1, name = "クイーンセレナ" },
 		{ id = "kaito", kind = "char", rare = 3, w = 3, name = "カイト" },
-		{ id = "crown", kind = "bomb", rare = 2, w = 7, name = "クラウンボム", soon = true },
+		{ id = "crown", kind = "bomb", rare = 2, w = 7, name = "クラウンボム" },
 		{ id = "parcel", kind = "bomb", rare = 2, w = 7, name = "小包ボム" },
-		{ id = "mirror", kind = "bomb", rare = 2, w = 6, name = "ミラーボールボム", soon = true },
+		{ id = "mirror", kind = "bomb", rare = 2, w = 6, name = "ミラーボールボム" },
 		{ id = "bpt", kind = "bpt", rare = 1, w = 20, n = 1, name = "強化ポイント +1" },
 		{ id = "c500", kind = "coins", rare = 1, w = 16, n = 500, name = "500コイン" },
 		{ id = "c300", kind = "coins", rare = 1, w = 20, n = 300, name = "300コイン" },
@@ -397,6 +407,8 @@ M.BombSkins = {
 	{ id = "hana", name = "はなちんボム", price = 0, code = "HANACHAN" },
 	{ id = "soccer", name = "サッカーボム", price = 0, code = "SURAO" },
 	{ id = "parcel", name = "小包ボム", price = 0, gacha = true },
+	{ id = "crown", name = "クラウンボム", price = 0, gacha = true },
+	{ id = "mirror", name = "ミラーボールボム", price = 0, gacha = true },
 }
 
 -- プレゼントコード（大文字で書く。1人1回）。coins：コイン、char：仲間になるキャラ、bomb：ボムの着せかえ
@@ -514,6 +526,9 @@ M.Daily = {
 	},
 	COUNT = 4,
 	LOGIN = { 50, 60, 80, 100, 120, 150, 300 },
+	LOGIN_DIA = { 10, 10, 20, 20, 30, 30, 100 }, -- ログインボーナスのダイヤ
+	LOGIN_TK = { 0, 0, 0, 0, 0, 0, 1 }, -- ログインボーナスのガチャチケット（7日目）
+	ALL_TK = 1, -- その日のミッションを全部クリアするとガチャチケット
 	TZ = 9 * 3600, -- 日本時間
 }
 
@@ -575,6 +590,7 @@ M.Rank = {
 	NEED_BASE = 100, -- ランク1→2 に必要な経験値
 	NEED_STEP = 50, -- ランクが1上がるごとに必要量がこれだけ増える
 	REWARD = 50, -- ランクアップのコイン ×新しいランク
+	DIA = 20, -- ランクアップのダイヤ
 	MAX = 99,
 }
 

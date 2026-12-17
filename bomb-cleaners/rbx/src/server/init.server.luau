@@ -677,6 +677,7 @@ local function addXp(plr: Player, n: number)
 		prof.rk.xp -= need
 		prof.rk.lv += 1
 		got += RK.REWARD * prof.rk.lv
+		prof.dia = (prof.dia or 0) + RK.DIA
 	end
 	if got > 0 then
 		prof.coins += got
@@ -733,6 +734,19 @@ local function isOwner(plr: Player): boolean
 	ownerCache[plr.UserId] = v
 	return v
 end
+-- 有料ランダムアイテム（ダイヤで引くガチャ）が使えない地域か（ロブロックスの方針）
+local payBlock: { [number]: boolean } = {}
+local function paidRandomBlocked(plr: Player): boolean
+	local v = payBlock[plr.UserId]
+	if v == nil then
+		local ok, info = pcall(function()
+			return game:GetService("PolicyService"):GetPolicyInfoForPlayerAsync(plr)
+		end)
+		v = (not ok) or (info and info.ArePaidRandomItemsRestricted == true) or false
+		payBlock[plr.UserId] = v
+	end
+	return v :: boolean
+end
 local function sendData(plr: Player)
 	local prof = Data.get(plr.UserId)
 	if prof then
@@ -746,7 +760,7 @@ local function sendData(plr: Player)
 		if #checkUnlocks(prof) > 0 then
 			Data.touch(plr.UserId)
 		end
-		ev:FireClient(plr, { t = "data", d = prof, inMatch = ents[plr.UserId] ~= nil, today = today() })
+		ev:FireClient(plr, { t = "data", d = prof, inMatch = ents[plr.UserId] ~= nil, today = today(), pr = paidRandomBlocked(plr) })
 	end
 end
 local function onJoin(plr: Player)
@@ -1891,23 +1905,31 @@ local function gachaGive(prof: Data.Profile, g: any): string
 	end
 	return ""
 end
-local function gachaRoll(prof: Data.Profile): any
+local function gachaRoll(prof: Data.Profile, minRare: number?): any
 	prof.gp = (prof.gp or 0) + 1
 	prof.gm = (prof.gm or 0) + 1
 	local pick: any = nil
 	if prof.gp >= GA.PITY then
 		pick = GA.POOL[1] -- 天井：大当たり
 	else
+		-- minRare：10回目の保証（このレア度以上の中から、まだ出ないものはのぞいて引く）
+		local function ok(g: any): boolean
+			return not minRare or (g.rare >= minRare and not g.soon)
+		end
 		local sum = 0
 		for _, g in GA.POOL do
-			sum += g.w
+			if ok(g) then
+				sum += g.w
+			end
 		end
 		local r = rng:NextNumber() * sum
 		for _, g in GA.POOL do
-			r -= g.w
-			if r < 0 then
-				pick = g
-				break
+			if ok(g) then
+				r -= g.w
+				if r < 0 then
+					pick = g
+					break
+				end
 			end
 		end
 		pick = pick or GA.POOL[#GA.POOL]
@@ -1932,15 +1954,32 @@ local function lobby(plr: Player, msg: any): boolean
 	local ch = ci and Config.Characters[ci]
 	if msg.t == "gacha" then
 		local n = if msg.n == 10 then 10 else 1
-		local cost = if n == 10 then GA.COST10 else GA.COST1
-		if prof.coins < cost then
-			ev:FireClient(plr, { t = "toast", text = "コインが足りません" })
-			return true
+		if msg.pay == "dia" then
+			if paidRandomBlocked(plr) then
+				ev:FireClient(plr, { t = "toast", text = "この地域ではダイヤでガチャは引けません（チケットは使えます）" })
+				return true
+			end
+			local cost = if n == 10 then GA.DIA10 else GA.DIA1
+			if (prof.dia or 0) < cost then
+				ev:FireClient(plr, { t = "toast", text = "ダイヤが足りません" })
+				return true
+			end
+			prof.dia -= cost
+		else
+			local cost = if n == 10 then GA.TK10 else GA.TK1
+			if (prof.gt or 0) < cost then
+				ev:FireClient(plr, { t = "toast", text = "チケットが足りません" })
+				return true
+			end
+			prof.gt -= cost
 		end
-		prof.coins -= cost
 		local list = {}
-		for _ = 1, n do
-			table.insert(list, gachaRoll(prof))
+		for i = 1, n do
+			local best = 0
+			for _, it in list do
+				best = math.max(best, it.rare)
+			end
+			table.insert(list, gachaRoll(prof, if n == 10 and i == 10 and best < GA.TEN_RARE then GA.TEN_RARE else nil))
 		end
 		Data.touch(uid)
 		ev:FireClient(plr, { t = "gachaRes", list = list })
@@ -2065,6 +2104,8 @@ local function lobby(plr: Player, msg: any): boolean
 		-- テスト用：ゲームの持ち主だけ +5000
 		if game.CreatorType == Enum.CreatorType.User and uid == game.CreatorId then
 			prof.coins += 5000
+			prof.dia = (prof.dia or 0) + 3000
+			prof.gt = (prof.gt or 0) + 10
 			Data.touch(uid)
 		end
 	elseif msg.t == "mclaim" then
@@ -2074,6 +2115,13 @@ local function lobby(plr: Player, msg: any): boolean
 			if m.id == c and not prof.dm.got[c] and (prof.dm.c[m.key] or 0) >= m.n then
 				prof.dm.got[c] = true
 				prof.coins += m.coins
+				local nGot = 0
+				for _ in prof.dm.got do
+					nGot += 1
+				end
+				if nGot == Config.Daily.COUNT then
+					prof.gt = (prof.gt or 0) + Config.Daily.ALL_TK -- 全部クリア：ガチャチケット
+				end
 				Data.touch(uid)
 			end
 		end
@@ -2096,6 +2144,7 @@ local function lobby(plr: Player, msg: any): boolean
 				if have >= a.n then
 					prof.ag[c] = true
 					prof.coins += a.coins
+					prof.dia = (prof.dia or 0) + (a.dia or 0)
 					Data.touch(uid)
 				end
 			end
@@ -2156,6 +2205,8 @@ local function lobby(plr: Player, msg: any): boolean
 			local n = prof.lb.n % #Config.Daily.LOGIN + 1
 			prof.lb = { day = d, n = n }
 			prof.coins += Config.Daily.LOGIN[n] * (if vipOf(uid) then 2 else 1)
+			prof.dia = (prof.dia or 0) + (Config.Daily.LOGIN_DIA[n] or 0)
+			prof.gt = (prof.gt or 0) + (Config.Daily.LOGIN_TK[n] or 0)
 			Data.touch(uid)
 		end
 	elseif msg.t == "slot" then
@@ -2439,6 +2490,26 @@ do
 			if pk.id ~= 0 and pk.id == info.ProductId then
 				add = pk.coins + pk.bonus
 			end
+		end
+		local addDia = 0
+		for _, pk in Config.Shop.DIA_PACKS do
+			if pk.id ~= 0 and pk.id == info.ProductId then
+				addDia = pk.dia + pk.bonus
+			end
+		end
+		if addDia > 0 then
+			prof.dia = (prof.dia or 0) + addDia
+			table.insert(prof.rc, info.PurchaseId)
+			while #prof.rc > 50 do
+				table.remove(prof.rc, 1)
+			end
+			Data.touch(info.PlayerId)
+			if not Data.save(info.PlayerId) then
+				return Enum.ProductPurchaseDecision.NotProcessedYet
+			end
+			ev:FireClient(plr, { t = "toast", text = "ダイヤ +" .. addDia .. "　ありがとうございます！" })
+			sendData(plr)
+			return Enum.ProductPurchaseDecision.PurchaseGranted
 		end
 		local st = Config.Shop.STARTER
 		if st.id ~= 0 and st.id == info.ProductId then
