@@ -225,7 +225,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v32"
+verL.Text = "v33"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -416,7 +416,7 @@ for i, a in Cfg.AREAS do
 	l.TextStrokeTransparency = 0
 	-- エリアのアイコン（絵があれば）
 	if IMG["st" .. i] then
-		local ic = img(barF, "st" .. i, UDim2.fromOffset(30, 30), UDim2.new((i - 0.5) / #Cfg.AREAS, 0, 0.5, 0), Vector2.new(0.5, 0.5))
+		local ic = img(barF, "st" .. i, UDim2.fromOffset(40, 40), UDim2.new((i - 0.5) / #Cfg.AREAS, 0, 0.5, -4), Vector2.new(0.5, 0.5))
 		ic.ZIndex = 2
 	end
 end

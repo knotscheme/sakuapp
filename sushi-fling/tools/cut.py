@@ -78,3 +78,4 @@ grid('assets/raw/neta.png', 4, 3, ['n_tamago', 'n_kappa', 'n_inari', 'n_salmon',
 grid('assets/raw/shop.png', 3, 2, ['s_x2', 's_vip', 's_plates', 's_coins', 's_glow', 's_boost'])
 grid('assets/raw/icons.png', 3, 2, ['ic_book', 'ic_code', 'ic_shop', 'ic_snd', 'ic_sndoff'])
 grid('assets/raw/uikit.png', 3, 3, ['ui_frame', 'ui_card', 'ui_banner', 'ui_green', 'ui_red', 'ui_yellow', 'ui_gray', 'ui_close', 'ui_plank'])
+grid('assets/raw/stages.png', 3, 2, ['st1', 'st2', 'st3', 'st4', 'st5', 'st6'])
