@@ -221,12 +221,17 @@ local function btn(parent: Instance, text: string, size: UDim2, pos: UDim2, col:
 	return b, l
 end
 
+-- 版の番号（新しい版で遊べているか見分ける用）
+local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
+verL.TextXAlignment = Enum.TextXAlignment.Left
+verL.TextTransparency = 0.4
+verL.Text = "v30"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
 info.BackgroundTransparency = 0.15
 info.Size = UDim2.fromOffset(220, 100)
-info.Position = UDim2.fromOffset(16, 70)
+info.Position = UDim2.fromOffset(16, 96)
 info.Parent = ui
 round(info, 14)
 stroke(info, 3)
@@ -937,6 +942,18 @@ local camPos = Vector3.zero
 local lastRes: any = nil
 -- 時間の演出：ヒットストップ（一瞬とめる）とスロー
 local stopT, slowT, slowK = 0, 0, 1
+-- 画面が一瞬白く光る
+local flashF = Instance.new("Frame")
+flashF.BackgroundColor3 = Color3.new(1, 1, 1)
+flashF.BackgroundTransparency = 1
+flashF.BorderSizePixel = 0
+flashF.Size = UDim2.fromScale(1, 1)
+flashF.ZIndex = 40
+flashF.Parent = gui
+local function flash(a: number)
+	flashF.BackgroundTransparency = 1 - a
+	TS:Create(flashF, TweenInfo.new(0.25), { BackgroundTransparency = 1 }):Play()
+end
 local function hitStop(t: number)
 	stopT = math.max(stopT, t)
 end
@@ -998,7 +1015,8 @@ local function launch()
 	lastHundred = 0
 	kick(1.2)
 	shake(0.6)
-	hitStop(0.09)
+	hitStop(0.16)
+	flash(0.35)
 	slowT = 0
 	camY = camPos.Y
 	camX = Cfg.LAUNCH.X
@@ -1126,7 +1144,7 @@ RunService.RenderStepped:Connect(function(dt)
 			if hit then
 				bounceFx(hit)
 				sfx("sfx_bounce", 0.9)
-				hitStop(0.07)
+				hitStop(0.12)
 				shake(0.7)
 				kick(0.6)
 				popText("ぽよーん！", Color3.fromRGB(255, 150, 200))
@@ -1154,7 +1172,8 @@ RunService.RenderStepped:Connect(function(dt)
 		-- 自己ベストの線をこえた瞬間：スローで「新記録！」
 		if not recDone and bestAt >= 30 and dm > bestAt and not s.done then
 			recDone = true
-			slowMo(0.7, 0.3)
+			slowMo(1.0, 0.25)
+			flash(0.3)
 			kick(0.8)
 			sfx("sfx_perfect", 0.6)
 			popText("新記録！", YEL, "fxSpark")
@@ -1172,7 +1191,7 @@ RunService.RenderStepped:Connect(function(dt)
 			local r = Flight.finish(c)
 			if r.cust then
 				focusX = Cfg.CUST_X[r.cust]
-				slowMo(if r.catchPerfect then 0.9 else 0.6, if r.catchPerfect then 0.3 else 0.45)
+				slowMo(if r.catchPerfect then 1.2 else 0.8, if r.catchPerfect then 0.25 else 0.4)
 			end
 		end
 		areaSky(rx, dt)
@@ -1192,9 +1211,9 @@ RunService.RenderStepped:Connect(function(dt)
 		camX += (rx - camX) * (1 - math.exp(-dt * 9))
 		camX = math.clamp(camX, rx - 3, rx + 1)
 		-- 高く・速いほど引いて広く見せる。キャッチの直前は寄る
-		local wantZ = 13 + math.clamp(ry / 5, 0, 8) + math.clamp((spd - 40) / 12, 0, 4)
+		local wantZ = 13 + math.clamp(ry / 3, 0, 14) + math.clamp((spd - 30) / 8, 0, 7)
 		if focusX and not s.done then
-			wantZ = 9
+			wantZ = 8
 		end
 		camZ += (wantZ - camZ) * (1 - math.exp(-dt * 3))
 		camPos = Vector3.new(camX - 6 * camZ / 13, camY, camZ)
