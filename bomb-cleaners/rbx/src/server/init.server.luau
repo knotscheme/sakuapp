@@ -1752,7 +1752,7 @@ local function lobby(plr: Player, msg: any): boolean
 		local L = Stats.bNodes(c)
 		local nd = L[id]
 		prof.bn[c] = prof.bn[c] or {}
-		local pt = prof.bp[c] or Config.Board.START_PT
+		local pt = prof.bp[c] or Config.Upg.START_PT
 		local lv = prof.lv[c] or 1
 		if ch and prof.own[c] and nd and id > 1 and not prof.bn[c][tostring(id)] and Stats.bOpen(c, prof.bn[c], id) and lv >= nd.lv and pt >= nd.cost then
 			prof.bp[c] = pt - nd.cost
@@ -2724,9 +2724,9 @@ local function endMatch()
 			local n = math.floor((base + p.ko * CO.KO) * vipM)
 			prof.coins += n
 			local bc = Config.Characters[p.char]
-			local bpt = if win == 0 then Config.Board.PT_DRAW elseif win == p.team then Config.Board.PT_WIN else Config.Board.PT_LOSE
+			local bpt = if win == 0 then Config.Upg.PT_DRAW elseif win == p.team then Config.Upg.PT_WIN else Config.Upg.PT_LOSE
 			if bc and prof.own[bc.id] then
-				prof.bp[bc.id] = (prof.bp[bc.id] or Config.Board.START_PT) + bpt
+				prof.bp[bc.id] = (prof.bp[bc.id] or Config.Upg.START_PT) + bpt
 			end
 			Data.touch(p.id)
 			mCount(p.id, "play", 1)
@@ -2822,8 +2822,8 @@ storyEnd = function(clear: boolean)
 			local bpt = 0
 			local bc = Config.Characters[p.char]
 			if clear and bc and prof.own[bc.id] then
-				bpt = if first then Config.Board.PT_STORY_FIRST else Config.Board.PT_STORY
-				prof.bp[bc.id] = (prof.bp[bc.id] or Config.Board.START_PT) + bpt
+				bpt = if first then Config.Upg.PT_STORY_FIRST else Config.Upg.PT_STORY
+				prof.bp[bc.id] = (prof.bp[bc.id] or Config.Upg.START_PT) + bpt
 			end
 			Data.touch(p.id)
 			if clear then

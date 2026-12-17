@@ -207,7 +207,7 @@ local function fix(d: any): Profile
 	end
 	for k in p.own do
 		p.lv[k] = p.lv[k] or 1
-		p.bp[k] = p.bp[k] or Config.Board.START_PT
+		p.bp[k] = p.bp[k] or Config.Upg.START_PT
 		p.bn[k] = p.bn[k] or {}
 	end
 	return p

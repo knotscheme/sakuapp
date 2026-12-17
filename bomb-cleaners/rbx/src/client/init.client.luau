@@ -14,7 +14,7 @@ local Shared = RS:WaitForChild("Shared")
 local Grid = require(Shared:WaitForChild("Grid"))
 local Sprites = require(Shared:WaitForChild("Sprites")) :: any
 local Stats = require(Shared:WaitForChild("Stats"))
-local R, B, C = Config.Rule, Config.Board, Config.Colors
+local R, B = Config.Rule, Config.Board
 local T = B.TILE
 local SS: { [string]: { any } } = Sprites.S
 local IMG: { [string]: string } = Sprites.IMG
@@ -468,8 +468,8 @@ local mine
 local buffEnd: { [string]: number }
 local myXb = 0 -- ボム数アップの数
 local myStk: { [string]: number } = {} -- 重ねたアイテムの数
-local myBsp = 0 -- 強化ボードの速さ
-local dashEnd = 0 -- うさぎの足（この時刻まで速い）
+-- 強化ボード：bsp 速さ、dash うさぎの足（この時刻まで速い）、open/draw ボード画面（下で作る）
+local BX = { bsp = 0, dash = 0, open = function(_c: string) end, draw = function() end }
 local myAv
 local myArrow: BillboardGui? -- 自分の頭の上の矢印
 local killBomb
@@ -1243,8 +1243,6 @@ local treasureFx
 local YEL = Color3.fromRGB(255, 210, 30)
 local homeBtnMake
 local card
-local openBoard: (string) -> () = function() end
-local drawBoard: () -> () = function() end
 local hroot
 local actImg
 local hui
@@ -2161,7 +2159,7 @@ do
 		bdB.ZIndex = 5
 		bdL.ZIndex = 6
 		bdB.Activated:Connect(function()
-			openBoard(c.id)
+			BX.open(c.id)
 		end)
 		cCards[i] = { f = f, face = face, art = art, rib = rib, name = nm, lv = lv, trait = tr, use = use, useL = useL, up = up, upL = upL, sk = sk, skL = skL, bd = bdB, bdL = bdL }
 	end
@@ -2590,7 +2588,7 @@ do
 			cc.use.Visible, cc.up.Visible = own, own
 			cc.bd.Visible = own
 			if own then
-				local bpt = (prof.bp and prof.bp[c.id]) or Config.Board.START_PT
+				local bpt = (prof.bp and prof.bp[c.id]) or Config.Upg.START_PT
 				cc.bdL.Text = if bpt > 0 then "ボード " .. bpt .. "pt" else "ボード"
 				setImg(cc.bd :: any, if bpt > 0 then "dBtnOn" else "dBtn")
 			end
@@ -2923,7 +2921,7 @@ do
 		return (prof and prof.bn and prof.bn[cid]) or {}
 	end
 	local function points(): number
-		return (prof and prof.bp and prof.bp[cid]) or Config.Board.START_PT
+		return (prof and prof.bp and prof.bp[cid]) or Config.Upg.START_PT
 	end
 	local function myLv(): number
 		return (prof and prof.lv and prof.lv[cid]) or 1
@@ -2972,7 +2970,7 @@ do
 			b.Activated:Connect(function()
 				sfx("sfx_tap", 0.4)
 				sel = id
-				drawBoard()
+				BX.draw()
 			end)
 			nodeUi[id] = { b = b, fr = fr, ic = ic, lk = lk }
 		end
@@ -3001,7 +2999,7 @@ do
 		sfx("sfx_tap", 0.8)
 	end
 
-	drawBoard = function()
+	BX.draw = function()
 		if homeGui and not homeGui.Enabled then
 			bdGui.Enabled = false -- 試合に入ったら閉じる
 		end
@@ -3094,7 +3092,7 @@ do
 		local rows = {}
 		for _, k in { "spd", "fuse", "gauge", "item", "irate", "inv", "blast", "bomb", "hp", "gstart" } do
 			if t[k] > 0 then
-				local kd = Config.Board.KIND[k]
+				local kd = Config.Upg.KIND[k]
 				local a = string.format(kd.fmt, if kd.pct then math.floor(t[k] * 100 + 0.5) else t[k])
 				if tv[k] < t[k] then
 					local b2 = if kd.pct then math.floor(tv[k] * 100 + 0.5) .. "%" else tostring(tv[k])
@@ -3104,9 +3102,9 @@ do
 			end
 		end
 		if t.sp then
-			table.insert(rows, (Config.Board.SP[cid] or Config.Board.SP.minato).n)
+			table.insert(rows, (Config.Upg.SP[cid] or Config.Upg.SP.minato).n)
 		end
-		local ou = Config.Board.OU[cid] or Config.Board.OU.minato
+		local ou = Config.Upg.OU[cid] or Config.Upg.OU.minato
 		for _, k in { "o1", "o2" } do
 			if t[k] then
 				local a = "奥義：" .. ou[k].n
@@ -3123,12 +3121,12 @@ do
 			ev:FireServer({ t = "bdOpen", c = cid, n = sel })
 		end
 	end)
-	openBoard = function(c: string)
+	BX.open = function(c: string)
 		cid = c
 		sel = 0
 		lastOwned = table.clone(owned())
 		bdGui.Enabled = true
-		drawBoard()
+		BX.draw()
 	end
 end
 
@@ -3578,7 +3576,7 @@ do
 			srvToday = td
 		end
 		drawHome()
-		drawBoard()
+		BX.draw()
 		drawSide()
 		drawPanel()
 	end
@@ -5602,8 +5600,8 @@ ev.OnClientEvent:Connect(function(m)
 		buffEnd = {}
 		myXb = m.xb or 0
 		myStk = if type(m.s) == "table" then m.s else {}
-		myBsp = if type(m.bsp) == "number" then m.bsp else 0
-		dashEnd = t + (if type(m.dash) == "number" then m.dash else 0)
+		BX.bsp = if type(m.bsp) == "number" then m.bsp else 0
+		BX.dash = t + (if type(m.dash) == "number" then m.dash else 0)
 		for id, left in m.b do
 			buffEnd[id] = t + left
 		end
@@ -5735,7 +5733,7 @@ RunService.RenderStepped:Connect(function(dt)
 			local v = FV[d]
 			mine.f = d
 			local si = Config.Items.speed
-			local mul = (Stats.speed(mine.char, mine.lv) + myBsp) * (if (buffEnd.speed or 0) > t then si.mul + si.mulStk * math.max(0, (myStk.speed or 1) - 1) else 1) * (if dashEnd > t then 1.3 else 1)
+			local mul = (Stats.speed(mine.char, mine.lv) + BX.bsp) * (if (buffEnd.speed or 0) > t then si.mul + si.mulStk * math.max(0, (myStk.speed or 1) - 1) else 1) * (if BX.dash > t then 1.3 else 1)
 			local ox, oy = mine.x, mine.y
 			mine.x, mine.y = Grid.step(mine.x, mine.y, v.X, v.Y, R.SPEED * mul * dt, blocked)
 			-- キック：ボムに向かって歩いて止まったら、ける

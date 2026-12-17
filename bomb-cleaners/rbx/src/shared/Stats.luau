@@ -64,7 +64,7 @@ function M.traitText(ci: number, lv: number): string
 end
 
 -- 強化ボード。M.bNodes(キャラID) でそのキャラのマスの一覧（id・q・r・ring・k・v・big・cost・lv・ic・n・desc）
-local BD = Config.Board
+local BD = Config.Upg
 local nodeCache: { [string]: { any } } = {}
 function M.bNodes(cid: string): { any }
 	if nodeCache[cid] then
