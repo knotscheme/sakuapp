@@ -3818,6 +3818,7 @@ do
 		stage.Parent = bg
 		stage:GetPropertyChangedSignal("Visible"):Connect(function()
 			mbg.Visible = not stage.Visible
+			ui.Visible = not stage.Visible -- 演出中はメニューを消して、夜空だけにする
 		end)
 		local dim = Instance.new("Frame")
 		dim.BackgroundColor3 = Color3.new(0, 0, 0)
@@ -3878,7 +3879,7 @@ do
 		bImg.BackgroundTransparency = 1
 		bImg.AnchorPoint = Vector2.new(0.5, 0.5)
 		bImg.ScaleType = Enum.ScaleType.Fit
-		bImg.Size = UDim2.fromScale(1, 1.25)
+		bImg.Size = UDim2.fromScale(0.72, 0.95)
 		bImg.Position = UDim2.fromScale(0.5, 0.5)
 		bImg.ZIndex = 13
 		bImg.Visible = false
@@ -3916,7 +3917,7 @@ do
 		local skip, skipL = homeBtnMake(sUi, "スキップ", UDim2.fromOffset(120, 42), UDim2.new(1, -6, 1, -6), Vector2.new(1, 1))
 		skip.ZIndex = 20
 		skipL.ZIndex = 21
-		local okB, okL = homeBtnMake(sUi, "OK", UDim2.fromOffset(180, 50), UDim2.new(0.5, 0, 1, -6), Vector2.new(0.5, 1))
+		local okB, okL = homeBtnMake(sUi, "OK", UDim2.fromOffset(130, 44), UDim2.new(1, -6, 1, -6), Vector2.new(1, 1))
 		okB.ZIndex = 20
 		okL.ZIndex = 21
 
@@ -4053,13 +4054,14 @@ do
 			rAct.Image = IMG["act_" .. topNew.id] or ""
 			rAct.Visible = true
 			rAct.Size = UDim2.fromOffset(100, 70)
-			tw(rAct, 0.5, { Size = UDim2.fromOffset(560, 400) }, Enum.EasingStyle.Back)
+			rAct.Position = UDim2.fromOffset(410, 215)
+			tw(rAct, 0.5, { Size = UDim2.fromOffset(500, 360) }, Enum.EasingStyle.Back)
 			rays.Visible = true
 			rays.Size = UDim2.fromOffset(900, 900)
 			rays.Position = UDim2.fromOffset(410, 230)
 			rays.ImageColor3 = rareCol(topNew.rare)
 			say(topNew.name .. " が仲間に！", rareCol(topNew.rare))
-			banner.Position = UDim2.fromOffset(410, 398)
+			banner.Position = UDim2.fromOffset(410, 440)
 			spray(if topNew.rare >= 4 then "gfPetal" else "gfConf", 18, 410, 230, 380, 60, 1.4)
 			sfx("sfx_g_fanfare", 0.9)
 			sfx("sfx_g_shine", 0.6)
@@ -4278,7 +4280,7 @@ do
 			end
 			-- 4. 大きく見せる
 			tw(cap, 0.4, { Size = UDim2.fromOffset(170, 170) }, Enum.EasingStyle.Back)
-			tw(mach, 0.4, { Position = UDim2.fromOffset(410, 600) })
+			tw(mach, 0.4, { Position = UDim2.fromOffset(410, 820) })
 			if cEnd == 5 then
 				rays.Visible = true
 				rays.Size = UDim2.fromOffset(560, 560)
