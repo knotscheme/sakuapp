@@ -63,6 +63,58 @@ function M.traitText(ci: number, lv: number): string
 	return string.format("アイテム ×%.2f", M.itemRate(ci, lv))
 end
 
+-- 強化ボード：開けたマス（{[id]=true}）の合計。versus なら対戦の上限をかける
+local BNODE: { [number]: any } = {}
+for _, nd in Config.Board.NODES do
+	BNODE[nd.id] = nd
+end
+M.BNODE = BNODE
+function M.board(owned: { [any]: any }?, versus: boolean): { [string]: any }
+	local t: { [string]: any } = { spd = 0, fuse = 0, gauge = 0, item = 0, inv = 0, blast = 0, bomb = 0, hp = 0, gstart = 0, sp = false }
+	if not owned then
+		return t
+	end
+	for id in owned do
+		local nd = BNODE[tonumber(id) or 0]
+		if nd then
+			if nd.k == "sp" then
+				t.sp = true
+			elseif t[nd.k] ~= nil then
+				t[nd.k] += nd.v
+			end
+		end
+	end
+	if versus then
+		for k, cap in Config.Board.CAP do
+			t[k] = math.min(t[k], cap)
+		end
+	end
+	return t
+end
+-- となりのマス（六角形）
+function M.bAdj(a: any, b: any): boolean
+	local dq, dr = b.q - a.q, b.r - a.r
+	return (math.abs(dq) + math.abs(dr) + math.abs(dq + dr)) == 2
+end
+-- そのマスを開けられるか（まん中とつながっている）
+function M.bOpen(owned: { [any]: any }?, id: number): boolean
+	local nd = BNODE[id]
+	if not nd then
+		return false
+	end
+	if nd.k == "start" then
+		return true
+	end
+	for oid in owned or {} do
+		local o = BNODE[tonumber(oid) or 0]
+		if o and M.bAdj(o, nd) then
+			return true
+		end
+	end
+	-- まん中はいつも開いている
+	return M.bAdj(BNODE[1], nd)
+end
+
 function M.charIndex(id: string): number?
 	for i, c in Config.Characters do
 		if c.id == id then

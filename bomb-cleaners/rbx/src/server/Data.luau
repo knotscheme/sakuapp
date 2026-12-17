@@ -2,6 +2,7 @@
 -- セーブデータ（DataStore）。読めなかった人のデータは上書きしない
 local DSS = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
+local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Config"))
 
 local M = {}
 
@@ -29,6 +30,8 @@ export type Profile = {
 	dm: { day: number, c: { [string]: number }, got: { [string]: boolean } }, -- デイリーミッション
 	lb: { day: number, n: number }, -- ログインボーナス（最後にもらった日・何日目）
 	rk: { lv: number, xp: number }, -- リーダーランク
+	bp: { [string]: number }, -- 強化ボードのポイント（キャラごと）
+	bn: { [string]: { [string]: boolean } }, -- 強化ボードで開けたマス（キャラ → マス番号の文字）
 }
 
 local store: DataStore? = nil
@@ -41,7 +44,7 @@ local ok: { [number]: boolean } = {} -- 読めた（保存してよい）
 local dirty: { [number]: boolean } = {}
 
 local function fresh(): Profile
-	return { coins = 0, own = { minato = true }, lv = { minato = 1 }, sel = "minato", sp = "burst", spu = { burst = true }, st = {}, dm = { day = 0, c = {}, got = {} }, lb = { day = 0, n = 0 }, rk = { lv = 1, xp = 0 }, sr = {}, ac = {}, ag = {}, tut = false, cfg = { b = 10, s = 10 }, wk = { w = 0, ko = 0, win = 0 }, rc = {}, sb = false, sku = {}, sk = {}, bsu = {}, bs = "", cd = {} }
+	return { coins = 0, own = { minato = true }, lv = { minato = 1 }, sel = "minato", sp = "burst", spu = { burst = true }, st = {}, dm = { day = 0, c = {}, got = {} }, lb = { day = 0, n = 0 }, rk = { lv = 1, xp = 0 }, sr = {}, ac = {}, ag = {}, tut = false, cfg = { b = 10, s = 10 }, wk = { w = 0, ko = 0, win = 0 }, rc = {}, sb = false, sku = {}, sk = {}, bsu = {}, bs = "", cd = {}, bp = {}, bn = {} }
 end
 
 -- 足りない項目をうめる（あとで項目が増えても大丈夫なように）
@@ -174,8 +177,30 @@ local function fix(d: any): Profile
 	if type(d.sp) == "string" and p.spu[d.sp] then
 		p.sp = d.sp
 	end
+	if type(d.bp) == "table" then
+		for k, v in d.bp do
+			if type(k) == "string" and type(v) == "number" then
+				p.bp[k] = math.clamp(math.floor(v), 0, 9999)
+			end
+		end
+	end
+	if type(d.bn) == "table" then
+		for k, v in d.bn do
+			if type(k) == "string" and type(v) == "table" then
+				local t = {}
+				for id, on in v do
+					if on == true and tonumber(id) then
+						t[tostring(id)] = true
+					end
+				end
+				p.bn[k] = t
+			end
+		end
+	end
 	for k in p.own do
 		p.lv[k] = p.lv[k] or 1
+		p.bp[k] = p.bp[k] or Config.Board.START_PT
+		p.bn[k] = p.bn[k] or {}
 	end
 	return p
 end
