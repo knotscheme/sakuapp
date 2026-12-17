@@ -3414,11 +3414,13 @@ do
 		kv.AnchorPoint = Vector2.new(0.5, 0.5)
 		kv.Position = UDim2.fromScale(0.5, 0.5)
 		kv.Size = UDim2.fromScale(1.08, 1.08)
+		kv.ZIndex = 2
 		kv.Parent = kvF
 		TS:Create(kv, TweenInfo.new(7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Position = UDim2.fromScale(0.47, 0.52), Size = UDim2.fromScale(1.16, 1.16) }):Play()
 		local frame = tileImg("dTileGold", ui, UDim2.fromOffset(394, 304), UDim2.fromOffset(159, 70))
 		frame.ZIndex = 1
 		kvF.ZIndex = 2
+		kvF.BackgroundTransparency = 1
 		Instance.new("UICorner", kvF).CornerRadius = UDim.new(0, 8)
 		local strip = Instance.new("Frame")
 		strip.BackgroundColor3 = Color3.new(0, 0, 0)
@@ -3426,7 +3428,7 @@ do
 		strip.BorderSizePixel = 0
 		strip.Size = UDim2.new(1, 0, 0, 58)
 		strip.Position = UDim2.new(0, 0, 1, -58)
-		strip.ZIndex = 2
+		strip.ZIndex = 3
 		strip.Parent = kvF
 		local sg = Instance.new("UIGradient")
 		sg.Transparency = NumberSequence.new(0.6, 0)
@@ -3562,8 +3564,9 @@ do
 		tenBadge.BackgroundTransparency = 0.1
 		Instance.new("UICorner", tenBadge).CornerRadius = UDim.new(1, 0)
 		tenBadge.Text = "10回引くと<font color=\"#FFD21E\"><b>レア以上が1つ確定</b></font>"
-		local freeTag = txt(btnF, UDim2.fromOffset(96, 22), UDim2.fromOffset(6, -12), 13, Color3.new(1, 1, 1))
+		local freeTag = txt(btnF, UDim2.fromOffset(112, 24), UDim2.fromOffset(4, -14), 15, Color3.new(1, 1, 1))
 		freeTag.BackgroundColor3 = Color3.fromRGB(230, 40, 60)
+		freeTag.BackgroundTransparency = 0
 		freeTag.ZIndex = 5
 		Instance.new("UICorner", freeTag).CornerRadius = UDim.new(0, 8)
 		freeTag.Text = "<b>1日1回無料</b>"
@@ -3944,7 +3947,8 @@ do
 					end)
 				end)
 			end
-			sfx("sfx_item", 0.6)
+			sfx("sfx_g_whoosh", 0.7)
+			sfx("sfx_item", 0.4)
 		end
 		local function capImg(c: number, st: string): string
 			return "gc" .. st .. tostring(c)
@@ -3998,7 +4002,12 @@ do
 					end
 				end)
 			end
-			sfx("sfx_coin", 0.7)
+			sfx("sfx_g_card", 0.8)
+			for i = 2, math.min(#queue, 10) do
+				task.delay(0.05 * i, function()
+					sfx("sfx_g_card", 0.5)
+				end)
+			end
 		end
 		local function showNew()
 			-- 新しく仲間になったキャラは大きく
@@ -4018,8 +4027,8 @@ do
 			say(topNew.name .. " が仲間に！", rareCol(topNew.rare))
 			banner.Position = UDim2.fromOffset(410, 440)
 			spray(if topNew.rare >= 4 then "gfPetal" else "gfConf", 18, 410, 230, 380, 60, 1.4)
-			sfx("sfx_full", 0.9)
-			sfx("sfx_special", 0.7)
+			sfx("sfx_g_fanfare", 0.9)
+			sfx("sfx_g_shine", 0.6)
 			okB.Visible = true
 			skip.Visible = false
 		end
@@ -4145,7 +4154,9 @@ do
 			for k = 1, 2 do
 				for _, nm in { "gmM2", "gmM3", "gmM1" } do
 					setImg(mach, if F.royal and k == 2 then "gmMR" else nm)
-					sfx("sfx_tap", 0.6)
+					if nm == "gmM2" then
+						sfx("sfx_g_crank", 0.8)
+					end
 					if not W(0.16) then
 						return
 					end
@@ -4159,7 +4170,7 @@ do
 					cr.ZIndex = 9
 					tw(cr, 0.6, { Size = UDim2.fromOffset(120, 100), ImageTransparency = 1 }, Enum.EasingStyle.Back)
 					say("王冠マシン！", PURP)
-					sfx("sfx_special", 0.8)
+					sfx("sfx_g_shine", 0.9)
 					if not W(0.9) then
 						return
 					end
@@ -4191,7 +4202,7 @@ do
 						local c = p:GetAttribute("c") :: number
 						setImg(p, capImg(c, "O"))
 						spray("gfSpark", 3, p.Position.X.Offset, p.Position.Y.Offset, 40, 18, 0.4)
-						sfx("sfx_tap", 0.4)
+						sfx("sfx_g_pop", 0.45)
 						if not W(0.1) then
 							return
 						end
@@ -4239,7 +4250,7 @@ do
 				rays.ImageColor3 = Color3.new(1, 1, 1)
 				say("！！！", Color3.fromRGB(255, 150, 220))
 				spray("gfConf", 12, 410, 260, 260, 50, 1)
-				sfx("sfx_special", 0.8)
+				sfx("sfx_g_shine", 0.9)
 			end
 			if not W(0.6) then
 				return
@@ -4255,7 +4266,7 @@ do
 			end
 			while c < cEnd do
 				setImg(cap, capImg(c, "K"))
-				sfx("sfx_hit", 0.6)
+				sfx("sfx_g_crack", 0.8)
 				shake(6)
 				if not W(0.35) then
 					return
@@ -4266,7 +4277,7 @@ do
 				ring(410, 260, rareCol(math.min(c, 4)))
 				spray("gfSpark", 8, 410, 260, 150, 30, 0.6)
 				setImg(sOwl, "gOwl3")
-				sfx("sfx_full", 0.7)
+				sfx("sfx_g_shine", 0.8)
 				if not W(0.55) then
 					return
 				end
@@ -4289,11 +4300,12 @@ do
 				tw(dim, 0.2, { BackgroundTransparency = 0.1 })
 				sil.Position = UDim2.fromOffset(1300, 250)
 				tw(sil, 0.35, { Position = UDim2.fromOffset(410, 250) }, Enum.EasingStyle.Back)
-				sfx("sfx_special", 0.9)
+				sfx("sfx_g_whoosh", 1)
 				if not W(0.4) then
 					return
 				end
 				say("確定！", Color3.fromRGB(255, 220, 80))
+				sfx("sfx_g_shine", 1)
 				spray("gfPetal", 14, 410, 250, 360, 50, 1.2)
 				if not W(1.3) then
 					return
@@ -4305,14 +4317,24 @@ do
 					return
 				end
 			end
-			-- 7. 開ける
+			-- 7. 開ける（スーパーレア以上はドラムロールでためる）
 			setImg(cap, capImg(cEnd, "K"))
+			if cEnd >= 3 then
+				sfx("sfx_g_drum", 0.9)
+				for _ = 1, 3 do
+					shake(4)
+					if not W(0.3) then
+						return
+					end
+				end
+			end
 			shake(8)
 			if not W(0.25) then
 				return
 			end
 			doFlash(if cEnd >= 3 then 0.8 else 0.4)
 			setImg(cap, capImg(cEnd, "O"))
+			sfx("sfx_g_pop", 0.9)
 			rays.Visible = cEnd >= 2
 			rays.ImageColor3 = if cEnd == 5 then Color3.new(1, 1, 1) else rareCol(math.min(cEnd, 4))
 			rays.Size = UDim2.fromOffset(620, 330)
@@ -4331,7 +4353,13 @@ do
 				spray("gfPetal", 16, 410, 240, 380, 56, 1.3)
 			end
 			setImg(sOwl, ({ "gOwl5", "gOwl4", "gOwl4", "gOwl6", "gOwl6" })[cEnd])
-			sfx(if cEnd >= 3 then "sfx_full" else "sfx_coin", 0.8)
+			if cEnd >= 4 then
+				sfx("sfx_g_fanfare", 0.9)
+			elseif cEnd >= 2 then
+				sfx("sfx_g_shine", 0.8)
+			else
+				sfx("sfx_coin", 0.7)
+			end
 			local it = list[bestI]
 			say((it.name or "") .. "！", rareCol(math.min(cEnd, 4)))
 			if not W(if cEnd >= 3 then 1.4 else 0.9) then

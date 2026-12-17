@@ -66,5 +66,37 @@
  "sfx_win.ogg": {
   "sha": "d6cf93a69c802e24744340e2d44ef94232e6132e",
   "id": 85491758572510
+ },
+ "sfx_g_card.ogg": {
+  "sha": "411b5f45a96ac4697da0cafcfadcb5c44697a8ea",
+  "id": 106351760551276
+ },
+ "sfx_g_crack.ogg": {
+  "sha": "bbdbdaf0bc8cf3bf21a7de7c57d82e3fccf655d9",
+  "id": 122413219010343
+ },
+ "sfx_g_crank.ogg": {
+  "sha": "52be1301b8f625c2c97e1212fc8666474a5e048b",
+  "id": 78812783915989
+ },
+ "sfx_g_drum.ogg": {
+  "sha": "e659bd6d8b691b541e86ee31089c2f6997539776",
+  "id": 132564567702794
+ },
+ "sfx_g_fanfare.ogg": {
+  "sha": "c163b3ccd9d31580fdcea7077965ef215f3c0b86",
+  "id": 87823820841517
+ },
+ "sfx_g_pop.ogg": {
+  "sha": "c5f4702debdd31fd8d1536c8bc26514e0a4b463e",
+  "id": 80074553739886
+ },
+ "sfx_g_shine.ogg": {
+  "sha": "2bbd2ea2fd7570d8214c7e7b3105a076f5d0ed86",
+  "id": 75697726098837
+ },
+ "sfx_g_whoosh.ogg": {
+  "sha": "fc6f3f80ffd333116498cbf72f74386c62a20694",
+  "id": 86263708958720
  }
 }

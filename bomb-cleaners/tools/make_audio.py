@@ -170,6 +170,78 @@ def sfx_lose():
     return jingle([(72, .75), (71, .75), (70, .75), (67, 2)], 110, 0.25)
 
 
+# ---------------- ガチャ ----------------
+# ハンドルを回す：カチカチカチ
+def sfx_g_crank():
+    out = []
+    for i in range(6):
+        k = noise(0.02, 1) * np.exp(-np.linspace(0, 9, int(SR * 0.02)))
+        out += [k * 0.7 + sq(1400 + i * 80, 0.02, 0.5) * env(int(SR * 0.02), r=0.015) * 0.3, np.zeros(int(SR * 0.07))]
+    return np.concatenate(out)
+
+
+# ドラムロール：だんだん大きく（2秒）
+def sfx_g_drum():
+    s = 2.0
+    n = int(SR * s)
+    x = np.zeros(n)
+    hit = int(SR * 0.035)
+    for i in range(0, n - hit, hit):
+        h = lowpass(noise(0.035, 2), 3) * np.exp(-np.linspace(0, 7, hit))
+        x[i:i + hit] += h * rng.uniform(0.7, 1.0)
+    x *= np.linspace(0.25, 1.0, n) ** 1.5
+    return x
+
+
+# カプセルが開く：ポンッ＋キラ
+def sfx_g_pop():
+    s = 0.14
+    p = sq(np.linspace(300, 900, int(SR * s)), s, 0.5) * env(int(SR * s), r=0.08)
+    k = sq(note(96), 0.12, 0.125) * env(int(SR * 0.12), r=0.1) * 0.5
+    return np.concatenate([p, k])
+
+
+# レア以上：キラキラ上がる
+def sfx_g_shine():
+    out = []
+    for m in [79, 84, 88, 91, 96, 100]:
+        out.append(sq(note(m), 0.045, 0.25) * env(int(SR * 0.045), r=0.01))
+    out.append((sq(note(103), 0.5, 0.125) * 0.6 + tri(note(91), 0.5) * 0.4) * env(int(SR * 0.5), r=0.45))
+    return np.concatenate(out)
+
+
+# ひびが入る・色が上がる：ピキーン
+def sfx_g_crack():
+    s = 0.08
+    c = noise(s, 1) * np.exp(-np.linspace(0, 10, int(SR * s)))
+    r = sq(np.geomspace(800, 2400, int(SR * 0.3)), 0.3, 0.25) * env(int(SR * 0.3), r=0.2) * 0.6
+    return np.concatenate([c, r])
+
+
+# カットイン・流れ星：シュッ
+def sfx_g_whoosh():
+    s = 0.5
+    n = int(SR * s)
+    nz = noise(s, 1)
+    k = np.linspace(14, 2, n).astype(int)
+    y = np.array([nz[max(0, i - k[i]):i + 1].mean() for i in range(n)])
+    return y * np.sin(np.linspace(0, np.pi, n)) ** 2
+
+
+# 大当たり：ファンファーレ
+def sfx_g_fanfare():
+    a = jingle([(67, .25), (67, .25), (67, .25), (72, 1), (None, .25), (76, .5), (79, .5), (84, 2)], 160)
+    b = jingle([(60, .25), (60, .25), (60, .25), (64, 1), (None, .25), (67, .5), (72, .5), (76, 2)], 160)
+    m = min(len(a), len(b))
+    return a[:m] + b[:m] * 0.6
+
+
+# 結果のカードが出る：ペラッ
+def sfx_g_card():
+    s = 0.09
+    return (lowpass(noise(s, 1), 4) * 0.6 + sq(np.linspace(700, 1100, int(SR * s)), s, 0.25) * 0.3) * env(int(SR * s), r=0.06)
+
+
 # ---------------- BGM（ループ） ----------------
 def song(bpm, bars, chords, mel_fn, bass_oct=36, drums=True, lead_duty=0.25):
     """chords: 1小節ごとのコード（ルートのMIDI, 'maj'/'min'）"""
@@ -257,9 +329,17 @@ def bgm_story():
 
 
 if __name__ == '__main__':
+    if os.environ.get('ONLY_GACHA'):
+        for nm, fn in [('sfx_g_crank', sfx_g_crank), ('sfx_g_drum', sfx_g_drum), ('sfx_g_pop', sfx_g_pop), ('sfx_g_shine', sfx_g_shine),
+                       ('sfx_g_crack', sfx_g_crack), ('sfx_g_whoosh', sfx_g_whoosh), ('sfx_g_fanfare', sfx_g_fanfare), ('sfx_g_card', sfx_g_card)]:
+            save(nm, fn())
+        raise SystemExit('gacha done')
     for nm, fn in [('sfx_put', sfx_put), ('sfx_boom', sfx_boom), ('sfx_item', sfx_item), ('sfx_coin', sfx_coin), ('sfx_hit', sfx_hit),
                    ('sfx_down', sfx_down), ('sfx_special', sfx_special), ('sfx_full', sfx_full), ('sfx_tap', sfx_tap),
                    ('sfx_ready', sfx_ready), ('sfx_go', sfx_go), ('sfx_wall', sfx_wall), ('sfx_win', sfx_win), ('sfx_lose', sfx_lose)]:
+        save(nm, fn())
+    for nm, fn in [('sfx_g_crank', sfx_g_crank), ('sfx_g_drum', sfx_g_drum), ('sfx_g_pop', sfx_g_pop), ('sfx_g_shine', sfx_g_shine),
+                   ('sfx_g_crack', sfx_g_crack), ('sfx_g_whoosh', sfx_g_whoosh), ('sfx_g_fanfare', sfx_g_fanfare), ('sfx_g_card', sfx_g_card)]:
         save(nm, fn())
     save('bgm_battle', bgm_battle(), 0.7)
     save('bgm_home', bgm_home(), 0.7)
