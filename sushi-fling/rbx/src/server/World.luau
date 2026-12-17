@@ -99,6 +99,30 @@ local function buildShop()
 	-- 足場（スポーンのまわり）
 	local floor = part(Vector3.new(60, 1, 60), CFrame.new(-20, -0.5, 0), Color3.fromRGB(225, 205, 170), f)
 	floor.CanCollide = true
+	-- 囲い：道や町には入れない（見えない壁＋木のさく）
+	for _, w in { { Vector3.new(1, 30, 62), CFrame.new(5.5, 15, 0) }, { Vector3.new(1, 30, 62), CFrame.new(-50.5, 15, 0) }, { Vector3.new(58, 30, 1), CFrame.new(-22, 15, 30.5) }, { Vector3.new(58, 30, 1), CFrame.new(-22, 15, -30.5) } } do
+		local wall = part(w[1], w[2], Color3.new(1, 1, 1), f)
+		wall.Transparency = 1
+		wall.CanCollide = true
+	end
+	local fence = Color3.fromRGB(170, 120, 75)
+	for z = -29, 29, 4 do
+		if math.abs(z) > 5 then
+			part(Vector3.new(0.6, 3, 0.6), CFrame.new(5.5, 1.5, z), fence, f)
+		end
+	end
+	for _, z in { -17.5, 17.5 } do
+		part(Vector3.new(0.3, 0.4, 24), CFrame.new(5.5, 2.4, z), fence, f)
+		part(Vector3.new(0.3, 0.4, 24), CFrame.new(5.5, 1.3, z), fence, f)
+	end
+	for x = -48, 4, 4 do
+		for _, z in { -30.5, 30.5 } do
+			part(Vector3.new(0.6, 3, 0.6), CFrame.new(x, 1.5, z), fence, f)
+		end
+	end
+	for _, z in { -30.5, 30.5 } do
+		part(Vector3.new(54, 0.4, 0.3), CFrame.new(-22, 2.4, z), fence, f)
+	end
 end
 
 local function buildGround()
