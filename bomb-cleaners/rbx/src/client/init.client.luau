@@ -1458,26 +1458,43 @@ do
 	fitHome()
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitHome)
 
-	-- 上：コイン（ロブロックスのメニューボタンの右）
-	local hCoin = uimg("dPlate", hui, UDim2.fromOffset(190, 54), UDim2.fromOffset(14, 10))
-	hCoin.ScaleType = Enum.ScaleType.Stretch
-	uimg("dCoin", hCoin, UDim2.fromOffset(44, 44), UDim2.fromOffset(4, 5))
-	local hCoinTxt = utext(hCoin, UDim2.new(1, -60, 1, 0), UDim2.fromOffset(54, 0), 22)
-	hCoinTxt.TextXAlignment = Enum.TextXAlignment.Left
-	-- 「＋」：ショップを開く
-	do
+	-- 上：コイン・ダイヤ・ランク（ロブロックスのメニューボタンの右）。軽い黒い札にそろえる
+	local function pill(parent: Instance, w: number, pos: UDim2, icon: string): (Frame, TextLabel)
+		local f = Instance.new("Frame")
+		f.BackgroundColor3 = Color3.fromRGB(24, 20, 48)
+		f.BackgroundTransparency = 0.1
+		f.Size = UDim2.fromOffset(w, 34)
+		f.Position = pos
+		f.Parent = parent
+		Instance.new("UICorner", f).CornerRadius = UDim.new(1, 0)
+		local st = Instance.new("UIStroke")
+		st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		st.Color = Color3.new(0, 0, 0)
+		st.Thickness = 3
+		st.Parent = f
+		uimg(icon, f, UDim2.fromOffset(40, 40), UDim2.new(0, -6, 0.5, 0), Vector2.new(0, 0.5)).ZIndex = 2
+		local t = utext(f, UDim2.new(1, -70, 1, 0), UDim2.new(1, -34, 0.5, 0), 19, Color3.new(1, 1, 1), Vector2.new(1, 0.5))
+		t.TextXAlignment = Enum.TextXAlignment.Right
 		local plus = Instance.new("ImageButton")
 		plus.BackgroundTransparency = 1
 		plus.ScaleType = Enum.ScaleType.Fit
-		plus.Size = UDim2.fromOffset(44, 44)
-		plus.AnchorPoint = Vector2.new(0, 0.5)
-		plus.Position = UDim2.new(1, 8, 0.5, 0)
+		plus.Size = UDim2.fromOffset(28, 28)
+		plus.AnchorPoint = Vector2.new(1, 0.5)
+		plus.Position = UDim2.new(1, -3, 0.5, 0)
 		setImg(plus :: any, "dPlus")
-		plus.Parent = hCoin
+		plus.Parent = f
 		plus.Activated:Connect(function()
 			openPanelRef("shop")
 		end)
+		return f, t
 	end
+	local hCoin = Instance.new("Frame")
+	hCoin.BackgroundTransparency = 1
+	hCoin.Size = UDim2.fromOffset(160, 44)
+	hCoin.Position = UDim2.fromOffset(14, 10)
+	hCoin.Parent = hui
+	local _cp, hCoinTxt = pill(hCoin, 160, UDim2.fromOffset(6, 5), "dCoin")
+	local _dp, hDiaTxt = pill(hCoin, 140, UDim2.fromOffset(180, 5), "icDia")
 	placeTopLeft = function()
 		local GS = game:GetService("GuiService")
 		local ins = GS.TopbarInset
@@ -1505,17 +1522,29 @@ do
 		task.defer(placeTopLeft)
 	end)
 	task.delay(1, placeTopLeft)
-	-- リーダーランク（コインの右）
-	local rkPlate = uimg("dPlate", hCoin, UDim2.fromOffset(200, 54), UDim2.new(1, 64, 0, 0))
-	rkPlate.ScaleType = Enum.ScaleType.Stretch
-	uimg("dRank", rkPlate, UDim2.fromOffset(46, 46), UDim2.fromOffset(4, 4))
-	local rkTxt = utext(rkPlate, UDim2.new(1, -62, 0, 24), UDim2.fromOffset(54, 5), 17)
+	-- リーダーランク（ダイヤの右）
+	local rkPlate = Instance.new("Frame")
+	rkPlate.BackgroundColor3 = Color3.fromRGB(24, 20, 48)
+	rkPlate.BackgroundTransparency = 0.1
+	rkPlate.Size = UDim2.fromOffset(150, 34)
+	rkPlate.Position = UDim2.fromOffset(340, 5)
+	rkPlate.Parent = hCoin
+	Instance.new("UICorner", rkPlate).CornerRadius = UDim.new(1, 0)
+	do
+		local st = Instance.new("UIStroke")
+		st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		st.Color = Color3.new(0, 0, 0)
+		st.Thickness = 3
+		st.Parent = rkPlate
+	end
+	uimg("dRank", rkPlate, UDim2.fromOffset(42, 42), UDim2.new(0, -6, 0.5, 0), Vector2.new(0, 0.5)).ZIndex = 2
+	local rkTxt = utext(rkPlate, UDim2.new(1, -48, 0, 18), UDim2.fromOffset(40, 1), 15)
 	rkTxt.TextXAlignment = Enum.TextXAlignment.Left
 	local rkBar = Instance.new("Frame")
-	rkBar.BackgroundColor3 = Color3.fromRGB(20, 22, 44)
+	rkBar.BackgroundColor3 = Color3.fromRGB(60, 56, 96)
 	rkBar.BorderSizePixel = 0
-	rkBar.Size = UDim2.new(1, -72, 0, 10)
-	rkBar.Position = UDim2.fromOffset(56, 32)
+	rkBar.Size = UDim2.new(1, -54, 0, 7)
+	rkBar.Position = UDim2.fromOffset(40, 21)
 	rkBar.Parent = rkPlate
 	Instance.new("UICorner", rkBar).CornerRadius = UDim.new(1, 0)
 	local rkFill = Instance.new("Frame")
@@ -1528,6 +1557,7 @@ do
 		local s = tostring(mine.coins)
 		hCoinTxt.Text = s
 		coinTxt.Text = s
+		hDiaTxt.Text = tostring((prof and prof.dia) or 0)
 		local rk = prof and prof.rk
 		if rk then
 			local need = Config.Rank.NEED_BASE + (rk.lv - 1) * Config.Rank.NEED_STEP
