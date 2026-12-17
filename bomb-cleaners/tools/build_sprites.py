@@ -471,6 +471,7 @@ SOFT[0] = True
 grid_cut('board/icons_common.png', 4, 4, ['bdLock', 'bdCan', 'bdOwn', 'bdBig', 'biSpd', 'biFuse', 'biGauge', 'biItem', 'biInv', 'biBlast', 'biBomb', 'biHp', 'biGstart', 'bdPad', 'bdSpark', 'bdLine'],
          lambda n: 96 if n in ('bdLock', 'bdCan', 'bdOwn', 'bdBig') else (16 if n == 'bdLine' else 60))
 grid_cut('board/icons_char.png', 4, 3, ['bcDash', 'bcRespawn', 'bcPierce', 'bcBlastL', 'bcQuick', 'bcTimer', 'bcFlower', 'bcGift', 'bcFire', 'bcGoal', 'bcPaw', 'bcEars'], 60)
+grid_cut('board/icons_serena.png', 2, 2, ['bcClover', 'bcFinale', 'bcShield', 'bcLucky'], 60)
 SOFT[0] = False
 
 # ---- 詰める（高い順に棚に並べる）
