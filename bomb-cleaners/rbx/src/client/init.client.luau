@@ -2153,8 +2153,8 @@ do
 			ev:FireServer({ t = "skin", c = c.id, k = nxt })
 			drawHomeRef()
 		end)
-		-- 強化ボード（左上）
-		local bdB, bdL = homeBtnMake(f, "ボード", UDim2.fromOffset(84, 30), UDim2.fromOffset(14, 16))
+		-- 強化ボード（着がえの下）
+		local bdB, bdL = homeBtnMake(f, "ボード", UDim2.fromOffset(84, 30), UDim2.new(1, -14, 0, 50), Vector2.new(1, 0))
 		bdL.TextSize = 13
 		bdB.ZIndex = 5
 		bdL.ZIndex = 6
@@ -2865,10 +2865,9 @@ do
 	fit()
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
 
-	local title = utext(ui, UDim2.fromOffset(500, 32), UDim2.fromOffset(16, 8), 24, YEL)
-	title.TextXAlignment = Enum.TextXAlignment.Left
-	local ptL = utext(ui, UDim2.fromOffset(500, 22), UDim2.fromOffset(16, 40), 17, CREAM)
-	ptL.TextXAlignment = Enum.TextXAlignment.Left
+	-- 左上はロブロックスのメニューがあるので、題は真ん中に
+	local title = utext(ui, UDim2.fromOffset(460, 32), UDim2.new(0.5, -40, 0, 6), 24, YEL, Vector2.new(0.5, 0))
+	local ptL = utext(ui, UDim2.fromOffset(560, 22), UDim2.new(0.5, -40, 0, 38), 15, CREAM, Vector2.new(0.5, 0))
 	local close = homeBtnMake(ui, "とじる", UDim2.fromOffset(120, 46), UDim2.new(1, -10, 0, 8), Vector2.new(1, 0))
 	close.Activated:Connect(function()
 		bdGui.Enabled = false
@@ -2897,6 +2896,9 @@ do
 	sTot.TextWrapped = true
 	sTot.TextYAlignment = Enum.TextYAlignment.Top
 	sTot.RichText = true
+	local sHint = utext(side, UDim2.new(1, -20, 0, 34), UDim2.new(0.5, 0, 1, -8), 12, Color3.fromRGB(170, 175, 210), Vector2.new(0.5, 1))
+	sHint.TextWrapped = true
+	sHint.Text = "ポイントは対戦で +1〜2、ストーリーのクリアで +2〜3"
 
 	-- 左：ボード
 	local area = Instance.new("Frame")
@@ -3015,7 +3017,7 @@ do
 		local ci = Stats.charIndex(cid) or 1
 		local ch = Config.Characters[ci]
 		title.Text = ch.name .. " の強化ボード"
-		ptL.Text = string.format("強化ポイント %d　　キャラ Lv%d　　（対戦で +1〜2、ストーリーのクリアで +2〜3）", pt, lv)
+		ptL.Text = string.format("強化ポイント %d　／　キャラ Lv%d", pt, lv)
 		local function isOwn(id: number): boolean
 			return id == 1 or own[tostring(id)] == true
 		end
