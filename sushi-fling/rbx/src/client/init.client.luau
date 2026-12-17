@@ -225,7 +225,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v30"
+verL.Text = "v31"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -378,6 +378,83 @@ distL.Visible = false
 img(distL, "icPin", UDim2.fromOffset(34, 46), UDim2.new(0.5, -130, 0.5, 0), Vector2.new(0, 0.5))
 local areaL = txt(ui, UDim2.fromOffset(400, 26), UDim2.new(0.5, 0, 0, 112), 20, YEL, Vector2.new(0.5, 0))
 areaL.Visible = false
+-- 上のバー：コースのどこまで来たか（エリアごとに同じ幅）
+local END_X = 3400
+local function prog(x: number): number
+	local n = #Cfg.AREAS
+	for i = n, 1, -1 do
+		local a = Cfg.AREAS[i]
+		if x >= a.x then
+			local x1 = if Cfg.AREAS[i + 1] then Cfg.AREAS[i + 1].x else END_X
+			return math.clamp((i - 1 + (x - a.x) / (x1 - a.x)) / n, 0, 1)
+		end
+	end
+	return 0
+end
+local BAR_COL = { Color3.fromRGB(120, 200, 90), Color3.fromRGB(240, 160, 70), Color3.fromRGB(80, 170, 230), Color3.fromRGB(90, 170, 120), Color3.fromRGB(240, 180, 220), Color3.fromRGB(120, 100, 190) }
+local barF = Instance.new("Frame")
+barF.BackgroundColor3 = Color3.fromRGB(60, 36, 18)
+barF.Size = UDim2.fromOffset(500, 16)
+barF.AnchorPoint = Vector2.new(0.5, 0)
+barF.Position = UDim2.new(0.5, 0, 0, 18)
+barF.Visible = false
+barF.Parent = ui
+round(barF, 8)
+stroke(barF, 3)
+for i, a in Cfg.AREAS do
+	local seg = Instance.new("Frame")
+	seg.BorderSizePixel = 0
+	seg.BackgroundColor3 = BAR_COL[i] or Color3.new(1, 1, 1)
+	seg.BackgroundTransparency = 0.45
+	seg.Size = UDim2.new(1 / #Cfg.AREAS, -2, 1, -4)
+	seg.Position = UDim2.new((i - 1) / #Cfg.AREAS, 1, 0, 2)
+	seg.Name = "s" .. i
+	seg.Parent = barF
+	round(seg, 6)
+	local l = txt(barF, UDim2.new(1 / #Cfg.AREAS, 0, 0, 16), UDim2.new((i - 1) / #Cfg.AREAS, 0, 1, 3), 12, CREAM)
+	l.Text = a.name
+end
+-- 進んだぶん（あざやかに塗る）
+local barFill = Instance.new("Frame")
+barFill.BackgroundColor3 = YEL
+barFill.BackgroundTransparency = 0.2
+barFill.BorderSizePixel = 0
+barFill.Size = UDim2.new(0, 0, 1, -6)
+barFill.Position = UDim2.fromOffset(2, 3)
+barFill.Parent = barF
+round(barFill, 6)
+local function mark(col: Color3, w: number): Frame
+	local m = Instance.new("Frame")
+	m.BackgroundColor3 = col
+	m.BorderSizePixel = 0
+	m.AnchorPoint = Vector2.new(0.5, 0.5)
+	m.Size = UDim2.fromOffset(w, 26)
+	m.Position = UDim2.fromScale(0, 0.5)
+	m.ZIndex = 3
+	m.Parent = barF
+	round(m, 2)
+	return m
+end
+local barBest = mark(Color3.fromRGB(255, 205, 50), 4)
+local barGate = mark(Color3.fromRGB(225, 60, 55), 6)
+local barIcon = img(barF, "n_salmon", UDim2.fromOffset(34, 34), UDim2.fromScale(0, 0.5), Vector2.new(0.5, 0.5))
+barIcon.ZIndex = 4
+local function barShow(on: boolean, gateX: number?)
+	barF.Visible = on
+	if on and prof then
+		barBest.Visible = (prof.best or 0) >= 10
+		barBest.Position = UDim2.fromScale(prog(Cfg.LAUNCH.X + (prof.best or 0)), 0.5)
+		barGate.Visible = gateX ~= nil and gateX < END_X
+		if gateX and gateX < END_X then
+			barGate.Position = UDim2.fromScale(prog(gateX), 0.5)
+		end
+	end
+end
+local function barSet(x: number)
+	local p0 = prog(x)
+	barIcon.Position = UDim2.fromScale(p0, 0.5)
+	barFill.Size = UDim2.new(p0, -4, 1, -6)
+end
 -- 大きな文字（パーフェクト！など）
 local pop = txt(ui, UDim2.fromOffset(600, 70), UDim2.fromScale(0.5, 0.36), 46, YEL, Vector2.new(0.5, 0.5))
 pop.TextTransparency = 1
@@ -905,14 +982,40 @@ local function coinFly(n: number)
 		end)
 	end
 end
--- エリアで空気をかえる（月は夜）
+-- エリアごとに空気をかえる（時間・空気の色・もや・色味）
+local C3 = Color3.new
+local AFX = {
+	{ t = 14.5, ac = C3(0.85, 0.92, 1), ad = 0.18, tint = C3(1, 0.99, 0.96), sat = 0.25, br = 0.05, amb = C3(0.7, 0.7, 0.75) }, -- 店の前：明るい昼
+	{ t = 16.9, ac = C3(1, 0.82, 0.62), ad = 0.26, tint = C3(1, 0.9, 0.78), sat = 0.32, br = 0.04, amb = C3(0.78, 0.66, 0.58) }, -- 商店街：夕方の金色
+	{ t = 10.2, ac = C3(0.72, 0.87, 1), ad = 0.3, tint = C3(0.9, 0.97, 1), sat = 0.22, br = 0.06, amb = C3(0.62, 0.72, 0.82) }, -- 港：さわやかな朝の青
+	{ t = 12, ac = C3(0.92, 0.96, 0.95), ad = 0.42, tint = C3(0.94, 1, 0.94), sat = 0.12, br = 0.04, amb = C3(0.66, 0.74, 0.68) }, -- 山の上：きりの中の緑
+	{ t = 13, ac = C3(1, 0.88, 0.96), ad = 0.32, tint = C3(1, 0.94, 1), sat = 0.08, br = 0.14, amb = C3(0.85, 0.8, 0.9) }, -- 雲の上：まぶしいパステル
+	{ t = 21, ac = C3(0.32, 0.26, 0.55), ad = 0.3, tint = C3(0.82, 0.84, 1), sat = 0.05, br = 0.02, amb = C3(0.42, 0.38, 0.6) }, -- 月：むらさきの夜
+}
+local atmo = Lighting:FindFirstChildOfClass("Atmosphere")
+local cc = Lighting:FindFirstChildOfClass("ColorCorrectionEffect")
 local function areaSky(x: number, dt: number)
 	local _, ai = Cfg.areaAt(x)
-	local want = if ai >= 6 then 21 elseif ai == 5 then 13 else 14.5
+	local w = AFX[ai] or AFX[1]
 	local k = 1 - math.exp(-dt * 1.5)
-	local cur = Lighting.ClockTime
-	Lighting.ClockTime = cur + (want - cur) * k
+	Lighting.ClockTime += (w.t - Lighting.ClockTime) * k
+	Lighting.OutdoorAmbient = Lighting.OutdoorAmbient:Lerp(w.amb, k)
+	if atmo then
+		atmo.Color = atmo.Color:Lerp(w.ac, k)
+		atmo.Density += (w.ad - atmo.Density) * k
+	end
+	if cc then
+		cc.TintColor = cc.TintColor:Lerp(w.tint, k)
+		cc.Saturation += (w.sat - cc.Saturation) * k
+		cc.Brightness += (w.br - cc.Brightness) * k
+	end
 end
+RunService.RenderStepped:Connect(function(dt)
+	-- 店にいるときは もとの空気へもどす
+	if mode == "idle" or mode == "aim" then
+		areaSky(0, dt)
+	end
+end)
 
 local function bounceFx(i: number)
 	local w = workspace:FindFirstChild("SF_World")
@@ -962,6 +1065,7 @@ local function slowMo(t: number, k: number)
 end
 local camX, camZ = 0, 13
 local bestAt = 0
+local areaNow = 1
 local recDone = false
 local predDone = false
 local focusX: number? = nil
@@ -972,10 +1076,10 @@ local function setIdle()
 	mode = "idle"
 	cam.FieldOfView = 70
 	speedF.Visible = false
-	TS:Create(Lighting, TweenInfo.new(1.2), { ClockTime = 14.5 }):Play()
 	gauge.Visible = false
 	distL.Visible = false
 	areaL.Visible = false
+	barF.Visible = false
 	resF.Visible = false
 	mainL.Text = "投げる！"
 	mainLook("btnThrow", false)
@@ -992,6 +1096,8 @@ local function startAim()
 	end
 	mode = "aim"
 	sfx("sfx_tap")
+	barShow(true, Cfg.gateX(prof.gate or 1))
+	barSet(Cfg.LAUNCH.X)
 	gPhase = 0
 	gauge.Visible = true
 	upF.Visible = false
@@ -1023,6 +1129,7 @@ local function launch()
 	camZ = 12
 	bestAt = if prof then prof.best or 0 else 0
 	recDone = false
+	areaNow = 1
 	predDone = false
 	focusX = nil
 	taps = {}
@@ -1169,6 +1276,16 @@ RunService.RenderStepped:Connect(function(dt)
 			TS:Create(distL, TweenInfo.new(0.25, Enum.EasingStyle.Back), { TextSize = 48 }):Play()
 		end
 		distL.Text = dm .. " m"
+		barSet(rx)
+		-- 新しいエリアに入ったら名前を大きく
+		local _, ai = Cfg.areaAt(rx)
+		if ai ~= areaNow then
+			areaNow = ai
+			if ai > 1 then
+				popText(Cfg.AREAS[ai].name .. "へ！", CREAM)
+				flash(0.15)
+			end
+		end
 		-- 自己ベストの線をこえた瞬間：スローで「新記録！」
 		if not recDone and bestAt >= 30 and dm > bestAt and not s.done then
 			recDone = true
