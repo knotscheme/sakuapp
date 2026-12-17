@@ -1,0 +1,20 @@
+-- 自動生成（tools/rbx_audio.py）。手で直さない
+return {
+	["bgm_fest"] = "rbxassetid://97665868275812",
+	["bgm_main"] = "rbxassetid://116334672111355",
+	["sfx_bounce"] = "rbxassetid://79075838541632",
+	["sfx_catch"] = "rbxassetid://117878618419713",
+	["sfx_coin"] = "rbxassetid://127645268874265",
+	["sfx_gate"] = "rbxassetid://135464131900552",
+	["sfx_glow"] = "rbxassetid://96854558764609",
+	["sfx_gold"] = "rbxassetid://97887414309379",
+	["sfx_lane"] = "rbxassetid://82324653530321",
+	["sfx_merge"] = "rbxassetid://101420986292379",
+	["sfx_miss"] = "rbxassetid://98301605049427",
+	["sfx_open"] = "rbxassetid://118770963986425",
+	["sfx_perfect"] = "rbxassetid://126939630799732",
+	["sfx_stop"] = "rbxassetid://132589878978830",
+	["sfx_tap"] = "rbxassetid://15675059323",
+	["sfx_throw"] = "rbxassetid://125576198745323",
+	["sfx_wasabi"] = "rbxassetid://95717856498542",
+}

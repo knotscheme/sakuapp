@@ -1,0 +1,62 @@
+{
+ "bgm_fest.ogg": {
+  "sha": "dbb8ff1f03912165d45f5a2315e516dc32c798f7",
+  "id": 97665868275812
+ },
+ "bgm_main.ogg": {
+  "sha": "ad156d71bbd2e9c2a31a1e508a96cf6ac33577e9",
+  "id": 116334672111355
+ },
+ "sfx_bounce.ogg": {
+  "sha": "2651c19279df888618dc3b22b5217b3b079423bd",
+  "id": 79075838541632
+ },
+ "sfx_catch.ogg": {
+  "sha": "638cb5f766692227a95e877139dbdb3f07eb3580",
+  "id": 117878618419713
+ },
+ "sfx_gate.ogg": {
+  "sha": "ec10042366472fe474af4123d0b7c4fef40390c8",
+  "id": 135464131900552
+ },
+ "sfx_glow.ogg": {
+  "sha": "f96932b0d0e72d584445ef5021c923ad1ffa7c13",
+  "id": 96854558764609
+ },
+ "sfx_gold.ogg": {
+  "sha": "2e0df76839f6bb4244d05d928dc902debcca47db",
+  "id": 97887414309379
+ },
+ "sfx_lane.ogg": {
+  "sha": "b8ac8e52ad9353c275b956ca0f034c02a1b18e31",
+  "id": 82324653530321
+ },
+ "sfx_merge.ogg": {
+  "sha": "a05af8642293b3817f1505b3134c21fde6e2ff7e",
+  "id": 101420986292379
+ },
+ "sfx_miss.ogg": {
+  "sha": "42a040d363738db5f66354b63ebb76bf98e8fce0",
+  "id": 98301605049427
+ },
+ "sfx_open.ogg": {
+  "sha": "93502a37c01bcd95fc28404aaf285f9d1d2504ab",
+  "id": 118770963986425
+ },
+ "sfx_perfect.ogg": {
+  "sha": "ce9855b2dd0f6b2668f3489ce0795c22de20cd86",
+  "id": 126939630799732
+ },
+ "sfx_stop.ogg": {
+  "sha": "6b3308c4d5f6f85956e413b3319ecd59e6184c18",
+  "id": 132589878978830
+ },
+ "sfx_throw.ogg": {
+  "sha": "72ad25c877eb22bc64c388f35bb6475ec2588903",
+  "id": 125576198745323
+ },
+ "sfx_wasabi.ogg": {
+  "sha": "3604308aaa15ecaa3a12c2571099ed8fe272987e",
+  "id": 95717856498542
+ }
+}

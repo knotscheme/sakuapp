@@ -10,6 +10,7 @@ local Shared = RS:WaitForChild("Shared")
 local Cfg = require(Shared:WaitForChild("Cfg"))
 local Flight = require(Shared:WaitForChild("Flight"))
 local IMG = require(Shared:WaitForChild("Img"))
+local SND = require(Shared:WaitForChild("Snd"))
 local ev = RS:WaitForChild("SF") :: RemoteEvent
 local me = Players.LocalPlayer
 local pgui = me:WaitForChild("PlayerGui")
@@ -22,6 +23,44 @@ local RED = Color3.fromRGB(225, 60, 55)
 local GREEN = Color3.fromRGB(110, 200, 70)
 
 local prof: any = nil
+
+-- ===== 音 =====
+local SoundService = game:GetService("SoundService")
+local muted = false
+local function sfx(name: string, vol: number?)
+	if muted or not SND[name] then
+		return
+	end
+	local so = Instance.new("Sound")
+	so.SoundId = SND[name]
+	so.Volume = vol or 0.6
+	so.Parent = SoundService
+	so:Play()
+	so.Ended:Connect(function()
+		so:Destroy()
+	end)
+	task.delay(6, function()
+		if so.Parent then
+			so:Destroy()
+		end
+	end)
+end
+local bgm = Instance.new("Sound")
+bgm.Looped = true
+bgm.Volume = 0.3
+bgm.Parent = SoundService
+local bgmName = ""
+local function setBgm(name: string)
+	if name == bgmName then
+		return
+	end
+	bgmName = name
+	bgm:Stop()
+	bgm.SoundId = SND[name] or ""
+	if not muted then
+		bgm:Play()
+	end
+end
 local mode = "idle" -- idle / aim / fly / land
 
 -- ===== 画面 =====
@@ -167,15 +206,19 @@ local gateB, gateL = card(230, 80, "icPin")
 local norenB, norenL = card(115, 160, "pnNoren")
 norenL.Text = "のれん分け\n<font size=\"15\">2号店を出す</font>"
 laneB.Activated:Connect(function()
+	sfx("sfx_coin", 0.5)
 	ev:FireServer({ t = "buy", k = "lane" })
 end)
 gateB.Activated:Connect(function()
+	sfx("sfx_coin", 0.5)
 	ev:FireServer({ t = "buy", k = "gate" })
 end)
 armB.Activated:Connect(function()
+	sfx("sfx_coin", 0.5)
 	ev:FireServer({ t = "buy", k = "arm" })
 end)
 wasB.Activated:Connect(function()
+	sfx("sfx_coin", 0.5)
 	ev:FireServer({ t = "buy", k = "was" })
 end)
 
@@ -650,6 +693,7 @@ local function startAim()
 		return
 	end
 	mode = "aim"
+	sfx("sfx_tap")
 	gPhase = 0
 	gauge.Visible = true
 	upF.Visible = false
@@ -664,6 +708,8 @@ end
 
 local function launch()
 	mode = "fly"
+	sfx("sfx_stop")
+	sfx("sfx_throw", 0.7)
 	gauge.Visible = false
 	st = Flight.new(prof.arm, wasE(), gVal, Cfg.gateX(prof.gate or 1))
 	prevX, prevY = Cfg.LAUNCH.X, Cfg.LAUNCH.Y
@@ -694,12 +740,14 @@ local function landed()
 	mainL.Text = "…"
 	mainLook("btnWasabi", true)
 	if r.cust then
+		sfx(if r.catchPerfect then "sfx_perfect" else "sfx_catch", 0.7)
 		custEat(r.cust, r.catchPerfect)
 		if sushi then
 			sushi:Destroy()
 			sushi = nil
 		end
 	else
+		sfx("sfx_miss")
 		setFace(sushi, 8)
 	end
 	ev:FireServer({ t = "throw", g = gVal, taps = taps })
@@ -753,6 +801,7 @@ RunService.RenderStepped:Connect(function(dt)
 				end
 				popText("わさびブースト！", GREEN, "fxSplash")
 				flashFace(sushi, 7, 0.6)
+				sfx("sfx_wasabi")
 				local rice = sushi and (sushi :: Model):FindFirstChild("Rice")
 				local pe = rice and rice:FindFirstChild("Wasabi")
 				if pe and pe:IsA("ParticleEmitter") then
@@ -761,11 +810,13 @@ RunService.RenderStepped:Connect(function(dt)
 			end
 			if s.gateHit and not gateShown then
 				gateShown = true
+				sfx("sfx_gate", 0.8)
 				popText("ゴン！ ゲートが閉まってる", RED)
 				flashFace(sushi, 8, 1.2)
 			end
 			if hit then
 				bounceFx(hit)
+				sfx("sfx_bounce")
 				popText("ぽよーん！", Color3.fromRGB(255, 150, 200))
 				flashFace(sushi, 5, 0.5)
 			end
@@ -809,6 +860,9 @@ local function showRes(m: any)
 	end
 	resC.Text = "+" .. (m.dc + m.pay) .. " コイン"
 	distL.Visible = false
+	task.delay(0.4, function()
+		sfx("sfx_coin", 0.5)
+	end)
 	resB.Text = if m.nb then "自己ベスト更新！" elseif m.gate then "ゲートにゴン！ コインで開けよう" else ""
 	for _, c in netaRow:GetChildren() do
 		if c:IsA("GuiObject") then
@@ -827,6 +881,7 @@ local function showRes(m: any)
 			l.TextXAlignment = Enum.TextXAlignment.Left
 			l.Text = Cfg.netaName(k) .. "\nゲット！"
 			if tier == 2 then
+				sfx("sfx_glow", 0.8)
 				popText("光るネタ！", YEL, "fxSpark")
 			end
 		end
@@ -1103,6 +1158,7 @@ updateLane = function()
 			b.Parent = bb
 			b.Activated:Connect(function()
 				ev:FireServer({ t = "tap", id = id })
+				sfx("sfx_lane", 0.5)
 				floatTxt(p, "+" .. math.floor(Cfg.incOf(id) * Cfg.TAP_MUL * mulN))
 				pl.bump = 1
 				flashFace(sm, if math.random() < 0.5 then 4 else 6, 0.6)
@@ -1327,6 +1383,7 @@ local function drawBook()
 	end
 end
 bookB.Activated:Connect(function()
+	sfx("sfx_open")
 	bookF.Visible = not bookF.Visible
 	if bookF.Visible then
 		drawBook()
@@ -1394,6 +1451,17 @@ end
 local MPS = game:GetService("MarketplaceService")
 local shopB = btn(ui, "ショップ", UDim2.fromOffset(130, 46), UDim2.fromOffset(16, 292), Color3.fromRGB(230, 180, 40))
 local shopF = panel(620, 380, "ショップ", 30)
+local sndB, sndL = btn(ui, "音 ON", UDim2.fromOffset(130, 40), UDim2.fromOffset(16, 348), Color3.fromRGB(120, 120, 140))
+sndL.TextSize = 20
+sndB.Activated:Connect(function()
+	muted = not muted
+	sndL.Text = if muted then "音 OFF" else "音 ON"
+	if muted then
+		bgm:Stop()
+	else
+		bgm:Play()
+	end
+end)
 local shopG = Instance.new("Frame")
 shopG.BackgroundTransparency = 1
 shopG.Size = UDim2.new(1, -24, 1, -60)
@@ -1464,6 +1532,7 @@ local function drawShop()
 	end
 end
 shopB.Activated:Connect(function()
+	sfx("sfx_open")
 	shopF.Visible = not shopF.Visible
 	if shopF.Visible then
 		drawShop()
@@ -1483,6 +1552,8 @@ task.spawn(function()
 		local now = workspace:GetServerTimeNow()
 		local lines = {}
 		local fl = Cfg.festLeft(now)
+		-- おまつりタイムは おまつりの曲
+		setBgm(if fl > 0 then "bgm_fest" else "bgm_main")
 		if fl > 0 then
 			table.insert(lines, "おまつりタイム！ コイン×2　あと " .. mmss(fl))
 		else
@@ -1573,6 +1644,7 @@ codeGo.Activated:Connect(function()
 	ev:FireServer({ t = "code", c = codeBox.Text })
 end)
 codeB.Activated:Connect(function()
+	sfx("sfx_open")
 	codeMsg.Text = ""
 	codeF.Visible = not codeF.Visible
 end)
@@ -1634,20 +1706,28 @@ ev.OnClientEvent:Connect(function(m: any)
 			openDaily(m.td)
 		end
 	elseif m.t == "merged" then
+		sfx("sfx_merge")
 		popText(Cfg.netaName(m.k) .. " ができた！", YEL, "fxSpark")
 	elseif m.t == "noren" then
+		sfx("sfx_glow")
 		popText("のれん分け！ " .. (m.lv + 1) .. "号店オープン", YEL, "fxSpark")
 	elseif m.t == "dailyOk" then
+		sfx("sfx_coin")
 		dailyF.Visible = false
 		popText("+" .. m.c .. " コイン" .. (if m.k then "　" .. Cfg.netaName(m.k) else ""), YEL, "fxSpark")
 	elseif m.t == "gold" then
 		setGold(m.i)
+		if m.i > 0 then
+			sfx("sfx_gold", 0.5)
+		end
 		if m.by then
 			popText(m.by .. " が金のお客さんに届けた！", YEL)
 		end
 	elseif m.t == "goldGot" then
+		sfx("sfx_glow")
 		popText("金のお客さん！ お代×" .. Cfg.GOLD_PAY .. "　" .. Cfg.netaName(m.k), YEL, "fxSpark")
 	elseif m.t == "thanks" then
+		sfx("sfx_glow")
 		popText("ありがとう！", YEL, "fxSpark")
 	elseif m.t == "codeRes" then
 		codeMsg.Text = m.msg
