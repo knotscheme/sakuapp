@@ -5407,7 +5407,20 @@ do
 						end
 						local rl = utext(rf, UDim2.fromOffset(50, 36), UDim2.fromOffset(8, 0), 18, if j <= 3 then YEL else CREAM)
 						rl.Text = j .. "位"
-						local nl = utext(rf, UDim2.new(1, -200, 1, 0), UDim2.fromOffset(64, 0), 17)
+						-- ロブロックスのアバターの顔
+						local av = Instance.new("ImageLabel")
+						av.BackgroundColor3 = Color3.fromRGB(60, 64, 110)
+						av.Size = UDim2.fromOffset(30, 30)
+						av.AnchorPoint = Vector2.new(0, 0.5)
+						av.Position = UDim2.new(0, 62, 0.5, 0)
+						av.Image = if type(e.uid) == "number" and e.uid > 0 then "rbxthumb://type=AvatarHeadShot&id=" .. e.uid .. "&w=150&h=150" else ""
+						av.Parent = rf
+						Instance.new("UICorner", av).CornerRadius = UDim.new(1, 0)
+						local avs = Instance.new("UIStroke")
+						avs.Thickness = 2
+						avs.Color = if j <= 3 then YEL else Color3.fromRGB(120, 124, 170)
+						avs.Parent = av
+						local nl = utext(rf, UDim2.new(1, -240, 1, 0), UDim2.fromOffset(102, 0), 17)
 						nl.TextXAlignment = Enum.TextXAlignment.Left
 						nl.TextTruncate = Enum.TextTruncate.AtEnd
 						nl.Text = e.name
