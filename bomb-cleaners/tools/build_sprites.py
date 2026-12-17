@@ -523,8 +523,15 @@ def _menu_icons():
         sub = sub[y0:y1, x0:x1].astype(np.float32)
         solid = ndimage.binary_closing(sub[..., 3] > 100, iterations=3)
         inside = ndimage.binary_fill_holes(solid)
+        if nm == 'mShop':  # カゴの持ち手の中はうめない（上のほうの穴は抜いたまま）
+            holes, nh = ndimage.label(inside & ~solid)
+            for k in range(1, nh + 1):
+                ys = np.nonzero(holes == k)[0]
+                if ys.mean() < sub.shape[0] * 0.4:
+                    inside[holes == k] = False
         a = sub[..., 3:4] / 255
         rgb = sub[..., :3] * a + 255 * (1 - a)  # すき間は白
+        rgb = np.repeat(rgb.min(axis=2, keepdims=True), 3, axis=2)  # 白黒だけにする（ピンクのふちを消す）
         al = np.maximum(sub[..., 3], inside * 255)
         im = Image.fromarray(np.dstack([rgb, al]).astype(np.uint8), 'RGBA')
         im.thumbnail((BW, BH), Image.LANCZOS)

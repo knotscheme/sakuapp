@@ -1567,6 +1567,8 @@ do
 		-- アイコンは板の上に少しはみ出す（どれも同じ箱・下そろえ）
 		local ic = uimg(tb[3], b, UDim2.fromOffset(46, 38), UDim2.new(0.5, 0, 0, -12), Vector2.new(0.5, 0))
 		ic.ZIndex = 2
+		ic.Name = "ic"
+		ic.ImageColor3 = Color3.fromRGB(246, 241, 228) -- 中の白は板の色に合わせる（黒い線はそのまま）
 		local l = utext(b, UDim2.new(1, -16, 0, 18), UDim2.new(0.5, -2, 0, 28), 14, Color3.fromRGB(25, 25, 25), Vector2.new(0.5, 0))
 		l.TextStrokeTransparency = 1
 		l.ZIndex = 2
@@ -2787,6 +2789,10 @@ do
 		end
 		for n, b in tabBtns do
 			setImg(b :: any, if n == name then "tabPlateOn" else "tabPlate")
+			local ic = b:FindFirstChild("ic") :: ImageLabel?
+			if ic then
+				ic.ImageColor3 = if n == name then Color3.fromRGB(255, 212, 30) else Color3.fromRGB(246, 241, 228)
+			end
 			b.Position = UDim2.fromOffset(b.Position.X.Offset, if n == name then 14 else 20)
 		end
 		actImg.Visible = name == "home"
