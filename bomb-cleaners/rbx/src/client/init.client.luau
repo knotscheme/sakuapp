@@ -3211,6 +3211,13 @@ do
 		dimBg.BackgroundTransparency = 0.45
 		dimBg.Size = UDim2.fromScale(1, 1)
 		dimBg.Parent = bg
+		-- メニューはほかの画面と同じ黄色い背景（演出のときだけ夜空にする）
+		local mbg = Instance.new("ImageLabel")
+		mbg.BackgroundColor3 = YEL
+		mbg.ScaleType = Enum.ScaleType.Crop
+		mbg.Image = IMG.home_bg or ""
+		mbg.Size = UDim2.fromScale(1, 1)
+		mbg.Parent = bg
 		local function scaled(parent: Instance): Frame
 			local f = Instance.new("Frame")
 			f.BackgroundTransparency = 1
@@ -3284,9 +3291,10 @@ do
 		end
 
 		-- ===== 上：題・持っているもの・とじる =====
-		local rib = uimg("gRib", ui, UDim2.fromOffset(230, 50), UDim2.new(0, 260, 0, 2), Vector2.new(0.5, 0))
+		local rib = uimg("resRibbon", ui, UDim2.fromOffset(240, 56), UDim2.new(0, 260, 0, -4), Vector2.new(0.5, 0))
 		rib.ScaleType = Enum.ScaleType.Stretch
-		local ribT = txt(rib, UDim2.new(1, 0, 0.6, 0), UDim2.fromScale(0.5, 0.42), 20, Color3.new(1, 1, 1), Vector2.new(0.5, 0.5))
+		local ribT = txt(rib, UDim2.new(0.7, 0, 0, 24), UDim2.new(0.5, 0, 0, 20), 18, NAVY, Vector2.new(0.5, 0.5))
+		ribT.TextStrokeTransparency = 1
 		ribT.Text = "<b>ガチャ</b>"
 		local bars = {}
 		for i, d in { { "gBar2", "icDia" }, { "gBar1", "icTicket" } } do
@@ -3780,6 +3788,9 @@ do
 		stage.Visible = false
 		stage.ZIndex = 30
 		stage.Parent = bg
+		stage:GetPropertyChangedSignal("Visible"):Connect(function()
+			mbg.Visible = not stage.Visible
+		end)
 		local dim = Instance.new("Frame")
 		dim.BackgroundColor3 = Color3.new(0, 0, 0)
 		dim.BackgroundTransparency = 0.35
