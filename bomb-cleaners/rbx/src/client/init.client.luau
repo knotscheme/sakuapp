@@ -1485,31 +1485,53 @@ do
 	hCoin.Position = UDim2.fromOffset(14, 10)
 	hCoin.Parent = hui
 	local DARK = Color3.fromRGB(25, 25, 25)
-	local topBarImg = uimg("tabPlate", hCoin, UDim2.fromOffset(370, 42), UDim2.fromOffset(60, 6))
+	-- 白いななめの板：中身は左から「コイン ＋ ／ ダイヤ ＋」を詰めてならべ、板の長さも中身に合わせる
+	local topBarImg = uimg("tabPlate", hCoin, UDim2.fromOffset(0, 42), UDim2.fromOffset(46, 4))
 	topBarImg.ScaleType = Enum.ScaleType.Stretch
-	local function money(x: number, icon: string): TextLabel
-		uimg(icon, topBarImg, UDim2.fromOffset(32, 32), UDim2.new(0, x, 0.5, -2), Vector2.new(0, 0.5))
-		local t = utext(topBarImg, UDim2.fromOffset(84, 26), UDim2.new(0, x + 34, 0.5, -2), 20, DARK, Vector2.new(0, 0.5))
+	topBarImg.AutomaticSize = Enum.AutomaticSize.X
+	do
+		local pad = Instance.new("UIPadding")
+		pad.PaddingLeft = UDim.new(0, 26)
+		pad.PaddingRight = UDim.new(0, 30)
+		pad.PaddingBottom = UDim.new(0, 4)
+		pad.Parent = topBarImg
+		local lay = Instance.new("UIListLayout")
+		lay.FillDirection = Enum.FillDirection.Horizontal
+		lay.VerticalAlignment = Enum.VerticalAlignment.Center
+		lay.SortOrder = Enum.SortOrder.LayoutOrder
+		lay.Padding = UDim.new(0, 4)
+		lay.Parent = topBarImg
+	end
+	local order = 0
+	local function put(g: GuiObject)
+		order += 1
+		g.LayoutOrder = order
+	end
+	local function money(icon: string): TextLabel
+		local ic = uimg(icon, topBarImg, UDim2.fromOffset(30, 30), UDim2.new())
+		put(ic)
+		local t = utext(topBarImg, UDim2.fromOffset(0, 26), UDim2.new(), 20, DARK)
+		t.AutomaticSize = Enum.AutomaticSize.X
 		t.TextStrokeTransparency = 1
-		t.TextXAlignment = Enum.TextXAlignment.Right
+		put(t)
 		local plus = Instance.new("ImageButton")
 		plus.BackgroundTransparency = 1
 		plus.ScaleType = Enum.ScaleType.Fit
 		plus.Size = UDim2.fromOffset(26, 26)
-		plus.AnchorPoint = Vector2.new(0, 0.5)
-		plus.Position = UDim2.new(0, x + 122, 0.5, -2)
 		setImg(plus :: any, "dPlus")
 		plus.Parent = topBarImg
+		put(plus)
 		plus.Activated:Connect(function()
 			openPanelRef("shop")
 		end)
 		return t
 	end
-	local hCoinTxt = money(30, "dCoin")
-	local slash = utext(topBarImg, UDim2.fromOffset(20, 34), UDim2.new(0, 186, 0.5, -2), 28, DARK, Vector2.new(0.5, 0.5))
+	local hCoinTxt = money("dCoin")
+	local slash = utext(topBarImg, UDim2.fromOffset(22, 34), UDim2.new(), 28, DARK)
 	slash.TextStrokeTransparency = 1
 	slash.Text = "/"
-	local hDiaTxt = money(200, "icDia")
+	put(slash)
+	local hDiaTxt = money("icDia")
 	placeTopLeft = function()
 		local GS = game:GetService("GuiService")
 		local ins = GS.TopbarInset
@@ -1540,9 +1562,8 @@ do
 	-- リーダーランク：左の四角い札（上に RANK、大きな数字、下に細いゲージ）
 	local rkPlate = Instance.new("Frame")
 	rkPlate.BackgroundColor3 = Color3.fromRGB(246, 241, 228)
-	rkPlate.Size = UDim2.fromOffset(56, 58)
+	rkPlate.Size = UDim2.fromOffset(50, 50)
 	rkPlate.Position = UDim2.fromOffset(0, 0)
-	rkPlate.Rotation = -4
 	rkPlate.ZIndex = 2
 	rkPlate.Parent = hCoin
 	Instance.new("UICorner", rkPlate).CornerRadius = UDim.new(0, 4)
@@ -1555,7 +1576,7 @@ do
 		local top = Instance.new("Frame")
 		top.BackgroundColor3 = Color3.new(0, 0, 0)
 		top.BorderSizePixel = 0
-		top.Size = UDim2.new(1, 0, 0, 14)
+		top.Size = UDim2.new(1, 0, 0, 13)
 		top.ZIndex = 2
 		top.Parent = rkPlate
 		local tl = utext(top, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), 11, YEL)
@@ -1563,14 +1584,14 @@ do
 		tl.ZIndex = 3
 		tl.Text = "RANK"
 	end
-	local rkTxt = utext(rkPlate, UDim2.new(1, 0, 0, 28), UDim2.fromOffset(0, 14), 26, DARK)
+	local rkTxt = utext(rkPlate, UDim2.new(1, 0, 0, 24), UDim2.fromOffset(0, 13), 22, DARK)
 	rkTxt.TextStrokeTransparency = 1
 	rkTxt.ZIndex = 3
 	local rkBar = Instance.new("Frame")
 	rkBar.BackgroundColor3 = Color3.fromRGB(200, 192, 170)
 	rkBar.BorderSizePixel = 0
 	rkBar.Size = UDim2.new(1, -12, 0, 6)
-	rkBar.Position = UDim2.new(0, 6, 1, -11)
+	rkBar.Position = UDim2.new(0, 6, 1, -10)
 	rkBar.ZIndex = 3
 	rkBar.Parent = rkPlate
 	Instance.new("UICorner", rkBar).CornerRadius = UDim.new(1, 0)
