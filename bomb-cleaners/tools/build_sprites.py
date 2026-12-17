@@ -510,7 +510,28 @@ grid_cut('board/icons_char.png', 4, 3, ['bcDash', 'bcRespawn', 'bcPierce', 'bcBl
 grid_cut('board/icons_serena.png', 2, 2, ['bcClover', 'bcFinale', 'bcShield', 'bcLucky'], 60)
 SOFT[0] = 'unmix'  # むらさきのバラ・盾が灰色にならないように
 grid_cut('board/icons_nq_kaito.png', 4, 2, ['bcNqCrown', 'bcNqMoon', 'bcNqGuard', 'bcNqRose', 'bcKaWheel', 'bcKaBox', 'bcKaShoe', 'bcKaScarf'], 60)
-grid_cut('ui/menu_icons.png', 4, 2, ['mHome', 'mChar', 'mStory', 'mBattle', 'mGacha', 'mShop', 'mHideout', ''], 64)  # 下のメニューのアイコン
+def _menu_icons():
+    """下のメニューのアイコン：中のすき間は白でうめ（透けないように）、同じ大きさの箱に下そろえで入れる"""
+    from scipy import ndimage
+    g = key_unmix2(np.array(Image.open(f'{RAW}/ui/menu_icons.png').convert('RGB')))
+    H, W = g.shape[:2]
+    BW, BH = 96, 80
+    for i, nm in enumerate(['mHome', 'mChar', 'mStory', 'mBattle', 'mGacha', 'mShop', 'mHideout']):
+        r, c = i // 4, i % 4
+        sub = g[r * H // 2:(r + 1) * H // 2, c * W // 4:(c + 1) * W // 4]
+        x0, y0, x1, y1 = tight(sub)
+        sub = sub[y0:y1, x0:x1].astype(np.float32)
+        solid = ndimage.binary_closing(sub[..., 3] > 100, iterations=3)
+        inside = ndimage.binary_fill_holes(solid)
+        a = sub[..., 3:4] / 255
+        rgb = sub[..., :3] * a + 255 * (1 - a)  # すき間は白
+        al = np.maximum(sub[..., 3], inside * 255)
+        im = Image.fromarray(np.dstack([rgb, al]).astype(np.uint8), 'RGBA')
+        im.thumbnail((BW, BH), Image.LANCZOS)
+        box = Image.new('RGBA', (BW, BH), (0, 0, 0, 0))
+        box.alpha_composite(im, ((BW - im.width) // 2, BH - im.height))
+        add(nm, box, 0.5, 0.5)
+_menu_icons()
 SOFT[0] = False
 SOFT[0] = False
 

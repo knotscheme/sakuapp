@@ -1547,55 +1547,41 @@ do
 	local pages: { [string]: Frame } = {}
 	local tabBtns: { [string]: ImageButton } = {}
 	local curTab = "home"
-	local TABS = { { "home", "ホーム", "dHome" }, { "char", "キャラ", "dTeam" }, { "story", "ストーリー", "dStory" }, { "battle", "対戦", "dBattle" }, { "gacha", "ガチャ", "gcC5" }, { "shop", "ショップ", "dShop" }, { "hideout", "アジト", "dHideout" } }
+	local TABS = { { "home", "ホーム", "mHome" }, { "char", "キャラ", "mChar" }, { "story", "ストーリー", "mStory" }, { "battle", "対戦", "mBattle" }, { "gacha", "ガチャ", "mGacha" }, { "shop", "ショップ", "mShop" }, { "hideout", "アジト", "mHideout" } }
+	-- マンガ風のななめの板をならべる（えらんでいるタブは黄色で少し上に出る）
 	local tabBar = Instance.new("Frame")
-	tabBar.BackgroundColor3 = NAVY
-	tabBar.BackgroundTransparency = 0.1
+	tabBar.BackgroundTransparency = 1
 	tabBar.AnchorPoint = Vector2.new(0.5, 1)
-	tabBar.Position = UDim2.new(0.5, 0, 1, -8)
-	tabBar.Size = UDim2.fromOffset(6 + #TABS * 100, 76)
+	tabBar.Position = UDim2.new(0.5, 0, 1, -6)
+	tabBar.Size = UDim2.fromOffset(#TABS * 106, 76)
 	tabBar.Parent = hui
-	Instance.new("UICorner", tabBar).CornerRadius = UDim.new(0, 16)
-	local tbs = Instance.new("UIStroke")
-	tbs.Color = YEL
-	tbs.Thickness = 3
-	tbs.Parent = tabBar
 	showTab = function() end
 	for i, tb in TABS do
 		local b = Instance.new("ImageButton")
-		b.BackgroundColor3 = YEL
 		b.BackgroundTransparency = 1
-		b.Size = UDim2.fromOffset(96, 68)
-		b.Position = UDim2.fromOffset(6 + (i - 1) * 100, 4)
+		b.ScaleType = Enum.ScaleType.Stretch
+		b.Size = UDim2.fromOffset(110, 56)
+		b.Position = UDim2.fromOffset((i - 1) * 106, 20)
+		setImg(b :: any, "tabPlate")
 		b.Parent = tabBar
-		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 12)
-		local ic = uimg(tb[3], b, UDim2.fromOffset(42, 42), UDim2.new(0.5, 0, 0, 2), Vector2.new(0.5, 0))
-		local l = utext(b, UDim2.new(1, 0, 0, 20), UDim2.new(0, 0, 1, -22), 14)
+		-- アイコンは板の上に少しはみ出す（どれも同じ箱・下そろえ）
+		local ic = uimg(tb[3], b, UDim2.fromOffset(46, 38), UDim2.new(0.5, 0, 0, -12), Vector2.new(0.5, 0))
+		ic.ZIndex = 2
+		local l = utext(b, UDim2.new(1, -16, 0, 18), UDim2.new(0.5, -2, 0, 28), 14, Color3.fromRGB(25, 25, 25), Vector2.new(0.5, 0))
+		l.TextStrokeTransparency = 1
+		l.ZIndex = 2
 		l.Text = tb[2]
 		if tb[1] == "gacha" then
-			-- ガチャは目立たせる：むらさきの台＋光る線、カプセルがはねる、無料のときは赤い札
-			b.BackgroundColor3 = Color3.fromRGB(120, 60, 200)
-			b.BackgroundTransparency = 0
-			local gs = Instance.new("UIStroke")
-			gs.Color = YEL
-			gs.Thickness = 2
-			gs.Parent = b
-			local gg = Instance.new("UIGradient")
-			gg.Color = ColorSequence.new(Color3.fromRGB(255, 150, 230), Color3.fromRGB(110, 70, 255))
-			gg.Rotation = 90
-			gg.Parent = b
-			l.TextColor3 = YEL
-			ic.Size = UDim2.fromOffset(48, 48)
-			ic.Position = UDim2.new(0.5, 0, 0, -10)
-			TS:Create(ic, TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Position = UDim2.new(0.5, 0, 0, -16), Rotation = 8 }):Play()
-			TS:Create(gs, TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Transparency = 0.7 }):Play()
-			local sp = uimg("gfSpark", b, UDim2.fromOffset(22, 22), UDim2.new(1, -6, 0, 4), Vector2.new(0.5, 0.5))
+			-- ガチャは目立たせる：アイコンがはねる・キラキラ・無料のときは赤い札
+			TS:Create(ic, TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Position = UDim2.new(0.5, 0, 0, -17), Rotation = 8 }):Play()
+			local sp = uimg("gfSpark", b, UDim2.fromOffset(22, 22), UDim2.new(1, -14, 0, 2), Vector2.new(0.5, 0.5))
+			sp.ZIndex = 3
 			TS:Create(sp, TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Size = UDim2.fromOffset(10, 10), Rotation = 90 }):Play()
 			local ft = Instance.new("TextLabel")
 			ft.BackgroundColor3 = Color3.fromRGB(230, 40, 60)
 			ft.Size = UDim2.fromOffset(44, 20)
 			ft.AnchorPoint = Vector2.new(0.5, 0.5)
-			ft.Position = UDim2.new(0, 10, 0, 6)
+			ft.Position = UDim2.new(0, 18, 0, 2)
 			ft.Font = Enum.Font.GothamBlack
 			ft.TextSize = 12
 			ft.TextColor3 = Color3.new(1, 1, 1)
@@ -2800,9 +2786,8 @@ do
 			f.Visible = n == name
 		end
 		for n, b in tabBtns do
-			if n ~= "gacha" then
-				b.BackgroundTransparency = if n == name then 0.55 else 1
-			end
+			setImg(b :: any, if n == name then "tabPlateOn" else "tabPlate")
+			b.Position = UDim2.fromOffset(b.Position.X.Offset, if n == name then 14 else 20)
 		end
 		actImg.Visible = name == "home"
 		talkBtn.Visible = name == "home"
