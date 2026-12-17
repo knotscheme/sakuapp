@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local DSS = game:GetService("DataStoreService")
+local MPS = game:GetService("MarketplaceService")
 
 local Shared = RS:WaitForChild("Shared")
 local Cfg = require(Shared:WaitForChild("Cfg"))
@@ -17,7 +18,7 @@ ev.Parent = RS
 World.build()
 
 -- セーブデータ
-type Prof = { coins: number, best: number, arm: number, was: number, n: number, inv: { [string]: number }, gate: number, lane: number, noren: number, dday: number, streak: number, codes: { [string]: boolean } }
+type Prof = { coins: number, best: number, arm: number, was: number, n: number, inv: { [string]: number }, gate: number, lane: number, noren: number, dday: number, streak: number, codes: { [string]: boolean }, boost: number, rcpt: { string } }
 local store: DataStore? = nil
 local bestStore: OrderedDataStore? = nil
 pcall(function()
@@ -28,9 +29,13 @@ local profs: { [number]: Prof } = {}
 local loaded: { [number]: boolean } = {}
 local lastThrow: { [number]: number } = {}
 local tapLog: { [number]: { number } } = {}
+local goldI = 0
+local goldNext = 0
+local vipConn: { [number]: boolean } = {}
+local vipTag: (Player) -> ()
 
 local function fresh(): Prof
-	return { coins = 0, best = 0, arm = 0, was = 0, n = 0, inv = {}, gate = 1, lane = 0, noren = 0, dday = 0, streak = 0, codes = {} }
+	return { coins = 0, best = 0, arm = 0, was = 0, n = 0, inv = {}, gate = 1, lane = 0, noren = 0, dday = 0, streak = 0, codes = {}, boost = 0, rcpt = {} }
 end
 
 local function fix(d: any): Prof
@@ -68,17 +73,83 @@ local function fix(d: any): Prof
 		end
 	end
 	p.codes = cs
+	local rc = {}
+	for _, v in p.rcpt do
+		if type(v) == "string" then
+			table.insert(rc, v)
+		end
+	end
+	p.rcpt = rc
 	return p
 end
 
-local function laneList(p: Prof): { string }
-	return Cfg.laneList(p.inv, p.lane)
+-- ゲームパス（入ったときと買ったときに調べる）
+local owns: { [number]: { [string]: boolean } } = {}
+local function has(uid: number, k: string): boolean
+	local o = owns[uid]
+	return o ~= nil and o[k] == true
+end
+local function passIdOf(k: string): number
+	for _, ps in Cfg.PASS do
+		if ps.k == k then
+			return ps.id
+		end
+	end
+	return 0
+end
+local function checkPasses(plr: Player)
+	local o = owns[plr.UserId] or {}
+	owns[plr.UserId] = o
+	for _, ps in Cfg.PASS do
+		if ps.id > 0 and not o[ps.k] then
+			local ok, res = pcall(function()
+				return MPS:UserOwnsGamePassAsync(plr.UserId, ps.id)
+			end)
+			if ok and res then
+				o[ps.k] = true
+			end
+		end
+	end
+end
+local function festOn(): boolean
+	return Cfg.festLeft(os.time()) > 0
+end
+local function uidOf(p: Prof): number
+	for uid, q in profs do
+		if q == p then
+			return uid
+		end
+	end
+	return 0
 end
 local function mul(p: Prof): number
-	return Cfg.norenMul(p.noren)
+	local uid = uidOf(p)
+	local m = Cfg.norenMul(p.noren)
+	if has(uid, "x2") then
+		m *= 2
+	end
+	if has(uid, "vip") then
+		m *= 1.25
+	end
+	if p.boost > os.time() then
+		m *= 3
+	end
+	if festOn() then
+		m *= 2
+	end
+	return m
+end
+local function laneEff(p: Prof): number
+	return p.lane + (if has(uidOf(p), "plates") then Cfg.PLATES_PASS else 0)
+end
+local function wasEff(p: Prof): number
+	return p.was + (if has(uidOf(p), "vip") then Cfg.VIP_WAS else 0)
 end
 local function income(p: Prof): number
-	return math.floor(Cfg.income(p.inv, p.lane) * mul(p))
+	return math.floor(Cfg.income(p.inv, laneEff(p)) * mul(p))
+end
+local function laneList(p: Prof): { string }
+	return Cfg.laneList(p.inv, laneEff(p))
 end
 local function today(): number
 	return math.floor(os.time() / 86400)
@@ -135,7 +206,8 @@ end
 local function send(plr: Player)
 	local p = profs[plr.UserId]
 	if p then
-		ev:FireClient(plr, { t = "data", p = p, inc = income(p), mul = mul(p), td = today() })
+		local fx = { x2 = has(plr.UserId, "x2"), vip = has(plr.UserId, "vip"), plates = has(plr.UserId, "plates"), le = laneEff(p), we = wasEff(p) }
+		ev:FireClient(plr, { t = "data", p = p, inc = income(p), mul = mul(p), td = today(), fx = fx, gold = goldI })
 		stats(plr)
 	end
 end
@@ -170,6 +242,8 @@ Players.PlayerAdded:Connect(function(plr)
 	end
 	profs[plr.UserId] = fix(d)
 	loaded[plr.UserId] = ok and store ~= nil
+	checkPasses(plr)
+	vipTag(plr)
 	send(plr)
 	ev:FireClient(plr, { t = "top", l = World.topList() })
 end)
@@ -180,6 +254,7 @@ Players.PlayerRemoving:Connect(function(plr)
 	loaded[plr.UserId] = nil
 	lastThrow[plr.UserId] = nil
 	tapLog[plr.UserId] = nil
+	owns[plr.UserId] = nil
 end)
 
 task.spawn(function()
@@ -208,6 +283,138 @@ task.spawn(function()
 	end
 end)
 
+-- VIP の名札
+function vipTag(plr: Player)
+	local function put(ch: Model)
+		if not has(plr.UserId, "vip") then
+			return
+		end
+		local head = ch:WaitForChild("Head", 10) :: BasePart?
+		if not head or head:FindFirstChild("VIPTag") then
+			return
+		end
+		local bb = Instance.new("BillboardGui")
+		bb.Name = "VIPTag"
+		bb.Size = UDim2.fromOffset(80, 30)
+		bb.StudsOffset = Vector3.new(0, 3, 0)
+		bb.MaxDistance = 80
+		bb.Parent = head
+		local l = Instance.new("TextLabel")
+		l.Size = UDim2.fromScale(1, 1)
+		l.BackgroundTransparency = 1
+		l.Font = Enum.Font.GothamBlack
+		l.TextSize = 22
+		l.TextColor3 = Color3.fromRGB(255, 210, 40)
+		l.TextStrokeTransparency = 0
+		l.Text = "VIP"
+		l.Parent = bb
+	end
+	if plr.Character then
+		task.spawn(put, plr.Character)
+	end
+	if not vipConn[plr.UserId] then
+		vipConn[plr.UserId] = true
+		plr.CharacterAdded:Connect(put)
+	end
+end
+
+MPS.PromptGamePassPurchaseFinished:Connect(function(plr: Player, id: number, bought: boolean)
+	if not bought then
+		return
+	end
+	for _, ps in Cfg.PASS do
+		if ps.id == id then
+			local o = owns[plr.UserId] or {}
+			owns[plr.UserId] = o
+			o[ps.k] = true
+		end
+	end
+	vipTag(plr)
+	ev:FireClient(plr, { t = "thanks" })
+	send(plr)
+end)
+
+-- 1 回きりの買いもの（同じレシートは 2 回あげない）
+MPS.ProcessReceipt = function(info: any)
+	local plr = Players:GetPlayerByUserId(info.PlayerId)
+	local p = plr and profs[info.PlayerId]
+	if not plr or not p or not loaded[info.PlayerId] then
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	local rid = tostring(info.PurchaseId)
+	if table.find(p.rcpt, rid) then
+		return Enum.ProductPurchaseDecision.PurchaseGranted
+	end
+	local kind = ""
+	for _, pd in Cfg.PROD do
+		if pd.id == info.ProductId then
+			kind = pd.k
+		end
+	end
+	if kind == "coins" then
+		p.coins += math.max(5000, income(p) * 600)
+	elseif kind == "glow" then
+		local pool = Cfg.POOL[p.gate] or Cfg.POOL[1]
+		addNeta(p, Cfg.keyOf(pool[#pool], 2), 1)
+	elseif kind == "boost" then
+		p.boost = math.max(p.boost, os.time()) + Cfg.BOOST_SEC
+	else
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	table.insert(p.rcpt, rid)
+	while #p.rcpt > 50 do
+		table.remove(p.rcpt, 1)
+	end
+	local st = store
+	if st then
+		local ok = pcall(function()
+			st:SetAsync("u_" .. info.PlayerId, p)
+		end)
+		if not ok then
+			return Enum.ProductPurchaseDecision.NotProcessedYet
+		end
+	end
+	ev:FireClient(plr :: Player, { t = "thanks" })
+	send(plr :: Player)
+	return Enum.ProductPurchaseDecision.PurchaseGranted
+end
+
+-- 金のお客さん：だれもつかまえていなければ、ときどき別の人に
+task.spawn(function()
+	while true do
+		task.wait(5)
+		if goldI == 0 and os.clock() >= goldNext then
+			-- 手前の 3 エリア（〜山の手前）から選ぶ
+			local cand = {}
+			for i, x in Cfg.CUST_X do
+				if x < 900 then
+					table.insert(cand, i)
+				end
+			end
+			goldI = cand[math.random(1, #cand)]
+			goldNext = os.clock() + Cfg.GOLD_EVERY
+			ev:FireAllClients({ t = "gold", i = goldI })
+		elseif goldI ~= 0 and os.clock() >= goldNext then
+			goldI = 0
+		end
+	end
+end)
+
+-- おまつりタイムの始まりと終わりに、みんなのかせぎを送りなおす
+task.spawn(function()
+	local was = festOn()
+	while true do
+		task.wait(2)
+		local now = festOn()
+		if now ~= was then
+			was = now
+			for _, plr in Players:GetPlayers() do
+				send(plr)
+			end
+		end
+	end
+end)
+
 ev.OnServerEvent:Connect(function(plr: Player, m: any)
 	local uid = plr.UserId
 	local p = profs[uid]
@@ -228,7 +435,8 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 			end
 		end
 		local gx = Cfg.gateX(p.gate)
-		local r = Flight.sim(p.arm, p.was, g, taps, gx)
+		local we = wasEff(p)
+		local r = Flight.sim(p.arm, we, g, taps, gx)
 		-- 連打よけ：飛んでいた時間くらいは間があいているはず
 		local t = os.clock()
 		if lastThrow[uid] and t - lastThrow[uid] < math.max(1.2, r.frames * Flight.DT * 0.7) then
@@ -238,6 +446,22 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 		local dc, pay = Flight.coins(r)
 		dc = math.floor(dc * mul(p))
 		pay = math.floor(pay * mul(p))
+		-- 金のお客さん
+		local gold = false
+		if r.cust and r.cust == goldI then
+			gold = true
+			pay *= Cfg.GOLD_PAY
+			local _, ai = Cfg.areaAt(Cfg.CUST_X[r.cust])
+			local pool = Cfg.POOL[ai] or Cfg.POOL[1]
+			local gk = Cfg.keyOf(pool[math.random(1, #pool)], 1)
+			addNeta(p, gk, 1)
+			goldI = 0
+			goldNext = os.clock() + 30
+			ev:FireAllClients({ t = "gold", i = 0, by = plr.DisplayName })
+			task.defer(function()
+				ev:FireClient(plr, { t = "goldGot", k = gk })
+			end)
+		end
 		p.coins += dc + pay
 		-- お礼のネタ（ぴったりなら 2 つ）
 		local got: { string } = {}
@@ -245,7 +469,7 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 			for _ = 1, (if r.catchPerfect then 2 else 1) do
 				local id = dropNeta(r.cust)
 				-- たまに光るネタ
-				local k = if math.random() < Cfg.GLOW_RATE * (if r.catchPerfect then 2 else 1) then Cfg.keyOf(id, 2) else id
+				local k = if math.random() < Cfg.GLOW_RATE * (if r.catchPerfect then 2 else 1) * (if festOn() then 3 else 1) then Cfg.keyOf(id, 2) else id
 				addNeta(p, k, 1)
 				table.insert(got, k)
 			end
@@ -265,12 +489,12 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 			end
 		end
 		World.serverBest(plr, p.best)
-		ev:FireClient(plr, { t = "res", dist = r.dist, cust = r.cust, cp = r.catchPerfect, perfect = r.perfect, dc = dc, pay = pay, nb = nb, got = got, gate = r.gateHit })
+		ev:FireClient(plr, { t = "res", dist = r.dist, cust = r.cust, cp = r.catchPerfect, perfect = r.perfect, dc = dc, pay = pay, nb = nb, got = got, gate = r.gateHit, gold = gold })
 		send(plr)
 		-- ほかの人にも見せる（同じ手順で飛ばす）
 		for _, o in Players:GetPlayers() do
 			if o ~= plr then
-				ev:FireClient(o, { t = "other", u = uid, arm = p.arm, was = p.was, g = g, taps = taps, cust = r.cust, gx = gx })
+				ev:FireClient(o, { t = "other", u = uid, arm = p.arm, was = we, g = g, taps = taps, cust = r.cust, gx = gx })
 			end
 		end
 	elseif m.t == "buy" then
@@ -357,6 +581,17 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 			ev:FireClient(plr, { t = "dailyOk", day = p.streak, c = c, k = nk })
 		end
 		send(plr)
+	elseif m.t == "buyPass" then
+		local id = passIdOf(if type(m.k) == "string" then m.k else "")
+		if id > 0 then
+			MPS:PromptGamePassPurchase(plr, id)
+		end
+	elseif m.t == "buyProd" then
+		for _, pd in Cfg.PROD do
+			if pd.k == m.k and pd.id > 0 then
+				MPS:PromptProductPurchase(plr, pd.id)
+			end
+		end
 	elseif m.t == "code" then
 		local code = if type(m.c) == "string" then string.upper((string.gsub(m.c, "%s", ""))) else ""
 		local cd = Cfg.CODES[code]

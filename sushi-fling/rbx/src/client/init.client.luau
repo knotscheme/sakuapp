@@ -120,9 +120,18 @@ local incL = txt(info, UDim2.new(1, -20, 0, 24), UDim2.fromOffset(12, 70), 17, G
 incL.TextXAlignment = Enum.TextXAlignment.Left
 local incN = 0
 local mulN = 1
+local fx: any = {}
+local function wasE(): number
+	return if fx.we then fx.we else prof.was
+end
+local function laneE(): number
+	return if fx.le then fx.le else prof.lane
+end
 
 local updateLane: () -> () = function() end
 local openDetail: (string) -> () = function(_) end
+local setGold: (number) -> () = function(_) end
+local goldNow = 0
 local sushiVP: (Instance, string, number, UDim2, boolean) -> ViewportFrame
 
 -- 右：強化
@@ -652,7 +661,7 @@ end
 local function launch()
 	mode = "fly"
 	gauge.Visible = false
-	st = Flight.new(prof.arm, prof.was, gVal, Cfg.gateX(prof.gate or 1))
+	st = Flight.new(prof.arm, wasE(), gVal, Cfg.gateX(prof.gate or 1))
 	prevX, prevY = Cfg.LAUNCH.X, Cfg.LAUNCH.Y
 	camY = camPos.Y
 	taps = {}
@@ -662,7 +671,7 @@ local function launch()
 	distL.Visible = true
 	areaL.Visible = true
 	mainLook("btnWasabi", false)
-	mainL.Text = "わさび ×" .. (prof.was + 1)
+	mainL.Text = "わさび ×" .. (wasE() + 1)
 	-- 飛んでいるあいだは わさびボタンを右下へ（寿司が見えるように）
 	mainB.AnchorPoint = Vector2.new(1, 1)
 	mainB.Position = UDim2.new(1, -170, 1, -40)
@@ -882,12 +891,6 @@ local function glowUp(sm: Model, tier: number)
 		pl.Range = 8
 		pl.Brightness = 2
 		pl.Parent = neta
-		local hl = Instance.new("Highlight")
-		hl.FillTransparency = 0.75
-		hl.FillColor = Color3.fromRGB(255, 240, 150)
-		hl.OutlineColor = Color3.fromRGB(255, 220, 80)
-		hl.DepthMode = Enum.HighlightDepthMode.Occluded
-		hl.Parent = sm
 	end
 end
 
@@ -1032,8 +1035,8 @@ updateLane = function()
 	if not prof or not prof.inv then
 		return
 	end
-	local list = Cfg.laneList(prof.inv, prof.lane)
-	local n = Cfg.LANE_START + prof.lane
+	local list = Cfg.laneList(prof.inv, laneE())
+	local n = Cfg.LANE_START + laneE()
 	local key = table.concat(list, ",") .. "/" .. n
 	lsT.Text = "回転レーン  +" .. incN .. " / 秒"
 	if key == laneKey then
@@ -1380,6 +1383,158 @@ local function openDaily(td: number)
 	dailyF.Visible = true
 end
 
+-- ===== ショップ =====
+local MPS = game:GetService("MarketplaceService")
+local shopB = btn(ui, "ショップ", UDim2.fromOffset(130, 46), UDim2.fromOffset(16, 292), Color3.fromRGB(230, 180, 40))
+local shopF = panel(620, 380, "ショップ", 30)
+local shopG = Instance.new("Frame")
+shopG.BackgroundTransparency = 1
+shopG.Size = UDim2.new(1, -24, 1, -60)
+shopG.Position = UDim2.fromOffset(12, 52)
+shopG.ZIndex = 31
+shopG.Parent = shopF
+local sgl = Instance.new("UIGridLayout")
+sgl.CellSize = UDim2.fromOffset(192, 150)
+sgl.CellPadding = UDim2.fromOffset(8, 10)
+sgl.SortOrder = Enum.SortOrder.LayoutOrder
+sgl.Parent = shopG
+local function drawShop()
+	for _, c in shopG:GetChildren() do
+		if c:IsA("GuiObject") then
+			c:Destroy()
+		end
+	end
+	local function item(o: any, isPass: boolean, order: number)
+		local c = Instance.new("Frame")
+		c.BackgroundColor3 = if isPass then Color3.fromRGB(255, 236, 200) else CREAM
+		c.LayoutOrder = order
+		c.ZIndex = 32
+		c.Parent = shopG
+		round(c, 12)
+		local ic = img(c, o.icon, UDim2.fromOffset(46, 46), UDim2.fromOffset(8, 8))
+		ic.ZIndex = 33
+		local nm = txt(c, UDim2.new(1, -62, 0, 46), UDim2.fromOffset(58, 8), 18, Color3.fromRGB(80, 45, 20))
+		nm.TextStrokeTransparency = 1
+		nm.TextXAlignment = Enum.TextXAlignment.Left
+		nm.TextWrapped = true
+		nm.Text = o.n .. (if isPass then "\n<font size=\"13\">ずっと使える</font>" else "")
+		nm.RichText = true
+		nm.ZIndex = 33
+		local d = txt(c, UDim2.new(1, -16, 0, 44), UDim2.fromOffset(8, 56), 13, Color3.fromRGB(90, 70, 50))
+		d.TextStrokeTransparency = 1
+		d.Font = Enum.Font.GothamBold
+		d.TextWrapped = true
+		d.TextXAlignment = Enum.TextXAlignment.Left
+		d.TextYAlignment = Enum.TextYAlignment.Top
+		d.Text = o.d
+		d.ZIndex = 33
+		local owned = isPass and fx[o.k] == true
+		local label = if owned then "持っている" elseif o.id == 0 then "じゅんび中" else "R$ " .. o.price
+		local b, bl = btn(c, label, UDim2.new(1, -16, 0, 38), UDim2.new(0.5, 0, 1, -8), if owned or o.id == 0 then Color3.fromRGB(150, 150, 150) else GREEN, Vector2.new(0.5, 1))
+		bl.TextSize = 20
+		b.ZIndex = 33
+		for _, x in b:GetDescendants() do
+			if x:IsA("GuiObject") then
+				x.ZIndex = 34
+			end
+		end
+		b.Activated:Connect(function()
+			if owned or o.id == 0 then
+				return
+			end
+			if isPass then
+				MPS:PromptGamePassPurchase(me, o.id)
+			else
+				MPS:PromptProductPurchase(me, o.id)
+			end
+		end)
+	end
+	for i, o in Cfg.PASS do
+		item(o, true, i)
+	end
+	for i, o in Cfg.PROD do
+		item(o, false, 10 + i)
+	end
+end
+shopB.Activated:Connect(function()
+	shopF.Visible = not shopF.Visible
+	if shopF.Visible then
+		drawShop()
+	end
+end)
+
+-- ===== イベント：おまつりタイム・スーパーわさびの残り =====
+local evL = txt(ui, UDim2.fromOffset(330, 28), UDim2.new(1, -16, 0, 70), 19, YEL, Vector2.new(1, 0))
+evL.TextXAlignment = Enum.TextXAlignment.Right
+evL.RichText = true
+local function mmss(n: number): string
+	n = math.max(0, math.floor(n))
+	return string.format("%d:%02d", n // 60, n % 60)
+end
+task.spawn(function()
+	while true do
+		local now = workspace:GetServerTimeNow()
+		local lines = {}
+		local fl = Cfg.festLeft(now)
+		if fl > 0 then
+			table.insert(lines, "おまつりタイム！ コイン×2　あと " .. mmss(fl))
+		else
+			table.insert(lines, "<font size=\"15\" color=\"#FFFFFF\">次のおまつりタイムまで " .. mmss(3600 - (now % 3600)) .. "</font>")
+		end
+		if prof and (prof.boost or 0) > now then
+			table.insert(lines, "スーパーわさび ×3　あと " .. mmss(prof.boost - now))
+		end
+		evL.Text = table.concat(lines, "\n")
+		evL.Size = UDim2.fromOffset(330, 26 * #lines)
+		task.wait(1)
+	end
+end)
+
+-- ===== 金のお客さん =====
+local goldFx: { Instance } = {}
+setGold = function(i: number)
+	for _, o in goldFx do
+		o:Destroy()
+	end
+	goldFx = {}
+	goldNow = i
+	local m = if i > 0 then custModel(i) else nil
+	if not m then
+		return
+	end
+	local hl = Instance.new("Highlight")
+	hl.FillColor = Color3.fromRGB(255, 210, 40)
+	hl.FillTransparency = 0.45
+	hl.OutlineColor = Color3.fromRGB(255, 240, 150)
+	hl.DepthMode = Enum.HighlightDepthMode.Occluded
+	hl.Parent = m
+	table.insert(goldFx, hl)
+	local head = m:FindFirstChild("Head") :: BasePart?
+	if head then
+		local bb = Instance.new("BillboardGui")
+		bb.Size = UDim2.fromOffset(180, 40)
+		bb.StudsOffset = Vector3.new(0, 4.2, 0)
+		bb.AlwaysOnTop = true
+		bb.LightInfluence = 0
+		bb.Adornee = head
+		bb.Parent = head
+		local l = txt(bb, UDim2.fromScale(1, 1), UDim2.new(), 22, YEL)
+		l.TextStrokeTransparency = 0
+		l.Text = "金のお客さん お代×" .. Cfg.GOLD_PAY
+		table.insert(goldFx, bb)
+		local pe = Instance.new("ParticleEmitter")
+		pe.Texture = IMG.fxSpark or ""
+		pe.LightEmission = 1
+		pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 1.2), NumberSequenceKeypoint.new(1, 0) })
+		pe.Lifetime = NumberRange.new(0.6, 1)
+		pe.Speed = NumberRange.new(2, 4)
+		pe.SpreadAngle = Vector2.new(180, 180)
+		pe.Rate = 8
+		pe.Parent = head
+		table.insert(goldFx, pe)
+	end
+end
+
 -- ===== コード =====
 local codeB = btn(ui, "コード", UDim2.fromOffset(130, 46), UDim2.fromOffset(16, 236), Color3.fromRGB(90, 120, 220))
 local codeF = panel(420, 220, "コード", 30)
@@ -1453,6 +1608,10 @@ ev.OnClientEvent:Connect(function(m: any)
 		prof = m.p
 		incN = m.inc or incN
 		mulN = m.mul or mulN
+		fx = m.fx or fx
+		if m.gold ~= nil and m.gold ~= goldNow then
+			setGold(m.gold)
+		end
 		draw()
 		if bookF.Visible then
 			drawBook()
@@ -1472,6 +1631,15 @@ ev.OnClientEvent:Connect(function(m: any)
 	elseif m.t == "dailyOk" then
 		dailyF.Visible = false
 		popText("+" .. m.c .. " コイン" .. (if m.k then "　" .. Cfg.netaName(m.k) else ""), YEL, "fxSpark")
+	elseif m.t == "gold" then
+		setGold(m.i)
+		if m.by then
+			popText(m.by .. " が金のお客さんに届けた！", YEL)
+		end
+	elseif m.t == "goldGot" then
+		popText("金のお客さん！ お代×" .. Cfg.GOLD_PAY .. "　" .. Cfg.netaName(m.k), YEL, "fxSpark")
+	elseif m.t == "thanks" then
+		popText("ありがとう！", YEL, "fxSpark")
 	elseif m.t == "codeRes" then
 		codeMsg.Text = m.msg
 		codeMsg.TextColor3 = if m.ok then GREEN else RED

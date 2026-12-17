@@ -196,6 +196,32 @@ function C.dailyCoins(day: number, inc: number): number
 	return math.floor(math.max(300, inc * 60) * (C.DAILY[day] or 1))
 end
 
+-- ===== ショップ（id が 0 のものは準備中）=====
+C.PASS = {
+	{ k = "x2", id = 0, n = "コイン2倍", d = "ずっと、もらえるコインがぜんぶ 2 倍", price = 199, icon = "icCoin" },
+	{ k = "vip", id = 0, n = "VIP", d = "わさび +2 回・コイン ×1.25・名前に VIP", price = 299, icon = "btnWasabi" },
+	{ k = "plates", id = 0, n = "レーン拡張", d = "回転レーンの皿が ずっと +10 まい", price = 149, icon = "n_salmon" },
+} :: { { k: string, id: number, n: string, d: string, price: number, icon: string } }
+C.PROD = {
+	{ k = "coins", id = 0, n = "コインぶくろ", d = "レーン 10 分ぶんのコイン（さいてい 5000）", price = 49, icon = "icCoin" },
+	{ k = "glow", id = 0, n = "光るネタ", d = "いま行けるエリアの いちばんいいネタ（光る）", price = 99, icon = "fxSpark" },
+	{ k = "boost", id = 0, n = "スーパーわさび", d = "15 分間 コイン ×3", price = 79, icon = "fxSplash" },
+} :: { { k: string, id: number, n: string, d: string, price: number, icon: string } }
+C.VIP_WAS = 2
+C.PLATES_PASS = 10
+C.BOOST_SEC = 15 * 60
+
+-- ===== イベント =====
+-- おまつりタイム：毎時 0〜10 分。コイン 2 倍・光るネタ 3 倍
+C.FEST_LEN = 600
+function C.festLeft(t: number): number
+	local m = t % 3600
+	return if m < C.FEST_LEN then C.FEST_LEN - m else 0
+end
+-- 金のお客さん：つかまえると お代 ×10 と特上ネタ
+C.GOLD_PAY = 10
+C.GOLD_EVERY = 90
+
 -- コード
 C.CODES = {
 	SUSHI = { coins = 1000 },
