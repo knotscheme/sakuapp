@@ -335,14 +335,17 @@ local function dress(i: number, av: Av)
 		old:Destroy()
 	end
 	ch.Name = "Av"
+	-- 頭だけ別に読み込まれて消えないよう、まとめて送る
+	ch.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	local hum = ch:FindFirstChildOfClass("Humanoid")
 	if hum then
 		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
-		hum.EvaluateStateMachine = false
+		hum.RequiresNeck = false
+		hum.BreakJointsOnDeath = false
 	end
 	for _, d in ch:GetDescendants() do
 		if d:IsA("BasePart") then
-			d.Anchored = true
+			d.Anchored = d.Name == "HumanoidRootPart"
 			d.CanCollide = false
 			d.CanQuery = false
 			d.CanTouch = false

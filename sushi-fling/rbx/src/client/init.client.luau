@@ -557,6 +557,8 @@ local camPos = Vector3.zero
 local lastRes: any = nil
 
 local function setIdle()
+	mainB.AnchorPoint = Vector2.new(0.5, 1)
+	mainB.Position = UDim2.new(0.5, 0, 1, -44)
 	mode = "idle"
 	gauge.Visible = false
 	distL.Visible = false
@@ -603,6 +605,9 @@ local function launch()
 	areaL.Visible = true
 	mainLook("btnWasabi", false)
 	mainL.Text = "わさび ×" .. (prof.was + 1)
+	-- 飛んでいるあいだは わさびボタンを右下へ（寿司が見えるように）
+	mainB.AnchorPoint = Vector2.new(1, 1)
+	mainB.Position = UDim2.new(1, -170, 1, -40)
 	setFace(sushi, 4)
 	if (st :: Flight.State).perfect then
 		popText("パーフェクト！", nil, "fxSpark")
@@ -702,10 +707,11 @@ RunService.RenderStepped:Connect(function(dt)
 		areaL.Text = (Cfg.areaAt(s.x)).name
 		-- カメラ：横から追いかける
 		-- 横はぴったり付いていき、高さだけふんわり
-		local k = 1 - math.exp(-dt * 6)
+		-- 寿司が画面のまん中より少し上に来るように（下のボタンに隠れない）
+		local k = 1 - math.exp(-dt * 12)
 		camY += (ry + 2.5 - camY) * k
 		camPos = Vector3.new(rx - 6, camY, 13)
-		cam.CFrame = CFrame.lookAt(camPos, Vector3.new(rx + 3, (camY - 2.5) + 0.3, 0))
+		cam.CFrame = CFrame.lookAt(camPos, Vector3.new(rx + 3, ry - 0.8, 0))
 		if s.done then
 			landed()
 		end
