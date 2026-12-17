@@ -3868,7 +3868,7 @@ do
 		sil.Position = UDim2.fromOffset(1300, 250)
 		sil.ZIndex = 8
 		sil.Parent = sUi
-		local banner = txt(sUi, UDim2.fromOffset(800, 64), UDim2.fromOffset(410, 70), 44, YEL, Vector2.new(0.5, 0.5))
+		local banner = txt(sUi, UDim2.fromOffset(800, 64), UDim2.fromOffset(410, 70), 30, YEL, Vector2.new(0.5, 0.5))
 		banner.ZIndex = 12
 		banner.TextStrokeTransparency = 0
 		local bsc = Instance.new("UIScale")
@@ -3879,7 +3879,7 @@ do
 		bImg.BackgroundTransparency = 1
 		bImg.AnchorPoint = Vector2.new(0.5, 0.5)
 		bImg.ScaleType = Enum.ScaleType.Fit
-		bImg.Size = UDim2.fromScale(0.72, 0.95)
+		bImg.Size = UDim2.fromScale(0.5, 0.6)
 		bImg.Position = UDim2.fromScale(0.5, 0.5)
 		bImg.ZIndex = 13
 		bImg.Visible = false
