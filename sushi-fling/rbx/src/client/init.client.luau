@@ -1418,7 +1418,7 @@ local function drawShop()
 		c.ZIndex = 32
 		c.Parent = shopG
 		round(c, 12)
-		local ic = img(c, o.icon, UDim2.fromOffset(46, 46), UDim2.fromOffset(8, 8))
+		local ic = img(c, o.icon, UDim2.fromOffset(52, 52), UDim2.fromOffset(6, 4))
 		ic.ZIndex = 33
 		local nm = txt(c, UDim2.new(1, -62, 0, 46), UDim2.fromOffset(58, 8), 18, Color3.fromRGB(80, 45, 20))
 		nm.TextStrokeTransparency = 1

@@ -45,4 +45,10 @@ return {
 	pnNoren = "rbxassetid://99623138731984",
 	pnWood = "rbxassetid://139860358233322",
 	ribbon = "rbxassetid://99073673463967",
+	s_boost = "rbxassetid://71733539958717",
+	s_coins = "rbxassetid://116106425506144",
+	s_glow = "rbxassetid://83185352451161",
+	s_plates = "rbxassetid://94809988424776",
+	s_vip = "rbxassetid://70497498686920",
+	s_x2 = "rbxassetid://121503300707147",
 } :: { [string]: string }

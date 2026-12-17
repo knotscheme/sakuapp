@@ -198,14 +198,14 @@ end
 
 -- ===== ショップ（id が 0 のものは準備中）=====
 C.PASS = {
-	{ k = "x2", id = 2128564553, n = "コイン2倍", d = "ずっと、もらえるコインがぜんぶ 2 倍", price = 199, icon = "icCoin" },
-	{ k = "vip", id = 2128184580, n = "VIP", d = "わさび +2 回・コイン ×1.25・名前に VIP", price = 299, icon = "btnWasabi" },
-	{ k = "plates", id = 2125734052, n = "レーン拡張", d = "回転レーンの皿が ずっと +10 まい", price = 149, icon = "n_salmon" },
+	{ k = "x2", id = 2128564553, n = "コイン2倍", d = "ずっと、もらえるコインがぜんぶ 2 倍", price = 199, icon = "s_x2" },
+	{ k = "vip", id = 2128184580, n = "VIP", d = "わさび +2 回・コイン ×1.25・名前に VIP", price = 299, icon = "s_vip" },
+	{ k = "plates", id = 2125734052, n = "レーン拡張", d = "回転レーンの皿が ずっと +10 まい", price = 149, icon = "s_plates" },
 } :: { { k: string, id: number, n: string, d: string, price: number, icon: string } }
 C.PROD = {
-	{ k = "coins", id = 3747185014, n = "コインぶくろ", d = "レーン 10 分ぶんのコイン（さいてい 5000）", price = 49, icon = "icCoin" },
-	{ k = "glow", id = 3747185016, n = "光るネタ", d = "いま行けるエリアの いちばんいいネタ（光る）", price = 99, icon = "fxSpark" },
-	{ k = "boost", id = 3747185020, n = "スーパーわさび", d = "15 分間 コイン ×3", price = 79, icon = "fxSplash" },
+	{ k = "coins", id = 3747185014, n = "コインぶくろ", d = "レーン 10 分ぶんのコイン（さいてい 5000）", price = 49, icon = "s_coins" },
+	{ k = "glow", id = 3747185016, n = "光るネタ", d = "いま行けるエリアの いちばんいいネタ（光る）", price = 99, icon = "s_glow" },
+	{ k = "boost", id = 3747185020, n = "スーパーわさび", d = "15 分間 コイン ×3", price = 79, icon = "s_boost" },
 } :: { { k: string, id: number, n: string, d: string, price: number, icon: string } }
 C.VIP_WAS = 2
 C.PLATES_PASS = 10

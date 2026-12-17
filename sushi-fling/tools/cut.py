@@ -75,3 +75,4 @@ def grid(path, cols, rows, names, pad=6):
 grid('assets/raw/cust.png', 4, 3, [f'cu{i}' for i in range(1, 13)])
 # ネタ
 grid('assets/raw/neta.png', 4, 3, ['n_tamago', 'n_kappa', 'n_inari', 'n_salmon', 'n_ebi', 'n_ika', 'n_maguro', 'n_hamachi', 'n_tako', 'n_otoro', 'n_uni', 'n_ikura'])
+grid('assets/raw/shop.png', 3, 2, ['s_x2', 's_vip', 's_plates', 's_coins', 's_glow', 's_boost'])
