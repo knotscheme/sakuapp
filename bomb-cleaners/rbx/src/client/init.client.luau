@@ -4008,30 +4008,52 @@ do
 			local n = #queue
 			local cols = math.min(n, 5)
 			local rows = math.ceil(n / 5)
+			-- 題（上の黒い帯の上）
+			local hd = uimg("resRibbon", cards, UDim2.fromOffset(250, 58), UDim2.fromOffset(410, 30), Vector2.new(0.5, 0.5))
+			hd.ScaleType = Enum.ScaleType.Stretch
+			hd.ZIndex = 15
+			local hdL = txt(hd, UDim2.new(0.7, 0, 0, 24), UDim2.new(0.5, 0, 0, 22), 18, NAVY, Vector2.new(0.5, 0.5))
+			hdL.TextStrokeTransparency = 1
+			hdL.Text = "<b>ガチャ結果</b>"
+			hdL.ZIndex = 16
+			local CW, CH, GX, GY = 116, 156, 128, 166
 			for i, it in queue do
 				local c, r = (i - 1) % 5, (i - 1) // 5
 				local rr = math.clamp(it.rare or 1, 1, 4)
-				local f = uimg("gfr" .. rr, cards, UDim2.fromOffset(124, 168), UDim2.fromOffset(410 + (c - (cols - 1) / 2) * 140, 215 + (r - (rows - 1) / 2) * 178), Vector2.new(0.5, 0.5))
+				local x, y = 410 + (c - (cols - 1) / 2) * GX, 252 + (r - (rows - 1) / 2) * GY
+				local f = uimg("gfr" .. rr, cards, UDim2.fromOffset(CW, CH), UDim2.fromOffset(x, y), Vector2.new(0.5, 0.5))
 				f.ScaleType = Enum.ScaleType.Stretch
 				f.ZIndex = 15
-				local ic = uimg(iconOf(it.id), f, UDim2.fromOffset(64, 64), UDim2.new(0.5, 0, 0, 22), Vector2.new(0.5, 0))
+				local ic = uimg(iconOf(it.id), f, UDim2.fromOffset(64, 64), UDim2.new(0.5, 0, 0, 18), Vector2.new(0.5, 0))
 				ic.ZIndex = 16
-				local rl = txt(f, UDim2.new(1, -16, 0, 16), UDim2.new(0.5, 0, 0, 88), 12, rareCol(rr), Vector2.new(0.5, 0))
-				rl.Text = (GA.RARE[rr]).n
+				local rl = txt(f, UDim2.new(1, -16, 0, 16), UDim2.new(0.5, 0, 0, 84), 13, rareCol(rr), Vector2.new(0.5, 0))
+				rl.Text = "<b>" .. (GA.RARE[rr]).n .. "</b>"
 				rl.ZIndex = 16
-				local nl = txt(f, UDim2.new(1, -20, 0, 20), UDim2.new(0.5, 0, 0, 104), 14, Color3.new(1, 1, 1), Vector2.new(0.5, 0))
+				local nl = txt(f, UDim2.new(1, -18, 0, 20), UDim2.new(0.5, 0, 0, 101), 15, Color3.new(1, 1, 1), Vector2.new(0.5, 0))
 				nl.TextScaled = true
-				nl.Text = it.name or ""
+				local nlc = Instance.new("UITextSizeConstraint")
+				nlc.MaxTextSize = 15
+				nlc.Parent = nl
+				nl.Text = "<b>" .. (it.name or "") .. "</b>"
 				nl.ZIndex = 16
-				local gl = txt(f, UDim2.new(1, -20, 0, 34), UDim2.new(0.5, 0, 0, 126), 11, CREAM, Vector2.new(0.5, 0))
+				local gl = txt(f, UDim2.new(1, -18, 0, 28), UDim2.new(0.5, 0, 0, 122), 11, CREAM, Vector2.new(0.5, 0))
 				gl.TextWrapped = true
 				gl.Text = it.got or ""
 				gl.ZIndex = 16
+				if it.got == "仲間になった！" or it.got == "手に入れた！" then
+					local nw = txt(f, UDim2.fromOffset(46, 20), UDim2.fromOffset(-4, -6), 13, Color3.new(1, 1, 1))
+					nw.BackgroundColor3 = Color3.fromRGB(230, 40, 60)
+					nw.BackgroundTransparency = 0
+					nw.Text = "<b>NEW</b>"
+					nw.ZIndex = 17
+					nw.Rotation = -10
+					Instance.new("UICorner", nw).CornerRadius = UDim.new(0, 6)
+				end
 				local sc = Instance.new("UIScale")
 				sc.Scale = 0
 				sc.Parent = f
 				task.delay(0.05 * i, function()
-					tw(sc, 0.3, { Scale = 1 }, Enum.EasingStyle.Back)
+					tw(sc, 0.3, { Scale = if n == 1 then 1.5 else 1 }, Enum.EasingStyle.Back)
 					if rr >= 3 then
 						spray("gfSpark", 5, f.Position.X.Offset, f.Position.Y.Offset, 90, 24, 0.6)
 					end
