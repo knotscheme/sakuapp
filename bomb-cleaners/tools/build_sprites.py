@@ -671,6 +671,32 @@ _core = np.exp(-(_rr / 0.22) ** 2)
 _a = np.clip(_beam * _fall + _core * 0.9, 0, 1)
 _rays = np.dstack([np.full_like(_a, 255), np.full_like(_a, 255), np.full_like(_a, 255), _a * 255]).astype(np.uint8)
 big.append(single('g_rays.png', Image.fromarray(_rays, 'RGBA').filter(ImageFilter.GaussianBlur(2))))
+# キャラカードの丸いアイコンボタン（着がえ・強化ボード）
+def _round_btn(draw_icon):
+    N = 256
+    im = Image.new('RGBA', (N, N), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.ellipse((6, 6, N - 6, N - 6), fill=(120, 80, 20, 255))
+    d.ellipse((16, 16, N - 16, N - 16), fill=(255, 205, 70, 255))
+    d.ellipse((28, 28, N - 28, N - 28), fill=(44, 34, 92, 255))
+    d.ellipse((28, 28, N - 28, N // 2 + 10), fill=(66, 52, 128, 255))
+    d.ellipse((28, 28, N - 28, N - 28), outline=(24, 16, 56, 255), width=6)
+    draw_icon(d, N)
+    return im.filter(ImageFilter.SMOOTH)
+def _ic_shirt(d, N):
+    pts = [(78, 82), (108, 70), (128, 86), (148, 70), (178, 82), (204, 118), (178, 134), (168, 122), (168, 190), (88, 190), (88, 122), (78, 134), (52, 118)]
+    d.polygon(pts, fill=(255, 255, 255, 255), outline=(24, 16, 56, 255))
+    d.line(pts + [pts[0]], fill=(24, 16, 56, 255), width=7, joint='curve')
+    d.line([(108, 70), (128, 96), (148, 70)], fill=(24, 16, 56, 255), width=6, joint='curve')
+def _ic_board(d, N):
+    nodes = [(128, 74), (80, 128), (176, 128), (128, 182)]
+    for a, b in [(0, 1), (0, 2), (1, 3), (2, 3), (0, 3)]:
+        d.line([nodes[a], nodes[b]], fill=(255, 225, 120, 255), width=12)
+    for i, (x, y) in enumerate(nodes):
+        r = 26 if i == 0 else 20
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, 255) if i else (255, 205, 70, 255), outline=(24, 16, 56, 255), width=6)
+big.append(single('btnSkin.png', _round_btn(_ic_shirt)))
+big.append(single('btnBoard.png', _round_btn(_ic_board)))
 # 大当たり確定のシルエット：立ち絵の形を夜の色でぬりつぶし、金のふちどりと後光をつける
 _act = Image.open(f'{ATL}/act_nqserena.png').convert('RGBA')
 _al = _act.split()[3].point(lambda v: 255 if v > 90 else 0)

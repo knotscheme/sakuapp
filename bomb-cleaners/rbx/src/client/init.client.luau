@@ -2057,7 +2057,7 @@ do
 		hanachan = { 0.48, 0.27, 0.3, 672 / 687 },
 		surao = { 0.5, 0.25, 0.2, 740 / 1024 },
 		sanen = { 0.47, 0.3, 0.2, 0.75 },
-		nqserena = { 0.63, 0.25, 0.1, 993 / 802 },
+		nqserena = { 0.6, 0.22, 0.15, 993 / 802 },
 		kaito = { 0.5, 0.11, 0.17, 714 / 1024 },
 	}
 	BX.actFace = ACT_FACE
@@ -2160,10 +2160,21 @@ do
 			ev:FireServer({ t = "up", c = c.id })
 		end)
 		-- 着がえ（押すたびに いつもの服 → 持っているスキン → … と切りかえ）
-		local sk, skL = homeBtnMake(f, "着がえ", UDim2.fromOffset(84, 30), UDim2.new(1, -14, 0, 16), Vector2.new(1, 0))
-		skL.TextSize = 13
-		sk.ZIndex = 5
-		skL.ZIndex = 6
+		-- 右はしに丸いアイコンを縦にならべる（顔にかからないように）
+		local function rBtn(img: string, y: number): ImageButton
+			local b = Instance.new("ImageButton")
+			b.BackgroundTransparency = 1
+			b.ScaleType = Enum.ScaleType.Fit
+			b.Size = UDim2.fromOffset(38, 38)
+			b.AnchorPoint = Vector2.new(1, 0)
+			b.Position = UDim2.new(1, -8, 0, y)
+			b.ZIndex = 5
+			setImg(b :: any, img)
+			b.Parent = f
+			return b
+		end
+		local sk = rBtn("btnSkin", 12)
+		local skL = Instance.new("TextLabel") -- 名前は出さない（切りかえたときにお知らせ）
 		local mySkins = {}
 		for _, s2 in Config.Skins do
 			if s2.char == c.id then
@@ -2195,19 +2206,24 @@ do
 			prof.sk = prof.sk or {}
 			prof.sk[c.id] = if nxt == "" then nil else nxt
 			ev:FireServer({ t = "skin", c = c.id, k = nxt })
+			local snm = "いつもの服"
+			for _, s2 in mySkins do
+				if s2.id == nxt then
+					snm = s2.name
+				end
+			end
+			toast("着がえ：" .. snm)
 			drawHomeRef()
 		end)
 		-- 強化ボード（着がえの下）
-		local bdB, bdL = homeBtnMake(f, "ボード", UDim2.fromOffset(66, 30), UDim2.new(0, 14, 0, 16), Vector2.new(0, 0))
-		bdL.TextSize = 13
-		bdB.ZIndex = 5
-		bdL.ZIndex = 6
-		-- のこりポイントは右上の小さな赤丸
+		local bdB = rBtn("btnBoard", 54)
+		local bdL = Instance.new("TextLabel")
+		-- のこりポイントは左上の小さな赤丸
 		local bdN = Instance.new("TextLabel")
 		bdN.BackgroundColor3 = Color3.fromRGB(225, 40, 50)
 		bdN.Size = UDim2.fromOffset(20, 20)
 		bdN.AnchorPoint = Vector2.new(0.5, 0.5)
-		bdN.Position = UDim2.new(1, -2, 0, 2)
+		bdN.Position = UDim2.new(0, 4, 0, 4)
 		bdN.Font = Enum.Font.GothamBlack
 		bdN.TextSize = 12
 		bdN.TextColor3 = Color3.new(1, 1, 1)
@@ -2652,7 +2668,6 @@ do
 					bn.Visible = bpt > 0
 					bn.Text = tostring(math.min(bpt, 99))
 				end
-				setImg(cc.bd :: any, if bpt > 0 then "dBtnOn" else "dBtn")
 			end
 			if own then
 				btnState(cc.use, cc.useL, if prof.sel == c.id then "使用中" else "使う", prof.sel ~= c.id, prof.sel == c.id)
