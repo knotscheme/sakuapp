@@ -3261,6 +3261,17 @@ do
 			return f
 		end
 		local ui = scaled(bg)
+		do
+			-- 横長の画面では左右の空きをなくす：はばを広げて、左の列は左、右の列は右、まん中はまん中に
+			local usc = ui:FindFirstChildOfClass("UIScale") :: UIScale
+			local function widen()
+				local vp = workspace.CurrentCamera.ViewportSize
+				ui.Size = UDim2.fromOffset(math.clamp(vp.X / math.max(usc.Scale, 0.01) - 24, 820, 1040), 500)
+			end
+			widen()
+			usc:GetPropertyChangedSignal("Scale"):Connect(widen)
+			workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(widen)
+		end
 		-- ホームと同じわく（むらさき・金）を、角をくずさずにのばす
 		local function tileImg(name: string, parent: Instance, size: UDim2, pos: UDim2, anchor: Vector2?): ImageLabel
 			local t = uimg(name, parent, size, pos, anchor)
@@ -3325,14 +3336,14 @@ do
 		end
 
 		-- ===== 上：題・持っているもの・とじる =====
-		local rib = uimg("resRibbon", ui, UDim2.fromOffset(240, 56), UDim2.new(0, 260, 0, -4), Vector2.new(0.5, 0))
+		local rib = uimg("resRibbon", ui, UDim2.fromOffset(240, 56), UDim2.new(0.5, 260 - 410, 0, -4), Vector2.new(0.5, 0))
 		rib.ScaleType = Enum.ScaleType.Stretch
 		local ribT = txt(rib, UDim2.new(0.7, 0, 0, 24), UDim2.new(0.5, 0, 0, 20), 18, NAVY, Vector2.new(0.5, 0.5))
 		ribT.TextStrokeTransparency = 1
 		ribT.Text = "<b>ガチャ</b>"
 		local bars = {}
 		for i, d in { { "gBar2", "icDia" }, { "gBar1", "icTicket" } } do
-			local b = uimg(d[1], ui, UDim2.fromOffset(150, 40), UDim2.fromOffset(410 + (i - 1) * 158, 8))
+			local b = uimg(d[1], ui, UDim2.fromOffset(150, 40), UDim2.new(1, -410 + (i - 1) * 158, 0, 8))
 			b.ScaleType = Enum.ScaleType.Stretch
 			local ic = uimg(d[2], b, UDim2.fromOffset(34, 34), UDim2.new(0, 2, 0.5, 0), Vector2.new(0, 0.5))
 			ic.ZIndex = 2
@@ -3340,9 +3351,33 @@ do
 			l.TextXAlignment = Enum.TextXAlignment.Right
 			bars[i] = l
 		end
-		local close = homeBtnMake(ui, "とじる", UDim2.fromOffset(92, 40), UDim2.new(1, -6, 0, 8), Vector2.new(1, 0))
-		local bHist = homeBtnMake(ui, "履歴", UDim2.fromOffset(96, 34), UDim2.new(1, -112, 0, 54), Vector2.new(1, 0))
-		local bRate = homeBtnMake(ui, "提供割合", UDim2.fromOffset(104, 34), UDim2.new(1, -6, 0, 54), Vector2.new(1, 0))
+		local close = homeBtnMake(ui, "もどる", UDim2.fromOffset(100, 40), UDim2.new(1, -6, 0, 8), Vector2.new(1, 0))
+		-- 履歴・提供割合は小さな札（紺に金のふち）
+		BX.chip = function(parent: Instance, text: string, w: number, pos: UDim2): TextButton
+			local b = Instance.new("TextButton")
+			b.AutoButtonColor = true
+			b.BackgroundColor3 = Color3.fromRGB(34, 26, 72)
+			b.Size = UDim2.fromOffset(w, 26)
+			b.AnchorPoint = Vector2.new(1, 0)
+			b.Position = pos
+			b.Font = Enum.Font.GothamBlack
+			b.TextSize = 13
+			b.TextColor3 = CREAM
+			b.Text = text
+			b.Parent = parent
+			Instance.new("UICorner", b).CornerRadius = UDim.new(1, 0)
+			local st = Instance.new("UIStroke")
+			st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			st.Color = YEL
+			st.Thickness = 2
+			st.Parent = b
+			b.Activated:Connect(function()
+				sfx("sfx_tap", 0.5)
+			end)
+			return b
+		end
+		local bHist = BX.chip(ui, "履歴", 64, UDim2.new(1, -92, 0, 56))
+		local bRate = BX.chip(ui, "提供割合", 82, UDim2.new(1, -6, 0, 56))
 
 		-- ===== 左：ガチャの種類（タブ） =====
 		local TABS = { { id = "pick", n = "ナイトクイーン\nガチャ" }, { id = "step", n = "ステップアップ\nガチャ" } }
@@ -3430,7 +3465,7 @@ do
 		local kvF = Instance.new("Frame")
 		kvF.BackgroundColor3 = Color3.fromRGB(20, 14, 45)
 		kvF.Size = UDim2.fromOffset(366, 276)
-		kvF.Position = UDim2.fromOffset(173, 84)
+		kvF.Position = UDim2.new(0.5, 173 - 410, 0, 84)
 		kvF.ClipsDescendants = true
 		kvF.Parent = ui
 		local kv = Instance.new("ImageLabel")
@@ -3443,7 +3478,7 @@ do
 		kv.ZIndex = 2
 		kv.Parent = kvF
 		TS:Create(kv, TweenInfo.new(7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Position = UDim2.fromScale(0.5, 0.49), Size = UDim2.fromScale(1.04, 1.04) }):Play()
-		local frame = tileImg("dTileGold", ui, UDim2.fromOffset(394, 304), UDim2.fromOffset(159, 70))
+		local frame = tileImg("dTileGold", ui, UDim2.fromOffset(394, 304), UDim2.new(0.5, 159 - 410, 0, 70))
 		frame.ZIndex = 1
 		kvF.ZIndex = 2
 		kvF.BackgroundTransparency = 1
@@ -3463,7 +3498,7 @@ do
 		local kvName = txt(kvF, UDim2.new(1, -24, 0, 26), UDim2.new(0, 14, 1, -54), 20, YEL)
 		kvName.ZIndex = 4
 		kvName.TextXAlignment = Enum.TextXAlignment.Left
-		local kvBadge = txt(ui, UDim2.fromOffset(150, 30), UDim2.fromOffset(186, 98), 16, Color3.new(1, 1, 1))
+		local kvBadge = txt(ui, UDim2.fromOffset(150, 30), UDim2.new(0.5, 186 - 410, 0, 98), 16, Color3.new(1, 1, 1))
 		kvBadge.ZIndex = 4
 		kvBadge.BackgroundColor3 = Color3.fromRGB(120, 50, 180)
 		kvBadge.BackgroundTransparency = 0.1
@@ -3475,7 +3510,7 @@ do
 			while true do
 				task.wait(0.35)
 				if gGui.Enabled then
-					spark(ui, math.random(190, 520), math.random(100, 330), math.random(14, 30), 4)
+					spark(ui, ui.Size.X.Offset / 2 - 410 + math.random(190, 520), math.random(100, 330), math.random(14, 30), 4)
 				end
 			end
 		end)
@@ -3484,7 +3519,7 @@ do
 		lineup.BackgroundColor3 = NAVY
 		lineup.BackgroundTransparency = 0.05
 		lineup.Size = UDim2.fromOffset(394, 80)
-		lineup.Position = UDim2.fromOffset(159, 384)
+		lineup.Position = UDim2.new(0.5, 159 - 410, 0, 384)
 		lineup.Parent = ui
 		Instance.new("UICorner", lineup).CornerRadius = UDim.new(0, 12)
 		local lus = Instance.new("UIStroke")
@@ -3626,7 +3661,7 @@ do
 		popC.CanvasSize = UDim2.new()
 		popC.ZIndex = 22
 		popC.Parent = popP
-		local popX, popXL = homeBtnMake(popP, "とじる", UDim2.fromOffset(130, 40), UDim2.new(0.5, 0, 1, -12), Vector2.new(0.5, 1))
+		local popX, popXL = homeBtnMake(popP, "もどる", UDim2.fromOffset(130, 40), UDim2.new(0.5, 0, 1, -12), Vector2.new(0.5, 1))
 		popX.ZIndex = 23
 		popXL.ZIndex = 24
 		popX.Activated:Connect(function()
@@ -3634,6 +3669,9 @@ do
 		end)
 		local function popOpen(title: string)
 			popT.Text = "<b>" .. title .. "</b>"
+			popT.TextSize = 18
+			popT.TextColor3 = YEL
+			popP.Size = UDim2.fromOffset(480, 380)
 			popC:ClearAllChildren()
 			popC.CanvasPosition = Vector2.zero
 			pop.Visible = true
@@ -3830,75 +3868,120 @@ do
 				return
 			end
 			popOpen(g.name)
-			local f = popRow(0, 270)
-			-- 右の列：レアの札・持っているか・説明
-			local function pill(text: string, col: Color3, x: number, w: number)
-				local l = txt(f, UDim2.fromOffset(w, 22), UDim2.fromOffset(x, 0), 13, Color3.new(1, 1, 1))
-				l.BackgroundColor3 = col
-				l.BackgroundTransparency = 0.2
-				l.Text = "<b>" .. text .. "</b>"
-				Instance.new("UICorner", l).CornerRadius = UDim.new(1, 0)
-			end
+			-- くわしくは大きめの画面で、文字も大きく
+			popP.Size = UDim2.fromOffset(660, 420)
+			popT.TextSize = 24
+			popT.TextColor3 = rareCol(g.rare)
+			local f = popRow(0, 310)
+			local rc = rareCol(g.rare)
 			local have = (g.kind == "char" and prof and prof.own and prof.own[g.id]) or (g.kind == "bomb" and prof and prof.bsu and prof.bsu[g.id])
+			-- 左：絵の台（レアの色のグラデーション＋うしろの光）
 			local panel = Instance.new("Frame")
-			panel.BackgroundColor3 = Color3.new(0, 0, 0)
-			panel.BackgroundTransparency = 0.6
-			panel.Size = UDim2.fromOffset(190, 262)
-			panel.Position = UDim2.fromOffset(0, 4)
+			panel.BackgroundColor3 = Color3.new(1, 1, 1)
+			panel.Size = UDim2.fromOffset(240, 304)
+			panel.Position = UDim2.fromOffset(0, 2)
+			panel.ClipsDescendants = true
 			panel:SetAttribute("bg", true)
 			panel.Parent = f
-			Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 10)
+			Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 14)
+			local pg = Instance.new("UIGradient")
+			pg.Color = ColorSequence.new(rc:Lerp(Color3.new(0, 0, 0), 0.25), Color3.fromRGB(22, 16, 46))
+			pg.Rotation = 90
+			pg.Parent = panel
 			local ps = Instance.new("UIStroke")
-			ps.Color = rareCol(g.rare)
-			ps.Thickness = 2
+			ps.Color = rc
+			ps.Thickness = 3
 			ps.Parent = panel
-			local RX = 204
-			pill((GA.RARE[g.rare]).n, rareCol(g.rare), RX, 100)
-			pill(if g.soon then "近日追加" elseif have then "持っている" else "まだ持っていない", if have then Color3.fromRGB(60, 160, 90) else Color3.fromRGB(90, 90, 120), RX + 106, 120)
+			local glow = Instance.new("ImageLabel")
+			glow.BackgroundTransparency = 1
+			glow.Image = IMG["g_rays"] or ""
+			glow.ImageTransparency = 0.55
+			glow.Size = UDim2.fromOffset(420, 420)
+			glow.AnchorPoint = Vector2.new(0.5, 0.5)
+			glow.Position = UDim2.fromOffset(120, 110)
+			glow:SetAttribute("bg", true)
+			glow.Parent = panel
+			-- 右：札と説明のカード
+			local RX, RW = 256, 344
+			local function pill(text: string, col: Color3, x: number, w: number)
+				local l = txt(f, UDim2.fromOffset(w, 28), UDim2.fromOffset(x, 2), 15, Color3.new(1, 1, 1))
+				l.BackgroundColor3 = col
+				l.BackgroundTransparency = 0
+				l.Text = "<b>" .. text .. "</b>"
+				Instance.new("UICorner", l).CornerRadius = UDim.new(1, 0)
+				local st = Instance.new("UIStroke")
+				st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+				st.Color = Color3.new(1, 1, 1)
+				st.Transparency = 0.5
+				st.Parent = l
+			end
+			pill((GA.RARE[g.rare]).n, rc, RX, 118)
+			pill(if g.soon then "近日追加" elseif have then "持っている" else "まだ持っていない", if have then Color3.fromRGB(50, 150, 80) else Color3.fromRGB(80, 80, 110), RX + 126, 150)
+			local y = 42
+			local function sec(head: string, col: Color3, body: string, h: number)
+				local c = Instance.new("Frame")
+				c.BackgroundColor3 = Color3.fromRGB(14, 10, 34)
+				c.BackgroundTransparency = 0.25
+				c.Size = UDim2.fromOffset(RW, h)
+				c.Position = UDim2.fromOffset(RX, y)
+				c:SetAttribute("bg", true)
+				c.Parent = f
+				Instance.new("UICorner", c).CornerRadius = UDim.new(0, 10)
+				local bar = Instance.new("Frame")
+				bar.BackgroundColor3 = col
+				bar.BorderSizePixel = 0
+				bar.Size = UDim2.new(0, 5, 1, -16)
+				bar.Position = UDim2.fromOffset(8, 8)
+				bar.Parent = c
+				Instance.new("UICorner", bar).CornerRadius = UDim.new(1, 0)
+				local hd = txt(c, UDim2.new(1, -28, 0, 22), UDim2.fromOffset(20, 6), 16, col)
+				hd.TextXAlignment = Enum.TextXAlignment.Left
+				hd.Text = "<b>" .. head .. "</b>"
+				local bd = txt(c, UDim2.new(1, -30, 1, -32), UDim2.fromOffset(20, 28), 15, CREAM)
+				bd.TextWrapped = true
+				bd.TextXAlignment = Enum.TextXAlignment.Left
+				bd.TextYAlignment = Enum.TextYAlignment.Top
+				bd.Text = body
+				y += h + 8
+			end
 			if g.kind == "char" then
-				-- 上半身（顔が大きく見えるように、顔を上のほうに合わせて切りぬく）
-				panel.ClipsDescendants = true
+				-- 上半身（顔が大きく見えるように）
 				local a = Instance.new("ImageLabel")
 				a.BackgroundTransparency = 1
 				a.Image = IMG["act_" .. g.id] or ""
-				-- { 顔の横の位置, 顔の高さの位置, 絵の高さ }（上半身がちょうど入るように見て決めた数字）
-				local UB: { [string]: { number } } = { nqserena = { 0.6, 0.2, 540 }, kaito = { 0.52, 0.12, 640 } }
+				local UB: { [string]: { number } } = { nqserena = { 0.6, 0.2, 640 }, kaito = { 0.52, 0.12, 740 } }
 				local fd = BX.actFace[g.id] or { 0.5, 0.2, 0.18, 1 }
-				local ub = UB[g.id] or { fd[1], fd[2], 80 / fd[3] }
+				local ub = UB[g.id] or { fd[1], fd[2], 95 / fd[3] }
 				a.Size = UDim2.fromOffset(ub[3] * fd[4], ub[3])
 				a.AnchorPoint = Vector2.new(ub[1], ub[2])
-				a.Position = UDim2.fromOffset(95, 90)
+				a.Position = UDim2.fromOffset(120, 104)
 				a.Parent = panel
 				local ci = Stats.charIndex(g.id)
 				local c = ci and Config.Characters[ci]
 				local O = Config.Ougi[g.id]
 				local SP = Config.Upg and Config.Upg.SP and Config.Upg.SP[g.id]
-				local d = txt(f, UDim2.new(1, -RX, 1, -30), UDim2.fromOffset(RX, 30), 13, CREAM)
-				d.TextWrapped = true
-				d.TextXAlignment = Enum.TextXAlignment.Left
-				d.TextYAlignment = Enum.TextYAlignment.Top
-				d.Text = "<font color=\"#8CE6FF\"><b>とくちょう</b></font>\n" .. (if c then c.trait else "")
-					.. "\n\n<font color=\"#FFD21E\"><b>奥義　" .. (if O then O.name else "") .. "</b></font>\n" .. (if O then O.desc else "")
-					.. (if SP then "\n\n<font color=\"#C878FF\"><b>とくべつ　" .. SP.n .. "</b></font>\n" .. SP.desc else "")
+				sec("とくちょう", Color3.fromRGB(140, 230, 255), if c then c.trait else "", 58)
+				sec("奥義　" .. (if O then O.name else ""), YEL, if O then O.desc else "", if SP then 106 else 160)
+				if SP then
+					sec("とくべつ　" .. SP.n, Color3.fromRGB(200, 120, 255), SP.desc, 74)
+				end
 			else
-				uimg(iconOf(g.id), f, UDim2.fromOffset(150, 150), UDim2.fromOffset(20, 40))
-				local bt0 = txt(f, UDim2.fromOffset(190, 22), UDim2.fromOffset(0, 210), 14, CREAM)
+				local bi = uimg(iconOf(g.id), panel, UDim2.fromOffset(170, 170), UDim2.fromOffset(120, 120), Vector2.new(0.5, 0.5))
+				bi.ScaleType = Enum.ScaleType.Fit
+				local bt0 = txt(panel, UDim2.new(1, 0, 0, 26), UDim2.new(0, 0, 1, -40), 17, YEL)
 				bt0.Text = "<b>ボムの着せかえ</b>"
-				local d = txt(f, UDim2.new(1, -RX, 0, 44), UDim2.fromOffset(RX, 32), 13, CREAM)
-				d.TextWrapped = true
-				d.TextXAlignment = Enum.TextXAlignment.Left
-				d.TextYAlignment = Enum.TextYAlignment.Top
-				d.Text = "つけると、ボムの見た目と\n爆風の色が変わる"
+				sec("せつめい", Color3.fromRGB(140, 230, 255), "つけると、ボムの見た目と爆風の色が変わる", 74)
 				if SS["blastC_" .. g.id] then
 					local bb = Instance.new("Frame")
-					bb.BackgroundColor3 = Color3.fromRGB(20, 18, 40)
-					bb.Size = UDim2.new(1, -RX, 0, 170)
-					bb.Position = UDim2.fromOffset(RX, 86)
+					bb.BackgroundColor3 = Color3.fromRGB(14, 10, 34)
+					bb.BackgroundTransparency = 0.25
+					bb.Size = UDim2.fromOffset(RW, 304 - y)
+					bb.Position = UDim2.fromOffset(RX, y)
 					bb:SetAttribute("bg", true)
 					bb.Parent = f
 					Instance.new("UICorner", bb).CornerRadius = UDim.new(0, 10)
-					uimg("blastC_" .. g.id, bb, UDim2.fromOffset(120, 120), UDim2.new(0.5, 0, 0, 10), Vector2.new(0.5, 0))
-					local bt = txt(bb, UDim2.new(1, 0, 0, 22), UDim2.new(0, 0, 1, -30), 13, YEL)
+					uimg("blastC_" .. g.id, bb, UDim2.fromOffset(130, 130), UDim2.new(0.5, 0, 0, 8), Vector2.new(0.5, 0))
+					local bt = txt(bb, UDim2.new(1, 0, 0, 22), UDim2.new(0, 0, 1, -30), 15, YEL)
 					bt.Text = "<b>爆風の色</b>"
 				end
 			end
