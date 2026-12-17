@@ -3236,6 +3236,14 @@ do
 			return f
 		end
 		local ui = scaled(bg)
+		-- ホームと同じわく（むらさき・金）を、角をくずさずにのばす
+		local function tileImg(name: string, parent: Instance, size: UDim2, pos: UDim2, anchor: Vector2?): ImageLabel
+			local t = uimg(name, parent, size, pos, anchor)
+			t.ScaleType = Enum.ScaleType.Slice
+			t.SliceCenter = Rect.new(40, 40, 171, 106)
+			t.SliceScale = 0.7
+			return t
+		end
 
 		local function poolOf(id: string): any
 			for _, x in GA.POOL do
@@ -3317,11 +3325,11 @@ do
 		for i, t in TABS do
 			local b = Instance.new("ImageButton")
 			b.BackgroundColor3 = Color3.fromRGB(30, 22, 60)
-			b.Size = UDim2.fromOffset(140, 78)
-			b.Position = UDim2.fromOffset(8, 62 + (i - 1) * 86)
-			b.Image = IMG["act_nqserena"] or ""
+			b.Size = UDim2.fromOffset(140, 80)
+			b.Position = UDim2.fromOffset(8, 80 + (i - 1) * 90)
+			b.Image = (if t.id == "step" then IMG["g_kv_step"] else IMG["g_kv"]) or IMG["act_nqserena"] or ""
 			b.ScaleType = Enum.ScaleType.Crop
-			b.ImageTransparency = 0.25
+			b.ImageTransparency = 0
 			b.ClipsDescendants = true
 			b.Parent = ui
 			Instance.new("UICorner", b).CornerRadius = UDim.new(0, 10)
@@ -3334,13 +3342,9 @@ do
 			sh.Size = UDim2.new(1, 0, 0.55, 0)
 			sh.Position = UDim2.fromScale(0, 0.45)
 			sh.Parent = b
-			local l = txt(b, UDim2.new(1, -8, 0.55, 0), UDim2.new(0.5, 0, 1, -2), 14, Color3.new(1, 1, 1), Vector2.new(0.5, 1))
+			local l = txt(b, UDim2.new(1, -8, 0.55, 0), UDim2.new(0.5, 0, 1, -2), 15, Color3.new(1, 1, 1), Vector2.new(0.5, 1))
 			l.Text = "<b>" .. t.n .. "</b>"
 			l.ZIndex = 2
-			if t.id == "step" then
-				b.ImageRectOffset = Vector2.new(0, 0)
-				b.ImageColor3 = Color3.fromRGB(255, 220, 150)
-			end
 			tabUi[t.id] = { b = b, st = st }
 		end
 		-- 交換所（メダル）
@@ -3348,11 +3352,11 @@ do
 		exPlate.BackgroundTransparency = 1
 		exPlate.ScaleType = Enum.ScaleType.Stretch
 		exPlate.Size = UDim2.fromOffset(140, 44)
-		exPlate.Position = UDim2.fromOffset(8, 240)
+		exPlate.Position = UDim2.fromOffset(8, 262)
 		setImg(exPlate :: any, "gBar3")
 		exPlate.Parent = ui
 		uimg("icMedal", exPlate, UDim2.fromOffset(32, 32), UDim2.new(0, 4, 0.5, 0), Vector2.new(0, 0.5)).ZIndex = 2
-		local exL = txt(exPlate, UDim2.new(1, -42, 1, 0), UDim2.new(1, -8, 0.5, 0), 13, Color3.new(1, 1, 1), Vector2.new(1, 0.5))
+		local exL = txt(exPlate, UDim2.new(1, -42, 1, 0), UDim2.new(1, -12, 0.5, 0), 15, Color3.new(1, 1, 1), Vector2.new(1, 0.5))
 		exL.TextXAlignment = Enum.TextXAlignment.Right
 		-- フクロウの店長（ときどきしゃべる）
 		local owl = Instance.new("ImageButton")
@@ -3365,13 +3369,13 @@ do
 		owl.Parent = ui
 		local bub = Instance.new("Frame")
 		bub.BackgroundColor3 = CREAM
-		bub.Size = UDim2.fromOffset(150, 52)
+		bub.Size = UDim2.fromOffset(150, 56)
 		bub.AnchorPoint = Vector2.new(0.5, 1)
-		bub.Position = UDim2.fromOffset(84, 378)
+		bub.Position = UDim2.fromOffset(84, 380)
 		bub.Visible = false
 		bub.Parent = ui
 		Instance.new("UICorner", bub).CornerRadius = UDim.new(0, 12)
-		local bubL = txt(bub, UDim2.new(1, -12, 1, -8), UDim2.fromScale(0.5, 0.5), 12, NAVY, Vector2.new(0.5, 0.5))
+		local bubL = txt(bub, UDim2.new(1, -12, 1, -8), UDim2.fromScale(0.5, 0.5), 14, NAVY, Vector2.new(0.5, 0.5))
 		bubL.TextWrapped = true
 		bubL.TextStrokeTransparency = 1
 		local LINES = { "ホッホー、いらっしゃい。", "今夜は月がきれいですな。", "大当たりは女王さまですぞ。", "10回ひけばレア以上が出ますぞ。", "メダルをためて交換もできますぞ。", "1日1回、無料で引けますぞ。" }
@@ -3399,8 +3403,8 @@ do
 		-- ===== まん中：ピックアップの絵 =====
 		local kvF = Instance.new("Frame")
 		kvF.BackgroundColor3 = Color3.fromRGB(20, 14, 45)
-		kvF.Size = UDim2.fromOffset(360, 268)
-		kvF.Position = UDim2.fromOffset(176, 92)
+		kvF.Size = UDim2.fromOffset(366, 276)
+		kvF.Position = UDim2.fromOffset(173, 84)
 		kvF.ClipsDescendants = true
 		kvF.Parent = ui
 		local kv = Instance.new("ImageLabel")
@@ -3412,22 +3416,33 @@ do
 		kv.Size = UDim2.fromScale(1.08, 1.08)
 		kv.Parent = kvF
 		TS:Create(kv, TweenInfo.new(7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Position = UDim2.fromScale(0.47, 0.52), Size = UDim2.fromScale(1.16, 1.16) }):Play()
-		local frame = uimg("gBanner", ui, UDim2.fromOffset(400, 330), UDim2.fromOffset(156, 52))
-		frame.ScaleType = Enum.ScaleType.Stretch
-		frame.ZIndex = 3
-		local kvName = txt(ui, UDim2.fromOffset(210, 26), UDim2.fromOffset(356, 366), 15, NAVY, Vector2.new(0.5, 0.5))
+		local frame = tileImg("dTileGold", ui, UDim2.fromOffset(394, 304), UDim2.fromOffset(159, 70))
+		frame.ZIndex = 1
+		kvF.ZIndex = 2
+		Instance.new("UICorner", kvF).CornerRadius = UDim.new(0, 8)
+		local strip = Instance.new("Frame")
+		strip.BackgroundColor3 = Color3.new(0, 0, 0)
+		strip.BackgroundTransparency = 0.35
+		strip.BorderSizePixel = 0
+		strip.Size = UDim2.new(1, 0, 0, 58)
+		strip.Position = UDim2.new(0, 0, 1, -58)
+		strip.ZIndex = 2
+		strip.Parent = kvF
+		local sg = Instance.new("UIGradient")
+		sg.Transparency = NumberSequence.new(0.6, 0)
+		sg.Rotation = 90
+		sg.Parent = strip
+		local kvName = txt(kvF, UDim2.new(1, -24, 0, 26), UDim2.new(0, 14, 1, -54), 20, YEL)
 		kvName.ZIndex = 4
-		kvName.TextStrokeTransparency = 1
-		local kvBadge = txt(ui, UDim2.fromOffset(150, 30), UDim2.fromOffset(188, 98), 16, Color3.new(1, 1, 1))
+		kvName.TextXAlignment = Enum.TextXAlignment.Left
+		local kvBadge = txt(ui, UDim2.fromOffset(150, 30), UDim2.fromOffset(186, 98), 16, Color3.new(1, 1, 1))
 		kvBadge.ZIndex = 4
 		kvBadge.BackgroundColor3 = Color3.fromRGB(120, 50, 180)
 		kvBadge.BackgroundTransparency = 0.1
 		Instance.new("UICorner", kvBadge).CornerRadius = UDim.new(0, 8)
-		local kvInfo = txt(ui, UDim2.fromOffset(330, 40), UDim2.fromOffset(190, 312), 13, Color3.new(1, 1, 1))
+		local kvInfo = txt(kvF, UDim2.new(1, -24, 0, 22), UDim2.new(0, 14, 1, -26), 14, Color3.new(1, 1, 1))
 		kvInfo.ZIndex = 4
 		kvInfo.TextXAlignment = Enum.TextXAlignment.Left
-		kvInfo.TextYAlignment = Enum.TextYAlignment.Bottom
-		kvInfo.TextWrapped = true
 		task.spawn(function()
 			while true do
 				task.wait(0.35)
@@ -3438,11 +3453,17 @@ do
 		end)
 		-- 出るものの一覧（タップでくわしく）
 		local lineup = Instance.new("Frame")
-		lineup.BackgroundTransparency = 1
-		lineup.Size = UDim2.fromOffset(380, 64)
-		lineup.Position = UDim2.fromOffset(166, 392)
+		lineup.BackgroundColor3 = NAVY
+		lineup.BackgroundTransparency = 0.05
+		lineup.Size = UDim2.fromOffset(394, 80)
+		lineup.Position = UDim2.fromOffset(159, 384)
 		lineup.Parent = ui
-		local luL = txt(lineup, UDim2.fromOffset(80, 64), UDim2.fromOffset(0, 0), 13, YEL)
+		Instance.new("UICorner", lineup).CornerRadius = UDim.new(0, 12)
+		local lus = Instance.new("UIStroke")
+		lus.Color = Color3.fromRGB(110, 80, 170)
+		lus.Thickness = 3
+		lus.Parent = lineup
+		local luL = txt(lineup, UDim2.fromOffset(84, 70), UDim2.fromOffset(6, 5), 14, CREAM)
 		luL.Text = "<b>出るもの</b>\nタップで\nくわしく"
 		local previewOpen: (string) -> () = function(_id: string) end
 		do
@@ -3450,7 +3471,7 @@ do
 			for _, g in GA.POOL do
 				if g.rare >= 2 then
 					i += 1
-					local b = imgBtn("gfr" .. g.rare, lineup, UDim2.fromOffset(48, 62), UDim2.fromOffset(80 + (i - 1) * 56, 0))
+					local b = imgBtn("gfr" .. g.rare, lineup, UDim2.fromOffset(52, 66), UDim2.fromOffset(92 + (i - 1) * 59, 7))
 					local ic = uimg(iconOf(g.id), b, UDim2.fromOffset(38, 38), UDim2.fromScale(0.5, 0.45), Vector2.new(0.5, 0.5))
 					ic.ZIndex = 2
 					if g.soon then
@@ -3464,20 +3485,19 @@ do
 		end
 
 		-- ===== 右：説明・ボタン =====
-		local side = uimg("gPanel", ui, UDim2.fromOffset(256, 246), UDim2.new(1, -6, 0, 94), Vector2.new(1, 0))
-		side.ScaleType = Enum.ScaleType.Stretch
-		local sideT = txt(side, UDim2.new(1, -30, 0, 22), UDim2.new(0.5, 0, 0, 16), 16, YEL, Vector2.new(0.5, 0))
+		local side = tileImg("dTile", ui, UDim2.fromOffset(262, 256), UDim2.new(1, -4, 0, 96), Vector2.new(1, 0))
+		local sideT = txt(side, UDim2.new(1, -30, 0, 24), UDim2.new(0.5, 0, 0, 16), 17, YEL, Vector2.new(0.5, 0))
 		local sideB = Instance.new("Frame")
 		sideB.BackgroundTransparency = 1
-		sideB.Size = UDim2.new(1, -30, 1, -52)
-		sideB.Position = UDim2.fromOffset(15, 42)
+		sideB.Size = UDim2.new(1, -36, 1, -60)
+		sideB.Position = UDim2.fromOffset(18, 46)
 		sideB.Parent = side
 		-- ピックアップ用の中身
-		local pickB = txt(sideB, UDim2.fromScale(1, 0.62), UDim2.new(), 13, CREAM)
+		local pickB = txt(sideB, UDim2.fromScale(1, 0.62), UDim2.new(), 14, CREAM)
 		pickB.TextWrapped = true
 		pickB.TextXAlignment = Enum.TextXAlignment.Left
 		pickB.TextYAlignment = Enum.TextYAlignment.Top
-		local pityL = txt(sideB, UDim2.new(1, 0, 0, 18), UDim2.new(0, 0, 0.64, 0), 12, PURP)
+		local pityL = txt(sideB, UDim2.new(1, 0, 0, 18), UDim2.new(0, 0, 0.64, 0), 14, PURP)
 		pityL.TextXAlignment = Enum.TextXAlignment.Left
 		local pityBg = Instance.new("Frame")
 		pityBg.BackgroundColor3 = Color3.fromRGB(30, 25, 60)
@@ -3498,7 +3518,7 @@ do
 			local f = Instance.new("Frame")
 			f.BackgroundColor3 = Color3.fromRGB(40, 30, 80)
 			f.Size = UDim2.new(1, 0, 0, 34)
-			f.Position = UDim2.fromOffset(0, (i - 1) * 37)
+			f.Position = UDim2.fromOffset(0, (i - 1) * 38)
 			f.Parent = sideB
 			Instance.new("UICorner", f).CornerRadius = UDim.new(0, 6)
 			local s2 = Instance.new("UIStroke")
@@ -3508,7 +3528,7 @@ do
 			local n = txt(f, UDim2.fromOffset(46, 34), UDim2.new(), 13, YEL)
 			n.Text = "<b>STEP\n" .. i .. "</b>"
 			n.TextSize = 12
-			local d = txt(f, UDim2.new(1, -50, 1, 0), UDim2.fromOffset(48, 0), 11, Color3.new(1, 1, 1))
+			local d = txt(f, UDim2.new(1, -50, 1, 0), UDim2.fromOffset(48, 0), 12, Color3.new(1, 1, 1))
 			d.TextXAlignment = Enum.TextXAlignment.Left
 			d.TextWrapped = true
 			d.Text = "10回　ダイヤ" .. st.cost .. "\n<font color=\"#FFD21E\">" .. st.note .. "</font>"
@@ -3517,14 +3537,14 @@ do
 		-- 引くボタン
 		local btnF = Instance.new("Frame")
 		btnF.BackgroundTransparency = 1
-		btnF.Size = UDim2.fromOffset(256, 150)
-		btnF.Position = UDim2.new(1, -6, 0, 344)
+		btnF.Size = UDim2.fromOffset(262, 150)
+		btnF.Position = UDim2.new(1, -4, 0, 360)
 		btnF.AnchorPoint = Vector2.new(1, 0)
 		btnF.Parent = ui
 		local pbs: { any } = {}
 		local function pullBtn(img: string, x: number, y: number, w: number, kind: string, n: number): any
 			local b = imgBtn(img, btnF, UDim2.fromOffset(w, 52), UDim2.fromOffset(x, y))
-			local l = txt(b, UDim2.new(1, -16, 1, -8), UDim2.fromScale(0.5, 0.5), 16, Color3.new(1, 1, 1), Vector2.new(0.5, 0.5))
+			local l = txt(b, UDim2.new(1, -16, 1, -8), UDim2.fromScale(0.5, 0.5), 17, Color3.new(1, 1, 1), Vector2.new(0.5, 0.5))
 			l.ZIndex = 2
 			local sc = Instance.new("UIScale")
 			sc.Parent = b
@@ -3532,15 +3552,21 @@ do
 			table.insert(pbs, r)
 			return r
 		end
-		local pT1 = pullBtn("gBtnT1", 0, 0, 124, "tk", 1)
-		local pT10 = pullBtn("gBtnT10", 132, 0, 124, "tk", 10)
-		local pD1 = pullBtn("gBtnD1", 0, 58, 124, "dia", 1)
-		local pD10 = pullBtn("gBtnD10", 132, 58, 124, "dia", 10)
-		local pStep = pullBtn("gBtnD10", 0, 58, 256, "step", 10)
-		local tenBadge = txt(btnF, UDim2.fromOffset(256, 18), UDim2.fromOffset(128, 128), 12, YEL, Vector2.new(0.5, 0))
-		tenBadge.Text = "10回引くとレア以上が1つ確定"
-		local freeTag = txt(btnF, UDim2.fromOffset(110, 18), UDim2.fromOffset(62, -16), 12, Color3.fromRGB(255, 120, 160), Vector2.new(0.5, 0))
-		freeTag.Text = "<b>1日1回無料！</b>"
+		local pT1 = pullBtn("gBtnT1", 0, 0, 127, "tk", 1)
+		local pT10 = pullBtn("gBtnT10", 135, 0, 127, "tk", 10)
+		local pD1 = pullBtn("gBtnD1", 0, 58, 127, "dia", 1)
+		local pD10 = pullBtn("gBtnD10", 135, 58, 127, "dia", 10)
+		local pStep = pullBtn("gBtnD10", 0, 30, 262, "step", 10)
+		local tenBadge = txt(btnF, UDim2.fromOffset(262, 22), UDim2.fromOffset(131, 116), 13, Color3.new(1, 1, 1), Vector2.new(0.5, 0))
+		tenBadge.BackgroundColor3 = NAVY
+		tenBadge.BackgroundTransparency = 0.1
+		Instance.new("UICorner", tenBadge).CornerRadius = UDim.new(1, 0)
+		tenBadge.Text = "10回引くと<font color=\"#FFD21E\"><b>レア以上が1つ確定</b></font>"
+		local freeTag = txt(btnF, UDim2.fromOffset(96, 22), UDim2.fromOffset(6, -12), 13, Color3.new(1, 1, 1))
+		freeTag.BackgroundColor3 = Color3.fromRGB(230, 40, 60)
+		freeTag.ZIndex = 5
+		Instance.new("UICorner", freeTag).CornerRadius = UDim.new(0, 8)
+		freeTag.Text = "<b>1日1回無料</b>"
 		-- 10回ボタンは、ゆっくり大きく小さく
 		for _, r in { pT10, pD10, pStep } do
 			TS:Create(r.sc, TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Scale = 1.04 }):Play()
@@ -3557,8 +3583,7 @@ do
 		pop.ZIndex = 20
 		pop.Parent = bg
 		local popUi = scaled(pop)
-		local popP = uimg("gPanel", popUi, UDim2.fromOffset(470, 440), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
-		popP.ScaleType = Enum.ScaleType.Stretch
+		local popP = tileImg("dTile", popUi, UDim2.fromOffset(470, 440), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
 		popP.ZIndex = 21
 		local popT = txt(popP, UDim2.new(1, -40, 0, 26), UDim2.new(0.5, 0, 0, 18), 19, YEL, Vector2.new(0.5, 0))
 		popT.ZIndex = 22
@@ -4349,7 +4374,7 @@ do
 			freeTag.Visible = isPick and free
 			kvBadge.Text = if isPick then "<b>ピックアップ</b>" else "<b>ステップアップ</b>"
 			kv.Image = if isPick then (IMG["g_kv"] or IMG["act_nqserena"] or "") else (IMG["g_kv_step"] or IMG["g_kv"] or IMG["act_nqserena"] or "")
-			kvName.Text = "<b>大当たり　クイーンセレナ</b>"
+			kvName.Text = "<b>大当たり：クイーンセレナ</b>"
 			if isPick then
 				sideT.Text = "<b>ナイトクイーン・ガチャ</b>"
 				pickB.Text = "大当たりの<font color=\"#C878FF\"><b>クイーンセレナ</b></font>と、スーパーレアの<font color=\"#FFD21E\"><b>カイト</b></font>が出る！\n\n・10回引くとレア以上1つ確定\n・1日1回、無料で1回引ける"
