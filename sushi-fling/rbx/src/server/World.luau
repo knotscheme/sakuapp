@@ -255,7 +255,7 @@ local function machiya(f: Instance, x: number, side: number, w: number, two: boo
 	chochin(f, Vector3.new(dx - w * 0.3, h1 - 1.4, zf + inward * 1.6))
 	if two then
 		-- 2 階（しっくい）
-		mat(part(Vector3.new(w - 0.6, h2, d - 1), CFrame.new(x, h1 + h2 / 2, zc + side * 0.5), Color3.fromRGB(238, 228, 205), f), M_.Plaster, true)
+		mat(part(Vector3.new(w - 0.6, h2, d - 1), CFrame.new(x, h1 + h2 / 2, zc + side * 0.5), Color3.fromRGB(238, 228, 205), f), M_.SmoothPlastic, true)
 		-- 2 階のまど（格子）
 		part(Vector3.new(w * 0.5, h2 * 0.42, 0.15), CFrame.new(x, h1 + h2 * 0.5, zf + side * 0.5 + inward * 0.05), Color3.fromRGB(70, 50, 35), f)
 		for k = 0, 4 do
@@ -785,14 +785,13 @@ function M.build()
 	f.Name = "SF_World"
 	f.Parent = workspace
 	root = f
-	buildGround()
-	buildShop()
-	buildSides()
-	buildBouncers()
-	buildGates()
-	buildCustomers()
-	buildBoard()
-	drawBoard()
+	-- どれかが失敗しても、ほかとゲームは動くように
+	for _, step in { { "ground", buildGround }, { "shop", buildShop }, { "sides", buildSides }, { "bouncers", buildBouncers }, { "gates", buildGates }, { "customers", buildCustomers }, { "board", buildBoard }, { "draw", drawBoard } } do
+		local ok, err = pcall(step[2] :: () -> ())
+		if not ok then
+			warn("[SF] build " .. (step[1] :: string) .. " failed: " .. tostring(err))
+		end
+	end
 	Players.PlayerAdded:Connect(onJoin)
 	for _, plr in Players:GetPlayers() do
 		task.spawn(onJoin, plr)

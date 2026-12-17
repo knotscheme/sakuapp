@@ -15,7 +15,10 @@ local ev = Instance.new("RemoteEvent")
 ev.Name = "SF"
 ev.Parent = RS
 
-World.build()
+local okW, errW = pcall(World.build)
+if not okW then
+	warn("[SF] World.build failed: " .. tostring(errW))
+end
 
 -- セーブデータ
 type Prof = { coins: number, best: number, arm: number, was: number, n: number, inv: { [string]: number }, gate: number, lane: number, noren: number, dday: number, streak: number, codes: { [string]: boolean }, boost: number, rcpt: { string } }
