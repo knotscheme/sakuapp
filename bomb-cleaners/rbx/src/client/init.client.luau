@@ -2198,10 +2198,24 @@ do
 			drawHomeRef()
 		end)
 		-- 強化ボード（着がえの下）
-		local bdB, bdL = homeBtnMake(f, "ボード", UDim2.fromOffset(84, 30), UDim2.new(1, -14, 0, 50), Vector2.new(1, 0))
+		local bdB, bdL = homeBtnMake(f, "ボード", UDim2.fromOffset(66, 30), UDim2.new(0, 14, 0, 16), Vector2.new(0, 0))
 		bdL.TextSize = 13
 		bdB.ZIndex = 5
 		bdL.ZIndex = 6
+		-- のこりポイントは右上の小さな赤丸
+		local bdN = Instance.new("TextLabel")
+		bdN.BackgroundColor3 = Color3.fromRGB(225, 40, 50)
+		bdN.Size = UDim2.fromOffset(20, 20)
+		bdN.AnchorPoint = Vector2.new(0.5, 0.5)
+		bdN.Position = UDim2.new(1, -2, 0, 2)
+		bdN.Font = Enum.Font.GothamBlack
+		bdN.TextSize = 12
+		bdN.TextColor3 = Color3.new(1, 1, 1)
+		bdN.ZIndex = 7
+		bdN.Visible = false
+		bdN.Name = "bdN"
+		bdN.Parent = bdB
+		Instance.new("UICorner", bdN).CornerRadius = UDim.new(1, 0)
 		bdB.Activated:Connect(function()
 			BX.open(c.id)
 		end)
@@ -2633,7 +2647,11 @@ do
 			cc.bd.Visible = own
 			if own then
 				local bpt = (prof.bp and prof.bp[c.id]) or Config.Upg.START_PT
-				cc.bdL.Text = if bpt > 0 then "ボード " .. bpt .. "pt" else "ボード"
+				local bn = cc.bd:FindFirstChild("bdN") :: TextLabel?
+				if bn then
+					bn.Visible = bpt > 0
+					bn.Text = tostring(math.min(bpt, 99))
+				end
 				setImg(cc.bd :: any, if bpt > 0 then "dBtnOn" else "dBtn")
 			end
 			if own then
@@ -5747,7 +5765,7 @@ do
 	end
 
 	-- キャラを変える：ボタン1つ → 一覧の窓（人数が増えてもスクロールで選べる）
-	local pickBtn, pickBtnL = homeBtnMake(tUi, "キャラ変更", UDim2.fromOffset(190, 54), UDim2.new(0.5, -166, 1, -16), Vector2.new(1, 1))
+	local pickBtn, pickBtnL = homeBtnMake(tUi, "キャラ変更", UDim2.fromOffset(150, 54), UDim2.new(0.5, -164, 1, -16), Vector2.new(1, 1))
 	pickBtnL.Position = UDim2.new(0.5, 22, 0.5, 0)
 	pickBtnL.Size = UDim2.new(1, -70, 0.7, 0)
 	local pickFace = uimg("face_minato", pickBtn, UDim2.fromOffset(42, 42), UDim2.new(0, 10, 0.5, 0), Vector2.new(0, 0.5))
@@ -5866,13 +5884,13 @@ do
 	local tStBtn = Instance.new("ImageButton")
 	tStBtn.BackgroundTransparency = 1
 	tStBtn.ScaleType = Enum.ScaleType.Fit
-	tStBtn.Size = UDim2.fromOffset(54, 54)
+	tStBtn.Size = UDim2.fromOffset(50, 50)
 	tStBtn.AnchorPoint = Vector2.new(1, 1)
-	tStBtn.Position = UDim2.new(0.5, -170, 1, -16)
+	tStBtn.Position = UDim2.new(0.5, -320, 1, -18)
 	setImg(tStBtn :: any, "btnChat")
 	tStBtn.Parent = tUi
 	local tStList = makeStampPick(tUi, UDim2.new(0.5, -170, 1, -78), Vector2.new(0, 1))
-	tStList.Position = UDim2.new(0.5, -224, 1, -78)
+	tStList.Position = UDim2.new(0.5, -370, 1, -76)
 	tStBtn.Activated:Connect(function()
 		tStList.Visible = not tStList.Visible
 	end)
