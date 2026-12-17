@@ -891,7 +891,7 @@ local function explode(first: number)
 					end
 					if op then
 						addGauge(op, if op.bd.sp == "boxGauge" then G.BOX * 2 else G.BOX)
-						rate = pItem(op)
+						rate = pItem(op) * (if op.bd.sp == "luckyBox" then 1.5 else 1)
 						-- お宝（コイン。勝敗には関係しない）
 						local prof = op.plr and Data.get(op.id)
 						if prof and rng:NextNumber() < Config.Coins.TREASURE_RATE then
@@ -1436,7 +1436,10 @@ local function doOugi(p: P): boolean
 		return true
 	elseif oid == "serena" then
 		-- ゴールデンフィナーレ：まわり5×5の敵にダメージ、箱はこわれてアイテム確定
-		local rad = Config.Ougi.serena.R
+		local rad = Config.Ougi.serena.R + (if bo1 then 1 else 0)
+		if bo2 then
+			p.inv = math.max(p.inv, 2)
+		end
 		local hitSet: { [number]: boolean } = {}
 		local boxes: { { number } } = {}
 		local drops: { { any } } = {}

@@ -110,6 +110,7 @@ M.Upg = {
 		hanachan = { "item", "irate", "gauge", "item", "inv", "spd", "irate", "item", "fuse", "gauge", "gstart", "irate", "inv", "item", "spd", "fuse", "spd", "irate", "irate", "bomb", "o1", "sp", "hp", "o2" },
 		surao = { "gauge", "gauge", "fuse", "item", "inv", "spd", "gauge", "fuse", "fuse", "gauge", "gstart", "item", "inv", "inv", "spd", "gauge", "spd", "gauge", "blast", "bomb", "o1", "sp", "hp", "o2" },
 		sanen = { "spd", "gauge", "fuse", "gauge", "inv", "spd", "spd", "spd", "fuse", "gauge", "gstart", "item", "inv", "inv", "spd", "fuse", "spd", "gauge", "spd", "bomb", "o1", "sp", "hp", "o2" },
+		serena = { "irate", "gauge", "irate", "item", "inv", "spd", "irate", "irate", "fuse", "gauge", "gstart", "item", "inv", "gauge", "spd", "fuse", "spd", "irate", "irate", "bomb", "o1", "sp", "hp", "o2" },
 	},
 	-- 奥義を強くするマス（o1・o2）。対戦では先に開けた方だけ効く
 	OUGI_COST = 5,
@@ -119,6 +120,7 @@ M.Upg = {
 		rin = { o1 = { n = "メカボム増量", ic = "biBomb", desc = "メカボムが6→9個" }, o2 = { n = "早爆メカ", ic = "bcTimer", desc = "メカボムの爆発が1秒→0.6秒" } },
 		hanachan = { o1 = { n = "おみやげダッシュ", ic = "bcGift", desc = "ヒョウの通り道にアイテムが落ちる（3個まで）" }, o2 = { n = "ワイドヒョウ", ic = "biSpd", desc = "ヒョウの幅が3→5マス" } },
 		surao = { o1 = { n = "ビッグバン", ic = "bcFire", desc = "ファイアシュートの爆発が3×3→5×5" }, o2 = { n = "スルーパス", ic = "bcDash", desc = "ボールが敵を2人までつらぬく" } },
+		serena = { o1 = { n = "グランドフィナーレ", ic = "biBlast", desc = "ゴールデンフィナーレの範囲が5×5→7×7" }, o2 = { n = "ゴールドシールド", ic = "biInv", desc = "フィナーレのあと2秒無敵" } },
 		sanen = { o1 = { n = "うさぎの往復", ic = "bcEars", desc = "うさぎが走って戻ってくる（戻りでもう1ダメージ）" }, o2 = { n = "ワイドうさぎ", ic = "bcPaw", desc = "うさぎの幅が3→5マス" } },
 	},
 	-- キャラらしいアイコン（その種類のマスだけ差しかえ）
@@ -129,6 +131,7 @@ M.Upg = {
 		hanachan = { item = "bcGift", irate = "bcGift" },
 		surao = { gauge = "bcFire" },
 		sanen = { spd = "bcEars" },
+		serena = { irate = "biItem" },
 	},
 	-- キャラごとの「とくべつ」マス
 	SP = {
@@ -137,6 +140,7 @@ M.Upg = {
 		rin = { id = "quick", n = "超はや導火線", ic = "bcQuick", desc = "導火線がさらに0.2秒みじかい" },
 		hanachan = { id = "itemGauge", n = "おはなパワー", ic = "bcFlower", desc = "アイテムを拾うと奥義ゲージ +15" },
 		surao = { id = "boxGauge", n = "ゴールハンター", ic = "bcGoal", desc = "箱を壊したときの奥義ゲージが2倍" },
+		serena = { id = "luckyBox", n = "ラッキーボックス", ic = "bdSpark", desc = "箱からアイテムが出る確率が1.5倍" },
 		sanen = { id = "ougiDash", n = "うさぎの足", ic = "bcPaw", desc = "奥義のあと4秒、移動 +30%" },
 	},
 }
