@@ -105,7 +105,7 @@ end
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
 info.BackgroundTransparency = 0.15
-info.Size = UDim2.fromOffset(220, 74)
+info.Size = UDim2.fromOffset(220, 100)
 info.Position = UDim2.fromOffset(16, 70)
 info.Parent = ui
 round(info, 14)
@@ -116,11 +116,16 @@ local coinL = txt(info, UDim2.new(1, -56, 0, 34), UDim2.fromOffset(48, 4), 26, Y
 coinL.TextXAlignment = Enum.TextXAlignment.Left
 local bestL = txt(info, UDim2.new(1, -56, 0, 26), UDim2.fromOffset(48, 42), 17, CREAM)
 bestL.TextXAlignment = Enum.TextXAlignment.Left
+local incL = txt(info, UDim2.new(1, -20, 0, 24), UDim2.fromOffset(12, 70), 17, GREEN)
+incL.TextXAlignment = Enum.TextXAlignment.Left
+local incN = 0
+
+local updateLane: () -> () = function() end
 
 -- 右：強化
 local upF = Instance.new("Frame")
 upF.BackgroundTransparency = 1
-upF.Size = UDim2.fromOffset(220, 176)
+upF.Size = UDim2.fromOffset(220, 314)
 upF.AnchorPoint = Vector2.new(1, 0.5)
 upF.Position = UDim2.new(1, -16, 0.5, 0)
 upF.Parent = ui
@@ -129,10 +134,10 @@ local function card(y: number, icon: string): (ImageButton, TextLabel)
 	b.BackgroundTransparency = 1
 	b.Image = IMG.pnWood or ""
 	b.ScaleType = Enum.ScaleType.Stretch
-	b.Size = UDim2.fromOffset(220, 84)
+	b.Size = UDim2.fromOffset(220, 74)
 	b.Position = UDim2.fromOffset(0, y)
 	b.Parent = upF
-	img(b, icon, UDim2.fromOffset(50, 50), UDim2.new(0, 14, 0.5, 0), Vector2.new(0, 0.5))
+	img(b, icon, UDim2.fromOffset(46, 46), UDim2.new(0, 14, 0.5, 0), Vector2.new(0, 0.5))
 	local l = txt(b, UDim2.new(1, -78, 1, -10), UDim2.fromOffset(68, 5), 17, Color3.fromRGB(80, 45, 20))
 	l.TextStrokeTransparency = 1
 	l.RichText = true
@@ -140,7 +145,15 @@ local function card(y: number, icon: string): (ImageButton, TextLabel)
 	return b, l
 end
 local armB, armL = card(0, "icArm")
-local wasB, wasL = card(92, "btnWasabi")
+local wasB, wasL = card(80, "btnWasabi")
+local laneB, laneL = card(160, "n_salmon")
+local gateB, gateL = card(240, "icPin")
+laneB.Activated:Connect(function()
+	ev:FireServer({ t = "buy", k = "lane" })
+end)
+gateB.Activated:Connect(function()
+	ev:FireServer({ t = "buy", k = "gate" })
+end)
 armB.Activated:Connect(function()
 	ev:FireServer({ t = "buy", k = "arm" })
 end)
@@ -258,12 +271,23 @@ local DARK = Color3.fromRGB(60, 40, 30)
 local resW = txt(resF, UDim2.new(1, -40, 0, 26), UDim2.new(0, 20, 0.42, 0), 20, DARK)
 local resC = txt(resF, UDim2.new(1, -40, 0, 40), UDim2.new(0, 20, 0.56, 0), 32, Color3.fromRGB(220, 130, 20))
 local resB = txt(resF, UDim2.new(1, -40, 0, 26), UDim2.new(0, 20, 0.74, 0), 20, Color3.fromRGB(40, 150, 60))
+-- もらったネタ（のれんの下）
+local netaRow = Instance.new("Frame")
+netaRow.BackgroundTransparency = 1
+netaRow.Size = UDim2.new(1, 0, 0, 48)
+netaRow.Position = UDim2.new(0, 0, 1, 6)
+netaRow.Parent = resF
+local nrl = Instance.new("UIListLayout")
+nrl.FillDirection = Enum.FillDirection.Horizontal
+nrl.HorizontalAlignment = Enum.HorizontalAlignment.Center
+nrl.Padding = UDim.new(0, 10)
+nrl.Parent = netaRow
 for _, l in { resW, resC, resB } do
 	l.TextStrokeTransparency = 1
 end
 
 local function draw()
-	if not prof then
+	if not prof or not prof.gate then
 		coinL.Text = "読み込み中…"
 		return
 	end
@@ -283,6 +307,44 @@ local function draw()
 		wasL.Text = "わさび " .. (prof.was + 1) .. " → " .. (prof.was + 2) .. "回\n<font size=\"15\">" .. c .. " コイン</font>"
 		wasB.ImageColor3 = if prof.coins >= c then Color3.new(1, 1, 1) else Color3.fromRGB(150, 140, 140)
 	end
+	local plates = Cfg.LANE_START + prof.lane
+	if prof.lane >= Cfg.LANE_MAX then
+		laneL.Text = "レーンの皿 " .. plates .. "まい\n<font size=\"15\">さいこう！</font>"
+	else
+		local c = Cfg.laneCost(prof.lane)
+		laneL.Text = "レーンの皿 " .. plates .. " → " .. (plates + 1) .. "\n<font size=\"15\">" .. c .. " コイン</font>"
+		laneB.ImageColor3 = if prof.coins >= c then Color3.new(1, 1, 1) else Color3.fromRGB(150, 140, 140)
+	end
+	if prof.gate >= #Cfg.AREAS then
+		gateL.Text = "ゲート\n<font size=\"15\">ぜんぶ開いた！</font>"
+	else
+		local c = Cfg.GATE_COST[prof.gate + 1]
+		gateL.Text = Cfg.AREAS[prof.gate + 1].name .. "へのゲート\n<font size=\"15\">" .. c .. " コイン</font>"
+		gateB.ImageColor3 = if prof.coins >= c then Color3.new(1, 1, 1) else Color3.fromRGB(150, 140, 140)
+	end
+	incL.Text = "回転レーン +" .. incN .. " / 秒"
+	-- 開けたゲートは通れる（見えなくする）
+	local w = workspace:FindFirstChild("SF_World")
+	local gf = w and w:FindFirstChild("Gates")
+	if gf then
+		for i = 2, #Cfg.AREAS do
+			local g = gf:FindFirstChild("g" .. i)
+			if g then
+				for _, nm in { "Barrier", "Lock" } do
+					local b = g:FindFirstChild(nm)
+					if b and b:IsA("BasePart") then
+						b.LocalTransparencyModifier = if i <= prof.gate then 1 else 0
+						for _, d in b:GetChildren() do
+							if d:IsA("SurfaceGui") then
+								d.Enabled = i > prof.gate
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	updateLane()
 end
 draw()
 
@@ -429,8 +491,22 @@ local function custEat(i: number, perfect: boolean)
 		return
 	end
 	-- 顔がぴょんぴょん
+	local av = m:FindFirstChild("Av") :: Model?
+	if av then
+		-- アバターがぴょんと跳ねる
+		local base = av:GetPivot()
+		local v = Instance.new("NumberValue")
+		v.Changed:Connect(function(h)
+			av:PivotTo(base + Vector3.new(0, h, 0))
+		end)
+		TS:Create(v, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, if perfect then 3 else 1, true), { Value = 2.2 }):Play()
+		task.delay(1.5, function()
+			av:PivotTo(base)
+			v:Destroy()
+		end)
+	end
 	local fb = head:FindFirstChild("FaceBB")
-	if fb and fb:IsA("BillboardGui") then
+	if fb and fb:IsA("BillboardGui") and fb.Enabled then
 		TS:Create(fb, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 3, true), { StudsOffset = Vector3.new(0, 0.8, 0), Size = UDim2.fromScale(4, 4) }):Play()
 	end
 	local bb = Instance.new("BillboardGui")
@@ -473,6 +549,8 @@ local st: Flight.State? = nil
 local taps: { number } = {}
 local tapReq = false
 local acc = 0
+local prevX, prevY = 0, 0
+local camY = 0
 local sushi: Model? = nil
 local spin = 0
 local camPos = Vector3.zero
@@ -514,7 +592,9 @@ end
 local function launch()
 	mode = "fly"
 	gauge.Visible = false
-	st = Flight.new(prof.arm, prof.was, gVal)
+	st = Flight.new(prof.arm, prof.was, gVal, Cfg.gateX(prof.gate or 1))
+	prevX, prevY = Cfg.LAUNCH.X, Cfg.LAUNCH.Y
+	camY = camPos.Y
 	taps = {}
 	tapReq = false
 	acc = 0
@@ -584,6 +664,7 @@ RunService.RenderStepped:Connect(function(dt)
 		acc += math.min(dt, 0.1)
 		while acc >= Flight.DT and not s.done do
 			acc -= Flight.DT
+			prevX, prevY = s.x, s.y
 			local used, hit = Flight.step(s, tapReq)
 			tapReq = false
 			if used then
@@ -607,18 +688,24 @@ RunService.RenderStepped:Connect(function(dt)
 				flashFace(sushi, 5, 0.5)
 			end
 		end
+		-- 60 コマの計算のあいだを なめらかにつなぐ（カメラのガタガタ防止）
+		local a = if s.done then 1 else math.clamp(acc / Flight.DT, 0, 1)
+		local rx = prevX + (s.x - prevX) * a
+		local ry = prevY + (s.y - prevY) * a
 		spin += dt
 		if sushi then
 			-- くるくる回すと顔が見えないので、ゆらゆら傾けるだけ（上がるときは上向き）
 			local tilt = math.clamp(s.vy / 60, -0.5, 0.5) + math.sin(spin * 7) * 0.15
-			placeSushi(sushi :: Model, s.x, s.y, if s.done then 0 else tilt)
+			placeSushi(sushi :: Model, rx, ry, if s.done then 0 else tilt)
 		end
 		distL.Text = math.floor(math.max(0, s.x - Cfg.LAUNCH.X)) .. " m"
 		areaL.Text = (Cfg.areaAt(s.x)).name
 		-- カメラ：横から追いかける
-		local want = Vector3.new(s.x - 6, s.y + 2.5, 13)
-		camPos = camPos:Lerp(want, math.min(1, dt * 8))
-		cam.CFrame = CFrame.lookAt(camPos, Vector3.new(s.x + 3, s.y + 0.3, 0))
+		-- 横はぴったり付いていき、高さだけふんわり
+		local k = 1 - math.exp(-dt * 6)
+		camY += (ry + 2.5 - camY) * k
+		camPos = Vector3.new(rx - 6, camY, 13)
+		cam.CFrame = CFrame.lookAt(camPos, Vector3.new(rx + 3, (camY - 2.5) + 0.3, 0))
 		if s.done then
 			landed()
 		end
@@ -631,14 +718,37 @@ local function showRes(m: any)
 	resD.Text = math.floor(m.dist) .. " m"
 	if m.cust then
 		local who = Cfg.custWho(m.cust)
-		resW.Text = who.n .. "がキャッチ！" .. (if m.cp then "　ぴったり ×2" else "")
+		local cm = custModel(m.cust)
+		local nm = cm and cm:GetAttribute("N")
+		resW.Text = (if type(nm) == "string" then nm else who.n) .. "がキャッチ！" .. (if m.cp then "　ぴったり ×2" else "")
 	else
 		resW.Text = "とどかなかった…"
 	end
 	resC.Text = "+" .. (m.dc + m.pay) .. " コイン"
-	resB.Text = if m.nb then "自己ベスト更新！" else ""
+	resB.Text = if m.nb then "自己ベスト更新！" elseif m.gate then "ゲートにゴン！ コインで開けよう" else ""
+	for _, c in netaRow:GetChildren() do
+		if c:IsA("GuiObject") then
+			c:Destroy()
+		end
+	end
+	for _, id in (m.got or {}) do
+		local nt = Cfg.NETA_BY[id]
+		if nt then
+			local f = Instance.new("Frame")
+			f.BackgroundTransparency = 1
+			f.Size = UDim2.fromOffset(110, 44)
+			f.Parent = netaRow
+			img(f, "n_" .. id, UDim2.fromOffset(44, 44), UDim2.new())
+			local l = txt(f, UDim2.new(1, -46, 1, 0), UDim2.fromOffset(46, 0), 15, CREAM)
+			l.TextXAlignment = Enum.TextXAlignment.Left
+			l.Text = nt.n .. "\nゲット！"
+		end
+	end
 	resF.Size = UDim2.fromOffset(300, 160)
 	TS:Create(resF, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Size = UDim2.fromOffset(380, 200) }):Play()
+	if m.gate then
+		popText("ゴン！", RED)
+	end
 	task.delay(2.6, function()
 		if lastRes == m and mode == "land" then
 			setIdle()
@@ -648,7 +758,7 @@ end
 
 -- ===== ほかの人の投げ（同じ手順で飛ばす）=====
 local function replay(m: any)
-	local s = Flight.new(m.arm or 0, m.was or 0, m.g or 0.5)
+	local s = Flight.new(m.arm or 0, m.was or 0, m.g or 0.5, m.gx)
 	local set: { [number]: boolean } = {}
 	for _, f in (m.taps or {}) do
 		set[f] = true
@@ -681,13 +791,245 @@ local function replay(m: any)
 	end)
 end
 
+-- ===== 回転レーン（広場：自分の店）=====
+local LANE_C = Vector3.new(-30, 0, 20)
+local LANE_L, LANE_R = 20, 2.4
+local laneF = Instance.new("Folder")
+laneF.Name = "SF_Lane"
+laneF.Parent = workspace
+local function lpart(size: Vector3, cf: CFrame, col: Color3, shape: Enum.PartType?): Part
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.Material = Enum.Material.SmoothPlastic
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	if shape then
+		p.Shape = shape
+	end
+	p.Size = size
+	p.CFrame = cf
+	p.Color = col
+	p.Parent = laneF
+	return p
+end
+do
+	local wood = Color3.fromRGB(196, 150, 100)
+	local base = lpart(Vector3.new(LANE_L + 2 * LANE_R + 3, 3, 2 * LANE_R + 3), CFrame.new(LANE_C + Vector3.new(0, 1.5, 0)), wood)
+	base.CanCollide = true
+	lpart(Vector3.new(LANE_L + 2 * LANE_R + 1.6, 0.3, 2 * LANE_R + 1.6), CFrame.new(LANE_C + Vector3.new(0, 3.15, 0)), Color3.fromRGB(70, 70, 80))
+	lpart(Vector3.new(LANE_L, 0.8, 2 * LANE_R - 2.2), CFrame.new(LANE_C + Vector3.new(0, 3.5, 0)), Color3.fromRGB(230, 200, 160))
+	-- いす
+	for x = -10, 10, 4 do
+		for _, dz in { -1, 1 } do
+			local st0 = lpart(Vector3.new(0.6, 2, 2), CFrame.new(LANE_C + Vector3.new(x, 1, dz * (LANE_R + 3.2))) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(200, 50, 50), Enum.PartType.Cylinder)
+			st0.CanCollide = true
+		end
+	end
+end
+local laneSign = Instance.new("BillboardGui")
+laneSign.Size = UDim2.fromOffset(260, 70)
+laneSign.StudsOffsetWorldSpace = LANE_C + Vector3.new(0, 9, 0)
+laneSign.LightInfluence = 0
+laneSign.MaxDistance = 120
+laneSign.Parent = laneF
+local lsT = txt(laneSign, UDim2.fromScale(1, 1), UDim2.new(), 26, YEL)
+lsT.TextStrokeTransparency = 0
+local function lanePos(u: number): Vector3
+	local P = 2 * LANE_L + 2 * math.pi * LANE_R
+	local d = (u % 1) * P
+	local hl = LANE_L / 2
+	if d < LANE_L then
+		return LANE_C + Vector3.new(-hl + d, 3.45, LANE_R)
+	end
+	d -= LANE_L
+	if d < math.pi * LANE_R then
+		local a = d / LANE_R
+		return LANE_C + Vector3.new(hl + math.sin(a) * LANE_R, 3.45, math.cos(a) * LANE_R)
+	end
+	d -= math.pi * LANE_R
+	if d < LANE_L then
+		return LANE_C + Vector3.new(hl - d, 3.45, -LANE_R)
+	end
+	d -= LANE_L
+	local a = d / LANE_R
+	return LANE_C + Vector3.new(-hl - math.sin(a) * LANE_R, 3.45, -math.cos(a) * LANE_R)
+end
+type Plate = { p: BasePart, bb: BillboardGui?, u: number }
+local plates: { Plate } = {}
+local laneKey = ""
+local laneU = 0
+local function floatTxt(at: BasePart, s0: string)
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.fromOffset(120, 40)
+	bb.StudsOffset = Vector3.new(0, 3, 0)
+	bb.AlwaysOnTop = true
+	bb.LightInfluence = 0
+	bb.Adornee = at
+	bb.Parent = laneF
+	local l = txt(bb, UDim2.fromScale(1, 1), UDim2.new(), 26, YEL)
+	l.TextStrokeTransparency = 0
+	l.Text = s0
+	TS:Create(bb, TweenInfo.new(0.8), { StudsOffset = Vector3.new(0, 6, 0) }):Play()
+	TS:Create(l, TweenInfo.new(0.8), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+	task.delay(0.8, function()
+		bb:Destroy()
+	end)
+end
+updateLane = function()
+	if not prof or not prof.inv then
+		return
+	end
+	local list = Cfg.laneList(prof.inv, prof.lane)
+	local n = Cfg.LANE_START + prof.lane
+	local key = table.concat(list, ",") .. "/" .. n
+	lsT.Text = "回転レーン  +" .. Cfg.income(prof.inv, prof.lane) .. " / 秒"
+	if key == laneKey then
+		return
+	end
+	laneKey = key
+	for _, pl in plates do
+		pl.p:Destroy()
+		if pl.bb then
+			pl.bb:Destroy()
+		end
+	end
+	plates = {}
+	for i = 1, n do
+		local id = list[i]
+		local p = lpart(Vector3.new(0.25, 2.2, 2.2), CFrame.new(), if id then Color3.new(1, 1, 1) else Color3.fromRGB(200, 200, 200), Enum.PartType.Cylinder)
+		local pl: Plate = { p = p, bb = nil, u = (i - 1) / n }
+		if id then
+			local nt = Cfg.NETA_BY[id]
+			local bb = Instance.new("BillboardGui")
+			bb.Size = UDim2.fromScale(2.6, 2.6)
+			bb.StudsOffset = Vector3.new(0, 1.2, 0)
+			bb.LightInfluence = 0
+			bb.MaxDistance = 90
+			bb.Active = true
+			bb.Adornee = p
+			bb.ResetOnSpawn = false
+			bb.Parent = pgui
+			local b = Instance.new("ImageButton")
+			b.BackgroundTransparency = 1
+			b.Size = UDim2.fromScale(1, 1)
+			b.Image = IMG["n_" .. id] or ""
+			b.ScaleType = Enum.ScaleType.Fit
+			b.Parent = bb
+			b.Activated:Connect(function()
+				ev:FireServer({ t = "tap", id = id })
+				floatTxt(p, "+" .. (nt.inc * Cfg.TAP_MUL))
+				TS:Create(bb, TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, true), { StudsOffset = Vector3.new(0, 2.2, 0), Size = UDim2.fromScale(3.2, 3.2) }):Play()
+			end)
+			pl.bb = bb
+		end
+		table.insert(plates, pl)
+	end
+end
+RunService.Heartbeat:Connect(function(dt)
+	laneU += dt * 0.035
+	for _, pl in plates do
+		pl.p.CFrame = CFrame.new(lanePos(laneU + pl.u)) * CFrame.Angles(0, 0, math.rad(90))
+	end
+end)
+
+-- ===== ネタ帳 =====
+local bookB = btn(ui, "ネタ帳", UDim2.fromOffset(130, 46), UDim2.fromOffset(16, 180), Color3.fromRGB(230, 120, 60))
+local bookF = Instance.new("Frame")
+bookF.BackgroundColor3 = NAVY
+bookF.Size = UDim2.fromOffset(560, 360)
+bookF.AnchorPoint = Vector2.new(0.5, 0.5)
+bookF.Position = UDim2.fromScale(0.5, 0.5)
+bookF.Visible = false
+bookF.ZIndex = 10
+bookF.Parent = ui
+round(bookF, 18)
+stroke(bookF, 4)
+local bookT = txt(bookF, UDim2.new(1, 0, 0, 40), UDim2.fromOffset(0, 6), 26, YEL)
+bookT.Text = "ネタ帳"
+bookT.ZIndex = 11
+local bookX = btn(bookF, "とじる", UDim2.fromOffset(100, 38), UDim2.new(1, -10, 0, 8), RED, Vector2.new(1, 0))
+bookX.ZIndex = 11
+local grid = Instance.new("Frame")
+grid.BackgroundTransparency = 1
+grid.Size = UDim2.new(1, -24, 1, -64)
+grid.Position = UDim2.fromOffset(12, 54)
+grid.ZIndex = 11
+grid.Parent = bookF
+local gl = Instance.new("UIGridLayout")
+gl.CellSize = UDim2.fromOffset(126, 92)
+gl.CellPadding = UDim2.fromOffset(8, 8)
+gl.SortOrder = Enum.SortOrder.LayoutOrder
+gl.Parent = grid
+local function drawBook()
+	for _, c in grid:GetChildren() do
+		if c:IsA("GuiObject") then
+			c:Destroy()
+		end
+	end
+	local inv = (prof and prof.inv) or {}
+	for i, nt in Cfg.NETA do
+		local cnt = inv[nt.id] or 0
+		local c = Instance.new("Frame")
+		c.BackgroundColor3 = Color3.fromRGB(255, 246, 225)
+		c.LayoutOrder = i
+		c.ZIndex = 12
+		c.Parent = grid
+		round(c, 12)
+		local im = img(c, "n_" .. nt.id, UDim2.fromOffset(56, 56), UDim2.fromOffset(4, 4))
+		im.ZIndex = 13
+		local nm = txt(c, UDim2.new(1, -62, 0, 22), UDim2.fromOffset(60, 6), 15, Color3.fromRGB(80, 45, 20))
+		nm.TextStrokeTransparency = 1
+		nm.TextXAlignment = Enum.TextXAlignment.Left
+		nm.TextScaled = true
+		nm.ZIndex = 13
+		local ct = txt(c, UDim2.new(1, -62, 0, 26), UDim2.fromOffset(60, 30), 20, Color3.fromRGB(220, 130, 20))
+		ct.TextStrokeTransparency = 1
+		ct.TextXAlignment = Enum.TextXAlignment.Left
+		ct.ZIndex = 13
+		local ic = txt(c, UDim2.new(1, -8, 0, 22), UDim2.fromOffset(6, 64), 14, Color3.fromRGB(40, 150, 60))
+		ic.TextStrokeTransparency = 1
+		ic.TextXAlignment = Enum.TextXAlignment.Left
+		ic.ZIndex = 13
+		ic.Text = "レーンで +" .. nt.inc .. " / 秒"
+		if cnt > 0 then
+			nm.Text = nt.n
+			ct.Text = "× " .. cnt
+		else
+			-- まだ持っていないネタはかげだけ
+			im.ImageColor3 = Color3.new(0, 0, 0)
+			im.ImageTransparency = 0.5
+			nm.Text = "？？？"
+			ct.Text = ""
+		end
+	end
+end
+bookB.Activated:Connect(function()
+	bookF.Visible = not bookF.Visible
+	if bookF.Visible then
+		drawBook()
+	end
+end)
+bookX.Activated:Connect(function()
+	bookF.Visible = false
+end)
+
 ev.OnClientEvent:Connect(function(m: any)
 	if type(m) ~= "table" then
 		return
 	end
 	if m.t == "data" then
 		prof = m.p
+		incN = m.inc or incN
 		draw()
+	elseif m.t == "c" then
+		if prof then
+			prof.coins = m.c
+			incN = m.inc or incN
+			draw()
+		end
 	elseif m.t == "res" then
 		showRes(m)
 	elseif m.t == "other" then

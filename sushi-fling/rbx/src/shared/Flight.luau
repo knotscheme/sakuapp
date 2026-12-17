@@ -17,6 +17,8 @@ export type State = {
 	bounced: { [number]: boolean },
 	done: boolean,
 	perfect: boolean,
+	gateX: number,
+	gateHit: boolean,
 }
 
 -- ゲージの止まった位置（0〜1）から強さ。真ん中ほど強い
@@ -28,7 +30,7 @@ function F.quality(g: number): (number, boolean)
 	return 1 - off * 0.55, false
 end
 
-function F.new(arm: number, was: number, g: number): State
+function F.new(arm: number, was: number, g: number, gateX: number?): State
 	local q, perf = F.quality(g)
 	local v = (Cfg.V0 + arm * Cfg.V_ARM) * q
 	local a = math.rad(Cfg.ANGLE)
@@ -44,6 +46,8 @@ function F.new(arm: number, was: number, g: number): State
 		bounced = {},
 		done = false,
 		perfect = perf,
+		gateX = gateX or math.huge,
+		gateHit = false,
 	}
 end
 
@@ -77,6 +81,12 @@ function F.step(s: State, tap: boolean): (boolean, number?)
 				break
 			end
 		end
+	end
+	-- まだ開けていないゲート：ぶつかって落ちる
+	if nx >= s.gateX - 1 then
+		nx = s.gateX - 1
+		s.vx = -math.abs(s.vx) * 0.12
+		s.gateHit = true
 	end
 	s.x, s.y = nx, ny
 	if s.y <= Cfg.GROUND_Y or s.frame >= Cfg.MAX_FRAMES then
@@ -115,8 +125,8 @@ function F.finish(s: State): Result
 end
 
 -- 最初から最後まで（サーバーの確認用）。taps：わさびを使ったフレームの番号
-function F.sim(arm: number, was: number, g: number, taps: { number }): Result
-	local s = F.new(arm, was, g)
+function F.sim(arm: number, was: number, g: number, taps: { number }, gateX: number?): Result
+	local s = F.new(arm, was, g, gateX)
 	local set: { [number]: boolean } = {}
 	for _, f in taps do
 		set[f] = true

@@ -6,6 +6,7 @@ local Cfg = require(RS:WaitForChild("Shared"):WaitForChild("Cfg"))
 local IMG = require(RS:WaitForChild("Shared"):WaitForChild("Img"))
 
 local M = {}
+local YELLOW = Color3.fromRGB(255, 210, 40)
 local root: Folder
 local boardTxt: TextLabel? = nil
 local top: { { n: string, v: number } } = {}
@@ -221,6 +222,36 @@ local function buildBouncers()
 	end
 end
 
+-- エリアのゲート（クライアントが、開けた人には見えなくする）
+local function buildGates()
+	local f = Instance.new("Folder")
+	f.Name = "Gates"
+	f.Parent = root
+	for i, a in Cfg.AREAS do
+		if i >= 2 then
+			local g = Instance.new("Model")
+			g.Name = "g" .. i
+			g.Parent = f
+			local red = Color3.fromRGB(215, 50, 40)
+			for _, z in { -11, 11 } do
+				part(Vector3.new(1.6, 26, 1.6), CFrame.new(a.x, 13, z), red, g, Enum.PartType.Cylinder).CFrame = CFrame.new(a.x, 13, z) * CFrame.Angles(0, 0, math.rad(90))
+			end
+			part(Vector3.new(2, 1.6, 28), CFrame.new(a.x, 25.5, 0), red, g)
+			part(Vector3.new(1.6, 1.2, 25), CFrame.new(a.x, 22, 0), red, g)
+			local sign = part(Vector3.new(0.6, 3.6, 9), CFrame.new(a.x, 23.8, 0), Color3.fromRGB(30, 30, 40), g)
+			label(sign, Enum.NormalId.Left, a.name, 70, YELLOW)
+			label(sign, Enum.NormalId.Right, a.name, 70, YELLOW)
+			local bar = part(Vector3.new(0.4, 21, 21), CFrame.new(a.x, 10.5, 0), Color3.fromRGB(255, 80, 80), g)
+			bar.Name = "Barrier"
+			bar.Material = Enum.Material.ForceField
+			bar.Transparency = 0.2
+			local lk = part(Vector3.new(0.5, 4, 4), CFrame.new(a.x - 0.3, 12, 0), Color3.fromRGB(240, 200, 60), g)
+			lk.Name = "Lock"
+			label(lk, Enum.NormalId.Left, Cfg.GATE_COST[i] .. "", 50, Color3.new(0.1, 0.1, 0.1))
+		end
+	end
+end
+
 local function buildCustomers()
 	local f = Instance.new("Folder")
 	f.Name = "Cust"
@@ -230,7 +261,8 @@ local function buildCustomers()
 		local m = Instance.new("Model")
 		m.Name = "c" .. i
 		m.Parent = f
-		part(Vector3.new(1.4, 3, 2), CFrame.new(x, 1.5, 0), who.c, m)
+		local body = part(Vector3.new(1.4, 3, 2), CFrame.new(x, 1.5, 0), who.c, m)
+		body.Name = "Body"
 		-- 頭：見えない玉に、カメラを向く顔の絵
 		local head = part(Vector3.new(2.4, 2.4, 2.4), CFrame.new(x, 4.3, 0), who.c, m, Enum.PartType.Ball)
 		head.Name = "Head"
@@ -251,7 +283,8 @@ local function buildCustomers()
 		fi.Image = IMG["cu" .. who.f] or ""
 		fi.Parent = fb
 		local bb = Instance.new("BillboardGui")
-		bb.Size = UDim2.fromOffset(90, 22)
+		bb.Name = "NameBB"
+		bb.Size = UDim2.fromOffset(120, 22)
 		bb.StudsOffset = Vector3.new(0, 2.6, 0)
 		bb.MaxDistance = 70
 		bb.LightInfluence = 0
@@ -264,9 +297,151 @@ local function buildCustomers()
 		l.TextSize = 14
 		l.TextColor3 = Color3.new(1, 1, 1)
 		l.TextStrokeTransparency = 0.3
+		l.Name = "L"
 		l.Text = who.n
 		l.Parent = bb
 	end
+end
+
+-- ===== お客さんを Roblox アバターにする =====
+-- サーバーにいる人とそのフレンドのアバターを、お客さんに着せる
+type Av = { id: number, n: string, d: HumanoidDescription }
+local pool: { Av } = {}
+local seen: { [number]: boolean } = {}
+local dressQ: { number } = {}
+local dressing = false
+
+local function getDesc(id: number): HumanoidDescription?
+	local ok, d = pcall(function()
+		return Players:GetHumanoidDescriptionFromUserId(id)
+	end)
+	return if ok then d else nil
+end
+
+local function dress(i: number, av: Av)
+	local f = root:FindFirstChild("Cust")
+	local m = f and f:FindFirstChild("c" .. i)
+	if not m then
+		return
+	end
+	local ok, ch = pcall(function()
+		return Players:CreateHumanoidModelFromDescription(av.d, Enum.HumanoidRigType.R15)
+	end)
+	if not ok or not ch then
+		return
+	end
+	local old = m:FindFirstChild("Av")
+	if old then
+		old:Destroy()
+	end
+	ch.Name = "Av"
+	local hum = ch:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+		hum.EvaluateStateMachine = false
+	end
+	for _, d in ch:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanQuery = false
+			d.CanTouch = false
+		elseif d:IsA("Script") or d:IsA("LocalScript") then
+			d:Destroy()
+		end
+	end
+	local x = Cfg.CUST_X[i]
+	-- お店（手前）の方を向いて、足を地面に
+	ch:PivotTo(CFrame.lookAt(Vector3.new(x, 3, 0), Vector3.new(x - 1, 3, 1.2)))
+	local cf, size = ch:GetBoundingBox()
+	ch:PivotTo(ch:GetPivot() + Vector3.new(0, -(cf.Position.Y - size.Y / 2), 0))
+	ch.Parent = m
+	local body = m:FindFirstChild("Body") :: BasePart?
+	if body then
+		body.Transparency = 1
+	end
+	local head = m:FindFirstChild("Head") :: BasePart?
+	local ah = ch:FindFirstChild("Head") :: BasePart?
+	if head then
+		local fb = head:FindFirstChild("FaceBB") :: BillboardGui?
+		if fb then
+			fb.Enabled = false
+		end
+		if ah then
+			head.CFrame = CFrame.new(x, ah.Position.Y, 0)
+		end
+		local nb = head:FindFirstChild("NameBB")
+		local l = nb and nb:FindFirstChild("L") :: TextLabel?
+		if l then
+			l.Text = av.n
+		end
+	end
+	m:SetAttribute("N", av.n)
+end
+
+local function runDress()
+	if dressing then
+		return
+	end
+	dressing = true
+	task.spawn(function()
+		while #dressQ > 0 and #pool > 0 do
+			local i = table.remove(dressQ, 1) :: number
+			-- 新しく来た人ほど多めに出る
+			local av = pool[((i * 7) % #pool) + 1]
+			dress(i, av)
+			task.wait(0.05)
+		end
+		dressing = false
+	end)
+end
+
+local function addAv(id: number, n: string): boolean
+	if seen[id] then
+		return false
+	end
+	seen[id] = true
+	local d = getDesc(id)
+	if not d then
+		return false
+	end
+	table.insert(pool, { id = id, n = n, d = d })
+	return true
+end
+
+local function onJoin(plr: Player)
+	local first = #pool == 0
+	addAv(plr.UserId, plr.DisplayName)
+	-- フレンド（最大 20 人）
+	local ok, pages = pcall(function()
+		return Players:GetFriendsAsync(plr.UserId)
+	end)
+	if ok and pages then
+		local cnt = 0
+		for _, fr in (pages :: FriendPages):GetCurrentPage() do
+			if cnt >= 20 then
+				break
+			end
+			if addAv(fr.Id, fr.DisplayName) then
+				cnt += 1
+			end
+		end
+	end
+	if #pool == 0 then
+		return
+	end
+	if first then
+		-- 店に近いお客さんから順に着せる
+		for i = 1, #Cfg.CUST_X do
+			table.insert(dressQ, i)
+		end
+	else
+		-- あとから来た人：何人かを着替えさせる
+		for i = 1, #Cfg.CUST_X, 4 do
+			table.insert(dressQ, i)
+		end
+	end
+	runDress()
 end
 
 local function buildBoard()
@@ -331,9 +506,14 @@ function M.build()
 	buildShop()
 	buildSides()
 	buildBouncers()
+	buildGates()
 	buildCustomers()
 	buildBoard()
 	drawBoard()
+	Players.PlayerAdded:Connect(onJoin)
+	for _, plr in Players:GetPlayers() do
+		task.spawn(onJoin, plr)
+	end
 	Players.PlayerRemoving:Connect(function(plr)
 		srvBest[plr.UserId] = nil
 		drawBoard()

@@ -67,6 +67,74 @@ function C.custWho(i: number): Who
 	return a.who[(i % #a.who) + 1]
 end
 
+-- ネタ（お客さんのお礼でもらう。回転レーンに流すと 1 皿ごとに毎秒コイン）
+export type Neta = { id: string, n: string, inc: number }
+C.NETA = {
+	{ id = "tamago", n = "たまご", inc = 1 },
+	{ id = "kappa", n = "かっぱ巻き", inc = 1 },
+	{ id = "inari", n = "いなり", inc = 2 },
+	{ id = "salmon", n = "サーモン", inc = 4 },
+	{ id = "ebi", n = "えび", inc = 5 },
+	{ id = "ika", n = "いか", inc = 6 },
+	{ id = "maguro", n = "まぐろ", inc = 14 },
+	{ id = "hamachi", n = "はまち", inc = 16 },
+	{ id = "tako", n = "たこ", inc = 40 },
+	{ id = "otoro", n = "大トロ", inc = 60 },
+	{ id = "uni", n = "うに", inc = 180 },
+	{ id = "ikura", n = "いくら", inc = 500 },
+} :: { Neta }
+C.NETA_BY = {} :: { [string]: Neta }
+for _, nt in C.NETA do
+	C.NETA_BY[nt.id] = nt
+end
+-- エリアごとにもらえるネタ（前ほど出やすい）
+C.POOL = {
+	{ "tamago", "kappa", "inari" },
+	{ "salmon", "ebi", "ika" },
+	{ "maguro", "hamachi" },
+	{ "tako", "otoro" },
+	{ "uni" },
+	{ "ikura" },
+} :: { { string } }
+C.POOL_W = { 6, 3, 1 }
+
+-- エリアのゲート（2 番目のエリアから。開けるまで寿司はそこで止まる）
+C.GATE_COST = { 0, 200, 2500, 25000, 250000, 2500000 }
+function C.gateX(opened: number): number
+	local nx = C.AREAS[opened + 1]
+	return if nx then nx.x else math.huge
+end
+
+-- 回転レーン
+C.LANE_START = 5 -- 最初の皿の数
+C.LANE_MAX = 25 -- 増やせる回数
+function C.laneCost(lv: number): number
+	return math.floor(100 * 1.6 ^ lv)
+end
+C.TAP_MUL = 3 -- レーンの寿司をつつくと、その皿の 3 秒分
+
+-- 回転レーンに乗る皿（かせぎの多い順に、皿の数まで）
+function C.laneList(inv: { [string]: number }, lane: number): { string }
+	local list = {}
+	for i = #C.NETA, 1, -1 do
+		local nt = C.NETA[i]
+		for _ = 1, (inv[nt.id] or 0) do
+			if #list >= C.LANE_START + lane then
+				return list
+			end
+			table.insert(list, nt.id)
+		end
+	end
+	return list
+end
+function C.income(inv: { [string]: number }, lane: number): number
+	local n = 0
+	for _, id in C.laneList(inv, lane) do
+		n += C.NETA_BY[id].inc
+	end
+	return n
+end
+
 -- コイン
 C.DIST_COIN = 0.2 -- 1m あたり
 
