@@ -4174,7 +4174,7 @@ do
 				ts.st.Enabled = ts.bgi == nil or isMe -- 自分の枠は黄色でかこむ
 			end
 		end
-		tReadyL.Text = if myRdy then "準備OK！" else "準備OK"
+		tReadyL.Text = if myRdy then "準備OKを解除" else "準備OK"
 		local myC = ""
 		for _, d in m.slots do
 			if d.uid == me.UserId then
