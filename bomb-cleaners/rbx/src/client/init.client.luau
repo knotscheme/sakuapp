@@ -160,6 +160,12 @@ sprRoot.Parent = pgui
 local function setImg(lbl: ImageLabel, name: string)
 	local s = SS[name]
 	if not s then
+		-- 1枚絵（アトラスに入れていない大きめの絵）はそのまま使う
+		if IMG[name] then
+			lbl.Image = IMG[name]
+			lbl.ImageRectOffset = Vector2.zero
+			lbl.ImageRectSize = Vector2.zero
+		end
 		return
 	end
 	lbl.Image = IMG[s[1]] or ""
