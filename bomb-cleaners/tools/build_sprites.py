@@ -484,6 +484,8 @@ grid_cut('gacha/machine.png', 4, 1, ['gmM1', 'gmM2', 'gmM3', 'gmMR'], 220)
 grid_cut('gacha/capsules.png', 4, 3, ['gcC1', 'gcC2', 'gcC3', 'gcC4', 'gcK1', 'gcK2', 'gcK3', 'gcK4', 'gcO1', 'gcO2', 'gcO3', 'gcO4'], 110)
 grid_cut('gacha/fx.png', 4, 2, ['gfSpark', 'gfRing', 'gfConf', 'gfShoot', 'gfRays', 'gfPetal', 'gfCrown', 'gfBurst'], 110)
 grid_cut('gacha/frames.png', 4, 1, ['gfr1', 'gfr2', 'gfr3', 'gfr4'], 170)
+grid_cut('gacha/owl.png', 6, 1, ['gOwl1', 'gOwl2', 'gOwl3', 'gOwl4', 'gOwl5', 'gOwl6'], 130)
+grid_cut('gacha/rainbow.png', 3, 1, ['gcC5', 'gcK5', 'gcO5'], 130)
 
 # ---- 詰める（高い順に棚に並べる）
 def group_of(name):
