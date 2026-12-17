@@ -78,7 +78,7 @@ CH_SCALE = 0.62
 PITCH = 1113 / 6
 SKINS = ['minatokimono', 'chloegoth', 'rinchina', 'serenathief']  # スキン（フォルダ名＝絵の名前の頭）
 CH_ROWS = {'surao': [(0, 186), (186, 369), (369, 542), (542, 706), (706, 864)], 'sanen': [(0, 188), (188, 372), (372, 557), (557, 744), (744, 928)]}  # 絵ごとに段の高さがちがうもの
-for ch in ['minato', 'chloe', 'rin', 'serena', 'hanachan', 'surao', 'sanen', 'nqserena'] + SKINS:
+for ch in ['minato', 'chloe', 'rin', 'serena', 'hanachan', 'surao', 'sanen', 'nqserena', 'kaito'] + SKINS:
     a = load(f'{ch}/pixel_sheet.png')
     SOFT[0] = (255, 0, 182) if ch == 'sanen' else ch in ('hanachan', 'nqserena')
     PITCH = a.shape[1] / 6
@@ -298,6 +298,7 @@ def code_bomb(bid, path, soft, cols, pt):
     SPR[f'pt_{bid}'] = SPR[pt]
 code_bomb('hana', 'battle/bomb_hana.png', True, ((215, 60, 130), (255, 140, 195), (255, 238, 246)), 'pt_sakura')
 code_bomb('soccer', 'battle/bomb_soccer.png', False, ((30, 140, 60), (140, 225, 130), (250, 255, 245)), 'pt_panda')
+code_bomb('parcel', 'battle/bomb_parcel.png', False, ((20, 110, 120), (70, 200, 200), (235, 255, 252)), 'pt_cyber')
 # 自分の足元の輪（赤い輪を明るい金色にぬりかえる）
 _rr, _rax, _ray = SPR['ringRed']
 _a = np.array(_rr.convert('RGBA')).astype(np.float32)
@@ -424,7 +425,8 @@ for ch, names in [('minato', ['oMiStar', 'oMiTrail', 'oMiBoom', 'oMiSpark']),
                   ('hanachan', ['oHaRun1', 'oHaRun2', 'oHaPaw', 'oHaClaw']),
                   ('surao', ['oSuFire', 'oSuShot', 'oSuBoom', 'oSuSpark']),
                   ('sanen', ['oSaRun1', 'oSaRun2', 'oSaPaw', 'oSaClaw']),
-                  ('nqserena', ['oNqCrown', 'oNqMark', 'oNqBurst', 'oNqMoon'])]:
+                  ('nqserena', ['oNqCrown', 'oNqMark', 'oNqBurst', 'oNqMoon']),
+                  ('kaito', ['oKaBike1', 'oKaBike2', 'oKaBox', 'oKaTrail'])]:
     SOFT[0] = (255, 1, 187) if ch == 'sanen' else ch in ('hanachan', 'nqserena')
     ims = split_row(f'battle/ougi_{ch}.png')
     SOFT[0] = False
@@ -432,7 +434,7 @@ for ch, names in [('minato', ['oMiStar', 'oMiTrail', 'oMiBoom', 'oMiSpark']),
     for nm, im in zip(names, ims):
         sc = 0.8 if nm == 'oSeCircle' else 0.6
         add(nm, im.resize((max(1, round(im.width * sc)), max(1, round(im.height * sc))), Image.LANCZOS), 0.5, 1.0 if nm in ('oRiBomb1', 'oRiBomb2', 'oSeBox') else 0.5)
-        if nm in ('oHaRun1', 'oHaRun2', 'oSuShot', 'oSaRun1', 'oSaRun2'):  # 左向き
+        if nm in ('oHaRun1', 'oHaRun2', 'oSuShot', 'oSaRun1', 'oSaRun2', 'oKaBike1', 'oKaBike2', 'oKaTrail'):  # 左向き
             SPR[nm + 'L'] = (SPR[nm][0].transpose(Image.FLIP_LEFT_RIGHT), 0.5, 0.5)
 
 # 追加アイテム（手ぶくろ・キック・スター）
@@ -479,7 +481,7 @@ SOFT[0] = False
 def group_of(name):
     if name.startswith('por_'):
         return 'por'
-    for ch in ['minato', 'chloe', 'rin', 'serena', 'hanachan', 'surao', 'sanen', 'nqserena'] + SKINS + ENEMY_IDS:
+    for ch in ['minato', 'chloe', 'rin', 'serena', 'hanachan', 'surao', 'sanen', 'nqserena', 'kaito'] + SKINS + ENEMY_IDS:
         if name.startswith(ch + '_'):
             return 'ch'
     return 'ui' if name in HUDNAMES else 'st'
@@ -564,7 +566,7 @@ big.append(single('bg_ch7_night.png', Image.open(f'{RAW}/bg/ch7_bridge_night.png
 big.append(single('bg_ch7_after.png', Image.open(f'{RAW}/bg/ch7_bridge_after.png').convert('RGB')))
 for nm in ['load_start', 'load_vs', 'load_story', 'load_raid']:
     big.append(single(f'{nm}.png', Image.open(f'{RAW}/bg/{nm}.png').convert('RGB')))
-for ch in ['minato', 'chloe', 'rin', 'serena', 'hanachan', 'surao', 'sanen', 'nqserena'] + SKINS:
+for ch in ['minato', 'chloe', 'rin', 'serena', 'hanachan', 'surao', 'sanen', 'nqserena', 'kaito'] + SKINS:
     ac = load(f'{ch}/action.jpg' if os.path.exists(os.path.join(RAW, ch, 'action.jpg')) else f'{ch}/action.png')
     SOFT[0] = ch in ('hanachan', 'sanen', 'nqserena')
     if ch in SKINS or ch in ('hanachan', 'surao', 'sanen', 'nqserena'):  # ふちに線が入っていることがあるので、ふち4pxをマゼンタでぬる

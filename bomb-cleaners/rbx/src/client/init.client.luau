@@ -469,7 +469,7 @@ local buffEnd: { [string]: number }
 local myXb = 0 -- ボム数アップの数
 local myStk: { [string]: number } = {} -- 重ねたアイテムの数
 -- 強化ボード：bsp 速さ、dash うさぎの足（この時刻まで速い）、open/draw ボード画面（下で作る）
-local BX = { bsp = 0, dash = 0, open = function(_c: string) end, draw = function() end }
+local BX = { bsp = 0, dash = 0, open = function(_c: string) end, draw = function() end, gOpen = function() end, gRes = function(_m: any) end, gDraw = function() end }
 local myAv
 local myArrow: BillboardGui? -- 自分の頭の上の矢印
 local killBomb
@@ -1677,6 +1677,8 @@ do
 		serena = { "あら、何か用かしら？", "現場はね、片付けるついでに拾うものよ。", "焦らないの。いい仕事は余裕から生まれるわ。", "ふふ、少しはあなたを信用してあげる。" },
 		hanachan = { "はなちん、きょうもがんばる！", "ピンクのヒョウさん、いっしょに走ろ！", "おやつのあとで、おそうじする〜！", "リーダー、はなちんのこと見てた？" },
 		sanen = { "ぴょん！　今日もはねていくよ！", "この髪？　気合いで立ててるの。", "ボムをよけるのは、ジャンプが一番！", "リーダー、にんじん持ってない？" },
+		nqserena = { "今夜のわたしは、女王さまよ。", "月の下なら、どんな現場もステージになるわ。", "王冠？　ちゃんと自分で磨いているの。", "リーダー、エスコートはまかせたわ。" },
+		kaito = { "お届けものは、時間どおりに。", "夜の街なら、どの道も知ってる。", "このマフラー？　風を感じるためさ。", "リーダー、次の配達先はどこ？" },
 		surao = { "……あ、音楽聞いてた。なに？", "ボムは、けるとよく飛ぶんだよね。", "頭の芽？　水やりはしなくていいよ。", "リーダー、ナイスパス待ってるよ。" },
 	}
 	local talkBtn = Instance.new("TextButton")
@@ -1812,7 +1814,7 @@ do
 		Instance.new("UICorner", face).CornerRadius = UDim.new(1, 0)
 		b.Activated:Connect(function()
 			if prof and not prof.own[c.id] then
-				toast(c.name .. "は" .. (if c.unlock then c.unlock.text else "ストーリーをクリア") .. "すると仲間になります")
+				toast(c.name .. "は" .. (if c.unlock and c.unlock.gacha then "ガチャで手に入ります" else (if c.unlock then c.unlock.text else "ストーリーをクリア") .. "すると仲間になります"))
 				return
 			end
 			storyWho = c.id
@@ -2016,6 +2018,8 @@ do
 		hanachan = { 0.48, 0.27, 0.3, 672 / 687 },
 		surao = { 0.5, 0.25, 0.2, 740 / 1024 },
 		sanen = { 0.47, 0.3, 0.2, 0.75 },
+		nqserena = { 0.63, 0.25, 0.1, 993 / 802 },
+		kaito = { 0.5, 0.11, 0.17, 714 / 1024 },
 	}
 	-- 顔が窓の上のほう（リボンにかからない所）に、同じくらいの大きさで出るように置く
 	local function placeAct(a: ImageLabel, id: string)
@@ -2218,7 +2222,7 @@ do
 		local lock = uimg("stLock", f, UDim2.fromOffset(28, 38), UDim2.new(0, 330, 0.5, 0), Vector2.new(0.5, 0.5))
 		b.Activated:Connect(function()
 			if not (prof and prof.own[c.id]) then
-				toast(c.name .. "は" .. (if c.unlock then c.unlock.text else "ストーリーをクリア") .. "すると仲間になります")
+				toast(c.name .. "は" .. (if c.unlock and c.unlock.gacha then "ガチャで手に入ります" else (if c.unlock then c.unlock.text else "ストーリーをクリア") .. "すると仲間になります"))
 			end
 		end)
 		local sep = Instance.new("Frame")
@@ -2256,6 +2260,13 @@ do
 	local shopTitle = utext(shopRib, UDim2.new(0.7, 0, 0, 22), UDim2.new(0.5, 0, 0, 20), 14, NAVY, Vector2.new(0.5, 0.5))
 	shopTitle.TextStrokeTransparency = 1
 	shopTitle.Text = "ボムの着せかえ（爆風の色も変わる）"
+	do
+		local gb = homeBtnMake(pShop, "ガチャ", UDim2.fromOffset(130, 44), UDim2.new(1, -8, 0, 0), Vector2.new(1, 0))
+		gb.Activated:Connect(function()
+			sfx("sfx_tap", 0.6)
+			BX.gOpen()
+		end)
+	end
 	type BCard = { b: ImageButton, bl: TextLabel, price: TextLabel, id: string, tile: ImageLabel, glow: ImageLabel, coin: ImageLabel }
 	local bCards: { BCard } = {}
 	-- ボムが増えても入るように、たてにスクロール
@@ -2311,8 +2322,8 @@ do
 					ev:FireServer({ t = "bombSkin", k = id })
 					toast(name .. "をつけた")
 				end
-			elseif bk.code then
-				toast("プレゼントのコードで手に入ります")
+			elseif bk.code or bk.gacha then
+				toast(if bk.gacha then "ガチャで手に入ります" else "プレゼントのコードで手に入ります")
 			elseif prof.coins >= price then
 				ev:FireServer({ t = "buyBomb", k = id })
 				toast(name .. "を買った！")
@@ -2345,8 +2356,8 @@ do
 					bk = b
 				end
 			end
-			local codeOnly = bk ~= nil and bk.code ~= nil
-			bc.price.Text = if own then "持っている" elseif codeOnly then "コード限定" else (if bk then tostring(bk.price) else "")
+			local codeOnly = bk ~= nil and (bk.code ~= nil or bk.gacha == true)
+			bc.price.Text = if own then "持っている" elseif codeOnly then (if bk and bk.gacha then "ガチャ限定" else "コード限定") else (if bk then tostring(bk.price) else "")
 			bc.price.TextColor3 = if own then Color3.fromRGB(150, 230, 255) else YEL
 			bc.coin.Visible = not own and not codeOnly
 			setImg(bc.tile, if cur == bc.id then "dTileGold" else "dTile")
@@ -2356,7 +2367,7 @@ do
 			elseif own then
 				btnState(bc.b, bc.bl, "つける", true)
 			elseif codeOnly then
-				btnState(bc.b, bc.bl, "コードで入手", false)
+				btnState(bc.b, bc.bl, if bk and bk.gacha then "ガチャで入手" else "コードで入手", false)
 			else
 				btnState(bc.b, bc.bl, "買う", prof.coins >= (if bk then bk.price else 0))
 			end
@@ -2613,7 +2624,7 @@ do
 			if own then
 				btnState(r.b, r.bl, "加入ずみ", false, true)
 			else
-				r.l.Text ..= "\n<font color=\"#FFD21E\">" .. (if c.unlock then c.unlock.text else "") .. "で仲間に</font>"
+				r.l.Text ..= "\n<font color=\"#FFD21E\">" .. (if c.unlock then c.unlock.text else "") .. (if c.unlock and c.unlock.gacha then "" else "で仲間に") .. "</font>"
 			end
 		end
 		local who = curWho()
@@ -3579,6 +3590,7 @@ do
 		end
 		drawHome()
 		BX.draw()
+		BX.gDraw()
 		drawSide()
 		drawPanel()
 	end
@@ -4313,7 +4325,7 @@ do
 		tl.Text = c.trait
 		b.Activated:Connect(function()
 			if prof and not prof.own[c.id] then
-				toast(c.name .. "は" .. (if c.unlock then c.unlock.text else "ストーリーをクリア") .. "すると仲間になります")
+				toast(c.name .. "は" .. (if c.unlock and c.unlock.gacha then "ガチャで手に入ります" else (if c.unlock then c.unlock.text else "ストーリーをクリア") .. "すると仲間になります"))
 				return
 			end
 			sfx("sfx_tap", 0.5)
@@ -4739,7 +4751,7 @@ do
 	end
 
 	-- ためのオーラ（発動まで足元が光る）
-	local AURA = { minato = "oMiSpark", chloe = "oChCircle", rin = "oRiMark", serena = "oSeCircle", hanachan = "oHaPaw", surao = "oSuSpark", sanen = "oSaPaw" }
+	local AURA = { minato = "oMiSpark", chloe = "oChCircle", rin = "oRiMark", serena = "oSeCircle", hanachan = "oHaPaw", surao = "oSuSpark", sanen = "oSaPaw", nqserena = "oNqMoon", kaito = "oKaTrail" }
 	ougiStart = function(m: any)
 		sfx("sfx_full", 0.8)
 		sfx("sfx_special", 0.6)
@@ -4766,6 +4778,16 @@ do
 
 	ougiFx = function(m: any)
 		local k = m.k
+		if k == "guard" then
+			-- ロイヤルガード：1回だけダメージをふせいだ
+			local gx, gy = avPos(m.uid)
+			if gx and gy then
+				flash("oNqBurst", gx, gy, kForWidth("oNqBurst", T * 1.4), 0.5, { top = true }, 1.4)
+				flash("oNqCrown", gx, gy - 0.6, kForWidth("oNqCrown", T * 0.6), 0.6, { top = true }, 1.2)
+			end
+			sfx("sfx_item", 0.7)
+			return
+		end
 		sfx("sfx_special", 0.9)
 		if k == "minato" then
 			-- 星の軌跡と、通り道の連続爆発
@@ -4905,6 +4927,88 @@ do
 			end
 			task.delay(dur * 0.5, function()
 				shakeCam(0.8, 0.3)
+			end)
+		elseif k == "kaito" then
+			-- 自転車で走りぬけ、通り道に配達ボックスを置いていく（爆発は boom で出る）
+			local c = m.cells or {}
+			local dx, dy = m.dx or 1, m.dy or 0
+			local fr = if dx < 0 then "L" else ""
+			local sx, sy = m.x - dx, m.y - dy
+			local last = c[#c] or { m.x + dx, m.y + dy }
+			local ex, ey = last[1] + dx * 2, last[2] + dy * 2
+			local bike = newSpr("oKaBike1" .. fr, kForWidth("oKaBike1", T * 1.9), { fz = T * 0.2 })
+			sprAt(bike, sx, sy)
+			local dist = math.abs(ex - sx) + math.abs(ey - sy)
+			local dur = math.clamp(dist * 0.04, 0.3, 0.7)
+			TS:Create(bike.att, TweenInfo.new(dur, Enum.EasingStyle.Linear), { WorldPosition = Vector3.new(ex * T, 0.05, ey * T + bike.fz) }):Play()
+			local run = true
+			task.spawn(function()
+				local n = 0
+				local t0 = os.clock()
+				while run do
+					n += 1
+					sprSet(bike, (if n % 2 == 0 then "oKaBike1" else "oKaBike2") .. fr)
+					local q = math.clamp((os.clock() - t0) / dur, 0, 1)
+					local tx, ty = sx + (ex - sx) * q - dx * 0.8, sy + (ey - sy) * q - dy * 0.8
+					local tr = newSpr("oKaTrail" .. fr, kForWidth("oKaTrail", T * 1.3), { fz = T * 0.4 })
+					if dy ~= 0 then
+						tr.img.Rotation = if dy > 0 then 90 else -90
+					end
+					sprAt(tr, tx, ty)
+					TS:Create(tr.img, TweenInfo.new(0.3), { ImageTransparency = 1 }):Play()
+					task.delay(0.32, function()
+						sprKill(tr)
+					end)
+					task.wait(0.07)
+				end
+			end)
+			task.delay(dur, function()
+				run = false
+				sprKill(bike)
+			end)
+			local dl = m.delay or 1
+			for _, dp in (m.drops or {}) do
+				local along = math.abs((dp[1] - sx) * dx + (dp[2] - sy) * dy)
+				local tIn = math.clamp(along / math.max(dist, 1), 0, 1) * dur
+				task.delay(tIn, function()
+					local box = newSpr("oKaBox", kForWidth("oKaBox", T * 0.85), { fz = T * 0.2 })
+					sprAt(box, dp[1], dp[2])
+					sfx("sfx_put", 0.6)
+					task.delay(math.max(0.1, dl - tIn - 0.3), function()
+						if box.img.Parent then
+							TS:Create(box.img, TweenInfo.new(0.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 3, true), { ImageColor3 = Color3.fromRGB(255, 120, 120) }):Play()
+						end
+					end)
+					task.delay(math.max(0.15, dl - tIn), function()
+						sprKill(box)
+					end)
+				end)
+			end
+			task.delay(dl, function()
+				shakeCam(1.0, 0.4)
+			end)
+		elseif k == "nqserena" then
+			-- 敵の足元に王冠の影 → 王冠が落ちてきて、はじける
+			local d = m.delay or 1
+			local w = 1 + 2 * (m.r or 0)
+			for i, cc in (m.cells or {}) do
+				local mk = newSpr("oNqMark", kForWidth("oNqMark", T * 1.05 * w), { flat = true })
+				sprAt(mk, cc[1], cc[2])
+				local cr = newSpr("oNqCrown", kForWidth("oNqCrown", T * 0.9 * math.min(w, 2)), { fz = T * 0.25 })
+				sprAt(cr, cc[1], cc[2], T * 5)
+				local off = cr.bb.StudsOffset
+				TS:Create(cr.bb, TweenInfo.new(d, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { StudsOffset = off - Vector3.new(0, T * 5, 0) }):Play()
+				task.delay(d, function()
+					sprKill(cr)
+					sprKill(mk)
+					flash("oNqBurst", cc[1], cc[2], kForWidth("oNqBurst", T * 1.5 * math.min(w, 2.4)), 0.55, { top = true }, 1.5)
+					if i == 1 then
+						sfx("sfx_boom", 0.8)
+					end
+				end)
+			end
+			task.delay(d, function()
+				shakeCam(1.0, 0.4)
 			end)
 		elseif k == "surao" then
 			-- 燃えるボールをけって、止まったところで 3×3 の爆発
@@ -5484,6 +5588,12 @@ ev.OnClientEvent:Connect(function(m)
 		if not homeGui.Enabled then
 			ougiFx(m)
 		end
+	elseif m.t == "guard" then
+		if not homeGui.Enabled then
+			ougiFx({ k = "guard", uid = m.uid })
+		end
+	elseif m.t == "gachaRes" then
+		BX.gRes(m)
 	elseif m.t == "burst" then
 		if not homeGui.Enabled then
 			burstFx(m.x, m.y, m.r)

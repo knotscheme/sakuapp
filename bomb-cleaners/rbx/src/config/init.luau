@@ -60,6 +60,7 @@ M.Characters = {
 	{ id = "hanachan", name = "はなちん", color = Color3.fromRGB(255, 150, 190), speed = 1.05, growSpeed = 0.01, itemRate = 1.1, growItem = 0.02, cost = 0, trait = "足とアイテムがちょっとずつ", noStory = true, unlock = { code = "HANACHAN", text = "コード「HANACHAN」を入力" } },
 	{ id = "surao", name = "SURAO", color = Color3.fromRGB(110, 215, 195), blast = 1, blastAt = 8, fuse = 2.4, growFuse = -0.03, cost = 0, trait = "爆風と爆発がちょっとずつ", noStory = true, unlock = { code = "SURAO", text = "コード「SURAO」を入力" } },
 	{ id = "nqserena", name = "クイーンセレナ", color = Color3.fromRGB(170, 110, 230), speed = 1.05, growSpeed = 0.01, blast = 1, blastAt = 7, itemRate = 1.15, growItem = 0.02, cost = 0, trait = "足・爆風・アイテムがちょっとずつ", noStory = true, unlock = { gacha = true, text = "ガチャで手に入る" } },
+	{ id = "kaito", name = "カイト", color = Color3.fromRGB(60, 190, 190), speed = 1.12, growSpeed = 0.015, fuse = 2.4, growFuse = -0.02, cost = 0, trait = "足が速く、爆発もちょっと早い", noStory = true, unlock = { gacha = true, text = "ガチャで手に入る" } },
 	{ id = "sanen", name = "SANEN", color = Color3.fromRGB(200, 225, 70), speed = 1.08, growSpeed = 0.01, fuse = 2.3, growFuse = -0.03, cost = 0, trait = "足と爆発がちょっとずつ", noStory = true, unlock = { code = "SANEN", text = "コード「SANEN」を入力" } },
 }
 M.PLAYER_CHAR = 1 -- 最初のキャラ
@@ -111,6 +112,7 @@ M.Upg = {
 		hanachan = { "item", "irate", "gauge", "item", "inv", "spd", "irate", "item", "fuse", "gauge", "gstart", "irate", "inv", "item", "spd", "fuse", "spd", "irate", "irate", "bomb", "o1", "sp", "hp", "o2" },
 		surao = { "gauge", "gauge", "fuse", "item", "inv", "spd", "gauge", "fuse", "fuse", "gauge", "gstart", "item", "inv", "inv", "spd", "gauge", "spd", "gauge", "blast", "bomb", "o1", "sp", "hp", "o2" },
 		sanen = { "spd", "gauge", "fuse", "gauge", "inv", "spd", "spd", "spd", "fuse", "gauge", "gstart", "item", "inv", "inv", "spd", "fuse", "spd", "gauge", "spd", "bomb", "o1", "sp", "hp", "o2" },
+		kaito = { "spd", "fuse", "gauge", "spd", "inv", "irate", "spd", "fuse", "gauge", "spd", "gstart", "item", "inv", "fuse", "spd", "gauge", "spd", "fuse", "blast", "bomb", "o1", "sp", "hp", "o2" },
 		nqserena = { "gauge", "spd", "irate", "item", "inv", "fuse", "gauge", "spd", "fuse", "gauge", "gstart", "irate", "inv", "item", "spd", "fuse", "spd", "gauge", "blast", "bomb", "o1", "sp", "hp", "o2" },
 		serena = { "irate", "gauge", "irate", "item", "inv", "spd", "irate", "irate", "fuse", "gauge", "gstart", "item", "inv", "gauge", "spd", "fuse", "spd", "irate", "irate", "bomb", "o1", "sp", "hp", "o2" },
 	},
@@ -122,6 +124,7 @@ M.Upg = {
 		rin = { o1 = { n = "メカボム増量", ic = "biBomb", desc = "メカボムが6→9個" }, o2 = { n = "早爆メカ", ic = "bcTimer", desc = "メカボムの爆発が1秒→0.6秒" } },
 		hanachan = { o1 = { n = "おみやげダッシュ", ic = "bcGift", desc = "ヒョウの通り道にアイテムが落ちる（3個まで）" }, o2 = { n = "ワイドヒョウ", ic = "biSpd", desc = "ヒョウの幅が3→5マス" } },
 		surao = { o1 = { n = "ビッグバン", ic = "bcFire", desc = "ファイアシュートの爆発が3×3→5×5" }, o2 = { n = "スルーパス", ic = "bcDash", desc = "ボールが敵を2人までつらぬく" } },
+		kaito = { o1 = { n = "ワイド爆発", ic = "oKaBox", desc = "ボックスの爆発が2マス→3マス" }, o2 = { n = "まとめて配達", ic = "oKaTrail", desc = "置くボックスが3個→5個" } },
 		nqserena = { o1 = { n = "ロイヤルクラウン", ic = "oNqCrown", desc = "王冠が落ちる所が1マス→3×3" }, o2 = { n = "クイックドロップ", ic = "oNqMoon", desc = "王冠が落ちるまで1秒→0.6秒" } },
 		serena = { o1 = { n = "グランドフィナーレ", ic = "bcFinale", desc = "ゴールデンフィナーレの範囲が5×5→7×7" }, o2 = { n = "ゴールドシールド", ic = "bcShield", desc = "フィナーレのあと2秒無敵" } },
 		sanen = { o1 = { n = "うさぎの往復", ic = "bcEars", desc = "うさぎが走って戻ってくる（戻りでもう1ダメージ）" }, o2 = { n = "ワイドうさぎ", ic = "bcPaw", desc = "うさぎの幅が3→5マス" } },
@@ -136,6 +139,7 @@ M.Upg = {
 		sanen = { spd = "bcEars" },
 		serena = { irate = "bcClover" },
 		nqserena = { gauge = "oNqMoon" },
+		kaito = { spd = "oKaTrail" },
 	},
 	-- キャラごとの「とくべつ」マス
 	SP = {
@@ -144,6 +148,7 @@ M.Upg = {
 		rin = { id = "quick", n = "超はや導火線", ic = "bcQuick", desc = "導火線がさらに0.2秒みじかい" },
 		hanachan = { id = "itemGauge", n = "おはなパワー", ic = "bcFlower", desc = "アイテムを拾うと奥義ゲージ +15" },
 		surao = { id = "boxGauge", n = "ゴールハンター", ic = "bcGoal", desc = "箱を壊したときの奥義ゲージが2倍" },
+		kaito = { id = "bombDash", n = "夜のはや足", ic = "oKaTrail", desc = "ボムを置くと1.5秒、移動 +30%" },
 		nqserena = { id = "royalGuard", n = "ロイヤルガード", ic = "oNqBurst", desc = "試合ごとに最初の1回だけダメージを受けない" },
 		serena = { id = "luckyBox", n = "ラッキーボックス", ic = "bcLucky", desc = "箱からアイテムが出る確率が1.5倍" },
 		sanen = { id = "ougiDash", n = "うさぎの足", ic = "bcPaw", desc = "奥義のあと4秒、移動 +30%" },
@@ -284,6 +289,7 @@ M.Ougi = {
 	rin = { name = "メカボム・カーニバル", desc = "敵の近くにメカボムを6個ばらまく。1秒後に十字に爆発", N = 6, DELAY = 1.0, color = Color3.fromRGB(130, 230, 90) },
 	hanachan = { name = "ピンクヒョウ・ダッシュ", desc = "向いている方へピンクのヒョウが盤面の端まで走る。幅3マスの敵に1ダメージ", color = Color3.fromRGB(255, 120, 180) },
 	nqserena = { name = "ミッドナイト・クラウン", desc = "敵全員の足元に王冠の影。1秒後に王冠が落ちて、そこにいる敵に1ダメージ", DELAY = 1.0, color = Color3.fromRGB(190, 120, 255) },
+	kaito = { name = "ナイトデリバリー", desc = "向いている方へ自転車で走りぬけ、配達ボックスを3個置く。1秒後に十字に爆発して敵に1ダメージ", DELAY = 1.0, N = 3, LEN = 2, color = Color3.fromRGB(70, 210, 210) },
 	sanen = { name = "ラビット・ダッシュ", desc = "向いている方へうさぎが盤面の端まで走る。幅3マスの敵に1ダメージ", color = Color3.fromRGB(190, 230, 80) },
 	surao = { name = "ファイアシュート", desc = "向いている方へ燃えるボールをける。壁か敵に当たると3×3で爆発して1ダメージ", color = Color3.fromRGB(255, 140, 40) },
 	serena = { name = "ゴールデンフィナーレ", desc = "まわり5×5の敵に1ダメージ。範囲の箱はこわれてアイテムが必ず出る", R = 2, color = Color3.fromRGB(255, 214, 90) },
@@ -360,9 +366,9 @@ M.Gacha = {
 	DUP_COINS = 500,
 	POOL = {
 		{ id = "nqserena", kind = "char", rare = 4, w = 1, name = "クイーンセレナ" },
-		{ id = "kaito", kind = "char", rare = 3, w = 3, name = "カイト", soon = true },
+		{ id = "kaito", kind = "char", rare = 3, w = 3, name = "カイト" },
 		{ id = "crown", kind = "bomb", rare = 2, w = 7, name = "クラウンボム", soon = true },
-		{ id = "parcel", kind = "bomb", rare = 2, w = 7, name = "小包ボム", soon = true },
+		{ id = "parcel", kind = "bomb", rare = 2, w = 7, name = "小包ボム" },
 		{ id = "mirror", kind = "bomb", rare = 2, w = 6, name = "ミラーボールボム", soon = true },
 		{ id = "bpt", kind = "bpt", rare = 1, w = 20, n = 1, name = "強化ポイント +1" },
 		{ id = "c500", kind = "coins", rare = 1, w = 16, n = 500, name = "500コイン" },
@@ -390,6 +396,7 @@ M.BombSkins = {
 	{ id = "gold", name = "ゴールドボム", price = 8000 },
 	{ id = "hana", name = "はなちんボム", price = 0, code = "HANACHAN" },
 	{ id = "soccer", name = "サッカーボム", price = 0, code = "SURAO" },
+	{ id = "parcel", name = "小包ボム", price = 0, gacha = true },
 }
 
 -- プレゼントコード（大文字で書く。1人1回）。coins：コイン、char：仲間になるキャラ、bomb：ボムの着せかえ

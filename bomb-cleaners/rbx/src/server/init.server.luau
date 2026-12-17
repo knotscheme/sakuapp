@@ -1151,6 +1151,19 @@ local function placeBomb(p: P, ax: number?, ay: number?): boolean
 		end
 	end
 	ev:FireAllClients({ t = "bomb", x = cx, y = cy, fuse = fuse, uid = p.id, sk = p.bsk, big = big, fx = fromX, fy = fromY })
+	if p.bd.sp == "bombDash" then
+		-- 夜のはや足（カイト）：ボムを置くと少しのあいだ速い
+		p.dashT = math.max(p.dashT or 0, now() + 1.5)
+		if p.plr then
+			sendBuffs(p)
+			local mid = match.id
+			task.delay(1.6, function()
+				if match.id == mid and p.plr then
+					sendBuffs(p)
+				end
+			end)
+		end
+	end
 	return true
 end
 
@@ -1440,6 +1453,75 @@ local function doOugi(p: P): boolean
 				return
 			end
 			hitCells(hitSet)
+		end)
+		return true
+	elseif oid == "kaito" then
+		-- ナイトデリバリー：向いている方へ自転車で走りぬけ、通り道に配達ボックスを置く。少しあとに十字に爆発
+		local O = Config.Ougi.kaito
+		local d = FDIR[p.f] or FDIR[1]
+		local path: { { number } } = {}
+		local free: { { number } } = {}
+		for i = 1, math.max(W, H) do
+			local x, y = cx + d[1] * i, cy + d[2] * i
+			if x < 1 or y < 1 or x > W or y > H then
+				break
+			end
+			table.insert(path, { x, y })
+			local col = grid[x]
+			if col and col[y] == Grid.EMPTY and inside(x, y) then
+				table.insert(free, { x, y })
+			end
+		end
+		local nBox = if bo2 then O.N + 2 else O.N
+		local len = O.LEN + (if bo1 then 1 else 0)
+		local drops: { { number } } = {}
+		if #free > 0 then
+			for j = 1, math.min(nBox, #free) do
+				local idx = math.clamp(math.floor(#free * j / (math.min(nBox, #free) + 1) + 0.5), 1, #free)
+				local c = free[idx]
+				local dup = false
+				for _, o in drops do
+					if o[1] == c[1] and o[2] == c[2] then
+						dup = true
+					end
+				end
+				if not dup then
+					table.insert(drops, c)
+				end
+			end
+		end
+		ev:FireAllClients({ t = "ougi", k = oid, uid = p.id, cells = path, drops = drops, x = cx, y = cy, dx = d[1], dy = d[2], delay = O.DELAY })
+		local mid = match.id
+		task.delay(O.DELAY, function()
+			if match.id ~= mid or match.phase ~= "play" then
+				return
+			end
+			local cells: { { any } } = {}
+			local hitSet: { [number]: boolean } = {}
+			local function addC(x: number, y: number)
+				local k = Grid.key(x, y)
+				if not hitSet[k] then
+					hitSet[k] = true
+					table.insert(cells, { x, y, "parcel" })
+				end
+			end
+			for _, c in drops do
+				addC(c[1], c[2])
+				for _, dd in FDIR do
+					for i = 1, len do
+						local x, y = c[1] + dd[1] * i, c[2] + dd[2] * i
+						local col = grid[x]
+						if not col or col[y] ~= Grid.EMPTY then
+							break
+						end
+						addC(x, y)
+					end
+				end
+			end
+			if #cells > 0 then
+				ev:FireAllClients({ t = "boom", bombs = drops, cells = cells, boxes = {}, drops = {}, treasures = {}, dur = R.BLAST_TIME })
+				hitCells(hitSet)
+			end
 		end)
 		return true
 	elseif oid == "nqserena" then
@@ -1937,7 +2019,7 @@ local function lobby(plr: Player, msg: any): boolean
 	elseif msg.t == "buyBomb" then
 		-- ボムの着せかえを買う（買ったらすぐつける）
 		local b = if type(msg.k) == "string" then BOMB_SKIN[msg.k] else nil
-		if b and not b.code and not prof.bsu[b.id] and prof.coins >= b.price then
+		if b and not b.code and not b.gacha and not prof.bsu[b.id] and prof.coins >= b.price then
 			prof.coins -= b.price
 			prof.bsu[b.id] = true
 			prof.bs = b.id
@@ -2621,6 +2703,10 @@ local function cpuThink(p: P)
 					local d = FDIR[p.f] or FDIR[1]
 					local dx, dy = qx - cx, qy - cy
 					hit = (d[1] ~= 0 and math.abs(dy) <= 1 and dx * d[1] > 0 and math.abs(dx) <= 8) or (d[2] ~= 0 and math.abs(dx) <= 1 and dy * d[2] > 0 and math.abs(dy) <= 8)
+				elseif oid == "kaito" then
+					local d = FDIR[p.f] or FDIR[1]
+					local dx, dy = qx - cx, qy - cy
+					hit = (d[1] ~= 0 and math.abs(dy) <= 2 and dx * d[1] > 0) or (d[2] ~= 0 and math.abs(dx) <= 2 and dy * d[2] > 0)
 				elseif oid == "hanachan" or oid == "sanen" then
 					local d = FDIR[p.f] or FDIR[1]
 					local dx, dy = qx - cx, qy - cy

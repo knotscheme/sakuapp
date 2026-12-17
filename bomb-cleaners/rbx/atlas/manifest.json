@@ -7,19 +7,19 @@
    },
    {
     "file": "ch_1.png",
-    "sha": "53c59e92c61ade8427f993b3fc282de9b88cb699"
+    "sha": "cf9ed8d8a27d24587ddfd4e54476a95da457ef7f"
    },
    {
     "file": "ch_2.png",
-    "sha": "9407b00942248749082f457de2dacd7fe22efdb0"
+    "sha": "28062300c6c573468ee3886de93449f56fa1f0c2"
    },
    {
     "file": "ch_3.png",
-    "sha": "2ca5058f0b2d105bec25c7daecfdc8cba3b619bb"
+    "sha": "0764e3f80c7b53793f9e5d2533a259c051af9fb0"
    },
    {
     "file": "ch_4.png",
-    "sha": "94a0c05d987e076b862f36b5be6d0b7451077840"
+    "sha": "8a4d67116c517925bd4d61765a7a540a8e81f8c5"
    }
   ]
  },
@@ -27,15 +27,15 @@
   "files": [
    {
     "file": "st_0.png",
-    "sha": "83637a4d088954330c435d7bccf24934b764eb82"
+    "sha": "0e1734468ae43c55c9dae6889dc02b1b25195141"
    },
    {
     "file": "st_1.png",
-    "sha": "bcb56adbeed2115291b1d9b6b18c28556c8855f7"
+    "sha": "af8193d568ffe6308cb96a9f810fb115a7a43b9f"
    },
    {
     "file": "st_2.png",
-    "sha": "1fe0e48ad3639c1fc406571187193f48f2fa06cf"
+    "sha": "20725ba660c6f54a832a172a6457f4087cf3a850"
    }
   ]
  },
@@ -43,11 +43,11 @@
   "files": [
    {
     "file": "ui_0.png",
-    "sha": "1596bdd9a81927d59eb6ede406662c63893e67ff"
+    "sha": "b908cf6e021e7ec32e88ea1172d835997a0a96b4"
    },
    {
     "file": "ui_1.png",
-    "sha": "4a5c441cda62d7c5b16c0b38020b45eefaa54463"
+    "sha": "57e6e6589b2fae4bb0560a596d3437e5294c9d9a"
    }
   ]
  },
@@ -288,6 +288,10 @@
    {
     "file": "act_nqserena.png",
     "sha": "a21b9d665d4452ee775aadceabc4c2a1e5ef6ccb"
+   },
+   {
+    "file": "act_kaito.png",
+    "sha": "6a4ac6003b75896f95c86e9b89a52366b34fd197"
    },
    {
     "file": "act_minatokimono.png",
