@@ -3635,7 +3635,31 @@ do
 		kv.Size = UDim2.fromScale(1, 1)
 		kv.ZIndex = 2
 		kv.Parent = kvF
-		TS:Create(kv, TweenInfo.new(7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Position = UDim2.fromScale(0.5, 0.49), Size = UDim2.fromScale(1.04, 1.04) }):Play()
+		do
+			-- 横に長いわくでは、絵を横はばに合わせて上を見せる（頭が切れないように。足もとは下の帯で隠れる）
+			local function fitKv()
+				local w, h = kvF.AbsoluteSize.X, kvF.AbsoluteSize.Y
+				if h <= 0 then
+					return
+				end
+				local ih = w * 756 / 1008
+				if ih > h then
+					local u = kvF.Size.Y.Offset / h -- 画面の点 → UI の大きさ（UIScale の分）
+					kv.AnchorPoint = Vector2.new(0.5, 0)
+					kv.Size = UDim2.new(1, 0, 0, ih * u)
+					kv.Position = UDim2.new(0.5, 0, 0, -(ih - h) * 0.12 * u)
+				else
+					kv.AnchorPoint = Vector2.new(0.5, 0.5)
+					kv.Size = UDim2.fromScale(1, 1)
+					kv.Position = UDim2.fromScale(0.5, 0.5)
+				end
+			end
+			kvF:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitKv)
+			task.defer(fitKv)
+			local ks = Instance.new("UIScale")
+			ks.Parent = kv
+			TS:Create(ks, TweenInfo.new(7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Scale = 1.04 }):Play()
+		end
 		local frame = tileImg("dTileGold", ui, UDim2.new(1, -426, 0, 304), UDim2.fromOffset(159, 70))
 		frame.ZIndex = 1
 		kvF.ZIndex = 2
