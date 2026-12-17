@@ -539,6 +539,37 @@ def _menu_icons():
         box.alpha_composite(im, ((BW - im.width) // 2, BH - im.height))
         add(nm, box, 0.5, 0.5)
 _menu_icons()
+
+def _glyphs():
+    """右上の小さなボタンの記号（設定の歯車・音あり・音なし）。こい灰色で描く"""
+    import math as _m
+    C = (42, 42, 42, 255)
+    N = 256
+    def gear():
+        im = Image.new('RGBA', (N, N), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        cx = cy = N / 2
+        for k in range(8):
+            a = k * _m.pi / 4
+            pts = []
+            for da, r in ((-0.2, 70), (-0.13, 108), (0.13, 108), (0.2, 70)):
+                pts.append((cx + r * _m.cos(a + da), cy + r * _m.sin(a + da)))
+            d.polygon(pts, fill=C)
+        d.ellipse((cx - 84, cy - 84, cx + 84, cy + 84), fill=C)
+        d.ellipse((cx - 36, cy - 36, cx + 36, cy + 36), fill=(0, 0, 0, 0))
+        return im
+    def speaker(off):
+        im = Image.new('RGBA', (N, N), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        d.polygon([(40, 96), (84, 96), (136, 50), (136, 206), (84, 160), (40, 160)], fill=C)
+        if off:
+            d.line([(160, 92), (224, 164)], fill=C, width=22)
+            d.line([(224, 92), (160, 164)], fill=C, width=22)
+        else:
+            d.arc((112, 78, 192, 178), -50, 50, fill=C, width=18)
+            d.arc((112, 40, 236, 216), -50, 50, fill=C, width=18)
+        return im
+    for nm, im in (('gGear', gear()), ('gSnd', speaker(False)), ('gSndOff', speaker(True))):
+        add(nm, im.resize((72, 72), Image.LANCZOS), 0.5, 0.5)
+_glyphs()
 SOFT[0] = False
 SOFT[0] = False
 

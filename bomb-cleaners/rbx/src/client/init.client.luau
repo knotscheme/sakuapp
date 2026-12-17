@@ -475,7 +475,7 @@ local buffEnd: { [string]: number }
 local myXb = 0 -- ボム数アップの数
 local myStk: { [string]: number } = {} -- 重ねたアイテムの数
 -- 強化ボード：bsp 速さ、dash うさぎの足（この時刻まで速い）、open/draw ボード画面（下で作る）
-local BX = { bsp = 0, dash = 0, open = function(_c: string) end, draw = function() end, gOpen = function() end, gRes = function(_m: any) end, gDraw = function() end, pr = false, today = 0, gTabFree = nil :: TextLabel?, actFace = {} :: { [string]: { number } } }
+local BX = { bsp = 0, dash = 0, open = function(_c: string) end, draw = function() end, gOpen = function() end, gRes = function(_m: any) end, gDraw = function() end, pr = false, today = 0, gTabFree = nil :: TextLabel?, homeSnd = nil :: ImageLabel?, actFace = {} :: { [string]: { number } } }
 local myAv
 local myArrow: BillboardGui? -- 自分の頭の上の矢印
 local killBomb
@@ -1270,6 +1270,9 @@ do
 			b.ImageTransparency = if muted then 0.55 else 0
 		end
 		sndGrp.Volume = if muted then 0 else 0.6
+		if BX.homeSnd then
+			setImg(BX.homeSnd, if muted then "gSndOff" else "gSnd")
+		end
 	end
 	local function muteBtn(parent: Instance, size: number, pos: UDim2, anchor: Vector2)
 		local b = Instance.new("ImageButton")
@@ -1301,17 +1304,34 @@ do
 		stList.Visible = not stList.Visible
 	end)
 	muteHome = function(parent: Instance)
-		muteBtn(parent, 50, UDim2.new(1, -16, 0, 10), Vector2.new(1, 0))
-		-- 設定（音量など）
-		local gb = Instance.new("ImageButton")
-		gb.BackgroundTransparency = 1
-		gb.ScaleType = Enum.ScaleType.Fit
-		gb.Size = UDim2.fromOffset(46, 46)
-		gb.Position = UDim2.new(1, -76, 0, 12)
-		gb.AnchorPoint = Vector2.new(1, 0)
-		setImg(gb :: any, "dGear")
-		gb.Parent = parent
-		gb.Activated:Connect(function()
+		-- ホームの右上：白い四角に黒ふちの小さなボタン（下のメニューとそろえる）
+		local function sq(x: number, glyph: string, onTap: () -> ()): ImageLabel
+			local b = Instance.new("TextButton")
+			b.Text = ""
+			b.AutoButtonColor = true
+			b.BackgroundColor3 = Color3.fromRGB(246, 241, 228)
+			b.Size = UDim2.fromOffset(42, 42)
+			b.AnchorPoint = Vector2.new(1, 0)
+			b.Position = UDim2.new(1, x, 0, 12)
+			b.Parent = parent
+			Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
+			local st = Instance.new("UIStroke")
+			st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			st.Color = Color3.new(0, 0, 0)
+			st.Thickness = 3
+			st.Parent = b
+			local g = uimg(glyph, b, UDim2.fromOffset(28, 28), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
+			b.Activated:Connect(function()
+				sfx("sfx_tap", 0.5)
+				onTap()
+			end)
+			return g
+		end
+		BX.homeSnd = sq(-16, "gSnd", function()
+			muted = not muted
+			drawMute()
+		end)
+		sq(-66, "gGear", function()
 			openPanelRef("settings")
 		end)
 		drawMute()
