@@ -355,8 +355,11 @@ local function draw()
 					if b and b:IsA("BasePart") then
 						b.LocalTransparencyModifier = if i <= prof.gate then 1 else 0
 						for _, d in b:GetChildren() do
-							if d:IsA("SurfaceGui") or d:IsA("BillboardGui") then
+							if d:IsA("SurfaceGui") then
 								d.Enabled = i > prof.gate
+							elseif d:IsA("BillboardGui") then
+								-- 文字は次のゲートだけ
+								d.Enabled = i == prof.gate + 1
 							end
 						end
 					end
@@ -1489,6 +1492,8 @@ task.spawn(function()
 			table.insert(lines, "スーパーわさび ×3　あと " .. mmss(prof.boost - now))
 		end
 		evL.Text = table.concat(lines, "\n")
+		-- 飛んでいるあいだは出さない（すっきり）
+		evL.Visible = mode == "idle"
 		evL.Size = UDim2.fromOffset(330, 26 * #lines)
 		task.wait(1)
 	end
@@ -1516,15 +1521,15 @@ setGold = function(i: number)
 	local head = m:FindFirstChild("Head") :: BasePart?
 	if head then
 		local bb = Instance.new("BillboardGui")
-		bb.Size = UDim2.fromOffset(180, 40)
+		bb.Size = UDim2.fromOffset(120, 30)
 		bb.StudsOffset = Vector3.new(0, 4.2, 0)
-		bb.AlwaysOnTop = true
+		bb.MaxDistance = 120
 		bb.LightInfluence = 0
 		bb.Adornee = head
 		bb.Parent = head
-		local l = txt(bb, UDim2.fromScale(1, 1), UDim2.new(), 22, YEL)
+		local l = txt(bb, UDim2.fromScale(1, 1), UDim2.new(), 17, YEL)
 		l.TextStrokeTransparency = 0
-		l.Text = "金のお客さん お代×" .. Cfg.GOLD_PAY
+		l.Text = "金のお客さん"
 		table.insert(goldFx, bb)
 		local pe = Instance.new("ParticleEmitter")
 		pe.Texture = IMG.fxSpark or ""
