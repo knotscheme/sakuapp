@@ -106,18 +106,14 @@ local function buildShop()
 		if d:IsA("BasePart") and d.Transparency < 1 then
 			local c = d.Color
 			if c == wood or c == Color3.fromRGB(230, 200, 160) then
-				d.Material = Enum.Material.WoodPlanks
 				d.CastShadow = true
 			elseif c == Color3.fromRGB(200, 50, 50) then
-				d.Material = Enum.Material.ClayRoofTiles
 				d.CastShadow = true
 			elseif c == Color3.fromRGB(30, 50, 110) then
-				d.Material = Enum.Material.Fabric
 			end
 		end
 	end
-	floor.Material = Enum.Material.Slate
-	floor.Color = Color3.fromRGB(200, 190, 175)
+	floor.Color = Color3.fromRGB(235, 222, 195)
 	-- 囲い：道や町には入れない（見えない壁＋木のさく）
 	for _, w in { { Vector3.new(1, 30, 62), CFrame.new(5.5, 15, 0) }, { Vector3.new(1, 30, 62), CFrame.new(-50.5, 15, 0) }, { Vector3.new(58, 30, 1), CFrame.new(-22, 15, 30.5) }, { Vector3.new(58, 30, 1), CFrame.new(-22, 15, -30.5) } } do
 		local wall = part(w[1], w[2], Color3.new(1, 1, 1), f)
@@ -146,7 +142,8 @@ end
 
 local M_ = Enum.Material
 local function mat(p: BasePart, m: Enum.Material, shadow: boolean?): BasePart
-	p.Material = m
+	-- 明るい低ポリ風：光る物以外はつるっとした単色
+	p.Material = if m == M_.Neon or m == M_.ForceField then m else M_.SmoothPlastic
 	if shadow then
 		p.CastShadow = true
 	end
@@ -160,7 +157,7 @@ local function buildGround()
 	local endX = 3400
 	local gm = { M_.Grass, M_.Cobblestone, M_.Concrete, M_.Grass, M_.SmoothPlastic, M_.Slate }
 	local rm = { M_.Asphalt, M_.Asphalt, M_.Asphalt, M_.Ground, M_.Glass, M_.Slate }
-	local rc = { Color3.fromRGB(80, 80, 88), Color3.fromRGB(80, 80, 88), Color3.fromRGB(80, 80, 88), Color3.fromRGB(150, 115, 80), Color3.fromRGB(230, 236, 255), Color3.fromRGB(150, 150, 145) }
+	local rc = { Color3.fromRGB(232, 218, 190), Color3.fromRGB(232, 218, 190), Color3.fromRGB(165, 165, 170), Color3.fromRGB(150, 115, 80), Color3.fromRGB(230, 236, 255), Color3.fromRGB(150, 150, 145) }
 	for i, a in Cfg.AREAS do
 		local x0 = if i == 1 then 10 else a.x
 		local x1 = if Cfg.AREAS[i + 1] then Cfg.AREAS[i + 1].x else endX
@@ -181,7 +178,7 @@ local function buildGround()
 		if i <= 3 then
 			-- 石の歩道
 			for _, z in { -11, 11 } do
-				mat(part(Vector3.new(x1 - x0, 0.35, 6), CFrame.new(cx, 0.12, z), Color3.fromRGB(205, 198, 185), f), M_.Slate)
+				mat(part(Vector3.new(x1 - x0, 0.35, 6), CFrame.new(cx, 0.12, z), Color3.fromRGB(242, 236, 222), f), M_.Slate)
 			end
 		end
 	end
@@ -270,15 +267,41 @@ local function machiya(f: Instance, x: number, side: number, w: number, two: boo
 	end
 end
 
--- 松・桜
+-- 松・桜（低ポリ：角ばったブロックを回して重ねる）
+local function blob(f: Instance, pos: Vector3, sz: Vector3, col: Color3, seed: number)
+	local r = CFrame.Angles(rnd(seed, 1) * 1.2, rnd(seed, 2) * 6.3, rnd(seed, 3) * 1.2)
+	mat(part(sz, CFrame.new(pos) * r, col, f), M_.SmoothPlastic, true)
+end
 local function tree(f: Instance, pos: Vector3, h: number, kind: string)
-	mat(part(Vector3.new(1, h * 0.5, 1), CFrame.new(pos + Vector3.new(0, h * 0.25, 0)), Color3.fromRGB(100, 70, 50), f, Enum.PartType.Cylinder), M_.Wood).CFrame = CFrame.new(pos + Vector3.new(0, h * 0.25, 0)) * CFrame.Angles(0, 0, math.rad(90))
-	local col = if kind == "sakura" then Color3.fromRGB(255, 185, 205) else Color3.fromRGB(50, 120, 70)
-	for k = 1, 4 do
-		local o = Vector3.new(math.sin(k * 1.7) * h * 0.18, h * (0.5 + k * 0.08), math.cos(k * 1.7) * h * 0.18)
-		local sz = h * (0.42 - k * 0.04)
-		mat(part(Vector3.new(sz, sz * 0.8, sz), CFrame.new(pos + o), col, f, Enum.PartType.Ball), M_.Grass, true)
+	local seed = math.floor(pos.X * 7 + pos.Z * 13)
+	local lean = (rnd(seed, 4) - 0.5) * 0.3
+	local trunk = part(Vector3.new(1.1, h * 0.6, 1.1), CFrame.new(pos + Vector3.new(0, h * 0.3, 0)) * CFrame.Angles(0, 0, lean), Color3.fromRGB(120, 78, 50), f)
+	mat(trunk, M_.SmoothPlastic, true)
+	local top = pos + Vector3.new(-math.sin(lean) * h * 0.6, h * 0.6, 0)
+	if kind == "sakura" then
+		local c1, c2 = Color3.fromRGB(255, 170, 200), Color3.fromRGB(250, 140, 180)
+		for k = 1, 6 do
+			local o = Vector3.new((rnd(seed, k + 10) - 0.5) * h * 0.55, (rnd(seed, k + 20) - 0.3) * h * 0.3, (rnd(seed, k + 30) - 0.5) * h * 0.55)
+			local s0 = h * (0.3 + rnd(seed, k + 40) * 0.15)
+			blob(f, top + o, Vector3.new(s0, s0 * 0.8, s0), if k % 2 == 0 then c1 else c2, seed + k)
+		end
+	else
+		-- 松：平たい葉のかたまりを段に
+		local g1, g2 = Color3.fromRGB(60, 150, 70), Color3.fromRGB(45, 125, 60)
+		for k = 0, 2 do
+			local w = h * (0.55 - k * 0.12)
+			local o = Vector3.new((rnd(seed, k + 50) - 0.5) * h * 0.3, -h * 0.12 + k * h * 0.16, (rnd(seed, k + 60) - 0.5) * h * 0.3)
+			local cf = CFrame.new(top + o) * CFrame.Angles(0, rnd(seed, k + 70) * 6.3, (rnd(seed, k + 80) - 0.5) * 0.25)
+			mat(part(Vector3.new(w, h * 0.09, w * 0.8), cf, if k % 2 == 0 then g1 else g2, f), M_.SmoothPlastic, true)
+		end
 	end
+end
+
+-- 低ポリの岩（灰色に こけの緑）
+local function rock(f: Instance, pos: Vector3, s0: number, seed: number)
+	blob(f, pos + Vector3.new(0, s0 * 0.25, 0), Vector3.new(s0, s0 * 0.6, s0 * 0.8), Color3.fromRGB(165, 165, 160), seed)
+	local r = CFrame.Angles(0, rnd(seed, 2) * 6.3, 0)
+	mat(part(Vector3.new(s0 * 0.75, s0 * 0.15, s0 * 0.6), CFrame.new(pos + Vector3.new(0, s0 * 0.52, 0)) * r * CFrame.Angles(0.15, 0, 0.1), Color3.fromRGB(110, 190, 80), f), M_.SmoothPlastic)
 end
 
 -- 石どうろう
@@ -323,6 +346,19 @@ local function buildSides()
 			end
 			x += w + 0.4
 		end
+	end
+	-- 家のうしろに桜と松、草地に岩（明るい低ポリの庭）
+	for x = 20, 440, 22 do
+		local k = math.floor(x)
+		for side = -1, 1, 2 do
+			tree(f, Vector3.new(x + rnd(k, side + 3) * 10, 0, side * (60 + rnd(k, side + 5) * 14)), 13 + rnd(k, 6) * 7, if rnd(k, side + 8) < 0.6 then "sakura" else "pine")
+		end
+		if rnd(k, 11) < 0.5 then
+			rock(f, Vector3.new(x + 6, 0, -(54 + rnd(k, 12) * 6)), 3 + rnd(k, 13) * 3, k)
+		end
+	end
+	for k = 1, 8 do
+		rock(f, Vector3.new(950 + k * 60, 0, -(28 + rnd(k, 14) * 30)), 4 + rnd(k, 15) * 5, k + 900)
 	end
 	-- 道の奥がわ（カメラに映る側）に石どうろうの街灯
 	for x = 30, 440, 28 do

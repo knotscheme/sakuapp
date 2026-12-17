@@ -745,7 +745,7 @@ end
 -- エリアで空気をかえる（月は夜）
 local function areaSky(x: number, dt: number)
 	local _, ai = Cfg.areaAt(x)
-	local want = if ai >= 6 then 21 elseif ai == 5 then 13 else 15.2
+	local want = if ai >= 6 then 21 elseif ai == 5 then 13 else 14.5
 	local k = 1 - math.exp(-dt * 1.5)
 	local cur = Lighting.ClockTime
 	Lighting.ClockTime = cur + (want - cur) * k
@@ -784,7 +784,7 @@ local function setIdle()
 	mode = "idle"
 	cam.FieldOfView = 70
 	speedF.Visible = false
-	TS:Create(Lighting, TweenInfo.new(1.2), { ClockTime = 15.2 }):Play()
+	TS:Create(Lighting, TweenInfo.new(1.2), { ClockTime = 14.5 }):Play()
 	gauge.Visible = false
 	distL.Visible = false
 	areaL.Visible = false
@@ -1373,6 +1373,18 @@ RunService.Heartbeat:Connect(function()
 end)
 
 -- ===== ネタ帳 =====
+-- とじるボタン（右上の小さな丸い ×）
+local function closeBtn(parent: Instance, z: number): TextButton
+	local x, l = btn(parent, "×", UDim2.fromOffset(44, 44), UDim2.new(1, -10, 0, 8), RED, Vector2.new(1, 0))
+	local c = x:FindFirstChildOfClass("UICorner")
+	if c then
+		c.CornerRadius = UDim.new(1, 0)
+	end
+	x.ZIndex = z
+	l.ZIndex = z + 1
+	l.TextSize = 30
+	return x
+end
 -- 右はしの小さな木の札ボタン（アイコンがあれば絵、なければ短い文字）
 local iconBtns: { GuiObject } = {}
 local function iconBtn(name: string, text: string, row: number, _col: Color3): (TextButton, TextLabel)
@@ -1407,8 +1419,7 @@ stroke(bookF, 4)
 local bookT = txt(bookF, UDim2.new(1, 0, 0, 40), UDim2.fromOffset(0, 6), 26, YEL)
 bookT.Text = "ネタ帳"
 bookT.ZIndex = 11
-local bookX = btn(bookF, "とじる", UDim2.fromOffset(100, 38), UDim2.new(1, -10, 0, 8), RED, Vector2.new(1, 0))
-bookX.ZIndex = 11
+local bookX = closeBtn(bookF, 11)
 local grid = Instance.new("Frame")
 grid.BackgroundTransparency = 1
 grid.Size = UDim2.new(1, -24, 1, -64)
@@ -1436,8 +1447,7 @@ local function panel(w: number, h: number, title: string, z: number): (Frame, Te
 	t.Name = "Title"
 	t.Text = title
 	t.ZIndex = z + 1
-	local x = btn(f, "とじる", UDim2.fromOffset(100, 38), UDim2.new(1, -10, 0, 8), RED, Vector2.new(1, 0))
-	x.ZIndex = z + 1
+	local x = closeBtn(f, z + 1)
 	x.Activated:Connect(function()
 		f.Visible = false
 	end)
@@ -1923,3 +1933,18 @@ ev.OnClientEvent:Connect(function(m: any)
 end)
 
 setIdle()
+
+-- 窓はひとつずつ：新しく開いたら、ほかは閉じる（ネタのくわしくはネタ帳の上に重ねてよい）
+local modals: { GuiObject } = { bookF, detF, dailyF, shopF, codeF, norenF }
+for _, m in modals do
+	m:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not m.Visible then
+			return
+		end
+		for _, o in modals do
+			if o ~= m and o.Visible and not (m == detF and o == bookF) then
+				o.Visible = false
+			end
+		end
+	end)
+end
