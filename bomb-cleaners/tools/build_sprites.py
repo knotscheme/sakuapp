@@ -695,8 +695,25 @@ def _ic_board(d, N):
     for i, (x, y) in enumerate(nodes):
         r = 26 if i == 0 else 20
         d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, 255) if i else (255, 205, 70, 255), outline=(24, 16, 56, 255), width=6)
-big.append(single('btnSkin.png', _round_btn(_ic_shirt)))
-big.append(single('btnBoard.png', _round_btn(_ic_board)))
+def _ic_from(half):
+    _src = Image.open(f'{RAW}/ui/icons_card.png').convert('RGB')
+    _w = _src.width // 2
+    g = Image.fromarray(key_unmix2(np.array(_src.crop((half * _w, 0, half * _w + _w, _src.height)))), 'RGBA')
+    g = g.crop(tight(np.array(g)))
+    N = 256
+    im = Image.new('RGBA', (N, N), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.ellipse((4, 4, N - 4, N - 4), fill=(110, 70, 20, 255))
+    d.ellipse((12, 12, N - 12, N - 12), fill=(255, 205, 70, 255))
+    d.ellipse((24, 24, N - 24, N - 24), fill=(28, 20, 60, 255))
+    d.ellipse((31, 31, N - 31, N - 31), fill=(100, 82, 172, 255))  # 中は少し明るく（紺のふちどりが見えるように）
+    d.ellipse((52, 40, N - 52, 120), fill=(126, 108, 198, 255))
+    im = im.filter(ImageFilter.SMOOTH)
+    g.thumbnail((150, 150), Image.LANCZOS)
+    im.alpha_composite(g, ((256 - g.width) // 2, (256 - g.height) // 2 + 2))
+    return im
+big.append(single('btnSkin.png', _ic_from(0)))
+big.append(single('btnBoard.png', _ic_from(1)))
 # 大当たり確定のシルエット：立ち絵の形を夜の色でぬりつぶし、金のふちどりと後光をつける
 _act = Image.open(f'{ATL}/act_nqserena.png').convert('RGBA')
 _al = _act.split()[3].point(lambda v: 255 if v > 90 else 0)
