@@ -3413,10 +3413,10 @@ do
 		kv.Image = IMG["g_kv"] or IMG["act_nqserena"] or ""
 		kv.AnchorPoint = Vector2.new(0.5, 0.5)
 		kv.Position = UDim2.fromScale(0.5, 0.5)
-		kv.Size = UDim2.fromScale(1.08, 1.08)
+		kv.Size = UDim2.fromScale(1, 1)
 		kv.ZIndex = 2
 		kv.Parent = kvF
-		TS:Create(kv, TweenInfo.new(7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Position = UDim2.fromScale(0.47, 0.52), Size = UDim2.fromScale(1.16, 1.16) }):Play()
+		TS:Create(kv, TweenInfo.new(7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Position = UDim2.fromScale(0.5, 0.49), Size = UDim2.fromScale(1.04, 1.04) }):Play()
 		local frame = tileImg("dTileGold", ui, UDim2.fromOffset(394, 304), UDim2.fromOffset(159, 70))
 		frame.ZIndex = 1
 		kvF.ZIndex = 2

@@ -628,27 +628,27 @@ def _shade(im, k):
     a = np.array(im).astype(np.float32)
     a[..., :3] *= k
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
-_bgk = Image.open(f'{RAW}/gacha/bg_jp.png').convert('RGBA').resize((1344, 756), Image.LANCZOS)
+_bgk = Image.open(f'{RAW}/gacha/bg_jp.png').convert('RGBA').resize((1344, 756), Image.LANCZOS).crop((168, 0, 1176, 756))  # 4:3（ガチャ画面のわくに合わせる）
 _nq = Image.open(f'{ATL}/act_nqserena.png').convert('RGBA')
 _ka = Image.open(f'{ATL}/act_kaito.png').convert('RGBA')
 _kv = _bgk.copy()
-_k2 = _fit_h(_ka, 700)
-_kv.alpha_composite(_shade(_k2, 0.92), (1344 - _k2.width - 40, 70))
-_n2 = _fit_h(_nq, 640)
-_kv.alpha_composite(_n2, (60, 110))
-for _i, (_cx, _cy, _cs) in enumerate([(640, 640, 70), (720, 600, 54), (560, 610, 48), (1250, 140, 40), (90, 120, 44)]):
-    _c = SPR[['gcC3', 'gcC4', 'gcC2', 'gcC3', 'gcC4'][_i]][0]
+_k2 = _fit_h(_ka, 600)
+_kv.alpha_composite(_shade(_k2, 0.92), (1008 - _k2.width + 10, 20))
+_n2 = _fit_h(_nq, 560)
+_kv.alpha_composite(_n2, (-10, 60))
+for _i, (_cx, _cy, _cs) in enumerate([(560, 540, 60), (630, 500, 46), (965, 90, 40), (50, 60, 44)]):
+    _c = SPR[['gcC3', 'gcC4', 'gcC3', 'gcC4'][_i]][0]
     _kv.alpha_composite(_fit_h(_c, _cs), (_cx - _cs // 2, _cy - _cs // 2))
 big.append(single('g_kv.png', _kv.convert('RGB')))
-# ステップアップの絵：5つのカプセルが階段のように上がっていき、いちばん上にクイーンセレナ
+# ステップアップの絵：5つのカプセルが階段のように上がっていき、右にクイーンセレナ
 _st = _shade(_bgk, 0.8)
 for _i in range(5):
     _c = SPR[['gcC1', 'gcC2', 'gcC3', 'gcC4', 'gcC5'][_i]][0]
-    _cs = 90 + _i * 14
-    _x, _y = 70 + _i * 150, 640 - _i * 105
+    _cs = 76 + _i * 12
+    _x, _y = 30 + _i * 95, 560 - _i * 100
     _st.alpha_composite(_fit_h(_c, _cs), (_x, _y - _cs))
-_n3 = _fit_h(_nq, 600)
-_st.alpha_composite(_n3, (1344 - _n3.width - 10, 150))
+_n3 = _fit_h(_nq, 520)
+_st.alpha_composite(_n3, (1008 - _n3.width + 30, 60))
 big.append(single('g_kv_step.png', _st.convert('RGB')))
 manifest['big'] = {'files': big}
 json.dump(manifest, open(f'{ATL}/manifest.json', 'w'), indent=1)
