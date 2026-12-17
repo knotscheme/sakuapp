@@ -3471,7 +3471,7 @@ do
 		end
 
 		-- ===== 上：題・持っているもの・とじる =====
-		local rib = uimg("resRibbon", ui, UDim2.fromOffset(240, 56), UDim2.new(0.5, 260 - 410, 0, -4), Vector2.new(0.5, 0))
+		local rib = uimg("resRibbon", ui, UDim2.fromOffset(240, 56), UDim2.new(0, 260, 0, -4), Vector2.new(0.5, 0))
 		rib.ScaleType = Enum.ScaleType.Stretch
 		local ribT = txt(rib, UDim2.new(0.7, 0, 0, 24), UDim2.new(0.5, 0, 0, 20), 18, NAVY, Vector2.new(0.5, 0.5))
 		ribT.TextStrokeTransparency = 1
@@ -3599,8 +3599,8 @@ do
 		-- ===== まん中：ピックアップの絵 =====
 		local kvF = Instance.new("Frame")
 		kvF.BackgroundColor3 = Color3.fromRGB(20, 14, 45)
-		kvF.Size = UDim2.fromOffset(366, 276)
-		kvF.Position = UDim2.new(0.5, 173 - 410, 0, 84)
+		kvF.Size = UDim2.new(1, -454, 0, 276) -- 広い画面ではまん中の絵を横に広げる
+		kvF.Position = UDim2.fromOffset(173, 84)
 		kvF.ClipsDescendants = true
 		kvF.Parent = ui
 		local kv = Instance.new("ImageLabel")
@@ -3613,7 +3613,7 @@ do
 		kv.ZIndex = 2
 		kv.Parent = kvF
 		TS:Create(kv, TweenInfo.new(7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Position = UDim2.fromScale(0.5, 0.49), Size = UDim2.fromScale(1.04, 1.04) }):Play()
-		local frame = tileImg("dTileGold", ui, UDim2.fromOffset(394, 304), UDim2.new(0.5, 159 - 410, 0, 70))
+		local frame = tileImg("dTileGold", ui, UDim2.new(1, -426, 0, 304), UDim2.fromOffset(159, 70))
 		frame.ZIndex = 1
 		kvF.ZIndex = 2
 		kvF.BackgroundTransparency = 1
@@ -3633,7 +3633,7 @@ do
 		local kvName = txt(kvF, UDim2.new(1, -24, 0, 26), UDim2.new(0, 14, 1, -54), 20, YEL)
 		kvName.ZIndex = 4
 		kvName.TextXAlignment = Enum.TextXAlignment.Left
-		local kvBadge = txt(ui, UDim2.fromOffset(150, 30), UDim2.new(0.5, 186 - 410, 0, 98), 16, Color3.new(1, 1, 1))
+		local kvBadge = txt(ui, UDim2.fromOffset(150, 30), UDim2.fromOffset(186, 98), 16, Color3.new(1, 1, 1))
 		kvBadge.ZIndex = 4
 		kvBadge.BackgroundColor3 = Color3.fromRGB(120, 50, 180)
 		kvBadge.BackgroundTransparency = 0.1
@@ -3645,7 +3645,7 @@ do
 			while true do
 				task.wait(0.35)
 				if gGui.Enabled then
-					spark(ui, ui.Size.X.Offset / 2 - 410 + math.random(190, 520), math.random(100, 330), math.random(14, 30), 4)
+					spark(ui, math.random(190, ui.Size.X.Offset - 300), math.random(100, 330), math.random(14, 30), 4)
 				end
 			end
 		end)
@@ -3653,8 +3653,8 @@ do
 		local lineup = Instance.new("Frame")
 		lineup.BackgroundColor3 = NAVY
 		lineup.BackgroundTransparency = 0.05
-		lineup.Size = UDim2.fromOffset(394, 80)
-		lineup.Position = UDim2.new(0.5, 159 - 410, 0, 384)
+		lineup.Size = UDim2.new(1, -426, 0, 80)
+		lineup.Position = UDim2.fromOffset(159, 384)
 		lineup.Parent = ui
 		Instance.new("UICorner", lineup).CornerRadius = UDim.new(0, 12)
 		local lus = Instance.new("UIStroke")
@@ -3665,11 +3665,24 @@ do
 		luL.Text = "<b>出るもの</b>\nタップで\nくわしく"
 		local previewOpen: (string) -> () = function(_id: string) end
 		do
+			-- 出るものは、ならびの右側にひとしく広げる（広い画面でも左に寄らない）
+			local n = 0
+			for _, g in GA.POOL do
+				if g.rare >= 2 then
+					n += 1
+				end
+			end
+			local row = Instance.new("Frame")
+			row.BackgroundTransparency = 1
+			row.Position = UDim2.fromOffset(90, 0)
+			row.Size = UDim2.new(1, -96, 1, 0)
+			row.Parent = lineup
 			local i = 0
 			for _, g in GA.POOL do
 				if g.rare >= 2 then
 					i += 1
-					local b = imgBtn("gfr" .. g.rare, lineup, UDim2.fromOffset(52, 66), UDim2.fromOffset(92 + (i - 1) * 59, 7))
+					local b = imgBtn("gfr" .. g.rare, row, UDim2.fromOffset(52, 66), UDim2.new((i - 0.5) / math.max(n, 1), 0, 0, 7))
+					b.AnchorPoint = Vector2.new(0.5, 0)
 					local ic = uimg(iconOf(g.id), b, UDim2.fromOffset(38, 38), UDim2.fromScale(0.5, 0.45), Vector2.new(0.5, 0.5))
 					ic.ZIndex = 2
 					if g.soon then
