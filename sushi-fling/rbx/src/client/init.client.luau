@@ -155,6 +155,13 @@ local coinL = txt(info, UDim2.new(1, -56, 0, 34), UDim2.fromOffset(48, 4), 26, Y
 coinL.TextXAlignment = Enum.TextXAlignment.Left
 local bestL = txt(info, UDim2.new(1, -56, 0, 26), UDim2.fromOffset(48, 42), 17, CREAM)
 bestL.TextXAlignment = Enum.TextXAlignment.Left
+-- のれん分けの回数（右上の小さな札）
+local norenTag = txt(info, UDim2.fromOffset(64, 22), UDim2.new(1, -6, 0, -10), 14, Color3.fromRGB(80, 45, 20), Vector2.new(1, 0))
+norenTag.BackgroundColor3 = YEL
+norenTag.BackgroundTransparency = 0
+norenTag.TextStrokeTransparency = 1
+norenTag.Visible = false
+round(norenTag, 8)
 local incL = txt(info, UDim2.new(1, -20, 0, 24), UDim2.fromOffset(12, 70), 17, GREEN)
 incL.TextXAlignment = Enum.TextXAlignment.Left
 local incN = 0
@@ -353,7 +360,9 @@ local function draw()
 		return
 	end
 	coinL.Text = "コイン " .. prof.coins
-	bestL.Text = "自己ベスト " .. math.floor(prof.best) .. " m" .. (if (prof.noren or 0) > 0 then "　のれん" .. (prof.noren + 1) .. "号店" else "")
+	bestL.Text = "自己ベスト " .. math.floor(prof.best) .. " m"
+	norenTag.Visible = (prof.noren or 0) > 0
+	norenTag.Text = (prof.noren + 1) .. "号店"
 	if prof.arm >= Cfg.ARM_MAX then
 		armL.Text = "うで力 Lv" .. prof.arm .. "\n<font size=\"15\">さいこう！</font>"
 	else
@@ -1364,7 +1373,20 @@ RunService.Heartbeat:Connect(function()
 end)
 
 -- ===== ネタ帳 =====
-local bookB = btn(ui, "ネタ帳", UDim2.fromOffset(130, 46), UDim2.fromOffset(16, 180), Color3.fromRGB(230, 120, 60))
+-- 左の小さな丸ボタン（アイコンがあれば絵、なければ短い文字）
+local function iconBtn(name: string, text: string, row: number, col: Color3): (TextButton, TextLabel)
+	local b, l = btn(ui, if IMG[name] then "" else text, UDim2.fromOffset(60, 60), UDim2.fromOffset(16, 182 + row * 68), col)
+	l.TextSize = 15
+	local c = b:FindFirstChildOfClass("UICorner")
+	if c then
+		c.CornerRadius = UDim.new(1, 0)
+	end
+	if IMG[name] then
+		img(b, name, UDim2.fromScale(0.78, 0.78), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
+	end
+	return b, l
+end
+local bookB = iconBtn("ic_book", "ネタ帳", 0, Color3.fromRGB(230, 120, 60))
 local bookF = Instance.new("Frame")
 bookF.BackgroundColor3 = NAVY
 bookF.Size = UDim2.fromOffset(560, 360)
@@ -1590,13 +1612,17 @@ end
 
 -- ===== ショップ =====
 local MPS = game:GetService("MarketplaceService")
-local shopB = btn(ui, "ショップ", UDim2.fromOffset(130, 46), UDim2.fromOffset(16, 292), Color3.fromRGB(230, 180, 40))
+local shopB = iconBtn("ic_shop", "ショップ", 2, Color3.fromRGB(230, 180, 40))
 local shopF = panel(620, 380, "ショップ", 30)
-local sndB, sndL = btn(ui, "音 ON", UDim2.fromOffset(130, 40), UDim2.fromOffset(16, 348), Color3.fromRGB(120, 120, 140))
-sndL.TextSize = 20
+local sndB, sndL = iconBtn("ic_snd", "音", 3, Color3.fromRGB(120, 120, 140))
+local sndI = sndB:FindFirstChildOfClass("ImageLabel")
 sndB.Activated:Connect(function()
 	muted = not muted
-	sndL.Text = if muted then "音 OFF" else "音 ON"
+	if sndI then
+		sndI.Image = IMG[if muted then "ic_sndoff" else "ic_snd"] or ""
+	else
+		sndL.Text = if muted then "音なし" else "音"
+	end
 	if muted then
 		bgm:Stop()
 	else
@@ -1757,7 +1783,7 @@ setGold = function(i: number)
 end
 
 -- ===== コード =====
-local codeB = btn(ui, "コード", UDim2.fromOffset(130, 46), UDim2.fromOffset(16, 236), Color3.fromRGB(90, 120, 220))
+local codeB = iconBtn("ic_code", "コード", 1, Color3.fromRGB(90, 120, 220))
 local codeF = panel(420, 220, "コード", 30)
 local codeBox = Instance.new("TextBox")
 codeBox.Size = UDim2.fromOffset(300, 50)
