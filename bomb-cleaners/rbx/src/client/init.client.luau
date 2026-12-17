@@ -475,7 +475,7 @@ local buffEnd: { [string]: number }
 local myXb = 0 -- ボム数アップの数
 local myStk: { [string]: number } = {} -- 重ねたアイテムの数
 -- 強化ボード：bsp 速さ、dash うさぎの足（この時刻まで速い）、open/draw ボード画面（下で作る）
-local BX = { bsp = 0, dash = 0, open = function(_c: string) end, draw = function() end, gOpen = function() end, gRes = function(_m: any) end, gDraw = function() end, pr = false, today = 0, gTabFree = nil :: TextLabel?, homeSnd = nil :: ImageLabel?, pz = nil :: any, stPick = function(_st: any) end, actFace = {} :: { [string]: { number } } }
+local BX = { bsp = 0, dash = 0, open = function(_c: string) end, draw = function() end, gOpen = function() end, gRes = function(_m: any) end, gDraw = function() end, pr = false, today = 0, gTabFree = nil :: TextLabel?, homeSnd = nil :: ImageLabel?, pz = nil :: any, stPick = function(_st: any) end, stJoin = function(_t: string, _a: () -> ()) end, actFace = {} :: { [string]: { number } } }
 local myAv
 local myArrow: BillboardGui? -- 自分の頭の上の矢印
 local killBomb
@@ -2083,7 +2083,7 @@ do
 	end
 
 	do
-		-- あそび方をえらぶ（ひとりで／仲間を集める）
+		-- あそび方をえらぶ（ひとりで／仲間を集める）。募集への参加もここから（使うキャラを選べる）
 		local g = Instance.new("ScreenGui")
 		g.Name = "BC_StPick"
 		g.ResetOnSpawn = false
@@ -2098,43 +2098,94 @@ do
 		dim.BackgroundTransparency = 0.45
 		dim.Size = UDim2.fromScale(1, 1)
 		dim.Parent = g
-		local box = card(g, UDim2.fromOffset(460, 300), UDim2.fromScale(0.5, 0.5))
+		local box = card(g, UDim2.fromOffset(500, 360), UDim2.fromScale(0.5, 0.5))
 		box.AnchorPoint = Vector2.new(0.5, 0.5)
 		local us = Instance.new("UIScale")
 		us.Parent = box
 		local function fit()
 			local vp = workspace.CurrentCamera.ViewportSize
-			us.Scale = math.clamp(math.min(vp.X / 620, vp.Y / 400), 0.6, 1.3)
+			us.Scale = math.clamp(math.min(vp.X / 660, vp.Y / 460), 0.6, 1.3)
 		end
 		fit()
 		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
 		local ttl = utext(box, UDim2.new(1, -30, 0, 28), UDim2.new(0.5, 0, 0, 14), 20, YEL, Vector2.new(0.5, 0))
 		local sub = utext(box, UDim2.new(1, -30, 0, 18), UDim2.new(0.5, 0, 0, 44), 14, CREAM, Vector2.new(0.5, 0))
+		-- 使うキャラ（仲間として参加するとき）
+		local useT = utext(box, UDim2.fromOffset(110, 44), UDim2.new(0, 20, 0, 72), 13, CREAM)
+		useT.TextXAlignment = Enum.TextXAlignment.Left
+		useT.TextWrapped = true
+		useT.Text = "使うキャラ\n（仲間のとき）"
+		local row = Instance.new("Frame")
+		row.BackgroundTransparency = 1
+		row.Size = UDim2.new(1, -140, 0, 48)
+		row.Position = UDim2.fromOffset(128, 70)
+		row.Parent = box
+		local ll = Instance.new("UIListLayout")
+		ll.FillDirection = Enum.FillDirection.Horizontal
+		ll.Padding = UDim.new(0, 6)
+		ll.VerticalAlignment = Enum.VerticalAlignment.Center
+		ll.Parent = row
+		local function drawRow()
+			for _, ch in row:GetChildren() do
+				if ch:IsA("GuiObject") then
+					ch:Destroy()
+				end
+			end
+			for _, c in Config.Characters do
+				if prof and prof.own[c.id] then
+					local fb = Instance.new("ImageButton")
+					fb.AutoButtonColor = false
+					fb.BackgroundColor3 = NAVY
+					fb.Size = UDim2.fromOffset(42, 42)
+					fb.Parent = row
+					Instance.new("UICorner", fb).CornerRadius = UDim.new(1, 0)
+					local stc = Instance.new("UIStroke")
+					stc.Thickness = if prof.sel == c.id then 3 else 1
+					stc.Color = if prof.sel == c.id then YEL else Color3.fromRGB(90, 90, 130)
+					stc.Parent = fb
+					local fc = uimg("face_" .. c.id, fb, UDim2.fromScale(0.92, 0.92), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
+					Instance.new("UICorner", fc).CornerRadius = UDim.new(1, 0)
+					fb.Activated:Connect(function()
+						if prof then
+							prof.sel = c.id
+							ev:FireServer({ t = "sel", c = c.id })
+							toast("使うキャラ：" .. c.name)
+							drawRow()
+						end
+					end)
+				end
+			end
+		end
 		local cur: any = nil
-		local function opt(y: number, name: string, desc: string, act: () -> ())
+		local join: any = nil
+		local function opt(y: number, name: string, desc: string, act: () -> ()): (ImageButton, TextLabel, TextLabel)
 			local ob, ol = homeBtnMake(box, name, UDim2.fromOffset(170, 54), UDim2.new(0, 24, 0, y))
 			ol.TextSize = 20
-			local d = utext(box, UDim2.fromOffset(236, 54), UDim2.new(0, 204, 0, y), 13, CREAM)
+			local d = utext(box, UDim2.fromOffset(276, 54), UDim2.new(0, 204, 0, y), 13, CREAM)
 			d.TextXAlignment = Enum.TextXAlignment.Left
 			d.TextWrapped = true
 			d.Text = desc
 			ob.Activated:Connect(function()
 				g.Enabled = false
-				if cur then
-					act()
-				end
+				act()
 			end)
+			return ob, ol, d
 		end
-		opt(76, "ひとりで", "すぐに始まります。", function()
-			ev:FireServer({ t = "story", c = cur.id, w = curWho(), d = storyDiff })
-			showTpLoad("story")
-			toast("現場へ移動中…")
+		local soloB, _, soloD = opt(132, "ひとりで", "すぐに始まります。主人公はこの編のキャラです。", function()
+			if cur then
+				ev:FireServer({ t = "story", c = cur.id, w = curWho(), d = storyDiff })
+				showTpLoad("story")
+				toast("現場へ移動中…")
+			end
 		end)
-		opt(142, "仲間を集める", "最大" .. Config.Coop.MAX .. "人。そろうか " .. Config.Coop.QUEUE_WAIT .. " 秒たつと出発します（そろわなくても出発）。", function()
-			ev:FireServer({ t = "storyQ", c = cur.id, w = curWho(), d = storyDiff })
+		local _, grpL, grpD = opt(196, "仲間を集める", "", function()
+			if join then
+				join()
+			elseif cur then
+				ev:FireServer({ t = "storyQ", c = cur.id, w = curWho(), d = storyDiff })
+			end
 		end)
-		local hint = utext(box, UDim2.new(1, -30, 0, 18), UDim2.new(0.5, 0, 0, 206), 12, Color3.fromRGB(170, 176, 220), Vector2.new(0.5, 0))
-		hint.Text = "ほかの人の募集は、右の「募集中」からタップで参加できます"
+		local hint = utext(box, UDim2.new(1, -30, 0, 18), UDim2.new(0.5, 0, 0, 262), 12, Color3.fromRGB(170, 176, 220), Vector2.new(0.5, 0))
 		local cb = homeBtnMake(box, "もどる", UDim2.fromOffset(130, 40), UDim2.new(0.5, 0, 1, -16), Vector2.new(0.5, 1))
 		cb.Activated:Connect(function()
 			g.Enabled = false
@@ -2142,12 +2193,30 @@ do
 		dim.Activated:Connect(function()
 			g.Enabled = false
 		end)
+		-- 自分のステージ：ひとりで／仲間を集める
 		BX.stPick = function(st: any)
-			cur = st
+			cur, join = st, nil
 			local ci = Stats.charIndex(curWho()) or 1
 			local dn = Config.StoryDiff[storyDiff]
 			ttl.Text = st.id .. "　" .. st.sub
 			sub.Text = Config.Characters[ci].name .. "編　" .. (if dn then dn.name else "")
+			soloB.Visible, soloD.Visible = true, true
+			grpL.Text = "仲間を集める"
+			grpD.Text = "最大" .. Config.Coop.MAX .. "人。そろうか " .. Config.Coop.QUEUE_WAIT .. " 秒で出発（そろわなくても出発）。集めた人は主人公、来てくれた人は上で選んだキャラです。"
+			hint.Text = "ほかの人の募集は、右の「募集中」からタップで参加できます"
+			drawRow()
+			g.Enabled = true
+		end
+		-- 人の募集に参加：使うキャラを選んでから
+		BX.stJoin = function(text: string, act: () -> ())
+			cur, join = nil, act
+			ttl.Text = "募集に参加"
+			sub.Text = text
+			soloB.Visible, soloD.Visible = false, false
+			grpL.Text = "参加する"
+			grpD.Text = "上で選んだキャラで参加します（主人公と同じキャラのときは別のキャラになります）。"
+			hint.Text = ""
+			drawRow()
 			g.Enabled = true
 		end
 	end
@@ -2183,10 +2252,16 @@ do
 		local row: SQRow = { b = b, l = l, stage = "", who = "minato", d = 1, run = 0 }
 		b.Activated:Connect(function()
 			if row.run > 0 then
-				ev:FireServer({ t = "storyRun", id = row.run })
-				showTpLoad("story")
+				local id = row.run
+				BX.stJoin(row.l.Text, function()
+					ev:FireServer({ t = "storyRun", id = id })
+					showTpLoad("story")
+				end)
 			elseif row.stage ~= "" then
-				ev:FireServer({ t = "storyQ", c = row.stage, w = row.who, d = row.d })
+				local c, w, d = row.stage, row.who, row.d
+				BX.stJoin(row.l.Text, function()
+					ev:FireServer({ t = "storyQ", c = c, w = w, d = d })
+				end)
 			end
 		end)
 		sRows[i] = row
