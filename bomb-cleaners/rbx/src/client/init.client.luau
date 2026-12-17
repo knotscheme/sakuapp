@@ -469,7 +469,7 @@ local buffEnd: { [string]: number }
 local myXb = 0 -- ボム数アップの数
 local myStk: { [string]: number } = {} -- 重ねたアイテムの数
 -- 強化ボード：bsp 速さ、dash うさぎの足（この時刻まで速い）、open/draw ボード画面（下で作る）
-local BX = { bsp = 0, dash = 0, open = function(_c: string) end, draw = function() end, gOpen = function() end, gRes = function(_m: any) end, gDraw = function() end, pr = false, today = 0, gTabFree = nil :: TextLabel? }
+local BX = { bsp = 0, dash = 0, open = function(_c: string) end, draw = function() end, gOpen = function() end, gRes = function(_m: any) end, gDraw = function() end, pr = false, today = 0, gTabFree = nil :: TextLabel?, actFace = {} :: { [string]: { number } } }
 local myAv
 local myArrow: BillboardGui? -- 自分の頭の上の矢印
 local killBomb
@@ -2060,6 +2060,7 @@ do
 		nqserena = { 0.63, 0.25, 0.1, 993 / 802 },
 		kaito = { 0.5, 0.11, 0.17, 714 / 1024 },
 	}
+	BX.actFace = ACT_FACE
 	-- 顔が窓の上のほう（リボンにかからない所）に、同じくらいの大きさで出るように置く
 	local function placeAct(a: ImageLabel, id: string)
 		local fdat = ACT_FACE[id] or { 0.5, 0.2, 0.18, 1 }
@@ -3830,13 +3831,19 @@ do
 			pill((GA.RARE[g.rare]).n, rareCol(g.rare), RX, 100)
 			pill(if g.soon then "近日追加" elseif have then "持っている" else "まだ持っていない", if have then Color3.fromRGB(60, 160, 90) else Color3.fromRGB(90, 90, 120), RX + 106, 120)
 			if g.kind == "char" then
+				-- 上半身（顔が大きく見えるように、顔を上のほうに合わせて切りぬく）
+				panel.ClipsDescendants = true
 				local a = Instance.new("ImageLabel")
 				a.BackgroundTransparency = 1
-				a.ScaleType = Enum.ScaleType.Fit
 				a.Image = IMG["act_" .. g.id] or ""
-				a.Size = UDim2.fromOffset(182, 254)
-				a.Position = UDim2.fromOffset(4, 8)
-				a.Parent = f
+				-- { 顔の横の位置, 顔の高さの位置, 絵の高さ }（上半身がちょうど入るように見て決めた数字）
+				local UB: { [string]: { number } } = { nqserena = { 0.6, 0.2, 540 }, kaito = { 0.52, 0.12, 640 } }
+				local fd = BX.actFace[g.id] or { 0.5, 0.2, 0.18, 1 }
+				local ub = UB[g.id] or { fd[1], fd[2], 80 / fd[3] }
+				a.Size = UDim2.fromOffset(ub[3] * fd[4], ub[3])
+				a.AnchorPoint = Vector2.new(ub[1], ub[2])
+				a.Position = UDim2.fromOffset(95, 90)
+				a.Parent = panel
 				local ci = Stats.charIndex(g.id)
 				local c = ci and Config.Characters[ci]
 				local O = Config.Ougi[g.id]
