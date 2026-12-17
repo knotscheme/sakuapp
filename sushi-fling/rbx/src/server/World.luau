@@ -1,0 +1,343 @@
+--!strict
+-- 町を部品で組む（道・屋台・かさ・お客さん・きょりの看板・ランキングの板）
+local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+local Cfg = require(RS:WaitForChild("Shared"):WaitForChild("Cfg"))
+
+local M = {}
+local root: Folder
+local boardTxt: TextLabel? = nil
+local top: { { n: string, v: number } } = {}
+local srvBest: { [number]: { n: string, v: number } } = {}
+local names: { [number]: string } = {}
+
+local function part(size: Vector3, cf: CFrame, color: Color3, parent: Instance?, shape: Enum.PartType?): Part
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Material = Enum.Material.SmoothPlastic
+	if shape then
+		p.Shape = shape
+	end
+	p.Size = size
+	p.CFrame = cf
+	p.Color = color
+	p.Parent = parent or root
+	return p
+end
+
+-- 決まった乱数（毎回同じ町になる）
+local function rnd(i: number, k: number): number
+	local v = math.sin(i * 12.9898 + k * 78.233) * 43758.5453
+	return v - math.floor(v)
+end
+
+local function label(p: BasePart, face: Enum.NormalId, text: string, size: number, col: Color3?, bg: Color3?)
+	local sg = Instance.new("SurfaceGui")
+	sg.Face = face
+	sg.CanvasSize = Vector2.new(200, 100)
+	sg.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+	sg.LightInfluence = 0
+	sg.Parent = p
+	local l = Instance.new("TextLabel")
+	l.Size = UDim2.fromScale(1, 1)
+	l.BackgroundTransparency = if bg then 0 else 1
+	l.BackgroundColor3 = bg or Color3.new(1, 1, 1)
+	l.Font = Enum.Font.GothamBlack
+	l.TextSize = size
+	l.TextColor3 = col or Color3.new(0.1, 0.1, 0.1)
+	l.Text = text
+	l.Parent = sg
+end
+
+local function buildShop()
+	local f = Instance.new("Folder")
+	f.Name = "Shop"
+	f.Parent = root
+	local wood = Color3.fromRGB(196, 150, 100)
+	-- カウンター
+	part(Vector3.new(5, 4, 9), CFrame.new(-2.5, 2, 0), wood, f)
+	part(Vector3.new(5.4, 0.4, 9.4), CFrame.new(-2.5, 4.2, 0), Color3.fromRGB(230, 200, 160), f)
+	-- 柱と屋根
+	for _, z in { -4.3, 4.3 } do
+		part(Vector3.new(0.6, 10, 0.6), CFrame.new(-4.7, 5, z), wood, f)
+		part(Vector3.new(0.6, 10, 0.6), CFrame.new(-0.3, 5, z), wood, f)
+	end
+	part(Vector3.new(7, 0.6, 10.6), CFrame.new(-2.5, 10.2, 0) * CFrame.Angles(0, 0, math.rad(-8)), Color3.fromRGB(200, 50, 50), f)
+	-- のれん（3枚）
+	for i = -1, 1 do
+		local n = part(Vector3.new(0.15, 2.4, 2.6), CFrame.new(-0.2, 8.6, i * 2.9), Color3.fromRGB(30, 50, 110), f)
+		if i == 0 then
+			label(n, Enum.NormalId.Right, "寿司", 60, Color3.new(1, 1, 1))
+		end
+	end
+	-- 看板
+	local sign = part(Vector3.new(0.4, 2.6, 8), CFrame.new(-2.5, 11.8, 0), Color3.fromRGB(250, 240, 220), f)
+	label(sign, Enum.NormalId.Right, "すし屋 とばし", 46)
+	label(sign, Enum.NormalId.Left, "すし屋 とばし", 46)
+	-- 皿の上の寿司（かざり）
+	for i = -1, 1 do
+		part(Vector3.new(0.15, 1.6, 1.6), CFrame.new(-1.6, 4.45, i * 2.4) * CFrame.Angles(0, 0, math.rad(90)), Color3.new(1, 1, 1), f, Enum.PartType.Cylinder)
+		part(Vector3.new(1.1, 0.6, 0.7), CFrame.new(-1.6, 4.8, i * 2.4), Color3.fromRGB(250, 250, 245), f)
+		part(Vector3.new(1.3, 0.25, 0.8), CFrame.new(-1.6, 5.2, i * 2.4), if i == 0 then Color3.fromRGB(250, 140, 90) else Color3.fromRGB(210, 40, 60), f)
+	end
+	-- スポーン
+	local sp = Instance.new("SpawnLocation")
+	sp.Anchored = true
+	sp.Size = Vector3.new(8, 1, 8)
+	sp.CFrame = CFrame.new(-12, 0.5, 10)
+	sp.Color = Color3.fromRGB(240, 220, 180)
+	sp.Material = Enum.Material.SmoothPlastic
+	sp.Neutral = true
+	sp.Duration = 0
+	sp.Parent = f
+	-- 足場（スポーンのまわり）
+	local floor = part(Vector3.new(60, 1, 60), CFrame.new(-20, -0.5, 0), Color3.fromRGB(225, 205, 170), f)
+	floor.CanCollide = true
+end
+
+local function buildGround()
+	local f = Instance.new("Folder")
+	f.Name = "Ground"
+	f.Parent = root
+	local endX = 3400
+	for i, a in Cfg.AREAS do
+		local x0 = if i == 1 then 10 else a.x
+		local x1 = if Cfg.AREAS[i + 1] then Cfg.AREAS[i + 1].x else endX
+		local g = part(Vector3.new(x1 - x0, 1, 240), CFrame.new((x0 + x1) / 2, -0.5, 0), a.ground, f)
+		g.CanCollide = true
+		if a.name == "港" then
+			-- 道の両側は海
+			for _, z in { -70, 70 } do
+				local w = part(Vector3.new(x1 - x0, 1, 100), CFrame.new((x0 + x1) / 2, -0.4, z), Color3.fromRGB(60, 150, 210), f)
+				w.Material = Enum.Material.Glass
+				w.Transparency = 0.15
+			end
+		end
+	end
+	-- 道
+	local road = part(Vector3.new(endX + 20, 0.2, 16), CFrame.new(endX / 2, 0.05, 0), Color3.fromRGB(90, 90, 100), f)
+	road.CanCollide = true
+	for x = 12, endX, 14 do
+		part(Vector3.new(5, 0.22, 0.5), CFrame.new(x, 0.08, 0), Color3.fromRGB(245, 245, 235), f)
+	end
+	-- きょりの看板（50m ごと）
+	for x = 50, endX, 50 do
+		local post = part(Vector3.new(0.4, 4, 0.4), CFrame.new(x, 2, -9.5), Color3.fromRGB(240, 240, 240), f)
+		_ = post
+		local b = part(Vector3.new(0.3, 1.8, 4), CFrame.new(x, 4.6, -9.5), if x % 500 == 0 then Color3.fromRGB(255, 210, 40) else Color3.new(1, 1, 1), f)
+		label(b, Enum.NormalId.Right, x .. "m", 70)
+		label(b, Enum.NormalId.Left, x .. "m", 70)
+	end
+end
+
+local function buildSides()
+	local f = Instance.new("Folder")
+	f.Name = "Sides"
+	f.Parent = root
+	local i = 0
+	for x = 24, 2600, 20 do
+		local a = Cfg.areaAt(x)
+		for side = -1, 1, 2 do
+			i += 1
+			local z = side * (22 + rnd(i, 1) * 10)
+			if a.name == "店の前" or a.name == "商店街" then
+				local w, h, d = 12 + rnd(i, 2) * 6, 10 + rnd(i, 3) * (if a.name == "商店街" then 14 else 8), 10
+				local col = Color3.fromHSV(rnd(i, 4), 0.25 + rnd(i, 5) * 0.2, 0.85 + rnd(i, 6) * 0.1)
+				part(Vector3.new(w, h, d), CFrame.new(x, h / 2, z + side * 2), col, f)
+				-- 窓
+				part(Vector3.new(w * 0.7, h * 0.25, 0.2), CFrame.new(x, h * 0.62, z + side * 2 - side * 5.05), Color3.fromRGB(150, 200, 240), f)
+				if a.name == "商店街" then
+					-- 日よけ
+					local aw = part(Vector3.new(w * 0.9, 0.3, 3), CFrame.new(x, 4.2, z + side * 2 - side * 6.4) * CFrame.Angles(math.rad(side * 15), 0, 0), if i % 2 == 0 then Color3.fromRGB(220, 60, 60) else Color3.fromRGB(60, 140, 90), f)
+					_ = aw
+				end
+			elseif a.name == "港" then
+				if i % 3 == 0 then
+					-- 小さな船
+					part(Vector3.new(10, 2, 4), CFrame.new(x, 0.6, side * 34), Color3.fromRGB(240, 240, 240), f)
+					part(Vector3.new(0.4, 6, 0.4), CFrame.new(x, 4, side * 34), Color3.fromRGB(120, 90, 60), f)
+				else
+					-- 木箱
+					part(Vector3.new(3, 3, 3), CFrame.new(x, 1.5, side * 12), Color3.fromRGB(170, 120, 70), f)
+				end
+			elseif a.name == "山の上" then
+				-- 木
+				local h = 8 + rnd(i, 3) * 8
+				part(Vector3.new(1.2, h * 0.4, 1.2), CFrame.new(x, h * 0.2, z), Color3.fromRGB(110, 80, 50), f)
+				part(Vector3.new(h * 0.6, h * 0.6, h * 0.6), CFrame.new(x, h * 0.6, z), Color3.fromRGB(60, 140, 70), f, Enum.PartType.Ball)
+			elseif a.name == "雲の上" then
+				for k = 1, 3 do
+					local s = 6 + rnd(i, k) * 6
+					part(Vector3.new(s, s, s), CFrame.new(x + k * 3, 1 + rnd(i, k + 5) * 3, z), Color3.new(1, 1, 1), f, Enum.PartType.Ball)
+				end
+			else
+				-- 月：くぼみ
+				part(Vector3.new(0.3, 8 + rnd(i, 2) * 6, 8 + rnd(i, 2) * 6), CFrame.new(x, 0.02, z) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(160, 160, 150), f, Enum.PartType.Cylinder)
+			end
+		end
+	end
+end
+
+local function buildBouncers()
+	local f = Instance.new("Folder")
+	f.Name = "Bouncers"
+	f.Parent = root
+	for i, x in Cfg.BOUNCERS do
+		part(Vector3.new(0.4, Cfg.BOUNCE_H, 0.4), CFrame.new(x, Cfg.BOUNCE_H / 2, 0), Color3.fromRGB(240, 240, 240), f)
+		local top = part(Vector3.new(0.8, Cfg.BOUNCE_R * 2.2, Cfg.BOUNCE_R * 2.2), CFrame.new(x, Cfg.BOUNCE_H, 0) * CFrame.Angles(0, 0, math.rad(90)), if i % 2 == 0 then Color3.fromRGB(240, 80, 80) else Color3.fromRGB(250, 190, 40), f, Enum.PartType.Cylinder)
+		top.Name = "b" .. i
+		part(Vector3.new(0.82, Cfg.BOUNCE_R * 1.1, Cfg.BOUNCE_R * 1.1), CFrame.new(x, Cfg.BOUNCE_H + 0.02, 0) * CFrame.Angles(0, 0, math.rad(90)), Color3.new(1, 1, 1), f, Enum.PartType.Cylinder)
+	end
+end
+
+local function buildCustomers()
+	local f = Instance.new("Folder")
+	f.Name = "Cust"
+	f.Parent = root
+	for i, x in Cfg.CUST_X do
+		local who = Cfg.custWho(i)
+		local m = Instance.new("Model")
+		m.Name = "c" .. i
+		m.Parent = f
+		local skin = Color3.fromRGB(255, 220, 190)
+		part(Vector3.new(1.4, 3, 2), CFrame.new(x, 1.5, 0), who.c, m)
+		local head = part(Vector3.new(2.4, 2.4, 2.4), CFrame.new(x, 4.2, 0), if who.n == "ねこ" or who.n == "カモメ" or who.n == "うさぎ" or who.n == "龍" or who.n == "宇宙人" then who.c else skin, m, Enum.PartType.Ball)
+		head.Name = "Head"
+		m.PrimaryPart = head
+		-- 目と口（店のほう = -X を向く）
+		for _, z in { -0.45, 0.45 } do
+			local e = part(Vector3.new(0.3, 0.42, 0.3), CFrame.new(x - 1.12, 4.45, z), Color3.fromRGB(25, 25, 25), m, Enum.PartType.Ball)
+			e.Name = "Eye"
+		end
+		local mouth = part(Vector3.new(0.2, 0.3, 0.7), CFrame.new(x - 1.15, 3.75, 0), Color3.fromRGB(200, 60, 70), m)
+		mouth.Name = "Mouth"
+		local bb = Instance.new("BillboardGui")
+		bb.Size = UDim2.fromOffset(90, 22)
+		bb.StudsOffset = Vector3.new(0, 2.2, 0)
+		bb.MaxDistance = 70
+		bb.LightInfluence = 0
+		bb.Adornee = head
+		bb.Parent = head
+		local l = Instance.new("TextLabel")
+		l.Size = UDim2.fromScale(1, 1)
+		l.BackgroundTransparency = 1
+		l.Font = Enum.Font.GothamBold
+		l.TextSize = 14
+		l.TextColor3 = Color3.new(1, 1, 1)
+		l.TextStrokeTransparency = 0.3
+		l.Text = who.n
+		l.Parent = bb
+	end
+end
+
+local function buildBoard()
+	local b = part(Vector3.new(16, 12, 0.6), CFrame.new(-22, 7, -14), Color3.fromRGB(40, 30, 25))
+	b.CanCollide = true
+	local sg = Instance.new("SurfaceGui")
+	sg.Face = Enum.NormalId.Back
+	sg.CanvasSize = Vector2.new(480, 360)
+	sg.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+	sg.LightInfluence = 0
+	sg.Parent = b
+	local l = Instance.new("TextLabel")
+	l.Size = UDim2.new(1, -20, 1, -20)
+	l.Position = UDim2.fromOffset(10, 10)
+	l.BackgroundTransparency = 1
+	l.Font = Enum.Font.GothamBold
+	l.TextSize = 22
+	l.TextColor3 = Color3.new(1, 1, 1)
+	l.TextXAlignment = Enum.TextXAlignment.Left
+	l.TextYAlignment = Enum.TextYAlignment.Top
+	l.RichText = true
+	l.Text = "読み込み中…"
+	l.Parent = sg
+	boardTxt = l
+	for _, p in { 5, -5 } do
+		local leg = part(Vector3.new(0.6, 2, 0.6), CFrame.new(-22 + p, 0.5, -14), Color3.fromRGB(40, 30, 25))
+		_ = leg
+	end
+end
+
+local function drawBoard()
+	if not boardTxt then
+		return
+	end
+	local s = "<font color=\"#FFD21E\" size=\"28\">最長きょり ランキング</font>\n"
+	if #top == 0 then
+		s ..= "まだ記録がありません\n"
+	end
+	for i, e in top do
+		s ..= i .. ".  " .. e.n .. "　" .. e.v .. " m\n"
+	end
+	local list = {}
+	for _, e in srvBest do
+		table.insert(list, e)
+	end
+	table.sort(list, function(a, b)
+		return a.v > b.v
+	end)
+	s ..= "\n<font color=\"#7CE0FF\">このサーバー</font>\n"
+	for i = 1, math.min(3, #list) do
+		s ..= i .. ".  " .. list[i].n .. "　" .. math.floor(list[i].v) .. " m\n"
+	end
+	boardTxt.Text = s
+end
+
+function M.build()
+	local f = Instance.new("Folder")
+	f.Name = "SF_World"
+	f.Parent = workspace
+	root = f
+	buildGround()
+	buildShop()
+	buildSides()
+	buildBouncers()
+	buildCustomers()
+	buildBoard()
+	drawBoard()
+	Players.PlayerRemoving:Connect(function(plr)
+		srvBest[plr.UserId] = nil
+		drawBoard()
+	end)
+end
+
+function M.topList(): { { n: string, v: number } }
+	return top
+end
+
+function M.serverBest(plr: Player, v: number)
+	srvBest[plr.UserId] = { n = plr.DisplayName, v = v }
+	drawBoard()
+end
+
+function M.refreshTop(store: OrderedDataStore)
+	local ok, pages = pcall(function()
+		return store:GetSortedAsync(false, 10)
+	end)
+	if not ok or not pages then
+		return
+	end
+	local list = {}
+	for _, e in (pages :: DataStorePages):GetCurrentPage() do
+		local uid = tonumber(e.key)
+		if uid then
+			if not names[uid] then
+				local ok2, n = pcall(function()
+					return Players:GetNameFromUserIdAsync(uid)
+				end)
+				names[uid] = if ok2 and n then n else "???"
+			end
+			table.insert(list, { n = names[uid], v = e.value })
+		end
+	end
+	top = list
+	drawBoard()
+end
+
+return M
