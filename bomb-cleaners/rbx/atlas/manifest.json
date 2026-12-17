@@ -31,7 +31,7 @@
    },
    {
     "file": "st_1.png",
-    "sha": "abfc035e49860b171ed067cefbd3453366e970f2"
+    "sha": "b80266894a7dc5754e52d4ade9db1a3b9577189a"
    },
    {
     "file": "st_2.png",
@@ -39,11 +39,11 @@
    },
    {
     "file": "st_3.png",
-    "sha": "bc4a885a2257677ab035718c4490eb97070c623e"
+    "sha": "46ab16808796949abcf3ef0922a70a408c170931"
    },
    {
     "file": "st_4.png",
-    "sha": "4a8b601a012cd12027b2cf4b0a866205b32d0e3e"
+    "sha": "deeb31316eccc58018e2ccb18c9e8842419560bb"
    }
   ]
  },
@@ -340,6 +340,14 @@
    {
     "file": "btnBoard.png",
     "sha": "c35f9139e642a35d7cd9c2709582e3774defd500"
+   },
+   {
+    "file": "tabPlate.png",
+    "sha": "f44cd7ac35673974abd792dbf5637ecc283603ac"
+   },
+   {
+    "file": "tabPlateOn.png",
+    "sha": "d45ddbca98d0228cde40b3cb3e231f3b739f42eb"
    },
    {
     "file": "g_sil2.png",
