@@ -543,6 +543,7 @@ _menu_icons()
 def _glyphs():
     """右上の小さなボタンの記号（設定の歯車・音あり・音なし）。こい灰色で描く"""
     import math as _m
+    from PIL import ImageDraw
     C = (42, 42, 42, 255)
     N = 256
     def gear():
