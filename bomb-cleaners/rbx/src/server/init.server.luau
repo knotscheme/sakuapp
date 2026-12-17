@@ -1905,7 +1905,7 @@ local function gachaGive(prof: Data.Profile, g: any): string
 	end
 	return ""
 end
-local function gachaRoll(prof: Data.Profile, minRare: number?): any
+local function gachaRoll(prof: Data.Profile, minRare: number?, jpMul: number?): any
 	prof.gp = (prof.gp or 0) + 1
 	prof.gm = (prof.gm or 0) + 1
 	local pick: any = nil
@@ -1916,16 +1916,19 @@ local function gachaRoll(prof: Data.Profile, minRare: number?): any
 		local function ok(g: any): boolean
 			return not minRare or (g.rare >= minRare and not g.soon)
 		end
+		local function wt(g: any): number
+			return if g.rare >= 4 and jpMul then g.w * jpMul else g.w
+		end
 		local sum = 0
 		for _, g in GA.POOL do
 			if ok(g) then
-				sum += g.w
+				sum += wt(g)
 			end
 		end
 		local r = rng:NextNumber() * sum
 		for _, g in GA.POOL do
 			if ok(g) then
-				r -= g.w
+				r -= wt(g)
 				if r < 0 then
 					pick = g
 					break
@@ -1939,6 +1942,11 @@ local function gachaRoll(prof: Data.Profile, minRare: number?): any
 	end
 	if pick.rare >= 4 then
 		prof.gp = 0
+	end
+	prof.gh = prof.gh or {}
+	table.insert(prof.gh, 1, { id = pick.id, r = pick.rare })
+	while #prof.gh > GA.HIST do
+		table.remove(prof.gh)
 	end
 	return { id = pick.id, name = pick.name, rare = pick.rare, got = gachaGive(prof, pick) }
 end
@@ -1954,7 +1962,31 @@ local function lobby(plr: Player, msg: any): boolean
 	local ch = ci and Config.Characters[ci]
 	if msg.t == "gacha" then
 		local n = if msg.n == 10 then 10 else 1
-		if msg.pay == "dia" then
+		local minR, jpMul = nil, nil
+		if msg.pay == "free" then
+			-- 1日1回の無料
+			if not GA.FREE_DAILY or prof.gf == today() then
+				ev:FireClient(plr, { t = "toast", text = "今日の無料はもう引きました" })
+				return true
+			end
+			prof.gf = today()
+			n = 1
+		elseif msg.pay == "step" then
+			-- ステップアップ（ダイヤ）
+			if paidRandomBlocked(plr) then
+				ev:FireClient(plr, { t = "toast", text = "この地域ではダイヤでガチャは引けません（チケットは使えます）" })
+				return true
+			end
+			local su = math.clamp(prof.su or 1, 1, #GA.STEP)
+			local st = GA.STEP[su]
+			if (prof.dia or 0) < st.cost then
+				ev:FireClient(plr, { t = "toast", text = "ダイヤが足りません" })
+				return true
+			end
+			prof.dia -= st.cost
+			prof.su = su % #GA.STEP + 1
+			n, minR, jpMul = 10, st.minRare, st.jpMul
+		elseif msg.pay == "dia" then
 			if paidRandomBlocked(plr) then
 				ev:FireClient(plr, { t = "toast", text = "この地域ではダイヤでガチャは引けません（チケットは使えます）" })
 				return true
@@ -1979,7 +2011,8 @@ local function lobby(plr: Player, msg: any): boolean
 			for _, it in list do
 				best = math.max(best, it.rare)
 			end
-			table.insert(list, gachaRoll(prof, if n == 10 and i == 10 and best < GA.TEN_RARE then GA.TEN_RARE else nil))
+			local need = math.max(if n == 10 then GA.TEN_RARE else 0, minR or 0)
+			table.insert(list, gachaRoll(prof, if n == 10 and i == 10 and best < need then need else nil, jpMul))
 		end
 		Data.touch(uid)
 		ev:FireClient(plr, { t = "gachaRes", list = list })

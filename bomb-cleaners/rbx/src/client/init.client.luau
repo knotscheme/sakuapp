@@ -469,7 +469,7 @@ local buffEnd: { [string]: number }
 local myXb = 0 -- ボム数アップの数
 local myStk: { [string]: number } = {} -- 重ねたアイテムの数
 -- 強化ボード：bsp 速さ、dash うさぎの足（この時刻まで速い）、open/draw ボード画面（下で作る）
-local BX = { bsp = 0, dash = 0, open = function(_c: string) end, draw = function() end, gOpen = function() end, gRes = function(_m: any) end, gDraw = function() end, pr = false }
+local BX = { bsp = 0, dash = 0, open = function(_c: string) end, draw = function() end, gOpen = function() end, gRes = function(_m: any) end, gDraw = function() end, pr = false, today = 0 }
 local myAv
 local myArrow: BillboardGui? -- 自分の頭の上の矢印
 local killBomb
@@ -3143,395 +3143,1225 @@ do
 end
 
 ------------------------------------------------------------------------
--- ガチャ（コインで引く。天井・メダル交換つき）
+-- ガチャ（チケット・ダイヤで引く。ピックアップ・ステップアップ・無料・天井・メダル交換・演出つき）
+-- レジスタが足りなくならないように、中身はぜんぶ関数の中
 ------------------------------------------------------------------------
 do
-	local GA = Config.Gacha
-	local gGui = Instance.new("ScreenGui")
-	gGui.Name = "BC_Gacha"
-	gGui.ResetOnSpawn = false
-	gGui.IgnoreGuiInset = true
-	gGui.DisplayOrder = 13
-	gGui.Enabled = false
-	gGui.Parent = pgui
-	local bg = Instance.new("ImageLabel")
-	bg.BackgroundColor3 = NAVY
-	bg.ScaleType = Enum.ScaleType.Crop
-	bg.Image = IMG["bd_bg"] or ""
-	bg.ImageTransparency = 0.3
-	bg.Size = UDim2.fromScale(1, 1)
-	bg.Parent = gGui
-	local ui = Instance.new("Frame")
-	ui.BackgroundTransparency = 1
-	ui.AnchorPoint = Vector2.new(0.5, 0.5)
-	ui.Position = UDim2.fromScale(0.5, 0.5)
-	ui.Size = UDim2.fromOffset(820, 500)
-	ui.Parent = bg
-	local usc = Instance.new("UIScale")
-	usc.Parent = ui
-	local function fit()
-		local vp = workspace.CurrentCamera.ViewportSize
-		usc.Scale = math.clamp(math.min(vp.X / 840, vp.Y / 510), 0.4, 1.6)
-	end
-	fit()
-	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
-
-	local function rareCol(r: number): Color3
-		return (GA.RARE[r] or GA.RARE[1]).c
-	end
-	local function iconOf(id: string): string
-		local g = nil
-		for _, x in GA.POOL do
-			if x.id == id then
-				g = x
+	local function buildGacha()
+		local GA = Config.Gacha
+		local PURP = Color3.fromRGB(200, 120, 255)
+		local CYAN = Color3.fromRGB(120, 230, 255)
+		local gGui = Instance.new("ScreenGui")
+		gGui.Name = "BC_Gacha"
+		gGui.ResetOnSpawn = false
+		gGui.IgnoreGuiInset = true
+		gGui.DisplayOrder = 13
+		gGui.Enabled = false
+		gGui.Parent = pgui
+		local bg = Instance.new("ImageLabel")
+		bg.BackgroundColor3 = NAVY
+		bg.ScaleType = Enum.ScaleType.Crop
+		bg.Image = IMG["g_bg"] or ""
+		bg.Size = UDim2.fromScale(1, 1)
+		bg.Parent = gGui
+		local bgJp = Instance.new("ImageLabel")
+		bgJp.BackgroundTransparency = 1
+		bgJp.ScaleType = Enum.ScaleType.Crop
+		bgJp.Image = IMG["g_bg_jp"] or ""
+		bgJp.ImageTransparency = 1
+		bgJp.Size = UDim2.fromScale(1, 1)
+		bgJp.Parent = bg
+		local dimBg = Instance.new("Frame")
+		dimBg.BackgroundColor3 = Color3.fromRGB(8, 8, 25)
+		dimBg.BackgroundTransparency = 0.45
+		dimBg.Size = UDim2.fromScale(1, 1)
+		dimBg.Parent = bg
+		local function scaled(parent: Instance): Frame
+			local f = Instance.new("Frame")
+			f.BackgroundTransparency = 1
+			f.AnchorPoint = Vector2.new(0.5, 0.5)
+			f.Position = UDim2.fromScale(0.5, 0.5)
+			f.Size = UDim2.fromOffset(820, 500)
+			f.Parent = parent
+			local sc = Instance.new("UIScale")
+			sc.Parent = f
+			local function fit()
+				local vp = workspace.CurrentCamera.ViewportSize
+				sc.Scale = math.clamp(math.min(vp.X / 840, vp.Y / 510), 0.4, 1.6)
 			end
+			fit()
+			workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
+			return f
 		end
-		if not g then
+		local ui = scaled(bg)
+
+		local function poolOf(id: string): any
+			for _, x in GA.POOL do
+				if x.id == id then
+					return x
+				end
+			end
+			return nil
+		end
+		local function rareCol(r: number): Color3
+			return (GA.RARE[math.clamp(r, 1, 4)]).c
+		end
+		local function iconOf(id: string): string
+			local g = poolOf(id)
+			if not g then
+				return "coin"
+			elseif g.kind == "char" then
+				return "face_" .. g.id
+			elseif g.kind == "bomb" then
+				return if SS["bomb_" .. g.id .. "2"] then "bomb_" .. g.id .. "2" else "bomb2"
+			elseif g.kind == "bpt" then
+				return "biGauge"
+			end
 			return "coin"
 		end
-		if g.kind == "char" then
-			return "face_" .. g.id
-		elseif g.kind == "bomb" then
-			return if SS["bomb_" .. g.id .. "2"] then "bomb_" .. g.id .. "2" else "bomb2"
-		elseif g.kind == "bpt" then
-			return "biGauge"
+		local function txt(parent: Instance, size: UDim2, pos: UDim2, ts: number, col: Color3?, anchor: Vector2?): TextLabel
+			local l = utext(parent, size, pos, ts, col, anchor)
+			l.RichText = true
+			return l
 		end
-		return "coin"
-	end
-
-	-- 上：題と、コイン・メダル・天井
-	local title = utext(ui, UDim2.fromOffset(460, 32), UDim2.new(0.5, -40, 0, 6), 24, YEL, Vector2.new(0.5, 0))
-	title.Text = GA.NAME
-	local info = utext(ui, UDim2.fromOffset(560, 22), UDim2.new(0.5, -40, 0, 38), 15, CREAM, Vector2.new(0.5, 0))
-	info.RichText = true
-	local close = homeBtnMake(ui, "とじる", UDim2.fromOffset(120, 46), UDim2.new(1, -10, 0, 8), Vector2.new(1, 0))
-	close.Activated:Connect(function()
-		gGui.Enabled = false
-	end)
-
-	-- 左：大当たりの絵
-	local left = Instance.new("Frame")
-	left.BackgroundTransparency = 1
-	left.Size = UDim2.fromOffset(420, 330)
-	left.Position = UDim2.fromOffset(10, 66)
-	left.Parent = ui
-	local burst = uimg("resBurst", left, UDim2.fromOffset(330, 330), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
-	burst.ImageTransparency = 0.45
-	local act = Instance.new("ImageLabel")
-	act.BackgroundTransparency = 1
-	act.Image = IMG["act_nqserena"] or ""
-	act.ScaleType = Enum.ScaleType.Fit
-	act.Size = UDim2.fromScale(1, 1)
-	act.Parent = left
-	local jp = utext(left, UDim2.new(1, 0, 0, 26), UDim2.new(0.5, 0, 1, 0), 18, rareCol(4), Vector2.new(0.5, 1))
-	jp.Text = "大当たり：" .. GA.POOL[1].name
-	RunService.Heartbeat:Connect(function(dt)
-		if gGui.Enabled then
-			burst.Rotation = (burst.Rotation + dt * 20) % 360
-		end
-	end)
-
-	-- 右：出るものと確率
-	local side = Instance.new("Frame")
-	side.BackgroundColor3 = NAVY
-	side.BackgroundTransparency = 0.15
-	side.Size = UDim2.fromOffset(360, 330)
-	side.Position = UDim2.new(1, -10, 0, 66)
-	side.AnchorPoint = Vector2.new(1, 0)
-	side.Parent = ui
-	Instance.new("UICorner", side).CornerRadius = UDim.new(0, 14)
-	local sst = Instance.new("UIStroke")
-	sst.Color = YEL
-	sst.Thickness = 2
-	sst.Parent = side
-	local rt = utext(side, UDim2.new(1, -20, 0, 24), UDim2.new(0.5, 0, 0, 8), 17, YEL, Vector2.new(0.5, 0))
-	rt.Text = "出るものと確率"
-	do
-		local sum = 0
-		for _, g in GA.POOL do
-			sum += g.w
-		end
-		local soonW = 0
-		for _, g in GA.POOL do
-			if g.soon then
-				soonW += g.w
-			end
-		end
-		local rowH = math.min(30, math.floor(280 / #GA.POOL))
-		for i, g in GA.POOL do
-			local y = 36 + (i - 1) * rowH
-			uimg(iconOf(g.id), side, UDim2.fromOffset(rowH - 4, rowH - 4), UDim2.fromOffset(14, y))
-			local nl = utext(side, UDim2.fromOffset(200, rowH), UDim2.fromOffset(14 + rowH + 4, y - 2), 14, rareCol(g.rare))
-			nl.TextXAlignment = Enum.TextXAlignment.Left
-			nl.Text = g.name
-			local pl = utext(side, UDim2.fromOffset(110, rowH), UDim2.new(1, -14, 0, y - 2), 14, CREAM, Vector2.new(1, 0))
-			pl.TextXAlignment = Enum.TextXAlignment.Right
-			local w = g.w + (if g.id == GA.SOON_TO then soonW else 0)
-			pl.Text = if g.soon then "近日追加" else string.format("%.1f%%", w / sum * 100)
-			if g.soon then
-				pl.TextColor3 = Color3.fromRGB(150, 155, 190)
-				nl.TextTransparency = 0.4
-			end
-		end
-	end
-
-	-- 下：引くボタン（チケット・ダイヤ）。メダル交換は左上
-	local hint = utext(ui, UDim2.fromOffset(800, 18), UDim2.new(0.5, 0, 1, -66), 12, Color3.fromRGB(170, 175, 210), Vector2.new(0.5, 1))
-	hint.Text = "チケット：ログイン7日目・その日のミッション全部クリア　　ダイヤ：ログイン・ランクアップ・実績・ショップ　　10回引くとレア以上が1つ確定"
-	local pb: { { b: ImageButton, l: TextLabel, n: number, pay: string } } = {}
-	for i, d in { { 1, "tk" }, { 10, "tk" }, { 1, "dia" }, { 10, "dia" } } do
-		local b, l = homeBtnMake(ui, "", UDim2.fromOffset(190, 56), UDim2.new(0.5, -300 + (i - 1) * 200, 1, -6), Vector2.new(0.5, 1))
-		table.insert(pb, { b = b, l = l, n = d[1], pay = d[2] })
-	end
-	local bEx = homeBtnMake(ui, "メダル交換", UDim2.fromOffset(150, 44), UDim2.fromOffset(10, 66))
-	local busy = false
-	for _, r in pb do
-		r.b.Activated:Connect(function()
-			if busy or not prof or not r.b.Active then
-				return
-			end
-			busy = true
-			task.delay(3, function()
-				busy = false
+		local function imgBtn(name: string, parent: Instance, size: UDim2, pos: UDim2, anchor: Vector2?): ImageButton
+			local b = Instance.new("ImageButton")
+			b.BackgroundTransparency = 1
+			b.ScaleType = Enum.ScaleType.Stretch
+			b.Size = size
+			b.Position = pos
+			b.AnchorPoint = anchor or Vector2.zero
+			setImg(b :: any, name)
+			b.Parent = parent
+			b.Activated:Connect(function()
+				sfx("sfx_tap", 0.5)
 			end)
-			ev:FireServer({ t = "gacha", n = r.n, pay = r.pay })
-		end)
-	end
-
-	-- メダル交換のまど
-	local exF = Instance.new("Frame")
-	exF.BackgroundColor3 = NAVY
-	exF.BackgroundTransparency = 0.05
-	exF.Size = UDim2.fromOffset(480, 400)
-	exF.Position = UDim2.fromScale(0.5, 0.5)
-	exF.AnchorPoint = Vector2.new(0.5, 0.5)
-	exF.Visible = false
-	exF.ZIndex = 20
-	exF.Parent = ui
-	Instance.new("UICorner", exF).CornerRadius = UDim.new(0, 16)
-	local est = Instance.new("UIStroke")
-	est.Color = YEL
-	est.Thickness = 2
-	est.Parent = exF
-	local exT = utext(exF, UDim2.new(1, -20, 0, 28), UDim2.new(0.5, 0, 0, 10), 20, YEL, Vector2.new(0.5, 0))
-	exT.Text = "メダル交換（1回ひくと1枚）"
-	exT.ZIndex = 21
-	local exM = utext(exF, UDim2.new(1, -20, 0, 20), UDim2.new(0.5, 0, 0, 40), 15, CREAM, Vector2.new(0.5, 0))
-	exM.ZIndex = 21
-	local exRows: { { b: ImageButton, l: TextLabel, id: string, cost: number } } = {}
-	for i, e in GA.MEDAL_EX do
-		local g = nil
-		for _, x in GA.POOL do
-			if x.id == e.id then
-				g = x
-			end
+			return b
 		end
-		local y = 70 + (i - 1) * 56
-		local ic = uimg(iconOf(e.id), exF, UDim2.fromOffset(44, 44), UDim2.fromOffset(20, y))
-		ic.ZIndex = 21
-		local nl = utext(exF, UDim2.fromOffset(220, 44), UDim2.fromOffset(74, y), 16, rareCol(if g then g.rare else 1))
-		nl.TextXAlignment = Enum.TextXAlignment.Left
-		nl.Text = if g then g.name else e.id
-		nl.ZIndex = 21
-		local b, l = homeBtnMake(exF, "", UDim2.fromOffset(150, 44), UDim2.new(1, -20, 0, y), Vector2.new(1, 0))
-		b.ZIndex = 21
-		l.ZIndex = 22
-		b.Activated:Connect(function()
-			ev:FireServer({ t = "gachaEx", id = e.id })
-		end)
-		table.insert(exRows, { b = b, l = l, id = e.id, cost = e.cost })
-	end
-	local exC, exCl = homeBtnMake(exF, "とじる", UDim2.fromOffset(140, 44), UDim2.new(0.5, 0, 1, -12), Vector2.new(0.5, 1))
-	exC.ZIndex = 21
-	exCl.ZIndex = 22
-	exC.Activated:Connect(function()
-		exF.Visible = false
-	end)
-	bEx.Activated:Connect(function()
-		exF.Visible = true
-		BX.gDraw()
-	end)
+		local function spark(parent: Instance, x: number, y: number, s: number, z: number?)
+			local p = uimg("gfSpark", parent, UDim2.fromOffset(s, s), UDim2.fromOffset(x, y), Vector2.new(0.5, 0.5))
+			p.ZIndex = z or 6
+			p.ImageTransparency = 1
+			TS:Create(p, TweenInfo.new(0.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 0, true), { ImageTransparency = 0, Rotation = 45 }):Play()
+			task.delay(1.05, function()
+				p:Destroy()
+			end)
+		end
 
-	-- 結果のまど
-	local resF = Instance.new("Frame")
-	resF.BackgroundColor3 = Color3.fromRGB(10, 12, 30)
-	resF.BackgroundTransparency = 0.15
-	resF.Size = UDim2.fromScale(1, 1)
-	resF.Visible = false
-	resF.ZIndex = 30
-	resF.Parent = bg
-	local resUi = Instance.new("Frame")
-	resUi.BackgroundTransparency = 1
-	resUi.AnchorPoint = Vector2.new(0.5, 0.5)
-	resUi.Position = UDim2.fromScale(0.5, 0.5)
-	resUi.Size = UDim2.fromOffset(820, 500)
-	resUi.Parent = resF
-	local rsc = Instance.new("UIScale")
-	rsc.Parent = resUi
-	usc:GetPropertyChangedSignal("Scale"):Connect(function()
-		rsc.Scale = usc.Scale
-	end)
-	rsc.Scale = usc.Scale
-	local rBurst = uimg("resBurst", resUi, UDim2.fromOffset(520, 520), UDim2.fromScale(0.5, 0.45), Vector2.new(0.5, 0.5))
-	rBurst.ZIndex = 31
-	rBurst.Visible = false
-	local rAct = Instance.new("ImageLabel")
-	rAct.BackgroundTransparency = 1
-	rAct.ScaleType = Enum.ScaleType.Fit
-	rAct.Size = UDim2.fromOffset(560, 400)
-	rAct.AnchorPoint = Vector2.new(0.5, 0.5)
-	rAct.Position = UDim2.fromScale(0.5, 0.45)
-	rAct.ZIndex = 32
-	rAct.Visible = false
-	rAct.Parent = resUi
-	local rBig = utext(resUi, UDim2.fromOffset(700, 40), UDim2.new(0.5, 0, 1, -110), 30, YEL, Vector2.new(0.5, 0))
-	rBig.ZIndex = 33
-	local cards = Instance.new("Frame")
-	cards.BackgroundTransparency = 1
-	cards.Size = UDim2.fromOffset(800, 360)
-	cards.Position = UDim2.fromOffset(10, 30)
-	cards.ZIndex = 31
-	cards.Parent = resUi
-	local rOk, rOkL = homeBtnMake(resUi, "OK", UDim2.fromOffset(180, 54), UDim2.new(0.5, 0, 1, -10), Vector2.new(0.5, 1))
-	rOk.ZIndex = 34
-	rOkL.ZIndex = 35
-	local step = 0
-	local queue: { any } = {}
-	local function showCards()
-		rAct.Visible, rBurst.Visible, rBig.Text = false, false, ""
-		cards:ClearAllChildren()
-		local n = #queue
-		local cols = math.min(n, 5)
-		local rows = math.ceil(n / 5)
-		for i, it in queue do
-			local c, r = (i - 1) % 5, (i - 1) // 5
-			local f = Instance.new("Frame")
-			f.BackgroundColor3 = NAVY
-			f.Size = UDim2.fromOffset(150, 165)
-			f.AnchorPoint = Vector2.new(0.5, 0.5)
-			f.Position = UDim2.fromOffset(400 + (c - (cols - 1) / 2) * 158, 180 + (r - (rows - 1) / 2) * 175)
-			f.ZIndex = 31
-			f.Parent = cards
-			Instance.new("UICorner", f).CornerRadius = UDim.new(0, 12)
+		-- ===== 上：題・持っているもの・とじる =====
+		local rib = uimg("gRib", ui, UDim2.fromOffset(230, 50), UDim2.new(0, 260, 0, 2), Vector2.new(0.5, 0))
+		rib.ScaleType = Enum.ScaleType.Stretch
+		local ribT = txt(rib, UDim2.new(1, 0, 0.6, 0), UDim2.fromScale(0.5, 0.42), 20, Color3.new(1, 1, 1), Vector2.new(0.5, 0.5))
+		ribT.Text = "<b>ガチャ</b>"
+		local bars = {}
+		for i, d in { { "gBar2", "icDia" }, { "gBar1", "icTicket" } } do
+			local b = uimg(d[1], ui, UDim2.fromOffset(150, 40), UDim2.fromOffset(410 + (i - 1) * 158, 8))
+			b.ScaleType = Enum.ScaleType.Stretch
+			local ic = uimg(d[2], b, UDim2.fromOffset(34, 34), UDim2.new(0, 2, 0.5, 0), Vector2.new(0, 0.5))
+			ic.ZIndex = 2
+			local l = txt(b, UDim2.new(1, -44, 1, 0), UDim2.new(1, -10, 0.5, 0), 18, Color3.new(1, 1, 1), Vector2.new(1, 0.5))
+			l.TextXAlignment = Enum.TextXAlignment.Right
+			bars[i] = l
+		end
+		local close = homeBtnMake(ui, "とじる", UDim2.fromOffset(92, 40), UDim2.new(1, -6, 0, 8), Vector2.new(1, 0))
+		local bHist = homeBtnMake(ui, "履歴", UDim2.fromOffset(96, 34), UDim2.new(1, -112, 0, 54), Vector2.new(1, 0))
+		local bRate = homeBtnMake(ui, "提供割合", UDim2.fromOffset(104, 34), UDim2.new(1, -6, 0, 54), Vector2.new(1, 0))
+
+		-- ===== 左：ガチャの種類（タブ） =====
+		local TABS = { { id = "pick", n = "ナイトクイーン\nガチャ" }, { id = "step", n = "ステップアップ\nガチャ" } }
+		local tab = "pick"
+		local tabUi = {}
+		for i, t in TABS do
+			local b = Instance.new("ImageButton")
+			b.BackgroundColor3 = Color3.fromRGB(30, 22, 60)
+			b.Size = UDim2.fromOffset(140, 78)
+			b.Position = UDim2.fromOffset(8, 62 + (i - 1) * 86)
+			b.Image = IMG["act_nqserena"] or ""
+			b.ScaleType = Enum.ScaleType.Crop
+			b.ImageTransparency = 0.25
+			b.ClipsDescendants = true
+			b.Parent = ui
+			Instance.new("UICorner", b).CornerRadius = UDim.new(0, 10)
 			local st = Instance.new("UIStroke")
-			st.Color = rareCol(it.rare or 1)
-			st.Thickness = if (it.rare or 1) >= 3 then 4 else 2
-			st.Parent = f
-			local ic = uimg(iconOf(it.id), f, UDim2.fromOffset(72, 72), UDim2.new(0.5, 0, 0, 10), Vector2.new(0.5, 0))
-			ic.ZIndex = 32
-			local rl = utext(f, UDim2.new(1, -8, 0, 16), UDim2.new(0.5, 0, 0, 86), 12, rareCol(it.rare or 1), Vector2.new(0.5, 0))
-			rl.Text = (GA.RARE[it.rare or 1] or GA.RARE[1]).n
-			rl.ZIndex = 32
-			local nl = utext(f, UDim2.new(1, -8, 0, 22), UDim2.new(0.5, 0, 0, 102), 15, Color3.new(1, 1, 1), Vector2.new(0.5, 0))
-			nl.TextScaled = true
-			nl.Text = it.name or ""
-			nl.ZIndex = 32
-			local gl = utext(f, UDim2.new(1, -8, 0, 34), UDim2.new(0.5, 0, 0, 126), 12, CREAM, Vector2.new(0.5, 0))
-			gl.TextWrapped = true
-			gl.Text = it.got or ""
-			gl.ZIndex = 32
-			f.Size = UDim2.fromOffset(10, 10)
-			task.delay(0.06 * i, function()
-				TS:Create(f, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Size = UDim2.fromOffset(150, 165) }):Play()
-				if (it.rare or 1) >= 3 then
-					sfx("sfx_item", 0.7)
+			st.Thickness = 3
+			st.Parent = b
+			local sh = Instance.new("Frame")
+			sh.BackgroundColor3 = Color3.new(0, 0, 0)
+			sh.BackgroundTransparency = 0.45
+			sh.Size = UDim2.new(1, 0, 0.55, 0)
+			sh.Position = UDim2.fromScale(0, 0.45)
+			sh.Parent = b
+			local l = txt(b, UDim2.new(1, -8, 0.55, 0), UDim2.new(0.5, 0, 1, -2), 14, Color3.new(1, 1, 1), Vector2.new(0.5, 1))
+			l.Text = "<b>" .. t.n .. "</b>"
+			l.ZIndex = 2
+			if t.id == "step" then
+				b.ImageRectOffset = Vector2.new(0, 0)
+				b.ImageColor3 = Color3.fromRGB(255, 220, 150)
+			end
+			tabUi[t.id] = { b = b, st = st }
+		end
+		-- 交換所（メダル）
+		local exPlate = Instance.new("ImageButton")
+		exPlate.BackgroundTransparency = 1
+		exPlate.ScaleType = Enum.ScaleType.Stretch
+		exPlate.Size = UDim2.fromOffset(140, 44)
+		exPlate.Position = UDim2.fromOffset(8, 240)
+		setImg(exPlate :: any, "gBar3")
+		exPlate.Parent = ui
+		uimg("icMedal", exPlate, UDim2.fromOffset(32, 32), UDim2.new(0, 4, 0.5, 0), Vector2.new(0, 0.5)).ZIndex = 2
+		local exL = txt(exPlate, UDim2.new(1, -42, 1, 0), UDim2.new(1, -8, 0.5, 0), 13, Color3.new(1, 1, 1), Vector2.new(1, 0.5))
+		exL.TextXAlignment = Enum.TextXAlignment.Right
+		-- フクロウの店長（ときどきしゃべる）
+		local owl = Instance.new("ImageButton")
+		owl.BackgroundTransparency = 1
+		owl.ScaleType = Enum.ScaleType.Fit
+		owl.Size = UDim2.fromOffset(110, 120)
+		owl.AnchorPoint = Vector2.new(0.5, 1)
+		owl.Position = UDim2.fromOffset(78, 496)
+		setImg(owl :: any, "gOwl1")
+		owl.Parent = ui
+		local bub = Instance.new("Frame")
+		bub.BackgroundColor3 = CREAM
+		bub.Size = UDim2.fromOffset(150, 52)
+		bub.AnchorPoint = Vector2.new(0.5, 1)
+		bub.Position = UDim2.fromOffset(84, 378)
+		bub.Visible = false
+		bub.Parent = ui
+		Instance.new("UICorner", bub).CornerRadius = UDim.new(0, 12)
+		local bubL = txt(bub, UDim2.new(1, -12, 1, -8), UDim2.fromScale(0.5, 0.5), 12, NAVY, Vector2.new(0.5, 0.5))
+		bubL.TextWrapped = true
+		bubL.TextStrokeTransparency = 1
+		local LINES = { "ホッホー、いらっしゃい。", "今夜は月がきれいですな。", "大当たりは女王さまですぞ。", "10回ひけばレア以上が出ますぞ。", "メダルをためて交換もできますぞ。", "1日1回、無料で引けますぞ。" }
+		local owlBusy = false
+		local function owlSay(s: string, frame: string?)
+			bubL.Text = s
+			bub.Visible = true
+			setImg(owl :: any, frame or "gOwl1")
+			local my = os.clock()
+			bub:SetAttribute("t", my)
+			task.delay(3.2, function()
+				if bub:GetAttribute("t") == my then
+					bub.Visible = false
+					if not owlBusy then
+						setImg(owl :: any, "gOwl1")
+					end
 				end
 			end)
 		end
-		sfx("sfx_coin", 0.7)
-	end
-	local function showJackpot(id: string, name: string)
-		cards:ClearAllChildren()
-		rAct.Image = IMG["act_" .. id] or ""
-		rAct.Visible, rBurst.Visible = true, true
-		rBig.Text = name .. "が仲間に！"
-		rBig.TextColor3 = rareCol(4)
-		rAct.Size = UDim2.fromOffset(100, 70)
-		TS:Create(rAct, TweenInfo.new(0.5, Enum.EasingStyle.Back), { Size = UDim2.fromOffset(560, 400) }):Play()
-		sfx("sfx_full", 0.9)
-		sfx("sfx_special", 0.7)
-	end
-	RunService.Heartbeat:Connect(function(dt)
-		if resF.Visible and rBurst.Visible then
-			rBurst.Rotation = (rBurst.Rotation + dt * 30) % 360
-		end
-	end)
-	rOk.Activated:Connect(function()
-		if step == 1 then
-			step = 2
-			showCards()
-		else
-			resF.Visible = false
-		end
-	end)
+		owl.Activated:Connect(function()
+			sfx("sfx_tap", 0.5)
+			owlSay(LINES[math.random(1, #LINES)], "gOwl4")
+		end)
 
-	BX.gRes = function(m: any)
-		busy = false
-		queue = m.list or {}
-		resF.Visible = true
-		gGui.Enabled = true
-		local top = nil
-		for _, it in queue do
-			if (it.rare or 1) >= 3 and string.sub(it.got or "", 1, 3) ~= "持っ" then
-				for _, g in GA.POOL do
-					if g.id == it.id and g.kind == "char" then
-						top = it
+		-- ===== まん中：ピックアップの絵 =====
+		local kvF = Instance.new("Frame")
+		kvF.BackgroundColor3 = Color3.fromRGB(20, 14, 45)
+		kvF.Size = UDim2.fromOffset(360, 268)
+		kvF.Position = UDim2.fromOffset(176, 92)
+		kvF.ClipsDescendants = true
+		kvF.Parent = ui
+		local kv = Instance.new("ImageLabel")
+		kv.BackgroundTransparency = 1
+		kv.ScaleType = Enum.ScaleType.Crop
+		kv.Image = IMG["g_kv"] or IMG["act_nqserena"] or ""
+		kv.AnchorPoint = Vector2.new(0.5, 0.5)
+		kv.Position = UDim2.fromScale(0.5, 0.5)
+		kv.Size = UDim2.fromScale(1.08, 1.08)
+		kv.Parent = kvF
+		TS:Create(kv, TweenInfo.new(7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Position = UDim2.fromScale(0.47, 0.52), Size = UDim2.fromScale(1.16, 1.16) }):Play()
+		local frame = uimg("gBanner", ui, UDim2.fromOffset(400, 330), UDim2.fromOffset(156, 52))
+		frame.ScaleType = Enum.ScaleType.Stretch
+		frame.ZIndex = 3
+		local kvName = txt(ui, UDim2.fromOffset(210, 26), UDim2.fromOffset(356, 366), 15, NAVY, Vector2.new(0.5, 0.5))
+		kvName.ZIndex = 4
+		kvName.TextStrokeTransparency = 1
+		local kvBadge = txt(ui, UDim2.fromOffset(150, 30), UDim2.fromOffset(188, 98), 16, Color3.new(1, 1, 1))
+		kvBadge.ZIndex = 4
+		kvBadge.BackgroundColor3 = Color3.fromRGB(120, 50, 180)
+		kvBadge.BackgroundTransparency = 0.1
+		Instance.new("UICorner", kvBadge).CornerRadius = UDim.new(0, 8)
+		local kvInfo = txt(ui, UDim2.fromOffset(330, 40), UDim2.fromOffset(190, 312), 13, Color3.new(1, 1, 1))
+		kvInfo.ZIndex = 4
+		kvInfo.TextXAlignment = Enum.TextXAlignment.Left
+		kvInfo.TextYAlignment = Enum.TextYAlignment.Bottom
+		kvInfo.TextWrapped = true
+		task.spawn(function()
+			while true do
+				task.wait(0.35)
+				if gGui.Enabled then
+					spark(ui, math.random(190, 520), math.random(100, 330), math.random(14, 30), 4)
+				end
+			end
+		end)
+		-- 出るものの一覧（タップでくわしく）
+		local lineup = Instance.new("Frame")
+		lineup.BackgroundTransparency = 1
+		lineup.Size = UDim2.fromOffset(380, 64)
+		lineup.Position = UDim2.fromOffset(166, 392)
+		lineup.Parent = ui
+		local luL = txt(lineup, UDim2.fromOffset(80, 64), UDim2.fromOffset(0, 0), 13, YEL)
+		luL.Text = "<b>出るもの</b>\nタップで\nくわしく"
+		local previewOpen: (string) -> () = function(_id: string) end
+		do
+			local i = 0
+			for _, g in GA.POOL do
+				if g.rare >= 2 then
+					i += 1
+					local b = imgBtn("gfr" .. g.rare, lineup, UDim2.fromOffset(48, 62), UDim2.fromOffset(80 + (i - 1) * 56, 0))
+					local ic = uimg(iconOf(g.id), b, UDim2.fromOffset(38, 38), UDim2.fromScale(0.5, 0.45), Vector2.new(0.5, 0.5))
+					ic.ZIndex = 2
+					if g.soon then
+						ic.ImageTransparency = 0.6
+					end
+					b.Activated:Connect(function()
+						previewOpen(g.id)
+					end)
+				end
+			end
+		end
+
+		-- ===== 右：説明・ボタン =====
+		local side = uimg("gPanel", ui, UDim2.fromOffset(256, 246), UDim2.new(1, -6, 0, 94), Vector2.new(1, 0))
+		side.ScaleType = Enum.ScaleType.Stretch
+		local sideT = txt(side, UDim2.new(1, -30, 0, 22), UDim2.new(0.5, 0, 0, 16), 16, YEL, Vector2.new(0.5, 0))
+		local sideB = Instance.new("Frame")
+		sideB.BackgroundTransparency = 1
+		sideB.Size = UDim2.new(1, -30, 1, -52)
+		sideB.Position = UDim2.fromOffset(15, 42)
+		sideB.Parent = side
+		-- ピックアップ用の中身
+		local pickB = txt(sideB, UDim2.fromScale(1, 0.62), UDim2.new(), 13, CREAM)
+		pickB.TextWrapped = true
+		pickB.TextXAlignment = Enum.TextXAlignment.Left
+		pickB.TextYAlignment = Enum.TextYAlignment.Top
+		local pityL = txt(sideB, UDim2.new(1, 0, 0, 18), UDim2.new(0, 0, 0.64, 0), 12, PURP)
+		pityL.TextXAlignment = Enum.TextXAlignment.Left
+		local pityBg = Instance.new("Frame")
+		pityBg.BackgroundColor3 = Color3.fromRGB(30, 25, 60)
+		pityBg.Size = UDim2.new(1, -30, 0, 12)
+		pityBg.Position = UDim2.new(0, 0, 0.64, 22)
+		pityBg.Parent = sideB
+		Instance.new("UICorner", pityBg).CornerRadius = UDim.new(1, 0)
+		local pityFill = Instance.new("Frame")
+		pityFill.BackgroundColor3 = PURP
+		pityFill.Size = UDim2.fromScale(0, 1)
+		pityFill.Parent = pityBg
+		Instance.new("UICorner", pityFill).CornerRadius = UDim.new(1, 0)
+		local pityCrown = uimg("gfCrown", sideB, UDim2.fromOffset(28, 24), UDim2.new(1, 0, 0.64, 28), Vector2.new(1, 0.5))
+		pityCrown.ZIndex = 2
+		-- ステップアップ用の中身
+		local stepRows = {}
+		for i, st in GA.STEP do
+			local f = Instance.new("Frame")
+			f.BackgroundColor3 = Color3.fromRGB(40, 30, 80)
+			f.Size = UDim2.new(1, 0, 0, 34)
+			f.Position = UDim2.fromOffset(0, (i - 1) * 37)
+			f.Parent = sideB
+			Instance.new("UICorner", f).CornerRadius = UDim.new(0, 6)
+			local s2 = Instance.new("UIStroke")
+			s2.Color = YEL
+			s2.Thickness = 2
+			s2.Parent = f
+			local n = txt(f, UDim2.fromOffset(46, 34), UDim2.new(), 13, YEL)
+			n.Text = "<b>STEP\n" .. i .. "</b>"
+			n.TextSize = 12
+			local d = txt(f, UDim2.new(1, -50, 1, 0), UDim2.fromOffset(48, 0), 11, Color3.new(1, 1, 1))
+			d.TextXAlignment = Enum.TextXAlignment.Left
+			d.TextWrapped = true
+			d.Text = "10回　ダイヤ" .. st.cost .. "\n<font color=\"#FFD21E\">" .. st.note .. "</font>"
+			stepRows[i] = { f = f, s = s2 }
+		end
+		-- 引くボタン
+		local btnF = Instance.new("Frame")
+		btnF.BackgroundTransparency = 1
+		btnF.Size = UDim2.fromOffset(256, 150)
+		btnF.Position = UDim2.new(1, -6, 0, 344)
+		btnF.AnchorPoint = Vector2.new(1, 0)
+		btnF.Parent = ui
+		local pbs: { any } = {}
+		local function pullBtn(img: string, x: number, y: number, w: number, kind: string, n: number): any
+			local b = imgBtn(img, btnF, UDim2.fromOffset(w, 52), UDim2.fromOffset(x, y))
+			local l = txt(b, UDim2.new(1, -16, 1, -8), UDim2.fromScale(0.5, 0.5), 16, Color3.new(1, 1, 1), Vector2.new(0.5, 0.5))
+			l.ZIndex = 2
+			local sc = Instance.new("UIScale")
+			sc.Parent = b
+			local r = { b = b, l = l, kind = kind, n = n, sc = sc, on = false }
+			table.insert(pbs, r)
+			return r
+		end
+		local pT1 = pullBtn("gBtnT1", 0, 0, 124, "tk", 1)
+		local pT10 = pullBtn("gBtnT10", 132, 0, 124, "tk", 10)
+		local pD1 = pullBtn("gBtnD1", 0, 58, 124, "dia", 1)
+		local pD10 = pullBtn("gBtnD10", 132, 58, 124, "dia", 10)
+		local pStep = pullBtn("gBtnD10", 0, 58, 256, "step", 10)
+		local tenBadge = txt(btnF, UDim2.fromOffset(256, 18), UDim2.fromOffset(128, 128), 12, YEL, Vector2.new(0.5, 0))
+		tenBadge.Text = "10回引くとレア以上が1つ確定"
+		local freeTag = txt(btnF, UDim2.fromOffset(110, 18), UDim2.fromOffset(62, -16), 12, Color3.fromRGB(255, 120, 160), Vector2.new(0.5, 0))
+		freeTag.Text = "<b>1日1回無料！</b>"
+		-- 10回ボタンは、ゆっくり大きく小さく
+		for _, r in { pT10, pD10, pStep } do
+			TS:Create(r.sc, TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Scale = 1.04 }):Play()
+		end
+
+		-- ===== ポップアップ（提供割合・履歴・交換所・くわしく） =====
+		local pop = Instance.new("TextButton")
+		pop.Text = ""
+		pop.AutoButtonColor = false
+		pop.BackgroundColor3 = Color3.new(0, 0, 0)
+		pop.BackgroundTransparency = 0.4
+		pop.Size = UDim2.fromScale(1, 1)
+		pop.Visible = false
+		pop.ZIndex = 20
+		pop.Parent = bg
+		local popUi = scaled(pop)
+		local popP = uimg("gPanel", popUi, UDim2.fromOffset(470, 440), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
+		popP.ScaleType = Enum.ScaleType.Stretch
+		popP.ZIndex = 21
+		local popT = txt(popP, UDim2.new(1, -40, 0, 26), UDim2.new(0.5, 0, 0, 18), 19, YEL, Vector2.new(0.5, 0))
+		popT.ZIndex = 22
+		local popC = Instance.new("ScrollingFrame")
+		popC.BackgroundTransparency = 1
+		popC.BorderSizePixel = 0
+		popC.Size = UDim2.new(1, -40, 1, -110)
+		popC.Position = UDim2.fromOffset(20, 50)
+		popC.ScrollBarThickness = 6
+		popC.ScrollBarImageColor3 = YEL
+		popC.CanvasSize = UDim2.new()
+		popC.ZIndex = 22
+		popC.Parent = popP
+		local popX, popXL = homeBtnMake(popP, "とじる", UDim2.fromOffset(140, 44), UDim2.new(0.5, 0, 1, -14), Vector2.new(0.5, 1))
+		popX.ZIndex = 23
+		popXL.ZIndex = 24
+		popX.Activated:Connect(function()
+			pop.Visible = false
+		end)
+		local function popOpen(title: string)
+			popT.Text = "<b>" .. title .. "</b>"
+			popC:ClearAllChildren()
+			popC.CanvasPosition = Vector2.zero
+			pop.Visible = true
+		end
+		local function popRow(y: number, h: number): Frame
+			local f = Instance.new("Frame")
+			f.BackgroundTransparency = 1
+			f.Size = UDim2.new(1, -10, 0, h)
+			f.Position = UDim2.fromOffset(0, y)
+			f.ZIndex = 22
+			f.Parent = popC
+			popC.CanvasSize = UDim2.fromOffset(0, y + h + 6)
+			return f
+		end
+		local function zAll(f: Instance)
+			for _, d in f:GetDescendants() do
+				if d:IsA("GuiObject") then
+					d.ZIndex = 23
+				end
+			end
+		end
+		local function rateText(): { { any } }
+			local sum, soonW = 0, 0
+			for _, g in GA.POOL do
+				sum += g.w
+				if g.soon then
+					soonW += g.w
+				end
+			end
+			local out = {}
+			for _, g in GA.POOL do
+				local w = g.w + (if g.id == GA.SOON_TO then soonW else 0)
+				table.insert(out, { g, if g.soon then "近日追加" else string.format("%.1f%%", w / sum * 100) })
+			end
+			return out
+		end
+		bRate.Activated:Connect(function()
+			popOpen("提供割合")
+			local y = 0
+			for _, rr in rateText() do
+				local g = rr[1]
+				local f = popRow(y, 34)
+				uimg(iconOf(g.id), f, UDim2.fromOffset(30, 30), UDim2.fromOffset(0, 2))
+				local a = txt(f, UDim2.fromOffset(190, 34), UDim2.fromOffset(38, 0), 14, rareCol(g.rare))
+				a.TextXAlignment = Enum.TextXAlignment.Left
+				a.Text = g.name
+				local r2 = txt(f, UDim2.fromOffset(100, 34), UDim2.fromOffset(230, 0), 13, rareCol(g.rare))
+				r2.Text = (GA.RARE[g.rare]).n
+				local p = txt(f, UDim2.fromOffset(80, 34), UDim2.new(1, -4, 0, 0), 14, CREAM, Vector2.new(1, 0))
+				p.TextXAlignment = Enum.TextXAlignment.Right
+				p.Text = rr[2]
+				zAll(f)
+				y += 36
+			end
+			local f = popRow(y + 4, 90)
+			local n = txt(f, UDim2.fromScale(1, 1), UDim2.new(), 12, CREAM)
+			n.TextWrapped = true
+			n.TextXAlignment = Enum.TextXAlignment.Left
+			n.TextYAlignment = Enum.TextYAlignment.Top
+			n.Text = "・10回引くと、10回目はレア以上が確定（ステップアップは各ステップの確定も）\n・" .. GA.PITY .. "回引くと大当たりが確定（大当たりが出たら0から）\n・持っているキャラは強化ポイント +" .. GA.DUP_PT .. "、ボムは " .. GA.DUP_COINS .. "コインに\n・ステップ3は大当たりの確率が2倍"
+			zAll(f)
+		end)
+		bHist.Activated:Connect(function()
+			popOpen("引いた記録（新しい順）")
+			local y = 0
+			local h = (prof and prof.gh) or {}
+			if #h == 0 then
+				local f = popRow(0, 30)
+				txt(f, UDim2.fromScale(1, 1), UDim2.new(), 14, CREAM).Text = "まだありません"
+				zAll(f)
+			end
+			for _, e in h do
+				local g = poolOf(e.id)
+				local f = popRow(y, 30)
+				uimg(iconOf(e.id), f, UDim2.fromOffset(26, 26), UDim2.fromOffset(0, 2))
+				local a = txt(f, UDim2.fromOffset(250, 30), UDim2.fromOffset(34, 0), 14, rareCol(e.r))
+				a.TextXAlignment = Enum.TextXAlignment.Left
+				a.Text = if g then g.name else e.id
+				local r2 = txt(f, UDim2.fromOffset(110, 30), UDim2.new(1, -4, 0, 0), 13, rareCol(e.r), Vector2.new(1, 0))
+				r2.TextXAlignment = Enum.TextXAlignment.Right
+				r2.Text = (GA.RARE[math.clamp(e.r, 1, 4)]).n
+				zAll(f)
+				y += 31
+			end
+		end)
+		local exRows: { any } = {}
+		local function exDraw()
+			for _, r in exRows do
+				local g = poolOf(r.id)
+				local have = g and ((g.kind == "char" and prof.own and prof.own[g.id]) or (g.kind == "bomb" and prof.bsu and prof.bsu[g.id]))
+				if g and g.soon then
+					btnState(r.b, r.l, "近日追加", false)
+				elseif have then
+					btnState(r.b, r.l, "持っている", false, true)
+				else
+					btnState(r.b, r.l, r.cost .. "枚で交換", (prof.gm or 0) >= r.cost)
+				end
+				r.b.ZIndex = 23
+				r.l.ZIndex = 24
+			end
+		end
+		exPlate.Activated:Connect(function()
+			sfx("sfx_tap", 0.5)
+			popOpen("交換所（メダル " .. ((prof and prof.gm) or 0) .. "枚）")
+			exRows = {}
+			local y = 0
+			for _, e in GA.MEDAL_EX do
+				local g = poolOf(e.id)
+				local f = popRow(y, 50)
+				uimg(iconOf(e.id), f, UDim2.fromOffset(44, 44), UDim2.fromOffset(0, 3))
+				local a = txt(f, UDim2.fromOffset(200, 50), UDim2.fromOffset(52, 0), 15, rareCol(if g then g.rare else 1))
+				a.TextXAlignment = Enum.TextXAlignment.Left
+				a.Text = if g then g.name else e.id
+				local b, l = homeBtnMake(f, "", UDim2.fromOffset(150, 42), UDim2.new(1, 0, 0.5, 0), Vector2.new(1, 0.5))
+				b.Activated:Connect(function()
+					if b.Active then
+						ev:FireServer({ t = "gachaEx", id = e.id })
+					end
+				end)
+				zAll(f)
+				table.insert(exRows, { b = b, l = l, id = e.id, cost = e.cost })
+				y += 54
+			end
+			local f = popRow(y + 4, 40)
+			local n = txt(f, UDim2.fromScale(1, 1), UDim2.new(), 12, CREAM)
+			n.TextWrapped = true
+			n.Text = "メダルはガチャを1回引くごとに1枚もらえます"
+			zAll(f)
+			exDraw()
+		end)
+		previewOpen = function(id: string)
+			local g = poolOf(id)
+			if not g then
+				return
+			end
+			popOpen(g.name)
+			local f = popRow(0, 300)
+			if g.kind == "char" then
+				local a = Instance.new("ImageLabel")
+				a.BackgroundTransparency = 1
+				a.ScaleType = Enum.ScaleType.Fit
+				a.Image = IMG["act_" .. g.id] or ""
+				a.Size = UDim2.fromOffset(200, 290)
+				a.Parent = f
+				local ci = Stats.charIndex(g.id)
+				local c = ci and Config.Characters[ci]
+				local O = Config.Ougi[g.id]
+				local d = txt(f, UDim2.new(1, -210, 1, 0), UDim2.fromOffset(210, 0), 14, CREAM)
+				d.TextWrapped = true
+				d.TextXAlignment = Enum.TextXAlignment.Left
+				d.TextYAlignment = Enum.TextYAlignment.Top
+				d.Text = "<font color=\"#" .. rareCol(g.rare):ToHex() .. "\"><b>" .. (GA.RARE[g.rare]).n .. "</b></font>\n\n"
+					.. "<b>とくちょう</b>\n" .. (if c then c.trait else "") .. "\n\n"
+					.. "<font color=\"#FFD21E\"><b>奥義　" .. (if O then O.name else "") .. "</b></font>\n" .. (if O then O.desc else "")
+					.. (if g.soon then "\n\n<font color=\"#9AA0C8\">近日追加</font>" else "")
+			else
+				local b = uimg(iconOf(g.id), f, UDim2.fromOffset(150, 150), UDim2.fromOffset(25, 40))
+				b.ZIndex = 23
+				local bl = SS["blastC_" .. g.id] and uimg("blastC_" .. g.id, f, UDim2.fromOffset(110, 110), UDim2.fromOffset(250, 60))
+				local d = txt(f, UDim2.new(1, -210, 0, 90), UDim2.fromOffset(210, 180), 14, CREAM)
+				d.TextWrapped = true
+				d.TextXAlignment = Enum.TextXAlignment.Left
+				d.Text = "<font color=\"#" .. rareCol(g.rare):ToHex() .. "\"><b>" .. (GA.RARE[g.rare]).n .. "</b></font>\nボムの着せかえ。爆風の色も変わる" .. (if g.soon then "\n<font color=\"#9AA0C8\">近日追加</font>" else "")
+				if bl then
+					local bt = txt(f, UDim2.fromOffset(110, 20), UDim2.fromOffset(250, 172), 12, CREAM)
+					bt.Text = "爆風"
+				end
+			end
+			zAll(f)
+		end
+
+		-- ===== 引く =====
+		local stage: Frame
+		local busy = false
+		for _, r in pbs do
+			r.b.Activated:Connect(function()
+				if busy or not prof or not r.on or (stage and stage.Visible) then
+					return
+				end
+				busy = true
+				task.delay(4, function()
+					busy = false
+				end)
+				local pay = r.kind
+				if r.kind == "tk" and r.n == 1 and GA.FREE_DAILY and prof.gf ~= BX.today then
+					pay = "free"
+				end
+				ev:FireServer({ t = "gacha", n = r.n, pay = pay })
+			end)
+		end
+		for id, t in tabUi do
+			t.b.Activated:Connect(function()
+				sfx("sfx_tap", 0.5)
+				tab = id
+				BX.gDraw()
+			end)
+		end
+		close.Activated:Connect(function()
+			gGui.Enabled = false
+		end)
+
+		-- ===== 演出のステージ =====
+		stage = Instance.new("Frame")
+		stage.BackgroundTransparency = 1
+		stage.Size = UDim2.fromScale(1, 1)
+		stage.Visible = false
+		stage.ZIndex = 30
+		stage.Parent = bg
+		local dim = Instance.new("Frame")
+		dim.BackgroundColor3 = Color3.new(0, 0, 0)
+		dim.BackgroundTransparency = 0.35
+		dim.Size = UDim2.fromScale(1, 1)
+		dim.Parent = stage
+		local barT = Instance.new("Frame")
+		barT.BackgroundColor3 = Color3.new(0, 0, 0)
+		barT.BorderSizePixel = 0
+		barT.Size = UDim2.fromScale(1, 0.12)
+		barT.Parent = stage
+		local barB = barT:Clone()
+		barB.AnchorPoint = Vector2.new(0, 1)
+		barB.Position = UDim2.fromScale(0, 1)
+		barB.Parent = stage
+		local sUi = scaled(stage)
+		local rays = uimg("gfRays", sUi, UDim2.fromOffset(520, 280), UDim2.fromOffset(410, 250), Vector2.new(0.5, 1))
+		rays.ZIndex = 2
+		rays.Visible = false
+		local mach = uimg("gmM1", sUi, UDim2.fromOffset(190, 260), UDim2.fromOffset(410, 330), Vector2.new(0.5, 1))
+		mach.ZIndex = 3
+		local sOwl = uimg("gOwl1", sUi, UDim2.fromOffset(110, 120), UDim2.fromOffset(590, 330), Vector2.new(0.5, 1))
+		sOwl.ZIndex = 3
+		local cap = uimg("gcC1", sUi, UDim2.fromOffset(110, 110), UDim2.fromOffset(410, 260), Vector2.new(0.5, 0.5))
+		cap.ZIndex = 6
+		cap.Visible = false
+		local row = Instance.new("Frame")
+		row.BackgroundTransparency = 1
+		row.Size = UDim2.fromScale(1, 1)
+		row.ZIndex = 5
+		row.Parent = sUi
+		local sil = Instance.new("ImageLabel")
+		sil.BackgroundTransparency = 1
+		sil.ScaleType = Enum.ScaleType.Fit
+		sil.Image = IMG["g_sil"] or ""
+		sil.Size = UDim2.fromOffset(520, 420)
+		sil.AnchorPoint = Vector2.new(0.5, 0.5)
+		sil.Position = UDim2.fromOffset(1300, 250)
+		sil.ZIndex = 8
+		sil.Parent = sUi
+		local banner = txt(sUi, UDim2.fromOffset(800, 64), UDim2.fromOffset(410, 70), 44, YEL, Vector2.new(0.5, 0.5))
+		banner.ZIndex = 12
+		banner.TextStrokeTransparency = 0
+		local bsc = Instance.new("UIScale")
+		bsc.Parent = banner
+		local fx = Instance.new("Frame")
+		fx.BackgroundTransparency = 1
+		fx.Size = UDim2.fromScale(1, 1)
+		fx.ZIndex = 10
+		fx.Parent = sUi
+		local cards = Instance.new("Frame")
+		cards.BackgroundTransparency = 1
+		cards.Size = UDim2.fromScale(1, 1)
+		cards.ZIndex = 15
+		cards.Parent = sUi
+		local rAct = Instance.new("ImageLabel")
+		rAct.BackgroundTransparency = 1
+		rAct.ScaleType = Enum.ScaleType.Fit
+		rAct.Size = UDim2.fromOffset(560, 400)
+		rAct.AnchorPoint = Vector2.new(0.5, 0.5)
+		rAct.Position = UDim2.fromOffset(410, 230)
+		rAct.ZIndex = 14
+		rAct.Visible = false
+		rAct.Parent = sUi
+		local flash = Instance.new("Frame")
+		flash.BackgroundColor3 = Color3.new(1, 1, 1)
+		flash.BackgroundTransparency = 1
+		flash.Size = UDim2.fromScale(1, 1)
+		flash.ZIndex = 40
+		flash.Parent = stage
+		local skip, skipL = homeBtnMake(sUi, "スキップ", UDim2.fromOffset(120, 42), UDim2.new(1, -6, 1, -6), Vector2.new(1, 1))
+		skip.ZIndex = 20
+		skipL.ZIndex = 21
+		local okB, okL = homeBtnMake(sUi, "OK", UDim2.fromOffset(180, 50), UDim2.new(0.5, 0, 1, -6), Vector2.new(0.5, 1))
+		okB.ZIndex = 20
+		okL.ZIndex = 21
+
+		local function tw(o: Instance, t: number, props: any, st: Enum.EasingStyle?, dir: Enum.EasingDirection?)
+			local x = TS:Create(o, TweenInfo.new(t, st or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out), props)
+			x:Play()
+			return x
+		end
+		local function doFlash(t: number)
+			flash.BackgroundTransparency = 0
+			tw(flash, t, { BackgroundTransparency = 1 })
+		end
+		local function say(s: string, col: Color3?)
+			banner.Text = "<b>" .. s .. "</b>"
+			banner.TextColor3 = col or YEL
+			banner.TextTransparency = 0
+			bsc.Scale = 0.3
+			tw(bsc, 0.35, { Scale = 1 }, Enum.EasingStyle.Back)
+		end
+		local function spray(name: string, n: number, cx: number, cy: number, dist: number, size: number, dur: number)
+			for _ = 1, n do
+				local a = math.random() * math.pi * 2
+				local d = dist * (0.4 + math.random() * 0.6)
+				local p = uimg(name, fx, UDim2.fromOffset(size, size), UDim2.fromOffset(cx, cy), Vector2.new(0.5, 0.5))
+				p.ZIndex = 10
+				p.Rotation = math.random(0, 359)
+				tw(p, dur, { Position = UDim2.fromOffset(cx + math.cos(a) * d, cy + math.sin(a) * d), ImageTransparency = 1, Rotation = p.Rotation + math.random(-120, 120) })
+				task.delay(dur, function()
+					p:Destroy()
+				end)
+			end
+		end
+		local function ring(cx: number, cy: number, col: Color3?)
+			local p = uimg("gfRing", fx, UDim2.fromOffset(60, 60), UDim2.fromOffset(cx, cy), Vector2.new(0.5, 0.5))
+			p.ZIndex = 9
+			if col then
+				p.ImageColor3 = col
+			end
+			tw(p, 0.5, { Size = UDim2.fromOffset(360, 360), ImageTransparency = 1 })
+			task.delay(0.5, function()
+				p:Destroy()
+			end)
+		end
+		local function stars(n: number)
+			for i = 1, n do
+				task.delay(i * 0.18, function()
+					local x0 = math.random(500, 900)
+					local p = uimg("gfShoot", fx, UDim2.fromOffset(90, 90), UDim2.fromOffset(x0, -40), Vector2.new(0.5, 0.5))
+					p.ZIndex = 9
+					tw(p, 0.7, { Position = UDim2.fromOffset(x0 - 420, 380), ImageTransparency = 0.6 }, Enum.EasingStyle.Linear)
+					task.delay(0.7, function()
+						p:Destroy()
+					end)
+				end)
+			end
+			sfx("sfx_item", 0.6)
+		end
+		local function capImg(c: number, st: string): string
+			return "gc" .. st .. tostring(c)
+		end
+
+		local gen = 0
+		local queue: { any } = {}
+		local mode = "cards" -- 演出のあとの段階
+		local topNew: any = nil
+		local function showCards()
+			mode = "cards"
+			skip.Visible = false
+			okB.Visible = true
+			rAct.Visible = false
+			cap.Visible = false
+			mach.Visible = false
+			sOwl.Visible = false
+			rays.Visible = false
+			row:ClearAllChildren()
+			banner.Text = ""
+			cards:ClearAllChildren()
+			local n = #queue
+			local cols = math.min(n, 5)
+			local rows = math.ceil(n / 5)
+			for i, it in queue do
+				local c, r = (i - 1) % 5, (i - 1) // 5
+				local rr = math.clamp(it.rare or 1, 1, 4)
+				local f = uimg("gfr" .. rr, cards, UDim2.fromOffset(124, 168), UDim2.fromOffset(410 + (c - (cols - 1) / 2) * 140, 215 + (r - (rows - 1) / 2) * 178), Vector2.new(0.5, 0.5))
+				f.ScaleType = Enum.ScaleType.Stretch
+				f.ZIndex = 15
+				local ic = uimg(iconOf(it.id), f, UDim2.fromOffset(64, 64), UDim2.new(0.5, 0, 0, 22), Vector2.new(0.5, 0))
+				ic.ZIndex = 16
+				local rl = txt(f, UDim2.new(1, -16, 0, 16), UDim2.new(0.5, 0, 0, 88), 12, rareCol(rr), Vector2.new(0.5, 0))
+				rl.Text = (GA.RARE[rr]).n
+				rl.ZIndex = 16
+				local nl = txt(f, UDim2.new(1, -20, 0, 20), UDim2.new(0.5, 0, 0, 104), 14, Color3.new(1, 1, 1), Vector2.new(0.5, 0))
+				nl.TextScaled = true
+				nl.Text = it.name or ""
+				nl.ZIndex = 16
+				local gl = txt(f, UDim2.new(1, -20, 0, 34), UDim2.new(0.5, 0, 0, 126), 11, CREAM, Vector2.new(0.5, 0))
+				gl.TextWrapped = true
+				gl.Text = it.got or ""
+				gl.ZIndex = 16
+				local sc = Instance.new("UIScale")
+				sc.Scale = 0
+				sc.Parent = f
+				task.delay(0.05 * i, function()
+					tw(sc, 0.3, { Scale = 1 }, Enum.EasingStyle.Back)
+					if rr >= 3 then
+						spray("gfSpark", 5, f.Position.X.Offset, f.Position.Y.Offset, 90, 24, 0.6)
+					end
+				end)
+			end
+			sfx("sfx_coin", 0.7)
+		end
+		local function showNew()
+			-- 新しく仲間になったキャラは大きく
+			mode = "new"
+			cards:ClearAllChildren()
+			cap.Visible = false
+			mach.Visible = false
+			row:ClearAllChildren()
+			rAct.Image = IMG["act_" .. topNew.id] or ""
+			rAct.Visible = true
+			rAct.Size = UDim2.fromOffset(100, 70)
+			tw(rAct, 0.5, { Size = UDim2.fromOffset(560, 400) }, Enum.EasingStyle.Back)
+			rays.Visible = true
+			rays.Size = UDim2.fromOffset(760, 420)
+			rays.Position = UDim2.fromOffset(410, 470)
+			rays.ImageColor3 = rareCol(topNew.rare)
+			say(topNew.name .. " が仲間に！", rareCol(topNew.rare))
+			banner.Position = UDim2.fromOffset(410, 440)
+			spray(if topNew.rare >= 4 then "gfPetal" else "gfConf", 18, 410, 230, 380, 60, 1.4)
+			sfx("sfx_full", 0.9)
+			sfx("sfx_special", 0.7)
+			okB.Visible = true
+			skip.Visible = false
+		end
+		local function finish()
+			if topNew and mode ~= "new" and mode ~= "cards" then
+				showNew()
+			else
+				showCards()
+			end
+		end
+		skip.Activated:Connect(function()
+			gen += 1
+			flash.BackgroundTransparency = 1
+			sil.Position = UDim2.fromOffset(1300, 250)
+			if topNew then
+				showNew()
+			else
+				showCards()
+			end
+		end)
+		okB.Activated:Connect(function()
+			if mode == "new" then
+				banner.Position = UDim2.fromOffset(410, 70)
+				showCards()
+			else
+				stage.Visible = false
+				tw(bgJp, 0.6, { ImageTransparency = 1 })
+				setImg(owl :: any, "gOwl1")
+				BX.gDraw()
+			end
+		end)
+
+		local function play(list: { any }, quick: boolean?)
+			gen += 1
+			local my = gen
+			queue = list
+			mode = "anim"
+			topNew = nil
+			local best, bestI = 0, 1
+			for i, it in list do
+				if (it.rare or 1) > best then
+					best, bestI = it.rare or 1, i
+				end
+				local g = poolOf(it.id)
+				if g and g.kind == "char" and (it.rare or 1) >= 3 and string.sub(it.got or "", 1, 3) ~= "持っ" and IMG["act_" .. it.id] then
+					if not topNew or it.rare > topNew.rare then
+						topNew = it
 					end
 				end
 			end
-		end
-		if top and IMG["act_" .. top.id] then
-			step = 1
-			showJackpot(top.id, top.name)
-		else
-			step = 2
-			showCards()
-		end
-	end
-	BX.gDraw = function()
-		if not prof then
-			return
-		end
-		if gGui.Enabled and not homeGui.Enabled then
-			gGui.Enabled = false
-		end
-		local gp = prof.gp or 0
-		info.Text = "チケット <font color=\"#FFD21E\">" .. (prof.gt or 0) .. "</font>　ダイヤ <font color=\"#9BE8FF\">" .. (prof.dia or 0) .. "</font>　メダル <font color=\"#FFD21E\">" .. (prof.gm or 0) .. "</font>　大当たり確定まで あと <font color=\"#C878FF\">" .. math.max(1, GA.PITY - gp) .. "</font> 回"
-		for _, r in pb do
-			if r.pay == "tk" then
-				local c = if r.n == 10 then GA.TK10 else GA.TK1
-				btnState(r.b, r.l, "チケット" .. c .. "枚で" .. r.n .. "回", (prof.gt or 0) >= c)
-			elseif BX.pr then
-				btnState(r.b, r.l, "この地域では使えません", false)
-			else
-				local c = if r.n == 10 then GA.DIA10 else GA.DIA1
-				btnState(r.b, r.l, "ダイヤ" .. c .. "で" .. r.n .. "回", (prof.dia or 0) >= c)
+			stage.Visible = true
+			cards:ClearAllChildren()
+			row:ClearAllChildren()
+			fx:ClearAllChildren()
+			rAct.Visible = false
+			okB.Visible = false
+			skip.Visible = true
+			banner.Text = ""
+			banner.Position = UDim2.fromOffset(410, 70)
+			if quick then
+				finish()
+				return
 			end
-		end
-		exM.Text = "持っているメダル：" .. (prof.gm or 0) .. "枚"
-		for _, r in exRows do
-			local g = nil
-			for _, x in GA.POOL do
-				if x.id == r.id then
-					g = x
+			local function W(t: number): boolean
+				task.wait(t)
+				return gen == my
+			end
+			-- どの演出を出すか（確定演出はうそをつかない。ヒントはときどきハズレ）
+			local jp = best >= 4
+			local F = {
+				moon = best >= 3 and math.random() < (if jp then 0.6 else 0.35),
+				royal = jp and math.random() < 0.45,
+				sil = jp and math.random() < 0.5,
+				kaito = best >= 3 and math.random() < 0.25,
+				stars = (best >= 3 and math.random() < 0.6) or math.random() < 0.12,
+				hint = (best >= 3 and math.random() < 0.6) or math.random() < 0.15,
+				rainbow = jp and math.random() < 0.3,
+			}
+			if jp and not (F.moon or F.royal or F.sil or F.rainbow) then
+				F.moon = true
+			end
+			local cEnd = if F.rainbow then 5 else best
+			local cStart = cEnd
+			if not F.rainbow and best >= 2 and math.random() < 0.55 then
+				cStart = math.max(1, best - (if best >= 3 and math.random() < 0.35 then 2 else 1))
+			end
+			local fake = cStart == cEnd and cEnd < 4 and math.random() < 0.25
+
+			-- 1. 暗くなって、帯が入る
+			dim.BackgroundTransparency = 1
+			tw(dim, 0.3, { BackgroundTransparency = 0.35 })
+			barT.Position = UDim2.fromScale(0, -0.12)
+			barB.Position = UDim2.fromScale(0, 1.12)
+			tw(barT, 0.3, { Position = UDim2.fromScale(0, 0) })
+			tw(barB, 0.3, { Position = UDim2.fromScale(0, 1) })
+			mach.Visible = true
+			setImg(mach, "gmM1")
+			mach.Position = UDim2.fromOffset(410, 330)
+			sOwl.Visible = true
+			setImg(sOwl, if F.hint then "gOwl3" else "gOwl1")
+			cap.Visible = false
+			rays.Visible = false
+			sfx("sfx_ready", 0.7)
+			if F.hint then
+				say("！？", Color3.new(1, 1, 1))
+				sfx("sfx_hit", 0.6)
+			end
+			if F.moon then
+				tw(bgJp, 0.8, { ImageTransparency = 0 })
+			end
+			if not W(0.7) then
+				return
+			end
+			banner.Text = ""
+			if F.stars then
+				stars(5)
+				if not W(0.9) then
+					return
 				end
 			end
-			local have = g and ((g.kind == "char" and prof.own and prof.own[g.id]) or (g.kind == "bomb" and prof.bsu and prof.bsu[g.id]))
-			if g and g.soon then
-				btnState(r.b, r.l, "近日追加", false)
-			elseif have then
-				btnState(r.b, r.l, "持っている", false, true)
+			-- 2. ハンドルを回す
+			setImg(sOwl, "gOwl2")
+			for k = 1, 2 do
+				for _, nm in { "gmM2", "gmM3", "gmM1" } do
+					setImg(mach, if F.royal and k == 2 then "gmMR" else nm)
+					sfx("sfx_tap", 0.6)
+					if not W(0.16) then
+						return
+					end
+				end
+				if F.royal and k == 1 then
+					doFlash(0.5)
+					setImg(mach, "gmMR")
+					ring(410, 200, PURP)
+					spray("gfSpark", 10, 410, 160, 200, 34, 0.8)
+					local cr = uimg("gfCrown", fx, UDim2.fromOffset(40, 34), UDim2.fromOffset(410, 70), Vector2.new(0.5, 0.5))
+					cr.ZIndex = 9
+					tw(cr, 0.6, { Size = UDim2.fromOffset(120, 100), ImageTransparency = 1 }, Enum.EasingStyle.Back)
+					say("王冠マシン！", PURP)
+					sfx("sfx_special", 0.8)
+					if not W(0.9) then
+						return
+					end
+					banner.Text = ""
+				end
+			end
+			-- 3. カプセルが出る（10回なら並べる）
+			if #list > 1 then
+				for i, it in list do
+					if i ~= bestI then
+						local c = math.clamp(it.rare or 1, 1, 4)
+						local x = 110 + ((if i < bestI then i else i - 1) - 1) * 66
+						local p = uimg(capImg(c, "C"), row, UDim2.fromOffset(56, 56), UDim2.fromOffset(410, 300), Vector2.new(0.5, 0.5))
+						p.ZIndex = 5
+						p:SetAttribute("c", c)
+						tw(p, 0.25, { Position = UDim2.fromOffset(if x >= 340 then x + 140 else x, 430) }, Enum.EasingStyle.Bounce)
+						sfx("sfx_put", 0.4)
+						if not W(0.08) then
+							return
+						end
+					end
+				end
+				if not W(0.3) then
+					return
+				end
+				-- ほかのカプセルを順に開ける
+				for _, p in row:GetChildren() do
+					if p:IsA("ImageLabel") then
+						local c = p:GetAttribute("c") :: number
+						setImg(p, capImg(c, "O"))
+						spray("gfSpark", 3, p.Position.X.Offset, p.Position.Y.Offset, 40, 18, 0.4)
+						sfx("sfx_tap", 0.4)
+						if not W(0.1) then
+							return
+						end
+					end
+				end
+			end
+			-- 本命のカプセル：マシンから、またはカイトが届ける
+			cap.Visible = true
+			setImg(cap, capImg(cStart, "C"))
+			cap.Size = UDim2.fromOffset(80, 80)
+			cap.Rotation = 0
+			if F.kaito then
+				say("お届けものです！", CYAN)
+				local bike = uimg("oKaBike1", fx, UDim2.fromOffset(150, 205), UDim2.fromOffset(-120, 300), Vector2.new(0.5, 0.5))
+				bike.ZIndex = 7
+				cap.Position = UDim2.fromOffset(-120, 250)
+				tw(bike, 0.8, { Position = UDim2.fromOffset(410, 300) }, Enum.EasingStyle.Linear)
+				tw(cap, 0.8, { Position = UDim2.fromOffset(410, 240) }, Enum.EasingStyle.Linear)
+				for i = 1, 8 do
+					setImg(bike, if i % 2 == 0 then "oKaBike1" else "oKaBike2")
+					if not W(0.1) then
+						return
+					end
+				end
+				tw(bike, 0.6, { Position = UDim2.fromOffset(1000, 300) }, Enum.EasingStyle.Linear)
+				tw(cap, 0.3, { Position = UDim2.fromOffset(410, 260) }, Enum.EasingStyle.Bounce)
+				sfx("sfx_put", 0.7)
+				if not W(0.6) then
+					return
+				end
+				banner.Text = ""
 			else
-				btnState(r.b, r.l, r.cost .. "枚で交換", (prof.gm or 0) >= r.cost)
+				cap.Position = UDim2.fromOffset(450, 300)
+				tw(cap, 0.45, { Position = UDim2.fromOffset(410, 260) }, Enum.EasingStyle.Bounce)
+				sfx("sfx_put", 0.7)
+				if not W(0.6) then
+					return
+				end
+			end
+			-- 4. 大きく見せる
+			tw(cap, 0.4, { Size = UDim2.fromOffset(170, 170) }, Enum.EasingStyle.Back)
+			tw(mach, 0.4, { Position = UDim2.fromOffset(410, 600) })
+			if cEnd == 5 then
+				rays.Visible = true
+				rays.ImageColor3 = Color3.new(1, 1, 1)
+				say("！！！", Color3.fromRGB(255, 150, 220))
+				spray("gfConf", 12, 410, 260, 260, 50, 1)
+				sfx("sfx_special", 0.8)
+			end
+			if not W(0.6) then
+				return
+			end
+			-- 5. ひびが入って、色が上がる
+			local c = cStart
+			local function shake(n: number)
+				for i = 1, n do
+					tw(cap, 0.06, { Rotation = if i % 2 == 0 then 10 else -10 })
+					task.wait(0.07)
+				end
+				tw(cap, 0.06, { Rotation = 0 })
+			end
+			while c < cEnd do
+				setImg(cap, capImg(c, "K"))
+				sfx("sfx_hit", 0.6)
+				shake(6)
+				if not W(0.35) then
+					return
+				end
+				c += 1
+				doFlash(0.4)
+				setImg(cap, capImg(c, "C"))
+				ring(410, 260, rareCol(math.min(c, 4)))
+				spray("gfSpark", 8, 410, 260, 150, 30, 0.6)
+				setImg(sOwl, "gOwl3")
+				sfx("sfx_full", 0.7)
+				if not W(0.55) then
+					return
+				end
+			end
+			if fake then
+				setImg(cap, capImg(c, "K"))
+				shake(6)
+				if not W(0.3) then
+					return
+				end
+				setImg(cap, capImg(c, "C"))
+				say("……", Color3.new(1, 1, 1))
+				if not W(0.6) then
+					return
+				end
+				banner.Text = ""
+			end
+			-- 6. シルエットのカットイン（大当たり確定）
+			if F.sil then
+				tw(dim, 0.2, { BackgroundTransparency = 0.1 })
+				sil.Position = UDim2.fromOffset(1300, 250)
+				tw(sil, 0.35, { Position = UDim2.fromOffset(410, 250) }, Enum.EasingStyle.Back)
+				sfx("sfx_special", 0.9)
+				if not W(0.4) then
+					return
+				end
+				say("確定！", Color3.fromRGB(255, 220, 80))
+				spray("gfPetal", 14, 410, 250, 360, 50, 1.2)
+				if not W(1.3) then
+					return
+				end
+				tw(sil, 0.3, { Position = UDim2.fromOffset(-500, 250) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+				tw(dim, 0.3, { BackgroundTransparency = 0.35 })
+				banner.Text = ""
+				if not W(0.35) then
+					return
+				end
+			end
+			-- 7. 開ける
+			setImg(cap, capImg(cEnd, "K"))
+			shake(8)
+			if not W(0.25) then
+				return
+			end
+			doFlash(if cEnd >= 3 then 0.8 else 0.4)
+			setImg(cap, capImg(cEnd, "O"))
+			rays.Visible = cEnd >= 2
+			rays.ImageColor3 = if cEnd == 5 then Color3.new(1, 1, 1) else rareCol(math.min(cEnd, 4))
+			rays.Size = UDim2.fromOffset(620, 330)
+			rays.Position = UDim2.fromOffset(410, 300)
+			ring(410, 260, rareCol(math.min(cEnd, 4)))
+			if cEnd >= 2 then
+				spray("gfConf", 10, 410, 240, 300, 50, 1)
+			end
+			if cEnd >= 3 then
+				local b = uimg("gfBurst", fx, UDim2.fromOffset(80, 80), UDim2.fromOffset(410, 240), Vector2.new(0.5, 0.5))
+				b.ZIndex = 9
+				tw(b, 0.6, { Size = UDim2.fromOffset(420, 420), ImageTransparency = 1, Rotation = 90 })
+				sfx("sfx_boom", 0.6)
+			end
+			if cEnd >= 4 then
+				spray("gfPetal", 16, 410, 240, 380, 56, 1.3)
+			end
+			setImg(sOwl, ({ "gOwl5", "gOwl4", "gOwl4", "gOwl6", "gOwl6" })[cEnd])
+			sfx(if cEnd >= 3 then "sfx_full" else "sfx_coin", 0.8)
+			local it = list[bestI]
+			say((it.name or "") .. "！", rareCol(math.min(cEnd, 4)))
+			if not W(if cEnd >= 3 then 1.4 else 0.9) then
+				return
+			end
+			finish()
+		end
+
+		BX.gRes = function(m: any)
+			busy = false
+			gGui.Enabled = true
+			pop.Visible = false
+			play(m.list or {}, m.ex == true)
+		end
+		BX.gDraw = function()
+			if not prof then
+				return
+			end
+			if gGui.Enabled and not homeGui.Enabled then
+				gGui.Enabled = false
+			end
+			bars[1].Text = tostring(prof.dia or 0)
+			bars[2].Text = tostring(prof.gt or 0)
+			exL.Text = "交換所　<font color=\"#FFD21E\">" .. (prof.gm or 0) .. "</font>"
+			for id, t in tabUi do
+				t.st.Color = if id == tab then YEL else Color3.fromRGB(90, 80, 140)
+				t.b.ImageTransparency = if id == tab then 0 else 0.45
+			end
+			local gp = prof.gp or 0
+			local left = math.max(1, GA.PITY - gp)
+			local isPick = tab == "pick"
+			pickB.Visible, pityL.Visible, pityBg.Visible, pityCrown.Visible = isPick, isPick, isPick, isPick
+			for _, r in stepRows do
+				r.f.Visible = not isPick
+			end
+			pT1.b.Visible, pT10.b.Visible, pD1.b.Visible, pD10.b.Visible = isPick, isPick, isPick, isPick
+			pStep.b.Visible = not isPick
+			tenBadge.Visible = isPick
+			local free = GA.FREE_DAILY and prof.gf ~= BX.today
+			freeTag.Visible = isPick and free
+			kvBadge.Text = if isPick then "<b>ピックアップ</b>" else "<b>ステップアップ</b>"
+			kvName.Text = "<b>大当たり　クイーンセレナ</b>"
+			if isPick then
+				sideT.Text = "<b>ナイトクイーン・ガチャ</b>"
+				pickB.Text = "大当たりの<font color=\"#C878FF\"><b>クイーンセレナ</b></font>と、スーパーレアの<font color=\"#FFD21E\"><b>カイト</b></font>が出る！\n\n・10回引くとレア以上1つ確定\n・1日1回、無料で1回引ける"
+				pityL.Text = "大当たり確定まで あと <b>" .. left .. "</b> 回"
+				pityFill.Size = UDim2.fromScale(math.clamp(gp / GA.PITY, 0, 1), 1)
+				kvInfo.Text = "<b>常設</b>　" .. GA.PITY .. "回で大当たり確定"
+			else
+				sideT.Text = "<b>ステップアップ（今：STEP " .. (prof.su or 1) .. "）</b>"
+				kvInfo.Text = "<b>ステップ5で大当たり確定！</b>"
+				for i, r in stepRows do
+					local cur = i == (prof.su or 1)
+					r.f.BackgroundColor3 = if cur then Color3.fromRGB(110, 60, 170) else Color3.fromRGB(40, 30, 80)
+					r.s.Enabled = cur
+					r.f.BackgroundTransparency = if i < (prof.su or 1) then 0.5 else 0
+				end
+			end
+			local function setB(r: any, text: string, on: boolean)
+				r.l.Text = text
+				r.on = on
+				r.b.ImageColor3 = if on then Color3.new(1, 1, 1) else Color3.fromRGB(120, 120, 140)
+			end
+			if free then
+				setB(pT1, "<b>無料で1回</b>", true)
+			else
+				setB(pT1, "<b>1回</b>  <font size=\"12\">チケット" .. GA.TK1 .. "</font>", (prof.gt or 0) >= GA.TK1)
+			end
+			setB(pT10, "<b>10回</b>  <font size=\"12\">チケット" .. GA.TK10 .. "</font>", (prof.gt or 0) >= GA.TK10)
+			if BX.pr then
+				setB(pD1, "<font size=\"12\">この地域では使えません</font>", false)
+				setB(pD10, "<font size=\"12\">この地域では使えません</font>", false)
+				setB(pStep, "<font size=\"12\">この地域では使えません</font>", false)
+			else
+				setB(pD1, "<b>1回</b>  <font size=\"12\">ダイヤ" .. GA.DIA1 .. "</font>", (prof.dia or 0) >= GA.DIA1)
+				setB(pD10, "<b>10回</b>  <font size=\"12\">ダイヤ" .. GA.DIA10 .. "</font>", (prof.dia or 0) >= GA.DIA10)
+				local st = GA.STEP[prof.su or 1] or GA.STEP[1]
+				setB(pStep, "<b>STEP" .. (prof.su or 1) .. "　10回引く</b>  <font size=\"12\">ダイヤ" .. st.cost .. "</font>", (prof.dia or 0) >= st.cost)
+			end
+			if pop.Visible and #exRows > 0 then
+				exDraw()
 			end
 		end
+		BX.gOpen = function()
+			pop.Visible = false
+			stage.Visible = false
+			gGui.Enabled = true
+			BX.gDraw()
+			owlSay(LINES[math.random(1, #LINES)])
+		end
+		-- ときどきフクロウがしゃべる
+		task.spawn(function()
+			while true do
+				task.wait(math.random(7, 11))
+				if gGui.Enabled and not stage.Visible and not pop.Visible then
+					owlSay(LINES[math.random(1, #LINES)])
+				end
+			end
+		end)
 	end
-	BX.gOpen = function()
-		exF.Visible = false
-		resF.Visible = false
-		gGui.Enabled = true
-		BX.gDraw()
-	end
+	buildGacha()
 end
 
 local onData
@@ -6008,6 +6838,7 @@ ev.OnClientEvent:Connect(function(m)
 		end
 	elseif m.t == "data" then
 		BX.pr = m.pr == true
+		BX.today = m.today or 0
 		onData(m.d, m.inMatch, m.today)
 		tutEvent("data", m.d)
 	elseif m.t == "reward" then

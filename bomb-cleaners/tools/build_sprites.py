@@ -480,12 +480,21 @@ grid_cut('board/icons_serena.png', 2, 2, ['bcClover', 'bcFinale', 'bcShield', 'b
 SOFT[0] = False
 
 # ガチャの演出：マシン（4）・カプセル（4色×閉じ/ひび/開き）・エフェクト（2×4）・結果のわく（4）
+SOFT[0] = True  # むらさきが多いので、マゼンタに近い色だけ抜く
 grid_cut('gacha/machine.png', 4, 1, ['gmM1', 'gmM2', 'gmM3', 'gmMR'], 220)
 grid_cut('gacha/capsules.png', 4, 3, ['gcC1', 'gcC2', 'gcC3', 'gcC4', 'gcK1', 'gcK2', 'gcK3', 'gcK4', 'gcO1', 'gcO2', 'gcO3', 'gcO4'], 110)
 grid_cut('gacha/fx.png', 4, 2, ['gfSpark', 'gfRing', 'gfConf', 'gfShoot', 'gfRays', 'gfPetal', 'gfCrown', 'gfBurst'], 110)
 grid_cut('gacha/frames.png', 4, 1, ['gfr1', 'gfr2', 'gfr3', 'gfr4'], 170)
 grid_cut('gacha/owl.png', 6, 1, ['gOwl1', 'gOwl2', 'gOwl3', 'gOwl4', 'gOwl5', 'gOwl6'], 130)
 grid_cut('gacha/rainbow.png', 3, 1, ['gcC5', 'gcK5', 'gcO5'], 130)
+grid_cut('gacha/ui_bars.png', 3, 1, ['gBar1', 'gBar2', 'gBar3'], 56)
+grid_cut('gacha/ui_buttons.png', 2, 2, ['gBtnT1', 'gBtnT10', 'gBtnD1', 'gBtnD10'], 80)
+grid_cut('gacha/ui_icons.png', 4, 1, ['icTicket', 'icDia', 'icMedal', 'icMedalBag'], 64)
+grid_cut('gacha/ui_banner.png', 1, 1, ['gBanner'], 380)
+for _nm, _im in zip(['gPanel', 'gRib'], split_row('gacha/ui_panel.png')):
+    _h = 400 if _nm == 'gPanel' else 90
+    add(_nm, _im.resize((max(1, round(_im.width * _h / _im.height)), _h), Image.LANCZOS), 0.5, 0.5)
+SOFT[0] = False
 
 # ---- 詰める（高い順に棚に並べる）
 def group_of(name):

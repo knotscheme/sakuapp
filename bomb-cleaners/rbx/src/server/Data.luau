@@ -37,6 +37,9 @@ export type Profile = {
 	gm: number, -- ガチャメダル
 	dia: number, -- ダイヤ
 	gt: number, -- ガチャチケット
+	gf: number, -- 無料で引いた日
+	su: number, -- ステップアップの今のステップ
+	gh: { any }, -- 引いた記録（新しい順）
 }
 
 local store: DataStore? = nil
@@ -49,7 +52,7 @@ local ok: { [number]: boolean } = {} -- 読めた（保存してよい）
 local dirty: { [number]: boolean } = {}
 
 local function fresh(): Profile
-	return { coins = 0, own = { minato = true }, lv = { minato = 1 }, sel = "minato", sp = "burst", spu = { burst = true }, st = {}, dm = { day = 0, c = {}, got = {} }, lb = { day = 0, n = 0 }, rk = { lv = 1, xp = 0 }, sr = {}, ac = {}, ag = {}, tut = false, cfg = { b = 10, s = 10 }, wk = { w = 0, ko = 0, win = 0 }, rc = {}, sb = false, sku = {}, sk = {}, bsu = {}, bs = "", cd = {}, bp = {}, bn = {}, bf = {}, gp = 0, gm = 0, dia = 0, gt = 0 }
+	return { coins = 0, own = { minato = true }, lv = { minato = 1 }, sel = "minato", sp = "burst", spu = { burst = true }, st = {}, dm = { day = 0, c = {}, got = {} }, lb = { day = 0, n = 0 }, rk = { lv = 1, xp = 0 }, sr = {}, ac = {}, ag = {}, tut = false, cfg = { b = 10, s = 10 }, wk = { w = 0, ko = 0, win = 0 }, rc = {}, sb = false, sku = {}, sk = {}, bsu = {}, bs = "", cd = {}, bp = {}, bn = {}, bf = {}, gp = 0, gm = 0, dia = 0, gt = 0, gf = 0, su = 1, gh = {} }
 end
 
 -- 足りない項目をうめる（あとで項目が増えても大丈夫なように）
@@ -210,6 +213,21 @@ local function fix(d: any): Profile
 	end
 	if type(d.gt) == "number" then
 		p.gt = math.clamp(math.floor(d.gt), 0, 99999)
+	end
+	if type(d.gf) == "number" then
+		p.gf = math.floor(d.gf)
+	end
+	if type(d.su) == "number" then
+		p.su = math.clamp(math.floor(d.su), 1, 5)
+	end
+	if type(d.gh) == "table" then
+		local h = {}
+		for _, e in d.gh do
+			if type(e) == "table" and type(e.id) == "string" and type(e.r) == "number" and #h < 50 then
+				table.insert(h, { id = e.id, r = e.r })
+			end
+		end
+		p.gh = h
 	end
 	if type(d.gm) == "number" then
 		p.gm = math.clamp(math.floor(d.gm), 0, 999999)
