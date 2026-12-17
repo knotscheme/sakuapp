@@ -7692,7 +7692,7 @@ RunService.RenderStepped:Connect(function(dt)
 	end
 	wasFull = full
 	-- BGM：ストーリー／ホーム／試合
-	local want = if phase == "result" then "" elseif storyModeRef() then "bgm_story" elseif homeGui.Enabled or phase == "lobby" or phase == "wait" then "bgm_home" else "bgm_battle"
+	local want = if phase == "result" then "" elseif storyModeRef() then "bgm_story" elseif BX.pz and BX.pz.isOn() then (if SND["bgm_plaza"] then "bgm_plaza" else "bgm_home") elseif homeGui.Enabled or phase == "lobby" or phase == "wait" then "bgm_home" else "bgm_battle"
 	if not (phase == "result" and bgmName == "") then
 		playBgm(want)
 	end
