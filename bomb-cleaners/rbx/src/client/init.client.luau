@@ -1624,6 +1624,34 @@ do
 
 	-- ホーム：大きな「対戦スタート」
 	pHome = page("home")
+	-- ボタンのわくの内側に絵を入れて、下を暗くして文字を読みやすくする
+	BX.btnArt = function(b: GuiObject, img: string, l: number, t: number, r: number, bt: number)
+		local clip = Instance.new("Frame")
+		clip.BackgroundColor3 = Color3.fromRGB(20, 16, 44)
+		clip.ClipsDescendants = true
+		clip.Position = UDim2.fromOffset(l, t)
+		clip.Size = UDim2.new(1, -l - r, 1, -t - bt)
+		clip.ZIndex = 1
+		clip.Parent = b
+		Instance.new("UICorner", clip).CornerRadius = UDim.new(0, 6)
+		local a = Instance.new("ImageLabel")
+		a.BackgroundTransparency = 1
+		a.ScaleType = Enum.ScaleType.Crop
+		a.Image = IMG[img] or ""
+		a.Size = UDim2.fromScale(1, 1)
+		a.ZIndex = 1
+		a.Parent = clip
+		local sh = Instance.new("Frame")
+		sh.BackgroundColor3 = Color3.new(0, 0, 0)
+		sh.BorderSizePixel = 0
+		sh.Size = UDim2.fromScale(1, 1)
+		sh.ZIndex = 1
+		sh.Parent = clip
+		local gr = Instance.new("UIGradient")
+		gr.Rotation = 90
+		gr.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.45, 1), NumberSequenceKeypoint.new(1, 0.15) })
+		gr.Parent = sh
+	end
 	local startBtn = Instance.new("ImageButton")
 	startBtn.BackgroundTransparency = 1
 	startBtn.ScaleType = Enum.ScaleType.Stretch
@@ -1631,8 +1659,9 @@ do
 	startBtn.Position = UDim2.new(0, 24, 0.33, 0)
 	setImg(startBtn :: any, "dBanner")
 	startBtn.Parent = pHome
-	uimg("dBattle", startBtn, UDim2.fromOffset(58, 58), UDim2.new(0, 22, 0.5, 0), Vector2.new(0, 0.5))
-	local sl = utext(startBtn, UDim2.new(1, -130, 0.36, 0), UDim2.new(0, 90, 0.42, 0), 30, YEL, Vector2.new(0, 0.5))
+	BX.btnArt(startBtn, "hb_battle", 11, 10, 30, 10)
+	local sl = utext(startBtn, UDim2.new(1, -60, 0.34, 0), UDim2.new(0, 22, 0.6, 0), 30, YEL, Vector2.new(0, 0.5))
+	sl.ZIndex = 3
 	sl.TextXAlignment = Enum.TextXAlignment.Left
 	sl.TextScaled = true
 	local slc = Instance.new("UITextSizeConstraint")
@@ -1640,7 +1669,8 @@ do
 	slc.Parent = sl
 	sl.Text = "チーム対戦"
 	-- 説明はボタンの中に小さく
-	sub = utext(startBtn, UDim2.new(1, -140, 0.2, 0), UDim2.new(0, 92, 0.72, 0), 12, CREAM, Vector2.new(0, 0.5))
+	sub = utext(startBtn, UDim2.new(1, -60, 0.2, 0), UDim2.new(0, 22, 0.84, 0), 12, CREAM, Vector2.new(0, 0.5))
+	sub.ZIndex = 3
 	sub.TextXAlignment = Enum.TextXAlignment.Left
 	sub.TextScaled = true
 	local subc = Instance.new("UITextSizeConstraint")
@@ -1668,6 +1698,7 @@ do
 	hLvC.Parent = hLv
 	-- 下の小さい四角ボタン2つ（ストーリー・協力レイド）
 	local function tile(x: number, frame: string, icon: string, title: string, col: Color3): (ImageButton, TextLabel)
+		-- icon はボタンの絵（hb_～）
 		local b = Instance.new("ImageButton")
 		b.BackgroundTransparency = 1
 		b.ScaleType = Enum.ScaleType.Stretch
@@ -1676,14 +1707,16 @@ do
 		setImg(b :: any, frame)
 		b.Parent = pHome
 		-- ふちの内側（上下左右 約13）におさめる。英語など長い文字は自動で小さくなる
-		uimg(icon, b, UDim2.fromOffset(36, 36), UDim2.new(0.5, 0, 0, 12), Vector2.new(0.5, 0))
-		local t = utext(b, UDim2.new(1, -30, 0, 18), UDim2.new(0.5, 0, 0, 49), 17, col, Vector2.new(0.5, 0))
+		BX.btnArt(b, icon, 10, 10, 10, 10)
+		local t = utext(b, UDim2.new(1, -30, 0, 18), UDim2.new(0.5, 0, 0, 52), 17, col, Vector2.new(0.5, 0))
+		t.ZIndex = 3
 		t.TextScaled = true
 		local tc = Instance.new("UITextSizeConstraint")
 		tc.MaxTextSize = 17
 		tc.Parent = t
 		t.Text = title
-		local d = utext(b, UDim2.new(1, -30, 0, 15), UDim2.new(0.5, 0, 0, 68), 12, CREAM, Vector2.new(0.5, 0))
+		local d = utext(b, UDim2.new(1, -30, 0, 15), UDim2.new(0.5, 0, 0, 72), 12, CREAM, Vector2.new(0.5, 0))
+		d.ZIndex = 3
 		d.TextScaled = true
 		local dc = Instance.new("UITextSizeConstraint")
 		dc.MaxTextSize = 12
@@ -1694,9 +1727,9 @@ do
 		return b, d
 	end
 	-- つづきから（使用中のキャラの編の、次のステージ）
-	local contBtn, contL = tile(24, "dTile", "dStory", "ストーリー", CREAM)
+	local contBtn, contL = tile(24, "dTile", "hb_story", "ストーリー", CREAM)
 	-- 協力レイド（みんなでボスをたおす）
-	local raidBtn, raidL = tile(178, "dTileGold", "dFlame", "協力レイド", YEL)
+	local raidBtn, raidL = tile(178, "dTileGold", "hb_raid", "協力レイド", YEL)
 	raidL.Text = "みんなでボス討伐"
 	local contStage: string? = nil
 	local storyDiff = 1 -- ストーリーの難しさ（1 ノーマル・2 ハード・3 ベリーハード）

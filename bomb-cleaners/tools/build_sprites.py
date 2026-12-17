@@ -767,6 +767,19 @@ def _tab_plate(fill, dot, hi):
     return im
 big.append(single('tabPlate.png', _tab_plate((246, 241, 228, 255), (222, 214, 196, 255), False)))
 big.append(single('tabPlateOn.png', _tab_plate((255, 212, 30, 255), (240, 170, 20, 255), True)))
+# ホームの大きなボタンの絵（ボタンの形に合わせて切りぬく）
+def _hb(fn, ratio, cy):
+    im = Image.open(f'{RAW}/home/{fn}.png').convert('RGB')
+    w, h = im.size
+    if w / h > ratio:
+        nw = round(h * ratio)
+        return im.crop(((w - nw) // 2, 0, (w - nw) // 2 + nw, h))
+    nh = round(w / ratio)
+    y0 = max(0, min(h - nh, round(h * cy - nh / 2)))
+    return im.crop((0, y0, w, y0 + nh))
+big.append(single('hb_battle.png', _hb('battle', 3.6, 0.38)))
+big.append(single('hb_story.png', _hb('story', 1.55, 0.5)))
+big.append(single('hb_raid.png', _hb('raid', 1.55, 0.5)))
 # 大当たり確定のシルエット：立ち絵の形を夜の色でぬりつぶし、金のふちどりと後光をつける
 _act = Image.open(f'{ATL}/act_nqserena.png').convert('RGBA')
 _al = _act.split()[3].point(lambda v: 255 if v > 90 else 0)
