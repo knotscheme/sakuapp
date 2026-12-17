@@ -21,11 +21,79 @@
     },
     "Lighting": {
       "$properties": {
-        "ClockTime": 14,
-        "Brightness": 2.5,
-        "Ambient": [0.55, 0.55, 0.6],
-        "OutdoorAmbient": [0.6, 0.6, 0.65],
-        "GlobalShadows": true
+        "ClockTime": 15.2,
+        "Brightness": 3,
+        "Ambient": [
+          0.42,
+          0.42,
+          0.48
+        ],
+        "OutdoorAmbient": [
+          0.55,
+          0.55,
+          0.62
+        ],
+        "GlobalShadows": true,
+        "Technology": "Future",
+        "EnvironmentDiffuseScale": 1,
+        "EnvironmentSpecularScale": 0.6,
+        "ShadowSoftness": 0.3,
+        "GeographicLatitude": 35
+      },
+      "Atmosphere": {
+        "$className": "Atmosphere",
+        "$properties": {
+          "Density": 0.28,
+          "Offset": 0.12,
+          "Color": [
+            0.78,
+            0.86,
+            0.95
+          ],
+          "Decay": [
+            0.55,
+            0.7,
+            0.85
+          ],
+          "Glare": 0.15,
+          "Haze": 1.2
+        }
+      },
+      "Bloom": {
+        "$className": "BloomEffect",
+        "$properties": {
+          "Intensity": 0.6,
+          "Size": 28,
+          "Threshold": 1.6
+        }
+      },
+      "Color": {
+        "$className": "ColorCorrectionEffect",
+        "$properties": {
+          "Brightness": 0.02,
+          "Contrast": 0.12,
+          "Saturation": 0.18,
+          "TintColor": [
+            1,
+            0.98,
+            0.95
+          ]
+        }
+      },
+      "SunRays": {
+        "$className": "SunRaysEffect",
+        "$properties": {
+          "Intensity": 0.06,
+          "Spread": 0.7
+        }
+      },
+      "Sky": {
+        "$className": "Sky",
+        "$properties": {
+          "SunAngularSize": 14,
+          "MoonAngularSize": 11,
+          "CelestialBodiesShown": true
+        }
       }
     }
   }

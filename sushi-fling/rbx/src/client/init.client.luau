@@ -645,6 +645,103 @@ local function custEat(i: number, perfect: boolean)
 end
 
 -- かさがぽよんと跳ねる
+-- ===== 手ごたえ（ゆれ・カメラの勢い・速さの線・土けむり）=====
+local Lighting = game:GetService("Lighting")
+local shakeA = 0
+local fovK = 0
+local function shake(a: number)
+	shakeA = math.max(shakeA, a)
+end
+local function kick(k: number)
+	fovK = math.max(fovK, k)
+end
+local speedF = Instance.new("Frame")
+speedF.BackgroundTransparency = 1
+speedF.Size = UDim2.fromScale(1, 1)
+speedF.ClipsDescendants = true
+speedF.ZIndex = 0
+speedF.Parent = gui
+local lines: { { f: Frame, x: number, y: number, v: number } } = {}
+for i = 1, 16 do
+	local f = Instance.new("Frame")
+	f.BorderSizePixel = 0
+	f.BackgroundColor3 = Color3.new(1, 1, 1)
+	f.AnchorPoint = Vector2.new(0.5, 0.5)
+	f.Parent = speedF
+	table.insert(lines, { f = f, x = math.random(), y = math.random(), v = 1.5 + math.random() * 2 })
+end
+local function speedLines(dt: number, amt: number)
+	speedF.Visible = amt > 0.02
+	if not speedF.Visible then
+		return
+	end
+	for _, l in lines do
+		l.x -= dt * l.v * (0.6 + amt)
+		if l.x < -0.2 then
+			l.x = 1.2
+			l.y = 0.08 + math.random() * 0.84
+		end
+		l.f.Position = UDim2.fromScale(l.x, l.y)
+		l.f.Size = UDim2.new(0.12 + amt * 0.18, 0, 0, 3)
+		l.f.BackgroundTransparency = 1 - amt * 0.55
+	end
+end
+local function dust(pos: Vector3, n: number)
+	local p = Instance.new("Part")
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+	p.Transparency = 1
+	p.Size = Vector3.new(1, 1, 1)
+	p.Position = pos
+	p.Parent = workspace
+	local pe = Instance.new("ParticleEmitter")
+	pe.Color = ColorSequence.new(Color3.fromRGB(225, 210, 185))
+	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.2), NumberSequenceKeypoint.new(1, 3.5) })
+	pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
+	pe.Lifetime = NumberRange.new(0.5, 0.9)
+	pe.Speed = NumberRange.new(6, 14)
+	pe.SpreadAngle = Vector2.new(70, 70)
+	pe.EmissionDirection = Enum.NormalId.Top
+	pe.Drag = 4
+	pe.Rate = 0
+	pe.Parent = p
+	pe:Emit(n)
+	task.delay(1.5, function()
+		p:Destroy()
+	end)
+end
+-- コインが左上へ飛んでいく
+local function coinFly(n: number)
+	local from = resF.AbsolutePosition + resF.AbsoluteSize / 2
+	local to = coinL.AbsolutePosition + Vector2.new(10, coinL.AbsoluteSize.Y / 2)
+	for i = 1, n do
+		task.delay(i * 0.05, function()
+			local c = Instance.new("ImageLabel")
+			c.BackgroundTransparency = 1
+			c.Image = IMG.icCoin or ""
+			c.AnchorPoint = Vector2.new(0.5, 0.5)
+			c.Size = UDim2.fromOffset(34, 34)
+			c.Position = UDim2.fromOffset(from.X + math.random(-60, 60), from.Y + math.random(-30, 30))
+			c.ZIndex = 50
+			c.Parent = gui
+			local tw = TS:Create(c, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = UDim2.fromOffset(to.X, to.Y), Size = UDim2.fromOffset(22, 22) })
+			tw:Play()
+			tw.Completed:Connect(function()
+				c:Destroy()
+				coinL.TextSize = 32
+				TS:Create(coinL, TweenInfo.new(0.15), { TextSize = 26 }):Play()
+			end)
+		end)
+	end
+end
+-- エリアで空気をかえる（月は夜）
+local function areaSky(x: number, dt: number)
+	local _, ai = Cfg.areaAt(x)
+	local want = if ai >= 6 then 21 elseif ai == 5 then 13 else 15.2
+	local k = 1 - math.exp(-dt * 1.5)
+	local cur = Lighting.ClockTime
+	Lighting.ClockTime = cur + (want - cur) * k
+end
+
 local function bounceFx(i: number)
 	local w = workspace:FindFirstChild("SF_World")
 	local f = w and w:FindFirstChild("Bouncers")
@@ -664,6 +761,7 @@ local taps: { number } = {}
 local tapReq = false
 local acc = 0
 local prevX, prevY = 0, 0
+local lastHundred = 0
 local gateShown = false
 local camY = 0
 local sushi: Model? = nil
@@ -675,6 +773,9 @@ local function setIdle()
 	mainB.AnchorPoint = Vector2.new(0.5, 1)
 	mainB.Position = UDim2.new(0.5, 0, 1, -44)
 	mode = "idle"
+	cam.FieldOfView = 70
+	speedF.Visible = false
+	TS:Create(Lighting, TweenInfo.new(1.2), { ClockTime = 15.2 }):Play()
 	gauge.Visible = false
 	distL.Visible = false
 	areaL.Visible = false
@@ -714,6 +815,9 @@ local function launch()
 	st = Flight.new(prof.arm, wasE(), gVal, Cfg.gateX(prof.gate or 1))
 	prevX, prevY = Cfg.LAUNCH.X, Cfg.LAUNCH.Y
 	gateShown = false
+	lastHundred = 0
+	kick(1.2)
+	shake(0.6)
 	camY = camPos.Y
 	taps = {}
 	tapReq = false
@@ -738,6 +842,9 @@ local function landed()
 	mode = "land"
 	local r = Flight.finish(s)
 	mainL.Text = "…"
+	speedF.Visible = false
+	dust(Vector3.new(s.x, 0.6, 0), if r.cust then 14 else 30)
+	shake(if r.cust then 0.3 else 0.7)
 	mainLook("btnWasabi", true)
 	if r.cust then
 		sfx(if r.catchPerfect then "sfx_perfect" else "sfx_catch", 0.7)
@@ -802,6 +909,8 @@ RunService.RenderStepped:Connect(function(dt)
 				popText("わさびブースト！", GREEN, "fxSplash")
 				flashFace(sushi, 7, 0.6)
 				sfx("sfx_wasabi")
+				kick(1)
+				shake(0.4)
 				local rice = sushi and (sushi :: Model):FindFirstChild("Rice")
 				local pe = rice and rice:FindFirstChild("Wasabi")
 				if pe and pe:IsA("ParticleEmitter") then
@@ -811,12 +920,15 @@ RunService.RenderStepped:Connect(function(dt)
 			if s.gateHit and not gateShown then
 				gateShown = true
 				sfx("sfx_gate", 0.8)
+				shake(1.4)
 				popText("ゴン！ ゲートが閉まってる", RED)
 				flashFace(sushi, 8, 1.2)
 			end
 			if hit then
 				bounceFx(hit)
 				sfx("sfx_bounce")
+				shake(0.5)
+				kick(0.6)
 				popText("ぽよーん！", Color3.fromRGB(255, 150, 200))
 				flashFace(sushi, 5, 0.5)
 			end
@@ -831,7 +943,21 @@ RunService.RenderStepped:Connect(function(dt)
 			local tilt = math.clamp(s.vy / 60, -0.5, 0.5) + math.sin(spin * 7) * 0.15
 			placeSushi(sushi :: Model, rx, ry, if s.done then 0 else tilt)
 		end
-		distL.Text = math.floor(math.max(0, s.x - Cfg.LAUNCH.X)) .. " m"
+		local dm = math.floor(math.max(0, s.x - Cfg.LAUNCH.X))
+		if dm // 100 > lastHundred then
+			-- 100m ごとに数字がぽんっ
+			lastHundred = dm // 100
+			distL.TextSize = 64
+			TS:Create(distL, TweenInfo.new(0.25, Enum.EasingStyle.Back), { TextSize = 48 }):Play()
+		end
+		distL.Text = dm .. " m"
+		areaSky(rx, dt)
+		-- 速さの線とカメラの勢い
+		local spd = math.sqrt(s.vx * s.vx + s.vy * s.vy)
+		speedLines(dt, if s.done then 0 else math.clamp((spd - 35) / 50, 0, 1))
+		fovK = math.max(0, fovK - dt * 1.6)
+		shakeA = math.max(0, shakeA - dt * 2.5)
+		cam.FieldOfView = 70 + fovK * 14 + math.clamp((spd - 40) / 8, 0, 6)
 		areaL.Text = (Cfg.areaAt(s.x)).name
 		-- カメラ：横から追いかける
 		-- 横はぴったり付いていき、高さだけふんわり
@@ -839,7 +965,8 @@ RunService.RenderStepped:Connect(function(dt)
 		local k = 1 - math.exp(-dt * 12)
 		camY += (ry + 2.5 - camY) * k
 		camPos = Vector3.new(rx - 6, camY, 13)
-		cam.CFrame = CFrame.lookAt(camPos, Vector3.new(rx + 3, ry - 0.8, 0))
+		local sh = Vector3.new(math.random() - 0.5, math.random() - 0.5, 0) * shakeA * 1.2
+		cam.CFrame = CFrame.lookAt(camPos + sh, Vector3.new(rx + 3, ry - 0.8, 0) + sh * 0.5)
 		if s.done then
 			landed()
 		end
@@ -862,6 +989,7 @@ local function showRes(m: any)
 	distL.Visible = false
 	task.delay(0.4, function()
 		sfx("sfx_coin", 0.5)
+		coinFly(math.clamp(math.floor((m.dc + m.pay) / 20) + 4, 4, 12))
 	end)
 	resB.Text = if m.nb then "自己ベスト更新！" elseif m.gate then "ゲートにゴン！ コインで開けよう" else ""
 	for _, c in netaRow:GetChildren() do
@@ -1208,6 +1336,19 @@ shopSign.StudsOffsetWorldSpace = SHOP_C + Vector3.new(0, 13, 0)
 shopSign.LightInfluence = 0
 shopSign.MaxDistance = 150
 shopSign.Parent = laneF
+-- 素材（木・瓦・のれん）
+for _, d in laneF:GetDescendants() do
+	if d:IsA("BasePart") then
+		local c = d.Color
+		if c == Color3.fromRGB(196, 150, 100) or c == Color3.fromRGB(230, 200, 160) then
+			d.Material = Enum.Material.WoodPlanks
+			d.CastShadow = true
+		elseif c == Color3.fromRGB(60, 150, 70) then
+			d.Material = Enum.Material.ClayRoofTiles
+			d.CastShadow = true
+		end
+	end
+end
 local ssT = txt(shopSign, UDim2.fromScale(1, 1), UDim2.new(), 30, YEL)
 ssT.TextStrokeTransparency = 0
 ssT.Text = "強化屋"
