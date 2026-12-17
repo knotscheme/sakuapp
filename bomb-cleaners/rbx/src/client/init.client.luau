@@ -4302,6 +4302,7 @@ do
 			local free = GA.FREE_DAILY and prof.gf ~= BX.today
 			freeTag.Visible = isPick and free
 			kvBadge.Text = if isPick then "<b>ピックアップ</b>" else "<b>ステップアップ</b>"
+			kv.Image = if isPick then (IMG["g_kv"] or IMG["act_nqserena"] or "") else (IMG["g_kv_step"] or IMG["g_kv"] or IMG["act_nqserena"] or "")
 			kvName.Text = "<b>大当たり　クイーンセレナ</b>"
 			if isPick then
 				sideT.Text = "<b>ナイトクイーン・ガチャ</b>"

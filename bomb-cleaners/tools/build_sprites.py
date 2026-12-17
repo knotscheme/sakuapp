@@ -39,6 +39,20 @@ def key(a):
     return np.dstack([np.clip(out, 0, 255), alpha]).astype(np.uint8)
 
 
+def key_unmix(a):
+    """マゼンタを強めに抜き、半とうめいのところはマゼンタの色を取りのぞく"""
+    a = a.astype(np.float32)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    m = np.minimum(r, b) - g
+    al = np.clip((175 - m) / 70, 0, 1)
+    bg = np.array([255, 0, 255], np.float32)
+    fg = np.clip((a - (1 - al[..., None]) * bg) / np.maximum(al, 1e-3)[..., None], 0, 255)
+    pink = m > 40
+    fg[..., 0] = np.where(pink, np.minimum(fg[..., 0], g + 60), fg[..., 0])
+    fg[..., 2] = np.where(pink, np.minimum(fg[..., 2], g + 100), fg[..., 2])
+    return np.dstack([fg, al * 255]).astype(np.uint8)
+
+
 def tight(rgba):
     ys, xs = np.nonzero(rgba[..., 3] > 8)
     return xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
@@ -594,6 +608,8 @@ for ch in ['minato', 'chloe', 'rin', 'serena', 'hanachan', 'surao', 'sanen', 'nq
             ac[sl] = (255, 0, 255)
     k = key(ac)
     x0, y0, x1, y1 = tight(k)
+    if ch == 'nqserena':  # 光のもやがピンクに残るので、マゼンタを色ごと抜く（切りぬく範囲は今までと同じ）
+        k = key_unmix(ac)
     big.append(single(f'act_{ch}.png', Image.fromarray(k[y0:y1, x0:x1], 'RGBA')))
     SOFT[0] = False
 big.append(single('g_bg.png', Image.open(f'{RAW}/gacha/bg.png').convert('RGB')))
@@ -601,6 +617,36 @@ big.append(single('g_bg_jp.png', Image.open(f'{RAW}/gacha/bg_jp.png').convert('R
 _sk = key(load('gacha/silhouette.png'))
 _x0, _y0, _x1, _y1 = tight(_sk)
 big.append(single('g_sil.png', Image.fromarray(_sk[_y0:_y1, _x0:_x1], 'RGBA')))
+
+# ピックアップの絵：満月の背景＋立ち絵を組み合わせる（絵を新しく作らない）
+def _fit_h(im, h):
+    return im.resize((max(1, round(im.width * h / im.height)), h), Image.LANCZOS)
+def _shade(im, k):
+    a = np.array(im).astype(np.float32)
+    a[..., :3] *= k
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
+_bgk = Image.open(f'{RAW}/gacha/bg_jp.png').convert('RGBA').resize((1344, 756), Image.LANCZOS)
+_nq = Image.open(f'{ATL}/act_nqserena.png').convert('RGBA')
+_ka = Image.open(f'{ATL}/act_kaito.png').convert('RGBA')
+_kv = _bgk.copy()
+_k2 = _fit_h(_ka, 700)
+_kv.alpha_composite(_shade(_k2, 0.92), (1344 - _k2.width - 40, 70))
+_n2 = _fit_h(_nq, 640)
+_kv.alpha_composite(_n2, (60, 110))
+for _i, (_cx, _cy, _cs) in enumerate([(640, 640, 70), (720, 600, 54), (560, 610, 48), (1250, 140, 40), (90, 120, 44)]):
+    _c = SPR[['gcC3', 'gcC4', 'gcC2', 'gcC3', 'gcC4'][_i]][0]
+    _kv.alpha_composite(_fit_h(_c, _cs), (_cx - _cs // 2, _cy - _cs // 2))
+big.append(single('g_kv.png', _kv.convert('RGB')))
+# ステップアップの絵：5つのカプセルが階段のように上がっていき、いちばん上にクイーンセレナ
+_st = _shade(_bgk, 0.8)
+for _i in range(5):
+    _c = SPR[['gcC1', 'gcC2', 'gcC3', 'gcC4', 'gcC5'][_i]][0]
+    _cs = 90 + _i * 14
+    _x, _y = 70 + _i * 150, 640 - _i * 105
+    _st.alpha_composite(_fit_h(_c, _cs), (_x, _y - _cs))
+_n3 = _fit_h(_nq, 600)
+_st.alpha_composite(_n3, (1344 - _n3.width - 10, 150))
+big.append(single('g_kv_step.png', _st.convert('RGB')))
 manifest['big'] = {'files': big}
 json.dump(manifest, open(f'{ATL}/manifest.json', 'w'), indent=1)
 for a_, t_ in ALIAS.items():

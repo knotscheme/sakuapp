@@ -291,7 +291,7 @@
    },
    {
     "file": "act_nqserena.png",
-    "sha": "a21b9d665d4452ee775aadceabc4c2a1e5ef6ccb"
+    "sha": "0837abc73fb4e592216fe3a11f46f2e77888aeed"
    },
    {
     "file": "act_kaito.png",
@@ -324,6 +324,14 @@
    {
     "file": "g_sil.png",
     "sha": "73bfdfb268e8b13f6eabb983772e1f675d100cd2"
+   },
+   {
+    "file": "g_kv.png",
+    "sha": "daa487888bedd76712cda3a30532aaacc8e7b3c8"
+   },
+   {
+    "file": "g_kv_step.png",
+    "sha": "00db2d9e8f0be95c452ade4742afd5b869b6d981"
    }
   ]
  }
