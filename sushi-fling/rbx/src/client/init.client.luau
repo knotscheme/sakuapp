@@ -1382,7 +1382,14 @@ local function iconBtn(name: string, text: string, row: number, col: Color3): (T
 		c.CornerRadius = UDim.new(1, 0)
 	end
 	if IMG[name] then
-		img(b, name, UDim2.fromScale(0.78, 0.78), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
+		-- 絵が丸いバッジなので、ボタンの地と枠は消す
+		b.BackgroundTransparency = 1
+		for _, d in b:GetChildren() do
+			if d:IsA("UIStroke") or d:IsA("UIGradient") then
+				d:Destroy()
+			end
+		end
+		img(b, name, UDim2.fromScale(1.1, 1.1), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
 	end
 	return b, l
 end
