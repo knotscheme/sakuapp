@@ -3804,36 +3804,70 @@ do
 				return
 			end
 			popOpen(g.name)
-			local f = popRow(0, 268)
+			local f = popRow(0, 270)
+			-- 右の列：レアの札・持っているか・説明
+			local function pill(text: string, col: Color3, x: number, w: number)
+				local l = txt(f, UDim2.fromOffset(w, 22), UDim2.fromOffset(x, 0), 13, Color3.new(1, 1, 1))
+				l.BackgroundColor3 = col
+				l.BackgroundTransparency = 0.2
+				l.Text = "<b>" .. text .. "</b>"
+				Instance.new("UICorner", l).CornerRadius = UDim.new(1, 0)
+			end
+			local have = (g.kind == "char" and prof and prof.own and prof.own[g.id]) or (g.kind == "bomb" and prof and prof.bsu and prof.bsu[g.id])
+			local panel = Instance.new("Frame")
+			panel.BackgroundColor3 = Color3.new(0, 0, 0)
+			panel.BackgroundTransparency = 0.6
+			panel.Size = UDim2.fromOffset(190, 262)
+			panel.Position = UDim2.fromOffset(0, 4)
+			panel:SetAttribute("bg", true)
+			panel.Parent = f
+			Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 10)
+			local ps = Instance.new("UIStroke")
+			ps.Color = rareCol(g.rare)
+			ps.Thickness = 2
+			ps.Parent = panel
+			local RX = 204
+			pill((GA.RARE[g.rare]).n, rareCol(g.rare), RX, 100)
+			pill(if g.soon then "近日追加" elseif have then "持っている" else "まだ持っていない", if have then Color3.fromRGB(60, 160, 90) else Color3.fromRGB(90, 90, 120), RX + 106, 120)
 			if g.kind == "char" then
 				local a = Instance.new("ImageLabel")
 				a.BackgroundTransparency = 1
 				a.ScaleType = Enum.ScaleType.Fit
 				a.Image = IMG["act_" .. g.id] or ""
-				a.Size = UDim2.fromOffset(190, 262)
+				a.Size = UDim2.fromOffset(182, 254)
+				a.Position = UDim2.fromOffset(4, 8)
 				a.Parent = f
 				local ci = Stats.charIndex(g.id)
 				local c = ci and Config.Characters[ci]
 				local O = Config.Ougi[g.id]
-				local d = txt(f, UDim2.new(1, -210, 1, 0), UDim2.fromOffset(210, 0), 14, CREAM)
+				local SP = Config.Upg and Config.Upg.SP and Config.Upg.SP[g.id]
+				local d = txt(f, UDim2.new(1, -RX, 1, -30), UDim2.fromOffset(RX, 30), 13, CREAM)
 				d.TextWrapped = true
 				d.TextXAlignment = Enum.TextXAlignment.Left
 				d.TextYAlignment = Enum.TextYAlignment.Top
-				d.Text = "<font color=\"#" .. rareCol(g.rare):ToHex() .. "\"><b>" .. (GA.RARE[g.rare]).n .. "</b></font>\n\n"
-					.. "<b>とくちょう</b>\n" .. (if c then c.trait else "") .. "\n\n"
-					.. "<font color=\"#FFD21E\"><b>奥義　" .. (if O then O.name else "") .. "</b></font>\n" .. (if O then O.desc else "")
-					.. (if g.soon then "\n\n<font color=\"#9AA0C8\">近日追加</font>" else "")
+				d.Text = "<font color=\"#8CE6FF\"><b>とくちょう</b></font>\n" .. (if c then c.trait else "")
+					.. "\n\n<font color=\"#FFD21E\"><b>奥義　" .. (if O then O.name else "") .. "</b></font>\n" .. (if O then O.desc else "")
+					.. (if SP then "\n\n<font color=\"#C878FF\"><b>とくべつ　" .. SP.n .. "</b></font>\n" .. SP.desc else "")
 			else
-				local b = uimg(iconOf(g.id), f, UDim2.fromOffset(150, 150), UDim2.fromOffset(25, 40))
-				b.ZIndex = 23
-				local bl = SS["blastC_" .. g.id] and uimg("blastC_" .. g.id, f, UDim2.fromOffset(110, 110), UDim2.fromOffset(250, 60))
-				local d = txt(f, UDim2.new(1, -210, 0, 90), UDim2.fromOffset(210, 180), 14, CREAM)
+				uimg(iconOf(g.id), f, UDim2.fromOffset(150, 150), UDim2.fromOffset(20, 40))
+				local bt0 = txt(f, UDim2.fromOffset(190, 22), UDim2.fromOffset(0, 210), 14, CREAM)
+				bt0.Text = "<b>ボムの着せかえ</b>"
+				local d = txt(f, UDim2.new(1, -RX, 0, 44), UDim2.fromOffset(RX, 32), 13, CREAM)
 				d.TextWrapped = true
 				d.TextXAlignment = Enum.TextXAlignment.Left
-				d.Text = "<font color=\"#" .. rareCol(g.rare):ToHex() .. "\"><b>" .. (GA.RARE[g.rare]).n .. "</b></font>\nボムの着せかえ。爆風の色も変わる" .. (if g.soon then "\n<font color=\"#9AA0C8\">近日追加</font>" else "")
-				if bl then
-					local bt = txt(f, UDim2.fromOffset(110, 20), UDim2.fromOffset(250, 172), 12, CREAM)
-					bt.Text = "爆風"
+				d.TextYAlignment = Enum.TextYAlignment.Top
+				d.Text = "つけると、ボムの見た目と\n爆風の色が変わる"
+				if SS["blastC_" .. g.id] then
+					local bb = Instance.new("Frame")
+					bb.BackgroundColor3 = Color3.fromRGB(20, 18, 40)
+					bb.Size = UDim2.new(1, -RX, 0, 170)
+					bb.Position = UDim2.fromOffset(RX, 86)
+					bb:SetAttribute("bg", true)
+					bb.Parent = f
+					Instance.new("UICorner", bb).CornerRadius = UDim.new(0, 10)
+					uimg("blastC_" .. g.id, bb, UDim2.fromOffset(120, 120), UDim2.new(0.5, 0, 0, 10), Vector2.new(0.5, 0))
+					local bt = txt(bb, UDim2.new(1, 0, 0, 22), UDim2.new(0, 0, 1, -30), 13, YEL)
+					bt.Text = "<b>爆風の色</b>"
 				end
 			end
 			zAll(f)
