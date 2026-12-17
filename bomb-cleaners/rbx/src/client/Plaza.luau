@@ -67,6 +67,8 @@ local timeLbl: TextLabel?
 local startBtn: GuiObject?
 local bestToday = 0
 local conns: { RBXScriptConnection } = {}
+local HIDE = { "BC_HUD", "BC_Joy" } -- 広場では対戦の画面（点数・ハート・ボタン）をかくす
+local hidden: { [string]: boolean } = {}
 
 local function wp(x: number, y: number, h: number?): Vector3
 	return Vector3.new(OX + x, h or 0.05, OZ + y)
@@ -312,8 +314,8 @@ local function buildWorld()
 	a.WorldPosition = wp(SIGN_X, SIGN_Y)
 	a.Parent = workspace.Terrain
 	sb.Adornee = a
-	sb.Size = UDim2.fromOffset(170, 86)
-	sb.StudsOffset = Vector3.new(0, 9, 0)
+	sb.Size = UDim2.fromOffset(130, 58)
+	sb.StudsOffset = Vector3.new(0, 10, 0)
 	sb.LightInfluence = 0
 	sb.MaxDistance = 100000
 	sb.Parent = f
@@ -322,7 +324,7 @@ local function buildWorld()
 	l.BackgroundTransparency = 0.15
 	l.Size = UDim2.fromScale(1, 1)
 	l.Font = Enum.Font.GothamBold
-	l.TextSize = 12
+	l.TextSize = 10
 	l.TextColor3 = Color3.new(1, 1, 1)
 	l.RichText = true
 	l.Parent = sb
@@ -361,7 +363,7 @@ local function buildHud()
 	fit()
 	table.insert(conns, workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit))
 	-- もどる（ロブロックスのボタンの下）
-	local back = C.homeBtnMake(ui, "もどる", UDim2.fromOffset(110, 44), UDim2.fromOffset(16, 64))
+	local back = C.homeBtnMake(ui, "もどる", UDim2.fromOffset(110, 44), UDim2.fromOffset(16, 84))
 	back.Activated:Connect(function()
 		M.exit()
 	end)
@@ -683,6 +685,13 @@ function M.enter()
 	if hud then
 		hud.Enabled = true
 	end
+	for _, n in HIDE do
+		local g = C.pgui:FindFirstChild(n)
+		if g and g:IsA("ScreenGui") then
+			hidden[n] = g.Enabled
+			g.Enabled = false
+		end
+	end
 	game0.on = false
 	C.ev:FireServer({ t = "pzIn", c = C.getC() })
 end
@@ -705,6 +714,13 @@ function M.exit()
 	if hud then
 		hud.Enabled = false
 	end
+	for n, was in hidden do
+		local g = C.pgui:FindFirstChild(n)
+		if g and g:IsA("ScreenGui") then
+			g.Enabled = was
+		end
+	end
+	table.clear(hidden)
 	table.clear(held)
 	stick = Vector2.zero
 	C.placeCamera()
