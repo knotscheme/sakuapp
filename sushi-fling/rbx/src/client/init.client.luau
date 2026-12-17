@@ -183,6 +183,19 @@ local function skinBtn(b: GuiObject, l: TextLabel)
 	l.TextStrokeTransparency = 0.1
 	l.Position = UDim2.fromOffset(0, -2)
 end
+-- 押すとむにっとつぶれる
+local function squish(b: GuiButton)
+	local sc = Instance.new("UIScale")
+	sc.Parent = b
+	b.MouseButton1Down:Connect(function()
+		TS:Create(sc, TweenInfo.new(0.08), { Scale = 0.88 }):Play()
+	end)
+	local function up()
+		TS:Create(sc, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	end
+	b.MouseButton1Up:Connect(up)
+	b.MouseLeave:Connect(up)
+end
 local function btn(parent: Instance, text: string, size: UDim2, pos: UDim2, col: Color3, anchor: Vector2?): (TextButton, TextLabel)
 	local b = Instance.new("TextButton")
 	b.Text = ""
@@ -201,6 +214,7 @@ local function btn(parent: Instance, text: string, size: UDim2, pos: UDim2, col:
 	local l = txt(b, UDim2.fromScale(1, 1), UDim2.new(), 24)
 	l.Text = text
 	skinBtn(b, l)
+	squish(b)
 	b:GetPropertyChangedSignal("BackgroundColor3"):Connect(function()
 		skinBtn(b, l)
 	end)
@@ -267,6 +281,7 @@ local function card(x: number, y: number, icon: string): (ImageButton, TextLabel
 	b.Size = UDim2.fromOffset(220, 74)
 	b.Position = UDim2.fromOffset(x, y + 40)
 	b.Parent = upF
+	squish(b)
 	img(b, icon, UDim2.fromOffset(46, 46), UDim2.new(0, 14, 0.5, 0), Vector2.new(0, 0.5))
 	local l = txt(b, UDim2.new(1, -78, 1, -10), UDim2.fromOffset(68, 5), 17, Color3.fromRGB(80, 45, 20))
 	l.TextStrokeTransparency = 1
@@ -299,6 +314,7 @@ end)
 
 -- 下：投げるボタンとゲージ
 local mainB = Instance.new("ImageButton")
+squish(mainB)
 mainB.BackgroundTransparency = 1
 mainB.Image = IMG.btnThrow or ""
 mainB.ScaleType = Enum.ScaleType.Fit
@@ -422,12 +438,86 @@ for _, l in { resW, resC, resB } do
 	l.TextStrokeTransparency = 1
 end
 
+-- 自己ベストの旗と線（道の上）
+local bestFlag: Model? = nil
+local bestFlagAt = -1
+local function setBestFlag(best: number)
+	if best < 30 or math.floor(best) == bestFlagAt then
+		return
+	end
+	bestFlagAt = math.floor(best)
+	if bestFlag then
+		bestFlag:Destroy()
+	end
+	local m = Instance.new("Model")
+	m.Name = "BestFlag"
+	local x = Cfg.LAUNCH.X + best
+	local function bp(size: Vector3, cf: CFrame, col: Color3, neon: boolean?)
+		local p = Instance.new("Part")
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.Size = size
+		p.CFrame = cf
+		p.Color = col
+		p.Material = if neon then Enum.Material.Neon else Enum.Material.SmoothPlastic
+		p.Parent = m
+	end
+	local gold = Color3.fromRGB(255, 205, 50)
+	bp(Vector3.new(0.6, 0.12, 16), CFrame.new(x, 0.2, 0), gold, true)
+	bp(Vector3.new(0.35, 9, 0.35), CFrame.new(x, 4.5, -8.6), Color3.fromRGB(240, 240, 235))
+	bp(Vector3.new(0.15, 2.4, 3.6), CFrame.new(x, 7.6, -6.7), gold)
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.fromOffset(160, 36)
+	bb.StudsOffsetWorldSpace = Vector3.new(x, 10.6, -8.6)
+	bb.AlwaysOnTop = false
+	bb.MaxDistance = 300
+	bb.Parent = m
+	local l = Instance.new("TextLabel")
+	l.BackgroundTransparency = 1
+	l.Size = UDim2.fromScale(1, 1)
+	l.Font = Enum.Font.GothamBlack
+	l.TextScaled = true
+	l.TextColor3 = gold
+	l.TextStrokeTransparency = 0.2
+	l.TextStrokeColor3 = Color3.fromRGB(80, 45, 20)
+	l.Text = "自己ベスト " .. math.floor(best) .. "m"
+	l.Parent = bb
+	m.Parent = workspace
+	bestFlag = m
+end
+-- コインはカウントアップで増える
+local coinShown = -1
+local coinTw: Tween? = nil
+local coinNV = Instance.new("NumberValue")
+coinNV.Changed:Connect(function(v)
+	coinL.Text = "コイン " .. math.floor(v + 0.5)
+end)
+local function showCoins(n: number)
+	if coinShown < 0 or n < coinShown then
+		coinShown = n
+		coinNV.Value = n
+		coinL.Text = "コイン " .. n
+		return
+	end
+	if n == coinShown then
+		return
+	end
+	coinShown = n
+	if coinTw then
+		coinTw:Cancel()
+	end
+	coinTw = TS:Create(coinNV, TweenInfo.new(0.6, Enum.EasingStyle.Quad), { Value = n })
+	coinTw:Play()
+end
 local function draw()
 	if not prof or not prof.gate then
 		coinL.Text = "読み込み中…"
 		return
 	end
-	coinL.Text = "コイン " .. prof.coins
+	showCoins(prof.coins)
+	setBestFlag(prof.best or 0)
 	bestL.Text = "自己ベスト " .. math.floor(prof.best) .. " m"
 	norenTag.Visible = (prof.noren or 0) > 0
 	norenTag.Text = (prof.noren + 1) .. "号店"
@@ -845,6 +935,19 @@ local sushi: Model? = nil
 local spin = 0
 local camPos = Vector3.zero
 local lastRes: any = nil
+-- 時間の演出：ヒットストップ（一瞬とめる）とスロー
+local stopT, slowT, slowK = 0, 0, 1
+local function hitStop(t: number)
+	stopT = math.max(stopT, t)
+end
+local function slowMo(t: number, k: number)
+	slowT, slowK = t, k
+end
+local camX, camZ = 0, 13
+local bestAt = 0
+local recDone = false
+local predDone = false
+local focusX: number? = nil
 
 local function setIdle()
 	mainB.AnchorPoint = Vector2.new(0.5, 1)
@@ -895,7 +998,15 @@ local function launch()
 	lastHundred = 0
 	kick(1.2)
 	shake(0.6)
+	hitStop(0.09)
+	slowT = 0
 	camY = camPos.Y
+	camX = Cfg.LAUNCH.X
+	camZ = 12
+	bestAt = if prof then prof.best or 0 else 0
+	recDone = false
+	predDone = false
+	focusX = nil
 	taps = {}
 	tapReq = false
 	acc = 0
@@ -925,6 +1036,7 @@ local function landed()
 	mainLook("btnWasabi", true)
 	if r.cust then
 		sfx(if r.catchPerfect then "sfx_perfect" else "sfx_catch", 0.7)
+		kick(if r.catchPerfect then 1 else 0.5)
 		custEat(r.cust, r.catchPerfect)
 		if sushi then
 			sushi:Destroy()
@@ -970,7 +1082,15 @@ RunService.RenderStepped:Connect(function(dt)
 		needle.Position = UDim2.fromScale(gVal, 0.5)
 	elseif mode == "fly" and st then
 		local s = st :: Flight.State
-		acc += math.min(dt, 0.1)
+		local sdt = dt
+		if stopT > 0 then
+			stopT -= dt
+			sdt = 0
+		elseif slowT > 0 then
+			slowT -= dt
+			sdt = dt * slowK
+		end
+		acc += math.min(sdt, 0.1)
 		while acc >= Flight.DT and not s.done do
 			acc -= Flight.DT
 			prevX, prevY = s.x, s.y
@@ -984,6 +1104,8 @@ RunService.RenderStepped:Connect(function(dt)
 					mainLook("btnWasabi", true)
 				end
 				popText("わさびブースト！", GREEN, "fxSplash")
+				predDone = false
+				focusX = nil
 				flashFace(sushi, 7, 0.6)
 				sfx("sfx_wasabi")
 				kick(1)
@@ -1003,8 +1125,9 @@ RunService.RenderStepped:Connect(function(dt)
 			end
 			if hit then
 				bounceFx(hit)
-				sfx("sfx_bounce")
-				shake(0.5)
+				sfx("sfx_bounce", 0.9)
+				hitStop(0.07)
+				shake(0.7)
 				kick(0.6)
 				popText("ぽよーん！", Color3.fromRGB(255, 150, 200))
 				flashFace(sushi, 5, 0.5)
@@ -1028,6 +1151,30 @@ RunService.RenderStepped:Connect(function(dt)
 			TS:Create(distL, TweenInfo.new(0.25, Enum.EasingStyle.Back), { TextSize = 48 }):Play()
 		end
 		distL.Text = dm .. " m"
+		-- 自己ベストの線をこえた瞬間：スローで「新記録！」
+		if not recDone and bestAt >= 30 and dm > bestAt and not s.done then
+			recDone = true
+			slowMo(0.7, 0.3)
+			kick(0.8)
+			sfx("sfx_perfect", 0.6)
+			popText("新記録！", YEL, "fxSpark")
+		end
+		-- 落ちてきたら先読み：お客さんがキャッチしそうならスローで寄る
+		if not predDone and not s.done and s.vy < 0 and s.y < 10 then
+			predDone = true
+			local c = table.clone(s)
+			c.bounced = table.clone(s.bounced)
+			local n = 0
+			while not c.done and n < 3000 do
+				Flight.step(c, false)
+				n += 1
+			end
+			local r = Flight.finish(c)
+			if r.cust then
+				focusX = Cfg.CUST_X[r.cust]
+				slowMo(if r.catchPerfect then 0.9 else 0.6, if r.catchPerfect then 0.3 else 0.45)
+			end
+		end
 		areaSky(rx, dt)
 		-- 速さの線とカメラの勢い
 		local spd = math.sqrt(s.vx * s.vx + s.vy * s.vy)
@@ -1041,9 +1188,18 @@ RunService.RenderStepped:Connect(function(dt)
 		-- 寿司が画面のまん中より少し上に来るように（下のボタンに隠れない）
 		local k = 1 - math.exp(-dt * 12)
 		camY += (ry + 2.5 - camY) * k
-		camPos = Vector3.new(rx - 6, camY, 13)
+		-- 横は少しだけ遅れてついていく（スピード感）
+		camX += (rx - camX) * (1 - math.exp(-dt * 9))
+		camX = math.clamp(camX, rx - 3, rx + 1)
+		-- 高く・速いほど引いて広く見せる。キャッチの直前は寄る
+		local wantZ = 13 + math.clamp(ry / 5, 0, 8) + math.clamp((spd - 40) / 12, 0, 4)
+		if focusX and not s.done then
+			wantZ = 9
+		end
+		camZ += (wantZ - camZ) * (1 - math.exp(-dt * 3))
+		camPos = Vector3.new(camX - 6 * camZ / 13, camY, camZ)
 		local sh = Vector3.new(math.random() - 0.5, math.random() - 0.5, 0) * shakeA * 1.2
-		cam.CFrame = CFrame.lookAt(camPos + sh, Vector3.new(rx + 3, ry - 0.8, 0) + sh * 0.5)
+		cam.CFrame = CFrame.lookAt(camPos + sh, Vector3.new(camX + 3, ry - 0.8, 0) + sh * 0.5)
 		if s.done then
 			landed()
 		end
@@ -1062,7 +1218,21 @@ local function showRes(m: any)
 	else
 		resW.Text = "とどかなかった…"
 	end
-	resC.Text = "+" .. (m.dc + m.pay) .. " コイン"
+	-- 0 からカウントアップ
+	local total = m.dc + m.pay
+	local nv = Instance.new("NumberValue")
+	nv.Changed:Connect(function(v)
+		resC.Text = "+" .. math.floor(v + 0.5) .. " コイン"
+	end)
+	resC.Text = "+0 コイン"
+	local tw = TS:Create(nv, TweenInfo.new(0.7, Enum.EasingStyle.Quad), { Value = total })
+	tw:Play()
+	tw.Completed:Connect(function()
+		resC.Text = "+" .. total .. " コイン"
+		resC.TextSize = 40
+		TS:Create(resC, TweenInfo.new(0.2, Enum.EasingStyle.Back), { TextSize = 32 }):Play()
+		nv:Destroy()
+	end)
 	distL.Visible = false
 	task.delay(0.4, function()
 		sfx("sfx_coin", 0.5)
@@ -2052,6 +2222,11 @@ for _, m in modals do
 		if not m.Visible then
 			return
 		end
+		-- ポヨンと開く
+		local sc = m:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
+		sc.Parent = m
+		sc.Scale = 0.8
+		TS:Create(sc, TweenInfo.new(0.28, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 		for _, o in modals do
 			if o ~= m and o.Visible and not (m == detF and o == bookF) then
 				o.Visible = false
