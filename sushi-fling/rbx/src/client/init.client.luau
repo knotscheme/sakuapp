@@ -125,17 +125,21 @@ local updateLane: () -> () = function() end
 -- 右：強化
 local upF = Instance.new("Frame")
 upF.BackgroundTransparency = 1
-upF.Size = UDim2.fromOffset(220, 314)
-upF.AnchorPoint = Vector2.new(1, 0.5)
-upF.Position = UDim2.new(1, -16, 0.5, 0)
+upF.Size = UDim2.fromOffset(450, 194)
+upF.AnchorPoint = Vector2.new(0.5, 0.5)
+upF.Position = UDim2.fromScale(0.5, 0.4)
+upF.Visible = false
 upF.Parent = ui
-local function card(y: number, icon: string): (ImageButton, TextLabel)
+local upT = txt(upF, UDim2.new(1, 0, 0, 34), UDim2.new(), 26, YEL)
+upT.Text = "強化屋"
+upT.TextStrokeTransparency = 0
+local function card(x: number, y: number, icon: string): (ImageButton, TextLabel)
 	local b = Instance.new("ImageButton")
 	b.BackgroundTransparency = 1
 	b.Image = IMG.pnWood or ""
 	b.ScaleType = Enum.ScaleType.Stretch
 	b.Size = UDim2.fromOffset(220, 74)
-	b.Position = UDim2.fromOffset(0, y)
+	b.Position = UDim2.fromOffset(x, y + 40)
 	b.Parent = upF
 	img(b, icon, UDim2.fromOffset(46, 46), UDim2.new(0, 14, 0.5, 0), Vector2.new(0, 0.5))
 	local l = txt(b, UDim2.new(1, -78, 1, -10), UDim2.fromOffset(68, 5), 17, Color3.fromRGB(80, 45, 20))
@@ -144,10 +148,10 @@ local function card(y: number, icon: string): (ImageButton, TextLabel)
 	l.TextXAlignment = Enum.TextXAlignment.Left
 	return b, l
 end
-local armB, armL = card(0, "icArm")
-local wasB, wasL = card(80, "btnWasabi")
-local laneB, laneL = card(160, "n_salmon")
-local gateB, gateL = card(240, "icPin")
+local armB, armL = card(0, 0, "icArm")
+local wasB, wasL = card(230, 0, "btnWasabi")
+local laneB, laneL = card(0, 80, "n_salmon")
+local gateB, gateL = card(230, 80, "icPin")
 laneB.Activated:Connect(function()
 	ev:FireServer({ t = "buy", k = "lane" })
 end)
@@ -566,7 +570,6 @@ local function setIdle()
 	resF.Visible = false
 	mainL.Text = "投げる！"
 	mainLook("btnThrow", false)
-	upF.Visible = true
 	if sushi then
 		sushi:Destroy()
 		sushi = nil
@@ -939,6 +942,46 @@ RunService.Heartbeat:Connect(function(dt)
 	for _, pl in plates do
 		pl.p.CFrame = CFrame.new(lanePos(laneU + pl.u)) * CFrame.Angles(0, 0, math.rad(90))
 	end
+end)
+
+-- ===== 強化屋（広場：近づくと強化メニュー）=====
+local SHOP_C = Vector3.new(-42, 0, -2)
+do
+	local wood = Color3.fromRGB(196, 150, 100)
+	local base = lpart(Vector3.new(5, 4, 12), CFrame.new(SHOP_C + Vector3.new(0, 2, 0)), wood)
+	base.CanCollide = true
+	lpart(Vector3.new(5.4, 0.4, 12.4), CFrame.new(SHOP_C + Vector3.new(0, 4.2, 0)), Color3.fromRGB(230, 200, 160))
+	for _, z in { -5.6, 5.6 } do
+		lpart(Vector3.new(0.6, 10, 0.6), CFrame.new(SHOP_C + Vector3.new(-2.2, 5, z)), wood)
+		lpart(Vector3.new(0.6, 10, 0.6), CFrame.new(SHOP_C + Vector3.new(2.2, 5, z)), wood)
+	end
+	lpart(Vector3.new(7, 0.6, 13.6), CFrame.new(SHOP_C + Vector3.new(0, 10.2, 0)) * CFrame.Angles(0, 0, math.rad(8)), Color3.fromRGB(60, 150, 70))
+	-- 店の前の丸（ここに立つ）
+	local mat = lpart(Vector3.new(0.2, 8, 8), CFrame.new(SHOP_C + Vector3.new(6.5, 0.1, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(255, 210, 40), Enum.PartType.Cylinder)
+	mat.Material = Enum.Material.Neon
+	mat.Transparency = 0.4
+	-- 腕・わさび・皿のかざり
+	lpart(Vector3.new(1.4, 0.8, 1.4), CFrame.new(SHOP_C + Vector3.new(1, 4.8, -3)), Color3.fromRGB(110, 200, 70), Enum.PartType.Ball)
+	lpart(Vector3.new(0.15, 1.8, 1.8), CFrame.new(SHOP_C + Vector3.new(1, 4.5, 3)) * CFrame.Angles(0, 0, math.rad(90)), Color3.new(1, 1, 1), Enum.PartType.Cylinder)
+end
+local shopSign = Instance.new("BillboardGui")
+shopSign.Size = UDim2.fromOffset(200, 60)
+shopSign.StudsOffsetWorldSpace = SHOP_C + Vector3.new(0, 13, 0)
+shopSign.LightInfluence = 0
+shopSign.MaxDistance = 150
+shopSign.Parent = laneF
+local ssT = txt(shopSign, UDim2.fromScale(1, 1), UDim2.new(), 30, YEL)
+ssT.TextStrokeTransparency = 0
+ssT.Text = "強化屋"
+RunService.Heartbeat:Connect(function()
+	local ch = me.Character
+	local hrp = ch and ch:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local near = false
+	if hrp and mode == "idle" then
+		local d = (hrp.Position - (SHOP_C + Vector3.new(6.5, 0, 0))) * Vector3.new(1, 0, 1)
+		near = d.Magnitude < 6
+	end
+	upF.Visible = near
 end)
 
 -- ===== ネタ帳 =====
