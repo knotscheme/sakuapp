@@ -3747,6 +3747,9 @@ do
 		end)
 		local exRows: { any } = {}
 		local function exDraw()
+			if #exRows > 0 and string.find(popT.Text, "交換所", 1, true) then
+				popT.Text = "<b>交換所（メダル " .. ((prof and prof.gm) or 0) .. "枚）</b>"
+			end
 			for _, r in exRows do
 				local g = poolOf(r.id)
 				local have = g and ((g.kind == "char" and prof.own and prof.own[g.id]) or (g.kind == "bomb" and prof.bsu and prof.bsu[g.id]))
@@ -3766,14 +3769,19 @@ do
 			popOpen("交換所（メダル " .. ((prof and prof.gm) or 0) .. "枚）")
 			exRows = {}
 			local y = 0
-			for _, e in GA.MEDAL_EX do
+			for i, e in GA.MEDAL_EX do
 				local g = poolOf(e.id)
-				local f = popRow(y, 50)
-				uimg(iconOf(e.id), f, UDim2.fromOffset(44, 44), UDim2.fromOffset(0, 3))
-				local a = txt(f, UDim2.fromOffset(200, 50), UDim2.fromOffset(52, 0), 15, rareCol(if g then g.rare else 1))
+				local rr = if g then math.clamp(g.rare, 1, 4) else 1
+				local f = popRow(y, 46)
+				stripe(f, i)
+				uimg(iconOf(e.id), f, UDim2.fromOffset(38, 38), UDim2.fromOffset(6, 4))
+				local a = txt(f, UDim2.new(1, -210, 0, 22), UDim2.fromOffset(52, 3), 15, if rr >= 3 then rareCol(rr) else Color3.new(1, 1, 1))
 				a.TextXAlignment = Enum.TextXAlignment.Left
-				a.Text = if g then g.name else e.id
-				local b, l = homeBtnMake(f, "", UDim2.fromOffset(150, 42), UDim2.new(1, 0, 0.5, 0), Vector2.new(1, 0.5))
+				a.Text = "<b>" .. (if g then g.name else e.id) .. "</b>"
+				local r2 = txt(f, UDim2.new(1, -210, 0, 16), UDim2.fromOffset(52, 25), 12, rareCol(rr))
+				r2.TextXAlignment = Enum.TextXAlignment.Left
+				r2.Text = (GA.RARE[rr]).n .. (if g and g.kind == "char" then "・キャラ" elseif g and g.kind == "bomb" then "・ボム" else "")
+				local b, l = homeBtnMake(f, "", UDim2.fromOffset(138, 38), UDim2.new(1, -4, 0.5, 0), Vector2.new(1, 0.5))
 				b.Activated:Connect(function()
 					if b.Active then
 						ev:FireServer({ t = "gachaEx", id = e.id })
@@ -3781,10 +3789,10 @@ do
 				end)
 				zAll(f)
 				table.insert(exRows, { b = b, l = l, id = e.id, cost = e.cost })
-				y += 54
+				y += 48
 			end
-			local f = popRow(y + 4, 40)
-			local n = txt(f, UDim2.fromScale(1, 1), UDim2.new(), 12, CREAM)
+			local f = popRow(y + 4, 36)
+			local n = txt(f, UDim2.fromScale(1, 1), UDim2.new(), 13, CREAM)
 			n.TextWrapped = true
 			n.Text = "メダルはガチャを1回引くごとに1枚もらえます"
 			zAll(f)
