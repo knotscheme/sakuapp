@@ -28,6 +28,9 @@ local storyEnd: (boolean) -> () = function() end
 local coop: { raid: any, n: number, first: number, reinfT: number, started: boolean, bossMax: number, reinfN: number, bossId: number } = { raid = nil, n = 1, first = 0, reinfT = 0, started = false, bossMax = 1, reinfN = 0, bossId = 0 }
 local startCoop: () -> () = function() end
 local coopEnd: (boolean) -> () = function() end
+-- 出発したストーリー（途中参加できるように、予約サーバーの鍵をこの対戦サーバーで覚えておく）
+local storyRuns: { [number]: { code: string, stage: string, who: string, d: number, n: number, ends: number } } = {}
+local runSeq = 0
 local coopQ: { [string]: { uids: { number }, t0: number, kind: string?, stage: string?, who: string?, lead: number? } } = {} -- 対戦サーバーでの募集（レイド：r1…、ストーリー：s:1-1…）
 local RAID_BY_ID: { [string]: any } = {}
 for _, r in Config.Coop.Raids do
@@ -1742,15 +1745,51 @@ storyJoin = function(plr: Player)
 				slot += 1
 			end
 		end
+		if slot > Config.Coop.MAX then
+			-- 満員：対戦サーバーへもどす
+			ev:FireClient(plr, { t = "toast", text = "満員だったので、もどります" })
+			task.spawn(function()
+				pcall(function()
+					TPS:TeleportAsync(game.PlaceId, { plr })
+				end)
+			end)
+			return
+		end
 		local p = newEnt(plr.UserId, plr, math.min(slot, MT.TEAM_SIZE), 1)
 		ents[p.id] = p
+		-- 途中から：同じ枠の味方 CPU と入れかわる
+		for id, q in ents do
+			if not q.plr and q.team == 1 and q.slot == p.slot and id ~= p.id then
+				ents[id] = nil
+			end
+		end
 		giveChar(p, wantChar(p))
 		applyProfile(p)
 		p.hp = pMaxHp(p)
+		if match.phase == "play" or match.phase == "ready" then
+			-- 戦いの最中：仲間のそばに出る
+			local ally: P? = nil
+			for _, q in ents do
+				if q.plr and q.id ~= p.id and q.team == 1 then
+					ally = q
+					break
+				end
+			end
+			if ally then
+				p.x, p.y = nearestFree(ally.x, ally.y)
+				p.f = ally.f
+				p.pass = {}
+				p.last = now()
+				fire(p, { t = "warp", x = p.x, y = p.y, f = p.f })
+			else
+				spawnAt(p)
+			end
+			story.n = math.max(story.n, humanCount())
+		end
 	end
 	ev:FireClient(plr, snapshot())
 	sendData(plr)
-	ev:FireClient(plr, { t = "mode", story = true, stage = Config.Story[story.idx].id, who = story.who })
+	ev:FireClient(plr, { t = "mode", story = true, stage = Config.Story[story.idx].id, who = story.who, late = match.phase == "play" or match.phase == "ready" })
 end
 
 -- ホーム画面からの操作（雇う・強化・選ぶ・技の解放・対戦へ・ホームへ）
@@ -1818,6 +1857,13 @@ local function storyQs()
 			table.insert(list, { k = q.key, stage = q.stage, who = q.who, d = q.d or 1, n = #q.uids, sec = math.max(0, math.ceil(Config.Coop.QUEUE_WAIT - (now() - q.t0))) })
 		end
 	end
+	for id, run in storyRuns do
+		if now() > run.ends then
+			storyRuns[id] = nil
+		elseif run.n < Config.Coop.MAX then
+			table.insert(list, { run = id, k = "run" .. id, stage = run.stage, who = run.who, d = run.d, n = run.n })
+		end
+	end
 	if #list > 0 or not sQsEmpty then
 		ev:FireAllClients({ t = "sQs", list = list })
 	end
@@ -1848,7 +1894,20 @@ if not STORY_MODE then
 						end
 						task.spawn(function()
 							local opt = Instance.new("TeleportOptions")
-							opt.ShouldReserveServer = true
+							local code: string? = nil
+							if q.kind == "story" then
+								pcall(function()
+									code = TPS:ReserveServer(game.PlaceId)
+								end)
+							end
+							if code then
+								opt.ReservedServerAccessCode = code
+								runSeq += 1
+								local si = storyIndex(q.stage or "") or 1
+								storyRuns[runSeq] = { code = code, stage = q.stage or "", who = q.who or "minato", d = q.d or 1, n = #list, ends = now() + Config.Story[si].time + 60 }
+							else
+								opt.ShouldReserveServer = true
+							end
 							if q.kind == "story" then
 								opt:SetTeleportData({ mode = "story", stage = q.stage, who = q.who, n = #list, lead = q.lead, d = q.d or 1 })
 							else
@@ -2405,6 +2464,36 @@ local function lobby(plr: Player, msg: any): boolean
 		qLeave(uid)
 		ev:FireClient(plr, { t = "coopQ", r = "" })
 		coopInfo()
+	elseif msg.t == "storyRun" then
+		-- プレイ中のストーリーに途中から参加
+		local id = if type(msg.id) == "number" then msg.id else 0
+		local run = storyRuns[id]
+		if STORY_MODE or not run then
+			return true
+		end
+		if now() > run.ends or run.n >= Config.Coop.MAX then
+			ev:FireClient(plr, { t = "toast", text = "その募集はもう入れません" })
+			return true
+		end
+		run.n += 1
+		qLeave(uid)
+		leaveMatch(uid)
+		Data.save(uid)
+		storyQs()
+		ev:FireClient(plr, { t = "coopQ", r = "s:run", n = run.n, sec = 0, go = true, stage = run.stage, who = run.who })
+		task.spawn(function()
+			local opt = Instance.new("TeleportOptions")
+			opt.ReservedServerAccessCode = run.code
+			opt:SetTeleportData({ mode = "story", stage = run.stage, who = run.who, n = 2, lead = 0, d = run.d, late = true })
+			local okT = pcall(function()
+				TPS:TeleportAsync(game.PlaceId, { plr }, opt)
+			end)
+			if not okT then
+				run.n -= 1
+				ev:FireClient(plr, { t = "coopQ", r = "" })
+				ev:FireClient(plr, { t = "toast", text = "移動できませんでした。もう一度ためしてください" })
+			end
+		end)
 	elseif msg.t == "storyQ" then
 		-- ストーリーをみんなで：同じキャラの編・ステージ・難しさの募集があれば入る、なければ募集を始める
 		local idx = storyIndex(c)

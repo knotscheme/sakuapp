@@ -2175,14 +2175,17 @@ do
 	sBar:GetPropertyChangedSignal("Visible"):Connect(layStory)
 	sListT:GetPropertyChangedSignal("Visible"):Connect(layStory)
 	layStory()
-	type SQRow = { b: ImageButton, l: TextLabel, stage: string, who: string, d: number }
+	type SQRow = { b: ImageButton, l: TextLabel, stage: string, who: string, d: number, run: number }
 	local sRows: { SQRow } = {}
 	for i = 1, 3 do
 		local b, l = homeBtnMake(pStory, "", UDim2.fromOffset(240, 34), UDim2.new(0.5, 142, 0, 206 + (i - 1) * 38))
 		b.Visible = false
-		local row: SQRow = { b = b, l = l, stage = "", who = "minato", d = 1 }
+		local row: SQRow = { b = b, l = l, stage = "", who = "minato", d = 1, run = 0 }
 		b.Activated:Connect(function()
-			if row.stage ~= "" then
+			if row.run > 0 then
+				ev:FireServer({ t = "storyRun", id = row.run })
+				showTpLoad("story")
+			elseif row.stage ~= "" then
 				ev:FireServer({ t = "storyQ", c = row.stage, w = row.who, d = row.d })
 			end
 		end)
@@ -2199,15 +2202,16 @@ do
 				n += 1
 				local r = sRows[n]
 				local ci = Stats.charIndex(e.who or "minato") or 1
-				r.stage, r.who, r.d = e.stage, e.who or "minato", e.d or 1
+				r.stage, r.who, r.d, r.run = e.stage, e.who or "minato", e.d or 1, e.run or 0
 				local dn = Config.StoryDiff[e.d or 1]
-				r.l.Text = "参加　" .. Config.Characters[ci].name .. "編 " .. e.stage .. "　" .. (if dn then dn.name .. "　" else "") .. e.n .. "/" .. Config.Coop.MAX .. "人"
+				r.l.Text = (if e.run then "途中参加　" else "参加　") .. Config.Characters[ci].name .. "編 " .. e.stage .. "　" .. (if dn then dn.name .. "　" else "") .. e.n .. "/" .. Config.Coop.MAX .. "人"
 				r.b.Visible = true
 			end
 		end
 		for i = n + 1, 3 do
 			sRows[i].b.Visible = false
 			sRows[i].stage = ""
+			sRows[i].run = 0
 		end
 		sListT.Visible = n > 0
 	end
@@ -5966,6 +5970,11 @@ do
 			if phase == "wait" or phase == "" then
 				toast("仲間を待っています…")
 			end
+		elseif storyMode and m.late then
+			-- 途中参加：会話はとばしてすぐ戦う
+			resGui.Enabled = false
+			homeGui.Enabled = false
+			toast("途中から参加しました！")
 		elseif storyMode then
 			preDialogue(m.stage)
 		end
