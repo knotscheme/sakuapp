@@ -3625,7 +3625,7 @@ do
 		local function zAll(f: Instance)
 			for _, d in f:GetDescendants() do
 				if d:IsA("GuiObject") then
-					d.ZIndex = 23
+					d.ZIndex = if d:GetAttribute("bg") then 22 else 23
 				end
 			end
 		end
@@ -3644,26 +3644,71 @@ do
 			end
 			return out
 		end
+		-- 一覧の1行：交互にうすい帯をしく
+		local function stripe(f: Frame, i: number)
+			local b = Instance.new("Frame")
+			b.BackgroundColor3 = Color3.new(1, 1, 1)
+			b.BackgroundTransparency = if i % 2 == 0 then 0.94 else 0.98
+			b.BorderSizePixel = 0
+			b.Size = UDim2.fromScale(1, 1)
+			b:SetAttribute("bg", true)
+			b.Parent = f
+			Instance.new("UICorner", b).CornerRadius = UDim.new(0, 6)
+		end
+		local function rareHead(y: number, rr: number, right: string): number
+			local f = popRow(y, 28)
+			local b = Instance.new("Frame")
+			b.BackgroundColor3 = rareCol(rr)
+			b.BackgroundTransparency = 0.25
+			b.BorderSizePixel = 0
+			b.Size = UDim2.fromScale(1, 1)
+			b:SetAttribute("bg", true)
+			b.Parent = f
+			Instance.new("UICorner", b).CornerRadius = UDim.new(0, 6)
+			local l = txt(f, UDim2.new(0.6, 0, 1, 0), UDim2.fromOffset(10, 0), 15, Color3.new(1, 1, 1))
+			l.TextXAlignment = Enum.TextXAlignment.Left
+			l.Text = "<b>" .. (GA.RARE[rr]).n .. "</b>"
+			local r = txt(f, UDim2.new(0.4, -10, 1, 0), UDim2.new(1, -10, 0, 0), 15, Color3.new(1, 1, 1), Vector2.new(1, 0))
+			r.TextXAlignment = Enum.TextXAlignment.Right
+			r.Text = "<b>" .. right .. "</b>"
+			zAll(f)
+			return y + 32
+		end
 		bRate.Activated:Connect(function()
 			popOpen("提供割合")
-			local y = 0
-			for _, rr in rateText() do
+			local rows = rateText()
+			local tot = {}
+			for _, rr in rows do
 				local g = rr[1]
-				local f = popRow(y, 34)
-				uimg(iconOf(g.id), f, UDim2.fromOffset(30, 30), UDim2.fromOffset(0, 2))
-				local a = txt(f, UDim2.fromOffset(190, 34), UDim2.fromOffset(38, 0), 14, rareCol(g.rare))
-				a.TextXAlignment = Enum.TextXAlignment.Left
-				a.Text = g.name
-				local r2 = txt(f, UDim2.fromOffset(100, 34), UDim2.fromOffset(230, 0), 13, rareCol(g.rare))
-				r2.Text = (GA.RARE[g.rare]).n
-				local p = txt(f, UDim2.fromOffset(80, 34), UDim2.new(1, -4, 0, 0), 14, CREAM, Vector2.new(1, 0))
-				p.TextXAlignment = Enum.TextXAlignment.Right
-				p.Text = rr[2]
-				zAll(f)
-				y += 36
+				tot[g.rare] = (tot[g.rare] or 0) + (tonumber(string.match(rr[2], "[%d%.]+")) or 0)
 			end
-			local f = popRow(y + 4, 90)
-			local n = txt(f, UDim2.fromScale(1, 1), UDim2.new(), 12, CREAM)
+			local y = 0
+			for rare = 4, 1, -1 do
+				if tot[rare] then
+					y = rareHead(y, rare, string.format("合計 %.1f%%", tot[rare]))
+					local i = 0
+					for _, rr in rows do
+						local g = rr[1]
+						if g.rare == rare then
+							i += 1
+							local f = popRow(y, 36)
+							stripe(f, i)
+							uimg(iconOf(g.id), f, UDim2.fromOffset(30, 30), UDim2.fromOffset(8, 3))
+							local a = txt(f, UDim2.new(1, -140, 1, 0), UDim2.fromOffset(46, 0), 15, Color3.new(1, 1, 1))
+							a.TextXAlignment = Enum.TextXAlignment.Left
+							a.Text = "<b>" .. g.name .. "</b>"
+							local pl = txt(f, UDim2.fromOffset(90, 36), UDim2.new(1, -10, 0, 0), 15, YEL, Vector2.new(1, 0))
+							pl.TextXAlignment = Enum.TextXAlignment.Right
+							pl.Text = "<b>" .. rr[2] .. "</b>"
+							zAll(f)
+							y += 38
+						end
+					end
+					y += 6
+				end
+			end
+			local f = popRow(y + 2, 110)
+			local n = txt(f, UDim2.fromScale(1, 1), UDim2.new(), 13, CREAM)
 			n.TextWrapped = true
 			n.TextXAlignment = Enum.TextXAlignment.Left
 			n.TextYAlignment = Enum.TextYAlignment.Top
@@ -3671,26 +3716,33 @@ do
 			zAll(f)
 		end)
 		bHist.Activated:Connect(function()
-			popOpen("引いた記録（新しい順）")
-			local y = 0
 			local h = (prof and prof.gh) or {}
+			popOpen("引いた記録（新しい順・" .. #h .. "件）")
+			local y = 0
 			if #h == 0 then
-				local f = popRow(0, 30)
-				txt(f, UDim2.fromScale(1, 1), UDim2.new(), 14, CREAM).Text = "まだありません"
+				local f = popRow(0, 60)
+				local l = txt(f, UDim2.fromScale(1, 1), UDim2.new(), 15, CREAM)
+				l.Text = "まだありません"
 				zAll(f)
 			end
-			for _, e in h do
+			for i, e in h do
 				local g = poolOf(e.id)
-				local f = popRow(y, 30)
-				uimg(iconOf(e.id), f, UDim2.fromOffset(26, 26), UDim2.fromOffset(0, 2))
-				local a = txt(f, UDim2.fromOffset(250, 30), UDim2.fromOffset(34, 0), 14, rareCol(e.r))
+				local rr = math.clamp(e.r or 1, 1, 4)
+				local f = popRow(y, 34)
+				stripe(f, i)
+				local no = txt(f, UDim2.fromOffset(30, 34), UDim2.fromOffset(4, 0), 12, Color3.fromRGB(150, 155, 190))
+				no.Text = tostring(i)
+				uimg(iconOf(e.id), f, UDim2.fromOffset(28, 28), UDim2.fromOffset(38, 3))
+				local a = txt(f, UDim2.new(1, -190, 1, 0), UDim2.fromOffset(74, 0), 15, if rr >= 3 then rareCol(rr) else Color3.new(1, 1, 1))
 				a.TextXAlignment = Enum.TextXAlignment.Left
-				a.Text = if g then g.name else e.id
-				local r2 = txt(f, UDim2.fromOffset(110, 30), UDim2.new(1, -4, 0, 0), 13, rareCol(e.r), Vector2.new(1, 0))
-				r2.TextXAlignment = Enum.TextXAlignment.Right
-				r2.Text = (GA.RARE[math.clamp(e.r, 1, 4)]).n
+				a.Text = "<b>" .. (if g then g.name else e.id) .. "</b>"
+				local tag = txt(f, UDim2.fromOffset(100, 22), UDim2.new(1, -8, 0.5, 0), 12, Color3.new(1, 1, 1), Vector2.new(1, 0.5))
+				tag.BackgroundColor3 = rareCol(rr)
+				tag.BackgroundTransparency = 0.3
+				tag.Text = "<b>" .. (GA.RARE[rr]).n .. "</b>"
+				Instance.new("UICorner", tag).CornerRadius = UDim.new(1, 0)
 				zAll(f)
-				y += 31
+				y += 36
 			end
 		end)
 		local exRows: { any } = {}
