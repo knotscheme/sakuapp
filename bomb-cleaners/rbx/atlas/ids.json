@@ -314,5 +314,17 @@
  "tabPlateOn.png": {
   "sha": "d45ddbca98d0228cde40b3cb3e231f3b739f42eb",
   "id": 115808334888320
+ },
+ "hb_battle.png": {
+  "sha": "1ebd1039d89a31d50ad011f55b38aaab8104202a",
+  "id": 104388938996725
+ },
+ "hb_story.png": {
+  "sha": "fc074ad87051156666e2994100bda751b5586acf",
+  "id": 77257354775662
+ },
+ "hb_raid.png": {
+  "sha": "42636e8096502dcfd84e8f54abb34347e5b174ba",
+  "id": 122325247391780
  }
 }
