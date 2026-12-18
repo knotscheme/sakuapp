@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v58"
+verL.Text = "v59"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -3465,7 +3465,7 @@ do
 end
 
 -- お客さんは道に並べない（金のお客さんだけ見せる）
-do
+task.spawn(function()
 	local acc = 1
 	local hooked: Instance? = nil
 	RunService.Heartbeat:Connect(function(dt)
@@ -3519,12 +3519,12 @@ do
 			end
 		end
 	end)
-end
+end)
 
 -- 着地のあと：寿司が落ちたところに お客さんが歩いてきて、拾って食べて 去っていく
 -- → 空から光の玉。レアの色が 白→金→青→虹 と上がっていく（どこで止まるか ドキドキ）
 -- → はじけて 新しい寿司。名前が 1 文字ずつうまって、大きさ・レア・かせぎ
-do
+task.spawn(function()
 	local rg = Instance.new("ScreenGui")
 	rg.Name = "SF_Reveal"
 	rg.ResetOnSpawn = false
@@ -4028,10 +4028,10 @@ do
 			TS:Create(white, TweenInfo.new(0.4), { BackgroundTransparency = 1 }):Play()
 		end)
 	end
-end
+end)
 
 -- 薬味屋：いい薬味を買うと わさびブーストが強くなる（買ったら それを使う）
-do
+task.spawn(function()
 	local yakF = panel(640, 450, "薬味屋", 30)
 	local sc = Instance.new("ScrollingFrame")
 	sc.BackgroundTransparency = 1
@@ -4156,4 +4156,4 @@ do
 			end
 		end
 	end)
-end
+end)
