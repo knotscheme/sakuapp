@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v113"
+verL.Text = "v114"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -793,13 +793,6 @@ local function makeSushi(ghost: boolean, id: string?, bothSides: boolean?): Mode
 	local lk = LOOK[id or "maguro"] or LOOK.maguro
 	local m = Instance.new("Model")
 	m.Name = "Sushi"
-	-- 顔の しゅるい：ネタ帳の 順で 1 つおきに 点の目（顔 B）
-	for i, nt in Cfg.NETA do
-		if nt.id == (id or "maguro") then
-			m:SetAttribute("FaceB", i % 2 == 0)
-			break
-		end
-	end
 	local rice = Instance.new("Part")
 	rice.Name = "Rice"
 	rice.Size = Vector3.new(2.8, 1.4, 1.6)
@@ -2323,117 +2316,136 @@ local function replay(m: any)
 end
 
 -- 特上はキラッ、光るはピカピカ
-local function glowUp(sm: Model, tier: number, fx: boolean?)
-	-- 寿司ぜんぶ（シャリ・ネタ・かざり）をレアの色に。もとの明るさは残して もようが見えるように
-	local rice = sm:FindFirstChild("Rice") :: BasePart?
-	if not rice or tier <= 0 then
-		return
-	end
-	local parts: { BasePart } = {}
-	for _, d in sm:GetChildren() do
-		if d:IsA("BasePart") and not d:GetAttribute("Hid") then
-			table.insert(parts, d)
+local function glowUp(sm: Model, tier: number, fx: boolean?, mut: boolean?)
+	local function g()
+		-- 寿司ぜんぶ（シャリ・ネタ・かざり）をレアの色に。もとの明るさは残して もようが見えるように
+		local rice = sm:FindFirstChild("Rice") :: BasePart?
+		if not rice or tier <= 0 then
+			return
 		end
-	end
-	-- まるめた部品は 本体と 同じ色で
-	local same: { [number]: number } = {}
-	for i, p in parts do
-		local of = p:GetAttribute("Of")
-		if of then
-			for j, q in parts do
-				if q.Name == of then
-					same[i] = j
+		local parts: { BasePart } = {}
+		for _, d in sm:GetChildren() do
+			if d:IsA("BasePart") and not d:GetAttribute("Hid") then
+				table.insert(parts, d)
+			end
+		end
+		-- まるめた部品は 本体と 同じ色で
+		local same: { [number]: number } = {}
+		for i, p in parts do
+			local of = p:GetAttribute("Of")
+			if of then
+				for j, q in parts do
+					if q.Name == of then
+						same[i] = j
+					end
 				end
 			end
 		end
+		local lums: { number } = {}
+		for i, p in parts do
+			local c = p.Color
+			lums[i] = math.clamp((c.R + c.G + c.B) / 3, 0, 1)
+			if tier == 1 then
+				-- 金：こい金〜白っぽい金。きらっと反射
+				p.Color = Color3.fromRGB(150, 95, 15):Lerp(Color3.fromRGB(255, 236, 150), lums[i])
+				p.Material = Enum.Material.Foil
+				p.Reflectance = 0.15
+			elseif tier == 2 then
+				-- ダイヤ：すきとおった青い水晶
+				p.Color = Color3.fromRGB(30, 80, 210):Lerp(Color3.fromRGB(190, 240, 255), lums[i])
+				p.Material = Enum.Material.Glass
+				p.Reflectance = 0.15
+				p.Transparency = math.max(p.Transparency, 0.12)
+			else
+				p.Material = Enum.Material.Glass
+				p.Reflectance = 0.1
+			end
+		end
+		-- 光のまく（ゆらゆら動く まく）
+		local shells: { BasePart } = {}
+		-- 顔は シャリ／のりに あるので、光のまくは ネタだけ（顔が まぶしく ならないように）
+		for _, nm in { "Neta" } do
+			local src = sm:FindFirstChild(nm) :: BasePart?
+			if src and not src:GetAttribute("Hid") and src.Transparency < 1 then
+				local sh = Instance.new("Part")
+				sh.Name = "Aura"
+				sh.Anchored, sh.CanCollide, sh.CanQuery, sh.CanTouch, sh.CastShadow = true, false, false, false, false
+				sh.Shape = src.Shape
+				sh.Size = src.Size * 1.06 + Vector3.new(0.06, 0.06, 0.06)
+				sh.CFrame = src.CFrame
+				sh.Material = Enum.Material.ForceField
+				sh.Color = Cfg.TIER_COL[tier + 1]
+				sh.Transparency = 0
+				sh:SetAttribute("Off", rice.CFrame:ToObjectSpace(src.CFrame))
+				sh.Parent = sm
+				table.insert(shells, sh)
+			end
+		end
+		if tier == 3 then
+			-- 虹：パーツごとに少しずつずれた色が 流れていく
+			local cn: RBXScriptConnection
+			cn = RunService.Heartbeat:Connect(function()
+				if not rice.Parent then
+					cn:Disconnect()
+					return
+				end
+				local t = os.clock() * 0.3
+				for i, p in parts do
+					local j = same[i] or i
+					p.Color = Color3.fromHSV((t + j * 0.09) % 1, 0.55, 0.6 + 0.4 * lums[j])
+				end
+				for i, p in shells do
+					p.Color = Color3.fromHSV((t + 0.5 + i * 0.2) % 1, 0.8, 1)
+				end
+			end)
+		end
+		if fx == false then
+			return
+		end
+		local col = Cfg.TIER_COL[tier + 1]
+		local pe = Instance.new("ParticleEmitter")
+		pe.Texture = IMG.fxSpark or ""
+		pe.Color = if tier == 3 then ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 90, 90)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(90, 255, 140)), ColorSequenceKeypoint.new(1, Color3.fromRGB(110, 140, 255)) }) else ColorSequence.new(col)
+		pe.LightEmission = 1
+		pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 0.4 + tier * 0.2), NumberSequenceKeypoint.new(1, 0) })
+		pe.Lifetime = NumberRange.new(0.6, 1.2)
+		pe.Speed = NumberRange.new(0.3, 1.2)
+		pe.SpreadAngle = Vector2.new(180, 180)
+		pe.Rotation = NumberRange.new(0, 360)
+		pe.RotSpeed = NumberRange.new(-90, 90)
+		pe.Rate = tier * 1.5
+		pe.LightEmission = 0.5
+		pe.Parent = rice
+		local pl = Instance.new("PointLight")
+		pl.Color = col
+		pl.Range = 3 + tier
+		pl.Brightness = 0.3 + tier * 0.2
+		pl.Parent = rice
+		-- ゆっくり 明るくなったり暗くなったり（息をしているように）
+		TS:Create(pl, TweenInfo.new(1.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Brightness = 0.1 + tier * 0.1 }):Play()
 	end
-	local lums: { number } = {}
-	for i, p in parts do
-		local c = p.Color
-		lums[i] = math.clamp((c.R + c.G + c.B) / 3, 0, 1)
-		if tier == 1 then
-			-- 金：こい金〜白っぽい金。きらっと反射
-			p.Color = Color3.fromRGB(150, 95, 15):Lerp(Color3.fromRGB(255, 236, 150), lums[i])
-			p.Material = Enum.Material.Foil
-			p.Reflectance = 0.15
-		elseif tier == 2 then
-			-- ダイヤ：すきとおった青い水晶
-			p.Color = Color3.fromRGB(30, 80, 210):Lerp(Color3.fromRGB(190, 240, 255), lums[i])
-			p.Material = Enum.Material.Glass
-			p.Reflectance = 0.15
-			p.Transparency = math.max(p.Transparency, 0.12)
-		else
-			p.Material = Enum.Material.Glass
-			p.Reflectance = 0.1
+	g()
+	-- 突然変異「赤シャリ」：シャリを ピンクに、顔は 点の目
+	if mut then
+		sm:SetAttribute("FaceB", true)
+		for _, d in sm:GetDescendants() do
+			if d:IsA("BasePart") and (d.Name == "Rice" or d:GetAttribute("Of") == "Rice") then
+				d.Color = Color3.fromRGB(255, 150, 185)
+				d.Material = Enum.Material.SmoothPlastic
+			elseif d:IsA("ImageLabel") and d.Name == "Face" then
+				d.Image = IMG.faceb1 or d.Image
+			end
+		end
+		local st = faces[sm]
+		if st then
+			st.b = true
 		end
 	end
-	-- 光のまく（ゆらゆら動く まく）
-	local shells: { BasePart } = {}
-	-- 顔は シャリ／のりに あるので、光のまくは ネタだけ（顔が まぶしく ならないように）
-	for _, nm in { "Neta" } do
-		local src = sm:FindFirstChild(nm) :: BasePart?
-		if src and not src:GetAttribute("Hid") and src.Transparency < 1 then
-			local sh = Instance.new("Part")
-			sh.Name = "Aura"
-			sh.Anchored, sh.CanCollide, sh.CanQuery, sh.CanTouch, sh.CastShadow = true, false, false, false, false
-			sh.Shape = src.Shape
-			sh.Size = src.Size * 1.06 + Vector3.new(0.06, 0.06, 0.06)
-			sh.CFrame = src.CFrame
-			sh.Material = Enum.Material.ForceField
-			sh.Color = Cfg.TIER_COL[tier + 1]
-			sh.Transparency = 0
-			sh:SetAttribute("Off", rice.CFrame:ToObjectSpace(src.CFrame))
-			sh.Parent = sm
-			table.insert(shells, sh)
-		end
-	end
-	if tier == 3 then
-		-- 虹：パーツごとに少しずつずれた色が 流れていく
-		local cn: RBXScriptConnection
-		cn = RunService.Heartbeat:Connect(function()
-			if not rice.Parent then
-				cn:Disconnect()
-				return
-			end
-			local t = os.clock() * 0.3
-			for i, p in parts do
-				local j = same[i] or i
-				p.Color = Color3.fromHSV((t + j * 0.09) % 1, 0.55, 0.6 + 0.4 * lums[j])
-			end
-			for i, p in shells do
-				p.Color = Color3.fromHSV((t + 0.5 + i * 0.2) % 1, 0.8, 1)
-			end
-		end)
-	end
-	if fx == false then
-		return
-	end
-	local col = Cfg.TIER_COL[tier + 1]
-	local pe = Instance.new("ParticleEmitter")
-	pe.Texture = IMG.fxSpark or ""
-	pe.Color = if tier == 3 then ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 90, 90)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(90, 255, 140)), ColorSequenceKeypoint.new(1, Color3.fromRGB(110, 140, 255)) }) else ColorSequence.new(col)
-	pe.LightEmission = 1
-	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 0.4 + tier * 0.2), NumberSequenceKeypoint.new(1, 0) })
-	pe.Lifetime = NumberRange.new(0.6, 1.2)
-	pe.Speed = NumberRange.new(0.3, 1.2)
-	pe.SpreadAngle = Vector2.new(180, 180)
-	pe.Rotation = NumberRange.new(0, 360)
-	pe.RotSpeed = NumberRange.new(-90, 90)
-	pe.Rate = tier * 1.5
-	pe.LightEmission = 0.5
-	pe.Parent = rice
-	local pl = Instance.new("PointLight")
-	pl.Color = col
-	pl.Range = 3 + tier
-	pl.Brightness = 0.3 + tier * 0.2
-	pl.Parent = rice
-	-- ゆっくり 明るくなったり暗くなったり（息をしているように）
-	TS:Create(pl, TweenInfo.new(1.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Brightness = 0.1 + tier * 0.1 }):Play()
 end
 
 -- 小さな枠の中の 3D 寿司（顔は上に重ねる）
 sushiVP = function(parent: Instance, k: string, size: number, pos: UDim2, owned: boolean): ViewportFrame
-	local id, tier, sz = Cfg.parseKey(k)
+	local id, tier, sz, mut = Cfg.parseKey(k)
 	local vp = Instance.new("ViewportFrame")
 	vp.BackgroundTransparency = 1
 	vp.Size = UDim2.fromOffset(size, size)
@@ -2450,7 +2462,7 @@ sushiVP = function(parent: Instance, k: string, size: number, pos: UDim2, owned:
 	end
 	placeSushi(sm, 0, 0, 0)
 	sm:PivotTo(CFrame.Angles(0, math.rad(-18), 0))
-	glowUp(sm, tier, false)
+	glowUp(sm, tier, false, mut)
 	sm.Parent = vp
 	local vc = Instance.new("Camera")
 	vc.FieldOfView = 40
@@ -2561,9 +2573,9 @@ do
 				if active then
 					local k = list[i] or ""
 					local sl: Slot = { k = k, s = nil, bb = nil, bump = 0, gp = gp }
-					local base, tier, size = nil :: string?, 0, 2
+					local base, tier, size, mut = nil :: string?, 0, 2, false
 					if k ~= "" then
-						base, tier, size = Cfg.parseKey(k)
+						base, tier, size, mut = Cfg.parseKey(k)
 					end
 					if base then
 						local sm = makeSushi(true, base, true)
@@ -2587,7 +2599,7 @@ do
 						placeSushi(sm, 0, 0, 0)
 						-- 大きさ：下駄からはみ出しすぎないように少しおさえる
 						sm:ScaleTo(({ 0.5, 0.6, 0.95, 1.9 })[size] or 0.6) -- 特大は ずばぬけて
-						glowUp(sm, tier)
+						glowUp(sm, tier, nil, mut)
 						sm.Parent = folder
 						sm:PivotTo(CFrame.new(gp.Position + Vector3.new(0, 0.95, 0)))
 						for _, d in sm:GetDescendants() do
@@ -2855,12 +2867,14 @@ local function drawDetail()
 		local zs = {}
 		local mk: string? = nil
 		local showK = Cfg.keyOf(detId, t, 2)
-		for z = 1, 4 do
-			local k = Cfg.keyOf(detId, t, z)
+		for zi = 1, 8 do
+			-- 5〜8 は 突然変異「赤シャリ」
+			local z, mu = (zi - 1) % 4 + 1, zi > 4
+			local k = Cfg.keyOf(detId, t, z, mu)
 			local n = inv[k] or 0
 			cnt += n
 			if n > 0 then
-				table.insert(zs, Cfg.SIZE_NAME[z] .. n)
+				table.insert(zs, (if mu then "赤" else "") .. Cfg.SIZE_NAME[z] .. n)
 				showK = k
 			end
 			if n >= 3 and not mk then
@@ -4799,11 +4813,11 @@ task.spawn(function()
 			-- 寿司（2 つもらったときは となりにもう 1 つ）
 			local shown: { { sm: Model, z: number, q: Vector3 } } = {}
 			for i, k in m.got do
-				local id, tier, size = Cfg.parseKey(k)
+				local id, tier, size, mut = Cfg.parseKey(k)
 				if id then
 					local sm = makeSushi(false, id, true)
 					placeSushi(sm, 0, 0, 0)
-					glowUp(sm, tier)
+					glowUp(sm, tier, nil, mut)
 					setFace(sm, 1)
 					table.insert(trash, sm)
 					local q = P + (if k == best and #shown == 0 then Vector3.zero else Vector3.new(-2.5, 0, -2.5 * i))
@@ -5045,7 +5059,7 @@ task.spawn(function()
 	type H = { k: string, m: Model, t0: number, s: number, done: boolean }
 	local held: { [Player]: H } = {}
 	local function build(k: string): (Model?, number)
-		local id, tier, size = Cfg.parseKey(k)
+		local id, tier, size, mut = Cfg.parseKey(k)
 		if not id then
 			return nil, 1
 		end
@@ -5063,7 +5077,7 @@ task.spawn(function()
 		-- 手に持つと 大きめに（特大は かなり大きく）：小・中・大・特大
 		local sc = ({ 0.8, 1.05, 1.9, 5.5 })[size] or 1.05
 		sm:ScaleTo(sc)
-		glowUp(sm, tier)
+		glowUp(sm, tier, nil, mut)
 		setFace(sm, 1)
 		sm.Parent = folder
 		return sm, sc
@@ -7566,7 +7580,7 @@ task.spawn(function()
 		end
 		for i, k in (if sh == "" then {} else string.split(sh, ",")) do
 			local spot = shf and shf:FindFirstChild("s" .. i) :: BasePart?
-			local id, tier, size = Cfg.parseKey(k)
+			local id, tier, size, mut = Cfg.parseKey(k)
 			if spot and id then
 				local zs = ({ 0.8, 1, 1.45, 2.4 })[size] or 1
 				local sm = makeSushi(true, id, false)
@@ -7580,7 +7594,7 @@ task.spawn(function()
 				end
 				placeSushi(sm, 0, 0, 0)
 				sm:ScaleTo(0.9 * zs)
-				glowUp(sm, tier)
+				glowUp(sm, tier, nil, mut)
 				local p = spot.Position + Vector3.new(0, 1.0 * zs, 0)
 				sm:PivotTo(CFrame.lookAt(p, p + Vector3.new(0, 0, sd)))
 				setFace(sm, 1)

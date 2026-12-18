@@ -335,46 +335,53 @@ C.SIZE_MUL = { 1, 1.5, 2.5, 5 }
 C.SIZE_NAME = { "小", "中", "大", "特大" }
 C.SIZE_SCALE = { 0.75, 1, 1.7, 4.5 } -- 大は大きく、特大は ずばぬけて 大きく
 C.GLOW_RATE = 0.025 -- ダイヤの出やすさ（むかしの「光る」）
-function C.parseKey(k: string): (string?, number, number)
-	local id, t, z = string.match(k, "^(%a+)%+(%d)(%d?)$")
+-- 突然変異「赤シャリ」：まれに出る。シャリが ピンク・点の目の顔・かせぎ ×1.5（キーの さいごに "r"）
+C.MUT_RATE = 0.03
+C.MUT_MUL = 1.5
+function C.parseKey(k: string): (string?, number, number, boolean)
+	local id, t, z, r = string.match(k, "^(%a+)%+(%d)(%d?)(r?)$")
 	if id then
 		local tn = tonumber(t) or 0
 		local zn = if z == "" then 2 else (tonumber(z) or 0)
+		local mut = r == "r"
 		if C.NETA_BY[id] and tn >= 0 and tn <= C.TIER_MAX and zn >= 1 and zn <= 4 then
 			-- 書き方はひとつだけ（同じ寿司が別のキーにならないように）
-			if C.keyOf(id, tn, zn) ~= k then
-				return nil, 0, 2
+			if C.keyOf(id, tn, zn, mut) ~= k then
+				return nil, 0, 2, false
 			end
-			return id, tn, zn
+			return id, tn, zn, mut
 		end
-		return nil, 0, 2
+		return nil, 0, 2, false
 	end
 	if C.NETA_BY[k] then
-		return k, 0, 2
+		return k, 0, 2, false
 	end
-	return nil, 0, 2
+	return nil, 0, 2, false
 end
-function C.keyOf(id: string, tier: number, size: number?): string
+function C.keyOf(id: string, tier: number, size: number?, mut: boolean?): string
 	local z = size or 2
+	if mut then
+		return id .. "+" .. tier .. (if z == 2 then "" else tostring(z)) .. "r"
+	end
 	if z == 2 then
 		return if tier > 0 then id .. "+" .. tier else id
 	end
 	return id .. "+" .. tier .. z
 end
 function C.incOf(k: string): number
-	local id, t, z = C.parseKey(k)
+	local id, t, z, mut = C.parseKey(k)
 	if not id then
 		return 0
 	end
-	return C.NETA_BY[id].inc * C.TIER_MUL[t + 1] * C.SIZE_MUL[z]
+	return C.NETA_BY[id].inc * C.TIER_MUL[t + 1] * C.SIZE_MUL[z] * (if mut then C.MUT_MUL else 1)
 end
 function C.netaName(k: string): string
-	local id, t, z = C.parseKey(k)
+	local id, t, z, mut = C.parseKey(k)
 	if not id then
 		return "?"
 	end
 	local sz = if z == 2 then "" else C.SIZE_NAME[z] .. " "
-	return sz .. C.TIER_NAME[t + 1] .. C.NETA_BY[id].n
+	return sz .. (if mut then "赤シャリ" else "") .. C.TIER_NAME[t + 1] .. C.NETA_BY[id].n
 end
 -- お礼のレア（boost：ぴったり・おまつりで上がる）
 function C.rollTier(boost: number): number
