@@ -62,6 +62,13 @@ C.AREAS = {
 	{ x = 4850, name = "月", ground = rgb(200, 200, 190), pay = 200, icon = "st6", who = { { n = "うさぎ", c = rgb(255, 255, 255), f = 11 } } },
 } :: { Area }
 C.END_X = 5600 -- コースのおわり
+-- 見た目の高さ：高く上がっても画面では低めに（景色の近くを飛ぶ。計算の高さはそのまま）
+function C.visY(y: number): number
+	if y < 12 then
+		return y
+	end
+	return 12 + 22 * math.log(1 + (y - 12) / 22)
+end
 -- 空中の金の皿（とるたびに、その投げのコイン +3%、最大 2 倍）
 -- うで力ごとの飛び方の線にそって並べる（どの強さでも、いくつか拾える）
 C.ITEM_R = 4

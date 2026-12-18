@@ -161,6 +161,20 @@ local function span(i: number): (number, number)
 	return x0, x1
 end
 
+local WALL = {
+	{ C3(150, 110, 75), C3(110, 200, 80) },
+	{ C3(200, 190, 175), C3(240, 235, 225) },
+	{ C3(170, 60, 45), C3(240, 190, 60) },
+	{ C3(120, 130, 145), C3(200, 205, 210) },
+	{ C3(225, 195, 130), C3(245, 225, 165) },
+	{ C3(90, 70, 50), C3(70, 150, 60) },
+	{ C3(130, 100, 70), C3(110, 190, 80) },
+	{ C3(140, 85, 60), C3(230, 120, 50) },
+	{ C3(170, 190, 215), C3(250, 252, 255) },
+	{ C3(240, 225, 245), C3(255, 255, 255) },
+	{ C3(45, 35, 95), C3(130, 90, 255) },
+	{ C3(150, 150, 145), C3(200, 200, 195) },
+}
 local function buildGround()
 	local f = Instance.new("Folder")
 	f.Name = "Ground"
@@ -179,6 +193,23 @@ local function buildGround()
 			mat(part(Vector3.new(w, 1, 600), CFrame.new(cx, -0.5, 0), a.ground, f), M_.Grass).CanCollide = true
 		end
 		mat(part(Vector3.new(w, 0.2, 16), CFrame.new(cx, 0.05, 0), ROAD[i] or ROAD[1], f), M_.SmoothPlastic).CanCollide = true
+		-- 道の両がわの段々の壁（ブロックを積んだ谷の道）
+		local wb, wt = WALL[i][1], WALL[i][2]
+		local xx = x0
+		local n = 0
+		while xx < x1 do
+			n += 1
+			local bw = math.min(10, x1 - xx)
+			for _, sd in { -1, 1 } do
+				local h = 3 + math.floor(rnd(i * 1000 + n, sd + 2) * 4)
+				local cx2 = xx + bw / 2
+				local shade = 0.9 + rnd(n, sd + 7) * 0.2
+				local col = Color3.new(math.min(1, wb.R * shade), math.min(1, wb.G * shade), math.min(1, wb.B * shade))
+				mat(part(Vector3.new(bw, h, 3), CFrame.new(cx2, h / 2, sd * 12.5), col, f), M_.SmoothPlastic, true)
+				mat(part(Vector3.new(bw, 0.7, 3.2), CFrame.new(cx2, h + 0.35, sd * 12.5), wt, f), if a.name == "天の川" then M_.Neon else M_.SmoothPlastic)
+			end
+			xx += bw
+		end
 		-- 道ばたの色の帯（低いへい）
 		for _, z in { -10, 10 } do
 			local b = part(Vector3.new(w, 1.4, 2), CFrame.new(cx, 0.7, z), SIDE[i] or SIDE[1], f)
@@ -195,8 +226,8 @@ local function buildGround()
 	end
 	-- きょりの看板（100m ごと）
 	for x = 100, Cfg.END_X, 100 do
-		mat(part(Vector3.new(0.4, 4, 0.4), CFrame.new(x, 2, -12.5), Color3.fromRGB(110, 80, 55), f), M_.Wood)
-		local b = mat(part(Vector3.new(0.3, 1.8, 4), CFrame.new(x, 4.6, -12.5), if x % 1000 == 0 then Color3.fromRGB(255, 210, 40) else Color3.fromRGB(245, 235, 215), f), M_.Wood)
+		mat(part(Vector3.new(0.4, 4, 0.4), CFrame.new(x, 2, -9.3), Color3.fromRGB(110, 80, 55), f), M_.Wood)
+		local b = mat(part(Vector3.new(0.3, 1.8, 4), CFrame.new(x, 4.6, -9.3), if x % 1000 == 0 then Color3.fromRGB(255, 210, 40) else Color3.fromRGB(245, 235, 215), f), M_.Wood)
 		label(b, Enum.NormalId.Right, x .. "m", 70)
 		label(b, Enum.NormalId.Left, x .. "m", 70)
 	end
@@ -444,7 +475,7 @@ local function buildSides()
 		local _ = x0
 	end
 	eachX(1, 26, function(x)
-		tourou(f, Vector3.new(x, 0.3, -15))
+		tourou(f, Vector3.new(x, 0.3, -16.5))
 		tree(f, Vector3.new(x, 0, (if i % 2 == 0 then -1 else 1) * (62 + rnd(i, 4) * 10)), 14 + rnd(i, 6) * 6, "sakura")
 	end)
 	-- 2 商店街：2 階の町家がぎっしり、入口アーチ
@@ -471,7 +502,7 @@ local function buildSides()
 		end
 	end
 	eachX(2, 28, function(x)
-		tourou(f, Vector3.new(x, 0.3, -15))
+		tourou(f, Vector3.new(x, 0.3, -16.5))
 	end)
 	-- 3 お祭り通り：屋台、ちょうちんの列、鳥居
 	eachX(3, 14, function(x)

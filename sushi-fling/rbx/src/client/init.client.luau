@@ -225,7 +225,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v36"
+verL.Text = "v37"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -404,6 +404,8 @@ end
 -- 金の皿の倍率
 local mulL = txt(ui, UDim2.fromOffset(300, 28), UDim2.new(0.5, 0, 0, 146), 22, YEL, Vector2.new(0.5, 0))
 mulL.Visible = false
+mulL.RichText = true
+mulL.Size = UDim2.fromOffset(360, 50)
 local barF: Frame
 local barShow: (boolean, number?) -> ()
 local barSet: (number) -> ()
@@ -1059,11 +1061,11 @@ do
 		Lighting.OutdoorAmbient = Lighting.OutdoorAmbient:Lerp(w.amb, k)
 		if atmo then
 			atmo.Color = atmo.Color:Lerp(w.ac, k)
-			atmo.Density += (w.ad - atmo.Density) * k
+			atmo.Density += (w.ad * 0.7 - atmo.Density) * k
 		end
 		if cc then
-			cc.TintColor = cc.TintColor:Lerp(w.tint, k)
-			cc.Saturation += (w.sat - cc.Saturation) * k
+			cc.TintColor = cc.TintColor:Lerp(w.tint:Lerp(Color3.new(1, 1, 1), 0.55), k)
+			cc.Saturation += (math.max(w.sat, 0.18) - cc.Saturation) * k
 			cc.Brightness += (w.br - cc.Brightness) * k
 		end
 	end
@@ -1144,7 +1146,7 @@ do
 		p.Size = Vector3.new(0.5, 3.2, 3.2)
 		p.Color = Color3.fromRGB(255, 200, 50)
 		p.Material = Enum.Material.SmoothPlastic
-		p.CFrame = CFrame.new(v)
+		p.CFrame = CFrame.new(v.X, Cfg.visY(v.Y), 0)
 		p.Parent = itemF
 		local c = Instance.new("Part")
 		c.Shape = Enum.PartType.Cylinder
@@ -1153,7 +1155,7 @@ do
 		c.Size = Vector3.new(0.55, 1.8, 1.8)
 		c.Color = Color3.fromRGB(255, 240, 160)
 		c.Material = Enum.Material.Neon
-		c.CFrame = CFrame.new(v)
+		c.CFrame = CFrame.new(v.X, Cfg.visY(v.Y), 0)
 		c.Name = "C"
 		c.Parent = p
 		itemP[k] = p
@@ -1166,7 +1168,7 @@ do
 		for k, v in Cfg.ITEMS do
 			if v.X > cx - 10 and v.X < cx + 160 then
 				local p = itemP[k]
-				local c2 = CFrame.new(v + Vector3.new(0, math.sin(itemT * 3 + k) * 0.4, 0)) * cf
+				local c2 = CFrame.new(v.X, Cfg.visY(v.Y) + math.sin(itemT * 3 + k) * 0.4, 0) * cf
 				p.CFrame = c2
 				local inner = p:FindFirstChild("C") :: BasePart
 				inner.CFrame = c2
@@ -1189,9 +1191,9 @@ do
 		end
 		sfx("sfx_coin", 0.35)
 		mulL.Visible = true
-		mulL.Text = "金の皿 " .. n .. "まい　コイン ×" .. string.format("%.2f", 1 + math.min(n, Cfg.ITEM_MAX) * Cfg.ITEM_BONUS)
-		mulL.TextSize = 30
-		TS:Create(mulL, TweenInfo.new(0.2, Enum.EasingStyle.Back), { TextSize = 22 }):Play()
+		mulL.Text = "×" .. string.format("%.2f", 1 + math.min(n, Cfg.ITEM_MAX) * Cfg.ITEM_BONUS) .. " <font size=\"16\">金の皿 " .. n .. "まい</font>"
+		mulL.TextSize = 50
+		TS:Create(mulL, TweenInfo.new(0.2, Enum.EasingStyle.Back), { TextSize = 38 }):Play()
 	end
 end
 local function setIdle()
@@ -1393,7 +1395,7 @@ RunService.RenderStepped:Connect(function(dt)
 		-- 60 コマの計算のあいだを なめらかにつなぐ（カメラのガタガタ防止）
 		local a = if s.done then 1 else math.clamp(acc / Flight.DT, 0, 1)
 		local rx = prevX + (s.x - prevX) * a
-		local ry = prevY + (s.y - prevY) * a
+		local ry = Cfg.visY(prevY + (s.y - prevY) * a)
 		spin += dt
 		if sushi then
 			-- くるくる回すと顔が見えないので、ゆらゆら傾けるだけ（上がるときは上向き）
@@ -1461,7 +1463,7 @@ RunService.RenderStepped:Connect(function(dt)
 		camX += (rx - camX) * (1 - math.exp(-dt * 9))
 		camX = math.clamp(camX, rx - 3, rx + 1)
 		-- 高く・速いほど引いて広く見せる。キャッチの直前は寄る
-		local wantZ = 14 + math.clamp(ry / 3, 0, 14) + math.clamp((spd - 30) / 8, 0, 8)
+		local wantZ = 12 + math.clamp(ry / 4, 0, 8) + math.clamp((spd - 30) / 10, 0, 6)
 		if focusX and not s.done then
 			wantZ = 9
 		end
@@ -1565,7 +1567,7 @@ local function replay(m: any)
 			end
 		end
 		sp -= dt * 9
-		placeSushi(sm, s.x, s.y, sp)
+		placeSushi(sm, s.x, Cfg.visY(s.y), sp)
 		if s.done then
 			conn:Disconnect()
 			if m.cust then
