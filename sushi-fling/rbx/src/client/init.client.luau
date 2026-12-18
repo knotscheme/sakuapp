@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v88"
+verL.Text = "v89"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -6238,50 +6238,107 @@ task.spawn(function()
 			Lighting.OutdoorAmbient = saved.OutdoorAmbient
 		end
 
-		-- 動き：（レアなら 顔のアップ）→ 大きく ふりかぶる → いっきに 投げる
-		-- 体の大きさ（大きいアバターでも 全身が入るように）
+		-- 動き：（レアなら 顔のアップ）→ 野球のピッチャーのように 足を上げて ふりかぶり、ふみこんで 投げる
 		local ext = a:GetExtentsSize()
 		local bh = math.clamp(math.max(ext.Y, ext.X * 0.8), 4, 30)
-		local dist = math.max(10, bh * 2.1)
-		local WIND, SWING = 0.85, 0.22
-		intro += 0.2 -- 少し かまえる
-		local REL = intro + WIND + SWING * 0.6
-		local t = 0
-		local released = false
-		local cn: RBXScriptConnection? = nil
-		cn = RunService.RenderStepped:Connect(function(dt)
-			t += dt
-			local k1 = ease((t - intro) / WIND)
-			local k2 = math.clamp((t - intro - WIND) / SWING, 0, 1)
-			k2 = k2 * k2
-			local armX = lerp(lerp(0, 3.4, k1), 0.5, k2)
-			local elb = lerp(lerp(0, 1.3, k1), 0.05, k2)
-			local lX = lerp(lerp(0, 1.5, k1), -0.4, k2)
-			local tw = lerp(lerp(0, -0.65, k1), 0.55, k2)
-			local push = lerp(lerp(0, -0.6, k1), 1.3, k2)
-			if t < intro then
-				-- ため：小さく ゆれる
-				armX = math.sin(t * 6) * 0.08
+		local dist = math.max(13, bh * 2.5)
+		local sc = bh / 5 -- 体の大きさで ふみこむ はばを かえる
+		local lh = motor(a, "LeftHip", "Left Hip")
+		local lk = motor(a, "LeftKnee", "LeftKnee")
+		local rh = motor(a, "RightHip", "Right Hip")
+		local rk = motor(a, "RightKnee", "RightKnee")
+		local le = motor(a, "LeftElbow", "LeftElbow")
+		-- ポーズの表（時間, 右うで, 右ひじ, 左うで, 左ひじ, 左もも, 左ひざ, 右もも, 右ひざ, 前かがみ, ひねり, 前へ, 下へ）
+		local KEYS = {
+			{ 0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+			{ 0.3, 0.9, 1.7, 0.9, 1.7, 0, 0, 0, 0, 0, -0.2, 0, 0 }, -- セット（むねの前で かまえる）
+			{ 0.85, 1.0, 1.8, 1.0, 1.8, 1.6, -1.8, 0.1, -0.2, 0.15, -1.0, -0.3, 0 }, -- 足を高く上げる
+			{ 1.25, -2.3, 1.7, 1.5, 0.2, 0.9, -0.4, -0.4, -0.7, 0, -0.8, 0.9, 0.7 }, -- ふみこんで うでを 後ろへ
+			{ 1.42, -4.3, 0.1, -0.4, 1.0, 0.9, -0.3, -0.6, -0.9, -0.5, 0.6, 1.6, 0.8 }, -- リリース
+			{ 1.75, -5.4, 0.4, -0.6, 1.4, 0.8, -0.4, -1.1, -1.5, -0.7, 0.9, 2.0, 0.9 }, -- フォロースルー
+			{ 9.0, -5.4, 0.4, -0.6, 1.4, 0.8, -0.4, -1.1, -1.5, -0.7, 0.9, 2.0, 0.9 },
+		}
+		local function poseAt(pt: number): { number }
+			local out = table.create(13, 0)
+			for i = 1, #KEYS - 1 do
+				local k0, k1 = KEYS[i], KEYS[i + 1]
+				if pt <= k1[1] or i == #KEYS - 1 then
+					local u = math.clamp((pt - k0[1]) / (k1[1] - k0[1]), 0, 1)
+					-- リリースに向かう ところは いっきに（加速）、ほかは なめらかに
+					u = if i == 4 then u * u else u * u * (3 - 2 * u)
+					for j = 2, 13 do
+						out[j] = lerp(k0[j], k1[j], u)
+					end
+					return out
+				end
 			end
-			arm(rs, armX)
-			setT(re, CFrame.Angles(elb, 0, 0))
-			arm(ls, lX)
-			setT(wa, if r15 then CFrame.Angles(0, tw, 0) else CFrame.Angles(0, 0, tw))
-			hrp.CFrame = base * CFrame.new(0, 0, -push)
+			return out
+		end
+		local function limb(mo: Motor6D?, x: number, left: boolean)
+			if r15 then
+				setT(mo, CFrame.Angles(x, 0, 0))
+			else
+				setT(mo, CFrame.Angles(0, 0, if left then -x else x))
+			end
+		end
+		local PITCH = 1.42 -- リリースまで
+		local REL = intro + PITCH
+		local FLY = 0.45 -- 投げたあと 寿司が 手を はなれて とんでいくのを 見せる
+		local t = 0
+		local pt = 0
+		local speed = 1
+		local released = false
+		local handed = false
+		local relPos = Vector3.zero
+		local skipCn = UIS.InputBegan:Connect(function(input)
+			-- タップで 早送り
+			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 or input.KeyCode == Enum.KeyCode.Space then
+				speed = 2.5
+			end
+		end)
+		local cn: RBXScriptConnection? = nil
+		cn = RunService.RenderStepped:Connect(function(dt0)
+			local dt = dt0 * speed
+			t += dt
+			pt = math.max(0, t - intro)
+			local q = poseAt(pt)
+			if t < intro then
+				-- ため：小さく 息をする
+				q[2] = math.sin(t * 6) * 0.08
+			end
+			limb(rs, q[2], false)
+			setT(re, CFrame.Angles(q[3], 0, 0))
+			limb(ls, q[4], true)
+			setT(le, CFrame.Angles(q[5], 0, 0))
+			limb(lh, q[6], true)
+			setT(lk, CFrame.Angles(q[7], 0, 0))
+			limb(rh, q[8], false)
+			setT(rk, CFrame.Angles(q[9], 0, 0))
+			if r15 then
+				setT(wa, CFrame.Angles(q[10], 0, 0) * CFrame.Angles(0, q[11], 0))
+			else
+				setT(wa, CFrame.Angles(0, 0, q[11]))
+			end
+			hrp.CFrame = base * CFrame.new(0, -q[13] * sc * 0.6, -q[12] * sc)
 			if tick then
 				tick(t)
 			end
 			for _, d in hid do
 				d.LocalTransparencyModifier = 1
 			end
-			-- 寿司は 右手に
-			if not released and sushi and hand then
-				(sushi :: Model):PivotTo(hand.CFrame * CFrame.new(0, -hand.Size.Y / 2 - 0.4, 0))
+			-- 寿司：はなすまでは 右手に、はなしたら まっすぐ 前へ とんでいく
+			if sushi then
+				if not handed and hand then
+					(sushi :: Model):PivotTo(hand.CFrame * CFrame.new(0, -hand.Size.Y / 2 - 0.4, 0))
+				elseif handed then
+					local u = math.clamp((t - REL) / FLY, 0, 1);
+					(sushi :: Model):PivotTo(CFrame.new(relPos + Vector3.new(u * 45, u * 8 - u * u * 3, 0)) * CFrame.Angles(0, 0, -u * 12))
+				end
 			end
-			-- カメラ
+			-- カメラ：横から 全身（右手の がわ）。足を上げるあたりで 少し よる
 			if not released then
 				local sh = Vector3.new(math.random() - 0.5, math.random() - 0.5, 0) * shakeW
-				local c = hrp.Position + Vector3.new(0, bh * 0.12, 0)
+				local c = (base * CFrame.new(0, 0, -sc)).Position + Vector3.new(0, bh * 0.1, 0)
 				if t < intro - 0.2 and head then
 					-- レア：顔の ななめ前から アップ（少しずつ よる）
 					local hp = head.Position
@@ -6289,11 +6346,9 @@ task.spawn(function()
 					cam.CFrame = CFrame.lookAt(hp + Vector3.new(4.2 * z, 0.6 * z, 2.6 * z) + sh, hp + Vector3.new(0, -0.2, 0))
 					cam.FieldOfView = 55
 				else
-					-- ななめ前から 全身（右手が見える がわ）。投げる直前に ぐっと よる
-					local kk = math.clamp((t - intro) / (WIND + SWING), 0, 1)
-					local d = dist * (1 - kk * 0.18)
-					local want = Vector3.new(d * 0.55, bh * 0.15, d * 0.85)
-					-- 壁や丘に うまらないように 手前へ
+					local kk = math.clamp(pt / PITCH, 0, 1)
+					local d = dist * (1 - kk * 0.12)
+					local want = Vector3.new(bh * 0.5, bh * 0.2, d)
 					local rp = RaycastParams.new()
 					rp.FilterType = Enum.RaycastFilterType.Exclude
 					rp.FilterDescendantsInstances = { a, ch :: any, sushi :: any }
@@ -6301,22 +6356,31 @@ task.spawn(function()
 					if hit then
 						want = want.Unit * math.max(4, (hit.Position - c).Magnitude - 1)
 					end
-					cam.CFrame = CFrame.lookAt(c + want + sh, c + Vector3.new(bh * 0.15, 0, 0))
+					-- 投げたあとは 寿司の とぶ方へ 少し ふる
+					local lookX = bh * 0.35 + (if handed then math.clamp((t - REL) / FLY, 0, 1) * bh * 0.8 else 0)
+					cam.CFrame = CFrame.lookAt(c + want + sh, c + Vector3.new(lookX, 0, 0))
 					cam.FieldOfView = 50
 				end
 			end
-			if not released and t >= REL then
-				released = true
-				if sushi then
-					placeSushi(sushi :: Model, Cfg.LAUNCH.X, Cfg.LAUNCH.Y, 0)
-				end
+			if not handed and t >= REL then
+				handed = true
+				relPos = if sushi then (sushi :: Model):GetPivot().Position else Cfg.LAUNCH
+				snd("sfx_throw", 0.8, 1.1)
+				shakeW = math.max(shakeW, 0.25)
 				if rr then
 					snd("sfx_burst", 0.7, 1)
+				end
+			end
+			if not released and t >= REL + FLY then
+				released = true
+				skipCn:Disconnect()
+				if sushi then
+					placeSushi(sushi :: Model, Cfg.LAUNCH.X, Cfg.LAUNCH.Y, 0)
 				end
 				done()
 				task.delay(0.25, cleanup)
 			end
-			if t >= REL + 1.4 then
+			if t >= REL + FLY + 1.2 then
 				if cn then
 					cn:Disconnect()
 				end
