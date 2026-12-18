@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v52"
+verL.Text = "v53"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -786,12 +786,113 @@ local function makeSushi(ghost: boolean, id: string?, bothSides: boolean?): Mode
 	neta.Anchored, neta.CanCollide, neta.CanQuery, neta.CanTouch = true, false, false, false
 	neta.Parent = m
 	m.PrimaryPart = rice
+	-- ネタの作りこみ（Off = シャリから見た位置。placeSushi で並べる）
+	do
+		local function add(sz: Vector3, col: Color3, off: CFrame, mat: Enum.Material?, ball: boolean?)
+			local d = Instance.new("Part")
+			d.Name = "Deco"
+			d.Size = sz
+			d.Color = col
+			d.Material = mat or Enum.Material.SmoothPlastic
+			if ball then
+				d.Shape = Enum.PartType.Ball
+			end
+			d.Anchored, d.CanCollide, d.CanQuery, d.CanTouch, d.CastShadow = true, false, false, false, false
+			d:SetAttribute("Off", off)
+			d.Parent = m
+			return d
+		end
+		local TOP = 0.95 + neta.Size.Y / 2
+		local function stripes(n: number, col: Color3, ang: number, w: number)
+			for i = 1, n do
+				local x = -1.3 + (i - 0.5) * (2.6 / n)
+				add(Vector3.new(w, 0.04, 1.6), col, CFrame.new(x, TOP + 0.01, 0) * CFrame.Angles(0, math.rad(ang), 0))
+			end
+		end
+		local k = id or "maguro"
+		if k == "tamago" then
+			neta.Size = Vector3.new(3.0, 0.85, 1.7)
+			TOP = 0.95 + 0.85 / 2
+			-- 焼き目と のりの帯
+			add(Vector3.new(2.9, 0.05, 1.6), Color3.fromRGB(225, 160, 50), CFrame.new(0, TOP + 0.01, 0))
+			stripes(4, Color3.fromRGB(190, 120, 40), 0, 0.08)
+			add(Vector3.new(0.55, 0.95, 1.78), Color3.fromRGB(30, 45, 30), CFrame.new(0, 0.95, 0))
+		elseif k == "kappa" then
+			-- 白いシャリの上に きゅうり
+			neta.Color = Color3.fromRGB(250, 248, 240)
+			neta.Material = Enum.Material.SmoothPlastic
+			for i = -1, 1 do
+				add(Vector3.new(0.55, 0.55, 0.55), Color3.fromRGB(70, 150, 50), CFrame.new(i * 0.75, TOP + 0.15, 0))
+				add(Vector3.new(0.3, 0.6, 0.3), Color3.fromRGB(190, 230, 140), CFrame.new(i * 0.75, TOP + 0.16, 0))
+			end
+		elseif k == "inari" then
+			-- ふくろの口（ひだ）
+			neta.Material = Enum.Material.Fabric
+			neta.Size = Vector3.new(2.9, 0.7, 1.7)
+			TOP = 0.95 + 0.35
+			add(Vector3.new(2.7, 0.25, 0.35), Color3.fromRGB(150, 90, 35), CFrame.new(0, TOP + 0.05, -0.5), Enum.Material.Fabric)
+			add(Vector3.new(2.7, 0.25, 0.35), Color3.fromRGB(150, 90, 35), CFrame.new(0, TOP + 0.05, 0.5), Enum.Material.Fabric)
+			for i = -1, 1 do
+				add(Vector3.new(0.12, 0.3, 1.4), Color3.fromRGB(165, 100, 40), CFrame.new(i * 0.8, TOP + 0.08, 0), Enum.Material.Fabric)
+			end
+		elseif k == "salmon" then
+			-- 白い脂のすじ（ななめ）
+			stripes(5, Color3.fromRGB(255, 235, 215), 35, 0.13)
+		elseif k == "ebi" then
+			-- しまもよう と しっぽ
+			neta.Color = Color3.fromRGB(255, 225, 200)
+			stripes(5, Color3.fromRGB(240, 85, 45), 0, 0.22)
+			add(Vector3.new(0.9, 0.12, 0.7), Color3.fromRGB(235, 70, 40), CFrame.new(1.95, TOP, -0.3) * CFrame.Angles(0, math.rad(-30), math.rad(15)))
+			add(Vector3.new(0.9, 0.12, 0.7), Color3.fromRGB(235, 70, 40), CFrame.new(1.95, TOP, 0.3) * CFrame.Angles(0, math.rad(30), math.rad(15)))
+		elseif k == "ika" then
+			-- すきとおった白に 細かい切れ目
+			neta.Reflectance = 0.3
+			stripes(9, Color3.fromRGB(215, 220, 225), 50, 0.04)
+		elseif k == "maguro" then
+			-- 赤身のすじ
+			stripes(4, Color3.fromRGB(180, 25, 45), 30, 0.06)
+		elseif k == "hamachi" then
+			-- 血合い（赤茶の帯）
+			add(Vector3.new(3.2, 0.05, 0.4), Color3.fromRGB(170, 70, 70), CFrame.new(0, TOP + 0.01, -0.6))
+			stripes(4, Color3.fromRGB(255, 225, 210), 30, 0.08)
+		elseif k == "tako" then
+			-- 白い身に 赤むらさきのふち と きゅうばん
+			neta.Color = Color3.fromRGB(250, 235, 235)
+			add(Vector3.new(3.3, 0.6, 0.35), Color3.fromRGB(165, 45, 80), CFrame.new(0, 0.97, -0.75))
+			for i = 0, 3 do
+				add(Vector3.new(0.38, 0.38, 0.38), Color3.fromRGB(240, 200, 210), CFrame.new(-1.2 + i * 0.8, TOP + 0.05, -0.75), nil, true)
+			end
+		elseif k == "otoro" then
+			-- 白いさし（脂）がたっぷり
+			stripes(8, Color3.fromRGB(255, 240, 240), 40, 0.1)
+		elseif k == "uni" then
+			-- のりの上に もこもこ
+			neta.Size = Vector3.new(0.05, 0.05, 0.05)
+			neta.Transparency = 1
+			neta:SetAttribute("Hid", true)
+			for i = 0, 5 do
+				local x = -1 + (i % 3) * 1
+				local z = if i < 3 then -0.3 else 0.3
+				add(Vector3.new(0.95, 0.55, 0.6), Color3.fromRGB(245, 170 + (i % 2) * 20, 40), CFrame.new(x, 1.05, z) * CFrame.Angles(0, math.rad(i * 25), 0), Enum.Material.SmoothPlastic, true)
+			end
+		elseif k == "ikura" then
+			-- つやつやの粒
+			neta.Size = Vector3.new(0.05, 0.05, 0.05)
+			neta.Transparency = 1
+			neta:SetAttribute("Hid", true)
+			for i = 0, 9 do
+				local x = -1.1 + (i % 5) * 0.55
+				local z = if i < 5 then -0.3 else 0.3
+				add(Vector3.new(0.55, 0.55, 0.55), Color3.fromRGB(250, 80, 20), CFrame.new(x, 1.05 + (i % 2) * 0.1, z), Enum.Material.Glass, true).Reflectance = 0.3
+			end
+		end
+	end
 	-- のり（軍艦・巻き）：顔はのりの上に
 	local facePart: BasePart = rice
 	if lk.nori then
 		local nori = Instance.new("Part")
 		nori.Name = "Nori"
-		nori.Size = Vector3.new(2.9, 1.5, 1.7)
+		nori.Size = if id == "kappa" then Vector3.new(2.9, 1.5, 1.7) else Vector3.new(2.9, 1.8, 1.7)
 		nori.Color = Color3.fromRGB(35, 50, 35)
 		nori.Material = Enum.Material.SmoothPlastic
 		nori.Anchored, nori.CanCollide, nori.CanQuery, nori.CanTouch = true, false, false, false
@@ -804,7 +905,11 @@ local function makeSushi(ghost: boolean, id: string?, bothSides: boolean?): Mode
 		faceGui(facePart, Enum.NormalId.Front, ghost)
 	end
 	if ghost then
-		rice.Transparency, neta.Transparency = 0.5, 0.5
+		for _, d in m:GetChildren() do
+			if d:IsA("BasePart") and d.Transparency < 1 then
+				d.Transparency = 0.5
+			end
+		end
 	else
 		local a0 = Instance.new("Attachment")
 		a0.Position = Vector3.new(0, 0.5, 0)
@@ -841,7 +946,13 @@ local function placeSushi(m: Model, x: number, y: number, spin: number)
 	neta.CFrame = cf * CFrame.new(0, 0.95, 0)
 	local nori = m:FindFirstChild("Nori") :: Part?
 	if nori then
-		nori.CFrame = cf * CFrame.new(0, 0.05, 0)
+		nori.CFrame = cf * CFrame.new(0, 0.05 + (nori.Size.Y - 1.5) / 2, 0)
+	end
+	for _, d in m:GetChildren() do
+		local off = d:GetAttribute("Off")
+		if typeof(off) == "CFrame" and d:IsA("BasePart") then
+			d.CFrame = cf * off
+		end
 	end
 end
 
@@ -1865,7 +1976,7 @@ sushiVP = function(parent: Instance, k: string, size: number, pos: UDim2, owned:
 	local sm = makeSushi(true, id)
 	for _, d in sm:GetDescendants() do
 		if d:IsA("BasePart") then
-			d.Transparency = 0
+			d.Transparency = if d:GetAttribute("Hid") then 1 else 0
 		elseif d:IsA("SurfaceGui") then
 			d:Destroy()
 		end
@@ -1987,7 +2098,7 @@ do
 						local sm = makeSushi(true, base, true)
 						for _, d in sm:GetDescendants() do
 							if d:IsA("BasePart") then
-								d.Transparency = 0
+								d.Transparency = if d:GetAttribute("Hid") then 1 else 0
 							elseif d:IsA("ImageLabel") then
 								d.ImageTransparency = 0
 							end
