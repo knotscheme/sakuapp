@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v54"
+verL.Text = "v55"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -392,7 +392,7 @@ do
 	round(needle, 8)
 	stroke(needle, 3)
 	local gHint = txt(gauge, UDim2.fromOffset(260, 30), UDim2.new(0.5, 36, 1, 14), 22, CREAM, Vector2.new(0.5, 0))
-	gHint.Text = "まん中で止めると遠くへ！"
+	gHint.Text = "タップで止める！ まん中で遠くへ"
 	gHint.TextStrokeTransparency = 0
 end
 -- 上のまん中：飛んでいるきょり
@@ -500,6 +500,7 @@ do
 	local barBest = mark(Color3.fromRGB(255, 205, 50), 4)
 	local barGate = mark(Color3.fromRGB(225, 60, 55), 6)
 	local barIcon = img(barF, "n_salmon", UDim2.fromOffset(56, 56), UDim2.fromScale(0, 0.5), Vector2.new(0.5, 0.5))
+	barIcon.Name = "Icon"
 	barIcon.ZIndex = 4
 	function barShow(on: boolean, gateX: number?)
 		barF.Visible = on
@@ -1440,7 +1441,7 @@ do
 
 	-- ねらう：横の低いところから、うしろの定位置へ ゆっくり回りこむ
 	local aimT = 0
-	local AIM_POS = Vector3.new(-11, 8.5, 3)
+	local AIM_POS = Vector3.new(0.8, 8.5, 3)
 	local AIM_AT = Vector3.new(30, 6.5, 0)
 	function Cine.aimStart()
 		aimT = 0
@@ -1572,7 +1573,7 @@ local function startAim()
 	end
 	mode = "aim"
 	sfx("sfx_tap")
-	barShow(true, Cfg.gateX(prof.gate or 1))
+	barShow(false)
 	barSet(Cfg.LAUNCH.X)
 	gPhase = 0
 	gauge.Visible = true
@@ -1583,7 +1584,7 @@ local function startAim()
 	placeSushi(sushi :: Model, Cfg.LAUNCH.X, Cfg.LAUNCH.Y, 0)
 	cam.CameraType = Enum.CameraType.Scriptable
 	-- うしろからコースの先を見る（演出で 横から回りこむ）
-	camPos = Vector3.new(-11, 8.5, 3)
+	camPos = Vector3.new(0.8, 8.5, 3)
 	cam.CFrame = CFrame.lookAt(camPos, Vector3.new(30, 6.5, 0))
 	Cine.aimStart()
 end
@@ -1594,6 +1595,7 @@ local function launch()
 	sfx("sfx_throw", 0.7)
 	gauge.Visible = false
 	st = Flight.new(prof.arm, wasE(), gVal, Cfg.gateX(prof.gate or 1))
+	barShow(true, Cfg.gateX(prof.gate or 1))
 	prevX, prevY = Cfg.LAUNCH.X, Cfg.LAUNCH.Y
 	gateShown = false
 	lastHundred = 0
@@ -1683,6 +1685,9 @@ UIS.InputBegan:Connect(function(input, gp)
 		return
 	end
 	if input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.E then
+		onMain()
+	elseif mode == "aim" and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) then
+		-- ゲージ中は 画面のどこをタップしても止まる
 		onMain()
 	end
 end)
@@ -3287,7 +3292,7 @@ do
 				end
 			end
 		else
-			mainB.Visible = true
+			mainB.Visible = mode ~= "aim"
 		end
 		wasNear = near
 		bb.Enabled = mode == "idle" and not near
@@ -3369,4 +3374,20 @@ do
 			end
 		end
 	end)
+end
+
+-- 上のバーの寿司アイコン：顔つきのまぐろキャラ
+do
+	local ic = barF:FindFirstChild("Icon") :: ImageLabel?
+	if ic then
+		ic.ImageTransparency = 1
+		local vp = sushiVP(ic, "maguro", 60, UDim2.fromScale(0.5, 0.5), true)
+		vp.AnchorPoint = Vector2.new(0.5, 0.5)
+		vp.ZIndex = 5
+		for _, d in vp:GetDescendants() do
+			if d:IsA("GuiObject") then
+				d.ZIndex = 6
+			end
+		end
+	end
 end
