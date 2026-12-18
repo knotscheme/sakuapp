@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v81"
+verL.Text = "v82"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -916,6 +916,7 @@ local function makeSushi(ghost: boolean, id: string?, bothSides: boolean?): Mode
 			facePart = fp
 		end
 		src.Size = Vector3.new(sz.X - 2 * r, sz.Y, sz.Z)
+		src:SetAttribute("W0", sz.X)
 		local function piece(size: Vector3, off: CFrame, cyl: boolean)
 			local d = Instance.new("Part")
 			d.Name = "Round"
@@ -2237,6 +2238,16 @@ do
 					end
 					if base then
 						local sm = makeSushi(true, base, true)
+						if not mine then
+							-- ほかの人の店：かどの まるみを はずして 軽く（遠いので 見た目は ほぼ同じ）
+							for _, d in sm:GetChildren() do
+								if d.Name == "Round" then
+									d:Destroy()
+								elseif d:IsA("BasePart") and d:GetAttribute("W0") then
+									d.Size = Vector3.new(d:GetAttribute("W0") :: number, d.Size.Y, d.Size.Z)
+								end
+							end
+						end
 						for _, d in sm:GetDescendants() do
 							if d:IsA("BasePart") then
 								d.Transparency = if d:GetAttribute("Hid") then 1 else 0
@@ -5634,6 +5645,13 @@ task.spawn(function()
 		end
 	end
 	ev.OnClientEvent:Connect(function(m: any)
+		if type(m) == "table" and m.t == "welcome" then
+			task.delay(2, function()
+				sfx("sfx_gold", 0.7)
+				popText("おかえり！ 店に " .. Cfg.fmt(m.n) .. " コイン たまってるよ", YEL, "fxSpark")
+			end)
+			return
+		end
 		if type(m) ~= "table" or m.t ~= "suck" then
 			return
 		end
@@ -5656,5 +5674,75 @@ task.spawn(function()
 			sfx("sfx_coin", 0.6)
 			popText("+" .. Cfg.fmt(tot) .. " コイン", YEL)
 		end
+	end)
+end)
+
+-- ===== 回収の案内：コインの回収を 3 回するまで「下駄に近づいて回収しよう」と 光のすじで 教える =====
+task.spawn(function()
+	local tip = txt(ui, UDim2.fromOffset(520, 34), UDim2.new(0.5, 0, 0, 150), 24, YEL, Vector2.new(0.5, 0))
+	tip.TextStrokeTransparency = 0
+	tip.Text = "店の下駄に コインが たまってる！ 近づいて 回収しよう"
+	tip.Visible = false
+	local tgt = Instance.new("Part")
+	tgt.Name = "SF_BankTarget"
+	tgt.Anchored, tgt.CanCollide, tgt.CanQuery, tgt.CanTouch = true, false, false, false
+	tgt.Transparency = 1
+	tgt.Size = Vector3.one * 0.2
+	tgt.Parent = workspace
+	local a1 = Instance.new("Attachment")
+	a1.Parent = tgt
+	local beam = Instance.new("Beam")
+	beam.Attachment1 = a1
+	beam.Color = ColorSequence.new(Color3.fromRGB(255, 200, 40))
+	beam.LightEmission = 1
+	beam.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(1, 0.1) })
+	beam.Width0, beam.Width1 = 0.4, 1
+	beam.FaceCamera = true
+	beam.CurveSize0, beam.CurveSize1 = 0, 6
+	beam.Enabled = false
+	beam.Parent = tgt
+	local a0: Attachment? = nil
+	TS:Create(tip, TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { TextSize = 27 }):Play()
+	local acc = 1
+	RunService.Heartbeat:Connect(function(dt)
+		acc += dt
+		if acc < 0.25 then
+			return
+		end
+		acc = 0
+		local sk = tonumber(me:GetAttribute("Sucks")) or 99
+		local holding = tostring(me:GetAttribute("Hold") or "") ~= ""
+		local ch = me.Character
+		local hrp = ch and ch:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local pi = me:GetAttribute("Plot")
+		local best: BasePart? = nil
+		if sk < 3 and mode == "idle" and not holding and hrp and type(pi) == "number" then
+			local bs = tostring(me:GetAttribute("Bank") or "")
+			local bv = 0
+			local w = workspace:FindFirstChild("SF_World")
+			local pf = w and w:FindFirstChild("Plots")
+			local f = pf and pf:FindFirstChild("p" .. pi)
+			local gf = f and f:FindFirstChild("Geta")
+			for i, v in (if bs == "" then {} else string.split(bs, ",")) do
+				local n = tonumber(v) or 0
+				local gp = gf and gf:FindFirstChild("g" .. i) :: BasePart?
+				if n >= 1 and n > bv and gp then
+					bv, best = n, gp
+				end
+			end
+		end
+		if not best or not hrp then
+			tip.Visible = false
+			beam.Enabled = false
+			return
+		end
+		tip.Visible = true
+		if not a0 or a0.Parent ~= hrp then
+			a0 = Instance.new("Attachment")
+			a0.Parent = hrp
+			beam.Attachment0 = a0
+		end
+		tgt.Position = best.Position + Vector3.new(0, 1, 0)
+		beam.Enabled = (best.Position - hrp.Position).Magnitude > 8
 	end)
 end)

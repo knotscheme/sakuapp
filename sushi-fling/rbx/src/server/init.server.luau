@@ -21,7 +21,7 @@ if not okW then
 end
 
 -- セーブデータ
-type Prof = { coins: number, best: number, arm: number, was: number, n: number, inv: { [string]: number }, gate: number, lane: number, noren: number, dday: number, streak: number, codes: { [string]: boolean }, boost: number, rcpt: { string }, xs: number, gv: number, geta: { string }, gm: number, yk: number }
+type Prof = { coins: number, best: number, arm: number, was: number, n: number, inv: { [string]: number }, gate: number, lane: number, noren: number, dday: number, streak: number, codes: { [string]: boolean }, boost: number, rcpt: { string }, xs: number, gv: number, geta: { string }, gm: number, yk: number, bank: { number }, bt: number, sk: number }
 local store: DataStore? = nil
 local bestStore: OrderedDataStore? = nil
 pcall(function()
@@ -38,7 +38,7 @@ local vipConn: { [number]: boolean } = {}
 local vipTag: (Player) -> ()
 
 local function fresh(): Prof
-	return { coins = 0, best = 0, arm = 0, was = 0, n = 0, inv = {}, gate = 1, lane = 0, noren = 0, dday = 0, streak = 0, codes = {}, boost = 0, rcpt = {}, xs = Cfg.XS, gv = 2, geta = {}, gm = 0, yk = 1 }
+	return { coins = 0, best = 0, arm = 0, was = 0, n = 0, inv = {}, gate = 1, lane = 0, noren = 0, dday = 0, streak = 0, codes = {}, boost = 0, rcpt = {}, xs = Cfg.XS, gv = 2, geta = {}, gm = 0, yk = 1, bank = {}, bt = 0, sk = 0 }
 end
 
 local function fix(d: any): Prof
@@ -89,6 +89,14 @@ local function fix(d: any): Prof
 	end
 	p.geta = g
 	p.noren = math.max(0, math.floor(p.noren))
+	-- 下駄に たまっていた コイン（ぬけているあいだも たまる）
+	local bk = {}
+	for i = 1, #p.bank do
+		local v = tonumber(p.bank[i]) or 0
+		bk[i] = if v == v and v > 0 and v < 1e30 then v else 0
+	end
+	p.bank = bk
+	p.sk = math.max(0, math.floor(p.sk))
 	p.streak = math.clamp(math.floor(p.streak), 0, 7)
 	local cs = {}
 	for k, v in p.codes do
@@ -325,6 +333,7 @@ local function send(plr: Player)
 		end
 		fixGeta(p)
 		plr:SetAttribute("Geta", table.concat(p.geta, ","))
+		plr:SetAttribute("Sucks", p.sk)
 		local fx = { x2 = has(plr.UserId, "x2"), vip = has(plr.UserId, "vip"), plates = has(plr.UserId, "plates"), auto = has(plr.UserId, "auto"), le = laneEff(p), we = wasEff(p) }
 		ev:FireClient(plr, { t = "data", p = p, inc = income(p), mul = mul(p), td = today(), fx = fx, gold = goldI })
 		stats(plr)
@@ -587,7 +596,8 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 			local _, ai = Cfg.areaAt(Cfg.CUST_X[r.cust])
 			local pool = Cfg.POOL[ai] or Cfg.POOL[1]
 			local gk = Cfg.keyOf(pool[math.random(1, #pool)], 1)
-			addNeta(p, gk, 1)
+			-- かばんに入る（下駄へは 自分で 運ぶ）
+			p.inv[gk] = (p.inv[gk] or 0) + 1
 			goldI = 0
 			goldNext = os.clock() + 30
 			ev:FireAllClients({ t = "gold", i = 0, by = plr.DisplayName })
@@ -853,13 +863,40 @@ task.spawn(function()
 			local p = profs[uid]
 			if p then
 				local m = mul(p)
-				local b = bank[uid] or {}
+				local b = bank[uid]
+				if not b then
+					-- 入ったとき：前の分と、ぬけていたあいだの分（3 時間まで）
+					b = p.bank
+					local now = os.time()
+					local off = if p.bt > 0 then math.clamp(now - p.bt, 0, Cfg.BANK_CAP) else 0
+					local got = 0
+					if off > 30 then
+						for i, k in p.geta do
+							if k ~= "" and Cfg.parseKey(k) then
+								local per = Cfg.incOf(k) * m
+								local v = b[i] or 0
+								local nv = math.min(v + per * off, math.max(v, per * Cfg.BANK_CAP))
+								got += nv - v
+								b[i] = nv
+							end
+						end
+						for i = 1, #p.geta do
+							b[i] = b[i] or 0
+						end
+					end
+					bankN[uid] = p.noren
+					if got >= 1 then
+						ev:FireClient(plr, { t = "welcome", n = math.floor(got), s = off })
+					end
+				end
 				-- のれん分けしたら たまっていた分は なし
 				if bankN[uid] ~= p.noren then
 					bankN[uid] = p.noren
 					b = {}
 				end
 				bank[uid] = b
+				p.bank = b
+				p.bt = os.time()
 				if has(uid, "auto") then
 					-- 自動回収：たまっていた分も いっしょに
 					local add = income(p)
@@ -922,6 +959,8 @@ task.spawn(function()
 				end
 				if got > 0 then
 					p.coins += got
+					p.sk = math.min(99, p.sk + 1)
+					plr:SetAttribute("Sucks", p.sk)
 					ev:FireClient(plr, { t = "suck", s = slots })
 					ev:FireClient(plr, { t = "c", c = p.coins, inc = income(p) })
 					stats(plr)
