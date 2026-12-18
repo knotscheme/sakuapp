@@ -530,7 +530,7 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 		pay = math.floor(pay * mul(p))
 		-- 金のお客さん
 		local gold = false
-		if r.cust and r.cust == goldI then
+		if r.cust and r.cust == goldI and r.near then
 			gold = true
 			pay *= Cfg.GOLD_PAY
 			local _, ai = Cfg.areaAt(Cfg.CUST_X[r.cust])

@@ -121,7 +121,7 @@ function F.step(s: State, tap: boolean): (boolean, number?, number?)
 	return usedW, hit, got
 end
 
-export type Result = { dist: number, x: number, cust: number?, catchPerfect: boolean, perfect: boolean, frames: number, picks: number }
+export type Result = { dist: number, x: number, cust: number?, near: boolean, catchPerfect: boolean, perfect: boolean, frames: number, picks: number }
 
 -- 着地のあと：きょりとキャッチしたお客さん
 function F.finish(s: State): Result
@@ -136,14 +136,14 @@ function F.finish(s: State): Result
 			break
 		end
 	end
-	if best > Cfg.CATCH_R then
-		cust = nil
-	end
+	-- お客さんは並んでいない：どこに落ちても、その場所のお客さんが歩いてきて食べる
+	-- （cust はその場所のお客さんの番号。near は金のお客さんの すぐそばに落ちたか）
 	return {
 		dist = math.max(0, s.x - Cfg.LAUNCH.X),
 		x = s.x,
 		cust = cust,
-		catchPerfect = cust ~= nil and best <= Cfg.PERFECT_R,
+		near = best <= Cfg.CATCH_R,
+		catchPerfect = s.perfect,
 		perfect = s.perfect,
 		frames = s.frame,
 		picks = s.pick,

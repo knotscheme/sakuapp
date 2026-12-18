@@ -31,6 +31,7 @@ return {
 	icTrophy = "rbxassetid://118599874992199",
 	ic_book = "rbxassetid://109515699838315",
 	ic_code = "rbxassetid://102079666681283",
+	ic_geta = "rbxassetid://107530269683258",
 	ic_shop = "rbxassetid://122673226505118",
 	ic_snd = "rbxassetid://134156944086278",
 	ic_sndoff = "rbxassetid://77976824394017",

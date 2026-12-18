@@ -182,7 +182,7 @@ end
 C.LANE_START = 5 -- 最初の皿の数
 C.LANE_MAX = 25 -- 増やせる回数
 function C.laneCost(lv: number): number
-	return math.floor(150 * 2 ^ lv)
+	return math.floor(150 * 2.1 ^ lv)
 end
 -- 陣地と下駄（6 人まで。通りの左右に 3 つずつ）
 C.PLOT_SIZE = 56
@@ -381,7 +381,7 @@ C.DIST_COIN = 0.1 -- 1m あたり
 C.ARM_MAX = 200
 C.WAS_MAX = 9 -- わさびは 1 + レベル 回
 function C.armCost(lv: number): number
-	return math.floor(15 * 1.25 ^ lv)
+	return math.floor(15 * 1.27 ^ lv)
 end
 function C.wasCost(lv: number): number
 	return math.floor(150 * 3.2 ^ lv)
