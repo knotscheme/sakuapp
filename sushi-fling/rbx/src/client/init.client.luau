@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v39"
+verL.Text = "v40"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -331,8 +331,8 @@ mainB.BackgroundTransparency = 1
 mainB.Image = IMG.btnThrow or ""
 mainB.ScaleType = Enum.ScaleType.Fit
 mainB.Size = UDim2.fromOffset(130, 134)
-mainB.AnchorPoint = Vector2.new(0.5, 1)
-mainB.Position = UDim2.new(0.5, 0, 1, -44)
+mainB.AnchorPoint = Vector2.new(1, 1)
+mainB.Position = UDim2.new(1, -170, 1, -40)
 mainB.Parent = ui
 local mainL = txt(mainB, UDim2.fromOffset(240, 34), UDim2.new(0.5, 0, 1, 2), 28, Color3.new(1, 1, 1), Vector2.new(0.5, 0))
 mainL.Text = "投げる！"
@@ -383,7 +383,7 @@ do
 	gHint.TextStrokeTransparency = 0
 end
 -- 上のまん中：飛んでいるきょり
-local distL = txt(ui, UDim2.fromOffset(400, 60), UDim2.new(0.5, 0, 0, 92), 48, Color3.new(1, 1, 1), Vector2.new(0.5, 0))
+local distL = txt(ui, UDim2.fromOffset(400, 60), UDim2.new(0.5, 0, 0, 108), 48, Color3.new(1, 1, 1), Vector2.new(0.5, 0))
 distL.Visible = false
 img(distL, "icPin", UDim2.fromOffset(34, 46), UDim2.new(0.5, -130, 0.5, 0), Vector2.new(0, 0.5))
 -- エリアの名前の帯（アイコンつき）
@@ -395,7 +395,7 @@ bannerF.SliceCenter = Rect.new(52, 30, 247, 74)
 bannerF.SliceScale = 0.45
 bannerF.Size = UDim2.fromOffset(250, 40)
 bannerF.AnchorPoint = Vector2.new(0.5, 0)
-bannerF.Position = UDim2.new(0.5, 0, 0, 50)
+bannerF.Position = UDim2.new(0.5, 0, 0, 64)
 bannerF.Visible = false
 bannerF.Parent = ui
 local bannerI = img(bannerF, "st1", UDim2.fromOffset(46, 46), UDim2.new(0, 4, 0.5, 0), Vector2.new(0, 0.5))
@@ -409,7 +409,7 @@ local function setBanner(ai: number)
 	TS:Create(bannerF, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Size = UDim2.fromOffset(250, 40) }):Play()
 end
 -- 金の皿の倍率
-local mulL = txt(ui, UDim2.fromOffset(300, 28), UDim2.new(0.5, 0, 0, 146), 22, YEL, Vector2.new(0.5, 0))
+local mulL = txt(ui, UDim2.fromOffset(300, 28), UDim2.new(0.5, 0, 0, 162), 22, YEL, Vector2.new(0.5, 0))
 mulL.Visible = false
 mulL.RichText = true
 mulL.Size = UDim2.fromOffset(360, 50)
@@ -433,13 +433,13 @@ do
 	local BAR_COL = { Color3.fromRGB(120, 200, 90), Color3.fromRGB(240, 160, 70), Color3.fromRGB(80, 170, 230), Color3.fromRGB(90, 170, 120), Color3.fromRGB(240, 180, 220), Color3.fromRGB(120, 100, 190) }
 	barF = Instance.new("Frame")
 	barF.BackgroundColor3 = Color3.fromRGB(60, 36, 18)
-	barF.Size = UDim2.fromOffset(520, 22)
+	barF.Size = UDim2.fromOffset(620, 44)
 	barF.AnchorPoint = Vector2.new(0.5, 0)
-	barF.Position = UDim2.new(0.5, 0, 0, 18)
+	barF.Position = UDim2.new(0.5, 50, 0, 10)
 	barF.Visible = false
 	barF.Parent = ui
-	round(barF, 8)
-	stroke(barF, 3)
+	round(barF, 12)
+	stroke(barF, 4)
 	for i, a in Cfg.AREAS do
 		local seg = Instance.new("Frame")
 		seg.BorderSizePixel = 0
@@ -452,7 +452,7 @@ do
 		round(seg, 6)
 		-- エリアのアイコン（絵がなければ名前の 1 文字目）
 		if IMG[a.icon] then
-			local ic = img(barF, a.icon, UDim2.fromOffset(32, 32), UDim2.new((i - 0.5) / #Cfg.AREAS, 0, 0.5, -2), Vector2.new(0.5, 0.5))
+			local ic = img(barF, a.icon, UDim2.fromOffset(46, 46), UDim2.new((i - 0.5) / #Cfg.AREAS, 0, 0.5, -2), Vector2.new(0.5, 0.5))
 			ic.ZIndex = 2
 		else
 			local l = txt(barF, UDim2.fromOffset(30, 22), UDim2.new((i - 0.5) / #Cfg.AREAS, 0, 0.5, 0), 15, CREAM, Vector2.new(0.5, 0.5))
@@ -477,7 +477,7 @@ do
 		m.BackgroundColor3 = col
 		m.BorderSizePixel = 0
 		m.AnchorPoint = Vector2.new(0.5, 0.5)
-		m.Size = UDim2.fromOffset(w, 26)
+		m.Size = UDim2.fromOffset(w + 2, 50)
 		m.Position = UDim2.fromScale(0, 0.5)
 		m.ZIndex = 3
 		m.Parent = barF
@@ -486,7 +486,7 @@ do
 	end
 	local barBest = mark(Color3.fromRGB(255, 205, 50), 4)
 	local barGate = mark(Color3.fromRGB(225, 60, 55), 6)
-	local barIcon = img(barF, "n_salmon", UDim2.fromOffset(34, 34), UDim2.fromScale(0, 0.5), Vector2.new(0.5, 0.5))
+	local barIcon = img(barF, "n_salmon", UDim2.fromOffset(56, 56), UDim2.fromScale(0, 0.5), Vector2.new(0.5, 0.5))
 	barIcon.ZIndex = 4
 	function barShow(on: boolean, gateX: number?)
 		barF.Visible = on
@@ -1204,8 +1204,8 @@ do
 	end
 end
 local function setIdle()
-	mainB.AnchorPoint = Vector2.new(0.5, 1)
-	mainB.Position = UDim2.new(0.5, 0, 1, -44)
+	mainB.AnchorPoint = Vector2.new(1, 1)
+	mainB.Position = UDim2.new(1, -170, 1, -40)
 	mode = "idle"
 	cam.FieldOfView = 70
 	speedF.Visible = false
