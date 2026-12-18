@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v65"
+verL.Text = "v66"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -3799,16 +3799,31 @@ task.spawn(function()
 						re0 = re.C0
 					end
 					hand = av and av:FindFirstChild("RightHand") :: BasePart?
+					-- 関節が書きかえられないアバターもある（C0 が読みとり専用）→ 腕は動かさず 口の前で食べる
+					local okJ = pcall(function()
+						if rs then
+							(rs :: any).C0 = rs0
+						end
+						if re then
+							(re :: any).C0 = re0
+						end
+					end)
+					if not okJ or not rs or not re then
+						rs, re, hand = nil, nil, nil
+					end
 				end
 				-- 腕の形：sh=肩を前へ上げる角度、el=ひじを曲げる角度、yw=内側へ
 				local pose = { sh = 0, el = 0, yw = 0 }
 				local function setPose(sh: number, el: number, yw: number)
 					pose.sh, pose.el, pose.yw = sh, el, yw
-					if rs then
-						rs.C0 = rs0 * CFrame.Angles(math.rad(sh), math.rad(yw), 0)
-					end
-					if re then
-						re.C0 = re0 * CFrame.Angles(math.rad(el), 0, 0)
+					if rs and re then
+						local ok = pcall(function()
+							(rs :: any).C0 = rs0 * CFrame.Angles(math.rad(sh), math.rad(yw), 0);
+							(re :: any).C0 = re0 * CFrame.Angles(math.rad(el), 0, 0)
+						end)
+						if not ok then
+							rs, re, hand = nil, nil, nil
+						end
 					end
 				end
 				local function poseTo(dur: number, sh: number, el: number, yw: number, f: ((number) -> ())?)
@@ -3835,8 +3850,11 @@ task.spawn(function()
 					elseif wm then
 						local h = headOf(wm)
 						if h then
-							local p = h.Position + wm:GetPivot().LookVector * 1.2 - Vector3.new(0, 0.8, 0)
-							ls:PivotTo(CFrame.new(p) * CFrame.Angles(0, -math.pi / 2, 0))
+							-- 腕のかわりに 寿司が 口へ近づいたり はなれたり（パクッ）
+							local f = math.clamp(pose.el / 105, 0, 1)
+							local lv = wm:GetPivot().LookVector
+							local p = h.Position + lv * (1.7 - 0.9 * f) - Vector3.new(0, 1.1 - 0.75 * f, 0)
+							ls:PivotTo(CFrame.lookAt(p, p + lv) * CFrame.Angles(0, math.pi / 2, 0))
 						end
 					end
 				end
