@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v94"
+verL.Text = "v95"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -4736,7 +4736,8 @@ task.spawn(function()
 			end
 		end
 		placeSushi(sm, 0, 0, 0)
-		local sc = 0.55 * Cfg.SIZE_SCALE[size]
+		-- 手に持つと 大きめに（特大は かなり大きく）：小・中・大・特大
+		local sc = ({ 0.8, 1.05, 1.55, 2.7 })[size] or 1.05
 		sm:ScaleTo(sc)
 		glowUp(sm, tier)
 		setFace(sm, 1)
@@ -4821,7 +4822,8 @@ task.spawn(function()
 				local grip = hand and hand:FindFirstChild("RightGripAttachment") :: Attachment?
 				local p: Vector3
 				if grip then
-					p = grip.WorldPosition + Vector3.new(0, 0.25 + 0.55 * h.s, 0)
+					-- 大きい寿司は 体に めりこまないよう 少し前へ
+					p = grip.WorldPosition + Vector3.new(0, 0.25 + 0.55 * h.s, 0) + hrp.CFrame.LookVector * math.max(0, h.s - 1) * 0.9
 				elseif hand and hand:IsA("BasePart") then
 					p = hand.Position - hand.CFrame.UpVector * (hand.Size.Y * 0.5) + Vector3.new(0, 0.55 * h.s, 0)
 				else
