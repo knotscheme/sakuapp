@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v47"
+verL.Text = "v48"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -341,13 +341,13 @@ end
 -- 縦長のパワーゲージ（屋台の右）
 local gauge = Instance.new("Frame")
 gauge.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
-gauge.Size = UDim2.fromOffset(34, 250)
+gauge.Size = UDim2.fromOffset(58, 330)
 gauge.AnchorPoint = Vector2.new(0.5, 0.5)
-gauge.Position = UDim2.new(0.5, 150, 0.5, -10)
+gauge.Position = UDim2.new(0.5, 170, 0.5, -20)
 gauge.Visible = false
 gauge.Parent = ui
-round(gauge, 12)
-stroke(gauge, 3)
+round(gauge, 16)
+stroke(gauge, 5)
 local needle: Frame
 do
 	local gGrad = Instance.new("UIGradient")
@@ -363,19 +363,35 @@ do
 	perfZ.Position = UDim2.fromScale(0.5, 0.5)
 	perfZ.Size = UDim2.new(1, -6, Cfg.PERFECT_ZONE, 0)
 	perfZ.Parent = gauge
-	local perfL = txt(gauge, UDim2.fromOffset(80, 22), UDim2.new(1, 8, 0.5, 0), 16, CREAM, Vector2.new(0, 0.5))
+	-- 完璧のところは ぴかぴか光る
+	TS:Create(perfZ, TweenInfo.new(0.45, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { BackgroundTransparency = 0 }):Play()
+	-- うしろの木の板（メーターを目立たせる）
+	local back = Instance.new("Frame")
+	back.BackgroundColor3 = Color3.fromRGB(60, 36, 18)
+	back.BackgroundTransparency = 0.25
+	back.Size = UDim2.fromOffset(58 + 150, 330 + 90)
+	back.AnchorPoint = Vector2.new(0.5, 0.5)
+	back.Position = UDim2.new(0.5, 170 + 48, 0.5, -20 + 25)
+	back.ZIndex = 0
+	back.Visible = false
+	back.Parent = ui
+	round(back, 18)
+	gauge:GetPropertyChangedSignal("Visible"):Connect(function()
+		back.Visible = gauge.Visible
+	end)
+	local perfL = txt(gauge, UDim2.fromOffset(90, 30), UDim2.new(1, 10, 0.5, 0), 24, YEL, Vector2.new(0, 0.5))
 	perfL.Text = "完璧！"
 	perfL.TextXAlignment = Enum.TextXAlignment.Left
 	perfL.TextStrokeTransparency = 0
 	needle = Instance.new("Frame")
 	needle.BackgroundColor3 = Color3.new(1, 1, 1)
 	needle.AnchorPoint = Vector2.new(0.5, 0.5)
-	needle.Size = UDim2.fromOffset(52, 10)
+	needle.Size = UDim2.fromOffset(86, 16)
 	needle.Position = UDim2.fromScale(0.5, 0)
 	needle.Parent = gauge
-	round(needle, 5)
-	stroke(needle, 2)
-	local gHint = txt(gauge, UDim2.fromOffset(220, 22), UDim2.new(0.5, 0, 1, 10), 16, CREAM, Vector2.new(0.5, 0))
+	round(needle, 8)
+	stroke(needle, 3)
+	local gHint = txt(gauge, UDim2.fromOffset(260, 30), UDim2.new(0.5, 36, 1, 14), 22, CREAM, Vector2.new(0.5, 0))
 	gHint.Text = "まん中で止めると遠くへ！"
 	gHint.TextStrokeTransparency = 0
 end
@@ -1242,17 +1258,26 @@ end
 
 -- ===== 投げるシーンの演出（場面の切りかえ・ねらうカメラ・投げた瞬間の止め絵とアップ）=====
 do
+	-- 画面のはしまで（切りかきの横も）うめる専用の画面
+	local cg = Instance.new("ScreenGui")
+	cg.Name = "SF_Cine"
+	cg.ResetOnSpawn = false
+	cg.IgnoreGuiInset = true
+	cg.ScreenInsets = Enum.ScreenInsets.None
+	cg.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	cg.DisplayOrder = 5
+	cg.Parent = pgui
 	-- 映画のような上下の黒い帯
 	local barT = Instance.new("Frame")
 	barT.BackgroundColor3 = Color3.new(0, 0, 0)
 	barT.BorderSizePixel = 0
 	barT.Size = UDim2.new(1, 0, 0, 0)
 	barT.ZIndex = 35
-	barT.Parent = gui
+	barT.Parent = cg
 	local barB = barT:Clone()
 	barB.AnchorPoint = Vector2.new(0, 1)
 	barB.Position = UDim2.fromScale(0, 1)
-	barB.Parent = gui
+	barB.Parent = cg
 	local function bars(on: boolean)
 		local h = if on then UDim2.new(1, 0, 0.09, 0) else UDim2.new(1, 0, 0, 0)
 		TS:Create(barT, TweenInfo.new(0.3, Enum.EasingStyle.Quad), { Size = h }):Play()
@@ -1265,7 +1290,7 @@ do
 	wipeL.Size = UDim2.fromScale(0.5, 1)
 	wipeL.Position = UDim2.fromScale(-0.5, 0)
 	wipeL.ZIndex = 38
-	wipeL.Parent = gui
+	wipeL.Parent = cg
 	local edge = Instance.new("Frame")
 	edge.BackgroundColor3 = Color3.fromRGB(70, 42, 20)
 	edge.BorderSizePixel = 0
@@ -1278,7 +1303,7 @@ do
 	if e2 then
 		e2.Position = UDim2.new(0, 0, 0, 0)
 	end
-	wipeR.Parent = gui
+	wipeR.Parent = cg
 	local mark = Instance.new("ImageLabel")
 	mark.BackgroundTransparency = 1
 	mark.Image = IMG.btnThrow or ""
@@ -1286,7 +1311,7 @@ do
 	mark.AnchorPoint = Vector2.new(0.5, 0.5)
 	mark.Position = UDim2.fromScale(0.5, 0.5)
 	mark.ZIndex = 39
-	mark.Parent = gui
+	mark.Parent = cg
 	-- 閉じた状態から 開ける（カメラはもう切りかわっている）
 	function Cine.wipeOpen()
 		wipeL.Position = UDim2.fromScale(0, 0)
@@ -1321,20 +1346,10 @@ do
 		local a0 = Vector3.new(L.X, L.Y + 0.6, 0)
 		local pos = p0:Lerp(AIM_POS, k)
 		local at = a0:Lerp(AIM_AT, k)
-		-- ゲージが強いところほど 少し寄って、息をするようにゆれる
-		local pull = (1 - math.abs(g - 0.5) * 2) * 1.2
-		local sway = Vector3.new(0, math.sin(aimT * 2.2) * 0.12, math.sin(aimT * 1.6) * 0.15)
-		pos += (at - pos).Unit * pull * k + sway
+		-- 回りこんだら カメラは止める（メーターに集中できるように）
+		local _ = g
 		cam.CFrame = CFrame.lookAt(pos, at)
-		cam.FieldOfView = 70 - pull * 3
-		-- 寿司がぐっと ためる（ゲージに合わせて つぶれる）
-		if sushi then
-			local rice = (sushi :: Model):FindFirstChild("Rice") :: BasePart?
-			if rice then
-				local sq = 1 - pull * 0.08
-				placeSushi(sushi :: Model, L.X, L.Y - (1 - sq) * 0.6, math.sin(aimT * 14) * 0.03 * pull)
-			end
-		end
+		cam.FieldOfView = 70
 	end
 
 	-- 投げた瞬間：止め絵のアップ → いっきに引いて追いかけるカメラへ
