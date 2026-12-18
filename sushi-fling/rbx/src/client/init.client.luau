@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v78"
+verL.Text = "v79"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -899,6 +899,49 @@ local function makeSushi(ghost: boolean, id: string?, bothSides: boolean?): Mode
 		nori.Anchored, nori.CanCollide, nori.CanQuery, nori.CanTouch = true, false, false, false
 		nori.Parent = m
 		facePart = nori
+	end
+	-- かどを まるく：本体を少し細くして、横長の板と 4 すみの円柱で 角を うめる（顔の見える面が 角まる四角に）
+	local function roundOff(src: Part, base: CFrame, r: number)
+		local sz = src.Size
+		if src == facePart then
+			-- 顔は もとの大きさの 見えない板に のせる（細くしても 顔は小さくならない）
+			local fp = Instance.new("Part")
+			fp.Name = "FaceP"
+			fp.Size = sz + Vector3.new(0, 0, 0.02)
+			fp.Transparency = 1
+			fp.Anchored, fp.CanCollide, fp.CanQuery, fp.CanTouch, fp.CastShadow = true, false, false, false, false
+			fp:SetAttribute("Off", base)
+			fp:SetAttribute("Hid", true)
+			fp.Parent = m
+			facePart = fp
+		end
+		src.Size = Vector3.new(sz.X - 2 * r, sz.Y, sz.Z)
+		local function piece(size: Vector3, off: CFrame, cyl: boolean)
+			local d = Instance.new("Part")
+			d.Name = "Round"
+			d.Size = size
+			d.Color = src.Color
+			d.Material = src.Material
+			if cyl then
+				d.Shape = Enum.PartType.Cylinder
+			end
+			d.Anchored, d.CanCollide, d.CanQuery, d.CanTouch = true, false, false, false
+			d:SetAttribute("Off", base * off)
+			d:SetAttribute("Of", src.Name)
+			d.Parent = m
+		end
+		piece(Vector3.new(sz.X, sz.Y - 2 * r, sz.Z), CFrame.new(), false)
+		for _, sx in { -1, 1 } do
+			for _, sy in { -1, 1 } do
+				piece(Vector3.new(sz.Z, 2 * r, 2 * r), CFrame.new(sx * (sz.X / 2 - r), sy * (sz.Y / 2 - r), 0) * CFrame.Angles(0, math.pi / 2, 0), true)
+			end
+		end
+	end
+	if lk.nori then
+		local nori = m:FindFirstChild("Nori") :: Part
+		roundOff(nori, CFrame.new(0, 0.05 + (nori.Size.Y - 1.5) / 2, 0), 0.4)
+	else
+		roundOff(rice, CFrame.new(), 0.42)
 	end
 	-- 顔（カメラのある +Z 側。レーンでは両側）
 	faceGui(facePart, Enum.NormalId.Back, ghost)
@@ -1964,6 +2007,18 @@ local function glowUp(sm: Model, tier: number, fx: boolean?)
 			table.insert(parts, d)
 		end
 	end
+	-- まるめた部品は 本体と 同じ色で
+	local same: { [number]: number } = {}
+	for i, p in parts do
+		local of = p:GetAttribute("Of")
+		if of then
+			for j, q in parts do
+				if q.Name == of then
+					same[i] = j
+				end
+			end
+		end
+	end
 	local lums: { number } = {}
 	for i, p in parts do
 		local c = p.Color
@@ -2013,7 +2068,8 @@ local function glowUp(sm: Model, tier: number, fx: boolean?)
 			end
 			local t = os.clock() * 0.3
 			for i, p in parts do
-				p.Color = Color3.fromHSV((t + i * 0.09) % 1, 0.55, 0.6 + 0.4 * lums[i])
+				local j = same[i] or i
+				p.Color = Color3.fromHSV((t + j * 0.09) % 1, 0.55, 0.6 + 0.4 * lums[j])
 			end
 			for i, p in shells do
 				p.Color = Color3.fromHSV((t + 0.5 + i * 0.2) % 1, 0.8, 1)
