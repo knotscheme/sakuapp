@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v72"
+verL.Text = "v73"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -4202,18 +4202,24 @@ task.spawn(function()
 			end
 			paintNum(0)
 			-- 心臓の音（ドクン：低い音を 2 つ重ねる）
-			local function beatSnd(v: number, sp: number)
-				if muted or not SND.sfx_bounce then
+			local function beatSnd(v: number, sp: number, nm: string?)
+				local id = SND[nm or "sfx_heart"] or SND.sfx_bounce
+				if muted or not id then
 					return
 				end
 				local so = Instance.new("Sound")
-				so.SoundId = SND.sfx_bounce
+				so.SoundId = id
 				so.Volume = v
 				so.PlaybackSpeed = sp
 				so.Parent = SoundService
 				so:Play()
-				task.delay(2, function()
+				so.Ended:Connect(function()
 					so:Destroy()
+				end)
+				task.delay(8, function()
+					if so.Parent then
+						so:Destroy()
+					end
 				end)
 			end
 			local disp = 0 -- いま 見えている数
@@ -4229,6 +4235,8 @@ task.spawn(function()
 				numL.Text = "+" .. Cfg.fmt(n) .. "<font size=\"" .. math.floor(ts * 0.5) .. "\"> / 秒</font>"
 			end
 			setNum(0, 64)
+			-- 降りてくる音：だんだん高く 明るく（はじけるところで ちょうど終わる）
+			beatSnd(0.8, 4.4 / dur, "sfx_riser")
 			run(dur, function(k)
 				local dt = (k * dur) - clock
 				clock = k * dur
@@ -4241,7 +4249,10 @@ task.spawn(function()
 					beam.Color = orb.Color
 					pe.Color = ColorSequence.new(orb.Color)
 					flash(0.3 + 0.12 * t)
-					sfx(if t >= 2 then "sfx_glow" else "sfx_gold", 0.8)
+					beatSnd(0.95, 1 + 0.12 * (t - 1), "sfx_tierup")
+					if t >= 2 then
+						sfx("sfx_glow", 0.7)
+					end
 					rollFrom, rollTo, rollT = disp, incAt[t], 0
 					popK = clock
 					paintNum(t)
@@ -4257,7 +4268,7 @@ task.spawn(function()
 					lubK = clock
 					dubAt = clock + period * 0.28
 					nextBeat = clock + period
-					beatSnd(0.75, 0.42)
+					beatSnd(0.9, 1)
 					-- ドクンのたびに 数が ふえる（いまのレアの数に 近づいていく）
 					if rollT < 0 then
 						local goal = incAt[steps[cur]]
@@ -4267,13 +4278,15 @@ task.spawn(function()
 						end
 						if disp < goal then
 							disp = math.min(goal, disp + math.max(1, math.ceil((goal - disp) * 0.4)))
+							-- ピッ（数が大きくなるほど 高い音）
+							beatSnd(0.5, 0.85 + 0.5 * math.clamp(disp / incAt[bTier], 0, 1) + 0.15 * (cur - 1), "sfx_count")
 						end
 					end
 				end
 				if dubAt > 0 and clock >= dubAt then
 					dubAt = -1
 					dubK = clock
-					beatSnd(0.45, 0.5)
+					beatSnd(0.55, 1.15)
 				end
 				-- 一気に はね上がる（カラカラ回る）
 				if rollT >= 0 then
@@ -4282,7 +4295,8 @@ task.spawn(function()
 					disp = math.floor(rollFrom + (rollTo - rollFrom) * ease(rk) + 0.5)
 					if clock - lastTick > 0.045 and rk < 1 then
 						lastTick = clock
-						sfx("sfx_tap", 0.3)
+						-- ピピピピッ（どんどん高く）
+						beatSnd(0.4, 1 + 0.9 * rk + 0.15 * (cur - 1), "sfx_count")
 					end
 					if rk >= 1 then
 						rollT = -1
@@ -4332,7 +4346,8 @@ task.spawn(function()
 			TS:Create(beam, TweenInfo.new(1.5), { Transparency = 1 }):Play()
 			cc.Brightness, cc.Contrast = 0, 0
 			flash(0.8)
-			sfx(if bTier >= 1 then "sfx_glow" else "sfx_coin", 1)
+			sfx(if bTier >= 1 then "sfx_glow" else "sfx_coin", 0.8)
+			beatSnd(1, 1, "sfx_burst")
 			local ring = Instance.new("Part")
 			ring.Anchored, ring.CanCollide, ring.CanQuery, ring.CanTouch, ring.CastShadow = true, false, false, false, false
 			ring.Shape = Enum.PartType.Cylinder
@@ -4891,7 +4906,28 @@ task.spawn(function()
 	eq.Parent = bgm
 	local BASE = 0.3
 	local vol, hi, sp = 1, 0, 1
+	-- 飛んでいるあいだの ハラハラ曲
+	local flyS = Instance.new("Sound")
+	flyS.SoundId = SND.bgm_fly or ""
+	flyS.Looped = true
+	flyS.Volume = 0
+	flyS.Parent = SoundService
+	local fv = 0
+	local wasFlyM = false
 	RunService.RenderStepped:Connect(function(dt)
+		local isFly = mode == "fly"
+		if isFly and not wasFlyM and not muted then
+			flyS.TimePosition = 0
+			flyS:Play()
+		end
+		wasFlyM = isFly
+		fv += ((if isFly then 1 else 0) - fv) * (1 - math.exp(-dt * (if isFly then 8 else 4)))
+		flyS.Volume = 0.42 * fv
+		if (muted or fv < 0.01) and flyS.IsPlaying and not isFly then
+			flyS:Stop()
+		elseif muted and flyS.IsPlaying then
+			flyS:Stop()
+		end
 		local ph = Cine.bgmPh
 		-- tv: 音の大きさ（ふつう＝1）、th: 高い音（マイナスで こもる）、ts: 速さ
 		local tv, th, ts = 1, 0, 1
@@ -4899,7 +4935,8 @@ task.spawn(function()
 		if mode == "aim" then
 			tv, th = 0.5, -6
 		elseif mode == "fly" then
-			tv, th = 0.3, -24
+			-- 町の曲は消して ハラハラ曲に
+			tv, th = 0, -24
 		elseif mode == "land" then
 			if resF.Visible or ph == "burst" then
 				tv, th, ts = 1.5, 0, 1.04

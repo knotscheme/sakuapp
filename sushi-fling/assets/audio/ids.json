@@ -58,5 +58,29 @@
  "sfx_wasabi.ogg": {
   "sha": "3604308aaa15ecaa3a12c2571099ed8fe272987e",
   "id": 95717856498542
+ },
+ "bgm_fly.ogg": {
+  "sha": "cec436b1b6db2ad70234d0ece7ccdb34c3b94938",
+  "id": 79927965700238
+ },
+ "sfx_burst.ogg": {
+  "sha": "24c79daf66f9d57b6c34d7d916f7227e060c8b41",
+  "id": 124490457120541
+ },
+ "sfx_count.ogg": {
+  "sha": "8e4f6d81f108edfcb7dfe93683e904313f77b036",
+  "id": 103018333235016
+ },
+ "sfx_heart.ogg": {
+  "sha": "d1497933ba299edd77114f48b8d87443ac9fcfd0",
+  "id": 71992942022723
+ },
+ "sfx_riser.ogg": {
+  "sha": "e96a251c58d3875f20d7ee056e07206984259039",
+  "id": 73315627494670
+ },
+ "sfx_tierup.ogg": {
+  "sha": "f31766e7eae64e847d3e83aa41e199ff78096897",
+  "id": 71256245132077
  }
 }
