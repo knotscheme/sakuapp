@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v114"
+verL.Text = "v115"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -818,7 +818,10 @@ local function makeSushi(ghost: boolean, id: string?, bothSides: boolean?): Mode
 			d.Color = col
 			d.Material = mat or Enum.Material.SmoothPlastic
 			if ball then
-				d.Shape = Enum.PartType.Ball
+				-- だ円の玉（Ball だと 同じ大きさの 丸になってしまうので メッシュで）
+				local sp = Instance.new("SpecialMesh")
+				sp.MeshType = Enum.MeshType.Sphere
+				sp.Parent = d
 			end
 			d.Anchored, d.CanCollide, d.CanQuery, d.CanTouch, d.CastShadow = true, false, false, false, false
 			d:SetAttribute("Off", off)
@@ -888,66 +891,111 @@ local function makeSushi(ghost: boolean, id: string?, bothSides: boolean?): Mode
 		elseif k == "otoro" then
 			-- 白いさし（脂）がたっぷり
 			stripes(8, Color3.fromRGB(255, 240, 240), 40, 0.1)
-		elseif k == "uni" then
-			-- のりの上に もこもこ
+		elseif k == "uni" or k == "ikura" or k == "natto" or k == "corn" or k == "tunamayo" or k == "negitoro" or k == "hoshi" or k == "tsukimi" then
+			-- ===== 軍艦：のりの つつの中に シャリ、その上に こんもり のせもの =====
 			neta.Size = Vector3.new(0.05, 0.05, 0.05)
 			neta.Transparency = 1
 			neta:SetAttribute("Hid", true)
-			for i = 0, 5 do
-				local x = -1 + (i % 3) * 1
-				local z = if i < 3 then -0.3 else 0.3
-				add(Vector3.new(0.95, 0.55, 0.6), Color3.fromRGB(245, 170 + (i % 2) * 20, 40), CFrame.new(x, 1.05, z) * CFrame.Angles(0, math.rad(i * 25), 0), Enum.Material.SmoothPlastic, true)
+			local R = 1.1 -- のりの ふちの 高さ
+			-- のりの内がわに 見える シャリの ふち
+			add(Vector3.new(2.6, 0.1, 1.4), Color3.fromRGB(252, 250, 242), CFrame.new(0, R + 0.01, 0)):SetAttribute("Of", "Rice")
+			local function rnd(i: number, a: number): number
+				return math.sin(i * 12.9898 + a * 78.233) * 0.5
 			end
-		elseif k == "ikura" then
-			-- つやつやの粒
-			neta.Size = Vector3.new(0.05, 0.05, 0.05)
-			neta.Transparency = 1
-			neta:SetAttribute("Hid", true)
-			for i = 0, 9 do
-				local x = -1.1 + (i % 5) * 0.55
-				local z = if i < 5 then -0.3 else 0.3
-				add(Vector3.new(0.55, 0.55, 0.55), Color3.fromRGB(250, 80, 20), CFrame.new(x, 1.05 + (i % 2) * 0.1, z), Enum.Material.Glass, true).Reflectance = 0.3
+			-- 土台の 山（つつから もり上がる）
+			local function mound(col: Color3, h: number, mat: Enum.Material?)
+				add(Vector3.new(2.45, h, 1.3), col, CFrame.new(0, R + h * 0.22, 0), mat, true)
 			end
-		elseif k == "natto" or k == "corn" or k == "tunamayo" or k == "negitoro" or k == "hoshi" or k == "tsukimi" then
-			-- 軍艦・巻き：のりの上に のせもの
-			neta.Size = Vector3.new(0.05, 0.05, 0.05)
-			neta.Transparency = 1
-			neta:SetAttribute("Hid", true)
-			if k == "natto" then
-				for i = 0, 11 do
-					add(Vector3.new(0.4, 0.32, 0.36), Color3.fromRGB(165, 110, 45), CFrame.new(-1 + (i % 6) * 0.4, 1.0 + (i % 2) * 0.08, if i < 6 then -0.25 else 0.25), Enum.Material.SmoothPlastic, true)
+			-- つぶを 山の形に つむ（まん中ほど 高い）
+			local function grains(n: number, sz: Vector3, col: (number) -> Color3, mat: Enum.Material?, h: number): { BasePart }
+				local out = {}
+				for i = 0, n - 1 do
+					local x = rnd(i, 1) * 2.1
+					local z = rnd(i, 2) * 1.0
+					local up = h * (1 - (x / 1.25) ^ 2) * (1 - (z / 0.75) ^ 2)
+					local d = add(sz, col(i), CFrame.new(x, R + 0.12 + math.max(0, up), z) * CFrame.Angles(rnd(i, 3), rnd(i, 4) * 6, rnd(i, 5)), mat, true)
+					table.insert(out, d)
 				end
-				add(Vector3.new(0.3, 0.12, 0.3), Color3.fromRGB(90, 180, 60), CFrame.new(0.2, 1.2, 0))
-				add(Vector3.new(0.3, 0.12, 0.3), Color3.fromRGB(90, 180, 60), CFrame.new(-0.5, 1.2, 0.1))
+				return out
+			end
+			-- きゅうりの 輪切り（かざり）
+			local function kyuri(x: number)
+				add(Vector3.new(0.7, 0.1, 0.7), Color3.fromRGB(60, 130, 45), CFrame.new(x, R + 0.35, -0.35) * CFrame.Angles(math.rad(-55), 0, 0), nil, true)
+				add(Vector3.new(0.55, 0.11, 0.55), Color3.fromRGB(200, 235, 150), CFrame.new(x, R + 0.355, -0.345) * CFrame.Angles(math.rad(-55), 0, 0), nil, true)
+			end
+			-- ねぎ（小さな 緑の輪）
+			local function negi(n: number, h: number)
+				for i = 0, n - 1 do
+					add(Vector3.new(0.2, 0.07, 0.2), if i % 3 == 0 then Color3.fromRGB(190, 230, 120) else Color3.fromRGB(80, 170, 60), CFrame.new(rnd(i, 7) * 1.6, R + h + rnd(i, 8) * 0.08, rnd(i, 9) * 0.7) * CFrame.Angles(rnd(i, 3), 0, rnd(i, 4)), nil, true)
+				end
+			end
+			if k == "uni" then
+				mound(Color3.fromRGB(235, 150, 35), 0.55)
+				-- 舌の形の うに（ほそながい ふくらみ）
+				for i = 0, 6 do
+					local x = -1.05 + i * 0.35
+					local z = if i % 2 == 0 then -0.22 else 0.22
+					add(Vector3.new(0.5, 0.42, 1.05), Color3.fromRGB(245, 165 + (i % 3) * 12, 40 + (i % 2) * 10), CFrame.new(x, R + 0.3 + (1 - math.abs(x)) * 0.1, z) * CFrame.Angles(0, math.rad(15 - (i % 3) * 15), math.rad(10)), Enum.Material.SmoothPlastic, true).Reflectance = 0.08
+				end
+				kyuri(-1.0)
+			elseif k == "ikura" then
+				mound(Color3.fromRGB(230, 70, 20), 0.5, Enum.Material.Glass)
+				for _, d in grains(22, Vector3.new(0.4, 0.4, 0.4), function(i)
+					return Color3.fromRGB(250, 85 + (i % 3) * 12, 20)
+				end, Enum.Material.Glass, 0.3) do
+					d.Reflectance = 0.35
+				end
+				kyuri(-1.0)
+			elseif k == "natto" then
+				mound(Color3.fromRGB(150, 100, 40), 0.5)
+				for _, d in grains(22, Vector3.new(0.42, 0.3, 0.32), function(i)
+					return Color3.fromRGB(165 + (i % 3) * 10, 110 + (i % 2) * 10, 45)
+				end, Enum.Material.SmoothPlastic, 0.28) do
+					d.Reflectance = 0.15
+				end
+				negi(7, 0.42)
+				-- からし
+				add(Vector3.new(0.35, 0.18, 0.3), Color3.fromRGB(240, 200, 50), CFrame.new(0.8, R + 0.42, 0.25), nil, true)
 			elseif k == "corn" then
-				for i = 0, 13 do
-					add(Vector3.new(0.36, 0.36, 0.36), Color3.fromRGB(250, 210 + (i % 3) * 10, 50), CFrame.new(-1.05 + (i % 7) * 0.35, 1.0 + (i % 2) * 0.1, if i < 7 then -0.25 else 0.25), Enum.Material.SmoothPlastic, true)
+				mound(Color3.fromRGB(255, 250, 230), 0.55)
+				grains(26, Vector3.new(0.3, 0.26, 0.28), function(i)
+					return Color3.fromRGB(250, 205 + (i % 3) * 12, 45)
+				end, Enum.Material.SmoothPlastic, 0.3)
+				-- マヨの すじ
+				for i = 0, 2 do
+					add(Vector3.new(2.0, 0.08, 0.12), Color3.fromRGB(255, 252, 235), CFrame.new(0, R + 0.5, -0.4 + i * 0.4) * CFrame.Angles(0, math.rad(15), 0), nil, true)
 				end
-				add(Vector3.new(1.2, 0.3, 0.7), Color3.fromRGB(255, 250, 230), CFrame.new(0.3, 1.18, 0), Enum.Material.SmoothPlastic, true)
 			elseif k == "tunamayo" then
-				for i = 0, 5 do
-					add(Vector3.new(0.9, 0.55, 0.6), Color3.fromRGB(235, 220 - (i % 2) * 15, 195), CFrame.new(-1 + (i % 3) * 1, 1.05, if i < 3 then -0.3 else 0.3), Enum.Material.SmoothPlastic, true)
+				mound(Color3.fromRGB(230, 215, 185), 0.75)
+				-- ほぐした ツナの かたまり
+				grains(9, Vector3.new(0.7, 0.35, 0.5), function(i)
+					return Color3.fromRGB(225 - (i % 3) * 10, 200 - (i % 3) * 12, 165)
+				end, Enum.Material.SmoothPlastic, 0.3)
+				for i = 0, 2 do
+					add(Vector3.new(1.9, 0.08, 0.12), Color3.fromRGB(255, 252, 235), CFrame.new(0, R + 0.55, -0.35 + i * 0.35) * CFrame.Angles(0, math.rad(-15), 0), nil, true)
 				end
-				add(Vector3.new(0.5, 0.15, 0.5), Color3.fromRGB(90, 160, 60), CFrame.new(0.4, 1.35, 0))
+				negi(4, 0.6)
 			elseif k == "negitoro" then
-				for i = 0, 5 do
-					add(Vector3.new(0.95, 0.55, 0.6), Color3.fromRGB(235, 115 + (i % 2) * 15, 140), CFrame.new(-1 + (i % 3) * 1, 1.05, if i < 3 then -0.3 else 0.3), Enum.Material.SmoothPlastic, true)
-				end
-				for i = 0, 4 do
-					add(Vector3.new(0.22, 0.1, 0.22), Color3.fromRGB(80, 170, 60), CFrame.new(-0.8 + i * 0.4, 1.36, (i % 2) * 0.3 - 0.15))
-				end
+				mound(Color3.fromRGB(230, 110, 135), 0.8)
+				grains(10, Vector3.new(0.65, 0.3, 0.5), function(i)
+					return Color3.fromRGB(235 + (i % 2) * 10, 115 + (i % 3) * 12, 140)
+				end, Enum.Material.SmoothPlastic, 0.3)
+				negi(14, 0.6)
 			elseif k == "hoshi" then
-				-- 星くず：光る つぶ
+				mound(Color3.fromRGB(60, 40, 130), 0.5, Enum.Material.Neon)
 				local cols = { Color3.fromRGB(255, 230, 90), Color3.fromRGB(120, 200, 255), Color3.fromRGB(255, 140, 220), Color3.fromRGB(200, 150, 255) }
-				for i = 0, 9 do
-					add(Vector3.new(0.5, 0.5, 0.5), cols[(i % 4) + 1], CFrame.new(-1.1 + (i % 5) * 0.55, 1.05 + (i % 2) * 0.12, if i < 5 then -0.3 else 0.3), Enum.Material.Neon, true)
-				end
+				grains(18, Vector3.new(0.38, 0.38, 0.38), function(i)
+					return cols[(i % 4) + 1]
+				end, Enum.Material.Neon, 0.3)
 			else
-				-- 月見：まぐろの上に うずらの 黄身
-				for i = 0, 5 do
-					add(Vector3.new(0.95, 0.5, 0.6), Color3.fromRGB(215, 45, 65), CFrame.new(-1 + (i % 3) * 1, 1.0, if i < 3 then -0.3 else 0.3), Enum.Material.SmoothPlastic, true)
-				end
-				add(Vector3.new(1.0, 0.8, 1.0), Color3.fromRGB(255, 190, 30), CFrame.new(0, 1.35, 0), Enum.Material.Glass, true).Reflectance = 0.25
+				-- 月見：まぐろの たたきに うずらの 黄身
+				mound(Color3.fromRGB(205, 40, 60), 0.75)
+				grains(10, Vector3.new(0.65, 0.3, 0.5), function(i)
+					return Color3.fromRGB(215 + (i % 2) * 15, 45, 65)
+				end, Enum.Material.SmoothPlastic, 0.25)
+				add(Vector3.new(0.95, 0.6, 0.95), Color3.fromRGB(255, 185, 25), CFrame.new(0, R + 0.6, 0), Enum.Material.Glass, true).Reflectance = 0.3
+				add(Vector3.new(0.25, 0.12, 0.2), Color3.fromRGB(255, 245, 210), CFrame.new(-0.2, R + 0.87, -0.2), Enum.Material.Neon, true)
+				negi(5, 0.55)
 			end
 		elseif k == "hamburg" then
 			-- ハンバーグに デミグラスと マヨ
@@ -1181,7 +1229,7 @@ local function makeSushi(ghost: boolean, id: string?, bothSides: boolean?): Mode
 		local nori = Instance.new("Part")
 		nori.Name = "Nori"
 		nori.Size = if id == "kappa" then Vector3.new(2.9, 1.5, 1.7) else Vector3.new(2.9, 1.8, 1.7)
-		nori.Color = Color3.fromRGB(35, 50, 35)
+		nori.Color = Color3.fromRGB(32, 48, 36)
 		nori.Material = Enum.Material.SmoothPlastic
 		nori.Anchored, nori.CanCollide, nori.CanQuery, nori.CanTouch = true, false, false, false
 		nori.Parent = m
