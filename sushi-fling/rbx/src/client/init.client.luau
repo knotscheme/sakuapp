@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v111"
+verL.Text = "v112"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -1520,13 +1520,15 @@ do
 	-- 満月タイム：まよなかの 青い夜（大きな 月が出る）
 	AFX[-1] = { t = 0.2, ac = C3(0.2, 0.25, 0.45), ad = 0.18, tint = C3(0.85, 0.9, 1.08), sat = 0.1, br = 0.06, amb = C3(0.5, 0.55, 0.75) }
 	-- 大漁タイム：少し 青く すんだ 海の色
-	AFX[-2] = { t = 13, ac = C3(0.6, 0.85, 1), ad = 0.3, tint = C3(0.9, 0.97, 1.08), sat = 0.3, br = 0.04, amb = C3(0.6, 0.72, 0.85) }
+	AFX[-2] = { t = 14, ac = C3(0.25, 0.75, 0.85), ad = 0.42, tint = C3(0.78, 0.95, 1.05), sat = 0.4, br = 0.03, amb = C3(0.45, 0.7, 0.8) }
+	-- 追い風タイム：すみきった 朝の 青空（雲が 速く 流れる）
+	AFX[-3] = { t = 8.5, ac = C3(0.75, 0.9, 1), ad = 0.12, tint = C3(0.95, 1, 1.05), sat = 0.45, br = 0.08, amb = C3(0.75, 0.82, 0.9) }
 	local atmo = Lighting:FindFirstChildOfClass("Atmosphere")
 	local cc = Lighting:FindFirstChildOfClass("ColorCorrectionEffect")
 	function areaSky(x: number, dt: number)
 		local _, ai = Cfg.areaAt(x)
 		local ev = Lighting:GetAttribute("Ev")
-		local w = AFX[if ai == 1 and ev == "fest" then 0 elseif ai == 1 and ev == "moon" then -1 elseif ai == 1 and ev == "tairyo" then -2 else ai] or AFX[1]
+		local w = AFX[if ai == 1 and ev == "fest" then 0 elseif ai == 1 and ev == "moon" then -1 elseif ai == 1 and ev == "tairyo" then -2 elseif ai == 1 and ev == "kaze" then -3 else ai] or AFX[1]
 		local k = 1 - math.exp(-dt * 1.5)
 		Lighting.ClockTime += (w.t - Lighting.ClockTime) * k
 		Lighting.OutdoorAmbient = Lighting.OutdoorAmbient:Lerp(w.amb, k)
@@ -7905,6 +7907,92 @@ task.spawn(function()
 	bub.SpreadAngle = Vector2.new(20, 20)
 	bub.Rate = 0
 	bub.Parent = holder
+	-- 追い風：空を 速く 流れる 大きな 雲／大漁：空を 泳ぐ 魚の むれ
+	local bgF = Instance.new("Folder")
+	bgF.Name = "SF_EvBg"
+	bgF.Parent = workspace
+	local function bp(sz: Vector3, col: Color3, shape: Enum.PartType?): Part
+		local q = Instance.new("Part")
+		q.Anchored, q.CanCollide, q.CanQuery, q.CanTouch, q.CastShadow = true, false, false, false, false
+		q.Size = sz
+		q.Color = col
+		q.Material = Enum.Material.SmoothPlastic
+		if shape == Enum.PartType.Ball then
+			-- たまご形（大きさの ちがう たま）
+			local mh = Instance.new("SpecialMesh")
+			mh.MeshType = Enum.MeshType.Sphere
+			mh.Parent = q
+		end
+		q.Parent = bgF
+		return q
+	end
+	type Cl = { parts: { { p: BasePart, off: Vector3 } }, x: number, y: number, z: number, v: number }
+	local clouds: { Cl } = {}
+	for i = 1, 14 do
+		local c: Cl = { parts = {}, x = -260 + i * 30, y = 55 + (i * 37 % 40), z = -170 + (i * 53 % 340), v = 30 + (i * 7 % 20) }
+		for j = 1, 4 do
+			local r = 14 + ((i + j) * 5 % 12)
+			local q = bp(Vector3.new(r * 1.6, r, r * 1.2), Color3.new(1, 1, 1), Enum.PartType.Ball)
+			q.Transparency = 1
+			table.insert(c.parts, { p = q, off = Vector3.new((j - 2.5) * 12, (j % 2) * 4, (j % 3) * 5) })
+		end
+		table.insert(clouds, c)
+	end
+	type Fish = { body: BasePart, tail: BasePart, r: number, y: number, ph: number, sp: number, cx: number, cz: number }
+	local fish: { Fish } = {}
+	local FC = { Color3.fromRGB(70, 130, 220), Color3.fromRGB(230, 90, 80), Color3.fromRGB(240, 180, 60), Color3.fromRGB(200, 210, 230) }
+	for i = 1, 36 do
+		local col = FC[i % #FC + 1]
+		local sz = 3 + (i % 4)
+		local body = bp(Vector3.new(sz * 2.2, sz, sz * 0.8), col, Enum.PartType.Ball)
+		local tail = bp(Vector3.new(sz * 0.3, sz * 0.9, sz * 0.9), col)
+		body.Transparency, tail.Transparency = 1, 1
+		local grp = i % 3
+		table.insert(fish, { body = body, tail = tail, r = 30 + (i * 13 % 40), y = 28 + (i * 11 % 30), ph = i * 0.7, sp = 0.25 + (i % 5) * 0.04, cx = -100 + grp * 60, cz = (grp - 1) * 40 })
+	end
+	local cloudA, fishA = 0, 0
+	RunService.RenderStepped:Connect(function(dt)
+		local ev = Lighting:GetAttribute("Ev")
+		local cpos = cam.CFrame.Position
+		local near = cpos.X < 200 -- 店の まわりだけ
+		cloudA = math.clamp(cloudA + (if ev == "kaze" and near then dt else -dt) * 0.6, 0, 1)
+		fishA = math.clamp(fishA + (if ev == "tairyo" and near then dt else -dt) * 0.6, 0, 1)
+		if cloudA > 0 then
+			for _, c in clouds do
+				c.x += c.v * dt
+				if c.x > 220 then
+					c.x = -300
+				end
+				for _, q in c.parts do
+					q.p.CFrame = CFrame.new(c.x + q.off.X, c.y + q.off.Y, c.z + q.off.Z)
+					q.p.Transparency = 1 - cloudA * 0.9
+				end
+			end
+		elseif clouds[1].parts[1].p.Transparency < 1 then
+			for _, c in clouds do
+				for _, q in c.parts do
+					q.p.Transparency = 1
+				end
+			end
+		end
+		if fishA > 0 then
+			local t = os.clock()
+			for _, f in fish do
+				local a = t * f.sp + f.ph
+				local p = Vector3.new(f.cx + math.cos(a) * f.r, f.y + math.sin(a * 3) * 2, f.cz + math.sin(a) * f.r)
+				local fw = Vector3.new(-math.sin(a), 0, math.cos(a))
+				local cf = CFrame.lookAt(p, p + fw) * CFrame.Angles(0, math.pi / 2, 0)
+				f.body.CFrame = cf
+				f.tail.CFrame = cf * CFrame.new(-f.body.Size.X * 0.55, 0, 0) * CFrame.Angles(0, math.sin(t * 8 + f.ph) * 0.5, 0)
+				f.body.Transparency = 1 - fishA
+				f.tail.Transparency = 1 - fishA
+			end
+		elseif fish[1].body.Transparency < 1 then
+			for _, f in fish do
+				f.body.Transparency, f.tail.Transparency = 1, 1
+			end
+		end
+	end)
 	local sky = Lighting:FindFirstChildOfClass("Sky")
 	if not sky then
 		-- ない時は ふつうの 空と 同じ Sky を つくる（月の 大きさを かえるため）
@@ -7917,8 +8005,8 @@ task.spawn(function()
 		local ev = Lighting:GetAttribute("Ev")
 		local on = mode == "idle" or mode == "aim" or mode == "fly"
 		holder.CFrame = CFrame.new(cam.CFrame.Position + Vector3.new(-25, -2, 0))
-		wind.Rate = if on and ev == "kaze" then 18 else 0
-		bub.Rate = if on and ev == "tairyo" then 10 else 0
+		wind.Rate = if on and ev == "kaze" then 40 else 0
+		bub.Rate = if on and ev == "tairyo" then 25 else 0
 		if sky then
 			local want = if ev == "moon" then 45 else moon0
 			if sky.MoonAngularSize ~= want then
