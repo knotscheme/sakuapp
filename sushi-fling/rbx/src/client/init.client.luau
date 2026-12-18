@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v76"
+verL.Text = "v77"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -3353,7 +3353,9 @@ do
 			local d = hrp.Position - c
 			on = math.abs(d.X) < Cfg.PLOT_SIZE / 2 + 2 and math.abs(d.Z) < Cfg.PLOT_SIZE / 2 + 2
 		end
-		setB.Visible = on and not getaF.Visible
+		-- 「ならべる」は かばんの列の右はしに出す（ここでは 自分の店にいるかだけ伝える）
+		setB.Visible = false
+		Cine.inPlot = on and not getaF.Visible
 	end)
 	local getaB = iconBtn("ic_geta", "下駄", 4, Color3.fromRGB(150, 98, 52))
 	getaB.Activated:Connect(function()
@@ -4867,7 +4869,8 @@ task.spawn(function()
 				tipL.Text = if full then "下駄がいっぱい！ 寿司と 入れかえよう" else "自分の店の 下駄に置こう！"
 			end
 		end
-		tipF.Visible = on
+		-- 案内の板は出さない（しまうのは かばんで もう一度タップ）
+		tipF.Visible = false
 		local ch = me.Character
 		local hrp = ch and ch:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if not on or not hrp then
@@ -5236,15 +5239,40 @@ task.spawn(function()
 		local list, cnt = bagList()
 		local hold = tostring(me:GetAttribute("Hold") or "")
 		-- 屋台の前（投げるボタンが出る所）では じゃまなので しまう
-		bar.Visible = mode == "idle" and #list > 0 and prof ~= nil and not Cine.near
+		local inPlot = Cine.inPlot == true
+		bar.Visible = mode == "idle" and (#list > 0 or inPlot) and prof ~= nil and not Cine.near
 		local parts = { hold }
 		for i = 1, math.min(#list, MAXS + 1) do
 			parts[i + 1] = list[i] .. "=" .. cnt[list[i]]
 		end
-		local s0 = table.concat(parts, ",") .. "#" .. #list
+		local s0 = table.concat(parts, ",") .. "#" .. #list .. (if inPlot then "P" else "")
 		if s0 ~= sig then
 			sig = s0
 			rebuild(list, cnt, hold)
+			if inPlot then
+				-- 自分の店では 右はしに「ならべる」（下駄の窓を開く）
+				local nb, nl = btn(row, "ならべる", UDim2.fromOffset(96, SLOT), UDim2.new(), GREEN)
+				nb.LayoutOrder = 100
+				nl.TextSize = 18
+				nb.Activated:Connect(function()
+					local g = string.split(tostring(me:GetAttribute("Geta") or ""), ",")
+					local first = 1
+					for j, k in g do
+						if k == "" then
+							first = j
+							break
+						end
+					end
+					openGeta(first)
+				end)
+				local n = 0
+				for _, c in row:GetChildren() do
+					if c:IsA("GuiObject") and c ~= nb then
+						n += 1
+					end
+				end
+				bar.Size = UDim2.fromOffset(12 + n * (SLOT + 6) + 96, SLOT + 12)
+			end
 		end
 	end)
 end)
