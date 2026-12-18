@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v109"
+verL.Text = "v110"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -5148,7 +5148,8 @@ task.spawn(function()
 				if d.Magnitude < 0.05 then
 					d = Vector3.new(0, 0, 1)
 				end
-				h.m:PivotTo(CFrame.lookAt(p, p + d) * CFrame.Angles(0, math.pi / 2, 0))
+				-- 顔は 寿司の +Z がわ（棚と同じ向き）。+Z を カメラへ
+				h.m:PivotTo(CFrame.lookAt(p, p - d))
 			end
 		end
 		for plr, h in held do
