@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v99"
+verL.Text = "v100"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -2743,8 +2743,13 @@ local bookT = txt(bookF, UDim2.new(1, 0, 0, 40), UDim2.fromOffset(0, 6), 26, YEL
 bookT.Text = "ネタ帳"
 bookT.ZIndex = 11
 local bookX = closeBtn(bookF, 11)
-local grid = Instance.new("Frame")
+local grid = Instance.new("ScrollingFrame")
 grid.BackgroundTransparency = 1
+grid.BorderSizePixel = 0
+grid.ScrollBarThickness = 6
+grid.CanvasSize = UDim2.new()
+grid.AutomaticCanvasSize = Enum.AutomaticSize.Y
+grid.ScrollingDirection = Enum.ScrollingDirection.Y
 grid.Size = UDim2.new(1, -24, 1, -64)
 grid.Position = UDim2.fromOffset(12, 54)
 grid.ZIndex = 11
@@ -5555,8 +5560,13 @@ task.spawn(function()
 				table.insert(list, k)
 			end
 		end
+		-- サイドを先に（棚に置くまでの あいだだけ かばんにいる）、つぎに かせぎの多い寿司
 		table.sort(list, function(a, b)
-			local ia, ib = Cfg.incOf(a), Cfg.incOf(b)
+			local sa, sb = Cfg.isSide(a), Cfg.isSide(b)
+			if sa ~= sb then
+				return sa
+			end
+			local ia, ib = if sa then Cfg.sidePct(a) else Cfg.incOf(a), if sb then Cfg.sidePct(b) else Cfg.incOf(b)
 			if ia ~= ib then
 				return ia > ib
 			end
@@ -5572,54 +5582,159 @@ task.spawn(function()
 		end
 		sfx("sfx_tap", 0.6)
 	end
-	local function rebuild(list: { string }, cnt: { [string]: number }, hold: string)
+	-- かばんの マス（寿司・サイド）。ほかのボタンも 同じ大きさ・同じ形にそろえる
+	local function cell(parent: Instance, k: string, cnt: number, hold: string, num: number?): TextButton
+		local _, tier = Cfg.parseKey(k)
+		local b = Instance.new("TextButton")
+		b.Text = ""
+		b.AutoButtonColor = true
+		b.Size = UDim2.fromOffset(SLOT, SLOT)
+		b.BackgroundColor3 = if k == hold then Color3.fromRGB(255, 225, 120) else Color3.fromRGB(255, 246, 225)
+		b.Parent = parent
+		round(b, 12)
+		stroke(b, if k == hold then 4 else 3, if tier > 0 then Cfg.TIER_COL[tier + 1] else Color3.fromRGB(60, 36, 18))
+		sushiVP(b, k, SLOT - 6, UDim2.fromOffset(3, 1), true)
+		if cnt > 1 then
+			local c = txt(b, UDim2.fromOffset(40, 18), UDim2.new(1, -3, 1, -1), 15, Color3.new(1, 1, 1), Vector2.new(1, 1))
+			c.Text = "×" .. cnt
+			c.TextXAlignment = Enum.TextXAlignment.Right
+			c.TextStrokeTransparency = 0
+			c.ZIndex = 15
+		end
+		if num then
+			local nl = txt(b, UDim2.fromOffset(16, 16), UDim2.fromOffset(4, 2), 13, Color3.fromRGB(120, 80, 40))
+			nl.Text = tostring(num)
+			nl.TextStrokeTransparency = 1
+			nl.ZIndex = 15
+		end
+		if Cfg.isSide(k) then
+			-- サイドの しるし
+			local sl = txt(b, UDim2.fromOffset(SLOT - 8, 14), UDim2.new(0.5, 0, 0, -6), 11, Color3.new(1, 1, 1), Vector2.new(0.5, 0))
+			sl.Text = "サイド"
+			sl.BackgroundTransparency = 0
+			sl.BackgroundColor3 = Color3.fromRGB(230, 130, 40)
+			sl.TextStrokeTransparency = 1
+			sl.ZIndex = 16
+			round(sl, 6)
+		end
+		return b
+	end
+	local function act(text: string, col: Color3, order: number, fn: () -> ()): TextButton
+		local b = Instance.new("TextButton")
+		b.Text = ""
+		b.AutoButtonColor = true
+		b.LayoutOrder = order
+		b.Size = UDim2.fromOffset(SLOT, SLOT)
+		b.BackgroundColor3 = col
+		b.Parent = row
+		round(b, 12)
+		stroke(b, 3)
+		local l = txt(b, UDim2.new(1, -4, 1, -4), UDim2.fromOffset(2, 2), 15, Color3.new(1, 1, 1))
+		l.Text = text
+		l.TextWrapped = true
+		l.TextStrokeTransparency = 0.3
+		l.ZIndex = 15
+		b.Activated:Connect(function()
+			sfx("sfx_tap", 0.6)
+			fn()
+		end)
+		return b
+	end
+	-- 入りきらない分も ぜんぶ見られる窓
+	local allF = panel(600, 380, "かばん", 30)
+	local allS = Instance.new("ScrollingFrame")
+	allS.BackgroundTransparency = 1
+	allS.BorderSizePixel = 0
+	allS.ScrollBarThickness = 6
+	allS.CanvasSize = UDim2.new()
+	allS.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	allS.Size = UDim2.new(1, -24, 1, -64)
+	allS.Position = UDim2.fromOffset(12, 54)
+	allS.ZIndex = 31
+	allS.Parent = allF
+	local agl = Instance.new("UIGridLayout")
+	agl.CellSize = UDim2.fromOffset(SLOT, SLOT)
+	agl.CellPadding = UDim2.fromOffset(8, 10)
+	agl.SortOrder = Enum.SortOrder.LayoutOrder
+	agl.Parent = allS
+	local function drawAll()
+		for _, c in allS:GetChildren() do
+			if c:IsA("GuiObject") then
+				c:Destroy()
+			end
+		end
+		local list, cnt = bagList()
+		local hold = tostring(me:GetAttribute("Hold") or "")
+		for i, k in list do
+			local b = cell(allS, k, cnt[k] or 0, hold, nil)
+			b.LayoutOrder = i
+			b.Activated:Connect(function()
+				pick(k)
+				allF.Visible = false
+			end)
+		end
+	end
+	local function rebuild(list: { string }, cnt: { [string]: number }, hold: string, inPlot: boolean)
 		for _, c in row:GetChildren() do
 			if c:IsA("GuiObject") then
 				c:Destroy()
 			end
 		end
 		keys = {}
-		local n = math.min(#list, MAXS)
+		-- 画面の はばに 入るだけ（スマホは 右下の ジャンプボタンを よける）
+		local W = cam.ViewportSize.X / uis.Scale
+		local maxW = W - (if UIS.TouchEnabled then 380 else 120)
+		local cells = math.max(3, math.floor((maxW - 12 + 6) / (SLOT + 6)))
+		local room = cells - (if inPlot then 2 else 0)
+		local n = #list
+		local more = false
+		if n > room then
+			n = math.max(1, room - 1)
+			more = true
+		end
+		n = math.min(n, MAXS)
+		more = more or #list > n
 		for i = 1, n do
 			local k = list[i]
 			keys[i] = k
-			local _, tier = Cfg.parseKey(k)
-			local b = Instance.new("TextButton")
-			b.Text = ""
-			b.AutoButtonColor = true
+			local b = cell(row, k, cnt[k] or 0, hold, i)
 			b.LayoutOrder = i
-			b.Size = UDim2.fromOffset(SLOT, SLOT)
-			b.BackgroundColor3 = if k == hold then Color3.fromRGB(255, 225, 120) else Color3.fromRGB(255, 246, 225)
-			b.Parent = row
-			round(b, 12)
-			stroke(b, if k == hold then 4 else 3, if tier > 0 then Cfg.TIER_COL[tier + 1] else Color3.fromRGB(60, 36, 18))
-			sushiVP(b, k, SLOT - 6, UDim2.fromOffset(3, 1), true)
-			if (cnt[k] or 0) > 1 then
-				local c = txt(b, UDim2.fromOffset(40, 18), UDim2.new(1, -3, 1, -1), 15, Color3.new(1, 1, 1), Vector2.new(1, 1))
-				c.Text = "×" .. cnt[k]
-				c.TextXAlignment = Enum.TextXAlignment.Right
-				c.TextStrokeTransparency = 0
-				c.ZIndex = 15
-			end
-			-- キーボードの 1〜8
-			local nl = txt(b, UDim2.fromOffset(16, 16), UDim2.fromOffset(4, 2), 13, Color3.fromRGB(120, 80, 40))
-			nl.Text = tostring(i)
-			nl.TextStrokeTransparency = 1
-			nl.ZIndex = 15
 			b.Activated:Connect(function()
 				pick(k)
 			end)
 		end
-		if #list > MAXS then
-			-- のこりは ネタ帳で
-			local more, ml = btn(row, "+" .. (#list - MAXS), UDim2.fromOffset(SLOT, SLOT), UDim2.new(), Color3.fromRGB(150, 98, 52))
-			more.LayoutOrder = 99
-			ml.TextSize = 20
-			more.Activated:Connect(function()
-				bookF.Visible = true
+		if more then
+			local mb = act("+" .. (#list - n) .. "\nぜんぶ", Color3.fromRGB(150, 98, 52), 99, function()
+				allF.Visible = true
+				drawAll()
+			end)
+			mb.Name = "More"
+		end
+		if inPlot then
+			act("下駄に\nならべる", Color3.fromRGB(70, 170, 70), 100, function()
+				local g = string.split(tostring(me:GetAttribute("Geta") or ""), ",")
+				local first = 1
+				for j, k in g do
+					if k == "" then
+						first = j
+						break
+					end
+				end
+				openGeta(first)
+			end)
+			act("サイド\n棚", Color3.fromRGB(230, 140, 50), 101, function()
+				if Cine.openShelf then
+					Cine.openShelf()
+				end
 			end)
 		end
-		local w = math.max(1, n + (if #list > MAXS then 1 else 0))
+		local w = 0
+		for _, c in row:GetChildren() do
+			if c:IsA("GuiObject") then
+				w += 1
+			end
+		end
+		w = math.max(1, w)
 		bar.Size = UDim2.fromOffset(12 + w * SLOT + (w - 1) * 6, SLOT + 12)
 	end
 	UIS.InputBegan:Connect(function(input, gp)
@@ -5645,45 +5760,15 @@ task.spawn(function()
 		local inPlot = Cine.inPlot == true
 		bar.Visible = mode == "idle" and (#list > 0 or inPlot) and prof ~= nil and not Cine.near
 		local parts = { hold }
-		for i = 1, math.min(#list, MAXS + 1) do
+		for i = 1, #list do
 			parts[i + 1] = list[i] .. "=" .. cnt[list[i]]
 		end
-		local s0 = table.concat(parts, ",") .. "#" .. #list .. (if inPlot then "P" else "")
+		local s0 = table.concat(parts, ",") .. "#" .. #list .. (if inPlot then "P" else "") .. math.floor(cam.ViewportSize.X)
 		if s0 ~= sig then
 			sig = s0
-			rebuild(list, cnt, hold)
-			if inPlot then
-				-- 自分の店では 右はしに「ならべる」（下駄の窓を開く）
-				local nb, nl = btn(row, "ならべる", UDim2.fromOffset(96, SLOT), UDim2.new(), GREEN)
-				nb.LayoutOrder = 100
-				nl.TextSize = 18
-				nb.Activated:Connect(function()
-					local g = string.split(tostring(me:GetAttribute("Geta") or ""), ",")
-					local first = 1
-					for j, k in g do
-						if k == "" then
-							first = j
-							break
-						end
-					end
-					openGeta(first)
-				end)
-				-- サイド棚
-				local sbB, sbL = btn(row, "サイド棚", UDim2.fromOffset(96, SLOT), UDim2.new(), Color3.fromRGB(230, 150, 50))
-				sbB.LayoutOrder = 101
-				sbL.TextSize = 17
-				sbB.Activated:Connect(function()
-					if Cine.openShelf then
-						Cine.openShelf()
-					end
-				end)
-				local n = 0
-				for _, c in row:GetChildren() do
-					if c:IsA("GuiObject") and c ~= nb and c ~= sbB then
-						n += 1
-					end
-				end
-				bar.Size = UDim2.fromOffset(12 + n * (SLOT + 6) + 96 * 2 + 6, SLOT + 12)
+			rebuild(list, cnt, hold, inPlot)
+			if allF.Visible then
+				drawAll()
 			end
 		end
 	end)
