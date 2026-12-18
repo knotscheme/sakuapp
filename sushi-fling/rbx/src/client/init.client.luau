@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v56"
+verL.Text = "v57"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -1598,7 +1598,7 @@ local function launch()
 	sfx("sfx_stop")
 	sfx("sfx_throw", 0.7)
 	gauge.Visible = false
-	st = Flight.new(prof.arm, wasE(), gVal, Cfg.gateX(prof.gate or 1))
+	st = Flight.new(prof.arm, wasE(), gVal, Cfg.gateX(prof.gate or 1), Cfg.yakumi(prof.yk).mul)
 	barShow(true, Cfg.gateX(prof.gate or 1))
 	prevX, prevY = Cfg.LAUNCH.X, Cfg.LAUNCH.Y
 	gateShown = false
@@ -1631,7 +1631,7 @@ local function launch()
 	setBanner(1)
 	mulL.Visible = false
 	mainLook("btnWasabi", false)
-	mainL.Text = "わさび ×" .. (wasE() + 1)
+	mainL.Text = Cfg.yakumi(prof.yk).n .. " ×" .. (wasE() + 1)
 	-- 飛んでいるあいだは わさびボタンを右下へ（寿司が見えるように）
 	mainB.AnchorPoint = Vector2.new(1, 1)
 	mainB.Position = UDim2.new(1, -170, 1, -40)
@@ -1725,11 +1725,11 @@ RunService.RenderStepped:Connect(function(dt)
 			if used then
 				table.insert(taps, s.frame)
 				local left = s.was - s.used
-				mainL.Text = "わさび ×" .. left
+				mainL.Text = Cfg.yakumi(prof and prof.yk).n .. " ×" .. left
 				if left <= 0 then
 					mainLook("btnWasabi", true)
 				end
-				popText("わさびブースト！", GREEN, "fxSplash")
+				popText(Cfg.yakumi(prof and prof.yk).n .. "ブースト！", Cfg.yakumi(prof and prof.yk).col, "fxSplash")
 				predDone = false
 				focusX = nil
 				flashFace(sushi, 7, 0.6)
@@ -1739,6 +1739,7 @@ RunService.RenderStepped:Connect(function(dt)
 				local rice = sushi and (sushi :: Model):FindFirstChild("Rice")
 				local pe = rice and rice:FindFirstChild("Wasabi")
 				if pe and pe:IsA("ParticleEmitter") then
+					pe.Color = ColorSequence.new(Cfg.yakumi(prof and prof.yk).col)
 					pe:Emit(30)
 				end
 			end
@@ -1915,7 +1916,7 @@ end
 
 -- ===== ほかの人の投げ（同じ手順で飛ばす）=====
 local function replay(m: any)
-	local s = Flight.new(m.arm or 0, m.was or 0, m.g or 0.5, m.gx)
+	local s = Flight.new(m.arm or 0, m.was or 0, m.g or 0.5, m.gx, m.ym)
 	local set: { [number]: boolean } = {}
 	for _, f in (m.taps or {}) do
 		set[f] = true
@@ -2821,7 +2822,7 @@ norenB.Activated:Connect(function()
 	end
 	local lv = prof.noren or 0
 	local ok = prof.gate >= Cfg.NOREN_GATE
-	norenT.Text = "コイン・強化・行けたステージ・レーンの皿が はじめから。\n<b>ネタはぜんぶ残る！</b>\nかせぎ ×" .. Cfg.norenMul(lv) .. " → <font color=\"#FFD228\">×" .. Cfg.norenMul(lv + 1) .. "</font>"
+	norenT.Text = "コイン・強化・薬味・行けたステージ・下駄の数が はじめから。\n<b>ネタはぜんぶ残る！</b>\nかせぎ ×" .. Cfg.norenMul(lv) .. " → <font color=\"#FFD228\">×" .. Cfg.norenMul(lv + 1) .. "</font>"
 		.. (if ok then "" else "\n<font color=\"#FF7070\">" .. Cfg.AREAS[Cfg.NOREN_GATE].name .. "まで飛ぶとできる</font>")
 	norenGo.Visible = ok
 	norenGoL.Text = (lv + 2) .. "号店を出す！"
@@ -2829,6 +2830,14 @@ norenB.Activated:Connect(function()
 end)
 
 ev.OnClientEvent:Connect(function(m: any)
+	if m.t == "ykGot" then
+		local y = Cfg.yakumi(m.lv)
+		sfx("sfx_glow", 0.8)
+		popText(y.n .. " を手に入れた！", y.col, "fxSpark")
+		if Cine.ykDraw then
+			task.defer(Cine.ykDraw)
+		end
+	end
 	if type(m) ~= "table" then
 		return
 	end
@@ -3735,4 +3744,132 @@ do
 			TS:Create(white, TweenInfo.new(0.4), { BackgroundTransparency = 1 }):Play()
 		end)
 	end
+end
+
+-- 薬味屋：いい薬味を買うと わさびブーストが強くなる（買ったら それを使う）
+do
+	local yakF = panel(640, 450, "薬味屋", 30)
+	local sc = Instance.new("ScrollingFrame")
+	sc.BackgroundTransparency = 1
+	sc.BorderSizePixel = 0
+	sc.Size = UDim2.new(1, -30, 1, -66)
+	sc.Position = UDim2.fromOffset(15, 54)
+	sc.ScrollBarThickness = 8
+	sc.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	sc.CanvasSize = UDim2.new()
+	sc.ZIndex = 31
+	sc.Parent = yakF
+	local lay = Instance.new("UIListLayout")
+	lay.Padding = UDim.new(0, 8)
+	lay.SortOrder = Enum.SortOrder.LayoutOrder
+	lay.Parent = sc
+	local function short(n: number): string
+		if n >= 1e8 then
+			return (math.floor(n / 1e7) / 10) .. "億"
+		elseif n >= 1e4 then
+			return (math.floor(n / 1e3) / 10) .. "万"
+		end
+		return tostring(n)
+	end
+	local function draw()
+		for _, c in sc:GetChildren() do
+			if c:IsA("GuiObject") then
+				c:Destroy()
+			end
+		end
+		local lv = (prof and prof.yk) or 1
+		for i, y in Cfg.YAKUMI do
+			local row = Instance.new("Frame")
+			row.BackgroundColor3 = CREAM
+			row.Size = UDim2.new(1, -12, 0, 84)
+			row.LayoutOrder = i
+			row.ZIndex = 31
+			row.Parent = sc
+			round(row, 12)
+			skin(row, "ui_card")
+			local ic = img(row, y.img, UDim2.fromOffset(76, 68), UDim2.fromOffset(6, 8))
+			ic.ScaleType = Enum.ScaleType.Fit
+			ic.ZIndex = 32
+			local locked = i > lv + 1
+			if locked then
+				ic.ImageColor3 = Color3.fromRGB(60, 60, 60)
+			end
+			local l = txt(row, UDim2.new(0, 300, 1, 0), UDim2.fromOffset(92, 0), 20, Color3.fromRGB(80, 45, 20))
+			l.TextStrokeTransparency = 1
+			l.RichText = true
+			l.TextXAlignment = Enum.TextXAlignment.Left
+			l.ZIndex = 32
+			l.Text = (if locked then "？？？" else y.n) .. "\n<font size=\"15\" color=\"#2E9640\">ブーストの強さ ×" .. y.mul .. "</font>"
+			local label, col, can = "", Color3.fromRGB(150, 150, 150), false
+			if i == lv then
+				label = "つかっている"
+				col = Color3.fromRGB(60, 150, 220)
+			elseif i < lv then
+				label = "持っている"
+			elseif i == lv + 1 then
+				can = prof ~= nil and prof.coins >= y.cost
+				label = short(y.cost) .. " コイン"
+				col = if can then GREEN else Color3.fromRGB(150, 150, 150)
+			else
+				label = "まだ買えない"
+			end
+			local b = btn(row, label, UDim2.fromOffset(180, 52), UDim2.new(1, -10, 0.5, 0), col, Vector2.new(1, 0.5))
+			b.ZIndex = 32
+			for _, d in b:GetDescendants() do
+				if d:IsA("GuiObject") then
+					d.ZIndex = 33
+				end
+			end
+			if i == lv + 1 then
+				b.Activated:Connect(function()
+					if prof and prof.coins >= y.cost then
+						ev:FireServer({ t = "buy", k = "yk" })
+					else
+						sfx("sfx_miss", 0.5)
+						popText("コインが たりない", RED)
+					end
+				end)
+			end
+		end
+	end
+	Cine.ykDraw = function()
+		if yakF.Visible then
+			draw()
+		end
+	end
+	-- ほかの窓と 1 つずつ
+	table.insert(modals, yakF)
+	yakF:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not yakF.Visible then
+			return
+		end
+		local us = yakF:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
+		us.Parent = yakF
+		us.Scale = 0.8
+		TS:Create(us, TweenInfo.new(0.28, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+		for _, o in modals do
+			if o ~= yakF and o.Visible then
+				o.Visible = false
+			end
+		end
+	end)
+	game:GetService("ProximityPromptService").PromptTriggered:Connect(function(pr)
+		if pr.Name == "YakumiPrompt" and mode == "idle" then
+			sfx("sfx_open")
+			yakF.Visible = true
+			draw()
+		end
+	end)
+	-- お金が変わったら 買えるかどうかを 描きなおす
+	local last = ""
+	RunService.Heartbeat:Connect(function()
+		if yakF.Visible and prof then
+			local nx = Cfg.YAKUMI[(prof.yk or 1) + 1]
+			local key = (prof.yk or 1) .. ":" .. tostring(nx ~= nil and prof.coins >= nx.cost)
+			if key ~= last then
+				last = key
+				draw()
+			end
+		end
+	end)
 end

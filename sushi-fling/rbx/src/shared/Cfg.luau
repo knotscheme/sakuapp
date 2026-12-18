@@ -7,7 +7,7 @@ C.XS = 2 -- 横の広さ（エリアを長くした倍率）
 C.LAUNCH = Vector3.new(8, 6, 0) -- 屋台のカウンター（ここから +X へ飛ぶ）
 C.ANGLE = 40 -- 投げる角度（度）
 C.V0 = 45 -- 最初の速さ
-C.V_ARM = 1.8 -- うで力 1 レベルで増える速さ（少しずつ遠くへ）
+C.V_ARM = 1.6 -- うで力 1 レベルで増える速さ（少しずつ遠くへ）
 C.G = 30 -- 重力
 C.DRAG = 0.04 -- 空気のブレーキ（少しだけ）
 C.GROUND_Y = 0.6 -- 着地の高さ
@@ -15,8 +15,23 @@ C.MAX_FRAMES = 60 * 40 -- 最長 40 秒
 C.PERFECT_ZONE = 0.08 -- ゲージの真ん中のパーフェクトのはば（0〜1）
 
 -- わさびブースト
-C.WASABI_VX = 8
-C.WASABI_VY = 14
+-- ふつうのわさびは弱め。薬味屋で いい薬味を買うと強くなる（YAKUMI の mul をかける）
+C.WASABI_VX = 5
+C.WASABI_VY = 9
+export type Yakumi = { id: string, n: string, mul: number, cost: number, col: Color3, img: string }
+C.YAKUMI = {
+	{ id = "wasabi", n = "わさび", mul = 1, cost = 0, col = Color3.fromRGB(140, 220, 60), img = "y_wasabi" },
+	{ id = "gari", n = "ガリ", mul = 1.25, cost = 5000, col = Color3.fromRGB(255, 170, 170), img = "y_gari" },
+	{ id = "karashi", n = "からし", mul = 1.5, cost = 60000, col = Color3.fromRGB(255, 205, 40), img = "y_karashi" },
+	{ id = "yuzu", n = "ゆずこしょう", mul = 1.8, cost = 800000, col = Color3.fromRGB(170, 200, 60), img = "y_yuzu" },
+	{ id = "sansho", n = "さんしょう", mul = 2.1, cost = 10000000, col = Color3.fromRGB(90, 160, 60), img = "y_sansho" },
+	{ id = "hon", n = "本わさび", mul = 2.5, cost = 120000000, col = Color3.fromRGB(120, 200, 90), img = "y_hon" },
+	{ id = "kin", n = "金のわさび", mul = 3, cost = 1500000000, col = Color3.fromRGB(255, 210, 60), img = "y_kin" },
+	{ id = "niji", n = "虹のわさび", mul = 3.6, cost = 20000000000, col = Color3.fromRGB(255, 140, 220), img = "y_niji" },
+} :: { Yakumi }
+function C.yakumi(lv: number?): Yakumi
+	return C.YAKUMI[math.clamp(math.floor(lv or 1), 1, #C.YAKUMI)]
+end
 C.TAP_GAP = 15 -- 連打できる間隔（フレーム）
 
 -- 跳ねるかさ（道のまん中に立っている）
@@ -167,7 +182,7 @@ end
 C.LANE_START = 5 -- 最初の皿の数
 C.LANE_MAX = 25 -- 増やせる回数
 function C.laneCost(lv: number): number
-	return math.floor(100 * 1.6 ^ lv)
+	return math.floor(150 * 2 ^ lv)
 end
 -- 陣地と下駄（6 人まで。通りの左右に 3 つずつ）
 C.PLOT_SIZE = 56
@@ -366,10 +381,10 @@ C.DIST_COIN = 0.1 -- 1m あたり
 C.ARM_MAX = 200
 C.WAS_MAX = 9 -- わさびは 1 + レベル 回
 function C.armCost(lv: number): number
-	return math.floor(15 * 1.14 ^ lv)
+	return math.floor(15 * 1.25 ^ lv)
 end
 function C.wasCost(lv: number): number
-	return math.floor(120 * 2.3 ^ lv)
+	return math.floor(150 * 3.2 ^ lv)
 end
 
 return C

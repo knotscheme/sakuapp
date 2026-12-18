@@ -1179,13 +1179,76 @@ local function drawBoard()
 	boardTxt.Text = s
 end
 
+
+-- 薬味屋（みんなで使うお店。投げる屋台の近く、通りの左側）
+local function buildYakumi()
+	local f = Instance.new("Folder")
+	f.Name = "Yakumi"
+	f.Parent = root
+	local C = Vector3.new(-8, 0, 21)
+	local wood = Color3.fromRGB(150, 100, 60)
+	local function at(x: number, y: number, z: number): CFrame
+		return CFrame.new(C + Vector3.new(x, y, z))
+	end
+	-- 床・カウンター
+	part(Vector3.new(14, 0.4, 9), at(0, 0.2, 1), Color3.fromRGB(205, 180, 140), f)
+	local counter = part(Vector3.new(12, 3.6, 2.2), at(0, 1.8, -2), wood, f)
+	counter.CanCollide = true
+	part(Vector3.new(12.4, 0.4, 2.6), at(0, 3.8, -2), Color3.fromRGB(235, 210, 170), f)
+	-- 柱と屋根（みどり）
+	for _, x in { -6.2, 6.2 } do
+		for _, z in { -3, 4.5 } do
+			local pl = part(Vector3.new(0.7, 10, 0.7), at(x, 5, z), wood, f)
+			pl.CanCollide = true
+		end
+	end
+	part(Vector3.new(14.6, 0.7, 10), at(0, 10.4, 0.8) * CFrame.Angles(math.rad(8), 0, 0), Color3.fromRGB(70, 140, 70), f)
+	-- のれん（みどり 4 枚）
+	for i = 0, 3 do
+		part(Vector3.new(2.6, 2.4, 0.15), at(-4.2 + i * 2.8, 8.6, -3.1), Color3.fromRGB(50, 120, 60), f)
+	end
+	-- 看板（文字が つぶれないように スタッドあたりのピクセルで）
+	local sign = part(Vector3.new(9, 2.4, 0.4), at(0, 12.2, -3.2), Color3.fromRGB(250, 240, 220), f)
+	local sg = Instance.new("SurfaceGui")
+	sg.Face = Enum.NormalId.Front
+	sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	sg.PixelsPerStud = 40
+	sg.LightInfluence = 0
+	sg.Parent = sign
+	local l = Instance.new("TextLabel")
+	l.Size = UDim2.fromScale(1, 1)
+	l.BackgroundTransparency = 1
+	l.Font = Enum.Font.GothamBlack
+	l.TextScaled = true
+	l.TextColor3 = Color3.fromRGB(40, 90, 40)
+	l.Text = "薬味屋"
+	l.Parent = sg
+	local sg2 = sg:Clone()
+	sg2.Face = Enum.NormalId.Back
+	sg2.Parent = sign
+	-- たなの つぼ（いろいろな薬味）
+	for i, y in Cfg.YAKUMI do
+		local x = -5 + (i - 1) * (10 / (#Cfg.YAKUMI - 1))
+		part(Vector3.new(1.1, 1.2, 1.1), at(x, 4.6, -2), y.col, f, Enum.PartType.Cylinder).CFrame = at(x, 4.6, -2) * CFrame.Angles(0, 0, math.rad(90))
+	end
+	-- 話しかける
+	local pp = Instance.new("ProximityPrompt")
+	pp.Name = "YakumiPrompt"
+	pp.ActionText = "薬味を見る"
+	pp.ObjectText = "薬味屋"
+	pp.HoldDuration = 0
+	pp.MaxActivationDistance = 14
+	pp.RequiresLineOfSight = false
+	pp.Parent = counter
+end
+
 function M.build()
 	local f = Instance.new("Folder")
 	f.Name = "SF_World"
 	f.Parent = workspace
 	root = f
 	-- どれかが失敗しても、ほかとゲームは動くように
-	for _, step in { { "ground", buildGround }, { "shop", buildShop }, { "plots", buildPlots }, { "sides", buildStage }, { "bouncers", buildBouncers }, { "customers", buildCustomers }, { "board", buildBoard }, { "draw", drawBoard } } do
+	for _, step in { { "ground", buildGround }, { "shop", buildShop }, { "yakumi", buildYakumi }, { "plots", buildPlots }, { "sides", buildStage }, { "bouncers", buildBouncers }, { "customers", buildCustomers }, { "board", buildBoard }, { "draw", drawBoard } } do
 		local ok, err = pcall(step[2] :: () -> ())
 		if not ok then
 			warn("[SF] build " .. (step[1] :: string) .. " failed: " .. tostring(err))

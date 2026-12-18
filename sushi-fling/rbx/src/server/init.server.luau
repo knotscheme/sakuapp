@@ -21,7 +21,7 @@ if not okW then
 end
 
 -- セーブデータ
-type Prof = { coins: number, best: number, arm: number, was: number, n: number, inv: { [string]: number }, gate: number, lane: number, noren: number, dday: number, streak: number, codes: { [string]: boolean }, boost: number, rcpt: { string }, xs: number, gv: number, geta: { string }, gm: number }
+type Prof = { coins: number, best: number, arm: number, was: number, n: number, inv: { [string]: number }, gate: number, lane: number, noren: number, dday: number, streak: number, codes: { [string]: boolean }, boost: number, rcpt: { string }, xs: number, gv: number, geta: { string }, gm: number, yk: number }
 local store: DataStore? = nil
 local bestStore: OrderedDataStore? = nil
 pcall(function()
@@ -38,7 +38,7 @@ local vipConn: { [number]: boolean } = {}
 local vipTag: (Player) -> ()
 
 local function fresh(): Prof
-	return { coins = 0, best = 0, arm = 0, was = 0, n = 0, inv = {}, gate = 1, lane = 0, noren = 0, dday = 0, streak = 0, codes = {}, boost = 0, rcpt = {}, xs = Cfg.XS, gv = 2, geta = {}, gm = 0 }
+	return { coins = 0, best = 0, arm = 0, was = 0, n = 0, inv = {}, gate = 1, lane = 0, noren = 0, dday = 0, streak = 0, codes = {}, boost = 0, rcpt = {}, xs = Cfg.XS, gv = 2, geta = {}, gm = 0, yk = 1 }
 end
 
 local function fix(d: any): Prof
@@ -53,6 +53,7 @@ local function fix(d: any): Prof
 	end
 	p.arm = math.clamp(math.floor(p.arm), 0, Cfg.ARM_MAX)
 	p.was = math.clamp(math.floor(p.was), 0, Cfg.WAS_MAX)
+	p.yk = math.clamp(math.floor(p.yk), 1, #Cfg.YAKUMI)
 	-- エリアを長くする前の記録は、同じ場所になるように倍にする
 	if type(d) == "table" and d.xs == nil then
 		p.best = (tonumber(p.best) or 0) * Cfg.XS
@@ -516,7 +517,8 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 		end
 		local gx: number? = nil -- ゲートはなし
 		local we = wasEff(p)
-		local r = Flight.sim(p.arm, we, g, taps, gx)
+		local ym = Cfg.yakumi(p.yk).mul
+		local r = Flight.sim(p.arm, we, g, taps, gx, ym)
 		-- 連打よけ：飛んでいた時間くらいは間があいているはず
 		local t = os.clock()
 		if lastThrow[uid] and t - lastThrow[uid] < math.max(1.2, r.frames * Flight.DT * 0.7) then
@@ -584,7 +586,7 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 		-- ほかの人にも見せる（同じ手順で飛ばす）
 		for _, o in Players:GetPlayers() do
 			if o ~= plr then
-				ev:FireClient(o, { t = "other", u = uid, arm = p.arm, was = we, g = g, taps = taps, cust = r.cust, gx = gx })
+				ev:FireClient(o, { t = "other", u = uid, arm = p.arm, was = we, g = g, taps = taps, cust = r.cust, gx = gx, ym = ym })
 			end
 		end
 	elseif m.t == "buy" then
@@ -599,6 +601,14 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 			if p.coins >= cost then
 				p.coins -= cost
 				p.lane += 1
+			end
+		elseif m.k == "yk" and p.yk < #Cfg.YAKUMI then
+			-- 薬味屋：つぎの薬味を買う（買ったらそれを使う）
+			local cost = Cfg.YAKUMI[p.yk + 1].cost
+			if p.coins >= cost then
+				p.coins -= cost
+				p.yk += 1
+				ev:FireClient(plr, { t = "ykGot", lv = p.yk })
 			end
 		elseif m.k == "was" and p.was < Cfg.WAS_MAX then
 			local cost = Cfg.wasCost(p.was)
@@ -669,7 +679,7 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 		-- のれん分け
 		if p.gate >= Cfg.NOREN_GATE then
 			p.noren += 1
-			p.coins, p.arm, p.was, p.gate, p.lane = 0, 0, 0, 1, 0
+			p.coins, p.arm, p.was, p.gate, p.lane, p.yk = 0, 0, 0, 1, 0, 1
 			ev:FireClient(plr, { t = "noren", lv = p.noren })
 		end
 		send(plr)

@@ -82,4 +82,12 @@ return {
 	ui_plank = "rbxassetid://77740213243093",
 	ui_red = "rbxassetid://88885355322962",
 	ui_yellow = "rbxassetid://134183290855540",
+	y_gari = "rbxassetid://112061849795094",
+	y_hon = "rbxassetid://135493097487309",
+	y_karashi = "rbxassetid://70479875880209",
+	y_kin = "rbxassetid://124764944328510",
+	y_niji = "rbxassetid://72798875567502",
+	y_sansho = "rbxassetid://89450500022029",
+	y_wasabi = "rbxassetid://94208956621159",
+	y_yuzu = "rbxassetid://115277009733710",
 } :: { [string]: string }

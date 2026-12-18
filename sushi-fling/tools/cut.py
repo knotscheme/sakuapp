@@ -80,3 +80,5 @@ grid('assets/raw/icons.png', 3, 2, ['ic_book', 'ic_code', 'ic_shop', 'ic_snd', '
 grid('assets/raw/uikit.png', 3, 3, ['ui_frame', 'ui_card', 'ui_banner', 'ui_green', 'ui_red', 'ui_yellow', 'ui_gray', 'ui_close', 'ui_plank'])
 grid('assets/raw/stages.png', 3, 2, ['st1', 'st2', 'st3', 'st4', 'st5', 'st6'])
 grid('assets/raw/stages2.png', 3, 2, ['st_fest', 'st_beach', 'st_bamboo', 'st_onsen', 'st_snow', 'st_galaxy'])
+# 薬味屋の薬味（Cfg.YAKUMI の順）
+grid('assets/raw/yakumi.png', 4, 2, ['y_wasabi', 'y_gari', 'y_karashi', 'y_yuzu', 'y_sansho', 'y_hon', 'y_kin', 'y_niji'])
