@@ -562,6 +562,90 @@ task.spawn(function()
 	end
 end)
 
+-- ===== トレード（同じサーバーの人と 寿司を 交換）=====
+type Trade = { a: Player, b: Player, off: { [Player]: { [string]: number } }, ok: { [Player]: boolean }, ver: number }
+local TR = {
+	by = {} :: { [number]: Trade },
+	req = {} :: { [number]: { from: number, t: number } }, -- 申しこまれた人 → 申しこんだ人
+	last = {} :: { [number]: number },
+}
+-- 出せる数：持っている数 − 下駄に置いた数 − 手に持っている 1 つ
+function TR.avail(plr: Player, k: string): number
+	local p = profs[plr.UserId]
+	if not p then
+		return 0
+	end
+	fixGeta(p)
+	local n = p.inv[k] or 0
+	for _, x in p.geta do
+		if x == k then
+			n -= 1
+		end
+	end
+	if hold[plr.UserId] == k then
+		n -= 1
+	end
+	return math.max(0, n)
+end
+function TR.other(t: Trade, plr: Player): Player
+	return if t.a == plr then t.b else t.a
+end
+function TR.upd(t: Trade, cd: number?)
+	for _, pl in { t.a, t.b } do
+		local o = TR.other(t, pl)
+		ev:FireClient(pl, { t = "trUpd", me = t.off[pl], them = t.off[o], okMe = t.ok[pl] == true, okThem = t.ok[o] == true, cd = cd })
+	end
+end
+function TR.close(t: Trade, why: string)
+	for _, pl in { t.a, t.b } do
+		if TR.by[pl.UserId] == t then
+			TR.by[pl.UserId] = nil
+		end
+		ev:FireClient(pl, { t = "trClose", why = why })
+	end
+end
+function TR.run(t: Trade)
+	-- もう一度 数を たしかめてから いっぺんに 交換
+	for _, pl in { t.a, t.b } do
+		if not pl.Parent or not profs[pl.UserId] then
+			TR.close(t, "相手が いなくなりました")
+			return
+		end
+		for k, n in t.off[pl] do
+			if TR.avail(pl, k) < n then
+				t.ok[t.a], t.ok[t.b] = false, false
+				TR.upd(t)
+				return
+			end
+		end
+	end
+	local pa, pb = profs[t.a.UserId], profs[t.b.UserId]
+	for _, pr in { { t.a, pa, pb }, { t.b, pb, pa } } do
+		local giver, from, to = pr[1] :: Player, pr[2] :: Prof, pr[3] :: Prof
+		for k, n in t.off[giver] do
+			from.inv[k] = (from.inv[k] or 0) - n
+			if from.inv[k] <= 0 then
+				from.inv[k] = nil
+			end
+			to.inv[k] = (to.inv[k] or 0) + n
+		end
+	end
+	for _, pl in { t.a, t.b } do
+		TR.by[pl.UserId] = nil
+		local o = TR.other(t, pl)
+		ev:FireClient(pl, { t = "trDone", got = t.off[o], n = o.DisplayName })
+		send(pl)
+	end
+end
+Players.PlayerRemoving:Connect(function(plr)
+	local t = TR.by[plr.UserId]
+	if t then
+		TR.close(t, "相手が いなくなりました")
+	end
+	TR.req[plr.UserId] = nil
+	TR.last[plr.UserId] = nil
+end)
+
 ev.OnServerEvent:Connect(function(plr: Player, m: any)
 	local uid = plr.UserId
 	local p = profs[uid]
@@ -770,6 +854,77 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 			end
 		end
 		send(plr)
+	elseif m.t == "trReq" then
+		-- 申しこむ
+		local to = if type(m.u) == "number" then Players:GetPlayerByUserId(m.u) else nil
+		local now = os.clock()
+		if to and to ~= plr and profs[to.UserId] and not TR.by[uid] and not TR.by[to.UserId] and now - (TR.last[uid] or 0) > 3 then
+			TR.last[uid] = now
+			TR.req[to.UserId] = { from = uid, t = now }
+			ev:FireClient(to, { t = "trAsk", u = uid, n = plr.DisplayName })
+			ev:FireClient(plr, { t = "trSent", n = to.DisplayName })
+		end
+	elseif m.t == "trAns" then
+		-- 申しこみに こたえる
+		local rq = TR.req[uid]
+		TR.req[uid] = nil
+		local from = rq and Players:GetPlayerByUserId(rq.from)
+		if rq and from and type(m.u) == "number" and m.u == rq.from and os.clock() - rq.t < 30 then
+			if m.ok == true and not TR.by[uid] and not TR.by[from.UserId] and profs[from.UserId] then
+				local t: Trade = { a = from, b = plr, off = { [from] = {}, [plr] = {} }, ok = {}, ver = 0 }
+				TR.by[uid] = t
+				TR.by[from.UserId] = t
+				ev:FireClient(from, { t = "trOpen", u = uid, n = plr.DisplayName })
+				ev:FireClient(plr, { t = "trOpen", u = from.UserId, n = from.DisplayName })
+				TR.upd(t)
+			else
+				ev:FireClient(from, { t = "trClose", why = plr.DisplayName .. " さんに ことわられました" })
+			end
+		end
+	elseif m.t == "trSet" then
+		-- 出す寿司の数を かえる
+		local t = TR.by[uid]
+		local k = if type(m.k) == "string" then m.k else ""
+		local n = if type(m.n) == "number" and m.n == m.n then math.floor(m.n) else 0
+		if t and k ~= "" and Cfg.parseKey(k) then
+			local off = t.off[plr]
+			local kinds = 0
+			for _ in off do
+				kinds += 1
+			end
+			n = math.clamp(n, 0, TR.avail(plr, k))
+			if n > 0 and not off[k] and kinds >= 8 then
+				return
+			end
+			off[k] = if n > 0 then n else nil
+			t.ok[t.a], t.ok[t.b] = false, false
+			t.ver += 1
+			TR.upd(t)
+		end
+	elseif m.t == "trOk" then
+		local t = TR.by[uid]
+		if t then
+			t.ok[plr] = m.ok == true
+			if t.ok[t.a] and t.ok[t.b] then
+				-- ふたりとも OK：3 びょう 待ってから 交換（そのあいだに かわったら やりなおし）
+				t.ver += 1
+				local v = t.ver
+				TR.upd(t, 3)
+				task.delay(3, function()
+					if TR.by[t.a.UserId] == t and t.ver == v and t.ok[t.a] and t.ok[t.b] then
+						TR.run(t)
+					end
+				end)
+			else
+				t.ver += 1
+				TR.upd(t)
+			end
+		end
+	elseif m.t == "trEnd" then
+		local t = TR.by[uid]
+		if t then
+			TR.close(t, plr.DisplayName .. " さんが やめました")
+		end
 	elseif m.t == "rareT" then
 		-- 作者だけ：レア演出テストの オン／オフ
 		if plr:GetAttribute("Dev") then

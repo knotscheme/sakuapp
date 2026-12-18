@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v95"
+verL.Text = "v96"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -6543,5 +6543,355 @@ task.spawn(function()
 	b.Activated:Connect(function()
 		sfx("sfx_tap")
 		ev:FireServer({ t = "rareT" })
+	end)
+end)
+
+-- ===== トレード：ほかの人に 近づいて「トレード」→ 寿司どうしを 交換 =====
+task.spawn(function()
+	local GRAY = Color3.fromRGB(140, 140, 150)
+	local DARK = Color3.fromRGB(80, 45, 20)
+	local SLOT = 64
+	-- ほかの人の 体に「トレード」ボタン（近づくと出る）
+	local prompts: { [Player]: ProximityPrompt } = {}
+	local function addPrompt(pl: Player)
+		if pl == me then
+			return
+		end
+		local function onChar(ch: Model)
+			local hrp = ch:WaitForChild("HumanoidRootPart", 10)
+			if not hrp then
+				return
+			end
+			local old = prompts[pl]
+			if old then
+				old:Destroy()
+			end
+			local pp = Instance.new("ProximityPrompt")
+			pp.Name = "TradePrompt"
+			pp.ActionText = "トレード"
+			pp.ObjectText = pl.DisplayName
+			pp.KeyboardKeyCode = Enum.KeyCode.T
+			pp.HoldDuration = 0.25
+			pp.MaxActivationDistance = 12
+			pp.RequiresLineOfSight = false
+			pp.Parent = hrp
+			pp.Triggered:Connect(function()
+				ev:FireServer({ t = "trReq", u = pl.UserId })
+			end)
+			prompts[pl] = pp
+		end
+		if pl.Character then
+			task.spawn(onChar, pl.Character)
+		end
+		pl.CharacterAdded:Connect(onChar)
+	end
+	for _, pl in Players:GetPlayers() do
+		addPrompt(pl)
+	end
+	Players.PlayerAdded:Connect(addPrompt)
+	Players.PlayerRemoving:Connect(function(pl)
+		prompts[pl] = nil
+	end)
+
+	-- 申しこまれた ときの 小さな窓
+	local ask = Instance.new("Frame")
+	ask.AnchorPoint = Vector2.new(0.5, 0)
+	ask.Position = UDim2.new(0.5, 0, 0, 70)
+	ask.Size = UDim2.fromOffset(420, 120)
+	ask.BackgroundColor3 = NAVY
+	ask.Visible = false
+	ask.ZIndex = 60
+	ask.Parent = ui
+	round(ask, 14)
+	stroke(ask, 3)
+	local askL = txt(ask, UDim2.new(1, -20, 0, 50), UDim2.fromOffset(10, 6), 22, CREAM)
+	askL.ZIndex = 61
+	askL.TextWrapped = true
+	local yesB = btn(ask, "うける", UDim2.fromOffset(150, 46), UDim2.new(0.5, -160, 1, -56), GREEN)
+	local noB = btn(ask, "ことわる", UDim2.fromOffset(150, 46), UDim2.new(0.5, 10, 1, -56), RED)
+	yesB.ZIndex, noB.ZIndex = 61, 61
+	local askU = 0
+	local askTok = 0
+	local function answer(ok: boolean)
+		if askU ~= 0 then
+			ev:FireServer({ t = "trAns", u = askU, ok = ok })
+		end
+		askU = 0
+		ask.Visible = false
+	end
+	yesB.Activated:Connect(function()
+		sfx("sfx_tap")
+		answer(true)
+	end)
+	noB.Activated:Connect(function()
+		sfx("sfx_tap")
+		answer(false)
+	end)
+
+	-- トレードの窓
+	local win, closeX = panel(720, 450, "トレード", 50)
+	local function box(x: number, label: string): (Frame, TextLabel, TextLabel)
+		local f = Instance.new("Frame")
+		f.BackgroundColor3 = CREAM
+		f.BackgroundTransparency = 0.15
+		f.Position = UDim2.fromOffset(x, 56)
+		f.Size = UDim2.fromOffset(330, 190)
+		f.ZIndex = 51
+		f.Parent = win
+		round(f, 12)
+		local l = txt(f, UDim2.new(1, -16, 0, 26), UDim2.fromOffset(8, 4), 18, DARK)
+		l.Text = label
+		l.TextXAlignment = Enum.TextXAlignment.Left
+		l.TextStrokeTransparency = 1
+		l.ZIndex = 52
+		local okL = txt(f, UDim2.fromOffset(110, 26), UDim2.new(1, -8, 0, 4), 18, GRAY, Vector2.new(1, 0))
+		okL.TextXAlignment = Enum.TextXAlignment.Right
+		okL.TextStrokeTransparency = 1
+		okL.ZIndex = 52
+		local g = Instance.new("Frame")
+		g.Name = "G"
+		g.BackgroundTransparency = 1
+		g.Position = UDim2.fromOffset(8, 34)
+		g.Size = UDim2.new(1, -16, 1, -40)
+		g.ZIndex = 52
+		g.Parent = f
+		local gl = Instance.new("UIGridLayout")
+		gl.CellSize = UDim2.fromOffset(SLOT + 8, SLOT + 8)
+		gl.CellPadding = UDim2.fromOffset(6, 6)
+		gl.SortOrder = Enum.SortOrder.LayoutOrder
+		gl.Parent = g
+		return f, l, okL
+	end
+	local meF, _, meOk = box(20, "あなたが 出す")
+	local themF, themL, themOk = box(370, "あいてが 出す")
+	local bagL = txt(win, UDim2.new(1, -40, 0, 22), UDim2.fromOffset(20, 252), 17, CREAM)
+	bagL.Text = "かばん（タップで 出す／出したものを タップで もどす）"
+	bagL.TextXAlignment = Enum.TextXAlignment.Left
+	bagL.ZIndex = 51
+	local bagS = Instance.new("ScrollingFrame")
+	bagS.BackgroundTransparency = 1
+	bagS.BorderSizePixel = 0
+	bagS.Position = UDim2.fromOffset(20, 276)
+	bagS.Size = UDim2.new(1, -40, 0, SLOT + 18)
+	bagS.ScrollingDirection = Enum.ScrollingDirection.X
+	bagS.AutomaticCanvasSize = Enum.AutomaticSize.X
+	bagS.CanvasSize = UDim2.new()
+	bagS.ScrollBarThickness = 6
+	bagS.ZIndex = 51
+	bagS.Parent = win
+	local bl = Instance.new("UIListLayout")
+	bl.FillDirection = Enum.FillDirection.Horizontal
+	bl.Padding = UDim.new(0, 6)
+	bl.SortOrder = Enum.SortOrder.LayoutOrder
+	bl.Parent = bagS
+	local okB, okBL = btn(win, "OK", UDim2.fromOffset(200, 52), UDim2.new(0.5, -210, 1, -66), GREEN)
+	local quitB = btn(win, "やめる", UDim2.fromOffset(200, 52), UDim2.new(0.5, 10, 1, -66), RED)
+	okB.ZIndex, quitB.ZIndex = 52, 52
+	local cdL = txt(win, UDim2.fromOffset(300, 30), UDim2.new(0.5, 0, 1, -100), 22, YEL, Vector2.new(0.5, 0))
+	cdL.ZIndex = 52
+
+	local cur = { me = {} :: { [string]: number }, them = {} :: { [string]: number }, okMe = false, okThem = false }
+	local open = false
+	local function cell(parent: Instance, k: string, n: number, order: number, onTap: (() -> ())?)
+		local _, tier = Cfg.parseKey(k)
+		local b = Instance.new("TextButton")
+		b.Text = ""
+		b.AutoButtonColor = onTap ~= nil
+		b.LayoutOrder = order
+		b.Size = UDim2.fromOffset(SLOT + 8, SLOT + 8)
+		b.BackgroundColor3 = Color3.fromRGB(255, 246, 225)
+		b.ZIndex = 53
+		b.Parent = parent
+		round(b, 10)
+		stroke(b, 3, if tier > 0 then Cfg.TIER_COL[tier + 1] else Color3.fromRGB(60, 36, 18))
+		local vp = sushiVP(b, k, SLOT, UDim2.fromOffset(4, 2), true)
+		vp.ZIndex = 54
+		local c = txt(b, UDim2.fromOffset(44, 18), UDim2.new(1, -3, 1, -1), 15, Color3.new(1, 1, 1), Vector2.new(1, 1))
+		c.Text = "×" .. n
+		c.TextXAlignment = Enum.TextXAlignment.Right
+		c.TextStrokeTransparency = 0
+		c.ZIndex = 55
+		if onTap then
+			b.Activated:Connect(function()
+				sfx("sfx_tap", 0.6)
+				onTap()
+			end)
+		end
+	end
+	local function sorted(t: { [string]: number }): { string }
+		local l = {}
+		for k in t do
+			table.insert(l, k)
+		end
+		table.sort(l, function(a, b)
+			local ia, ib = Cfg.incOf(a), Cfg.incOf(b)
+			if ia ~= ib then
+				return ia > ib
+			end
+			return a < b
+		end)
+		return l
+	end
+	local function avail(): { [string]: number }
+		local placed: { [string]: number } = {}
+		local geta = tostring(me:GetAttribute("Geta") or "")
+		for _, k in (if geta == "" then {} else string.split(geta, ",")) do
+			if k ~= "" then
+				placed[k] = (placed[k] or 0) + 1
+			end
+		end
+		local hk = tostring(me:GetAttribute("Hold") or "")
+		local out: { [string]: number } = {}
+		for k, n in (prof and prof.inv or {}) do
+			local left = n - (placed[k] or 0) - (if hk == k then 1 else 0)
+			if left > 0 and Cfg.parseKey(k) then
+				out[k] = left
+			end
+		end
+		return out
+	end
+	local function draw()
+		for _, f in { meF:FindFirstChild("G"), themF:FindFirstChild("G"), bagS } do
+			for _, c in (f :: Instance):GetChildren() do
+				if c:IsA("GuiObject") then
+					c:Destroy()
+				end
+			end
+		end
+		for i, k in sorted(cur.me) do
+			cell(meF:FindFirstChild("G") :: Frame, k, cur.me[k], i, function()
+				ev:FireServer({ t = "trSet", k = k, n = cur.me[k] - 1 })
+			end)
+		end
+		for i, k in sorted(cur.them) do
+			cell(themF:FindFirstChild("G") :: Frame, k, cur.them[k], i, nil)
+		end
+		local av = avail()
+		local any = false
+		for i, k in sorted(av) do
+			local left = av[k] - (cur.me[k] or 0)
+			if left > 0 then
+				any = true
+				cell(bagS, k, left, i, function()
+					ev:FireServer({ t = "trSet", k = k, n = (cur.me[k] or 0) + 1 })
+				end)
+			end
+		end
+		bagL.Text = if any then "かばん（タップで 出す／出したものを タップで もどす）" else "かばん：出せる寿司が ありません（下駄に置いた寿司は 出せません）"
+		meOk.Text = if cur.okMe then "OK!" else "まだ"
+		meOk.TextColor3 = if cur.okMe then Color3.fromRGB(40, 150, 60) else GRAY
+		themOk.Text = if cur.okThem then "OK!" else "まだ"
+		themOk.TextColor3 = if cur.okThem then Color3.fromRGB(40, 150, 60) else GRAY
+		okBL.Text = if cur.okMe then "OK を とりけす" else "OK"
+		okB.BackgroundColor3 = if cur.okMe then GRAY else GREEN
+	end
+	okB.Activated:Connect(function()
+		sfx("sfx_tap")
+		ev:FireServer({ t = "trOk", ok = not cur.okMe })
+	end)
+	local function quit()
+		if open then
+			ev:FireServer({ t = "trEnd" })
+		end
+		open = false
+		win.Visible = false
+	end
+	quitB.Activated:Connect(function()
+		sfx("sfx_tap")
+		quit()
+	end)
+	closeX.Activated:Connect(quit)
+	local cdTok = 0
+	ev.OnClientEvent:Connect(function(m: any)
+		if type(m) ~= "table" then
+			return
+		end
+		if m.t == "trAsk" then
+			askU = m.u
+			askL.Text = tostring(m.n) .. " さんから トレードの 申しこみ！"
+			ask.Visible = true
+			sfx("sfx_gold", 0.5)
+			askTok += 1
+			local my = askTok
+			task.delay(20, function()
+				if askTok == my and ask.Visible then
+					answer(false)
+				end
+			end)
+		elseif m.t == "trSent" then
+			popText(tostring(m.n) .. " さんに 申しこんだよ", CREAM)
+		elseif m.t == "trOpen" then
+			open = true
+			cur = { me = {}, them = {}, okMe = false, okThem = false }
+			local tl = win:FindFirstChild("Title") :: TextLabel?
+			if tl then
+				tl.Text = tostring(m.n) .. " さんと トレード"
+			end
+			themL.Text = tostring(m.n) .. " さんが 出す"
+			cdL.Text = ""
+			win.Visible = true
+			draw()
+		elseif m.t == "trUpd" then
+			cur = { me = m.me or {}, them = m.them or {}, okMe = m.okMe == true, okThem = m.okThem == true }
+			cdTok += 1
+			if type(m.cd) == "number" then
+				local my = cdTok
+				task.spawn(function()
+					for i = m.cd, 1, -1 do
+						if cdTok ~= my then
+							return
+						end
+						cdL.Text = "ふたりとも OK！ " .. i .. " びょうで 交換…"
+						sfx("sfx_count", 0.5)
+						task.wait(1)
+					end
+				end)
+			else
+				cdL.Text = ""
+			end
+			draw()
+		elseif m.t == "trClose" then
+			open = false
+			win.Visible = false
+			ask.Visible = false
+			popText(tostring(m.why or "トレードを やめました"), CREAM)
+		elseif m.t == "trDone" then
+			open = false
+			win.Visible = false
+			cdTok += 1
+			sfx("sfx_tierup", 0.8)
+			local n = 0
+			for _, c in (m.got or {}) do
+				n += c
+			end
+			popText("トレード成立！ " .. tostring(m.n) .. " さんから 寿司を " .. n .. " こ もらった", YEL, "fxSpark")
+		end
+	end)
+	-- 投げているあいだは 「トレード」ボタンを 出さない
+	local lastBag = ""
+	local acc = 0
+	RunService.Heartbeat:Connect(function(dt)
+		acc += dt
+		if acc < 0.5 then
+			return
+		end
+		acc = 0
+		local on = mode == "idle" and not open
+		for _, pp in prompts do
+			pp.Enabled = on
+		end
+		if open then
+			-- かばんの中身が かわったら かきなおす
+			local av = avail()
+			local parts = {}
+			for _, k in sorted(av) do
+				table.insert(parts, k .. "=" .. av[k])
+			end
+			local sg = table.concat(parts, ",")
+			if sg ~= lastBag then
+				lastBag = sg
+				draw()
+			end
+		end
 	end)
 end)
