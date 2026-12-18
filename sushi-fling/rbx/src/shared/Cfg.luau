@@ -68,7 +68,7 @@ function C.visY(y: number): number
 		return y
 	end
 	-- 壁（6〜11）の少し上までしか上がらない：谷の中を飛ぶ
-	return 8 + 6 * math.tanh((y - 8) / 25)
+	return 8 + 11 * math.tanh((y - 8) / 35)
 end
 -- 空中の金の皿（とるたびに、その投げのコイン +3%、最大 2 倍）
 -- うで力ごとの飛び方の線にそって並べる（どの強さでも、いくつか拾える）
