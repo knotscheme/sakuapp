@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v62"
+verL.Text = "v63"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -3973,7 +3973,7 @@ task.spawn(function()
 			if not alive() then
 				return
 			end
-			-- ④ 光の玉が ゆっくり降りてくる。色が上がるたびに ピカッ
+			-- ④ 光の玉が ゆっくり降りてくる。かせぎの数字も いっしょに。色が上がるたびに ピカッ
 			local steps = { 0 }
 			for t = 1, bTier do
 				table.insert(steps, t)
@@ -4010,39 +4010,234 @@ task.spawn(function()
 			local stepAt = {}
 			for i = 2, #steps do
 				-- だんだん間をつめて ドキドキさせる
-				stepAt[i] = 0.35 + 0.5 * ((i - 1) / #steps) ^ 0.8
+				stepAt[i] = 0.3 + 0.55 * ((i - 1) / #steps) ^ 0.8
 			end
 			local cur = 1
-			local nextTick = 0
 			local baseSize = 2.6 + bSize * 0.5
-			run(3.2, function(k)
-				local y = 2 + H * (1 - inout(k))
-				local pulse = 1 + math.sin(os.clock() * 14) * 0.08 * (1 + cur)
-				orb.Size = Vector3.one * baseSize * pulse
-				orb.CFrame = CFrame.new(P + Vector3.new(0, y, 0))
-				-- ドラムロール
-				if k >= nextTick and k < 0.95 then
-					sfx("sfx_tap", 0.35)
-					nextTick = k + 0.12 * (1 - k * 0.75)
+			-- かせぎの数字：玉といっしょに 上から降りてくる。ドクン、ドクンと脈打ちながら 数がふえる
+			-- レアが上がると 色が変わって 数が一気にはね上がる（ふつう → ゴールド → ダイヤ → 虹）
+			local incAt = {}
+			for t = 0, bTier do
+				incAt[t] = math.max(1, math.floor(Cfg.incOf(Cfg.keyOf(bid :: string, t, bSize)) * mulN + 0.5))
+			end
+			local nb = Instance.new("BillboardGui")
+			nb.Name = "SF_IncBB"
+			nb.Size = UDim2.fromOffset(460, 170)
+			nb.SizeOffset = Vector2.new(0, -0.62)
+			nb.StudsOffsetWorldSpace = Vector3.new(0, -baseSize * 0.55, 0)
+			nb.AlwaysOnTop = true
+			nb.LightInfluence = 0
+			nb.MaxDistance = 1000
+			nb.Adornee = orb
+			nb.Parent = orb
+			-- うしろの 光のすじ（くるくる回る）
+			local rays = Instance.new("Frame")
+			rays.BackgroundTransparency = 1
+			rays.AnchorPoint = Vector2.new(0.5, 0.5)
+			rays.Position = UDim2.fromScale(0.5, 0.6)
+			rays.Size = UDim2.fromOffset(300, 300)
+			rays.ZIndex = 1
+			rays.Parent = nb
+			local rayFr: { Frame } = {}
+			for i = 0, 5 do
+				local r = Instance.new("Frame")
+				r.BorderSizePixel = 0
+				r.BackgroundColor3 = Color3.new(1, 1, 1)
+				r.AnchorPoint = Vector2.new(0.5, 0.5)
+				r.Position = UDim2.fromScale(0.5, 0.5)
+				r.Size = UDim2.new(0, 26, 1, 0)
+				r.Rotation = i * 30
+				r.ZIndex = 1
+				local g = Instance.new("UIGradient")
+				g.Rotation = 90
+				g.Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, 1),
+					NumberSequenceKeypoint.new(0.5, 0.35),
+					NumberSequenceKeypoint.new(1, 1),
+				})
+				g.Parent = r
+				r.Parent = rays
+				table.insert(rayFr, r)
+			end
+			-- レアの名前（上がるたびに ポン）
+			local tierL = Instance.new("TextLabel")
+			tierL.BackgroundTransparency = 1
+			tierL.AnchorPoint = Vector2.new(0.5, 0.5)
+			tierL.Position = UDim2.fromScale(0.5, 0.17)
+			tierL.Size = UDim2.new(1, 0, 0, 44)
+			tierL.Font = Enum.Font.FredokaOne
+			tierL.TextSize = 34
+			tierL.TextColor3 = Color3.new(1, 1, 1)
+			tierL.Text = ""
+			tierL.ZIndex = 3
+			local tStroke = Instance.new("UIStroke")
+			tStroke.Thickness = 3
+			tStroke.Color = Color3.fromRGB(30, 18, 10)
+			tStroke.Parent = tierL
+			local tGrad = rainbowOn(tierL)
+			tierL.Parent = nb
+			-- 数字（太い ふちどり・上から光るグラデ）
+			local numL = Instance.new("TextLabel")
+			numL.BackgroundTransparency = 1
+			numL.AnchorPoint = Vector2.new(0.5, 0.5)
+			numL.Position = UDim2.fromScale(0.5, 0.62)
+			numL.Size = UDim2.new(1, 0, 0, 110)
+			numL.Font = Enum.Font.FredokaOne
+			numL.RichText = true
+			numL.TextSize = 64
+			numL.TextColor3 = Color3.new(1, 1, 1)
+			numL.ZIndex = 3
+			local nStroke = Instance.new("UIStroke")
+			nStroke.Thickness = 5
+			nStroke.Color = Color3.fromRGB(30, 18, 10)
+			nStroke.Parent = numL
+			local nGrad = Instance.new("UIGradient")
+			nGrad.Rotation = 90
+			nGrad.Parent = numL
+			numL.Parent = nb
+			local RAINBOW = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 90, 90)),
+				ColorSequenceKeypoint.new(0.25, Color3.fromRGB(255, 220, 80)),
+				ColorSequenceKeypoint.new(0.5, Color3.fromRGB(90, 255, 140)),
+				ColorSequenceKeypoint.new(0.75, Color3.fromRGB(90, 170, 255)),
+				ColorSequenceKeypoint.new(1, Color3.fromRGB(220, 110, 255)),
+			})
+			local function paintNum(t: number)
+				if t >= 3 then
+					nGrad.Color = RAINBOW
+					nGrad.Rotation = 0
+					nStroke.Color = Color3.fromRGB(70, 20, 90)
+				else
+					local c = if t == 0 then Color3.fromRGB(150, 255, 150) else Cfg.TIER_COL[t + 1]
+					nGrad.Color = ColorSequence.new(Color3.new(1, 1, 1):Lerp(c, 0.25), c)
+					nGrad.Rotation = 90
+					nStroke.Color = if t == 0 then Color3.fromRGB(20, 70, 30) elseif t == 1 then Color3.fromRGB(110, 60, 0) else Color3.fromRGB(10, 50, 110)
 				end
+				for _, r in rayFr do
+					r.BackgroundColor3 = if t == 0 then Color3.fromRGB(255, 255, 230) else Cfg.TIER_COL[t + 1]
+				end
+			end
+			paintNum(0)
+			-- 心臓の音（ドクン：低い音を 2 つ重ねる）
+			local function beatSnd(v: number, sp: number)
+				if muted or not SND.sfx_bounce then
+					return
+				end
+				local so = Instance.new("Sound")
+				so.SoundId = SND.sfx_bounce
+				so.Volume = v
+				so.PlaybackSpeed = sp
+				so.Parent = SoundService
+				so:Play()
+				task.delay(2, function()
+					so:Destroy()
+				end)
+			end
+			local disp = 0 -- いま 見えている数
+			local rollFrom, rollTo, rollT = 0, 0, -1 -- 一気に はね上がる 途中
+			local nextBeat, dubAt = 0.25, -1
+			local lubK, dubK = -9, -9 -- 最後に ドクンとした時刻
+			local popK = -9 -- レアが上がった時刻
+			local dur = 3.4 + 0.35 * bTier
+			local clock = 0
+			local lastTick = 0
+			local function setNum(n: number, ts: number)
+				numL.TextSize = ts
+				numL.Text = "+" .. n .. "<font size=\"" .. math.floor(ts * 0.5) .. "\"> / 秒</font>"
+			end
+			setNum(0, 64)
+			run(dur, function(k)
+				local dt = (k * dur) - clock
+				clock = k * dur
+				local y = 2 + H * (1 - inout(k))
+				-- レアが上がる：色が変わって 数が一気に ふえる
 				if steps[cur + 1] and k >= stepAt[cur + 1] then
 					cur += 1
 					local t = steps[cur]
 					orb.Color = Cfg.TIER_COL[t + 1]
 					beam.Color = orb.Color
 					pe.Color = ColorSequence.new(orb.Color)
-					flash(0.25 + 0.1 * t)
-					sfx(if t >= 2 then "sfx_glow" else "sfx_coin", 0.7)
-					orb.Size *= 1.4
+					flash(0.3 + 0.12 * t)
+					sfx(if t >= 2 then "sfx_glow" else "sfx_gold", 0.8)
+					rollFrom, rollTo, rollT = disp, incAt[t], 0
+					popK = clock
+					paintNum(t)
+					tierL.Text = Cfg.TIER_NAME[t + 1] .. string.rep("！", t)
+					tierL.TextColor3 = if t >= 3 then Color3.new(1, 1, 1) else Cfg.TIER_COL[t + 1]
+					tGrad.Enabled = t >= 3
+					-- 上がったら 心臓が はやくなる
+					nextBeat = clock + 0.18
+				end
+				-- 心臓：ドクン（lub）・ドクッ（dub）。だんだん はやく
+				local period = math.max(0.26, 0.66 - 0.3 * k - 0.05 * (cur - 1))
+				if clock >= nextBeat and k < 0.97 then
+					lubK = clock
+					dubAt = clock + period * 0.28
+					nextBeat = clock + period
+					beatSnd(0.75, 0.42)
+					-- ドクンのたびに 数が ふえる（いまのレアの数に 近づいていく）
+					if rollT < 0 then
+						local goal = incAt[steps[cur]]
+						if steps[cur + 1] then
+							-- つぎに上がる前は 少し手前で止めて じらす
+							goal = math.max(1, math.floor(goal * 0.85))
+						end
+						if disp < goal then
+							disp = math.min(goal, disp + math.max(1, math.ceil((goal - disp) * 0.4)))
+						end
+					end
+				end
+				if dubAt > 0 and clock >= dubAt then
+					dubAt = -1
+					dubK = clock
+					beatSnd(0.45, 0.5)
+				end
+				-- 一気に はね上がる（カラカラ回る）
+				if rollT >= 0 then
+					rollT += dt
+					local rk = math.clamp(rollT / 0.4, 0, 1)
+					disp = math.floor(rollFrom + (rollTo - rollFrom) * ease(rk) + 0.5)
+					if clock - lastTick > 0.045 and rk < 1 then
+						lastTick = clock
+						sfx("sfx_tap", 0.3)
+					end
+					if rk >= 1 then
+						rollT = -1
+					end
+				end
+				-- 脈打つ大きさ
+				local pump = 0.3 * math.exp(-(clock - lubK) * 12) + 0.17 * math.exp(-(clock - dubK) * 12)
+				local pop = 0.9 * math.exp(-(clock - popK) * 7)
+				local s = 1 + pump + pop
+				setNum(disp, math.floor(64 * s + 0.5))
+				numL.Rotation = math.sin(clock * 9) * 2 * (1 + pop * 3)
+				tierL.TextSize = math.floor(34 * (1 + pop * 0.9) + 0.5)
+				tierL.Rotation = -4 + math.sin(clock * 7) * 3
+				rays.Rotation = (clock * (40 + 30 * (cur - 1))) % 360
+				rays.Size = UDim2.fromOffset(240 * (1 + pump * 0.8 + pop) + 30 * (cur - 1), 240 * (1 + pump * 0.8 + pop) + 30 * (cur - 1))
+				for _, r in rayFr do
+					r.BackgroundTransparency = 0.55 - 0.35 * math.min(1, pump * 2 + pop) - 0.06 * (cur - 1)
 				end
 				if steps[cur] == 3 then
 					local c = Color3.fromHSV((os.clock() * 0.8) % 1, 0.6, 1)
 					orb.Color, beam.Color = c, c
+					nGrad.Offset = Vector2.new(math.sin(os.clock() * 3) * 0.3, 0)
+					tGrad.Rotation = (os.clock() * 120) % 360
+					for _, r in rayFr do
+						r.BackgroundColor3 = c
+					end
 				end
-				local sh = Vector3.new(math.random() - 0.5, math.random() - 0.5, 0) * 0.12 * (cur - 1)
+				-- 玉も 心臓といっしょに ふくらむ
+				orb.Size = Vector3.one * baseSize * (1 + pump * 0.6 + pop * 0.5)
+				orb.CFrame = CFrame.new(P + Vector3.new(0, y, 0))
+				cc.Brightness = -0.12 - 0.06 * pump
+				local sh = Vector3.new(math.random() - 0.5, math.random() - 0.5, 0) * (0.12 * (cur - 1) + 0.5 * pop + 0.15 * pump)
 				cam.CFrame = CFrame.lookAt(cam.CFrame.Position:Lerp(camD, 0.06) + sh, P + Vector3.new(0, y * 0.85, 0))
-				cam.FieldOfView = 60 - 8 * k
+				cam.FieldOfView = 60 - 8 * k - 2.5 * pump
 			end)
+			-- とばしても 最後の数に
+			setNum(incAt[bTier], 64)
+			nb.Enabled = false
 			if token ~= my then
 				return
 			end
@@ -4164,10 +4359,11 @@ task.spawn(function()
 						incL.TextColor3 = if bTier == 3 then Color3.new(1, 1, 1) elseif bTier > 0 then Cfg.TIER_COL[bTier + 1] else Color3.fromRGB(120, 255, 120)
 						rbInc.Enabled = bTier == 3
 						incL.Visible = true
+						incL.TextSize = 64
+						TS:Create(incL, TweenInfo.new(0.3, Enum.EasingStyle.Back), { TextSize = 36 }):Play()
 						sfx("sfx_coin", 0.7)
 					end
-					local n = math.floor(inc * math.clamp((k - 0.7) / 0.15, 0, 1) + 0.5)
-					incL.Text = "+" .. n .. " / 秒"
+					incL.Text = "+" .. inc .. " / 秒"
 				end
 				local rot = (os.clock() * 120) % 360
 				rbInc.Rotation, rbName.Rotation, rbRare.Rotation = rot, rot, rot
