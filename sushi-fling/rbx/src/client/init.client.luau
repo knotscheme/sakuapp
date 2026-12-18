@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v92"
+verL.Text = "v93"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -1342,6 +1342,14 @@ do
 	local itemT = 0
 	RunService.RenderStepped:Connect(function(dt)
 		itemT += dt
+		-- 金の皿は 飛んでいるあいだだけ 見せる（着地したら 消える）
+		local on = mode == "fly"
+		if (itemF.Parent ~= nil) ~= on then
+			itemF.Parent = if on then workspace else nil
+		end
+		if not on then
+			return
+		end
 		local cx = cam.CFrame.Position.X
 		local cf = CFrame.Angles(0, math.sin(itemT * 2) * 0.6, 0)
 		for k, v in Cfg.ITEMS do
