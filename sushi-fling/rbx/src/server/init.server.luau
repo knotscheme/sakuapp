@@ -765,6 +765,7 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 		p.coins += dc + pay
 		-- お礼のネタ（ぴったりなら 2 つ）
 		local got: { string } = {}
+		local fresh = false -- はじめての キャラ（演出を とばせない）
 		if r.cust then
 			-- お礼は 1 つ（ぴったりはレアが出やすい）
 			for _ = 1, 1 do
@@ -774,6 +775,9 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 				local _, cai = Cfg.areaAt(Cfg.CUST_X[r.cust])
 				local tier = Cfg.rollTier((if r.catchPerfect then 2 else 1) * (if evNow() == "tairyo" then 3 else 1))
 				local k = Cfg.keyOf(id, tier, Cfg.rollSize(cai + (if evNow() == "tairyo" then 6 else 0)))
+				if #Cfg.keysOf(p.inv, id) == 0 then
+					fresh = true
+				end
 				p.inv[k] = (p.inv[k] or 0) + 1
 				table.insert(got, k)
 			end
@@ -819,7 +823,7 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 				p.gate = ai
 			end
 		end
-		ev:FireClient(plr, { t = "res", picks = r.picks, dist = r.dist, cust = r.cust, cp = r.catchPerfect, perfect = r.perfect, dc = dc, pay = pay, nb = nb, got = got, gate = r.gateHit, gold = gold, rare = rk })
+		ev:FireClient(plr, { t = "res", picks = r.picks, dist = r.dist, cust = r.cust, cp = r.catchPerfect, perfect = r.perfect, dc = dc, pay = pay, nb = nb, got = got, gate = r.gateHit, gold = gold, rare = rk, fresh = fresh })
 		send(plr)
 		-- ほかの人にも見せる（同じ手順で飛ばす）
 		for _, o in Players:GetPlayers() do

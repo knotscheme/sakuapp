@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v108"
+verL.Text = "v109"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -4193,7 +4193,8 @@ task.spawn(function()
 		end
 		cam.CameraType = Enum.CameraType.Scriptable
 		cam.FieldOfView = 60
-		skipHint.Visible = true
+		-- はじめての キャラと 虹は さいごまで 見てもらう（とばせない）
+		skipHint.Visible = not (m.fresh == true or bTier == 3)
 		local function run(dur: number, f: (number) -> ())
 			local t = 0
 			while t < dur and alive() and not skip do
