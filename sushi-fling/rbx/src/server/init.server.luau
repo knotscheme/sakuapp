@@ -21,7 +21,7 @@ if not okW then
 end
 
 -- セーブデータ
-type Prof = { coins: number, best: number, arm: number, was: number, n: number, inv: { [string]: number }, gate: number, lane: number, noren: number, dday: number, streak: number, codes: { [string]: boolean }, boost: number, rcpt: { string }, xs: number, gv: number }
+type Prof = { coins: number, best: number, arm: number, was: number, n: number, inv: { [string]: number }, gate: number, lane: number, noren: number, dday: number, streak: number, codes: { [string]: boolean }, boost: number, rcpt: { string }, xs: number, gv: number, geta: { string }, gm: number }
 local store: DataStore? = nil
 local bestStore: OrderedDataStore? = nil
 pcall(function()
@@ -38,7 +38,7 @@ local vipConn: { [number]: boolean } = {}
 local vipTag: (Player) -> ()
 
 local function fresh(): Prof
-	return { coins = 0, best = 0, arm = 0, was = 0, n = 0, inv = {}, gate = 1, lane = 0, noren = 0, dday = 0, streak = 0, codes = {}, boost = 0, rcpt = {}, xs = Cfg.XS, gv = 2 }
+	return { coins = 0, best = 0, arm = 0, was = 0, n = 0, inv = {}, gate = 1, lane = 0, noren = 0, dday = 0, streak = 0, codes = {}, boost = 0, rcpt = {}, xs = Cfg.XS, gv = 2, geta = {}, gm = 0 }
 end
 
 local function fix(d: any): Prof
@@ -77,6 +77,16 @@ local function fix(d: any): Prof
 		end
 	end
 	p.inv = inv
+	local g = {}
+	for i, k in p.geta do
+		if type(i) == "number" and i <= 60 then
+			g[i] = if type(k) == "string" then k else ""
+		end
+	end
+	for i = 1, #g do
+		g[i] = g[i] or ""
+	end
+	p.geta = g
 	p.noren = math.max(0, math.floor(p.noren))
 	p.streak = math.clamp(math.floor(p.streak), 0, 7)
 	local cs = {}
@@ -158,17 +168,67 @@ end
 local function wasEff(p: Prof): number
 	return p.was + (if has(uidOf(p), "vip") then Cfg.VIP_WAS else 0)
 end
-local function income(p: Prof): number
-	return math.floor(Cfg.income(p.inv, laneEff(p)) * mul(p))
-end
 local function laneList(p: Prof): { string }
 	return Cfg.laneList(p.inv, laneEff(p))
+end
+-- 下駄：自分で置いた寿司だけが かせぐ（皿の数＝下駄の数）
+local function slots(p: Prof): number
+	return Cfg.LANE_START + laneEff(p)
+end
+local function fixGeta(p: Prof)
+	local n = slots(p)
+	local g: { string } = {}
+	local used: { [string]: number } = {}
+	for i = 1, n do
+		local k = p.geta[i]
+		if type(k) == "string" and k ~= "" and Cfg.parseKey(k) and (used[k] or 0) < (p.inv[k] or 0) then
+			used[k] = (used[k] or 0) + 1
+			g[i] = k
+		else
+			g[i] = ""
+		end
+	end
+	p.geta = g
+end
+-- いちばん強い順に ならべなおす
+local function autoGeta(p: Prof)
+	local l = laneList(p)
+	local g: { string } = {}
+	for i = 1, slots(p) do
+		g[i] = l[i] or ""
+	end
+	p.geta = g
+end
+local function income(p: Prof): number
+	local n = 0
+	for _, k in p.geta do
+		if k ~= "" then
+			n += Cfg.incOf(k)
+		end
+	end
+	return math.floor(n * mul(p))
 end
 local function today(): number
 	return math.floor(os.time() / 86400)
 end
 local function addNeta(p: Prof, k: string, n: number)
 	p.inv[k] = (p.inv[k] or 0) + n
+	-- 空いている下駄があれば、すぐ置く
+	local placed = 0
+	for _, x in p.geta do
+		if x == k then
+			placed += 1
+		end
+	end
+	for i, x in p.geta do
+		if placed >= p.inv[k] then
+			break
+		end
+		if x == "" then
+			p.geta[i] = k
+			placed += 1
+		end
+	end
 end
 
 -- お客さんのお礼：そのエリアのネタ（前ほど出やすい）
@@ -219,6 +279,13 @@ end
 local function send(plr: Player)
 	local p = profs[plr.UserId]
 	if p then
+		-- 前の版（回転レーン）からは、強い順に置いた状態で始める
+		if p.gm == 0 then
+			p.gm = 1
+			autoGeta(p)
+		end
+		fixGeta(p)
+		plr:SetAttribute("Geta", table.concat(p.geta, ","))
 		local fx = { x2 = has(plr.UserId, "x2"), vip = has(plr.UserId, "vip"), plates = has(plr.UserId, "plates"), le = laneEff(p), we = wasEff(p) }
 		ev:FireClient(plr, { t = "data", p = p, inc = income(p), mul = mul(p), td = today(), fx = fx, gold = goldI })
 		stats(plr)
@@ -551,12 +618,36 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 		table.insert(tl, t)
 		tapLog[uid] = tl
 		local id = if type(m.id) == "string" then m.id else ""
-		if table.find(laneList(p), id) then
+		if id ~= "" and table.find(p.geta, id) then
 			local add = math.floor(Cfg.incOf(id) * Cfg.TAP_MUL * mul(p))
 			p.coins += add
 			ev:FireClient(plr, { t = "c", c = p.coins, inc = income(p) })
 			stats(plr)
 		end
+	elseif m.t == "geta" then
+		-- 下駄に置く／はずす
+		local i = if type(m.i) == "number" and m.i == m.i then math.floor(m.i) else 0
+		local k = if type(m.k) == "string" then m.k else nil
+		fixGeta(p)
+		if k and i >= 1 and i <= #p.geta then
+			if k == "" then
+				p.geta[i] = ""
+			elseif Cfg.parseKey(k) then
+				local used = 0
+				for j, x in p.geta do
+					if x == k and j ~= i then
+						used += 1
+					end
+				end
+				if used < (p.inv[k] or 0) then
+					p.geta[i] = k
+				end
+			end
+		end
+		send(plr)
+	elseif m.t == "getaAuto" then
+		autoGeta(p)
+		send(plr)
 	elseif m.t == "merge" then
 		-- 3 つ合体で 1 つ上のランク
 		local k = if type(m.k) == "string" then m.k else ""

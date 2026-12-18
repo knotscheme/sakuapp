@@ -169,6 +169,18 @@ C.LANE_MAX = 25 -- 増やせる回数
 function C.laneCost(lv: number): number
 	return math.floor(100 * 1.6 ^ lv)
 end
+-- 陣地と下駄（6 人まで。通りの左右に 3 つずつ）
+C.PLOT_SIZE = 56
+C.PLOTS = {
+	Vector3.new(-45, 0, -42),
+	Vector3.new(-45, 0, 42),
+	Vector3.new(-105, 0, -42),
+	Vector3.new(-105, 0, 42),
+	Vector3.new(-165, 0, -42),
+	Vector3.new(-165, 0, 42),
+}
+C.GETA_COLS = 8
+C.GETA_MAX = 40
 C.TAP_MUL = 3 -- レーンの寿司をつつくと、その皿の 3 秒分
 
 -- ネタのランク：ふつう → 特上（3 つ合体）→ 光る（特上 3 つ合体／たまにお礼で出る）
