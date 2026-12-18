@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v73"
+verL.Text = "v74"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -3645,6 +3645,12 @@ task.spawn(function()
 	local skip = false
 	function Cine.revealClean()
 		Cine.bgmPh = nil
+		pcall(function()
+			local jb = pgui:FindFirstChild("TouchGui") and (pgui :: any).TouchGui:FindFirstChild("JumpButton", true)
+			if jb then
+				jb.Visible = true
+			end
+		end)
 		token += 1
 		for _, d in trash do
 			d:Destroy()
@@ -3775,6 +3781,14 @@ task.spawn(function()
 			setFace(ls, 1)
 		end
 		info.Visible = false
+		-- 着地したら 場所・きょり・金の皿・わさび／ジャンプのボタンは しまう（結果の板に きょりは出る）
+		distL.Visible, bannerF.Visible, mulL.Visible, mainB.Visible, speedF.Visible = false, false, false, false, false
+		pcall(function()
+			local jb = pgui:FindFirstChild("TouchGui") and (pgui :: any).TouchGui:FindFirstChild("JumpButton", true)
+			if jb then
+				jb.Visible = false
+			end
+		end)
 		if Cine.bars then
 			Cine.bars(true)
 		end
