@@ -548,7 +548,8 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 		-- お礼のネタ（ぴったりなら 2 つ）
 		local got: { string } = {}
 		if r.cust then
-			for _ = 1, (if r.catchPerfect then 2 else 1) do
+			-- お礼は 1 つ（ぴったりはレアが出やすい）
+			for _ = 1, 1 do
 				local id = dropNeta(r.cust)
 				-- たまに光るネタ
 				-- レアと大きさ（ぴったり・おまつりでレアが出やすい／遠いほど大きい）

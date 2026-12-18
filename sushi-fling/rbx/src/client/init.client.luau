@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v59"
+verL.Text = "v60"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -3614,10 +3614,12 @@ task.spawn(function()
 		end
 		local m = src:Clone()
 		m.Name = "SF_Walker"
+		local avM = m:FindFirstChild("Av")
 		for _, d in m:GetDescendants() do
 			if d:IsA("BasePart") then
 				d.LocalTransparencyModifier = 0
-				d.Anchored = true
+				-- アバターの体は 関節で動かす（根っこだけ固定）
+				d.Anchored = avM == nil or not d:IsDescendantOf(avM) or d.Name == "HumanoidRootPart"
 				d.CanCollide = false
 			elseif d:IsA("Highlight") or d:IsA("ParticleEmitter") then
 				d:Destroy()
@@ -3725,62 +3727,164 @@ task.spawn(function()
 			if wm then
 				wm:PivotTo(CFrame.lookAt(start, look0))
 			end
-			-- ① 寿司のアップ → お客さんが歩いてくる
-			local camA = P + Vector3.new(-6, 2.2, -side * 5)
-			run(2.0, function(k)
-				local wk = math.clamp((k - 0.15) / 0.85, 0, 1)
-				local pos = start:Lerp(stand, inout(wk))
+			-- 歩く・立つ アニメと、腕の形（寿司を持つ・口へ運ぶ）
+			local hum = if wm then wm:FindFirstChildWhichIsA("Humanoid", true) else nil
+			local walkT: any = nil
+			local idleT: any = nil
+			local rs: Motor6D? = nil
+			local re: Motor6D? = nil
+			local rs0, re0 = CFrame.new(), CFrame.new()
+			local hand: BasePart? = nil
+			if hum and wm then
+				local an = hum:FindFirstChildOfClass("Animator") or Instance.new("Animator")
+				an.Parent = hum
+				local a1 = Instance.new("Animation")
+				a1.AnimationId = "rbxassetid://507777826"
+				local a2 = Instance.new("Animation")
+				a2.AnimationId = "rbxassetid://507766388"
+				pcall(function()
+					walkT = (an :: Animator):LoadAnimation(a1)
+					idleT = (an :: Animator):LoadAnimation(a2)
+				end)
+				local av = wm:FindFirstChild("Av")
+				local ua = av and av:FindFirstChild("RightUpperArm")
+				local la = av and av:FindFirstChild("RightLowerArm")
+				rs = ua and ua:FindFirstChild("RightShoulder") :: Motor6D?
+				re = la and la:FindFirstChild("RightElbow") :: Motor6D?
+				if rs then
+					rs0 = rs.C0
+				end
+				if re then
+					re0 = re.C0
+				end
+				hand = av and av:FindFirstChild("RightHand") :: BasePart?
+			end
+			-- 腕の形：sh=肩を前へ上げる角度、el=ひじを曲げる角度、yw=内側へ
+			local pose = { sh = 0, el = 0, yw = 0 }
+			local function setPose(sh: number, el: number, yw: number)
+				pose.sh, pose.el, pose.yw = sh, el, yw
+				if rs then
+					rs.C0 = rs0 * CFrame.Angles(math.rad(sh), math.rad(yw), 0)
+				end
+				if re then
+					re.C0 = re0 * CFrame.Angles(math.rad(el), 0, 0)
+				end
+			end
+			local function poseTo(dur: number, sh: number, el: number, yw: number, f: ((number) -> ())?)
+				local a, b, c = pose.sh, pose.el, pose.yw
+				run(dur, function(k)
+					local e = ease(k)
+					setPose(a + (sh - a) * e, b + (el - b) * e, c + (yw - c) * e)
+					if f then
+						f(k)
+					end
+				end)
+				setPose(sh, el, yw)
+			end
+			-- 寿司を手に持たせる（手がなければ 顔の前）
+			local held = false
+			local function holdSushi()
+				if not (ls and ls.Parent and held) then
+					return
+				end
+				if hand then
+					local fwd = if wm then (wm:GetPivot().LookVector) else Vector3.new(0, 0, -1)
+					local p = hand.Position - hand.CFrame.UpVector * 0.45
+					ls:PivotTo(CFrame.lookAt(p, p + fwd) * CFrame.Angles(0, math.pi / 2, 0))
+				elseif wm then
+					local h = headOf(wm)
+					if h then
+						local p = h.Position + wm:GetPivot().LookVector * 1.2 - Vector3.new(0, 0.8, 0)
+						ls:PivotTo(CFrame.new(p) * CFrame.Angles(0, -math.pi / 2, 0))
+					end
+				end
+			end
+			local function faceTo(pos: Vector3, at: Vector3)
 				if wm then
-					local bob = math.abs(math.sin(k * 26)) * 0.35 * (1 - wk)
-					wm:PivotTo(CFrame.lookAt(pos, look0) * CFrame.Angles(0, 0, math.sin(k * 26) * 0.06 * (1 - wk)) + Vector3.new(0, bob, 0))
+					local d = Vector3.new(at.X - pos.X, 0, at.Z - pos.Z)
+					if d.Magnitude < 0.05 then
+						d = Vector3.new(0, 0, -1)
+					end
+					wm:PivotTo(CFrame.lookAt(pos, pos + d))
+				end
+			end
+			-- ① 寿司のアップ → お客さんが歩いてくる（歩くアニメ・一定の速さ）
+			local camA = P + Vector3.new(-6, 2.2, -side * 5)
+			local walkDur = (start - stand).Magnitude / 7
+			if walkT then
+				walkT:Play(0.1)
+			end
+			run(walkDur + 0.4, function(k)
+				local t = k * (walkDur + 0.4)
+				local wk = math.clamp(t / walkDur, 0, 1)
+				local pos = start:Lerp(stand, wk)
+				faceTo(pos, look0)
+				if wk >= 1 and walkT and walkT.IsPlaying then
+					walkT:Stop(0.2)
+					if idleT then
+						idleT:Play(0.2)
+					end
 				end
 				local mid = (P + Vector3.new(0, 1, 0)):Lerp(Vector3.new(pos.X, 2.2, pos.Z), 0.4)
 				cam.CFrame = CFrame.lookAt(camA:Lerp(P + Vector3.new(-4.5, 1.6, -side * 4), ease(k)), mid)
 			end)
+			if walkT and walkT.IsPlaying then
+				walkT:Stop(0.2)
+				if idleT then
+					idleT:Play(0.2)
+				end
+			end
+			faceTo(stand, look0)
 			if not alive() then
 				return
 			end
-			-- ② 拾って 3 口で食べる
-			sfx("sfx_tap", 0.7)
+			-- ② 手をのばして拾う → 手に持って 3 口で食べる
 			local head = if wm then headOf(wm) else nil
-			local mouth = if head then head.Position + (P - head.Position) * Vector3.new(1, 0, 1).Unit * 0 else P + Vector3.new(0, 4, side * 2)
-			if head then
-				local d = Vector3.new(P.X - head.Position.X, 0, P.Z - head.Position.Z)
-				mouth = head.Position + (if d.Magnitude > 0.1 then d.Unit else Vector3.new(0, 0, -side)) * 1.1 - Vector3.new(0, 0.5, 0)
+			local camB = (if head then head.Position else P + Vector3.new(0, 4, side * 2)) + Vector3.new(-5, 0.4, -side * 4.5)
+			local function camLook()
+				local at = if ls and ls.Parent then ls:GetPivot().Position else (if head then head.Position else P)
+				cam.CFrame = CFrame.lookAt(cam.CFrame.Position:Lerp(camB, 0.12), at:Lerp(if head then head.Position else at, 0.5))
 			end
-			local camB = (if head then head.Position else P + Vector3.new(0, 4, side * 2)) + Vector3.new(-5, 0.6, -side * 4.5)
-			run(0.5, function(k)
+			poseTo(0.35, 40, 0, 0, function()
+				camLook()
+			end)
+			sfx("sfx_tap", 0.7)
+			if ls and ls.Parent then
+				ls:ScaleTo(0.5)
+			end
+			held = true
+			poseTo(0.35, 45, 70, 10, function()
+				holdSushi()
+				camLook()
+			end)
+			for b = 1, 3 do
+				if not alive() then
+					break
+				end
+				-- 口へ
+				poseTo(0.2, 70, 105, 30, function()
+					holdSushi()
+					camLook()
+				end)
+				sfx("sfx_tap", 0.9)
 				if ls and ls.Parent then
-					local p = Vector3.new(P.X, 0.8, 0):Lerp(mouth, ease(k))
-					ls:PivotTo(CFrame.new(p) * CFrame.Angles(0, -math.pi / 2, 0))
-				end
-				cam.CFrame = CFrame.lookAt(cam.CFrame.Position:Lerp(camB, 0.15), mouth)
-			end)
-			local bites = 0
-			run(1.5, function(k)
-				local want = math.floor(k * 3.2)
-				if want > bites and bites < 3 then
-					bites += 1
-					sfx("sfx_tap", 0.9)
-					if ls and ls.Parent then
-						if bites >= 3 then
-							ls:Destroy()
-						else
-							ls:ScaleTo(1 - bites * 0.3)
-						end
-					end
-					dust(mouth, 4)
-					if wm and head then
-						wm:PivotTo(wm:GetPivot() + Vector3.new(0, 0.15, 0))
-						task.delay(0.08, function()
-							if wm.Parent then
-								wm:PivotTo(wm:GetPivot() - Vector3.new(0, 0.15, 0))
-							end
-						end)
+					if b >= 3 then
+						ls:Destroy()
+					else
+						ls:ScaleTo(0.5 * (1 - b * 0.3))
 					end
 				end
-				cam.CFrame = CFrame.lookAt(cam.CFrame.Position:Lerp(camB, 0.1), mouth)
-			end)
+				if head then
+					dust(head.Position + (if wm then wm:GetPivot().LookVector else Vector3.zero) * 0.8 - Vector3.new(0, 0.4, 0), 4)
+				end
+				-- もぐもぐ
+				poseTo(0.22, 45, 70, 10, function()
+					holdSushi()
+					camLook()
+				end)
+			end
+			held = false
+			poseTo(0.25, 0, 0, 0)
 			if not alive() then
 				return
 			end
@@ -3788,15 +3892,21 @@ task.spawn(function()
 				bubble(wm, if m.cp then "おいしい！！" else "ごちそうさま！", if m.cp then YEL else Color3.new(1, 1, 1))
 			end
 			sfx(if m.cp then "sfx_perfect" else "sfx_catch", 0.8)
-			-- ③ 去っていく。カメラは空を見上げる
+			-- ③ 歩いて去っていく。カメラは空を見上げる
 			local away = Vector3.new(P.X + side * 3, hy, side * 22)
 			local camC = P + Vector3.new(-9, 1.5, -side * 9)
-			run(1.3, function(k)
-				if wm then
-					local pos = stand:Lerp(away, k * k)
-					wm:PivotTo(CFrame.lookAt(pos, away + Vector3.new(0, 0, side)) + Vector3.new(0, math.abs(math.sin(k * 26)) * 0.3, 0))
-				end
-				local up = Vector3.new(P.X, 2 + 30 * ease(math.clamp((k - 0.3) / 0.7, 0, 1)), 0)
+			if idleT then
+				idleT:Stop(0.2)
+			end
+			if walkT then
+				walkT:Play(0.2)
+			end
+			local leaveDur = (away - stand).Magnitude / 7
+			run(1.6, function(k)
+				local t = k * 1.6
+				local pos = stand:Lerp(away, math.clamp(t / leaveDur, 0, 1))
+				faceTo(pos, away + Vector3.new(0, 0, side))
+				local up = Vector3.new(P.X, 2 + 30 * ease(math.clamp((k - 0.35) / 0.65, 0, 1)), 0)
 				cam.CFrame = CFrame.lookAt(cam.CFrame.Position:Lerp(camC, 0.08), up)
 				cc.Brightness = -0.12 * k
 				cc.Contrast = 0.15 * k
