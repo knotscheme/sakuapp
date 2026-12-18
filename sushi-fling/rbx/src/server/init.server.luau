@@ -232,6 +232,44 @@ local function addNeta(p: Prof, k: string, n: number)
 	end
 end
 
+-- 手に持っている寿司（もらった寿司は 手に持って 自分の店の下駄へ運ぶ。持ち物には もう入っている）
+local hold: { [number]: string } = {}
+local function setHold(plr: Player, k: string)
+	hold[plr.UserId] = if k ~= "" then k else nil
+	plr:SetAttribute("Hold", k)
+end
+-- 空いている下駄に 1 つ置く（置けたら true）
+local function placeEmpty(p: Prof, k: string): boolean
+	local placed = 0
+	for _, x in p.geta do
+		if x == k then
+			placed += 1
+		end
+	end
+	if placed >= (p.inv[k] or 0) then
+		return true
+	end
+	for i, x in p.geta do
+		if x == "" then
+			p.geta[i] = k
+			return true
+		end
+	end
+	return false
+end
+-- 自分の陣地の中にいる？
+local function inPlot(plr: Player): boolean
+	local i = plr:GetAttribute("Plot")
+	local c = type(i) == "number" and Cfg.PLOTS[i] or nil
+	local ch = plr.Character
+	local hrp = ch and ch:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not c or not hrp then
+		return false
+	end
+	local h = Cfg.PLOT_SIZE / 2 + 8
+	return math.abs(hrp.Position.X - c.X) <= h and math.abs(hrp.Position.Z - c.Z) <= h
+end
+
 -- お客さんのお礼：そのエリアのネタ（前ほど出やすい）
 local function dropNeta(custI: number): string
 	local _, ai = Cfg.areaAt(Cfg.CUST_X[custI])
@@ -336,6 +374,7 @@ Players.PlayerRemoving:Connect(function(plr)
 	lastThrow[plr.UserId] = nil
 	tapLog[plr.UserId] = nil
 	owns[plr.UserId] = nil
+	hold[plr.UserId] = nil
 end)
 
 task.spawn(function()
@@ -556,9 +595,18 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 				local _, cai = Cfg.areaAt(Cfg.CUST_X[r.cust])
 				local tier = Cfg.rollTier((if r.catchPerfect then 2 else 1) * (if festOn() then 3 else 1))
 				local k = Cfg.keyOf(id, tier, Cfg.rollSize(cai))
-				addNeta(p, k, 1)
+				p.inv[k] = (p.inv[k] or 0) + 1
 				table.insert(got, k)
 			end
+		end
+		if got[1] then
+			-- 前に持っていた寿司は 空いた下駄へ（なければ ネタ帳に入ったまま）
+			fixGeta(p)
+			local prev = hold[uid]
+			if prev then
+				placeEmpty(p, prev)
+			end
+			setHold(plr, got[1])
 		end
 		p.n += 1
 		local nb = r.dist > p.best
@@ -659,6 +707,32 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 			end
 		end
 		send(plr)
+	elseif m.t == "put" then
+		-- 手に持った寿司を 下駄に置く（寿司があれば 入れかえて そっちを持つ）
+		local i = if type(m.i) == "number" and m.i == m.i then math.floor(m.i) else 0
+		local k = hold[uid] or ""
+		fixGeta(p)
+		if k ~= "" and i >= 1 and i <= #p.geta and inPlot(plr) then
+			local used = 0
+			for j, x in p.geta do
+				if x == k and j ~= i then
+					used += 1
+				end
+			end
+			if used < (p.inv[k] or 0) then
+				local old = p.geta[i]
+				p.geta[i] = k
+				setHold(plr, old)
+				ev:FireClient(plr, { t = "put", i = i, k = k, old = old })
+			else
+				-- もう ぜんぶ置いてある
+				setHold(plr, "")
+			end
+		end
+		send(plr)
+	elseif m.t == "stow" then
+		-- 持っている寿司を ネタ帳にしまう
+		setHold(plr, "")
 	elseif m.t == "getaAuto" then
 		autoGeta(p)
 		send(plr)

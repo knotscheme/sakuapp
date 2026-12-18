@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v66"
+verL.Text = "v67"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -2216,6 +2216,11 @@ do
 						b.Parent = bb
 						if base then
 							b.Activated:Connect(function()
+								if tostring(me:GetAttribute("Hold") or "") ~= "" then
+									-- 手に持っている寿司と 入れかえ
+									ev:FireServer({ t = "put", i = i })
+									return
+								end
 								ev:FireServer({ t = "tap", id = k })
 								sfx("sfx_lane", 0.5)
 								floatTxt(gp, "+" .. math.floor(Cfg.incOf(k) * Cfg.TAP_MUL * mulN))
@@ -2237,6 +2242,10 @@ do
 							pl.Text = "+"
 							b.Activated:Connect(function()
 								sfx("sfx_tap")
+								if tostring(me:GetAttribute("Hold") or "") ~= "" then
+									ev:FireServer({ t = "put", i = i })
+									return
+								end
 								openGeta(i)
 							end)
 						end
@@ -2245,7 +2254,9 @@ do
 						local cd = gp:FindFirstChildOfClass("ClickDetector")
 						if cd then
 							sl.cn = cd.MouseClick:Connect(function()
-								if sl.k ~= "" then
+								if tostring(me:GetAttribute("Hold") or "") ~= "" then
+									ev:FireServer({ t = "put", i = i })
+								elseif sl.k ~= "" then
 									ev:FireServer({ t = "tap", id = sl.k })
 									sfx("sfx_lane", 0.5)
 									floatTxt(gp, "+" .. math.floor(Cfg.incOf(sl.k) * Cfg.TAP_MUL * mulN))
@@ -2898,6 +2909,18 @@ ev.OnClientEvent:Connect(function(m: any)
 		if m.td and prof.dday ~= m.td and not dailyShown then
 			dailyShown = true
 			openDaily(m.td)
+		end
+	elseif m.t == "put" then
+		-- 下駄に置いた／入れかえた
+		if type(m.old) == "string" and m.old ~= "" and m.old ~= m.k then
+			sfx("sfx_merge", 0.8)
+			popText("入れかえ！ " .. Cfg.netaName(m.old) .. " を持った", YEL, "fxSpark")
+		else
+			sfx("sfx_glow", 0.8)
+			popText("置いた！ +" .. math.floor(Cfg.incOf(m.k) * mulN) .. " / 秒", Color3.fromRGB(120, 255, 120), "fxSpark")
+		end
+		if Cine.putFx then
+			Cine.putFx(m.i)
 		end
 	elseif m.t == "merged" then
 		sfx("sfx_merge")
@@ -4568,6 +4591,245 @@ task.spawn(function()
 			if key ~= last then
 				last = key
 				draw()
+			end
+		end
+	end)
+end)
+
+-- ===== もらった寿司は 手に持って（頭の上にかかげて）、自分の店の下駄へ運んで置く =====
+-- 下駄に寿司があれば 入れかえて、そっちを持つ
+task.spawn(function()
+	local folder = Instance.new("Folder")
+	folder.Name = "SF_Hold"
+	folder.Parent = workspace
+	type H = { k: string, m: Model, t0: number, s: number, done: boolean }
+	local held: { [Player]: H } = {}
+	local function build(k: string): (Model?, number)
+		local id, tier, size = Cfg.parseKey(k)
+		if not id then
+			return nil, 1
+		end
+		local sm = makeSushi(true, id, true)
+		for _, d in sm:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Transparency = if d:GetAttribute("Hid") then 1 else 0
+				d.Anchored = true
+				d.CanCollide, d.CanQuery, d.CanTouch = false, false, false
+			elseif d:IsA("ImageLabel") then
+				d.ImageTransparency = 0
+			end
+		end
+		placeSushi(sm, 0, 0, 0)
+		local sc = 0.8 * Cfg.SIZE_SCALE[size]
+		sm:ScaleTo(sc)
+		glowUp(sm, tier)
+		setFace(sm, 1)
+		sm.Parent = folder
+		return sm, sc
+	end
+	RunService.Heartbeat:Connect(function()
+		local now = os.clock()
+		for _, plr in Players:GetPlayers() do
+			local k = tostring(plr:GetAttribute("Hold") or "")
+			-- 自分のは 演出が終わってから出す
+			if plr == me and mode ~= "idle" then
+				k = ""
+			end
+			local ch = plr.Character
+			local head = ch and ch:FindFirstChild("Head") :: BasePart?
+			local hrp = ch and ch:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if not head or not hrp then
+				k = ""
+			end
+			local h = held[plr]
+			if h and h.k ~= k then
+				h.m:Destroy()
+				held[plr] = nil
+				h = nil
+			end
+			if not h and k ~= "" then
+				local sm, sc = build(k)
+				if sm then
+					h = { k = k, m = sm, t0 = now, s = sc, done = false }
+					held[plr] = h
+					if plr == me then
+						sfx("sfx_glow", 0.6)
+					end
+				end
+			end
+			if h and head and hrp then
+				-- ポンと出る
+				local a = math.clamp((now - h.t0) / 0.35, 0, 1)
+				if not h.done then
+					h.m:ScaleTo(math.max(0.05, h.s * (a + math.sin(a * math.pi) * 0.35)))
+					h.done = a >= 1
+				end
+				local p = head.Position + Vector3.new(0, head.Size.Y * 0.5 + 0.9 * h.s + 0.6 + math.sin(now * 3) * 0.15, 0)
+				-- 顔は いつも こちら（カメラ）を向く
+				local d = (cam.CFrame.Position - p) * Vector3.new(1, 0, 1)
+				if d.Magnitude < 0.05 then
+					d = Vector3.new(0, 0, 1)
+				end
+				h.m:PivotTo(CFrame.lookAt(p, p + d) * CFrame.Angles(0, math.pi / 2, 0) * CFrame.Angles(0, 0, math.sin(now * 2.2) * 0.08))
+			end
+		end
+		for plr, h in held do
+			if not plr.Parent then
+				h.m:Destroy()
+				held[plr] = nil
+			end
+		end
+	end)
+
+	-- 自分用：「店の下駄に置こう」の案内・光のすじ・しまうボタン
+	local tipF = Instance.new("Frame")
+	tipF.AnchorPoint = Vector2.new(0.5, 1)
+	tipF.Position = UDim2.new(0.5, 0, 1, -20)
+	tipF.Size = UDim2.fromOffset(440, 56)
+	tipF.BackgroundColor3 = Color3.fromRGB(70, 44, 24)
+	tipF.BackgroundTransparency = 0.15
+	tipF.Visible = false
+	tipF.Parent = ui
+	round(tipF, 16)
+	stroke(tipF, 3, Color3.fromRGB(255, 210, 120))
+	local tipL = txt(tipF, UDim2.new(1, -130, 1, 0), UDim2.fromOffset(14, 0), 20, CREAM)
+	tipL.TextXAlignment = Enum.TextXAlignment.Left
+	tipL.TextStrokeTransparency = 0.5
+	local stowB = btn(tipF, "しまう", UDim2.fromOffset(110, 42), UDim2.new(1, -7, 0.5, 0), RED, Vector2.new(1, 0.5))
+	stowB.Activated:Connect(function()
+		ev:FireServer({ t = "stow" })
+		popText("ネタ帳に しまった", CREAM)
+	end)
+	-- 光のすじ（自分 → 置く下駄）
+	local tgt = Instance.new("Part")
+	tgt.Name = "SF_HoldTarget"
+	tgt.Anchored, tgt.CanCollide, tgt.CanQuery, tgt.CanTouch = true, false, false, false
+	tgt.Transparency = 1
+	tgt.Size = Vector3.one * 0.2
+	tgt.Parent = folder
+	local a1 = Instance.new("Attachment")
+	a1.Parent = tgt
+	local beam = Instance.new("Beam")
+	beam.Attachment1 = a1
+	beam.Color = ColorSequence.new(YEL)
+	beam.LightEmission = 1
+	beam.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(1, 0.1) })
+	beam.Width0, beam.Width1 = 0.4, 0.9
+	beam.FaceCamera = true
+	beam.CurveSize0, beam.CurveSize1 = 0, 6
+	beam.Enabled = false
+	beam.Parent = tgt
+	local a0: Attachment? = nil
+	local mark = Instance.new("BillboardGui")
+	mark.Size = UDim2.fromOffset(160, 60)
+	mark.StudsOffset = Vector3.new(0, 3, 0)
+	mark.AlwaysOnTop = true
+	mark.LightInfluence = 0
+	mark.Adornee = tgt
+	TS:Create(mark, TweenInfo.new(0.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { StudsOffset = Vector3.new(0, 4, 0) }):Play()
+	mark.Enabled = false
+	mark.Parent = folder
+	local markL = txt(mark, UDim2.fromScale(1, 1), UDim2.new(), 26, YEL)
+	markL.TextStrokeTransparency = 0
+	markL.Text = "ここに置く"
+
+	-- 下駄ごとの「置く／入れかえ」ボタン（近づくと出る）
+	local prompts: { ProximityPrompt } = {}
+	local sig = ""
+	local function rebuild(k: string, list: { string })
+		for _, pp in prompts do
+			pp:Destroy()
+		end
+		prompts = {}
+		if k == "" then
+			return
+		end
+		local f = myPlot()
+		local gf = f and f:FindFirstChild("Geta")
+		if not gf then
+			return
+		end
+		for i = 1, #list do
+			local gp = gf:FindFirstChild("g" .. i) :: BasePart?
+			if gp then
+				local pp = Instance.new("ProximityPrompt")
+				pp.ActionText = if list[i] == "" then "置く" else "入れかえ"
+				pp.ObjectText = if list[i] == "" then Cfg.netaName(k) else Cfg.netaName(list[i]) .. " と " .. Cfg.netaName(k)
+				pp.HoldDuration = 0
+				pp.MaxActivationDistance = 7
+				pp.RequiresLineOfSight = false
+				pp.KeyboardKeyCode = Enum.KeyCode.F -- E は 投げるボタンと同じなので F
+				pp.Parent = gp
+				pp.Triggered:Connect(function()
+					ev:FireServer({ t = "put", i = i })
+				end)
+				table.insert(prompts, pp)
+			end
+		end
+	end
+	Cine.putFx = function(i: number)
+		local f = myPlot()
+		local gf = f and f:FindFirstChild("Geta")
+		local gp = gf and gf:FindFirstChild("g" .. i) :: BasePart?
+		if gp then
+			dust(gp.Position + Vector3.new(0, 1, 0), 16)
+		end
+	end
+	local acc = 1
+	RunService.Heartbeat:Connect(function(dt)
+		local k = tostring(me:GetAttribute("Hold") or "")
+		local on = k ~= "" and mode == "idle"
+		local geta = tostring(me:GetAttribute("Geta") or "")
+		local list = if geta == "" then {} else string.split(geta, ",")
+		local s0 = (if on then k else "") .. "|" .. geta .. "|" .. tostring(me:GetAttribute("Plot"))
+		if s0 ~= sig then
+			sig = s0
+			rebuild(if on then k else "", list)
+			if on then
+				local full = table.find(list, "") == nil
+				tipL.Text = if full then "下駄がいっぱい！ 寿司と 入れかえよう" else "自分の店の 下駄に置こう！"
+			end
+		end
+		tipF.Visible = on
+		local ch = me.Character
+		local hrp = ch and ch:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if not on or not hrp then
+			beam.Enabled = false
+			mark.Enabled = false
+			return
+		end
+		if not a0 or a0.Parent ~= hrp then
+			a0 = Instance.new("Attachment")
+			a0.Name = "SF_HoldA"
+			a0.Parent = hrp
+			beam.Attachment0 = a0
+		end
+		-- 置く下駄：いちばん近い 空き。なければ いちばん かせぎの少ない下駄（入れかえ）
+		acc += dt
+		if acc > 0.2 then
+			acc = 0
+			local f = myPlot()
+			local gf = f and f:FindFirstChild("Geta")
+			local best: BasePart? = nil
+			local bv = math.huge
+			for i = 1, #list do
+				local gp = gf and gf:FindFirstChild("g" .. i) :: BasePart?
+				if gp then
+					local v = if list[i] == "" then (gp.Position - hrp.Position).Magnitude else 1e6 + Cfg.incOf(list[i])
+					if v < bv then
+						bv, best = v, gp
+					end
+				end
+			end
+			if best then
+				tgt.Position = best.Position + Vector3.new(0, 1.2, 0)
+				local near = (best.Position - hrp.Position).Magnitude < 9
+				beam.Enabled = not near
+				mark.Enabled = true
+				markL.Text = if table.find(list, "") then "ここに置く" else "入れかえ"
+			else
+				beam.Enabled = false
+				mark.Enabled = false
 			end
 		end
 	end)
