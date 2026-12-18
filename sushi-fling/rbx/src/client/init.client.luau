@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v87"
+verL.Text = "v88"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -6239,7 +6239,12 @@ task.spawn(function()
 		end
 
 		-- 動き：（レアなら 顔のアップ）→ 大きく ふりかぶる → いっきに 投げる
-		local WIND, SWING = 0.55, 0.16
+		-- 体の大きさ（大きいアバターでも 全身が入るように）
+		local ext = a:GetExtentsSize()
+		local bh = math.clamp(math.max(ext.Y, ext.X * 0.8), 4, 30)
+		local dist = math.max(10, bh * 2.1)
+		local WIND, SWING = 0.85, 0.22
+		intro += 0.2 -- 少し かまえる
 		local REL = intro + WIND + SWING * 0.6
 		local t = 0
 		local released = false
@@ -6276,17 +6281,28 @@ task.spawn(function()
 			-- カメラ
 			if not released then
 				local sh = Vector3.new(math.random() - 0.5, math.random() - 0.5, 0) * shakeW
-				if t < intro and head then
-					-- 顔の ななめ前から アップ（少しずつ よる）
+				local c = hrp.Position + Vector3.new(0, bh * 0.12, 0)
+				if t < intro - 0.2 and head then
+					-- レア：顔の ななめ前から アップ（少しずつ よる）
 					local hp = head.Position
-					local z = 1 - t / intro * 0.25
-					cam.CFrame = CFrame.lookAt(hp + Vector3.new(4.2 * z, 0.6, 2.2 * z) + sh, hp + Vector3.new(0, -0.2, 0))
+					local z = (1 - t / intro * 0.25) * math.max(1, bh / 5)
+					cam.CFrame = CFrame.lookAt(hp + Vector3.new(4.2 * z, 0.6 * z, 2.6 * z) + sh, hp + Vector3.new(0, -0.2, 0))
 					cam.FieldOfView = 55
 				else
+					-- ななめ前から 全身（右手が見える がわ）。投げる直前に ぐっと よる
 					local kk = math.clamp((t - intro) / (WIND + SWING), 0, 1)
-					local c = hrp.Position
-					cam.CFrame = CFrame.lookAt(c + Vector3.new(1.5 + kk * 1.5, 1.6, 10 - kk * 2) + sh, c + Vector3.new(2.2, 1.2, 0))
-					cam.FieldOfView = 60 - kk * 8
+					local d = dist * (1 - kk * 0.18)
+					local want = Vector3.new(d * 0.55, bh * 0.15, d * 0.85)
+					-- 壁や丘に うまらないように 手前へ
+					local rp = RaycastParams.new()
+					rp.FilterType = Enum.RaycastFilterType.Exclude
+					rp.FilterDescendantsInstances = { a, ch :: any, sushi :: any }
+					local hit = workspace:Raycast(c, want, rp)
+					if hit then
+						want = want.Unit * math.max(4, (hit.Position - c).Magnitude - 1)
+					end
+					cam.CFrame = CFrame.lookAt(c + want + sh, c + Vector3.new(bh * 0.15, 0, 0))
+					cam.FieldOfView = 50
 				end
 			end
 			if not released and t >= REL then
