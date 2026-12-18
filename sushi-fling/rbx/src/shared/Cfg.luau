@@ -183,41 +183,101 @@ C.GETA_COLS = 8
 C.GETA_MAX = 40
 C.TAP_MUL = 3 -- レーンの寿司をつつくと、その皿の 3 秒分
 
--- ネタのランク：ふつう → 特上（3 つ合体）→ 光る（特上 3 つ合体／たまにお礼で出る）
--- 持ち物のキーは "maguro" "maguro+1" "maguro+2"
-C.TIER_MUL = { 1, 4, 15 }
-C.TIER_NAME = { "", "特上", "光る" }
-C.GLOW_RATE = 0.03 -- お礼が光るネタになる確率（ぴったりなら 2 倍）
-function C.parseKey(k: string): (string?, number)
-	local id, t = string.match(k, "^(%a+)%+(%d)$")
+-- ネタのレア：ふつう → ゴールド → ダイヤ → 虹（3 つ合体で 1 つ上）
+-- 大きさ：小・中・大・特大（お礼でもらうときに決まる。合体しても同じ）
+-- 持ち物のキー："maguro"（ふつう・中） "maguro+1"（ゴールド・中） "maguro+31"（虹・小）
+C.TIER_MUL = { 1, 3, 10, 30 }
+C.TIER_NAME = { "", "ゴールド", "ダイヤ", "虹" }
+C.TIER_COL = {
+	Color3.fromRGB(255, 255, 255),
+	Color3.fromRGB(255, 205, 40),
+	Color3.fromRGB(90, 200, 255),
+	Color3.fromRGB(255, 120, 220),
+}
+C.TIER_MAX = 3
+C.SIZE_MUL = { 1, 1.5, 2.5, 5 }
+C.SIZE_NAME = { "小", "中", "大", "特大" }
+C.SIZE_SCALE = { 0.75, 1, 1.3, 1.7 }
+C.GLOW_RATE = 0.025 -- ダイヤの出やすさ（むかしの「光る」）
+function C.parseKey(k: string): (string?, number, number)
+	local id, t, z = string.match(k, "^(%a+)%+(%d)(%d?)$")
 	if id then
 		local tn = tonumber(t) or 0
-		if C.NETA_BY[id] and tn >= 1 and tn <= 2 then
-			return id, tn
+		local zn = if z == "" then 2 else (tonumber(z) or 0)
+		if C.NETA_BY[id] and tn >= 0 and tn <= C.TIER_MAX and zn >= 1 and zn <= 4 then
+			-- 書き方はひとつだけ（同じ寿司が別のキーにならないように）
+			if C.keyOf(id, tn, zn) ~= k then
+				return nil, 0, 2
+			end
+			return id, tn, zn
 		end
-		return nil, 0
+		return nil, 0, 2
 	end
 	if C.NETA_BY[k] then
-		return k, 0
+		return k, 0, 2
 	end
-	return nil, 0
+	return nil, 0, 2
 end
-function C.keyOf(id: string, tier: number): string
-	return if tier > 0 then id .. "+" .. tier else id
+function C.keyOf(id: string, tier: number, size: number?): string
+	local z = size or 2
+	if z == 2 then
+		return if tier > 0 then id .. "+" .. tier else id
+	end
+	return id .. "+" .. tier .. z
 end
 function C.incOf(k: string): number
-	local id, t = C.parseKey(k)
+	local id, t, z = C.parseKey(k)
 	if not id then
 		return 0
 	end
-	return C.NETA_BY[id].inc * C.TIER_MUL[t + 1]
+	return C.NETA_BY[id].inc * C.TIER_MUL[t + 1] * C.SIZE_MUL[z]
 end
 function C.netaName(k: string): string
-	local id, t = C.parseKey(k)
+	local id, t, z = C.parseKey(k)
 	if not id then
 		return "?"
 	end
-	return C.TIER_NAME[t + 1] .. C.NETA_BY[id].n
+	local sz = if z == 2 then "" else C.SIZE_NAME[z] .. " "
+	return sz .. C.TIER_NAME[t + 1] .. C.NETA_BY[id].n
+end
+-- お礼のレア（boost：ぴったり・おまつりで上がる）
+function C.rollTier(boost: number): number
+	local r = math.random()
+	if r < 0.004 * boost then
+		return 3
+	elseif r < (0.004 + C.GLOW_RATE) * boost then
+		return 2
+	elseif r < (0.004 + C.GLOW_RATE + 0.12) * boost then
+		return 1
+	end
+	return 0
+end
+-- お礼の大きさ（遠いエリアほど 大きいのが出やすい）
+function C.rollSize(area: number): number
+	local r = math.random()
+	local xl = 0.02 + 0.006 * area
+	local l = xl + 0.1 + 0.015 * area
+	if r < xl then
+		return 4
+	elseif r < l then
+		return 3
+	elseif r < l + 0.4 then
+		return 2
+	end
+	return 1
+end
+-- そのネタの 持っているキー（かせぎの多い順）
+function C.keysOf(inv: { [string]: number }, id: string): { string }
+	local out = {}
+	for k, n in inv do
+		if n > 0 and C.parseKey(k) == id then
+			table.insert(out, k)
+		end
+	end
+	table.sort(out, function(a, b)
+		return C.incOf(a) > C.incOf(b)
+	end)
+	return out
 end
 
 -- 回転レーンに乗る皿（かせぎの多い順に、皿の数まで）

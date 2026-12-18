@@ -549,7 +549,10 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 			for _ = 1, (if r.catchPerfect then 2 else 1) do
 				local id = dropNeta(r.cust)
 				-- たまに光るネタ
-				local k = if math.random() < Cfg.GLOW_RATE * (if r.catchPerfect then 2 else 1) * (if festOn() then 3 else 1) then Cfg.keyOf(id, 2) else id
+				-- レアと大きさ（ぴったり・おまつりでレアが出やすい／遠いほど大きい）
+				local _, cai = Cfg.areaAt(Cfg.CUST_X[r.cust])
+				local tier = Cfg.rollTier((if r.catchPerfect then 2 else 1) * (if festOn() then 3 else 1))
+				local k = Cfg.keyOf(id, tier, Cfg.rollSize(cai))
 				addNeta(p, k, 1)
 				table.insert(got, k)
 			end
@@ -651,13 +654,13 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 	elseif m.t == "merge" then
 		-- 3 つ合体で 1 つ上のランク
 		local k = if type(m.k) == "string" then m.k else ""
-		local id, tier = Cfg.parseKey(k)
-		if id and tier < 2 and (p.inv[k] or 0) >= 3 then
+		local id, tier, size = Cfg.parseKey(k)
+		if id and tier < Cfg.TIER_MAX and (p.inv[k] or 0) >= 3 then
 			p.inv[k] -= 3
 			if p.inv[k] <= 0 then
 				p.inv[k] = nil
 			end
-			local nk = Cfg.keyOf(id, tier + 1)
+			local nk = Cfg.keyOf(id, tier + 1, size)
 			addNeta(p, nk, 1)
 			ev:FireClient(plr, { t = "merged", k = nk })
 		end
