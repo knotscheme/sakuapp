@@ -145,8 +145,15 @@ local function skin(o: GuiObject, name: string, scale: number?): ImageLabel?
 		i.Name = "Skin"
 		i.BackgroundTransparency = 1
 		i.Size = UDim2.fromScale(1, 1)
-		i.ZIndex = 0
+		i.ZIndex = -100
 		i.Parent = o
+		-- あとで重なり順をまとめて変えられても、絵はいつも一番下（文字を隠さない）
+		local si = i :: ImageLabel
+		si:GetPropertyChangedSignal("ZIndex"):Connect(function()
+			if si.ZIndex ~= -100 then
+				si.ZIndex = -100
+			end
+		end)
 	end
 	local im = i :: ImageLabel
 	im.Image = IMG[name]
@@ -225,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v38"
+verL.Text = "v39"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
