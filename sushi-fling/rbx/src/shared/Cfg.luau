@@ -92,15 +92,15 @@ function C.visY(y: number): number
 	-- 壁（6〜11）の少し上までしか上がらない：谷の中を飛ぶ
 	return 8 + 11 * math.tanh((y - 8) / 35)
 end
--- 空中の金の皿（とるたびに、その投げのコイン +3%、最大 2 倍）
+-- 空中の金の皿（とるたびに、その投げのコイン +1%、100 まいで 最大 2 倍）
 -- うで力ごとの飛び方の線にそって並べる（どの強さでも、いくつか拾える）
 C.ITEM_R = 4
-C.ITEM_BONUS = 0.03
-C.ITEM_MAX = 33
+C.ITEM_BONUS = 0.01
+C.ITEM_MAX = 100
 C.ITEMS = {} :: { Vector3 }
 do
 	local dt = 1 / 60
-	for arm = 0, 160, 10 do
+	for arm = 0, 200, 10 do
 		local v = C.V0 + arm * C.V_ARM
 		local a = math.rad(40)
 		local vx, vy = v * math.cos(a) * C.XS, v * math.sin(a)
