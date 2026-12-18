@@ -2,7 +2,10 @@
 return {
 	["bgm_fest"] = "rbxassetid://97665868275812",
 	["bgm_fly"] = "rbxassetid://79927965700238",
+	["bgm_kaze"] = "rbxassetid://129893819660200",
 	["bgm_main"] = "rbxassetid://116334672111355",
+	["bgm_moon"] = "rbxassetid://110184626103478",
+	["bgm_tairyo"] = "rbxassetid://136822323140523",
 	["sfx_bounce"] = "rbxassetid://79075838541632",
 	["sfx_burst"] = "rbxassetid://124490457120541",
 	["sfx_catch"] = "rbxassetid://117878618419713",

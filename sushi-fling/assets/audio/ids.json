@@ -82,5 +82,17 @@
  "sfx_tierup.ogg": {
   "sha": "f31766e7eae64e847d3e83aa41e199ff78096897",
   "id": 71256245132077
+ },
+ "bgm_kaze.ogg": {
+  "sha": "b31395b8dd695c055eef2a1cc6b64789a0673421",
+  "id": 129893819660200
+ },
+ "bgm_moon.ogg": {
+  "sha": "3922c61e3d24d2fbc4ce0916df494e2f29b6003c",
+  "id": 110184626103478
+ },
+ "bgm_tairyo.ogg": {
+  "sha": "0ab3a24124a16c4923dd5c8d1dbf7d2dcfca081b",
+  "id": 136822323140523
  }
 }

@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v115"
+verL.Text = "v116"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -3213,8 +3213,8 @@ task.spawn(function()
 				Cine.evBanner(e)
 			end
 		end
-		-- おまつりタイムは おまつりの曲
-		setBgm(if e.k == "fest" then "bgm_fest" else "bgm_main")
+		-- 〇〇タイムごとに 曲を かえる
+		setBgm(({ fest = "bgm_fest", kaze = "bgm_kaze", tairyo = "bgm_tairyo", moon = "bgm_moon" } :: { [string]: string })[e.k] or "bgm_main")
 		table.insert(lines, "<font color=\"#" .. e.col:ToHex() .. "\">" .. e.n .. "</font> " .. e.d .. "　あと " .. mmss(left))
 		table.insert(lines, "<font size=\"15\" color=\"#FFFFFF\">つぎ：" .. nx.n .. "</font>")
 		if prof and (prof.boost or 0) > now then

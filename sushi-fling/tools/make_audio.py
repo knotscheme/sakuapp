@@ -363,12 +363,200 @@ def sfx_heart():  # 心臓：ドクン
     return sine(np.linspace(75, 40, n), s) * decay(n, 10) + lowpass(noise(s), 60) * decay(n, 30) * 0.3
 
 
+
+# ---------------- 追加（v116）：〇〇タイムごとの BGM ----------------
+def _loop(m, total):
+    tail = m[total:]
+    m = m[:total]
+    m[:len(tail)] += tail
+    return m
+
+
+def flute(freq, s, vib=0.012, breath=0.15):
+    """笛（ゆれる＋息の音）"""
+    nn = int(SR * s)
+    f = freq * (1 + vib * np.sin(np.linspace(0, s * 2 * np.pi * 5.5, nn)))
+    env = np.minimum(1, np.linspace(0, 7, nn)) * np.minimum(1, np.linspace(5, 0, nn))
+    br = lowpass(noise(s), 4) * breath * env
+    return ((sine(f, s) + 0.25 * sine(f * 2, s) + 0.08 * sine(f * 3, s)) * env + br)
+
+
+def bgm_kaze():  # 風タイム：さわやか・速い琴のアルペジオ・笛・風の音
+    bpm = 126
+    step = 60 / bpm / 4
+    bars = 16
+    total = int(SR * step * bars * 16)
+    m = np.zeros(total + SR * 3)
+
+    def put(x, at):
+        i = int(SR * at)
+        m[i:i + len(x)] += x
+
+    roots = [65, 67, 64, 69, 65, 67, 72, 67]  # F G E A F G C G（明るい）
+    arp = [0, 7, 12, 16, 19, 16, 12, 7]
+    for b in range(bars):
+        r = roots[b % len(roots)]
+        for k in range(16):
+            at = (b * 16 + k) * step
+            # 琴のアルペジオ（流れる 16 分）
+            iv = arp[k % 8] if r % 12 in (5, 7, 0) else [0, 7, 12, 15, 19, 15, 12, 7][k % 8]
+            put(pluck(note(r - 12 + iv), step * 3, 0.6) * (0.16 if k % 4 == 0 else 0.1), at)
+            if k in (0, 10):
+                put(pluck(note(r - 24), step * 6, 0.7, 0.994) * 0.45, at)
+            if k in (4, 12):
+                put(wood(1500, 0.05) * 0.1, at)
+            if k % 2 == 1:
+                put(lowpass(noise(0.05), 2) * decay(int(SR * 0.05), 30) * 0.05, at)  # シャッ（すず）
+        # 風の ふきぬけ（ゆっくり ふくらむ ノイズ）
+        if b % 4 == 0:
+            s = step * 64
+            nn = int(SR * s)
+            w = lowpass(noise(s), 25) * np.sin(np.linspace(0, np.pi, nn)) ** 2
+            w *= 0.7 + 0.3 * np.sin(np.linspace(0, s * 2 * np.pi * 0.7, nn))
+            put(w * 0.18, b * 16 * step)
+    C = 79
+    mel = [
+        [(0, C, 3), (3, C + 2, 1), (4, C + 4, 4), (8, C + 7, 4), (12, C + 4, 4)],
+        [(0, C + 2, 2), (2, C + 4, 2), (4, C + 2, 2), (6, C, 2), (8, C - 3, 8)],
+        [(0, C + 4, 2), (2, C + 7, 2), (4, C + 9, 6), (10, C + 7, 2), (12, C + 4, 4)],
+        [(0, C + 2, 4), (4, C + 4, 2), (6, C + 2, 2), (8, C, 8)],
+    ]
+    for b in range(bars):
+        if b % 8 >= 6:
+            continue  # ときどき 笛は おやすみ
+        for k, n_, l in mel[b % len(mel)]:
+            s = step * l + 0.05
+            nn = int(SR * s)
+            # 音の さいごを 上に すべらせる（風っぽく）
+            put(flute(note(n_), s) * 0.2, (b * 16 + k) * step)
+    return _loop(m, total)
+
+
+def bgm_tairyo():  # 大漁タイム：漁師の 民謡ふう・大だいこ・手びょうし・かけ声・波
+    bpm = 138
+    step = 60 / bpm / 4
+    bars = 16
+    total = int(SR * step * bars * 16)
+    m = np.zeros(total + SR * 3)
+
+    def put(x, at):
+        i = int(SR * at)
+        m[i:i + len(x)] += x
+
+    def clap():
+        s = 0.12
+        return lowpass(noise(s), 2) * decay(int(SR * s), 35)
+
+    def yell(f0, s=0.35):  # 「ソーレ！」っぽい かけ声（声のような うなり）
+        nn = int(SR * s)
+        f = np.linspace(f0 * 1.15, f0 * 0.85, nn)
+        env = np.minimum(1, np.linspace(0, 10, nn)) * np.minimum(1, np.linspace(4, 0, nn))
+        x = sum(sine(f * h, s) / h for h in range(1, 7))
+        form = lowpass(noise(s), 3) * 0.2
+        return (x + form) * env
+
+    roots = [62, 62, 67, 69, 62, 62, 67, 62]  # レの 民謡音階
+    for b in range(bars):
+        r = roots[b % len(roots)]
+        for k in range(16):
+            at = (b * 16 + k) * step
+            # 大だいこ ドン・ドドン
+            if k in (0, 6, 8):
+                put(taiko(0.5, 95, 48) * 0.8, at)
+            if k in (4, 12):
+                put(taiko(0.2, 260, 180) * 0.35, at)  # しめだいこ
+                put(clap() * 0.35, at)
+            # 三味線（どっしり）
+            if k % 4 == 0 or k % 8 == 3:
+                put(pluck(note(r - 12 + (7 if k == 8 else 0)), step * 3, 0.8, 0.992) * 0.4, at)
+            if k % 4 == 2:
+                for d, iv in enumerate([0, 5, 12]):
+                    put(pluck(note(r + iv), step * 3, 0.7) * 0.1, at + d * 0.012)
+        # 4 小節ごとに かけ声（ソーレ・ヨイショ）
+        if b % 4 == 3:
+            put(yell(220, 0.32) * 0.16, (b * 16 + 8) * step)
+            put(yell(260, 0.4) * 0.16, (b * 16 + 12) * step)
+        # 波の音
+        if b % 2 == 0:
+            s = step * 32
+            nn = int(SR * s)
+            w = lowpass(noise(s), 40) * (np.sin(np.linspace(0, np.pi, nn)) ** 3)
+            put(w * 0.12, b * 16 * step)
+    C = 74
+    mel = [  # 民謡ふう（ラ・ド・レ・ミ・ソ）
+        [(0, C + 7, 2), (2, C + 10, 2), (4, C + 12, 6), (10, C + 10, 2), (12, C + 7, 4)],
+        [(0, C + 5, 2), (2, C + 7, 2), (4, C + 5, 2), (6, C + 3, 2), (8, C, 6), (14, C + 3, 2)],
+        [(0, C + 5, 4), (4, C + 7, 2), (6, C + 10, 2), (8, C + 12, 4), (12, C + 15, 4)],
+        [(0, C + 12, 2), (2, C + 10, 2), (4, C + 7, 2), (6, C + 5, 2), (8, C + 7, 8)],
+    ]
+    for b in range(bars):
+        for k, n_, l in mel[b % len(mel)]:
+            s = step * l + 0.05
+            # 篠笛（大きく ゆらす）＋ 三味線で なぞる
+            put(flute(note(n_), s, vib=0.02, breath=0.1) * 0.2, (b * 16 + k) * step)
+            put(pluck(note(n_ - 12), s + 0.3, 0.6) * 0.12, (b * 16 + k) * step)
+    return _loop(m, total)
+
+
+def bgm_moon():  # 満月タイム：しっとり・都節の 尺八ふう・鐘・ゆっくりの 琴
+    bpm = 76
+    step = 60 / bpm / 4
+    bars = 12
+    total = int(SR * step * bars * 16)
+    m = np.zeros(total + SR * 5)
+
+    def put(x, at):
+        i = int(SR * at)
+        m[i:i + len(x)] += x
+
+    roots = [57, 57, 53, 52, 57, 50, 52, 52]  # ラ ラ ファ ミ ラ レ ミ ミ（都節）
+    for b in range(bars):
+        r = roots[b % len(roots)]
+        # ゆっくり ひろがる 和音（ふわっと）
+        s = step * 16 + 1.0
+        nn = int(SR * s)
+        env = np.minimum(1, np.linspace(0, 3, nn)) * np.minimum(1, np.linspace(3, 0, nn))
+        pad = sum(sine(note(r + iv), s) * a for iv, a in ((0, 1), (7, 0.6), (12, 0.5), (15 if r % 12 != 4 else 13, 0.3)))
+        put(pad * env * 0.05, b * 16 * step)
+        for k in range(16):
+            at = (b * 16 + k) * step
+            if k == 0:
+                put(pluck(note(r - 12), step * 10, 0.4, 0.997) * 0.4, at)
+            if k in (4, 6, 10, 12):
+                iv = {4: 7, 6: 12, 10: 8 if r % 12 == 9 else 7, 12: 3 if r % 12 == 9 else 5}[k]
+                put(pluck(note(r + iv), step * 6, 0.45, 0.996) * 0.14, at)
+        # 鐘（2 小節に 1 回）
+        if b % 2 == 0:
+            put(bell(note(r + 24), 3.0, 1.6) * 0.12, b * 16 * step)
+        # 虫の声（りーん）
+        if b % 3 == 1:
+            for j in range(6):
+                put(sine(4200, 0.05) * decay(int(SR * 0.05), 6) * 0.025, (b * 16 + 9) * step + j * 0.07)
+    C = 69
+    mel = [  # ラ シ♭ レ ミ ファ
+        [(0, C + 12, 6), (6, C + 13, 2), (8, C + 12, 4), (12, C + 7, 4)],
+        [(0, C + 8, 4), (4, C + 7, 4), (8, C + 5, 8)],
+        [(0, C + 5, 4), (4, C + 7, 2), (6, C + 8, 2), (8, C + 12, 8)],
+        [(0, C + 13, 4), (4, C + 12, 4), (8, C + 8, 4), (12, C + 7, 4)],
+        [(0, C + 7, 8), (8, C + 5, 4), (12, C + 4, 4)],
+        [(0, C, 16)],
+    ]
+    for b in range(bars):
+        for k, n_, l in mel[b % len(mel)]:
+            s = step * l + 0.1
+            # 尺八ふう：息が 多く、ゆれは おそく
+            put(flute(note(n_ - 12), s, vib=0.008, breath=0.35) * 0.24, (b * 16 + k) * step)
+    return _loop(m, total)
+
+# 曲ごとの 音の大きさ（平均が そろうように）
+BGM_VOL = {'bgm_kaze': 0.5, 'bgm_tairyo': 0.62, 'bgm_moon': 0.4}
+
 if __name__ == '__main__':
     import sys
     if len(sys.argv) > 1:
         # 名前を指定したら それだけ作る
         for nm in sys.argv[1:]:
-            save(nm, globals()[nm](), 0.7 if nm.startswith('bgm') else 0.8)
+            save(nm, globals()[nm](), BGM_VOL.get(nm, 0.7) if nm.startswith('bgm') else 0.8)
             print(nm, flush=True)
         raise SystemExit
     for nm in ['sfx_stop', 'sfx_throw', 'sfx_wasabi', 'sfx_bounce', 'sfx_catch', 'sfx_perfect', 'sfx_miss', 'sfx_gate', 'sfx_glow', 'sfx_merge', 'sfx_lane', 'sfx_gold', 'sfx_open']:
@@ -378,6 +566,6 @@ if __name__ == '__main__':
     print('bgm_main', flush=True)
     save('bgm_fest', bgm_fest(), 0.7)
     print('bgm_fest', flush=True)
-    for nm in ['bgm_fly', 'sfx_riser', 'sfx_burst', 'sfx_count', 'sfx_tierup', 'sfx_heart']:
-        save(nm, globals()[nm](), 0.7 if nm.startswith('bgm') else 0.8)
+    for nm in ['bgm_fly', 'bgm_kaze', 'bgm_tairyo', 'bgm_moon', 'sfx_riser', 'sfx_burst', 'sfx_count', 'sfx_tierup', 'sfx_heart']:
+        save(nm, globals()[nm](), BGM_VOL.get(nm, 0.7) if nm.startswith('bgm') else 0.8)
         print(nm, flush=True)
