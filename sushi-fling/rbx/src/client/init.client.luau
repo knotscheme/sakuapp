@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v98"
+verL.Text = "v99"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -2608,7 +2608,8 @@ do
 							pl.Text = "+"
 							b.Activated:Connect(function()
 								sfx("sfx_tap")
-								if tostring(me:GetAttribute("Hold") or "") ~= "" then
+								local hk0 = tostring(me:GetAttribute("Hold") or "")
+								if hk0 ~= "" and not Cfg.isSide(hk0) then
 									ev:FireServer({ t = "put", i = i })
 									return
 								end
@@ -2620,7 +2621,8 @@ do
 						local cd = gp:FindFirstChildOfClass("ClickDetector")
 						if cd then
 							sl.cn = cd.MouseClick:Connect(function()
-								if tostring(me:GetAttribute("Hold") or "") ~= "" then
+								local hk0 = tostring(me:GetAttribute("Hold") or "")
+								if hk0 ~= "" and not Cfg.isSide(hk0) then
 									ev:FireServer({ t = "put", i = i })
 								elseif sl.k ~= "" then
 									return
@@ -3283,6 +3285,9 @@ ev.OnClientEvent:Connect(function(m: any)
 			dailyShown = true
 			openDaily(m.td)
 		end
+	elseif m.t == "shelfPut" then
+		sfx("sfx_glow", 0.8)
+		popText("棚に置いた！ " .. Cfg.netaName(m.k) .. "　+" .. Cfg.sidePct(m.k) .. "%", Color3.fromRGB(120, 255, 120), "fxSpark")
 	elseif m.t == "put" then
 		-- 下駄に置いた／入れかえた
 		if type(m.old) == "string" and m.old ~= "" and m.old ~= m.k then
@@ -5233,7 +5238,7 @@ task.spawn(function()
 		local s0 = (if on then k else "") .. "|" .. geta .. "|" .. tostring(me:GetAttribute("Plot"))
 		if s0 ~= sig then
 			sig = s0
-			rebuild(if on then k else "", list)
+			rebuild(if on and not Cfg.isSide(k) then k else "", list)
 			if on then
 				local full = table.find(list, "") == nil
 				tipL.Text = if full then "下駄がいっぱい！ 寿司と 入れかえよう" else "自分の店の 下駄に置こう！"
@@ -5262,6 +5267,29 @@ task.spawn(function()
 			local gf = f and f:FindFirstChild("Geta")
 			local best: BasePart? = nil
 			local bv = math.huge
+			if Cfg.isSide(k) then
+				-- サイドは 棚へ（空いている所。なければ 棚の台）
+				local shf = f and f:FindFirstChild("Shelf")
+				local sh = string.split(tostring(me:GetAttribute("Shelf") or ""), ",")
+				for i = 1, Cfg.SHELF_MAX do
+					local sp = shf and shf:FindFirstChild("s" .. i) :: BasePart?
+					if sp and (sh[i] or "") == "" then
+						best = sp
+						break
+					end
+				end
+				best = best or (shf and shf:FindFirstChild("Counter") :: BasePart?)
+				if best then
+					tgt.Position = best.Position + Vector3.new(0, 1.6, 0)
+					beam.Enabled = (best.Position - hrp.Position).Magnitude > 9
+					mark.Enabled = true
+					markL.Text = "棚に置く"
+				else
+					beam.Enabled = false
+					mark.Enabled = false
+				end
+				return
+			end
 			for i = 1, #list do
 				local gp = gf and gf:FindFirstChild("g" .. i) :: BasePart?
 				if gp then
@@ -5513,11 +5541,16 @@ task.spawn(function()
 				placed[k] = (placed[k] or 0) + 1
 			end
 		end
+		for _, k in string.split(tostring(me:GetAttribute("Shelf") or ""), ",") do
+			if k ~= "" then
+				placed[k] = (placed[k] or 0) + 1
+			end
+		end
 		local cnt: { [string]: number } = {}
 		local list: { string } = {}
 		for k, n in (prof and prof.inv or {}) do
 			local left = n - (placed[k] or 0)
-			if left > 0 and Cfg.isSushi(k) then
+			if left > 0 and Cfg.parseKey(k) then
 				cnt[k] = left
 				table.insert(list, k)
 			end
@@ -7222,8 +7255,9 @@ task.spawn(function()
 		local sd = if Cfg.PLOTS[pi].Z > 0 then 1 else -1
 		for i, k in (if sh == "" then {} else string.split(sh, ",")) do
 			local spot = shf and shf:FindFirstChild("s" .. i) :: BasePart?
-			local id, tier = Cfg.parseKey(k)
+			local id, tier, size = Cfg.parseKey(k)
 			if spot and id then
+				local zs = 1 + (Cfg.SIZE_SCALE[size] - 1) * 0.6
 				local sm = makeSushi(true, id, false)
 				for _, d in sm:GetDescendants() do
 					if d:IsA("BasePart") then
@@ -7234,9 +7268,9 @@ task.spawn(function()
 					end
 				end
 				placeSushi(sm, 0, 0, 0)
-				sm:ScaleTo(0.9)
+				sm:ScaleTo(0.9 * zs)
 				glowUp(sm, tier)
-				local p = spot.Position + Vector3.new(0, 1.0, 0)
+				local p = spot.Position + Vector3.new(0, 1.0 * zs, 0)
 				sm:PivotTo(CFrame.lookAt(p, p + Vector3.new(0, 0, sd)))
 				setFace(sm, 1)
 				sm.Parent = folder
@@ -7423,6 +7457,12 @@ task.spawn(function()
 	end)
 	function Cine.openShelf()
 		if mode ~= "idle" then
+			return
+		end
+		-- サイドを持っていて 棚に空きがあれば そのまま置く
+		local hk = tostring(me:GetAttribute("Hold") or "")
+		if Cfg.isSide(hk) and table.find(shelf(), "") then
+			ev:FireServer({ t = "shelfPut" })
 			return
 		end
 		sfx("sfx_open")

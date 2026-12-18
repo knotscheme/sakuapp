@@ -218,6 +218,26 @@ local function fixShelf(p: Prof)
 	end
 	p.shelf = s
 end
+-- 空いた棚に サイドを 1 つ置く（置けたら true）
+local function placeShelf(p: Prof, k: string): boolean
+	fixShelf(p)
+	local used = 0
+	for _, x in p.shelf do
+		if x == k then
+			used += 1
+		end
+	end
+	if used >= (p.inv[k] or 0) then
+		return false
+	end
+	for i = 1, Cfg.SHELF_MAX do
+		if p.shelf[i] == "" then
+			p.shelf[i] = k
+			return true
+		end
+	end
+	return false
+end
 -- いちばん強い順に ならべなおす
 local function autoGeta(p: Prof)
 	local l = laneList(p)
@@ -756,7 +776,7 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 			if math.random() < Cfg.SIDE_DROP * (if festOn() then 2 else 1) then
 				local _, cai = Cfg.areaAt(Cfg.CUST_X[r.cust])
 				local sp = Cfg.sidePool(cai)
-				local sk = Cfg.keyOf(sp[math.random(1, #sp)], Cfg.rollTier(if r.catchPerfect then 2 else 1))
+				local sk = Cfg.keyOf(sp[math.random(1, #sp)], Cfg.rollTier(if r.catchPerfect then 2 else 1), Cfg.rollSize(cai))
 				p.inv[sk] = (p.inv[sk] or 0) + 1
 				table.insert(got, sk)
 			end
@@ -765,7 +785,9 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 			-- 前に持っていた寿司は 空いた下駄へ（なければ ネタ帳に入ったまま）
 			fixGeta(p)
 			local prev = hold[uid]
-			if prev then
+			if prev and Cfg.isSide(prev) then
+				placeShelf(p, prev)
+			elseif prev then
 				placeEmpty(p, prev)
 			end
 			setHold(plr, got[1])
@@ -870,6 +892,9 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 		local i = if type(m.i) == "number" and m.i == m.i then math.floor(m.i) else 0
 		local k = hold[uid] or ""
 		fixGeta(p)
+		if Cfg.isSide(k) then
+			k = "" -- サイドは 下駄には置けない
+		end
 		if k ~= "" and i >= 1 and i <= #p.geta and inPlot(plr) then
 			local used = 0
 			for j, x in p.geta do
@@ -907,6 +932,27 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 					p.shelf[i] = k
 				end
 			end
+		end
+		-- 手に持っていたサイドを 棚に出しきったら 手は からに
+		local hk = hold[uid]
+		if hk and Cfg.isSide(hk) then
+			local n = 0
+			for _, x in p.shelf do
+				if x == hk then
+					n += 1
+				end
+			end
+			if n >= (p.inv[hk] or 0) then
+				setHold(plr, "")
+			end
+		end
+		send(plr)
+	elseif m.t == "shelfPut" then
+		-- 手に持ったサイドを 空いた棚へ
+		local hk = hold[uid]
+		if hk and Cfg.isSide(hk) and placeShelf(p, hk) then
+			setHold(plr, "")
+			ev:FireClient(plr, { t = "shelfPut", k = hk })
 		end
 		send(plr)
 	elseif m.t == "trReq" then
@@ -999,10 +1045,16 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 	elseif m.t == "hold" then
 		-- かばん（下駄に置いていない寿司）から 1 つ手に持つ
 		local k = if type(m.k) == "string" then m.k else ""
-		if k ~= "" and Cfg.isSushi(k) then
+		if k ~= "" and (Cfg.isSushi(k) or Cfg.isSide(k)) then
 			fixGeta(p)
+			fixShelf(p)
 			local placed = 0
 			for _, x in p.geta do
+				if x == k then
+					placed += 1
+				end
+			end
+			for _, x in p.shelf do
 				if x == k then
 					placed += 1
 				end

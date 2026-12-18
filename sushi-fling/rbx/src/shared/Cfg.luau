@@ -229,12 +229,14 @@ function C.isSushi(k: string): boolean
 	return id ~= nil and C.NETA_BY[id].side ~= true
 end
 -- そのサイドの +%
+-- サイドの大きさで 棚のボーナスも かわる（小・ふつう・大・特大）
+C.SIDE_SIZE = { 0.8, 1, 1.3, 2 }
 function C.sidePct(k: string): number
-	local id, t = C.parseKey(k)
+	local id, t, z = C.parseKey(k)
 	if not id or not C.NETA_BY[id].side then
 		return 0
 	end
-	return (C.NETA_BY[id].pct or 0) * C.SIDE_TIER[t + 1]
+	return (C.NETA_BY[id].pct or 0) * C.SIDE_TIER[t + 1] * (C.SIDE_SIZE[z] or 1)
 end
 -- 棚ぜんぶの +%（定食ボーナスこみ）
 function C.shelfPct(shelf: { string }): (number, boolean)
