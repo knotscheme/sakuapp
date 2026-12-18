@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v53"
+verL.Text = "v54"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -3258,15 +3258,15 @@ do
 	ring.Parent = workspace
 	local bb = Instance.new("BillboardGui")
 	bb.Size = UDim2.fromOffset(200, 50)
-	bb.StudsOffsetWorldSpace = Vector3.new(0, 6, 0)
+	bb.StudsOffsetWorldSpace = Vector3.new(0, 9, 0)
 	bb.LightInfluence = 0
 	bb.MaxDistance = 45
-	bb.AlwaysOnTop = false
+	bb.AlwaysOnTop = true
 	bb.Parent = ring
 	local l = txt(bb, UDim2.fromScale(1, 1), UDim2.new(), 24, YEL)
 	l.TextStrokeTransparency = 0
 	l.Text = "ここで投げる！"
-	TS:Create(bb, TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { StudsOffsetWorldSpace = Vector3.new(0, 7, 0) }):Play()
+	TS:Create(bb, TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { StudsOffsetWorldSpace = Vector3.new(0, 10, 0) }):Play()
 	local wasNear = false
 	RunService.Heartbeat:Connect(function()
 		local ch = me.Character
@@ -3327,22 +3327,26 @@ do
 					anchor.Anchored, anchor.CanCollide, anchor.CanQuery, anchor.CanTouch = true, false, false, false
 					anchor.Transparency = 1
 					anchor.Size = Vector3.new(1, 1, 1)
-					anchor.Position = Vector3.new(c.X, 30, c.Z)
+					anchor.Position = Vector3.new(c.X, 46, c.Z)
 					anchor.Parent = workspace
 					local bb = Instance.new("BillboardGui")
-					bb.Size = UDim2.fromOffset(150, 180)
+					-- 大きさは スタッド（近いと大きすぎない・遠いと小さく）
+					bb.Size = UDim2.fromScale(9, 11)
 					bb.Adornee = anchor
 					bb.Destroying:Connect(function()
 						anchor:Destroy()
 					end)
 					bb.LightInfluence = 0
 					bb.MaxDistance = 1000
-					bb.AlwaysOnTop = true
+					bb.AlwaysOnTop = false
 					bb.ResetOnSpawn = false
 					bb.Parent = pgui
 					local ring = Instance.new("Frame")
 					ring.BackgroundColor3 = if owner == me then YEL else CREAM
-					ring.Size = UDim2.fromOffset(130, 130)
+					ring.Size = UDim2.fromScale(0.86, 0.7)
+					local ar = Instance.new("UIAspectRatioConstraint")
+					ar.AspectRatio = 1
+					ar.Parent = ring
 					ring.AnchorPoint = Vector2.new(0.5, 0)
 					ring.Position = UDim2.fromScale(0.5, 0)
 					ring.Parent = bb
@@ -3350,13 +3354,13 @@ do
 					stroke(ring, 4)
 					local face = Instance.new("ImageLabel")
 					face.BackgroundColor3 = Color3.fromRGB(200, 225, 245)
-					face.Size = UDim2.fromOffset(116, 116)
+					face.Size = UDim2.fromScale(0.89, 0.89)
 					face.AnchorPoint = Vector2.new(0.5, 0.5)
 					face.Position = UDim2.fromScale(0.5, 0.5)
 					face.Image = "rbxthumb://type=AvatarHeadShot&id=" .. uid .. "&w=150&h=150"
 					face.Parent = ring
 					round(face, 999)
-					local nm = txt(bb, UDim2.fromOffset(150, 36), UDim2.new(0.5, 0, 0, 136), 22, if owner == me then YEL else Color3.new(1, 1, 1), Vector2.new(0.5, 0))
+					local nm = txt(bb, UDim2.fromScale(1, 0.22), UDim2.fromScale(0.5, 0.75), 22, if owner == me then YEL else Color3.new(1, 1, 1), Vector2.new(0.5, 0))
 					nm.TextStrokeTransparency = 0
 					nm.TextScaled = true
 					nm.Text = owner.DisplayName
