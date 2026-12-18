@@ -479,11 +479,28 @@ C.PLATES_PASS = 10
 C.BOOST_SEC = 15 * 60
 
 -- ===== イベント =====
--- おまつりタイム：毎時 0〜10 分。コイン 2 倍・光るネタ 3 倍
-C.FEST_LEN = 600
+-- 4 つの タイムを 10 分ずつ 休みなしで まわす（40 分で 1 しゅう）
+C.EV_LEN = 600
+C.EVENTS = {
+	{ k = "fest", n = "おまつりタイム", d = "コイン×2", col = Color3.fromRGB(255, 120, 90) },
+	{ k = "kaze", n = "追い風タイム", d = "飛ぶきょり×1.3", col = Color3.fromRGB(140, 230, 255) },
+	{ k = "tairyo", n = "大漁タイム", d = "光るネタ×3・大きいネタが出やすい", col = Color3.fromRGB(90, 170, 255) },
+	{ k = "moon", n = "満月タイム", d = "レア演出×3・サイド×2", col = Color3.fromRGB(255, 230, 140) },
+} :: { { k: string, n: string, d: string, col: Color3 } }
+C.WIND = 1.3
+-- いまの タイム（番号）と のこり秒
+function C.eventAt(t: number): (number, number)
+	local slot = math.floor(t / C.EV_LEN)
+	return slot % #C.EVENTS + 1, C.EV_LEN - (t % C.EV_LEN)
+end
+function C.eventKey(t: number): string
+	local i = C.eventAt(t)
+	return C.EVENTS[i].k
+end
+-- おまつりタイムの のこり（ちがう タイムなら 0）
 function C.festLeft(t: number): number
-	local m = t % 3600
-	return if m < C.FEST_LEN then C.FEST_LEN - m else 0
+	local i, left = C.eventAt(t)
+	return if C.EVENTS[i].k == "fest" then left else 0
 end
 -- 金のお客さん：つかまえると お代 ×10 と特上ネタ
 C.GOLD_PAY = 10

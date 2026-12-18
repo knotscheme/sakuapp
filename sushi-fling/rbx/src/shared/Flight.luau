@@ -34,14 +34,14 @@ function F.quality(g: number): (number, boolean)
 	return 1 - off * 0.55, false
 end
 
-function F.new(arm: number, was: number, g: number, gateX: number?, ym: number?): State
+function F.new(arm: number, was: number, g: number, gateX: number?, ym: number?, wind: number?): State
 	local q, perf = F.quality(g)
 	local v = (Cfg.V0 + arm * Cfg.V_ARM) * q
 	local a = math.rad(Cfg.ANGLE)
 	return {
 		x = Cfg.LAUNCH.X,
 		y = Cfg.LAUNCH.Y,
-		vx = v * math.cos(a) * Cfg.XS,
+		vx = v * math.cos(a) * Cfg.XS * (wind or 1), -- 追い風タイムは 前へ 強く
 		vy = v * math.sin(a),
 		frame = 0,
 		used = 0,
@@ -151,8 +151,8 @@ function F.finish(s: State): Result
 end
 
 -- 最初から最後まで（サーバーの確認用）。taps：わさびを使ったフレームの番号
-function F.sim(arm: number, was: number, g: number, taps: { number }, gateX: number?, ym: number?): Result
-	local s = F.new(arm, was, g, gateX, ym)
+function F.sim(arm: number, was: number, g: number, taps: { number }, gateX: number?, ym: number?, wind: number?): Result
+	local s = F.new(arm, was, g, gateX, ym, wind)
 	local set: { [number]: boolean } = {}
 	for _, f in taps do
 		set[f] = true

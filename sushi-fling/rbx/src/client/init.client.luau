@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v105"
+verL.Text = "v106"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -1517,11 +1517,16 @@ do
 	}
 	-- おまつりタイムの 店の前：夜空（花火が見える）
 	AFX[0] = { t = 20.6, ac = C3(0.22, 0.18, 0.38), ad = 0.2, tint = C3(1, 0.9, 0.86), sat = 0.38, br = 0.05, amb = C3(0.62, 0.5, 0.55) }
+	-- 満月タイム：まよなかの 青い夜（大きな 月が出る）
+	AFX[-1] = { t = 0.2, ac = C3(0.2, 0.25, 0.45), ad = 0.18, tint = C3(0.85, 0.9, 1.08), sat = 0.1, br = 0.06, amb = C3(0.5, 0.55, 0.75) }
+	-- 大漁タイム：少し 青く すんだ 海の色
+	AFX[-2] = { t = 13, ac = C3(0.6, 0.85, 1), ad = 0.3, tint = C3(0.9, 0.97, 1.08), sat = 0.3, br = 0.04, amb = C3(0.6, 0.72, 0.85) }
 	local atmo = Lighting:FindFirstChildOfClass("Atmosphere")
 	local cc = Lighting:FindFirstChildOfClass("ColorCorrectionEffect")
 	function areaSky(x: number, dt: number)
 		local _, ai = Cfg.areaAt(x)
-		local w = AFX[if ai == 1 and Lighting:GetAttribute("Fest") then 0 else ai] or AFX[1]
+		local ev = Lighting:GetAttribute("Ev")
+		local w = AFX[if ai == 1 and ev == "fest" then 0 elseif ai == 1 and ev == "moon" then -1 elseif ai == 1 and ev == "tairyo" then -2 else ai] or AFX[1]
 		local k = 1 - math.exp(-dt * 1.5)
 		Lighting.ClockTime += (w.t - Lighting.ClockTime) * k
 		Lighting.OutdoorAmbient = Lighting.OutdoorAmbient:Lerp(w.amb, k)
@@ -1956,7 +1961,7 @@ local function launch()
 	mode = "fly"
 	sfx("sfx_throw", 0.7)
 	gauge.Visible = false
-	st = Flight.new(prof.arm, wasE(), gVal, Cfg.gateX(prof.gate or 1), Cfg.yakumi(prof.yk).mul)
+	st = Flight.new(prof.arm, wasE(), gVal, Cfg.gateX(prof.gate or 1), Cfg.yakumi(prof.yk).mul, if Cfg.eventKey(workspace:GetServerTimeNow()) == "kaze" then Cfg.WIND else 1)
 	barShow(true, Cfg.gateX(prof.gate or 1))
 	prevX, prevY = Cfg.LAUNCH.X, Cfg.LAUNCH.Y
 	gateShown = false
@@ -3125,15 +3130,21 @@ task.spawn(function()
 	while true do
 		local now = workspace:GetServerTimeNow()
 		local lines = {}
-		local fl = Cfg.festLeft(now)
-		Lighting:SetAttribute("Fest", fl > 0)
-		-- おまつりタイムは おまつりの曲
-		setBgm(if fl > 0 then "bgm_fest" else "bgm_main")
-		if fl > 0 then
-			table.insert(lines, "おまつりタイム！ コイン×2　あと " .. mmss(fl))
-		else
-			table.insert(lines, "<font size=\"15\" color=\"#FFFFFF\">次のおまつりタイムまで " .. mmss(3600 - (now % 3600)) .. "</font>")
+		local ei, left = Cfg.eventAt(now)
+		local e = Cfg.EVENTS[ei]
+		local nx = Cfg.EVENTS[ei % #Cfg.EVENTS + 1]
+		Lighting:SetAttribute("Fest", e.k == "fest")
+		if Lighting:GetAttribute("Ev") ~= e.k then
+			local first = Lighting:GetAttribute("Ev") == nil
+			Lighting:SetAttribute("Ev", e.k)
+			if not first and Cine.evBanner then
+				Cine.evBanner(e)
+			end
 		end
+		-- おまつりタイムは おまつりの曲
+		setBgm(if e.k == "fest" then "bgm_fest" else "bgm_main")
+		table.insert(lines, "<font color=\"#" .. e.col:ToHex() .. "\">" .. e.n .. "</font> " .. e.d .. "　あと " .. mmss(left))
+		table.insert(lines, "<font size=\"15\" color=\"#FFFFFF\">つぎ：" .. nx.n .. "</font>")
 		if prof and (prof.boost or 0) > now then
 			table.insert(lines, "スーパーわさび ×3　あと " .. mmss(prof.boost - now))
 		end
@@ -3143,7 +3154,7 @@ task.spawn(function()
 		for _, ib in iconBtns do
 			ib.Visible = mode == "idle"
 		end
-		evL.Size = UDim2.fromOffset(330, 26 * #lines)
+		evL.Size = UDim2.fromOffset(460, 26 * #lines)
 		task.wait(1)
 	end
 end)
@@ -7730,6 +7741,98 @@ task.spawn(function()
 			local pp = ctr and ctr:FindFirstChild("ShelfPrompt") :: ProximityPrompt?
 			if pp then
 				pp.Enabled = f:GetAttribute("Owner") == me.UserId and mode == "idle"
+			end
+		end
+	end)
+end)
+
+-- ===== タイムの 切りかわり：大きく 名前を出す ＋ 追い風・大漁・満月の 見た目 =====
+task.spawn(function()
+	local bn = Instance.new("Frame")
+	bn.AnchorPoint = Vector2.new(0.5, 0.5)
+	bn.Position = UDim2.fromScale(0.5, 0.3)
+	bn.Size = UDim2.fromOffset(560, 110)
+	bn.BackgroundColor3 = Color3.fromRGB(40, 26, 16)
+	bn.BackgroundTransparency = 0.2
+	bn.Visible = false
+	bn.ZIndex = 60
+	bn.Parent = ui
+	round(bn, 18)
+	stroke(bn, 4)
+	local t1 = txt(bn, UDim2.new(1, 0, 0, 60), UDim2.fromOffset(0, 8), 44, YEL)
+	t1.ZIndex = 61
+	local t2 = txt(bn, UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, 70), 22, Color3.new(1, 1, 1))
+	t2.ZIndex = 61
+	local us = Instance.new("UIScale")
+	us.Parent = bn
+	local seq = 0
+	Cine.evBanner = function(e: any)
+		seq += 1
+		local my = seq
+		t1.Text = e.n .. " スタート！"
+		t1.TextColor3 = e.col
+		t2.Text = e.d .. "（10 分間）"
+		bn.Visible = mode == "idle"
+		us.Scale = 0.6
+		TS:Create(us, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+		sfx("sfx_glow", 0.9)
+		task.delay(3.5, function()
+			if seq == my then
+				bn.Visible = false
+			end
+		end)
+	end
+	-- カメラの まわりに 出す つぶ（風の すじ・あわ）
+	local holder = Instance.new("Part")
+	holder.Name = "SF_EvFx"
+	holder.Anchored, holder.CanCollide, holder.CanQuery, holder.CanTouch = true, false, false, false
+	holder.Transparency = 1
+	holder.Size = Vector3.new(60, 20, 60)
+	holder.Parent = workspace
+	local wind = Instance.new("ParticleEmitter")
+	wind.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	wind.Color = ColorSequence.new(Color3.fromRGB(235, 250, 255))
+	wind.LightEmission = 0.4
+	wind.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.55), NumberSequenceKeypoint.new(1, 1) })
+	wind.Size = NumberSequence.new(0.25)
+	wind.Squash = NumberSequence.new(-3) -- 横に のびた すじ
+	wind.Lifetime = NumberRange.new(0.8, 1.4)
+	wind.Speed = NumberRange.new(45, 70)
+	wind.EmissionDirection = Enum.NormalId.Right
+	wind.SpreadAngle = Vector2.new(3, 3)
+	wind.Orientation = Enum.ParticleOrientation.VelocityParallel
+	wind.Rate = 0
+	wind.Parent = holder
+	local bub = Instance.new("ParticleEmitter")
+	bub.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	bub.Color = ColorSequence.new(Color3.fromRGB(150, 210, 255))
+	bub.LightEmission = 0.3
+	bub.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.4), NumberSequenceKeypoint.new(1, 1) })
+	bub.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 0.6) })
+	bub.Lifetime = NumberRange.new(2, 3.5)
+	bub.Speed = NumberRange.new(2, 4)
+	bub.EmissionDirection = Enum.NormalId.Top
+	bub.SpreadAngle = Vector2.new(20, 20)
+	bub.Rate = 0
+	bub.Parent = holder
+	local sky = Lighting:FindFirstChildOfClass("Sky")
+	if not sky then
+		-- ない時は ふつうの 空と 同じ Sky を つくる（月の 大きさを かえるため）
+		local nsky = Instance.new("Sky")
+		nsky.Parent = Lighting
+		sky = nsky
+	end
+	local moon0 = if sky then sky.MoonAngularSize else 11
+	RunService.RenderStepped:Connect(function()
+		local ev = Lighting:GetAttribute("Ev")
+		local on = mode == "idle" or mode == "aim" or mode == "fly"
+		holder.CFrame = CFrame.new(cam.CFrame.Position + Vector3.new(-25, -2, 0))
+		wind.Rate = if on and ev == "kaze" then 18 else 0
+		bub.Rate = if on and ev == "tairyo" then 10 else 0
+		if sky then
+			local want = if ev == "moon" then 45 else moon0
+			if sky.MoonAngularSize ~= want then
+				sky.MoonAngularSize = want
 			end
 		end
 	end)

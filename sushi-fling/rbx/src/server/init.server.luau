@@ -144,8 +144,11 @@ local function checkPasses(plr: Player)
 		end
 	end
 end
+local function evNow(): string
+	return Cfg.eventKey(os.time())
+end
 local function festOn(): boolean
-	return Cfg.festLeft(os.time()) > 0
+	return evNow() == "fest"
 end
 local function uidOf(p: Prof): number
 	for uid, q in profs do
@@ -380,7 +383,7 @@ local function send(plr: Player)
 		plr:SetAttribute("AutoP", has(plr.UserId, "auto"))
 		plr:SetAttribute("Dev", plr.UserId == game.CreatorId and game.CreatorType == Enum.CreatorType.User)
 		if plr:GetAttribute("Rare") == nil then
-			plr:SetAttribute("Rare", Cfg.rollRare(if festOn() then 2 else 1))
+			plr:SetAttribute("Rare", Cfg.rollRare(if evNow() == "moon" then 3 else 1))
 		end
 		plr:SetAttribute("AutoOn", p.ao ~= 0)
 		local fx = { x2 = has(plr.UserId, "x2"), vip = has(plr.UserId, "vip"), plates = has(plr.UserId, "plates"), auto = has(plr.UserId, "auto"), le = laneEff(p), we = wasEff(p) }
@@ -592,10 +595,10 @@ end)
 
 -- おまつりタイムの始まりと終わりに、みんなのかせぎを送りなおす
 task.spawn(function()
-	local was = festOn()
+	local was = evNow()
 	while true do
 		task.wait(2)
-		local now = festOn()
+		local now = evNow()
 		if now ~= was then
 			was = now
 			for _, plr in Players:GetPlayers() do
@@ -716,7 +719,7 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 		local gx: number? = nil -- ゲートはなし
 		local we = wasEff(p)
 		local ym = Cfg.yakumi(p.yk).mul
-		local r = Flight.sim(p.arm, we, g, taps, gx, ym)
+		local r = Flight.sim(p.arm, we, g, taps, gx, ym, if evNow() == "kaze" then Cfg.WIND else 1)
 		-- 連打よけ：飛んでいた時間くらいは間があいているはず
 		local t = os.clock()
 		if lastThrow[uid] and t - lastThrow[uid] < math.max(1.2, r.frames * Flight.DT * 0.7) then
@@ -738,7 +741,7 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 			end
 			plr:SetAttribute("Rare", Cfg.RARE[ni].k)
 		else
-			plr:SetAttribute("Rare", Cfg.rollRare(if festOn() then 2 else 1))
+			plr:SetAttribute("Rare", Cfg.rollRare(if evNow() == "moon" then 3 else 1))
 		end
 		dc = math.floor(dc * mul(p) * rm)
 		pay = math.floor(pay * mul(p) * rm)
@@ -769,13 +772,13 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 				-- たまに光るネタ
 				-- レアと大きさ（ぴったり・おまつりでレアが出やすい／遠いほど大きい）
 				local _, cai = Cfg.areaAt(Cfg.CUST_X[r.cust])
-				local tier = Cfg.rollTier((if r.catchPerfect then 2 else 1) * (if festOn() then 3 else 1))
-				local k = Cfg.keyOf(id, tier, Cfg.rollSize(cai))
+				local tier = Cfg.rollTier((if r.catchPerfect then 2 else 1) * (if evNow() == "tairyo" then 3 else 1))
+				local k = Cfg.keyOf(id, tier, Cfg.rollSize(cai + (if evNow() == "tairyo" then 6 else 0)))
 				p.inv[k] = (p.inv[k] or 0) + 1
 				table.insert(got, k)
 			end
 			-- ときどき サイドメニューも（おまつりは 2 倍）
-			if math.random() < Cfg.SIDE_DROP * (if festOn() then 2 else 1) then
+			if math.random() < Cfg.SIDE_DROP * (if evNow() == "moon" then 2 else 1) then
 				local _, cai = Cfg.areaAt(Cfg.CUST_X[r.cust])
 				local sp = Cfg.sidePool(cai)
 				local sk = Cfg.keyOf(sp[math.random(1, #sp)], Cfg.rollTier(if r.catchPerfect then 2 else 1), Cfg.rollSize(cai))
