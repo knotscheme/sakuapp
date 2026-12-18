@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v69"
+verL.Text = "v70"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -3641,6 +3641,7 @@ task.spawn(function()
 	local trash: { Instance } = {}
 	local skip = false
 	function Cine.revealClean()
+		Cine.bgmPh = nil
 		token += 1
 		for _, d in trash do
 			d:Destroy()
@@ -3752,6 +3753,7 @@ task.spawn(function()
 		lastRes = m
 		token += 1
 		local my = token
+		Cine.bgmPh = "eat"
 		skip = false
 		local alive = function()
 			return token == my and mode == "land"
@@ -4043,6 +4045,7 @@ task.spawn(function()
 				return
 			end
 			-- ④ 光の玉が ゆっくり降りてくる。かせぎの数字も いっしょに。色が上がるたびに ピカッ
+			Cine.bgmPh = "orb"
 			local steps = { 0 }
 			for t = 1, bTier do
 				table.insert(steps, t)
@@ -4319,7 +4322,8 @@ task.spawn(function()
 			if token ~= my then
 				return
 			end
-			-- ⑤ はじける！ 新しい寿司
+			-- ⑤ はじける！ 新しい寿司（曲が どーんと もどる）
+			Cine.bgmPh = "burst"
 			orb.Transparency = 1
 			pe.Enabled = false
 			TS:Create(beam, TweenInfo.new(1.5), { Transparency = 1 }):Play()
@@ -4880,5 +4884,46 @@ task.spawn(function()
 				mark.Enabled = false
 			end
 		end
+	end)
+end)
+
+-- ===== BGM の強弱：町はふつう、ためると小さく、飛んでいる・食べているあいだは こもって静か、
+-- 玉が降りてくるときは 無音（心臓の音だけ）、はじけたら どーんと大きく もどる =====
+task.spawn(function()
+	local eq = Instance.new("EqualizerSoundEffect")
+	eq.LowGain, eq.MidGain, eq.HighGain = 0, 0, 0
+	eq.Priority = 0
+	eq.Parent = bgm
+	local BASE = 0.3
+	local vol, hi, sp = 1, 0, 1
+	RunService.RenderStepped:Connect(function(dt)
+		local ph = Cine.bgmPh
+		-- tv: 音の大きさ（ふつう＝1）、th: 高い音（マイナスで こもる）、ts: 速さ
+		local tv, th, ts = 1, 0, 1
+		local fast = false
+		if mode == "aim" then
+			tv, th = 0.5, -6
+		elseif mode == "fly" then
+			tv, th = 0.3, -24
+		elseif mode == "land" then
+			if resF.Visible or ph == "burst" then
+				tv, th, ts = 1.5, 0, 1.04
+				fast = true
+			elseif ph == "orb" then
+				tv, th = 0, -30
+			else
+				tv, th = 0.25, -26
+			end
+		end
+		-- 小さくするのは ゆっくり、もどるときは いっきに
+		local r = if fast and tv > vol then 12 else 2.5
+		local a = 1 - math.exp(-dt * r)
+		vol += (tv - vol) * a
+		hi += (th - hi) * a
+		sp += (ts - sp) * a
+		bgm.Volume = BASE * vol
+		eq.HighGain = hi
+		eq.MidGain = hi * 0.35
+		bgm.PlaybackSpeed = sp
 	end)
 end)
