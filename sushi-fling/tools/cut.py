@@ -44,6 +44,15 @@ for i, c in enumerate(cells):
     c.crop((x0, y0, x1, y1)).save(f'{OUT}/face{i + 1}.png')
 print('face box', x1 - x0, y1 - y0)
 
+# 顔 B（点の目）：同じ 4x2・同じ切り取りかた
+fb = key(Image.open('assets/raw/faces_b.png'))
+W, H = fb.size
+cw, ch = W // 4, H // 2
+cells = [fb.crop((c * cw, r * ch, (c + 1) * cw, (r + 1) * ch)) for r in range(2) for c in range(4)]
+# 絵の はしに 白い線が あるので、ふつうの顔と 同じ 切り取り枠を つかう（大きさも そろう）
+for i, c in enumerate(cells):
+    c.crop((x0, y0, x1, y1)).save(f'{OUT}/faceb{i + 1}.png')
+
 # 画面の素材：4x3
 NAMES = ['btnThrow', 'btnWasabi', 'icCoin', 'icArm', 'pnWood', 'pnGauge', 'pnNoren', 'ribbon', 'icTrophy', 'icPin', 'fxSpark', 'fxSplash']
 u = key(Image.open('assets/raw/ui.png'))

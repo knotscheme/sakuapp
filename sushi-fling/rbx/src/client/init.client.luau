@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v112"
+verL.Text = "v113"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -781,7 +781,7 @@ local function faceGui(p: BasePart, face: Enum.NormalId, ghost: boolean)
 	local fi = Instance.new("ImageLabel")
 	fi.Name = "Face"
 	fi.BackgroundTransparency = 1
-	fi.Image = IMG.face1 or ""
+	fi.Image = (if p.Parent and p.Parent:GetAttribute("FaceB") then IMG.faceb1 else nil) or IMG.face1 or ""
 	fi.ScaleType = Enum.ScaleType.Fit
 	fi.AnchorPoint = Vector2.new(0.5, 0.5)
 	fi.Position = UDim2.fromScale(0.5, 0.52)
@@ -793,6 +793,13 @@ local function makeSushi(ghost: boolean, id: string?, bothSides: boolean?): Mode
 	local lk = LOOK[id or "maguro"] or LOOK.maguro
 	local m = Instance.new("Model")
 	m.Name = "Sushi"
+	-- 顔の しゅるい：ネタ帳の 順で 1 つおきに 点の目（顔 B）
+	for i, nt in Cfg.NETA do
+		if nt.id == (id or "maguro") then
+			m:SetAttribute("FaceB", i % 2 == 0)
+			break
+		end
+	end
 	local rice = Instance.new("Part")
 	rice.Name = "Rice"
 	rice.Size = Vector3.new(2.8, 1.4, 1.6)
@@ -1289,11 +1296,12 @@ local function placeSushi(m: Model, x: number, y: number, spin: number)
 end
 
 -- 寿司の顔：base はふだんの顔。1 のときだけまばたきする。flash は少しの間だけ別の顔
-type FaceSt = { imgs: { ImageLabel }, base: number, tmp: number, tmpT: number, nextBlink: number }
+type FaceSt = { imgs: { ImageLabel }, base: number, tmp: number, tmpT: number, nextBlink: number, b: boolean }
 local faces: { [Instance]: FaceSt } = {}
 -- 顔の絵をまばたきさせる（key が消えたら終わり）
 local function regFace(key: Instance, imgs: { ImageLabel }): FaceSt
-	local st: FaceSt = { imgs = imgs, base = 1, tmp = 0, tmpT = 0, nextBlink = os.clock() + 0.5 + math.random() * 3 }
+	-- 顔 B（点の目）の 寿司もある
+	local st: FaceSt = { imgs = imgs, base = 1, tmp = 0, tmpT = 0, nextBlink = os.clock() + 0.5 + math.random() * 3, b = key:GetAttribute("FaceB") == true }
 	faces[key] = st
 	key.Destroying:Connect(function()
 		faces[key] = nil
@@ -1334,8 +1342,8 @@ RunService.RenderStepped:Connect(function()
 		local n = f.base
 		if f.tmp > 0 and t < f.tmpT then
 			n = f.tmp
-		elseif n == 1 then
-			-- まばたき：開く → 半分 → 閉じる → 半分 → 開く
+		elseif n == 1 and not f.b then
+			-- まばたき：開く → 半分 → 閉じる → 半分 → 開く（点の目は まばたき なし）
 			local k = t - f.nextBlink
 			if k >= 0 then
 				n = if k < 0.05 then 2 elseif k < 0.11 then 3 elseif k < 0.16 then 2 else 1
@@ -1344,7 +1352,7 @@ RunService.RenderStepped:Connect(function()
 				end
 			end
 		end
-		local want = IMG["face" .. n] or ""
+		local want = (if f.b then IMG["faceb" .. n] else nil) or IMG["face" .. n] or ""
 		for _, im in f.imgs do
 			if im.Image ~= want then
 				im.Image = want
