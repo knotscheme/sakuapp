@@ -447,7 +447,7 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 				end
 			end
 		end
-		local gx = Cfg.gateX(p.gate)
+		local gx: number? = nil -- ゲートはなし
 		local we = wasEff(p)
 		local r = Flight.sim(p.arm, we, g, taps, gx)
 		-- 連打よけ：飛んでいた時間くらいは間があいているはず
@@ -502,6 +502,13 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 			end
 		end
 		World.serverBest(plr, p.best)
+		-- 行けたステージ（のれん分けまでのあいだで いちばん遠く）
+		do
+			local _, ai = Cfg.areaAt(Cfg.LAUNCH.X + r.dist)
+			if ai > p.gate then
+				p.gate = ai
+			end
+		end
 		ev:FireClient(plr, { t = "res", picks = r.picks, dist = r.dist, cust = r.cust, cp = r.catchPerfect, perfect = r.perfect, dc = dc, pay = pay, nb = nb, got = got, gate = r.gateHit, gold = gold })
 		send(plr)
 		-- ほかの人にも見せる（同じ手順で飛ばす）
@@ -522,12 +529,6 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 			if p.coins >= cost then
 				p.coins -= cost
 				p.lane += 1
-			end
-		elseif m.k == "gate" and p.gate < #Cfg.AREAS then
-			local cost = Cfg.GATE_COST[p.gate + 1]
-			if p.coins >= cost then
-				p.coins -= cost
-				p.gate += 1
 			end
 		elseif m.k == "was" and p.was < Cfg.WAS_MAX then
 			local cost = Cfg.wasCost(p.was)

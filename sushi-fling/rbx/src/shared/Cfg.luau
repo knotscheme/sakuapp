@@ -6,8 +6,8 @@ local C = {}
 C.XS = 2 -- 横の広さ（エリアを長くした倍率）
 C.LAUNCH = Vector3.new(0, 6, 0) -- 屋台のカウンター（ここから +X へ飛ぶ）
 C.ANGLE = 40 -- 投げる角度（度）
-C.V0 = 50 -- 最初の速さ
-C.V_ARM = 3.5 -- うで力 1 レベルで増える速さ
+C.V0 = 45 -- 最初の速さ
+C.V_ARM = 1.8 -- うで力 1 レベルで増える速さ（少しずつ遠くへ）
 C.G = 30 -- 重力
 C.DRAG = 0.04 -- 空気のブレーキ（少しだけ）
 C.GROUND_Y = 0.6 -- 着地の高さ
@@ -15,7 +15,7 @@ C.MAX_FRAMES = 60 * 40 -- 最長 40 秒
 C.PERFECT_ZONE = 0.08 -- ゲージの真ん中のパーフェクトのはば（0〜1）
 
 -- わさびブースト
-C.WASABI_VX = 20
+C.WASABI_VX = 8
 C.WASABI_VY = 14
 C.TAP_GAP = 15 -- 連打できる間隔（フレーム）
 
@@ -78,8 +78,8 @@ C.ITEM_MAX = 33
 C.ITEMS = {} :: { Vector3 }
 do
 	local dt = 1 / 60
-	for arm = 0, 60, 6 do
-		local v = 50 + arm * 3.5
+	for arm = 0, 160, 10 do
+		local v = C.V0 + arm * C.V_ARM
 		local a = math.rad(40)
 		local vx, vy = v * math.cos(a) * C.XS, v * math.sin(a)
 		local x, y = 0, 6
@@ -158,8 +158,9 @@ C.POOL_W = { 6, 3, 1 }
 -- エリアのゲート（2 番目のエリアから。開けるまで寿司はそこで止まる）
 C.GATE_COST = { 0, 100, 500, 2500, 6000, 12000, 25000, 70000, 150000, 350000, 900000, 2500000 }
 function C.gateX(opened: number): number
-	local nx = C.AREAS[opened + 1]
-	return if nx then nx.x else math.huge
+	-- ゲートはなくした（どこまでも飛べる。遠くへ行けるかは強化しだい）
+	local _ = opened
+	return math.huge
 end
 
 -- 回転レーン
@@ -242,7 +243,7 @@ function C.income(inv: { [string]: number }, lane: number): number
 end
 
 -- のれん分け（2 号店を出す）：コイン・強化・ゲート・皿をリセット、ネタは残る。かせぎ全部が増える
-C.NOREN_GATE = 7 -- 山の上のゲートを開けたらできる
+C.NOREN_GATE = 7 -- 山の上まで飛んだらできる
 function C.norenMul(lv: number): number
 	return 1 + 0.5 * lv
 end
@@ -290,13 +291,13 @@ C.CODES = {
 C.DIST_COIN = 0.1 -- 1m あたり
 
 -- 強化
-C.ARM_MAX = 60
+C.ARM_MAX = 200
 C.WAS_MAX = 9 -- わさびは 1 + レベル 回
 function C.armCost(lv: number): number
-	return math.floor(15 * 1.28 ^ lv)
+	return math.floor(15 * 1.14 ^ lv)
 end
 function C.wasCost(lv: number): number
-	return math.floor(80 * 2.2 ^ lv)
+	return math.floor(120 * 2.3 ^ lv)
 end
 
 return C

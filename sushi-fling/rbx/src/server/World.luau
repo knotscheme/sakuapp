@@ -1041,7 +1041,7 @@ function M.build()
 	f.Parent = workspace
 	root = f
 	-- どれかが失敗しても、ほかとゲームは動くように
-	for _, step in { { "ground", buildGround }, { "shop", buildShop }, { "sides", buildStage }, { "bouncers", buildBouncers }, { "gates", buildGates }, { "customers", buildCustomers }, { "board", buildBoard }, { "draw", drawBoard } } do
+	for _, step in { { "ground", buildGround }, { "shop", buildShop }, { "sides", buildStage }, { "bouncers", buildBouncers }, { "customers", buildCustomers }, { "board", buildBoard }, { "draw", drawBoard } } do
 		local ok, err = pcall(step[2] :: () -> ())
 		if not ok then
 			warn("[SF] build " .. (step[1] :: string) .. " failed: " .. tostring(err))

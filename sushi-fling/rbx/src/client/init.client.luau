@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v43"
+verL.Text = "v44"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -311,10 +311,7 @@ laneB.Activated:Connect(function()
 	sfx("sfx_coin", 0.5)
 	ev:FireServer({ t = "buy", k = "lane" })
 end)
-gateB.Activated:Connect(function()
-	sfx("sfx_coin", 0.5)
-	ev:FireServer({ t = "buy", k = "gate" })
-end)
+gateB.AutoButtonColor = false
 armB.Activated:Connect(function()
 	sfx("sfx_coin", 0.5)
 	ev:FireServer({ t = "buy", k = "arm" })
@@ -680,11 +677,12 @@ local function draw()
 		laneB.ImageColor3 = if prof.coins >= c then Color3.new(1, 1, 1) else Color3.fromRGB(150, 140, 140)
 	end
 	if prof.gate >= #Cfg.AREAS then
-		gateL.Text = "ゲート\n<font size=\"15\">ぜんぶ開いた！</font>"
+		gateL.Text = "ステージ\n<font size=\"15\">ぜんぶ行った！</font>"
 	else
 		local c = Cfg.GATE_COST[prof.gate + 1]
-		gateL.Text = Cfg.AREAS[prof.gate + 1].name .. "へのゲート\n<font size=\"15\">" .. c .. " コイン</font>"
-		gateB.ImageColor3 = if prof.coins >= c then Color3.new(1, 1, 1) else Color3.fromRGB(150, 140, 140)
+		local _ = c
+		gateL.Text = "つぎは " .. Cfg.AREAS[prof.gate + 1].name .. "\n<font size=\"15\">" .. math.floor(Cfg.AREAS[prof.gate + 1].x - Cfg.LAUNCH.X) .. " m まで飛ぼう</font>"
+		gateB.ImageColor3 = Color3.new(1, 1, 1)
 	end
 	incL.Text = "回転レーン +" .. incN .. " / 秒"
 	norenL.Text = "のれん分け\n<font size=\"15\">" .. ((prof.noren or 0) + 2) .. "号店を出す</font>"
@@ -2427,8 +2425,8 @@ norenB.Activated:Connect(function()
 	end
 	local lv = prof.noren or 0
 	local ok = prof.gate >= Cfg.NOREN_GATE
-	norenT.Text = "コイン・強化・ゲート・レーンの皿が はじめから。\n<b>ネタはぜんぶ残る！</b>\nかせぎ ×" .. Cfg.norenMul(lv) .. " → <font color=\"#FFD228\">×" .. Cfg.norenMul(lv + 1) .. "</font>"
-		.. (if ok then "" else "\n<font color=\"#FF7070\">" .. Cfg.AREAS[Cfg.NOREN_GATE].name .. "のゲートを開けるとできる</font>")
+	norenT.Text = "コイン・強化・行けたステージ・レーンの皿が はじめから。\n<b>ネタはぜんぶ残る！</b>\nかせぎ ×" .. Cfg.norenMul(lv) .. " → <font color=\"#FFD228\">×" .. Cfg.norenMul(lv + 1) .. "</font>"
+		.. (if ok then "" else "\n<font color=\"#FF7070\">" .. Cfg.AREAS[Cfg.NOREN_GATE].name .. "まで飛ぶとできる</font>")
 	norenGo.Visible = ok
 	norenGoL.Text = (lv + 2) .. "号店を出す！"
 	norenF.Visible = true
