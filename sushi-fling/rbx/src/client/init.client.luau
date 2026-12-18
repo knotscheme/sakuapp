@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v97"
+verL.Text = "v98"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -1024,15 +1024,29 @@ local function makeSushi(ghost: boolean, id: string?, bothSides: boolean?): Mode
 				return sz.Y / 2
 			end
 			local W = Color3.new(1, 1, 1)
+			-- 中身の絵（上から見た図）を 上の面に はる
+			local function topImg(pt: BasePart): boolean
+				local img = (IMG :: any)["top_" .. k]
+				if not img then
+					return false
+				end
+				local dc = Instance.new("Decal")
+				dc.Face = Enum.NormalId.Top
+				dc.Texture = img
+				dc.Parent = pt
+				return true
+			end
 			if k == "miso" or k == "arajiru" or k == "udon" or k == "ramen" or k == "ikuradon" then
 				-- おわん・どんぶり
 				local bowl = ({ miso = Color3.fromRGB(150, 30, 30), arajiru = Color3.fromRGB(90, 55, 30), udon = Color3.fromRGB(40, 60, 120), ramen = Color3.fromRGB(200, 40, 40), ikuradon = Color3.fromRGB(30, 25, 25) })[k]
 				local wide = k ~= "miso" and k ~= "arajiru"
-				local T = body(if wide then Vector3.new(3.1, 1.5, 2.1) else Vector3.new(2.8, 1.4, 1.9), bowl, Enum.Material.SmoothPlastic, 0.55)
-				add(Vector3.new(if wide then 3.15 else 2.85, 0.14, if wide then 2.15 else 1.95), Color3.fromRGB(235, 200, 90), CFrame.new(0, T - 0.12, 0))
+				local T = body(if wide then Vector3.new(2.8, 1.5, 2.6) else Vector3.new(2.5, 1.4, 2.3), bowl, Enum.Material.SmoothPlastic, 0.55)
+				add(Vector3.new(if wide then 2.85 else 2.55, 0.14, if wide then 2.65 else 2.35), Color3.fromRGB(235, 200, 90), CFrame.new(0, T - 0.12, 0))
 				local soup = ({ miso = Color3.fromRGB(190, 130, 60), arajiru = Color3.fromRGB(230, 210, 170), udon = Color3.fromRGB(210, 160, 90), ramen = Color3.fromRGB(225, 170, 80), ikuradon = Color3.fromRGB(250, 250, 245) })[k]
-				add(Vector3.new(if wide then 2.8 else 2.5, 0.08, if wide then 1.8 else 1.6), soup, CFrame.new(0, T + 0.02, 0))
-				if k == "miso" then
+				local sp = add(Vector3.new(if wide then 2.6 else 2.3, 0.08, if wide then 2.4 else 2.1), soup, CFrame.new(0, T + 0.02, 0))
+				if topImg(sp) then
+					sp.Color = bowl
+				elseif k == "miso" then
 					for i = 0, 2 do
 						add(Vector3.new(0.4, 0.3, 0.4), W, CFrame.new(-0.7 + i * 0.7, T + 0.12, (i % 2) * 0.4 - 0.2))
 					end
@@ -1090,11 +1104,13 @@ local function makeSushi(ghost: boolean, id: string?, bothSides: boolean?): Mode
 				add(Vector3.new(0.2, 0.7, 0.9), Color3.fromRGB(250, 230, 70), CFrame.new(1.1, T + 0.2, -0.3) * CFrame.Angles(0, 0, 0.5))
 				add(Vector3.new(3.0, 0.1, 2.2), Color3.fromRGB(110, 190, 70), CFrame.new(0, -T + 0.05, 0))
 			elseif k == "chawan" then
-				local T = body(Vector3.new(2.2, 1.6, 1.8), Color3.fromRGB(235, 240, 250), Enum.Material.SmoothPlastic, 0.55)
-				add(Vector3.new(1.9, 0.08, 1.5), Color3.fromRGB(250, 220, 120), CFrame.new(0, T + 0.02, 0))
+				local T = body(Vector3.new(2.1, 1.6, 2.0), Color3.fromRGB(235, 240, 250), Enum.Material.SmoothPlastic, 0.55)
+				local cp = add(Vector3.new(1.9, 0.08, 1.8), Color3.fromRGB(250, 220, 120), CFrame.new(0, T + 0.02, 0))
+				if not topImg(cp) then
 				add(Vector3.new(0.6, 0.06, 0.35), Color3.fromRGB(80, 170, 60), CFrame.new(-0.3, T + 0.08, 0.2) * CFrame.Angles(0, 0.7, 0))
 				add(Vector3.new(0.5, 0.25, 0.35), Color3.fromRGB(255, 140, 110), CFrame.new(0.4, T + 0.12, -0.2), nil, true)
-				add(Vector3.new(2.3, 0.15, 1.9), Color3.fromRGB(80, 110, 170), CFrame.new(0, -0.3, 0))
+				end
+				add(Vector3.new(2.2, 0.15, 2.1), Color3.fromRGB(80, 110, 170), CFrame.new(0, -0.3, 0))
 			elseif k == "ramune" or k == "melon" or k == "parfait" then
 				-- 背の高い グラス
 				local col = ({ ramune = Color3.fromRGB(120, 200, 240), melon = Color3.fromRGB(90, 220, 90), parfait = Color3.fromRGB(250, 235, 230) })[k]
@@ -1117,6 +1133,11 @@ local function makeSushi(ghost: boolean, id: string?, bothSides: boolean?): Mode
 					add(Vector3.new(0.15, 1.4, 0.15), Color3.fromRGB(120, 70, 30), CFrame.new(-0.5, T + 0.8, -0.2) * CFrame.Angles(0, 0, 0.35))
 					add(Vector3.new(0.6, 0.9, 0.1), Color3.fromRGB(240, 200, 120), CFrame.new(0.55, T + 0.7, -0.2) * CFrame.Angles(0, 0, -0.3))
 				end
+			elseif k == "takoyaki" and (IMG :: any).top_takoyaki then
+				-- 舟（木のトレー）に たこ焼きの絵
+				local T = body(Vector3.new(2.6, 1.0, 2.4), Color3.fromRGB(215, 175, 115), Enum.Material.WoodPlanks, 0.25)
+				local tp = add(Vector3.new(2.4, 0.1, 2.2), Color3.fromRGB(140, 80, 40), CFrame.new(0, T + 0.04, 0))
+				topImg(tp)
 			elseif k == "takoyaki" then
 				-- まるい たこ焼き（ソース・マヨ・青のり）
 				local T = body(Vector3.new(2.2, 1.9, 1.9), Color3.fromRGB(205, 140, 60), Enum.Material.SmoothPlastic, 0.85)

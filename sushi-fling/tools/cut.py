@@ -84,3 +84,5 @@ grid('assets/raw/stages2.png', 3, 2, ['st_fest', 'st_beach', 'st_bamboo', 'st_on
 grid('assets/raw/yakumi.png', 4, 2, ['y_wasabi', 'y_gari', 'y_karashi', 'y_yuzu', 'y_sansho', 'y_hon', 'y_kin', 'y_niji'])
 # 下駄ボタンのアイコン
 grid('assets/raw/geta_icon.png', 1, 1, ['ic_geta'])
+# サイドメニューの 上から見た中身（器の上面に はる）
+grid('assets/raw/sides_top.png', 4, 2, ['top_miso', 'top_arajiru', 'top_chawan', 'top_udon', 'top_ramen', 'top_ikuradon', 'top_takoyaki'])
