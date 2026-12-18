@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v75"
+verL.Text = "v76"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -4761,7 +4761,7 @@ task.spawn(function()
 	-- 自分用：「店の下駄に置こう」の案内・光のすじ・しまうボタン
 	local tipF = Instance.new("Frame")
 	tipF.AnchorPoint = Vector2.new(0.5, 1)
-	tipF.Position = UDim2.new(0.5, 0, 1, -20)
+	tipF.Position = UDim2.new(0.5, 0, 1, -104)
 	tipF.Size = UDim2.fromOffset(440, 56)
 	tipF.BackgroundColor3 = Color3.fromRGB(70, 44, 24)
 	tipF.BackgroundTransparency = 0.15
@@ -5098,4 +5098,153 @@ task.spawn(function()
 			task.wait(1)
 		end
 	end
+end)
+
+-- ===== かばん：下駄に置いていない寿司（画面の下の列）。タップで 手に持つ／もう一度で しまう =====
+task.spawn(function()
+	local SLOT = 66
+	local MAXS = 8
+	local bar = Instance.new("Frame")
+	bar.Name = "SF_Bag"
+	bar.AnchorPoint = Vector2.new(0.5, 1)
+	bar.Position = UDim2.new(0.5, 0, 1, -8)
+	bar.Size = UDim2.fromOffset(100, SLOT + 12)
+	bar.BackgroundColor3 = Color3.fromRGB(70, 44, 24)
+	bar.BackgroundTransparency = 0.25
+	bar.Visible = false
+	bar.Parent = ui
+	round(bar, 14)
+	stroke(bar, 3)
+	local title = txt(bar, UDim2.fromOffset(90, 20), UDim2.new(0, 10, 0, -12), 16, CREAM)
+	title.Text = "かばん"
+	title.TextXAlignment = Enum.TextXAlignment.Left
+	title.TextStrokeTransparency = 0
+	title.ZIndex = 14
+	local row = Instance.new("Frame")
+	row.BackgroundTransparency = 1
+	row.Position = UDim2.fromOffset(6, 6)
+	row.Size = UDim2.new(1, -12, 0, SLOT)
+	row.Parent = bar
+	local lay = Instance.new("UIListLayout")
+	lay.FillDirection = Enum.FillDirection.Horizontal
+	lay.Padding = UDim.new(0, 6)
+	lay.SortOrder = Enum.SortOrder.LayoutOrder
+	lay.Parent = row
+	local keys: { string } = {}
+	local sig = ""
+	local function bagList(): ({ string }, { [string]: number })
+		local placed: { [string]: number } = {}
+		local geta = tostring(me:GetAttribute("Geta") or "")
+		for _, k in (if geta == "" then {} else string.split(geta, ",")) do
+			if k ~= "" then
+				placed[k] = (placed[k] or 0) + 1
+			end
+		end
+		local cnt: { [string]: number } = {}
+		local list: { string } = {}
+		for k, n in (prof and prof.inv or {}) do
+			local left = n - (placed[k] or 0)
+			if left > 0 and Cfg.parseKey(k) then
+				cnt[k] = left
+				table.insert(list, k)
+			end
+		end
+		table.sort(list, function(a, b)
+			local ia, ib = Cfg.incOf(a), Cfg.incOf(b)
+			if ia ~= ib then
+				return ia > ib
+			end
+			return a < b
+		end)
+		return list, cnt
+	end
+	local function pick(k: string)
+		if tostring(me:GetAttribute("Hold") or "") == k then
+			ev:FireServer({ t = "stow" })
+		else
+			ev:FireServer({ t = "hold", k = k })
+		end
+		sfx("sfx_tap", 0.6)
+	end
+	local function rebuild(list: { string }, cnt: { [string]: number }, hold: string)
+		for _, c in row:GetChildren() do
+			if c:IsA("GuiObject") then
+				c:Destroy()
+			end
+		end
+		keys = {}
+		local n = math.min(#list, MAXS)
+		for i = 1, n do
+			local k = list[i]
+			keys[i] = k
+			local _, tier = Cfg.parseKey(k)
+			local b = Instance.new("TextButton")
+			b.Text = ""
+			b.AutoButtonColor = true
+			b.LayoutOrder = i
+			b.Size = UDim2.fromOffset(SLOT, SLOT)
+			b.BackgroundColor3 = if k == hold then Color3.fromRGB(255, 225, 120) else Color3.fromRGB(255, 246, 225)
+			b.Parent = row
+			round(b, 12)
+			stroke(b, if k == hold then 4 else 3, if tier > 0 then Cfg.TIER_COL[tier + 1] else Color3.fromRGB(60, 36, 18))
+			sushiVP(b, k, SLOT - 6, UDim2.fromOffset(3, 1), true)
+			if (cnt[k] or 0) > 1 then
+				local c = txt(b, UDim2.fromOffset(40, 18), UDim2.new(1, -3, 1, -1), 15, Color3.new(1, 1, 1), Vector2.new(1, 1))
+				c.Text = "×" .. cnt[k]
+				c.TextXAlignment = Enum.TextXAlignment.Right
+				c.TextStrokeTransparency = 0
+				c.ZIndex = 15
+			end
+			-- キーボードの 1〜8
+			local nl = txt(b, UDim2.fromOffset(16, 16), UDim2.fromOffset(4, 2), 13, Color3.fromRGB(120, 80, 40))
+			nl.Text = tostring(i)
+			nl.TextStrokeTransparency = 1
+			nl.ZIndex = 15
+			b.Activated:Connect(function()
+				pick(k)
+			end)
+		end
+		if #list > MAXS then
+			-- のこりは ネタ帳で
+			local more, ml = btn(row, "+" .. (#list - MAXS), UDim2.fromOffset(SLOT, SLOT), UDim2.new(), Color3.fromRGB(150, 98, 52))
+			more.LayoutOrder = 99
+			ml.TextSize = 20
+			more.Activated:Connect(function()
+				bookF.Visible = true
+			end)
+		end
+		local w = math.max(1, n + (if #list > MAXS then 1 else 0))
+		bar.Size = UDim2.fromOffset(12 + w * SLOT + (w - 1) * 6, SLOT + 12)
+	end
+	UIS.InputBegan:Connect(function(input, gp)
+		if gp or mode ~= "idle" or not bar.Visible then
+			return
+		end
+		local nums = { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Four, Enum.KeyCode.Five, Enum.KeyCode.Six, Enum.KeyCode.Seven, Enum.KeyCode.Eight }
+		local i = table.find(nums, input.KeyCode)
+		if i and keys[i] then
+			pick(keys[i])
+		end
+	end)
+	local acc = 1
+	RunService.Heartbeat:Connect(function(dt)
+		acc += dt
+		if acc < 0.3 then
+			return
+		end
+		acc = 0
+		local list, cnt = bagList()
+		local hold = tostring(me:GetAttribute("Hold") or "")
+		-- 屋台の前（投げるボタンが出る所）では じゃまなので しまう
+		bar.Visible = mode == "idle" and #list > 0 and prof ~= nil and not Cine.near
+		local parts = { hold }
+		for i = 1, math.min(#list, MAXS + 1) do
+			parts[i + 1] = list[i] .. "=" .. cnt[list[i]]
+		end
+		local s0 = table.concat(parts, ",") .. "#" .. #list
+		if s0 ~= sig then
+			sig = s0
+			rebuild(list, cnt, hold)
+		end
+	end)
 end)

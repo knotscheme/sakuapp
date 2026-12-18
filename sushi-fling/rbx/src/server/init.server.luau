@@ -733,6 +733,21 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 	elseif m.t == "stow" then
 		-- 持っている寿司を ネタ帳にしまう
 		setHold(plr, "")
+	elseif m.t == "hold" then
+		-- かばん（下駄に置いていない寿司）から 1 つ手に持つ
+		local k = if type(m.k) == "string" then m.k else ""
+		if k ~= "" and Cfg.parseKey(k) then
+			fixGeta(p)
+			local placed = 0
+			for _, x in p.geta do
+				if x == k then
+					placed += 1
+				end
+			end
+			if (p.inv[k] or 0) - placed >= 1 then
+				setHold(plr, k)
+			end
+		end
 	elseif m.t == "getaAuto" then
 		autoGeta(p)
 		send(plr)
