@@ -1025,6 +1025,7 @@ local function dress(i: number, av: Av)
 		end
 	end
 	m:SetAttribute("N", av.n)
+	m:SetAttribute("AvId", av.id)
 end
 
 local function runDress()
@@ -1045,7 +1046,8 @@ local function runDress()
 end
 
 local function addAv(id: number, n: string): boolean
-	if seen[id] then
+	-- 遊んでいる本人（同じサーバーにいる人）は お客さんにしない
+	if seen[id] or Players:GetPlayerByUserId(id) then
 		return false
 	end
 	seen[id] = true
@@ -1059,7 +1061,13 @@ end
 
 local function onJoin(plr: Player)
 	local first = #pool == 0
-	addAv(plr.UserId, plr.DisplayName)
+	-- 自分のアバターは 入れない（フレンドだけ）
+	-- すでに お客さんになっていたら ほかの人に 着せかえる
+	for i = #pool, 1, -1 do
+		if pool[i].id == plr.UserId then
+			table.remove(pool, i)
+		end
+	end
 	-- フレンド（最大 20 人）
 	local ok, pages = pcall(function()
 		return Players:GetFriendsAsync(plr.UserId)
@@ -1072,6 +1080,26 @@ local function onJoin(plr: Player)
 			end
 			if addAv(fr.Id, fr.DisplayName) then
 				cnt += 1
+			end
+		end
+	end
+	-- この人の アバターを着ている お客さんは 着せかえる（だれもいなければ 四角のお客さんに もどす）
+	do
+		local f = root:FindFirstChild("Cust")
+		if f then
+			for i = 1, #Cfg.CUST_X do
+				local m = f:FindFirstChild("c" .. i)
+				if m and m:GetAttribute("AvId") == plr.UserId then
+					m:SetAttribute("AvId", nil)
+					if #pool > 0 then
+						table.insert(dressQ, i)
+					else
+						local old = m:FindFirstChild("Av")
+						if old then
+							old:Destroy()
+						end
+					end
+				end
 			end
 		end
 	end
