@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v103"
+verL.Text = "v104"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -2569,7 +2569,7 @@ do
 						end
 						placeSushi(sm, 0, 0, 0)
 						-- 大きさ：下駄からはみ出しすぎないように少しおさえる
-						sm:ScaleTo(0.6 * (1 + (Cfg.SIZE_SCALE[size] - 1) * 0.6))
+						sm:ScaleTo(({ 0.5, 0.6, 0.95, 1.9 })[size] or 0.6) -- 特大は ずばぬけて
 						glowUp(sm, tier)
 						sm.Parent = folder
 						sm:PivotTo(CFrame.new(gp.Position + Vector3.new(0, 0.95, 0)))
@@ -5037,7 +5037,7 @@ task.spawn(function()
 		end
 		placeSushi(sm, 0, 0, 0)
 		-- 手に持つと 大きめに（特大は かなり大きく）：小・中・大・特大
-		local sc = ({ 0.8, 1.05, 1.9, 3.8 })[size] or 1.05
+		local sc = ({ 0.8, 1.05, 1.9, 5.5 })[size] or 1.05
 		sm:ScaleTo(sc)
 		glowUp(sm, tier)
 		setFace(sm, 1)
@@ -7455,7 +7455,7 @@ task.spawn(function()
 			local spot = shf and shf:FindFirstChild("s" .. i) :: BasePart?
 			local id, tier, size = Cfg.parseKey(k)
 			if spot and id then
-				local zs = 1 + (Cfg.SIZE_SCALE[size] - 1) * 0.6
+				local zs = ({ 0.8, 1, 1.45, 2.4 })[size] or 1
 				local sm = makeSushi(true, id, false)
 				for _, d in sm:GetDescendants() do
 					if d:IsA("BasePart") then

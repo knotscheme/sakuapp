@@ -333,7 +333,7 @@ C.TIER_COL = {
 C.TIER_MAX = 3
 C.SIZE_MUL = { 1, 1.5, 2.5, 5 }
 C.SIZE_NAME = { "小", "中", "大", "特大" }
-C.SIZE_SCALE = { 0.75, 1, 1.7, 3 } -- 大は大きく、特大は ずばぬけて 大きく
+C.SIZE_SCALE = { 0.75, 1, 1.7, 4.5 } -- 大は大きく、特大は ずばぬけて 大きく
 C.GLOW_RATE = 0.025 -- ダイヤの出やすさ（むかしの「光る」）
 function C.parseKey(k: string): (string?, number, number)
 	local id, t, z = string.match(k, "^(%a+)%+(%d)(%d?)$")
