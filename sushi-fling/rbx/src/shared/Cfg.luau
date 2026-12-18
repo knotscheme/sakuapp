@@ -423,4 +423,35 @@ function C.fmt(n: number): string
 	return if neg then "-" .. out else out
 end
 
+-- レア投げ演出（ゲージのあとの 投げるシーン）：出たら その投げの コイン ×mul
+-- w は 100 回に何回くらいか（おまつりタイムは 2 倍出やすい）
+export type Rare = { k: string, n: string, mul: number, w: number }
+C.RARE = {
+	{ k = "moon", n = "月夜の一投", mul = 2, w = 7 },
+	{ k = "fire", n = "炎の一投", mul = 3, w = 4 },
+	{ k = "thunder", n = "雷神の一投", mul = 5, w = 1.5 },
+	{ k = "niji", n = "伝説の虹投げ", mul = 10, w = 0.5 },
+} :: { Rare }
+function C.rare(k: string?): Rare?
+	for _, r in C.RARE do
+		if r.k == k then
+			return r
+		end
+	end
+	return nil
+end
+function C.rollRare(boost: number): string
+	local x = math.random() * 100
+	-- まれなものから 順に
+	for i = #C.RARE, 1, -1 do
+		local r = C.RARE[i]
+		local w = r.w * boost
+		if x < w then
+			return r.k
+		end
+		x -= w
+	end
+	return ""
+end
+
 return C

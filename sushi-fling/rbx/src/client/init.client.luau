@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v85"
+verL.Text = "v86"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -1640,8 +1640,25 @@ local function startAim()
 end
 
 local function launch()
+	-- ゲージを止めたら まず 投げるシーン（おわったら もう一度 ここへ来る）
+	if Cine.windSkip then
+		Cine.windSkip = false
+	elseif Cine.wind then
+		mode = "wind"
+		gauge.Visible = false
+		sfx("sfx_stop")
+		Cine.wind(function()
+			if mode == "wind" then
+				Cine.windSkip = true
+				launch()
+			end
+		end)
+		return
+	end
+	if mode ~= "wind" then
+		sfx("sfx_stop")
+	end
 	mode = "fly"
-	sfx("sfx_stop")
 	sfx("sfx_throw", 0.7)
 	gauge.Visible = false
 	st = Flight.new(prof.arm, wasE(), gVal, Cfg.gateX(prof.gate or 1), Cfg.yakumi(prof.yk).mul)
@@ -5768,5 +5785,547 @@ task.spawn(function()
 		sfx("sfx_tap")
 		asked = true
 		ev:FireServer({ t = "autoT" })
+	end)
+end)
+
+-- ===== 投げるシーン：ゲージのあと 自分のキャラが いきおいよく 投げる。ときどき レア演出（コイン ×倍）=====
+task.spawn(function()
+	local og = Instance.new("ScreenGui")
+	og.Name = "SF_Wind"
+	og.ResetOnSpawn = false
+	og.IgnoreGuiInset = true
+	og.ScreenInsets = Enum.ScreenInsets.None
+	og.DisplayOrder = 4
+	og.Parent = pgui
+	local function snd(nm: string, v: number, sp: number?)
+		if muted or not SND[nm] then
+			return
+		end
+		local so = Instance.new("Sound")
+		so.SoundId = SND[nm]
+		so.Volume = v
+		so.PlaybackSpeed = sp or 1
+		so.Parent = SoundService
+		so:Play()
+		task.delay(8, function()
+			so:Destroy()
+		end)
+	end
+	local function fullF(col: Color3, tr: number, z: number): Frame
+		local f = Instance.new("Frame")
+		f.BackgroundColor3 = col
+		f.BackgroundTransparency = tr
+		f.BorderSizePixel = 0
+		f.Size = UDim2.fromScale(1, 1)
+		f.ZIndex = z
+		f.Parent = og
+		return f
+	end
+	-- キラン：十字の光
+	local function twinkle(pos: UDim2, sz: number, col: Color3)
+		local hold = Instance.new("Frame")
+		hold.BackgroundTransparency = 1
+		hold.AnchorPoint = Vector2.new(0.5, 0.5)
+		hold.Position = pos
+		hold.Size = UDim2.fromOffset(sz, sz)
+		hold.ZIndex = 8
+		hold.Parent = og
+		for k = 0, 3 do
+			local bar = Instance.new("Frame")
+			bar.BackgroundColor3 = col
+			bar.BorderSizePixel = 0
+			bar.AnchorPoint = Vector2.new(0.5, 0.5)
+			bar.Position = UDim2.fromScale(0.5, 0.5)
+			local long = k < 2
+			bar.Size = if long then UDim2.fromScale(0.07, 1) else UDim2.fromScale(0.05, 0.55)
+			bar.Rotation = k * 90 + (if long then 0 else 45)
+			bar.ZIndex = 8
+			round(bar, 99)
+			bar.Parent = hold
+		end
+		local dot = Instance.new("Frame")
+		dot.BackgroundColor3 = Color3.new(1, 1, 1)
+		dot.AnchorPoint = Vector2.new(0.5, 0.5)
+		dot.Position = UDim2.fromScale(0.5, 0.5)
+		dot.Size = UDim2.fromScale(0.22, 0.22)
+		dot.ZIndex = 9
+		round(dot, 999)
+		dot.Parent = hold
+		local sc = Instance.new("UIScale")
+		sc.Scale = 0
+		sc.Parent = hold
+		TS:Create(sc, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.15 }):Play()
+		TS:Create(hold, TweenInfo.new(0.7, Enum.EasingStyle.Quad), { Rotation = 90 }):Play()
+		task.delay(0.35, function()
+			TS:Create(sc, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0 }):Play()
+		end)
+		task.delay(0.8, function()
+			hold:Destroy()
+		end)
+	end
+	-- 大きな文字（右から すべりこむ）
+	local function title(n: string, sub: string, col: Color3, sc: Color3, rainbow: boolean)
+		local l = txt(og, UDim2.fromOffset(700, 80), UDim2.new(1.3, 0, 0.3, 0), 64, col, Vector2.new(0.5, 0.5))
+		l.Text = n
+		l.ZIndex = 10
+		l.TextStrokeTransparency = 1
+		local st = Instance.new("UIStroke")
+		st.Color = sc
+		st.Thickness = 5
+		st.Parent = l
+		local l2 = txt(og, UDim2.fromOffset(500, 50), UDim2.new(1.3, 0, 0.3, 64), 40, YEL, Vector2.new(0.5, 0.5))
+		l2.Text = sub
+		l2.ZIndex = 10
+		l2.TextStrokeTransparency = 1
+		local st2 = st:Clone()
+		st2.Thickness = 4
+		st2.Color = Color3.fromRGB(60, 30, 10)
+		st2.Parent = l2
+		if rainbow then
+			local g = Instance.new("UIGradient")
+			g.Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 80, 80)),
+				ColorSequenceKeypoint.new(0.25, Color3.fromRGB(255, 220, 60)),
+				ColorSequenceKeypoint.new(0.5, Color3.fromRGB(90, 230, 120)),
+				ColorSequenceKeypoint.new(0.75, Color3.fromRGB(80, 170, 255)),
+				ColorSequenceKeypoint.new(1, Color3.fromRGB(220, 110, 255)),
+			})
+			g.Parent = l
+			TS:Create(g, TweenInfo.new(0.8, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1), { Offset = Vector2.new(1, 0) }):Play()
+		end
+		TS:Create(l, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Position = UDim2.new(0.5, 0, 0.3, 0) }):Play()
+		task.delay(0.12, function()
+			TS:Create(l2, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Position = UDim2.new(0.5, 0, 0.3, 64) }):Play()
+		end)
+		return { l, l2 }
+	end
+
+	-- 自分のキャラの そっくりさん（ローカルだけ）
+	local function actor(): Model?
+		local ch = me.Character
+		if not ch then
+			return nil
+		end
+		local was = ch.Archivable
+		ch.Archivable = true
+		local ok, c = pcall(function()
+			return ch:Clone()
+		end)
+		ch.Archivable = was
+		if not ok or not c then
+			return nil
+		end
+		local m = c :: Model
+		for _, d in m:GetDescendants() do
+			if d:IsA("LuaSourceContainer") or d:IsA("Sound") or d:IsA("ForceField") or d:IsA("BillboardGui") then
+				d:Destroy()
+			elseif d:IsA("BasePart") then
+				d.CanCollide, d.CanQuery, d.CanTouch = false, false, false
+				d.Anchored = false
+				d.LocalTransparencyModifier = 0
+			end
+		end
+		local hum = m:FindFirstChildOfClass("Humanoid")
+		local hrp = m:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if not hum or not hrp then
+			m:Destroy()
+			return nil
+		end
+		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+		pcall(function()
+			hum.EvaluateStateMachine = false
+		end)
+		local an = hum:FindFirstChildOfClass("Animator")
+		if an then
+			an:Destroy()
+		end
+		hrp.Anchored = true
+		m.Name = "SF_Actor"
+		return m
+	end
+	local function motor(m: Model, a: string, b: string): Motor6D?
+		local x = m:FindFirstChild(a, true) or m:FindFirstChild(b, true)
+		return if x and x:IsA("Motor6D") then x else nil
+	end
+	local function setT(mo: Motor6D?, cf: CFrame)
+		if mo then
+			pcall(function()
+				mo.Transform = cf
+			end)
+		end
+	end
+	local function lerp(a: number, b: number, k: number): number
+		return a + (b - a) * k
+	end
+	local function ease(k: number): number
+		k = math.clamp(k, 0, 1)
+		return 1 - (1 - k) ^ 3
+	end
+
+	local busy = false
+	Cine.wind = function(done: () -> ())
+		if busy then
+			done()
+			return
+		end
+		busy = true
+		local rk = tostring(me:GetAttribute("Rare") or "")
+		local rr = Cfg.rare(rk)
+		local ch = me.Character
+		local act = actor()
+		if not act then
+			busy = false
+			done()
+			return
+		end
+		local a = act :: Model
+		local hum = a:FindFirstChildOfClass("Humanoid") :: Humanoid
+		local hrp = a:FindFirstChild("HumanoidRootPart") :: BasePart
+		local r15 = hum.RigType == Enum.HumanoidRigType.R15
+		-- 立つ場所：寿司の少しうしろの 地面
+		local L = Cfg.LAUNCH
+		local gx = L.X - 2.6
+		local gy = 0
+		do
+			local rp = RaycastParams.new()
+			rp.FilterType = Enum.RaycastFilterType.Exclude
+			rp.FilterDescendantsInstances = { a, ch :: any, sushi :: any }
+			local hit = workspace:Raycast(Vector3.new(gx, L.Y + 4, 0.6), Vector3.new(0, -30, 0), rp)
+			if hit then
+				gy = hit.Position.Y
+			end
+		end
+		local hipY = gy + hum.HipHeight + hrp.Size.Y / 2
+		if not r15 then
+			hipY = gy + 3
+		end
+		local base = CFrame.new(gx, hipY, 0.6) * CFrame.Angles(0, -math.pi / 2, 0) -- +X を向く
+		hrp.CFrame = base
+		a.Parent = workspace
+		-- 本物のキャラ（と 手に持った寿司）は 見えなくする
+		local holdF = workspace:FindFirstChild("SF_Hold")
+		if holdF then
+			holdF.Parent = nil
+		end
+		local hid: { BasePart } = {}
+		if ch then
+			for _, d in ch:GetDescendants() do
+				if d:IsA("BasePart") then
+					d.LocalTransparencyModifier = 1
+					table.insert(hid, d)
+				end
+			end
+		end
+		local rs = if r15 then motor(a, "RightShoulder", "Right Shoulder") else motor(a, "Right Shoulder", "RightShoulder")
+		local re = motor(a, "RightElbow", "RightElbow")
+		local ls = motor(a, "LeftShoulder", "Left Shoulder")
+		local wa = if r15 then motor(a, "Waist", "Waist") else motor(a, "RootJoint", "Root Hip")
+		local hand = (a:FindFirstChild("RightHand") or a:FindFirstChild("Right Arm")) :: BasePart?
+		local head = a:FindFirstChild("Head") :: BasePart?
+		local function arm(mo: Motor6D?, x: number)
+			-- R15 は X まわり、R6 は Z まわりで 腕を前に上げる
+			setT(mo, if r15 then CFrame.Angles(x, 0, 0) else CFrame.Angles(0, 0, x))
+		end
+
+		-- レア演出の 道具
+		local junk: { Instance } = {}
+		local function keep<T>(x: T): T
+			table.insert(junk, x :: any)
+			return x
+		end
+		local saved = { ClockTime = Lighting.ClockTime, Brightness = Lighting.Brightness, Ambient = Lighting.Ambient, OutdoorAmbient = Lighting.OutdoorAmbient }
+		local cc = keep(Instance.new("ColorCorrectionEffect"))
+		cc.Parent = Lighting
+		local function onParts(fn: (BasePart) -> ())
+			for _, nm in { "UpperTorso", "Torso", "RightHand", "Right Arm", "LeftHand", "Left Arm", "RightLowerArm", "LeftLowerArm", "LowerTorso" } do
+				local pt = a:FindFirstChild(nm)
+				if pt and pt:IsA("BasePart") then
+					fn(pt)
+				end
+			end
+		end
+		local function aura(col: Color3, rate: number, sz: number)
+			onParts(function(pt)
+				local pe = Instance.new("ParticleEmitter")
+				pe.Texture = IMG.tx_dot or ""
+				pe.Color = ColorSequence.new(col)
+				pe.LightEmission = 1
+				pe.Size = NumberSequence.new(sz, 0)
+				pe.Lifetime = NumberRange.new(0.4, 0.8)
+				pe.Speed = NumberRange.new(2, 6)
+				pe.SpreadAngle = Vector2.new(180, 180)
+				pe.Acceleration = Vector3.new(0, 8, 0)
+				pe.Rate = rate
+				pe.Parent = pt
+			end)
+			local li = Instance.new("PointLight")
+			li.Color = col
+			li.Range = 16
+			li.Brightness = 3
+			li.Parent = hrp
+		end
+		local shakeW = 0
+		local intro = 0
+		local labels: { Instance } = {}
+		local tick: ((number) -> ())? = nil
+		if rr then
+			intro = 1.7
+			snd("sfx_riser", 0.7, 2.2)
+			if rk == "moon" then
+				Lighting.ClockTime = 0
+				Lighting.Brightness = 1
+				Lighting.OutdoorAmbient = Color3.fromRGB(70, 80, 140)
+				Lighting.Ambient = Color3.fromRGB(70, 80, 140)
+				cc.TintColor = Color3.fromRGB(170, 190, 255)
+				local night = keep(fullF(Color3.fromRGB(8, 12, 45), 1, 1))
+				local g = Instance.new("UIGradient")
+				g.Rotation = 90
+				g.Transparency = NumberSequence.new(0.15, 0.85)
+				g.Parent = night
+				TS:Create(night, TweenInfo.new(0.4), { BackgroundTransparency = 0.2 }):Play()
+				local glow = keep(Instance.new("Frame"))
+				glow.BackgroundColor3 = Color3.fromRGB(255, 240, 190)
+				glow.BackgroundTransparency = 1
+				glow.AnchorPoint = Vector2.new(0.5, 0.5)
+				glow.Position = UDim2.fromScale(0.78, 0.26)
+				glow.SizeConstraint = Enum.SizeConstraint.RelativeYY
+				glow.Size = UDim2.fromScale(0.42, 0.42)
+				glow.ZIndex = 2
+				round(glow, 999)
+				glow.Parent = og
+				local moon = glow:Clone()
+				moon.Size = UDim2.fromScale(0.3, 0.3)
+				moon.ZIndex = 3
+				moon.Parent = og
+				keep(moon)
+				local crater = Instance.new("Frame")
+				crater.BackgroundColor3 = Color3.fromRGB(235, 215, 160)
+				crater.BackgroundTransparency = 0.4
+				crater.Size = UDim2.fromScale(0.22, 0.22)
+				crater.Position = UDim2.fromScale(0.25, 0.3)
+				crater.ZIndex = 4
+				round(crater, 999)
+				crater.Parent = moon
+				local c2 = crater:Clone()
+				c2.Size = UDim2.fromScale(0.14, 0.14)
+				c2.Position = UDim2.fromScale(0.6, 0.58)
+				c2.Parent = moon
+				TS:Create(glow, TweenInfo.new(0.6), { BackgroundTransparency = 0.8 }):Play()
+				TS:Create(moon, TweenInfo.new(0.6), { BackgroundTransparency = 0 }):Play()
+				task.delay(0.75, function()
+					snd("sfx_tierup", 0.9, 1.6)
+					twinkle(UDim2.fromScale(0.735, 0.19), 150, Color3.fromRGB(255, 255, 230))
+					task.delay(0.15, function()
+						twinkle(UDim2.fromScale(0.83, 0.33), 70, Color3.fromRGB(255, 255, 230))
+					end)
+				end)
+				labels = title(rr.n, "コイン ×" .. rr.mul, Color3.fromRGB(255, 245, 200), Color3.fromRGB(20, 30, 90), false)
+			elseif rk == "fire" then
+				cc.TintColor = Color3.fromRGB(255, 170, 130)
+				cc.Contrast = 0.25
+				cc.Saturation = 0.35
+				local red = keep(fullF(Color3.fromRGB(220, 30, 0), 1, 1))
+				local g = Instance.new("UIGradient")
+				g.Rotation = -90
+				g.Color = ColorSequence.new(Color3.fromRGB(255, 150, 0), Color3.fromRGB(150, 0, 0))
+				g.Transparency = NumberSequence.new(0.1, 0.75)
+				g.Parent = red
+				TS:Create(red, TweenInfo.new(0.35), { BackgroundTransparency = 0.25 }):Play()
+				tick = function(t)
+					red.BackgroundTransparency = 0.25 + math.sin(t * 18) * 0.08
+				end
+				onParts(function(pt)
+					local fi = Instance.new("Fire")
+					fi.Size = 5
+					fi.Heat = 14
+					fi.Color = Color3.fromRGB(255, 140, 20)
+					fi.SecondaryColor = Color3.fromRGB(255, 40, 0)
+					fi.Parent = pt
+				end)
+				aura(Color3.fromRGB(255, 120, 30), 30, 0.5)
+				shakeW = 0.15
+				task.delay(0.35, function()
+					snd("sfx_bounce", 1, 0.45)
+				end)
+				labels = title(rr.n, "コイン ×" .. rr.mul, Color3.fromRGB(255, 200, 60), Color3.fromRGB(140, 10, 0), false)
+			elseif rk == "thunder" then
+				Lighting.ClockTime = 20.5
+				Lighting.Brightness = 0.6
+				cc.Brightness = -0.15
+				cc.TintColor = Color3.fromRGB(170, 185, 255)
+				keep(fullF(Color3.fromRGB(10, 10, 30), 0.35, 1))
+				local fl = keep(fullF(Color3.new(1, 1, 1), 1, 6))
+				aura(Color3.fromRGB(120, 200, 255), 40, 0.4)
+				local function bolt()
+					snd("sfx_bounce", 1, 0.35)
+					snd("sfx_burst", 0.5, 1.3)
+					fl.BackgroundTransparency = 0
+					TS:Create(fl, TweenInfo.new(0.3), { BackgroundTransparency = 1 }):Play()
+					shakeW = 0.6
+					local p = hrp.Position + Vector3.new(0, 2.5, 0)
+					local top = p + Vector3.new(math.random(-6, 6), 70, math.random(-8, -3))
+					local prev = top
+					for k = 1, 7 do
+						local nx = if k == 7 then p else top:Lerp(p, k / 7) + Vector3.new(math.random(-3, 3), 0, math.random(-3, 3))
+						local seg = Instance.new("Part")
+						seg.Anchored, seg.CanCollide, seg.CanQuery, seg.CanTouch, seg.CastShadow = true, false, false, false, false
+						seg.Material = Enum.Material.Neon
+						seg.Color = Color3.fromRGB(200, 230, 255)
+						seg.Size = Vector3.new(0.5, 0.5, (nx - prev).Magnitude)
+						seg.CFrame = CFrame.lookAt((prev + nx) / 2, nx)
+						seg.Parent = workspace
+						TS:Create(seg, TweenInfo.new(0.35), { Transparency = 1 }):Play()
+						task.delay(0.4, function()
+							seg:Destroy()
+						end)
+						prev = nx
+					end
+				end
+				task.delay(0.45, bolt)
+				task.delay(1.05, bolt)
+				tick = function()
+					shakeW = math.max(0.1, shakeW * 0.9)
+				end
+				labels = title(rr.n, "コイン ×" .. rr.mul, Color3.fromRGB(255, 240, 90), Color3.fromRGB(20, 40, 120), false)
+			elseif rk == "niji" then
+				cc.Saturation = 0.5
+				cc.Brightness = 0.05
+				local bg = keep(fullF(Color3.new(1, 1, 1), 1, 1))
+				local g = Instance.new("UIGradient")
+				g.Color = ColorSequence.new({
+					ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 80, 80)),
+					ColorSequenceKeypoint.new(0.2, Color3.fromRGB(255, 200, 60)),
+					ColorSequenceKeypoint.new(0.4, Color3.fromRGB(110, 230, 120)),
+					ColorSequenceKeypoint.new(0.6, Color3.fromRGB(80, 180, 255)),
+					ColorSequenceKeypoint.new(0.8, Color3.fromRGB(190, 110, 255)),
+					ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 80, 80)),
+				})
+				g.Parent = bg
+				TS:Create(bg, TweenInfo.new(0.4), { BackgroundTransparency = 0.45 }):Play()
+				tick = function(t)
+					g.Rotation = t * 120
+				end
+				aura(Color3.fromRGB(255, 220, 90), 60, 0.6)
+				task.delay(0.5, function()
+					snd("sfx_tierup", 1, 1.2)
+					twinkle(UDim2.fromScale(0.3, 0.25), 120, Color3.fromRGB(255, 240, 150))
+					task.delay(0.2, function()
+						twinkle(UDim2.fromScale(0.7, 0.62), 90, Color3.fromRGB(200, 240, 255))
+						snd("sfx_burst", 0.6, 1.1)
+					end)
+				end)
+				labels = title(rr.n, "コイン ×" .. rr.mul, Color3.new(1, 1, 1), Color3.fromRGB(70, 30, 110), true)
+			end
+		end
+		local function cleanup()
+			for _, x in junk do
+				x:Destroy()
+			end
+			for _, l in labels do
+				TS:Create(l :: any, TweenInfo.new(0.3), { TextTransparency = 1 }):Play()
+				local s2 = (l :: any):FindFirstChildOfClass("UIStroke")
+				if s2 then
+					TS:Create(s2, TweenInfo.new(0.3), { Transparency = 1 }):Play()
+				end
+				task.delay(0.35, function()
+					l:Destroy()
+				end)
+			end
+			labels = {}
+			Lighting.ClockTime = saved.ClockTime
+			Lighting.Brightness = saved.Brightness
+			Lighting.Ambient = saved.Ambient
+			Lighting.OutdoorAmbient = saved.OutdoorAmbient
+		end
+
+		-- 動き：（レアなら 顔のアップ）→ 大きく ふりかぶる → いっきに 投げる
+		local WIND, SWING = 0.55, 0.16
+		local REL = intro + WIND + SWING * 0.6
+		local t = 0
+		local released = false
+		local cn: RBXScriptConnection? = nil
+		cn = RunService.RenderStepped:Connect(function(dt)
+			t += dt
+			local k1 = ease((t - intro) / WIND)
+			local k2 = math.clamp((t - intro - WIND) / SWING, 0, 1)
+			k2 = k2 * k2
+			local armX = lerp(lerp(0, 3.4, k1), 0.5, k2)
+			local elb = lerp(lerp(0, 1.3, k1), 0.05, k2)
+			local lX = lerp(lerp(0, 1.5, k1), -0.4, k2)
+			local tw = lerp(lerp(0, -0.65, k1), 0.55, k2)
+			local push = lerp(lerp(0, -0.6, k1), 1.3, k2)
+			if t < intro then
+				-- ため：小さく ゆれる
+				armX = math.sin(t * 6) * 0.08
+			end
+			arm(rs, armX)
+			setT(re, CFrame.Angles(elb, 0, 0))
+			arm(ls, lX)
+			setT(wa, if r15 then CFrame.Angles(0, tw, 0) else CFrame.Angles(0, 0, tw))
+			hrp.CFrame = base * CFrame.new(0, 0, -push)
+			if tick then
+				tick(t)
+			end
+			for _, d in hid do
+				d.LocalTransparencyModifier = 1
+			end
+			-- 寿司は 右手に
+			if not released and sushi and hand then
+				(sushi :: Model):PivotTo(hand.CFrame * CFrame.new(0, -hand.Size.Y / 2 - 0.4, 0))
+			end
+			-- カメラ
+			if not released then
+				local sh = Vector3.new(math.random() - 0.5, math.random() - 0.5, 0) * shakeW
+				if t < intro and head then
+					-- 顔の ななめ前から アップ（少しずつ よる）
+					local hp = head.Position
+					local z = 1 - t / intro * 0.25
+					cam.CFrame = CFrame.lookAt(hp + Vector3.new(4.2 * z, 0.6, 2.2 * z) + sh, hp + Vector3.new(0, -0.2, 0))
+					cam.FieldOfView = 55
+				else
+					local kk = math.clamp((t - intro) / (WIND + SWING), 0, 1)
+					local c = hrp.Position
+					cam.CFrame = CFrame.lookAt(c + Vector3.new(1.5 + kk * 1.5, 1.6, 10 - kk * 2) + sh, c + Vector3.new(2.2, 1.2, 0))
+					cam.FieldOfView = 60 - kk * 8
+				end
+			end
+			if not released and t >= REL then
+				released = true
+				if sushi then
+					placeSushi(sushi :: Model, Cfg.LAUNCH.X, Cfg.LAUNCH.Y, 0)
+				end
+				if rr then
+					snd("sfx_burst", 0.7, 1)
+				end
+				done()
+				task.delay(0.25, cleanup)
+			end
+			if t >= REL + 1.4 then
+				if cn then
+					cn:Disconnect()
+				end
+				a:Destroy()
+				for _, d in hid do
+					d.LocalTransparencyModifier = 0
+				end
+				hid = {}
+				if holdF then
+					holdF.Parent = workspace
+				end
+				busy = false
+			end
+		end)
+	end
+
+	-- 結果：レアのときは ボーナスを 知らせる
+	ev.OnClientEvent:Connect(function(m: any)
+		if type(m) == "table" and m.t == "res" and type(m.rare) == "string" and m.rare ~= "" then
+			local rr = Cfg.rare(m.rare)
+			if rr then
+				task.delay(0.6, function()
+					popText(rr.n .. "ボーナス！ コイン ×" .. rr.mul, YEL, "fxSpark")
+				end)
+			end
+		end
 	end)
 end)

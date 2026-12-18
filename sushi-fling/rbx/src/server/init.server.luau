@@ -335,6 +335,9 @@ local function send(plr: Player)
 		plr:SetAttribute("Geta", table.concat(p.geta, ","))
 		plr:SetAttribute("Sucks", p.sk)
 		plr:SetAttribute("AutoP", has(plr.UserId, "auto"))
+		if plr:GetAttribute("Rare") == nil then
+			plr:SetAttribute("Rare", Cfg.rollRare(if festOn() then 2 else 1))
+		end
 		plr:SetAttribute("AutoOn", p.ao ~= 0)
 		local fx = { x2 = has(plr.UserId, "x2"), vip = has(plr.UserId, "vip"), plates = has(plr.UserId, "plates"), auto = has(plr.UserId, "auto"), le = laneEff(p), we = wasEff(p) }
 		ev:FireClient(plr, { t = "data", p = p, inc = income(p), mul = mul(p), td = today(), fx = fx, gold = goldI })
@@ -588,8 +591,13 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 		end
 		lastThrow[uid] = t
 		local dc, pay = Flight.coins(r)
-		dc = math.floor(dc * mul(p))
-		pay = math.floor(pay * mul(p))
+		-- レア投げ演出（投げる前から きまっていた分）
+		local rk = tostring(plr:GetAttribute("Rare") or "")
+		local rr = Cfg.rare(rk)
+		local rm = if rr then rr.mul else 1
+		plr:SetAttribute("Rare", Cfg.rollRare(if festOn() then 2 else 1))
+		dc = math.floor(dc * mul(p) * rm)
+		pay = math.floor(pay * mul(p) * rm)
 		-- 金のお客さん
 		local gold = false
 		if r.cust and r.cust == goldI and r.near then
@@ -654,7 +662,7 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 				p.gate = ai
 			end
 		end
-		ev:FireClient(plr, { t = "res", picks = r.picks, dist = r.dist, cust = r.cust, cp = r.catchPerfect, perfect = r.perfect, dc = dc, pay = pay, nb = nb, got = got, gate = r.gateHit, gold = gold })
+		ev:FireClient(plr, { t = "res", picks = r.picks, dist = r.dist, cust = r.cust, cp = r.catchPerfect, perfect = r.perfect, dc = dc, pay = pay, nb = nb, got = got, gate = r.gateHit, gold = gold, rare = rk })
 		send(plr)
 		-- ほかの人にも見せる（同じ手順で飛ばす）
 		for _, o in Players:GetPlayers() do
