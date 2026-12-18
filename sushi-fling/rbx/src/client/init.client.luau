@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v68"
+verL.Text = "v69"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -4622,15 +4622,51 @@ task.spawn(function()
 			end
 		end
 		placeSushi(sm, 0, 0, 0)
-		local sc = 0.8 * Cfg.SIZE_SCALE[size]
+		local sc = 0.55 * Cfg.SIZE_SCALE[size]
 		sm:ScaleTo(sc)
 		glowUp(sm, tier)
 		setFace(sm, 1)
 		sm.Parent = folder
 		return sm, sc
 	end
+	-- 自分のキャラ：持っているあいだは 腕を前に出す（道具を持つときのアニメ。ほかの人にも見える）
+	local holdTr: AnimationTrack? = nil
+	local holdHum: Humanoid? = nil
 	RunService.Heartbeat:Connect(function()
 		local now = os.clock()
+		do
+			local want = tostring(me:GetAttribute("Hold") or "") ~= "" and mode == "idle"
+			local mch = me.Character
+			local hum = mch and mch:FindFirstChildOfClass("Humanoid")
+			if hum ~= holdHum then
+				if holdTr then
+					holdTr:Stop(0)
+				end
+				holdTr, holdHum = nil, hum
+			end
+			if want and hum and not holdTr then
+				local an = hum:FindFirstChildOfClass("Animator")
+				if an then
+					local a = Instance.new("Animation")
+					a.AnimationId = if hum.RigType == Enum.HumanoidRigType.R15 then "rbxassetid://507768375" else "rbxassetid://182393478"
+					local ok, tr = pcall(function()
+						return an:LoadAnimation(a)
+					end)
+					if ok and tr then
+						tr.Priority = Enum.AnimationPriority.Action
+						tr.Looped = true
+						holdTr = tr
+					end
+				end
+			end
+			if holdTr then
+				if want and not holdTr.IsPlaying then
+					holdTr:Play(0.15)
+				elseif not want and holdTr.IsPlaying then
+					holdTr:Stop(0.15)
+				end
+			end
+		end
 		for _, plr in Players:GetPlayers() do
 			local k = tostring(plr:GetAttribute("Hold") or "")
 			-- 自分のは 演出が終わってから出す
@@ -4666,13 +4702,23 @@ task.spawn(function()
 					h.m:ScaleTo(math.max(0.05, h.s * (a + math.sin(a * math.pi) * 0.35)))
 					h.done = a >= 1
 				end
-				local p = head.Position + Vector3.new(0, head.Size.Y * 0.5 + 0.9 * h.s + 0.6 + math.sin(now * 3) * 0.15, 0)
+				-- 右手の ひらの上に のせる（手が見つからなければ 頭の上）
+				local hand = (ch :: Model):FindFirstChild("RightHand") or (ch :: Model):FindFirstChild("Right Arm")
+				local grip = hand and hand:FindFirstChild("RightGripAttachment") :: Attachment?
+				local p: Vector3
+				if grip then
+					p = grip.WorldPosition + Vector3.new(0, 0.25 + 0.55 * h.s, 0)
+				elseif hand and hand:IsA("BasePart") then
+					p = hand.Position - hand.CFrame.UpVector * (hand.Size.Y * 0.5) + Vector3.new(0, 0.55 * h.s, 0)
+				else
+					p = head.Position + Vector3.new(0, head.Size.Y * 0.5 + 0.9 * h.s + 0.6 + math.sin(now * 3) * 0.15, 0)
+				end
 				-- 顔は いつも こちら（カメラ）を向く
 				local d = (cam.CFrame.Position - p) * Vector3.new(1, 0, 1)
 				if d.Magnitude < 0.05 then
 					d = Vector3.new(0, 0, 1)
 				end
-				h.m:PivotTo(CFrame.lookAt(p, p + d) * CFrame.Angles(0, math.pi / 2, 0) * CFrame.Angles(0, 0, math.sin(now * 2.2) * 0.08))
+				h.m:PivotTo(CFrame.lookAt(p, p + d) * CFrame.Angles(0, math.pi / 2, 0))
 			end
 		end
 		for plr, h in held do
