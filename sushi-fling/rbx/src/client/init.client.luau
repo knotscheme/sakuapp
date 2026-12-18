@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v45"
+verL.Text = "v46"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -1216,11 +1216,213 @@ local function setIdle()
 	info.Visible = true
 	mainL.Text = "投げる！"
 	mainLook("btnThrow", false)
+	Cine.reset()
 	if sushi then
 		sushi:Destroy()
 		sushi = nil
 	end
 	cam.CameraType = Enum.CameraType.Custom
+end
+
+-- ===== 投げるシーンの演出（場面の切りかえ・ねらうカメラ・投げた瞬間の止め絵とアップ）=====
+local Cine: any = {}
+do
+	-- 映画のような上下の黒い帯
+	local barT = Instance.new("Frame")
+	barT.BackgroundColor3 = Color3.new(0, 0, 0)
+	barT.BorderSizePixel = 0
+	barT.Size = UDim2.new(1, 0, 0, 0)
+	barT.ZIndex = 35
+	barT.Parent = gui
+	local barB = barT:Clone()
+	barB.AnchorPoint = Vector2.new(0, 1)
+	barB.Position = UDim2.fromScale(0, 1)
+	barB.Parent = gui
+	local function bars(on: boolean)
+		local h = if on then UDim2.new(1, 0, 0.09, 0) else UDim2.new(1, 0, 0, 0)
+		TS:Create(barT, TweenInfo.new(0.3, Enum.EasingStyle.Quad), { Size = h }):Play()
+		TS:Create(barB, TweenInfo.new(0.3, Enum.EasingStyle.Quad), { Size = h }):Play()
+	end
+	-- 場面の切りかえ：木の戸が左右から閉じて、開く（まん中に寿司のマーク）
+	local wipeL = Instance.new("Frame")
+	wipeL.BackgroundColor3 = Color3.fromRGB(122, 80, 44)
+	wipeL.BorderSizePixel = 0
+	wipeL.Size = UDim2.fromScale(0.5, 1)
+	wipeL.Position = UDim2.fromScale(-0.5, 0)
+	wipeL.ZIndex = 38
+	wipeL.Parent = gui
+	local edge = Instance.new("Frame")
+	edge.BackgroundColor3 = Color3.fromRGB(70, 42, 20)
+	edge.BorderSizePixel = 0
+	edge.Size = UDim2.new(0, 10, 1, 0)
+	edge.Position = UDim2.new(1, -10, 0, 0)
+	edge.Parent = wipeL
+	local wipeR = wipeL:Clone()
+	wipeR.Position = UDim2.fromScale(1, 0)
+	local e2 = wipeR:FindFirstChildOfClass("Frame")
+	if e2 then
+		e2.Position = UDim2.new(0, 0, 0, 0)
+	end
+	wipeR.Parent = gui
+	local mark = Instance.new("ImageLabel")
+	mark.BackgroundTransparency = 1
+	mark.Image = IMG.btnThrow or ""
+	mark.Size = UDim2.fromOffset(0, 0)
+	mark.AnchorPoint = Vector2.new(0.5, 0.5)
+	mark.Position = UDim2.fromScale(0.5, 0.5)
+	mark.ZIndex = 39
+	mark.Parent = gui
+	-- 閉じた状態から 開ける（カメラはもう切りかわっている）
+	function Cine.wipeOpen()
+		wipeL.Position = UDim2.fromScale(0, 0)
+		wipeR.Position = UDim2.fromScale(0.5, 0)
+		mark.Size = UDim2.fromOffset(150, 150)
+		mark.ImageTransparency = 0
+		mark.Rotation = -15
+		TS:Create(mark, TweenInfo.new(0.22, Enum.EasingStyle.Back), { Rotation = 0, Size = UDim2.fromOffset(180, 180) }):Play()
+		task.delay(0.22, function()
+			TS:Create(wipeL, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = UDim2.fromScale(-0.5, 0) }):Play()
+			TS:Create(wipeR, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = UDim2.fromScale(1, 0) }):Play()
+			TS:Create(mark, TweenInfo.new(0.2), { ImageTransparency = 1, Size = UDim2.fromOffset(260, 260) }):Play()
+		end)
+	end
+
+	-- ねらう：横の低いところから、うしろの定位置へ ゆっくり回りこむ
+	local aimT = 0
+	local AIM_POS = Vector3.new(-13, 11, 4)
+	local AIM_AT = Vector3.new(30, 4, 0)
+	function Cine.aimStart()
+		aimT = 0
+		bars(true)
+		Cine.wipeOpen()
+	end
+	function Cine.aim(dt: number, g: number)
+		aimT += dt
+		local L = Cfg.LAUNCH
+		local k = math.clamp(aimT / 1.1, 0, 1)
+		k = 1 - (1 - k) ^ 3
+		-- 最初は 寿司の横・低め（アップ）→ うしろの定位置
+		local p0 = Vector3.new(L.X + 3, L.Y + 0.6, 9)
+		local a0 = Vector3.new(L.X, L.Y + 0.6, 0)
+		local pos = p0:Lerp(AIM_POS, k)
+		local at = a0:Lerp(AIM_AT, k)
+		-- ゲージが強いところほど 少し寄って、息をするようにゆれる
+		local pull = (1 - math.abs(g - 0.5) * 2) * 1.2
+		local sway = Vector3.new(0, math.sin(aimT * 2.2) * 0.12, math.sin(aimT * 1.6) * 0.15)
+		pos += (at - pos).Unit * pull * k + sway
+		cam.CFrame = CFrame.lookAt(pos, at)
+		cam.FieldOfView = 70 - pull * 3
+		-- 寿司がぐっと ためる（ゲージに合わせて つぶれる）
+		if sushi then
+			local rice = (sushi :: Model):FindFirstChild("Rice") :: BasePart?
+			if rice then
+				local sq = 1 - pull * 0.08
+				placeSushi(sushi :: Model, L.X, L.Y - (1 - sq) * 0.6, math.sin(aimT * 14) * 0.03 * pull)
+			end
+		end
+	end
+
+	-- 投げた瞬間：止め絵のアップ → いっきに引いて追いかけるカメラへ
+	local flyT = 99
+	local ring: BasePart? = nil
+	function Cine.launch(q: number, perfect: boolean)
+		flyT = 0
+		local L = Cfg.LAUNCH
+		-- しょうげきの輪
+		local r = Instance.new("Part")
+		r.Anchored, r.CanCollide, r.CanQuery, r.CanTouch, r.CastShadow = true, false, false, false, false
+		r.Shape = Enum.PartType.Cylinder
+		r.Material = Enum.Material.Neon
+		r.Color = if perfect then Color3.fromRGB(255, 220, 80) else Color3.fromRGB(255, 255, 255)
+		r.Size = Vector3.new(0.2, 2, 2)
+		r.CFrame = CFrame.new(L.X + 1, L.Y, 0) * CFrame.Angles(0, 0, 0)
+		r.Transparency = 0.1
+		r.Parent = workspace
+		TS:Create(r, TweenInfo.new(0.45, Enum.EasingStyle.Quad), { Size = Vector3.new(0.2, 18, 18), Transparency = 1 }):Play()
+		task.delay(0.5, function()
+			r:Destroy()
+		end)
+		ring = r
+		-- 火花
+		local sp = Instance.new("Part")
+		sp.Anchored, sp.CanCollide, sp.CanQuery, sp.CanTouch = true, false, false, false
+		sp.Transparency = 1
+		sp.Size = Vector3.new(1, 1, 1)
+		sp.CFrame = CFrame.new(L.X + 1, L.Y, 0)
+		sp.Parent = workspace
+		local pe = Instance.new("ParticleEmitter")
+		pe.Texture = IMG.tx_dot or ""
+		pe.Color = ColorSequence.new(if perfect then Color3.fromRGB(255, 210, 60) else Color3.fromRGB(255, 255, 255))
+		pe.LightEmission = 1
+		pe.Size = NumberSequence.new(0.6, 0)
+		pe.Lifetime = NumberRange.new(0.3, 0.6)
+		pe.Speed = NumberRange.new(25, 45)
+		pe.SpreadAngle = Vector2.new(180, 180)
+		pe.Rate = 0
+		pe.Parent = sp
+		pe:Emit(if perfect then 60 else 30)
+		task.delay(1, function()
+			sp:Destroy()
+		end)
+		-- 寿司の 光の尾
+		if sushi then
+			local rice = (sushi :: Model):FindFirstChild("Rice") :: BasePart?
+			if rice then
+				local a0 = Instance.new("Attachment")
+				a0.Position = Vector3.new(0, 0.7, 0)
+				a0.Parent = rice
+				local a1 = Instance.new("Attachment")
+				a1.Position = Vector3.new(0, -0.7, 0)
+				a1.Parent = rice
+				local tr = Instance.new("Trail")
+				tr.Attachment0, tr.Attachment1 = a0, a1
+				tr.Lifetime = 0.35
+				tr.LightEmission = 0.8
+				tr.Color = ColorSequence.new(if perfect then Color3.fromRGB(255, 220, 90) else Color3.new(1, 1, 1))
+				tr.Transparency = NumberSequence.new(0.2, 1)
+				tr.WidthScale = NumberSequence.new(1, 0)
+				tr.Parent = rice
+			end
+		end
+		-- 投げの できばえ
+		if not perfect then
+			if q >= 0.85 then
+				popText("ナイス！", YEL)
+			elseif q >= 0.65 then
+				popText("グッド", CREAM)
+			else
+				popText("おしい…", Color3.fromRGB(200, 200, 210))
+			end
+		end
+		task.delay(1.2, function()
+			if mode == "fly" then
+				bars(false)
+			end
+		end)
+	end
+	-- 飛びはじめのカメラ：止め絵のアップ（0.18 秒）→ 0.45 秒で追いかけカメラへ
+	function Cine.fly(dt: number, chase: CFrame, sp: Vector3): CFrame
+		flyT += dt
+		if flyT > 0.65 then
+			return chase
+		end
+		local close = CFrame.lookAt(sp + Vector3.new(2.2, 1.0, 5.5), sp + Vector3.new(1.5, 0.3, 0))
+		if flyT < 0.18 then
+			cam.FieldOfView = 55
+			return close
+		end
+		local k = math.clamp((flyT - 0.18) / 0.47, 0, 1)
+		k = k * k * (3 - 2 * k)
+		cam.FieldOfView = 55 + (cam.FieldOfView - 55) * k
+		return close:Lerp(chase, k)
+	end
+	function Cine.reset()
+		flyT = 99
+		bars(false)
+		if ring then
+			ring = nil
+		end
+	end
 end
 
 local function startAim()
@@ -1239,9 +1441,10 @@ local function startAim()
 	sushi = makeSushi(false)
 	placeSushi(sushi :: Model, Cfg.LAUNCH.X, Cfg.LAUNCH.Y, 0)
 	cam.CameraType = Enum.CameraType.Scriptable
-	-- うしろからコースの先を見る
+	-- うしろからコースの先を見る（演出で 横から回りこむ）
 	camPos = Vector3.new(-13, 11, 4)
 	cam.CFrame = CFrame.lookAt(camPos, Vector3.new(30, 4, 0))
+	Cine.aimStart()
 end
 
 local function launch()
@@ -1255,8 +1458,12 @@ local function launch()
 	lastHundred = 0
 	kick(1.2)
 	shake(0.6)
-	hitStop(0.16)
+	hitStop(0.18)
 	flash(0.35)
+	do
+		local q, pf = Flight.quality(gVal)
+		Cine.launch(q, pf)
+	end
 	slowT = 0
 	camX = Cfg.LAUNCH.X
 	camZ = 13
@@ -1344,6 +1551,7 @@ RunService.RenderStepped:Connect(function(dt)
 		gPhase += dt * 1.5
 		gVal = 1 - math.abs((gPhase % 2) - 1)
 		needle.Position = UDim2.fromScale(0.5, 1 - gVal)
+		Cine.aim(dt, gVal)
 	elseif mode == "fly" and st then
 		local s = st :: Flight.State
 		local sdt = dt
@@ -1479,7 +1687,8 @@ RunService.RenderStepped:Connect(function(dt)
 		-- うしろ・少し上・少し横から追いかける
 		camPos = Vector3.new(camX - camZ, camY + 2 + camZ * 0.15, 3)
 		local sh = Vector3.new(math.random() - 0.5, math.random() - 0.5, 0) * shakeA * 1.2
-		cam.CFrame = CFrame.lookAt(camPos + sh, Vector3.new(camX + 25, ry * 0.7, 0) + sh * 0.5)
+		local chase = CFrame.lookAt(camPos + sh, Vector3.new(camX + 25, ry * 0.7, 0) + sh * 0.5)
+		cam.CFrame = Cine.fly(dt, chase, Vector3.new(rx, ry, 0))
 		if s.done then
 			landed()
 		end
