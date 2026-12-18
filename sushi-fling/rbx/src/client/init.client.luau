@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v63"
+verL.Text = "v64"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -3933,7 +3933,7 @@ task.spawn(function()
 					bubble(wm, if m.cp then "おいしい！！" else "ごちそうさま！", if m.cp then YEL else Color3.new(1, 1, 1))
 				end
 				sfx(if m.cp then "sfx_perfect" else "sfx_catch", 0.8)
-				-- ③ 歩いて去っていく。カメラは空を見上げる
+				-- ③ 歩いて去っていく（最後まで見送る）→ 見えなくなってから カメラが空を見上げる
 				local away = Vector3.new(P.X + side * 3, hy, side * 22)
 				local camC = P + Vector3.new(-9, 1.5, -side * 9)
 				if idleT then
@@ -3943,14 +3943,40 @@ task.spawn(function()
 					walkT:Play(0.2)
 				end
 				local leaveDur = (away - stand).Magnitude / 7
-				run(1.6, function(k)
-					local t = k * 1.6
-					local pos = stand:Lerp(away, math.clamp(t / leaveDur, 0, 1))
+				local wParts: { BasePart } = {}
+				if wm then
+					for _, d in wm:GetDescendants() do
+						if d:IsA("BasePart") and d.Transparency < 1 then
+							table.insert(wParts, d)
+						end
+					end
+				end
+				-- ③-1 背中を見送る。遠くで すうっと消える
+				run(leaveDur, function(k)
+					local pos = stand:Lerp(away, k)
 					faceTo(pos, away + Vector3.new(0, 0, side))
-					local up = Vector3.new(P.X, 2 + 30 * ease(math.clamp((k - 0.35) / 0.65, 0, 1)), 0)
+					local at = Vector3.new(pos.X, 2.2, pos.Z):Lerp(P + Vector3.new(0, 2, 0), 0.35)
+					cam.CFrame = CFrame.lookAt(cam.CFrame.Position:Lerp(camC, 0.05), at)
+					local fade = math.clamp((k - 0.7) / 0.3, 0, 1)
+					for _, d in wParts do
+						d.LocalTransparencyModifier = fade
+					end
+				end)
+				if wm then
+					wm:Destroy()
+					wm = nil
+				end
+				if not alive() then
+					return
+				end
+				-- ③-2 しん…と静かになって 空を見上げる
+				local look1 = cam.CFrame.Position + cam.CFrame.LookVector * 20
+				run(1.1, function(k)
+					local e = inout(k)
+					local up = look1:Lerp(Vector3.new(P.X, 32, 0), e)
 					cam.CFrame = CFrame.lookAt(cam.CFrame.Position:Lerp(camC, 0.08), up)
-					cc.Brightness = -0.12 * k
-					cc.Contrast = 0.15 * k
+					cc.Brightness = -0.12 * e
+					cc.Contrast = 0.15 * e
 				end)
 				if wm then
 					wm:Destroy()
