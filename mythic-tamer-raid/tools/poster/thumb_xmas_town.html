@@ -1,0 +1,23 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+/* サムネイル（1920×1080）クリスマス版その2：雪の街（assets/town_xmas.png）＋プレゼント＋見出し */
+html,body{margin:0}
+#p{position:relative;width:1920px;height:1080px;overflow:hidden;background:#000}
+.L{position:absolute}
+#town{left:0;top:0;width:1920px;height:1080px;image-rendering:pixelated}
+#bot{left:0;right:0;bottom:0;height:240px;background:linear-gradient(transparent,#05081ae8)}
+#cap{left:0;right:0;bottom:40px;text-align:center;font:900 58px/1 'Inter Display Black','Inter',sans-serif;color:#fff;text-shadow:4px 4px 0 #b3122e,0 0 30px #ff5a5a88;-webkit-text-stroke:3px #2a0a14}
+#cap b{color:#ffe27a}
+.g{image-rendering:pixelated;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 18px #ffe27a) drop-shadow(0 8px 8px #0008)}
+.sn{position:absolute;border-radius:50%;background:#fff;filter:blur(1px)}
+</style></head><body><div id="p">
+<img class="L" id="town" src="../../assets/town_xmas.png">
+<img class="L g" style="left:820px;top:690px;width:120px" src="../../rbx/assets/icon/present.png">
+<img class="L g" style="left:1010px;top:250px;width:96px" src="../../rbx/assets/icon/present.png">
+<img class="L g" style="left:300px;top:700px;width:96px" src="../../rbx/assets/icon/present.png">
+<div class="L" id="bot"></div>
+<div class="L" id="cap">Winter town &amp; <b>presents falling from the sky!</b></div>
+<div id="sn"></div>
+</div><script>
+let r=9;const R=()=>(r=(r*9301+49297)%233280)/233280;const s=document.getElementById('sn');
+for(let i=0;i<140;i++){const e=document.createElement('i');e.className='sn';const z=3+R()*8;e.style.cssText=`left:${R()*1920}px;top:${R()*1080}px;width:${z}px;height:${z}px;opacity:${.4+R()*.6}`;s.appendChild(e)}
+</script></body></html>

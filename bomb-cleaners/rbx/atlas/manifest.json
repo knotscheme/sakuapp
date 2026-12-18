@@ -1,0 +1,382 @@
+{
+ "ch": {
+  "files": [
+   {
+    "file": "ch_0.png",
+    "sha": "6d22f885bfc74ad6725c6fad37f63b022e31eefe"
+   },
+   {
+    "file": "ch_1.png",
+    "sha": "cf9ed8d8a27d24587ddfd4e54476a95da457ef7f"
+   },
+   {
+    "file": "ch_2.png",
+    "sha": "28062300c6c573468ee3886de93449f56fa1f0c2"
+   },
+   {
+    "file": "ch_3.png",
+    "sha": "0764e3f80c7b53793f9e5d2533a259c051af9fb0"
+   },
+   {
+    "file": "ch_4.png",
+    "sha": "8a4d67116c517925bd4d61765a7a540a8e81f8c5"
+   }
+  ]
+ },
+ "st": {
+  "files": [
+   {
+    "file": "st_0.png",
+    "sha": "9d2bf7d0160f5f905c502c5def78f25e5a23f6aa"
+   },
+   {
+    "file": "st_1.png",
+    "sha": "2a270de07b83b6fb8d0cd95f25f1f14a615aa745"
+   },
+   {
+    "file": "st_2.png",
+    "sha": "1b89cabf6586adca7e54d8a8cbce904de54d72ee"
+   },
+   {
+    "file": "st_3.png",
+    "sha": "a92b9b648cca1ab2bd5a37efb97a89d8c38f14ae"
+   },
+   {
+    "file": "st_4.png",
+    "sha": "3c17104771b1a63f55b5c36a755bd234382d6133"
+   }
+  ]
+ },
+ "ui": {
+  "files": [
+   {
+    "file": "ui_0.png",
+    "sha": "b908cf6e021e7ec32e88ea1172d835997a0a96b4"
+   },
+   {
+    "file": "ui_1.png",
+    "sha": "57e6e6589b2fae4bb0560a596d3437e5294c9d9a"
+   }
+  ]
+ },
+ "por": {
+  "files": [
+   {
+    "file": "por_0.png",
+    "sha": "c57f1bb48959573b2f99f2b14245e184b4ad7616"
+   },
+   {
+    "file": "por_1.png",
+    "sha": "69f731e5a0af5876cbd3bfb632460cf22e23c14f"
+   },
+   {
+    "file": "por_2.png",
+    "sha": "dfda9bf8828746c8a1a4cbd173940e91b25833b7"
+   },
+   {
+    "file": "por_3.png",
+    "sha": "41f182da35139ebd5fa15ff7d7ffbb9472f6d980"
+   },
+   {
+    "file": "por_4.png",
+    "sha": "647c3e2a91b2ffef91d3e45836f1d9488bea5b77"
+   },
+   {
+    "file": "por_5.png",
+    "sha": "afa633c1b7247a65edac4a8dc31819ad1f6ee69e"
+   },
+   {
+    "file": "por_6.png",
+    "sha": "aa2233fbe4db05a9aed811f82bf0f3a7208bc7a2"
+   },
+   {
+    "file": "por_7.png",
+    "sha": "2b3598b91b807c2578e33d58b385f0a67d1ba7e1"
+   },
+   {
+    "file": "por_8.png",
+    "sha": "ad36fa4c9b0f430bbbb8f869be4b2a16043abc22"
+   },
+   {
+    "file": "por_9.png",
+    "sha": "4526de36b39e9269868f49fa4b3a5f4a63c09eaa"
+   },
+   {
+    "file": "por_10.png",
+    "sha": "225489c05d201b8d4707a4223995399157a52655"
+   },
+   {
+    "file": "por_11.png",
+    "sha": "ac4cdb14a29aedfd75ac97aa2ae28febf0257add"
+   },
+   {
+    "file": "por_12.png",
+    "sha": "3c46927af17eae5f019988282abd257fa2f3b619"
+   },
+   {
+    "file": "por_13.png",
+    "sha": "33a4a37ba730f8751f1ce57175bf27c4abac8525"
+   },
+   {
+    "file": "por_14.png",
+    "sha": "3188e15e9664cf7808ab3641a638f01e9387f846"
+   }
+  ]
+ },
+ "floor": {
+  "files": [
+   {
+    "file": "floor.png",
+    "sha": "1970779b284edfd23f233c23c7d08057a6b0024c"
+   }
+  ]
+ },
+ "floor2": {
+  "files": [
+   {
+    "file": "floor2.png",
+    "sha": "6d26d80b65595a9dda1a6d4a6e1164aa875e83a6"
+   }
+  ]
+ },
+ "floor3": {
+  "files": [
+   {
+    "file": "floor3.png",
+    "sha": "219365a26ec7d3ae490e18685ce4860943d4383a"
+   }
+  ]
+ },
+ "floor4": {
+  "files": [
+   {
+    "file": "floor4.png",
+    "sha": "1fdaa6fadb0af283228afed3791fc9cd7b3b157f"
+   }
+  ]
+ },
+ "floor5": {
+  "files": [
+   {
+    "file": "floor5.png",
+    "sha": "e31bc9b5d778a5daa9db2116327a623f448e9659"
+   }
+  ]
+ },
+ "floor6": {
+  "files": [
+   {
+    "file": "floor6.png",
+    "sha": "ced3addb4ae1df3dc8e8d38a88380c9e616e8b8b"
+   }
+  ]
+ },
+ "floor7": {
+  "files": [
+   {
+    "file": "floor7.png",
+    "sha": "a9d059f820aa9347bae6e96da923c51bceccec20"
+   }
+  ]
+ },
+ "big": {
+  "files": [
+   {
+    "file": "home_bg.png",
+    "sha": "1d810c5bdca3dbf981666ed2e222ffd3c9c5f88e"
+   },
+   {
+    "file": "sky_navy.png",
+    "sha": "a8e195f0aaeceac78df8bda2b4c4a979c26d4927"
+   },
+   {
+    "file": "bd_bg.png",
+    "sha": "6a747207fd9fdbe4abd862d8a1bcf77b9f7a60d7"
+   },
+   {
+    "file": "bg_ch1_night.png",
+    "sha": "ad9faf0c46615ed0743125a1a846b1e563e7e5b0"
+   },
+   {
+    "file": "bg_ch1_dawn.png",
+    "sha": "eff68159ba9ea64b80c405dfb0dea4db5a92fd0a"
+   },
+   {
+    "file": "bg_ch2_night.png",
+    "sha": "3100c53a37c19b039a0d4d5ba4d58d2ddb87075c"
+   },
+   {
+    "file": "bg_ch2_after.png",
+    "sha": "390e9282f247bf23f075212b8b26efb2392f3dba"
+   },
+   {
+    "file": "bg_ch3_night.png",
+    "sha": "e53f0f5d9449c2f5db0cc1f964405275ac784020"
+   },
+   {
+    "file": "bg_ch3_after.png",
+    "sha": "e794eab313643efd002bab2c557dd50fa87d1f9c"
+   },
+   {
+    "file": "bg_ch4_night.png",
+    "sha": "bee9545b7b559b462cee518561a9e71165870207"
+   },
+   {
+    "file": "bg_ch4_after.png",
+    "sha": "20680733565f9770f2fa8066e5f282a1a9c9e25a"
+   },
+   {
+    "file": "bg_ch5_night.png",
+    "sha": "27554ef0d52c3e8c3215433c2cbee91079b10f5f"
+   },
+   {
+    "file": "bg_ch5_after.png",
+    "sha": "7e702377dd74f03a4cac28e770086c9113d3ec61"
+   },
+   {
+    "file": "bg_ch6_night.png",
+    "sha": "74f0740c32627b926ddebdc23bb48e675218963b"
+   },
+   {
+    "file": "bg_ch6_after.png",
+    "sha": "a7289ecfa79b13eedbb4873e1892bb5b8f9bd9f4"
+   },
+   {
+    "file": "bg_ch7_night.png",
+    "sha": "0a86f187cc1b1d11adcf0d857814b12ae79d7116"
+   },
+   {
+    "file": "bg_ch7_after.png",
+    "sha": "35a009333aaa39e1016c9aeb905b5f8f58aecb7c"
+   },
+   {
+    "file": "load_start.png",
+    "sha": "3812695ce9cdf7c9f6e356adde3c847eca27435a"
+   },
+   {
+    "file": "load_vs.png",
+    "sha": "64003a807f1c392c012473a5b17b8735b8fe1311"
+   },
+   {
+    "file": "load_story.png",
+    "sha": "d091ec42306b333f961228951659a8cafaa33c5c"
+   },
+   {
+    "file": "load_raid.png",
+    "sha": "0d9c5c3264fe7d0dea22c5fdcf2d401e26921ea0"
+   },
+   {
+    "file": "act_minato.png",
+    "sha": "b493616692f3646e71cd69cdc085e488f48fffa9"
+   },
+   {
+    "file": "act_chloe.png",
+    "sha": "104d63545ff4a4b21508cee9fafe6b6a0927bcaa"
+   },
+   {
+    "file": "act_rin.png",
+    "sha": "c3dbaa71074a1c6959e723112cb927a4f699082e"
+   },
+   {
+    "file": "act_serena.png",
+    "sha": "1afb4ce3b95d97297fb9d3325e38dd3f8b0fb942"
+   },
+   {
+    "file": "act_hanachan.png",
+    "sha": "fafdf60fa0b35899c0fe5f966e755917b3436465"
+   },
+   {
+    "file": "act_surao.png",
+    "sha": "76be62d521b40666130f93d05a1636fb070ebeca"
+   },
+   {
+    "file": "act_sanen.png",
+    "sha": "1ef212f0ca45687e3ddd22331333f553ef89f8c5"
+   },
+   {
+    "file": "act_nqserena.png",
+    "sha": "0837abc73fb4e592216fe3a11f46f2e77888aeed"
+   },
+   {
+    "file": "act_kaito.png",
+    "sha": "6a4ac6003b75896f95c86e9b89a52366b34fd197"
+   },
+   {
+    "file": "act_minatokimono.png",
+    "sha": "51bd163a8594fd484a87964a1e41f65517300e92"
+   },
+   {
+    "file": "act_chloegoth.png",
+    "sha": "9760ca6261f3bedca5048966d1a409a281bd1c2f"
+   },
+   {
+    "file": "act_rinchina.png",
+    "sha": "3288cb987bb3857e3fc51472ea1048d4d14153df"
+   },
+   {
+    "file": "act_serenathief.png",
+    "sha": "0c1f1f515c099c761ff41e5492370cd7907e0f4c"
+   },
+   {
+    "file": "g_bg.png",
+    "sha": "3345d4bb4438fe4f4d11bf48a2df7de0d84efd9b"
+   },
+   {
+    "file": "g_bg_jp.png",
+    "sha": "46139efcb0339734e346d8d6e1002fc2bd8686a3"
+   },
+   {
+    "file": "g_sil.png",
+    "sha": "bcd2f5fa98b22915fb36cd6df72aeef61944bdef"
+   },
+   {
+    "file": "g_rays.png",
+    "sha": "b65f025bc6d21017a8e09c76bfa5f7b3b84b0359"
+   },
+   {
+    "file": "btnSkin.png",
+    "sha": "7851cd8e47369b7021392724f28eb7ff640cc293"
+   },
+   {
+    "file": "btnBoard.png",
+    "sha": "c35f9139e642a35d7cd9c2709582e3774defd500"
+   },
+   {
+    "file": "tabPlate.png",
+    "sha": "f44cd7ac35673974abd792dbf5637ecc283603ac"
+   },
+   {
+    "file": "tabPlateOn.png",
+    "sha": "d45ddbca98d0228cde40b3cb3e231f3b739f42eb"
+   },
+   {
+    "file": "hb_battle.png",
+    "sha": "778f59bcf850576052eceb355daafc470250dab7"
+   },
+   {
+    "file": "hb_story.png",
+    "sha": "fc074ad87051156666e2994100bda751b5586acf"
+   },
+   {
+    "file": "hb_raid.png",
+    "sha": "42636e8096502dcfd84e8f54abb34347e5b174ba"
+   },
+   {
+    "file": "pz_floor.png",
+    "sha": "b1cf13812dace24292b7ac38d7761ca93ad3ab70"
+   },
+   {
+    "file": "g_sil2.png",
+    "sha": "8bf7da7925ec160c2fc0c08b7aaab6f112392deb"
+   },
+   {
+    "file": "g_kv.png",
+    "sha": "62097e56f1ae0ead227986e3fb24b431af68e99c"
+   },
+   {
+    "file": "g_kv_step.png",
+    "sha": "e59e6a2fbd7b0c9fc85d2349af1045823e6400de"
+   }
+  ]
+ }
+}

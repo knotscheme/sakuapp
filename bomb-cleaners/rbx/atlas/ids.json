@@ -1,0 +1,334 @@
+{
+ "ch_0.png": {
+  "sha": "6d22f885bfc74ad6725c6fad37f63b022e31eefe",
+  "id": 113941683550045
+ },
+ "ch_1.png": {
+  "sha": "cf9ed8d8a27d24587ddfd4e54476a95da457ef7f",
+  "id": 101612453495245
+ },
+ "st_0.png": {
+  "sha": "9d2bf7d0160f5f905c502c5def78f25e5a23f6aa",
+  "id": 127374292453009
+ },
+ "ui_0.png": {
+  "sha": "b908cf6e021e7ec32e88ea1172d835997a0a96b4",
+  "id": 103618756983860
+ },
+ "floor.png": {
+  "sha": "1970779b284edfd23f233c23c7d08057a6b0024c",
+  "id": 90512493908431
+ },
+ "home_bg.png": {
+  "sha": "1d810c5bdca3dbf981666ed2e222ffd3c9c5f88e",
+  "id": 136323567447025
+ },
+ "act_minato.png": {
+  "sha": "b493616692f3646e71cd69cdc085e488f48fffa9",
+  "id": 85522100512588
+ },
+ "act_chloe.png": {
+  "sha": "104d63545ff4a4b21508cee9fafe6b6a0927bcaa",
+  "id": 137828146983408
+ },
+ "act_rin.png": {
+  "sha": "c3dbaa71074a1c6959e723112cb927a4f699082e",
+  "id": 127961733788033
+ },
+ "act_serena.png": {
+  "sha": "1afb4ce3b95d97297fb9d3325e38dd3f8b0fb942",
+  "id": 91034761043735
+ },
+ "por_0.png": {
+  "sha": "c57f1bb48959573b2f99f2b14245e184b4ad7616",
+  "id": 71946434172315
+ },
+ "por_1.png": {
+  "sha": "69f731e5a0af5876cbd3bfb632460cf22e23c14f",
+  "id": 73998432891718
+ },
+ "bg_ch1_night.png": {
+  "sha": "ad9faf0c46615ed0743125a1a846b1e563e7e5b0",
+  "id": 87084694720017
+ },
+ "bg_ch1_dawn.png": {
+  "sha": "eff68159ba9ea64b80c405dfb0dea4db5a92fd0a",
+  "id": 140422460436916
+ },
+ "por_2.png": {
+  "sha": "dfda9bf8828746c8a1a4cbd173940e91b25833b7",
+  "id": 72324692977336
+ },
+ "por_3.png": {
+  "sha": "41f182da35139ebd5fa15ff7d7ffbb9472f6d980",
+  "id": 98180432842887
+ },
+ "por_4.png": {
+  "sha": "647c3e2a91b2ffef91d3e45836f1d9488bea5b77",
+  "id": 73407347116628
+ },
+ "load_start.png": {
+  "sha": "3812695ce9cdf7c9f6e356adde3c847eca27435a",
+  "id": 137269926253150
+ },
+ "load_vs.png": {
+  "sha": "64003a807f1c392c012473a5b17b8735b8fe1311",
+  "id": 131406168871190
+ },
+ "load_story.png": {
+  "sha": "d091ec42306b333f961228951659a8cafaa33c5c",
+  "id": 120039947632092
+ },
+ "por_5.png": {
+  "sha": "afa633c1b7247a65edac4a8dc31819ad1f6ee69e",
+  "id": 110937498491988
+ },
+ "floor2.png": {
+  "sha": "6d26d80b65595a9dda1a6d4a6e1164aa875e83a6",
+  "id": 119929996063547
+ },
+ "bg_ch2_night.png": {
+  "sha": "3100c53a37c19b039a0d4d5ba4d58d2ddb87075c",
+  "id": 74601552115945
+ },
+ "bg_ch2_after.png": {
+  "sha": "390e9282f247bf23f075212b8b26efb2392f3dba",
+  "id": 104932760433052
+ },
+ "por_6.png": {
+  "sha": "aa2233fbe4db05a9aed811f82bf0f3a7208bc7a2",
+  "id": 115928720904571
+ },
+ "floor3.png": {
+  "sha": "219365a26ec7d3ae490e18685ce4860943d4383a",
+  "id": 102154107366339
+ },
+ "bg_ch3_night.png": {
+  "sha": "e53f0f5d9449c2f5db0cc1f964405275ac784020",
+  "id": 112860502338765
+ },
+ "bg_ch3_after.png": {
+  "sha": "e794eab313643efd002bab2c557dd50fa87d1f9c",
+  "id": 138602398715838
+ },
+ "por_7.png": {
+  "sha": "2b3598b91b807c2578e33d58b385f0a67d1ba7e1",
+  "id": 87244747991909
+ },
+ "floor4.png": {
+  "sha": "1fdaa6fadb0af283228afed3791fc9cd7b3b157f",
+  "id": 102546314703410
+ },
+ "bg_ch4_night.png": {
+  "sha": "bee9545b7b559b462cee518561a9e71165870207",
+  "id": 114957251732873
+ },
+ "bg_ch4_after.png": {
+  "sha": "20680733565f9770f2fa8066e5f282a1a9c9e25a",
+  "id": 104113754563738
+ },
+ "por_8.png": {
+  "sha": "ad36fa4c9b0f430bbbb8f869be4b2a16043abc22",
+  "id": 134882071546725
+ },
+ "floor5.png": {
+  "sha": "e31bc9b5d778a5daa9db2116327a623f448e9659",
+  "id": 78564285896660
+ },
+ "bg_ch5_night.png": {
+  "sha": "27554ef0d52c3e8c3215433c2cbee91079b10f5f",
+  "id": 128690121743667
+ },
+ "bg_ch5_after.png": {
+  "sha": "7e702377dd74f03a4cac28e770086c9113d3ec61",
+  "id": 118831998683595
+ },
+ "ch_2.png": {
+  "sha": "28062300c6c573468ee3886de93449f56fa1f0c2",
+  "id": 89297303604258
+ },
+ "por_9.png": {
+  "sha": "4526de36b39e9269868f49fa4b3a5f4a63c09eaa",
+  "id": 78289272921942
+ },
+ "floor6.png": {
+  "sha": "ced3addb4ae1df3dc8e8d38a88380c9e616e8b8b",
+  "id": 122691494808542
+ },
+ "bg_ch6_night.png": {
+  "sha": "74f0740c32627b926ddebdc23bb48e675218963b",
+  "id": 110824712657597
+ },
+ "bg_ch6_after.png": {
+  "sha": "a7289ecfa79b13eedbb4873e1892bb5b8f9bd9f4",
+  "id": 101353778590700
+ },
+ "por_10.png": {
+  "sha": "225489c05d201b8d4707a4223995399157a52655",
+  "id": 111111328739097
+ },
+ "floor7.png": {
+  "sha": "a9d059f820aa9347bae6e96da923c51bceccec20",
+  "id": 108974015768807
+ },
+ "bg_ch7_night.png": {
+  "sha": "0a86f187cc1b1d11adcf0d857814b12ae79d7116",
+  "id": 101423919215146
+ },
+ "bg_ch7_after.png": {
+  "sha": "35a009333aaa39e1016c9aeb905b5f8f58aecb7c",
+  "id": 86568724570845
+ },
+ "act_minatokimono.png": {
+  "sha": "51bd163a8594fd484a87964a1e41f65517300e92",
+  "id": 76467332392670
+ },
+ "act_chloegoth.png": {
+  "sha": "9760ca6261f3bedca5048966d1a409a281bd1c2f",
+  "id": 108596383580979
+ },
+ "act_rinchina.png": {
+  "sha": "3288cb987bb3857e3fc51472ea1048d4d14153df",
+  "id": 93977440007088
+ },
+ "ch_3.png": {
+  "sha": "0764e3f80c7b53793f9e5d2533a259c051af9fb0",
+  "id": 108815213846858
+ },
+ "act_serenathief.png": {
+  "sha": "0c1f1f515c099c761ff41e5492370cd7907e0f4c",
+  "id": 72687254030978
+ },
+ "por_11.png": {
+  "sha": "ac4cdb14a29aedfd75ac97aa2ae28febf0257add",
+  "id": 100838389216155
+ },
+ "por_12.png": {
+  "sha": "3c46927af17eae5f019988282abd257fa2f3b619",
+  "id": 107452546727981
+ },
+ "por_13.png": {
+  "sha": "33a4a37ba730f8751f1ce57175bf27c4abac8525",
+  "id": 82151006934212
+ },
+ "por_14.png": {
+  "sha": "3188e15e9664cf7808ab3641a638f01e9387f846",
+  "id": 137309817811850
+ },
+ "st_1.png": {
+  "sha": "2a270de07b83b6fb8d0cd95f25f1f14a615aa745",
+  "id": 116100498196611
+ },
+ "load_raid.png": {
+  "sha": "0d9c5c3264fe7d0dea22c5fdcf2d401e26921ea0",
+  "id": 106575252242297
+ },
+ "act_hanachan.png": {
+  "sha": "fafdf60fa0b35899c0fe5f966e755917b3436465",
+  "id": 127355521096680
+ },
+ "act_surao.png": {
+  "sha": "76be62d521b40666130f93d05a1636fb070ebeca",
+  "id": 130561750467297
+ },
+ "ch_4.png": {
+  "sha": "8a4d67116c517925bd4d61765a7a540a8e81f8c5",
+  "id": 107965423756640
+ },
+ "ui_1.png": {
+  "sha": "57e6e6589b2fae4bb0560a596d3437e5294c9d9a",
+  "id": 119461894499145
+ },
+ "act_sanen.png": {
+  "sha": "1ef212f0ca45687e3ddd22331333f553ef89f8c5",
+  "id": 133619045285397
+ },
+ "bd_bg.png": {
+  "sha": "6a747207fd9fdbe4abd862d8a1bcf77b9f7a60d7",
+  "id": 95110650971832
+ },
+ "sky_navy.png": {
+  "sha": "a8e195f0aaeceac78df8bda2b4c4a979c26d4927",
+  "id": 138180951096517
+ },
+ "st_2.png": {
+  "sha": "1b89cabf6586adca7e54d8a8cbce904de54d72ee",
+  "id": 84237411178253
+ },
+ "act_nqserena.png": {
+  "sha": "0837abc73fb4e592216fe3a11f46f2e77888aeed",
+  "id": 82608726718214
+ },
+ "act_kaito.png": {
+  "sha": "6a4ac6003b75896f95c86e9b89a52366b34fd197",
+  "id": 119503483276679
+ },
+ "st_3.png": {
+  "sha": "a92b9b648cca1ab2bd5a37efb97a89d8c38f14ae",
+  "id": 102400390773304
+ },
+ "g_bg.png": {
+  "sha": "3345d4bb4438fe4f4d11bf48a2df7de0d84efd9b",
+  "id": 102124120134763
+ },
+ "g_bg_jp.png": {
+  "sha": "46139efcb0339734e346d8d6e1002fc2bd8686a3",
+  "id": 112040225328439
+ },
+ "g_sil.png": {
+  "sha": "bcd2f5fa98b22915fb36cd6df72aeef61944bdef",
+  "id": 140022227640722
+ },
+ "g_kv.png": {
+  "sha": "62097e56f1ae0ead227986e3fb24b431af68e99c",
+  "id": 117774333544071
+ },
+ "g_kv_step.png": {
+  "sha": "e59e6a2fbd7b0c9fc85d2349af1045823e6400de",
+  "id": 118671563974396
+ },
+ "g_rays.png": {
+  "sha": "b65f025bc6d21017a8e09c76bfa5f7b3b84b0359",
+  "id": 127931552839705
+ },
+ "g_sil2.png": {
+  "sha": "8bf7da7925ec160c2fc0c08b7aaab6f112392deb",
+  "id": 111613822846635
+ },
+ "st_4.png": {
+  "sha": "3c17104771b1a63f55b5c36a755bd234382d6133",
+  "id": 99537719403775
+ },
+ "btnSkin.png": {
+  "sha": "7851cd8e47369b7021392724f28eb7ff640cc293",
+  "id": 79425946649577
+ },
+ "btnBoard.png": {
+  "sha": "c35f9139e642a35d7cd9c2709582e3774defd500",
+  "id": 88453574165405
+ },
+ "tabPlate.png": {
+  "sha": "f44cd7ac35673974abd792dbf5637ecc283603ac",
+  "id": 120727108441721
+ },
+ "tabPlateOn.png": {
+  "sha": "d45ddbca98d0228cde40b3cb3e231f3b739f42eb",
+  "id": 115808334888320
+ },
+ "hb_battle.png": {
+  "sha": "778f59bcf850576052eceb355daafc470250dab7",
+  "id": 87484782119061
+ },
+ "hb_story.png": {
+  "sha": "fc074ad87051156666e2994100bda751b5586acf",
+  "id": 77257354775662
+ },
+ "hb_raid.png": {
+  "sha": "42636e8096502dcfd84e8f54abb34347e5b174ba",
+  "id": 122325247391780
+ },
+ "pz_floor.png": {
+  "sha": "b1cf13812dace24292b7ac38d7761ca93ad3ab70",
+  "id": 113637185226356
+ }
+}

@@ -1,0 +1,390 @@
+--!strict
+-- 寿司を飛ばして届けろ：決まりごと（サーバーとクライアントで同じものを使う）
+local C = {}
+
+-- 投げる
+C.XS = 2 -- 横の広さ（エリアを長くした倍率）
+C.LAUNCH = Vector3.new(8, 6, 0) -- 屋台のカウンター（ここから +X へ飛ぶ）
+C.ANGLE = 40 -- 投げる角度（度）
+C.V0 = 45 -- 最初の速さ
+C.V_ARM = 1.6 -- うで力 1 レベルで増える速さ（少しずつ遠くへ）
+C.G = 30 -- 重力
+C.DRAG = 0.04 -- 空気のブレーキ（少しだけ）
+C.GROUND_Y = 0.6 -- 着地の高さ
+C.MAX_FRAMES = 60 * 40 -- 最長 40 秒
+C.PERFECT_ZONE = 0.08 -- ゲージの真ん中のパーフェクトのはば（0〜1）
+
+-- わさびブースト
+-- ふつうのわさびは弱め。薬味屋で いい薬味を買うと強くなる（YAKUMI の mul をかける）
+C.WASABI_VX = 5
+C.WASABI_VY = 9
+export type Yakumi = { id: string, n: string, mul: number, cost: number, col: Color3, img: string }
+C.YAKUMI = {
+	{ id = "wasabi", n = "わさび", mul = 1, cost = 0, col = Color3.fromRGB(140, 220, 60), img = "y_wasabi" },
+	{ id = "gari", n = "ガリ", mul = 1.25, cost = 5000, col = Color3.fromRGB(255, 170, 170), img = "y_gari" },
+	{ id = "karashi", n = "からし", mul = 1.5, cost = 60000, col = Color3.fromRGB(255, 205, 40), img = "y_karashi" },
+	{ id = "yuzu", n = "ゆずこしょう", mul = 1.8, cost = 800000, col = Color3.fromRGB(170, 200, 60), img = "y_yuzu" },
+	{ id = "sansho", n = "さんしょう", mul = 2.1, cost = 10000000, col = Color3.fromRGB(90, 160, 60), img = "y_sansho" },
+	{ id = "hon", n = "本わさび", mul = 2.5, cost = 120000000, col = Color3.fromRGB(120, 200, 90), img = "y_hon" },
+	{ id = "kin", n = "金のわさび", mul = 3, cost = 1500000000, col = Color3.fromRGB(255, 210, 60), img = "y_kin" },
+	{ id = "niji", n = "虹のわさび", mul = 3.6, cost = 20000000000, col = Color3.fromRGB(255, 140, 220), img = "y_niji" },
+} :: { Yakumi }
+function C.yakumi(lv: number?): Yakumi
+	return C.YAKUMI[math.clamp(math.floor(lv or 1), 1, #C.YAKUMI)]
+end
+C.TAP_GAP = 15 -- 連打できる間隔（フレーム）
+
+-- 跳ねるかさ（道のまん中に立っている）
+C.BOUNCE_H = 9 -- かさの上の高さ
+C.BOUNCE_R = 4.5 -- かさの半径
+C.BOUNCE_K = 0.55 -- はね返りの強さ
+C.BOUNCE_UP = 12
+C.BOUNCE_VX = 1.08
+C.BOUNCERS = { 140, 320, 530, 780, 1080, 1440, 1860, 2360, 2940, 3600, 4400, 5400 }
+
+-- お客さん
+C.CATCH_R = 6 -- この近さに落ちたらキャッチ
+C.PERFECT_R = 2.2 -- ぴったり
+C.CUST_X = {} :: { number }
+do
+	local x, i = 34, 0
+	while x < 5500 do
+		i += 1
+		table.insert(C.CUST_X, x)
+		x += (15 + (i * 37) % 17) * C.XS
+	end
+end
+
+-- エリア（x がこれ以上で、そのエリア）
+export type Who = { n: string, c: Color3, f: number }
+export type Area = { x: number, name: string, ground: Color3, pay: number, who: { Who }, icon: string }
+local function rgb(r: number, g: number, b: number): Color3
+	return Color3.fromRGB(r, g, b)
+end
+-- 短いエリアが 12 こ。どんどん景色が変わる
+C.AREAS = {
+	{ x = 0, name = "店の前", ground = rgb(125, 205, 90), pay = 5, icon = "st1", who = { { n = "近所の子", c = rgb(255, 170, 90), f = 1 } } },
+	{ x = 300, name = "商店街", ground = rgb(135, 205, 100), pay = 9, icon = "st2", who = { { n = "学生", c = rgb(60, 70, 130), f = 3 } } },
+	{ x = 650, name = "お祭り通り", ground = rgb(205, 120, 85), pay = 15, icon = "st_fest", who = { { n = "ねこ", c = rgb(240, 230, 220), f = 2 } } },
+	{ x = 1000, name = "港", ground = rgb(170, 180, 190), pay = 25, icon = "st3", who = { { n = "漁師", c = rgb(60, 120, 170), f = 5 } } },
+	{ x = 1400, name = "砂浜", ground = rgb(242, 218, 150), pay = 32, icon = "st_beach", who = { { n = "カモメ", c = rgb(250, 250, 250), f = 6 } } },
+	{ x = 1800, name = "竹林", ground = rgb(70, 145, 70), pay = 40, icon = "st_bamboo", who = { { n = "会社員", c = rgb(70, 70, 80), f = 4 } } },
+	{ x = 2250, name = "山の上", ground = rgb(115, 190, 85), pay = 50, icon = "st4", who = { { n = "お相撲さん", c = rgb(240, 200, 170), f = 7 } } },
+	{ x = 2700, name = "温泉郷", ground = rgb(200, 125, 75), pay = 65, icon = "st_onsen", who = { { n = "天狗", c = rgb(210, 60, 50), f = 8 } } },
+	{ x = 3200, name = "雪山", ground = rgb(238, 244, 252), pay = 80, icon = "st_snow", who = { { n = "雷さま", c = rgb(250, 220, 60), f = 9 } } },
+	{ x = 3700, name = "雲の上", ground = rgb(250, 230, 245), pay = 100, icon = "st5", who = { { n = "龍", c = rgb(60, 170, 120), f = 10 } } },
+	{ x = 4250, name = "天の川", ground = rgb(60, 50, 120), pay = 140, icon = "st_galaxy", who = { { n = "宇宙人", c = rgb(140, 230, 140), f = 12 } } },
+	{ x = 4850, name = "月", ground = rgb(200, 200, 190), pay = 200, icon = "st6", who = { { n = "うさぎ", c = rgb(255, 255, 255), f = 11 } } },
+} :: { Area }
+C.END_X = 5600 -- コースのおわり
+-- 見た目の高さ：高く上がっても画面では低めに（景色の近くを飛ぶ。計算の高さはそのまま）
+function C.visY(y: number): number
+	if y < 8 then
+		return y
+	end
+	-- 壁（6〜11）の少し上までしか上がらない：谷の中を飛ぶ
+	return 8 + 11 * math.tanh((y - 8) / 35)
+end
+-- 空中の金の皿（とるたびに、その投げのコイン +3%、最大 2 倍）
+-- うで力ごとの飛び方の線にそって並べる（どの強さでも、いくつか拾える）
+C.ITEM_R = 4
+C.ITEM_BONUS = 0.03
+C.ITEM_MAX = 33
+C.ITEMS = {} :: { Vector3 }
+do
+	local dt = 1 / 60
+	for arm = 0, 160, 10 do
+		local v = C.V0 + arm * C.V_ARM
+		local a = math.rad(40)
+		local vx, vy = v * math.cos(a) * C.XS, v * math.sin(a)
+		local x, y = 0, 6
+		local last = -999
+		while y > 0.6 do
+			vy -= 30 * dt
+			vx *= (1 - 0.04 * dt)
+			x += vx * dt
+			y += vy * dt
+			if x - last >= 90 and x > 60 and y > 3 and x < C.END_X - 20 then
+				table.insert(C.ITEMS, Vector3.new(x, y, 0))
+				last = x
+			end
+		end
+	end
+	table.sort(C.ITEMS, function(p, q)
+		return p.X < q.X
+	end)
+end
+-- 前の 6 エリアの版で開けていたゲートを、同じ場所の番号に
+C.OLD_GATE = { 1, 2, 4, 7, 10, 12 }
+
+function C.areaAt(x: number): (Area, number)
+	local a, idx = C.AREAS[1], 1
+	for i, ar in C.AREAS do
+		if x >= ar.x then
+			a, idx = ar, i
+		end
+	end
+	return a, idx
+end
+
+-- お客さんの種類（場所で決まる）
+function C.custWho(i: number): Who
+	local a = C.areaAt(C.CUST_X[i])
+	return a.who[(i % #a.who) + 1]
+end
+
+-- ネタ（お客さんのお礼でもらう。回転レーンに流すと 1 皿ごとに毎秒コイン）
+export type Neta = { id: string, n: string, inc: number }
+C.NETA = {
+	{ id = "tamago", n = "たまご", inc = 1 },
+	{ id = "kappa", n = "かっぱ巻き", inc = 1 },
+	{ id = "inari", n = "いなり", inc = 2 },
+	{ id = "salmon", n = "サーモン", inc = 4 },
+	{ id = "ebi", n = "えび", inc = 5 },
+	{ id = "ika", n = "いか", inc = 6 },
+	{ id = "maguro", n = "まぐろ", inc = 14 },
+	{ id = "hamachi", n = "はまち", inc = 16 },
+	{ id = "tako", n = "たこ", inc = 40 },
+	{ id = "otoro", n = "大トロ", inc = 60 },
+	{ id = "uni", n = "うに", inc = 180 },
+	{ id = "ikura", n = "いくら", inc = 500 },
+} :: { Neta }
+C.NETA_BY = {} :: { [string]: Neta }
+for _, nt in C.NETA do
+	C.NETA_BY[nt.id] = nt
+end
+-- エリアごとにもらえるネタ（前ほど出やすい）
+C.POOL = {
+	{ "tamago", "kappa", "inari" },
+	{ "tamago", "kappa", "inari" },
+	{ "inari", "salmon", "ebi" },
+	{ "salmon", "ebi", "ika" },
+	{ "ebi", "ika", "maguro" },
+	{ "maguro", "hamachi" },
+	{ "maguro", "hamachi", "tako" },
+	{ "tako", "otoro" },
+	{ "tako", "otoro" },
+	{ "otoro", "uni" },
+	{ "uni" },
+	{ "ikura" },
+} :: { { string } }
+C.POOL_W = { 6, 3, 1 }
+
+-- エリアのゲート（2 番目のエリアから。開けるまで寿司はそこで止まる）
+C.GATE_COST = { 0, 100, 500, 2500, 6000, 12000, 25000, 70000, 150000, 350000, 900000, 2500000 }
+function C.gateX(opened: number): number
+	-- ゲートはなくした（どこまでも飛べる。遠くへ行けるかは強化しだい）
+	local _ = opened
+	return math.huge
+end
+
+-- 回転レーン
+C.LANE_START = 5 -- 最初の皿の数
+C.LANE_MAX = 25 -- 増やせる回数
+function C.laneCost(lv: number): number
+	return math.floor(150 * 2.1 ^ lv)
+end
+-- 陣地と下駄（6 人まで。通りの左右に 3 つずつ）
+C.PLOT_SIZE = 56
+C.PLOTS = {
+	Vector3.new(-45, 0, -42),
+	Vector3.new(-45, 0, 42),
+	Vector3.new(-105, 0, -42),
+	Vector3.new(-105, 0, 42),
+	Vector3.new(-165, 0, -42),
+	Vector3.new(-165, 0, 42),
+}
+C.GETA_COLS = 8
+C.GETA_MAX = 40
+C.TAP_MUL = 3 -- レーンの寿司をつつくと、その皿の 3 秒分
+
+-- ネタのレア：ふつう → ゴールド → ダイヤ → 虹（3 つ合体で 1 つ上）
+-- 大きさ：小・中・大・特大（お礼でもらうときに決まる。合体しても同じ）
+-- 持ち物のキー："maguro"（ふつう・中） "maguro+1"（ゴールド・中） "maguro+31"（虹・小）
+C.TIER_MUL = { 1, 3, 10, 30 }
+C.TIER_NAME = { "", "ゴールド", "ダイヤ", "虹" }
+C.TIER_COL = {
+	Color3.fromRGB(255, 255, 255),
+	Color3.fromRGB(255, 205, 40),
+	Color3.fromRGB(90, 200, 255),
+	Color3.fromRGB(255, 120, 220),
+}
+C.TIER_MAX = 3
+C.SIZE_MUL = { 1, 1.5, 2.5, 5 }
+C.SIZE_NAME = { "小", "中", "大", "特大" }
+C.SIZE_SCALE = { 0.75, 1, 1.3, 1.7 }
+C.GLOW_RATE = 0.025 -- ダイヤの出やすさ（むかしの「光る」）
+function C.parseKey(k: string): (string?, number, number)
+	local id, t, z = string.match(k, "^(%a+)%+(%d)(%d?)$")
+	if id then
+		local tn = tonumber(t) or 0
+		local zn = if z == "" then 2 else (tonumber(z) or 0)
+		if C.NETA_BY[id] and tn >= 0 and tn <= C.TIER_MAX and zn >= 1 and zn <= 4 then
+			-- 書き方はひとつだけ（同じ寿司が別のキーにならないように）
+			if C.keyOf(id, tn, zn) ~= k then
+				return nil, 0, 2
+			end
+			return id, tn, zn
+		end
+		return nil, 0, 2
+	end
+	if C.NETA_BY[k] then
+		return k, 0, 2
+	end
+	return nil, 0, 2
+end
+function C.keyOf(id: string, tier: number, size: number?): string
+	local z = size or 2
+	if z == 2 then
+		return if tier > 0 then id .. "+" .. tier else id
+	end
+	return id .. "+" .. tier .. z
+end
+function C.incOf(k: string): number
+	local id, t, z = C.parseKey(k)
+	if not id then
+		return 0
+	end
+	return C.NETA_BY[id].inc * C.TIER_MUL[t + 1] * C.SIZE_MUL[z]
+end
+function C.netaName(k: string): string
+	local id, t, z = C.parseKey(k)
+	if not id then
+		return "?"
+	end
+	local sz = if z == 2 then "" else C.SIZE_NAME[z] .. " "
+	return sz .. C.TIER_NAME[t + 1] .. C.NETA_BY[id].n
+end
+-- お礼のレア（boost：ぴったり・おまつりで上がる）
+function C.rollTier(boost: number): number
+	local r = math.random()
+	if r < 0.004 * boost then
+		return 3
+	elseif r < (0.004 + C.GLOW_RATE) * boost then
+		return 2
+	elseif r < (0.004 + C.GLOW_RATE + 0.12) * boost then
+		return 1
+	end
+	return 0
+end
+-- お礼の大きさ（遠いエリアほど 大きいのが出やすい）
+function C.rollSize(area: number): number
+	local r = math.random()
+	local xl = 0.02 + 0.006 * area
+	local l = xl + 0.1 + 0.015 * area
+	if r < xl then
+		return 4
+	elseif r < l then
+		return 3
+	elseif r < l + 0.4 then
+		return 2
+	end
+	return 1
+end
+-- そのネタの 持っているキー（かせぎの多い順）
+function C.keysOf(inv: { [string]: number }, id: string): { string }
+	local out = {}
+	for k, n in inv do
+		if n > 0 and C.parseKey(k) == id then
+			table.insert(out, k)
+		end
+	end
+	table.sort(out, function(a, b)
+		return C.incOf(a) > C.incOf(b)
+	end)
+	return out
+end
+
+-- 回転レーンに乗る皿（かせぎの多い順に、皿の数まで）
+function C.laneList(inv: { [string]: number }, lane: number): { string }
+	local keys = {}
+	for k, n in inv do
+		if n > 0 and C.parseKey(k) then
+			table.insert(keys, k)
+		end
+	end
+	table.sort(keys, function(x, y)
+		local a, b = C.incOf(x), C.incOf(y)
+		if a ~= b then
+			return a > b
+		end
+		return x < y
+	end)
+	local list = {}
+	for _, k in keys do
+		for _ = 1, inv[k] do
+			if #list >= C.LANE_START + lane then
+				return list
+			end
+			table.insert(list, k)
+		end
+	end
+	return list
+end
+function C.income(inv: { [string]: number }, lane: number): number
+	local n = 0
+	for _, k in C.laneList(inv, lane) do
+		n += C.incOf(k)
+	end
+	return n
+end
+
+-- のれん分け（2 号店を出す）：コイン・強化・ゲート・皿をリセット、ネタは残る。かせぎ全部が増える
+C.NOREN_GATE = 7 -- 山の上まで飛んだらできる
+function C.norenMul(lv: number): number
+	return 1 + 0.5 * lv
+end
+
+-- 毎日ボーナス（7 日目は光るネタ）
+C.DAILY = { 1, 1.5, 2, 2.5, 3, 4, 5 }
+function C.dailyCoins(day: number, inc: number): number
+	return math.floor(math.max(300, inc * 60) * (C.DAILY[day] or 1))
+end
+
+-- ===== ショップ（id が 0 のものは準備中）=====
+C.PASS = {
+	{ k = "x2", id = 2128564553, n = "コイン2倍", d = "ずっと、もらえるコインがぜんぶ 2 倍", price = 199, icon = "s_x2" },
+	{ k = "vip", id = 2128184580, n = "VIP", d = "わさび +2 回・コイン ×1.25・名前に VIP", price = 299, icon = "s_vip" },
+	{ k = "plates", id = 2125734052, n = "レーン拡張", d = "回転レーンの皿が ずっと +10 まい", price = 149, icon = "s_plates" },
+} :: { { k: string, id: number, n: string, d: string, price: number, icon: string } }
+C.PROD = {
+	{ k = "coins", id = 3747185014, n = "コインぶくろ", d = "レーン 10 分ぶんのコイン（さいてい 5000）", price = 49, icon = "s_coins" },
+	{ k = "glow", id = 3747185016, n = "光るネタ", d = "いま行けるエリアの いちばんいいネタ（光る）", price = 99, icon = "s_glow" },
+	{ k = "boost", id = 3747185020, n = "スーパーわさび", d = "15 分間 コイン ×3", price = 79, icon = "s_boost" },
+} :: { { k: string, id: number, n: string, d: string, price: number, icon: string } }
+C.VIP_WAS = 2
+C.PLATES_PASS = 10
+C.BOOST_SEC = 15 * 60
+
+-- ===== イベント =====
+-- おまつりタイム：毎時 0〜10 分。コイン 2 倍・光るネタ 3 倍
+C.FEST_LEN = 600
+function C.festLeft(t: number): number
+	local m = t % 3600
+	return if m < C.FEST_LEN then C.FEST_LEN - m else 0
+end
+-- 金のお客さん：つかまえると お代 ×10 と特上ネタ
+C.GOLD_PAY = 10
+C.GOLD_EVERY = 90
+
+-- コード
+C.CODES = {
+	SUSHI = { coins = 1000 },
+	TOBASHI = { neta = "salmon+2" },
+	WASABI = { coins = 3000 },
+} :: { [string]: { coins: number?, neta: string? } }
+
+-- コイン
+C.DIST_COIN = 0.1 -- 1m あたり
+
+-- 強化
+C.ARM_MAX = 200
+C.WAS_MAX = 9 -- わさびは 1 + レベル 回
+function C.armCost(lv: number): number
+	return math.floor(15 * 1.27 ^ lv)
+end
+function C.wasCost(lv: number): number
+	return math.floor(150 * 3.2 ^ lv)
+end
+
+return C

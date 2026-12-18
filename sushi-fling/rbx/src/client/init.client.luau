@@ -1,0 +1,4325 @@
+--!strict
+-- 寿司を飛ばして届けろ：クライアント（画面・ゲージ・飛ぶ寿司・カメラ）
+local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TS = game:GetService("TweenService")
+local UIS = game:GetService("UserInputService")
+
+local Shared = RS:WaitForChild("Shared")
+local Cfg = require(Shared:WaitForChild("Cfg"))
+local Flight = require(Shared:WaitForChild("Flight"))
+local IMG = require(Shared:WaitForChild("Img"))
+local SND = require(Shared:WaitForChild("Snd"))
+local ev = RS:WaitForChild("SF") :: RemoteEvent
+local me = Players.LocalPlayer
+local pgui = me:WaitForChild("PlayerGui")
+local cam = workspace.CurrentCamera
+
+local YEL = Color3.fromRGB(255, 210, 40)
+local NAVY = Color3.fromRGB(122, 80, 44) -- 木の板の色
+local CREAM = Color3.fromRGB(255, 246, 225)
+local RED = Color3.fromRGB(225, 60, 55)
+local GREEN = Color3.fromRGB(110, 200, 70)
+
+local prof: any = nil
+
+-- ===== 音 =====
+local SoundService = game:GetService("SoundService")
+local muted = false
+local function sfx(name: string, vol: number?)
+	if muted or not SND[name] then
+		return
+	end
+	local so = Instance.new("Sound")
+	so.SoundId = SND[name]
+	so.Volume = vol or 0.6
+	so.Parent = SoundService
+	so:Play()
+	so.Ended:Connect(function()
+		so:Destroy()
+	end)
+	task.delay(6, function()
+		if so.Parent then
+			so:Destroy()
+		end
+	end)
+end
+local bgm = Instance.new("Sound")
+bgm.Looped = true
+bgm.Volume = 0.3
+bgm.Parent = SoundService
+local bgmName = ""
+local function setBgm(name: string)
+	if name == bgmName then
+		return
+	end
+	bgmName = name
+	bgm:Stop()
+	bgm.SoundId = SND[name] or ""
+	if not muted then
+		bgm:Play()
+	end
+end
+local mode = "idle" -- idle / aim / fly / land
+
+-- ===== 画面 =====
+local gui = Instance.new("ScreenGui")
+gui.Name = "SF_UI"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+-- 子は親の上にかならず出す（ボタンの文字が隠れないように）
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.Parent = pgui
+local ui = Instance.new("Frame")
+ui.BackgroundTransparency = 1
+ui.Size = UDim2.fromScale(1, 1)
+ui.Parent = gui
+local uis = Instance.new("UIScale")
+uis.Parent = ui
+local function fit()
+	local vp = cam.ViewportSize
+	local k = math.clamp(math.min(vp.X / 900, vp.Y / 500), 0.55, 1.3)
+	uis.Scale = k
+	ui.Size = UDim2.fromScale(1 / k, 1 / k)
+end
+fit()
+cam:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
+
+local function round(o: GuiObject, r: number)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, r)
+	c.Parent = o
+end
+local function stroke(o: GuiObject, t: number, col: Color3?)
+	local s = Instance.new("UIStroke")
+	s.Thickness = t
+	s.Color = col or Color3.fromRGB(60, 36, 18)
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	s.Parent = o
+end
+local function txt(parent: Instance, size: UDim2, pos: UDim2, ts: number, col: Color3?, anchor: Vector2?): TextLabel
+	local l = Instance.new("TextLabel")
+	l.BackgroundTransparency = 1
+	l.Size = size
+	l.Position = pos
+	l.AnchorPoint = anchor or Vector2.zero
+	l.Font = Enum.Font.GothamBlack
+	l.TextSize = ts
+	l.TextColor3 = col or Color3.new(1, 1, 1)
+	l.TextStrokeTransparency = 0.4
+	l.TextStrokeColor3 = Color3.fromRGB(60, 36, 18)
+	l.Parent = parent
+	return l
+end
+local function img(parent: Instance, name: string, size: UDim2, pos: UDim2, anchor: Vector2?): ImageLabel
+	local i = Instance.new("ImageLabel")
+	i.BackgroundTransparency = 1
+	i.Image = IMG[name] or ""
+	i.ScaleType = Enum.ScaleType.Fit
+	i.Size = size
+	i.Position = pos
+	i.AnchorPoint = anchor or Vector2.zero
+	i.Parent = parent
+	return i
+end
+-- ===== UI の絵（木の枠・カード・ぷっくりボタン）=====
+local SLICE = {
+	ui_frame = { Rect.new(40, 40, 250, 174), 0.45 },
+	ui_card = { Rect.new(24, 24, 256, 177), 0.45 },
+	ui_plank = { Rect.new(30, 30, 216, 73), 0.7 },
+	ui_banner = { Rect.new(52, 30, 247, 74), 0.6 },
+	ui_green = { Rect.new(56, 40, 214, 70), 0 },
+	ui_red = { Rect.new(56, 40, 214, 70), 0 },
+	ui_yellow = { Rect.new(56, 40, 214, 70), 0 },
+	ui_gray = { Rect.new(56, 40, 214, 70), 0 },
+}
+local function skin(o: GuiObject, name: string, scale: number?): ImageLabel?
+	if not IMG[name] then
+		return nil
+	end
+	local sl = SLICE[name]
+	local i = o:FindFirstChild("Skin") :: ImageLabel?
+	if not i then
+		i = Instance.new("ImageLabel")
+		i.Name = "Skin"
+		i.BackgroundTransparency = 1
+		i.Size = UDim2.fromScale(1, 1)
+		i.ZIndex = -100
+		i.Parent = o
+		-- あとで重なり順をまとめて変えられても、絵はいつも一番下（文字を隠さない）
+		local si = i :: ImageLabel
+		si:GetPropertyChangedSignal("ZIndex"):Connect(function()
+			if si.ZIndex ~= -100 then
+				si.ZIndex = -100
+			end
+		end)
+	end
+	local im = i :: ImageLabel
+	im.Image = IMG[name]
+	im.ScaleType = Enum.ScaleType.Slice
+	im.SliceCenter = sl[1]
+	im.SliceScale = scale or sl[2]
+	o.BackgroundTransparency = 1
+	for _, d in o:GetChildren() do
+		if d:IsA("UIStroke") or d:IsA("UIGradient") then
+			d:Destroy()
+		end
+	end
+	return im
+end
+local function skinBtn(b: GuiObject, l: TextLabel)
+	local c = b.BackgroundColor3
+	local function near(a: Color3): boolean
+		return math.abs(a.R - c.R) + math.abs(a.G - c.G) + math.abs(a.B - c.B) < 0.25
+	end
+	local name = if near(Color3.fromRGB(110, 200, 70)) then "ui_green"
+		elseif near(Color3.fromRGB(225, 60, 55)) then "ui_red"
+		elseif near(Color3.fromRGB(255, 210, 40)) then "ui_yellow"
+		elseif c.R == c.G and c.G == c.B or near(Color3.fromRGB(150, 150, 160)) then "ui_gray"
+		else nil
+	if not name then
+		return
+	end
+	local h = b.AbsoluteSize.Y
+	if h < 2 then
+		h = b.Size.Y.Offset
+	end
+	skin(b, name, math.clamp(h / 110, 0.2, 1))
+	l.TextStrokeColor3 = if name == "ui_green" then Color3.fromRGB(30, 90, 20) elseif name == "ui_red" then Color3.fromRGB(120, 20, 20) elseif name == "ui_yellow" then Color3.fromRGB(120, 70, 10) else Color3.fromRGB(70, 70, 70)
+	l.TextStrokeTransparency = 0.1
+	l.Position = UDim2.fromOffset(0, -2)
+end
+-- 押すとむにっとつぶれる
+local function squish(b: GuiButton)
+	local sc = Instance.new("UIScale")
+	sc.Parent = b
+	b.MouseButton1Down:Connect(function()
+		TS:Create(sc, TweenInfo.new(0.08), { Scale = 0.88 }):Play()
+	end)
+	local function up()
+		TS:Create(sc, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	end
+	b.MouseButton1Up:Connect(up)
+	b.MouseLeave:Connect(up)
+end
+local function btn(parent: Instance, text: string, size: UDim2, pos: UDim2, col: Color3, anchor: Vector2?): (TextButton, TextLabel)
+	local b = Instance.new("TextButton")
+	b.Text = ""
+	b.AutoButtonColor = true
+	b.BackgroundColor3 = col
+	b.Size = size
+	b.Position = pos
+	b.AnchorPoint = anchor or Vector2.zero
+	b.Parent = parent
+	round(b, 16)
+	stroke(b, 3)
+	local g = Instance.new("UIGradient")
+	g.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(200, 200, 200))
+	g.Rotation = 90
+	g.Parent = b
+	local l = txt(b, UDim2.fromScale(1, 1), UDim2.new(), 24)
+	l.Text = text
+	skinBtn(b, l)
+	squish(b)
+	b:GetPropertyChangedSignal("BackgroundColor3"):Connect(function()
+		skinBtn(b, l)
+	end)
+	return b, l
+end
+
+-- 版の番号（新しい版で遊べているか見分ける用）
+local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
+verL.TextXAlignment = Enum.TextXAlignment.Left
+verL.TextTransparency = 0.4
+verL.Text = "v62"
+-- 左上：コインと自己ベスト
+local info = Instance.new("Frame")
+info.BackgroundColor3 = NAVY
+info.BackgroundTransparency = 0.15
+info.Size = UDim2.fromOffset(220, 100)
+info.Position = UDim2.fromOffset(16, 96)
+info.Parent = ui
+round(info, 14)
+stroke(info, 3)
+skin(info, "ui_plank")
+img(info, "icCoin", UDim2.fromOffset(34, 34), UDim2.fromOffset(8, 4))
+img(info, "icTrophy", UDim2.fromOffset(26, 26), UDim2.fromOffset(12, 42))
+local coinL = txt(info, UDim2.new(1, -56, 0, 34), UDim2.fromOffset(48, 4), 26, YEL)
+coinL.TextXAlignment = Enum.TextXAlignment.Left
+local bestL = txt(info, UDim2.new(1, -56, 0, 26), UDim2.fromOffset(48, 42), 17, CREAM)
+bestL.TextXAlignment = Enum.TextXAlignment.Left
+-- のれん分けの回数（右上の小さな札）
+local norenTag = txt(info, UDim2.fromOffset(64, 22), UDim2.new(1, -6, 0, -10), 14, Color3.fromRGB(80, 45, 20), Vector2.new(1, 0))
+norenTag.BackgroundColor3 = YEL
+norenTag.BackgroundTransparency = 0
+norenTag.TextStrokeTransparency = 1
+norenTag.Visible = false
+round(norenTag, 8)
+local incL = txt(info, UDim2.new(1, -20, 0, 24), UDim2.fromOffset(12, 70), 17, GREEN)
+incL.TextXAlignment = Enum.TextXAlignment.Left
+local incN = 0
+local mulN = 1
+local fx: any = {}
+local function wasE(): number
+	return if fx.we then fx.we else prof.was
+end
+local function laneE(): number
+	return if fx.le then fx.le else prof.lane
+end
+
+local updateLane: () -> () = function() end
+local openDetail: (string) -> () = function(_) end
+local setGold: (number) -> () = function(_) end
+local goldNow = 0
+local sushiVP: (Instance, string, number, UDim2, boolean) -> ViewportFrame
+
+-- 右：強化
+local upF = Instance.new("Frame")
+upF.BackgroundTransparency = 1
+upF.Size = UDim2.fromOffset(450, 274)
+upF.AnchorPoint = Vector2.new(0.5, 0.5)
+upF.Position = UDim2.fromScale(0.5, 0.36)
+upF.Visible = false
+upF.Parent = ui
+local upT = txt(upF, UDim2.new(1, 0, 0, 34), UDim2.new(), 26, YEL)
+upT.Text = "強化屋"
+upT.TextStrokeTransparency = 0
+local function card(x: number, y: number, icon: string): (ImageButton, TextLabel)
+	local b = Instance.new("ImageButton")
+	b.BackgroundTransparency = 1
+	b.Image = IMG.pnWood or ""
+	b.ScaleType = Enum.ScaleType.Stretch
+	b.Size = UDim2.fromOffset(220, 74)
+	b.Position = UDim2.fromOffset(x, y + 40)
+	b.Parent = upF
+	squish(b)
+	img(b, icon, UDim2.fromOffset(46, 46), UDim2.new(0, 14, 0.5, 0), Vector2.new(0, 0.5))
+	local l = txt(b, UDim2.new(1, -78, 1, -10), UDim2.fromOffset(68, 5), 17, Color3.fromRGB(80, 45, 20))
+	l.TextStrokeTransparency = 1
+	l.RichText = true
+	l.TextXAlignment = Enum.TextXAlignment.Left
+	return b, l
+end
+local armB, armL = card(0, 0, "icArm")
+local wasB, wasL = card(230, 0, "btnWasabi")
+local laneB, laneL = card(0, 80, "n_salmon")
+local gateB, gateL = card(230, 80, "icPin")
+local norenB, norenL = card(115, 160, "pnNoren")
+norenL.Text = "のれん分け\n<font size=\"15\">2号店を出す</font>"
+laneB.Activated:Connect(function()
+	sfx("sfx_coin", 0.5)
+	ev:FireServer({ t = "buy", k = "lane" })
+end)
+gateB.AutoButtonColor = false
+armB.Activated:Connect(function()
+	sfx("sfx_coin", 0.5)
+	ev:FireServer({ t = "buy", k = "arm" })
+end)
+wasB.Activated:Connect(function()
+	sfx("sfx_coin", 0.5)
+	ev:FireServer({ t = "buy", k = "was" })
+end)
+
+-- 下：投げるボタンとゲージ
+local mainB = Instance.new("ImageButton")
+squish(mainB)
+mainB.BackgroundTransparency = 1
+mainB.Image = IMG.btnThrow or ""
+mainB.ScaleType = Enum.ScaleType.Fit
+mainB.Size = UDim2.fromOffset(130, 134)
+mainB.AnchorPoint = Vector2.new(1, 1)
+mainB.Position = UDim2.new(1, -170, 1, -40)
+mainB.Parent = ui
+local mainL = txt(mainB, UDim2.fromOffset(240, 34), UDim2.new(0.5, 0, 1, 2), 28, Color3.new(1, 1, 1), Vector2.new(0.5, 0))
+mainL.Text = "投げる！"
+mainL.TextStrokeTransparency = 0
+local function mainLook(name: string, dim: boolean)
+	mainB.Image = IMG[name] or ""
+	mainB.ImageColor3 = if dim then Color3.fromRGB(120, 120, 120) else Color3.new(1, 1, 1)
+end
+-- 縦長のパワーゲージ（屋台の右）
+local gauge = Instance.new("Frame")
+gauge.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+gauge.Size = UDim2.fromOffset(58, 330)
+gauge.AnchorPoint = Vector2.new(0.5, 0.5)
+gauge.Position = UDim2.new(0.5, 170, 0.5, -20)
+gauge.Visible = false
+gauge.Parent = ui
+round(gauge, 16)
+stroke(gauge, 5)
+local needle: Frame
+do
+	local gGrad = Instance.new("UIGradient")
+	gGrad.Rotation = 90
+	gGrad.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(240, 80, 60)), ColorSequenceKeypoint.new(0.3, Color3.fromRGB(250, 200, 60)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(120, 220, 80)), ColorSequenceKeypoint.new(0.7, Color3.fromRGB(250, 200, 60)), ColorSequenceKeypoint.new(1, Color3.fromRGB(240, 80, 60)) })
+	gGrad.Parent = gauge
+	gauge.BackgroundColor3 = Color3.new(1, 1, 1)
+	local perfZ = Instance.new("Frame")
+	perfZ.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	perfZ.BackgroundTransparency = 0.35
+	perfZ.BorderSizePixel = 0
+	perfZ.AnchorPoint = Vector2.new(0.5, 0.5)
+	perfZ.Position = UDim2.fromScale(0.5, 0.5)
+	perfZ.Size = UDim2.new(1, -6, Cfg.PERFECT_ZONE, 0)
+	perfZ.Parent = gauge
+	-- 完璧のところは ぴかぴか光る
+	TS:Create(perfZ, TweenInfo.new(0.45, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { BackgroundTransparency = 0 }):Play()
+	-- うしろの木の板（メーターを目立たせる）
+	local back = Instance.new("Frame")
+	back.BackgroundColor3 = Color3.fromRGB(60, 36, 18)
+	back.BackgroundTransparency = 0.25
+	back.Size = UDim2.fromOffset(58 + 150, 330 + 90)
+	back.AnchorPoint = Vector2.new(0.5, 0.5)
+	back.Position = UDim2.new(0.5, 170 + 48, 0.5, -20 + 25)
+	back.ZIndex = 0
+	back.Visible = false
+	back.Parent = ui
+	round(back, 18)
+	gauge:GetPropertyChangedSignal("Visible"):Connect(function()
+		back.Visible = gauge.Visible
+	end)
+	local perfL = txt(gauge, UDim2.fromOffset(90, 30), UDim2.new(1, 10, 0.5, 0), 24, YEL, Vector2.new(0, 0.5))
+	perfL.Text = "完璧！"
+	perfL.TextXAlignment = Enum.TextXAlignment.Left
+	perfL.TextStrokeTransparency = 0
+	needle = Instance.new("Frame")
+	needle.BackgroundColor3 = Color3.new(1, 1, 1)
+	needle.AnchorPoint = Vector2.new(0.5, 0.5)
+	needle.Size = UDim2.fromOffset(86, 16)
+	needle.Position = UDim2.fromScale(0.5, 0)
+	needle.Parent = gauge
+	round(needle, 8)
+	stroke(needle, 3)
+	local gHint = txt(gauge, UDim2.fromOffset(260, 30), UDim2.new(0.5, 36, 1, 14), 22, CREAM, Vector2.new(0.5, 0))
+	gHint.Text = "タップで止める！ まん中で遠くへ"
+	gHint.TextStrokeTransparency = 0
+end
+-- 上のまん中：飛んでいるきょり
+local distL = txt(ui, UDim2.fromOffset(400, 60), UDim2.new(0.5, 0, 0, 108), 36, Color3.new(1, 1, 1), Vector2.new(0.5, 0))
+distL.Visible = false
+img(distL, "icPin", UDim2.fromOffset(34, 46), UDim2.new(0.5, -130, 0.5, 0), Vector2.new(0, 0.5))
+-- エリアの名前の帯（アイコンつき）
+local bannerF = Instance.new("ImageLabel")
+bannerF.BackgroundTransparency = 1
+bannerF.Image = IMG.ui_banner or ""
+bannerF.ScaleType = Enum.ScaleType.Slice
+bannerF.SliceCenter = Rect.new(52, 30, 247, 74)
+bannerF.SliceScale = 0.45
+bannerF.Size = UDim2.fromOffset(250, 40)
+bannerF.AnchorPoint = Vector2.new(0.5, 0)
+bannerF.Position = UDim2.new(0.5, 0, 0, 64)
+bannerF.Visible = false
+bannerF.Parent = ui
+local bannerI = img(bannerF, "st1", UDim2.fromOffset(46, 46), UDim2.new(0, 4, 0.5, 0), Vector2.new(0, 0.5))
+local areaL = txt(bannerF, UDim2.new(1, -60, 1, 0), UDim2.fromOffset(50, -1), 22, CREAM)
+areaL.TextStrokeTransparency = 0
+local function setBanner(ai: number)
+	local a = Cfg.AREAS[ai]
+	areaL.Text = a.name
+	bannerI.Image = IMG[a.icon] or ""
+	bannerF.Size = UDim2.fromOffset(200, 32)
+	TS:Create(bannerF, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Size = UDim2.fromOffset(250, 40) }):Play()
+end
+-- 金の皿の倍率
+local mulL = txt(ui, UDim2.fromOffset(300, 28), UDim2.new(0.5, 0, 0, 150), 30, YEL, Vector2.new(0.5, 0))
+mulL.Visible = false
+mulL.RichText = true
+mulL.Size = UDim2.fromOffset(360, 50)
+local barF: Frame
+local barShow: (boolean, number?) -> ()
+local barSet: (number) -> ()
+do
+	-- 上のバー：コースのどこまで来たか（エリアごとに同じ幅）
+	local END_X = Cfg.END_X
+	local function prog(x: number): number
+		local n = #Cfg.AREAS
+		for i = n, 1, -1 do
+			local a = Cfg.AREAS[i]
+			if x >= a.x then
+				local x1 = if Cfg.AREAS[i + 1] then Cfg.AREAS[i + 1].x else END_X
+				return math.clamp((i - 1 + (x - a.x) / (x1 - a.x)) / n, 0, 1)
+			end
+		end
+		return 0
+	end
+	local BAR_COL = { Color3.fromRGB(120, 200, 90), Color3.fromRGB(240, 160, 70), Color3.fromRGB(80, 170, 230), Color3.fromRGB(90, 170, 120), Color3.fromRGB(240, 180, 220), Color3.fromRGB(120, 100, 190) }
+	barF = Instance.new("Frame")
+	barF.BackgroundColor3 = Color3.fromRGB(60, 36, 18)
+	barF.Size = UDim2.fromOffset(620, 44)
+	barF.AnchorPoint = Vector2.new(0.5, 0)
+	barF.Position = UDim2.new(0.5, 50, 0, 10)
+	barF.Visible = false
+	barF.Parent = ui
+	round(barF, 12)
+	stroke(barF, 4)
+	for i, a in Cfg.AREAS do
+		local seg = Instance.new("Frame")
+		seg.BorderSizePixel = 0
+		seg.BackgroundColor3 = BAR_COL[i] or Color3.new(1, 1, 1)
+		seg.BackgroundTransparency = 0
+		seg.Size = UDim2.new(1 / #Cfg.AREAS, -2, 1, -4)
+		seg.Position = UDim2.new((i - 1) / #Cfg.AREAS, 1, 0, 2)
+		seg.Name = "s" .. i
+		seg.Parent = barF
+		round(seg, 6)
+		-- エリアのアイコン（絵がなければ名前の 1 文字目）
+		if IMG[a.icon] then
+			local ic = img(barF, a.icon, UDim2.fromOffset(46, 46), UDim2.new((i - 0.5) / #Cfg.AREAS, 0, 0.5, -2), Vector2.new(0.5, 0.5))
+			ic.ZIndex = 2
+		else
+			local l = txt(barF, UDim2.fromOffset(30, 22), UDim2.new((i - 0.5) / #Cfg.AREAS, 0, 0.5, 0), 15, CREAM, Vector2.new(0.5, 0.5))
+			l.Text = string.sub(a.name, 1, 3)
+			l.TextStrokeTransparency = 0
+			l.ZIndex = 2
+		end
+	end
+	-- まだ行っていないところは暗く
+	local barFill = Instance.new("Frame")
+	barFill.BackgroundColor3 = Color3.new(0, 0, 0)
+	barFill.BackgroundTransparency = 0.5
+	barFill.BorderSizePixel = 0
+	barFill.AnchorPoint = Vector2.new(1, 0)
+	barFill.Size = UDim2.new(1, -4, 1, -4)
+	barFill.Position = UDim2.new(1, -2, 0, 2)
+	barFill.ZIndex = 1
+	barFill.Parent = barF
+	round(barFill, 6)
+	local function mark(col: Color3, w: number): Frame
+		local m = Instance.new("Frame")
+		m.BackgroundColor3 = col
+		m.BorderSizePixel = 0
+		m.AnchorPoint = Vector2.new(0.5, 0.5)
+		m.Size = UDim2.fromOffset(w + 2, 50)
+		m.Position = UDim2.fromScale(0, 0.5)
+		m.ZIndex = 3
+		m.Parent = barF
+		round(m, 2)
+		return m
+	end
+	local barBest = mark(Color3.fromRGB(255, 205, 50), 4)
+	local barGate = mark(Color3.fromRGB(225, 60, 55), 6)
+	local barIcon = img(barF, "n_salmon", UDim2.fromOffset(56, 56), UDim2.fromScale(0, 0.5), Vector2.new(0.5, 0.5))
+	barIcon.Name = "Icon"
+	barIcon.ZIndex = 4
+	function barShow(on: boolean, gateX: number?)
+		barF.Visible = on
+		if on and prof then
+			barBest.Visible = (prof.best or 0) >= 10
+			barBest.Position = UDim2.fromScale(prog(Cfg.LAUNCH.X + (prof.best or 0)), 0.5)
+			barGate.Visible = gateX ~= nil and gateX < END_X
+			if gateX and gateX < END_X then
+				barGate.Position = UDim2.fromScale(prog(gateX), 0.5)
+			end
+		end
+	end
+	function barSet(x: number)
+		local p0 = prog(x)
+		barIcon.Position = UDim2.fromScale(p0, 0.5)
+		barFill.Size = UDim2.new(1 - p0, -2, 1, -4)
+	end
+end
+-- 大きな文字（パーフェクト！など）
+local pop = txt(ui, UDim2.fromOffset(600, 70), UDim2.fromScale(0.5, 0.36), 46, YEL, Vector2.new(0.5, 0.5))
+pop.TextTransparency = 1
+pop.TextStrokeTransparency = 1
+local popFx = img(ui, "fxSpark", UDim2.fromOffset(200, 200), UDim2.fromScale(0.5, 0.36), Vector2.new(0.5, 0.5))
+popFx.ZIndex = 0
+popFx.ImageTransparency = 1
+local function popText(s: string, col: Color3?, fx: string?)
+	if fx then
+		popFx.Image = IMG[fx] or ""
+		popFx.ImageTransparency = 0
+		popFx.Size = UDim2.fromOffset(120, 120)
+		popFx.Rotation = math.random(-20, 20)
+		TS:Create(popFx, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Size = UDim2.fromOffset(260, 260) }):Play()
+		task.delay(0.6, function()
+			TS:Create(popFx, TweenInfo.new(0.3), { ImageTransparency = 1 }):Play()
+		end)
+	end
+	pop.Text = s
+	pop.TextColor3 = col or YEL
+	pop.TextTransparency = 0
+	pop.TextStrokeTransparency = 0.2
+	pop.Size = UDim2.fromOffset(420, 50)
+	TS:Create(pop, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Size = UDim2.fromOffset(600, 70) }):Play()
+	task.delay(0.9, function()
+		if pop.Text == s then
+			TS:Create(pop, TweenInfo.new(0.3), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+		end
+	end)
+end
+
+-- 結果
+local resF = Instance.new("ImageLabel")
+resF.BackgroundTransparency = 1
+resF.Image = IMG.pnNoren or ""
+resF.ScaleType = Enum.ScaleType.Stretch
+resF.Size = UDim2.fromOffset(380, 260)
+resF.AnchorPoint = Vector2.new(0.5, 0.5)
+resF.Position = UDim2.fromScale(0.5, 0.45)
+resF.Visible = false
+resF.Parent = ui
+local rib = img(resF, "ribbon", UDim2.new(1, 40, 0, 84), UDim2.new(0.5, 0, 0, -30), Vector2.new(0.5, 0))
+rib.ScaleType = Enum.ScaleType.Stretch
+rib.ZIndex = 2
+local resD = txt(rib, UDim2.new(1, 0, 0.7, 0), UDim2.fromScale(0, 0.05), 44, Color3.new(1, 1, 1))
+resD.ZIndex = 3
+local DARK = Color3.fromRGB(60, 40, 30)
+local resW = txt(resF, UDim2.new(1, -40, 0, 26), UDim2.new(0, 20, 0.42, 0), 20, DARK)
+local resC = txt(resF, UDim2.new(1, -40, 0, 40), UDim2.new(0, 20, 0.56, 0), 32, Color3.fromRGB(220, 130, 20))
+local resB = txt(resF, UDim2.new(1, -40, 0, 26), UDim2.new(0, 20, 0.74, 0), 20, Color3.fromRGB(40, 150, 60))
+-- もらったネタ（のれんの下）
+local netaRow = Instance.new("Frame")
+netaRow.BackgroundTransparency = 1
+netaRow.Size = UDim2.new(1, 0, 0, 58)
+netaRow.Position = UDim2.new(0, 0, 1, 6)
+netaRow.Parent = resF
+local nrl = Instance.new("UIListLayout")
+nrl.FillDirection = Enum.FillDirection.Horizontal
+nrl.HorizontalAlignment = Enum.HorizontalAlignment.Center
+nrl.Padding = UDim.new(0, 10)
+nrl.Parent = netaRow
+for _, l in { resW, resC, resB } do
+	l.TextStrokeTransparency = 1
+end
+
+local setBestFlag: (number) -> ()
+local showCoins: (number) -> ()
+do
+	-- 自己ベストの旗と線（道の上）
+	local bestFlag: Model? = nil
+	local bestFlagAt = -1
+	function setBestFlag(best: number)
+		if best < 30 or math.floor(best) == bestFlagAt then
+			return
+		end
+		bestFlagAt = math.floor(best)
+		if bestFlag then
+			bestFlag:Destroy()
+		end
+		local m = Instance.new("Model")
+		m.Name = "BestFlag"
+		local x = Cfg.LAUNCH.X + best
+		local function bp(size: Vector3, cf: CFrame, col: Color3, neon: boolean?)
+			local p = Instance.new("Part")
+			p.Anchored = true
+			p.CanCollide = false
+			p.CanQuery = false
+			p.CanTouch = false
+			p.Size = size
+			p.CFrame = cf
+			p.Color = col
+			p.Material = if neon then Enum.Material.Neon else Enum.Material.SmoothPlastic
+			p.Parent = m
+		end
+		local gold = Color3.fromRGB(255, 205, 50)
+		bp(Vector3.new(0.6, 0.12, 16), CFrame.new(x, 0.2, 0), gold, true)
+		bp(Vector3.new(0.35, 9, 0.35), CFrame.new(x, 4.5, -8.6), Color3.fromRGB(240, 240, 235))
+		bp(Vector3.new(0.15, 2.4, 3.6), CFrame.new(x, 7.6, -6.7), gold)
+		local bb = Instance.new("BillboardGui")
+		bb.Size = UDim2.fromOffset(160, 36)
+		bb.StudsOffsetWorldSpace = Vector3.new(x, 10.6, -8.6)
+		bb.AlwaysOnTop = false
+		bb.MaxDistance = 300
+		bb.Parent = m
+		local l = Instance.new("TextLabel")
+		l.BackgroundTransparency = 1
+		l.Size = UDim2.fromScale(1, 1)
+		l.Font = Enum.Font.GothamBlack
+		l.TextScaled = true
+		l.TextColor3 = gold
+		l.TextStrokeTransparency = 0.2
+		l.TextStrokeColor3 = Color3.fromRGB(80, 45, 20)
+		l.Text = "自己ベスト " .. math.floor(best) .. "m"
+		l.Parent = bb
+		m.Parent = workspace
+		bestFlag = m
+	end
+	-- コインはカウントアップで増える
+	local coinShown = -1
+	local coinTw: Tween? = nil
+	local coinNV = Instance.new("NumberValue")
+	coinNV.Changed:Connect(function(v)
+		coinL.Text = "コイン " .. math.floor(v + 0.5)
+	end)
+	function showCoins(n: number)
+		if coinShown < 0 or n < coinShown then
+			coinShown = n
+			coinNV.Value = n
+			coinL.Text = "コイン " .. n
+			return
+		end
+		if n == coinShown then
+			return
+		end
+		coinShown = n
+		if coinTw then
+			coinTw:Cancel()
+		end
+		coinTw = TS:Create(coinNV, TweenInfo.new(0.6, Enum.EasingStyle.Quad), { Value = n })
+		coinTw:Play()
+	end
+end
+local function draw()
+	if not prof or not prof.gate then
+		coinL.Text = "読み込み中…"
+		return
+	end
+	showCoins(prof.coins)
+	setBestFlag(prof.best or 0)
+	bestL.Text = "自己ベスト " .. math.floor(prof.best) .. " m"
+	norenTag.Visible = (prof.noren or 0) > 0
+	norenTag.Text = (prof.noren + 1) .. "号店"
+	if prof.arm >= Cfg.ARM_MAX then
+		armL.Text = "うで力 Lv" .. prof.arm .. "\n<font size=\"15\">さいこう！</font>"
+	else
+		local c = Cfg.armCost(prof.arm)
+		armL.Text = "うで力 Lv" .. prof.arm .. " → " .. (prof.arm + 1) .. "\n<font size=\"15\">" .. c .. " コイン</font>"
+		armB.ImageColor3 = if prof.coins >= c then Color3.new(1, 1, 1) else Color3.fromRGB(150, 140, 140)
+	end
+	if prof.was >= Cfg.WAS_MAX then
+		wasL.Text = "わさび " .. (prof.was + 1) .. "回\n<font size=\"15\">さいこう！</font>"
+	else
+		local c = Cfg.wasCost(prof.was)
+		wasL.Text = "わさび " .. (prof.was + 1) .. " → " .. (prof.was + 2) .. "回\n<font size=\"15\">" .. c .. " コイン</font>"
+		wasB.ImageColor3 = if prof.coins >= c then Color3.new(1, 1, 1) else Color3.fromRGB(150, 140, 140)
+	end
+	local plates = Cfg.LANE_START + prof.lane
+	if prof.lane >= Cfg.LANE_MAX then
+		laneL.Text = "下駄 " .. plates .. "まい\n<font size=\"15\">さいこう！</font>"
+	else
+		local c = Cfg.laneCost(prof.lane)
+		laneL.Text = "下駄 " .. plates .. " → " .. (plates + 1) .. "\n<font size=\"15\">" .. c .. " コイン</font>"
+		laneB.ImageColor3 = if prof.coins >= c then Color3.new(1, 1, 1) else Color3.fromRGB(150, 140, 140)
+	end
+	if prof.gate >= #Cfg.AREAS then
+		gateL.Text = "ステージ\n<font size=\"15\">ぜんぶ行った！</font>"
+	else
+		local c = Cfg.GATE_COST[prof.gate + 1]
+		local _ = c
+		gateL.Text = "つぎは " .. Cfg.AREAS[prof.gate + 1].name .. "\n<font size=\"15\">" .. math.floor(Cfg.AREAS[prof.gate + 1].x - Cfg.LAUNCH.X) .. " m まで飛ぼう</font>"
+		gateB.ImageColor3 = Color3.new(1, 1, 1)
+	end
+	incL.Text = "下駄の寿司 +" .. incN .. " / 秒"
+	norenL.Text = "のれん分け\n<font size=\"15\">" .. ((prof.noren or 0) + 2) .. "号店を出す</font>"
+	norenB.ImageColor3 = if prof.gate >= Cfg.NOREN_GATE then Color3.new(1, 1, 1) else Color3.fromRGB(150, 140, 140)
+	-- 開けたゲートは通れる（見えなくする）
+	local w = workspace:FindFirstChild("SF_World")
+	local gf = w and w:FindFirstChild("Gates")
+	if gf then
+		for i = 2, #Cfg.AREAS do
+			local g = gf:FindFirstChild("g" .. i)
+			if g then
+				for _, nm in { "Barrier", "Lock" } do
+					local b = g:FindFirstChild(nm)
+					if b and b:IsA("BasePart") then
+						b.LocalTransparencyModifier = if i <= prof.gate then 1 else 0
+						for _, d in b:GetChildren() do
+							if d:IsA("SurfaceGui") then
+								d.Enabled = i > prof.gate
+							elseif d:IsA("BillboardGui") then
+								-- 文字は次のゲートだけ
+								d.Enabled = i == prof.gate + 1
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	updateLane()
+end
+draw()
+
+-- ===== 寿司（部品で作る）=====
+-- ネタごとの見た目（色・のりを巻くか）
+type Look = { c: Color3, rice: Color3?, nori: boolean?, mat: Enum.Material?, small: boolean? }
+local LOOK: { [string]: Look } = {
+	tamago = { c = Color3.fromRGB(250, 210, 70), mat = Enum.Material.SmoothPlastic },
+	kappa = { c = Color3.fromRGB(110, 180, 60), nori = true, small = true },
+	inari = { c = Color3.fromRGB(190, 125, 55), rice = Color3.fromRGB(200, 135, 65), mat = Enum.Material.SmoothPlastic },
+	salmon = { c = Color3.fromRGB(250, 130, 80) },
+	ebi = { c = Color3.fromRGB(255, 120, 90) },
+	ika = { c = Color3.fromRGB(245, 245, 238) },
+	maguro = { c = Color3.fromRGB(215, 40, 60) },
+	hamachi = { c = Color3.fromRGB(245, 195, 175) },
+	tako = { c = Color3.fromRGB(175, 50, 80) },
+	otoro = { c = Color3.fromRGB(245, 150, 165) },
+	uni = { c = Color3.fromRGB(240, 170, 40), nori = true, small = true },
+	ikura = { c = Color3.fromRGB(245, 90, 30), nori = true, small = true, mat = Enum.Material.Neon },
+}
+local function faceGui(p: BasePart, face: Enum.NormalId, ghost: boolean)
+	local sg = Instance.new("SurfaceGui")
+	sg.Face = face
+	sg.LightInfluence = 0
+	sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	sg.PixelsPerStud = 100
+	sg.Parent = p
+	local fi = Instance.new("ImageLabel")
+	fi.Name = "Face"
+	fi.BackgroundTransparency = 1
+	fi.Image = IMG.face1 or ""
+	fi.ScaleType = Enum.ScaleType.Fit
+	fi.AnchorPoint = Vector2.new(0.5, 0.5)
+	fi.Position = UDim2.fromScale(0.5, 0.52)
+	fi.Size = UDim2.fromScale(0.92, 0.92)
+	fi.ImageTransparency = if ghost then 0.5 else 0
+	fi.Parent = sg
+end
+local function makeSushi(ghost: boolean, id: string?, bothSides: boolean?): Model
+	local lk = LOOK[id or "maguro"] or LOOK.maguro
+	local m = Instance.new("Model")
+	m.Name = "Sushi"
+	local rice = Instance.new("Part")
+	rice.Name = "Rice"
+	rice.Size = Vector3.new(2.8, 1.4, 1.6)
+	rice.Color = lk.rice or Color3.fromRGB(252, 250, 242)
+	rice.Material = Enum.Material.SmoothPlastic
+	rice.Anchored, rice.CanCollide, rice.CanQuery, rice.CanTouch = true, false, false, false
+	rice.Parent = m
+	local neta = Instance.new("Part")
+	neta.Name = "Neta"
+	neta.Size = if lk.small then Vector3.new(2.5, 0.5, 1.3) else Vector3.new(3.3, 0.55, 1.8)
+	neta.Color = lk.c
+	neta.Material = lk.mat or Enum.Material.Glass
+	neta.Reflectance = 0.15
+	neta.Anchored, neta.CanCollide, neta.CanQuery, neta.CanTouch = true, false, false, false
+	neta.Parent = m
+	m.PrimaryPart = rice
+	-- ネタの作りこみ（Off = シャリから見た位置。placeSushi で並べる）
+	do
+		local function add(sz: Vector3, col: Color3, off: CFrame, mat: Enum.Material?, ball: boolean?)
+			local d = Instance.new("Part")
+			d.Name = "Deco"
+			d.Size = sz
+			d.Color = col
+			d.Material = mat or Enum.Material.SmoothPlastic
+			if ball then
+				d.Shape = Enum.PartType.Ball
+			end
+			d.Anchored, d.CanCollide, d.CanQuery, d.CanTouch, d.CastShadow = true, false, false, false, false
+			d:SetAttribute("Off", off)
+			d.Parent = m
+			return d
+		end
+		local TOP = 0.95 + neta.Size.Y / 2
+		local function stripes(n: number, col: Color3, ang: number, w: number)
+			for i = 1, n do
+				local x = -1.3 + (i - 0.5) * (2.6 / n)
+				add(Vector3.new(w, 0.04, 1.6), col, CFrame.new(x, TOP + 0.01, 0) * CFrame.Angles(0, math.rad(ang), 0))
+			end
+		end
+		local k = id or "maguro"
+		if k == "tamago" then
+			neta.Size = Vector3.new(3.0, 0.85, 1.7)
+			TOP = 0.95 + 0.85 / 2
+			-- 焼き目と のりの帯
+			add(Vector3.new(2.9, 0.05, 1.6), Color3.fromRGB(225, 160, 50), CFrame.new(0, TOP + 0.01, 0))
+			stripes(4, Color3.fromRGB(190, 120, 40), 0, 0.08)
+			add(Vector3.new(0.55, 0.95, 1.78), Color3.fromRGB(30, 45, 30), CFrame.new(0, 0.95, 0))
+		elseif k == "kappa" then
+			-- 白いシャリの上に きゅうり
+			neta.Color = Color3.fromRGB(250, 248, 240)
+			neta.Material = Enum.Material.SmoothPlastic
+			for i = -1, 1 do
+				add(Vector3.new(0.55, 0.55, 0.55), Color3.fromRGB(70, 150, 50), CFrame.new(i * 0.75, TOP + 0.15, 0))
+				add(Vector3.new(0.3, 0.6, 0.3), Color3.fromRGB(190, 230, 140), CFrame.new(i * 0.75, TOP + 0.16, 0))
+			end
+		elseif k == "inari" then
+			-- ふくろの口（ひだ）
+			neta.Material = Enum.Material.Fabric
+			neta.Size = Vector3.new(2.9, 0.7, 1.7)
+			TOP = 0.95 + 0.35
+			add(Vector3.new(2.7, 0.25, 0.35), Color3.fromRGB(150, 90, 35), CFrame.new(0, TOP + 0.05, -0.5), Enum.Material.Fabric)
+			add(Vector3.new(2.7, 0.25, 0.35), Color3.fromRGB(150, 90, 35), CFrame.new(0, TOP + 0.05, 0.5), Enum.Material.Fabric)
+			for i = -1, 1 do
+				add(Vector3.new(0.12, 0.3, 1.4), Color3.fromRGB(165, 100, 40), CFrame.new(i * 0.8, TOP + 0.08, 0), Enum.Material.Fabric)
+			end
+		elseif k == "salmon" then
+			-- 白い脂のすじ（ななめ）
+			stripes(5, Color3.fromRGB(255, 235, 215), 35, 0.13)
+		elseif k == "ebi" then
+			-- しまもよう と しっぽ
+			neta.Color = Color3.fromRGB(255, 225, 200)
+			stripes(5, Color3.fromRGB(240, 85, 45), 0, 0.22)
+			add(Vector3.new(0.9, 0.12, 0.7), Color3.fromRGB(235, 70, 40), CFrame.new(1.95, TOP, -0.3) * CFrame.Angles(0, math.rad(-30), math.rad(15)))
+			add(Vector3.new(0.9, 0.12, 0.7), Color3.fromRGB(235, 70, 40), CFrame.new(1.95, TOP, 0.3) * CFrame.Angles(0, math.rad(30), math.rad(15)))
+		elseif k == "ika" then
+			-- すきとおった白に 細かい切れ目
+			neta.Reflectance = 0.3
+			stripes(9, Color3.fromRGB(215, 220, 225), 50, 0.04)
+		elseif k == "maguro" then
+			-- 赤身のすじ
+			stripes(4, Color3.fromRGB(180, 25, 45), 30, 0.06)
+		elseif k == "hamachi" then
+			-- 血合い（赤茶の帯）
+			add(Vector3.new(3.2, 0.05, 0.4), Color3.fromRGB(170, 70, 70), CFrame.new(0, TOP + 0.01, -0.6))
+			stripes(4, Color3.fromRGB(255, 225, 210), 30, 0.08)
+		elseif k == "tako" then
+			-- 白い身に 赤むらさきのふち と きゅうばん
+			neta.Color = Color3.fromRGB(250, 235, 235)
+			add(Vector3.new(3.3, 0.6, 0.35), Color3.fromRGB(165, 45, 80), CFrame.new(0, 0.97, -0.75))
+			for i = 0, 3 do
+				add(Vector3.new(0.38, 0.38, 0.38), Color3.fromRGB(240, 200, 210), CFrame.new(-1.2 + i * 0.8, TOP + 0.05, -0.75), nil, true)
+			end
+		elseif k == "otoro" then
+			-- 白いさし（脂）がたっぷり
+			stripes(8, Color3.fromRGB(255, 240, 240), 40, 0.1)
+		elseif k == "uni" then
+			-- のりの上に もこもこ
+			neta.Size = Vector3.new(0.05, 0.05, 0.05)
+			neta.Transparency = 1
+			neta:SetAttribute("Hid", true)
+			for i = 0, 5 do
+				local x = -1 + (i % 3) * 1
+				local z = if i < 3 then -0.3 else 0.3
+				add(Vector3.new(0.95, 0.55, 0.6), Color3.fromRGB(245, 170 + (i % 2) * 20, 40), CFrame.new(x, 1.05, z) * CFrame.Angles(0, math.rad(i * 25), 0), Enum.Material.SmoothPlastic, true)
+			end
+		elseif k == "ikura" then
+			-- つやつやの粒
+			neta.Size = Vector3.new(0.05, 0.05, 0.05)
+			neta.Transparency = 1
+			neta:SetAttribute("Hid", true)
+			for i = 0, 9 do
+				local x = -1.1 + (i % 5) * 0.55
+				local z = if i < 5 then -0.3 else 0.3
+				add(Vector3.new(0.55, 0.55, 0.55), Color3.fromRGB(250, 80, 20), CFrame.new(x, 1.05 + (i % 2) * 0.1, z), Enum.Material.Glass, true).Reflectance = 0.3
+			end
+		end
+	end
+	-- のり（軍艦・巻き）：顔はのりの上に
+	local facePart: BasePart = rice
+	if lk.nori then
+		local nori = Instance.new("Part")
+		nori.Name = "Nori"
+		nori.Size = if id == "kappa" then Vector3.new(2.9, 1.5, 1.7) else Vector3.new(2.9, 1.8, 1.7)
+		nori.Color = Color3.fromRGB(35, 50, 35)
+		nori.Material = Enum.Material.SmoothPlastic
+		nori.Anchored, nori.CanCollide, nori.CanQuery, nori.CanTouch = true, false, false, false
+		nori.Parent = m
+		facePart = nori
+	end
+	-- 顔（カメラのある +Z 側。レーンでは両側）
+	faceGui(facePart, Enum.NormalId.Back, ghost)
+	if bothSides then
+		faceGui(facePart, Enum.NormalId.Front, ghost)
+	end
+	if ghost then
+		for _, d in m:GetChildren() do
+			if d:IsA("BasePart") and d.Transparency < 1 then
+				d.Transparency = 0.5
+			end
+		end
+	else
+		local a0 = Instance.new("Attachment")
+		a0.Position = Vector3.new(0, 0.5, 0)
+		a0.Parent = rice
+		local a1 = Instance.new("Attachment")
+		a1.Position = Vector3.new(0, -0.5, 0)
+		a1.Parent = rice
+		local tr = Instance.new("Trail")
+		tr.Attachment0, tr.Attachment1 = a0, a1
+		tr.Lifetime = 0.35
+		tr.Color = ColorSequence.new(Color3.new(1, 1, 1))
+		tr.Transparency = NumberSequence.new(0.3, 1)
+		tr.Parent = rice
+		local pe = Instance.new("ParticleEmitter")
+		pe.Name = "Wasabi"
+		pe.Color = ColorSequence.new(Color3.fromRGB(140, 220, 60))
+		pe.Size = NumberSequence.new(1.2, 0)
+		pe.Speed = NumberRange.new(10, 20)
+		pe.SpreadAngle = Vector2.new(180, 180)
+		pe.Lifetime = NumberRange.new(0.3, 0.6)
+		pe.Rate = 0
+		pe.Parent = rice
+	end
+	m.Parent = workspace
+	return m
+end
+
+local function placeSushi(m: Model, x: number, y: number, spin: number)
+	-- 顔はうしろ（カメラ）を向く
+	local cf = CFrame.new(x, y, 0) * CFrame.Angles(0, 0, spin) * CFrame.Angles(0, -math.pi / 2, 0)
+	local rice = m:FindFirstChild("Rice") :: Part
+	local neta = m:FindFirstChild("Neta") :: Part
+	rice.CFrame = cf
+	neta.CFrame = cf * CFrame.new(0, 0.95, 0)
+	local nori = m:FindFirstChild("Nori") :: Part?
+	if nori then
+		nori.CFrame = cf * CFrame.new(0, 0.05 + (nori.Size.Y - 1.5) / 2, 0)
+	end
+	for _, d in m:GetChildren() do
+		local off = d:GetAttribute("Off")
+		if typeof(off) == "CFrame" and d:IsA("BasePart") then
+			d.CFrame = cf * off
+		end
+	end
+end
+
+-- 寿司の顔：base はふだんの顔。1 のときだけまばたきする。flash は少しの間だけ別の顔
+type FaceSt = { imgs: { ImageLabel }, base: number, tmp: number, tmpT: number, nextBlink: number }
+local faces: { [Instance]: FaceSt } = {}
+-- 顔の絵をまばたきさせる（key が消えたら終わり）
+local function regFace(key: Instance, imgs: { ImageLabel }): FaceSt
+	local st: FaceSt = { imgs = imgs, base = 1, tmp = 0, tmpT = 0, nextBlink = os.clock() + 0.5 + math.random() * 3 }
+	faces[key] = st
+	key.Destroying:Connect(function()
+		faces[key] = nil
+	end)
+	return st
+end
+local function faceOf(m: Model): FaceSt?
+	local f = faces[m]
+	if f then
+		return f
+	end
+	local imgs = {}
+	for _, d in m:GetDescendants() do
+		if d.Name == "Face" and d:IsA("ImageLabel") then
+			table.insert(imgs, d)
+		end
+	end
+	if #imgs == 0 then
+		return nil
+	end
+	return regFace(m, imgs)
+end
+local function setFace(m: Model?, n: number)
+	local f = m and faceOf(m)
+	if f then
+		f.base = n
+	end
+end
+local function flashFace(m: Model?, n: number, dur: number)
+	local f = m and faceOf(m)
+	if f then
+		f.tmp, f.tmpT = n, os.clock() + dur
+	end
+end
+RunService.RenderStepped:Connect(function()
+	local t = os.clock()
+	for _, f in faces do
+		local n = f.base
+		if f.tmp > 0 and t < f.tmpT then
+			n = f.tmp
+		elseif n == 1 then
+			-- まばたき：開く → 半分 → 閉じる → 半分 → 開く
+			local k = t - f.nextBlink
+			if k >= 0 then
+				n = if k < 0.05 then 2 elseif k < 0.11 then 3 elseif k < 0.16 then 2 else 1
+				if k >= 0.16 then
+					f.nextBlink = t + 2 + math.random() * 2.5
+				end
+			end
+		end
+		local want = IMG["face" .. n] or ""
+		for _, im in f.imgs do
+			if im.Image ~= want then
+				im.Image = want
+			end
+		end
+	end
+end)
+
+-- お客さんのキャッチ
+local function custModel(i: number): Model?
+	local w = workspace:FindFirstChild("SF_World")
+	local f = w and w:FindFirstChild("Cust")
+	return f and f:FindFirstChild("c" .. i) :: Model?
+end
+local function custEat(i: number, perfect: boolean)
+	local m = custModel(i)
+	local head = m and m:FindFirstChild("Head") :: BasePart?
+	if not m or not head then
+		return
+	end
+	-- 顔がぴょんぴょん
+	local av = m:FindFirstChild("Av") :: Model?
+	if av then
+		-- アバターがぴょんと跳ねる
+		local base = av:GetPivot()
+		local v = Instance.new("NumberValue")
+		v.Changed:Connect(function(h)
+			av:PivotTo(base + Vector3.new(0, h, 0))
+		end)
+		TS:Create(v, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, if perfect then 3 else 1, true), { Value = 2.2 }):Play()
+		task.delay(1.5, function()
+			av:PivotTo(base)
+			v:Destroy()
+		end)
+	end
+	local fb = head:FindFirstChild("FaceBB")
+	if fb and fb:IsA("BillboardGui") and fb.Enabled then
+		TS:Create(fb, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 3, true), { StudsOffset = Vector3.new(0, 0.8, 0), Size = UDim2.fromScale(4, 4) }):Play()
+	end
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.fromOffset(200, 50)
+	bb.StudsOffset = Vector3.new(0, 4.5, 0)
+	bb.AlwaysOnTop = true
+	bb.LightInfluence = 0
+	bb.Adornee = head
+	bb.Parent = head
+	local l = Instance.new("TextLabel")
+	l.Size = UDim2.fromScale(1, 1)
+	l.BackgroundTransparency = 1
+	l.Font = Enum.Font.GothamBlack
+	l.TextSize = if perfect then 30 else 24
+	l.TextColor3 = if perfect then YEL else Color3.new(1, 1, 1)
+	l.TextStrokeTransparency = 0.1
+	l.Text = if perfect then "おいしい！！" else "いただきます！"
+	l.Parent = bb
+	task.delay(2, function()
+		bb:Destroy()
+	end)
+end
+
+-- かさがぽよんと跳ねる
+-- ===== 手ごたえ（ゆれ・カメラの勢い・速さの線・土けむり）=====
+local Lighting = game:GetService("Lighting")
+local shakeA = 0
+local fovK = 0
+local function shake(a: number)
+	shakeA = math.max(shakeA, a)
+end
+local function kick(k: number)
+	fovK = math.max(fovK, k)
+end
+local speedF = Instance.new("Frame")
+speedF.BackgroundTransparency = 1
+speedF.Size = UDim2.fromScale(1, 1)
+speedF.ClipsDescendants = true
+speedF.ZIndex = 0
+speedF.Parent = gui
+-- 速さの線：画面のまん中から外へ（うしろから追いかける見た目）
+local lines: { { f: Frame, a: number, r: number, v: number } } = {}
+for i = 1, 22 do
+	local f = Instance.new("Frame")
+	f.BorderSizePixel = 0
+	f.BackgroundColor3 = Color3.new(1, 1, 1)
+	f.AnchorPoint = Vector2.new(0.5, 0.5)
+	f.Parent = speedF
+	table.insert(lines, { f = f, a = math.random() * math.pi * 2, r = 0.2 + math.random() * 0.5, v = 0.8 + math.random() * 1.2 })
+end
+local function speedLines(dt: number, amt: number)
+	speedF.Visible = amt > 0.02
+	if not speedF.Visible then
+		return
+	end
+	for _, l in lines do
+		l.r += dt * l.v * (0.5 + amt)
+		if l.r > 0.85 then
+			l.r = 0.18 + math.random() * 0.1
+			l.a = math.random() * math.pi * 2
+		end
+		local cx, cy = math.cos(l.a), math.sin(l.a)
+		l.f.Position = UDim2.fromScale(0.5 + cx * l.r * 0.75, 0.45 + cy * l.r)
+		l.f.Rotation = math.deg(math.atan2(cy, cx * 0.75))
+		l.f.Size = UDim2.fromOffset(40 + amt * 120 * l.r, 3)
+		l.f.BackgroundTransparency = 1 - amt * 0.6 * math.min(1, l.r * 2)
+	end
+end
+local function dust(pos: Vector3, n: number)
+	local p = Instance.new("Part")
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+	p.Transparency = 1
+	p.Size = Vector3.new(1, 1, 1)
+	p.Position = pos
+	p.Parent = workspace
+	local pe = Instance.new("ParticleEmitter")
+	pe.Color = ColorSequence.new(Color3.fromRGB(225, 210, 185))
+	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.2), NumberSequenceKeypoint.new(1, 3.5) })
+	pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
+	pe.Lifetime = NumberRange.new(0.5, 0.9)
+	pe.Speed = NumberRange.new(6, 14)
+	pe.SpreadAngle = Vector2.new(70, 70)
+	pe.EmissionDirection = Enum.NormalId.Top
+	pe.Drag = 4
+	pe.Rate = 0
+	pe.Parent = p
+	pe:Emit(n)
+	task.delay(1.5, function()
+		p:Destroy()
+	end)
+end
+-- コインが左上へ飛んでいく
+local function coinFly(n: number)
+	local from = resF.AbsolutePosition + resF.AbsoluteSize / 2
+	local to = coinL.AbsolutePosition + Vector2.new(10, coinL.AbsoluteSize.Y / 2)
+	for i = 1, n do
+		task.delay(i * 0.05, function()
+			local c = Instance.new("ImageLabel")
+			c.BackgroundTransparency = 1
+			c.Image = IMG.icCoin or ""
+			c.AnchorPoint = Vector2.new(0.5, 0.5)
+			c.Size = UDim2.fromOffset(34, 34)
+			c.Position = UDim2.fromOffset(from.X + math.random(-60, 60), from.Y + math.random(-30, 30))
+			c.ZIndex = 50
+			c.Parent = gui
+			local tw = TS:Create(c, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = UDim2.fromOffset(to.X, to.Y), Size = UDim2.fromOffset(22, 22) })
+			tw:Play()
+			tw.Completed:Connect(function()
+				c:Destroy()
+				coinL.TextSize = 32
+				TS:Create(coinL, TweenInfo.new(0.15), { TextSize = 26 }):Play()
+			end)
+		end)
+	end
+end
+local areaSky: (number, number) -> ()
+do
+	-- エリアごとに空気をかえる（時間・空気の色・もや・色味）
+	local C3 = Color3.new
+	local AFX = {
+		{ t = 14.5, ac = C3(0.85, 0.92, 1), ad = 0.18, tint = C3(1, 0.99, 0.96), sat = 0.25, br = 0.05, amb = C3(0.7, 0.7, 0.75) }, -- 店の前：明るい昼
+		{ t = 16.9, ac = C3(1, 0.82, 0.62), ad = 0.26, tint = C3(1, 0.9, 0.78), sat = 0.32, br = 0.04, amb = C3(0.78, 0.66, 0.58) }, -- 商店街：夕方の金色
+		{ t = 18.6, ac = C3(1, 0.55, 0.45), ad = 0.3, tint = C3(1, 0.82, 0.75), sat = 0.4, br = 0.02, amb = C3(0.75, 0.5, 0.5) }, -- お祭り通り：夕やけの赤
+		{ t = 10.2, ac = C3(0.72, 0.87, 1), ad = 0.3, tint = C3(0.9, 0.97, 1), sat = 0.22, br = 0.06, amb = C3(0.62, 0.72, 0.82) }, -- 港：朝の青
+		{ t = 12.5, ac = C3(0.75, 0.95, 1), ad = 0.15, tint = C3(1, 1, 0.92), sat = 0.38, br = 0.08, amb = C3(0.8, 0.8, 0.72) }, -- 砂浜：まぶしい夏
+		{ t = 13.5, ac = C3(0.7, 0.9, 0.7), ad = 0.4, tint = C3(0.88, 1, 0.88), sat = 0.2, br = 0.02, amb = C3(0.55, 0.7, 0.55) }, -- 竹林：みどりのかげ
+		{ t = 12, ac = C3(0.92, 0.96, 0.95), ad = 0.42, tint = C3(0.94, 1, 0.94), sat = 0.12, br = 0.04, amb = C3(0.66, 0.74, 0.68) }, -- 山の上：きり
+		{ t = 16.2, ac = C3(1, 0.75, 0.55), ad = 0.34, tint = C3(1, 0.88, 0.75), sat = 0.35, br = 0.03, amb = C3(0.8, 0.62, 0.5) }, -- 温泉郷：秋の夕方
+		{ t = 11, ac = C3(0.85, 0.92, 1), ad = 0.38, tint = C3(0.9, 0.95, 1.05), sat = 0.05, br = 0.06, amb = C3(0.75, 0.8, 0.9) }, -- 雪山：白と青
+		{ t = 13, ac = C3(1, 0.88, 0.96), ad = 0.22, tint = C3(1, 0.94, 1), sat = 0.12, br = 0.04, amb = C3(0.85, 0.8, 0.9) }, -- 雲の上：パステル
+		{ t = 22.5, ac = C3(0.35, 0.25, 0.7), ad = 0.32, tint = C3(0.85, 0.8, 1.05), sat = 0.3, br = 0.03, amb = C3(0.45, 0.38, 0.7) }, -- 天の川：星空のむらさき
+		{ t = 21, ac = C3(0.3, 0.3, 0.45), ad = 0.25, tint = C3(0.85, 0.88, 1), sat = 0.02, br = 0.02, amb = C3(0.45, 0.45, 0.55) }, -- 月：しずかな夜
+	}
+	local atmo = Lighting:FindFirstChildOfClass("Atmosphere")
+	local cc = Lighting:FindFirstChildOfClass("ColorCorrectionEffect")
+	function areaSky(x: number, dt: number)
+		local _, ai = Cfg.areaAt(x)
+		local w = AFX[ai] or AFX[1]
+		local k = 1 - math.exp(-dt * 1.5)
+		Lighting.ClockTime += (w.t - Lighting.ClockTime) * k
+		Lighting.OutdoorAmbient = Lighting.OutdoorAmbient:Lerp(w.amb, k)
+		if atmo then
+			atmo.Color = atmo.Color:Lerp(w.ac, k)
+			atmo.Density += (w.ad - atmo.Density) * k
+		end
+		if cc then
+			cc.TintColor = cc.TintColor:Lerp(w.tint:Lerp(Color3.new(1, 1, 1), 0.25), k)
+			cc.Saturation += (math.max(w.sat, 0.25) - cc.Saturation) * k
+			cc.Brightness += (w.br - cc.Brightness) * k
+		end
+	end
+end
+RunService.RenderStepped:Connect(function(dt)
+	-- 店にいるときは もとの空気へもどす
+	if mode == "idle" or mode == "aim" then
+		areaSky(0, dt)
+	end
+end)
+
+local function bounceFx(i: number)
+	local w = workspace:FindFirstChild("SF_World")
+	local f = w and w:FindFirstChild("Bouncers")
+	local top = f and f:FindFirstChild("b" .. i) :: BasePart?
+	if top then
+		local s0 = top.Size
+		top.Size = Vector3.new(s0.X * 0.5, s0.Y * 1.2, s0.Z * 1.2)
+		TS:Create(top, TweenInfo.new(0.35, Enum.EasingStyle.Elastic), { Size = s0 }):Play()
+	end
+end
+
+-- ===== 自分の投げ =====
+local gPhase = 0
+local gVal = 0.5
+local st: Flight.State? = nil
+local taps: { number } = {}
+local tapReq = false
+local acc = 0
+local prevX, prevY = 0, 0
+local lastHundred = 0
+local gateShown = false
+local camY = 0
+local sushi: Model? = nil
+local spin = 0
+local camPos = Vector3.zero
+local lastRes: any = nil
+-- 時間の演出：ヒットストップ（一瞬とめる）とスロー
+local stopT, slowT, slowK = 0, 0, 1
+-- 画面が一瞬白く光る
+local flashF = Instance.new("Frame")
+flashF.BackgroundColor3 = Color3.new(1, 1, 1)
+flashF.BackgroundTransparency = 1
+flashF.BorderSizePixel = 0
+flashF.Size = UDim2.fromScale(1, 1)
+flashF.ZIndex = 40
+flashF.Parent = gui
+local function flash(a: number)
+	flashF.BackgroundTransparency = 1 - a
+	TS:Create(flashF, TweenInfo.new(0.25), { BackgroundTransparency = 1 }):Play()
+end
+local function hitStop(t: number)
+	stopT = math.max(stopT, t)
+end
+local function slowMo(t: number, k: number)
+	slowT, slowK = t, k
+end
+local camX, camZ = 0, 13
+local bestAt = 0
+local areaNow = 1
+local recDone = false
+local predDone = false
+local focusX: number? = nil
+
+local itemsReset: () -> ()
+local itemGot: (number, number) -> ()
+do
+	-- ===== 空中の金の皿 =====
+	local itemF = Instance.new("Folder")
+	itemF.Name = "SF_Items"
+	itemF.Parent = workspace
+	local itemP: { BasePart } = {}
+	for k, v in Cfg.ITEMS do
+		local p = Instance.new("Part")
+		p.Shape = Enum.PartType.Cylinder
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+		p.CastShadow = false
+		p.Size = Vector3.new(0.5, 3.2, 3.2)
+		p.Color = Color3.fromRGB(255, 200, 50)
+		p.Material = Enum.Material.SmoothPlastic
+		p.CFrame = CFrame.new(v.X, Cfg.visY(v.Y), 0)
+		p.Parent = itemF
+		local c = Instance.new("Part")
+		c.Shape = Enum.PartType.Cylinder
+		c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch = true, false, false, false
+		c.CastShadow = false
+		c.Size = Vector3.new(0.55, 1.8, 1.8)
+		c.Color = Color3.fromRGB(255, 240, 160)
+		c.Material = Enum.Material.Neon
+		c.CFrame = CFrame.new(v.X, Cfg.visY(v.Y), 0)
+		c.Name = "C"
+		c.Parent = p
+		itemP[k] = p
+	end
+	local itemT = 0
+	RunService.RenderStepped:Connect(function(dt)
+		itemT += dt
+		local cx = cam.CFrame.Position.X
+		local cf = CFrame.Angles(0, math.sin(itemT * 2) * 0.6, 0)
+		for k, v in Cfg.ITEMS do
+			if v.X > cx - 10 and v.X < cx + 160 then
+				local p = itemP[k]
+				local c2 = CFrame.new(v.X, Cfg.visY(v.Y) + math.sin(itemT * 3 + k) * 0.4, 0) * cf
+				p.CFrame = c2
+				local inner = p:FindFirstChild("C") :: BasePart
+				inner.CFrame = c2
+			end
+		end
+	end)
+	function itemsReset()
+		for _, p in itemP do
+			p.Transparency = 0
+			local inner = p:FindFirstChild("C") :: BasePart
+			inner.Transparency = 0
+		end
+	end
+	function itemGot(k: number, n: number)
+		local p = itemP[k]
+		if p then
+			p.Transparency = 1
+			local inner = p:FindFirstChild("C") :: BasePart
+			inner.Transparency = 1
+		end
+		sfx("sfx_coin", 0.35)
+		mulL.Visible = true
+		mulL.Text = "×" .. string.format("%.2f", 1 + math.min(n, Cfg.ITEM_MAX) * Cfg.ITEM_BONUS) .. " <font size=\"16\">金の皿 " .. n .. "まい</font>"
+		mulL.TextSize = 50
+		TS:Create(mulL, TweenInfo.new(0.2, Enum.EasingStyle.Back), { TextSize = 38 }):Play()
+	end
+end
+local Cine: any = {}
+local function setIdle()
+	mainB.AnchorPoint = Vector2.new(1, 1)
+	mainB.Position = UDim2.new(1, -170, 1, -40)
+	mode = "idle"
+	cam.FieldOfView = 70
+	speedF.Visible = false
+	gauge.Visible = false
+	distL.Visible = false
+	bannerF.Visible = false
+	mulL.Visible = false
+	barF.Visible = false
+	resF.Visible = false
+	info.Visible = true
+	mainL.Text = "投げる！"
+	mainLook("btnThrow", false)
+	if Cine.reset then
+		Cine.reset()
+	end
+	if sushi then
+		sushi:Destroy()
+		sushi = nil
+	end
+	-- カメラを自分のキャラのうしろに戻してから、ふつうのカメラへ
+	do
+		local ch = me.Character
+		local hrp = ch and ch:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+		if hrp and cam.CameraType == Enum.CameraType.Scriptable then
+			local back = hrp.CFrame.LookVector * -12 + Vector3.new(0, 6, 0)
+			cam.CFrame = CFrame.lookAt(hrp.Position + back, hrp.Position)
+		end
+		if hum then
+			cam.CameraSubject = hum
+		end
+	end
+	cam.CameraType = Enum.CameraType.Custom
+end
+
+-- ===== 投げるシーンの演出（場面の切りかえ・ねらうカメラ・投げた瞬間の止め絵とアップ）=====
+do
+	-- 画面のはしまで（切りかきの横も）うめる専用の画面
+	local cg = Instance.new("ScreenGui")
+	cg.Name = "SF_Cine"
+	cg.ResetOnSpawn = false
+	cg.IgnoreGuiInset = true
+	cg.ScreenInsets = Enum.ScreenInsets.None
+	cg.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	cg.DisplayOrder = 5
+	cg.Parent = pgui
+	-- 映画のような上下の黒い帯
+	local barT = Instance.new("Frame")
+	barT.BackgroundColor3 = Color3.new(0, 0, 0)
+	barT.BorderSizePixel = 0
+	barT.Size = UDim2.new(1, 0, 0, 0)
+	barT.ZIndex = 35
+	barT.Parent = cg
+	local barB = barT:Clone()
+	barB.AnchorPoint = Vector2.new(0, 1)
+	barB.Position = UDim2.fromScale(0, 1)
+	barB.Parent = cg
+	local function bars(on: boolean)
+		local h = if on then UDim2.new(1, 0, 0.09, 0) else UDim2.new(1, 0, 0, 0)
+		TS:Create(barT, TweenInfo.new(0.3, Enum.EasingStyle.Quad), { Size = h }):Play()
+		TS:Create(barB, TweenInfo.new(0.3, Enum.EasingStyle.Quad), { Size = h }):Play()
+	end
+	Cine.bars = bars
+	-- 場面の切りかえ：木の戸が左右から閉じて、開く（まん中に寿司のマーク）
+	local wipeL = Instance.new("Frame")
+	wipeL.BackgroundColor3 = Color3.fromRGB(122, 80, 44)
+	wipeL.BorderSizePixel = 0
+	wipeL.Size = UDim2.fromScale(0.5, 1)
+	wipeL.Position = UDim2.fromScale(-0.5, 0)
+	wipeL.ZIndex = 38
+	wipeL.Parent = cg
+	local edge = Instance.new("Frame")
+	edge.BackgroundColor3 = Color3.fromRGB(70, 42, 20)
+	edge.BorderSizePixel = 0
+	edge.Size = UDim2.new(0, 10, 1, 0)
+	edge.Position = UDim2.new(1, -10, 0, 0)
+	edge.Parent = wipeL
+	local wipeR = wipeL:Clone()
+	wipeR.Position = UDim2.fromScale(1, 0)
+	local e2 = wipeR:FindFirstChildOfClass("Frame")
+	if e2 then
+		e2.Position = UDim2.new(0, 0, 0, 0)
+	end
+	wipeR.Parent = cg
+	local mark = Instance.new("ImageLabel")
+	mark.BackgroundTransparency = 1
+	mark.Image = IMG.btnThrow or ""
+	mark.Size = UDim2.fromOffset(0, 0)
+	mark.AnchorPoint = Vector2.new(0.5, 0.5)
+	mark.Position = UDim2.fromScale(0.5, 0.5)
+	mark.ZIndex = 39
+	mark.Parent = cg
+	-- 閉じた状態から 開ける（カメラはもう切りかわっている）
+	function Cine.wipeOpen()
+		wipeL.Position = UDim2.fromScale(0, 0)
+		wipeR.Position = UDim2.fromScale(0.5, 0)
+		mark.Size = UDim2.fromOffset(150, 150)
+		mark.ImageTransparency = 0
+		mark.Rotation = -15
+		TS:Create(mark, TweenInfo.new(0.22, Enum.EasingStyle.Back), { Rotation = 0, Size = UDim2.fromOffset(180, 180) }):Play()
+		task.delay(0.22, function()
+			TS:Create(wipeL, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = UDim2.fromScale(-0.5, 0) }):Play()
+			TS:Create(wipeR, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = UDim2.fromScale(1, 0) }):Play()
+			TS:Create(mark, TweenInfo.new(0.2), { ImageTransparency = 1, Size = UDim2.fromOffset(260, 260) }):Play()
+		end)
+	end
+
+	-- ねらう：横の低いところから、うしろの定位置へ ゆっくり回りこむ
+	local aimT = 0
+	local AIM_POS = Vector3.new(0.8, 8.5, 3)
+	local AIM_AT = Vector3.new(30, 6.5, 0)
+	function Cine.aimStart()
+		aimT = 0
+		bars(true)
+		Cine.wipeOpen()
+	end
+	function Cine.aim(dt: number, g: number)
+		aimT += dt
+		local L = Cfg.LAUNCH
+		local k = math.clamp(aimT / 1.1, 0, 1)
+		k = 1 - (1 - k) ^ 3
+		-- 最初は 寿司の横・低め（アップ）→ うしろの定位置
+		local p0 = Vector3.new(L.X + 3, L.Y + 0.6, 9)
+		local a0 = Vector3.new(L.X, L.Y + 0.6, 0)
+		local pos = p0:Lerp(AIM_POS, k)
+		local at = a0:Lerp(AIM_AT, k)
+		-- 回りこんだら カメラは止める（メーターに集中できるように）
+		local _ = g
+		cam.CFrame = CFrame.lookAt(pos, at)
+		cam.FieldOfView = 70
+	end
+
+	-- 投げた瞬間：止め絵のアップ → いっきに引いて追いかけるカメラへ
+	local flyT = 99
+	local ring: BasePart? = nil
+	function Cine.launch(q: number, perfect: boolean)
+		flyT = 0
+		local L = Cfg.LAUNCH
+		-- しょうげきの輪
+		local r = Instance.new("Part")
+		r.Anchored, r.CanCollide, r.CanQuery, r.CanTouch, r.CastShadow = true, false, false, false, false
+		r.Shape = Enum.PartType.Cylinder
+		r.Material = Enum.Material.Neon
+		r.Color = if perfect then Color3.fromRGB(255, 220, 80) else Color3.fromRGB(255, 255, 255)
+		r.Size = Vector3.new(0.2, 2, 2)
+		r.CFrame = CFrame.new(L.X + 1, L.Y, 0) * CFrame.Angles(0, 0, 0)
+		r.Transparency = 0.1
+		r.Parent = workspace
+		TS:Create(r, TweenInfo.new(0.45, Enum.EasingStyle.Quad), { Size = Vector3.new(0.2, 18, 18), Transparency = 1 }):Play()
+		task.delay(0.5, function()
+			r:Destroy()
+		end)
+		ring = r
+		-- 火花
+		local sp = Instance.new("Part")
+		sp.Anchored, sp.CanCollide, sp.CanQuery, sp.CanTouch = true, false, false, false
+		sp.Transparency = 1
+		sp.Size = Vector3.new(1, 1, 1)
+		sp.CFrame = CFrame.new(L.X + 1, L.Y, 0)
+		sp.Parent = workspace
+		local pe = Instance.new("ParticleEmitter")
+		pe.Texture = IMG.tx_dot or ""
+		pe.Color = ColorSequence.new(if perfect then Color3.fromRGB(255, 210, 60) else Color3.fromRGB(255, 255, 255))
+		pe.LightEmission = 1
+		pe.Size = NumberSequence.new(0.6, 0)
+		pe.Lifetime = NumberRange.new(0.3, 0.6)
+		pe.Speed = NumberRange.new(25, 45)
+		pe.SpreadAngle = Vector2.new(180, 180)
+		pe.Rate = 0
+		pe.Parent = sp
+		pe:Emit(if perfect then 60 else 30)
+		task.delay(1, function()
+			sp:Destroy()
+		end)
+		-- 寿司の 光の尾
+		if sushi then
+			local rice = (sushi :: Model):FindFirstChild("Rice") :: BasePart?
+			if rice then
+				local a0 = Instance.new("Attachment")
+				a0.Position = Vector3.new(0, 0.7, 0)
+				a0.Parent = rice
+				local a1 = Instance.new("Attachment")
+				a1.Position = Vector3.new(0, -0.7, 0)
+				a1.Parent = rice
+				local tr = Instance.new("Trail")
+				tr.Attachment0, tr.Attachment1 = a0, a1
+				tr.Lifetime = 0.35
+				tr.LightEmission = 0.8
+				tr.Color = ColorSequence.new(if perfect then Color3.fromRGB(255, 220, 90) else Color3.new(1, 1, 1))
+				tr.Transparency = NumberSequence.new(0.2, 1)
+				tr.WidthScale = NumberSequence.new(1, 0)
+				tr.Parent = rice
+			end
+		end
+		-- 投げの できばえ
+		if not perfect then
+			if q >= 0.85 then
+				popText("ナイス！", YEL)
+			elseif q >= 0.65 then
+				popText("グッド", CREAM)
+			else
+				popText("おしい…", Color3.fromRGB(200, 200, 210))
+			end
+		end
+		task.delay(1.2, function()
+			if mode == "fly" then
+				bars(false)
+			end
+		end)
+	end
+	-- 飛びはじめのカメラ：止め絵のアップ（0.18 秒）→ 0.45 秒で追いかけカメラへ
+	function Cine.fly(dt: number, chase: CFrame, sp: Vector3): CFrame
+		flyT += dt
+		if flyT > 0.65 then
+			return chase
+		end
+		local close = CFrame.lookAt(sp + Vector3.new(2.2, 1.0, 5.5), sp + Vector3.new(1.5, 0.3, 0))
+		if flyT < 0.18 then
+			cam.FieldOfView = 55
+			return close
+		end
+		local k = math.clamp((flyT - 0.18) / 0.47, 0, 1)
+		k = k * k * (3 - 2 * k)
+		cam.FieldOfView = 55 + (cam.FieldOfView - 55) * k
+		return close:Lerp(chase, k)
+	end
+	function Cine.reset()
+		flyT = 99
+		bars(false)
+		if Cine.revealClean then
+			Cine.revealClean()
+		end
+		if ring then
+			ring = nil
+		end
+	end
+end
+
+local function startAim()
+	if not prof or mode ~= "idle" or not Cine.near then
+		return
+	end
+	mode = "aim"
+	sfx("sfx_tap")
+	barShow(false)
+	barSet(Cfg.LAUNCH.X)
+	gPhase = 0
+	gauge.Visible = true
+	upF.Visible = false
+	mainL.Text = "とめる！"
+	mainLook("btnThrow", false)
+	sushi = makeSushi(false)
+	placeSushi(sushi :: Model, Cfg.LAUNCH.X, Cfg.LAUNCH.Y, 0)
+	cam.CameraType = Enum.CameraType.Scriptable
+	-- うしろからコースの先を見る（演出で 横から回りこむ）
+	camPos = Vector3.new(0.8, 8.5, 3)
+	cam.CFrame = CFrame.lookAt(camPos, Vector3.new(30, 6.5, 0))
+	Cine.aimStart()
+end
+
+local function launch()
+	mode = "fly"
+	sfx("sfx_stop")
+	sfx("sfx_throw", 0.7)
+	gauge.Visible = false
+	st = Flight.new(prof.arm, wasE(), gVal, Cfg.gateX(prof.gate or 1), Cfg.yakumi(prof.yk).mul)
+	barShow(true, Cfg.gateX(prof.gate or 1))
+	prevX, prevY = Cfg.LAUNCH.X, Cfg.LAUNCH.Y
+	gateShown = false
+	lastHundred = 0
+	kick(1.2)
+	shake(0.6)
+	hitStop(0.18)
+	flash(0.35)
+	do
+		local q, pf = Flight.quality(gVal)
+		Cine.launch(q, pf)
+	end
+	slowT = 0
+	camX = Cfg.LAUNCH.X
+	camZ = 13
+	camY = camPos.Y - 1
+	bestAt = if prof then prof.best or 0 else 0
+	recDone = false
+	areaNow = 1
+	itemsReset()
+	predDone = false
+	focusX = nil
+	taps = {}
+	tapReq = false
+	acc = 0
+	spin = 0
+	distL.Visible = true
+	info.Visible = false
+	bannerF.Visible = true
+	setBanner(1)
+	mulL.Visible = false
+	mainLook("btnWasabi", false)
+	mainL.Text = Cfg.yakumi(prof.yk).n .. " ×" .. (wasE() + 1)
+	-- 飛んでいるあいだは わさびボタンを右下へ（寿司が見えるように）
+	mainB.AnchorPoint = Vector2.new(1, 1)
+	mainB.Position = UDim2.new(1, -170, 1, -40)
+	setFace(sushi, 4)
+	if (st :: Flight.State).perfect then
+		popText("パーフェクト！", nil, "fxSpark")
+		flashFace(sushi, 6, 0.9)
+	end
+end
+
+local function landed()
+	local s = st :: Flight.State
+	mode = "land"
+	local r = Flight.finish(s)
+	info.Visible = true
+	mainL.Text = "…"
+	speedF.Visible = false
+	dust(Vector3.new(s.x, 0.6, 0), if r.cust then 14 else 30)
+	shake(if r.cust then 0.3 else 0.7)
+	mainLook("btnWasabi", true)
+	if r.cust then
+		sfx(if r.catchPerfect then "sfx_perfect" else "sfx_catch", 0.7)
+		kick(if r.catchPerfect then 1 else 0.5)
+		-- 寿司は地面に残す（このあと お客さんが歩いてきて食べる）
+		if sushi then
+			Cine.landSushi = sushi
+			sushi = nil
+		end
+		Cine.landX = s.x
+	else
+		sfx("sfx_miss")
+		setFace(sushi, 8)
+	end
+	ev:FireServer({ t = "throw", g = gVal, taps = taps })
+	-- 結果が来なかったときのため
+	local myRes = lastRes
+	task.delay(5, function()
+		if mode == "land" and lastRes == myRes then
+			setIdle()
+		end
+	end)
+end
+
+local function onMain()
+	if mode == "idle" then
+		startAim()
+	elseif mode == "aim" then
+		launch()
+	elseif mode == "fly" then
+		tapReq = true
+	end
+end
+mainB.Activated:Connect(onMain)
+UIS.InputBegan:Connect(function(input, gp)
+	if gp then
+		return
+	end
+	if input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.E then
+		onMain()
+	elseif mode == "aim" and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) then
+		-- ゲージ中は 画面のどこをタップしても止まる
+		onMain()
+	end
+end)
+
+RunService.RenderStepped:Connect(function(dt)
+	if mode == "aim" then
+		gPhase += dt * 1.5
+		gVal = 1 - math.abs((gPhase % 2) - 1)
+		needle.Position = UDim2.fromScale(0.5, 1 - gVal)
+		Cine.aim(dt, gVal)
+	elseif mode == "fly" and st then
+		local s = st :: Flight.State
+		local sdt = dt
+		if stopT > 0 then
+			stopT -= dt
+			sdt = 0
+		elseif slowT > 0 then
+			slowT -= dt
+			sdt = dt * slowK
+		end
+		acc += math.min(sdt, 0.1)
+		while acc >= Flight.DT and not s.done do
+			acc -= Flight.DT
+			prevX, prevY = s.x, s.y
+			local used, hit, gotIt = Flight.step(s, tapReq)
+			if gotIt then
+				itemGot(gotIt, s.pick)
+			end
+			tapReq = false
+			if used then
+				table.insert(taps, s.frame)
+				local left = s.was - s.used
+				mainL.Text = Cfg.yakumi(prof and prof.yk).n .. " ×" .. left
+				if left <= 0 then
+					mainLook("btnWasabi", true)
+				end
+				popText(Cfg.yakumi(prof and prof.yk).n .. "ブースト！", Cfg.yakumi(prof and prof.yk).col, "fxSplash")
+				predDone = false
+				focusX = nil
+				flashFace(sushi, 7, 0.6)
+				sfx("sfx_wasabi")
+				kick(1)
+				shake(0.4)
+				local rice = sushi and (sushi :: Model):FindFirstChild("Rice")
+				local pe = rice and rice:FindFirstChild("Wasabi")
+				if pe and pe:IsA("ParticleEmitter") then
+					pe.Color = ColorSequence.new(Cfg.yakumi(prof and prof.yk).col)
+					pe:Emit(30)
+				end
+			end
+			if s.gateHit and not gateShown then
+				gateShown = true
+				sfx("sfx_gate", 0.8)
+				shake(1.4)
+				popText("ゴン！ ゲートが閉まってる", RED)
+				flashFace(sushi, 8, 1.2)
+			end
+			if hit then
+				bounceFx(hit)
+				sfx("sfx_bounce", 0.9)
+				hitStop(0.12)
+				shake(0.7)
+				kick(0.6)
+				popText("ぽよーん！", Color3.fromRGB(255, 150, 200))
+				flashFace(sushi, 5, 0.5)
+			end
+		end
+		-- 60 コマの計算のあいだを なめらかにつなぐ（カメラのガタガタ防止）
+		local a = if s.done then 1 else math.clamp(acc / Flight.DT, 0, 1)
+		local rx = prevX + (s.x - prevX) * a
+		local ry = Cfg.visY(prevY + (s.y - prevY) * a)
+		spin += dt
+		if sushi then
+			-- くるくる回すと顔が見えないので、ゆらゆら傾けるだけ（上がるときは上向き）
+			local tilt = math.clamp(s.vy / 60, -0.5, 0.5) + math.sin(spin * 7) * 0.15
+			placeSushi(sushi :: Model, rx, ry, if s.done then 0 else tilt)
+		end
+		local dm = math.floor(math.max(0, s.x - Cfg.LAUNCH.X))
+		if dm // 100 > lastHundred then
+			-- 100m ごとに数字がぽんっ
+			lastHundred = dm // 100
+			distL.TextSize = 64
+			TS:Create(distL, TweenInfo.new(0.25, Enum.EasingStyle.Back), { TextSize = 48 }):Play()
+		end
+		distL.Text = dm .. " m"
+		barSet(rx)
+		-- 新しいエリアに入ったら名前を大きく
+		local _, ai = Cfg.areaAt(rx)
+		if ai ~= areaNow then
+			areaNow = ai
+			setBanner(ai)
+			if ai > 1 then
+				flash(0.15)
+				sfx("sfx_lane", 0.4)
+			end
+		end
+		-- 自己ベストの線をこえた瞬間：スローで「新記録！」
+		if not recDone and bestAt >= 30 and dm > bestAt and not s.done then
+			recDone = true
+			slowMo(1.0, 0.25)
+			flash(0.3)
+			kick(0.8)
+			sfx("sfx_perfect", 0.6)
+			popText("新記録！", YEL, "fxSpark")
+		end
+		-- 落ちてきたら先読み：お客さんがキャッチしそうならスローで寄る
+		if not predDone and not s.done and s.vy < 0 and s.y < 10 then
+			predDone = true
+			local c = table.clone(s)
+			c.bounced = table.clone(s.bounced)
+			c.gotI = table.clone(s.gotI)
+			local n = 0
+			while not c.done and n < 3000 do
+				Flight.step(c, false)
+				n += 1
+			end
+			local r = Flight.finish(c)
+			if r.cust then
+				focusX = r.x
+				slowMo(if r.catchPerfect then 1.2 else 0.8, if r.catchPerfect then 0.25 else 0.4)
+			end
+		end
+		areaSky(rx, dt)
+		-- 速さの線とカメラの勢い
+		local spd = math.sqrt(s.vx * s.vx + s.vy * s.vy)
+		speedLines(dt, if s.done then 0 else math.clamp((spd - 35) / 50, 0, 1))
+		fovK = math.max(0, fovK - dt * 1.6)
+		shakeA = math.max(0, shakeA - dt * 2.5)
+		cam.FieldOfView = 70 + fovK * 14 + math.clamp((spd - 40) / 8, 0, 6)
+		-- カメラ：横から追いかける
+		-- 横はぴったり付いていき、高さだけふんわり
+		-- 寿司が画面のまん中より少し上に来るように（下のボタンに隠れない）
+		local k = 1 - math.exp(-dt * 12)
+		camY += (ry + 1.5 - camY) * k
+		-- 横は少しだけ遅れてついていく（スピード感）
+		camX += (rx - camX) * (1 - math.exp(-dt * 9))
+		camX = math.clamp(camX, rx - 3, rx + 1)
+		-- 高く・速いほど引いて広く見せる。キャッチの直前は寄る
+		local wantZ = 12 + math.clamp(ry / 6, 0, 4) + math.clamp((spd - 30) / 10, 0, 4)
+		if focusX and not s.done then
+			wantZ = 9
+		end
+		camZ += (wantZ - camZ) * (1 - math.exp(-dt * 3))
+		-- うしろ・少し上・少し横から追いかける
+		camPos = Vector3.new(camX - camZ, camY + 1, 3)
+		local sh = Vector3.new(math.random() - 0.5, math.random() - 0.5, 0) * shakeA * 1.2
+		local chase = CFrame.lookAt(camPos + sh, Vector3.new(camX + 25, camY - 4, 0) + sh * 0.5)
+		cam.CFrame = Cine.fly(dt, chase, Vector3.new(rx, ry, 0))
+		if s.done then
+			landed()
+		end
+	end
+end)
+
+local function showRes(m: any)
+	lastRes = m
+	resF.Visible = true
+	resD.Text = math.floor(m.dist) .. " m"
+	if m.cust then
+		local who = Cfg.custWho(m.cust)
+		local cm = custModel(m.cust)
+		local nm = cm and cm:GetAttribute("N")
+		resW.Text = (if type(nm) == "string" then nm else who.n) .. "がキャッチ！" .. (if m.cp then "　ぴったり ×2" else "")
+	else
+		resW.Text = "とどかなかった…"
+	end
+	-- 0 からカウントアップ
+	local total = m.dc + m.pay
+	local nv = Instance.new("NumberValue")
+	nv.Changed:Connect(function(v)
+		resC.Text = "+" .. math.floor(v + 0.5) .. " コイン"
+	end)
+	resC.Text = "+0 コイン"
+	local tw = TS:Create(nv, TweenInfo.new(0.7, Enum.EasingStyle.Quad), { Value = total })
+	tw:Play()
+	tw.Completed:Connect(function()
+		resC.Text = "+" .. total .. " コイン"
+		resC.TextSize = 40
+		TS:Create(resC, TweenInfo.new(0.2, Enum.EasingStyle.Back), { TextSize = 32 }):Play()
+		nv:Destroy()
+	end)
+	distL.Visible = false
+	task.delay(0.4, function()
+		sfx("sfx_coin", 0.5)
+		coinFly(math.clamp(math.floor((m.dc + m.pay) / 20) + 4, 4, 12))
+	end)
+	resB.Text = if m.nb then "自己ベスト更新！" elseif m.gate then "ゲートにゴン！ コインで開けよう" else ""
+	if resB.Text == "" and (m.picks or 0) > 0 then
+		resB.Text = "金の皿 " .. m.picks .. "まい　コイン ×" .. string.format("%.2f", 1 + math.min(m.picks, Cfg.ITEM_MAX) * Cfg.ITEM_BONUS)
+	end
+	for _, c in netaRow:GetChildren() do
+		if c:IsA("GuiObject") then
+			c:Destroy()
+		end
+	end
+	for _, k in (m.got or {}) do
+		local id, tier = Cfg.parseKey(k)
+		if id then
+			local f = Instance.new("Frame")
+			f.BackgroundTransparency = 1
+			f.Size = UDim2.fromOffset(150, 56)
+			f.Parent = netaRow
+			sushiVP(f, k, 56, UDim2.new(), true)
+			local l = txt(f, UDim2.new(1, -58, 1, 0), UDim2.fromOffset(58, 0), 15, if tier > 0 then Cfg.TIER_COL[tier + 1] else CREAM)
+			l.TextXAlignment = Enum.TextXAlignment.Left
+			l.Text = Cfg.netaName(k) .. "\nゲット！"
+			if tier >= 2 and not m.revealed then
+				sfx("sfx_glow", 0.8)
+				popText(Cfg.TIER_NAME[tier + 1] .. "のネタ！", Cfg.TIER_COL[tier + 1], "fxSpark")
+			end
+		end
+	end
+	resF.Size = UDim2.fromOffset(300, 160)
+	TS:Create(resF, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Size = UDim2.fromOffset(380, 200) }):Play()
+	task.delay(2.6, function()
+		if lastRes == m and mode == "land" then
+			setIdle()
+		end
+	end)
+end
+
+-- ===== ほかの人の投げ（同じ手順で飛ばす）=====
+local function replay(m: any)
+	local s = Flight.new(m.arm or 0, m.was or 0, m.g or 0.5, m.gx, m.ym)
+	local set: { [number]: boolean } = {}
+	for _, f in (m.taps or {}) do
+		set[f] = true
+	end
+	local sm = makeSushi(true)
+	setFace(sm, 4)
+	local a = 0
+	local sp = 0
+	local conn: RBXScriptConnection
+	conn = RunService.Heartbeat:Connect(function(dt)
+		a += math.min(dt, 0.1)
+		while a >= Flight.DT and not s.done do
+			a -= Flight.DT
+			local _, hit = Flight.step(s, set[s.frame + 1] == true)
+			if hit then
+				bounceFx(hit)
+			end
+		end
+		sp -= dt * 9
+		placeSushi(sm, s.x, Cfg.visY(s.y), sp)
+		if s.done then
+			conn:Disconnect()
+			-- ほかの人の寿司：落ちたら消えるだけ（お客さんの演出は自分の投げだけ）
+			task.delay(0.2, function()
+				sm:Destroy()
+			end)
+		end
+	end)
+end
+
+-- 特上はキラッ、光るはピカピカ
+local function glowUp(sm: Model, tier: number, fx: boolean?)
+	-- 寿司ぜんぶ（シャリ・ネタ・かざり）をレアの色に。もとの明るさは残して もようが見えるように
+	local rice = sm:FindFirstChild("Rice") :: BasePart?
+	if not rice or tier <= 0 then
+		return
+	end
+	local parts: { BasePart } = {}
+	for _, d in sm:GetChildren() do
+		if d:IsA("BasePart") and not d:GetAttribute("Hid") then
+			table.insert(parts, d)
+		end
+	end
+	local lums: { number } = {}
+	for i, p in parts do
+		local c = p.Color
+		lums[i] = math.clamp((c.R + c.G + c.B) / 3, 0, 1)
+		if tier == 1 then
+			-- 金：こい金〜白っぽい金。きらっと反射
+			p.Color = Color3.fromRGB(150, 95, 15):Lerp(Color3.fromRGB(255, 236, 150), lums[i])
+			p.Material = Enum.Material.Foil
+			p.Reflectance = 0.45
+		elseif tier == 2 then
+			-- ダイヤ：すきとおった青い水晶
+			p.Color = Color3.fromRGB(30, 80, 210):Lerp(Color3.fromRGB(190, 240, 255), lums[i])
+			p.Material = Enum.Material.Glass
+			p.Reflectance = 0.5
+			p.Transparency = math.max(p.Transparency, 0.12)
+		else
+			p.Material = Enum.Material.Glass
+			p.Reflectance = 0.35
+		end
+	end
+	-- 光のまく（ゆらゆら動く まく）
+	local shells: { BasePart } = {}
+	for _, nm in { "Rice", "Neta", "Nori" } do
+		local src = sm:FindFirstChild(nm) :: BasePart?
+		if src and not src:GetAttribute("Hid") and src.Transparency < 1 then
+			local sh = Instance.new("Part")
+			sh.Name = "Aura"
+			sh.Anchored, sh.CanCollide, sh.CanQuery, sh.CanTouch, sh.CastShadow = true, false, false, false, false
+			sh.Shape = src.Shape
+			sh.Size = src.Size * 1.12 + Vector3.new(0.12, 0.12, 0.12)
+			sh.CFrame = src.CFrame
+			sh.Material = Enum.Material.ForceField
+			sh.Color = Cfg.TIER_COL[tier + 1]
+			sh.Transparency = 0
+			sh:SetAttribute("Off", rice.CFrame:ToObjectSpace(src.CFrame))
+			sh.Parent = sm
+			table.insert(shells, sh)
+		end
+	end
+	if tier == 3 then
+		-- 虹：パーツごとに少しずつずれた色が 流れていく
+		local cn: RBXScriptConnection
+		cn = RunService.Heartbeat:Connect(function()
+			if not rice.Parent then
+				cn:Disconnect()
+				return
+			end
+			local t = os.clock() * 0.3
+			for i, p in parts do
+				p.Color = Color3.fromHSV((t + i * 0.09) % 1, 0.55, 0.6 + 0.4 * lums[i])
+			end
+			for i, p in shells do
+				p.Color = Color3.fromHSV((t + 0.5 + i * 0.2) % 1, 0.8, 1)
+			end
+		end)
+	end
+	if fx == false then
+		return
+	end
+	local col = Cfg.TIER_COL[tier + 1]
+	local pe = Instance.new("ParticleEmitter")
+	pe.Texture = IMG.fxSpark or ""
+	pe.Color = if tier == 3 then ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 90, 90)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(90, 255, 140)), ColorSequenceKeypoint.new(1, Color3.fromRGB(110, 140, 255)) }) else ColorSequence.new(col)
+	pe.LightEmission = 1
+	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 0.4 + tier * 0.2), NumberSequenceKeypoint.new(1, 0) })
+	pe.Lifetime = NumberRange.new(0.6, 1.2)
+	pe.Speed = NumberRange.new(0.3, 1.2)
+	pe.SpreadAngle = Vector2.new(180, 180)
+	pe.Rotation = NumberRange.new(0, 360)
+	pe.RotSpeed = NumberRange.new(-90, 90)
+	pe.Rate = tier * 4
+	pe.Parent = rice
+	local pl = Instance.new("PointLight")
+	pl.Color = col
+	pl.Range = 6 + tier * 3
+	pl.Brightness = 1 + tier
+	pl.Parent = rice
+	-- ゆっくり 明るくなったり暗くなったり（息をしているように）
+	TS:Create(pl, TweenInfo.new(1.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Brightness = 0.3 + tier * 0.5 }):Play()
+end
+
+-- 小さな枠の中の 3D 寿司（顔は上に重ねる）
+sushiVP = function(parent: Instance, k: string, size: number, pos: UDim2, owned: boolean): ViewportFrame
+	local id, tier, sz = Cfg.parseKey(k)
+	local vp = Instance.new("ViewportFrame")
+	vp.BackgroundTransparency = 1
+	vp.Size = UDim2.fromOffset(size, size)
+	vp.Position = pos
+	vp.ZIndex = 13
+	vp.Parent = parent
+	local sm = makeSushi(true, id)
+	for _, d in sm:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Transparency = if d:GetAttribute("Hid") then 1 else 0
+		elseif d:IsA("SurfaceGui") then
+			d:Destroy()
+		end
+	end
+	placeSushi(sm, 0, 0, 0)
+	sm:PivotTo(CFrame.Angles(0, math.rad(-18), 0))
+	glowUp(sm, tier, false)
+	sm.Parent = vp
+	local vc = Instance.new("Camera")
+	vc.FieldOfView = 40
+	vc.CFrame = CFrame.lookAt(Vector3.new(0, 1.3, 5.6), Vector3.new(0, 0.2, 0))
+	vc.Parent = vp
+	vp.CurrentCamera = vc
+	if owned then
+		local fc = img(vp, "face1", UDim2.fromScale(0.42, 0.42), UDim2.fromScale(0.5, 0.6), Vector2.new(0.5, 0.5))
+		fc.ZIndex = 14
+		regFace(fc, { fc })
+		if tier > 0 then
+			-- レアは色のふち
+			local st0 = Instance.new("UIStroke")
+			st0.Thickness = 3
+			st0.Color = Cfg.TIER_COL[tier + 1]
+			st0.Parent = vp
+			round(vp, 10)
+		end
+		if sz ~= 2 then
+			-- 大きさ（小・大・特大）
+			local zl = txt(vp, UDim2.fromScale(0.6, 0.3), UDim2.fromScale(1, 0), 14, if sz >= 3 then YEL else CREAM, Vector2.new(1, 0))
+			zl.Text = Cfg.SIZE_NAME[sz]
+			zl.TextScaled = true
+			zl.TextStrokeTransparency = 0
+			zl.TextXAlignment = Enum.TextXAlignment.Right
+			zl.ZIndex = 15
+		end
+	else
+		vp.ImageColor3 = Color3.new(0, 0, 0)
+		vp.ImageTransparency = 0.4
+	end
+	return vp
+end
+
+-- ===== 陣地の下駄（みんなの店の寿司を見せる。自分の下駄はタップで置く／つつく）=====
+local openGeta: (number) -> () = function(_) end
+local myPlot: () -> Instance? = function()
+	return nil
+end
+do
+	local folder = Instance.new("Folder")
+	folder.Name = "SF_Geta"
+	folder.Parent = workspace
+	type Slot = { k: string, s: Model?, bb: BillboardGui?, bump: number, gp: BasePart, cn: RBXScriptConnection? }
+	local shown: { [number]: { [number]: Slot } } = {}
+	local keyOf: { [number]: string } = {}
+	local function plotsF(): Instance?
+		local w = workspace:FindFirstChild("SF_World")
+		return w and w:FindFirstChild("Plots")
+	end
+	myPlot = function(): Instance?
+		local i = me:GetAttribute("Plot")
+		local pf = plotsF()
+		if pf and type(i) == "number" then
+			return pf:FindFirstChild("p" .. i)
+		end
+		return nil
+	end
+	local function floatTxt(at: BasePart, s0: string)
+		local bb = Instance.new("BillboardGui")
+		bb.Size = UDim2.fromOffset(120, 40)
+		bb.StudsOffset = Vector3.new(0, 3, 0)
+		bb.AlwaysOnTop = true
+		bb.LightInfluence = 0
+		bb.Adornee = at
+		bb.Parent = folder
+		local l = txt(bb, UDim2.fromScale(1, 1), UDim2.new(), 26, YEL)
+		l.TextStrokeTransparency = 0
+		l.Text = s0
+		TS:Create(bb, TweenInfo.new(0.8), { StudsOffset = Vector3.new(0, 6, 0) }):Play()
+		TS:Create(l, TweenInfo.new(0.8), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+		task.delay(0.8, function()
+			bb:Destroy()
+		end)
+	end
+	local function render(pi: number, f: Instance, owner: Player?)
+		local geta = if owner then tostring(owner:GetAttribute("Geta") or "") else ""
+		local mine = owner == me
+		local key = (if owner then owner.UserId else 0) .. "|" .. geta
+		if keyOf[pi] == key then
+			return
+		end
+		keyOf[pi] = key
+		for _, sl in shown[pi] or {} do
+			if sl.s then
+				sl.s:Destroy()
+			end
+			if sl.bb then
+				sl.bb:Destroy()
+			end
+			if sl.cn then
+				sl.cn:Disconnect()
+			end
+		end
+		local t: { [number]: Slot } = {}
+		shown[pi] = t
+		local list = if geta == "" then {} else string.split(geta, ",")
+		local gf = f:FindFirstChild("Geta")
+		for i = 1, Cfg.GETA_MAX do
+			local gp = gf and gf:FindFirstChild("g" .. i) :: BasePart?
+			if gp then
+				local active = owner ~= nil and i <= #list
+				for _, d in { gp, unpack(gp:GetChildren()) } do
+					if d:IsA("BasePart") then
+						d.Transparency = if active then 0 else 0.8
+					end
+				end
+				if active then
+					local k = list[i] or ""
+					local sl: Slot = { k = k, s = nil, bb = nil, bump = 0, gp = gp }
+					local base, tier, size = nil :: string?, 0, 2
+					if k ~= "" then
+						base, tier, size = Cfg.parseKey(k)
+					end
+					if base then
+						local sm = makeSushi(true, base, true)
+						for _, d in sm:GetDescendants() do
+							if d:IsA("BasePart") then
+								d.Transparency = if d:GetAttribute("Hid") then 1 else 0
+							elseif d:IsA("ImageLabel") then
+								d.ImageTransparency = 0
+							end
+						end
+						placeSushi(sm, 0, 0, 0)
+						-- 大きさ：下駄からはみ出しすぎないように少しおさえる
+						sm:ScaleTo(0.6 * (1 + (Cfg.SIZE_SCALE[size] - 1) * 0.6))
+						glowUp(sm, tier)
+						sm.Parent = folder
+						sm:PivotTo(CFrame.new(gp.Position + Vector3.new(0, 0.95, 0)))
+						for _, d in sm:GetDescendants() do
+							if d:IsA("BasePart") then
+								d.CanQuery = false
+							end
+						end
+						setFace(sm, 1)
+						sl.s = sm
+					end
+					if mine then
+						-- 自分の下駄：寿司があれば つつく、空なら置く
+						local bb = Instance.new("BillboardGui")
+						bb.Size = UDim2.fromScale(3.2, 3.2)
+						bb.StudsOffset = Vector3.new(0, 1.2, 0)
+						bb.LightInfluence = 0
+						bb.MaxDistance = 70
+						bb.Active = true
+						bb.Adornee = gp
+						bb.ResetOnSpawn = false
+						bb.Parent = pgui
+						local b = Instance.new("ImageButton")
+						b.BackgroundTransparency = 1
+						b.Size = UDim2.fromScale(1, 1)
+						b.Image = ""
+						b.Parent = bb
+						if base then
+							b.Activated:Connect(function()
+								ev:FireServer({ t = "tap", id = k })
+								sfx("sfx_lane", 0.5)
+								floatTxt(gp, "+" .. math.floor(Cfg.incOf(k) * Cfg.TAP_MUL * mulN))
+								sl.bump = 1
+								if sl.s then
+									flashFace(sl.s, if math.random() < 0.5 then 4 else 6, 0.6)
+								end
+							end)
+						else
+							b.BackgroundColor3 = Color3.new(1, 1, 1)
+							b.BackgroundTransparency = 0.25
+							b.Size = UDim2.fromScale(0.55, 0.55)
+							b.AnchorPoint = Vector2.new(0.5, 0.5)
+							b.Position = UDim2.fromScale(0.5, 0.5)
+							round(b, 999)
+							local pl = txt(b, UDim2.fromScale(1, 1), UDim2.new(), 30, Color3.fromRGB(80, 45, 20))
+							pl.TextStrokeTransparency = 1
+							pl.TextScaled = true
+							pl.Text = "+"
+							b.Activated:Connect(function()
+								sfx("sfx_tap")
+								openGeta(i)
+							end)
+						end
+						sl.bb = bb
+						-- 下駄そのものをタップしても同じ
+						local cd = gp:FindFirstChildOfClass("ClickDetector")
+						if cd then
+							sl.cn = cd.MouseClick:Connect(function()
+								if sl.k ~= "" then
+									ev:FireServer({ t = "tap", id = sl.k })
+									sfx("sfx_lane", 0.5)
+									floatTxt(gp, "+" .. math.floor(Cfg.incOf(sl.k) * Cfg.TAP_MUL * mulN))
+									sl.bump = 1
+								else
+									sfx("sfx_tap")
+									openGeta(i)
+								end
+							end)
+						end
+					end
+					t[i] = sl
+				end
+			end
+		end
+	end
+	local acc = 1
+	RunService.Heartbeat:Connect(function(dt)
+		acc += dt
+		if acc > 0.4 then
+			acc = 0
+			local pf = plotsF()
+			if pf then
+				for pi = 1, #Cfg.PLOTS do
+					local f = pf:FindFirstChild("p" .. pi)
+					if f then
+						local uid = f:GetAttribute("Owner")
+						local owner = if type(uid) == "number" and uid ~= 0 then Players:GetPlayerByUserId(uid) else nil
+						render(pi, f, owner)
+					end
+				end
+			end
+		end
+		-- つつくと ぴょんと跳ねる
+		for _, t in shown do
+			for _, sl in t do
+				if sl.s and sl.bump > 0 then
+					sl.bump = math.max(0, sl.bump - dt * 3)
+					local h = math.sin(sl.bump * math.pi) * 1.2
+					sl.s:PivotTo(CFrame.new(sl.gp.Position + Vector3.new(0, 0.95 + h, 0)) * CFrame.Angles(0, 0, math.sin(sl.bump * 12) * 0.2 * sl.bump))
+				end
+			end
+		end
+	end)
+end
+-- 強化屋（自分の陣地の奥）の前に立つと 強化メニュー
+RunService.Heartbeat:Connect(function()
+	local ch = me.Character
+	local hrp = ch and ch:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local near = false
+	local f = myPlot()
+	local mt = f and f:FindFirstChild("Mat") :: BasePart?
+	if hrp and mt and mode == "idle" then
+		local d = (hrp.Position - mt.Position) * Vector3.new(1, 0, 1)
+		near = d.Magnitude < 6
+	end
+	upF.Visible = near
+end)
+
+-- ===== ネタ帳 =====
+-- とじるボタン（右上の小さな丸い ×）
+local function closeBtn(parent: Instance, z: number): TextButton
+	local x, l = btn(parent, "×", UDim2.fromOffset(44, 44), UDim2.new(1, -10, 0, 8), RED, Vector2.new(1, 0))
+	local c = x:FindFirstChildOfClass("UICorner")
+	if c then
+		c.CornerRadius = UDim.new(1, 0)
+	end
+	x.ZIndex = z
+	l.ZIndex = z + 1
+	l.TextSize = 30
+	if IMG.ui_close then
+		x.BackgroundTransparency = 1
+		for _, d in x:GetChildren() do
+			if d:IsA("UIStroke") or d:IsA("UIGradient") or d.Name == "Skin" then
+				d:Destroy()
+			end
+		end
+		l.Text = ""
+		x.Size = UDim2.fromOffset(50, 50)
+		x.Position = UDim2.new(1, 10, 0, -10)
+		img(x, "ui_close", UDim2.fromScale(1, 1), UDim2.new())
+	end
+	return x
+end
+-- 右はしの小さな木の札ボタン（アイコンがあれば絵、なければ短い文字）
+local iconBtns: { GuiObject } = {}
+local function iconBtn(name: string, text: string, row: number, _col: Color3): (TextButton, TextLabel)
+	local b, l = btn(ui, if IMG[name] then "" else text, UDim2.fromOffset(58, 58), UDim2.new(1, -14, 0.5, -150 + row * 62), Color3.fromRGB(150, 98, 52), Vector2.new(1, 0))
+	l.TextSize = 15
+	local c = b:FindFirstChildOfClass("UICorner")
+	if c then
+		c.CornerRadius = UDim.new(0, 10)
+	end
+	for _, d in b:GetChildren() do
+		if d:IsA("UIGradient") then
+			d.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(215, 200, 185))
+		end
+	end
+	if IMG[name] then
+		img(b, name, UDim2.fromScale(0.86, 0.86), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
+	end
+	table.insert(iconBtns, b)
+	return b, l
+end
+local bookB = iconBtn("ic_book", "ネタ帳", 0, Color3.fromRGB(230, 120, 60))
+local bookF = Instance.new("Frame")
+bookF.BackgroundColor3 = NAVY
+bookF.Size = UDim2.fromOffset(560, 360)
+bookF.AnchorPoint = Vector2.new(0.5, 0.5)
+bookF.Position = UDim2.fromScale(0.5, 0.5)
+bookF.Visible = false
+bookF.ZIndex = 10
+bookF.Parent = ui
+round(bookF, 18)
+stroke(bookF, 4)
+local bookT = txt(bookF, UDim2.new(1, 0, 0, 40), UDim2.fromOffset(0, 6), 26, YEL)
+bookT.Text = "ネタ帳"
+bookT.ZIndex = 11
+local bookX = closeBtn(bookF, 11)
+local grid = Instance.new("Frame")
+grid.BackgroundTransparency = 1
+grid.Size = UDim2.new(1, -24, 1, -64)
+grid.Position = UDim2.fromOffset(12, 54)
+grid.ZIndex = 11
+grid.Parent = bookF
+local gl = Instance.new("UIGridLayout")
+gl.CellSize = UDim2.fromOffset(126, 92)
+gl.CellPadding = UDim2.fromOffset(8, 8)
+gl.SortOrder = Enum.SortOrder.LayoutOrder
+gl.Parent = grid
+-- 木の枠と、上の看板にタイトル
+local function frameSkin(f: Frame, t: TextLabel)
+	if not IMG.ui_frame then
+		return
+	end
+	skin(f, "ui_frame")
+	if IMG.ui_banner then
+		local bn = Instance.new("ImageLabel")
+		bn.Name = "Banner"
+		bn.BackgroundTransparency = 1
+		bn.Image = IMG.ui_banner
+		bn.ScaleType = Enum.ScaleType.Slice
+		bn.SliceCenter = SLICE.ui_banner[1]
+		bn.SliceScale = 0.5
+		bn.Size = UDim2.fromOffset(240, 50)
+		bn.AnchorPoint = Vector2.new(0.5, 0)
+		bn.Position = UDim2.new(0.5, 0, 0, -18)
+		bn.Parent = f
+		t.Parent = bn
+		t.Size = UDim2.fromScale(1, 1)
+		t.Position = UDim2.fromOffset(0, -1)
+		t.TextColor3 = CREAM
+		t.TextStrokeTransparency = 0
+		t.TextSize = 24
+	end
+end
+frameSkin(bookF, bookT)
+-- ===== パネルの土台 =====
+local function panel(w: number, h: number, title: string, z: number): (Frame, TextButton)
+	local f = Instance.new("Frame")
+	f.BackgroundColor3 = NAVY
+	f.Size = UDim2.fromOffset(w, h)
+	f.AnchorPoint = Vector2.new(0.5, 0.5)
+	f.Position = UDim2.fromScale(0.5, 0.5)
+	f.Visible = false
+	f.ZIndex = z
+	f.Parent = ui
+	round(f, 18)
+	stroke(f, 4)
+	local t = txt(f, UDim2.new(1, 0, 0, 40), UDim2.fromOffset(0, 6), 26, YEL)
+	t.Name = "Title"
+	t.Text = title
+	t.ZIndex = z + 1
+	frameSkin(f, t)
+	local x = closeBtn(f, z + 1)
+	x.Activated:Connect(function()
+		f.Visible = false
+	end)
+	return f, x
+end
+
+-- ネタのくわしく（ランクと合体）
+local detF = panel(560, 400, "", 20)
+local detBody = Instance.new("Frame")
+detBody.BackgroundTransparency = 1
+detBody.Size = UDim2.new(1, -24, 1, -60)
+detBody.Position = UDim2.fromOffset(12, 52)
+detBody.ZIndex = 21
+detBody.Parent = detF
+local detId = ""
+local function drawDetail()
+	for _, c in detBody:GetChildren() do
+		c:Destroy()
+	end
+	local inv = (prof and prof.inv) or {}
+	local nt = Cfg.NETA_BY[detId]
+	if not nt then
+		return
+	end
+	local tl = detF:FindFirstChild("Title", true) :: TextLabel
+	tl.Text = nt.n
+	-- レアごとに 1 行。大きさは行の中に数で出す
+	for t = 0, Cfg.TIER_MAX do
+		local cnt = 0
+		local zs = {}
+		local mk: string? = nil
+		local showK = Cfg.keyOf(detId, t, 2)
+		for z = 1, 4 do
+			local k = Cfg.keyOf(detId, t, z)
+			local n = inv[k] or 0
+			cnt += n
+			if n > 0 then
+				table.insert(zs, Cfg.SIZE_NAME[z] .. n)
+				showK = k
+			end
+			if n >= 3 and not mk then
+				mk = k
+			end
+		end
+		local row = Instance.new("Frame")
+		row.BackgroundColor3 = CREAM
+		row.Size = UDim2.new(1, 0, 0, 72)
+		row.Position = UDim2.fromOffset(0, t * 80)
+		row.ZIndex = 21
+		row.Parent = detBody
+		round(row, 12)
+		skin(row, "ui_card")
+		sushiVP(row, showK, 66, UDim2.fromOffset(4, 3), cnt > 0)
+		local l = txt(row, UDim2.new(0, 280, 1, 0), UDim2.fromOffset(76, 0), 18, Color3.fromRGB(80, 45, 20))
+		l.TextStrokeTransparency = 1
+		l.RichText = true
+		l.TextXAlignment = Enum.TextXAlignment.Left
+		l.ZIndex = 22
+		local rn = if t == 0 then "ふつう" else Cfg.TIER_NAME[t + 1]
+		local zt = if #zs > 0 then "（" .. table.concat(zs, "・") .. "）" else ""
+		l.Text = rn .. "　× " .. cnt .. "<font size=\"13\">" .. zt .. "</font>\n<font size=\"14\" color=\"#2E9640\">中 1 皿で +" .. math.floor(Cfg.incOf(Cfg.keyOf(detId, t, 2)) * mulN) .. " / 秒</font>"
+		if t < Cfg.TIER_MAX then
+			local can = mk ~= nil
+			local b = btn(row, "3つで" .. Cfg.TIER_NAME[t + 2] .. "に", UDim2.fromOffset(160, 48), UDim2.new(1, -10, 0.5, 0), if can then GREEN else Color3.fromRGB(150, 150, 150), Vector2.new(1, 0.5))
+			b.ZIndex = 22
+			for _, d in b:GetDescendants() do
+				if d:IsA("GuiObject") then
+					d.ZIndex = 23
+				end
+			end
+			b.Activated:Connect(function()
+				if mk then
+					ev:FireServer({ t = "merge", k = mk })
+				end
+			end)
+		end
+	end
+end
+openDetail = function(id: string)
+	detId = id
+	if not detF.Visible then
+		detF:SetAttribute("FromBook", bookF.Visible)
+	end
+	detF.Visible = true
+	drawDetail()
+end
+
+local function drawBook()
+	for _, c in grid:GetChildren() do
+		if c:IsA("GuiObject") then
+			c:Destroy()
+		end
+	end
+	local inv = (prof and prof.inv) or {}
+	for i, nt in Cfg.NETA do
+		local ks = Cfg.keysOf(inv, nt.id)
+		local cnt = 0
+		for _, k in ks do
+			cnt += inv[k] or 0
+		end
+		local c = Instance.new("TextButton")
+		c.Text = ""
+		c.AutoButtonColor = cnt > 0
+		c.BackgroundColor3 = Color3.fromRGB(255, 246, 225)
+		c.LayoutOrder = i
+		c.ZIndex = 12
+		c.Parent = grid
+		round(c, 12)
+		skin(c, "ui_card")
+		-- 顔つきの 3D 寿司（いちばん上のランクで見せる）
+		local topK = ks[1] or nt.id
+		sushiVP(c, topK, 60, UDim2.fromOffset(2, 2), cnt > 0)
+		local nm = txt(c, UDim2.new(1, -62, 0, 22), UDim2.fromOffset(60, 6), 15, Color3.fromRGB(80, 45, 20))
+		nm.TextStrokeTransparency = 1
+		nm.TextXAlignment = Enum.TextXAlignment.Left
+		nm.TextScaled = true
+		nm.ZIndex = 13
+		local ct = txt(c, UDim2.new(1, -62, 0, 26), UDim2.fromOffset(60, 30), 20, Color3.fromRGB(220, 130, 20))
+		ct.TextStrokeTransparency = 1
+		ct.TextXAlignment = Enum.TextXAlignment.Left
+		ct.ZIndex = 13
+		local ic = txt(c, UDim2.new(1, -8, 0, 22), UDim2.fromOffset(6, 64), 14, Color3.fromRGB(40, 150, 60))
+		ic.TextStrokeTransparency = 1
+		ic.TextXAlignment = Enum.TextXAlignment.Left
+		ic.ZIndex = 13
+		ic.Text = "レーンで +" .. nt.inc .. " / 秒"
+		if cnt > 0 then
+			nm.Text = nt.n
+			ct.Text = "× " .. cnt
+			c.Activated:Connect(function()
+				openDetail(nt.id)
+			end)
+		else
+			-- まだ持っていないネタはかげだけ
+			nm.Text = "？？？"
+			ct.Text = ""
+		end
+	end
+end
+bookB.Activated:Connect(function()
+	sfx("sfx_open")
+	bookF.Visible = not bookF.Visible
+	if bookF.Visible then
+		drawBook()
+	end
+end)
+bookX.Activated:Connect(function()
+	bookF.Visible = false
+end)
+
+-- ===== 毎日ボーナス =====
+local dailyShown = false
+local dailyF = panel(560, 250, "毎日ボーナス", 30)
+local dRow = Instance.new("Frame")
+dRow.BackgroundTransparency = 1
+dRow.Size = UDim2.new(1, -24, 0, 110)
+dRow.Position = UDim2.fromOffset(12, 56)
+dRow.ZIndex = 31
+dRow.Parent = dailyF
+local dl = Instance.new("UIListLayout")
+dl.FillDirection = Enum.FillDirection.Horizontal
+dl.HorizontalAlignment = Enum.HorizontalAlignment.Center
+dl.Padding = UDim.new(0, 6)
+dl.Parent = dRow
+local dGet = btn(dailyF, "受け取る", UDim2.fromOffset(200, 54), UDim2.new(0.5, 0, 1, -14), GREEN, Vector2.new(0.5, 1))
+dGet.ZIndex = 31
+for _, d in dGet:GetDescendants() do
+	if d:IsA("GuiObject") then
+		d.ZIndex = 32
+	end
+end
+dGet.Activated:Connect(function()
+	ev:FireServer({ t = "daily" })
+end)
+local function openDaily(td: number)
+	for _, c in dRow:GetChildren() do
+		if c:IsA("GuiObject") then
+			c:Destroy()
+		end
+	end
+	-- 今日もらうのは何日目か
+	local day = if prof.dday == td - 1 then (prof.streak % 7) + 1 else 1
+	for i = 1, 7 do
+		local b = Instance.new("Frame")
+		b.BackgroundColor3 = if i == day then YEL elseif i < day then Color3.fromRGB(150, 150, 160) else CREAM
+		b.Size = UDim2.fromOffset(68, 104)
+		b.ZIndex = 32
+		b.Parent = dRow
+		round(b, 10)
+		local t1 = txt(b, UDim2.new(1, 0, 0, 24), UDim2.fromOffset(0, 4), 16, Color3.fromRGB(80, 45, 20))
+		t1.TextStrokeTransparency = 1
+		t1.Text = i .. "日目"
+		t1.ZIndex = 33
+		local ic = img(b, if i == 7 then "fxSpark" else "icCoin", UDim2.fromOffset(40, 40), UDim2.new(0.5, 0, 0, 30), Vector2.new(0.5, 0))
+		ic.ZIndex = 33
+		local t2 = txt(b, UDim2.new(1, 0, 0, 22), UDim2.new(0, 0, 1, -26), 13, Color3.fromRGB(80, 45, 20))
+		t2.TextStrokeTransparency = 1
+		t2.TextScaled = true
+		t2.Text = if i == 7 then "光るネタ" else "×" .. Cfg.DAILY[i]
+		t2.ZIndex = 33
+	end
+	dailyF.Visible = true
+end
+
+-- ===== ショップ =====
+local MPS = game:GetService("MarketplaceService")
+local shopB = iconBtn("ic_shop", "ショップ", 2, Color3.fromRGB(230, 180, 40))
+local shopF = panel(620, 380, "ショップ", 30)
+local sndB, sndL = iconBtn("ic_snd", "音", 3, Color3.fromRGB(120, 120, 140))
+local sndI = sndB:FindFirstChildOfClass("ImageLabel")
+sndB.Activated:Connect(function()
+	muted = not muted
+	if sndI then
+		sndI.Image = IMG[if muted then "ic_sndoff" else "ic_snd"] or ""
+	else
+		sndL.Text = if muted then "音なし" else "音"
+	end
+	if muted then
+		bgm:Stop()
+	else
+		bgm:Play()
+	end
+end)
+local shopG = Instance.new("Frame")
+shopG.BackgroundTransparency = 1
+shopG.Size = UDim2.new(1, -24, 1, -60)
+shopG.Position = UDim2.fromOffset(12, 52)
+shopG.ZIndex = 31
+shopG.Parent = shopF
+local sgl = Instance.new("UIGridLayout")
+sgl.CellSize = UDim2.fromOffset(192, 150)
+sgl.CellPadding = UDim2.fromOffset(8, 10)
+sgl.SortOrder = Enum.SortOrder.LayoutOrder
+sgl.Parent = shopG
+local function drawShop()
+	for _, c in shopG:GetChildren() do
+		if c:IsA("GuiObject") then
+			c:Destroy()
+		end
+	end
+	local function item(o: any, isPass: boolean, order: number)
+		local c = Instance.new("Frame")
+		c.BackgroundColor3 = if isPass then Color3.fromRGB(255, 236, 200) else CREAM
+		c.LayoutOrder = order
+		c.ZIndex = 32
+		c.Parent = shopG
+		round(c, 12)
+		skin(c, "ui_card")
+		local ic = img(c, o.icon, UDim2.fromOffset(52, 52), UDim2.fromOffset(6, 4))
+		ic.ZIndex = 33
+		local nm = txt(c, UDim2.new(1, -62, 0, 46), UDim2.fromOffset(58, 8), 18, Color3.fromRGB(80, 45, 20))
+		nm.TextStrokeTransparency = 1
+		nm.TextXAlignment = Enum.TextXAlignment.Left
+		nm.TextWrapped = true
+		nm.Text = o.n .. (if isPass then "\n<font size=\"13\">ずっと使える</font>" else "")
+		nm.RichText = true
+		nm.ZIndex = 33
+		local d = txt(c, UDim2.new(1, -16, 0, 44), UDim2.fromOffset(8, 56), 13, Color3.fromRGB(90, 70, 50))
+		d.TextStrokeTransparency = 1
+		d.Font = Enum.Font.GothamBold
+		d.TextWrapped = true
+		d.TextXAlignment = Enum.TextXAlignment.Left
+		d.TextYAlignment = Enum.TextYAlignment.Top
+		d.Text = o.d
+		d.ZIndex = 33
+		local owned = isPass and fx[o.k] == true
+		local label = if owned then "持っている" elseif o.id == 0 then "じゅんび中" else "R$ " .. o.price
+		local b, bl = btn(c, label, UDim2.new(1, -16, 0, 38), UDim2.new(0.5, 0, 1, -8), if owned or o.id == 0 then Color3.fromRGB(150, 150, 150) else GREEN, Vector2.new(0.5, 1))
+		bl.TextSize = 20
+		b.ZIndex = 33
+		for _, x in b:GetDescendants() do
+			if x:IsA("GuiObject") then
+				x.ZIndex = 34
+			end
+		end
+		b.Activated:Connect(function()
+			if owned or o.id == 0 then
+				return
+			end
+			if isPass then
+				MPS:PromptGamePassPurchase(me, o.id)
+			else
+				MPS:PromptProductPurchase(me, o.id)
+			end
+		end)
+	end
+	for i, o in Cfg.PASS do
+		item(o, true, i)
+	end
+	for i, o in Cfg.PROD do
+		item(o, false, 10 + i)
+	end
+end
+shopB.Activated:Connect(function()
+	sfx("sfx_open")
+	shopF.Visible = not shopF.Visible
+	if shopF.Visible then
+		drawShop()
+	end
+end)
+
+-- ===== イベント：おまつりタイム・スーパーわさびの残り =====
+local evL = txt(ui, UDim2.fromOffset(330, 28), UDim2.new(1, -16, 0, 70), 19, YEL, Vector2.new(1, 0))
+evL.TextXAlignment = Enum.TextXAlignment.Right
+evL.RichText = true
+local function mmss(n: number): string
+	n = math.max(0, math.floor(n))
+	return string.format("%d:%02d", n // 60, n % 60)
+end
+task.spawn(function()
+	while true do
+		local now = workspace:GetServerTimeNow()
+		local lines = {}
+		local fl = Cfg.festLeft(now)
+		-- おまつりタイムは おまつりの曲
+		setBgm(if fl > 0 then "bgm_fest" else "bgm_main")
+		if fl > 0 then
+			table.insert(lines, "おまつりタイム！ コイン×2　あと " .. mmss(fl))
+		else
+			table.insert(lines, "<font size=\"15\" color=\"#FFFFFF\">次のおまつりタイムまで " .. mmss(3600 - (now % 3600)) .. "</font>")
+		end
+		if prof and (prof.boost or 0) > now then
+			table.insert(lines, "スーパーわさび ×3　あと " .. mmss(prof.boost - now))
+		end
+		evL.Text = table.concat(lines, "\n")
+		-- 飛んでいるあいだは出さない（すっきり）
+		evL.Visible = mode == "idle"
+		for _, ib in iconBtns do
+			ib.Visible = mode == "idle"
+		end
+		evL.Size = UDim2.fromOffset(330, 26 * #lines)
+		task.wait(1)
+	end
+end)
+
+-- ===== 金のお客さん =====
+local goldFx: { Instance } = {}
+setGold = function(i: number)
+	for _, o in goldFx do
+		o:Destroy()
+	end
+	goldFx = {}
+	goldNow = i
+	local m = if i > 0 then custModel(i) else nil
+	if not m then
+		return
+	end
+	local hl = Instance.new("Highlight")
+	hl.FillColor = Color3.fromRGB(255, 210, 40)
+	hl.FillTransparency = 0.45
+	hl.OutlineColor = Color3.fromRGB(255, 240, 150)
+	hl.DepthMode = Enum.HighlightDepthMode.Occluded
+	hl.Parent = m
+	table.insert(goldFx, hl)
+	local head = m:FindFirstChild("Head") :: BasePart?
+	if head then
+		local bb = Instance.new("BillboardGui")
+		bb.Size = UDim2.fromOffset(120, 30)
+		bb.StudsOffset = Vector3.new(0, 4.2, 0)
+		bb.MaxDistance = 120
+		bb.LightInfluence = 0
+		bb.Adornee = head
+		bb.Parent = head
+		local l = txt(bb, UDim2.fromScale(1, 1), UDim2.new(), 17, YEL)
+		l.TextStrokeTransparency = 0
+		l.Text = "金のお客さん"
+		table.insert(goldFx, bb)
+		local pe = Instance.new("ParticleEmitter")
+		pe.Texture = IMG.fxSpark or ""
+		pe.LightEmission = 1
+		pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 1.2), NumberSequenceKeypoint.new(1, 0) })
+		pe.Lifetime = NumberRange.new(0.6, 1)
+		pe.Speed = NumberRange.new(2, 4)
+		pe.SpreadAngle = Vector2.new(180, 180)
+		pe.Rate = 8
+		pe.Parent = head
+		table.insert(goldFx, pe)
+	end
+end
+
+-- ===== コード =====
+local codeB = iconBtn("ic_code", "コード", 1, Color3.fromRGB(90, 120, 220))
+local codeF = panel(420, 220, "コード", 30)
+local codeBox = Instance.new("TextBox")
+codeBox.Size = UDim2.fromOffset(300, 50)
+codeBox.AnchorPoint = Vector2.new(0.5, 0)
+codeBox.Position = UDim2.new(0.5, 0, 0, 60)
+codeBox.BackgroundColor3 = CREAM
+codeBox.Font = Enum.Font.GothamBlack
+codeBox.TextSize = 24
+codeBox.PlaceholderText = "コードを入れてね"
+codeBox.Text = ""
+codeBox.ClearTextOnFocus = false
+codeBox.ZIndex = 31
+codeBox.Parent = codeF
+round(codeBox, 10)
+local codeMsg = txt(codeF, UDim2.new(1, 0, 0, 26), UDim2.fromOffset(0, 116), 18, CREAM)
+codeMsg.ZIndex = 31
+local codeGo = btn(codeF, "つかう", UDim2.fromOffset(160, 50), UDim2.new(0.5, 0, 1, -14), GREEN, Vector2.new(0.5, 1))
+codeGo.ZIndex = 31
+for _, d in codeGo:GetDescendants() do
+	if d:IsA("GuiObject") then
+		d.ZIndex = 32
+	end
+end
+codeGo.Activated:Connect(function()
+	ev:FireServer({ t = "code", c = codeBox.Text })
+end)
+codeB.Activated:Connect(function()
+	sfx("sfx_open")
+	codeMsg.Text = ""
+	codeF.Visible = not codeF.Visible
+end)
+
+-- ===== のれん分け（強化屋のカード）=====
+local norenF = panel(480, 270, "のれん分け", 30)
+local norenT = txt(norenF, UDim2.new(1, -40, 0, 130), UDim2.fromOffset(20, 50), 18, CREAM)
+norenT.TextWrapped = true
+norenT.RichText = true
+norenT.ZIndex = 31
+local norenGo, norenGoL = btn(norenF, "2号店を出す！", UDim2.fromOffset(220, 54), UDim2.new(0.5, 0, 1, -14), RED, Vector2.new(0.5, 1))
+norenGo.ZIndex = 31
+for _, d in norenGo:GetDescendants() do
+	if d:IsA("GuiObject") then
+		d.ZIndex = 32
+	end
+end
+norenGo.Activated:Connect(function()
+	if prof and prof.gate >= Cfg.NOREN_GATE then
+		ev:FireServer({ t = "noren" })
+		norenF.Visible = false
+	end
+end)
+norenB.Activated:Connect(function()
+	if not prof then
+		return
+	end
+	local lv = prof.noren or 0
+	local ok = prof.gate >= Cfg.NOREN_GATE
+	norenT.Text = "コイン・強化・薬味・行けたステージ・下駄の数が はじめから。\n<b>ネタはぜんぶ残る！</b>\nかせぎ ×" .. Cfg.norenMul(lv) .. " → <font color=\"#FFD228\">×" .. Cfg.norenMul(lv + 1) .. "</font>"
+		.. (if ok then "" else "\n<font color=\"#FF7070\">" .. Cfg.AREAS[Cfg.NOREN_GATE].name .. "まで飛ぶとできる</font>")
+	norenGo.Visible = ok
+	norenGoL.Text = (lv + 2) .. "号店を出す！"
+	norenF.Visible = true
+end)
+
+ev.OnClientEvent:Connect(function(m: any)
+	if m.t == "ykGot" then
+		local y = Cfg.yakumi(m.lv)
+		sfx("sfx_glow", 0.8)
+		popText(y.n .. " を手に入れた！", y.col, "fxSpark")
+		if Cine.ykDraw then
+			task.defer(Cine.ykDraw)
+		end
+	end
+	if type(m) ~= "table" then
+		return
+	end
+	if m.t == "data" then
+		prof = m.p
+		incN = m.inc or incN
+		mulN = m.mul or mulN
+		fx = m.fx or fx
+		if m.gold ~= nil and m.gold ~= goldNow then
+			setGold(m.gold)
+		end
+		draw()
+		if bookF.Visible then
+			drawBook()
+		end
+		if detF.Visible then
+			drawDetail()
+		end
+		-- 毎日ボーナス（まだなら出す）
+		if m.td and prof.dday ~= m.td and not dailyShown then
+			dailyShown = true
+			openDaily(m.td)
+		end
+	elseif m.t == "merged" then
+		sfx("sfx_merge")
+		popText(Cfg.netaName(m.k) .. " ができた！", YEL, "fxSpark")
+	elseif m.t == "noren" then
+		sfx("sfx_glow")
+		popText("のれん分け！ " .. (m.lv + 1) .. "号店オープン", YEL, "fxSpark")
+	elseif m.t == "dailyOk" then
+		sfx("sfx_coin")
+		dailyF.Visible = false
+		popText("+" .. m.c .. " コイン" .. (if m.k then "　" .. Cfg.netaName(m.k) else ""), YEL, "fxSpark")
+	elseif m.t == "gold" then
+		setGold(m.i)
+		if m.i > 0 then
+			sfx("sfx_gold", 0.5)
+		end
+		if m.by then
+			popText(m.by .. " が金のお客さんに届けた！", YEL)
+		end
+	elseif m.t == "goldGot" then
+		sfx("sfx_glow")
+		popText("金のお客さん！ お代×" .. Cfg.GOLD_PAY .. "　" .. Cfg.netaName(m.k), YEL, "fxSpark")
+	elseif m.t == "thanks" then
+		sfx("sfx_glow")
+		popText("ありがとう！", YEL, "fxSpark")
+	elseif m.t == "codeRes" then
+		codeMsg.Text = m.msg
+		codeMsg.TextColor3 = if m.ok then GREEN else RED
+	elseif m.t == "c" then
+		if prof then
+			prof.coins = m.c
+			incN = m.inc or incN
+			draw()
+		end
+	elseif m.t == "res" then
+		if Cine.reveal and m.cust and m.got and #m.got > 0 and mode == "land" then
+			Cine.reveal(m, showRes)
+		else
+			if Cine.revealClean then
+				Cine.revealClean()
+			end
+			showRes(m)
+		end
+	elseif m.t == "other" then
+		replay(m)
+	end
+end)
+
+setIdle()
+
+-- 窓はひとつずつ：新しく開いたら、ほかは閉じる（ネタのくわしくはネタ帳の上に重ねてよい）
+local modals: { GuiObject } = { bookF, detF, dailyF, shopF, codeF, norenF }
+for _, m in modals do
+	m:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not m.Visible then
+			return
+		end
+		-- ポヨンと開く
+		local sc = m:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
+		sc.Parent = m
+		sc.Scale = 0.8
+		TS:Create(sc, TweenInfo.new(0.28, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+		for _, o in modals do
+			if o ~= m and o.Visible then
+				o.Visible = false
+			end
+		end
+	end)
+end
+-- ネタのくわしくを閉じたら、ネタ帳にもどる（重ねずに切りかえる）
+detF:GetPropertyChangedSignal("Visible"):Connect(function()
+	if not detF.Visible and detF:GetAttribute("FromBook") then
+		detF:SetAttribute("FromBook", false)
+		-- ほかの窓が開いていなければ ネタ帳へ
+		for _, o in modals do
+			if o.Visible then
+				return
+			end
+		end
+		bookF.Visible = true
+	end
+end)
+
+-- 空中を舞う粒（エリアごと：桜・火の粉・雪・星など）と、倍率の文字の色
+do
+	local gr = Instance.new("UIGradient")
+	gr.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 240, 90)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 160, 60)), ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 110, 170)) })
+	gr.Rotation = 90
+	gr.Parent = mulL
+	mulL.TextStrokeColor3 = Color3.fromRGB(70, 30, 20)
+	mulL.TextStrokeTransparency = 0
+
+	local rgb = Color3.fromRGB
+	-- { 色, 絵, 数, 光る }
+	local FX = {
+		{ rgb(255, 180, 210), "tx_petal", 8, 0 },
+		{ rgb(255, 190, 215), "tx_petal", 8, 0 },
+		{ rgb(255, 150, 60), "tx_dot", 18, 1 },
+		{ rgb(200, 235, 255), "tx_dot", 6, 0.3 },
+		{ rgb(255, 255, 230), "tx_dot", 6, 0.6 },
+		{ rgb(120, 200, 90), "tx_petal", 10, 0 },
+		{ rgb(255, 185, 210), "tx_petal", 8, 0 },
+		{ rgb(240, 110, 40), "tx_petal", 10, 0 },
+		{ rgb(255, 255, 255), "tx_dot", 35, 0.2 },
+		{ rgb(255, 210, 240), "tx_dot", 8, 0.5 },
+		{ rgb(200, 170, 255), "tx_dot", 30, 1 },
+		{ rgb(235, 235, 255), "tx_dot", 6, 0.6 },
+	}
+	local box = Instance.new("Part")
+	box.Anchored, box.CanCollide, box.CanQuery, box.CanTouch = true, false, false, false
+	box.Transparency = 1
+	box.Size = Vector3.new(50, 24, 40)
+	box.Parent = workspace
+	local pe = Instance.new("ParticleEmitter")
+	pe.Shape = Enum.ParticleEmitterShape.Box
+	pe.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+	pe.Size = NumberSequence.new(0.5)
+	pe.Lifetime = NumberRange.new(3, 5)
+	pe.Speed = NumberRange.new(1, 3)
+	pe.SpreadAngle = Vector2.new(180, 180)
+	pe.Acceleration = Vector3.new(-2, -1.2, 0)
+	pe.Rotation = NumberRange.new(0, 360)
+	pe.RotSpeed = NumberRange.new(-90, 90)
+	pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.1), NumberSequenceKeypoint.new(0.8, 0.2), NumberSequenceKeypoint.new(1, 1) })
+	pe.LightInfluence = 0
+	pe.Parent = box
+	local cur = 0
+	RunService.RenderStepped:Connect(function()
+		local c = cam.CFrame
+		box.CFrame = CFrame.new(c.Position + c.LookVector * 30)
+		local _, ai = Cfg.areaAt(c.Position.X + 30)
+		if ai ~= cur then
+			cur = ai
+			local f = FX[ai] or FX[1]
+			pe.Color = ColorSequence.new(f[1])
+			pe.Texture = IMG[f[2]] or ""
+			pe.Rate = f[3]
+			pe.LightEmission = f[4]
+		end
+	end)
+end
+
+-- 道のまん中に ならぶ光る粒（取ると寿司に吸いこまれる。見た目の演出で、コインは距離の分と同じ）
+do
+	local rgb = Color3.fromRGB
+	local GEM = { rgb(255, 210, 60), rgb(255, 150, 190), rgb(255, 120, 50), rgb(90, 200, 255), rgb(255, 230, 120), rgb(140, 230, 90), rgb(255, 200, 80), rgb(255, 130, 60), rgb(170, 220, 255), rgb(255, 170, 230), rgb(190, 140, 255), rgb(230, 230, 255) }
+	local GAP, N = 5, 48
+	local fold = Instance.new("Folder")
+	fold.Name = "SF_Trail"
+	fold.Parent = workspace
+	local pool: { BasePart } = {}
+	local slotK: { number } = {}
+	for j = 1, N do
+		local p = Instance.new("Part")
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+		p.Material = Enum.Material.Neon
+		p.Size = Vector3.new(0.9, 0.9, 0.9)
+		p.Transparency = 1
+		p.Parent = fold
+		pool[j] = p
+		slotK[j] = -1
+	end
+	local got: { [number]: boolean } = {}
+	local wasFly = false
+	local t = 0
+	RunService.RenderStepped:Connect(function(dt)
+		t += dt
+		local flying = mode == "fly" or mode == "land"
+		if mode == "fly" and not wasFly then
+			got = {}
+			for j = 1, N do
+				slotK[j] = -1
+			end
+		end
+		wasFly = mode == "fly"
+		if not flying or not sushi then
+			for j = 1, N do
+				pool[j].Transparency = 1
+			end
+			return
+		end
+		local sp = (sushi :: Model):GetPivot().Position
+		local base = math.max(3, math.floor((cam.CFrame.Position.X - 6) / GAP))
+		for k = base, base + N - 1 do
+			local j = (k % N) + 1
+			local p = pool[j]
+			local x = k * GAP
+			if slotK[j] ~= k then
+				slotK[j] = k
+				local _, ai = Cfg.areaAt(x)
+				p.Color = GEM[ai] or GEM[1]
+				p.Size = Vector3.new(0.9, 0.9, 0.9)
+				p.Transparency = if got[k] or x > Cfg.END_X then 1 else 0
+			end
+			if not got[k] and x <= Cfg.END_X then
+				if mode == "fly" and sp.X >= x then
+					got[k] = true
+					-- 寿司へ吸いこまれる
+					local tw = TS:Create(p, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = sp + Vector3.new(2, 0, 0), Size = Vector3.new(0.2, 0.2, 0.2), Transparency = 0.6 })
+					tw:Play()
+					tw.Completed:Connect(function()
+						if slotK[j] == k then
+							p.Transparency = 1
+						end
+					end)
+					if k % 4 == 0 then
+						sfx("sfx_coin", 0.12)
+					end
+				else
+					p.CFrame = CFrame.new(x, 1.6 + math.sin(t * 4 + k) * 0.35, 0) * CFrame.Angles(0, t * 3 + k, math.rad(45))
+				end
+			end
+		end
+	end)
+end
+
+-- ===== 下駄にならべる窓（空いた下駄をタップ／右の「下駄」ボタン）=====
+do
+	local getaF = panel(660, 390, "下駄にならべる", 40)
+	local DARK = Color3.fromRGB(80, 45, 20)
+	local sel = 1
+	-- 左：下駄の一覧
+	local gridF = Instance.new("Frame")
+	gridF.BackgroundTransparency = 1
+	gridF.Size = UDim2.fromOffset(330, 220)
+	gridF.Position = UDim2.fromOffset(18, 60)
+	gridF.Parent = getaF
+	local gl = Instance.new("UIGridLayout")
+	gl.CellSize = UDim2.fromOffset(36, 36)
+	gl.CellPadding = UDim2.fromOffset(5, 6)
+	gl.SortOrder = Enum.SortOrder.LayoutOrder
+	gl.Parent = gridF
+	-- 右：持っているネタ
+	local listF = Instance.new("ScrollingFrame")
+	listF.BackgroundColor3 = CREAM
+	listF.BackgroundTransparency = 0.2
+	listF.Size = UDim2.fromOffset(280, 260)
+	listF.Position = UDim2.fromOffset(362, 60)
+	listF.ScrollBarThickness = 6
+	listF.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	listF.CanvasSize = UDim2.new()
+	listF.Parent = getaF
+	round(listF, 10)
+	local ll = Instance.new("UIListLayout")
+	ll.Padding = UDim.new(0, 4)
+	ll.SortOrder = Enum.SortOrder.LayoutOrder
+	ll.Parent = listF
+	local lp = Instance.new("UIPadding")
+	lp.PaddingTop = UDim.new(0, 4)
+	lp.PaddingLeft = UDim.new(0, 4)
+	lp.PaddingRight = UDim.new(0, 8)
+	lp.Parent = listF
+	local infoL = txt(getaF, UDim2.fromOffset(330, 40), UDim2.fromOffset(18, 286), 15, CREAM)
+	infoL.TextWrapped = true
+	local offB = btn(getaF, "はずす", UDim2.fromOffset(130, 46), UDim2.fromOffset(18, 330), RED)
+	local autoB = btn(getaF, "つよい順に ならべる", UDim2.fromOffset(250, 46), UDim2.fromOffset(160, 330), GREEN)
+	local function cur(): { string }
+		local g = tostring(me:GetAttribute("Geta") or "")
+		return if g == "" then {} else string.split(g, ",")
+	end
+	local function tint(tier: number): Color3
+		return Cfg.TIER_COL[tier + 1] or Color3.new(1, 1, 1)
+	end
+	local draw: () -> ()
+	draw = function()
+		for _, c in gridF:GetChildren() do
+			if c:IsA("GuiObject") then
+				c:Destroy()
+			end
+		end
+		for _, c in listF:GetChildren() do
+			if c:IsA("GuiObject") then
+				c:Destroy()
+			end
+		end
+		local g = cur()
+		if sel > #g then
+			sel = math.max(1, #g)
+		end
+		local used: { [string]: number } = {}
+		for _, k in g do
+			if k ~= "" then
+				used[k] = (used[k] or 0) + 1
+			end
+		end
+		for i, k in g do
+			local b = Instance.new("ImageButton")
+			b.LayoutOrder = i
+			b.BackgroundColor3 = if i == sel then YEL else Color3.fromRGB(215, 170, 115)
+			b.AutoButtonColor = true
+			b.Image = ""
+			b.Parent = gridF
+			round(b, 8)
+			stroke(b, if i == sel then 3 else 2, if i == sel then Color3.fromRGB(255, 255, 255) else nil)
+			local id, tier = Cfg.parseKey(k)
+			if id then
+				-- 顔つきの寿司キャラ
+				local vp = sushiVP(b, k, 36, UDim2.fromScale(0.5, 0.5), true)
+				vp.AnchorPoint = Vector2.new(0.5, 0.5)
+				vp.ZIndex = 1
+				if tier > 0 then
+					local s0 = Instance.new("UIStroke")
+					s0.Thickness = 3
+					s0.Color = tint(tier)
+					s0.Parent = b
+				end
+			end
+			b.Activated:Connect(function()
+				sel = i
+				sfx("sfx_tap")
+				draw()
+			end)
+		end
+		-- ネタの一覧（かせぎの多い順）
+		local keys = {}
+		if prof and prof.inv then
+			for k, n in prof.inv do
+				if type(n) == "number" and n > 0 and Cfg.parseKey(k) then
+					table.insert(keys, k)
+				end
+			end
+		end
+		table.sort(keys, function(a, b)
+			local x, y = Cfg.incOf(a), Cfg.incOf(b)
+			if x ~= y then
+				return x > y
+			end
+			return a < b
+		end)
+		for o, k in keys do
+			local id, tier = Cfg.parseKey(k)
+			local left = (prof.inv[k] or 0) - (used[k] or 0)
+			local r = Instance.new("TextButton")
+			r.Text = ""
+			r.LayoutOrder = o
+			r.Size = UDim2.new(1, 0, 0, 44)
+			r.BackgroundColor3 = if left > 0 then Color3.new(1, 1, 1) else Color3.fromRGB(205, 200, 195)
+			r.AutoButtonColor = left > 0
+			r.Parent = listF
+			round(r, 8)
+			if id then
+				local vp = sushiVP(r, k, 42, UDim2.fromOffset(3, 1), true)
+				vp.ZIndex = 1
+				if tier > 0 then
+					local s0 = Instance.new("UIStroke")
+					s0.Thickness = 2
+					s0.Color = tint(tier)
+					s0.Parent = vp
+				end
+			end
+			local nm = txt(r, UDim2.new(1, -56, 0, 22), UDim2.fromOffset(48, 2), 15, DARK)
+			nm.TextStrokeTransparency = 1
+			nm.TextXAlignment = Enum.TextXAlignment.Left
+			nm.Text = Cfg.netaName(k)
+			local sub = txt(r, UDim2.new(1, -56, 0, 18), UDim2.fromOffset(48, 23), 12, Color3.fromRGB(120, 90, 60))
+			sub.TextStrokeTransparency = 1
+			sub.TextXAlignment = Enum.TextXAlignment.Left
+			sub.Text = "+" .. math.floor(Cfg.incOf(k) * mulN) .. " / 秒　のこり " .. left .. " こ"
+			r.Activated:Connect(function()
+				if left <= 0 then
+					return
+				end
+				sfx("sfx_coin", 0.4)
+				ev:FireServer({ t = "geta", i = sel, k = k })
+				-- つぎの空いた下駄へ
+				local g2 = cur()
+				for j = sel + 1, #g2 do
+					if g2[j] == "" then
+						sel = j
+						break
+					end
+				end
+			end)
+		end
+		if #keys == 0 then
+			local e = txt(listF, UDim2.new(1, 0, 0, 60), UDim2.new(), 15, DARK)
+			e.TextStrokeTransparency = 1
+			e.TextWrapped = true
+			e.Text = "まだネタがない。お客さんに届けて もらおう"
+		end
+		local k0 = g[sel] or ""
+		infoL.Text = sel .. " 番の下駄：" .. (if k0 ~= "" then Cfg.netaName(k0) else "あいている") .. "\n下駄 " .. #g .. " まい（強化屋で ふやせる）"
+	end
+	offB.Activated:Connect(function()
+		ev:FireServer({ t = "geta", i = sel, k = "" })
+	end)
+	autoB.Activated:Connect(function()
+		sfx("sfx_coin", 0.5)
+		ev:FireServer({ t = "getaAuto" })
+	end)
+	me:GetAttributeChangedSignal("Geta"):Connect(function()
+		if getaF.Visible then
+			draw()
+		end
+	end)
+	openGeta = function(i: number)
+		sel = i
+		getaF.Visible = true
+		local ok, err = pcall(draw)
+		if not ok then
+			warn("[SF] geta draw: " .. tostring(err))
+		end
+	end
+	-- 自分の陣地にいるあいだは 画面下に「寿司をならべる」
+	local setB = btn(ui, "寿司をならべる", UDim2.fromOffset(230, 56), UDim2.new(0.5, 0, 1, -24), GREEN, Vector2.new(0.5, 1))
+	setB.Visible = false
+	setB.Activated:Connect(function()
+		local g = cur()
+		local first = 1
+		for j, k in g do
+			if k == "" then
+				first = j
+				break
+			end
+		end
+		openGeta(first)
+	end)
+	RunService.Heartbeat:Connect(function()
+		local on = false
+		local pi = me:GetAttribute("Plot")
+		local ch = me.Character
+		local hrp = ch and ch:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if mode == "idle" and hrp and type(pi) == "number" and Cfg.PLOTS[pi] then
+			local c = Cfg.PLOTS[pi]
+			local d = hrp.Position - c
+			on = math.abs(d.X) < Cfg.PLOT_SIZE / 2 + 2 and math.abs(d.Z) < Cfg.PLOT_SIZE / 2 + 2
+		end
+		setB.Visible = on and not getaF.Visible
+	end)
+	local getaB = iconBtn("ic_geta", "下駄", 4, Color3.fromRGB(150, 98, 52))
+	getaB.Activated:Connect(function()
+		local g = cur()
+		local first = 1
+		for j, k in g do
+			if k == "" then
+				first = j
+				break
+			end
+		end
+		openGeta(first)
+	end)
+	-- 窓はひとつずつ
+	local others: { GuiObject } = { bookF, detF, dailyF, shopF, codeF, norenF }
+	getaF:GetPropertyChangedSignal("Visible"):Connect(function()
+		if getaF.Visible then
+			local sc = getaF:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
+			sc.Parent = getaF
+			sc.Scale = 0.8
+			TS:Create(sc, TweenInfo.new(0.28, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+			for _, o in others do
+				o.Visible = false
+			end
+		end
+	end)
+	for _, o in others do
+		o:GetPropertyChangedSignal("Visible"):Connect(function()
+			if o.Visible then
+				getaF.Visible = false
+			end
+		end)
+	end
+end
+
+-- 投げる屋台（通りの先）：ここに来たときだけ 投げるボタンが出る
+do
+	local SPOT = Vector3.new(-10, 0, 0)
+	local ring = Instance.new("Part")
+	ring.Anchored, ring.CanCollide, ring.CanQuery, ring.CanTouch, ring.CastShadow = true, false, false, false, false
+	ring.Shape = Enum.PartType.Cylinder
+	ring.Material = Enum.Material.Neon
+	ring.Color = Color3.fromRGB(255, 120, 80)
+	ring.Size = Vector3.new(0.2, 12, 12)
+	ring.CFrame = CFrame.new(SPOT + Vector3.new(0, 0.3, 0)) * CFrame.Angles(0, 0, math.rad(90))
+	ring.Transparency = 0.45
+	ring.Parent = workspace
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.fromOffset(200, 50)
+	bb.StudsOffsetWorldSpace = Vector3.new(0, 9, 0)
+	bb.LightInfluence = 0
+	bb.MaxDistance = 45
+	bb.AlwaysOnTop = true
+	bb.Parent = ring
+	local l = txt(bb, UDim2.fromScale(1, 1), UDim2.new(), 24, YEL)
+	l.TextStrokeTransparency = 0
+	l.Text = "ここで投げる！"
+	TS:Create(bb, TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { StudsOffsetWorldSpace = Vector3.new(0, 10, 0) }):Play()
+	local wasNear = false
+	RunService.Heartbeat:Connect(function()
+		local ch = me.Character
+		local hrp = ch and ch:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local near = false
+		if hrp then
+			near = ((hrp.Position - SPOT) * Vector3.new(1, 0, 1)).Magnitude < 9
+		end
+		Cine.near = near
+		if mode == "idle" then
+			mainB.Visible = near
+			if near and not wasNear then
+				-- ポンと出る
+				local sc = mainB:FindFirstChildOfClass("UIScale")
+				if sc then
+					sc.Scale = 0.5
+					TS:Create(sc, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+				end
+			end
+		else
+			mainB.Visible = mode ~= "aim"
+		end
+		wasNear = near
+		bb.Enabled = mode == "idle" and not near
+		ring.Transparency = if near then 0.2 else 0.45
+	end)
+end
+
+-- 陣地の空に 持ち主のアバターの顔（遠くからも見える）
+do
+	local shown: { [number]: number } = {}
+	local bbs: { [number]: BillboardGui } = {}
+	local acc = 1
+	RunService.Heartbeat:Connect(function(dt)
+		acc += dt
+		if acc < 1 then
+			return
+		end
+		acc = 0
+		local w = workspace:FindFirstChild("SF_World")
+		local pf = w and w:FindFirstChild("Plots")
+		if not pf then
+			return
+		end
+		for i, c in Cfg.PLOTS do
+			local f = pf:FindFirstChild("p" .. i)
+			local uid = f and f:GetAttribute("Owner")
+			uid = if type(uid) == "number" then uid else 0
+			if shown[i] ~= uid then
+				shown[i] = uid
+				if bbs[i] then
+					bbs[i]:Destroy()
+					bbs[i] = nil
+				end
+				local owner = if uid ~= 0 then Players:GetPlayerByUserId(uid) else nil
+				if owner and f then
+					local anchor = Instance.new("Part")
+					anchor.Anchored, anchor.CanCollide, anchor.CanQuery, anchor.CanTouch = true, false, false, false
+					anchor.Transparency = 1
+					anchor.Size = Vector3.new(1, 1, 1)
+					anchor.Position = Vector3.new(c.X, 46, c.Z)
+					anchor.Parent = workspace
+					local bb = Instance.new("BillboardGui")
+					-- 大きさは スタッド（近いと大きすぎない・遠いと小さく）
+					bb.Size = UDim2.fromScale(9, 11)
+					bb.Adornee = anchor
+					bb.Destroying:Connect(function()
+						anchor:Destroy()
+					end)
+					bb.LightInfluence = 0
+					bb.MaxDistance = 1000
+					bb.AlwaysOnTop = false
+					bb.ResetOnSpawn = false
+					bb.Parent = pgui
+					local ring = Instance.new("Frame")
+					ring.BackgroundColor3 = if owner == me then YEL else CREAM
+					ring.Size = UDim2.fromScale(0.86, 0.7)
+					local ar = Instance.new("UIAspectRatioConstraint")
+					ar.AspectRatio = 1
+					ar.Parent = ring
+					ring.AnchorPoint = Vector2.new(0.5, 0)
+					ring.Position = UDim2.fromScale(0.5, 0)
+					ring.Parent = bb
+					round(ring, 999)
+					stroke(ring, 4)
+					local face = Instance.new("ImageLabel")
+					face.BackgroundColor3 = Color3.fromRGB(200, 225, 245)
+					face.Size = UDim2.fromScale(0.89, 0.89)
+					face.AnchorPoint = Vector2.new(0.5, 0.5)
+					face.Position = UDim2.fromScale(0.5, 0.5)
+					face.Image = "rbxthumb://type=AvatarHeadShot&id=" .. uid .. "&w=150&h=150"
+					face.Parent = ring
+					round(face, 999)
+					local nm = txt(bb, UDim2.fromScale(1, 0.22), UDim2.fromScale(0.5, 0.75), 22, if owner == me then YEL else Color3.new(1, 1, 1), Vector2.new(0.5, 0))
+					nm.TextStrokeTransparency = 0
+					nm.TextScaled = true
+					nm.Text = owner.DisplayName
+					bbs[i] = bb
+				end
+			end
+		end
+	end)
+end
+
+-- 上のバーの寿司アイコン：顔つきのまぐろキャラ
+do
+	local ic = barF:FindFirstChild("Icon") :: ImageLabel?
+	if ic then
+		ic.ImageTransparency = 1
+		local vp = sushiVP(ic, "maguro", 60, UDim2.fromScale(0.5, 0.5), true)
+		vp.AnchorPoint = Vector2.new(0.5, 0.5)
+		vp.ZIndex = 5
+		for _, d in vp:GetDescendants() do
+			if d:IsA("GuiObject") then
+				d.ZIndex = 6
+			end
+		end
+	end
+end
+
+-- お客さんは道に並べない（金のお客さんだけ見せる）
+task.spawn(function()
+	local acc = 1
+	local hooked: Instance? = nil
+	RunService.Heartbeat:Connect(function(dt)
+		acc += dt
+		if acc < 0.5 then
+			return
+		end
+		acc = 0
+		local w = workspace:FindFirstChild("SF_World")
+		local f = w and w:FindFirstChild("Cust")
+		if not f then
+			return
+		end
+		if hooked ~= f then
+			hooked = f
+			-- アバターを着せかえたら もう一度かくす
+			f.DescendantAdded:Connect(function(d)
+				local mm = d
+				while mm and mm.Parent ~= f do
+					mm = mm.Parent
+				end
+				if mm then
+					mm:SetAttribute("Dirty", true)
+				end
+			end)
+			for _, mm in f:GetChildren() do
+				mm:SetAttribute("Dirty", true)
+			end
+		end
+		for _, m in f:GetChildren() do
+			local i = tonumber(string.sub(m.Name, 2)) or 0
+			local show = i > 0 and i == goldNow
+			if m:GetAttribute("Shown") ~= show then
+				m:SetAttribute("Shown", show)
+				m:SetAttribute("Dirty", true)
+			end
+			if m:GetAttribute("Dirty") then
+				for _, d in m:GetDescendants() do
+					if d:IsA("BasePart") then
+						d.LocalTransparencyModifier = if show then 0 else 1
+					elseif d:IsA("BillboardGui") and d.Name == "NameBB" then
+						if not show and d.Enabled then
+							d.Enabled = false
+							d:SetAttribute("WasOn", true)
+						elseif show and d:GetAttribute("WasOn") then
+							d.Enabled = true
+						end
+					end
+				end
+				m:SetAttribute("Dirty", false)
+			end
+		end
+	end)
+end)
+
+-- 着地のあと：寿司が落ちたところに お客さんが歩いてきて、拾って食べて 去っていく
+-- → 空から光の玉。レアの色が 白→金→青→虹 と上がっていく（どこで止まるか ドキドキ）
+-- → はじけて 新しい寿司。名前が 1 文字ずつうまって、大きさ・レア・かせぎ
+task.spawn(function()
+	local rg = Instance.new("ScreenGui")
+	rg.Name = "SF_Reveal"
+	rg.ResetOnSpawn = false
+	rg.IgnoreGuiInset = true
+	rg.ScreenInsets = Enum.ScreenInsets.None
+	rg.DisplayOrder = 6
+	rg.Parent = pgui
+	local white = Instance.new("Frame")
+	white.BackgroundColor3 = Color3.new(1, 1, 1)
+	white.BackgroundTransparency = 1
+	white.BorderSizePixel = 0
+	white.Size = UDim2.fromScale(1, 1)
+	white.ZIndex = 50
+	white.Parent = rg
+	local rareL = txt(rg, UDim2.new(1, 0, 0, 50), UDim2.fromScale(0.5, 0.6), 40, YEL, Vector2.new(0.5, 0.5))
+	rareL.TextStrokeTransparency = 0
+	rareL.Visible = false
+	local nameL = txt(rg, UDim2.new(1, 0, 0, 60), UDim2.fromScale(0.5, 0.7), 48, Color3.new(1, 1, 1), Vector2.new(0.5, 0.5))
+	nameL.TextStrokeTransparency = 0
+	nameL.Visible = false
+	local incL = txt(rg, UDim2.new(1, 0, 0, 48), UDim2.fromScale(0.5, 0.8), 36, YEL, Vector2.new(0.5, 0.5))
+	incL.TextStrokeTransparency = 0
+	incL.Visible = false
+	local function rainbowOn(l: TextLabel): UIGradient
+		local g = Instance.new("UIGradient")
+		g.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 90, 90)),
+			ColorSequenceKeypoint.new(0.25, Color3.fromRGB(255, 220, 80)),
+			ColorSequenceKeypoint.new(0.5, Color3.fromRGB(90, 255, 140)),
+			ColorSequenceKeypoint.new(0.75, Color3.fromRGB(90, 170, 255)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(220, 110, 255)),
+		})
+		g.Enabled = false
+		g.Parent = l
+		return g
+	end
+	local rbInc = rainbowOn(incL)
+	local rbName = rainbowOn(nameL)
+	local rbRare = rainbowOn(rareL)
+	local skipHint = txt(rg, UDim2.fromOffset(240, 24), UDim2.new(0.5, 0, 1, -18), 16, CREAM, Vector2.new(0.5, 1))
+	skipHint.Text = "タップでとばす"
+	skipHint.TextStrokeTransparency = 0.3
+	skipHint.Visible = false
+	local cc = Instance.new("ColorCorrectionEffect")
+	cc.Name = "SF_RevealCC"
+	cc.Parent = game:GetService("Lighting")
+
+	local token = 0
+	local trash: { Instance } = {}
+	local skip = false
+	function Cine.revealClean()
+		token += 1
+		for _, d in trash do
+			d:Destroy()
+		end
+		trash = {}
+		if Cine.landSushi then
+			Cine.landSushi:Destroy()
+			Cine.landSushi = nil
+		end
+		nameL.Visible = false
+		incL.Visible = false
+		rareL.Visible = false
+		skipHint.Visible = false
+		rbInc.Enabled, rbName.Enabled, rbRare.Enabled = false, false, false
+		cc.Brightness, cc.Saturation, cc.Contrast = 0, 0, 0
+	end
+	UIS.InputBegan:Connect(function(input, gp)
+		if gp or not skipHint.Visible then
+			return
+		end
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 or input.KeyCode == Enum.KeyCode.Space then
+			skip = true
+		end
+	end)
+	local function ease(k: number): number
+		return 1 - (1 - k) ^ 3
+	end
+	local function inout(k: number): number
+		return if k < 0.5 then 4 * k * k * k else 1 - (-2 * k + 2) ^ 3 / 2
+	end
+	-- お客さん（道に並んでいた人の すがたを借りる）
+	local function makeWalker(i: number): (Model?, BasePart?, number)
+		local src = custModel(i)
+		if not src then
+			return nil, nil, 0
+		end
+		local m = src:Clone()
+		m.Name = "SF_Walker"
+		local avM = m:FindFirstChild("Av")
+		for _, d in m:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.LocalTransparencyModifier = 0
+				-- アバターの体は 関節で動かす（根っこだけ固定）
+				d.Anchored = avM == nil or not d:IsDescendantOf(avM) or d.Name == "HumanoidRootPart"
+				d.CanCollide = false
+			elseif d:IsA("Highlight") or d:IsA("ParticleEmitter") then
+				d:Destroy()
+			elseif d:IsA("BillboardGui") and d.Name ~= "NameBB" and d.Name ~= "FaceBB" then
+				d:Destroy()
+			end
+		end
+		local av = m:FindFirstChild("Av") :: Model?
+		local root: BasePart? = nil
+		local hy = 0
+		if av then
+			local hrp = av:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if hrp then
+				m.PrimaryPart = hrp
+				root = hrp
+				hy = hrp.Position.Y
+			end
+			local nb = m:FindFirstChild("NameBB", true) :: BillboardGui?
+			if nb then
+				nb.Enabled = true
+			end
+		end
+		if not root then
+			-- アバターがまだ：顔の絵の人
+			local body = m:FindFirstChild("Body") :: BasePart?
+			if body then
+				body.Transparency = 0
+			end
+			local fb = m:FindFirstChild("FaceBB", true) :: BillboardGui?
+			if fb then
+				fb.Enabled = true
+			end
+			root = m.PrimaryPart
+			hy = if root then root.Position.Y else 4.3
+		end
+		m.Parent = workspace
+		table.insert(trash, m)
+		return m, root, hy
+	end
+	local function headOf(m: Model): BasePart?
+		local av = m:FindFirstChild("Av")
+		local h = av and av:FindFirstChild("Head") :: BasePart?
+		return h or m:FindFirstChild("Head") :: BasePart?
+	end
+	local function bubble(m: Model, text: string, col: Color3)
+		local h = headOf(m)
+		if not h then
+			return
+		end
+		local bb = Instance.new("BillboardGui")
+		bb.Size = UDim2.fromOffset(220, 50)
+		bb.StudsOffsetWorldSpace = Vector3.new(0, 2.6, 0)
+		bb.AlwaysOnTop = true
+		bb.LightInfluence = 0
+		bb.Adornee = h
+		bb.Parent = m
+		local l = txt(bb, UDim2.fromScale(1, 1), UDim2.new(), 30, col)
+		l.TextStrokeTransparency = 0
+		l.Text = text
+		l.TextSize = 10
+		TS:Create(l, TweenInfo.new(0.25, Enum.EasingStyle.Back), { TextSize = 30 }):Play()
+	end
+
+	function Cine.reveal(m: any, done: (any) -> ())
+		lastRes = m
+		token += 1
+		local my = token
+		skip = false
+		local alive = function()
+			return token == my and mode == "land"
+		end
+		local best = m.got[1]
+		for _, k in m.got do
+			if Cfg.incOf(k) > Cfg.incOf(best) then
+				best = k
+			end
+		end
+		local bid, bTier, bSize = Cfg.parseKey(best)
+		local P = Vector3.new(Cine.landX or Cfg.LAUNCH.X, 0, 0)
+		local ls = Cine.landSushi
+		if ls then
+			placeSushi(ls, P.X, 0.8, 0)
+			setFace(ls, 1)
+		end
+		info.Visible = false
+		if Cine.bars then
+			Cine.bars(true)
+		end
+		cam.CameraType = Enum.CameraType.Scriptable
+		cam.FieldOfView = 60
+		skipHint.Visible = true
+		local function run(dur: number, f: (number) -> ())
+			local t = 0
+			while t < dur and alive() and not skip do
+				t += RunService.RenderStepped:Wait()
+				f(math.clamp(t / dur, 0, 1))
+			end
+		end
+		task.spawn(function()
+			local okW, errW = pcall(function()
+				local side = if math.random() < 0.5 then 1 else -1
+				local wm, root, hy = makeWalker(m.cust)
+				local start = Vector3.new(P.X + math.random(-4, 4), hy, side * 17)
+				local stand = Vector3.new(P.X, hy, side * 2.2)
+				local look0 = Vector3.new(P.X, hy, 0)
+				if wm then
+					wm:PivotTo(CFrame.lookAt(start, look0))
+				end
+				-- 歩く・立つ アニメと、腕の形（寿司を持つ・口へ運ぶ）
+				local hum = if wm then wm:FindFirstChildWhichIsA("Humanoid", true) else nil
+				local walkT: any = nil
+				local idleT: any = nil
+				local rs: Motor6D? = nil
+				local re: Motor6D? = nil
+				local rs0, re0 = CFrame.new(), CFrame.new()
+				local hand: BasePart? = nil
+				if hum and wm then
+					local an = hum:FindFirstChildOfClass("Animator") or Instance.new("Animator")
+					an.Parent = hum
+					local a1 = Instance.new("Animation")
+					a1.AnimationId = "rbxassetid://507777826"
+					local a2 = Instance.new("Animation")
+					a2.AnimationId = "rbxassetid://507766388"
+					pcall(function()
+						walkT = (an :: Animator):LoadAnimation(a1)
+						idleT = (an :: Animator):LoadAnimation(a2)
+					end)
+					local av = wm:FindFirstChild("Av")
+					local ua = av and av:FindFirstChild("RightUpperArm")
+					local la = av and av:FindFirstChild("RightLowerArm")
+					rs = ua and ua:FindFirstChild("RightShoulder") :: Motor6D?
+					re = la and la:FindFirstChild("RightElbow") :: Motor6D?
+					if rs then
+						rs0 = rs.C0
+					end
+					if re then
+						re0 = re.C0
+					end
+					hand = av and av:FindFirstChild("RightHand") :: BasePart?
+				end
+				-- 腕の形：sh=肩を前へ上げる角度、el=ひじを曲げる角度、yw=内側へ
+				local pose = { sh = 0, el = 0, yw = 0 }
+				local function setPose(sh: number, el: number, yw: number)
+					pose.sh, pose.el, pose.yw = sh, el, yw
+					if rs then
+						rs.C0 = rs0 * CFrame.Angles(math.rad(sh), math.rad(yw), 0)
+					end
+					if re then
+						re.C0 = re0 * CFrame.Angles(math.rad(el), 0, 0)
+					end
+				end
+				local function poseTo(dur: number, sh: number, el: number, yw: number, f: ((number) -> ())?)
+					local a, b, c = pose.sh, pose.el, pose.yw
+					run(dur, function(k)
+						local e = ease(k)
+						setPose(a + (sh - a) * e, b + (el - b) * e, c + (yw - c) * e)
+						if f then
+							f(k)
+						end
+					end)
+					setPose(sh, el, yw)
+				end
+				-- 寿司を手に持たせる（手がなければ 顔の前）
+				local held = false
+				local function holdSushi()
+					if not (ls and ls.Parent and held) then
+						return
+					end
+					if hand then
+						local fwd = if wm then (wm:GetPivot().LookVector) else Vector3.new(0, 0, -1)
+						local p = hand.Position - hand.CFrame.UpVector * 0.45
+						ls:PivotTo(CFrame.lookAt(p, p + fwd) * CFrame.Angles(0, math.pi / 2, 0))
+					elseif wm then
+						local h = headOf(wm)
+						if h then
+							local p = h.Position + wm:GetPivot().LookVector * 1.2 - Vector3.new(0, 0.8, 0)
+							ls:PivotTo(CFrame.new(p) * CFrame.Angles(0, -math.pi / 2, 0))
+						end
+					end
+				end
+				local function faceTo(pos: Vector3, at: Vector3)
+					if wm then
+						local d = Vector3.new(at.X - pos.X, 0, at.Z - pos.Z)
+						if d.Magnitude < 0.05 then
+							d = Vector3.new(0, 0, -1)
+						end
+						wm:PivotTo(CFrame.lookAt(pos, pos + d))
+					end
+				end
+				-- ① 寿司のアップ → お客さんが歩いてくる（歩くアニメ・一定の速さ）
+				local camA = P + Vector3.new(-6, 2.2, -side * 5)
+				local walkDur = (start - stand).Magnitude / 7
+				if walkT then
+					walkT:Play(0.1)
+				end
+				run(walkDur + 0.4, function(k)
+					local t = k * (walkDur + 0.4)
+					local wk = math.clamp(t / walkDur, 0, 1)
+					local pos = start:Lerp(stand, wk)
+					faceTo(pos, look0)
+					if wk >= 1 and walkT and walkT.IsPlaying then
+						walkT:Stop(0.2)
+						if idleT then
+							idleT:Play(0.2)
+						end
+					end
+					local mid = (P + Vector3.new(0, 1, 0)):Lerp(Vector3.new(pos.X, 2.2, pos.Z), 0.4)
+					cam.CFrame = CFrame.lookAt(camA:Lerp(P + Vector3.new(-4.5, 1.6, -side * 4), ease(k)), mid)
+				end)
+				if walkT and walkT.IsPlaying then
+					walkT:Stop(0.2)
+					if idleT then
+						idleT:Play(0.2)
+					end
+				end
+				faceTo(stand, look0)
+				if not alive() then
+					return
+				end
+				-- ② 手をのばして拾う → 手に持って 3 口で食べる
+				local head = if wm then headOf(wm) else nil
+				local camB = (if head then head.Position else P + Vector3.new(0, 4, side * 2)) + Vector3.new(-5, 0.4, -side * 4.5)
+				local function camLook()
+					local at = if ls and ls.Parent then ls:GetPivot().Position else (if head then head.Position else P)
+					cam.CFrame = CFrame.lookAt(cam.CFrame.Position:Lerp(camB, 0.12), at:Lerp(if head then head.Position else at, 0.5))
+				end
+				poseTo(0.35, 40, 0, 0, function()
+					camLook()
+				end)
+				sfx("sfx_tap", 0.7)
+				if ls and ls.Parent then
+					ls:ScaleTo(0.5)
+				end
+				held = true
+				poseTo(0.35, 45, 70, 10, function()
+					holdSushi()
+					camLook()
+				end)
+				for b = 1, 3 do
+					if not alive() then
+						break
+					end
+					-- 口へ
+					poseTo(0.2, 70, 105, 30, function()
+						holdSushi()
+						camLook()
+					end)
+					sfx("sfx_tap", 0.9)
+					if ls and ls.Parent then
+						if b >= 3 then
+							ls:Destroy()
+						else
+							ls:ScaleTo(0.5 * (1 - b * 0.3))
+						end
+					end
+					if head then
+						dust(head.Position + (if wm then wm:GetPivot().LookVector else Vector3.zero) * 0.8 - Vector3.new(0, 0.4, 0), 4)
+					end
+					-- もぐもぐ
+					poseTo(0.22, 45, 70, 10, function()
+						holdSushi()
+						camLook()
+					end)
+				end
+				held = false
+				poseTo(0.25, 0, 0, 0)
+				if not alive() then
+					return
+				end
+				if wm then
+					bubble(wm, if m.cp then "おいしい！！" else "ごちそうさま！", if m.cp then YEL else Color3.new(1, 1, 1))
+				end
+				sfx(if m.cp then "sfx_perfect" else "sfx_catch", 0.8)
+				-- ③ 歩いて去っていく。カメラは空を見上げる
+				local away = Vector3.new(P.X + side * 3, hy, side * 22)
+				local camC = P + Vector3.new(-9, 1.5, -side * 9)
+				if idleT then
+					idleT:Stop(0.2)
+				end
+				if walkT then
+					walkT:Play(0.2)
+				end
+				local leaveDur = (away - stand).Magnitude / 7
+				run(1.6, function(k)
+					local t = k * 1.6
+					local pos = stand:Lerp(away, math.clamp(t / leaveDur, 0, 1))
+					faceTo(pos, away + Vector3.new(0, 0, side))
+					local up = Vector3.new(P.X, 2 + 30 * ease(math.clamp((k - 0.35) / 0.65, 0, 1)), 0)
+					cam.CFrame = CFrame.lookAt(cam.CFrame.Position:Lerp(camC, 0.08), up)
+					cc.Brightness = -0.12 * k
+					cc.Contrast = 0.15 * k
+				end)
+				if wm then
+					wm:Destroy()
+				end
+				if not alive() then
+					return
+				end
+			end)
+			if not okW then
+				-- 食べる演出で こけても 先へすすむ（原因を 画面に小さく出す）
+				skipHint.Text = "タップでとばす  [" .. string.sub(tostring(errW), -90) .. "]"
+				local w = workspace:FindFirstChild("SF_Walker")
+				if w then
+					w:Destroy()
+				end
+				if ls and ls.Parent then
+					ls:Destroy()
+				end
+			end
+			if not alive() then
+				return
+			end
+			-- ④ 光の玉が ゆっくり降りてくる。色が上がるたびに ピカッ
+			local steps = { 0 }
+			for t = 1, bTier do
+				table.insert(steps, t)
+			end
+			local orb = Instance.new("Part")
+			orb.Anchored, orb.CanCollide, orb.CanQuery, orb.CanTouch, orb.CastShadow = true, false, false, false, false
+			orb.Shape = Enum.PartType.Ball
+			orb.Material = Enum.Material.Neon
+			orb.Color = Color3.new(1, 1, 1)
+			orb.Size = Vector3.new(3, 3, 3)
+			orb.Parent = workspace
+			table.insert(trash, orb)
+			local beam = Instance.new("Part")
+			beam.Anchored, beam.CanCollide, beam.CanQuery, beam.CanTouch, beam.CastShadow = true, false, false, false, false
+			beam.Shape = Enum.PartType.Cylinder
+			beam.Material = Enum.Material.Neon
+			beam.Color = Color3.new(1, 1, 1)
+			beam.Transparency = 0.6
+			beam.Size = Vector3.new(80, 2.4, 2.4)
+			beam.CFrame = CFrame.new(P + Vector3.new(0, 40, 0)) * CFrame.Angles(0, 0, math.rad(90))
+			beam.Parent = workspace
+			table.insert(trash, beam)
+			local pe = Instance.new("ParticleEmitter")
+			pe.Texture = IMG.fxSpark or ""
+			pe.LightEmission = 1
+			pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 1.2), NumberSequenceKeypoint.new(1, 0) })
+			pe.Lifetime = NumberRange.new(0.4, 0.8)
+			pe.Speed = NumberRange.new(3, 7)
+			pe.SpreadAngle = Vector2.new(180, 180)
+			pe.Rate = 25
+			pe.Parent = orb
+			local H = 34
+			local camD = P + Vector3.new(-11, 2.5, 9)
+			local stepAt = {}
+			for i = 2, #steps do
+				-- だんだん間をつめて ドキドキさせる
+				stepAt[i] = 0.35 + 0.5 * ((i - 1) / #steps) ^ 0.8
+			end
+			local cur = 1
+			local nextTick = 0
+			local baseSize = 2.6 + bSize * 0.5
+			run(3.2, function(k)
+				local y = 2 + H * (1 - inout(k))
+				local pulse = 1 + math.sin(os.clock() * 14) * 0.08 * (1 + cur)
+				orb.Size = Vector3.one * baseSize * pulse
+				orb.CFrame = CFrame.new(P + Vector3.new(0, y, 0))
+				-- ドラムロール
+				if k >= nextTick and k < 0.95 then
+					sfx("sfx_tap", 0.35)
+					nextTick = k + 0.12 * (1 - k * 0.75)
+				end
+				if steps[cur + 1] and k >= stepAt[cur + 1] then
+					cur += 1
+					local t = steps[cur]
+					orb.Color = Cfg.TIER_COL[t + 1]
+					beam.Color = orb.Color
+					pe.Color = ColorSequence.new(orb.Color)
+					flash(0.25 + 0.1 * t)
+					sfx(if t >= 2 then "sfx_glow" else "sfx_coin", 0.7)
+					orb.Size *= 1.4
+				end
+				if steps[cur] == 3 then
+					local c = Color3.fromHSV((os.clock() * 0.8) % 1, 0.6, 1)
+					orb.Color, beam.Color = c, c
+				end
+				local sh = Vector3.new(math.random() - 0.5, math.random() - 0.5, 0) * 0.12 * (cur - 1)
+				cam.CFrame = CFrame.lookAt(cam.CFrame.Position:Lerp(camD, 0.06) + sh, P + Vector3.new(0, y * 0.85, 0))
+				cam.FieldOfView = 60 - 8 * k
+			end)
+			if token ~= my then
+				return
+			end
+			-- ⑤ はじける！ 新しい寿司
+			orb.Transparency = 1
+			pe.Enabled = false
+			TS:Create(beam, TweenInfo.new(1.5), { Transparency = 1 }):Play()
+			cc.Brightness, cc.Contrast = 0, 0
+			flash(0.8)
+			sfx(if bTier >= 1 then "sfx_glow" else "sfx_coin", 1)
+			local ring = Instance.new("Part")
+			ring.Anchored, ring.CanCollide, ring.CanQuery, ring.CanTouch, ring.CastShadow = true, false, false, false, false
+			ring.Shape = Enum.PartType.Cylinder
+			ring.Material = Enum.Material.Neon
+			ring.Color = Cfg.TIER_COL[bTier + 1]
+			ring.Size = Vector3.new(0.3, 2, 2)
+			ring.CFrame = CFrame.new(P + Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, 0, math.rad(90))
+			ring.Parent = workspace
+			table.insert(trash, ring)
+			TS:Create(ring, TweenInfo.new(0.7, Enum.EasingStyle.Quad), { Size = Vector3.new(0.3, 30, 30), Transparency = 1 }):Play()
+			local conf = Instance.new("ParticleEmitter")
+			conf.Texture = IMG.fxSpark or ""
+			conf.LightEmission = 1
+			conf.Color = if bTier == 3 then ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 90, 90)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(90, 255, 140)), ColorSequenceKeypoint.new(1, Color3.fromRGB(110, 140, 255)) }) else ColorSequence.new(Cfg.TIER_COL[bTier + 1])
+			conf.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.2, 1.4), NumberSequenceKeypoint.new(1, 0) })
+			conf.Lifetime = NumberRange.new(0.8, 1.4)
+			conf.Speed = NumberRange.new(12, 26)
+			conf.SpreadAngle = Vector2.new(70, 70)
+			conf.Acceleration = Vector3.new(0, -25, 0)
+			conf.Rate = 0
+			conf.EmissionDirection = Enum.NormalId.Top
+			conf.Parent = ring
+			conf:Emit(40 + bTier * 30)
+			dust(P + Vector3.new(0, 0.3, 0), 18)
+			-- 寿司（2 つもらったときは となりにもう 1 つ）
+			local shown: { { sm: Model, z: number, q: Vector3 } } = {}
+			for i, k in m.got do
+				local id, tier, size = Cfg.parseKey(k)
+				if id then
+					local sm = makeSushi(false, id, true)
+					placeSushi(sm, 0, 0, 0)
+					glowUp(sm, tier)
+					setFace(sm, 1)
+					table.insert(trash, sm)
+					local q = P + (if k == best and #shown == 0 then Vector3.zero else Vector3.new(-2.5, 0, -2.5 * i))
+					table.insert(shown, { sm = sm, z = Cfg.SIZE_SCALE[size], q = q })
+					sm:ScaleTo(0.2)
+				end
+			end
+			local camE0 = cam.CFrame.Position
+			local camE1 = P + Vector3.new(-8, 8 + bSize, 9)
+			-- 名前の穴うめ（ランダムな順で 1 文字ずつ）
+			local chars = {}
+			for _, c in utf8.codes(Cfg.NETA_BY[bid :: string].n) do
+				table.insert(chars, utf8.char(c))
+			end
+			local shownC = {}
+			local order = {}
+			for i, _ in chars do
+				shownC[i] = "＿"
+				table.insert(order, i)
+			end
+			for i = #order, 2, -1 do
+				local j = math.random(1, i)
+				order[i], order[j] = order[j], order[i]
+			end
+			nameL.Text = table.concat(shownC)
+			nameL.TextColor3 = if bTier == 3 then Color3.new(1, 1, 1) elseif bTier > 0 then Cfg.TIER_COL[bTier + 1] else Color3.new(1, 1, 1)
+			nameL.Visible = true
+			rbName.Enabled = bTier == 3
+			local inc = math.floor(Cfg.incOf(best) * mulN + 0.5)
+			local nRev = 0
+			local rareShown, incShown = false, false
+			run(3.4, function(k)
+				for _, d in shown do
+					local s = d.z * (0.2 + 0.8 * math.min(1, ease(math.clamp(k / 0.18, 0, 1)) * 1.12))
+					d.sm:ScaleTo(math.max(0.05, s))
+					d.sm:PivotTo(CFrame.new(d.q + Vector3.new(0, 0.9 * s + math.max(0, math.sin(k * 10)) * 0.4 * (1 - k), 0)) * CFrame.Angles(0, -math.pi / 2 + (1 - ease(k)) * 6, 0))
+				end
+				local e = ease(math.clamp(k / 0.6, 0, 1))
+				cam.CFrame = CFrame.lookAt(camE0:Lerp(camE1, e), P + Vector3.new(0, 1.2, 0))
+				cam.FieldOfView = 52 + 10 * e
+				-- 1 文字ずつ（カチ、カチ）
+				local want = math.floor(math.clamp((k - 0.1) / 0.4, 0, 1) * #order + 0.5)
+				while nRev < want do
+					nRev += 1
+					local i = order[nRev]
+					shownC[i] = chars[i]
+					nameL.Text = table.concat(shownC)
+					sfx("sfx_tap", 0.6)
+					nameL.TextSize = 56
+					TS:Create(nameL, TweenInfo.new(0.12), { TextSize = 48 }):Play()
+				end
+				-- 大きさ・レア（ドン）
+				if k > 0.55 and not rareShown then
+					rareShown = true
+					local parts = {}
+					if bSize ~= 2 then
+						table.insert(parts, Cfg.SIZE_NAME[bSize])
+					end
+					if bTier > 0 then
+						table.insert(parts, Cfg.TIER_NAME[bTier + 1])
+					end
+					if #parts > 0 then
+						rareL.Text = table.concat(parts, "・") .. string.rep("！", math.max(1, bTier + (if bSize >= 3 then 1 else 0)))
+						rareL.TextColor3 = if bTier == 3 then Color3.new(1, 1, 1) elseif bTier > 0 then Cfg.TIER_COL[bTier + 1] else YEL
+						rbRare.Enabled = bTier == 3
+						rareL.Visible = true
+						rareL.TextSize = 90
+						TS:Create(rareL, TweenInfo.new(0.3, Enum.EasingStyle.Back), { TextSize = 42 }):Play()
+						flash(0.4)
+						sfx("sfx_glow", 0.9)
+					end
+				end
+				-- かせぎ（数がふえていく）
+				if k > 0.7 then
+					if not incShown then
+						incShown = true
+						incL.TextColor3 = if bTier == 3 then Color3.new(1, 1, 1) elseif bTier > 0 then Cfg.TIER_COL[bTier + 1] else Color3.fromRGB(120, 255, 120)
+						rbInc.Enabled = bTier == 3
+						incL.Visible = true
+						sfx("sfx_coin", 0.7)
+					end
+					local n = math.floor(inc * math.clamp((k - 0.7) / 0.15, 0, 1) + 0.5)
+					incL.Text = "+" .. n .. " / 秒"
+				end
+				local rot = (os.clock() * 120) % 360
+				rbInc.Rotation, rbName.Rotation, rbRare.Rotation = rot, rot, rot
+			end)
+			if token ~= my then
+				return
+			end
+			-- ⑥ 白くフェードして もとの画面へ
+			skipHint.Visible = false
+			TS:Create(white, TweenInfo.new(0.3), { BackgroundTransparency = 0 }):Play()
+			task.wait(0.32)
+			if token ~= my then
+				white.BackgroundTransparency = 1
+				return
+			end
+			Cine.revealClean()
+			if Cine.bars then
+				Cine.bars(false)
+			end
+			cam.FieldOfView = 70
+			info.Visible = true
+			m.revealed = true
+			done(m)
+			TS:Create(white, TweenInfo.new(0.4), { BackgroundTransparency = 1 }):Play()
+		end)
+	end
+end)
+
+-- 薬味屋：いい薬味を買うと わさびブーストが強くなる（買ったら それを使う）
+task.spawn(function()
+	local yakF = panel(640, 450, "薬味屋", 30)
+	local sc = Instance.new("ScrollingFrame")
+	sc.BackgroundTransparency = 1
+	sc.BorderSizePixel = 0
+	sc.Size = UDim2.new(1, -30, 1, -66)
+	sc.Position = UDim2.fromOffset(15, 54)
+	sc.ScrollBarThickness = 8
+	sc.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	sc.CanvasSize = UDim2.new()
+	sc.ZIndex = 31
+	sc.Parent = yakF
+	local lay = Instance.new("UIListLayout")
+	lay.Padding = UDim.new(0, 8)
+	lay.SortOrder = Enum.SortOrder.LayoutOrder
+	lay.Parent = sc
+	local function short(n: number): string
+		if n >= 1e8 then
+			return (math.floor(n / 1e7) / 10) .. "億"
+		elseif n >= 1e4 then
+			return (math.floor(n / 1e3) / 10) .. "万"
+		end
+		return tostring(n)
+	end
+	local function draw()
+		for _, c in sc:GetChildren() do
+			if c:IsA("GuiObject") then
+				c:Destroy()
+			end
+		end
+		local lv = (prof and prof.yk) or 1
+		for i, y in Cfg.YAKUMI do
+			local row = Instance.new("Frame")
+			row.BackgroundColor3 = CREAM
+			row.Size = UDim2.new(1, -12, 0, 84)
+			row.LayoutOrder = i
+			row.ZIndex = 31
+			row.Parent = sc
+			round(row, 12)
+			skin(row, "ui_card")
+			local ic = img(row, y.img, UDim2.fromOffset(76, 68), UDim2.fromOffset(6, 8))
+			ic.ScaleType = Enum.ScaleType.Fit
+			ic.ZIndex = 32
+			local locked = i > lv + 1
+			if locked then
+				ic.ImageColor3 = Color3.fromRGB(60, 60, 60)
+			end
+			local l = txt(row, UDim2.new(0, 300, 1, 0), UDim2.fromOffset(92, 0), 20, Color3.fromRGB(80, 45, 20))
+			l.TextStrokeTransparency = 1
+			l.RichText = true
+			l.TextXAlignment = Enum.TextXAlignment.Left
+			l.ZIndex = 32
+			l.Text = (if locked then "？？？" else y.n) .. "\n<font size=\"15\" color=\"#2E9640\">ブーストの強さ ×" .. y.mul .. "</font>"
+			local label, col, can = "", Color3.fromRGB(150, 150, 150), false
+			if i == lv then
+				label = "つかっている"
+				col = Color3.fromRGB(60, 150, 220)
+			elseif i < lv then
+				label = "持っている"
+			elseif i == lv + 1 then
+				can = prof ~= nil and prof.coins >= y.cost
+				label = short(y.cost) .. " コイン"
+				col = if can then GREEN else Color3.fromRGB(150, 150, 150)
+			else
+				label = "まだ買えない"
+			end
+			local b = btn(row, label, UDim2.fromOffset(180, 52), UDim2.new(1, -10, 0.5, 0), col, Vector2.new(1, 0.5))
+			b.ZIndex = 32
+			for _, d in b:GetDescendants() do
+				if d:IsA("GuiObject") then
+					d.ZIndex = 33
+				end
+			end
+			if i == lv + 1 then
+				b.Activated:Connect(function()
+					if prof and prof.coins >= y.cost then
+						ev:FireServer({ t = "buy", k = "yk" })
+					else
+						sfx("sfx_miss", 0.5)
+						popText("コインが たりない", RED)
+					end
+				end)
+			end
+		end
+	end
+	Cine.ykDraw = function()
+		if yakF.Visible then
+			draw()
+		end
+	end
+	-- ほかの窓と 1 つずつ
+	table.insert(modals, yakF)
+	yakF:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not yakF.Visible then
+			return
+		end
+		local us = yakF:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
+		us.Parent = yakF
+		us.Scale = 0.8
+		TS:Create(us, TweenInfo.new(0.28, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+		for _, o in modals do
+			if o ~= yakF and o.Visible then
+				o.Visible = false
+			end
+		end
+	end)
+	game:GetService("ProximityPromptService").PromptTriggered:Connect(function(pr)
+		if pr.Name == "YakumiPrompt" and mode == "idle" then
+			sfx("sfx_open")
+			yakF.Visible = true
+			draw()
+		end
+	end)
+	-- お金が変わったら 買えるかどうかを 描きなおす
+	local last = ""
+	RunService.Heartbeat:Connect(function()
+		if yakF.Visible and prof then
+			local nx = Cfg.YAKUMI[(prof.yk or 1) + 1]
+			local key = (prof.yk or 1) .. ":" .. tostring(nx ~= nil and prof.coins >= nx.cost)
+			if key ~= last then
+				last = key
+				draw()
+			end
+		end
+	end)
+end)
