@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v40"
+verL.Text = "v41"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -383,7 +383,7 @@ do
 	gHint.TextStrokeTransparency = 0
 end
 -- 上のまん中：飛んでいるきょり
-local distL = txt(ui, UDim2.fromOffset(400, 60), UDim2.new(0.5, 0, 0, 108), 48, Color3.new(1, 1, 1), Vector2.new(0.5, 0))
+local distL = txt(ui, UDim2.fromOffset(400, 60), UDim2.new(0.5, 0, 0, 108), 36, Color3.new(1, 1, 1), Vector2.new(0.5, 0))
 distL.Visible = false
 img(distL, "icPin", UDim2.fromOffset(34, 46), UDim2.new(0.5, -130, 0.5, 0), Vector2.new(0, 0.5))
 -- エリアの名前の帯（アイコンつき）
@@ -409,7 +409,7 @@ local function setBanner(ai: number)
 	TS:Create(bannerF, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Size = UDim2.fromOffset(250, 40) }):Play()
 end
 -- 金の皿の倍率
-local mulL = txt(ui, UDim2.fromOffset(300, 28), UDim2.new(0.5, 0, 0, 162), 22, YEL, Vector2.new(0.5, 0))
+local mulL = txt(ui, UDim2.fromOffset(300, 28), UDim2.new(0.5, 0, 0, 150), 30, YEL, Vector2.new(0.5, 0))
 mulL.Visible = false
 mulL.RichText = true
 mulL.Size = UDim2.fromOffset(360, 50)
@@ -1068,11 +1068,11 @@ do
 		Lighting.OutdoorAmbient = Lighting.OutdoorAmbient:Lerp(w.amb, k)
 		if atmo then
 			atmo.Color = atmo.Color:Lerp(w.ac, k)
-			atmo.Density += (w.ad * 0.7 - atmo.Density) * k
+			atmo.Density += (w.ad - atmo.Density) * k
 		end
 		if cc then
-			cc.TintColor = cc.TintColor:Lerp(w.tint:Lerp(Color3.new(1, 1, 1), 0.55), k)
-			cc.Saturation += (math.max(w.sat, 0.18) - cc.Saturation) * k
+			cc.TintColor = cc.TintColor:Lerp(w.tint:Lerp(Color3.new(1, 1, 1), 0.25), k)
+			cc.Saturation += (math.max(w.sat, 0.25) - cc.Saturation) * k
 			cc.Brightness += (w.br - cc.Brightness) * k
 		end
 	end
@@ -1215,6 +1215,7 @@ local function setIdle()
 	mulL.Visible = false
 	barF.Visible = false
 	resF.Visible = false
+	info.Visible = true
 	mainL.Text = "投げる！"
 	mainLook("btnThrow", false)
 	if sushi then
@@ -1261,7 +1262,7 @@ local function launch()
 	slowT = 0
 	camX = Cfg.LAUNCH.X
 	camZ = 13
-	camY = camPos.Y - 3 - camZ * 0.22
+	camY = camPos.Y - 2 - camZ * 0.15
 	bestAt = if prof then prof.best or 0 else 0
 	recDone = false
 	areaNow = 1
@@ -1273,6 +1274,7 @@ local function launch()
 	acc = 0
 	spin = 0
 	distL.Visible = true
+	info.Visible = false
 	bannerF.Visible = true
 	setBanner(1)
 	mulL.Visible = false
@@ -1292,6 +1294,7 @@ local function landed()
 	local s = st :: Flight.State
 	mode = "land"
 	local r = Flight.finish(s)
+	info.Visible = true
 	mainL.Text = "…"
 	speedF.Visible = false
 	dust(Vector3.new(s.x, 0.6, 0), if r.cust then 14 else 30)
@@ -1465,18 +1468,18 @@ RunService.RenderStepped:Connect(function(dt)
 		-- 横はぴったり付いていき、高さだけふんわり
 		-- 寿司が画面のまん中より少し上に来るように（下のボタンに隠れない）
 		local k = 1 - math.exp(-dt * 12)
-		camY += (ry + 2.5 - camY) * k
+		camY += (ry + 1.5 - camY) * k
 		-- 横は少しだけ遅れてついていく（スピード感）
 		camX += (rx - camX) * (1 - math.exp(-dt * 9))
 		camX = math.clamp(camX, rx - 3, rx + 1)
 		-- 高く・速いほど引いて広く見せる。キャッチの直前は寄る
-		local wantZ = 12 + math.clamp(ry / 4, 0, 8) + math.clamp((spd - 30) / 10, 0, 6)
+		local wantZ = 12 + math.clamp(ry / 6, 0, 4) + math.clamp((spd - 30) / 10, 0, 4)
 		if focusX and not s.done then
 			wantZ = 9
 		end
 		camZ += (wantZ - camZ) * (1 - math.exp(-dt * 3))
 		-- うしろ・少し上・少し横から追いかける
-		camPos = Vector3.new(camX - camZ, camY + 3 + camZ * 0.22, 3)
+		camPos = Vector3.new(camX - camZ, camY + 2 + camZ * 0.15, 3)
 		local sh = Vector3.new(math.random() - 0.5, math.random() - 0.5, 0) * shakeA * 1.2
 		cam.CFrame = CFrame.lookAt(camPos + sh, Vector3.new(camX + 25, ry * 0.7, 0) + sh * 0.5)
 		if s.done then
@@ -2572,6 +2575,80 @@ do
 			pe.Texture = IMG[f[2]] or ""
 			pe.Rate = f[3]
 			pe.LightEmission = f[4]
+		end
+	end)
+end
+
+-- 道のまん中に ならぶ光る粒（取ると寿司に吸いこまれる。見た目の演出で、コインは距離の分と同じ）
+do
+	local rgb = Color3.fromRGB
+	local GEM = { rgb(255, 210, 60), rgb(255, 150, 190), rgb(255, 120, 50), rgb(90, 200, 255), rgb(255, 230, 120), rgb(140, 230, 90), rgb(255, 200, 80), rgb(255, 130, 60), rgb(170, 220, 255), rgb(255, 170, 230), rgb(190, 140, 255), rgb(230, 230, 255) }
+	local GAP, N = 5, 48
+	local fold = Instance.new("Folder")
+	fold.Name = "SF_Trail"
+	fold.Parent = workspace
+	local pool: { BasePart } = {}
+	local slotK: { number } = {}
+	for j = 1, N do
+		local p = Instance.new("Part")
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+		p.Material = Enum.Material.Neon
+		p.Size = Vector3.new(0.9, 0.9, 0.9)
+		p.Transparency = 1
+		p.Parent = fold
+		pool[j] = p
+		slotK[j] = -1
+	end
+	local got: { [number]: boolean } = {}
+	local wasFly = false
+	local t = 0
+	RunService.RenderStepped:Connect(function(dt)
+		t += dt
+		local flying = mode == "fly" or mode == "land"
+		if mode == "fly" and not wasFly then
+			got = {}
+			for j = 1, N do
+				slotK[j] = -1
+			end
+		end
+		wasFly = mode == "fly"
+		if not flying or not sushi then
+			for j = 1, N do
+				pool[j].Transparency = 1
+			end
+			return
+		end
+		local sp = (sushi :: Model):GetPivot().Position
+		local base = math.max(3, math.floor((cam.CFrame.Position.X - 6) / GAP))
+		for k = base, base + N - 1 do
+			local j = (k % N) + 1
+			local p = pool[j]
+			local x = k * GAP
+			if slotK[j] ~= k then
+				slotK[j] = k
+				local _, ai = Cfg.areaAt(x)
+				p.Color = GEM[ai] or GEM[1]
+				p.Size = Vector3.new(0.9, 0.9, 0.9)
+				p.Transparency = if got[k] or x > Cfg.END_X then 1 else 0
+			end
+			if not got[k] and x <= Cfg.END_X then
+				if mode == "fly" and sp.X >= x then
+					got[k] = true
+					-- 寿司へ吸いこまれる
+					local tw = TS:Create(p, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = sp + Vector3.new(2, 0, 0), Size = Vector3.new(0.2, 0.2, 0.2), Transparency = 0.6 })
+					tw:Play()
+					tw.Completed:Connect(function()
+						if slotK[j] == k then
+							p.Transparency = 1
+						end
+					end)
+					if k % 4 == 0 then
+						sfx("sfx_coin", 0.12)
+					end
+				else
+					p.CFrame = CFrame.new(x, 1.6 + math.sin(t * 4 + k) * 0.35, 0) * CFrame.Angles(0, t * 3 + k, math.rad(45))
+				end
+			end
 		end
 	end)
 end
