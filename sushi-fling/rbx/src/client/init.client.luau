@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v90"
+verL.Text = "v91"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -6058,6 +6058,8 @@ task.spawn(function()
 			return x
 		end
 		local saved = { ClockTime = Lighting.ClockTime, Brightness = Lighting.Brightness, Ambient = Lighting.Ambient, OutdoorAmbient = Lighting.OutdoorAmbient }
+		local atmo = Lighting:FindFirstChildOfClass("Atmosphere")
+		local atS = if atmo then { atmo.Color, atmo.Decay, atmo.Density, atmo.Haze } else nil
 		local cc = keep(Instance.new("ColorCorrectionEffect"))
 		cc.Parent = Lighting
 		local function onParts(fn: (BasePart) -> ())
@@ -6095,69 +6097,110 @@ task.spawn(function()
 		if rr then
 			intro = 1.7
 			snd("sfx_riser", 0.7, 2.2)
+			-- 背景（空・景色）を かえる。カメラの うしろがわ（-Z）の 遠くに 3D で置く
+			local o = hrp.Position
+			local function bgPart(size: Vector3, cf: CFrame, col: Color3, shape: Enum.PartType?): Part
+				local bp = keep(Instance.new("Part"))
+				bp.Anchored, bp.CanCollide, bp.CanQuery, bp.CanTouch, bp.CastShadow = true, false, false, false, false
+				bp.Material = Enum.Material.Neon
+				bp.Color = col
+				bp.Size = size
+				if shape then
+					bp.Shape = shape
+				end
+				bp.CFrame = cf
+				bp.Parent = workspace
+				return bp
+			end
+			local function sky(ct: number, ac: Color3, ad: number, dc: Color3?, haze: number?)
+				Lighting.ClockTime = ct
+				if atmo then
+					atmo.Color = ac
+					atmo.Density = ad
+					atmo.Decay = dc or atmo.Decay
+					atmo.Haze = haze or atmo.Haze
+				end
+			end
 			if rk == "moon" then
-				Lighting.ClockTime = 0
-				Lighting.Brightness = 1
-				Lighting.OutdoorAmbient = Color3.fromRGB(70, 80, 140)
-				Lighting.Ambient = Color3.fromRGB(70, 80, 140)
-				cc.TintColor = Color3.fromRGB(170, 190, 255)
-				local night = keep(fullF(Color3.fromRGB(8, 12, 45), 1, 1))
-				local g = Instance.new("UIGradient")
-				g.Rotation = 90
-				g.Transparency = NumberSequence.new(0.15, 0.85)
-				g.Parent = night
-				TS:Create(night, TweenInfo.new(0.4), { BackgroundTransparency = 0.2 }):Play()
-				local glow = keep(Instance.new("Frame"))
-				glow.BackgroundColor3 = Color3.fromRGB(255, 240, 190)
-				glow.BackgroundTransparency = 1
-				glow.AnchorPoint = Vector2.new(0.5, 0.5)
-				glow.Position = UDim2.fromScale(0.78, 0.26)
-				glow.SizeConstraint = Enum.SizeConstraint.RelativeYY
-				glow.Size = UDim2.fromScale(0.42, 0.42)
-				glow.ZIndex = 2
-				round(glow, 999)
-				glow.Parent = og
-				local moon = glow:Clone()
-				moon.Size = UDim2.fromScale(0.3, 0.3)
-				moon.ZIndex = 3
-				moon.Parent = og
-				keep(moon)
-				local crater = Instance.new("Frame")
-				crater.BackgroundColor3 = Color3.fromRGB(235, 215, 160)
-				crater.BackgroundTransparency = 0.4
-				crater.Size = UDim2.fromScale(0.22, 0.22)
-				crater.Position = UDim2.fromScale(0.25, 0.3)
-				crater.ZIndex = 4
-				round(crater, 999)
-				crater.Parent = moon
-				local c2 = crater:Clone()
-				c2.Size = UDim2.fromScale(0.14, 0.14)
-				c2.Position = UDim2.fromScale(0.6, 0.58)
-				c2.Parent = moon
-				TS:Create(glow, TweenInfo.new(0.6), { BackgroundTransparency = 0.8 }):Play()
-				TS:Create(moon, TweenInfo.new(0.6), { BackgroundTransparency = 0 }):Play()
+				-- 夜空と 大きな月（キラン）
+				sky(0, Color3.fromRGB(40, 50, 110), 0.25, Color3.fromRGB(20, 25, 70), 0)
+				Lighting.Brightness = 1.5
+				Lighting.Ambient = Color3.fromRGB(110, 120, 180)
+				Lighting.OutdoorAmbient = Color3.fromRGB(110, 120, 180)
+				cc.TintColor = Color3.fromRGB(190, 205, 255)
+				local mp = o + Vector3.new(-40, 60, -200)
+				local moon = bgPart(Vector3.new(46, 46, 46), CFrame.new(mp), Color3.fromRGB(255, 244, 200), Enum.PartType.Ball)
+				moon.Transparency = 1
+				TS:Create(moon, TweenInfo.new(0.6), { Transparency = 0 }):Play()
+				local halo = bgPart(Vector3.new(70, 70, 70), CFrame.new(mp + Vector3.new(0, 0, -10)), Color3.fromRGB(255, 240, 190), Enum.PartType.Ball)
+				halo.Transparency = 1
+				TS:Create(halo, TweenInfo.new(0.6), { Transparency = 0.85 }):Play()
+				local ml = Instance.new("PointLight")
+				ml.Range = 60
+				ml.Color = Color3.fromRGB(200, 210, 255)
+				ml.Brightness = 2
+				ml.Parent = moon
+				-- 星
+				for _ = 1, 40 do
+					local st = bgPart(Vector3.new(1.2, 1.2, 1.2), CFrame.new(o + Vector3.new(math.random(-200, 120), math.random(25, 110), -230 + math.random(-20, 20))), Color3.new(1, 1, 0.9), Enum.PartType.Ball)
+					st.Transparency = 0.2
+				end
+				-- キラン：月のふちで 光の十字
+				local bb = keep(Instance.new("BillboardGui"))
+				bb.Adornee = moon
+				bb.AlwaysOnTop = true
+				bb.LightInfluence = 0
+				bb.Size = UDim2.fromScale(70, 70)
+				bb.StudsOffsetWorldSpace = Vector3.new(16, 16, 20)
+				bb.Parent = og
 				task.delay(0.75, function()
 					snd("sfx_tierup", 0.9, 1.6)
-					twinkle(UDim2.fromScale(0.735, 0.19), 150, Color3.fromRGB(255, 255, 230))
-					task.delay(0.15, function()
-						twinkle(UDim2.fromScale(0.83, 0.33), 70, Color3.fromRGB(255, 255, 230))
+					local hold = Instance.new("Frame")
+					hold.BackgroundTransparency = 1
+					hold.AnchorPoint = Vector2.new(0.5, 0.5)
+					hold.Position = UDim2.fromScale(0.5, 0.5)
+					hold.Size = UDim2.fromScale(1, 1)
+					hold.Parent = bb
+					for k = 0, 3 do
+						local bar = Instance.new("Frame")
+						bar.BackgroundColor3 = Color3.fromRGB(255, 255, 235)
+						bar.BorderSizePixel = 0
+						bar.AnchorPoint = Vector2.new(0.5, 0.5)
+						bar.Position = UDim2.fromScale(0.5, 0.5)
+						bar.Size = if k < 2 then UDim2.fromScale(0.06, 1) else UDim2.fromScale(0.04, 0.5)
+						bar.Rotation = k * 90 + (if k < 2 then 0 else 45)
+						round(bar, 99)
+						bar.Parent = hold
+					end
+					local sc2 = Instance.new("UIScale")
+					sc2.Scale = 0
+					sc2.Parent = hold
+					TS:Create(sc2, TweenInfo.new(0.18, Enum.EasingStyle.Back), { Scale = 1.1 }):Play()
+					TS:Create(hold, TweenInfo.new(0.7), { Rotation = 90 }):Play()
+					task.delay(0.4, function()
+						TS:Create(sc2, TweenInfo.new(0.3), { Scale = 0 }):Play()
 					end)
 				end)
 				labels = title(rr.n, "コイン ×" .. rr.mul, Color3.fromRGB(255, 245, 200), Color3.fromRGB(20, 30, 90), false)
 			elseif rk == "fire" then
-				cc.TintColor = Color3.fromRGB(255, 170, 130)
+				-- 真っ赤な空と 燃えあがる 炎の壁
+				sky(18.4, Color3.fromRGB(255, 70, 20), 0.45, Color3.fromRGB(180, 20, 0), 2)
+				Lighting.OutdoorAmbient = Color3.fromRGB(200, 90, 60)
+				cc.TintColor = Color3.fromRGB(255, 175, 140)
 				cc.Contrast = 0.25
 				cc.Saturation = 0.35
-				local red = keep(fullF(Color3.fromRGB(220, 30, 0), 1, 1))
-				local g = Instance.new("UIGradient")
-				g.Rotation = -90
-				g.Color = ColorSequence.new(Color3.fromRGB(255, 150, 0), Color3.fromRGB(150, 0, 0))
-				g.Transparency = NumberSequence.new(0.1, 0.75)
-				g.Parent = red
-				TS:Create(red, TweenInfo.new(0.35), { BackgroundTransparency = 0.25 }):Play()
-				tick = function(t)
-					red.BackgroundTransparency = 0.25 + math.sin(t * 18) * 0.08
+				for k = -6, 6 do
+					local fp = bgPart(Vector3.new(4, 4, 4), CFrame.new(o + Vector3.new(k * 14, 0, -45 - math.abs(k) * 2)), Color3.new(1, 0.4, 0))
+					fp.Transparency = 1
+					local fi = Instance.new("Fire")
+					fi.Size = 25
+					fi.Heat = 25
+					fi.Color = Color3.fromRGB(255, 150, 20)
+					fi.SecondaryColor = Color3.fromRGB(255, 30, 0)
+					fi.Parent = fp
 				end
+				local sun = bgPart(Vector3.new(60, 60, 60), CFrame.new(o + Vector3.new(-30, 30, -220)), Color3.fromRGB(255, 80, 20), Enum.PartType.Ball)
+				sun.Transparency = 0.1
 				onParts(function(pt)
 					local fi = Instance.new("Fire")
 					fi.Size = 5
@@ -6173,68 +6216,91 @@ task.spawn(function()
 				end)
 				labels = title(rr.n, "コイン ×" .. rr.mul, Color3.fromRGB(255, 200, 60), Color3.fromRGB(140, 10, 0), false)
 			elseif rk == "thunder" then
-				Lighting.ClockTime = 20.5
+				-- 黒い雲の空に 雷が落ちる
+				sky(19.5, Color3.fromRGB(50, 55, 75), 0.55, Color3.fromRGB(30, 30, 45), 3)
 				Lighting.Brightness = 0.6
-				cc.Brightness = -0.15
-				cc.TintColor = Color3.fromRGB(170, 185, 255)
-				keep(fullF(Color3.fromRGB(10, 10, 30), 0.35, 1))
-				local fl = keep(fullF(Color3.new(1, 1, 1), 1, 6))
+				Lighting.OutdoorAmbient = Color3.fromRGB(90, 95, 130)
+				cc.Brightness = -0.1
+				cc.TintColor = Color3.fromRGB(175, 185, 255)
+				for _ = 1, 14 do
+					local cl = bgPart(Vector3.new(math.random(40, 80), math.random(12, 22), math.random(20, 40)), CFrame.new(o + Vector3.new(math.random(-180, 120), math.random(35, 65), -170 + math.random(-30, 30))), Color3.fromRGB(45, 45, 60))
+					cl.Material = Enum.Material.SmoothPlastic
+				end
 				aura(Color3.fromRGB(120, 200, 255), 40, 0.4)
-				local function bolt()
-					snd("sfx_bounce", 1, 0.35)
-					snd("sfx_burst", 0.5, 1.3)
-					fl.BackgroundTransparency = 0
-					TS:Create(fl, TweenInfo.new(0.3), { BackgroundTransparency = 1 }):Play()
-					shakeW = 0.6
-					local p = hrp.Position + Vector3.new(0, 2.5, 0)
-					local top = p + Vector3.new(math.random(-6, 6), 70, math.random(-8, -3))
+				local function bolt(at: Vector3, big: boolean)
+					local top = at + Vector3.new(math.random(-8, 8), if big then 80 else 120, 0)
 					local prev = top
-					for k = 1, 7 do
-						local nx = if k == 7 then p else top:Lerp(p, k / 7) + Vector3.new(math.random(-3, 3), 0, math.random(-3, 3))
+					for k = 1, 8 do
+						local nx = if k == 8 then at else top:Lerp(at, k / 8) + Vector3.new(math.random(-5, 5), 0, math.random(-3, 3))
 						local seg = Instance.new("Part")
 						seg.Anchored, seg.CanCollide, seg.CanQuery, seg.CanTouch, seg.CastShadow = true, false, false, false, false
 						seg.Material = Enum.Material.Neon
-						seg.Color = Color3.fromRGB(200, 230, 255)
-						seg.Size = Vector3.new(0.5, 0.5, (nx - prev).Magnitude)
+						seg.Color = Color3.fromRGB(210, 235, 255)
+						seg.Size = Vector3.new(if big then 0.6 else 2, if big then 0.6 else 2, (nx - prev).Magnitude)
 						seg.CFrame = CFrame.lookAt((prev + nx) / 2, nx)
 						seg.Parent = workspace
-						TS:Create(seg, TweenInfo.new(0.35), { Transparency = 1 }):Play()
-						task.delay(0.4, function()
+						TS:Create(seg, TweenInfo.new(0.4), { Transparency = 1 }):Play()
+						task.delay(0.45, function()
 							seg:Destroy()
 						end)
 						prev = nx
 					end
 				end
-				task.delay(0.45, bolt)
-				task.delay(1.05, bolt)
+				local function strike(near: boolean)
+					snd("sfx_bounce", 1, 0.35)
+					snd("sfx_burst", 0.5, 1.3)
+					-- 空が いっしゅん 光る
+					cc.Brightness = 0.6
+					TS:Create(cc, TweenInfo.new(0.35), { Brightness = -0.1 }):Play()
+					shakeW = 0.6
+					if near then
+						bolt(hrp.Position + Vector3.new(0, 2.5, 0), true)
+					end
+					bolt(o + Vector3.new(math.random(-120, 40), 0, -150 + math.random(-20, 20)), false)
+					bolt(o + Vector3.new(math.random(-120, 40), 0, -190 + math.random(-20, 20)), false)
+				end
+				task.delay(0.45, function()
+					strike(false)
+				end)
+				task.delay(1.05, function()
+					strike(true)
+				end)
 				tick = function()
 					shakeW = math.max(0.1, shakeW * 0.9)
 				end
 				labels = title(rr.n, "コイン ×" .. rr.mul, Color3.fromRGB(255, 240, 90), Color3.fromRGB(20, 40, 120), false)
 			elseif rk == "niji" then
+				-- 青い空に 大きな虹の アーチ
+				sky(13, Color3.fromRGB(200, 230, 255), 0.2, Color3.fromRGB(255, 230, 255), 0)
 				cc.Saturation = 0.5
 				cc.Brightness = 0.05
-				local bg = keep(fullF(Color3.new(1, 1, 1), 1, 1))
-				local g = Instance.new("UIGradient")
-				g.Color = ColorSequence.new({
-					ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 80, 80)),
-					ColorSequenceKeypoint.new(0.2, Color3.fromRGB(255, 200, 60)),
-					ColorSequenceKeypoint.new(0.4, Color3.fromRGB(110, 230, 120)),
-					ColorSequenceKeypoint.new(0.6, Color3.fromRGB(80, 180, 255)),
-					ColorSequenceKeypoint.new(0.8, Color3.fromRGB(190, 110, 255)),
-					ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 80, 80)),
-				})
-				g.Parent = bg
-				TS:Create(bg, TweenInfo.new(0.4), { BackgroundTransparency = 0.45 }):Play()
-				tick = function(t)
-					g.Rotation = t * 120
+				local RB = { Color3.fromRGB(255, 60, 60), Color3.fromRGB(255, 150, 40), Color3.fromRGB(255, 230, 60), Color3.fromRGB(80, 220, 100), Color3.fromRGB(60, 170, 255), Color3.fromRGB(90, 90, 230), Color3.fromRGB(190, 90, 240) }
+				local ctr = o + Vector3.new(-30, -55, -210)
+				local bands: { Part } = {}
+				for bi, col in RB do
+					local rad = 150 - bi * 7
+					local N = 26
+					for k = 0, N - 1 do
+						local a0 = math.pi * k / N
+						local a1 = math.pi * (k + 1) / N
+						local p0 = ctr + Vector3.new(math.cos(a0) * rad, math.sin(a0) * rad, 0)
+						local p1 = ctr + Vector3.new(math.cos(a1) * rad, math.sin(a1) * rad, 0)
+						local bp = bgPart(Vector3.new(7.5, 1, (p1 - p0).Magnitude + 0.6), CFrame.lookAt((p0 + p1) / 2, p1), col)
+						bp.Transparency = 1
+						table.insert(bands, bp)
+					end
+				end
+				-- 虹が 左から 右へ かかる
+				for k, bp in bands do
+					local idx = (k - 1) % 26
+					task.delay(0.15 + idx * 0.025, function()
+						TS:Create(bp, TweenInfo.new(0.3), { Transparency = 0.3 }):Play()
+					end)
 				end
 				aura(Color3.fromRGB(255, 220, 90), 60, 0.6)
 				task.delay(0.5, function()
 					snd("sfx_tierup", 1, 1.2)
-					twinkle(UDim2.fromScale(0.3, 0.25), 120, Color3.fromRGB(255, 240, 150))
 					task.delay(0.2, function()
-						twinkle(UDim2.fromScale(0.7, 0.62), 90, Color3.fromRGB(200, 240, 255))
 						snd("sfx_burst", 0.6, 1.1)
 					end)
 				end)
@@ -6260,6 +6326,9 @@ task.spawn(function()
 			Lighting.Brightness = saved.Brightness
 			Lighting.Ambient = saved.Ambient
 			Lighting.OutdoorAmbient = saved.OutdoorAmbient
+			if atmo and atS then
+				atmo.Color, atmo.Decay, atmo.Density, atmo.Haze = atS[1], atS[2], atS[3], atS[4]
+			end
 		end
 
 		-- 動き：（レアなら 顔のアップ）→ 野球のピッチャーのように 足を上げて ふりかぶり、ふみこんで 投げる
@@ -6367,7 +6436,8 @@ task.spawn(function()
 					-- レア：顔の ななめ前から アップ（少しずつ よる）
 					local hp = head.Position
 					local z = (1 - t / intro * 0.25) * math.max(1, bh / 5)
-					cam.CFrame = CFrame.lookAt(hp + Vector3.new(4.2 * z, 0.6 * z, 2.6 * z) + sh, hp + Vector3.new(0, -0.2, 0))
+					-- 下から 見上げて 顔のうしろに 空（かわった背景）が 見えるように
+					cam.CFrame = CFrame.lookAt(hp + Vector3.new(2.2 * z, -1.4 * z, 4.6 * z) + sh, hp + Vector3.new(-0.6 * z, 0.9 * z, 0))
 					cam.FieldOfView = 55
 				else
 					local kk = math.clamp(pt / PITCH, 0, 1)
