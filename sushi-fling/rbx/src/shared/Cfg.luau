@@ -387,4 +387,30 @@ function C.wasCost(lv: number): number
 	return math.floor(150 * 3.2 ^ lv)
 end
 
+-- 大きな数を みじかく：1234 → 1.23K、23854296 → 23.8M（切り捨て。持っている以上に見せない）
+local UNITS = { "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc" }
+function C.fmt(n: number): string
+	n = math.floor(n)
+	local neg = n < 0
+	if neg then
+		n = -n
+	end
+	local out: string
+	if n < 1000 then
+		out = tostring(n)
+	else
+		local u = math.min(#UNITS, math.floor(math.log10(n) / 3))
+		local x = n / 10 ^ (u * 3)
+		local dec = if x < 10 then 2 elseif x < 100 then 1 else 0
+		local f = 10 ^ dec
+		x = math.floor(x * f + 1e-9) / f
+		out = string.format("%." .. dec .. "f", x)
+		if dec > 0 then
+			out = string.gsub(string.gsub(out, "0+$", ""), "%.$", "")
+		end
+		out ..= UNITS[u]
+	end
+	return if neg then "-" .. out else out
+end
+
 return C

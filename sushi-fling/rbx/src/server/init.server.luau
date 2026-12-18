@@ -306,12 +306,12 @@ local function stats(plr: Player)
 		return
 	end
 	local b = ls:FindFirstChild("最長") :: IntValue?
-	local c = ls:FindFirstChild("コイン") :: IntValue?
+	local c = ls:FindFirstChild("コイン") :: StringValue?
 	if b then
 		b.Value = math.floor(p.best)
 	end
 	if c then
-		c.Value = p.coins
+		c.Value = Cfg.fmt(p.coins)
 	end
 end
 
@@ -337,7 +337,7 @@ Players.PlayerAdded:Connect(function(plr)
 	local b = Instance.new("IntValue")
 	b.Name = "最長"
 	b.Parent = ls
-	local c = Instance.new("IntValue")
+	local c = Instance.new("StringValue")
 	c.Name = "コイン"
 	c.Parent = ls
 	ls.Parent = plr

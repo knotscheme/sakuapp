@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v70"
+verL.Text = "v71"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -641,13 +641,13 @@ do
 	local coinTw: Tween? = nil
 	local coinNV = Instance.new("NumberValue")
 	coinNV.Changed:Connect(function(v)
-		coinL.Text = "コイン " .. math.floor(v + 0.5)
+		coinL.Text = "コイン " .. Cfg.fmt(v + 0.5)
 	end)
 	function showCoins(n: number)
 		if coinShown < 0 or n < coinShown then
 			coinShown = n
 			coinNV.Value = n
-			coinL.Text = "コイン " .. n
+			coinL.Text = "コイン " .. Cfg.fmt(n)
 			return
 		end
 		if n == coinShown then
@@ -675,7 +675,7 @@ local function draw()
 		armL.Text = "うで力 Lv" .. prof.arm .. "\n<font size=\"15\">さいこう！</font>"
 	else
 		local c = Cfg.armCost(prof.arm)
-		armL.Text = "うで力 Lv" .. prof.arm .. " → " .. (prof.arm + 1) .. "\n<font size=\"15\">" .. c .. " コイン</font>"
+		armL.Text = "うで力 Lv" .. prof.arm .. " → " .. (prof.arm + 1) .. "\n<font size=\"15\">" .. Cfg.fmt(c) .. " コイン</font>"
 		armB.ImageColor3 = if prof.coins >= c then Color3.new(1, 1, 1) else Color3.fromRGB(150, 140, 140)
 	end
 	if prof.was >= Cfg.WAS_MAX then
@@ -690,7 +690,7 @@ local function draw()
 		laneL.Text = "下駄 " .. plates .. "まい\n<font size=\"15\">さいこう！</font>"
 	else
 		local c = Cfg.laneCost(prof.lane)
-		laneL.Text = "下駄 " .. plates .. " → " .. (plates + 1) .. "\n<font size=\"15\">" .. c .. " コイン</font>"
+		laneL.Text = "下駄 " .. plates .. " → " .. (plates + 1) .. "\n<font size=\"15\">" .. Cfg.fmt(c) .. " コイン</font>"
 		laneB.ImageColor3 = if prof.coins >= c then Color3.new(1, 1, 1) else Color3.fromRGB(150, 140, 140)
 	end
 	if prof.gate >= #Cfg.AREAS then
@@ -701,7 +701,7 @@ local function draw()
 		gateL.Text = "つぎは " .. Cfg.AREAS[prof.gate + 1].name .. "\n<font size=\"15\">" .. math.floor(Cfg.AREAS[prof.gate + 1].x - Cfg.LAUNCH.X) .. " m まで飛ぼう</font>"
 		gateB.ImageColor3 = Color3.new(1, 1, 1)
 	end
-	incL.Text = "下駄の寿司 +" .. incN .. " / 秒"
+	incL.Text = "下駄の寿司 +" .. Cfg.fmt(incN) .. " / 秒"
 	norenL.Text = "のれん分け\n<font size=\"15\">" .. ((prof.noren or 0) + 2) .. "号店を出す</font>"
 	norenB.ImageColor3 = if prof.gate >= Cfg.NOREN_GATE then Color3.new(1, 1, 1) else Color3.fromRGB(150, 140, 140)
 	-- 開けたゲートは通れる（見えなくする）
@@ -1865,13 +1865,13 @@ local function showRes(m: any)
 	local total = m.dc + m.pay
 	local nv = Instance.new("NumberValue")
 	nv.Changed:Connect(function(v)
-		resC.Text = "+" .. math.floor(v + 0.5) .. " コイン"
+		resC.Text = "+" .. Cfg.fmt(v + 0.5) .. " コイン"
 	end)
 	resC.Text = "+0 コイン"
 	local tw = TS:Create(nv, TweenInfo.new(0.7, Enum.EasingStyle.Quad), { Value = total })
 	tw:Play()
 	tw.Completed:Connect(function()
-		resC.Text = "+" .. total .. " コイン"
+		resC.Text = "+" .. Cfg.fmt(total) .. " コイン"
 		resC.TextSize = 40
 		TS:Create(resC, TweenInfo.new(0.2, Enum.EasingStyle.Back), { TextSize = 32 }):Play()
 		nv:Destroy()
@@ -2225,7 +2225,7 @@ do
 								end
 								ev:FireServer({ t = "tap", id = k })
 								sfx("sfx_lane", 0.5)
-								floatTxt(gp, "+" .. math.floor(Cfg.incOf(k) * Cfg.TAP_MUL * mulN))
+								floatTxt(gp, "+" .. Cfg.fmt(Cfg.incOf(k) * Cfg.TAP_MUL * mulN))
 								sl.bump = 1
 								if sl.s then
 									flashFace(sl.s, if math.random() < 0.5 then 4 else 6, 0.6)
@@ -2261,7 +2261,7 @@ do
 								elseif sl.k ~= "" then
 									ev:FireServer({ t = "tap", id = sl.k })
 									sfx("sfx_lane", 0.5)
-									floatTxt(gp, "+" .. math.floor(Cfg.incOf(sl.k) * Cfg.TAP_MUL * mulN))
+									floatTxt(gp, "+" .. Cfg.fmt(Cfg.incOf(sl.k) * Cfg.TAP_MUL * mulN))
 									sl.bump = 1
 								else
 									sfx("sfx_tap")
@@ -2494,7 +2494,7 @@ local function drawDetail()
 		l.ZIndex = 22
 		local rn = if t == 0 then "ふつう" else Cfg.TIER_NAME[t + 1]
 		local zt = if #zs > 0 then "（" .. table.concat(zs, "・") .. "）" else ""
-		l.Text = rn .. "　× " .. cnt .. "<font size=\"13\">" .. zt .. "</font>\n<font size=\"14\" color=\"#2E9640\">中 1 皿で +" .. math.floor(Cfg.incOf(Cfg.keyOf(detId, t, 2)) * mulN) .. " / 秒</font>"
+		l.Text = rn .. "　× " .. cnt .. "<font size=\"13\">" .. zt .. "</font>\n<font size=\"14\" color=\"#2E9640\">中 1 皿で +" .. Cfg.fmt(Cfg.incOf(Cfg.keyOf(detId, t, 2)) * mulN) .. " / 秒</font>"
 		if t < Cfg.TIER_MAX then
 			local can = mk ~= nil
 			local b = btn(row, "3つで" .. Cfg.TIER_NAME[t + 2] .. "に", UDim2.fromOffset(160, 48), UDim2.new(1, -10, 0.5, 0), if can then GREEN else Color3.fromRGB(150, 150, 150), Vector2.new(1, 0.5))
@@ -2559,7 +2559,7 @@ local function drawBook()
 		ic.TextStrokeTransparency = 1
 		ic.TextXAlignment = Enum.TextXAlignment.Left
 		ic.ZIndex = 13
-		ic.Text = "レーンで +" .. nt.inc .. " / 秒"
+		ic.Text = "レーンで +" .. Cfg.fmt(nt.inc) .. " / 秒"
 		if cnt > 0 then
 			nm.Text = nt.n
 			ct.Text = "× " .. cnt
@@ -2919,7 +2919,7 @@ ev.OnClientEvent:Connect(function(m: any)
 			popText("入れかえ！ " .. Cfg.netaName(m.old) .. " を持った", YEL, "fxSpark")
 		else
 			sfx("sfx_glow", 0.8)
-			popText("置いた！ +" .. math.floor(Cfg.incOf(m.k) * mulN) .. " / 秒", Color3.fromRGB(120, 255, 120), "fxSpark")
+			popText("置いた！ +" .. Cfg.fmt(Cfg.incOf(m.k) * mulN) .. " / 秒", Color3.fromRGB(120, 255, 120), "fxSpark")
 		end
 		if Cine.putFx then
 			Cine.putFx(m.i)
@@ -2933,7 +2933,7 @@ ev.OnClientEvent:Connect(function(m: any)
 	elseif m.t == "dailyOk" then
 		sfx("sfx_coin")
 		dailyF.Visible = false
-		popText("+" .. m.c .. " コイン" .. (if m.k then "　" .. Cfg.netaName(m.k) else ""), YEL, "fxSpark")
+		popText("+" .. Cfg.fmt(m.c) .. " コイン" .. (if m.k then "　" .. Cfg.netaName(m.k) else ""), YEL, "fxSpark")
 	elseif m.t == "gold" then
 		setGold(m.i)
 		if m.i > 0 then
@@ -3280,7 +3280,7 @@ do
 			local sub = txt(r, UDim2.new(1, -56, 0, 18), UDim2.fromOffset(48, 23), 12, Color3.fromRGB(120, 90, 60))
 			sub.TextStrokeTransparency = 1
 			sub.TextXAlignment = Enum.TextXAlignment.Left
-			sub.Text = "+" .. math.floor(Cfg.incOf(k) * mulN) .. " / 秒　のこり " .. left .. " こ"
+			sub.Text = "+" .. Cfg.fmt(Cfg.incOf(k) * mulN) .. " / 秒　のこり " .. left .. " こ"
 			r.Activated:Connect(function()
 				if left <= 0 then
 					return
@@ -4223,7 +4223,7 @@ task.spawn(function()
 			local lastTick = 0
 			local function setNum(n: number, ts: number)
 				numL.TextSize = ts
-				numL.Text = "+" .. n .. "<font size=\"" .. math.floor(ts * 0.5) .. "\"> / 秒</font>"
+				numL.Text = "+" .. Cfg.fmt(n) .. "<font size=\"" .. math.floor(ts * 0.5) .. "\"> / 秒</font>"
 			end
 			setNum(0, 64)
 			run(dur, function(k)
@@ -4445,7 +4445,7 @@ task.spawn(function()
 						TS:Create(incL, TweenInfo.new(0.3, Enum.EasingStyle.Back), { TextSize = 36 }):Play()
 						sfx("sfx_coin", 0.7)
 					end
-					incL.Text = "+" .. inc .. " / 秒"
+					incL.Text = "+" .. Cfg.fmt(inc) .. " / 秒"
 				end
 				local rot = (os.clock() * 120) % 360
 				rbInc.Rotation, rbName.Rotation, rbRare.Rotation = rot, rot, rot
@@ -4491,14 +4491,6 @@ task.spawn(function()
 	lay.Padding = UDim.new(0, 8)
 	lay.SortOrder = Enum.SortOrder.LayoutOrder
 	lay.Parent = sc
-	local function short(n: number): string
-		if n >= 1e8 then
-			return (math.floor(n / 1e7) / 10) .. "億"
-		elseif n >= 1e4 then
-			return (math.floor(n / 1e3) / 10) .. "万"
-		end
-		return tostring(n)
-	end
 	local function draw()
 		for _, c in sc:GetChildren() do
 			if c:IsA("GuiObject") then
@@ -4536,7 +4528,7 @@ task.spawn(function()
 				label = "持っている"
 			elseif i == lv + 1 then
 				can = prof ~= nil and prof.coins >= y.cost
-				label = short(y.cost) .. " コイン"
+				label = Cfg.fmt(y.cost) .. " コイン"
 				col = if can then GREEN else Color3.fromRGB(150, 150, 150)
 			else
 				label = "まだ買えない"
