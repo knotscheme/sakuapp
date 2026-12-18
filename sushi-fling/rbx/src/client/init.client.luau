@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v83"
+verL.Text = "v84"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -5729,5 +5729,44 @@ task.spawn(function()
 		end
 		tgt.Position = best.Position + Vector3.new(0, 1, 0)
 		beam.Enabled = (best.Position - hrp.Position).Magnitude > 8
+	end)
+end)
+
+-- ===== 自動回収の オン／オフ（パスを持っている人だけ、コイン札の下に出る） =====
+task.spawn(function()
+	local b = Instance.new("TextButton")
+	b.Name = "SF_AutoT"
+	b.Size = UDim2.fromOffset(150, 30)
+	b.Position = UDim2.new(0, 4, 1, 8)
+	b.AutoButtonColor = true
+	b.Font = Enum.Font.FredokaOne
+	b.TextSize = 16
+	b.TextColor3 = Color3.new(1, 1, 1)
+	b.TextStrokeTransparency = 0.4
+	b.Visible = false
+	b.Parent = info
+	round(b, 10)
+	stroke(b, 2)
+	local function draw()
+		local on = me:GetAttribute("AutoOn") ~= false
+		b.Visible = me:GetAttribute("AutoP") == true
+		b.Text = if on then "自動回収 ON" else "自動回収 OFF"
+		b.BackgroundColor3 = if on then Color3.fromRGB(60, 175, 80) else Color3.fromRGB(120, 120, 130)
+	end
+	me:GetAttributeChangedSignal("AutoP"):Connect(draw)
+	local asked = false
+	me:GetAttributeChangedSignal("AutoOn"):Connect(function()
+		draw()
+		if not asked then
+			return
+		end
+		asked = false
+		popText(if me:GetAttribute("AutoOn") ~= false then "自動回収 ON：コインが ひとりでに 入るよ" else "自動回収 OFF：下駄に 近づいて 回収しよう", YEL)
+	end)
+	draw()
+	b.Activated:Connect(function()
+		sfx("sfx_tap")
+		asked = true
+		ev:FireServer({ t = "autoT" })
 	end)
 end)

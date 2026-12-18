@@ -21,7 +21,7 @@ if not okW then
 end
 
 -- セーブデータ
-type Prof = { coins: number, best: number, arm: number, was: number, n: number, inv: { [string]: number }, gate: number, lane: number, noren: number, dday: number, streak: number, codes: { [string]: boolean }, boost: number, rcpt: { string }, xs: number, gv: number, geta: { string }, gm: number, yk: number, bank: { number }, bt: number, sk: number }
+type Prof = { coins: number, best: number, arm: number, was: number, n: number, inv: { [string]: number }, gate: number, lane: number, noren: number, dday: number, streak: number, codes: { [string]: boolean }, boost: number, rcpt: { string }, xs: number, gv: number, geta: { string }, gm: number, yk: number, bank: { number }, bt: number, sk: number, ao: number }
 local store: DataStore? = nil
 local bestStore: OrderedDataStore? = nil
 pcall(function()
@@ -38,7 +38,7 @@ local vipConn: { [number]: boolean } = {}
 local vipTag: (Player) -> ()
 
 local function fresh(): Prof
-	return { coins = 0, best = 0, arm = 0, was = 0, n = 0, inv = {}, gate = 1, lane = 0, noren = 0, dday = 0, streak = 0, codes = {}, boost = 0, rcpt = {}, xs = Cfg.XS, gv = 2, geta = {}, gm = 0, yk = 1, bank = {}, bt = 0, sk = 0 }
+	return { coins = 0, best = 0, arm = 0, was = 0, n = 0, inv = {}, gate = 1, lane = 0, noren = 0, dday = 0, streak = 0, codes = {}, boost = 0, rcpt = {}, xs = Cfg.XS, gv = 2, geta = {}, gm = 0, yk = 1, bank = {}, bt = 0, sk = 0, ao = 1 }
 end
 
 local function fix(d: any): Prof
@@ -334,6 +334,8 @@ local function send(plr: Player)
 		fixGeta(p)
 		plr:SetAttribute("Geta", table.concat(p.geta, ","))
 		plr:SetAttribute("Sucks", p.sk)
+		plr:SetAttribute("AutoP", has(plr.UserId, "auto"))
+		plr:SetAttribute("AutoOn", p.ao ~= 0)
 		local fx = { x2 = has(plr.UserId, "x2"), vip = has(plr.UserId, "vip"), plates = has(plr.UserId, "plates"), auto = has(plr.UserId, "auto"), le = laneEff(p), we = wasEff(p) }
 		ev:FireClient(plr, { t = "data", p = p, inc = income(p), mul = mul(p), td = today(), fx = fx, gold = goldI })
 		stats(plr)
@@ -748,6 +750,12 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 			end
 		end
 		send(plr)
+	elseif m.t == "autoT" then
+		-- 自動回収の オン／オフ（パスを持っている人だけ）
+		if has(plr.UserId, "auto") then
+			p.ao = if p.ao ~= 0 then 0 else 1
+			plr:SetAttribute("AutoOn", p.ao ~= 0)
+		end
 	elseif m.t == "stow" then
 		-- 持っている寿司を ネタ帳にしまう
 		setHold(plr, "")
@@ -897,7 +905,7 @@ task.spawn(function()
 				bank[uid] = b
 				p.bank = b
 				p.bt = os.time()
-				if has(uid, "auto") then
+				if has(uid, "auto") and p.ao ~= 0 then
 					-- 自動回収：たまっていた分も いっしょに
 					local add = income(p)
 					for i, v in b do
