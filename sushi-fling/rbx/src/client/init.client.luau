@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v60"
+verL.Text = "v61"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -1949,34 +1949,72 @@ end
 
 -- 特上はキラッ、光るはピカピカ
 local function glowUp(sm: Model, tier: number, fx: boolean?)
-	-- シャリの色でレアがわかる：ゴールド・ダイヤ（青）・虹
+	-- 寿司ぜんぶ（シャリ・ネタ・かざり）をレアの色に。もとの明るさは残して もようが見えるように
 	local rice = sm:FindFirstChild("Rice") :: BasePart?
-	local neta = sm:FindFirstChild("Neta") :: BasePart?
 	if not rice or tier <= 0 then
 		return
 	end
-	if tier == 1 then
-		rice.Color = Color3.fromRGB(255, 200, 50)
-		rice.Material = Enum.Material.Foil
-		rice.Reflectance = 0.25
-	elseif tier == 2 then
-		rice.Color = Color3.fromRGB(110, 195, 255)
-		rice.Material = Enum.Material.Glass
-		rice.Reflectance = 0.35
-	else
-		rice.Material = Enum.Material.SmoothPlastic
-		rice.Reflectance = 0.2
+	local parts: { BasePart } = {}
+	for _, d in sm:GetChildren() do
+		if d:IsA("BasePart") and not d:GetAttribute("Hid") then
+			table.insert(parts, d)
+		end
+	end
+	local lums: { number } = {}
+	for i, p in parts do
+		local c = p.Color
+		lums[i] = math.clamp((c.R + c.G + c.B) / 3, 0, 1)
+		if tier == 1 then
+			-- 金：こい金〜白っぽい金。きらっと反射
+			p.Color = Color3.fromRGB(150, 95, 15):Lerp(Color3.fromRGB(255, 236, 150), lums[i])
+			p.Material = Enum.Material.Foil
+			p.Reflectance = 0.45
+		elseif tier == 2 then
+			-- ダイヤ：すきとおった青い水晶
+			p.Color = Color3.fromRGB(30, 80, 210):Lerp(Color3.fromRGB(190, 240, 255), lums[i])
+			p.Material = Enum.Material.Glass
+			p.Reflectance = 0.5
+			p.Transparency = math.max(p.Transparency, 0.12)
+		else
+			p.Material = Enum.Material.Glass
+			p.Reflectance = 0.35
+		end
+	end
+	-- 光のまく（ゆらゆら動く まく）
+	local shells: { BasePart } = {}
+	for _, nm in { "Rice", "Neta", "Nori" } do
+		local src = sm:FindFirstChild(nm) :: BasePart?
+		if src and not src:GetAttribute("Hid") and src.Transparency < 1 then
+			local sh = Instance.new("Part")
+			sh.Name = "Aura"
+			sh.Anchored, sh.CanCollide, sh.CanQuery, sh.CanTouch, sh.CastShadow = true, false, false, false, false
+			sh.Shape = src.Shape
+			sh.Size = src.Size * 1.12 + Vector3.new(0.12, 0.12, 0.12)
+			sh.CFrame = src.CFrame
+			sh.Material = Enum.Material.ForceField
+			sh.Color = Cfg.TIER_COL[tier + 1]
+			sh.Transparency = 0
+			sh:SetAttribute("Off", rice.CFrame:ToObjectSpace(src.CFrame))
+			sh.Parent = sm
+			table.insert(shells, sh)
+		end
+	end
+	if tier == 3 then
+		-- 虹：パーツごとに少しずつずれた色が 流れていく
 		local cn: RBXScriptConnection
 		cn = RunService.Heartbeat:Connect(function()
 			if not rice.Parent then
 				cn:Disconnect()
 				return
 			end
-			rice.Color = Color3.fromHSV((os.clock() * 0.35) % 1, 0.55, 1)
+			local t = os.clock() * 0.3
+			for i, p in parts do
+				p.Color = Color3.fromHSV((t + i * 0.09) % 1, 0.55, 0.6 + 0.4 * lums[i])
+			end
+			for i, p in shells do
+				p.Color = Color3.fromHSV((t + 0.5 + i * 0.2) % 1, 0.8, 1)
+			end
 		end)
-	end
-	if neta and neta.Transparency < 1 then
-		neta.Reflectance = math.max(neta.Reflectance, 0.3)
 	end
 	if fx == false then
 		return
@@ -1987,18 +2025,20 @@ local function glowUp(sm: Model, tier: number, fx: boolean?)
 	pe.Color = if tier == 3 then ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 90, 90)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(90, 255, 140)), ColorSequenceKeypoint.new(1, Color3.fromRGB(110, 140, 255)) }) else ColorSequence.new(col)
 	pe.LightEmission = 1
 	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 0.4 + tier * 0.2), NumberSequenceKeypoint.new(1, 0) })
-	pe.Lifetime = NumberRange.new(0.5, 0.9)
-	pe.Speed = NumberRange.new(0.5, 1.5)
+	pe.Lifetime = NumberRange.new(0.6, 1.2)
+	pe.Speed = NumberRange.new(0.3, 1.2)
 	pe.SpreadAngle = Vector2.new(180, 180)
-	pe.Rate = tier * 3
+	pe.Rotation = NumberRange.new(0, 360)
+	pe.RotSpeed = NumberRange.new(-90, 90)
+	pe.Rate = tier * 4
 	pe.Parent = rice
-	if tier >= 2 then
-		local pl = Instance.new("PointLight")
-		pl.Color = col
-		pl.Range = 8
-		pl.Brightness = 2
-		pl.Parent = rice
-	end
+	local pl = Instance.new("PointLight")
+	pl.Color = col
+	pl.Range = 6 + tier * 3
+	pl.Brightness = 1 + tier
+	pl.Parent = rice
+	-- ゆっくり 明るくなったり暗くなったり（息をしているように）
+	TS:Create(pl, TweenInfo.new(1.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Brightness = 0.3 + tier * 0.5 }):Play()
 end
 
 -- 小さな枠の中の 3D 寿司（顔は上に重ねる）
