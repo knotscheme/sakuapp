@@ -130,6 +130,10 @@ local function buildShop()
 	local floor = part(Vector3.new(PLAZA_X1 - PLAZA_X0, 1, PLAZA_Z * 2), CFrame.new((PLAZA_X0 + PLAZA_X1) / 2, -0.5, 0), Color3.fromRGB(150, 200, 110), f)
 	floor.CanCollide = true
 	tex(floor, Enum.NormalId.Top, "tx_top", Color3.fromRGB(150, 200, 110), 6)
+	-- 広場の はし（x=5）と コースの はじまり（x=10）の あいだの すき間を うめる（下の 空が 見えないように）
+	local gap = part(Vector3.new(7, 1, PLAZA_Z * 2), CFrame.new(7.5, -0.52, 0), Color3.fromRGB(150, 200, 110), f)
+	gap.CanCollide = true
+	tex(gap, Enum.NormalId.Top, "tx_top", Color3.fromRGB(150, 200, 110), 6)
 	local street = part(Vector3.new(PLAZA_X1 - PLAZA_X0 - 4, 0.2, 24), CFrame.new((PLAZA_X0 + PLAZA_X1) / 2 - 2, 0.05, 0), Color3.fromRGB(225, 210, 180), f)
 	street.CanCollide = true
 	tex(street, Enum.NormalId.Top, "tx_road", Color3.fromRGB(225, 210, 180), 8)
