@@ -399,8 +399,8 @@ local function crystal(f: Instance, pos: Vector3, s0: number, col: Color3, seed:
 end
 
 -- ===== 谷の道：高い壁で外をかくし、ステージの世界だけを見せる =====
-local WALL_H = 22 -- 壁の高さ（寿司はこれより下を飛ぶ）
-local WALL_IN = 11 -- 壁の内がわ（道の中心からの距離）
+local WALL_H = 16 -- 壁の高さ
+local WALL_IN = 28 -- 壁の内がわ（道の中心からの距離。広い谷）
 local function face(sd: number): Enum.NormalId
 	return if sd < 0 then Enum.NormalId.Back else Enum.NormalId.Front
 end
@@ -489,6 +489,25 @@ local function buildGround()
 			end
 			xx += bw
 		end
+		-- 壁の足もとの 低い段（ブロックの段々）
+		local lx = x0 + 2
+		local ln = 0
+		while lx < x1 - 4 do
+			ln += 1
+			for _, sd in { -1, 1 } do
+				local r1, r2 = rnd(i * 300 + ln, sd + 21), rnd(i * 300 + ln, sd + 23)
+				if r1 < 0.7 and a.name ~= "商店街" then
+					local lh = 2 + math.floor(r2 * 3) * 2
+					local ld = 3 + math.floor(r1 * 4) * 1.5
+					local col = Color3.new(wb.R * 0.95, wb.G * 0.95, wb.B * 0.95)
+					local b = mat(part(Vector3.new(6, lh, ld), CFrame.new(lx + 3, lh / 2, sd * (WALL_IN - ld / 2)), col, f), M_.SmoothPlastic, true)
+					tex(b, face(sd), "tx_block", col, 5)
+					local tp = mat(part(Vector3.new(6, 0.8, ld + 0.3), CFrame.new(lx + 3, lh + 0.3, sd * (WALL_IN - ld / 2)), wt, f), if a.name == "天の川" then M_.Neon else M_.SmoothPlastic)
+					tex(tp, Enum.NormalId.Top, "tx_top", wt, 5)
+				end
+			end
+			lx += 6
+		end
 	end
 	-- 道のまん中の線
 	for x = 12, Cfg.END_X, 14 do
@@ -510,7 +529,7 @@ local function buildStage()
 	f.Parent = root
 	local Y = WALL_H
 	local RZ = WALL_IN + 8 -- 壁の上のふち（道から見える位置）
-	local IZ = 9.6 -- 谷の中（道ばた）
+	local IZ = 15 -- 谷の中（道と壁のあいだ）
 	local seed = 0
 	local function each(ai: number, step: number, fn: (number, number, number) -> ())
 		local x0, x1 = span(ai)
@@ -657,7 +676,7 @@ local function buildStage()
 	-- 11 天の川：夜の壁に光る線、ふちと道ばたに光る石
 	each(11, 10, function(x, sd, s)
 		local c = if s % 2 == 0 then Color3.fromRGB(150, 110, 255) else Color3.fromRGB(90, 220, 255)
-		onWall(x, sd, 3 + rnd(s, 1) * 14, Vector3.new(0.5, 4 + rnd(s, 2) * 5, 0.3), c, M_.Neon)
+		onWall(x, sd, 3 + rnd(s, 1) * 9, Vector3.new(0.5, 4 + rnd(s, 2) * 5, 0.3), c, M_.Neon)
 		crystal(f, Vector3.new(x, Y, sd * (RZ + rnd(s, 3) * 6)), 3 + rnd(s, 4) * 3, c, s)
 	end)
 	each(11, 18, function(x, sd, s)
