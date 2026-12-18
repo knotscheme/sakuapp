@@ -325,7 +325,7 @@ local function send(plr: Player)
 		end
 		fixGeta(p)
 		plr:SetAttribute("Geta", table.concat(p.geta, ","))
-		local fx = { x2 = has(plr.UserId, "x2"), vip = has(plr.UserId, "vip"), plates = has(plr.UserId, "plates"), le = laneEff(p), we = wasEff(p) }
+		local fx = { x2 = has(plr.UserId, "x2"), vip = has(plr.UserId, "vip"), plates = has(plr.UserId, "plates"), auto = has(plr.UserId, "auto"), le = laneEff(p), we = wasEff(p) }
 		ev:FireClient(plr, { t = "data", p = p, inc = income(p), mul = mul(p), td = today(), fx = fx, gold = goldI })
 		stats(plr)
 	end
@@ -692,12 +692,8 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 		table.insert(tl, t)
 		tapLog[uid] = tl
 		local id = if type(m.id) == "string" then m.id else ""
-		if id ~= "" and table.find(p.geta, id) then
-			local add = math.floor(Cfg.incOf(id) * Cfg.TAP_MUL * mul(p))
-			p.coins += add
-			ev:FireClient(plr, { t = "c", c = p.coins, inc = income(p) })
-			stats(plr)
-		end
+		-- v80 から つついても コインは出ない（下駄に 近づいて 吸い取る）
+		local _ = id
 	elseif m.t == "geta" then
 		-- 下駄に置く／はずす
 		local i = if type(m.i) == "number" and m.i == m.i then math.floor(m.i) else 0
@@ -834,18 +830,102 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 	end
 end)
 
--- 回転レーンのかせぎ（1 秒ごと）
+-- 下駄の かせぎ（1 秒ごと）：下駄に たまっていき、さわると 吸い取れる。「自動回収」パスなら 勝手にコインへ
+local bank: { [number]: { number } } = {}
+local bankN: { [number]: number } = {}
+Players.PlayerRemoving:Connect(function(plr)
+	bank[plr.UserId] = nil
+	bankN[plr.UserId] = nil
+end)
+local function bankAttr(plr: Player)
+	local b = bank[plr.UserId] or {}
+	local t = {}
+	for i = 1, #b do
+		t[i] = tostring(math.floor(b[i] or 0))
+	end
+	plr:SetAttribute("Bank", table.concat(t, ","))
+end
 task.spawn(function()
 	while true do
 		task.wait(1)
 		for _, plr in Players:GetPlayers() do
-			local p = profs[plr.UserId]
+			local uid = plr.UserId
+			local p = profs[uid]
 			if p then
-				local inc = income(p)
-				if inc > 0 then
-					p.coins += inc
-					ev:FireClient(plr, { t = "c", c = p.coins, inc = inc })
+				local m = mul(p)
+				local b = bank[uid] or {}
+				-- のれん分けしたら たまっていた分は なし
+				if bankN[uid] ~= p.noren then
+					bankN[uid] = p.noren
+					b = {}
+				end
+				bank[uid] = b
+				if has(uid, "auto") then
+					-- 自動回収：たまっていた分も いっしょに
+					local add = income(p)
+					for i, v in b do
+						add += math.floor(v)
+						b[i] = 0
+					end
+					if add > 0 then
+						p.coins += add
+						ev:FireClient(plr, { t = "c", c = p.coins, inc = income(p) })
+						stats(plr)
+					end
+				else
+					for i = 1, math.max(#p.geta, #b) do
+						local k = p.geta[i]
+						local v = b[i] or 0
+						if k and k ~= "" then
+							local per = Cfg.incOf(k) * m
+							v = math.min(v + per, math.max(v, per * Cfg.BANK_CAP))
+						end
+						b[i] = v
+					end
+				end
+				bankAttr(plr)
+			end
+		end
+	end
+end)
+-- 下駄に 近づくと 吸い取る（サーバーで きょりを見る）
+task.spawn(function()
+	while true do
+		task.wait(0.15)
+		local w = workspace:FindFirstChild("SF_World")
+		local pf = w and w:FindFirstChild("Plots")
+		for _, plr in Players:GetPlayers() do
+			local uid = plr.UserId
+			local p = profs[uid]
+			local b = bank[uid]
+			local pi = plr:GetAttribute("Plot")
+			local ch = plr.Character
+			local hrp = ch and ch:FindFirstChild("HumanoidRootPart") :: BasePart?
+			local f = pf and type(pi) == "number" and pf:FindFirstChild("p" .. pi)
+			local gf = f and f:FindFirstChild("Geta")
+			if p and b and hrp and gf then
+				local got = 0
+				local slots = {}
+				for i, v in b do
+					if v >= 1 then
+						local gp = gf:FindFirstChild("g" .. i) :: BasePart?
+						if gp then
+							local d = (gp.Position - hrp.Position) * Vector3.new(1, 0, 1)
+							if d.Magnitude < Cfg.SUCK_R and math.abs(gp.Position.Y - hrp.Position.Y) < 8 then
+								local n = math.floor(v)
+								got += n
+								b[i] = v - n
+								table.insert(slots, { i = i, n = n })
+							end
+						end
+					end
+				end
+				if got > 0 then
+					p.coins += got
+					ev:FireClient(plr, { t = "suck", s = slots })
+					ev:FireClient(plr, { t = "c", c = p.coins, inc = income(p) })
 					stats(plr)
+					bankAttr(plr)
 				end
 			end
 		end

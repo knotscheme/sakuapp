@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v79"
+verL.Text = "v80"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -2281,9 +2281,8 @@ do
 									ev:FireServer({ t = "put", i = i })
 									return
 								end
-								ev:FireServer({ t = "tap", id = k })
+								-- つつくと ぴょん（コインは 近づいて 吸い取る）
 								sfx("sfx_lane", 0.5)
-								floatTxt(gp, "+" .. Cfg.fmt(Cfg.incOf(k) * Cfg.TAP_MUL * mulN))
 								sl.bump = 1
 								if sl.s then
 									flashFace(sl.s, if math.random() < 0.5 then 4 else 6, 0.6)
@@ -2317,9 +2316,7 @@ do
 								if tostring(me:GetAttribute("Hold") or "") ~= "" then
 									ev:FireServer({ t = "put", i = i })
 								elseif sl.k ~= "" then
-									ev:FireServer({ t = "tap", id = sl.k })
 									sfx("sfx_lane", 0.5)
-									floatTxt(gp, "+" .. Cfg.fmt(Cfg.incOf(sl.k) * Cfg.TAP_MUL * mulN))
 									sl.bump = 1
 								else
 									sfx("sfx_tap")
@@ -2717,14 +2714,18 @@ sndB.Activated:Connect(function()
 		bgm:Play()
 	end
 end)
-local shopG = Instance.new("Frame")
+local shopG = Instance.new("ScrollingFrame")
+shopG.BorderSizePixel = 0
+shopG.ScrollBarThickness = 8
+shopG.AutomaticCanvasSize = Enum.AutomaticSize.Y
+shopG.CanvasSize = UDim2.new()
 shopG.BackgroundTransparency = 1
 shopG.Size = UDim2.new(1, -24, 1, -60)
 shopG.Position = UDim2.fromOffset(12, 52)
 shopG.ZIndex = 31
 shopG.Parent = shopF
 local sgl = Instance.new("UIGridLayout")
-sgl.CellSize = UDim2.fromOffset(192, 150)
+sgl.CellSize = UDim2.fromOffset(186, 150)
 sgl.CellPadding = UDim2.fromOffset(8, 10)
 sgl.SortOrder = Enum.SortOrder.LayoutOrder
 sgl.Parent = shopG
@@ -5514,6 +5515,146 @@ task.spawn(function()
 				last = key
 				draw()
 			end
+		end
+	end)
+end)
+
+-- ===== 下駄に たまった コイン：上に 数を出す。近づくと 吸い取って コインが 体へ飛んでくる =====
+task.spawn(function()
+	local folder = Instance.new("Folder")
+	folder.Name = "SF_Bank"
+	folder.Parent = workspace
+	type BB = { bb: BillboardGui, l: TextLabel, ic: ImageLabel, n: number }
+	local shown: { [string]: BB } = {}
+	local function getaPart(pi: number, i: number): BasePart?
+		local w = workspace:FindFirstChild("SF_World")
+		local pf = w and w:FindFirstChild("Plots")
+		local f = pf and pf:FindFirstChild("p" .. pi)
+		local gf = f and f:FindFirstChild("Geta")
+		return gf and gf:FindFirstChild("g" .. i) :: BasePart?
+	end
+	local function make(gp: BasePart): BB
+		local bb = Instance.new("BillboardGui")
+		bb.Size = UDim2.fromOffset(120, 34)
+		bb.StudsOffsetWorldSpace = Vector3.new(0, 4.2, 0)
+		bb.LightInfluence = 0
+		bb.MaxDistance = 90
+		bb.Adornee = gp
+		bb.Parent = folder
+		local ic = img(bb, "icCoin", UDim2.fromOffset(28, 28), UDim2.new(0, 2, 0.5, 0), Vector2.new(0, 0.5))
+		local l = txt(bb, UDim2.new(1, -32, 1, 0), UDim2.fromOffset(32, 0), 22, YEL)
+		l.TextXAlignment = Enum.TextXAlignment.Left
+		l.TextStrokeTransparency = 0
+		return { bb = bb, l = l, ic = ic, n = 0 }
+	end
+	local acc = 1
+	RunService.Heartbeat:Connect(function(dt)
+		acc += dt
+		if acc < 0.25 then
+			return
+		end
+		acc = 0
+		local seen: { [string]: boolean } = {}
+		for _, plr in Players:GetPlayers() do
+			local pi = plr:GetAttribute("Plot")
+			local bs = tostring(plr:GetAttribute("Bank") or "")
+			if type(pi) == "number" and bs ~= "" then
+				for i, v in string.split(bs, ",") do
+					local n = tonumber(v) or 0
+					if n >= 1 then
+						local key = pi .. ":" .. i
+						local gp = getaPart(pi, i)
+						if gp then
+							seen[key] = true
+							local e = shown[key]
+							if not e then
+								e = make(gp)
+								shown[key] = e
+							end
+							if e.n ~= n then
+								e.n = n
+								e.l.Text = Cfg.fmt(n)
+							end
+							-- たくさん たまると 大きく
+							local big = math.clamp(math.log10(math.max(n, 1)) / 6, 0, 1)
+							e.bb.Size = UDim2.fromOffset(110 + 50 * big, 30 + 14 * big)
+							e.l.TextSize = 20 + 10 * big
+						end
+					end
+				end
+			end
+		end
+		for key, e in shown do
+			if not seen[key] then
+				e.bb:Destroy()
+				shown[key] = nil
+			end
+		end
+	end)
+	-- ふわふわ
+	RunService.RenderStepped:Connect(function()
+		local t = os.clock()
+		for key, e in shown do
+			local ph = (#key % 7) * 0.6
+			e.bb.StudsOffsetWorldSpace = Vector3.new(0, 4.2 + math.sin(t * 2.5 + ph) * 0.25, 0)
+		end
+	end)
+	-- 吸い取った！：コインが 下駄から 体へ飛んでくる
+	local function flyCoins(from: Vector3, n: number)
+		local ch = me.Character
+		local hrp = ch and ch:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if not hrp then
+			return
+		end
+		local cnt = math.clamp(2 + math.floor(math.log10(math.max(n, 1))), 3, 8)
+		for j = 1, cnt do
+			local c = Instance.new("Part")
+			c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch, c.CastShadow = true, false, false, false, false
+			c.Shape = Enum.PartType.Cylinder
+			c.Material = Enum.Material.Neon
+			c.Color = Color3.fromRGB(255, 205, 40)
+			c.Size = Vector3.new(0.18, 0.9, 0.9)
+			c.Parent = folder
+			local s0 = from + Vector3.new(math.random() * 2 - 1, 1 + math.random(), math.random() * 2 - 1)
+			local delay = (j - 1) * 0.04
+			task.delay(delay, function()
+				local t = 0
+				local dur = 0.35 + math.random() * 0.15
+				while t < dur and c.Parent do
+					t += RunService.Heartbeat:Wait()
+					local k = math.min(1, t / dur)
+					local e = k * k
+					local to = hrp.Position + Vector3.new(0, 0.5, 0)
+					local mid = s0:Lerp(to, 0.5) + Vector3.new(0, 3, 0)
+					local p = s0:Lerp(mid, e):Lerp(mid:Lerp(to, e), e)
+					c.CFrame = CFrame.new(p) * CFrame.Angles(0, t * 12, math.rad(90))
+				end
+				c:Destroy()
+			end)
+		end
+	end
+	ev.OnClientEvent:Connect(function(m: any)
+		if type(m) ~= "table" or m.t ~= "suck" then
+			return
+		end
+		local pi = me:GetAttribute("Plot")
+		local tot = 0
+		for _, sl in m.s or {} do
+			tot += sl.n
+			local gp = if type(pi) == "number" then getaPart(pi, sl.i) else nil
+			if gp then
+				flyCoins(gp.Position, sl.n)
+				-- 数字が ぽんと消える
+				local e = shown[pi .. ":" .. sl.i]
+				if e then
+					e.bb:Destroy()
+					shown[pi .. ":" .. sl.i] = nil
+				end
+			end
+		end
+		if tot > 0 then
+			sfx("sfx_coin", 0.6)
+			popText("+" .. Cfg.fmt(tot) .. " コイン", YEL)
 		end
 	end)
 end)
