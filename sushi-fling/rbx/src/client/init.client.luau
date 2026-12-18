@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v74"
+verL.Text = "v75"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -3432,7 +3432,8 @@ do
 				end
 			end
 		else
-			mainB.Visible = mode ~= "aim"
+			-- わさびボタンは 飛んでいるあいだだけ（着地したら しまう）
+			mainB.Visible = mode == "fly"
 		end
 		wasNear = near
 		bb.Enabled = mode == "idle" and not near
