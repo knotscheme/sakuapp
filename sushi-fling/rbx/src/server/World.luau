@@ -221,23 +221,6 @@ local function buildPlots()
 		l.TextColor3 = Color3.fromRGB(255, 225, 150)
 		l.Text = "あき地"
 		l.Parent = sg
-		-- 強化屋（奥のまん中）と、その前の立つ場所
-		local wood = Color3.fromRGB(196, 150, 100)
-		local sz = c.Z + sd * (S / 2 - 7)
-		mat(part(Vector3.new(14, 4, 5), CFrame.new(c.X, 2, sz), wood, f), M_.WoodPlanks, true).CanCollide = true
-		part(Vector3.new(14.4, 0.4, 5.4), CFrame.new(c.X, 4.2, sz), Color3.fromRGB(230, 200, 160), f)
-		for _, dx in { -6.6, 6.6 } do
-			part(Vector3.new(0.6, 10, 0.6), CFrame.new(c.X + dx, 5, sz - sd * 2.2), wood, f)
-			part(Vector3.new(0.6, 10, 0.6), CFrame.new(c.X + dx, 5, sz + sd * 2.2), wood, f)
-		end
-		mat(part(Vector3.new(15.6, 0.6, 7), CFrame.new(c.X, 10.2, sz) * CFrame.Angles(sd * math.rad(-8), 0, 0), NOREN_C[i], f), M_.SmoothPlastic, true)
-		for k = -2, 2 do
-			mat(part(Vector3.new(2.4, 2.4, 0.15), CFrame.new(c.X + k * 2.7, 8.6, sz - sd * 2.6), NOREN_C[i], f), M_.Fabric)
-		end
-		local mt = part(Vector3.new(0.2, 8, 8), CFrame.new(c.X, 0.35, sz - sd * 7) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(255, 210, 40), f, Enum.PartType.Cylinder)
-		mt.Name = "Mat"
-		mt.Material = Enum.Material.Neon
-		mt.Transparency = 0.4
 		-- 下駄（通りに近い列から 1, 2, 3…）
 		local gf = Instance.new("Folder")
 		gf.Name = "Geta"
@@ -1127,8 +1110,12 @@ local function onJoin(plr: Player)
 end
 
 local function buildBoard()
-	local b = part(Vector3.new(16, 12, 0.6), CFrame.new(-7, 7, -19), Color3.fromRGB(40, 30, 25))
+	-- 強化屋の うしろに 高く（屋根の上に見える）
+	local b = part(Vector3.new(16, 12, 0.6), CFrame.new(-7, 15, -33), Color3.fromRGB(40, 30, 25))
 	b.CanCollide = true
+	for _, dx in { -7, 7 } do
+		part(Vector3.new(0.8, 10, 0.8), CFrame.new(-7 + dx, 5, -33), Color3.fromRGB(40, 30, 25)).CanCollide = true
+	end
 	local sg = Instance.new("SurfaceGui")
 	sg.Face = Enum.NormalId.Back
 	sg.CanvasSize = Vector2.new(480, 360)
@@ -1242,13 +1229,77 @@ local function buildYakumi()
 	pp.Parent = counter
 end
 
+-- 強化屋（みんなで使うお店。薬味屋の 向かい、通りの右側）
+local function buildUpgrade()
+	local f = Instance.new("Folder")
+	f.Name = "Upgrade"
+	f.Parent = root
+	local C = Vector3.new(-8, 0, -21)
+	local wood = Color3.fromRGB(150, 100, 60)
+	-- 薬味屋の 鏡うつし（通りがわ ＝ +Z）
+	local function at(x: number, y: number, z: number): CFrame
+		return CFrame.new(C + Vector3.new(x, y, -z))
+	end
+	part(Vector3.new(14, 0.4, 9), at(0, 0.2, 1), Color3.fromRGB(205, 180, 140), f)
+	local counter = part(Vector3.new(12, 3.6, 2.2), at(0, 1.8, -2), wood, f)
+	counter.CanCollide = true
+	part(Vector3.new(12.4, 0.4, 2.6), at(0, 3.8, -2), Color3.fromRGB(235, 210, 170), f)
+	for _, x in { -6.2, 6.2 } do
+		for _, z in { -3, 4.5 } do
+			part(Vector3.new(0.7, 10, 0.7), at(x, 5, z), wood, f).CanCollide = true
+		end
+	end
+	-- 屋根（あか）とのれん（こん）
+	part(Vector3.new(14.6, 0.7, 10), CFrame.new(C + Vector3.new(0, 10.4, -0.8)) * CFrame.Angles(math.rad(-8), 0, 0), Color3.fromRGB(200, 60, 45), f)
+	for i = 0, 3 do
+		part(Vector3.new(2.6, 2.4, 0.15), at(-4.2 + i * 2.8, 8.6, -3.1), Color3.fromRGB(40, 55, 110), f)
+	end
+	local sign = part(Vector3.new(9, 2.4, 0.4), at(0, 12.2, -3.2), Color3.fromRGB(250, 240, 220), f)
+	for _, face in { Enum.NormalId.Front, Enum.NormalId.Back } do
+		local sg = Instance.new("SurfaceGui")
+		sg.Face = face
+		sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		sg.PixelsPerStud = 40
+		sg.LightInfluence = 0
+		sg.Parent = sign
+		local l = Instance.new("TextLabel")
+		l.Size = UDim2.fromScale(1, 1)
+		l.BackgroundTransparency = 1
+		l.Font = Enum.Font.GothamBlack
+		l.TextScaled = true
+		l.TextColor3 = Color3.fromRGB(170, 40, 30)
+		l.Text = "強化屋"
+		l.Parent = sg
+	end
+	-- カウンターの上：鉄アレイ・わさび・下駄
+	local dark = Color3.fromRGB(50, 50, 60)
+	local bar = part(Vector3.new(2.4, 0.25, 0.25), at(-4, 4.4, -2), Color3.fromRGB(170, 170, 180), f)
+	_ = bar
+	for _, dx in { -1.1, 1.1 } do
+		part(Vector3.new(0.5, 1, 1), at(-4 + dx, 4.4, -2), dark, f, Enum.PartType.Cylinder)
+	end
+	part(Vector3.new(1.2, 1.4, 1.2), at(0, 4.7, -2), Color3.fromRGB(120, 200, 70), f, Enum.PartType.Ball)
+	part(Vector3.new(2.4, 0.4, 1.3), at(4, 4.7, -2), Color3.fromRGB(215, 170, 115), f)
+	for _, dx in { -0.7, 0.7 } do
+		part(Vector3.new(0.3, 0.6, 1.2), at(4 + dx, 4.3, -2), Color3.fromRGB(150, 105, 65), f)
+	end
+	local pp = Instance.new("ProximityPrompt")
+	pp.Name = "UpPrompt"
+	pp.ActionText = "強化する"
+	pp.ObjectText = "強化屋"
+	pp.HoldDuration = 0
+	pp.MaxActivationDistance = 14
+	pp.RequiresLineOfSight = false
+	pp.Parent = counter
+end
+
 function M.build()
 	local f = Instance.new("Folder")
 	f.Name = "SF_World"
 	f.Parent = workspace
 	root = f
 	-- どれかが失敗しても、ほかとゲームは動くように
-	for _, step in { { "ground", buildGround }, { "shop", buildShop }, { "yakumi", buildYakumi }, { "plots", buildPlots }, { "sides", buildStage }, { "bouncers", buildBouncers }, { "customers", buildCustomers }, { "board", buildBoard }, { "draw", drawBoard } } do
+	for _, step in { { "ground", buildGround }, { "shop", buildShop }, { "yakumi", buildYakumi }, { "upgrade", buildUpgrade }, { "plots", buildPlots }, { "sides", buildStage }, { "bouncers", buildBouncers }, { "customers", buildCustomers }, { "board", buildBoard }, { "draw", drawBoard } } do
 		local ok, err = pcall(step[2] :: () -> ())
 		if not ok then
 			warn("[SF] build " .. (step[1] :: string) .. " failed: " .. tostring(err))

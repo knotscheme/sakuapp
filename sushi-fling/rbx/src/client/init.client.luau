@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v77"
+verL.Text = "v78"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -2317,7 +2317,9 @@ RunService.Heartbeat:Connect(function()
 		local d = (hrp.Position - mt.Position) * Vector3.new(1, 0, 1)
 		near = d.Magnitude < 6
 	end
-	upF.Visible = near
+	-- 強化は みんなの「強化屋」で（窓は 下の 強化屋の窓）
+	upF.Visible = false
+	local _ = near
 end)
 
 -- ===== ネタ帳 =====
@@ -2870,7 +2872,7 @@ norenGo.Activated:Connect(function()
 		norenF.Visible = false
 	end
 end)
-norenB.Activated:Connect(function()
+Cine.openNoren = function()
 	if not prof then
 		return
 	end
@@ -2881,6 +2883,9 @@ norenB.Activated:Connect(function()
 	norenGo.Visible = ok
 	norenGoL.Text = (lv + 2) .. "号店を出す！"
 	norenF.Visible = true
+end
+norenB.Activated:Connect(function()
+	Cine.openNoren()
 end)
 
 ev.OnClientEvent:Connect(function(m: any)
@@ -5272,6 +5277,186 @@ task.spawn(function()
 					end
 				end
 				bar.Size = UDim2.fromOffset(12 + n * (SLOT + 6) + 96, SLOT + 12)
+			end
+		end
+	end)
+end)
+
+-- ===== 強化屋（みんなで使うお店）の窓：うで力・わさび・下駄・のれん分け =====
+task.spawn(function()
+	local upW = panel(660, 470, "強化屋", 30)
+	-- つぎのステージ（上に 小さく）
+	local nextL = txt(upW, UDim2.new(1, -40, 0, 24), UDim2.fromOffset(20, 48), 17, CREAM)
+	nextL.RichText = true
+	nextL.ZIndex = 31
+	local sc = Instance.new("ScrollingFrame")
+	sc.BackgroundTransparency = 1
+	sc.BorderSizePixel = 0
+	sc.Size = UDim2.new(1, -30, 1, -90)
+	sc.Position = UDim2.fromOffset(15, 78)
+	sc.ScrollBarThickness = 8
+	sc.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	sc.CanvasSize = UDim2.new()
+	sc.ZIndex = 31
+	sc.Parent = upW
+	local lay = Instance.new("UIListLayout")
+	lay.Padding = UDim.new(0, 8)
+	lay.SortOrder = Enum.SortOrder.LayoutOrder
+	lay.Parent = sc
+	local BROWN = Color3.fromRGB(80, 45, 20)
+	local function zAll(o: Instance, z: number)
+		for _, d in o:GetDescendants() do
+			if d:IsA("GuiObject") then
+				d.ZIndex = z
+			end
+		end
+	end
+	local function row(i: number, icon: string, title: string, sub: string, lv: number?, mx: number?, label: string, col: Color3, onBuy: (() -> ())?)
+		local r = Instance.new("Frame")
+		r.BackgroundColor3 = CREAM
+		r.Size = UDim2.new(1, -12, 0, 92)
+		r.LayoutOrder = i
+		r.ZIndex = 31
+		r.Parent = sc
+		round(r, 12)
+		skin(r, "ui_card")
+		local ic = img(r, icon, UDim2.fromOffset(70, 70), UDim2.fromOffset(10, 11))
+		ic.ZIndex = 32
+		local t = txt(r, UDim2.fromOffset(300, 30), UDim2.fromOffset(92, 8), 22, BROWN)
+		t.TextStrokeTransparency = 1
+		t.RichText = true
+		t.TextXAlignment = Enum.TextXAlignment.Left
+		t.ZIndex = 32
+		t.Text = title
+		local d = txt(r, UDim2.fromOffset(300, 20), UDim2.fromOffset(92, 38), 15, Color3.fromRGB(46, 150, 64))
+		d.TextStrokeTransparency = 1
+		d.RichText = true
+		d.TextXAlignment = Enum.TextXAlignment.Left
+		d.ZIndex = 32
+		d.Text = sub
+		if lv and mx then
+			-- レベルの メーター
+			local bg = Instance.new("Frame")
+			bg.BackgroundColor3 = Color3.fromRGB(90, 60, 35)
+			bg.Size = UDim2.fromOffset(280, 12)
+			bg.Position = UDim2.fromOffset(92, 66)
+			bg.ZIndex = 32
+			bg.Parent = r
+			round(bg, 6)
+			local fill = Instance.new("Frame")
+			fill.BackgroundColor3 = if lv >= mx then YEL else GREEN
+			fill.Size = UDim2.fromScale(math.clamp(lv / mx, 0.03, 1), 1)
+			fill.ZIndex = 33
+			fill.Parent = bg
+			round(fill, 6)
+		end
+		local b = btn(r, label, UDim2.fromOffset(170, 56), UDim2.new(1, -12, 0.5, 0), col, Vector2.new(1, 0.5))
+		b.ZIndex = 32
+		zAll(b, 33)
+		if onBuy then
+			b.Activated:Connect(onBuy)
+		end
+		return r
+	end
+	local function buy(k: string, cost: number)
+		return function()
+			if prof and prof.coins >= cost then
+				sfx("sfx_coin", 0.6)
+				ev:FireServer({ t = "buy", k = k })
+			else
+				sfx("sfx_miss", 0.5)
+				popText("コインが たりない", RED)
+			end
+		end
+	end
+	local GRAY = Color3.fromRGB(150, 150, 150)
+	local BLUE = Color3.fromRGB(60, 150, 220)
+	local function draw()
+		for _, c in sc:GetChildren() do
+			if c:IsA("GuiObject") then
+				c:Destroy()
+			end
+		end
+		if not prof then
+			return
+		end
+		local p = prof
+		-- うで力
+		if p.arm >= Cfg.ARM_MAX then
+			row(1, "icArm", "うで力 Lv" .. p.arm, "遠くまで 投げられる", p.arm, Cfg.ARM_MAX, "さいこう！", BLUE, nil)
+		else
+			local c = Cfg.armCost(p.arm)
+			row(1, "icArm", "うで力 Lv" .. p.arm .. " <font color=\"#2E9640\">→ " .. (p.arm + 1) .. "</font>", "遠くまで 投げられる", p.arm, Cfg.ARM_MAX, Cfg.fmt(c) .. " コイン", if p.coins >= c then GREEN else GRAY, buy("arm", c))
+		end
+		-- わさび
+		if p.was >= Cfg.WAS_MAX then
+			row(2, "btnWasabi", "わさび " .. (p.was + 1) .. "回", "飛んでいるとき ブーストできる回数", p.was, Cfg.WAS_MAX, "さいこう！", BLUE, nil)
+		else
+			local c = Cfg.wasCost(p.was)
+			row(2, "btnWasabi", "わさび " .. (p.was + 1) .. "回 <font color=\"#2E9640\">→ " .. (p.was + 2) .. "回</font>", "飛んでいるとき ブーストできる回数", p.was, Cfg.WAS_MAX, Cfg.fmt(c) .. " コイン", if p.coins >= c then GREEN else GRAY, buy("was", c))
+		end
+		-- 下駄
+		local plates = Cfg.LANE_START + p.lane
+		if p.lane >= Cfg.LANE_MAX then
+			row(3, "ic_geta", "下駄 " .. plates .. "まい", "店に ならべられる寿司の数", p.lane, Cfg.LANE_MAX, "さいこう！", BLUE, nil)
+		else
+			local c = Cfg.laneCost(p.lane)
+			row(3, "ic_geta", "下駄 " .. plates .. "まい <font color=\"#2E9640\">→ " .. (plates + 1) .. "まい</font>", "店に ならべられる寿司の数", p.lane, Cfg.LANE_MAX, Cfg.fmt(c) .. " コイン", if p.coins >= c then GREEN else GRAY, buy("lane", c))
+		end
+		-- のれん分け
+		local nl = p.noren or 0
+		local ok = p.gate >= Cfg.NOREN_GATE
+		row(4, "pnNoren", "のれん分け（" .. (nl + 2) .. "号店）", "かせぎ ×" .. Cfg.norenMul(nl) .. " → ×" .. Cfg.norenMul(nl + 1) .. (if ok then "" else "　" .. Cfg.AREAS[Cfg.NOREN_GATE].name .. "まで飛ぶと できる"), nil, nil, "くわしく", if ok then RED else GRAY, function()
+			sfx("sfx_tap")
+			upW.Visible = false
+			Cine.openNoren()
+		end)
+		if p.gate >= #Cfg.AREAS then
+			nextL.Text = "ステージは ぜんぶ行った！"
+		else
+			nextL.Text = "つぎのステージ：<font color=\"#FFD228\">" .. Cfg.AREAS[p.gate + 1].name .. "</font>　" .. math.floor(Cfg.AREAS[p.gate + 1].x - Cfg.LAUNCH.X) .. " m まで飛ぼう"
+		end
+	end
+	table.insert(modals, upW)
+	upW:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not upW.Visible then
+			return
+		end
+		local us = upW:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
+		us.Parent = upW
+		us.Scale = 0.8
+		TS:Create(us, TweenInfo.new(0.28, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+		for _, o in modals do
+			if o ~= upW and o.Visible then
+				o.Visible = false
+			end
+		end
+	end)
+	game:GetService("ProximityPromptService").PromptTriggered:Connect(function(pr)
+		if pr.Name == "UpPrompt" and mode == "idle" then
+			sfx("sfx_open")
+			upW.Visible = true
+			draw()
+		end
+	end)
+	-- レベル・買えるかどうかが 変わったら 描きなおす
+	local last = ""
+	RunService.Heartbeat:Connect(function()
+		if upW.Visible and prof then
+			local p = prof
+			local key = table.concat({
+				p.arm,
+				p.was,
+				p.lane,
+				p.gate,
+				p.noren or 0,
+				tostring(p.coins >= Cfg.armCost(p.arm)),
+				tostring(p.coins >= Cfg.wasCost(p.was)),
+				tostring(p.coins >= Cfg.laneCost(p.lane)),
+			}, ":")
+			if key ~= last then
+				last = key
+				draw()
 			end
 		end
 	end)

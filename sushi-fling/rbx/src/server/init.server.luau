@@ -331,7 +331,19 @@ local function send(plr: Player)
 	end
 end
 
+-- 歩く速さ（ふつうの 16 は 広い町だと おそい）
+local WALK = 30
+local function fastWalk(ch: Model)
+	local h = ch:WaitForChild("Humanoid", 10) :: Humanoid?
+	if h then
+		h.WalkSpeed = WALK
+	end
+end
 Players.PlayerAdded:Connect(function(plr)
+	plr.CharacterAdded:Connect(fastWalk)
+	if plr.Character then
+		task.spawn(fastWalk, plr.Character)
+	end
 	local ls = Instance.new("Folder")
 	ls.Name = "leaderstats"
 	local b = Instance.new("IntValue")
