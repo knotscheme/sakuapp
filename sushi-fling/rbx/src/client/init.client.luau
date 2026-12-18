@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v86"
+verL.Text = "v87"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -6327,5 +6327,37 @@ task.spawn(function()
 				end)
 			end
 		end
+	end)
+end)
+
+-- ===== 作者だけ：レア演出テスト（オンにすると 月→炎→雷→虹 の順に 毎回出る）=====
+task.spawn(function()
+	local b = Instance.new("TextButton")
+	b.Name = "SF_RareT"
+	b.Size = UDim2.fromOffset(150, 30)
+	b.Position = UDim2.new(0, 4, 1, 44)
+	b.Font = Enum.Font.FredokaOne
+	b.TextSize = 15
+	b.TextColor3 = Color3.new(1, 1, 1)
+	b.TextStrokeTransparency = 0.4
+	b.Visible = false
+	b.Parent = info
+	round(b, 10)
+	stroke(b, 2)
+	local function draw()
+		local on = me:GetAttribute("RareTest") == true
+		b.Visible = me:GetAttribute("Dev") == true
+		local rr = Cfg.rare(tostring(me:GetAttribute("Rare") or ""))
+		b.Text = if on then "レアテスト ON" .. (if rr then "（つぎ " .. rr.n .. "）" else "") else "レアテスト OFF"
+		b.TextScaled = on
+		b.BackgroundColor3 = if on then Color3.fromRGB(150, 70, 200) else Color3.fromRGB(120, 120, 130)
+	end
+	me:GetAttributeChangedSignal("Dev"):Connect(draw)
+	me:GetAttributeChangedSignal("RareTest"):Connect(draw)
+	me:GetAttributeChangedSignal("Rare"):Connect(draw)
+	draw()
+	b.Activated:Connect(function()
+		sfx("sfx_tap")
+		ev:FireServer({ t = "rareT" })
 	end)
 end)

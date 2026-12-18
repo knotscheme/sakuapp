@@ -335,6 +335,7 @@ local function send(plr: Player)
 		plr:SetAttribute("Geta", table.concat(p.geta, ","))
 		plr:SetAttribute("Sucks", p.sk)
 		plr:SetAttribute("AutoP", has(plr.UserId, "auto"))
+		plr:SetAttribute("Dev", plr.UserId == game.CreatorId and game.CreatorType == Enum.CreatorType.User)
 		if plr:GetAttribute("Rare") == nil then
 			plr:SetAttribute("Rare", Cfg.rollRare(if festOn() then 2 else 1))
 		end
@@ -595,7 +596,18 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 		local rk = tostring(plr:GetAttribute("Rare") or "")
 		local rr = Cfg.rare(rk)
 		local rm = if rr then rr.mul else 1
-		plr:SetAttribute("Rare", Cfg.rollRare(if festOn() then 2 else 1))
+		if plr:GetAttribute("RareTest") then
+			-- 作者のテスト：レアを 順番に
+			local ni = 1
+			for i, x in Cfg.RARE do
+				if x.k == rk then
+					ni = i % #Cfg.RARE + 1
+				end
+			end
+			plr:SetAttribute("Rare", Cfg.RARE[ni].k)
+		else
+			plr:SetAttribute("Rare", Cfg.rollRare(if festOn() then 2 else 1))
+		end
 		dc = math.floor(dc * mul(p) * rm)
 		pay = math.floor(pay * mul(p) * rm)
 		-- 金のお客さん
@@ -758,6 +770,13 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 			end
 		end
 		send(plr)
+	elseif m.t == "rareT" then
+		-- 作者だけ：レア演出テストの オン／オフ
+		if plr:GetAttribute("Dev") then
+			local on = not plr:GetAttribute("RareTest")
+			plr:SetAttribute("RareTest", on)
+			plr:SetAttribute("Rare", if on then Cfg.RARE[1].k else Cfg.rollRare(1))
+		end
 	elseif m.t == "autoT" then
 		-- 自動回収の オン／オフ（パスを持っている人だけ）
 		if has(plr.UserId, "auto") then
