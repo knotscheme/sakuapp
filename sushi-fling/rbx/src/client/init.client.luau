@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v104"
+verL.Text = "v105"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -2340,28 +2340,29 @@ local function glowUp(sm: Model, tier: number, fx: boolean?)
 			-- 金：こい金〜白っぽい金。きらっと反射
 			p.Color = Color3.fromRGB(150, 95, 15):Lerp(Color3.fromRGB(255, 236, 150), lums[i])
 			p.Material = Enum.Material.Foil
-			p.Reflectance = 0.45
+			p.Reflectance = 0.15
 		elseif tier == 2 then
 			-- ダイヤ：すきとおった青い水晶
 			p.Color = Color3.fromRGB(30, 80, 210):Lerp(Color3.fromRGB(190, 240, 255), lums[i])
 			p.Material = Enum.Material.Glass
-			p.Reflectance = 0.5
+			p.Reflectance = 0.15
 			p.Transparency = math.max(p.Transparency, 0.12)
 		else
 			p.Material = Enum.Material.Glass
-			p.Reflectance = 0.35
+			p.Reflectance = 0.1
 		end
 	end
 	-- 光のまく（ゆらゆら動く まく）
 	local shells: { BasePart } = {}
-	for _, nm in { "Rice", "Neta", "Nori" } do
+	-- 顔は シャリ／のりに あるので、光のまくは ネタだけ（顔が まぶしく ならないように）
+	for _, nm in { "Neta" } do
 		local src = sm:FindFirstChild(nm) :: BasePart?
 		if src and not src:GetAttribute("Hid") and src.Transparency < 1 then
 			local sh = Instance.new("Part")
 			sh.Name = "Aura"
 			sh.Anchored, sh.CanCollide, sh.CanQuery, sh.CanTouch, sh.CastShadow = true, false, false, false, false
 			sh.Shape = src.Shape
-			sh.Size = src.Size * 1.12 + Vector3.new(0.12, 0.12, 0.12)
+			sh.Size = src.Size * 1.06 + Vector3.new(0.06, 0.06, 0.06)
 			sh.CFrame = src.CFrame
 			sh.Material = Enum.Material.ForceField
 			sh.Color = Cfg.TIER_COL[tier + 1]
@@ -2403,15 +2404,16 @@ local function glowUp(sm: Model, tier: number, fx: boolean?)
 	pe.SpreadAngle = Vector2.new(180, 180)
 	pe.Rotation = NumberRange.new(0, 360)
 	pe.RotSpeed = NumberRange.new(-90, 90)
-	pe.Rate = tier * 4
+	pe.Rate = tier * 1.5
+	pe.LightEmission = 0.5
 	pe.Parent = rice
 	local pl = Instance.new("PointLight")
 	pl.Color = col
-	pl.Range = 6 + tier * 3
-	pl.Brightness = 1 + tier
+	pl.Range = 3 + tier
+	pl.Brightness = 0.3 + tier * 0.2
 	pl.Parent = rice
 	-- ゆっくり 明るくなったり暗くなったり（息をしているように）
-	TS:Create(pl, TweenInfo.new(1.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Brightness = 0.3 + tier * 0.5 }):Play()
+	TS:Create(pl, TweenInfo.new(1.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Brightness = 0.1 + tier * 0.1 }):Play()
 end
 
 -- 小さな枠の中の 3D 寿司（顔は上に重ねる）
