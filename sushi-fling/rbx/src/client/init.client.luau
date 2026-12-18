@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v71"
+verL.Text = "v72"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -1184,11 +1184,13 @@ do
 		{ t = 22.5, ac = C3(0.35, 0.25, 0.7), ad = 0.32, tint = C3(0.85, 0.8, 1.05), sat = 0.3, br = 0.03, amb = C3(0.45, 0.38, 0.7) }, -- 天の川：星空のむらさき
 		{ t = 21, ac = C3(0.3, 0.3, 0.45), ad = 0.25, tint = C3(0.85, 0.88, 1), sat = 0.02, br = 0.02, amb = C3(0.45, 0.45, 0.55) }, -- 月：しずかな夜
 	}
+	-- おまつりタイムの 店の前：夜空（花火が見える）
+	AFX[0] = { t = 20.6, ac = C3(0.22, 0.18, 0.38), ad = 0.2, tint = C3(1, 0.9, 0.86), sat = 0.38, br = 0.05, amb = C3(0.62, 0.5, 0.55) }
 	local atmo = Lighting:FindFirstChildOfClass("Atmosphere")
 	local cc = Lighting:FindFirstChildOfClass("ColorCorrectionEffect")
 	function areaSky(x: number, dt: number)
 		local _, ai = Cfg.areaAt(x)
-		local w = AFX[ai] or AFX[1]
+		local w = AFX[if ai == 1 and Lighting:GetAttribute("Fest") then 0 else ai] or AFX[1]
 		local k = 1 - math.exp(-dt * 1.5)
 		Lighting.ClockTime += (w.t - Lighting.ClockTime) * k
 		Lighting.OutdoorAmbient = Lighting.OutdoorAmbient:Lerp(w.amb, k)
@@ -2748,6 +2750,7 @@ task.spawn(function()
 		local now = workspace:GetServerTimeNow()
 		local lines = {}
 		local fl = Cfg.festLeft(now)
+		Lighting:SetAttribute("Fest", fl > 0)
 		-- おまつりタイムは おまつりの曲
 		setBgm(if fl > 0 then "bgm_fest" else "bgm_main")
 		if fl > 0 then
@@ -4918,4 +4921,129 @@ task.spawn(function()
 		eq.MidGain = hi * 0.35
 		bgm.PlaybackSpeed = sp
 	end)
+end)
+
+-- ===== おまつりタイムの花火（町のまわりの夜空に ドーン）=====
+task.spawn(function()
+	local folder = Instance.new("Folder")
+	folder.Name = "SF_Fireworks"
+	folder.Parent = workspace
+	local COLS = {
+		Color3.fromRGB(255, 80, 80),
+		Color3.fromRGB(255, 200, 60),
+		Color3.fromRGB(90, 220, 255),
+		Color3.fromRGB(120, 255, 140),
+		Color3.fromRGB(255, 120, 230),
+		Color3.fromRGB(190, 140, 255),
+		Color3.fromRGB(255, 255, 255),
+	}
+	local function boom(at: Vector3)
+		if muted or not SND.sfx_bounce then
+			return
+		end
+		local so = Instance.new("Sound")
+		so.SoundId = SND.sfx_bounce
+		so.PlaybackSpeed = 0.28 + math.random() * 0.08
+		so.Volume = 0.35
+		so.Parent = SoundService
+		so:Play()
+		task.delay(3, function()
+			so:Destroy()
+		end)
+	end
+	local function launchOne()
+		local base = cam.CFrame.Position
+		-- カメラの前方の 空のほうへ（町の上の夜空）
+		local fwd = cam.CFrame.LookVector * Vector3.new(1, 0, 1)
+		if fwd.Magnitude < 0.1 then
+			fwd = Vector3.new(1, 0, 0)
+		end
+		fwd = fwd.Unit
+		local side = fwd:Cross(Vector3.yAxis)
+		local from = base + fwd * (140 + math.random() * 120) + side * (math.random() * 260 - 130)
+		from = Vector3.new(from.X, 0, from.Z)
+		local topY = 70 + math.random() * 60
+		local col = COLS[math.random(1, #COLS)]
+		local col2 = if math.random() < 0.4 then COLS[math.random(1, #COLS)] else col
+		-- のぼっていく 火の玉
+		local r = Instance.new("Part")
+		r.Anchored, r.CanCollide, r.CanQuery, r.CanTouch, r.CastShadow = true, false, false, false, false
+		r.Shape = Enum.PartType.Ball
+		r.Material = Enum.Material.Neon
+		r.Color = Color3.fromRGB(255, 230, 180)
+		r.Size = Vector3.one * 1.2
+		r.Position = from
+		r.Parent = folder
+		local a0 = Instance.new("Attachment")
+		a0.Position = Vector3.new(0, 0.5, 0)
+		a0.Parent = r
+		local a1 = Instance.new("Attachment")
+		a1.Position = Vector3.new(0, -0.5, 0)
+		a1.Parent = r
+		local tr = Instance.new("Trail")
+		tr.Attachment0, tr.Attachment1 = a0, a1
+		tr.Lifetime = 0.5
+		tr.LightEmission = 1
+		tr.Color = ColorSequence.new(Color3.fromRGB(255, 220, 150))
+		tr.Transparency = NumberSequence.new(0.2, 1)
+		tr.Parent = r
+		local up = 1.1 + math.random() * 0.4
+		local t = 0
+		while t < up do
+			t += RunService.Heartbeat:Wait()
+			local k = math.min(1, t / up)
+			r.Position = from + Vector3.new(math.sin(t * 9) * 0.4, topY * (1 - (1 - k) ^ 2), 0)
+		end
+		local at = r.Position
+		r.Transparency = 1
+		-- ひらく
+		local holder = Instance.new("Part")
+		holder.Anchored, holder.CanCollide, holder.CanQuery, holder.CanTouch, holder.CastShadow = true, false, false, false, false
+		holder.Transparency = 1
+		holder.Size = Vector3.one
+		holder.Position = at
+		holder.Parent = folder
+		local pe = Instance.new("ParticleEmitter")
+		pe.Texture = IMG.fxSpark or ""
+		pe.LightEmission = 1
+		pe.LightInfluence = 0
+		pe.Color = ColorSequence.new(col, col2)
+		pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 3.5), NumberSequenceKeypoint.new(0.7, 2.5), NumberSequenceKeypoint.new(1, 0) })
+		pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.75, 0.1), NumberSequenceKeypoint.new(1, 1) })
+		pe.Lifetime = NumberRange.new(1.6, 2.4)
+		pe.Speed = NumberRange.new(38, 48)
+		pe.Drag = 2.2
+		pe.Acceleration = Vector3.new(0, -6, 0)
+		pe.SpreadAngle = Vector2.new(180, 180)
+		pe.Rate = 0
+		pe.Parent = holder
+		pe:Emit(90 + math.random(0, 40))
+		-- まんなかの 光
+		local pl = Instance.new("PointLight")
+		pl.Color = col
+		pl.Range = 60
+		pl.Brightness = 6
+		pl.Parent = holder
+		TS:Create(pl, TweenInfo.new(1.2), { Brightness = 0 }):Play()
+		boom(at)
+		r:Destroy()
+		task.delay(3, function()
+			holder:Destroy()
+		end)
+	end
+	while true do
+		if Lighting:GetAttribute("Fest") and (mode == "idle" or mode == "aim") then
+			task.spawn(launchOne)
+			-- たまに 連発
+			if math.random() < 0.3 then
+				task.wait(0.25)
+				task.spawn(launchOne)
+				task.wait(0.25)
+				task.spawn(launchOne)
+			end
+			task.wait(0.9 + math.random() * 1.6)
+		else
+			task.wait(1)
+		end
+	end
 end)
