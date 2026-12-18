@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v48"
+verL.Text = "v49"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -2292,6 +2292,9 @@ local function drawDetail()
 end
 openDetail = function(id: string)
 	detId = id
+	if not detF.Visible then
+		detF:SetAttribute("FromBook", bookF.Visible)
+	end
 	detF.Visible = true
 	drawDetail()
 end
@@ -2730,12 +2733,25 @@ for _, m in modals do
 		sc.Scale = 0.8
 		TS:Create(sc, TweenInfo.new(0.28, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 		for _, o in modals do
-			if o ~= m and o.Visible and not (m == detF and o == bookF) then
+			if o ~= m and o.Visible then
 				o.Visible = false
 			end
 		end
 	end)
 end
+-- ネタのくわしくを閉じたら、ネタ帳にもどる（重ねずに切りかえる）
+detF:GetPropertyChangedSignal("Visible"):Connect(function()
+	if not detF.Visible and detF:GetAttribute("FromBook") then
+		detF:SetAttribute("FromBook", false)
+		-- ほかの窓が開いていなければ ネタ帳へ
+		for _, o in modals do
+			if o.Visible then
+				return
+			end
+		end
+		bookF.Visible = true
+	end
+end)
 
 -- 空中を舞う粒（エリアごと：桜・火の粉・雪・星など）と、倍率の文字の色
 do
