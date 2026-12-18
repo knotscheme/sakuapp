@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v49"
+verL.Text = "v50"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -1456,7 +1456,7 @@ do
 end
 
 local function startAim()
-	if not prof or mode ~= "idle" then
+	if not prof or mode ~= "idle" or not Cine.near then
 		return
 	end
 	mode = "aim"
@@ -3128,4 +3128,55 @@ do
 			end
 		end)
 	end
+end
+
+-- 投げる屋台（通りの先）：ここに来たときだけ 投げるボタンが出る
+do
+	local SPOT = Vector3.new(-10, 0, 0)
+	local ring = Instance.new("Part")
+	ring.Anchored, ring.CanCollide, ring.CanQuery, ring.CanTouch, ring.CastShadow = true, false, false, false, false
+	ring.Shape = Enum.PartType.Cylinder
+	ring.Material = Enum.Material.Neon
+	ring.Color = Color3.fromRGB(255, 120, 80)
+	ring.Size = Vector3.new(0.2, 12, 12)
+	ring.CFrame = CFrame.new(SPOT + Vector3.new(0, 0.3, 0)) * CFrame.Angles(0, 0, math.rad(90))
+	ring.Transparency = 0.45
+	ring.Parent = workspace
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.fromOffset(220, 60)
+	bb.StudsOffsetWorldSpace = SPOT + Vector3.new(0, 12, 0)
+	bb.LightInfluence = 0
+	bb.MaxDistance = 400
+	bb.AlwaysOnTop = true
+	bb.Parent = ring
+	local l = txt(bb, UDim2.fromScale(1, 1), UDim2.new(), 30, YEL)
+	l.TextStrokeTransparency = 0
+	l.Text = "ここで投げる！"
+	TS:Create(bb, TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { StudsOffsetWorldSpace = SPOT + Vector3.new(0, 13.5, 0) }):Play()
+	local wasNear = false
+	RunService.Heartbeat:Connect(function()
+		local ch = me.Character
+		local hrp = ch and ch:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local near = false
+		if hrp then
+			near = ((hrp.Position - SPOT) * Vector3.new(1, 0, 1)).Magnitude < 9
+		end
+		Cine.near = near
+		if mode == "idle" then
+			mainB.Visible = near
+			if near and not wasNear then
+				-- ポンと出る
+				local sc = mainB:FindFirstChildOfClass("UIScale")
+				if sc then
+					sc.Scale = 0.5
+					TS:Create(sc, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+				end
+			end
+		else
+			mainB.Visible = true
+		end
+		wasNear = near
+		bb.Enabled = mode == "idle" and not near
+		ring.Transparency = if near then 0.2 else 0.45
+	end)
 end
