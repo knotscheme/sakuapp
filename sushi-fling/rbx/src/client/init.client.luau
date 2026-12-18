@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v110"
+verL.Text = "v111"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -6637,8 +6637,20 @@ task.spawn(function()
 		local labels: { Instance } = {}
 		local tick: ((number) -> ())? = nil
 		if rr then
-			intro = 1.7
+			intro = 2.4
 			snd("sfx_riser", 0.7, 2.2)
+			-- 始まり：画面が 白く 光る
+			do
+				local fl = fullF(Color3.new(1, 1, 1), 0, 20)
+				TS:Create(fl, TweenInfo.new(0.5), { BackgroundTransparency = 1 }):Play()
+				task.delay(0.6, function()
+					fl:Destroy()
+				end)
+			end
+			-- 寿司にも レアの エフェクト（飛んでいるあいだ ずっと）
+			if Cine.sushiFx and sushi then
+				Cine.sushiFx(sushi :: Model, rk)
+			end
 			-- 背景（空・景色）を かえる。カメラの うしろがわ（-Z）の 遠くに 3D で置く
 			local o = hrp.Position
 			local function bgPart(size: Vector3, cf: CFrame, col: Color3, shape: Enum.PartType?): Part
@@ -6847,6 +6859,28 @@ task.spawn(function()
 					end)
 				end)
 				labels = title(rr.n, "コイン ×" .. rr.mul, Color3.new(1, 1, 1), Color3.fromRGB(70, 30, 110), true)
+			elseif Cine.rareBg and Cine.rareBg[rk] then
+				-- 桜・氷・龍（べつの ところに 書いてある）
+				labels = Cine.rareBg[rk]({
+					o = o,
+					hrp = hrp,
+					bgPart = bgPart,
+					sky = sky,
+					cc = cc,
+					aura = aura,
+					onParts = onParts,
+					title = title,
+					snd = snd,
+					keep = keep,
+					rr = rr,
+					rel = intro + 1.42,
+					shake = function(v: number)
+						shakeW = v
+					end,
+					setTick = function(f: (number) -> ())
+						tick = f
+					end,
+				})
 			end
 		end
 		local function cleanup()
@@ -6918,7 +6952,8 @@ task.spawn(function()
 		end
 		local PITCH = 1.42 -- リリースまで
 		local REL = intro + PITCH
-		local FLY = 0.45 -- 投げたあと 寿司が 手を はなれて とんでいくのを 見せる
+		local FLY = if rr then 1.0 else 0.45 -- 投げたあと 寿司が 手を はなれて とんでいくのを 見せる（レアは 長く）
+		local frz = 0 -- 氷：時間が とまる
 		local t = 0
 		local pt = 0
 		local speed = 1
@@ -6934,6 +6969,16 @@ task.spawn(function()
 		local cn: RBXScriptConnection? = nil
 		cn = RunService.RenderStepped:Connect(function(dt0)
 			local dt = dt0 * speed
+			if rr then
+				-- はなす しゅんかんは スローモーション
+				if t > REL - 0.15 and t < REL + 0.12 then
+					dt *= 0.3
+				end
+				-- 氷：飛び出した しゅんかんに 時間が とまる
+				if os.clock() < frz then
+					dt = 0
+				end
+			end
 			t += dt
 			pt = math.max(0, t - intro)
 			local q = poseAt(pt)
@@ -6966,8 +7011,9 @@ task.spawn(function()
 				if not handed and hand then
 					(sushi :: Model):PivotTo(hand.CFrame * CFrame.new(0, -hand.Size.Y / 2 - 0.4, 0))
 				elseif handed then
-					local u = math.clamp((t - REL) / FLY, 0, 1);
-					(sushi :: Model):PivotTo(CFrame.new(relPos + Vector3.new(u * 45, u * 8 - u * u * 3, 0)) * CFrame.Angles(0, 0, -u * 12))
+					local u = math.clamp((t - REL) / FLY, 0, 1)
+					local fx = if rr then 70 else 45;
+					(sushi :: Model):PivotTo(CFrame.new(relPos + Vector3.new(u * fx, u * 8 - u * u * 3, 0)) * CFrame.Angles(0, 0, -u * 12))
 				end
 			end
 			-- カメラ：横から 全身（右手の がわ）。足を上げるあたりで 少し よる
@@ -6975,12 +7021,40 @@ task.spawn(function()
 				local sh = Vector3.new(math.random() - 0.5, math.random() - 0.5, 0) * shakeW
 				local c = (base * CFrame.new(0, 0, -sc)).Position + Vector3.new(0, bh * 0.1, 0)
 				if t < intro - 0.2 and head then
-					-- レア：顔の ななめ前から アップ（少しずつ よる）
 					local hp = head.Position
-					local z = (1 - t / intro * 0.25) * math.max(1, bh / 5)
-					-- 下から 見上げて 顔のうしろに 空（かわった背景）が 見えるように
-					cam.CFrame = CFrame.lookAt(hp + Vector3.new(2.2 * z, -1.4 * z, 4.6 * z) + sh, hp + Vector3.new(-0.6 * z, 0.9 * z, 0))
-					cam.FieldOfView = 55
+					local z0 = math.max(1, bh / 5)
+					if t < intro * 0.42 then
+						-- カット 1：顔の ななめ下から アップ（少しずつ よる）
+						local z = (1 - t / intro * 0.5) * z0
+						cam.CFrame = CFrame.lookAt(hp + Vector3.new(2.2 * z, -1.4 * z, 4.6 * z) + sh, hp + Vector3.new(-0.6 * z, 0.9 * z, 0))
+						cam.FieldOfView = 55
+					else
+						-- カット 2：いっきに 引いて、かわった 空と 景色を 見せる
+						local u = ease((t - intro * 0.42) / (intro * 0.58 - 0.2))
+						local from = hp + Vector3.new(3 * z0, -1 * z0, 6 * z0)
+						local to = hp + Vector3.new(16 * z0, 3 * z0, 30 * z0)
+						cam.CFrame = CFrame.lookAt(from:Lerp(to, u) + sh * 2, hp + Vector3.new(-6 * z0 * u, 4 * z0 * u, -30 * u))
+						cam.FieldOfView = 55 + 15 * u
+					end
+				elseif rr and hand and t > REL - 0.15 and t < REL + 0.05 then
+					-- カット 3：はなす しゅんかん、手に よる
+					local hp = hand.Position
+					local z0 = math.max(1, bh / 5)
+					cam.CFrame = CFrame.lookAt(hp + Vector3.new(2.5 * z0, 0.8 * z0, 5 * z0) + sh, hp)
+					cam.FieldOfView = 40
+				elseif rr and handed and sushi then
+					-- カット 4：寿司の すぐ うしろに ついて 背景の中へ（桜は まわりを 一周）
+					local sp = (sushi :: Model):GetPivot().Position
+					local u = math.clamp((t - REL) / FLY, 0, 1)
+					local off = Vector3.new(-8, 3, 4)
+					if rr.k == "sakura" then
+						local ang = u * math.pi * 2
+						off = Vector3.new(-math.cos(ang) * 8, 2.5, math.sin(ang) * 8 + 1)
+					elseif rr.k == "dragon" then
+						off = Vector3.new(-9, 5 + u * 6, 6)
+					end
+					cam.CFrame = CFrame.lookAt(sp + off + sh, sp + Vector3.new(4, 0, 0))
+					cam.FieldOfView = 65
 				else
 					local kk = math.clamp(pt / PITCH, 0, 1)
 					local d = dist * (1 - kk * 0.12)
@@ -7002,9 +7076,23 @@ task.spawn(function()
 				handed = true
 				relPos = if sushi then (sushi :: Model):GetPivot().Position else Cfg.LAUNCH
 				snd("sfx_throw", 0.8, 1.1)
-				shakeW = math.max(shakeW, 0.25)
+				-- 倍率が 高いほど 大きく ゆれる
+				shakeW = math.max(shakeW, 0.25 + (if rr then rr.mul * 0.05 else 0))
 				if rr then
 					snd("sfx_burst", 0.7, 1)
+					local fl = fullF(Color3.new(1, 1, 1), 0.2, 20)
+					TS:Create(fl, TweenInfo.new(0.35), { BackgroundTransparency = 1 }):Play()
+					task.delay(0.4, function()
+						fl:Destroy()
+					end)
+					if rr.k == "ice" then
+						-- 時間が とまって、ピシッ
+						frz = os.clock() + 0.45
+						snd("sfx_tierup", 0.9, 2.2)
+						task.delay(0.45, function()
+							snd("sfx_burst", 0.8, 1.6)
+						end)
+					end
 				end
 			end
 			if not released and t >= REL + FLY then
@@ -7838,4 +7926,351 @@ task.spawn(function()
 			end
 		end
 	end)
+end)
+
+-- ===== レア演出：桜・氷・龍 の 背景 ＋ 投げた 寿司の エフェクト =====
+task.spawn(function()
+	local SPARK = "rbxasset://textures/particles/sparkles_main.dds"
+	local RBW = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 80, 80)),
+		ColorSequenceKeypoint.new(0.2, Color3.fromRGB(255, 170, 50)),
+		ColorSequenceKeypoint.new(0.4, Color3.fromRGB(255, 235, 60)),
+		ColorSequenceKeypoint.new(0.6, Color3.fromRGB(90, 230, 110)),
+		ColorSequenceKeypoint.new(0.8, Color3.fromRGB(70, 160, 255)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 100, 255)),
+	})
+	local function emit(parent: Instance, col: ColorSequence, rate: number, size: number, life: number, speed: number, tex: string?): ParticleEmitter
+		local pe = Instance.new("ParticleEmitter")
+		pe.Texture = tex or SPARK
+		pe.Color = col
+		pe.LightEmission = 0.6
+		pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, size), NumberSequenceKeypoint.new(1, 0) })
+		pe.Lifetime = NumberRange.new(life * 0.6, life)
+		pe.Speed = NumberRange.new(speed * 0.5, speed)
+		pe.SpreadAngle = Vector2.new(180, 180)
+		pe.Rotation = NumberRange.new(0, 360)
+		pe.RotSpeed = NumberRange.new(-180, 180)
+		pe.Rate = rate
+		pe.Parent = parent
+		return pe
+	end
+
+	-- 背景 3 つ。ctx は 投げるシーンから もらう 道具（返り値は 大きな文字）
+	Cine.rareBg = {}
+	Cine.rareBg.sakura = function(c: any)
+		-- ピンクの 夕空、桜の 木の 列、花びらの うず
+		c.sky(16.8, Color3.fromRGB(255, 170, 200), 0.35, Color3.fromRGB(255, 120, 170), 1.5)
+		Lighting.OutdoorAmbient = Color3.fromRGB(230, 170, 200)
+		c.cc.TintColor = Color3.fromRGB(255, 215, 235)
+		c.cc.Saturation = 0.3
+		local o = c.o
+		for k = -7, 7 do
+			local base = o + Vector3.new(k * 16 + math.random(-3, 3), 0, -55 - math.random(0, 25))
+			local tr = c.bgPart(Vector3.new(2.2, 12, 2.2), CFrame.new(base + Vector3.new(0, 6, 0)), Color3.fromRGB(110, 70, 50))
+			tr.Material = Enum.Material.SmoothPlastic
+			for j = 1, 3 do
+				local b = c.bgPart(Vector3.new(14, 11, 14) * (0.8 + j * 0.15), CFrame.new(base + Vector3.new(math.random(-4, 4), 12 + j * 2, math.random(-4, 4))), Color3.fromRGB(255, 170 + j * 15, 205), Enum.PartType.Ball)
+				b.Material = Enum.Material.SmoothPlastic
+			end
+		end
+		local sun = c.bgPart(Vector3.new(50, 50, 50), CFrame.new(o + Vector3.new(-20, 35, -230)), Color3.fromRGB(255, 200, 220), Enum.PartType.Ball)
+		sun.Transparency = 0.2
+		-- 花びら：まわりに いっぱい ＋ キャラの まわりで うず
+		local area = c.bgPart(Vector3.new(120, 1, 60), CFrame.new(o + Vector3.new(0, 30, -10)), Color3.new(1, 1, 1))
+		area.Transparency = 1
+		local pe = emit(area, ColorSequence.new(Color3.fromRGB(255, 180, 210)), 160, 0.9, 6, 6)
+		pe.Acceleration = Vector3.new(4, -4, 0)
+		pe.LightEmission = 0.2
+		pe.Squash = NumberSequence.new(0.5)
+		local sw = emit(c.hrp, ColorSequence.new(Color3.fromRGB(255, 160, 200)), 90, 0.7, 1.4, 14)
+		sw.LightEmission = 0.2
+		sw.Acceleration = Vector3.new(0, 10, 0)
+		c.aura(Color3.fromRGB(255, 160, 210), 30, 0.5)
+		task.delay(0.6, function()
+			c.snd("sfx_tierup", 0.9, 1.4)
+		end)
+		return c.title(c.rr.n, "コイン ×" .. c.rr.mul, Color3.fromRGB(255, 220, 235), Color3.fromRGB(150, 40, 90), false)
+	end
+	Cine.rareBg.ice = function(c: any)
+		-- 吹雪の 銀世界。地面から 氷の 柱が 生える
+		c.sky(12, Color3.fromRGB(220, 240, 255), 0.5, Color3.fromRGB(180, 220, 255), 2.5)
+		Lighting.OutdoorAmbient = Color3.fromRGB(190, 220, 255)
+		c.cc.TintColor = Color3.fromRGB(205, 230, 255)
+		c.cc.Brightness = 0.08
+		c.cc.Saturation = -0.2
+		local o = c.o
+		local floor = c.bgPart(Vector3.new(400, 1, 300), CFrame.new(o + Vector3.new(0, -0.4, -150)), Color3.fromRGB(235, 245, 255))
+		floor.Material = Enum.Material.SmoothPlastic
+		for k = 1, 22 do
+			local h = math.random(18, 55)
+			local w = math.random(5, 11)
+			local at = o + Vector3.new(math.random(-160, 120), 0, -40 - math.random(0, 160))
+			local pl = c.bgPart(Vector3.new(w, h, w), CFrame.new(at + Vector3.new(0, -h / 2, 0)) * CFrame.Angles(math.rad(math.random(-12, 12)), math.rad(math.random(0, 90)), math.rad(math.random(-12, 12))), Color3.fromRGB(150, 210, 255))
+			pl.Material = Enum.Material.Glass
+			pl.Transparency = 0.25
+			pl.Reflectance = 0.3
+			local up = pl.CFrame + Vector3.new(0, h, 0)
+			task.delay(0.2 + k * 0.04, function()
+				TS:Create(pl, TweenInfo.new(0.35, Enum.EasingStyle.Back), { CFrame = up }):Play()
+			end)
+		end
+		task.delay(0.25, function()
+			c.snd("sfx_bounce", 0.9, 0.7)
+		end)
+		local area = c.bgPart(Vector3.new(140, 1, 70), CFrame.new(o + Vector3.new(0, 30, -15)), Color3.new(1, 1, 1))
+		area.Transparency = 1
+		local sn = emit(area, ColorSequence.new(Color3.new(1, 1, 1)), 260, 0.5, 4, 25)
+		sn.EmissionDirection = Enum.NormalId.Bottom
+		sn.SpreadAngle = Vector2.new(25, 25)
+		sn.Acceleration = Vector3.new(20, 0, 0)
+		sn.LightEmission = 0.3
+		c.aura(Color3.fromRGB(150, 220, 255), 40, 0.45)
+		c.shake(0.12)
+		return c.title(c.rr.n, "コイン ×" .. c.rr.mul, Color3.fromRGB(225, 245, 255), Color3.fromRGB(20, 70, 140), false)
+	end
+	Cine.rareBg.dragon = function(c: any)
+		-- 黒い 雲と 稲光。金の 龍が 雲の中を 泳ぎ、投げた 寿司と ならんで 飛ぶ
+		c.sky(19, Color3.fromRGB(60, 50, 70), 0.5, Color3.fromRGB(40, 30, 50), 2.5)
+		Lighting.Brightness = 0.8
+		Lighting.OutdoorAmbient = Color3.fromRGB(130, 110, 120)
+		c.cc.TintColor = Color3.fromRGB(255, 225, 190)
+		c.cc.Contrast = 0.2
+		local o = c.o
+		for _ = 1, 16 do
+			local cl = c.bgPart(Vector3.new(math.random(40, 90), math.random(10, 20), math.random(20, 40)), CFrame.new(o + Vector3.new(math.random(-200, 140), math.random(30, 70), -150 + math.random(-40, 30))), Color3.fromRGB(55, 45, 65))
+			cl.Material = Enum.Material.SmoothPlastic
+		end
+		-- 龍：金の からだ（たま の つらなり）＋ あたま
+		local N = 26
+		local segs: { BasePart } = {}
+		for i = 1, N do
+			local sz = 7 - i * 0.18
+			local sg = c.bgPart(Vector3.new(sz, sz, sz), CFrame.new(o), if i % 2 == 0 then Color3.fromRGB(255, 200, 60) else Color3.fromRGB(240, 170, 40), Enum.PartType.Ball)
+			sg.Material = Enum.Material.Foil
+			sg.Reflectance = 0.2
+			table.insert(segs, sg)
+			if i % 3 == 0 then
+				-- せびれ
+				local fin = c.bgPart(Vector3.new(0.6, sz * 0.8, sz * 0.6), CFrame.new(o), Color3.fromRGB(230, 60, 40))
+				fin.Material = Enum.Material.SmoothPlastic
+				fin:SetAttribute("Fin", i)
+				table.insert(segs, fin)
+			end
+		end
+		local hd = c.bgPart(Vector3.new(10, 7, 8), CFrame.new(o), Color3.fromRGB(255, 205, 60))
+		hd.Material = Enum.Material.Foil
+		local eyes: { BasePart } = {}
+		for _, sd in { -1, 1 } do
+			local e = c.bgPart(Vector3.new(1.6, 1.6, 1.6), CFrame.new(o), Color3.fromRGB(255, 40, 30), Enum.PartType.Ball)
+			e:SetAttribute("Sd", sd)
+			table.insert(eyes, e)
+		end
+		local horns: { BasePart } = {}
+		for _, sd in { -1, 1 } do
+			local hn = c.bgPart(Vector3.new(0.8, 6, 0.8), CFrame.new(o), Color3.fromRGB(255, 245, 220))
+			hn.Material = Enum.Material.SmoothPlastic
+			hn:SetAttribute("Sd", sd)
+			table.insert(horns, hn)
+		end
+		local li = Instance.new("PointLight")
+		li.Color = Color3.fromRGB(255, 200, 80)
+		li.Range = 40
+		li.Brightness = 3
+		li.Parent = hd
+		-- 道すじ：はじめは 奥の 雲の中、投げたら 寿司の よこへ 来て いっしょに 前へ
+		local rel = c.rel
+		local function path(tt: number): Vector3
+			if tt < rel then
+				local u = tt / rel
+				return o + Vector3.new(-120 + u * 150, 40 + math.sin(tt * 2.2) * 10, -110 + u * 60)
+			end
+			local u = tt - rel
+			return o + Vector3.new(30 + u * 70, 18 + u * 8 + math.sin(tt * 3) * 3, -18 + math.min(u, 1) * 8)
+		end
+		local hist: { Vector3 } = {}
+		c.setTick(function(tt: number)
+			local p = path(tt)
+			table.insert(hist, 1, p)
+			if #hist > 200 then
+				table.remove(hist)
+			end
+			local function at(i: number): Vector3
+				-- からだは 少し前の あたまの 位置を なぞる
+				local tb = math.max(0, tt - i * 0.035)
+				return path(tb) + Vector3.new(0, math.sin(tb * 6 + i * 0.5) * 2.2, 0)
+			end
+			local look = (p - at(1))
+			if look.Magnitude < 0.01 then
+				look = Vector3.new(1, 0, 0)
+			end
+			local hcf = CFrame.lookAt(p, p + look)
+			hd.CFrame = hcf
+			for _, e in eyes do
+				e.CFrame = hcf * CFrame.new((e:GetAttribute("Sd") :: number) * 3, 1.5, -3.2)
+			end
+			for _, hn in horns do
+				hn.CFrame = hcf * CFrame.new((hn:GetAttribute("Sd") :: number) * 2.4, 4.5, 2) * CFrame.Angles(math.rad(-35), 0, math.rad((hn:GetAttribute("Sd") :: number) * -15))
+			end
+			local bi = 0
+			for _, sg in segs do
+				local fi = sg:GetAttribute("Fin") :: number?
+				if fi then
+					local q = at(fi)
+					sg.CFrame = CFrame.lookAt(q, at(fi - 1)) * CFrame.new(0, sg.Size.Y * 0.7, 0)
+				else
+					bi += 1
+					sg.CFrame = CFrame.new(at(bi))
+				end
+			end
+		end)
+		-- 稲光
+		local function flashSky()
+			c.cc.Brightness = 0.5
+			TS:Create(c.cc, TweenInfo.new(0.3), { Brightness = 0 }):Play()
+			c.snd("sfx_bounce", 0.8, 0.4)
+		end
+		task.delay(0.5, flashSky)
+		task.delay(1.4, flashSky)
+		task.delay(0.9, function()
+			c.snd("sfx_riser", 0.6, 1.2)
+		end)
+		c.aura(Color3.fromRGB(255, 200, 60), 50, 0.55)
+		c.shake(0.15)
+		return c.title(c.rr.n, "コイン ×" .. c.rr.mul, Color3.fromRGB(255, 215, 80), Color3.fromRGB(110, 20, 10), false)
+	end
+
+	-- 投げた 寿司の エフェクト（投げるシーンから 着地まで）
+	Cine.sushiFx = function(sm: Model, k: string)
+		local rice = sm:FindFirstChild("Rice") :: BasePart?
+		if not rice then
+			return
+		end
+		local made: { Instance } = {}
+		local cols: { [BasePart]: Color3 } = {}
+		local function add<T>(x: T): T
+			table.insert(made, x :: any)
+			return x
+		end
+		local ext = sm:GetExtentsSize()
+		local a0 = add(Instance.new("Attachment"))
+		a0.Position = Vector3.new(0, rice.Size.Y * 0.5, 0)
+		a0.Parent = rice
+		local a1 = add(Instance.new("Attachment"))
+		a1.Position = Vector3.new(0, -rice.Size.Y * 0.5, 0)
+		a1.Parent = rice
+		local function trail(col: ColorSequence, life: number, emis: number)
+			local tr = add(Instance.new("Trail"))
+			tr.Attachment0, tr.Attachment1 = a0, a1
+			tr.Color = col
+			tr.Lifetime = life
+			tr.LightEmission = emis
+			tr.FaceCamera = true
+			tr.WidthScale = NumberSequence.new(1, 0)
+			tr.Transparency = NumberSequence.new(0.2, 1)
+			tr.Parent = rice
+		end
+		local function light(col: Color3, br: number, range: number): PointLight
+			local l = add(Instance.new("PointLight"))
+			l.Color = col
+			l.Brightness = br
+			l.Range = range
+			l.Parent = rice
+			return l
+		end
+		local flick: PointLight? = nil
+		local rainbow = false
+		if k == "moon" then
+			add(emit(rice, ColorSequence.new(Color3.fromRGB(220, 230, 255)), 40, 0.6, 0.8, 3))
+			trail(ColorSequence.new(Color3.fromRGB(200, 220, 255)), 0.5, 0.8)
+			light(Color3.fromRGB(190, 205, 255), 2, 12)
+		elseif k == "sakura" then
+			local pe = add(emit(rice, ColorSequence.new(Color3.fromRGB(255, 170, 205)), 60, 0.7, 1.2, 4))
+			pe.LightEmission = 0.2
+			pe.Acceleration = Vector3.new(0, -3, 0)
+			trail(ColorSequence.new(Color3.fromRGB(255, 160, 200)), 0.6, 0.3)
+		elseif k == "fire" then
+			-- 燃えながら 飛ぶ
+			local fi = add(Instance.new("Fire"))
+			fi.Size = math.max(4, ext.X * 1.6)
+			fi.Heat = 12
+			fi.Color = Color3.fromRGB(255, 150, 20)
+			fi.SecondaryColor = Color3.fromRGB(255, 40, 0)
+			fi.Parent = rice
+			local em = add(emit(rice, ColorSequence.new(Color3.fromRGB(255, 160, 40), Color3.fromRGB(255, 40, 0)), 50, 0.45, 0.8, 6))
+			em.Acceleration = Vector3.new(0, 8, 0)
+			trail(ColorSequence.new(Color3.fromRGB(255, 200, 60), Color3.fromRGB(255, 40, 0)), 0.45, 1)
+			light(Color3.fromRGB(255, 130, 40), 3, 14)
+		elseif k == "ice" then
+			-- 氷の かたまりに つつまれる
+			local sh = add(Instance.new("Part"))
+			sh.Name = "IceShell"
+			sh.Anchored, sh.CanCollide, sh.CanQuery, sh.CanTouch, sh.CastShadow = true, false, false, false, false
+			sh.Size = ext * 1.25 + Vector3.new(0.3, 0.3, 0.3)
+			sh.CFrame = sm:GetBoundingBox()
+			sh.Material = Enum.Material.Glass
+			sh.Color = Color3.fromRGB(170, 225, 255)
+			sh.Transparency = 0.55
+			sh.Reflectance = 0.3
+			sh.Parent = sm
+			add(emit(rice, ColorSequence.new(Color3.fromRGB(200, 240, 255)), 45, 0.5, 0.9, 5))
+			trail(ColorSequence.new(Color3.fromRGB(190, 235, 255)), 0.5, 0.6)
+			light(Color3.fromRGB(160, 220, 255), 2, 12)
+		elseif k == "thunder" then
+			-- バチバチ
+			local pe = add(emit(rice, ColorSequence.new(Color3.fromRGB(255, 245, 120), Color3.fromRGB(120, 200, 255)), 80, 0.5, 0.25, 14))
+			pe.LightEmission = 1
+			trail(ColorSequence.new(Color3.fromRGB(255, 240, 120), Color3.fromRGB(110, 190, 255)), 0.35, 1)
+			flick = light(Color3.fromRGB(200, 225, 255), 3, 14)
+		elseif k == "dragon" then
+			add(emit(rice, ColorSequence.new(Color3.fromRGB(255, 210, 70)), 70, 0.7, 1, 5))
+			trail(ColorSequence.new(Color3.fromRGB(255, 225, 90), Color3.fromRGB(255, 120, 30)), 0.6, 1)
+			light(Color3.fromRGB(255, 200, 80), 3, 16)
+		elseif k == "niji" then
+			-- 寿司が 虹色に かわりつづける
+			rainbow = true
+			for _, d in sm:GetDescendants() do
+				if d:IsA("BasePart") and not d:GetAttribute("Hid") and d.Transparency < 1 then
+					cols[d] = d.Color
+				end
+			end
+			local pe = add(emit(rice, RBW, 60, 0.6, 1, 5))
+			pe.LightEmission = 0.8
+			trail(RBW, 0.8, 0.8)
+			light(Color3.new(1, 1, 1), 2, 12)
+		else
+			return
+		end
+		-- 着地したら（投げる・飛ぶ が おわったら）元に もどす
+		local started = false
+		local cn: RBXScriptConnection
+		cn = RunService.Heartbeat:Connect(function()
+			local on = mode == "wind" or mode == "fly"
+			if on then
+				started = true
+			end
+			if not sm.Parent or (started and not on) then
+				cn:Disconnect()
+				for _, x in made do
+					x:Destroy()
+				end
+				for p, c0 in cols do
+					if p.Parent then
+						p.Color = c0
+					end
+				end
+				return
+			end
+			local t = os.clock()
+			if rainbow then
+				local i = 0
+				for p in cols do
+					i += 1
+					p.Color = Color3.fromHSV((t * 0.6 + i * 0.07) % 1, 0.6, 1)
+				end
+			end
+			if flick then
+				flick.Brightness = if math.random() < 0.3 then 6 else 1
+			end
+		end)
+	end
 end)

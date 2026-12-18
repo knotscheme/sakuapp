@@ -557,8 +557,11 @@ end
 export type Rare = { k: string, n: string, mul: number, w: number }
 C.RARE = {
 	{ k = "moon", n = "月夜の一投", mul = 2, w = 7 },
+	{ k = "sakura", n = "桜吹雪の一投", mul = 2.5, w = 5 },
 	{ k = "fire", n = "炎の一投", mul = 3, w = 4 },
+	{ k = "ice", n = "氷結の一投", mul = 4, w = 2.5 },
 	{ k = "thunder", n = "雷神の一投", mul = 5, w = 1.5 },
+	{ k = "dragon", n = "昇り龍の一投", mul = 7, w = 1 },
 	{ k = "niji", n = "伝説の虹投げ", mul = 10, w = 0.5 },
 } :: { Rare }
 function C.rare(k: string?): Rare?
