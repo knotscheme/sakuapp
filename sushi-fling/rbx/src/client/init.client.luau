@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v101"
+verL.Text = "v102"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -1104,8 +1104,10 @@ local function makeSushi(ghost: boolean, id: string?, bothSides: boolean?): Mode
 				add(Vector3.new(0.2, 0.7, 0.9), Color3.fromRGB(250, 230, 70), CFrame.new(1.1, T + 0.2, -0.3) * CFrame.Angles(0, 0, 0.5))
 				add(Vector3.new(3.0, 0.1, 2.2), Color3.fromRGB(110, 190, 70), CFrame.new(0, -T + 0.05, 0))
 			elseif k == "chawan" then
-				local T = body(Vector3.new(2.1, 1.6, 2.0), Color3.fromRGB(235, 240, 250), Enum.Material.SmoothPlastic, 0.55)
-				local cp = add(Vector3.new(1.9, 0.08, 1.8), Color3.fromRGB(250, 220, 120), CFrame.new(0, T + 0.02, 0))
+				local T = body(Vector3.new(2.1, 1.6, 2.0), Color3.fromRGB(235, 240, 250), Enum.Material.SmoothPlastic, 0.3)
+				-- ふち（ほかの おわんと 同じ。絵が うかないように）
+				add(Vector3.new(2.16, 0.16, 2.06), Color3.fromRGB(120, 160, 210), CFrame.new(0, T - 0.1, 0))
+				local cp = add(Vector3.new(1.85, 0.08, 1.75), Color3.fromRGB(235, 240, 250), CFrame.new(0, T + 0.0, 0))
 				if not topImg(cp) then
 				add(Vector3.new(0.6, 0.06, 0.35), Color3.fromRGB(80, 170, 60), CFrame.new(-0.3, T + 0.08, 0.2) * CFrame.Angles(0, 0.7, 0))
 				add(Vector3.new(0.5, 0.25, 0.35), Color3.fromRGB(255, 140, 110), CFrame.new(0.4, T + 0.12, -0.2), nil, true)
