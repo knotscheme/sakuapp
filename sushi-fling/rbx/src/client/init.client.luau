@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v46"
+verL.Text = "v47"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -1201,6 +1201,7 @@ do
 		TS:Create(mulL, TweenInfo.new(0.2, Enum.EasingStyle.Back), { TextSize = 38 }):Play()
 	end
 end
+local Cine: any = {}
 local function setIdle()
 	mainB.AnchorPoint = Vector2.new(1, 1)
 	mainB.Position = UDim2.new(1, -170, 1, -40)
@@ -1216,16 +1217,30 @@ local function setIdle()
 	info.Visible = true
 	mainL.Text = "投げる！"
 	mainLook("btnThrow", false)
-	Cine.reset()
+	if Cine.reset then
+		Cine.reset()
+	end
 	if sushi then
 		sushi:Destroy()
 		sushi = nil
+	end
+	-- カメラを自分のキャラのうしろに戻してから、ふつうのカメラへ
+	do
+		local ch = me.Character
+		local hrp = ch and ch:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+		if hrp and cam.CameraType == Enum.CameraType.Scriptable then
+			local back = hrp.CFrame.LookVector * -12 + Vector3.new(0, 6, 0)
+			cam.CFrame = CFrame.lookAt(hrp.Position + back, hrp.Position)
+		end
+		if hum then
+			cam.CameraSubject = hum
+		end
 	end
 	cam.CameraType = Enum.CameraType.Custom
 end
 
 -- ===== 投げるシーンの演出（場面の切りかえ・ねらうカメラ・投げた瞬間の止め絵とアップ）=====
-local Cine: any = {}
 do
 	-- 映画のような上下の黒い帯
 	local barT = Instance.new("Frame")
@@ -1882,7 +1897,7 @@ do
 	local folder = Instance.new("Folder")
 	folder.Name = "SF_Geta"
 	folder.Parent = workspace
-	type Slot = { k: string, s: Model?, bb: BillboardGui?, bump: number, gp: BasePart }
+	type Slot = { k: string, s: Model?, bb: BillboardGui?, bump: number, gp: BasePart, cn: RBXScriptConnection? }
 	local shown: { [number]: { [number]: Slot } } = {}
 	local keyOf: { [number]: string } = {}
 	local function plotsF(): Instance?
@@ -1929,6 +1944,9 @@ do
 			if sl.bb then
 				sl.bb:Destroy()
 			end
+			if sl.cn then
+				sl.cn:Disconnect()
+			end
 		end
 		local t: { [number]: Slot } = {}
 		shown[pi] = t
@@ -1964,6 +1982,11 @@ do
 						glowUp(sm, tier)
 						sm.Parent = folder
 						sm:PivotTo(CFrame.new(gp.Position + Vector3.new(0, 0.95, 0)))
+						for _, d in sm:GetDescendants() do
+							if d:IsA("BasePart") then
+								d.CanQuery = false
+							end
+						end
 						setFace(sm, 1)
 						sl.s = sm
 					end
@@ -2010,6 +2033,21 @@ do
 							end)
 						end
 						sl.bb = bb
+						-- 下駄そのものをタップしても同じ
+						local cd = gp:FindFirstChildOfClass("ClickDetector")
+						if cd then
+							sl.cn = cd.MouseClick:Connect(function()
+								if sl.k ~= "" then
+									ev:FireServer({ t = "tap", id = sl.k })
+									sfx("sfx_lane", 0.5)
+									floatTxt(gp, "+" .. math.floor(Cfg.incOf(sl.k) * Cfg.TAP_MUL * mulN))
+									sl.bump = 1
+								else
+									sfx("sfx_tap")
+									openGeta(i)
+								end
+							end)
+						end
 					end
 					t[i] = sl
 				end
@@ -2087,7 +2125,7 @@ end
 -- 右はしの小さな木の札ボタン（アイコンがあれば絵、なければ短い文字）
 local iconBtns: { GuiObject } = {}
 local function iconBtn(name: string, text: string, row: number, _col: Color3): (TextButton, TextLabel)
-	local b, l = btn(ui, if IMG[name] then "" else text, UDim2.fromOffset(58, 58), UDim2.new(1, -14, 0.5, -110 + row * 66), Color3.fromRGB(150, 98, 52), Vector2.new(1, 0))
+	local b, l = btn(ui, if IMG[name] then "" else text, UDim2.fromOffset(58, 58), UDim2.new(1, -14, 0.5, -150 + row * 62), Color3.fromRGB(150, 98, 52), Vector2.new(1, 0))
 	l.TextSize = 15
 	local c = b:FindFirstChildOfClass("UICorner")
 	if c then
@@ -2995,9 +3033,38 @@ do
 	end)
 	openGeta = function(i: number)
 		sel = i
-		draw()
 		getaF.Visible = true
+		local ok, err = pcall(draw)
+		if not ok then
+			warn("[SF] geta draw: " .. tostring(err))
+		end
 	end
+	-- 自分の陣地にいるあいだは 画面下に「寿司をならべる」
+	local setB = btn(ui, "寿司をならべる", UDim2.fromOffset(230, 56), UDim2.new(0.5, 0, 1, -24), GREEN, Vector2.new(0.5, 1))
+	setB.Visible = false
+	setB.Activated:Connect(function()
+		local g = cur()
+		local first = 1
+		for j, k in g do
+			if k == "" then
+				first = j
+				break
+			end
+		end
+		openGeta(first)
+	end)
+	RunService.Heartbeat:Connect(function()
+		local on = false
+		local pi = me:GetAttribute("Plot")
+		local ch = me.Character
+		local hrp = ch and ch:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if mode == "idle" and hrp and type(pi) == "number" and Cfg.PLOTS[pi] then
+			local c = Cfg.PLOTS[pi]
+			local d = hrp.Position - c
+			on = math.abs(d.X) < Cfg.PLOT_SIZE / 2 + 2 and math.abs(d.Z) < Cfg.PLOT_SIZE / 2 + 2
+		end
+		setB.Visible = on and not getaF.Visible
+	end)
 	local getaB = iconBtn("ic_geta", "下駄", 4, Color3.fromRGB(150, 98, 52))
 	getaB.Activated:Connect(function()
 		local g = cur()

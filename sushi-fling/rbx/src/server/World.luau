@@ -201,6 +201,7 @@ local function buildPlots()
 		sign.Name = "Sign"
 		local sg = Instance.new("SurfaceGui")
 		sg.Face = if sd > 0 then Enum.NormalId.Front else Enum.NormalId.Back
+		sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 		sg.PixelsPerStud = 40
 		sg.LightInfluence = 0
 		sg.Parent = sign
@@ -242,6 +243,10 @@ local function buildPlots()
 			local gp = mat(part(Vector3.new(4.4, 0.5, 2.4), CFrame.new(gx, 1.35, gz), Color3.fromRGB(215, 170, 115), gf), M_.WoodPlanks, true)
 			gp.Name = "g" .. n
 			gp.CanQuery = true
+			-- タップで置く（クライアントが自分の陣地の下駄だけ使う）
+			local cd = Instance.new("ClickDetector")
+			cd.MaxActivationDistance = 80
+			cd.Parent = gp
 			for _, dx in { -1.3, 1.3 } do
 				mat(part(Vector3.new(0.5, 1.1, 2.2), CFrame.new(gx + dx, 0.6, gz), Color3.fromRGB(150, 105, 65), gp), M_.Wood)
 			end
