@@ -579,14 +579,14 @@ local function buildGround()
 				local tp = mat(part(Vector3.new(hw + 0.6, 1.2, hw + 0.6), CFrame.new(hx, WALL_H + hh + 0.1, sd * hz), wt, f), if a.name == "天の川" then M_.Neon else M_.SmoothPlastic)
 				tex(tp, Enum.NormalId.Top, "tx_top", wt, 5)
 			end
-			hx += 26
+			hx += 40
 		end
 		-- 高いブロックの壁（でこぼこ）
 		local xx = x0
 		local n = 0
 		while xx < x1 do
 			n += 1
-			local bw = math.min(8, x1 - xx)
+			local bw = math.min(12, x1 - xx)
 			-- 入口の段々：店から遠ざかるほど高く
 			local ramp = if i == 1 and xx < 110 then math.clamp((xx - 10) / 100, 0.15, 1) else 1
 			for _, sd in { -1, 1 } do
@@ -627,21 +627,21 @@ local function buildGround()
 					local lh = 2 + math.floor(r2 * 3) * 2
 					local ld = 3 + math.floor(r1 * 4) * 1.5
 					local col = Color3.new(wb.R * 0.95, wb.G * 0.95, wb.B * 0.95)
-					local b = mat(part(Vector3.new(6, lh, ld), CFrame.new(lx + 3, lh / 2, sd * (WALL_IN - ld / 2)), col, f), M_.SmoothPlastic, true)
+					local b = mat(part(Vector3.new(9, lh, ld), CFrame.new(lx + 4.5, lh / 2, sd * (WALL_IN - ld / 2)), col, f), M_.SmoothPlastic, true)
 					tex(b, face(sd), "tx_block", col, 5)
-					local tp = mat(part(Vector3.new(6, 0.8, ld + 0.3), CFrame.new(lx + 3, lh + 0.3, sd * (WALL_IN - ld / 2)), wt, f), if a.name == "天の川" then M_.Neon else M_.SmoothPlastic)
+					local tp = mat(part(Vector3.new(9, 0.8, ld + 0.3), CFrame.new(lx + 4.5, lh + 0.3, sd * (WALL_IN - ld / 2)), wt, f), if a.name == "天の川" then M_.Neon else M_.SmoothPlastic)
 					tex(tp, Enum.NormalId.Top, "tx_top", wt, 5)
 				end
 			end
-			lx += 6
+			lx += 9
 		end
 	end
 	-- 道のまん中の線
-	for x = 12, Cfg.END_X, 14 do
+	for x = 12, Cfg.END_X, 24 do
 		part(Vector3.new(5, 0.22, 0.5), CFrame.new(x, 0.08, 0), Color3.fromRGB(245, 245, 235), f)
 	end
 	-- きょりの看板（100m ごと）
-	for x = 100, Cfg.END_X, 100 do
+	for x = 200, Cfg.END_X, 200 do
 		mat(part(Vector3.new(0.4, 4, 0.4), CFrame.new(x, 2, -9.3), Color3.fromRGB(110, 80, 55), f), M_.Wood)
 		local b = mat(part(Vector3.new(0.3, 1.8, 4), CFrame.new(x, 4.6, -9.3), if x % 1000 == 0 then Color3.fromRGB(255, 210, 40) else Color3.fromRGB(245, 235, 215), f), M_.Wood)
 		label(b, Enum.NormalId.Right, x .. "m", 70)
@@ -660,6 +660,8 @@ local function buildStage()
 	local seed = 0
 	local function each(ai: number, step: number, fn: (number, number, number) -> ())
 		local x0, x1 = span(ai)
+		-- コースを のばしたぶん 少し まばらに（部品の数を おさえる）
+		step *= 1.5
 		local x = x0 + step / 2
 		while x < x1 - 2 do
 			seed += 1

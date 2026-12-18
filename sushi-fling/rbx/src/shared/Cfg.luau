@@ -4,6 +4,7 @@ local C = {}
 
 -- 投げる
 C.XS = 2 -- 横の広さ（エリアを長くした倍率）
+C.LEN = 2 -- コースの長さの倍率（ステージの距離を まとめて のばす）
 C.LAUNCH = Vector3.new(8, 6, 0) -- 屋台のカウンター（ここから +X へ飛ぶ）
 C.ANGLE = 40 -- 投げる角度（度）
 C.V0 = 45 -- 最初の速さ
@@ -41,6 +42,9 @@ C.BOUNCE_K = 0.55 -- はね返りの強さ
 C.BOUNCE_UP = 12
 C.BOUNCE_VX = 1.08
 C.BOUNCERS = { 140, 320, 530, 780, 1080, 1440, 1860, 2360, 2940, 3600, 4400, 5400 }
+for i, b in C.BOUNCERS do
+	C.BOUNCERS[i] = b * C.LEN
+end
 
 -- お客さん
 C.CATCH_R = 6 -- この近さに落ちたらキャッチ
@@ -48,7 +52,7 @@ C.PERFECT_R = 2.2 -- ぴったり
 C.CUST_X = {} :: { number }
 do
 	local x, i = 34, 0
-	while x < 5500 do
+	while x < 5500 * C.LEN do
 		i += 1
 		table.insert(C.CUST_X, x)
 		x += (15 + (i * 37) % 17) * C.XS
@@ -76,7 +80,10 @@ C.AREAS = {
 	{ x = 4250, name = "天の川", ground = rgb(60, 50, 120), pay = 140, icon = "st_galaxy", who = { { n = "宇宙人", c = rgb(140, 230, 140), f = 12 } } },
 	{ x = 4850, name = "月", ground = rgb(200, 200, 190), pay = 200, icon = "st6", who = { { n = "うさぎ", c = rgb(255, 255, 255), f = 11 } } },
 } :: { Area }
-C.END_X = 5600 -- コースのおわり
+for _, a in C.AREAS do
+	a.x *= C.LEN
+end
+C.END_X = 5600 * C.LEN -- コースのおわり
 -- 見た目の高さ：高く上がっても画面では低めに（景色の近くを飛ぶ。計算の高さはそのまま）
 function C.visY(y: number): number
 	if y < 8 then
