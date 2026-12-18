@@ -228,23 +228,24 @@ local function buildPlots()
 			shf.Parent = f
 			local sz = back - sd * 7
 			local wood = Color3.fromRGB(150, 98, 52)
-			local ctr = mat(part(Vector3.new(32, 2.6, 3.4), CFrame.new(c.X, 1.45, sz), wood, shf), M_.WoodPlanks, true)
+			local ctr = mat(part(Vector3.new(50, 2.6, 3.4), CFrame.new(c.X, 1.45, sz), wood, shf), M_.WoodPlanks, true)
 			ctr.Name = "Counter"
 			ctr.CanCollide = true
-			mat(part(Vector3.new(33, 0.4, 3.8), CFrame.new(c.X, 2.9, sz), Color3.fromRGB(215, 170, 115), shf), M_.Wood)
-			mat(part(Vector3.new(33, 6, 0.5), CFrame.new(c.X, 3.2, sz + sd * 2.2), Color3.fromRGB(110, 70, 40), shf), M_.Wood)
-			local nr = mat(part(Vector3.new(34, 0.6, 4.6), CFrame.new(c.X, 6.4, sz + sd * 0.6), Color3.fromRGB(200, 50, 40), shf), M_.SmoothPlastic, true)
+			mat(part(Vector3.new(51, 0.4, 3.8), CFrame.new(c.X, 2.9, sz), Color3.fromRGB(215, 170, 115), shf), M_.Wood)
+			mat(part(Vector3.new(51, 6, 0.5), CFrame.new(c.X, 3.2, sz + sd * 2.2), Color3.fromRGB(110, 70, 40), shf), M_.Wood)
+			local nr = mat(part(Vector3.new(52, 0.6, 4.6), CFrame.new(c.X, 6.4, sz + sd * 0.6), Color3.fromRGB(200, 50, 40), shf), M_.SmoothPlastic, true)
 			nr.Name = "Roof"
 			local sb = part(Vector3.new(12, 2, 0.4), CFrame.new(c.X, 5.2, sz + sd * 1.9), Color3.fromRGB(60, 40, 28), shf)
 			sb.Name = "ShelfSign"
 			label(sb, if sd > 0 then Enum.NormalId.Front else Enum.NormalId.Back, "サイド棚", 60)
-			for n = 1, 5 do
-				local sp = part(Vector3.new(1, 0.2, 1), CFrame.new(c.X + (n - 3) * 6.2, 3.2, sz), Color3.new(1, 1, 1), shf)
+			for n = 1, Cfg.SHELF_MAX do
+				local sp = part(Vector3.new(1, 0.2, 1), CFrame.new(c.X + (n - 4.5) * 6.0, 3.2, sz), Color3.new(1, 1, 1), shf)
 				sp.Name = "s" .. n
 				sp.Transparency = 1
 				sp.CanQuery = false
 				-- 小さな おぼん
-				mat(part(Vector3.new(4.6, 0.15, 3), CFrame.new(c.X + (n - 3) * 6.2, 3.15, sz), Color3.fromRGB(170, 40, 40), shf), M_.SmoothPlastic)
+				local tr = mat(part(Vector3.new(4.6, 0.15, 3), CFrame.new(c.X + (n - 4.5) * 6.0, 3.15, sz), Color3.fromRGB(170, 40, 40), shf), M_.SmoothPlastic)
+				tr.Name = "t" .. n
 			end
 			local pp = Instance.new("ProximityPrompt")
 			pp.Name = "ShelfPrompt"

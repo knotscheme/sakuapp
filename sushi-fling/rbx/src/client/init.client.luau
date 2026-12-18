@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v100"
+verL.Text = "v101"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -3290,6 +3290,9 @@ ev.OnClientEvent:Connect(function(m: any)
 			dailyShown = true
 			openDaily(m.td)
 		end
+	elseif m.t == "sold" then
+		sfx("sfx_coin", 0.8)
+		popText(m.n .. " こ 売った！ +" .. Cfg.fmt(m.c) .. " コイン", YEL, "fxSpark")
 	elseif m.t == "shelfPut" then
 		sfx("sfx_glow", 0.8)
 		popText("棚に置いた！ " .. Cfg.netaName(m.k) .. "　+" .. Cfg.sidePct(m.k) .. "%", Color3.fromRGB(120, 255, 120), "fxSpark")
@@ -5276,7 +5279,7 @@ task.spawn(function()
 				-- サイドは 棚へ（空いている所。なければ 棚の台）
 				local shf = f and f:FindFirstChild("Shelf")
 				local sh = string.split(tostring(me:GetAttribute("Shelf") or ""), ",")
-				for i = 1, Cfg.SHELF_MAX do
+				for i = 1, tonumber(me:GetAttribute("ShelfN")) or Cfg.SHELF_START do
 					local sp = shf and shf:FindFirstChild("s" .. i) :: BasePart?
 					if sp and (sh[i] or "") == "" then
 						best = sp
@@ -5648,10 +5651,48 @@ task.spawn(function()
 	allS.ScrollBarThickness = 6
 	allS.CanvasSize = UDim2.new()
 	allS.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	allS.Size = UDim2.new(1, -24, 1, -64)
+	allS.Size = UDim2.new(1, -24, 1, -124)
 	allS.Position = UDim2.fromOffset(12, 54)
 	allS.ZIndex = 31
 	allS.Parent = allF
+	-- 下の ボタン：「もつ／売る」の 切りかえ と「いらない分を まとめて売る」
+	local sellMode = false
+	local sureT = 0
+	local modeB = Instance.new("TextButton")
+	modeB.Text = ""
+	modeB.Size = UDim2.fromOffset(200, 48)
+	modeB.Position = UDim2.new(0, 16, 1, -62)
+	modeB.ZIndex = 32
+	modeB.Parent = allF
+	round(modeB, 12)
+	stroke(modeB, 3)
+	local modeL = txt(modeB, UDim2.fromScale(1, 1), UDim2.new(), 17, Color3.new(1, 1, 1))
+	modeL.ZIndex = 33
+	modeL.TextStrokeTransparency = 0.3
+	local extB = Instance.new("TextButton")
+	extB.Text = ""
+	extB.Size = UDim2.new(1, -250, 0, 48)
+	extB.Position = UDim2.new(0, 232, 1, -62)
+	extB.BackgroundColor3 = Color3.fromRGB(220, 150, 30)
+	extB.ZIndex = 32
+	extB.Parent = allF
+	round(extB, 12)
+	stroke(extB, 3)
+	local extL = txt(extB, UDim2.new(1, -8, 1, 0), UDim2.fromOffset(4, 0), 16, Color3.new(1, 1, 1))
+	extL.ZIndex = 33
+	extL.TextWrapped = true
+	extL.TextStrokeTransparency = 0.3
+	local function extra(): (number, number)
+		local list, cnt = bagList()
+		local hold = tostring(me:GetAttribute("Hold") or "")
+		local c, n = 0, 0
+		for _, k in list do
+			local a = math.max(0, (cnt[k] or 0) - (if k == hold then 1 else 0) - 3)
+			n += a
+			c += a * Cfg.sellPrice(k)
+		end
+		return c, n
+	end
 	local agl = Instance.new("UIGridLayout")
 	agl.CellSize = UDim2.fromOffset(SLOT, SLOT)
 	agl.CellPadding = UDim2.fromOffset(8, 10)
@@ -5665,15 +5706,55 @@ task.spawn(function()
 		end
 		local list, cnt = bagList()
 		local hold = tostring(me:GetAttribute("Hold") or "")
+		modeB.BackgroundColor3 = if sellMode then Color3.fromRGB(210, 60, 50) else Color3.fromRGB(70, 150, 210)
+		modeL.Text = if sellMode then "売るモード（タップで 1 こ売る）" else "もつモード（タップで 手に持つ）"
+		local ec, en = extra()
+		sureT = 0
+		extB.Visible = en > 0
+		extL.Text = "いらない分を まとめて売る（" .. en .. " こ +" .. Cfg.fmt(ec) .. "）\n1 種類 3 こは のこす"
 		for i, k in list do
 			local b = cell(allS, k, cnt[k] or 0, hold, nil)
 			b.LayoutOrder = i
+			if sellMode then
+				local pl = txt(b, UDim2.new(1, -4, 0, 16), UDim2.new(0, 2, 0, 2), 12, YEL)
+				pl.Text = "+" .. Cfg.fmt(Cfg.sellPrice(k))
+				pl.TextStrokeTransparency = 0
+				pl.ZIndex = 16
+			end
 			b.Activated:Connect(function()
-				pick(k)
-				allF.Visible = false
+				if sellMode then
+					if k == hold and (cnt[k] or 0) <= 1 then
+						popText("手に持っている分は 売れないよ", CREAM)
+						return
+					end
+					ev:FireServer({ t = "sell", k = k, n = 1 })
+				else
+					pick(k)
+					allF.Visible = false
+				end
 			end)
 		end
 	end
+	modeB.Activated:Connect(function()
+		sfx("sfx_tap", 0.6)
+		sellMode = not sellMode
+		drawAll()
+	end)
+	extB.Activated:Connect(function()
+		local ec, en = extra()
+		if en <= 0 then
+			return
+		end
+		if os.clock() - sureT > 3 then
+			-- 1 回目は かくにん
+			sureT = os.clock()
+			sfx("sfx_tap", 0.6)
+			extL.Text = "もう一度 おすと 売るよ（" .. en .. " こ +" .. Cfg.fmt(ec) .. "）"
+			return
+		end
+		sureT = 0
+		ev:FireServer({ t = "sellExtra" })
+	end)
 	local function rebuild(list: { string }, cnt: { [string]: number }, hold: string, inPlot: boolean)
 		for _, c in row:GetChildren() do
 			if c:IsA("GuiObject") then
@@ -5685,15 +5766,10 @@ task.spawn(function()
 		local W = cam.ViewportSize.X / uis.Scale
 		local maxW = W - (if UIS.TouchEnabled then 380 else 120)
 		local cells = math.max(3, math.floor((maxW - 12 + 6) / (SLOT + 6)))
-		local room = cells - (if inPlot then 2 else 0)
-		local n = #list
-		local more = false
-		if n > room then
-			n = math.max(1, room - 1)
-			more = true
-		end
-		n = math.min(n, MAXS)
-		more = more or #list > n
+		-- 「ぜんぶ」ボタン（売るのも ここ）の 1 マスは いつも とっておく
+		local room = cells - (if inPlot then 2 else 0) - 1
+		local n = math.min(#list, math.max(1, room), MAXS)
+		local more = #list > 0
 		for i = 1, n do
 			local k = list[i]
 			keys[i] = k
@@ -5704,7 +5780,7 @@ task.spawn(function()
 			end)
 		end
 		if more then
-			local mb = act("+" .. (#list - n) .. "\nぜんぶ", Color3.fromRGB(150, 98, 52), 99, function()
+			local mb = act(if #list > n then "+" .. (#list - n) .. "\nぜんぶ" else "ぜんぶ\n売る", Color3.fromRGB(150, 98, 52), 99, function()
 				allF.Visible = true
 				drawAll()
 			end)
@@ -5895,10 +5971,34 @@ task.spawn(function()
 			local c = Cfg.laneCost(p.lane)
 			row(3, "ic_geta", "下駄 " .. plates .. "まい <font color=\"#2E9640\">→ " .. (plates + 1) .. "まい</font>", "店に ならべられる寿司の数", p.lane, Cfg.LANE_MAX, Cfg.fmt(c) .. " コイン", if p.coins >= c then GREEN else GRAY, buy("lane", c))
 		end
+		-- サイド棚
+		do
+			local shl = (p :: any).shl or 0
+			local n0 = Cfg.shelfN(shl)
+			local mx = Cfg.SHELF_MAX - Cfg.SHELF_START
+			if shl >= mx then
+				row(4, "ic_geta", "サイド棚 " .. n0 .. "マス", "サイドメニューを ならべる数", shl, mx, "さいこう！", BLUE, nil)
+			else
+				local c = Cfg.shelfCost(shl)
+				row(4, "ic_geta", "サイド棚 " .. n0 .. "マス <font color=\"#2E9640\">→ " .. (n0 + 1) .. "マス</font>", "ちがう品 " .. (n0 + 1) .. " 種で 定食 +" .. (Cfg.TEI_PCT[n0 + 1] or 0) .. "%", shl, mx, Cfg.fmt(c) .. " コイン", if p.coins >= c then GREEN else GRAY, buy("shelf", c))
+			end
+			-- アイコンは 唐揚げの 3D
+			for _, r in sc:GetChildren() do
+				if r:IsA("Frame") and r.LayoutOrder == 4 then
+					for _, ic in r:GetChildren() do
+						if ic:IsA("ImageLabel") and ic.Size == UDim2.fromOffset(70, 70) then
+							ic.Visible = false
+						end
+					end
+					local vp = sushiVP(r, "karaage", 70, UDim2.fromOffset(10, 11), true)
+					vp.ZIndex = 32
+				end
+			end
+		end
 		-- のれん分け
 		local nl = p.noren or 0
 		local ok = p.gate >= Cfg.NOREN_GATE
-		row(4, "pnNoren", "のれん分け（" .. (nl + 2) .. "号店）", "かせぎ ×" .. Cfg.norenMul(nl) .. " → ×" .. Cfg.norenMul(nl + 1) .. (if ok then "" else "　" .. Cfg.AREAS[Cfg.NOREN_GATE].name .. "まで飛ぶと できる"), nil, nil, "くわしく", if ok then RED else GRAY, function()
+		row(5, "pnNoren", "のれん分け（" .. (nl + 2) .. "号店）", "かせぎ ×" .. Cfg.norenMul(nl) .. " → ×" .. Cfg.norenMul(nl + 1) .. (if ok then "" else "　" .. Cfg.AREAS[Cfg.NOREN_GATE].name .. "まで飛ぶと できる"), nil, nil, "くわしく", if ok then RED else GRAY, function()
 			sfx("sfx_tap")
 			upW.Visible = false
 			Cine.openNoren()
@@ -5945,6 +6045,8 @@ task.spawn(function()
 				tostring(p.coins >= Cfg.armCost(p.arm)),
 				tostring(p.coins >= Cfg.wasCost(p.was)),
 				tostring(p.coins >= Cfg.laneCost(p.lane)),
+				(p :: any).shl or 0,
+				tostring(p.coins >= Cfg.shelfCost((p :: any).shl or 0)),
 			}, ":")
 			if key ~= last then
 				last = key
@@ -7324,7 +7426,8 @@ task.spawn(function()
 	local shownS: { [number]: { key: string, ms: { Model } } } = {}
 	local function renderShelf(pi: number, f: Instance, owner: Player?)
 		local sh = if owner then tostring(owner:GetAttribute("Shelf") or "") else ""
-		local key = (if owner then owner.UserId else 0) .. "|" .. sh
+		local shN = if owner then (tonumber(owner:GetAttribute("ShelfN")) or Cfg.SHELF_START) else Cfg.SHELF_START
+		local key = (if owner then owner.UserId else 0) .. "|" .. sh .. "|" .. shN
 		local cur = shownS[pi]
 		if cur and cur.key == key then
 			return
@@ -7338,6 +7441,13 @@ task.spawn(function()
 		shownS[pi] = { key = key, ms = ms }
 		local shf = f:FindFirstChild("Shelf")
 		local sd = if Cfg.PLOTS[pi].Z > 0 then 1 else -1
+		-- まだ ふやしていない 棚の おぼんは 出さない
+		for n = 1, Cfg.SHELF_MAX do
+			local tr = shf and shf:FindFirstChild("t" .. n) :: BasePart?
+			if tr then
+				tr.LocalTransparencyModifier = if n <= shN then 0 else 1
+			end
+		end
 		for i, k in (if sh == "" then {} else string.split(sh, ",")) do
 			local spot = shf and shf:FindFirstChild("s" .. i) :: BasePart?
 			local id, tier, size = Cfg.parseKey(k)
@@ -7427,12 +7537,16 @@ task.spawn(function()
 	local offB = btn(win, "はずす", UDim2.fromOffset(160, 44), UDim2.new(0.5, 0, 1, -54), RED, Vector2.new(0.5, 0))
 	offB.ZIndex = 42
 	local sel = 1
+	local function shN(): number
+		return tonumber(me:GetAttribute("ShelfN")) or Cfg.SHELF_START
+	end
 	local function shelf(): { string }
 		local t = string.split(tostring(me:GetAttribute("Shelf") or ""), ",")
-		for i = 1, Cfg.SHELF_MAX do
-			t[i] = t[i] or ""
+		local r = {}
+		for i = 1, shN() do
+			r[i] = t[i] or ""
 		end
-		return t
+		return r
 	end
 	local function draw()
 		for _, f in { slotsF, listS } do
@@ -7443,10 +7557,13 @@ task.spawn(function()
 			end
 		end
 		local sh = shelf()
-		local pct, tei = Cfg.shelfPct(sh)
-		sumL.Text = "店のかせぎ <font color=\"#8CFF6E\">+" .. pct .. "%</font>" .. (if tei then "　<font color=\"#FF9BD2\">定食ボーナス +" .. Cfg.TEISHOKU .. "%こみ！</font>" else "　（5 つとも ちがう品で 定食ボーナス +" .. Cfg.TEISHOKU .. "%）")
+		local pct, tei, tp = Cfg.shelfPct(sh)
+		local N = #sh
+		local nextT = if N > Cfg.SHELF_START then "（ちがう品 5 種で +20%・" .. N .. " 種で +" .. (Cfg.TEI_PCT[N] or 0) .. "%）" else "（5 つとも ちがう品で 定食ボーナス +20%）"
+		sumL.Text = "店のかせぎ <font color=\"#8CFF6E\">+" .. pct .. "%</font>" .. (if tei then "　<font color=\"#FF9BD2\">定食ボーナス +" .. tp .. "%こみ！</font>" else "　" .. nextT)
 		local used: { [string]: number } = {}
-		for i = 1, Cfg.SHELF_MAX do
+		local bw = math.min(100, math.floor((600 - (N - 1) * 10) / N))
+		for i = 1, N do
 			local k = sh[i]
 			if k ~= "" then
 				used[k] = (used[k] or 0) + 1
@@ -7454,7 +7571,7 @@ task.spawn(function()
 			local b = Instance.new("TextButton")
 			b.Text = ""
 			b.LayoutOrder = i
-			b.Size = UDim2.fromOffset(100, 110)
+			b.Size = UDim2.fromOffset(bw, 110)
 			b.BackgroundColor3 = if i == sel then Color3.fromRGB(255, 225, 120) else CREAM
 			b.ZIndex = 42
 			b.Parent = slotsF
@@ -7462,7 +7579,8 @@ task.spawn(function()
 			local _, tier = Cfg.parseKey(k)
 			stroke(b, if i == sel then 4 else 3, if k ~= "" and tier > 0 then Cfg.TIER_COL[tier + 1] else DARK)
 			if k ~= "" then
-				local vp = sushiVP(b, k, 80, UDim2.fromOffset(10, 2), true)
+				local vs = math.min(80, bw - 6)
+				local vp = sushiVP(b, k, vs, UDim2.fromOffset(math.floor((bw - vs) / 2), 2), true)
 				vp.ZIndex = 43
 				local l = txt(b, UDim2.new(1, -4, 0, 22), UDim2.new(0, 2, 1, -24), 15, Color3.fromRGB(40, 150, 60))
 				l.Text = "+" .. Cfg.sidePct(k) .. "%"
@@ -7526,8 +7644,9 @@ task.spawn(function()
 				ev:FireServer({ t = "shelf", i = sel, k = k })
 				-- つぎの 空いている棚へ
 				local s2 = shelf()
-				for j = 1, Cfg.SHELF_MAX do
-					local jj = ((sel + j - 1) % Cfg.SHELF_MAX) + 1
+				local n2 = #s2
+				for j = 1, n2 do
+					local jj = ((sel + j - 1) % n2) + 1
 					if s2[jj] == "" and jj ~= sel then
 						sel = jj
 						break
@@ -7553,7 +7672,7 @@ task.spawn(function()
 		sfx("sfx_open")
 		local sh = shelf()
 		sel = 1
-		for i = 1, Cfg.SHELF_MAX do
+		for i = 1, #sh do
 			if sh[i] == "" then
 				sel = i
 				break
@@ -7562,11 +7681,13 @@ task.spawn(function()
 		win.Visible = true
 		draw()
 	end
-	me:GetAttributeChangedSignal("Shelf"):Connect(function()
-		if win.Visible then
-			draw()
-		end
-	end)
+	for _, a in { "Shelf", "ShelfN" } do
+		me:GetAttributeChangedSignal(a):Connect(function()
+			if win.Visible then
+				draw()
+			end
+		end)
+	end
 	game:GetService("ProximityPromptService").PromptTriggered:Connect(function(pr)
 		if pr.Name ~= "ShelfPrompt" then
 			return

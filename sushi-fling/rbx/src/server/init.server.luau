@@ -21,7 +21,7 @@ if not okW then
 end
 
 -- セーブデータ
-type Prof = { coins: number, best: number, arm: number, was: number, n: number, inv: { [string]: number }, gate: number, lane: number, noren: number, dday: number, streak: number, codes: { [string]: boolean }, boost: number, rcpt: { string }, xs: number, gv: number, geta: { string }, gm: number, yk: number, bank: { number }, bt: number, sk: number, ao: number, shelf: { string } }
+type Prof = { coins: number, best: number, arm: number, was: number, n: number, inv: { [string]: number }, gate: number, lane: number, noren: number, dday: number, streak: number, codes: { [string]: boolean }, boost: number, rcpt: { string }, xs: number, gv: number, geta: { string }, gm: number, yk: number, bank: { number }, bt: number, sk: number, ao: number, shelf: { string }, shl: number }
 local store: DataStore? = nil
 local bestStore: OrderedDataStore? = nil
 pcall(function()
@@ -38,7 +38,7 @@ local vipConn: { [number]: boolean } = {}
 local vipTag: (Player) -> ()
 
 local function fresh(): Prof
-	return { coins = 0, best = 0, arm = 0, was = 0, n = 0, inv = {}, gate = 1, lane = 0, noren = 0, dday = 0, streak = 0, codes = {}, boost = 0, rcpt = {}, xs = Cfg.XS, gv = 2, geta = {}, gm = 0, yk = 1, bank = {}, bt = 0, sk = 0, ao = 1, shelf = {} }
+	return { coins = 0, best = 0, arm = 0, was = 0, n = 0, inv = {}, gate = 1, lane = 0, noren = 0, dday = 0, streak = 0, codes = {}, boost = 0, rcpt = {}, xs = Cfg.XS, gv = 2, geta = {}, gm = 0, yk = 1, bank = {}, bt = 0, sk = 0, ao = 1, shelf = {}, shl = 0 }
 end
 
 local function fix(d: any): Prof
@@ -54,6 +54,7 @@ local function fix(d: any): Prof
 	p.arm = math.clamp(math.floor(p.arm), 0, Cfg.ARM_MAX)
 	p.was = math.clamp(math.floor(p.was), 0, Cfg.WAS_MAX)
 	p.yk = math.clamp(math.floor(p.yk), 1, #Cfg.YAKUMI)
+	p.shl = math.clamp(math.floor(p.shl), 0, Cfg.SHELF_MAX - Cfg.SHELF_START)
 	-- エリアを長くする前の記録は、同じ場所になるように倍にする
 	if type(d) == "table" and d.xs == nil then
 		p.best = (tonumber(p.best) or 0) * Cfg.XS
@@ -207,7 +208,7 @@ end
 local function fixShelf(p: Prof)
 	local s: { string } = {}
 	local used: { [string]: number } = {}
-	for i = 1, Cfg.SHELF_MAX do
+	for i = 1, Cfg.shelfN(p.shl) do
 		local k = p.shelf[i]
 		if type(k) == "string" and k ~= "" and Cfg.isSide(k) and (used[k] or 0) < (p.inv[k] or 0) then
 			used[k] = (used[k] or 0) + 1
@@ -230,7 +231,7 @@ local function placeShelf(p: Prof, k: string): boolean
 	if used >= (p.inv[k] or 0) then
 		return false
 	end
-	for i = 1, Cfg.SHELF_MAX do
+	for i = 1, Cfg.shelfN(p.shl) do
 		if p.shelf[i] == "" then
 			p.shelf[i] = k
 			return true
@@ -374,6 +375,7 @@ local function send(plr: Player)
 		plr:SetAttribute("Geta", table.concat(p.geta, ","))
 		fixShelf(p)
 		plr:SetAttribute("Shelf", table.concat(p.shelf, ","))
+		plr:SetAttribute("ShelfN", Cfg.shelfN(p.shl))
 		plr:SetAttribute("Sucks", p.sk)
 		plr:SetAttribute("AutoP", has(plr.UserId, "auto"))
 		plr:SetAttribute("Dev", plr.UserId == game.CreatorId and game.CreatorType == Enum.CreatorType.User)
@@ -843,6 +845,13 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 				p.yk += 1
 				ev:FireClient(plr, { t = "ykGot", lv = p.yk })
 			end
+		elseif m.k == "shelf" and p.shl < Cfg.SHELF_MAX - Cfg.SHELF_START then
+			-- サイド棚を 1 つ ふやす
+			local cost = Cfg.shelfCost(p.shl)
+			if p.coins >= cost then
+				p.coins -= cost
+				p.shl += 1
+			end
 		elseif m.k == "was" and p.was < Cfg.WAS_MAX then
 			local cost = Cfg.wasCost(p.was)
 			if p.coins >= cost then
@@ -918,7 +927,7 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 		local i = if type(m.i) == "number" and m.i == m.i then math.floor(m.i) else 0
 		local k = if type(m.k) == "string" then m.k else nil
 		fixShelf(p)
-		if k and i >= 1 and i <= Cfg.SHELF_MAX then
+		if k and i >= 1 and i <= Cfg.shelfN(p.shl) then
 			if k == "" then
 				p.shelf[i] = ""
 			elseif Cfg.isSide(k) then
@@ -945,6 +954,43 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 			if n >= (p.inv[hk] or 0) then
 				setHold(plr, "")
 			end
+		end
+		send(plr)
+	elseif m.t == "sell" or m.t == "sellExtra" then
+		-- 寿司・サイドを 売って コインに（下駄・棚・手の分は 売らない。トレード中は だめ）
+		if TR.by[uid] then
+			return
+		end
+		local list: { [string]: number } = {}
+		if m.t == "sell" then
+			local k = if type(m.k) == "string" then m.k else ""
+			local n = if type(m.n) == "number" and m.n == m.n then math.floor(m.n) else 1
+			if Cfg.parseKey(k) then
+				list[k] = math.clamp(n, 1, 9999)
+			end
+		else
+			-- いらない分：1 種類ごとに 3 つ（合体用）を のこして あとを 売る
+			for k in p.inv do
+				if Cfg.parseKey(k) then
+					list[k] = math.max(0, TR.avail(plr, k) - 3)
+				end
+			end
+		end
+		local got, cnt = 0, 0
+		for k, n in list do
+			local a = math.min(n, TR.avail(plr, k))
+			if a > 0 then
+				p.inv[k] -= a
+				if p.inv[k] <= 0 then
+					p.inv[k] = nil
+				end
+				got += Cfg.sellPrice(k) * a
+				cnt += a
+			end
+		end
+		if cnt > 0 then
+			p.coins += got
+			ev:FireClient(plr, { t = "sold", c = got, n = cnt })
 		end
 		send(plr)
 	elseif m.t == "shelfPut" then

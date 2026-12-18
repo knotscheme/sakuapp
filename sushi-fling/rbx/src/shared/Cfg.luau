@@ -216,7 +216,23 @@ C.POOL = {
 } :: { { string } }
 C.POOL_W = { 6, 3, 1, 1 }
 -- サイドメニュー
-C.SHELF_MAX = 5 -- サイド棚の数
+C.SHELF_START = 5 -- サイド棚の数（さいしょ）
+C.SHELF_MAX = 8 -- 強化屋で ここまで ふやせる
+function C.shelfN(lv: number): number
+	return math.clamp(C.SHELF_START + math.floor(lv), C.SHELF_START, C.SHELF_MAX)
+end
+function C.shelfCost(lv: number): number
+	return math.floor(2e6 * 15 ^ lv)
+end
+-- 定食ボーナス：ちがう品が 5 種類で +20%、6 で +25%、7 で +30%、8 で +40%
+C.TEI_PCT = { [5] = 20, [6] = 25, [7] = 30, [8] = 40 }
+-- 売る ねだん：寿司は 下駄で かせぐ 60 秒分、サイドは +% × 2 万
+function C.sellPrice(k: string): number
+	if C.isSide(k) then
+		return math.floor(C.sidePct(k) * 20000)
+	end
+	return math.floor(C.incOf(k) * 60)
+end
 C.SIDE_DROP = 0.15 -- お礼に サイドが ついてくる 確率（おまつりは 2 倍）
 C.SIDE_TIER = { 1, 1.4, 1.9, 2.6 } -- レアで +% が ふえる
 C.TEISHOKU = 20 -- 棚が 5 つとも ちがう品で うまると さらに +20%
@@ -236,10 +252,11 @@ function C.sidePct(k: string): number
 	if not id or not C.NETA_BY[id].side then
 		return 0
 	end
-	return (C.NETA_BY[id].pct or 0) * C.SIDE_TIER[t + 1] * (C.SIDE_SIZE[z] or 1)
+	-- 小数 1 けたに まるめる（9.6000000001% のように 出ないように）
+	return math.floor((C.NETA_BY[id].pct or 0) * C.SIDE_TIER[t + 1] * (C.SIDE_SIZE[z] or 1) * 10 + 0.5) / 10
 end
 -- 棚ぜんぶの +%（定食ボーナスこみ）
-function C.shelfPct(shelf: { string }): (number, boolean)
+function C.shelfPct(shelf: { string }): (number, boolean, number)
 	local sum = 0
 	local ids: { [string]: boolean } = {}
 	local kinds = 0
@@ -253,11 +270,9 @@ function C.shelfPct(shelf: { string }): (number, boolean)
 			end
 		end
 	end
-	local tei = kinds >= C.SHELF_MAX
-	if tei then
-		sum += C.TEISHOKU
-	end
-	return math.floor(sum * 10 + 0.5) / 10, tei
+	local tp = C.TEI_PCT[math.min(kinds, C.SHELF_MAX)] or 0
+	sum += tp
+	return math.floor(sum * 10 + 0.5) / 10, tp > 0, tp
 end
 -- そのエリアで 出るサイド（そのエリアまでの 新しい 3 つ）
 function C.sidePool(area: number): { string }
