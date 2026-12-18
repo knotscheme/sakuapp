@@ -161,6 +161,19 @@ local function span(i: number): (number, number)
 	return x0, x1
 end
 
+-- 面に模様をはる（白黒の絵に色をつける）
+local function tex(p: BasePart, face: Enum.NormalId, name: string, col: Color3, tile: number)
+	if not IMG[name] then
+		return
+	end
+	local t = Instance.new("Texture")
+	t.Texture = IMG[name]
+	t.Face = face
+	t.Color3 = col
+	t.StudsPerTileU = tile
+	t.StudsPerTileV = tile
+	t.Parent = p
+end
 local WALL = {
 	{ C3(150, 110, 75), C3(110, 200, 80) },
 	{ C3(200, 190, 175), C3(240, 235, 225) },
@@ -192,7 +205,9 @@ local function buildGround()
 		else
 			mat(part(Vector3.new(w, 1, 600), CFrame.new(cx, -0.5, 0), a.ground, f), M_.Grass).CanCollide = true
 		end
-		mat(part(Vector3.new(w, 0.2, 16), CFrame.new(cx, 0.05, 0), ROAD[i] or ROAD[1], f), M_.SmoothPlastic).CanCollide = true
+		local road = mat(part(Vector3.new(w, 0.2, 16), CFrame.new(cx, 0.05, 0), ROAD[i] or ROAD[1], f), M_.SmoothPlastic)
+		road.CanCollide = true
+		tex(road, Enum.NormalId.Top, "tx_road", ROAD[i] or ROAD[1], 8)
 		-- 道の両がわの段々の壁（ブロックを積んだ谷の道）
 		local wb, wt = WALL[i][1], WALL[i][2]
 		local xx = x0
@@ -201,12 +216,16 @@ local function buildGround()
 			n += 1
 			local bw = math.min(10, x1 - xx)
 			for _, sd in { -1, 1 } do
-				local h = 3 + math.floor(rnd(i * 1000 + n, sd + 2) * 4)
+				-- 高さ 6〜11 のブロックの壁。道がわの面と上に ドット絵の模様
+				local h = 6 + math.floor(rnd(i * 1000 + n, sd + 2) * 3) * 2.5
 				local cx2 = xx + bw / 2
 				local shade = 0.9 + rnd(n, sd + 7) * 0.2
 				local col = Color3.new(math.min(1, wb.R * shade), math.min(1, wb.G * shade), math.min(1, wb.B * shade))
-				mat(part(Vector3.new(bw, h, 3), CFrame.new(cx2, h / 2, sd * 12.5), col, f), M_.SmoothPlastic, true)
-				mat(part(Vector3.new(bw, 0.7, 3.2), CFrame.new(cx2, h + 0.35, sd * 12.5), wt, f), if a.name == "天の川" then M_.Neon else M_.SmoothPlastic)
+				local wp = mat(part(Vector3.new(bw, h, 5), CFrame.new(cx2, h / 2, sd * 13.5), col, f), M_.SmoothPlastic, true)
+				tex(wp, if sd < 0 then Enum.NormalId.Back else Enum.NormalId.Front, "tx_block", col, 5)
+				local tp = mat(part(Vector3.new(bw, 1, 5.4), CFrame.new(cx2, h + 0.5, sd * 13.5), wt, f), if a.name == "天の川" then M_.Neon else M_.SmoothPlastic)
+				tex(tp, Enum.NormalId.Top, "tx_top", wt, 5)
+				tex(tp, if sd < 0 then Enum.NormalId.Back else Enum.NormalId.Front, "tx_top", wt, 5)
 			end
 			xx += bw
 		end
@@ -475,7 +494,7 @@ local function buildSides()
 		local _ = x0
 	end
 	eachX(1, 26, function(x)
-		tourou(f, Vector3.new(x, 0.3, -16.5))
+		tourou(f, Vector3.new(x, 0.3, -19))
 		tree(f, Vector3.new(x, 0, (if i % 2 == 0 then -1 else 1) * (62 + rnd(i, 4) * 10)), 14 + rnd(i, 6) * 6, "sakura")
 	end)
 	-- 2 商店街：2 階の町家がぎっしり、入口アーチ
@@ -502,7 +521,7 @@ local function buildSides()
 		end
 	end
 	eachX(2, 28, function(x)
-		tourou(f, Vector3.new(x, 0.3, -16.5))
+		tourou(f, Vector3.new(x, 0.3, -19))
 	end)
 	-- 3 お祭り通り：屋台、ちょうちんの列、鳥居
 	eachX(3, 14, function(x)
@@ -510,7 +529,7 @@ local function buildSides()
 			yatai(f, Vector3.new(x, 0, side * 22), i + side)
 		end
 		for _, z in { -14, 14 } do
-			chochin(f, Vector3.new(x, 9, z), if i % 2 == 0 then C3(255, 90, 60) else C3(255, 200, 80))
+			chochin(f, Vector3.new(x, 13, z), if i % 2 == 0 then C3(255, 90, 60) else C3(255, 200, 80))
 		end
 	end)
 	eachX(3, 70, function(x)
@@ -525,9 +544,9 @@ local function buildSides()
 	eachX(4, 18, function(x)
 		for side = -1, 1, 2 do
 			if rnd(i, side + 3) < 0.5 then
-				mat(part(Vector3.new(3, 3, 3), CFrame.new(x, 1.5, side * 16), Color3.fromRGB(170, 120, 70), f), M_.WoodPlanks, true)
+				mat(part(Vector3.new(3, 3, 3), CFrame.new(x, 1.5, side * 19), Color3.fromRGB(170, 120, 70), f), M_.WoodPlanks, true)
 			else
-				mat(part(Vector3.new(0.8, 3, 0.8), CFrame.new(x, 1.5, side * 19.5), Color3.fromRGB(90, 70, 50), f), M_.Wood)
+				mat(part(Vector3.new(0.8, 3, 0.8), CFrame.new(x, 1.5, side * 22), Color3.fromRGB(90, 70, 50), f), M_.Wood)
 			end
 		end
 	end)
@@ -568,7 +587,7 @@ local function buildSides()
 	-- 6 竹林：竹がぎっしり
 	eachX(6, 5, function(x)
 		for side = -1, 1, 2 do
-			bamboo(f, Vector3.new(x + rnd(i, side) * 3, 0, side * (14 + rnd(i, side + 2) * 26)), 22 + rnd(i, 4) * 12, i * 3 + side)
+			bamboo(f, Vector3.new(x + rnd(i, side) * 3, 0, side * (18 + rnd(i, side + 2) * 26)), 22 + rnd(i, 4) * 12, i * 3 + side)
 		end
 	end)
 	-- 7 山の上：松と桜、五重塔、大きな山
@@ -605,7 +624,7 @@ local function buildSides()
 			snowPine(f, Vector3.new(x + rnd(i, side) * 6, 0, side * (18 + rnd(i, 5) * 32)), 12 + rnd(i, 3) * 8)
 		end
 		if rnd(i, 7) < 0.25 then
-			snowman(f, Vector3.new(x, 0, (if i % 2 == 0 then -16 else 16)))
+			snowman(f, Vector3.new(x, 0, (if i % 2 == 0 then -20 else 20)))
 		end
 	end)
 	-- 10 雲の上：雲のかたまり、お城

@@ -225,7 +225,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v37"
+verL.Text = "v38"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -2506,6 +2506,65 @@ for _, m in modals do
 			if o ~= m and o.Visible and not (m == detF and o == bookF) then
 				o.Visible = false
 			end
+		end
+	end)
+end
+
+-- 空中を舞う粒（エリアごと：桜・火の粉・雪・星など）と、倍率の文字の色
+do
+	local gr = Instance.new("UIGradient")
+	gr.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 240, 90)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 160, 60)), ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 110, 170)) })
+	gr.Rotation = 90
+	gr.Parent = mulL
+	mulL.TextStrokeColor3 = Color3.fromRGB(70, 30, 20)
+	mulL.TextStrokeTransparency = 0
+
+	local rgb = Color3.fromRGB
+	-- { 色, 絵, 数, 光る }
+	local FX = {
+		{ rgb(255, 180, 210), "tx_petal", 8, 0 },
+		{ rgb(255, 190, 215), "tx_petal", 8, 0 },
+		{ rgb(255, 150, 60), "tx_dot", 18, 1 },
+		{ rgb(200, 235, 255), "tx_dot", 6, 0.3 },
+		{ rgb(255, 255, 230), "tx_dot", 6, 0.6 },
+		{ rgb(120, 200, 90), "tx_petal", 10, 0 },
+		{ rgb(255, 185, 210), "tx_petal", 8, 0 },
+		{ rgb(240, 110, 40), "tx_petal", 10, 0 },
+		{ rgb(255, 255, 255), "tx_dot", 35, 0.2 },
+		{ rgb(255, 210, 240), "tx_dot", 8, 0.5 },
+		{ rgb(200, 170, 255), "tx_dot", 30, 1 },
+		{ rgb(235, 235, 255), "tx_dot", 6, 0.6 },
+	}
+	local box = Instance.new("Part")
+	box.Anchored, box.CanCollide, box.CanQuery, box.CanTouch = true, false, false, false
+	box.Transparency = 1
+	box.Size = Vector3.new(50, 24, 40)
+	box.Parent = workspace
+	local pe = Instance.new("ParticleEmitter")
+	pe.Shape = Enum.ParticleEmitterShape.Box
+	pe.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+	pe.Size = NumberSequence.new(0.5)
+	pe.Lifetime = NumberRange.new(3, 5)
+	pe.Speed = NumberRange.new(1, 3)
+	pe.SpreadAngle = Vector2.new(180, 180)
+	pe.Acceleration = Vector3.new(-2, -1.2, 0)
+	pe.Rotation = NumberRange.new(0, 360)
+	pe.RotSpeed = NumberRange.new(-90, 90)
+	pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.1), NumberSequenceKeypoint.new(0.8, 0.2), NumberSequenceKeypoint.new(1, 1) })
+	pe.LightInfluence = 0
+	pe.Parent = box
+	local cur = 0
+	RunService.RenderStepped:Connect(function()
+		local c = cam.CFrame
+		box.CFrame = CFrame.new(c.Position + c.LookVector * 30)
+		local _, ai = Cfg.areaAt(c.Position.X + 30)
+		if ai ~= cur then
+			cur = ai
+			local f = FX[ai] or FX[1]
+			pe.Color = ColorSequence.new(f[1])
+			pe.Texture = IMG[f[2]] or ""
+			pe.Rate = f[3]
+			pe.LightEmission = f[4]
 		end
 	end)
 end
