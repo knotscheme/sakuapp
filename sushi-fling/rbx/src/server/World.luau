@@ -425,9 +425,34 @@ local function buildGround()
 			mat(b, if a.name == "天の川" then M_.Neon else M_.SmoothPlastic)
 		end
 		-- 壁の上の地面（外の景色のかわり。上から見ても すき間が出ないように）
+		-- 入口（店のすぐ先）は 段々に高くなる丘にする
+		local RAMP = 110
+		local gx0 = if i == 1 then RAMP else x0
+		local gw = x1 - gx0
+		local dk = Color3.new(wt.R * 0.88, wt.G * 0.88, wt.B * 0.88)
 		for _, sd in { -1, 1 } do
-			local g = mat(part(Vector3.new(w, 1, 160), CFrame.new(cx, WALL_H - 0.5, sd * (WALL_IN + 6 + 80)), wt, f), if a.name == "天の川" then M_.SmoothPlastic else M_.SmoothPlastic)
-			tex(g, Enum.NormalId.Top, "tx_top", wt, 6)
+			local g = mat(part(Vector3.new(gw, 1, 160), CFrame.new((gx0 + x1) / 2, WALL_H - 0.5, sd * (WALL_IN + 6 + 80)), dk, f), M_.SmoothPlastic)
+			tex(g, Enum.NormalId.Top, "tx_top", dk, 6)
+		end
+		-- 壁の上の でこぼこのブロックの丘（空との境目を にぎやかに）
+		local hx = gx0 + 6
+		local hn = 0
+		while hx < x1 - 6 do
+			hn += 1
+			for _, sd in { -1, 1 } do
+				local r1, r2, r3 = rnd(i * 500 + hn, sd + 11), rnd(i * 500 + hn, sd + 13), rnd(i * 500 + hn, sd + 15)
+				local hh = 3 + math.floor(r1 * 5) * 3
+				local hz = WALL_IN + 22 + r2 * 70
+				local hw = 10 + r3 * 14
+				local col = Color3.new(wb.R * (0.85 + r2 * 0.2), wb.G * (0.85 + r2 * 0.2), wb.B * (0.85 + r2 * 0.2))
+				local b = mat(part(Vector3.new(hw, hh, hw), CFrame.new(hx, WALL_H + hh / 2 - 0.5, sd * hz), col, f), M_.SmoothPlastic, true)
+				tex(b, Enum.NormalId.Front, "tx_block", col, 5)
+				tex(b, Enum.NormalId.Back, "tx_block", col, 5)
+				tex(b, Enum.NormalId.Left, "tx_block", col, 5)
+				local tp = mat(part(Vector3.new(hw + 0.6, 1.2, hw + 0.6), CFrame.new(hx, WALL_H + hh + 0.1, sd * hz), wt, f), if a.name == "天の川" then M_.Neon else M_.SmoothPlastic)
+				tex(tp, Enum.NormalId.Top, "tx_top", wt, 5)
+			end
+			hx += 26
 		end
 		-- 高いブロックの壁（でこぼこ）
 		local xx = x0
@@ -435,8 +460,10 @@ local function buildGround()
 		while xx < x1 do
 			n += 1
 			local bw = math.min(8, x1 - xx)
+			-- 入口の段々：店から遠ざかるほど高く
+			local ramp = if i == 1 and xx < 110 then math.clamp((xx - 10) / 100, 0.15, 1) else 1
 			for _, sd in { -1, 1 } do
-				local h = WALL_H + math.floor(rnd(i * 1000 + n, sd + 2) * 3) * 2
+				local h = math.floor((WALL_H + math.floor(rnd(i * 1000 + n, sd + 2) * 3) * 2) * ramp / 2 + 0.5) * 2
 				local cx2 = xx + bw / 2
 				local shade = 0.9 + rnd(n, sd + 7) * 0.2
 				local col = Color3.new(math.min(1, wb.R * shade), math.min(1, wb.G * shade), math.min(1, wb.B * shade))
@@ -445,6 +472,17 @@ local function buildGround()
 				local wp = mat(part(Vector3.new(bw, h, 6), CFrame.new(cx2, h / 2, sd * (WALL_IN + 3 - step / 2)), col, f), M_.SmoothPlastic, true)
 				wp.Size = Vector3.new(bw, h, 6 + step)
 				tex(wp, face(sd), "tx_block", col, 5)
+				tex(wp, face(-sd), "tx_block", col, 5)
+				tex(wp, Enum.NormalId.Left, "tx_block", col, 5)
+				tex(wp, Enum.NormalId.Right, "tx_block", col, 5)
+				if ramp < 1 then
+					-- 段々の丘：壁の外がわも同じ高さで うめる
+					local hill = mat(part(Vector3.new(bw, h, 160), CFrame.new(cx2, h / 2, sd * (WALL_IN + 6 + 80)), col, f), M_.SmoothPlastic, true)
+					tex(hill, Enum.NormalId.Left, "tx_block", col, 5)
+					local ht = mat(part(Vector3.new(bw, 1.2, 160), CFrame.new(cx2, h + 0.4, sd * (WALL_IN + 6 + 80)), wt, f), M_.SmoothPlastic)
+					tex(ht, Enum.NormalId.Top, "tx_top", wt, 5)
+					tex(ht, Enum.NormalId.Left, "tx_top", wt, 5)
+				end
 				local tp = mat(part(Vector3.new(bw, 1.2, 6.6 + step), CFrame.new(cx2, h + 0.4, sd * (WALL_IN + 3 - step / 2)), wt, f), if a.name == "天の川" then M_.Neon else M_.SmoothPlastic)
 				tex(tp, Enum.NormalId.Top, "tx_top", wt, 5)
 				tex(tp, face(sd), "tx_top", wt, 5)
@@ -490,10 +528,12 @@ local function buildStage()
 	end
 	-- 1 店の前：土と草の谷、ふちに桜と松、道ばたに石どうろう
 	each(1, 20, function(x, sd, s)
+		-- 入口の段々の丘の上にも乗るように
+		local yy = Y * math.clamp((x - 10) / 100, 0.15, 1)
 		if s % 2 == 0 then
-			tree(f, Vector3.new(x, Y, sd * (RZ + rnd(s, 1) * 6)), 12 + rnd(s, 2) * 5, "sakura")
+			tree(f, Vector3.new(x, yy, sd * (RZ + rnd(s, 1) * 6)), 12 + rnd(s, 2) * 5, "sakura")
 		else
-			tree(f, Vector3.new(x, Y, sd * (RZ + rnd(s, 1) * 6)), 11 + rnd(s, 2) * 4, "pine")
+			tree(f, Vector3.new(x, yy, sd * (RZ + rnd(s, 1) * 6)), 11 + rnd(s, 2) * 4, "pine")
 		end
 	end)
 	each(1, 45, function(x, sd)
