@@ -225,7 +225,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v35"
+verL.Text = "v36"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -344,35 +344,37 @@ gauge.Visible = false
 gauge.Parent = ui
 round(gauge, 12)
 stroke(gauge, 3)
-local gGrad = Instance.new("UIGradient")
-gGrad.Rotation = 90
-gGrad.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(240, 80, 60)), ColorSequenceKeypoint.new(0.3, Color3.fromRGB(250, 200, 60)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(120, 220, 80)), ColorSequenceKeypoint.new(0.7, Color3.fromRGB(250, 200, 60)), ColorSequenceKeypoint.new(1, Color3.fromRGB(240, 80, 60)) })
-gGrad.Parent = gauge
-gauge.BackgroundColor3 = Color3.new(1, 1, 1)
-local perfZ = Instance.new("Frame")
-perfZ.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-perfZ.BackgroundTransparency = 0.35
-perfZ.BorderSizePixel = 0
-perfZ.AnchorPoint = Vector2.new(0.5, 0.5)
-perfZ.Position = UDim2.fromScale(0.5, 0.5)
-perfZ.Size = UDim2.new(1, -6, Cfg.PERFECT_ZONE, 0)
-perfZ.Parent = gauge
-local perfL = txt(gauge, UDim2.fromOffset(80, 22), UDim2.new(1, 8, 0.5, 0), 16, CREAM, Vector2.new(0, 0.5))
-perfL.Text = "完璧！"
-perfL.TextXAlignment = Enum.TextXAlignment.Left
-perfL.TextStrokeTransparency = 0
-local needle = Instance.new("Frame")
-needle.BackgroundColor3 = Color3.new(1, 1, 1)
-needle.AnchorPoint = Vector2.new(0.5, 0.5)
-needle.Size = UDim2.fromOffset(52, 10)
-needle.Position = UDim2.fromScale(0.5, 0)
-needle.Parent = gauge
-round(needle, 5)
-stroke(needle, 2)
-local gHint = txt(gauge, UDim2.fromOffset(220, 22), UDim2.new(0.5, 0, 1, 10), 16, CREAM, Vector2.new(0.5, 0))
-gHint.Text = "まん中で止めると遠くへ！"
-gHint.TextStrokeTransparency = 0
-
+local needle: Frame
+do
+	local gGrad = Instance.new("UIGradient")
+	gGrad.Rotation = 90
+	gGrad.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(240, 80, 60)), ColorSequenceKeypoint.new(0.3, Color3.fromRGB(250, 200, 60)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(120, 220, 80)), ColorSequenceKeypoint.new(0.7, Color3.fromRGB(250, 200, 60)), ColorSequenceKeypoint.new(1, Color3.fromRGB(240, 80, 60)) })
+	gGrad.Parent = gauge
+	gauge.BackgroundColor3 = Color3.new(1, 1, 1)
+	local perfZ = Instance.new("Frame")
+	perfZ.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	perfZ.BackgroundTransparency = 0.35
+	perfZ.BorderSizePixel = 0
+	perfZ.AnchorPoint = Vector2.new(0.5, 0.5)
+	perfZ.Position = UDim2.fromScale(0.5, 0.5)
+	perfZ.Size = UDim2.new(1, -6, Cfg.PERFECT_ZONE, 0)
+	perfZ.Parent = gauge
+	local perfL = txt(gauge, UDim2.fromOffset(80, 22), UDim2.new(1, 8, 0.5, 0), 16, CREAM, Vector2.new(0, 0.5))
+	perfL.Text = "完璧！"
+	perfL.TextXAlignment = Enum.TextXAlignment.Left
+	perfL.TextStrokeTransparency = 0
+	needle = Instance.new("Frame")
+	needle.BackgroundColor3 = Color3.new(1, 1, 1)
+	needle.AnchorPoint = Vector2.new(0.5, 0.5)
+	needle.Size = UDim2.fromOffset(52, 10)
+	needle.Position = UDim2.fromScale(0.5, 0)
+	needle.Parent = gauge
+	round(needle, 5)
+	stroke(needle, 2)
+	local gHint = txt(gauge, UDim2.fromOffset(220, 22), UDim2.new(0.5, 0, 1, 10), 16, CREAM, Vector2.new(0.5, 0))
+	gHint.Text = "まん中で止めると遠くへ！"
+	gHint.TextStrokeTransparency = 0
+end
 -- 上のまん中：飛んでいるきょり
 local distL = txt(ui, UDim2.fromOffset(400, 60), UDim2.new(0.5, 0, 0, 92), 48, Color3.new(1, 1, 1), Vector2.new(0.5, 0))
 distL.Visible = false
@@ -402,92 +404,97 @@ end
 -- 金の皿の倍率
 local mulL = txt(ui, UDim2.fromOffset(300, 28), UDim2.new(0.5, 0, 0, 146), 22, YEL, Vector2.new(0.5, 0))
 mulL.Visible = false
--- 上のバー：コースのどこまで来たか（エリアごとに同じ幅）
-local END_X = Cfg.END_X
-local function prog(x: number): number
-	local n = #Cfg.AREAS
-	for i = n, 1, -1 do
-		local a = Cfg.AREAS[i]
-		if x >= a.x then
-			local x1 = if Cfg.AREAS[i + 1] then Cfg.AREAS[i + 1].x else END_X
-			return math.clamp((i - 1 + (x - a.x) / (x1 - a.x)) / n, 0, 1)
+local barF: Frame
+local barShow: (boolean, number?) -> ()
+local barSet: (number) -> ()
+do
+	-- 上のバー：コースのどこまで来たか（エリアごとに同じ幅）
+	local END_X = Cfg.END_X
+	local function prog(x: number): number
+		local n = #Cfg.AREAS
+		for i = n, 1, -1 do
+			local a = Cfg.AREAS[i]
+			if x >= a.x then
+				local x1 = if Cfg.AREAS[i + 1] then Cfg.AREAS[i + 1].x else END_X
+				return math.clamp((i - 1 + (x - a.x) / (x1 - a.x)) / n, 0, 1)
+			end
+		end
+		return 0
+	end
+	local BAR_COL = { Color3.fromRGB(120, 200, 90), Color3.fromRGB(240, 160, 70), Color3.fromRGB(80, 170, 230), Color3.fromRGB(90, 170, 120), Color3.fromRGB(240, 180, 220), Color3.fromRGB(120, 100, 190) }
+	barF = Instance.new("Frame")
+	barF.BackgroundColor3 = Color3.fromRGB(60, 36, 18)
+	barF.Size = UDim2.fromOffset(520, 22)
+	barF.AnchorPoint = Vector2.new(0.5, 0)
+	barF.Position = UDim2.new(0.5, 0, 0, 18)
+	barF.Visible = false
+	barF.Parent = ui
+	round(barF, 8)
+	stroke(barF, 3)
+	for i, a in Cfg.AREAS do
+		local seg = Instance.new("Frame")
+		seg.BorderSizePixel = 0
+		seg.BackgroundColor3 = BAR_COL[i] or Color3.new(1, 1, 1)
+		seg.BackgroundTransparency = 0
+		seg.Size = UDim2.new(1 / #Cfg.AREAS, -2, 1, -4)
+		seg.Position = UDim2.new((i - 1) / #Cfg.AREAS, 1, 0, 2)
+		seg.Name = "s" .. i
+		seg.Parent = barF
+		round(seg, 6)
+		-- エリアのアイコン（絵がなければ名前の 1 文字目）
+		if IMG[a.icon] then
+			local ic = img(barF, a.icon, UDim2.fromOffset(32, 32), UDim2.new((i - 0.5) / #Cfg.AREAS, 0, 0.5, -2), Vector2.new(0.5, 0.5))
+			ic.ZIndex = 2
+		else
+			local l = txt(barF, UDim2.fromOffset(30, 22), UDim2.new((i - 0.5) / #Cfg.AREAS, 0, 0.5, 0), 15, CREAM, Vector2.new(0.5, 0.5))
+			l.Text = string.sub(a.name, 1, 3)
+			l.TextStrokeTransparency = 0
+			l.ZIndex = 2
 		end
 	end
-	return 0
-end
-local BAR_COL = { Color3.fromRGB(120, 200, 90), Color3.fromRGB(240, 160, 70), Color3.fromRGB(80, 170, 230), Color3.fromRGB(90, 170, 120), Color3.fromRGB(240, 180, 220), Color3.fromRGB(120, 100, 190) }
-local barF = Instance.new("Frame")
-barF.BackgroundColor3 = Color3.fromRGB(60, 36, 18)
-barF.Size = UDim2.fromOffset(520, 22)
-barF.AnchorPoint = Vector2.new(0.5, 0)
-barF.Position = UDim2.new(0.5, 0, 0, 18)
-barF.Visible = false
-barF.Parent = ui
-round(barF, 8)
-stroke(barF, 3)
-for i, a in Cfg.AREAS do
-	local seg = Instance.new("Frame")
-	seg.BorderSizePixel = 0
-	seg.BackgroundColor3 = BAR_COL[i] or Color3.new(1, 1, 1)
-	seg.BackgroundTransparency = 0
-	seg.Size = UDim2.new(1 / #Cfg.AREAS, -2, 1, -4)
-	seg.Position = UDim2.new((i - 1) / #Cfg.AREAS, 1, 0, 2)
-	seg.Name = "s" .. i
-	seg.Parent = barF
-	round(seg, 6)
-	-- エリアのアイコン（絵がなければ名前の 1 文字目）
-	if IMG[a.icon] then
-		local ic = img(barF, a.icon, UDim2.fromOffset(32, 32), UDim2.new((i - 0.5) / #Cfg.AREAS, 0, 0.5, -2), Vector2.new(0.5, 0.5))
-		ic.ZIndex = 2
-	else
-		local l = txt(barF, UDim2.fromOffset(30, 22), UDim2.new((i - 0.5) / #Cfg.AREAS, 0, 0.5, 0), 15, CREAM, Vector2.new(0.5, 0.5))
-		l.Text = string.sub(a.name, 1, 3)
-		l.TextStrokeTransparency = 0
-		l.ZIndex = 2
+	-- まだ行っていないところは暗く
+	local barFill = Instance.new("Frame")
+	barFill.BackgroundColor3 = Color3.new(0, 0, 0)
+	barFill.BackgroundTransparency = 0.5
+	barFill.BorderSizePixel = 0
+	barFill.AnchorPoint = Vector2.new(1, 0)
+	barFill.Size = UDim2.new(1, -4, 1, -4)
+	barFill.Position = UDim2.new(1, -2, 0, 2)
+	barFill.ZIndex = 1
+	barFill.Parent = barF
+	round(barFill, 6)
+	local function mark(col: Color3, w: number): Frame
+		local m = Instance.new("Frame")
+		m.BackgroundColor3 = col
+		m.BorderSizePixel = 0
+		m.AnchorPoint = Vector2.new(0.5, 0.5)
+		m.Size = UDim2.fromOffset(w, 26)
+		m.Position = UDim2.fromScale(0, 0.5)
+		m.ZIndex = 3
+		m.Parent = barF
+		round(m, 2)
+		return m
 	end
-end
--- まだ行っていないところは暗く
-local barFill = Instance.new("Frame")
-barFill.BackgroundColor3 = Color3.new(0, 0, 0)
-barFill.BackgroundTransparency = 0.5
-barFill.BorderSizePixel = 0
-barFill.AnchorPoint = Vector2.new(1, 0)
-barFill.Size = UDim2.new(1, -4, 1, -4)
-barFill.Position = UDim2.new(1, -2, 0, 2)
-barFill.ZIndex = 1
-barFill.Parent = barF
-round(barFill, 6)
-local function mark(col: Color3, w: number): Frame
-	local m = Instance.new("Frame")
-	m.BackgroundColor3 = col
-	m.BorderSizePixel = 0
-	m.AnchorPoint = Vector2.new(0.5, 0.5)
-	m.Size = UDim2.fromOffset(w, 26)
-	m.Position = UDim2.fromScale(0, 0.5)
-	m.ZIndex = 3
-	m.Parent = barF
-	round(m, 2)
-	return m
-end
-local barBest = mark(Color3.fromRGB(255, 205, 50), 4)
-local barGate = mark(Color3.fromRGB(225, 60, 55), 6)
-local barIcon = img(barF, "n_salmon", UDim2.fromOffset(34, 34), UDim2.fromScale(0, 0.5), Vector2.new(0.5, 0.5))
-barIcon.ZIndex = 4
-local function barShow(on: boolean, gateX: number?)
-	barF.Visible = on
-	if on and prof then
-		barBest.Visible = (prof.best or 0) >= 10
-		barBest.Position = UDim2.fromScale(prog(Cfg.LAUNCH.X + (prof.best or 0)), 0.5)
-		barGate.Visible = gateX ~= nil and gateX < END_X
-		if gateX and gateX < END_X then
-			barGate.Position = UDim2.fromScale(prog(gateX), 0.5)
+	local barBest = mark(Color3.fromRGB(255, 205, 50), 4)
+	local barGate = mark(Color3.fromRGB(225, 60, 55), 6)
+	local barIcon = img(barF, "n_salmon", UDim2.fromOffset(34, 34), UDim2.fromScale(0, 0.5), Vector2.new(0.5, 0.5))
+	barIcon.ZIndex = 4
+	function barShow(on: boolean, gateX: number?)
+		barF.Visible = on
+		if on and prof then
+			barBest.Visible = (prof.best or 0) >= 10
+			barBest.Position = UDim2.fromScale(prog(Cfg.LAUNCH.X + (prof.best or 0)), 0.5)
+			barGate.Visible = gateX ~= nil and gateX < END_X
+			if gateX and gateX < END_X then
+				barGate.Position = UDim2.fromScale(prog(gateX), 0.5)
+			end
 		end
 	end
-end
-local function barSet(x: number)
-	local p0 = prog(x)
-	barIcon.Position = UDim2.fromScale(p0, 0.5)
-	barFill.Size = UDim2.new(1 - p0, -2, 1, -4)
+	function barSet(x: number)
+		local p0 = prog(x)
+		barIcon.Position = UDim2.fromScale(p0, 0.5)
+		barFill.Size = UDim2.new(1 - p0, -2, 1, -4)
+	end
 end
 -- 大きな文字（パーフェクト！など）
 local pop = txt(ui, UDim2.fromOffset(600, 70), UDim2.fromScale(0.5, 0.36), 46, YEL, Vector2.new(0.5, 0.5))
@@ -554,78 +561,82 @@ for _, l in { resW, resC, resB } do
 	l.TextStrokeTransparency = 1
 end
 
--- 自己ベストの旗と線（道の上）
-local bestFlag: Model? = nil
-local bestFlagAt = -1
-local function setBestFlag(best: number)
-	if best < 30 or math.floor(best) == bestFlagAt then
-		return
+local setBestFlag: (number) -> ()
+local showCoins: (number) -> ()
+do
+	-- 自己ベストの旗と線（道の上）
+	local bestFlag: Model? = nil
+	local bestFlagAt = -1
+	function setBestFlag(best: number)
+		if best < 30 or math.floor(best) == bestFlagAt then
+			return
+		end
+		bestFlagAt = math.floor(best)
+		if bestFlag then
+			bestFlag:Destroy()
+		end
+		local m = Instance.new("Model")
+		m.Name = "BestFlag"
+		local x = Cfg.LAUNCH.X + best
+		local function bp(size: Vector3, cf: CFrame, col: Color3, neon: boolean?)
+			local p = Instance.new("Part")
+			p.Anchored = true
+			p.CanCollide = false
+			p.CanQuery = false
+			p.CanTouch = false
+			p.Size = size
+			p.CFrame = cf
+			p.Color = col
+			p.Material = if neon then Enum.Material.Neon else Enum.Material.SmoothPlastic
+			p.Parent = m
+		end
+		local gold = Color3.fromRGB(255, 205, 50)
+		bp(Vector3.new(0.6, 0.12, 16), CFrame.new(x, 0.2, 0), gold, true)
+		bp(Vector3.new(0.35, 9, 0.35), CFrame.new(x, 4.5, -8.6), Color3.fromRGB(240, 240, 235))
+		bp(Vector3.new(0.15, 2.4, 3.6), CFrame.new(x, 7.6, -6.7), gold)
+		local bb = Instance.new("BillboardGui")
+		bb.Size = UDim2.fromOffset(160, 36)
+		bb.StudsOffsetWorldSpace = Vector3.new(x, 10.6, -8.6)
+		bb.AlwaysOnTop = false
+		bb.MaxDistance = 300
+		bb.Parent = m
+		local l = Instance.new("TextLabel")
+		l.BackgroundTransparency = 1
+		l.Size = UDim2.fromScale(1, 1)
+		l.Font = Enum.Font.GothamBlack
+		l.TextScaled = true
+		l.TextColor3 = gold
+		l.TextStrokeTransparency = 0.2
+		l.TextStrokeColor3 = Color3.fromRGB(80, 45, 20)
+		l.Text = "自己ベスト " .. math.floor(best) .. "m"
+		l.Parent = bb
+		m.Parent = workspace
+		bestFlag = m
 	end
-	bestFlagAt = math.floor(best)
-	if bestFlag then
-		bestFlag:Destroy()
-	end
-	local m = Instance.new("Model")
-	m.Name = "BestFlag"
-	local x = Cfg.LAUNCH.X + best
-	local function bp(size: Vector3, cf: CFrame, col: Color3, neon: boolean?)
-		local p = Instance.new("Part")
-		p.Anchored = true
-		p.CanCollide = false
-		p.CanQuery = false
-		p.CanTouch = false
-		p.Size = size
-		p.CFrame = cf
-		p.Color = col
-		p.Material = if neon then Enum.Material.Neon else Enum.Material.SmoothPlastic
-		p.Parent = m
-	end
-	local gold = Color3.fromRGB(255, 205, 50)
-	bp(Vector3.new(0.6, 0.12, 16), CFrame.new(x, 0.2, 0), gold, true)
-	bp(Vector3.new(0.35, 9, 0.35), CFrame.new(x, 4.5, -8.6), Color3.fromRGB(240, 240, 235))
-	bp(Vector3.new(0.15, 2.4, 3.6), CFrame.new(x, 7.6, -6.7), gold)
-	local bb = Instance.new("BillboardGui")
-	bb.Size = UDim2.fromOffset(160, 36)
-	bb.StudsOffsetWorldSpace = Vector3.new(x, 10.6, -8.6)
-	bb.AlwaysOnTop = false
-	bb.MaxDistance = 300
-	bb.Parent = m
-	local l = Instance.new("TextLabel")
-	l.BackgroundTransparency = 1
-	l.Size = UDim2.fromScale(1, 1)
-	l.Font = Enum.Font.GothamBlack
-	l.TextScaled = true
-	l.TextColor3 = gold
-	l.TextStrokeTransparency = 0.2
-	l.TextStrokeColor3 = Color3.fromRGB(80, 45, 20)
-	l.Text = "自己ベスト " .. math.floor(best) .. "m"
-	l.Parent = bb
-	m.Parent = workspace
-	bestFlag = m
-end
--- コインはカウントアップで増える
-local coinShown = -1
-local coinTw: Tween? = nil
-local coinNV = Instance.new("NumberValue")
-coinNV.Changed:Connect(function(v)
-	coinL.Text = "コイン " .. math.floor(v + 0.5)
-end)
-local function showCoins(n: number)
-	if coinShown < 0 or n < coinShown then
+	-- コインはカウントアップで増える
+	local coinShown = -1
+	local coinTw: Tween? = nil
+	local coinNV = Instance.new("NumberValue")
+	coinNV.Changed:Connect(function(v)
+		coinL.Text = "コイン " .. math.floor(v + 0.5)
+	end)
+	function showCoins(n: number)
+		if coinShown < 0 or n < coinShown then
+			coinShown = n
+			coinNV.Value = n
+			coinL.Text = "コイン " .. n
+			return
+		end
+		if n == coinShown then
+			return
+		end
 		coinShown = n
-		coinNV.Value = n
-		coinL.Text = "コイン " .. n
-		return
+		if coinTw then
+			coinTw:Cancel()
+		end
+		coinTw = TS:Create(coinNV, TweenInfo.new(0.6, Enum.EasingStyle.Quad), { Value = n })
+		coinTw:Play()
 	end
-	if n == coinShown then
-		return
-	end
-	coinShown = n
-	if coinTw then
-		coinTw:Cancel()
-	end
-	coinTw = TS:Create(coinNV, TweenInfo.new(0.6, Enum.EasingStyle.Quad), { Value = n })
-	coinTw:Play()
 end
 local function draw()
 	if not prof or not prof.gate then
@@ -1020,38 +1031,41 @@ local function coinFly(n: number)
 		end)
 	end
 end
--- エリアごとに空気をかえる（時間・空気の色・もや・色味）
-local C3 = Color3.new
-local AFX = {
-	{ t = 14.5, ac = C3(0.85, 0.92, 1), ad = 0.18, tint = C3(1, 0.99, 0.96), sat = 0.25, br = 0.05, amb = C3(0.7, 0.7, 0.75) }, -- 店の前：明るい昼
-	{ t = 16.9, ac = C3(1, 0.82, 0.62), ad = 0.26, tint = C3(1, 0.9, 0.78), sat = 0.32, br = 0.04, amb = C3(0.78, 0.66, 0.58) }, -- 商店街：夕方の金色
-	{ t = 18.6, ac = C3(1, 0.55, 0.45), ad = 0.3, tint = C3(1, 0.82, 0.75), sat = 0.4, br = 0.02, amb = C3(0.75, 0.5, 0.5) }, -- お祭り通り：夕やけの赤
-	{ t = 10.2, ac = C3(0.72, 0.87, 1), ad = 0.3, tint = C3(0.9, 0.97, 1), sat = 0.22, br = 0.06, amb = C3(0.62, 0.72, 0.82) }, -- 港：朝の青
-	{ t = 12.5, ac = C3(0.75, 0.95, 1), ad = 0.15, tint = C3(1, 1, 0.92), sat = 0.38, br = 0.08, amb = C3(0.8, 0.8, 0.72) }, -- 砂浜：まぶしい夏
-	{ t = 13.5, ac = C3(0.7, 0.9, 0.7), ad = 0.4, tint = C3(0.88, 1, 0.88), sat = 0.2, br = 0.02, amb = C3(0.55, 0.7, 0.55) }, -- 竹林：みどりのかげ
-	{ t = 12, ac = C3(0.92, 0.96, 0.95), ad = 0.42, tint = C3(0.94, 1, 0.94), sat = 0.12, br = 0.04, amb = C3(0.66, 0.74, 0.68) }, -- 山の上：きり
-	{ t = 16.2, ac = C3(1, 0.75, 0.55), ad = 0.34, tint = C3(1, 0.88, 0.75), sat = 0.35, br = 0.03, amb = C3(0.8, 0.62, 0.5) }, -- 温泉郷：秋の夕方
-	{ t = 11, ac = C3(0.85, 0.92, 1), ad = 0.38, tint = C3(0.9, 0.95, 1.05), sat = 0.05, br = 0.06, amb = C3(0.75, 0.8, 0.9) }, -- 雪山：白と青
-	{ t = 13, ac = C3(1, 0.88, 0.96), ad = 0.22, tint = C3(1, 0.94, 1), sat = 0.12, br = 0.04, amb = C3(0.85, 0.8, 0.9) }, -- 雲の上：パステル
-	{ t = 22.5, ac = C3(0.35, 0.25, 0.7), ad = 0.32, tint = C3(0.85, 0.8, 1.05), sat = 0.3, br = 0.03, amb = C3(0.45, 0.38, 0.7) }, -- 天の川：星空のむらさき
-	{ t = 21, ac = C3(0.3, 0.3, 0.45), ad = 0.25, tint = C3(0.85, 0.88, 1), sat = 0.02, br = 0.02, amb = C3(0.45, 0.45, 0.55) }, -- 月：しずかな夜
-}
-local atmo = Lighting:FindFirstChildOfClass("Atmosphere")
-local cc = Lighting:FindFirstChildOfClass("ColorCorrectionEffect")
-local function areaSky(x: number, dt: number)
-	local _, ai = Cfg.areaAt(x)
-	local w = AFX[ai] or AFX[1]
-	local k = 1 - math.exp(-dt * 1.5)
-	Lighting.ClockTime += (w.t - Lighting.ClockTime) * k
-	Lighting.OutdoorAmbient = Lighting.OutdoorAmbient:Lerp(w.amb, k)
-	if atmo then
-		atmo.Color = atmo.Color:Lerp(w.ac, k)
-		atmo.Density += (w.ad - atmo.Density) * k
-	end
-	if cc then
-		cc.TintColor = cc.TintColor:Lerp(w.tint, k)
-		cc.Saturation += (w.sat - cc.Saturation) * k
-		cc.Brightness += (w.br - cc.Brightness) * k
+local areaSky: (number, number) -> ()
+do
+	-- エリアごとに空気をかえる（時間・空気の色・もや・色味）
+	local C3 = Color3.new
+	local AFX = {
+		{ t = 14.5, ac = C3(0.85, 0.92, 1), ad = 0.18, tint = C3(1, 0.99, 0.96), sat = 0.25, br = 0.05, amb = C3(0.7, 0.7, 0.75) }, -- 店の前：明るい昼
+		{ t = 16.9, ac = C3(1, 0.82, 0.62), ad = 0.26, tint = C3(1, 0.9, 0.78), sat = 0.32, br = 0.04, amb = C3(0.78, 0.66, 0.58) }, -- 商店街：夕方の金色
+		{ t = 18.6, ac = C3(1, 0.55, 0.45), ad = 0.3, tint = C3(1, 0.82, 0.75), sat = 0.4, br = 0.02, amb = C3(0.75, 0.5, 0.5) }, -- お祭り通り：夕やけの赤
+		{ t = 10.2, ac = C3(0.72, 0.87, 1), ad = 0.3, tint = C3(0.9, 0.97, 1), sat = 0.22, br = 0.06, amb = C3(0.62, 0.72, 0.82) }, -- 港：朝の青
+		{ t = 12.5, ac = C3(0.75, 0.95, 1), ad = 0.15, tint = C3(1, 1, 0.92), sat = 0.38, br = 0.08, amb = C3(0.8, 0.8, 0.72) }, -- 砂浜：まぶしい夏
+		{ t = 13.5, ac = C3(0.7, 0.9, 0.7), ad = 0.4, tint = C3(0.88, 1, 0.88), sat = 0.2, br = 0.02, amb = C3(0.55, 0.7, 0.55) }, -- 竹林：みどりのかげ
+		{ t = 12, ac = C3(0.92, 0.96, 0.95), ad = 0.42, tint = C3(0.94, 1, 0.94), sat = 0.12, br = 0.04, amb = C3(0.66, 0.74, 0.68) }, -- 山の上：きり
+		{ t = 16.2, ac = C3(1, 0.75, 0.55), ad = 0.34, tint = C3(1, 0.88, 0.75), sat = 0.35, br = 0.03, amb = C3(0.8, 0.62, 0.5) }, -- 温泉郷：秋の夕方
+		{ t = 11, ac = C3(0.85, 0.92, 1), ad = 0.38, tint = C3(0.9, 0.95, 1.05), sat = 0.05, br = 0.06, amb = C3(0.75, 0.8, 0.9) }, -- 雪山：白と青
+		{ t = 13, ac = C3(1, 0.88, 0.96), ad = 0.22, tint = C3(1, 0.94, 1), sat = 0.12, br = 0.04, amb = C3(0.85, 0.8, 0.9) }, -- 雲の上：パステル
+		{ t = 22.5, ac = C3(0.35, 0.25, 0.7), ad = 0.32, tint = C3(0.85, 0.8, 1.05), sat = 0.3, br = 0.03, amb = C3(0.45, 0.38, 0.7) }, -- 天の川：星空のむらさき
+		{ t = 21, ac = C3(0.3, 0.3, 0.45), ad = 0.25, tint = C3(0.85, 0.88, 1), sat = 0.02, br = 0.02, amb = C3(0.45, 0.45, 0.55) }, -- 月：しずかな夜
+	}
+	local atmo = Lighting:FindFirstChildOfClass("Atmosphere")
+	local cc = Lighting:FindFirstChildOfClass("ColorCorrectionEffect")
+	function areaSky(x: number, dt: number)
+		local _, ai = Cfg.areaAt(x)
+		local w = AFX[ai] or AFX[1]
+		local k = 1 - math.exp(-dt * 1.5)
+		Lighting.ClockTime += (w.t - Lighting.ClockTime) * k
+		Lighting.OutdoorAmbient = Lighting.OutdoorAmbient:Lerp(w.amb, k)
+		if atmo then
+			atmo.Color = atmo.Color:Lerp(w.ac, k)
+			atmo.Density += (w.ad - atmo.Density) * k
+		end
+		if cc then
+			cc.TintColor = cc.TintColor:Lerp(w.tint, k)
+			cc.Saturation += (w.sat - cc.Saturation) * k
+			cc.Brightness += (w.br - cc.Brightness) * k
+		end
 	end
 end
 RunService.RenderStepped:Connect(function(dt)
@@ -1114,69 +1128,72 @@ local recDone = false
 local predDone = false
 local focusX: number? = nil
 
--- ===== 空中の金の皿 =====
-local itemF = Instance.new("Folder")
-itemF.Name = "SF_Items"
-itemF.Parent = workspace
-local itemP: { BasePart } = {}
-for k, v in Cfg.ITEMS do
-	local p = Instance.new("Part")
-	p.Shape = Enum.PartType.Cylinder
-	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
-	p.CastShadow = false
-	p.Size = Vector3.new(0.5, 3.2, 3.2)
-	p.Color = Color3.fromRGB(255, 200, 50)
-	p.Material = Enum.Material.SmoothPlastic
-	p.CFrame = CFrame.new(v)
-	p.Parent = itemF
-	local c = Instance.new("Part")
-	c.Shape = Enum.PartType.Cylinder
-	c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch = true, false, false, false
-	c.CastShadow = false
-	c.Size = Vector3.new(0.55, 1.8, 1.8)
-	c.Color = Color3.fromRGB(255, 240, 160)
-	c.Material = Enum.Material.Neon
-	c.CFrame = CFrame.new(v)
-	c.Name = "C"
-	c.Parent = p
-	itemP[k] = p
-end
-local itemT = 0
-RunService.RenderStepped:Connect(function(dt)
-	itemT += dt
-	local cx = cam.CFrame.Position.X
-	local cf = CFrame.Angles(0, math.sin(itemT * 2) * 0.6, 0)
+local itemsReset: () -> ()
+local itemGot: (number, number) -> ()
+do
+	-- ===== 空中の金の皿 =====
+	local itemF = Instance.new("Folder")
+	itemF.Name = "SF_Items"
+	itemF.Parent = workspace
+	local itemP: { BasePart } = {}
 	for k, v in Cfg.ITEMS do
-		if v.X > cx - 10 and v.X < cx + 160 then
-			local p = itemP[k]
-			local c2 = CFrame.new(v + Vector3.new(0, math.sin(itemT * 3 + k) * 0.4, 0)) * cf
-			p.CFrame = c2
+		local p = Instance.new("Part")
+		p.Shape = Enum.PartType.Cylinder
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+		p.CastShadow = false
+		p.Size = Vector3.new(0.5, 3.2, 3.2)
+		p.Color = Color3.fromRGB(255, 200, 50)
+		p.Material = Enum.Material.SmoothPlastic
+		p.CFrame = CFrame.new(v)
+		p.Parent = itemF
+		local c = Instance.new("Part")
+		c.Shape = Enum.PartType.Cylinder
+		c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch = true, false, false, false
+		c.CastShadow = false
+		c.Size = Vector3.new(0.55, 1.8, 1.8)
+		c.Color = Color3.fromRGB(255, 240, 160)
+		c.Material = Enum.Material.Neon
+		c.CFrame = CFrame.new(v)
+		c.Name = "C"
+		c.Parent = p
+		itemP[k] = p
+	end
+	local itemT = 0
+	RunService.RenderStepped:Connect(function(dt)
+		itemT += dt
+		local cx = cam.CFrame.Position.X
+		local cf = CFrame.Angles(0, math.sin(itemT * 2) * 0.6, 0)
+		for k, v in Cfg.ITEMS do
+			if v.X > cx - 10 and v.X < cx + 160 then
+				local p = itemP[k]
+				local c2 = CFrame.new(v + Vector3.new(0, math.sin(itemT * 3 + k) * 0.4, 0)) * cf
+				p.CFrame = c2
+				local inner = p:FindFirstChild("C") :: BasePart
+				inner.CFrame = c2
+			end
+		end
+	end)
+	function itemsReset()
+		for _, p in itemP do
+			p.Transparency = 0
 			local inner = p:FindFirstChild("C") :: BasePart
-			inner.CFrame = c2
+			inner.Transparency = 0
 		end
 	end
-end)
-local function itemsReset()
-	for _, p in itemP do
-		p.Transparency = 0
-		local inner = p:FindFirstChild("C") :: BasePart
-		inner.Transparency = 0
+	function itemGot(k: number, n: number)
+		local p = itemP[k]
+		if p then
+			p.Transparency = 1
+			local inner = p:FindFirstChild("C") :: BasePart
+			inner.Transparency = 1
+		end
+		sfx("sfx_coin", 0.35)
+		mulL.Visible = true
+		mulL.Text = "金の皿 " .. n .. "まい　コイン ×" .. string.format("%.2f", 1 + math.min(n, Cfg.ITEM_MAX) * Cfg.ITEM_BONUS)
+		mulL.TextSize = 30
+		TS:Create(mulL, TweenInfo.new(0.2, Enum.EasingStyle.Back), { TextSize = 22 }):Play()
 	end
 end
-local function itemGot(k: number, n: number)
-	local p = itemP[k]
-	if p then
-		p.Transparency = 1
-		local inner = p:FindFirstChild("C") :: BasePart
-		inner.Transparency = 1
-	end
-	sfx("sfx_coin", 0.35)
-	mulL.Visible = true
-	mulL.Text = "金の皿 " .. n .. "まい　コイン ×" .. string.format("%.2f", 1 + math.min(n, Cfg.ITEM_MAX) * Cfg.ITEM_BONUS)
-	mulL.TextSize = 30
-	TS:Create(mulL, TweenInfo.new(0.2, Enum.EasingStyle.Back), { TextSize = 22 }):Play()
-end
-
 local function setIdle()
 	mainB.AnchorPoint = Vector2.new(0.5, 1)
 	mainB.Position = UDim2.new(0.5, 0, 1, -44)
