@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v89"
+verL.Text = "v90"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -5939,13 +5939,37 @@ task.spawn(function()
 		if an then
 			an:Destroy()
 		end
+		-- 新しい関節（AnimationConstraint）のアバターは、むかしの関節（Motor6D）に つけかえて 動かせるように
+		for _, d in m:GetDescendants() do
+			if d:IsA("AnimationConstraint") then
+				local a0, a1 = d.Attachment0, d.Attachment1
+				local p0 = a0 and a0.Parent
+				local p1 = a1 and a1.Parent
+				if a0 and a1 and p0 and p1 and p0:IsA("BasePart") and p1:IsA("BasePart") then
+					local mo = Instance.new("Motor6D")
+					mo.Name = d.Name
+					mo.Part0 = p0
+					mo.Part1 = p1
+					mo.C0 = a0.CFrame
+					mo.C1 = a1.CFrame
+					mo.Parent = p1
+				end
+				d:Destroy()
+			elseif d:IsA("BallSocketConstraint") or d:IsA("HingeConstraint") then
+				d:Destroy()
+			end
+		end
 		hrp.Anchored = true
 		m.Name = "SF_Actor"
 		return m
 	end
 	local function motor(m: Model, a: string, b: string): Motor6D?
-		local x = m:FindFirstChild(a, true) or m:FindFirstChild(b, true)
-		return if x and x:IsA("Motor6D") then x else nil
+		for _, d in m:GetDescendants() do
+			if d:IsA("Motor6D") and (d.Name == a or d.Name == b) then
+				return d
+			end
+		end
+		return nil
 	end
 	local function setT(mo: Motor6D?, cf: CFrame)
 		if mo then
