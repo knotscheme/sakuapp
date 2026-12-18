@@ -225,7 +225,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v33"
+verL.Text = "v34"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -334,52 +334,76 @@ local function mainLook(name: string, dim: boolean)
 	mainB.Image = IMG[name] or ""
 	mainB.ImageColor3 = if dim then Color3.fromRGB(120, 120, 120) else Color3.new(1, 1, 1)
 end
+-- 縦長のパワーゲージ（屋台の右）
 local gauge = Instance.new("Frame")
 gauge.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
-gauge.Size = UDim2.fromOffset(360, 30)
-gauge.AnchorPoint = Vector2.new(0.5, 1)
-gauge.Position = UDim2.new(0.5, 0, 1, -210)
+gauge.Size = UDim2.fromOffset(34, 250)
+gauge.AnchorPoint = Vector2.new(0.5, 0.5)
+gauge.Position = UDim2.new(0.5, 150, 0.5, -10)
 gauge.Visible = false
 gauge.Parent = ui
-round(gauge, 10)
+round(gauge, 12)
 stroke(gauge, 3)
-local good = Instance.new("Frame")
-good.BackgroundColor3 = YEL
-good.BorderSizePixel = 0
-good.AnchorPoint = Vector2.new(0.5, 0)
-good.Position = UDim2.fromScale(0.5, 0)
-good.Size = UDim2.fromScale(0.4, 1)
-good.Parent = gauge
+local gGrad = Instance.new("UIGradient")
+gGrad.Rotation = 90
+gGrad.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(240, 80, 60)), ColorSequenceKeypoint.new(0.3, Color3.fromRGB(250, 200, 60)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(120, 220, 80)), ColorSequenceKeypoint.new(0.7, Color3.fromRGB(250, 200, 60)), ColorSequenceKeypoint.new(1, Color3.fromRGB(240, 80, 60)) })
+gGrad.Parent = gauge
+gauge.BackgroundColor3 = Color3.new(1, 1, 1)
 local perfZ = Instance.new("Frame")
-perfZ.BackgroundColor3 = GREEN
+perfZ.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+perfZ.BackgroundTransparency = 0.35
 perfZ.BorderSizePixel = 0
-perfZ.AnchorPoint = Vector2.new(0.5, 0)
-perfZ.Position = UDim2.fromScale(0.5, 0)
-perfZ.Size = UDim2.fromScale(Cfg.PERFECT_ZONE, 1)
+perfZ.AnchorPoint = Vector2.new(0.5, 0.5)
+perfZ.Position = UDim2.fromScale(0.5, 0.5)
+perfZ.Size = UDim2.new(1, -6, Cfg.PERFECT_ZONE, 0)
 perfZ.Parent = gauge
-local gFrame = img(gauge, "pnGauge", UDim2.new(1, 44, 1, 34), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
-gFrame.ScaleType = Enum.ScaleType.Stretch
-gFrame.ZIndex = 0
+local perfL = txt(gauge, UDim2.fromOffset(80, 22), UDim2.new(1, 8, 0.5, 0), 16, CREAM, Vector2.new(0, 0.5))
+perfL.Text = "完璧！"
+perfL.TextXAlignment = Enum.TextXAlignment.Left
+perfL.TextStrokeTransparency = 0
 local needle = Instance.new("Frame")
 needle.BackgroundColor3 = Color3.new(1, 1, 1)
 needle.AnchorPoint = Vector2.new(0.5, 0.5)
-needle.Size = UDim2.fromOffset(8, 44)
-needle.Position = UDim2.fromScale(0, 0.5)
+needle.Size = UDim2.fromOffset(52, 10)
+needle.Position = UDim2.fromScale(0.5, 0)
 needle.Parent = gauge
-round(needle, 4)
+round(needle, 5)
 stroke(needle, 2)
-local gHint = txt(gauge, UDim2.new(1, 0, 0, 22), UDim2.new(0.5, 0, 0, -30), 17, CREAM, Vector2.new(0.5, 0))
+local gHint = txt(gauge, UDim2.fromOffset(220, 22), UDim2.new(0.5, 0, 1, 10), 16, CREAM, Vector2.new(0.5, 0))
 gHint.Text = "まん中で止めると遠くへ！"
-gHint.Position = UDim2.new(0.5, 0, 0, -44)
+gHint.TextStrokeTransparency = 0
 
 -- 上のまん中：飛んでいるきょり
-local distL = txt(ui, UDim2.fromOffset(400, 60), UDim2.new(0.5, 0, 0, 60), 48, Color3.new(1, 1, 1), Vector2.new(0.5, 0))
+local distL = txt(ui, UDim2.fromOffset(400, 60), UDim2.new(0.5, 0, 0, 92), 48, Color3.new(1, 1, 1), Vector2.new(0.5, 0))
 distL.Visible = false
 img(distL, "icPin", UDim2.fromOffset(34, 46), UDim2.new(0.5, -130, 0.5, 0), Vector2.new(0, 0.5))
-local areaL = txt(ui, UDim2.fromOffset(400, 26), UDim2.new(0.5, 0, 0, 112), 20, YEL, Vector2.new(0.5, 0))
-areaL.Visible = false
+-- エリアの名前の帯（アイコンつき）
+local bannerF = Instance.new("ImageLabel")
+bannerF.BackgroundTransparency = 1
+bannerF.Image = IMG.ui_banner or ""
+bannerF.ScaleType = Enum.ScaleType.Slice
+bannerF.SliceCenter = Rect.new(52, 30, 247, 74)
+bannerF.SliceScale = 0.45
+bannerF.Size = UDim2.fromOffset(250, 40)
+bannerF.AnchorPoint = Vector2.new(0.5, 0)
+bannerF.Position = UDim2.new(0.5, 0, 0, 50)
+bannerF.Visible = false
+bannerF.Parent = ui
+local bannerI = img(bannerF, "st1", UDim2.fromOffset(46, 46), UDim2.new(0, 4, 0.5, 0), Vector2.new(0, 0.5))
+local areaL = txt(bannerF, UDim2.new(1, -60, 1, 0), UDim2.fromOffset(50, -1), 22, CREAM)
+areaL.TextStrokeTransparency = 0
+local function setBanner(ai: number)
+	local a = Cfg.AREAS[ai]
+	areaL.Text = a.name
+	bannerI.Image = IMG[a.icon] or ""
+	bannerF.Size = UDim2.fromOffset(200, 32)
+	TS:Create(bannerF, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Size = UDim2.fromOffset(250, 40) }):Play()
+end
+-- 金の皿の倍率
+local mulL = txt(ui, UDim2.fromOffset(300, 28), UDim2.new(0.5, 0, 0, 146), 22, YEL, Vector2.new(0.5, 0))
+mulL.Visible = false
 -- 上のバー：コースのどこまで来たか（エリアごとに同じ幅）
-local END_X = 3400 * Cfg.XS
+local END_X = Cfg.END_X
 local function prog(x: number): number
 	local n = #Cfg.AREAS
 	for i = n, 1, -1 do
@@ -411,13 +435,15 @@ for i, a in Cfg.AREAS do
 	seg.Name = "s" .. i
 	seg.Parent = barF
 	round(seg, 6)
-	local l = txt(barF, UDim2.new(1 / #Cfg.AREAS, 0, 0, 16), UDim2.new((i - 1) / #Cfg.AREAS, 0, 1, 3), 13, CREAM)
-	l.Text = a.name
-	l.TextStrokeTransparency = 0
-	-- エリアのアイコン（絵があれば）
-	if IMG["st" .. i] then
-		local ic = img(barF, "st" .. i, UDim2.fromOffset(40, 40), UDim2.new((i - 0.5) / #Cfg.AREAS, 0, 0.5, -4), Vector2.new(0.5, 0.5))
+	-- エリアのアイコン（絵がなければ名前の 1 文字目）
+	if IMG[a.icon] then
+		local ic = img(barF, a.icon, UDim2.fromOffset(32, 32), UDim2.new((i - 0.5) / #Cfg.AREAS, 0, 0.5, -2), Vector2.new(0.5, 0.5))
 		ic.ZIndex = 2
+	else
+		local l = txt(barF, UDim2.fromOffset(30, 22), UDim2.new((i - 0.5) / #Cfg.AREAS, 0, 0.5, 0), 15, CREAM, Vector2.new(0.5, 0.5))
+		l.Text = string.sub(a.name, 1, 3)
+		l.TextStrokeTransparency = 0
+		l.ZIndex = 2
 	end
 end
 -- まだ行っていないところは暗く
@@ -773,7 +799,8 @@ local function makeSushi(ghost: boolean, id: string?, bothSides: boolean?): Mode
 end
 
 local function placeSushi(m: Model, x: number, y: number, spin: number)
-	local cf = CFrame.new(x, y, 0) * CFrame.Angles(0, 0, spin)
+	-- 顔はうしろ（カメラ）を向く
+	local cf = CFrame.new(x, y, 0) * CFrame.Angles(0, 0, spin) * CFrame.Angles(0, -math.pi / 2, 0)
 	local rice = m:FindFirstChild("Rice") :: Part
 	local neta = m:FindFirstChild("Neta") :: Part
 	rice.CFrame = cf
@@ -918,14 +945,15 @@ speedF.Size = UDim2.fromScale(1, 1)
 speedF.ClipsDescendants = true
 speedF.ZIndex = 0
 speedF.Parent = gui
-local lines: { { f: Frame, x: number, y: number, v: number } } = {}
-for i = 1, 16 do
+-- 速さの線：画面のまん中から外へ（うしろから追いかける見た目）
+local lines: { { f: Frame, a: number, r: number, v: number } } = {}
+for i = 1, 22 do
 	local f = Instance.new("Frame")
 	f.BorderSizePixel = 0
 	f.BackgroundColor3 = Color3.new(1, 1, 1)
 	f.AnchorPoint = Vector2.new(0.5, 0.5)
 	f.Parent = speedF
-	table.insert(lines, { f = f, x = math.random(), y = math.random(), v = 1.5 + math.random() * 2 })
+	table.insert(lines, { f = f, a = math.random() * math.pi * 2, r = 0.2 + math.random() * 0.5, v = 0.8 + math.random() * 1.2 })
 end
 local function speedLines(dt: number, amt: number)
 	speedF.Visible = amt > 0.02
@@ -933,14 +961,16 @@ local function speedLines(dt: number, amt: number)
 		return
 	end
 	for _, l in lines do
-		l.x -= dt * l.v * (0.6 + amt)
-		if l.x < -0.2 then
-			l.x = 1.2
-			l.y = 0.08 + math.random() * 0.84
+		l.r += dt * l.v * (0.5 + amt)
+		if l.r > 0.85 then
+			l.r = 0.18 + math.random() * 0.1
+			l.a = math.random() * math.pi * 2
 		end
-		l.f.Position = UDim2.fromScale(l.x, l.y)
-		l.f.Size = UDim2.new(0.12 + amt * 0.18, 0, 0, 3)
-		l.f.BackgroundTransparency = 1 - amt * 0.55
+		local cx, cy = math.cos(l.a), math.sin(l.a)
+		l.f.Position = UDim2.fromScale(0.5 + cx * l.r * 0.75, 0.45 + cy * l.r)
+		l.f.Rotation = math.deg(math.atan2(cy, cx * 0.75))
+		l.f.Size = UDim2.fromOffset(40 + amt * 120 * l.r, 3)
+		l.f.BackgroundTransparency = 1 - amt * 0.6 * math.min(1, l.r * 2)
 	end
 end
 local function dust(pos: Vector3, n: number)
@@ -995,10 +1025,16 @@ local C3 = Color3.new
 local AFX = {
 	{ t = 14.5, ac = C3(0.85, 0.92, 1), ad = 0.18, tint = C3(1, 0.99, 0.96), sat = 0.25, br = 0.05, amb = C3(0.7, 0.7, 0.75) }, -- 店の前：明るい昼
 	{ t = 16.9, ac = C3(1, 0.82, 0.62), ad = 0.26, tint = C3(1, 0.9, 0.78), sat = 0.32, br = 0.04, amb = C3(0.78, 0.66, 0.58) }, -- 商店街：夕方の金色
-	{ t = 10.2, ac = C3(0.72, 0.87, 1), ad = 0.3, tint = C3(0.9, 0.97, 1), sat = 0.22, br = 0.06, amb = C3(0.62, 0.72, 0.82) }, -- 港：さわやかな朝の青
-	{ t = 12, ac = C3(0.92, 0.96, 0.95), ad = 0.42, tint = C3(0.94, 1, 0.94), sat = 0.12, br = 0.04, amb = C3(0.66, 0.74, 0.68) }, -- 山の上：きりの中の緑
-	{ t = 13, ac = C3(1, 0.88, 0.96), ad = 0.22, tint = C3(1, 0.94, 1), sat = 0.12, br = 0.04, amb = C3(0.85, 0.8, 0.9) }, -- 雲の上：まぶしいパステル
-	{ t = 21, ac = C3(0.32, 0.26, 0.55), ad = 0.3, tint = C3(0.82, 0.84, 1), sat = 0.05, br = 0.02, amb = C3(0.42, 0.38, 0.6) }, -- 月：むらさきの夜
+	{ t = 18.6, ac = C3(1, 0.55, 0.45), ad = 0.3, tint = C3(1, 0.82, 0.75), sat = 0.4, br = 0.02, amb = C3(0.75, 0.5, 0.5) }, -- お祭り通り：夕やけの赤
+	{ t = 10.2, ac = C3(0.72, 0.87, 1), ad = 0.3, tint = C3(0.9, 0.97, 1), sat = 0.22, br = 0.06, amb = C3(0.62, 0.72, 0.82) }, -- 港：朝の青
+	{ t = 12.5, ac = C3(0.75, 0.95, 1), ad = 0.15, tint = C3(1, 1, 0.92), sat = 0.38, br = 0.08, amb = C3(0.8, 0.8, 0.72) }, -- 砂浜：まぶしい夏
+	{ t = 13.5, ac = C3(0.7, 0.9, 0.7), ad = 0.4, tint = C3(0.88, 1, 0.88), sat = 0.2, br = 0.02, amb = C3(0.55, 0.7, 0.55) }, -- 竹林：みどりのかげ
+	{ t = 12, ac = C3(0.92, 0.96, 0.95), ad = 0.42, tint = C3(0.94, 1, 0.94), sat = 0.12, br = 0.04, amb = C3(0.66, 0.74, 0.68) }, -- 山の上：きり
+	{ t = 16.2, ac = C3(1, 0.75, 0.55), ad = 0.34, tint = C3(1, 0.88, 0.75), sat = 0.35, br = 0.03, amb = C3(0.8, 0.62, 0.5) }, -- 温泉郷：秋の夕方
+	{ t = 11, ac = C3(0.85, 0.92, 1), ad = 0.38, tint = C3(0.9, 0.95, 1.05), sat = 0.05, br = 0.06, amb = C3(0.75, 0.8, 0.9) }, -- 雪山：白と青
+	{ t = 13, ac = C3(1, 0.88, 0.96), ad = 0.22, tint = C3(1, 0.94, 1), sat = 0.12, br = 0.04, amb = C3(0.85, 0.8, 0.9) }, -- 雲の上：パステル
+	{ t = 22.5, ac = C3(0.35, 0.25, 0.7), ad = 0.32, tint = C3(0.85, 0.8, 1.05), sat = 0.3, br = 0.03, amb = C3(0.45, 0.38, 0.7) }, -- 天の川：星空のむらさき
+	{ t = 21, ac = C3(0.3, 0.3, 0.45), ad = 0.25, tint = C3(0.85, 0.88, 1), sat = 0.02, br = 0.02, amb = C3(0.45, 0.45, 0.55) }, -- 月：しずかな夜
 }
 local atmo = Lighting:FindFirstChildOfClass("Atmosphere")
 local cc = Lighting:FindFirstChildOfClass("ColorCorrectionEffect")
@@ -1078,6 +1114,69 @@ local recDone = false
 local predDone = false
 local focusX: number? = nil
 
+-- ===== 空中の金の皿 =====
+local itemF = Instance.new("Folder")
+itemF.Name = "SF_Items"
+itemF.Parent = workspace
+local itemP: { BasePart } = {}
+for k, v in Cfg.ITEMS do
+	local p = Instance.new("Part")
+	p.Shape = Enum.PartType.Cylinder
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+	p.CastShadow = false
+	p.Size = Vector3.new(0.5, 3.2, 3.2)
+	p.Color = Color3.fromRGB(255, 200, 50)
+	p.Material = Enum.Material.SmoothPlastic
+	p.CFrame = CFrame.new(v)
+	p.Parent = itemF
+	local c = Instance.new("Part")
+	c.Shape = Enum.PartType.Cylinder
+	c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch = true, false, false, false
+	c.CastShadow = false
+	c.Size = Vector3.new(0.55, 1.8, 1.8)
+	c.Color = Color3.fromRGB(255, 240, 160)
+	c.Material = Enum.Material.Neon
+	c.CFrame = CFrame.new(v)
+	c.Name = "C"
+	c.Parent = p
+	itemP[k] = p
+end
+local itemT = 0
+RunService.RenderStepped:Connect(function(dt)
+	itemT += dt
+	local cx = cam.CFrame.Position.X
+	local cf = CFrame.Angles(0, math.sin(itemT * 2) * 0.6, 0)
+	for k, v in Cfg.ITEMS do
+		if v.X > cx - 10 and v.X < cx + 160 then
+			local p = itemP[k]
+			local c2 = CFrame.new(v + Vector3.new(0, math.sin(itemT * 3 + k) * 0.4, 0)) * cf
+			p.CFrame = c2
+			local inner = p:FindFirstChild("C") :: BasePart
+			inner.CFrame = c2
+		end
+	end
+end)
+local function itemsReset()
+	for _, p in itemP do
+		p.Transparency = 0
+		local inner = p:FindFirstChild("C") :: BasePart
+		inner.Transparency = 0
+	end
+end
+local function itemGot(k: number, n: number)
+	local p = itemP[k]
+	if p then
+		p.Transparency = 1
+		local inner = p:FindFirstChild("C") :: BasePart
+		inner.Transparency = 1
+	end
+	sfx("sfx_coin", 0.35)
+	mulL.Visible = true
+	mulL.Text = "金の皿 " .. n .. "まい　コイン ×" .. string.format("%.2f", 1 + math.min(n, Cfg.ITEM_MAX) * Cfg.ITEM_BONUS)
+	mulL.TextSize = 30
+	TS:Create(mulL, TweenInfo.new(0.2, Enum.EasingStyle.Back), { TextSize = 22 }):Play()
+end
+
 local function setIdle()
 	mainB.AnchorPoint = Vector2.new(0.5, 1)
 	mainB.Position = UDim2.new(0.5, 0, 1, -44)
@@ -1086,7 +1185,8 @@ local function setIdle()
 	speedF.Visible = false
 	gauge.Visible = false
 	distL.Visible = false
-	areaL.Visible = false
+	bannerF.Visible = false
+	mulL.Visible = false
 	barF.Visible = false
 	resF.Visible = false
 	mainL.Text = "投げる！"
@@ -1114,8 +1214,9 @@ local function startAim()
 	sushi = makeSushi(false)
 	placeSushi(sushi :: Model, Cfg.LAUNCH.X, Cfg.LAUNCH.Y, 0)
 	cam.CameraType = Enum.CameraType.Scriptable
-	camPos = Vector3.new(-5, 8.5, 12)
-	cam.CFrame = CFrame.lookAt(camPos, Vector3.new(4, 6, 0))
+	-- うしろからコースの先を見る
+	camPos = Vector3.new(-13, 11, 4)
+	cam.CFrame = CFrame.lookAt(camPos, Vector3.new(30, 4, 0))
 end
 
 local function launch()
@@ -1132,12 +1233,13 @@ local function launch()
 	hitStop(0.16)
 	flash(0.35)
 	slowT = 0
-	camY = camPos.Y
 	camX = Cfg.LAUNCH.X
-	camZ = 12
+	camZ = 13
+	camY = camPos.Y - 3 - camZ * 0.22
 	bestAt = if prof then prof.best or 0 else 0
 	recDone = false
 	areaNow = 1
+	itemsReset()
 	predDone = false
 	focusX = nil
 	taps = {}
@@ -1145,7 +1247,9 @@ local function launch()
 	acc = 0
 	spin = 0
 	distL.Visible = true
-	areaL.Visible = true
+	bannerF.Visible = true
+	setBanner(1)
+	mulL.Visible = false
 	mainLook("btnWasabi", false)
 	mainL.Text = "わさび ×" .. (wasE() + 1)
 	-- 飛んでいるあいだは わさびボタンを右下へ（寿司が見えるように）
@@ -1212,7 +1316,7 @@ RunService.RenderStepped:Connect(function(dt)
 	if mode == "aim" then
 		gPhase += dt * 1.5
 		gVal = 1 - math.abs((gPhase % 2) - 1)
-		needle.Position = UDim2.fromScale(gVal, 0.5)
+		needle.Position = UDim2.fromScale(0.5, 1 - gVal)
 	elseif mode == "fly" and st then
 		local s = st :: Flight.State
 		local sdt = dt
@@ -1227,7 +1331,10 @@ RunService.RenderStepped:Connect(function(dt)
 		while acc >= Flight.DT and not s.done do
 			acc -= Flight.DT
 			prevX, prevY = s.x, s.y
-			local used, hit = Flight.step(s, tapReq)
+			local used, hit, gotIt = Flight.step(s, tapReq)
+			if gotIt then
+				itemGot(gotIt, s.pick)
+			end
 			tapReq = false
 			if used then
 				table.insert(taps, s.frame)
@@ -1289,9 +1396,10 @@ RunService.RenderStepped:Connect(function(dt)
 		local _, ai = Cfg.areaAt(rx)
 		if ai ~= areaNow then
 			areaNow = ai
+			setBanner(ai)
 			if ai > 1 then
-				popText(Cfg.AREAS[ai].name .. "へ！", CREAM)
 				flash(0.15)
+				sfx("sfx_lane", 0.4)
 			end
 		end
 		-- 自己ベストの線をこえた瞬間：スローで「新記録！」
@@ -1308,6 +1416,7 @@ RunService.RenderStepped:Connect(function(dt)
 			predDone = true
 			local c = table.clone(s)
 			c.bounced = table.clone(s.bounced)
+			c.gotI = table.clone(s.gotI)
 			local n = 0
 			while not c.done and n < 3000 do
 				Flight.step(c, false)
@@ -1326,7 +1435,6 @@ RunService.RenderStepped:Connect(function(dt)
 		fovK = math.max(0, fovK - dt * 1.6)
 		shakeA = math.max(0, shakeA - dt * 2.5)
 		cam.FieldOfView = 70 + fovK * 14 + math.clamp((spd - 40) / 8, 0, 6)
-		areaL.Text = (Cfg.areaAt(s.x)).name
 		-- カメラ：横から追いかける
 		-- 横はぴったり付いていき、高さだけふんわり
 		-- 寿司が画面のまん中より少し上に来るように（下のボタンに隠れない）
@@ -1336,14 +1444,15 @@ RunService.RenderStepped:Connect(function(dt)
 		camX += (rx - camX) * (1 - math.exp(-dt * 9))
 		camX = math.clamp(camX, rx - 3, rx + 1)
 		-- 高く・速いほど引いて広く見せる。キャッチの直前は寄る
-		local wantZ = 13 + math.clamp(ry / 3, 0, 14) + math.clamp((spd - 30) / 8, 0, 7)
+		local wantZ = 14 + math.clamp(ry / 3, 0, 14) + math.clamp((spd - 30) / 8, 0, 8)
 		if focusX and not s.done then
-			wantZ = 8
+			wantZ = 9
 		end
 		camZ += (wantZ - camZ) * (1 - math.exp(-dt * 3))
-		camPos = Vector3.new(camX - 6 * camZ / 13, camY, camZ)
+		-- うしろ・少し上・少し横から追いかける
+		camPos = Vector3.new(camX - camZ, camY + 3 + camZ * 0.22, 3)
 		local sh = Vector3.new(math.random() - 0.5, math.random() - 0.5, 0) * shakeA * 1.2
-		cam.CFrame = CFrame.lookAt(camPos + sh, Vector3.new(camX + 3, ry - 0.8, 0) + sh * 0.5)
+		cam.CFrame = CFrame.lookAt(camPos + sh, Vector3.new(camX + 25, ry * 0.7, 0) + sh * 0.5)
 		if s.done then
 			landed()
 		end
@@ -1383,6 +1492,9 @@ local function showRes(m: any)
 		coinFly(math.clamp(math.floor((m.dc + m.pay) / 20) + 4, 4, 12))
 	end)
 	resB.Text = if m.nb then "自己ベスト更新！" elseif m.gate then "ゲートにゴン！ コインで開けよう" else ""
+	if resB.Text == "" and (m.picks or 0) > 0 then
+		resB.Text = "金の皿 " .. m.picks .. "まい　コイン ×" .. string.format("%.2f", 1 + math.min(m.picks, Cfg.ITEM_MAX) * Cfg.ITEM_BONUS)
+	end
 	for _, c in netaRow:GetChildren() do
 		if c:IsA("GuiObject") then
 			c:Destroy()

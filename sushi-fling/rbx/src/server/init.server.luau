@@ -21,7 +21,7 @@ if not okW then
 end
 
 -- セーブデータ
-type Prof = { coins: number, best: number, arm: number, was: number, n: number, inv: { [string]: number }, gate: number, lane: number, noren: number, dday: number, streak: number, codes: { [string]: boolean }, boost: number, rcpt: { string }, xs: number }
+type Prof = { coins: number, best: number, arm: number, was: number, n: number, inv: { [string]: number }, gate: number, lane: number, noren: number, dday: number, streak: number, codes: { [string]: boolean }, boost: number, rcpt: { string }, xs: number, gv: number }
 local store: DataStore? = nil
 local bestStore: OrderedDataStore? = nil
 pcall(function()
@@ -38,7 +38,7 @@ local vipConn: { [number]: boolean } = {}
 local vipTag: (Player) -> ()
 
 local function fresh(): Prof
-	return { coins = 0, best = 0, arm = 0, was = 0, n = 0, inv = {}, gate = 1, lane = 0, noren = 0, dday = 0, streak = 0, codes = {}, boost = 0, rcpt = {}, xs = Cfg.XS }
+	return { coins = 0, best = 0, arm = 0, was = 0, n = 0, inv = {}, gate = 1, lane = 0, noren = 0, dday = 0, streak = 0, codes = {}, boost = 0, rcpt = {}, xs = Cfg.XS, gv = 2 }
 end
 
 local function fix(d: any): Prof
@@ -63,6 +63,11 @@ local function fix(d: any): Prof
 		local _, ai = Cfg.areaAt(Cfg.LAUNCH.X + p.best)
 		p.gate = ai
 	end
+	-- エリアを 12 こに分けた：前のゲートの番号を新しい番号に
+	if type(d) == "table" and d.gate ~= nil and d.gv == nil then
+		p.gate = Cfg.OLD_GATE[math.clamp(math.floor(tonumber(d.gate) or 1), 1, 6)]
+	end
+	p.gv = 2
 	p.gate = math.clamp(math.floor(p.gate), 1, #Cfg.AREAS)
 	p.lane = math.clamp(math.floor(p.lane), 0, Cfg.LANE_MAX)
 	local inv = {}
@@ -395,7 +400,7 @@ task.spawn(function()
 			-- 手前の 3 エリア（〜山の手前）から選ぶ
 			local cand = {}
 			for i, x in Cfg.CUST_X do
-				if x < 900 * Cfg.XS then
+				if x < Cfg.AREAS[4].x then
 					table.insert(cand, i)
 				end
 			end
@@ -497,7 +502,7 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 			end
 		end
 		World.serverBest(plr, p.best)
-		ev:FireClient(plr, { t = "res", dist = r.dist, cust = r.cust, cp = r.catchPerfect, perfect = r.perfect, dc = dc, pay = pay, nb = nb, got = got, gate = r.gateHit, gold = gold })
+		ev:FireClient(plr, { t = "res", picks = r.picks, dist = r.dist, cust = r.cust, cp = r.catchPerfect, perfect = r.perfect, dc = dc, pay = pay, nb = nb, got = got, gate = r.gateHit, gold = gold })
 		send(plr)
 		-- ほかの人にも見せる（同じ手順で飛ばす）
 		for _, o in Players:GetPlayers() do

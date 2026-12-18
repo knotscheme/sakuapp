@@ -33,7 +33,7 @@ C.PERFECT_R = 2.2 -- ぴったり
 C.CUST_X = {} :: { number }
 do
 	local x, i = 34, 0
-	while x < 3200 * C.XS do
+	while x < 5500 do
 		i += 1
 		table.insert(C.CUST_X, x)
 		x += (15 + (i * 37) % 17) * C.XS
@@ -42,15 +42,57 @@ end
 
 -- エリア（x がこれ以上で、そのエリア）
 export type Who = { n: string, c: Color3, f: number }
-export type Area = { x: number, name: string, ground: Color3, pay: number, who: { Who } }
+export type Area = { x: number, name: string, ground: Color3, pay: number, who: { Who }, icon: string }
+local function rgb(r: number, g: number, b: number): Color3
+	return Color3.fromRGB(r, g, b)
+end
+-- 短いエリアが 12 こ。どんどん景色が変わる
 C.AREAS = {
-	{ x = 0, name = "店の前", ground = Color3.fromRGB(125, 205, 90), pay = 5, who = { { n = "近所の子", c = Color3.fromRGB(255, 170, 90), f = 1 }, { n = "ねこ", c = Color3.fromRGB(240, 230, 220), f = 2 } } },
-	{ x = 300, name = "商店街", ground = Color3.fromRGB(135, 205, 100), pay = 12, who = { { n = "学生", c = Color3.fromRGB(60, 70, 130), f = 3 }, { n = "会社員", c = Color3.fromRGB(70, 70, 80), f = 4 } } },
-	{ x = 900, name = "港", ground = Color3.fromRGB(170, 180, 190), pay = 25, who = { { n = "漁師", c = Color3.fromRGB(60, 120, 170), f = 5 }, { n = "カモメ", c = Color3.fromRGB(250, 250, 250), f = 6 } } },
-	{ x = 1800, name = "山の上", ground = Color3.fromRGB(115, 190, 85), pay = 50, who = { { n = "お相撲さん", c = Color3.fromRGB(240, 200, 170), f = 7 }, { n = "天狗", c = Color3.fromRGB(210, 60, 50), f = 8 } } },
-	{ x = 3000, name = "雲の上", ground = Color3.fromRGB(235, 240, 255), pay = 100, who = { { n = "雷さま", c = Color3.fromRGB(250, 220, 60), f = 9 }, { n = "龍", c = Color3.fromRGB(60, 170, 120), f = 10 } } },
-	{ x = 4600, name = "月", ground = Color3.fromRGB(200, 200, 190), pay = 200, who = { { n = "うさぎ", c = Color3.fromRGB(255, 255, 255), f = 11 }, { n = "宇宙人", c = Color3.fromRGB(140, 230, 140), f = 12 } } },
+	{ x = 0, name = "店の前", ground = rgb(125, 205, 90), pay = 5, icon = "st1", who = { { n = "近所の子", c = rgb(255, 170, 90), f = 1 } } },
+	{ x = 300, name = "商店街", ground = rgb(135, 205, 100), pay = 9, icon = "st2", who = { { n = "学生", c = rgb(60, 70, 130), f = 3 } } },
+	{ x = 650, name = "お祭り通り", ground = rgb(205, 120, 85), pay = 15, icon = "st_fest", who = { { n = "ねこ", c = rgb(240, 230, 220), f = 2 } } },
+	{ x = 1000, name = "港", ground = rgb(170, 180, 190), pay = 25, icon = "st3", who = { { n = "漁師", c = rgb(60, 120, 170), f = 5 } } },
+	{ x = 1400, name = "砂浜", ground = rgb(242, 218, 150), pay = 32, icon = "st_beach", who = { { n = "カモメ", c = rgb(250, 250, 250), f = 6 } } },
+	{ x = 1800, name = "竹林", ground = rgb(70, 145, 70), pay = 40, icon = "st_bamboo", who = { { n = "会社員", c = rgb(70, 70, 80), f = 4 } } },
+	{ x = 2250, name = "山の上", ground = rgb(115, 190, 85), pay = 50, icon = "st4", who = { { n = "お相撲さん", c = rgb(240, 200, 170), f = 7 } } },
+	{ x = 2700, name = "温泉郷", ground = rgb(200, 125, 75), pay = 65, icon = "st_onsen", who = { { n = "天狗", c = rgb(210, 60, 50), f = 8 } } },
+	{ x = 3200, name = "雪山", ground = rgb(238, 244, 252), pay = 80, icon = "st_snow", who = { { n = "雷さま", c = rgb(250, 220, 60), f = 9 } } },
+	{ x = 3700, name = "雲の上", ground = rgb(250, 230, 245), pay = 100, icon = "st5", who = { { n = "龍", c = rgb(60, 170, 120), f = 10 } } },
+	{ x = 4250, name = "天の川", ground = rgb(60, 50, 120), pay = 140, icon = "st_galaxy", who = { { n = "宇宙人", c = rgb(140, 230, 140), f = 12 } } },
+	{ x = 4850, name = "月", ground = rgb(200, 200, 190), pay = 200, icon = "st6", who = { { n = "うさぎ", c = rgb(255, 255, 255), f = 11 } } },
 } :: { Area }
+C.END_X = 5600 -- コースのおわり
+-- 空中の金の皿（とるたびに、その投げのコイン +3%、最大 2 倍）
+-- うで力ごとの飛び方の線にそって並べる（どの強さでも、いくつか拾える）
+C.ITEM_R = 4
+C.ITEM_BONUS = 0.03
+C.ITEM_MAX = 33
+C.ITEMS = {} :: { Vector3 }
+do
+	local dt = 1 / 60
+	for arm = 0, 60, 6 do
+		local v = 50 + arm * 3.5
+		local a = math.rad(40)
+		local vx, vy = v * math.cos(a) * C.XS, v * math.sin(a)
+		local x, y = 0, 6
+		local last = -999
+		while y > 0.6 do
+			vy -= 30 * dt
+			vx *= (1 - 0.04 * dt)
+			x += vx * dt
+			y += vy * dt
+			if x - last >= 90 and x > 60 and y > 3 and x < C.END_X - 20 then
+				table.insert(C.ITEMS, Vector3.new(x, y, 0))
+				last = x
+			end
+		end
+	end
+	table.sort(C.ITEMS, function(p, q)
+		return p.X < q.X
+	end)
+end
+-- 前の 6 エリアの版で開けていたゲートを、同じ場所の番号に
+C.OLD_GATE = { 1, 2, 4, 7, 10, 12 }
 
 function C.areaAt(x: number): (Area, number)
 	local a, idx = C.AREAS[1], 1
@@ -91,16 +133,22 @@ end
 -- エリアごとにもらえるネタ（前ほど出やすい）
 C.POOL = {
 	{ "tamago", "kappa", "inari" },
+	{ "tamago", "kappa", "inari" },
+	{ "inari", "salmon", "ebi" },
 	{ "salmon", "ebi", "ika" },
+	{ "ebi", "ika", "maguro" },
 	{ "maguro", "hamachi" },
+	{ "maguro", "hamachi", "tako" },
 	{ "tako", "otoro" },
+	{ "tako", "otoro" },
+	{ "otoro", "uni" },
 	{ "uni" },
 	{ "ikura" },
 } :: { { string } }
 C.POOL_W = { 6, 3, 1 }
 
 -- エリアのゲート（2 番目のエリアから。開けるまで寿司はそこで止まる）
-C.GATE_COST = { 0, 200, 2500, 25000, 250000, 2500000 }
+C.GATE_COST = { 0, 100, 500, 2500, 6000, 12000, 25000, 70000, 150000, 350000, 900000, 2500000 }
 function C.gateX(opened: number): number
 	local nx = C.AREAS[opened + 1]
 	return if nx then nx.x else math.huge
@@ -186,7 +234,7 @@ function C.income(inv: { [string]: number }, lane: number): number
 end
 
 -- のれん分け（2 号店を出す）：コイン・強化・ゲート・皿をリセット、ネタは残る。かせぎ全部が増える
-C.NOREN_GATE = 4 -- 山の上のゲートを開けたらできる
+C.NOREN_GATE = 7 -- 山の上のゲートを開けたらできる
 function C.norenMul(lv: number): number
 	return 1 + 0.5 * lv
 end

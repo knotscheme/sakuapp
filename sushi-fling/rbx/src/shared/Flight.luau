@@ -19,6 +19,9 @@ export type State = {
 	perfect: boolean,
 	gateX: number,
 	gateHit: boolean,
+	pick: number,
+	ni: number,
+	gotI: { [number]: boolean },
 }
 
 -- ゲージの止まった位置（0〜1）から強さ。真ん中ほど強い
@@ -48,13 +51,16 @@ function F.new(arm: number, was: number, g: number, gateX: number?): State
 		perfect = perf,
 		gateX = gateX or math.huge,
 		gateHit = false,
+		pick = 0,
+		ni = 1,
+		gotI = {},
 	}
 end
 
 -- 1 フレーム進める。tap：わさびを使おうとした。返り値：わさびを使えたか、跳ねたかさの番号
-function F.step(s: State, tap: boolean): (boolean, number?)
+function F.step(s: State, tap: boolean): (boolean, number?, number?)
 	if s.done then
-		return false, nil
+		return false, nil, nil
 	end
 	s.frame += 1
 	local usedW = false
@@ -88,15 +94,32 @@ function F.step(s: State, tap: boolean): (boolean, number?)
 		s.vx = -math.abs(s.vx) * 0.12
 		s.gateHit = true
 	end
+	-- 金の皿をとる（通りすぎた皿はとばす）
+	local got: number? = nil
+	local R = Cfg.ITEM_R
+	while Cfg.ITEMS[s.ni] and Cfg.ITEMS[s.ni].X < math.min(s.x, nx) - R do
+		s.ni += 1
+	end
+	local k = s.ni
+	while Cfg.ITEMS[k] and Cfg.ITEMS[k].X <= math.max(s.x, nx) + R do
+		local it = Cfg.ITEMS[k]
+		if not s.gotI[k] and math.abs(it.Y - ny) <= R then
+			s.gotI[k] = true
+			s.pick += 1
+			got = k
+			break
+		end
+		k += 1
+	end
 	s.x, s.y = nx, ny
 	if s.y <= Cfg.GROUND_Y or s.frame >= Cfg.MAX_FRAMES then
 		s.y = Cfg.GROUND_Y
 		s.done = true
 	end
-	return usedW, hit
+	return usedW, hit, got
 end
 
-export type Result = { dist: number, x: number, cust: number?, catchPerfect: boolean, perfect: boolean, frames: number }
+export type Result = { dist: number, x: number, cust: number?, catchPerfect: boolean, perfect: boolean, frames: number, picks: number }
 
 -- 着地のあと：きょりとキャッチしたお客さん
 function F.finish(s: State): Result
@@ -121,6 +144,7 @@ function F.finish(s: State): Result
 		catchPerfect = cust ~= nil and best <= Cfg.PERFECT_R,
 		perfect = s.perfect,
 		frames = s.frame,
+		picks = s.pick,
 	}
 end
 
@@ -145,7 +169,8 @@ function F.coins(r: Result): (number, number)
 		local a = Cfg.areaAt(Cfg.CUST_X[r.cust])
 		pay = a.pay * (if r.catchPerfect then 2 else 1)
 	end
-	return dc, pay
+	local m = 1 + math.min(r.picks or 0, Cfg.ITEM_MAX) * Cfg.ITEM_BONUS
+	return math.floor(dc * m), math.floor(pay * m)
 end
 
 return F
