@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v96"
+verL.Text = "v97"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -748,6 +748,28 @@ local LOOK: { [string]: Look } = {
 	otoro = { c = Color3.fromRGB(245, 150, 165) },
 	uni = { c = Color3.fromRGB(240, 170, 40), nori = true, small = true },
 	ikura = { c = Color3.fromRGB(245, 90, 30), nori = true, small = true, mat = Enum.Material.Neon },
+	natto = { c = Color3.fromRGB(170, 120, 50), nori = true, small = true },
+	corn = { c = Color3.fromRGB(250, 215, 60), nori = true, small = true },
+	tunamayo = { c = Color3.fromRGB(240, 225, 200), nori = true, small = true },
+	hamburg = { c = Color3.fromRGB(120, 70, 40), mat = Enum.Material.SmoothPlastic },
+	aburi = { c = Color3.fromRGB(250, 140, 85) },
+	aji = { c = Color3.fromRGB(190, 195, 205) },
+	hotate = { c = Color3.fromRGB(250, 240, 225) },
+	kanikama = { c = Color3.fromRGB(250, 245, 240), mat = Enum.Material.SmoothPlastic },
+	amaebi = { c = Color3.fromRGB(255, 160, 150) },
+	tai = { c = Color3.fromRGB(250, 235, 230) },
+	engawa = { c = Color3.fromRGB(245, 238, 225) },
+	negitoro = { c = Color3.fromRGB(235, 120, 140), nori = true, small = true },
+	buri = { c = Color3.fromRGB(240, 185, 170) },
+	unagi = { c = Color3.fromRGB(140, 80, 40), mat = Enum.Material.SmoothPlastic },
+	anago = { c = Color3.fromRGB(175, 120, 70), mat = Enum.Material.SmoothPlastic },
+	chutoro = { c = Color3.fromRGB(230, 95, 110) },
+	kani = { c = Color3.fromRGB(250, 240, 235) },
+	nodoguro = { c = Color3.fromRGB(250, 225, 215) },
+	kinme = { c = Color3.fromRGB(250, 230, 220) },
+	hoshi = { c = Color3.fromRGB(80, 60, 160), nori = true, small = true, mat = Enum.Material.Neon },
+	tsukimi = { c = Color3.fromRGB(255, 200, 60), nori = true, small = true },
+	kinpaku = { c = Color3.fromRGB(245, 150, 165) },
 }
 local function faceGui(p: BasePart, face: Enum.NormalId, ghost: boolean)
 	local sg = Instance.new("SurfaceGui")
@@ -886,6 +908,248 @@ local function makeSushi(ghost: boolean, id: string?, bothSides: boolean?): Mode
 				local z = if i < 5 then -0.3 else 0.3
 				add(Vector3.new(0.55, 0.55, 0.55), Color3.fromRGB(250, 80, 20), CFrame.new(x, 1.05 + (i % 2) * 0.1, z), Enum.Material.Glass, true).Reflectance = 0.3
 			end
+		elseif k == "natto" or k == "corn" or k == "tunamayo" or k == "negitoro" or k == "hoshi" or k == "tsukimi" then
+			-- 軍艦・巻き：のりの上に のせもの
+			neta.Size = Vector3.new(0.05, 0.05, 0.05)
+			neta.Transparency = 1
+			neta:SetAttribute("Hid", true)
+			if k == "natto" then
+				for i = 0, 11 do
+					add(Vector3.new(0.4, 0.32, 0.36), Color3.fromRGB(165, 110, 45), CFrame.new(-1 + (i % 6) * 0.4, 1.0 + (i % 2) * 0.08, if i < 6 then -0.25 else 0.25), Enum.Material.SmoothPlastic, true)
+				end
+				add(Vector3.new(0.3, 0.12, 0.3), Color3.fromRGB(90, 180, 60), CFrame.new(0.2, 1.2, 0))
+				add(Vector3.new(0.3, 0.12, 0.3), Color3.fromRGB(90, 180, 60), CFrame.new(-0.5, 1.2, 0.1))
+			elseif k == "corn" then
+				for i = 0, 13 do
+					add(Vector3.new(0.36, 0.36, 0.36), Color3.fromRGB(250, 210 + (i % 3) * 10, 50), CFrame.new(-1.05 + (i % 7) * 0.35, 1.0 + (i % 2) * 0.1, if i < 7 then -0.25 else 0.25), Enum.Material.SmoothPlastic, true)
+				end
+				add(Vector3.new(1.2, 0.3, 0.7), Color3.fromRGB(255, 250, 230), CFrame.new(0.3, 1.18, 0), Enum.Material.SmoothPlastic, true)
+			elseif k == "tunamayo" then
+				for i = 0, 5 do
+					add(Vector3.new(0.9, 0.55, 0.6), Color3.fromRGB(235, 220 - (i % 2) * 15, 195), CFrame.new(-1 + (i % 3) * 1, 1.05, if i < 3 then -0.3 else 0.3), Enum.Material.SmoothPlastic, true)
+				end
+				add(Vector3.new(0.5, 0.15, 0.5), Color3.fromRGB(90, 160, 60), CFrame.new(0.4, 1.35, 0))
+			elseif k == "negitoro" then
+				for i = 0, 5 do
+					add(Vector3.new(0.95, 0.55, 0.6), Color3.fromRGB(235, 115 + (i % 2) * 15, 140), CFrame.new(-1 + (i % 3) * 1, 1.05, if i < 3 then -0.3 else 0.3), Enum.Material.SmoothPlastic, true)
+				end
+				for i = 0, 4 do
+					add(Vector3.new(0.22, 0.1, 0.22), Color3.fromRGB(80, 170, 60), CFrame.new(-0.8 + i * 0.4, 1.36, (i % 2) * 0.3 - 0.15))
+				end
+			elseif k == "hoshi" then
+				-- 星くず：光る つぶ
+				local cols = { Color3.fromRGB(255, 230, 90), Color3.fromRGB(120, 200, 255), Color3.fromRGB(255, 140, 220), Color3.fromRGB(200, 150, 255) }
+				for i = 0, 9 do
+					add(Vector3.new(0.5, 0.5, 0.5), cols[(i % 4) + 1], CFrame.new(-1.1 + (i % 5) * 0.55, 1.05 + (i % 2) * 0.12, if i < 5 then -0.3 else 0.3), Enum.Material.Neon, true)
+				end
+			else
+				-- 月見：まぐろの上に うずらの 黄身
+				for i = 0, 5 do
+					add(Vector3.new(0.95, 0.5, 0.6), Color3.fromRGB(215, 45, 65), CFrame.new(-1 + (i % 3) * 1, 1.0, if i < 3 then -0.3 else 0.3), Enum.Material.SmoothPlastic, true)
+				end
+				add(Vector3.new(1.0, 0.8, 1.0), Color3.fromRGB(255, 190, 30), CFrame.new(0, 1.35, 0), Enum.Material.Glass, true).Reflectance = 0.25
+			end
+		elseif k == "hamburg" then
+			-- ハンバーグに デミグラスと マヨ
+			neta.Size = Vector3.new(3.0, 0.8, 1.7)
+			TOP = 0.95 + 0.4
+			add(Vector3.new(2.8, 0.08, 1.5), Color3.fromRGB(90, 40, 20), CFrame.new(0, TOP + 0.02, 0))
+			stripes(3, Color3.fromRGB(255, 250, 230), 20, 0.1)
+		elseif k == "aburi" then
+			-- とろけた チーズと こげめ
+			stripes(4, Color3.fromRGB(255, 235, 215), 35, 0.1)
+			add(Vector3.new(2.6, 0.12, 1.4), Color3.fromRGB(255, 220, 90), CFrame.new(0, TOP + 0.05, 0))
+			for i = 0, 3 do
+				add(Vector3.new(0.4, 0.05, 0.4), Color3.fromRGB(150, 80, 30), CFrame.new(-1 + i * 0.7, TOP + 0.12, (i % 2) * 0.4 - 0.2))
+			end
+		elseif k == "aji" then
+			-- 銀の皮と しょうが・ねぎ
+			add(Vector3.new(3.2, 0.05, 0.6), Color3.fromRGB(110, 130, 160), CFrame.new(0, TOP + 0.01, -0.5), Enum.Material.Metal)
+			add(Vector3.new(0.6, 0.25, 0.5), Color3.fromRGB(250, 220, 170), CFrame.new(0.2, TOP + 0.12, 0.2), nil, true)
+			add(Vector3.new(0.25, 0.12, 0.25), Color3.fromRGB(90, 180, 60), CFrame.new(0.6, TOP + 0.2, 0.1))
+		elseif k == "hotate" then
+			-- ぶあつい 貝柱
+			neta.Size = Vector3.new(2.6, 0.75, 1.6)
+			TOP = 0.95 + 0.37
+			stripes(3, Color3.fromRGB(235, 225, 205), 90, 0.05)
+		elseif k == "kanikama" then
+			add(Vector3.new(3.3, 0.08, 0.7), Color3.fromRGB(230, 50, 40), CFrame.new(0, TOP + 0.02, -0.5))
+			stripes(6, Color3.fromRGB(240, 235, 225), 0, 0.04)
+		elseif k == "amaebi" then
+			stripes(3, Color3.fromRGB(255, 125, 120), 0, 0.2)
+			for _, z in { -0.3, 0.3 } do
+				add(Vector3.new(0.9, 0.12, 0.6), Color3.fromRGB(240, 80, 70), CFrame.new(1.9, TOP, z) * CFrame.Angles(0, math.rad(z * 100), math.rad(15)))
+			end
+		elseif k == "tai" or k == "kinme" or k == "nodoguro" then
+			-- 皮のふち（たい：ピンク、金目・のどぐろ：赤）
+			local edge = if k == "tai" then Color3.fromRGB(240, 150, 160) else Color3.fromRGB(220, 50, 45)
+			add(Vector3.new(3.3, 0.06, 0.45), edge, CFrame.new(0, TOP + 0.01, -0.68))
+			stripes(4, Color3.fromRGB(255, 245, 240), 30, 0.06)
+			if k == "nodoguro" then
+				for i = 0, 2 do
+					add(Vector3.new(0.45, 0.04, 0.45), Color3.fromRGB(140, 70, 30), CFrame.new(-0.8 + i * 0.8, TOP + 0.03, 0.2))
+				end
+			end
+		elseif k == "engawa" then
+			stripes(10, Color3.fromRGB(230, 220, 200), 0, 0.04)
+		elseif k == "buri" then
+			add(Vector3.new(3.2, 0.05, 0.45), Color3.fromRGB(160, 60, 60), CFrame.new(0, TOP + 0.01, -0.6))
+			stripes(5, Color3.fromRGB(255, 230, 220), 30, 0.08)
+		elseif k == "unagi" or k == "anago" then
+			-- やき目と たれ、のりの帯
+			neta.Reflectance = 0.25
+			stripes(5, if k == "unagi" then Color3.fromRGB(80, 40, 15) else Color3.fromRGB(130, 80, 40), 0, 0.12)
+			add(Vector3.new(0.5, 1.0, 1.75), Color3.fromRGB(30, 45, 30), CFrame.new(0, 0.95, 0))
+		elseif k == "chutoro" then
+			stripes(6, Color3.fromRGB(255, 200, 205), 40, 0.08)
+		elseif k == "kani" then
+			stripes(5, Color3.fromRGB(235, 70, 50), 0, 0.14)
+		elseif k == "kinpaku" then
+			-- 大トロに 金ぱく
+			stripes(8, Color3.fromRGB(255, 240, 240), 40, 0.1)
+			for i = 0, 5 do
+				add(Vector3.new(0.45, 0.04, 0.45), Color3.fromRGB(255, 210, 60), CFrame.new(-1.1 + i * 0.45, TOP + 0.05, (i % 2) * 0.5 - 0.25) * CFrame.Angles(0, math.rad(i * 30), 0), Enum.Material.Neon)
+			end
+		elseif Cfg.NETA_BY[k] and Cfg.NETA_BY[k].side then
+			-- ===== サイドメニュー：本体（顔がつく）＋ のせもの =====
+			neta.Size = Vector3.new(0.05, 0.05, 0.05)
+			neta.Transparency = 1
+			neta:SetAttribute("Hid", true)
+			m:SetAttribute("Side", true)
+			local function body(sz: Vector3, col: Color3, mat: Enum.Material?, r: number?)
+				rice.Size = sz
+				rice.Color = col
+				rice.Material = mat or Enum.Material.SmoothPlastic
+				m:SetAttribute("RR", r or 0.42)
+				return sz.Y / 2
+			end
+			local W = Color3.new(1, 1, 1)
+			if k == "miso" or k == "arajiru" or k == "udon" or k == "ramen" or k == "ikuradon" then
+				-- おわん・どんぶり
+				local bowl = ({ miso = Color3.fromRGB(150, 30, 30), arajiru = Color3.fromRGB(90, 55, 30), udon = Color3.fromRGB(40, 60, 120), ramen = Color3.fromRGB(200, 40, 40), ikuradon = Color3.fromRGB(30, 25, 25) })[k]
+				local wide = k ~= "miso" and k ~= "arajiru"
+				local T = body(if wide then Vector3.new(3.1, 1.5, 2.1) else Vector3.new(2.8, 1.4, 1.9), bowl, Enum.Material.SmoothPlastic, 0.55)
+				add(Vector3.new(if wide then 3.15 else 2.85, 0.14, if wide then 2.15 else 1.95), Color3.fromRGB(235, 200, 90), CFrame.new(0, T - 0.12, 0))
+				local soup = ({ miso = Color3.fromRGB(190, 130, 60), arajiru = Color3.fromRGB(230, 210, 170), udon = Color3.fromRGB(210, 160, 90), ramen = Color3.fromRGB(225, 170, 80), ikuradon = Color3.fromRGB(250, 250, 245) })[k]
+				add(Vector3.new(if wide then 2.8 else 2.5, 0.08, if wide then 1.8 else 1.6), soup, CFrame.new(0, T + 0.02, 0))
+				if k == "miso" then
+					for i = 0, 2 do
+						add(Vector3.new(0.4, 0.3, 0.4), W, CFrame.new(-0.7 + i * 0.7, T + 0.12, (i % 2) * 0.4 - 0.2))
+					end
+					add(Vector3.new(0.9, 0.06, 0.3), Color3.fromRGB(40, 90, 40), CFrame.new(0.3, T + 0.08, 0.3) * CFrame.Angles(0, 0.6, 0))
+					add(Vector3.new(0.2, 0.08, 0.2), Color3.fromRGB(90, 180, 60), CFrame.new(-0.3, T + 0.1, 0.4))
+				elseif k == "arajiru" then
+					add(Vector3.new(1.2, 0.35, 0.6), Color3.fromRGB(245, 200, 190), CFrame.new(-0.3, T + 0.15, 0), nil, true)
+					add(Vector3.new(0.9, 0.12, 0.12), Color3.fromRGB(240, 240, 230), CFrame.new(0.6, T + 0.18, 0.2) * CFrame.Angles(0, 0.5, 0))
+					add(Vector3.new(0.2, 0.08, 0.2), Color3.fromRGB(90, 180, 60), CFrame.new(0.2, T + 0.1, -0.4))
+				elseif k == "udon" then
+					for i = 0, 5 do
+						add(Vector3.new(2.4, 0.16, 0.16), Color3.fromRGB(250, 248, 235), CFrame.new(0, T + 0.1, -0.6 + i * 0.24) * CFrame.Angles(0, 0, math.sin(i) * 0.08))
+					end
+					add(Vector3.new(0.8, 0.3, 0.25), W, CFrame.new(0.7, T + 0.25, 0.3))
+					add(Vector3.new(0.8, 0.12, 0.26), Color3.fromRGB(240, 110, 140), CFrame.new(0.7, T + 0.4, 0.3))
+					add(Vector3.new(0.2, 0.08, 0.2), Color3.fromRGB(90, 180, 60), CFrame.new(-0.6, T + 0.22, 0.4))
+				elseif k == "ramen" then
+					for i = 0, 5 do
+						add(Vector3.new(2.4, 0.15, 0.15), Color3.fromRGB(245, 215, 110), CFrame.new(0, T + 0.1, -0.6 + i * 0.24) * CFrame.Angles(0, 0, math.sin(i * 2) * 0.12))
+					end
+					add(Vector3.new(0.15, 1.0, 1.0), Color3.fromRGB(190, 120, 90), CFrame.new(-0.7, T + 0.3, 0.1) * CFrame.Angles(0, 0, 1.3), nil, true)
+					add(Vector3.new(0.7, 0.5, 0.7), W, CFrame.new(0.5, T + 0.25, 0.3), nil, true)
+					add(Vector3.new(0.4, 0.3, 0.4), Color3.fromRGB(255, 180, 40), CFrame.new(0.5, T + 0.42, 0.35), nil, true)
+					add(Vector3.new(0.9, 1.0, 0.06), Color3.fromRGB(30, 45, 30), CFrame.new(0.2, T + 0.5, -0.75))
+					add(Vector3.new(0.5, 0.1, 0.5), Color3.fromRGB(255, 240, 245), CFrame.new(1.0, T + 0.15, -0.2))
+				else
+					-- いくら丼
+					for i = 0, 13 do
+						add(Vector3.new(0.42, 0.42, 0.42), Color3.fromRGB(250, 80, 20), CFrame.new(-1.0 + (i % 7) * 0.33, T + 0.18, if i < 7 then -0.3 else 0.3), Enum.Material.Glass, true)
+					end
+					add(Vector3.new(0.7, 0.05, 0.5), Color3.fromRGB(70, 150, 60), CFrame.new(0.9, T + 0.2, -0.5) * CFrame.Angles(0, 0.5, 0))
+				end
+			elseif k == "ocha" then
+				-- ゆのみ
+				local T = body(Vector3.new(1.9, 2.0, 1.7), Color3.fromRGB(150, 190, 140), Enum.Material.SmoothPlastic, 0.5)
+				add(Vector3.new(1.6, 0.08, 1.4), Color3.fromRGB(130, 175, 60), CFrame.new(0, T + 0.02, 0))
+				add(Vector3.new(1.95, 0.2, 1.75), Color3.fromRGB(110, 150, 100), CFrame.new(0, -0.5, 0))
+				for i = 0, 1 do
+					add(Vector3.new(0.4, 0.4, 0.4), W, CFrame.new(-0.3 + i * 0.5, T + 0.6 + i * 0.4, 0), nil, true).Transparency = 0.5
+				end
+			elseif k == "potato" then
+				-- 赤い入れものに ポテト
+				local T = body(Vector3.new(2.4, 1.7, 1.4), Color3.fromRGB(220, 40, 40), Enum.Material.SmoothPlastic, 0.3)
+				for i = 0, 8 do
+					local x = -0.9 + (i % 5) * 0.45
+					add(Vector3.new(0.26, 1.3, 0.26), Color3.fromRGB(250, 205, 70), CFrame.new(x, T + 0.3 + (i % 3) * 0.12, (i % 2) * 0.35 - 0.17) * CFrame.Angles(0, 0, (i % 3 - 1) * 0.15))
+				end
+				add(Vector3.new(1.0, 0.5, 0.06), Color3.fromRGB(255, 210, 40), CFrame.new(0, 0, 0.71))
+			elseif k == "karaage" then
+				-- からっと 揚がった かたまり
+				local T = body(Vector3.new(2.6, 1.7, 1.9), Color3.fromRGB(205, 120, 40), Enum.Material.Sand, 0.7)
+				for i = 0, 4 do
+					add(Vector3.new(0.7, 0.5, 0.6), Color3.fromRGB(190 + (i % 2) * 20, 105, 35), CFrame.new(-0.8 + i * 0.4, T + 0.05, (i % 2) * 0.5 - 0.25), Enum.Material.Sand, true)
+				end
+				add(Vector3.new(0.2, 0.7, 0.9), Color3.fromRGB(250, 230, 70), CFrame.new(1.1, T + 0.2, -0.3) * CFrame.Angles(0, 0, 0.5))
+				add(Vector3.new(3.0, 0.1, 2.2), Color3.fromRGB(110, 190, 70), CFrame.new(0, -T + 0.05, 0))
+			elseif k == "chawan" then
+				local T = body(Vector3.new(2.2, 1.6, 1.8), Color3.fromRGB(235, 240, 250), Enum.Material.SmoothPlastic, 0.55)
+				add(Vector3.new(1.9, 0.08, 1.5), Color3.fromRGB(250, 220, 120), CFrame.new(0, T + 0.02, 0))
+				add(Vector3.new(0.6, 0.06, 0.35), Color3.fromRGB(80, 170, 60), CFrame.new(-0.3, T + 0.08, 0.2) * CFrame.Angles(0, 0.7, 0))
+				add(Vector3.new(0.5, 0.25, 0.35), Color3.fromRGB(255, 140, 110), CFrame.new(0.4, T + 0.12, -0.2), nil, true)
+				add(Vector3.new(2.3, 0.15, 1.9), Color3.fromRGB(80, 110, 170), CFrame.new(0, -0.3, 0))
+			elseif k == "ramune" or k == "melon" or k == "parfait" then
+				-- 背の高い グラス
+				local col = ({ ramune = Color3.fromRGB(120, 200, 240), melon = Color3.fromRGB(90, 220, 90), parfait = Color3.fromRGB(250, 235, 230) })[k]
+				local T = body(Vector3.new(1.7, 2.2, 1.5), col, Enum.Material.Glass, 0.4)
+				if k == "ramune" then
+					add(Vector3.new(0.9, 0.7, 0.9), Color3.fromRGB(110, 190, 235), CFrame.new(0, T + 0.3, 0), Enum.Material.Glass)
+					add(Vector3.new(0.55, 0.55, 0.55), Color3.fromRGB(200, 240, 255), CFrame.new(0, T + 0.2, 0), Enum.Material.Glass, true)
+					add(Vector3.new(0.7, 0.3, 0.7), Color3.fromRGB(60, 120, 230), CFrame.new(0, T + 0.75, 0))
+				elseif k == "melon" then
+					add(Vector3.new(1.4, 1.0, 1.3), W, CFrame.new(0, T + 0.3, 0), nil, true)
+					add(Vector3.new(0.45, 0.45, 0.45), Color3.fromRGB(220, 20, 40), CFrame.new(0.2, T + 0.85, 0), Enum.Material.Glass, true)
+					add(Vector3.new(0.12, 1.6, 0.12), Color3.fromRGB(230, 50, 60), CFrame.new(-0.5, T + 0.4, -0.2) * CFrame.Angles(0, 0, 0.3))
+				else
+					-- パフェ：中の だん と 上の かざり
+					add(Vector3.new(1.75, 0.4, 1.55), Color3.fromRGB(230, 60, 80), CFrame.new(0, -0.5, 0))
+					add(Vector3.new(1.75, 0.35, 1.55), Color3.fromRGB(240, 200, 120), CFrame.new(0, 0, 0))
+					add(Vector3.new(1.75, 0.35, 1.55), Color3.fromRGB(110, 60, 30), CFrame.new(0, 0.45, 0))
+					add(Vector3.new(1.5, 1.0, 1.4), W, CFrame.new(0, T + 0.3, 0), nil, true)
+					add(Vector3.new(0.5, 0.5, 0.5), Color3.fromRGB(230, 40, 60), CFrame.new(0.1, T + 0.9, 0), nil, true)
+					add(Vector3.new(0.15, 1.4, 0.15), Color3.fromRGB(120, 70, 30), CFrame.new(-0.5, T + 0.8, -0.2) * CFrame.Angles(0, 0, 0.35))
+					add(Vector3.new(0.6, 0.9, 0.1), Color3.fromRGB(240, 200, 120), CFrame.new(0.55, T + 0.7, -0.2) * CFrame.Angles(0, 0, -0.3))
+				end
+			elseif k == "takoyaki" then
+				-- まるい たこ焼き（ソース・マヨ・青のり）
+				local T = body(Vector3.new(2.2, 1.9, 1.9), Color3.fromRGB(205, 140, 60), Enum.Material.SmoothPlastic, 0.85)
+				add(Vector3.new(1.9, 0.12, 1.6), Color3.fromRGB(100, 45, 20), CFrame.new(0, T + 0.02, 0))
+				for i = 0, 2 do
+					add(Vector3.new(1.8, 0.06, 0.12), Color3.fromRGB(255, 250, 230), CFrame.new(0, T + 0.1, -0.5 + i * 0.5) * CFrame.Angles(0, 0.3, 0))
+				end
+				for i = 0, 5 do
+					add(Vector3.new(0.15, 0.05, 0.15), Color3.fromRGB(60, 150, 50), CFrame.new(-0.7 + i * 0.28, T + 0.14, (i % 2) * 0.4 - 0.2))
+				end
+				add(Vector3.new(0.5, 0.05, 0.4), Color3.fromRGB(240, 180, 140), CFrame.new(0.3, T + 0.16, 0.1) * CFrame.Angles(0, 0.4, 0.2))
+			elseif k == "ebiten" then
+				-- えびの てんぷら（しっぽつき）
+				local T = body(Vector3.new(3.0, 1.3, 1.4), Color3.fromRGB(235, 180, 80), Enum.Material.Sand, 0.55)
+				for i = 0, 5 do
+					add(Vector3.new(0.4, 0.3, 0.4), Color3.fromRGB(240, 195, 95), CFrame.new(-1.1 + i * 0.44, T, (i % 2) * 0.4 - 0.2), Enum.Material.Sand, true)
+				end
+				for _, z in { -0.3, 0.3 } do
+					add(Vector3.new(0.8, 0.12, 0.6), Color3.fromRGB(235, 70, 40), CFrame.new(1.75, 0.2, z) * CFrame.Angles(0, z * 1.6, 0.3))
+				end
+			elseif k == "purin" then
+				local T = body(Vector3.new(2.2, 1.8, 1.8), Color3.fromRGB(250, 215, 100), Enum.Material.SmoothPlastic, 0.6)
+				add(Vector3.new(2.1, 0.35, 1.7), Color3.fromRGB(150, 80, 20), CFrame.new(0, T - 0.1, 0), Enum.Material.Glass)
+				add(Vector3.new(0.9, 0.6, 0.9), W, CFrame.new(0, T + 0.3, 0), nil, true)
+				add(Vector3.new(0.4, 0.4, 0.4), Color3.fromRGB(220, 20, 40), CFrame.new(0, T + 0.7, 0), Enum.Material.Glass, true)
+				add(Vector3.new(3.0, 0.12, 2.4), W, CFrame.new(0, -T + 0.05, 0))
+			elseif k == "matcha" then
+				-- カップに 抹茶アイス
+				local T = body(Vector3.new(2.0, 1.4, 1.6), Color3.fromRGB(250, 245, 235), Enum.Material.SmoothPlastic, 0.4)
+				add(Vector3.new(1.9, 1.4, 1.7), Color3.fromRGB(125, 175, 70), CFrame.new(0, T + 0.45, 0), nil, true)
+				add(Vector3.new(0.2, 1.0, 0.5), Color3.fromRGB(240, 200, 130), CFrame.new(0.6, T + 0.9, -0.2) * CFrame.Angles(0, 0, -0.4))
+				add(Vector3.new(0.45, 0.25, 0.3), Color3.fromRGB(110, 50, 40), CFrame.new(-0.4, T + 1.05, 0.2), nil, true)
+			end
 		end
 	end
 	-- のり（軍艦・巻き）：顔はのりの上に
@@ -942,7 +1206,7 @@ local function makeSushi(ghost: boolean, id: string?, bothSides: boolean?): Mode
 		local nori = m:FindFirstChild("Nori") :: Part
 		roundOff(nori, CFrame.new(0, 0.05 + (nori.Size.Y - 1.5) / 2, 0), 0.4)
 	else
-		roundOff(rice, CFrame.new(), 0.42)
+		roundOff(rice, CFrame.new(), (m:GetAttribute("RR") :: number?) or 0.42)
 	end
 	-- 顔（カメラのある +Z 側。レーンでは両側）
 	faceGui(facePart, Enum.NormalId.Back, ghost)
@@ -2637,7 +2901,7 @@ local function drawBook()
 		ic.TextStrokeTransparency = 1
 		ic.TextXAlignment = Enum.TextXAlignment.Left
 		ic.ZIndex = 13
-		ic.Text = "レーンで +" .. Cfg.fmt(nt.inc) .. " / 秒"
+		ic.Text = if nt.side then "サイド棚で +" .. (nt.pct or 0) .. "%" else "レーンで +" .. Cfg.fmt(nt.inc) .. " / 秒"
 		if cnt > 0 then
 			nm.Text = nt.n
 			ct.Text = "× " .. cnt
@@ -3326,7 +3590,7 @@ do
 		local keys = {}
 		if prof and prof.inv then
 			for k, n in prof.inv do
-				if type(n) == "number" and n > 0 and Cfg.parseKey(k) then
+				if type(n) == "number" and n > 0 and Cfg.isSushi(k) then
 					table.insert(keys, k)
 				end
 			end
@@ -4737,7 +5001,7 @@ task.spawn(function()
 		end
 		placeSushi(sm, 0, 0, 0)
 		-- 手に持つと 大きめに（特大は かなり大きく）：小・中・大・特大
-		local sc = ({ 0.8, 1.05, 1.55, 2.7 })[size] or 1.05
+		local sc = ({ 0.8, 1.05, 1.9, 3.8 })[size] or 1.05
 		sm:ScaleTo(sc)
 		glowUp(sm, tier)
 		setFace(sm, 1)
@@ -5232,7 +5496,7 @@ task.spawn(function()
 		local list: { string } = {}
 		for k, n in (prof and prof.inv or {}) do
 			local left = n - (placed[k] or 0)
-			if left > 0 and Cfg.parseKey(k) then
+			if left > 0 and Cfg.isSushi(k) then
 				cnt[k] = left
 				table.insert(list, k)
 			end
@@ -5350,13 +5614,22 @@ task.spawn(function()
 					end
 					openGeta(first)
 				end)
+				-- サイド棚
+				local sbB, sbL = btn(row, "サイド棚", UDim2.fromOffset(96, SLOT), UDim2.new(), Color3.fromRGB(230, 150, 50))
+				sbB.LayoutOrder = 101
+				sbL.TextSize = 17
+				sbB.Activated:Connect(function()
+					if Cine.openShelf then
+						Cine.openShelf()
+					end
+				end)
 				local n = 0
 				for _, c in row:GetChildren() do
-					if c:IsA("GuiObject") and c ~= nb then
+					if c:IsA("GuiObject") and c ~= nb and c ~= sbB then
 						n += 1
 					end
 				end
-				bar.Size = UDim2.fromOffset(12 + n * (SLOT + 6) + 96, SLOT + 12)
+				bar.Size = UDim2.fromOffset(12 + n * (SLOT + 6) + 96 * 2 + 6, SLOT + 12)
 			end
 		end
 	end)
@@ -6741,6 +7014,11 @@ task.spawn(function()
 			end
 		end
 		local hk = tostring(me:GetAttribute("Hold") or "")
+		for _, k in string.split(tostring(me:GetAttribute("Shelf") or ""), ",") do
+			if k ~= "" then
+				placed[k] = (placed[k] or 0) + 1
+			end
+		end
 		local out: { [string]: number } = {}
 		for k, n in (prof and prof.inv or {}) do
 			local left = n - (placed[k] or 0) - (if hk == k then 1 else 0)
@@ -6891,6 +7169,289 @@ task.spawn(function()
 			if sg ~= lastBag then
 				lastBag = sg
 				draw()
+			end
+		end
+	end)
+end)
+
+-- ===== サイド棚：店の奥の棚に サイドメニューを 5 つ ならべる（店のかせぎ +%）=====
+task.spawn(function()
+	local GRAY = Color3.fromRGB(140, 140, 150)
+	local DARK = Color3.fromRGB(80, 45, 20)
+	-- 3D：どの店の棚にも ならべて 見せる
+	local folder = Instance.new("Folder")
+	folder.Name = "SF_Shelf"
+	folder.Parent = workspace
+	local shownS: { [number]: { key: string, ms: { Model } } } = {}
+	local function renderShelf(pi: number, f: Instance, owner: Player?)
+		local sh = if owner then tostring(owner:GetAttribute("Shelf") or "") else ""
+		local key = (if owner then owner.UserId else 0) .. "|" .. sh
+		local cur = shownS[pi]
+		if cur and cur.key == key then
+			return
+		end
+		if cur then
+			for _, x in cur.ms do
+				x:Destroy()
+			end
+		end
+		local ms: { Model } = {}
+		shownS[pi] = { key = key, ms = ms }
+		local shf = f:FindFirstChild("Shelf")
+		local sd = if Cfg.PLOTS[pi].Z > 0 then 1 else -1
+		for i, k in (if sh == "" then {} else string.split(sh, ",")) do
+			local spot = shf and shf:FindFirstChild("s" .. i) :: BasePart?
+			local id, tier = Cfg.parseKey(k)
+			if spot and id then
+				local sm = makeSushi(true, id, false)
+				for _, d in sm:GetDescendants() do
+					if d:IsA("BasePart") then
+						d.Transparency = if d:GetAttribute("Hid") then 1 else 0
+						d.CanQuery = false
+					elseif d:IsA("ImageLabel") then
+						d.ImageTransparency = 0
+					end
+				end
+				placeSushi(sm, 0, 0, 0)
+				sm:ScaleTo(0.9)
+				glowUp(sm, tier)
+				local p = spot.Position + Vector3.new(0, 1.0, 0)
+				sm:PivotTo(CFrame.lookAt(p, p + Vector3.new(0, 0, sd)))
+				setFace(sm, 1)
+				sm.Parent = folder
+				table.insert(ms, sm)
+			end
+		end
+	end
+	local acc = 1
+	RunService.Heartbeat:Connect(function(dt)
+		acc += dt
+		if acc < 0.5 then
+			return
+		end
+		acc = 0
+		local w = workspace:FindFirstChild("SF_World")
+		local pf = w and w:FindFirstChild("Plots")
+		if not pf then
+			return
+		end
+		for pi = 1, #Cfg.PLOTS do
+			local f = pf:FindFirstChild("p" .. pi)
+			if f then
+				local uid = f:GetAttribute("Owner")
+				local owner = if type(uid) == "number" and uid ~= 0 then Players:GetPlayerByUserId(uid) else nil
+				renderShelf(pi, f, owner)
+			end
+		end
+	end)
+
+	-- 窓
+	local win = panel(640, 430, "サイド棚", 40)
+	local sumL = txt(win, UDim2.new(1, -40, 0, 26), UDim2.fromOffset(20, 48), 20, YEL)
+	sumL.RichText = true
+	sumL.ZIndex = 41
+	local slotsF = Instance.new("Frame")
+	slotsF.BackgroundTransparency = 1
+	slotsF.Position = UDim2.fromOffset(20, 80)
+	slotsF.Size = UDim2.new(1, -40, 0, 110)
+	slotsF.ZIndex = 41
+	slotsF.Parent = win
+	local sl = Instance.new("UIListLayout")
+	sl.FillDirection = Enum.FillDirection.Horizontal
+	sl.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	sl.Padding = UDim.new(0, 10)
+	sl.SortOrder = Enum.SortOrder.LayoutOrder
+	sl.Parent = slotsF
+	local hint = txt(win, UDim2.new(1, -40, 0, 22), UDim2.fromOffset(20, 196), 16, CREAM)
+	hint.ZIndex = 41
+	local listS = Instance.new("ScrollingFrame")
+	listS.BackgroundColor3 = CREAM
+	listS.BackgroundTransparency = 0.2
+	listS.BorderSizePixel = 0
+	listS.Position = UDim2.fromOffset(20, 224)
+	listS.Size = UDim2.new(1, -40, 0, 140)
+	listS.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	listS.CanvasSize = UDim2.new()
+	listS.ScrollBarThickness = 8
+	listS.ZIndex = 41
+	listS.Parent = win
+	round(listS, 12)
+	local gl = Instance.new("UIGridLayout")
+	gl.CellSize = UDim2.fromOffset(188, 62)
+	gl.CellPadding = UDim2.fromOffset(8, 8)
+	gl.SortOrder = Enum.SortOrder.LayoutOrder
+	gl.Parent = listS
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft, pad.PaddingTop = UDim.new(0, 8), UDim.new(0, 8)
+	pad.Parent = listS
+	local offB = btn(win, "はずす", UDim2.fromOffset(160, 44), UDim2.new(0.5, 0, 1, -54), RED, Vector2.new(0.5, 0))
+	offB.ZIndex = 42
+	local sel = 1
+	local function shelf(): { string }
+		local t = string.split(tostring(me:GetAttribute("Shelf") or ""), ",")
+		for i = 1, Cfg.SHELF_MAX do
+			t[i] = t[i] or ""
+		end
+		return t
+	end
+	local function draw()
+		for _, f in { slotsF, listS } do
+			for _, c in f:GetChildren() do
+				if c:IsA("GuiObject") then
+					c:Destroy()
+				end
+			end
+		end
+		local sh = shelf()
+		local pct, tei = Cfg.shelfPct(sh)
+		sumL.Text = "店のかせぎ <font color=\"#8CFF6E\">+" .. pct .. "%</font>" .. (if tei then "　<font color=\"#FF9BD2\">定食ボーナス +" .. Cfg.TEISHOKU .. "%こみ！</font>" else "　（5 つとも ちがう品で 定食ボーナス +" .. Cfg.TEISHOKU .. "%）")
+		local used: { [string]: number } = {}
+		for i = 1, Cfg.SHELF_MAX do
+			local k = sh[i]
+			if k ~= "" then
+				used[k] = (used[k] or 0) + 1
+			end
+			local b = Instance.new("TextButton")
+			b.Text = ""
+			b.LayoutOrder = i
+			b.Size = UDim2.fromOffset(100, 110)
+			b.BackgroundColor3 = if i == sel then Color3.fromRGB(255, 225, 120) else CREAM
+			b.ZIndex = 42
+			b.Parent = slotsF
+			round(b, 12)
+			local _, tier = Cfg.parseKey(k)
+			stroke(b, if i == sel then 4 else 3, if k ~= "" and tier > 0 then Cfg.TIER_COL[tier + 1] else DARK)
+			if k ~= "" then
+				local vp = sushiVP(b, k, 80, UDim2.fromOffset(10, 2), true)
+				vp.ZIndex = 43
+				local l = txt(b, UDim2.new(1, -4, 0, 22), UDim2.new(0, 2, 1, -24), 15, Color3.fromRGB(40, 150, 60))
+				l.Text = "+" .. Cfg.sidePct(k) .. "%"
+				l.TextStrokeTransparency = 1
+				l.ZIndex = 43
+			else
+				local l = txt(b, UDim2.fromScale(1, 1), UDim2.new(), 30, GRAY)
+				l.Text = "+"
+				l.TextStrokeTransparency = 1
+				l.ZIndex = 43
+			end
+			b.Activated:Connect(function()
+				sfx("sfx_tap", 0.6)
+				sel = i
+				draw()
+			end)
+		end
+		-- 持っている サイド（棚に のせていない分）
+		local keys: { string } = {}
+		local left: { [string]: number } = {}
+		for k, n in (prof and prof.inv or {}) do
+			if type(n) == "number" and Cfg.isSide(k) then
+				local l = n - (used[k] or 0)
+				if l > 0 then
+					left[k] = l
+					table.insert(keys, k)
+				end
+			end
+		end
+		table.sort(keys, function(a, b)
+			local x, y = Cfg.sidePct(a), Cfg.sidePct(b)
+			if x ~= y then
+				return x > y
+			end
+			return a < b
+		end)
+		hint.Text = if #keys > 0 then sel .. " ばんの 棚に のせる品を えらんでね" else "サイドメニューは お客さんの お礼で ときどき もらえるよ"
+		for i, k in keys do
+			local c = Instance.new("TextButton")
+			c.Text = ""
+			c.LayoutOrder = i
+			c.BackgroundColor3 = Color3.fromRGB(255, 250, 238)
+			c.ZIndex = 42
+			c.Parent = listS
+			round(c, 10)
+			local vp = sushiVP(c, k, 56, UDim2.fromOffset(3, 3), true)
+			vp.ZIndex = 43
+			local nm = txt(c, UDim2.new(1, -66, 0, 24), UDim2.fromOffset(62, 6), 15, DARK)
+			nm.Text = Cfg.netaName(k) .. " ×" .. left[k]
+			nm.TextXAlignment = Enum.TextXAlignment.Left
+			nm.TextScaled = true
+			nm.TextStrokeTransparency = 1
+			nm.ZIndex = 43
+			local pl = txt(c, UDim2.new(1, -66, 0, 22), UDim2.fromOffset(62, 32), 16, Color3.fromRGB(40, 150, 60))
+			pl.Text = "+" .. Cfg.sidePct(k) .. "%"
+			pl.TextXAlignment = Enum.TextXAlignment.Left
+			pl.TextStrokeTransparency = 1
+			pl.ZIndex = 43
+			c.Activated:Connect(function()
+				sfx("sfx_tap")
+				ev:FireServer({ t = "shelf", i = sel, k = k })
+				-- つぎの 空いている棚へ
+				local s2 = shelf()
+				for j = 1, Cfg.SHELF_MAX do
+					local jj = ((sel + j - 1) % Cfg.SHELF_MAX) + 1
+					if s2[jj] == "" and jj ~= sel then
+						sel = jj
+						break
+					end
+				end
+			end)
+		end
+	end
+	offB.Activated:Connect(function()
+		sfx("sfx_tap")
+		ev:FireServer({ t = "shelf", i = sel, k = "" })
+	end)
+	function Cine.openShelf()
+		if mode ~= "idle" then
+			return
+		end
+		sfx("sfx_open")
+		local sh = shelf()
+		sel = 1
+		for i = 1, Cfg.SHELF_MAX do
+			if sh[i] == "" then
+				sel = i
+				break
+			end
+		end
+		win.Visible = true
+		draw()
+	end
+	me:GetAttributeChangedSignal("Shelf"):Connect(function()
+		if win.Visible then
+			draw()
+		end
+	end)
+	game:GetService("ProximityPromptService").PromptTriggered:Connect(function(pr)
+		if pr.Name ~= "ShelfPrompt" then
+			return
+		end
+		-- 自分の店の棚だけ
+		local f = pr.Parent and pr.Parent.Parent and pr.Parent.Parent.Parent
+		if f and f:GetAttribute("Owner") == me.UserId then
+			Cine.openShelf()
+		else
+			popText("自分の店の 棚だけ さわれるよ", CREAM)
+		end
+	end)
+	-- ほかの人の店の 棚では ボタンを出さない
+	local acc2 = 0
+	RunService.Heartbeat:Connect(function(dt)
+		acc2 += dt
+		if acc2 < 1 then
+			return
+		end
+		acc2 = 0
+		local w = workspace:FindFirstChild("SF_World")
+		local pf = w and w:FindFirstChild("Plots")
+		if not pf then
+			return
+		end
+		for _, f in pf:GetChildren() do
+			local shf = f:FindFirstChild("Shelf")
+			local ctr = shf and shf:FindFirstChild("Counter")
+			local pp = ctr and ctr:FindFirstChild("ShelfPrompt") :: ProximityPrompt?
+			if pp then
+				pp.Enabled = f:GetAttribute("Owner") == me.UserId and mode == "idle"
 			end
 		end
 	end)

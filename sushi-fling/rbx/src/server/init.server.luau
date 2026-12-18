@@ -21,7 +21,7 @@ if not okW then
 end
 
 -- セーブデータ
-type Prof = { coins: number, best: number, arm: number, was: number, n: number, inv: { [string]: number }, gate: number, lane: number, noren: number, dday: number, streak: number, codes: { [string]: boolean }, boost: number, rcpt: { string }, xs: number, gv: number, geta: { string }, gm: number, yk: number, bank: { number }, bt: number, sk: number, ao: number }
+type Prof = { coins: number, best: number, arm: number, was: number, n: number, inv: { [string]: number }, gate: number, lane: number, noren: number, dday: number, streak: number, codes: { [string]: boolean }, boost: number, rcpt: { string }, xs: number, gv: number, geta: { string }, gm: number, yk: number, bank: { number }, bt: number, sk: number, ao: number, shelf: { string } }
 local store: DataStore? = nil
 local bestStore: OrderedDataStore? = nil
 pcall(function()
@@ -38,7 +38,7 @@ local vipConn: { [number]: boolean } = {}
 local vipTag: (Player) -> ()
 
 local function fresh(): Prof
-	return { coins = 0, best = 0, arm = 0, was = 0, n = 0, inv = {}, gate = 1, lane = 0, noren = 0, dday = 0, streak = 0, codes = {}, boost = 0, rcpt = {}, xs = Cfg.XS, gv = 2, geta = {}, gm = 0, yk = 1, bank = {}, bt = 0, sk = 0, ao = 1 }
+	return { coins = 0, best = 0, arm = 0, was = 0, n = 0, inv = {}, gate = 1, lane = 0, noren = 0, dday = 0, streak = 0, codes = {}, boost = 0, rcpt = {}, xs = Cfg.XS, gv = 2, geta = {}, gm = 0, yk = 1, bank = {}, bt = 0, sk = 0, ao = 1, shelf = {} }
 end
 
 local function fix(d: any): Prof
@@ -169,6 +169,10 @@ local function mul(p: Prof): number
 	if festOn() then
 		m *= 2
 	end
+	-- サイド棚
+	if p.shelf then
+		m *= 1 + Cfg.shelfPct(p.shelf) / 100
+	end
 	return m
 end
 local function laneEff(p: Prof): number
@@ -190,7 +194,7 @@ local function fixGeta(p: Prof)
 	local used: { [string]: number } = {}
 	for i = 1, n do
 		local k = p.geta[i]
-		if type(k) == "string" and k ~= "" and Cfg.parseKey(k) and (used[k] or 0) < (p.inv[k] or 0) then
+		if type(k) == "string" and k ~= "" and Cfg.isSushi(k) and (used[k] or 0) < (p.inv[k] or 0) then
 			used[k] = (used[k] or 0) + 1
 			g[i] = k
 		else
@@ -198,6 +202,21 @@ local function fixGeta(p: Prof)
 		end
 	end
 	p.geta = g
+end
+-- サイド棚：持っている数より 多くは 置けない
+local function fixShelf(p: Prof)
+	local s: { string } = {}
+	local used: { [string]: number } = {}
+	for i = 1, Cfg.SHELF_MAX do
+		local k = p.shelf[i]
+		if type(k) == "string" and k ~= "" and Cfg.isSide(k) and (used[k] or 0) < (p.inv[k] or 0) then
+			used[k] = (used[k] or 0) + 1
+			s[i] = k
+		else
+			s[i] = ""
+		end
+	end
+	p.shelf = s
 end
 -- いちばん強い順に ならべなおす
 local function autoGeta(p: Prof)
@@ -333,6 +352,8 @@ local function send(plr: Player)
 		end
 		fixGeta(p)
 		plr:SetAttribute("Geta", table.concat(p.geta, ","))
+		fixShelf(p)
+		plr:SetAttribute("Shelf", table.concat(p.shelf, ","))
 		plr:SetAttribute("Sucks", p.sk)
 		plr:SetAttribute("AutoP", has(plr.UserId, "auto"))
 		plr:SetAttribute("Dev", plr.UserId == game.CreatorId and game.CreatorType == Enum.CreatorType.User)
@@ -585,6 +606,11 @@ function TR.avail(plr: Player, k: string): number
 	if hold[plr.UserId] == k then
 		n -= 1
 	end
+	for _, x in p.shelf do
+		if x == k then
+			n -= 1
+		end
+	end
 	return math.max(0, n)
 end
 function TR.other(t: Trade, plr: Player): Player
@@ -726,6 +752,14 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 				p.inv[k] = (p.inv[k] or 0) + 1
 				table.insert(got, k)
 			end
+			-- ときどき サイドメニューも（おまつりは 2 倍）
+			if math.random() < Cfg.SIDE_DROP * (if festOn() then 2 else 1) then
+				local _, cai = Cfg.areaAt(Cfg.CUST_X[r.cust])
+				local sp = Cfg.sidePool(cai)
+				local sk = Cfg.keyOf(sp[math.random(1, #sp)], Cfg.rollTier(if r.catchPerfect then 2 else 1))
+				p.inv[sk] = (p.inv[sk] or 0) + 1
+				table.insert(got, sk)
+			end
 		end
 		if got[1] then
 			-- 前に持っていた寿司は 空いた下駄へ（なければ ネタ帳に入ったまま）
@@ -818,7 +852,7 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 		if k and i >= 1 and i <= #p.geta then
 			if k == "" then
 				p.geta[i] = ""
-			elseif Cfg.parseKey(k) then
+			elseif Cfg.isSushi(k) then
 				local used = 0
 				for j, x in p.geta do
 					if x == k and j ~= i then
@@ -851,6 +885,27 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 			else
 				-- もう ぜんぶ置いてある
 				setHold(plr, "")
+			end
+		end
+		send(plr)
+	elseif m.t == "shelf" then
+		-- サイド棚に 置く／はずす
+		local i = if type(m.i) == "number" and m.i == m.i then math.floor(m.i) else 0
+		local k = if type(m.k) == "string" then m.k else nil
+		fixShelf(p)
+		if k and i >= 1 and i <= Cfg.SHELF_MAX then
+			if k == "" then
+				p.shelf[i] = ""
+			elseif Cfg.isSide(k) then
+				local used = 0
+				for j, x in p.shelf do
+					if x == k and j ~= i then
+						used += 1
+					end
+				end
+				if used < (p.inv[k] or 0) then
+					p.shelf[i] = k
+				end
 			end
 		end
 		send(plr)
@@ -944,7 +999,7 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 	elseif m.t == "hold" then
 		-- かばん（下駄に置いていない寿司）から 1 つ手に持つ
 		local k = if type(m.k) == "string" then m.k else ""
-		if k ~= "" and Cfg.parseKey(k) then
+		if k ~= "" and Cfg.isSushi(k) then
 			fixGeta(p)
 			local placed = 0
 			for _, x in p.geta do

@@ -141,20 +141,59 @@ function C.custWho(i: number): Who
 end
 
 -- ネタ（お客さんのお礼でもらう。回転レーンに流すと 1 皿ごとに毎秒コイン）
-export type Neta = { id: string, n: string, inc: number }
+export type Neta = { id: string, n: string, inc: number, side: boolean?, pct: number?, area: number? }
 C.NETA = {
 	{ id = "tamago", n = "たまご", inc = 1 },
 	{ id = "kappa", n = "かっぱ巻き", inc = 1 },
+	{ id = "natto", n = "なっとう巻き", inc = 1 },
+	{ id = "corn", n = "コーン軍艦", inc = 2 },
 	{ id = "inari", n = "いなり", inc = 2 },
+	{ id = "tunamayo", n = "ツナマヨ軍艦", inc = 2 },
+	{ id = "hamburg", n = "ハンバーグ寿司", inc = 3 },
 	{ id = "salmon", n = "サーモン", inc = 4 },
+	{ id = "aburi", n = "炙りチーズサーモン", inc = 4 },
 	{ id = "ebi", n = "えび", inc = 5 },
+	{ id = "aji", n = "あじ", inc = 5 },
 	{ id = "ika", n = "いか", inc = 6 },
+	{ id = "hotate", n = "ほたて", inc = 7 },
+	{ id = "kanikama", n = "かにかま", inc = 8 },
+	{ id = "amaebi", n = "甘えび", inc = 10 },
 	{ id = "maguro", n = "まぐろ", inc = 14 },
 	{ id = "hamachi", n = "はまち", inc = 16 },
+	{ id = "tai", n = "たい", inc = 18 },
+	{ id = "engawa", n = "えんがわ", inc = 20 },
+	{ id = "negitoro", n = "ねぎとろ軍艦", inc = 28 },
+	{ id = "buri", n = "ぶり", inc = 32 },
 	{ id = "tako", n = "たこ", inc = 40 },
+	{ id = "unagi", n = "うなぎ", inc = 45 },
+	{ id = "anago", n = "あなご", inc = 50 },
 	{ id = "otoro", n = "大トロ", inc = 60 },
+	{ id = "chutoro", n = "中トロ", inc = 75 },
+	{ id = "kani", n = "かに", inc = 90 },
+	{ id = "nodoguro", n = "のどぐろ", inc = 130 },
+	{ id = "kinme", n = "金目鯛", inc = 150 },
 	{ id = "uni", n = "うに", inc = 180 },
+	{ id = "hoshi", n = "星くず軍艦", inc = 260 },
 	{ id = "ikura", n = "いくら", inc = 500 },
+	{ id = "tsukimi", n = "月見うずら軍艦", inc = 700 },
+	{ id = "kinpaku", n = "金ぱく大トロ", inc = 1000 },
+	-- サイドメニュー（下駄ではなく 店のサイド棚に置く。店のかせぎが +pct%）
+	{ id = "miso", n = "味噌汁", inc = 0, side = true, pct = 3, area = 1 },
+	{ id = "ocha", n = "緑茶", inc = 0, side = true, pct = 3, area = 1 },
+	{ id = "potato", n = "ポテト", inc = 0, side = true, pct = 4, area = 2 },
+	{ id = "karaage", n = "唐揚げ", inc = 0, side = true, pct = 5, area = 2 },
+	{ id = "chawan", n = "茶碗蒸し", inc = 0, side = true, pct = 6, area = 3 },
+	{ id = "ramune", n = "ラムネ", inc = 0, side = true, pct = 6, area = 3 },
+	{ id = "takoyaki", n = "たこ焼き", inc = 0, side = true, pct = 8, area = 4 },
+	{ id = "arajiru", n = "あら汁", inc = 0, side = true, pct = 8, area = 5 },
+	{ id = "udon", n = "うどん", inc = 0, side = true, pct = 10, area = 6 },
+	{ id = "melon", n = "メロンソーダ", inc = 0, side = true, pct = 10, area = 6 },
+	{ id = "ebiten", n = "えび天", inc = 0, side = true, pct = 12, area = 7 },
+	{ id = "purin", n = "プリン", inc = 0, side = true, pct = 14, area = 8 },
+	{ id = "ramen", n = "ラーメン", inc = 0, side = true, pct = 16, area = 9 },
+	{ id = "matcha", n = "抹茶アイス", inc = 0, side = true, pct = 18, area = 10 },
+	{ id = "ikuradon", n = "いくら丼", inc = 0, side = true, pct = 22, area = 11 },
+	{ id = "parfait", n = "パフェ", inc = 0, side = true, pct = 30, area = 12 },
 } :: { Neta }
 C.NETA_BY = {} :: { [string]: Neta }
 for _, nt in C.NETA do
@@ -162,20 +201,76 @@ for _, nt in C.NETA do
 end
 -- エリアごとにもらえるネタ（前ほど出やすい）
 C.POOL = {
-	{ "tamago", "kappa", "inari" },
-	{ "tamago", "kappa", "inari" },
-	{ "inari", "salmon", "ebi" },
-	{ "salmon", "ebi", "ika" },
-	{ "ebi", "ika", "maguro" },
-	{ "maguro", "hamachi" },
-	{ "maguro", "hamachi", "tako" },
-	{ "tako", "otoro" },
-	{ "tako", "otoro" },
-	{ "otoro", "uni" },
-	{ "uni" },
-	{ "ikura" },
+	{ "tamago", "kappa", "natto", "corn" },
+	{ "inari", "tunamayo", "hamburg", "corn" },
+	{ "inari", "salmon", "aburi" },
+	{ "salmon", "ebi", "aji", "hotate" },
+	{ "ebi", "ika", "kanikama", "amaebi" },
+	{ "maguro", "hamachi", "tai", "engawa" },
+	{ "maguro", "negitoro", "buri", "tako" },
+	{ "tako", "unagi", "anago", "otoro" },
+	{ "otoro", "chutoro", "kani" },
+	{ "otoro", "nodoguro", "kinme", "uni" },
+	{ "uni", "hoshi" },
+	{ "ikura", "tsukimi", "kinpaku" },
 } :: { { string } }
-C.POOL_W = { 6, 3, 1 }
+C.POOL_W = { 6, 3, 1, 1 }
+-- サイドメニュー
+C.SHELF_MAX = 5 -- サイド棚の数
+C.SIDE_DROP = 0.15 -- お礼に サイドが ついてくる 確率（おまつりは 2 倍）
+C.SIDE_TIER = { 1, 1.4, 1.9, 2.6 } -- レアで +% が ふえる
+C.TEISHOKU = 20 -- 棚が 5 つとも ちがう品で うまると さらに +20%
+function C.isSide(k: string): boolean
+	local id = C.parseKey(k)
+	return id ~= nil and C.NETA_BY[id].side == true
+end
+function C.isSushi(k: string): boolean
+	local id = C.parseKey(k)
+	return id ~= nil and C.NETA_BY[id].side ~= true
+end
+-- そのサイドの +%
+function C.sidePct(k: string): number
+	local id, t = C.parseKey(k)
+	if not id or not C.NETA_BY[id].side then
+		return 0
+	end
+	return (C.NETA_BY[id].pct or 0) * C.SIDE_TIER[t + 1]
+end
+-- 棚ぜんぶの +%（定食ボーナスこみ）
+function C.shelfPct(shelf: { string }): (number, boolean)
+	local sum = 0
+	local ids: { [string]: boolean } = {}
+	local kinds = 0
+	for _, k in shelf do
+		if k ~= "" then
+			sum += C.sidePct(k)
+			local id = C.parseKey(k)
+			if id and not ids[id] then
+				ids[id] = true
+				kinds += 1
+			end
+		end
+	end
+	local tei = kinds >= C.SHELF_MAX
+	if tei then
+		sum += C.TEISHOKU
+	end
+	return math.floor(sum * 10 + 0.5) / 10, tei
+end
+-- そのエリアで 出るサイド（そのエリアまでの 新しい 3 つ）
+function C.sidePool(area: number): { string }
+	local l = {}
+	for _, nt in C.NETA do
+		if nt.side and (nt.area or 1) <= area then
+			table.insert(l, nt.id)
+		end
+	end
+	local out = {}
+	for i = math.max(1, #l - 2), #l do
+		table.insert(out, l[i])
+	end
+	return out
+end
 
 -- エリアのゲート（2 番目のエリアから。開けるまで寿司はそこで止まる）
 C.GATE_COST = { 0, 100, 500, 2500, 6000, 12000, 25000, 70000, 150000, 350000, 900000, 2500000 }
@@ -221,7 +316,7 @@ C.TIER_COL = {
 C.TIER_MAX = 3
 C.SIZE_MUL = { 1, 1.5, 2.5, 5 }
 C.SIZE_NAME = { "小", "中", "大", "特大" }
-C.SIZE_SCALE = { 0.75, 1, 1.3, 1.7 }
+C.SIZE_SCALE = { 0.75, 1, 1.7, 3 } -- 大は大きく、特大は ずばぬけて 大きく
 C.GLOW_RATE = 0.025 -- ダイヤの出やすさ（むかしの「光る」）
 function C.parseKey(k: string): (string?, number, number)
 	local id, t, z = string.match(k, "^(%a+)%+(%d)(%d?)$")
@@ -308,7 +403,7 @@ end
 function C.laneList(inv: { [string]: number }, lane: number): { string }
 	local keys = {}
 	for k, n in inv do
-		if n > 0 and C.parseKey(k) then
+		if n > 0 and C.isSushi(k) then
 			table.insert(keys, k)
 		end
 	end
