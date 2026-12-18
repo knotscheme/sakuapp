@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v102"
+verL.Text = "v103"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -6073,17 +6073,21 @@ task.spawn(function()
 		return gf and gf:FindFirstChild("g" .. i) :: BasePart?
 	end
 	local function make(gp: BasePart): BB
+		-- 見た目は ひかえめに：大きさは スタッド（遠いと 小さい）、少し すける
 		local bb = Instance.new("BillboardGui")
-		bb.Size = UDim2.fromOffset(120, 34)
-		bb.StudsOffsetWorldSpace = Vector3.new(0, 4.2, 0)
+		bb.Size = UDim2.fromScale(3.4, 0.85)
+		bb.StudsOffsetWorldSpace = Vector3.new(0, 3.0, 0)
 		bb.LightInfluence = 0
-		bb.MaxDistance = 90
+		bb.MaxDistance = 45
 		bb.Adornee = gp
 		bb.Parent = folder
-		local ic = img(bb, "icCoin", UDim2.fromOffset(28, 28), UDim2.new(0, 2, 0.5, 0), Vector2.new(0, 0.5))
-		local l = txt(bb, UDim2.new(1, -32, 1, 0), UDim2.fromOffset(32, 0), 22, YEL)
+		local ic = img(bb, "icCoin", UDim2.fromScale(0.26, 1), UDim2.new(0, 0, 0.5, 0), Vector2.new(0, 0.5))
+		ic.ImageTransparency = 0.15
+		local l = txt(bb, UDim2.fromScale(0.72, 0.9), UDim2.fromScale(0.28, 0.05), 18, Color3.fromRGB(255, 230, 140))
+		l.TextScaled = true
 		l.TextXAlignment = Enum.TextXAlignment.Left
-		l.TextStrokeTransparency = 0
+		l.TextStrokeTransparency = 0.5
+		l.TextTransparency = 0.1
 		return { bb = bb, l = l, ic = ic, n = 0 }
 	end
 	local acc = 1
@@ -6097,7 +6101,8 @@ task.spawn(function()
 		for _, plr in Players:GetPlayers() do
 			local pi = plr:GetAttribute("Plot")
 			local bs = tostring(plr:GetAttribute("Bank") or "")
-			if type(pi) == "number" and bs ~= "" then
+			-- 自分の店の 分だけ 出す（ほかの店のは じゃまなので 出さない）
+			if plr == me and type(pi) == "number" and bs ~= "" then
 				for i, v in string.split(bs, ",") do
 					local n = tonumber(v) or 0
 					if n >= 1 then
@@ -6114,10 +6119,6 @@ task.spawn(function()
 								e.n = n
 								e.l.Text = Cfg.fmt(n)
 							end
-							-- たくさん たまると 大きく
-							local big = math.clamp(math.log10(math.max(n, 1)) / 6, 0, 1)
-							e.bb.Size = UDim2.fromOffset(110 + 50 * big, 30 + 14 * big)
-							e.l.TextSize = 20 + 10 * big
 						end
 					end
 				end
@@ -6135,7 +6136,7 @@ task.spawn(function()
 		local t = os.clock()
 		for key, e in shown do
 			local ph = (#key % 7) * 0.6
-			e.bb.StudsOffsetWorldSpace = Vector3.new(0, 4.2 + math.sin(t * 2.5 + ph) * 0.25, 0)
+			e.bb.StudsOffsetWorldSpace = Vector3.new(0, 3.0 + math.sin(t * 2 + ph) * 0.1, 0)
 		end
 	end)
 	-- 吸い取った！：コインが 下駄から 体へ飛んでくる
@@ -7536,8 +7537,14 @@ task.spawn(function()
 	local pad = Instance.new("UIPadding")
 	pad.PaddingLeft, pad.PaddingTop = UDim.new(0, 8), UDim.new(0, 8)
 	pad.Parent = listS
-	local offB = btn(win, "はずす", UDim2.fromOffset(160, 44), UDim2.new(0.5, 0, 1, -54), RED, Vector2.new(0.5, 0))
+	local offB = btn(win, "はずす", UDim2.fromOffset(160, 44), UDim2.new(0.5, -175, 1, -54), RED, Vector2.new(0.5, 0))
 	offB.ZIndex = 42
+	local autoS = btn(win, "つよい順に ならべる", UDim2.fromOffset(300, 44), UDim2.new(0.5, 70, 1, -54), GREEN, Vector2.new(0.5, 0))
+	autoS.ZIndex = 42
+	autoS.Activated:Connect(function()
+		sfx("sfx_coin", 0.5)
+		ev:FireServer({ t = "shelfAuto" })
+	end)
 	local sel = 1
 	local function shN(): number
 		return tonumber(me:GetAttribute("ShelfN")) or Cfg.SHELF_START

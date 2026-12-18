@@ -993,6 +993,71 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 			ev:FireClient(plr, { t = "sold", c = got, n = cnt })
 		end
 		send(plr)
+	elseif m.t == "shelfAuto" then
+		-- いちばん +% が 高くなるように 棚を ならべなおす（定食ボーナスも 考える）
+		local N = Cfg.shelfN(p.shl)
+		local hk = hold[uid]
+		local items: { string } = {}
+		for k, c in p.inv do
+			if Cfg.isSide(k) then
+				for _ = 1, c - (if hk == k then 1 else 0) do
+					table.insert(items, k)
+				end
+			end
+		end
+		table.sort(items, function(a, b)
+			local x, y = Cfg.sidePct(a), Cfg.sidePct(b)
+			if x ~= y then
+				return x > y
+			end
+			return a < b
+		end)
+		-- 品ごとの いちばん いいもの
+		local bestOf: { string } = {}
+		local seenId: { [string]: boolean } = {}
+		for _, k in items do
+			local id = Cfg.parseKey(k) :: string
+			if not seenId[id] then
+				seenId[id] = true
+				table.insert(bestOf, k)
+			end
+		end
+		-- ちがう品を d 種 えらんで、のこりは 強い順に つめる。いちばん いい d を さがす
+		local best: { string } = {}
+		local bestV = -1
+		for d = 0, math.min(N, #bestOf) do
+			local pick: { string } = {}
+			local used: { [number]: boolean } = {}
+			for i = 1, d do
+				table.insert(pick, bestOf[i])
+			end
+			local cnt: { [string]: number } = {}
+			for _, k in pick do
+				cnt[k] = (cnt[k] or 0) + 1
+			end
+			for i, k in items do
+				if #pick >= N then
+					break
+				end
+				if (cnt[k] or 0) > 0 then
+					cnt[k] -= 1
+				else
+					table.insert(pick, k)
+				end
+				used[i] = true
+			end
+			local v = Cfg.shelfPct(pick)
+			if v > bestV then
+				bestV, best = v, pick
+			end
+		end
+		local s: { string } = {}
+		for i = 1, N do
+			s[i] = best[i] or ""
+		end
+		p.shelf = s
+		fixShelf(p)
+		send(plr)
 	elseif m.t == "shelfPut" then
 		-- 手に持ったサイドを 空いた棚へ
 		local hk = hold[uid]
