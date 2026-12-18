@@ -135,7 +135,14 @@ local function buildShop()
 	tex(street, Enum.NormalId.Top, "tx_road", Color3.fromRGB(225, 210, 180), 8)
 	-- 通りのちょうちん
 	for x = -14, PLAZA_X0 + 8, -16 do
-		for _, z in { -12.5, 12.5 } do
+		-- 陣地の入口の前はあける
+		local clear = true
+		for _, c in Cfg.PLOTS do
+			if math.abs(x - c.X) < 14 then
+				clear = false
+			end
+		end
+		for _, z in (if clear then { -12.5, 12.5 } else {}) :: { number } do
 			part(Vector3.new(0.4, 7, 0.4), CFrame.new(x, 3.5, z), Color3.fromRGB(110, 80, 55), f)
 			local c = part(Vector3.new(1.6, 1.3, 1.3), CFrame.new(x, 6.6, z) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(235, 70, 50), f, Enum.PartType.Cylinder)
 			c.Material = Enum.Material.Neon

@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v50"
+verL.Text = "v51"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -2966,13 +2966,15 @@ do
 			stroke(b, if i == sel then 3 else 2, if i == sel then Color3.fromRGB(255, 255, 255) else nil)
 			local id, tier = Cfg.parseKey(k)
 			if id then
-				local ic = img(b, "n_" .. id, UDim2.fromScale(0.9, 0.9), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
-				ic.ImageColor3 = Color3.new(1, 1, 1)
+				-- 顔つきの寿司キャラ
+				local vp = sushiVP(b, k, 36, UDim2.fromScale(0.5, 0.5), true)
+				vp.AnchorPoint = Vector2.new(0.5, 0.5)
+				vp.ZIndex = 1
 				if tier > 0 then
 					local s0 = Instance.new("UIStroke")
-					s0.Thickness = 2
+					s0.Thickness = 3
 					s0.Color = tint(tier)
-					s0.Parent = ic
+					s0.Parent = b
 				end
 			end
 			b.Activated:Connect(function()
@@ -3009,12 +3011,13 @@ do
 			r.Parent = listF
 			round(r, 8)
 			if id then
-				local ic = img(r, "n_" .. id, UDim2.fromOffset(38, 38), UDim2.fromOffset(4, 3))
+				local vp = sushiVP(r, k, 42, UDim2.fromOffset(3, 1), true)
+				vp.ZIndex = 1
 				if tier > 0 then
 					local s0 = Instance.new("UIStroke")
 					s0.Thickness = 2
 					s0.Color = tint(tier)
-					s0.Parent = ic
+					s0.Parent = vp
 				end
 			end
 			local nm = txt(r, UDim2.new(1, -56, 0, 22), UDim2.fromOffset(48, 2), 15, DARK)
@@ -3178,5 +3181,70 @@ do
 		wasNear = near
 		bb.Enabled = mode == "idle" and not near
 		ring.Transparency = if near then 0.2 else 0.45
+	end)
+end
+
+-- 陣地の空に 持ち主のアバターの顔（遠くからも見える）
+do
+	local shown: { [number]: number } = {}
+	local bbs: { [number]: BillboardGui } = {}
+	local acc = 1
+	RunService.Heartbeat:Connect(function(dt)
+		acc += dt
+		if acc < 1 then
+			return
+		end
+		acc = 0
+		local w = workspace:FindFirstChild("SF_World")
+		local pf = w and w:FindFirstChild("Plots")
+		if not pf then
+			return
+		end
+		for i, c in Cfg.PLOTS do
+			local f = pf:FindFirstChild("p" .. i)
+			local uid = f and f:GetAttribute("Owner")
+			uid = if type(uid) == "number" then uid else 0
+			if shown[i] ~= uid then
+				shown[i] = uid
+				if bbs[i] then
+					bbs[i]:Destroy()
+					bbs[i] = nil
+				end
+				local owner = if uid ~= 0 then Players:GetPlayerByUserId(uid) else nil
+				if owner and f then
+					local anchor = f:FindFirstChild("Mat") :: BasePart?
+					local bb = Instance.new("BillboardGui")
+					bb.Size = UDim2.fromOffset(150, 180)
+					bb.StudsOffsetWorldSpace = Vector3.new(c.X, 34, c.Z) - (if anchor then anchor.Position else Vector3.zero)
+					bb.Adornee = anchor
+					bb.LightInfluence = 0
+					bb.MaxDistance = 1000
+					bb.AlwaysOnTop = true
+					bb.ResetOnSpawn = false
+					bb.Parent = pgui
+					local ring = Instance.new("Frame")
+					ring.BackgroundColor3 = if owner == me then YEL else CREAM
+					ring.Size = UDim2.fromOffset(130, 130)
+					ring.AnchorPoint = Vector2.new(0.5, 0)
+					ring.Position = UDim2.fromScale(0.5, 0)
+					ring.Parent = bb
+					round(ring, 999)
+					stroke(ring, 4)
+					local face = Instance.new("ImageLabel")
+					face.BackgroundColor3 = Color3.fromRGB(200, 225, 245)
+					face.Size = UDim2.fromOffset(116, 116)
+					face.AnchorPoint = Vector2.new(0.5, 0.5)
+					face.Position = UDim2.fromScale(0.5, 0.5)
+					face.Image = "rbxthumb://type=AvatarHeadShot&id=" .. uid .. "&w=150&h=150"
+					face.Parent = ring
+					round(face, 999)
+					local nm = txt(bb, UDim2.fromOffset(150, 36), UDim2.new(0.5, 0, 0, 136), 22, if owner == me then YEL else Color3.new(1, 1, 1), Vector2.new(0.5, 0))
+					nm.TextStrokeTransparency = 0
+					nm.TextScaled = true
+					nm.Text = owner.DisplayName
+					bbs[i] = bb
+				end
+			end
+		end
 	end)
 end
