@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v82"
+verL.Text = "v83"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -2269,8 +2269,8 @@ do
 						setFace(sm, 1)
 						sl.s = sm
 					end
-					if mine then
-						-- 自分の下駄：寿司があれば つつく、空なら置く
+					if mine and not base then
+						-- 自分の空の下駄だけ「+」ボタン（寿司のある下駄は タップに反応しない＝移動のじゃまをしない）
 						local bb = Instance.new("BillboardGui")
 						bb.Size = UDim2.fromScale(3.2, 3.2)
 						bb.StudsOffset = Vector3.new(0, 1.2, 0)
@@ -2285,21 +2285,7 @@ do
 						b.Size = UDim2.fromScale(1, 1)
 						b.Image = ""
 						b.Parent = bb
-						if base then
-							b.Activated:Connect(function()
-								if tostring(me:GetAttribute("Hold") or "") ~= "" then
-									-- 手に持っている寿司と 入れかえ
-									ev:FireServer({ t = "put", i = i })
-									return
-								end
-								-- つつくと ぴょん（コインは 近づいて 吸い取る）
-								sfx("sfx_lane", 0.5)
-								sl.bump = 1
-								if sl.s then
-									flashFace(sl.s, if math.random() < 0.5 then 4 else 6, 0.6)
-								end
-							end)
-						else
+						do
 							b.BackgroundColor3 = Color3.new(1, 1, 1)
 							b.BackgroundTransparency = 0.25
 							b.Size = UDim2.fromScale(0.55, 0.55)
@@ -2327,8 +2313,7 @@ do
 								if tostring(me:GetAttribute("Hold") or "") ~= "" then
 									ev:FireServer({ t = "put", i = i })
 								elseif sl.k ~= "" then
-									sfx("sfx_lane", 0.5)
-									sl.bump = 1
+									return
 								else
 									sfx("sfx_tap")
 									openGeta(i)
