@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v67"
+verL.Text = "v68"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -1646,6 +1646,8 @@ local function landed()
 	local s = st :: Flight.State
 	mode = "land"
 	local r = Flight.finish(s)
+	-- 上のバーは 飛んでいるあいだだけ
+	barShow(false)
 	info.Visible = true
 	mainL.Text = "…"
 	speedF.Visible = false
