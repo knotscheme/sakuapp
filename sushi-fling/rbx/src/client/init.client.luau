@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v64"
+verL.Text = "v65"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -4046,16 +4046,24 @@ task.spawn(function()
 			for t = 0, bTier do
 				incAt[t] = math.max(1, math.floor(Cfg.incOf(Cfg.keyOf(bid :: string, t, bSize)) * mulN + 0.5))
 			end
-			local nb = Instance.new("BillboardGui")
+			-- 画面の上に出す（玉の すぐ上。画面の外へは はみ出さない）
+			local nb = Instance.new("Frame")
 			nb.Name = "SF_IncBB"
+			nb.BackgroundTransparency = 1
+			nb.AnchorPoint = Vector2.new(0.5, 1)
 			nb.Size = UDim2.fromOffset(460, 170)
-			nb.SizeOffset = Vector2.new(0, -0.62)
-			nb.StudsOffsetWorldSpace = Vector3.new(0, -baseSize * 0.55, 0)
-			nb.AlwaysOnTop = true
-			nb.LightInfluence = 0
-			nb.MaxDistance = 1000
-			nb.Adornee = orb
-			nb.Parent = orb
+			nb.Position = UDim2.fromScale(0.5, 0.4)
+			nb.Parent = rg
+			table.insert(trash, nb)
+			local function placeNum()
+				local vs = cam.ViewportSize
+				local top = orb.Position + Vector3.new(0, orb.Size.Y * 0.5 + 0.2, 0)
+				local v = cam:WorldToViewportPoint(top)
+				local x = math.clamp(v.X, math.min(240, vs.X * 0.5), math.max(vs.X - 240, vs.X * 0.5))
+				-- 下は 画面の 7 割まで、上は 黒帯の下（数字が 全部見える高さ）
+				local y = math.clamp(v.Y, math.min(vs.Y * 0.14 + 170, vs.Y * 0.7), vs.Y * 0.7)
+				nb.Position = UDim2.fromOffset(x, y)
+			end
 			-- うしろの 光のすじ（くるくる回る）
 			local rays = Instance.new("Frame")
 			rays.BackgroundTransparency = 1
@@ -4260,10 +4268,11 @@ task.spawn(function()
 				local sh = Vector3.new(math.random() - 0.5, math.random() - 0.5, 0) * (0.12 * (cur - 1) + 0.5 * pop + 0.15 * pump)
 				cam.CFrame = CFrame.lookAt(cam.CFrame.Position:Lerp(camD, 0.06) + sh, P + Vector3.new(0, y * 0.85, 0))
 				cam.FieldOfView = 60 - 8 * k - 2.5 * pump
+				placeNum()
 			end)
 			-- とばしても 最後の数に
 			setNum(incAt[bTier], 64)
-			nb.Enabled = false
+			nb.Visible = false
 			if token ~= my then
 				return
 			end
