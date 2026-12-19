@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v148"
+verL.Text = "v149"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -283,7 +283,7 @@ upF.Position = UDim2.fromScale(0.5, 0.36)
 upF.Visible = false
 upF.Parent = ui
 local upT = txt(upF, UDim2.new(1, 0, 0, 34), UDim2.new(), 26, YEL)
-upT.Text = "強化屋"
+upT.Text = "板前道場"
 upT.TextStrokeTransparency = 0
 local function card(x: number, y: number, icon: string): (ImageButton, TextLabel)
 	local b = Instance.new("ImageButton")
@@ -3856,7 +3856,7 @@ do
 			e.Text = "まだネタがない。お客さんに届けて もらおう"
 		end
 		local k0 = g[sel] or ""
-		infoL.Text = sel .. " 番の下駄：" .. (if k0 ~= "" then Cfg.netaName(k0) else "あいている") .. "\n下駄 " .. #g .. " まい（強化屋で ふやせる）"
+		infoL.Text = sel .. " 番の下駄：" .. (if k0 ~= "" then Cfg.netaName(k0) else "あいている") .. "\n下駄 " .. #g .. " まい（板前道場で ふやせる）"
 	end
 	offB.Activated:Connect(function()
 		ev:FireServer({ t = "geta", i = sel, k = "" })
@@ -6201,7 +6201,7 @@ end)
 
 -- ===== 強化屋（みんなで使うお店）の窓：うで力・わさび・下駄・のれん分け =====
 task.spawn(function()
-	local upW = panel(660, 470, "強化屋", 30)
+	local upW = panel(660, 470, "板前道場", 30)
 	-- つぎのステージ（上に 小さく）
 	local nextL = txt(upW, UDim2.new(1, -40, 0, 24), UDim2.fromOffset(20, 48), 17, CREAM)
 	nextL.RichText = true
@@ -7951,7 +7951,7 @@ task.spawn(function()
 		-- 光の 柱：ランクが 高いほど こく
 		if beam then
 			beam.Color = Cfg.TIER_COL[tier + 1] or Color3.new(1, 1, 1)
-			beam.LocalTransparencyModifier = ({ 0.6, 0.35, 0.15, 0 })[tier + 1] or 0.5
+			beam.LocalTransparencyModifier = ({ 0.5, 0.3, 0.15, 0 })[tier + 1] or 0.4
 		end
 		local sm = makeSushi(true, id, false)
 		for _, d in sm:GetDescendants() do
@@ -9399,7 +9399,7 @@ end)
 -- 1 行に 1 しゅるい。「1こ売る」「ぜんぶ売る」（ぜんぶは 2 回 タップで 売る）。下に「いらない分を まとめて売る」
 task.spawn(function()
 	local W, H = 720, 500
-	local sf = panel(W, H, "買取屋　寿司を 売って コインに", 30)
+	local sf = panel(W, H, "寿司問屋　寿司を おろして コインに", 30)
 	local note = txt(sf, UDim2.new(1, -30, 0, 22), UDim2.fromOffset(15, 46), 15, Color3.fromRGB(255, 240, 200))
 	note.Text = "下駄・棚に 置いている分と 手に持っている分は 売れません"
 	note.ZIndex = 31
