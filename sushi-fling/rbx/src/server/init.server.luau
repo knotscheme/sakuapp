@@ -45,7 +45,7 @@ if not okW then
 end
 
 -- セーブデータ
-type Prof = { coins: number, best: number, arm: number, was: number, n: number, inv: { [string]: number }, gate: number, lane: number, noren: number, dday: number, streak: number, codes: { [string]: boolean }, boost: number, rcpt: { string }, xs: number, gv: number, geta: { string }, gm: number, yk: number, bank: { number }, bt: number, sk: number, ao: number, shelf: { string }, shl: number }
+type Prof = { coins: number, best: number, arm: number, was: number, n: number, inv: { [string]: number }, gate: number, lane: number, noren: number, dday: number, streak: number, codes: { [string]: boolean }, boost: number, rcpt: { string }, xs: number, gv: number, geta: { string }, gm: number, yk: number, bank: { number }, bt: number, sk: number, ao: number, shelf: { string }, shl: number, lk: { [string]: boolean } }
 local store: DataStore? = nil
 local bestStore: OrderedDataStore? = nil
 pcall(function()
@@ -62,7 +62,7 @@ local vipConn: { [number]: boolean } = {}
 local vipTag: (Player) -> ()
 
 local function fresh(): Prof
-	return { coins = 0, best = 0, arm = 0, was = 0, n = 0, inv = {}, gate = 1, lane = 0, noren = 0, dday = 0, streak = 0, codes = {}, boost = 0, rcpt = {}, xs = Cfg.XS, gv = 2, geta = {}, gm = 0, yk = 1, bank = {}, bt = 0, sk = 0, ao = 1, shelf = {}, shl = 0 }
+	return { coins = 0, best = 0, arm = 0, was = 0, n = 0, inv = {}, gate = 1, lane = 0, noren = 0, dday = 0, streak = 0, codes = {}, boost = 0, rcpt = {}, xs = Cfg.XS, gv = 2, geta = {}, gm = 0, yk = 1, bank = {}, bt = 0, sk = 0, ao = 1, shelf = {}, shl = 0, lk = {} }
 end
 
 local function fix(d: any): Prof
@@ -137,6 +137,16 @@ local function fix(d: any): Prof
 		end
 	end
 	p.rcpt = rc
+	-- 登録（売らない 寿司）
+	local lk = {}
+	local nlk = 0
+	for k, v in p.lk do
+		if type(k) == "string" and v == true and Cfg.parseKey(k) and nlk < 300 then
+			lk[k] = true
+			nlk += 1
+		end
+	end
+	p.lk = lk
 	return p
 end
 
@@ -1063,13 +1073,44 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 			end
 		end
 		send(plr)
-	elseif m.t == "sell" or m.t == "sellExtra" then
+	elseif m.t == "lock" then
+		-- 登録：売らない 寿司に する / はずす
+		local k = if type(m.k) == "string" then m.k else ""
+		if Cfg.parseKey(k) then
+			if p.lk[k] then
+				p.lk[k] = nil
+			else
+				local n = 0
+				for _ in p.lk do
+					n += 1
+				end
+				if n < 300 then
+					p.lk[k] = true
+				end
+			end
+			send(plr)
+		end
+	elseif m.t == "sell" or m.t == "sellExtra" or m.t == "sellMany" then
 		-- 寿司・サイドを 売って コインに（下駄・棚・手の分は 売らない。トレード中は だめ）
 		if TR.by[uid] then
 			return
 		end
 		local list: { [string]: number } = {}
-		if m.t == "sell" then
+		if m.t == "sellMany" then
+			-- えらんだ しゅるいを まとめて（登録した 寿司は 売らない）
+			if type(m.ks) == "table" then
+				local c = 0
+				for _, k in m.ks do
+					c += 1
+					if c > 400 then
+						break
+					end
+					if type(k) == "string" and Cfg.parseKey(k) and not p.lk[k] then
+						list[k] = 9999
+					end
+				end
+			end
+		elseif m.t == "sell" then
 			local k = if type(m.k) == "string" then m.k else ""
 			local n = if type(m.n) == "number" and m.n == m.n then math.floor(m.n) else 1
 			if Cfg.parseKey(k) then
@@ -1078,7 +1119,7 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 		else
 			-- いらない分：1 種類ごとに 3 つ（合体用）を のこして あとを 売る
 			for k in p.inv do
-				if Cfg.parseKey(k) then
+				if Cfg.parseKey(k) and not p.lk[k] then
 					list[k] = math.max(0, TR.avail(plr, k) - 3)
 				end
 			end

@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v152"
+verL.Text = "v153"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -9399,35 +9399,12 @@ task.spawn(function()
 	end)
 end)
 
--- ===== 買取屋（通りの奥）：わかりやすい 売る画面 =====
--- 1 行に 1 しゅるい。「1こ売る」「ぜんぶ売る」（ぜんぶは 2 回 タップで 売る）。下に「いらない分を まとめて売る」
+-- ===== 寿司問屋：かばんと 同じ カードを タップで えらんで、まとめて 売る =====
+-- 「登録」した 寿司は えらべない（売らない）。右下：「登録以外を ぜんぶ えらぶ」と「売る」
 task.spawn(function()
-	local W, H = 720, 500
-	local sf = panel(W, H, "寿司問屋　寿司を おろして コインに", 30)
-	local note = txt(sf, UDim2.new(1, -30, 0, 22), UDim2.fromOffset(15, 46), 15, Color3.fromRGB(255, 240, 200))
-	note.Text = "下駄・棚に 置いている分と 手に持っている分は 売れません"
-	note.ZIndex = 31
-	local sc = Instance.new("ScrollingFrame")
-	sc.BackgroundTransparency = 1
-	sc.BorderSizePixel = 0
-	sc.Size = UDim2.new(1, -30, 1, -160)
-	sc.Position = UDim2.fromOffset(15, 72)
-	sc.ScrollBarThickness = 8
-	sc.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	sc.CanvasSize = UDim2.new()
-	sc.ZIndex = 31
-	sc.Parent = sf
-	local lay = Instance.new("UIListLayout")
-	lay.Padding = UDim.new(0, 6)
-	lay.SortOrder = Enum.SortOrder.LayoutOrder
-	lay.Parent = sc
-	local extraB, extraL = btn(sf, "", UDim2.new(1, -30, 0, 66), UDim2.new(0.5, 0, 1, -12), Color3.fromRGB(230, 150, 40), Vector2.new(0.5, 1))
-	extraB.ZIndex = 32
-	for _, d in extraB:GetDescendants() do
-		if d:IsA("GuiObject") then
-			d.ZIndex = 33
-		end
-	end
+	local W, H = 840, 470
+	local sf = panel(W, H, "寿司問屋　いらない寿司を おろして コインに", 30)
+	local BR = Color3.fromRGB(122, 74, 34)
 	local function zi(o: Instance, z: number)
 		for _, d in o:GetDescendants() do
 			if d:IsA("GuiObject") then
@@ -9438,6 +9415,65 @@ task.spawn(function()
 			o.ZIndex = z
 		end
 	end
+	-- 上：しゅるいの タブ
+	local TABS: { { n: string, t: number } } = { { n = "ぜんぶ", t = -2 }, { n = "ふつう", t = 0 }, { n = "ゴールド", t = 1 }, { n = "ダイヤ", t = 2 }, { n = "虹", t = 3 }, { n = "サイド", t = -1 } }
+	local tab = -2
+	local tabBs: { TextButton } = {}
+	local draw: () -> () = function() end
+	for i, t in TABS do
+		local b, l = btn(sf, t.n, UDim2.fromOffset(92, 34), UDim2.fromOffset(16 + (i - 1) * 98, 46), CREAM)
+		l.TextSize = 16
+		zi(b, 32)
+		tabBs[i] = b
+		b.Activated:Connect(function()
+			sfx("sfx_tap", 0.5)
+			tab = t.t
+			draw()
+		end)
+	end
+	local hint = txt(sf, UDim2.fromOffset(170, 34), UDim2.new(1, -16, 0, 46), 13, Color3.fromRGB(255, 240, 200), Vector2.new(1, 0))
+	hint.Text = "かせぎが 少ない じゅん\n「登録」で 売らない"
+	hint.ZIndex = 31
+	local sc = Instance.new("ScrollingFrame")
+	sc.BackgroundTransparency = 1
+	sc.BorderSizePixel = 0
+	sc.Size = UDim2.new(1, -24, 1, -160)
+	sc.Position = UDim2.fromOffset(12, 86)
+	sc.ScrollBarThickness = 8
+	sc.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	sc.CanvasSize = UDim2.new()
+	sc.ZIndex = 31
+	sc.Parent = sf
+	local grid = Instance.new("UIGridLayout")
+	grid.CellSize = UDim2.fromOffset(124, 150)
+	grid.CellPadding = UDim2.fromOffset(8, 8)
+	grid.SortOrder = Enum.SortOrder.LayoutOrder
+	grid.Parent = sc
+	local gp = Instance.new("UIPadding")
+	gp.PaddingLeft, gp.PaddingTop = UDim.new(0, 6), UDim.new(0, 4)
+	gp.Parent = sc
+	-- 下の バー
+	local bar = Instance.new("Frame")
+	bar.BackgroundColor3 = CREAM
+	bar.Size = UDim2.new(1, -390, 0, 60)
+	bar.Position = UDim2.new(0, 12, 1, -70)
+	bar.ZIndex = 31
+	bar.Parent = sf
+	round(bar, 14)
+	stroke(bar, 3, BR)
+	local sumL = txt(bar, UDim2.new(1, -20, 1, 0), UDim2.fromOffset(10, 0), 18, Color3.fromRGB(70, 40, 25))
+	sumL.TextStrokeTransparency = 1
+	sumL.RichText = true
+	sumL.TextXAlignment = Enum.TextXAlignment.Left
+	sumL.TextWrapped = true
+	sumL.ZIndex = 32
+	local allB, allL = btn(sf, "", UDim2.fromOffset(170, 60), UDim2.new(1, -200, 1, -10), Color3.fromRGB(60, 140, 215), Vector2.new(1, 1))
+	allL.TextSize = 17
+	zi(allB, 32)
+	local sellB, sellL = btn(sf, "売る", UDim2.fromOffset(176, 60), UDim2.new(1, -12, 1, -10), Color3.fromRGB(230, 150, 40), Vector2.new(1, 1))
+	sellL.TextSize = 26
+	zi(sellB, 32)
+
 	local function avail(): { [string]: number }
 		local placed: { [string]: number } = {}
 		for _, at in { "Geta", "Shelf" } do
@@ -9457,101 +9493,203 @@ task.spawn(function()
 		end
 		return out
 	end
-	local armed = "" -- 「ぜんぶ売る」を 1 回 おした しゅるい
-	local armedAll = false
-	local function draw()
+	local function locked(k: string): boolean
+		return prof ~= nil and prof.lk ~= nil and prof.lk[k] == true
+	end
+	local function tierOf(k: string): number
+		if Cfg.isSide(k) then
+			return -1
+		end
+		local _, t = Cfg.parseKey(k)
+		return t
+	end
+	local sel: { [string]: boolean } = {}
+	local armedSell = false
+	local function selected(av: { [string]: number }): ({ string }, number, number, boolean)
+		local ks, n, c, rare = {}, 0, 0, false
+		for k in sel do
+			local a = av[k]
+			if a and not locked(k) then
+				table.insert(ks, k)
+				n += a
+				c += Cfg.sellPrice(k) * a
+				local _, t, z = Cfg.parseKey(k)
+				if (t or 0) >= 2 or z == 4 then
+					rare = true
+				end
+			end
+		end
+		return ks, n, c, rare
+	end
+	draw = function()
 		for _, c in sc:GetChildren() do
 			if c:IsA("GuiObject") then
 				c:Destroy()
 			end
 		end
+		for i, b in tabBs do
+			local on = TABS[i].t == tab
+			b.BackgroundColor3 = if on then BR else CREAM
+			local l = b:FindFirstChildWhichIsA("TextLabel", true)
+			if l then
+				l.TextColor3 = if on then Color3.new(1, 1, 1) else BR
+			end
+		end
 		local av = avail()
+		for k in sel do
+			if not av[k] or locked(k) then
+				sel[k] = nil
+			end
+		end
 		local keys: { string } = {}
 		for k in av do
-			table.insert(keys, k)
+			local t = tierOf(k)
+			if tab == -2 or t == tab then
+				table.insert(keys, k)
+			end
 		end
-		-- 寿司を 先に、高い 順
+		-- 寿司を 先に、かせぎが 少ない じゅん（売りやすい ものが 前）
 		table.sort(keys, function(a, b)
 			local sa, sb = Cfg.isSide(a), Cfg.isSide(b)
 			if sa ~= sb then
 				return not sa
 			end
-			local pa, pb = Cfg.sellPrice(a), Cfg.sellPrice(b)
-			if pa ~= pb then
-				return pa > pb
+			local va = if sa then Cfg.sidePct(a) else Cfg.incOf(a)
+			local vb = if sb then Cfg.sidePct(b) else Cfg.incOf(b)
+			if va ~= vb then
+				return va < vb
 			end
 			return a < b
 		end)
-		local extraN, extraC = 0, 0
 		for i, k in keys do
 			local n = av[k]
-			local price = Cfg.sellPrice(k)
-			if n > 3 then
-				extraN += n - 3
-				extraC += (n - 3) * price
-			end
-			local row = Instance.new("Frame")
-			row.BackgroundColor3 = CREAM
-			row.Size = UDim2.new(1, -12, 0, 72)
-			row.LayoutOrder = i
-			row.ZIndex = 31
-			row.Parent = sc
-			round(row, 12)
-			skin(row, "ui_card")
-			sushiVP(row, k, 64, UDim2.fromOffset(6, 4), true)
-			local l = txt(row, UDim2.new(0, 260, 1, 0), UDim2.fromOffset(78, 0), 18, Color3.fromRGB(80, 45, 20))
-			l.TextStrokeTransparency = 1
-			l.RichText = true
-			l.TextXAlignment = Enum.TextXAlignment.Left
-			l.TextWrapped = true
-			l.ZIndex = 32
-			l.Text = Cfg.netaName(k) .. "　<font color=\"#7A4A1E\">× " .. n .. "</font>\n<font size=\"15\" color=\"#2E9640\">1こ " .. Cfg.fmt(price) .. " コイン</font>"
-			local b1 = btn(row, "1こ 売る", UDim2.fromOffset(110, 50), UDim2.new(1, -196, 0.5, 0), Color3.fromRGB(60, 150, 220), Vector2.new(1, 0.5))
-			zi(b1, 33)
-			b1.Activated:Connect(function()
-				ev:FireServer({ t = "sell", k = k, n = 1 })
+			local isL = locked(k)
+			local isS = sel[k] == true
+			local card = Instance.new("TextButton")
+			card.Text = ""
+			card.AutoButtonColor = false
+			card.BackgroundColor3 = if isL then Color3.fromRGB(225, 215, 200) else Color3.fromRGB(255, 248, 234)
+			card.LayoutOrder = i
+			card.ZIndex = 32
+			card.Parent = sc
+			round(card, 14)
+			stroke(card, if isS then 5 else 2, if isS then RED else Color3.fromRGB(200, 165, 120))
+			local box = Instance.new("Frame")
+			box.BackgroundTransparency = 1
+			box.Size = UDim2.fromOffset(76, 76)
+			box.Position = UDim2.fromOffset(24, 4)
+			box.ZIndex = 33
+			box.Parent = card
+			local vp = sushiVP(box, k, 76, UDim2.new(), true)
+			vp.ZIndex = 33
+			Cfg.cellInfo(box, k, 76, 33, mulN)
+			local cnt = txt(card, UDim2.fromOffset(40, 22), UDim2.fromOffset(5, 5), 15, Color3.new(1, 1, 1))
+			cnt.BackgroundTransparency = 0
+			cnt.BackgroundColor3 = Color3.fromRGB(60, 36, 20)
+			cnt.Text = "×" .. n
+			cnt.ZIndex = 36
+			round(cnt, 8)
+			local nm = txt(card, UDim2.new(1, -8, 0, 20), UDim2.fromOffset(4, 81), 16, Color3.fromRGB(70, 40, 25))
+			nm.TextStrokeTransparency = 1
+			nm.TextScaled = true
+			nm.Text = Cfg.netaName(k)
+			nm.ZIndex = 33
+			local pr = txt(card, UDim2.new(1, -8, 0, 18), UDim2.fromOffset(4, 101), 14, Color3.fromRGB(185, 80, 40))
+			pr.TextStrokeTransparency = 1
+			pr.Text = "1こ " .. Cfg.fmt(Cfg.sellPrice(k)) .. " コイン"
+			pr.ZIndex = 33
+			-- 登録ボタン（売らない しるし）
+			local lb, ll = btn(card, if isL then "登録中" else "登録", UDim2.new(1, -14, 0, 24), UDim2.new(0.5, 0, 1, -4), if isL then Color3.fromRGB(215, 160, 30) else Color3.fromRGB(150, 140, 130), Vector2.new(0.5, 1))
+			ll.TextSize = 14
+			zi(lb, 34)
+			lb.Activated:Connect(function()
+				sfx("sfx_tap", 0.5)
+				sel[k] = nil
+				ev:FireServer({ t = "lock", k = k })
 			end)
-			local isArmed = armed == k
-			local bAll, lAll = btn(row, if isArmed then "もう一度で 売る" else "ぜんぶ 売る\n+" .. Cfg.fmt(price * n), UDim2.fromOffset(176, 50), UDim2.new(1, -10, 0.5, 0), if isArmed then RED else Color3.fromRGB(230, 150, 40), Vector2.new(1, 0.5))
-			lAll.TextSize = 16
-			zi(bAll, 33)
-			bAll.Activated:Connect(function()
-				if armed == k then
-					armed = ""
-					ev:FireServer({ t = "sell", k = k, n = n })
-				else
-					armed = k
-					armedAll = false
-					draw()
+			if isS then
+				local ck = txt(card, UDim2.fromOffset(28, 28), UDim2.new(1, -5, 0, 5), 18, Color3.new(1, 1, 1), Vector2.new(1, 0))
+				ck.BackgroundTransparency = 0
+				ck.BackgroundColor3 = RED
+				ck.Text = "✓"
+				ck.ZIndex = 37
+				round(ck, 14)
+			end
+			if isL then
+				card.BackgroundTransparency = 0.15
+			end
+			card.Activated:Connect(function()
+				if isL then
+					popText("「登録」した 寿司は 売らないよ", Color3.fromRGB(255, 220, 120), "fxSpark")
+					return
 				end
+				sfx("sfx_tap", 0.5)
+				sel[k] = if sel[k] then nil else true
+				armedSell = false
+				draw()
 			end)
 		end
 		if #keys == 0 then
-			local e = txt(sc, UDim2.new(1, 0, 0, 80), UDim2.new(), 20, Color3.fromRGB(255, 240, 200))
+			local e = txt(sc, UDim2.fromOffset(400, 60), UDim2.new(), 20, Color3.fromRGB(255, 240, 200))
 			e.Text = "売れる 寿司が ありません"
 			e.ZIndex = 32
 		end
-		extraB.Visible = extraN > 0
-		extraL.TextSize = 19
-		extraL.Text = if armedAll then "もう一度 おすと 売る（" .. extraN .. " こ +" .. Cfg.fmt(extraC) .. "）" else "いらない分を まとめて売る（" .. extraN .. " こ +" .. Cfg.fmt(extraC) .. "）\n1 しゅるい 3 こ（合体用）は のこす"
-		extraB.BackgroundColor3 = if armedAll then RED else Color3.fromRGB(230, 150, 40)
-	end
-	extraB.Activated:Connect(function()
-		if armedAll then
-			armedAll = false
-			ev:FireServer({ t = "sellExtra" })
-		else
-			armedAll = true
-			armed = ""
-			draw()
+		-- 下の バー
+		local ks, n, c, rare = selected(av)
+		local canAll = false
+		for k in av do
+			if not locked(k) and not sel[k] then
+				canAll = true
+			end
 		end
+		sumL.Text = if #ks == 0 then "カードを タップして 売る 寿司を えらぶ" else "えらんだ分：<b>" .. #ks .. " しゅるい " .. n .. " こ</b>\n→ <font color=\"#B8502A\"><b>+" .. Cfg.fmt(c) .. " コイン</b></font>"
+		allL.Text = if canAll then "登録以外を\nぜんぶ えらぶ" else "えらぶのを\nやめる"
+		sellB.BackgroundColor3 = if #ks == 0 then Color3.fromRGB(175, 135, 100) elseif armedSell then Color3.fromRGB(205, 45, 30) else Color3.fromRGB(230, 150, 40)
+		sellL.Text = if armedSell then "もう一度で\n売る" else "売る"
+		sellL.TextSize = if armedSell then 19 else 26
+		_ = rare
+	end
+	allB.Activated:Connect(function()
+		sfx("sfx_tap", 0.5)
+		local av = avail()
+		local canAll = false
+		for k in av do
+			if not locked(k) and not sel[k] then
+				canAll = true
+			end
+		end
+		sel = {}
+		if canAll then
+			for k in av do
+				if not locked(k) then
+					sel[k] = true
+				end
+			end
+		end
+		armedSell = false
+		draw()
 	end)
-	-- 持ち物が かわったときだけ 描きなおす
+	sellB.Activated:Connect(function()
+		local ks, _, _, rare = selected(avail())
+		if #ks == 0 then
+			return
+		end
+		-- ダイヤ・虹・特大が 入っているときは もう一度 おして たしかめる
+		if rare and not armedSell then
+			armedSell = true
+			draw()
+			return
+		end
+		armedSell = false
+		sel = {}
+		ev:FireServer({ t = "sellMany", ks = ks })
+	end)
+	-- 持ち物・登録が かわったときだけ 描きなおす
 	local lastSig = ""
 	local function sig(): string
 		local t = {}
 		for k, n in avail() do
-			table.insert(t, k .. "=" .. n)
+			table.insert(t, k .. "=" .. n .. (if locked(k) then "L" else ""))
 		end
 		table.sort(t)
 		return table.concat(t, ",")
@@ -9581,7 +9719,8 @@ task.spawn(function()
 		if pr.Name == "SellPrompt" and mode == "idle" then
 			sellAt = if pr.Parent and pr.Parent:IsA("BasePart") then pr.Parent else nil
 			sfx("sfx_open")
-			armed, armedAll = "", false
+			sel, armedSell = {}, false
+			tab = -2
 			sf.Visible = true
 			lastSig = sig()
 			draw()
