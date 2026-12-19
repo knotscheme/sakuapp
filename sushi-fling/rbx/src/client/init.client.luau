@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v126"
+verL.Text = "v127"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -8512,18 +8512,12 @@ task.spawn(function()
 	sg.Brightness = 1.4
 	sg.ClipsDescendants = true
 	sg.Parent = screen
-	local sky = Instance.new("Frame")
-	sky.Size = UDim2.fromScale(1, 1)
-	sky.BorderSizePixel = 0
-	sky.BackgroundColor3 = Color3.new(1, 1, 1)
-	sky.Parent = sg
-	local grad = Instance.new("UIGradient")
-	grad.Rotation = 90
-	grad.Color = ColorSequence.new(Color3.fromRGB(90, 170, 245), Color3.fromRGB(205, 235, 255))
-	grad.Parent = sky
+	-- 空の色は 映像の 背景で（別の 板を 重ねると、映像の 上に かぶさって 見えなくなる ことがある）
 	local vp = Instance.new("ViewportFrame")
 	vp.Size = UDim2.fromScale(1, 1)
-	vp.BackgroundTransparency = 1
+	vp.BackgroundColor3 = Color3.fromRGB(140, 200, 250)
+	vp.BackgroundTransparency = 0
+	vp.ZIndex = 1
 	vp.Ambient = Color3.fromRGB(170, 170, 170)
 	vp.LightColor = Color3.fromRGB(255, 250, 240)
 	vp.LightDirection = Vector3.new(-0.5, -1, -0.4)
