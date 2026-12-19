@@ -143,6 +143,16 @@ local function checkPasses(plr: Player)
 			end
 		end
 	end
+	-- コードで もらった パス（VIP など）
+	local p = profs[plr.UserId]
+	if p then
+		for c in p.codes do
+			local cd = Cfg.CODES[c]
+			if cd and cd.pass then
+				o[cd.pass] = true
+			end
+		end
+	end
 end
 local function evNow(): string
 	return Cfg.eventKey(os.time())
@@ -1248,7 +1258,13 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 			if cd.neta then
 				addNeta(p, cd.neta, 1)
 			end
-			local msg = if cd.neta then Cfg.netaName(cd.neta) .. " をもらった！" else (cd.coins or 0) .. " コインもらった！"
+			if cd.pass then
+				local o = owns[plr.UserId] or {}
+				owns[plr.UserId] = o
+				o[cd.pass] = true
+				vipTag(plr)
+			end
+			local msg = if cd.pass then "VIP に なった！" elseif cd.neta then Cfg.netaName(cd.neta) .. " をもらった！" else (cd.coins or 0) .. " コインもらった！"
 			ev:FireClient(plr, { t = "codeRes", ok = true, msg = msg })
 			send(plr)
 		end

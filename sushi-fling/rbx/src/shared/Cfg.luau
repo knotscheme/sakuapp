@@ -518,7 +518,9 @@ C.CODES = {
 	SUSHI = { coins = 1000 },
 	TOBASHI = { neta = "salmon+2" },
 	WASABI = { coins = 3000 },
-} :: { [string]: { coins: number?, neta: string? } }
+	-- VIP を ずっと使える（パスを買ったのと 同じ）。人に 教えるときだけ 使う
+	VIPSUSHI8K = { pass = "vip" },
+} :: { [string]: { coins: number?, neta: string?, pass: string? } }
 
 -- コイン
 C.DIST_COIN = 0.1 -- 1m あたり
