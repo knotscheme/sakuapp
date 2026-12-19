@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v134"
+verL.Text = "v135"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -9009,8 +9009,8 @@ task.spawn(function()
 			b.Visible = false
 			return
 		end
-		b.Visible = true
 		local ok = prof.gate >= Cfg.NOREN_GATE
+		b.Visible = ok
 		local nx = (prof.noren or 0) + 2
 		if ok then
 			b.BackgroundColor3 = Color3.fromRGB(240, 170, 30)
