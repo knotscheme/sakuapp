@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v136"
+verL.Text = "v137"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -8574,7 +8574,7 @@ task.spawn(function()
 	nameL.TextXAlignment = Enum.TextXAlignment.Left
 	local distT = lab(UDim2.fromOffset(420, 90), UDim2.new(1, -24, 0, 6), 80, Color3.fromRGB(255, 225, 90), Vector2.new(1, 0))
 	distT.TextXAlignment = Enum.TextXAlignment.Right
-	local rareT = lab(UDim2.new(1, 0, 0, 60), UDim2.new(0, 0, 1, -16), 44, Color3.new(1, 1, 1), Vector2.new(0, 1))
+	local rareT = lab(UDim2.new(1, 0, 0, 60), UDim2.new(0, 0, 1, -40), 44, Color3.new(1, 1, 1), Vector2.new(0, 1))
 	local bigT = lab(UDim2.new(1, 0, 0, 120), UDim2.fromScale(0, 0.5), 96, Color3.fromRGB(255, 230, 90), Vector2.new(0, 0.5))
 	local idleT = lab(UDim2.new(1, 0, 0, 80), UDim2.fromScale(0, 0.62), 40, Color3.new(1, 1, 1), Vector2.new(0, 0.5))
 	idleT.Text = "つぎの 一投を まっています…"
@@ -8633,13 +8633,13 @@ task.spawn(function()
 	-- 寿司（しゃり＋ネタの 絵）と 軌跡の 点
 	local trail: { Frame } = {}
 	for i = 1, 10 do
-		local d = fr(world, UDim2.fromOffset(14 - i, 14 - i), UDim2.new(), Color3.new(1, 1, 1), 6, Vector2.new(0.5, 0.5))
+		local d = fr(world, UDim2.fromOffset(26 - i * 2, 26 - i * 2), UDim2.new(), Color3.new(1, 1, 1), 6, Vector2.new(0.5, 0.5))
 		d.BackgroundTransparency = 0.2 + i * 0.07
 		Instance.new("UICorner", d).CornerRadius = UDim.new(1, 0)
 		trail[i] = d
 	end
 	local hist: { Vector2 } = {}
-	local sus = fr(world, UDim2.fromOffset(84, 40), UDim2.new(), Color3.fromRGB(250, 248, 240), 8, Vector2.new(0.5, 0.5))
+	local sus = fr(world, UDim2.fromOffset(120, 54), UDim2.new(), Color3.fromRGB(250, 248, 240), 8, Vector2.new(0.5, 0.5))
 	Instance.new("UICorner", sus).CornerRadius = UDim.new(0, 14)
 	local susS = Instance.new("UIStroke")
 	susS.Thickness = 3
@@ -8647,12 +8647,124 @@ task.spawn(function()
 	susS.Parent = sus
 	local neta = Instance.new("ImageLabel")
 	neta.BackgroundTransparency = 1
-	neta.Size = UDim2.fromOffset(104, 66)
-	neta.Position = UDim2.new(0.5, 0, 0, 8)
+	neta.Size = UDim2.fromOffset(150, 94)
+	neta.Position = UDim2.new(0.5, 0, 0, 30)
 	neta.AnchorPoint = Vector2.new(0.5, 1)
 	neta.Image = IMG.n_maguro or ""
 	neta.ZIndex = 9
 	neta.Parent = sus
+	-- ★ はでな かざり
+	-- エリアの 目印の 絵（屋台・灯台・ヤシの木…）
+	local marks: { ImageLabel } = {}
+	for i = 1, 3 do
+		local m = Instance.new("ImageLabel")
+		m.BackgroundTransparency = 1
+		m.Size = UDim2.fromOffset(250, 230)
+		m.AnchorPoint = Vector2.new(0.5, 1)
+		m.ZIndex = 4
+		m.Parent = world
+		marks[i] = m
+	end
+	-- スピード線
+	local lines: { Frame } = {}
+	for i = 1, 10 do
+		local l = fr(world, UDim2.fromOffset(120 + (i % 4) * 50, 4), UDim2.new(), Color3.new(1, 1, 1), 7, Vector2.new(0.5, 0.5))
+		l.BackgroundTransparency = 1
+		lines[i] = l
+	end
+	local lineX = table.create(10, 0)
+	-- 画面の ふちの 電球（ちかちか）
+	local bulbs: { Frame } = {}
+	for i = 0, 23 do
+		local top = i < 12
+		local k = i % 12
+		local b = fr(sg, UDim2.fromOffset(16, 16), UDim2.fromOffset(20 + k * 83, if top then 4 else 520), Color3.new(1, 1, 1), 9, Vector2.new(0, 0))
+		Instance.new("UICorner", b).CornerRadius = UDim.new(1, 0)
+		bulbs[#bulbs + 1] = b
+	end
+	-- 下の コース地図（どこまで 行ったか）
+	local bar = fr(sg, UDim2.new(1, -40, 0, 14), UDim2.new(0, 20, 1, -32), Color3.fromRGB(40, 30, 30), 6)
+	Instance.new("UICorner", bar).CornerRadius = UDim.new(1, 0)
+	for i, ar in Cfg.AREAS do
+		local x0 = ar.x / Cfg.END_X
+		local x1 = (if Cfg.AREAS[i + 1] then Cfg.AREAS[i + 1].x else Cfg.END_X) / Cfg.END_X
+		local seg = fr(bar, UDim2.new(x1 - x0, -2, 1, -4), UDim2.new(x0, 1, 0, 2), ar.ground, 7)
+		Instance.new("UICorner", seg).CornerRadius = UDim.new(1, 0)
+	end
+	local barDot = fr(bar, UDim2.fromOffset(26, 26), UDim2.fromScale(0, 0.5), Color3.fromRGB(255, 80, 70), 8, Vector2.new(0.5, 0.5))
+	Instance.new("UICorner", barDot).CornerRadius = UDim.new(1, 0)
+	local bdS = Instance.new("UIStroke")
+	bdS.Thickness = 3
+	bdS.Color = Color3.new(1, 1, 1)
+	bdS.Parent = barDot
+	-- 紙ふぶき（着地や エリア とうたつで ぱっと 出す）
+	local conf: { { f: Frame, vx: number, vy: number, t: number } } = {}
+	for i = 1, 36 do
+		local f = fr(sg, UDim2.fromOffset(14, 9), UDim2.new(), Color3.fromHSV((i * 0.13) % 1, 0.7, 1), 8, Vector2.new(0.5, 0.5))
+		f.Visible = false
+		conf[i] = { f = f, vx = 0, vy = 0, t = 0 }
+	end
+	local function burst(x: number, y: number, n: number)
+		local k = 0
+		for _, c in conf do
+			if c.t <= 0 and k < n then
+				k += 1
+				local a = math.random() * math.pi * 2
+				local sp = 250 + math.random() * 450
+				c.vx, c.vy, c.t = math.cos(a) * sp, math.sin(a) * sp - 300, 1.6
+				c.f.Position = UDim2.fromOffset(x, y)
+				c.f.Visible = true
+			end
+		end
+	end
+	-- エリア とうたつの 大きな 文字
+	local popL = lab(UDim2.new(1, 0, 0, 90), UDim2.fromScale(0.5, 0.36), 70, Color3.fromRGB(255, 240, 120), Vector2.new(0.5, 0.5))
+	popL.ZIndex = 10
+	local popS = Instance.new("UIScale")
+	popS.Parent = popL
+	local function pop(t: string)
+		popL.Text = t
+		popL.Visible = true
+		popS.Scale = 0.3
+		TS:Create(popS, TweenInfo.new(0.4, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+		task.delay(1.4, function()
+			if popL.Text == t then
+				popL.Visible = false
+			end
+		end)
+	end
+	popL.Visible = false
+	local hue = 0
+	local susXY = Vector2.zero
+	-- 毎フレームの かざり（spd：1 秒に 進む スタッド）
+	local function fx(dt: number, spd: number)
+		local now = os.clock()
+		for i, b in bulbs do
+			local on = (math.floor(now * 6) + i) % 2 == 0
+			b.BackgroundColor3 = if on then Color3.fromHSV((i / 24 + now * 0.2) % 1, 0.6, 1) else Color3.fromRGB(90, 80, 70)
+		end
+		local a = math.clamp((spd - 40) / 120, 0, 1)
+		for i, l in lines do
+			lineX[i] -= dt * (900 + spd * 8) * (0.7 + (i % 3) * 0.2)
+			if lineX[i] < -200 then
+				lineX[i] = 1000 + math.random() * 400
+				l.Position = UDim2.fromOffset(lineX[i], 80 + math.random() * 380)
+			end
+			l.Position = UDim2.fromOffset(lineX[i], l.Position.Y.Offset)
+			l.BackgroundTransparency = 1 - a * 0.75
+		end
+		for _, c in conf do
+			if c.t > 0 then
+				c.t -= dt
+				c.vy += 900 * dt
+				local p = c.f.Position
+				c.f.Position = UDim2.fromOffset(p.X.Offset + c.vx * dt, p.Y.Offset + c.vy * dt)
+				c.f.Rotation += dt * 600
+				c.f.Visible = c.t > 0
+			end
+		end
+		hue = (hue + dt * 1.5) % 1
+	end
 	local function areaAt(x: number): number
 		local ai = 1
 		for i, ar in Cfg.AREAS do
@@ -8719,6 +8831,18 @@ task.spawn(function()
 		-- 寿司と 軌跡
 		local syp = gy - 14 - y * PX
 		sus.Position = UDim2.fromOffset(SX, syp)
+		susXY = Vector2.new(SX, syp)
+		barDot.Position = UDim2.fromScale(math.clamp(x / Cfg.END_X, 0, 1), 0.5)
+		-- 目印：いまの エリアと 前後の エリアの はじめ ＋ 少し 先
+		for k, m in marks do
+			local i = ai + k - 2
+			local a2 = Cfg.AREAS[i]
+			m.Visible = a2 ~= nil and a2.icon ~= nil
+			if a2 then
+				m.Image = IMG[a2.icon] or ""
+				m.Position = UDim2.fromOffset(sx(a2.x + 30), gy + 6)
+			end
+		end
 		sus.Rotation = -math.deg(rot)
 		table.insert(hist, 1, Vector2.new(x, y))
 		if #hist > 30 then
@@ -8729,6 +8853,7 @@ task.spawn(function()
 			d.Visible = h ~= nil
 			if h then
 				d.Position = UDim2.fromOffset(sx(h.X), gy - 14 - h.Y * PX)
+				d.BackgroundColor3 = Color3.fromHSV((hue + i * 0.08) % 1, 0.65, 1)
 			end
 		end
 	end
@@ -8739,6 +8864,7 @@ task.spawn(function()
 	local tx, ty, tr, tph = 0, 0, 0, 0
 	local px, py, pr = 0, 0, 0
 	local camY = 0
+	local lastAi, lastHm = 1, 0
 	local maxX = 0
 	local endT = -1
 	local function setIdle()
@@ -8777,6 +8903,9 @@ task.spawn(function()
 		table.clear(hist)
 		px, py, pr = tx, ty, tr
 		camY = 0
+		lastAi = areaAt(tx)
+		lastHm = 0
+		popL.Visible = false
 	end
 	live.OnClientEvent:Connect(function(plr: Player, x: number, y: number, r: number, ph: number)
 		if not plr or not plr.Parent then
@@ -8808,6 +8937,8 @@ task.spawn(function()
 
 	RunService.RenderStepped:Connect(function(dt)
 		-- （モニターを workspace から 出し入れすると 中の 映像が 止まって しまうので、ずっと 出しておく）
+		local spd = if cur and endT < 0 then math.abs(tx - px) * 14 else 0
+		fx(dt, spd)
 		if not cur then
 			return
 		end
@@ -8818,6 +8949,8 @@ task.spawn(function()
 			bigT.Text = math.floor(math.max(0, maxX - Cfg.LAUNCH.X)) .. " m！"
 			bigT.TextSize = 40
 			TS:Create(bigT, TweenInfo.new(0.35, Enum.EasingStyle.Back), { TextSize = 110 }):Play()
+			burst(susXY.X, susXY.Y, 36)
+			popL.Visible = false
 		end
 		if endT > 0 and now - endT > 4 then
 			setIdle()
@@ -8838,6 +8971,22 @@ task.spawn(function()
 		local want = math.max(0, py * PX - 220)
 		camY += (want - camY) * (1 - math.exp(-dt * 6))
 		scenery(px, py, pr, camY)
+		-- 新しい エリアに 入ったら おおきく 知らせる
+		local ai = areaAt(px)
+		if endT < 0 and tph >= 2 and ai > lastAi then
+			lastAi = ai
+			if ai >= 2 then
+				pop(Cfg.AREAS[ai].name .. " とうたつ！")
+				burst(480, 200, 18)
+			end
+		end
+		-- 100m ごとに きょりの 数字が はねる
+		local hm = math.floor(math.max(0, px - Cfg.LAUNCH.X) / 100)
+		if endT < 0 and hm > lastHm then
+			lastHm = hm
+			distT.TextSize = 100
+			TS:Create(distT, TweenInfo.new(0.3, Enum.EasingStyle.Back), { TextSize = 80 }):Play()
+		end
 		if endT < 0 then
 			distT.Text = math.floor(math.max(0, px - Cfg.LAUNCH.X)) .. " m"
 			liveF.BackgroundTransparency = if (now % 1) < 0.5 then 0 else 0.35
