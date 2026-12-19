@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v140"
+verL.Text = "v141"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -7863,6 +7863,116 @@ task.spawn(function()
 			if sg ~= lastBag then
 				lastBag = sg
 				draw()
+			end
+		end
+	end)
+end)
+
+-- ===== 展示台：どの店も 入口で「いちばん かせぐ 寿司」を くるくる 見せる =====
+task.spawn(function()
+	local folder = Instance.new("Folder")
+	folder.Name = "SF_Stand"
+	folder.Parent = workspace
+	local cur: { [number]: { key: string, m: Model?, bb: BillboardGui?, spot: BasePart? } } = {}
+	local function best(owner: Player?): string?
+		if not owner then
+			return nil
+		end
+		local bk, bv = nil :: string?, -1
+		for _, k in string.split(tostring(owner:GetAttribute("Geta") or ""), ",") do
+			if k ~= "" then
+				local v = Cfg.incOf(k)
+				if v > bv then
+					bk, bv = k, v
+				end
+			end
+		end
+		return bk
+	end
+	local function show(pi: number, f: Instance, owner: Player?)
+		local k = best(owner)
+		local key = (if owner then owner.UserId else 0) .. "|" .. (k or "")
+		local c = cur[pi]
+		if c and c.key == key then
+			return
+		end
+		if c then
+			if c.m then
+				c.m:Destroy()
+			end
+			if c.bb then
+				c.bb:Destroy()
+			end
+		end
+		local st = f:FindFirstChild("Stand")
+		local spot = st and st:FindFirstChild("Spot") :: BasePart?
+		local e = { key = key, m = nil :: Model?, bb = nil :: BillboardGui?, spot = spot }
+		cur[pi] = e
+		if not spot then
+			return
+		end
+		local bb = Instance.new("BillboardGui")
+		bb.Size = UDim2.fromOffset(170, 44)
+		bb.StudsOffset = Vector3.new(0, 5.2, 0)
+		bb.MaxDistance = 70
+		bb.LightInfluence = 0
+		bb.Adornee = spot
+		bb.Parent = folder
+		local l = txt(bb, UDim2.fromScale(1, 1), UDim2.new(), 16, YEL)
+		l.TextStrokeTransparency = 0
+		l.RichText = true
+		e.bb = bb
+		local id, tier, size, mut = nil :: string?, 0, 2, false
+		if k then
+			id, tier, size, mut = Cfg.parseKey(k)
+		end
+		if not id or not k then
+			l.Text = if owner then "<font color=\"#FFFFFF\">下駄に 寿司を おくと ここに かざられるよ</font>" else "展示台"
+			l.TextSize = 13
+			return
+		end
+		l.Text = "★ " .. Cfg.netaName(k) .. "\n<font color=\"#FFFFFF\">" .. Cfg.valText(k) .. "</font>"
+		local sm = makeSushi(true, id, false)
+		for _, d in sm:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Transparency = if d:GetAttribute("Hid") then 1 else 0
+				d.CanQuery = false
+			elseif d:IsA("ImageLabel") then
+				d.ImageTransparency = 0
+			end
+		end
+		placeSushi(sm, 0, 0, 0)
+		sm:ScaleTo(({ 0.8, 1, 1.25, 1.6 })[size] or 1)
+		glowUp(sm, tier, nil, mut)
+		setFace(sm, 1)
+		sm.Parent = folder
+		e.m = sm
+	end
+	local acc, rot = 1, 0
+	RunService.Heartbeat:Connect(function(dt)
+		rot += dt * 0.8
+		for _, e in cur do
+			if e.m and e.spot then
+				local s0 = e.m:GetScale()
+				e.m:PivotTo(CFrame.new(e.spot.Position + Vector3.new(0, 0.9 * s0 + math.sin(rot * 2) * 0.15, 0)) * CFrame.Angles(0, rot, 0))
+			end
+		end
+		acc += dt
+		if acc < 0.5 then
+			return
+		end
+		acc = 0
+		local w = workspace:FindFirstChild("SF_World")
+		local pf = w and w:FindFirstChild("Plots")
+		if not pf then
+			return
+		end
+		for pi = 1, #Cfg.PLOTS do
+			local f = pf:FindFirstChild("p" .. pi)
+			if f then
+				local uid = f:GetAttribute("Owner")
+				local owner = if type(uid) == "number" and uid ~= 0 then Players:GetPlayerByUserId(uid) else nil
+				show(pi, f, owner)
 			end
 		end
 	end)

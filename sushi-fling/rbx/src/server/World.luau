@@ -289,6 +289,24 @@ local function buildPlots()
 			pp.RequiresLineOfSight = false
 			pp.Parent = ctr
 		end
+		-- 展示台（入口の すぐ内がわ）：店で いちばん かせぐ 寿司を 見せる（寿司はクライアントが のせる）
+		do
+			local stf = Instance.new("Folder")
+			stf.Name = "Stand"
+			stf.Parent = f
+			local sx, sz2 = 13, front + 3.5
+			mat(part(Vector3.new(4.4, 0.6, 4.4), L(sx, 0.6, sz2), Color3.fromRGB(110, 70, 40), stf), M_.WoodPlanks, true)
+			local col = mat(part(Vector3.new(3.2, 2.6, 3.2), L(sx, 2.2, sz2), Color3.fromRGB(240, 230, 210), stf), M_.Marble, true)
+			col.CanCollide = true
+			mat(part(Vector3.new(4, 0.4, 4), L(sx, 3.7, sz2), Color3.fromRGB(200, 50, 40), stf), M_.SmoothPlastic, true)
+			local sp = part(Vector3.new(1, 0.2, 1), L(sx, 4, sz2), Color3.new(1, 1, 1), stf)
+			sp.Name = "Spot"
+			sp.Transparency = 1
+			sp.CanQuery = false
+			sp.CanCollide = false
+			local tg = part(Vector3.new(3.4, 0.9, 0.2), L(sx, 2.3, sz2 - 1.7), Color3.fromRGB(60, 40, 28), stf)
+			label(tg, Enum.NormalId.Front, "展示台", 40)
+		end
 		-- 下駄（入口に近い列から 1, 2, 3…）
 		local gf = Instance.new("Folder")
 		gf.Name = "Geta"
@@ -1459,13 +1477,69 @@ local function buildKaitori()
 	pp.Parent = counter
 end
 
+-- 広場の まん中の 大きな木（もみの木。かざりと 星つき）
+local function buildTree()
+	local f = Instance.new("Folder")
+	f.Name = "PlazaTree"
+	f.Parent = root
+	local cx, cz = -45, 0
+	local c = Vector3.new(cx, 0, cz)
+	-- 丸い 花だん
+	mat(part(Vector3.new(1.2, 14, 14), CFrame.new(cx, 0.6, cz) * CFrame.Angles(0, 0, math.rad(90)), C3x(150, 110, 80), f, Enum.PartType.Cylinder), M_.Brick, true).CanCollide = true
+	mat(part(Vector3.new(1.3, 12.4, 12.4), CFrame.new(cx, 0.62, cz) * CFrame.Angles(0, 0, math.rad(90)), C3x(90, 160, 70), f, Enum.PartType.Cylinder), M_.Grass)
+	local tr = mat(part(Vector3.new(2.2, 7, 2.2), CFrame.new(cx, 4.5, cz), C3x(110, 72, 45), f), M_.Wood, true)
+	tr.CanCollide = true
+	-- 葉：下から 5 だん（少しずつ まわして もみの木らしく）
+	local H = 30
+	local g1, g2 = C3x(40, 120, 65), C3x(30, 100, 55)
+	local orn = { C3x(230, 50, 50), C3x(250, 200, 60), C3x(80, 150, 240), C3x(250, 250, 250), C3x(230, 110, 200) }
+	local n = 0
+	for k = 0, 4 do
+		local w = 13 - k * 2.4
+		local y = 7 + k * 4.4
+		for r = 0, 1 do
+			local lf = mat(part(Vector3.new(w, 3.6, w), CFrame.new(cx, y, cz) * CFrame.Angles(0, k * 0.5 + r * math.rad(45), 0), if r == 0 then g1 else g2, f), M_.SmoothPlastic, true)
+			lf.CanCollide = k == 0
+		end
+		-- かざりの 玉（光る）
+		local m = 6 + (4 - k) * 2
+		for j = 1, m do
+			n += 1
+			local a = j / m * math.pi * 2 + k
+			local rr = w * 0.5 + 0.3
+			local b = part(Vector3.new(1, 1, 1), CFrame.new(cx + math.cos(a) * rr, y - 1.4, cz + math.sin(a) * rr), orn[n % #orn + 1], f, Enum.PartType.Ball)
+			b.Material = M_.Neon
+			b.Name = "Orn"
+		end
+	end
+	-- てっぺんの 星
+	local star = part(Vector3.new(0.6, 3.2, 3.2), CFrame.new(cx, H + 2, cz) * CFrame.Angles(0, math.rad(90), 0) * CFrame.Angles(math.rad(45), 0, 0), C3x(255, 220, 80), f)
+	star.Material = M_.Neon
+	local s2 = part(Vector3.new(0.6, 3.2, 3.2), CFrame.new(cx, H + 2, cz) * CFrame.Angles(0, math.rad(90), 0), C3x(255, 220, 80), f)
+	s2.Material = M_.Neon
+	local pl = Instance.new("PointLight")
+	pl.Color = C3x(255, 220, 120)
+	pl.Range = 24
+	pl.Brightness = 2
+	pl.Parent = star
+	-- 木の まわりの ベンチ（4 つ）
+	for i = 0, 3 do
+		local a = i * math.pi / 2 + math.pi / 4
+		local p = c + Vector3.new(math.cos(a) * 10, 0, math.sin(a) * 10)
+		local cf = CFrame.lookAt(p, c) * CFrame.Angles(0, 0, 0)
+		mat(part(Vector3.new(5, 0.5, 1.6), cf * CFrame.new(0, 1.4, 0), C3x(160, 105, 60), f), M_.WoodPlanks, true).CanCollide = true
+		for _, dx in { -2, 2 } do
+			mat(part(Vector3.new(0.5, 1.2, 1.4), cf * CFrame.new(dx, 0.6, 0), C3x(90, 60, 40), f), M_.Wood)
+		end
+	end
+end
 function M.build()
 	local f = Instance.new("Folder")
 	f.Name = "SF_World"
 	f.Parent = workspace
 	root = f
 	-- どれかが失敗しても、ほかとゲームは動くように
-	for _, step in { { "ground", buildGround }, { "shop", buildShop }, { "yakumi", buildYakumi }, { "upgrade", buildUpgrade }, { "kaitori", buildKaitori }, { "plots", buildPlots }, { "sides", buildStage }, { "bouncers", buildBouncers }, { "customers", buildCustomers }, { "board", buildBoard }, { "draw", drawBoard } } do
+	for _, step in { { "ground", buildGround }, { "shop", buildShop }, { "yakumi", buildYakumi }, { "upgrade", buildUpgrade }, { "kaitori", buildKaitori }, { "plots", buildPlots }, { "sides", buildStage }, { "bouncers", buildBouncers }, { "customers", buildCustomers }, { "tree", buildTree }, { "board", buildBoard }, { "draw", drawBoard } } do
 		local ok, err = pcall(step[2] :: () -> ())
 		if not ok then
 			warn("[SF] build " .. (step[1] :: string) .. " failed: " .. tostring(err))
