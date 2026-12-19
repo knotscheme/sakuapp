@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v121"
+verL.Text = "v122"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -8447,4 +8447,313 @@ task.spawn(function()
 			end
 		end)
 	end
+end)
+
+-- ===== ライブ中継モニター：すし屋の上の 大きな画面に、いま 投げている人の 寿司を 生で うつす =====
+-- 投げている人の 画面から 寿司の 位置が とどき、モニターの中に 本物のコースを うつして カメラで 追いかける
+task.spawn(function()
+	local live = RS:WaitForChild("SF_Live", 30) :: UnreliableRemoteEvent?
+	if not live then
+		return
+	end
+	-- ① 自分が 投げているあいだ：寿司の 位置を 送る（1 秒に 15 回）
+	local sendT = 0
+	RunService.Heartbeat:Connect(function(dt)
+		sendT += dt
+		if sendT < 1 / 15 then
+			return
+		end
+		sendT = 0
+		local ph = if mode == "wind" then 1 elseif mode == "fly" then 2 elseif mode == "land" then 3 else 0
+		local sm = sushi
+		local rice = sm and sm:FindFirstChild("Rice") :: BasePart?
+		if ph == 0 or not rice then
+			return
+		end
+		local p = rice.Position
+		local up = rice.CFrame.UpVector
+		live:FireServer(p.X, p.Y, math.atan2(-up.X, up.Y), ph)
+	end)
+
+	-- ② モニター本体（町の 広場から 見える 位置。すし屋の 屋根の上）
+	local mon = Instance.new("Model")
+	mon.Name = "SF_LiveMonitor"
+	local W, H = 48, 27
+	local C0 = CFrame.new(-3, 31, 0)
+	local function mp(sz: Vector3, cf: CFrame, col: Color3, mat: Enum.Material?): Part
+		local p = Instance.new("Part")
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+		p.Size = sz
+		p.CFrame = cf
+		p.Color = col
+		p.Material = mat or Enum.Material.SmoothPlastic
+		p.Parent = mon
+		return p
+	end
+	local frameP = mp(Vector3.new(1.6, H + 2.4, W + 2.4), C0 * CFrame.new(0.4, 0, 0), Color3.fromRGB(35, 30, 30))
+	frameP.CastShadow = false
+	local screen = mp(Vector3.new(0.4, H, W), C0 * CFrame.new(-0.5, 0, 0), Color3.new(0, 0, 0))
+	screen.CastShadow = false
+	-- 柱と 赤い かざり
+	for _, z in { -W / 2 + 3, W / 2 - 3 } do
+		mp(Vector3.new(1.4, C0.Y - H / 2, 1.4), CFrame.new(-1.5, (C0.Y - H / 2) / 2, z), Color3.fromRGB(70, 60, 60))
+	end
+	mp(Vector3.new(2.4, 1.4, W + 4), C0 * CFrame.new(0.2, H / 2 + 1.6, 0), Color3.fromRGB(200, 50, 40))
+	mon.Parent = workspace
+
+	local sg = Instance.new("SurfaceGui")
+	sg.Face = Enum.NormalId.Left -- 広場（-X）がわ
+	sg.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+	sg.CanvasSize = Vector2.new(960, 540)
+	sg.LightInfluence = 0
+	sg.Brightness = 1.4
+	sg.ClipsDescendants = true
+	sg.Parent = screen
+	local sky = Instance.new("Frame")
+	sky.Size = UDim2.fromScale(1, 1)
+	sky.BorderSizePixel = 0
+	sky.BackgroundColor3 = Color3.new(1, 1, 1)
+	sky.Parent = sg
+	local grad = Instance.new("UIGradient")
+	grad.Rotation = 90
+	grad.Color = ColorSequence.new(Color3.fromRGB(90, 170, 245), Color3.fromRGB(205, 235, 255))
+	grad.Parent = sky
+	local vp = Instance.new("ViewportFrame")
+	vp.Size = UDim2.fromScale(1, 1)
+	vp.BackgroundTransparency = 1
+	vp.Ambient = Color3.fromRGB(170, 170, 170)
+	vp.LightColor = Color3.fromRGB(255, 250, 240)
+	vp.LightDirection = Vector3.new(-0.5, -1, -0.4)
+	vp.Parent = sg
+	local vcam = Instance.new("Camera")
+	vcam.FieldOfView = 55
+	vcam.Parent = vp
+	vp.CurrentCamera = vcam
+	local world = Instance.new("Model")
+	world.Parent = vp
+
+	local function lab(sz: UDim2, pos: UDim2, ts: number, col: Color3, ap: Vector2?): TextLabel
+		local l = Instance.new("TextLabel")
+		l.BackgroundTransparency = 1
+		l.Size = sz
+		l.Position = pos
+		l.AnchorPoint = ap or Vector2.zero
+		l.Font = Enum.Font.GothamBlack
+		l.TextSize = ts
+		l.TextColor3 = col
+		l.TextStrokeTransparency = 0.2
+		l.TextStrokeColor3 = Color3.fromRGB(30, 20, 20)
+		l.ZIndex = 5
+		l.Parent = sg
+		return l
+	end
+	-- LIVE の 赤い しるし
+	local liveF = Instance.new("Frame")
+	liveF.Size = UDim2.fromOffset(150, 52)
+	liveF.Position = UDim2.fromOffset(20, 18)
+	liveF.BackgroundColor3 = Color3.fromRGB(220, 30, 40)
+	liveF.ZIndex = 5
+	liveF.Parent = sg
+	Instance.new("UICorner", liveF).CornerRadius = UDim.new(0, 10)
+	local liveL = lab(UDim2.fromScale(1, 1), UDim2.new(), 34, Color3.new(1, 1, 1))
+	liveL.Text = "● LIVE"
+	liveL.Parent = liveF
+	liveL.ZIndex = 6
+	local face = Instance.new("ImageLabel")
+	face.Size = UDim2.fromOffset(64, 64)
+	face.Position = UDim2.fromOffset(186, 12)
+	face.BackgroundColor3 = Color3.fromRGB(255, 240, 220)
+	face.ZIndex = 5
+	face.Parent = sg
+	Instance.new("UICorner", face).CornerRadius = UDim.new(1, 0)
+	local nameL = lab(UDim2.fromOffset(520, 64), UDim2.fromOffset(262, 12), 36, Color3.new(1, 1, 1))
+	nameL.TextXAlignment = Enum.TextXAlignment.Left
+	local distT = lab(UDim2.fromOffset(420, 90), UDim2.new(1, -24, 0, 6), 80, Color3.fromRGB(255, 225, 90), Vector2.new(1, 0))
+	distT.TextXAlignment = Enum.TextXAlignment.Right
+	local rareT = lab(UDim2.new(1, 0, 0, 60), UDim2.new(0, 0, 1, -16), 44, Color3.new(1, 1, 1), Vector2.new(0, 1))
+	local bigT = lab(UDim2.new(1, 0, 0, 120), UDim2.fromScale(0, 0.5), 96, Color3.fromRGB(255, 230, 90), Vector2.new(0, 0.5))
+	local idleT = lab(UDim2.new(1, 0, 0, 80), UDim2.fromScale(0, 0.62), 40, Color3.new(1, 1, 1), Vector2.new(0, 0.5))
+	idleT.Text = "つぎの 一投を まっています…"
+
+	-- ③ コースの 部品を 近い ところだけ モニターの中へ うつす
+	type Ent = { p: BasePart, x0: number, x1: number }
+	local ents: { Ent } = {}
+	local clones: { [BasePart]: BasePart } = {}
+	local indexed = false
+	local function index()
+		indexed = true
+		local root = workspace:FindFirstChild("SF_World")
+		if not root then
+			indexed = false
+			return
+		end
+		for _, fn in { "Ground", "Sides", "Bouncers", "Gates", "Shop" } do
+			local f = root:FindFirstChild(fn)
+			if f then
+				for _, d in f:GetDescendants() do
+					if d:IsA("BasePart") and d.Transparency < 0.95 then
+						local cf, sz = d.CFrame, d.Size
+						local hx = math.abs(cf.RightVector.X) * sz.X / 2 + math.abs(cf.UpVector.X) * sz.Y / 2 + math.abs(cf.LookVector.X) * sz.Z / 2
+						table.insert(ents, { p = d, x0 = cf.Position.X - hx, x1 = cf.Position.X + hx })
+					end
+				end
+			end
+		end
+	end
+	local winX = -1e9
+	local function window(x: number)
+		if not indexed then
+			index()
+		end
+		winX = x
+		local a, b = x - 70, x + 320
+		for _, e in ents do
+			local inW = e.x1 > a and e.x0 < b and e.p.Parent ~= nil
+			local c = clones[e.p]
+			if inW and not c then
+				local ok, cl = pcall(function()
+					local k = e.p:Clone()
+					for _, d in k:GetChildren() do
+						if not (d:IsA("Texture") or d:IsA("Decal") or d:IsA("SpecialMesh")) then
+							d:Destroy()
+						end
+					end
+					return k
+				end)
+				if ok and cl then
+					cl.Parent = world
+					clones[e.p] = cl
+				end
+			elseif not inW and c then
+				c:Destroy()
+				clones[e.p] = nil
+			end
+		end
+	end
+	local function clearWorld()
+		for p, c in clones do
+			c:Destroy()
+		end
+		clones = {}
+		winX = -1e9
+	end
+
+	-- ④ 中継の 中身
+	local cur: Player? = nil
+	local lastRecv = 0
+	local tx, ty, tr, tph = 0, 0, 0, 0
+	local px, py, pr = 0, 0, 0
+	local camP = Vector3.zero
+	local maxX = 0
+	local endT = -1
+	local sm: Model? = nil
+	local function setIdle()
+		cur = nil
+		if sm then
+			sm:Destroy()
+			sm = nil
+		end
+		clearWorld()
+		liveF.Visible = false
+		face.Visible = false
+		nameL.Text = ""
+		distT.Text = ""
+		rareT.Text = ""
+		bigT.Text = ""
+		idleT.Visible = true
+	end
+	setIdle()
+	local function start(plr: Player)
+		cur = plr
+		maxX = 0
+		endT = -1
+		idleT.Visible = false
+		bigT.Text = ""
+		liveF.Visible = true
+		face.Visible = true
+		face.Image = "rbxthumb://type=AvatarHeadShot&id=" .. plr.UserId .. "&w=150&h=150"
+		nameL.Text = plr.DisplayName .. " さんの 一投"
+		local rk = plr:GetAttribute("Rare")
+		local ra = Cfg.rare(if type(rk) == "string" then rk else nil)
+		rareT.Text = if ra then ra.n .. "！" else ""
+		rareT.TextColor3 = Color3.fromRGB(255, 200, 90)
+		if sm then
+			sm:Destroy()
+		end
+		local m = makeSushi(true, "maguro", true)
+		for _, d in m:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Transparency = if d:GetAttribute("Hid") then 1 else 0
+			elseif d:IsA("SurfaceGui") then
+				d:Destroy()
+			end
+		end
+		m.Parent = world
+		sm = m
+		px, py, pr = tx, ty, tr
+		camP = Vector3.new(tx - 10, ty + 5, 18)
+	end
+	live.OnClientEvent:Connect(function(plr: Player, x: number, y: number, r: number, ph: number)
+		if not plr or not plr.Parent then
+			return
+		end
+		if cur ~= plr then
+			-- だれも うつしていない／いまの人が 終わったら 次の人へ
+			if cur ~= nil and endT < 0 then
+				return
+			end
+			tx, ty, tr, tph = x, y, r, ph
+			start(plr)
+		end
+		tx, ty, tr, tph = x, y, r, ph
+		lastRecv = os.clock()
+	end)
+	Players.PlayerRemoving:Connect(function(plr)
+		if plr == cur then
+			setIdle()
+		end
+	end)
+
+	RunService.RenderStepped:Connect(function(dt)
+		-- 自分が 投げているあいだは 自分の カメラの じゃまに ならないように かくす
+		local mine = mode == "wind" or mode == "fly" or mode == "land"
+		local wantP = if mine then nil else workspace
+		if mon.Parent ~= wantP then
+			mon.Parent = wantP
+		end
+		if not cur or not sm then
+			return
+		end
+		local now = os.clock()
+		-- とどかなくなったら 結果を出して 少しあとに 待ち画面へ
+		if endT < 0 and (now - lastRecv > 1.5 or tph == 3) then
+			endT = now
+			bigT.Text = math.floor(math.max(0, maxX - Cfg.LAUNCH.X)) .. " m！"
+			bigT.TextSize = 40
+			TS:Create(bigT, TweenInfo.new(0.35, Enum.EasingStyle.Back), { TextSize = 110 }):Play()
+		end
+		if endT > 0 and now - endT > 4 then
+			setIdle()
+			return
+		end
+		local a = 1 - math.exp(-dt * 14)
+		px += (tx - px) * a
+		py += (ty - py) * a
+		pr += (tr - pr) * a
+		if tph >= 2 then
+			maxX = math.max(maxX, px)
+		end
+		placeSushi(sm, px, py, pr)
+		if math.abs(px - winX) > 60 then
+			window(px)
+		end
+		-- 横から 少し うしろの カメラで 追いかける
+		local want = Vector3.new(px - 9, math.max(4, py * 0.85 + 4), 17)
+		camP = camP:Lerp(want, 1 - math.exp(-dt * 6))
+		vcam.CFrame = CFrame.lookAt(camP, Vector3.new(px + 5, py, 0))
+		if endT < 0 then
+			distT.Text = math.floor(math.max(0, px - Cfg.LAUNCH.X)) .. " m"
+			liveF.BackgroundTransparency = if (now % 1) < 0.5 then 0 else 0.35
+		end
+	end)
 end)

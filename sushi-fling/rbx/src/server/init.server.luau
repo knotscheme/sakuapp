@@ -14,6 +14,30 @@ local World = require(script:WaitForChild("World"))
 local ev = Instance.new("RemoteEvent")
 ev.Name = "SF"
 ev.Parent = RS
+-- ライブ中継：投げている人の 寿司の位置を みんなに くばる（町の 大きな モニター用）
+do
+	local live = Instance.new("UnreliableRemoteEvent")
+	live.Name = "SF_Live"
+	live.Parent = RS
+	local lastT: { [number]: number } = {}
+	live.OnServerEvent:Connect(function(plr: Player, x: any, y: any, r: any, ph: any)
+		if type(x) ~= "number" or type(y) ~= "number" or type(r) ~= "number" or type(ph) ~= "number" then
+			return
+		end
+		if x ~= x or y ~= y or r ~= r or math.abs(x) > 1e6 or math.abs(y) > 1e5 then
+			return
+		end
+		local now = os.clock()
+		if now - (lastT[plr.UserId] or 0) < 0.05 then
+			return
+		end
+		lastT[plr.UserId] = now
+		live:FireAllClients(plr, x, y, math.clamp(r, -4, 4), math.clamp(math.floor(ph), 0, 3))
+	end)
+	Players.PlayerRemoving:Connect(function(plr)
+		lastT[plr.UserId] = nil
+	end)
+end
 
 local okW, errW = pcall(World.build)
 if not okW then
