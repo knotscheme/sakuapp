@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v151"
+verL.Text = "v152"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -9576,8 +9576,10 @@ task.spawn(function()
 			end
 		end
 	end)
+	local sellAt: BasePart? = nil -- 窓を ひらいた カウンター（はなれたら 閉じる）
 	game:GetService("ProximityPromptService").PromptTriggered:Connect(function(pr)
 		if pr.Name == "SellPrompt" and mode == "idle" then
+			sellAt = if pr.Parent and pr.Parent:IsA("BasePart") then pr.Parent else nil
 			sfx("sfx_open")
 			armed, armedAll = "", false
 			sf.Visible = true
@@ -9593,7 +9595,7 @@ task.spawn(function()
 			chk = 0
 			Cine.sellDraw()
 			local hrp = me.Character and me.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-			if hrp and (hrp.Position - Vector3.new(-178, hrp.Position.Y, 0)).Magnitude > 30 then
+			if hrp and sellAt and ((hrp.Position - sellAt.Position) * Vector3.new(1, 0, 1)).Magnitude > 30 then
 				sf.Visible = false
 			end
 		end
