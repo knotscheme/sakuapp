@@ -1508,7 +1508,6 @@ local function buildTree()
 			local a = j / m * math.pi * 2 + k
 			local rr = w * 0.5 + 0.3
 			local b = part(Vector3.new(1, 1, 1), CFrame.new(cx + math.cos(a) * rr, y - 1.4, cz + math.sin(a) * rr), orn[n % #orn + 1], f, Enum.PartType.Ball)
-			b.Material = M_.Neon
 			b.Name = "Orn"
 		end
 	end
@@ -1522,6 +1521,27 @@ local function buildTree()
 	pl.Range = 24
 	pl.Brightness = 2
 	pl.Parent = star
+	-- クリスマスの あいだだけ 飾りが 光って ちかちか（ふだんは 光らない ただの玉）
+	task.spawn(function()
+		local orns: { BasePart } = {}
+		for _, d in f:GetChildren() do
+			if d:IsA("BasePart") and d.Name == "Orn" then
+				table.insert(orns, d)
+			end
+		end
+		local tick0 = 0
+		while f.Parent do
+			local on = Cfg.isXmas(os.time())
+			tick0 += 1
+			for i, b in orns do
+				b.Material = if on and (i + tick0) % 3 ~= 0 then M_.Neon else M_.SmoothPlastic
+			end
+			star.Material = if on then M_.Neon else M_.SmoothPlastic
+			s2.Material = star.Material
+			pl.Enabled = on
+			task.wait(if on then 0.8 else 30)
+		end
+	end)
 	-- 木の まわりの ベンチ（4 つ）
 	for i = 0, 3 do
 		local a = i * math.pi / 2 + math.pi / 4
