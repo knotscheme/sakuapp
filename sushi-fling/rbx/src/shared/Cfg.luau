@@ -606,9 +606,15 @@ function C.xmasNeta(area: number): string
 end
 C.WIND = 1.3
 -- いまの タイム（番号）と のこり秒
+-- クリスマスの あいだは ふだんの タイムの あいだに 1 回ずつ クリスマスタイムを はさむ（半分が クリスマスタイム）
+C.XMAS_SEQ = { 1, 5, 2, 5, 3, 5, 4, 5 }
 function C.eventAt(t: number): (number, number)
 	local slot = math.floor(t / C.EV_LEN)
-	return slot % C.evCount(t) + 1, C.EV_LEN - (t % C.EV_LEN)
+	local left = C.EV_LEN - (t % C.EV_LEN)
+	if C.isXmas(t) then
+		return C.XMAS_SEQ[slot % #C.XMAS_SEQ + 1], left
+	end
+	return slot % (#C.EVENTS - 1) + 1, left
 end
 function C.eventKey(t: number): string
 	local i = C.eventAt(t)

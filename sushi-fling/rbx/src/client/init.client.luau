@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v145"
+verL.Text = "v146"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -3268,7 +3268,7 @@ task.spawn(function()
 		local lines = {}
 		local ei, left = Cfg.eventAt(now)
 		local e = Cfg.EVENTS[ei]
-		local nx = Cfg.EVENTS[ei % Cfg.evCount(now) + 1]
+		local nx = Cfg.EVENTS[(Cfg.eventAt(now + Cfg.EV_LEN))]
 		Lighting:SetAttribute("Fest", e.k == "fest")
 		if Lighting:GetAttribute("Ev") ~= e.k then
 			local first = Lighting:GetAttribute("Ev") == nil
