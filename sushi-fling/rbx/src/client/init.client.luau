@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v124"
+verL.Text = "v125"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -8590,6 +8590,10 @@ task.spawn(function()
 	local bigT = lab(UDim2.new(1, 0, 0, 120), UDim2.fromScale(0, 0.5), 96, Color3.fromRGB(255, 230, 90), Vector2.new(0, 0.5))
 	local idleT = lab(UDim2.new(1, 0, 0, 80), UDim2.fromScale(0, 0.62), 40, Color3.new(1, 1, 1), Vector2.new(0, 0.5))
 	idleT.Text = "つぎの 一投を まっています…"
+	-- 調べる用の 小さな 数字（左下）
+	local dbgL = lab(UDim2.fromOffset(600, 24), UDim2.new(0, 10, 1, -4), 18, Color3.new(1, 1, 1), Vector2.new(0, 1))
+	dbgL.TextXAlignment = Enum.TextXAlignment.Left
+	dbgL.TextStrokeTransparency = 0.6
 
 	-- ③ コースの 部品を 近い ところだけ モニターの中へ うつす
 	type Ent = { p: BasePart, x0: number, x1: number }
@@ -8616,19 +8620,40 @@ task.spawn(function()
 			end
 		end
 	end
+	local dbgN = 0
 	local winX = -1e9
+	local MAXC = 220 -- モニターに 入れる 部品の 上限（多すぎると 画面が 描かれなくなる）
 	local function window(x: number)
 		if not indexed then
 			index()
 		end
 		winX = x
-		local a, b = x - 70, x + 320
+		local a, b = x - 40, x + 240
+		-- 近くの 部品を 大きい順に（地面・かべ・道を 先に）
+		local pick: { Ent } = {}
 		for _, e in ents do
-			local inW = e.x1 > a and e.x0 < b and e.p.Parent ~= nil
-			local c = clones[e.p]
-			if inW and not c then
+			if e.x1 > a and e.x0 < b and e.p.Parent ~= nil then
+				table.insert(pick, e)
+			end
+		end
+		table.sort(pick, function(u, v)
+			local su, sv = u.p.Size, v.p.Size
+			return su.X * su.Y * su.Z > sv.X * sv.Y * sv.Z
+		end)
+		local keep: { [BasePart]: boolean } = {}
+		for i = 1, math.min(MAXC, #pick) do
+			keep[pick[i].p] = true
+		end
+		for p, c in clones do
+			if not keep[p] then
+				c:Destroy()
+				clones[p] = nil
+			end
+		end
+		for p in keep do
+			if not clones[p] then
 				local ok, cl = pcall(function()
-					local k = e.p:Clone()
+					local k = p:Clone()
 					for _, d in k:GetChildren() do
 						if not (d:IsA("Texture") or d:IsA("Decal") or d:IsA("SpecialMesh")) then
 							d:Destroy()
@@ -8638,13 +8663,11 @@ task.spawn(function()
 				end)
 				if ok and cl then
 					cl.Parent = world
-					clones[e.p] = cl
+					clones[p] = cl
 				end
-			elseif not inW and c then
-				c:Destroy()
-				clones[e.p] = nil
 			end
 		end
+		dbgN = #pick
 	end
 	local function clearWorld()
 		for p, c in clones do
@@ -8783,6 +8806,11 @@ task.spawn(function()
 		vcam.CFrame = CFrame.lookAt(camP, Vector3.new(px + 6, py, 0))
 		baseG.CFrame = CFrame.new(px + 300, -0.7, 0)
 		baseR.CFrame = CFrame.new(px + 300, -0.06, 0)
+		local nc = 0
+		for _ in clones do
+			nc += 1
+		end
+		dbgL.Text = "x" .. math.floor(px) .. " y" .. math.floor(py) .. "  near" .. dbgN .. " / show" .. nc .. "  all" .. #ents
 		if endT < 0 then
 			distT.Text = math.floor(math.max(0, px - Cfg.LAUNCH.X)) .. " m"
 			liveF.BackgroundTransparency = if (now % 1) < 0.5 then 0 else 0.35
