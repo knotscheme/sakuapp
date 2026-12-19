@@ -120,7 +120,7 @@ local function buildShop()
 	local sp = Instance.new("SpawnLocation")
 	sp.Anchored = true
 	sp.Size = Vector3.new(8, 1, 8)
-	sp.CFrame = CFrame.new(-24, 0.5, 0)
+	sp.CFrame = CFrame.new(-22, 0.5, 0)
 	sp.Color = Color3.fromRGB(240, 220, 180)
 	sp.Material = Enum.Material.SmoothPlastic
 	sp.Neutral = true
@@ -157,13 +157,13 @@ local function buildShop()
 	end
 	for x = -10, PW + 4, -8 do
 		for _, z in { -PH + 1, PH - 1 } do
-			if not nearGate(x, z) then
+			if not nearGate(x, z) and math.abs(x + 53) > 10 then -- 薬味屋・強化屋の 前も あける
 				lantern(x, z)
 			end
 		end
 	end
 	for z = -PH + 1, PH - 1, 8 do
-		if not nearGate(PW + 1, z) and math.abs(z) > 4 then
+		if not nearGate(PW + 1, z) and math.abs(z) > 11 then -- 買取屋の 前も あける
 			lantern(PW + 1, z)
 		end
 	end
@@ -1234,8 +1234,8 @@ local function onJoin(plr: Player)
 end
 
 local function buildBoard()
-	-- 広場の まん中に 高く。屋台（+X）の ほうを 向く（Back の 面が +X）
-	local BC = CFrame.new(-58, 15, 0) * CFrame.Angles(0, math.rad(90), 0)
+	-- 広場の 東（屋台の 北どなり）に 高く。広場の ほう（-X）を 向く（Back の 面が -X）
+	local BC = CFrame.new(-8, 15, 30) * CFrame.Angles(0, math.rad(-90), 0)
 	local b = part(Vector3.new(16, 12, 0.6), BC, Color3.fromRGB(40, 30, 25))
 	b.CanCollide = true
 	for _, dx in { -7, 7 } do
@@ -1293,7 +1293,7 @@ local function buildYakumi()
 	local f = Instance.new("Folder")
 	f.Name = "Yakumi"
 	f.Parent = root
-	local C = Vector3.new(-35, 0, 20)
+	local C = Vector3.new(-53, 0, 38) -- 北の へり（区画1と3の あいだ）から 広場を 向く
 	local wood = Color3.fromRGB(150, 100, 60)
 	local function at(x: number, y: number, z: number): CFrame
 		return CFrame.new(C + Vector3.new(x, y, z))
@@ -1355,7 +1355,7 @@ local function buildUpgrade()
 	local f = Instance.new("Folder")
 	f.Name = "Upgrade"
 	f.Parent = root
-	local C = Vector3.new(-35, 0, -20)
+	local C = Vector3.new(-53, 0, -38) -- 南の へり（区画2と4の あいだ）から 広場を 向く
 	local wood = Color3.fromRGB(150, 100, 60)
 	-- 薬味屋の 鏡うつし（通りがわ ＝ +Z）
 	local function at(x: number, y: number, z: number): CFrame
@@ -1419,7 +1419,7 @@ local function buildKaitori()
 	local f = Instance.new("Folder")
 	f.Name = "Kaitori"
 	f.Parent = root
-	local base = CFrame.new(Cfg.PLAZA_W + 14, 0, 0) * CFrame.Angles(0, math.rad(-90), 0) -- 前（-Z）が +X を 向く
+	local base = CFrame.new(Cfg.PLAZA_W + 12, 0, 0) * CFrame.Angles(0, math.rad(-90), 0) -- 前（-Z）が +X を 向く
 	local function at(x: number, y: number, z: number): CFrame
 		return base * CFrame.new(x, y, z)
 	end
@@ -1482,7 +1482,7 @@ local function buildTree()
 	local f = Instance.new("Folder")
 	f.Name = "PlazaTree"
 	f.Parent = root
-	local cx, cz = -45, 0
+	local cx, cz = (Cfg.PLAZA_W + 5) / 2, 0 -- 広場の ちょうど まん中
 	local c = Vector3.new(cx, 0, cz)
 	-- 丸い 花だん
 	mat(part(Vector3.new(1.2, 14, 14), CFrame.new(cx, 0.6, cz) * CFrame.Angles(0, 0, math.rad(90)), C3x(150, 110, 80), f, Enum.PartType.Cylinder), M_.Brick, true).CanCollide = true

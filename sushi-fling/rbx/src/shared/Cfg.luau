@@ -310,16 +310,16 @@ function C.laneCost(lv: number): number
 end
 -- 陣地と下駄（6 人まで。広場を 北 2・南 2・西 2 で かこむ。入口は どれも 広場がわ）
 -- 広場：x は PLAZA_W 〜 5、z は ±PLAZA_HZ（東の はしに 屋台、その先が コース）
-C.PLAZA_W = -95
-C.PLAZA_HZ = 34
+C.PLAZA_W = -125
+C.PLAZA_HZ = 44
 C.PLOT_SIZE = 42
 C.PLOTS = {
-	Vector3.new(-20, 0, 58), -- 1 北・東（屋台に いちばん近い）
-	Vector3.new(-20, 0, -58), -- 2 南・東
-	Vector3.new(-70, 0, 58), -- 3 北・西
-	Vector3.new(-70, 0, -58), -- 4 南・西
-	Vector3.new(-119, 0, 26), -- 5 西・北
-	Vector3.new(-119, 0, -26), -- 6 西・南
+	Vector3.new(-24, 0, 68), -- 1 北・東（屋台に いちばん近い）
+	Vector3.new(-24, 0, -68), -- 2 南・東
+	Vector3.new(-82, 0, 68), -- 3 北・西
+	Vector3.new(-82, 0, -68), -- 4 南・西
+	Vector3.new(-149, 0, 29), -- 5 西・北
+	Vector3.new(-149, 0, -29), -- 6 西・南
 }
 -- 入口から 奥への 向き（区画の中の「奥」）
 C.PLOT_BACK = {
