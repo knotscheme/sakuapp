@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v135"
+verL.Text = "v136"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -8518,24 +8518,24 @@ task.spawn(function()
 	sg.LightInfluence = 0
 	sg.Brightness = 1.4
 	sg.ClipsDescendants = true
+	sg.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	sg.Parent = screen
-	-- 空の色は 映像の 背景で（別の 板を 重ねると、映像の 上に かぶさって 見えなくなる ことがある）
-	local vp = Instance.new("ViewportFrame")
-	vp.Size = UDim2.fromScale(1, 1)
-	vp.BackgroundColor3 = Color3.fromRGB(140, 200, 250)
-	vp.BackgroundTransparency = 0
-	vp.ZIndex = 1
-	vp.Ambient = Color3.fromRGB(170, 170, 170)
-	vp.LightColor = Color3.fromRGB(255, 250, 240)
-	vp.LightDirection = Vector3.new(-0.5, -1, -0.4)
-	vp.Parent = sg
-	local vcam = Instance.new("Camera")
-	vcam.FieldOfView = 55
-	vcam.Parent = vp
-	vp.CurrentCamera = vcam
-	local world = Instance.new("Model")
-	world.Parent = vp
-
+	-- 3D の 映像（ViewportFrame）は モニターの 中だと 映らないので、2D で 中継を 描く
+	local function fr(parent: Instance, sz: UDim2, pos: UDim2, col: Color3, z: number, ap: Vector2?): Frame
+		local f = Instance.new("Frame")
+		f.BorderSizePixel = 0
+		f.Size = sz
+		f.Position = pos
+		f.AnchorPoint = ap or Vector2.zero
+		f.BackgroundColor3 = col
+		f.ZIndex = z
+		f.Parent = parent
+		return f
+	end
+	local sky = fr(sg, UDim2.fromScale(1, 1), UDim2.new(), Color3.new(1, 1, 1), 1)
+	local skyG = Instance.new("UIGradient")
+	skyG.Rotation = 90
+	skyG.Parent = sky
 	local function lab(sz: UDim2, pos: UDim2, ts: number, col: Color3, ap: Vector2?): TextLabel
 		local l = Instance.new("TextLabel")
 		l.BackgroundTransparency = 1
@@ -8579,96 +8579,177 @@ task.spawn(function()
 	local idleT = lab(UDim2.new(1, 0, 0, 80), UDim2.fromScale(0, 0.62), 40, Color3.new(1, 1, 1), Vector2.new(0, 0.5))
 	idleT.Text = "つぎの 一投を まっています…"
 
-	-- ③ モニターの中の コース：かるい 作り（本物の 部品を 写すと 重すぎて スマホで 映らなかった）
-	-- エリアごとに 地面・道・左右の かべの色を かえ、エリアの はじまりに 赤い 門。線と きょりの 柱は 寿司の まわりだけ
-	local WALLC = {
-		{ Color3.fromRGB(150, 110, 75), Color3.fromRGB(110, 200, 80) },
-		{ Color3.fromRGB(200, 190, 175), Color3.fromRGB(240, 235, 225) },
-		{ Color3.fromRGB(170, 60, 45), Color3.fromRGB(240, 190, 60) },
-		{ Color3.fromRGB(120, 130, 145), Color3.fromRGB(200, 205, 210) },
-		{ Color3.fromRGB(225, 195, 130), Color3.fromRGB(245, 225, 165) },
-		{ Color3.fromRGB(90, 70, 50), Color3.fromRGB(70, 150, 60) },
-		{ Color3.fromRGB(130, 100, 70), Color3.fromRGB(110, 190, 80) },
-		{ Color3.fromRGB(140, 85, 60), Color3.fromRGB(230, 120, 50) },
-		{ Color3.fromRGB(170, 190, 215), Color3.fromRGB(250, 252, 255) },
-		{ Color3.fromRGB(240, 225, 245), Color3.fromRGB(255, 255, 255) },
-		{ Color3.fromRGB(45, 35, 95), Color3.fromRGB(130, 90, 255) },
-		{ Color3.fromRGB(150, 150, 145), Color3.fromRGB(200, 200, 195) },
+	-- ③ 2D の コース（よこから 見た 絵）。寿司は 画面の 左よりに いて、まわりが 流れる
+	local SX, GY, PX = 340, 430, 6 -- 寿司の 横位置・地面の 高さ・1 スタッドの ピクセル
+	local SKY = {
+		{ Color3.fromRGB(110, 185, 250), Color3.fromRGB(205, 235, 255) },
+		{ Color3.fromRGB(255, 140, 90), Color3.fromRGB(255, 215, 150) },
+		{ Color3.fromRGB(20, 25, 70), Color3.fromRGB(70, 60, 140) },
 	}
-	local function vpart(sz: Vector3, cf: CFrame, col: Color3, parent: Instance?): Part
-		local p = Instance.new("Part")
-		p.Anchored = true
-		p.Size = sz
-		p.CFrame = cf
-		p.Color = col
-		p.Material = Enum.Material.SmoothPlastic
-		p.Parent = parent or world
-		return p
+	local function skyOf(i: number)
+		return if i >= 11 then SKY[3] elseif i == 3 or i == 8 then SKY[2] else SKY[1]
 	end
-	for i, ar in Cfg.AREAS do
-		local x0 = if i == 1 then -30 else ar.x
-		local x1 = if Cfg.AREAS[i + 1] then Cfg.AREAS[i + 1].x else Cfg.END_X + 200
-		-- 長い 部品は 2000 ずつに わける（部品の 大きさの 上限）
-		local x = x0
-		while x < x1 do
-			local w = math.min(1800, x1 - x)
-			local cx = x + w / 2
-			local wc = WALLC[i] or WALLC[1]
-			vpart(Vector3.new(w, 1, 300), CFrame.new(cx, -0.5, 0), ar.ground)
-			vpart(Vector3.new(w, 0.2, 16), CFrame.new(cx, 0.05, 0), ar.ground:Lerp(Color3.new(1, 1, 1), 0.55))
-			for _, sd in { -1, 1 } do
-				vpart(Vector3.new(w, 1, 1), CFrame.new(cx, 0.5, sd * 9.5), wc[2])
-				vpart(Vector3.new(w, 16, 6), CFrame.new(cx, 8, sd * 31), wc[1])
-				vpart(Vector3.new(w, 1.2, 6.6), CFrame.new(cx, 16.4, sd * 31), wc[2])
-			end
-			x += w
-		end
-		if i >= 2 then
-			local red = Color3.fromRGB(215, 50, 40)
-			for _, z in { -11, 11 } do
-				vpart(Vector3.new(1.6, 26, 1.6), CFrame.new(ar.x, 13, z), red)
-			end
-			vpart(Vector3.new(2, 1.6, 28), CFrame.new(ar.x, 25.5, 0), red)
-			vpart(Vector3.new(1.6, 1.2, 25), CFrame.new(ar.x, 22, 0), red)
-		end
+	local world = fr(sg, UDim2.fromScale(1, 1), UDim2.new(), Color3.new(), 2)
+	world.BackgroundTransparency = 1
+	-- 雲（ゆっくり 流れる）
+	local clouds: { Frame } = {}
+	for i = 1, 5 do
+		local c = fr(world, UDim2.fromOffset(150 + (i % 3) * 40, 46), UDim2.new(), Color3.new(1, 1, 1), 2, Vector2.new(0.5, 0.5))
+		c.BackgroundTransparency = 0.25
+		Instance.new("UICorner", c).CornerRadius = UDim.new(1, 0)
+		clouds[i] = c
 	end
-	-- 道の まん中の 線（12 本を 使いまわす）と 100m ごとの 柱（4 本）
-	local dashes: { Part } = {}
-	for i = 1, 14 do
-		dashes[i] = vpart(Vector3.new(5, 0.22, 0.5), CFrame.new(0, 0.08, 0), Color3.fromRGB(245, 245, 235))
-	end
-	local posts: { Part } = {}
+	-- 遠くの 山（もっと ゆっくり）
+	local hills: { Frame } = {}
 	for i = 1, 4 do
-		posts[i] = vpart(Vector3.new(0.6, 5, 0.6), CFrame.new(0, 2.5, -9.3), Color3.fromRGB(255, 210, 40))
+		local h = fr(world, UDim2.fromOffset(420, 420), UDim2.new(), Color3.new(), 2, Vector2.new(0.5, 0))
+		Instance.new("UICorner", h).CornerRadius = UDim.new(1, 0)
+		hills[i] = h
 	end
-	local function scenery(x: number)
-		local d0 = math.floor((x - 60) / 24) * 24 + 12
-		for i, d in dashes do
-			d.CFrame = CFrame.new(d0 + (i - 1) * 24, 0.08, 0)
+	-- 地面（エリアの さかいめで 色が かわる）と 道
+	local gA = fr(world, UDim2.new(), UDim2.new(), Color3.new(), 3)
+	local gB = fr(world, UDim2.new(), UDim2.new(), Color3.new(), 3)
+	local road = fr(world, UDim2.new(1, 0, 0, 16), UDim2.new(), Color3.fromRGB(240, 235, 225), 4)
+	road.BackgroundTransparency = 0.35
+	-- エリアの 赤い 門
+	local gate = fr(world, UDim2.fromOffset(110, 150), UDim2.new(), Color3.new(), 5, Vector2.new(0.5, 1))
+	gate.BackgroundTransparency = 1
+	local RED2 = Color3.fromRGB(215, 50, 40)
+	fr(gate, UDim2.new(0, 14, 1, 0), UDim2.fromOffset(8, 0), RED2, 5)
+	fr(gate, UDim2.new(0, 14, 1, 0), UDim2.new(1, -22, 0, 0), RED2, 5)
+	fr(gate, UDim2.new(1, 0, 0, 14), UDim2.fromOffset(0, 6), RED2, 5)
+	fr(gate, UDim2.new(1, -16, 0, 10), UDim2.fromOffset(8, 30), RED2, 5)
+	local gateL = lab(UDim2.fromOffset(260, 40), UDim2.new(0.5, 0, 0, -44), 30, Color3.new(1, 1, 1), Vector2.new(0.5, 0))
+	gateL.Parent = gate
+	-- 50m ごとの 黄色い 柱と 数字
+	local posts: { Frame } = {}
+	for i = 1, 5 do
+		local p = fr(world, UDim2.fromOffset(8, 46), UDim2.new(), Color3.fromRGB(255, 210, 40), 6, Vector2.new(0.5, 1))
+		local pl = lab(UDim2.fromOffset(120, 30), UDim2.new(0.5, 0, 0, -32), 24, Color3.new(1, 1, 1), Vector2.new(0.5, 0))
+		pl.Name = "L"
+		pl.Parent = p
+		posts[i] = p
+	end
+	-- 寿司（しゃり＋ネタの 絵）と 軌跡の 点
+	local trail: { Frame } = {}
+	for i = 1, 10 do
+		local d = fr(world, UDim2.fromOffset(14 - i, 14 - i), UDim2.new(), Color3.new(1, 1, 1), 6, Vector2.new(0.5, 0.5))
+		d.BackgroundTransparency = 0.2 + i * 0.07
+		Instance.new("UICorner", d).CornerRadius = UDim.new(1, 0)
+		trail[i] = d
+	end
+	local hist: { Vector2 } = {}
+	local sus = fr(world, UDim2.fromOffset(84, 40), UDim2.new(), Color3.fromRGB(250, 248, 240), 8, Vector2.new(0.5, 0.5))
+	Instance.new("UICorner", sus).CornerRadius = UDim.new(0, 14)
+	local susS = Instance.new("UIStroke")
+	susS.Thickness = 3
+	susS.Color = Color3.fromRGB(60, 40, 30)
+	susS.Parent = sus
+	local neta = Instance.new("ImageLabel")
+	neta.BackgroundTransparency = 1
+	neta.Size = UDim2.fromOffset(104, 66)
+	neta.Position = UDim2.new(0.5, 0, 0, 8)
+	neta.AnchorPoint = Vector2.new(0.5, 1)
+	neta.Image = IMG.n_maguro or ""
+	neta.ZIndex = 9
+	neta.Parent = sus
+	local function areaAt(x: number): number
+		local ai = 1
+		for i, ar in Cfg.AREAS do
+			if x >= ar.x then
+				ai = i
+			end
 		end
-		local p0 = math.floor((x - 40) / 100) * 100
+		return ai
+	end
+	-- x, y：寿司の 位置（スタッド）、camY：上へ 持ち上げる ピクセル
+	local function scenery(x: number, y: number, rot: number, camY: number)
+		local function sx(wx: number): number
+			return SX + (wx - x) * PX
+		end
+		local gy = GY + camY
+		local ai = areaAt(x)
+		local sk = skyOf(ai)
+		skyG.Color = ColorSequence.new(sk[1], sk[2])
+		local ar = Cfg.AREAS[ai]
+		local nx = Cfg.AREAS[ai + 1]
+		local bx = if nx then sx(nx.x) else 99999
+		local ex = math.clamp(bx, 0, 960)
+		gA.BackgroundColor3 = ar.ground
+		gA.Position = UDim2.fromOffset(0, gy)
+		gA.Size = UDim2.fromOffset(ex, 600)
+		gB.Visible = nx ~= nil and bx < 960
+		if nx then
+			gB.BackgroundColor3 = nx.ground
+			gB.Position = UDim2.fromOffset(ex, gy)
+			gB.Size = UDim2.fromOffset(960 - ex, 600)
+		end
+		road.Position = UDim2.fromOffset(0, gy + 14)
+		-- 門：見えている さかいめ（前の 門か 次の 門）
+		local gx, gi = 99999, 0
+		if nx and bx < 1100 then
+			gx, gi = bx, ai + 1
+		elseif ai >= 2 and sx(ar.x) > -100 then
+			gx, gi = sx(ar.x), ai
+		end
+		gate.Visible = gi > 0
+		if gi > 0 then
+			gate.Position = UDim2.fromOffset(gx, gy + 2)
+			gateL.Text = Cfg.AREAS[gi].name
+		end
+		-- 柱
+		local p0 = math.floor((x - SX / PX) / 50) * 50
 		for i, p in posts do
-			p.CFrame = CFrame.new(p0 + (i - 1) * 100 + 8, 2.5, -9.3)
+			local wx = p0 + (i - 1) * 50
+			p.Position = UDim2.fromOffset(sx(wx), gy + 4)
+			local m = math.floor(wx - Cfg.LAUNCH.X + 0.5)
+			p.Visible = m > 0
+			;(p:FindFirstChild("L") :: TextLabel).Text = m .. "m"
+		end
+		-- 山と 雲は ゆっくり 流す
+		for i, h in hills do
+			local hx = ((i - 1) * 330 - x * PX * 0.15) % 1320 - 180
+			h.Position = UDim2.fromOffset(hx, gy - 150 - (i % 2) * 50 + camY * 0.3)
+			h.BackgroundColor3 = ar.ground:Lerp(sk[1], 0.55)
+		end
+		for i, c in clouds do
+			local cx = ((i - 1) * 240 - x * PX * 0.35) % 1200 - 120
+			c.Position = UDim2.fromOffset(cx, 90 + (i * 53) % 170 + camY * 0.5)
+		end
+		-- 寿司と 軌跡
+		local syp = gy - 14 - y * PX
+		sus.Position = UDim2.fromOffset(SX, syp)
+		sus.Rotation = -math.deg(rot)
+		table.insert(hist, 1, Vector2.new(x, y))
+		if #hist > 30 then
+			hist[31] = nil
+		end
+		for i, d in trail do
+			local h = hist[i * 3]
+			d.Visible = h ~= nil
+			if h then
+				d.Position = UDim2.fromOffset(sx(h.X), gy - 14 - h.Y * PX)
+			end
 		end
 	end
-	local function clearWorld() end
 
 	-- ④ 中継の 中身
 	local cur: Player? = nil
 	local lastRecv = 0
 	local tx, ty, tr, tph = 0, 0, 0, 0
 	local px, py, pr = 0, 0, 0
-	local camP = Vector3.zero
+	local camY = 0
 	local maxX = 0
 	local endT = -1
-	local sm: Model? = nil
 	local function setIdle()
 		cur = nil
-		if sm then
-			sm:Destroy()
-			sm = nil
+		sus.Visible = false
+		table.clear(hist)
+		camY = 0
+		scenery(Cfg.LAUNCH.X - 20, 0, 0, 0)
+		for _, d in trail do
+			d.Visible = false
 		end
-		clearWorld()
 		liveF.Visible = false
 		face.Visible = false
 		nameL.Text = ""
@@ -8692,23 +8773,10 @@ task.spawn(function()
 		local ra = Cfg.rare(if type(rk) == "string" then rk else nil)
 		rareT.Text = if ra then ra.n .. "！" else ""
 		rareT.TextColor3 = Color3.fromRGB(255, 200, 90)
-		if sm then
-			sm:Destroy()
-		end
-		local m = makeSushi(true, "maguro", true)
-		for _, d in m:GetDescendants() do
-			if d:IsA("BasePart") then
-				d.Transparency = if d:GetAttribute("Hid") then 1 else 0
-			elseif d:IsA("SurfaceGui") then
-				d:Destroy()
-			end
-		end
-		placeSushi(m, 0, 0, 0)
-		m:ScaleTo(1.8) -- モニターでも 見えるように 大きめ
-		m.Parent = world
-		sm = m
+		sus.Visible = true
+		table.clear(hist)
 		px, py, pr = tx, ty, tr
-		camP = Vector3.new(tx - 10, ty + 5, 18)
+		camY = 0
 	end
 	live.OnClientEvent:Connect(function(plr: Player, x: number, y: number, r: number, ph: number)
 		if not plr or not plr.Parent then
@@ -8740,7 +8808,7 @@ task.spawn(function()
 
 	RunService.RenderStepped:Connect(function(dt)
 		-- （モニターを workspace から 出し入れすると 中の 映像が 止まって しまうので、ずっと 出しておく）
-		if not cur or not sm then
+		if not cur then
 			return
 		end
 		local now = os.clock()
@@ -8766,13 +8834,10 @@ task.spawn(function()
 		if tph >= 2 then
 			maxX = math.max(maxX, px)
 		end
-		sm:PivotTo(CFrame.new(px, py, 0) * CFrame.Angles(0, 0, pr) * CFrame.Angles(0, -math.pi / 2, 0))
-		scenery(px)
-		-- 横から 少し うしろの カメラで 追いかける
-		-- カメラは 寿司に ぴったり ついていく（高さだけ なめらかに）
-		local cy = camP.Y + (math.max(5, py * 0.8 + 5) - camP.Y) * (1 - math.exp(-dt * 5))
-		camP = Vector3.new(px - 12, cy, 20)
-		vcam.CFrame = CFrame.lookAt(camP, Vector3.new(px + 6, py, 0))
+		-- 高く 飛んだら 画面を 上に ずらして 寿司を まん中より 上に たもつ
+		local want = math.max(0, py * PX - 220)
+		camY += (want - camY) * (1 - math.exp(-dt * 6))
+		scenery(px, py, pr, camY)
 		if endT < 0 then
 			distT.Text = math.floor(math.max(0, px - Cfg.LAUNCH.X)) .. " m"
 			liveF.BackgroundTransparency = if (now % 1) < 0.5 then 0 else 0.35
