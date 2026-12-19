@@ -109,23 +109,36 @@ local function buildShop()
 	f.Name = "Shop"
 	f.Parent = root
 	local wood = Color3.fromRGB(196, 150, 100)
-	-- カウンター
-	part(Vector3.new(5, 4, 9), CFrame.new(-2.5, 2, 0), wood, f)
-	part(Vector3.new(5.4, 0.4, 9.4), CFrame.new(-2.5, 4.2, 0), Color3.fromRGB(230, 200, 160), f)
-	-- 屋根と 大きな 看板は なし（投げる ときに 前が ひらけて 見えるように）。カウンターの 前に ひくい 看板
-	local sign = part(Vector3.new(0.3, 1.6, 8.4), CFrame.new(-5.15, 2.4, 0), Color3.fromRGB(190, 40, 35), f)
-	plate(sign, Enum.NormalId.Left, "すし屋 とばし", Color3.fromRGB(255, 235, 170))
-	-- よこの のぼり（2 本）
-	for _, z in { -5.6, 5.6 } do
-		part(Vector3.new(0.25, 7.5, 0.25), CFrame.new(-4.6, 3.75, z), Color3.fromRGB(110, 75, 45), f)
-		local nb = part(Vector3.new(0.1, 3.6, 1.5), CFrame.new(-4.6, 5.2, z + (if z > 0 then 0.85 else -0.85)), Color3.fromRGB(30, 50, 110), f)
-		plate(nb, Enum.NormalId.Left, "寿\n司", Color3.new(1, 1, 1))
+	-- 横長の 屋台（はば 18）。屋根の わくが 投げる 門に なる
+	local HW = 9 -- 半分の はば
+	part(Vector3.new(5, 4, HW * 2), CFrame.new(-2.5, 2, 0), wood, f)
+	part(Vector3.new(5.4, 0.4, HW * 2 + 0.4), CFrame.new(-2.5, 4.2, 0), Color3.fromRGB(230, 200, 160), f)
+	-- 柱と屋根
+	for _, z in { -(HW - 0.7), HW - 0.7 } do
+		part(Vector3.new(0.6, 10, 0.6), CFrame.new(-4.7, 5, z), wood, f)
+		part(Vector3.new(0.6, 10, 0.6), CFrame.new(-0.3, 5, z), wood, f)
 	end
+	part(Vector3.new(7, 0.6, HW * 2 + 1.6), CFrame.new(-2.5, 10.2, 0) * CFrame.Angles(0, 0, math.rad(-8)), Color3.fromRGB(200, 50, 50), f)
+	-- のれん（6 枚。まん中の 2 枚に「寿」「司」）
+	for i = 0, 5 do
+		local z = (i - 2.5) * 2.9
+		local n = part(Vector3.new(0.15, 2.4, 2.6), CFrame.new(-0.2, 8.6, z), Color3.fromRGB(30, 50, 110), f)
+		if i == 2 or i == 3 then
+			label(n, Enum.NormalId.Right, if i == 2 then "司" else "寿", 60, Color3.new(1, 1, 1))
+			label(n, Enum.NormalId.Left, if i == 2 then "寿" else "司", 60, Color3.new(1, 1, 1))
+		end
+	end
+	-- 看板
+	local sign = part(Vector3.new(0.4, 2.6, 13), CFrame.new(-2.5, 11.8, 0), Color3.fromRGB(250, 240, 220), f)
+	plate(sign, Enum.NormalId.Right, "すし屋 とばし", Color3.fromRGB(40, 30, 25))
+	plate(sign, Enum.NormalId.Left, "すし屋 とばし", Color3.fromRGB(40, 30, 25))
 	-- 皿の上の寿司（かざり）
-	for i = -1, 1 do
-		part(Vector3.new(0.15, 1.6, 1.6), CFrame.new(-1.6, 4.45, i * 2.4) * CFrame.Angles(0, 0, math.rad(90)), Color3.new(1, 1, 1), f, Enum.PartType.Cylinder)
-		part(Vector3.new(1.1, 0.6, 0.7), CFrame.new(-1.6, 4.8, i * 2.4), Color3.fromRGB(250, 250, 245), f)
-		part(Vector3.new(1.3, 0.25, 0.8), CFrame.new(-1.6, 5.2, i * 2.4), if i == 0 then Color3.fromRGB(250, 140, 90) else Color3.fromRGB(210, 40, 60), f)
+	local NETA = { Color3.fromRGB(210, 40, 60), Color3.fromRGB(250, 140, 90), Color3.fromRGB(255, 215, 90), Color3.fromRGB(210, 40, 60), Color3.fromRGB(250, 140, 90), Color3.fromRGB(240, 240, 230) }
+	for i = 0, 5 do
+		local z = (i - 2.5) * 2.7
+		part(Vector3.new(0.15, 1.6, 1.6), CFrame.new(-1.6, 4.45, z) * CFrame.Angles(0, 0, math.rad(90)), Color3.new(1, 1, 1), f, Enum.PartType.Cylinder)
+		part(Vector3.new(1.1, 0.6, 0.7), CFrame.new(-1.6, 4.8, z), Color3.fromRGB(250, 250, 245), f)
+		part(Vector3.new(1.3, 0.25, 0.8), CFrame.new(-1.6, 5.2, z), NETA[i + 1], f)
 	end
 	-- スポーン（まん中の通り。入ったら自分の陣地へ）
 	local sp = Instance.new("SpawnLocation")
@@ -1249,7 +1262,7 @@ local function buildBoard()
 	local f = Instance.new("Folder")
 	f.Name = "Board"
 	f.Parent = root
-	local BC = CFrame.new(-10, 12, -36) * CFrame.Angles(0, math.rad(-90), 0)
+	local BC = CFrame.new(-10, 12, -42) * CFrame.Angles(0, math.rad(-90), 0)
 	local wood, dark = C3x(150, 100, 60), C3x(95, 60, 35)
 	local b = part(Vector3.new(18, 16, 0.5), BC, C3x(250, 242, 220), f)
 	b.CanCollide = true
@@ -1424,7 +1437,7 @@ local function buildYakumi()
 	local f = Instance.new("Folder")
 	f.Name = "Yakumi"
 	f.Parent = root
-	local C = Vector3.new(-10, 0, 17) -- 出発エリア（屋台の 北）から 広場（-X）を 向く
+	local C = Vector3.new(-10, 0, 23) -- 出発エリア（屋台の 北）から 広場（-X）を 向く
 	local wood = Color3.fromRGB(150, 100, 60)
 	local B0 = CFrame.new(C) * CFrame.Angles(0, math.rad(90), 0)
 	local function at(x: number, y: number, z: number): CFrame
@@ -1488,7 +1501,7 @@ local function buildUpgrade()
 	local f = Instance.new("Folder")
 	f.Name = "Upgrade"
 	f.Parent = root
-	local C = Vector3.new(-10, 0, -17) -- 出発エリア（屋台の 南）から 広場（-X）を 向く
+	local C = Vector3.new(-10, 0, -23) -- 出発エリア（屋台の 南）から 広場（-X）を 向く
 	local wood = Color3.fromRGB(150, 100, 60)
 	-- 薬味屋の 鏡うつし（前 ＝ ローカルの +Z ＝ 広場がわ）
 	local B0 = CFrame.new(C) * CFrame.Angles(0, math.rad(-90), 0)
@@ -1554,7 +1567,7 @@ local function buildKaitori()
 	local f = Instance.new("Folder")
 	f.Name = "Kaitori"
 	f.Parent = root
-	local base = CFrame.new(-10, 0, 34) * CFrame.Angles(0, math.rad(90), 0) -- 出発エリアの 北。前（-Z）が 広場（-X）を 向く
+	local base = CFrame.new(-10, 0, 41) * CFrame.Angles(0, math.rad(90), 0) -- 出発エリアの 北。前（-Z）が 広場（-X）を 向く
 	local function at(x: number, y: number, z: number): CFrame
 		return base * CFrame.new(x, y, z)
 	end
