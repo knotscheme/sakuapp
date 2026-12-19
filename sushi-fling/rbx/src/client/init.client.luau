@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v138"
+verL.Text = "v139"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -1296,7 +1296,7 @@ local function makeSushi(ghost: boolean, id: string?, bothSides: boolean?): Mode
 			facePart = fp
 		end
 		src.Size = Vector3.new(sz.X - 2 * r, sz.Y, sz.Z)
-		src:SetAttribute("Color3.new(1, 1, 1)", sz.X)
+		src:SetAttribute("W0", sz.X)
 		local function piece(size: Vector3, off: CFrame, cyl: boolean)
 			local d = Instance.new("Part")
 			d.Name = "Round"
@@ -2679,8 +2679,8 @@ do
 							for _, d in sm:GetChildren() do
 								if d.Name == "Round" then
 									d:Destroy()
-								elseif d:IsA("BasePart") and d:GetAttribute("Color3.new(1, 1, 1)") then
-									d.Size = Vector3.new(d:GetAttribute("Color3.new(1, 1, 1)") :: number, d.Size.Y, d.Size.Z)
+								elseif d:IsA("BasePart") and d:GetAttribute("W0") then
+									d.Size = Vector3.new(d:GetAttribute("W0") :: number, d.Size.Y, d.Size.Z)
 								end
 							end
 						end
