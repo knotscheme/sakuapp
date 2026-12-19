@@ -1,0 +1,110 @@
+{
+  "name": "CoinPusher",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": {
+        "$path": "src/shared"
+      }
+    },
+    "ServerScriptService": {
+      "Server": {
+        "$path": "src/server"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Client": {
+          "$path": "src/client"
+        }
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "ClockTime": 17.6,
+        "Brightness": 2.4,
+        "Ambient": [
+          0.42,
+          0.38,
+          0.5
+        ],
+        "OutdoorAmbient": [
+          0.55,
+          0.5,
+          0.62
+        ],
+        "GlobalShadows": true,
+        "Technology": "ShadowMap",
+        "EnvironmentDiffuseScale": 1,
+        "EnvironmentSpecularScale": 0.2,
+        "ShadowSoftness": 0.6,
+        "GeographicLatitude": 20
+      },
+      "Atmosphere": {
+        "$className": "Atmosphere",
+        "$properties": {
+          "Density": 0.25,
+          "Offset": 0.05,
+          "Color": [
+            1,
+            0.85,
+            0.8
+          ],
+          "Decay": [
+            0.6,
+            0.5,
+            0.75
+          ],
+          "Glare": 0.3,
+          "Haze": 0.6
+        }
+      },
+      "Bloom": {
+        "$className": "BloomEffect",
+        "$properties": {
+          "Intensity": 0.55,
+          "Size": 30,
+          "Threshold": 1.6
+        }
+      },
+      "Color": {
+        "$className": "ColorCorrectionEffect",
+        "$properties": {
+          "Brightness": 0.03,
+          "Contrast": 0.08,
+          "Saturation": 0.22,
+          "TintColor": [
+            1,
+            0.97,
+            0.95
+          ]
+        }
+      },
+      "SunRays": {
+        "$className": "SunRaysEffect",
+        "$properties": {
+          "Intensity": 0.03,
+          "Spread": 0.7
+        }
+      },
+      "Sky": {
+        "$className": "Sky",
+        "$properties": {
+          "SunAngularSize": 14,
+          "MoonAngularSize": 11,
+          "CelestialBodiesShown": true
+        }
+      }
+    },
+    "Players": {
+      "$properties": {
+        "CharacterAutoLoads": true
+      }
+    },
+    "Workspace": {
+      "$properties": {
+        "StreamingEnabled": false
+      }
+    }
+  }
+}
