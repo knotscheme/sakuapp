@@ -14,7 +14,8 @@ Roblox 用の協力型コイン落とし。Rojo プロジェクト（`rbx/`）�
 | `rbx/src/server/Machine.luau` | 台・押し台・受け皿・アーチ看板・観客デッキ・発射台のモデリング |
 | `rbx/src/server/Data.luau` | DataStore 保存（2分ごと・退出時・BindToClose、読込失敗時は上書きしない） |
 | `rbx/src/server/init.server.luau` | 押し台の制御、コインの生成と回収、分配、ゲージ、強化、転生 |
-| `rbx/src/client/init.client.luau` | 画面、カメラ、ねらい（タップした所に落ちる）、演出、音 |
+| `rbx/src/client/init.client.luau` | 画面、カメラ、ねらい（タップした列へ飛ばす）、演出、音 |
+| `rbx/src/client/Monitor.luau` | 背面パネルの大モニター演出（回収数・ゲージ・協力ミッション・カットイン・大なだれ・お知らせ帯） |
 
 ## 決めごと（Roblox の規約に合わせて）
 

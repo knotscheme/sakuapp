@@ -18,7 +18,7 @@ Cfg.DROP_Z = -8 -- 落ちる 奥行き（押し台の上）
 Cfg.LAUNCH_Y = 15.5 -- 発射口の 高さ
 Cfg.LAUNCH_Z = 23 -- 発射口の 奥行き（受け皿の 上）
 Cfg.FLIGHT = 0.85 -- 飛ぶ 時間（秒）
-Cfg.WALL_TOP = 30 -- 奥の壁（背面パネル）の 高さ
+Cfg.WALL_TOP = 33 -- 奥の壁（背面パネル）の 高さ
 
 Cfg.COIN_D = 3.2 -- コインの 直径
 Cfg.COIN_T = 0.6 -- コインの 厚み

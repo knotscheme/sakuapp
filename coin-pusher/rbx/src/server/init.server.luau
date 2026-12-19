@@ -19,6 +19,14 @@ local B = Machine.build()
 local root = B.root
 root:SetAttribute("Gauge", 0)
 root:SetAttribute("FeverEnd", 0)
+-- モニター用：みんなの 合計・協力ミッション・コンボ
+root:SetAttribute("Total", 0)
+root:SetAttribute("MisN", 1)
+root:SetAttribute("MisGoal", 150)
+root:SetAttribute("MisProg", 0)
+root:SetAttribute("Combo", 0)
+local total, misN, misGoal, misProg = 0, 1, 150, 0
+local combo, lastGot = 0, 0
 
 local HW = Cfg.W / 2
 local X_LIM = HW - 2.2
@@ -152,6 +160,34 @@ local function collect(i: number, quiet: boolean?)
 	end
 	table.insert(fxQ, { math.floor(pos.X * 10) / 10, KN[r.k] or 1 })
 	local k = Cfg.KIND[r.k]
+	-- 合計・コンボ・ミッション
+	total += 1
+	local tn = os.clock()
+	combo = (tn - lastGot < 0.9) and combo + 1 or 1
+	lastGot = tn
+	misProg += 1
+	if misProg >= misGoal then
+		local done = misN
+		misN += 1
+		misProg = 0
+		misGoal = math.min(600, 150 + 50 * (misN - 1))
+		for plr, _ in st do
+			local p = Data.get(plr)
+			if p then
+				addCoins(plr, 40 * Cfg.value(p.cv, p.rb), true)
+			end
+		end
+		ev:FireAllClients({ t = "mission", n = done })
+		if not feverOn() then
+			local g = (root:GetAttribute("Gauge") :: number? or 0) + 20
+			if g >= Cfg.GAUGE_MAX then
+				root:SetAttribute("Gauge", Cfg.GAUGE_MAX)
+				task.defer(startFever)
+			else
+				root:SetAttribute("Gauge", g)
+			end
+		end
+	end
 	if r.k == "orb" then
 		-- にじ玉：その場の 全員に ボーナス
 		for plr, _ in st do
@@ -305,6 +341,7 @@ local function shoot(plr: Player, x: number, isAuto: boolean)
 		spawnCoin(kind, cf, vel, plr.UserId, base * Cfg.KIND[kind].mul)
 		if kind ~= "coin" then
 			ev:FireClient(plr, { t = "rare", k = kind })
+			ev:FireAllClients({ t = "cut", who = plr.DisplayName, k = kind })
 		end
 	end
 	p.shots += 1
@@ -351,6 +388,9 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 			p.c -= c;
 			(p :: any)[k] = lv + 1
 			ev:FireClient(plr, { t = "bought", k = k, lv = lv + 1 })
+			if (lv + 1) % 5 == 0 then
+				ev:FireAllClients({ t = "cele", s = plr.DisplayName .. " さんの " .. Cfg.UP[k].name .. " が Lv" .. (lv + 1) .. "！" })
+			end
 		end
 		sendMe(plr)
 	elseif m.t == "rebirth" then
@@ -476,6 +516,11 @@ task.spawn(function()
 					s.ls.Value = math.floor(p.c)
 				end
 			end
+			root:SetAttribute("Total", total)
+			root:SetAttribute("MisN", misN)
+			root:SetAttribute("MisGoal", misGoal)
+			root:SetAttribute("MisProg", misProg)
+			root:SetAttribute("Combo", (os.clock() - lastGot < 0.9) and combo or 0)
 			if #fxQ > 0 then
 				ev:FireAllClients({ t = "fx", l = fxQ })
 				fxQ = {}

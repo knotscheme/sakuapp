@@ -192,7 +192,7 @@ local function btn(parent: Instance, text: string, size: UDim2, pos: UDim2, col:
 end
 
 -- 版
-local verL = txt(ui, "v2", UDim2.fromOffset(60, 14), UDim2.new(0, 8, 1, -6), 11, CREAM, Vector2.new(0, 1))
+local verL = txt(ui, "v3", UDim2.fromOffset(60, 14), UDim2.new(0, 8, 1, -6), 11, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.45
 
@@ -764,25 +764,6 @@ for _, d in root:GetDescendants() do
 	scan(d)
 end
 root.DescendantAdded:Connect(scan)
-local boardFill: Frame? = nil
-local boardPct: TextLabel? = nil
-local boardLbl: TextLabel? = nil
-local function findBoard()
-	local gb = root:FindFirstChild("GaugeBoard", true)
-	local g = gb and gb:FindFirstChild("Gauge")
-	if g then
-		boardFill = g:FindFirstChild("Fill", true) :: Frame?
-		boardPct = g:FindFirstChild("Pct", true) :: TextLabel?
-		boardLbl = g:FindFirstChild("Lbl") :: TextLabel?
-	end
-end
-findBoard()
-task.spawn(function()
-	while not boardFill do
-		task.wait(1)
-		findBoard()
-	end
-end)
 local coinsF = root:WaitForChild("Coins")
 local camCF = cam.CFrame
 local bulbT = 0
@@ -827,17 +808,6 @@ RunService.RenderStepped:Connect(function(dt)
 			riserT = t
 			sfx("sfx_riser", 0.35)
 		end
-	end
-	if boardFill and boardPct then
-		boardFill.Size = fever and UDim2.fromScale(math.clamp(left / Cfg.FEVER_TIME, 0, 1), 1) or UDim2.fromScale(math.max(g, 0.001), 1)
-		local bg = boardFill:FindFirstChildOfClass("UIGradient")
-		if bg then
-			bg.Color = fever and RAINBOW or NORMAL
-		end
-		boardPct.Text = fever and string.format("大なだれ中！ %d", math.ceil(left)) or math.floor(g * 100) .. "%"
-	end
-	if boardLbl then
-		boardLbl.Text = fever and "コイン×" .. Cfg.FEVER_MUL or "大なだれゲージ"
 	end
 	if fever ~= feverWas then
 		feverWas = fever
@@ -923,6 +893,12 @@ RunService.RenderStepped:Connect(function(dt)
 		cam.CFrame = camCF * sh
 		cam.FieldOfView = 62
 	end
+end)
+
+-- 背面パネルの モニター演出
+task.spawn(function()
+	local Mon = require(script:WaitForChild("Monitor") :: ModuleScript) :: any
+	Mon.start({ root = root, ev = ev, Cfg = Cfg, Img = Img, sfx = sfx })
 end)
 
 -- 少し ようすを 見てから あいさつ

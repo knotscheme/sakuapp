@@ -276,7 +276,7 @@ function M.build()
 	wgr.Color = ColorSequence.new(Color3.fromRGB(110, 70, 200), Color3.fromRGB(40, 26, 100))
 	wgr.Rotation = 90
 	wgr.Parent = wbg
-	local wl = label(wg, "★ みんなで おして みんなで もらう ★", UDim2.fromScale(0.8, 0.12), UDim2.fromScale(0.1, 0.84), GOLD)
+	local wl = label(wg, "★ みんなで おして みんなで もらう ★", UDim2.fromScale(0.8, 0.09), UDim2.fromScale(0.1, 0.9), GOLD)
 	wl.Name = "Msg"
 	local wtop = part(root, "WallTop", Vector3.new(W + 1, 0.4, wallD + 0.6), CFrame.new(0, Cfg.WALL_TOP + 0.2, Cfg.BACK_WALL - wallD / 2), NAVY)
 	wtop.CanCollide = true
@@ -369,14 +369,14 @@ function M.build()
 	-- 正面の アーチ（看板と 大なだれゲージ）：プレイヤーの方（-Z）を むく
 	local AZ = -36
 	for _, sx in { -1, 1 } do
-		local col = trimBox(cab, "Pillar", Vector3.new(6, 48, 6), CFrame.new(sx * (HW + 6), 24, AZ), NAVY)
+		local col = trimBox(cab, "Pillar", Vector3.new(6, 54, 6), CFrame.new(sx * (HW + 6), 27, AZ), NAVY)
 		_ = col
-		neonLine(cab, Vector3.new(sx * (HW + 6), 2, AZ + 3.1), Vector3.new(sx * (HW + 6), 46, AZ + 3.1), sx < 0 and PINK or CYAN, 0.5)
-		local star = part(cab, "Star", Vector3.new(5, 5, 5), CFrame.new(sx * (HW + 6), 51, AZ) * CFrame.Angles(0, 0, math.rad(45)), GOLD, Enum.Material.Neon)
+		neonLine(cab, Vector3.new(sx * (HW + 6), 2, AZ + 3.1), Vector3.new(sx * (HW + 6), 52, AZ + 3.1), sx < 0 and PINK or CYAN, 0.5)
+		local star = part(cab, "Star", Vector3.new(5, 5, 5), CFrame.new(sx * (HW + 6), 57, AZ) * CFrame.Angles(0, 0, math.rad(45)), GOLD, Enum.Material.Neon)
 		star.Name = "Star"
 		deco(star)
 	end
-	local sign = part(cab, "Sign", Vector3.new(W + 18, 12, 2), CFrame.new(0, 38, AZ), NAVY)
+	local sign = part(cab, "Sign", Vector3.new(W + 18, 12, 2), CFrame.new(0, 42, AZ), NAVY)
 	local sg = sGui(sign, Enum.NormalId.Back, 16)
 	local bg = Instance.new("Frame")
 	bg.Size = UDim2.fromScale(1, 1)
@@ -391,42 +391,30 @@ function M.build()
 	t1.Name = "Title"
 	local t2 = label(sg, "おとして・おして・みんなで もらおう", UDim2.fromScale(0.7, 0.2), UDim2.fromScale(0.15, 0.74), CREAM)
 	_ = t2
-	bulbs(cab, Vector3.new(-HW - 9, 44.4, AZ + 1.2), Vector3.new(HW + 9, 44.4, AZ + 1.2), 30, 0.7)
-	bulbs(cab, Vector3.new(-HW - 9, 31.6, AZ + 1.2), Vector3.new(HW + 9, 31.6, AZ + 1.2), 30, 0.7)
+	bulbs(cab, Vector3.new(-HW - 9, 48.4, AZ + 1.2), Vector3.new(HW + 9, 48.4, AZ + 1.2), 30, 0.7)
+	bulbs(cab, Vector3.new(-HW - 9, 35.6, AZ + 1.2), Vector3.new(HW + 9, 35.6, AZ + 1.2), 30, 0.7)
 
-	-- ゲージ板
-	local gp = part(cab, "GaugeBoard", Vector3.new(W - 6, 5, 0.4), CFrame.new(0, Cfg.WALL_TOP - 4.5, Cfg.BACK_WALL + 0.3), NAVY)
-	deco(gp)
-	local gg = sGui(gp, Enum.NormalId.Back, 16)
-	gg.Name = "Gauge"
-	local gl = label(gg, "大なだれゲージ", UDim2.fromScale(0.26, 0.7), UDim2.fromScale(0.015, 0.15), CREAM)
-	gl.Name = "Lbl"
-	local track = Instance.new("Frame")
-	track.Name = "Track"
-	track.BackgroundColor3 = Color3.fromRGB(20, 14, 50)
-	track.Size = UDim2.fromScale(0.68, 0.56)
-	track.Position = UDim2.fromScale(0.29, 0.22)
-	track.Parent = gg
-	local tc = Instance.new("UICorner")
-	tc.CornerRadius = UDim.new(0.5, 0)
-	tc.Parent = track
-	local ts = Instance.new("UIStroke")
-	ts.Color = GOLD
-	ts.Thickness = 4
-	ts.Parent = track
-	local fill = Instance.new("Frame")
-	fill.Name = "Fill"
-	fill.BackgroundColor3 = Color3.new(1, 1, 1)
-	fill.Size = UDim2.fromScale(0, 1)
-	fill.Parent = track
-	local fc = Instance.new("UICorner")
-	fc.CornerRadius = UDim.new(0.5, 0)
-	fc.Parent = fill
-	local fg = Instance.new("UIGradient")
-	fg.Color = ColorSequence.new(Color3.fromRGB(255, 150, 40), Color3.fromRGB(255, 230, 90))
-	fg.Parent = fill
-	local pct = label(track, "0%", UDim2.fromScale(1, 0.9), UDim2.fromScale(0, 0.05), CREAM)
-	pct.Name = "Pct"
+	-- 背面パネルの 大きな モニター（中身は 各プレイヤーの 画面側で 動かす）
+	local MW, MH = W - 6, 13
+	local MY = Cfg.WALL_TOP - 1.8 - MH / 2
+	local MZ = Cfg.BACK_WALL + 0.35
+	local mon = part(root, "Monitor", Vector3.new(MW, MH, 0.3), CFrame.new(0, MY, MZ), Color3.fromRGB(10, 6, 24))
+	deco(mon)
+	-- 光る ふち
+	for _, e in { { 0, MH / 2 + 0.3, MW + 1.2, 0.6 }, { 0, -MH / 2 - 0.3, MW + 1.2, 0.6 }, { MW / 2 + 0.3, 0, 0.6, MH }, { -MW / 2 - 0.3, 0, 0.6, MH } } do
+		local f = part(root, "MonFrame", Vector3.new(e[3], e[4], 0.5), CFrame.new(e[1], MY + e[2], MZ + 0.05), GOLD, Enum.Material.Metal)
+		deco(f)
+		local n = part(root, "Neon", Vector3.new(math.max(e[3] - 0.3, 0.2), math.max(e[4] - 0.3, 0.2), 0.2), CFrame.new(e[1], MY + e[2], MZ + 0.35), CYAN, Enum.Material.Neon)
+		n.Name = "MonNeon"
+		deco(n)
+	end
+	local ml = Instance.new("SurfaceLight")
+	ml.Face = Enum.NormalId.Back
+	ml.Range = 18
+	ml.Brightness = 1.2
+	ml.Angle = 70
+	ml.Color = Color3.fromRGB(180, 160, 255)
+	ml.Parent = mon
 
 	-- ぐるっと 囲む 観客デッキ（プレイヤーが 立つ 奥側）
 	local deck = Instance.new("Folder")
