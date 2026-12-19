@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v147"
+verL.Text = "v148"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -7917,15 +7917,19 @@ task.spawn(function()
 		end
 		local st = f:FindFirstChild("Stand")
 		local spot = st and st:FindFirstChild("Spot") :: BasePart?
+		local beam = st and st:FindFirstChild("Beam") :: BasePart?
+		if beam then
+			beam.LocalTransparencyModifier = 1
+		end
 		local e = { key = key, m = nil :: Model?, bb = nil :: BillboardGui?, spot = spot }
 		cur[pi] = e
 		if not spot then
 			return
 		end
 		local bb = Instance.new("BillboardGui")
-		bb.Size = UDim2.fromOffset(170, 44)
-		bb.StudsOffset = Vector3.new(0, 5.2, 0)
-		bb.MaxDistance = 70
+		bb.Size = UDim2.fromOffset(240, 66)
+		bb.StudsOffset = Vector3.new(0, 11, 0)
+		bb.MaxDistance = 260
 		bb.LightInfluence = 0
 		bb.Adornee = spot
 		bb.Parent = folder
@@ -7942,7 +7946,13 @@ task.spawn(function()
 			l.TextSize = 13
 			return
 		end
-		l.Text = "★ " .. Cfg.netaName(k) .. "\n<font color=\"#FFFFFF\">" .. Cfg.valText(k) .. "</font>"
+		l.TextSize = 22
+		l.Text = "<font size=\"15\" color=\"#FFFFFF\">この店のイチオシ</font>\n★ " .. Cfg.netaName(k) .. "\n<font color=\"#FFFFFF\">" .. Cfg.valText(k) .. "</font>"
+		-- 光の 柱：ランクが 高いほど こく
+		if beam then
+			beam.Color = Cfg.TIER_COL[tier + 1] or Color3.new(1, 1, 1)
+			beam.LocalTransparencyModifier = ({ 0.6, 0.35, 0.15, 0 })[tier + 1] or 0.5
+		end
 		local sm = makeSushi(true, id, false)
 		for _, d in sm:GetDescendants() do
 			if d:IsA("BasePart") then
@@ -7953,7 +7963,7 @@ task.spawn(function()
 			end
 		end
 		placeSushi(sm, 0, 0, 0)
-		sm:ScaleTo(({ 0.8, 1, 1.25, 1.6 })[size] or 1)
+		sm:ScaleTo((({ 0.8, 1, 1.25, 1.6 })[size] or 1) * 2.4)
 		glowUp(sm, tier, nil, mut)
 		setFace(sm, 1)
 		sm.Parent = folder
@@ -8878,9 +8888,9 @@ task.spawn(function()
 	-- ② モニター本体（町の 広場から 見える 位置。すし屋の 屋根の上）
 	local mon = Instance.new("Model")
 	mon.Name = "SF_LiveMonitor"
-	local W, H = 48, 27
+	local W, H = 64, 36
 	-- 通りの いちばん奥（海がわ）から、すし屋の ほう（+X）を 向く
-	local C0 = CFrame.new(Cfg.PLAZA_W + 2, 31, 0) -- 広場の 西の はし（買取屋の うしろ）
+	local C0 = CFrame.new(Cfg.PLOTS[5].X - Cfg.PLOT_SIZE / 2 - 6, 58, 0) -- 区画5・6の うしろ、高い 所（区画の 手前に かからない）
 	local function mp(sz: Vector3, cf: CFrame, col: Color3, mat: Enum.Material?): Part
 		local p = Instance.new("Part")
 		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
