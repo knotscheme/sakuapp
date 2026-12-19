@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v116"
+verL.Text = "v117"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -5428,14 +5428,15 @@ task.spawn(function()
 	local fv = 0
 	local wasFlyM = false
 	RunService.RenderStepped:Connect(function(dt)
-		local isFly = mode == "fly"
+		-- ねらう・投げる（ため）・飛ぶ あいだは ずっと ハラハラ曲（ねらう間は 少し小さく）
+		local isFly = mode == "aim" or mode == "wind" or mode == "fly"
 		if isFly and not wasFlyM and not muted then
 			flyS.TimePosition = 0
 			flyS:Play()
 		end
 		wasFlyM = isFly
 		fv += ((if isFly then 1 else 0) - fv) * (1 - math.exp(-dt * (if isFly then 8 else 4)))
-		flyS.Volume = 0.42 * fv
+		flyS.Volume = (if mode == "aim" then 0.3 else 0.45) * fv
 		if (muted or fv < 0.01) and flyS.IsPlaying and not isFly then
 			flyS:Stop()
 		elseif muted and flyS.IsPlaying then
@@ -5445,9 +5446,7 @@ task.spawn(function()
 		-- tv: 音の大きさ（ふつう＝1）、th: 高い音（マイナスで こもる）、ts: 速さ
 		local tv, th, ts = 1, 0, 1
 		local fast = false
-		if mode == "aim" then
-			tv, th = 0.5, -6
-		elseif mode == "fly" then
+		if mode == "aim" or mode == "wind" or mode == "fly" then
 			-- 町の曲は消して ハラハラ曲に
 			tv, th = 0, -24
 		elseif mode == "land" then
