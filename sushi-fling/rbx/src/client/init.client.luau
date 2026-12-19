@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v118"
+verL.Text = "v119"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -5487,13 +5487,15 @@ task.spawn(function()
 		Color3.fromRGB(255, 255, 255),
 	}
 	local function boom(at: Vector3)
-		if muted or not SND.sfx_bounce then
+		-- 花火の ドーン（前は ぽよんの音を おそくして 使っていて「ぶーん」と 聞こえていた）
+		local id = (SND :: any).sfx_hanabi
+		if muted or not id then
 			return
 		end
 		local so = Instance.new("Sound")
-		so.SoundId = SND.sfx_bounce
-		so.PlaybackSpeed = 0.28 + math.random() * 0.08
-		so.Volume = 0.35
+		so.SoundId = id
+		so.PlaybackSpeed = 0.9 + math.random() * 0.2
+		so.Volume = 0.3
 		so.Parent = SoundService
 		so:Play()
 		task.delay(3, function()

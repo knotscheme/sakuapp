@@ -14,6 +14,7 @@ return {
 	["sfx_gate"] = "rbxassetid://135464131900552",
 	["sfx_glow"] = "rbxassetid://96854558764609",
 	["sfx_gold"] = "rbxassetid://97887414309379",
+	["sfx_hanabi"] = "rbxassetid://84686207471625",
 	["sfx_heart"] = "rbxassetid://71992942022723",
 	["sfx_lane"] = "rbxassetid://82324653530321",
 	["sfx_merge"] = "rbxassetid://101420986292379",

@@ -541,6 +541,19 @@ def bgm_moon():  # 満月タイム：しっとり・都節の 尺八ふう・鐘
             put(flute(note(n_ - 12), s, vib=0.008, breath=0.35) * 0.24, (b * 16 + k) * step)
     return _loop(m, total)
 
+
+def sfx_hanabi():  # 花火：遠くで ドーン＋パチパチ（v119）
+    s = 2.2
+    n = int(SR * s)
+    boom = (sine(np.linspace(70, 38, n), s) * decay(n, 9) + lowpass(noise(s), 40) * decay(n, 6) * 0.7)
+    x = boom.copy()
+    # パチパチ（あとから まばらに）
+    for j in range(40):
+        at = int(SR * (0.25 + rng.uniform(0, 1.6)))
+        c = noise(0.012) * decay(int(SR * 0.012), 8) * rng.uniform(0.05, 0.18) * (1 - at / n)
+        x[at:at + len(c)] += c
+    return lowpass(x, 3)
+
 # 曲ごとの 音の大きさ（平均が そろうように）
 BGM_VOL = {'bgm_kaze': 0.5, 'bgm_tairyo': 0.62, 'bgm_moon': 0.4}
 
@@ -559,6 +572,6 @@ if __name__ == '__main__':
     print('bgm_main', flush=True)
     save('bgm_fest', bgm_fest(), 0.7)
     print('bgm_fest', flush=True)
-    for nm in ['bgm_fly', 'bgm_kaze', 'bgm_tairyo', 'bgm_moon', 'sfx_riser', 'sfx_burst', 'sfx_count', 'sfx_tierup', 'sfx_heart']:
+    for nm in ['bgm_fly', 'bgm_kaze', 'bgm_tairyo', 'bgm_moon', 'sfx_riser', 'sfx_burst', 'sfx_count', 'sfx_tierup', 'sfx_heart', 'sfx_hanabi']:
         save(nm, globals()[nm](), BGM_VOL.get(nm, 0.7) if nm.startswith('bgm') else 0.8)
         print(nm, flush=True)
