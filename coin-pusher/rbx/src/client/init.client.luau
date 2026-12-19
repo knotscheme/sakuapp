@@ -192,7 +192,7 @@ local function btn(parent: Instance, text: string, size: UDim2, pos: UDim2, col:
 end
 
 -- 版
-local verL = txt(ui, "v1", UDim2.fromOffset(60, 14), UDim2.new(0, 8, 1, -6), 11, CREAM, Vector2.new(0, 1))
+local verL = txt(ui, "v2", UDim2.fromOffset(60, 14), UDim2.new(0, 8, 1, -6), 11, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.45
 
@@ -273,12 +273,12 @@ local function popGain(n: number, share: boolean)
 end
 
 -- ================= 下のまん中：落とすボタン =================
-local shootB, shootL, shootH = btn(ui, "コインを おとす！", UDim2.fromOffset(250, 70), UDim2.new(0.5, 0, 1, -18), GOLD, Vector2.new(0.5, 1), 26)
+local shootB, shootL, shootH = btn(ui, "コインを とばす！", UDim2.fromOffset(250, 70), UDim2.new(0.5, 0, 1, -18), GOLD, Vector2.new(0.5, 1), 26)
 shootL.TextColor3 = CREAM
 local cdBar = frame(shootB, UDim2.new(0, 0, 0, 6), UDim2.new(0, 10, 1, -10), CREAM)
 round(cdBar, 3)
 cdBar.BackgroundTransparency = 0.2
-local hint = txt(ui, "台を タップ／クリックした ところに 落ちるよ（長押しで れんしゃ）", UDim2.fromOffset(500, 18), UDim2.new(0.5, 0, 1, -100), 13, CREAM, Vector2.new(0.5, 1))
+local hint = txt(ui, "台を タップ／クリックした 列へ 飛ばすよ（長押しで れんしゃ）", UDim2.fromOffset(500, 18), UDim2.new(0.5, 0, 1, -100), 13, CREAM, Vector2.new(0.5, 1))
 hint.TextTransparency = 0.15
 
 local autoB, autoL = btn(ui, "自動 OFF", UDim2.fromOffset(110, 50), UDim2.new(0.5, 140, 1, -28), GREY, Vector2.new(0, 1), 18)
@@ -524,11 +524,15 @@ marker.Material = Enum.Material.Neon
 marker.Color = GOLD
 marker.Transparency = 0.35
 marker.Parent = workspace
-local beam = marker:Clone()
-beam.Shape = Enum.PartType.Block
-beam.Size = Vector3.new(0.25, 0.25, 4)
-beam.Transparency = 0.5
-beam.Parent = workspace
+local dots: { BasePart } = {}
+for _ = 1, 12 do
+	local d = marker:Clone()
+	d.Shape = Enum.PartType.Ball
+	d.Size = Vector3.new(0.5, 0.5, 0.5)
+	d.Transparency = 0.25
+	d.Parent = workspace
+	table.insert(dots, d)
+end
 
 -- 画面の点 → 台の上の x
 local function screenToX(p: Vector2): number?
@@ -542,7 +546,7 @@ local function screenToX(p: Vector2): number?
 		return nil
 	end
 	local hit = ray.Origin + ray.Direction * t
-	if hit.Z < Cfg.BACK_WALL - 30 or hit.Z > Cfg.FRONT + 14 or math.abs(hit.X) > Cfg.W / 2 + 10 then
+	if hit.Z < Cfg.BACK_WALL - 10 or hit.Z > Cfg.FRONT + 20 or math.abs(hit.X) > Cfg.W / 2 + 10 then
 		return nil
 	end
 	return math.clamp(hit.X, -LIM, LIM)
@@ -880,24 +884,34 @@ RunService.RenderStepped:Connect(function(dt)
 		myLauncher = findLauncher(S.slot)
 		ml = myLauncher
 	end
-	local landing = Vector3.new(aimX, Cfg.Y0 + Cfg.PUSH_H + 0.1, Cfg.DROP_Z + 1)
+	local landing = Vector3.new(aimX, Cfg.Y0 + Cfg.PUSH_H + 0.1, Cfg.DROP_Z)
 	marker.CFrame = CFrame.new(landing) * CFrame.Angles(0, 0, math.pi / 2)
 	marker.Transparency = 0.3 + 0.2 * math.sin(t * 6)
-	local from = Vector3.new(aimX, Cfg.DROP_Y + 0.5, Cfg.BACK_WALL + 1.2)
-	beam.Size = Vector3.new(0.25, 0.25, (landing - from).Magnitude)
-	beam.CFrame = CFrame.lookAt((from + landing) / 2, landing)
+	-- 山なりの 点線（発射口 → 落ちる所）
+	local y0, z0 = Cfg.LAUNCH_Y, Cfg.LAUNCH_Z - 1
+	local T = Cfg.FLIGHT
+	local g = workspace.Gravity
+	local vy = (landing.Y + 0.5 - y0 + 0.5 * g * T * T) / T
+	local vz = (landing.Z - z0) / T
+	for i, d in dots do
+		local tt = T * ((i - 0.5) / #dots + ((t * 0.8) % 1) / #dots)
+		d.Position = Vector3.new(aimX, y0 + vy * tt - 0.5 * g * tt * tt, z0 + vz * tt)
+	end
 	if ml then
 		local ring = ml:FindFirstChild("Ring") :: BasePart?
 		if ring then
 			marker.Color = ring.Color
-			beam.Color = ring.Color
+			for _, d in dots do
+				d.Color = ring.Color
+			end
 		end
 	end
 	-- カメラ
 	if not freeCam then
 		cam.CameraType = Enum.CameraType.Scriptable
-		local pos = Vector3.new(aimX * 0.18, 46, -24)
-		local look = Vector3.new(aimX * 0.1, 12, 12)
+		-- 手前の 少し上から 奥の 背面パネルまで 見わたす
+		local pos = Vector3.new(aimX * 0.18, 44, Cfg.FRONT + 30)
+		local look = Vector3.new(aimX * 0.1, 14, -6)
 		local want = CFrame.lookAt(pos, look)
 		camCF = camCF:Lerp(want, math.min(1, dt * 4))
 		local sh = CFrame.new()
@@ -913,5 +927,5 @@ end)
 
 -- 少し ようすを 見てから あいさつ
 task.delay(2, function()
-	toast("ようこそ！ 台を タップして コインを 落とそう", GOLD)
+	toast("ようこそ！ 台を タップして コインを 奥へ 飛ばそう", GOLD)
 end)

@@ -294,8 +294,15 @@ local function shoot(plr: Player, x: number, isAuto: boolean)
 	for i = 1, Cfg.perShot(p.dr) do
 		local kind = roll()
 		local xx = math.clamp(x + (i - 1) * (math.random() - 0.5) * 3, -X_LIM, X_LIM)
-		local cf = CFrame.new(xx, Cfg.DROP_Y + (i - 1) * 0.8, Cfg.BACK_WALL + 1.6) * Machine.FLAT * CFrame.Angles(math.random() * 6, 0, 0)
-		spawnCoin(kind, cf, Vector3.new((math.random() - 0.5) * 2, -5, 6 + math.random() * 2), plr.UserId, base * Cfg.KIND[kind].mul)
+		-- 手前の 発射口から 奥の 押し台へ 山なりに 飛ばす
+		local y0, z0 = Cfg.LAUNCH_Y + (i - 1) * 0.6, Cfg.LAUNCH_Z - 1
+		local T = Cfg.FLIGHT * (0.95 + math.random() * 0.1)
+		local g = workspace.Gravity
+		local landY = Cfg.Y0 + Cfg.PUSH_H + 0.6
+		local landZ = Cfg.DROP_Z + (math.random() - 0.5) * 3
+		local vel = Vector3.new((math.random() - 0.5) * 1.5, (landY - y0 + 0.5 * g * T * T) / T, (landZ - z0) / T)
+		local cf = CFrame.new(xx, y0, z0) * Machine.FLAT * CFrame.Angles(math.random() * 6, 0, 0)
+		spawnCoin(kind, cf, vel, plr.UserId, base * Cfg.KIND[kind].mul)
 		if kind ~= "coin" then
 			ev:FireClient(plr, { t = "rare", k = kind })
 		end

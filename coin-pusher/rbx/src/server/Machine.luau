@@ -179,24 +179,24 @@ function M.launcher(parent: Instance, slot: number, col: Color3, name: string): 
 	local m = Instance.new("Model")
 	m.Name = "Launcher" .. slot
 	local x = -HW + 4 + (slot - 1) * ((W - 8) / 7)
-	local base = CFrame.new(x, Cfg.WALL_TOP + 0.4, Cfg.BACK_WALL - 1.4)
+	local base = CFrame.new(x, Cfg.LAUNCH_Y - 1.6, Cfg.LAUNCH_Z + 1.6) * CFrame.Angles(0, math.pi, 0)
 	-- 台座（プレイヤーの色）
 	local body = part(m, "Body", Vector3.new(2.6, 1, 2.6), base * CFrame.new(0, 0.5, 0), col, Enum.Material.SmoothPlastic)
 	deco(body)
 	local cap = part(m, "Cap", Vector3.new(1.8, 2.4, 2.4), base * CFrame.new(0, 1.6, 0) * CFrame.Angles(0, 0, math.pi / 2), CREAM)
 	cap.Shape = Enum.PartType.Ball
 	deco(cap)
-	-- 前に のびる 金の筒（コインの出口）
-	local tube = part(m, "Tube", Vector3.new(2.4, 1.5, 1.5), base * CFrame.new(0, 1.5, 1.2) * CFrame.Angles(math.rad(35), 0, 0) * CFrame.Angles(0, math.rad(90), 0), GOLD, Enum.Material.Metal)
+	-- 奥へ 上向きに のびる 金の筒（コインの出口）
+	local tube = part(m, "Tube", Vector3.new(2.4, 1.5, 1.5), base * CFrame.new(0, 1.9, 1.1) * CFrame.Angles(math.rad(-35), 0, 0) * CFrame.Angles(0, math.rad(90), 0), GOLD, Enum.Material.Metal)
 	tube.Shape = Enum.PartType.Cylinder
 	deco(tube)
-	local ring = part(m, "Ring", Vector3.new(0.35, 1.8, 1.8), base * CFrame.new(0, 0.95, 2.1) * CFrame.Angles(math.rad(35), 0, 0) * CFrame.Angles(0, math.rad(90), 0), col, Enum.Material.Neon)
+	local ring = part(m, "Ring", Vector3.new(0.35, 1.8, 1.8), base * CFrame.new(0, 2.6, 2.1) * CFrame.Angles(math.rad(-35), 0, 0) * CFrame.Angles(0, math.rad(90), 0), col, Enum.Material.Neon)
 	ring.Shape = Enum.PartType.Cylinder
 	deco(ring)
 	m.PrimaryPart = body
 	local bb = Instance.new("BillboardGui")
 	bb.Size = UDim2.fromScale(8, 1.6)
-	bb.StudsOffset = Vector3.new(0, 3.4, 0)
+	bb.StudsOffset = Vector3.new(0, -2.2, 0)
 	bb.AlwaysOnTop = false
 	bb.MaxDistance = 120
 	bb.Adornee = body
@@ -267,19 +267,29 @@ function M.build()
 	local wf = part(root, "WallFace", Vector3.new(W, wallH, 0.2), CFrame.new(0, Cfg.WALL_TOP - wallH / 2, Cfg.BACK_WALL + 0.05), NAVY2)
 	deco(wf)
 	local wg = sGui(wf, Enum.NormalId.Back, 20)
-	local wl = label(wg, "★ みんなで おして みんなで もらう ★", UDim2.fromScale(0.9, 0.7), UDim2.fromScale(0.05, 0.15), GOLD)
+	local wbg = Instance.new("Frame")
+	wbg.Size = UDim2.fromScale(1, 1)
+	wbg.BorderSizePixel = 0
+	wbg.BackgroundColor3 = NAVY2
+	wbg.Parent = wg
+	local wgr = Instance.new("UIGradient")
+	wgr.Color = ColorSequence.new(Color3.fromRGB(110, 70, 200), Color3.fromRGB(40, 26, 100))
+	wgr.Rotation = 90
+	wgr.Parent = wbg
+	local wl = label(wg, "★ みんなで おして みんなで もらう ★", UDim2.fromScale(0.8, 0.12), UDim2.fromScale(0.1, 0.84), GOLD)
 	wl.Name = "Msg"
 	local wtop = part(root, "WallTop", Vector3.new(W + 1, 0.4, wallD + 0.6), CFrame.new(0, Cfg.WALL_TOP + 0.2, Cfg.BACK_WALL - wallD / 2), NAVY)
 	wtop.CanCollide = true
 	local wedge = part(root, "WallEdge", Vector3.new(W + 1, 0.5, 0.6), CFrame.new(0, Cfg.WALL_TOP + 0.25, Cfg.BACK_WALL + 0.1), GOLD, Enum.Material.Metal)
 	deco(wedge)
+	bulbs(root, Vector3.new(-HW + 1, Cfg.WALL_TOP - 0.8, Cfg.BACK_WALL + 0.4), Vector3.new(HW - 1, Cfg.WALL_TOP - 0.8, Cfg.BACK_WALL + 0.4), 24, 0.6)
 	-- 発射台の レール
-	local rail = part(root, "Rail", Vector3.new(W, 0.6, 0.6), CFrame.new(0, Cfg.WALL_TOP + 0.8, Cfg.BACK_WALL - 2.8), STEEL, Enum.Material.Metal)
+	local rail = part(root, "Rail", Vector3.new(W + 4, 0.8, 1.2), CFrame.new(0, Cfg.LAUNCH_Y - 1.9, Cfg.LAUNCH_Z + 1.6), GOLD, Enum.Material.Metal)
 	deco(rail)
 	_ = wall
 
 	-- 一番奥の 背板
-	trimBox(cab, "BackBoard", Vector3.new(W + 6, Cfg.WALL_TOP - Y0, 2), CFrame.new(0, (Cfg.WALL_TOP + Y0) / 2, -33), NAVY)
+	trimBox(cab, "BackBoard", Vector3.new(W + 6, Cfg.WALL_TOP + 1 - Y0, 2), CFrame.new(0, (Cfg.WALL_TOP + 1 + Y0) / 2, -33), NAVY)
 
 	-- 押し台（物理で うごかす：PrismaticConstraint の サーボ）
 	local guide = part(root, "Guide", Vector3.new(1, 1, 1), CFrame.new(0, Y0 - 3, -20), NAVY)
@@ -357,17 +367,17 @@ function M.build()
 	sp.Parent = fx
 
 	-- 正面の アーチ（看板と 大なだれゲージ）：プレイヤーの方（-Z）を むく
-	local AZ = FRONT + 10
+	local AZ = -36
 	for _, sx in { -1, 1 } do
-		local col = trimBox(cab, "Pillar", Vector3.new(6, 40, 6), CFrame.new(sx * (HW + 6), 20, AZ), NAVY)
+		local col = trimBox(cab, "Pillar", Vector3.new(6, 48, 6), CFrame.new(sx * (HW + 6), 24, AZ), NAVY)
 		_ = col
-		neonLine(cab, Vector3.new(sx * (HW + 6), 2, AZ - 3.1), Vector3.new(sx * (HW + 6), 38, AZ - 3.1), sx < 0 and PINK or CYAN, 0.5)
-		local star = part(cab, "Star", Vector3.new(5, 5, 5), CFrame.new(sx * (HW + 6), 43, AZ) * CFrame.Angles(0, 0, math.rad(45)), GOLD, Enum.Material.Neon)
+		neonLine(cab, Vector3.new(sx * (HW + 6), 2, AZ + 3.1), Vector3.new(sx * (HW + 6), 46, AZ + 3.1), sx < 0 and PINK or CYAN, 0.5)
+		local star = part(cab, "Star", Vector3.new(5, 5, 5), CFrame.new(sx * (HW + 6), 51, AZ) * CFrame.Angles(0, 0, math.rad(45)), GOLD, Enum.Material.Neon)
 		star.Name = "Star"
 		deco(star)
 	end
-	local sign = part(cab, "Sign", Vector3.new(W + 18, 12, 2), CFrame.new(0, 31, AZ), NAVY)
-	local sg = sGui(sign, Enum.NormalId.Front, 16)
+	local sign = part(cab, "Sign", Vector3.new(W + 18, 12, 2), CFrame.new(0, 38, AZ), NAVY)
+	local sg = sGui(sign, Enum.NormalId.Back, 16)
 	local bg = Instance.new("Frame")
 	bg.Size = UDim2.fromScale(1, 1)
 	bg.BackgroundColor3 = NAVY
@@ -381,12 +391,13 @@ function M.build()
 	t1.Name = "Title"
 	local t2 = label(sg, "おとして・おして・みんなで もらおう", UDim2.fromScale(0.7, 0.2), UDim2.fromScale(0.15, 0.74), CREAM)
 	_ = t2
-	bulbs(cab, Vector3.new(-HW - 9, 37.4, AZ - 1.2), Vector3.new(HW + 9, 37.4, AZ - 1.2), 30, 0.7)
-	bulbs(cab, Vector3.new(-HW - 9, 24.6, AZ - 1.2), Vector3.new(HW + 9, 24.6, AZ - 1.2), 30, 0.7)
+	bulbs(cab, Vector3.new(-HW - 9, 44.4, AZ + 1.2), Vector3.new(HW + 9, 44.4, AZ + 1.2), 30, 0.7)
+	bulbs(cab, Vector3.new(-HW - 9, 31.6, AZ + 1.2), Vector3.new(HW + 9, 31.6, AZ + 1.2), 30, 0.7)
 
 	-- ゲージ板
-	local gp = part(cab, "GaugeBoard", Vector3.new(W, 5, 1), CFrame.new(0, 21.2, AZ), NAVY)
-	local gg = sGui(gp, Enum.NormalId.Front, 16)
+	local gp = part(cab, "GaugeBoard", Vector3.new(W - 6, 5, 0.4), CFrame.new(0, Cfg.WALL_TOP - 4.5, Cfg.BACK_WALL + 0.3), NAVY)
+	deco(gp)
+	local gg = sGui(gp, Enum.NormalId.Back, 16)
 	gg.Name = "Gauge"
 	local gl = label(gg, "大なだれゲージ", UDim2.fromScale(0.26, 0.7), UDim2.fromScale(0.015, 0.15), CREAM)
 	gl.Name = "Lbl"
@@ -421,31 +432,27 @@ function M.build()
 	local deck = Instance.new("Folder")
 	deck.Name = "Deck"
 	deck.Parent = root
-	local DY = Cfg.WALL_TOP + 1
-	trimBox(deck, "Stage", Vector3.new(W + 20, DY, 16), CFrame.new(0, DY / 2, -42), NAVY2)
-	part(deck, "StageTop", Vector3.new(W + 20, 0.4, 16), CFrame.new(0, DY + 0.2, -42), Color3.fromRGB(240, 220, 180), Enum.Material.WoodPlanks)
-	-- 階段
-	for i = 0, 9 do
-		local h = DY * (i + 1) / 10
-		part(deck, "Step", Vector3.new(14, h, 2.4), CFrame.new(0, h / 2, -50 - 2.4 * (9 - i) - 1.2), Color3.fromRGB(240, 220, 180), Enum.Material.WoodPlanks)
+	-- 手前の 観客デッキ（受け皿の 前）
+	local DY = 4
+	local DZ = FRONT + 19
+	trimBox(deck, "Stage", Vector3.new(W + 20, DY, 16), CFrame.new(0, DY / 2, DZ), NAVY2)
+	part(deck, "StageTop", Vector3.new(W + 20, 0.4, 16), CFrame.new(0, DY + 0.2, DZ), Color3.fromRGB(240, 220, 180), Enum.Material.WoodPlanks)
+	for i = 0, 3 do
+		local h = DY * (i + 1) / 5
+		part(deck, "Step", Vector3.new(16, h, 2), CFrame.new(0, h / 2, DZ + 8 + 2 * (4 - i) - 1), Color3.fromRGB(240, 220, 180), Enum.Material.WoodPlanks)
 	end
-	-- 手すり（台側）
-	local railTop = part(deck, "Handrail", Vector3.new(W + 20, 0.5, 0.5), CFrame.new(0, DY + 3.2, -34.3), GOLD, Enum.Material.Metal)
+	local railTop = part(deck, "Handrail", Vector3.new(W + 20, 0.5, 0.5), CFrame.new(0, DY + 3.2, DZ - 7.7), GOLD, Enum.Material.Metal)
 	_ = railTop
 	for i = 0, 8 do
 		local x = -HW - 10 + (W + 20) * i / 8
-		part(deck, "Post", Vector3.new(0.4, 3, 0.4), CFrame.new(x, DY + 1.7, -34.3), GOLD, Enum.Material.Metal)
+		part(deck, "Post", Vector3.new(0.4, 3, 0.4), CFrame.new(x, DY + 1.7, DZ - 7.7), GOLD, Enum.Material.Metal)
 	end
-	local glassD = part(deck, "DeckGlass", Vector3.new(W + 20, 3, 0.2), CFrame.new(0, DY + 1.7, -34.3), Color3.fromRGB(200, 230, 255), Enum.Material.Glass)
-	glassD.Transparency = 0.8
-	-- デッキと 台の あいだの 橋（落ちないように）
-	part(deck, "Bridge", Vector3.new(W + 6, 0.6, 4), CFrame.new(0, DY - 0.3, -33.5), NAVY2)
 
 	local spawn = Instance.new("SpawnLocation")
 	spawn.Name = "Spawn"
 	spawn.Anchored = true
 	spawn.Size = Vector3.new(10, 0.4, 6)
-	spawn.CFrame = CFrame.new(0, DY + 0.4, -44)
+	spawn.CFrame = CFrame.new(0, DY + 0.4, DZ + 2)
 	spawn.Color = GOLD
 	spawn.Material = Enum.Material.SmoothPlastic
 	spawn.Transparency = 0.3
