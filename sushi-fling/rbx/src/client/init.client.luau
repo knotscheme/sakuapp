@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v125"
+verL.Text = "v126"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -8763,12 +8763,7 @@ task.spawn(function()
 	end)
 
 	RunService.RenderStepped:Connect(function(dt)
-		-- 自分が 投げているあいだは 自分の カメラの じゃまに ならないように かくす
-		local mine = mode == "wind" or mode == "fly" or mode == "land"
-		local wantP = if mine then nil else workspace
-		if mon.Parent ~= wantP then
-			mon.Parent = wantP
-		end
+		-- （モニターを workspace から 出し入れすると 中の 映像が 止まって しまうので、ずっと 出しておく）
 		if not cur or not sm then
 			return
 		end
