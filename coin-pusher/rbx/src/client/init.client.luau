@@ -192,7 +192,7 @@ local function btn(parent: Instance, text: string, size: UDim2, pos: UDim2, col:
 end
 
 -- 版
-local verL = txt(ui, "v3", UDim2.fromOffset(60, 14), UDim2.new(0, 8, 1, -6), 11, CREAM, Vector2.new(0, 1))
+local verL = txt(ui, "v4", UDim2.fromOffset(60, 14), UDim2.new(0, 8, 1, -6), 11, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.45
 
@@ -205,21 +205,22 @@ grad(coinBox, NAVY2, NAVY)
 local coinIc = img(coinBox, "icCoin", UDim2.fromOffset(54, 54), UDim2.fromOffset(-6, 1))
 local coinL = txt(coinBox, "0", UDim2.new(1, -60, 1, -6), UDim2.fromOffset(52, 3), 32, GOLD, nil, FONT)
 coinL.TextXAlignment = Enum.TextXAlignment.Left
-local rbL = txt(ui, "", UDim2.fromOffset(240, 18), UDim2.fromOffset(28, 72), 14, CREAM)
+local rbL = txt(ui, "", UDim2.fromOffset(240, 18), UDim2.fromOffset(28, 122), 14, CREAM)
 rbL.TextXAlignment = Enum.TextXAlignment.Left
 
 -- ================= 上のまん中：大なだれゲージ =================
-local gBox = frame(ui, UDim2.fromOffset(400, 58), UDim2.new(0.5, 0, 0, 8), NAVY, Vector2.new(0.5, 0))
+-- 左上の コインの下に 小さく（台の モニターを ふさがない）
+local gBox = frame(ui, UDim2.fromOffset(240, 44), UDim2.fromOffset(14, 74), NAVY)
 gBox.BackgroundTransparency = 0.1
 round(gBox, 18)
 stroke(gBox, 3, GOLD)
 grad(gBox, NAVY2, NAVY)
-local gTitle = txt(gBox, "大なだれゲージ", UDim2.new(1, -20, 0, 18), UDim2.fromOffset(10, 4), 15, CREAM)
+local gTitle = txt(gBox, "大なだれゲージ", UDim2.new(1, -20, 0, 16), UDim2.fromOffset(12, 3), 12, CREAM)
 gTitle.TextXAlignment = Enum.TextXAlignment.Left
-local gPct = txt(gBox, "0%", UDim2.fromOffset(120, 18), UDim2.new(1, -10, 0, 4), 15, GOLD, Vector2.new(1, 0), FONT)
+local gPct = txt(gBox, "0%", UDim2.fromOffset(120, 16), UDim2.new(1, -12, 0, 3), 13, GOLD, Vector2.new(1, 0), FONT)
 gPct.TextXAlignment = Enum.TextXAlignment.Right
-local gTrack = frame(gBox, UDim2.new(1, -20, 0, 22), UDim2.fromOffset(10, 27), Color3.fromRGB(18, 12, 44))
-round(gTrack, 11)
+local gTrack = frame(gBox, UDim2.new(1, -24, 0, 16), UDim2.fromOffset(12, 21), Color3.fromRGB(18, 12, 44))
+round(gTrack, 8)
 local gFill = frame(gTrack, UDim2.fromScale(0, 1), UDim2.new(), Color3.new(1, 1, 1))
 round(gFill, 11)
 local gGrad = grad(gFill, Color3.fromRGB(255, 140, 40), Color3.fromRGB(255, 232, 90), 0)
@@ -292,10 +293,10 @@ local function tile(icon: string, text: string, y: number, col: Color3): TextBut
 	_ = t
 	return b
 end
-local upB = tile("ic_shop", "強化", -84, Color3.fromRGB(90, 170, 255))
-local rbB = tile("ic_rebirth", "転生", 0, Color3.fromRGB(200, 120, 255))
-local sndB = tile("ic_snd", "音", 84, Color3.fromRGB(110, 110, 150))
-local camB, camL = btn(ui, "カメラ: 台", UDim2.fromOffset(110, 34), UDim2.new(1, -14, 0.5, 140), Color3.fromRGB(110, 110, 150), Vector2.new(1, 0), 14)
+local upB = tile("ic_shop", "強化", -100, Color3.fromRGB(90, 170, 255))
+local rbB = tile("ic_rebirth", "転生", -16, Color3.fromRGB(200, 120, 255))
+local sndB = tile("ic_snd", "音", 68, Color3.fromRGB(110, 110, 150))
+local camB, camL = btn(ui, "カメラ: 台", UDim2.fromOffset(110, 34), UDim2.new(1, -14, 0.5, -186), Color3.fromRGB(110, 110, 150), Vector2.new(1, 0), 14)
 local upDot = frame(upB, UDim2.fromOffset(18, 18), UDim2.new(1, -4, 0, -4), Color3.fromRGB(255, 70, 70), Vector2.new(0.5, 0.5))
 round(upDot, 9)
 stroke(upDot, 2, CREAM)
