@@ -308,16 +308,33 @@ C.LANE_MAX = 25 -- 増やせる回数
 function C.laneCost(lv: number): number
 	return math.floor(150 * 2.1 ^ lv)
 end
--- 陣地と下駄（6 人まで。通りの左右に 3 つずつ）
-C.PLOT_SIZE = 56
+-- 陣地と下駄（6 人まで。広場を 北 2・南 2・西 2 で かこむ。入口は どれも 広場がわ）
+-- 広場：x は PLAZA_W 〜 5、z は ±PLAZA_HZ（東の はしに 屋台、その先が コース）
+C.PLAZA_W = -95
+C.PLAZA_HZ = 34
+C.PLOT_SIZE = 42
 C.PLOTS = {
-	Vector3.new(-45, 0, -42),
-	Vector3.new(-45, 0, 42),
-	Vector3.new(-105, 0, -42),
-	Vector3.new(-105, 0, 42),
-	Vector3.new(-165, 0, -42),
-	Vector3.new(-165, 0, 42),
+	Vector3.new(-20, 0, 58), -- 1 北・東（屋台に いちばん近い）
+	Vector3.new(-20, 0, -58), -- 2 南・東
+	Vector3.new(-70, 0, 58), -- 3 北・西
+	Vector3.new(-70, 0, -58), -- 4 南・西
+	Vector3.new(-119, 0, 26), -- 5 西・北
+	Vector3.new(-119, 0, -26), -- 6 西・南
 }
+-- 入口から 奥への 向き（区画の中の「奥」）
+C.PLOT_BACK = {
+	Vector3.new(0, 0, 1),
+	Vector3.new(0, 0, -1),
+	Vector3.new(0, 0, 1),
+	Vector3.new(0, 0, -1),
+	Vector3.new(-1, 0, 0),
+	Vector3.new(-1, 0, 0),
+}
+-- 区画の 向きつきの 座標：ローカルの +Z が 奥、-Z が 入口（広場がわ）、+X が よこ
+function C.plotCF(i: number): CFrame
+	local b = C.PLOT_BACK[i] or Vector3.new(0, 0, 1)
+	return CFrame.new(C.PLOTS[i]) * CFrame.Angles(0, math.atan2(b.X, b.Z), 0)
+end
 C.GETA_COLS = 8
 C.GETA_MAX = 40
 C.TAP_MUL = 3 -- レーンの寿司をつつくと、その皿の 3 秒分（v80 から つついても コインは出ない）

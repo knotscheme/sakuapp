@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v139"
+verL.Text = "v140"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -2853,6 +2853,23 @@ local function iconBtn(name: string, text: string, row: number, _col: Color3): (
 	end
 	table.insert(iconBtns, b)
 	return b, l
+end
+-- 画面の上：ホーム（自分の店）・屋台 へ ワープ（小さめ。飛んでいる あいだは かくす）
+do
+	local function warpB(text: string, x: number, col: Color3, to: string)
+		local b, l = btn(ui, text, UDim2.fromOffset(88, 34), UDim2.new(0.5, x, 0, 12), col, Vector2.new(0.5, 0))
+		l.TextSize = 16
+		table.insert(iconBtns, b)
+		b.Activated:Connect(function()
+			if mode ~= "idle" then
+				return
+			end
+			sfx("sfx_tap", 0.6)
+			ev:FireServer({ t = "warp", to = to })
+		end)
+	end
+	warpB("ホーム", -48, Color3.fromRGB(60, 150, 90), "home")
+	warpB("屋台", 48, Color3.fromRGB(200, 60, 50), "stall")
 end
 local bookB = iconBtn("ic_book", "ネタ帳", 0, Color3.fromRGB(230, 120, 60))
 local bookF = Instance.new("Frame")
@@ -7876,7 +7893,7 @@ task.spawn(function()
 		local ms: { Model } = {}
 		shownS[pi] = { key = key, ms = ms }
 		local shf = f:FindFirstChild("Shelf")
-		local sd = if Cfg.PLOTS[pi].Z > 0 then 1 else -1
+		local back = Cfg.PLOT_BACK[pi] or Vector3.new(0, 0, 1)
 		-- まだ ふやしていない 棚の おぼんは 出さない
 		for n = 1, Cfg.SHELF_MAX do
 			local tr = shf and shf:FindFirstChild("t" .. n) :: BasePart?
@@ -7902,7 +7919,7 @@ task.spawn(function()
 				sm:ScaleTo(0.9 * zs)
 				glowUp(sm, tier, nil, mut)
 				local p = spot.Position + Vector3.new(0, 1.0 * zs, 0)
-				sm:PivotTo(CFrame.lookAt(p, p + Vector3.new(0, 0, sd)))
+				sm:PivotTo(CFrame.lookAt(p, p + back))
 				setFace(sm, 1)
 				sm.Parent = folder
 				table.insert(ms, sm)
@@ -8742,7 +8759,7 @@ task.spawn(function()
 	mon.Name = "SF_LiveMonitor"
 	local W, H = 48, 27
 	-- 通りの いちばん奥（海がわ）から、すし屋の ほう（+X）を 向く
-	local C0 = CFrame.new(-196, 31, 0)
+	local C0 = CFrame.new(Cfg.PLAZA_W + 2, 31, 0) -- 広場の 西の はし（買取屋の うしろ）
 	local function mp(sz: Vector3, cf: CFrame, col: Color3, mat: Enum.Material?): Part
 		local p = Instance.new("Part")
 		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false

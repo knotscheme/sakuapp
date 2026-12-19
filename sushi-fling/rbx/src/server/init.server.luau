@@ -351,6 +351,7 @@ end
 
 -- 手に持っている寿司（もらった寿司は 手に持って 自分の店の下駄へ運ぶ。持ち物には もう入っている）
 local hold: { [number]: string } = {}
+local warpT: { [number]: number } = {} -- ワープの 連打よけ
 local function setHold(plr: Player, k: string)
 	hold[plr.UserId] = if k ~= "" then k else nil
 	plr:SetAttribute("Hold", k)
@@ -1255,6 +1256,17 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 		if has(plr.UserId, "auto") then
 			p.ao = if p.ao ~= 0 then 0 else 1
 			plr:SetAttribute("AutoOn", p.ao ~= 0)
+		end
+	elseif m.t == "warp" then
+		-- 画面の上の ボタン：自分の店／屋台 へ（1 秒に 1 回まで）
+		local now = os.clock()
+		if (warpT[uid] or 0) + 1 <= now then
+			warpT[uid] = now
+			if m.to == "home" then
+				World.toPlot(plr)
+			elseif m.to == "stall" then
+				World.toStall(plr)
+			end
 		end
 	elseif m.t == "stow" then
 		-- 持っている寿司を ネタ帳にしまう
