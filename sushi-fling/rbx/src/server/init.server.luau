@@ -182,18 +182,46 @@ end
 local function checkPasses(plr: Player)
 	local o = owns[plr.UserId] or {}
 	owns[plr.UserId] = o
+	local p = profs[plr.UserId]
 	for _, ps in Cfg.PASS do
 		if ps.id > 0 and not o[ps.k] then
-			local ok, res = pcall(function()
-				return MPS:UserOwnsGamePassAsync(plr.UserId, ps.id)
-			end)
-			if ok and res then
+			local function ask(): boolean
+				local ok, res = pcall(function()
+					return MPS:UserOwnsGamePassAsync(plr.UserId, ps.id)
+				end)
+				if ok and res then
+					o[ps.k] = true
+					if p then
+						p.codes["#" .. ps.k] = true
+					end
+				end
+				return ok
+			end
+			if not ask() then
+				-- Roblox に 聞くのが 失敗したら うしろで やりなおす（入るのは 待たせない）
+				task.spawn(function()
+					for try = 1, 4 do
+						task.wait(try * 3)
+						if plr.Parent == nil or ask() then
+							break
+						end
+					end
+					if plr.Parent and o[ps.k] then
+						vipTag(plr)
+					end
+				end)
+			end
+		end
+		-- 一度 持っていると わかった パスは セーブにも おぼえておく（つぎに 聞けなくても 消えない）
+		if p then
+			if o[ps.k] then
+				p.codes["#" .. ps.k] = true
+			elseif p.codes["#" .. ps.k] then
 				o[ps.k] = true
 			end
 		end
 	end
 	-- コードで もらった パス（VIP など）
-	local p = profs[plr.UserId]
 	if p then
 		for c in p.codes do
 			local cd = Cfg.CODES[c]
@@ -579,6 +607,10 @@ MPS.PromptGamePassPurchaseFinished:Connect(function(plr: Player, id: number, bou
 			local o = owns[plr.UserId] or {}
 			owns[plr.UserId] = o
 			o[ps.k] = true
+			local pp = profs[plr.UserId]
+			if pp then
+				pp.codes["#" .. ps.k] = true
+			end
 		end
 	end
 	vipTag(plr)
