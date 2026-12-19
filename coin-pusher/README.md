@@ -2,6 +2,9 @@
 
 Roblox 用の協力型コイン落とし。Rojo プロジェクト（`rbx/`）。
 
+- ユニバース ID: 10790665378 / プレイス ID: 119962593460690
+- 公開：`rojo build . -o CoinPusher.rbxl` のあと Open Cloud の places/versions API に送る（versionType=Published）
+
 ## つくり
 
 | ファイル | 役目 |
