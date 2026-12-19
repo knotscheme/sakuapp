@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v129"
+verL.Text = "v130"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -8529,19 +8529,6 @@ task.spawn(function()
 	vp.CurrentCamera = vcam
 	local world = Instance.new("Model")
 	world.Parent = vp
-	-- 下じき：コースの 写しが まだ なくても 地面と 道が 見えるように（カメラに ついてくる）
-	local baseG = Instance.new("Part")
-	baseG.Anchored = true
-	baseG.Size = Vector3.new(1200, 1, 300)
-	baseG.Color = Color3.fromRGB(125, 195, 95)
-	baseG.Material = Enum.Material.SmoothPlastic
-	baseG.Parent = vp
-	local baseR = Instance.new("Part")
-	baseR.Anchored = true
-	baseR.Size = Vector3.new(1200, 0.2, 16)
-	baseR.Color = Color3.fromRGB(225, 210, 180)
-	baseR.Material = Enum.Material.SmoothPlastic
-	baseR.Parent = vp
 
 	local function lab(sz: UDim2, pos: UDim2, ts: number, col: Color3, ap: Vector2?): TextLabel
 		local l = Instance.new("TextLabel")
@@ -8585,92 +8572,80 @@ task.spawn(function()
 	local bigT = lab(UDim2.new(1, 0, 0, 120), UDim2.fromScale(0, 0.5), 96, Color3.fromRGB(255, 230, 90), Vector2.new(0, 0.5))
 	local idleT = lab(UDim2.new(1, 0, 0, 80), UDim2.fromScale(0, 0.62), 40, Color3.new(1, 1, 1), Vector2.new(0, 0.5))
 	idleT.Text = "つぎの 一投を まっています…"
-	-- 調べる用の 小さな 数字（左下）
-	local dbgL = lab(UDim2.fromOffset(600, 24), UDim2.new(0, 10, 1, -4), 18, Color3.new(1, 1, 1), Vector2.new(0, 1))
-	dbgL.TextXAlignment = Enum.TextXAlignment.Left
-	dbgL.TextStrokeTransparency = 0.6
 
-	-- ③ コースの 部品を 近い ところだけ モニターの中へ うつす
-	type Ent = { p: BasePart, x0: number, x1: number }
-	local ents: { Ent } = {}
-	local clones: { [BasePart]: BasePart } = {}
-	local indexed = false
-	local function index()
-		-- サーバーが 用意した コースの 写し（遠くまで ぜんぶ ある）を つかう
-		local root = RS:FindFirstChild("SF_LiveWorld")
-		if not root then
-			return
-		end
-		indexed = true
-		for _, fn in { "Ground", "Sides", "Bouncers", "Gates", "Shop" } do
-			local f = root:FindFirstChild(fn)
-			if f then
-				for _, d in f:GetDescendants() do
-					if d:IsA("BasePart") and d.Transparency < 0.95 then
-						local cf, sz = d.CFrame, d.Size
-						local hx = math.abs(cf.RightVector.X) * sz.X / 2 + math.abs(cf.UpVector.X) * sz.Y / 2 + math.abs(cf.LookVector.X) * sz.Z / 2
-						table.insert(ents, { p = d, x0 = cf.Position.X - hx, x1 = cf.Position.X + hx })
-					end
-				end
+	-- ③ モニターの中の コース：かるい 作り（本物の 部品を 写すと 重すぎて スマホで 映らなかった）
+	-- エリアごとに 地面・道・左右の かべの色を かえ、エリアの はじまりに 赤い 門。線と きょりの 柱は 寿司の まわりだけ
+	local WALLC = {
+		{ Color3.fromRGB(150, 110, 75), Color3.fromRGB(110, 200, 80) },
+		{ Color3.fromRGB(200, 190, 175), Color3.fromRGB(240, 235, 225) },
+		{ Color3.fromRGB(170, 60, 45), Color3.fromRGB(240, 190, 60) },
+		{ Color3.fromRGB(120, 130, 145), Color3.fromRGB(200, 205, 210) },
+		{ Color3.fromRGB(225, 195, 130), Color3.fromRGB(245, 225, 165) },
+		{ Color3.fromRGB(90, 70, 50), Color3.fromRGB(70, 150, 60) },
+		{ Color3.fromRGB(130, 100, 70), Color3.fromRGB(110, 190, 80) },
+		{ Color3.fromRGB(140, 85, 60), Color3.fromRGB(230, 120, 50) },
+		{ Color3.fromRGB(170, 190, 215), Color3.fromRGB(250, 252, 255) },
+		{ Color3.fromRGB(240, 225, 245), Color3.fromRGB(255, 255, 255) },
+		{ Color3.fromRGB(45, 35, 95), Color3.fromRGB(130, 90, 255) },
+		{ Color3.fromRGB(150, 150, 145), Color3.fromRGB(200, 200, 195) },
+	}
+	local function vpart(sz: Vector3, cf: CFrame, col: Color3, parent: Instance?): Part
+		local p = Instance.new("Part")
+		p.Anchored = true
+		p.Size = sz
+		p.CFrame = cf
+		p.Color = col
+		p.Material = Enum.Material.SmoothPlastic
+		p.Parent = parent or world
+		return p
+	end
+	for i, ar in Cfg.AREAS do
+		local x0 = if i == 1 then -30 else ar.x
+		local x1 = if Cfg.AREAS[i + 1] then Cfg.AREAS[i + 1].x else Cfg.END_X + 200
+		-- 長い 部品は 2000 ずつに わける（部品の 大きさの 上限）
+		local x = x0
+		while x < x1 do
+			local w = math.min(1800, x1 - x)
+			local cx = x + w / 2
+			local wc = WALLC[i] or WALLC[1]
+			vpart(Vector3.new(w, 1, 300), CFrame.new(cx, -0.5, 0), ar.ground)
+			vpart(Vector3.new(w, 0.2, 16), CFrame.new(cx, 0.05, 0), ar.ground:Lerp(Color3.new(1, 1, 1), 0.55))
+			for _, sd in { -1, 1 } do
+				vpart(Vector3.new(w, 1, 1), CFrame.new(cx, 0.5, sd * 9.5), wc[2])
+				vpart(Vector3.new(w, 16, 6), CFrame.new(cx, 8, sd * 31), wc[1])
+				vpart(Vector3.new(w, 1.2, 6.6), CFrame.new(cx, 16.4, sd * 31), wc[2])
 			end
+			x += w
+		end
+		if i >= 2 then
+			local red = Color3.fromRGB(215, 50, 40)
+			for _, z in { -11, 11 } do
+				vpart(Vector3.new(1.6, 26, 1.6), CFrame.new(ar.x, 13, z), red)
+			end
+			vpart(Vector3.new(2, 1.6, 28), CFrame.new(ar.x, 25.5, 0), red)
+			vpart(Vector3.new(1.6, 1.2, 25), CFrame.new(ar.x, 22, 0), red)
 		end
 	end
-	local dbgN = 0
-	local winX = -1e9
-	local MAXC = 220 -- モニターに 入れる 部品の 上限（多すぎると 画面が 描かれなくなる）
-	local function window(x: number)
-		if not indexed then
-			index()
-		end
-		winX = x
-		local a, b = x - 40, x + 240
-		-- 近くの 部品を 大きい順に（地面・かべ・道を 先に）
-		local pick: { Ent } = {}
-		for _, e in ents do
-			if e.x1 > a and e.x0 < b and e.p.Parent ~= nil then
-				table.insert(pick, e)
-			end
-		end
-		table.sort(pick, function(u, v)
-			local su, sv = u.p.Size, v.p.Size
-			return su.X * su.Y * su.Z > sv.X * sv.Y * sv.Z
-		end)
-		local keep: { [BasePart]: boolean } = {}
-		for i = 1, math.min(MAXC, #pick) do
-			keep[pick[i].p] = true
-		end
-		for p, c in clones do
-			if not keep[p] then
-				c:Destroy()
-				clones[p] = nil
-			end
-		end
-		for p in keep do
-			if not clones[p] then
-				local ok, cl = pcall(function()
-					local k = p:Clone()
-					for _, d in k:GetChildren() do
-						if not (d:IsA("Texture") or d:IsA("Decal") or d:IsA("SpecialMesh")) then
-							d:Destroy()
-						end
-					end
-					return k
-				end)
-				if ok and cl then
-					cl.Parent = world
-					clones[p] = cl
-				end
-			end
-		end
-		dbgN = #pick
+	-- 道の まん中の 線（12 本を 使いまわす）と 100m ごとの 柱（4 本）
+	local dashes: { Part } = {}
+	for i = 1, 14 do
+		dashes[i] = vpart(Vector3.new(5, 0.22, 0.5), CFrame.new(0, 0.08, 0), Color3.fromRGB(245, 245, 235))
 	end
-	local function clearWorld()
-		for p, c in clones do
-			c:Destroy()
-		end
-		clones = {}
-		winX = -1e9
+	local posts: { Part } = {}
+	for i = 1, 4 do
+		posts[i] = vpart(Vector3.new(0.6, 5, 0.6), CFrame.new(0, 2.5, -9.3), Color3.fromRGB(255, 210, 40))
 	end
+	local function scenery(x: number)
+		local d0 = math.floor((x - 60) / 24) * 24 + 12
+		for i, d in dashes do
+			d.CFrame = CFrame.new(d0 + (i - 1) * 24, 0.08, 0)
+		end
+		local p0 = math.floor((x - 40) / 100) * 100
+		for i, p in posts do
+			p.CFrame = CFrame.new(p0 + (i - 1) * 100 + 8, 2.5, -9.3)
+		end
+	end
+	local function clearWorld() end
 
 	-- ④ 中継の 中身
 	local cur: Player? = nil
@@ -8786,21 +8761,12 @@ task.spawn(function()
 			maxX = math.max(maxX, px)
 		end
 		sm:PivotTo(CFrame.new(px, py, 0) * CFrame.Angles(0, 0, pr) * CFrame.Angles(0, -math.pi / 2, 0))
-		if math.abs(px - winX) > 60 then
-			window(px)
-		end
+		scenery(px)
 		-- 横から 少し うしろの カメラで 追いかける
 		-- カメラは 寿司に ぴったり ついていく（高さだけ なめらかに）
 		local cy = camP.Y + (math.max(5, py * 0.8 + 5) - camP.Y) * (1 - math.exp(-dt * 5))
 		camP = Vector3.new(px - 12, cy, 20)
 		vcam.CFrame = CFrame.lookAt(camP, Vector3.new(px + 6, py, 0))
-		baseG.CFrame = CFrame.new(px + 300, -0.7, 0)
-		baseR.CFrame = CFrame.new(px + 300, -0.06, 0)
-		local nc = 0
-		for _ in clones do
-			nc += 1
-		end
-		dbgL.Text = "x" .. math.floor(px) .. " y" .. math.floor(py) .. "  near" .. dbgN .. " / show" .. nc .. "  all" .. #ents
 		if endT < 0 then
 			distT.Text = math.floor(math.max(0, px - Cfg.LAUNCH.X)) .. " m"
 			liveF.BackgroundTransparency = if (now % 1) < 0.5 then 0 else 0.35

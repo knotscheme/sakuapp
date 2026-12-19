@@ -43,31 +43,6 @@ local okW, errW = pcall(World.build)
 if not okW then
 	warn("[SF] World.build failed: " .. tostring(errW))
 end
--- ライブ中継モニター用：コースの 写しを ReplicatedStorage に置く
--- （遠くの 部品は 町にいる人の 画面に 読みこまれて いないことが あるので、モニターは こちらを うつす）
-pcall(function()
-	local root = workspace:FindFirstChild("SF_World")
-	if not root then
-		return
-	end
-	local cp = Instance.new("Folder")
-	cp.Name = "SF_LiveWorld"
-	for _, fn in { "Ground", "Sides", "Bouncers", "Gates", "Shop" } do
-		local f = root:FindFirstChild(fn)
-		if f then
-			local c = f:Clone()
-			for _, d in c:GetDescendants() do
-				if d:IsA("SurfaceGui") or d:IsA("BillboardGui") or d:IsA("ProximityPrompt") or d:IsA("Script") or d:IsA("ParticleEmitter") or d:IsA("Light") then
-					d:Destroy()
-				elseif d:IsA("BasePart") and d.Transparency >= 0.95 then
-					d:Destroy()
-				end
-			end
-			c.Parent = cp
-		end
-	end
-	cp.Parent = RS
-end)
 
 -- セーブデータ
 type Prof = { coins: number, best: number, arm: number, was: number, n: number, inv: { [string]: number }, gate: number, lane: number, noren: number, dday: number, streak: number, codes: { [string]: boolean }, boost: number, rcpt: { string }, xs: number, gv: number, geta: { string }, gm: number, yk: number, bank: { number }, bt: number, sk: number, ao: number, shelf: { string }, shl: number }
