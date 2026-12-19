@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v122"
+verL.Text = "v123"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -8458,13 +8458,16 @@ task.spawn(function()
 	end
 	-- ① 自分が 投げているあいだ：寿司の 位置を 送る（1 秒に 15 回）
 	local sendT = 0
+	local landT = 0
 	RunService.Heartbeat:Connect(function(dt)
+		-- 着地は 少しだけ 送る（そのあとの 演出の あいだ ずっと 送ると モニターを ひとりじめしてしまう）
+		landT = if mode == "land" then landT + dt else 0
 		sendT += dt
 		if sendT < 1 / 15 then
 			return
 		end
 		sendT = 0
-		local ph = if mode == "wind" then 1 elseif mode == "fly" then 2 elseif mode == "land" then 3 else 0
+		local ph = if mode == "wind" then 1 elseif mode == "fly" then 2 elseif mode == "land" and landT < 0.6 then 3 else 0
 		local sm = sushi
 		local rice = sm and sm:FindFirstChild("Rice") :: BasePart?
 		if ph == 0 or not rice then
@@ -8698,11 +8701,18 @@ task.spawn(function()
 			return
 		end
 		if cur ~= plr then
-			-- だれも うつしていない／いまの人が 終わったら 次の人へ
-			if cur ~= nil and endT < 0 then
+			-- だれも うつしていない／いまの人が 終わったら 次の人へ（投げはじめ・飛んでいる人だけ）
+			if (cur ~= nil and endT < 0) or ph == 3 then
 				return
 			end
 			tx, ty, tr, tph = x, y, r, ph
+			start(plr)
+		end
+		if endT > 0 then
+			-- 終わった人の 残りの 知らせは むし
+			if ph == 3 then
+				return
+			end
 			start(plr)
 		end
 		tx, ty, tr, tph = x, y, r, ph
