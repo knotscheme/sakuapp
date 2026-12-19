@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v119"
+verL.Text = "v120"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -4114,8 +4114,20 @@ task.spawn(function()
 	local token = 0
 	local trash: { Instance } = {}
 	local skip = false
+	-- 降臨シーンで 鳴らした音（とばしたら 止める）
+	local revSnd: { Sound } = {}
+	local function stopRevSnd()
+		for _, so in revSnd do
+			if so.Parent then
+				so:Stop()
+				so:Destroy()
+			end
+		end
+		revSnd = {}
+	end
 	function Cine.revealClean()
 		Cine.bgmPh = nil
+		stopRevSnd()
 		pcall(function()
 			local jb = pgui:FindFirstChild("TouchGui") and (pgui :: any).TouchGui:FindFirstChild("JumpButton", true)
 			if jb then
@@ -4144,6 +4156,7 @@ task.spawn(function()
 		end
 		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 or input.KeyCode == Enum.KeyCode.Space then
 			skip = true
+			stopRevSnd()
 		end
 	end)
 	local function ease(k: number): number
@@ -4690,7 +4703,8 @@ task.spawn(function()
 			-- 心臓の音（ドクン：低い音を 2 つ重ねる）
 			local function beatSnd(v: number, sp: number, nm: string?)
 				local id = SND[nm or "sfx_heart"] or SND.sfx_bounce
-				if muted or not id then
+				-- とばしたあとは はじける音だけ
+				if muted or not id or (skip and nm ~= "sfx_burst") then
 					return
 				end
 				local so = Instance.new("Sound")
@@ -4699,6 +4713,7 @@ task.spawn(function()
 				so.PlaybackSpeed = sp
 				so.Parent = SoundService
 				so:Play()
+				table.insert(revSnd, so)
 				so.Ended:Connect(function()
 					so:Destroy()
 				end)
