@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v146"
+verL.Text = "v147"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -3591,13 +3591,24 @@ do
 	pe.LightInfluence = 0
 	pe.Parent = box
 	local cur = 0
+	-- クリスマスの あいだは 桜の 花びらの かわりに 雪
+	local SNOW = { rgb(255, 255, 255), "tx_dot", 22, 0.3 }
+	local xm, xmT = false, 0
 	RunService.RenderStepped:Connect(function()
 		local c = cam.CFrame
 		box.CFrame = CFrame.new(c.Position + c.LookVector * 30)
 		local _, ai = Cfg.areaAt(c.Position.X + 30)
-		if ai ~= cur then
-			cur = ai
-			local f = FX[ai] or FX[1]
+		if os.clock() > xmT then
+			xmT = os.clock() + 5
+			xm = Cfg.isXmas(workspace:GetServerTimeNow())
+		end
+		local f0 = FX[ai] or FX[1]
+		local snow = xm and f0[2] == "tx_petal" and f0[1].R > 0.9 and f0[1].G < 0.8 and f0[1].B > 0.7
+		local key = ai * 2 + (if snow then 1 else 0)
+		if key ~= cur then
+			cur = key
+			local f = if snow then SNOW else f0
+			pe.Acceleration = if snow then Vector3.new(-0.5, -1.5, 0) else Vector3.new(-2, -1.2, 0)
 			pe.Color = ColorSequence.new(f[1])
 			pe.Texture = IMG[f[2]] or ""
 			pe.Rate = f[3]
