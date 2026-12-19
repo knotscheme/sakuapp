@@ -1371,13 +1371,76 @@ local function buildUpgrade()
 	pp.Parent = counter
 end
 
+-- 買取屋（みんなで使うお店）：寿司・サイドを 売って コインに。通りの いちばん奥（海がわ）で 町の ほう（+X）を 向く
+local function buildKaitori()
+	local f = Instance.new("Folder")
+	f.Name = "Kaitori"
+	f.Parent = root
+	local base = CFrame.new(-182, 0, 0) * CFrame.Angles(0, math.rad(-90), 0) -- 前（-Z）が +X を 向く
+	local function at(x: number, y: number, z: number): CFrame
+		return base * CFrame.new(x, y, z)
+	end
+	local wood = Color3.fromRGB(150, 100, 60)
+	part(Vector3.new(16, 0.4, 10), at(0, 0.2, 1), Color3.fromRGB(205, 180, 140), f)
+	local counter = part(Vector3.new(14, 3.6, 2.2), at(0, 1.8, -2), wood, f)
+	counter.CanCollide = true
+	part(Vector3.new(14.4, 0.4, 2.6), at(0, 3.8, -2), Color3.fromRGB(235, 210, 170), f)
+	for _, x in { -7.2, 7.2 } do
+		for _, z in { -3, 4.5 } do
+			part(Vector3.new(0.7, 10, 0.7), at(x, 5, z), wood, f).CanCollide = true
+		end
+	end
+	-- 屋根（金）と のれん（むらさき）
+	part(Vector3.new(16.6, 0.7, 10), at(0, 10.4, 0.8) * CFrame.Angles(math.rad(8), 0, 0), Color3.fromRGB(235, 180, 40), f)
+	for i = 0, 4 do
+		part(Vector3.new(2.6, 2.4, 0.15), at(-5.6 + i * 2.8, 8.6, -3.1), Color3.fromRGB(110, 50, 130), f)
+	end
+	-- 大きな 看板
+	local sign = part(Vector3.new(12, 3.2, 0.4), at(0, 12.6, -3.2), Color3.fromRGB(250, 240, 220), f)
+	for _, fc in { Enum.NormalId.Front, Enum.NormalId.Back } do
+		local sg = Instance.new("SurfaceGui")
+		sg.Face = fc
+		sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		sg.PixelsPerStud = 40
+		sg.LightInfluence = 0
+		sg.Parent = sign
+		local l = Instance.new("TextLabel")
+		l.Size = UDim2.fromScale(1, 1)
+		l.BackgroundTransparency = 1
+		l.Font = Enum.Font.GothamBlack
+		l.TextScaled = true
+		l.TextColor3 = Color3.fromRGB(120, 60, 140)
+		l.Text = "買取屋"
+		l.Parent = sg
+	end
+	-- カウンターの上：コインの山と そろばん
+	for i = 0, 5 do
+		local c = part(Vector3.new(0.3, 1.2, 1.2), at(-4 + (i % 3) * 0.5, 4.2 + math.floor(i / 3) * 0.3, -2 + (i % 2) * 0.3), Color3.fromRGB(255, 205, 50), f, Enum.PartType.Cylinder)
+		c.CFrame = at(-4 + (i % 3) * 0.5, 4.2 + math.floor(i / 3) * 0.3, -2 + (i % 2) * 0.3) * CFrame.Angles(0, 0, math.rad(90))
+		c.Material = Enum.Material.Metal
+	end
+	part(Vector3.new(3, 0.3, 1.4), at(3, 4.2, -2), Color3.fromRGB(110, 70, 40), f)
+	-- 地面の 目じるし（ここで 売れる）
+	local mark = part(Vector3.new(10, 0.1, 6), at(0, 0.25, -7), Color3.fromRGB(255, 215, 80), f)
+	mark.Material = Enum.Material.Neon
+	mark.Transparency = 0.4
+	local pp = Instance.new("ProximityPrompt")
+	pp.Name = "SellPrompt"
+	pp.ActionText = "寿司を 売る"
+	pp.ObjectText = "買取屋"
+	pp.HoldDuration = 0
+	pp.MaxActivationDistance = 14
+	pp.RequiresLineOfSight = false
+	pp.Parent = counter
+end
+
 function M.build()
 	local f = Instance.new("Folder")
 	f.Name = "SF_World"
 	f.Parent = workspace
 	root = f
 	-- どれかが失敗しても、ほかとゲームは動くように
-	for _, step in { { "ground", buildGround }, { "shop", buildShop }, { "yakumi", buildYakumi }, { "upgrade", buildUpgrade }, { "plots", buildPlots }, { "sides", buildStage }, { "bouncers", buildBouncers }, { "customers", buildCustomers }, { "board", buildBoard }, { "draw", drawBoard } } do
+	for _, step in { { "ground", buildGround }, { "shop", buildShop }, { "yakumi", buildYakumi }, { "upgrade", buildUpgrade }, { "kaitori", buildKaitori }, { "plots", buildPlots }, { "sides", buildStage }, { "bouncers", buildBouncers }, { "customers", buildCustomers }, { "board", buildBoard }, { "draw", drawBoard } } do
 		local ok, err = pcall(step[2] :: () -> ())
 		if not ok then
 			warn("[SF] build " .. (step[1] :: string) .. " failed: " .. tostring(err))

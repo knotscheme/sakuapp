@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v131"
+verL.Text = "v132"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -3378,6 +3378,9 @@ ev.OnClientEvent:Connect(function(m: any)
 			openDaily(m.td)
 		end
 	elseif m.t == "sold" then
+		if Cine.sellDraw then
+			task.delay(0.15, Cine.sellDraw)
+		end
 		sfx("sfx_coin", 0.8)
 		popText(m.n .. " こ 売った！ +" .. Cfg.fmt(m.c) .. " コイン", YEL, "fxSpark")
 	elseif m.t == "shelfPut" then
@@ -8770,6 +8773,207 @@ task.spawn(function()
 		if endT < 0 then
 			distT.Text = math.floor(math.max(0, px - Cfg.LAUNCH.X)) .. " m"
 			liveF.BackgroundTransparency = if (now % 1) < 0.5 then 0 else 0.35
+		end
+	end)
+end)
+
+-- ===== 買取屋（通りの奥）：わかりやすい 売る画面 =====
+-- 1 行に 1 しゅるい。「1こ売る」「ぜんぶ売る」（ぜんぶは 2 回 タップで 売る）。下に「いらない分を まとめて売る」
+task.spawn(function()
+	local W, H = 720, 500
+	local sf = panel(W, H, "買取屋　寿司を 売って コインに", 30)
+	local note = txt(sf, UDim2.new(1, -30, 0, 22), UDim2.fromOffset(15, 46), 15, Color3.fromRGB(255, 240, 200))
+	note.Text = "下駄・棚に 置いている分と 手に持っている分は 売れません"
+	note.ZIndex = 31
+	local sc = Instance.new("ScrollingFrame")
+	sc.BackgroundTransparency = 1
+	sc.BorderSizePixel = 0
+	sc.Size = UDim2.new(1, -30, 1, -160)
+	sc.Position = UDim2.fromOffset(15, 72)
+	sc.ScrollBarThickness = 8
+	sc.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	sc.CanvasSize = UDim2.new()
+	sc.ZIndex = 31
+	sc.Parent = sf
+	local lay = Instance.new("UIListLayout")
+	lay.Padding = UDim.new(0, 6)
+	lay.SortOrder = Enum.SortOrder.LayoutOrder
+	lay.Parent = sc
+	local extraB, extraL = btn(sf, "", UDim2.new(1, -30, 0, 66), UDim2.new(0.5, 0, 1, -12), Color3.fromRGB(230, 150, 40), Vector2.new(0.5, 1))
+	extraB.ZIndex = 32
+	for _, d in extraB:GetDescendants() do
+		if d:IsA("GuiObject") then
+			d.ZIndex = 33
+		end
+	end
+	local function zi(o: Instance, z: number)
+		for _, d in o:GetDescendants() do
+			if d:IsA("GuiObject") then
+				d.ZIndex = z
+			end
+		end
+		if o:IsA("GuiObject") then
+			o.ZIndex = z
+		end
+	end
+	local function avail(): { [string]: number }
+		local placed: { [string]: number } = {}
+		for _, at in { "Geta", "Shelf" } do
+			for _, k in string.split(tostring(me:GetAttribute(at) or ""), ",") do
+				if k ~= "" then
+					placed[k] = (placed[k] or 0) + 1
+				end
+			end
+		end
+		local hk = tostring(me:GetAttribute("Hold") or "")
+		local out: { [string]: number } = {}
+		for k, n in (prof and prof.inv or {}) do
+			local left = n - (placed[k] or 0) - (if hk == k then 1 else 0)
+			if left > 0 and Cfg.parseKey(k) then
+				out[k] = left
+			end
+		end
+		return out
+	end
+	local armed = "" -- 「ぜんぶ売る」を 1 回 おした しゅるい
+	local armedAll = false
+	local function draw()
+		for _, c in sc:GetChildren() do
+			if c:IsA("GuiObject") then
+				c:Destroy()
+			end
+		end
+		local av = avail()
+		local keys: { string } = {}
+		for k in av do
+			table.insert(keys, k)
+		end
+		-- 寿司を 先に、高い 順
+		table.sort(keys, function(a, b)
+			local sa, sb = Cfg.isSide(a), Cfg.isSide(b)
+			if sa ~= sb then
+				return not sa
+			end
+			local pa, pb = Cfg.sellPrice(a), Cfg.sellPrice(b)
+			if pa ~= pb then
+				return pa > pb
+			end
+			return a < b
+		end)
+		local extraN, extraC = 0, 0
+		for i, k in keys do
+			local n = av[k]
+			local price = Cfg.sellPrice(k)
+			if n > 3 then
+				extraN += n - 3
+				extraC += (n - 3) * price
+			end
+			local row = Instance.new("Frame")
+			row.BackgroundColor3 = CREAM
+			row.Size = UDim2.new(1, -12, 0, 72)
+			row.LayoutOrder = i
+			row.ZIndex = 31
+			row.Parent = sc
+			round(row, 12)
+			skin(row, "ui_card")
+			sushiVP(row, k, 64, UDim2.fromOffset(6, 4), true)
+			local l = txt(row, UDim2.new(0, 260, 1, 0), UDim2.fromOffset(78, 0), 18, Color3.fromRGB(80, 45, 20))
+			l.TextStrokeTransparency = 1
+			l.RichText = true
+			l.TextXAlignment = Enum.TextXAlignment.Left
+			l.TextWrapped = true
+			l.ZIndex = 32
+			l.Text = Cfg.netaName(k) .. "　<font color=\"#7A4A1E\">× " .. n .. "</font>\n<font size=\"15\" color=\"#2E9640\">1こ " .. Cfg.fmt(price) .. " コイン</font>"
+			local b1 = btn(row, "1こ 売る", UDim2.fromOffset(110, 50), UDim2.new(1, -196, 0.5, 0), Color3.fromRGB(60, 150, 220), Vector2.new(1, 0.5))
+			zi(b1, 33)
+			b1.Activated:Connect(function()
+				ev:FireServer({ t = "sell", k = k, n = 1 })
+			end)
+			local isArmed = armed == k
+			local bAll, lAll = btn(row, if isArmed then "もう一度で 売る" else "ぜんぶ 売る\n+" .. Cfg.fmt(price * n), UDim2.fromOffset(176, 50), UDim2.new(1, -10, 0.5, 0), if isArmed then RED else Color3.fromRGB(230, 150, 40), Vector2.new(1, 0.5))
+			lAll.TextSize = 16
+			zi(bAll, 33)
+			bAll.Activated:Connect(function()
+				if armed == k then
+					armed = ""
+					ev:FireServer({ t = "sell", k = k, n = n })
+				else
+					armed = k
+					armedAll = false
+					draw()
+				end
+			end)
+		end
+		if #keys == 0 then
+			local e = txt(sc, UDim2.new(1, 0, 0, 80), UDim2.new(), 20, Color3.fromRGB(255, 240, 200))
+			e.Text = "売れる 寿司が ありません"
+			e.ZIndex = 32
+		end
+		extraB.Visible = extraN > 0
+		extraL.TextSize = 19
+		extraL.Text = if armedAll then "もう一度 おすと 売る（" .. extraN .. " こ +" .. Cfg.fmt(extraC) .. "）" else "いらない分を まとめて売る（" .. extraN .. " こ +" .. Cfg.fmt(extraC) .. "）\n1 しゅるい 3 こ（合体用）は のこす"
+		extraB.BackgroundColor3 = if armedAll then RED else Color3.fromRGB(230, 150, 40)
+	end
+	extraB.Activated:Connect(function()
+		if armedAll then
+			armedAll = false
+			ev:FireServer({ t = "sellExtra" })
+		else
+			armedAll = true
+			armed = ""
+			draw()
+		end
+	end)
+	-- 持ち物が かわったときだけ 描きなおす
+	local lastSig = ""
+	local function sig(): string
+		local t = {}
+		for k, n in avail() do
+			table.insert(t, k .. "=" .. n)
+		end
+		table.sort(t)
+		return table.concat(t, ",")
+	end
+	Cine.sellDraw = function()
+		if sf.Visible then
+			local sg2 = sig()
+			if sg2 ~= lastSig then
+				lastSig = sg2
+				draw()
+			end
+		end
+	end
+	table.insert(modals, sf)
+	sf:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not sf.Visible then
+			return
+		end
+		for _, o in modals do
+			if o ~= sf and o.Visible then
+				o.Visible = false
+			end
+		end
+	end)
+	game:GetService("ProximityPromptService").PromptTriggered:Connect(function(pr)
+		if pr.Name == "SellPrompt" and mode == "idle" then
+			sfx("sfx_open")
+			armed, armedAll = "", false
+			sf.Visible = true
+			lastSig = sig()
+			draw()
+		end
+	end)
+	-- はなれたら 閉じる。持ち物の 変化も 見る
+	local chk = 0
+	RunService.Heartbeat:Connect(function(dt)
+		chk += dt
+		if sf.Visible and chk > 0.3 then
+			chk = 0
+			Cine.sellDraw()
+			local hrp = me.Character and me.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if hrp and (hrp.Position - Vector3.new(-178, hrp.Position.Y, 0)).Magnitude > 30 then
+				sf.Visible = false
+			end
 		end
 	end)
 end)
