@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v127"
+verL.Text = "v128"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -8482,7 +8482,8 @@ task.spawn(function()
 	local mon = Instance.new("Model")
 	mon.Name = "SF_LiveMonitor"
 	local W, H = 48, 27
-	local C0 = CFrame.new(-3, 31, 0)
+	-- 通りの いちばん奥（海がわ）から、すし屋の ほう（+X）を 向く
+	local C0 = CFrame.new(-196, 31, 0)
 	local function mp(sz: Vector3, cf: CFrame, col: Color3, mat: Enum.Material?): Part
 		local p = Instance.new("Part")
 		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
@@ -8493,19 +8494,19 @@ task.spawn(function()
 		p.Parent = mon
 		return p
 	end
-	local frameP = mp(Vector3.new(1.6, H + 2.4, W + 2.4), C0 * CFrame.new(0.4, 0, 0), Color3.fromRGB(35, 30, 30))
+	local frameP = mp(Vector3.new(1.6, H + 2.4, W + 2.4), C0 * CFrame.new(-0.4, 0, 0), Color3.fromRGB(35, 30, 30))
 	frameP.CastShadow = false
-	local screen = mp(Vector3.new(0.4, H, W), C0 * CFrame.new(-0.5, 0, 0), Color3.new(0, 0, 0))
+	local screen = mp(Vector3.new(0.4, H, W), C0 * CFrame.new(0.5, 0, 0), Color3.new(0, 0, 0))
 	screen.CastShadow = false
 	-- 柱と 赤い かざり
 	for _, z in { -W / 2 + 3, W / 2 - 3 } do
-		mp(Vector3.new(1.4, C0.Y - H / 2, 1.4), CFrame.new(-1.5, (C0.Y - H / 2) / 2, z), Color3.fromRGB(70, 60, 60))
+		mp(Vector3.new(1.4, C0.Y - H / 2, 1.4), CFrame.new(C0.X - 1.5, (C0.Y - H / 2) / 2, z), Color3.fromRGB(70, 60, 60))
 	end
-	mp(Vector3.new(2.4, 1.4, W + 4), C0 * CFrame.new(0.2, H / 2 + 1.6, 0), Color3.fromRGB(200, 50, 40))
+	mp(Vector3.new(2.4, 1.4, W + 4), C0 * CFrame.new(-0.2, H / 2 + 1.6, 0), Color3.fromRGB(200, 50, 40))
 	mon.Parent = workspace
 
 	local sg = Instance.new("SurfaceGui")
-	sg.Face = Enum.NormalId.Left -- 広場（-X）がわ
+	sg.Face = Enum.NormalId.Right -- 通りの 手前（+X）がわ
 	sg.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
 	sg.CanvasSize = Vector2.new(960, 540)
 	sg.LightInfluence = 0
