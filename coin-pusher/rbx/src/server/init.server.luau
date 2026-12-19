@@ -1,8 +1,9 @@
 --!strict
--- みんなで巨大コイン落とし！ サーバー
--- ・押し台は 物理（PrismaticConstraint のサーボ）で動かす。コインも 押し台も サーバーが 持ち主
--- ・コインを 落とすのは タダ（クールダウンつき）。お金で コインや 確率は 売らない
--- ・回収した分は 落とした人 70% / のこり 30% は その場の みんなで 山分け
+-- 小人になって 巨大コイン落とし！ サーバー
+-- ・プレイヤーは 台の上の 小人。押し台は 物理（PrismaticConstraint のサーボ）で 往復する
+-- ・コインは 空から タダで 降ってくる。「ドンッ！」の 衝撃波や 体あたりで 手前の ふちへ 押し出す
+-- ・回収の 分け方：さいごに 押した人 60% / のこりは その場の みんなで 山分け（各自の コインみがき が かかる）
+-- ・お金で コインや 確率は 売らない
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -19,17 +20,15 @@ local B = Machine.build()
 local root = B.root
 root:SetAttribute("Gauge", 0)
 root:SetAttribute("FeverEnd", 0)
--- モニター用：みんなの 合計・協力ミッション・コンボ
 root:SetAttribute("Total", 0)
 root:SetAttribute("MisN", 1)
-root:SetAttribute("MisGoal", 150)
+root:SetAttribute("MisGoal", 120)
 root:SetAttribute("MisProg", 0)
 root:SetAttribute("Combo", 0)
-local total, misN, misGoal, misProg = 0, 1, 150, 0
+local total, misN, misGoal, misProg = 0, 1, 120, 0
 local combo, lastGot = 0, 0
 
 local HW = Cfg.W / 2
-local X_LIM = HW - 2.2
 
 local function now(): number
 	return workspace:GetServerTimeNow()
@@ -50,60 +49,42 @@ task.spawn(function()
 		local target = out and Cfg.PUSH_STROKE or 0
 		pr.TargetPosition = target
 		local t0 = os.clock()
-		while math.abs(pr.CurrentPosition - target) > 0.06 and os.clock() - t0 < 6 do
+		while math.abs(pr.CurrentPosition - target) > 0.1 and os.clock() - t0 < 10 do
 			task.wait()
 		end
 		out = not out
-		task.wait(0.15)
+		task.wait(0.3)
 	end
 end)
 
 -- ================= プレイヤーの 状態 =================
 type St = {
-	slot: number,
-	launcher: Model?,
-	last: number, -- 手で落とした 時刻
-	lastAuto: number,
-	auto: boolean,
-	aimX: number,
-	lastAim: number,
-	gOwn: number, -- まだ 知らせていない かせぎ
+	lastPush: number,
+	gOwn: number,
 	gShare: number,
 	ls: IntValue?,
+	rbv: IntValue?,
+	lastFall: number,
 }
 local st: { [Player]: St } = {}
 
-local PAL = {
-	Color3.fromRGB(255, 92, 168),
-	Color3.fromRGB(70, 200, 255),
-	Color3.fromRGB(120, 230, 110),
-	Color3.fromRGB(255, 170, 50),
-	Color3.fromRGB(170, 120, 255),
-	Color3.fromRGB(255, 90, 90),
-	Color3.fromRGB(60, 230, 200),
-	Color3.fromRGB(250, 230, 80),
-}
-
-local function freeSlot(): number
-	local used = {}
-	for _, s in st do
-		used[s.slot] = true
-	end
-	for i = 1, 8 do
-		if not used[i] then
-			return i
-		end
-	end
-	return math.random(1, 8)
-end
-
 local function sendMe(plr: Player)
 	local p = Data.get(plr)
-	local s = st[plr]
-	if not p or not s then
+	if not p or not st[plr] then
 		return
 	end
-	ev:FireClient(plr, { t = "me", c = math.floor(p.c), te = math.floor(p.te), rb = p.rb, dr = p.dr, cv = p.cv, au = p.au, slot = s.slot, auto = s.auto })
+	ev:FireClient(plr, { t = "me", c = math.floor(p.c), te = math.floor(p.te), rb = p.rb, pw = p.pw, rg = p.rg, sp = p.sp, cv = p.cv })
+end
+
+local function applySpeed(plr: Player)
+	local p = Data.get(plr)
+	local ch = plr.Character
+	local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+	if p and hum then
+		hum.WalkSpeed = Cfg.walkSpeed(p.sp)
+		hum.JumpPower = 55
+		hum.UseJumpPower = true
+	end
 end
 
 local function addCoins(plr: Player, n: number, share: boolean)
@@ -122,11 +103,12 @@ local function addCoins(plr: Player, n: number, share: boolean)
 end
 
 -- ================= コイン =================
-type Rec = { p: BasePart, o: number, v: number, k: string }
+type Rec = { p: BasePart, k: string, v: number, tId: number, tT: number, who: { [number]: boolean } }
 local live: { Rec } = {}
-local pot = 0 -- みんなで 山分けする分
-local fxQ: { { number } } = {} -- 受け皿の 演出 { x, 種類番号 }
-local KN = { coin = 1, bar = 2, orb = 3, nugget = 4 }
+local recOf: { [BasePart]: Rec } = {}
+local pot = 0 -- みんなで 山分けする分（価値の 倍率を かける前の 数）
+local fxQ: { { number } } = {}
+local KN = { coin = 1, bar = 2, orb = 3, nugget = 4, chest = 5 }
 
 local function feverOn(): boolean
 	return now() < (root:GetAttribute("FeverEnd") :: number? or 0)
@@ -134,23 +116,51 @@ end
 
 local startFever: () -> ()
 
-local function byId(id: number): Player?
-	if id == 0 then
-		return nil
+local function addGauge(n: number)
+	if feverOn() or n <= 0 then
+		return
 	end
-	return Players:GetPlayerByUserId(id)
+	local g = (root:GetAttribute("Gauge") :: number? or 0) + n
+	if g >= Cfg.GAUGE_MAX then
+		root:SetAttribute("Gauge", Cfg.GAUGE_MAX)
+		task.defer(startFever)
+	else
+		root:SetAttribute("Gauge", g)
+	end
+end
+
+local function playerOf(hit: BasePart): Player?
+	local m = hit:FindFirstAncestorOfClass("Model")
+	while m do
+		local plr = Players:GetPlayerFromCharacter(m)
+		if plr then
+			return plr
+		end
+		m = m:FindFirstAncestorOfClass("Model")
+	end
+	return nil
+end
+
+local function mark(r: Rec, plr: Player)
+	r.tId = plr.UserId
+	r.tT = os.clock()
+	r.who[plr.UserId] = true
 end
 
 local function collect(i: number, quiet: boolean?)
 	local r = live[i]
 	table.remove(live, i)
+	recOf[r.p] = nil
 	local pos = r.p.Position
 	r.p:Destroy()
 	local v = r.v * (feverOn() and Cfg.FEVER_MUL or 1)
-	local o = byId(r.o)
+	local o = (r.tId ~= 0 and os.clock() - r.tT < Cfg.TOUCH_KEEP) and Players:GetPlayerByUserId(r.tId) or nil
 	if o and st[o] then
+		local p = Data.get(o)
 		local mine = v * Cfg.OWN_SHARE
-		addCoins(o, mine, false)
+		if p then
+			addCoins(o, mine * Cfg.value(p.cv, p.rb), false)
+		end
 		pot += v - mine
 	else
 		pot += v
@@ -170,7 +180,7 @@ local function collect(i: number, quiet: boolean?)
 		local done = misN
 		misN += 1
 		misProg = 0
-		misGoal = math.min(600, 150 + 50 * (misN - 1))
+		misGoal = math.min(500, 120 + 40 * (misN - 1))
 		for plr, _ in st do
 			local p = Data.get(plr)
 			if p then
@@ -178,53 +188,61 @@ local function collect(i: number, quiet: boolean?)
 			end
 		end
 		ev:FireAllClients({ t = "mission", n = done })
-		if not feverOn() then
-			local g = (root:GetAttribute("Gauge") :: number? or 0) + 20
-			if g >= Cfg.GAUGE_MAX then
-				root:SetAttribute("Gauge", Cfg.GAUGE_MAX)
-				task.defer(startFever)
-			else
-				root:SetAttribute("Gauge", g)
-			end
-		end
+		addGauge(20)
 	end
 	if r.k == "orb" then
-		-- にじ玉：その場の 全員に ボーナス
 		for plr, _ in st do
 			local p = Data.get(plr)
 			if p then
 				addCoins(plr, (k.everyone or 0) * Cfg.value(p.cv, p.rb), true)
 			end
 		end
-		local who = o and o.DisplayName or "だれか"
-		ev:FireAllClients({ t = "orb", who = who })
-	end
-	if not feverOn() and k and k.gauge > 0 then
-		local g = (root:GetAttribute("Gauge") :: number? or 0) + k.gauge
-		if g >= Cfg.GAUGE_MAX then
-			root:SetAttribute("Gauge", Cfg.GAUGE_MAX)
-			startFever()
-		else
-			root:SetAttribute("Gauge", g)
+		ev:FireAllClients({ t = "orb", who = o and o.DisplayName or "だれか" })
+	elseif r.k == "chest" then
+		-- 宝箱：押した人 みんなに 手柄ボーナス
+		local names = {}
+		for id, _ in r.who do
+			local plr = Players:GetPlayerByUserId(id)
+			local p = plr and Data.get(plr)
+			if plr and p then
+				addCoins(plr, 60 * Cfg.value(p.cv, p.rb), false)
+				table.insert(names, plr.DisplayName)
+			end
 		end
+		ev:FireAllClients({ t = "chestGot", who = table.concat(names, "・") })
+	end
+	if k then
+		addGauge(k.gauge)
 	end
 end
 
-local function spawnCoin(kind: string, cf: CFrame, vel: Vector3, ownerId: number, value: number)
+local function spawnCoin(kind: string, cf: CFrame, vel: Vector3, value: number): Rec
 	while #live >= Cfg.MAX_COINS do
 		collect(1, true) -- あふれた分は その場で 回収（なくならない）
 	end
 	local p = Machine.coin(kind)
 	if kind ~= "coin" then
-		cf = CFrame.new(cf.Position) * CFrame.Angles(0, math.random() * 6, 0) -- 延べ棒や 玉は 寝かせて 置く
+		cf = CFrame.new(cf.Position) * CFrame.Angles(0, math.random() * 6, 0)
 	end
 	p.CFrame = cf
 	p.AssemblyLinearVelocity = vel
-	p.AssemblyAngularVelocity = Vector3.new(math.random() - 0.5, 0, math.random() - 0.5) * 6
-	p:SetAttribute("O", ownerId)
 	p.Parent = B.coins
+	Machine.placeDeco(p)
 	own(p)
-	table.insert(live, { p = p, o = ownerId, v = value, k = kind })
+	local r: Rec = { p = p, k = kind, v = value, tId = 0, tT = 0, who = {} }
+	table.insert(live, r)
+	recOf[p] = r
+	-- 体あたりでも 手柄に なる
+	p.Touched:Connect(function(hit)
+		local rr = recOf[p]
+		if rr and hit:IsA("BasePart") then
+			local plr = playerOf(hit)
+			if plr then
+				mark(rr, plr)
+			end
+		end
+	end)
+	return r
 end
 
 local function roll(): string
@@ -237,115 +255,96 @@ local function roll(): string
 	return "coin"
 end
 
+-- 空から 降らせる（投入口の 下から）
+local function dropOne(kind: string)
+	local x = (math.random() * 2 - 1) * (HW - 10)
+	local z = Cfg.BACK_WALL + 18 + math.random() * 8
+	local y = Cfg.WALL_TOP - 24
+	spawnCoin(kind, CFrame.new(x, y, z) * Machine.FLAT * CFrame.Angles(math.random() * 6, 0, 0), Vector3.new(0, -10, 2), Cfg.KIND[kind].mul)
+end
+
 -- 最初に 台へ 並べる
 do
-	local n = 0
-	local layer = 0
-	while n < Cfg.START_COINS do
-		for _ = 1, 40 do
-			if n >= Cfg.START_COINS then
-				break
-			end
-			local x = (math.random() * 2 - 1) * (HW - 2.5)
-			local z = Cfg.PUSH_FRONT_IN + 2 + math.random() * (Cfg.FRONT - Cfg.PUSH_FRONT_IN - 4)
-			if layer % 3 == 2 then
-				z = Cfg.BACK_WALL + 2 + math.random() * 5 -- 押し台の上にも
-			end
-			local y = Cfg.Y0 + 0.4 + layer * 0.7
-			if layer % 3 == 2 then
-				y = Cfg.Y0 + Cfg.PUSH_H + 0.5
-			end
-			spawnCoin("coin", CFrame.new(x, y, z) * Machine.FLAT * CFrame.Angles(math.random() * 6, 0, 0), Vector3.zero, 0, 1)
-			n += 1
+	for n = 1, Cfg.START_COINS do
+		local layer = n // 45
+		local x = (math.random() * 2 - 1) * (HW - 8)
+		local z = Cfg.PUSH_FRONT_IN + 8 + math.random() * (Cfg.FRONT - Cfg.PUSH_FRONT_IN - 16)
+		local y = Cfg.Y0 + 1.4 + layer * 2.6
+		if n % 4 == 0 then
+			z = Cfg.BACK_WALL + 10 + math.random() * 16
+			y = Cfg.Y0 + Cfg.PUSH_H + 1.4
 		end
-		layer += 1
+		spawnCoin("coin", CFrame.new(x, y, z) * Machine.FLAT * CFrame.Angles(math.random() * 6, 0, 0), Vector3.zero, 1)
 	end
 end
 
 -- ================= 大なだれ =================
-local function avgValue(): number
-	local s, n = 0, 0
-	for plr, _ in st do
-		local p = Data.get(plr)
-		if p then
-			s += Cfg.value(p.cv, p.rb)
-			n += 1
-		end
-	end
-	return n > 0 and s / n or 1
-end
-
 startFever = function()
 	if feverOn() then
 		return
 	end
 	root:SetAttribute("FeverEnd", now() + Cfg.FEVER_TIME)
 	ev:FireAllClients({ t = "fever" })
-	B.prism.Speed = Cfg.PUSH_SPEED * 1.6
+	B.prism.Speed = Cfg.PUSH_SPEED * 1.5
 	task.spawn(function()
 		task.wait(1.2)
-		local v = avgValue()
-		for i = 1, Cfg.FEVER_RAIN + Cfg.FEVER_NUGGETS do
-			local kind = i % math.max(1, (Cfg.FEVER_RAIN + Cfg.FEVER_NUGGETS) // Cfg.FEVER_NUGGETS) == 0 and "nugget" or "coin"
-			local x = (math.random() * 2 - 1) * (HW - 4)
-			local z = Cfg.PUSH_FRONT_IN + 3 + math.random() * 12
-			spawnCoin(kind, CFrame.new(x, 40 + math.random() * 6, z) * Machine.FLAT, Vector3.new(0, -20, 0), 0, v * Cfg.KIND[kind].mul)
-			task.wait(2.6 / (Cfg.FEVER_RAIN + Cfg.FEVER_NUGGETS))
+		local n = Cfg.FEVER_RAIN + Cfg.FEVER_NUGGETS
+		local every = math.max(1, n // Cfg.FEVER_NUGGETS)
+		for i = 1, n do
+			local kind = i % every == 0 and "nugget" or "coin"
+			local x = (math.random() * 2 - 1) * (HW - 10)
+			local z = Cfg.PUSH_FRONT_IN + 6 + math.random() * 36
+			spawnCoin(kind, CFrame.new(x, Cfg.Y0 + 70 + math.random() * 10, z) * Machine.FLAT, Vector3.new(0, -30, 0), Cfg.KIND[kind].mul)
+			task.wait(3 / n)
 		end
-		task.wait(Cfg.FEVER_TIME - 4)
+		task.wait(Cfg.FEVER_TIME - 4.2)
 		B.prism.Speed = Cfg.PUSH_SPEED
 		root:SetAttribute("FeverEnd", 0)
 		root:SetAttribute("Gauge", 0)
 	end)
 end
 
--- ================= 落とす =================
-local function moveLauncher(s: St, x: number)
-	local m = s.launcher
-	if m and m.PrimaryPart then
-		local c = m:GetPivot()
-		m:PivotTo(CFrame.new(x, c.Y, c.Z) * c.Rotation)
-	end
-end
-
-local function shoot(plr: Player, x: number, isAuto: boolean)
+-- ================= ドンッ！ =================
+local function push(plr: Player)
 	local s = st[plr]
 	local p = Data.get(plr)
-	if not s or not p then
+	local ch = plr.Character
+	local hrp = ch and ch:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not s or not p or not hrp then
 		return
 	end
 	local t = os.clock()
-	if isAuto then
-		s.lastAuto = t
-	else
-		if t - s.last < Cfg.cooldown(p.dr) - 0.03 then
-			return
-		end
-		s.last = t
+	if t - s.lastPush < Cfg.pushCooldown(p.pw) - 0.05 then
+		return
 	end
-	x = math.clamp(x, -X_LIM, X_LIM)
-	s.aimX = x
-	moveLauncher(s, x)
-	local base = Cfg.value(p.cv, p.rb)
-	for i = 1, Cfg.perShot(p.dr) do
-		local kind = roll()
-		local xx = math.clamp(x + (i - 1) * (math.random() - 0.5) * 3, -X_LIM, X_LIM)
-		-- 手前の 発射口から 奥の 押し台へ 山なりに 飛ばす
-		local y0, z0 = Cfg.LAUNCH_Y + (i - 1) * 0.6, Cfg.LAUNCH_Z - 1
-		local T = Cfg.FLIGHT * (0.95 + math.random() * 0.1)
-		local g = workspace.Gravity
-		local landY = Cfg.Y0 + Cfg.PUSH_H + 0.6
-		local landZ = Cfg.DROP_Z + (math.random() - 0.5) * 3
-		local vel = Vector3.new((math.random() - 0.5) * 1.5, (landY - y0 + 0.5 * g * T * T) / T, (landZ - z0) / T)
-		local cf = CFrame.new(xx, y0, z0) * Machine.FLAT * CFrame.Angles(math.random() * 6, 0, 0)
-		spawnCoin(kind, cf, vel, plr.UserId, base * Cfg.KIND[kind].mul)
-		if kind ~= "coin" then
-			ev:FireClient(plr, { t = "rare", k = kind })
-			ev:FireAllClients({ t = "cut", who = plr.DisplayName, k = kind })
+	s.lastPush = t
+	local look = hrp.CFrame.LookVector
+	local dir = Vector3.new(look.X, 0, look.Z)
+	if dir.Magnitude < 0.1 then
+		return
+	end
+	dir = dir.Unit
+	local R = Cfg.pushRange(p.rg)
+	local P = Cfg.pushPower(p.pw)
+	local c = hrp.Position + dir * (R * 0.35)
+	local hits = 0
+	for _, r in live do
+		local q = r.p.Position
+		local d = Vector3.new(q.X - c.X, 0, q.Z - c.Z)
+		local dist = d.Magnitude
+		if dist < R and math.abs(q.Y - hrp.Position.Y) < 14 then
+			local toward = Vector3.new(q.X - hrp.Position.X, 0, q.Z - hrp.Position.Z)
+			if toward.Magnitude < 1 or toward.Unit:Dot(dir) > 0.1 then
+				local f = 1 - 0.5 * dist / R
+				local k = r.k == "chest" and 0.4 or 1
+				r.p.AssemblyLinearVelocity += (dir * P * f + Vector3.new(0, 12 * f, 0)) * k
+				mark(r, plr)
+				hits += 1
+			end
 		end
 	end
 	p.shots += 1
-	ev:FireAllClients({ t = "shot", s = s.slot, x = x, a = isAuto })
+	ev:FireAllClients({ t = "push", u = plr.UserId, x = hrp.Position.X, y = hrp.Position.Y, z = hrp.Position.Z, dx = dir.X, dz = dir.Z, r = R, n = hits })
 end
 
 -- ================= 受けとり =================
@@ -358,22 +357,8 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 	if not s or not p then
 		return
 	end
-	if m.t == "shoot" then
-		local x = tonumber(m.x)
-		if x and x == x then
-			shoot(plr, x, false)
-		end
-	elseif m.t == "aim" then
-		local x = tonumber(m.x)
-		local t = os.clock()
-		if x and x == x and t - s.lastAim > 0.06 then
-			s.lastAim = t
-			s.aimX = math.clamp(x, -X_LIM, X_LIM)
-			moveLauncher(s, s.aimX)
-		end
-	elseif m.t == "auto" then
-		s.auto = m.on == true and p.au > 0
-		sendMe(plr)
+	if m.t == "push" then
+		push(plr)
 	elseif m.t == "buy" then
 		local k = m.k
 		if type(k) ~= "string" or not Cfg.UP[k] then
@@ -391,18 +376,19 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 			if (lv + 1) % 5 == 0 then
 				ev:FireAllClients({ t = "cele", s = plr.DisplayName .. " さんの " .. Cfg.UP[k].name .. " が Lv" .. (lv + 1) .. "！" })
 			end
+			if k == "sp" then
+				applySpeed(plr)
+			end
 		end
 		sendMe(plr)
 	elseif m.t == "rebirth" then
 		if p.c >= Cfg.rebirthNeed(p.rb) then
 			p.c = 0
-			p.dr, p.cv, p.au = 0, 0, 0
+			p.pw, p.rg, p.sp, p.cv = 0, 0, 0, 0
 			p.rb += 1
-			s.auto = false
-			local lsF = plr:FindFirstChild("leaderstats")
-			local rbv = lsF and lsF:FindFirstChild("転生") :: IntValue?
-			if rbv then
-				rbv.Value = p.rb
+			applySpeed(plr)
+			if s.rbv then
+				s.rbv.Value = p.rb
 			end
 			ev:FireClient(plr, { t = "reborn", rb = p.rb })
 			ev:FireAllClients({ t = "msg", s = plr.DisplayName .. " さんが 転生！ コインの価値 ×" .. string.format("%.1f", 1 + 0.5 * p.rb) })
@@ -416,11 +402,7 @@ local function onJoin(plr: Player)
 	if not plr.Parent then
 		return
 	end
-	local slot = freeSlot()
-	local s: St = { slot = slot, launcher = nil, last = 0, lastAuto = 0, auto = false, aimX = 0, lastAim = 0, gOwn = 0, gShare = 0, ls = nil }
-	s.launcher = Machine.launcher(B.launchers, slot, PAL[slot], plr.DisplayName)
-	s.aimX = s.launcher:GetPivot().X
-	s.launcher:SetAttribute("Owner", plr.UserId)
+	local s: St = { lastPush = 0, gOwn = 0, gShare = 0, ls = nil, rbv = nil, lastFall = 0 }
 	local folder = Instance.new("Folder")
 	folder.Name = "leaderstats"
 	local iv = Instance.new("IntValue")
@@ -433,7 +415,13 @@ local function onJoin(plr: Player)
 	rv.Parent = folder
 	folder.Parent = plr
 	s.ls = iv
+	s.rbv = rv
 	st[plr] = s
+	plr.CharacterAdded:Connect(function()
+		task.wait(0.2)
+		applySpeed(plr)
+	end)
+	applySpeed(plr)
 	sendMe(plr)
 end
 Players.PlayerAdded:Connect(onJoin)
@@ -442,11 +430,7 @@ for _, plr in Players:GetPlayers() do
 end
 
 Players.PlayerRemoving:Connect(function(plr)
-	local s = st[plr]
 	st[plr] = nil
-	if s and s.launcher then
-		s.launcher:Destroy()
-	end
 	Data.drop(plr)
 end)
 
@@ -463,10 +447,12 @@ RunService.Heartbeat:Connect(function(dt)
 		local r = live[i]
 		local pos = r.p.Position
 		if not r.p.Parent then
+			recOf[r.p] = nil
 			table.remove(live, i)
-		elseif pos.Z > Cfg.FRONT + 0.3 and pos.Y < Cfg.Y0 - 1.2 then
+		elseif pos.Z > Cfg.FRONT + 1 and pos.Y < Cfg.Y0 - 3 then
 			collect(i)
-		elseif pos.Y < -10 or math.abs(pos.X) > HW + 8 or pos.Z < -45 then
+		elseif pos.Y < -20 or math.abs(pos.X) > HW + 30 or pos.Z < -110 then
+			recOf[r.p] = nil
 			r.p:Destroy()
 			table.remove(live, i)
 		else
@@ -475,43 +461,65 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 end)
 
--- ================= 自動発射・山分け・お知らせ =================
+-- ================= 降らせる・宝箱・落ちた人・山分け・お知らせ =================
 task.spawn(function()
+	local nextDrop = 0
+	local nextChest = os.clock() + 60
 	local tick = 0
 	while true do
 		task.wait(0.1)
 		tick += 1
 		local t = os.clock()
-		for plr, s in st do
-			local p = Data.get(plr)
-			if p and s.auto and p.au > 0 then
-				if t - s.lastAuto >= Cfg.autoEvery(p.au) then
-					-- 自動は ねらいの まわりに 少し ゆらす
-					shoot(plr, s.aimX + (math.random() - 0.5) * 6, true)
+		local n = 0
+		for _ in st do
+			n += 1
+		end
+		-- 空から コイン
+		if n > 0 and t >= nextDrop then
+			nextDrop = t + math.max(0.5, Cfg.DROP_EVERY - Cfg.DROP_PER_PLAYER * (n - 1))
+			dropOne(roll())
+		end
+		-- 巨大な 宝箱
+		if n > 0 and t >= nextChest then
+			nextChest = t + Cfg.CHEST_EVERY
+			local x = (math.random() * 2 - 1) * (HW - 20)
+			spawnCoin("chest", CFrame.new(x, Cfg.WALL_TOP - 24, Cfg.BACK_WALL + 22), Vector3.new(0, -10, 2), Cfg.KIND.chest.mul)
+			ev:FireAllClients({ t = "chest" })
+		end
+		-- 落ちた 小人は スタート台へ
+		if tick % 2 == 0 then
+			for plr, s in st do
+				local ch = plr.Character
+				local hrp = ch and ch:FindFirstChild("HumanoidRootPart") :: BasePart?
+				if hrp then
+					local q = hrp.Position
+					if (q.Y < Cfg.Y0 - 6 and t - s.lastFall > 1) or q.Y < -10 or math.abs(q.X) > HW + 60 then
+						s.lastFall = t
+						hrp.AssemblyLinearVelocity = Vector3.zero
+						ch:PivotTo(B.spawnCF)
+						ev:FireClient(plr, { t = "fell" })
+					end
 				end
 			end
 		end
 		if tick % 3 == 0 then
-			-- 山分け
-			local n = 0
-			for _ in st do
-				n += 1
-			end
+			-- 山分け（各自の コインみがき と 転生 が かかる）
 			if n > 0 and pot > 0 then
 				local each = pot / n
 				pot = 0
 				for plr, _ in st do
-					addCoins(plr, each, true)
+					local p = Data.get(plr)
+					if p then
+						addCoins(plr, each * Cfg.value(p.cv, p.rb), true)
+					end
 				end
 			end
-			-- かせぎの お知らせ
 			for plr, s in st do
+				local p = Data.get(plr)
 				if s.gOwn > 0 or s.gShare > 0 then
-					local p = Data.get(plr)
 					ev:FireClient(plr, { t = "gain", own = s.gOwn, share = s.gShare, c = p and math.floor(p.c) or 0 })
 					s.gOwn, s.gShare = 0, 0
 				end
-				local p = Data.get(plr)
 				if p and s.ls then
 					s.ls.Value = math.floor(p.c)
 				end

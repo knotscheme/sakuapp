@@ -1,5 +1,5 @@
 --!strict
--- みんなで巨大コイン落とし！ クライアント（画面・カメラ・ねらい・演出・音）
+-- 小人になって 巨大コイン落とし！ クライアント（画面・ドンッ！・演出・音）
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -26,12 +26,10 @@ local FONT = Enum.Font.FredokaOne
 local JFONT = Enum.Font.GothamBlack
 
 -- 自分の 状態（サーバーから）
-local S = { c = 0, te = 0, rb = 0, dr = 0, cv = 0, au = 0, slot = 1, auto = false }
+local S = { c = 0, te = 0, rb = 0, pw = 0, rg = 0, sp = 0, cv = 0 }
 local shown = 0 -- 表示中の コイン（数字を なめらかに 増やす）
 local muted = false
-local freeCam = false
-local aimX = 0
-local lastShot = 0
+local lastPush = 0
 local feverWas = false
 
 -- ================= 音 =================
@@ -192,7 +190,7 @@ local function btn(parent: Instance, text: string, size: UDim2, pos: UDim2, col:
 end
 
 -- 版
-local verL = txt(ui, "v4", UDim2.fromOffset(60, 14), UDim2.new(0, 8, 1, -6), 11, CREAM, Vector2.new(0, 1))
+local verL = txt(ui, "v5", UDim2.fromOffset(60, 14), UDim2.new(0, 8, 1, -6), 11, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.45
 
@@ -273,16 +271,20 @@ local function popGain(n: number, share: boolean)
 	TweenService:Create(sc, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 end
 
--- ================= 下のまん中：落とすボタン =================
-local shootB, shootL, shootH = btn(ui, "コインを とばす！", UDim2.fromOffset(250, 70), UDim2.new(0.5, 0, 1, -18), GOLD, Vector2.new(0.5, 1), 26)
-shootL.TextColor3 = CREAM
-local cdBar = frame(shootB, UDim2.new(0, 0, 0, 6), UDim2.new(0, 10, 1, -10), CREAM)
-round(cdBar, 3)
-cdBar.BackgroundTransparency = 0.2
-local hint = txt(ui, "台を タップ／クリックした 列へ 飛ばすよ（長押しで れんしゃ）", UDim2.fromOffset(500, 18), UDim2.new(0.5, 0, 1, -100), 13, CREAM, Vector2.new(0.5, 1))
+-- ================= 右下：ドンッ！ボタン（ジャンプの 左どなり） =================
+local pushB, pushL, pushH = btn(ui, "ドンッ！", UDim2.fromOffset(118, 118), UDim2.new(1, -150, 1, -40), Color3.fromRGB(255, 120, 60), Vector2.new(1, 1), 30)
+pushL.TextColor3 = CREAM
+for _, o in { pushB, pushH:FindFirstChildOfClass("Frame") } do
+	local c = o and o:FindFirstChildOfClass("UICorner")
+	if c then
+		c.CornerRadius = UDim.new(0.5, 0)
+	end
+end
+local cdRing = frame(pushB, UDim2.new(1, -24, 0, 8), UDim2.new(0.5, 0, 1, -22), CREAM, Vector2.new(0.5, 0))
+round(cdRing, 4)
+cdRing.BackgroundTransparency = 0.2
+local hint = txt(ui, "コインを 手前の ふちへ 押し出そう！　E キー / クリック / ボタンで ドンッ！", UDim2.fromOffset(560, 18), UDim2.new(0.5, 0, 1, -12), 13, CREAM, Vector2.new(0.5, 1))
 hint.TextTransparency = 0.15
-
-local autoB, autoL = btn(ui, "自動 OFF", UDim2.fromOffset(110, 50), UDim2.new(0.5, 140, 1, -28), GREY, Vector2.new(0, 1), 18)
 
 -- ================= 右：メニュー =================
 local function tile(icon: string, text: string, y: number, col: Color3): TextButton
@@ -296,7 +298,6 @@ end
 local upB = tile("ic_shop", "強化", -100, Color3.fromRGB(90, 170, 255))
 local rbB = tile("ic_rebirth", "転生", -16, Color3.fromRGB(200, 120, 255))
 local sndB = tile("ic_snd", "音", 68, Color3.fromRGB(110, 110, 150))
-local camB, camL = btn(ui, "カメラ: 台", UDim2.fromOffset(110, 34), UDim2.new(1, -14, 0.5, -186), Color3.fromRGB(110, 110, 150), Vector2.new(1, 0), 14)
 local upDot = frame(upB, UDim2.fromOffset(18, 18), UDim2.new(1, -4, 0, -4), Color3.fromRGB(255, 70, 70), Vector2.new(0.5, 0.5))
 round(upDot, 9)
 stroke(upDot, 2, CREAM)
@@ -350,25 +351,25 @@ local cards: { Card } = {}
 local upView = frame(body, UDim2.fromScale(1, 1), UDim2.new(), NAVY)
 upView.BackgroundTransparency = 1
 do
-	local list = { { "dr", "⏱", "おとす 間かくが 短く。\nLv8ごとに 1回で おとす数 +1" }, { "cv", "✨", "コイン1まいの 価値が 上がる" }, { "au", "🤖", "放っておいても 自動で おとす" } }
+	local list = { { "pw", "💥", "ドンッ！で 押す 力が 強くなる。間かくも 短く" }, { "rg", "🌀", "ドンッ！が とどく はんいが 広がる" }, { "sp", "👟", "走る 速さが 上がる" }, { "cv", "✨", "コイン1まいの 価値が 上がる（山分けにも かかる）" } }
 	for i, it in list do
 		local k = it[1]
-		local c = frame(upView, UDim2.fromOffset(198, 318), UDim2.fromOffset((i - 1) * 210, 0), CREAM)
+		local c = frame(upView, UDim2.fromOffset(150, 318), UDim2.fromOffset((i - 1) * 158, 0), CREAM)
 		round(c, 18)
 		stroke(c, 3)
 		grad(c, Color3.new(1, 1, 1), Color3.fromRGB(235, 225, 205))
 		local ic = txt(c, it[2], UDim2.fromOffset(70, 60), UDim2.new(0.5, 0, 0, 10), 46, CREAM, Vector2.new(0.5, 0), Enum.Font.GothamBold)
 		ic.UIStroke.Enabled = false
-		local nm = txt(c, Cfg.UP[k].name, UDim2.new(1, -16, 0, 28), UDim2.fromOffset(8, 74), 21, NAVY)
+		local nm = txt(c, Cfg.UP[k].name, UDim2.new(1, -12, 0, 28), UDim2.fromOffset(6, 74), 17, NAVY)
 		nm.UIStroke.Enabled = false
 		local lv = txt(c, "Lv 0", UDim2.new(1, -16, 0, 22), UDim2.fromOffset(8, 102), 17, PINK, nil, FONT)
 		lv.UIStroke.Enabled = false
-		local ds = txt(c, it[3], UDim2.new(1, -20, 0, 48), UDim2.fromOffset(10, 128), 13, Color3.fromRGB(90, 80, 120))
+		local ds = txt(c, it[3], UDim2.new(1, -16, 0, 48), UDim2.fromOffset(8, 128), 12, Color3.fromRGB(90, 80, 120))
 		ds.UIStroke.Enabled = false
 		local effBox = frame(c, UDim2.new(1, -20, 0, 54), UDim2.fromOffset(10, 180), NAVY)
 		round(effBox, 12)
-		local eff = txt(effBox, "", UDim2.new(1, -10, 1, -6), UDim2.fromOffset(5, 3), 15, CREAM)
-		local buy, buyL = btn(c, "", UDim2.new(1, -20, 0, 56), UDim2.new(0.5, 0, 1, -14), GREEN, Vector2.new(0.5, 1), 20)
+		local eff = txt(effBox, "", UDim2.new(1, -10, 1, -6), UDim2.fromOffset(5, 3), 14, CREAM)
+		local buy, buyL = btn(c, "", UDim2.new(1, -16, 0, 56), UDim2.new(0.5, 0, 1, -14), GREEN, Vector2.new(0.5, 1), 18)
 		buy.MouseButton1Click:Connect(function()
 			ev:FireServer({ t = "buy", k = k })
 		end)
@@ -414,17 +415,6 @@ end
 local function refresh()
 	coinL.Text = Cfg.fmt(shown)
 	rbL.Text = S.rb > 0 and string.format("転生 %d回　コインの価値 ×%.1f", S.rb, 1 + 0.5 * S.rb) or ""
-	-- 自動ボタン
-	if S.au <= 0 then
-		autoL.Text = "自動 🔒"
-		autoB.BackgroundColor3 = GREY
-	elseif S.auto then
-		autoL.Text = "自動 ON"
-		autoB.BackgroundColor3 = GREEN
-	else
-		autoL.Text = "自動 OFF"
-		autoB.BackgroundColor3 = Color3.fromRGB(120, 120, 160)
-	end
 	-- 強化カード
 	local canAny = false
 	for _, c in cards do
@@ -433,13 +423,14 @@ local function refresh()
 		local mx = Cfg.UP[k].max
 		c.lv.Text = "Lv " .. lv .. " / " .. mx
 		local nx = math.min(lv + 1, mx)
-		if k == "dr" then
-			c.eff.Text = fmtSec(Cfg.cooldown(lv)) .. "・" .. Cfg.perShot(lv) .. "まい\n→ " .. fmtSec(Cfg.cooldown(nx)) .. "・" .. Cfg.perShot(nx) .. "まい"
-		elseif k == "cv" then
-			c.eff.Text = "1まい " .. Cfg.fmt(Cfg.value(lv, S.rb)) .. "\n→ " .. Cfg.fmt(Cfg.value(nx, S.rb))
+		if k == "pw" then
+			c.eff.Text = "強さ " .. Cfg.pushPower(lv) .. "・" .. fmtSec(Cfg.pushCooldown(lv)) .. "\n→ " .. Cfg.pushPower(nx) .. "・" .. fmtSec(Cfg.pushCooldown(nx))
+		elseif k == "rg" then
+			c.eff.Text = string.format("広さ %.1f\n→ %.1f", Cfg.pushRange(lv), Cfg.pushRange(nx))
+		elseif k == "sp" then
+			c.eff.Text = string.format("速さ %.1f\n→ %.1f", Cfg.walkSpeed(lv), Cfg.walkSpeed(nx))
 		else
-			local a, b = Cfg.autoEvery(lv), Cfg.autoEvery(nx)
-			c.eff.Text = (a > 0 and fmtSec(a) .. "ごと" or "なし") .. "\n→ " .. fmtSec(b) .. "ごと"
+			c.eff.Text = "1まい " .. Cfg.fmt(Cfg.value(lv, S.rb)) .. "\n→ " .. Cfg.fmt(Cfg.value(nx, S.rb))
 		end
 		if lv >= mx then
 			c.buyL.Text = "さいだい！"
@@ -485,139 +476,28 @@ sndB.MouseButton1Click:Connect(function()
 		i.Image = muted and Img.ic_sndoff or Img.ic_snd
 	end
 end)
-autoB.MouseButton1Click:Connect(function()
-	if S.au <= 0 then
-		toast("「自動発射マシン」を 強化すると 使えるよ", CREAM)
-		openPanel("up")
-		refresh()
+-- ================= ドンッ！ =================
+local function tryPush()
+	local t = os.clock()
+	if t - lastPush < Cfg.pushCooldown(S.pw) then
 		return
 	end
-	ev:FireServer({ t = "auto", on = not S.auto })
-	sfx("sfx_tap", 0.5)
-end)
-camB.MouseButton1Click:Connect(function()
-	freeCam = not freeCam
-	camL.Text = freeCam and "カメラ: 自由" or "カメラ: 台"
-	if freeCam then
-		cam.CameraType = Enum.CameraType.Custom
-	end
-end)
-
--- ================= ねらいと 発射 =================
-local LIM = Cfg.W / 2 - 2.2
-local myLauncher: Model? = nil
-local function findLauncher(slot: number): Model?
-	local f = root:FindFirstChild("Launchers")
-	return f and f:FindFirstChild("Launcher" .. slot) :: Model? or nil
-end
-
--- 落ちる場所の 目印（自分だけ 見える）
-local marker = Instance.new("Part")
-marker.Name = "AimMarker"
-marker.Anchored = true
-marker.CanCollide = false
-marker.CanQuery = false
-marker.CanTouch = false
-marker.CastShadow = false
-marker.Shape = Enum.PartType.Cylinder
-marker.Size = Vector3.new(0.15, 4, 4)
-marker.Material = Enum.Material.Neon
-marker.Color = GOLD
-marker.Transparency = 0.35
-marker.Parent = workspace
-local dots: { BasePart } = {}
-for _ = 1, 12 do
-	local d = marker:Clone()
-	d.Shape = Enum.PartType.Ball
-	d.Size = Vector3.new(0.5, 0.5, 0.5)
-	d.Transparency = 0.25
-	d.Parent = workspace
-	table.insert(dots, d)
-end
-
--- 画面の点 → 台の上の x
-local function screenToX(p: Vector2): number?
-	local ray = cam:ViewportPointToRay(p.X, p.Y)
-	local y = Cfg.Y0 + Cfg.PUSH_H
-	if math.abs(ray.Direction.Y) < 1e-3 then
-		return nil
-	end
-	local t = (y - ray.Origin.Y) / ray.Direction.Y
-	if t <= 0 then
-		return nil
-	end
-	local hit = ray.Origin + ray.Direction * t
-	if hit.Z < Cfg.BACK_WALL - 10 or hit.Z > Cfg.FRONT + 20 or math.abs(hit.X) > Cfg.W / 2 + 10 then
-		return nil
-	end
-	return math.clamp(hit.X, -LIM, LIM)
-end
-
-local lastAimSend = 0
-local function setAim(x: number)
-	aimX = x
-	local t = os.clock()
-	if t - lastAimSend > 0.1 then
-		lastAimSend = t
-		ev:FireServer({ t = "aim", x = x })
+	lastPush = t
+	ev:FireServer({ t = "push" })
+	sfx("sfx_throw", 0.45, 0.8 + math.random() * 0.1)
+	local sc = pushB:FindFirstChildOfClass("UIScale")
+	if sc then
+		sc.Scale = 0.85
+		TweenService:Create(sc, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 	end
 end
-
-local function tryShoot()
-	local t = os.clock()
-	if t - lastShot < Cfg.cooldown(S.dr) then
-		return
-	end
-	lastShot = t
-	ev:FireServer({ t = "shoot", x = aimX })
-	sfx("sfx_throw", 0.35, 1.1 + math.random() * 0.2)
-end
-
-local holding = false
-shootB.MouseButton1Down:Connect(function()
-	holding = true
-	tryShoot()
-end)
-shootB.MouseButton1Up:Connect(function()
-	holding = false
-end)
-shootB.MouseLeave:Connect(function()
-	holding = false
-end)
-_ = shootH
-
-local tapping: InputObject? = nil
+pushB.MouseButton1Down:Connect(tryPush)
 UIS.InputBegan:Connect(function(input, gp)
 	if gp or panel.Visible then
 		return
 	end
-	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-		local x = screenToX(Vector2.new(input.Position.X, input.Position.Y))
-		if x then
-			setAim(x)
-			tapping = input
-			holding = true
-			tryShoot()
-		end
-	end
-end)
-UIS.InputChanged:Connect(function(input, gp)
-	if input.UserInputType == Enum.UserInputType.MouseMovement and not gp and not panel.Visible then
-		local x = screenToX(Vector2.new(input.Position.X, input.Position.Y))
-		if x then
-			setAim(x)
-		end
-	elseif input == tapping then
-		local x = screenToX(Vector2.new(input.Position.X, input.Position.Y))
-		if x then
-			setAim(x)
-		end
-	end
-end)
-UIS.InputEnded:Connect(function(input)
-	if input == tapping or input.UserInputType == Enum.UserInputType.MouseButton1 then
-		tapping = nil
-		holding = false
+	if input.KeyCode == Enum.KeyCode.E or input.KeyCode == Enum.KeyCode.F or input.KeyCode == Enum.KeyCode.ButtonX or input.UserInputType == Enum.UserInputType.MouseButton1 then
+		tryPush()
 	end
 end)
 
@@ -673,6 +553,35 @@ local edgeG = Instance.new("UIGradient")
 edgeG.Color = RAINBOW
 edgeG.Parent = edgeS
 
+-- ドンッ！の 衝撃波（自分も ほかの人も 見える）
+local function pushFx(m: any)
+	local pos = Vector3.new(m.x, m.y - 2.6, m.z)
+	local dir = Vector3.new(m.dx, 0, m.dz)
+	local ring = Instance.new("Part")
+	ring.Anchored = true
+	ring.CanCollide = false
+	ring.CanQuery = false
+	ring.CanTouch = false
+	ring.CastShadow = false
+	ring.Shape = Enum.PartType.Cylinder
+	ring.Material = Enum.Material.Neon
+	ring.Color = m.u == me.UserId and Color3.fromRGB(255, 170, 80) or Color3.fromRGB(140, 200, 255)
+	ring.Transparency = 0.25
+	ring.Size = Vector3.new(0.3, 4, 4)
+	ring.CFrame = CFrame.new(pos + dir * (m.r * 0.35)) * CFrame.Angles(0, 0, math.pi / 2)
+	ring.Parent = workspace
+	local d = m.r * 2
+	TweenService:Create(ring, TweenInfo.new(0.35, Enum.EasingStyle.Quad), { Size = Vector3.new(0.3, d, d), Transparency = 1 }):Play()
+	task.delay(0.4, function()
+		ring:Destroy()
+	end)
+	burstAt.WorldPosition = pos + dir * 4
+	burst:Emit(m.n > 0 and 14 or 6)
+	if m.u == me.UserId and m.n > 0 then
+		shake = math.max(shake, 0.25)
+	end
+end
+
 local coinSndT = 0
 ev.OnClientEvent:Connect(function(m: any)
 	if type(m) ~= "table" then
@@ -688,7 +597,6 @@ ev.OnClientEvent:Connect(function(m: any)
 		if firstC then
 			shown = S.c
 		end
-		myLauncher = findLauncher(S.slot)
 		refresh()
 	elseif m.t == "gain" then
 		S.c = m.c
@@ -713,14 +621,6 @@ ev.OnClientEvent:Connect(function(m: any)
 				shake = math.max(shake, 0.5)
 			end
 		end
-	elseif m.t == "rare" then
-		if m.k == "bar" then
-			toast("金の延べ棒！ 価値 ×10", GOLD)
-			sfx("sfx_glow", 0.6)
-		elseif m.k == "orb" then
-			toast("にじ玉！ 落とすと みんなに ボーナス", Color3.fromRGB(255, 160, 230))
-			sfx("sfx_perfect", 0.6)
-		end
 	elseif m.t == "orb" then
 		bigBanner("にじ玉！", m.who .. " さんの にじ玉で みんなに ボーナス", Color3.fromRGB(255, 150, 230))
 		sfx("sfx_hanabi", 0.7)
@@ -738,16 +638,18 @@ ev.OnClientEvent:Connect(function(m: any)
 		shown = 0
 	elseif m.t == "msg" then
 		toast(m.s, Color3.fromRGB(220, 190, 255))
-	elseif m.t == "shot" then
-		local l = findLauncher(m.s)
-		local ring = l and l:FindFirstChild("Ring") :: BasePart?
-		if ring then
-			local base = ring.Color
-			ring.Color = Color3.new(1, 1, 1)
-			task.delay(0.08, function()
-				ring.Color = base
-			end)
-		end
+	elseif m.t == "push" then
+		pushFx(m)
+	elseif m.t == "fell" then
+		toast("落ちちゃった！ スタート台から もう一度", Color3.fromRGB(255, 200, 200))
+		sfx("sfx_tap", 0.5, 0.6)
+	elseif m.t == "chest" then
+		bigBanner("巨大な 宝箱！", "みんなで 押して 手前に 落とそう！ 押した人 全員に ボーナス", Color3.fromRGB(255, 190, 90))
+		sfx("sfx_open", 0.7)
+	elseif m.t == "chestGot" then
+		bigBanner("宝箱 ゲット！", (m.who ~= "" and m.who .. " さん ナイス！" or "みんなに ボーナス！"), GOLD)
+		sfx("sfx_hanabi", 0.8)
+		shake = 1
 	end
 end)
 
@@ -766,7 +668,6 @@ for _, d in root:GetDescendants() do
 end
 root.DescendantAdded:Connect(scan)
 local coinsF = root:WaitForChild("Coins")
-local camCF = cam.CFrame
 local bulbT = 0
 local riserT = 0
 
@@ -778,13 +679,10 @@ RunService.RenderStepped:Connect(function(dt)
 		shown = math.abs(d) < 1 and S.c or shown + d * math.min(1, dt * 8)
 		coinL.Text = Cfg.fmt(shown)
 	end
-	-- クールダウン
-	local cd = Cfg.cooldown(S.dr)
-	local f = math.clamp((t - lastShot) / cd, 0, 1)
-	cdBar.Size = UDim2.new(f * 1, -20 * f, 0, 6)
-	if holding then
-		tryShoot()
-	end
+	-- ドンッ！の クールダウン
+	local f = math.clamp((t - lastPush) / Cfg.pushCooldown(S.pw), 0, 1)
+	cdRing.Size = UDim2.new(f, -24 * f, 0, 8)
+	pushB.BackgroundColor3 = f >= 1 and Color3.fromRGB(255, 120, 60) or Color3.fromRGB(170, 110, 90)
 	-- ゲージ
 	local g = (root:GetAttribute("Gauge") :: number? or 0) / Cfg.GAUGE_MAX
 	local fe = root:GetAttribute("FeverEnd") :: number? or 0
@@ -849,50 +747,11 @@ RunService.RenderStepped:Connect(function(dt)
 			c.Color = Color3.fromHSV((t * 0.5) % 1, 0.55, 1)
 		end
 	end
-	-- ねらいの 目印
-	local ml = myLauncher
-	if not ml or not ml.Parent then
-		myLauncher = findLauncher(S.slot)
-		ml = myLauncher
-	end
-	local landing = Vector3.new(aimX, Cfg.Y0 + Cfg.PUSH_H + 0.1, Cfg.DROP_Z)
-	marker.CFrame = CFrame.new(landing) * CFrame.Angles(0, 0, math.pi / 2)
-	marker.Transparency = 0.3 + 0.2 * math.sin(t * 6)
-	-- 山なりの 点線（発射口 → 落ちる所）
-	local y0, z0 = Cfg.LAUNCH_Y, Cfg.LAUNCH_Z - 1
-	local T = Cfg.FLIGHT
-	local g = workspace.Gravity
-	local vy = (landing.Y + 0.5 - y0 + 0.5 * g * T * T) / T
-	local vz = (landing.Z - z0) / T
-	for i, d in dots do
-		local tt = T * ((i - 0.5) / #dots + ((t * 0.8) % 1) / #dots)
-		d.Position = Vector3.new(aimX, y0 + vy * tt - 0.5 * g * tt * tt, z0 + vz * tt)
-	end
-	if ml then
-		local ring = ml:FindFirstChild("Ring") :: BasePart?
-		if ring then
-			marker.Color = ring.Color
-			for _, d in dots do
-				d.Color = ring.Color
-			end
-		end
-	end
-	-- カメラ
-	if not freeCam then
-		cam.CameraType = Enum.CameraType.Scriptable
-		-- 手前の 少し上から 奥の 背面パネルまで 見わたす
-		local pos = Vector3.new(aimX * 0.18, 44, Cfg.FRONT + 30)
-		local look = Vector3.new(aimX * 0.1, 14, -6)
-		local want = CFrame.lookAt(pos, look)
-		camCF = camCF:Lerp(want, math.min(1, dt * 4))
-		local sh = CFrame.new()
-		if shake > 0 then
-			shake = math.max(0, shake - dt * 1.6)
-			local a = shake * 0.35
-			sh = CFrame.new((math.random() - 0.5) * a, (math.random() - 0.5) * a, 0)
-		end
-		cam.CFrame = camCF * sh
-		cam.FieldOfView = 62
+	-- ゆれ（ドンッ！・宝箱）
+	if shake > 0 then
+		shake = math.max(0, shake - dt * 1.6)
+		local h = cam.CFrame
+		cam.CFrame = h * CFrame.new((math.random() - 0.5) * shake, (math.random() - 0.5) * shake, 0)
 	end
 end)
 
@@ -904,5 +763,5 @@ end)
 
 -- 少し ようすを 見てから あいさつ
 task.delay(2, function()
-	toast("ようこそ！ 台を タップして コインを 奥へ 飛ばそう", GOLD)
+	toast("ようこそ 小人さん！ 台へ 飛びおりて コインを 押し出そう", GOLD)
 end)

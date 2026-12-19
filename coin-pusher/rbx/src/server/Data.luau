@@ -7,10 +7,11 @@ export type Prof = {
 	c: number, -- いまのコイン
 	te: number, -- これまでの 合計かせぎ
 	rb: number, -- 転生回数
-	dr: number, -- らくらく発射 Lv
+	pw: number, -- ドンッ！の強さ Lv
+	rg: number, -- ドンッ！の広さ Lv
+	sp: number, -- 足の速さ Lv
 	cv: number, -- コインみがき Lv
-	au: number, -- 自動発射 Lv
-	shots: number,
+	shots: number, -- ドンッ！の 回数
 }
 
 local D = {}
@@ -23,7 +24,7 @@ local profs: { [Player]: Prof } = {}
 local loaded: { [Player]: boolean } = {}
 
 local function fresh(): Prof
-	return { c = 0, te = 0, rb = 0, dr = 0, cv = 0, au = 0, shots = 0 }
+	return { c = 0, te = 0, rb = 0, pw = 0, rg = 0, sp = 0, cv = 0, shots = 0 }
 end
 
 local function fix(v: any): Prof

@@ -286,8 +286,10 @@ function Mon.start(ctx: Ctx)
 	tickL.AutomaticSize = Enum.AutomaticSize.X
 	tickL.TextXAlignment = Enum.TextXAlignment.Left
 	local tips = {
-		"★ 台を タップした 列へ コインが 飛ぶよ　長押しで れんしゃ！",
-		"★ 落としたコインの 70% は 自分に、30% は みんなで 山分け",
+		"★ ドンッ！で コインを 手前の ふちへ 押し出そう！",
+		"★ 自分で 押した コインの 60% は 自分に、のこりは みんなで 山分け",
+		"★ 押し台に 押されて 落ちても スタート台から やりなおせるよ",
+		"★ ときどき 巨大な 宝箱！ みんなで 押すと 全員に ボーナス",
 		"★ にじ玉を 落とすと その場の みんなに ボーナス！",
 		"★ ゲージが いっぱいで 大なだれ！ 空から コインが ふってくる",
 		"★ 協力ミッションを クリアすると みんなに ボーナス ＆ ゲージ +20",
@@ -411,7 +413,7 @@ function Mon.start(ctx: Ctx)
 			moodUntil = os.clock() + 1.5
 		end
 	end
-	local idleLines = { "どんどん とばしてね！", "みんなで 押しだそう！", "にじ玉 でないかな～", "ゲージを ためて 大なだれ！", "手前の ふちを ねらうと いいかも？" }
+	local idleLines = { "ドンッ！で 押しだそう！", "押し台に 乗ると たのしいよ", "にじ玉 でないかな～", "ゲージを ためて 大なだれ！", "ふちの ギリギリを ねらえ！", "落ちないように 気をつけて！" }
 	local idleI = 0
 	say(idleLines[1], 4)
 
@@ -485,6 +487,20 @@ function Mon.start(ctx: Ctx)
 				say("にじ玉！ 落ちろ～！")
 			end
 			hop(220, "wow")
+		elseif m.t == "chest" then
+			addCut("巨大な 宝箱 が 出た！", "みんなで 押して 手前に 落とそう！", "bar")
+			hop(300, "wow")
+			say("宝箱だ！ みんなで 押そう！", 3)
+		elseif m.t == "chestGot" then
+			addCut("宝箱 ゲット！", (m.who ~= "" and m.who .. " さん ナイス！" or "みんなに ボーナス！"), "mission")
+			burstConfetti()
+			hop(340, "happy")
+			say("やった～！ 宝箱 ゲット！", 3)
+		elseif m.t == "push" then
+			if m.n >= 4 and os.clock() > sayUntil then
+				say("ナイス ドンッ！", 1.2)
+				hop(150, "happy")
+			end
 		elseif m.t == "orb" then
 			addCut("にじ玉 ボーナス！", m.who .. " さんの おかげで みんなに コイン", "orb")
 			hop(300, "happy")
