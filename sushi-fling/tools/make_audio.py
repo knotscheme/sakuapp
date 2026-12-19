@@ -288,14 +288,7 @@ def bgm_fly():  # 飛んでいる：ハラハラ（陰音階・速い三味線�
         if b % 4 == 3:
             for j in range(4):
                 put(taiko(0.2, 180, 110) * (0.3 + 0.1 * j), (b * 16 + 12 + j) * step)
-        # 弦の うなり（トレモロ）：ルートと 半音上で ぶつけて 不安に
-        s = step * 16
-        nn = int(SR * s)
-        trem = 0.6 + 0.4 * np.sin(np.linspace(0, s * 2 * np.pi * 9, nn))
-        cres = np.linspace(0.5, 1.0, nn)
-        dr = (sine(note(r + 24), s) + 0.6 * sine(note(r + 25 if b % 2 else r + 31), s) + 0.3 * sine(note(r + 36), s)) * trem * cres
-        dr *= np.minimum(1, np.linspace(0, 20, nn)) * np.minimum(1, np.linspace(20, 0, nn))
-        put(dr * 0.07, b * 16 * step)
+        # （v118）弦の うなり（トレモロ）は 「ぶーん」と ふるえて 聞こえるので やめた
     # 笛の 合いの手（高い音で ヒューッ）
     for b in (1, 3, 5, 7):
         at = (b * 16 + 8) * step
