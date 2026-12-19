@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v132"
+verL.Text = "v133"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -3335,7 +3335,7 @@ Cine.openNoren = function()
 	end
 	local lv = prof.noren or 0
 	local ok = prof.gate >= Cfg.NOREN_GATE
-	norenT.Text = "コイン・強化・薬味・行けたステージ・下駄の数が はじめから。\n<b>ネタはぜんぶ残る！</b>\nかせぎ ×" .. Cfg.norenMul(lv) .. " → <font color=\"#FFD228\">×" .. Cfg.norenMul(lv + 1) .. "</font>"
+	norenT.Text = "<font color=\"#FFD228\"><b>もらえる：</b> ずっと かせぎ ×" .. Cfg.norenMul(lv) .. " → ×" .. Cfg.norenMul(lv + 1) .. "</font>\n<b>のこる：</b> ネタ（寿司・サイド）ぜんぶ・サイド棚・パス\n<b>はじめから：</b> コイン・強化・薬味・行けたステージ・下駄の数"
 		.. (if ok then "" else "\n<font color=\"#FF7070\">" .. Cfg.AREAS[Cfg.NOREN_GATE].name .. "まで飛ぶとできる</font>")
 	norenGo.Visible = ok
 	norenGoL.Text = (lv + 2) .. "号店を出す！"
@@ -8974,6 +8974,81 @@ task.spawn(function()
 			if hrp and (hrp.Position - Vector3.new(-178, hrp.Position.Y, 0)).Magnitude > 30 then
 				sf.Visible = false
 			end
+		end
+	end)
+end)
+
+-- ===== のれん分け（再生）ボタン：コイン札の 右に いつも出す。できるように なったら 金色に光って 「！」 =====
+task.spawn(function()
+	local b = Instance.new("ImageButton")
+	b.Name = "SF_NorenBtn"
+	b.Size = UDim2.fromOffset(96, 100)
+	b.Position = UDim2.new(1, 8, 0, 0)
+	b.BackgroundColor3 = Color3.fromRGB(120, 105, 95)
+	b.AutoButtonColor = true
+	b.Parent = info
+	round(b, 14)
+	stroke(b, 3)
+	local ic = img(b, "pnNoren", UDim2.fromOffset(46, 46), UDim2.new(0.5, 0, 0, 6), Vector2.new(0.5, 0))
+	local l = txt(b, UDim2.new(1, -6, 0, 44), UDim2.new(0.5, 0, 1, -4), 14, Color3.new(1, 1, 1), Vector2.new(0.5, 1))
+	l.RichText = true
+	l.TextWrapped = true
+	local badge = txt(b, UDim2.fromOffset(30, 30), UDim2.new(1, 8, 0, -10), 24, Color3.new(1, 1, 1), Vector2.new(1, 0))
+	badge.BackgroundColor3 = RED
+	badge.BackgroundTransparency = 0
+	badge.Text = "!"
+	badge.ZIndex = 3
+	round(badge, 15)
+	local us = Instance.new("UIScale")
+	us.Parent = b
+	local wasOk: boolean? = nil
+	local function draw()
+		if not prof or not prof.gate then
+			b.Visible = false
+			return
+		end
+		b.Visible = true
+		local ok = prof.gate >= Cfg.NOREN_GATE
+		local nx = (prof.noren or 0) + 2
+		if ok then
+			b.BackgroundColor3 = Color3.fromRGB(240, 170, 30)
+			ic.ImageColor3 = Color3.new(1, 1, 1)
+			l.Text = "のれん分け\n<font size=\"16\">できる！</font>"
+		else
+			b.BackgroundColor3 = Color3.fromRGB(120, 105, 95)
+			ic.ImageColor3 = Color3.fromRGB(170, 170, 170)
+			l.Text = "のれん分け\n<font size=\"11\">" .. Cfg.AREAS[Cfg.NOREN_GATE].name .. "で できる</font>"
+		end
+		badge.Visible = ok
+		-- できるように なった しゅんかんに 知らせる
+		if ok and wasOk == false then
+			sfx("sfx_tierup", 0.8)
+			popText("のれん分けが できるように なった！ " .. nx .. "号店を 出そう", YEL, "fxSpark")
+		end
+		wasOk = ok
+	end
+	b.Activated:Connect(function()
+		sfx("sfx_open")
+		if Cine.openNoren then
+			Cine.openNoren()
+		end
+	end)
+	-- できるときは ぷくぷく ゆれる
+	RunService.RenderStepped:Connect(function()
+		if badge.Visible then
+			local t = os.clock()
+			us.Scale = 1 + 0.06 * math.sin(t * 5)
+			badge.Rotation = math.sin(t * 9) * 12
+		else
+			us.Scale = 1
+		end
+	end)
+	local last = ""
+	RunService.Heartbeat:Connect(function()
+		local key = if prof and prof.gate then (prof.gate .. ":" .. (prof.noren or 0)) else ""
+		if key ~= last then
+			last = key
+			draw()
 		end
 	end)
 end)
