@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v133"
+verL.Text = "v134"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -3311,12 +3311,15 @@ codeB.Activated:Connect(function()
 end)
 
 -- ===== のれん分け（強化屋のカード）=====
-local norenF = panel(480, 270, "のれん分け", 30)
-local norenT = txt(norenF, UDim2.new(1, -40, 0, 130), UDim2.fromOffset(20, 50), 18, CREAM)
+local norenF = panel(640, 440, "のれん分け", 30)
+local norenT = txt(norenF, UDim2.new(1, -48, 0, 270), UDim2.fromOffset(24, 56), 26, CREAM)
+norenT.TextXAlignment = Enum.TextXAlignment.Left
+norenT.TextYAlignment = Enum.TextYAlignment.Top
+norenT.LineHeight = 1.15
 norenT.TextWrapped = true
 norenT.RichText = true
 norenT.ZIndex = 31
-local norenGo, norenGoL = btn(norenF, "2号店を出す！", UDim2.fromOffset(220, 54), UDim2.new(0.5, 0, 1, -14), RED, Vector2.new(0.5, 1))
+local norenGo, norenGoL = btn(norenF, "2号店を出す！", UDim2.fromOffset(280, 64), UDim2.new(0.5, 0, 1, -18), RED, Vector2.new(0.5, 1))
 norenGo.ZIndex = 31
 for _, d in norenGo:GetDescendants() do
 	if d:IsA("GuiObject") then
@@ -3335,8 +3338,8 @@ Cine.openNoren = function()
 	end
 	local lv = prof.noren or 0
 	local ok = prof.gate >= Cfg.NOREN_GATE
-	norenT.Text = "<font color=\"#FFD228\"><b>もらえる：</b> ずっと かせぎ ×" .. Cfg.norenMul(lv) .. " → ×" .. Cfg.norenMul(lv + 1) .. "</font>\n<b>のこる：</b> ネタ（寿司・サイド）ぜんぶ・サイド棚・パス\n<b>はじめから：</b> コイン・強化・薬味・行けたステージ・下駄の数"
-		.. (if ok then "" else "\n<font color=\"#FF7070\">" .. Cfg.AREAS[Cfg.NOREN_GATE].name .. "まで飛ぶとできる</font>")
+	norenT.Text = "<font color=\"#FFD228\"><b>もらえる：</b> ずっと かせぎ ×" .. Cfg.norenMul(lv) .. " → ×" .. Cfg.norenMul(lv + 1) .. "</font>\n\n<font color=\"#7CE07C\"><b>のこる：</b></font> ネタ（寿司・サイド）ぜんぶ・サイド棚・パス\n\n<font color=\"#FF9A5A\"><b>はじめから：</b></font> コイン・強化・薬味・行けたステージ・下駄の数"
+		.. (if ok then "" else "\n\n<font color=\"#FF7070\"><b>" .. Cfg.AREAS[Cfg.NOREN_GATE].name .. "まで飛ぶとできる</b></font>")
 	norenGo.Visible = ok
 	norenGoL.Text = (lv + 2) .. "号店を出す！"
 	norenF.Visible = true
@@ -8982,23 +8985,22 @@ end)
 task.spawn(function()
 	local b = Instance.new("ImageButton")
 	b.Name = "SF_NorenBtn"
-	b.Size = UDim2.fromOffset(96, 100)
-	b.Position = UDim2.new(1, 8, 0, 0)
+	b.Size = UDim2.fromOffset(52, 52)
+	b.Position = UDim2.new(1, 8, 0, 4)
 	b.BackgroundColor3 = Color3.fromRGB(120, 105, 95)
 	b.AutoButtonColor = true
 	b.Parent = info
-	round(b, 14)
+	round(b, 26)
 	stroke(b, 3)
-	local ic = img(b, "pnNoren", UDim2.fromOffset(46, 46), UDim2.new(0.5, 0, 0, 6), Vector2.new(0.5, 0))
-	local l = txt(b, UDim2.new(1, -6, 0, 44), UDim2.new(0.5, 0, 1, -4), 14, Color3.new(1, 1, 1), Vector2.new(0.5, 1))
-	l.RichText = true
-	l.TextWrapped = true
-	local badge = txt(b, UDim2.fromOffset(30, 30), UDim2.new(1, 8, 0, -10), 24, Color3.new(1, 1, 1), Vector2.new(1, 0))
+	local ic = img(b, if IMG.ic_rebirth then "ic_rebirth" else "pnNoren", UDim2.fromOffset(40, 40), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
+	local l = txt(b, UDim2.fromOffset(70, 16), UDim2.new(0.5, 0, 1, 2), 12, Color3.new(1, 1, 1), Vector2.new(0.5, 0))
+	l.TextStrokeTransparency = 0.3
+	local badge = txt(b, UDim2.fromOffset(20, 20), UDim2.new(1, 6, 0, -6), 16, Color3.new(1, 1, 1), Vector2.new(1, 0))
 	badge.BackgroundColor3 = RED
 	badge.BackgroundTransparency = 0
 	badge.Text = "!"
 	badge.ZIndex = 3
-	round(badge, 15)
+	round(badge, 10)
 	local us = Instance.new("UIScale")
 	us.Parent = b
 	local wasOk: boolean? = nil
@@ -9013,11 +9015,11 @@ task.spawn(function()
 		if ok then
 			b.BackgroundColor3 = Color3.fromRGB(240, 170, 30)
 			ic.ImageColor3 = Color3.new(1, 1, 1)
-			l.Text = "のれん分け\n<font size=\"16\">できる！</font>"
+			l.Text = "のれん分け"
 		else
 			b.BackgroundColor3 = Color3.fromRGB(120, 105, 95)
 			ic.ImageColor3 = Color3.fromRGB(170, 170, 170)
-			l.Text = "のれん分け\n<font size=\"11\">" .. Cfg.AREAS[Cfg.NOREN_GATE].name .. "で できる</font>"
+			l.Text = "のれん分け"
 		end
 		badge.Visible = ok
 		-- できるように なった しゅんかんに 知らせる

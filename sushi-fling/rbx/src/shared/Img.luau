@@ -40,6 +40,7 @@ return {
 	ic_book = "rbxassetid://109515699838315",
 	ic_code = "rbxassetid://102079666681283",
 	ic_geta = "rbxassetid://107530269683258",
+	ic_rebirth = "rbxassetid://137262964482955",
 	ic_shop = "rbxassetid://122673226505118",
 	ic_snd = "rbxassetid://134156944086278",
 	ic_sndoff = "rbxassetid://77976824394017",
