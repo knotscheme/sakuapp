@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v123"
+verL.Text = "v124"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -8534,6 +8534,19 @@ task.spawn(function()
 	vp.CurrentCamera = vcam
 	local world = Instance.new("Model")
 	world.Parent = vp
+	-- 下じき：コースの 写しが まだ なくても 地面と 道が 見えるように（カメラに ついてくる）
+	local baseG = Instance.new("Part")
+	baseG.Anchored = true
+	baseG.Size = Vector3.new(1200, 1, 300)
+	baseG.Color = Color3.fromRGB(125, 195, 95)
+	baseG.Material = Enum.Material.SmoothPlastic
+	baseG.Parent = vp
+	local baseR = Instance.new("Part")
+	baseR.Anchored = true
+	baseR.Size = Vector3.new(1200, 0.2, 16)
+	baseR.Color = Color3.fromRGB(225, 210, 180)
+	baseR.Material = Enum.Material.SmoothPlastic
+	baseR.Parent = vp
 
 	local function lab(sz: UDim2, pos: UDim2, ts: number, col: Color3, ap: Vector2?): TextLabel
 		local l = Instance.new("TextLabel")
@@ -8584,12 +8597,12 @@ task.spawn(function()
 	local clones: { [BasePart]: BasePart } = {}
 	local indexed = false
 	local function index()
-		indexed = true
-		local root = workspace:FindFirstChild("SF_World")
+		-- サーバーが 用意した コースの 写し（遠くまで ぜんぶ ある）を つかう
+		local root = RS:FindFirstChild("SF_LiveWorld")
 		if not root then
-			indexed = false
 			return
 		end
+		indexed = true
 		for _, fn in { "Ground", "Sides", "Bouncers", "Gates", "Shop" } do
 			local f = root:FindFirstChild(fn)
 			if f then
@@ -8691,6 +8704,8 @@ task.spawn(function()
 				d:Destroy()
 			end
 		end
+		placeSushi(m, 0, 0, 0)
+		m:ScaleTo(1.8) -- モニターでも 見えるように 大きめ
 		m.Parent = world
 		sm = m
 		px, py, pr = tx, ty, tr
@@ -8746,6 +8761,10 @@ task.spawn(function()
 			setIdle()
 			return
 		end
+		-- 遠く はなれていたら すぐ 追いつく（おくれて 寿司が 見えなくならないように）
+		if math.abs(tx - px) > 120 then
+			px = tx - 40
+		end
 		local a = 1 - math.exp(-dt * 14)
 		px += (tx - px) * a
 		py += (ty - py) * a
@@ -8753,14 +8772,17 @@ task.spawn(function()
 		if tph >= 2 then
 			maxX = math.max(maxX, px)
 		end
-		placeSushi(sm, px, py, pr)
+		sm:PivotTo(CFrame.new(px, py, 0) * CFrame.Angles(0, 0, pr) * CFrame.Angles(0, -math.pi / 2, 0))
 		if math.abs(px - winX) > 60 then
 			window(px)
 		end
 		-- 横から 少し うしろの カメラで 追いかける
-		local want = Vector3.new(px - 9, math.max(4, py * 0.85 + 4), 17)
-		camP = camP:Lerp(want, 1 - math.exp(-dt * 6))
-		vcam.CFrame = CFrame.lookAt(camP, Vector3.new(px + 5, py, 0))
+		-- カメラは 寿司に ぴったり ついていく（高さだけ なめらかに）
+		local cy = camP.Y + (math.max(5, py * 0.8 + 5) - camP.Y) * (1 - math.exp(-dt * 5))
+		camP = Vector3.new(px - 12, cy, 20)
+		vcam.CFrame = CFrame.lookAt(camP, Vector3.new(px + 6, py, 0))
+		baseG.CFrame = CFrame.new(px + 300, -0.7, 0)
+		baseR.CFrame = CFrame.new(px + 300, -0.06, 0)
 		if endT < 0 then
 			distT.Text = math.floor(math.max(0, px - Cfg.LAUNCH.X)) .. " m"
 			liveF.BackgroundTransparency = if (now % 1) < 0.5 then 0 else 0.35
