@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v137"
+verL.Text = "v138"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -770,6 +770,10 @@ local LOOK: { [string]: Look } = {
 	hoshi = { c = Color3.fromRGB(80, 60, 160), nori = true, small = true, mat = Enum.Material.Neon },
 	tsukimi = { c = Color3.fromRGB(255, 200, 60), nori = true, small = true },
 	kinpaku = { c = Color3.fromRGB(245, 150, 165) },
+	-- クリスマス限定
+	xchicken = { c = Color3.fromRGB(165, 90, 35), mat = Enum.Material.SmoothPlastic },
+	xichigo = { c = Color3.fromRGB(252, 248, 240), mat = Enum.Material.SmoothPlastic },
+	xsanta = { c = Color3.fromRGB(215, 40, 60) },
 }
 local function faceGui(p: BasePart, face: Enum.NormalId, ghost: boolean)
 	local sg = Instance.new("SurfaceGui")
@@ -1058,6 +1062,33 @@ local function makeSushi(ghost: boolean, id: string?, bothSides: boolean?): Mode
 			for i = 0, 5 do
 				add(Vector3.new(0.45, 0.04, 0.45), Color3.fromRGB(255, 210, 60), CFrame.new(-1.1 + i * 0.45, TOP + 0.05, (i % 2) * 0.5 - 0.25) * CFrame.Angles(0, math.rad(i * 30), 0), Enum.Material.Neon)
 			end
+		elseif k == "xchicken" then
+			-- てりやきの ローストチキン：照り・焼き目・ほねと 赤いリボン
+			neta.Size = Vector3.new(3.0, 0.9, 1.7)
+			TOP = 0.95 + 0.45
+			neta.Reflectance = 0.2
+			stripes(4, Color3.fromRGB(110, 55, 20), 20, 0.1)
+			add(Vector3.new(1.0, 0.28, 0.28), Color3.fromRGB(250, 245, 230), CFrame.new(1.85, TOP - 0.15, 0) * CFrame.Angles(0, 0, math.rad(12)), nil, true)
+			add(Vector3.new(0.4, 0.42, 0.42), Color3.fromRGB(250, 245, 230), CFrame.new(2.35, TOP - 0.05, 0), nil, true)
+			add(Vector3.new(0.2, 0.36, 0.36), Color3.fromRGB(220, 30, 40), CFrame.new(1.55, TOP - 0.12, 0), Enum.Material.Fabric)
+			add(Vector3.new(0.25, 0.08, 0.25), Color3.fromRGB(80, 160, 60), CFrame.new(-0.6, TOP + 0.03, 0.3))
+		elseif k == "xichigo" then
+			-- ショートケーキふう：生クリームの ネタに いちごと ミントの葉
+			neta.Size = Vector3.new(2.9, 0.9, 1.7)
+			TOP = 0.95 + 0.45
+			add(Vector3.new(2.9, 0.12, 1.72), Color3.fromRGB(240, 90, 110), CFrame.new(0, 0.95 + 0.25, 0))
+			for i = -1, 1 do
+				add(Vector3.new(0.6, 0.55, 0.6), Color3.fromRGB(230, 30, 50), CFrame.new(i * 0.85, TOP + 0.25, 0), Enum.Material.SmoothPlastic, true).Reflectance = 0.15
+				add(Vector3.new(0.3, 0.1, 0.18), Color3.fromRGB(70, 170, 60), CFrame.new(i * 0.85, TOP + 0.55, 0))
+				add(Vector3.new(0.45, 0.25, 0.45), Color3.new(1, 1, 1), CFrame.new(i * 0.85 + 0.42, TOP + 0.08, 0.35), nil, true)
+			end
+		elseif k == "xsanta" then
+			-- まぐろに サンタの ぼうし
+			stripes(4, Color3.fromRGB(180, 25, 45), 30, 0.06)
+			add(Vector3.new(1.6, 0.3, 1.2), Color3.new(1, 1, 1), CFrame.new(-0.5, TOP + 0.12, 0), Enum.Material.Fabric, true)
+			add(Vector3.new(1.2, 0.7, 0.9), Color3.fromRGB(220, 30, 40), CFrame.new(-0.4, TOP + 0.55, 0) * CFrame.Angles(0, 0, math.rad(-15)), Enum.Material.Fabric, true)
+			add(Vector3.new(0.6, 0.5, 0.5), Color3.fromRGB(220, 30, 40), CFrame.new(0.05, TOP + 0.85, 0) * CFrame.Angles(0, 0, math.rad(-40)), Enum.Material.Fabric, true)
+			add(Vector3.new(0.38, 0.38, 0.38), Color3.new(1, 1, 1), CFrame.new(0.38, TOP + 0.85, 0), Enum.Material.Fabric, true)
 		elseif Cfg.NETA_BY[k] and Cfg.NETA_BY[k].side then
 			-- ===== サイドメニュー：本体（顔がつく）＋ のせもの =====
 			neta.Size = Vector3.new(0.05, 0.05, 0.05)
@@ -1220,6 +1251,20 @@ local function makeSushi(ghost: boolean, id: string?, bothSides: boolean?): Mode
 				add(Vector3.new(1.9, 1.4, 1.7), Color3.fromRGB(125, 175, 70), CFrame.new(0, T + 0.45, 0), nil, true)
 				add(Vector3.new(0.2, 1.0, 0.5), Color3.fromRGB(240, 200, 130), CFrame.new(0.6, T + 0.9, -0.2) * CFrame.Angles(0, 0, -0.4))
 				add(Vector3.new(0.45, 0.25, 0.3), Color3.fromRGB(110, 50, 40), CFrame.new(-0.4, T + 1.05, 0.2), nil, true)
+			elseif k == "xcake" then
+				-- クリスマスケーキ：白い 2 だんの ケーキに いちご・ひいらぎ・サンタの かざり
+				local T = body(Vector3.new(2.6, 1.4, 2.2), W, Enum.Material.SmoothPlastic, 0.7)
+				add(Vector3.new(2.62, 0.18, 2.22), Color3.fromRGB(240, 90, 110), CFrame.new(0, 0, 0))
+				add(Vector3.new(1.7, 0.7, 1.5), W, CFrame.new(0, T + 0.3, 0), nil, true)
+				for i = 0, 5 do
+					local a = i / 6 * math.pi * 2
+					add(Vector3.new(0.42, 0.4, 0.42), Color3.fromRGB(230, 30, 50), CFrame.new(math.cos(a) * 1.05, T + 0.1, math.sin(a) * 0.85), Enum.Material.SmoothPlastic, true)
+				end
+				add(Vector3.new(0.5, 0.08, 0.25), Color3.fromRGB(40, 140, 50), CFrame.new(-0.2, T + 0.7, 0) * CFrame.Angles(0, 0.5, 0))
+				add(Vector3.new(0.5, 0.08, 0.25), Color3.fromRGB(40, 140, 50), CFrame.new(0.2, T + 0.7, 0) * CFrame.Angles(0, -0.5, 0))
+				add(Vector3.new(0.22, 0.22, 0.22), Color3.fromRGB(220, 20, 30), CFrame.new(0, T + 0.75, 0.05), nil, true)
+				add(Vector3.new(0.25, 0.9, 0.25), Color3.fromRGB(250, 220, 90), CFrame.new(0.55, T + 1.05, 0.3), Enum.Material.Neon)
+				add(Vector3.new(3.1, 0.12, 2.7), Color3.fromRGB(230, 200, 120), CFrame.new(0, -T + 0.05, 0), Enum.Material.Metal)
 			end
 		end
 	end
@@ -1251,7 +1296,7 @@ local function makeSushi(ghost: boolean, id: string?, bothSides: boolean?): Mode
 			facePart = fp
 		end
 		src.Size = Vector3.new(sz.X - 2 * r, sz.Y, sz.Z)
-		src:SetAttribute("W0", sz.X)
+		src:SetAttribute("Color3.new(1, 1, 1)", sz.X)
 		local function piece(size: Vector3, off: CFrame, cyl: boolean)
 			local d = Instance.new("Part")
 			d.Name = "Round"
@@ -1572,12 +1617,14 @@ do
 	AFX[-2] = { t = 14, ac = C3(0.25, 0.75, 0.85), ad = 0.42, tint = C3(0.78, 0.95, 1.05), sat = 0.4, br = 0.03, amb = C3(0.45, 0.7, 0.8) }
 	-- 追い風タイム：すみきった 朝の 青空（雲が 速く 流れる）
 	AFX[-3] = { t = 8.5, ac = C3(0.75, 0.9, 1), ad = 0.12, tint = C3(0.95, 1, 1.05), sat = 0.45, br = 0.08, amb = C3(0.75, 0.82, 0.9) }
+	-- クリスマスタイム：雪の ふる 夕ぐれ（青い 空に あたたかい 明かり）
+	AFX[-4] = { t = 18.3, ac = C3(0.62, 0.7, 0.9), ad = 0.34, tint = C3(0.95, 0.97, 1.06), sat = 0.3, br = 0.05, amb = C3(0.62, 0.62, 0.78) }
 	local atmo = Lighting:FindFirstChildOfClass("Atmosphere")
 	local cc = Lighting:FindFirstChildOfClass("ColorCorrectionEffect")
 	function areaSky(x: number, dt: number)
 		local _, ai = Cfg.areaAt(x)
 		local ev = Lighting:GetAttribute("Ev")
-		local w = AFX[if ai == 1 and ev == "fest" then 0 elseif ai == 1 and ev == "moon" then -1 elseif ai == 1 and ev == "tairyo" then -2 elseif ai == 1 and ev == "kaze" then -3 else ai] or AFX[1]
+		local w = AFX[if ai == 1 and ev == "fest" then 0 elseif ai == 1 and ev == "moon" then -1 elseif ai == 1 and ev == "tairyo" then -2 elseif ai == 1 and ev == "kaze" then -3 elseif ai == 1 and ev == "xmas" then -4 else ai] or AFX[1]
 		local k = 1 - math.exp(-dt * 1.5)
 		Lighting.ClockTime += (w.t - Lighting.ClockTime) * k
 		Lighting.OutdoorAmbient = Lighting.OutdoorAmbient:Lerp(w.amb, k)
@@ -2632,8 +2679,8 @@ do
 							for _, d in sm:GetChildren() do
 								if d.Name == "Round" then
 									d:Destroy()
-								elseif d:IsA("BasePart") and d:GetAttribute("W0") then
-									d.Size = Vector3.new(d:GetAttribute("W0") :: number, d.Size.Y, d.Size.Z)
+								elseif d:IsA("BasePart") and d:GetAttribute("Color3.new(1, 1, 1)") then
+									d.Size = Vector3.new(d:GetAttribute("Color3.new(1, 1, 1)") :: number, d.Size.Y, d.Size.Z)
 								end
 							end
 						end
@@ -3204,7 +3251,7 @@ task.spawn(function()
 		local lines = {}
 		local ei, left = Cfg.eventAt(now)
 		local e = Cfg.EVENTS[ei]
-		local nx = Cfg.EVENTS[ei % #Cfg.EVENTS + 1]
+		local nx = Cfg.EVENTS[ei % Cfg.evCount(now) + 1]
 		Lighting:SetAttribute("Fest", e.k == "fest")
 		if Lighting:GetAttribute("Ev") ~= e.k then
 			local first = Lighting:GetAttribute("Ev") == nil
@@ -3214,7 +3261,7 @@ task.spawn(function()
 			end
 		end
 		-- 〇〇タイムごとに 曲を かえる
-		setBgm(({ fest = "bgm_fest", kaze = "bgm_kaze", tairyo = "bgm_tairyo", moon = "bgm_moon" } :: { [string]: string })[e.k] or "bgm_main")
+		setBgm(({ fest = "bgm_fest", kaze = "bgm_kaze", tairyo = "bgm_tairyo", moon = "bgm_moon", xmas = "bgm_xmas" } :: { [string]: string })[e.k] or "bgm_main")
 		table.insert(lines, "<font color=\"#" .. e.col:ToHex() .. "\">" .. e.n .. "</font> " .. e.d .. "　あと " .. mmss(left))
 		table.insert(lines, "<font size=\"15\" color=\"#FFFFFF\">つぎ：" .. nx.n .. "</font>")
 		if prof and (prof.boost or 0) > now then
@@ -4742,6 +4789,109 @@ task.spawn(function()
 				numL.Text = "+" .. Cfg.fmt(n) .. "<font size=\"" .. math.floor(ts * 0.5) .. "\"> / 秒</font>"
 			end
 			setNum(0, 64)
+			-- ===== 召喚の 演出の 種類（v138）=====
+			-- 虹のときは 半分の確率で「虹確定」：さいしょから 虹色で 降りてくる
+			-- 〇〇タイム中は その タイムの かざり（花火・月の光・泡・風・雪とプレゼント）
+			local rv = { ev = tostring(Lighting:GetAttribute("Ev") or ""), kaku = bTier == 3 and math.random() < 0.5, parts = {} :: { Instance } }
+			do
+				local function emit(col: ColorSequence, sp: NumberRange, life: NumberRange, acc: Vector3, rate: number, sz: number): ParticleEmitter
+					local q = Instance.new("ParticleEmitter")
+					q.Texture = IMG.fxSpark or "rbxasset://textures/particles/sparkles_main.dds"
+					q.LightEmission = 0.8
+					q.Color = col
+					q.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, sz), NumberSequenceKeypoint.new(1, 0) })
+					q.Speed = sp
+					q.Lifetime = life
+					q.Acceleration = acc
+					q.SpreadAngle = Vector2.new(180, 180)
+					q.Rate = rate
+					q.Parent = orb
+					return q
+				end
+				local cs = ColorSequence.new
+				if rv.kaku then
+					steps = { 3 }
+					tierL.Text = "虹確定！！！"
+					tGrad.Enabled = true
+					paintNum(3)
+					popK = 0
+					flash(1)
+					sfx("sfx_tierup", 1)
+					sfx("sfx_glow", 1)
+					emit(cs({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 90, 90)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(90, 255, 140)), ColorSequenceKeypoint.new(1, Color3.fromRGB(110, 140, 255)) }), NumberRange.new(6, 12), NumberRange.new(0.6, 1.1), Vector3.zero, 60, 1.6)
+				elseif rv.ev == "fest" then
+					tierL.Text = "おまつり召喚！"
+				elseif rv.ev == "moon" then
+					tierL.Text = "満月召喚…"
+				elseif rv.ev == "tairyo" then
+					tierL.Text = "大漁召喚！"
+				elseif rv.ev == "kaze" then
+					tierL.Text = "追い風召喚！"
+				elseif rv.ev == "xmas" then
+					tierL.Text = "クリスマス召喚！"
+				end
+				if rv.ev == "moon" then
+					-- 金色の 光の つぶが ふりそそぐ ＋ うしろに 月の輪
+					emit(cs(Color3.fromRGB(255, 230, 140)), NumberRange.new(1, 2), NumberRange.new(1.5, 2.5), Vector3.new(0, -3, 0), 30, 0.8)
+					local halo = Instance.new("Part")
+					halo.Anchored, halo.CanCollide, halo.CanQuery, halo.CanTouch, halo.CastShadow = true, false, false, false, false
+					halo.Shape = Enum.PartType.Cylinder
+					halo.Material = Enum.Material.Neon
+					halo.Color = Color3.fromRGB(255, 235, 160)
+					halo.Transparency = 0.7
+					halo.Size = Vector3.new(0.2, baseSize * 3.2, baseSize * 3.2)
+					halo.Parent = workspace
+					halo:SetAttribute("Halo", true)
+					table.insert(trash, halo)
+					rv.halo = halo
+				elseif rv.ev == "tairyo" then
+					-- 泡が のぼる
+					emit(cs(Color3.fromRGB(150, 210, 255)), NumberRange.new(2, 4), NumberRange.new(1.2, 2), Vector3.new(0, 6, 0), 40, 0.6)
+				elseif rv.ev == "kaze" then
+					-- 風の すじが まわる
+					local w = emit(cs(Color3.fromRGB(235, 250, 255)), NumberRange.new(14, 20), NumberRange.new(0.3, 0.6), Vector3.zero, 45, 0.5)
+					w.Orientation = Enum.ParticleOrientation.VelocityParallel
+					w.Squash = NumberSequence.new(-3)
+				elseif rv.ev == "xmas" then
+					-- 雪と 赤・みどりの きらきら ＋ 鈴の音
+					emit(cs(Color3.new(1, 1, 1)), NumberRange.new(1, 3), NumberRange.new(1.5, 2.5), Vector3.new(0, -4, 0), 35, 0.7)
+					emit(cs({ ColorSequenceKeypoint.new(0, Color3.fromRGB(230, 40, 50)), ColorSequenceKeypoint.new(1, Color3.fromRGB(60, 200, 90)) }), NumberRange.new(4, 8), NumberRange.new(0.5, 0.9), Vector3.zero, 25, 1)
+					sfx("sfx_xmas", 0.8)
+				elseif rv.ev == "fest" then
+					-- まわりで 花火が あがる
+					task.spawn(function()
+						local cols = { Color3.fromRGB(255, 90, 90), Color3.fromRGB(255, 220, 80), Color3.fromRGB(90, 220, 255), Color3.fromRGB(200, 120, 255), Color3.fromRGB(120, 255, 140) }
+						local n = 0
+						while orb.Parent and orb.Transparency < 1 and n < 8 do
+							n += 1
+							local hp = Instance.new("Part")
+							hp.Anchored, hp.CanCollide, hp.CanQuery, hp.CanTouch, hp.Transparency = true, false, false, false, 1
+							hp.Size = Vector3.one
+							hp.Position = P + Vector3.new(math.random(-14, 10), 22 + math.random(0, 14), math.random(-14, 6))
+							hp.Parent = workspace
+							table.insert(trash, hp)
+							local fw = Instance.new("ParticleEmitter")
+							fw.Texture = IMG.fxSpark or "rbxasset://textures/particles/sparkles_main.dds"
+							fw.LightEmission = 1
+							fw.Color = ColorSequence.new(cols[math.random(1, #cols)])
+							fw.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.2), NumberSequenceKeypoint.new(1, 0) })
+							fw.Speed = NumberRange.new(10, 16)
+							fw.Lifetime = NumberRange.new(0.8, 1.3)
+							fw.Acceleration = Vector3.new(0, -8, 0)
+							fw.Drag = 2
+							fw.SpreadAngle = Vector2.new(180, 180)
+							fw.Rate = 0
+							fw.Parent = hp
+							fw:Emit(60)
+							sfx("sfx_hanabi", 0.35)
+							task.delay(2, function()
+								hp:Destroy()
+							end)
+							task.wait(0.45 + math.random() * 0.25)
+						end
+					end)
+				end
+			end
 			-- 降りてくる音：だんだん高く 明るく（はじけるところで ちょうど終わる）
 			beatSnd(0.8, 4.4 / dur, "sfx_riser")
 			run(dur, function(k)
@@ -4834,6 +4984,12 @@ task.spawn(function()
 				-- 玉も 心臓といっしょに ふくらむ
 				orb.Size = Vector3.one * baseSize * (1 + pump * 0.6 + pop * 0.5)
 				orb.CFrame = CFrame.new(P + Vector3.new(0, y, 0))
+				if rv.halo then
+					-- 月の輪：玉の うしろで カメラの ほうを 向く
+					local hc = CFrame.lookAt(orb.Position, cam.CFrame.Position)
+					rv.halo.CFrame = hc * CFrame.new(0, 0, 1.5) * CFrame.Angles(0, math.rad(90), 0)
+					rv.halo.Transparency = 0.65 - 0.2 * pump
+				end
 				cc.Brightness = -0.12 - 0.06 * pump
 				local sh = Vector3.new(math.random() - 0.5, math.random() - 0.5, 0) * (0.12 * (cur - 1) + 0.5 * pop + 0.15 * pump)
 				cam.CFrame = CFrame.lookAt(cam.CFrame.Position:Lerp(camD, 0.06) + sh, P + Vector3.new(0, y * 0.85, 0))
@@ -4879,6 +5035,67 @@ task.spawn(function()
 			conf.Parent = ring
 			conf:Emit(40 + bTier * 30)
 			dust(P + Vector3.new(0, 0.3, 0), 18)
+			if rv.halo then
+				TS:Create(rv.halo, TweenInfo.new(0.6), { Transparency = 1, Size = rv.halo.Size * 1.8 }):Play()
+			end
+			if rv.ev == "xmas" then
+				-- プレゼントの 箱が あいて ふたが とぶ
+				local function box(sz: Vector3, col: Color3, cf: CFrame, mat: Enum.Material?): Part
+					local b = Instance.new("Part")
+					b.Anchored, b.CanCollide, b.CanQuery, b.CanTouch, b.CastShadow = true, false, false, false, false
+					b.Size = sz
+					b.Color = col
+					b.Material = mat or Enum.Material.SmoothPlastic
+					b.CFrame = cf
+					b.Parent = workspace
+					table.insert(trash, b)
+					return b
+				end
+				local bc = CFrame.new(P + Vector3.new(2.6, 0.9, 2.6))
+				local red, gold = Color3.fromRGB(220, 35, 45), Color3.fromRGB(255, 205, 60)
+				local base = box(Vector3.new(1.8, 1.6, 1.8), red, bc)
+				local rb1 = box(Vector3.new(0.35, 1.62, 1.82), gold, bc, Enum.Material.Neon)
+				local rb2 = box(Vector3.new(1.82, 1.62, 0.35), gold, bc, Enum.Material.Neon)
+				local lid = box(Vector3.new(2.0, 0.4, 2.0), red, bc * CFrame.new(0, 1.0, 0))
+				local bow = box(Vector3.new(0.9, 0.5, 0.5), gold, bc * CFrame.new(0, 1.45, 0), Enum.Material.Neon)
+				TS:Create(lid, TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = bc * CFrame.new(-1.5, 4.5, -1) * CFrame.Angles(0.8, 0.4, 1.2), Transparency = 1 }):Play()
+				TS:Create(bow, TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = bc * CFrame.new(-1.6, 5.2, -1) * CFrame.Angles(0.6, 0.8, 1), Transparency = 1 }):Play()
+				task.delay(2.6, function()
+					for _, b in { base, rb1, rb2 } do
+						if b.Parent then
+							TS:Create(b, TweenInfo.new(0.6), { Transparency = 1 }):Play()
+						end
+					end
+				end)
+				local gp = Instance.new("ParticleEmitter")
+				gp.Texture = IMG.fxSpark or "rbxasset://textures/particles/sparkles_main.dds"
+				gp.LightEmission = 1
+				gp.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, red), ColorSequenceKeypoint.new(0.5, gold), ColorSequenceKeypoint.new(1, Color3.fromRGB(60, 200, 90)) })
+				gp.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.8), NumberSequenceKeypoint.new(1, 0) })
+				gp.Speed = NumberRange.new(8, 14)
+				gp.Lifetime = NumberRange.new(0.8, 1.2)
+				gp.Acceleration = Vector3.new(0, -15, 0)
+				gp.SpreadAngle = Vector2.new(40, 40)
+				gp.EmissionDirection = Enum.NormalId.Top
+				gp.Rate = 0
+				gp.Parent = base
+				gp:Emit(50)
+				sfx("sfx_xmas", 0.9)
+			elseif rv.ev == "tairyo" then
+				-- 水しぶきの 輪
+				local sp = ring:Clone()
+				sp.Color = Color3.fromRGB(120, 200, 255)
+				sp.Material = Enum.Material.Glass
+				sp.Transparency = 0.3
+				sp.Size = Vector3.new(2.5, 2, 2)
+				sp.Parent = workspace
+				table.insert(trash, sp)
+				TS:Create(sp, TweenInfo.new(0.9, Enum.EasingStyle.Quad), { Size = Vector3.new(0.5, 22, 22), Transparency = 1 }):Play()
+			end
+			if rv.kaku then
+				-- 虹確定は 紙ふぶきを 多めに
+				conf:Emit(80)
+			end
 			-- 寿司（2 つもらったときは となりにもう 1 つ）
 			local shown: { { sm: Model, z: number, q: Vector3 } } = {}
 			for i, k in m.got do
@@ -5708,8 +5925,10 @@ task.spawn(function()
 		round(b, 12)
 		stroke(b, if k == hold then 4 else 3, if tier > 0 then Cfg.TIER_COL[tier + 1] else Color3.fromRGB(60, 36, 18))
 		sushiVP(b, k, SLOT - 6, UDim2.fromOffset(3, 1), true)
+		-- かせぎ（+○/秒・+○%）と レア・大きさの しるし
+		Cfg.cellInfo(b, k, SLOT, 13, mulN)
 		if cnt > 1 then
-			local c = txt(b, UDim2.fromOffset(40, 18), UDim2.new(1, -3, 1, -1), 15, Color3.new(1, 1, 1), Vector2.new(1, 1))
+			local c = txt(b, UDim2.fromOffset(40, 18), UDim2.new(1, -3, 1, -14), 15, Color3.new(1, 1, 1), Vector2.new(1, 1))
 			c.Text = "×" .. cnt
 			c.TextXAlignment = Enum.TextXAlignment.Right
 			c.TextStrokeTransparency = 0
@@ -5721,16 +5940,7 @@ task.spawn(function()
 			nl.TextStrokeTransparency = 1
 			nl.ZIndex = 15
 		end
-		if Cfg.isSide(k) then
-			-- サイドの しるし
-			local sl = txt(b, UDim2.fromOffset(SLOT - 8, 14), UDim2.new(0.5, 0, 0, -6), 11, Color3.new(1, 1, 1), Vector2.new(0.5, 0))
-			sl.Text = "サイド"
-			sl.BackgroundTransparency = 0
-			sl.BackgroundColor3 = Color3.fromRGB(230, 130, 40)
-			sl.TextStrokeTransparency = 1
-			sl.ZIndex = 16
-			round(sl, 6)
-		end
+		-- サイドは 下の数字が オレンジの「+○%」になる（寿司は みどりの「+○/秒」）
 		return b
 	end
 	local function act(text: string, col: Color3, order: number, fn: () -> ()): TextButton
@@ -7366,9 +7576,15 @@ task.spawn(function()
 		g.Name = "G"
 		g.BackgroundTransparency = 1
 		g.Position = UDim2.fromOffset(8, 34)
-		g.Size = UDim2.new(1, -16, 1, -40)
+		g.Size = UDim2.new(1, -16, 1, -62)
 		g.ZIndex = 52
 		g.Parent = f
+		-- 出している寿司の 合計の かせぎ（くらべやすいように）
+		local sum = txt(f, UDim2.new(1, -16, 0, 22), UDim2.new(0, 8, 1, -26), 17, Color3.fromRGB(40, 110, 40))
+		sum.Name = "Sum"
+		sum.TextXAlignment = Enum.TextXAlignment.Left
+		sum.TextStrokeTransparency = 1
+		sum.ZIndex = 52
 		local gl = Instance.new("UIGridLayout")
 		gl.CellSize = UDim2.fromOffset(SLOT + 8, SLOT + 8)
 		gl.CellPadding = UDim2.fromOffset(6, 6)
@@ -7420,7 +7636,8 @@ task.spawn(function()
 		stroke(b, 3, if tier > 0 then Cfg.TIER_COL[tier + 1] else Color3.fromRGB(60, 36, 18))
 		local vp = sushiVP(b, k, SLOT, UDim2.fromOffset(4, 2), true)
 		vp.ZIndex = 54
-		local c = txt(b, UDim2.fromOffset(44, 18), UDim2.new(1, -3, 1, -1), 15, Color3.new(1, 1, 1), Vector2.new(1, 1))
+		Cfg.cellInfo(b, k, SLOT + 8, 54, mulN)
+		local c = txt(b, UDim2.fromOffset(44, 18), UDim2.new(1, -3, 1, -16), 15, Color3.new(1, 1, 1), Vector2.new(1, 1))
 		c.Text = "×" .. n
 		c.TextXAlignment = Enum.TextXAlignment.Right
 		c.TextStrokeTransparency = 0
@@ -7484,6 +7701,25 @@ task.spawn(function()
 		end
 		for i, k in sorted(cur.them) do
 			cell(themF:FindFirstChild("G") :: Frame, k, cur.them[k], i, nil)
+		end
+		-- 合計：寿司は 毎秒の かせぎ（あなたの店に置いたとき）、サイドは +%
+		for _, side in { { f = meF, t = cur.me }, { f = themF, t = cur.them } } do
+			local inc, pct = 0, 0
+			for k, n in side.t do
+				if Cfg.isSide(k) then
+					pct += Cfg.sidePct(k) * n
+				else
+					inc += Cfg.incOf(k) * n
+				end
+			end
+			local sl = side.f:FindFirstChild("Sum") :: TextLabel?
+			if sl then
+				local s = "合計 +" .. Cfg.fmt(inc * mulN) .. " / 秒"
+				if pct > 0 then
+					s ..= "　サイド +" .. (math.floor(pct * 10 + 0.5) / 10) .. "%"
+				end
+				sl.Text = s
+			end
 		end
 		local av = avail()
 		local any = false
@@ -7999,6 +8235,22 @@ task.spawn(function()
 	bub.SpreadAngle = Vector2.new(20, 20)
 	bub.Rate = 0
 	bub.Parent = holder
+	-- クリスマスタイム：雪（ゆっくり ふわふわ 落ちる）
+	local snow = Instance.new("ParticleEmitter")
+	snow.Name = "Snow"
+	snow.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	snow.Color = ColorSequence.new(Color3.new(1, 1, 1))
+	snow.LightEmission = 0.5
+	snow.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.1), NumberSequenceKeypoint.new(0.85, 0.2), NumberSequenceKeypoint.new(1, 1) })
+	snow.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 0.25) })
+	snow.Lifetime = NumberRange.new(5, 8)
+	snow.Speed = NumberRange.new(1, 3)
+	snow.EmissionDirection = Enum.NormalId.Bottom
+	snow.SpreadAngle = Vector2.new(25, 25)
+	snow.Acceleration = Vector3.new(0.6, -2.2, 0)
+	snow.RotSpeed = NumberRange.new(-60, 60)
+	snow.Rate = 0
+	snow.Parent = holder
 	-- 追い風：空を 速く 流れる 大きな 雲／大漁：空を 泳ぐ 魚の むれ
 	local bgF = Instance.new("Folder")
 	bgF.Name = "SF_EvBg"
@@ -8099,6 +8351,7 @@ task.spawn(function()
 		holder.CFrame = CFrame.new(cam.CFrame.Position + Vector3.new(-25, -2, 0))
 		wind.Rate = if on and ev == "kaze" then 40 else 0
 		bub.Rate = if on and ev == "tairyo" then 25 else 0
+		snow.Rate = if on and ev == "xmas" then 70 else 0
 		if sky then
 			local want = if ev == "moon" then 45 else moon0
 			if sky.MoonAngularSize ~= want then

@@ -98,5 +98,13 @@
  "sfx_hanabi.ogg": {
   "sha": "53621eedb83df43d3cf259a7b5fc5d6c2fb29248",
   "id": 84686207471625
+ },
+ "bgm_xmas.ogg": {
+  "sha": "142dcbf74975615e90aef4af430656aa00cf22f2",
+  "id": 108109471854053
+ },
+ "sfx_xmas.ogg": {
+  "sha": "fe9e964909b0e778345b6cfefffb1c602685bf29",
+  "id": 138860732350218
  }
 }

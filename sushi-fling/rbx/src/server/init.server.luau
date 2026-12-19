@@ -235,6 +235,10 @@ local function mul(p: Prof): number
 	if festOn() then
 		m *= 2
 	end
+	-- クリスマスタイム：コイン ×1.5
+	if evNow() == "xmas" then
+		m *= Cfg.XMAS_COIN
+	end
 	-- サイド棚
 	if p.shelf then
 		m *= 1 + Cfg.shelfPct(p.shelf) / 100
@@ -439,6 +443,27 @@ local function send(plr: Player)
 		fixGeta(p)
 		plr:SetAttribute("Geta", table.concat(p.geta, ","))
 		fixShelf(p)
+		-- 手に持っている寿司が もう ぜんぶ 下駄や棚に 置かれていたら、手から消す
+		-- （自動で並べる・もらった寿司を自動で置く・合体・売る・トレードの あと）
+		do
+			local hk = hold[plr.UserId]
+			if hk then
+				local placed = 0
+				for _, x in p.geta do
+					if x == hk then
+						placed += 1
+					end
+				end
+				for _, x in p.shelf do
+					if x == hk then
+						placed += 1
+					end
+				end
+				if (p.inv[hk] or 0) - placed < 1 then
+					setHold(plr, "")
+				end
+			end
+		end
 		plr:SetAttribute("Shelf", table.concat(p.shelf, ","))
 		plr:SetAttribute("ShelfN", Cfg.shelfN(p.shl))
 		plr:SetAttribute("Sucks", p.sk)
@@ -839,6 +864,10 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 				-- たまに光るネタ
 				-- レアと大きさ（ぴったり・おまつりでレアが出やすい／遠いほど大きい）
 				local _, cai = Cfg.areaAt(Cfg.CUST_X[r.cust])
+				-- クリスマスタイムは クリスマス寿司が 出る（エリアが 遠いほど いいもの）
+				if evNow() == "xmas" and math.random() < Cfg.XMAS_DROP then
+					id = Cfg.xmasNeta(cai)
+				end
 				local tier = Cfg.rollTier((if r.catchPerfect then 2 else 1) * (if evNow() == "tairyo" then 3 else 1))
 				local k = Cfg.keyOf(id, tier, Cfg.rollSize(cai + (if evNow() == "tairyo" then 6 else 0)), math.random() < Cfg.MUT_RATE)
 				if #Cfg.keysOf(p.inv, id) == 0 then
@@ -848,10 +877,14 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 				table.insert(got, k)
 			end
 			-- ときどき サイドメニューも（おまつりは 2 倍）
-			if math.random() < Cfg.SIDE_DROP * (if evNow() == "moon" then 2 else 1) then
+			if math.random() < Cfg.SIDE_DROP * (if evNow() == "moon" or evNow() == "xmas" then 2 else 1) then
 				local _, cai = Cfg.areaAt(Cfg.CUST_X[r.cust])
 				local sp = Cfg.sidePool(cai)
-				local sk = Cfg.keyOf(sp[math.random(1, #sp)], Cfg.rollTier(if r.catchPerfect then 2 else 1), Cfg.rollSize(cai))
+				local sid = sp[math.random(1, #sp)]
+				if evNow() == "xmas" and math.random() < Cfg.XMAS_CAKE then
+					sid = "xcake"
+				end
+				local sk = Cfg.keyOf(sid, Cfg.rollTier(if r.catchPerfect then 2 else 1), Cfg.rollSize(cai))
 				p.inv[sk] = (p.inv[sk] or 0) + 1
 				table.insert(got, sk)
 			end

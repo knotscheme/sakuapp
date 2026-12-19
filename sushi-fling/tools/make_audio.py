@@ -554,8 +554,85 @@ def sfx_hanabi():  # 花火：遠くで ドーン＋パチパチ（v119）
         x[at:at + len(c)] += c
     return lowpass(x, 3)
 
+def sleigh(sec=0.12):
+    """鈴（シャンシャン）：高い 金属の ノイズを みじかく"""
+    n = int(SR * sec)
+    x = noise(sec)
+    x = x - lowpass(x, 6)  # 高い音だけ のこす
+    jing = sum(sine(f, sec) * a for f, a in ((5200, 0.5), (6900, 0.35), (8300, 0.25)))
+    return (x * 0.8 + jing * 0.4) * decay(n, 10)
+
+
+def bgm_xmas():  # クリスマスタイム：鈴・ベル・はずむ ピチカートの ベース（メロディは 自作）
+    bpm = 132
+    step = 60 / bpm / 4
+    bars = 16
+    total = int(SR * step * bars * 16)
+    m = np.zeros(total + SR * 4)
+
+    def put(x, at):
+        i = int(SR * at)
+        m[i:i + len(x)] += x
+
+    # C → Am → F → G の くりかえし（後半は F → G → C → C）
+    prog = [60, 57, 53, 55, 60, 57, 53, 55, 53, 55, 60, 57, 53, 55, 60, 60]
+    for b in range(bars):
+        r = prog[b]
+        minor = r == 57
+        third = 3 if minor else 4
+        for k in range(16):
+            at = (b * 16 + k) * step
+            # 鈴：8 分で シャン、うらは 小さく
+            if k % 2 == 0:
+                put(sleigh() * (0.16 if k % 4 == 0 else 0.09), at)
+            # ベース：1・3 拍に 根音、2・4 拍に 5 度（ピチカート）
+            if k in (0, 8):
+                put(pluck(note(r - 24), step * 4, 0.35, 0.993) * 0.42, at)
+            if k in (4, 12):
+                put(pluck(note(r - 17), step * 4, 0.35, 0.993) * 0.32, at)
+            # 和音の きざみ（2・4 拍）
+            if k in (4, 12):
+                for iv in (0, third, 7):
+                    put(pluck(note(r + iv), step * 3, 0.6, 0.99) * 0.07, at)
+        # 4 小節ごとに 大きな ベル
+        if b % 4 == 0:
+            put(bell(note(r + 24), 2.6, 1.8) * 0.12, b * 16 * step)
+    # メロディ（ベルと 笛を かさねる）：(16分の位置, 音, 長さ)
+    E, D, C_, G, A, F, B = 76, 74, 72, 67, 69, 77, 71
+    phr = [
+        [(0, G, 2), (2, C_, 2), (4, E, 4), (8, D, 2), (10, C_, 2), (12, D, 4)],
+        [(0, E, 2), (2, G + 12, 2), (4, A + 12, 4), (8, G + 12, 4), (12, E, 4)],
+        [(0, F, 2), (2, E, 2), (4, D, 4), (8, C_, 2), (10, A, 2), (12, C_, 4)],
+        [(0, B, 4), (4, D, 4), (8, G, 8)],
+    ]
+    for b in range(bars):
+        for k, n_, l in phr[b % 4] if b < 12 else [(0, E, 4), (4, D, 4), (8, C_, 8)] if b % 2 else [(0, G, 2), (2, A, 2), (4, C_, 4), (8, E, 4), (12, D, 4)]:
+            at = (b * 16 + k) * step
+            s = step * l + 0.05
+            put(bell(note(n_), s + 0.6, 3.5) * 0.16, at)
+            put(flute(note(n_), s, vib=0.01, breath=0.08) * 0.12, at)
+        # 後半は きらきら（上の オクターブで 小さく）
+        if b >= 8 and b % 2 == 1:
+            for j in range(4):
+                put(bell(note(84 + (j * 3) % 7), 0.6, 4) * 0.05, (b * 16 + 12 + j) * step)
+    return _loop(m, total)
+
+
+def sfx_xmas():  # クリスマスの 召喚：鈴の シャラン＋ベル 3 つ
+    x = np.zeros(int(SR * 2.4))
+    for j in range(10):
+        s = sleigh(0.1) * 0.5
+        i = int(SR * j * 0.035)
+        x[i:i + len(s)] += s
+    for j, n_ in enumerate((79, 84, 88)):
+        b = bell(note(n_), 1.8, 2.5) * 0.6
+        i = int(SR * (0.25 + j * 0.12))
+        x[i:i + len(b)] += b[: len(x) - i]
+    return x
+
+
 # 曲ごとの 音の大きさ（平均が そろうように）
-BGM_VOL = {'bgm_kaze': 0.5, 'bgm_tairyo': 0.62, 'bgm_moon': 0.4}
+BGM_VOL = {'bgm_kaze': 0.5, 'bgm_tairyo': 0.62, 'bgm_moon': 0.4, 'bgm_xmas': 0.5}
 
 if __name__ == '__main__':
     import sys
@@ -572,6 +649,6 @@ if __name__ == '__main__':
     print('bgm_main', flush=True)
     save('bgm_fest', bgm_fest(), 0.7)
     print('bgm_fest', flush=True)
-    for nm in ['bgm_fly', 'bgm_kaze', 'bgm_tairyo', 'bgm_moon', 'sfx_riser', 'sfx_burst', 'sfx_count', 'sfx_tierup', 'sfx_heart', 'sfx_hanabi']:
+    for nm in ['bgm_fly', 'bgm_kaze', 'bgm_tairyo', 'bgm_moon', 'sfx_riser', 'sfx_burst', 'sfx_count', 'sfx_tierup', 'sfx_heart', 'sfx_hanabi', 'bgm_xmas', 'sfx_xmas']:
         save(nm, globals()[nm](), BGM_VOL.get(nm, 0.7) if nm.startswith('bgm') else 0.8)
         print(nm, flush=True)

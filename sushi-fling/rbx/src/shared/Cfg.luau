@@ -141,7 +141,7 @@ function C.custWho(i: number): Who
 end
 
 -- ネタ（お客さんのお礼でもらう。回転レーンに流すと 1 皿ごとに毎秒コイン）
-export type Neta = { id: string, n: string, inc: number, side: boolean?, pct: number?, area: number? }
+export type Neta = { id: string, n: string, inc: number, side: boolean?, pct: number?, area: number?, xmas: boolean? }
 C.NETA = {
 	{ id = "tamago", n = "たまご", inc = 1 },
 	{ id = "kappa", n = "かっぱ巻き", inc = 1 },
@@ -194,6 +194,11 @@ C.NETA = {
 	{ id = "matcha", n = "抹茶アイス", inc = 0, side = true, pct = 18, area = 10 },
 	{ id = "ikuradon", n = "いくら丼", inc = 0, side = true, pct = 22, area = 11 },
 	{ id = "parfait", n = "パフェ", inc = 0, side = true, pct = 30, area = 12 },
+	-- ===== クリスマス限定（クリスマスタイムだけ 出る。area は 出はじめる エリア）=====
+	{ id = "xchicken", n = "ローストチキン寿司", inc = 6, area = 1, xmas = true },
+	{ id = "xichigo", n = "いちごショート寿司", inc = 55, area = 5, xmas = true },
+	{ id = "xsanta", n = "サンタまぐろ", inc = 400, area = 9, xmas = true },
+	{ id = "xcake", n = "クリスマスケーキ", inc = 0, side = true, pct = 15, area = 1, xmas = true },
 } :: { Neta }
 C.NETA_BY = {} :: { [string]: Neta }
 for _, nt in C.NETA do
@@ -278,7 +283,7 @@ end
 function C.sidePool(area: number): { string }
 	local l = {}
 	for _, nt in C.NETA do
-		if nt.side and (nt.area or 1) <= area then
+		if nt.side and not nt.xmas and (nt.area or 1) <= area then
 			table.insert(l, nt.id)
 		end
 	end
@@ -382,6 +387,69 @@ function C.netaName(k: string): string
 	end
 	local sz = if z == 2 then "" else C.SIZE_NAME[z] .. " "
 	return sz .. (if mut then "赤シャリ" else "") .. C.TIER_NAME[t + 1] .. C.NETA_BY[id].n
+end
+-- かばん・トレードの マスに出す「どれだけ いいか」（寿司は 1 皿で 毎秒、サイドは 店の +%）
+function C.valText(k: string, mul: number?): string
+	if C.isSide(k) then
+		return "+" .. C.sidePct(k) .. "%"
+	end
+	return "+" .. C.fmt(C.incOf(k) * (mul or 1)) .. "/秒"
+end
+-- マスの すみに出す 大きさ・赤シャリの しるし（ふつうの「中」は出さない）
+function C.tagText(k: string): string
+	local id, _, z, mut = C.parseKey(k)
+	if not id then
+		return ""
+	end
+	local s = if z == 2 then "" else C.SIZE_NAME[z]
+	if mut then
+		s ..= "赤"
+	end
+	return s
+end
+-- マスの しるしを まとめて つける（かばん・トレード・ぜんぶ見る窓で 同じ見た目）
+-- size はマスの一辺。z は ZIndex の 土台
+function C.cellInfo(b: GuiObject, k: string, size: number, z: number, mul: number?)
+	local _, tier = C.parseKey(k)
+	-- 下に かせぎ（数字）
+	local v = Instance.new("TextLabel")
+	v.Name = "Val"
+	v.BackgroundColor3 = if C.isSide(k) then Color3.fromRGB(200, 100, 20) else Color3.fromRGB(40, 110, 40)
+	v.BackgroundTransparency = 0.1
+	v.AnchorPoint = Vector2.new(0.5, 1)
+	v.Position = UDim2.new(0.5, 0, 1, -2)
+	v.Size = UDim2.fromOffset(size - 4, math.max(13, math.floor(size * 0.22)))
+	v.Font = Enum.Font.GothamBlack
+	v.TextScaled = true
+	v.TextColor3 = Color3.new(1, 1, 1)
+	v.Text = C.valText(k, mul)
+	v.ZIndex = z + 2
+	v.Parent = b
+	local vc = Instance.new("UICorner")
+	vc.CornerRadius = UDim.new(0, 5)
+	vc.Parent = v
+	local vp = Instance.new("UIPadding")
+	vp.PaddingLeft, vp.PaddingRight = UDim.new(0, 2), UDim.new(0, 2)
+	vp.Parent = v
+	-- 右上に レア（ゴールド・ダイヤ・虹）と 大きさ・赤シャリ
+	local tg = ({ "", "金", "ダイヤ", "虹" })[tier + 1] .. C.tagText(k)
+	if tg ~= "" then
+		local t = Instance.new("TextLabel")
+		t.Name = "Tag"
+		t.BackgroundColor3 = if tier > 0 then C.TIER_COL[tier + 1] else Color3.fromRGB(90, 60, 30)
+		t.AnchorPoint = Vector2.new(1, 0)
+		t.Position = UDim2.new(1, -2, 0, 2)
+		t.Size = UDim2.fromOffset(math.floor(size * 0.42), math.max(12, math.floor(size * 0.2)))
+		t.Font = Enum.Font.GothamBlack
+		t.TextScaled = true
+		t.TextColor3 = if tier == 1 or tier == 3 then Color3.fromRGB(60, 30, 10) else Color3.new(1, 1, 1)
+		t.Text = tg
+		t.ZIndex = z + 3
+		t.Parent = b
+		local tc = Instance.new("UICorner")
+		tc.CornerRadius = UDim.new(0, 5)
+		tc.Parent = t
+	end
 end
 -- お礼のレア（boost：ぴったり・おまつりで上がる）
 function C.rollTier(boost: number): number
@@ -493,12 +561,37 @@ C.EVENTS = {
 	{ k = "kaze", n = "追い風タイム", d = "飛ぶきょり×1.3", col = Color3.fromRGB(140, 230, 255) },
 	{ k = "tairyo", n = "大漁タイム", d = "光るネタ×3・大きいネタが出やすい", col = Color3.fromRGB(90, 170, 255) },
 	{ k = "moon", n = "満月タイム", d = "レア演出×3・サイド×2", col = Color3.fromRGB(255, 230, 140) },
+	-- クリスマスの あいだだけ 5 つめとして まわる
+	{ k = "xmas", n = "クリスマスタイム", d = "クリスマス寿司・ケーキが出る・コイン×1.5", col = Color3.fromRGB(120, 230, 140) },
 } :: { { k: string, n: string, d: string, col: Color3 } }
+-- クリスマスの 期間（日本時間 12/19 0:00 〜 12/27 0:00）
+C.XMAS_FROM = 1797606000
+C.XMAS_TO = 1798297200
+C.XMAS_DROP = 0.4 -- クリスマスタイムに お礼が クリスマス寿司になる 確率
+C.XMAS_CAKE = 0.5 -- クリスマスタイムに サイドが ケーキになる 確率
+C.XMAS_COIN = 1.5
+function C.isXmas(t: number): boolean
+	return t >= C.XMAS_FROM and t < C.XMAS_TO
+end
+-- いま まわっている タイムの 数（クリスマスの あいだは 5、ふだんは 4）
+function C.evCount(t: number): number
+	return if C.isXmas(t) then #C.EVENTS else #C.EVENTS - 1
+end
+-- そのエリアで 出る クリスマス寿司（出はじめた中で いちばん 新しいもの）
+function C.xmasNeta(area: number): string
+	local id = "xchicken"
+	for _, nt in C.NETA do
+		if nt.xmas and not nt.side and (nt.area or 1) <= area then
+			id = nt.id
+		end
+	end
+	return id
+end
 C.WIND = 1.3
 -- いまの タイム（番号）と のこり秒
 function C.eventAt(t: number): (number, number)
 	local slot = math.floor(t / C.EV_LEN)
-	return slot % #C.EVENTS + 1, C.EV_LEN - (t % C.EV_LEN)
+	return slot % C.evCount(t) + 1, C.EV_LEN - (t % C.EV_LEN)
 end
 function C.eventKey(t: number): string
 	local i = C.eventAt(t)

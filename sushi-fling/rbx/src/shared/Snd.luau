@@ -6,6 +6,7 @@ return {
 	["bgm_main"] = "rbxassetid://116334672111355",
 	["bgm_moon"] = "rbxassetid://110184626103478",
 	["bgm_tairyo"] = "rbxassetid://136822323140523",
+	["bgm_xmas"] = "rbxassetid://108109471854053",
 	["sfx_bounce"] = "rbxassetid://79075838541632",
 	["sfx_burst"] = "rbxassetid://124490457120541",
 	["sfx_catch"] = "rbxassetid://117878618419713",
@@ -27,4 +28,5 @@ return {
 	["sfx_throw"] = "rbxassetid://125576198745323",
 	["sfx_tierup"] = "rbxassetid://71256245132077",
 	["sfx_wasabi"] = "rbxassetid://95717856498542",
+	["sfx_xmas"] = "rbxassetid://138860732350218",
 }
