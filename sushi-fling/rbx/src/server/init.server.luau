@@ -1320,7 +1320,13 @@ ev.OnServerEvent:Connect(function(plr: Player, m: any)
 				o[cd.pass] = true
 				vipTag(plr)
 			end
-			local msg = if cd.pass then "VIP に なった！" elseif cd.neta then Cfg.netaName(cd.neta) .. " をもらった！" else (cd.coins or 0) .. " コインもらった！"
+			local pn = "パス"
+			for _, ps in Cfg.PASS do
+				if ps.k == cd.pass then
+					pn = ps.n
+				end
+			end
+			local msg = if cd.pass then "「" .. pn .. "」が 使えるように なった！" elseif cd.neta then Cfg.netaName(cd.neta) .. " をもらった！" else (cd.coins or 0) .. " コインもらった！"
 			ev:FireClient(plr, { t = "codeRes", ok = true, msg = msg })
 			send(plr)
 		end

@@ -520,6 +520,7 @@ C.CODES = {
 	WASABI = { coins = 3000 },
 	-- VIP を ずっと使える（パスを買ったのと 同じ）。人に 教えるときだけ 使う
 	VIPSUSHI8K = { pass = "vip" },
+	AUTOSUSHI5R = { pass = "auto" },
 } :: { [string]: { coins: number?, neta: string?, pass: string? } }
 
 -- コイン
