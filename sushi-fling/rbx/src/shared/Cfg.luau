@@ -312,14 +312,14 @@ end
 -- 広場：x は PLAZA_W 〜 5、z は ±PLAZA_HZ（東の はしに 屋台、その先が コース）
 C.PLAZA_W = -125
 C.PLAZA_HZ = 44
-C.PLOT_SIZE = 42
+C.PLOT_SIZE = 48
 C.PLOTS = {
-	Vector3.new(-24, 0, 68), -- 1 北・東（屋台に いちばん近い）
-	Vector3.new(-24, 0, -68), -- 2 南・東
-	Vector3.new(-82, 0, 68), -- 3 北・西
-	Vector3.new(-82, 0, -68), -- 4 南・西
-	Vector3.new(-149, 0, 29), -- 5 西・北
-	Vector3.new(-149, 0, -29), -- 6 西・南
+	Vector3.new(-25, 0, 71), -- 1 北・東（屋台に いちばん近い）
+	Vector3.new(-25, 0, -71), -- 2 南・東
+	Vector3.new(-85, 0, 71), -- 3 北・西
+	Vector3.new(-85, 0, -71), -- 4 南・西
+	Vector3.new(-152, 0, 30), -- 5 西・北
+	Vector3.new(-152, 0, -30), -- 6 西・南
 }
 -- 入口から 奥への 向き（区画の中の「奥」）
 C.PLOT_BACK = {

@@ -81,7 +81,7 @@ local function tex(p: BasePart, face: Enum.NormalId, name: string, col: Color3, 
 	t.StudsPerTileV = tile
 	t.Parent = p
 end
-local PLAZA_X0, PLAZA_X1, PLAZA_Z = Cfg.PLAZA_W - 50, 5, Cfg.PLAZA_HZ + Cfg.PLOT_SIZE + 8
+local PLAZA_X0, PLAZA_X1, PLAZA_Z = Cfg.PLAZA_W - 58, 5, Cfg.PLAZA_HZ + Cfg.PLOT_SIZE + 8
 local function C3x(r: number, g: number, b: number): Color3
 	return Color3.fromRGB(r, g, b)
 end
@@ -314,8 +314,10 @@ local function buildPlots()
 		for n = 1, Cfg.GETA_MAX do
 			local col = (n - 1) % Cfg.GETA_COLS
 			local row = (n - 1) // Cfg.GETA_COLS
-			local gx = (col - (Cfg.GETA_COLS - 1) / 2) * 4.8
-			local gz = front + 8 + row * 4.6
+			-- まん中に 通路（はば 5）：左 4 列 ・ 右 4 列
+			local half = Cfg.GETA_COLS / 2
+			local gx = (col - (Cfg.GETA_COLS - 1) / 2) * 4.8 + (if col < half then -2.5 else 2.5)
+			local gz = front + 9 + row * 5
 			local gp = mat(part(Vector3.new(4.2, 0.5, 2.4), L(gx, 1.35, gz), Color3.fromRGB(215, 170, 115), gf), M_.WoodPlanks, true)
 			gp.Name = "g" .. n
 			gp.CanQuery = true
