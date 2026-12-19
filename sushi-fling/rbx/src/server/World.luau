@@ -9,8 +9,8 @@ local M = {}
 local YELLOW = Color3.fromRGB(255, 210, 40)
 local root: Folder
 local boardTxt: TextLabel? = nil
-local top: { { n: string, v: number } } = {}
-local srvBest: { [number]: { n: string, v: number } } = {}
+local top: { { n: string, v: number, u: number? } } = {}
+local srvBest: { [number]: { n: string, v: number, u: number? } } = {}
 local names: { [number]: string } = {}
 
 local function part(size: Vector3, cf: CFrame, color: Color3, parent: Instance?, shape: Enum.PartType?): Part
@@ -57,6 +57,25 @@ local function label(p: BasePart, face: Enum.NormalId, text: string, size: numbe
 	l.Parent = sg
 end
 
+-- 板の 大きさに あわせて 字を 出す（つぶれない）
+local function plate(p: BasePart, face: Enum.NormalId, text: string, col: Color3?)
+	local sg = Instance.new("SurfaceGui")
+	sg.Face = face
+	sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	sg.PixelsPerStud = 40
+	sg.LightInfluence = 0
+	sg.Parent = p
+	local l = Instance.new("TextLabel")
+	l.Size = UDim2.new(1, -8, 1, -6)
+	l.Position = UDim2.fromOffset(4, 3)
+	l.BackgroundTransparency = 1
+	l.Font = Enum.Font.GothamBlack
+	l.TextScaled = true
+	l.TextColor3 = col or Color3.new(0.1, 0.1, 0.1)
+	l.Text = text
+	l.Parent = sg
+end
+
 local M_ = Enum.Material
 local XS = Cfg.XS
 local function mat(p: BasePart, m: Enum.Material, shadow: boolean?): BasePart
@@ -93,23 +112,15 @@ local function buildShop()
 	-- カウンター
 	part(Vector3.new(5, 4, 9), CFrame.new(-2.5, 2, 0), wood, f)
 	part(Vector3.new(5.4, 0.4, 9.4), CFrame.new(-2.5, 4.2, 0), Color3.fromRGB(230, 200, 160), f)
-	-- 柱と屋根
-	for _, z in { -4.3, 4.3 } do
-		part(Vector3.new(0.6, 10, 0.6), CFrame.new(-4.7, 5, z), wood, f)
-		part(Vector3.new(0.6, 10, 0.6), CFrame.new(-0.3, 5, z), wood, f)
+	-- 屋根と 大きな 看板は なし（投げる ときに 前が ひらけて 見えるように）。カウンターの 前に ひくい 看板
+	local sign = part(Vector3.new(0.3, 1.6, 8.4), CFrame.new(-5.15, 2.4, 0), Color3.fromRGB(190, 40, 35), f)
+	plate(sign, Enum.NormalId.Left, "すし屋 とばし", Color3.fromRGB(255, 235, 170))
+	-- よこの のぼり（2 本）
+	for _, z in { -5.6, 5.6 } do
+		part(Vector3.new(0.25, 7.5, 0.25), CFrame.new(-4.6, 3.75, z), Color3.fromRGB(110, 75, 45), f)
+		local nb = part(Vector3.new(0.1, 3.6, 1.5), CFrame.new(-4.6, 5.2, z + (if z > 0 then 0.85 else -0.85)), Color3.fromRGB(30, 50, 110), f)
+		plate(nb, Enum.NormalId.Left, "寿\n司", Color3.new(1, 1, 1))
 	end
-	part(Vector3.new(7, 0.6, 10.6), CFrame.new(-2.5, 10.2, 0) * CFrame.Angles(0, 0, math.rad(-8)), Color3.fromRGB(200, 50, 50), f)
-	-- のれん（3枚）
-	for i = -1, 1 do
-		local n = part(Vector3.new(0.15, 2.4, 2.6), CFrame.new(-0.2, 8.6, i * 2.9), Color3.fromRGB(30, 50, 110), f)
-		if i == 0 then
-			label(n, Enum.NormalId.Right, "寿司", 60, Color3.new(1, 1, 1))
-		end
-	end
-	-- 看板
-	local sign = part(Vector3.new(0.4, 2.6, 8), CFrame.new(-2.5, 11.8, 0), Color3.fromRGB(250, 240, 220), f)
-	label(sign, Enum.NormalId.Right, "すし屋 とばし", 46)
-	label(sign, Enum.NormalId.Left, "すし屋 とばし", 46)
 	-- 皿の上の寿司（かざり）
 	for i = -1, 1 do
 		part(Vector3.new(0.15, 1.6, 1.6), CFrame.new(-1.6, 4.45, i * 2.4) * CFrame.Angles(0, 0, math.rad(90)), Color3.new(1, 1, 1), f, Enum.PartType.Cylinder)
@@ -301,7 +312,7 @@ local function buildPlots()
 			beam.Transparency = 0.78
 			-- 正面（広場がわ）の 札
 			local tg = part(Vector3.new(7, 1.2, 0.2), L(sx, 2, sz2 - 2.1), Color3.fromRGB(60, 40, 28), stf)
-			label(tg, Enum.NormalId.Front, "この店のイチオシ", 22, Color3.fromRGB(255, 225, 150))
+			plate(tg, Enum.NormalId.Front, "この店のイチオシ", Color3.fromRGB(255, 225, 150))
 		end
 		-- 下駄（入口に近い列から 1, 2, 3…）
 		local gf = Instance.new("Folder")
@@ -1231,78 +1242,118 @@ local function onJoin(plr: Player)
 	runDress()
 end
 
+local boardRows: { { f: Frame, ic: ImageLabel, rk: TextLabel, nm: TextLabel, v: TextLabel } } = {}
+local boardSrvL: TextLabel? = nil
 local function buildBoard()
 	-- 出発エリア（屋台の 南）。木の 高札（こうさつ）ふうの 番付。広場の ほう（-X）を 向く（Back の 面が -X）
 	local f = Instance.new("Folder")
 	f.Name = "Board"
 	f.Parent = root
-	local BC = CFrame.new(-10, 12, -35) * CFrame.Angles(0, math.rad(-90), 0)
+	local BC = CFrame.new(-10, 12, -36) * CFrame.Angles(0, math.rad(-90), 0)
 	local wood, dark = C3x(150, 100, 60), C3x(95, 60, 35)
-	-- 紙（クリーム色）
-	local b = part(Vector3.new(16, 13, 0.5), BC, C3x(250, 242, 220), f)
+	local b = part(Vector3.new(18, 16, 0.5), BC, C3x(250, 242, 220), f)
 	b.CanCollide = true
-	-- 木の わく
-	for _, e in { { Vector3.new(17.4, 0.8, 0.9), CFrame.new(0, 6.9, 0) }, { Vector3.new(17.4, 0.8, 0.9), CFrame.new(0, -6.9, 0) }, { Vector3.new(0.8, 14.6, 0.9), CFrame.new(-8.3, 0, 0) }, { Vector3.new(0.8, 14.6, 0.9), CFrame.new(8.3, 0, 0) } } do
+	for _, e in { { Vector3.new(19.4, 0.8, 0.9), CFrame.new(0, 8.4, 0) }, { Vector3.new(19.4, 0.8, 0.9), CFrame.new(0, -8.4, 0) }, { Vector3.new(0.8, 17.6, 0.9), CFrame.new(-9.3, 0, 0) }, { Vector3.new(0.8, 17.6, 0.9), CFrame.new(9.3, 0, 0) } } do
 		mat(part(e[1], BC * e[2], wood, f), M_.Wood, true)
 	end
-	-- 2 本の 太い 柱（地面から 屋根まで）
-	for _, dx in { -9.4, 9.4 } do
-		mat(part(Vector3.new(1.4, 23, 1.4), BC * CFrame.new(dx, -0.5, 0), dark, f), M_.Wood, true).CanCollide = true
+	for _, dx in { -10.4, 10.4 } do
+		mat(part(Vector3.new(1.4, 24, 1.4), BC * CFrame.new(dx, 0, 0), dark, f), M_.Wood, true).CanCollide = true
 	end
-	-- 屋根（かわら ふう の 2 まい）と 赤い むね
 	for _, sd in { -1, 1 } do
-		mat(part(Vector3.new(22, 0.6, 3.2), BC * CFrame.new(0, 11.2, sd * 1.3) * CFrame.Angles(sd * math.rad(28), 0, 0), C3x(70, 70, 85), f), M_.Slate, true)
+		mat(part(Vector3.new(24, 0.6, 3.2), BC * CFrame.new(0, 12.2, sd * 1.3) * CFrame.Angles(sd * math.rad(28), 0, 0), C3x(70, 70, 85), f), M_.Slate, true)
 	end
-	mat(part(Vector3.new(22.4, 0.7, 0.7), BC * CFrame.new(0, 11.9, 0), C3x(200, 50, 40), f), M_.SmoothPlastic, true)
-	-- 屋根の 下の ちょうちん
-	for _, dx in { -9.4, 9.4 } do
-		local c = part(Vector3.new(1.4, 1.2, 1.2), BC * CFrame.new(dx, 9.2, -1.2) * CFrame.Angles(0, 0, math.rad(90)), C3x(235, 70, 50), f, Enum.PartType.Cylinder)
+	mat(part(Vector3.new(24.4, 0.7, 0.7), BC * CFrame.new(0, 12.9, 0), C3x(200, 50, 40), f), M_.SmoothPlastic, true)
+	for _, dx in { -10.4, 10.4 } do
+		local c = part(Vector3.new(1.4, 1.2, 1.2), BC * CFrame.new(dx, 10.2, -1.2) * CFrame.Angles(0, 0, math.rad(90)), C3x(235, 70, 50), f, Enum.PartType.Cylinder)
 		c.Material = M_.Neon
 	end
 	local sg = Instance.new("SurfaceGui")
 	sg.Face = Enum.NormalId.Back
-	sg.CanvasSize = Vector2.new(480, 390)
+	sg.CanvasSize = Vector2.new(540, 480)
 	sg.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
 	sg.LightInfluence = 0
 	sg.Parent = b
-	local ttl = Instance.new("TextLabel")
-	ttl.Size = UDim2.new(1, 0, 0, 58)
+	local function tl(par: Instance, sz: UDim2, pos: UDim2, ts: number, col: Color3, xa: Enum.TextXAlignment?): TextLabel
+		local l = Instance.new("TextLabel")
+		l.Size = sz
+		l.Position = pos
+		l.BackgroundTransparency = 1
+		l.Font = Enum.Font.GothamBlack
+		l.TextSize = ts
+		l.TextColor3 = col
+		l.TextXAlignment = xa or Enum.TextXAlignment.Center
+		l.TextTruncate = Enum.TextTruncate.AtEnd
+		l.Text = ""
+		l.Parent = par
+		return l
+	end
+	local ttl = tl(sg, UDim2.new(1, 0, 0, 60), UDim2.new(), 36, C3x(255, 235, 170))
+	ttl.BackgroundTransparency = 0
 	ttl.BackgroundColor3 = C3x(190, 40, 35)
 	ttl.BorderSizePixel = 0
-	ttl.Font = Enum.Font.GothamBlack
-	ttl.TextSize = 32
-	ttl.TextColor3 = C3x(255, 235, 170)
 	ttl.Text = "とばし番付　最長きょり"
-	ttl.Parent = sg
-	local l = Instance.new("TextLabel")
-	l.Size = UDim2.new(1, -36, 1, -74)
-	l.Position = UDim2.fromOffset(18, 66)
-	l.BackgroundTransparency = 1
-	l.Font = Enum.Font.GothamBold
-	l.TextSize = 21
-	l.TextColor3 = C3x(70, 40, 25)
-	l.TextXAlignment = Enum.TextXAlignment.Left
-	l.TextYAlignment = Enum.TextYAlignment.Top
-	l.RichText = true
-	l.Text = "読み込み中…"
-	l.Parent = sg
-	boardTxt = l
+	local function row(y: number, h: number)
+		local fr = Instance.new("Frame")
+		fr.Size = UDim2.new(1, -24, 0, h - 4)
+		fr.Position = UDim2.fromOffset(12, y)
+		fr.BackgroundColor3 = C3x(240, 225, 195)
+		fr.BorderSizePixel = 0
+		fr.Visible = false
+		fr.Parent = sg
+		local cr = Instance.new("UICorner")
+		cr.CornerRadius = UDim.new(0, 10)
+		cr.Parent = fr
+		local rk = tl(fr, UDim2.fromOffset(h - 8, h - 8), UDim2.fromOffset(4, 2), math.floor(h * 0.5), C3x(255, 255, 255))
+		rk.BackgroundTransparency = 0
+		local rc = Instance.new("UICorner")
+		rc.CornerRadius = UDim.new(0.5, 0)
+		rc.Parent = rk
+		local ic = Instance.new("ImageLabel")
+		ic.Size = UDim2.fromOffset(h - 8, h - 8)
+		ic.Position = UDim2.fromOffset(h + 2, 2)
+		ic.BackgroundColor3 = C3x(255, 255, 255)
+		ic.BorderSizePixel = 0
+		ic.Parent = fr
+		local icr = Instance.new("UICorner")
+		icr.CornerRadius = UDim.new(0.5, 0)
+		icr.Parent = ic
+		local nm = tl(fr, UDim2.new(1, -(2 * h + 150), 1, 0), UDim2.fromOffset(2 * h + 8, 0), math.floor(h * 0.52), C3x(70, 40, 25), Enum.TextXAlignment.Left)
+		local v = tl(fr, UDim2.new(0, 140, 1, 0), UDim2.new(1, -148, 0, 0), math.floor(h * 0.52), C3x(190, 40, 35), Enum.TextXAlignment.Right)
+		table.insert(boardRows, { f = fr, ic = ic, rk = rk, nm = nm, v = v })
+	end
+	for k = 0, 4 do
+		row(68 + k * 52, 52)
+	end
+	local sl = tl(sg, UDim2.new(1, -24, 0, 30), UDim2.fromOffset(16, 330), 24, C3x(190, 40, 35), Enum.TextXAlignment.Left)
+	sl.Text = "このサーバー"
+	boardSrvL = sl
+	for k = 0, 2 do
+		row(362 + k * 38, 38)
+	end
+	boardTxt = ttl
 end
 
 local function drawBoard()
 	if not boardTxt then
 		return
 	end
-	-- 1〜3 位は 金・銀・銅
-	local MED = { "#C8961E", "#8C8C96", "#B4643C" }
-	local s = ""
-	if #top == 0 then
-		s ..= "まだ記録がありません\n"
+	local MED = { C3x(215, 160, 30), C3x(150, 150, 165), C3x(185, 105, 60) }
+	local function put(r: any, rank: number, e: { n: string, v: number, u: number? }?)
+		if not r then
+			return
+		end
+		r.f.Visible = e ~= nil
+		if not e then
+			return
+		end
+		r.rk.Text = tostring(rank)
+		r.rk.BackgroundColor3 = MED[rank] or C3x(120, 90, 60)
+		r.ic.Image = if e.u then "rbxthumb://type=AvatarHeadShot&id=" .. e.u .. "&w=150&h=150" else ""
+		r.nm.Text = e.n
+		r.v.Text = math.floor(e.v) .. " m"
 	end
-	for i, e in top do
-		local c = MED[i]
-		local row = i .. "位　" .. e.n .. "　<b>" .. e.v .. " m</b>"
-		s ..= (if c then "<font color=\"" .. c .. "\">" .. row .. "</font>" else row) .. "\n"
+	for k = 1, 5 do
+		put(boardRows[k], k, top[k])
 	end
 	local list = {}
 	for _, e in srvBest do
@@ -1311,11 +1362,19 @@ local function drawBoard()
 	table.sort(list, function(a, b)
 		return a.v > b.v
 	end)
-	s ..= "\n<font color=\"#BE2823\">このサーバー</font>\n"
-	for i = 1, math.min(3, #list) do
-		s ..= i .. "位　" .. list[i].n .. "　<b>" .. math.floor(list[i].v) .. " m</b>\n"
+	for k = 1, 3 do
+		put(boardRows[5 + k], k, list[k])
 	end
-	boardTxt.Text = s
+	if boardSrvL then
+		boardSrvL.Visible = #list > 0
+	end
+	if #top == 0 and boardRows[1] then
+		boardRows[1].f.Visible = true
+		boardRows[1].rk.Text = "-"
+		boardRows[1].ic.Image = ""
+		boardRows[1].nm.Text = "まだ記録がありません"
+		boardRows[1].v.Text = ""
+	end
 end
 
 
@@ -1357,14 +1416,6 @@ local function keeper(f: Instance, cf: CFrame, coat: Color3, band: Color3, hat: 
 	else
 		pc(Vector3.new(1.8, 0.4, 1.75), CFrame.new(0, 6.25, 0), band)
 		pc(Vector3.new(0.4, 0.5, 0.3), CFrame.new(0.5, 6.25, 0.95) * CFrame.Angles(0, 0, math.rad(30)), band)
-	end
-end
-
--- 屋台の 板前さん（カウンターの うしろ。投げる 人の ほうを 向く）
-local function buildKeepers()
-	local f = root and root:FindFirstChild("Shop")
-	if f then
-		keeper(f, CFrame.lookAt(Vector3.new(1.8, 0, 0), Vector3.new(-10, 0, 0)), C3x(250, 250, 245), C3x(200, 40, 40), true)
 	end
 end
 
@@ -1640,7 +1691,7 @@ function M.build()
 	f.Parent = workspace
 	root = f
 	-- どれかが失敗しても、ほかとゲームは動くように
-	for _, step in { { "ground", buildGround }, { "shop", buildShop }, { "yakumi", buildYakumi }, { "upgrade", buildUpgrade }, { "kaitori", buildKaitori }, { "plots", buildPlots }, { "sides", buildStage }, { "bouncers", buildBouncers }, { "customers", buildCustomers }, { "tree", buildTree }, { "keepers", buildKeepers }, { "board", buildBoard }, { "draw", drawBoard } } do
+	for _, step in { { "ground", buildGround }, { "shop", buildShop }, { "yakumi", buildYakumi }, { "upgrade", buildUpgrade }, { "kaitori", buildKaitori }, { "plots", buildPlots }, { "sides", buildStage }, { "bouncers", buildBouncers }, { "customers", buildCustomers }, { "tree", buildTree }, { "board", buildBoard }, { "draw", drawBoard } } do
 		local ok, err = pcall(step[2] :: () -> ())
 		if not ok then
 			warn("[SF] build " .. (step[1] :: string) .. " failed: " .. tostring(err))
@@ -1677,7 +1728,7 @@ function M.topList(): { { n: string, v: number } }
 end
 
 function M.serverBest(plr: Player, v: number)
-	srvBest[plr.UserId] = { n = plr.DisplayName, v = v }
+	srvBest[plr.UserId] = { n = plr.DisplayName, v = v, u = plr.UserId }
 	drawBoard()
 end
 
@@ -1698,7 +1749,7 @@ function M.refreshTop(store: OrderedDataStore)
 				end)
 				names[uid] = if ok2 and n then n else "???"
 			end
-			table.insert(list, { n = names[uid], v = e.value })
+			table.insert(list, { n = names[uid], v = e.value, u = uid })
 		end
 	end
 	top = list

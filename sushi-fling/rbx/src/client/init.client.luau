@@ -232,7 +232,7 @@ end
 local verL = txt(ui, UDim2.fromOffset(80, 16), UDim2.new(0, 8, 1, -4), 12, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.4
-verL.Text = "v149"
+verL.Text = "v150"
 -- 左上：コインと自己ベスト
 local info = Instance.new("Frame")
 info.BackgroundColor3 = NAVY
@@ -7926,28 +7926,32 @@ task.spawn(function()
 		if not spot then
 			return
 		end
+		-- 字は スタッドの 大きさで（遠くても 近くても つぶれない）
 		local bb = Instance.new("BillboardGui")
-		bb.Size = UDim2.fromOffset(240, 66)
+		bb.Size = UDim2.new(16, 0, 5.4, 0)
 		bb.StudsOffset = Vector3.new(0, 11, 0)
 		bb.MaxDistance = 260
 		bb.LightInfluence = 0
 		bb.Adornee = spot
 		bb.Parent = folder
-		local l = txt(bb, UDim2.fromScale(1, 1), UDim2.new(), 16, YEL)
-		l.TextStrokeTransparency = 0
-		l.RichText = true
+		local function line(y0: number, h: number, col: Color3): TextLabel
+			local t = txt(bb, UDim2.fromScale(1, h), UDim2.fromScale(0, y0), 20, col)
+			t.TextScaled = true
+			t.TextStrokeTransparency = 0
+			return t
+		end
 		e.bb = bb
 		local id, tier, size, mut = nil :: string?, 0, 2, false
 		if k then
 			id, tier, size, mut = Cfg.parseKey(k)
 		end
 		if not id or not k then
-			l.Text = if owner then "<font color=\"#FFFFFF\">下駄に 寿司を おくと ここに かざられるよ</font>" else "展示台"
-			l.TextSize = 13
+			line(0.6, 0.3, Color3.new(1, 1, 1)).Text = if owner then "下駄に 寿司を おくと ここに かざられるよ" else "展示台"
 			return
 		end
-		l.TextSize = 22
-		l.Text = "<font size=\"15\" color=\"#FFFFFF\">この店のイチオシ</font>\n★ " .. Cfg.netaName(k) .. "\n<font color=\"#FFFFFF\">" .. Cfg.valText(k) .. "</font>"
+		line(0, 0.24, Color3.new(1, 1, 1)).Text = "この店のイチオシ"
+		line(0.26, 0.42, YEL).Text = "★ " .. Cfg.netaName(k)
+		line(0.7, 0.3, Color3.new(1, 1, 1)).Text = Cfg.valText(k)
 		-- 光の 柱：ランクが 高いほど こく
 		if beam then
 			beam.Color = Cfg.TIER_COL[tier + 1] or Color3.new(1, 1, 1)
