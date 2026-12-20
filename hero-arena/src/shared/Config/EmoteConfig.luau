@@ -6,10 +6,10 @@ export type Emote = { Id: string, Kind: string, Name: string, Pose: string?, Ico
 
 EmoteConfig.List = {
 	-- ちょうはつ
-	{ Id = "t_come", Kind = "taunt", Name = "かかってこい", Pose = "come" },
-	{ Id = "t_flex", Kind = "taunt", Name = "ガッツポーズ", Pose = "flex" },
-	{ Id = "t_cool", Kind = "taunt", Name = "よゆう", Pose = "cool" },
-	-- スタンプ（頭の 上に 出る ＋ それぞれの うごき）
+	{ Id = "t_come", Kind = "taunt", Name = "かかってこい", Pose = "come", Icon = "come", Color = Color3.fromRGB(220, 50, 50) },
+	{ Id = "t_flex", Kind = "taunt", Name = "ガッツポーズ", Pose = "flex", Icon = "flex", Color = Color3.fromRGB(230, 160, 20) },
+	{ Id = "t_cool", Kind = "taunt", Name = "よゆう", Pose = "cool", Icon = "cool", Color = Color3.fromRGB(130, 70, 200) },
+	-- スタンプ（どれも 頭の 上に ステッカーが 出る ＋ それぞれの うごき）
 	{ Id = "s_gg", Kind = "stamp", Name = "GG!", Icon = "gg", Pose = "bow", Color = Color3.fromRGB(230, 170, 20) },
 	{ Id = "s_nice", Kind = "stamp", Name = "ナイス！", Icon = "nice", Pose = "thumb", Color = Color3.fromRGB(60, 170, 40) },
 	{ Id = "s_thx", Kind = "stamp", Name = "ありがとう", Icon = "thx", Pose = "wave", Color = Color3.fromRGB(230, 80, 140) },

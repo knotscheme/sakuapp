@@ -119,15 +119,18 @@ local Art = {
 Art.Type.wind = Art.Type.wind or Art.UI.ic.aura
 
 -- スタンプの 絵
-Art.Stamp = {
-	gg = "rbxassetid://73579800658424",
-	nice = "rbxassetid://89682929317584",
-	thx = "rbxassetid://131090571325778",
-	sorry = "rbxassetid://111101867147214",
-	lol = "rbxassetid://85892555177634",
-	wow = "rbxassetid://79114626236374",
-	angry = "rbxassetid://78245947535961",
-	cry = "rbxassetid://137892588181788",
+Art.Stamp = { -- 白ふち ステッカー
+	gg = "rbxassetid://89662980897946",
+	nice = "rbxassetid://121136729205641",
+	thx = "rbxassetid://96882670639570",
+	sorry = "rbxassetid://86909260372932",
+	lol = "rbxassetid://75587393866432",
+	wow = "rbxassetid://100419061056864",
+	angry = "rbxassetid://91779778201525",
+	cry = "rbxassetid://120037709027626",
+	come = "rbxassetid://86013468260457",
+	flex = "rbxassetid://128129512082673",
+	cool = "rbxassetid://120336922921442",
 }
 
 return Art

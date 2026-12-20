@@ -985,14 +985,8 @@ end
 
 ----------------------------------------------------------------- エモート（ちょうはつ・スタンプ）
 local EmoteConfig = require(Shared:WaitForChild("Config"):WaitForChild("EmoteConfig"))
-local STAMP_ICON = { gg = "star2", nice = "check", thx = "gift", sorry = "warn", lol = "star", wow = "aura", angry = "ko", cry = "fall" }
-local TAUNT_ICON = { t_come = "vs", t_flex = "trophy2", t_cool = "goggles" }
-
 local function emoteIcon(e: any): string
-	if e.Kind == "taunt" then
-		return Art.UI.ic[TAUNT_ICON[e.Id]] or Art.UI.ic.star
-	end
-	return (Art.Stamp and Art.Stamp[e.Icon]) or Art.UI.ic[STAMP_ICON[e.Icon]] or Art.UI.ic.star
+	return (Art.Stamp and e.Icon and Art.Stamp[e.Icon]) or Art.UI.ic.star
 end
 
 function UI:_buildEmotes()
@@ -1013,7 +1007,7 @@ function UI:_buildEmotes()
 	image(btn, Art.Stamp.lol, { Size = UDim2.fromScale(0.78, 0.78), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 6 })
 	self.emoteBtn = btn
 	-- えらぶ パネル
-	local pan = new("Frame", { Size = UDim2.fromOffset(430, 300), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16, 1, -16), BackgroundColor3 = Style.PANEL, Visible = false, ZIndex = 60 }, self.gui)
+	local pan = new("Frame", { Size = UDim2.fromOffset(430, 300), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16, 1, -16), BackgroundColor3 = rgb(22, 28, 46), Visible = false, ZIndex = 60 }, self.gui)
 	corner(pan, 14)
 	stroke(pan, 4)
 	autoScale(pan, 700, 0.6, 1)
@@ -1025,10 +1019,10 @@ function UI:_buildEmotes()
 	local grid = new("Frame", { Size = UDim2.new(1, -16, 1, -52), Position = UDim2.fromOffset(8, 46), BackgroundTransparency = 1, ZIndex = 61 }, pan)
 	new("UIGridLayout", { CellSize = UDim2.fromOffset(98, 76), CellPadding = UDim2.fromOffset(6, 6), SortOrder = Enum.SortOrder.LayoutOrder }, grid)
 	for i, e in EmoteConfig.List do
-		local b = new("TextButton", { BackgroundColor3 = e.Kind == "taunt" and rgb(120, 50, 170) or rgb(45, 30, 70), Text = "", AutoButtonColor = true, LayoutOrder = i, ZIndex = 62 }, grid)
+		local b = new("TextButton", { BackgroundColor3 = rgb(40, 50, 76), Text = "", AutoButtonColor = true, LayoutOrder = i, ZIndex = 62 }, grid)
 		corner(b, 10)
 		stroke(b, 2)
-		image(b, emoteIcon(e), { Size = UDim2.fromOffset(44, 44), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 3), ZIndex = 63 })
+		image(b, emoteIcon(e), { Size = UDim2.fromOffset(50, 50), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 1), ZIndex = 63 })
 		label(b, { Size = UDim2.new(1, -6, 0, 22), Position = UDim2.new(0, 3, 1, -25), Text = e.Name, Font = JP2, ZIndex = 63 })
 		b.Activated:Connect(function()
 			pan.Visible = false
@@ -1059,16 +1053,19 @@ function UI:showStamp(model: Model?, id: string)
 	if old then
 		old:Destroy()
 	end
-	-- わくなし：絵と ふちどり文字だけ。大きさは スタッド（はなれると 小さく）
+	-- 白ふち ステッカー：絵と 文字の 白い おびが くっついて 1まいに 見える。大きさは スタッド（はなれると 小さく）
 	local bb = new("BillboardGui", { Name = "HA_Stamp", Size = UDim2.fromScale(3.6, 3.6), StudsOffsetWorldSpace = Vector3.new(0, 3.6, 0), AlwaysOnTop = true, LightInfluence = 0, MaxDistance = 300 }, head)
 	local box = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, bb)
 	local sc = new("UIScale", { Scale = 0.2 }, box)
-	local isTaunt = e.Kind == "taunt"
-	if not isTaunt then
-		image(box, emoteIcon(e), { Size = UDim2.fromScale(0.78, 0.78), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0) })
-	end
-	local t = label(box, { Size = UDim2.fromScale(1, isTaunt and 0.36 or 0.26), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Text = e.Name, TextColor3 = Color3.new(1, 1, 1), TextStrokeTransparency = 1 })
-	new("UIStroke", { Thickness = 2.5, Color = e.Color or INK }, t)
+	box.Rotation = (#e.Id % 2 == 0) and -4 or 4
+	image(box, emoteIcon(e), { Name = "Icon", Size = UDim2.fromScale(0.84, 0.84), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, -0.02), ZIndex = 2 })
+	local w = math.clamp(0.22 + 0.12 * (utf8.len(e.Name) or 4), 0.5, 0.98)
+	local sh = new("Frame", { Size = UDim2.fromScale(w, 0.27), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.51, 1.02), BackgroundColor3 = rgb(20, 10, 40), BackgroundTransparency = 0.55, ZIndex = 1 }, box)
+	new("UICorner", { CornerRadius = UDim.new(0.5, 0) }, sh)
+	local pill = new("Frame", { Name = "Pill", Size = UDim2.fromScale(w, 0.27), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.99), BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 3 }, box)
+	new("UICorner", { CornerRadius = UDim.new(0.5, 0) }, pill)
+	local t = label(pill, { Size = UDim2.fromScale(0.86, 0.78), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Text = e.Name, TextColor3 = e.Color or INK, TextStrokeTransparency = 1, ZIndex = 4 })
+	t.Name = "Text"
 	TweenService:Create(sc, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 	task.delay(2.2, function()
 		if bb.Parent then
