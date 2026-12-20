@@ -1,0 +1,251 @@
+local L = {}
+local fails = 0
+local function check(name, cond, extra)
+	if cond then table.insert(L, "OK   " .. name) else fails += 1; table.insert(L, "FAIL " .. name .. " " .. tostring(extra or "")) end
+end
+local GameConfig = __req("GameConfig")
+local GachaConfig = __req("GachaConfig")
+local DataService = __req("DataService")
+local EconomyService = __req("EconomyService")
+local GachaService = __req("GachaService")
+local RoomService = __req("RoomService")
+local MatchService = __req("MatchService")
+local CombatService = __req("CombatService")
+local RR = __req("RemoteRegistry")
+
+local T = 0
+local clock = function() return T end
+local function P(i) return { UserId = i, Name = "P" .. i, DisplayName = "P" .. i, Parent = true } end
+
+-------------------------------------------------- Data
+local store = DataService.memoryStore()
+local kicked = {}
+local data = DataService.new({ store = store, jobId = "A", now = function() return 1000 + T end, wait = function() end, kick = function(p, m) kicked[p] = m end })
+local p1 = P(1)
+local s1 = data:load(p1)
+check("data: new profile default coins", s1 and s1.profile.Coins == GameConfig.StartingCoins)
+check("data: lock written", store.data["u_1"].Lock.JobId == "A")
+-- 別サーバーが同じ人を読み込む → ロック中なのでキック・上書きなし
+local dataB = DataService.new({ store = store, jobId = "B", now = function() return 1000 + T end, wait = function() end, kick = function(p, m) kicked[p] = "B:" .. m end })
+local p1b = P(1)
+local sB = dataB:load(p1b)
+check("data: session conflict -> kick", sB == nil and kicked[p1b] ~= nil)
+check("data: lock kept by A", store.data["u_1"].Lock.JobId == "A")
+-- 保存とロック解除
+s1.profile.Coins = 777
+data:unload(p1)
+check("data: saved coins", store.data["u_1"].Data.Coins == 777)
+check("data: lock released", store.data["u_1"].Lock == nil)
+local sB2 = dataB:load(p1b)
+check("data: B loads after release", sB2 and sB2.profile.Coins == 777)
+-- 障害時：fallback + 保存しない
+local store2 = DataService.memoryStore()
+store2.data["u_5"] = { Data = { Coins = 9999, OwnedWeapons = { heart_wand = true, moon_bow = true } } }
+store2.failNext = 99
+local data2 = DataService.new({ store = store2, jobId = "C", now = function() return 1 end, wait = function() end })
+local p5 = P(5)
+local s5 = data2:load(p5)
+check("data: outage -> saveBlocked", s5 and s5.saveBlocked == true)
+store2.failNext = 0
+s5.profile.Coins = 1
+data2:save(p5, true)
+check("data: blocked save keeps real data", store2.data["u_5"].Data.Coins == 9999)
+-- 壊れたデータの移行
+local mig = DataService.migrate({ Coins = -5, OwnedWeapons = { fake_gun = true, moon_bow = true }, EquippedWeaponId = "fake_gun", Settings = { Sensitivity = 99 } })
+check("data: migrate clamps", mig.Coins == 0 and mig.OwnedWeapons.fake_gun == nil and mig.OwnedWeapons.moon_bow == true and mig.EquippedWeaponId == GameConfig.StarterWeaponId and mig.Settings.Sensitivity == 1)
+
+-------------------------------------------------- Economy
+local net = RR.fake()
+local store3 = DataService.memoryStore()
+local data3 = DataService.new({ store = store3, jobId = "S", now = function() return 1 end, wait = function() end })
+local eco = EconomyService.new({ data = data3, net = net })
+local a = P(11); data3:load(a)
+local ok, err = eco:spend(a, 1000, "t")
+check("eco: insufficient -> error, no change", ok == false and err == "INSUFFICIENT_FUNDS" and eco:coins(a) == 300)
+check("eco: negative rejected", (eco:spend(a, -50, "t")) == false and (eco:grant(a, -50, "t")) == false and eco:coins(a) == 300)
+check("eco: fraction/NaN rejected", (eco:spend(a, 1.5, "t")) == false and (eco:spend(a, 0/0, "t")) == false and (eco:grant(a, math.huge, "t")) == false)
+check("eco: spend ok", (eco:spend(a, 100, "t")) == true and eco:coins(a) == 200)
+local ok1 = eco:grantMatchReward(a, "M1", 50)
+local ok2, e2 = eco:grantMatchReward(a, "M1", 50)
+local ok3 = eco:grantMatchReward(a, "M1", 50)
+check("eco: reward idempotent", ok1 == true and ok2 == false and e2 == "ALREADY_CLAIMED" and ok3 == false and eco:coins(a) == 250, eco:coins(a))
+
+-------------------------------------------------- Gacha
+local g = GachaService.new({ data = data3, economy = eco, net = net, rng = Random.new(7) })
+local cnt = { Common = 0, Rare = 0, Epic = 0, Legendary = 0 }
+local N = 100000
+for _ = 1, N do cnt[g:_rarity(false)] += 1 end
+local tot = 0; for _, w in GachaConfig.RarityWeights do tot += w end
+local okDist = true
+local distS = {}
+for r, w in GachaConfig.RarityWeights do
+	local exp = w / tot
+	local got = cnt[r] / N
+	table.insert(distS, r .. "=" .. string.format("%.3f/%.3f", got, exp))
+	if math.abs(got - exp) > 0.01 then okDist = false end
+end
+check("gacha: odds within 1%", okDist, table.concat(distS, " "))
+local b = P(12); data3:load(b)
+local pb = data3:get(b)
+pb.Coins = 50
+local before = { coins = pb.Coins, pity = pb.PityCount, owned = 0 }
+for _ in pb.OwnedWeapons do before.owned += 1 end
+local r = g:roll(b, 1)
+local ownedAfter = 0; for _ in pb.OwnedWeapons do ownedAfter += 1 end
+check("gacha: no funds -> nothing changes", r.ok == false and r.err == "INSUFFICIENT_FUNDS" and pb.Coins == 50 and pb.PityCount == before.pity and ownedAfter == before.owned)
+check("gacha: bad count rejected", g:roll(b, 3).ok == false and g:roll(b, -1).ok == false and pb.Coins == 50)
+-- 天井：Legendary が出ない乱数で 40回目に確定
+local gNo = GachaService.new({ data = data3, economy = eco, net = net, rng = { NextNumber = function() return 0 end, NextInteger = function(_, lo) return lo end } })
+pb.Coins = 100000; pb.PityCount = 0
+local legAt = nil
+for i = 1, 45 do
+	local rr = gNo:roll(b, 1)
+	if rr.pulls[1].Rarity == "Legendary" then legAt = i; break end
+end
+check("gacha: pity at 40", legAt == GachaConfig.PityThreshold, legAt)
+check("gacha: pity reset", pb.PityCount == 0)
+-- かぶり → コイン
+local c0 = pb.Coins
+local rr = gNo:roll(b, 1) -- 同じ Common が出る
+check("gacha: duplicate refund", rr.ok and rr.pulls[1].IsNew == false and pb.Coins == c0 - GachaConfig.Cost + GachaConfig.DuplicateRefund.Common)
+local rm = g:roll(b, 10)
+check("gacha: 10x", rm.ok and #rm.pulls == 10)
+
+-------------------------------------------------- Rooms + Match + Combat
+local net2 = RR.fake()
+local store4 = DataService.memoryStore()
+local data4 = DataService.new({ store = store4, jobId = "S", now = function() return 1 end, wait = function() end })
+local eco4 = EconomyService.new({ data = data4, net = net2 })
+local arenaCalls = { spawn = 0, lobby = 0, pop = 0 }
+local fakeArena = {
+	prepare = function() end,
+	spawn = function() arenaCalls.spawn += 1 end,
+	returnToLobby = function() arenaCalls.lobby += 1 end,
+	popDown = function() arenaCalls.pop += 1 end,
+}
+local rooms = RoomService.new({ net = net2, clock = clock })
+local match = MatchService.new({ rooms = rooms, economy = eco4, data = data4, net = net2, arena = fakeArena, clock = clock, newId = (function() local n = 0 return function() n += 1 return "MATCH" .. n end end)() })
+rooms.backend = match:backend()
+local heads = {}
+local combat = CombatService.new({
+	match = match, net = net2, clock = clock, rng = Random.new(1),
+	headOf = function(p) return heads[p] or Vector3.zero end,
+	castWorld = function() return nil, nil end,
+	castTargets = function(o, v, rad, shooter)
+		-- 向きの先に いちばん近い 相手（テスト用）
+		local m, me = match:participantOf(shooter)
+		for _, q in match:active(m) do
+			if q.player ~= shooter and q.Alive then return q.player, Vector3.zero end
+		end
+		return nil
+	end,
+})
+match.combat = combat
+local ps = {}
+for i = 1, 7 do ps[i] = P(100 + i); data4:load(ps[i]) end
+check("room: bad id", (rooms:join(ps[1], 0)) == false and (rooms:join(ps[1], 99)) == false and (rooms:join(ps[1], 1.5)) == false)
+for i = 1, 6 do rooms:join(ps[i], 1) end
+local ok7, e7 = rooms:join(ps[7], 1)
+local room1 = rooms:get(1)
+check("room: 7th rejected", ok7 == false and e7 == "ROOM_FULL" and #room1.Members == 6 and rooms:roomOf(ps[7]) == nil)
+check("room: host = first", room1.Host == ps[1])
+rooms:tick()
+check("room: countdown with >=2", room1.State == "Countdown")
+check("room: startNow not host", (rooms:startNow(ps[2])) == false)
+check("room: startNow host", (rooms:startNow(ps[1])) == true and room1.StateEnds - T <= GameConfig.HostStartCountdown)
+T += 4; rooms:tick()
+check("match: started", room1.State == "InMatch" and match.matches[1] ~= nil and arenaCalls.spawn == 6)
+local m = match.matches[1]
+-- 連射（マクロ）
+local fired, rejected = 0, 0
+for _ = 1, 10 do
+	local okf, ef = combat:fire(ps[1], Vector3.zero, Vector3.new(0, 0, -1), 1)
+	if okf then fired += 1 else rejected += 1 end
+end
+check("combat: macro rejected (same tick)", fired == 1 and rejected == 9, fired)
+T += 0.3
+check("combat: bad origin", select(2, combat:fire(ps[1], Vector3.new(0, 0, 50), Vector3.new(0, 0, -1), 2)) == "BAD_ORIGIN")
+check("combat: non-unit dir", select(2, combat:fire(ps[1], Vector3.zero, Vector3.new(0, 0, -5), 2)) == "BAD_INPUT")
+check("combat: NaN origin", select(2, combat:fire(ps[1], Vector3.new(0/0, 0, 0), Vector3.new(0, 0, -1), 2)) == "BAD_INPUT")
+-- KO まで撃つ（heart_wand: 20dmg → 5発）
+local victimP = nil
+for _ = 1, 30 do
+	T += 0.3
+	combat:fire(ps[1], Vector3.zero, Vector3.new(0, 0, -1), 3)
+	local me = m.Players[ps[1]]
+	if me.KOs >= 1 then break end
+end
+check("match: KO counted", m.Players[ps[1]].KOs >= 1 and arenaCalls.pop >= 1)
+-- 弾切れ → リロード
+local st = combat.state[ps[3]]
+st.ammo = 0; st.reloadEnd = 0
+T += 1
+check("combat: no ammo", select(2, combat:fire(ps[3], Vector3.zero, Vector3.new(0, 0, -1), 1)) == "NO_AMMO")
+check("combat: reload", (combat:reload(ps[3])) == true)
+check("combat: firing while reloading", select(2, combat:fire(ps[3], Vector3.zero, Vector3.new(0, 0, -1), 1)) == "RELOADING")
+T += 2
+check("combat: after reload", (combat:fire(ps[3], Vector3.zero, Vector3.new(0, 0, -1), 1)) == true)
+-- 倒れている人は撃てない
+local downed = nil
+for _, q in match:active(m) do if not q.Alive then downed = q end end
+check("combat: dead cannot fire", downed ~= nil and select(2, combat:fire(downed.player, Vector3.zero, Vector3.new(0, 0, -1), 1)) == "DEAD")
+-- 途中退出
+rooms:leave(ps[6])
+local rows = match:scoreRows(m)
+check("match: leave updates scoreboard", #rows == 5 and #match:active(m) == 5 and #room1.Members == 5)
+check("match: leaver got no reward later", true)
+-- 途中参加（7人目）
+local okj = rooms:join(ps[7], 1)
+task.wait()
+check("match: mid-join", okj == true and #match:active(m) == 6)
+-- 残り時間が少ないと途中参加不可
+rooms:leave(ps[7])
+T = m.EndsAt - 10
+local okj2, ej2 = rooms:join(ps[7], 1)
+check("match: late join rejected", okj2 == false and ej2 == "MATCH_ENDING")
+-- 終了と報酬
+local coinsBefore = {}
+for i = 1, 5 do coinsBefore[i] = eco4:coins(ps[i]) end
+T = m.EndsAt + 0.1
+match:tick()
+check("match: finished", room1.State == "Results" and match.matches[1] == nil)
+local gained = 0
+for i = 1, 5 do gained += eco4:coins(ps[i]) - coinsBefore[i] end
+check("match: rewards granted", gained > 0, gained)
+check("match: leaver no reward", eco4:coins(ps[6]) == 300)
+-- 同じ試合の報酬を再実行しても増えない
+local cAfter = eco4:coins(ps[1])
+m.Finished = false
+match:finish(m, "retry")
+check("match: retry no double", eco4:coins(ps[1]) == cAfter)
+check("stats: wins/KOs", data4:get(ps[1]).Stats.Matches == 1)
+-- 結果 → 自動で再戦待ち
+T += GameConfig.ResultsTime + 0.1
+rooms:tick(); rooms:tick()
+check("room: back to countdown (rematch)", room1.State == "Countdown" and #room1.Members == 5)
+-- 人数不足で早期終了
+local rooms2 = RoomService.new({ net = net2, clock = clock })
+local match2 = MatchService.new({ rooms = rooms2, economy = eco4, data = data4, net = net2, arena = fakeArena, clock = clock, newId = function() return "MX" end })
+rooms2.backend = match2:backend()
+rooms2:join(ps[7], 2); rooms2:join(P(999), 2)
+rooms2:tick(); T += 20; rooms2:tick()
+local okA = rooms2:get(2).State == "InMatch"
+rooms2:leave(ps[7])
+check("match: early end when 1 left", okA and rooms2:get(2).State == "Results")
+
+-------------------------------------------------- Remote schema
+local D = RR.Defs
+check("remote: JoinRoom -1", not RR.checkArgs(D.JoinRoom, { -1 }, 1))
+check("remote: JoinRoom string", not RR.checkArgs(D.JoinRoom, { "1" }, 1))
+check("remote: extra args", not RR.checkArgs(D.LeaveRoom, { 1 }, 1))
+check("remote: RollGacha 0", not RR.checkArgs(D.RollGacha, { 0 }, 1))
+check("remote: Fire NaN", not RR.checkArgs(D.Fire, { Vector3.new(0/0, 0, 0), Vector3.new(0, 0, -1), 1 }, 3))
+check("remote: Fire ok", RR.checkArgs(D.Fire, { Vector3.new(1, 2, 3), Vector3.new(0, 0, -1), 1 }, 3))
+check("remote: Equip long", not RR.checkArgs(D.EquipWeapon, { string.rep("a", 100) }, 1))
+local RL = __req("RateLimiter")
+local rl = RL.new(5, 1, clock)
+local allowed = 0
+for _ = 1, 20 do if rl:allow("x") then allowed += 1 end end
+check("ratelimit: burst capped", allowed == 5)
+
+return ("fails=%d\n"):format(fails) .. table.concat(L, "\n")

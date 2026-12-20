@@ -1,0 +1,304 @@
+--!strict
+-- 演出：魔法の弾道・ぽふっと弾ける雲・敵のふちどり・スタンプ・効果音。
+-- 6人同時でも重くならないように、弾道と弾けるエフェクトは使い回し（プール）＋上限つき。
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local SoundService = game:GetService("SoundService")
+local Debris = game:GetService("Debris")
+
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
+local WeaponConfig = require(Shared:WaitForChild("Config"):WaitForChild("WeaponConfig"))
+local Snd = require(Shared:WaitForChild("Snd"))
+
+local FX = {}
+FX.__index = FX
+
+local SPARKLE = "rbxasset://textures/particles/sparkles_main.dds"
+
+function FX.new()
+	local self = setmetatable({}, FX)
+	local folder = Instance.new("Folder")
+	folder.Name = "MagicFX"
+	folder.Parent = workspace
+	self.folder = folder
+	self.volume = 0.7
+	self.sfxGroup = Instance.new("SoundGroup")
+	self.sfxGroup.Name = "SFX"
+	self.sfxGroup.Parent = SoundService
+	self.bgmGroup = Instance.new("SoundGroup")
+	self.bgmGroup.Name = "BGM"
+	self.bgmGroup.Parent = SoundService
+	self.sounds = {}
+	for k, s in Snd.Sfx do
+		local snd = Instance.new("Sound")
+		snd.Name = k
+		snd.SoundId = s.id
+		snd.Volume = s.vol
+		snd.PlaybackSpeed = s.speed or 1
+		snd.SoundGroup = self.sfxGroup
+		snd.Parent = SoundService
+		self.sounds[k] = snd
+	end
+	self.bgm = {}
+	for k, s in Snd.Bgm do
+		local snd = Instance.new("Sound")
+		snd.Name = "Bgm_" .. k
+		snd.SoundId = s.id
+		snd.Volume = s.vol
+		snd.Looped = true
+		snd.SoundGroup = self.bgmGroup
+		snd.Parent = SoundService
+		self.bgm[k] = snd
+	end
+	self.curBgm = nil :: string?
+
+	-- 弾道プール
+	self.tracers = {}
+	self.tracerIdx = 0
+	for i = 1, GameConfig.Fx.MaxTracers do
+		local p = Instance.new("Part")
+		p.Name = "Tracer"
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.CastShadow = false
+		p.Material = Enum.Material.Neon
+		p.Shape = Enum.PartType.Cylinder
+		p.Transparency = 1
+		p.Size = Vector3.new(1, 0.25, 0.25)
+		p.Parent = folder
+		self.tracers[i] = p
+	end
+	-- ぽふっ（雲＋キラキラ）プール
+	self.bursts = {}
+	self.burstIdx = 0
+	for i = 1, GameConfig.Fx.MaxBursts do
+		local anchor = Instance.new("Part")
+		anchor.Name = "Burst"
+		anchor.Anchored = true
+		anchor.CanCollide = false
+		anchor.CanQuery = false
+		anchor.CanTouch = false
+		anchor.Transparency = 1
+		anchor.Size = Vector3.one * 0.2
+		anchor.Parent = folder
+		local att = Instance.new("Attachment")
+		att.Parent = anchor
+		local pe = Instance.new("ParticleEmitter")
+		pe.Texture = SPARKLE
+		pe.Enabled = false
+		pe.Lifetime = NumberRange.new(0.4, 0.8)
+		pe.Speed = NumberRange.new(8, 16)
+		pe.SpreadAngle = Vector2.new(180, 180)
+		pe.Drag = 4
+		pe.LightEmission = 0.6
+		pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.2), NumberSequenceKeypoint.new(1, 0) })
+		pe.Parent = att
+		local puffs = {}
+		for j = 1, 5 do
+			local b = Instance.new("Part")
+			b.Name = "Puff"
+			b.Shape = Enum.PartType.Ball
+			b.Anchored = true
+			b.CanCollide = false
+			b.CanQuery = false
+			b.CanTouch = false
+			b.CastShadow = false
+			b.Material = Enum.Material.SmoothPlastic
+			b.Transparency = 1
+			b.Size = Vector3.one
+			b.Parent = folder
+			puffs[j] = b
+		end
+		self.bursts[i] = { anchor = anchor, pe = pe, puffs = puffs }
+	end
+	self.highlights = {} :: { [Player]: Highlight }
+	self.revealUntil = {} :: { [Player]: number }
+	return self
+end
+
+function FX:setVolume(v: number)
+	self.volume = v
+	self.sfxGroup.Volume = v
+	self.bgmGroup.Volume = v
+end
+
+function FX:play(name: string, speedMul: number?)
+	local s = self.sounds[name]
+	if not s then
+		return
+	end
+	if speedMul then
+		local c = s:Clone()
+		c.PlaybackSpeed = s.PlaybackSpeed * speedMul
+		c.Parent = SoundService
+		c:Play()
+		Debris:AddItem(c, 4)
+	else
+		s.TimePosition = 0
+		s:Play()
+	end
+end
+
+function FX:playBgm(name: string?)
+	if self.curBgm == name then
+		return
+	end
+	if self.curBgm and self.bgm[self.curBgm] then
+		self.bgm[self.curBgm]:Stop()
+	end
+	self.curBgm = name
+	if name and self.bgm[name] then
+		self.bgm[name]:Play()
+	end
+end
+
+-- 魔法の弾道（from → to）。武器の色で、少し太めのキラッとした線。
+function FX:shot(weaponId: string, from: Vector3, to: Vector3)
+	local w = WeaponConfig.get(weaponId)
+	local colors = w and w.Colors or { Color3.new(1, 0.6, 0.8) }
+	self.tracerIdx = self.tracerIdx % #self.tracers + 1
+	local p = self.tracers[self.tracerIdx]
+	local len = (to - from).Magnitude
+	if len < 0.5 then
+		return
+	end
+	local thick = (w and w.Pellets > 1) and 0.18 or 0.32
+	if w and w.VfxPreset == "Moon" then
+		thick = 0.22
+	elseif w and (w.VfxPreset == "Bell" or w.VfxPreset == "Unicorn") then
+		thick = 0.45
+	end
+	p.Size = Vector3.new(len, thick, thick)
+	p.CFrame = CFrame.lookAt((from + to) / 2, to) * CFrame.Angles(0, math.rad(90), 0)
+	p.Color = colors[1]
+	if w and w.VfxPreset == "Rainbow" then
+		p.Color = Color3.fromHSV((os.clock() * 1.5) % 1, 0.55, 1)
+	end
+	p.Transparency = 0.05
+	TweenService:Create(p, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Transparency = 1, Size = Vector3.new(len, 0.05, 0.05) }):Play()
+end
+
+-- ぽふっ（命中）: 小さな雲とキラキラ。big=true は KO の大きな雲
+function FX:burst(pos: Vector3, colors: { Color3 }?, big: boolean?)
+	self.burstIdx = self.burstIdx % #self.bursts + 1
+	local b = self.bursts[self.burstIdx]
+	b.anchor.Position = pos
+	local cols = colors or { Color3.fromRGB(255, 180, 220), Color3.fromRGB(255, 240, 150) }
+	b.pe.Color = ColorSequence.new(cols[1], cols[2] or cols[1])
+	b.pe:Emit(big and 40 or 10)
+	local scale = big and 2.6 or 1
+	local puffCols = { Color3.new(1, 1, 1), Color3.fromRGB(255, 220, 240), Color3.fromRGB(235, 220, 255), Color3.fromRGB(220, 245, 255), cols[1] }
+	for j, p in b.puffs do
+		local off = Vector3.new(math.random() - 0.5, math.random() * 0.6 - 0.2, math.random() - 0.5) * 2.2 * scale
+		p.Position = pos + off
+		p.Size = Vector3.one * 0.6 * scale
+		p.Color = puffCols[j]
+		p.Transparency = 0.1
+		TweenService:Create(p, TweenInfo.new(big and 0.6 or 0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Size = Vector3.one * (big and 4.5 or 1.8) * (0.8 + math.random() * 0.4),
+			Transparency = 1,
+			Position = p.Position + off * 0.6 + Vector3.new(0, big and 2 or 0.6, 0),
+		}):Play()
+	end
+end
+
+-- 敵のふちどり。reveal=true の相手（自分を撃った人）は壁ごしでも見える
+function FX:setEnemies(list: { Player })
+	local keep = {}
+	for _, plr in list do
+		keep[plr] = true
+		local char = plr.Character
+		local h = self.highlights[plr]
+		if char and (not h or h.Parent ~= char) then
+			if h then
+				h:Destroy()
+			end
+			h = Instance.new("Highlight")
+			h.FillTransparency = 1
+			h.OutlineColor = Color3.fromRGB(255, 90, 160)
+			h.OutlineTransparency = 0.1
+			h.DepthMode = Enum.HighlightDepthMode.Occluded
+			h.Parent = char
+			self.highlights[plr] = h
+		end
+	end
+	for plr, h in self.highlights do
+		if not keep[plr] then
+			h:Destroy()
+			self.highlights[plr] = nil
+		end
+	end
+end
+
+function FX:reveal(plr: Player?)
+	if not plr then
+		return
+	end
+	local h = self.highlights[plr]
+	if not h then
+		return
+	end
+	local untilT = os.clock() + GameConfig.Combat.RevealTime
+	self.revealUntil[plr] = untilT
+	h.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+	h.FillColor = Color3.fromRGB(255, 120, 180)
+	h.FillTransparency = 0.7
+	task.delay(GameConfig.Combat.RevealTime, function()
+		if self.revealUntil[plr] == untilT and h.Parent then
+			h.DepthMode = Enum.HighlightDepthMode.Occluded
+			h.FillTransparency = 1
+		end
+	end)
+end
+
+function FX:clearEnemies()
+	self:setEnemies({})
+end
+
+-- スタンプ（頭の上にふきだし）
+function FX:stamp(plr: Player, text: string)
+	local char = plr.Character
+	local head = char and char:FindFirstChild("Head")
+	if not head then
+		return
+	end
+	local old = head:FindFirstChild("StampBB")
+	if old then
+		old:Destroy()
+	end
+	local bb = Instance.new("BillboardGui")
+	bb.Name = "StampBB"
+	bb.Size = UDim2.fromOffset(150, 52)
+	bb.StudsOffset = Vector3.new(0, 3.2, 0)
+	bb.AlwaysOnTop = true
+	bb.MaxDistance = 120
+	bb.Parent = head
+	local f = Instance.new("TextLabel")
+	f.Size = UDim2.fromScale(1, 1)
+	f.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	f.Text = text
+	f.Font = Enum.Font.FredokaOne
+	f.TextScaled = true
+	f.TextColor3 = Color3.fromRGB(230, 70, 140)
+	f.Parent = bb
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0.5, 0)
+	c.Parent = f
+	local st = Instance.new("UIStroke")
+	st.Thickness = 3
+	st.Color = Color3.fromRGB(255, 140, 190)
+	st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	st.Parent = f
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, 10)
+	pad.PaddingRight = UDim.new(0, 10)
+	pad.PaddingTop = UDim.new(0, 6)
+	pad.PaddingBottom = UDim.new(0, 6)
+	pad.Parent = f
+	Debris:AddItem(bb, 2.6)
+end
+
+return FX

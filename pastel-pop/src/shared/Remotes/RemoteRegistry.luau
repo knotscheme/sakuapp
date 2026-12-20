@@ -221,7 +221,7 @@ function RemoteRegistry.server(): ServerNet
 	function net:fireAll(name: string, ...)
 		local def = Defs[name]
 		assert(def and def.dir == "s2c", "bad s2c " .. name)
-		(objs[name] :: RemoteEvent):FireAllClients(...)
+		;(objs[name] :: RemoteEvent):FireAllClients(...)
 	end
 
 	function net:forget(plr: Player)

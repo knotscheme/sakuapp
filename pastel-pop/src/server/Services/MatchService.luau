@@ -1,0 +1,408 @@
+--!strict
+-- 試合の進行。MatchId を発行し、KO/スコア、リスポーン、時間切れ、結果と報酬を扱う。
+-- 途中参加・途中退出があってもスコア表は「いま参加中の人」だけで組み直すので崩れない。
+local HttpService = game:GetService("HttpService")
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
+
+local R = GameConfig.Rewards
+
+local MatchService = {}
+MatchService.__index = MatchService
+
+export type Participant = {
+	player: any,
+	UserId: number,
+	Name: string,
+	KOs: number,
+	Downs: number,
+	Score: number,
+	JoinedAt: number,
+	Alive: boolean,
+	Health: number,
+	ProtectUntil: number,
+	RespawnAt: number?,
+	Team: number?,
+	Left: boolean,
+}
+
+export type Match = {
+	MatchId: string,
+	Room: any,
+	StageId: string,
+	StartedAt: number,
+	EndsAt: number,
+	Players: { [any]: Participant },
+	Order: { Participant },
+	Finished: boolean,
+}
+
+-- deps: { rooms, economy, data, net, arena, combat?, clock, newId }
+function MatchService.new(deps: any)
+	local self = setmetatable({}, MatchService)
+	self.rooms = deps.rooms
+	self.economy = deps.economy
+	self.data = deps.data
+	self.net = deps.net
+	self.arena = deps.arena
+	self.combat = deps.combat
+	self.clock = deps.clock or os.clock
+	self.newId = deps.newId or function()
+		return HttpService:GenerateGUID(false)
+	end
+	self.matches = {} :: { [number]: Match }
+	self.byPlayer = {} :: { [any]: Match }
+	return self
+end
+
+-- RoomService 用の backend を返す
+function MatchService:backend()
+	return {
+		startMatch = function(room)
+			self:start(room)
+		end,
+		midJoin = function(room, plr)
+			return self:midJoin(room, plr)
+		end,
+		leaveMatch = function(room, plr)
+			self:leave(plr)
+		end,
+	}
+end
+
+function MatchService:participantOf(plr: any): (Match?, Participant?)
+	local m = self.byPlayer[plr]
+	if not m then
+		return nil, nil
+	end
+	local p = m.Players[plr]
+	if not p or p.Left then
+		return nil, nil
+	end
+	return m, p
+end
+
+function MatchService:active(m: Match): { Participant }
+	local out = {}
+	for _, p in m.Order do
+		if not p.Left then
+			table.insert(out, p)
+		end
+	end
+	return out
+end
+
+function MatchService:members(m: Match): { any }
+	local out = {}
+	for _, p in self:active(m) do
+		table.insert(out, p.player)
+	end
+	return out
+end
+
+function MatchService:isEnemy(a: Participant, b: Participant): boolean
+	if a == b then
+		return false
+	end
+	if GameConfig.TeamMode == "Teams" then
+		return a.Team ~= b.Team
+	end
+	return true
+end
+
+function MatchService:scoreRows(m: Match)
+	local rows = {}
+	for _, p in self:active(m) do
+		table.insert(rows, { UserId = p.UserId, Name = p.Name, KOs = p.KOs, Downs = p.Downs, Score = p.Score, Team = p.Team })
+	end
+	table.sort(rows, function(a, b)
+		if a.Score ~= b.Score then
+			return a.Score > b.Score
+		end
+		return a.Downs < b.Downs
+	end)
+	return rows
+end
+
+function MatchService:_broadcastScore(m: Match)
+	if self.net then
+		self.net:fireList(self:members(m), "Scoreboard", self:scoreRows(m))
+	end
+end
+
+function MatchService:_spawn(m: Match, p: Participant)
+	local now = self.clock()
+	p.Alive = true
+	p.Health = GameConfig.MaxHealth
+	p.ProtectUntil = now + GameConfig.SpawnProtectTime
+	p.RespawnAt = nil
+	if self.arena then
+		self.arena:spawn(p.player, m.Room.Id, GameConfig.SpawnProtectTime)
+	end
+	if self.combat then
+		self.combat:resetFor(p.player)
+	end
+	if self.net then
+		self.net:fire(p.player, "Respawned", { hp = p.Health, protect = GameConfig.SpawnProtectTime })
+	end
+end
+
+function MatchService:_add(m: Match, plr: any)
+	local now = self.clock()
+	local existing = m.Players[plr]
+	local p: Participant
+	if existing then
+		-- いったん抜けて戻ってきた：スコアは引き継ぐ
+		p = existing
+		p.Left = false
+	else
+		p = {
+			player = plr,
+			UserId = plr.UserId,
+			Name = plr.DisplayName or plr.Name,
+			KOs = 0,
+			Downs = 0,
+			Score = 0,
+			JoinedAt = now,
+			Alive = false,
+			Health = GameConfig.MaxHealth,
+			ProtectUntil = 0,
+			Team = nil,
+			Left = false,
+		}
+		m.Players[plr] = p
+		table.insert(m.Order, p)
+	end
+	if GameConfig.TeamMode == "Teams" then
+		local a, b = 0, 0
+		for _, q in self:active(m) do
+			if q ~= p then
+				if q.Team == 1 then
+					a += 1
+				elseif q.Team == 2 then
+					b += 1
+				end
+			end
+		end
+		p.Team = a <= b and 1 or 2
+	end
+	self.byPlayer[plr] = m
+	if self.combat then
+		local prof = self.data and self.data:get(plr)
+		self.combat:equip(plr, prof and prof.EquippedWeaponId or GameConfig.StarterWeaponId)
+	end
+	self:_spawn(m, p)
+	if self.net then
+		self.net:fire(plr, "MatchState", {
+			state = "InMatch",
+			matchId = m.MatchId,
+			roomId = m.Room.Id,
+			stageId = m.StageId,
+			timeLeft = math.max(0, m.EndsAt - now),
+			weaponId = self.combat and self.combat:weaponOf(plr) or nil,
+		})
+	end
+	return p
+end
+
+function MatchService:start(room: any): Match
+	local now = self.clock()
+	local m: Match = {
+		MatchId = self.newId(),
+		Room = room,
+		StageId = room.StageId,
+		StartedAt = now,
+		EndsAt = now + GameConfig.MatchTime,
+		Players = {},
+		Order = {},
+		Finished = false,
+	}
+	room.MatchId = m.MatchId
+	room.StateEnds = m.EndsAt
+	self.matches[room.Id] = m
+	if self.arena then
+		self.arena:prepare(room.Id, room.StageId)
+	end
+	for _, plr in room.Members do
+		self:_add(m, plr)
+	end
+	self:_broadcastScore(m)
+	return m
+end
+
+function MatchService:midJoin(room: any, plr: any): (boolean, string?)
+	local m = self.matches[room.Id]
+	if not m or m.Finished then
+		return false, "MATCH_ENDING"
+	end
+	if m.EndsAt - self.clock() < GameConfig.MidJoinMinRemaining then
+		return false, "MATCH_ENDING"
+	end
+	-- RoomService がメンバー追加した直後に実体化する
+	task.defer(function()
+		if self.matches[room.Id] == m and not m.Finished and table.find(room.Members, plr) then
+			self:_add(m, plr)
+			self:_broadcastScore(m)
+		end
+	end)
+	return true
+end
+
+function MatchService:leave(plr: any)
+	local m = self.byPlayer[plr]
+	if not m then
+		return
+	end
+	self.byPlayer[plr] = nil
+	local p = m.Players[plr]
+	if p then
+		p.Left = true
+		p.Alive = false
+	end
+	if self.combat then
+		self.combat:forget(plr)
+	end
+	if self.arena and (typeof(plr) ~= "Instance" or plr.Parent) then
+		self.arena:returnToLobby(plr)
+	end
+	if self.net then
+		self.net:fire(plr, "MatchState", { state = "Left" })
+	end
+	if m.Finished then
+		return
+	end
+	self:_broadcastScore(m)
+	if #self:active(m) < GameConfig.MinPlayers then
+		self:finish(m, "not_enough")
+	end
+end
+
+-- CombatService から呼ばれる（検証済みのダメージ）。戻り値: 与えたダメージ, KOしたか
+function MatchService:damage(attacker: any, victim: any, amount: number): (number, boolean)
+	local m, a = self:participantOf(attacker)
+	local m2, v = self:participantOf(victim)
+	if not m or m ~= m2 or not a or not v or m.Finished then
+		return 0, false
+	end
+	if not a.Alive or not v.Alive or not self:isEnemy(a, v) then
+		return 0, false
+	end
+	local now = self.clock()
+	if now < v.ProtectUntil then
+		return 0, false
+	end
+	local dealt = math.min(v.Health, amount)
+	v.Health -= dealt
+	if v.Health > 0 then
+		return dealt, false
+	end
+	-- ぽんっ（KO）
+	v.Alive = false
+	v.Downs += 1
+	v.RespawnAt = now + GameConfig.RespawnTime
+	a.KOs += 1
+	a.Score += 1
+	if self.arena then
+		self.arena:popDown(victim)
+	end
+	if self.net then
+		self.net:fireList(self:members(m), "KOFeed", { by = a.UserId, byName = a.Name, who = v.UserId, whoName = v.Name, respawn = GameConfig.RespawnTime })
+	end
+	self:_broadcastScore(m)
+	return dealt, true
+end
+
+function MatchService:tick()
+	local now = self.clock()
+	for _, m in self.matches do
+		if not m.Finished then
+			for _, p in self:active(m) do
+				if not p.Alive and p.RespawnAt and now >= p.RespawnAt then
+					self:_spawn(m, p)
+				end
+			end
+			if now >= m.EndsAt then
+				self:finish(m, "time")
+			end
+		end
+	end
+end
+
+function MatchService:computeRewards(m: Match)
+	local now = self.clock()
+	local rows = {}
+	for _, p in self:active(m) do
+		table.insert(rows, p)
+	end
+	table.sort(rows, function(a, b)
+		if a.Score ~= b.Score then
+			return a.Score > b.Score
+		end
+		if a.Downs ~= b.Downs then
+			return a.Downs < b.Downs
+		end
+		return a.JoinedAt < b.JoinedAt
+	end)
+	local out = {}
+	for i, p in rows do
+		local played = now - p.JoinedAt
+		local reward = R.Participation
+		if played >= R.MinPlaySeconds then
+			reward += R.Placement[i] or 0
+			reward += math.min(p.KOs * R.PerKO, R.KOCap)
+		end
+		table.insert(out, { p = p, Rank = i, Reward = reward })
+	end
+	return out
+end
+
+function MatchService:finish(m: Match, reason: string)
+	if m.Finished then
+		return
+	end
+	m.Finished = true
+	local results = {}
+	for _, r in self:computeRewards(m) do
+		local p = r.p
+		local claimed = false
+		if self.economy then
+			claimed = self.economy:grantMatchReward(p.player, m.MatchId, r.Reward, function(prof)
+				prof.Stats.Matches += 1
+				prof.Stats.KOs += p.KOs
+				if r.Rank == 1 then
+					prof.Stats.Wins += 1
+				end
+			end)
+		end
+		table.insert(results, {
+			UserId = p.UserId,
+			Name = p.Name,
+			KOs = p.KOs,
+			Downs = p.Downs,
+			Score = p.Score,
+			Rank = r.Rank,
+			Reward = r.Reward,
+			Claimed = claimed,
+		})
+	end
+	local members = self:members(m)
+	for _, plr in members do
+		self.byPlayer[plr] = nil
+		if self.combat then
+			self.combat:forget(plr)
+		end
+		if self.arena then
+			self.arena:returnToLobby(plr)
+		end
+	end
+	if self.net then
+		self.net:fireList(members, "MatchState", { state = "Results", matchId = m.MatchId, reason = reason, results = results })
+	end
+	self.matches[m.Room.Id] = nil
+	if self.rooms then
+		self.rooms:matchEnded(m.Room)
+	end
+	return results
+end
+
+return MatchService

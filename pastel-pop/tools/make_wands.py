@@ -293,9 +293,54 @@ def unicorn_scepter():
 WANDS = dict(heart_wand=heart_wand, bubble_rod=bubble_rod, candy_burst=candy_burst, star_rod=star_rod,
              moon_bow=moon_bow, dream_bell=dream_bell, rainbow_prism=rainbow_prism, unicorn_scepter=unicorn_scepter)
 
+# ---------------------------------------------------------------- ステージ小物（1つの GLB にまとめる）
+def props():
+    out = {}
+    # とんがり屋根（円すい、少しふくらみ）
+    prof = [(0, 0)] + [(0.5 * (1 - t) ** 0.85, t) for t in np.linspace(0, 1, 24)]
+    prof[0] = (0, 0)
+    prof.insert(1, (0.5, 0))
+    out['cone'] = [lathe(prof, seg=32)]
+    out['heart'] = [puffy(heart(0.5), 0.12, 0.12, grid=0.04)]
+    out['star'] = [puffy(star(0.5), 0.12, 0.12, grid=0.04)]
+    out['crescent'] = [puffy(crescent(0.5), 0.1, 0.1, grid=0.04)]
+    out['ring'] = [trimesh.creation.torus(0.45, 0.05, 48, 10)]
+    # もこもこ雲（球の集まり）
+    blobs = [(0, 0, 0, 0.32), (0.3, 0.05, 0, 0.26), (-0.3, 0.02, 0, 0.25), (0.12, 0.22, 0, 0.24), (-0.14, 0.2, 0.02, 0.22), (0.5, -0.04, 0, 0.17), (-0.5, -0.05, 0, 0.16)]
+    out['cloud'] = [trimesh.util.concatenate([ball(r, (x, y, z)) for x, y, z, r in blobs])]
+    # うずまきキャンディ：土台の円盤＋らせんの帯（別パーツ＝別の色）
+    disc = trimesh.creation.cylinder(radius=0.5, height=0.12, sections=64)
+    out['swirl_base'] = [disc]
+    pts = []
+    for t in np.linspace(0, 1, 220):
+        a = t * 3.2 * 2 * math.pi
+        r = 0.04 + 0.42 * t
+        pts.append((r * math.cos(a), r * math.sin(a)))
+    from shapely.geometry import LineString
+    band = LineString(pts).buffer(0.045, cap_style=1)
+    sw = puffy(band, 0.13, 0.015, grid=0.03)
+    out['swirl_band'] = [sw]
+    # 旗
+    fl = Polygon([(0, 0), (0.9, -0.2), (0.75, -0.35), (0.95, -0.55), (0, -0.5)]).buffer(0.03)
+    out['flag'] = [puffy(fl, 0.04, 0.02, grid=0.05)]
+    return out
+
+
+WANDS_PROPS = props
+
+
 if __name__ == '__main__':
     import sys
     os.makedirs(OUT, exist_ok=True)
+    if sys.argv[1:] == ['props']:
+        scene = trimesh.Scene()
+        for col, ms in props().items():
+            m = trimesh.util.concatenate(ms)
+            # 各小物は 原点中心・大きさ1 くらいにそろえる（Roblox 側で Size を決める）
+            scene.add_geometry(m, node_name=col, geom_name=col)
+        scene.export(f'{OUT}/props.glb')
+        print('props ok')
+        sys.exit(0)
     for name in (sys.argv[1:] or WANDS):
         parts = WANDS[name]()
         scene = trimesh.Scene()
