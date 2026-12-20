@@ -249,8 +249,17 @@ function FC:touchJump()
 	if not hum or self.frozen then
 		return
 	end
+	-- hum.Jump は Roblox の そうさ部品が 毎フレーム 上書きするので、じぶんで とばす
 	self.jumpHeld = false
-	hum.Jump = true
+	local _, _, root = self:parts()
+	local now = os.clock()
+	local st = hum:GetState()
+	local air = st == Enum.HumanoidStateType.Freefall or st == Enum.HumanoidStateType.Jumping or hum.FloorMaterial == Enum.Material.Air
+	if not air and root and now >= self.stunUntil and now - self.lastJump > 0.18 then
+		hum:ChangeState(Enum.HumanoidStateType.Jumping)
+		local v = root.AssemblyLinearVelocity
+		root.AssemblyLinearVelocity = Vector3.new(v.X, MV.JumpPower, 0)
+	end
 	self:_jumpRequest()
 end
 
