@@ -31,10 +31,16 @@ ctx.ui = UI.new(ctx)
 local net = ctx.net
 local ui = ctx.ui
 
+local tutorialShown = false
 local function applyProfile(p: any)
 	if typeof(p) ~= "table" then
 		return
 	end
+	local prof = ctx.state.profile or {}
+	for k, v in p do
+		prof[k] = v
+	end
+	ctx.state.profile = prof
 	if p.Coins then
 		ctx.state.coins = p.Coins
 		ui:setCoins(p.Coins)
@@ -43,49 +49,192 @@ local function applyProfile(p: any)
 		ctx.state.job = p.Job
 		ui:setJob(p.Job)
 	end
+	if typeof(p.Settings) == "table" then
+		local on = p.Settings.Music ~= false
+		ctx.fx:setMusic(on)
+		ui:setMusic(on)
+	end
+	if p.Tutorial == false and not tutorialShown then
+		tutorialShown = true
+		task.delay(1.5, function()
+			ui:showTutorial()
+		end)
+	end
+	ui:refreshShop()
 end
 
-local ERR = {
-	IN_MATCH = "しあい中は かえられないよ",
-	LOADING = "よみこみ中… すこし まってね",
-	BAD_JOB = "そのタイプは えらべないよ",
-	RATE_LIMITED = "ちょっと まってね",
-	NETWORK = "つうしんが うまく いかなかった",
-}
+local function call(name: string, ...): any
+	local res = net:invoke(name, ...)
+	if not res.ok then
+		ui:error(res.err)
+	end
+	return res
+end
 
 function ctx:selectJob(id: string)
 	if id == self.state.job then
 		return
 	end
-	local res = net:invoke("SelectJob", id)
+	local res = call("SelectJob", id)
 	if res.ok then
 		applyProfile(res.profile)
 		local jc = JobConfig.get(id)
 		if jc then
-			ui:notice(jc.Icon .. " " .. jc.Name .. " に 変異！")
+			ui:notice(jc.Name .. " に 変異！")
 		end
-	else
-		ui:notice(ERR[res.err] or "できなかった")
 	end
 end
 
-function ctx:joinQueue()
-	local res = net:invoke("JoinQueue")
-	if not res.ok then
-		ui:notice(ERR[res.err] or "いまは さんか できないよ")
+function ctx:refreshRooms()
+	local res = net:invoke("GetRooms")
+	if res.ok then
+		ui:setRooms(res.rooms)
 	end
 end
 
-function ctx:leaveQueue()
-	net:invoke("LeaveQueue")
-	ui:setQueue({ inQueue = false })
+function ctx:roomCreate(id: number, stageId: string, max: number, bots: boolean)
+	if call("RoomCreate", id, stageId, max, bots).ok then
+		ui:closeAll()
+		ui:notice(("🚪 ROOM %d を つくったよ！ 友だちを まとう"):format(id))
+	end
 end
+
+function ctx:roomJoin(id: number)
+	if call("RoomJoin", id).ok then
+		ui:closeAll()
+		ui:notice(("🚪 ROOM %d に 入った！「じゅんび OK」を おしてね"):format(id))
+	end
+end
+
+function ctx:roomLeave()
+	call("RoomLeave")
+end
+
+function ctx:roomReady(on: boolean)
+	call("RoomReady", on)
+end
+
+function ctx:roomStart()
+	call("RoomStart")
+end
+
+function ctx:buyAura(id: string)
+	local res = call("BuyAura", id)
+	if res.ok then
+		applyProfile(res.profile)
+		ctx.fx:play("cheer", 1.2, 0.5)
+		ui:notice("✨ オーラを ゲット！")
+	end
+end
+
+function ctx:equipAura(id: string)
+	local res = call("EquipAura", id)
+	if res.ok then
+		applyProfile(res.profile)
+	end
+end
+
+function ctx:setMusic(on: boolean)
+	ctx.fx:setMusic(on)
+	ui:setMusic(on)
+	net:invoke("SetMusic", on)
+end
+
+function ctx:tutorialDone()
+	local prof = ctx.state.profile
+	if prof and prof.Tutorial == false then
+		prof.Tutorial = true
+		net:invoke("TutorialDone")
+	end
+end
+
+-- ロビーの ゲート：へやの ようすを 書く ＆ 前に 立ったら ボタンを 出す
+local gates: { [number]: { part: BasePart, label: TextLabel?, portal: BasePart? } } = {}
+local function findGates()
+	local lobby = workspace:FindFirstChild("Stages") and workspace.Stages:FindFirstChild("Lobby")
+	if not lobby then
+		return
+	end
+	for _, d in lobby:GetDescendants() do
+		local id = d:GetAttribute("GateId")
+		if typeof(id) == "number" and d:IsA("BasePart") then
+			local g = gates[id] or { part = d }
+			if d.Name == "GatePortal" then
+				g.portal = d
+				g.part = d
+			elseif d.Name == "GateSign" then
+				g.label = d:FindFirstChildWhichIsA("TextLabel", true)
+			end
+			gates[id] = g
+		end
+	end
+end
+
+local GATE_COLOR = { Empty = Color3.fromRGB(120, 120, 140), Recruiting = Color3.fromRGB(110, 255, 90), InMatch = Color3.fromRGB(255, 70, 80) }
+function ctx:updateGates(list: { any })
+	findGates()
+	for _, r in list do
+		local g = gates[r.id]
+		if g then
+			if g.label then
+				if r.state == "Empty" then
+					g.label.Text = ("ROOM %d\nあき"):format(r.id)
+				elseif r.state == "InMatch" then
+					g.label.Text = ("ROOM %d\nたいせん中"):format(r.id)
+				else
+					g.label.Text = ("ROOM %d\nぼしゅう中 %d/%d"):format(r.id, r.count, r.max)
+				end
+			end
+			if g.portal then
+				g.portal.Color = GATE_COLOR[r.state] or GATE_COLOR.Empty
+			end
+		end
+	end
+end
+
+task.spawn(function()
+	while true do
+		task.wait(0.25)
+		local near = nil
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root and ui.mode == "lobby" and not ui.myRoom then
+			findGates()
+			for id, g in gates do
+				if g.portal and math.abs(root.Position.X - g.portal.Position.X) < 4 and math.abs(root.Position.Y - g.portal.Position.Y) < 7 then
+					near = id
+				end
+			end
+		end
+		ui:setGatePrompt(near)
+	end
+end)
 
 ----------------------------------------------------------------- サーバーから
 net:on("ProfileChanged", applyProfile)
 
+-- 奥義：カットインと カメラの よせ
+function ctx:onUlt(id: number, job: string, model: Model?)
+	local mv = JobConfig.move(job, "ult")
+	if not mv then
+		return
+	end
+	local who = ""
+	for _, f in ctx.state.fighters or {} do
+		if f.id == id then
+			who = f.name
+		end
+	end
+	ui:ultBanner(job, mv.Name, id == myId, who)
+	ctx.cam:focus(model, mv.Startup + 0.35)
+end
+
 net:on("Fighters", function(info: any)
 	ctx.state.fighters = info.list or {}
+	for _, f in ctx.state.fighters do
+		if f.id == myId then
+			ctx.state.meter = f.meter or 0
+		end
+	end
 	ui:setFighters(ctx.state.fighters)
 end)
 
@@ -94,7 +243,10 @@ net:on("Swing", function(info: any)
 	local root = m and m:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local mv = JobConfig.move(info.job, info.key)
 	if root and mv then
-		ctx.fx:swing(root.Position, info.job, info.key, info.facing)
+		ctx.fx:swing(root.Position, info.job, info.key, info.facing, m)
+		if info.key == "ult" then
+			ctx:onUlt(info.id, info.job, m)
+		end
 		Pose.play(m, mv.Fx or "punch", mv.Startup, mv.Active, mv.Recovery)
 	end
 end)
@@ -143,7 +295,6 @@ end)
 net:on("MatchState", function(info: any)
 	if info.state == "countdown" then
 		ui:setMode("match")
-		ui:setQueue({ inQueue = false })
 		ctx.fighter:setFrozen(true, (info.t or 3) + 0.6)
 		ctx.fighter:setCenter(info.center)
 		local st = StageConfig.get(info.stageId)
@@ -171,8 +322,12 @@ net:on("MatchState", function(info: any)
 	end
 end)
 
-net:on("Queue", function(info: any)
-	ui:setQueue(info)
+net:on("Rooms", function(list: any)
+	ui:setRooms(list)
+end)
+
+net:on("MyRoom", function(info: any)
+	ui:setMyRoom(info)
 end)
 
 net:on("Results", function(info: any)
@@ -195,6 +350,7 @@ end)
 
 ----------------------------------------------------------------- はじめ
 ctx.fx:playBgm("lobby")
+ui:introTitle()
 ctx.cam:setArena("lobby", StageConfig.LobbyCenter, StageConfig.Lobby.Blast)
 ctx.fighter:setCenter(StageConfig.LobbyCenter)
 task.spawn(function()
@@ -202,6 +358,7 @@ task.spawn(function()
 		local res = net:invoke("GetProfile")
 		if res.ok then
 			applyProfile(res.profile)
+			ctx:refreshRooms()
 			return
 		end
 		task.wait(1)

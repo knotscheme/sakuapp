@@ -47,9 +47,10 @@ StageConfig.List = {
 StageConfig.Lobby = {
 	Id = "lobby",
 	Name = "研究所の くんれん室",
-	Main = { W = 90, H = 6 },
-	Soft = { { X = -26, Y = 12, W = 18 }, { X = 26, Y = 12, W = 18 } },
-	Blast = { X = 110, Top = 100, Bottom = -45 },
+	Main = { W = 120, H = 6 },
+	Soft = { { X = -28, Y = 13, W = 16 }, { X = 28, Y = 13, W = 16 }, { X = 0, Y = 24, W = 18 } },
+	Blast = { X = 140, Top = 100, Bottom = -45 },
+	Gates = { -48, -16, 16, 48 },
 	Spawns = { Vector2.new(-6, 6), Vector2.new(6, 6), Vector2.new(-14, 6), Vector2.new(14, 6) },
 	Theme = "lobby",
 }

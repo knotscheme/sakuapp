@@ -26,6 +26,12 @@ function Cam.new(ctx: any)
 	return self
 end
 
+-- 奥義の ときに 少しだけ よる
+function Cam:focus(model: Model?, t: number)
+	self.focusModel = model
+	self.focusUntil = os.clock() + t
+end
+
 function Cam:setArena(mode: string, center: Vector3, blast: any)
 	self.mode = mode
 	self.center = center
@@ -105,6 +111,14 @@ function Cam:_step(dt: number)
 	else
 		dist = 30
 		target = Vector3.new(mid.X, mid.Y + 4, c.Z)
+	end
+	local fm = self.focusModel
+	if fm and os.clock() < (self.focusUntil or 0) then
+		local fr = fm:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if fr then
+			target = target:Lerp(Vector3.new(fr.Position.X, fr.Position.Y + 2, c.Z), 0.75)
+			dist = math.min(dist, 24)
+		end
 	end
 	local want = CFrame.lookAt(target + Vector3.new(0, dist * 0.12, dist), target)
 	if not self.cur then

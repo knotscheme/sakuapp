@@ -115,6 +115,7 @@ function FC:_bindInput()
 		end
 	end
 	ContextActionService:BindAction("HA_Attack", act("attack"), false, Enum.KeyCode.J, Enum.KeyCode.ButtonX, Enum.UserInputType.MouseButton1)
+	ContextActionService:BindAction("HA_Ult", act("ult"), false, Enum.KeyCode.L, Enum.KeyCode.Q, Enum.KeyCode.ButtonR1, Enum.KeyCode.ButtonL1)
 	ContextActionService:BindAction("HA_Special", act("special"), false, Enum.KeyCode.K, Enum.KeyCode.E, Enum.KeyCode.ButtonY, Enum.KeyCode.ButtonB, Enum.UserInputType.MouseButton2)
 	UserInputService.JumpRequest:Connect(function()
 		self:_jumpRequest()
@@ -154,7 +155,12 @@ end
 -- UI の ボタンからも よばれる
 function FC:press(kind: string)
 	local key
-	if kind == "attack" then
+	if kind == "ult" then
+		if (self.ctx.state.meter or 0) < 100 then
+			return
+		end
+		key = "ult"
+	elseif kind == "attack" then
 		if self.up then
 			key = "up"
 		elseif self.moveX ~= 0 then
@@ -198,7 +204,11 @@ function FC:_tryAttack(key: string)
 		self.airJumps = 0
 	end
 	Pose.play(player.Character, mv.Fx or "punch", mv.Startup, mv.Active, mv.Recovery)
-	self.ctx.fx:swing(root.Position, self.ctx.state.job, key, self.facing)
+	self.ctx.fx:swing(root.Position, self.ctx.state.job, key, self.facing, player.Character)
+	if key == "ult" then
+		self.ctx.state.meter = 0
+		self.ctx:onUlt(player.UserId, self.ctx.state.job, player.Character)
+	end
 	self.ctx.net:send("Attack", key, self.facing, self.seq)
 end
 

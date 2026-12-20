@@ -53,6 +53,7 @@ export type Fighter = {
 	launchCheck: { t: number, p0: Vector3, v: Vector3 }?,
 	spawnIndex: number,
 	dummy: boolean?,
+	meter: number,
 }
 
 local function isBot(x: any): boolean
@@ -118,6 +119,7 @@ function FighterService:add(plr: any, job: string, arena: any, center: Vector3, 
 		lastSeq = -1,
 		launchCheck = nil,
 		spawnIndex = 1,
+		meter = 0,
 	}
 	self.byPlayer[plr] = f
 	self.dirty[arena] = true
@@ -265,6 +267,15 @@ function FighterService:attack(plr: any, key: string, facing: number, seq: numbe
 	if now < f.busyUntil - L.Grace or now < f.hitstunUntil - L.Grace then
 		return false, "BUSY"
 	end
+	if key == "ult" then
+		if f.meter < JobConfig.Ult.Max or f.dummy then
+			return false, "NO_METER"
+		end
+		f.meter = 0
+		-- 奥義の ためている あいだは むてき
+		f.invulnUntil = math.max(f.invulnUntil, now + mv.Startup)
+		self.dirty[f.arena] = true
+	end
 	f.lastSeq = seq
 	if facing ~= 0 then
 		f.facing = facing
@@ -321,6 +332,12 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 	local job = JobConfig.get(vic.job)
 	local weight = job and job.Weight or 100
 	vic.pct = math.min(999, vic.pct + mv.Damage)
+	local U = JobConfig.Ult
+	if not att.dummy and att.arena ~= nil then
+		att.meter = math.min(U.Max, att.meter + mv.Damage * U.PerDamageDealt)
+	end
+	vic.meter = math.min(U.Max, vic.meter + mv.Damage * U.PerDamageTaken)
+	self.dirty[att.arena] = true
 	local speed, stun = Combat.launch(mv.Base, mv.Growth, mv.Damage, vic.pct, weight)
 	local dir = Combat.dir(mv.Angle, facing)
 	local vel = dir * speed
@@ -514,7 +531,7 @@ function FighterService:snapshot(arena: any)
 	local list = {}
 	for _, f in self.byPlayer do
 		if f.arena == arena then
-			table.insert(list, { id = f.id, name = f.name, job = f.job, pct = f.pct, stocks = f.stocks, bot = f.isBot, dead = f.dead, out = f.out, kos = f.kos, dummy = f.dummy })
+			table.insert(list, { id = f.id, name = f.name, job = f.job, pct = f.pct, meter = math.floor(f.meter), stocks = f.stocks, bot = f.isBot, dead = f.dead, out = f.out, kos = f.kos, dummy = f.dummy })
 		end
 	end
 	table.sort(list, function(a, b)

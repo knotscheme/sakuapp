@@ -134,11 +134,39 @@ function StageService:_theme(f: Folder, center: Vector3, st: any)
 	if th == "lab" or th == "lobby" then
 		backdrop(f, center, Art.Bg.lab)
 		for _, sx in { -1, 1 } do
-			tank(f, center + Vector3.new(sx * 44, -8, -18), 16)
+			tank(f, center + Vector3.new(sx * (th == "lobby" and 66 or 44), -8, -18), 16)
 			deco(part(f, "Rail", Vector3.new(30, 0.6, 0.6), CFrame.new(center + Vector3.new(sx * 18, 3, -8.6)), rgb(90, 100, 115), Enum.Material.Metal))
 		end
 		if th == "lobby" then
-			local sign = deco(part(f, "Sign", Vector3.new(44, 15, 0.6), CFrame.new(center + Vector3.new(0, 30, -24)), rgb(20, 10, 30)))
+			-- へやの ゲート（Z を すこし おくに。前を とおれる）
+			for i, gx in st.Gates or {} do
+				local base = center + Vector3.new(gx, 0, -6)
+				for _, sx in { -1, 1 } do
+					deco(part(f, "GatePost", Vector3.new(1.6, 14, 1.6), CFrame.new(base + Vector3.new(sx * 5, 7, 0)), rgb(70, 80, 95), Enum.Material.Metal))
+					deco(part(f, "GateLight", Vector3.new(0.4, 13, 0.4), CFrame.new(base + Vector3.new(sx * 4.1, 7, 0.9)), rgb(110, 255, 90), Enum.Material.Neon))
+				end
+				deco(part(f, "GateTop", Vector3.new(12, 1.6, 1.8), CFrame.new(base + Vector3.new(0, 14.4, 0)), rgb(70, 80, 95), Enum.Material.Metal))
+				local portal = deco(part(f, "GatePortal", Vector3.new(8.4, 12.6, 0.3), CFrame.new(base + Vector3.new(0, 6.6, -0.2)), rgb(120, 120, 140), Enum.Material.Neon))
+				portal.Transparency = 0.45
+				portal:SetAttribute("GateId", i)
+				local sign = deco(part(f, "GateSign", Vector3.new(11, 4.2, 0.3), CFrame.new(base + Vector3.new(0, 17.6, 0)), rgb(30, 15, 50), Enum.Material.SmoothPlastic))
+				sign:SetAttribute("GateId", i)
+				local sg = Instance.new("SurfaceGui")
+				sg.Face = Enum.NormalId.Back
+				sg.CanvasSize = Vector2.new(330, 126)
+				sg.LightInfluence = 0
+				sg.Parent = sign
+				local t = Instance.new("TextLabel")
+				t.Size = UDim2.fromScale(1, 1)
+				t.BackgroundTransparency = 1
+				t.Font = Enum.Font.GothamBlack
+				t.TextScaled = true
+				t.TextColor3 = rgb(255, 230, 90)
+				t.TextStrokeTransparency = 0
+				t.Text = ("ROOM %d\nあき"):format(i)
+				t.Parent = sg
+			end
+			local sign = deco(part(f, "Sign", Vector3.new(44, 15, 0.6), CFrame.new(center + Vector3.new(0, 38, -24)), rgb(20, 10, 30)))
 			sign.Transparency = 1
 			local sg = Instance.new("SurfaceGui")
 			sg.Face = Enum.NormalId.Back

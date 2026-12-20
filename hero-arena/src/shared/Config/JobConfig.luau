@@ -36,7 +36,10 @@ export type Job = {
 	Moves: { [string]: Move },
 }
 
-JobConfig.MoveKeys = { "attack", "side", "up", "special", "recover" }
+JobConfig.MoveKeys = { "attack", "side", "up", "special", "recover", "ult" }
+
+-- 奥義ゲージ（当てる・当てられると たまる）
+JobConfig.Ult = { Max = 100, PerDamageDealt = 1.6, PerDamageTaken = 0.9 }
 
 JobConfig.List = {
 	{
@@ -53,6 +56,7 @@ JobConfig.List = {
 			side = { Name = "ビッグクロー", Startup = 0.2, Active = 0.12, Recovery = 0.35, Damage = 13, Base = 34, Growth = 90, Angle = 38, Hit = { X = 4, Y = 0.3, R = 3 }, Lunge = 18, Heavy = true, Fx = "slash" },
 			up = { Name = "クローアッパー", Startup = 0.12, Active = 0.14, Recovery = 0.26, Damage = 9, Base = 32, Growth = 70, Angle = 88, Hit = { X = 0.8, Y = 3.5, R = 3 }, Fx = "slashUp" },
 			special = { Name = "とびかかり", Startup = 0.15, Active = 0.18, Recovery = 0.35, Damage = 10, Base = 30, Growth = 60, Angle = 30, Hit = { X = 2.5, Y = 0.3, R = 2.8 }, Lunge = 60, Fx = "dash" },
+			ult = { Name = "ビースト・ラッシュ", Startup = 0.3, Active = 0.35, Recovery = 0.45, Damage = 24, Base = 60, Growth = 120, Angle = 40, Hit = { X = 4, Y = 0.5, R = 4.6 }, Lunge = 75, Heavy = true, Fx = "ultBeast" },
 			recover = { Name = "ワイルドジャンプ", Startup = 0.08, Active = 0.3, Recovery = 0.4, Damage = 7, Base = 28, Growth = 40, Angle = 80, Hit = { X = 1.5, Y = 1.5, R = 3 }, SelfVel = { X = 8, Y = 75 }, Fx = "slashUp" },
 		},
 	},
@@ -70,6 +74,7 @@ JobConfig.List = {
 			side = { Name = "フレイムバースト", Startup = 0.26, Active = 0.1, Recovery = 0.4, Damage = 15, Base = 36, Growth = 95, Angle = 40, Hit = { X = 4.5, Y = 0.5, R = 3.2 }, Heavy = true, Fx = "burst" },
 			up = { Name = "ほのおの はしら", Startup = 0.14, Active = 0.12, Recovery = 0.28, Damage = 10, Base = 30, Growth = 75, Angle = 90, Hit = { X = 0, Y = 4, R = 3.2 }, Fx = "pillar" },
 			special = { Name = "ファイアボール", Startup = 0.18, Active = 0, Recovery = 0.3, Damage = 8, Base = 26, Growth = 35, Angle = 30, Proj = { Speed = 70, Life = 1.1, Radius = 1.8 }, Fx = "fireball" },
+			ult = { Name = "メテオ・インフェルノ", Startup = 0.42, Active = 0.25, Recovery = 0.5, Damage = 26, Base = 62, Growth = 118, Angle = 72, Hit = { X = 1, Y = 1, R = 9 }, Heavy = true, Fx = "ultFlame" },
 			recover = { Name = "ジェットフレイム", Startup = 0.1, Active = 0.12, Recovery = 0.45, Damage = 5, Base = 25, Growth = 30, Angle = 80, Hit = { X = 0, Y = 0.5, R = 3.2 }, SelfVel = { X = 10, Y = 85 }, Fx = "magic" },
 		},
 	},
@@ -88,6 +93,7 @@ JobConfig.List = {
 			up = { Name = "マグネアッパー", Startup = 0.1, Active = 0.12, Recovery = 0.26, Damage = 10, Base = 32, Growth = 75, Angle = 88, Hit = { X = 1.2, Y = 3, R = 2.8 }, Fx = "punchUp" },
 			-- 引きよせ：うしろむき（180度）＝ じぶんの ほうへ 引っぱる
 			special = { Name = "マグネプル", Startup = 0.16, Active = 0.16, Recovery = 0.3, Damage = 3, Base = 46, Growth = 0, Angle = 170, Hit = { X = 9, Y = 0.5, R = 4.2 }, Fx = "pull" },
+			ult = { Name = "グラビティ・クラッシュ", Startup = 0.45, Active = 0.25, Recovery = 0.5, Damage = 25, Base = 64, Growth = 115, Angle = 45, Hit = { X = 2, Y = 1, R = 10 }, Heavy = true, Fx = "ultMagnet" },
 			recover = { Name = "マグネリフト", Startup = 0.06, Active = 0.25, Recovery = 0.42, Damage = 6, Base = 28, Growth = 40, Angle = 85, Hit = { X = 0.5, Y = 1.2, R = 3 }, SelfVel = { X = 6, Y = 82 }, Fx = "repel" },
 		},
 	},

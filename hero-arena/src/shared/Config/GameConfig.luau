@@ -53,6 +53,11 @@ GameConfig.Match = {
 	Arenas = 4, -- 同時に できる しあい
 }
 
+-- へや（ロビーの ゲート）
+GameConfig.Rooms = {
+	Count = 4, -- = しあい会場の 数
+}
+
 GameConfig.Rewards = {
 	Play = 10,
 	KO = 5,

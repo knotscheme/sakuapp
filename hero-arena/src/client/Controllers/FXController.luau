@@ -8,6 +8,7 @@ local Debris = game:GetService("Debris")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
 local Snd = require(Shared:WaitForChild("Snd"))
+local MoveFX = require(script.Parent:WaitForChild("MoveFX"))
 
 local FX = {}
 FX.__index = FX
@@ -36,6 +37,7 @@ function FX.new()
 	self.folder = Instance.new("Folder")
 	self.folder.Name = "FX"
 	self.folder.Parent = workspace
+	MoveFX.setFolder(self.folder)
 	self.projs = {} :: { [number]: { part: BasePart, vel: Vector3, ends: number } }
 	self.shake = 0
 	RunService.Heartbeat:Connect(function(dt)
@@ -57,6 +59,11 @@ function FX:play(name: string, speedMul: number?, vol: number?)
 	Debris:AddItem(c, 5)
 end
 
+function FX:setMusic(on: boolean)
+	self.musicOn = on
+	self.bgm.Volume = on and (self.bgmVol or 0.25) or 0
+end
+
 function FX:playBgm(name: string)
 	if self.bgmName == name then
 		return
@@ -72,7 +79,8 @@ function FX:playBgm(name: string)
 	end
 	self.bgm:Stop()
 	self.bgm.SoundId = b.id
-	self.bgm.Volume = b.vol
+	self.bgmVol = b.vol
+	self.bgm.Volume = self.musicOn == false and 0 or b.vol
 	self.bgm.Looped = name ~= "results"
 	self.bgm.TimePosition = 0
 	self.bgm:Play()
@@ -114,59 +122,58 @@ local function burst(at: Vector3, color: Color3, n: number, speed: number, size:
 	Debris:AddItem(p, 1)
 end
 
--- わざの 光（ふりの まるい わ）
-function FX:swing(rootPos: Vector3, job: string, key: string, facing: number)
+-- わざの 見た目（タイプごと）
+function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, model: Model?)
 	local mv = JobConfig.move(job, key)
 	local jc = JobConfig.get(job)
 	if not mv or not jc then
 		return
 	end
-	local color = jc.Color
 	local delayT = mv.Startup
 	local fxName = mv.Fx
+	local isUlt = key == "ult"
 	-- 音
-	if fxName == "fireball" or fxName == "burst" or fxName == "pillar" or fxName == "magic" then
+	if isUlt then
+		self:play("charge", 1, 1)
+		task.delay(delayT * 0.9, function()
+			self:play(job == "magnet" and "zap" or (job == "beast" and "claw" or "fire"), 0.8, 1.2)
+			self:play("bigBoom", 1, 0.9)
+		end)
+	elseif fxName == "fireball" or fxName == "burst" or fxName == "pillar" or fxName == "magic" then
 		task.delay(delayT * 0.6, function()
 			self:play("fire", 1, 0.8)
 		end)
-	elseif fxName == "pull" or fxName == "repel" then
+	elseif fxName == "pull" or fxName == "repel" or fxName == "punch" or fxName == "punchUp" then
 		task.delay(delayT * 0.6, function()
-			self:play("magnet")
+			self:play(fxName == "punch" and "punchSwing" or "magnet")
+			if fxName == "repel" or fxName == "pull" then
+				self:play("zap", 1.1, 0.6)
+			end
 		end)
-	elseif fxName == "punch" or fxName == "punchUp" or fxName == "dash" then
+	elseif fxName == "slash" or fxName == "slashUp" or fxName == "dash" then
 		task.delay(delayT * 0.6, function()
-			self:play("punchSwing")
+			self:play("claw", 0.95 + math.random() * 0.15, 0.8)
 		end)
 	else
 		task.delay(delayT * 0.6, function()
 			self:play("swing")
 		end)
 	end
-	if not mv.Hit then
-		return
+	if isUlt then
+		MoveFX.charge(model, jc.Color, delayT)
+		self.shake = math.max(self.shake, 0.4)
 	end
 	task.delay(delayT, function()
-		local c = rootPos + Vector3.new(mv.Hit.X * facing, mv.Hit.Y, 1.5)
-		local r = mv.Hit.R
-		-- 円盤を カメラの ほうに むける
-		local disc = part(Vector3.new(0.2, r * 1.2, r * 1.2), CFrame.new(c) * CFrame.Angles(0, math.rad(90), 0), color, Enum.PartType.Cylinder)
-		disc.Transparency = 0.35
-		disc.Parent = self.folder
-		TweenService:Create(disc, TweenInfo.new(math.max(0.12, mv.Active + 0.08), Enum.EasingStyle.Quad), { Size = Vector3.new(0.2, r * 2.4, r * 2.4), Transparency = 1 }):Play()
-		Debris:AddItem(disc, 0.5)
-		if fxName == "pull" then
-			-- 引きよせ：外から 内へ ちぢむ わ
-			local ring = part(Vector3.new(0.2, r * 3, r * 3), CFrame.new(c) * CFrame.Angles(0, math.rad(90), 0), rgb(110, 190, 255), Enum.PartType.Cylinder)
-			ring.Transparency = 0.6
-			ring.Parent = self.folder
-			TweenService:Create(ring, TweenInfo.new(0.25), { Size = Vector3.new(0.2, 0.5, 0.5), Transparency = 1 }):Play()
-			Debris:AddItem(ring, 0.4)
-		elseif fxName == "pillar" then
-			local pil = part(Vector3.new(r * 1.6, 12, 1), CFrame.new(rootPos + Vector3.new(0, 6, 0)), rgb(255, 150, 40))
-			pil.Transparency = 0.3
-			pil.Parent = self.folder
-			TweenService:Create(pil, TweenInfo.new(0.35), { Transparency = 1, Size = Vector3.new(r * 0.4, 16, 1) }):Play()
-			Debris:AddItem(pil, 0.5)
+		-- 前に つっこむ わざは 今の いちで 出す
+		local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local base = (root and (mv.Lunge or mv.SelfVel)) and root.Position or rootPos
+		local hit = mv.Hit or { X = 2, Y = 0.5, R = 2 }
+		local c = base + Vector3.new(hit.X * facing, hit.Y, 1)
+		if isUlt then
+			MoveFX.ult(fxName, c, base, facing, hit.R)
+			self.shake = math.max(self.shake, 1.6)
+		else
+			MoveFX.normal(fxName, c, base, facing, hit.R, mv)
 		end
 	end)
 end
@@ -184,12 +191,56 @@ function FX:hit(info: any, isMe: boolean)
 	flash.Parent = self.folder
 	TweenService:Create(flash, TweenInfo.new(0.16), { Size = Vector3.new(0.2, heavy and 9 or 5, heavy and 9 or 5), Transparency = 1 }):Play()
 	Debris:AddItem(flash, 0.3)
+	MoveFX.hit(info.job, pos, heavy)
+	if heavy then
+		self:comic(pos, info.job)
+	end
 	if info.fx == "fireball" then
 		self:play("fireHit")
 	else
 		self:play(heavy and "heavy" or "hit", 0.95 + math.random() * 0.15)
 	end
 	self.shake = math.max(self.shake, math.clamp((info.power or 30) / 160, 0.15, 1.2) * (isMe and 1.3 or 1))
+end
+
+-- アメコミの 文字（BAM! など）
+local WORDS = {
+	beast = { "SLASH!", "RIP!", "GRAAH!" },
+	flame = { "BOOM!", "FWOOSH!", "KABOOM!" },
+	magnet = { "ZAP!", "KZZT!", "BZZT!" },
+}
+function FX:comic(pos: Vector3, job: string?)
+	local list = WORDS[job or ""] or { "BAM!", "POW!", "WHAM!" }
+	local anchor = part(Vector3.new(0.2, 0.2, 0.2), CFrame.new(pos + Vector3.new(math.random(-2, 2), 3, 2)), Color3.new(1, 1, 1))
+	anchor.Transparency = 1
+	anchor.Parent = self.folder
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.fromOffset(200, 90)
+	bb.AlwaysOnTop = true
+	bb.LightInfluence = 0
+	bb.Adornee = anchor
+	bb.Parent = anchor
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.fromScale(0.4, 0.4)
+	t.AnchorPoint = Vector2.new(0.5, 0.5)
+	t.Position = UDim2.fromScale(0.5, 0.5)
+	t.BackgroundTransparency = 1
+	t.Font = Enum.Font.Bangers
+	t.TextScaled = true
+	t.Text = list[math.random(#list)]
+	t.TextColor3 = rgb(255, 230, 60)
+	t.Rotation = math.random(-15, 15)
+	t.Parent = bb
+	local st = Instance.new("UIStroke")
+	st.Thickness = 3
+	st.Color = rgb(200, 30, 40)
+	st.Parent = t
+	TweenService:Create(t, TweenInfo.new(0.15, Enum.EasingStyle.Back), { Size = UDim2.fromScale(1, 1) }):Play()
+	task.delay(0.45, function()
+		TweenService:Create(t, TweenInfo.new(0.25), { TextTransparency = 1 }):Play()
+		TweenService:Create(st, TweenInfo.new(0.25), { Transparency = 1 }):Play()
+	end)
+	Debris:AddItem(anchor, 0.8)
 end
 
 -- KO：画面の はしに 光の柱

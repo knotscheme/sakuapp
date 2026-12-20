@@ -1,0 +1,115 @@
+--!strict
+-- コインで かえる 見た目（つよさは かわらない）
+local CosmeticConfig = {}
+
+local function rgb(r, g, b)
+	return Color3.fromRGB(r, g, b)
+end
+
+export type Aura = { Id: string, Name: string, Price: number, Colors: { Color3 }, Style: string, Order: number }
+
+-- Style: "spark" きらきら / "flame" ほのお / "smoke" けむり / "bolt" いなずま / "orbit" まわる光
+CosmeticConfig.Auras = {
+	{ Id = "none", Name = "なし", Price = 0, Colors = { rgb(255, 255, 255) }, Style = "none", Order = 0 },
+	{ Id = "toxic", Name = "トキシック", Price = 200, Colors = { rgb(110, 255, 90), rgb(40, 160, 40) }, Style = "smoke", Order = 1 },
+	{ Id = "spark", Name = "スパーク", Price = 350, Colors = { rgb(255, 240, 120), rgb(255, 200, 40) }, Style = "spark", Order = 2 },
+	{ Id = "frost", Name = "フロスト", Price = 500, Colors = { rgb(170, 230, 255), rgb(90, 170, 255) }, Style = "spark", Order = 3 },
+	{ Id = "inferno", Name = "インフェルノ", Price = 800, Colors = { rgb(255, 150, 40), rgb(230, 40, 40) }, Style = "flame", Order = 4 },
+	{ Id = "volt", Name = "ボルテージ", Price = 1100, Colors = { rgb(120, 200, 255), rgb(255, 255, 255) }, Style = "bolt", Order = 5 },
+	{ Id = "void", Name = "ヴォイド", Price = 1500, Colors = { rgb(170, 70, 255), rgb(40, 10, 70) }, Style = "smoke", Order = 6 },
+	{ Id = "rainbow", Name = "プリズム", Price = 2500, Colors = { rgb(255, 80, 80), rgb(255, 220, 80), rgb(90, 255, 120), rgb(80, 160, 255), rgb(200, 90, 255) }, Style = "orbit", Order = 7 },
+}
+
+local byId: { [string]: Aura } = {}
+for _, a in CosmeticConfig.Auras do
+	byId[a.Id] = a :: any
+end
+
+function CosmeticConfig.aura(id: any): Aura?
+	if typeof(id) ~= "string" then
+		return nil
+	end
+	return byId[id]
+end
+
+local function seq(colors: { Color3 }): ColorSequence
+	if #colors == 1 then
+		return ColorSequence.new(colors[1])
+	end
+	local kps = {}
+	for i, c in colors do
+		table.insert(kps, ColorSequenceKeypoint.new((i - 1) / (#colors - 1), c))
+	end
+	return ColorSequence.new(kps)
+end
+
+-- キャラに オーラを つける（サーバーで よぶ → みんなに 見える）
+function CosmeticConfig.applyAura(char: Model, id: string)
+	local root = char:FindFirstChild("HumanoidRootPart")
+	if not root then
+		return
+	end
+	local old = root:FindFirstChild("HA_Aura")
+	if old then
+		old:Destroy()
+	end
+	local a = byId[id]
+	if not a or a.Style == "none" then
+		return
+	end
+	local att = Instance.new("Attachment")
+	att.Name = "HA_Aura"
+	att.Position = Vector3.new(0, -1.5, 0)
+	att.Parent = root
+	local em = Instance.new("ParticleEmitter")
+	em.Color = seq(a.Colors)
+	em.LightEmission = 0.8
+	em.LockedToPart = false
+	em.ZOffset = -0.5
+	if a.Style == "flame" then
+		em.Texture = "rbxasset://textures/particles/fire_main.dds"
+		em.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.6), NumberSequenceKeypoint.new(1, 0) })
+		em.Speed = NumberRange.new(3, 6)
+		em.Lifetime = NumberRange.new(0.4, 0.7)
+		em.Rate = 40
+		em.Acceleration = Vector3.new(0, 8, 0)
+		em.SpreadAngle = Vector2.new(25, 25)
+	elseif a.Style == "smoke" then
+		em.Texture = "rbxasset://textures/particles/smoke_main.dds"
+		em.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.2), NumberSequenceKeypoint.new(1, 3) })
+		em.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.4), NumberSequenceKeypoint.new(1, 1) })
+		em.Speed = NumberRange.new(1, 3)
+		em.Lifetime = NumberRange.new(0.8, 1.3)
+		em.Rate = 18
+		em.Acceleration = Vector3.new(0, 4, 0)
+		em.SpreadAngle = Vector2.new(60, 60)
+	elseif a.Style == "bolt" then
+		em.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		em.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.9), NumberSequenceKeypoint.new(1, 0) })
+		em.Speed = NumberRange.new(8, 14)
+		em.Lifetime = NumberRange.new(0.15, 0.3)
+		em.Rate = 50
+		em.SpreadAngle = Vector2.new(180, 180)
+		em.LightEmission = 1
+	elseif a.Style == "orbit" then
+		em.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		em.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.8), NumberSequenceKeypoint.new(1, 0.2) })
+		em.Speed = NumberRange.new(2, 4)
+		em.Lifetime = NumberRange.new(0.8, 1.2)
+		em.Rate = 35
+		em.RotSpeed = NumberRange.new(-180, 180)
+		em.SpreadAngle = Vector2.new(180, 180)
+		em.Acceleration = Vector3.new(0, 3, 0)
+	else
+		em.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		em.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(1, 0) })
+		em.Speed = NumberRange.new(2, 5)
+		em.Lifetime = NumberRange.new(0.5, 0.9)
+		em.Rate = 30
+		em.SpreadAngle = Vector2.new(180, 180)
+		em.Acceleration = Vector3.new(0, 4, 0)
+	end
+	em.Parent = att
+end
+
+return CosmeticConfig

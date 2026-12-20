@@ -11,6 +11,7 @@ local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
 local RemoteRegistry = require(Shared:WaitForChild("Remotes"):WaitForChild("RemoteRegistry"))
 local Mutation = require(Shared:WaitForChild("Mutation"))
+local CosmeticConfig = require(Shared:WaitForChild("Config"):WaitForChild("CosmeticConfig"))
 
 local Services = script.Parent:WaitForChild("Services")
 local DataService = require(Services:WaitForChild("DataService"))
@@ -18,6 +19,7 @@ local StageService = require(Services:WaitForChild("StageService"))
 local FighterService = require(Services:WaitForChild("FighterService"))
 local BotService = require(Services:WaitForChild("BotService"))
 local MatchService = require(Services:WaitForChild("MatchService"))
+local RoomService = require(Services:WaitForChild("RoomService"))
 
 -- たたかう人どうしは すりぬける
 pcall(function()
@@ -61,6 +63,7 @@ botFolder.Name = "Bots"
 botFolder.Parent = workspace
 
 local match: any
+local rooms: any
 local fighters = FighterService.new({
 	net = net,
 	onKO = function(f, by)
@@ -76,6 +79,24 @@ match = MatchService.new({
 	bots = bots,
 	stages = stages,
 	data = data,
+	onFinish = function(m)
+		for _, plr in m.humans do
+			if plr.Parent then
+				refreshStats(plr)
+			end
+		end
+		if m.roomId and rooms then
+			rooms:matchEnded(m.roomId)
+		end
+	end,
+})
+rooms = RoomService.new({
+	net = net,
+	startMatch = function(room)
+		-- へや番号 = しあい会場の 番号
+		local m = match:start(room.Members, { slot = room.Id, stageId = room.StageId, size = room.Max, bots = room.Bots, roomId = room.Id })
+		return m ~= nil
+	end,
 })
 
 local LOBBY, LC, LS = FighterService.lobby()
@@ -105,6 +126,10 @@ local function setupCharacter(plr: Player, char: Model)
 			d.CollisionGroup = "Fighters"
 		end
 	end)
+	local prof = data:get(plr)
+	if prof then
+		CosmeticConfig.applyAura(char, prof.Aura)
+	end
 	if f then
 		Mutation.apply(char, f.job)
 		task.defer(function()
@@ -116,7 +141,37 @@ local function setupCharacter(plr: Player, char: Model)
 end
 
 local function profileView(p: any)
-	return { Coins = p.Coins, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats }
+	return { Coins = p.Coins, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Settings = p.Settings, Tutorial = p.Tutorial }
+end
+
+-- ランキング（プレイヤー一覧の となりに 出る）
+local function setupStats(plr: Player, p: any)
+	local ls = Instance.new("Folder")
+	ls.Name = "leaderstats"
+	local w = Instance.new("IntValue")
+	w.Name = "🏆 勝ち"
+	w.Value = p.Stats.Wins
+	w.Parent = ls
+	local k = Instance.new("IntValue")
+	k.Name = "💥 KO"
+	k.Value = p.Stats.KOs
+	k.Parent = ls
+	ls.Parent = plr
+end
+
+local function refreshStats(plr: Player)
+	local p = data:get(plr)
+	local ls = plr:FindFirstChild("leaderstats")
+	if p and ls then
+		local w = ls:FindFirstChild("🏆 勝ち") :: IntValue?
+		local k = ls:FindFirstChild("💥 KO") :: IntValue?
+		if w then
+			w.Value = p.Stats.Wins
+		end
+		if k then
+			k.Value = p.Stats.KOs
+		end
+	end
 end
 
 Players.PlayerAdded:Connect(function(plr)
@@ -125,6 +180,7 @@ Players.PlayerAdded:Connect(function(plr)
 		return
 	end
 	local prof = sess.profile
+	setupStats(plr, prof)
 	local f = fighters:add(plr, prof.Job, LOBBY, LC, LS)
 	f.spawnIndex = math.random(1, 4)
 	plr.CharacterAdded:Connect(function(char)
@@ -137,6 +193,7 @@ Players.PlayerAdded:Connect(function(plr)
 end)
 
 Players.PlayerRemoving:Connect(function(plr)
+	rooms:leave(plr, true)
 	match:leave(plr)
 	fighters:remove(plr)
 	net:forget(plr)
@@ -181,19 +238,91 @@ net:on("SelectJob", function(plr, id: string)
 	return { ok = true, profile = profileView(p) }
 end)
 
-net:on("JoinQueue", function(plr)
-	local f = fighters:get(plr)
-	if not f then
+local function roomCall(fn)
+	return function(plr, ...)
+		if not fighters:get(plr) then
+			return { ok = false, err = "LOADING" }
+		end
+		local ok, err = fn(plr, ...)
+		return { ok = ok == true, err = err }
+	end
+end
+net:on("GetRooms", function()
+	return { ok = true, rooms = rooms:list() }
+end)
+net:on("RoomCreate", roomCall(function(plr, id, stageId, max, useBots)
+	return rooms:create(plr, id, stageId, max, useBots)
+end))
+net:on("RoomJoin", roomCall(function(plr, id)
+	return rooms:join(plr, id)
+end))
+net:on("RoomLeave", roomCall(function(plr)
+	return rooms:leave(plr)
+end))
+net:on("RoomReady", roomCall(function(plr, on)
+	return rooms:setReady(plr, on)
+end))
+net:on("RoomStart", roomCall(function(plr)
+	return rooms:start(plr)
+end))
+
+net:on("BuyAura", function(plr, id: string)
+	local p = data:get(plr)
+	local a = CosmeticConfig.aura(id)
+	if not p then
 		return { ok = false, err = "LOADING" }
 	end
-	local ok, err = match:join(plr)
-	return { ok = ok, err = err }
+	if not a then
+		return { ok = false, err = "BAD_ITEM" }
+	end
+	if p.OwnedAuras[id] then
+		return { ok = false, err = "OWNED" }
+	end
+	if p.Coins < a.Price then
+		return { ok = false, err = "NO_COINS" }
+	end
+	p.Coins -= a.Price
+	p.OwnedAuras[id] = true
+	p.Aura = id
+	data:markDirty(plr)
+	if plr.Character then
+		CosmeticConfig.applyAura(plr.Character, id)
+	end
+	return { ok = true, profile = profileView(p) }
 end)
 
-net:on("LeaveQueue", function(plr)
-	match:leaveQueue(plr)
-	net:fire(plr, "Queue", { inQueue = false })
-	return { ok = true }
+net:on("EquipAura", function(plr, id: string)
+	local p = data:get(plr)
+	if not p then
+		return { ok = false, err = "LOADING" }
+	end
+	if not CosmeticConfig.aura(id) or not p.OwnedAuras[id] then
+		return { ok = false, err = "NOT_OWNED" }
+	end
+	p.Aura = id
+	data:markDirty(plr)
+	if plr.Character then
+		CosmeticConfig.applyAura(plr.Character, id)
+	end
+	return { ok = true, profile = profileView(p) }
+end)
+
+net:on("SetMusic", function(plr, on: boolean)
+	local p = data:get(plr)
+	if p then
+		p.Settings.Music = on
+		data:markDirty(plr)
+	end
+	return { ok = p ~= nil }
+end)
+
+net:on("TutorialDone", function(plr)
+	local p = data:get(plr)
+	if p and not p.Tutorial then
+		p.Tutorial = true
+		data:markDirty(plr)
+	end
+	return { ok = p ~= nil }
 end)
 
 net:on("Attack", function(plr, key: string, facing: number, seq: number)
@@ -222,9 +351,9 @@ RunService.Heartbeat:Connect(function(dt)
 	bots:step()
 	match:tick()
 	qAcc += dt
-	if qAcc >= 1 then
+	if qAcc >= 0.25 then
 		qAcc = 0
-		match:_sendQueue()
+		rooms:flush()
 	end
 end)
 

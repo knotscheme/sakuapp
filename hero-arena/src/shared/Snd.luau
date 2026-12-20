@@ -20,6 +20,10 @@ return {
 		cheer = { id = "rbxassetid://117750774203463", vol = 0.45, speed = 1 }, -- crowd cheering
 		jump = { id = "rbxassetid://12222200", vol = 0.3, speed = 1.3 }, -- swoosh (Roblox)
 		countdown = { id = "rbxassetid://9126076030", vol = 0.5, speed = 1 },
+		zap = { id = "rbxassetid://9114277402", vol = 0.45, speed = 1 }, -- Electric Zaps 6 (Pro Sound Effects)
+		bigBoom = { id = "rbxassetid://9126102254", vol = 0.7, speed = 1 }, -- Time Warp Big Explosion (Pro Sound Effects)
+		charge = { id = "rbxassetid://130114397986399", vol = 0.55, speed = 1.6 }, -- Charging Power Up
+		claw = { id = "rbxassetid://99313095843558", vol = 0.5, speed = 1 }, -- Claw slash
 		click = { id = "rbxassetid://15675055424", vol = 0.4, speed = 1.2 }, -- Roblox UI pop
 	},
 }

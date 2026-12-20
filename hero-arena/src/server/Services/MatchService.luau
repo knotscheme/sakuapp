@@ -23,6 +23,7 @@ export type Match = {
 	startAt: number,
 	endsAt: number,
 	outOrder: { any },
+	roomId: number?,
 }
 
 -- deps: { net, clock, fighters, bots, stages, data, onReturn = (plr) -> () }
@@ -35,6 +36,7 @@ function MatchService.new(deps: any)
 	self.stages = deps.stages
 	self.data = deps.data
 	self.onReturn = deps.onReturn
+	self.onFinish = deps.onFinish
 	self.queue = {} :: { any }
 	self.queueEnds = nil :: number?
 	self.matches = {} :: { [number]: Match }
@@ -101,12 +103,19 @@ function MatchService:_freeSlot(): number?
 end
 
 ----------------------------------------------------------------- はじめる
-function MatchService:start(players: { any }): Match?
-	local slot = self:_freeSlot()
-	if not slot then
+-- opts: { slot, stageId, size, bots, roomId }
+function MatchService:start(players: { any }, opts: any?): Match?
+	opts = opts or {}
+	local slot = opts.slot or self:_freeSlot()
+	if not slot or self.matches[slot] then
 		return nil
 	end
-	local stage = StageConfig.List[math.random(#StageConfig.List)]
+	local stage = StageConfig.get(opts.stageId) or StageConfig.List[math.random(#StageConfig.List)]
+	if stage.Id == "lobby" then
+		stage = StageConfig.List[1]
+	end
+	local size = opts.size or M.Size
+	local useBots = opts.bots ~= false
 	local center = StageConfig.arenaCenter(slot)
 	if self.stages then
 		center, stage = self.stages:prepare(slot, stage.Id)
@@ -124,6 +133,7 @@ function MatchService:start(players: { any }): Match?
 		startAt = now + M.Countdown,
 		endsAt = now + M.Countdown + M.Time,
 		outOrder = {},
+		roomId = opts.roomId,
 	}
 	self.matches[slot] = m
 	local k = 0
@@ -131,6 +141,7 @@ function MatchService:start(players: { any }): Match?
 		k += 1
 		self.fighters:setArena(f, slot, center, stage)
 		f.stocks = M.Stocks
+		f.meter = 0
 		f.kos = 0
 		f.falls = 0
 		f.frozen = true
@@ -147,8 +158,8 @@ function MatchService:start(players: { any }): Match?
 		end
 	end
 	-- たりない 人数は NPC
-	if self.bots then
-		while #m.fighters < M.Size do
+	if self.bots and useBots then
+		while #m.fighters < size do
 			local bot = self.bots:create()
 			table.insert(m.bots, bot)
 			local f = self.fighters:add(bot, bot.job, slot, center, stage)
@@ -345,6 +356,9 @@ function MatchService:finish(m: Match, why: string)
 		self.net:fireList(m.humans, "MatchState", { state = "lobby" })
 	end
 	self.matches[m.slot] = nil
+	if self.onFinish then
+		self.onFinish(m)
+	end
 	if self.stages then
 		task.delay(2, function()
 			if not self.matches[m.slot] then

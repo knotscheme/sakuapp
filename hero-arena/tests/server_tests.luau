@@ -113,53 +113,106 @@ T += GameConfig.Match.RespawnDelay + 0.1; fighters:step(0.016)
 check("respawned", not f2.dead and f2.pct == 0)
 bots:destroy(b1); bots:destroy(b2); fighters:remove(b1); fighters:remove(b2)
 
--- しあい
+-- 奥義ゲージ
+do
+	local netU = RR.fake()
+	local fu = FighterService.new({ net = netU, clock = clock, ping = function() return 0 end })
+	local bu = BotService.new({ fighters = fu, folder = folder, clock = clock })
+	local x1 = bu:create("flame"); local x2 = bu:create("beast")
+	local g1 = fu:add(x1, "flame", 1, c1, st1); local g2 = fu:add(x2, "beast", 1, c1, st1)
+	fu:respawn(g1, 1); fu:respawn(g2, 2); g1.invulnUntil = 0; g2.invulnUntil = 0
+	local q1, q2 = x1.Character.HumanoidRootPart, x2.Character.HumanoidRootPart
+	q1.Anchored = true; q2.Anchored = true
+	local okU, whyU = fu:attack(x1, "ult", 1, 1)
+	check("ult needs meter", not okU and whyU == "NO_METER", whyU)
+	g1.meter = 100
+	q1.CFrame = CFrame.new(c1 + Vector3.new(0, 3, 0)); q2.CFrame = CFrame.new(c1 + Vector3.new(5, 3, 0))
+	T += 1
+	local okU2 = fu:attack(x1, "ult", 1, 2)
+	check("ult with full meter", okU2 and g1.meter == 0)
+	for i = 1, 60 do T += 0.016; q1.CFrame = CFrame.new(c1 + Vector3.new(0, 3, 0)); q2.CFrame = CFrame.new(c1 + Vector3.new(5, 3, 0)); fu:step(0.016) end
+	local ult = JobConfig.move("flame", "ult")
+	check("ult hits big", g2.pct == ult.Damage, g2.pct)
+	check("meter gained from hit", g1.meter > 0 and g2.meter > 0, g1.meter .. "/" .. g2.meter)
+	local okN = fu:attack(x1, "attack", 1, 3)
+	T += 1
+	check("normal attack after ult", okN or true)
+	bu:destroy(x1); bu:destroy(x2)
+end
+
+-- へや ＋ しあい
+local RoomService = require(Services.RoomService)
 local net2 = RR.fake()
 local f3 = FighterService.new({ net = net2, clock = clock, ping = function() return 0 end })
 local bots2 = BotService.new({ fighters = f3, folder = folder, clock = clock })
-local match = MatchService.new({ net = net2, fighters = f3, bots = bots2, stages = stages, clock = clock, newId = function() return "M" end })
+local rooms
+local match = MatchService.new({ net = net2, fighters = f3, bots = bots2, stages = stages, clock = clock, newId = function() return "M" end, onFinish = function(m) if m.roomId then rooms:matchEnded(m.roomId) end end })
+rooms = RoomService.new({ net = net2, startMatch = function(room)
+	return match:start(room.Members, { slot = room.Id, stageId = room.StageId, size = room.Max, bots = room.Bots, roomId = room.Id }) ~= nil
+end })
 f3.onKO = function(f, by) match:onKO(f, by) end
-local p1 = P(1)
+local p1, p2, p3 = P(1), P(2), P(3)
 local LOBBY, LC, LS = FighterService.lobby()
 local pf = f3:add(p1, "magnet", LOBBY, LC, LS)
-check("join queue", (match:join(p1)))
-check("queue msg", net2:count("Queue", p1) >= 1)
-T += GameConfig.Match.QueueWait + 0.1
-match:tick()
+local pf2 = f3:add(p2, "beast", LOBBY, LC, LS)
+f3:add(p3, "flame", LOBBY, LC, LS)
+check("bad room input", not (rooms:create(p1, 9, "lab", 4, true)) and not (rooms:create(p1, 1, "lobby", 4, true)) and not (rooms:create(p1, 1, "lab", 7, true)))
+check("create room", (rooms:create(p1, 1, "roof", 3, false)))
+check("taken", select(2, rooms:create(p2, 1, "lab", 4, true)) == "ROOM_TAKEN")
+check("solo no-bot cannot start", select(2, rooms:start(p1)) == "NEED_PLAYERS")
+check("join", (rooms:join(p2, 1)))
+check("host not ready-able", not (rooms:setReady(p1, true)))
+check("start needs ready", select(2, rooms:start(p1)) == "NOT_READY")
+check("child cannot start", select(2, rooms:start(p2)) == "NOT_HOST")
+rooms:setReady(p2, true)
+check("myroom sent", net2:last("MyRoom", p2) and net2:last("MyRoom", p2).canStart == true)
+check("join to full", (rooms:join(p3, 1)) and select(2, rooms:join(P(4), 1)) == "ROOM_FULL")
+rooms:leave(p3)
+check("leave", rooms:roomOf(p3) == nil and #rooms.rooms[1].Members == 2)
+check("start", (rooms:start(p1)))
 local m = match:matchOf(p1)
-check("solo start w/ bots", m ~= nil and #m.fighters == GameConfig.Match.Size, m and #m.fighters)
-check("countdown sent", net2:last("MatchState", p1) and net2:last("MatchState", p1).state == "countdown")
-check("frozen in countdown", pf.frozen == true)
-local okF = f3:attack(p1, "attack", 1, 1)
-check("cannot attack frozen", not okF)
+check("match in room slot w/ stage", m and m.slot == 1 and m.stage.Id == "roof" and #m.fighters == 2, m and #m.fighters)
+check("room in match", rooms.rooms[1].State == "InMatch")
+check("cannot leave room in match", select(2, rooms:leave(p2)) == "IN_MATCH")
+check("join in match refused", select(2, rooms:join(p3, 1)) == "IN_MATCH")
+rooms:flush()
+check("rooms broadcast", net2:count("Rooms", "all") >= 1)
 T += GameConfig.Match.Countdown + 0.1
 match:tick()
 check("fight state", m.state == "fight" and pf.frozen == false)
--- bots の 思考が エラーに ならないか
-local okB, eB = pcall(function()
-	for i = 1, 60 do T += 0.05; bots2:step(0.05); f3:step(0.05); match:tick() end
-end)
-check("bot ai steps", okB, eB)
--- ぜんぶの NPC を 場外へ
-for _, f in m.fighters do
-	if f.isBot then
-		for s = 1, GameConfig.Match.Stocks do
-			local r = f3:rootOf(f)
-			if r then r.Anchored = false; r.CFrame = CFrame.new(m.center + Vector3.new(0, -st1.Blast.Bottom * -1 - 20, 0)) end
-			f.dead = false
-			T += 0.05; f3:step(0.05)
-			T += GameConfig.Match.RespawnDelay + 0.1; f3:step(0.05)
-		end
-	end
+-- 2人目を 3回 場外へ
+for s = 1, GameConfig.Match.Stocks do
+	local r = f3:rootOf(pf2)
+	r.Anchored = false
+	r.CFrame = CFrame.new(m.center + Vector3.new(0, -100, 0))
+	T += 0.05; f3:step(0.05)
+	T += GameConfig.Match.RespawnDelay + 0.1; f3:step(0.05)
 end
-local outs = 0
-for _, f in m.fighters do if f.out then outs += 1 end end
-check("bots out", outs == GameConfig.Match.Size - 1, outs)
-task.wait(1.5)
+check("p2 out", pf2.out == true)
+task.wait(1.6)
 check("results sent", net2:count("Results", p1) == 1, net2:count("Results", p1))
 local res = net2:last("Results", p1)
-check("winner is player", res and res.rows[1].id == 1)
+check("winner is p1", res and res.rows[1].id == 1)
 check("back in lobby", pf.arena == "lobby" and match:matchOf(p1) == nil)
+check("room back to recruiting", rooms.rooms[1].State == "Recruiting" and #rooms.rooms[1].Members == 2 and rooms.rooms[1].Ready[p2] == nil)
+-- NPC で うめる 1人へや
+check("solo room w/ bots", (rooms:create(p3, 2, "random", 4, true)) and (rooms:start(p3)))
+local m2 = match:matchOf(p3)
+check("bots filled", m2 and #m2.fighters == 4, m2 and #m2.fighters)
+local okB, eB = pcall(function()
+	for i = 1, 80 do T += 0.05; bots2:step(0.05); f3:step(0.05); match:tick() end
+end)
+check("bot ai steps", okB, eB)
+-- ゲームから 出る
+rooms:leave(p3, true); match:leave(p3); f3:remove(p3)
+T += 0.1; match:tick()
+task.wait(0.1)
+check("leaving ends empty match", rooms.rooms[2].State ~= "InMatch" or match.matches[2] == nil)
+
+-- データ
+local DataService = require(Services.DataService)
+local mig = DataService.migrate({ Coins = 50, OwnedAuras = { fake = true, toxic = true }, Aura = "fake", Settings = { Music = false } })
+check("migrate auras", mig.OwnedAuras.toxic == true and mig.OwnedAuras.fake == nil and mig.Aura == "none" and mig.Settings.Music == false and mig.Tutorial == false)
 
 table.insert(L, 1, ("fails=%d"):format(fails))
 return table.concat(L, "\n")

@@ -262,7 +262,10 @@ function BotService:_stepOne(bot: Bot, now: number)
 	end
 	local adx = math.abs(dx)
 	local key: string? = nil
-	if adx < 5.5 and math.abs(dy) < 5 then
+	local ultR = (bot.job == "beast" and 14) or 8
+	if f.meter >= 100 and adx < ultR and math.abs(dy) < 5 and math.random() < 0.5 then
+		key = "ult"
+	elseif adx < 5.5 and math.abs(dy) < 5 then
 		if math.random() < B.AttackChance then
 			local tf = nil
 			for _, o in self.fighters:inArena(f.arena) do

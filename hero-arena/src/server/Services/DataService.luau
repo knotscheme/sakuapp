@@ -7,6 +7,7 @@
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
+local CosmeticConfig = require(Shared:WaitForChild("Config"):WaitForChild("CosmeticConfig"))
 
 export type Profile = {
 	SchemaVersion: number,
@@ -14,7 +15,10 @@ export type Profile = {
 	Job: string,
 	OwnedJobs: { [string]: boolean },
 	Stats: { Matches: number, Wins: number, KOs: number },
-	Settings: { Volume: number },
+	Settings: { Volume: number, Music: boolean },
+	Aura: string,
+	OwnedAuras: { [string]: boolean },
+	Tutorial: boolean,
 }
 
 local D = GameConfig.Data
@@ -43,7 +47,10 @@ function DataService.defaultProfile(): Profile
 		Job = GameConfig.DefaultJob,
 		OwnedJobs = owned,
 		Stats = { Matches = 0, Wins = 0, KOs = 0 },
-		Settings = { Volume = 0.7 },
+		Settings = { Volume = 0.7, Music = true },
+		Aura = "none",
+		OwnedAuras = { none = true },
+		Tutorial = false,
 	}
 end
 
@@ -78,7 +85,19 @@ function DataService.migrate(raw: any): Profile
 	end
 	if typeof(raw.Settings) == "table" then
 		p.Settings.Volume = num(raw.Settings.Volume, 0.7, 0, 1)
+		p.Settings.Music = raw.Settings.Music ~= false
 	end
+	if typeof(raw.OwnedAuras) == "table" then
+		for id, v in raw.OwnedAuras do
+			if v == true and CosmeticConfig.aura(id) then
+				p.OwnedAuras[id] = true
+			end
+		end
+	end
+	if CosmeticConfig.aura(raw.Aura) and p.OwnedAuras[raw.Aura] then
+		p.Aura = raw.Aura
+	end
+	p.Tutorial = raw.Tutorial == true
 	p.SchemaVersion = D.SchemaVersion
 	return p
 end
@@ -184,6 +203,7 @@ function DataService:save(plr: any, release: boolean?): boolean
 	snapshot.OwnedJobs = table.clone(s.profile.OwnedJobs)
 	snapshot.Stats = table.clone(s.profile.Stats)
 	snapshot.Settings = table.clone(s.profile.Settings)
+	snapshot.OwnedAuras = table.clone(s.profile.OwnedAuras)
 	local lostLock = false
 	for attempt = 1, D.SaveRetries do
 		lostLock = false
