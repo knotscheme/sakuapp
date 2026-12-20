@@ -1,0 +1,1031 @@
+-- 世界を パーツだけで 組み立てる（Workspace が 空でも 動く）
+-- もふもふの森（共有の 狩り場）・環状道路・工房×8・大口注文の ボード
+-- 動物・お客さん・製品・ふわふわ銃の 見た目も ここで 作る
+local RS = game:GetService("ReplicatedStorage")
+local Cfg = require(RS:WaitForChild("Shared"):WaitForChild("GameConfig"))
+local Img = require(RS:WaitForChild("Shared"):WaitForChild("Img"))
+
+local W = {}
+
+local CREAM = Color3.fromRGB(255, 246, 225)
+local NAVY = Color3.fromRGB(52, 36, 30)
+local GOLD = Color3.fromRGB(255, 196, 64)
+local WOOD = Color3.fromRGB(176, 122, 74)
+local WOOD2 = Color3.fromRGB(120, 78, 46)
+local GRASS = Color3.fromRGB(110, 178, 82)
+local FONT = Enum.Font.GothamBlack
+
+local rng = Random.new()
+
+-- ================= 道具 =================
+local function part(parent, name, size, cf, col, mat, shape)
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Size = size
+	p.CFrame = cf
+	p.Color = col
+	p.Material = mat or Enum.Material.SmoothPlastic
+	p.Anchored = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	if shape then
+		p.Shape = shape
+	end
+	p.Parent = parent
+	return p
+end
+W.part = part
+
+local function wedge(parent, name, size, cf, col, mat)
+	local p = Instance.new("WedgePart")
+	p.Name = name
+	p.Size = size
+	p.CFrame = cf
+	p.Color = col
+	p.Material = mat or Enum.Material.SmoothPlastic
+	p.Anchored = true
+	p.Parent = parent
+	return p
+end
+
+-- 縦向きの 円柱（Roblox の 円柱は X軸 向きなので 回す）
+local UPCYL = CFrame.Angles(0, 0, math.pi / 2)
+local function cyl(parent, name, r, h, cf, col, mat)
+	return part(parent, name, Vector3.new(h, r * 2, r * 2), cf * UPCYL, col, mat, Enum.PartType.Cylinder)
+end
+W.cyl = cyl
+
+local function ball(parent, name, d, cf, col, mat)
+	return part(parent, name, Vector3.new(d, d, d), cf, col, mat, Enum.PartType.Ball)
+end
+
+local function sGui(p, face, ppu)
+	local g = Instance.new("SurfaceGui")
+	g.Face = face
+	g.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	g.PixelsPerStud = ppu or 30
+	g.LightInfluence = 0.2
+	g.Parent = p
+	return g
+end
+W.sGui = sGui
+
+local function label(parent, text, size, pos, col, font)
+	local l = Instance.new("TextLabel")
+	l.BackgroundTransparency = 1
+	l.Size = size
+	l.Position = pos
+	l.Text = text
+	l.TextScaled = true
+	l.Font = font or FONT
+	l.TextColor3 = col or CREAM
+	local s = Instance.new("UIStroke")
+	s.Thickness = 3
+	s.Color = NAVY
+	s.Parent = l
+	l.Parent = parent
+	return l
+end
+W.label = label
+
+local function prompt(p, action, object, hold)
+	local pp = Instance.new("ProximityPrompt")
+	pp.ActionText = action
+	pp.ObjectText = object or ""
+	pp.HoldDuration = hold or 0
+	pp.MaxActivationDistance = 12
+	pp.RequiresLineOfSight = false
+	pp.KeyboardKeyCode = Enum.KeyCode.E
+	pp.Parent = p
+	return pp
+end
+W.prompt = prompt
+
+-- 部品を 1つの 根っこに 溶接して まとめて 動かせるように
+local function weldAll(model, root)
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") and d ~= root then
+			local w = Instance.new("WeldConstraint")
+			w.Part0 = root
+			w.Part1 = d
+			w.Parent = d
+			d.Anchored = false
+			d.CanCollide = false
+			d.Massless = true
+			d.CanTouch = false
+		end
+	end
+end
+W.weldAll = weldAll
+
+-- 物理で なめらかに 動く 根っこ（位置と 向きを 目標に 合わせる）
+local function mover(root, force)
+	local a = Instance.new("Attachment")
+	a.Name = "MoveAtt"
+	a.Parent = root
+	local ap = Instance.new("AlignPosition")
+	ap.Mode = Enum.PositionAlignmentMode.OneAttachment
+	ap.Attachment0 = a
+	ap.MaxForce = force or 1e7
+	ap.Responsiveness = 16
+	ap.ApplyAtCenterOfMass = true
+	ap.Position = root.Position
+	ap.Parent = root
+	local ao = Instance.new("AlignOrientation")
+	ao.Mode = Enum.OrientationAlignmentMode.OneAttachment
+	ao.Attachment0 = a
+	ao.MaxTorque = force or 1e7
+	ao.Responsiveness = 14
+	ao.CFrame = root.CFrame
+	ao.Parent = root
+	return ap, ao
+end
+W.mover = mover
+
+local function sparkles(parent, col, rate)
+	local pe = Instance.new("ParticleEmitter")
+	pe.Texture = Img.fxSpark
+	pe.Color = ColorSequence.new(col)
+	pe.LightEmission = 1
+	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 0.7), NumberSequenceKeypoint.new(1, 0) })
+	pe.Lifetime = NumberRange.new(0.6, 1.2)
+	pe.Rate = rate or 6
+	pe.Speed = NumberRange.new(0.5, 1.5)
+	pe.SpreadAngle = Vector2.new(180, 180)
+	pe.Parent = parent
+	return pe
+end
+W.sparkles = sparkles
+
+-- ================= 木・花 =================
+local function tree(parent, pos, s)
+	s = s or 1
+	local m = Instance.new("Model")
+	m.Name = "Tree"
+	cyl(m, "Trunk", 1.1 * s, 9 * s, CFrame.new(pos + Vector3.new(0, 4.5 * s, 0)), WOOD2, Enum.Material.Wood)
+	local greens = { Color3.fromRGB(70, 150, 70), Color3.fromRGB(90, 170, 80), Color3.fromRGB(60, 132, 74) }
+	ball(m, "Leaf", 9 * s, CFrame.new(pos + Vector3.new(0, 11 * s, 0)), greens[rng:NextInteger(1, 3)], Enum.Material.Grass)
+	ball(m, "Leaf", 6.5 * s, CFrame.new(pos + Vector3.new(2.6 * s, 9 * s, 1 * s)), greens[rng:NextInteger(1, 3)], Enum.Material.Grass)
+	ball(m, "Leaf", 6 * s, CFrame.new(pos + Vector3.new(-2.4 * s, 9.6 * s, -1.4 * s)), greens[rng:NextInteger(1, 3)], Enum.Material.Grass)
+	ball(m, "Leaf", 5 * s, CFrame.new(pos + Vector3.new(0.4 * s, 14.4 * s, 0.6 * s)), greens[rng:NextInteger(1, 3)], Enum.Material.Grass)
+	m.Parent = parent
+	return m
+end
+
+local FLOWER = { Color3.fromRGB(255, 120, 160), Color3.fromRGB(255, 220, 90), Color3.fromRGB(255, 255, 255), Color3.fromRGB(170, 140, 255), Color3.fromRGB(255, 150, 80) }
+
+-- ================= 世界 =================
+function W.buildWorld()
+	local world = Instance.new("Folder")
+	world.Name = "World"
+	world.Parent = workspace
+
+	part(world, "Ground", Vector3.new(1000, 2, 1000), CFrame.new(0, -1, 0), GRASS, Enum.Material.Grass)
+	-- 森の 地面（少し 明るい 円）
+	part(world, "Meadow", Vector3.new(0.2, (Cfg.MEADOW_R + 8) * 2, (Cfg.MEADOW_R + 8) * 2), CFrame.new(0, 0.05, 0) * UPCYL, Color3.fromRGB(132, 196, 92), Enum.Material.Grass, Enum.PartType.Cylinder)
+
+	-- 環状道路と 歩道
+	local road = Instance.new("Folder")
+	road.Name = "Road"
+	road.Parent = world
+	local N = 72
+	for i = 0, N - 1 do
+		local a = (i + 0.5) / N * math.pi * 2
+		local dir = Vector3.new(math.cos(a), 0, math.sin(a))
+		local len = 2 * math.pi * Cfg.ROAD_R / N * 1.06
+		local cf = CFrame.lookAt(dir * Cfg.ROAD_R + Vector3.new(0, 0.15, 0), dir * Cfg.ROAD_R + Vector3.new(0, 0.15, 0) + Vector3.new(-dir.Z, 0, dir.X))
+		part(road, "Road", Vector3.new(Cfg.ROAD_W, 0.3, len), cf, Color3.fromRGB(86, 84, 96), Enum.Material.Asphalt)
+		if i % 2 == 0 then
+			part(road, "Line", Vector3.new(0.5, 0.32, len * 0.5), cf, Color3.fromRGB(250, 240, 200))
+		end
+		local len2 = 2 * math.pi * (Cfg.ROAD_R + Cfg.ROAD_W / 2 + 3.5) / N * 1.06
+		local p2 = dir * (Cfg.ROAD_R + Cfg.ROAD_W / 2 + 3.5) + Vector3.new(0, 0.25, 0)
+		part(road, "Walk", Vector3.new(7, 0.5, len2), CFrame.lookAt(p2, p2 + Vector3.new(-dir.Z, 0, dir.X)), i % 2 == 0 and Color3.fromRGB(236, 222, 196) or Color3.fromRGB(222, 206, 178), Enum.Material.Concrete)
+		local len3 = 2 * math.pi * (Cfg.ROAD_R - Cfg.ROAD_W / 2 - 2) / N * 1.06
+		local p3 = dir * (Cfg.ROAD_R - Cfg.ROAD_W / 2 - 2) + Vector3.new(0, 0.6, 0)
+		part(road, "Curb", Vector3.new(1.2, 1.2, len3), CFrame.lookAt(p3, p3 + Vector3.new(-dir.Z, 0, dir.X)), Color3.fromRGB(250, 250, 250), Enum.Material.Concrete)
+	end
+
+	-- 森の 木（外周を ぐるっと）と 花
+	local deco = Instance.new("Folder")
+	deco.Name = "Nature"
+	deco.Parent = world
+	for i = 0, 25 do
+		local a = i / 26 * math.pi * 2 + rng:NextNumber(-0.06, 0.06)
+		local r = Cfg.MEADOW_R + rng:NextNumber(-2, 5)
+		tree(deco, Vector3.new(math.cos(a) * r, 0, math.sin(a) * r), rng:NextNumber(0.9, 1.3))
+	end
+	for _, p in { Vector3.new(38, 0, 22), Vector3.new(-42, 0, -18), Vector3.new(-14, 0, 50), Vector3.new(20, 0, -48), Vector3.new(56, 0, -20), Vector3.new(-56, 0, 30) } do
+		tree(deco, p, 1.15)
+	end
+	-- 工房の あいだにも 大きな木
+	for i = 0, Cfg.SLOTS - 1 do
+		local a = (i + 0.5) / Cfg.SLOTS * math.pi * 2
+		tree(deco, Vector3.new(math.cos(a), 0, math.sin(a)) * (Cfg.PLOT_R - 6), 1.7)
+		tree(deco, Vector3.new(math.cos(a), 0, math.sin(a)) * (Cfg.PLOT_R + 26), 1.4)
+	end
+	for _ = 1, 110 do
+		local a = rng:NextNumber(0, math.pi * 2)
+		local r = math.sqrt(rng:NextNumber(0.03, 1)) * (Cfg.MEADOW_R - 4)
+		local p = Vector3.new(math.cos(a) * r, 0, math.sin(a) * r)
+		local f = ball(deco, "Flower", rng:NextNumber(0.7, 1.2), CFrame.new(p + Vector3.new(0, 0.6, 0)), FLOWER[rng:NextInteger(1, #FLOWER)], Enum.Material.SmoothPlastic)
+		f.CanCollide = false
+		local st = part(deco, "Stem", Vector3.new(0.2, 0.6, 0.2), CFrame.new(p + Vector3.new(0, 0.2, 0)), Color3.fromRGB(70, 140, 60))
+		st.CanCollide = false
+	end
+	for _ = 1, 14 do
+		local a = rng:NextNumber(0, math.pi * 2)
+		local r = rng:NextNumber(20, Cfg.MEADOW_R - 10)
+		local s = rng:NextNumber(2, 4)
+		ball(deco, "Rock", s, CFrame.new(math.cos(a) * r, s * 0.25, math.sin(a) * r), Color3.fromRGB(150, 150, 160), Enum.Material.Slate)
+	end
+
+	-- まん中：大口注文の あずまや
+	local hub = Instance.new("Model")
+	hub.Name = "OrderHub"
+	hub.Parent = world
+	cyl(hub, "Floor", 10, 1, CFrame.new(0, 0.5, 0), Color3.fromRGB(240, 226, 198), Enum.Material.WoodPlanks)
+	cyl(hub, "FloorTrim", 10.4, 0.6, CFrame.new(0, 0.3, 0), WOOD2, Enum.Material.Wood)
+	for i = 0, 5 do
+		local a = i / 6 * math.pi * 2
+		cyl(hub, "Post", 0.5, 11, CFrame.new(math.cos(a) * 8.5, 6, math.sin(a) * 8.5), CREAM, Enum.Material.Wood)
+	end
+	cyl(hub, "Roof", 11.5, 1.2, CFrame.new(0, 11.8, 0), Color3.fromRGB(200, 70, 60), Enum.Material.SmoothPlastic)
+	cyl(hub, "Roof2", 8, 1.4, CFrame.new(0, 13, 0), Color3.fromRGB(230, 90, 76), Enum.Material.SmoothPlastic)
+	cyl(hub, "Roof3", 4.5, 1.4, CFrame.new(0, 14.3, 0), Color3.fromRGB(200, 70, 60), Enum.Material.SmoothPlastic)
+	ball(hub, "Top", 2.4, CFrame.new(0, 15.6, 0), GOLD, Enum.Material.Metal)
+	local desk = part(hub, "Desk", Vector3.new(6, 3.6, 6), CFrame.new(0, 2.8, 0), WOOD, Enum.Material.WoodPlanks)
+	part(hub, "DeskTop", Vector3.new(6.6, 0.4, 6.6), CFrame.new(0, 4.8, 0), WOOD2, Enum.Material.Wood)
+	-- 箱の 山（納品物の 置き場）
+	for i, o in { Vector3.new(-1.4, 5.6, -1.2), Vector3.new(1.3, 5.6, 0.9), Vector3.new(0, 6.9, 0) } do
+		part(hub, "Box" .. i, Vector3.new(1.8, 1.4, 1.6), CFrame.new(o) * CFrame.Angles(0, i, 0), Color3.fromRGB(210, 160, 100), Enum.Material.Cardboard)
+	end
+	local bb = Instance.new("BillboardGui")
+	bb.Name = "OrderBoard"
+	bb.Size = UDim2.fromOffset(330, 150)
+	bb.StudsOffsetWorldSpace = Vector3.new(0, 20, 0)
+	bb.MaxDistance = 260
+	bb.LightInfluence = 0
+	bb.Parent = desk
+	local bg = Instance.new("Frame")
+	bg.Size = UDim2.fromScale(1, 1)
+	bg.BackgroundColor3 = Color3.fromRGB(70, 44, 32)
+	bg.BackgroundTransparency = 0.05
+	bg.Parent = bb
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, 18)
+	c.Parent = bg
+	local s = Instance.new("UIStroke")
+	s.Thickness = 4
+	s.Color = GOLD
+	s.Parent = bg
+	label(bg, "📦 みんなで 大口注文", UDim2.new(1, -16, 0, 34), UDim2.fromOffset(8, 6), GOLD).Name = "Head"
+	label(bg, "準備中…", UDim2.new(1, -16, 0, 42), UDim2.fromOffset(8, 42), CREAM).Name = "Body"
+	local barBg = Instance.new("Frame")
+	barBg.Name = "BarBg"
+	barBg.Size = UDim2.new(1, -24, 0, 22)
+	barBg.Position = UDim2.fromOffset(12, 90)
+	barBg.BackgroundColor3 = Color3.fromRGB(40, 26, 20)
+	barBg.Parent = bg
+	local c2 = Instance.new("UICorner")
+	c2.CornerRadius = UDim.new(0, 11)
+	c2.Parent = barBg
+	local bar = Instance.new("Frame")
+	bar.Name = "Bar"
+	bar.Size = UDim2.fromScale(0, 1)
+	bar.BackgroundColor3 = Color3.fromRGB(120, 220, 110)
+	bar.Parent = barBg
+	local c3 = Instance.new("UICorner")
+	c3.CornerRadius = UDim.new(0, 11)
+	c3.Parent = bar
+	label(bg, "", UDim2.new(1, -16, 0, 26), UDim2.fromOffset(8, 118), CREAM).Name = "Foot"
+	local pp = prompt(desk, "納品する", "大口注文")
+	pp.Name = "OrderPrompt"
+
+	-- 最初に 立つ 場所（すぐ 自分の 工房へ 運ぶ）
+	local sp = Instance.new("SpawnLocation")
+	sp.Name = "Spawn"
+	sp.Anchored = true
+	sp.Size = Vector3.new(8, 0.4, 8)
+	sp.CFrame = CFrame.new(0, 1.2, -14)
+	sp.Transparency = 1
+	sp.CanCollide = false
+	sp.Neutral = true
+	sp.Duration = 0
+	sp.Parent = world
+	local dec = sp:FindFirstChildOfClass("Decal")
+	if dec then
+		dec:Destroy()
+	end
+
+	local creatures = Instance.new("Folder")
+	creatures.Name = "Creatures"
+	creatures.Parent = workspace
+	local drops = Instance.new("Folder")
+	drops.Name = "Drops"
+	drops.Parent = workspace
+	local npcs = Instance.new("Folder")
+	npcs.Name = "Customers"
+	npcs.Parent = workspace
+	local plots = Instance.new("Folder")
+	plots.Name = "Plots"
+	plots.Parent = workspace
+
+	return { world = world, hub = hub, board = bb, orderPrompt = pp, creatures = creatures, drops = drops, npcs = npcs, plots = plots }
+end
+
+-- ================= 工房 =================
+-- 工房の 向き：ローカル -Z が 道路（森）側。前の 端が z = -PLOT_D/2
+function W.slotCF(slot)
+	local a = (slot - 1) / Cfg.SLOTS * math.pi * 2
+	local pos = Vector3.new(math.cos(a), 0, math.sin(a)) * Cfg.PLOT_R
+	return CFrame.lookAt(pos, Vector3.zero), a
+end
+
+local STAND_Z = -21
+function W.standX(i)
+	return -24.5 + 7 * (i - 1)
+end
+
+local AWN = { Color3.fromRGB(200, 60, 56), Color3.fromRGB(255, 244, 226) }
+
+function W.buildPlot(parent, slot, ownerName, ownerId)
+	local cf, ang = W.slotCF(slot)
+	local m = Instance.new("Model")
+	m.Name = "Plot" .. slot
+	m:SetAttribute("Slot", slot)
+	m:SetAttribute("Owner", ownerId or 0)
+	local function L(x, y, z)
+		return cf * CFrame.new(x, y, z)
+	end
+	local HW, HD = Cfg.PLOT_W / 2, Cfg.PLOT_D / 2
+
+	-- 床と 壁
+	part(m, "Floor", Vector3.new(Cfg.PLOT_W, 1, Cfg.PLOT_D), L(0, 0.5, 0), Color3.fromRGB(214, 172, 120), Enum.Material.WoodPlanks)
+	part(m, "ShopFloor", Vector3.new(Cfg.PLOT_W, 0.1, 13), L(0, 1.05, -HD + 6.5), Color3.fromRGB(246, 236, 214), Enum.Material.Marble)
+	part(m, "Step", Vector3.new(Cfg.PLOT_W, 0.5, 2), L(0, 0.25, -HD - 1), Color3.fromRGB(200, 190, 176), Enum.Material.Concrete)
+	part(m, "BackWall", Vector3.new(Cfg.PLOT_W, 16, 1.2), L(0, 8.5, HD - 0.6), Color3.fromRGB(178, 96, 74), Enum.Material.Brick)
+	part(m, "BackTrim", Vector3.new(Cfg.PLOT_W + 0.6, 1, 1.8), L(0, 16.8, HD - 0.6), CREAM, Enum.Material.Wood)
+	for _, sx in { -1, 1 } do
+		part(m, "SideWall", Vector3.new(1.2, 12, 38), L(sx * (HW - 0.6), 6.5, HD - 19), Color3.fromRGB(178, 96, 74), Enum.Material.Brick)
+		part(m, "SideTrim", Vector3.new(1.8, 1, 38.4), L(sx * (HW - 0.6), 12.8, HD - 19), CREAM, Enum.Material.Wood)
+		-- 窓
+		for j = 0, 1 do
+			local w = part(m, "Window", Vector3.new(1.4, 4, 6), L(sx * (HW - 0.6), 7, HD - 10 - j * 14), Color3.fromRGB(170, 220, 255), Enum.Material.Glass)
+			w.Transparency = 0.3
+			part(m, "WinFrame", Vector3.new(1.6, 0.5, 6.6), L(sx * (HW - 0.6), 9.2, HD - 10 - j * 14), CREAM, Enum.Material.Wood)
+		end
+	end
+	-- 壁の 看板（工房の なかの 飾り）
+	local wallSign = part(m, "WallSign", Vector3.new(26, 4.6, 0.4), L(0, 13.2, HD - 1.4), Color3.fromRGB(70, 44, 32), Enum.Material.Wood)
+	local wg = sGui(wallSign, Enum.NormalId.Front, 24)
+	label(wg, "🐮 ぬけがら → 🛁 鞣す → 🎨 染める → 🧵 作る → 🛍 売る", UDim2.fromScale(0.96, 0.7), UDim2.fromScale(0.02, 0.15), CREAM)
+
+	-- 屋根（しましまの ひさし）と 柱
+	for i = 0, 15 do
+		local x = -HW + 2 + i * 4
+		local a = part(m, "Awning", Vector3.new(4, 0.4, 10), L(x, 13.4, -HD + 4) * CFrame.Angles(math.rad(-16), 0, 0), AWN[i % 2 + 1], Enum.Material.Fabric)
+		a.CanCollide = false
+		local f = part(m, "AwnFlap", Vector3.new(4, 1.2, 0.3), L(x, 11.5, -HD - 0.85), AWN[i % 2 + 1], Enum.Material.Fabric)
+		f.CanCollide = false
+	end
+	for _, sx in { -1, 1 } do
+		cyl(m, "Post", 0.5, 12, L(sx * (HW - 0.8), 6.5, -HD + 0.8), CREAM, Enum.Material.Wood)
+	end
+	-- 店の 看板
+	local sign = part(m, "ShopSign", Vector3.new(34, 5.4, 0.8), L(0, 16.4, -HD - 0.6), Color3.fromRGB(70, 44, 32), Enum.Material.Wood)
+	part(m, "SignTrim", Vector3.new(35, 6.2, 0.6), L(0, 16.4, -HD - 0.3), GOLD, Enum.Material.Metal)
+	local sg = sGui(sign, Enum.NormalId.Front, 22)
+	local nameL = label(sg, (ownerName or "だれか") .. "の レザー工房", UDim2.fromScale(0.94, 0.62), UDim2.fromScale(0.03, 0.06), CREAM)
+	nameL.Name = "Name"
+	local likeL = label(sg, "♥ 0", UDim2.fromScale(0.5, 0.28), UDim2.fromScale(0.25, 0.68), Color3.fromRGB(255, 150, 180))
+	likeL.Name = "Likes"
+	local likePost = part(m, "LikePost", Vector3.new(2.4, 4, 2.4), L(HW - 4, 2.5, -HD - 2), Color3.fromRGB(255, 120, 160), Enum.Material.SmoothPlastic)
+	ball(m, "LikeHeart", 2.2, L(HW - 4, 5.4, -HD - 2), Color3.fromRGB(255, 80, 130), Enum.Material.Neon)
+	local likePrompt = prompt(likePost, "いいね！", "このお店")
+	likePrompt.Name = "LikePrompt"
+
+	-- 陳列棚（最大8）
+	local stands = {}
+	for i = 1, 8 do
+		local x = W.standX(i)
+		local base = part(m, "Stand" .. i, Vector3.new(5, 3, 3.4), L(x, 2.5, STAND_Z), WOOD, Enum.Material.WoodPlanks)
+		base:SetAttribute("Stand", i)
+		local top = part(m, "StandTop" .. i, Vector3.new(5.4, 0.4, 3.8), L(x, 4.2, STAND_Z), CREAM, Enum.Material.Marble)
+		local glass = part(m, "StandGlass" .. i, Vector3.new(5.2, 4.4, 3.6), L(x, 6.6, STAND_Z), Color3.fromRGB(220, 240, 255), Enum.Material.Glass)
+		glass.Transparency = 0.82
+		glass.CanCollide = false
+		glass.CastShadow = false
+		local pt = part(m, "PriceTag" .. i, Vector3.new(3.2, 1, 0.2), L(x, 3, STAND_Z - 1.8), CREAM, Enum.Material.SmoothPlastic)
+		local tg = sGui(pt, Enum.NormalId.Front, 40)
+		local tl = label(tg, "", UDim2.fromScale(0.96, 0.9), UDim2.fromScale(0.02, 0.05), Color3.fromRGB(60, 40, 30))
+		tl.Name = "Price"
+		tl:FindFirstChildOfClass("UIStroke"):Destroy()
+		local lock = part(m, "Lock" .. i, Vector3.new(4.6, 2.4, 0.2), L(x, 6.4, STAND_Z - 1.9), Color3.fromRGB(60, 50, 50), Enum.Material.SmoothPlastic)
+		lock.CanCollide = false
+		local lg = sGui(lock, Enum.NormalId.Front, 30)
+		label(lg, "🔒 棚を ふやそう", UDim2.fromScale(0.94, 0.8), UDim2.fromScale(0.03, 0.1), CREAM)
+		local pp = prompt(base, "商品を 並べる", "陳列棚")
+		pp.Name = "ShelfPrompt"
+		stands[i] = {
+			base = base,
+			top = top,
+			glass = glass,
+			tag = tl,
+			lock = lock,
+			prompt = pp,
+			spot = L(x, 5.0, STAND_Z),
+			stop = L(x, 1, -HD - 3.5),
+		}
+	end
+
+	-- ① 鞣し桶
+	local tanX, rowZ = -20, 12
+	local tub = cyl(m, "Tub", 4.2, 5, L(tanX, 3.5, rowZ), Color3.fromRGB(150, 98, 56), Enum.Material.WoodPlanks)
+	tub:SetAttribute("Station", "tan")
+	for _, y in { 2, 5 } do
+		cyl(m, "TubBand", 4.35, 0.5, L(tanX, y, rowZ), Color3.fromRGB(90, 90, 100), Enum.Material.Metal)
+	end
+	local liquid = cyl(m, "TubLiquid", 3.8, 0.3, L(tanX, 5.95, rowZ), Color3.fromRGB(150, 110, 60), Enum.Material.Glass)
+	liquid.Transparency = 0.15
+	local bub = Instance.new("ParticleEmitter")
+	bub.Name = "Bubbles"
+	bub.Texture = Img.tx_dot
+	bub.Color = ColorSequence.new(Color3.fromRGB(230, 200, 150))
+	bub.Size = NumberSequence.new(0.5, 0.1)
+	bub.Lifetime = NumberRange.new(0.6, 1)
+	bub.Speed = NumberRange.new(2, 4)
+	bub.Rate = 18
+	bub.Enabled = false
+	bub.EmissionDirection = Enum.NormalId.Right
+	bub.Parent = liquid
+	part(m, "Paddle", Vector3.new(0.4, 7, 0.4), L(tanX + 1.5, 6.5, rowZ) * CFrame.Angles(0, 0, math.rad(20)), WOOD2, Enum.Material.Wood)
+	local tanPP = prompt(tub, "ぬけがらを 入れる", "① 鞣し桶")
+	tanPP.Name = "StationPrompt"
+
+	-- ② 染色ラック（色の バケツ＋物干し）
+	local dyeX = 0
+	local rack = part(m, "RackBase", Vector3.new(14, 0.6, 5), L(dyeX, 1.3, rowZ), WOOD2, Enum.Material.Wood)
+	rack:SetAttribute("Station", "dye")
+	for _, sx in { -1, 1 } do
+		part(m, "RackPost", Vector3.new(0.6, 9, 0.6), L(dyeX + sx * 6.6, 5.6, rowZ), WOOD, Enum.Material.Wood)
+	end
+	part(m, "RackBar", Vector3.new(14, 0.5, 0.5), L(dyeX, 10, rowZ), Color3.fromRGB(200, 200, 210), Enum.Material.Metal)
+	for i, c in Cfg.COLORS do
+		local b = cyl(m, "Bucket" .. c.k, 0.8, 1.2, L(dyeX - 6.3 + (i - 1) * 2.1, 2.2, rowZ - 3.2), Color3.fromRGB(200, 200, 210), Enum.Material.Metal)
+		b:SetAttribute("Col", c.k)
+		cyl(m, "Paint" .. c.k, 0.7, 0.1, L(dyeX - 6.3 + (i - 1) * 2.1, 2.82, rowZ - 3.2), c.rgb, Enum.Material.SmoothPlastic)
+	end
+	local sheets = Instance.new("Folder")
+	sheets.Name = "Sheets"
+	sheets.Parent = m
+	local dyePP = prompt(rack, "染めて 干す", "② 染色ラック")
+	dyePP.Name = "StationPrompt"
+
+	-- ③ 作業台（裁断＋縫製）
+	local benchX = 20
+	local bench = part(m, "Bench", Vector3.new(11, 0.8, 6), L(benchX, 4.4, rowZ), Color3.fromRGB(196, 150, 100), Enum.Material.WoodPlanks)
+	bench:SetAttribute("Station", "craft")
+	for _, sx in { -1, 1 } do
+		for _, sz in { -1, 1 } do
+			part(m, "BenchLeg", Vector3.new(0.7, 4, 0.7), L(benchX + sx * 4.8, 2, rowZ + sz * 2.4), WOOD2, Enum.Material.Wood)
+		end
+	end
+	part(m, "CutMat", Vector3.new(4.6, 0.1, 3.6), L(benchX - 2.6, 4.85, rowZ), Color3.fromRGB(60, 120, 90), Enum.Material.SmoothPlastic)
+	part(m, "Knife", Vector3.new(0.3, 0.1, 2.2), L(benchX - 2.2, 4.95, rowZ - 0.4) * CFrame.Angles(0, 0.6, 0), Color3.fromRGB(220, 220, 230), Enum.Material.Metal)
+	-- 手縫い：針山と 糸 ／ ミシン（Lv1〜で 出る）
+	local hand = Instance.new("Model")
+	hand.Name = "HandSew"
+	hand.Parent = m
+	ball(hand, "Cushion", 1.4, L(benchX + 2.6, 5.3, rowZ - 1), Color3.fromRGB(230, 80, 90), Enum.Material.Fabric)
+	cyl(hand, "Thread", 0.4, 0.8, L(benchX + 3.8, 5.2, rowZ + 1), Color3.fromRGB(255, 230, 120), Enum.Material.Fabric)
+	local mach = Instance.new("Model")
+	mach.Name = "Machine"
+	mach.Parent = m
+	part(mach, "MBase", Vector3.new(4.4, 0.6, 2.6), L(benchX + 2.4, 5.1, rowZ), Color3.fromRGB(240, 240, 245), Enum.Material.SmoothPlastic)
+	part(mach, "MArm", Vector3.new(0.9, 2.6, 1.6), L(benchX + 4.1, 6.6, rowZ), Color3.fromRGB(240, 240, 245), Enum.Material.SmoothPlastic)
+	part(mach, "MTop", Vector3.new(4, 1, 1.6), L(benchX + 2.6, 8, rowZ), Color3.fromRGB(240, 240, 245), Enum.Material.SmoothPlastic)
+	part(mach, "MHead", Vector3.new(0.8, 1.6, 1.2), L(benchX + 0.9, 7.2, rowZ), Color3.fromRGB(70, 160, 230), Enum.Material.SmoothPlastic)
+	part(mach, "MStripe", Vector3.new(4.02, 0.3, 1.62), L(benchX + 2.6, 8.1, rowZ), Color3.fromRGB(70, 160, 230), Enum.Material.SmoothPlastic)
+	cyl(mach, "MWheel", 0.7, 0.4, L(benchX + 4.7, 7.6, rowZ) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(80, 80, 90), Enum.Material.Metal)
+	local craftPP = prompt(bench, "製品を 作る", "③ 作業台")
+	craftPP.Name = "StationPrompt"
+	local craftSpot = L(benchX - 2.6, 5.4, rowZ)
+
+	-- 道具屋（強化の お店）
+	local kiosk = part(m, "Kiosk", Vector3.new(6, 4, 4), L(-HW + 5, 3, -6), Color3.fromRGB(90, 160, 220), Enum.Material.WoodPlanks)
+	part(m, "KioskTop", Vector3.new(6.6, 0.4, 4.6), L(-HW + 5, 5.2, -6), CREAM, Enum.Material.Wood)
+	for i = 0, 2 do
+		local a = part(m, "KioskRoof", Vector3.new(2.2, 0.3, 5), L(-HW + 3 + i * 2, 9.4, -6), AWN[i % 2 + 1], Enum.Material.Fabric)
+		a.CanCollide = false
+	end
+	for _, sx in { -1, 1 } do
+		part(m, "KioskPost", Vector3.new(0.4, 4, 0.4), L(-HW + 5 + sx * 2.9, 7.2, -7.8), CREAM, Enum.Material.Wood)
+	end
+	local ks = part(m, "KioskSign", Vector3.new(5.6, 1.6, 0.3), L(-HW + 5, 8.3, -8.2), Color3.fromRGB(70, 44, 32), Enum.Material.Wood)
+	label(sGui(ks, Enum.NormalId.Front, 30), "🔧 道具屋", UDim2.fromScale(0.9, 0.8), UDim2.fromScale(0.05, 0.1), GOLD)
+	-- 道具の 飾り（銃・包丁）
+	ball(m, "ShopBall", 1.2, L(-HW + 3.6, 6, -6), CREAM, Enum.Material.Fabric)
+	part(m, "ShopGun", Vector3.new(0.8, 0.8, 2.4), L(-HW + 5.6, 5.9, -6), Color3.fromRGB(255, 150, 190), Enum.Material.SmoothPlastic)
+	local shopPP = prompt(kiosk, "道具を 見る", "道具屋")
+	shopPP.Name = "ShopPrompt"
+
+	-- ベルト（買うと 出る）
+	local belts = {}
+	local function belt(name, a, b)
+		local bm = Instance.new("Model")
+		bm.Name = name
+		local d = (b - a)
+		local len = d.Magnitude
+		local mid = (a + b) / 2
+		local bcf = L(mid.X, 0, mid.Z) * CFrame.lookAt(Vector3.zero, Vector3.new(d.X, 0, d.Z))
+		bcf = bcf + Vector3.new(0, 1.9, 0)
+		part(bm, "Belt", Vector3.new(2.4, 0.4, len), bcf, Color3.fromRGB(50, 50, 58), Enum.Material.Rubber)
+		for _, sx in { -1, 1 } do
+			part(bm, "Rail", Vector3.new(0.3, 0.7, len), bcf * CFrame.new(sx * 1.35, 0.1, 0), Color3.fromRGB(255, 200, 60), Enum.Material.Metal)
+		end
+		local n = math.floor(len / 2.4)
+		for i = 0, n - 1 do
+			local z = -len / 2 + 1.2 + i * 2.4
+			wedge(bm, "Chev", Vector3.new(1.4, 0.06, 0.8), bcf * CFrame.new(0, 0.23, -z) * CFrame.Angles(0, math.pi, 0), Color3.fromRGB(255, 220, 90), Enum.Material.Neon)
+		end
+		for i = 0, math.floor(len / 6) do
+			local z = -len / 2 + 1 + i * 6
+			part(bm, "Leg", Vector3.new(1.8, 1.6, 0.4), bcf * CFrame.new(0, -0.9, math.min(z, len / 2 - 1)), Color3.fromRGB(120, 120, 130), Enum.Material.Metal)
+		end
+		bm.Parent = m
+		belts[name] = { model = bm, a = L(a.X, 2.4, a.Z).Position, b = L(b.X, 2.4, b.Z).Position }
+		return bm
+	end
+	belt("belt1", Vector3.new(tanX + 4.6, 0, rowZ), Vector3.new(dyeX - 7.2, 0, rowZ))
+	belt("belt2", Vector3.new(dyeX + 7.2, 0, rowZ), Vector3.new(benchX - 5.8, 0, rowZ))
+	belt("belt3", Vector3.new(benchX, 0, rowZ - 3.4), Vector3.new(benchX, 0, STAND_Z + 2.4))
+
+	-- 見習いくん（買うと 出る）
+	local appr = W.makePerson(Color3.fromRGB(90, 170, 230), Color3.fromRGB(255, 220, 180), true)
+	appr.Name = "Apprentice"
+	appr:PivotTo(L(tanX - 6, 4.1, rowZ - 1) * CFrame.Angles(0, math.rad(-70), 0))
+	for _, d in appr:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = true
+		end
+	end
+	local abb = Instance.new("BillboardGui")
+	abb.Size = UDim2.fromOffset(140, 36)
+	abb.StudsOffset = Vector3.new(0, 5, 0)
+	abb.MaxDistance = 80
+	abb.Parent = appr.PrimaryPart
+	label(abb, "見習いくん", UDim2.fromScale(1, 1), UDim2.new(), CREAM)
+	appr.Parent = m
+
+	m.Parent = parent
+
+	return {
+		model = m,
+		cf = cf,
+		angle = ang,
+		slot = slot,
+		stands = stands,
+		st = {
+			tan = { part = tub, prompt = tanPP, fx = bub, liquid = liquid },
+			dye = { part = rack, prompt = dyePP, sheets = sheets },
+			craft = { part = bench, prompt = craftPP, spot = craftSpot },
+		},
+		shopPrompt = shopPP,
+		likePrompt = likePrompt,
+		nameLabel = nameL,
+		likeLabel = likeL,
+		belts = belts,
+		appr = appr,
+		hand = hand,
+		mach = mach,
+		spawnCF = L(0, 4, -6),
+		roadA = Vector3.new(math.cos(ang), 0, math.sin(ang)) * Cfg.ROAD_R,
+		hidden = {},
+	}
+end
+
+-- 見えなく する／戻す（モデルごと）
+local function setShown(model, on, store)
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") then
+			if store[d] == nil then
+				store[d] = { t = d.Transparency, c = d.CanCollide }
+			end
+			d.Transparency = on and store[d].t or 1
+			d.CanCollide = on and store[d].c or false
+		elseif d:IsA("BillboardGui") or d:IsA("SurfaceGui") then
+			d.Enabled = on
+		end
+	end
+end
+
+-- 強化に 合わせて 工房の 見た目を 変える
+function W.applyLevels(plot, up)
+	for k, b in plot.belts do
+		setShown(b.model, (up[k] or 0) > 0, plot.hidden)
+	end
+	setShown(plot.appr, (up.appr or 0) > 0, plot.hidden)
+	setShown(plot.mach, (up.machine or 0) > 0, plot.hidden)
+	setShown(plot.hand, (up.machine or 0) <= 0, plot.hidden)
+	local n = Cfg.shelves(up.shelf or 0)
+	for i, s in plot.stands do
+		local open = i <= n
+		s.lock.Transparency = open and 1 or 0
+		s.lock:FindFirstChildOfClass("SurfaceGui").Enabled = not open
+		s.prompt.Enabled = open
+		s.glass.Transparency = open and 0.82 or 0.55
+		s.base.Color = open and WOOD or Color3.fromRGB(130, 120, 110)
+	end
+end
+
+-- ================= 人（お客さん・見習い） =================
+local SHIRTS = { Color3.fromRGB(255, 120, 120), Color3.fromRGB(120, 180, 255), Color3.fromRGB(255, 210, 90), Color3.fromRGB(140, 220, 140), Color3.fromRGB(200, 140, 255), Color3.fromRGB(255, 160, 210), Color3.fromRGB(90, 200, 200) }
+local SKINS = { Color3.fromRGB(255, 220, 180), Color3.fromRGB(240, 196, 150), Color3.fromRGB(200, 150, 110), Color3.fromRGB(150, 104, 74) }
+local HAIRS = { Color3.fromRGB(50, 36, 30), Color3.fromRGB(120, 80, 40), Color3.fromRGB(240, 200, 100), Color3.fromRGB(30, 30, 40), Color3.fromRGB(200, 90, 60) }
+
+function W.makePerson(shirt, skin, apron)
+	shirt = shirt or SHIRTS[rng:NextInteger(1, #SHIRTS)]
+	skin = skin or SKINS[rng:NextInteger(1, #SKINS)]
+	local m = Instance.new("Model")
+	m.Name = "Person"
+	local root = part(m, "Root", Vector3.new(2, 2.2, 1.2), CFrame.new(0, 0, 0), shirt, Enum.Material.SmoothPlastic)
+	m.PrimaryPart = root
+	part(m, "Head", Vector3.new(1.7, 1.7, 1.7), CFrame.new(0, 2, 0), skin)
+	part(m, "Hair", Vector3.new(1.8, 0.6, 1.8), CFrame.new(0, 2.95, 0.05), HAIRS[rng:NextInteger(1, #HAIRS)])
+	part(m, "HairBack", Vector3.new(1.8, 1.2, 0.4), CFrame.new(0, 2.4, 0.8), HAIRS[rng:NextInteger(1, #HAIRS)])
+	for _, sx in { -1, 1 } do
+		part(m, "Eye", Vector3.new(0.25, 0.35, 0.1), CFrame.new(sx * 0.38, 2.1, -0.86), Color3.fromRGB(30, 20, 20))
+		part(m, "Cheek", Vector3.new(0.35, 0.2, 0.1), CFrame.new(sx * 0.6, 1.75, -0.86), Color3.fromRGB(255, 150, 150))
+		part(m, "Arm", Vector3.new(0.7, 2, 0.8), CFrame.new(sx * 1.38, 0.05, 0), shirt)
+		part(m, "Hand", Vector3.new(0.6, 0.5, 0.7), CFrame.new(sx * 1.38, -1.15, 0), skin)
+		part(m, "Leg", Vector3.new(0.85, 2, 0.95), CFrame.new(sx * 0.5, -2.1, 0), Color3.fromRGB(60, 70, 110))
+		part(m, "Shoe", Vector3.new(0.9, 0.4, 1.2), CFrame.new(sx * 0.5, -3.1, -0.12), Color3.fromRGB(40, 30, 30))
+	end
+	part(m, "Mouth", Vector3.new(0.5, 0.12, 0.1), CFrame.new(0, 1.62, -0.86), Color3.fromRGB(150, 60, 60))
+	if apron then
+		part(m, "Apron", Vector3.new(1.7, 2.2, 0.2), CFrame.new(0, -0.3, -0.66), Color3.fromRGB(150, 100, 60), Enum.Material.Fabric)
+		part(m, "Cap", Vector3.new(1.9, 0.5, 1.9), CFrame.new(0, 3.1, 0), Color3.fromRGB(255, 255, 255))
+	elseif rng:NextNumber() < 0.5 then
+		part(m, "Hat", Vector3.new(2.2, 0.3, 2.2), CFrame.new(0, 3.05, 0), SHIRTS[rng:NextInteger(1, #SHIRTS)])
+		part(m, "HatTop", Vector3.new(1.5, 0.8, 1.5), CFrame.new(0, 3.5, 0), SHIRTS[rng:NextInteger(1, #SHIRTS)])
+	end
+	return m
+end
+
+-- ================= もふもふ（動物） =================
+-- 目・ほっぺ
+local function face(m, cf, s, eyeX, eyeY, z)
+	for _, sx in { -1, 1 } do
+		ball(m, "Eye", 0.7 * s, cf * CFrame.new(sx * eyeX * s, eyeY * s, z * s), Color3.fromRGB(25, 20, 30))
+		ball(m, "Shine", 0.26 * s, cf * CFrame.new(sx * eyeX * s + 0.12 * s, eyeY * s + 0.14 * s, z * s - 0.3 * s), Color3.new(1, 1, 1), Enum.Material.Neon)
+		ball(m, "Cheek", 0.6 * s, cf * CFrame.new(sx * (eyeX + 0.6) * s, (eyeY - 0.6) * s, (z + 0.1) * s), Color3.fromRGB(255, 150, 170))
+	end
+end
+
+local function fluff(p)
+	p:SetAttribute("Fluff", true)
+	return p
+end
+
+-- kind ごとに 形を 作る。根っこ（Root）は 当たり判定も かねる
+function W.makeCreature(kind, boss)
+	local def = boss and Cfg.BOSS or Cfg.CREATURES[kind]
+	local s = def.size
+	local m = Instance.new("Model")
+	m.Name = boss and "Boss" or kind
+	local O = CFrame.new()
+	local root
+	local legH
+	if kind == "hebi" then
+		legH = 0
+		root = part(m, "Root", Vector3.new(3, 2.4, 9) * s, O, Color3.new(), Enum.Material.SmoothPlastic)
+		root.Transparency = 1
+		for i = 0, 6 do
+			local d = (2.4 - i * 0.22) * s
+			local z = (-3.6 + i * 1.3) * s
+			local x = math.sin(i * 1.1) * 0.7 * s
+			ball(m, "Seg", d, O * CFrame.new(x, -1.2 * s + d / 2, z), Color3.fromRGB(150, 110, 220), Enum.Material.SmoothPlastic)
+			if i < 6 then
+				fluff(ball(m, "Scale", d * 0.55, O * CFrame.new(x, -1.2 * s + d * 0.95, z), Color3.fromRGB(220, 230, 255), Enum.Material.Foil))
+			end
+		end
+		local hcf = O * CFrame.new(0, -0.1 * s, -4.6 * s)
+		ball(m, "Head", 2.6 * s, hcf, Color3.fromRGB(170, 130, 235))
+		face(m, hcf, s, 0.55, 0.3, -1.05)
+		part(m, "Tongue", Vector3.new(0.3, 0.1, 1) * s, hcf * CFrame.new(0, -0.6 * s, -1.5 * s), Color3.fromRGB(255, 80, 110))
+		fluff(sparkles(root, Color3.fromRGB(220, 230, 255), 8).Parent)
+	elseif kind == "wani" then
+		legH = 1.1 * s
+		local bx, by, bz = 3.6 * s, 1.9 * s, 7 * s
+		root = part(m, "Root", Vector3.new(bx, by, bz), O, Color3.fromRGB(80, 170, 90))
+		local hcf = O * CFrame.new(0, 0.1 * s, -bz / 2 - 1.4 * s)
+		part(m, "Head", Vector3.new(2.8, 1.5, 3) * s, hcf, Color3.fromRGB(90, 180, 100))
+		part(m, "Snout", Vector3.new(2.2, 0.9, 1.6) * s, hcf * CFrame.new(0, -0.2 * s, -2 * s), Color3.fromRGB(90, 180, 100))
+		part(m, "Belly", Vector3.new(bx * 0.8, 0.3 * s, bz * 0.9), O * CFrame.new(0, -by / 2, 0), Color3.fromRGB(240, 230, 170))
+		for _, sx in { -1, 1 } do
+			ball(m, "EyeBump", 1.2 * s, hcf * CFrame.new(sx * 0.7 * s, 0.8 * s, -0.4 * s), Color3.fromRGB(90, 180, 100))
+		end
+		face(m, hcf * CFrame.new(0, 0.9 * s, -0.4 * s), s, 0.7, 0.1, -0.5)
+		part(m, "Tail", Vector3.new(1.6, 1.1, 4) * s, O * CFrame.new(0, -0.2 * s, bz / 2 + 1.8 * s) * CFrame.Angles(0.15, 0, 0), Color3.fromRGB(80, 170, 90))
+		for i = 0, 5 do
+			fluff(wedge(m, "Ridge", Vector3.new(0.5 * s, 0.8 * s, 1.2 * s), O * CFrame.new(0, by / 2 + 0.4 * s, (-2.8 + i * 1.2) * s), Color3.fromRGB(40, 110, 60)))
+		end
+		for i = 0, 7 do
+			fluff(part(m, "Scale", Vector3.new(1, 0.2, 1) * s, O * CFrame.new((i % 2 == 0 and -0.9 or 0.9) * s, by / 2 + 0.05 * s, (-2.6 + i * 0.75) * s), Color3.fromRGB(60, 140, 70), Enum.Material.Slate))
+		end
+	else
+		-- 4本足の もふもふ（ぶたっこ・もふウシ・金色ヒツジ・ボス）
+		local body, fur, accent
+		local bx, by, bz
+		if kind == "buta" then
+			body, fur, accent = Color3.fromRGB(255, 176, 196), Color3.fromRGB(255, 214, 226), Color3.fromRGB(240, 130, 160)
+			bx, by, bz = 3.8, 3, 4.4
+			legH = 1.2
+		elseif kind == "hitsuji" then
+			body, fur, accent = Color3.fromRGB(90, 70, 60), Color3.fromRGB(255, 210, 80), Color3.fromRGB(70, 50, 40)
+			bx, by, bz = 3.4, 2.8, 4.4
+			legH = 1.8
+		else
+			body, fur, accent = Color3.fromRGB(255, 255, 250), Color3.fromRGB(255, 255, 255), Color3.fromRGB(110, 70, 50)
+			bx, by, bz = 4.4, 3.6, 5.8
+			legH = 1.8
+			if boss then
+				fur = Color3.fromRGB(255, 220, 110)
+			end
+		end
+		bx, by, bz, legH = bx * s, by * s, bz * s, legH * s
+		root = part(m, "Root", Vector3.new(bx, by, bz), O, body)
+		local hcf = O * CFrame.new(0, by * 0.32, -bz / 2 - 0.9 * s)
+		local hs = (kind == "buta" and 2.8 or 2.6) * s
+		part(m, "Head", Vector3.new(hs * 1.05, hs, hs * 0.9), hcf, kind == "hitsuji" and body or root.Color)
+		face(m, hcf, s, 0.62, 0.25, -hs / s * 0.45 - 0.05)
+		if kind == "buta" then
+			part(m, "Snout", Vector3.new(1.5, 1, 0.5) * s, hcf * CFrame.new(0, -0.45 * s, -1.4 * s), accent)
+			for _, sx in { -1, 1 } do
+				part(m, "Nose", Vector3.new(0.3, 0.4, 0.1) * s, hcf * CFrame.new(sx * 0.35 * s, -0.45 * s, -1.66 * s), Color3.fromRGB(180, 80, 110))
+				wedge(m, "Ear", Vector3.new(0.3, 1, 0.9) * s, hcf * CFrame.new(sx * 0.9 * s, 1.6 * s, 0) * CFrame.Angles(0, math.pi / 2, sx * 0.3), accent)
+			end
+			part(m, "Tail", Vector3.new(0.4, 0.4, 0.8) * s, O * CFrame.new(0, 0.6 * s, bz / 2 + 0.3 * s) * CFrame.Angles(0.8, 0, 0), accent)
+		else
+			part(m, "Muzzle", Vector3.new(2, 1.1, 0.6) * s, hcf * CFrame.new(0, -0.6 * s, -1.25 * s), kind == "hitsuji" and Color3.fromRGB(70, 50, 40) or Color3.fromRGB(255, 190, 190))
+			for _, sx in { -1, 1 } do
+				part(m, "Ear", Vector3.new(1, 0.4, 0.6) * s, hcf * CFrame.new(sx * 1.6 * s, 0.6 * s, 0.1 * s) * CFrame.Angles(0, 0, sx * -0.3), kind == "hitsuji" and body or accent)
+				if kind == "moo" then
+					part(m, "Horn", Vector3.new(0.35, 0.9, 0.35) * s, hcf * CFrame.new(sx * 0.8 * s, 1.6 * s, 0.1 * s) * CFrame.Angles(0, 0, sx * -0.35), Color3.fromRGB(255, 230, 150))
+				end
+			end
+			part(m, "Tail", Vector3.new(0.3, 1.8, 0.3) * s, O * CFrame.new(0, 0, bz / 2 + 0.2 * s) * CFrame.Angles(0.4, 0, 0), accent)
+		end
+		if kind == "moo" then
+			for i, o in { Vector3.new(2.21, 0.3, -1), Vector3.new(-2.21, -0.2, 1.4), Vector3.new(2.21, -0.6, 1.6) } do
+				part(m, "Spot" .. i, Vector3.new(0.05, 1.4, 1.8) * s, O * CFrame.new(o * s), accent)
+			end
+		end
+		-- 足
+		for _, sx in { -1, 1 } do
+			for _, sz in { -1, 1 } do
+				part(m, "Leg", Vector3.new(0.9 * s, legH + 0.4 * s, 0.9 * s), O * CFrame.new(sx * (bx / 2 - 0.6 * s), -by / 2 - legH / 2 + 0.2 * s, sz * (bz / 2 - 0.8 * s)), kind == "hitsuji" and body or root.Color)
+				part(m, "Hoof", Vector3.new(1, 0.4, 1) * s, O * CFrame.new(sx * (bx / 2 - 0.6 * s), -by / 2 - legH + 0.2 * s, sz * (bz / 2 - 0.8 * s)), Color3.fromRGB(80, 60, 50))
+			end
+		end
+		-- もふもふの 毛（ぬけがらに なる部分）
+		local nF = kind == "buta" and 7 or 12
+		for i = 1, nF do
+			local fx = rng:NextNumber(-0.45, 0.45) * bx
+			local fz = rng:NextNumber(-0.42, 0.42) * bz
+			local fy = by * 0.42 + rng:NextNumber(-0.1, 0.2) * by
+			local d = (kind == "buta" and rng:NextNumber(1.2, 1.8) or rng:NextNumber(2, 2.9)) * s
+			local mat = kind == "hitsuji" and Enum.Material.Neon or Enum.Material.Fabric
+			if kind == "hitsuji" and i % 2 == 0 then
+				mat = Enum.Material.Fabric
+			end
+			fluff(ball(m, "Fur", d, O * CFrame.new(fx, fy, fz), fur, mat))
+		end
+		if kind == "hitsuji" or kind == "moo" then
+			for _, sx in { -1, 1 } do
+				for j = -1, 1 do
+					fluff(ball(m, "Fur", 2 * s, O * CFrame.new(sx * bx * 0.46, rng:NextNumber(-0.1, 0.25) * by, j * bz * 0.32), fur, kind == "hitsuji" and Enum.Material.Neon or Enum.Material.Fabric))
+				end
+			end
+			fluff(ball(m, "Fur", 1.6 * s, hcf * CFrame.new(0, hs * 0.52, 0.2 * s), fur, Enum.Material.Fabric))
+		end
+		if kind == "hitsuji" then
+			fluff(sparkles(root, Color3.fromRGB(255, 220, 120), 10).Parent)
+		end
+		if boss then
+			-- 王冠
+			local ccf = hcf * CFrame.new(0, hs * 0.75, 0)
+			cyl(m, "Crown", 1.1 * s * 0.8, 0.9 * s * 0.6, ccf, GOLD, Enum.Material.Metal)
+			for i = 0, 4 do
+				local a = i / 5 * math.pi * 2
+				wedge(m, "CrownTip", Vector3.new(0.3, 0.9, 0.5) * s * 0.6, ccf * CFrame.new(math.cos(a) * 0.8 * s * 0.8, 0.6 * s * 0.6, math.sin(a) * 0.8 * s * 0.8), GOLD, Enum.Material.Metal)
+			end
+			sparkles(root, GOLD, 16)
+			local l = Instance.new("PointLight")
+			l.Color = GOLD
+			l.Range = 24
+			l.Brightness = 2
+			l.Parent = root
+		end
+	end
+	-- Fluff 印は Part に つける（sparkles の 親は root なので 消さない）
+	root:SetAttribute("Fluff", nil)
+	m.PrimaryPart = root
+	m:SetAttribute("Kind", kind)
+	m:SetAttribute("Boss", boss or false)
+	m:SetAttribute("FloorY", legH + root.Size.Y / 2)
+	-- 体力バー
+	local bb = Instance.new("BillboardGui")
+	bb.Name = "HP"
+	bb.Size = UDim2.fromOffset(boss and 220 or 110, boss and 46 or 30)
+	bb.StudsOffsetWorldSpace = Vector3.new(0, root.Size.Y / 2 + (boss and 8 or 3.2), 0)
+	bb.MaxDistance = boss and 300 or 90
+	bb.LightInfluence = 0
+	bb.Parent = root
+	local nm = label(bb, def.name, UDim2.new(1, 0, 0.55, 0), UDim2.new(), boss and GOLD or CREAM)
+	nm.Name = "Title"
+	local bg = Instance.new("Frame")
+	bg.Name = "Bg"
+	bg.Size = UDim2.new(1, 0, 0.35, 0)
+	bg.Position = UDim2.fromScale(0, 0.62)
+	bg.BackgroundColor3 = Color3.fromRGB(50, 30, 30)
+	bg.Parent = bb
+	local cc = Instance.new("UICorner")
+	cc.CornerRadius = UDim.new(1, 0)
+	cc.Parent = bg
+	local fill = Instance.new("Frame")
+	fill.Name = "Fill"
+	fill.Size = UDim2.fromScale(1, 1)
+	fill.BackgroundColor3 = boss and GOLD or Color3.fromRGB(120, 230, 120)
+	fill.Parent = bg
+	local cc2 = Instance.new("UICorner")
+	cc2.CornerRadius = UDim.new(1, 0)
+	cc2.Parent = fill
+	weldAll(m, root)
+	root.Anchored = false
+	root.CanCollide = false
+	root.CanTouch = false
+	return m
+end
+
+-- ================= 製品・ぬけがら =================
+local function matFor(v)
+	if v == "c" or v == "g" then
+		return Enum.Material.Foil
+	elseif v == "e" then
+		return Enum.Material.Pebble
+	end
+	return Enum.Material.Leather
+end
+W.matFor = matFor
+
+-- 製品の 見た目（原点に 作るので PivotTo で 置く）
+function W.makeProduct(prod, rank, v, col)
+	local m = Instance.new("Model")
+	m.Name = "Product"
+	local c = Cfg.lookColor(v, col)
+	local mat = matFor(v)
+	local stitch = v == "g" and Color3.fromRGB(255, 250, 220) or Color3.fromRGB(255, 236, 190)
+	local smat = v == "g" and Enum.Material.Neon or Enum.Material.SmoothPlastic
+	local root
+	if prod == "kc" then
+		root = part(m, "Body", Vector3.new(1.5, 2.1, 0.5), CFrame.new(), c, mat)
+		part(m, "Flap", Vector3.new(1.52, 0.7, 0.54), CFrame.new(0, 0.75, 0), c:Lerp(Color3.new(0, 0, 0), 0.15), mat)
+		cyl(m, "Snap", 0.18, 0.1, CFrame.new(0, 0.6, -0.3) * CFrame.Angles(math.pi / 2, 0, 0), GOLD, Enum.Material.Metal)
+		cyl(m, "Ring", 0.45, 0.15, CFrame.new(0, 1.35, 0), GOLD, Enum.Material.Metal)
+		part(m, "Stitch", Vector3.new(1.2, 0.06, 0.56), CFrame.new(0, -0.8, 0), stitch, smat)
+	elseif prod == "wl" then
+		root = part(m, "Body", Vector3.new(2.8, 2, 0.55), CFrame.new(), c, mat)
+		part(m, "Flap", Vector3.new(2.82, 0.9, 0.6), CFrame.new(0, 0.6, -0.02), c:Lerp(Color3.new(0, 0, 0), 0.15), mat)
+		cyl(m, "Snap", 0.22, 0.1, CFrame.new(0, 0.3, -0.33) * CFrame.Angles(math.pi / 2, 0, 0), GOLD, Enum.Material.Metal)
+		part(m, "StitchT", Vector3.new(2.5, 0.06, 0.62), CFrame.new(0, 0.95, 0), stitch, smat)
+		part(m, "StitchB", Vector3.new(2.5, 0.06, 0.62), CFrame.new(0, -0.85, 0), stitch, smat)
+	elseif prod == "lw" then
+		root = part(m, "Body", Vector3.new(3.8, 1.9, 0.55), CFrame.new(), c, mat)
+		part(m, "Flap", Vector3.new(3.82, 1.1, 0.6), CFrame.new(0, 0.42, -0.02), c:Lerp(Color3.new(0, 0, 0), 0.15), mat)
+		part(m, "Clasp", Vector3.new(0.5, 0.4, 0.1), CFrame.new(0, -0.05, -0.33), GOLD, Enum.Material.Metal)
+		for _, y in { 0.9, -0.85 } do
+			part(m, "Stitch", Vector3.new(3.5, 0.06, 0.62), CFrame.new(0, y, 0), stitch, smat)
+		end
+		part(m, "Zip", Vector3.new(0.08, 1.6, 0.62), CFrame.new(1.7, 0, 0), GOLD, Enum.Material.Metal)
+	else
+		root = part(m, "Body", Vector3.new(3.4, 2.6, 1.4), CFrame.new(), c, mat)
+		part(m, "Bottom", Vector3.new(3.5, 0.3, 1.5), CFrame.new(0, -1.3, 0), c:Lerp(Color3.new(0, 0, 0), 0.3), mat)
+		part(m, "Flap", Vector3.new(3.42, 1.2, 1.44), CFrame.new(0, 0.75, 0), c:Lerp(Color3.new(0, 0, 0), 0.12), mat)
+		part(m, "Buckle", Vector3.new(0.6, 0.5, 0.1), CFrame.new(0, 0.3, -0.76), GOLD, Enum.Material.Metal)
+		for _, sx in { -1, 1 } do
+			part(m, "HandleUp", Vector3.new(0.25, 1.6, 0.25), CFrame.new(sx * 1, 2, 0) * CFrame.Angles(0, 0, sx * -0.35), c:Lerp(Color3.new(0, 0, 0), 0.25), mat)
+			cyl(m, "Rivet", 0.15, 0.1, CFrame.new(sx * 1.1, 1.2, -0.72) * CFrame.Angles(math.pi / 2, 0, 0), GOLD, Enum.Material.Metal)
+		end
+		part(m, "HandleTop", Vector3.new(1.4, 0.25, 0.25), CFrame.new(0, 2.75, 0), c:Lerp(Color3.new(0, 0, 0), 0.25), mat)
+		part(m, "Stitch", Vector3.new(3.1, 0.06, 1.46), CFrame.new(0, 0.12, 0), stitch, smat)
+	end
+	m.PrimaryPart = root
+	if v == "c" then
+		root.Reflectance = 0.25
+	end
+	if rank >= 3 then
+		sparkles(root, Cfg.RANKS[rank].col, rank == 4 and 10 or 4)
+	end
+	if rank == 4 or v == "g" then
+		local l = Instance.new("PointLight")
+		l.Color = rank == 4 and GOLD or Color3.fromRGB(255, 230, 150)
+		l.Range = 10
+		l.Brightness = 1.6
+		l.Parent = root
+	end
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.CanCollide = false
+			d.CastShadow = false
+		end
+	end
+	return m
+end
+
+-- 地面に 落ちる ぬけがらの 箱
+function W.makeHideBox(v)
+	local m = Instance.new("Model")
+	m.Name = "Hide"
+	local col = ({ n = Color3.fromRGB(214, 170, 120), e = Color3.fromRGB(120, 190, 110), c = Color3.fromRGB(200, 210, 240), g = Color3.fromRGB(255, 210, 80) })[v]
+	local root = part(m, "Box", Vector3.new(2.2, 1.6, 2.2), CFrame.new(), col, v == "c" and Enum.Material.Foil or Enum.Material.Cardboard)
+	part(m, "Ribbon1", Vector3.new(2.25, 1.65, 0.4), CFrame.new(), Color3.fromRGB(230, 70, 90))
+	part(m, "Ribbon2", Vector3.new(0.4, 1.65, 2.25), CFrame.new(), Color3.fromRGB(230, 70, 90))
+	-- ふわふわの 毛が はみ出てる
+	ball(m, "Puff", 1.2, CFrame.new(0.5, 0.9, 0.4), v == "g" and GOLD or CREAM, Enum.Material.Fabric)
+	ball(m, "Puff", 0.9, CFrame.new(-0.6, 0.85, -0.3), v == "g" and GOLD or CREAM, Enum.Material.Fabric)
+	m.PrimaryPart = root
+	if v ~= "n" then
+		sparkles(root, col, 8)
+		local l = Instance.new("PointLight")
+		l.Color = col
+		l.Range = 10
+		l.Parent = root
+	end
+	weldAll(m, root)
+	root.CanCollide = true
+	root.Anchored = false
+	return m
+end
+
+-- ================= ふわふわ銃 =================
+local GUN_TIERS = {
+	{ 0, Color3.fromRGB(255, 150, 190) },
+	{ 4, Color3.fromRGB(120, 200, 255) },
+	{ 8, Color3.fromRGB(170, 120, 255) },
+	{ 12, Color3.fromRGB(255, 200, 60) },
+}
+function W.makeGun(lv)
+	local col = GUN_TIERS[1][2]
+	for _, t in GUN_TIERS do
+		if lv >= t[1] then
+			col = t[2]
+		end
+	end
+	local tool = Instance.new("Tool")
+	tool.Name = "ふわふわ銃"
+	tool.CanBeDropped = false
+	tool.RequiresHandle = true
+	tool.ToolTip = "クリック／タップで もふもふを うつ"
+	local h = Instance.new("Part")
+	h.Name = "Handle"
+	h.Size = Vector3.new(0.6, 1.2, 0.7)
+	h.Color = col:Lerp(Color3.new(0, 0, 0), 0.3)
+	h.Material = Enum.Material.SmoothPlastic
+	h.CanCollide = false
+	h.Parent = tool
+	local parts = {
+		{ "Body", Vector3.new(0.9, 0.9, 2.4), CFrame.new(0, 0.7, -0.7), col, nil },
+		{ "Tank", Vector3.new(0.8, 0.8, 0.8), CFrame.new(0, 1.45, -0.5), Color3.fromRGB(180, 230, 255), Enum.PartType.Ball },
+		{ "Barrel", Vector3.new(1.2, 0.6, 0.6), CFrame.new(0, 0.7, -2.3) * CFrame.Angles(0, math.pi / 2, 0), Color3.fromRGB(250, 250, 250), Enum.PartType.Cylinder },
+		{ "Puff", Vector3.new(0.9, 0.9, 0.9), CFrame.new(0, 0.7, -2.95), CREAM, Enum.PartType.Ball },
+		{ "Trig", Vector3.new(0.2, 0.4, 0.2), CFrame.new(0, 0.15, -0.35), GOLD, nil },
+	}
+	for _, d in parts do
+		local p = Instance.new("Part")
+		p.Name = d[1]
+		p.Size = d[2]
+		p.CFrame = h.CFrame * d[3]
+		p.Color = d[4]
+		p.Material = d[1] == "Puff" and Enum.Material.Fabric or Enum.Material.SmoothPlastic
+		if d[5] then
+			p.Shape = d[5]
+		end
+		p.CanCollide = false
+		p.Massless = true
+		local w = Instance.new("WeldConstraint")
+		w.Part0 = h
+		w.Part1 = p
+		w.Parent = p
+		p.Parent = tool
+	end
+	local tip = Instance.new("Attachment")
+	tip.Name = "Tip"
+	tip.Position = Vector3.new(0, 0.7, -3.2)
+	tip.Parent = h
+	tool.Grip = CFrame.new(0, -0.2, 0.1)
+	return tool
+end
+
+return W
