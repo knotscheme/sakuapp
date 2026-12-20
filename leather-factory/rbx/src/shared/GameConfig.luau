@@ -249,7 +249,9 @@ function C.upEffect(k, lv)
 		return "縫う速さ・いいランクが 出やすい"
 	elseif k == "machine" then
 		local n = ({ "手縫いだけ（ファインまで）", "ミシン1台：長財布・マスター", "ミシン2台：バッグ・レジェンド", "ミシン3台：同時に 作れる" })[math.min(4, lv + 1)]
-		return lv <= 3 and n or ("ミシン Lv" .. lv .. "：速い・高ランク")
+		local t = lv <= 3 and n or ("ミシン Lv" .. lv .. "：速い・高ランク")
+		local look = ({ [3] = "モダン", [5] = "プロ", [7] = "ゴールド" })[lv]
+		return look and (t .. "・" .. look .. "ミシンに！") or t
 	elseif k == "shelf" then
 		return "置ける数 " .. C.shelves(lv) .. "個"
 	elseif k == "bench2" then

@@ -554,45 +554,118 @@ function W.buildPlot(parent, slot, ownerName, ownerId)
 
 	-- ===== ④ 工房の 中：作業場×2・ミシン置き×3 =====
 	local craftSlots = {}
+	-- 動く 部品の しるし（画面が 作業中だけ 動かす）
+	local function anim(p, kind, pivot, speed, amp)
+		p:SetAttribute("Anim", kind)
+		if pivot then
+			p:SetAttribute("Pivot", pivot)
+		end
+		p:SetAttribute("Speed", speed or 1)
+		p:SetAttribute("Amp", amp or 1)
+		p.CanCollide = false
+		return p
+	end
+	local IRON = Color3.fromRGB(45, 42, 48)
 	local function bench(name, v)
 		local bm = Instance.new("Model")
 		bm.Name = name
 		bm.Parent = m
 		local top = box(bm, "Bench", 0.72, 0.95, v - 0.035, v + 0.035, FY + 3.4, 0.7, Color3.fromRGB(206, 160, 108), Enum.Material.WoodPlanks)
 		top:SetAttribute("Station", "craft")
+		box(bm, "TopEdge", 0.718, 0.952, v + 0.033, v + 0.037, FY + 3.3, 0.9, WOOD2, Enum.Material.Wood)
 		for _, uu in { 0.73, 0.94 } do
 			for _, dv in { -0.025, 0.025 } do
-				box(bm, "Leg", uu - 0.004, uu + 0.004, v + dv - 0.004, v + dv + 0.004, FY, 3.4, WOOD2, Enum.Material.Wood)
+				box(bm, "Leg", uu - 0.005, uu + 0.005, v + dv - 0.005, v + dv + 0.005, FY, 3.4, WOOD2, Enum.Material.Wood)
 			end
 		end
+		-- 下の 棚板と 革の 在庫
+		box(bm, "LowShelf", 0.73, 0.94, v - 0.025, v + 0.025, FY + 0.8, 0.3, WOOD, Enum.Material.WoodPlanks)
+		for i, col in { Color3.fromRGB(150, 90, 50), Color3.fromRGB(190, 60, 60), Color3.fromRGB(60, 90, 160), Color3.fromRGB(70, 130, 80) } do
+			local cf = P(0.75 + i * 0.03, v, FY + 1.7) * CFrame.Angles(0, 0, math.pi / 2)
+			cyl(bm, "LeatherRoll", 0.55, 4.2, cf * CFrame.Angles(math.pi / 2, 0, 0), col, Enum.Material.Leather)
+		end
+		-- 引き出し（手前）
+		for i = 0, 2 do
+			local u0 = 0.745 + i * 0.065
+			box(bm, "Drawer", u0, u0 + 0.055, v + 0.035, v + 0.038, FY + 2.3, 0.95, Color3.fromRGB(180, 130, 82), Enum.Material.WoodPlanks)
+			ball(bm, "Knob", 0.35, P(u0 + 0.0275, v + 0.04, FY + 2.78), GOLD, Enum.Material.Metal)
+		end
+		-- うしろの 道具かけ（穴あき板）と 道具
+		local pb = math.max(v - 0.037, 0.053) -- 奥の 壁に めりこまない 位置
+		box(bm, "Pegboard", 0.73, 0.94, pb, pb + 0.004, FY + 4.1, 5, Color3.fromRGB(226, 196, 150), Enum.Material.Wood)
+		for i = 0, 9 do
+			for j = 0, 3 do
+				local u = 0.74 + i * 0.021
+				part(bm, "Peg", Vector3.new(0.18, 0.18, 0.1), P(u, pb + 0.0045, FY + 4.7 + j * 1.15), WOOD2).CanCollide = false
+			end
+		end
+		local hang = P(0.76, pb + 0.006, FY + 7.2)
+		part(bm, "Ruler", Vector3.new(0.4, 3.4, 0.1), hang, Color3.fromRGB(230, 200, 80), Enum.Material.Metal)
+		cyl(bm, "MalletHead", 0.45, 1.4, P(0.8, pb + 0.008, FY + 7.8) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(150, 100, 60), Enum.Material.Wood)
+		part(bm, "MalletStick", Vector3.new(0.2, 2.2, 0.2), P(0.8, pb + 0.008, FY + 6.6), WOOD2, Enum.Material.Wood)
+		for _, sx in { -1, 1 } do
+			part(bm, "Scissor", Vector3.new(0.18, 2, 0.08), P(0.845, pb + 0.007, FY + 6.9) * CFrame.Angles(0, 0, sx * 0.25), Color3.fromRGB(200, 205, 215), Enum.Material.Metal)
+			cyl(bm, "ScissorRing", 0.3, 0.1, P(0.845 + sx * 0.006, pb + 0.007, FY + 5.8) * CFrame.Angles(math.pi / 2, 0, 0), Color3.fromRGB(240, 140, 60), Enum.Material.SmoothPlastic)
+		end
+		for i, col in { Color3.fromRGB(230, 80, 90), Color3.fromRGB(80, 150, 230), Color3.fromRGB(255, 210, 80) } do
+			cyl(bm, "WallSpool", 0.35, 0.7, P(0.88 + i * 0.016, pb + 0.008, FY + 5.6), col, Enum.Material.Fabric)
+		end
+		-- 台の 上
 		box(bm, "CutMat", 0.74, 0.82, v - 0.025, v + 0.025, FY + 4.1, 0.08, Color3.fromRGB(60, 120, 90), Enum.Material.SmoothPlastic)
-		ball(bm, "Cushion", 1.3, P(0.88, v, FY + 4.6), Color3.fromRGB(230, 80, 90), Enum.Material.Fabric)
-		cyl(bm, "Thread", 0.4, 0.8, P(0.91, v + 0.015, FY + 4.5), Color3.fromRGB(255, 230, 120), Enum.Material.Fabric)
+		for i = 0, 4 do
+			box(bm, "MatLine", 0.74 + i * 0.02, 0.741 + i * 0.02, v - 0.025, v + 0.025, FY + 4.18, 0.02, Color3.fromRGB(150, 210, 170), Enum.Material.SmoothPlastic)
+		end
+		ball(bm, "Cushion", 1.3, P(0.88, v + 0.012, FY + 4.6), Color3.fromRGB(230, 80, 90), Enum.Material.Fabric)
+		for i, col in { Color3.fromRGB(255, 230, 120), Color3.fromRGB(170, 120, 230), Color3.fromRGB(110, 200, 150) } do
+			cyl(bm, "Thread", 0.4, 0.8, P(0.85 + i * 0.018, v - 0.015, FY + 4.5), col, Enum.Material.Fabric)
+		end
+		cyl(bm, "Jar", 0.55, 1.4, P(0.925, v + 0.012, FY + 4.8), Color3.fromRGB(200, 230, 240), Enum.Material.Glass).Transparency = 0.3
+		for i = 1, 3 do
+			part(bm, "Brush", Vector3.new(0.15, 1.8, 0.15), P(0.925 + (i - 2) * 0.002, v + 0.012, FY + 5.6) * CFrame.Angles(0, 0, (i - 2) * 0.25), WOOD2).CanCollide = false
+		end
+		-- ランプ
+		cyl(bm, "LampBase", 0.6, 0.25, P(0.935, v - 0.022, FY + 4.2), IRON, Enum.Material.Metal)
+		part(bm, "LampArm", Vector3.new(0.18, 3, 0.18), P(0.93, v - 0.02, FY + 5.7) * CFrame.Angles(0, 0, 0.35), IRON, Enum.Material.Metal)
+		part(bm, "LampShade", Vector3.new(1.4, 0.7, 1.1), P(0.912, v - 0.012, FY + 7.1) * CFrame.Angles(0, 0, -0.4), Color3.fromRGB(60, 140, 100), Enum.Material.Metal)
+		local bulb = ball(bm, "Bulb", 0.6, P(0.91, v - 0.012, FY + 6.7), Color3.fromRGB(255, 240, 190), Enum.Material.Neon)
+		local pl = Instance.new("PointLight")
+		pl.Range = 10
+		pl.Brightness = 1.2
+		pl.Color = Color3.fromRGB(255, 225, 170)
+		pl.Parent = bulb
+		-- 目打ち（作業中に とんとん 動く）
+		local awl = part(bm, "Awl", Vector3.new(0.25, 1.6, 0.25), P(0.81, v + 0.01, FY + 5), Color3.fromRGB(150, 100, 60), Enum.Material.Wood)
+		anim(awl, "bob", nil, 8, 0.5)
+		local tip = part(bm, "AwlTip", Vector3.new(0.08, 0.7, 0.08), P(0.81, v + 0.01, FY + 3.95 + 0.2), Color3.fromRGB(210, 210, 220), Enum.Material.Metal)
+		anim(tip, "bob", nil, 8, 0.5)
 		local pp = prompt(top, "製品を 作る", "④ 作業場")
 		pp.Name = "StationPrompt"
 		return { model = bm, part = top, prompt = pp, spot = P(0.78, v, FY + 4.5) }
 	end
+
 	local function machine(i, u)
 		local mm = Instance.new("Model")
 		mm.Name = "Mach" .. i
 		mm.Parent = m
-		local tbl = box(mm, "MTable", u - 0.04, u + 0.04, 0.045, 0.1, FY, 3.4, Color3.fromRGB(160, 160, 170), Enum.Material.Metal)
+		-- ミシン台：木の 天板＋鉄の 脚＋足ふみ板
+		local tbl = box(mm, "MTable", u - 0.04, u + 0.04, 0.045, 0.1, FY + 3, 0.4, Color3.fromRGB(176, 122, 74), Enum.Material.WoodPlanks)
 		tbl:SetAttribute("Station", "craft")
-		local body = Instance.new("Model")
-		body.Name = "Body"
-		body.Parent = mm
+		for _, du in { -0.034, 0.034 } do
+			box(mm, "IronLeg", u + du - 0.003, u + du + 0.003, 0.05, 0.095, FY, 3, IRON, Enum.Material.Metal)
+			box(mm, "IronFoot", u + du - 0.005, u + du + 0.005, 0.048, 0.097, FY, 0.4, IRON, Enum.Material.Metal)
+			local x = P(u + du, 0.0725, FY + 1.5)
+			part(mm, "IronX", Vector3.new(0.3, 3.4, 0.3), x * CFrame.Angles(0.75, 0, 0), IRON, Enum.Material.Metal).CanCollide = false
+			part(mm, "IronX", Vector3.new(0.3, 3.4, 0.3), x * CFrame.Angles(-0.75, 0, 0), IRON, Enum.Material.Metal).CanCollide = false
+		end
+		box(mm, "Treadle", u - 0.02, u + 0.02, 0.06, 0.09, FY + 0.5, 0.25, IRON, Enum.Material.DiamondPlate)
+		box(mm, "Apron", u - 0.038, u + 0.038, 0.097, 0.1, FY + 2.4, 0.6, Color3.fromRGB(150, 100, 60), Enum.Material.WoodPlanks)
+		ball(mm, "Knob", 0.3, P(u, 0.101, FY + 2.7), GOLD, Enum.Material.Metal)
 		local c = P(u, 0.072, FY + 3.4)
-		part(body, "MBase", Vector3.new(5, 0.6, 3), c * CFrame.new(0, 0.3, 0), Color3.fromRGB(240, 240, 245))
-		part(body, "MArm", Vector3.new(1, 2.6, 1.6), c * CFrame.new(-1.9, 1.9, 0.3), Color3.fromRGB(240, 240, 245))
-		part(body, "MTop", Vector3.new(4.4, 1, 1.6), c * CFrame.new(-0.3, 3.4, 0.3), Color3.fromRGB(240, 240, 245))
-		part(body, "MHead", Vector3.new(0.8, 1.6, 1.2), c * CFrame.new(1.6, 2.4, 0.3), Color3.fromRGB(70, 160, 230))
-		part(body, "MStripe", Vector3.new(4.42, 0.3, 1.62), c * CFrame.new(-0.3, 3.5, 0.3), Color3.fromRGB(70, 160, 230))
-		cyl(body, "MWheel", 0.7, 0.4, c * CFrame.new(-2.5, 3, 0.3) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(80, 80, 90), Enum.Material.Metal)
 		local plate = part(mm, "EmptyPlate", Vector3.new(5, 0.1, 3), c * CFrame.new(0, 0.06, 0), Color3.fromRGB(255, 220, 90), Enum.Material.Neon)
 		plate.Transparency = 0.6
 		local pp = prompt(tbl, "製品を 作る", "④ ミシン" .. i)
 		pp.Name = "StationPrompt"
-		return { model = mm, part = tbl, body = body, plate = plate, prompt = pp, spot = c * CFrame.new(0.4, 0.9, -0.9) }
+		return { model = mm, part = tbl, body = nil, c = c, tier = 0, plate = plate, prompt = pp, spot = c * CFrame.new(0.4, 0.9, -0.9) }
 	end
 	craftSlots[1] = bench("Bench1", 0.081)
 	craftSlots[1].kind = "bench1"
@@ -835,6 +908,93 @@ function W.slotOwned(kind, up)
 end
 
 -- 強化に 合わせて 工房の 見た目を 変える
+-- ミシンの 見た目（レベルで 4段階）
+local MACH_TIER = {
+	{ main = Color3.fromRGB(40, 110, 92), trim = Color3.fromRGB(230, 190, 90), mat = Enum.Material.SmoothPlastic, name = "クラシック" },
+	{ main = Color3.fromRGB(110, 185, 235), trim = Color3.fromRGB(250, 250, 255), mat = Enum.Material.SmoothPlastic, name = "モダン" },
+	{ main = Color3.fromRGB(190, 196, 208), trim = Color3.fromRGB(255, 140, 60), mat = Enum.Material.Metal, name = "プロ" },
+	{ main = Color3.fromRGB(255, 205, 80), trim = Color3.fromRGB(255, 110, 160), mat = Enum.Material.Foil, name = "ゴールド" },
+}
+function W.machTier(lv)
+	return lv >= 7 and 4 or lv >= 5 and 3 or lv >= 3 and 2 or 1
+end
+local function machineBody(parent, c, tier)
+	local T = MACH_TIER[tier]
+	local body = Instance.new("Model")
+	body.Name = "Body"
+	body:SetAttribute("Tier", tier)
+	local function mp(name, size, off, col, mat, shape)
+		local p = part(body, name, size, c * off, col, mat or T.mat, shape)
+		p.CanCollide = false
+		return p
+	end
+	local function anim(p, kind, pivot, speed, amp)
+		p:SetAttribute("Anim", kind)
+		if pivot then
+			p:SetAttribute("Pivot", pivot)
+		end
+		p:SetAttribute("Speed", speed)
+		p:SetAttribute("Amp", amp or 1)
+		return p
+	end
+	local spd = 0.8 + tier * 0.35
+	-- 台座と 本体（アームの 形）
+	mp("MBed", Vector3.new(5.2, 0.5, 2.6), CFrame.new(0, 0.25, 0), T.main)
+	mp("MBedTrim", Vector3.new(5.24, 0.12, 2.64), CFrame.new(0, 0.5, 0), T.trim, Enum.Material.Metal)
+	mp("MNeedlePlate", Vector3.new(1, 0.06, 0.9), CFrame.new(1.7, 0.53, -0.2), Color3.fromRGB(220, 220, 230), Enum.Material.Metal)
+	mp("MPillar", Vector3.new(1.2, 2.7, 1.5), CFrame.new(-1.85, 1.85, 0.3), T.main)
+	mp("MArm", Vector3.new(4.2, 1.05, 1.4), CFrame.new(-0.2, 3.35, 0.3), T.main)
+	mp("MArmRound", Vector3.new(1.4, 1.05, 1.05), CFrame.new(-2.3, 3.35, 0.3) * CFrame.Angles(0, math.pi / 2, 0), T.main, nil, Enum.PartType.Cylinder)
+	mp("MHead", Vector3.new(1.1, 1.9, 1.35), CFrame.new(1.75, 2.7, 0.3), T.main)
+	mp("MTrim", Vector3.new(4.22, 0.14, 1.42), CFrame.new(-0.2, 3.05, 0.3), T.trim, Enum.Material.Metal)
+	mp("MTrim2", Vector3.new(4.22, 0.14, 1.42), CFrame.new(-0.2, 3.65, 0.3), T.trim, Enum.Material.Metal)
+	mp("MFace", Vector3.new(0.9, 1.2, 0.06), CFrame.new(1.75, 2.75, -0.39), T.trim, Enum.Material.Metal)
+	mp("MBadge", Vector3.new(1.4, 0.5, 0.06), CFrame.new(-0.2, 3.35, -0.42), T.trim, Enum.Material.Metal)
+	-- 糸の 道
+	mp("MTension", Vector3.new(0.35, 0.35, 0.35), CFrame.new(1.3, 3.1, -0.45), Color3.fromRGB(220, 220, 230), Enum.Material.Metal, Enum.PartType.Ball)
+	mp("MThread", Vector3.new(0.05, 1.6, 0.05), CFrame.new(1.05, 3.6, -0.2) * CFrame.Angles(0, 0, 0.9), Color3.fromRGB(170, 120, 230), Enum.Material.Neon)
+	-- 針・押さえ（上下に 動く）
+	anim(mp("Needle", Vector3.new(0.16, 1.2, 0.16), CFrame.new(1.75, 1.35, -0.2), Color3.fromRGB(225, 225, 235), Enum.Material.Metal), "bob", nil, 14 * spd, 0.35)
+	anim(mp("NeedleTip", Vector3.new(0.06, 0.4, 0.06), CFrame.new(1.75, 0.6, -0.2), Color3.fromRGB(250, 250, 255), Enum.Material.Metal), "bob", nil, 14 * spd, 0.35)
+	mp("Foot", Vector3.new(0.55, 0.1, 0.5), CFrame.new(1.95, 0.6, -0.2), Color3.fromRGB(200, 200, 210), Enum.Material.Metal)
+	-- 布（左右に 送られる）
+	anim(mp("Fabric", Vector3.new(2.2, 0.06, 1.3), CFrame.new(1.1, 0.56, -0.3) * CFrame.Angles(0, 0.08, 0), Color3.fromRGB(170, 105, 60), Enum.Material.Leather), "slide", nil, 2 * spd, 0.25)
+	-- はずみ車（回る）
+	local wc = c * CFrame.new(-2.62, 3.0, 0.3)
+	anim(mp("Wheel", Vector3.new(0.35, 1.7, 1.7), CFrame.new(-2.62, 3.0, 0.3), Color3.fromRGB(60, 60, 70), Enum.Material.Metal, Enum.PartType.Cylinder), "spin", wc, 10 * spd)
+	anim(mp("WheelRim", Vector3.new(0.4, 1.8, 0.3), CFrame.new(-2.66, 3.0, 0.3), T.trim, Enum.Material.Metal), "spin", wc, 10 * spd)
+	anim(mp("WheelKnob", Vector3.new(0.4, 0.25, 0.25), CFrame.new(-2.85, 3.6, 0.3), T.trim, Enum.Material.Metal), "spin", wc, 10 * spd)
+	-- 糸巻き（回る）
+	local sc = c * CFrame.new(0.6, 4.25, 0.3) * CFrame.Angles(0, 0, math.pi / 2)
+	mp("SpoolPin", Vector3.new(0.12, 0.8, 0.12), CFrame.new(0.6, 4.1, 0.3), Color3.fromRGB(200, 200, 210), Enum.Material.Metal)
+	anim(mp("Spool", Vector3.new(0.7, 0.75, 0.75), CFrame.new(0.6, 4.25, 0.3) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(170, 120, 230), Enum.Material.Fabric, Enum.PartType.Cylinder), "spin", sc, 6 * spd)
+	anim(mp("SpoolCap", Vector3.new(0.1, 0.9, 0.9), CFrame.new(0.6, 4.62, 0.3) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(230, 200, 140), Enum.Material.Wood, Enum.PartType.Cylinder), "spin", sc, 6 * spd)
+	-- 上の 段から 付く 飾り
+	if tier >= 2 then
+		local lamp = mp("MLamp", Vector3.new(0.5, 0.3, 0.5), CFrame.new(1.75, 1.72, -0.2), Color3.fromRGB(255, 245, 200), Enum.Material.Neon)
+		local l = Instance.new("SpotLight")
+		l.Face = Enum.NormalId.Bottom
+		l.Range = 6
+		l.Brightness = 2
+		l.Parent = lamp
+	end
+	if tier >= 3 then
+		mp("MMotor", Vector3.new(0.9, 0.9, 1.2), CFrame.new(-1.85, 0.9, 0.9), Color3.fromRGB(70, 70, 80), Enum.Material.Metal)
+		mp("MBelt", Vector3.new(0.12, 2.3, 0.12), CFrame.new(-2.5, 2, 0.9) * CFrame.Angles(0.4, 0, 0), Color3.fromRGB(40, 40, 40))
+		mp("MPanel", Vector3.new(0.8, 0.5, 0.06), CFrame.new(-1.85, 2.2, -0.46), Color3.fromRGB(40, 50, 60), Enum.Material.Glass)
+		mp("MLed", Vector3.new(0.15, 0.15, 0.08), CFrame.new(-1.6, 2.2, -0.5), Color3.fromRGB(90, 255, 120), Enum.Material.Neon)
+	end
+	if tier >= 4 then
+		mp("MGem", Vector3.new(0.6, 0.6, 0.6), CFrame.new(-0.2, 3.35, -0.5) * CFrame.Angles(0.6, 0.6, 0), Color3.fromRGB(255, 80, 150), Enum.Material.Neon)
+		for k = -1, 1, 2 do
+			mp("MCrown", Vector3.new(0.3, 0.6, 0.3), CFrame.new(0.6 + k * 0.4, 4.9, 0.3), GOLD, Enum.Material.Foil)
+		end
+		sparkles(body:FindFirstChild("MArm"), Color3.fromRGB(255, 230, 140), 6)
+	end
+	body.Parent = parent
+	return body
+end
+
 function W.applyLevels(plot, up)
 	for k, b in plot.belts do
 		setShown(b.model, k == "belt0" or (up[k] or 0) > 0, plot.hidden)
@@ -844,8 +1004,18 @@ function W.applyLevels(plot, up)
 	for _, s in plot.st.craft.slots do
 		local own = W.slotOwned(s.kind, up)
 		s.part:SetAttribute("Off", not own)
-		if s.body then
-			setShown(s.body, own, plot.hidden)
+		if s.c then
+			local tier = W.machTier(up.machine or 0)
+			if own and s.tier ~= tier then
+				if s.body then
+					s.body:Destroy()
+				end
+				s.body = machineBody(s.model, s.c, tier)
+				s.tier = tier
+			end
+			if s.body then
+				setShown(s.body, own, plot.hidden)
+			end
 			s.plate.Transparency = own and 1 or 0.6
 			s.prompt.Enabled = own
 		elseif s.kind == "bench2" then

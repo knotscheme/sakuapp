@@ -231,7 +231,7 @@ local function fitText(l, max)
 	return l
 end
 
-local verL = txt(ui, "v8", UDim2.fromOffset(40, 12), UDim2.new(0, 6, 1, -4), 9, CREAM, Vector2.new(0, 1))
+local verL = txt(ui, "v9", UDim2.fromOffset(40, 12), UDim2.new(0, 6, 1, -4), 9, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.45
 
@@ -910,6 +910,67 @@ local function plotOf(inst)
 end
 
 -- 台の 上の 小さな 進みバー（世界の 大きさで 表示＝近くでも 大きくならない）
+-- ===== 作業中の 動き（ミシンの 針・はずみ車・糸巻き、作業台の 目打ち） =====
+local animBase = setmetatable({}, { __mode = "k" })
+local animList = {} -- [station part] = { parts, dirty, moving }
+local function animParts(p)
+	local e = animList[p]
+	if not e then
+		e = { parts = {}, dirty = true, moving = false }
+		animList[p] = e
+		local m = p.Parent
+		if m then
+			m.DescendantAdded:Connect(function()
+				e.dirty = true
+			end)
+			m.DescendantRemoving:Connect(function()
+				e.dirty = true
+			end)
+		end
+	end
+	if e.dirty and p.Parent then
+		e.dirty = false
+		table.clear(e.parts)
+		for _, d in p.Parent:GetDescendants() do
+			if d:IsA("BasePart") and d:GetAttribute("Anim") then
+				if animBase[d] == nil then
+					animBase[d] = d.CFrame
+				end
+				table.insert(e.parts, d)
+			end
+		end
+	end
+	return e
+end
+local function animate(p, working, t)
+	local e = animParts(p)
+	if not working and not e.moving then
+		return
+	end
+	e.moving = working
+	for _, d in e.parts do
+		local base = animBase[d]
+		if base then
+			if not working then
+				d.CFrame = base
+			else
+				local kind = d:GetAttribute("Anim")
+				local sp, amp = d:GetAttribute("Speed") or 1, d:GetAttribute("Amp") or 1
+				if kind == "bob" then
+					d.CFrame = base * CFrame.new(0, -amp * (0.5 + 0.5 * math.sin(t * sp)), 0)
+				elseif kind == "slide" then
+					d.CFrame = base * CFrame.new(math.sin(t * sp) * amp, 0, 0)
+				elseif kind == "spin" then
+					local pv = d:GetAttribute("Pivot")
+					if pv then
+						d.CFrame = pv * CFrame.Angles(t * sp, 0, 0) * pv:Inverse() * base
+					end
+				end
+			end
+		end
+	end
+end
+
 local function addStation(p)
 	local kind = p:GetAttribute("Station")
 	if not kind or stationUI[p] then
@@ -1338,7 +1399,13 @@ RunService.RenderStepped:Connect(function(dt)
 	end
 	-- 台の 進み
 	local now = workspace:GetServerTimeNow()
+	local tAnim = os.clock()
+	local hrpA = me.Character and me.Character:FindFirstChild("HumanoidRootPart")
 	for p, u in stationUI do
+		if u.kind == "craft" and hrpA and (p.Position - hrpA.Position).Magnitude < 140 then
+			local t1 = p:GetAttribute("T1") or 0
+			animate(p, t1 > 0 and now < t1 + 0.1 and not p:GetAttribute("Off"), tAnim)
+		end
 		local off = p:GetAttribute("Off")
 		local mine = plotOf(p) == myPlot()
 		u.bb.Enabled = mine and not off and modal == nil
