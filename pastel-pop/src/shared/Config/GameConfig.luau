@@ -17,7 +17,11 @@ local GameConfig = {
 	MaxHealth = 100,
 	RespawnTime = 3,
 	SpawnProtectTime = 1.5,
-	TeamMode = "FFA" :: "FFA" | "Teams", -- 将来のチーム戦用フック
+	TeamMode = "Teams" :: "FFA" | "Teams", -- チーム戦（2チーム）
+	Teams = {
+		{ Id = 1, Name = "ハートチーム", Icon = "💖", Color = Color3.fromRGB(255, 105, 170) },
+		{ Id = 2, Name = "スターチーム", Icon = "⭐", Color = Color3.fromRGB(80, 185, 245) },
+	},
 
 	-- 報酬（コイン）
 	Rewards = {
@@ -26,6 +30,8 @@ local GameConfig = {
 		PerKO = 5,
 		KOCap = 50,
 		MinPlaySeconds = 30, -- これ未満の参加は参加賞のみ
+		TeamWin = 40, -- 勝ったチームの全員に
+		TeamDraw = 20, -- 引き分けのとき両チームに
 	},
 
 	StartingCoins = 300,

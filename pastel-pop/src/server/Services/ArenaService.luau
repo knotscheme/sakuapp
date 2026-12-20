@@ -812,10 +812,24 @@ function ArenaService:popDown(plr: Player)
 	self:_setHidden(plr, true)
 end
 
-function ArenaService:_pickSpawn(roomId: number, plr: Player): CFrame
+-- team を渡すと、そのチームの陣地（1=西がわ、2=東がわ）から選ぶ
+function ArenaService:_pickSpawn(roomId: number, plr: Player, team: number?): CFrame
 	local a = self.arenas[roomId]
-	local best, bestD = a.spawns[1], -1
-	for _, cf in a.spawns do
+	local list = a.spawns
+	if team then
+		list = {}
+		for _, cf in a.spawns do
+			local dx = cf.Position.X - a.origin.X
+			if (team == 1 and dx < 0) or (team == 2 and dx > 0) then
+				table.insert(list, cf)
+			end
+		end
+		if #list == 0 then
+			list = a.spawns
+		end
+	end
+	local best, bestD = list[1], -1
+	for _, cf in list do
 		local minD = math.huge
 		for _, other in Players:GetPlayers() do
 			if other ~= plr and other.Character then
@@ -833,13 +847,14 @@ function ArenaService:_pickSpawn(roomId: number, plr: Player): CFrame
 	return best
 end
 
-function ArenaService:spawn(plr: Player, roomId: number, protect: number?)
+function ArenaService:spawn(plr: Player, roomId: number, protect: number?, team: number?)
 	local char = plr.Character
 	if not char or not self.arenas[roomId] then
 		return
 	end
 	self:_setHidden(plr, false)
-	char:PivotTo(self:_pickSpawn(roomId, plr))
+	char:PivotTo(self:_pickSpawn(roomId, plr, team))
+	self:setTeamMark(plr, team)
 	local hum = char:FindFirstChildOfClass("Humanoid")
 	if hum then
 		hum.Health = hum.MaxHealth
@@ -854,8 +869,50 @@ function ArenaService:spawn(plr: Player, roomId: number, protect: number?)
 	end
 end
 
+-- 頭の上のチームマーク（みんなに見える）
+function ArenaService:setTeamMark(plr: Player, team: number?)
+	local char = plr.Character
+	local head = char and char:FindFirstChild("Head")
+	if not head then
+		return
+	end
+	local old = head:FindFirstChild("TeamMark")
+	if old then
+		old:Destroy()
+	end
+	local t = team and GameConfig.Teams and GameConfig.Teams[team]
+	if not t then
+		return
+	end
+	local bb = Instance.new("BillboardGui")
+	bb.Name = "TeamMark"
+	bb.Size = UDim2.fromOffset(46, 46)
+	bb.StudsOffset = Vector3.new(0, 2.6, 0)
+	bb.AlwaysOnTop = false
+	bb.MaxDistance = 160
+	local f = Instance.new("Frame")
+	f.Size = UDim2.fromScale(1, 1)
+	f.BackgroundColor3 = t.Color
+	f.Parent = bb
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(1, 0)
+	c.Parent = f
+	local s = Instance.new("UIStroke")
+	s.Thickness = 3
+	s.Color = Color3.new(1, 1, 1)
+	s.Parent = f
+	local l = Instance.new("TextLabel")
+	l.Size = UDim2.fromScale(1, 1)
+	l.BackgroundTransparency = 1
+	l.TextScaled = true
+	l.Text = t.Icon
+	l.Parent = f
+	bb.Parent = head
+end
+
 function ArenaService:returnToLobby(plr: Player)
 	self:_setHidden(plr, false)
+	self:setTeamMark(plr, nil)
 	-- ロビーでも いまの そうびを持つ
 	local id = self.lobbyWeapon and self.lobbyWeapon(plr)
 	if id then

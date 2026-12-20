@@ -191,11 +191,31 @@ function FPS:reload()
 end
 
 -- 相手の一覧（同じ試合の人）
+-- 相手（チーム戦なら ちがうチームの人だけ）
 function FPS:enemies(): { Player }
 	local out = {}
+	local myTeam = self.ctx.state.myTeam
 	local sb = self.ctx.state.scoreboard or {}
 	for _, row in sb do
-		if row.UserId ~= player.UserId then
+		if row.UserId ~= player.UserId and (myTeam == nil or row.Team ~= myTeam) then
+			local p = Players:GetPlayerByUserId(row.UserId)
+			if p then
+				table.insert(out, p)
+			end
+		end
+	end
+	return out
+end
+
+-- なかま（同じチーム）
+function FPS:allies(): { Player }
+	local out = {}
+	local myTeam = self.ctx.state.myTeam
+	if myTeam == nil then
+		return out
+	end
+	for _, row in self.ctx.state.scoreboard or {} do
+		if row.UserId ~= player.UserId and row.Team == myTeam then
 			local p = Players:GetPlayerByUserId(row.UserId)
 			if p then
 				table.insert(out, p)
@@ -388,7 +408,11 @@ function FPS:_step(dt: number)
 	self._hlT = (self._hlT or 0) + dt
 	if self._hlT > 0.5 then
 		self._hlT = 0
-		self.fx:setEnemies(self:enemies())
+		local T = GameConfig.Teams or {}
+		local myTeam = self.ctx.state.myTeam
+		local enemyTeam = myTeam and (3 - myTeam) or nil
+		self.fx:setEnemies(self:enemies(), enemyTeam and T[enemyTeam] and T[enemyTeam].Color or nil)
+		self.fx:setAllies(self:allies(), myTeam and T[myTeam] and T[myTeam].Color or nil)
 	end
 end
 

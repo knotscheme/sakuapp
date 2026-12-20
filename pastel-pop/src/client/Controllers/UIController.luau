@@ -6,11 +6,14 @@ local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local StarterGui = game:GetService("StarterGui")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local WeaponConfig = require(Shared:WaitForChild("Config"):WaitForChild("WeaponConfig"))
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
+local GachaConfig = require(Shared:WaitForChild("Config"):WaitForChild("GachaConfig"))
 local Img = require(Shared:WaitForChild("Img"))
 
 local player = Players.LocalPlayer
@@ -47,6 +50,8 @@ local ERR = {
 	BAD_INPUT = "うまく できなかったよ",
 	SERVER_ERROR = "うまく できなかったよ",
 }
+
+local STAR_TXT = { Common = "★", Rare = "★★", Epic = "★★★", Legendary = "★★★★" }
 
 local UI = {}
 UI.__index = UI
@@ -151,6 +156,10 @@ function UI.new(ctx: any)
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)
 	rescale()
 
+	self.spinners = {}
+	RunService.Heartbeat:Connect(function()
+		self:_spinStep()
+	end)
 	self:_buildTop()
 	self:_buildLobby()
 	self:_buildRoom()
@@ -170,7 +179,7 @@ function UI:_buildTop()
 	local top = new("Frame", { Name = "Top", Size = UDim2.new(1, 0, 0, 90), BackgroundTransparency = 1 }, self.root)
 	self.top = top
 	-- タイトル（ロゴ台座＋文字）
-	local logo = new("ImageLabel", { Size = UDim2.fromOffset(300, 108), Position = UDim2.fromOffset(12, 6), BackgroundTransparency = 1, Image = Img.Logo, ScaleType = Enum.ScaleType.Fit }, top)
+	local logo = new("ImageLabel", { Size = UDim2.fromOffset(230, 83), Position = UDim2.fromOffset(10, 62), BackgroundTransparency = 1, Image = Img.Logo, ScaleType = Enum.ScaleType.Fit }, top)
 	local t = label(logo, "マジカル☆ぽんぽん", UDim2.new(0.62, 0, 0.42, 0), UDim2.new(0.19, 0, 0.22, 0), 30, COL.pink, false)
 	textStroke(t, 3, Color3.new(1, 1, 1))
 	t.TextScaled = true
@@ -567,12 +576,42 @@ function UI:_buildHud()
 	new("ImageLabel", { Size = UDim2.fromOffset(64, 64), Position = UDim2.fromOffset(-30, -6), BackgroundTransparency = 1, Image = Img.Hud.Clock }, tbox)
 	self.timer = label(tbox, "2:00", UDim2.new(1, -20, 1, 0), UDim2.fromOffset(24, 0), 34, COL.pink)
 	-- いまの じぶんの順位（タイマーの下）
-	local chip = new("Frame", { Size = UDim2.fromOffset(360, 40), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 74), BackgroundColor3 = COL.pink }, hud)
+	local chip = new("Frame", { Size = UDim2.fromOffset(420, 40), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, GameConfig.TeamMode == "Teams" and 142 or 74), BackgroundColor3 = COL.pink }, hud)
 	corner(chip, 20)
 	stroke(chip, 3)
 	self.rankChip = chip
 	self.rankLabel = label(chip, "", UDim2.new(1, -16, 1, 0), UDim2.fromOffset(8, 0), 22, Color3.new(1, 1, 1), true)
 	self.rankLabel.TextScaled = true
+	-- チーム戦のスコアバー（タイマーの下）：どっちが勝ってるか ひと目でわかる
+	local tb = new("Frame", { Size = UDim2.fromOffset(640, 64), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 72), BackgroundTransparency = 1, Visible = false }, hud)
+	self.teamBar = tb
+	local T = GameConfig.Teams
+	self.teamBoxes = {}
+	for i = 1, 2 do
+		local t = T[i]
+		local box = new("Frame", { Size = UDim2.fromOffset(200, 60), Position = i == 1 and UDim2.fromOffset(0, 0) or UDim2.new(1, -200, 0, 0), BackgroundColor3 = t.Color }, tb)
+		corner(box, 30)
+		local sk = stroke(box, 4)
+		local nm = label(box, t.Icon .. " " .. t.Name, UDim2.new(1, -80, 1, 0), i == 1 and UDim2.fromOffset(14, 0) or UDim2.fromOffset(66, 0), 22, Color3.new(1, 1, 1), true)
+		nm.TextScaled = true
+		local sc = label(box, "0", UDim2.fromOffset(60, 56), i == 1 and UDim2.new(1, -66, 0, 2) or UDim2.fromOffset(6, 2), 44, Color3.new(1, 1, 1), true)
+		local you = label(box, "あなた", UDim2.fromOffset(80, 24), UDim2.new(0.5, -40, 1, -4), 18, COL.ink)
+		you.BackgroundColor3 = Color3.new(1, 1, 1)
+		you.BackgroundTransparency = 0
+		corner(you, 12)
+		you.Visible = false
+		local bump = new("UIScale", { Scale = 1 }, box)
+		self.teamBoxes[i] = { box = box, score = sc, you = you, stroke = sk, bump = bump }
+	end
+	-- まんなかの つなひきバー
+	local bar = new("Frame", { Size = UDim2.fromOffset(220, 26), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = T[2].Color }, tb)
+	corner(bar, 13)
+	stroke(bar, 3)
+	self.teamFill = new("Frame", { Size = UDim2.fromScale(0.5, 1), BackgroundColor3 = T[1].Color }, bar)
+	corner(self.teamFill, 13)
+	self.teamVs = label(bar, "VS", UDim2.fromScale(1, 1), UDim2.new(), 20, Color3.new(1, 1, 1), true)
+	self.teamVs.ZIndex = 3
+	self.teamScore = { 0, 0 }
 	-- スコア表（顔つき）
 	local sb = panel(hud, UDim2.fromOffset(270, 60 + 48 * GameConfig.MaxPlayers), UDim2.new(1, -286, 0, 96), COL.cream)
 	sb.BackgroundTransparency = 0.12
@@ -593,8 +632,10 @@ function UI:_buildHud()
 		local hi = new("ImageLabel", { Size = UDim2.fromOffset(28, 28), Position = UDim2.new(1, -66, 0, 8), BackgroundTransparency = 1, Image = Img.Hud.Heart }, row)
 		local ko = label(row, "", UDim2.fromOffset(36, 40), UDim2.new(1, -38, 0, 2), 24, COL.pink)
 		local sk = stroke(row, 3, COL.pink)
+		local tband = new("Frame", { Size = UDim2.fromOffset(8, 34), Position = UDim2.fromOffset(-4, 5), BackgroundColor3 = COL.pink, Visible = false }, row)
+		corner(tband, 4)
 		row.Visible = false
-		self.scoreRows[i] = { row = row, rk = rk, rkT = rkT, face = face, name = nm, ko = ko, stroke = sk, heart = hi }
+		self.scoreRows[i] = { row = row, rk = rk, rkT = rkT, face = face, name = nm, ko = ko, stroke = sk, heart = hi, band = tband }
 	end
 	-- KOフィード
 	self.feed = new("Frame", { Size = UDim2.fromOffset(420, 160), Position = UDim2.fromOffset(16, 120), BackgroundTransparency = 1 }, hud)
@@ -606,32 +647,17 @@ function UI:_buildHud()
 		self.hpHearts[i] = new("ImageLabel", { Size = UDim2.fromOffset(50, 50), Position = UDim2.fromOffset(10 + (i - 1) * 56, 5), BackgroundTransparency = 1, Image = Img.Hud.Heart }, hpBox)
 	end
 	-- 弾数
-	local ammoBox = panel(hud, UDim2.fromOffset(220, 72), UDim2.new(1, -240, 1, -92), COL.cream)
+	local ammoBox = panel(hud, UDim2.fromOffset(200, 64), UDim2.new(0.5, -100, 1, -80), COL.cream)
 	self.ammoLabel = label(ammoBox, "12 / 12", UDim2.new(1, -16, 1, 0), UDim2.fromOffset(8, 0), 36, COL.ink)
 	self.reloadBar = new("Frame", { Size = UDim2.new(0, 0, 0, 8), Position = UDim2.new(0, 10, 1, -14), BackgroundColor3 = COL.pink, BorderSizePixel = 0 }, ammoBox)
 	corner(self.reloadBar, 4)
 	-- タッチ用ボタン
 	local touch = new("Frame", { Name = "Touch", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, hud)
 	self.touchFrame = touch
-	local fireBtn = new("ImageButton", { Size = UDim2.fromOffset(150, 150), Position = UDim2.new(1, -190, 1, -290), BackgroundTransparency = 1, Image = Img.Fire }, touch)
-	fireBtn.InputBegan:Connect(function(i)
-		if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
-			self.ctx.fps:setFiring(true)
-		end
-	end)
-	fireBtn.InputEnded:Connect(function(i)
-		if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
-			self.ctx.fps:setFiring(false)
-		end
-	end)
-	local rl = new("ImageButton", { Size = UDim2.fromOffset(90, 90), Position = UDim2.new(1, -320, 1, -200), BackgroundTransparency = 1, Image = Img.Reload }, touch)
-	rl.Activated:Connect(function()
-		self.ctx.fps:reload()
-	end)
 	-- スタンプ
-	local stampBtn = new("ImageButton", { Size = UDim2.fromOffset(76, 76), Position = UDim2.new(1, -100, 0.5, -60), BackgroundTransparency = 1, Image = Img.Stamp }, self.root)
+	local stampBtn = new("ImageButton", { Size = UDim2.fromOffset(76, 76), Position = UDim2.new(0, 16, 0.5, 20), BackgroundTransparency = 1, Image = Img.Stamp }, self.root)
 	self.stampBtn = stampBtn
-	local row = new("Frame", { Size = UDim2.fromOffset(180, 6 * 50), Position = UDim2.new(1, -290, 0.5, -170), BackgroundTransparency = 1, Visible = false }, self.root)
+	local row = new("Frame", { Size = UDim2.fromOffset(180, 6 * 50), Position = UDim2.new(0, 100, 0.5, -130), BackgroundTransparency = 1, Visible = false }, self.root)
 	new("UIListLayout", { Padding = UDim.new(0, 6) }, row)
 	for i, s in GameConfig.Stamps do
 		self:button(row, s, UDim2.fromOffset(170, 44), UDim2.new(), COL.pink, function()
@@ -690,10 +716,10 @@ function UI:hurtFlash()
 	TweenService:Create(st, TweenInfo.new(0.5), { Transparency = 1 }):Play()
 end
 
-function UI:addFeed(text: string)
+function UI:addFeed(text: string, color: Color3?)
 	local f = new("Frame", { Size = UDim2.fromOffset(400, 34), BackgroundColor3 = COL.cream, BackgroundTransparency = 0.1 }, self.feed)
 	corner(f, 17)
-	stroke(f, 3, COL.pink)
+	stroke(f, 3, color or COL.pink)
 	label(f, text, UDim2.new(1, -16, 1, 0), UDim2.fromOffset(8, 0), 20, COL.ink)
 	task.delay(4, function()
 		f:Destroy()
@@ -710,8 +736,10 @@ function UI:addFeed(text: string)
 	end
 end
 
-function UI:setScoreboard(rows: { any })
+function UI:setScoreboard(rows: { any }, teams: { number }?)
 	self.state.scoreboard = rows
+	local myTeam = self.state.myTeam
+	local T = GameConfig.Teams
 	local myRank, myScore, top = nil, 0, rows[1] and rows[1].Score or 0
 	for i, sr in self.scoreRows do
 		local r = rows[i]
@@ -723,6 +751,11 @@ function UI:setScoreboard(rows: { any })
 			sr.face.Image = headshot(r.UserId)
 			sr.name.Text = r.Name .. (me and "（あなた）" or "")
 			sr.ko.Text = tostring(r.Score)
+			local tc = r.Team and T and T[r.Team] and T[r.Team].Color or nil
+			sr.band.Visible = tc ~= nil
+			if tc then
+				sr.band.BackgroundColor3 = tc
+			end
 			sr.row.BackgroundColor3 = me and COL.pinkL or Color3.new(1, 1, 1)
 			sr.stroke.Enabled = me
 			if me then
@@ -730,7 +763,11 @@ function UI:setScoreboard(rows: { any })
 			end
 		end
 	end
-	-- じぶんの いまの順位
+	if teams then
+		self:setTeamScore(teams)
+		return
+	end
+	-- 個人戦：じぶんの いまの順位
 	if myRank then
 		local second = rows[2] and rows[2].Score or 0
 		if myRank == 1 and top > second then
@@ -748,6 +785,79 @@ function UI:setScoreboard(rows: { any })
 		end
 		self.lastRank = myRank
 	end
+end
+
+-- チームの点数と「どっちが勝ってる？」
+function UI:setTeamScore(teams: { number })
+	local T = GameConfig.Teams
+	local myTeam = self.state.myTeam
+	local a, b = teams[1] or 0, teams[2] or 0
+	local old = self.teamScore or { 0, 0 }
+	self.teamScore = { a, b }
+	self.teamBar.Visible = true
+	for i, tb in self.teamBoxes do
+		local v = i == 1 and a or b
+		tb.score.Text = tostring(v)
+		tb.you.Visible = myTeam == i
+		tb.stroke.Thickness = myTeam == i and 6 or 4
+		tb.stroke.Color = myTeam == i and Color3.new(1, 1, 1) or COL.ink
+		if v > (old[i] or 0) then
+			tb.bump.Scale = 1.18
+			TweenService:Create(tb.bump, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+		end
+	end
+	local total = a + b
+	local frac = total == 0 and 0.5 or math.clamp(a / total, 0.08, 0.92)
+	TweenService:Create(self.teamFill, TweenInfo.new(0.35), { Size = UDim2.fromScale(frac, 1) }):Play()
+	-- ひとこと
+	local lead = (a > b and 1) or (b > a and 2) or 0
+	local diff = math.abs(a - b)
+	if lead == 0 then
+		self.rankLabel.Text = total == 0 and "チームで 力を あわせよう！" or "どうてん！ つぎの1回で きまるかも！"
+		self.rankChip.BackgroundColor3 = COL.lav
+	elseif lead == myTeam then
+		self.rankLabel.Text = ("%s %s が リード！ %d こ差 このまま まもろう！"):format(T[lead].Icon, T[lead].Name, diff)
+		self.rankChip.BackgroundColor3 = T[lead].Color
+	elseif myTeam then
+		self.rankLabel.Text = ("%s %s が リード… あと %d で おいつくよ！"):format(T[lead].Icon, T[lead].Name, diff)
+		self.rankChip.BackgroundColor3 = T[lead].Color
+	else
+		self.rankLabel.Text = ("%s %s が リード！"):format(T[lead].Icon, T[lead].Name)
+		self.rankChip.BackgroundColor3 = T[lead].Color
+	end
+	if self.lastLead ~= nil and lead ~= self.lastLead and lead ~= 0 then
+		self:toast(lead == myTeam and "💪 リードした！" or "😮 ぬかされた！ まけないで！", 1.5)
+	end
+	self.lastLead = lead
+end
+
+-- 試合のはじめ：「あなたは ○○チーム！」
+function UI:teamIntro(team: number?)
+	local T = GameConfig.Teams
+	self.lastLead = nil
+	if not team or not T or not T[team] then
+		self:toast("バトル スタート！ ぽんっと当ててね！", 2)
+		return
+	end
+	local t = T[team]
+	local f = new("Frame", { Size = UDim2.fromOffset(620, 150), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), BackgroundColor3 = t.Color, ZIndex = 20 }, self.root)
+	corner(f, 40)
+	stroke(f, 6, Color3.new(1, 1, 1))
+	local l1 = label(f, "あなたは", UDim2.new(1, 0, 0, 40), UDim2.fromOffset(0, 12), 28, Color3.new(1, 1, 1), true)
+	l1.ZIndex = 21
+	local l2 = label(f, t.Icon .. " " .. t.Name .. "！", UDim2.new(1, -20, 0, 70), UDim2.fromOffset(10, 52), 56, Color3.new(1, 1, 1), true)
+	l2.TextScaled = true
+	l2.ZIndex = 21
+	local l3 = label(f, "おなじ色の なかまと いっしょに ぽんっ！", UDim2.new(1, 0, 0, 26), UDim2.new(0, 0, 1, -30), 20, Color3.new(1, 1, 1), true)
+	l3.ZIndex = 21
+	local sc = new("UIScale", { Scale = 0.2 }, f)
+	TweenService:Create(sc, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	self.fx:play("win")
+	task.delay(2.2, function()
+		TweenService:Create(sc, TweenInfo.new(0.25), { Scale = 0 }):Play()
+		task.wait(0.3)
+		f:Destroy()
+	end)
 end
 
 function UI:setDown(on: boolean, by: string?, secs: number?)
@@ -768,6 +878,14 @@ function UI:startTimer(secs: number)
 	self.matchEnd = os.clock() + secs
 	self.lastRank = nil
 	self._announced = nil
+	self.teamScore = { 0, 0 }
+	if self.teamBar then
+		self.teamBar.Visible = GameConfig.TeamMode == "Teams"
+		for _, tb in self.teamBoxes do
+			tb.score.Text = "0"
+		end
+		self.teamFill.Size = UDim2.fromScale(0.5, 1)
+	end
 	if self._timerConn then
 		self._timerConn:Disconnect()
 	end
@@ -791,13 +909,30 @@ function UI:_buildResults()
 	-- 紙吹雪の入れ物
 	self.confetti = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 10 }, f)
 	-- タイトル（リボン）
-	local ban = new("ImageLabel", { Size = UDim2.fromOffset(620, 130), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8), BackgroundTransparency = 1, Image = Img.Hud.Banner, ScaleType = Enum.ScaleType.Fit, ZIndex = 12 }, f)
+	local ban = new("Frame", { Size = UDim2.fromOffset(600, 84), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 18), BackgroundColor3 = COL.pink, ZIndex = 12 }, f)
+	corner(ban, 42)
+	stroke(ban, 5, Color3.new(1, 1, 1))
+	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 160, 200), Color3.fromRGB(255, 100, 165)) }, ban)
+	for _, sx in { 0, 1 } do
+		local st = label(ban, "★", UDim2.fromOffset(60, 60), UDim2.new(sx, sx == 0 and -24 or -36, 0.5, -30), 48, COL.gold, true)
+		st.ZIndex = 13
+	end
 	self.resBanner = ban
-	self.resTitle = label(ban, "けっか はっぴょう！", UDim2.new(0.66, 0, 0.42, 0), UDim2.new(0.17, 0, 0.2, 0), 34, Color3.new(1, 1, 1), true)
+	self.resTitle = label(ban, "けっか はっぴょう！", UDim2.new(1, -90, 1, -16), UDim2.fromOffset(45, 8), 40, Color3.new(1, 1, 1), true)
 	self.resTitle.TextScaled = true
 	self.resTitle.ZIndex = 13
+	new("UITextSizeConstraint", { MaxTextSize = 46 }, self.resTitle)
+	-- チームの勝ち負けの帯
+	local rt = new("Frame", { Size = UDim2.fromOffset(560, 46), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, -150, 0, 112), BackgroundColor3 = COL.pink, ZIndex = 12, Visible = false }, f)
+	corner(rt, 30)
+	stroke(rt, 5, Color3.new(1, 1, 1))
+	self.resTeam = rt
+	self.resTeamText = label(rt, "", UDim2.new(0.62, 0, 1, 0), UDim2.fromOffset(16, 0), 30, Color3.new(1, 1, 1), true)
+	self.resTeamText.TextScaled = true
+	self.resTeamScore = label(rt, "", UDim2.new(0.36, -10, 1, 0), UDim2.new(0.62, 0, 0, 0), 28, Color3.new(1, 1, 1), true)
+	self.resTeamScore.TextScaled = true
 	-- 表彰台
-	local podium = new("Frame", { Size = UDim2.fromOffset(640, 380), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, -150, 0, 130), BackgroundTransparency = 1, ZIndex = 11 }, f)
+	local podium = new("Frame", { Size = UDim2.fromOffset(640, 380), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, -150, 0, 175), BackgroundTransparency = 1, ZIndex = 11 }, f)
 	self.podium = {}
 	-- 2位・1位・3位の並び
 	local layout = { { rank = 2, x = 0, h = 120, col = Color3.fromRGB(215, 220, 240) }, { rank = 1, x = 220, h = 170, col = Color3.fromRGB(255, 215, 110) }, { rank = 3, x = 440, h = 90, col = Color3.fromRGB(245, 190, 160) } }
@@ -824,7 +959,7 @@ function UI:_buildResults()
 		self.podium[d.rank] = { col = col, face = face, name = nm, ko = ko, scale = sc, crown = crown, medal = medal }
 	end
 	-- 4位いか
-	self.resOthers = new("Frame", { Size = UDim2.fromOffset(640, 120), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, -150, 0, 520), BackgroundTransparency = 1, ZIndex = 11 }, f)
+	self.resOthers = new("Frame", { Size = UDim2.fromOffset(640, 120), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, -150, 0, 560), BackgroundTransparency = 1, ZIndex = 11 }, f)
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 10) }, self.resOthers)
 	-- じぶんのカード（右）
 	local me = panel(f, UDim2.fromOffset(300, 430), UDim2.new(1, -24, 0, 150), COL.cream, Vector2.new(1, 0))
@@ -947,6 +1082,24 @@ function UI:showResults(info: any)
 		n.ZIndex = 13
 		n.LayoutOrder = 99
 	end
+	-- チーム戦の 勝ち負け
+	local T = GameConfig.Teams
+	local winner = info.winner
+	local myTeam = mine and mine.Team or nil
+	if info.teams and T then
+		self.resTeam.Visible = true
+		local a, b = info.teams[1] or 0, info.teams[2] or 0
+		self.resTeamScore.Text = ("%s %d  -  %d %s"):format(T[1].Icon, a, b, T[2].Icon)
+		if winner and winner ~= 0 then
+			self.resTeam.BackgroundColor3 = T[winner].Color
+			self.resTeamText.Text = ("%s %s の かち！"):format(T[winner].Icon, T[winner].Name)
+		else
+			self.resTeam.BackgroundColor3 = COL.lav
+			self.resTeamText.Text = "ひきわけ！"
+		end
+	else
+		self.resTeam.Visible = false
+	end
 	-- じぶん
 	local myRank = mine and mine.Rank or nil
 	self.resGirl.Image = (myRank and myRank <= 3) and Img.Girl.Win or Img.Girl.Oops
@@ -967,7 +1120,22 @@ function UI:showResults(info: any)
 		self.resRank.Text = "おつかれさま！"
 		self.resMsg.Text = ""
 	end
-	self.resStats.Text = mine and ("ぽんっ %d回 ／ ぽふっ %d回"):format(mine.KOs, mine.Downs or 0) or ""
+	if info.teams and myTeam then
+		if winner == myTeam then
+			self.resRank.Text = "かったよ！"
+			self.resMsg.Text = ("チームで かった！ %s"):format(myRank and (myRank .. "位の かつやく") or "")
+			self.resGirl.Image = Img.Girl.Win
+		elseif winner == 0 then
+			self.resRank.Text = "ひきわけ！"
+			self.resMsg.Text = "いいしょうぶだったね！"
+			self.resGirl.Image = Img.Girl.Wow
+		else
+			self.resRank.Text = "おしかった！"
+			self.resMsg.Text = "つぎは かてるよ！ がんばろう"
+			self.resGirl.Image = Img.Girl.Oops
+		end
+	end
+	self.resStats.Text = mine and ("ぽんっ %d回 ／ ぽふっ %d回"):format(mine.KOs, mine.Downs or 0) .. ((mine.TeamBonus or 0) > 0 and ("（チームボーナス +%d）"):format(mine.TeamBonus) or "") or ""
 	self.resCoins.Text = "+0"
 	self.roomPanel.Visible = false
 	self.results.Visible = true
@@ -1014,29 +1182,276 @@ function UI:showResults(info: any)
 end
 
 ---------------------------------------------------------------- ガチャ
+---------------------------------------------------------------- 3Dのアイテム表示（ViewportFrame でくるくる回す）
+-- モデルはサーバーが ReplicatedStorage.WandModels に置く。まだ無いときは 2Dの絵で代わりに出す。
+function UI:wand3d(parent: Instance, weaponId: string, size: UDim2, pos: UDim2, z: number?, opts: any?): GuiObject
+	local o = opts or {}
+	local folder = ReplicatedStorage:FindFirstChild("WandModels")
+	local tpl = folder and folder:FindFirstChild(weaponId)
+	local anchor = o.anchor or Vector2.zero
+	if not tpl or not tpl:IsA("Model") then
+		return new("ImageLabel", { Size = size, Position = pos, AnchorPoint = anchor, BackgroundTransparency = 1, Image = Img.Weapon[weaponId] or "", ScaleType = Enum.ScaleType.Fit, ZIndex = z or 1 }, parent)
+	end
+	local vp = new("ViewportFrame", {
+		Size = size,
+		Position = pos,
+		AnchorPoint = anchor,
+		BackgroundTransparency = 1,
+		ZIndex = z or 1,
+		Ambient = Color3.fromRGB(215, 205, 225),
+		LightColor = Color3.new(1, 1, 1),
+		LightDirection = Vector3.new(-0.6, -1, -0.8),
+	}, parent)
+	local m = (tpl :: Model):Clone()
+	m:PivotTo(CFrame.new())
+	local bcf, bsz = m:GetBoundingBox()
+	local center = bcf.Position
+	local r = math.max(bsz.Y * 0.5, math.sqrt(bsz.X * bsz.X + bsz.Z * bsz.Z) * 0.5) * 1.1
+	local cam = new("Camera", { FieldOfView = 30 }, vp)
+	vp.CurrentCamera = cam
+	cam.CFrame = CFrame.lookAt(Vector3.new(0, 0, r / math.tan(math.rad(15))), Vector3.zero)
+	m.Parent = vp
+	local spin = {
+		vp = vp,
+		m = m,
+		base = CFrame.Angles(0, 0, math.rad(o.tilt or -16)),
+		off = CFrame.new(-center),
+		speed = o.speed or 1.1,
+		t0 = math.random() * 6,
+	}
+	m:PivotTo(spin.base * spin.off)
+	table.insert(self.spinners, spin)
+	return vp
+end
+
+function UI:_spinStep()
+	local t = os.clock()
+	local i = 1
+	while i <= #self.spinners do
+		local sp = self.spinners[i]
+		if not sp.vp.Parent then
+			table.remove(self.spinners, i)
+		else
+			if sp.vp.Visible then
+				sp.m:PivotTo(sp.base * CFrame.Angles(0, (t + sp.t0) * sp.speed, 0) * sp.off)
+			end
+			i += 1
+		end
+	end
+end
+
+---------------------------------------------------------------- ガチャ（入口の画面）
+-- 左：キラキラのステージ（ガチャマシン＋ウルトラレアの3Dピックアップ）と 天井までのゲージ
+-- 右：ラインナップ（もってる印つき）・レア度ごとの確率・大きな まわすボタン
+local function gradient(p: Instance, a: Color3, b: Color3, rot: number?)
+	new("UIGradient", { Rotation = rot or 90, Color = ColorSequence.new(a, b) }, p)
+end
+
 function UI:_buildGacha()
-	local f = panel(self.root, UDim2.fromOffset(820, 560), UDim2.fromScale(0.5, 0.52), COL.pinkL, Vector2.new(0.5, 0.5))
+	local f = panel(self.root, UDim2.fromOffset(1080, 580), UDim2.new(0.5, 0, 0.5, 40), Color3.new(1, 1, 1), Vector2.new(0.5, 0.5))
 	f.Name = "Gacha"
 	f.Visible = false
 	self.gacha = f
-	label(f, "まほうのガチャ", UDim2.new(1, 0, 0, 50), UDim2.fromOffset(0, 10), 38, COL.pink, false)
-	self:button(f, "×", UDim2.fromOffset(56, 56), UDim2.new(1, -70, 0, 12), COL.lav, function()
+	gradient(f, Color3.fromRGB(255, 232, 244), Color3.fromRGB(232, 222, 255))
+	-- タイトルのリボン（パネルから少しとびだす）
+	local rib = new("Frame", { Size = UDim2.fromOffset(440, 66), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 0), BackgroundColor3 = COL.pink, ZIndex = 3 }, f)
+	corner(rib, 33)
+	stroke(rib, 4, Color3.new(1, 1, 1))
+	gradient(rib, Color3.fromRGB(255, 160, 205), Color3.fromRGB(255, 100, 165))
+	local tt = label(rib, "✨ まほうのガチャ ✨", UDim2.new(1, -30, 1, -12), UDim2.fromOffset(15, 6), 36, Color3.new(1, 1, 1), true)
+	tt.TextScaled = true
+	tt.ZIndex = 4
+	self:button(f, "×", UDim2.fromOffset(56, 56), UDim2.new(1, -70, 0, 14), COL.lav, function()
 		f.Visible = false
 	end)
-	local cap = new("ImageLabel", { Size = UDim2.fromOffset(240, 240), Position = UDim2.fromOffset(40, 90), BackgroundTransparency = 1, Image = Img.Gacha }, f)
+
+	-- ===== 左：ステージ
+	local stage = new("Frame", { Size = UDim2.fromOffset(500, 400), Position = UDim2.fromOffset(24, 46), BackgroundColor3 = Color3.new(1, 1, 1), ClipsDescendants = true }, f)
+	corner(stage, 24)
+	stroke(stage, 4, Color3.new(1, 1, 1))
+	gradient(stage, Color3.fromRGB(255, 250, 230), Color3.fromRGB(255, 215, 235))
+	-- くるくる回る光
+	local rays = new("Frame", { Size = UDim2.fromOffset(10, 10), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), BackgroundTransparency = 1 }, stage)
+	self.gRays = rays
+	for i = 1, 12 do
+		local ray = new("Frame", { Size = UDim2.fromOffset(60, 900), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Rotation = i * 15, BackgroundColor3 = i % 2 == 0 and Color3.fromRGB(255, 225, 120) or Color3.fromRGB(255, 190, 220), BackgroundTransparency = 0.55, BorderSizePixel = 0 }, rays)
+		new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 1) }) }, ray)
+	end
+	local glow = new("Frame", { Size = UDim2.fromOffset(280, 280), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.25 }, stage)
+	corner(glow, 140)
+	-- キラキラ
+	self.gStars = {}
+	for i = 1, 12 do
+		local st = label(stage, i % 2 == 0 and "✦" or "✧", UDim2.fromOffset(30, 30), UDim2.fromScale(0.05 + math.random() * 0.85, 0.08 + math.random() * 0.8), math.random(18, 32), i % 3 == 0 and COL.pink or COL.gold)
+		self.gStars[i] = st
+	end
+	-- ガチャマシン
+	local cap = new("ImageLabel", { Size = UDim2.fromOffset(230, 230), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), BackgroundTransparency = 1, Image = Img.Gacha }, stage)
 	self.gachaCap = cap
-	self.pityLabel = label(f, "", UDim2.fromOffset(300, 60), UDim2.fromOffset(10, 335), 20, COL.ink)
-	self:button(f, "1かい  100", UDim2.fromOffset(260, 66), UDim2.fromOffset(30, 400), COL.pink, function()
-		self:roll(1)
-	end, Img.Coin)
-	self:button(f, "10かい  1000", UDim2.fromOffset(260, 66), UDim2.fromOffset(30, 476), COL.lav, function()
-		self:roll(10)
-	end, Img.Coin)
-	-- 確率表
-	local odds = panel(f, UDim2.fromOffset(460, 420), UDim2.fromOffset(330, 90), COL.cream)
-	label(odds, "でる確率", UDim2.new(1, 0, 0, 36), UDim2.fromOffset(0, 6), 26, COL.pink)
-	self.oddsList = new("Frame", { Size = UDim2.new(1, -20, 1, -50), Position = UDim2.fromOffset(10, 44), BackgroundTransparency = 1 }, odds)
+	-- ピックアップ（ウルトラレアを3Dで）
+	local legs = {}
+	for _, w in WeaponConfig.List do
+		if w.Rarity == "Legendary" and not GachaConfig.Excluded[w.WeaponId] then
+			table.insert(legs, w)
+		end
+	end
+	local pk = new("Frame", { Size = UDim2.fromOffset(300, 40), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 12), BackgroundColor3 = COL.gold, ZIndex = 3 }, stage)
+	corner(pk, 20)
+	stroke(pk, 3, Color3.new(1, 1, 1))
+	gradient(pk, Color3.fromRGB(255, 225, 110), Color3.fromRGB(255, 170, 60))
+	local pkl = label(pk, "ピックアップ！ ★★★★ ウルトラレア", UDim2.new(1, -16, 1, -8), UDim2.fromOffset(8, 4), 22, Color3.new(1, 1, 1), true)
+	pkl.TextScaled = true
+	pkl.ZIndex = 4
+	for i, w in legs do
+		if i > 2 then
+			break
+		end
+		local side = i == 1 and 0 or 1
+		local box = new("Frame", { Size = UDim2.fromOffset(150, 300), Position = UDim2.new(side, side == 0 and 6 or -156, 0, 70), BackgroundTransparency = 1 }, stage)
+		local vp = self:wand3d(box, w.WeaponId, UDim2.fromOffset(150, 250), UDim2.new(), 2, { tilt = side == 0 and -18 or 18, speed = side == 0 and 1 or -1 })
+		vp.ZIndex = 2
+		local nm = label(box, w.Name, UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, 246), 20, COL.ink, false)
+		nm.TextScaled = true
+		textStroke(nm, 3, Color3.new(1, 1, 1))
+	end
+	-- 天井ゲージ
+	local pity = new("Frame", { Size = UDim2.fromOffset(500, 104), Position = UDim2.fromOffset(24, 456), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.15 }, f)
+	corner(pity, 20)
+	stroke(pity, 3)
+	self.pityLabel = label(pity, "", UDim2.new(1, -24, 0, 40), UDim2.fromOffset(12, 6), 24, COL.ink)
+	self.pityLabel.TextScaled = true
+	local track = new("Frame", { Size = UDim2.new(1, -90, 0, 30), Position = UDim2.fromOffset(16, 56), BackgroundColor3 = COL.lavL }, pity)
+	corner(track, 15)
+	stroke(track, 3)
+	self.pityFill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = COL.gold, BorderSizePixel = 0 }, track)
+	corner(self.pityFill, 15)
+	gradient(self.pityFill, Color3.fromRGB(255, 150, 200), Color3.fromRGB(255, 215, 90), 0)
+	self.pityPct = label(track, "", UDim2.fromScale(1, 1), UDim2.new(), 18, COL.ink, false)
+	textStroke(self.pityPct, 2, Color3.new(1, 1, 1))
+	label(pity, "🌈", UDim2.fromOffset(60, 60), UDim2.new(1, -70, 0, 40), 44, COL.ink)
+
+	-- ===== 右：ラインナップ
+	local rx = 548
+	local h = label(f, "ラインナップ", UDim2.fromOffset(220, 40), UDim2.fromOffset(rx, 40), 30, COL.pink, false)
+	h.TextXAlignment = Enum.TextXAlignment.Left
+	textStroke(h, 3, Color3.new(1, 1, 1))
+	local cnt = new("Frame", { Size = UDim2.fromOffset(170, 36), Position = UDim2.fromOffset(rx + 248, 42), BackgroundColor3 = COL.mint }, f)
+	corner(cnt, 18)
+	stroke(cnt, 3)
+	self.gCount = label(cnt, "", UDim2.new(1, -12, 1, -6), UDim2.fromOffset(6, 3), 20, Color3.new(1, 1, 1), true)
+	self.gCount.TextScaled = true
+	local grid = new("Frame", { Size = UDim2.fromOffset(508, 226), Position = UDim2.fromOffset(rx, 88), BackgroundTransparency = 1 }, f)
+	new("UIGridLayout", { CellSize = UDim2.fromOffset(119, 108), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder }, grid)
+	self.gLine = {}
+	local order = 0
+	for li = #WeaponConfig.RarityOrder, 1, -1 do
+		local rar = WeaponConfig.RarityOrder[li]
+		for _, w in WeaponConfig.List do
+			if w.Rarity == rar and not GachaConfig.Excluded[w.WeaponId] then
+				order += 1
+				local col = WeaponConfig.RarityColor[rar]
+				local c = new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), LayoutOrder = order }, grid)
+				corner(c, 16)
+				stroke(c, 4, col)
+				new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), col:Lerp(Color3.new(1, 1, 1), 0.55)) }, c)
+				new("ImageLabel", { Size = UDim2.fromOffset(74, 74), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 4), BackgroundTransparency = 1, Image = Img.Weapon[w.WeaponId] or "", ScaleType = Enum.ScaleType.Fit }, c)
+				local st = label(c, STAR_TXT[rar], UDim2.new(1, -6, 0, 24), UDim2.new(0, 3, 1, -28), 20, col, true)
+				st.TextScaled = true
+				local ok = new("Frame", { Size = UDim2.fromOffset(34, 34), Position = UDim2.new(1, -26, 0, -8), BackgroundColor3 = COL.mint, Visible = false, ZIndex = 3 }, c)
+				corner(ok, 17)
+				stroke(ok, 3, Color3.new(1, 1, 1))
+				local okl = label(ok, "✓", UDim2.fromScale(1, 1), UDim2.new(), 24, Color3.new(1, 1, 1), true)
+				okl.ZIndex = 4
+				self.gLine[w.WeaponId] = ok
+			end
+		end
+	end
+	-- レア度ごとの確率（ひと目でわかる）＋ くわしく
+	local chips = new("Frame", { Size = UDim2.fromOffset(508, 52), Position = UDim2.fromOffset(rx, 322), BackgroundTransparency = 1 }, f)
+	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, chips)
+	self.gChip = {}
+	for i, rar in WeaponConfig.RarityOrder do
+		local col = WeaponConfig.RarityColor[rar]
+		local c = new("Frame", { Size = UDim2.fromOffset(96, 52), BackgroundColor3 = col, LayoutOrder = i }, chips)
+		corner(c, 14)
+		stroke(c, 3)
+		local l = label(c, WeaponConfig.RarityName[rar], UDim2.new(1, -8, 0, 22), UDim2.fromOffset(4, 3), 16, Color3.new(1, 1, 1), true)
+		l.TextScaled = true
+		self.gChip[rar] = label(c, "", UDim2.new(1, -8, 0, 24), UDim2.fromOffset(4, 25), 22, Color3.new(1, 1, 1), true)
+	end
+	local more = self:button(chips, "くわしく", UDim2.fromOffset(88, 52), UDim2.new(), COL.lav, function()
+		self.oddsPop.Visible = not self.oddsPop.Visible
+	end)
+	more.LayoutOrder = 9
+	-- まわすボタン
+	local function bigBtn(x: number, w: number, top: string, cost: number, a: Color3, b: Color3, count: number, tag: string?)
+		local bt = new("TextButton", { Size = UDim2.fromOffset(w, 104), Position = UDim2.fromOffset(x, 388), BackgroundColor3 = a, Text = "", AutoButtonColor = true }, f)
+		corner(bt, 24)
+		stroke(bt, 5)
+		gradient(bt, a, b)
+		local t1 = label(bt, top, UDim2.new(1, -20, 0, 50), UDim2.fromOffset(10, 8), 36, Color3.new(1, 1, 1), true)
+		t1.TextScaled = true
+		local cr = new("Frame", { Size = UDim2.new(1, -40, 0, 38), Position = UDim2.fromOffset(20, 58), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.15 }, bt)
+		corner(cr, 19)
+		new("ImageLabel", { Size = UDim2.fromOffset(44, 44), Position = UDim2.fromOffset(-6, -3), BackgroundTransparency = 1, Image = Img.Coin }, cr)
+		label(cr, tostring(cost), UDim2.new(1, -44, 1, 0), UDim2.fromOffset(40, 0), 28, COL.ink)
+		if tag then
+			local tg = new("Frame", { Size = UDim2.fromOffset(110, 34), Position = UDim2.new(1, -96, 0, -18), BackgroundColor3 = COL.pink, Rotation = 8, ZIndex = 3 }, bt)
+			corner(tg, 17)
+			stroke(tg, 3, Color3.new(1, 1, 1))
+			local tl = label(tg, tag, UDim2.new(1, -8, 1, -4), UDim2.fromOffset(4, 2), 18, Color3.new(1, 1, 1), true)
+			tl.TextScaled = true
+			tl.ZIndex = 4
+		end
+		local sc = new("UIScale", { Scale = 1 }, bt)
+		bt.Activated:Connect(function()
+			self.fx:play("click")
+			self:roll(count)
+		end)
+		return bt, sc
+	end
+	local b1, s1 = bigBtn(rx, 240, "1かい まわす", GachaConfig.Cost, Color3.fromRGB(255, 150, 200), Color3.fromRGB(255, 95, 160), 1)
+	local b10, s10 = bigBtn(rx + 256, 252, "10かい まわす", GachaConfig.MultiCost, Color3.fromRGB(255, 215, 90), Color3.fromRGB(255, 150, 60), GachaConfig.MultiCount, "まとめて！")
+	self.gBtn = { { b = b1, s = s1, cost = GachaConfig.Cost }, { b = b10, s = s10, cost = GachaConfig.MultiCost } }
+	self.gNote = label(f, "", UDim2.fromOffset(508, 54), UDim2.fromOffset(rx, 504), 16, COL.ink)
+	self.gNote.TextXAlignment = Enum.TextXAlignment.Left
+	self.gNote.TextWrapped = true
+
+	-- くわしい確率（ポップアップ）
+	local pop = panel(f, UDim2.fromOffset(560, 470), UDim2.fromScale(0.5, 0.53), COL.cream, Vector2.new(0.5, 0.5))
+	pop.Visible = false
+	pop.ZIndex = 6
+	self.oddsPop = pop
+	local pt = label(pop, "でる確率", UDim2.new(1, 0, 0, 40), UDim2.fromOffset(0, 8), 28, COL.pink)
+	pt.ZIndex = 7
+	local px = self:button(pop, "×", UDim2.fromOffset(48, 48), UDim2.new(1, -60, 0, 10), COL.lav, function()
+		pop.Visible = false
+	end)
+	px.ZIndex = 7
+	self.oddsList = new("Frame", { Size = UDim2.new(1, -30, 1, -64), Position = UDim2.fromOffset(15, 56), BackgroundTransparency = 1, ZIndex = 7 }, pop)
 	new("UIListLayout", { Padding = UDim.new(0, 2) }, self.oddsList)
+
+	-- うごき（ひらいている間だけ）
+	RunService.Heartbeat:Connect(function()
+		if not f.Visible then
+			return
+		end
+		local t = os.clock()
+		rays.Rotation = t * 14
+		cap.Position = UDim2.new(0.5, 0, 0.45, math.sin(t * 2.2) * 8)
+		if not self.rolling then
+			cap.Rotation = math.sin(t * 1.3) * 3
+		end
+		for i, st in self.gStars do
+			st.TextTransparency = 0.15 + 0.7 * (0.5 + 0.5 * math.sin(t * 2.5 + i * 1.7))
+		end
+		local coins = self.state.profile and self.state.profile.Coins or 0
+		for i, gb in self.gBtn do
+			local can = coins >= gb.cost
+			gb.s.Scale = can and (1 + 0.025 * math.sin(t * 4 + i)) or 1
+			gb.b.BackgroundTransparency = can and 0 or 0.45
+		end
+	end)
 end
 
 function UI:loadOdds()
@@ -1049,21 +1464,51 @@ function UI:loadOdds()
 	end
 	self.oddsLoaded = true
 	self.state.odds = r
+	local byRar = {}
 	for _, row in r.rows do
 		local w = WeaponConfig.get(row.WeaponId)
-		local line = new("Frame", { Size = UDim2.new(1, 0, 0, 40), BackgroundTransparency = 1 }, self.oddsList)
-		new("ImageLabel", { Size = UDim2.fromOffset(38, 38), BackgroundTransparency = 1, Image = Img.Weapon[row.WeaponId] or "" }, line)
-		local l = label(line, ("%s  [%s]"):format(w and w.Name or row.WeaponId, WeaponConfig.RarityName[row.Rarity]), UDim2.new(1, -150, 1, 0), UDim2.fromOffset(44, 0), 19, COL.ink)
+		byRar[row.Rarity] = (byRar[row.Rarity] or 0) + row.Chance
+		local line = new("Frame", { Size = UDim2.new(1, 0, 0, 42), BackgroundTransparency = 1, ZIndex = 7 }, self.oddsList)
+		new("ImageLabel", { Size = UDim2.fromOffset(40, 40), BackgroundTransparency = 1, Image = Img.Weapon[row.WeaponId] or "", ZIndex = 7 }, line)
+		local l = label(line, ("%s  [%s]"):format(w and w.Name or row.WeaponId, WeaponConfig.RarityName[row.Rarity]), UDim2.new(1, -150, 1, 0), UDim2.fromOffset(46, 0), 19, COL.ink)
 		l.TextXAlignment = Enum.TextXAlignment.Left
-		label(line, ("%.1f%%"):format(row.Chance * 100), UDim2.fromOffset(90, 40), UDim2.new(1, -96, 0, 0), 20, WeaponConfig.RarityColor[row.Rarity], true)
+		l.ZIndex = 7
+		local pc = label(line, ("%.1f%%"):format(row.Chance * 100), UDim2.fromOffset(90, 42), UDim2.new(1, -96, 0, 0), 20, WeaponConfig.RarityColor[row.Rarity], true)
+		pc.ZIndex = 7
 	end
-	local note = label(self.oddsList, ("※ %d回目までに ウルトラレアが かならず出るよ\n※ もっているアイテムが出たら コインにかわるよ"):format(r.pity or 0), UDim2.new(1, 0, 0, 56), UDim2.new(), 16, COL.ink)
+	for rar, chip in self.gChip do
+		chip.Text = ("%.0f%%"):format((byRar[rar] or 0) * 100)
+		chip.TextScaled = true
+	end
+	local txt = ("※ %d回目までに ウルトラレアが かならず出るよ\n※ もっているアイテムが出たら コインにかわるよ"):format(r.pity or 0)
+	self.gNote.Text = txt
+	local note = label(self.oddsList, txt, UDim2.new(1, 0, 0, 56), UDim2.new(), 16, COL.ink)
 	note.TextXAlignment = Enum.TextXAlignment.Left
+	note.ZIndex = 7
 end
 
 function UI:setPity(n: number)
-	local th = (self.state.odds and self.state.odds.pity) or 40
-	self.pityLabel.Text = ("ウルトラレア かくていまで あと %d回"):format(math.max(1, th - n))
+	local th = (self.state.odds and self.state.odds.pity) or GachaConfig.PityThreshold
+	local left = math.max(1, th - n)
+	self.pityLabel.Text = ("ウルトラレア かくていまで あと %d回！"):format(left)
+	local pr = math.clamp(n / th, 0, 1)
+	TweenService:Create(self.pityFill, TweenInfo.new(0.4), { Size = UDim2.fromScale(math.max(pr, 0.04), 1) }):Play()
+	self.pityPct.Text = ("%d / %d"):format(math.min(n, th), th)
+	self:refreshGacha()
+end
+
+function UI:refreshGacha()
+	local p = self.state.profile
+	local owned = p and p.OwnedWeapons or {}
+	local have, total = 0, 0
+	for id, ok in self.gLine do
+		total += 1
+		ok.Visible = not not owned[id]
+		if owned[id] then
+			have += 1
+		end
+	end
+	self.gCount.Text = ("あつめた %d / %d"):format(have, total)
 end
 
 function UI:roll(count: number)
@@ -1097,13 +1542,13 @@ local RANK_LIST = { "Common", "Rare", "Epic", "Legendary" }
 local STARS = { "★", "★★", "★★★", "★★★★" }
 
 function UI:_buildGachaFx()
-	local g = new("TextButton", { Name = "GachaFx", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(30, 15, 55), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 30 }, self.root)
+	local g = new("TextButton", { Name = "GachaFx", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 30 }, self.root)
 	self.gfx = g
-	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(70, 40, 130), Color3.fromRGB(20, 10, 40)) }, g)
+	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 238, 247), Color3.fromRGB(228, 220, 255)) }, g)
 	-- 星空
 	self.gfxStars = {}
 	for i = 1, 40 do
-		local st = label(g, i % 3 == 0 and "✦" or "·", UDim2.fromOffset(24, 24), UDim2.fromScale(math.random(), math.random() * 0.8), math.random(14, 30), Color3.fromRGB(255, 245, 200))
+		local st = label(g, i % 3 == 0 and "✦" or "·", UDim2.fromOffset(24, 24), UDim2.fromScale(math.random(), math.random() * 0.8), math.random(14, 30), i % 2 == 0 and Color3.fromRGB(255, 200, 80) or Color3.fromRGB(255, 150, 200))
 		st.ZIndex = 31
 		st.TextTransparency = 1
 		self.gfxStars[i] = st
@@ -1126,7 +1571,11 @@ function UI:_buildGachaFx()
 	local big = new("Frame", { Size = UDim2.fromOffset(560, 560), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, ZIndex = 35, Visible = false }, g)
 	self.gfxBig = big
 	self.gfxBigScale = new("UIScale", { Scale = 1 }, big)
-	self.gfxBigIcon = new("ImageLabel", { Size = UDim2.fromOffset(340, 340), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 20), BackgroundTransparency = 1, ZIndex = 36 }, big)
+	-- うしろの白い光（アイテムが目立つように）
+	self.gfxBigGlow = new("Frame", { Size = UDim2.fromOffset(360, 360), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 10), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.1, ZIndex = 35 }, big)
+	corner(self.gfxBigGlow, 180)
+	self.gfxBigRing = stroke(self.gfxBigGlow, 8, COL.gold)
+	self.gfxBigIcon = new("Frame", { Size = UDim2.fromOffset(380, 380), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 0), BackgroundTransparency = 1, ZIndex = 36 }, big)
 	self.gfxBigStars = label(big, "", UDim2.new(1, 0, 0, 50), UDim2.fromOffset(0, 360), 44, COL.gold, true)
 	self.gfxBigStars.ZIndex = 36
 	self.gfxBigName = label(big, "", UDim2.new(1, 0, 0, 66), UDim2.fromOffset(0, 408), 54, Color3.new(1, 1, 1), true)
@@ -1222,7 +1671,7 @@ end
 function UI:_setRays(rar: string, visible: boolean)
 	local col = WeaponConfig.RarityColor[rar] or Color3.new(1, 1, 1)
 	for i, ray in self.gfxRayParts do
-		ray.BackgroundTransparency = visible and (rar == "Legendary" and 0.25 or 0.5) or 1
+		ray.BackgroundTransparency = visible and (rar == "Legendary" and 0.45 or 0.65) or 1
 		if rar == "Legendary" then
 			ray.BackgroundColor3 = Color3.fromHSV((i / #self.gfxRayParts) % 1, 0.55, 1)
 		else
@@ -1241,7 +1690,8 @@ function UI:_pullCard(p: any, order: number)
 	local glow = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = col, BackgroundTransparency = 0.75, ZIndex = 35 }, card)
 	corner(glow, 18)
 	local capImg = new("ImageLabel", { Size = UDim2.fromOffset(150, 150), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.45, 0), BackgroundTransparency = 1, Image = Img.Capsule[p.Rarity], ZIndex = 36 }, card)
-	local icon = new("ImageLabel", { Size = UDim2.fromOffset(130, 130), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.38, 0), BackgroundTransparency = 1, Image = Img.Weapon[p.WeaponId] or "", ImageTransparency = 1, ZIndex = 36 }, card)
+	local icon: any = self:wand3d(card, p.WeaponId, UDim2.fromOffset(140, 140), UDim2.new(0.5, 0, 0.36, 0), 36, { anchor = Vector2.new(0.5, 0.5), tilt = -16, speed = 1.2 })
+	icon.ImageTransparency = 1
 	local iconScale = new("UIScale", { Scale = 0.3 }, icon)
 	local nm = label(card, w and w.Name or p.WeaponId, UDim2.new(1, -10, 0, 30), UDim2.new(0, 5, 0, 142), 20, COL.ink)
 	nm.TextScaled = true
@@ -1349,7 +1799,7 @@ function UI:showPulls(pulls: { any }, count: number?)
 			return
 		end
 		-- ② 魔法陣が あらわれる
-		TweenService:Create(self.gfxCircle, TweenInfo.new(0.5), { ImageTransparency = 0.1 }):Play()
+		TweenService:Create(self.gfxCircle, TweenInfo.new(0.5), { ImageTransparency = 0.45 }):Play()
 		-- ③ カプセルが ふわっと おりてくる
 		TweenService:Create(self.gfxCap, TweenInfo.new(0.8, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.fromScale(0.5, 0.5) }):Play()
 		if not self:_wait(token, 0.8) then
@@ -1408,7 +1858,14 @@ function UI:showPulls(pulls: { any }, count: number?)
 			-- ⑦a 1回：大きく発表
 			local p = pulls[1]
 			local w = WeaponConfig.get(p.WeaponId)
-			self.gfxBigIcon.Image = Img.Weapon[p.WeaponId] or ""
+			for _, c in self.gfxBigIcon:GetChildren() do
+				c:Destroy()
+			end
+			self:wand3d(self.gfxBigIcon, p.WeaponId, UDim2.fromScale(1, 1), UDim2.new(), 36, { tilt = -14, speed = 1.4 })
+			self.gfxBigRing.Color = WeaponConfig.RarityColor[p.Rarity]
+			-- 見やすいように 魔法陣と光は うすく
+			TweenService:Create(self.gfxCircle, TweenInfo.new(0.4), { ImageTransparency = 0.8 }):Play()
+			self:_setRays(best, false)
 			self.gfxBigStars.Text = STARS[RANK[p.Rarity]] .. "  " .. (WeaponConfig.RarityName[p.Rarity] or "")
 			self.gfxBigStars.TextColor3 = WeaponConfig.RarityColor[p.Rarity]
 			self.gfxBigName.Text = w and w.Name or p.WeaponId
@@ -1480,38 +1937,156 @@ function UI:showPulls(pulls: { any }, count: number?)
 	end)
 end
 
----------------------------------------------------------------- アイテム一覧
+---------------------------------------------------------------- アイテム一覧（上：くわしく／下：横スクロールのならび）
+local STAR_N = { Common = 1, Rare = 2, Epic = 3, Legendary = 4 }
+-- 強さを 1〜5 のハートで（子どもが見てわかるように）
+local function hearts(v: number, lo: number, hi: number): number
+	return math.clamp(math.floor((v - lo) / (hi - lo) * 4 + 0.5) + 1, 1, 5)
+end
+
 function UI:_buildItems()
-	local f = panel(self.root, UDim2.fromOffset(900, 560), UDim2.fromScale(0.5, 0.52), COL.lavL, Vector2.new(0.5, 0.5))
+	local f = panel(self.root, UDim2.fromOffset(1000, 600), UDim2.fromScale(0.5, 0.53), COL.lavL, Vector2.new(0.5, 0.5))
 	f.Name = "Items"
 	f.Visible = false
 	self.items = f
-	label(f, "まほうのアイテム", UDim2.new(1, 0, 0, 50), UDim2.fromOffset(0, 10), 38, COL.lav, false)
-	self:button(f, "×", UDim2.fromOffset(56, 56), UDim2.new(1, -70, 0, 12), COL.pink, function()
+	label(f, "まほうのアイテム", UDim2.new(1, 0, 0, 50), UDim2.fromOffset(0, 8), 36, COL.lav, false)
+	self.itemCount = label(f, "", UDim2.fromOffset(240, 36), UDim2.fromOffset(24, 16), 22, COL.pink)
+	self.itemCount.TextXAlignment = Enum.TextXAlignment.Left
+	self:button(f, "×", UDim2.fromOffset(56, 56), UDim2.new(1, -70, 0, 10), COL.pink, function()
 		f.Visible = false
 	end)
-	local grid = new("Frame", { Size = UDim2.new(1, -40, 1, -90), Position = UDim2.fromOffset(20, 76), BackgroundTransparency = 1 }, f)
-	new("UIGridLayout", { CellSize = UDim2.fromOffset(206, 228), CellPadding = UDim2.fromOffset(10, 10) }, grid)
+	-- くわしく（えらんだもの）
+	local d = panel(f, UDim2.new(1, -40, 0, 290), UDim2.fromOffset(20, 66), Color3.new(1, 1, 1))
+	self.itemDetail = d
+	self.itemGlow = new("Frame", { Size = UDim2.fromOffset(270, 270), Position = UDim2.fromOffset(10, 10), BackgroundColor3 = COL.pinkL }, d)
+	corner(self.itemGlow, 135)
+	self.itemBig = new("ImageLabel", { Size = UDim2.fromOffset(250, 250), Position = UDim2.fromOffset(20, 20), BackgroundTransparency = 1 }, d)
+	self.itemQ = label(d, "？", UDim2.fromOffset(250, 250), UDim2.fromOffset(20, 20), 120, Color3.new(1, 1, 1), true)
+	self.itemName = label(d, "", UDim2.fromOffset(600, 56), UDim2.fromOffset(300, 14), 42, COL.ink)
+	self.itemName.TextXAlignment = Enum.TextXAlignment.Left
+	self.itemRar = label(d, "", UDim2.fromOffset(600, 36), UDim2.fromOffset(300, 70), 28, COL.pink, true)
+	self.itemRar.TextXAlignment = Enum.TextXAlignment.Left
+	self.itemStats = {}
+	for i, nm in { "いりょく", "れんしゃ", "とどく" } do
+		local y = 116 + (i - 1) * 44
+		local l = label(d, nm, UDim2.fromOffset(120, 40), UDim2.fromOffset(300, y), 24, COL.ink)
+		l.TextXAlignment = Enum.TextXAlignment.Left
+		local hs = {}
+		for k = 1, 5 do
+			hs[k] = new("ImageLabel", { Size = UDim2.fromOffset(38, 38), Position = UDim2.fromOffset(420 + (k - 1) * 42, y + 1), BackgroundTransparency = 1, Image = Img.Hud.Heart }, d)
+		end
+		self.itemStats[i] = hs
+	end
+	self.itemEquip = self:button(d, "そうびする", UDim2.fromOffset(300, 70), UDim2.new(1, -320, 1, -86), COL.pink, function()
+		local id = self.itemSel
+		local w = id and WeaponConfig.get(id)
+		local p = self.state.profile
+		if not w or not p or not (p.OwnedWeapons and p.OwnedWeapons[id]) then
+			self:open("gacha")
+			return
+		end
+		if p.EquippedWeaponId == id then
+			return
+		end
+		local r = self.net:invoke("EquipWeapon", id)
+		if r.ok then
+			p.EquippedWeaponId = id
+			self.fx:play("click")
+			self:refreshItems()
+			self:toast(r.nextMatch and "つぎのバトルから つかえるよ" or (w.Name .. " を そうびしたよ！"))
+		else
+			self:toast(ERR[r.err] or "そうびできなかったよ")
+		end
+	end)
+	-- 下：横スクロール
+	local strip = new("ScrollingFrame", {
+		Size = UDim2.new(1, -40, 0, 210),
+		Position = UDim2.fromOffset(20, 370),
+		BackgroundTransparency = 1,
+		ScrollingDirection = Enum.ScrollingDirection.X,
+		AutomaticCanvasSize = Enum.AutomaticSize.X,
+		CanvasSize = UDim2.new(),
+		ScrollBarThickness = 10,
+		ScrollBarImageColor3 = COL.pink,
+		ElasticBehavior = Enum.ElasticBehavior.Always,
+	}, f)
+	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 14), SortOrder = Enum.SortOrder.LayoutOrder, VerticalAlignment = Enum.VerticalAlignment.Center }, strip)
+	new("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }, strip)
 	self.itemCards = {}
-	for _, w in WeaponConfig.List do
-		local card = new("Frame", { BackgroundColor3 = COL.cream }, grid)
-		corner(card, 16)
-		stroke(card, 4, WeaponConfig.RarityColor[w.Rarity])
-		local icon = new("ImageLabel", { Size = UDim2.fromOffset(100, 100), Position = UDim2.new(0.5, -50, 0, 4), BackgroundTransparency = 1, Image = Img.Weapon[w.WeaponId] or "" }, card)
-		label(card, w.Name, UDim2.new(1, -8, 0, 26), UDim2.fromOffset(4, 102), 19, COL.ink)
-		label(card, WeaponConfig.RarityName[w.Rarity], UDim2.new(1, -8, 0, 20), UDim2.fromOffset(4, 126), 16, WeaponConfig.RarityColor[w.Rarity], true)
-		label(card, ("いりょく%d  れんしゃ%.1f  とどく%d"):format(w.Damage * w.Pellets, w.FireRate, w.Range), UDim2.new(1, -8, 0, 22), UDim2.fromOffset(4, 146), 13, COL.ink)
-		local btn = self:button(card, "そうび", UDim2.new(1, -20, 0, 44), UDim2.fromOffset(10, 174), COL.pink, function()
-			local r = self.net:invoke("EquipWeapon", w.WeaponId)
-			if r.ok then
-				self.state.profile.EquippedWeaponId = w.WeaponId
-				self:refreshItems()
-				self:toast(r.nextMatch and "つぎのバトルから つかえるよ" or (w.Name .. " を そうびしたよ"))
-			else
-				self:toast(ERR[r.err] or "そうびできなかったよ")
-			end
+	for i, w in WeaponConfig.List do
+		local col = WeaponConfig.RarityColor[w.Rarity]
+		local card = new("TextButton", { Size = UDim2.fromOffset(160, 186), BackgroundColor3 = Color3.new(1, 1, 1), Text = "", AutoButtonColor = true, LayoutOrder = i }, strip)
+		corner(card, 18)
+		local sk = stroke(card, 5, col)
+		local band = new("Frame", { Size = UDim2.new(1, 0, 0, 30), Position = UDim2.new(0, 0, 1, -30), BackgroundColor3 = col }, card)
+		corner(band, 14)
+		local st = label(band, string.rep("★", STAR_N[w.Rarity]), UDim2.fromScale(1, 1), UDim2.new(), 20, Color3.new(1, 1, 1), true)
+		st.TextScaled = true
+		local icon = new("ImageLabel", { Size = UDim2.fromOffset(120, 120), Position = UDim2.new(0.5, -60, 0, 6), BackgroundTransparency = 1, Image = Img.Weapon[w.WeaponId] or "" }, card)
+		local q = label(card, "？", UDim2.fromOffset(120, 120), UDim2.new(0.5, -60, 0, 6), 64, Color3.new(1, 1, 1), true)
+		local nm = label(card, w.Name, UDim2.new(1, -10, 0, 26), UDim2.fromOffset(5, 126), 18, COL.ink)
+		nm.TextScaled = true
+		local eq = new("Frame", { Size = UDim2.fromOffset(78, 30), Position = UDim2.new(1, -70, 0, -10), BackgroundColor3 = COL.gold, Visible = false, ZIndex = 3 }, card)
+		corner(eq, 15)
+		stroke(eq, 3)
+		local et = label(eq, "そうび中", UDim2.fromScale(1, 1), UDim2.new(), 15, Color3.new(1, 1, 1), true)
+		et.ZIndex = 4
+		card.MouseButton1Click:Connect(function()
+			self.fx:play("click")
+			self:selectItem(w.WeaponId)
 		end)
-		self.itemCards[w.WeaponId] = { icon = icon, btn = btn }
+		self.itemCards[w.WeaponId] = { card = card, stroke = sk, icon = icon, q = q, name = nm, eq = eq }
+	end
+end
+
+function UI:selectItem(id: string)
+	self.itemSel = id
+	local p = self.state.profile
+	local w = WeaponConfig.get(id)
+	if not w then
+		return
+	end
+	local owned = p and p.OwnedWeapons and p.OwnedWeapons[id]
+	local col = WeaponConfig.RarityColor[w.Rarity]
+	self.itemBig.Image = Img.Weapon[id] or ""
+	self.itemBig.ImageColor3 = owned and Color3.new(1, 1, 1) or Color3.fromRGB(70, 50, 90)
+	self.itemQ.Visible = not owned
+	self.itemGlow.BackgroundColor3 = col
+	self.itemGlow.BackgroundTransparency = owned and 0.6 or 0.85
+	self.itemName.Text = owned and w.Name or (w.Name .. "（まだ もってない）")
+	self.itemRar.Text = string.rep("★", STAR_N[w.Rarity]) .. "  " .. (WeaponConfig.RarityName[w.Rarity] or "")
+	self.itemRar.TextColor3 = col
+	local vals = {
+		hearts(w.Damage * w.Pellets, 9, 70),
+		hearts(w.FireRate, 1, 10),
+		hearts(w.Range, 70, 400),
+	}
+	for i, hs in self.itemStats do
+		for k, h in hs do
+			h.Image = k <= vals[i] and Img.Hud.Heart or Img.Hud.HeartEmpty
+		end
+	end
+	local lab = self.itemEquip:FindFirstChild("Label") :: TextLabel?
+	if not owned then
+		if lab then
+			lab.Text = "ガチャで ゲット！"
+		end
+		self.itemEquip.BackgroundColor3 = COL.lav
+	elseif p.EquippedWeaponId == id then
+		if lab then
+			lab.Text = "そうび中 ♡"
+		end
+		self.itemEquip.BackgroundColor3 = COL.gold
+	else
+		if lab then
+			lab.Text = "そうびする"
+		end
+		self.itemEquip.BackgroundColor3 = COL.pink
+	end
+	for cid, c in self.itemCards do
+		local on = cid == id
+		c.stroke.Thickness = on and 9 or 5
+		c.card.BackgroundColor3 = on and COL.pinkL or Color3.new(1, 1, 1)
 	end
 end
 
@@ -1520,25 +2095,19 @@ function UI:refreshItems()
 	if not p then
 		return
 	end
+	local n = 0
 	for id, c in self.itemCards do
 		local owned = p.OwnedWeapons and p.OwnedWeapons[id]
-		c.icon.ImageColor3 = owned and Color3.new(1, 1, 1) or Color3.fromRGB(60, 40, 70)
-		c.icon.ImageTransparency = owned and 0 or 0.5
-		local lab = c.btn:FindFirstChild("Label") :: TextLabel
-		if not owned then
-			lab.Text = "ガチャで ゲット"
-			c.btn.BackgroundColor3 = COL.grey
-			c.btn.Active = false
-		elseif p.EquippedWeaponId == id then
-			lab.Text = "そうび中 ♡"
-			c.btn.BackgroundColor3 = COL.gold
-			c.btn.Active = false
-		else
-			lab.Text = "そうび"
-			c.btn.BackgroundColor3 = COL.pink
-			c.btn.Active = true
+		if owned then
+			n += 1
 		end
+		c.icon.ImageColor3 = owned and Color3.new(1, 1, 1) or Color3.fromRGB(70, 50, 90)
+		c.icon.ImageTransparency = owned and 0 or 0.3
+		c.q.Visible = not owned
+		c.eq.Visible = p.EquippedWeaponId == id
 	end
+	self.itemCount.Text = ("あつめた数 %d / %d"):format(n, #WeaponConfig.List)
+	self:selectItem(self.itemSel or p.EquippedWeaponId or WeaponConfig.List[1].WeaponId)
 end
 
 ---------------------------------------------------------------- せってい

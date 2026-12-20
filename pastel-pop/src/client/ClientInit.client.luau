@@ -71,27 +71,40 @@ net:on("MatchState", function(info)
 	end
 	if info.state == "InMatch" then
 		state.match = info
+		state.myTeam = info.team
 		ui:showMode("match")
 		ui:startTimer(info.timeLeft or GameConfig.MatchTime)
 		fps:enter(info.weaponId or (state.profile and state.profile.EquippedWeaponId) or GameConfig.StarterWeaponId)
 		fx:playBgm("battle")
-		ui:toast("バトル スタート！ ぽんっと当ててね！", 2)
+		ui:teamIntro(info.team)
+	elseif info.state == "TeamChanged" then
+		state.myTeam = info.team
+		ui:teamIntro(info.team)
 	elseif info.state == "Results" then
 		state.match = nil
+		state.myTeam = nil
 		fps:exit()
 		ui:showMode("lobby")
 		ui:showResults(info)
 		fx:playBgm("lobby")
 	elseif info.state == "Left" then
 		state.match = nil
+		state.myTeam = nil
 		fps:exit()
 		ui:showMode("lobby")
 		fx:playBgm("lobby")
 	end
 end)
 
-net:on("Scoreboard", function(rows)
-	ui:setScoreboard(rows)
+net:on("Scoreboard", function(sb)
+	if typeof(sb) ~= "table" then
+		return
+	end
+	if sb.rows then
+		ui:setScoreboard(sb.rows, sb.teams)
+	else
+		ui:setScoreboard(sb, nil)
+	end
 end)
 
 net:on("AmmoChanged", function(a)
@@ -127,7 +140,13 @@ net:on("Damaged", function(d)
 end)
 
 net:on("KOFeed", function(k)
-	ui:addFeed(("💥 %s が %s を ぽんっ！"):format(k.byName, k.whoName))
+	local T = GameConfig.Teams or {}
+	local bi = k.byTeam and T[k.byTeam] and T[k.byTeam].Icon or "💥"
+	local wi = k.whoTeam and T[k.whoTeam] and T[k.whoTeam].Icon or ""
+	ui:addFeed(("%s %s が %s%s を ぽんっ！"):format(bi, k.byName, wi, k.whoName), k.byTeam and T[k.byTeam] and T[k.byTeam].Color or nil)
+	if k.teams then
+		ui:setTeamScore(k.teams)
+	end
 	local victim = Players:GetPlayerByUserId(k.who)
 	local vc = victim and victim.Character
 	local root = vc and vc:FindFirstChild("HumanoidRootPart") :: BasePart?

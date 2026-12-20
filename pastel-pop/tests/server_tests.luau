@@ -135,7 +135,7 @@ local combat = CombatService.new({
 		-- 向きの先に いちばん近い 相手（テスト用）
 		local m, me = match:participantOf(shooter)
 		for _, q in match:active(m) do
-			if q.player ~= shooter and q.Alive then return q.player, Vector3.zero end
+			if q.player ~= shooter and q.Alive and match:isEnemy(me, q) then return q.player, Vector3.zero end
 		end
 		return nil
 	end,
@@ -259,6 +259,50 @@ rooms2:startNow(ps[7]); T += 4; rooms2:tick()
 local okA = rooms2:get(2).State == "InMatch"
 rooms2:leave(ps[7])
 check("match: early end when 1 left", okA and rooms2:get(2).State == "Results")
+
+-------------------------------------------------- チーム戦
+do
+	local rooms3 = RoomService.new({ net = net2, clock = clock })
+	local match3 = MatchService.new({ rooms = rooms3, economy = eco4, data = data4, net = net2, arena = fakeArena, clock = clock, newId = function() return "TEAM1" end })
+	rooms3.backend = match3:backend()
+	local tp = {}
+	for i = 1, 4 do tp[i] = P(500 + i); data4:load(tp[i]) end
+	rooms3:create(tp[1], 4, 1, 6)
+	for i = 2, 4 do rooms3:join(tp[i], 4); rooms3:setReady(tp[i], true) end
+	rooms3:startNow(tp[1]); T += 4; rooms3:tick()
+	local mt = match3.matches[4]
+	local c = match3:teamCounts(mt)
+	check("team: balanced 2v2", mt ~= nil and c[1] == 2 and c[2] == 2)
+	-- 同じチームどうしは当たらない
+	local a1, b1
+	for _, q in match3:active(mt) do
+		if q.Team == 1 then if not a1 then a1 = q end else b1 = b1 or q end
+	end
+	local mate
+	for _, q in match3:active(mt) do if q.Team == 1 and q ~= a1 then mate = q end end
+	T += 2
+	local dmg = match3:damage(a1.player, mate.player, 999)
+	check("team: no friendly fire", dmg == 0 and mate.Alive)
+	local _, ko = match3:damage(a1.player, b1.player, 999)
+	check("team: score counts", ko == true and mt.TeamScore[1] == 1 and mt.TeamScore[2] == 0)
+	-- 1チームが空になったら 1人うつる
+	local t2 = {}
+	for _, q in match3:active(mt) do if q.Team == 2 then table.insert(t2, q.player) end end
+	rooms3:leave(t2[1]); rooms3:leave(t2[2])
+	local c2 = match3:teamCounts(mt)
+	check("team: rebalance when empty", c2[1] == 1 and c2[2] == 1 and not mt.Finished)
+	-- 勝ちチームにボーナス
+	T = mt.EndsAt + 0.1
+	local before = {}
+	for _, q in match3:active(mt) do before[q.player] = eco4:coins(q.player) end
+	local res = match3:finish(mt, "time")
+	local winBonusOk = false
+	for _, r in res do
+		if r.Team == 1 and r.TeamBonus == GameConfig.Rewards.TeamWin then winBonusOk = true end
+		if r.Team == 2 and r.TeamBonus ~= 0 then winBonusOk = false end
+	end
+	check("team: winner bonus", winBonusOk)
+end
 
 -------------------------------------------------- Remote schema
 local D = RR.Defs

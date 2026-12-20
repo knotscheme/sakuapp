@@ -206,7 +206,7 @@ function FX:burst(pos: Vector3, colors: { Color3 }?, big: boolean?)
 end
 
 -- 敵のふちどり。reveal=true の相手（自分を撃った人）は壁ごしでも見える
-function FX:setEnemies(list: { Player })
+function FX:setEnemies(list: { Player }, color: Color3?)
 	local keep = {}
 	for _, plr in list do
 		keep[plr] = true
@@ -218,7 +218,7 @@ function FX:setEnemies(list: { Player })
 			end
 			h = Instance.new("Highlight")
 			h.FillTransparency = 1
-			h.OutlineColor = Color3.fromRGB(255, 90, 160)
+			h.OutlineColor = color or Color3.fromRGB(255, 90, 160)
 			h.OutlineTransparency = 0.1
 			h.DepthMode = Enum.HighlightDepthMode.Occluded
 			h.Parent = char
@@ -229,6 +229,36 @@ function FX:setEnemies(list: { Player })
 		if not keep[plr] then
 			h:Destroy()
 			self.highlights[plr] = nil
+		end
+	end
+end
+
+-- なかまは かべの向こうでも 見える（チームの色）
+function FX:setAllies(list: { Player }, color: Color3?)
+	self.allyHl = self.allyHl or {}
+	local keep = {}
+	for _, plr in list do
+		keep[plr] = true
+		local char = plr.Character
+		local h = self.allyHl[plr]
+		if char and (not h or h.Parent ~= char) then
+			if h then
+				h:Destroy()
+			end
+			h = Instance.new("Highlight")
+			h.FillColor = color or Color3.fromRGB(90, 190, 245)
+			h.FillTransparency = 0.75
+			h.OutlineColor = color or Color3.fromRGB(90, 190, 245)
+			h.OutlineTransparency = 0
+			h.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+			h.Parent = char
+			self.allyHl[plr] = h
+		end
+	end
+	for plr, h in self.allyHl do
+		if not keep[plr] then
+			h:Destroy()
+			self.allyHl[plr] = nil
 		end
 	end
 end
@@ -256,6 +286,7 @@ end
 
 function FX:clearEnemies()
 	self:setEnemies({})
+	self:setAllies({})
 end
 
 -- スタンプ（頭の上にふきだし）

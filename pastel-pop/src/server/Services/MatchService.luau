@@ -35,6 +35,7 @@ export type Match = {
 	Players: { [any]: Participant },
 	Order: { Participant },
 	Finished: boolean,
+	TeamScore: { number },
 }
 
 -- deps: { rooms, economy, data, net, arena, combat?, clock, newId }
@@ -124,9 +125,28 @@ function MatchService:scoreRows(m: Match)
 	return rows
 end
 
+function MatchService:teamsOn(): boolean
+	return GameConfig.TeamMode == "Teams"
+end
+
+-- いま参加中の人数（チームごと）
+function MatchService:teamCounts(m: Match, except: Participant?): { number }
+	local c = { 0, 0 }
+	for _, q in self:active(m) do
+		if q ~= except and q.Team then
+			c[q.Team] += 1
+		end
+	end
+	return c
+end
+
+function MatchService:scorePayload(m: Match)
+	return { rows = self:scoreRows(m), teams = self:teamsOn() and { m.TeamScore[1], m.TeamScore[2] } or nil }
+end
+
 function MatchService:_broadcastScore(m: Match)
 	if self.net then
-		self.net:fireList(self:members(m), "Scoreboard", self:scoreRows(m))
+		self.net:fireList(self:members(m), "Scoreboard", self:scorePayload(m))
 	end
 end
 
@@ -137,7 +157,7 @@ function MatchService:_spawn(m: Match, p: Participant)
 	p.ProtectUntil = now + GameConfig.SpawnProtectTime
 	p.RespawnAt = nil
 	if self.arena then
-		self.arena:spawn(p.player, m.Room.Id, GameConfig.SpawnProtectTime)
+		self.arena:spawn(p.player, m.Room.Id, GameConfig.SpawnProtectTime, p.Team)
 	end
 	if self.combat then
 		self.combat:resetFor(p.player)
@@ -173,18 +193,14 @@ function MatchService:_add(m: Match, plr: any)
 		m.Players[plr] = p
 		table.insert(m.Order, p)
 	end
-	if GameConfig.TeamMode == "Teams" then
-		local a, b = 0, 0
-		for _, q in self:active(m) do
-			if q ~= p then
-				if q.Team == 1 then
-					a += 1
-				elseif q.Team == 2 then
-					b += 1
-				end
-			end
+	if self:teamsOn() then
+		-- 人数の少ないチームへ（同じなら点の低いほう＝追いつきやすく）
+		local c = self:teamCounts(m, p)
+		if c[1] ~= c[2] then
+			p.Team = c[1] < c[2] and 1 or 2
+		else
+			p.Team = (m.TeamScore[1] <= m.TeamScore[2]) and 1 or 2
 		end
-		p.Team = a <= b and 1 or 2
 	end
 	self.byPlayer[plr] = m
 	if self.combat then
@@ -200,6 +216,7 @@ function MatchService:_add(m: Match, plr: any)
 			stageId = m.StageId,
 			timeLeft = math.max(0, m.EndsAt - now),
 			weaponId = self.combat and self.combat:weaponOf(plr) or nil,
+			team = p.Team,
 		})
 	end
 	return p
@@ -216,6 +233,7 @@ function MatchService:start(room: any): Match
 		Players = {},
 		Order = {},
 		Finished = false,
+		TeamScore = { 0, 0 },
 	}
 	room.MatchId = m.MatchId
 	room.StateEnds = m.EndsAt
@@ -223,7 +241,13 @@ function MatchService:start(room: any): Match
 	if self.arena then
 		self.arena:prepare(room.Id, room.StageId)
 	end
-	for _, plr in room.Members do
+	-- チームは毎回ランダムに分ける
+	local order = table.clone(room.Members)
+	for i = #order, 2, -1 do
+		local j = math.random(1, i)
+		order[i], order[j] = order[j], order[i]
+	end
+	for _, plr in order do
 		self:_add(m, plr)
 	end
 	self:_broadcastScore(m)
@@ -271,10 +295,37 @@ function MatchService:leave(plr: any)
 	if m.Finished then
 		return
 	end
-	self:_broadcastScore(m)
 	if #self:active(m) < GameConfig.MinPlayers then
+		self:_broadcastScore(m)
 		self:finish(m, "not_enough")
+		return
 	end
+	-- チームが空になったら、多いチームから1人うつってもらう
+	if self:teamsOn() then
+		local c = self:teamCounts(m)
+		local empty = (c[1] == 0 and 1) or (c[2] == 0 and 2) or nil
+		if empty then
+			local mover: Participant? = nil
+			for _, q in self:active(m) do
+				if q.Team ~= empty and (not mover or q.JoinedAt > mover.JoinedAt) then
+					mover = q
+				end
+			end
+			if mover then
+				mover.Team = empty
+				self:_spawn(m, mover)
+				if self.net then
+					local t = GameConfig.Teams[empty]
+					self.net:fire(mover.player, "MatchState", {
+						state = "TeamChanged",
+						team = empty,
+					})
+					self.net:fire(mover.player, "Notice", { text = ("人数をそろえるため %s に うつったよ！"):format(t.Name) })
+				end
+			end
+		end
+	end
+	self:_broadcastScore(m)
 end
 
 -- CombatService から呼ばれる（検証済みのダメージ）。戻り値: 与えたダメージ, KOしたか
@@ -302,11 +353,14 @@ function MatchService:damage(attacker: any, victim: any, amount: number): (numbe
 	v.RespawnAt = now + GameConfig.RespawnTime
 	a.KOs += 1
 	a.Score += 1
+	if self:teamsOn() and a.Team then
+		m.TeamScore[a.Team] += 1
+	end
 	if self.arena then
 		self.arena:popDown(victim)
 	end
 	if self.net then
-		self.net:fireList(self:members(m), "KOFeed", { by = a.UserId, byName = a.Name, who = v.UserId, whoName = v.Name, respawn = GameConfig.RespawnTime })
+		self.net:fireList(self:members(m), "KOFeed", { by = a.UserId, byName = a.Name, byTeam = a.Team, who = v.UserId, whoName = v.Name, whoTeam = v.Team, respawn = GameConfig.RespawnTime, teams = self:teamsOn() and { m.TeamScore[1], m.TeamScore[2] } or nil })
 	end
 	self:_broadcastScore(m)
 	return dealt, true
@@ -343,17 +397,40 @@ function MatchService:computeRewards(m: Match)
 		end
 		return a.JoinedAt < b.JoinedAt
 	end)
+	local winner = self:winnerTeam(m)
 	local out = {}
 	for i, p in rows do
 		local played = now - p.JoinedAt
 		local reward = R.Participation
+		local teamBonus = 0
 		if played >= R.MinPlaySeconds then
 			reward += R.Placement[i] or 0
 			reward += math.min(p.KOs * R.PerKO, R.KOCap)
+			if self:teamsOn() then
+				if winner == 0 then
+					teamBonus = R.TeamDraw
+				elseif p.Team == winner then
+					teamBonus = R.TeamWin
+				end
+			end
 		end
-		table.insert(out, { p = p, Rank = i, Reward = reward })
+		reward += teamBonus
+		table.insert(out, { p = p, Rank = i, Reward = reward, TeamBonus = teamBonus })
 	end
-	return out
+	return out, winner
+end
+
+-- 勝ったチーム（1/2）、引き分けは 0、チーム戦でなければ nil
+function MatchService:winnerTeam(m: Match): number?
+	if not self:teamsOn() then
+		return nil
+	end
+	if m.TeamScore[1] > m.TeamScore[2] then
+		return 1
+	elseif m.TeamScore[2] > m.TeamScore[1] then
+		return 2
+	end
+	return 0
 end
 
 function MatchService:finish(m: Match, reason: string)
@@ -362,14 +439,15 @@ function MatchService:finish(m: Match, reason: string)
 	end
 	m.Finished = true
 	local results = {}
-	for _, r in self:computeRewards(m) do
+	local rewards, winner = self:computeRewards(m)
+	for _, r in rewards do
 		local p = r.p
 		local claimed = false
 		if self.economy then
 			claimed = self.economy:grantMatchReward(p.player, m.MatchId, r.Reward, function(prof)
 				prof.Stats.Matches += 1
 				prof.Stats.KOs += p.KOs
-				if r.Rank == 1 then
+				if (winner and winner ~= 0 and p.Team == winner) or (not winner and r.Rank == 1) then
 					prof.Stats.Wins += 1
 				end
 			end)
@@ -382,6 +460,8 @@ function MatchService:finish(m: Match, reason: string)
 			Score = p.Score,
 			Rank = r.Rank,
 			Reward = r.Reward,
+			TeamBonus = r.TeamBonus,
+			Team = p.Team,
 			Claimed = claimed,
 		})
 	end
@@ -396,7 +476,7 @@ function MatchService:finish(m: Match, reason: string)
 		end
 	end
 	if self.net then
-		self.net:fireList(members, "MatchState", { state = "Results", matchId = m.MatchId, reason = reason, results = results })
+		self.net:fireList(members, "MatchState", { state = "Results", matchId = m.MatchId, reason = reason, results = results, winner = winner, teams = self:teamsOn() and { m.TeamScore[1], m.TeamScore[2] } or nil })
 	end
 	self.matches[m.Room.Id] = nil
 	if self.rooms then
