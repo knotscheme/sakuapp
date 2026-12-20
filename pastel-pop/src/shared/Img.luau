@@ -25,6 +25,16 @@ return {
 		Epic = "rbxassetid://124510092894141",
 		Legendary = "rbxassetid://86153467701146",
 	},
+	Room = {
+		Ready = "rbxassetid://114336264992697",
+		Wait = "rbxassetid://72088829901665",
+		Person = "rbxassetid://124077611650290",
+		Megaphone = "rbxassetid://74651238203645",
+		Gate = "rbxassetid://128399630521689",
+		Start = "rbxassetid://131467036449674",
+		Exit = "rbxassetid://123352228422742",
+		Sign = "rbxassetid://108204160129346",
+	},
 	Logo = "rbxassetid://77471970366791",
 	Hud = {
 		Heart = "rbxassetid://76409924191489",

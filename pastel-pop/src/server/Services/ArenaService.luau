@@ -365,11 +365,13 @@ function ArenaService:updatePads(rooms: { any })
 		local pad = self.pads[r.Id]
 		if pad then
 			if r.State == "Empty" then
-				pad.img.Image = ""
+				pad.img.Image = Img.Room.Gate
+				pad.img.ScaleType = Enum.ScaleType.Fit
 				pad.lab.Text = "あいてるよ！ ここで募集できるよ"
 				pad.prompt.ActionText = "募集する"
 			else
 				pad.img.Image = Img.Stage[r.StageId] or ""
+				pad.img.ScaleType = Enum.ScaleType.Crop
 				pad.lab.Text = ("%s  %d/%d  %s"):format(r.StageName, r.Count, r.Max, stateName[r.State] or "")
 				if r.Count >= r.Max then
 					pad.prompt.ActionText = "いっぱい"

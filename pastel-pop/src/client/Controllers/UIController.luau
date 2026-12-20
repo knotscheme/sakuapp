@@ -209,7 +209,8 @@ function UI:_buildLobby()
 	corner(lobby, 27)
 	stroke(lobby, 4)
 	self.lobby = lobby
-	local t = label(lobby, "💖 おへやのかんばんの前で ボタンをおしてね", UDim2.new(1, -20, 1, 0), UDim2.fromOffset(10, 0), 24, COL.ink)
+	new("ImageLabel", { Size = UDim2.fromOffset(64, 64), Position = UDim2.fromOffset(-8, -10), BackgroundTransparency = 1, Image = Img.Room.Gate }, lobby)
+	local t = label(lobby, "おへやのかんばんの前で ボタンをおしてね", UDim2.new(1, -80, 1, 0), UDim2.fromOffset(64, 0), 24, COL.ink)
 	t.TextScaled = true
 	self:_buildHost()
 end
@@ -261,7 +262,8 @@ function UI:_buildHost()
 		end)
 		self.stageBtns[i] = { btn = b, stroke = sk }
 	end
-	label(f, "あそぶ人数", UDim2.fromOffset(160, 40), UDim2.fromOffset(18, 288), 24, COL.ink)
+	new("ImageLabel", { Size = UDim2.fromOffset(52, 52), Position = UDim2.fromOffset(14, 282), BackgroundTransparency = 1, Image = Img.Room.Person }, f)
+	label(f, "あそぶ人数", UDim2.fromOffset(120, 40), UDim2.fromOffset(62, 288), 24, COL.ink)
 	self:button(f, "−", UDim2.fromOffset(56, 50), UDim2.fromOffset(180, 284), COL.lav, function()
 		self.hostMax = math.max(GameConfig.MinPlayers, self.hostMax - 1)
 		self:_refreshHost()
@@ -278,7 +280,7 @@ function UI:_buildHost()
 		else
 			self:toast(ERR[r.err] or "つくれなかったよ")
 		end
-	end)
+	end, Img.Room.Megaphone)
 	self:button(f, "やめる", UDim2.fromOffset(180, 64), UDim2.new(1, -198, 0, 350), COL.grey, function()
 		self.host.Visible = false
 	end)
@@ -324,7 +326,7 @@ function UI:_buildRoom()
 		if not r.ok then
 			self:toast(ERR[r.err] or "まだ はじめられないよ")
 		end
-	end)
+	end, Img.Room.Start)
 	self.readyBtn = self:button(f, "じゅんびOK！", UDim2.fromOffset(240, 64), UDim2.fromOffset(14, 320), COL.mint, function()
 		local info = self.state.myRoom
 		local me = false
@@ -339,12 +341,12 @@ function UI:_buildRoom()
 		if not r.ok then
 			self:toast(ERR[r.err] or "うまく できなかったよ")
 		end
-	end)
+	end, Img.Room.Ready)
 	self:button(f, "でる", UDim2.fromOffset(170, 64), UDim2.fromOffset(272, 320), COL.lav, function()
 		self.net:invoke("LeaveRoom")
 		self.state.myRoom = nil
 		self:refreshMyRoom(nil)
-	end)
+	end, Img.Room.Exit)
 	f.Visible = false
 end
 
