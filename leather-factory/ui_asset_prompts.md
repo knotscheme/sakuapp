@@ -63,6 +63,22 @@ Cute cozy mobile game UI asset for a Roblox tycoon game about a leather workshop
 
 - 今は D1〜D6 が ないので、ふわふわ銃の 絵を 銃の 色で 染めて 代わりに 出しています。届いたら 差しかえます。
 
+## E. 新しい 動物（v16 で 追加・図鑑用）
+
+ゲーム内の 3D の 色と 形に 合わせて あります。共通スタイルの あとに つけてください（512×512）。
+
+| # | 動物 | ファイル名 | プロンプト |
+|---|---|---|---|
+| E1 | メェもふヤギ | dex_yagi | `A cute chubby cartoon baby goat with fluffy cream-white wool, small curved beige horns, a tiny white beard, pink muzzle, big shiny black eyes and pink cheeks, standing, three-quarter front view.` |
+| E2 | もふウマ | dex_uma | `A cute chubby cartoon pony with chestnut-brown body, a fluffy dark-brown mane and tail made of soft fur balls, a white blaze on the face, cream muzzle, big shiny black eyes and pink cheeks, standing, three-quarter front view.` |
+| E3 | こんキツネ | dex_kitsune | `A cute chubby cartoon fox with bright orange fur, white chest and snout, black-tipped pointy ears, a huge fluffy orange tail with a white tip, big shiny black eyes and pink cheeks, sitting, three-quarter front view.` |
+| E4 | もふパンダ | dex_panda | `A cute round chubby cartoon panda with fluffy white fur, black ears, black eye patches, black legs and a black shoulder band, holding a green bamboo stalk in its mouth, big shiny eyes and pink cheeks, three-quarter front view.` |
+| E5 | ティラもふ | dex_tyranno | `A cute chubby cartoon baby tyrannosaurus, mint-green body with cream belly, orange back plates, tiny arms, a big smiling mouth with soft fluffy white cotton teeth, a fluffy cream collar, big shiny black eyes and pink cheeks, three-quarter front view.` |
+| E6 | そらクラゲ | dex_kurage | `A cute cartoon sky jellyfish floating in the air, glossy translucent pink dome with a soft glowing inner light, a frilly ring of pastel fluffy pom-poms around the rim, short pastel tentacles, big shiny black eyes and pink cheeks, tiny sparkles.` |
+| E7 | そらゴイ | dex_koi | `A cute chubby cartoon koi fish swimming through the sky, white body with red-orange fluffy patches, orange fins and flowing tail, little whiskers, big shiny black eyes and pink cheeks, tiny clouds and sparkles around it, side view facing left.` |
+| E8 | ゆめユニコーン | dex_unicorn | `A cute chubby cartoon flying unicorn, white body, pastel rainbow fluffy mane and tail (pink, yellow, sky-blue, lavender), a shiny gold spiral horn, small white feathered wings, big shiny black eyes and pink cheeks, magical sparkles, three-quarter front view.` |
+| E9 | もふドラゴン | dex_dragon | `A cute chubby cartoon baby dragon, mint-teal body with cream belly, big pink bat-like wings with gold wing bones, two small gold horns, a fluffy pink mane, gold back spikes, a glowing pink heart-shaped tail tip, big shiny black eyes and pink cheeks, magical gold sparkles, flying, three-quarter front view.` |
+
 ## できたら
 
 画像を この会話に そのまま 送ってください。
