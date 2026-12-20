@@ -30,7 +30,11 @@ local GameConfig = {
 	},
 	-- Robux の ゲームパス（見た目だけ）。0 は まだ無い
 	Passes = {
-		Kirakira = 0,
+		Kirakira = 2130760783,
+	},
+	-- 表示用のねだん（Robux）
+	PassPrices = {
+		Kirakira = 99,
 	},
 	-- キラキラパスの オーラの色
 	KiraColors = {

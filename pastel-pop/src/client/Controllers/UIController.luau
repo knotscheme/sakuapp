@@ -7,6 +7,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local StarterGui = game:GetService("StarterGui")
 local RunService = game:GetService("RunService")
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
@@ -183,6 +184,25 @@ end
 function UI:_buildTop()
 	local top = new("Frame", { Name = "Top", Size = UDim2.new(1, 0, 0, 90), BackgroundTransparency = 1 }, self.root)
 	self.top = top
+	-- 左の列（Roblox のメニューボタンの 下に おく）
+	local left = new("Frame", { Name = "Left", Size = UDim2.fromOffset(340, 270), BackgroundTransparency = 1 }, top)
+	self.left = left
+	local function place()
+		local px = 0
+		pcall(function()
+			px = GuiService.TopbarInset.Max.Y
+		end)
+		if px <= 0 then
+			px = GuiService:GetGuiInset().Y
+		end
+		local s = self.scale and self.scale.Scale or 1
+		left.Position = UDim2.fromOffset(0, math.max(0, px / s - 6))
+	end
+	pcall(function()
+		GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(place)
+	end)
+	self.scale:GetPropertyChangedSignal("Scale"):Connect(place)
+	place()
 	-- コイン
 	local coin = panel(top, UDim2.fromOffset(200, 56), UDim2.new(1, -620, 0, 18), COL.cream)
 	new("ImageLabel", { Size = UDim2.fromOffset(60, 60), Position = UDim2.fromOffset(-14, -4), BackgroundTransparency = 1, Image = Img.Coin }, coin)
@@ -215,7 +235,7 @@ end
 ---------------------------------------------------------------- レベル・ミッション・ログインボーナス
 function UI:_buildProgress()
 	-- 左上：レベルと称号と けいけんち
-	local lv = panel(self.top, UDim2.fromOffset(320, 66), UDim2.fromOffset(16, 14), COL.cream)
+	local lv = panel(self.left, UDim2.fromOffset(320, 66), UDim2.fromOffset(16, 14), COL.cream)
 	self.lvPanel = lv
 	local badge = new("Frame", { Size = UDim2.fromOffset(74, 74), Position = UDim2.fromOffset(-10, -6), BackgroundColor3 = COL.pink }, lv)
 	corner(badge, 37)
@@ -235,11 +255,11 @@ function UI:_buildProgress()
 	self.xpText = label(bar, "0 / 100", UDim2.fromScale(1, 1), UDim2.new(), 14, COL.ink)
 	self.xpText.ZIndex = 3
 	-- ミッションボタン
-	local mb = self:button(self.top, "ミッション", UDim2.fromOffset(190, 52), UDim2.fromOffset(16, 92), COL.mint, function()
+	local mb = self:button(self.left, "ミッション", UDim2.fromOffset(190, 52), UDim2.fromOffset(16, 92), COL.mint, function()
 		self:open("missions")
 	end, Img.Game.Mission)
 	self.missionBtn = mb
-	self:button(self.top, "きせかえ", UDim2.fromOffset(190, 52), UDim2.fromOffset(16, 152), COL.pink, function()
+	self:button(self.left, "きせかえ", UDim2.fromOffset(190, 52), UDim2.fromOffset(16, 152), COL.pink, function()
 		self:open("costume")
 	end)
 	local dot = new("Frame", { Size = UDim2.fromOffset(30, 30), Position = UDim2.new(1, -18, 0, -10), BackgroundColor3 = Color3.fromRGB(255, 90, 120), ZIndex = 5 }, mb)
@@ -620,7 +640,7 @@ function UI:_buildLobbyExtras()
 	self.flash = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, ZIndex = 60 }, self.root)
 
 	-- 💎 キラキラパス
-	self.passBtn = self:button(self.top, "💎 キラキラパス", UDim2.fromOffset(190, 52), UDim2.fromOffset(16, 212), Color3.fromRGB(190, 150, 255), function()
+	self.passBtn = self:button(self.left, "💎 キラキラパス", UDim2.fromOffset(190, 52), UDim2.fromOffset(16, 212), Color3.fromRGB(190, 150, 255), function()
 		self:open("pass")
 	end)
 	local f = panel(self.root, UDim2.fromOffset(640, 470), UDim2.fromScale(0.5, 0.53), COL.cream, Vector2.new(0.5, 0.5))
@@ -682,7 +702,8 @@ function UI:refreshPass()
 		self.passBuy.BackgroundColor3 = COL.mint
 		self.passNote.Text = "したの ボタンで オーラの色を かえられるよ"
 	elseif id and id > 0 then
-		lab.Text = "Robux で かう"
+		local pr = GameConfig.PassPrices and GameConfig.PassPrices.Kirakira
+		lab.Text = pr and ("\u{E002} %d で かう"):format(pr) or "Robux で かう"
 		self.passBuy.BackgroundColor3 = COL.gold
 		self.passNote.Text = "いちど 買うと ずっと つかえるよ"
 	else
@@ -1283,10 +1304,10 @@ function UI:_buildHud()
 	self.onText.ZIndex = 7
 	self.otherCut = on
 	-- スタンプ
-	local stampBtn = new("ImageButton", { Size = UDim2.fromOffset(76, 76), Position = UDim2.new(0, 16, 0.5, -90), BackgroundTransparency = 1, Image = Img.Stamp }, self.root)
+	local stampBtn = new("ImageButton", { Size = UDim2.fromOffset(76, 76), Position = UDim2.new(0, 16, 0.5, 0), BackgroundTransparency = 1, Image = Img.Stamp }, self.root)
 	self.stampBtn = stampBtn
 	-- えらぶ画面：絵のスタンプを 3×2 でならべる（下に小さく文字）
-	local row = new("Frame", { Size = UDim2.fromOffset(3 * 124 + 24, 2 * 140 + 24), Position = UDim2.new(0, 100, 0.5, -230), BackgroundColor3 = COL.cream, BackgroundTransparency = 0.05, Visible = false, ZIndex = 5 }, self.root)
+	local row = new("Frame", { Size = UDim2.fromOffset(3 * 124 + 24, 2 * 140 + 24), Position = UDim2.new(0, 100, 0.5, -140), BackgroundColor3 = COL.cream, BackgroundTransparency = 0.05, Visible = false, ZIndex = 5 }, self.root)
 	corner(row, 22)
 	stroke(row, 4)
 	new("UIPadding", { PaddingTop = UDim.new(0, 12), PaddingLeft = UDim.new(0, 12) }, row)
