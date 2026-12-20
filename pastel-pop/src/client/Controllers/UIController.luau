@@ -195,6 +195,7 @@ function UI:_buildTop()
 		if px <= 0 then
 			px = GuiService:GetGuiInset().Y
 		end
+		px = math.max(px, 58)
 		local s = self.scale and self.scale.Scale or 1
 		left.Position = UDim2.fromOffset(0, math.max(0, px / s - 6))
 	end
@@ -486,6 +487,17 @@ function UI:_refreshMirror()
 			d.Anchored = true
 		end
 	end
+	-- ためしに きてみる（買うまえの 見本）
+	if self.tryId then
+		local m = Costume.attach(clone, self.tryId)
+		if m then
+			for _, d in m:GetDescendants() do
+				if d:IsA("BasePart") then
+					d.Anchored = true
+				end
+			end
+		end
+	end
 	local hum = clone:FindFirstChildOfClass("Humanoid")
 	if hum then
 		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
@@ -554,6 +566,11 @@ function UI:_buildCostume()
 		local btn = self:button(card, "", UDim2.new(1, -12, 0, 42), UDim2.fromOffset(6, 164), COL.pink, function()
 			self:_costumeClick(def.Id)
 		end)
+		-- 絵を タップで ためしに きる
+		local tap = new("TextButton", { Size = UDim2.new(1, 0, 0, 160), BackgroundTransparency = 1, Text = "", ZIndex = 5 }, card)
+		tap.Activated:Connect(function()
+			self:_tryCostume(def.Id)
+		end)
 		self.costumeCards[def.Id] = { card = card, stroke = st, btn = btn }
 	end
 	self.costumeHint = label(f, "", UDim2.fromOffset(660, 30), UDim2.fromOffset(300, 522), 18, COL.ink)
@@ -569,8 +586,9 @@ function UI:refreshCostume()
 		local c = self.costumeCards[def.Id]
 		local lab = c.btn:FindFirstChild("Label") :: TextLabel
 		local on = wearing[def.Slot] == def.Id
-		c.stroke.Color = on and COL.gold or COL.lavL
-		c.stroke.Thickness = on and 7 or 4
+		local trying = self.tryId == def.Id
+		c.stroke.Color = trying and Color3.fromRGB(120, 190, 255) or (on and COL.gold or COL.lavL)
+		c.stroke.Thickness = (on or trying) and 7 or 4
 		c.card.BackgroundColor3 = on and Color3.fromRGB(255, 246, 214) or Color3.new(1, 1, 1)
 		if owned[def.Id] then
 			lab.Text = on and "はずす" or "きる ♡"
@@ -588,6 +606,23 @@ function UI:refreshCostume()
 	end
 end
 
+function UI:_tryCostume(id: string)
+	local def = CostumeConfig.get(id)
+	if not def then
+		return
+	end
+	if self.tryId == id then
+		self.tryId = nil
+		self.costumeHint.Text = "ためしぎを やめたよ"
+	else
+		self.tryId = id
+		self.costumeHint.Text = ("「%s」を ためしぎ ちゅう ♡"):format(def.Name)
+	end
+	self.fx:play("equip")
+	self:refreshCostume()
+	self:_refreshMirror()
+end
+
 function UI:_costumeClick(id: string)
 	local def = CostumeConfig.get(id)
 	if not def then
@@ -602,6 +637,7 @@ function UI:_costumeClick(id: string)
 		if r.ok then
 			p.OwnedCostumes = r.OwnedCostumes
 			p.Wearing = r.Wearing
+			self.tryId = nil
 			if act == "buy" then
 				self.fx:play("newitem")
 				self.costumeHint.Text = ("「%s」を ゲット！ さっそく きてみたよ"):format(def.Name)
@@ -3202,6 +3238,8 @@ function UI:open(which: string)
 		self:refreshPass()
 	end
 	if which == "costume" then
+		self.tryId = nil
+		self.costumeHint.Text = "👀 アイテムの 絵を タップすると ためしに きられるよ"
 		self:refreshCostume()
 		self:_refreshMirror()
 	end
