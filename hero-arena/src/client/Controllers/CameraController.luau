@@ -104,9 +104,23 @@ function Cam:_step(dt: number)
 	local dist
 	local target
 	if self.mode == "match" then
-		dist = math.clamp(math.max(w * 0.8, h * 1.45) + 20, 30, 72)
-		-- ステージの まんなかに すこし よせる
-		mid = mid:Lerp(Vector3.new(c.X, c.Y + 6, 0), 0.15)
+		local mp = me and not me.Anchored and me.Position or nil
+		if mp then
+			-- じぶん中心：じぶんの 近く（よこ 34・たて 22 まで）の 相手だけ 画面に 入れる
+			lo, hi = Vector3.new(mp.X, mp.Y, 0), Vector3.new(mp.X, mp.Y, 0)
+			for _, p in pts do
+				local q = Vector3.new(math.clamp(p.X, mp.X - 34, mp.X + 34), math.clamp(p.Y, mp.Y - 22, mp.Y + 22), 0)
+				lo = Vector3.new(math.min(lo.X, q.X), math.min(lo.Y, q.Y), 0)
+				hi = Vector3.new(math.max(hi.X, q.X), math.max(hi.Y, q.Y), 0)
+			end
+			w, h = hi.X - lo.X, hi.Y - lo.Y
+			mid = ((lo + hi) / 2):Lerp(Vector3.new(mp.X, mp.Y, 0), 0.4)
+			dist = math.clamp(math.max(w * 0.75, h * 1.35) + 16, 24, 54)
+		else
+			dist = math.clamp(math.max(w * 0.8, h * 1.45) + 20, 30, 72)
+		end
+		-- ステージの まんなかに すこしだけ よせる
+		mid = mid:Lerp(Vector3.new(c.X, c.Y + 6, 0), 0.08)
 		target = Vector3.new(mid.X, mid.Y + 3, c.Z)
 	else
 		dist = 30

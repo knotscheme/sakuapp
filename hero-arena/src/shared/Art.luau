@@ -35,6 +35,33 @@ local Art = {
 		gem = id(112125811777610),
 		gear = id(100417028138223),
 	},
+	-- UI 部品（アメコミ調）
+	UI = {
+		btn = {
+			green = "rbxassetid://93365248406649",
+			purple = "rbxassetid://78901496711654",
+			red = "rbxassetid://125155040086307",
+			yellow = "rbxassetid://80996369290670",
+			blue = "rbxassetid://134711798836734",
+			grey = "rbxassetid://119734515798155",
+		},
+		header = "rbxassetid://82056881249344",
+		meter = "rbxassetid://85584981944669",
+		bg = "rbxassetid://123216551104142",
+		results = "rbxassetid://124045177223210",
+		card = {
+			"rbxassetid://130782888888766", -- 赤
+			"rbxassetid://95620066002091", -- 青
+			"rbxassetid://81175939224520", -- 黄
+			"rbxassetid://102198949491218", -- 緑
+		},
+		mark = {
+			"rbxassetid://99410369285411",
+			"rbxassetid://94463087695979",
+			"rbxassetid://124932781700738",
+			"rbxassetid://78686342320856",
+		},
+	},
 }
 
 return Art
