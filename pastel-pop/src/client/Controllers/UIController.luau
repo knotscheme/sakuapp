@@ -692,14 +692,36 @@ function UI:_buildHud()
 		self.ctx.fps:useSpecial()
 	end)
 	self:setGauge(0, 100)
-	-- 奥義のカットイン（自分が使ったとき）
-	local ci = new("Frame", { Size = UDim2.new(1, 0, 0, 120), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.4), BackgroundColor3 = COL.pink, BackgroundTransparency = 0.1, Visible = false, ZIndex = 8 }, hud)
-	new("UIGradient", { Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 120, 180)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 215, 90)), ColorSequenceKeypoint.new(1, Color3.fromRGB(150, 200, 255)) }) }, ci)
-	self.ciIcon = new("ImageLabel", { Size = UDim2.fromOffset(150, 150), Position = UDim2.new(0.5, -380, 0.5, -75), BackgroundTransparency = 1, ZIndex = 9 }, ci)
-	self.ciText = label(ci, "", UDim2.new(0, 560, 1, -20), UDim2.new(0.5, -220, 0, 10), 56, Color3.new(1, 1, 1), true)
+	-- 奥義のカットイン（自分が使ったとき）：画面フラッシュ＋ななめの帯＋女の子＋スピード線
+	self.ciFlash = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, ZIndex = 7 }, hud)
+	local ci = new("Frame", { Size = UDim2.new(1.4, 0, 0, 190), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Rotation = -6, BackgroundColor3 = COL.pink, Visible = false, ZIndex = 8, ClipsDescendants = true }, hud)
+	self.ciGrad = new("UIGradient", { Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 120, 180)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 215, 90)), ColorSequenceKeypoint.new(1, Color3.fromRGB(150, 200, 255)) }) }, ci)
+	stroke(ci, 6, Color3.new(1, 1, 1))
+	self.ciLines = {}
+	for i = 1, 12 do
+		local ln = new("Frame", { Size = UDim2.fromOffset(math.random(120, 320), 5), Position = UDim2.new(math.random(), 0, (i - 0.5) / 12, 0), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.35, BorderSizePixel = 0, ZIndex = 8 }, ci)
+		self.ciLines[i] = ln
+	end
+	self.ciGirl = new("ImageLabel", { Size = UDim2.fromOffset(300, 300), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 330, 0.5, 0), Rotation = 6, BackgroundTransparency = 1, Image = Img.Girl.Win, ZIndex = 10 }, ci)
+	self.ciIcon = new("ImageLabel", { Size = UDim2.fromOffset(190, 190), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, -400, 0.5, 0), Rotation = 6, BackgroundTransparency = 1, ZIndex = 10 }, ci)
+	self.ciText = label(ci, "", UDim2.fromOffset(620, 110), UDim2.new(0.5, -330, 0.5, -70), 70, Color3.new(1, 1, 1), true)
 	self.ciText.TextScaled = true
-	self.ciText.ZIndex = 9
+	self.ciText.Rotation = 6
+	self.ciText.ZIndex = 11
+	self.ciSub = label(ci, "おうぎ！", UDim2.fromOffset(300, 44), UDim2.new(0.5, -170, 0.5, 40), 34, COL.gold, true)
+	self.ciSub.Rotation = 6
+	self.ciSub.ZIndex = 11
+	self.ciTextScale = new("UIScale", { Scale = 1 }, self.ciText)
 	self.cutIn = ci
+	-- ほかの人の おうぎ（上に小さく）
+	local on = new("Frame", { Size = UDim2.fromOffset(560, 64), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 236), BackgroundColor3 = COL.cream, Visible = false, ZIndex = 6 }, hud)
+	corner(on, 32)
+	self.onStroke = stroke(on, 4, COL.pink)
+	self.onIcon = new("ImageLabel", { Size = UDim2.fromOffset(70, 70), Position = UDim2.fromOffset(-6, -4), BackgroundTransparency = 1, ZIndex = 7 }, on)
+	self.onText = label(on, "", UDim2.new(1, -84, 1, -10), UDim2.fromOffset(70, 5), 26, COL.ink)
+	self.onText.TextScaled = true
+	self.onText.ZIndex = 7
+	self.otherCut = on
 	-- スタンプ
 	local stampBtn = new("ImageButton", { Size = UDim2.fromOffset(76, 76), Position = UDim2.new(0, 16, 0.5, -90), BackgroundTransparency = 1, Image = Img.Stamp }, self.root)
 	self.stampBtn = stampBtn
@@ -800,15 +822,69 @@ end
 
 function UI:specialCutIn(name: string, weaponId: string)
 	local ci = self.cutIn
+	local token = (self.ciToken or 0) + 1
+	self.ciToken = token
+	local w = WeaponConfig.get(weaponId)
+	local c1 = w and w.Colors and w.Colors[1] or COL.pink
 	self.ciIcon.Image = Img.Weapon[weaponId] or ""
-	self.ciText.Text = "✨ " .. name .. "！ ✨"
-	ci.Position = UDim2.new(-1, 0, 0.4, 0)
+	self.ciText.Text = name .. "！"
+	self.ciGrad.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, c1), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 215, 90)), ColorSequenceKeypoint.new(1, c1:Lerp(Color3.new(1, 1, 1), 0.3)) })
+	-- フラッシュ
+	self.ciFlash.BackgroundColor3 = c1:Lerp(Color3.new(1, 1, 1), 0.5)
+	self.ciFlash.BackgroundTransparency = 0.15
+	TweenService:Create(self.ciFlash, TweenInfo.new(0.5), { BackgroundTransparency = 1 }):Play()
+	-- 帯が ズバッと 入る
+	ci.Size = UDim2.new(1.4, 0, 0, 10)
 	ci.Visible = true
-	TweenService:Create(ci, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.fromScale(0, 0.4) }):Play()
-	task.delay(1.1, function()
-		TweenService:Create(ci, TweenInfo.new(0.25), { Position = UDim2.new(1, 0, 0.4, 0) }):Play()
-		task.wait(0.3)
-		ci.Visible = false
+	TweenService:Create(ci, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.new(1.4, 0, 0, 190) }):Play()
+	self.ciGirl.Position = UDim2.new(0.5, 700, 0.5, 0)
+	TweenService:Create(self.ciGirl, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.new(0.5, 330, 0.5, 0) }):Play()
+	self.ciIcon.Position = UDim2.new(0.5, -800, 0.5, 0)
+	TweenService:Create(self.ciIcon, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.new(0.5, -400, 0.5, 0) }):Play()
+	self.ciTextScale.Scale = 2.2
+	TweenService:Create(self.ciTextScale, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	-- スピード線
+	task.spawn(function()
+		local t0 = os.clock()
+		while self.ciToken == token and os.clock() - t0 < 1.4 do
+			for i, ln in self.ciLines do
+				local x = ln.Position.X.Scale - 0.04 - (i % 3) * 0.01
+				if x < -0.3 then
+					x = 1.05
+				end
+				ln.Position = UDim2.new(x, 0, ln.Position.Y.Scale, 0)
+			end
+			self.ciIcon.Rotation = 6 + math.sin(os.clock() * 20) * 4
+			task.wait()
+		end
+	end)
+	task.delay(1.25, function()
+		if self.ciToken ~= token then
+			return
+		end
+		TweenService:Create(ci, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Size = UDim2.new(1.4, 0, 0, 0) }):Play()
+		task.wait(0.22)
+		if self.ciToken == token then
+			ci.Visible = false
+		end
+	end)
+end
+
+function UI:specialNotice(who: string, name: string, weaponId: string)
+	local on = self.otherCut
+	local token = (self.onToken or 0) + 1
+	self.onToken = token
+	local w = WeaponConfig.get(weaponId)
+	self.onStroke.Color = w and w.Colors and w.Colors[1] or COL.pink
+	self.onIcon.Image = Img.Weapon[weaponId] or ""
+	self.onText.Text = ("✨ %s の おうぎ「%s」！"):format(who, name)
+	on.Position = UDim2.new(0.5, 0, 0, 200)
+	on.Visible = true
+	TweenService:Create(on, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.new(0.5, 0, 0, 236) }):Play()
+	task.delay(2, function()
+		if self.onToken == token then
+			on.Visible = false
+		end
 	end)
 end
 

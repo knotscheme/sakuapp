@@ -161,6 +161,7 @@ net:on("SpecialFx", function(s)
 			ui:specialCutIn(sp.Name, s.w)
 		else
 			local who = Players:GetPlayerByUserId(s.u)
+			ui:specialNotice(who and who.DisplayName or "?", sp.Name, s.w)
 			ui:addFeed(("✨ %s の おうぎ「%s」！"):format(who and who.DisplayName or "?", sp.Name), (WeaponConfig.get(s.w) or {}).Colors and (WeaponConfig.get(s.w) :: any).Colors[1] or nil)
 		end
 	end

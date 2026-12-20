@@ -320,74 +320,245 @@ function FX:_aura(plr: Player?, kind: string, secs: number, colors: { Color3 })
 	end
 end
 
+-- 画面ゆれ（強さ・秒）。カメラ処理のあとに ずらす
+function FX:shake(power: number, secs: number)
+	self.shakeUntil = os.clock() + secs
+	self.shakePower = math.max(self.shakePower or 0, power)
+	if not self.shakeBound then
+		self.shakeBound = true
+		game:GetService("RunService"):BindToRenderStep("PP_Shake", Enum.RenderPriority.Camera.Value + 5, function()
+			local left = (self.shakeUntil or 0) - os.clock()
+			if left <= 0 then
+				self.shakePower = 0
+				return
+			end
+			local p = (self.shakePower or 0) * math.clamp(left / 0.4, 0, 1)
+			local cam = workspace.CurrentCamera
+			cam.CFrame = cam.CFrame * CFrame.Angles((math.random() - 0.5) * p * 0.02, (math.random() - 0.5) * p * 0.02, (math.random() - 0.5) * p * 0.01)
+		end)
+	end
+end
+
+-- ズームのパンチ（ぐっと広がって もどる）
+function FX:fovPunch(add: number)
+	local cam = workspace.CurrentCamera
+	local base = self.baseFov or cam.FieldOfView
+	self.baseFov = base
+	cam.FieldOfView = base + add
+	TweenService:Create(cam, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { FieldOfView = base }):Play()
+end
+
+-- その場で 一瞬だけ 強く光る
+function FX:_flashLight(pos: Vector3, color: Color3, range: number, secs: number)
+	local a = fxPart(self.folder, Enum.PartType.Ball, Vector3.one * 0.2, CFrame.new(pos), color, 1)
+	local l = Instance.new("PointLight")
+	l.Color = color
+	l.Range = range
+	l.Brightness = 6
+	l.Shadows = false
+	l.Parent = a
+	TweenService:Create(l, TweenInfo.new(secs), { Brightness = 0 }):Play()
+	Debris:AddItem(a, secs + 0.1)
+end
+
+-- キラキラを どばっと
+function FX:_spray(pos: Vector3, color: ColorSequence, count: number, speed: number, size: number)
+	local a = fxPart(self.folder, Enum.PartType.Ball, Vector3.one * 0.2, CFrame.new(pos), Color3.new(1, 1, 1), 1)
+	local att = Instance.new("Attachment")
+	att.Parent = a
+	local pe = Instance.new("ParticleEmitter")
+	pe.Texture = SPARKLE
+	pe.Enabled = false
+	pe.LightEmission = 1
+	pe.Lifetime = NumberRange.new(0.6, 1.3)
+	pe.Speed = NumberRange.new(speed * 0.5, speed)
+	pe.SpreadAngle = Vector2.new(180, 180)
+	pe.Drag = 3
+	pe.Rotation = NumberRange.new(0, 360)
+	pe.RotSpeed = NumberRange.new(-200, 200)
+	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, size), NumberSequenceKeypoint.new(1, 0) })
+	pe.Color = color
+	pe.Parent = att
+	pe:Emit(count)
+	Debris:AddItem(a, 1.6)
+end
+
+-- ひろがる 光の輪（地面と平行）
+function FX:_ring(pos: Vector3, color: Color3, toSize: number, secs: number, delay: number?)
+	task.delay(delay or 0, function()
+		local ring = fxPart(self.folder, Enum.PartType.Cylinder, Vector3.new(0.5, 2, 2), CFrame.new(pos) * CFrame.Angles(0, 0, math.rad(90)), color, 0.05)
+		TweenService:Create(ring, TweenInfo.new(secs, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Size = Vector3.new(0.15, toSize, toSize), Transparency = 1 }):Play()
+		Debris:AddItem(ring, secs + 0.1)
+	end)
+end
+
+-- 光の柱
+function FX:_pillar(pos: Vector3, color: Color3, w: number, h: number, secs: number)
+	local p = fxPart(self.folder, Enum.PartType.Cylinder, Vector3.new(h, w, w), CFrame.new(pos + Vector3.new(0, h / 2 - 3, 0)) * CFrame.Angles(0, 0, math.rad(90)), color, 0.2)
+	TweenService:Create(p, TweenInfo.new(secs, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Size = Vector3.new(h, w * 0.1, w * 0.1), Transparency = 1 }):Play()
+	Debris:AddItem(p, secs + 0.1)
+end
+
+local RAINBOW_SEQ = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 120, 180)),
+	ColorSequenceKeypoint.new(0.25, Color3.fromRGB(255, 210, 90)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(130, 235, 170)),
+	ColorSequenceKeypoint.new(0.75, Color3.fromRGB(120, 200, 255)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 140, 255)),
+})
+
 function FX:special(s: any)
 	local w = WeaponConfig.get(s.w)
 	local cols = w and w.Colors or { Color3.fromRGB(255, 150, 200), Color3.new(1, 1, 1) }
+	local c1, c2 = cols[1], cols[2] or Color3.new(1, 1, 1)
+	local isRainbow = w and (w.VfxPreset == "Unicorn" or w.VfxPreset == "Rainbow")
+	local seq = isRainbow and RAINBOW_SEQ or ColorSequence.new(c1, c2)
 	local caster = Players:GetPlayerByUserId(s.u)
+	local mine = caster == Players.LocalPlayer
 	local from: Vector3 = s.o
 	local char = caster and caster.Character
 	local wand = char and char:FindFirstChild("HeldWand") :: Model?
-	if wand and caster ~= Players.LocalPlayer then
+	if wand and not mine then
 		from = (wand:GetBoundingBox()).Position
 	end
+	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local SND = { Fan = "special", Beam = "special", Blast = "boom", Nova = "boom", Shield = "shield", Frenzy = "fanfare" }
 	self:play(SND[s.k] or "special")
-	if s.k == "Blast" or s.k == "Nova" then
-		self:play("legend")
+	self:play("legend")
+	-- つかった人の足もと：魔法の輪＋光の柱（だれが撃ったか 一目でわかる）
+	if root then
+		local feet = root.Position - Vector3.new(0, 2.8, 0)
+		self:_ring(feet, c1, 16, 0.7)
+		self:_ring(feet, c2, 10, 0.6, 0.1)
+		self:_pillar(root.Position, c1, 5, 28, 0.8)
+		self:_spray(root.Position, seq, 40, 14, 0.9)
 	end
+	-- 近くにいる人の画面も ゆれる
+	local cam = workspace.CurrentCamera
+	local dist = (cam.CFrame.Position - (typeof(s.e) == "Vector3" and s.e or from)).Magnitude
+	local near = math.clamp(1 - dist / 70, 0, 1)
+	if mine then
+		self:shake(1.6, 0.45)
+		self:fovPunch(12)
+	elseif near > 0 then
+		self:shake(1.2 * near, 0.35)
+	end
+
 	if s.k == "Fan" then
+		self:play("boom", 1.3)
 		for i, e in s.e or {} do
-			self:shot(s.w, from, e)
-			if i % 2 == 1 then
-				self:burst(e, cols, false)
-			end
-			local h = fxPart(self.folder, Enum.PartType.Ball, Vector3.one * 1.2, CFrame.new(from), cols[1], 0.1)
-			TweenService:Create(h, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = e, Transparency = 0.6 }):Play()
-			Debris:AddItem(h, 0.4)
+			task.delay(i * 0.025, function()
+				local h = fxPart(self.folder, Enum.PartType.Ball, Vector3.one * 2.2, CFrame.new(from), i % 2 == 0 and c1 or c2, 0)
+				local trail = fxPart(self.folder, Enum.PartType.Ball, Vector3.one * 3.4, CFrame.new(from), c1, 0.6)
+				local dur = math.clamp((e - from).Magnitude / 140, 0.12, 0.45)
+				TweenService:Create(h, TweenInfo.new(dur, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = e }):Play()
+				TweenService:Create(trail, TweenInfo.new(dur * 1.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = e, Transparency = 1, Size = Vector3.one * 1 }):Play()
+				self:shot(s.w, from, e)
+				task.delay(dur, function()
+					self:burst(e, cols, i % 3 == 1)
+					self:_spray(e, seq, 12, 10, 0.7)
+					TweenService:Create(h, TweenInfo.new(0.25), { Size = Vector3.one * 6, Transparency = 1 }):Play()
+				end)
+				Debris:AddItem(h, dur + 0.3)
+				Debris:AddItem(trail, dur * 1.2 + 0.1)
+			end)
 		end
 	elseif s.k == "Beam" then
 		local to: Vector3 = s.e
 		local len = (to - from).Magnitude
 		local r = (s.r or 3) * 2
-		local cf = CFrame.lookAt((from + to) / 2, to) * CFrame.Angles(0, math.rad(90), 0)
-		local core = fxPart(self.folder, Enum.PartType.Cylinder, Vector3.new(len, r * 0.45, r * 0.45), cf, Color3.new(1, 1, 1), 0)
-		local outer = fxPart(self.folder, Enum.PartType.Cylinder, Vector3.new(len, r, r), cf, cols[1], 0.35)
-		if w and (w.VfxPreset == "Unicorn" or w.VfxPreset == "Rainbow") then
+		local look = CFrame.lookAt((from + to) / 2, to)
+		local cf = look * CFrame.Angles(0, math.rad(90), 0)
+		-- ためる：手元に光が あつまる
+		self:_spray(from, seq, 30, 6, 1)
+		self:_flashLight(from, c1, 30, 0.8)
+		local core = fxPart(self.folder, Enum.PartType.Cylinder, Vector3.new(len, r * 0.5, r * 0.5), cf, Color3.new(1, 1, 1), 0)
+		local outer = fxPart(self.folder, Enum.PartType.Cylinder, Vector3.new(len, r, r), cf, c1, 0.25)
+		local halo = fxPart(self.folder, Enum.PartType.Cylinder, Vector3.new(len, r * 1.8, r * 1.8), cf, c2, 0.75)
+		if isRainbow then
 			task.spawn(function()
-				for i = 1, 20 do
+				for i = 1, 40 do
 					if not outer.Parent then
 						break
 					end
 					outer.Color = rainbow(i)
+					halo.Color = rainbow(i + 3)
 					task.wait(0.03)
 				end
 			end)
 		end
-		TweenService:Create(core, TweenInfo.new(0.7), { Transparency = 1, Size = Vector3.new(len, 0.1, 0.1) }):Play()
-		TweenService:Create(outer, TweenInfo.new(0.7), { Transparency = 1, Size = Vector3.new(len, r * 1.6, r * 1.6) }):Play()
-		Debris:AddItem(core, 0.75)
-		Debris:AddItem(outer, 0.75)
+		-- うずまく 輪っかが ビームにそって 走る
+		local n = math.clamp(math.floor(len / 12), 4, 16)
+		for i = 1, n do
+			local pos = from + (to - from) * (i / n)
+			task.delay(i * 0.02, function()
+				local ring = fxPart(self.folder, Enum.PartType.Cylinder, Vector3.new(0.4, r * 1.3, r * 1.3), CFrame.lookAt(pos, to) * CFrame.Angles(0, math.rad(90), 0), i % 2 == 0 and c1 or c2, 0.1)
+				TweenService:Create(ring, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(0.1, r * 3, r * 3), Transparency = 1 }):Play()
+				Debris:AddItem(ring, 0.6)
+				if i % 3 == 0 then
+					self:_spray(pos, seq, 8, 8, 0.8)
+				end
+			end)
+		end
+		TweenService:Create(core, TweenInfo.new(1.0, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Transparency = 1, Size = Vector3.new(len, 0.1, 0.1) }):Play()
+		TweenService:Create(outer, TweenInfo.new(1.0, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Transparency = 1, Size = Vector3.new(len, r * 0.3, r * 0.3) }):Play()
+		TweenService:Create(halo, TweenInfo.new(0.7), { Transparency = 1, Size = Vector3.new(len, r * 3, r * 3) }):Play()
+		Debris:AddItem(core, 1.05)
+		Debris:AddItem(outer, 1.05)
+		Debris:AddItem(halo, 0.75)
 		self:burst(to, cols, true)
+		self:_spray(to, seq, 60, 20, 1.2)
+		self:_flashLight(to, c1, 40, 0.8)
+		self:_ring(to, c1, r * 5, 0.6)
 	elseif s.k == "Blast" or s.k == "Nova" then
 		local c: Vector3 = s.e
 		local rad = s.r or 15
-		local ball = fxPart(self.folder, Enum.PartType.Ball, Vector3.one * 2, CFrame.new(c), cols[1], 0.2)
-		local ring = fxPart(self.folder, Enum.PartType.Cylinder, Vector3.new(0.4, 2, 2), CFrame.new(c) * CFrame.Angles(0, 0, math.rad(90)), cols[2] or Color3.new(1, 1, 1), 0.1)
-		TweenService:Create(ball, TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.one * rad * 2, Transparency = 1 }):Play()
-		TweenService:Create(ring, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(0.4, rad * 2.2, rad * 2.2), Transparency = 1 }):Play()
-		Debris:AddItem(ball, 0.6)
-		Debris:AddItem(ring, 0.75)
-		if s.k == "Blast" then
-			self:shot(s.w, from, c)
+		local function explode()
+			self:play("boom")
+			self:_flashLight(c, c1, rad * 3, 1)
+			local ball = fxPart(self.folder, Enum.PartType.Ball, Vector3.one * 2, CFrame.new(c), Color3.new(1, 1, 1), 0)
+			local ball2 = fxPart(self.folder, Enum.PartType.Ball, Vector3.one * 2, CFrame.new(c), c1, 0.3)
+			TweenService:Create(ball, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.one * rad * 1.2, Transparency = 1 }):Play()
+			TweenService:Create(ball2, TweenInfo.new(0.7, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Size = Vector3.one * rad * 2.2, Transparency = 1 }):Play()
+			Debris:AddItem(ball, 0.4)
+			Debris:AddItem(ball2, 0.75)
+			-- 3重の しょうげきは
+			self:_ring(c, c1, rad * 2.4, 0.7)
+			self:_ring(c, c2, rad * 1.8, 0.6, 0.12)
+			self:_ring(c, Color3.new(1, 1, 1), rad * 2.8, 0.8, 0.24)
+			self:_pillar(c, c2, rad * 0.6, 40, 0.7)
+			self:_spray(c, seq, 90, 30, 1.4)
+			for i = 1, 6 do
+				local a = i * math.pi / 3
+				self:burst(c + Vector3.new(math.cos(a), 0.3, math.sin(a)) * rad * 0.6, cols, i % 2 == 0)
+			end
 		end
-		for i = 1, 4 do
-			local a = i * math.pi / 2
-			self:burst(c + Vector3.new(math.cos(a), 0.3, math.sin(a)) * rad * 0.5, cols, i == 1)
+		if s.k == "Blast" then
+			-- キャンディが とんでいって ドカン
+			local candy = fxPart(self.folder, Enum.PartType.Ball, Vector3.one * 3, CFrame.new(from), c1, 0)
+			local dur = math.clamp((c - from).Magnitude / 90, 0.15, 0.6)
+			local mid = (from + c) / 2 + Vector3.new(0, (c - from).Magnitude * 0.25, 0)
+			task.spawn(function()
+				local t0 = os.clock()
+				while os.clock() - t0 < dur do
+					local t = (os.clock() - t0) / dur
+					local p = from:Lerp(mid, t):Lerp(mid:Lerp(c, t), t)
+					candy.CFrame = CFrame.new(p) * CFrame.Angles(t * 12, t * 8, 0)
+					task.wait()
+				end
+				candy:Destroy()
+				explode()
+			end)
+		else
+			explode()
 		end
 	elseif s.k == "Shield" or s.k == "Frenzy" then
 		self:_aura(caster, s.k, s.secs or 5, cols)
-		if char and char:FindFirstChild("HumanoidRootPart") then
-			self:burst((char.HumanoidRootPart :: BasePart).Position, cols, true)
+		if root then
+			self:burst(root.Position, cols, true)
+			self:_spray(root.Position, s.k == "Frenzy" and RAINBOW_SEQ or seq, 80, 18, 1.2)
+			self:_flashLight(root.Position, c1, 30, 1)
+			self:_ring(root.Position - Vector3.new(0, 2.8, 0), Color3.new(1, 1, 1), 24, 0.8, 0.15)
 		end
 	end
 end
