@@ -46,6 +46,23 @@ Cute cozy mobile game UI asset for a Roblox tycoon game about a leather workshop
 | C1 | ゲームアイコン | 512×512 | `Square game icon: a happy fluffy cartoon cow next to a shiny leather bag and gold coins, cozy workshop background blur, vivid colors, Roblox game icon style, strong silhouette, no text.`（背景は 透明でなくて OK） |
 | C2 | サムネイル | 1920×1080 | `Wide game thumbnail: blocky Roblox-style characters in a cozy leather shop with glass display windows full of colorful leather bags and wallets, fluffy cartoon cows and sheep in a meadow outside, conveyor belts carrying leather, warm sunny lighting, playful and busy, no text.`（背景あり） |
 
+## D. 武器・図鑑・再生（v10 で 追加）
+
+武器は「見た目が 変わる」ので、ゲームの 銃の 色と 形に 合わせて あります。共通スタイルの あとに つけてください（256×256）。
+
+| # | 用途 | ファイル名 | プロンプト |
+|---|---|---|---|
+| D1 | バブルブラスター | gun_bubble | `A cute toy bubble blaster gun, sky-blue body with a white top stripe, a big transparent glass bubble tank on top, a wide bell-shaped muzzle, small soap bubbles floating out, side view pointing right.` |
+| D2 | ツインポッパー | gun_twin | `A cute toy double-barrel popper gun, mint-green body with an orange stripe, two white barrels side by side with orange rings, a small round drum holding a fluffy cotton ball on top, side view pointing right.` |
+| D3 | ロングネット | gun_net | `A cute toy long net rifle, wooden stock and body, a long dark metal barrel, a small black scope with a glowing cyan lens, an orange fabric net cone at the muzzle, side view pointing right.` |
+| D4 | もこもこキャノン | gun_cannon | `A cute chunky handheld toy cannon, fat lavender-purple barrel with white bands and gold rings at both ends, a big pink fluffy cotton ball loaded in the muzzle, side view pointing right.` |
+| D5 | レインボーシャワー | gun_rainbow | `A cute toy triple-barrel blaster, white body, three glowing barrels in red, yellow and blue arranged in a triangle, a pink ring around them, a glowing pink gem on top, tiny rainbow sparkles, side view pointing right.` |
+| D6 | スターノヴァ | gun_star | `A cute legendary toy star blaster, shiny gold foil body with a pink fin on top, white metal barrel, a glowing yellow star-shaped core with five spikes at the muzzle, magical sparkles around it, side view pointing right.` |
+| D7 | 図鑑ボタン | icDex | `A thick cute leather-bound field guide book with a paw print emblem on the cover, gold corners, a red ribbon bookmark, slightly open with tiny sparkles.` |
+| D8 | 再生ボタン | icRebirth | `A glowing circular rebirth emblem: two curved arrows forming a loop around a small golden leather heart, cyan and gold glow, magical sparkles.` |
+
+- 今は D1〜D6 が ないので、ふわふわ銃の 絵を 銃の 色で 染めて 代わりに 出しています。届いたら 差しかえます。
+
 ## できたら
 
 画像を この会話に そのまま 送ってください。

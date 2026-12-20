@@ -531,6 +531,17 @@ function F.flush(plr)
 	end
 end
 
+-- 再生：工程を 空っぽに（中身は 消える）
+function F.reset(plr)
+	if not st[plr] then
+		return
+	end
+	F.join(plr)
+	for _, name in { "tan", "dye", "dry", "craft" } do
+		show(plr, name)
+	end
+end
+
 function F.init(c)
 	ctx = c
 	D, R, W = c.D, c.R, c.W

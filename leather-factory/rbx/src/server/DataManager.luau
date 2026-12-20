@@ -22,6 +22,9 @@ local loaded = {}
 	ShopDisplay { [棚の番号] = 製品キー }
 	DyeSel / ProdSel  最後に 選んだ 色と 製品（自動化で 使う）
 	Tut  チュートリアルの 進み
+	Guns { [銃キー] = true }  持っている 武器 / Gun  そうび中の 武器
+	Rebirth  再生した 回数
+	Dex { [動物] = 狩った数 } / DexM { [動物] = true }（変異を 見た）
 ]]
 local function fresh()
 	local up = {}
@@ -40,6 +43,11 @@ local function fresh()
 		DyeSel = "br",
 		ProdSel = "kc",
 		Tut = 0,
+		Guns = { fluff = true },
+		Gun = "fluff",
+		Rebirth = 0,
+		Dex = {},
+		DexM = {},
 	}
 end
 
@@ -92,6 +100,42 @@ local function fix(v)
 	end
 	if type(v.ProdSel) == "string" and Cfg.PROD[v.ProdSel] then
 		p.ProdSel = v.ProdSel
+	end
+	if type(v.Guns) == "table" then
+		for k, on in v.Guns do
+			if on == true and Cfg.GUN[k] then
+				p.Guns[k] = true
+			end
+		end
+	end
+	-- 前の「銃の 強化」を 武器に おきかえる（強化の ぶんだけ 銃を プレゼント）
+	if type(v.Upgrades) == "table" and type(v.Upgrades.gun) == "number" and not v.Guns then
+		local lv = v.Upgrades.gun
+		for _, t in { { 2, "bubble" }, { 6, "twin" }, { 10, "net" }, { 14, "cannon" } } do
+			if lv >= t[1] then
+				p.Guns[t[2]] = true
+				p.Gun = t[2]
+			end
+		end
+	end
+	if type(v.Gun) == "string" and p.Guns[v.Gun] then
+		p.Gun = v.Gun
+	end
+	p.Rebirth = num(v.Rebirth, 1000)
+	if type(v.Dex) == "table" then
+		for _, k in Cfg.DEX_ORDER do
+			local c = num(v.Dex[k], 1e9)
+			if c > 0 then
+				p.Dex[k] = c
+			end
+		end
+	end
+	if type(v.DexM) == "table" then
+		for _, k in Cfg.DEX_ORDER do
+			if v.DexM[k] == true then
+				p.DexM[k] = true
+			end
+		end
 	end
 	return p
 end

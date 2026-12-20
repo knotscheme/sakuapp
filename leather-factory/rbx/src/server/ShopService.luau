@@ -157,6 +157,15 @@ local function collect(plr, plot)
 	ctx.notify(plr)
 end
 
+-- 売上の 倍率（再生 × ゴールドタイム）
+local function saleMul(prof)
+	local m = Cfg.rebirthMul(prof.Rebirth or 0)
+	if ctx.Hunt.event() == "gold" then
+		m *= 2
+	end
+	return m
+end
+
 -- ================= お客さん =================
 local function bubble(m, text, col)
 	local bb = m:FindFirstChild("Bubble", true)
@@ -327,7 +336,7 @@ local function spawnCustomer(plr, plot)
 			bubble(m, "これ ください！")
 			task.wait(0.9)
 			if plr.Parent and ctx.plots[plr] == plot then
-				local price = Cfg.priceOf(key)
+				local price = math.floor(Cfg.priceOf(key) * saleMul(prof))
 				prof.Cash = (prof.Cash or 0) + price
 				prof.Earned += price
 				S.updCash(plot, prof)
@@ -371,12 +380,71 @@ local function buy(plr, k)
 	if plot then
 		W.applyLevels(plot, prof.Upgrades)
 	end
-	if k == "gun" then
-		ctx.Hunt.giveGun(plr)
-	elseif k == "shelf" then
+	if k == "shelf" then
 		S.stock(plr, true)
 	end
 	R.Msg:FireClient(plr, { t = "bought", k = k, lv = lv + 1 })
+	ctx.notify(plr)
+end
+
+-- ================= 武器：買う・持ちかえる =================
+local function gunReq(plr, k)
+	local prof = D.get(plr)
+	local g = Cfg.GUN[k]
+	if not prof or not g then
+		return
+	end
+	if not prof.Guns[k] then
+		if prof.Money < g.cost then
+			ctx.toast(plr, "お金が たりないよ（あと 💰" .. Cfg.fmt(g.cost - prof.Money) .. "）", "info")
+			return
+		end
+		prof.Money -= g.cost
+		prof.Guns[k] = true
+		R.Msg:FireClient(plr, { t = "gunGot", k = k })
+	elseif prof.Gun == k then
+		return
+	end
+	prof.Gun = k
+	ctx.Hunt.giveGun(plr)
+	ctx.toast(plr, "🔫 「" .. g.name .. "」を そうび！", "ok")
+	ctx.notify(plr)
+end
+
+-- ================= 再生（リバース） =================
+local function rebirth(plr)
+	local prof = D.get(plr)
+	if not prof then
+		return
+	end
+	local cost = Cfg.rebirthCost(prof.Rebirth)
+	if prof.Money < cost then
+		ctx.toast(plr, "再生には 💰" .. Cfg.fmt(cost) .. " いるよ（あと 💰" .. Cfg.fmt(cost - prof.Money) .. "）", "info")
+		return
+	end
+	local plot = ctx.plots[plr]
+	-- 工程の 中身・棚・持ちもの・お金・道具を リセット（武器と 図鑑は のこる）
+	ctx.Factory.reset(plr)
+	prof.Rebirth += 1
+	prof.Money = 0
+	prof.Cash = 0
+	prof.Inventory = {}
+	prof.ShopDisplay = {}
+	prof.DyeSel = "br"
+	prof.ProdSel = "kc"
+	for _, k in Cfg.UP_ORDER do
+		prof.Upgrades[k] = 0
+	end
+	if plot then
+		for i = 1, Cfg.SLOTS_MAX do
+			placeModel(plot, i, nil)
+		end
+		W.applyLevels(plot, prof.Upgrades)
+		S.updCash(plot, prof)
+		plot.model:SetAttribute("Rebirth", prof.Rebirth)
+	end
+	ctx.toastAll("🌀 " .. plr.DisplayName .. " が " .. prof.Rebirth .. "回目の 再生！ 売上 ×" .. Cfg.rebirthMul(prof.Rebirth), "gold")
+	R.Msg:FireClient(plr, { t = "reborn", n = prof.Rebirth })
 	ctx.notify(plr)
 end
 
@@ -467,7 +535,7 @@ local function deliver(plr)
 	local pay = 0
 	for i = 1, n do
 		D.add(plr, keys[i], -1)
-		pay += math.floor(Cfg.priceOf(keys[i]) * Cfg.ORDER_PAY)
+		pay += math.floor(Cfg.priceOf(keys[i]) * Cfg.ORDER_PAY * saleMul(prof))
 	end
 	prof.Money += pay
 	prof.Earned += pay
@@ -596,6 +664,10 @@ function S.onReq(plr, msg)
 		ctx.Factory.loadCraft(plr, msg.prod, type(msg.key) == "string" and msg.key or nil, msg.n)
 	elseif t == "stock" then
 		S.stock(plr)
+	elseif t == "gun" and type(msg.k) == "string" then
+		gunReq(plr, msg.k)
+	elseif t == "rebirth" then
+		rebirth(plr)
 	end
 end
 

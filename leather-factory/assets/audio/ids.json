@@ -1,0 +1,138 @@
+{
+ "bgm_boss.ogg": {
+  "sha": "77d5b7c1ce6164b297169640f448066b36bdeee3",
+  "id": 74718132313489
+ },
+ "bgm_fluff.ogg": {
+  "sha": "5ef08d8e1ef8d2aae398b413a50165dd11845105",
+  "id": 95282583751686
+ },
+ "bgm_gold.ogg": {
+  "sha": "a1ff8483f578a604c4453a7961fb5f1bb15114bd",
+  "id": 81935439655033
+ },
+ "bgm_main.ogg": {
+  "sha": "f38af1dba4591b43aab6af6f03e899e20310271d",
+  "id": 104871596341243
+ },
+ "bgm_mutant.ogg": {
+  "sha": "e062c81cc2e13b09d092ee19666714f4cab9fc06",
+  "id": 112279307563402
+ },
+ "bgm_rare.ogg": {
+  "sha": "027d57bd6a808428dc50924b5a915635c81f75ce",
+  "id": 88180064104067
+ },
+ "sfx_boss.ogg": {
+  "sha": "931c8f1f401f416fc186c3a71936a702dadbf0f8",
+  "id": 95482210078283
+ },
+ "sfx_buy.ogg": {
+  "sha": "a5e554188160de49417ddacc87b09ed5406ade5e",
+  "id": 135125296283327
+ },
+ "sfx_close.ogg": {
+  "sha": "964868c4ec112fcf0b40a28dea7af8508b43bf53",
+  "id": 84158099029650
+ },
+ "sfx_craft.ogg": {
+  "sha": "1a9ba3529fb0f210f0f9acb53d7fb61cb52ac553",
+  "id": 85470936217739
+ },
+ "sfx_dex.ogg": {
+  "sha": "2df02bf5fd9dba62fc4f44d2462ccf790dfea367",
+  "id": 107524840585081
+ },
+ "sfx_dye.ogg": {
+  "sha": "164a128a1b6c7a48c987ce6e106518d66500a500",
+  "id": 122862721192085
+ },
+ "sfx_equip.ogg": {
+  "sha": "7ab45aa221b684636d1eebcaeb2cca201702ad4a",
+  "id": 109505886180939
+ },
+ "sfx_event.ogg": {
+  "sha": "fcea0e7334ac347d9abf2e5a8b224780601b9898",
+  "id": 126652380439546
+ },
+ "sfx_event_end.ogg": {
+  "sha": "b04e90a34fdbfce2616928e6a103d5439d59d4d3",
+  "id": 116484959374304
+ },
+ "sfx_hit.ogg": {
+  "sha": "f516f3d0a9947b0f1190acc53c20db961bbd947c",
+  "id": 101718903195882
+ },
+ "sfx_mutant.ogg": {
+  "sha": "acd354b4a3d09c53c8506ab3a22dcda0b3749a5a",
+  "id": 116877201877833
+ },
+ "sfx_pick.ogg": {
+  "sha": "8b42724048560a82d24352017b2c4c078416f464",
+  "id": 139075898332172
+ },
+ "sfx_pop.ogg": {
+  "sha": "8fad5d4c4f3eae0a95be005a25ec10c6b2d2dd29",
+  "id": 110421579988812
+ },
+ "sfx_rare.ogg": {
+  "sha": "769f365436fa0c90f5ab06e2b614b9217f788f62",
+  "id": 102505117122405
+ },
+ "sfx_rebirth.ogg": {
+  "sha": "0abdf2a2edf80853b7fd600760d2cd90c2e26efd",
+  "id": 111559121461120
+ },
+ "sfx_sell.ogg": {
+  "sha": "a827df010d994d25fecdd9216fe6c3b1cf07cbc4",
+  "id": 106945134922853
+ },
+ "sfx_sew.ogg": {
+  "sha": "e9be136cff118acb162e08c4888a722881674fe7",
+  "id": 137897578156322
+ },
+ "sfx_shot_bubble.ogg": {
+  "sha": "dce3353256ab5696c18ac33f44a096d9fb6da81b",
+  "id": 92081854383045
+ },
+ "sfx_shot_cannon.ogg": {
+  "sha": "c9cc0fb78ad13c62497734ff2ba28565479d176d",
+  "id": 92475549091168
+ },
+ "sfx_shot_fluff.ogg": {
+  "sha": "e5173f583eb435c157c8131e91ff2c5d408d7d38",
+  "id": 117385759918568
+ },
+ "sfx_shot_net.ogg": {
+  "sha": "be207c3c14c012becd194bfe12a3c70ce728e674",
+  "id": 133293498259184
+ },
+ "sfx_shot_rainbow.ogg": {
+  "sha": "5971d9643c5581d6b42381af047414fa8a902f4d",
+  "id": 115637369651757
+ },
+ "sfx_shot_star.ogg": {
+  "sha": "2b3d1c638aa48ca8351e018325d827adf4cafcf0",
+  "id": 102870062871311
+ },
+ "sfx_shot_twin.ogg": {
+  "sha": "b4ea5a6383cc7c1dea03b2bf0585bb4fd0baeac6",
+  "id": 84955332748245
+ },
+ "sfx_splash.ogg": {
+  "sha": "d714bbc1b7b092e74325784bdf1efda1bc2055e1",
+  "id": 72725683798188
+ },
+ "sfx_stow.ogg": {
+  "sha": "6e36d9e437dfc1c701fb2d008db946094dcd6d33",
+  "id": 79850911496454
+ },
+ "sfx_tab.ogg": {
+  "sha": "be5c361cd4a9eceb29cd3599f756ae13ea2e8a45",
+  "id": 92377889643910
+ },
+ "sfx_tan.ogg": {
+  "sha": "ec408a15e0ae023cffa606142f1348de806db447",
+  "id": 137588933880451
+ }
+}

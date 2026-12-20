@@ -12,21 +12,88 @@ C.WALK = 28 -- 歩く速さ（ふつうは 16）
 C.SLOTS_MAX = 12 -- 棚の 置き場の 最大
 C.SLOTS = 8 -- 工房の 数（＝最大人数）
 
+-- 工房の 置き場所（ローカル -Z が 森の ほう）
+function C.slotCF(slot)
+	local a = (slot - 1) / C.SLOTS * math.pi * 2
+	local pos = Vector3.new(math.cos(a), 0, math.sin(a)) * C.PLOT_R
+	return CFrame.lookAt(pos, Vector3.zero), a
+end
+-- その 場所が どこかの 工房（お店）の 中か
+function C.inPlot(pos)
+	local r = Vector3.new(pos.X, 0, pos.Z).Magnitude
+	if math.abs(r - C.PLOT_R) > C.PLOT_D / 2 + 2 then
+		return false
+	end
+	for i = 1, C.SLOTS do
+		local l = C.slotCF(i):PointToObjectSpace(pos)
+		if math.abs(l.X) <= C.PLOT_W / 2 + 1 and math.abs(l.Z) <= C.PLOT_D / 2 + 1 then
+			return true
+		end
+	end
+	return false
+end
+
 -- ================= もふもふ（動物） =================
--- v = 落とす ぬけがらの 種類、n = 落とす数、w = 出やすさ
+-- v = 落とす ぬけがらの 種類、n = 落とす数、w = 出やすさ、
+-- bonus = { v, p } まれに もう1枚（p の 確率）、fly = 空を 飛ぶ 高さ、rare = 図鑑の 星
 C.CREATURES = {
-	buta = { name = "ぶたっこ", hp = 2, v = "n", n = 1, w = 44, speed = 7, size = 1 },
-	moo = { name = "もふウシ", hp = 4, v = "n", n = 2, w = 34, speed = 6, size = 1.25 },
-	wani = { name = "ワニっこ", hp = 7, v = "e", n = 1, w = 13, speed = 8, size = 1.1 },
-	hebi = { name = "キラキラヘビ", hp = 9, v = "c", n = 1, w = 6, speed = 9, size = 1 },
-	hitsuji = { name = "金色ヒツジ", hp = 12, v = "g", n = 1, w = 2.2, speed = 10, size = 1.1 },
+	buta = { name = "ぶたっこ", hp = 2, v = "n", n = 1, w = 30, speed = 7, size = 1, rare = 1, habit = "森の あちこちで ぶうぶう" },
+	usagi = { name = "ウサもふ", hp = 2, v = "n", n = 1, w = 24, speed = 12, size = 0.85, rare = 1, bonus = { v = "e", p = 0.04 }, habit = "すばしっこく ぴょんぴょん" },
+	moo = { name = "もふウシ", hp = 4, v = "n", n = 2, w = 24, speed = 6, size = 1.25, rare = 1, habit = "のんびり 草を はむ" },
+	shika = { name = "もふジカ", hp = 5, v = "n", n = 2, w = 14, speed = 11, size = 1.1, rare = 2, bonus = { v = "e", p = 0.12 }, habit = "角に 花を かざる おしゃれさん" },
+	inoshishi = { name = "イノもふ", hp = 6, v = "n", n = 2, w = 12, speed = 10, size = 1.1, rare = 2, bonus = { v = "e", p = 0.15 }, habit = "まっすぐ 走るのが 大好き" },
+	tokage = { name = "ちびトカゲ", hp = 4, v = "e", n = 1, w = 10, speed = 10, size = 0.9, rare = 2, habit = "日なたで ちょろちょろ" },
+	wani = { name = "ワニっこ", hp = 7, v = "e", n = 1, w = 9, speed = 8, size = 1.1, rare = 2, bonus = { v = "c", p = 0.06 }, habit = "大きな 口で にっこり" },
+	kuma = { name = "もふグマ", hp = 14, v = "e", n = 2, w = 5, speed = 6, size = 1.35, rare = 3, bonus = { v = "c", p = 0.12 }, habit = "はちみつの においに つられて 来る" },
+	hebi = { name = "キラキラヘビ", hp = 9, v = "c", n = 1, w = 5, speed = 9, size = 1, rare = 3, habit = "うろこが キラキラ 光る" },
+	ei = { name = "そらエイ", hp = 10, v = "c", n = 1, w = 4, speed = 9, size = 1.1, rare = 3, fly = 13, bonus = { v = "g", p = 0.08 }, habit = "空を ひらひら 泳ぐ" },
+	zou = { name = "もふゾウ", hp = 30, v = "n", n = 5, w = 2.5, speed = 4, size = 1.9, rare = 4, bonus = { v = "g", p = 0.1 }, habit = "大きいけど とても やさしい" },
+	same = { name = "そらザメ", hp = 18, v = "c", n = 2, w = 2, speed = 12, size = 1.2, rare = 4, fly = 17, bonus = { v = "g", p = 0.15 }, habit = "空の 王者。でも 歯は ふわふわ" },
+	hitsuji = { name = "金色ヒツジ", hp = 12, v = "g", n = 1, w = 2, speed = 10, size = 1.1, rare = 5, habit = "めったに 会えない 金の 毛" },
 }
-C.BOSS = { name = "もふもふ大ウシ", hp = 160, v = "g", n = 3, speed = 4, size = 3.2, extra = "e", extraN = 3 }
+-- 図鑑の 並び
+C.DEX_ORDER = { "buta", "usagi", "moo", "shika", "inoshishi", "tokage", "wani", "kuma", "hebi", "ei", "zou", "same", "hitsuji", "boss" }
+C.BOSS = { name = "もふもふ大ウシ", hp = 160, v = "g", n = 3, speed = 4, size = 3.2, extra = "e", extraN = 3, rare = 5, habit = "森の ぬし。みんなで ツルツルに しよう" }
+function C.creatureDef(kind)
+	return kind == "boss" and C.BOSS or C.CREATURES[kind]
+end
+-- 図鑑に 初めて のったときの ごほうび
+function C.dexReward(kind)
+	local d = C.creatureDef(kind)
+	return math.floor(40 * d.hp ^ 0.9 * (d.rare or 1) / 5 + 0.5) * 5
+end
+
+-- 変異（ミュータント）：体力2倍・ぬけがらが 1段 いい種類に・1枚 多い
+C.MUTANT_P = 0.02 -- ふだんの 確率
+C.MUTANT_EVENT_P = 0.4 -- 変異タイムの 確率
+C.MUTANTS = {
+	{ k = "neon", name = "ネオン", col = Color3.fromRGB(80, 255, 200) },
+	{ k = "crystal", name = "クリスタル", col = Color3.fromRGB(170, 210, 255) },
+	{ k = "shadow", name = "シャドウ", col = Color3.fromRGB(150, 80, 255) },
+	{ k = "flame", name = "フレイム", col = Color3.fromRGB(255, 120, 60) },
+}
+function C.upVariant(v)
+	local o = C.VARIANTS[v].order
+	return C.VAR_ORDER[math.min(#C.VAR_ORDER, o + 1)]
+end
+
+-- ================= 〇〇タイム（10分ごと） =================
+C.EVENT_EVERY = 600
+C.EVENT_FIRST = 240 -- サーバーが 始まってから 最初の タイムまで
+C.EVENT_LEN = 180
+C.EVENTS = {
+	rare = { name = "レアタイム", icon = "🌈", desc = "めずらしい 動物が 4倍 出る！ レア率も UP", col = Color3.fromRGB(255, 140, 220) },
+	mutant = { name = "変異タイム", icon = "🧬", desc = "光る 変異どうぶつが いっぱい！ いい ぬけがらを 落とす", col = Color3.fromRGB(150, 90, 255) },
+	gold = { name = "ゴールドタイム", icon = "💰", desc = "お店の 売上が 2倍！", col = Color3.fromRGB(255, 200, 60) },
+	boss = { name = "ボスラッシュ", icon = "👑", desc = "ボスが つぎつぎ 出てくる！ みんなで たおそう", col = Color3.fromRGB(255, 80, 70) },
+	fluff = { name = "もふもふフィーバー", icon = "☁", desc = "動物が どっさり！ ぬけがら 2倍", col = Color3.fromRGB(150, 220, 255) },
+}
+C.EVENT_ORDER = { "fluff", "rare", "gold", "mutant", "boss" }
 C.BOSS_CHECK = 50 -- この秒数ごとに
 C.BOSS_CHANCE = 0.22 -- この確率で ボスが 出る
-C.CREATURE_BASE = 14
+C.CREATURE_BASE = 16
 C.CREATURE_PER_PLAYER = 2
-C.CREATURE_MAX = 28
+C.CREATURE_MAX = 30
 C.MAGNET = 11 -- ぬけがらを 自動で ひろう 距離
 
 -- ================= 種類・色・ランク =================
@@ -158,9 +225,71 @@ local function list(t)
 		return t[lv + 1] or math.huge
 	end
 end
-C.UP_ORDER = { "gun", "tub", "dye", "knife", "machine", "bench2", "shelf", "ad", "belt1", "belt2", "belt3", "appr", "clerk" }
+-- ================= 武器（買って 持ちかえる） =================
+-- dmg 威力 / cd 連射（秒）/ range 射程 / shots 同時に 出る 弾 / spread 弾の ひろがり
+-- pierce 何匹 つらぬく / splash 着弾の まわりの 半径 / luck ぬけがらが 1段 よくなる 確率
+C.GUNS = {
+	{ k = "fluff", name = "ふわふわ銃", cost = 0, dmg = 1, cd = 0.6, range = 70, col = Color3.fromRGB(255, 150, 190), desc = "はじめの 1丁。やさしい ふわふわ弾" },
+	{ k = "bubble", name = "バブルブラスター", cost = 600, dmg = 1.6, cd = 0.42, range = 80, col = Color3.fromRGB(110, 200, 255), desc = "あわ弾を 速く 連射！" },
+	{ k = "twin", name = "ツインポッパー", cost = 3500, dmg = 2.4, cd = 0.5, range = 85, shots = 2, spread = 0.05, col = Color3.fromRGB(120, 230, 140), desc = "2発 同時に うてる" },
+	{ k = "net", name = "ロングネット", cost = 14000, dmg = 9, cd = 1.0, range = 170, pierce = 3, col = Color3.fromRGB(240, 170, 70), desc = "遠くまで とどき 3匹 つらぬく" },
+	{ k = "cannon", name = "もこもこキャノン", cost = 48000, dmg = 10, cd = 0.8, range = 110, splash = 9, col = Color3.fromRGB(190, 120, 255), desc = "着弾で まわりにも もこっと 当たる" },
+	{ k = "rainbow", name = "レインボーシャワー", cost = 170000, dmg = 9, cd = 0.32, range = 115, shots = 3, spread = 0.07, luck = 0.08, col = Color3.fromRGB(255, 110, 140), desc = "にじ色 3発・レアな ぬけがらが 出やすい" },
+	{ k = "star", name = "スターノヴァ", cost = 650000, dmg = 32, cd = 0.4, range = 160, pierce = 2, splash = 12, luck = 0.15, col = Color3.fromRGB(255, 215, 80), desc = "星の 大砲。つらぬいて はじける 最強の 1丁" },
+}
+C.GUN = {}
+for i, g in C.GUNS do
+	g.i = i
+	g.shots = g.shots or 1
+	C.GUN[g.k] = g
+end
+-- 弾の 向き（サーバーと 画面で 同じ 計算）
+function C.shotDirs(g, dir)
+	local out = {}
+	local n = g.shots or 1
+	local right = dir:Cross(Vector3.yAxis)
+	if right.Magnitude < 0.01 then
+		right = Vector3.xAxis
+	end
+	right = right.Unit
+	for i = 1, n do
+		local off = (i - (n + 1) / 2) * (g.spread or 0)
+		table.insert(out, (dir + right * off).Unit)
+	end
+	return out
+end
+function C.gunStats(g)
+	local t = string.format("威力 %s・連射 %.2f秒・射程 %d", (g.dmg % 1 == 0) and tostring(g.dmg) or string.format("%.1f", g.dmg), g.cd, g.range)
+	return t
+end
+function C.gunPerks(g)
+	local t = {}
+	if (g.shots or 1) > 1 then
+		table.insert(t, g.shots .. "発")
+	end
+	if g.pierce then
+		table.insert(t, g.pierce .. "匹 貫通")
+	end
+	if g.splash then
+		table.insert(t, "はんい " .. g.splash)
+	end
+	if g.luck then
+		table.insert(t, "レア +" .. math.floor(g.luck * 100) .. "%")
+	end
+	return table.concat(t, "・")
+end
+
+-- ================= 再生（リバース） =================
+-- お金・道具・持ちものが リセットされるかわりに、売上が ずっと 増える（武器と 図鑑は 残る）
+function C.rebirthCost(n)
+	return math.floor(60000 * 3 ^ n / 1000 + 0.5) * 1000
+end
+function C.rebirthMul(n)
+	return 1 + 0.5 * n
+end
+
+C.UP_ORDER = { "tub", "dye", "knife", "machine", "bench2", "shelf", "ad", "belt1", "belt2", "belt3", "appr", "clerk" }
 C.UP = {
-	gun = { cat = "tool", name = "ふわふわ銃", icon = "🔫", max = 15, cost = geo(40, 1.55) },
 	tub = { cat = "tool", name = "鞣し桶", icon = "🛁", max = 12, cost = geo(60, 1.6) },
 	dye = { cat = "tool", name = "染料セット", icon = "🎨", max = 6, cost = list({ 150, 500, 1500, 4000, 10000, 25000 }) },
 	knife = { cat = "tool", name = "革包丁", icon = "🔪", max = 15, cost = geo(80, 1.6) },
@@ -176,21 +305,13 @@ C.UP = {
 }
 -- 道具屋の タブ
 C.UP_TABS = {
+	{ k = "gun", name = "武器" },
 	{ k = "tool", name = "道具" },
 	{ k = "shop", name = "お店" },
 	{ k = "auto", name = "ベルト" },
 	{ k = "staff", name = "やとう" },
 }
 
-function C.gunDmg(lv)
-	return 1 + 0.6 * lv
-end
-function C.gunCd(lv)
-	return math.max(0.2, 0.6 * 0.92 ^ lv)
-end
-function C.gunRange(lv)
-	return 70 + 4 * lv
-end
 function C.tubCap(lv)
 	return 3 + 2 * lv
 end
@@ -238,9 +359,7 @@ end
 
 -- 強化の 効果の 説明（いま → 次）
 function C.upEffect(k, lv)
-	if k == "gun" then
-		return string.format("威力 %.1f・連射 %.2f秒", C.gunDmg(lv), C.gunCd(lv))
-	elseif k == "tub" then
+	if k == "tub" then
 		return string.format("%d枚を %.1f秒で 鞣す", C.tubCap(lv), C.tubTime(lv))
 	elseif k == "dye" then
 		local c = C.COLORS[math.min(#C.COLORS, lv + 1)]

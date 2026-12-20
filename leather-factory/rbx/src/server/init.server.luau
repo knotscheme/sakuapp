@@ -12,6 +12,7 @@ local Factory = require(script:WaitForChild("FactoryService"))
 local Shop = require(script:WaitForChild("ShopService"))
 
 local world = W.buildWorld()
+W.buildDexModels()
 local plots = {} -- [plr] = 工房
 local slots = {} -- [番号] = plr
 local dirty = {}
@@ -59,11 +60,17 @@ local function sendState(plr)
 		slot = plot and plot.slot or 0,
 		busy = Factory.summary(plr),
 		disp = prof.ShopDisplay,
+		guns = prof.Guns,
+		gun = prof.Gun,
+		reb = prof.Rebirth,
+		dex = prof.Dex,
+		dexm = prof.DexM,
 	})
 	local ls = plr:FindFirstChild("leaderstats")
 	if ls then
 		ls["お金"].Value = prof.Money
 		ls["作った数"].Value = prof.Made
+		ls["再生"].Value = prof.Rebirth
 	end
 end
 
@@ -115,6 +122,10 @@ local function onJoin(plr)
 	mk.Name = "作った数"
 	mk.Value = prof.Made
 	mk.Parent = ls
+	local rb = Instance.new("IntValue")
+	rb.Name = "再生"
+	rb.Value = prof.Rebirth
+	rb.Parent = ls
 	ls.Parent = plr
 
 	-- 空いている 工房を わりあてる
@@ -130,6 +141,7 @@ local function onJoin(plr)
 		local plot = W.buildPlot(world.plots, slot, plr.DisplayName, plr.UserId)
 		plots[plr] = plot
 		W.applyLevels(plot, prof.Upgrades)
+		plot.model:SetAttribute("Rebirth", prof.Rebirth)
 		Factory.join(plr)
 		Shop.bindPlot(plr, plot)
 		Shop.restore(plr)
