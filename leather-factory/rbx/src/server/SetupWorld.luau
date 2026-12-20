@@ -405,7 +405,8 @@ function W.buildPlot(parent, slot, ownerName, ownerId)
 	end
 
 	-- ===== 建物の 壁 =====
-	local WH = 10
+	local WH = 16 -- 高めの 壁で 建物らしく
+	local DH = 10 -- 入口の 高さ
 	local walls = Instance.new("Model")
 	walls.Name = "Walls"
 	walls.Parent = m
@@ -417,26 +418,23 @@ function W.buildPlot(parent, slot, ownerName, ownerId)
 	wall(0.976 - TU, 0.976, 0.037, 0.773) -- 右
 	wall(0.36, 0.36 + TU, 0.037, 0.17) -- 左（工房の 入口の 上）
 	wall(0.36, 0.36 + TU, 0.32, 0.773) -- 左（入口の 下〜お店）
-	wall(0.36, 0.58, 0.346 - TV / 2, 0.346 + TV / 2) -- 工房と お店の しきり
-	wall(0.68, 0.976, 0.346 - TV / 2, 0.346 + TV / 2)
+	-- 工房と お店の あいだは しきらない（レジの うしろが ひらけて 広く 見える）
 	wall(0.36, 0.58, 0.773 - TV, 0.773, WALL2) -- お店の 正面
 	wall(0.68, 0.976, 0.773 - TV, 0.773, WALL2)
 	-- 入口の 上の はり
-	box(walls, "Header", 0.58, 0.68, 0.773 - TV, 0.773, FY + 7.5, WH - 7.5, WALL2, Enum.Material.Plaster)
-	box(walls, "Header", 0.58, 0.68, 0.346 - TV / 2, 0.346 + TV / 2, FY + 7.5, WH - 7.5, WALL, Enum.Material.Plaster)
-	box(walls, "Header", 0.36, 0.36 + TU, 0.17, 0.32, FY + 7.5, WH - 7.5, WALL, Enum.Material.Plaster)
+	box(walls, "Header", 0.58, 0.68, 0.773 - TV, 0.773, FY + DH, WH - DH, WALL2, Enum.Material.Plaster)
+	box(walls, "Header", 0.36, 0.36 + TU, 0.17, 0.32, FY + DH, WH - DH, WALL, Enum.Material.Plaster)
 	-- 窓（右の 壁）
 	for _, v in { 0.15, 0.5, 0.66 } do
-		local w = box(walls, "Window", 0.976 - TU * 1.1, 0.976 + TU * 0.1, v - 0.05, v + 0.05, FY + 3.5, 3.6, Color3.fromRGB(170, 220, 255), Enum.Material.Glass)
+		local w = box(walls, "Window", 0.976 - TU * 1.1, 0.976 + TU * 0.1, v - 0.05, v + 0.05, FY + 4, 6, Color3.fromRGB(170, 220, 255), Enum.Material.Glass)
 		w.Transparency = 0.35
 	end
 	-- 部屋の 名札
 	local function plaque(text, u, v, rot)
-		local p = part(m, "Plaque", Vector3.new(9, 2, 0.3), P(u, v, FY + 8.6) * CFrame.Angles(0, rot or 0, 0), Color3.fromRGB(70, 44, 32), Enum.Material.Wood)
+		local p = part(m, "Plaque", Vector3.new(9, 2, 0.3), P(u, v, FY + DH + 1.6) * CFrame.Angles(0, rot or 0, 0), Color3.fromRGB(70, 44, 32), Enum.Material.Wood)
 		label(sGui(p, Enum.NormalId.Front, 24), text, UDim2.fromScale(0.9, 0.8), UDim2.fromScale(0.05, 0.1), GOLD)
 		return p
 	end
-	plaque("↑ 工房", 0.63, 0.346 + TV, 0) -- お店側から 見える
 	plaque("🧵 工房", 0.36 - TU * 0.6, 0.245, -math.pi / 2) -- 外の 入口
 	-- お店の 看板（入口の 上）
 	local shopSign = part(m, "ShopSign", Vector3.new(30, 4.4, 0.6), P(0.63, 0.773 + TV * 0.8, FY + WH + 2.4), Color3.fromRGB(70, 44, 32), Enum.Material.Wood)
@@ -446,7 +444,7 @@ function W.buildPlot(parent, slot, ownerName, ownerId)
 	-- ひさし
 	for i = 0, 7 do
 		local u = 0.58 - 0.01 + i * 0.015
-		local a = part(m, "Awning", Vector3.new(0.015 * PW, 0.3, 5), P(u, 0.773 + 2.6 / PD, FY + 8) * CFrame.Angles(math.rad(20), 0, 0), AWN[i % 2 + 1], Enum.Material.Fabric)
+		local a = part(m, "Awning", Vector3.new(0.015 * PW, 0.3, 5), P(u, 0.773 + 2.6 / PD, FY + DH + 0.6) * CFrame.Angles(math.rad(20), 0, 0), AWN[i % 2 + 1], Enum.Material.Fabric)
 		a.CanCollide = false
 	end
 
@@ -1192,7 +1190,8 @@ function W.makeGun(lv)
 	tip.Name = "Tip"
 	tip.Position = Vector3.new(0, 0.7, -3.2)
 	tip.Parent = h
-	tool.Grip = CFrame.Angles(0, -math.pi / 2, 0) * CFrame.new(0, -0.2, 0.1)
+	-- 手の 持ち位置の 向き＝ハンドルの 向き。銃口（-Z）が そのまま 前を 向く
+	tool.Grip = CFrame.new(0, -0.2, 0.1)
 	return tool
 end
 

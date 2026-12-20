@@ -12,7 +12,7 @@ local rng = Random.new()
 local BELT_TIME = 1.6
 
 local function newSt()
-	return { q = {}, cur = nil, t0 = 0, t1 = 0, lastIn = 0, slots = {} }
+	return { q = {}, cur = nil, t0 = 0, t1 = 0, lastIn = 0, slots = {}, jobs = {} }
 end
 
 local function qCount(s)
@@ -77,7 +77,7 @@ local function show(plr, name)
 	end
 	local s = me[name]
 	if name == "craft" then
-		local q = qCount(s)
+		local q = qCount(s) + #s.jobs
 		for i, slot in plot.st.craft.slots do
 			local c = s.slots[i]
 			setAttrs(slot.part, i == 1 and q or 0, c, c and c.t0, c and c.t1)
@@ -109,13 +109,12 @@ local function startDye(plr, prof, s, plot)
 	if #items == 0 then
 		return
 	end
-	local col = prof.DyeSel
-	if not Cfg.COLOR[col] or Cfg.COLOR[col].lv > prof.Upgrades.dye then
-		col = "br"
-	end
+	-- 待ち行列には「何色に 染めるか」つきで 入っている（F_v_col）
 	local out, rare = {}, nil
+	local col = Cfg.parse(items[1]).col
 	for _, k in items do
-		local v = Cfg.parse(k).v
+		local p = Cfg.parse(k)
+		local v = p.v
 		if v == "n" then
 			for _, mu in Cfg.MUTATE do
 				if rng:NextNumber() < mu.p then
@@ -125,7 +124,7 @@ local function startDye(plr, prof, s, plot)
 				end
 			end
 		end
-		table.insert(out, Cfg.kFinished(v, col))
+		table.insert(out, Cfg.kFinished(v, p.col))
 	end
 	s.cur = { out = out, rare = rare }
 	s.t0 = stime()
@@ -181,50 +180,58 @@ local function rollRank(prof)
 end
 
 local function startCraft(plr, prof, s, plot, i)
-	if qCount(s) == 0 then
-		return
-	end
 	local mach = prof.Upgrades.machine
-	local sel = Cfg.PROD[prof.ProdSel]
-	if not sel or sel.mach > mach then
-		sel = Cfg.PROD.kc
-	end
-	-- 同じ色・種類の 革が need 枚 ある 組で いちばん ねうちの 高いもの
-	local function bestKey(need)
-		local best, bv = nil, -1
-		for k, c in s.q do
-			if c >= need then
-				local p = Cfg.parse(k)
-				local val = Cfg.leatherValue(p.v, p.col)
-				if val > bv then
-					best, bv = k, val
-				end
-			end
-		end
-		return best
-	end
-	local prod = sel
-	local key = bestKey(sel.need)
-	if not key then
-		-- 少し 待っても そろわないときは 作れる いちばん大きい 製品に
-		if os.clock() - s.lastIn < 5 then
+	local prod, key
+	if #s.jobs > 0 then
+		-- 自分で えらんだ 注文（製品・革・個数）を 先に。革は 入れたときに よけてある
+		local job = table.remove(s.jobs, 1)
+		prod, key = Cfg.PROD[job.prod], job.key
+	else
+		-- ベルトで 流れてきた 革：いつもの 製品で 作る
+		if qCount(s) == 0 then
 			return
 		end
-		for j = sel.i - 1, 1, -1 do
-			local p = Cfg.PRODUCTS[j]
-			if p.mach <= mach then
-				key = bestKey(p.need)
-				if key then
-					prod = p
-					break
+		local sel = Cfg.PROD[prof.ProdSel]
+		if not sel or sel.mach > mach then
+			sel = Cfg.PROD.kc
+		end
+		-- 同じ色・種類の 革が need 枚 ある 組で いちばん ねうちの 高いもの
+		local function bestKey(need)
+			local best, bv = nil, -1
+			for k, c in s.q do
+				if c >= need then
+					local p = Cfg.parse(k)
+					local val = Cfg.leatherValue(p.v, p.col)
+					if val > bv then
+						best, bv = k, val
+					end
 				end
 			end
+			return best
 		end
+		prod = sel
+		key = bestKey(sel.need)
 		if not key then
-			return
+			-- 少し 待っても そろわないときは 作れる いちばん大きい 製品に
+			if os.clock() - s.lastIn < 5 then
+				return
+			end
+			for j = sel.i - 1, 1, -1 do
+				local p = Cfg.PRODUCTS[j]
+				if p.mach <= mach then
+					key = bestKey(p.need)
+					if key then
+						prod = p
+						break
+					end
+				end
+			end
+			if not key then
+				return
+			end
 		end
+		qAdd(s, key, -prod.need)
 	end
-	qAdd(s, key, -prod.need)
 	local fp = Cfg.parse(key)
 	local rank = rollRank(prof)
 	local t0 = stime()
@@ -266,7 +273,16 @@ local function finish(plr, prof, name, s, plot, cur)
 	if name == "tan" then
 		plot.st.tan.fx.Enabled = false
 		if up.belt1 > 0 then
-			viaBelt(plr, me, plot, "belt1", cur.out, "dye", { col = "leather" })
+			-- ベルトで 流れる 分は「いつもの色」で 染める
+			local col = prof.DyeSel
+			if not Cfg.COLOR[col] or Cfg.COLOR[col].lv > up.dye then
+				col = "br"
+			end
+			local outs = {}
+			for _, k in cur.out do
+				table.insert(outs, Cfg.kFinished(Cfg.parse(k).v, col))
+			end
+			viaBelt(plr, me, plot, "belt1", outs, "dye", { col = "leather" })
 		else
 			for _, k in cur.out do
 				D.add(plr, k, 1)
@@ -342,7 +358,41 @@ function F.loadTan(plr)
 	ctx.notify(plr)
 end
 
-function F.loadDye(plr, col)
+-- 持ちものから 段階 stage の 革を いいものから n 枚 とる
+local function takeInv(prof, stage, n)
+	local keys = {}
+	for k, c in prof.Inventory do
+		local p = Cfg.parse(k)
+		if p and p.s == stage and c > 0 then
+			table.insert(keys, k)
+		end
+	end
+	table.sort(keys, function(a, b)
+		return varRank(a) > varRank(b)
+	end)
+	local out = {}
+	for _, k in keys do
+		while #out < n and (prof.Inventory[k] or 0) > 0 do
+			prof.Inventory[k] -= 1
+			if prof.Inventory[k] <= 0 then
+				prof.Inventory[k] = nil
+			end
+			table.insert(out, k)
+		end
+	end
+	return out
+end
+
+local function amount(n, max)
+	n = tonumber(n) or 0
+	if n ~= n or n <= 0 then
+		return max
+	end
+	return math.clamp(math.floor(n), 1, max)
+end
+
+-- 染める：えらんだ色で n 枚だけ（0 = ぜんぶ）。えらんだ色は ベルトの「いつもの色」にもなる
+function F.loadDye(plr, col, n)
 	local me = st[plr]
 	local prof = D.get(plr)
 	if not me or not prof then
@@ -353,16 +403,28 @@ function F.loadDye(plr, col)
 		return
 	end
 	prof.DyeSel = col
-	local n = moveAll(plr, me.dye, "L")
-	if n > 0 then
-		ctx.toast(plr, "🎨 " .. n .. "枚を " .. c.name .. "に 染めるよ → 干し場へ", "ok")
-	else
-		ctx.toast(plr, "🎨 色を " .. c.name .. " に したよ", "ok")
+	local have = 0
+	for k, cnt in prof.Inventory do
+		local q = Cfg.parse(k)
+		if q and q.s == "L" then
+			have += cnt
+		end
 	end
+	if have == 0 then
+		ctx.toast(plr, "🎨 いつもの色を " .. c.name .. " に したよ", "ok")
+		ctx.notify(plr)
+		return
+	end
+	local items = takeInv(prof, "L", amount(n, have))
+	for _, k in items do
+		qAdd(me.dye, Cfg.kFinished(Cfg.parse(k).v, col), 1)
+	end
+	ctx.toast(plr, "🎨 " .. #items .. "枚を " .. c.name .. "に 染めるよ → 干し場へ", "ok")
 	ctx.notify(plr)
 end
 
-function F.loadCraft(plr, prod)
+-- 作る：製品 prod を 革 key（nil = いちばん いい革）で n 個（0 = 作れるだけ）
+function F.loadCraft(plr, prod, key, n)
 	local me = st[plr]
 	local prof = D.get(plr)
 	if not me or not prof then
@@ -373,11 +435,43 @@ function F.loadCraft(plr, prod)
 		return
 	end
 	prof.ProdSel = prod
-	local n = moveAll(plr, me.craft, "F")
-	if n > 0 then
-		ctx.toast(plr, "🧵 " .. p.name .. "を 作るよ（同じ色が " .. p.need .. "枚 いる）", "ok")
+	if key ~= nil then
+		local q = type(key) == "string" and Cfg.parse(key)
+		if not q or q.s ~= "F" then
+			return
+		end
+	end
+	local function pick()
+		if key then
+			return (prof.Inventory[key] or 0) >= p.need and key or nil
+		end
+		local best, bv = nil, -1
+		for k, c in prof.Inventory do
+			local q = Cfg.parse(k)
+			if q and q.s == "F" and c >= p.need then
+				local val = Cfg.leatherValue(q.v, q.col)
+				if val > bv then
+					best, bv = k, val
+				end
+			end
+		end
+		return best
+	end
+	local want = amount(n, 999)
+	local made = 0
+	while made < want do
+		local k = pick()
+		if not k then
+			break
+		end
+		D.add(plr, k, -p.need)
+		table.insert(me.craft.jobs, { prod = prod, key = k })
+		made += 1
+	end
+	if made > 0 then
+		ctx.toast(plr, "🧵 " .. p.name .. "を " .. made .. "こ 作るよ", "ok")
 	else
-		ctx.toast(plr, "🧵 " .. p.name .. " に したよ", "ok")
+		ctx.toast(plr, "🧵 同じ色の 革が " .. p.need .. "枚 いるよ", "info")
 	end
 	ctx.notify(plr)
 end
@@ -391,7 +485,7 @@ function F.summary(plr)
 	local function busy(s)
 		return qCount(s) + (s.cur and #s.cur.out or 0)
 	end
-	local c = qCount(me.craft)
+	local c = qCount(me.craft) + #me.craft.jobs
 	for _ in me.craft.slots do
 		c += 1
 	end
@@ -410,7 +504,7 @@ function F.flush(plr)
 	end
 	st[plr] = nil
 	local prof = D.get(plr)
-	for _, s in me do
+	for name, s in me do
 		if s.cur then
 			for _, k in s.cur.out do
 				D.add(plr, k, 1)
@@ -425,7 +519,14 @@ function F.flush(plr)
 			end
 		end
 		for k, c in s.q do
+			-- 染める前の 革は 鞣し革に もどす
+			if name == "dye" then
+				k = Cfg.kLeather(Cfg.parse(k).v)
+			end
 			D.add(plr, k, c)
+		end
+		for _, job in s.jobs do
+			D.add(plr, job.key, Cfg.PROD[job.prod].need)
 		end
 	end
 end
@@ -491,12 +592,12 @@ function F.init(c)
 						finish(plr, prof, "craft", s, plot, cur)
 						changed = true
 					end
-					if not s.slots[i] and next(s.q) and W.slotOwned(slot.kind, prof.Upgrades) then
+					if not s.slots[i] and (#s.jobs > 0 or next(s.q)) and W.slotOwned(slot.kind, prof.Upgrades) then
 						startCraft(plr, prof, s, plot, i)
 						changed = changed or s.slots[i] ~= nil
 					end
 				end
-				local q = qCount(s)
+				local q = qCount(s) + #s.jobs
 				if changed or s.shownQ ~= q then
 					s.shownQ = q
 					show(plr, "craft")

@@ -188,14 +188,14 @@ local function panel(parent, size, pos, anchor)
 	return f
 end
 
-local verL = txt(ui, "v2", UDim2.fromOffset(40, 12), UDim2.new(0, 6, 1, -4), 9, CREAM, Vector2.new(0, 1))
+local verL = txt(ui, "v3", UDim2.fromOffset(40, 12), UDim2.new(0, 6, 1, -4), 9, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.45
 
 -- ================= 左上：お金・もちもの（小さく まとめる） =================
 local moneyBox = panel(ui, UDim2.fromOffset(176, 40), UDim2.fromOffset(12, 8))
 round(moneyBox, 20)
-img(moneyBox, "icCoin", UDim2.fromOffset(32, 32), UDim2.fromOffset(5, 4))
+txt(moneyBox, "💰", UDim2.fromOffset(32, 32), UDim2.fromOffset(6, 4), 22, CREAM)
 local moneyL = txt(moneyBox, "0", UDim2.new(1, -46, 1, 0), UDim2.fromOffset(42, 0), 22, GOLD)
 moneyL.TextXAlignment = Enum.TextXAlignment.Left
 
@@ -301,11 +301,11 @@ local function openModal(title, w, h)
 	closeModal()
 	sfx("sfx_open", 0.45)
 	dim.Visible = true
-	local p = panel(ui, UDim2.fromOffset(w, h), UDim2.fromScale(0.5, 0.52), Vector2.new(0.5, 0.5))
+	local p = panel(ui, UDim2.fromOffset(w, h), UDim2.new(0.5, 0, 0, 8 + h / 2), Vector2.new(0.5, 0.5))
 	p.ZIndex = 6
 	p.Active = true
 	txt(p, title, UDim2.new(1, -80, 0, 40), UDim2.fromOffset(20, 8), 24, GOLD)
-	local x = btn(p, "✕", UDim2.fromOffset(44, 44), UDim2.new(1, -10, 0, 10), Color3.fromRGB(220, 80, 80), Vector2.new(1, 0), 20)
+	local x = btn(p, "×", UDim2.fromOffset(44, 44), UDim2.new(1, -10, 0, 10), Color3.fromRGB(220, 80, 80), Vector2.new(1, 0), 20)
 	x.MouseButton1Click:Connect(closeModal)
 	local sc = Instance.new("UIScale")
 	sc.Scale = 0.7
@@ -362,7 +362,7 @@ local function refreshShop()
 	end
 end
 local function openShop()
-	local p = openModal("🔧 道具屋", 720, 420)
+	local p = openModal("🔧 道具屋", 720, 396)
 	local sf = Instance.new("ScrollingFrame")
 	sf.Size = UDim2.new(1, -24, 1, -64)
 	sf.Position = UDim2.fromOffset(12, 56)
@@ -403,95 +403,228 @@ local function openShop()
 end
 shopB.MouseButton1Click:Connect(openShop)
 
--- --- 染める ---
-local function openDye()
-	local c = counts()
-	local p = openModal("🎨 何色に 染める？", 700, 300)
-	txt(p, "鞣し革 " .. c.L .. "枚を 染めて 干すよ。色で 値段が 変わる！", UDim2.new(1, -40, 0, 24), UDim2.fromOffset(20, 50), 15, CREAM)
-	for i, col in Cfg.COLORS do
-		local x = 20 + (i - 1) * 94
-		local open = col.lv <= (S.up.dye or 0)
-		local card = frame(p, UDim2.fromOffset(86, 150), UDim2.fromOffset(x, 90), BROWN2)
-		round(card, 14)
-		local sw = frame(card, UDim2.fromOffset(60, 60), UDim2.fromOffset(13, 10), col.rgb)
-		round(sw, 30)
-		stroke(sw, 3, col.k == S.dye and GOLD or CREAM)
-		txt(card, col.name, UDim2.new(1, 0, 0, 24), UDim2.fromOffset(0, 74), 18, CREAM)
-		txt(card, "×" .. col.mul, UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 98), 15, GOLD)
-		local b = Instance.new("TextButton")
-		b.BackgroundTransparency = 1
-		b.Text = ""
-		b.Size = UDim2.fromScale(1, 1)
-		b.Parent = card
-		squish(b)
-		if open then
-			local pick = txt(card, col.k == S.dye and "いまの色" or "えらぶ", UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 122), 13, Color3.fromRGB(170, 240, 170))
-			pick.Name = "P"
+-- --- 染める（色と 枚数を えらぶ。えらんだ 分だけ 染める） ---
+local function amountRow(p, y, have, unit, allLabel, onPick)
+	local opts = { { 1, "1" .. unit }, { 5, "5" .. unit }, { 0, allLabel .. "（" .. have .. unit .. "）" } }
+	local w = { 150, 150, 260 }
+	local x = -(w[1] + w[2] + w[3] + 24) / 2
+	for i, o in opts do
+		local ok = have >= math.max(1, o[1])
+		local b = btn(p, o[2], UDim2.fromOffset(w[i], 50), UDim2.new(0.5, x, 0, y), ok and GREEN or GREY, nil, 18)
+		x += w[i] + 12
+		if ok then
 			b.MouseButton1Click:Connect(function()
-				sfx("sfx_glow", 0.5)
-				R.Req:FireServer({ t = "dye", col = col.k })
-				closeModal()
+				onPick(o[1])
 			end)
-		else
-			card.BackgroundColor3 = Color3.fromRGB(70, 60, 56)
-			sw.BackgroundTransparency = 0.6
-			txt(card, "🔒 染料Lv" .. col.lv, UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 122), 12, CREAM)
 		end
 	end
-	txt(p, "染めるとき ふつうの革が まれに エキゾチック・クローム・ゴールデンに 化けるよ！", UDim2.new(1, -40, 0, 22), UDim2.fromOffset(20, 252), 13, Color3.fromRGB(255, 220, 130))
 end
 
--- --- 作る ---
-local PICON = { kc = "🔑", wl = "👛", lw = "👝", bg = "👜" }
-local function openCraft()
-	local p = openModal("🧵 何を 作る？", 760, 340)
-	-- 完成革の 内訳
-	local groups = {}
-	for k, n in S.inv do
-		local q = Cfg.parse(k)
-		if q and q.s == "F" then
-			table.insert(groups, (q.v ~= "n" and (Cfg.VARIANTS[q.v].name .. "・") or "") .. Cfg.COLOR[q.col].name .. "×" .. n)
-		end
+local function openDye()
+	local c = counts()
+	local p = openModal("🎨 何色に 染める？", 700, 330)
+	local sel = S.dye
+	if not Cfg.COLOR[sel] or Cfg.COLOR[sel].lv > (S.up.dye or 0) then
+		sel = "br"
 	end
-	local gtxt = #groups > 0 and ("完成革：" .. table.concat(groups, "　")) or "完成革が ないよ（染色ラックで 作ろう）"
-	txt(p, gtxt, UDim2.new(1, -40, 0, 22), UDim2.fromOffset(20, 50), 14, CREAM)
-	-- ランクの 出やすさ
-	local w = Cfg.rankWeights(S.up.knife or 0, S.up.machine or 0)
-	local tot = 0
-	for _, x in w do
-		tot += x
-	end
-	local parts = {}
-	for i = 2, 4 do
-		if w[i] > 0 then
-			table.insert(parts, Cfg.RANKS[i].name .. " " .. string.format("%.1f", w[i] / tot * 100) .. "%")
+	local body = frame(p, UDim2.new(1, 0, 1, -50), UDim2.fromOffset(0, 50), BROWN)
+	body.BackgroundTransparency = 1
+	local function draw()
+		body:ClearAllChildren()
+		local cc = Cfg.COLOR[sel]
+		txt(body, c.L > 0 and ("鞣し革 " .. c.L .. "枚。色を えらんで、何枚 染めるか きめてね") or "鞣し革が ないよ（色だけ えらべるよ）", UDim2.new(1, -40, 0, 22), UDim2.fromOffset(20, 0), 15, CREAM)
+		for i, col in Cfg.COLORS do
+			local x = 20 + (i - 1) * 94
+			local open = col.lv <= (S.up.dye or 0)
+			local on = col.k == sel
+			local card = frame(body, UDim2.fromOffset(86, 124), UDim2.fromOffset(x, 30), open and BROWN2 or Color3.fromRGB(70, 60, 56))
+			round(card, 14)
+			if on then
+				stroke(card, 4, GOLD)
+			end
+			local sw = frame(card, UDim2.fromOffset(54, 54), UDim2.fromOffset(16, 8), col.rgb)
+			round(sw, 27)
+			stroke(sw, 3, on and GOLD or CREAM)
+			txt(card, col.name, UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 64), 17, CREAM)
+			if open then
+				txt(card, "×" .. col.mul, UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 90), 15, GOLD)
+				local b = Instance.new("TextButton")
+				b.BackgroundTransparency = 1
+				b.Text = ""
+				b.Size = UDim2.fromScale(1, 1)
+				b.Parent = card
+				squish(b)
+				b.MouseButton1Click:Connect(function()
+					sfx("sfx_tap", 0.4)
+					sel = col.k
+					draw()
+				end)
+			else
+				sw.BackgroundTransparency = 0.6
+				txt(card, "🔒Lv" .. col.lv, UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 90), 13, CREAM)
+			end
 		end
-	end
-	txt(p, "ランクの 出やすさ：" .. table.concat(parts, "・") .. "（革包丁と ミシンで 上がる）", UDim2.new(1, -40, 0, 20), UDim2.fromOffset(20, 74), 12, Color3.fromRGB(255, 220, 130))
-	for i, pr in Cfg.PRODUCTS do
-		local x = 20 + (i - 1) * 182
-		local open = pr.mach <= (S.up.machine or 0)
-		local card = frame(p, UDim2.fromOffset(172, 220), UDim2.fromOffset(x, 104), open and BROWN2 or Color3.fromRGB(70, 60, 56))
-		round(card, 14)
-		if pr.k == S.prod then
-			stroke(card, 3, GOLD)
-		end
-		txt(card, PICON[pr.k], UDim2.new(1, 0, 0, 56), UDim2.fromOffset(0, 6), 44, CREAM)
-		txt(card, pr.name, UDim2.new(1, 0, 0, 26), UDim2.fromOffset(0, 64), 19, CREAM)
-		txt(card, "同じ色の 革 ×" .. pr.need, UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 92), 13, CREAM)
-		txt(card, "💰" .. pr.base .. "〜", UDim2.new(1, 0, 0, 24), UDim2.fromOffset(0, 114), 18, GOLD)
-		txt(card, string.format("%.1f秒", Cfg.craftTime(pr.k, S.up.machine or 0, S.up.knife or 0)), UDim2.new(1, 0, 0, 18), UDim2.fromOffset(0, 140), 12, Color3.fromRGB(220, 210, 190))
-		if open then
-			local b = btn(card, pr.k == S.prod and "これを作る" or "えらぶ", UDim2.new(1, -20, 0, 42), UDim2.new(0.5, 0, 1, -10), GREEN, Vector2.new(0.5, 1), 16)
-			b.MouseButton1Click:Connect(function()
+		if c.L > 0 then
+			amountRow(body, 168, c.L, "枚", cc.name .. "で ぜんぶ", function(n)
 				sfx("sfx_glow", 0.5)
-				R.Req:FireServer({ t = "craft", prod = pr.k })
+				R.Req:FireServer({ t = "dye", col = sel, n = n })
 				closeModal()
 			end)
 		else
-			txt(card, "🔒 ミシンLv" .. pr.mach, UDim2.new(1, 0, 0, 24), UDim2.new(0, 0, 1, -40), 15, CREAM)
+			local b = btn(body, "いつもの色を " .. cc.name .. " に する", UDim2.fromOffset(300, 50), UDim2.new(0.5, 0, 0, 168), GREEN, Vector2.new(0.5, 0), 18)
+			b.MouseButton1Click:Connect(function()
+				sfx("sfx_glow", 0.5)
+				R.Req:FireServer({ t = "dye", col = sel, n = 0 })
+				closeModal()
+			end)
 		end
+		txt(body, "ベルトで 流れてくる 革は「いつもの色」（最後に えらんだ色）で 染まるよ。ふつうの革が まれに 化けることも！", UDim2.new(1, -40, 0, 40), UDim2.fromOffset(20, 228), 13, Color3.fromRGB(255, 220, 130))
 	end
+	draw()
+end
+
+-- --- 作る（どの革で・何を・何こ） ---
+local PICON = { kc = "🔑", wl = "👛", lw = "👝", bg = "👜" }
+local function openCraft()
+	local p = openModal("🧵 何を 作る？", 780, 376)
+	local selProd = S.prod
+	if not Cfg.PROD[selProd] or Cfg.PROD[selProd].mach > (S.up.machine or 0) then
+		selProd = "kc"
+	end
+	local selKey = nil -- nil = おまかせ（いちばん いい革から）
+	local body = frame(p, UDim2.new(1, 0, 1, -50), UDim2.fromOffset(0, 50), BROWN)
+	body.BackgroundTransparency = 1
+	local function draw()
+		body:ClearAllChildren()
+		if selKey and (S.inv[selKey] or 0) == 0 then
+			selKey = nil
+		end
+		-- 完成革の 組（色・種類ごと）
+		local groups = {}
+		for k, n in S.inv do
+			local q = Cfg.parse(k)
+			if q and q.s == "F" and n > 0 then
+				table.insert(groups, { k = k, n = n, q = q, val = Cfg.leatherValue(q.v, q.col) })
+			end
+		end
+		table.sort(groups, function(a, b)
+			return a.val > b.val
+		end)
+		local pr = Cfg.PROD[selProd]
+		local can = 0
+		for _, g in groups do
+			if not selKey or g.k == selKey then
+				can += math.floor(g.n / pr.need)
+			end
+		end
+		txt(body, "どの革で？", UDim2.fromOffset(90, 34), UDim2.fromOffset(16, 0), 15, GOLD)
+		local sf = Instance.new("ScrollingFrame")
+		sf.Size = UDim2.new(1, -120, 0, 40)
+		sf.Position = UDim2.fromOffset(106, 0)
+		sf.BackgroundTransparency = 1
+		sf.BorderSizePixel = 0
+		sf.ScrollBarThickness = 4
+		sf.ScrollingDirection = Enum.ScrollingDirection.X
+		sf.AutomaticCanvasSize = Enum.AutomaticSize.X
+		sf.CanvasSize = UDim2.new()
+		sf.Parent = body
+		local lay = Instance.new("UIListLayout")
+		lay.FillDirection = Enum.FillDirection.Horizontal
+		lay.Padding = UDim.new(0, 6)
+		lay.SortOrder = Enum.SortOrder.LayoutOrder
+		lay.Parent = sf
+		local function chip(order, label, col, on, fn)
+			local cbtn = Instance.new("TextButton")
+			cbtn.Text = ""
+			cbtn.AutoButtonColor = false
+			cbtn.BackgroundColor3 = on and Color3.fromRGB(150, 100, 60) or BROWN2
+			cbtn.Size = UDim2.fromOffset(0, 34)
+			cbtn.AutomaticSize = Enum.AutomaticSize.X
+			cbtn.LayoutOrder = order
+			cbtn.Parent = sf
+			round(cbtn, 17)
+			stroke(cbtn, on and 3 or 1.5, on and GOLD or CREAM)
+			local pad = Instance.new("UIPadding")
+			pad.PaddingLeft = UDim.new(0, col and 32 or 12)
+			pad.PaddingRight = UDim.new(0, 12)
+			pad.Parent = cbtn
+			if col then
+				local d = frame(cbtn, UDim2.fromOffset(22, 22), UDim2.new(0, -26, 0.5, 0), col, Vector2.new(0, 0.5))
+				round(d, 11)
+			end
+			local l = txt(cbtn, label, UDim2.fromOffset(0, 34), UDim2.new(), 14, CREAM)
+			l.AutomaticSize = Enum.AutomaticSize.X
+			l.TextWrapped = false
+			cbtn.MouseButton1Click:Connect(function()
+				sfx("sfx_tap", 0.4)
+				fn()
+			end)
+		end
+		chip(0, "おまかせ", nil, selKey == nil, function()
+			selKey = nil
+			draw()
+		end)
+		for i, g in groups do
+			local nm = (g.q.v ~= "n" and (Cfg.VARIANTS[g.q.v].name .. "・") or "") .. Cfg.COLOR[g.q.col].name .. " ×" .. g.n
+			chip(i, nm, Cfg.lookColor(g.q.v, g.q.col), selKey == g.k, function()
+				selKey = g.k
+				draw()
+			end)
+		end
+		-- 製品
+		for i, d in Cfg.PRODUCTS do
+			local x = 20 + (i - 1) * 187
+			local open = d.mach <= (S.up.machine or 0)
+			local on = d.k == selProd
+			local card = frame(body, UDim2.fromOffset(177, 152), UDim2.fromOffset(x, 48), open and BROWN2 or Color3.fromRGB(70, 60, 56))
+			round(card, 14)
+			if on then
+				stroke(card, 4, GOLD)
+			end
+			txt(card, PICON[d.k], UDim2.new(1, 0, 0, 44), UDim2.fromOffset(0, 4), 36, CREAM)
+			txt(card, d.name, UDim2.new(1, 0, 0, 24), UDim2.fromOffset(0, 50), 18, CREAM)
+			txt(card, "革 ×" .. d.need .. "　" .. string.format("%.1f秒", Cfg.craftTime(d.k, S.up.machine or 0, S.up.knife or 0)), UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 76), 13, CREAM)
+			txt(card, "💰" .. d.base .. "〜", UDim2.new(1, 0, 0, 24), UDim2.fromOffset(0, 100), 18, GOLD)
+			if open then
+				txt(card, on and "✔ えらんでる" or "タップで えらぶ", UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 126), 13, Color3.fromRGB(170, 240, 170))
+				local b = Instance.new("TextButton")
+				b.BackgroundTransparency = 1
+				b.Text = ""
+				b.Size = UDim2.fromScale(1, 1)
+				b.Parent = card
+				squish(b)
+				b.MouseButton1Click:Connect(function()
+					sfx("sfx_tap", 0.4)
+					selProd = d.k
+					draw()
+				end)
+			else
+				txt(card, "🔒 ミシンLv" .. d.mach, UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 126), 14, CREAM)
+			end
+		end
+		if can > 0 then
+			amountRow(body, 210, can, "こ", "作れるだけ", function(n)
+				sfx("sfx_glow", 0.5)
+				R.Req:FireServer({ t = "craft", prod = selProd, key = selKey, n = n })
+				closeModal()
+			end)
+		else
+			txt(body, #groups > 0 and ("同じ色の 革が " .. pr.need .. "枚 いるよ") or "完成革が ないよ（染めて 干すと できる）", UDim2.new(1, -40, 0, 50), UDim2.fromOffset(20, 210), 17, CREAM)
+		end
+		local w = Cfg.rankWeights(S.up.knife or 0, S.up.machine or 0)
+		local tot = 0
+		for _, x in w do
+			tot += x
+		end
+		local parts = {}
+		for i = 2, 4 do
+			if w[i] > 0 then
+				table.insert(parts, Cfg.RANKS[i].name .. " " .. string.format("%.1f", w[i] / tot * 100) .. "%")
+			end
+		end
+		txt(body, "ランクの 出やすさ：" .. table.concat(parts, "・") .. "（革包丁と ミシンで 上がる）　ベルトの 革は 最後に えらんだ 製品になるよ", UDim2.new(1, -40, 0, 40), UDim2.fromOffset(20, 270), 12, Color3.fromRGB(255, 220, 130))
+	end
+	draw()
 end
 
 -- ================= 世界の 演出 =================
@@ -1069,7 +1202,7 @@ RunService.RenderStepped:Connect(function(dt)
 	for p, u in stationUI do
 		local off = p:GetAttribute("Off")
 		local mine = plotOf(p) == myPlot()
-		u.bb.Enabled = mine and not off
+		u.bb.Enabled = mine and not off and modal == nil
 		if u.bb.Enabled then
 			local q = p:GetAttribute("Q") or 0
 			local t0, t1 = p:GetAttribute("T0") or 0, p:GetAttribute("T1") or 0

@@ -591,9 +591,9 @@ function S.onReq(plr, msg)
 	if t == "buy" and type(msg.k) == "string" then
 		buy(plr, msg.k)
 	elseif t == "dye" and type(msg.col) == "string" then
-		ctx.Factory.loadDye(plr, msg.col)
+		ctx.Factory.loadDye(plr, msg.col, msg.n)
 	elseif t == "craft" and type(msg.prod) == "string" then
-		ctx.Factory.loadCraft(plr, msg.prod)
+		ctx.Factory.loadCraft(plr, msg.prod, type(msg.key) == "string" and msg.key or nil, msg.n)
 	elseif t == "stock" then
 		S.stock(plr)
 	end
