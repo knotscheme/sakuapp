@@ -29,4 +29,12 @@ return {
 	icWl = "rbxassetid://117612482152233",
 	icLw = "rbxassetid://84361487934359",
 	icBg = "rbxassetid://80563236637199",
+	icGun = "rbxassetid://75551589626179",
+	icKnife = "rbxassetid://83140859288230",
+	icBench = "rbxassetid://85925000829713",
+	icShelf = "rbxassetid://119290475605803",
+	icAd = "rbxassetid://122659794997012",
+	icBelt = "rbxassetid://127463974631329",
+	icAppr = "rbxassetid://131639550836810",
+	icClerk = "rbxassetid://79348964061470",
 }

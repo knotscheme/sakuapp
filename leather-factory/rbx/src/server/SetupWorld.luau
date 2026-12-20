@@ -1238,6 +1238,7 @@ function W.makeGun(lv)
 	tool.CanBeDropped = false
 	tool.RequiresHandle = true
 	tool.ToolTip = "クリック／タップで もふもふを うつ"
+	tool.TextureId = Img.icGun or "" -- 下の 持ちものバーに 絵を 出す
 	local h = Instance.new("Part")
 	h.Name = "Handle"
 	h.Size = Vector3.new(0.6, 1.2, 0.7)
