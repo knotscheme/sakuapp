@@ -68,7 +68,7 @@ function BotService:_rig(name: string, job: string, dummy: boolean): Model?
 	rig.Name = "NPC_" .. name
 	local hum = rig:FindFirstChildOfClass("Humanoid")
 	if hum then
-		hum.DisplayName = (dummy and "🎯 " or "🤖 ") .. name
+		hum.DisplayName = name
 		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
 		hum.NameDisplayDistance = 120
 		hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
@@ -110,7 +110,7 @@ function BotService:create(job: string?, dummy: boolean?): Bot
 		IsBot = true,
 		UserId = -self.seq,
 		Name = name,
-		DisplayName = (dummy and "🎯" or "🤖") .. name,
+		DisplayName = name,
 		Character = nil,
 		ai = dummy and "dummy" or "fighter",
 		job = j,

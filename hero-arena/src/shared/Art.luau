@@ -67,6 +67,27 @@ local Art = {
 			"rbxassetid://81175939224520", -- 黄
 			"rbxassetid://102198949491218", -- 緑
 		},
+		loading = "rbxassetid://89851410038569",
+		wipe = "rbxassetid://125774653468165",
+		-- 絵文字の かわりの 小さな アイコン
+		ic = {
+		help = "rbxassetid://81135262465957",
+		pad = "rbxassetid://108534358716798",
+		check = "rbxassetid://82509310296460",
+		music = "rbxassetid://123352251603612",
+		star = "rbxassetid://122627285826027",
+		door = "rbxassetid://130578932857642",
+		aura = "rbxassetid://133241528187514",
+		warn = "rbxassetid://114168165958829",
+		dummy = "rbxassetid://114049347977318",
+		wait = "rbxassetid://76535797182060",
+		ko = "rbxassetid://110657091223222",
+		fall = "rbxassetid://122065334502627",
+		stage = "rbxassetid://111951700959140",
+		shop = "rbxassetid://79020878213022",
+		start = "rbxassetid://138921681855408",
+		ready = "rbxassetid://123418907769503",
+		},
 		mark = {
 			"rbxassetid://99410369285411",
 			"rbxassetid://94463087695979",

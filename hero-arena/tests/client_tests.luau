@@ -20,6 +20,8 @@ local Pose = __req("Pose")
 local MoveFX = __req("MoveFX")
 local FX = __req("FXController")
 local UI = __req("UIController")
+local Style = __req("Style")
+local Art = require(Shared.Art)
 
 local fx
 try("FX.new", function() fx = FX.new() end)
@@ -126,6 +128,14 @@ if ui then
 			{ id = -3, name = "🤖ガロン", job = "beast", pct = 0, meter = 0, stocks = 1, dead = true, bot = true },
 		})
 		ui:setFighters({ { id = 1, name = "Tester", job = "beast", pct = 60, meter = 100, stocks = 3 } })
+	end)
+	try("transition", function() ui:transition("研究所", 0.1); task.wait(0.8); assert(not ui.trans.gui.Enabled, "still on") end)
+	try("notice icon", function() ui:notice("hi", Art.UI.ic.star); assert(ui.toastIcon.Visible); ui:notice("plain"); assert(not ui.toastIcon.Visible) end)
+	try("style icon toggle", function()
+		local b = Style.button(ui.gui, "x", Color3.new(0, 1, 0), { Size = UDim2.fromOffset(200, 50) })
+		Style.icon(b, Art.UI.ic.check); assert(b:FindFirstChild("Ic").Visible)
+		Style.icon(b, nil); assert(not b:FindFirstChild("Ic").Visible)
+		b:Destroy()
 	end)
 	try("ult banner", function() ui:ultBanner("magnet", "グラビティ・クラッシュ", false, "B") end)
 	try("big/notice/feed", function()

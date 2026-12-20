@@ -182,11 +182,11 @@ local function setupStats(plr: Player, p: any)
 	local ls = Instance.new("Folder")
 	ls.Name = "leaderstats"
 	local w = Instance.new("IntValue")
-	w.Name = "🏆 勝ち"
+	w.Name = "勝ち"
 	w.Value = p.Stats.Wins
 	w.Parent = ls
 	local k = Instance.new("IntValue")
-	k.Name = "💥 KO"
+	k.Name = "KO"
 	k.Value = p.Stats.KOs
 	k.Parent = ls
 	ls.Parent = plr
@@ -196,8 +196,8 @@ refreshStats = function(plr: Player)
 	local p = data:get(plr)
 	local ls = plr:FindFirstChild("leaderstats")
 	if p and ls then
-		local w = ls:FindFirstChild("🏆 勝ち") :: IntValue?
-		local k = ls:FindFirstChild("💥 KO") :: IntValue?
+		local w = ls:FindFirstChild("勝ち") :: IntValue?
+		local k = ls:FindFirstChild("KO") :: IntValue?
 		if w then
 			w.Value = p.Stats.Wins
 		end

@@ -152,6 +152,56 @@ function Style.button(parent: Instance, text: string, color: Color3, props: { [s
 	return b
 end
 
+-- 文字の 左に 小さな アイコン（絵文字の かわり）。img が nil なら けす
+function Style.icon(obj: GuiObject, img: string?): ImageLabel?
+	local ic = obj:FindFirstChild("Ic") :: ImageLabel?
+	local txt = obj:FindFirstChild("Txt") :: GuiObject?
+	local target = txt or obj
+	local pad = target:FindFirstChild("IcPad") :: UIPadding?
+	if not img or img == "" then
+		if ic then
+			ic.Visible = false
+		end
+		if pad then
+			pad.PaddingLeft = UDim.new(0, 0)
+		end
+		return nil
+	end
+	if not ic then
+		ic = new("ImageLabel", {
+			Name = "Ic",
+			BackgroundTransparency = 1,
+			AnchorPoint = Vector2.new(0, 0.5),
+			Position = UDim2.new(0, txt and 8 or 0, 0.5, 0),
+			Size = UDim2.fromScale(1, txt and 0.78 or 1),
+			ZIndex = obj.ZIndex,
+		}, obj)
+		new("UIAspectRatioConstraint", { AspectRatio = 1, DominantAxis = Enum.DominantAxis.Height }, ic)
+		pad = new("UIPadding", { Name = "IcPad" }, target) :: UIPadding
+		local function fit()
+			local h = obj.AbsoluteSize.Y * (txt and 0.78 or 1)
+			if pad and ic and ic.Visible then
+				pad.PaddingLeft = UDim.new(0, math.floor(h + 4))
+			end
+		end
+		obj:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+		ic:GetPropertyChangedSignal("Visible"):Connect(fit)
+		obj:GetPropertyChangedSignal("ZIndex"):Connect(function()
+			if ic then
+				ic.ZIndex = obj.ZIndex
+			end
+		end)
+		task.defer(fit)
+	end
+	local i = ic :: ImageLabel
+	i.Image = img
+	i.Visible = true
+	if pad then
+		pad.PaddingLeft = UDim.new(0, math.floor(obj.AbsoluteSize.Y * (txt and 0.78 or 1) + 4))
+	end
+	return i
+end
+
 -- 小さい 丸ボタン（✕ など）
 function Style.roundButton(parent: Instance, text: string, color: Color3, props: { [string]: any }): TextButton
 	local b = new("TextButton", {
@@ -203,7 +253,7 @@ function Style.panelBg(f: GuiObject, z: number?)
 end
 
 -- まんなかの ウィンドウ（見出し帯・とじるボタンつき）。中身を 入れる Frame を かえす
-function Style.window(parent: Instance, title: string, w: number, h: number): (Frame, Frame, TextButton)
+function Style.window(parent: Instance, title: string, w: number, h: number, icon: string?): (Frame, Frame, TextButton)
 	local win = new("Frame", { Size = UDim2.fromOffset(w, h), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.54), BackgroundColor3 = Style.PANEL, Visible = false, ZIndex = 40 }, parent)
 	Style.corner(win, 14)
 	Style.stroke(win, 5)
@@ -224,6 +274,9 @@ function Style.window(parent: Instance, title: string, w: number, h: number): (F
 		ZIndex = 43,
 	})
 	local tl = head:FindFirstChild("Title") :: TextLabel
+	if icon then
+		new("ImageLabel", { Name = "Icon", BackgroundTransparency = 1, Image = icon, Size = UDim2.fromOffset(58, 58), Position = UDim2.fromOffset(18, 4), ZIndex = 43 }, head)
+	end
 	new("UIStroke", { Thickness = 3, Color = Style.INK }, tl)
 	local close = Style.roundButton(win, "✕", Style.RED, { Size = UDim2.fromOffset(46, 42), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 14, 0, -18), ZIndex = 44 })
 	close.Activated:Connect(function()

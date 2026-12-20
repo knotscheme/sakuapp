@@ -109,14 +109,14 @@ end
 function ctx:roomCreate(id: number, stageId: string, max: number, bots: boolean)
 	if call("RoomCreate", id, stageId, max, bots).ok then
 		ui:closeAll()
-		ui:notice(("🚪 ROOM %d を つくったよ！ 友だちを まとう"):format(id))
+		ui:notice(("ROOM %d を つくったよ！ 友だちを まとう"):format(id), Art.UI.ic.door)
 	end
 end
 
 function ctx:roomJoin(id: number)
 	if call("RoomJoin", id).ok then
 		ui:closeAll()
-		ui:notice(("🚪 ROOM %d に 入った！「じゅんび OK」を おしてね"):format(id))
+		ui:notice(("ROOM %d に 入った！「じゅんび OK」を おしてね"):format(id), Art.UI.ic.door)
 	end
 end
 
@@ -137,7 +137,7 @@ function ctx:buyAura(id: string)
 	if res.ok then
 		applyProfile(res.profile)
 		ctx.fx:play("cheer", 1.2, 0.5)
-		ui:notice("✨ オーラを ゲット！")
+		ui:notice("オーラを ゲット！", Art.UI.ic.aura)
 	end
 end
 
@@ -289,6 +289,7 @@ end)
 
 local function toLobby()
 	if ui.mode ~= "lobby" then
+		ui:transition("ロビー", 0.45)
 		ui:setMode("lobby")
 	end
 	ctx.fighter:setFrozen(false)
@@ -308,6 +309,7 @@ end)
 
 net:on("MatchState", function(info: any)
 	if info.state == "countdown" then
+		ui:transition(tostring(info.stageName or "FIGHT"), 0.5)
 		ui:setMode("match")
 		ctx.fighter:setFrozen(true, (info.t or 3) + 0.6)
 		ctx.fighter:setCenter(info.center)
@@ -315,7 +317,7 @@ net:on("MatchState", function(info: any)
 		ctx.cam:setArena("match", info.center, st and st.Blast or StageConfig.Lobby.Blast)
 		ctx.fx:playBgm("battle")
 		ui:setTimer(info.time or GameConfig.Match.Time)
-		ui:notice("🏟️ " .. tostring(info.stageName or ""))
+		ui:notice(tostring(info.stageName or ""), Art.UI.ic.stage)
 		local n = math.max(1, math.floor(info.t or 3))
 		task.spawn(function()
 			for i = n, 1, -1 do
@@ -457,10 +459,12 @@ task.spawn(function()
 		if res.ok then
 			applyProfile(res.profile)
 			ctx:refreshRooms()
+			player:SetAttribute("HA_Ready", true)
 			return
 		end
 		task.wait(1)
 	end
+	player:SetAttribute("HA_Ready", true)
 end)
 
 task.delay(4, function()
