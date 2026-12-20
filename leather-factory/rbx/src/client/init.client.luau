@@ -253,7 +253,7 @@ local function fitText(l, max)
 	return l
 end
 
-local verL = txt(ui, "v12", UDim2.fromOffset(40, 12), UDim2.new(0, 6, 1, -4), 9, CREAM, Vector2.new(0, 1))
+local verL = txt(ui, "v13", UDim2.fromOffset(40, 12), UDim2.new(0, 6, 1, -4), 9, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.45
 

@@ -33,5 +33,15 @@ Open Cloud で デカールとして アップロード → InsertService で �
 | ic_belt.png | 84512265291578 | 127463974631329 |
 | ic_appr.png | 98670115986304 | 131639550836810 |
 | ic_clerk.png | 124374084533762 | 79348964061470 |
+| gun_twin.png | 123127438160262 | 106604439232724 |
+| gun_bubble.png | 97417480369594 | 100829785383143 |
+| gun_net.png | 90145289216619 | 85085535441831 |
+| gun_cannon.png | 113926774673373 | 95698845835854 |
+| gun_rainbow.png | 128562043516851 | 127443335711139 |
+| gun_star.png | 81314875273609 | 86900910127737 |
+| ic_dex.png | 110304636833389 | 82298731817479 |
+| ic_rebirth.png | 136008884598211 | 117194229457550 |
 
 store_icon_512.png と store_thumbnail_1920x1080.png は Creator Hub で 手動で 設定する（Open Cloud では 設定できない）。
+
+灰色背景の 生成画像は art/raw/ に 置いて `python3 -I tools/cut_icons.py` で 背景を ぬく → `python3 -I tools/upload_icons.py 名前…` で デカールとして 上げる。

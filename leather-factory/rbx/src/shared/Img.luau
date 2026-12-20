@@ -37,4 +37,13 @@ return {
 	icBelt = "rbxassetid://127463974631329",
 	icAppr = "rbxassetid://131639550836810",
 	icClerk = "rbxassetid://79348964061470",
+	-- 武器・図鑑・再生（art/gun_*.png, ic_dex.png, ic_rebirth.png）
+	gun_twin = "rbxassetid://106604439232724",
+	gun_bubble = "rbxassetid://100829785383143",
+	gun_net = "rbxassetid://85085535441831",
+	gun_cannon = "rbxassetid://95698845835854",
+	gun_rainbow = "rbxassetid://127443335711139",
+	gun_star = "rbxassetid://86900910127737",
+	icDex = "rbxassetid://82298731817479",
+	icRebirth = "rbxassetid://117194229457550",
 }
