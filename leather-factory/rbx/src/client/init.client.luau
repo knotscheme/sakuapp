@@ -158,55 +158,87 @@ local function squish(b)
 	b.MouseButton1Up:Connect(up)
 	b.MouseLeave:Connect(up)
 end
--- ふっくらボタン
+-- 革の ボタン（緑＝できる、茶＝ふつう、灰色＝できない）
+local function btnLook(im, col)
+	if col == GREEN then
+		im.Image = Img.uiBtnGreen
+		im.ImageColor3 = Color3.new(1, 1, 1)
+	elseif col == GREY then
+		im.Image = Img.uiBtnBrown
+		im.ImageColor3 = Color3.fromRGB(160, 150, 145)
+	else
+		im.Image = Img.uiBtnBrown
+		im.ImageColor3 = Color3.new(1, 1, 1)
+	end
+end
 local function btn(parent, text, size, pos, col, anchor, ts)
 	local holder = frame(parent, size, pos, Color3.new(), anchor)
 	holder.BackgroundTransparency = 1
-	local shade = frame(holder, UDim2.new(1, 0, 1, 0), UDim2.fromOffset(0, 4), col:Lerp(Color3.new(0, 0, 0), 0.45))
-	round(shade, 14)
 	local b = Instance.new("TextButton")
 	b.Text = ""
 	b.AutoButtonColor = false
 	b.BackgroundColor3 = col
+	b.BackgroundTransparency = 1
 	b.Size = UDim2.fromScale(1, 1)
 	b.Parent = holder
-	round(b, 14)
-	stroke(b, 3)
-	grad(b, Color3.new(1, 1, 1), Color3.fromRGB(215, 215, 215))
+	local im = Instance.new("ImageLabel")
+	im.Name = "Look"
+	im.BackgroundTransparency = 1
+	im.Size = UDim2.fromScale(1, 1)
+	im.ScaleType = Enum.ScaleType.Slice
+	im.SliceCenter = Rect.new(66, 58, 360, 100)
+	im.SliceScale = math.clamp((size.Y.Offset > 0 and size.Y.Offset or 48) / 170, 0.15, 1)
+	im.Parent = b
+	btnLook(im, col)
 	local l = txt(b, text, UDim2.fromScale(1, 1), UDim2.new(), ts or 20)
+	l.ZIndex = 2
 	squish(b)
 	b:GetPropertyChangedSignal("BackgroundColor3"):Connect(function()
-		shade.BackgroundColor3 = b.BackgroundColor3:Lerp(Color3.new(0, 0, 0), 0.45)
+		btnLook(im, b.BackgroundColor3)
 	end)
 	return b, l, holder
 end
 local function panel(parent, size, pos, anchor)
-	local f = frame(parent, size, pos, BROWN, anchor)
-	f.BackgroundTransparency = 0.08
-	round(f, 18)
-	stroke(f, 3, GOLD)
+	local f = Instance.new("ImageLabel")
+	f.Image = Img.uiPanel
+	f.ScaleType = Enum.ScaleType.Slice
+	f.SliceCenter = Rect.new(56, 52, 396, 182)
+	f.SliceScale = 0.7
+	f.BackgroundTransparency = 1
+	f.Size = size
+	f.Position = pos
+	f.AnchorPoint = anchor or Vector2.zero
+	f.Parent = parent
 	return f
 end
 
-local verL = txt(ui, "v4", UDim2.fromOffset(40, 12), UDim2.new(0, 6, 1, -4), 9, CREAM, Vector2.new(0, 1))
+local verL = txt(ui, "v5", UDim2.fromOffset(40, 12), UDim2.new(0, 6, 1, -4), 9, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.45
 
 -- ================= 左上：お金・もちもの（小さく まとめる） =================
-local moneyBox = panel(ui, UDim2.fromOffset(176, 40), UDim2.fromOffset(12, 8))
-round(moneyBox, 20)
-txt(moneyBox, "💰", UDim2.fromOffset(32, 32), UDim2.fromOffset(6, 4), 22, CREAM)
-local moneyL = txt(moneyBox, "0", UDim2.new(1, -46, 1, 0), UDim2.fromOffset(42, 0), 22, GOLD)
+local moneyBox = Instance.new("ImageLabel")
+moneyBox.Image = Img.uiBtnBrown
+moneyBox.ScaleType = Enum.ScaleType.Slice
+moneyBox.SliceCenter = Rect.new(66, 58, 360, 100)
+moneyBox.SliceScale = 0.26
+moneyBox.BackgroundTransparency = 1
+moneyBox.Size = UDim2.fromOffset(176, 42)
+moneyBox.Position = UDim2.fromOffset(12, 8)
+moneyBox.Parent = ui
+img(moneyBox, "lfCoin", UDim2.fromOffset(36, 36), UDim2.new(0, 4, 0.5, 0), Vector2.new(0, 0.5))
+local moneyL = txt(moneyBox, "0", UDim2.new(1, -50, 1, 0), UDim2.fromOffset(44, 0), 22, GOLD)
 moneyL.TextXAlignment = Enum.TextXAlignment.Left
 
-local CHIPS = { { k = "H", icon = "🐮" }, { k = "L", icon = "🟫" }, { k = "F", icon = "🎨" }, { k = "P", icon = "👜" } }
+local CHIPS = { { k = "H", icon = "icHide" }, { k = "L", icon = "icLeather" }, { k = "F", icon = "icDyed" }, { k = "P", icon = "icGoods" } }
 local rowL = {}
 for i, c in CHIPS do
-	local f = frame(ui, UDim2.fromOffset(42, 26), UDim2.fromOffset(12 + (i - 1) * 45, 52), BROWN)
+	local f = frame(ui, UDim2.fromOffset(42, 26), UDim2.fromOffset(12 + (i - 1) * 45, 54), BROWN)
 	f.BackgroundTransparency = 0.25
 	round(f, 13)
-	local l = txt(f, c.icon .. "0", UDim2.fromScale(1, 1), UDim2.new(), 13, CREAM)
-	rowL[c.k] = { n = l, bg = f, icon = c.icon }
+	img(f, c.icon, UDim2.fromOffset(30, 30), UDim2.new(0, -4, 0.5, 0), Vector2.new(0, 0.5))
+	local l = txt(f, "0", UDim2.new(1, -24, 1, 0), UDim2.fromOffset(22, 0), 13, CREAM)
+	rowL[c.k] = { n = l, bg = f, icon = "" }
 end
 
 -- ================= 上：次に やること・ボス =================
@@ -276,7 +308,15 @@ local function toast(s, kind)
 end
 
 -- ================= 右：道具屋ボタンだけ =================
-local shopB, shopL = btn(ui, "🔧\n道具屋", UDim2.fromOffset(68, 68), UDim2.new(1, -12, 0.5, -70), Color3.fromRGB(80, 150, 220), Vector2.new(1, 0.5), 15)
+local shopB = Instance.new("ImageButton")
+shopB.Image = Img.uiShop
+shopB.BackgroundTransparency = 1
+shopB.Size = UDim2.fromOffset(70, 70)
+shopB.AnchorPoint = Vector2.new(1, 0.5)
+shopB.Position = UDim2.new(1, -12, 0.5, -70)
+shopB.Parent = ui
+squish(shopB)
+local shopL = txt(shopB, "道具屋", UDim2.new(1, 10, 0, 18), UDim2.new(0.5, 0, 1, -6), 14, CREAM, Vector2.new(0.5, 0))
 local muteB, muteL = btn(ui, "🔊", UDim2.fromOffset(34, 34), UDim2.new(1, -12, 0, 8), BROWN2, Vector2.new(1, 0), 16)
 muteB.MouseButton1Click:Connect(function()
 	muted = not muted
@@ -305,7 +345,15 @@ local function openModal(title, w, h)
 	p.ZIndex = 6
 	p.Active = true
 	txt(p, title, UDim2.new(1, -80, 0, 40), UDim2.fromOffset(20, 8), 24, GOLD)
-	local x = btn(p, "×", UDim2.fromOffset(44, 44), UDim2.new(1, -10, 0, 10), Color3.fromRGB(220, 80, 80), Vector2.new(1, 0), 20)
+	local x = Instance.new("ImageButton")
+	x.Image = Img.uiClose
+	x.BackgroundTransparency = 1
+	x.Size = UDim2.fromOffset(46, 46)
+	x.AnchorPoint = Vector2.new(1, 0)
+	x.Position = UDim2.new(1, -8, 0, 8)
+	x.ZIndex = 3
+	x.Parent = p
+	squish(x)
 	x.MouseButton1Click:Connect(closeModal)
 	local sc = Instance.new("UIScale")
 	sc.Scale = 0.7
@@ -485,6 +533,7 @@ end
 
 -- --- 作る（どの革で・何を・何こ） ---
 local PICON = { kc = "🔑", wl = "👛", lw = "👝", bg = "👜" }
+local PIMG = { kc = "icKc", wl = "icWl", lw = "icLw", bg = "icBg" }
 local function openCraft()
 	local p = openModal("🧵 何を 作る？", 780, 376)
 	local selProd = S.prod
@@ -581,7 +630,7 @@ local function openCraft()
 			if on then
 				stroke(card, 4, GOLD)
 			end
-			txt(card, PICON[d.k], UDim2.new(1, 0, 0, 44), UDim2.fromOffset(0, 4), 36, CREAM)
+			img(card, PIMG[d.k], UDim2.fromOffset(48, 48), UDim2.new(0.5, 0, 0, 2), Vector2.new(0.5, 0))
 			txt(card, d.name, UDim2.new(1, 0, 0, 24), UDim2.fromOffset(0, 50), 18, CREAM)
 			txt(card, "革 ×" .. d.need .. "　" .. string.format("%.1f秒", Cfg.craftTime(d.k, S.up.machine or 0, S.up.knife or 0)), UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 76), 13, CREAM)
 			txt(card, "💰" .. d.base .. "〜", UDim2.new(1, 0, 0, 24), UDim2.fromOffset(0, 100), 18, GOLD)
@@ -754,7 +803,7 @@ end
 -- ================= 工房の 台の 表示（待ち数・進み） =================
 local plotsF = workspace:WaitForChild("Plots")
 local stationUI = {}
-local ST_ICON = { tan = "🛁", dye = "🎨", dry = "☀", craft = "🧵" }
+local ST_ICON = { tan = "icTan", dye = "icDye", dry = "icDry", craft = "icSew" }
 
 local function plotOf(inst)
 	local m = inst
@@ -781,8 +830,8 @@ local function addStation(p)
 	local bg = frame(bb, UDim2.fromScale(1, 1), UDim2.new(), BROWN)
 	bg.BackgroundTransparency = 0.25
 	round(bg, 8)
-	local icon = txt(bg, ST_ICON[kind] or "", UDim2.fromScale(0.24, 1), UDim2.new(), 14, CREAM)
-	icon.TextScaled = true
+	local icon = img(bg, ST_ICON[kind] or "", UDim2.fromScale(0.3, 1.5), UDim2.fromScale(0.1, 0.5), Vector2.new(0.5, 0.5))
+	icon.ZIndex = 2
 	local barBg = frame(bg, UDim2.fromScale(0.5, 0.36), UDim2.fromScale(0.26, 0.32), Color3.fromRGB(40, 26, 20))
 	round(barBg, 4)
 	local bar = frame(barBg, UDim2.fromScale(0, 1), UDim2.new(), GREEN)
@@ -867,18 +916,11 @@ marker.Size = UDim2.fromOffset(60, 60)
 marker.AlwaysOnTop = true
 marker.StudsOffset = Vector3.new(0, 4, 0)
 marker.Parent = guidePart
-local markL = Instance.new("TextLabel")
+local markL = Instance.new("ImageLabel")
 markL.BackgroundTransparency = 1
 markL.Size = UDim2.fromScale(1, 1)
-markL.Text = "▼"
-markL.TextColor3 = GOLD
-markL.TextSize = 40
-markL.Font = JFONT
+markL.Image = Img.uiArrow
 markL.Parent = marker
-local ms = Instance.new("UIStroke")
-ms.Thickness = 3
-ms.Color = BROWN
-ms.Parent = markL
 
 local function nearestCreature(from)
 	local best, bd = nil, math.huge
@@ -1022,7 +1064,7 @@ me:WaitForChild("Backpack").ChildAdded:Connect(hookTool)
 local function refresh()
 	local c = counts()
 	for k, r in rowL do
-		r.n.Text = r.icon .. c[k]
+		r.n.Text = tostring(c[k])
 		r.bg.BackgroundColor3 = c[k] > 0 and Color3.fromRGB(150, 100, 60) or BROWN
 	end
 	if modal and next(shopCards) and shopCards.gun and shopCards.gun.b.Parent then
