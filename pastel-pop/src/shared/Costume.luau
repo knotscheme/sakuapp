@@ -121,6 +121,21 @@ Build.fairy_wings = function(m, back, s)
 	end
 end
 
+Build.snow_beanie = function(m, head, s)
+	local c = head * CFrame.new(0, s * 0.32, 0)
+	local cap = mk(m, Vector3.new(s * 1.12, s * 0.9, s * 1.12), c * CFrame.new(0, s * 0.12, 0), Color3.fromRGB(170, 215, 255), BALL, Enum.Material.Fabric)
+	local _ = cap
+	-- ふち（白いもこもこ）
+	mk(m, Vector3.new(s * 0.26, s * 1.18, s * 1.18), c * CFrame.new(0, -s * 0.12, 0) * CFrame.Angles(0, 0, math.rad(90)), WHITE, CYL, Enum.Material.Fabric)
+	-- ぽんぽん
+	mk(m, Vector3.new(s * 0.36, s * 0.36, s * 0.36), c * CFrame.new(0, s * 0.62, 0), WHITE, BALL, Enum.Material.Fabric)
+	-- ゆきの結晶（前）
+	local f = c * CFrame.new(0, s * 0.18, -s * 0.55)
+	for i = 0, 2 do
+		mk(m, Vector3.new(s * 0.05, s * 0.3, s * 0.04), f * CFrame.Angles(0, 0, math.rad(i * 60)), WHITE, nil, Enum.Material.Neon)
+	end
+end
+
 Build.halo = function(m, head, s)
 	local c = head * CFrame.new(0, s * 0.95, 0)
 	local n = 14

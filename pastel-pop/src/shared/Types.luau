@@ -24,6 +24,8 @@ export type Settings = {
 	Sensitivity: number, -- 0.1〜1.0
 	Volume: number, -- 0〜1
 	AimAssist: boolean,
+	ControlMode: string?,
+	KiraColor: number?, -- キラキラパスの オーラの色
 }
 
 export type Stats = { Wins: number, KOs: number, Matches: number }

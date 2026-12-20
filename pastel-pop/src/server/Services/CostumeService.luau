@@ -2,6 +2,7 @@
 -- きせかえ：コインで買う／レベルで もらう／着る・はずす。ぜんぶサーバーで チェック。
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local CostumeConfig = require(Shared:WaitForChild("Config"):WaitForChild("CostumeConfig"))
+local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 
 local CostumeService = {}
 CostumeService.__index = CostumeService
@@ -13,6 +14,7 @@ function CostumeService.new(deps: any)
 	self.economy = deps.economy
 	self.net = deps.net
 	self.onChange = deps.onChange
+	self.now = deps.now or os.time
 	return self
 end
 
@@ -46,6 +48,12 @@ function CostumeService:buy(plr: any, id: any): any
 	end
 	if (p.Level or 1) < def.ReqLevel then
 		return { ok = false, err = "LEVEL" }
+	end
+	if def.Season then
+		local s = GameConfig.season(self.now())
+		if not s or s.Id ~= def.Season then
+			return { ok = false, err = "SEASON" }
+		end
 	end
 	if def.Price > 0 then
 		local ok, err = self.economy:spend(plr, def.Price, "costume")

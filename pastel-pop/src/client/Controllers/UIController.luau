@@ -173,6 +173,7 @@ function UI.new(ctx: any)
 	self:_buildSettings()
 	self:_buildProgress()
 	self:_buildCostume()
+	self:_buildLobbyExtras()
 	self:_buildToast()
 	self:showMode("lobby")
 	return self
@@ -493,25 +494,40 @@ function UI:_buildCostume()
 	self.mirror = mirror
 	local note = label(f, "見た目だけ！ つよさは かわらないよ", UDim2.fromOffset(260, 24), UDim2.fromOffset(20, 522), 16, COL.lav)
 	note.TextScaled = true
-	-- 右：アイテム 4×2
+	-- 右：アイテム 5×2（季節げんていは その季節だけ ならぶ）
 	self.costumeCards = {}
-	for i, def in CostumeConfig.List do
-		local col = (i - 1) % 4
-		local row = (i - 1) // 4
-		local card = new("Frame", { Size = UDim2.fromOffset(160, 214), Position = UDim2.fromOffset(300 + col * 168, 76 + row * 224), BackgroundColor3 = Color3.new(1, 1, 1) }, f)
+	local season = GameConfig.season()
+	local shown = {}
+	for _, def in CostumeConfig.List do
+		if not def.Season or (season and season.Id == def.Season) then
+			table.insert(shown, def)
+		end
+	end
+	self.costumeShown = shown
+	for i, def in shown do
+		local col = (i - 1) % 5
+		local row = (i - 1) // 5
+		local card = new("Frame", { Size = UDim2.fromOffset(126, 214), Position = UDim2.fromOffset(300 + col * 132, 76 + row * 224), BackgroundColor3 = Color3.new(1, 1, 1) }, f)
 		corner(card, 20)
 		local st = stroke(card, 4, COL.lavL)
 		local slot = label(card, CostumeConfig.SlotName[def.Slot] or "", UDim2.fromOffset(64, 22), UDim2.fromOffset(8, 6), 15, COL.lav)
 		slot.TextXAlignment = Enum.TextXAlignment.Left
+		if def.Season then
+			local lim = new("Frame", { Size = UDim2.fromOffset(84, 24), Position = UDim2.new(1, -78, 0, -8), BackgroundColor3 = Color3.fromRGB(120, 190, 255), ZIndex = 3 }, card)
+			corner(lim, 12)
+			local lt = label(lim, "❄ きかんげんてい", UDim2.fromScale(1, 1), UDim2.new(), 13, Color3.new(1, 1, 1))
+			lt.TextScaled = true
+			lt.ZIndex = 4
+		end
 		local icon = Img.Costume and Img.Costume[def.Id]
 		if icon then
-			new("ImageLabel", { Size = UDim2.fromOffset(110, 110), Position = UDim2.fromOffset(25, 22), BackgroundTransparency = 1, Image = icon, ScaleType = Enum.ScaleType.Fit }, card)
+			new("ImageLabel", { Size = UDim2.fromOffset(100, 100), Position = UDim2.fromOffset(13, 26), BackgroundTransparency = 1, Image = icon, ScaleType = Enum.ScaleType.Fit }, card)
 		else
-			self:costume3d(card, def.Id, UDim2.fromOffset(130, 110), UDim2.fromOffset(15, 22))
+			self:costume3d(card, def.Id, UDim2.fromOffset(110, 110), UDim2.fromOffset(8, 22))
 		end
 		local nm = label(card, def.Name, UDim2.new(1, -10, 0, 28), UDim2.fromOffset(5, 134), 20, COL.ink)
 		nm.TextScaled = true
-		local btn = self:button(card, "", UDim2.new(1, -16, 0, 42), UDim2.fromOffset(8, 164), COL.pink, function()
+		local btn = self:button(card, "", UDim2.new(1, -12, 0, 42), UDim2.fromOffset(6, 164), COL.pink, function()
 			self:_costumeClick(def.Id)
 		end)
 		self.costumeCards[def.Id] = { card = card, stroke = st, btn = btn }
@@ -525,7 +541,7 @@ function UI:refreshCostume()
 	local owned = p.OwnedCostumes or {}
 	local wearing = p.Wearing or {}
 	local lv = self.state.progress and self.state.progress.level or 1
-	for _, def in CostumeConfig.List do
+	for _, def in self.costumeShown do
 		local c = self.costumeCards[def.Id]
 		local lab = c.btn:FindFirstChild("Label") :: TextLabel
 		local on = wearing[def.Slot] == def.Id
@@ -573,10 +589,150 @@ function UI:_costumeClick(id: string)
 			task.wait(0.35)
 			self:_refreshMirror()
 		else
-			local msg = ({ INSUFFICIENT_FUNDS = "コインが たりないよ", LEVEL = ("Lv%d に なったら もらえるよ"):format(def.ReqLevel), IN_MATCH = "バトル中は きがえられないよ" })[r.err or ""]
+			local msg = ({ INSUFFICIENT_FUNDS = "コインが たりないよ", LEVEL = ("Lv%d に なったら もらえるよ"):format(def.ReqLevel), IN_MATCH = "バトル中は きがえられないよ", SEASON = "いまは 買えない きせつの アイテムだよ" })[r.err or ""]
 			self.costumeHint.Text = msg or "いまは できないみたい"
 			self.fx:play("notice")
 		end
+	end)
+end
+
+---------------------------------------------------------------- フォト・キラキラパス・ロビーの文字
+function UI:_buildLobbyExtras()
+	-- 📸 ボタン（フォトスポットの上で 出る）
+	self.photoBtn = self:button(self.root, "📸 しゃしん を とる", UDim2.fromOffset(300, 70), UDim2.new(0.5, -150, 1, -170), COL.pink, function()
+		if self.onPhoto then
+			self.onPhoto()
+		end
+	end)
+	self.photoBtn.Visible = false
+	-- しゃしん中の わく
+	local pf = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 50 }, self.root)
+	self.photoFrame = pf
+	stroke(pf, 16, Color3.new(1, 1, 1))
+	self.photoNum = label(pf, "", UDim2.fromOffset(200, 200), UDim2.new(0.5, -100, 0.5, -100), 150, Color3.new(1, 1, 1), true)
+	self.photoNum.ZIndex = 51
+	local hint = label(pf, "にっこり！ ポーズ！", UDim2.fromOffset(400, 50), UDim2.new(0.5, -200, 0, 40), 36, Color3.new(1, 1, 1), true)
+	hint.ZIndex = 51
+	self.flash = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, ZIndex = 60 }, self.root)
+
+	-- 💎 キラキラパス
+	self.passBtn = self:button(self.top, "💎 キラキラパス", UDim2.fromOffset(190, 52), UDim2.fromOffset(16, 212), Color3.fromRGB(190, 150, 255), function()
+		self:open("pass")
+	end)
+	local f = panel(self.root, UDim2.fromOffset(640, 470), UDim2.fromScale(0.5, 0.53), COL.cream, Vector2.new(0.5, 0.5))
+	f.Name = "Pass"
+	f.Visible = false
+	self.pass = f
+	label(f, "💎 キラキラパス", UDim2.new(1, 0, 0, 50), UDim2.fromOffset(0, 10), 36, Color3.fromRGB(150, 110, 230))
+	self:button(f, "×", UDim2.fromOffset(56, 56), UDim2.new(1, -70, 0, 12), COL.lav, function()
+		f.Visible = false
+	end)
+	local perks = label(f, "✨ ロビーで キラキラの オーラが でるよ（色が えらべる）\n🌈 あたまの上の 名前が にじいろに！\n💖 見た目だけ。つよさは かわらないよ", UDim2.new(1, -60, 0, 120), UDim2.fromOffset(30, 70), 22, COL.ink)
+	perks.TextWrapped = true
+	perks.TextXAlignment = Enum.TextXAlignment.Left
+	perks.TextYAlignment = Enum.TextYAlignment.Top
+	self.passBuy = self:button(f, "Robux で かう", UDim2.fromOffset(300, 66), UDim2.new(0.5, -150, 0, 200), COL.gold, function()
+		local id = GameConfig.Passes.Kirakira
+		if id and id > 0 then
+			pcall(function()
+				game:GetService("MarketplaceService"):PromptGamePassPurchase(player, id)
+			end)
+		end
+	end)
+	self.passNote = label(f, "", UDim2.new(1, -40, 0, 30), UDim2.fromOffset(20, 274), 18, COL.lav)
+	-- オーラの色
+	self.kiraBtns = {}
+	local cl = label(f, "オーラの いろ", UDim2.fromOffset(200, 30), UDim2.fromOffset(30, 310), 22, COL.ink)
+	cl.TextXAlignment = Enum.TextXAlignment.Left
+	for i, k in GameConfig.KiraColors do
+		local b = self:button(f, k.Name, UDim2.fromOffset(92, 52), UDim2.fromOffset(24 + (i - 1) * 100, 348), k.Rainbow and Color3.fromRGB(255, 170, 120) or k.Color, function()
+			if not self.passOwned then
+				return
+			end
+			task.spawn(function()
+				local r = self.net:invoke("UpdateSettings", { KiraColor = i })
+				if r.ok and self.state.profile then
+					self.state.profile.Settings = r.Settings
+					self:refreshPass()
+					self.fx:play("equip")
+				end
+			end)
+		end)
+		self.kiraBtns[i] = b
+	end
+end
+
+function UI:setPasses(owned: any)
+	self.passOwned = owned and owned.Kirakira == true
+	if self.pass and self.pass.Visible then
+		self:refreshPass()
+	end
+end
+
+function UI:refreshPass()
+	local id = GameConfig.Passes.Kirakira
+	local lab = self.passBuy:FindFirstChild("Label") :: TextLabel
+	local sel = self.state.profile and self.state.profile.Settings and self.state.profile.Settings.KiraColor or 1
+	if self.passOwned then
+		lab.Text = "もってるよ ♡"
+		self.passBuy.BackgroundColor3 = COL.mint
+		self.passNote.Text = "したの ボタンで オーラの色を かえられるよ"
+	elseif id and id > 0 then
+		lab.Text = "Robux で かう"
+		self.passBuy.BackgroundColor3 = COL.gold
+		self.passNote.Text = "いちど 買うと ずっと つかえるよ"
+	else
+		lab.Text = "じゅんびちゅう"
+		self.passBuy.BackgroundColor3 = Color3.fromRGB(200, 190, 205)
+		self.passNote.Text = "もうすぐ 買えるように なるよ"
+	end
+	for i, b in self.kiraBtns do
+		local st = b:FindFirstChildOfClass("UIStroke")
+		if st then
+			st.Thickness = (self.passOwned and i == sel) and 7 or 4
+			st.Color = (self.passOwned and i == sel) and COL.ink or Color3.fromRGB(110, 70, 120)
+		end
+		b.BackgroundTransparency = self.passOwned and 0 or 0.5
+	end
+end
+
+function UI:setPhotoButton(on: boolean)
+	self.photoBtn.Visible = on and self.mode ~= "match"
+end
+
+function UI:photoMode(on: boolean)
+	self.photoFrame.Visible = on
+	self.top.Visible = not on and self.mode ~= "match"
+	self.photoBtn.Visible = false
+	self.stampBtn.Visible = not on
+	self:_lobbyVis(not on and self.mode ~= "match" and self.state.myRoom == nil)
+end
+
+function UI:photoCount(t: string)
+	self.photoNum.Text = t
+	if t ~= "" then
+		local sc = self.photoNum:FindFirstChildOfClass("UIScale") or new("UIScale", {}, self.photoNum)
+		sc.Scale = 1.6
+		TweenService:Create(sc, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	end
+end
+
+function UI:hideAll(on: boolean)
+	self.gui.Enabled = not on
+end
+
+function UI:photoFlash()
+	self.flash.BackgroundTransparency = 0
+	TweenService:Create(self.flash, TweenInfo.new(0.6), { BackgroundTransparency = 1 }):Play()
+end
+
+-- 画面の まん中に ふわっと 文字
+function UI:floatText(text: string, color: Color3?)
+	local l = label(self.root, text, UDim2.fromOffset(300, 50), UDim2.new(0.5, -150, 0.5, -120), 40, color or COL.pink, true)
+	l.ZIndex = 30
+	TweenService:Create(l, TweenInfo.new(0.9), { Position = UDim2.new(0.5, -150, 0.5, -190), TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+	task.delay(1, function()
+		l:Destroy()
 	end)
 end
 
@@ -1847,6 +2003,9 @@ function UI:showResults(info: any)
 		end
 	end
 	self.resStats.Text = mine and ("ぽんっ %d回 ／ ぽふっ %d回"):format(mine.KOs, mine.Downs or 0) .. ((mine.TeamBonus or 0) > 0 and ("（チームボーナス +%d）"):format(mine.TeamBonus) or "") or ""
+	if mine and (mine.FriendBonus or 0) > 0 then
+		self.resStats.Text ..= ("　💞なかよし +%d"):format(mine.FriendBonus)
+	end
 	if mine and mine.Xp then
 		self.resStats.Text ..= ("　⭐+%d"):format(mine.Xp)
 	end
@@ -2984,6 +3143,10 @@ function UI:open(which: string)
 	self.settings.Visible = which == "settings"
 	self.missions.Visible = which == "missions"
 	self.costume.Visible = which == "costume"
+	self.pass.Visible = which == "pass"
+	if which == "pass" then
+		self:refreshPass()
+	end
 	if which == "costume" then
 		self:refreshCostume()
 		self:_refreshMirror()
@@ -3011,6 +3174,8 @@ function UI:showMode(mode: string)
 	self.settings.Visible = false
 	self.missions.Visible = false
 	self.costume.Visible = false
+	self.pass.Visible = false
+	self.photoBtn.Visible = false
 	self.login.Visible = self.login.Visible and not inMatch
 	self:_controlVis()
 	self.stampBtn.Visible = true

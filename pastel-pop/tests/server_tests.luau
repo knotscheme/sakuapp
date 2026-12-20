@@ -553,6 +553,66 @@ do
 	check("costume: clear", n == 0)
 end
 
+-------------------------------------------------- ④ なかよし・ポーズ・季節・パス
+do
+	local cel = 0
+	local arenaF = { prepare = function() end, spawn = function() end, returnToLobby = function() end, popDown = function() end, celebrate = function() cel += 1 end }
+	local rooms6 = RoomService.new({ net = net2, clock = clock })
+	local match6 = MatchService.new({ rooms = rooms6, economy = eco4, data = data4, net = net2, arena = arenaF, clock = clock, newId = function() return "FR1" end,
+		isFriend = function(a, uid) return (a.UserId == 801 and uid == 802) or (a.UserId == 802 and uid == 801) end })
+	rooms6.backend = match6:backend()
+	local fp = {}
+	for i = 1, 3 do fp[i] = P(800 + i); data4:load(fp[i]) end
+	rooms6:create(fp[1], 4, 1, 6)
+	for i = 2, 3 do rooms6:join(fp[i], 4); rooms6:setReady(fp[i], true) end
+	rooms6:startNow(fp[1]); T += 4; rooms6:tick()
+	local mf = match6.matches[4]
+	task.wait(0.1)
+	check("friend: flagged", mf and mf.Players[fp[1]].HasFriend and mf.Players[fp[2]].HasFriend and not mf.Players[fp[3]].HasFriend)
+	T = mf.EndsAt + 0.1
+	mf.TeamScore[1] = 1 -- ひきわけだと ポーズなし
+	local res = match6:finish(mf, "time")
+	local fb = {}
+	for _, r in res do fb[r.UserId] = r end
+	check("friend: bonus 10%", fb[801].FriendBonus > 0 and fb[803].FriendBonus == 0, fb[801].FriendBonus)
+	task.wait(0.8)
+	check("celebrate: winners pose", cel >= 1, cel)
+	-- 季節
+	local GC = __req("GameConfig")
+	check("season: winter dec", GC.season(os.time({ year = 2026, month = 12, day = 20, hour = 3 })) ~= nil)
+	check("season: winter jan", GC.season(os.time({ year = 2027, month = 1, day = 10, hour = 3 })) ~= nil)
+	check("season: none in jul", GC.season(os.time({ year = 2026, month = 7, day = 10, hour = 3 })) == nil)
+	local CS = __req("CostumeService")
+	local dS = DataService.new({ store = DataService.memoryStore(), jobId = "S", now = function() return 1 end, wait = function() end })
+	local eS = EconomyService.new({ data = dS, net = net2 })
+	local summer = CS.new({ data = dS, economy = eS, net = net2, now = function() return os.time({ year = 2026, month = 7, day = 10, hour = 3 }) end })
+	local winter = CS.new({ data = dS, economy = eS, net = net2, now = function() return os.time({ year = 2026, month = 12, day = 20, hour = 3 }) end })
+	local su = P(860); dS:load(su); dS:get(su).Coins = 1000
+	check("season: limited locked", summer:buy(su, "snow_beanie").err == "SEASON")
+	check("season: limited ok", winter:buy(su, "snow_beanie").ok)
+	check("season: keep after", summer:wear(su, "snow_beanie", true).ok)
+	-- パス
+	local PS = __req("PassService")
+	GC.Passes.Kirakira = 12345
+	local changes = 0
+	local ownsMap = { [870] = true }
+	local ps = PS.new({ net = net2, owns = function(plr, id) return ownsMap[plr.UserId] == true and id == 12345 end, onChange = function() changes += 1 end })
+	local a, b = P(870), P(871)
+	ps:check(a); ps:check(b)
+	check("pass: owned check", ps:has(a, "Kirakira") and not ps:has(b, "Kirakira") and changes == 2)
+	ps:purchased(b, 12345, true)
+	check("pass: purchase not trusted alone", not ps:has(b, "Kirakira"))
+	ownsMap[871] = true
+	ps:purchased(b, 999, true)
+	check("pass: wrong id ignored", not ps:has(b, "Kirakira"))
+	ps:purchased(b, 12345, true)
+	check("pass: purchase ok", ps:has(b, "Kirakira"))
+	GC.Passes.Kirakira = 0
+	local ps2 = PS.new({ net = net2, owns = function() return true end })
+	ps2:check(a)
+	check("pass: id 0 disabled", not ps2:has(a, "Kirakira"))
+end
+
 -------------------------------------------------- Remote schema
 local D = RR.Defs
 check("remote: JoinRoom -1", not RR.checkArgs(D.JoinRoom, { -1 }, 1))

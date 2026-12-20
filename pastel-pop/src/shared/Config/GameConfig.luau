@@ -19,6 +19,27 @@ local GameConfig = {
 	-- 連続ぽんっ中の子を止めたら +1点（この回数以上の連続）
 	ShutdownStreak = 3,
 	-- ステージに落ちるアイテム
+	-- なかよしボーナス：同じバトルに フレンドがいると コイン +10%
+	FriendBonus = 0.1,
+	-- 勝ったときの ポーズ（Roblox 標準エモート）
+	WinEmotes = { 507770677, 507770239, 507771019 },
+	-- 季節イベント（月/日。ふゆ：12/1〜1/15）
+	Seasons = {
+		{ Id = "winter", Name = "ふゆの まほうまつり", From = { 12, 1 }, To = { 1, 15 } },
+	},
+	-- Robux の ゲームパス（見た目だけ）。0 は まだ無い
+	Passes = {
+		Kirakira = 0,
+	},
+	-- キラキラパスの オーラの色
+	KiraColors = {
+		{ Name = "ピンク", Color = Color3.fromRGB(255, 140, 200) },
+		{ Name = "ゴールド", Color = Color3.fromRGB(255, 215, 90) },
+		{ Name = "ミント", Color = Color3.fromRGB(120, 230, 190) },
+		{ Name = "スカイ", Color = Color3.fromRGB(130, 200, 255) },
+		{ Name = "ラベンダー", Color = Color3.fromRGB(190, 150, 255) },
+		{ Name = "にじいろ", Color = Color3.fromRGB(255, 255, 255), Rainbow = true },
+	},
 	Pickups = {
 		Interval = 10, -- 秒ごとに1つ
 		Max = 3, -- 同時に落ちている最大数
@@ -85,5 +106,20 @@ local GameConfig = {
 		MaxBursts = 10,
 	},
 }
+
+-- いま 開いている 季節イベント（なければ nil）。t は os.time()
+function GameConfig.season(t: number?): any?
+	local d = os.date("!*t", (t or os.time()) + 9 * 3600)
+	local md = d.month * 100 + d.day
+	for _, s in GameConfig.Seasons do
+		local a = s.From[1] * 100 + s.From[2]
+		local b = s.To[1] * 100 + s.To[2]
+		local open = if a <= b then (md >= a and md <= b) else (md >= a or md <= b)
+		if open then
+			return s
+		end
+	end
+	return nil
+end
 
 return GameConfig

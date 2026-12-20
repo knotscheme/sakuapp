@@ -14,6 +14,8 @@ CostumeConfig.List = {
 	{ Id = "angel_wings", Name = "てんしのはね", Slot = "Back", Price = 800, ReqLevel = 1, Icon = "🪽" },
 	{ Id = "fairy_wings", Name = "ようせいのはね", Slot = "Back", Price = 1000, ReqLevel = 3, Icon = "🧚" },
 	{ Id = "halo", Name = "てんしのわっか", Slot = "Float", Price = 0, ReqLevel = 10, Icon = "😇" },
+	-- 季節げんてい（その季節の あいだだけ 買える。買ったら ずっと つかえる）
+	{ Id = "snow_beanie", Name = "ゆきのニットぼう", Slot = "Head", Price = 300, ReqLevel = 1, Icon = "❄️", Season = "winter" },
 }
 
 local byId: { [string]: any } = {}

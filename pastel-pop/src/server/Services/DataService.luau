@@ -32,7 +32,7 @@ function DataService.defaultProfile(): Profile
 		Coins = GameConfig.StartingCoins,
 		OwnedWeapons = { [GameConfig.StarterWeaponId] = true },
 		EquippedWeaponId = GameConfig.StarterWeaponId,
-		Settings = { Sensitivity = 0.5, Volume = 0.7, AimAssist = true, ControlMode = "Tap" },
+		Settings = { Sensitivity = 0.5, Volume = 0.7, AimAssist = true, ControlMode = "Tap", KiraColor = 1 },
 		Stats = { Wins = 0, KOs = 0, Matches = 0 },
 		PityCount = 0,
 		ClaimedMatches = {},
@@ -80,6 +80,7 @@ function DataService.migrate(raw: any): Profile
 		if raw.Settings.ControlMode == "Tap" or raw.Settings.ControlMode == "Shoot" then
 			p.Settings.ControlMode = raw.Settings.ControlMode
 		end
+		p.Settings.KiraColor = math.floor(num(raw.Settings.KiraColor, 1, 1, #GameConfig.KiraColors))
 	end
 	if typeof(raw.Stats) == "table" then
 		p.Stats.Wins = math.floor(num(raw.Stats.Wins, 0, 0, 1e9))

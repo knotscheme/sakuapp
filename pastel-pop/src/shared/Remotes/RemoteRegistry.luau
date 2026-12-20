@@ -108,6 +108,8 @@ local Defs: { [string]: Def } = {
 	SpecialFx = { kind = "event", dir = "s2c" },
 	MatchEvent = { kind = "event", dir = "s2c" },
 	Progress = { kind = "event", dir = "s2c" },
+	PassState = { kind = "event", dir = "s2c" },
+	LobbyFx = { kind = "event", dir = "s2c" },
 	ProgressEvent = { kind = "event", dir = "s2c" },
 }
 

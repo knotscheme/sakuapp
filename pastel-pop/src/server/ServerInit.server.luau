@@ -21,6 +21,8 @@ local CombatService = require(Services:WaitForChild("CombatService"))
 local ArenaService = require(Services:WaitForChild("ArenaService"))
 local ProgressService = require(Services:WaitForChild("ProgressService"))
 local CostumeService = require(Services:WaitForChild("CostumeService"))
+local PassService = require(Services:WaitForChild("PassService"))
+local MarketplaceService = game:GetService("MarketplaceService")
 local Costume = require(Shared:WaitForChild("Costume"))
 local ProgressConfig = require(Shared:WaitForChild("Config"):WaitForChild("ProgressConfig"))
 
@@ -68,6 +70,37 @@ local progress = ProgressService.new({
 	end,
 })
 match.progress = progress
+
+-- なかよしボーナス（同じバトルの フレンド）
+match.isFriend = function(plr: Player, userId: number): boolean
+	local ok, r = pcall(function()
+		return plr:IsFriendsWith(userId)
+	end)
+	return ok and r == true
+end
+
+-- ロビーの バブル：ぱちん！ → みんなに 見せる＆ミッション
+arena.onBubble = function(plr: Player?, pos: Vector3)
+	net:fireAll("LobbyFx", { k = "bubble", p = pos, u = plr and plr.UserId or 0 })
+	if plr then
+		progress:bump(plr, "Bubbles", 1)
+	end
+end
+
+-- ゲームパス（見た目だけ）
+local pass = PassService.new({
+	net = net,
+	owns = function(plr: Player, id: number): boolean
+		return MarketplaceService:UserOwnsGamePassAsync(plr.UserId, id)
+	end,
+	onChange = function(plr: Player, owned: any)
+		local p = data:get(plr)
+		arena:setKira(plr, owned.Kirakira and p and p.Settings.KiraColor or nil)
+	end,
+})
+MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(plr, id, ok)
+	pass:purchased(plr, id, ok)
+end)
 
 -- きせかえ
 local function applyCostume(plr: Player)
@@ -387,6 +420,15 @@ net:on("UpdateSettings", function(plr, t)
 		end
 		p.Settings.AimAssist = t.AimAssist
 	end
+	if t.KiraColor ~= nil then
+		if not Validate.int(t.KiraColor, 1, #GameConfig.KiraColors) then
+			return { ok = false, err = "BAD_INPUT" }
+		end
+		p.Settings.KiraColor = t.KiraColor
+		if pass:has(plr, "Kirakira") then
+			arena:setKira(plr, t.KiraColor)
+		end
+	end
 	data:markDirty(plr)
 	return { ok = true, Settings = p.Settings }
 end)
@@ -488,6 +530,9 @@ local function onPlayer(plr: Player)
 		})
 		showTitle(plr)
 		applyCostume(plr)
+		task.spawn(function()
+			pass:check(plr)
+		end)
 		progress:send(plr)
 		-- ログインボーナス（すこし待ってから：ロード画面が終わってから出す）
 		task.delay(4, function()
@@ -520,6 +565,8 @@ Players.PlayerRemoving:Connect(function(plr)
 	rooms:flush()
 	lastStamp[plr] = nil
 	arena.titles[plr] = nil
+	arena.inArena[plr] = nil
+	pass:forget(plr)
 	arena.speedToken[plr] = nil
 	net:forget(plr)
 	data:unload(plr)

@@ -12,6 +12,7 @@ local Controllers = script.Parent:WaitForChild("Controllers")
 local FXController = require(Controllers:WaitForChild("FXController"))
 local FPSController = require(Controllers:WaitForChild("FPSController"))
 local UIController = require(Controllers:WaitForChild("UIController"))
+local LobbyController = require(Controllers:WaitForChild("LobbyController"))
 
 local player = Players.LocalPlayer
 local net = RemoteRegistry.client()
@@ -23,7 +24,13 @@ local ctx: any = {
 ctx.fx = FXController.new()
 ctx.fps = FPSController.new(ctx)
 ctx.ui = UIController.new(ctx)
+ctx.lobby = LobbyController.new(ctx)
 local ui, fps, fx, state = ctx.ui, ctx.fps, ctx.fx, ctx.state
+ui.onPhoto = function()
+	task.spawn(function()
+		ctx.lobby:photo()
+	end)
+end
 
 local function applyProfile(p: any)
 	if typeof(p) ~= "table" then
@@ -266,6 +273,19 @@ net:on("ProgressEvent", function(e)
 			task.wait(state.lastResultsAt and 3 or 0)
 			ui:levelUp(e.level or 1, e.title or "", e.newTitle == true)
 		end)
+	end
+end)
+
+net:on("PassState", function(s)
+	if typeof(s) == "table" then
+		state.passes = s.owned
+		ui:setPasses(s.owned)
+	end
+end)
+
+net:on("LobbyFx", function(e)
+	if typeof(e) == "table" and e.k == "bubble" and typeof(e.p) == "Vector3" then
+		ctx.lobby:bubble(e.p, e.u == player.UserId)
 	end
 end)
 

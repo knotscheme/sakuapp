@@ -132,7 +132,9 @@ function ArenaService.new()
 	self.pickups = {} :: { [number]: { [number]: Instance } }
 	self.speedToken = {} :: { [Player]: number }
 	self.titles = {} :: { [Player]: any }
+	self.inArena = {} :: { [Player]: boolean }
 	self.starsOf = nil :: ((Player, string) -> number)?
+	self.onBubble = nil :: ((Player?, Vector3) -> ())?
 	return self
 end
 
@@ -248,7 +250,8 @@ end
 
 -- 頭の上の 称号タグ（ロビーだけ。バトル中は かくれんぼの じゃまに ならないよう 出さない）
 function ArenaService:setTitle(plr: Player, level: number, title: string, color: Color3, rainbow: boolean?)
-	self.titles[plr] = { level = level, title = title, color = color, rainbow = rainbow }
+	local kira = self.titles[plr] and self.titles[plr].kira
+	self.titles[plr] = { level = level, title = title, color = color, rainbow = rainbow, kira = kira }
 	self:applyTitle(plr, true)
 end
 
@@ -268,6 +271,7 @@ function ArenaService:applyTitle(plr: Player, show: boolean)
 		if hum then
 			hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
 		end
+		self:_kiraAura(plr, nil)
 		return
 	end
 	if hum then
@@ -293,6 +297,9 @@ function ArenaService:applyTitle(plr: Player, show: boolean)
 	if t.rainbow then
 		l1:AddTag("PP_RainbowText")
 	end
+	if t.kira then
+		l1.Text = "✨" .. l1.Text .. "✨"
+	end
 	local l2 = Instance.new("TextLabel")
 	l2.Name = "Name"
 	l2.BackgroundTransparency = 1
@@ -305,7 +312,57 @@ function ArenaService:applyTitle(plr: Player, show: boolean)
 	l2.TextStrokeColor3 = Color3.new(1, 1, 1)
 	l2.TextStrokeTransparency = 0
 	l2.Parent = bb
+	if t.kira then
+		l2:AddTag("PP_RainbowText")
+	end
 	bb.Parent = head
+	-- キラキラパス：まわりに キラキラの オーラ
+	self:_kiraAura(plr, t.kira)
+end
+
+function ArenaService:setKira(plr: Player, colorIdx: number?)
+	local t = self.titles[plr]
+	if t then
+		t.kira = colorIdx
+		self:applyTitle(plr, not self.inArena[plr])
+	end
+end
+
+function ArenaService:_kiraAura(plr: Player, colorIdx: number?)
+	local char = plr.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	if not root then
+		return
+	end
+	local old = root:FindFirstChild("PP_Kira")
+	if old then
+		old:Destroy()
+	end
+	local def = colorIdx and GameConfig.KiraColors[colorIdx]
+	if not def then
+		return
+	end
+	local pe = Instance.new("ParticleEmitter")
+	pe.Name = "PP_Kira"
+	pe.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	pe.Rate = 14
+	pe.Lifetime = NumberRange.new(0.8, 1.4)
+	pe.Speed = NumberRange.new(0.5, 1.5)
+	pe.SpreadAngle = Vector2.new(180, 180)
+	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 0.55), NumberSequenceKeypoint.new(1, 0) })
+	pe.LightEmission = 1
+	pe.Acceleration = Vector3.new(0, 1.5, 0)
+	if def.Rainbow then
+		pe.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 120, 180)),
+			ColorSequenceKeypoint.new(0.33, Color3.fromRGB(255, 225, 100)),
+			ColorSequenceKeypoint.new(0.66, Color3.fromRGB(120, 230, 190)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(160, 150, 255)),
+		})
+	else
+		pe.Color = ColorSequence.new(def.Color, Color3.new(1, 1, 1))
+	end
+	pe.Parent = root
 end
 
 -- ロビーで持ちかえたとき：頭の上に名前をちょっとだけ出す
@@ -494,6 +551,7 @@ function ArenaService:buildLobby()
 		self.pads[i] = { img = img, lab = lab, prompt = prompt }
 	end
 	self.lobby = lobby
+	self:_buildLobbyFun(lobby)
 end
 
 function ArenaService:updatePads(rooms: { any })
@@ -928,6 +986,7 @@ function ArenaService:spawn(plr: Player, roomId: number, protect: number?, team:
 		return
 	end
 	self:_setHidden(plr, false)
+	self.inArena[plr] = true
 	self:applyTitle(plr, false)
 	char:PivotTo(self:_pickSpawn(roomId, plr, team))
 	self:setTeamMark(plr, team)
@@ -990,6 +1049,7 @@ function ArenaService:returnToLobby(plr: Player)
 	self:_setHidden(plr, false)
 	self:setTeamMark(plr, nil)
 	self.speedToken[plr] = nil
+	self.inArena[plr] = nil
 	self:applyTitle(plr, true)
 	do
 		local hum = plr.Character and plr.Character:FindFirstChildOfClass("Humanoid")
@@ -1170,6 +1230,186 @@ function ArenaService:setSpeed(plr: Player, ws: number, secs: number)
 		end
 		pe:Destroy()
 	end)
+end
+
+---------------------------------------------------------------- ロビーの あそび（トランポリン・バブル・フォトスポット・季節かざり）
+function ArenaService:_buildLobbyFun(lobby: Folder)
+	local CollectionService = game:GetService("CollectionService")
+	-- トランポリン（はねるのは 手元のキャラ：LobbyController）
+	local tc = Vector3.new(-42, 0, 0)
+	for i, off in { Vector3.new(0, 0, 0), Vector3.new(-9, 0, 8), Vector3.new(-9, 0, -8) } do
+		local pos = tc + off
+		local d = i == 1 and 11 or 8
+		cyl(lobby, "TrampLeg", 1.6, d + 1.2, CFrame.new(pos + Vector3.new(0, 0.8, 0)), rgb(255, 255, 255))
+		local top = cyl(lobby, "Trampoline", 0.4, d, CFrame.new(pos + Vector3.new(0, 1.75, 0)), ({ rgb(255, 140, 195), rgb(170, 150, 255), rgb(120, 215, 190) })[i])
+		top.Material = Enum.Material.Fabric
+		CollectionService:AddTag(top, "PP_Trampoline")
+	end
+	local tsign = part(lobby, "TrampSign", Vector3.new(10, 3, 0.4), CFrame.lookAt(tc + Vector3.new(9, 6, 0), Vector3.new(0, 6, 0)), rgb(255, 255, 255))
+	local function signText(p: BasePart, text: string, col: Color3)
+		local sg = Instance.new("SurfaceGui")
+		sg.Face = Enum.NormalId.Front
+		sg.CanvasSize = Vector2.new(400, 120)
+		sg.LightInfluence = 0
+		sg.Parent = p
+		local l = Instance.new("TextLabel")
+		l.Size = UDim2.fromScale(1, 1)
+		l.BackgroundTransparency = 1
+		l.Font = Enum.Font.FredokaOne
+		l.TextScaled = true
+		l.Text = text
+		l.TextColor3 = col
+		l.Parent = sg
+	end
+	signText(tsign, "ぴょんぴょん トランポリン", rgb(230, 90, 150))
+	cyl(lobby, "SignPole", 5, 0.6, CFrame.new(tc + Vector3.new(9, 2.5, 0)), rgb(255, 170, 205))
+
+	-- バブルマシン（さわると ぱちん！）
+	local bc = Vector3.new(42, 0, 0)
+	self.bubbleCenter = bc
+	cyl(lobby, "BubbleBase", 2, 8, CFrame.new(bc + Vector3.new(0, 1, 0)), rgb(255, 255, 255))
+	local bm = ball(lobby, "BubbleMachine", 5, bc + Vector3.new(0, 4.5, 0), rgb(150, 210, 255))
+	bm.Material = Enum.Material.Glass
+	bm.Transparency = 0.25
+	heart(lobby, 2.5, CFrame.new(bc + Vector3.new(0, 7.6, 0)), rgb(255, 140, 195))
+	local bsign = part(lobby, "BubbleSign", Vector3.new(10, 3, 0.4), CFrame.lookAt(bc + Vector3.new(-9, 6, 0), Vector3.new(0, 6, 0)), rgb(255, 255, 255))
+	signText(bsign, "ぱちぱち バブル", rgb(90, 150, 230))
+	cyl(lobby, "SignPole", 5, 0.6, CFrame.new(bc + Vector3.new(-9, 2.5, 0)), rgb(150, 210, 255))
+	self.bubbles = {} :: { [BasePart]: boolean }
+	self.bubbleFolder = Instance.new("Folder")
+	self.bubbleFolder.Name = "Bubbles"
+	self.bubbleFolder.Parent = lobby
+	task.spawn(function()
+		while lobby.Parent do
+			local n = 0
+			for _ in self.bubbles do
+				n += 1
+			end
+			if n < 14 then
+				self:_spawnBubble()
+			end
+			task.wait(0.9)
+		end
+	end)
+
+	-- フォトスポット（ハートのアーチ）
+	local pc = Vector3.new(32, 0, 55)
+	local pcf = CFrame.lookAt(pc, Vector3.new(0, 0, 0))
+	cyl(lobby, "PhotoStage", 1, 16, CFrame.new(pc + Vector3.new(0, 0.5, 0)), rgb(255, 235, 245))
+	for i = -6, 6 do
+		local a = math.rad(i * 15)
+		local p = pcf * CFrame.new(math.sin(a) * 7.5, 7 + math.cos(a) * 6.5, 3)
+		ball(lobby, "ArchBall", 1.8, p.Position, i % 2 == 0 and rgb(255, 150, 200) or rgb(255, 255, 255))
+	end
+	for _, sx in { -1, 1 } do
+		cyl(lobby, "ArchLeg", 7, 1.4, pcf * CFrame.new(sx * 7.5, 3.5, 3), rgb(255, 170, 205))
+	end
+	heart(lobby, 4, pcf * CFrame.new(0, 14.4, 3), rgb(255, 110, 160))
+	local backdrop = part(lobby, "PhotoBack", Vector3.new(18, 12, 0.5), pcf * CFrame.new(0, 6, 6), rgb(255, 228, 242))
+	signText(backdrop, "📸 マジカル☆フォト", rgb(230, 90, 150))
+	local spot = part(lobby, "PhotoSpot", Vector3.new(6, 0.2, 6), pcf * CFrame.new(0, 1.1, 1), rgb(255, 210, 90))
+	spot.Material = Enum.Material.Neon
+	spot.Transparency = 0.4
+	CollectionService:AddTag(spot, "PP_PhotoSpot")
+
+	-- 季節の かざり
+	local season = GameConfig.season()
+	if season and season.Id == "winter" then
+		local tp = Vector3.new(-31, 0, 54)
+		cyl(lobby, "TreeTrunk", 4, 2.4, CFrame.new(tp + Vector3.new(0, 2, 0)), rgb(170, 120, 90))
+		for i, d in { 16, 12.5, 9, 5.5 } do
+			local cone = part(lobby, "TreeLayer", Vector3.new(d, 4.2, d), CFrame.new(tp + Vector3.new(0, 2.5 + i * 3.4, 0)), rgb(110, 200, 150), Enum.PartType.Ball)
+			cone.Material = Enum.Material.SmoothPlastic
+			for k = 0, 5 do
+				local a = math.rad(k * 60 + i * 20)
+				local o = ball(lobby, "Ornament", 0.9, tp + Vector3.new(math.cos(a) * d * 0.46, 2.3 + i * 3.4, math.sin(a) * d * 0.46), ({ rgb(255, 120, 170), rgb(255, 220, 90), rgb(150, 200, 255) })[k % 3 + 1])
+				o.Material = Enum.Material.Neon
+			end
+		end
+		star(lobby, 3.6, CFrame.lookAt(tp + Vector3.new(0, 18.2, 0), Vector3.new(0, 18.2, 0) + Vector3.new(0, 0, 1)), rgb(255, 225, 80))
+		-- ゆき
+		local sky = part(lobby, "SnowSky", Vector3.new(160, 1, 160), CFrame.new(0, 50, 0), rgb(255, 255, 255))
+		sky.Transparency = 1
+		sky.CanCollide = false
+		sky.CanQuery = false
+		local snow = Instance.new("ParticleEmitter")
+		snow.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		snow.Rate = 60
+		snow.Lifetime = NumberRange.new(10, 14)
+		snow.Speed = NumberRange.new(3, 5)
+		snow.EmissionDirection = Enum.NormalId.Bottom
+		snow.SpreadAngle = Vector2.new(20, 20)
+		snow.Size = NumberSequence.new(0.35)
+		snow.Color = ColorSequence.new(Color3.new(1, 1, 1))
+		snow.LightEmission = 0.6
+		snow.Rotation = NumberRange.new(0, 360)
+		snow.RotSpeed = NumberRange.new(-40, 40)
+		snow.Parent = sky
+		local tsg = part(lobby, "SeasonSign", Vector3.new(12, 3, 0.4), CFrame.lookAt(tp + Vector3.new(0, 3, 10), Vector3.new(0, 3, 0)), rgb(255, 255, 255))
+		signText(tsg, "❄ " .. season.Name .. " ❄", rgb(90, 150, 230))
+	end
+end
+
+function ArenaService:_spawnBubble()
+	local bc = self.bubbleCenter
+	local d = 2.6 + math.random() * 2
+	local cols = { rgb(170, 220, 255), rgb(255, 190, 225), rgb(210, 190, 255), rgb(190, 250, 220) }
+	local start = bc + Vector3.new((math.random() - 0.5) * 6, 6, (math.random() - 0.5) * 6)
+	local b = ball(self.bubbleFolder, "Bubble", d, start, cols[math.random(#cols)])
+	b.Material = Enum.Material.Glass
+	b.Transparency = 0.45
+	b.CanCollide = false
+	b.CanQuery = false
+	self.bubbles[b] = true
+	-- ふわふわ 上へ（ジャンプで とどく高さまで ただよう）
+	local target = start + Vector3.new((math.random() - 0.5) * 34, 1 + math.random() * 7, (math.random() - 0.5) * 34)
+	local tw = game:GetService("TweenService"):Create(b, TweenInfo.new(7 + math.random() * 5, Enum.EasingStyle.Sine), { Position = target })
+	tw:Play()
+	local popped = false
+	local function pop(plr: Player?)
+		if popped then
+			return
+		end
+		popped = true
+		self.bubbles[b] = nil
+		local pos = b.Position
+		b:Destroy()
+		if self.onBubble then
+			self.onBubble(plr, pos)
+		end
+	end
+	b.Touched:Connect(function(o)
+		local plr = Players:GetPlayerFromCharacter(o.Parent)
+		if plr then
+			pop(plr)
+		end
+	end)
+	task.delay(20, function()
+		pop(nil)
+	end)
+end
+
+-- 勝った子の よろこびポーズ（サーバーで再生 → みんなに見える）
+function ArenaService:celebrate(plr: Player)
+	local char = plr.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	local animator = hum and hum:FindFirstChildOfClass("Animator")
+	if not animator then
+		return
+	end
+	local list = GameConfig.WinEmotes
+	local a = Instance.new("Animation")
+	a.AnimationId = "rbxassetid://" .. list[math.random(#list)]
+	local ok, track = pcall(function()
+		return animator:LoadAnimation(a)
+	end)
+	if ok and track then
+		track.Priority = Enum.AnimationPriority.Action
+		track:Play()
+		task.delay(4, function()
+			track:Stop(0.4)
+		end)
+	end
 end
 
 -- 当たり判定用：同じ試合の相手のキャラ

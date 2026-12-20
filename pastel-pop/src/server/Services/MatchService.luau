@@ -58,6 +58,7 @@ function MatchService.new(deps: any)
 	self.net = deps.net
 	self.arena = deps.arena
 	self.progress = deps.progress
+	self.isFriend = deps.isFriend
 	self.combat = deps.combat
 	self.clock = deps.clock or os.clock
 	self.newId = deps.newId or function()
@@ -207,9 +208,27 @@ function MatchService:_add(m: Match, plr: any)
 			Specials = 0,
 			PickupsTaken = 0,
 			Stamps = 0,
+			HasFriend = false,
 		}
 		m.Players[plr] = p
 		table.insert(m.Order, p)
+		-- なかよしボーナス：同じバトルの フレンドを さがす（Web をまつので べつスレッド）
+		if self.isFriend then
+			local others = {}
+			for _, q in m.Order do
+				if q ~= p then
+					table.insert(others, q)
+				end
+			end
+			task.spawn(function()
+				for _, q in others do
+					if self.isFriend(plr, q.UserId) then
+						p.HasFriend = true
+						q.HasFriend = true
+					end
+				end
+			end)
+		end
 	end
 	if self:teamsOn() then
 		-- 人数の少ないチームへ（同じなら点の低いほう＝追いつきやすく）
@@ -606,7 +625,12 @@ function MatchService:computeRewards(m: Match)
 			end
 		end
 		reward += teamBonus
-		table.insert(out, { p = p, Rank = i, Reward = reward, TeamBonus = teamBonus })
+		local friendBonus = 0
+		if (p :: any).HasFriend then
+			friendBonus = math.floor(reward * (GameConfig.FriendBonus or 0))
+			reward += friendBonus
+		end
+		table.insert(out, { p = p, Rank = i, Reward = reward, TeamBonus = teamBonus, FriendBonus = friendBonus })
 	end
 	return out, winner
 end
@@ -658,6 +682,7 @@ function MatchService:finish(m: Match, reason: string)
 			Rank = r.Rank,
 			Reward = r.Reward,
 			TeamBonus = r.TeamBonus,
+			FriendBonus = r.FriendBonus,
 			Team = p.Team,
 			Claimed = claimed,
 		})
@@ -673,6 +698,18 @@ function MatchService:finish(m: Match, reason: string)
 		end
 		if self.arena then
 			self.arena:returnToLobby(plr)
+		end
+	end
+	-- 勝った子は よろこびポーズ（チーム戦は かったチーム、ちがえば 1〜3位）
+	if self.arena and self.arena.celebrate then
+		for _, r in rewards do
+			local q = r.p
+			local won = (winner and winner ~= 0 and q.Team == winner) or (not winner and r.Rank <= 3)
+			if won and not q.Left then
+				task.delay(0.6, function()
+					self.arena:celebrate(q.player)
+				end)
+			end
 		end
 	end
 	if self.net then

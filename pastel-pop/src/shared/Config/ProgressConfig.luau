@@ -17,6 +17,7 @@ ProgressConfig.MissionPool = {
 	{ Id = "Pickup", Text = "アイテムを %dこ ひろおう", Stat = "Pickups", Goal = 3, Reward = 40 },
 	{ Id = "Stamp", Text = "スタンプを %d回 おくろう", Stat = "Stamps", Goal = 3, Reward = 30 },
 	{ Id = "Win", Text = "%d回 かとう（チームか1位）", Stat = "Wins", Goal = 1, Reward = 60 },
+	{ Id = "Bubble", Text = "ロビーで バブルを %dこ わろう", Stat = "Bubbles", Goal = 10, Reward = 30 },
 }
 
 -- けいけんち
