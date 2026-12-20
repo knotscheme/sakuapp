@@ -51,6 +51,7 @@ local function sendState(plr)
 		earned = prof.Earned,
 		made = prof.Made,
 		likes = prof.Likes,
+		cash = prof.Cash,
 		inv = prof.Inventory,
 		up = prof.Upgrades,
 		dye = prof.DyeSel,
@@ -87,6 +88,10 @@ end)
 
 local function toPlot(plr, char)
 	local plot = plots[plr]
+	local hum = char:WaitForChild("Humanoid", 10)
+	if hum then
+		hum.WalkSpeed = Cfg.WALK
+	end
 	local hrp = char:WaitForChild("HumanoidRootPart", 10)
 	if plot and hrp then
 		task.wait(0.15)

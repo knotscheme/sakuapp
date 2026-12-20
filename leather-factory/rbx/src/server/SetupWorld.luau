@@ -342,111 +342,121 @@ function W.slotCF(slot)
 	return CFrame.lookAt(pos, Vector3.zero), a
 end
 
-local STAND_Z = -21
-function W.standX(i)
-	return -24.5 + 7 * (i - 1)
-end
-
 local AWN = { Color3.fromRGB(200, 60, 56), Color3.fromRGB(255, 244, 226) }
+local WALL = Color3.fromRGB(236, 222, 196)
+local WALL2 = Color3.fromRGB(178, 104, 76)
 
+--[[ 工房の 配置（上から 見た図。下が 道路）
+	u = 左→右（0〜1）、v = 奥→手前（0〜1）
+	左はしに 縦長の 革干し場、左奥に 染色・鞣し
+	右に 建物：上の部屋＝工房（奥の壁に ミシン置き×3、右に 作業場×2）
+	           下の部屋＝お店（左上に お金・レジ、左壁に 棚、右に 棚×3）
+	建物の 前に テラス（看板・飾り・道具屋）
+]]
 function W.buildPlot(parent, slot, ownerName, ownerId)
 	local cf, ang = W.slotCF(slot)
 	local m = Instance.new("Model")
 	m.Name = "Plot" .. slot
 	m:SetAttribute("Slot", slot)
 	m:SetAttribute("Owner", ownerId or 0)
-	local function L(x, y, z)
-		return cf * CFrame.new(x, y, z)
+	local PW, PD = Cfg.PLOT_W, Cfg.PLOT_D
+	local function X(u)
+		return -(u - 0.5) * PW
 	end
-	local HW, HD = Cfg.PLOT_W / 2, Cfg.PLOT_D / 2
+	local function Z(v)
+		return (0.5 - v) * PD
+	end
+	local function P(u, v, y)
+		return cf * CFrame.new(X(u), y or 0, Z(v))
+	end
+	local function box(parent2, name, u0, u1, v0, v1, y0, h, col, mat)
+		local sx = math.abs(X(u1) - X(u0))
+		local sz = math.abs(Z(v1) - Z(v0))
+		return part(parent2, name, Vector3.new(math.max(0.2, sx), h, math.max(0.2, sz)), cf * CFrame.new((X(u0) + X(u1)) / 2, y0 + h / 2, (Z(v0) + Z(v1)) / 2), col, mat)
+	end
+	local TU, TV = 1.2 / PW, 1.2 / PD -- 壁の あつさ
+	local FY = 0.9 -- 床の 高さ
 
-	-- 床と 壁
-	part(m, "Floor", Vector3.new(Cfg.PLOT_W, 1, Cfg.PLOT_D), L(0, 0.5, 0), Color3.fromRGB(214, 172, 120), Enum.Material.WoodPlanks)
-	part(m, "ShopFloor", Vector3.new(Cfg.PLOT_W, 0.1, 13), L(0, 1.05, -HD + 6.5), Color3.fromRGB(246, 236, 214), Enum.Material.Marble)
-	part(m, "Step", Vector3.new(Cfg.PLOT_W, 0.5, 2), L(0, 0.25, -HD - 1), Color3.fromRGB(200, 190, 176), Enum.Material.Concrete)
-	part(m, "BackWall", Vector3.new(Cfg.PLOT_W, 16, 1.2), L(0, 8.5, HD - 0.6), Color3.fromRGB(178, 96, 74), Enum.Material.Brick)
-	part(m, "BackTrim", Vector3.new(Cfg.PLOT_W + 0.6, 1, 1.8), L(0, 16.8, HD - 0.6), CREAM, Enum.Material.Wood)
-	for _, sx in { -1, 1 } do
-		part(m, "SideWall", Vector3.new(1.2, 12, 38), L(sx * (HW - 0.6), 6.5, HD - 19), Color3.fromRGB(178, 96, 74), Enum.Material.Brick)
-		part(m, "SideTrim", Vector3.new(1.8, 1, 38.4), L(sx * (HW - 0.6), 12.8, HD - 19), CREAM, Enum.Material.Wood)
-		-- 窓
-		for j = 0, 1 do
-			local w = part(m, "Window", Vector3.new(1.4, 4, 6), L(sx * (HW - 0.6), 7, HD - 10 - j * 14), Color3.fromRGB(170, 220, 255), Enum.Material.Glass)
-			w.Transparency = 0.3
-			part(m, "WinFrame", Vector3.new(1.6, 0.5, 6.6), L(sx * (HW - 0.6), 9.2, HD - 10 - j * 14), CREAM, Enum.Material.Wood)
-		end
-	end
-	-- 壁の 看板（工房の なかの 飾り）
-	local wallSign = part(m, "WallSign", Vector3.new(26, 4.6, 0.4), L(0, 13.2, HD - 1.4), Color3.fromRGB(70, 44, 32), Enum.Material.Wood)
-	local wg = sGui(wallSign, Enum.NormalId.Front, 24)
-	label(wg, "🐮 ぬけがら → 🛁 鞣す → 🎨 染める → 🧵 作る → 🛍 売る", UDim2.fromScale(0.96, 0.7), UDim2.fromScale(0.02, 0.15), CREAM)
+	-- ===== 地面・床 =====
+	box(m, "Yard", 0, 1, 0, 1, 0, 0.6, Color3.fromRGB(206, 182, 136), Enum.Material.Ground)
+	box(m, "Path", 0.1, 0.34, 0.25, 1, 0.6, 0.1, Color3.fromRGB(226, 210, 176), Enum.Material.Cobblestone)
+	box(m, "WorkFloor", 0.36, 0.976, 0.037, 0.346, 0.6, 0.3, Color3.fromRGB(196, 150, 104), Enum.Material.WoodPlanks)
+	box(m, "ShopFloor", 0.36, 0.976, 0.346, 0.773, 0.6, 0.3, Color3.fromRGB(246, 238, 222), Enum.Material.Marble)
+	box(m, "Rug", 0.47, 0.66, 0.48, 0.7, FY, 0.08, Color3.fromRGB(190, 70, 70), Enum.Material.Fabric)
+	box(m, "Terrace", 0.36, 0.976, 0.785, 0.975, 0.6, 0.3, Color3.fromRGB(222, 176, 120), Enum.Material.WoodPlanks)
+	box(m, "Step", 0.36, 0.976, 0.975, 1.0, 0.2, 0.6, Color3.fromRGB(200, 190, 176), Enum.Material.Concrete)
 
-	-- 屋根（しましまの ひさし）と 柱
-	for i = 0, 15 do
-		local x = -HW + 2 + i * 4
-		local a = part(m, "Awning", Vector3.new(4, 0.4, 10), L(x, 13.4, -HD + 4) * CFrame.Angles(math.rad(-16), 0, 0), AWN[i % 2 + 1], Enum.Material.Fabric)
-		a.CanCollide = false
-		local f = part(m, "AwnFlap", Vector3.new(4, 1.2, 0.3), L(x, 11.5, -HD - 0.85), AWN[i % 2 + 1], Enum.Material.Fabric)
-		f.CanCollide = false
+	-- ===== 白い 柵（奥と 左右） =====
+	local fence = Instance.new("Model")
+	fence.Name = "Fence"
+	fence.Parent = m
+	local FC = Color3.fromRGB(250, 248, 240)
+	box(fence, "RailB", 0, 1, 0, TV * 0.5, 2, 0.5, FC, Enum.Material.Wood)
+	box(fence, "RailL", 0, TU * 0.5, 0, 1, 2, 0.5, FC, Enum.Material.Wood)
+	box(fence, "RailR", 1 - TU * 0.5, 1, 0, 1, 2, 0.5, FC, Enum.Material.Wood)
+	for i = 0, 16 do
+		local u = i / 16
+		box(fence, "Picket", u - 0.004, u + 0.004, 0, TV * 0.5, 0, 3.2, FC, Enum.Material.Wood)
 	end
-	for _, sx in { -1, 1 } do
-		cyl(m, "Post", 0.5, 12, L(sx * (HW - 0.8), 6.5, -HD + 0.8), CREAM, Enum.Material.Wood)
+	for i = 0, 14 do
+		local v = i / 14
+		box(fence, "Picket", 0, TU * 0.5, v - 0.005, v + 0.005, 0, 3.2, FC, Enum.Material.Wood)
+		box(fence, "Picket", 1 - TU * 0.5, 1, v - 0.005, v + 0.005, 0, 3.2, FC, Enum.Material.Wood)
 	end
-	-- 店の 看板
-	local sign = part(m, "ShopSign", Vector3.new(34, 5.4, 0.8), L(0, 16.4, -HD - 0.6), Color3.fromRGB(70, 44, 32), Enum.Material.Wood)
-	part(m, "SignTrim", Vector3.new(35, 6.2, 0.6), L(0, 16.4, -HD - 0.3), GOLD, Enum.Material.Metal)
-	local sg = sGui(sign, Enum.NormalId.Front, 22)
-	local nameL = label(sg, (ownerName or "だれか") .. "の レザー工房", UDim2.fromScale(0.94, 0.62), UDim2.fromScale(0.03, 0.06), CREAM)
+
+	-- ===== 建物の 壁 =====
+	local WH = 10
+	local walls = Instance.new("Model")
+	walls.Name = "Walls"
+	walls.Parent = m
+	local function wall(u0, u1, v0, v1, col)
+		box(walls, "Wall", u0, u1, v0, v1, FY, WH, col or WALL, Enum.Material.Plaster)
+		box(walls, "WallTop", u0 - TU * 0.2, u1 + TU * 0.2, v0 - TV * 0.2, v1 + TV * 0.2, FY + WH, 0.6, WALL2, Enum.Material.Wood)
+	end
+	wall(0.36, 0.976, 0.037, 0.037 + TV) -- 奥
+	wall(0.976 - TU, 0.976, 0.037, 0.773) -- 右
+	wall(0.36, 0.36 + TU, 0.037, 0.17) -- 左（工房の 入口の 上）
+	wall(0.36, 0.36 + TU, 0.32, 0.773) -- 左（入口の 下〜お店）
+	wall(0.36, 0.58, 0.346 - TV / 2, 0.346 + TV / 2) -- 工房と お店の しきり
+	wall(0.68, 0.976, 0.346 - TV / 2, 0.346 + TV / 2)
+	wall(0.36, 0.58, 0.773 - TV, 0.773, WALL2) -- お店の 正面
+	wall(0.68, 0.976, 0.773 - TV, 0.773, WALL2)
+	-- 入口の 上の はり
+	box(walls, "Header", 0.58, 0.68, 0.773 - TV, 0.773, FY + 7.5, WH - 7.5, WALL2, Enum.Material.Plaster)
+	box(walls, "Header", 0.58, 0.68, 0.346 - TV / 2, 0.346 + TV / 2, FY + 7.5, WH - 7.5, WALL, Enum.Material.Plaster)
+	box(walls, "Header", 0.36, 0.36 + TU, 0.17, 0.32, FY + 7.5, WH - 7.5, WALL, Enum.Material.Plaster)
+	-- 窓（右の 壁）
+	for _, v in { 0.15, 0.5, 0.66 } do
+		local w = box(walls, "Window", 0.976 - TU * 1.1, 0.976 + TU * 0.1, v - 0.05, v + 0.05, FY + 3.5, 3.6, Color3.fromRGB(170, 220, 255), Enum.Material.Glass)
+		w.Transparency = 0.35
+	end
+	-- 部屋の 名札
+	local function plaque(text, u, v, rot)
+		local p = part(m, "Plaque", Vector3.new(9, 2, 0.3), P(u, v, FY + 8.6) * CFrame.Angles(0, rot or 0, 0), Color3.fromRGB(70, 44, 32), Enum.Material.Wood)
+		label(sGui(p, Enum.NormalId.Front, 24), text, UDim2.fromScale(0.9, 0.8), UDim2.fromScale(0.05, 0.1), GOLD)
+		return p
+	end
+	plaque("↑ 工房", 0.63, 0.346 + TV, 0) -- お店側から 見える
+	plaque("🧵 工房", 0.36 - TU * 0.6, 0.245, -math.pi / 2) -- 外の 入口
+	-- お店の 看板（入口の 上）
+	local shopSign = part(m, "ShopSign", Vector3.new(30, 4.4, 0.6), P(0.63, 0.773 + TV * 0.8, FY + WH + 2.4), Color3.fromRGB(70, 44, 32), Enum.Material.Wood)
+	part(m, "SignTrim", Vector3.new(31, 5.2, 0.4), P(0.63, 0.773 + TV * 0.4, FY + WH + 2.4), GOLD, Enum.Material.Metal)
+	local nameL = label(sGui(shopSign, Enum.NormalId.Front, 22), (ownerName or "だれか") .. "の レザー工房", UDim2.fromScale(0.94, 0.8), UDim2.fromScale(0.03, 0.1), CREAM)
 	nameL.Name = "Name"
-	local likeL = label(sg, "♥ 0", UDim2.fromScale(0.5, 0.28), UDim2.fromScale(0.25, 0.68), Color3.fromRGB(255, 150, 180))
-	likeL.Name = "Likes"
-	local likePost = part(m, "LikePost", Vector3.new(2.4, 4, 2.4), L(HW - 4, 2.5, -HD - 2), Color3.fromRGB(255, 120, 160), Enum.Material.SmoothPlastic)
-	ball(m, "LikeHeart", 2.2, L(HW - 4, 5.4, -HD - 2), Color3.fromRGB(255, 80, 130), Enum.Material.Neon)
-	local likePrompt = prompt(likePost, "いいね！", "このお店")
-	likePrompt.Name = "LikePrompt"
-
-	-- 陳列棚（最大8）
-	local stands = {}
-	for i = 1, 8 do
-		local x = W.standX(i)
-		local base = part(m, "Stand" .. i, Vector3.new(5, 3, 3.4), L(x, 2.5, STAND_Z), WOOD, Enum.Material.WoodPlanks)
-		base:SetAttribute("Stand", i)
-		local top = part(m, "StandTop" .. i, Vector3.new(5.4, 0.4, 3.8), L(x, 4.2, STAND_Z), CREAM, Enum.Material.Marble)
-		local glass = part(m, "StandGlass" .. i, Vector3.new(5.2, 4.4, 3.6), L(x, 6.6, STAND_Z), Color3.fromRGB(220, 240, 255), Enum.Material.Glass)
-		glass.Transparency = 0.82
-		glass.CanCollide = false
-		glass.CastShadow = false
-		local pt = part(m, "PriceTag" .. i, Vector3.new(3.2, 1, 0.2), L(x, 3, STAND_Z - 1.8), CREAM, Enum.Material.SmoothPlastic)
-		local tg = sGui(pt, Enum.NormalId.Front, 40)
-		local tl = label(tg, "", UDim2.fromScale(0.96, 0.9), UDim2.fromScale(0.02, 0.05), Color3.fromRGB(60, 40, 30))
-		tl.Name = "Price"
-		tl:FindFirstChildOfClass("UIStroke"):Destroy()
-		local lock = part(m, "Lock" .. i, Vector3.new(4.6, 2.4, 0.2), L(x, 6.4, STAND_Z - 1.9), Color3.fromRGB(60, 50, 50), Enum.Material.SmoothPlastic)
-		lock.CanCollide = false
-		local lg = sGui(lock, Enum.NormalId.Front, 30)
-		label(lg, "🔒 棚を ふやそう", UDim2.fromScale(0.94, 0.8), UDim2.fromScale(0.03, 0.1), CREAM)
-		local pp = prompt(base, "商品を 並べる", "陳列棚")
-		pp.Name = "ShelfPrompt"
-		stands[i] = {
-			base = base,
-			top = top,
-			glass = glass,
-			tag = tl,
-			lock = lock,
-			prompt = pp,
-			spot = L(x, 5.0, STAND_Z),
-			stop = L(x, 1, -HD - 3.5),
-		}
+	-- ひさし
+	for i = 0, 7 do
+		local u = 0.58 - 0.01 + i * 0.015
+		local a = part(m, "Awning", Vector3.new(0.015 * PW, 0.3, 5), P(u, 0.773 + 2.6 / PD, FY + 8) * CFrame.Angles(math.rad(20), 0, 0), AWN[i % 2 + 1], Enum.Material.Fabric)
+		a.CanCollide = false
 	end
 
-	-- ① 鞣し桶
-	local tanX, rowZ = -20, 12
-	local tub = cyl(m, "Tub", 4.2, 5, L(tanX, 3.5, rowZ), Color3.fromRGB(150, 98, 56), Enum.Material.WoodPlanks)
+	-- ===== ① 鞣し桶（左奥） =====
+	local tub = cyl(m, "Tub", 4, 4.6, P(0.281, 0.105, FY + 2.3), Color3.fromRGB(150, 98, 56), Enum.Material.WoodPlanks)
 	tub:SetAttribute("Station", "tan")
-	for _, y in { 2, 5 } do
-		cyl(m, "TubBand", 4.35, 0.5, L(tanX, y, rowZ), Color3.fromRGB(90, 90, 100), Enum.Material.Metal)
+	for _, y in { 1.4, 3.8 } do
+		cyl(m, "TubBand", 4.15, 0.5, P(0.281, 0.105, FY + y), Color3.fromRGB(90, 90, 100), Enum.Material.Metal)
 	end
-	local liquid = cyl(m, "TubLiquid", 3.8, 0.3, L(tanX, 5.95, rowZ), Color3.fromRGB(150, 110, 60), Enum.Material.Glass)
+	local liquid = cyl(m, "TubLiquid", 3.6, 0.3, P(0.281, 0.105, FY + 4.5), Color3.fromRGB(150, 110, 60), Enum.Material.Glass)
 	liquid.Transparency = 0.15
 	local bub = Instance.new("ParticleEmitter")
 	bub.Name = "Bubbles"
@@ -459,126 +469,252 @@ function W.buildPlot(parent, slot, ownerName, ownerId)
 	bub.Enabled = false
 	bub.EmissionDirection = Enum.NormalId.Right
 	bub.Parent = liquid
-	part(m, "Paddle", Vector3.new(0.4, 7, 0.4), L(tanX + 1.5, 6.5, rowZ) * CFrame.Angles(0, 0, math.rad(20)), WOOD2, Enum.Material.Wood)
-	local tanPP = prompt(tub, "ぬけがらを 入れる", "① 鞣し桶")
+	part(m, "Paddle", Vector3.new(0.4, 6, 0.4), P(0.281 - 0.012, 0.105, FY + 5.5) * CFrame.Angles(0, 0, math.rad(20)), WOOD2, Enum.Material.Wood)
+	local tanPP = prompt(tub, "ぬけがらを 入れる", "① 鞣し")
 	tanPP.Name = "StationPrompt"
 
-	-- ② 染色ラック（色の バケツ＋物干し）
-	local dyeX = 0
-	local rack = part(m, "RackBase", Vector3.new(14, 0.6, 5), L(dyeX, 1.3, rowZ), WOOD2, Enum.Material.Wood)
-	rack:SetAttribute("Station", "dye")
-	for _, sx in { -1, 1 } do
-		part(m, "RackPost", Vector3.new(0.6, 9, 0.6), L(dyeX + sx * 6.6, 5.6, rowZ), WOOD, Enum.Material.Wood)
-	end
-	part(m, "RackBar", Vector3.new(14, 0.5, 0.5), L(dyeX, 10, rowZ), Color3.fromRGB(200, 200, 210), Enum.Material.Metal)
+	-- ===== ② 染色（左奥） =====
+	local vat = box(m, "DyeVat", 0.128, 0.208, 0.05, 0.16, FY, 3.2, Color3.fromRGB(120, 120, 130), Enum.Material.Metal)
+	vat:SetAttribute("Station", "dye")
+	local dyeLiquid = box(m, "DyeLiquid", 0.135, 0.201, 0.058, 0.152, FY + 3.2, 0.12, Color3.fromRGB(150, 96, 56), Enum.Material.Glass)
+	dyeLiquid.Transparency = 0.1
 	for i, c in Cfg.COLORS do
-		local b = cyl(m, "Bucket" .. c.k, 0.8, 1.2, L(dyeX - 6.3 + (i - 1) * 2.1, 2.2, rowZ - 3.2), Color3.fromRGB(200, 200, 210), Enum.Material.Metal)
-		b:SetAttribute("Col", c.k)
-		cyl(m, "Paint" .. c.k, 0.7, 0.1, L(dyeX - 6.3 + (i - 1) * 2.1, 2.82, rowZ - 3.2), c.rgb, Enum.Material.SmoothPlastic)
+		local u = 0.125 + (i - 1) * 0.0145
+		cyl(m, "Bucket" .. c.k, 0.6, 1, P(u, 0.18, FY + 0.5), Color3.fromRGB(210, 210, 220), Enum.Material.Metal)
+		cyl(m, "Paint" .. c.k, 0.5, 0.1, P(u, 0.18, FY + 1.02), c.rgb, Enum.Material.SmoothPlastic)
 	end
-	local sheets = Instance.new("Folder")
-	sheets.Name = "Sheets"
-	sheets.Parent = m
-	local dyePP = prompt(rack, "染めて 干す", "② 染色ラック")
+	local dyePP = prompt(vat, "色を えらんで 染める", "② 染色")
 	dyePP.Name = "StationPrompt"
 
-	-- ③ 作業台（裁断＋縫製）
-	local benchX = 20
-	local bench = part(m, "Bench", Vector3.new(11, 0.8, 6), L(benchX, 4.4, rowZ), Color3.fromRGB(196, 150, 100), Enum.Material.WoodPlanks)
-	bench:SetAttribute("Station", "craft")
-	for _, sx in { -1, 1 } do
-		for _, sz in { -1, 1 } do
-			part(m, "BenchLeg", Vector3.new(0.7, 4, 0.7), L(benchX + sx * 4.8, 2, rowZ + sz * 2.4), WOOD2, Enum.Material.Wood)
-		end
+	-- ===== ③ 革干し場（左はしの 長い 物干し） =====
+	local dry = Instance.new("Model")
+	dry.Name = "DryRack"
+	dry.Parent = m
+	local du = 0.06
+	local rackBase = box(dry, "RackBase", 0.034, 0.087, 0.176, 0.95, 0.6, 0.4, WOOD2, Enum.Material.Wood)
+	rackBase:SetAttribute("Station", "dry")
+	for i = 0, 6 do
+		local v = 0.18 + i * (0.765 / 6)
+		box(dry, "RackPost", du - 0.004, du + 0.004, v - 0.004, v + 0.004, FY, 8, WOOD, Enum.Material.Wood)
 	end
-	part(m, "CutMat", Vector3.new(4.6, 0.1, 3.6), L(benchX - 2.6, 4.85, rowZ), Color3.fromRGB(60, 120, 90), Enum.Material.SmoothPlastic)
-	part(m, "Knife", Vector3.new(0.3, 0.1, 2.2), L(benchX - 2.2, 4.95, rowZ - 0.4) * CFrame.Angles(0, 0.6, 0), Color3.fromRGB(220, 220, 230), Enum.Material.Metal)
-	-- 手縫い：針山と 糸 ／ ミシン（Lv1〜で 出る）
-	local hand = Instance.new("Model")
-	hand.Name = "HandSew"
-	hand.Parent = m
-	ball(hand, "Cushion", 1.4, L(benchX + 2.6, 5.3, rowZ - 1), Color3.fromRGB(230, 80, 90), Enum.Material.Fabric)
-	cyl(hand, "Thread", 0.4, 0.8, L(benchX + 3.8, 5.2, rowZ + 1), Color3.fromRGB(255, 230, 120), Enum.Material.Fabric)
-	local mach = Instance.new("Model")
-	mach.Name = "Machine"
-	mach.Parent = m
-	part(mach, "MBase", Vector3.new(4.4, 0.6, 2.6), L(benchX + 2.4, 5.1, rowZ), Color3.fromRGB(240, 240, 245), Enum.Material.SmoothPlastic)
-	part(mach, "MArm", Vector3.new(0.9, 2.6, 1.6), L(benchX + 4.1, 6.6, rowZ), Color3.fromRGB(240, 240, 245), Enum.Material.SmoothPlastic)
-	part(mach, "MTop", Vector3.new(4, 1, 1.6), L(benchX + 2.6, 8, rowZ), Color3.fromRGB(240, 240, 245), Enum.Material.SmoothPlastic)
-	part(mach, "MHead", Vector3.new(0.8, 1.6, 1.2), L(benchX + 0.9, 7.2, rowZ), Color3.fromRGB(70, 160, 230), Enum.Material.SmoothPlastic)
-	part(mach, "MStripe", Vector3.new(4.02, 0.3, 1.62), L(benchX + 2.6, 8.1, rowZ), Color3.fromRGB(70, 160, 230), Enum.Material.SmoothPlastic)
-	cyl(mach, "MWheel", 0.7, 0.4, L(benchX + 4.7, 7.6, rowZ) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(80, 80, 90), Enum.Material.Metal)
-	local craftPP = prompt(bench, "製品を 作る", "③ 作業台")
-	craftPP.Name = "StationPrompt"
-	local craftSpot = L(benchX - 2.6, 5.4, rowZ)
+	box(dry, "RackBar", du - 0.003, du + 0.003, 0.176, 0.95, FY + 7.6, 0.4, Color3.fromRGB(200, 200, 210), Enum.Material.Metal)
+	local drySheets = Instance.new("Folder")
+	drySheets.Name = "Sheets"
+	drySheets.Parent = m
+	local drySpots = {}
+	for i = 1, 16 do
+		local v = 0.2 + (i - 1) * (0.72 / 15)
+		table.insert(drySpots, P(du, v, FY + 5.4))
+	end
+	local dryLabel = part(m, "DrySign", Vector3.new(0.3, 2, 8), P(du, 0.15, FY + 8.6), Color3.fromRGB(70, 44, 32), Enum.Material.Wood)
+	label(sGui(dryLabel, Enum.NormalId.Left, 24), "③ 革干し場", UDim2.fromScale(0.9, 0.8), UDim2.fromScale(0.05, 0.1), GOLD)
+	label(sGui(dryLabel, Enum.NormalId.Right, 24), "③ 革干し場", UDim2.fromScale(0.9, 0.8), UDim2.fromScale(0.05, 0.1), GOLD)
 
-	-- 道具屋（強化の お店）
-	local kiosk = part(m, "Kiosk", Vector3.new(6, 4, 4), L(-HW + 5, 3, -6), Color3.fromRGB(90, 160, 220), Enum.Material.WoodPlanks)
-	part(m, "KioskTop", Vector3.new(6.6, 0.4, 4.6), L(-HW + 5, 5.2, -6), CREAM, Enum.Material.Wood)
-	for i = 0, 2 do
-		local a = part(m, "KioskRoof", Vector3.new(2.2, 0.3, 5), L(-HW + 3 + i * 2, 9.4, -6), AWN[i % 2 + 1], Enum.Material.Fabric)
-		a.CanCollide = false
-	end
-	for _, sx in { -1, 1 } do
-		part(m, "KioskPost", Vector3.new(0.4, 4, 0.4), L(-HW + 5 + sx * 2.9, 7.2, -7.8), CREAM, Enum.Material.Wood)
-	end
-	local ks = part(m, "KioskSign", Vector3.new(5.6, 1.6, 0.3), L(-HW + 5, 8.3, -8.2), Color3.fromRGB(70, 44, 32), Enum.Material.Wood)
-	label(sGui(ks, Enum.NormalId.Front, 30), "🔧 道具屋", UDim2.fromScale(0.9, 0.8), UDim2.fromScale(0.05, 0.1), GOLD)
-	-- 道具の 飾り（銃・包丁）
-	ball(m, "ShopBall", 1.2, L(-HW + 3.6, 6, -6), CREAM, Enum.Material.Fabric)
-	part(m, "ShopGun", Vector3.new(0.8, 0.8, 2.4), L(-HW + 5.6, 5.9, -6), Color3.fromRGB(255, 150, 190), Enum.Material.SmoothPlastic)
-	local shopPP = prompt(kiosk, "道具を 見る", "道具屋")
-	shopPP.Name = "ShopPrompt"
-
-	-- ベルト（買うと 出る）
-	local belts = {}
-	local function belt(name, a, b)
+	-- ===== ④ 工房の 中：作業場×2・ミシン置き×3 =====
+	local craftSlots = {}
+	local function bench(name, v)
 		local bm = Instance.new("Model")
 		bm.Name = name
-		local d = (b - a)
+		bm.Parent = m
+		local top = box(bm, "Bench", 0.72, 0.95, v - 0.035, v + 0.035, FY + 3.4, 0.7, Color3.fromRGB(206, 160, 108), Enum.Material.WoodPlanks)
+		top:SetAttribute("Station", "craft")
+		for _, uu in { 0.73, 0.94 } do
+			for _, dv in { -0.025, 0.025 } do
+				box(bm, "Leg", uu - 0.004, uu + 0.004, v + dv - 0.004, v + dv + 0.004, FY, 3.4, WOOD2, Enum.Material.Wood)
+			end
+		end
+		box(bm, "CutMat", 0.74, 0.82, v - 0.025, v + 0.025, FY + 4.1, 0.08, Color3.fromRGB(60, 120, 90), Enum.Material.SmoothPlastic)
+		ball(bm, "Cushion", 1.3, P(0.88, v, FY + 4.6), Color3.fromRGB(230, 80, 90), Enum.Material.Fabric)
+		cyl(bm, "Thread", 0.4, 0.8, P(0.91, v + 0.015, FY + 4.5), Color3.fromRGB(255, 230, 120), Enum.Material.Fabric)
+		local pp = prompt(top, "製品を 作る", "④ 作業場")
+		pp.Name = "StationPrompt"
+		return { model = bm, part = top, prompt = pp, spot = P(0.78, v, FY + 4.5) }
+	end
+	local function machine(i, u)
+		local mm = Instance.new("Model")
+		mm.Name = "Mach" .. i
+		mm.Parent = m
+		local tbl = box(mm, "MTable", u - 0.04, u + 0.04, 0.045, 0.1, FY, 3.4, Color3.fromRGB(160, 160, 170), Enum.Material.Metal)
+		tbl:SetAttribute("Station", "craft")
+		local body = Instance.new("Model")
+		body.Name = "Body"
+		body.Parent = mm
+		local c = P(u, 0.072, FY + 3.4)
+		part(body, "MBase", Vector3.new(5, 0.6, 3), c * CFrame.new(0, 0.3, 0), Color3.fromRGB(240, 240, 245))
+		part(body, "MArm", Vector3.new(1, 2.6, 1.6), c * CFrame.new(-1.9, 1.9, 0.3), Color3.fromRGB(240, 240, 245))
+		part(body, "MTop", Vector3.new(4.4, 1, 1.6), c * CFrame.new(-0.3, 3.4, 0.3), Color3.fromRGB(240, 240, 245))
+		part(body, "MHead", Vector3.new(0.8, 1.6, 1.2), c * CFrame.new(1.6, 2.4, 0.3), Color3.fromRGB(70, 160, 230))
+		part(body, "MStripe", Vector3.new(4.42, 0.3, 1.62), c * CFrame.new(-0.3, 3.5, 0.3), Color3.fromRGB(70, 160, 230))
+		cyl(body, "MWheel", 0.7, 0.4, c * CFrame.new(-2.5, 3, 0.3) * CFrame.Angles(0, 0, math.pi / 2), Color3.fromRGB(80, 80, 90), Enum.Material.Metal)
+		local plate = part(mm, "EmptyPlate", Vector3.new(5, 0.1, 3), c * CFrame.new(0, 0.06, 0), Color3.fromRGB(255, 220, 90), Enum.Material.Neon)
+		plate.Transparency = 0.6
+		local pp = prompt(tbl, "製品を 作る", "④ ミシン" .. i)
+		pp.Name = "StationPrompt"
+		return { model = mm, part = tbl, body = body, plate = plate, prompt = pp, spot = c * CFrame.new(0.4, 0.9, -0.9) }
+	end
+	craftSlots[1] = bench("Bench1", 0.081)
+	craftSlots[1].kind = "bench1"
+	craftSlots[2] = bench("Bench2", 0.25)
+	craftSlots[2].kind = "bench2"
+	for i, u in { 0.405, 0.505, 0.61 } do
+		craftSlots[2 + i] = machine(i, u)
+		craftSlots[2 + i].kind = "mach" .. i
+	end
+
+	-- ===== ⑤ お店：お金・レジ =====
+	local cash = box(m, "CashPad", 0.385, 0.46, 0.355, 0.405, FY, 0.4, GOLD, Enum.Material.Neon)
+	cash.Transparency = 0.2
+	local cashBase = box(m, "CashBase", 0.38, 0.465, 0.35, 0.41, 0.6, 0.35, Color3.fromRGB(120, 90, 30), Enum.Material.Metal)
+	cashBase.CanCollide = true
+	local pile = Instance.new("Model")
+	pile.Name = "CoinPile"
+	pile.Parent = m
+	for i = 1, 6 do
+		local c = cyl(pile, "Coin", 1.1, 0.35, P(0.405 + (i % 3) * 0.012, 0.37 + (i // 3) * 0.02, FY + 0.6 + (i % 2) * 0.4), GOLD, Enum.Material.Metal)
+		c.CanCollide = false
+	end
+	local cashBB = Instance.new("BillboardGui")
+	cashBB.Name = "CashBB"
+	cashBB.Size = UDim2.fromScale(9, 3)
+	cashBB.StudsOffsetWorldSpace = Vector3.new(0, 4.5, 0)
+	cashBB.MaxDistance = 60
+	cashBB.LightInfluence = 0
+	cashBB.Parent = cash
+	local cashL = label(cashBB, "💰 0", UDim2.fromScale(1, 1), UDim2.new(), GOLD)
+	cashL.Name = "Amount"
+	local counter = box(m, "Register", 0.47, 0.574, 0.352, 0.405, FY, 3.6, Color3.fromRGB(170, 110, 70), Enum.Material.WoodPlanks)
+	box(m, "CounterTop", 0.466, 0.578, 0.349, 0.409, FY + 3.6, 0.3, CREAM, Enum.Material.Marble)
+	local reg = part(m, "Till", Vector3.new(2.6, 1.6, 2), P(0.522, 0.378, FY + 4.7), Color3.fromRGB(60, 60, 70), Enum.Material.Metal)
+	part(m, "TillScreen", Vector3.new(2, 0.9, 0.2), P(0.522, 0.392, FY + 5.9) * CFrame.Angles(math.rad(-15), 0, 0), Color3.fromRGB(120, 230, 160), Enum.Material.Neon)
+	local regSign = part(m, "RegSign", Vector3.new(5, 1.4, 0.2), P(0.522, 0.409, FY + 2.4), Color3.fromRGB(70, 44, 32), Enum.Material.Wood)
+	label(sGui(regSign, Enum.NormalId.Front, 30), "レジ", UDim2.fromScale(0.9, 0.8), UDim2.fromScale(0.05, 0.1), GOLD)
+	local cashPP = prompt(cash, "お金を 回収", "お金")
+	cashPP.Name = "CashPrompt"
+	cashPP.HoldDuration = 0
+
+	-- ===== ⑥ 陳列棚（右に 3台・左の 壁に 1台、1台に 3つ） =====
+	local stands = {}
+	local shelfModels = {}
+	local function shelf(name, u0, u1, v0, v1, faceRot, stopOff)
+		local sm = Instance.new("Model")
+		sm.Name = name
+		sm.Parent = m
+		local body = box(sm, "ShelfBody", u0, u1, v0, v1, FY, 3.2, WOOD, Enum.Material.WoodPlanks)
+		box(sm, "ShelfTop", u0 - 0.003, u1 + 0.003, v0 - 0.004, v1 + 0.004, FY + 3.2, 0.3, CREAM, Enum.Material.Marble)
+		local pp = prompt(body, "商品を 並べる", "陳列棚")
+		pp.Name = "ShelfPrompt"
+		pp.MaxActivationDistance = 14
+		table.insert(shelfModels, { model = sm, prompt = pp, body = body })
+		local long = math.abs(X(u1) - X(u0)) > math.abs(Z(v1) - Z(v0))
+		for j = 1, 3 do
+			local t = (j - 0.5) / 3
+			local u = long and (u0 + (u1 - u0) * t) or (u0 + u1) / 2
+			local v = long and (v0 + v1) / 2 or (v0 + (v1 - v0) * t)
+			local spot = P(u, v, FY + 3.4) * CFrame.Angles(0, faceRot, 0)
+			local stopP = (spot * CFrame.new(0, 0, -stopOff)).Position
+			local tag = part(sm, "Tag", Vector3.new(2.6, 0.8, 0.15), spot * CFrame.new(0, -1.2, -((long and math.abs(Z(v1) - Z(v0)) or math.abs(X(u1) - X(u0))) / 2 + 0.1)), CREAM)
+			local tl = label(sGui(tag, Enum.NormalId.Front, 40), "", UDim2.fromScale(0.96, 0.9), UDim2.fromScale(0.02, 0.05), Color3.fromRGB(60, 40, 30))
+			tl.Name = "Price"
+			tl:FindFirstChildOfClass("UIStroke"):Destroy()
+			local lock = part(sm, "Lock", Vector3.new(2.2, 1.6, 2.2), spot * CFrame.new(0, 0.9, 0), Color3.fromRGB(90, 80, 80), Enum.Material.SmoothPlastic)
+			lock.CanCollide = false
+			label(sGui(lock, Enum.NormalId.Front, 30), "🔒", UDim2.fromScale(0.9, 0.9), UDim2.fromScale(0.05, 0.05), CREAM)
+			table.insert(stands, { spot = spot, stop = CFrame.new(stopP.X, 0, stopP.Z), tag = tl, lock = lock, shelf = #shelfModels, aisleV = v })
+		end
+	end
+	shelf("Shelf1", 0.692, 0.966, 0.377, 0.45, 0, 5.5)
+	shelf("Shelf2", 0.692, 0.966, 0.536, 0.61, 0, 5.5)
+	shelf("Shelf3", 0.692, 0.966, 0.697, 0.765, math.pi, 5.5)
+	shelf("Shelf4", 0.37, 0.428, 0.45, 0.765, math.pi / 2, 5.5)
+
+	-- ===== テラス：道具屋・いいね・飾り =====
+	local kiosk = box(m, "Kiosk", 0.38, 0.44, 0.83, 0.88, FY, 3.6, Color3.fromRGB(90, 160, 220), Enum.Material.WoodPlanks)
+	box(m, "KioskTop", 0.376, 0.444, 0.826, 0.884, FY + 3.6, 0.3, CREAM, Enum.Material.Wood)
+	for i = 0, 2 do
+		local a = box(m, "KioskRoof", 0.378 + i * 0.022, 0.4 + i * 0.022, 0.82, 0.89, FY + 7.4, 0.25, AWN[i % 2 + 1], Enum.Material.Fabric)
+		a.CanCollide = false
+	end
+	for _, uu in { 0.382, 0.438 } do
+		box(m, "KioskPost", uu - 0.003, uu + 0.003, 0.879, 0.885, FY + 3.6, 3.8, CREAM, Enum.Material.Wood)
+	end
+	local ks = part(m, "KioskSign", Vector3.new(5.4, 1.4, 0.3), P(0.41, 0.888, FY + 6.4), Color3.fromRGB(70, 44, 32), Enum.Material.Wood)
+	label(sGui(ks, Enum.NormalId.Front, 30), "🔧 道具屋", UDim2.fromScale(0.9, 0.8), UDim2.fromScale(0.05, 0.1), GOLD)
+	local shopPP = prompt(kiosk, "道具を 見る", "道具屋")
+	shopPP.Name = "ShopPrompt"
+	local likePost = box(m, "LikePost", 0.92, 0.95, 0.88, 0.915, FY, 3, Color3.fromRGB(255, 120, 160), Enum.Material.SmoothPlastic)
+	ball(m, "LikeHeart", 2.4, P(0.935, 0.897, FY + 4.4), Color3.fromRGB(255, 80, 130), Enum.Material.Neon)
+	local likeSign = part(m, "LikeSign", Vector3.new(5, 1.6, 0.3), P(0.935, 0.92, FY + 1.6), Color3.fromRGB(70, 44, 32), Enum.Material.Wood)
+	local likeL = label(sGui(likeSign, Enum.NormalId.Front, 30), "♥ 0", UDim2.fromScale(0.9, 0.8), UDim2.fromScale(0.05, 0.1), Color3.fromRGB(255, 160, 190))
+	likeL.Name = "Likes"
+	local likePrompt = prompt(likePost, "いいね！", "このお店")
+	likePrompt.Name = "LikePrompt"
+	-- 飾り（植木鉢・ベンチ・ランプ）
+	for _, u in { 0.5, 0.56, 0.8, 0.86 } do
+		cyl(m, "Pot", 1, 1.4, P(u, 0.95, FY + 0.7), Color3.fromRGB(200, 110, 70), Enum.Material.Concrete)
+		ball(m, "Bush", 2.4, P(u, 0.95, FY + 2.2), Color3.fromRGB(80, 160, 80), Enum.Material.Grass)
+	end
+	box(m, "Bench", 0.7, 0.76, 0.86, 0.885, FY + 1.4, 0.4, WOOD, Enum.Material.WoodPlanks)
+	box(m, "BenchBack", 0.7, 0.76, 0.884, 0.89, FY + 1.8, 1.6, WOOD, Enum.Material.WoodPlanks)
+	for _, u in { 0.37, 0.966 } do
+		box(m, "LampPost", u - 0.003, u + 0.003, 0.965, 0.972, FY, 7, Color3.fromRGB(50, 50, 60), Enum.Material.Metal)
+		local lamp = ball(m, "Lamp", 1.4, P(u, 0.968, FY + 7.4), Color3.fromRGB(255, 230, 160), Enum.Material.Neon)
+		local pl = Instance.new("PointLight")
+		pl.Range = 16
+		pl.Brightness = 1.2
+		pl.Color = Color3.fromRGB(255, 220, 160)
+		pl.Parent = lamp
+	end
+
+	-- ===== ベルト（買うと 出る） =====
+	local belts = {}
+	local function belt(name, ua, va, ub, vb)
+		local bm = Instance.new("Model")
+		bm.Name = name
+		local a = Vector3.new(X(ua), 0, Z(va))
+		local b = Vector3.new(X(ub), 0, Z(vb))
+		local d = b - a
 		local len = d.Magnitude
 		local mid = (a + b) / 2
-		local bcf = L(mid.X, 0, mid.Z) * CFrame.lookAt(Vector3.zero, Vector3.new(d.X, 0, d.Z))
-		bcf = bcf + Vector3.new(0, 1.9, 0)
-		part(bm, "Belt", Vector3.new(2.4, 0.4, len), bcf, Color3.fromRGB(50, 50, 58), Enum.Material.Rubber)
+		local bcf = cf * CFrame.new(mid.X, FY + 0.25, mid.Z) * CFrame.lookAt(Vector3.zero, d)
+		local bp = part(bm, "Belt", Vector3.new(2.4, 0.4, len), bcf, Color3.fromRGB(50, 50, 58), Enum.Material.Rubber)
+		bp.CanCollide = false
 		for _, sx in { -1, 1 } do
-			part(bm, "Rail", Vector3.new(0.3, 0.7, len), bcf * CFrame.new(sx * 1.35, 0.1, 0), Color3.fromRGB(255, 200, 60), Enum.Material.Metal)
+			local r = part(bm, "Rail", Vector3.new(0.3, 0.6, len), bcf * CFrame.new(sx * 1.35, 0.1, 0), Color3.fromRGB(255, 200, 60), Enum.Material.Metal)
+			r.CanCollide = false
 		end
 		local n = math.floor(len / 2.4)
 		for i = 0, n - 1 do
 			local z = -len / 2 + 1.2 + i * 2.4
-			wedge(bm, "Chev", Vector3.new(1.4, 0.06, 0.8), bcf * CFrame.new(0, 0.23, -z) * CFrame.Angles(0, math.pi, 0), Color3.fromRGB(255, 220, 90), Enum.Material.Neon)
-		end
-		for i = 0, math.floor(len / 6) do
-			local z = -len / 2 + 1 + i * 6
-			part(bm, "Leg", Vector3.new(1.8, 1.6, 0.4), bcf * CFrame.new(0, -0.9, math.min(z, len / 2 - 1)), Color3.fromRGB(120, 120, 130), Enum.Material.Metal)
+			local c = wedge(bm, "Chev", Vector3.new(1.4, 0.06, 0.8), bcf * CFrame.new(0, 0.23, -z) * CFrame.Angles(0, math.pi, 0), Color3.fromRGB(255, 220, 90), Enum.Material.Neon)
+			c.CanCollide = false
 		end
 		bm.Parent = m
-		belts[name] = { model = bm, a = L(a.X, 2.4, a.Z).Position, b = L(b.X, 2.4, b.Z).Position }
+		belts[name] = { model = bm }
 		return bm
 	end
-	belt("belt1", Vector3.new(tanX + 4.6, 0, rowZ), Vector3.new(dyeX - 7.2, 0, rowZ))
-	belt("belt2", Vector3.new(dyeX + 7.2, 0, rowZ), Vector3.new(benchX - 5.8, 0, rowZ))
-	belt("belt3", Vector3.new(benchX, 0, rowZ - 3.4), Vector3.new(benchX, 0, STAND_Z + 2.4))
+	belt("belt0", 0.15, 0.2, 0.087, 0.2) -- 染色 → 干し場（いつも ある）
+	belt("belt1", 0.281, 0.2, 0.19, 0.2) -- 鞣し → 染色
+	belt("belt2", 0.087, 0.3, 0.7, 0.3) -- 干し場 → 作業場
+	belt("belt3", 0.665, 0.29, 0.665, 0.42) -- 作業場 → お店
 
-	-- 見習いくん（買うと 出る）
+	-- ===== 見習いくん（買うと 出る） =====
 	local appr = W.makePerson(Color3.fromRGB(90, 170, 230), Color3.fromRGB(255, 220, 180), true)
 	appr.Name = "Apprentice"
-	appr:PivotTo(L(tanX - 6, 4.1, rowZ - 1) * CFrame.Angles(0, math.rad(-70), 0))
-	for _, d in appr:GetDescendants() do
-		if d:IsA("BasePart") then
-			d.Anchored = true
-		end
-	end
+	appr:PivotTo(P(0.33, 0.16, FY + 3.3) * CFrame.Angles(0, math.rad(-120), 0))
 	local abb = Instance.new("BillboardGui")
-	abb.Size = UDim2.fromOffset(140, 36)
-	abb.StudsOffset = Vector3.new(0, 5, 0)
-	abb.MaxDistance = 80
+	abb.Size = UDim2.fromScale(6, 1.6)
+	abb.StudsOffset = Vector3.new(0, 4.4, 0)
+	abb.MaxDistance = 60
 	abb.Parent = appr.PrimaryPart
 	label(abb, "見習いくん", UDim2.fromScale(1, 1), UDim2.new(), CREAM)
 	appr.Parent = m
 
 	m.Parent = parent
+
+	-- お客さんの 通り道（入口の 外 → 入口の 中）
+	local doorOut = P(0.63, 0.82).Position
+	local doorIn = P(0.63, 0.72).Position
+	local front = P(0.63, 1.06).Position
 
 	return {
 		model = m,
@@ -586,21 +722,25 @@ function W.buildPlot(parent, slot, ownerName, ownerId)
 		angle = ang,
 		slot = slot,
 		stands = stands,
+		shelves = shelfModels,
 		st = {
 			tan = { part = tub, prompt = tanPP, fx = bub, liquid = liquid },
-			dye = { part = rack, prompt = dyePP, sheets = sheets },
-			craft = { part = bench, prompt = craftPP, spot = craftSpot },
+			dye = { part = vat, prompt = dyePP, liquid = dyeLiquid },
+			dry = { part = rackBase, sheets = drySheets, spots = drySpots },
+			craft = { slots = craftSlots },
 		},
+		cash = { pad = cash, label = cashL, prompt = cashPP, pile = pile },
+		register = P(0.522, 0.45).Position,
+		aisleU = 0.63,
+		P = P,
 		shopPrompt = shopPP,
 		likePrompt = likePrompt,
 		nameLabel = nameL,
 		likeLabel = likeL,
 		belts = belts,
 		appr = appr,
-		hand = hand,
-		mach = mach,
-		spawnCF = L(0, 4, -6),
-		roadA = Vector3.new(math.cos(ang), 0, math.sin(ang)) * Cfg.ROAD_R,
+		spawnCF = P(0.6, 0.88, 4),
+		door = { out = doorOut, inn = doorIn, front = front },
 		hidden = {},
 	}
 end
@@ -616,26 +756,54 @@ local function setShown(model, on, store)
 			d.CanCollide = on and store[d].c or false
 		elseif d:IsA("BillboardGui") or d:IsA("SurfaceGui") then
 			d.Enabled = on
+		elseif d:IsA("ProximityPrompt") then
+			d.Enabled = on
 		end
 	end
+end
+
+-- 作れる 台か（作業場①はいつも、②は 買ったら、ミシンは 台数ぶん）
+function W.slotOwned(kind, up)
+	if kind == "bench1" then
+		return true
+	elseif kind == "bench2" then
+		return (up.bench2 or 0) > 0
+	end
+	local i = tonumber(string.sub(kind, 5))
+	return (up.machine or 0) >= i
 end
 
 -- 強化に 合わせて 工房の 見た目を 変える
 function W.applyLevels(plot, up)
 	for k, b in plot.belts do
-		setShown(b.model, (up[k] or 0) > 0, plot.hidden)
+		setShown(b.model, k == "belt0" or (up[k] or 0) > 0, plot.hidden)
 	end
 	setShown(plot.appr, (up.appr or 0) > 0, plot.hidden)
-	setShown(plot.mach, (up.machine or 0) > 0, plot.hidden)
-	setShown(plot.hand, (up.machine or 0) <= 0, plot.hidden)
+	for _, s in plot.st.craft.slots do
+		local own = W.slotOwned(s.kind, up)
+		s.part:SetAttribute("Off", not own)
+		if s.body then
+			setShown(s.body, own, plot.hidden)
+			s.plate.Transparency = own and 1 or 0.6
+			s.prompt.Enabled = own
+		elseif s.kind == "bench2" then
+			setShown(s.model, own, plot.hidden)
+			-- 買う前も 台は 置いておき、薄く 見せる
+			if not own then
+				for _, d in s.model:GetDescendants() do
+					if d:IsA("BasePart") then
+						d.Transparency = 0.75
+						d.CanCollide = false
+					end
+				end
+			end
+		end
+	end
 	local n = Cfg.shelves(up.shelf or 0)
 	for i, s in plot.stands do
 		local open = i <= n
 		s.lock.Transparency = open and 1 or 0
 		s.lock:FindFirstChildOfClass("SurfaceGui").Enabled = not open
-		s.prompt.Enabled = open
-		s.glass.Transparency = open and 0.82 or 0.55
-		s.base.Color = open and WOOD or Color3.fromRGB(130, 120, 110)
 	end
 end
 
@@ -1024,7 +1192,7 @@ function W.makeGun(lv)
 	tip.Name = "Tip"
 	tip.Position = Vector3.new(0, 0.7, -3.2)
 	tip.Parent = h
-	tool.Grip = CFrame.new(0, -0.2, 0.1)
+	tool.Grip = CFrame.Angles(0, -math.pi / 2, 0) * CFrame.new(0, -0.2, 0.1)
 	return tool
 end
 

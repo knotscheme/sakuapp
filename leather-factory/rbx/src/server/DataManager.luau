@@ -33,6 +33,7 @@ local function fresh()
 		Earned = 0,
 		Made = 0,
 		Likes = 0,
+		Cash = 0, -- レジに たまった お金（お金置き場で 回収）
 		Inventory = {},
 		Upgrades = up,
 		ShopDisplay = {},
@@ -58,6 +59,7 @@ local function fix(v)
 	p.Earned = num(v.Earned)
 	p.Made = num(v.Made)
 	p.Likes = num(v.Likes)
+	p.Cash = num(v.Cash)
 	p.Tut = num(v.Tut, 100)
 	if type(v.Inventory) == "table" then
 		for k, n in v.Inventory do
@@ -75,7 +77,7 @@ local function fix(v)
 		end
 	end
 	if type(v.ShopDisplay) == "table" then
-		for i = 1, 8 do
+		for i = 1, Cfg.SLOTS_MAX do
 			local k = v.ShopDisplay[tostring(i)] or v.ShopDisplay[i]
 			if type(k) == "string" then
 				local q = Cfg.parse(k)

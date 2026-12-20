@@ -3,11 +3,13 @@ local C = {}
 
 -- ================= 世界の 寸法 =================
 C.MEADOW_R = 84 -- もふもふの森（共有の 狩り場）の 半径
-C.ROAD_R = 108 -- お客さんが 歩く 環状道路の 中心半径
+C.ROAD_R = 116 -- お客さんが 歩く 環状道路の 中心半径
 C.ROAD_W = 14
-C.PLOT_R = 152 -- 工房の 中心までの 半径
-C.PLOT_W = 64 -- 工房の 横幅（x）
-C.PLOT_D = 56 -- 工房の 奥行き（z）
+C.PLOT_R = 180 -- 工房の 中心までの 半径
+C.PLOT_W = 96 -- 工房の 横幅（x）
+C.PLOT_D = 84 -- 工房の 奥行き（z）
+C.WALK = 28 -- 歩く速さ（ふつうは 16）
+C.SLOTS_MAX = 12 -- 棚の 置き場の 最大
 C.SLOTS = 8 -- 工房の 数（＝最大人数）
 
 -- ================= もふもふ（動物） =================
@@ -156,18 +158,19 @@ local function list(t)
 		return t[lv + 1] or math.huge
 	end
 end
-C.UP_ORDER = { "gun", "tub", "dye", "knife", "machine", "shelf", "ad", "belt1", "belt2", "belt3", "appr" }
+C.UP_ORDER = { "gun", "tub", "dye", "knife", "machine", "bench2", "shelf", "ad", "belt1", "belt2", "belt3", "appr" }
 C.UP = {
 	gun = { name = "ふわふわ銃", icon = "🔫", max = 15, cost = geo(40, 1.55) },
 	tub = { name = "鞣し桶", icon = "🛁", max = 12, cost = geo(60, 1.6) },
 	dye = { name = "染料セット", icon = "🎨", max = 6, cost = list({ 150, 500, 1500, 4000, 10000, 25000 }) },
 	knife = { name = "革包丁", icon = "🔪", max = 15, cost = geo(80, 1.6) },
 	machine = { name = "ミシン", icon = "🧵", max = 8, cost = list({ 500, 3000, 9000, 22000, 50000, 110000, 240000, 500000 }) },
+	bench2 = { name = "作業場②", icon = "🪑", max = 1, cost = list({ 1200 }) },
 	shelf = { name = "陳列棚", icon = "🛍", max = 4, cost = list({ 300, 1200, 4000, 12000 }) },
 	ad = { name = "お店の宣伝", icon = "📣", max = 12, cost = geo(120, 1.65) },
 	belt1 = { name = "ベルト①　鞣し→染め", icon = "⚙", max = 1, cost = list({ 800 }) },
-	belt2 = { name = "ベルト②　染め→作業台", icon = "⚙", max = 1, cost = list({ 2500 }) },
-	belt3 = { name = "ベルト③　作業台→棚", icon = "⚙", max = 1, cost = list({ 6000 }) },
+	belt2 = { name = "ベルト②　干し場→作業場", icon = "⚙", max = 1, cost = list({ 2500 }) },
+	belt3 = { name = "ベルト③　作業場→棚", icon = "⚙", max = 1, cost = list({ 6000 }) },
 	appr = { name = "見習いくん", icon = "👦", max = 1, cost = list({ 12000 }) },
 }
 
@@ -190,13 +193,24 @@ function C.dyeCap(lv)
 	return 3 + 2 * lv
 end
 function C.dyeTime(lv)
-	return math.max(2, 7 * 0.86 ^ lv)
+	return math.max(1.2, 3 * 0.88 ^ lv)
+end
+-- 革干し場（染めた革を 自動で 干す）
+function C.dryCap(lv)
+	return 6 + 2 * lv
+end
+function C.dryTime(lv)
+	return math.max(2, 6 * 0.88 ^ lv)
 end
 function C.craftTime(prod, mach, knife)
 	return math.max(1, C.PROD[prod].t * 0.86 ^ mach * 0.95 ^ knife)
 end
 function C.shelves(lv)
-	return 4 + lv
+	return math.min(C.SLOTS_MAX, 4 + 2 * lv)
+end
+-- 同時に 作れる 数：作業場①＋作業場②＋ミシン（3台まで）
+function C.craftSlots(up)
+	return 1 + (up.bench2 or 0) + math.min(3, up.machine or 0)
 end
 function C.custEvery(lv)
 	return math.max(2, 9 * 0.9 ^ lv)
@@ -222,20 +236,22 @@ function C.upEffect(k, lv)
 		return string.format("%d枚を %.1f秒で 鞣す", C.tubCap(lv), C.tubTime(lv))
 	elseif k == "dye" then
 		local c = C.COLORS[math.min(#C.COLORS, lv + 1)]
-		return string.format("%sまで 染められる・%d枚 %.1f秒", c.name, C.dyeCap(lv), C.dyeTime(lv))
+		return string.format("%sまで 染められる・速く 乾く", c.name)
 	elseif k == "knife" then
 		return "縫う速さ・いいランクが 出やすい"
 	elseif k == "machine" then
-		local n = ({ "手縫い（ファインまで）", "ミシン：長財布・マスター", "工業ミシン：バッグ・レジェンド" })[math.min(3, lv + 1)]
-		return lv <= 2 and n or ("工業ミシン Lv" .. lv .. "：速い・高ランク")
+		local n = ({ "手縫いだけ（ファインまで）", "ミシン1台：長財布・マスター", "ミシン2台：バッグ・レジェンド", "ミシン3台：同時に 作れる" })[math.min(4, lv + 1)]
+		return lv <= 3 and n or ("ミシン Lv" .. lv .. "：速い・高ランク")
 	elseif k == "shelf" then
-		return "棚が " .. C.shelves(lv) .. "台"
+		return "置ける数 " .. C.shelves(lv) .. "個"
+	elseif k == "bench2" then
+		return "同時に 作れる 数 +1"
 	elseif k == "ad" then
 		return string.format("お客さん %.1f秒ごと", C.custEvery(lv))
 	elseif k == "belt1" then
-		return "鞣し革が 自動で 染色ラックへ"
+		return "鞣し革が 自動で 染色へ"
 	elseif k == "belt2" then
-		return "完成革が 自動で 作業台へ"
+		return "乾いた革が 自動で 作業場へ"
 	elseif k == "belt3" then
 		return "製品が 自動で 棚へ"
 	elseif k == "appr" then

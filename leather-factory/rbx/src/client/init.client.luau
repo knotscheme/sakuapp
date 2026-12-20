@@ -25,7 +25,7 @@ local PINK = Color3.fromRGB(255, 120, 160)
 local GREY = Color3.fromRGB(150, 140, 130)
 local JFONT = Enum.Font.GothamBlack
 
-local S = { money = 0, earned = 0, made = 0, likes = 0, inv = {}, up = {}, dye = "br", prod = "kc", slot = 0, busy = nil, disp = {} }
+local S = { money = 0, earned = 0, made = 0, likes = 0, cash = 0, inv = {}, up = {}, dye = "br", prod = "kc", slot = 0, busy = nil, disp = {} }
 for _, k in Cfg.UP_ORDER do
 	S.up[k] = 0
 end
@@ -188,62 +188,50 @@ local function panel(parent, size, pos, anchor)
 	return f
 end
 
-local verL = txt(ui, "v1", UDim2.fromOffset(60, 14), UDim2.new(0, 8, 1, -6), 11, CREAM, Vector2.new(0, 1))
+local verL = txt(ui, "v2", UDim2.fromOffset(40, 12), UDim2.new(0, 6, 1, -4), 9, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.45
 
--- ================= 左上：お金・もちもの =================
-local moneyBox = panel(ui, UDim2.fromOffset(230, 50), UDim2.fromOffset(14, 12))
-round(moneyBox, 25)
-img(moneyBox, "icCoin", UDim2.fromOffset(40, 40), UDim2.fromOffset(6, 5))
-local moneyL = txt(moneyBox, "0", UDim2.new(1, -56, 1, 0), UDim2.fromOffset(50, 0), 28, GOLD)
+-- ================= 左上：お金・もちもの（小さく まとめる） =================
+local moneyBox = panel(ui, UDim2.fromOffset(176, 40), UDim2.fromOffset(12, 8))
+round(moneyBox, 20)
+img(moneyBox, "icCoin", UDim2.fromOffset(32, 32), UDim2.fromOffset(5, 4))
+local moneyL = txt(moneyBox, "0", UDim2.new(1, -46, 1, 0), UDim2.fromOffset(42, 0), 22, GOLD)
 moneyL.TextXAlignment = Enum.TextXAlignment.Left
 
-local invBox = panel(ui, UDim2.fromOffset(200, 176), UDim2.fromOffset(14, 70))
-txt(invBox, "もちもの", UDim2.new(1, 0, 0, 24), UDim2.fromOffset(0, 4), 17, GOLD)
-local ROWS = {
-	{ k = "H", icon = "🐮", name = "ぬけがら" },
-	{ k = "L", icon = "🟫", name = "鞣し革" },
-	{ k = "F", icon = "🎨", name = "完成革" },
-	{ k = "P", icon = "👜", name = "製品" },
-}
+local CHIPS = { { k = "H", icon = "🐮" }, { k = "L", icon = "🟫" }, { k = "F", icon = "🎨" }, { k = "P", icon = "👜" } }
 local rowL = {}
-for i, r in ROWS do
-	local y = 30 + (i - 1) * 30
-	local bg = frame(invBox, UDim2.new(1, -16, 0, 26), UDim2.fromOffset(8, y), BROWN2)
-	round(bg, 10)
-	local l = txt(bg, r.icon .. " " .. r.name, UDim2.new(1, -60, 1, 0), UDim2.fromOffset(8, 0), 15, CREAM)
-	l.TextXAlignment = Enum.TextXAlignment.Left
-	local n = txt(bg, "0", UDim2.fromOffset(54, 26), UDim2.new(1, -58, 0, 0), 17, CREAM)
-	n.TextXAlignment = Enum.TextXAlignment.Right
-	rowL[r.k] = { n = n, bg = bg }
+for i, c in CHIPS do
+	local f = frame(ui, UDim2.fromOffset(42, 26), UDim2.fromOffset(12 + (i - 1) * 45, 52), BROWN)
+	f.BackgroundTransparency = 0.25
+	round(f, 13)
+	local l = txt(f, c.icon .. "0", UDim2.fromScale(1, 1), UDim2.new(), 13, CREAM)
+	rowL[c.k] = { n = l, bg = f, icon = c.icon }
 end
-local rareL = txt(invBox, "", UDim2.new(1, -16, 0, 22), UDim2.fromOffset(8, 150), 12, Color3.fromRGB(255, 220, 130))
-rareL.TextXAlignment = Enum.TextXAlignment.Left
 
--- ================= 上：次に やること・大口注文・ボス =================
-local guide = panel(ui, UDim2.fromOffset(460, 44), UDim2.new(0.5, 0, 0, 10), Vector2.new(0.5, 0))
-round(guide, 22)
-local guideL = txt(guide, "", UDim2.new(1, -20, 1, 0), UDim2.fromOffset(10, 0), 18, CREAM)
-local orderBar = frame(ui, UDim2.fromOffset(420, 26), UDim2.new(0.5, 0, 0, 60), Color3.fromRGB(60, 40, 90), Vector2.new(0.5, 0))
-orderBar.BackgroundTransparency = 0.15
-round(orderBar, 13)
-local orderL = txt(orderBar, "", UDim2.new(1, -12, 1, 0), UDim2.fromOffset(6, 0), 14, CREAM)
-orderBar.Visible = false
-local bossBar = frame(ui, UDim2.fromOffset(360, 30), UDim2.new(0.5, 0, 0, 92), Color3.fromRGB(60, 30, 20), Vector2.new(0.5, 0))
-round(bossBar, 15)
-stroke(bossBar, 3, GOLD)
+-- ================= 上：次に やること・ボス =================
+local guide = frame(ui, UDim2.fromOffset(380, 30), UDim2.new(0.5, 0, 0, 8), BROWN, Vector2.new(0.5, 0))
+guide.BackgroundTransparency = 0.2
+round(guide, 15)
+local guideL = txt(guide, "", UDim2.new(1, -16, 1, 0), UDim2.fromOffset(8, 0), 14, CREAM)
+guideL.TextScaled = true
+local gsz = Instance.new("UITextSizeConstraint")
+gsz.MaxTextSize = 15
+gsz.Parent = guideL
+local bossBar = frame(ui, UDim2.fromOffset(220, 14), UDim2.new(0.5, 0, 0, 42), Color3.fromRGB(60, 30, 20), Vector2.new(0.5, 0))
+round(bossBar, 7)
 local bossFill = frame(bossBar, UDim2.fromScale(1, 1), UDim2.new(), GOLD)
-round(bossFill, 15)
-txt(bossBar, "👑 もふもふ大ウシ を みんなで うて！", UDim2.fromScale(1, 1), UDim2.new(), 15, CREAM)
+round(bossFill, 7)
+local bossT = txt(bossBar, "👑 ボス", UDim2.fromOffset(60, 14), UDim2.new(0, -64, 0, 0), 12, GOLD)
+bossT.TextXAlignment = Enum.TextXAlignment.Right
 bossBar.Visible = false
 
--- ================= トースト =================
-local toastHolder = frame(ui, UDim2.fromOffset(520, 200), UDim2.new(0.5, 0, 0, 128), Color3.new(), Vector2.new(0.5, 0))
+-- ================= トースト（2つまで） =================
+local toastHolder = frame(ui, UDim2.fromOffset(380, 70), UDim2.new(0.5, 0, 0, 62), Color3.new(), Vector2.new(0.5, 0))
 toastHolder.BackgroundTransparency = 1
 local list = Instance.new("UIListLayout")
 list.HorizontalAlignment = Enum.HorizontalAlignment.Center
-list.Padding = UDim.new(0, 6)
+list.Padding = UDim.new(0, 4)
 list.SortOrder = Enum.SortOrder.LayoutOrder
 list.Parent = toastHolder
 local TOASTCOL = {
@@ -256,54 +244,44 @@ local TOASTCOL = {
 local toastN = 0
 local function toast(s, kind)
 	toastN += 1
-	local f = frame(toastHolder, UDim2.fromOffset(500, 34), UDim2.new(), TOASTCOL[kind or "info"] or BROWN2)
+	local f = frame(toastHolder, UDim2.fromOffset(370, 26), UDim2.new(), TOASTCOL[kind or "info"] or BROWN2)
 	f.LayoutOrder = toastN
-	round(f, 17)
-	stroke(f, 2, CREAM)
-	local l = txt(f, s, UDim2.new(1, -16, 1, 0), UDim2.fromOffset(8, 0), 15, CREAM)
+	f.BackgroundTransparency = 0.1
+	round(f, 13)
+	local l = txt(f, s, UDim2.new(1, -14, 1, 0), UDim2.fromOffset(7, 0), 13, CREAM)
 	l.TextScaled = true
 	local sz = Instance.new("UITextSizeConstraint")
-	sz.MaxTextSize = 16
+	sz.MaxTextSize = 14
 	sz.Parent = l
-	local kids = toastHolder:GetChildren()
 	local frames = {}
-	for _, c in kids do
+	for _, c in toastHolder:GetChildren() do
 		if c:IsA("Frame") then
 			table.insert(frames, c)
 		end
 	end
-	if #frames > 4 then
-		table.sort(frames, function(a, b)
-			return a.LayoutOrder < b.LayoutOrder
-		end)
-		frames[1]:Destroy()
+	table.sort(frames, function(a, b)
+		return a.LayoutOrder < b.LayoutOrder
+	end)
+	while #frames > 2 do
+		table.remove(frames, 1):Destroy()
 	end
-	local sc = Instance.new("UIScale")
-	sc.Scale = 0.6
-	sc.Parent = f
-	TweenService:Create(sc, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
-	task.delay(4, function()
+	task.delay(3.2, function()
 		if f.Parent then
-			TweenService:Create(f, TweenInfo.new(0.4), { BackgroundTransparency = 1 }):Play()
-			TweenService:Create(l, TweenInfo.new(0.4), { TextTransparency = 1 }):Play()
-			task.wait(0.45)
+			TweenService:Create(f, TweenInfo.new(0.3), { BackgroundTransparency = 1 }):Play()
+			TweenService:Create(l, TweenInfo.new(0.3), { TextTransparency = 1 }):Play()
+			task.wait(0.35)
 			f:Destroy()
 		end
 	end)
 end
 
--- ================= 右：ボタン =================
-local shopB = btn(ui, "🔧 道具屋", UDim2.fromOffset(120, 54), UDim2.new(1, -14, 0.5, -60), Color3.fromRGB(80, 150, 220), Vector2.new(1, 0.5), 20)
-local stockB = btn(ui, "🛍 並べる", UDim2.fromOffset(120, 46), UDim2.new(1, -14, 0.5, 0), Color3.fromRGB(230, 120, 70), Vector2.new(1, 0.5), 18)
-local muteB, muteL = btn(ui, "🔊", UDim2.fromOffset(46, 46), UDim2.new(1, -14, 0, 14), BROWN2, Vector2.new(1, 0), 20)
+-- ================= 右：道具屋ボタンだけ =================
+local shopB, shopL = btn(ui, "🔧\n道具屋", UDim2.fromOffset(68, 68), UDim2.new(1, -12, 0.5, -70), Color3.fromRGB(80, 150, 220), Vector2.new(1, 0.5), 15)
+local muteB, muteL = btn(ui, "🔊", UDim2.fromOffset(34, 34), UDim2.new(1, -12, 0, 8), BROWN2, Vector2.new(1, 0), 16)
 muteB.MouseButton1Click:Connect(function()
 	muted = not muted
 	muteL.Text = muted and "🔇" or "🔊"
 	bgm.Volume = muted and 0 or 0.22
-end)
-stockB.MouseButton1Click:Connect(function()
-	sfx("sfx_tap", 0.4)
-	R.Req:FireServer({ t = "stock" })
 end)
 
 -- ================= モーダル（道具屋・染め・作る） =================
@@ -643,7 +621,7 @@ end
 -- ================= 工房の 台の 表示（待ち数・進み） =================
 local plotsF = workspace:WaitForChild("Plots")
 local stationUI = {}
-local ST_NAME = { tan = "① 鞣し桶", dye = "② 染色ラック", craft = "③ 作業台" }
+local ST_ICON = { tan = "🛁", dye = "🎨", dry = "☀", craft = "🧵" }
 
 local function plotOf(inst)
 	local m = inst
@@ -653,6 +631,7 @@ local function plotOf(inst)
 	return m
 end
 
+-- 台の 上の 小さな 進みバー（世界の 大きさで 表示＝近くでも 大きくならない）
 local function addStation(p)
 	local kind = p:GetAttribute("Station")
 	if not kind or stationUI[p] then
@@ -660,23 +639,24 @@ local function addStation(p)
 	end
 	local bb = Instance.new("BillboardGui")
 	bb.Adornee = p
-	bb.Size = UDim2.fromOffset(170, 62)
-	bb.StudsOffsetWorldSpace = Vector3.new(0, kind == "dye" and 10.5 or 7, 0)
-	bb.MaxDistance = 70
+	bb.Size = UDim2.fromScale(5, 1.2)
+	bb.StudsOffsetWorldSpace = Vector3.new(0, kind == "dry" and 9 or 5.5, 0)
+	bb.MaxDistance = 45
 	bb.LightInfluence = 0
 	bb.ResetOnSpawn = false
 	bb.Parent = me.PlayerGui
 	local bg = frame(bb, UDim2.fromScale(1, 1), UDim2.new(), BROWN)
-	bg.BackgroundTransparency = 0.15
-	round(bg, 12)
-	stroke(bg, 2, GOLD)
-	local title = txt(bg, ST_NAME[kind], UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 2), 15, GOLD)
-	local info = txt(bg, "", UDim2.new(1, -8, 0, 16), UDim2.fromOffset(4, 22), 11, CREAM)
-	local barBg = frame(bg, UDim2.new(1, -16, 0, 12), UDim2.fromOffset(8, 42), Color3.fromRGB(40, 26, 20))
-	round(barBg, 6)
+	bg.BackgroundTransparency = 0.25
+	round(bg, 8)
+	local icon = txt(bg, ST_ICON[kind] or "", UDim2.fromScale(0.24, 1), UDim2.new(), 14, CREAM)
+	icon.TextScaled = true
+	local barBg = frame(bg, UDim2.fromScale(0.5, 0.36), UDim2.fromScale(0.26, 0.32), Color3.fromRGB(40, 26, 20))
+	round(barBg, 4)
 	local bar = frame(barBg, UDim2.fromScale(0, 1), UDim2.new(), GREEN)
-	round(bar, 6)
-	stationUI[p] = { bb = bb, info = info, bar = bar, title = title, kind = kind }
+	round(bar, 4)
+	local info = txt(bg, "", UDim2.fromScale(0.22, 1), UDim2.fromScale(0.77, 0), 14, CREAM)
+	info.TextScaled = true
+	stationUI[p] = { bb = bb, info = info, bar = bar, kind = kind }
 	p.AncestryChanged:Connect(function()
 		if not p:IsDescendantOf(workspace) then
 			bb:Destroy()
@@ -792,7 +772,7 @@ local function stationPos(kind)
 		return nil
 	end
 	for _, d in m:GetDescendants() do
-		if d:IsA("BasePart") and d:GetAttribute("Station") == kind then
+		if d:IsA("BasePart") and d:GetAttribute("Station") == kind and not d:GetAttribute("Off") then
 			return d.Position
 		end
 	end
@@ -809,25 +789,29 @@ local function updateGuide()
 	for _ in S.disp do
 		stocked += 1
 	end
-	if c.H > 0 and (S.up.appr or 0) == 0 then
-		text, target = "① ぬけがらを 鞣し桶へ！（近づいて E／タップ）", stationPos("tan")
+	local m = myPlot()
+	local function partPos(name)
+		local p = m and m:FindFirstChild(name, true)
+		return p and p.Position
+	end
+	if (S.cash or 0) > 0 and (c.H + c.L + c.F + c.P == 0 or (S.cash or 0) >= 50) then
+		text, target = "💰 レジの となりで お金を 回収しよう（" .. Cfg.fmt(S.cash) .. "）", partPos("CashPad")
+	elseif c.H > 0 and (S.up.appr or 0) == 0 then
+		text, target = "① ぬけがらを 鞣し桶へ", stationPos("tan")
 	elseif c.L > 0 then
-		text, target = "② 染色ラックで 色を えらんで 染めよう", stationPos("dye")
+		text, target = "② 染色で 色を えらぼう", stationPos("dye")
 	elseif c.F > 0 then
-		text, target = "③ 作業台で 製品を 作ろう", stationPos("craft")
+		text, target = "③ 工房の 作業場で 製品を 作ろう", stationPos("craft")
 	elseif c.P > 0 then
-		text = "④ 陳列棚に 並べよう（右の「並べる」でも OK）"
-		local m = myPlot()
-		local st = m and m:FindFirstChild("Stand1")
-		target = st and st.Position
+		text, target = "④ お店の 棚に 並べよう", partPos("ShelfBody")
 	elseif busy.tan + busy.dye + busy.craft > 0 then
-		text = "工房が 作業中…！ その間に 森で もふもふを うとう"
+		text = "作業中…！ その間に 森で 狩ろう"
 		target = hrp and nearestCreature(hrp.Position)
-	elseif stocked > 0 and c.H == 0 then
-		text = "お客さんが 来るのを 待ちながら 森で 狩ろう！"
+	elseif stocked > 0 then
+		text = "お客さんを 待ちながら 森で 狩ろう"
 		target = hrp and nearestCreature(hrp.Position)
 	else
-		text = "🔫 森の もふもふを ふわふわ銃で うとう！（クリック／タップ）"
+		text = "🔫 森の もふもふを うとう（タップ／クリック）"
 		target = hrp and nearestCreature(hrp.Position)
 	end
 	guideL.Text = text
@@ -844,7 +828,7 @@ local function updateGuide()
 		guidePart.CFrame = CFrame.new(target + Vector3.new(0, 1, 0))
 		local near = (hrp.Position - target).Magnitude < 10
 		beam.Enabled = not near
-		marker.Enabled = true
+		marker.Enabled = not near
 	else
 		beam.Enabled = false
 		marker.Enabled = false
@@ -905,44 +889,19 @@ me:WaitForChild("Backpack").ChildAdded:Connect(hookTool)
 local function refresh()
 	local c = counts()
 	for k, r in rowL do
-		r.n.Text = tostring(c[k])
-		r.bg.BackgroundColor3 = c[k] > 0 and Color3.fromRGB(140, 96, 60) or BROWN2
+		r.n.Text = r.icon .. c[k]
+		r.bg.BackgroundColor3 = c[k] > 0 and Color3.fromRGB(150, 100, 60) or BROWN
 	end
-	-- レアの 内訳
-	local rare = {}
-	for k, n in S.inv do
-		local p = Cfg.parse(k)
-		if p and p.v ~= "n" then
-			rare[p.v] = (rare[p.v] or 0) + n
-		end
-	end
-	local rt = {}
-	for _, v in Cfg.VAR_ORDER do
-		if rare[v] then
-			table.insert(rt, Cfg.VARIANTS[v].name .. "×" .. rare[v])
-		end
-	end
-	rareL.Text = #rt > 0 and ("✨ " .. table.concat(rt, " ")) or ""
 	if modal and next(shopCards) and shopCards.gun and shopCards.gun.b.Parent then
 		refreshShop()
 	end
-end
-
-local function orderText()
-	if not order then
-		orderBar.Visible = false
-		return
-	end
-	orderBar.Visible = true
-	local left = math.max(0, order.ends - os.time())
-	orderL.Text = string.format("📦 大口注文：%sの %s %d/%d（森の まん中へ）のこり %d:%02d", Cfg.COLOR[order.col].name, Cfg.PROD[order.prod].name, order.have, order.need, left // 60, left % 60)
 end
 
 -- ================= サーバーからの 知らせ =================
 R.Msg.OnClientEvent:Connect(function(m)
 	local t = m.t
 	if t == "state" then
-		S.money, S.earned, S.made, S.likes = m.money, m.earned, m.made, m.likes
+		S.money, S.earned, S.made, S.likes, S.cash = m.money, m.earned, m.made, m.likes, m.cash
 		S.inv, S.up, S.dye, S.prod, S.slot, S.busy, S.disp = m.inv or {}, m.up or S.up, m.dye, m.prod, m.slot, m.busy, m.disp or {}
 		refresh()
 	elseif t == "toast" then
@@ -997,10 +956,10 @@ R.Msg.OnClientEvent:Connect(function(m)
 				sfx(m.rank >= 3 and "sfx_perfect" or "sfx_merge", 0.5)
 			end
 		elseif m.w == "tan" then
-			toast("🛁 鞣し革 " .. m.n .. "枚 できた → 染色ラックへ！", "ok")
+			toast("🛁 鞣し革 " .. m.n .. "枚 できた → 染色へ！", "ok")
 			sfx("sfx_merge", 0.4)
-		else
-			toast("🎨 完成革 " .. m.n .. "枚 できた → 作業台へ！", "ok")
+		elseif m.w == "dry" then
+			toast("☀ 革が 乾いた（" .. m.n .. "枚）→ 工房の 作業場へ！", "ok")
 			sfx("sfx_merge", 0.4)
 		end
 	elseif t == "sold" then
@@ -1009,7 +968,7 @@ R.Msg.OnClientEvent:Connect(function(m)
 		floatText(p + Vector3.new(0, 3, 0), "💰+" .. Cfg.fmt(m.price), m.rank >= 3 and GOLD or Color3.fromRGB(255, 240, 150), mine and 32 or 22, 1.6)
 		if mine then
 			burst(p, GOLD, 16, 1, 10)
-			sfx("sfx_coin", 0.55)
+			sfx("sfx_coin", 0.45)
 			if m.rank >= 3 then
 				sfx("sfx_perfect", 0.4)
 			end
@@ -1049,12 +1008,21 @@ R.Msg.OnClientEvent:Connect(function(m)
 			burst(hrp.Position, GOLD, 24, 1.2, 14)
 		end
 	elseif t == "order" then
+		local was = order
 		if m.prod then
-			order = { prod = m.prod, col = m.col, need = m.need, have = m.have, ends = m.ends }
+			order = { prod = m.prod, col = m.col, need = m.need, have = m.have }
+			if not was then
+				toast("📦 大口注文：" .. Cfg.COLOR[m.col].name .. "の " .. Cfg.PROD[m.prod].name .. " ×" .. m.need .. "（森の まん中へ）", "info")
+			end
 		else
 			order = nil
 		end
-		orderText()
+	elseif t == "cash" then
+		local p = Vector3.new(m.x, m.y, m.z)
+		floatText(p + Vector3.new(0, 3, 0), "💰+" .. Cfg.fmt(m.n), GOLD, 34, 1.4)
+		burst(p, GOLD, 30, 1.2, 14)
+		sfx("sfx_count", 0.6)
+		sfx("sfx_coin", 0.5, 1.2)
 	elseif t == "orderDone" then
 		sfx("sfx_hanabi", 0.5)
 	elseif t == "deliver" then
@@ -1099,18 +1067,16 @@ RunService.RenderStepped:Connect(function(dt)
 	-- 台の 進み
 	local now = workspace:GetServerTimeNow()
 	for p, u in stationUI do
-		local q = p:GetAttribute("Q") or 0
-		local t0, t1 = p:GetAttribute("T0") or 0, p:GetAttribute("T1") or 0
-		local working = t1 > 0 and now < t1 + 0.2
-		local a = working and math.clamp((now - t0) / math.max(0.01, t1 - t0), 0, 1) or 0
-		u.bar.Size = UDim2.fromScale(a, 1)
-		local inf = p:GetAttribute("Info") or ""
-		if working and inf ~= "" then
-			u.info.Text = inf .. (q > 0 and ("（待ち " .. q .. "）") or "")
-		elseif q > 0 then
-			u.info.Text = "待ち " .. q
-		else
-			u.info.Text = u.kind == "tan" and "ぬけがらを 入れてね" or (u.kind == "dye" and "鞣し革を 染めるよ" or "完成革で 作るよ")
+		local off = p:GetAttribute("Off")
+		local mine = plotOf(p) == myPlot()
+		u.bb.Enabled = mine and not off
+		if u.bb.Enabled then
+			local q = p:GetAttribute("Q") or 0
+			local t0, t1 = p:GetAttribute("T0") or 0, p:GetAttribute("T1") or 0
+			local working = t1 > 0 and now < t1 + 0.2
+			local a = working and math.clamp((now - t0) / math.max(0.01, t1 - t0), 0, 1) or 0
+			u.bar.Size = UDim2.fromScale(a, 1)
+			u.info.Text = q > 0 and tostring(q) or ""
 		end
 	end
 	-- ボス
@@ -1123,7 +1089,6 @@ RunService.RenderStepped:Connect(function(dt)
 	if guideAcc > 0.25 then
 		guideAcc = 0
 		updateGuide()
-		orderText()
 	end
 end)
 

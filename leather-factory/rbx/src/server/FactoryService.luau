@@ -1,4 +1,4 @@
--- 工房の 4工程：① 鞣す ② 染めて干す ③ 裁断して縫う（④ 並べるは ShopService）
+-- 工房の 工程：① 鞣す → ② 染める → ③ 干す（自動）→ ④ 作業場・ミシンで 作る（同時に 何個も）
 -- どの台も「入れたもの（待ち行列）」を 順に 処理する。ベルトを 買うと 次の台へ 自動で 流れる
 local RunService = game:GetService("RunService")
 local RS = game:GetService("ReplicatedStorage")
@@ -7,12 +7,12 @@ local Cfg = require(RS:WaitForChild("Shared"):WaitForChild("GameConfig"))
 local F = {}
 local ctx
 local D, R, W
-local st = {} -- [plr] = { tan = S, dye = S, craft = S }
+local st = {} -- [plr] = { tan, dye, dry, craft }（craft は slots[i] ごとに 作る）
 local rng = Random.new()
 local BELT_TIME = 1.6
 
 local function newSt()
-	return { q = {}, cur = nil, t0 = 0, t1 = 0, lastIn = 0 }
+	return { q = {}, cur = nil, t0 = 0, t1 = 0, lastIn = 0, slots = {} }
 end
 
 local function qCount(s)
@@ -28,10 +28,11 @@ local function qAdd(s, key, n)
 	if s.q[key] <= 0 then
 		s.q[key] = nil
 	end
-	s.lastIn = os.clock()
+	if n > 0 then
+		s.lastIn = os.clock()
+	end
 end
 
--- 種類の よい順（ゴールデン → クローム → エキゾチック → ふつう）
 local function varRank(key)
 	local p = Cfg.parse(key)
 	return p and Cfg.VARIANTS[p.v].order or 0
@@ -57,46 +58,54 @@ local function takeBest(s, cap)
 	return out
 end
 
--- 台の 上の 表示（画面が 読む）
-local function show(plr, name)
-	local plot = ctx.plots[plr]
-	local s = st[plr] and st[plr][name]
-	if not plot or not s then
-		return
-	end
-	local p = plot.st[name].part
-	p:SetAttribute("Q", qCount(s))
-	p:SetAttribute("T0", s.cur and s.t0 or 0)
-	p:SetAttribute("T1", s.cur and s.t1 or 0)
-	p:SetAttribute("Info", s.cur and s.cur.info or "")
-end
-
 local function stime()
 	return workspace:GetServerTimeNow()
 end
 
--- ===== ① 鞣し桶 =====
+-- 台の 上の 表示（画面が 読む）
+local function setAttrs(p, q, cur, t0, t1)
+	p:SetAttribute("Q", q)
+	p:SetAttribute("T0", cur and t0 or 0)
+	p:SetAttribute("T1", cur and t1 or 0)
+end
+
+local function show(plr, name)
+	local plot = ctx.plots[plr]
+	local me = st[plr]
+	if not plot or not me then
+		return
+	end
+	local s = me[name]
+	if name == "craft" then
+		local q = qCount(s)
+		for i, slot in plot.st.craft.slots do
+			local c = s.slots[i]
+			setAttrs(slot.part, i == 1 and q or 0, c, c and c.t0, c and c.t1)
+		end
+	else
+		setAttrs(plot.st[name].part, qCount(s), s.cur, s.t0, s.t1)
+	end
+end
+
+-- ===== ① 鞣す =====
 local function startTan(plr, prof, s, plot)
-	local cap = Cfg.tubCap(prof.Upgrades.tub)
-	local items = takeBest(s, cap)
+	local items = takeBest(s, Cfg.tubCap(prof.Upgrades.tub))
 	if #items == 0 then
 		return
 	end
 	local out = {}
 	for _, k in items do
-		local p = Cfg.parse(k)
-		table.insert(out, Cfg.kLeather(p.v))
+		table.insert(out, Cfg.kLeather(Cfg.parse(k).v))
 	end
-	s.cur = { out = out, info = #out .. "枚 鞣し中" }
+	s.cur = { out = out }
 	s.t0 = stime()
 	s.t1 = s.t0 + Cfg.tubTime(prof.Upgrades.tub)
 	plot.st.tan.fx.Enabled = true
 end
 
--- ===== ② 染色ラック =====
+-- ===== ② 染める（まれに 化ける） =====
 local function startDye(plr, prof, s, plot)
-	local cap = Cfg.dyeCap(prof.Upgrades.dye)
-	local items = takeBest(s, cap)
+	local items = takeBest(s, Cfg.dyeCap(prof.Upgrades.dye))
 	if #items == 0 then
 		return
 	end
@@ -118,25 +127,30 @@ local function startDye(plr, prof, s, plot)
 		end
 		table.insert(out, Cfg.kFinished(v, col))
 	end
-	s.cur = { out = out, info = Cfg.COLOR[col].name .. "に 染めて 干し中", rare = rare }
+	s.cur = { out = out, rare = rare }
 	s.t0 = stime()
 	s.t1 = s.t0 + Cfg.dyeTime(prof.Upgrades.dye)
-	-- 干してある 革を 見せる
-	local folder = plot.st.dye.sheets
+	plot.st.dye.liquid.Color = Cfg.COLOR[col].rgb
+end
+
+-- ===== ③ 干す（干し場に 並べて 見せる） =====
+local function startDry(plr, prof, s, plot)
+	local items = takeBest(s, math.min(#plot.st.dry.spots, Cfg.dryCap(prof.Upgrades.dye)))
+	if #items == 0 then
+		return
+	end
+	s.cur = { out = items }
+	s.t0 = stime()
+	s.t1 = s.t0 + Cfg.dryTime(prof.Upgrades.dye)
+	local folder = plot.st.dry.sheets
 	folder:ClearAllChildren()
-	local n = math.min(6, #out)
-	for i = 1, n do
-		local p = Cfg.parse(out[i])
-		local x = -5.5 + (i - 1) * (11 / math.max(1, n - 1))
-		if n == 1 then
-			x = 0
-		end
-		local cf = plot.cf * CFrame.new(x, 7.6, 12)
-		local sh = W.part(folder, "Sheet", Vector3.new(1.9, 4.4, 0.15), cf * CFrame.Angles(0, 0, math.rad(rng:NextNumber(-4, 4))), Cfg.lookColor(p.v, p.col), W.matFor(p.v))
+	for i, k in items do
+		local p = Cfg.parse(k)
+		local cf = plot.st.dry.spots[i] * CFrame.Angles(math.rad(rng:NextNumber(-4, 4)), 0, 0)
+		local sh = W.part(folder, "Sheet", Vector3.new(0.15, 4.2, 2.6), cf, Cfg.lookColor(p.v, p.col), W.matFor(p.v))
 		sh.CanCollide = false
-		W.part(folder, "Pin", Vector3.new(0.3, 0.6, 0.3), cf * CFrame.new(-0.6, 2.3, 0), Color3.fromRGB(255, 220, 90))
-		W.part(folder, "Pin", Vector3.new(0.3, 0.6, 0.3), cf * CFrame.new(0.6, 2.3, 0), Color3.fromRGB(255, 220, 90))
-		-- しずく
+		W.part(folder, "Pin", Vector3.new(0.3, 0.6, 0.3), cf * CFrame.new(0, 2.1, -0.8), Color3.fromRGB(255, 220, 90)).CanCollide = false
+		W.part(folder, "Pin", Vector3.new(0.3, 0.6, 0.3), cf * CFrame.new(0, 2.1, 0.8), Color3.fromRGB(255, 220, 90)).CanCollide = false
 		local pe = Instance.new("ParticleEmitter")
 		pe.Texture = "rbxasset://textures/particles/sparkles_main.dds"
 		pe.Color = ColorSequence.new(Cfg.COLOR[p.col].rgb)
@@ -144,12 +158,12 @@ local function startDye(plr, prof, s, plot)
 		pe.Lifetime = NumberRange.new(0.5)
 		pe.Speed = NumberRange.new(0)
 		pe.Acceleration = Vector3.new(0, -20, 0)
-		pe.Rate = 3
+		pe.Rate = 2
 		pe.Parent = sh
 	end
 end
 
--- ===== ③ 作業台 =====
+-- ===== ④ 作る =====
 local function rollRank(prof)
 	local w = Cfg.rankWeights(prof.Upgrades.knife, prof.Upgrades.machine)
 	local total = 0
@@ -166,7 +180,7 @@ local function rollRank(prof)
 	return 1
 end
 
-local function startCraft(plr, prof, s, plot)
+local function startCraft(plr, prof, s, plot, i)
 	if qCount(s) == 0 then
 		return
 	end
@@ -196,8 +210,8 @@ local function startCraft(plr, prof, s, plot)
 		if os.clock() - s.lastIn < 5 then
 			return
 		end
-		for i = sel.i - 1, 1, -1 do
-			local p = Cfg.PRODUCTS[i]
+		for j = sel.i - 1, 1, -1 do
+			local p = Cfg.PRODUCTS[j]
 			if p.mach <= mach then
 				key = bestKey(p.need)
 				if key then
@@ -213,15 +227,9 @@ local function startCraft(plr, prof, s, plot)
 	qAdd(s, key, -prod.need)
 	local fp = Cfg.parse(key)
 	local rank = rollRank(prof)
-	local out = Cfg.kProduct(prod.k, rank, fp.v, fp.col)
-	s.cur = { out = { out }, info = prod.name .. "を 作り中", rank = rank }
-	s.t0 = stime()
-	s.t1 = s.t0 + Cfg.craftTime(prod.k, mach, prof.Upgrades.knife)
+	local t0 = stime()
+	local slot = plot.st.craft.slots[i]
 	-- 作りかけを 台に のせる
-	local old = plot.model:FindFirstChild("Making")
-	if old then
-		old:Destroy()
-	end
 	local m = W.makeProduct(prod.k, 1, fp.v, fp.col)
 	m.Name = "Making"
 	for _, d in m:GetDescendants() do
@@ -229,31 +237,36 @@ local function startCraft(plr, prof, s, plot)
 			d.Anchored = true
 		end
 	end
-	m:PivotTo(plot.st.craft.spot * CFrame.Angles(-math.pi / 2, 0, 0) * CFrame.new(0, 0, 0))
+	m:PivotTo(slot.spot * CFrame.Angles(-math.pi / 2, 0, 0))
 	m.Parent = plot.model
+	s.slots[i] = { out = { Cfg.kProduct(prod.k, rank, fp.v, fp.col) }, rank = rank, t0 = t0, t1 = t0 + Cfg.craftTime(prod.k, mach, prof.Upgrades.knife), model = m }
 end
 
--- できあがり：ベルトが あれば 次の台へ、なければ 持ちものへ
-local function finish(plr, prof, name, s, plot)
-	local cur = s.cur
-	s.cur = nil
+-- ベルトで 次の台へ（届くまでに 退出したら 持ちものへ）
+local function viaBelt(plr, me, plot, belt, outs, toName, info)
+	R.Msg:FireAllClients({ t = "belt", s = plot.slot, b = belt, col = info.col, v = info.v, n = #outs, prod = info.prod })
+	task.delay(BELT_TIME, function()
+		for _, k in outs do
+			if st[plr] == me then
+				if toName == "shop" then
+					ctx.Shop.autoStock(plr, k)
+				else
+					qAdd(me[toName], k, 1)
+				end
+			else
+				D.add(plr, k, 1)
+			end
+		end
+	end)
+end
+
+local function finish(plr, prof, name, s, plot, cur)
 	local up = prof.Upgrades
 	local me = st[plr]
 	if name == "tan" then
 		plot.st.tan.fx.Enabled = false
 		if up.belt1 > 0 then
-			R.Msg:FireAllClients({ t = "belt", s = plot.slot, b = "belt1", col = "leather", n = #cur.out })
-			task.delay(BELT_TIME, function()
-				if st[plr] == me then
-					for _, k in cur.out do
-						qAdd(me.dye, k, 1)
-					end
-				else
-					for _, k in cur.out do
-						D.add(plr, k, 1)
-					end
-				end
-			end)
+			viaBelt(plr, me, plot, "belt1", cur.out, "dye", { col = "leather" })
 		else
 			for _, k in cur.out do
 				D.add(plr, k, 1)
@@ -261,34 +274,26 @@ local function finish(plr, prof, name, s, plot)
 			R.Msg:FireClient(plr, { t = "made", w = "tan", n = #cur.out })
 		end
 	elseif name == "dye" then
-		plot.st.dye.sheets:ClearAllChildren()
 		if cur.rare then
-			ctx.toastAll("🌈 " .. plr.DisplayName .. " の 革が 染めの とちゅうで " .. Cfg.VARIANTS[cur.rare].name .. " に 化けた！", "rare")
+			ctx.toastAll("🌈 " .. plr.DisplayName .. " の 革が " .. Cfg.VARIANTS[cur.rare].name .. " に 化けた！", "rare")
 		end
+		-- 染めた革は いつも 干し場へ
+		local p = Cfg.parse(cur.out[1])
+		viaBelt(plr, me, plot, "belt0", cur.out, "dry", { col = p.col, v = p.v })
+	elseif name == "dry" then
+		plot.st.dry.sheets:ClearAllChildren()
 		if up.belt2 > 0 then
 			local p = Cfg.parse(cur.out[1])
-			R.Msg:FireAllClients({ t = "belt", s = plot.slot, b = "belt2", col = p.col, v = p.v, n = #cur.out })
-			task.delay(BELT_TIME, function()
-				if st[plr] == me then
-					for _, k in cur.out do
-						qAdd(me.craft, k, 1)
-					end
-				else
-					for _, k in cur.out do
-						D.add(plr, k, 1)
-					end
-				end
-			end)
+			viaBelt(plr, me, plot, "belt2", cur.out, "craft", { col = p.col, v = p.v })
 		else
 			for _, k in cur.out do
 				D.add(plr, k, 1)
 			end
-			R.Msg:FireClient(plr, { t = "made", w = "dye", n = #cur.out })
+			R.Msg:FireClient(plr, { t = "made", w = "dry", n = #cur.out })
 		end
 	elseif name == "craft" then
-		local old = plot.model:FindFirstChild("Making")
-		if old then
-			old:Destroy()
+		if cur.model then
+			cur.model:Destroy()
 		end
 		local k = cur.out[1]
 		prof.Made += 1
@@ -298,14 +303,7 @@ local function finish(plr, prof, name, s, plot)
 			ctx.toastAll("🏆 " .. plr.DisplayName .. " が レジェンドの " .. Cfg.PROD[p.prod].name .. " を 作った！", "gold")
 		end
 		if up.belt3 > 0 then
-			R.Msg:FireAllClients({ t = "belt", s = plot.slot, b = "belt3", col = p.col, v = p.v, n = 1, prod = p.prod })
-			task.delay(BELT_TIME, function()
-				if plr.Parent and ctx.plots[plr] == plot then
-					ctx.Shop.autoStock(plr, k)
-				else
-					D.add(plr, k, 1)
-				end
-			end)
+			viaBelt(plr, me, plot, "belt3", { k }, "shop", { col = p.col, v = p.v, prod = p.prod })
 		else
 			D.add(plr, k, 1)
 		end
@@ -313,7 +311,7 @@ local function finish(plr, prof, name, s, plot)
 	ctx.notify(plr)
 end
 
-local START = { tan = startTan, dye = startDye, craft = startCraft }
+local START = { tan = startTan, dye = startDye, dry = startDry }
 
 -- ===== プレイヤーの 操作 =====
 local function moveAll(plr, s, stage)
@@ -337,9 +335,9 @@ function F.loadTan(plr)
 	end
 	local n = moveAll(plr, me.tan, "H")
 	if n == 0 then
-		ctx.toast(plr, "ぬけがらが ないよ！ 森で もふもふを ふわふわ銃で うとう", "info")
+		ctx.toast(plr, "ぬけがらが ないよ！ 森で もふもふを うとう", "info")
 	else
-		ctx.toast(plr, "🛁 ぬけがら " .. n .. "枚を 桶に 入れた", "ok")
+		ctx.toast(plr, "🛁 ぬけがら " .. n .. "枚を 鞣すよ", "ok")
 	end
 	ctx.notify(plr)
 end
@@ -356,12 +354,10 @@ function F.loadDye(plr, col)
 	end
 	prof.DyeSel = col
 	local n = moveAll(plr, me.dye, "L")
-	if n == 0 and qCount(me.dye) == 0 and not me.dye.cur then
-		ctx.toast(plr, "鞣し革が ないよ！ まずは 桶で 鞣そう（色は " .. c.name .. " に 決めたよ）", "info")
-	elseif n > 0 then
-		ctx.toast(plr, "🎨 " .. n .. "枚を " .. c.name .. "に 染めるよ", "ok")
+	if n > 0 then
+		ctx.toast(plr, "🎨 " .. n .. "枚を " .. c.name .. "に 染めるよ → 干し場へ", "ok")
 	else
-		ctx.toast(plr, "🎨 これからの 色を " .. c.name .. " に したよ", "ok")
+		ctx.toast(plr, "🎨 色を " .. c.name .. " に したよ", "ok")
 	end
 	ctx.notify(plr)
 end
@@ -378,17 +374,15 @@ function F.loadCraft(plr, prod)
 	end
 	prof.ProdSel = prod
 	local n = moveAll(plr, me.craft, "F")
-	if n == 0 and qCount(me.craft) == 0 and not me.craft.cur then
-		ctx.toast(plr, "完成革が ないよ！ 染色ラックで 染めよう（作るのは " .. p.name .. " に 決めたよ）", "info")
-	elseif n > 0 then
-		ctx.toast(plr, "🧵 完成革 " .. n .. "枚で " .. p.name .. "を 作るよ（同じ色が " .. p.need .. "枚 いる）", "ok")
+	if n > 0 then
+		ctx.toast(plr, "🧵 " .. p.name .. "を 作るよ（同じ色が " .. p.need .. "枚 いる）", "ok")
 	else
-		ctx.toast(plr, "🧵 これから 作るのは " .. p.name .. " に したよ", "ok")
+		ctx.toast(plr, "🧵 " .. p.name .. " に したよ", "ok")
 	end
 	ctx.notify(plr)
 end
 
--- 画面用：各台の 待ち数
+-- 画面用：作業中の 数
 function F.summary(plr)
 	local me = st[plr]
 	if not me then
@@ -397,11 +391,15 @@ function F.summary(plr)
 	local function busy(s)
 		return qCount(s) + (s.cur and #s.cur.out or 0)
 	end
-	return { tan = busy(me.tan), dye = busy(me.dye), craft = busy(me.craft) }
+	local c = qCount(me.craft)
+	for _ in me.craft.slots do
+		c += 1
+	end
+	return { tan = busy(me.tan), dye = busy(me.dye) + busy(me.dry), craft = c }
 end
 
 function F.join(plr)
-	st[plr] = { tan = newSt(), dye = newSt(), craft = newSt() }
+	st[plr] = { tan = newSt(), dye = newSt(), dry = newSt(), craft = newSt() }
 end
 
 -- 退出：処理中・待ち中の ものは 持ちものに もどす（なくならない）
@@ -411,16 +409,19 @@ function F.flush(plr)
 		return
 	end
 	st[plr] = nil
-	for name, s in me do
+	local prof = D.get(plr)
+	for _, s in me do
 		if s.cur then
 			for _, k in s.cur.out do
 				D.add(plr, k, 1)
 			end
-			if name == "craft" then
-				local prof = D.get(plr)
-				if prof then
-					prof.Made += 1
-				end
+		end
+		for _, c in s.slots do
+			for _, k in c.out do
+				D.add(plr, k, 1)
+			end
+			if prof then
+				prof.Made += 1
 			end
 		end
 		for k, c in s.q do
@@ -433,8 +434,7 @@ function F.init(c)
 	ctx = c
 	D, R, W = c.D, c.R, c.W
 
-	local acc = 0
-	local apprAcc = 0
+	local acc, apprAcc = 0, 0
 	RunService.Heartbeat:Connect(function(dt)
 		acc += dt
 		apprAcc += dt
@@ -451,25 +451,24 @@ function F.init(c)
 			local prof = D.get(plr)
 			local plot = ctx.plots[plr]
 			if prof and plot then
-				-- 見習いくん：ぬけがらを 自動で 桶へ
+				-- 見習いくん：ぬけがらを 自動で 鞣しへ
 				if doAppr and prof.Upgrades.appr > 0 then
-					local n = 0
 					for k in prof.Inventory do
 						local p = Cfg.parse(k)
 						if p and p.s == "H" then
-							n += 1
+							moveAll(plr, me.tan, "H")
+							ctx.notify(plr)
+							break
 						end
 					end
-					if n > 0 then
-						moveAll(plr, me.tan, "H")
-						ctx.notify(plr)
-					end
 				end
-				for _, name in { "tan", "dye", "craft" } do
+				for _, name in { "tan", "dye", "dry" } do
 					local s = me[name]
 					local changed = false
 					if s.cur and t >= s.t1 then
-						finish(plr, prof, name, s, plot)
+						local cur = s.cur
+						s.cur = nil
+						finish(plr, prof, name, s, plot, cur)
 						changed = true
 					end
 					if not s.cur and next(s.q) then
@@ -481,6 +480,26 @@ function F.init(c)
 						s.shownQ = q
 						show(plr, name)
 					end
+				end
+				-- 作る：持っている 台の 数だけ 同時に
+				local s = me.craft
+				local changed = false
+				for i, slot in plot.st.craft.slots do
+					local cur = s.slots[i]
+					if cur and t >= cur.t1 then
+						s.slots[i] = nil
+						finish(plr, prof, "craft", s, plot, cur)
+						changed = true
+					end
+					if not s.slots[i] and next(s.q) and W.slotOwned(slot.kind, prof.Upgrades) then
+						startCraft(plr, prof, s, plot, i)
+						changed = changed or s.slots[i] ~= nil
+					end
+				end
+				local q = qCount(s)
+				if changed or s.shownQ ~= q then
+					s.shownQ = q
+					show(plr, "craft")
 				end
 			end
 		end

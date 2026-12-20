@@ -35,7 +35,7 @@ local function placeModel(plot, i, key)
 	end
 	local h = m.PrimaryPart.Size.Y
 	-- 少し 手前に 傾けて 見せる
-	m:PivotTo(s.spot * CFrame.new(0, h / 2 - 0.6, 0) * CFrame.Angles(math.rad(-12), 0, 0))
+	m:PivotTo(s.spot * CFrame.new(0, h / 2 + 0.2, 0) * CFrame.Angles(math.rad(-12), 0, 0))
 	m.Parent = plot.model
 	shown[plot][i] = m
 	s.tag.Text = "💰" .. Cfg.fmt(Cfg.price(p.prod, p.rank, p.v, p.col))
@@ -82,7 +82,7 @@ function S.stock(plr, quiet)
 		if n > 0 then
 			ctx.toast(plr, "🛍 " .. n .. "個 並べた！ お客さんを 待とう", "ok")
 		elseif #keys == 0 then
-			ctx.toast(plr, "並べる 製品が ないよ！ 作業台で 作ろう", "info")
+			ctx.toast(plr, "並べる 製品が ないよ！ 作業場で 作ろう", "info")
 		else
 			ctx.toast(plr, "棚が いっぱい！ 道具屋で 棚を ふやそう", "info")
 		end
@@ -116,7 +116,7 @@ function S.restore(plr)
 	if not prof or not plot then
 		return
 	end
-	for i = 1, 8 do
+	for i = 1, Cfg.SLOTS_MAX do
 		local k = prof.ShopDisplay[tostring(i)]
 		if k then
 			if i <= openStands(prof) then
@@ -128,6 +128,33 @@ function S.restore(plr)
 		end
 	end
 	plot.likeLabel.Text = "♥ " .. (prof.Likes or 0)
+	S.updCash(plot, prof)
+end
+
+-- お金置き場の 表示
+function S.updCash(plot, prof)
+	local c = prof.Cash or 0
+	plot.cash.label.Text = "💰 " .. Cfg.fmt(c)
+	plot.cash.pad.Transparency = c > 0 and 0.05 or 0.6
+	local n = c <= 0 and 0 or math.clamp(math.floor(math.log10(c + 1) * 1.6), 1, 6)
+	for i, coin in plot.cash.pile:GetChildren() do
+		coin.Transparency = i <= n and 0 or 1
+	end
+end
+
+-- お金を 回収（お金置き場に のる／E）
+local function collect(plr, plot)
+	local prof = D.get(plr)
+	if not prof or (prof.Cash or 0) <= 0 then
+		return
+	end
+	local c = prof.Cash
+	prof.Cash = 0
+	prof.Money += c
+	S.updCash(plot, prof)
+	local p = plot.cash.pad.Position
+	R.Msg:FireClient(plr, { t = "cash", x = p.X, y = p.Y, z = p.Z, n = c })
+	ctx.notify(plr)
 end
 
 -- ================= お客さん =================
@@ -190,15 +217,36 @@ local function walkTo(m, ap, ao, from, to, speed)
 	return to
 end
 
+local function onPlot(plot, pos, u)
+	local l = plot.cf:PointToObjectSpace(pos)
+	return (plot.cf * CFrame.new(-(u - 0.5) * Cfg.PLOT_W, 0, l.Z)).Position
+end
+local CY = 4.2 -- お客さんの 体の 高さ
+
+local function at(p)
+	return Vector3.new(p.X, CY, p.Z)
+end
+
+local function walkPath(m, ap, ao, pts, speed)
+	for i = 2, #pts do
+		if not m.Parent then
+			return
+		end
+		walkTo(m, ap, ao, pts[i - 1], pts[i], speed)
+	end
+end
+
+local reserved = {} -- [plot][i] = true（ほかの お客さんが 向かっている 棚）
+
 local function spawnCustomer(plr, plot)
 	local prof = D.get(plr)
 	if not prof then
 		return
 	end
-	-- 並んでいる 棚から 1つ 選ぶ
+	reserved[plot] = reserved[plot] or {}
 	local choices = {}
 	for i = 1, openStands(prof) do
-		if prof.ShopDisplay[tostring(i)] then
+		if prof.ShopDisplay[tostring(i)] and not reserved[plot][i] then
 			table.insert(choices, i)
 		end
 	end
@@ -206,6 +254,7 @@ local function spawnCustomer(plr, plot)
 		return
 	end
 	local i = choices[rng:NextInteger(1, #choices)]
+	reserved[plot][i] = true
 	custN[plot] = (custN[plot] or 0) + 1
 	local m = W.makePerson()
 	m.Name = "Customer"
@@ -214,13 +263,17 @@ local function spawnCustomer(plr, plot)
 	root.Anchored = false
 	root.CanCollide = false
 	local side = rng:NextNumber() < 0.5 and -1 or 1
-	local a0 = plot.angle + side * 0.3
 	local rr = Cfg.ROAD_R + Cfg.ROAD_W / 2 + 3.5
-	local start = Vector3.new(math.cos(a0) * rr, 3.85, math.sin(a0) * rr)
-	local a1 = plot.angle - side * 0.3
-	local exit = Vector3.new(math.cos(a1) * rr, 3.85, math.sin(a1) * rr)
-	local sp0 = plot.stands[i].stop.Position
-	local stop = Vector3.new(sp0.X, 3.85, sp0.Z)
+	local a0 = plot.angle + side * 0.22
+	local a1 = plot.angle - side * 0.22
+	local start = Vector3.new(math.cos(a0) * rr, CY, math.sin(a0) * rr)
+	local exit = Vector3.new(math.cos(a1) * rr, CY, math.sin(a1) * rr)
+	local stand = plot.stands[i]
+	local stop = at(stand.stop.Position)
+	local aisle = at(onPlot(plot, stop, plot.aisleU))
+	local reg = at(plot.register)
+	local regAisle = at(onPlot(plot, reg, plot.aisleU))
+	local d = plot.door
 	m:PivotTo(CFrame.new(start))
 	local ap, ao = W.mover(root, 1e6)
 	ap.Responsiveness = 30
@@ -228,29 +281,31 @@ local function spawnCustomer(plr, plot)
 	pcall(function()
 		root:SetNetworkOwner(nil)
 	end)
+	local SPD = 13
 	task.spawn(function()
-		walkTo(m, ap, ao, start, stop, 9)
-		ao.CFrame = CFrame.lookAt(Vector3.zero, plot.cf.LookVector * -1)
+		walkPath(m, ap, ao, { start, at(d.front), at(d.out), at(d.inn), aisle, stop }, SPD)
+		-- 棚の ほうを 向く
+		ao.CFrame = stand.spot.Rotation * CFrame.Angles(0, math.pi, 0)
 		bubble(m, "これ いいな〜♪")
-		task.wait(1.6)
+		task.wait(1.2)
 		local key = prof.ShopDisplay[tostring(i)]
-		if plr.Parent and ctx.plots[plr] == plot and key then
-			local price = Cfg.priceOf(key)
+		reserved[plot][i] = nil
+		local alive = plr.Parent and ctx.plots[plr] == plot
+		if alive and key then
+			-- 棚から 取って 手に 持つ
 			prof.ShopDisplay[tostring(i)] = nil
 			placeModel(plot, i, nil)
-			prof.Money += price
-			prof.Earned += price
+			ctx.notify(plr)
+			if prof.Upgrades.belt3 > 0 then
+				S.stock(plr, true)
+			end
 			local q = Cfg.parse(key)
-			local sp = plot.stands[i].spot.Position
-			R.Msg:FireAllClients({ t = "sold", u = plr.UserId, x = sp.X, y = sp.Y, z = sp.Z, price = price, rank = q.rank })
-			bubble(m, "買えた！ ありがとう♪", Color3.fromRGB(255, 240, 180))
-			-- 買った 物を 手に 持つ
 			local hand = m:FindFirstChild("Hand")
 			if hand then
 				local pm = W.makeProduct(q.prod, 1, q.v, q.col)
-				for _, d in pm:GetDescendants() do
-					if d:IsA("ParticleEmitter") or d:IsA("PointLight") then
-						d:Destroy()
+				for _, dd in pm:GetDescendants() do
+					if dd:IsA("ParticleEmitter") or dd:IsA("PointLight") then
+						dd:Destroy()
 					end
 				end
 				pm:ScaleTo(0.6)
@@ -265,17 +320,30 @@ local function spawnCustomer(plr, plot)
 				w.Parent = pm.PrimaryPart
 				pm.Parent = m
 			end
-			ctx.notify(plr)
-			-- ベルトが なくても、棚が 空いたら 持ちものから 補充（ベルト③が あるときだけ 自動）
-			if prof.Upgrades.belt3 > 0 then
-				S.stock(plr, true)
+			bubble(m, nil)
+			-- レジで はらう
+			walkPath(m, ap, ao, { stop, aisle, regAisle, reg }, SPD)
+			ao.CFrame = plot.cf.Rotation * CFrame.Angles(0, math.pi, 0)
+			bubble(m, "これ ください！")
+			task.wait(0.9)
+			if plr.Parent and ctx.plots[plr] == plot then
+				local price = Cfg.priceOf(key)
+				prof.Cash = (prof.Cash or 0) + price
+				prof.Earned += price
+				S.updCash(plot, prof)
+				local rp = plot.register
+				R.Msg:FireAllClients({ t = "sold", u = plr.UserId, x = rp.X, y = rp.Y + 5, z = rp.Z, price = price, rank = q.rank })
 			end
+			bubble(m, "ありがとう♪", Color3.fromRGB(255, 240, 180))
+			task.wait(0.8)
+			bubble(m, nil)
+			walkPath(m, ap, ao, { reg, regAisle, at(d.inn), at(d.out), at(d.front), exit }, SPD)
 		else
 			bubble(m, "売り切れかぁ…", Color3.fromRGB(220, 230, 255))
+			task.wait(1)
+			bubble(m, nil)
+			walkPath(m, ap, ao, { stop, aisle, at(d.inn), at(d.out), at(d.front), exit }, SPD)
 		end
-		task.wait(1)
-		bubble(m, nil)
-		walkTo(m, ap, ao, stop, exit, 10)
 		m:Destroy()
 		custN[plot] = math.max(0, (custN[plot] or 1) - 1)
 	end)
@@ -466,33 +534,42 @@ end
 -- ================= つなぐ =================
 function S.bindPlot(plr, plot)
 	plot.owner = plr
-	plot.st.tan.prompt.Triggered:Connect(function(who)
-		if who == plr then
-			ctx.Factory.loadTan(plr)
-		end
-	end)
-	plot.st.dye.prompt.Triggered:Connect(function(who)
-		if who == plr then
-			R.Msg:FireClient(plr, { t = "open", w = "dye" })
-		end
-	end)
-	plot.st.craft.prompt.Triggered:Connect(function(who)
-		if who == plr then
-			R.Msg:FireClient(plr, { t = "open", w = "craft" })
-		end
-	end)
-	plot.shopPrompt.Triggered:Connect(function(who)
-		if who == plr then
-			R.Msg:FireClient(plr, { t = "open", w = "shop" })
-		end
-	end)
-	for _, s in plot.stands do
-		s.prompt.Triggered:Connect(function(who)
+	local function mine(pp, fn)
+		pp.Triggered:Connect(function(who)
 			if who == plr then
-				S.stock(plr)
+				fn()
 			end
 		end)
 	end
+	mine(plot.st.tan.prompt, function()
+		ctx.Factory.loadTan(plr)
+	end)
+	mine(plot.st.dye.prompt, function()
+		R.Msg:FireClient(plr, { t = "open", w = "dye" })
+	end)
+	for _, slot in plot.st.craft.slots do
+		mine(slot.prompt, function()
+			R.Msg:FireClient(plr, { t = "open", w = "craft" })
+		end)
+	end
+	mine(plot.shopPrompt, function()
+		R.Msg:FireClient(plr, { t = "open", w = "shop" })
+	end)
+	for _, sh in plot.shelves do
+		mine(sh.prompt, function()
+			S.stock(plr)
+		end)
+	end
+	mine(plot.cash.prompt, function()
+		collect(plr, plot)
+	end)
+	-- お金置き場に のっても 回収
+	plot.cash.pad.Touched:Connect(function(hit)
+		local char = plr.Character
+		if char and hit:IsDescendantOf(char) then
+			collect(plr, plot)
+		end
+	end)
 	plot.likePrompt.Triggered:Connect(function(who)
 		like(who, plot)
 	end)
@@ -501,6 +578,7 @@ end
 
 function S.unbindPlot(plot)
 	shown[plot] = nil
+	reserved[plot] = nil
 	custN[plot] = nil
 	nextCust[plot] = nil
 end
