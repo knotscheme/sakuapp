@@ -204,6 +204,7 @@ local STATE_COL = { Waiting = COL.mint, Countdown = COL.gold, InMatch = COL.pink
 function UI:_buildLobby()
 	local lobby = new("Frame", { Name = "Lobby", Size = UDim2.fromOffset(1180, 300), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -18), BackgroundTransparency = 1 }, self.root)
 	self.lobby = lobby
+	self.girl = new("ImageLabel", { Size = UDim2.fromOffset(260, 260), Position = UDim2.new(0, -10, 0, -250), BackgroundTransparency = 1, Image = Img.Girl.Hello }, lobby)
 	local head = label(lobby, "おへやを えらんでね", UDim2.fromOffset(500, 40), UDim2.new(0.5, -250, 0, -4), 32, Color3.new(1, 1, 1), true)
 	head.Name = "Head"
 	self.cards = {}
@@ -323,14 +324,12 @@ function UI:_buildHud()
 	local hud = new("Frame", { Name = "Hud", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, self.root)
 	self.hud = hud
 	-- 照準（ハート）
-	local cross = label(hud, "♡", UDim2.fromOffset(40, 40), UDim2.new(0.5, -20, 0.5, -20), 34, Color3.new(1, 1, 1), true)
-	self.cross = cross
-	self.hitMark = label(hud, "✦", UDim2.fromOffset(70, 70), UDim2.new(0.5, -35, 0.5, -35), 60, COL.gold, true)
-	self.hitMark.TextTransparency = 1
-	;(self.hitMark:FindFirstChildOfClass("UIStroke") :: UIStroke).Transparency = 1
+	self.cross = new("ImageLabel", { Size = UDim2.fromOffset(48, 48), Position = UDim2.new(0.5, -24, 0.5, -24), BackgroundTransparency = 1, Image = Img.Hud.Cross, ImageTransparency = 0.1 }, hud)
+	self.hitMark = new("ImageLabel", { Size = UDim2.fromOffset(70, 70), Position = UDim2.new(0.5, -35, 0.5, -35), BackgroundTransparency = 1, Image = Img.Hud.Hit, ImageTransparency = 1 }, hud)
 	-- タイマー
 	local tbox = panel(hud, UDim2.fromOffset(150, 56), UDim2.new(0.5, -75, 0, 12), COL.cream)
-	self.timer = label(tbox, "2:00", UDim2.fromScale(1, 1), UDim2.new(), 34, COL.pink)
+	new("ImageLabel", { Size = UDim2.fromOffset(64, 64), Position = UDim2.fromOffset(-30, -6), BackgroundTransparency = 1, Image = Img.Hud.Clock }, tbox)
+	self.timer = label(tbox, "2:00", UDim2.new(1, -20, 1, 0), UDim2.fromOffset(24, 0), 34, COL.pink)
 	-- スコア表
 	local sb = panel(hud, UDim2.fromOffset(260, 200), UDim2.new(1, -276, 0, 96), COL.cream)
 	sb.BackgroundTransparency = 0.15
@@ -344,7 +343,7 @@ function UI:_buildHud()
 	local hpBox = panel(hud, UDim2.fromOffset(300, 60), UDim2.new(0, 20, 1, -80), COL.cream)
 	self.hpHearts = {}
 	for i = 1, 5 do
-		self.hpHearts[i] = label(hpBox, "♥", UDim2.fromOffset(52, 52), UDim2.fromOffset(10 + (i - 1) * 56, 2), 46, COL.pink, true)
+		self.hpHearts[i] = new("ImageLabel", { Size = UDim2.fromOffset(50, 50), Position = UDim2.fromOffset(10 + (i - 1) * 56, 5), BackgroundTransparency = 1, Image = Img.Hud.Heart }, hpBox)
 	end
 	-- 弾数
 	local ammoBox = panel(hud, UDim2.fromOffset(220, 72), UDim2.new(1, -240, 1, -92), COL.cream)
@@ -385,7 +384,9 @@ function UI:_buildHud()
 	end)
 	-- たおれたとき
 	self.downOverlay = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(255, 200, 230), BackgroundTransparency = 0.45, Visible = false }, hud)
-	self.downLabel = label(self.downOverlay, "", UDim2.fromOffset(700, 140), UDim2.new(0.5, -350, 0.5, -70), 54, Color3.new(1, 1, 1), true)
+	new("ImageLabel", { Size = UDim2.fromOffset(260, 260), Position = UDim2.new(0.5, -130, 0.5, -300), BackgroundTransparency = 1, Image = Img.Hud.Pop }, self.downOverlay)
+	new("ImageLabel", { Size = UDim2.fromOffset(240, 240), Position = UDim2.new(0.5, 240, 0.5, -60), BackgroundTransparency = 1, Image = Img.Girl.Oops }, self.downOverlay)
+	self.downLabel = label(self.downOverlay, "", UDim2.fromOffset(700, 140), UDim2.new(0.5, -350, 0.5, -40), 48, Color3.new(1, 1, 1), true)
 	-- 撃たれた方向の表示（画面ふちがピンクに光る）
 	self.hurt = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, hud)
 	stroke(self.hurt, 28, Color3.fromRGB(255, 120, 170))
@@ -408,20 +409,19 @@ function UI:setHp(hp: number)
 	local per = GameConfig.MaxHealth / 5
 	for i, h in self.hpHearts do
 		local fill = math.clamp((hp - (i - 1) * per) / per, 0, 1)
-		h.TextColor3 = fill > 0.5 and COL.pink or (fill > 0 and COL.pinkL or COL.grey)
+		h.Image = fill > 0 and Img.Hud.Heart or Img.Hud.HeartEmpty
+		h.ImageTransparency = (fill > 0 and fill <= 0.5) and 0.45 or 0
 	end
 end
 
 function UI:hitMarker(ko: boolean)
 	self.fx:play(ko and "pop" or "hit")
-	local st = self.hitMark:FindFirstChildOfClass("UIStroke") :: UIStroke
-	self.hitMark.TextTransparency = 0
-	st.Transparency = 0
-	self.hitMark.TextColor3 = ko and COL.pink or COL.gold
-	self.hitMark.Size = UDim2.fromOffset(ko and 110 or 70, ko and 110 or 70)
-	self.hitMark.Position = UDim2.new(0.5, ko and -55 or -35, 0.5, ko and -55 or -35)
-	TweenService:Create(self.hitMark, TweenInfo.new(0.25), { TextTransparency = 1 }):Play()
-	TweenService:Create(st, TweenInfo.new(0.25), { Transparency = 1 }):Play()
+	self.hitMark.Image = ko and Img.Hud.Pop or Img.Hud.Hit
+	self.hitMark.ImageTransparency = 0
+	local sz = ko and 130 or 70
+	self.hitMark.Size = UDim2.fromOffset(sz * 0.7, sz * 0.7)
+	self.hitMark.Position = UDim2.new(0.5, -sz * 0.35, 0.5, -sz * 0.35)
+	TweenService:Create(self.hitMark, TweenInfo.new(0.3, Enum.EasingStyle.Back), { ImageTransparency = 1, Size = UDim2.fromOffset(sz, sz), Position = UDim2.new(0.5, -sz / 2, 0.5, -sz / 2) }):Play()
 end
 
 function UI:hurtFlash()
@@ -495,11 +495,13 @@ function UI:_buildResults()
 	f.Name = "Results"
 	f.Visible = false
 	self.results = f
-	new("ImageLabel", { Size = UDim2.fromOffset(110, 110), Position = UDim2.new(0.5, -55, 0, -70), BackgroundTransparency = 1, Image = Img.Crown }, f)
-	self.resTitle = label(f, "けっか", UDim2.new(1, 0, 0, 50), UDim2.fromOffset(0, 40), 40, COL.pink)
-	self.resList = label(f, "", UDim2.new(1, -40, 0, 300), UDim2.fromOffset(20, 96), 24, COL.ink)
-	self.resList.TextYAlignment = Enum.TextYAlignment.Top
-	self.resList.TextXAlignment = Enum.TextXAlignment.Left
+	new("ImageLabel", { Size = UDim2.fromOffset(110, 110), Position = UDim2.new(0.5, -55, 0, -86), BackgroundTransparency = 1, Image = Img.Crown }, f)
+	local ban = new("ImageLabel", { Size = UDim2.fromOffset(480, 110), Position = UDim2.new(0.5, -240, 0, 4), BackgroundTransparency = 1, Image = Img.Hud.Banner, ScaleType = Enum.ScaleType.Fit }, f)
+	self.resTitle = label(ban, "けっか", UDim2.new(0.7, 0, 0.5, 0), UDim2.new(0.15, 0, 0.18, 0), 30, Color3.new(1, 1, 1), true)
+	self.resTitle.TextScaled = true
+	self.resGirl = new("ImageLabel", { Size = UDim2.fromOffset(280, 280), Position = UDim2.new(1, -30, 0, 120), BackgroundTransparency = 1, Image = Img.Girl.Win }, f)
+	self.resList = new("Frame", { Size = UDim2.new(1, -40, 0, 310), Position = UDim2.fromOffset(20, 112), BackgroundTransparency = 1 }, f)
+	new("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, self.resList)
 	self:button(f, "つづけてあそぶ", UDim2.fromOffset(280, 64), UDim2.fromOffset(24, 430), COL.pink, function()
 		f.Visible = false
 	end)
@@ -512,20 +514,34 @@ function UI:_buildResults()
 end
 
 function UI:showResults(info: any)
-	local lines = {}
+	for _, c in self.resList:GetChildren() do
+		if c:IsA("GuiObject") then
+			c:Destroy()
+		end
+	end
 	local myRank = nil
 	for _, r in info.results or {} do
 		local me = r.UserId == player.UserId
 		if me then
 			myRank = r.Rank
 		end
-		local medal = ({ "🥇", "🥈", "🥉" })[r.Rank] or ("%d."):format(r.Rank)
-		table.insert(lines, ("%s %s%s   ぽんっ%d   +%dコイン"):format(medal, r.Name, me and "（あなた）" or "", r.KOs, r.Reward))
+		local row = new("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = me and COL.pinkL or COL.cream, LayoutOrder = r.Rank }, self.resList)
+		corner(row, 14)
+		if Img.Medal[r.Rank] then
+			new("ImageLabel", { Size = UDim2.fromOffset(44, 44), Position = UDim2.fromOffset(4, 1), BackgroundTransparency = 1, Image = Img.Medal[r.Rank] }, row)
+		else
+			label(row, tostring(r.Rank), UDim2.fromOffset(44, 44), UDim2.fromOffset(4, 1), 26, COL.ink)
+		end
+		local nm = label(row, r.Name .. (me and "（あなた）" or ""), UDim2.new(0.5, -56, 1, 0), UDim2.fromOffset(56, 0), 22, COL.ink)
+		nm.TextXAlignment = Enum.TextXAlignment.Left
+		label(row, ("ぽんっ %d"):format(r.KOs), UDim2.fromOffset(110, 46), UDim2.new(0.5, 0, 0, 0), 22, COL.pink)
+		new("ImageLabel", { Size = UDim2.fromOffset(34, 34), Position = UDim2.new(1, -140, 0, 6), BackgroundTransparency = 1, Image = Img.Coin }, row)
+		label(row, "+" .. r.Reward, UDim2.fromOffset(96, 46), UDim2.new(1, -104, 0, 0), 24, COL.ink)
 	end
 	if info.reason == "not_enough" then
-		table.insert(lines, "\n（人数がへったので はやめに おわったよ）")
+		label(self.resList, "（人数がへったので はやめに おわったよ）", UDim2.new(1, 0, 0, 30), UDim2.new(), 18, COL.ink).LayoutOrder = 99
 	end
-	self.resList.Text = table.concat(lines, "\n")
+	self.resGirl.Image = (myRank and myRank <= 3) and Img.Girl.Win or Img.Girl.Oops
 	self.resTitle.Text = myRank == 1 and "ゆうしょう！ おめでとう！" or (myRank and ("%d位！ ナイスファイト！"):format(myRank) or "けっか")
 	self.results.Visible = true
 	if myRank == 1 then
@@ -561,6 +577,7 @@ function UI:_buildGacha()
 	local reveal = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(80, 40, 100), BackgroundTransparency = 0.25, Visible = false, ZIndex = 5 }, f)
 	corner(reveal, 24)
 	self.reveal = reveal
+	new("ImageLabel", { Size = UDim2.fromOffset(220, 220), Position = UDim2.new(0, -150, 1, -230), BackgroundTransparency = 1, Image = Img.Girl.Wow, ZIndex = 6 }, reveal)
 	self.revealGrid = new("Frame", { Size = UDim2.new(1, -40, 1, -120), Position = UDim2.fromOffset(20, 20), BackgroundTransparency = 1, ZIndex = 5 }, reveal)
 	new("UIGridLayout", { CellSize = UDim2.fromOffset(148, 200), CellPadding = UDim2.fromOffset(8, 8), HorizontalAlignment = Enum.HorizontalAlignment.Center }, self.revealGrid)
 	local ok = self:button(reveal, "やったね！", UDim2.fromOffset(260, 60), UDim2.new(0.5, -130, 1, -80), COL.pink, function()
@@ -643,6 +660,9 @@ function UI:showPulls(pulls: { any })
 		local nm = label(card, w and w.Name or p.WeaponId, UDim2.new(1, -8, 0, 40), UDim2.new(0, 4, 0.68, 0), 17, Color3.new(1, 1, 1), true)
 		nm.ZIndex = 8
 		nm.TextTransparency = 1
+		if p.IsNew then
+			new("ImageLabel", { Size = UDim2.fromOffset(54, 54), Position = UDim2.new(1, -40, 0, -14), BackgroundTransparency = 1, Image = Img.Hud.Badge, ZIndex = 9 }, card)
+		end
 		local tag = label(card, p.IsNew and "NEW!" or ("+%d"):format(p.Refund), UDim2.new(1, -8, 0, 26), UDim2.new(0, 4, 1, -30), 20, p.IsNew and COL.gold or Color3.new(1, 1, 1), true)
 		tag.ZIndex = 8
 		tag.TextTransparency = 1

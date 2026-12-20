@@ -26,6 +26,28 @@ return {
 		Legendary = "rbxassetid://86153467701146",
 	},
 	Logo = "rbxassetid://77471970366791",
+	Hud = {
+		Heart = "rbxassetid://76409924191489",
+		HeartEmpty = "rbxassetid://110550916182825",
+		Cross = "rbxassetid://111680276663853",
+		Hit = "rbxassetid://72598927472080",
+		Pop = "rbxassetid://79904300787266",
+		Clock = "rbxassetid://74624937304733",
+		Banner = "rbxassetid://138096464745330",
+		Circle = "rbxassetid://82417314134050",
+		Badge = "rbxassetid://92192513017485",
+	},
+	Medal = {
+		"rbxassetid://71580426327811",
+		"rbxassetid://105560250721811",
+		"rbxassetid://124193989252110",
+	},
+	Girl = {
+		Hello = "rbxassetid://113212987478403",
+		Win = "rbxassetid://139034638085247",
+		Oops = "rbxassetid://73786449739459",
+		Wow = "rbxassetid://117335094628531",
+	},
 	Stage = {
 		castle = "rbxassetid://95328756240772",
 		park = "rbxassetid://73903372518493",
