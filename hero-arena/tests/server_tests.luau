@@ -140,6 +140,44 @@ do
 	bu:destroy(x1); bu:destroy(x2)
 end
 
+-- れんぞく わざ（1→2→3）
+do
+	local netC = RR.fake()
+	local fc = FighterService.new({ net = netC, clock = clock, ping = function() return 0 end })
+	local bc = BotService.new({ fighters = fc, folder = folder, clock = clock })
+	local y1 = bc:create("magnet")
+	local h1 = fc:add(y1, "magnet", 1, c1, st1)
+	fc:respawn(h1, 1)
+	h1.isBot = false
+	y1.Character.HumanoidRootPart.Anchored = true
+	T += 2
+	check("chain step1", fc:attack(y1, "attack", 1, 1) and h1.attack.key == "attack")
+	T = h1.busyUntil + 0.05
+	check("chain step2", fc:attack(y1, "attack2", 1, 2) and h1.attack.key == "attack2", h1.attack.key)
+	T = h1.busyUntil + 0.05
+	check("chain step3", fc:attack(y1, "attack3", 1, 3) and h1.attack.key == "attack3", h1.attack.key)
+	T = h1.busyUntil + 2
+	fc:attack(y1, "attack3", 1, 4)
+	check("late chain downgraded", h1.attack.key == "attack", h1.attack.key)
+	T = h1.busyUntil + 2
+	fc:attack(y1, "special2", 1, 5)
+	check("special2 without special downgraded", h1.attack.key == "special", h1.attack.key)
+	T = h1.busyUntil + 0.05
+	fc:attack(y1, "special2", 1, 6)
+	check("special chain ok", h1.attack.key == "special2", h1.attack.key)
+	-- NPC は じどうで つながる
+	h1.isBot = true
+	T = h1.busyUntil + 0.05
+	fc:attack(y1, "special", 1, 7)
+	check("bot auto chain", h1.attack.key == "special3", h1.attack.key)
+	for _, j in JobConfig.List do
+		for _, k in { "attack2", "attack3", "special2", "special3" } do
+			check("move " .. j.Id .. "." .. k, j.Moves[k] ~= nil and j.Moves[k].Fx ~= nil)
+		end
+	end
+	bc:destroy(y1)
+end
+
 -- へや ＋ しあい
 local RoomService = require(Services.RoomService)
 local net2 = RR.fake()

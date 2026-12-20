@@ -181,6 +181,32 @@ if cctx then
 	try("fire Rooms", function() H.Rooms({ { id = 1, state = "Empty", count = 0, max = 4, members = {} } }) end)
 	try("fire Dbg", function() H.Dbg("test") end)
 	try("fire Notice", function() H.Notice("hi") end)
+	try("combo chain 1-2-3", function()
+		local fc = cctx.fighter
+		local rig = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+		rig.Parent = workspace
+		local old = __LP.Character
+		__LP.Character = rig
+		fc.frozen = false
+		fc.ctx.state.job = "flame"
+		fc.lastKey = nil
+		local got = {}
+		for i = 1, 4 do
+			fc.busyUntil = 0
+			fc.stunUntil = 0
+			fc:_tryAttack("attack")
+			table.insert(got, fc.lastKey)
+			fc.lastEnd = os.clock()
+		end
+		fc.busyUntil = 0
+		fc.lastEnd = os.clock() - 5
+		fc:_tryAttack("attack")
+		table.insert(got, fc.lastKey)
+		__LP.Character = old
+		rig:Destroy()
+		local str = table.concat(got, ",")
+		assert(str == "attack,attack2,attack3,attack,attack", str)
+	end)
 	try("fire Profile", function() H.ProfileChanged({ Coins = 10, Job = "flame", Settings = { Music = false }, Tutorial = true, OwnedAuras = { none = true }, Aura = "none" }) end)
 end
 task.wait(1)

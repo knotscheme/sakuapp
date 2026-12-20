@@ -34,6 +34,8 @@ function FC.new(ctx: any)
 	self.dropUntil = 0
 	self.seq = 0
 	self.buffer = nil :: { key: string, t: number }?
+	self.lastKey = nil :: string?
+	self.lastEnd = 0
 	self.moveX = 0
 	self.up = false
 	self.down = false
@@ -184,10 +186,17 @@ function FC:_tryAttack(key: string)
 		self.buffer = { key = key, t = now }
 		return
 	end
+	-- れんぞく わざ（1 → 2 → 3 だん）
+	local C = JobConfig.Chain
+	local nx = self.lastKey and C.Next[self.lastKey]
+	if nx and C.Base[nx] == key and now <= (self.lastEnd or 0) + C.Window then
+		key = nx
+	end
 	local mv = JobConfig.move(self.ctx.state.job, key)
 	if not mv then
 		return
 	end
+	self.lastKey = key
 	-- ふりむき わざ
 	if self.moveX ~= 0 then
 		self.facing = self.moveX > 0 and 1 or -1
@@ -195,6 +204,7 @@ function FC:_tryAttack(key: string)
 	self.buffer = nil
 	self.seq += 1
 	self.busyUntil = now + JobConfig.total(mv)
+	self.lastEnd = self.busyUntil
 	local v = root.AssemblyLinearVelocity
 	if mv.Lunge then
 		root.AssemblyLinearVelocity = Vector3.new(mv.Lunge * self.facing, math.max(v.Y, 0), 0)
@@ -266,7 +276,7 @@ function FC:_move(_dt: number)
 	if self.buffer and not busy and now >= self.stunUntil then
 		local b = self.buffer
 		self.buffer = nil
-		if now - b.t < 0.18 then
+		if now - b.t < 0.35 then
 			self:_tryAttack(b.key)
 		end
 	end
@@ -356,6 +366,7 @@ function FC:onLaunch(info: any)
 	self.stunUntil = now + (info.stun or 0.2)
 	self.busyUntil = 0
 	self.buffer = nil
+	self.lastKey = nil
 	self.launched = true
 	-- 吹っとばされたら 空中ジャンプが もどる
 	self.airJumps = MV.MaxAirJumps

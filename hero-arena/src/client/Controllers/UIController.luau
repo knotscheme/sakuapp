@@ -762,40 +762,66 @@ end
 
 ----------------------------------------------------------------- 奥義カットイン
 function UI:_buildUltBanner()
-	local bar = new("Frame", { Size = UDim2.new(1.4, 0, 0, 120), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(-0.8, 0.42), BackgroundColor3 = PURPLE, Rotation = -4, Visible = false, ZIndex = 45 }, self.gui)
-	stroke(bar, 5)
-	new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0), NumberSequenceKeypoint.new(0.8, 0), NumberSequenceKeypoint.new(1, 1) }) }, bar)
-	local inner = new("Frame", { Size = UDim2.fromOffset(700, 120), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, ZIndex = 46 }, bar)
-	autoScale(inner, 600, 0.5, 1)
-	self.ultIcon = image(inner, "", { Size = UDim2.fromOffset(110, 110), Position = UDim2.fromOffset(20, 5), ZIndex = 47 })
-	label(inner, { Size = UDim2.fromOffset(180, 50), Position = UDim2.fromOffset(140, 6), Text = "奥義！", TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 47 })
-	self.ultName = label(inner, { Size = UDim2.fromOffset(540, 56), Position = UDim2.fromOffset(140, 56), Text = "", Font = Style.JP, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 47 })
-	self.ultWho = label(inner, { Size = UDim2.fromOffset(300, 30), Position = UDim2.fromOffset(330, 16), Text = "", Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 47 })
-	self.ultBar = bar
+	-- 画面を ふさがない 小さな タグ（上の まんなか、奥義ゲージの 下）
+	local tag = new("Frame", { Name = "UltTag", Size = UDim2.fromOffset(330, 50), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, self.top + 100), BackgroundColor3 = PURPLE, Visible = false, ZIndex = 45 }, self.gui)
+	corner(tag, 25)
+	stroke(tag, 4)
+	self.ultIcon = image(tag, "", { Size = UDim2.fromOffset(44, 44), Position = UDim2.fromOffset(6, 3), ZIndex = 47 })
+	label(tag, { Size = UDim2.fromOffset(70, 26), Position = UDim2.fromOffset(52, 2), Text = "奥義！", TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 47 })
+	self.ultWho = label(tag, { Size = UDim2.fromOffset(190, 22), Position = UDim2.fromOffset(126, 5), Text = "", Font = JP2, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 47 })
+	self.ultName = label(tag, { Size = UDim2.fromOffset(266, 24), Position = UDim2.fromOffset(52, 24), Text = "", Font = Style.JP, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 47 })
+	self.ultScale = autoScale(tag, 520, 0.55, 1)
+	self.ultBar = tag
+	-- 画面の ふちが 光る（まんなかは 見える）
+	local edge = new("Frame", { Name = "UltEdge", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 44 }, self.gui)
+	local sides = {}
+	local function side(size: UDim2, pos: UDim2, rot: number)
+		local f = new("Frame", { Size = size, Position = pos, BackgroundColor3 = YELLOW, BorderSizePixel = 0, ZIndex = 44 }, edge)
+		new("UIGradient", { Rotation = rot, Transparency = NumberSequence.new(0.15, 1) }, f)
+		table.insert(sides, f)
+	end
+	side(UDim2.new(1, 0, 0, 70), UDim2.fromScale(0, 0), 90)
+	side(UDim2.new(1, 0, 0, 70), UDim2.new(0, 0, 1, -70), -90)
+	side(UDim2.new(0, 70, 1, 0), UDim2.fromScale(0, 0), 0)
+	side(UDim2.new(0, 70, 1, 0), UDim2.new(1, -70, 0, 0), 180)
+	self.ultEdge = edge
+	self.ultSides = sides
 end
 
 function UI:ultBanner(job: string, moveName: string, isMe: boolean, who: string?)
 	local jc = JobConfig.get(job)
-	local bar = self.ultBar
-	bar.BackgroundColor3 = jc and jc.Color:Lerp(Color3.new(0, 0, 0), 0.25) or PURPLE
+	local col = jc and jc.Color or YELLOW
+	local tag = self.ultBar
+	tag.BackgroundColor3 = col:Lerp(Color3.new(0, 0, 0), 0.35)
 	self.ultIcon.Image = Art.Type[job] or ""
 	self.ultName.Text = moveName
 	self.ultWho.Text = isMe and "" or (who or "")
-	bar.Visible = true
-	bar.Position = UDim2.fromScale(-0.8, 0.42)
-	TweenService:Create(bar, TweenInfo.new(0.16, Enum.EasingStyle.Quad), { Position = UDim2.fromScale(0.5, 0.42) }):Play()
-	self.flash.BackgroundTransparency = 0.35
-	TweenService:Create(self.flash, TweenInfo.new(0.35), { BackgroundTransparency = 1 }):Play()
+	tag.Visible = true
+	tag.Rotation = -6
+	local base = self.ultScale:GetAttribute("Base") or 1
+	self.ultScale.Scale = base * 1.6
+	TweenService:Create(self.ultScale, TweenInfo.new(0.22, Enum.EasingStyle.Back), { Scale = base }):Play()
+	TweenService:Create(tag, TweenInfo.new(0.22, Enum.EasingStyle.Back), { Rotation = 0 }):Play()
+	-- ふちの 光
+	self.ultEdge.Visible = true
+	for _, f in self.ultSides do
+		f.BackgroundColor3 = col:Lerp(Color3.new(1, 1, 1), 0.25)
+		f.BackgroundTransparency = 0
+		TweenService:Create(f, TweenInfo.new(0.7, Enum.EasingStyle.Quad), { BackgroundTransparency = 1 }):Play()
+	end
+	self.flash.BackgroundTransparency = 0.8
+	TweenService:Create(self.flash, TweenInfo.new(0.2), { BackgroundTransparency = 1 }):Play()
 	local token = {}
 	self.ultToken = token
-	task.delay(0.75, function()
+	task.delay(1.1, function()
 		if self.ultToken ~= token then
 			return
 		end
-		TweenService:Create(bar, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = UDim2.fromScale(1.8, 0.42) }):Play()
-		task.delay(0.15, function()
+		TweenService:Create(self.ultScale, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0 }):Play()
+		task.delay(0.13, function()
 			if self.ultToken == token then
-				bar.Visible = false
+				tag.Visible = false
+				self.ultEdge.Visible = false
 			end
 		end)
 	end)

@@ -139,18 +139,19 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 			self:play(job == "magnet" and "zap" or (job == "beast" and "claw" or "fire"), 0.8, 1.2)
 			self:play("bigBoom", 1, 0.9)
 		end)
-	elseif fxName == "fireball" or fxName == "burst" or fxName == "pillar" or fxName == "magic" then
+	elseif fxName == "fireball" or fxName == "burst" or fxName == "pillar" or fxName == "magic" or fxName == "magic2" or fxName == "flameKick" or fxName == "flameUpper" or fxName == "bigBurst" then
 		task.delay(delayT * 0.6, function()
 			self:play("fire", 1, 0.8)
 		end)
-	elseif fxName == "pull" or fxName == "repel" or fxName == "punch" or fxName == "punchUp" then
+	elseif fxName == "pull" or fxName == "repel" or fxName == "punch" or fxName == "punchUp" or fxName == "punch2" or fxName == "kick" or fxName == "smash" or fxName == "bigRepel" then
 		task.delay(delayT * 0.6, function()
-			self:play(fxName == "punch" and "punchSwing" or "magnet")
-			if fxName == "repel" or fxName == "pull" then
+			local light = fxName == "punch" or fxName == "punch2" or fxName == "kick"
+			self:play(light and "punchSwing" or "magnet")
+			if fxName == "repel" or fxName == "pull" or fxName == "smash" or fxName == "bigRepel" then
 				self:play("zap", 1.1, 0.6)
 			end
 		end)
-	elseif fxName == "slash" or fxName == "slashUp" or fxName == "dash" then
+	elseif fxName == "slash" or fxName == "slashUp" or fxName == "dash" or fxName == "slash2" or fxName == "kickSpin" or fxName == "spinClaw" or fxName == "slam" then
 		task.delay(delayT * 0.6, function()
 			self:play("claw", 0.95 + math.random() * 0.15, 0.8)
 		end)
@@ -174,6 +175,10 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 			self.shake = math.max(self.shake, 1.6)
 		else
 			MoveFX.normal(fxName, c, base, facing, hit.R, mv)
+			-- 3だんめ（しめ）は 画面も ゆれる
+			if key == "attack3" or key == "special3" then
+				self.shake = math.max(self.shake, key == "special3" and 0.9 or 0.45)
+			end
 		end
 	end)
 end

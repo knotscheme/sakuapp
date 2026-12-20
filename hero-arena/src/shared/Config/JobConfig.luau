@@ -36,7 +36,15 @@ export type Job = {
 	Moves: { [string]: Move },
 }
 
-JobConfig.MoveKeys = { "attack", "side", "up", "special", "recover", "ult" }
+JobConfig.MoveKeys = { "attack", "attack2", "attack3", "side", "up", "special", "special2", "special3", "recover", "ult" }
+
+-- れんぞく わざ：まえの わざが おわって すぐ（Window 秒いない）に おなじ ボタンで 次の だんへ
+JobConfig.Chain = {
+	Window = 0.45,
+	Next = { attack = "attack2", attack2 = "attack3", special = "special2", special2 = "special3" },
+	Prev = { attack2 = "attack", attack3 = "attack2", special2 = "special", special3 = "special2" },
+	Base = { attack2 = "attack", attack3 = "attack", special2 = "special", special3 = "special" },
+}
 
 -- 奥義ゲージ（当てる・当てられると たまる）
 JobConfig.Ult = { Max = 100, PerDamageDealt = 1.6, PerDamageTaken = 0.9 }
@@ -53,6 +61,10 @@ JobConfig.List = {
 		Stats = { Power = 3, Speed = 3, Weight = 3 },
 		Moves = {
 			attack = { Name = "ひっかき", Startup = 0.08, Active = 0.1, Recovery = 0.18, Damage = 5, Base = 22, Growth = 18, Angle = 35, Hit = { X = 3.2, Y = 0.5, R = 2.6 }, Fx = "slash" },
+			attack2 = { Name = "逆手ひっかき", Startup = 0.07, Active = 0.1, Recovery = 0.2, Damage = 5, Base = 20, Growth = 16, Angle = 30, Hit = { X = 3.2, Y = 0.7, R = 2.6 }, Fx = "slash2" },
+			attack3 = { Name = "回しげり", Startup = 0.1, Active = 0.12, Recovery = 0.3, Damage = 8, Base = 30, Growth = 55, Angle = 38, Hit = { X = 3.4, Y = 0.2, R = 2.9 }, Lunge = 14, Fx = "kickSpin" },
+			special2 = { Name = "回転クロー", Startup = 0.1, Active = 0.2, Recovery = 0.3, Damage = 11, Base = 32, Growth = 65, Angle = 50, Hit = { X = 2, Y = 0.8, R = 3.4 }, Lunge = 30, Heavy = true, Fx = "spinClaw" },
+			special3 = { Name = "大地さき", Startup = 0.2, Active = 0.14, Recovery = 0.42, Damage = 15, Base = 42, Growth = 100, Angle = 70, Hit = { X = 3, Y = -0.2, R = 3.6 }, Heavy = true, Fx = "slam" },
 			side = { Name = "ビッグクロー", Startup = 0.2, Active = 0.12, Recovery = 0.35, Damage = 13, Base = 34, Growth = 90, Angle = 38, Hit = { X = 4, Y = 0.3, R = 3 }, Lunge = 18, Heavy = true, Fx = "slash" },
 			up = { Name = "クローアッパー", Startup = 0.12, Active = 0.14, Recovery = 0.26, Damage = 9, Base = 32, Growth = 70, Angle = 88, Hit = { X = 0.8, Y = 3.5, R = 3 }, Fx = "slashUp" },
 			special = { Name = "とびかかり", Startup = 0.15, Active = 0.18, Recovery = 0.35, Damage = 10, Base = 30, Growth = 60, Angle = 30, Hit = { X = 2.5, Y = 0.3, R = 2.8 }, Lunge = 60, Fx = "dash" },
@@ -71,6 +83,10 @@ JobConfig.List = {
 		Stats = { Power = 4, Speed = 2, Weight = 2 },
 		Moves = {
 			attack = { Name = "ひのこ", Startup = 0.1, Active = 0.08, Recovery = 0.2, Damage = 4, Base = 24, Growth = 15, Angle = 40, Hit = { X = 3, Y = 0.5, R = 2.4 }, Fx = "magic" },
+			attack2 = { Name = "ひのこ・れんだ", Startup = 0.08, Active = 0.08, Recovery = 0.2, Damage = 4, Base = 22, Growth = 15, Angle = 38, Hit = { X = 3, Y = 0.6, R = 2.4 }, Fx = "magic2" },
+			attack3 = { Name = "火炎キック", Startup = 0.11, Active = 0.12, Recovery = 0.3, Damage = 8, Base = 30, Growth = 55, Angle = 40, Hit = { X = 3.3, Y = 0.3, R = 2.8 }, Lunge = 12, Fx = "flameKick" },
+			special2 = { Name = "炎アッパー", Startup = 0.12, Active = 0.14, Recovery = 0.3, Damage = 11, Base = 32, Growth = 70, Angle = 80, Hit = { X = 2, Y = 2, R = 3.2 }, Heavy = true, Fx = "flameUpper" },
+			special3 = { Name = "大爆発", Startup = 0.22, Active = 0.12, Recovery = 0.45, Damage = 16, Base = 44, Growth = 105, Angle = 42, Hit = { X = 3.5, Y = 0.5, R = 4.2 }, Heavy = true, Fx = "bigBurst" },
 			side = { Name = "フレイムバースト", Startup = 0.26, Active = 0.1, Recovery = 0.4, Damage = 15, Base = 36, Growth = 95, Angle = 40, Hit = { X = 4.5, Y = 0.5, R = 3.2 }, Heavy = true, Fx = "burst" },
 			up = { Name = "ほのおの はしら", Startup = 0.14, Active = 0.12, Recovery = 0.28, Damage = 10, Base = 30, Growth = 75, Angle = 90, Hit = { X = 0, Y = 4, R = 3.2 }, Fx = "pillar" },
 			special = { Name = "ファイアボール", Startup = 0.18, Active = 0, Recovery = 0.3, Damage = 8, Base = 26, Growth = 35, Angle = 30, Proj = { Speed = 70, Life = 1.1, Radius = 1.8 }, Fx = "fireball" },
@@ -89,6 +105,10 @@ JobConfig.List = {
 		Stats = { Power = 4, Speed = 3, Weight = 4 },
 		Moves = {
 			attack = { Name = "マグネパンチ", Startup = 0.07, Active = 0.08, Recovery = 0.16, Damage = 4, Base = 20, Growth = 14, Angle = 32, Hit = { X = 2.8, Y = 0.6, R = 2.3 }, Fx = "punch" },
+			attack2 = { Name = "マグネストレート", Startup = 0.07, Active = 0.08, Recovery = 0.18, Damage = 5, Base = 22, Growth = 16, Angle = 30, Hit = { X = 3, Y = 0.6, R = 2.4 }, Fx = "punch2" },
+			attack3 = { Name = "マグネキック", Startup = 0.1, Active = 0.12, Recovery = 0.3, Damage = 8, Base = 30, Growth = 58, Angle = 36, Hit = { X = 3.3, Y = 0.2, R = 2.8 }, Lunge = 10, Fx = "kick" },
+			special2 = { Name = "マグネスマッシュ", Startup = 0.13, Active = 0.12, Recovery = 0.32, Damage = 11, Base = 32, Growth = 65, Angle = 60, Hit = { X = 3, Y = 0.5, R = 3.2 }, Lunge = 20, Heavy = true, Fx = "smash" },
+			special3 = { Name = "フルはんぱつ", Startup = 0.22, Active = 0.12, Recovery = 0.45, Damage = 15, Base = 44, Growth = 105, Angle = 25, Hit = { X = 4, Y = 0.5, R = 4 }, Heavy = true, Fx = "bigRepel" },
 			side = { Name = "はんぱつブラスト", Startup = 0.24, Active = 0.1, Recovery = 0.36, Damage = 14, Base = 40, Growth = 100, Angle = 20, Hit = { X = 4.2, Y = 0.5, R = 3.2 }, Heavy = true, Fx = "repel" },
 			up = { Name = "マグネアッパー", Startup = 0.1, Active = 0.12, Recovery = 0.26, Damage = 10, Base = 32, Growth = 75, Angle = 88, Hit = { X = 1.2, Y = 3, R = 2.8 }, Fx = "punchUp" },
 			-- 引きよせ：うしろむき（180度）＝ じぶんの ほうへ 引っぱる

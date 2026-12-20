@@ -267,6 +267,110 @@ local NORMAL: { [string]: (Vector3, Vector3, number, number, any) -> () } = {
 			bolt(c + Vector3.new(math.cos(a), math.sin(a), 0) * r * 1.6, root, rgb(160, 200, 255), 5, 1, 0.18)
 		end
 	end,
+	------------------------------------------------ れんぞく わざ
+	slash2 = function(c, root, f, r, mv)
+		claws(c, r * 1.9, f > 0 and 40 or -40, rgb(150, 230, 255), 0.32, 0.2)
+		sparks(c, CYAN, 16, 32, 0.7)
+	end,
+	kickSpin = function(c, root, f, r, mv)
+		ring(c, r * 0.6, r * 2.8, CYAN, 0.25)
+		claws(c, r * 2.2, 0, rgb(200, 250, 255), 0.3, 0.3)
+		sparks(c, rgb(220, 250, 255), 22, 40, 0.8)
+		speedLines(root, f, CYAN, 4, 6)
+	end,
+	spinClaw = function(c, root, f, r, mv)
+		for i = 0, 3 do
+			task.delay(i * 0.05, function()
+				claws(c, r * 2.2, i * 45 * f, CYAN, 0.3, 0.25)
+			end)
+		end
+		ring(c, r * 0.8, r * 3.2, CYAN, 0.35)
+		sparks(c, CYAN, 30, 45, 1)
+		speedLines(root, f, CYAN, 6, 9)
+	end,
+	slam = function(c, root, f, r, mv)
+		local g = c + Vector3.new(0, -1.5, 0)
+		claws(c + Vector3.new(0, 1, 0), r * 2.6, 85 * f, CYAN, 0.4, 0.35)
+		ring(g, r, r * 4.6, CYAN, 0.4)
+		ring(g, r * 0.5, r * 3, Color3.new(1, 1, 1), 0.25)
+		for i = -2, 2 do
+			local p = g + Vector3.new(i * r * 0.7, 0, 0)
+			local sh = part(Vector3.new(1.2, 2.4, 1.2), CFrame.new(p) * CFrame.Angles(0, 0, math.rad(i * 12)), rgb(120, 200, 255))
+			fade(sh, 0.35, { Size = Vector3.new(0.3, 5, 0.3), CFrame = CFrame.new(p + Vector3.new(0, 2.5, 0)) })
+		end
+		sparks(c, CYAN, 40, 55, 1.2)
+		smoke(g, 10, 2.4)
+	end,
+	magic2 = function(c, root, f, r, mv)
+		fireBurst(c + Vector3.new(0, 0.4, 0), 16, 1.5, 16)
+		glowBall(c, r * 0.6, r * 2, YELLOW, 0.2, 0.3)
+	end,
+	flameKick = function(c, root, f, r, mv)
+		fireBurst(c, 24, 2, 22)
+		ring(c, r * 0.6, r * 3, ORANGE, 0.28)
+		speedLines(root, f, ORANGE, 5, 7)
+		glowBall(c, r * 0.7, r * 2.4, YELLOW, 0.22, 0.2)
+	end,
+	flameUpper = function(c, root, f, r, mv)
+		for i = 0, 3 do
+			task.delay(i * 0.035, function()
+				fireBurst(c + Vector3.new(0, i * 2.2 - 1, 0), 10, 1.8, 14)
+			end)
+		end
+		ring(c, r * 0.6, r * 3, ORANGE, 0.3)
+		sparks(c, YELLOW, 20, 45, 0.9)
+	end,
+	bigBurst = function(c, root, f, r, mv)
+		glowBall(c, r * 0.6, r * 3.8, YELLOW, 0.2, 0.0)
+		glowBall(c, r * 1.2, r * 4.6, ORANGE, 0.42, 0.25)
+		ring(c, r, r * 5.2, ORANGE, 0.4)
+		task.delay(0.06, function()
+			ring(c, r, r * 4, YELLOW, 0.35)
+		end)
+		fireBurst(c, 50, 3, 40)
+		smoke(c, 12, 2.6)
+	end,
+	punch2 = function(c, root, f, r, mv)
+		ring(c, r * 0.5, r * 2.4, f > 0 and BLUE or RED, 0.2)
+		sparks(c, rgb(170, 200, 255), 14, 32, 0.7)
+		bolt(c - Vector3.new(f * 2, -0.6, 0), c + Vector3.new(f * 1.5, -0.6, 0), rgb(220, 230, 255), 5, 1.4, 0.14)
+	end,
+	kick = function(c, root, f, r, mv)
+		ring(c, r * 0.6, r * 2.8, RED, 0.22)
+		task.delay(0.04, function()
+			ring(c, r * 0.5, r * 2.4, BLUE, 0.22)
+		end)
+		sparks(c, rgb(255, 220, 230), 18, 40, 0.8)
+		bolt(root, c, rgb(200, 220, 255), 5, 1.2, 0.14)
+	end,
+	smash = function(c, root, f, r, mv)
+		local g = c + Vector3.new(0, -1, 0)
+		ring(g, r, r * 4, RED, 0.35)
+		task.delay(0.05, function()
+			ring(g, r, r * 3.4, BLUE, 0.35)
+		end)
+		for _ = 1, 6 do
+			local a = math.random() * math.pi
+			bolt(g, g + Vector3.new(math.cos(a), math.sin(a), 0) * r * 2.4, rgb(220, 230, 255), 5, 1.4, 0.18)
+		end
+		sparks(c, rgb(255, 255, 255), 26, 50, 0.9)
+		smoke(g, 6, 2)
+	end,
+	bigRepel = function(c, root, f, r, mv)
+		local rg = disc(c, r * 4.5, RED, 0.3)
+		rg.Material = Enum.Material.ForceField
+		fade(rg, 0.4, { Size = Vector3.new(0.15, r * 9, r * 9) })
+		for i = 0, 2 do
+			task.delay(i * 0.05, function()
+				ring(c, r * 0.6, r * (5 - i), i % 2 == 0 and RED or BLUE, 0.4)
+			end)
+		end
+		for _ = 1, 9 do
+			local a = math.random() * math.pi * 2
+			bolt(c, c + Vector3.new(math.cos(a), math.sin(a), 0) * r * 3, rgb(220, 230, 255), 6, 1.6, 0.2)
+		end
+		sparks(c, rgb(255, 255, 255), 36, 60, 1.1)
+	end,
 }
 
 -- 当たりの 中心が あるわざ

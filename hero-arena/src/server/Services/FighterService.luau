@@ -267,6 +267,24 @@ function FighterService:attack(plr: any, key: string, facing: number, seq: numbe
 	if now < f.busyUntil - L.Grace or now < f.hitstunUntil - L.Grace then
 		return false, "BUSY"
 	end
+	-- れんぞく わざ：まえの だんが すぐ まえに 出ていた ときだけ みとめる
+	local C = JobConfig.Chain
+	local fa = f :: any
+	if C.Prev[key] then
+		if not (fa.lastKey == C.Prev[key] and now <= (fa.lastEnd or 0) + C.Window + 0.25) then
+			key = C.Base[key]
+			mv = JobConfig.move(f.job, key) :: any
+		end
+	elseif f.isBot and C.Next[key] and fa.lastKey then
+		local nx = C.Next[fa.lastKey]
+		if nx and C.Base[nx] == key and now <= (fa.lastEnd or 0) + C.Window then
+			key = nx
+			mv = JobConfig.move(f.job, key) :: any
+		end
+	end
+	if not mv then
+		return false, "BAD_MOVE"
+	end
 	if key == "ult" then
 		if f.meter < JobConfig.Ult.Max or f.dummy then
 			return false, "NO_METER"
@@ -281,6 +299,8 @@ function FighterService:attack(plr: any, key: string, facing: number, seq: numbe
 		f.facing = facing
 	end
 	f.busyUntil = now + JobConfig.total(mv)
+	fa.lastKey = key
+	fa.lastEnd = f.busyUntil
 	f.attack = { key = key, move = mv, t0 = now, facing = f.facing, hit = {} }
 	-- NPC は サーバーが とばす（プレイヤーは じぶんの 画面で とぶ）
 	if f.isBot then
@@ -347,6 +367,7 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 	end
 	vic.hitstunUntil = now + stun
 	vic.busyUntil = 0
+	(vic :: any).lastKey = nil
 	vic.attack = nil
 	vic.lastHitBy = att
 	vic.lastHitAt = now
