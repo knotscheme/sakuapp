@@ -195,6 +195,9 @@ function FX:hit(info: any, isMe: boolean)
 	if heavy then
 		self:comic(pos, info.job)
 	end
+	if info.pct then
+		self:pctPop(pos, info.pct, heavy)
+	end
 	if info.fx == "fireball" then
 		self:play("fireHit")
 	else
@@ -241,6 +244,40 @@ function FX:comic(pos: Vector3, job: string?)
 		TweenService:Create(st, TweenInfo.new(0.25), { Transparency = 1 }):Play()
 	end)
 	Debris:AddItem(anchor, 0.8)
+end
+
+-- あたった 人の ％を ポンと 出す
+function FX:pctPop(pos: Vector3, pct: number, heavy: boolean)
+	local anchor = part(Vector3.new(0.2, 0.2, 0.2), CFrame.new(pos + Vector3.new(0, 2, 2)), Color3.new(1, 1, 1))
+	anchor.Transparency = 1
+	anchor.Anchored = true
+	anchor.Parent = self.folder
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.fromOffset(120, 50)
+	bb.AlwaysOnTop = true
+	bb.LightInfluence = 0
+	bb.Adornee = anchor
+	bb.Parent = anchor
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.fromScale(1, 1)
+	t.BackgroundTransparency = 1
+	t.Font = Enum.Font.Bangers
+	t.TextScaled = true
+	t.Text = ("%d%%"):format(math.floor(pct))
+	local k = math.clamp(pct / 150, 0, 1)
+	t.TextColor3 = Color3.new(1, 1, 1):Lerp(rgb(255, 60, 40), k)
+	t.Parent = bb
+	local st = Instance.new("UIStroke")
+	st.Thickness = 2.5
+	st.Color = rgb(20, 10, 30)
+	st.Parent = t
+	local up = heavy and 5 or 3.5
+	TweenService:Create(anchor, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = anchor.CFrame + Vector3.new(0, up, 0) }):Play()
+	task.delay(0.4, function()
+		TweenService:Create(t, TweenInfo.new(0.3), { TextTransparency = 1 }):Play()
+		TweenService:Create(st, TweenInfo.new(0.3), { Transparency = 1 }):Play()
+	end)
+	Debris:AddItem(anchor, 0.9)
 end
 
 -- KO：画面の はしに 光の柱

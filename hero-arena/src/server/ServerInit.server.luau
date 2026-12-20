@@ -175,23 +175,43 @@ refreshStats = function(plr: Player)
 	end
 end
 
-Players.PlayerAdded:Connect(function(plr)
+local function onPlayerAdded(plr: Player)
+	if fighters:get(plr) then
+		return
+	end
+	-- セーブの よみこみを またずに すぐ たたかえるように する
+	local f = fighters:add(plr, GameConfig.DefaultJob, LOBBY, LC, LS)
+	f.spawnIndex = math.random(1, 4)
+	plr.CharacterAdded:Connect(function(char)
+		setupCharacter(plr, char)
+	end)
+	if plr.Character then
+		task.spawn(setupCharacter, plr, plr.Character)
+	end
 	local sess = data:load(plr)
 	if not sess or not plr.Parent then
 		return
 	end
 	local prof = sess.profile
 	setupStats(plr, prof)
-	local f = fighters:add(plr, prof.Job, LOBBY, LC, LS)
-	f.spawnIndex = math.random(1, 4)
-	plr.CharacterAdded:Connect(function(char)
-		setupCharacter(plr, char)
-	end)
+	if fighters:get(plr) == f and f.job ~= prof.Job and f.arena == LOBBY then
+		fighters:setJob(f, prof.Job)
+		local char = plr.Character
+		if char then
+			Mutation.apply(char, f.job)
+			local hum = char:FindFirstChildOfClass("Humanoid")
+			local job = JobConfig.get(f.job)
+			if hum and job then
+				hum.WalkSpeed = GameConfig.Move.WalkSpeed * job.Speed
+			end
+		end
+	end
 	if plr.Character then
-		setupCharacter(plr, plr.Character)
+		CosmeticConfig.applyAura(plr.Character, prof.Aura)
 	end
 	net:fire(plr, "ProfileChanged", profileView(prof))
-end)
+end
+Players.PlayerAdded:Connect(onPlayerAdded)
 
 Players.PlayerRemoving:Connect(function(plr)
 	rooms:leave(plr, true)
@@ -376,3 +396,8 @@ game:BindToClose(function()
 	end
 	data:saveAll(true)
 end)
+
+-- スクリプトより 先に 入っていた 人
+for _, plr in Players:GetPlayers() do
+	task.spawn(onPlayerAdded, plr)
+end
