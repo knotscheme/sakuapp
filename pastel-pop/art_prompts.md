@@ -15,3 +15,15 @@ Three wide landscape game arena illustrations stacked vertically as three separa
 ## 4. タイトルロゴの台座（横長）
 A cute magical girl game title logo plate only: a puffy pink heart-shaped frame with two small white wings, a yellow ribbon bow at the bottom and two chunky yellow stars, with a large empty light-colored center space for text. Built from simple chunky toy shapes. Style: original, looks like a smooth glossy plastic toy, vivid saturated candy colors, crisp cel shading, very thick bold dark purple outline, no soft glow, no loose particles, plain flat solid light grey background (#D9D9D9) with no gradient, no text, no letters, wide 3:1.
 （文字はゲーム内で入れる）
+
+## 5. ゲームアイコン（正方形 512×512 用）
+A Roblox game icon: a cute original chibi magical girl with big sparkling eyes, pink twin tails with ribbons and a frilly pastel pink and white dress, smiling and winking, holding a puffy pink heart wand toward the viewer, a burst of chunky yellow stars and pink hearts popping out of the wand. Background: bright pink to lavender radial burst with simple stars. Style: original cute magical girl anime character, vivid saturated candy colors, crisp cel shading, thick clean dark outline, big and readable at small size, centered composition, no text, no letters, no logo, square 1:1.
+
+## 6. サムネイル（横長 16:9、3枚を別々に生成）
+共通スタイル（3枚とも最後に付ける）: Style: original cute magical girl anime game key art, vivid saturated candy colors, crisp cel shading, thick clean dark outlines, bright and happy mood, leave empty space at the top for a title, no text, no letters, no logo, wide 16:9.
+
+6-1 バトル: Three cute original chibi magical girls in pastel dresses (pink, aqua, lavender) playfully battling in a pastel pink toy castle plaza, shooting sparkly heart, star and bubble magic beams from their wands, the magic hits pop into soft clouds of stars and confetti, everyone smiling, dynamic diagonal composition.
+
+6-2 ステッキ＆ガチャ: A cute original chibi magical girl jumping with joy next to a giant open capsule bursting with light, eight magic wands floating around her in a circle: a pink heart wand, an aqua ring wand with a star, a pink and white lollipop wand, a yellow star wand, a pink crescent moon bow, a lavender bell wand with wings, a rainbow crystal wand, and a winged heart wand with a golden unicorn horn.
+
+6-3 ステージ: Two cute original chibi magical girls running and waving in a sweets kingdom with giant lollipops, cupcakes and candy canes, a dreamy amusement park with a ferris wheel and a pink toy castle visible in the distance, puffy clouds and stars in the sky.
