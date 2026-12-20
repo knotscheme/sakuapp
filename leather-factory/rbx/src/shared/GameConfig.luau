@@ -2,10 +2,10 @@
 local C = {}
 
 -- ================= 世界の 寸法 =================
-C.MEADOW_R = 84 -- もふもふの森（共有の 狩り場）の 半径
-C.ROAD_R = 116 -- お客さんが 歩く 環状道路の 中心半径
+C.MEADOW_R = 126 -- もふもふの森（共有の 狩り場）の 半径（v17 で 1.5倍＝広さ 約2倍）
+C.ROAD_R = 158 -- お客さんが 歩く 環状道路の 中心半径
 C.ROAD_W = 14
-C.PLOT_R = 180 -- 工房の 中心までの 半径
+C.PLOT_R = 222 -- 工房の 中心までの 半径
 C.PLOT_W = 96 -- 工房の 横幅（x）
 C.PLOT_D = 84 -- 工房の 奥行き（z）
 C.WALK = 28 -- 歩く速さ（ふつうは 16）
@@ -100,9 +100,9 @@ C.EVENTS = {
 C.EVENT_ORDER = { "fluff", "rare", "gold", "mutant", "boss" }
 C.BOSS_CHECK = 50 -- この秒数ごとに
 C.BOSS_CHANCE = 0.22 -- この確率で ボスが 出る
-C.CREATURE_BASE = 16
+C.CREATURE_BASE = 24
 C.CREATURE_PER_PLAYER = 2
-C.CREATURE_MAX = 30
+C.CREATURE_MAX = 40
 C.MAGNET = 11 -- ぬけがらを 自動で ひろう 距離
 
 -- ================= 種類・色・ランク =================

@@ -253,7 +253,7 @@ local function fitText(l, max)
 	return l
 end
 
-local verL = txt(ui, "v16", UDim2.fromOffset(40, 12), UDim2.new(0, 6, 1, -4), 9, CREAM, Vector2.new(0, 1))
+local verL = txt(ui, "v17", UDim2.fromOffset(40, 12), UDim2.new(0, 6, 1, -4), 9, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.45
 
@@ -290,16 +290,22 @@ guide.ScaleType = Enum.ScaleType.Slice
 guide.SliceCenter = Rect.new(66, 58, 360, 100)
 guide.SliceScale = 0.24
 guide.BackgroundTransparency = 1
-guide.Size = UDim2.fromOffset(440, 38)
-guide.AnchorPoint = Vector2.new(0.5, 0)
-guide.Position = UDim2.new(0.5, 0, 0, 8)
-guide.Parent = ui
-local guideL = txt(guide, "", UDim2.new(1, -30, 1, -6), UDim2.fromOffset(15, 3), 18, CREAM)
+-- 案内は Roblox の 上の 列（メニューボタンの 横）に 出して 画面を ふさがない
+local topGui = Instance.new("ScreenGui")
+topGui.Name = "LeatherTop"
+topGui.ResetOnSpawn = false
+topGui.ScreenInsets = Enum.ScreenInsets.TopbarSafeInsets
+topGui.Parent = me:WaitForChild("PlayerGui")
+guide.Size = UDim2.new(0, 360, 1, -10)
+guide.AnchorPoint = Vector2.new(0.5, 0.5)
+guide.Position = UDim2.fromScale(0.5, 0.5)
+guide.Parent = topGui
+local guideL = txt(guide, "", UDim2.new(1, -24, 1, -4), UDim2.fromOffset(12, 2), 16, CREAM)
 guideL.TextScaled = true
 local gsz = Instance.new("UITextSizeConstraint")
-gsz.MaxTextSize = 19
+gsz.MaxTextSize = 17
 gsz.Parent = guideL
-local bossBar = frame(ui, UDim2.fromOffset(240, 16), UDim2.new(0.5, 30, 0, 50), Color3.fromRGB(60, 30, 20), Vector2.new(0.5, 0))
+local bossBar = frame(ui, UDim2.fromOffset(240, 16), UDim2.new(0.5, 30, 0, 10), Color3.fromRGB(60, 30, 20), Vector2.new(0.5, 0))
 round(bossBar, 8)
 stroke(bossBar, 2, GOLD)
 local bossFill = frame(bossBar, UDim2.fromScale(1, 1), UDim2.new(), Color3.fromRGB(255, 120, 90))
@@ -309,7 +315,7 @@ bossT.TextXAlignment = Enum.TextXAlignment.Right
 bossBar.Visible = false
 
 -- ================= トースト（2つまで） =================
-local toastHolder = frame(ui, UDim2.fromOffset(420, 80), UDim2.new(0.5, 0, 0, 72), Color3.new(), Vector2.new(0.5, 0))
+local toastHolder = frame(ui, UDim2.fromOffset(420, 80), UDim2.new(0.5, 0, 0, 34), Color3.new(), Vector2.new(0.5, 0))
 toastHolder.BackgroundTransparency = 1
 local list = Instance.new("UIListLayout")
 list.HorizontalAlignment = Enum.HorizontalAlignment.Center
@@ -2144,9 +2150,19 @@ RunService.RenderStepped:Connect(function(dt)
 		end
 	end
 	updateHpBars(dt)
+	guide.Visible = modal == nil
 	-- ボス
 	local bhp = workspace:FindFirstChild("World") and workspace.World:GetAttribute("BossHP")
-	bossBar.Visible = bhp ~= nil and bhp > 0
+	-- ボスの 近く（森の 中）に いるときだけ 出す
+	local nearBoss = false
+	if bhp and bhp > 0 and hrpA then
+		local cf = workspace:FindFirstChild("Creatures")
+		local bm = cf and cf:FindFirstChild("Boss")
+		if bm and bm.PrimaryPart then
+			nearBoss = (bm.PrimaryPart.Position - hrpA.Position).Magnitude < 150
+		end
+	end
+	bossBar.Visible = nearBoss
 	if bhp then
 		bossFill.Size = UDim2.fromScale(math.clamp(bhp, 0, 1), 1)
 	end

@@ -210,13 +210,17 @@ function W.buildWorld()
 	local deco = Instance.new("Folder")
 	deco.Name = "Nature"
 	deco.Parent = world
-	for i = 0, 25 do
-		local a = i / 26 * math.pi * 2 + rng:NextNumber(-0.06, 0.06)
+	for i = 0, 37 do
+		local a = i / 38 * math.pi * 2 + rng:NextNumber(-0.06, 0.06)
 		local r = Cfg.MEADOW_R + rng:NextNumber(-2, 5)
 		tree(deco, Vector3.new(math.cos(a) * r, 0, math.sin(a) * r), rng:NextNumber(0.9, 1.3))
 	end
 	for _, p in { Vector3.new(38, 0, 22), Vector3.new(-42, 0, -18), Vector3.new(-14, 0, 50), Vector3.new(20, 0, -48), Vector3.new(56, 0, -20), Vector3.new(-56, 0, 30) } do
-		tree(deco, p, 1.15)
+		tree(deco, p * 1.5, 1.15)
+	end
+	for i = 0, 7 do
+		local a = i / 8 * math.pi * 2 + 0.4
+		tree(deco, Vector3.new(math.cos(a), 0, math.sin(a)) * rng:NextNumber(85, 100), rng:NextNumber(1, 1.3))
 	end
 	-- 工房の あいだにも 大きな木
 	for i = 0, Cfg.SLOTS - 1 do
@@ -224,7 +228,7 @@ function W.buildWorld()
 		tree(deco, Vector3.new(math.cos(a), 0, math.sin(a)) * (Cfg.PLOT_R - 6), 1.7)
 		tree(deco, Vector3.new(math.cos(a), 0, math.sin(a)) * (Cfg.PLOT_R + 26), 1.4)
 	end
-	for _ = 1, 110 do
+	for _ = 1, 240 do
 		local a = rng:NextNumber(0, math.pi * 2)
 		local r = math.sqrt(rng:NextNumber(0.03, 1)) * (Cfg.MEADOW_R - 4)
 		local p = Vector3.new(math.cos(a) * r, 0, math.sin(a) * r)
@@ -233,7 +237,7 @@ function W.buildWorld()
 		local st = part(deco, "Stem", Vector3.new(0.2, 0.6, 0.2), CFrame.new(p + Vector3.new(0, 0.2, 0)), Color3.fromRGB(70, 140, 60))
 		st.CanCollide = false
 	end
-	for _ = 1, 14 do
+	for _ = 1, 24 do
 		local a = rng:NextNumber(0, math.pi * 2)
 		local r = rng:NextNumber(20, Cfg.MEADOW_R - 10)
 		local s = rng:NextNumber(2, 4)
@@ -1743,7 +1747,7 @@ function W.makeCreature(kind, boss)
 	bb.Name = "HP"
 	bb.Size = UDim2.fromOffset(boss and 220 or 110, boss and 46 or 30)
 	bb.StudsOffsetWorldSpace = Vector3.new(0, root.Size.Y / 2 + (boss and 8 or 3.2), 0)
-	bb.MaxDistance = boss and 300 or 90
+	bb.MaxDistance = boss and 150 or 90
 	bb.LightInfluence = 0
 	bb.Enabled = boss == true -- ふだんは かくす（うった 動物だけ 画面が 出す）
 	bb.Parent = root
