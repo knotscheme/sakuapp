@@ -88,6 +88,7 @@ net:on("MatchState", function(info)
 		fps:exit()
 		ui:showMode("lobby")
 		ui:showResults(info)
+		state.lastResultsAt = os.clock()
 		fx:playBgm("results")
 	elseif info.state == "Left" then
 		state.match = nil
@@ -239,6 +240,32 @@ net:on("MatchEvent", function(e)
 		elseif e.item == "Gauge" then
 			ui:streakPop("🍬 おうぎゲージ アップ！", Color3.fromRGB(180, 140, 255))
 		end
+	end
+end)
+
+net:on("Progress", function(pg)
+	state.progress = pg
+	ui:setProgress(pg)
+end)
+
+net:on("ProgressEvent", function(e)
+	if typeof(e) ~= "table" then
+		return
+	end
+	if e.kind == "Login" then
+		ui:showLogin(e.day or 1, e.coins or 0, e.rewards or {})
+	elseif e.kind == "Mission" then
+		ui:toast(("📋 ミッション クリア！「%s」 +%d コイン"):format(e.text or "", e.coins or 0), 4)
+		fx:play("fanfare")
+	elseif e.kind == "Level" then
+		-- バトル中なら けっかの あとに 出す
+		task.spawn(function()
+			while state.match do
+				task.wait(0.5)
+			end
+			task.wait(state.lastResultsAt and 3 or 0)
+			ui:levelUp(e.level or 1, e.title or "", e.newTitle == true)
+		end)
 	end
 end)
 

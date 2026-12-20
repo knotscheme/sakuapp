@@ -88,6 +88,12 @@ function GachaService:_drawOne(p: any): GachaPull
 	if p.OwnedWeapons[id] then
 		pull.Refund = GachaConfig.DuplicateRefund[rarity]
 		p.Coins += pull.Refund
+		-- かぶり → ★アップ（キラキラが ふえるだけ）
+		if p.Stars then
+			local before = p.Stars[id] or 0
+			p.Stars[id] = math.min(5, before + 1)
+			pull.Stars = p.Stars[id]
+		end
 	else
 		p.OwnedWeapons[id] = true
 		pull.IsNew = true
@@ -115,7 +121,7 @@ function GachaService:roll(plr: any, count: any): { [string]: any }
 	end
 	self.data:markDirty(plr)
 	if self.net then
-		self.net:fire(plr, "ProfileChanged", { Coins = p.Coins, OwnedWeapons = p.OwnedWeapons, PityCount = p.PityCount, reason = "gacha" })
+		self.net:fire(plr, "ProfileChanged", { Coins = p.Coins, OwnedWeapons = p.OwnedWeapons, PityCount = p.PityCount, Stars = p.Stars, reason = "gacha" })
 	end
 	return { ok = true, pulls = pulls, coins = p.Coins, pity = p.PityCount }
 end

@@ -41,7 +41,8 @@ end
 
 -- model: ステッキ（PrimaryPart あり）。root: キャラの HumanoidRootPart（足もとのオーラ用。なければ省く）
 -- firstPerson: 一人称の手元用（量をひかえめ）
-function Bling.apply(model: Model, rarity: string, colors: { Color3 }?, root: BasePart?, firstPerson: boolean?)
+-- stars: かぶりで ふえた★（0〜5）。金色の キラキラが ふえるだけ
+function Bling.apply(model: Model, rarity: string, colors: { Color3 }?, root: BasePart?, firstPerson: boolean?, stars: number?)
 	local pp = model.PrimaryPart
 	if not pp then
 		return
@@ -72,6 +73,29 @@ function Bling.apply(model: Model, rarity: string, colors: { Color3 }?, root: Ba
 		Color = col,
 		Drag = 2,
 	})
+	local st = math.clamp(stars or 0, 0, 5)
+	if st > 0 then
+		-- ★アップ：金色の 小さな星が くるくる
+		emitter(body, {
+			Rate = st * 3 * mul,
+			Lifetime = NumberRange.new(0.8, 1.4),
+			Speed = NumberRange.new(1, 2.5),
+			SpreadAngle = Vector2.new(180, 180),
+			RotSpeed = NumberRange.new(-90, 90),
+			Size = sizeSeq((0.25 + st * 0.05) * (firstPerson and 0.5 or 1)),
+			Color = st >= 5 and RAINBOW or ColorSequence.new(Color3.fromRGB(255, 225, 110), Color3.fromRGB(255, 255, 220)),
+			Drag = 3,
+		})
+		if st >= 5 and r < 2 then
+			local gl = Instance.new("PointLight")
+			gl.Name = Bling.NAME
+			gl.Color = Color3.fromRGB(255, 220, 120)
+			gl.Brightness = 1.5
+			gl.Range = 7 * (firstPerson and 0.6 or 1)
+			gl.Shadows = false
+			gl.Parent = tip
+		end
+	end
 	if r >= 2 then
 		-- 2) ほんのり光る
 		local light = Instance.new("PointLight")

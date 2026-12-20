@@ -35,6 +35,11 @@ function DataService.defaultProfile(): Profile
 		Stats = { Wins = 0, KOs = 0, Matches = 0 },
 		PityCount = 0,
 		ClaimedMatches = {},
+		Level = 1,
+		Xp = 0,
+		Login = { Day = 0, Last = 0 },
+		Missions = { Day = 0, List = {} },
+		Stars = {},
 	}
 end
 
@@ -87,6 +92,27 @@ function DataService.migrate(raw: any): Profile
 		end
 		while #p.ClaimedMatches > D.ClaimedMatchesKeep do
 			table.remove(p.ClaimedMatches, 1)
+		end
+	end
+	p.Level = math.floor(num(raw.Level, 1, 1, 999))
+	p.Xp = math.floor(num(raw.Xp, 0, 0, 1e9))
+	if typeof(raw.Login) == "table" then
+		p.Login.Day = math.floor(num(raw.Login.Day, 0, 0, 7))
+		p.Login.Last = math.floor(num(raw.Login.Last, 0, 0, 1e7))
+	end
+	if typeof(raw.Missions) == "table" and typeof(raw.Missions.List) == "table" then
+		p.Missions.Day = math.floor(num(raw.Missions.Day, 0, 0, 1e7))
+		for _, m in raw.Missions.List do
+			if typeof(m) == "table" and typeof(m.Id) == "string" and #m.Id <= 32 and #p.Missions.List < 5 then
+				table.insert(p.Missions.List, { Id = m.Id, Prog = math.floor(num(m.Prog, 0, 0, 1000)), Done = m.Done == true })
+			end
+		end
+	end
+	if typeof(raw.Stars) == "table" then
+		for id, n in raw.Stars do
+			if typeof(id) == "string" and p.OwnedWeapons[id] then
+				p.Stars[id] = math.floor(num(n, 0, 0, 5))
+			end
 		end
 	end
 	p.SchemaVersion = D.SchemaVersion

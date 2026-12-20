@@ -57,6 +57,7 @@ function MatchService.new(deps: any)
 	self.data = deps.data
 	self.net = deps.net
 	self.arena = deps.arena
+	self.progress = deps.progress
 	self.combat = deps.combat
 	self.clock = deps.clock or os.clock
 	self.newId = deps.newId or function()
@@ -642,7 +643,13 @@ function MatchService:finish(m: Match, reason: string)
 				end
 			end)
 		end
+		local xp = nil
+		if claimed and self.progress then
+			local won = (winner and winner ~= 0 and p.Team == winner) or (not winner and r.Rank == 1)
+			xp = self.progress:onMatch(p.player, { KOs = p.KOs, Specials = p.Specials, Pickups = p.PickupsTaken, Won = won })
+		end
 		table.insert(results, {
+			Xp = xp,
 			UserId = p.UserId,
 			Name = p.Name,
 			KOs = p.KOs,

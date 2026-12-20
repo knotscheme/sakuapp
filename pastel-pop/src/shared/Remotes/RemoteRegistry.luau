@@ -106,6 +106,8 @@ local Defs: { [string]: Def } = {
 	SpecialGauge = { kind = "event", dir = "s2c" },
 	SpecialFx = { kind = "event", dir = "s2c" },
 	MatchEvent = { kind = "event", dir = "s2c" },
+	Progress = { kind = "event", dir = "s2c" },
+	ProgressEvent = { kind = "event", dir = "s2c" },
 }
 
 local RemoteRegistry = {

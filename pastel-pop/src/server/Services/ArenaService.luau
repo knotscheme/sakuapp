@@ -131,6 +131,8 @@ function ArenaService.new()
 	self.onPickup = nil :: ((Player, number, number) -> ())?
 	self.pickups = {} :: { [number]: { [number]: Instance } }
 	self.speedToken = {} :: { [Player]: number }
+	self.titles = {} :: { [Player]: any }
+	self.starsOf = nil :: ((Player, string) -> number)?
 	return self
 end
 
@@ -241,7 +243,69 @@ function ArenaService:equip(plr: Player, weaponId: string)
 	-- レアほど はなやかに キラキラ（ロビーでも バトルでも 目立つ）
 	local wd = WeaponConfig.get(weaponId)
 	local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
-	Bling.apply(m, wd and wd.Rarity or "Common", wd and wd.Colors or nil, root)
+	Bling.apply(m, wd and wd.Rarity or "Common", wd and wd.Colors or nil, root, false, self.starsOf and self.starsOf(plr, weaponId) or 0)
+end
+
+-- 頭の上の 称号タグ（ロビーだけ。バトル中は かくれんぼの じゃまに ならないよう 出さない）
+function ArenaService:setTitle(plr: Player, level: number, title: string, color: Color3, rainbow: boolean?)
+	self.titles[plr] = { level = level, title = title, color = color, rainbow = rainbow }
+	self:applyTitle(plr, true)
+end
+
+function ArenaService:applyTitle(plr: Player, show: boolean)
+	local char = plr.Character
+	local head = char and char:FindFirstChild("Head")
+	if not head then
+		return
+	end
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	local old = head:FindFirstChild("TitleTag")
+	if old then
+		old:Destroy()
+	end
+	local t = self.titles[plr]
+	if not show or not t then
+		if hum then
+			hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
+		end
+		return
+	end
+	if hum then
+		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	end
+	local bb = Instance.new("BillboardGui")
+	bb.Name = "TitleTag"
+	bb.Size = UDim2.fromScale(7, 1.7)
+	bb.StudsOffset = Vector3.new(0, 2.7, 0)
+	bb.MaxDistance = 80
+	bb.LightInfluence = 0
+	local l1 = Instance.new("TextLabel")
+	l1.Name = "Title"
+	l1.BackgroundTransparency = 1
+	l1.Size = UDim2.fromScale(1, 0.42)
+	l1.Font = Enum.Font.FredokaOne
+	l1.TextScaled = true
+	l1.Text = ("Lv.%d %s"):format(t.level, t.title)
+	l1.TextColor3 = t.color
+	l1.TextStrokeColor3 = Color3.new(1, 1, 1)
+	l1.TextStrokeTransparency = 0
+	l1.Parent = bb
+	if t.rainbow then
+		l1:AddTag("PP_RainbowText")
+	end
+	local l2 = Instance.new("TextLabel")
+	l2.Name = "Name"
+	l2.BackgroundTransparency = 1
+	l2.Position = UDim2.fromScale(0, 0.44)
+	l2.Size = UDim2.fromScale(1, 0.56)
+	l2.Font = Enum.Font.FredokaOne
+	l2.TextScaled = true
+	l2.Text = plr.DisplayName
+	l2.TextColor3 = Color3.fromRGB(110, 70, 120)
+	l2.TextStrokeColor3 = Color3.new(1, 1, 1)
+	l2.TextStrokeTransparency = 0
+	l2.Parent = bb
+	bb.Parent = head
 end
 
 -- ロビーで持ちかえたとき：頭の上に名前をちょっとだけ出す
@@ -864,6 +928,7 @@ function ArenaService:spawn(plr: Player, roomId: number, protect: number?, team:
 		return
 	end
 	self:_setHidden(plr, false)
+	self:applyTitle(plr, false)
 	char:PivotTo(self:_pickSpawn(roomId, plr, team))
 	self:setTeamMark(plr, team)
 	local hum = char:FindFirstChildOfClass("Humanoid")
@@ -925,6 +990,7 @@ function ArenaService:returnToLobby(plr: Player)
 	self:_setHidden(plr, false)
 	self:setTeamMark(plr, nil)
 	self.speedToken[plr] = nil
+	self:applyTitle(plr, true)
 	do
 		local hum = plr.Character and plr.Character:FindFirstChildOfClass("Humanoid")
 		if hum then

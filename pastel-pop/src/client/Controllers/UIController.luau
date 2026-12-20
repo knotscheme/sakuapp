@@ -169,6 +169,7 @@ function UI.new(ctx: any)
 	self:_buildGachaFx()
 	self:_buildItems()
 	self:_buildSettings()
+	self:_buildProgress()
 	self:_buildToast()
 	self:showMode("lobby")
 	return self
@@ -205,6 +206,191 @@ function UI:setCoins(n: number)
 			pop:Destroy()
 		end)
 	end
+end
+
+---------------------------------------------------------------- レベル・ミッション・ログインボーナス
+function UI:_buildProgress()
+	-- 左上：レベルと称号と けいけんち
+	local lv = panel(self.top, UDim2.fromOffset(320, 66), UDim2.fromOffset(16, 14), COL.cream)
+	self.lvPanel = lv
+	local badge = new("Frame", { Size = UDim2.fromOffset(74, 74), Position = UDim2.fromOffset(-10, -6), BackgroundColor3 = COL.pink }, lv)
+	corner(badge, 37)
+	stroke(badge, 4, Color3.new(1, 1, 1))
+	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 170, 210), Color3.fromRGB(255, 110, 170)) }, badge)
+	local lvSmall = label(badge, "Lv", UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 6), 18, Color3.new(1, 1, 1), true)
+	lvSmall.TextYAlignment = Enum.TextYAlignment.Bottom
+	self.lvNum = label(badge, "1", UDim2.new(1, -8, 0, 40), UDim2.fromOffset(4, 26), 34, Color3.new(1, 1, 1), true)
+	self.lvNum.TextScaled = true
+	self.lvTitle = label(lv, "みならい魔法少女", UDim2.new(1, -84, 0, 30), UDim2.fromOffset(72, 4), 22, COL.pink, false)
+	self.lvTitle.TextScaled = true
+	self.lvTitle.TextXAlignment = Enum.TextXAlignment.Left
+	local bar = new("Frame", { Size = UDim2.new(1, -90, 0, 16), Position = UDim2.fromOffset(74, 38), BackgroundColor3 = COL.lavL }, lv)
+	corner(bar, 8)
+	self.xpFill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = COL.gold }, bar)
+	corner(self.xpFill, 8)
+	self.xpText = label(bar, "0 / 100", UDim2.fromScale(1, 1), UDim2.new(), 14, COL.ink)
+	self.xpText.ZIndex = 3
+	-- ミッションボタン
+	local mb = self:button(self.top, "ミッション", UDim2.fromOffset(190, 52), UDim2.fromOffset(16, 92), COL.mint, function()
+		self:open("missions")
+	end)
+	self.missionBtn = mb
+	local dot = new("Frame", { Size = UDim2.fromOffset(30, 30), Position = UDim2.new(1, -18, 0, -10), BackgroundColor3 = Color3.fromRGB(255, 90, 120), ZIndex = 5 }, mb)
+	corner(dot, 15)
+	stroke(dot, 3, Color3.new(1, 1, 1))
+	self.missionDot = dot
+	self.missionDotText = label(dot, "3", UDim2.fromScale(1, 1), UDim2.new(), 18, Color3.new(1, 1, 1))
+	self.missionDotText.ZIndex = 6
+
+	-- ミッションのパネル
+	local f = panel(self.root, UDim2.fromOffset(600, 470), UDim2.fromScale(0.5, 0.53), COL.cream, Vector2.new(0.5, 0.5))
+	f.Name = "Missions"
+	f.Visible = false
+	self.missions = f
+	label(f, "📋 きょうの ミッション", UDim2.new(1, 0, 0, 50), UDim2.fromOffset(0, 10), 34, COL.pink)
+	self:button(f, "×", UDim2.fromOffset(56, 56), UDim2.new(1, -70, 0, 12), COL.lav, function()
+		f.Visible = false
+	end)
+	self.missionRows = {}
+	for i = 1, 3 do
+		local row = new("Frame", { Size = UDim2.new(1, -40, 0, 96), Position = UDim2.fromOffset(20, 70 + (i - 1) * 106), BackgroundColor3 = Color3.new(1, 1, 1) }, f)
+		corner(row, 22)
+		stroke(row, 4, COL.lavL)
+		local t = label(row, "", UDim2.new(1, -170, 0, 40), UDim2.fromOffset(18, 8), 24, COL.ink)
+		t.TextScaled = true
+		t.TextXAlignment = Enum.TextXAlignment.Left
+		local pb = new("Frame", { Size = UDim2.new(1, -190, 0, 22), Position = UDim2.fromOffset(18, 58), BackgroundColor3 = COL.lavL }, row)
+		corner(pb, 11)
+		local fill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = COL.pink }, pb)
+		corner(fill, 11)
+		local pt = label(pb, "", UDim2.fromScale(1, 1), UDim2.new(), 16, COL.ink)
+		pt.ZIndex = 3
+		local rw = new("Frame", { Size = UDim2.fromOffset(140, 70), Position = UDim2.new(1, -154, 0, 13), BackgroundColor3 = Color3.fromRGB(255, 246, 210) }, row)
+		corner(rw, 20)
+		stroke(rw, 3, COL.gold)
+		new("ImageLabel", { Size = UDim2.fromOffset(46, 46), Position = UDim2.fromOffset(6, 12), BackgroundTransparency = 1, Image = Img.Coin }, rw)
+		local rt = label(rw, "", UDim2.new(1, -56, 1, 0), UDim2.fromOffset(52, 0), 26, COL.ink)
+		rt.TextScaled = true
+		self.missionRows[i] = { row = row, text = t, fill = fill, prog = pt, reward = rt, rewardBox = rw }
+	end
+	local note = label(f, "ミッションは まいにち 0時に かわるよ。おわったら すぐ コインが もらえる！", UDim2.new(1, -40, 0, 30), UDim2.new(0, 20, 1, -54), 18, COL.lav)
+	note.TextScaled = true
+	-- ログインボーナス
+	local lg = panel(self.root, UDim2.fromOffset(760, 380), UDim2.fromScale(0.5, 0.52), COL.cream, Vector2.new(0.5, 0.5))
+	lg.Name = "Login"
+	lg.Visible = false
+	lg.ZIndex = 30
+	self.login = lg
+	self.loginTitle = label(lg, "🎁 ログインボーナス", UDim2.new(1, 0, 0, 56), UDim2.fromOffset(0, 12), 40, COL.pink, true)
+	self.loginCells = {}
+	for i = 1, 7 do
+		local big = i == 7
+		local cell = new("Frame", { Size = UDim2.fromOffset(big and 120 or 88, big and 150 or 130), Position = UDim2.fromOffset(20 + (i - 1) * 100, big and 82 or 92), BackgroundColor3 = Color3.new(1, 1, 1) }, lg)
+		corner(cell, 18)
+		local st = stroke(cell, 4, COL.lavL)
+		local dl = label(cell, ("%dにちめ"):format(i), UDim2.new(1, 0, 0, 26), UDim2.fromOffset(0, 6), 18, COL.lav)
+		dl.TextScaled = true
+		new("ImageLabel", { Size = UDim2.fromOffset(big and 64 or 48, big and 64 or 48), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 34), BackgroundTransparency = 1, Image = Img.Coin }, cell)
+		local cl = label(cell, "", UDim2.new(1, -8, 0, 30), UDim2.new(0, 4, 1, -38), 22, COL.ink)
+		cl.TextScaled = true
+		local check = label(cell, "✔", UDim2.fromScale(1, 1), UDim2.new(), 64, COL.pink, true)
+		check.Visible = false
+		check.ZIndex = 5
+		self.loginCells[i] = { cell = cell, stroke = st, coins = cl, check = check }
+	end
+	self.loginMsg = label(lg, "", UDim2.new(1, -40, 0, 34), UDim2.fromOffset(20, 250), 26, COL.ink)
+	self.loginMsg.TextScaled = true
+	local ok = self:button(lg, "うけとる！", UDim2.fromOffset(260, 64), UDim2.new(0.5, -130, 1, -84), COL.pink, function()
+		lg.Visible = false
+	end)
+	ok.ZIndex = 31
+	for _, d in lg:GetDescendants() do
+		if d:IsA("GuiObject") and d.ZIndex < 30 then
+			d.ZIndex = 30 + d.ZIndex
+		end
+	end
+end
+
+function UI:setProgress(pg: any)
+	if typeof(pg) ~= "table" then
+		return
+	end
+	self.lvNum.Text = tostring(pg.level or 1)
+	self.lvTitle.Text = pg.title or ""
+	local need = math.max(1, pg.need or 100)
+	self.xpFill.Size = UDim2.fromScale(math.clamp((pg.xp or 0) / need, 0, 1), 1)
+	self.xpText.Text = ("%d / %d"):format(pg.xp or 0, need)
+	local left = 0
+	for i, r in self.missionRows do
+		local m = pg.missions and pg.missions[i]
+		r.row.Visible = m ~= nil
+		if m then
+			r.text.Text = (m.done and "✅ " or "") .. m.text
+			r.fill.Size = UDim2.fromScale(math.clamp(m.prog / math.max(1, m.goal), 0, 1), 1)
+			r.fill.BackgroundColor3 = m.done and COL.mint or COL.pink
+			r.prog.Text = m.done and "クリア！" or ("%d / %d"):format(m.prog, m.goal)
+			r.reward.Text = m.done and "もらった" or ("+%d"):format(m.coins)
+			r.rewardBox.BackgroundTransparency = m.done and 0.5 or 0
+			if not m.done then
+				left += 1
+			end
+		end
+	end
+	self.missionDot.Visible = left > 0
+	self.missionDotText.Text = tostring(left)
+end
+
+function UI:showLogin(day: number, coins: number, rewards: { number })
+	for i, c in self.loginCells do
+		c.coins.Text = ("+%d"):format(rewards[i] or 0)
+		c.check.Visible = i < day
+		c.cell.BackgroundColor3 = i == day and COL.pinkL or (i < day and Color3.fromRGB(240, 236, 245) or Color3.new(1, 1, 1))
+		c.stroke.Color = i == day and COL.pink or COL.lavL
+		c.stroke.Thickness = i == day and 6 or 4
+	end
+	self.loginMsg.Text = day == 7 and ("7にちめ！ とくべつ +%d コイン（ガチャ1回ぶん）"):format(coins) or ("%dにちめ！ +%d コイン　あしたも きてね"):format(day, coins)
+	self.login.Visible = true
+	local sc = self.login:FindFirstChildOfClass("UIScale") or new("UIScale", {}, self.login)
+	sc.Scale = 0.3
+	TweenService:Create(sc, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	self.fx:play("fanfare")
+	-- 今日のマスが ぴょこぴょこ
+	local cell = self.loginCells[day] and self.loginCells[day].cell
+	if cell then
+		task.spawn(function()
+			local t0 = os.clock()
+			while self.login.Visible do
+				cell.Rotation = math.sin((os.clock() - t0) * 6) * 4
+				task.wait(1 / 30)
+			end
+			cell.Rotation = 0
+		end)
+	end
+end
+
+function UI:levelUp(level: number, title: string, newTitle: boolean)
+	local f = new("Frame", { Size = UDim2.fromOffset(560, newTitle and 180 or 140), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.36), BackgroundColor3 = COL.gold, ZIndex = 40 }, self.root)
+	corner(f, 40)
+	stroke(f, 6, Color3.new(1, 1, 1))
+	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 225, 120), Color3.fromRGB(255, 160, 90)) }, f)
+	local l1 = label(f, ("⭐ レベルアップ！ Lv.%d"):format(level), UDim2.new(1, -30, 0, 70), UDim2.fromOffset(15, 14), 52, Color3.new(1, 1, 1), true)
+	l1.TextScaled = true
+	l1.ZIndex = 41
+	local l2 = label(f, newTitle and ("あたらしい称号「%s」！"):format(title) or "ボーナス +50 コイン", UDim2.new(1, -30, 0, 40), UDim2.fromOffset(15, 90), 30, Color3.new(1, 1, 1), true)
+	l2.TextScaled = true
+	l2.ZIndex = 41
+	if newTitle then
+		local l3 = label(f, "ボーナス +50 コイン", UDim2.new(1, -30, 0, 30), UDim2.fromOffset(15, 134), 22, Color3.new(1, 1, 1), true)
+		l3.ZIndex = 41
+	end
+	local sc = new("UIScale", { Scale = 0.2 }, f)
+	TweenService:Create(sc, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	self.fx:play("win")
+	task.delay(3, function()
+		TweenService:Create(sc, TweenInfo.new(0.25), { Scale = 0 }):Play()
+		task.wait(0.3)
+		f:Destroy()
+	end)
 end
 
 ---------------------------------------------------------------- ロビー（かんばんの前で募集・参加）
@@ -1474,6 +1660,9 @@ function UI:showResults(info: any)
 		end
 	end
 	self.resStats.Text = mine and ("ぽんっ %d回 ／ ぽふっ %d回"):format(mine.KOs, mine.Downs or 0) .. ((mine.TeamBonus or 0) > 0 and ("（チームボーナス +%d）"):format(mine.TeamBonus) or "") or ""
+	if mine and mine.Xp then
+		self.resStats.Text ..= ("　⭐+%d"):format(mine.Xp)
+	end
 	self.resCoins.Text = "+0"
 	self.roomPanel.Visible = false
 	self.results.Visible = true
@@ -2066,7 +2255,7 @@ function UI:_pullCard(p: any, order: number)
 				TweenService:Create(badge, TweenInfo.new(t), { ImageTransparency = 0 }):Play()
 			end
 			if not p.IsNew then
-				local rf = label(card, ("+%d"):format(p.Refund or 0), UDim2.fromOffset(80, 30), UDim2.new(1, -86, 0, 6), 22, COL.gold, true)
+				local rf = label(card, ("+%d"):format(p.Refund or 0) .. (p.Stars and (" ✨%d"):format(p.Stars) or ""), UDim2.fromOffset(80, 30), UDim2.new(1, -86, 0, 6), 22, COL.gold, true)
 				rf.ZIndex = 38
 			end
 			sk.Thickness = RANK[p.Rarity] >= 3 and 8 or 5
@@ -2219,7 +2408,7 @@ function UI:showPulls(pulls: { any }, count: number?)
 			self.gfxBigStars.Text = STARS[RANK[p.Rarity]] .. "  " .. (WeaponConfig.RarityName[p.Rarity] or "")
 			self.gfxBigStars.TextColor3 = WeaponConfig.RarityColor[p.Rarity]
 			self.gfxBigName.Text = w and w.Name or p.WeaponId
-			self.gfxBigTag.Text = p.IsNew and "✨ NEW！ はじめて ゲット！ ✨" or ("もってたので コイン +%d"):format(p.Refund or 0)
+			self.gfxBigTag.Text = p.IsNew and "✨ NEW！ はじめて ゲット！ ✨" or (("もってたので コイン +%d"):format(p.Refund or 0) .. (p.Stars and ("　✨キラキラ %d/5"):format(p.Stars) or ""))
 			self.gfxBigScale.Scale = 0.1
 			self.gfxBig.Visible = true
 			TweenService:Create(self.gfxBigScale, TweenInfo.new(0.55, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
@@ -2404,7 +2593,8 @@ function UI:selectItem(id: string)
 	self.itemGlow.BackgroundColor3 = col
 	self.itemGlow.BackgroundTransparency = owned and 0.6 or 0.85
 	self.itemName.Text = owned and w.Name or (w.Name .. "（まだ もってない）")
-	self.itemRar.Text = string.rep("★", STAR_N[w.Rarity]) .. "  " .. (WeaponConfig.RarityName[w.Rarity] or "")
+	local kira = owned and p.Stars and p.Stars[id] or 0
+	self.itemRar.Text = string.rep("★", STAR_N[w.Rarity]) .. "  " .. (WeaponConfig.RarityName[w.Rarity] or "") .. (kira > 0 and ("　✨キラキラ %d/5"):format(kira) or "")
 	self.itemRar.TextColor3 = col
 	local vals = {
 		hearts(w.Damage * w.Pellets, 9, 70),
@@ -2605,6 +2795,7 @@ function UI:open(which: string)
 	self.gacha.Visible = which == "gacha"
 	self.items.Visible = which == "items"
 	self.settings.Visible = which == "settings"
+	self.missions.Visible = which == "missions"
 	self.fx:playBgm(which == "gacha" and "gacha" or "lobby")
 	if which == "gacha" then
 		self:loadOdds()
@@ -2626,6 +2817,8 @@ function UI:showMode(mode: string)
 	self.gacha.Visible = false
 	self.items.Visible = false
 	self.settings.Visible = false
+	self.missions.Visible = false
+	self.login.Visible = self.login.Visible and not inMatch
 	self:_controlVis()
 	self.stampBtn.Visible = true
 	self:clearBonus()

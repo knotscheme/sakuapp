@@ -141,6 +141,11 @@ function FX.new()
 				o.OutlineColor = c
 			end
 		end
+		for _, l in CollectionService:GetTagged("PP_RainbowText") do
+			if l:IsA("TextLabel") then
+				l.TextColor3 = Color3.fromHSV((t * 0.3) % 1, 0.55, 1)
+			end
+		end
 		-- ステージのアイテムを ふわふわ くるくる（見た目だけ・手元で）
 		for _, m in CollectionService:GetTagged("PP_Pickup") do
 			local orb = m:FindFirstChild("Orb") :: BasePart?

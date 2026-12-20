@@ -163,7 +163,8 @@ function FPS:setViewModel(weaponId: string)
 	-- 手元の ステッキも レア度に合わせて キラキラ
 	local wd = WeaponConfig.get(weaponId)
 	if wd and m.PrimaryPart then
-		Bling.apply(m, wd.Rarity, wd.Colors, nil, true)
+		local prof = self.ctx.state and self.ctx.state.profile
+		Bling.apply(m, wd.Rarity, wd.Colors, nil, true, prof and prof.Stars and prof.Stars[weaponId] or 0)
 		if wd.Rarity == "Legendary" then
 			game:GetService("CollectionService"):AddTag(h, Bling.RAINBOW_TAG)
 		end

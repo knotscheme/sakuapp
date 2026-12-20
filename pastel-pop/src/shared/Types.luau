@@ -38,6 +38,11 @@ export type Profile = {
 	Stats: Stats,
 	PityCount: number,
 	ClaimedMatches: { string }, -- 報酬を受け取った MatchId（最新N件）
+	Level: number,
+	Xp: number,
+	Login: { Day: number, Last: number },
+	Missions: { Day: number, List: { { Id: string, Prog: number, Done: boolean } } },
+	Stars: { [string]: number }, -- かぶりで ふえる★（見た目だけ）
 }
 
 export type RoomState = "Empty" | "Recruiting" | "Countdown" | "InMatch" | "Results"
@@ -76,6 +81,7 @@ export type GachaPull = {
 	Rarity: Rarity,
 	IsNew: boolean,
 	Refund: number,
+	Stars: number?,
 }
 
 -- RemoteFunction の共通戻り値

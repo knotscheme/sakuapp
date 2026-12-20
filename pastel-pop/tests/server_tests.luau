@@ -428,6 +428,82 @@ do
 	match5:finish(mh, "time")
 end
 
+-------------------------------------------------- ② ログボ・ミッション・レベル・★
+do
+	local ProgressService = __req("ProgressService")
+	local PC = __req("ProgressConfig")
+	local netP = RR.fake()
+	local storeP = DataService.memoryStore()
+	local nowT = 1700000000
+	local dataP = DataService.new({ store = storeP, jobId = "S", now = function() return nowT end, wait = function() end })
+	local ecoP = EconomyService.new({ data = dataP, net = netP })
+	local lvCalls = 0
+	local prog = ProgressService.new({ data = dataP, economy = ecoP, net = netP, now = function() return nowT end, onLevel = function() lvCalls += 1 end })
+	local u = P(901)
+	dataP:load(u)
+	local pr = dataP:get(u)
+	local c0 = pr.Coins
+	local lb = prog:login(u)
+	check("login: day1", lb ~= nil and lb.day == 1 and pr.Coins == c0 + PC.LoginRewards[1])
+	check("login: once a day", prog:login(u) == nil)
+	nowT += 86400
+	local lb2 = prog:login(u)
+	check("login: day2", lb2 and lb2.day == 2)
+	nowT += 86400 * 3
+	local lb3 = prog:login(u)
+	check("login: reset after gap", lb3 and lb3.day == 1)
+	for _ = 1, 7 do nowT += 86400; prog:login(u) end
+	check("login: wraps after 7", pr.Login.Day == 7 or pr.Login.Day == 1, pr.Login.Day)
+	-- ミッション
+	local pl = prog:payload(u)
+	check("mission: 3 today", pl and #pl.missions == 3)
+	local same = prog:payload(u)
+	check("mission: stable", same.missions[1].id == pl.missions[1].id)
+	local m1 = pl.missions[1]
+	local stat
+	for _, d in PC.MissionPool do if d.Id == m1.id then stat = d.Stat end end
+	local c1 = pr.Coins
+	prog:bump(u, stat, 999)
+	local pl2 = prog:payload(u)
+	check("mission: done + coins", pl2.missions[1].done and pr.Coins == c1 + m1.coins)
+	local c2 = pr.Coins
+	prog:bump(u, stat, 5)
+	check("mission: no double pay", pr.Coins == c2)
+	prog:bump(u, stat, -5)
+	check("mission: negative ignored", pr.Coins == c2)
+	nowT += 86400
+	local pl3 = prog:payload(u)
+	local anyDone = false
+	for _, m in pl3.missions do if m.done then anyDone = true end end
+	check("mission: new day reset", not anyDone)
+	-- レベル
+	local lv0 = pr.Level
+	local ups = prog:addXp(u, PC.need(1) + 5)
+	check("level: up", ups == 1 and pr.Level == lv0 + 1 and pr.Xp == 5 and lvCalls == 1)
+	local xp = prog:onMatch(u, { KOs = 3, Specials = 1, Pickups = 0, Won = true })
+	check("level: match xp", xp == PC.Xp.Play + 15 + PC.Xp.Win + PC.Xp.Special, xp)
+	check("title: by level", PC.title(1).Name ~= PC.title(30).Name and PC.title(7).Level == 5)
+	prog:addXp(u, 1e7)
+	check("level: capped", pr.Level == PC.MaxLevel)
+	-- ★
+	pr.OwnedWeapons.candy_burst = true
+	for _ = 1, 8 do prog:addStar(u, "candy_burst") end
+	check("stars: capped 5", prog:stars(u, "candy_burst") == 5)
+	check("stars: bad id", prog:addStar(u, "nope") == 0)
+	-- 保存データの なおし
+	local mig = DataService.migrate({ Level = -3, Xp = "x", Stars = { candy_burst = 99, ghost = 3 }, OwnedWeapons = { candy_burst = true }, Login = { Day = 50 } })
+	check("migrate: progress fields", mig.Level == 1 and mig.Xp == 0 and mig.Stars.candy_burst == 5 and mig.Stars.ghost == nil and mig.Login.Day == 7)
+	-- ガチャのかぶり → ★
+	local gS = GachaService.new({ data = dataP, economy = ecoP, net = netP, rng = Random.new(3) })
+	pr.Coins = 100000
+	local gotStar = false
+	local r = gS:roll(u, 10)
+	for _, pu in r.pulls or {} do if pu.Stars then gotStar = true end end
+	local r2 = gS:roll(u, 10)
+	for _, pu in r2.pulls or {} do if pu.Stars then gotStar = true end end
+	check("gacha: dup gives star", gotStar)
+end
+
 -------------------------------------------------- Remote schema
 local D = RR.Defs
 check("remote: JoinRoom -1", not RR.checkArgs(D.JoinRoom, { -1 }, 1))

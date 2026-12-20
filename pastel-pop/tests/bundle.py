@@ -5,7 +5,7 @@ mods={'Types':'shared/Types.luau','Validate':'shared/Validate.luau','RateLimiter
 'GameConfig':'shared/Config/GameConfig.luau','WeaponConfig':'shared/Config/WeaponConfig.luau','GachaConfig':'shared/Config/GachaConfig.luau','SpecialConfig':'shared/Config/SpecialConfig.luau','StageConfig':'shared/Config/StageConfig.luau',
 'Wands':'shared/Wands.luau','Img':'shared/Img.luau',
 'DataService':'server/Services/DataService.luau','EconomyService':'server/Services/EconomyService.luau','GachaService':'server/Services/GachaService.luau',
-'RoomService':'server/Services/RoomService.luau','MatchService':'server/Services/MatchService.luau','CombatService':'server/Services/CombatService.luau','ArenaService':'server/Services/ArenaService.luau'}
+'RoomService':'server/Services/RoomService.luau','MatchService':'server/Services/MatchService.luau','CombatService':'server/Services/CombatService.luau','ArenaService':'server/Services/ArenaService.luau','ProgressConfig':'shared/Config/ProgressConfig.luau','ProgressService':'server/Services/ProgressService.luau','Bling':'shared/Bling.luau'}
 def fix(s):
     return re.sub(r'require\([^\n]*?WaitForChild\("(\w+)"\)\)',r'__req("\1")',s)
 out=['local __M, __C = {}, {}','local function __req(n) if __C[n]==nil then __C[n]=__M[n]() end return __C[n] end']

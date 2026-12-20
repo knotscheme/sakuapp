@@ -19,6 +19,8 @@ local RoomService = require(Services:WaitForChild("RoomService"))
 local MatchService = require(Services:WaitForChild("MatchService"))
 local CombatService = require(Services:WaitForChild("CombatService"))
 local ArenaService = require(Services:WaitForChild("ArenaService"))
+local ProgressService = require(Services:WaitForChild("ProgressService"))
+local ProgressConfig = require(Shared:WaitForChild("Config"):WaitForChild("ProgressConfig"))
 
 StarterGui.ResetPlayerGuiOnSpawn = false
 
@@ -43,6 +45,30 @@ local arena = ArenaService.new()
 local rooms = RoomService.new({ net = net })
 local match = MatchService.new({ rooms = rooms, economy = economy, data = data, net = net, arena = arena })
 rooms.backend = match:backend()
+
+-- レベル・称号・ミッション・ログインボーナス
+local function showTitle(plr: Player)
+	local p = data:get(plr)
+	if p then
+		local t = ProgressConfig.title(p.Level)
+		arena:setTitle(plr, p.Level, t.Name, t.Color, t.Rainbow)
+	end
+end
+local progress = ProgressService.new({
+	data = data,
+	economy = economy,
+	net = net,
+	onLevel = function(plr: Player)
+		showTitle(plr)
+		if not match:participantOf(plr) then
+			arena:applyTitle(plr, true)
+		end
+	end,
+})
+match.progress = progress
+arena.starsOf = function(plr: Player, id: string): number
+	return progress:stars(plr, id)
+end
 
 -- 当たり判定
 local worldParams = RaycastParams.new()
@@ -239,7 +265,18 @@ net:on("RollGacha", function(plr, count)
 	if match:participantOf(plr) then
 		return { ok = false, err = "IN_MATCH" }
 	end
-	return gacha:roll(plr, count)
+	local r = gacha:roll(plr, count)
+	-- そうび中の ステッキの★が ふえたら 持ちなおして キラキラを ふやす
+	local p = data:get(plr)
+	if r.ok and p and r.pulls then
+		for _, pull in r.pulls do
+			if pull.WeaponId == p.EquippedWeaponId and pull.Stars then
+				arena:equip(plr, p.EquippedWeaponId)
+				break
+			end
+		end
+	end
+	return r
 end)
 
 net:on("GetOdds", function()
@@ -282,6 +319,7 @@ net:on("GetProfile", function(plr)
 		Settings = p.Settings,
 		Stats = p.Stats,
 		PityCount = p.PityCount,
+		Stars = p.Stars,
 		SaveBlocked = s.saveBlocked,
 	}
 end)
@@ -342,6 +380,7 @@ net:on("SendStamp", function(plr, i)
 	end
 	lastStamp[plr] = now
 	match:countStamp(plr)
+	progress:bump(plr, "Stamps", 1)
 	local m = match:participantOf(plr)
 	local to: { Player }
 	if m then
@@ -379,6 +418,7 @@ local function onCharacter(plr: Player, char: Model)
 			if id and plr.Character == char then
 				arena:equip(plr, id)
 			end
+			arena:applyTitle(plr, true)
 		end
 	end)
 end
@@ -402,9 +442,22 @@ local function onPlayer(plr: Player)
 			EquippedWeaponId = p.EquippedWeaponId,
 			Settings = p.Settings,
 			PityCount = p.PityCount,
+			Stars = p.Stars,
 			SaveBlocked = sess.saveBlocked,
 			reason = "load",
 		})
+		showTitle(plr)
+		progress:send(plr)
+		-- ログインボーナス（すこし待ってから：ロード画面が終わってから出す）
+		task.delay(4, function()
+			if plr.Parent and not sess.saveBlocked then
+				local lb = progress:login(plr)
+				if lb then
+					net:fire(plr, "ProgressEvent", { kind = "Login", day = lb.day, coins = lb.coins, rewards = lb.rewards })
+					progress:send(plr)
+				end
+			end
+		end)
 		net:fire(plr, "RoomsChanged", rooms:list())
 		if plr.Character and not match:participantOf(plr) then
 			arena:equip(plr, p.EquippedWeaponId)
@@ -425,6 +478,8 @@ Players.PlayerRemoving:Connect(function(plr)
 	rooms:leave(plr)
 	rooms:flush()
 	lastStamp[plr] = nil
+	arena.titles[plr] = nil
+	arena.speedToken[plr] = nil
 	net:forget(plr)
 	data:unload(plr)
 end)
