@@ -77,6 +77,35 @@ if ui then
 		{ id = 4, state = "Recruiting", count = 3, max = 3, stageId = "roof", stageName = "ネオン街の屋上", bots = true, hostId = 4, hostName = "D", members = {} },
 	}
 	try("setRooms", function() ui:setRooms(rooms) end)
+	try("type select avatars", function()
+		local r3 = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+		r3.Parent = workspace
+		__LP.Character = r3
+		ui:open(ui.typeWin)
+		task.wait(0.2)
+		local n = 0
+		for _, c in ui.jobCards do
+			assert(c.model and c.model.Parent == c.vp, "no avatar for " .. c.id)
+			assert(c.model:FindFirstChild("Mutation"), "no mutation on " .. c.id)
+			n += 1
+		end
+		assert(n == #JobConfig.List, "cards " .. n)
+		ui:setJob("flame")
+		ui.typeWin.Visible = false
+		__LP.Character = nil
+		r3:Destroy()
+	end)
+	try("tutorial pages", function()
+		ui:showTutorial()
+		for _ = 1, 4 do
+			for _, d in ui.tutWin:GetDescendants() do
+				if d:IsA("TextButton") and d.Text ~= "✕" then
+					-- つぎへ
+				end
+			end
+		end
+		ui.tutWin.Visible = false
+	end)
 	try("openRooms/create", function() ui:openRooms(); ui:openCreate(1) end)
 	try("myRoom host", function() ui:setMyRoom({ id = 1, state = "Recruiting", count = 2, max = 4, stageName = "ランダム", bots = true, hostId = 1, canStart = true, members = { { id = 1, name = "Tester", host = true, ready = false }, { id = 2, name = "B", host = false, ready = true } } }) end)
 	try("myRoom member", function() ui:setMyRoom({ id = 2, state = "Recruiting", count = 2, max = 4, stageName = "x", bots = false, hostId = 2, canStart = false, members = { { id = 2, name = "B", host = true, ready = false }, { id = 1, name = "Tester", host = false, ready = false } } }) end)

@@ -46,6 +46,18 @@ local Art = {
 			grey = "rbxassetid://119734515798155",
 		},
 		header = "rbxassetid://82056881249344",
+		-- タイプ名の 帯（ない タイプは グレーの ボタン台を タイプ色で ぬる）
+		plate = {
+			flame = "rbxassetid://106961319749858",
+			beast = "rbxassetid://70688276396647",
+			magnet = "rbxassetid://92601931787168",
+		},
+		tutorial = {
+			"rbxassetid://110705704423220",
+			"rbxassetid://83476339089495",
+			"rbxassetid://109880653784117",
+		},
+		selectBg = "rbxassetid://97919096651503",
 		meter = "rbxassetid://85584981944669",
 		bg = "rbxassetid://123216551104142",
 		results = "rbxassetid://124045177223210",

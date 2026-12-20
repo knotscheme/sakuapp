@@ -5,6 +5,7 @@
 local Players = game:GetService("Players")
 local GuiService = game:GetService("GuiService")
 local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
@@ -145,7 +146,7 @@ function UI:_buildMenu()
 		new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(150, 150, 170)) }, b)
 		local dots = image(b, Art.UI.bg, { Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(90, 90), ImageTransparency = 0.55 })
 		corner(dots, 14)
-		image(b, img, { Size = UDim2.fromOffset(46, 46), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 2) })
+		image(b, img, { Name = "Icon", Size = UDim2.fromOffset(46, 46), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 2) })
 		label(b, { Size = UDim2.new(1, -6, 0, 20), Position = UDim2.new(0, 3, 1, -22), Text = text })
 		b.Activated:Connect(function()
 			self.ctx.fx:play("click")
@@ -217,46 +218,163 @@ end
 
 ----------------------------------------------------------------- タイプ
 function UI:_buildTypeWindow()
-	local win, body = Style.window(self.gui, "🧬 変異タイプを えらぶ", 640, 380)
+	local win, body = Style.window(self.gui, "変異タイプを えらぶ", 760, 440)
 	self.typeWin = win
-	local row = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, body)
-	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10), HorizontalAlignment = Enum.HorizontalAlignment.Center }, row)
+	-- 研究所の 背景（カードの うしろ）
+	local back = image(body, Art.UI.selectBg, { Size = UDim2.new(1, 0, 1, 0), ScaleType = Enum.ScaleType.Crop, ImageTransparency = 0.15, ZIndex = 41 })
+	corner(back, 12)
+	stroke(back, 3)
+	local sf = new("ScrollingFrame", {
+		Size = UDim2.new(1, -16, 1, -12),
+		Position = UDim2.fromOffset(8, 6),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ScrollingDirection = Enum.ScrollingDirection.X,
+		AutomaticCanvasSize = Enum.AutomaticSize.X,
+		CanvasSize = UDim2.new(),
+		ScrollBarThickness = 6,
+		ScrollBarImageColor3 = YELLOW,
+		ZIndex = 42,
+	}, body)
+	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 14), HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }, sf)
+	new("UIPadding", { PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6) }, sf)
 	self.jobCards = {}
-	local names = { attack = "こうげき", side = "よこ", up = "うえ", special = "ひっさつ", recover = "ふっき" }
 	for i, j in JobConfig.List do
-		local c = new("TextButton", { Size = UDim2.fromOffset(196, 300), BackgroundColor3 = rgb(25, 14, 40), Text = "", LayoutOrder = i, AutoButtonColor = true }, row)
-		corner(c, 14)
-		local s = stroke(c, 3)
-		image(c, Art.Type[j.Id] or "", { Size = UDim2.fromOffset(70, 70), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 4) })
-		label(c, { Size = UDim2.new(1, -10, 0, 28), Position = UDim2.fromOffset(5, 76), Text = j.Name, TextColor3 = j.Color })
-		label(c, { Size = UDim2.new(1, -14, 0, 36), Position = UDim2.fromOffset(7, 106), Text = j.Desc, Font = JP2, TextStrokeTransparency = 0.6, TextWrapped = true })
-		local lines = {}
-		for _, k in { "attack", "side", "up", "special", "recover" } do
-			local mv = j.Moves[k]
-			table.insert(lines, names[k] .. "： " .. (mv and mv.Name or "-"))
+		self.jobCards[j.Id] = self:_typeCard(sf, j, i)
+	end
+	-- ひらいて いる あいだ アバターを ゆらゆら まわす
+	win:GetPropertyChangedSignal("Visible"):Connect(function()
+		if win.Visible then
+			self:_refreshAvatars()
+			if not self.spinConn then
+				self.spinConn = RunService.RenderStepped:Connect(function()
+					local t = os.clock()
+					for _, c in self.jobCards do
+						local m = c.model
+						if m and m.PrimaryPart then
+							local yaw = math.rad(180 + math.sin(t * 1.2 + c.phase) * 28)
+							m:PivotTo(CFrame.new(0, 0, 0) * CFrame.Angles(0, yaw, 0))
+						end
+					end
+				end)
+			end
+		elseif self.spinConn then
+			self.spinConn:Disconnect()
+			self.spinConn = nil
 		end
-		label(c, { Size = UDim2.new(1, -14, 0, 100), Position = UDim2.fromOffset(9, 146), Text = table.concat(lines, "\n"), Font = JP2, TextStrokeTransparency = 0.7, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextScaled = false, TextSize = 13, LineHeight = 1.15 })
-		local ult = j.Moves.ult
-		local ub = new("Frame", { Size = UDim2.new(1, -14, 0, 34), Position = UDim2.new(0, 7, 1, -42), BackgroundColor3 = j.Color }, c)
-		corner(ub, 8)
-		stroke(ub, 2)
-		label(ub, { Size = UDim2.new(1, -8, 1, -6), Position = UDim2.fromOffset(4, 3), Text = "奥義：" .. (ult and ult.Name or "") })
-		c.Activated:Connect(function()
-			self.ctx.fx:play("click")
-			self:_call("selectJob", j.Id)
+	end)
+end
+
+-- タイプ 1つぶんの カード（アバターの 3D ＋ 名前の 帯 ＋ わざ）
+function UI:_typeCard(parent: Instance, j: any, order: number): any
+	local Z = 43
+	local c = new("TextButton", { Size = UDim2.fromOffset(226, 356), BackgroundColor3 = rgb(22, 12, 36), Text = "", LayoutOrder = order, AutoButtonColor = false, ZIndex = Z }, parent)
+	corner(c, 14)
+	local st = stroke(c, 4)
+	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(j.Color:Lerp(Color3.new(0, 0, 0), 0.25), rgb(20, 10, 32)), Transparency = NumberSequence.new(0.05, 0) }, c)
+	-- アバター
+	local vp = new("ViewportFrame", {
+		Size = UDim2.new(1, -12, 0, 196),
+		Position = UDim2.fromOffset(6, 6),
+		BackgroundTransparency = 1,
+		Ambient = Color3.fromRGB(170, 170, 190),
+		LightColor = Color3.new(1, 1, 1),
+		LightDirection = Vector3.new(-0.4, -1, -0.6),
+		ZIndex = Z,
+	}, c)
+	local cam = new("Camera", { FieldOfView = 32 }, vp)
+	vp.CurrentCamera = cam
+	-- タイプの アイコン（左上）
+	image(c, Art.Type[j.Id] or "", { Size = UDim2.fromOffset(56, 56), Position = UDim2.fromOffset(-8, -10), ZIndex = Z + 2, Rotation = -8 })
+	-- 名前の 帯
+	local plateImg = Art.UI.plate[j.Id]
+	local plate = image(c, plateImg or Art.UI.btn.grey, { Size = UDim2.new(1, 14, 0, 52), Position = UDim2.fromOffset(-7, 196), ScaleType = Enum.ScaleType.Stretch, ZIndex = Z + 1 })
+	if not plateImg then
+		plate.ImageColor3 = j.Color:Lerp(Color3.new(1, 1, 1), 0.35)
+	end
+	local nm = label(plate, { Size = UDim2.new(1, -40, 0.7, 0), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.48), Text = j.Name, TextStrokeTransparency = 1, ZIndex = Z + 2 })
+	new("UIStroke", { Thickness = 3, Color = INK }, nm)
+	label(c, { Size = UDim2.new(1, -16, 0, 34), Position = UDim2.fromOffset(8, 250), Text = j.Desc, Font = JP2, TextStrokeTransparency = 0.5, TextWrapped = true, ZIndex = Z })
+	local ult = j.Moves.ult
+	local ub = new("Frame", { Size = UDim2.new(1, -16, 0, 28), Position = UDim2.fromOffset(8, 288), BackgroundColor3 = INK, BackgroundTransparency = 0.25, ZIndex = Z }, c)
+	corner(ub, 8)
+	label(ub, { Size = UDim2.new(1, -10, 1, -6), Position = UDim2.fromOffset(5, 3), Text = "奥義  " .. (ult and ult.Name or ""), TextColor3 = YELLOW, ZIndex = Z })
+	-- えらんでる しるし
+	local sel = label(c, { Size = UDim2.new(1, -16, 0, 30), Position = UDim2.new(0, 8, 1, -36), Text = "タップで へんしん", Font = JP2, ZIndex = Z })
+	local stamp = label(c, { Size = UDim2.fromOffset(120, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 4, 0, -10), Text = "SELECTED", Font = EN, TextColor3 = YELLOW, Rotation = 8, Visible = false, ZIndex = Z + 3 })
+	local card = { btn = c, stroke = st, color = j.Color, vp = vp, cam = cam, model = nil, sel = sel, stamp = stamp, phase = order * 1.7, id = j.Id }
+	c.Activated:Connect(function()
+		self.ctx.fx:play("click")
+		-- ぽんと はねる
+		local sc = c:FindFirstChildOfClass("UIScale") or new("UIScale", {}, c)
+		sc.Scale = 0.94
+		TweenService:Create(sc, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+		self:_call("selectJob", j.Id)
+	end)
+	return card
+end
+
+-- じぶんの アバターを コピーして、それぞれの 変異を つける
+function UI:_refreshAvatars()
+	local char = player.Character
+	if not char then
+		return
+	end
+	local Mutation = require(Shared:WaitForChild("Mutation"))
+	for id, c in self.jobCards do
+		if c.model then
+			c.model:Destroy()
+			c.model = nil
+		end
+		local ok, m = pcall(function()
+			local was = char.Archivable
+			char.Archivable = true
+			local cl = char:Clone()
+			char.Archivable = was
+			return cl
 		end)
-		self.jobCards[j.Id] = { btn = c, stroke = s, color = j.Color }
+		if ok and m then
+			for _, d in m:GetDescendants() do
+				if d:IsA("LuaSourceContainer") or d:IsA("Highlight") or d:IsA("BillboardGui") or d:IsA("ParticleEmitter") or d:IsA("Sound") or d:IsA("Attachment") and d.Name == "HA_Aura" then
+					d:Destroy()
+				elseif d:IsA("BasePart") then
+					d.Anchored = true
+				end
+			end
+			local hum = m:FindFirstChildOfClass("Humanoid")
+			if hum then
+				hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+			end
+			pcall(Mutation.apply, m, id)
+			for _, d in m:GetDescendants() do
+				if d:IsA("BasePart") then
+					d.Anchored = true
+				end
+			end
+			m.PrimaryPart = m:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if m.PrimaryPart then
+				m:PivotTo(CFrame.Angles(0, math.rad(180), 0))
+				local _, size = m:GetBoundingBox()
+				local h = math.max(size.Y, 4)
+				local dist = h * 1.75 + 2
+				c.cam.CFrame = CFrame.lookAt(Vector3.new(0, h * 0.06, dist), Vector3.new(0, 0, 0))
+			end
+			m.Parent = c.vp
+			c.model = m
+		end
 	end
 end
 
 function UI:setJob(id: string)
 	for jid, c in self.jobCards do
 		local on = jid == id
-		c.stroke.Color = on and c.color or INK
-		c.stroke.Thickness = on and 5 or 3
-		c.btn.BackgroundColor3 = on and rgb(60, 30, 95) or rgb(25, 14, 40)
+		c.stroke.Color = on and YELLOW or INK
+		c.stroke.Thickness = on and 6 or 4
+		c.stamp.Visible = on
+		c.sel.Text = on and "いまの タイプ" or "タップで へんしん"
+		c.sel.TextColor3 = on and YELLOW or Color3.new(1, 1, 1)
 	end
-	local img = self.menuType:FindFirstChildOfClass("ImageLabel")
+	local img = self.menuType:FindFirstChild("Icon") :: ImageLabel?
 	if img then
 		img.Image = Art.Type[id] or ""
 	end
@@ -585,28 +703,35 @@ end
 
 ----------------------------------------------------------------- あそびかた
 function UI:_buildTutorial()
-	local win, body, close = Style.window(self.gui, "❓ あそびかた", 600, 360)
+	local win, body, close = Style.window(self.gui, "あそびかた", 700, 390)
 	self.tutWin = win
-	local pages
+	local ctrl
 	if TOUCH then
-		pages = {
-			"💥 こうげきを 当てると あいての % が たまる！\n% が 高いほど 遠くへ ふっとぶよ。\nステージの 外まで ふっとばせば KO！",
-			"🕹️ 左の スティックで いどう、↑ボタンで ジャンプ（空中で もう1回）\n👊 こうげき　🟢 ひっさつ\nスティックを 上に たおしながら おすと 上わざ・ふっき わざ",
-			"🌟 ゲージが MAX に なると 奥義ボタンが 光る！\n🚪 左の「へや」から へやを つくって 友だちと たいせん！\n人が たりない ときは NPC が 入るよ",
-		}
+		ctrl = "🕹️ 左の スティックで いどう\n⬆️ ボタンで ジャンプ（空中で もう1回）\n👊 こうげき　🟢 ひっさつ\nスティックを 上に たおしながら おすと 上わざ・ふっき"
 	else
-		pages = {
-			"💥 こうげきを 当てると あいての % が たまる！\n% が 高いほど 遠くへ ふっとぶよ。\nステージの 外まで ふっとばせば KO！",
-			"⌨️ A/D いどう　Space ジャンプ（空中で もう1回）\nJ / 左クリック こうげき　K / 右クリック ひっさつ\nW を おしながら 上わざ・ふっき　S で 足場を おりる",
-			"🌟 ゲージが MAX に なったら L（または Q）で 奥義！\n🚪 左の「へや」から へやを つくって 友だちと たいせん！\n人が たりない ときは NPC が 入るよ",
-		}
+		ctrl = "⌨️ A / D … いどう　Space … ジャンプ\nJ・左クリック … こうげき\nK・右クリック … ひっさつ\nW を おしながら … 上わざ・ふっき\nS … 足場を おりる"
 	end
-	local text = label(body, { Size = UDim2.new(1, -20, 1, -80), Position = UDim2.fromOffset(10, 6), Text = "", Font = JP2, TextWrapped = true, TextScaled = false, TextSize = 20, LineHeight = 1.25, TextYAlignment = Enum.TextYAlignment.Top, TextXAlignment = Enum.TextXAlignment.Left })
-	local pageNo = label(body, { Size = UDim2.fromOffset(80, 30), Position = UDim2.new(0, 10, 1, -50), Text = "", Font = EN })
-	local nextB = button(body, "つぎへ ▶", GREEN, { Size = UDim2.fromOffset(200, 54), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -6, 1, -4) })
+	local pages = {
+		{ img = Art.UI.tutorial[1], head = "当てて % を ためろ！", text = "こうげきを 当てると あいての % が たまる。\n% が 高いほど、遠くへ ふっとぶよ！" },
+		{ img = Art.UI.tutorial[2], head = "場外へ ふっとばせ！", text = "ステージの 外まで ふっとばせば KO！\nじぶんも 落ちないように 空中ジャンプで もどろう。" },
+		{ img = Art.Icon.attack, head = "そうさ", text = ctrl },
+		{ img = Art.UI.tutorial[3], head = "奥義で 一発逆転！", text = (TOUCH and "ゲージが MAX で 奥義ボタンが 光る！" or "ゲージが MAX に なったら L（Q）で 奥義！") .. "\n左の「へや」から へやを つくって 友だちと たいせんしよう。" },
+	}
+	local pic = image(body, "", { Size = UDim2.fromOffset(250, 250), Position = UDim2.fromOffset(4, 8), ScaleType = Enum.ScaleType.Crop, ZIndex = 42 })
+	corner(pic, 10)
+	stroke(pic, 4)
+	local head = label(body, { Size = UDim2.new(1, -290, 0, 40), Position = UDim2.fromOffset(276, 8), Text = "", TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Left, TextStrokeTransparency = 1, ZIndex = 42 })
+	new("UIStroke", { Thickness = 3, Color = INK }, head)
+	local text = label(body, { Size = UDim2.new(1, -290, 0, 190), Position = UDim2.fromOffset(276, 58), Text = "", Font = JP2, TextWrapped = true, TextScaled = false, TextSize = 19, LineHeight = 1.3, TextYAlignment = Enum.TextYAlignment.Top, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 42 })
+	local pageNo = label(body, { Size = UDim2.fromOffset(90, 32), Position = UDim2.new(0, 12, 1, -46), Text = "", Font = EN, ZIndex = 42 })
+	local nextB = button(body, "つぎへ ▶", GREEN, { Size = UDim2.fromOffset(210, 54), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -10, 1, -6), ZIndex = 42 })
 	local i = 1
 	local function show()
-		text.Text = pages[i]
+		local pg = pages[i]
+		pic.Image = pg.img
+		pic.ScaleType = pg.img == Art.Icon.attack and Enum.ScaleType.Fit or Enum.ScaleType.Crop
+		head.Text = pg.head
+		text.Text = pg.text
 		pageNo.Text = ("%d / %d"):format(i, #pages)
 		nextB.Text = i < #pages and "つぎへ ▶" or "はじめる！"
 	end

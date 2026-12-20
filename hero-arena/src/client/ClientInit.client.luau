@@ -8,6 +8,7 @@ local RemoteRegistry = require(Shared:WaitForChild("Remotes"):WaitForChild("Remo
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
+local Art = require(Shared:WaitForChild("Art"))
 
 local Controllers = script.Parent:WaitForChild("Controllers")
 local FX = require(Controllers:WaitForChild("FXController"))
@@ -406,42 +407,32 @@ local function markSelf(char: Model)
 	hl.Parent = char
 	local bb = Instance.new("BillboardGui")
 	bb.Name = "HA_SelfTag"
-	bb.Size = UDim2.fromOffset(90, 62)
-	bb.StudsOffset = Vector3.new(0, 3.4, 0)
+	bb.Size = UDim2.fromOffset(70, 70)
+	bb.StudsOffset = Vector3.new(0, 3.6, 0)
 	bb.AlwaysOnTop = true
 	bb.LightInfluence = 0
 	bb.Adornee = head
 	bb.Parent = hl
+	local pin = Instance.new("ImageLabel")
+	pin.Size = UDim2.fromScale(1, 1)
+	pin.BackgroundTransparency = 1
+	pin.Image = Art.UI.mark[3]
+	pin.Parent = bb
 	local t = Instance.new("TextLabel")
-	t.Size = UDim2.fromScale(1, 0.55)
+	t.Size = UDim2.fromScale(0.34, 0.2)
+	t.AnchorPoint = Vector2.new(0.5, 0.5)
+	t.Position = UDim2.fromScale(0.5, 0.33)
 	t.BackgroundTransparency = 1
 	t.Font = Enum.Font.Bangers
 	t.TextScaled = true
 	t.Text = "YOU"
-	t.TextColor3 = Color3.fromRGB(255, 230, 40)
-	t.Parent = bb
-	local st = Instance.new("UIStroke")
-	st.Thickness = 3
-	st.Color = Color3.fromRGB(20, 10, 30)
-	st.Parent = t
-	local a = Instance.new("TextLabel")
-	a.Size = UDim2.fromScale(1, 0.5)
-	a.Position = UDim2.fromScale(0, 0.48)
-	a.BackgroundTransparency = 1
-	a.Font = Enum.Font.GothamBlack
-	a.TextScaled = true
-	a.Text = "▼"
-	a.TextColor3 = Color3.fromRGB(255, 230, 40)
-	a.Parent = bb
-	local st2 = Instance.new("UIStroke")
-	st2.Thickness = 3
-	st2.Color = Color3.fromRGB(20, 10, 30)
-	st2.Parent = a
+	t.TextColor3 = Color3.fromRGB(30, 15, 40)
+	t.Parent = pin
 	-- ふわふわ うごかす
 	task.spawn(function()
 		while bb.Parent do
 			local k = math.sin(os.clock() * 5)
-			bb.StudsOffset = Vector3.new(0, 3.4 + k * 0.25, 0)
+			bb.StudsOffset = Vector3.new(0, 3.6 + k * 0.25, 0)
 			task.wait()
 		end
 	end)
