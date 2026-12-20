@@ -31,7 +31,7 @@ function DataService.defaultProfile(): Profile
 		Coins = GameConfig.StartingCoins,
 		OwnedWeapons = { [GameConfig.StarterWeaponId] = true },
 		EquippedWeaponId = GameConfig.StarterWeaponId,
-		Settings = { Sensitivity = 0.5, Volume = 0.7, AimAssist = true },
+		Settings = { Sensitivity = 0.5, Volume = 0.7, AimAssist = true, ControlMode = "Tap" },
 		Stats = { Wins = 0, KOs = 0, Matches = 0 },
 		PityCount = 0,
 		ClaimedMatches = {},
@@ -68,6 +68,9 @@ function DataService.migrate(raw: any): Profile
 		p.Settings.Volume = num(raw.Settings.Volume, 0.7, 0, 1)
 		if typeof(raw.Settings.AimAssist) == "boolean" then
 			p.Settings.AimAssist = raw.Settings.AimAssist
+		end
+		if raw.Settings.ControlMode == "Tap" or raw.Settings.ControlMode == "Shoot" then
+			p.Settings.ControlMode = raw.Settings.ControlMode
 		end
 	end
 	if typeof(raw.Stats) == "table" then

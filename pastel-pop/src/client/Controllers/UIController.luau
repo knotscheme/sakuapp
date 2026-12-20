@@ -652,6 +652,28 @@ function UI:_buildHud()
 	-- タッチ用ボタン
 	local touch = new("Frame", { Name = "Touch", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, hud)
 	self.touchFrame = touch
+	-- シューティングモード用の 撃つボタン（右に大きく・左に小さく）。おしているあいだ 撃ちつづける
+	local function fireBtn(size: number, pos: UDim2)
+		local b = new("ImageButton", { Size = UDim2.fromOffset(size, size), Position = pos, BackgroundTransparency = 1, Image = Img.Fire }, touch)
+		local sc = new("UIScale", { Scale = 1 }, b)
+		b.InputBegan:Connect(function(i)
+			if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
+				sc.Scale = 0.9
+				self.ctx.fps:setFiring(true)
+			end
+		end)
+		b.InputEnded:Connect(function(i)
+			if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
+				sc.Scale = 1
+				self.ctx.fps:setFiring(false)
+			end
+		end)
+		return b
+	end
+	self.fireR = fireBtn(124, UDim2.new(1, -330, 1, -250))
+	self.fireL = fireBtn(92, UDim2.new(0, 34, 1, -330))
+	-- ロックオンの まと（相手の上に出る）
+	self.lockMark = new("ImageLabel", { Size = UDim2.fromOffset(110, 110), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, Image = Img.Hud.Cross, ImageColor3 = Color3.fromRGB(255, 90, 150), Visible = false, ZIndex = 4 }, hud)
 	-- 奥義ボタン（ゲージがたまると光る）
 	local sp = new("TextButton", { Name = "Special", Size = UDim2.fromOffset(136, 136), Position = UDim2.new(1, -170, 1, -340), BackgroundColor3 = Color3.new(1, 1, 1), Text = "", AutoButtonColor = false }, touch.Parent)
 	corner(sp, 68)
@@ -679,10 +701,10 @@ function UI:_buildHud()
 	self.ciText.ZIndex = 9
 	self.cutIn = ci
 	-- スタンプ
-	local stampBtn = new("ImageButton", { Size = UDim2.fromOffset(76, 76), Position = UDim2.new(0, 16, 0.5, 20), BackgroundTransparency = 1, Image = Img.Stamp }, self.root)
+	local stampBtn = new("ImageButton", { Size = UDim2.fromOffset(76, 76), Position = UDim2.new(0, 16, 0.5, -90), BackgroundTransparency = 1, Image = Img.Stamp }, self.root)
 	self.stampBtn = stampBtn
 	-- えらぶ画面：絵のスタンプを 3×2 でならべる（下に小さく文字）
-	local row = new("Frame", { Size = UDim2.fromOffset(3 * 124 + 24, 2 * 140 + 24), Position = UDim2.new(0, 100, 0.5, -150), BackgroundColor3 = COL.cream, BackgroundTransparency = 0.05, Visible = false, ZIndex = 5 }, self.root)
+	local row = new("Frame", { Size = UDim2.fromOffset(3 * 124 + 24, 2 * 140 + 24), Position = UDim2.new(0, 100, 0.5, -230), BackgroundColor3 = COL.cream, BackgroundTransparency = 0.05, Visible = false, ZIndex = 5 }, self.root)
 	corner(row, 22)
 	stroke(row, 4)
 	new("UIPadding", { PaddingTop = UDim.new(0, 12), PaddingLeft = UDim.new(0, 12) }, row)
@@ -712,6 +734,39 @@ function UI:_buildHud()
 	self.hurt = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, hud)
 	stroke(self.hurt, 28, Color3.fromRGB(255, 120, 170))
 	;(self.hurt:FindFirstChildOfClass("UIStroke") :: UIStroke).Transparency = 1
+end
+
+-- そうさモードに合わせて まん中の まと・撃つボタンを 出し分け
+function UI:_controlVis()
+	local touch = UserInputService.TouchEnabled
+	local s = self.state.profile and self.state.profile.Settings
+	local shoot = s and s.ControlMode == "Shoot"
+	local inMatch = self.mode == "match"
+	-- タップモードのスマホでは まん中のハートは出さない
+	self.cross.Visible = inMatch and (not touch or shoot)
+	self.touchFrame.Visible = inMatch and touch and shoot
+	if not shoot then
+		self.lockMark.Visible = false
+	end
+end
+
+function UI:setLock(part: BasePart?)
+	local m = self.lockMark
+	if not part or not part.Parent then
+		m.Visible = false
+		self.cross.ImageColor3 = Color3.new(1, 1, 1)
+		return
+	end
+	local pos, on = workspace.CurrentCamera:WorldToViewportPoint(part.Position)
+	if not on then
+		m.Visible = false
+		return
+	end
+	local sc = self.scale.Scale
+	m.Position = UDim2.fromOffset(pos.X / sc, pos.Y / sc)
+	m.Rotation = (os.clock() * 120) % 360
+	m.Visible = true
+	self.cross.ImageColor3 = Color3.fromRGB(255, 120, 170)
 end
 
 function UI:setGauge(v: number, max: number)
@@ -816,6 +871,7 @@ end
 
 function UI:setScoreboard(rows: { any }, teams: { number }?)
 	self.state.scoreboard = rows
+	self.scorePanel.Size = UDim2.fromOffset(270, 46 + 48 * math.clamp(#rows, 1, GameConfig.MaxPlayers))
 	local myTeam = self.state.myTeam
 	local T = GameConfig.Teams
 	local myRank, myScore, top = nil, 0, rows[1] and rows[1].Score or 0
@@ -827,7 +883,7 @@ function UI:setScoreboard(rows: { any }, teams: { number }?)
 			sr.rk.Image = Img.Medal[i] or ""
 			sr.rkT.Text = Img.Medal[i] and "" or tostring(i)
 			sr.face.Image = headshot(r.UserId)
-			sr.name.Text = r.Name .. (me and "（あなた）" or "")
+			sr.name.Text = r.Name
 			sr.ko.Text = tostring(r.Score)
 			local tc = r.Team and T and T[r.Team] and T[r.Team].Color or nil
 			sr.band.Visible = tc ~= nil
@@ -1019,7 +1075,8 @@ function UI:_buildResults()
 		local base = new("Frame", { Size = UDim2.fromOffset(200, d.h), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, 0), BackgroundColor3 = d.col, ZIndex = 11 }, col)
 		corner(base, 16)
 		stroke(base, 5)
-		local medal = new("ImageLabel", { Size = UDim2.fromOffset(70, 70), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8), BackgroundTransparency = 1, Image = Img.Medal[d.rank], ZIndex = 12 }, base)
+		local ms = math.min(70, d.h - 42)
+		local medal = new("ImageLabel", { Size = UDim2.fromOffset(ms, ms), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 6), BackgroundTransparency = 1, Image = Img.Medal[d.rank], ZIndex = 12 }, base)
 		local face = new("ImageLabel", { Size = UDim2.fromOffset(120, 120), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -d.h - 44), BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 12 }, col)
 		corner(face, 60)
 		stroke(face, 5, d.rank == 1 and COL.gold or COL.ink)
@@ -1030,7 +1087,7 @@ function UI:_buildResults()
 		local nm = label(col, "", UDim2.new(1, 0, 0, 30), UDim2.new(0, 0, 1, -d.h - 40), 22, Color3.new(1, 1, 1), true)
 		nm.TextScaled = true
 		nm.ZIndex = 12
-		local ko = label(base, "", UDim2.new(1, -10, 0, 30), UDim2.new(0, 5, 0, 80), 20, COL.ink)
+		local ko = label(base, "", UDim2.new(1, -10, 0, 28), UDim2.new(0, 5, 0, ms + 8), 20, COL.ink)
 		ko.ZIndex = 12
 		ko.TextScaled = true
 		local sc = new("UIScale", { Scale = 1 }, col)
@@ -1040,7 +1097,7 @@ function UI:_buildResults()
 	self.resOthers = new("Frame", { Size = UDim2.fromOffset(640, 120), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, -150, 0, 560), BackgroundTransparency = 1, ZIndex = 11 }, f)
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 10) }, self.resOthers)
 	-- じぶんのカード（右）
-	local me = panel(f, UDim2.fromOffset(300, 430), UDim2.new(1, -24, 0, 150), COL.cream, Vector2.new(1, 0))
+	local me = panel(f, UDim2.fromOffset(300, 484), UDim2.new(1, -24, 0, 64), COL.cream, Vector2.new(1, 0))
 	me.ZIndex = 11
 	self.resMe = me
 	self.resGirl = new("ImageLabel", { Size = UDim2.fromOffset(190, 190), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, -40), BackgroundTransparency = 1, Image = Img.Girl.Win, ZIndex = 12 }, me)
@@ -1065,7 +1122,7 @@ function UI:_buildResults()
 		self:_closeResults()
 	end, Img.Room.Start)
 	b1.ZIndex = 12
-	self.resLobbyBtn = self:button(f, "ロビーへ", UDim2.fromOffset(220, 60), UDim2.new(1, -244, 1, -76), COL.lav, function()
+	self.resLobbyBtn = self:button(me, "ロビーへ", UDim2.new(1, -30, 0, 54), UDim2.fromOffset(15, 420), COL.lav, function()
 		self:_closeResults()
 		self.net:invoke("LeaveRoom")
 		self.state.myRoom = nil
@@ -2200,7 +2257,7 @@ end
 
 ---------------------------------------------------------------- せってい
 function UI:_buildSettings()
-	local f = panel(self.root, UDim2.fromOffset(520, 380), UDim2.fromScale(0.5, 0.5), COL.cream, Vector2.new(0.5, 0.5))
+	local f = panel(self.root, UDim2.fromOffset(520, 440), UDim2.fromScale(0.5, 0.52), COL.cream, Vector2.new(0.5, 0.5))
 	f.Name = "Settings"
 	f.Visible = false
 	self.settings = f
@@ -2223,7 +2280,7 @@ function UI:_buildSettings()
 		return v
 	end
 	local function S()
-		return self.state.profile and self.state.profile.Settings or { Sensitivity = 0.5, Volume = 0.7, AimAssist = true }
+		return self.state.profile and self.state.profile.Settings or { Sensitivity = 0.5, Volume = 0.7, AimAssist = true, ControlMode = "Tap" }
 	end
 	local function push(t)
 		task.spawn(function()
@@ -2258,15 +2315,25 @@ function UI:_buildSettings()
 		self.fx:setVolume(s.Volume)
 		push({ Volume = s.Volume })
 	end)
-	local aimL = label(f, "ねらいサポート", UDim2.fromOffset(200, 50), UDim2.fromOffset(20, 230), 24, COL.ink)
+	local modeL = label(f, "スマホのそうさ", UDim2.fromOffset(200, 50), UDim2.fromOffset(20, 230), 24, COL.ink)
+	modeL.TextXAlignment = Enum.TextXAlignment.Left
+	self.modeBtn = self:button(f, "タップ", UDim2.fromOffset(240, 50), UDim2.fromOffset(234, 230), COL.pink, function()
+		local s = S()
+		s.ControlMode = (s.ControlMode == "Shoot") and "Tap" or "Shoot"
+		self:applySettings()
+		push({ ControlMode = s.ControlMode })
+	end)
+	self.modeHint = label(f, "", UDim2.new(1, -40, 0, 26), UDim2.fromOffset(20, 282), 16, COL.lav)
+	self.modeHint.TextXAlignment = Enum.TextXAlignment.Left
+	local aimL = label(f, "ねらいサポート", UDim2.fromOffset(200, 50), UDim2.fromOffset(20, 316), 24, COL.ink)
 	aimL.TextXAlignment = Enum.TextXAlignment.Left
-	self.aimBtn = self:button(f, "ON", UDim2.fromOffset(240, 50), UDim2.fromOffset(234, 230), COL.mint, function()
+	self.aimBtn = self:button(f, "ON", UDim2.fromOffset(240, 50), UDim2.fromOffset(234, 316), COL.mint, function()
 		local s = S()
 		s.AimAssist = not s.AimAssist
 		self:applySettings()
 		push({ AimAssist = s.AimAssist })
 	end)
-	self.saveNote = label(f, "", UDim2.new(1, -40, 0, 60), UDim2.fromOffset(20, 300), 16, COL.ink)
+	self.saveNote = label(f, "", UDim2.new(1, -40, 0, 50), UDim2.fromOffset(20, 376), 16, COL.ink)
 end
 
 function UI:applySettings()
@@ -2281,6 +2348,13 @@ function UI:applySettings()
 	lab.Text = s.AimAssist and "ON" or "OFF"
 	self.aimBtn.BackgroundColor3 = s.AimAssist and COL.mint or COL.grey
 	self.sensV.Text = ("%d"):format(math.round(s.Sensitivity * 10))
+	local shoot = s.ControlMode == "Shoot"
+	local ml = self.modeBtn:FindFirstChild("Label") :: TextLabel
+	ml.Text = shoot and "シューティング" or "タップ"
+	self.modeBtn.BackgroundColor3 = shoot and COL.aqua or COL.pink
+	self.modeHint.Text = shoot and "まん中の まとで ねらって、撃つボタンで ぽんっ！" or "あいてを タップすると そこへ 魔法が とぶよ"
+	self.ctx.fps:setMode(s.ControlMode or "Tap")
+	self:_controlVis()
 	self.volV.Text = ("%d"):format(math.round(s.Volume * 10))
 	self.saveNote.Text = p.SaveBlocked and "⚠ いまは データが保存されません（入り直すと直ることがあります）" or ""
 end
@@ -2347,8 +2421,7 @@ function UI:showMode(mode: string)
 	self.gacha.Visible = false
 	self.items.Visible = false
 	self.settings.Visible = false
-	local touch = UserInputService.TouchEnabled
-	self.touchFrame.Visible = inMatch and touch
+	self:_controlVis()
 	self.stampBtn.Visible = true
 	if inMatch then
 		self.results.Visible = false

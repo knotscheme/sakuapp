@@ -26,6 +26,7 @@ function FPS.new(ctx: any)
 	self.ctx = ctx
 	self.active = false
 	self.alive = false
+	self.mode = "Tap"
 	self.firing = false
 	self.weapon = nil :: any
 	self.ammo = 0
@@ -63,7 +64,7 @@ function FPS:_bindInput()
 	end)
 	-- スマホ：画面をタップした所へ撃つ。相手の近くをタップしたら その相手をねらう
 	UserInputService.TouchTap:Connect(function(positions, gp)
-		if not self.active or gp or not self.alive then
+		if not self.active or gp or not self.alive or self.mode == "Shoot" then
 			return
 		end
 		local pos = positions[1]
@@ -99,6 +100,26 @@ function FPS:setFrenzy(secs: number)
 	self.frenzyUntil = os.clock() + secs
 	self.ammo = self.mag
 	self.reloadEnd = 0
+end
+
+-- そうさ："Tap"（あいてをタップ）／"Shoot"（まん中の まとで ねらって ボタンで撃つ）
+function FPS:setMode(mode: string)
+	self.mode = mode == "Shoot" and "Shoot" or "Tap"
+	if self.mode == "Tap" then
+		self.firing = false
+	end
+end
+
+-- シューティングモード：画面のまん中に いちばん近い相手を ロックオン
+function FPS:_updateLock()
+	local lock = nil
+	if self.active and self.alive and self.mode == "Shoot" then
+		local cam = workspace.CurrentCamera
+		local vp = cam.ViewportSize
+		lock = self:_enemyAtScreen(Vector2.new(vp.X / 2, vp.Y / 2), vp.Y * 0.18)
+	end
+	self.lock = lock
+	self.ctx.ui:setLock(lock)
 end
 
 function FPS:setFiring(on: boolean)
@@ -288,9 +309,9 @@ function FPS:_assist(origin: Vector3, dir: Vector3): Vector3
 end
 
 -- タップした画面の位置に いちばん近い相手（ゆるめの判定）
-function FPS:_enemyAtScreen(screen: Vector2): BasePart?
+function FPS:_enemyAtScreen(screen: Vector2, radius: number?): BasePart?
 	local cam = workspace.CurrentCamera
-	local best, bestD = nil, math.max(70, cam.ViewportSize.Y * 0.12)
+	local best, bestD = nil, radius or math.max(70, cam.ViewportSize.Y * 0.12)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { player.Character, cam, self.fx.folder }
@@ -379,7 +400,11 @@ function FPS:_tryFire(dirOverride: Vector3?)
 	self.seq += 1
 	local cam = workspace.CurrentCamera
 	local origin = cam.CFrame.Position
-	local dir = dirOverride or self:_assist(origin, cam.CFrame.LookVector)
+	local dir = dirOverride
+	if not dir and self.mode == "Shoot" and self.lock and self.lock.Parent then
+		dir = (self.lock.Position - origin).Unit
+	end
+	dir = dir or self:_assist(origin, cam.CFrame.LookVector)
 	self.net:send("Fire", origin, dir, self.seq)
 	-- 見た目の弾道（手元から）
 	local muzzle = origin + cam.CFrame.RightVector * 0.6 - cam.CFrame.UpVector * 0.4 + cam.CFrame.LookVector * 1.5
@@ -417,6 +442,7 @@ function FPS:_step(dt: number)
 	if not self.active then
 		return
 	end
+	self:_updateLock()
 	if self.firing then
 		self:_tryFire()
 	end

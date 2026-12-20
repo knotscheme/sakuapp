@@ -298,6 +298,12 @@ net:on("UpdateSettings", function(plr, t)
 		end
 		p.Settings.Volume = t.Volume
 	end
+	if t.ControlMode ~= nil then
+		if t.ControlMode ~= "Tap" and t.ControlMode ~= "Shoot" then
+			return { ok = false, err = "BAD_INPUT" }
+		end
+		p.Settings.ControlMode = t.ControlMode
+	end
 	if t.AimAssist ~= nil then
 		if not Validate.boolean(t.AimAssist) then
 			return { ok = false, err = "BAD_INPUT" }
