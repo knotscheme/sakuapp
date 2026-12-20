@@ -205,6 +205,136 @@ function FX:burst(pos: Vector3, colors: { Color3 }?, big: boolean?)
 	end
 end
 
+---------------------------------------------------------------- 奥義の演出（みんなに見える）
+local function fxPart(folder: Instance, shape: Enum.PartType, size: Vector3, cf: CFrame, color: Color3, tr: number): Part
+	local p = Instance.new("Part")
+	p.Shape = shape
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Material = Enum.Material.Neon
+	p.Size = size
+	p.CFrame = cf
+	p.Color = color
+	p.Transparency = tr
+	p.Parent = folder
+	return p
+end
+
+local function rainbow(i: number): Color3
+	return Color3.fromHSV(((os.clock() * 0.8) + i * 0.13) % 1, 0.5, 1)
+end
+
+-- おうぎの持ち主のまわりに しばらく ついている演出（バリア・虹オーラ）
+function FX:_aura(plr: Player?, kind: string, secs: number, colors: { Color3 })
+	local char = plr and plr.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return
+	end
+	if kind == "Shield" then
+		local b = fxPart(self.folder, Enum.PartType.Ball, Vector3.one * 7.5, root.CFrame, Color3.fromRGB(170, 230, 255), 0.6)
+		b.Material = Enum.Material.ForceField
+		local w = Instance.new("WeldConstraint")
+		b.Anchored = false
+		b.Massless = true
+		w.Part0 = root
+		w.Part1 = b
+		w.Parent = b
+		b.Parent = char
+		Debris:AddItem(b, secs)
+	else
+		local a = Instance.new("Attachment")
+		a.Parent = root
+		local pe = Instance.new("ParticleEmitter")
+		pe.Texture = SPARKLE
+		pe.LightEmission = 1
+		pe.Rate = 40
+		pe.Lifetime = NumberRange.new(0.5, 0.9)
+		pe.Speed = NumberRange.new(2, 5)
+		pe.SpreadAngle = Vector2.new(180, 180)
+		pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.8), NumberSequenceKeypoint.new(1, 0) })
+		pe.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 120, 180)),
+			ColorSequenceKeypoint.new(0.33, Color3.fromRGB(255, 230, 90)),
+			ColorSequenceKeypoint.new(0.66, Color3.fromRGB(120, 230, 255)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(190, 140, 255)),
+		})
+		pe.Parent = a
+		Debris:AddItem(a, secs)
+	end
+end
+
+function FX:special(s: any)
+	local w = WeaponConfig.get(s.w)
+	local cols = w and w.Colors or { Color3.fromRGB(255, 150, 200), Color3.new(1, 1, 1) }
+	local caster = Players:GetPlayerByUserId(s.u)
+	local from: Vector3 = s.o
+	local char = caster and caster.Character
+	local wand = char and char:FindFirstChild("HeldWand") :: Model?
+	if wand and caster ~= Players.LocalPlayer then
+		from = (wand:GetBoundingBox()).Position
+	end
+	self:play("legend")
+	if s.k == "Fan" then
+		for i, e in s.e or {} do
+			self:shot(s.w, from, e)
+			if i % 2 == 1 then
+				self:burst(e, cols, false)
+			end
+			local h = fxPart(self.folder, Enum.PartType.Ball, Vector3.one * 1.2, CFrame.new(from), cols[1], 0.1)
+			TweenService:Create(h, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = e, Transparency = 0.6 }):Play()
+			Debris:AddItem(h, 0.4)
+		end
+	elseif s.k == "Beam" then
+		local to: Vector3 = s.e
+		local len = (to - from).Magnitude
+		local r = (s.r or 3) * 2
+		local cf = CFrame.lookAt((from + to) / 2, to) * CFrame.Angles(0, math.rad(90), 0)
+		local core = fxPart(self.folder, Enum.PartType.Cylinder, Vector3.new(len, r * 0.45, r * 0.45), cf, Color3.new(1, 1, 1), 0)
+		local outer = fxPart(self.folder, Enum.PartType.Cylinder, Vector3.new(len, r, r), cf, cols[1], 0.35)
+		if w and (w.VfxPreset == "Unicorn" or w.VfxPreset == "Rainbow") then
+			task.spawn(function()
+				for i = 1, 20 do
+					if not outer.Parent then
+						break
+					end
+					outer.Color = rainbow(i)
+					task.wait(0.03)
+				end
+			end)
+		end
+		TweenService:Create(core, TweenInfo.new(0.7), { Transparency = 1, Size = Vector3.new(len, 0.1, 0.1) }):Play()
+		TweenService:Create(outer, TweenInfo.new(0.7), { Transparency = 1, Size = Vector3.new(len, r * 1.6, r * 1.6) }):Play()
+		Debris:AddItem(core, 0.75)
+		Debris:AddItem(outer, 0.75)
+		self:burst(to, cols, true)
+	elseif s.k == "Blast" or s.k == "Nova" then
+		local c: Vector3 = s.e
+		local rad = s.r or 15
+		local ball = fxPart(self.folder, Enum.PartType.Ball, Vector3.one * 2, CFrame.new(c), cols[1], 0.2)
+		local ring = fxPart(self.folder, Enum.PartType.Cylinder, Vector3.new(0.4, 2, 2), CFrame.new(c) * CFrame.Angles(0, 0, math.rad(90)), cols[2] or Color3.new(1, 1, 1), 0.1)
+		TweenService:Create(ball, TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.one * rad * 2, Transparency = 1 }):Play()
+		TweenService:Create(ring, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(0.4, rad * 2.2, rad * 2.2), Transparency = 1 }):Play()
+		Debris:AddItem(ball, 0.6)
+		Debris:AddItem(ring, 0.75)
+		if s.k == "Blast" then
+			self:shot(s.w, from, c)
+		end
+		for i = 1, 4 do
+			local a = i * math.pi / 2
+			self:burst(c + Vector3.new(math.cos(a), 0.3, math.sin(a)) * rad * 0.5, cols, i == 1)
+		end
+	elseif s.k == "Shield" or s.k == "Frenzy" then
+		self:_aura(caster, s.k, s.secs or 5, cols)
+		if char and char:FindFirstChild("HumanoidRootPart") then
+			self:burst((char.HumanoidRootPart :: BasePart).Position, cols, true)
+		end
+	end
+end
+
 -- 敵のふちどり。reveal=true の相手（自分を撃った人）は壁ごしでも見える
 function FX:setEnemies(list: { Player }, color: Color3?)
 	local keep = {}

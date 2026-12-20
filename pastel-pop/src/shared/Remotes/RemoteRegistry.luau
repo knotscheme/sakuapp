@@ -85,6 +85,7 @@ local Defs: { [string]: Def } = {
 	-- クライアント → サーバー（一方通行）
 	Fire = { kind = "event", dir = "c2s", args = { A.vec(100000), A.unit(), A.int(0, 2 ^ 30) }, rate = { 20, 14 } },
 	Reload = { kind = "event", dir = "c2s", args = {}, rate = { 4, 2 } },
+	UseSpecial = { kind = "event", dir = "c2s", args = { A.vec(100000), A.unit() }, rate = { 3, 0.5 } },
 	SendStamp = { kind = "event", dir = "c2s", args = { A.int(1, 16) }, rate = { 3, 0.5 } },
 
 	-- サーバー → クライアント
@@ -102,6 +103,8 @@ local Defs: { [string]: Def } = {
 	AmmoChanged = { kind = "event", dir = "s2c" },
 	Notice = { kind = "event", dir = "s2c" },
 	OpenHost = { kind = "event", dir = "s2c" },
+	SpecialGauge = { kind = "event", dir = "s2c" },
+	SpecialFx = { kind = "event", dir = "s2c" },
 }
 
 local RemoteRegistry = {

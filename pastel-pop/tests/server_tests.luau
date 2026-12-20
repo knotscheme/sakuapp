@@ -131,6 +131,7 @@ local combat = CombatService.new({
 	match = match, net = net2, clock = clock, rng = Random.new(1),
 	headOf = function(p) return heads[p] or Vector3.zero end,
 	castWorld = function() return nil, nil end,
+	posOf = function(p) return Vector3.new(0, 0, -10) end,
 	castTargets = function(o, v, rad, shooter)
 		-- 向きの先に いちばん近い 相手（テスト用）
 		local m, me = match:participantOf(shooter)
@@ -214,6 +215,55 @@ check("combat: after reload", (combat:fire(ps[3], Vector3.zero, Vector3.new(0, 0
 local downed = nil
 for _, q in match:active(m) do if not q.Alive then downed = q end end
 check("combat: dead cannot fire", downed ~= nil and select(2, combat:fire(downed.player, Vector3.zero, Vector3.new(0, 0, -1), 1)) == "DEAD")
+-- 奥義
+do
+	local me = m.Players[ps[1]]
+	check("special: gauge grew from hits/KO", me.Special > 0, me.Special)
+	me.Special = 10
+	check("special: not ready", select(2, combat:special(ps[1], Vector3.zero, Vector3.new(0, 0, -1))) == "NOT_READY")
+	check("special: bad origin", select(2, combat:special(ps[1], Vector3.new(0, 0, 80), Vector3.new(0, 0, -1))) == "BAD_ORIGIN")
+	check("special: gauge kept after bad origin", me.Special == 10)
+	local function fullAndUse(plr, wid)
+		combat:equip(plr, wid)
+		local q = m.Players[plr]
+		q.Special = 100
+		local okS, e = combat:special(plr, Vector3.zero, Vector3.new(0, 0, -1))
+		return okS, e, q
+	end
+	-- 敵を生き返らせて 無敵を切る
+	for _, q in match:active(m) do q.Alive = true; q.Health = 100; q.ProtectUntil = 0 end
+	local before = 0
+	for _, q in match:active(m) do if match:isEnemy(me, q) then before += q.Health end end
+	local okF, eF = fullAndUse(ps[1], "heart_wand")
+	local after = 0
+	for _, q in match:active(m) do if match:isEnemy(me, q) then after += q.Health end end
+	check("special: fan ok + gauge reset", okF == true and me.Special == 0, eF)
+	check("special: fan dealt damage", after < before, before .. ">" .. after)
+	for _, q in match:active(m) do q.Alive = true; q.Health = 100; q.ProtectUntil = 0 end
+	local okB = fullAndUse(ps[1], "star_rod")
+	local hurt = 0
+	for _, q in match:active(m) do if match:isEnemy(me, q) and q.Health < 100 then hurt += 1 end end
+	check("special: beam pierces all enemies", okB == true and hurt >= 2, hurt)
+	local friendHurt = false
+	for _, q in match:active(m) do if q ~= me and not match:isEnemy(me, q) and q.Health < 100 then friendHurt = true end end
+	check("special: no friendly damage", not friendHurt)
+	-- バリア
+	me.Health = 20
+	local okS = fullAndUse(ps[1], "bubble_rod")
+	check("special: shield heals + protects", okS == true and me.Health == 100 and me.ProtectUntil > T + 3)
+	-- 連射モード：弾がへらない
+	local okR = fullAndUse(ps[1], "rainbow_prism")
+	local st1 = combat.state[ps[1]]
+	local a0 = st1.ammo
+	T += 1
+	combat:fire(ps[1], Vector3.zero, Vector3.new(0, 0, -1), 9)
+	check("special: frenzy no ammo use", okR == true and st1.ammo == a0)
+	T += 10
+	combat:fire(ps[1], Vector3.zero, Vector3.new(0, 0, -1), 10)
+	check("special: frenzy ends", st1.ammo == a0 - 1)
+	combat:equip(ps[1], "heart_wand")
+	for _, q in match:active(m) do q.Alive = true; q.Health = 100; q.ProtectUntil = 0 end
+end
 -- 途中退出
 rooms:leave(ps[6])
 local rows = match:scoreRows(m)

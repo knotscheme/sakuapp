@@ -61,6 +61,11 @@ local combat = CombatService.new({
 		local h = c and c:FindFirstChild("Head") :: BasePart?
 		return h and h.Position or nil
 	end,
+	posOf = function(plr: Player)
+		local c = charOf(plr)
+		local r = c and c:FindFirstChild("HumanoidRootPart") :: BasePart?
+		return r and r.Position or nil
+	end,
 	castWorld = function(origin: Vector3, vec: Vector3, shooter: Player)
 		-- 壁・小物だけ（キャラは全員除外）
 		local ex = {}
@@ -309,6 +314,10 @@ end)
 
 net:on("Reload", function(plr)
 	combat:reload(plr)
+end)
+
+net:on("UseSpecial", function(plr, origin, dir)
+	combat:special(plr, origin, dir)
 end)
 
 local lastStamp: { [Player]: number } = {}

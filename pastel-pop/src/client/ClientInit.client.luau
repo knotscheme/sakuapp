@@ -3,6 +3,7 @@
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
+local SpecialConfig = require(Shared:WaitForChild("Config"):WaitForChild("SpecialConfig"))
 local WeaponConfig = require(Shared:WaitForChild("Config"):WaitForChild("WeaponConfig"))
 local RemoteRegistry = require(Shared:WaitForChild("Remotes"):WaitForChild("RemoteRegistry"))
 
@@ -126,6 +127,41 @@ net:on("ShotFx", function(s)
 	for _, e in s.e or {} do
 		fx:shot(s.w, from, e)
 		fx:burst(e, (WeaponConfig.get(s.w) or {}).Colors, false)
+	end
+end)
+
+net:on("SpecialGauge", function(g)
+	if typeof(g) ~= "table" then
+		return
+	end
+	state.gauge = g.v or 0
+	state.gaugeMax = g.max or 100
+	ui:setGauge(state.gauge, state.gaugeMax)
+end)
+
+net:on("SpecialFx", function(s)
+	if typeof(s) ~= "table" then
+		return
+	end
+	if s.self then
+		-- 自分だけ：体力・連射モード
+		if s.hp then
+			ui:setHp(s.hp)
+		end
+		if s.k == "Frenzy" and s.secs then
+			fps:setFrenzy(s.secs)
+		end
+		return
+	end
+	fx:special(s)
+	local sp = SpecialConfig.get(s.w)
+	if sp then
+		if s.u == player.UserId then
+			ui:specialCutIn(sp.Name, s.w)
+		else
+			local who = Players:GetPlayerByUserId(s.u)
+			ui:addFeed(("✨ %s の おうぎ「%s」！"):format(who and who.DisplayName or "?", sp.Name), (WeaponConfig.get(s.w) or {}).Colors and (WeaponConfig.get(s.w) :: any).Colors[1] or nil)
+		end
 	end
 end)
 

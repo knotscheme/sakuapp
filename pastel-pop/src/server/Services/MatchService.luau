@@ -3,6 +3,7 @@
 -- 途中参加・途中退出があってもスコア表は「いま参加中の人」だけで組み直すので崩れない。
 local HttpService = game:GetService("HttpService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local SpecialConfig = require(Shared:WaitForChild("Config"):WaitForChild("SpecialConfig"))
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 
 local R = GameConfig.Rewards
@@ -24,6 +25,8 @@ export type Participant = {
 	RespawnAt: number?,
 	Team: number?,
 	Left: boolean,
+	Special: number,
+	GaugeAt: number,
 }
 
 export type Match = {
@@ -189,6 +192,8 @@ function MatchService:_add(m: Match, plr: any)
 			ProtectUntil = 0,
 			Team = nil,
 			Left = false,
+			Special = 0,
+			GaugeAt = now,
 		}
 		m.Players[plr] = p
 		table.insert(m.Order, p)
@@ -219,6 +224,7 @@ function MatchService:_add(m: Match, plr: any)
 			team = p.Team,
 		})
 	end
+	self:_sendGauge(p)
 	return p
 end
 
@@ -329,7 +335,7 @@ function MatchService:leave(plr: any)
 end
 
 -- CombatService から呼ばれる（検証済みのダメージ）。戻り値: 与えたダメージ, KOしたか
-function MatchService:damage(attacker: any, victim: any, amount: number): (number, boolean)
+function MatchService:damage(attacker: any, victim: any, amount: number, noGauge: boolean?): (number, boolean)
 	local m, a = self:participantOf(attacker)
 	local m2, v = self:participantOf(victim)
 	if not m or m ~= m2 or not a or not v or m.Finished then
@@ -344,6 +350,10 @@ function MatchService:damage(attacker: any, victim: any, amount: number): (numbe
 	end
 	local dealt = math.min(v.Health, amount)
 	v.Health -= dealt
+	if not noGauge then
+		self:addGauge(a, dealt * SpecialConfig.GainPerDamage)
+	end
+	self:addGauge(v, dealt * SpecialConfig.GainPerHurt)
 	if v.Health > 0 then
 		return dealt, false
 	end
@@ -353,6 +363,9 @@ function MatchService:damage(attacker: any, victim: any, amount: number): (numbe
 	v.RespawnAt = now + GameConfig.RespawnTime
 	a.KOs += 1
 	a.Score += 1
+	if not noGauge then
+		self:addGauge(a, SpecialConfig.GainPerKO)
+	end
 	if self:teamsOn() and a.Team then
 		m.TeamScore[a.Team] += 1
 	end
@@ -366,6 +379,35 @@ function MatchService:damage(attacker: any, victim: any, amount: number): (numbe
 	return dealt, true
 end
 
+---------------------------------------------------------------- 奥義ゲージ
+function MatchService:_sendGauge(p: Participant)
+	if self.net then
+		self.net:fire(p.player, "SpecialGauge", { v = math.floor(p.Special), max = SpecialConfig.Max })
+	end
+end
+
+function MatchService:addGauge(p: Participant, amount: number)
+	if amount <= 0 or p.Left then
+		return
+	end
+	local before = p.Special
+	p.Special = math.min(SpecialConfig.Max, p.Special + amount)
+	-- 通信をへらす：5 きざみ か 満タンのときだけ知らせる
+	if math.floor(before / 5) ~= math.floor(p.Special / 5) or (p.Special >= SpecialConfig.Max and before < SpecialConfig.Max) then
+		self:_sendGauge(p)
+	end
+end
+
+-- 満タンなら 0 にもどして true
+function MatchService:takeSpecial(p: Participant): boolean
+	if p.Special < SpecialConfig.Max then
+		return false
+	end
+	p.Special = 0
+	self:_sendGauge(p)
+	return true
+end
+
 function MatchService:tick()
 	local now = self.clock()
 	for _, m in self.matches do
@@ -373,6 +415,11 @@ function MatchService:tick()
 			for _, p in self:active(m) do
 				if not p.Alive and p.RespawnAt and now >= p.RespawnAt then
 					self:_spawn(m, p)
+				end
+				local dt = now - (p.GaugeAt or now)
+				p.GaugeAt = now
+				if p.Alive and dt > 0 and dt < 5 then
+					self:addGauge(p, dt * SpecialConfig.GainPerSec)
 				end
 			end
 			if now >= m.EndsAt then

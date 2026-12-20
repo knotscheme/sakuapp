@@ -56,6 +56,8 @@ function FPS:_bindInput()
 			self.firing = true
 		elseif input.KeyCode == Enum.KeyCode.ButtonX then
 			self:reload()
+		elseif (input.KeyCode == Enum.KeyCode.Q and not gp) or input.KeyCode == Enum.KeyCode.ButtonY then
+			self:useSpecial()
 		end
 	end)
 	-- スマホ：画面をタップした所へ撃つ。相手の近くをタップしたら その相手をねらう
@@ -73,6 +75,29 @@ function FPS:_bindInput()
 			self.firing = false
 		end
 	end)
+end
+
+-- 奥義：ゲージ満タンのときだけ（最終判定はサーバー）
+function FPS:useSpecial()
+	if not self.active or not self.alive or not self.weapon then
+		return
+	end
+	local st = self.ctx.state
+	if (st.gauge or 0) < (st.gaugeMax or 100) then
+		return
+	end
+	st.gauge = 0
+	self.ctx.ui:setGauge(0, st.gaugeMax or 100)
+	local cam = workspace.CurrentCamera
+	local origin = cam.CFrame.Position
+	local dir = self:_assist(origin, cam.CFrame.LookVector)
+	self.net:send("UseSpecial", origin, dir)
+end
+
+function FPS:setFrenzy(secs: number)
+	self.frenzyUntil = os.clock() + secs
+	self.ammo = self.mag
+	self.reloadEnd = 0
 end
 
 function FPS:setFiring(on: boolean)
@@ -298,7 +323,8 @@ function FPS:tapFire(screen: Vector2)
 	if not w then
 		return
 	end
-	local wait = (1 / w.FireRate) - (os.clock() - self.lastShot)
+	local frenzy = os.clock() < (self.frenzyUntil or 0)
+	local wait = (1 / w.FireRate) * (frenzy and 0.5 or 1) - (os.clock() - self.lastShot)
 	if wait > 0 then
 		if not self.pendingTap then
 			self.pendingTap = true
@@ -329,7 +355,8 @@ function FPS:_tryFire(dirOverride: Vector3?)
 		self.reloadEnd = 0
 		self.ammo = self.mag
 	end
-	if now - self.lastShot < 1 / w.FireRate then
+	local frenzy = now < (self.frenzyUntil or 0)
+	if now - self.lastShot < (1 / w.FireRate) * (frenzy and 0.5 or 1) then
 		return
 	end
 	if self.ammo <= 0 then
@@ -337,7 +364,9 @@ function FPS:_tryFire(dirOverride: Vector3?)
 		return
 	end
 	self.lastShot = now
-	self.ammo -= 1
+	if not frenzy then
+		self.ammo -= 1
+	end
 	self.seq += 1
 	local cam = workspace.CurrentCamera
 	local origin = cam.CFrame.Position

@@ -178,11 +178,6 @@ end
 function UI:_buildTop()
 	local top = new("Frame", { Name = "Top", Size = UDim2.new(1, 0, 0, 90), BackgroundTransparency = 1 }, self.root)
 	self.top = top
-	-- タイトル（ロゴ台座＋文字）
-	local logo = new("ImageLabel", { Size = UDim2.fromOffset(230, 83), Position = UDim2.fromOffset(10, 62), BackgroundTransparency = 1, Image = Img.Logo, ScaleType = Enum.ScaleType.Fit }, top)
-	local t = label(logo, "マジカル☆ぽんぽん", UDim2.new(0.62, 0, 0.42, 0), UDim2.new(0.19, 0, 0.22, 0), 30, COL.pink, false)
-	textStroke(t, 3, Color3.new(1, 1, 1))
-	t.TextScaled = true
 	-- コイン
 	local coin = panel(top, UDim2.fromOffset(200, 56), UDim2.new(1, -620, 0, 18), COL.cream)
 	new("ImageLabel", { Size = UDim2.fromOffset(60, 60), Position = UDim2.fromOffset(-14, -4), BackgroundTransparency = 1, Image = Img.Coin }, coin)
@@ -654,6 +649,29 @@ function UI:_buildHud()
 	-- タッチ用ボタン
 	local touch = new("Frame", { Name = "Touch", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, hud)
 	self.touchFrame = touch
+	-- 奥義ボタン（ゲージがたまると光る）
+	local sp = new("TextButton", { Name = "Special", Size = UDim2.fromOffset(136, 136), Position = UDim2.new(1, -170, 1, -340), BackgroundColor3 = Color3.new(1, 1, 1), Text = "", AutoButtonColor = false }, touch.Parent)
+	corner(sp, 68)
+	self.spStroke = stroke(sp, 6)
+	self.spFill = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = COL.pink, BorderSizePixel = 0 }, sp)
+	corner(self.spFill, 68)
+	self.spGrad = new("UIGradient", { Rotation = -90, Color = ColorSequence.new(Color3.fromRGB(255, 120, 180), Color3.fromRGB(255, 215, 90)) }, self.spFill)
+	self.spLabel = label(sp, "おうぎ", UDim2.new(1, -20, 0, 40), UDim2.new(0, 10, 0.5, -34), 30, Color3.new(1, 1, 1), true)
+	self.spPct = label(sp, "0%", UDim2.new(1, -20, 0, 30), UDim2.new(0, 10, 0.5, 6), 24, Color3.new(1, 1, 1), true)
+	self.spScale = new("UIScale", { Scale = 1 }, sp)
+	self.spBtn = sp
+	sp.Activated:Connect(function()
+		self.ctx.fps:useSpecial()
+	end)
+	self:setGauge(0, 100)
+	-- 奥義のカットイン（自分が使ったとき）
+	local ci = new("Frame", { Size = UDim2.new(1, 0, 0, 120), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.4), BackgroundColor3 = COL.pink, BackgroundTransparency = 0.1, Visible = false, ZIndex = 8 }, hud)
+	new("UIGradient", { Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 120, 180)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 215, 90)), ColorSequenceKeypoint.new(1, Color3.fromRGB(150, 200, 255)) }) }, ci)
+	self.ciIcon = new("ImageLabel", { Size = UDim2.fromOffset(150, 150), Position = UDim2.new(0.5, -380, 0.5, -75), BackgroundTransparency = 1, ZIndex = 9 }, ci)
+	self.ciText = label(ci, "", UDim2.new(0, 560, 1, -20), UDim2.new(0.5, -220, 0, 10), 56, Color3.new(1, 1, 1), true)
+	self.ciText.TextScaled = true
+	self.ciText.ZIndex = 9
+	self.cutIn = ci
 	-- スタンプ
 	local stampBtn = new("ImageButton", { Size = UDim2.fromOffset(76, 76), Position = UDim2.new(0, 16, 0.5, 20), BackgroundTransparency = 1, Image = Img.Stamp }, self.root)
 	self.stampBtn = stampBtn
@@ -677,6 +695,47 @@ function UI:_buildHud()
 	self.hurt = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, hud)
 	stroke(self.hurt, 28, Color3.fromRGB(255, 120, 170))
 	;(self.hurt:FindFirstChildOfClass("UIStroke") :: UIStroke).Transparency = 1
+end
+
+function UI:setGauge(v: number, max: number)
+	local f = math.clamp(v / math.max(1, max), 0, 1)
+	local full = f >= 1
+	self.spFill.Size = UDim2.fromScale(1, 1)
+	local e = math.clamp(f, 0.001, 0.999)
+	self.spGrad.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(e, 0), NumberSequenceKeypoint.new(math.min(e + 0.001, 1), 1), NumberSequenceKeypoint.new(1, 1) })
+	self.spPct.Text = full and "つかえる！" or ("%d%%"):format(math.floor(f * 100))
+	self.spLabel.TextColor3 = Color3.new(1, 1, 1)
+	self.spStroke.Color = full and COL.gold or COL.ink
+	self.spStroke.Thickness = full and 9 or 6
+	if full and not self.spPulse then
+		self.spPulse = true
+		self.fx:play("coin")
+		task.spawn(function()
+			local t = 0
+			while self.spPulse do
+				t += task.wait()
+				self.spScale.Scale = 1 + 0.08 * math.sin(t * 7)
+				self.spStroke.Color = Color3.fromHSV((t * 0.5) % 1, 0.5, 1)
+			end
+			self.spScale.Scale = 1
+		end)
+	elseif not full then
+		self.spPulse = false
+	end
+end
+
+function UI:specialCutIn(name: string, weaponId: string)
+	local ci = self.cutIn
+	self.ciIcon.Image = Img.Weapon[weaponId] or ""
+	self.ciText.Text = "✨ " .. name .. "！ ✨"
+	ci.Position = UDim2.new(-1, 0, 0.4, 0)
+	ci.Visible = true
+	TweenService:Create(ci, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.fromScale(0, 0.4) }):Play()
+	task.delay(1.1, function()
+		TweenService:Create(ci, TweenInfo.new(0.25), { Position = UDim2.new(1, 0, 0.4, 0) }):Play()
+		task.wait(0.3)
+		ci.Visible = false
+	end)
 end
 
 function UI:setAmmo(ammo: number, mag: number, reload: number)

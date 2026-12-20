@@ -2,7 +2,7 @@ import re,json,sys
 import os
 SRC=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src') + '/'
 mods={'Types':'shared/Types.luau','Validate':'shared/Validate.luau','RateLimiter':'shared/RateLimiter.luau','RemoteRegistry':'shared/Remotes/RemoteRegistry.luau',
-'GameConfig':'shared/Config/GameConfig.luau','WeaponConfig':'shared/Config/WeaponConfig.luau','GachaConfig':'shared/Config/GachaConfig.luau','StageConfig':'shared/Config/StageConfig.luau',
+'GameConfig':'shared/Config/GameConfig.luau','WeaponConfig':'shared/Config/WeaponConfig.luau','GachaConfig':'shared/Config/GachaConfig.luau','SpecialConfig':'shared/Config/SpecialConfig.luau','StageConfig':'shared/Config/StageConfig.luau',
 'Wands':'shared/Wands.luau','Img':'shared/Img.luau',
 'DataService':'server/Services/DataService.luau','EconomyService':'server/Services/EconomyService.luau','GachaService':'server/Services/GachaService.luau',
 'RoomService':'server/Services/RoomService.luau','MatchService':'server/Services/MatchService.luau','CombatService':'server/Services/CombatService.luau','ArenaService':'server/Services/ArenaService.luau'}
