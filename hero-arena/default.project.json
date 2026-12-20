@@ -32,7 +32,7 @@
       },
       "Atmosphere": {
         "$className": "Atmosphere",
-        "$properties": { "Density": 0.22, "Offset": 0.1, "Color": [0.78, 0.86, 1], "Decay": [0.6, 0.7, 0.95], "Glare": 0.2, "Haze": 0.6 }
+        "$properties": { "Density": 0.04, "Offset": 0, "Color": [0.78, 0.86, 1], "Decay": [0.6, 0.7, 0.95], "Glare": 0, "Haze": 0 }
       },
       "Bloom": {
         "$className": "BloomEffect",

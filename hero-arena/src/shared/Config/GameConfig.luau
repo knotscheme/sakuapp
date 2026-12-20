@@ -2,7 +2,8 @@
 -- ゲーム全体の 数字。調整は ここだけで できるように まとめる。
 local GameConfig = {}
 
-GameConfig.Title = "ミュータント・アリーナ"
+GameConfig.Title = "ミュータント・ブロウル"
+GameConfig.TitleEn = "MUTANT BRAWL"
 
 -- うごき（クライアントが じぶんのキャラに 使う。サーバーは チェックに 使う）
 GameConfig.Move = {

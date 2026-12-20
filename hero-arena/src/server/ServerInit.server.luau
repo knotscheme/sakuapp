@@ -211,7 +211,7 @@ for i = 1, GameConfig.Bots.Dummies do
 	if root then
 		-- 人形は すこし はなれた ところ
 		local x = (i == 1 and -30 or 30)
-		(root :: BasePart).CFrame = CFrame.new(LC + Vector3.new(x, 4, 0))
+		;(root :: BasePart).CFrame = CFrame.new(LC + Vector3.new(x, 4, 0))
 	end
 end
 

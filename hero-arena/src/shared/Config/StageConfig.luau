@@ -15,29 +15,38 @@ export type Stage = {
 
 StageConfig.List = {
 	{
-		Id = "sky",
-		Name = "天空の闘技場",
-		Main = { W = 62, H = 6 },
-		Soft = { { X = -19, Y = 12, W = 16 }, { X = 19, Y = 12, W = 16 }, { X = 0, Y = 24, W = 14 } },
+		Id = "lab",
+		Name = "ミュータジェン研究所",
+		Main = { W = 64, H = 6 },
+		Soft = { { X = -20, Y = 12, W = 16 }, { X = 20, Y = 12, W = 16 }, { X = 0, Y = 24, W = 14 } },
 		Blast = { X = 88, Top = 95, Bottom = -45 },
 		Spawns = { Vector2.new(-21, 18), Vector2.new(21, 18), Vector2.new(-8, 8), Vector2.new(8, 8) },
-		Theme = "sky",
+		Theme = "lab",
 	},
 	{
-		Id = "castle",
-		Name = "剣の国の城",
-		Main = { W = 72, H = 8 },
+		Id = "roof",
+		Name = "ネオン街の屋上",
+		Main = { W = 74, H = 8 },
 		Soft = { { X = -25, Y = 11, W = 14 }, { X = 25, Y = 11, W = 14 } },
 		Blast = { X = 95, Top = 95, Bottom = -45 },
 		Spawns = { Vector2.new(-25, 17), Vector2.new(25, 17), Vector2.new(-9, 8), Vector2.new(9, 8) },
-		Theme = "castle",
+		Theme = "roof",
+	},
+	{
+		Id = "mine",
+		Name = "クリスタル鉱山",
+		Main = { W = 58, H = 6 },
+		Soft = { { X = -24, Y = 13, W = 12 }, { X = 24, Y = 13, W = 12 }, { X = 0, Y = 20, W = 16 } },
+		Blast = { X = 85, Top = 90, Bottom = -45 },
+		Spawns = { Vector2.new(-24, 19), Vector2.new(24, 19), Vector2.new(-8, 8), Vector2.new(8, 8) },
+		Theme = "mine",
 	},
 }
 
 -- ロビー（れんしゅう場）
 StageConfig.Lobby = {
 	Id = "lobby",
-	Name = "れんしゅう場",
+	Name = "研究所の くんれん室",
 	Main = { W = 90, H = 6 },
 	Soft = { { X = -26, Y = 12, W = 18 }, { X = 26, Y = 12, W = 18 } },
 	Blast = { X = 110, Top = 100, Bottom = -45 },
