@@ -288,7 +288,7 @@ function C.rebirthMul(n)
 	return 1 + 0.5 * n
 end
 
-C.UP_ORDER = { "tub", "dye", "knife", "machine", "bench2", "shelf", "ad", "belt1", "belt2", "belt3", "appr", "clerk", "smith" }
+C.UP_ORDER = { "tub", "dye", "knife", "machine", "bench2", "shelf", "ad", "belt1", "belt2", "belt3", "appr", "clerk", "dyer", "smith" }
 C.UP = {
 	tub = { cat = "tool", name = "鞣し桶", icon = "🛁", max = 12, cost = geo(60, 1.6) },
 	dye = { cat = "tool", name = "染料セット", icon = "🎨", max = 6, cost = list({ 150, 500, 1500, 4000, 10000, 25000 }) },
@@ -302,6 +302,7 @@ C.UP = {
 	belt3 = { cat = "auto", name = "ベルト③　作業場→棚", icon = "⚙", max = 1, cost = list({ 6000 }) },
 	appr = { cat = "staff", name = "見習いくん", icon = "👦", max = 1, cost = list({ 12000 }) },
 	clerk = { cat = "staff", name = "店番さん", icon = "🙋", max = 1, cost = list({ 4000 }) },
+	dyer = { cat = "staff", name = "染め職人", icon = "🎨", max = 1, cost = list({ 8000 }) },
 	smith = { cat = "staff", name = "革職人", icon = "🧵", max = 1, cost = list({ 30000 }) },
 }
 -- 道具屋の タブ
@@ -388,6 +389,8 @@ function C.upEffect(k, lv)
 		return "ぬけがらを 自動で 桶に 入れてくれる"
 	elseif k == "clerk" then
 		return "売上を 自動で 回収してくれる"
+	elseif k == "dyer" then
+		return "鞣し革を いつもの色で 自動で 染める"
 	elseif k == "smith" then
 		return "染めた革で いつもの製品を 自動で 作る"
 	end

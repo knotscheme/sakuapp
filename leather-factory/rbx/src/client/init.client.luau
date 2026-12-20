@@ -253,7 +253,7 @@ local function fitText(l, max)
 	return l
 end
 
-local verL = txt(ui, "v14", UDim2.fromOffset(40, 12), UDim2.new(0, 6, 1, -4), 9, CREAM, Vector2.new(0, 1))
+local verL = txt(ui, "v15", UDim2.fromOffset(40, 12), UDim2.new(0, 6, 1, -4), 9, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.45
 
@@ -1493,7 +1493,7 @@ local function updateGuide()
 		text, target = "💰 レジの となりで お金を 回収しよう（" .. Cfg.fmt(S.cash) .. "）", partPos("CashPad")
 	elseif c.H > 0 and (S.up.appr or 0) == 0 then
 		text, target = "① ぬけがらを 鞣し桶へ", stationPos("tan")
-	elseif c.L > 0 then
+	elseif c.L > 0 and (S.up.dyer or 0) == 0 then
 		text, target = "② 染色で 色を えらぼう", stationPos("dye")
 	elseif c.F > 0 and (S.up.smith or 0) == 0 then
 		text, target = "③ 工房の 作業場で 製品を 作ろう", stationPos("craft")

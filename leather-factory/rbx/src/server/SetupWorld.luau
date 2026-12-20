@@ -860,6 +860,20 @@ function W.buildPlot(parent, slot, ownerName, ownerId)
 	label(cbb, "店番さん", UDim2.fromScale(1, 1), UDim2.new(), CREAM)
 	clerk.Parent = m
 
+	-- ===== 染め職人（買うと 染色槽の 横に 立つ） =====
+	local dyer = W.makePerson(Color3.fromRGB(120, 90, 200), Color3.fromRGB(250, 210, 175), true)
+	dyer.Name = "Dyer"
+	local dPos = P(0.236, 0.165, FY + 3.3)
+	local dLook = P(0.168, 0.105, FY + 3.3)
+	dyer:PivotTo(CFrame.lookAt(dPos.Position, Vector3.new(dLook.Position.X, dPos.Position.Y, dLook.Position.Z)))
+	local dbb = Instance.new("BillboardGui")
+	dbb.Size = UDim2.fromScale(6, 1.6)
+	dbb.StudsOffset = Vector3.new(0, 4.4, 0)
+	dbb.MaxDistance = 60
+	dbb.Parent = dyer.PrimaryPart
+	label(dbb, "染め職人", UDim2.fromScale(1, 1), UDim2.new(), CREAM)
+	dyer.Parent = m
+
 	-- ===== 革職人（買うと ミシンの 前に 立つ） =====
 	local smith = W.makePerson(Color3.fromRGB(150, 95, 55), Color3.fromRGB(235, 190, 150), true)
 	smith.Name = "Smith"
@@ -906,6 +920,7 @@ function W.buildPlot(parent, slot, ownerName, ownerId)
 		appr = appr,
 		clerk = clerk,
 		smith = smith,
+		dyer = dyer,
 		spawnCF = P(0.6, 0.88, 4),
 		door = { out = doorOut, inn = doorIn, front = front },
 		hidden = {},
@@ -1035,6 +1050,7 @@ function W.applyLevels(plot, up)
 	setShown(plot.appr, (up.appr or 0) > 0, plot.hidden)
 	setShown(plot.clerk, (up.clerk or 0) > 0, plot.hidden)
 	setShown(plot.smith, (up.smith or 0) > 0, plot.hidden)
+	setShown(plot.dyer, (up.dyer or 0) > 0, plot.hidden)
 	for _, s in plot.st.craft.slots do
 		local own = W.slotOwned(s.kind, up)
 		s.part:SetAttribute("Off", not own)
