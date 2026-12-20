@@ -19,7 +19,7 @@ function Cam.new(ctx: any)
 	self.lastScan = 0
 	local cam = workspace.CurrentCamera
 	cam.CameraType = Enum.CameraType.Scriptable
-	cam.FieldOfView = 45
+	cam.FieldOfView = 50
 	RunService:BindToRenderStep("HA_Camera", Enum.RenderPriority.Camera.Value + 1, function(dt)
 		self:_step(dt)
 	end)
@@ -98,15 +98,15 @@ function Cam:_step(dt: number)
 	local dist
 	local target
 	if self.mode == "match" then
-		dist = math.clamp(math.max(w * 0.95, h * 1.7) + 30, 42, 105)
+		dist = math.clamp(math.max(w * 0.8, h * 1.45) + 20, 30, 72)
 		-- ステージの まんなかに すこし よせる
-		mid = mid:Lerp(Vector3.new(c.X, c.Y + 8, 0), 0.25)
+		mid = mid:Lerp(Vector3.new(c.X, c.Y + 6, 0), 0.15)
 		target = Vector3.new(mid.X, mid.Y + 3, c.Z)
 	else
-		dist = 40
+		dist = 30
 		target = Vector3.new(mid.X, mid.Y + 4, c.Z)
 	end
-	local want = CFrame.lookAt(target + Vector3.new(0, 5, dist), target)
+	local want = CFrame.lookAt(target + Vector3.new(0, dist * 0.12, dist), target)
 	if not self.cur then
 		self.cur = want
 	else

@@ -85,7 +85,7 @@ local function backdrop(f: Folder, center: Vector3, image: string)
 	local p = deco(part(f, "Backdrop", Vector3.new(W, H, 1), CFrame.new(center + Vector3.new(0, 22, -75)), rgb(20, 20, 30)))
 	p.CastShadow = false
 	local sg = Instance.new("SurfaceGui")
-	sg.Face = Enum.NormalId.Front
+	sg.Face = Enum.NormalId.Back
 	sg.CanvasSize = Vector2.new(1024, 599)
 	sg.LightInfluence = 0
 	sg.Brightness = 1.1
@@ -141,7 +141,7 @@ function StageService:_theme(f: Folder, center: Vector3, st: any)
 			local sign = deco(part(f, "Sign", Vector3.new(44, 15, 0.6), CFrame.new(center + Vector3.new(0, 30, -24)), rgb(20, 10, 30)))
 			sign.Transparency = 1
 			local sg = Instance.new("SurfaceGui")
-			sg.Face = Enum.NormalId.Front
+			sg.Face = Enum.NormalId.Back
 			sg.CanvasSize = Vector2.new(1024, 389)
 			sg.LightInfluence = 0
 			sg.Parent = sign

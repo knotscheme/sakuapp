@@ -84,6 +84,18 @@ local function button(parent: Instance, text: string, color: Color3, props: { [s
 	return b
 end
 
+-- 画面の 大きさに あわせて ちぢめる（スマホの 横画面は 高さが 400 くらい）
+local function autoScale(obj: Instance, base: number, lo: number, hi: number)
+	local sc = new("UIScale", {}, obj)
+	local function fit()
+		local vp = workspace.CurrentCamera.ViewportSize
+		sc.Scale = math.clamp(math.min(vp.Y / base, vp.X / (base * 1.9)), lo, hi)
+	end
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
+	fit()
+	return sc
+end
+
 local UI = {}
 UI.__index = UI
 
@@ -121,15 +133,11 @@ function UI:_buildTop()
 	image(coin, Art.Icon.coin, { Size = UDim2.fromOffset(46, 46), Position = UDim2.fromOffset(-10, -3) })
 	label(coin, { Size = UDim2.new(1, -50, 1, -8), Position = UDim2.fromOffset(42, 4), Text = "0", Font = EN, TextXAlignment = Enum.TextXAlignment.Left, Name = "T" })
 	self.coin = coin.T
+	autoScale(coin, 720, 0.6, 1)
+	coin.AnchorPoint = Vector2.new(0, 0)
 
 	local title = new("Frame", { Size = UDim2.fromOffset(420, 160), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, top - 12), BackgroundTransparency = 1 }, self.gui)
-	local tsc = new("UIScale", {}, title)
-	local function tfit()
-		local vp = workspace.CurrentCamera.ViewportSize
-		tsc.Scale = math.clamp(vp.X / 1100, 0.55, 1)
-	end
-	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(tfit)
-	tfit()
+	autoScale(title, 900, 0.45, 1)
 	image(title, Art.Banner, { Size = UDim2.fromScale(1, 1), Rotation = -2 })
 	local tl = label(title, { Size = UDim2.fromScale(0.62, 0.36), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Text = GameConfig.TitleEn, Font = EN, TextColor3 = rgb(120, 40, 200), TextStrokeTransparency = 1, Rotation = -2 })
 	tl.Name = "En"
@@ -139,9 +147,10 @@ function UI:_buildTop()
 	-- KO の おしらせ（右上）
 	self.feed = new("Frame", { Size = UDim2.fromOffset(300, 200), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, top), BackgroundTransparency = 1 }, self.gui)
 	new("UIListLayout", { Padding = UDim.new(0, 4), HorizontalAlignment = Enum.HorizontalAlignment.Right, SortOrder = Enum.SortOrder.LayoutOrder }, self.feed)
+	autoScale(self.feed, 720, 0.6, 1)
 
 	-- まんなかの 大きな 文字（3,2,1,GO / KO）
-	self.big = label(self.gui, { Size = UDim2.fromOffset(600, 160), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.4), Text = "", Font = EN, TextColor3 = rgb(255, 230, 90), Visible = false, ZIndex = 20 })
+	self.big = label(self.gui, { Size = UDim2.fromOffset(600, 160), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Text = "", Font = EN, TextColor3 = rgb(255, 230, 90), Visible = false, ZIndex = 20 })
 
 	-- おしらせ
 	self.toast = label(self.gui, { Size = UDim2.fromOffset(520, 36), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, top + 130), Text = "", Visible = false, ZIndex = 20 })
@@ -151,6 +160,7 @@ function UI:_buildTop()
 	corner(tm, 12)
 	stroke(tm, 3)
 	self.timer = tm
+	autoScale(tm, 720, 0.6, 1)
 	image(tm, Art.Icon.timer, { Size = UDim2.fromOffset(52, 52), Position = UDim2.fromOffset(-14, -2) })
 	self.timerText = label(tm, { Size = UDim2.new(1, -44, 1, -8), Position = UDim2.fromOffset(38, 4), Text = "3:00", Font = EN })
 end
@@ -162,7 +172,7 @@ function UI:_buildLobby()
 	local sc = new("UIScale", {}, lob)
 	local function fit()
 		local vp = workspace.CurrentCamera.ViewportSize
-		sc.Scale = math.clamp(math.min(vp.X / 600, vp.Y / 520), 0.55, 1.15)
+		sc.Scale = math.clamp(math.min(vp.X / 700, vp.Y / 620), 0.5, 1.1)
 	end
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
 	fit()
@@ -219,13 +229,13 @@ end
 
 ----------------------------------------------------------------- しあい中の %カード
 function UI:_buildHud()
-	local hud = new("Frame", { Size = UDim2.new(1, -20, 0, 96), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -10), BackgroundTransparency = 1 }, self.gui)
+	local hud = new("Frame", { Size = UDim2.new(1, -20, 0, 96), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -6), BackgroundTransparency = 1 }, self.gui)
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10), HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Bottom, SortOrder = Enum.SortOrder.LayoutOrder }, hud)
 	self.hud = hud
 	local sc = new("UIScale", {}, hud)
 	local function fit()
 		local vp = workspace.CurrentCamera.ViewportSize
-		sc.Scale = math.clamp(vp.X / 900, 0.6, 1.1)
+		sc.Scale = math.clamp(math.min(vp.Y / 760, vp.X / 1000), 0.5, 1)
 	end
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
 	fit()
@@ -255,7 +265,7 @@ function UI:setFighters(list: { any })
 	local seen = {}
 	local myId = player.UserId
 	for i, f in list do
-		local show = self.mode == "match" or f.id == myId
+		local show = self.mode == "match"
 		if show then
 			seen[f.id] = true
 			local c = self:_card(f)
@@ -264,7 +274,7 @@ function UI:setFighters(list: { any })
 			c.stroke.Color = f.id == myId and rgb(255, 230, 90) or INK
 			c.band.BackgroundColor3 = jc and jc.Color or Color3.new(1, 1, 1)
 			c.icon.Image = Art.Type[f.job] or ""
-			c.name.Text = (f.bot and "🤖 " or "") .. f.name
+			c.name.Text = f.name
 			local p = math.floor(f.pct)
 			c.pct.Text = (f.out and "OUT") or (f.dead and "—") or (p .. "%")
 			c.pct.TextColor3 = f.out and rgb(150, 150, 160) or GameConfig.pctColor(p)
@@ -297,22 +307,36 @@ function UI:_buildTouch()
 	if not UserInputService.TouchEnabled then
 		return
 	end
-	local holder = new("Frame", { Size = UDim2.fromOffset(220, 200), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -12, 1, -150), BackgroundTransparency = 1 }, self.gui)
+	-- べつの ScreenGui にして、Roblox の タッチ操作より 上に おく
+	local tg = new("ScreenGui", { Name = "HeroTouch", ResetOnSpawn = false, DisplayOrder = 5, IgnoreGuiInset = true }, player:WaitForChild("PlayerGui"))
+	local holder = new("Frame", { Size = UDim2.fromOffset(250, 210), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -10, 1, -10), BackgroundTransparency = 1 }, tg)
+	autoScale(holder, 600, 0.65, 1.1)
 	local function round(img: string, pos: UDim2, size: number, kind: string)
-		local b = new("ImageButton", { Size = UDim2.fromOffset(size, size), Position = pos, BackgroundTransparency = 1, Image = img, ScaleType = Enum.ScaleType.Fit }, holder)
+		local b = new("ImageButton", { Size = UDim2.fromOffset(size, size), AnchorPoint = Vector2.new(0.5, 0.5), Position = pos, BackgroundTransparency = 1, Image = img, ScaleType = Enum.ScaleType.Fit, Active = true }, holder)
+		local last = 0
+		local function fire()
+			local now = os.clock()
+			if now - last < 0.08 then
+				return
+			end
+			last = now
+			b.Size = UDim2.fromOffset(size * 0.88, size * 0.88)
+			task.delay(0.1, function()
+				b.Size = UDim2.fromOffset(size, size)
+			end)
+			self.ctx.fighter:press(kind)
+		end
+		b.MouseButton1Down:Connect(fire)
 		b.InputBegan:Connect(function(io)
 			if io.UserInputType == Enum.UserInputType.Touch then
-				b.Size = UDim2.fromOffset(size * 0.9, size * 0.9)
-				self.ctx.fighter:press(kind)
+				fire()
 			end
-		end)
-		b.InputEnded:Connect(function()
-			b.Size = UDim2.fromOffset(size, size)
 		end)
 		return b
 	end
-	round(Art.Icon.attack, UDim2.fromOffset(110, 70), 104, "attack")
-	round(Art.Icon.special, UDim2.fromOffset(0, 0), 90, "special")
+	-- ジャンプボタン（右下）の 左と 上に ならべる
+	round(Art.Icon.attack, UDim2.fromOffset(70, 160), 110, "attack")
+	round(Art.Icon.special, UDim2.fromOffset(150, 60), 92, "special")
 	self.touch = holder
 end
 
@@ -365,7 +389,7 @@ function UI:showResults(info: any)
 		stroke(fr, 2, me and rgb(255, 230, 90) or INK)
 		label(fr, { Size = UDim2.fromOffset(44, 38), Position = UDim2.fromOffset(6, 4), Text = medal[row.rank] or tostring(row.rank), TextStrokeTransparency = 1, ZIndex = 32 })
 		image(fr, Art.Type[row.job] or "", { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(52, 6), ZIndex = 32 })
-		label(fr, { Size = UDim2.new(0.5, -96, 0, 30), Position = UDim2.fromOffset(92, 8), Text = (row.bot and "🤖 " or "") .. row.name, Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 32 })
+		label(fr, { Size = UDim2.new(0.5, -96, 0, 30), Position = UDim2.fromOffset(92, 8), Text = row.name, Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 32 })
 		label(fr, { Size = UDim2.new(0.3, 0, 0, 26), Position = UDim2.new(0.5, 0, 0, 10), Text = ("KO %d ／ おち %d"):format(row.kos, row.falls), Font = Enum.Font.GothamBold, ZIndex = 32 })
 		if not row.bot then
 			label(fr, { Size = UDim2.new(0.2, -10, 0, 26), Position = UDim2.new(0.8, 0, 0, 10), Text = "+" .. row.coins .. "🪙", TextColor3 = rgb(255, 230, 90), ZIndex = 32 })

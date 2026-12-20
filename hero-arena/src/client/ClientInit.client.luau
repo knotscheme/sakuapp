@@ -144,7 +144,7 @@ net:on("MatchState", function(info: any)
 	if info.state == "countdown" then
 		ui:setMode("match")
 		ui:setQueue({ inQueue = false })
-		ctx.fighter:setFrozen(true)
+		ctx.fighter:setFrozen(true, (info.t or 3) + 0.6)
 		ctx.fighter:setCenter(info.center)
 		local st = StageConfig.get(info.stageId)
 		ctx.cam:setArena("match", info.center, st and st.Blast or StageConfig.Lobby.Blast)

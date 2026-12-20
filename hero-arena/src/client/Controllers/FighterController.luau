@@ -369,8 +369,20 @@ function FC:onRespawn(info: any)
 	end
 end
 
-function FC:setFrozen(on: boolean)
+function FC:setFrozen(on: boolean, maxSec: number?)
 	self.frozen = on
+	if on and maxSec then
+		-- 「はじめ」の 合図が とどかなくても うごけるように
+		local token = {}
+		self.freezeToken = token
+		task.delay(maxSec, function()
+			if self.freezeToken == token then
+				self.frozen = false
+			end
+		end)
+	else
+		self.freezeToken = nil
+	end
 end
 
 function FC:setCenter(c: Vector3)
