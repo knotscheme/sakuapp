@@ -188,7 +188,7 @@ local function panel(parent, size, pos, anchor)
 	return f
 end
 
-local verL = txt(ui, "v3", UDim2.fromOffset(40, 12), UDim2.new(0, 6, 1, -4), 9, CREAM, Vector2.new(0, 1))
+local verL = txt(ui, "v4", UDim2.fromOffset(40, 12), UDim2.new(0, 6, 1, -4), 9, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.45
 
@@ -1214,7 +1214,7 @@ RunService.RenderStepped:Connect(function(dt)
 	end
 	-- ボス
 	local bhp = workspace:FindFirstChild("World") and workspace.World:GetAttribute("BossHP")
-	bossBar.Visible = bhp ~= nil
+	bossBar.Visible = bhp ~= nil and bhp > 0
 	if bhp then
 		bossFill.Size = UDim2.fromScale(math.clamp(bhp, 0, 1), 1)
 	end

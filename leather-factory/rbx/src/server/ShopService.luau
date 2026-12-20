@@ -34,8 +34,8 @@ local function placeModel(plot, i, key)
 		end
 	end
 	local h = m.PrimaryPart.Size.Y
-	-- 少し 手前に 傾けて 見せる
-	m:PivotTo(s.spot * CFrame.new(0, h / 2 + 0.2, 0) * CFrame.Angles(math.rad(-12), 0, 0))
+	-- まっすぐ 立てて 置く（前に 倒れて 見えないように）
+	m:PivotTo(s.spot * CFrame.new(0, h / 2 + 0.2, 0))
 	m.Parent = plot.model
 	shown[plot][i] = m
 	s.tag.Text = "💰" .. Cfg.fmt(Cfg.price(p.prod, p.rank, p.v, p.col))

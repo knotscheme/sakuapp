@@ -419,8 +419,32 @@ function W.buildPlot(parent, slot, ownerName, ownerId)
 	wall(0.36, 0.36 + TU, 0.037, 0.17) -- 左（工房の 入口の 上）
 	wall(0.36, 0.36 + TU, 0.32, 0.773) -- 左（入口の 下〜お店）
 	-- 工房と お店の あいだは しきらない（レジの うしろが ひらけて 広く 見える）
-	wall(0.36, 0.58, 0.773 - TV, 0.773, WALL2) -- お店の 正面
-	wall(0.68, 0.976, 0.773 - TV, 0.773, WALL2)
+	-- お店の 正面：ガラス張りの ショーウィンドウ（外から 棚と 商品が 見える）
+	local GLASS_Y0 = 2.6
+	local FRAME = Color3.fromRGB(70, 44, 32)
+	local function storefront(u0, u1)
+		local v0, v1 = 0.773 - TV, 0.773
+		box(walls, "Kick", u0, u1, v0, v1, FY, GLASS_Y0, FRAME, Enum.Material.WoodPlanks)
+		box(walls, "Sill", u0 - 0.004, u1 + 0.004, v0 - TV * 0.3, v1 + TV * 0.6, FY + GLASS_Y0, 0.35, GOLD, Enum.Material.Wood)
+		local g = box(walls, "ShopGlass", u0, u1, v0 + TV * 0.35, v1 - TV * 0.35, FY + GLASS_Y0, DH - GLASS_Y0, Color3.fromRGB(190, 230, 255), Enum.Material.Glass)
+		g.Transparency = 0.7
+		box(walls, "Transom", u0, u1, v0 - TV * 0.2, v1 + TV * 0.2, FY + DH, 0.5, FRAME, Enum.Material.Wood)
+		-- 縦の 枠（窓わく）
+		local n = math.max(2, math.floor((u1 - u0) * PW / 7))
+		for i = 0, n do
+			local u = u0 + (u1 - u0) * i / n
+			box(walls, "Mullion", u - 0.004, u + 0.004, v0 - TV * 0.2, v1 + TV * 0.2, FY + GLASS_Y0, DH - GLASS_Y0, FRAME, Enum.Material.Wood)
+		end
+		-- 上は 看板壁
+		box(walls, "Wall", u0, u1, v0, v1, FY + DH + 0.5, WH - DH - 0.5, WALL2, Enum.Material.Plaster)
+		box(walls, "WallTop", u0 - TU * 0.2, u1 + TU * 0.2, v0 - TV * 0.2, v1 + TV * 0.2, FY + WH, 0.6, WALL2:Lerp(Color3.new(0, 0, 0), 0.3), Enum.Material.Wood)
+	end
+	storefront(0.36, 0.58)
+	storefront(0.68, 0.976)
+	-- 入口の 両わきの 柱
+	for _, u in { 0.58, 0.68 } do
+		box(walls, "Pillar", u - 0.008, u + 0.008, 0.773 - TV * 1.3, 0.773 + TV * 0.4, FY, WH, FRAME, Enum.Material.Wood)
+	end
 	-- 入口の 上の はり
 	box(walls, "Header", 0.58, 0.68, 0.773 - TV, 0.773, FY + DH, WH - DH, WALL2, Enum.Material.Plaster)
 	box(walls, "Header", 0.36, 0.36 + TU, 0.17, 0.32, FY + DH, WH - DH, WALL, Enum.Material.Plaster)
@@ -651,8 +675,14 @@ function W.buildPlot(parent, slot, ownerName, ownerId)
 		cyl(m, "Pot", 1, 1.4, P(u, 0.95, FY + 0.7), Color3.fromRGB(200, 110, 70), Enum.Material.Concrete)
 		ball(m, "Bush", 2.4, P(u, 0.95, FY + 2.2), Color3.fromRGB(80, 160, 80), Enum.Material.Grass)
 	end
+	-- ベンチ：道路を ながめて すわる向き（背もたれは 建物がわ）
 	box(m, "Bench", 0.7, 0.76, 0.86, 0.885, FY + 1.4, 0.4, WOOD, Enum.Material.WoodPlanks)
-	box(m, "BenchBack", 0.7, 0.76, 0.884, 0.89, FY + 1.8, 1.6, WOOD, Enum.Material.WoodPlanks)
+	box(m, "BenchBack", 0.7, 0.76, 0.855, 0.861, FY + 1.8, 1.8, WOOD, Enum.Material.WoodPlanks)
+	for _, u in { 0.705, 0.755 } do
+		for _, v in { 0.863, 0.882 } do
+			box(m, "BenchLeg", u - 0.003, u + 0.003, v - 0.003, v + 0.003, FY, 1.4, Color3.fromRGB(70, 50, 40), Enum.Material.Metal)
+		end
+	end
 	for _, u in { 0.37, 0.966 } do
 		box(m, "LampPost", u - 0.003, u + 0.003, 0.965, 0.972, FY, 7, Color3.fromRGB(50, 50, 60), Enum.Material.Metal)
 		local lamp = ball(m, "Lamp", 1.4, P(u, 0.968, FY + 7.4), Color3.fromRGB(255, 230, 160), Enum.Material.Neon)
@@ -1111,16 +1141,31 @@ function W.makeProduct(prod, rank, v, col)
 end
 
 -- 地面に 落ちる ぬけがらの 箱
+-- 落ちる ぬけがら：ぺたんと ひろがった 毛皮（四つ足・頭・しっぽの 形）
 function W.makeHideBox(v)
 	local m = Instance.new("Model")
 	m.Name = "Hide"
 	local col = ({ n = Color3.fromRGB(214, 170, 120), e = Color3.fromRGB(120, 190, 110), c = Color3.fromRGB(200, 210, 240), g = Color3.fromRGB(255, 210, 80) })[v]
-	local root = part(m, "Box", Vector3.new(2.2, 1.6, 2.2), CFrame.new(), col, v == "c" and Enum.Material.Foil or Enum.Material.Cardboard)
-	part(m, "Ribbon1", Vector3.new(2.25, 1.65, 0.4), CFrame.new(), Color3.fromRGB(230, 70, 90))
-	part(m, "Ribbon2", Vector3.new(0.4, 1.65, 2.25), CFrame.new(), Color3.fromRGB(230, 70, 90))
-	-- ふわふわの 毛が はみ出てる
-	ball(m, "Puff", 1.2, CFrame.new(0.5, 0.9, 0.4), v == "g" and GOLD or CREAM, Enum.Material.Fabric)
-	ball(m, "Puff", 0.9, CFrame.new(-0.6, 0.85, -0.3), v == "g" and GOLD or CREAM, Enum.Material.Fabric)
+	local mat = v == "c" and Enum.Material.Foil or Enum.Material.Fabric
+	local edge = col:Lerp(Color3.fromRGB(80, 50, 30), 0.45)
+	local root = part(m, "Hide", Vector3.new(2.6, 0.3, 2), CFrame.new(), col, mat)
+	-- ふちどり（下に 一回り 大きい 濃い色）
+	part(m, "Edge", Vector3.new(2.8, 0.2, 2.2), CFrame.new(0, -0.06, 0), edge, mat)
+	for _, sx in { -1, 1 } do
+		for _, sz in { -1, 1 } do
+			local cf = CFrame.new(sx * 1.35, 0, sz * 0.95) * CFrame.Angles(0, sx * sz * math.rad(35), 0)
+			part(m, "Leg", Vector3.new(1.1, 0.28, 0.6), cf, col, mat)
+			part(m, "LegEdge", Vector3.new(1.25, 0.18, 0.75), cf * CFrame.new(0, -0.06, 0), edge, mat)
+		end
+	end
+	part(m, "Head", Vector3.new(0.8, 0.28, 1.1), CFrame.new(1.55, 0, 0), col, mat)
+	part(m, "HeadEdge", Vector3.new(0.95, 0.18, 1.25), CFrame.new(1.55, -0.06, 0), edge, mat)
+	part(m, "Tail", Vector3.new(0.8, 0.24, 0.3), CFrame.new(-1.65, 0, 0) * CFrame.Angles(0, math.rad(20), 0), edge, mat)
+	-- ふわふわの 毛の かたまり
+	local fur = v == "g" and GOLD or CREAM
+	ball(m, "Puff", 0.8, CFrame.new(0.4, 0.25, 0.3), fur, Enum.Material.Fabric)
+	ball(m, "Puff", 0.6, CFrame.new(-0.5, 0.22, -0.35), fur, Enum.Material.Fabric)
+	ball(m, "Puff", 0.5, CFrame.new(-0.2, 0.2, 0.55), fur, Enum.Material.Fabric)
 	m.PrimaryPart = root
 	if v ~= "n" then
 		sparkles(root, col, 8)
@@ -1130,6 +1175,11 @@ function W.makeHideBox(v)
 		l.Parent = root
 	end
 	weldAll(m, root)
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.CanCollide = false
+		end
+	end
 	root.CanCollide = true
 	root.Anchored = false
 	return m

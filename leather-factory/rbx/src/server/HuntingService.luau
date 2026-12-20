@@ -14,6 +14,7 @@ local lastShot = {}
 local drops = {}
 local rng = Random.new()
 local bossRec = nil
+local lastBoss = 0 -- 最後に ボスを 判定した（倒した）時間
 
 local function now()
 	return os.clock()
@@ -139,7 +140,7 @@ local function remove(rec)
 	rec.model:Destroy()
 end
 
--- ぬけがらの 箱を 落とす（持ち主だけが ひろえる＝取り合いなし）
+-- ぬけがら（毛皮）を 落とす（持ち主だけが ひろえる＝取り合いなし）
 local function dropHide(plr, v, pos)
 	local m = W.makeHideBox(v)
 	local off = Vector3.new(rng:NextNumber(-3, 3), 0, rng:NextNumber(-3, 3))
@@ -151,7 +152,7 @@ local function dropHide(plr, v, pos)
 		root:SetNetworkOwner(nil)
 	end)
 	root.AssemblyLinearVelocity = Vector3.new(off.X * 2, 26, off.Z * 2)
-	root.AssemblyAngularVelocity = Vector3.new(rng:NextNumber(-6, 6), rng:NextNumber(-6, 6), 0)
+	root.AssemblyAngularVelocity = Vector3.new(0, rng:NextNumber(-8, 8), 0) -- くるくる 回って 毛皮の 面を 上に 落ちる
 	drops[m] = { plr = plr, v = v, t = now(), root = root }
 end
 
@@ -209,6 +210,12 @@ local function pop(rec)
 		end
 	end
 	if rec.boss then
+		-- 倒したら すぐ バーを 消す。次の ボスまで しばらく 空ける
+		if bossRec == rec then
+			bossRec = nil
+		end
+		ctx.world.world:SetAttribute("BossHP", nil)
+		lastBoss = now() + 120
 		ctx.toastAll("👑 " .. rec.def.name .. " が ツルツルに！ 手伝った " .. #names .. "人 全員に ゴールデンの ぬけがら！", "gold")
 	elseif rec.def.v ~= "n" and #names > 0 then
 		ctx.toastAll("✨ " .. table.concat(names, "・") .. " が " .. rec.def.name .. "の ぬけがらを ゲット！", "rare")
@@ -388,7 +395,7 @@ function H.init(c)
 
 	-- 数を たもつ・ボス
 	task.spawn(function()
-		local lastBoss = now()
+		lastBoss = now()
 		while true do
 			task.wait(1)
 			local players = #Players:GetPlayers()
