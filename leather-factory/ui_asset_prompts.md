@@ -65,6 +65,8 @@ Cute cozy mobile game UI asset for a Roblox tycoon game about a leather workshop
 
 ## E. 新しい 動物（v16 で 追加・図鑑用）
 
+※ 図鑑は 3D の 模型の ままで いくことに なったので、今は 使わない（参考に のこす）。
+
 ゲーム内の 3D の 色と 形に 合わせて あります。共通スタイルの あとに つけてください（512×512）。
 
 | # | 動物 | ファイル名 | プロンプト |
