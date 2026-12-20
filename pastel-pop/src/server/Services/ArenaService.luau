@@ -126,6 +126,7 @@ function ArenaService.new()
 	self.lobbySpawns = {} :: { CFrame }
 	self.padPos = {} :: { [number]: Vector3 }
 	self.onPad = nil :: ((Player, number) -> ())?
+	self.lobbyWeapon = nil :: ((Player) -> string?)?
 	return self
 end
 
@@ -233,6 +234,67 @@ function ArenaService:equip(plr: Player, weaponId: string)
 	w.Part1 = m.PrimaryPart
 	w.Parent = m
 	m.Parent = char
+	-- レアほど キラキラ（ロビーで見せびらかせる）
+	local w = WeaponConfig.get(weaponId)
+	local rar = w and w.Rarity or "Common"
+	if rar ~= "Common" and m.PrimaryPart then
+		local sp = Instance.new("ParticleEmitter")
+		sp.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		sp.LightEmission = 1
+		sp.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(1, 0) })
+		sp.Lifetime = NumberRange.new(0.6, 1)
+		sp.Speed = NumberRange.new(1, 2.5)
+		sp.SpreadAngle = Vector2.new(180, 180)
+		sp.Rate = rar == "Legendary" and 22 or (rar == "Epic" and 12 or 5)
+		local c = w and w.Colors and w.Colors[1] or Color3.new(1, 1, 1)
+		if rar == "Legendary" then
+			sp.Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 120, 180)),
+				ColorSequenceKeypoint.new(0.33, Color3.fromRGB(255, 230, 90)),
+				ColorSequenceKeypoint.new(0.66, Color3.fromRGB(120, 230, 255)),
+				ColorSequenceKeypoint.new(1, Color3.fromRGB(190, 140, 255)),
+			})
+		else
+			sp.Color = ColorSequence.new(c)
+		end
+		sp.Parent = m.PrimaryPart
+	end
+end
+
+-- ロビーで持ちかえたとき：頭の上に名前をちょっとだけ出す
+function ArenaService:showOff(plr: Player, weaponId: string)
+	local char = plr.Character
+	local head = char and char:FindFirstChild("Head")
+	local w = WeaponConfig.get(weaponId)
+	if not head or not w then
+		return
+	end
+	local old = head:FindFirstChild("ShowOff")
+	if old then
+		old:Destroy()
+	end
+	local bb = Instance.new("BillboardGui")
+	bb.Name = "ShowOff"
+	bb.Size = UDim2.fromOffset(260, 60)
+	bb.StudsOffset = Vector3.new(0, 3.4, 0)
+	bb.AlwaysOnTop = true
+	bb.MaxDistance = 80
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.fromScale(1, 1)
+	t.BackgroundTransparency = 1
+	t.Font = Enum.Font.FredokaOne
+	t.TextScaled = true
+	t.Text = "✨ " .. w.Name .. " ✨"
+	t.TextColor3 = WeaponConfig.RarityColor[w.Rarity] or Color3.new(1, 1, 1)
+	t.TextStrokeTransparency = 0
+	t.TextStrokeColor3 = Color3.fromRGB(70, 30, 90)
+	t.Parent = bb
+	bb.Parent = head
+	task.delay(3, function()
+		if bb.Parent then
+			bb:Destroy()
+		end
+	end)
 end
 
 function ArenaService:unequip(plr: Player)
@@ -794,7 +856,13 @@ end
 
 function ArenaService:returnToLobby(plr: Player)
 	self:_setHidden(plr, false)
-	self:unequip(plr)
+	-- ロビーでも いまの そうびを持つ
+	local id = self.lobbyWeapon and self.lobbyWeapon(plr)
+	if id then
+		self:equip(plr, id)
+	else
+		self:unequip(plr)
+	end
 	local char = plr.Character
 	if char and #self.lobbySpawns > 0 then
 		char:PivotTo(self.lobbySpawns[math.random(1, #self.lobbySpawns)])

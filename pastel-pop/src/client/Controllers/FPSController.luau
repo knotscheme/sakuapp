@@ -58,6 +58,16 @@ function FPS:_bindInput()
 			self:reload()
 		end
 	end)
+	-- スマホ：画面をタップした所へ撃つ。相手の近くをタップしたら その相手をねらう
+	UserInputService.TouchTap:Connect(function(positions, gp)
+		if not self.active or gp or not self.alive then
+			return
+		end
+		local pos = positions[1]
+		if pos then
+			self:tapFire(Vector2.new(pos.X, pos.Y))
+		end
+	end)
 	UserInputService.InputEnded:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.KeyCode == Enum.KeyCode.ButtonR2 then
 			self.firing = false
@@ -223,7 +233,70 @@ function FPS:_assist(origin: Vector3, dir: Vector3): Vector3
 	return dir
 end
 
-function FPS:_tryFire()
+-- タップした画面の位置に いちばん近い相手（ゆるめの判定）
+function FPS:_enemyAtScreen(screen: Vector2): BasePart?
+	local cam = workspace.CurrentCamera
+	local best, bestD = nil, math.max(70, cam.ViewportSize.Y * 0.12)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { player.Character, cam, self.fx.folder }
+	for _, p in self:enemies() do
+		local char = p.Character
+		local t = char and (char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso") or char:FindFirstChild("HumanoidRootPart")) :: BasePart?
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if t and hum and hum.Health > 0 then
+			local sp, onScreen = cam:WorldToViewportPoint(t.Position)
+			if onScreen and sp.Z > 0 then
+				local d = (Vector2.new(sp.X, sp.Y) - screen).Magnitude
+				-- 近くの相手ほど 大きく見えるので判定もひろげる
+				local reach = bestD + math.clamp(200 / sp.Z, 0, 60)
+				if d < reach and d < bestD + 60 then
+					-- 壁のむこうは ねらわない
+					local origin = cam.CFrame.Position
+					local res = workspace:Raycast(origin, t.Position - origin, params)
+					if not res or res.Instance:IsDescendantOf(char) then
+						best, bestD = t, d
+					end
+				end
+			end
+		end
+	end
+	return best
+end
+
+function FPS:tapFire(screen: Vector2)
+	local cam = workspace.CurrentCamera
+	local target = self:_enemyAtScreen(screen)
+	local dir
+	if target then
+		dir = (target.Position - cam.CFrame.Position).Unit
+	else
+		dir = cam:ViewportPointToRay(screen.X, screen.Y).Direction.Unit
+	end
+	-- 連射の間隔より早いタップは、間隔が空いたら1回だけ撃つ
+	local w = self.weapon
+	if not w then
+		return
+	end
+	local wait = (1 / w.FireRate) - (os.clock() - self.lastShot)
+	if wait > 0 then
+		if not self.pendingTap then
+			self.pendingTap = true
+			task.delay(wait + 0.01, function()
+				self.pendingTap = false
+				if self.active and self.alive then
+					local t2 = target and target.Parent and target or nil
+					local d2 = t2 and (t2.Position - workspace.CurrentCamera.CFrame.Position).Unit or dir
+					self:_tryFire(d2)
+				end
+			end)
+		end
+		return
+	end
+	self:_tryFire(dir)
+end
+
+function FPS:_tryFire(dirOverride: Vector3?)
 	local w = self.weapon
 	if not w or not self.alive then
 		return
@@ -248,7 +321,7 @@ function FPS:_tryFire()
 	self.seq += 1
 	local cam = workspace.CurrentCamera
 	local origin = cam.CFrame.Position
-	local dir = self:_assist(origin, cam.CFrame.LookVector)
+	local dir = dirOverride or self:_assist(origin, cam.CFrame.LookVector)
 	self.net:send("Fire", origin, dir, self.seq)
 	-- 見た目の弾道（手元から）
 	local muzzle = origin + cam.CFrame.RightVector * 0.6 - cam.CFrame.UpVector * 0.4 + cam.CFrame.LookVector * 1.5

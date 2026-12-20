@@ -120,6 +120,10 @@ function combat.equip(self, plr, weaponId)
 	end)
 end
 
+arena.lobbyWeapon = function(plr: Player): string?
+	local p = data:get(plr)
+	return p and p.EquippedWeaponId or nil
+end
 arena:loadWands()
 arena:build()
 local origFlush = rooms.flush
@@ -247,6 +251,10 @@ net:on("EquipWeapon", function(plr, id)
 	end
 	p.EquippedWeaponId = id
 	data:markDirty(plr)
+	if not match:participantOf(plr) then
+		arena:equip(plr, id)
+		arena:showOff(plr, id)
+	end
 	return { ok = true, equipped = id, nextMatch = match:participantOf(plr) ~= nil }
 end)
 
@@ -343,6 +351,13 @@ local function onCharacter(plr: Player, char: Model)
 			-- 試合中に落下などでリスポーンした：アリーナへ戻す
 			arena:spawn(plr, m.Room.Id, GameConfig.SpawnProtectTime)
 			arena:equip(plr, combat:weaponOf(plr) or GameConfig.StarterWeaponId)
+		else
+			-- ロビー：そうび中のステッキを持つ
+			char:WaitForChild("RightHand", 5)
+			local id = arena.lobbyWeapon(plr)
+			if id and plr.Character == char then
+				arena:equip(plr, id)
+			end
 		end
 	end)
 end
@@ -370,6 +385,9 @@ local function onPlayer(plr: Player)
 			reason = "load",
 		})
 		net:fire(plr, "RoomsChanged", rooms:list())
+		if plr.Character and not match:participantOf(plr) then
+			arena:equip(plr, p.EquippedWeaponId)
+		end
 		if sess.saveBlocked then
 			net:fire(plr, "Notice", { text = "データの読みこみに失敗したので、今回は記録が保存されません。入り直すと直ることがあります。" })
 		end

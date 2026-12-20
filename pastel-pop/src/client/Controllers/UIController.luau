@@ -157,6 +157,7 @@ function UI.new(ctx: any)
 	self:_buildHud()
 	self:_buildResults()
 	self:_buildGacha()
+	self:_buildGachaFx()
 	self:_buildItems()
 	self:_buildSettings()
 	self:_buildToast()
@@ -310,24 +311,68 @@ function UI:openHost(roomId: number)
 end
 
 ---------------------------------------------------------------- 待合室（親：スタート／子：じゅんびOK）
+-- 子どもが見てもわかるように：大きな手順（①あつまる ②じゅんび ③スタート）、顔つきの席、いまやることを1行で
+local function headshot(userId: number): string
+	return ("rbxthumb://type=AvatarHeadShot&id=%d&w=150&h=150"):format(userId)
+end
+
 function UI:_buildRoom()
-	local f = panel(self.root, UDim2.fromOffset(460, 400), UDim2.new(1, -24, 0.5, 30), COL.cream, Vector2.new(1, 0.5))
+	local f = panel(self.root, UDim2.fromOffset(600, 520), UDim2.new(1, -16, 0.5, 34), COL.cream, Vector2.new(1, 0.5))
 	f.Name = "Room"
 	self.roomPanel = f
-	self.roomTitle = label(f, "", UDim2.new(1, -24, 0, 40), UDim2.fromOffset(12, 10), 26, COL.pink)
+	-- 上：ステージの絵＋名前
+	local ban = new("ImageLabel", { Size = UDim2.new(1, -20, 0, 78), Position = UDim2.fromOffset(10, 10), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Crop }, f)
+	corner(ban, 16)
+	self.roomBanner = ban
+	self.roomTitle = label(ban, "", UDim2.new(1, -20, 0, 44), UDim2.new(0, 10, 0.5, -22), 30, Color3.new(1, 1, 1), true)
 	self.roomTitle.TextScaled = true
-	self.roomStatus = label(f, "", UDim2.new(1, -24, 0, 34), UDim2.fromOffset(12, 52), 22, COL.ink)
+	-- 手順（3つ）
+	self.steps = {}
+	local stepDefs = { { Img.Room.Person, "あつまる" }, { Img.Room.Ready, "じゅんびOK" }, { Img.Room.Start, "スタート" } }
+	for i, d in stepDefs do
+		local x = 16 + (i - 1) * 194
+		local box = new("Frame", { Size = UDim2.fromOffset(170, 64), Position = UDim2.fromOffset(x, 98), BackgroundColor3 = COL.lavL }, f)
+		corner(box, 32)
+		local sk = stroke(box, 3)
+		local ic = new("ImageLabel", { Size = UDim2.fromOffset(56, 56), Position = UDim2.fromOffset(4, 4), BackgroundTransparency = 1, Image = d[1] }, box)
+		local num = label(box, tostring(i), UDim2.fromOffset(24, 24), UDim2.fromOffset(40, -6), 20, COL.pink, true)
+		num.ZIndex = 3
+		local t = label(box, d[2], UDim2.new(1, -66, 1, 0), UDim2.fromOffset(62, 0), 22, COL.ink)
+		t.TextScaled = true
+		if i < 3 then
+			label(f, "▶", UDim2.fromOffset(24, 64), UDim2.fromOffset(x + 170, 98), 22, COL.pink)
+		end
+		self.steps[i] = { box = box, stroke = sk, icon = ic, text = t }
+	end
+	-- いまやること
+	self.roomStatus = label(f, "", UDim2.new(1, -24, 0, 46), UDim2.fromOffset(12, 170), 30, COL.pink, false)
 	self.roomStatus.TextScaled = true
-	self.roomMembers = label(f, "", UDim2.new(1, -24, 0, 210), UDim2.fromOffset(12, 92), 21, COL.ink)
-	self.roomMembers.TextYAlignment = Enum.TextYAlignment.Top
-	self.roomMembers.TextXAlignment = Enum.TextXAlignment.Left
-	self.startBtn = self:button(f, "スタート！", UDim2.fromOffset(240, 64), UDim2.fromOffset(14, 320), COL.pink, function()
+	textStroke(self.roomStatus, 2, Color3.new(1, 1, 1))
+	-- 席（最大6）
+	self.seats = {}
+	for i = 1, GameConfig.MaxPlayers do
+		local col = (i - 1) % 3
+		local row = math.floor((i - 1) / 3)
+		local seat = new("Frame", { Size = UDim2.fromOffset(180, 92), Position = UDim2.fromOffset(16 + col * 192, 224 + row * 100), BackgroundColor3 = Color3.new(1, 1, 1) }, f)
+		corner(seat, 18)
+		local sk = stroke(seat, 3)
+		local face = new("ImageLabel", { Size = UDim2.fromOffset(70, 70), Position = UDim2.fromOffset(8, 11), BackgroundColor3 = COL.pinkL }, seat)
+		corner(face, 35)
+		local badge = new("ImageLabel", { Size = UDim2.fromOffset(40, 40), Position = UDim2.fromOffset(52, -8), BackgroundTransparency = 1, ZIndex = 3 }, seat)
+		local nm = label(seat, "", UDim2.new(1, -90, 0, 34), UDim2.fromOffset(84, 12), 20, COL.ink)
+		nm.TextScaled = true
+		local st = label(seat, "", UDim2.new(1, -90, 0, 30), UDim2.fromOffset(84, 48), 18, COL.pink)
+		st.TextScaled = true
+		self.seats[i] = { frame = seat, stroke = sk, face = face, badge = badge, name = nm, state = st }
+	end
+	-- ボタン
+	self.startBtn = self:button(f, "スタート！", UDim2.fromOffset(330, 74), UDim2.fromOffset(16, 432), COL.pink, function()
 		local r = self.net:invoke("StartNow")
 		if not r.ok then
 			self:toast(ERR[r.err] or "まだ はじめられないよ")
 		end
 	end, Img.Room.Start)
-	self.readyBtn = self:button(f, "じゅんびOK！", UDim2.fromOffset(240, 64), UDim2.fromOffset(14, 320), COL.mint, function()
+	self.readyBtn = self:button(f, "じゅんびOK！", UDim2.fromOffset(330, 74), UDim2.fromOffset(16, 432), COL.mint, function()
 		local info = self.state.myRoom
 		local me = false
 		if info then
@@ -342,12 +387,43 @@ function UI:_buildRoom()
 			self:toast(ERR[r.err] or "うまく できなかったよ")
 		end
 	end, Img.Room.Ready)
-	self:button(f, "でる", UDim2.fromOffset(170, 64), UDim2.fromOffset(272, 320), COL.lav, function()
+	self:button(f, "でる", UDim2.fromOffset(220, 74), UDim2.fromOffset(364, 432), COL.lav, function()
 		self.net:invoke("LeaveRoom")
 		self.state.myRoom = nil
 		self:refreshMyRoom(nil)
 	end, Img.Room.Exit)
+	-- 押してほしいボタンの上で はねる矢印
+	self.pointer = label(f, "⬇", UDim2.fromOffset(60, 50), UDim2.fromOffset(150, 380), 44, COL.pink, true)
+	self.pointer.ZIndex = 6
+	self.btnScale = {}
+	for _, b in { self.startBtn, self.readyBtn } do
+		local sc = new("UIScale", { Scale = 1 }, b)
+		self.btnScale[b] = sc
+	end
+	task.spawn(function()
+		local t0 = os.clock()
+		while true do
+			local t = os.clock() - t0
+			local bounce = math.abs(math.sin(t * 5))
+			self.pointer.Position = UDim2.fromOffset(150, 372 + bounce * 12)
+			for b, sc in self.btnScale do
+				sc.Scale = (b.Visible and self.pulse == b) and (1 + 0.05 * math.sin(t * 7)) or 1
+			end
+			task.wait(1 / 30)
+		end
+	end)
 	f.Visible = false
+end
+
+function UI:_setStep(n: number)
+	for i, s in self.steps do
+		local on = i == n
+		local done = i < n
+		s.box.BackgroundColor3 = on and COL.pink or (done and COL.mint or COL.lavL)
+		s.stroke.Thickness = on and 5 or 3
+		s.text.TextColor3 = (on or done) and Color3.new(1, 1, 1) or COL.ink
+		s.icon.ImageTransparency = (on or done) and 0 or 0.45
+	end
 end
 
 function UI:refreshMyRoom(info: any)
@@ -360,47 +436,109 @@ function UI:refreshMyRoom(info: any)
 		end
 		return
 	end
-	self.roomPanel.Visible = self.mode == "lobby"
+	self.roomPanel.Visible = self.mode == "lobby" and not self.results.Visible
 	self:_lobbyVis(false)
 	local st = StageConfig.ById[info.StageId]
 	local isHost = info.HostUserId == player.UserId
-	self.roomTitle.Text = ("%s %s（%s のおへや）"):format(st and st.Emoji or "", info.StageName, info.HostName or "?")
+	self.roomBanner.Image = Img.Stage[info.StageId] or ""
+	self.roomTitle.Text = ("%s %s"):format(st and st.Emoji or "", info.StageName)
 	local need = GameConfig.MinPlayers - info.Count
 	local meReady = false
-	local names = {}
-	for _, m in info.Members do
-		local mark
-		if m.Host then
-			mark = "👑 "
-		elseif m.Ready then
-			mark = "✅ "
+	for i, seat in self.seats do
+		local m = info.Members[i]
+		seat.frame.Visible = i <= info.Max
+		if m then
+			seat.face.Image = headshot(m.UserId)
+			seat.face.BackgroundTransparency = 0
+			seat.name.Text = m.Name .. (m.UserId == player.UserId and "（あなた）" or "")
+			if m.Host then
+				seat.badge.Image = Img.Crown
+				seat.state.Text = "おや"
+				seat.state.TextColor3 = COL.gold
+				seat.frame.BackgroundColor3 = Color3.fromRGB(255, 246, 210)
+			elseif m.Ready then
+				seat.badge.Image = Img.Room.Ready
+				seat.state.Text = "じゅんびOK！"
+				seat.state.TextColor3 = Color3.fromRGB(40, 170, 120)
+				seat.frame.BackgroundColor3 = Color3.fromRGB(220, 250, 236)
+			else
+				seat.badge.Image = Img.Room.Wait
+				seat.state.Text = "じゅんび中…"
+				seat.state.TextColor3 = COL.lav
+				seat.frame.BackgroundColor3 = Color3.new(1, 1, 1)
+			end
+			seat.stroke.Color = m.UserId == player.UserId and COL.pink or COL.ink
+			seat.stroke.Thickness = m.UserId == player.UserId and 5 or 3
+			if m.UserId == player.UserId then
+				meReady = m.Ready
+			end
 		else
-			mark = "⏳ "
+			seat.face.Image = ""
+			seat.face.BackgroundTransparency = 0.5
+			seat.badge.Image = ""
+			seat.name.Text = "あいてるよ"
+			seat.name.TextColor3 = COL.grey
+			seat.state.Text = "まってるね"
+			seat.state.TextColor3 = COL.grey
+			seat.frame.BackgroundColor3 = Color3.fromRGB(248, 244, 250)
+			seat.stroke.Color = COL.grey
+			seat.stroke.Thickness = 3
 		end
-		if m.UserId == player.UserId then
-			meReady = m.Ready
+		if m then
+			seat.name.TextColor3 = COL.ink
 		end
-		table.insert(names, mark .. m.Name .. (m.Host and "（おや）" or (m.Ready and "  じゅんびOK" or "  じゅんび中…")))
 	end
-	self.roomMembers.Text = ("%d / %d 人\n"):format(info.Count, info.Max) .. table.concat(names, "\n")
+	-- いまの手順と、やること
+	local step = 1
+	local msg
+	local pulse = nil
 	if info.State == "Recruiting" then
 		if need > 0 then
-			self.roomStatus.Text = ("あと %d 人 まってるよ…"):format(need)
+			step = 1
+			msg = isHost and ("おともだちを まってるよ（あと %d 人）"):format(need) or ("あと %d 人 あつまるまで まってね"):format(need)
 		elseif not info.AllReady then
-			self.roomStatus.Text = "みんなの じゅんびを まってるよ"
+			step = 2
+			if isHost then
+				msg = "みんなの じゅんびOKを まってるよ"
+			elseif meReady then
+				msg = "じゅんびOK！ おやの スタートを まってね"
+			else
+				msg = "したの「じゅんびOK！」を おしてね"
+				pulse = self.readyBtn
+			end
 		else
-			self.roomStatus.Text = isHost and "みんな じゅんびOK！ スタートしてね" or "おやの スタートを まってるよ"
+			step = 3
+			if isHost then
+				msg = "みんな じゅんびOK！「スタート！」を おしてね"
+				pulse = self.startBtn
+			else
+				msg = "おやが スタートするのを まってね"
+			end
 		end
 	elseif info.State == "Countdown" then
-		self.roomStatus.Text = ("はじまるまで %d"):format(info.TimeLeft)
+		step = 3
+		msg = ("もうすぐ はじまるよ！ %d"):format(info.TimeLeft)
 		if info.TimeLeft <= 3 and info.TimeLeft > 0 then
 			self.fx:play("countdown")
 		end
 	elseif info.State == "Results" then
-		self.roomStatus.Text = "つぎのバトルの じゅんびをしてね"
+		step = 2
+		if isHost then
+			msg = "つぎのバトル！ みんなの じゅんびを まってるよ"
+		elseif meReady then
+			msg = "じゅんびOK！ おやの スタートを まってね"
+		else
+			msg = "つぎも あそぶなら「じゅんびOK！」"
+			pulse = self.readyBtn
+		end
 	else
-		self.roomStatus.Text = "バトル中！"
+		step = 3
+		msg = "バトル中！"
 	end
+	self:_setStep(step)
+	self.roomStatus.Text = msg
+	self.pulse = pulse
+	self.pointer.Visible = pulse ~= nil
 	-- ボタン：親はスタート、子はじゅんびOK
 	self.startBtn.Visible = isHost
 	self.readyBtn.Visible = not isHost
@@ -412,7 +550,7 @@ function UI:refreshMyRoom(info: any)
 	end
 	local rl = self.readyBtn:FindFirstChild("Label") :: TextLabel?
 	if rl then
-		rl.Text = meReady and "じゅんびやめる" or "じゅんびOK！"
+		rl.Text = meReady and "やっぱりまって" or "じゅんびOK！"
 	end
 	self.readyBtn.BackgroundColor3 = meReady and COL.grey or COL.mint
 end
@@ -428,12 +566,36 @@ function UI:_buildHud()
 	local tbox = panel(hud, UDim2.fromOffset(150, 56), UDim2.new(0.5, -75, 0, 12), COL.cream)
 	new("ImageLabel", { Size = UDim2.fromOffset(64, 64), Position = UDim2.fromOffset(-30, -6), BackgroundTransparency = 1, Image = Img.Hud.Clock }, tbox)
 	self.timer = label(tbox, "2:00", UDim2.new(1, -20, 1, 0), UDim2.fromOffset(24, 0), 34, COL.pink)
-	-- スコア表
-	local sb = panel(hud, UDim2.fromOffset(260, 200), UDim2.new(1, -276, 0, 96), COL.cream)
-	sb.BackgroundTransparency = 0.15
-	self.scoreLabel = label(sb, "", UDim2.new(1, -20, 1, -16), UDim2.fromOffset(10, 8), 20, COL.ink)
-	self.scoreLabel.TextXAlignment = Enum.TextXAlignment.Left
-	self.scoreLabel.TextYAlignment = Enum.TextYAlignment.Top
+	-- いまの じぶんの順位（タイマーの下）
+	local chip = new("Frame", { Size = UDim2.fromOffset(360, 40), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 74), BackgroundColor3 = COL.pink }, hud)
+	corner(chip, 20)
+	stroke(chip, 3)
+	self.rankChip = chip
+	self.rankLabel = label(chip, "", UDim2.new(1, -16, 1, 0), UDim2.fromOffset(8, 0), 22, Color3.new(1, 1, 1), true)
+	self.rankLabel.TextScaled = true
+	-- スコア表（顔つき）
+	local sb = panel(hud, UDim2.fromOffset(270, 60 + 48 * GameConfig.MaxPlayers), UDim2.new(1, -286, 0, 96), COL.cream)
+	sb.BackgroundTransparency = 0.12
+	self.scorePanel = sb
+	local head = label(sb, "ぽんっ！した数", UDim2.new(1, -20, 0, 30), UDim2.fromOffset(10, 6), 20, COL.pink)
+	head.TextXAlignment = Enum.TextXAlignment.Left
+	self.scoreRows = {}
+	for i = 1, GameConfig.MaxPlayers do
+		local row = new("Frame", { Size = UDim2.new(1, -16, 0, 44), Position = UDim2.fromOffset(8, 38 + (i - 1) * 48), BackgroundColor3 = Color3.new(1, 1, 1) }, sb)
+		corner(row, 14)
+		local rk = new("ImageLabel", { Size = UDim2.fromOffset(36, 36), Position = UDim2.fromOffset(2, 4), BackgroundTransparency = 1 }, row)
+		local rkT = label(row, "", UDim2.fromOffset(36, 40), UDim2.fromOffset(2, 2), 22, COL.ink)
+		local face = new("ImageLabel", { Size = UDim2.fromOffset(36, 36), Position = UDim2.fromOffset(42, 4), BackgroundColor3 = COL.lavL }, row)
+		corner(face, 18)
+		local nm = label(row, "", UDim2.new(1, -150, 1, 0), UDim2.fromOffset(84, 0), 18, COL.ink)
+		nm.TextXAlignment = Enum.TextXAlignment.Left
+		nm.TextScaled = true
+		local hi = new("ImageLabel", { Size = UDim2.fromOffset(28, 28), Position = UDim2.new(1, -66, 0, 8), BackgroundTransparency = 1, Image = Img.Hud.Heart }, row)
+		local ko = label(row, "", UDim2.fromOffset(36, 40), UDim2.new(1, -38, 0, 2), 24, COL.pink)
+		local sk = stroke(row, 3, COL.pink)
+		row.Visible = false
+		self.scoreRows[i] = { row = row, rk = rk, rkT = rkT, face = face, name = nm, ko = ko, stroke = sk, heart = hi }
+	end
 	-- KOフィード
 	self.feed = new("Frame", { Size = UDim2.fromOffset(420, 160), Position = UDim2.fromOffset(16, 120), BackgroundTransparency = 1 }, hud)
 	new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, self.feed)
@@ -550,15 +712,42 @@ end
 
 function UI:setScoreboard(rows: { any })
 	self.state.scoreboard = rows
-	local lines = {}
-	for i, r in rows do
-		if i <= 6 then
-			local me = r.UserId == player.UserId and "▶ " or ""
-			local crown = i == 1 and "👑" or tostring(i) .. "."
-			table.insert(lines, ("%s%s %s  %d"):format(me, crown, r.Name, r.Score))
+	local myRank, myScore, top = nil, 0, rows[1] and rows[1].Score or 0
+	for i, sr in self.scoreRows do
+		local r = rows[i]
+		sr.row.Visible = r ~= nil
+		if r then
+			local me = r.UserId == player.UserId
+			sr.rk.Image = Img.Medal[i] or ""
+			sr.rkT.Text = Img.Medal[i] and "" or tostring(i)
+			sr.face.Image = headshot(r.UserId)
+			sr.name.Text = r.Name .. (me and "（あなた）" or "")
+			sr.ko.Text = tostring(r.Score)
+			sr.row.BackgroundColor3 = me and COL.pinkL or Color3.new(1, 1, 1)
+			sr.stroke.Enabled = me
+			if me then
+				myRank, myScore = i, r.Score
+			end
 		end
 	end
-	self.scoreLabel.Text = "ぽんっ！した数\n" .. table.concat(lines, "\n")
+	-- じぶんの いまの順位
+	if myRank then
+		local second = rows[2] and rows[2].Score or 0
+		if myRank == 1 and top > second then
+			self.rankLabel.Text = ("👑 いま 1位！ 2位と %d こ差"):format(top - second)
+			self.rankChip.BackgroundColor3 = COL.gold
+		elseif top == myScore then
+			self.rankLabel.Text = top == 0 and "ぽんっと当てて 1位をめざそう！" or "1位と ならんでるよ！ あと1回！"
+			self.rankChip.BackgroundColor3 = COL.pink
+		else
+			self.rankLabel.Text = ("いま %d位　1位まで あと %d"):format(myRank, top - myScore)
+			self.rankChip.BackgroundColor3 = COL.lav
+		end
+		if self.lastRank and myRank < self.lastRank and myRank == 1 and top > 0 then
+			self:toast("👑 1位になったよ！", 1.5)
+		end
+		self.lastRank = myRank
+	end
 end
 
 function UI:setDown(on: boolean, by: string?, secs: number?)
@@ -577,6 +766,8 @@ end
 
 function UI:startTimer(secs: number)
 	self.matchEnd = os.clock() + secs
+	self.lastRank = nil
+	self._announced = nil
 	if self._timerConn then
 		self._timerConn:Disconnect()
 	end
@@ -584,67 +775,242 @@ function UI:startTimer(secs: number)
 		local left = math.max(0, math.ceil((self.matchEnd or 0) - os.clock()))
 		self.timer.Text = ("%d:%02d"):format(left // 60, left % 60)
 		self.timer.TextColor3 = left <= 10 and Color3.fromRGB(255, 80, 120) or COL.pink
+		if (left == 30 or left == 10) and self._announced ~= left then
+			self._announced = left
+			self:toast(("のこり %d びょう！"):format(left), 1.5)
+		end
 	end)
 end
 
 ---------------------------------------------------------------- 結果
 function UI:_buildResults()
-	local f = panel(self.root, UDim2.fromOffset(640, 520), UDim2.fromScale(0.5, 0.5), COL.cream, Vector2.new(0.5, 0.5))
-	f.Name = "Results"
+	-- 画面いっぱいの けっか発表：表彰台（1〜3位）＋ 4位いか ＋ じぶんのカード（コインが数え上がる）
+	local f = new("Frame", { Name = "Results", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(70, 30, 90), BackgroundTransparency = 0.35, ZIndex = 10, Active = true }, self.root)
 	f.Visible = false
 	self.results = f
-	new("ImageLabel", { Size = UDim2.fromOffset(110, 110), Position = UDim2.new(0.5, -55, 0, -86), BackgroundTransparency = 1, Image = Img.Crown }, f)
-	local ban = new("ImageLabel", { Size = UDim2.fromOffset(480, 110), Position = UDim2.new(0.5, -240, 0, 4), BackgroundTransparency = 1, Image = Img.Hud.Banner, ScaleType = Enum.ScaleType.Fit }, f)
-	self.resTitle = label(ban, "けっか", UDim2.new(0.7, 0, 0.5, 0), UDim2.new(0.15, 0, 0.18, 0), 30, Color3.new(1, 1, 1), true)
+	-- 紙吹雪の入れ物
+	self.confetti = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 10 }, f)
+	-- タイトル（リボン）
+	local ban = new("ImageLabel", { Size = UDim2.fromOffset(620, 130), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8), BackgroundTransparency = 1, Image = Img.Hud.Banner, ScaleType = Enum.ScaleType.Fit, ZIndex = 12 }, f)
+	self.resBanner = ban
+	self.resTitle = label(ban, "けっか はっぴょう！", UDim2.new(0.66, 0, 0.42, 0), UDim2.new(0.17, 0, 0.2, 0), 34, Color3.new(1, 1, 1), true)
 	self.resTitle.TextScaled = true
-	self.resGirl = new("ImageLabel", { Size = UDim2.fromOffset(280, 280), Position = UDim2.new(1, -30, 0, 120), BackgroundTransparency = 1, Image = Img.Girl.Win }, f)
-	self.resList = new("Frame", { Size = UDim2.new(1, -40, 0, 310), Position = UDim2.fromOffset(20, 112), BackgroundTransparency = 1 }, f)
-	new("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, self.resList)
-	self:button(f, "つづけてあそぶ", UDim2.fromOffset(280, 64), UDim2.fromOffset(24, 430), COL.pink, function()
-		f.Visible = false
-	end)
-	self:button(f, "ロビーへ", UDim2.fromOffset(280, 64), UDim2.fromOffset(336, 430), COL.lav, function()
-		f.Visible = false
+	self.resTitle.ZIndex = 13
+	-- 表彰台
+	local podium = new("Frame", { Size = UDim2.fromOffset(640, 380), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, -150, 0, 130), BackgroundTransparency = 1, ZIndex = 11 }, f)
+	self.podium = {}
+	-- 2位・1位・3位の並び
+	local layout = { { rank = 2, x = 0, h = 120, col = Color3.fromRGB(215, 220, 240) }, { rank = 1, x = 220, h = 170, col = Color3.fromRGB(255, 215, 110) }, { rank = 3, x = 440, h = 90, col = Color3.fromRGB(245, 190, 160) } }
+	for _, d in layout do
+		local col = new("Frame", { Size = UDim2.fromOffset(200, 380), Position = UDim2.fromOffset(d.x, 0), BackgroundTransparency = 1, ZIndex = 11 }, podium)
+		local base = new("Frame", { Size = UDim2.fromOffset(200, d.h), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, 0), BackgroundColor3 = d.col, ZIndex = 11 }, col)
+		corner(base, 16)
+		stroke(base, 5)
+		local medal = new("ImageLabel", { Size = UDim2.fromOffset(70, 70), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8), BackgroundTransparency = 1, Image = Img.Medal[d.rank], ZIndex = 12 }, base)
+		local face = new("ImageLabel", { Size = UDim2.fromOffset(120, 120), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -d.h - 44), BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 12 }, col)
+		corner(face, 60)
+		stroke(face, 5, d.rank == 1 and COL.gold or COL.ink)
+		local crown = nil
+		if d.rank == 1 then
+			crown = new("ImageLabel", { Size = UDim2.fromOffset(84, 84), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, 22), BackgroundTransparency = 1, Image = Img.Crown, ZIndex = 13 }, face)
+		end
+		local nm = label(col, "", UDim2.new(1, 0, 0, 30), UDim2.new(0, 0, 1, -d.h - 40), 22, Color3.new(1, 1, 1), true)
+		nm.TextScaled = true
+		nm.ZIndex = 12
+		local ko = label(base, "", UDim2.new(1, -10, 0, 30), UDim2.new(0, 5, 0, 80), 20, COL.ink)
+		ko.ZIndex = 12
+		ko.TextScaled = true
+		local sc = new("UIScale", { Scale = 1 }, col)
+		self.podium[d.rank] = { col = col, face = face, name = nm, ko = ko, scale = sc, crown = crown, medal = medal }
+	end
+	-- 4位いか
+	self.resOthers = new("Frame", { Size = UDim2.fromOffset(640, 120), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, -150, 0, 520), BackgroundTransparency = 1, ZIndex = 11 }, f)
+	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 10) }, self.resOthers)
+	-- じぶんのカード（右）
+	local me = panel(f, UDim2.fromOffset(300, 430), UDim2.new(1, -24, 0, 150), COL.cream, Vector2.new(1, 0))
+	me.ZIndex = 11
+	self.resMe = me
+	self.resGirl = new("ImageLabel", { Size = UDim2.fromOffset(190, 190), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, -40), BackgroundTransparency = 1, Image = Img.Girl.Win, ZIndex = 12 }, me)
+	self.resRank = label(me, "", UDim2.new(1, -20, 0, 56), UDim2.fromOffset(10, 150), 44, COL.pink, true)
+	self.resRank.TextScaled = true
+	self.resRank.ZIndex = 12
+	self.resMsg = label(me, "", UDim2.new(1, -20, 0, 30), UDim2.fromOffset(10, 206), 22, COL.ink)
+	self.resMsg.TextScaled = true
+	self.resMsg.ZIndex = 12
+	self.resStats = label(me, "", UDim2.new(1, -20, 0, 28), UDim2.fromOffset(10, 240), 20, COL.lav)
+	self.resStats.TextScaled = true
+	self.resStats.ZIndex = 12
+	local coinBox = new("Frame", { Size = UDim2.new(1, -30, 0, 66), Position = UDim2.fromOffset(15, 276), BackgroundColor3 = Color3.fromRGB(255, 246, 210), ZIndex = 12 }, me)
+	corner(coinBox, 33)
+	stroke(coinBox, 4, COL.gold)
+	new("ImageLabel", { Size = UDim2.fromOffset(70, 70), Position = UDim2.fromOffset(-6, -2), BackgroundTransparency = 1, Image = Img.Coin, ZIndex = 13 }, coinBox)
+	self.resCoins = label(coinBox, "+0", UDim2.new(1, -80, 1, 0), UDim2.fromOffset(70, 0), 40, COL.ink, false)
+	self.resCoins.TextScaled = true
+	self.resCoins.ZIndex = 13
+	-- ボタン
+	local b1 = self:button(me, "つづけてあそぶ", UDim2.new(1, -30, 0, 62), UDim2.fromOffset(15, 352), COL.pink, function()
+		self:_closeResults()
+	end, Img.Room.Start)
+	b1.ZIndex = 12
+	self.resLobbyBtn = self:button(f, "ロビーへ", UDim2.fromOffset(220, 60), UDim2.new(1, -244, 1, -76), COL.lav, function()
+		self:_closeResults()
 		self.net:invoke("LeaveRoom")
 		self.state.myRoom = nil
 		self:refreshMyRoom(nil)
+	end, Img.Room.Exit)
+	self.resLobbyBtn.ZIndex = 12
+	for _, d in f:GetDescendants() do
+		if d:IsA("GuiObject") and d.ZIndex < 10 then
+			d.ZIndex = 12
+		end
+	end
+end
+
+function UI:_closeResults()
+	self.results.Visible = false
+	self.resToken = (self.resToken or 0) + 1
+	for _, c in self.confetti:GetChildren() do
+		c:Destroy()
+	end
+	self:refreshMyRoom(self.state.myRoom)
+end
+
+-- 紙吹雪（ハートと星がふる）
+function UI:_confetti(token: number)
+	local shapes = { "💖", "⭐", "✨", "💜", "🌟", "🎀" }
+	task.spawn(function()
+		for _ = 1, 60 do
+			if self.resToken ~= token or not self.results.Visible then
+				return
+			end
+			local c = label(self.confetti, shapes[math.random(#shapes)], UDim2.fromOffset(40, 40), UDim2.new(math.random(), 0, 0, -50), math.random(24, 40), Color3.new(1, 1, 1))
+			c.ZIndex = 11
+			c.Rotation = math.random(-30, 30)
+			local dur = 2.5 + math.random() * 2
+			TweenService:Create(c, TweenInfo.new(dur, Enum.EasingStyle.Linear), { Position = UDim2.new(c.Position.X.Scale + (math.random() - 0.5) * 0.2, 0, 1, 40), Rotation = c.Rotation + math.random(-180, 180) }):Play()
+			task.delay(dur, function()
+				c:Destroy()
+			end)
+			task.wait(0.08)
+		end
 	end)
 end
 
 function UI:showResults(info: any)
-	for _, c in self.resList:GetChildren() do
+	self.resToken = (self.resToken or 0) + 1
+	local token = self.resToken
+	for _, c in self.resOthers:GetChildren() do
 		if c:IsA("GuiObject") then
 			c:Destroy()
 		end
 	end
-	local myRank = nil
+	for _, c in self.confetti:GetChildren() do
+		c:Destroy()
+	end
+	local byRank = {}
+	local mine = nil
 	for _, r in info.results or {} do
-		local me = r.UserId == player.UserId
-		if me then
-			myRank = r.Rank
+		byRank[r.Rank] = r
+		if r.UserId == player.UserId then
+			mine = r
 		end
-		local row = new("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = me and COL.pinkL or COL.cream, LayoutOrder = r.Rank }, self.resList)
-		corner(row, 14)
-		if Img.Medal[r.Rank] then
-			new("ImageLabel", { Size = UDim2.fromOffset(44, 44), Position = UDim2.fromOffset(4, 1), BackgroundTransparency = 1, Image = Img.Medal[r.Rank] }, row)
-		else
-			label(row, tostring(r.Rank), UDim2.fromOffset(44, 44), UDim2.fromOffset(4, 1), 26, COL.ink)
+	end
+	-- 表彰台
+	for rank, pd in self.podium do
+		local r = byRank[rank]
+		pd.col.Visible = r ~= nil
+		if r then
+			pd.face.Image = headshot(r.UserId)
+			pd.name.Text = r.Name
+			pd.ko.Text = ("ぽんっ %d回"):format(r.KOs)
+			pd.scale.Scale = 0
 		end
-		local nm = label(row, r.Name .. (me and "（あなた）" or ""), UDim2.new(0.5, -56, 1, 0), UDim2.fromOffset(56, 0), 22, COL.ink)
-		nm.TextXAlignment = Enum.TextXAlignment.Left
-		label(row, ("ぽんっ %d"):format(r.KOs), UDim2.fromOffset(110, 46), UDim2.new(0.5, 0, 0, 0), 22, COL.pink)
-		new("ImageLabel", { Size = UDim2.fromOffset(34, 34), Position = UDim2.new(1, -140, 0, 6), BackgroundTransparency = 1, Image = Img.Coin }, row)
-		label(row, "+" .. r.Reward, UDim2.fromOffset(96, 46), UDim2.new(1, -104, 0, 0), 24, COL.ink)
+	end
+	-- 4位いか
+	for rank = 4, 6 do
+		local r = byRank[rank]
+		if r then
+			local card = new("Frame", { Size = UDim2.fromOffset(200, 100), BackgroundColor3 = r.UserId == player.UserId and COL.pinkL or COL.cream, ZIndex = 12, LayoutOrder = rank }, self.resOthers)
+			corner(card, 18)
+			stroke(card, 4)
+			local face = new("ImageLabel", { Size = UDim2.fromOffset(70, 70), Position = UDim2.fromOffset(8, 15), BackgroundColor3 = COL.lavL, Image = headshot(r.UserId), ZIndex = 13 }, card)
+			corner(face, 35)
+			local rk = label(card, rank .. "位", UDim2.fromOffset(100, 34), UDim2.fromOffset(88, 12), 26, COL.pink)
+			rk.ZIndex = 13
+			local nm = label(card, r.Name, UDim2.fromOffset(104, 26), UDim2.fromOffset(86, 48), 18, COL.ink)
+			nm.TextScaled = true
+			nm.ZIndex = 13
+		end
 	end
 	if info.reason == "not_enough" then
-		label(self.resList, "（人数がへったので はやめに おわったよ）", UDim2.new(1, 0, 0, 30), UDim2.new(), 18, COL.ink).LayoutOrder = 99
+		local n = label(self.resOthers, "人数がへったので はやめに おわったよ", UDim2.fromOffset(420, 40), UDim2.new(), 22, Color3.new(1, 1, 1), true)
+		n.ZIndex = 13
+		n.LayoutOrder = 99
 	end
+	-- じぶん
+	local myRank = mine and mine.Rank or nil
 	self.resGirl.Image = (myRank and myRank <= 3) and Img.Girl.Win or Img.Girl.Oops
-	self.resTitle.Text = myRank == 1 and "ゆうしょう！ おめでとう！" or (myRank and ("%d位！ ナイスファイト！"):format(myRank) or "けっか")
-	self.results.Visible = true
 	if myRank == 1 then
-		self.fx:play("win")
+		self.resTitle.Text = "ゆうしょう！ おめでとう！"
+		self.resRank.Text = "1位！"
+		self.resMsg.Text = "いちばん かがやいてたよ！"
+	elseif myRank and myRank <= 3 then
+		self.resTitle.Text = "けっか はっぴょう！"
+		self.resRank.Text = myRank .. "位！"
+		self.resMsg.Text = "すごーい！ メダルゲット！"
+	elseif myRank then
+		self.resTitle.Text = "けっか はっぴょう！"
+		self.resRank.Text = myRank .. "位"
+		self.resMsg.Text = "ナイスファイト！ つぎもがんばろう"
+	else
+		self.resTitle.Text = "けっか はっぴょう！"
+		self.resRank.Text = "おつかれさま！"
+		self.resMsg.Text = ""
 	end
+	self.resStats.Text = mine and ("ぽんっ %d回 ／ ぽふっ %d回"):format(mine.KOs, mine.Downs or 0) or ""
+	self.resCoins.Text = "+0"
+	self.roomPanel.Visible = false
+	self.results.Visible = true
+	-- 演出：3位 → 2位 → 1位 の順にぽんっと出る → コインが数え上がる
+	task.spawn(function()
+		self.fx:play("countdown")
+		for _, rank in { 3, 2, 1 } do
+			if self.resToken ~= token then
+				return
+			end
+			local pd = self.podium[rank]
+			if byRank[rank] then
+				TweenService:Create(pd.scale, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+				self.fx:play(rank == 1 and "win" or "pop")
+				task.wait(rank == 1 and 0.2 or 0.55)
+			end
+		end
+		if self.resToken ~= token then
+			return
+		end
+		self:_confetti(token)
+		local total = mine and mine.Reward or 0
+		local steps = 20
+		for i = 1, steps do
+			if self.resToken ~= token then
+				return
+			end
+			self.resCoins.Text = "+" .. math.floor(total * i / steps)
+			if i % 4 == 0 then
+				self.fx:play("coin")
+			end
+			task.wait(0.04)
+		end
+		-- 1位の王冠がゆれる
+		local crown = self.podium[1].crown
+		local t0 = os.clock()
+		while self.resToken == token and self.results.Visible do
+			if crown then
+				crown.Rotation = math.sin((os.clock() - t0) * 4) * 10
+			end
+			task.wait(1 / 30)
+		end
+	end)
 end
 
 ---------------------------------------------------------------- ガチャ
@@ -671,17 +1037,6 @@ function UI:_buildGacha()
 	label(odds, "でる確率", UDim2.new(1, 0, 0, 36), UDim2.fromOffset(0, 6), 26, COL.pink)
 	self.oddsList = new("Frame", { Size = UDim2.new(1, -20, 1, -50), Position = UDim2.fromOffset(10, 44), BackgroundTransparency = 1 }, odds)
 	new("UIListLayout", { Padding = UDim.new(0, 2) }, self.oddsList)
-	-- 当たり表示
-	local reveal = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(80, 40, 100), BackgroundTransparency = 0.25, Visible = false, ZIndex = 5 }, f)
-	corner(reveal, 24)
-	self.reveal = reveal
-	new("ImageLabel", { Size = UDim2.fromOffset(220, 220), Position = UDim2.new(0, -150, 1, -230), BackgroundTransparency = 1, Image = Img.Girl.Wow, ZIndex = 6 }, reveal)
-	self.revealGrid = new("Frame", { Size = UDim2.new(1, -40, 1, -120), Position = UDim2.fromOffset(20, 20), BackgroundTransparency = 1, ZIndex = 5 }, reveal)
-	new("UIGridLayout", { CellSize = UDim2.fromOffset(148, 200), CellPadding = UDim2.fromOffset(8, 8), HorizontalAlignment = Enum.HorizontalAlignment.Center }, self.revealGrid)
-	local ok = self:button(reveal, "やったね！", UDim2.fromOffset(260, 60), UDim2.new(0.5, -130, 1, -80), COL.pink, function()
-		reveal.Visible = false
-	end)
-	ok.ZIndex = 6
 end
 
 function UI:loadOdds()
@@ -716,64 +1071,413 @@ function UI:roll(count: number)
 		return
 	end
 	self.rolling = true
-	-- カプセルがゆれる
+	-- ボタンを押したら カプセルが ぷるぷる
 	local cap = self.gachaCap
 	for i = 1, 6 do
 		cap.Rotation = (i % 2 == 0) and 12 or -12
-		task.wait(0.06)
+		task.wait(0.05)
 	end
 	cap.Rotation = 0
 	local r = self.net:invoke("RollGacha", count)
-	self.rolling = false
 	if not r.ok then
+		self.rolling = false
 		self:toast(ERR[r.err] or "ガチャを まわせなかったよ")
 		return
 	end
 	self:setPity(r.pity or 0)
-	self:showPulls(r.pulls)
+	self:showPulls(r.pulls, count)
 end
 
-function UI:showPulls(pulls: { any })
-	for _, c in self.revealGrid:GetChildren() do
+---------------------------------------------------------------- ガチャ演出
+-- 流れ：夜空に暗転 → 魔法陣がまわる → カプセルがおりてくる（いちばん良いレア度まで色が段階的に変わる）
+--       → タップでわる → 光のすじ＋フラッシュ → 1回なら大きく発表／10回なら並んだカプセルを順番に開ける
+-- 予告の色は「実際に出たもの」と必ず一致させる（ニセの予告はしない）
+local RANK = { Common = 1, Rare = 2, Epic = 3, Legendary = 4 }
+local RANK_LIST = { "Common", "Rare", "Epic", "Legendary" }
+local STARS = { "★", "★★", "★★★", "★★★★" }
+
+function UI:_buildGachaFx()
+	local g = new("TextButton", { Name = "GachaFx", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(30, 15, 55), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 30 }, self.root)
+	self.gfx = g
+	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(70, 40, 130), Color3.fromRGB(20, 10, 40)) }, g)
+	-- 星空
+	self.gfxStars = {}
+	for i = 1, 40 do
+		local st = label(g, i % 3 == 0 and "✦" or "·", UDim2.fromOffset(24, 24), UDim2.fromScale(math.random(), math.random() * 0.8), math.random(14, 30), Color3.fromRGB(255, 245, 200))
+		st.ZIndex = 31
+		st.TextTransparency = 1
+		self.gfxStars[i] = st
+	end
+	-- 光のすじ（中心から放射）
+	local rays = new("Frame", { Size = UDim2.fromOffset(10, 10), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.48), BackgroundTransparency = 1, ZIndex = 31 }, g)
+	self.gfxRays = rays
+	self.gfxRayParts = {}
+	for i = 1, 16 do
+		local ray = new("Frame", { Size = UDim2.fromOffset(46, 1400), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Rotation = i * (180 / 16), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 31 }, rays)
+		new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 1) }) }, ray)
+		self.gfxRayParts[i] = ray
+	end
+	-- 魔法陣
+	self.gfxCircle = new("ImageLabel", { Size = UDim2.fromOffset(520, 520), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.56), BackgroundTransparency = 1, Image = Img.Hud.Circle, ImageTransparency = 1, ZIndex = 32 }, g)
+	-- 大きいカプセル
+	self.gfxCap = new("ImageLabel", { Size = UDim2.fromOffset(300, 300), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, -0.3), BackgroundTransparency = 1, Image = Img.Capsule.Common, ZIndex = 34 }, g)
+	self.gfxCapScale = new("UIScale", { Scale = 1 }, self.gfxCap)
+	-- 1回のときの 大きな発表
+	local big = new("Frame", { Size = UDim2.fromOffset(560, 560), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, ZIndex = 35, Visible = false }, g)
+	self.gfxBig = big
+	self.gfxBigScale = new("UIScale", { Scale = 1 }, big)
+	self.gfxBigIcon = new("ImageLabel", { Size = UDim2.fromOffset(340, 340), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 20), BackgroundTransparency = 1, ZIndex = 36 }, big)
+	self.gfxBigStars = label(big, "", UDim2.new(1, 0, 0, 50), UDim2.fromOffset(0, 360), 44, COL.gold, true)
+	self.gfxBigStars.ZIndex = 36
+	self.gfxBigName = label(big, "", UDim2.new(1, 0, 0, 66), UDim2.fromOffset(0, 408), 54, Color3.new(1, 1, 1), true)
+	self.gfxBigName.TextScaled = true
+	self.gfxBigName.ZIndex = 36
+	self.gfxBigTag = label(big, "", UDim2.new(1, 0, 0, 44), UDim2.fromOffset(0, 478), 34, COL.gold, true)
+	self.gfxBigTag.ZIndex = 36
+	-- 10回のときの ならび
+	self.gfxGrid = new("Frame", { Size = UDim2.fromOffset(1000, 440), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.47), BackgroundTransparency = 1, ZIndex = 35, Visible = false }, g)
+	new("UIGridLayout", { CellSize = UDim2.fromOffset(180, 210), CellPadding = UDim2.fromOffset(16, 16), HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }, self.gfxGrid)
+	-- 大きな文字（「ウルトラレア！！」など）
+	self.gfxShout = label(g, "", UDim2.new(1, 0, 0, 90), UDim2.new(0, 0, 0, 30), 70, Color3.new(1, 1, 1), true)
+	self.gfxShout.TextScaled = true
+	self.gfxShout.ZIndex = 37
+	self.gfxShoutScale = new("UIScale", { Scale = 1 }, self.gfxShout)
+	-- 案内
+	self.gfxHint = label(g, "", UDim2.new(1, 0, 0, 50), UDim2.new(0, 0, 1, -170), 34, Color3.new(1, 1, 1), true)
+	self.gfxHint.ZIndex = 37
+	-- マスコット
+	self.gfxGirl = new("ImageLabel", { Size = UDim2.fromOffset(260, 260), Position = UDim2.new(0, 10, 1, 40), BackgroundTransparency = 1, Image = Img.Girl.Wow, ZIndex = 36 }, g)
+	-- フラッシュ
+	self.gfxFlash = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, ZIndex = 38 }, g)
+	-- ボタン
+	self.gfxSkip = self:button(g, "スキップ", UDim2.fromOffset(170, 54), UDim2.new(1, -190, 0, 20), COL.lav, function()
+		self.gfxSkipReq = true
+	end)
+	self.gfxSkip.ZIndex = 39
+	self.gfxOk = self:button(g, "やったね！", UDim2.fromOffset(260, 66), UDim2.new(0.5, -270, 1, -90), COL.pink, function()
+		self:_closeGachaFx()
+	end)
+	self.gfxAgain = self:button(g, "もう1回！", UDim2.fromOffset(260, 66), UDim2.new(0.5, 10, 1, -90), COL.gold, function()
+		local c = self.gfxCount or 1
+		self:_closeGachaFx()
+		self:roll(c)
+	end, Img.Coin)
+	for _, d in g:GetDescendants() do
+		if d:IsA("GuiObject") and d.ZIndex < 30 then
+			d.ZIndex = 39
+		end
+	end
+	g.MouseButton1Click:Connect(function()
+		self.gfxTapped = true
+	end)
+end
+
+function UI:_closeGachaFx()
+	self.gfxToken = (self.gfxToken or 0) + 1
+	self.gfx.Visible = false
+	self.rolling = false
+	if self.mode == "lobby" then
+		self.gacha.Visible = true
+	end
+end
+
+-- タップ（またはスキップ）を待つ。最大 secs 秒
+function UI:_waitTap(token: number, secs: number): boolean
+	self.gfxTapped = false
+	local t0 = os.clock()
+	while os.clock() - t0 < secs do
+		if self.gfxToken ~= token then
+			return false
+		end
+		if self.gfxTapped or self.gfxSkipReq then
+			return true
+		end
+		task.wait()
+	end
+	return true
+end
+
+function UI:_wait(token: number, secs: number): boolean
+	if self.gfxSkipReq then
+		return self.gfxToken == token
+	end
+	local t0 = os.clock()
+	while os.clock() - t0 < secs do
+		if self.gfxToken ~= token then
+			return false
+		end
+		if self.gfxSkipReq then
+			return true
+		end
+		task.wait()
+	end
+	return self.gfxToken == token
+end
+
+function UI:_flash(strength: number)
+	self.gfxFlash.BackgroundTransparency = 1 - strength
+	TweenService:Create(self.gfxFlash, TweenInfo.new(0.5), { BackgroundTransparency = 1 }):Play()
+end
+
+function UI:_setRays(rar: string, visible: boolean)
+	local col = WeaponConfig.RarityColor[rar] or Color3.new(1, 1, 1)
+	for i, ray in self.gfxRayParts do
+		ray.BackgroundTransparency = visible and (rar == "Legendary" and 0.25 or 0.5) or 1
+		if rar == "Legendary" then
+			ray.BackgroundColor3 = Color3.fromHSV((i / #self.gfxRayParts) % 1, 0.55, 1)
+		else
+			ray.BackgroundColor3 = col
+		end
+	end
+end
+
+-- 1枚のカード（10回用）
+function UI:_pullCard(p: any, order: number)
+	local w = WeaponConfig.get(p.WeaponId)
+	local col = WeaponConfig.RarityColor[p.Rarity]
+	local card = new("Frame", { BackgroundColor3 = Color3.fromRGB(255, 250, 252), LayoutOrder = order, ZIndex = 35 }, self.gfxGrid)
+	corner(card, 18)
+	local sk = stroke(card, 5, col)
+	local glow = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = col, BackgroundTransparency = 0.75, ZIndex = 35 }, card)
+	corner(glow, 18)
+	local capImg = new("ImageLabel", { Size = UDim2.fromOffset(150, 150), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.45, 0), BackgroundTransparency = 1, Image = Img.Capsule[p.Rarity], ZIndex = 36 }, card)
+	local icon = new("ImageLabel", { Size = UDim2.fromOffset(130, 130), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.38, 0), BackgroundTransparency = 1, Image = Img.Weapon[p.WeaponId] or "", ImageTransparency = 1, ZIndex = 36 }, card)
+	local iconScale = new("UIScale", { Scale = 0.3 }, icon)
+	local nm = label(card, w and w.Name or p.WeaponId, UDim2.new(1, -10, 0, 30), UDim2.new(0, 5, 0, 142), 20, COL.ink)
+	nm.TextScaled = true
+	nm.ZIndex = 37
+	nm.TextTransparency = 1
+	local stars = label(card, STARS[RANK[p.Rarity]], UDim2.new(1, -10, 0, 24), UDim2.new(0, 5, 0, 172), 20, col, true)
+	stars.ZIndex = 37
+	stars.TextTransparency = 1
+	local badge = nil
+	if p.IsNew then
+		badge = new("ImageLabel", { Size = UDim2.fromOffset(66, 66), Position = UDim2.new(1, -50, 0, -18), BackgroundTransparency = 1, Image = Img.Hud.Badge, ImageTransparency = 1, ZIndex = 38 }, card)
+		local nt = label(badge, "NEW", UDim2.fromScale(1, 1), UDim2.new(), 18, Color3.new(1, 1, 1), true)
+		nt.ZIndex = 39
+	end
+	local cardScale = new("UIScale", { Scale = 0 }, card)
+	return {
+		card = card,
+		scale = cardScale,
+		open = function(fast: boolean)
+			local t = fast and 0.12 or 0.3
+			TweenService:Create(capImg, TweenInfo.new(t), { ImageTransparency = 1, Size = UDim2.fromOffset(210, 210) }):Play()
+			TweenService:Create(icon, TweenInfo.new(t), { ImageTransparency = 0 }):Play()
+			TweenService:Create(iconScale, TweenInfo.new(t * 1.6, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+			TweenService:Create(nm, TweenInfo.new(t), { TextTransparency = 0 }):Play()
+			TweenService:Create(stars, TweenInfo.new(t), { TextTransparency = 0 }):Play()
+			TweenService:Create(glow, TweenInfo.new(t), { BackgroundTransparency = RANK[p.Rarity] >= 3 and 0.45 or 0.8 }):Play()
+			if badge then
+				TweenService:Create(badge, TweenInfo.new(t), { ImageTransparency = 0 }):Play()
+			end
+			if not p.IsNew then
+				local rf = label(card, ("+%d"):format(p.Refund or 0), UDim2.fromOffset(80, 30), UDim2.new(1, -86, 0, 6), 22, COL.gold, true)
+				rf.ZIndex = 38
+			end
+			sk.Thickness = RANK[p.Rarity] >= 3 and 8 or 5
+		end,
+	}
+end
+
+function UI:showPulls(pulls: { any }, count: number?)
+	self.gfxToken = (self.gfxToken or 0) + 1
+	local token = self.gfxToken
+	self.gfxCount = count or #pulls
+	self.gfxSkipReq = false
+	self.gacha.Visible = false
+	local g = self.gfx
+	-- いちばん良いレア度
+	local best = "Common"
+	for _, p in pulls do
+		if RANK[p.Rarity] > RANK[best] then
+			best = p.Rarity
+		end
+	end
+	-- 初期化
+	for _, c in self.gfxGrid:GetChildren() do
 		if c:IsA("GuiObject") then
 			c:Destroy()
 		end
 	end
-	self.reveal.Visible = true
-	local best = "Common"
-	local order = { Common = 1, Rare = 2, Epic = 3, Legendary = 4 }
-	for _, p in pulls do
-		if order[p.Rarity] > order[best] then
-			best = p.Rarity
-		end
+	g.Visible = true
+	g.BackgroundTransparency = 1
+	self.gfxBig.Visible = false
+	self.gfxGrid.Visible = false
+	self.gfxOk.Visible = false
+	self.gfxAgain.Visible = false
+	self.gfxSkip.Visible = true
+	self.gfxShout.Text = ""
+	self.gfxHint.Text = ""
+	self.gfxGirl.Position = UDim2.new(0, 10, 1, 40)
+	self:_setRays(best, false)
+	self.gfxCircle.ImageTransparency = 1
+	self.gfxCap.Image = Img.Capsule.Common
+	self.gfxCap.Position = UDim2.fromScale(0.5, -0.3)
+	self.gfxCap.Rotation = 0
+	self.gfxCap.ImageTransparency = 0
+	self.gfxCapScale.Scale = 1
+	for _, st in self.gfxStars do
+		st.TextTransparency = 1
 	end
-	self.fx:play(best == "Legendary" and "legend" or "gacha")
-	for i, p in pulls do
-		local w = WeaponConfig.get(p.WeaponId)
-		local card = new("Frame", { BackgroundColor3 = WeaponConfig.RarityColor[p.Rarity], ZIndex = 6 }, self.revealGrid)
-		corner(card, 16)
-		stroke(card, 4)
-		local capImg = new("ImageLabel", { Size = UDim2.fromScale(1, 0.7), BackgroundTransparency = 1, Image = Img.Capsule[p.Rarity], ZIndex = 7 }, card)
-		local icon = new("ImageLabel", { Size = UDim2.fromScale(1, 0.7), BackgroundTransparency = 1, Image = Img.Weapon[p.WeaponId] or "", ImageTransparency = 1, ZIndex = 7 }, card)
-		local nm = label(card, w and w.Name or p.WeaponId, UDim2.new(1, -8, 0, 40), UDim2.new(0, 4, 0.68, 0), 17, Color3.new(1, 1, 1), true)
-		nm.ZIndex = 8
-		nm.TextTransparency = 1
-		if p.IsNew then
-			new("ImageLabel", { Size = UDim2.fromOffset(54, 54), Position = UDim2.new(1, -40, 0, -14), BackgroundTransparency = 1, Image = Img.Hud.Badge, ZIndex = 9 }, card)
-		end
-		local tag = label(card, p.IsNew and "NEW!" or ("+%d"):format(p.Refund), UDim2.new(1, -8, 0, 26), UDim2.new(0, 4, 1, -30), 20, p.IsNew and COL.gold or Color3.new(1, 1, 1), true)
-		tag.ZIndex = 8
-		tag.TextTransparency = 1
-		task.delay(0.25 + i * 0.18, function()
-			TweenService:Create(capImg, TweenInfo.new(0.2), { ImageTransparency = 1, Size = UDim2.fromScale(1.3, 0.9) }):Play()
-			TweenService:Create(icon, TweenInfo.new(0.3), { ImageTransparency = 0 }):Play()
-			TweenService:Create(nm, TweenInfo.new(0.3), { TextTransparency = 0 }):Play()
-			TweenService:Create(tag, TweenInfo.new(0.3), { TextTransparency = 0 }):Play()
-			if p.Rarity == "Legendary" or p.Rarity == "Epic" then
-				self.fx:play("pop")
+	-- 毎フレームの動き（魔法陣・光・星のまたたき）
+	task.spawn(function()
+		local t0 = os.clock()
+		while self.gfxToken == token do
+			local t = os.clock() - t0
+			self.gfxCircle.Rotation = t * 40
+			self.gfxRays.Rotation = t * 18
+			for i, st in self.gfxStars do
+				if st.TextTransparency < 1 then
+					st.TextTransparency = 0.2 + 0.6 * (0.5 + 0.5 * math.sin(t * 3 + i))
+				end
 			end
+			if best == "Legendary" then
+				self.gfxShout.TextColor3 = Color3.fromHSV((t * 0.6) % 1, 0.5, 1)
+			end
+			task.wait()
+		end
+	end)
+	task.spawn(function()
+		-- ① 暗転して夜空
+		self.fx:play("gacha")
+		TweenService:Create(g, TweenInfo.new(0.35), { BackgroundTransparency = 0 }):Play()
+		for _, st in self.gfxStars do
+			st.TextTransparency = 0.6
+		end
+		if not self:_wait(token, 0.35) then
+			return
+		end
+		-- ② 魔法陣が あらわれる
+		TweenService:Create(self.gfxCircle, TweenInfo.new(0.5), { ImageTransparency = 0.1 }):Play()
+		-- ③ カプセルが ふわっと おりてくる
+		TweenService:Create(self.gfxCap, TweenInfo.new(0.8, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.fromScale(0.5, 0.5) }):Play()
+		if not self:_wait(token, 0.8) then
+			return
+		end
+		-- ④ いちばん良いレア度まで、色が1段ずつ かわる（ほんとうに出たぶんだけ）
+		for lv = 2, RANK[best] do
+			if self.gfxSkipReq then
+				break
+			end
+			if not self:_wait(token, 0.45) then
+				return
+			end
+			local rar = RANK_LIST[lv]
+			self.gfxCap.Image = Img.Capsule[rar]
+			self.gfxCapScale.Scale = 1.25
+			TweenService:Create(self.gfxCapScale, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+			self:_flash(0.35)
+			self.fx:play("pop", 1 + lv * 0.12)
+		end
+		self.gfxCap.Image = Img.Capsule[best]
+		-- ⑤ タップしてね
+		self.gfxHint.Text = "👆 タップして あけてね！"
+		local shaking = true
+		task.spawn(function()
+			local i = 0
+			while shaking and self.gfxToken == token do
+				i += 1
+				self.gfxCap.Rotation = (i % 2 == 0) and 8 or -8
+				task.wait(0.09)
+			end
+			self.gfxCap.Rotation = 0
 		end)
-	end
+		if not self:_waitTap(token, 6) then
+			return
+		end
+		shaking = false
+		self.gfxHint.Text = ""
+		-- ⑥ ぱかっ！ 光のすじ＋フラッシュ
+		TweenService:Create(self.gfxCapScale, TweenInfo.new(0.18), { Scale = 1.6 }):Play()
+		TweenService:Create(self.gfxCap, TweenInfo.new(0.18), { ImageTransparency = 1 }):Play()
+		self:_flash(1)
+		self:_setRays(best, true)
+		self.fx:play(best == "Legendary" and "legend" or "gacha")
+		if RANK[best] >= 3 then
+			self.gfxShout.Text = best == "Legendary" and "ウルトラレア！！" or "スーパーレア！"
+			self.gfxShout.TextColor3 = WeaponConfig.RarityColor[best]
+			self.gfxShoutScale.Scale = 0.2
+			TweenService:Create(self.gfxShoutScale, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+			TweenService:Create(self.gfxGirl, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.new(0, 10, 1, -250) }):Play()
+		end
+		if not self:_wait(token, RANK[best] >= 3 and 0.9 or 0.4) then
+			return
+		end
+		if #pulls == 1 then
+			-- ⑦a 1回：大きく発表
+			local p = pulls[1]
+			local w = WeaponConfig.get(p.WeaponId)
+			self.gfxBigIcon.Image = Img.Weapon[p.WeaponId] or ""
+			self.gfxBigStars.Text = STARS[RANK[p.Rarity]] .. "  " .. (WeaponConfig.RarityName[p.Rarity] or "")
+			self.gfxBigStars.TextColor3 = WeaponConfig.RarityColor[p.Rarity]
+			self.gfxBigName.Text = w and w.Name or p.WeaponId
+			self.gfxBigTag.Text = p.IsNew and "✨ NEW！ はじめて ゲット！ ✨" or ("もってたので コイン +%d"):format(p.Refund or 0)
+			self.gfxBigScale.Scale = 0.1
+			self.gfxBig.Visible = true
+			TweenService:Create(self.gfxBigScale, TweenInfo.new(0.55, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+			self.gfxShout.Text = RANK[p.Rarity] >= 3 and self.gfxShout.Text or ""
+			if p.IsNew then
+				self.fx:play("win")
+			end
+		else
+			-- ⑦b 10回：カプセルが ならんで、順番に ひらく（良いものほど ためる）
+			self:_setRays(best, false)
+			self.gfxShout.Text = ""
+			self.gfxGrid.Visible = true
+			local cards = {}
+			for i, p in pulls do
+				cards[i] = self:_pullCard(p, i)
+			end
+			for i, c in cards do
+				TweenService:Create(c.scale, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+				if not self.gfxSkipReq then
+					self:_wait(token, 0.05)
+				end
+			end
+			self.gfxHint.Text = "👆 タップで ぜんぶ ひらくよ"
+			self.gfxTapped = false
+			for i, p in pulls do
+				if self.gfxToken ~= token then
+					return
+				end
+				local fast = self.gfxSkipReq or self.gfxTapped
+				local lv = RANK[p.Rarity]
+				if not fast and lv >= 3 then
+					-- ためて… ぱかっ
+					local sc = cards[i].scale
+					for k = 1, 4 do
+						sc.Scale = (k % 2 == 0) and 1.08 or 0.95
+						self:_wait(token, 0.08)
+					end
+					sc.Scale = 1
+					self:_flash(lv == 4 and 0.9 or 0.5)
+					self.fx:play(lv == 4 and "legend" or "pop")
+					if lv == 4 then
+						self.gfxShout.Text = "ウルトラレア！！"
+						self.gfxShoutScale.Scale = 0.2
+						TweenService:Create(self.gfxShoutScale, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+						TweenService:Create(self.gfxGirl, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.new(0, 10, 1, -250) }):Play()
+					end
+				elseif not fast then
+					self.fx:play("click", 1 + lv * 0.1)
+				end
+				cards[i].open(fast)
+				if not fast then
+					self:_wait(token, lv >= 3 and 0.6 or 0.22)
+				end
+			end
+			self.gfxHint.Text = ""
+		end
+		-- ⑧ おわり
+		self.gfxSkip.Visible = false
+		self.gfxOk.Visible = true
+		self.gfxAgain.Visible = true
+		local againL = self.gfxAgain:FindFirstChild("Label") :: TextLabel?
+		if againL then
+			againL.Text = self.gfxCount == 10 and "もう10回！" or "もう1回！"
+		end
+	end)
 end
 
 ---------------------------------------------------------------- アイテム一覧
