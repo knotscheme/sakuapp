@@ -82,6 +82,8 @@ local Defs: { [string]: Def } = {
 	EquipAura = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 5, 2 } },
 	SetMusic = { kind = "function", dir = "c2s", args = { A.bool() }, rate = { 5, 1 } },
 	TutorialDone = { kind = "function", dir = "c2s", args = {}, rate = { 3, 1 } },
+	-- クライアントの エラー報告（しんだん用）
+	ClientLog = { kind = "event", dir = "c2s", args = { A.str(400) }, rate = { 6, 0.3 } },
 	GetRooms = { kind = "function", dir = "c2s", args = {}, rate = { 4, 1 } },
 
 	-- クライアント → サーバー（一方通行）
@@ -161,6 +163,9 @@ function RemoteRegistry.server(): ServerNet
 	local function reject(plr: Player, name: string, why: string)
 		local id = plr.UserId
 		net.rejects[id] = (net.rejects[id] or 0) + 1
+		if net.onReject then
+			pcall(net.onReject, plr, name, why)
+		end
 		if net.rejects[id] % 50 == 1 then
 			warn(("[Remote] reject %s from %s: %s (total %d)"):format(name, plr.Name, why, net.rejects[id]))
 		end

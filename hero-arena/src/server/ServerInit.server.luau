@@ -65,6 +65,7 @@ botFolder.Parent = workspace
 local match: any
 local rooms: any
 local refreshStats: (Player) -> ()
+local diagLogJoin: ((Player) -> ())? = nil
 local fighters = FighterService.new({
 	net = net,
 	onKO = function(f, by)
@@ -178,6 +179,9 @@ end
 local function onPlayerAdded(plr: Player)
 	if fighters:get(plr) then
 		return
+	end
+	if diagLogJoin then
+		diagLogJoin(plr)
 	end
 	-- セーブの よみこみを またずに すぐ たたかえるように する
 	local f = fighters:add(plr, GameConfig.DefaultJob, LOBBY, LC, LS)
@@ -366,8 +370,71 @@ local function isDebug(plr: Player): boolean
 	return debugCache[plr]
 end
 
+-- しんだんログ：本番サーバーの ようすを DataStore に のこす（さいごの 60件）
+local diagStore = DataStoreService:GetDataStore("HA_Diag")
+local diagLog: { string } = {}
+local diagDirty = false
+local diagAtk: { [Player]: number } = {}
+local function diag(msg: string)
+	table.insert(diagLog, ("%d v%d %s"):format(os.time(), game.PlaceVersion, msg))
+	while #diagLog > 60 do
+		table.remove(diagLog, 1)
+	end
+	diagDirty = true
+end
+task.spawn(function()
+	while true do
+		task.wait(8)
+		if diagDirty then
+			diagDirty = false
+			local copy = table.clone(diagLog)
+			pcall(function()
+				diagStore:SetAsync("log_" .. string.sub(game.JobId, 1, 8), { job = game.JobId, t = os.time(), log = copy })
+				diagStore:SetAsync("latest", { job = game.JobId, t = os.time(), log = copy })
+			end)
+		end
+	end
+end)
+net.onReject = function(plr: Player, name: string, why: string)
+	if name ~= "ClientLog" then
+		diag(("REJECT %d %s %s"):format(plr.UserId, name, why))
+	end
+end
+net:on("ClientLog", function(plr, text: string)
+	diag(("CLIENT %d %s"):format(plr.UserId, text))
+end)
+diag("server start")
+local diagHits = 0
+local origHit = fighters._hit
+fighters._hit = function(selfF, att, vic, mv, at, facing, now)
+	diagHits += 1
+	if diagHits <= 30 then
+		diag(("HIT %s -> %s pct=%s"):format(tostring(att.name), tostring(vic.name), tostring(vic.pct)))
+	end
+	return origHit(selfF, att, vic, mv, at, facing, now)
+end
+diagLogJoin = function(plr: Player)
+	diag(("JOIN %d"):format(plr.UserId))
+end
+
 net:on("Attack", function(plr, key: string, facing: number, seq: number)
 	local ok, why = fighters:attack(plr, key, facing, seq)
+	diagAtk[plr] = (diagAtk[plr] or 0) + 1
+	if diagAtk[plr] <= 40 then
+		local f = fighters:get(plr)
+		local root = f and fighters:rootOf(f)
+		local best = math.huge
+		if f and root then
+			for _, v in fighters.byPlayer do
+				local r = v ~= f and v.arena == f.arena and fighters:rootOf(v)
+				if r then
+					best = math.min(best, (r.Position - root.Position).Magnitude)
+				end
+			end
+		end
+		diag(("ATK %d %s f=%s seq=%s ok=%s %s job=%s arena=%s pos=%s near=%.1f stepErr=%d %s"):format(plr.UserId, key, tostring(facing), tostring(seq), tostring(ok), tostring(why or ""),
+			f and f.job or "nil", tostring(f and f.arena), root and tostring(root.Position) or "nil", best, stepErrN, stepErr or ""))
+	end
 	if isDebug(plr) then
 		local f = fighters:get(plr)
 		local root = f and fighters:rootOf(f)
@@ -413,6 +480,7 @@ RunService.Heartbeat:Connect(function(dt)
 		stepErr = tostring(eS):sub(1, 160)
 		if stepErrN % 300 == 1 then
 			warn("[Fighter] step error: " .. stepErr)
+			diag("STEPERR " .. stepErr)
 		end
 	end
 	bots:step()

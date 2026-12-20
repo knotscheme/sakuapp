@@ -19,8 +19,21 @@ local Pose = require(Controllers:WaitForChild("Pose"))
 local player = Players.LocalPlayer
 local myId = player.UserId
 
+local clientNet = RemoteRegistry.client()
+-- しんだん：クライアントの エラーを サーバーへ（さいしょの 8件）
+do
+	local sentN = 0
+	game:GetService("ScriptContext").Error:Connect(function(msg: string, trace: string)
+		if sentN < 8 then
+			sentN += 1
+			pcall(function()
+				clientNet:send("ClientLog", ("ERR %s | %s"):format(msg, trace):sub(1, 390))
+			end)
+		end
+	end)
+end
 local ctx: any = {
-	net = RemoteRegistry.client(),
+	net = clientNet,
 	state = { job = GameConfig.DefaultJob, coins = 0, fighters = {} },
 }
 ctx.fx = FX.new()
@@ -387,4 +400,11 @@ task.spawn(function()
 		end
 		task.wait(1)
 	end
+end)
+
+task.delay(4, function()
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	pcall(function()
+		clientNet:send("ClientLog", ("READY job=%s pos=%s touch=%s"):format(tostring(ctx.state.job), root and tostring(root.Position) or "nil", tostring(game:GetService("UserInputService").TouchEnabled)))
+	end)
 end)
