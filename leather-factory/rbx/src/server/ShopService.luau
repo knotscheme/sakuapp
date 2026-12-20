@@ -606,6 +606,18 @@ end
 function S.init(c)
 	ctx = c
 	D, R, W = c.D, c.R, c.W
+	-- 店番さん：売上を 2秒ごとに 自動で 回収
+	task.spawn(function()
+		while true do
+			task.wait(2)
+			for plr, plot in ctx.plots do
+				local prof = D.get(plr)
+				if prof and (prof.Upgrades.clerk or 0) > 0 and (prof.Cash or 0) > 0 then
+					collect(plr, plot)
+				end
+			end
+		end
+	end)
 	ctx.world.orderPrompt.Triggered:Connect(deliver)
 
 	-- お客さんを 呼ぶ

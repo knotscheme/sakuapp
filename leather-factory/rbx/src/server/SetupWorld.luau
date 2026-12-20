@@ -465,6 +465,24 @@ function W.buildPlot(parent, slot, ownerName, ownerId)
 	-- お店の 看板（入口の 上）
 	local shopSign = part(m, "ShopSign", Vector3.new(30, 4.4, 0.6), P(0.63, 0.773 + TV * 0.8, FY + WH + 2.4), Color3.fromRGB(70, 44, 32), Enum.Material.Wood)
 	part(m, "SignTrim", Vector3.new(31, 5.2, 0.4), P(0.63, 0.773 + TV * 0.4, FY + WH + 2.4), GOLD, Enum.Material.Metal)
+	-- 看板の 上に 持ち主の アバターの 顔（丸い 金の わく）
+	local badgeCF = P(0.63, 0.773 + TV * 0.6, FY + WH + 9.4)
+	cyl(m, "AvatarRing", 4.3, 0.6, badgeCF * CFrame.Angles(math.pi / 2, 0, 0), GOLD, Enum.Material.Metal)
+	cyl(m, "AvatarBack", 3.9, 0.7, badgeCF * CFrame.Angles(math.pi / 2, 0, 0), CREAM, Enum.Material.SmoothPlastic)
+	part(m, "AvatarStem", Vector3.new(1.2, 1.4, 0.5), badgeCF * CFrame.new(0, -4.6, 0.2), GOLD, Enum.Material.Metal)
+	local face = part(m, "AvatarFace", Vector3.new(7.6, 7.6, 0.2), badgeCF * CFrame.new(0, 0, -0.42), CREAM)
+	face.Transparency = 1
+	face.CanCollide = false
+	local fg = sGui(face, Enum.NormalId.Front, 60)
+	local im = Instance.new("ImageLabel")
+	im.Name = "Avatar"
+	im.BackgroundColor3 = CREAM
+	im.Size = UDim2.fromScale(1, 1)
+	im.Image = (ownerId and ownerId > 0) and ("rbxthumb://type=AvatarHeadShot&id=" .. ownerId .. "&w=420&h=420") or ""
+	im.Parent = fg
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0.5, 0)
+	corner.Parent = im
 	local nameL = label(sGui(shopSign, Enum.NormalId.Front, 22), (ownerName or "だれか") .. "の レザー工房", UDim2.fromScale(0.94, 0.8), UDim2.fromScale(0.03, 0.1), CREAM)
 	nameL.Name = "Name"
 	-- ひさし
@@ -739,6 +757,18 @@ function W.buildPlot(parent, slot, ownerName, ownerId)
 	label(abb, "見習いくん", UDim2.fromScale(1, 1), UDim2.new(), CREAM)
 	appr.Parent = m
 
+	-- ===== 店番さん（買うと レジの うしろに 立つ） =====
+	local clerk = W.makePerson(Color3.fromRGB(240, 120, 150), Color3.fromRGB(240, 196, 150), true)
+	clerk.Name = "Clerk"
+	clerk:PivotTo(P(0.522, 0.325, FY + 3.3))
+	local cbb = Instance.new("BillboardGui")
+	cbb.Size = UDim2.fromScale(6, 1.6)
+	cbb.StudsOffset = Vector3.new(0, 4.4, 0)
+	cbb.MaxDistance = 60
+	cbb.Parent = clerk.PrimaryPart
+	label(cbb, "店番さん", UDim2.fromScale(1, 1), UDim2.new(), CREAM)
+	clerk.Parent = m
+
 	m.Parent = parent
 
 	-- お客さんの 通り道（入口の 外 → 入口の 中）
@@ -769,6 +799,7 @@ function W.buildPlot(parent, slot, ownerName, ownerId)
 		likeLabel = likeL,
 		belts = belts,
 		appr = appr,
+		clerk = clerk,
 		spawnCF = P(0.6, 0.88, 4),
 		door = { out = doorOut, inn = doorIn, front = front },
 		hidden = {},
@@ -809,6 +840,7 @@ function W.applyLevels(plot, up)
 		setShown(b.model, k == "belt0" or (up[k] or 0) > 0, plot.hidden)
 	end
 	setShown(plot.appr, (up.appr or 0) > 0, plot.hidden)
+	setShown(plot.clerk, (up.clerk or 0) > 0, plot.hidden)
 	for _, s in plot.st.craft.slots do
 		local own = W.slotOwned(s.kind, up)
 		s.part:SetAttribute("Off", not own)

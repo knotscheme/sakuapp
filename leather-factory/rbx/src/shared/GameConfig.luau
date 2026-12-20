@@ -158,20 +158,28 @@ local function list(t)
 		return t[lv + 1] or math.huge
 	end
 end
-C.UP_ORDER = { "gun", "tub", "dye", "knife", "machine", "bench2", "shelf", "ad", "belt1", "belt2", "belt3", "appr" }
+C.UP_ORDER = { "gun", "tub", "dye", "knife", "machine", "bench2", "shelf", "ad", "belt1", "belt2", "belt3", "appr", "clerk" }
 C.UP = {
-	gun = { name = "ふわふわ銃", icon = "🔫", max = 15, cost = geo(40, 1.55) },
-	tub = { name = "鞣し桶", icon = "🛁", max = 12, cost = geo(60, 1.6) },
-	dye = { name = "染料セット", icon = "🎨", max = 6, cost = list({ 150, 500, 1500, 4000, 10000, 25000 }) },
-	knife = { name = "革包丁", icon = "🔪", max = 15, cost = geo(80, 1.6) },
-	machine = { name = "ミシン", icon = "🧵", max = 8, cost = list({ 500, 3000, 9000, 22000, 50000, 110000, 240000, 500000 }) },
-	bench2 = { name = "作業場②", icon = "🪑", max = 1, cost = list({ 1200 }) },
-	shelf = { name = "陳列棚", icon = "🛍", max = 4, cost = list({ 300, 1200, 4000, 12000 }) },
-	ad = { name = "お店の宣伝", icon = "📣", max = 12, cost = geo(120, 1.65) },
-	belt1 = { name = "ベルト①　鞣し→染め", icon = "⚙", max = 1, cost = list({ 800 }) },
-	belt2 = { name = "ベルト②　干し場→作業場", icon = "⚙", max = 1, cost = list({ 2500 }) },
-	belt3 = { name = "ベルト③　作業場→棚", icon = "⚙", max = 1, cost = list({ 6000 }) },
-	appr = { name = "見習いくん", icon = "👦", max = 1, cost = list({ 12000 }) },
+	gun = { cat = "tool", name = "ふわふわ銃", icon = "🔫", max = 15, cost = geo(40, 1.55) },
+	tub = { cat = "tool", name = "鞣し桶", icon = "🛁", max = 12, cost = geo(60, 1.6) },
+	dye = { cat = "tool", name = "染料セット", icon = "🎨", max = 6, cost = list({ 150, 500, 1500, 4000, 10000, 25000 }) },
+	knife = { cat = "tool", name = "革包丁", icon = "🔪", max = 15, cost = geo(80, 1.6) },
+	machine = { cat = "tool", name = "ミシン", icon = "🧵", max = 8, cost = list({ 500, 3000, 9000, 22000, 50000, 110000, 240000, 500000 }) },
+	bench2 = { cat = "shop", name = "作業場②", icon = "🪑", max = 1, cost = list({ 1200 }) },
+	shelf = { cat = "shop", name = "陳列棚", icon = "🛍", max = 4, cost = list({ 300, 1200, 4000, 12000 }) },
+	ad = { cat = "shop", name = "お店の宣伝", icon = "📣", max = 12, cost = geo(120, 1.65) },
+	belt1 = { cat = "auto", name = "ベルト①　鞣し→染め", icon = "⚙", max = 1, cost = list({ 800 }) },
+	belt2 = { cat = "auto", name = "ベルト②　干し場→作業場", icon = "⚙", max = 1, cost = list({ 2500 }) },
+	belt3 = { cat = "auto", name = "ベルト③　作業場→棚", icon = "⚙", max = 1, cost = list({ 6000 }) },
+	appr = { cat = "staff", name = "見習いくん", icon = "👦", max = 1, cost = list({ 12000 }) },
+	clerk = { cat = "staff", name = "店番さん", icon = "🙋", max = 1, cost = list({ 4000 }) },
+}
+-- 道具屋の タブ
+C.UP_TABS = {
+	{ k = "tool", name = "道具" },
+	{ k = "shop", name = "お店" },
+	{ k = "auto", name = "ベルト" },
+	{ k = "staff", name = "やとう" },
 }
 
 function C.gunDmg(lv)
@@ -256,6 +264,8 @@ function C.upEffect(k, lv)
 		return "製品が 自動で 棚へ"
 	elseif k == "appr" then
 		return "ぬけがらを 自動で 桶に 入れてくれる"
+	elseif k == "clerk" then
+		return "売上を 自動で 回収してくれる"
 	end
 	return ""
 end

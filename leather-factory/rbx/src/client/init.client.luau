@@ -231,7 +231,7 @@ local function fitText(l, max)
 	return l
 end
 
-local verL = txt(ui, "v6", UDim2.fromOffset(40, 12), UDim2.new(0, 6, 1, -4), 9, CREAM, Vector2.new(0, 1))
+local verL = txt(ui, "v7", UDim2.fromOffset(40, 12), UDim2.new(0, 6, 1, -4), 9, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.45
 
@@ -355,10 +355,37 @@ muteB.MouseButton1Click:Connect(function()
 end)
 
 -- ================= モーダル（道具屋・染め・作る） =================
-local dim = frame(ui, UDim2.fromScale(1, 1), UDim2.new(), Color3.new(0, 0, 0))
+-- 画面ぜんぶ（上の Roblox ボタンの 帯や 左右の すきまも）を 暗くする 専用の 層
+local mgui = Instance.new("ScreenGui")
+mgui.Name = "LeatherModal"
+mgui.ResetOnSpawn = false
+mgui.IgnoreGuiInset = true
+pcall(function()
+	mgui.ScreenInsets = Enum.ScreenInsets.None
+end)
+mgui.ClipToDeviceSafeArea = false
+mgui.DisplayOrder = 10
+mgui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+mgui.Parent = me.PlayerGui
+local dim = frame(mgui, UDim2.fromScale(1, 1), UDim2.new(), Color3.new(0, 0, 0))
 dim.BackgroundTransparency = 0.45
 dim.Visible = false
-dim.ZIndex = 5
+-- パネルは ふだんの 画面と 同じ 大きさの わくに 置く（安全な 範囲の 中）
+local mui = Instance.new("Frame")
+mui.BackgroundTransparency = 1
+mui.Parent = mgui
+local muis = Instance.new("UIScale")
+muis.Parent = mui
+local function mfit()
+	local k = uis.Scale
+	mui.Size = UDim2.fromOffset(ui.AbsoluteSize.X / k, ui.AbsoluteSize.Y / k)
+	mui.Position = UDim2.fromOffset(ui.AbsolutePosition.X - mgui.AbsolutePosition.X, ui.AbsolutePosition.Y - mgui.AbsolutePosition.Y)
+	muis.Scale = k
+end
+ui:GetPropertyChangedSignal("AbsoluteSize"):Connect(mfit)
+ui:GetPropertyChangedSignal("AbsolutePosition"):Connect(mfit)
+mgui:GetPropertyChangedSignal("AbsoluteSize"):Connect(mfit)
+mfit()
 local modal = nil
 local function closeModal()
 	if modal then
@@ -371,7 +398,8 @@ local function openModal(title, w, h)
 	closeModal()
 	sfx("sfx_open", 0.45)
 	dim.Visible = true
-	local p = panel(ui, UDim2.fromOffset(w, h), UDim2.new(0.5, 0, 0, 8 + h / 2), Vector2.new(0.5, 0.5))
+	mfit()
+	local p = panel(mui, UDim2.fromOffset(w, h), UDim2.new(0.5, 0, 0, 8 + h / 2), Vector2.new(0.5, 0.5))
 	p.ZIndex = 6
 	p.Active = true
 	txt(p, title, UDim2.new(1, -80, 0, 40), UDim2.fromOffset(40, 10), 27, GOLD)
@@ -439,46 +467,80 @@ local function refreshShop()
 		end
 	end
 end
+-- 強化の アイコン（絵が まだ ないものは 絵文字）
+local UP_IMG = { tub = "icTan", dye = "icDye", machine = "icSew", gun = "icGun", knife = "icKnife", bench2 = "icBench", shelf = "icShelf", ad = "icAd", belt1 = "icBelt", belt2 = "icBelt", belt3 = "icBelt", appr = "icAppr", clerk = "icClerk" }
+local shopTab = "tool"
 local function openShop()
-	local p = openModal("🔧 道具屋", 720, 396)
-	local sf = Instance.new("ScrollingFrame")
-	sf.Size = UDim2.new(1, -44, 1, -82)
-	sf.Position = UDim2.fromOffset(22, 60)
-	sf.BackgroundTransparency = 1
-	sf.ScrollBarThickness = 8
-	sf.BorderSizePixel = 0
-	sf.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	sf.CanvasSize = UDim2.new()
-	sf.ZIndex = 7
-	sf.Parent = p
-	local g = Instance.new("UIGridLayout")
-	g.CellSize = UDim2.fromOffset(328, 112)
-	g.CellPadding = UDim2.fromOffset(10, 10)
-	g.SortOrder = Enum.SortOrder.LayoutOrder
-	g.Parent = sf
-	shopCards = {}
-	for i, k in Cfg.UP_ORDER do
-		local def = Cfg.UP[k]
-		local c = frame(sf, UDim2.new(), UDim2.new(), BROWN2)
-		c.LayoutOrder = i
-		round(c, 14)
-		cardLook(c)
-		local nm = txt(c, def.icon .. " " .. def.name, UDim2.fromOffset(210, 28), UDim2.fromOffset(12, 6), 20, CREAM)
-		nm.TextXAlignment = Enum.TextXAlignment.Left
-		local lv = txt(c, "", UDim2.fromOffset(120, 22), UDim2.fromOffset(12, 34), 16, GOLD)
-		lv.TextXAlignment = Enum.TextXAlignment.Left
-		local now = fitText(txt(c, "", UDim2.fromOffset(212, 22), UDim2.fromOffset(12, 58), 15, Color3.fromRGB(235, 225, 205)), 15)
-		now.TextXAlignment = Enum.TextXAlignment.Left
-		local nxt = fitText(txt(c, "", UDim2.fromOffset(212, 24), UDim2.fromOffset(12, 82), 16, Color3.fromRGB(170, 245, 170)), 16)
-		nxt.TextXAlignment = Enum.TextXAlignment.Left
-		local b, bl = btn(c, "", UDim2.fromOffset(96, 54), UDim2.new(1, -10, 0.5, 0), GREEN, Vector2.new(1, 0.5), 19)
-		b.MouseButton1Click:Connect(function()
-			sfx("sfx_tap", 0.4)
-			R.Req:FireServer({ t = "buy", k = k })
-		end)
-		shopCards[k] = { lv = lv, now = now, nxt = nxt, b = b, bl = bl }
+	local p = openModal("道具屋", 780, 400)
+	img(p, "uiShop", UDim2.fromOffset(40, 40), UDim2.new(0.5, -82, 0, 10))
+	local body = frame(p, UDim2.new(1, 0, 1, -54), UDim2.fromOffset(0, 54), BROWN)
+	body.BackgroundTransparency = 1
+	local function draw()
+		body:ClearAllChildren()
+		shopCards = {}
+		-- タブ
+		local tw = 150
+		for i, t in Cfg.UP_TABS do
+			local on = t.k == shopTab
+			local b = btn(body, t.name, UDim2.fromOffset(tw, 38), UDim2.new(0.5, (i - 2.5) * (tw + 10), 0, 0), on and GREEN or BROWN2, Vector2.new(0.5, 0), on and 20 or 18)
+			b.MouseButton1Click:Connect(function()
+				if shopTab ~= t.k then
+					sfx("sfx_tap", 0.4)
+					shopTab = t.k
+					draw()
+				end
+			end)
+		end
+		local sf = Instance.new("ScrollingFrame")
+		sf.Size = UDim2.new(1, -48, 1, -76)
+		sf.Position = UDim2.fromOffset(24, 48)
+		sf.BackgroundTransparency = 1
+		sf.ScrollBarThickness = 8
+		sf.BorderSizePixel = 0
+		sf.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		sf.CanvasSize = UDim2.new()
+		sf.Parent = body
+		local pad = Instance.new("UIPadding")
+		pad.PaddingTop = UDim.new(0, 4)
+		pad.PaddingLeft = UDim.new(0, 2)
+		pad.Parent = sf
+		local g = Instance.new("UIGridLayout")
+		g.CellSize = UDim2.fromOffset(352, 108)
+		g.CellPadding = UDim2.fromOffset(10, 10)
+		g.SortOrder = Enum.SortOrder.LayoutOrder
+		g.Parent = sf
+		for i, k in Cfg.UP_ORDER do
+			local def = Cfg.UP[k]
+			if def.cat == shopTab or (shopTab == "tool" and not def.cat) then
+				local c = frame(sf, UDim2.new(), UDim2.new(), BROWN2)
+				c.LayoutOrder = i
+				round(c, 14)
+				cardLook(c)
+				local key = UP_IMG[k]
+				if key and Img[key] then
+					img(c, key, UDim2.fromOffset(62, 62), UDim2.new(0, 8, 0.5, 0), Vector2.new(0, 0.5))
+				else
+					txt(c, def.icon, UDim2.fromOffset(62, 62), UDim2.new(0, 8, 0.5, 0), 38, CREAM, Vector2.new(0, 0.5))
+				end
+				local nm = fitText(txt(c, def.name, UDim2.fromOffset(170, 26), UDim2.fromOffset(78, 6), 19, CREAM), 19)
+				nm.TextXAlignment = Enum.TextXAlignment.Left
+				local lv = txt(c, "", UDim2.fromOffset(120, 20), UDim2.fromOffset(78, 32), 15, GOLD)
+				lv.TextXAlignment = Enum.TextXAlignment.Left
+				local now = fitText(txt(c, "", UDim2.fromOffset(170, 22), UDim2.fromOffset(78, 54), 15, Color3.fromRGB(235, 225, 205)), 15)
+				now.TextXAlignment = Enum.TextXAlignment.Left
+				local nxt = fitText(txt(c, "", UDim2.fromOffset(170, 24), UDim2.fromOffset(78, 78), 16, Color3.fromRGB(170, 245, 170)), 16)
+				nxt.TextXAlignment = Enum.TextXAlignment.Left
+				local b, bl = btn(c, "", UDim2.fromOffset(96, 54), UDim2.new(1, -10, 0.5, 0), GREEN, Vector2.new(1, 0.5), 19)
+				b.MouseButton1Click:Connect(function()
+					sfx("sfx_tap", 0.4)
+					R.Req:FireServer({ t = "buy", k = k })
+				end)
+				shopCards[k] = { lv = lv, now = now, nxt = nxt, b = b, bl = bl }
+			end
+		end
+		refreshShop()
 	end
-	refreshShop()
+	draw()
 end
 shopB.MouseButton1Click:Connect(openShop)
 
@@ -1101,7 +1163,8 @@ local function refresh()
 		r.n.Text = tostring(c[k])
 		r.bg.BackgroundColor3 = c[k] > 0 and Color3.fromRGB(150, 100, 60) or BROWN
 	end
-	if modal and next(shopCards) and shopCards.gun and shopCards.gun.b.Parent then
+	local _, anyCard = next(shopCards)
+	if modal and anyCard and anyCard.b.Parent then
 		refreshShop()
 	end
 end
