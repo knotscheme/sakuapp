@@ -269,6 +269,14 @@ local function onCharacter(plr: Player, char: Model)
 	local hum = char:WaitForChild("Humanoid", 10) :: Humanoid?
 	if hum then
 		hum.BreakJointsOnDeath = false
+		-- 自動ロードを切っているので、倒れたら自分で出し直す
+		hum.Died:Connect(function()
+			task.delay(Players.RespawnTime, function()
+				if plr.Parent and plr.Character == char then
+					plr:LoadCharacter()
+				end
+			end)
+		end)
 	end
 	task.defer(function()
 		local m, p = match:participantOf(plr)
@@ -280,13 +288,16 @@ local function onCharacter(plr: Player, char: Model)
 	end)
 end
 
-Players.PlayerAdded:Connect(function(plr)
+local function onPlayer(plr: Player)
 	plr.CharacterAdded:Connect(function(c)
 		onCharacter(plr, c)
 	end)
-	if plr.Character then
-		onCharacter(plr, plr.Character)
-	end
+	-- ロビーができてからキャラを出す（空から落ちないように）
+	task.spawn(function()
+		if plr.Parent and not plr.Character then
+			plr:LoadCharacter()
+		end
+	end)
 	local sess = data:load(plr)
 	if sess and plr.Parent then
 		local p = sess.profile
@@ -304,7 +315,13 @@ Players.PlayerAdded:Connect(function(plr)
 			net:fire(plr, "Notice", { text = "データの読みこみに失敗したので、今回は記録が保存されません。入り直すと直ることがあります。" })
 		end
 	end
-end)
+end
+
+Players.PlayerAdded:Connect(onPlayer)
+-- ワールドを作っている間に入ってきた人も拾う
+for _, plr in Players:GetPlayers() do
+	task.spawn(onPlayer, plr)
+end
 
 Players.PlayerRemoving:Connect(function(plr)
 	rooms:leave(plr)

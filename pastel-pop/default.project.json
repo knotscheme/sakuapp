@@ -52,7 +52,7 @@
       }
     },
     "Players": {
-      "$properties": { "CharacterAutoLoads": true, "RespawnTime": 2 }
+      "$properties": { "CharacterAutoLoads": false, "RespawnTime": 2 }
     },
     "Workspace": {
       "$properties": { "StreamingEnabled": false, "Gravity": 170 }
