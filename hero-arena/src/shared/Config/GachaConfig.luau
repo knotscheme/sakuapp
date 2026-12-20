@@ -100,15 +100,17 @@ function GachaConfig.roll(rng: Random, minRarity: number?): Item
 		end
 	end
 	local x = rng:NextNumber() * sum
+	local last = GachaConfig.Items[#GachaConfig.Items]
 	for _, it in GachaConfig.Items do
 		if it.Rarity >= lo then
+			last = it
 			x -= it.Weight
 			if x < 0 then
 				return it
 			end
 		end
 	end
-	return GachaConfig.Items[#GachaConfig.Items]
+	return last
 end
 
 -- 今日の 番号（日本時間で 日が かわる）

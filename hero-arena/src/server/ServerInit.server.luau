@@ -14,6 +14,8 @@ local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageCon
 local RemoteRegistry = require(Shared:WaitForChild("Remotes"):WaitForChild("RemoteRegistry"))
 local Mutation = require(Shared:WaitForChild("Mutation"))
 local CosmeticConfig = require(Shared:WaitForChild("Config"):WaitForChild("CosmeticConfig"))
+local GachaConfig = require(Shared:WaitForChild("Config"):WaitForChild("GachaConfig"))
+local Gear = require(Shared:WaitForChild("Gear"))
 
 local Services = script.Parent:WaitForChild("Services")
 local DataService = require(Services:WaitForChild("DataService"))
@@ -22,6 +24,8 @@ local FighterService = require(Services:WaitForChild("FighterService"))
 local BotService = require(Services:WaitForChild("BotService"))
 local MatchService = require(Services:WaitForChild("MatchService"))
 local RoomService = require(Services:WaitForChild("RoomService"))
+local GachaService = require(Services:WaitForChild("GachaService"))
+local gacha = GachaService.new()
 
 -- たたかう人どうしは すりぬける
 pcall(function()
@@ -147,6 +151,22 @@ do
 	end
 end
 
+-- ガチャの 見た目そうびを つける（キャラ ＋ わざの 見た目）
+local function applyLook(plr: Player)
+	local p = data:get(plr)
+	local f = fighters:get(plr)
+	if not p then
+		return
+	end
+	local look = GachaService.look(p)
+	if f then
+		(f :: any).look = look
+	end
+	if plr.Character then
+		Gear.apply(plr.Character, look)
+	end
+end
+
 -- キャラの じゅんび（毎回 出るたび）
 local function setupCharacter(plr: Player, char: Model)
 	local f = fighters:get(plr)
@@ -195,6 +215,7 @@ local function setupCharacter(plr: Player, char: Model)
 	end
 	if f then
 		Mutation.apply(char, f.job)
+		applyLook(plr)
 		task.defer(function()
 			if fighters:get(plr) == f and not f.out then
 				fighters:respawn(f)
@@ -204,7 +225,7 @@ local function setupCharacter(plr: Player, char: Model)
 end
 
 local function profileView(p: any)
-	return { Coins = p.Coins, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, Quests = p.Quests }
+	return { Coins = p.Coins, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()) }
 end
 
 -- ランキング（プレイヤー一覧の となりに 出る）
@@ -280,6 +301,7 @@ local function onPlayerAdded(plr: Player)
 	if plr.Character then
 		CosmeticConfig.applyAura(plr.Character, prof.Aura)
 	end
+	applyLook(plr)
 	net:fire(plr, "ProfileChanged", profileView(prof))
 end
 Players.PlayerAdded:Connect(onPlayerAdded)
@@ -317,6 +339,7 @@ applyJob = function(plr: Player, p: any, f: any, id: string)
 			hum.WalkSpeed = GameConfig.Move.WalkSpeed * job.Speed
 		end
 	end
+	applyLook(plr)
 	net:fire(plr, "ProfileChanged", { Job = id })
 end
 
@@ -452,7 +475,7 @@ net:on("BuyAura", function(plr, id: string)
 	if not p then
 		return { ok = false, err = "LOADING" }
 	end
-	if not a then
+	if not a or a.Gacha then
 		return { ok = false, err = "BAD_ITEM" }
 	end
 	if p.OwnedAuras[id] then
@@ -484,6 +507,61 @@ net:on("EquipAura", function(plr, id: string)
 	if plr.Character then
 		CosmeticConfig.applyAura(plr.Character, id)
 	end
+	return { ok = true, profile = profileView(p) }
+end)
+
+----------------------------------------------------------------- ガチャ
+local function gachaReply(plr: Player, p: any, ok: boolean, res: any)
+	if not ok then
+		return { ok = false, err = res }
+	end
+	data:markDirty(plr)
+	-- ★5 は サーバーの みんなに おしらせ
+	for _, r in res do
+		local it = GachaConfig.get(r.id)
+		if it and it.Rarity >= 5 then
+			net:fireAll("GachaNews", { name = plr.DisplayName, id = it.Id, userId = plr.UserId })
+		end
+		if it and it.Kind == "aura" and r.new and p.Aura == "none" then
+			p.Aura = it.Ref
+			if plr.Character then
+				CosmeticConfig.applyAura(plr.Character, p.Aura)
+			end
+		end
+	end
+	applyLook(plr)
+	return { ok = true, results = res, profile = profileView(p) }
+end
+
+net:on("GachaPull", function(plr, mode: string)
+	local p = data:get(plr)
+	if not p then
+		return { ok = false, err = "LOADING" }
+	end
+	local ok, res = gacha:pull(p, mode)
+	return gachaReply(plr, p, ok, res)
+end)
+
+net:on("GachaPity", function(plr, id: string)
+	local p = data:get(plr)
+	if not p then
+		return { ok = false, err = "LOADING" }
+	end
+	local ok, res = gacha:claimPity(p, id)
+	return gachaReply(plr, p, ok, res)
+end)
+
+net:on("GachaEquip", function(plr, slot: string, id: string)
+	local p = data:get(plr)
+	if not p then
+		return { ok = false, err = "LOADING" }
+	end
+	local ok, err = gacha:equip(p, slot, id)
+	if not ok then
+		return { ok = false, err = err }
+	end
+	data:markDirty(plr)
+	applyLook(plr)
 	return { ok = true, profile = profileView(p) }
 end)
 

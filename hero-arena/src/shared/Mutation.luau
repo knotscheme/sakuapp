@@ -267,29 +267,252 @@ function Build.rock(m: Model, char: Model)
 	end
 end
 
--- かぜ ウインド：足と うでに 風の わ・マフラー
+-- かぜ ウインド：せなかに 風の 刃の つばさ・うでに 竜巻の リング・足に 小さな はね・たなびく マフラー
 function Build.wind(m: Model, char: Model)
-	local W = rgb(120, 255, 210)
-	for _, n in { "RightLowerLeg", "LeftLowerLeg", "Right Leg", "Left Leg", "RightLowerArm", "LeftLowerArm" } do
+	local W = rgb(110, 255, 205)
+	local DEEP = rgb(20, 150, 140)
+	local WHITE = rgb(235, 255, 250)
+	local tor = find(char, { "UpperTorso", "Torso" })
+	if tor then
+		local back = tor.Size.Z / 2 + 0.15
+		-- 風の 刃の つばさ（左右 3まいずつ、上に むかって ひろがる）
+		for _, sx in { -1, 1 } do
+			for i = 0, 2 do
+				local len = 2.3 - i * 0.45
+				local cf = CFrame.new(sx * 0.35, 0.45 - i * 0.25, back + 0.1) * CFrame.Angles(math.rad(-12), math.rad(sx * 18), math.rad(sx * (58 - i * 26))) * CFrame.new(0, len / 2, 0)
+				local blade = mk(m, tor, Vector3.new(0.1, len, 0.55), cf, i == 0 and WHITE or W, Enum.Material.Glass, nil, "Wedge")
+				blade.Transparency = 0.15
+				mk(m, tor, Vector3.new(0.12, len * 0.92, 0.12), cf * CFrame.new(0, 0, -0.22), DEEP, Enum.Material.Neon).Transparency = 0.1
+			end
+		end
+		-- 首の マフラー ＋ うしろへ たなびく 2本
+		mk(m, tor, Vector3.new(tor.Size.X * 0.85, 0.4, tor.Size.Z + 0.35), CFrame.new(0, tor.Size.Y / 2 - 0.05, 0), DEEP, Enum.Material.SmoothPlastic)
+		for k, sx in { -1, 1 } do
+			for i = 0, 3 do
+				local w = 0.42 - i * 0.07
+				mk(m, tor, Vector3.new(w, 0.12, 0.75), CFrame.new(sx * 0.18, tor.Size.Y / 2 - 0.15 - i * 0.05 + k * 0.05, back + 0.35 + i * 0.62) * CFrame.Angles(math.rad(-8 - i * 6), math.rad(sx * 6), 0), i == 3 and W or DEEP, i == 3 and Enum.Material.Neon or Enum.Material.SmoothPlastic)
+			end
+		end
+		-- むねの 風の コア
+		local core = mk(m, tor, Vector3.new(0.55, 0.55, 0.2), CFrame.new(0, 0.15, -tor.Size.Z / 2 - 0.08) * CFrame.Angles(0, 0, math.rad(45)), W, Enum.Material.Neon)
+		core.Transparency = 0.1
+	end
+	-- うでの 竜巻（ななめの 細い リングを 3本 かさねる）
+	for _, n in { "RightLowerArm", "LeftLowerArm", "Right Arm", "Left Arm" } do
 		local a = find(char, { n })
 		if a then
-			local r = mk(m, a, Vector3.new(0.1, 1.6, 1.6), CFrame.new(0, -a.Size.Y * 0.2, 0) * CFrame.Angles(0, 0, math.rad(90)), W, Enum.Material.ForceField, Enum.PartType.Cylinder)
-			r.Transparency = 0.2
+			local y = a.Size.Y > 1.5 and -a.Size.Y * 0.25 or 0
+			for i = 0, 2 do
+				local d = 1.25 + i * 0.22
+				local r = mk(m, a, Vector3.new(0.06, d, d), CFrame.new(0, y + (i - 1) * 0.22, 0) * CFrame.Angles(math.rad(i * 25 - 25), math.rad(i * 60), math.rad(90)), i == 1 and WHITE or W, Enum.Material.Neon, Enum.PartType.Cylinder)
+				r.Transparency = 0.45 + i * 0.1
+			end
+		end
+	end
+	-- 足首の 小さな はね
+	for _, n in { "RightFoot", "LeftFoot", "Right Leg", "Left Leg" } do
+		local a = find(char, { n })
+		if a then
+			local y = a.Size.Y > 1.5 and -a.Size.Y / 2 + 0.6 or 0.15
+			for _, sx in { -1, 1 } do
+				mk(m, a, Vector3.new(0.08, 0.7, 0.45), CFrame.new(sx * (a.Size.X / 2 + 0.05), y, 0.15) * CFrame.Angles(math.rad(-40), 0, math.rad(sx * 20)), WHITE, Enum.Material.Glass, nil, "Wedge").Transparency = 0.1
+			end
+		end
+	end
+	-- 頭の よこへ ながれる ヒレ
+	local head = find(char, { "Head" })
+	if head then
+		local sz = head.Size.Y
+		for _, sx in { -1, 1 } do
+			mk(m, head, Vector3.new(0.08 * sz, 0.35 * sz, 0.7 * sz), CFrame.new(sx * 0.52 * sz, 0.1 * sz, 0.25 * sz) * CFrame.Angles(math.rad(-25), 0, 0), W, Enum.Material.Neon, nil, "Wedge").Transparency = 0.1
+		end
+	end
+	-- 足もとに ゆるい 風の すじ
+	local root = find(char, { "HumanoidRootPart" })
+	if root then
+		local at = Instance.new("Attachment")
+		at.Name = "HA_WindAt"
+		at.Position = Vector3.new(0, -2.4, 0)
+		at.Parent = root
+		local pe = Instance.new("ParticleEmitter")
+		pe.Name = "HA_Wind"
+		pe.Color = ColorSequence.new(WHITE, W)
+		pe.LightEmission = 0.6
+		pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.12), NumberSequenceKeypoint.new(1, 0) })
+		pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(1, 1) })
+		pe.Lifetime = NumberRange.new(0.4, 0.7)
+		pe.Speed = NumberRange.new(4, 8)
+		pe.SpreadAngle = Vector2.new(180, 20)
+		pe.Rate = 12
+		pe.Parent = at
+		local tag = Instance.new("ObjectValue")
+		tag.Name = "HA_Extra"
+		tag.Value = at
+		tag.Parent = m
+	end
+end
+
+-- ギャラクシー：ほしぞらの よろい・白い バイザー・まわる 3つの わく星
+function Build.galaxy(m: Model, char: Model)
+	local NAVY = rgb(40, 25, 90)
+	local GOLD = rgb(240, 190, 70)
+	local SILVER = rgb(210, 215, 230)
+	local CY = rgb(110, 230, 255)
+	local head = find(char, { "Head" })
+	if head then
+		local sz = head.Size.Y
+		local helm = mk(m, head, Vector3.new(1.18 * sz, 1.08 * sz, 1.15 * sz), CFrame.new(0, 0.05 * sz, 0), NAVY, Enum.Material.Glass, Enum.PartType.Ball)
+		helm.Transparency = 0.1
+		mk(m, head, Vector3.new(0.85 * sz, 0.18 * sz, 0.2 * sz), CFrame.new(0, 0.08 * sz, -0.52 * sz), rgb(240, 250, 255), Enum.Material.Neon)
+		mk(m, head, Vector3.new(0.12 * sz, 0.5 * sz, 0.9 * sz), CFrame.new(0, 0.5 * sz, 0), SILVER, Enum.Material.Metal)
+	end
+	local tor = find(char, { "UpperTorso", "Torso" })
+	if tor then
+		mk(m, tor, Vector3.new(tor.Size.X + 0.15, 0.45, tor.Size.Z + 0.25), CFrame.new(0, tor.Size.Y / 2 - 0.15, 0), SILVER, Enum.Material.Metal)
+		mk(m, tor, Vector3.new(0.7, 0.35, 0.2), CFrame.new(0, tor.Size.Y / 2 - 0.45, -tor.Size.Z / 2 - 0.12) * CFrame.Angles(0, 0, math.rad(45)), GOLD, Enum.Material.Metal)
+		-- 星座の 線
+		for i, v in { { -0.35, 0.1, 30 }, { 0.2, -0.15, -40 }, { 0.05, 0.35, 75 } } do
+			mk(m, tor, Vector3.new(0.06, 0.6, 0.06), CFrame.new(v[1], v[2], -tor.Size.Z / 2 - 0.04) * CFrame.Angles(0, 0, math.rad(v[3])), CY, Enum.Material.Neon)
+			mk(m, tor, Vector3.new(0.16, 0.16, 0.16), CFrame.new(v[1], v[2] + 0.3, -tor.Size.Z / 2 - 0.06), rgb(255, 255, 255), Enum.Material.Neon, Enum.PartType.Ball)
+		end
+		-- まわる わく星（サーバーは 置くだけ。見る人の 画面で まわす：HA_Orbit）
+		local colors = { rgb(240, 120, 220), rgb(110, 190, 255), rgb(255, 180, 70) }
+		for i, c in colors do
+			local pl = mk(m, tor, Vector3.new(0.55, 0.55, 0.55), CFrame.new(math.cos(i * 2.1) * 2.2, (i - 2) * 0.6, math.sin(i * 2.1) * 2.2), c, Enum.Material.Neon, Enum.PartType.Ball)
+			pl.Name = "HA_Orbit"
+			pl:SetAttribute("Phase", i * 2.1)
+			pl:SetAttribute("H", (i - 2) * 0.6)
+			-- 見る人の 画面で C0 を うごかして まわす
+			local wc = pl:FindFirstChildOfClass("WeldConstraint")
+			if wc then
+				wc:Destroy()
+			end
+			local w = Instance.new("Weld")
+			w.Name = "OrbitWeld"
+			w.Part0 = tor
+			w.Part1 = pl
+			w.C0 = CFrame.new(math.cos(i * 2.1) * 2.2, (i - 2) * 0.6, math.sin(i * 2.1) * 2.2)
+			w.Parent = pl
+			local ring = mk(m, pl, Vector3.new(0.05, 1, 1), CFrame.Angles(0, 0, math.rad(70)), rgb(255, 255, 255), Enum.Material.Neon, Enum.PartType.Cylinder)
+			ring.Transparency = 0.5
+		end
+	end
+	for _, h in hands(char) do
+		local base = bottomOf(h)
+		mk(m, h, Vector3.new(h.Size.X + 0.3, 0.55, h.Size.Z + 0.3), base * CFrame.new(0, 0.25, 0), GOLD, Enum.Material.Metal)
+		local g = mk(m, h, Vector3.new(0.7, 0.7, 0.7), base * CFrame.new(0, -0.4, 0), rgb(200, 120, 255), Enum.Material.Neon, Enum.PartType.Ball)
+		g.Transparency = 0.35
+	end
+	for _, n in { "RightLowerLeg", "LeftLowerLeg", "Right Leg", "Left Leg" } do
+		local a = find(char, { n })
+		if a then
+			mk(m, a, Vector3.new(a.Size.X + 0.25, a.Size.Y * 0.55, a.Size.Z + 0.25), CFrame.new(0, -a.Size.Y * 0.18, 0), SILVER, Enum.Material.Metal)
+			mk(m, a, Vector3.new(a.Size.X + 0.3, 0.14, a.Size.Z + 0.3), CFrame.new(0, a.Size.Y * 0.12, 0), GOLD, Enum.Material.Metal)
+		end
+	end
+	local root = find(char, { "HumanoidRootPart" })
+	if root then
+		local sp = Instance.new("ParticleEmitter")
+		sp.Name = "HA_Stars"
+		sp.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		sp.Color = ColorSequence.new(rgb(255, 255, 255), rgb(180, 140, 255))
+		sp.LightEmission = 1
+		sp.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(1, 0) })
+		sp.Lifetime = NumberRange.new(0.6, 1)
+		sp.Speed = NumberRange.new(0.5, 1.5)
+		sp.SpreadAngle = Vector2.new(180, 180)
+		sp.Rate = 10
+		sp.Parent = root
+		local tag = Instance.new("ObjectValue")
+		tag.Name = "HA_Extra"
+		tag.Value = sp
+		tag.Parent = m
+	end
+end
+
+-- シャドウ：くろい からだ・むらさきの 目と りんかく・たなびく スカーフ・足もとの 影の ほのお
+function Build.shadow(m: Model, char: Model)
+	local BLACK = rgb(18, 12, 26)
+	local VIO = rgb(190, 90, 255)
+	local SCARF = rgb(90, 40, 130)
+	-- からだを 黒く（見た目だけ。元の 色は もどせるよう 属性に のこす）
+	for _, d in char:GetChildren() do
+		if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" then
+			if d:GetAttribute("HA_OrigColor") == nil then
+				d:SetAttribute("HA_OrigColor", d.Color)
+			end
+			d.Color = BLACK
+		end
+	end
+	local hl = Instance.new("Highlight")
+	hl.Name = "HA_ShadowHL"
+	hl.FillTransparency = 1
+	hl.OutlineColor = VIO
+	hl.OutlineTransparency = 0.1
+	hl.DepthMode = Enum.HighlightDepthMode.Occluded
+	hl.Adornee = char
+	hl.Parent = m
+	local head = find(char, { "Head" })
+	if head then
+		local sz = head.Size.Y
+		local mask = mk(m, head, Vector3.new(1.12 * sz, 1.08 * sz, 1.12 * sz), CFrame.new(0, 0.03 * sz, 0), BLACK, Enum.Material.SmoothPlastic, Enum.PartType.Ball)
+		mask.Name = "Mask"
+		for _, sx in { -1, 1 } do
+			mk(m, head, Vector3.new(0.3 * sz, 0.1 * sz, 0.1 * sz), CFrame.new(sx * 0.2 * sz, 0.1 * sz, -0.53 * sz) * CFrame.Angles(0, 0, math.rad(sx * -14)), VIO, Enum.Material.Neon, nil, "Wedge")
 		end
 	end
 	local tor = find(char, { "UpperTorso", "Torso" })
 	if tor then
-		mk(m, tor, Vector3.new(tor.Size.X + 0.2, 0.35, tor.Size.Z + 0.2), CFrame.new(0, tor.Size.Y / 2 - 0.1, 0), W, Enum.Material.SmoothPlastic)
-		for i = 0, 2 do
-			mk(m, tor, Vector3.new(0.5 - i * 0.1, 0.25, 0.9), CFrame.new(0.3, tor.Size.Y / 2 - 0.25 - i * 0.2, tor.Size.Z / 2 + 0.35 + i * 0.5) * CFrame.Angles(math.rad(-15), 0, 0), W, Enum.Material.SmoothPlastic)
+		mk(m, tor, Vector3.new(tor.Size.X * 0.9, 0.45, tor.Size.Z + 0.35), CFrame.new(0, tor.Size.Y / 2 - 0.05, 0), SCARF, Enum.Material.Fabric)
+		for i = 0, 3 do
+			mk(m, tor, Vector3.new(0.5 - i * 0.08, 0.12, 0.8), CFrame.new(0.25, tor.Size.Y / 2 - 0.15 - i * 0.12, tor.Size.Z / 2 + 0.4 + i * 0.68) * CFrame.Angles(math.rad(-12 - i * 8), math.rad(10), math.rad(i * 8)), i == 3 and VIO or SCARF, i == 3 and Enum.Material.Neon or Enum.Material.Fabric)
 		end
+		mk(m, tor, Vector3.new(0.08, tor.Size.Y * 0.8, 0.06), CFrame.new(0.25, 0, -tor.Size.Z / 2 - 0.03) * CFrame.Angles(0, 0, math.rad(30)), VIO, Enum.Material.Neon)
+	end
+	-- 足もとの 影の ほのお
+	local root = find(char, { "HumanoidRootPart" })
+	if root then
+		local at = Instance.new("Attachment")
+		at.Name = "HA_ShadowAt"
+		at.Position = Vector3.new(0, -2.6, 0)
+		at.Parent = root
+		local pe = Instance.new("ParticleEmitter")
+		pe.Name = "HA_ShadowFire"
+		pe.Texture = "rbxasset://textures/particles/fire_main.dds"
+		pe.Color = ColorSequence.new(rgb(150, 60, 230), rgb(20, 0, 40))
+		pe.LightEmission = 0.2
+		pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.1), NumberSequenceKeypoint.new(1, 0.2) })
+		pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
+		pe.Lifetime = NumberRange.new(0.35, 0.6)
+		pe.Speed = NumberRange.new(2, 5)
+		pe.SpreadAngle = Vector2.new(30, 30)
+		pe.EmissionDirection = Enum.NormalId.Top
+		pe.Rate = 35
+		pe.Parent = at
+		local tag = Instance.new("ObjectValue")
+		tag.Name = "HA_Extra"
+		tag.Value = at
+		tag.Parent = m
 	end
 end
 
 function Mutation.clear(char: Instance)
 	for _, c in char:GetChildren() do
 		if c:IsA("Model") and c.Name == "Mutation" then
+			for _, x in c:GetChildren() do
+				if x:IsA("ObjectValue") and x.Name == "HA_Extra" and x.Value then
+					x.Value:Destroy()
+				end
+			end
 			c:Destroy()
+		end
+		-- シャドウで 黒くした 色を もどす
+		if c:IsA("BasePart") then
+			local o = c:GetAttribute("HA_OrigColor")
+			if typeof(o) == "Color3" then
+				c.Color = o
+				c:SetAttribute("HA_OrigColor", nil)
+			end
 		end
 	end
 end

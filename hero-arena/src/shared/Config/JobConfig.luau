@@ -37,6 +37,8 @@ export type Job = {
 	Moves: { [string]: Move },
 	Elem: string?, -- 新タイプの エフェクトの 種類（goo / zap / vine / ice / rock / wind）
 	Locked: boolean?, -- ストーリーで かいほう
+	Gacha: boolean?, -- ガチャで 手に入る
+	Gacha: boolean?, -- ガチャで 手に入る
 	Unlock: string?,
 }
 
@@ -269,6 +271,58 @@ JobConfig.List = {
 			special3 = { Name = "ハリケーン", Startup = 0.22, Active = 0.12, Recovery = 0.45, Damage = 14, Base = 48, Growth = 106, Angle = 25, Hit = { X = 4.2, Y = 0.5, R = 4.2 }, Heavy = true, Fx = "bigRepel" },
 			recover = { Name = "そらとび", Startup = 0.06, Active = 0.25, Recovery = 0.38, Damage = 5, Base = 26, Growth = 36, Angle = 82, Hit = { X = 0.5, Y = 1.2, R = 3 }, SelfVel = { X = 10, Y = 95 }, Fx = "slashUp" },
 			ult = { Name = "テンペスト・ストーム", Startup = 0.42, Active = 0.3, Recovery = 0.5, Damage = 24, Base = 62, Growth = 118, Angle = 60, Hit = { X = 2, Y = 1.5, R = 10 }, Heavy = true, Fx = "ultMagnet" },
+		},
+	},
+	{
+		Id = "galaxy",
+		Name = "ギャラクシー",
+		Icon = "",
+		Desc = "宇宙の 変異。わく星と いん石を あやつり、とおくから せめる",
+		Color = Color3.fromRGB(150, 110, 255),
+		Weight = 95,
+		Speed = 1.0,
+		Stats = { Power = 4, Speed = 3, Weight = 3 },
+		Elem = "cosmic",
+		Locked = true,
+		Gacha = true,
+		Unlock = "ガチャ（★5）で 手に入る",
+		Moves = {
+			attack = { Name = "スター パンチ", Startup = 0.08, Active = 0.08, Recovery = 0.18, Damage = 4, Base = 20, Growth = 14, Angle = 32, Hit = { X = 3, Y = 0.5, R = 2.4 }, Fx = "punch" },
+			attack2 = { Name = "スター ストレート", Startup = 0.07, Active = 0.08, Recovery = 0.2, Damage = 5, Base = 22, Growth = 16, Angle = 30, Hit = { X = 3.1, Y = 0.5, R = 2.5 }, Fx = "punch2" },
+			attack3 = { Name = "コメット キック", Startup = 0.1, Active = 0.12, Recovery = 0.3, Damage = 8, Base = 30, Growth = 56, Angle = 40, Hit = { X = 3.4, Y = 0.4, R = 2.9 }, Lunge = 12, Fx = "kickSpin" },
+			side = { Name = "ワープ ストライク", Startup = 0.16, Active = 0.14, Recovery = 0.36, Damage = 13, Base = 36, Growth = 94, Angle = 36, Hit = { X = 2.5, Y = 0.5, R = 3 }, Lunge = 85, Heavy = true, Fx = "dash" },
+			up = { Name = "スター アッパー", Startup = 0.12, Active = 0.12, Recovery = 0.26, Damage = 10, Base = 32, Growth = 74, Angle = 88, Hit = { X = 1, Y = 3.2, R = 3 }, Fx = "punchUp" },
+			special = { Name = "プラネット ショット", Startup = 0.16, Active = 0, Recovery = 0.28, Damage = 7, Base = 26, Growth = 34, Angle = 30, Proj = { Speed = 66, Life = 1.1, Radius = 2 }, Fx = "fireball" },
+			special2 = { Name = "メテオ ショット", Startup = 0.12, Active = 0, Recovery = 0.3, Damage = 8, Base = 28, Growth = 40, Angle = 32, Proj = { Speed = 92, Life = 0.9, Radius = 1.7 }, Fx = "fireball" },
+			special3 = { Name = "ビッグ スター", Startup = 0.2, Active = 0, Recovery = 0.42, Damage = 14, Base = 42, Growth = 100, Angle = 40, Proj = { Speed = 52, Life = 1.2, Radius = 3.2 }, Heavy = true, Fx = "fireball" },
+			recover = { Name = "グラビティ ジャンプ", Startup = 0.06, Active = 0.25, Recovery = 0.4, Damage = 6, Base = 28, Growth = 40, Angle = 82, Hit = { X = 0.5, Y = 1.2, R = 3 }, SelfVel = { X = 8, Y = 92 }, Fx = "slashUp" },
+			ult = { Name = "スーパーノヴァ", Startup = 0.44, Active = 0.25, Recovery = 0.5, Damage = 26, Base = 64, Growth = 118, Angle = 55, Hit = { X = 3, Y = 1, R = 11 }, Heavy = true, Fx = "ultMagnet" },
+		},
+	},
+	{
+		Id = "shadow",
+		Name = "シャドウ",
+		Icon = "",
+		Desc = "影の 変異。とても はやく、影の 分身と いっしょに せめる",
+		Color = Color3.fromRGB(170, 70, 255),
+		Weight = 88,
+		Speed = 1.1,
+		Stats = { Power = 3, Speed = 5, Weight = 2 },
+		Elem = "shadow",
+		Locked = true,
+		Gacha = true,
+		Unlock = "ガチャ（★5）で 手に入る",
+		Moves = {
+			attack = { Name = "かげ ぎり", Startup = 0.06, Active = 0.08, Recovery = 0.15, Damage = 4, Base = 20, Growth = 13, Angle = 32, Hit = { X = 3, Y = 0.5, R = 2.4 }, Fx = "slash" },
+			attack2 = { Name = "かげ ぎり・かえし", Startup = 0.06, Active = 0.08, Recovery = 0.16, Damage = 4, Base = 20, Growth = 14, Angle = 30, Hit = { X = 3.1, Y = 0.5, R = 2.5 }, Fx = "slash2" },
+			attack3 = { Name = "やみ げり", Startup = 0.09, Active = 0.12, Recovery = 0.28, Damage = 7, Base = 30, Growth = 55, Angle = 40, Hit = { X = 3.3, Y = 0.5, R = 2.8 }, Lunge = 14, Fx = "kickSpin" },
+			side = { Name = "かげ つらぬき", Startup = 0.18, Active = 0.16, Recovery = 0.36, Damage = 13, Base = 36, Growth = 92, Angle = 34, Hit = { X = 2.6, Y = 0.5, R = 2.9 }, Lunge = 60, Heavy = true, Fx = "dash" },
+			up = { Name = "シャドウ アッパー", Startup = 0.1, Active = 0.12, Recovery = 0.24, Damage = 9, Base = 32, Growth = 72, Angle = 88, Hit = { X = 1, Y = 3.2, R = 2.9 }, Fx = "slashUp" },
+			special = { Name = "シャドウ ステップ", Startup = 0.1, Active = 0.18, Recovery = 0.3, Damage = 9, Base = 30, Growth = 55, Angle = 30, Hit = { X = 2.5, Y = 0.5, R = 2.8 }, Lunge = 78, Fx = "dash" },
+			special2 = { Name = "ぶんしん スピン", Startup = 0.1, Active = 0.2, Recovery = 0.3, Damage = 10, Base = 32, Growth = 64, Angle = 50, Hit = { X = 2, Y = 0.8, R = 3.6 }, Lunge = 24, Heavy = true, Fx = "spinClaw" },
+			special3 = { Name = "やみの ツメ", Startup = 0.18, Active = 0.14, Recovery = 0.42, Damage = 15, Base = 42, Growth = 102, Angle = 68, Hit = { X = 3, Y = -0.2, R = 3.8 }, Heavy = true, Fx = "slam" },
+			recover = { Name = "かげ わたり", Startup = 0.06, Active = 0.25, Recovery = 0.38, Damage = 6, Base = 28, Growth = 40, Angle = 82, Hit = { X = 0.5, Y = 1.2, R = 3 }, SelfVel = { X = 12, Y = 90 }, Fx = "slashUp" },
+			ult = { Name = "ナイトメア・パレード", Startup = 0.34, Active = 0.35, Recovery = 0.45, Damage = 25, Base = 62, Growth = 118, Angle = 45, Hit = { X = 4, Y = 0.5, R = 6 }, Lunge = 70, Heavy = true, Fx = "ultBeast" },
 		},
 	},
 }

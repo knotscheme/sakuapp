@@ -13,8 +13,10 @@ local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfi
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
 local CosmeticConfig = require(Shared:WaitForChild("Config"):WaitForChild("CosmeticConfig"))
+local GachaConfig = require(Shared:WaitForChild("Config"):WaitForChild("GachaConfig"))
 local Art = require(Shared:WaitForChild("Art"))
 local Style = require(script.Parent:WaitForChild("Style"))
+local GachaUI = require(script.Parent:WaitForChild("GachaUI"))
 
 local player = Players.LocalPlayer
 local rgb, new, corner, stroke, label, image, button, autoScale =
@@ -90,6 +92,7 @@ function UI.new(ctx: any)
 	self:_buildStory()
 	self:_buildQuests()
 	self:_buildEmotes()
+	self.gacha = GachaUI.new(self)
 	-- まどが ひらいて いる あいだは メニュー・クエストを かくす（かさならない）
 	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.talk.root, self.unlockUi.root } do
 		if w then
@@ -157,7 +160,7 @@ end
 ----------------------------------------------------------------- ロビーの メニュー（左）
 function UI:_buildMenu()
 	-- 右上に よこ ならび。ハンバーガーで たためる
-	local m = new("Frame", { Name = "Menu", Size = UDim2.fromOffset(500, 78), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, self.top - 6), BackgroundTransparency = 1 }, self.gui)
+	local m = new("Frame", { Name = "Menu", Size = UDim2.fromOffset(584, 78), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, self.top - 6), BackgroundTransparency = 1 }, self.gui)
 	autoScale(m, 760, 0.55, 1)
 	self.menu = m
 	local items = new("Frame", { Size = UDim2.new(1, -78, 1, 0), BackgroundTransparency = 1, ClipsDescendants = false }, m)
@@ -213,10 +216,22 @@ function UI:_buildMenu()
 	self.menuRoom = item(2, Art.Icon.trophy, "へや", RED, function()
 		self:openRooms()
 	end)
-	item(3, Art.Icon.gem, "ショップ", rgb(40, 120, 70), function()
+	local gb = item(3, Art.Char.galaxy or Art.UI.ic.dna, "ガチャ", rgb(30, 150, 90), function()
+		self:openGacha()
+	end)
+	local gIcon = (gb :: any).Icon :: ImageLabel
+	gIcon.Size = UDim2.fromOffset(60, 60)
+	gIcon.Position = UDim2.new(0.5, 0, 0, -8)
+	-- むりょうガチャが ひける ときの しるし
+	local fb = new("Frame", { Size = UDim2.fromOffset(46, 24), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 8, 0, -10), BackgroundColor3 = RED, Rotation = 10, Visible = false, ZIndex = 3 }, gb)
+	corner(fb, 8)
+	stroke(fb, 2, Color3.new(1, 1, 1))
+	label(fb, { Size = UDim2.fromScale(1, 1), Text = "FREE", Font = EN, ZIndex = 4 })
+	self.gachaBadge = fb
+	item(4, Art.Icon.gem, "ショップ", rgb(40, 120, 70), function()
 		self:openShop()
 	end)
-	item(4, Art.Icon.gear, "せってい", rgb(70, 70, 95), function()
+	item(5, Art.Icon.gear, "せってい", rgb(70, 70, 95), function()
 		self:open(self.setWin)
 	end)
 	setOpen(true)
@@ -226,7 +241,11 @@ function UI:_buildMenu()
 	autoScale(gp, 620, 0.6, 1)
 	gp.Activated:Connect(function()
 		self.ctx.fx:play("click")
-		self:openRooms()
+		if self.gateKind == "lab" then
+			self:openGacha()
+		else
+			self:openRooms()
+		end
 	end)
 	self.gatePrompt = gp
 
@@ -253,6 +272,9 @@ end
 
 -- まどを ひらく（ほかの まどは とじる）
 function UI:open(win: Frame)
+	if self.gacha and self.gacha.root.Visible then
+		self.gacha.root.Visible = false
+	end
 	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.storyWin } do
 		if w and w ~= win then
 			w.Visible = false
@@ -263,6 +285,10 @@ function UI:open(win: Frame)
 end
 
 function UI:closeAll()
+	if self.gacha and not self.gacha.busy then
+		self.gacha.root.Visible = false
+		self.gacha.sub.Visible = false
+	end
 	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin } do
 		if w then
 			w.Visible = false
@@ -361,8 +387,21 @@ function UI:_typeCard(parent: Instance, j: any, order: number): any
 	corner(lock, 14)
 	local lt = label(lock, { Size = UDim2.new(1, -20, 0, 54), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.36), Text = "LOCKED", Font = EN, TextColor3 = rgb(200, 190, 220), Rotation = -6, ZIndex = Z + 5 })
 	label(lock, { Size = UDim2.new(1, -20, 0, 50), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.36, 34), Text = j.Unlock or "", Font = JP2, TextWrapped = true, TextColor3 = YELLOW, ZIndex = Z + 5 })
+	if j.Gacha and Art.Char[j.Id] then
+		image(lock, Art.Char[j.Id], { Size = UDim2.new(1, 0, 0, 230), Position = UDim2.fromOffset(0, -6), ScaleType = Enum.ScaleType.Fit, ZIndex = Z + 4, ImageTransparency = 0.15 })
+		local gt = new("Frame", { Size = UDim2.new(1, -24, 0, 40), Position = UDim2.new(0, 12, 1, -52), BackgroundColor3 = rgb(255, 200, 40), ZIndex = Z + 6 }, lock)
+		corner(gt, 10)
+		stroke(gt, 3)
+		label(gt, { Size = UDim2.new(1, -8, 1, -6), Position = UDim2.fromOffset(4, 3), Text = "★5 ガチャで 出る！ ▶", ZIndex = Z + 7 })
+	end
 	local card = { btn = c, stroke = st, color = j.Color, vp = vp, cam = cam, model = nil, sel = sel, stamp = stamp, phase = order * 1.7, id = j.Id, lock = lock, locked = false, lockText = lt }
 	c.Activated:Connect(function()
+		if card.locked and j.Gacha then
+			self.ctx.fx:play("click")
+			self.typeWin.Visible = false
+			self:openGacha(j.Id)
+			return
+		end
 		if card.locked then
 			self.ctx.fx:play("click", 0.7)
 			self:notice((j.Unlock or "まだ つかえない") .. " と かいほう！", Art.UI.ic.warn)
@@ -683,6 +722,17 @@ function UI:setMyRoom(info: any)
 end
 
 function UI:setGatePrompt(id: number?)
+	-- id = 0 は ガチャの ポッド
+	if id == 0 and self.mode == "lobby" and not (self.gacha and self.gacha:isOpen()) then
+		self.gateKind = "lab"
+		self.gatePrompt.Text = "ミュータント ガチャ"
+		Style.icon(self.gatePrompt, Art.UI.ic.dna)
+		self.gatePrompt.BackgroundColor3 = rgb(30, 150, 90)
+		self.gatePrompt.Visible = true
+		return
+	end
+	self.gateKind = "room"
+	self.gatePrompt.BackgroundColor3 = RED
 	if id and self.mode == "lobby" and not self.roomsWin.Visible and not self.createWin.Visible then
 		self.gatePrompt.Text = ("ROOM %d を ひらく"):format(id)
 		Style.icon(self.gatePrompt, Art.UI.ic.door)
@@ -728,7 +778,34 @@ function UI:_buildShop()
 				self:_call("buyAura", a.Id)
 			end
 		end)
-		self.shopCards[a.Id] = { btn = b, stroke = st, aura = a }
+		self.shopCards[a.Id] = { btn = b, stroke = st, aura = a, card = c }
+	end
+end
+
+function UI:openGacha(jobId: string?)
+	if self.mode ~= "lobby" then
+		return
+	end
+	self:closeAll()
+	if jobId then
+		for i, id in GachaConfig.Pickup do
+			if id == "j_" .. jobId then
+				self.gacha.pick = i
+			end
+		end
+	end
+	self.gacha:open()
+end
+
+-- むりょうガチャの しるし
+function UI:refreshGacha()
+	local prof = self.ctx.state.profile or {}
+	local g = prof.Gacha or {}
+	if self.gachaBadge then
+		self.gachaBadge.Visible = prof.GachaDay ~= nil and g.FreeDay ~= prof.GachaDay
+	end
+	if self.gacha and self.gacha.root.Visible then
+		self.gacha:refresh()
 	end
 end
 
@@ -743,6 +820,8 @@ function UI:refreshShop()
 	local coins = prof.Coins or 0
 	for id, c in self.shopCards do
 		local a = c.aura
+		-- ガチャ限定は もっている ときだけ ならべる
+		c.card.Visible = not a.Gacha or owned[id] == true
 		if prof.Aura == id then
 			c.btn.Text = "そうび中"
 			c.btn.BackgroundColor3 = GREY
@@ -1940,6 +2019,9 @@ function UI:_syncHud()
 		if w and w.Visible then
 			open = true
 		end
+	end
+	if self.gacha and self.gacha:isOpen() then
+		open = true
 	end
 	local lobby = self.mode == "lobby"
 	self.menu.Visible = lobby and not open

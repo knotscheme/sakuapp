@@ -558,6 +558,8 @@ local ELEM_COLOR = {
 	ice = { rgb(140, 220, 255), rgb(255, 255, 255) },
 	rock = { rgb(150, 110, 80), rgb(255, 120, 30) },
 	wind = { rgb(120, 255, 210), rgb(230, 255, 250) },
+	cosmic = { rgb(160, 110, 255), rgb(255, 220, 120) },
+	shadow = { rgb(170, 70, 255), rgb(20, 0, 40) },
 }
 
 -- とびちる かけら（いわ・こおり・ねばねば）
@@ -640,6 +642,30 @@ local ELEM: { [string]: (Vector3, Vector3, number, number, number) -> () } = {
 		speedLines(c, f, B, math.floor(5 * k), 7 * k)
 		claws(c, r * 1.8 * k, f > 0 and -60 or 60, B, 0.25, 0.22)
 	end,
+	cosmic = function(c, root, f, r, k)
+		local A, B = ELEM_COLOR.cosmic[1], ELEM_COLOR.cosmic[2]
+		-- 星の かけらと 小さな わく星の わ
+		emit(c, { color = cs(Color3.new(1, 1, 1), A), size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.9 * k), NumberSequenceKeypoint.new(1, 0) }), speed = NumberRange.new(10, 34 * k), life = NumberRange.new(0.3, 0.6) }, math.floor(22 * k))
+		local d = disc(c, r * 0.8, rgb(30, 10, 70), 0.15)
+		d.Material = Enum.Material.Glass
+		fade(d, 0.35, { Size = Vector3.new(0.15, r * 2.6 * k, r * 2.6 * k) })
+		ring(c, r * 0.5, r * 3 * k, A, 0.32)
+		task.delay(0.05, function()
+			ring(c, r * 0.4, r * 2.2 * k, B, 0.28, 0.35)
+		end)
+		for i = 1, math.floor(3 * k) do
+			local a = i / (3 * k) * math.pi * 2
+			local st = part(Vector3.new(0.5, 0.5, 0.5), CFrame.new(c), i % 2 == 0 and B or Color3.new(1, 1, 1), Enum.PartType.Ball)
+			fade(st, 0.4, { CFrame = CFrame.new(c + Vector3.new(math.cos(a), math.sin(a), 0) * r * 1.8 * k), Size = Vector3.new(0.1, 0.1, 0.1) })
+		end
+	end,
+	shadow = function(c, root, f, r, k)
+		local A = ELEM_COLOR.shadow[1]
+		claws(c, r * 2 * k, f > 0 and -35 or 35, rgb(40, 10, 60), 0.45, 0.3)
+		claws(c, r * 1.8 * k, f > 0 and -35 or 35, A, 0.18, 0.25)
+		emit(c, { texture = "rbxasset://textures/particles/smoke_main.dds", color = cs(rgb(60, 20, 90), rgb(10, 0, 20)), light = 0, size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.2 * k), NumberSequenceKeypoint.new(1, 2.4 * k) }), transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) }), speed = NumberRange.new(4, 14), life = NumberRange.new(0.4, 0.7) }, math.floor(10 * k))
+		sparks(c, A, math.floor(14 * k), 35, 0.7)
+	end,
 }
 
 -- 新タイプの わざ（k … 1 = ふつう、1.5 = 強い、3 = 奥義）
@@ -667,6 +693,23 @@ function MoveFX.elem(elem: string, c: Vector3, root: Vector3, facing: number, r:
 end
 
 MoveFX.ELEM_COLOR = ELEM_COLOR
+
+-- 影の 分身（その しゅんかんの すがたを 黒むらさきで のこし、すこし ずらして きえる）
+function MoveFX.afterimage(model: Model?, color: Color3, offset: Vector3, t: number)
+	if not model then
+		return
+	end
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" and d.Transparency < 0.9 and d.Size.Magnitude < 6 then
+			local p = part(d.Size, d.CFrame, color, nil, Enum.Material.Neon)
+			if d:IsA("Part") then
+				p.Shape = d.Shape
+			end
+			p.Transparency = 0.45
+			fade(p, t, { CFrame = d.CFrame + offset })
+		end
+	end
+end
 
 -- 当たった ときの タイプ別 火花
 function MoveFX.hit(job: string?, pos: Vector3, heavy: boolean)

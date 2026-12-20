@@ -40,8 +40,30 @@ function FX.new()
 	MoveFX.setFolder(self.folder)
 	self.projs = {} :: { [number]: { part: BasePart, vel: Vector3, ends: number } }
 	self.shake = 0
+	-- ギャラクシーの まわる わく星（見た目だけ、じぶんの 画面で うごかす）
+	self.orbits = {} :: { [Weld]: { ph: number, h: number } }
+	local function track(d: Instance)
+		if d:IsA("Weld") and d.Name == "OrbitWeld" then
+			local pl = d.Parent
+			self.orbits[d] = { ph = pl and pl:GetAttribute("Phase") or 0, h = pl and pl:GetAttribute("H") or 0 }
+			d.AncestryChanged:Connect(function()
+				if not d:IsDescendantOf(workspace) then
+					self.orbits[d] = nil
+				end
+			end)
+		end
+	end
+	for _, d in workspace:GetDescendants() do
+		track(d)
+	end
+	workspace.DescendantAdded:Connect(track)
 	RunService.Heartbeat:Connect(function(dt)
 		self:_stepProjs(dt)
+		local t = os.clock() * 1.6
+		for w, o in self.orbits do
+			local a = t + o.ph
+			w.C0 = CFrame.new(math.cos(a) * 2.2, o.h + math.sin(a * 0.7) * 0.25, math.sin(a) * 2.2)
+		end
 	end)
 	return self
 end
@@ -135,7 +157,7 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 	local elem = jc.Elem
 	-- 音
 	if elem and not isUlt then
-		local snd = ({ goo = "punchSwing", zap = "zap", vine = "claw", ice = "claw", rock = "punchSwing", wind = "swing" })[elem] or "swing"
+		local snd = ({ goo = "punchSwing", zap = "zap", vine = "claw", ice = "claw", rock = "punchSwing", wind = "swing", cosmic = "magnet", shadow = "claw" })[elem] or "swing"
 		task.delay(delayT * 0.6, function()
 			self:play(snd, 0.9 + math.random() * 0.2, 0.8)
 			if mv.Heavy and elem == "rock" then
@@ -145,7 +167,7 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 	elseif isUlt then
 		self:play("charge", 1, 1)
 		task.delay(delayT * 0.9, function()
-			local u = ({ magnet = "zap", beast = "claw", zap = "zap", vine = "claw", ice = "claw", wind = "swing", goo = "punchSwing", rock = "boom" })[elem or job] or "fire"
+			local u = ({ magnet = "zap", beast = "claw", zap = "zap", vine = "claw", ice = "claw", wind = "swing", goo = "punchSwing", rock = "boom", cosmic = "zap", shadow = "claw" })[elem or job] or "fire"
 			self:play(u, 0.8, 1.2)
 			self:play("bigBoom", 1, 0.9)
 		end)
@@ -173,6 +195,19 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 	if isUlt then
 		MoveFX.charge(model, jc.Color, delayT)
 		self.shake = math.max(self.shake, 0.4)
+	end
+	-- シャドウ：わざの たびに 影の 分身が うしろに のこる
+	if elem == "shadow" then
+		task.delay(delayT * 0.5, function()
+			MoveFX.afterimage(model, Color3.fromRGB(120, 40, 200), Vector3.new(-facing * 2.5, 0, 0.6), isUlt and 0.6 or 0.32)
+		end)
+		if isUlt then
+			for i = 1, 4 do
+				task.delay(delayT + i * 0.06, function()
+					MoveFX.afterimage(model, Color3.fromRGB(80 + i * 20, 20, 160), Vector3.new(facing * i * 1.5, 0, 0.4), 0.45)
+				end)
+			end
+		end
 	end
 	task.delay(delayT, function()
 		-- 前に つっこむ わざは 今の いちで 出す
@@ -230,6 +265,9 @@ function FX:hit(info: any, isMe: boolean)
 	Debris:AddItem(flash, 0.3)
 	local hj = JobConfig.get(info.job)
 	MoveFX.hit(hj and hj.Elem or info.job, pos, heavy)
+	if info.skin then
+		self:hitSkin(info.skin, pos, heavy)
+	end
 	if heavy then
 		self:comic(pos, info.job)
 	end
@@ -359,12 +397,137 @@ function FX:ko(info: any, blast: any)
 	t.Parent = bb
 	TweenService:Create(t, TweenInfo.new(1.4), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
 	Debris:AddItem(anchor, 1.6)
+	if info.koFx then
+		self:koSkin(info.koFx, edge, dir.Unit)
+	end
 	self:play("ko")
 	self:play("boom", 1, 0.7)
 	task.delay(0.15, function()
 		self:play("cheer", 1, 0.8)
 	end)
 	self.shake = math.max(self.shake, 1.4)
+end
+
+-- ガチャの ヒット演出（星・ハート・さくらが とびちる）
+local SKIN = { star = { "★", rgb(255, 225, 60) }, heart = { "♥", rgb(255, 90, 160) }, sakura = { "✿", rgb(255, 190, 220) } }
+function FX:hitSkin(skin: string, pos: Vector3, heavy: boolean)
+	local s = SKIN[skin]
+	if not s then
+		return
+	end
+	local n = heavy and 9 or 5
+	for i = 1, n do
+		local a = part(Vector3.new(0.2, 0.2, 0.2), CFrame.new(pos + Vector3.new(0, 0, 2)), Color3.new(1, 1, 1))
+		a.Transparency = 1
+		a.Parent = self.folder
+		local bb = Instance.new("BillboardGui")
+		bb.Size = UDim2.fromOffset(heavy and 46 or 34, heavy and 46 or 34)
+		bb.LightInfluence = 0
+		bb.AlwaysOnTop = true
+		bb.Adornee = a
+		bb.Parent = a
+		local t = Instance.new("TextLabel")
+		t.Size = UDim2.fromScale(1, 1)
+		t.BackgroundTransparency = 1
+		t.TextScaled = true
+		t.Font = Enum.Font.GothamBlack
+		t.Text = s[1]
+		t.TextColor3 = s[2]
+		t.TextStrokeTransparency = 0
+		t.TextStrokeColor3 = rgb(40, 20, 60)
+		t.Rotation = math.random(-30, 30)
+		t.Parent = bb
+		local ang = (i / n) * math.pi * 2 + math.random() * 0.5
+		local dist = (heavy and 6 or 4) * (0.7 + math.random() * 0.5)
+		TweenService:Create(a, TweenInfo.new(0.55, Enum.EasingStyle.Quad), { CFrame = a.CFrame + Vector3.new(math.cos(ang) * dist, math.sin(ang) * dist + 1, 0) }):Play()
+		TweenService:Create(t, TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { TextTransparency = 1, TextStrokeTransparency = 1, Rotation = t.Rotation + math.random(-90, 90) }):Play()
+		Debris:AddItem(a, 0.6)
+	end
+end
+
+-- ガチャの KO演出（はなび・メテオ・サンダー）
+function FX:koSkin(kind: string, edge: Vector3, dir: Vector3)
+	local spot = edge - dir * 10
+	if kind == "fireworks" then
+		local cols = { rgb(255, 80, 90), rgb(255, 220, 70), rgb(90, 200, 255), rgb(150, 255, 110), rgb(220, 120, 255) }
+		for i = 1, 5 do
+			task.delay(i * 0.16, function()
+				local p = spot + Vector3.new(math.random(-14, 14), math.random(-4, 12), -3)
+				local c = cols[(i - 1) % #cols + 1]
+				local ring = part(Vector3.new(0.2, 1, 1), CFrame.new(p) * CFrame.Angles(0, math.rad(90), 0), c, Enum.PartType.Cylinder)
+				ring.Material = Enum.Material.Neon
+				ring.Transparency = 0.2
+				ring.Parent = self.folder
+				TweenService:Create(ring, TweenInfo.new(0.6, Enum.EasingStyle.Quad), { Size = Vector3.new(0.2, 14, 14), Transparency = 1 }):Play()
+				Debris:AddItem(ring, 0.7)
+				burst(p, c, 40, 55, 1.4)
+				self:play("boom", 1.3 + math.random() * 0.3, 0.45)
+			end)
+		end
+	elseif kind == "meteor" then
+		local from = spot + Vector3.new(-30, 60, -4)
+		local m = part(Vector3.new(5, 5, 5), CFrame.new(from), rgb(255, 120, 40), Enum.PartType.Ball)
+		m.Material = Enum.Material.Neon
+		m.Parent = self.folder
+		local core = part(Vector3.new(3.2, 3.2, 3.2), CFrame.new(from), rgb(255, 240, 180), Enum.PartType.Ball)
+		core.Material = Enum.Material.Neon
+		core.Parent = m
+		local w = Instance.new("WeldConstraint")
+		w.Part0, w.Part1 = m, core
+		w.Parent = m
+		core.Anchored = false
+		local a0 = Instance.new("Attachment")
+		a0.Position = Vector3.new(0, 2.4, 0)
+		a0.Parent = m
+		local a1 = Instance.new("Attachment")
+		a1.Position = Vector3.new(0, -2.4, 0)
+		a1.Parent = m
+		local tr = Instance.new("Trail")
+		tr.Attachment0, tr.Attachment1 = a0, a1
+		tr.Lifetime = 0.35
+		tr.LightEmission = 1
+		tr.Color = ColorSequence.new(rgb(255, 230, 120), rgb(255, 60, 30))
+		tr.Transparency = NumberSequence.new(0, 1)
+		tr.Parent = m
+		local tw = TweenService:Create(m, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = CFrame.new(spot) })
+		tw:Play()
+		self:play("fire", 0.7, 0.8)
+		task.delay(0.45, function()
+			m:Destroy()
+			burst(spot, rgb(255, 140, 40), 70, 90, 2.4)
+			burst(spot, rgb(255, 240, 160), 40, 60, 1.6)
+			local sw = part(Vector3.new(0.3, 2, 2), CFrame.new(spot) * CFrame.Angles(0, math.rad(90), 0), rgb(255, 180, 80), Enum.PartType.Cylinder)
+			sw.Material = Enum.Material.Neon
+			sw.Transparency = 0.2
+			sw.Parent = self.folder
+			TweenService:Create(sw, TweenInfo.new(0.5), { Size = Vector3.new(0.3, 30, 30), Transparency = 1 }):Play()
+			Debris:AddItem(sw, 0.6)
+			self:play("bigBoom", 1, 0.8)
+			self.shake = math.max(self.shake, 2)
+		end)
+	elseif kind == "thunder" then
+		local top = spot + Vector3.new(0, 45, -2)
+		local prev = top
+		for i = 1, 6 do
+			local nxt = top:Lerp(spot, i / 6) + (i < 6 and Vector3.new(math.random(-4, 4), 0, 0) or Vector3.zero)
+			local len = (nxt - prev).Magnitude
+			local seg = part(Vector3.new(len, 1.1, 1.1), CFrame.lookAt((prev + nxt) / 2, nxt) * CFrame.Angles(0, math.rad(90), 0), rgb(200, 230, 255), Enum.PartType.Block)
+			seg.Material = Enum.Material.Neon
+			seg.Parent = self.folder
+			TweenService:Create(seg, TweenInfo.new(0.5), { Transparency = 1, Size = Vector3.new(len, 0.2, 0.2) }):Play()
+			Debris:AddItem(seg, 0.55)
+			prev = nxt
+		end
+		burst(spot, rgb(160, 210, 255), 60, 80, 2)
+		local fl = part(Vector3.new(0.3, 8, 8), CFrame.new(spot) * CFrame.Angles(0, math.rad(90), 0), Color3.new(1, 1, 1), Enum.PartType.Cylinder)
+		fl.Material = Enum.Material.Neon
+		fl.Parent = self.folder
+		TweenService:Create(fl, TweenInfo.new(0.35), { Size = Vector3.new(0.3, 26, 26), Transparency = 1 }):Play()
+		Debris:AddItem(fl, 0.4)
+		self:play("zap", 0.8, 1)
+		self:play("bigBoom", 1.3, 0.6)
+		self.shake = math.max(self.shake, 1.8)
+	end
 end
 
 -- とびどうぐ
@@ -377,7 +540,23 @@ function FX:proj(info: any)
 		p.Parent = self.folder
 		local el = jc and jc.Elem
 		if el then
-			p.Material = ({ rock = Enum.Material.Slate, ice = Enum.Material.Glass, goo = Enum.Material.Glass, wind = Enum.Material.ForceField })[el] or Enum.Material.Neon
+			p.Material = ({ rock = Enum.Material.Slate, ice = Enum.Material.Glass, goo = Enum.Material.Glass, wind = Enum.Material.ForceField, cosmic = Enum.Material.Neon })[el] or Enum.Material.Neon
+			if el == "cosmic" then
+				-- わく星：まわりに 光る わ ＋ 星の つぶ
+				local ring = part(Vector3.new(0.1, info.r * 2.4, info.r * 2.4), p.CFrame * CFrame.Angles(0, 0, math.rad(70)), Color3.new(1, 1, 1), Enum.PartType.Cylinder)
+				ring.Material = Enum.Material.Neon
+				ring.Transparency = 0.35
+				ring.Parent = p
+				local w = Instance.new("WeldConstraint")
+				w.Part0 = p
+				w.Part1 = ring
+				w.Parent = ring
+				ring.Anchored = false
+				ring.Massless = true
+				local tr = Instance.new("Sparkles")
+				tr.SparkleColor = Color3.fromRGB(255, 230, 150)
+				tr.Parent = p
+			end
 			if el == "wind" or el == "ice" then
 				p.Size = Vector3.new(info.r * 0.6, info.r * 1.8, info.r * 1.8)
 				p.Shape = Enum.PartType.Block

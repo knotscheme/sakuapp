@@ -240,7 +240,8 @@ function FighterService:_ko(f: Fighter, now: number)
 		root.CFrame = CFrame.new(f.center + Vector3.new(0, 300, 40))
 	end
 	if self.net then
-		self.net:fireList(self:viewers(f.arena), "KO", { id = f.id, by = by and by.id or nil, byName = by and by.name or nil, name = f.name, pos = pos, center = f.center })
+		local bl = by and (by :: any).look
+		self.net:fireList(self:viewers(f.arena), "KO", { id = f.id, by = by and by.id or nil, byName = by and by.name or nil, name = f.name, pos = pos, center = f.center, koFx = bl and bl.ko or nil })
 	end
 	self.dirty[f.arena] = true
 	if self.onKO then
@@ -534,6 +535,7 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 			fx = mv.Fx,
 			job = att.job,
 			dir = dir,
+			skin = (att :: any).look and (att :: any).look.hit or nil,
 		})
 	end
 	self.dirty[vic.arena] = true

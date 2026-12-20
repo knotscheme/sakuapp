@@ -6,7 +6,7 @@ local function rgb(r, g, b)
 	return Color3.fromRGB(r, g, b)
 end
 
-export type Aura = { Id: string, Name: string, Price: number, Colors: { Color3 }, Style: string, Order: number }
+export type Aura = { Id: string, Name: string, Price: number, Colors: { Color3 }, Style: string, Order: number, Gacha: boolean? }
 
 -- Style: "spark" きらきら / "flame" ほのお / "smoke" けむり / "bolt" いなずま / "orbit" まわる光
 CosmeticConfig.Auras = {
@@ -17,6 +17,8 @@ CosmeticConfig.Auras = {
 	{ Id = "inferno", Name = "インフェルノ", Price = 800, Colors = { rgb(255, 150, 40), rgb(230, 40, 40) }, Style = "flame", Order = 4 },
 	{ Id = "volt", Name = "ボルテージ", Price = 1100, Colors = { rgb(120, 200, 255), rgb(255, 255, 255) }, Style = "bolt", Order = 5 },
 	{ Id = "void", Name = "ヴォイド", Price = 1500, Colors = { rgb(170, 70, 255), rgb(40, 10, 70) }, Style = "smoke", Order = 6 },
+	{ Id = "galaxy", Name = "ギャラクシー", Price = 0, Gacha = true, Colors = { rgb(255, 255, 255), rgb(170, 120, 255), rgb(90, 60, 200) }, Style = "orbit", Order = 8 },
+	{ Id = "shadow", Name = "シャドウ フレイム", Price = 0, Gacha = true, Colors = { rgb(190, 90, 255), rgb(40, 0, 70) }, Style = "flame", Order = 9 },
 	{ Id = "rainbow", Name = "プリズム", Price = 2500, Colors = { rgb(255, 80, 80), rgb(255, 220, 80), rgb(90, 255, 120), rgb(80, 160, 255), rgb(200, 90, 255) }, Style = "orbit", Order = 7 },
 }
 

@@ -83,6 +83,7 @@ local function applyProfile(p: any)
 		end)
 	end
 	ui:refreshShop()
+	ui:refreshGacha()
 end
 
 local function call(name: string, ...): any
@@ -209,6 +210,31 @@ function ctx:equipAura(id: string)
 	end
 end
 
+-- ガチャ（結果は サーバーが きめる）
+function ctx:gachaPull(mode: string)
+	local res = net:invoke("GachaPull", mode)
+	if res and res.ok then
+		applyProfile(res.profile)
+	end
+	return res
+end
+
+function ctx:gachaPity(id: string)
+	local res = net:invoke("GachaPity", id)
+	if res and res.ok then
+		applyProfile(res.profile)
+	end
+	return res
+end
+
+function ctx:gachaEquip(slot: string, id: string)
+	local res = call("GachaEquip", slot, id)
+	if res.ok then
+		applyProfile(res.profile)
+	end
+	return res
+end
+
 function ctx:setMusic(on: boolean)
 	ctx.fx:setMusic(on)
 	ui:setMusic(on)
@@ -267,6 +293,59 @@ function ctx:updateGates(list: { any })
 	end
 end
 
+-- ロビーの ガチャ ポッド：中に「ガチャで なれる すがたの じぶん」を うかべる
+local podHolo: BasePart? = nil
+local function findPod(): BasePart?
+	if podHolo and podHolo.Parent then
+		return podHolo
+	end
+	local lobby = workspace:FindFirstChild("Stages") and workspace.Stages:FindFirstChild("Lobby")
+	local h = lobby and lobby:FindFirstChild("PodHolo", true)
+	podHolo = (h and h:IsA("BasePart")) and h or nil
+	return podHolo
+end
+
+task.spawn(function()
+	local GachaConfig = require(Shared:WaitForChild("Config"):WaitForChild("GachaConfig"))
+	local GachaUI = require(Controllers:WaitForChild("GachaUI"))
+	local model: Model? = nil
+	local idx, changed = 0, -100
+	local RunService = game:GetService("RunService")
+	RunService.RenderStepped:Connect(function()
+		local h = podHolo
+		if not h or not h.Parent or ui.mode ~= "lobby" then
+			if model then
+				model:Destroy()
+				model = nil
+			end
+			return
+		end
+		local t = os.clock()
+		if not model or t - changed > 7 then
+			if model then
+				model:Destroy()
+				model = nil
+			end
+			if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+				idx = idx % #GachaConfig.Pickup + 1
+				local it = GachaConfig.get(GachaConfig.Pickup[idx])
+				model = it and GachaUI.avatar(it.Ref :: string, false) or nil
+				if model then
+					pcall(function()
+						(model :: Model):ScaleTo(1.5)
+					end)
+					model.Name = "PodAvatar"
+					model.Parent = workspace
+				end
+			end
+			changed = t
+		end
+		if model then
+			model:PivotTo(CFrame.new(h.Position + Vector3.new(0, -0.6 + math.sin(t * 1.4) * 0.3, 0)) * CFrame.Angles(0, t * 0.8, 0))
+		end
+	end)
+end)
+
 task.spawn(function()
 	while true do
 		task.wait(0.25)
@@ -279,6 +358,10 @@ task.spawn(function()
 					near = id
 				end
 			end
+			local pod = findPod()
+			if pod and math.abs(root.Position.X - pod.Position.X) < 5 and math.abs(root.Position.Y - pod.Position.Y) < 10 then
+				near = 0
+			end
 		end
 		ui:setGatePrompt(near)
 	end
@@ -286,6 +369,11 @@ end)
 
 ----------------------------------------------------------------- サーバーから
 net:on("ProfileChanged", applyProfile)
+net:on("GachaNews", function(info: any)
+	if ui.gacha and typeof(info) == "table" then
+		ui.gacha:news(info)
+	end
+end)
 
 -- 奥義：カットインと カメラの よせ
 function ctx:onUlt(id: number, job: string, model: Model?)

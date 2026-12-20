@@ -10,6 +10,7 @@ local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"
 local CosmeticConfig = require(Shared:WaitForChild("Config"):WaitForChild("CosmeticConfig"))
 local StoryConfig = require(Shared:WaitForChild("Config"):WaitForChild("StoryConfig"))
 local QuestConfig = require(Shared:WaitForChild("Config"):WaitForChild("QuestConfig"))
+local GachaService = require(script.Parent:WaitForChild("GachaService"))
 
 export type Profile = {
 	SchemaVersion: number,
@@ -23,6 +24,7 @@ export type Profile = {
 	Tutorial: boolean,
 	Story: { [string]: number }, -- ミュータントごとの クリアした ステージ数（0〜7）
 	Quests: { [string]: boolean }, -- ほうしゅうを もらった クエスト
+	Gacha: any, -- ガチャ（天井・もちもの・そうび）
 }
 
 local D = GameConfig.Data
@@ -59,6 +61,7 @@ function DataService.defaultProfile(): Profile
 		Tutorial = false,
 		Story = {},
 		Quests = {},
+		Gacha = GachaService.defaultState(),
 	}
 end
 
@@ -126,6 +129,16 @@ function DataService.migrate(raw: any): Profile
 				end
 			end
 		end
+	end
+	p.Gacha = GachaService.migrate(raw.Gacha)
+	-- ガチャの ★5 を もっているなら つかえる
+	for id, n in p.Gacha.Owned do
+		if n > 0 and string.sub(id, 1, 2) == "j_" and JobConfig.get(string.sub(id, 3)) then
+			p.OwnedJobs[string.sub(id, 3)] = true
+		end
+	end
+	if JobConfig.get(raw.Job) and p.OwnedJobs[raw.Job] then
+		p.Job = raw.Job
 	end
 	p.SchemaVersion = D.SchemaVersion
 	return p
@@ -235,6 +248,7 @@ function DataService:save(plr: any, release: boolean?): boolean
 	snapshot.OwnedAuras = table.clone(s.profile.OwnedAuras)
 	snapshot.Story = table.clone(s.profile.Story)
 	snapshot.Quests = table.clone(s.profile.Quests)
+	snapshot.Gacha = GachaService.clone(s.profile.Gacha)
 	local lostLock = false
 	for attempt = 1, D.SaveRetries do
 		lostLock = false

@@ -42,6 +42,70 @@ local function cyl(parent, name, h, d, cf, color, mat)
 	return part(parent, name, Vector3.new(h, d, d), cf * CFrame.Angles(0, 0, math.rad(90)), color, mat, Enum.PartType.Cylinder)
 end
 
+-- ガチャの 培養ポッド（ロビーの まんなか おく）。中の キャラは 見る人の 画面で つくる
+local function labPod(f: Instance, center: Vector3)
+	local m = Instance.new("Model")
+	m.Name = "LabPod"
+	m.Parent = f
+	local base = center + Vector3.new(0, 0, -6)
+	local METAL, DARK, GREEN = rgb(80, 90, 105), rgb(35, 40, 52), rgb(120, 255, 110)
+	deco(cyl(m, "PodBase", 2.4, 11, CFrame.new(base + Vector3.new(0, 1.2, 0)), DARK, Enum.Material.Metal))
+	deco(cyl(m, "PodRing", 0.5, 11.6, CFrame.new(base + Vector3.new(0, 2.5, 0)), GREEN, Enum.Material.Neon))
+	local glass = deco(cyl(m, "PodGlass", 13, 8.4, CFrame.new(base + Vector3.new(0, 9.2, 0)), rgb(200, 255, 220), Enum.Material.Glass))
+	glass.Transparency = 0.75
+	local liquid = deco(cyl(m, "PodLiquid", 12.4, 8, CFrame.new(base + Vector3.new(0, 9, 0)), GREEN, Enum.Material.Neon))
+	liquid.Transparency = 0.82
+	deco(cyl(m, "PodCap", 2.6, 10, CFrame.new(base + Vector3.new(0, 17, 0)), DARK, Enum.Material.Metal))
+	deco(cyl(m, "PodCapRing", 0.5, 10.6, CFrame.new(base + Vector3.new(0, 15.9, 0)), GREEN, Enum.Material.Neon))
+	for _, sx in { -1, 1 } do
+		deco(part(m, "PodPipe", Vector3.new(0.9, 16, 0.9), CFrame.new(base + Vector3.new(sx * 5.4, 9, -1.5)), METAL, Enum.Material.Metal))
+		deco(part(m, "PodLight", Vector3.new(0.3, 12, 0.3), CFrame.new(base + Vector3.new(sx * 4.6, 9, 1.2)), GREEN, Enum.Material.Neon))
+	end
+	-- 中の キャラを うかべる 場所
+	local holo = deco(part(m, "PodHolo", Vector3.new(1, 1, 1), CFrame.new(base + Vector3.new(0, 8.6, 0)), GREEN, Enum.Material.Neon))
+	holo.Transparency = 1
+	local light = Instance.new("PointLight")
+	light.Color = GREEN
+	light.Range = 22
+	light.Brightness = 2.5
+	light.Parent = holo
+	local bub = Instance.new("ParticleEmitter")
+	bub.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	bub.Color = ColorSequence.new(rgb(220, 255, 220))
+	bub.LightEmission = 0.8
+	bub.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(1, 0.15) })
+	bub.Lifetime = NumberRange.new(1.5, 2.2)
+	bub.Speed = NumberRange.new(3, 5)
+	bub.EmissionDirection = Enum.NormalId.Top
+	bub.SpreadAngle = Vector2.new(25, 25)
+	bub.Rate = 14
+	bub.Parent = holo
+	-- かんばん
+	local sign = deco(part(m, "PodSign", Vector3.new(16, 4.4, 0.4), CFrame.new(base + Vector3.new(0, 20.6, 0)), rgb(30, 12, 50)))
+	local sg = Instance.new("SurfaceGui")
+	sg.Face = Enum.NormalId.Back
+	sg.CanvasSize = Vector2.new(480, 132)
+	sg.LightInfluence = 0
+	sg.Parent = sign
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.fromScale(1, 0.62)
+	t.BackgroundTransparency = 1
+	t.Font = Enum.Font.Bangers
+	t.TextScaled = true
+	t.TextColor3 = GREEN
+	t.TextStrokeTransparency = 0
+	t.Text = "MUTANT LAB"
+	t.Parent = sg
+	local t2 = t:Clone()
+	t2.Font = Enum.Font.GothamBlack
+	t2.Size = UDim2.fromScale(1, 0.38)
+	t2.Position = UDim2.fromScale(0, 0.62)
+	t2.TextColor3 = rgb(255, 215, 70)
+	t2.Text = "★5 ギャラクシー 出現中！"
+	t2.Parent = sg
+	return m
+end
+
 function StageService.new()
 	local self = setmetatable({}, StageService)
 	self.folder = Instance.new("Folder")
@@ -178,6 +242,7 @@ function StageService:_theme(f: Folder, center: Vector3, st: any)
 				t.Text = ("ROOM %d\nあき"):format(i)
 				t.Parent = sg
 			end
+			labPod(f, center)
 			local sign = deco(part(f, "Sign", Vector3.new(44, 15, 0.6), CFrame.new(center + Vector3.new(0, 38, -24)), rgb(20, 10, 30)))
 			sign.Transparency = 1
 			local sg = Instance.new("SurfaceGui")

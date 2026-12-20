@@ -199,7 +199,7 @@ function GachaService:equip(p: any, slot: string, id: string?): (boolean, string
 	if not GachaConfig.SlotName[slot] then
 		return false, "BAD_SLOT"
 	end
-	if id == nil or id == "" then
+	if id == nil or id == "" or id == "none" then
 		g.Equip[slot] = nil
 		return true
 	end

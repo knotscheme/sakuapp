@@ -339,5 +339,76 @@ local migQ = DataService.migrate({ Quests = { Matches1 = true, fake = true } })
 check("migrate quests", migQ.Quests.Matches1 == true and migQ.Quests.fake == nil)
 check("migrate auras", mig.OwnedAuras.toxic == true and mig.OwnedAuras.fake == nil and mig.Aura == "none" and mig.Settings.Music == false and mig.Tutorial == false)
 
+-- ガチャ
+do
+	local GachaConfig = require(Shared.Config.GachaConfig)
+	local GachaService = require(Services.GachaService)
+	local Gear = require(Shared.Gear)
+	check("gacha weights 1000", GachaConfig.Total == 1000, GachaConfig.Total)
+	check("gacha ★5 rates", GachaConfig.pct(GachaConfig.get("j_galaxy")) == 1 and GachaConfig.pct(GachaConfig.get("j_shadow")) == 2)
+	local now = 1700000000
+	local gs = GachaService.new({ rng = Random.new(7), now = function() return now end })
+	local p = DataService.migrate({ Coins = 1000 })
+	check("gacha default state", p.Gacha and p.Gacha.Pity == 0 and p.Gacha.FirstTen == false)
+	local ok, r = gs:pull(p, "free")
+	check("gacha free pull", ok and #r == 1, r)
+	local ok2, e2 = gs:pull(p, "free")
+	check("gacha free once a day", not ok2 and e2 == "FREE_USED")
+	now += 86400
+	check("gacha free next day", (gs:pull(p, "free")))
+	local c0 = p.Coins
+	local okT, rT = gs:pull(p, "ten")
+	local back = 0
+	local good = false
+	for _, x in rT do
+		back += x.coins + x.refund
+		if x.rarity >= 3 then good = true end
+	end
+	check("gacha first ten half price", okT and #rT == 10 and p.Coins == c0 - GachaConfig.Cost.FirstTen + back, p.Coins)
+	check("gacha ten has ★3+", good)
+	check("gacha second ten full price", p.Gacha.FirstTen == true)
+	p.Coins = 50
+	local okN, eN = gs:pull(p, "one")
+	check("gacha no coins", not okN and eN == "NO_COINS" and p.Coins == 50)
+	check("gacha bad mode", not (gs:pull(p, "zzz")))
+	-- 10連 ほしょう：ずっと ★2 しか 出ない 乱数でも さいごは ★3+
+	local low = { NextInteger = function(_, a, b) return 1 end, NextNumber = function() return 0.999 end }
+	local roll3 = GachaConfig.roll(low :: any, 3)
+	check("gacha roll min rarity", roll3.Rarity >= 3, roll3.Id)
+	-- 天井
+	p.Gacha.Pity = GachaConfig.Pity - 1
+	check("gacha pity not yet", not (gs:claimPity(p, "j_galaxy")))
+	p.Gacha.Pity = GachaConfig.Pity
+	check("gacha pity bad item", not (gs:claimPity(p, "m_20")))
+	local okP, rP = gs:claimPity(p, "j_galaxy")
+	check("gacha pity claim", okP and rP[1].id == "j_galaxy" and p.OwnedJobs.galaxy == true and p.Gacha.Pity == 0)
+	-- ダブり ★5 → メタリック
+	local okM, rM = (function() p.Gacha.Pity = GachaConfig.Pity return gs:claimPity(p, "j_galaxy") end)()
+	check("gacha ★5 dup metal", okM and rM[1].metal == true and p.Gacha.Metal.galaxy == true)
+	-- そうび
+	check("gacha equip not owned", not (gs:equip(p, "back", "b_wings")))
+	p.Gacha.Owned.b_wings = 1
+	check("gacha equip", (gs:equip(p, "back", "b_wings")) and p.Gacha.Equip.back == "b_wings")
+	check("gacha equip wrong slot", not (gs:equip(p, "hat", "b_wings")))
+	p.Job = "galaxy"
+	local look = GachaService.look(p)
+	check("gacha look", look.back == "wings" and look.metal == "galaxy")
+	check("gacha unequip", (gs:equip(p, "back", "none")) and p.Gacha.Equip.back == nil)
+	-- Gear を つけて はずす
+	local rig = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+	rig.Parent = workspace
+	local okG, eG = pcall(function()
+		Gear.apply(rig, { back = "wings", hat = "helmet", trail = "rainbow", title = "エース", badge = "lab" })
+		Gear.apply(rig, { back = "cape", hat = "mask" })
+		Gear.apply(rig, { back = "jet" })
+		Gear.clear(rig)
+	end)
+	check("gear apply/clear", okG, eG)
+	rig:Destroy()
+	-- 保存データの もどし
+	local mg = DataService.migrate({ Coins = 10, Gacha = { Pity = 999, Owned = { j_shadow = 1, fake = 3 }, Equip = { back = "fake" }, Hist = { { id = "m_20", t = 1 }, { id = "zz", t = 2 } } } })
+	check("gacha migrate", mg.Gacha.Pity == GachaConfig.Pity and mg.Gacha.Owned.fake == nil and mg.OwnedJobs.shadow == true and mg.Gacha.Equip.back == nil and #mg.Gacha.Hist == 1, mg.Gacha.Pity)
+end
+
 table.insert(L, 1, ("fails=%d"):format(fails))
 return table.concat(L, "\n")

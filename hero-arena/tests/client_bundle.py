@@ -2,7 +2,7 @@
 LocalPlayer は 偽物に おきかえる。使い方: python3 tests/client_bundle.py tests/client_tests.luau > build/client_bundle.luau"""
 import os, re, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'client', 'Controllers')
-mods = ['Style', 'Pose', 'MoveFX', 'FXController', 'CameraController', 'UIController', 'FighterController']
+mods = ['Style', 'Pose', 'MoveFX', 'FXController', 'CameraController', 'GachaUI', 'UIController', 'FighterController']
 out = ['local __M, __C = {}, {}', 'local function __noop(...) end',
        'local function __req(n) if __C[n] == nil then __C[n] = __M[n]() end return __C[n] end',
        'local __PG = Instance.new("Folder"); __PG.Name = "PlayerGui"; __PG.Parent = workspace',
@@ -21,6 +21,7 @@ ci = ci.replace('Players.LocalPlayer', '__LP').replace('--!strict', '')
 ci = re.sub(r'require\(Controllers:WaitForChild\("(\w+)"\)\)', r'__req("\1")', ci)
 ci = ci.replace('script.Parent:WaitForChild("Controllers")', 'nil')
 ci = ci.replace('RemoteRegistry.client()', '__fakeNet')
+ci = ci.replace('RunService.RenderStepped', 'RunService.Heartbeat')
 ci = ci.replace('game:GetService("ScriptContext").Error', 'Instance.new("BindableEvent").Event')
 out.append('local __fakeNet = { handlers = {}, sent = {} }\nfunction __fakeNet:on(n, fn) self.handlers[n] = fn end\nfunction __fakeNet:send(n, ...) table.insert(self.sent, n) end\nfunction __fakeNet:invoke(n, ...) return { ok = false, err = "FAKE" } end')
 out.append(f'__M["ClientInit"] = function()\n{ci}\nreturn ctx\nend')

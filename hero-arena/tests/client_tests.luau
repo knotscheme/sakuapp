@@ -336,6 +336,59 @@ if cctx then
 		cctx.ui.storyRes.root.Visible = false
 	end)
 	try("fire Profile", function() H.ProfileChanged({ Coins = 10, Job = "flame", Settings = { Music = false }, Tutorial = true, OwnedAuras = { none = true }, Aura = "none" }) end)
+	-- ガチャ
+	try("gacha profile", function()
+		H.ProfileChanged({ Coins = 2000, GachaDay = 5, Gacha = { Pity = 80, Pulls = 3, FreeDay = 4, FirstTen = false, Owned = { j_galaxy = 1, b_wings = 1, h_star = 1 }, Equip = { back = "b_wings" }, Metal = {}, Hist = { { id = "m_20", t = 1700000000 }, { id = "j_galaxy", t = 1700000100 } } } })
+		assert(cctx.ui.gachaBadge.Visible, "free badge hidden")
+	end)
+	try("gacha open", function()
+		cctx.ui:setMode("lobby")
+		cctx.ui:openGacha("shadow")
+		assert(cctx.ui.gacha.root.Visible and cctx.ui.gacha.pick == 2, "not open")
+		assert(cctx.ui.gacha.pityBtn.Visible, "pity button hidden")
+		assert(not cctx.ui.menu.Visible, "menu still visible")
+	end)
+	for _, k in { "odds", "coll", "hist", "pity" } do
+		try("gacha sub " .. k, function() cctx.ui.gacha:openSub(k) end)
+	end
+	try("gacha play ten", function()
+		local g = cctx.ui.gacha
+		g.sub.Visible = false
+		local res = {}
+		for i, id in { "m_20", "m_40", "h_star", "j_shadow", "b_jet", "m_100", "n_ace", "g_badge", "a_galaxy", "t_rainbow" } do
+			local it = require(Shared.Config.GachaConfig).get(id)
+			res[i] = { id = id, rarity = it.Rarity, new = i % 2 == 0, refund = i == 3 and 30 or 0, coins = it.Amount or 0, metal = false }
+		end
+		g.busy = true
+		g:play(res, "ten")
+		task.wait(0.05)
+		g.skipping = true
+		local t0 = os.clock()
+		while not g.okBtn.Visible and os.clock() - t0 < 12 do
+			g.skipping = true
+			task.wait(0.05)
+		end
+		assert(g.okBtn.Visible, "cards never finished")
+		g:_endShow()
+		assert(not g.busy and not g.show.Visible, "show stuck")
+	end)
+	try("gacha close", function()
+		cctx.ui.gacha:close()
+		assert(not cctx.ui.gacha.root.Visible and cctx.ui.menu.Visible, "menu not back")
+	end)
+	try("gacha news", function() cctx.__H = nil; H.GachaNews({ name = "Bob", id = "j_galaxy", userId = 5 }) end)
+	try("gacha pod prompt", function() cctx.ui:setGatePrompt(0); assert(cctx.ui.gatePrompt.Visible); cctx.ui:setGatePrompt(nil) end)
+	try("fx hit skins", function()
+		for _, k in { "star", "heart", "sakura", "zzz" } do
+			cctx.fx:hitSkin(k, Vector3.new(0, 60, 0), true)
+		end
+		cctx.fx:hit({ pos = Vector3.new(0, 60, 0), job = "galaxy", heavy = false, skin = "heart" }, false)
+	end)
+	try("fx ko skins", function()
+		for _, k in { "fireworks", "meteor", "thunder" } do
+			cctx.fx:koSkin(k, Vector3.new(0, 60, 0), Vector3.new(1, 0, 0))
+		end
+	end)
 end
 task.wait(1)
 for _, m in logErr do
