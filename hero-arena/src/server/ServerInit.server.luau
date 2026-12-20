@@ -64,6 +64,7 @@ botFolder.Parent = workspace
 
 local match: any
 local rooms: any
+local refreshStats: (Player) -> ()
 local fighters = FighterService.new({
 	net = net,
 	onKO = function(f, by)
@@ -159,7 +160,7 @@ local function setupStats(plr: Player, p: any)
 	ls.Parent = plr
 end
 
-local function refreshStats(plr: Player)
+refreshStats = function(plr: Player)
 	local p = data:get(plr)
 	local ls = plr:FindFirstChild("leaderstats")
 	if p and ls then

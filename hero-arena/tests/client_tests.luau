@@ -1,0 +1,122 @@
+-- クライアントの 画面・演出を サーバーで ためす（エラーが 出ないか）
+local L, fails = {}, 0
+-- task.delay の 中の エラーも ひろう
+local logErr = {}
+game:GetService("LogService").MessageOut:Connect(function(msg, t)
+	if t == Enum.MessageType.MessageError then
+		table.insert(logErr, msg)
+	end
+end)
+local function try(name, fn)
+	local ok, e = pcall(fn)
+	if ok then table.insert(L, "OK   " .. name) else fails += 1; table.insert(L, "FAIL " .. name .. " " .. tostring(e)) end
+end
+if not workspace.CurrentCamera then
+	local c = Instance.new("Camera"); c.Parent = workspace; workspace.CurrentCamera = c
+end
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local JobConfig = require(Shared.Config.JobConfig)
+local Pose = __req("Pose")
+local MoveFX = __req("MoveFX")
+local FX = __req("FXController")
+local UI = __req("UIController")
+
+local fx
+try("FX.new", function() fx = FX.new() end)
+local rig = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+rig.Parent = workspace
+rig:PivotTo(CFrame.new(0, 60, 0))
+for _, j in JobConfig.List do
+	for key, mv in j.Moves do
+		try("swing " .. j.Id .. "." .. key, function()
+			fx:swing(Vector3.new(0, 60, 0), j.Id, key, 1, rig)
+		end)
+		try("pose " .. j.Id .. "." .. key, function()
+			local r2 = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+			r2.Parent = workspace
+			Pose.play(r2, mv.Fx, mv.Startup, mv.Active, mv.Recovery)
+			task.delay(1.5, function() r2:Destroy() end)
+		end)
+	end
+	try("hit " .. j.Id, function()
+		fx:hit({ pos = Vector3.new(0, 60, 0), job = j.Id, heavy = true, fx = "slash", power = 120 }, true)
+		fx:hit({ pos = Vector3.new(0, 60, 0), job = j.Id, heavy = false, fx = "fireball", power = 30 }, false)
+	end)
+end
+try("pose twice (restore)", function()
+	Pose.play(rig, "slash", 0.1, 0.1, 0.1)
+	Pose.play(rig, "punch", 0.1, 0.1, 0.1)
+end)
+try("ko", function() fx:ko({ center = Vector3.new(0, 60, 0), pos = Vector3.new(120, 70, 0), name = "X" }, { X = 88, Top = 95, Bottom = -45 }) end)
+try("proj", function()
+	fx:proj({ kind = "spawn", id = 1, pos = Vector3.new(0, 60, 0), vel = Vector3.new(70, 0, 0), life = 1, r = 1.8, job = "flame" })
+	fx:proj({ kind = "end", id = 1, pos = Vector3.new(5, 60, 0) })
+end)
+try("music", function() fx:setMusic(false); fx:playBgm("battle"); fx:setMusic(true) end)
+task.wait(1.2) -- task.delay の 中身も うごかす
+try("shake", function() fx:takeShake(0.016) end)
+-- 遅れて うごいた 演出の エラーは ログで わかる。ここでは 残った パーツが 消えるか
+task.wait(1.5)
+table.insert(L, "fx parts left: " .. #fx.folder:GetChildren())
+
+-- UI
+local fakeFighter = { press = function() end }
+local ctx = {
+	fx = fx, fighter = fakeFighter, state = { job = "beast", fighters = {}, profile = { Coins = 500, OwnedAuras = { none = true, toxic = true }, Aura = "toxic" } },
+	selectJob = function() end, refreshRooms = function() end, roomCreate = function() end, roomJoin = function() end, roomLeave = function() end,
+	roomReady = function() end, roomStart = function() end, buyAura = function() end, equipAura = function() end, setMusic = function() end,
+	tutorialDone = function() end, updateGates = function() end,
+}
+local ui
+try("UI.new", function() ui = UI.new(ctx) end)
+if ui then
+	local rooms = {
+		{ id = 1, state = "Empty", count = 0, max = 4, stageId = "random", stageName = "ランダム", bots = true, members = {} },
+		{ id = 2, state = "Recruiting", count = 2, max = 4, stageId = "lab", stageName = "ミュータジェン研究所", bots = false, hostId = 2, hostName = "B", members = {} },
+		{ id = 3, state = "InMatch", count = 4, max = 4, stageId = "mine", stageName = "クリスタル鉱山", bots = true, hostId = 3, hostName = "C", members = {} },
+		{ id = 4, state = "Recruiting", count = 3, max = 3, stageId = "roof", stageName = "ネオン街の屋上", bots = true, hostId = 4, hostName = "D", members = {} },
+	}
+	try("setRooms", function() ui:setRooms(rooms) end)
+	try("openRooms/create", function() ui:openRooms(); ui:openCreate(1) end)
+	try("myRoom host", function() ui:setMyRoom({ id = 1, state = "Recruiting", count = 2, max = 4, stageName = "ランダム", bots = true, hostId = 1, canStart = true, members = { { id = 1, name = "Tester", host = true, ready = false }, { id = 2, name = "B", host = false, ready = true } } }) end)
+	try("myRoom member", function() ui:setMyRoom({ id = 2, state = "Recruiting", count = 2, max = 4, stageName = "x", bots = false, hostId = 2, canStart = false, members = { { id = 2, name = "B", host = true, ready = false }, { id = 1, name = "Tester", host = false, ready = false } } }) end)
+	try("myRoom inmatch", function() ui:setMyRoom({ id = 2, state = "InMatch", count = 2, max = 4, stageName = "x", bots = false, hostId = 2, canStart = false, members = {} }) end)
+	try("myRoom nil", function() ui:setMyRoom(nil) end)
+	try("job", function() ui:setJob("flame") end)
+	try("shop", function() ui:openShop(); ui:refreshShop(); ui:setCoins(1234) end)
+	try("settings", function() ui:setMusic(false) end)
+	try("tutorial", function() ui:showTutorial() end)
+	try("gate prompt", function() ui:closeAll(); ui:setGatePrompt(2); ui:setGatePrompt(nil) end)
+	try("match mode", function()
+		ui:setMode("match")
+		ui:setTimer(180)
+		ui:setFighters({
+			{ id = 1, name = "Tester", job = "beast", pct = 42, meter = 100, stocks = 3 },
+			{ id = -1, name = "🤖ゼータ", job = "flame", pct = 130, meter = 20, stocks = 2, bot = true },
+			{ id = -2, name = "🤖ミュウ", job = "magnet", pct = 0, meter = 0, stocks = 0, out = true, bot = true },
+			{ id = -3, name = "🤖ガロン", job = "beast", pct = 0, meter = 0, stocks = 1, dead = true, bot = true },
+		})
+		ui:setFighters({ { id = 1, name = "Tester", job = "beast", pct = 60, meter = 100, stocks = 3 } })
+	end)
+	try("ult banner", function() ui:ultBanner("magnet", "グラビティ・クラッシュ", false, "B") end)
+	try("big/notice/feed", function()
+		ui:bigText("FIGHT!"); ui:notice("hello"); ui:error("NO_COINS")
+		ui:feedKO({ name = "A", byName = "B" }); ui:feedKO({ name = "A" })
+	end)
+	try("results", function()
+		ui:showResults({ myId = 1, why = "last", stageName = "研究所", rows = {
+			{ rank = 1, id = 1, name = "Tester", job = "beast", kos = 3, falls = 0, coins = 55 },
+			{ rank = 2, id = -1, name = "Z", job = "flame", kos = 1, falls = 3, bot = true, coins = 0 },
+			{ rank = 3, id = 2, name = "B", job = "magnet", kos = 0, falls = 3, coins = 10 },
+		} })
+	end)
+	try("lobby mode", function() ui:setMode("lobby"); ui:introTitle() end)
+	task.wait(1)
+	table.insert(L, "gui objects: " .. #ui.gui:GetDescendants())
+end
+for _, m in logErr do
+	fails += 1
+	table.insert(L, "LOGERR " .. m)
+end
+table.insert(L, 1, ("fails=%d"):format(fails))
+return table.concat(L, "\n")

@@ -203,13 +203,19 @@ function FC:_tryAttack(key: string)
 		root.AssemblyLinearVelocity = Vector3.new(mv.SelfVel.X * self.facing, mv.SelfVel.Y, 0)
 		self.airJumps = 0
 	end
-	Pose.play(player.Character, mv.Fx or "punch", mv.Startup, mv.Active, mv.Recovery)
-	self.ctx.fx:swing(root.Position, self.ctx.state.job, key, self.facing, player.Character)
+	-- サーバーへ さきに 送る（見た目で エラーが 出ても こうげきは とどく）
+	self.ctx.net:send("Attack", key, self.facing, self.seq)
+	local ok, err = pcall(function()
+		Pose.play(player.Character, mv.Fx or "punch", mv.Startup, mv.Active, mv.Recovery)
+		self.ctx.fx:swing(root.Position, self.ctx.state.job, key, self.facing, player.Character)
+	end)
+	if not ok then
+		warn("[FX] " .. tostring(err))
+	end
 	if key == "ult" then
 		self.ctx.state.meter = 0
 		self.ctx:onUlt(player.UserId, self.ctx.state.job, player.Character)
 	end
-	self.ctx.net:send("Attack", key, self.facing, self.seq)
 end
 
 function FC:_jumpRequest()

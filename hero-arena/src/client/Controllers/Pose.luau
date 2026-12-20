@@ -18,9 +18,12 @@ local CURVES: { [string]: { number } } = {
 	fireball = { 30, 95, 0, 0 },
 	pull = { 100, 60, 100, 60 },
 	dash = { 60, 80, 60, 80 },
+	ultBeast = { 170, -40, 170, -40 },
+	ultFlame = { 175, 100, 175, 100 },
+	ultMagnet = { 90, 100, 90, 100 },
 }
 
-local active: { [Model]: { conn: RBXScriptConnection, restore: () -> () } } = {}
+local running: { [Model]: { conn: RBXScriptConnection, restore: () -> () } } = {}
 
 local function motors(char: Model): (Motor6D?, Motor6D?, boolean)
 	local ru = char:FindFirstChild("RightUpperArm")
@@ -55,7 +58,7 @@ function Pose.play(char: Model?, fx: string, startup: number, active: number, ho
 	if not r then
 		return
 	end
-	local prev = active[char]
+	local prev = running[char]
 	if prev then
 		prev.conn:Disconnect()
 		prev.restore()
@@ -63,12 +66,14 @@ function Pose.play(char: Model?, fx: string, startup: number, active: number, ho
 	local r0 = r.C0
 	local l0 = l and l.C0 or nil
 	local function restore()
-		if r.Parent then
-			r.C0 = r0
-		end
-		if l and l0 and l.Parent then
-			l.C0 = l0
-		end
+		pcall(function()
+			if r.Parent then
+				r.C0 = r0
+			end
+			if l and l0 and l.Parent then
+				l.C0 = l0
+			end
+		end)
 	end
 	local t0 = os.clock()
 	local total = startup + active + hold
@@ -91,18 +96,25 @@ function Pose.play(char: Model?, fx: string, startup: number, active: number, ho
 			la = c[4] * (1 - k)
 		else
 			conn:Disconnect()
-			active[char] = nil
+			running[char] = nil
 			restore()
 			return
 		end
-		if r.Parent then
-			r.C0 = r0 * rot(r15, ra, false)
-		end
-		if l and l0 and l.Parent then
-			l.C0 = l0 * rot(r15, la, true)
+		local ok = pcall(function()
+			if r.Parent then
+				r.C0 = r0 * rot(r15, ra, false)
+			end
+			if l and l0 and l.Parent then
+				l.C0 = l0 * rot(r15, la, true)
+			end
+		end)
+		if not ok then
+			-- かきこめない モーター（とくしゅな リグ）なら すぐ やめる
+			conn:Disconnect()
+			running[char] = nil
 		end
 	end)
-	active[char] = { conn = conn, restore = restore }
+	running[char] = { conn = conn, restore = restore }
 end
 
 return Pose
