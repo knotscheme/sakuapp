@@ -1,0 +1,61 @@
+{
+  "name": "PastelPop",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": { "$path": "src/shared" }
+    },
+    "ServerScriptService": {
+      "$path": "src/server"
+    },
+    "StarterPlayer": {
+      "$properties": {
+        "CameraMaxZoomDistance": 14,
+        "CharacterWalkSpeed": 18,
+        "CharacterJumpPower": 46
+      },
+      "StarterPlayerScripts": {
+        "$path": "src/client"
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "ClockTime": 13.5,
+        "Brightness": 2.4,
+        "Ambient": [0.55, 0.5, 0.58],
+        "OutdoorAmbient": [0.65, 0.6, 0.66],
+        "GlobalShadows": true,
+        "Technology": "ShadowMap",
+        "EnvironmentDiffuseScale": 1,
+        "EnvironmentSpecularScale": 0.2,
+        "ShadowSoftness": 0.7
+      },
+      "Atmosphere": {
+        "$className": "Atmosphere",
+        "$properties": {
+          "Density": 0.25, "Offset": 0.05,
+          "Color": [1, 0.9, 0.96], "Decay": [0.95, 0.8, 0.95],
+          "Glare": 0.1, "Haze": 1
+        }
+      },
+      "Bloom": {
+        "$className": "BloomEffect",
+        "$properties": { "Intensity": 0.5, "Size": 28, "Threshold": 1.6 }
+      },
+      "Color": {
+        "$className": "ColorCorrectionEffect",
+        "$properties": { "Brightness": 0.04, "Contrast": 0.05, "Saturation": 0.2, "TintColor": [1, 0.97, 1] }
+      },
+      "Sky": {
+        "$className": "Sky",
+        "$properties": { "SunAngularSize": 14, "CelestialBodiesShown": true }
+      }
+    },
+    "Players": {
+      "$properties": { "CharacterAutoLoads": true, "RespawnTime": 2 }
+    },
+    "Workspace": {
+      "$properties": { "StreamingEnabled": false, "Gravity": 170 }
+    }
+  }
+}
