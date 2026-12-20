@@ -21,6 +21,23 @@ local Art = {
 		ice = id(84726001594910),
 		rock = id(86107550035137),
 		wind = "rbxassetid://104023147688386",
+		galaxy = "rbxassetid://93437744201010",
+		shadow = "rbxassetid://139988822445770",
+	},
+	-- キャラの イラスト（ガチャ・えらぶ 画面）
+	Char = {
+		galaxy = "rbxassetid://117149762041753",
+		shadow = "rbxassetid://87724814946532",
+	},
+	-- ガチャ
+	Gacha = {
+		bg = "rbxassetid://94289776763286",
+		card = {
+			[2] = "rbxassetid://93406563501070",
+			[3] = "rbxassetid://109194400957615",
+			[4] = "rbxassetid://96030439584166",
+			[5] = "rbxassetid://117356896120564",
+		},
 	},
 	Icon = {
 		attack = id(102971651399691),
@@ -131,6 +148,10 @@ Art.Stamp = { -- 白ふち ステッカー
 	come = "rbxassetid://86013468260457",
 	flex = "rbxassetid://128129512082673",
 	cool = "rbxassetid://120336922921442",
+	planet = "rbxassetid://126191773364720",
+	shadowok = "rbxassetid://94144714624558",
+	dna = "rbxassetid://126934912600823",
+	coin = "rbxassetid://101243997410157",
 }
 
 return Art
