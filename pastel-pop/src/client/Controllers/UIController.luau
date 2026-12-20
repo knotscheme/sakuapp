@@ -202,27 +202,45 @@ local STATE_TXT = { Waiting = "まってるよ", Countdown = "まもなく！", 
 local STATE_COL = { Waiting = COL.mint, Countdown = COL.gold, InMatch = COL.pink, Results = COL.lav }
 
 function UI:_buildLobby()
-	local lobby = new("Frame", { Name = "Lobby", Size = UDim2.fromOffset(1180, 300), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -18), BackgroundTransparency = 1 }, self.root)
+	-- ふだんは下に小さいボタンだけ。押すと部屋えらびのまどが開く
+	self.lobbyOpen = false
+	self.lobbyBtn = self:button(self.root, "おへやをえらぶ", UDim2.fromOffset(300, 66), UDim2.new(0.5, -150, 1, -84), COL.pink, function()
+		self.lobbyOpen = true
+		self:_lobbyVis(true)
+	end, Img.Stamp)
+	local lobby = panel(self.root, UDim2.fromOffset(820, 300), UDim2.new(0.5, 0, 1, -16), COL.cream, Vector2.new(0.5, 1))
+	lobby.Name = "Lobby"
 	self.lobby = lobby
-	self.girl = new("ImageLabel", { Size = UDim2.fromOffset(260, 260), Position = UDim2.new(0, -10, 0, -250), BackgroundTransparency = 1, Image = Img.Girl.Hello }, lobby)
-	local head = label(lobby, "おへやを えらんでね", UDim2.fromOffset(500, 40), UDim2.new(0.5, -250, 0, -4), 32, Color3.new(1, 1, 1), true)
+	self.girl = new("ImageLabel", { Size = UDim2.fromOffset(200, 200), Position = UDim2.new(0, -150, 0, -150), BackgroundTransparency = 1, Image = Img.Girl.Hello }, lobby)
+	local head = label(lobby, "おへやを えらんでね", UDim2.fromOffset(400, 40), UDim2.new(0.5, -200, 0, 8), 28, COL.pink, false)
 	head.Name = "Head"
+	self:button(lobby, "とじる", UDim2.fromOffset(110, 44), UDim2.new(1, -124, 0, 10), COL.lav, function()
+		self.lobbyOpen = false
+		self:_lobbyVis(true)
+	end)
 	self.cards = {}
 	for i = 1, GameConfig.RoomCount do
-		local card = panel(lobby, UDim2.fromOffset(276, 250), UDim2.fromOffset((i - 1) * 296, 44), COL.cream)
-		local img = new("ImageLabel", { Size = UDim2.new(1, -16, 0, 120), Position = UDim2.fromOffset(8, 8), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Crop }, card)
-		corner(img, 14)
-		local name = label(card, "", UDim2.new(1, -16, 0, 30), UDim2.fromOffset(8, 130), 24, COL.ink)
-		local stateBox = new("Frame", { Size = UDim2.fromOffset(120, 30), Position = UDim2.fromOffset(12, 14), BackgroundColor3 = COL.mint }, card)
-		corner(stateBox, 15)
+		local card = panel(lobby, UDim2.fromOffset(190, 226), UDim2.fromOffset(14 + (i - 1) * 200, 62), Color3.new(1, 1, 1))
+		local img = new("ImageLabel", { Size = UDim2.new(1, -12, 0, 90), Position = UDim2.fromOffset(6, 6), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Crop }, card)
+		corner(img, 12)
+		local name = label(card, "", UDim2.new(1, -12, 0, 26), UDim2.fromOffset(6, 100), 19, COL.ink)
+		name.TextScaled = true
+		local stateBox = new("Frame", { Size = UDim2.fromOffset(100, 26), Position = UDim2.fromOffset(10, 10), BackgroundColor3 = COL.mint }, card)
+		corner(stateBox, 13)
 		stroke(stateBox, 3)
-		local stateL = label(stateBox, "", UDim2.fromScale(1, 1), UDim2.new(), 18, Color3.new(1, 1, 1), true)
-		local count = label(card, "", UDim2.new(1, -16, 0, 26), UDim2.fromOffset(8, 160), 22, COL.pink)
-		local btn = self:button(card, "はいる", UDim2.new(1, -24, 0, 50), UDim2.fromOffset(12, 190), COL.pink, function()
+		local stateL = label(stateBox, "", UDim2.fromScale(1, 1), UDim2.new(), 16, Color3.new(1, 1, 1), true)
+		local count = label(card, "", UDim2.new(1, -12, 0, 24), UDim2.fromOffset(6, 128), 20, COL.pink)
+		local btn = self:button(card, "はいる", UDim2.new(1, -20, 0, 50), UDim2.fromOffset(10, 162), COL.pink, function()
 			self:joinRoom(i)
 		end)
 		self.cards[i] = { img = img, name = name, stateBox = stateBox, stateL = stateL, count = count, btn = btn }
 	end
+end
+
+-- ロビーにいるとき：まどが開いていればカード、閉じていれば小さいボタン
+function UI:_lobbyVis(show: boolean)
+	self.lobby.Visible = show and self.lobbyOpen
+	self.lobbyBtn.Visible = show and not self.lobbyOpen
 end
 
 function UI:refreshRooms(list: { any })
@@ -289,12 +307,13 @@ function UI:refreshMyRoom(info: any)
 	if not info or inMatch then
 		self.roomPanel.Visible = false
 		if self.mode == "lobby" then
-			self.lobby.Visible = true
+			self:_lobbyVis(true)
 		end
 		return
 	end
 	self.roomPanel.Visible = self.mode == "lobby"
-	self.lobby.Visible = false
+	self.lobbyOpen = false
+	self:_lobbyVis(false)
 	local st = StageConfig.ById[info.StageId]
 	self.roomTitle.Text = (st and st.Emoji or "") .. " おへや" .. info.Id .. "：" .. info.StageName
 	local need = GameConfig.MinPlayers - info.Count
@@ -880,7 +899,7 @@ function UI:showMode(mode: string)
 	local inMatch = mode == "match"
 	self.hud.Visible = inMatch
 	self.top.Visible = not inMatch
-	self.lobby.Visible = not inMatch and self.state.myRoom == nil
+	self:_lobbyVis(not inMatch and self.state.myRoom == nil)
 	self.roomPanel.Visible = not inMatch and self.state.myRoom ~= nil
 	self.gacha.Visible = false
 	self.items.Visible = false
