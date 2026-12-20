@@ -194,6 +194,7 @@ end
 
 local running: { [Model]: { t0: number, mv: Move, s: number, a: number, h: number, js: { [string]: Joint } } } = {}
 local conn: RBXScriptConnection? = nil
+local flips: { [Model]: { t0: number, dur: number, root: Instance, js: { [string]: Joint }, dir: number } } = {}
 
 local function ease(k: number): number
 	return 1 - (1 - k) ^ 3
@@ -235,10 +236,61 @@ local function stepAll()
 			end)
 		end
 	end
-	if next(running) == nil and conn then
+	-- 2だんジャンプの くるりん（体ごと 1回転 ＋ ひざを かかえる）
+	for char, fl in flips do
+		local t = now - fl.t0
+		if not char.Parent or t >= fl.dur then
+			flips[char] = nil
+			pcall(function()
+				(fl.root :: any).Transform = CFrame.identity
+			end)
+			continue
+		end
+		local k = t / fl.dur
+		local spin = 1 - (1 - k) ^ 2 -- はじめ 速く、おわり ふわっと
+		local tuck = math.sin(math.pi * k)
+		pcall(function()
+			(fl.root :: any).Transform = CFrame.new(0, tuck * 0.4, 0) * CFrame.Angles(-math.pi * 2 * spin * fl.dir, 0, 0)
+		end)
+		if not running[char] then
+			for key, v in { RH = { 80, 0, 0 }, LH = { 70, 0, 0 }, RK = { -110, 0, 0 }, LK = { -100, 0, 0 }, RS = { 40, 0, 0 }, LS = { 40, 0, 0 }, RE = { 60, 0, 0 }, LE = { 60, 0, 0 } } do
+				local j = fl.js[key]
+				if j then
+					pcall(function()
+						(j.inst :: any).Transform = rotOf(j, { v[1] * tuck, 0, 0 })
+					end)
+				end
+			end
+		end
+	end
+	if next(running) == nil and next(flips) == nil and conn then
 		conn:Disconnect()
 		conn = nil
 	end
+end
+
+local function ensureConn()
+	if not conn then
+		-- アニメ（Animator）が 関節を 書いた あとに 上書きする
+		local ok, sig = pcall(function()
+			return (RunService :: any).PreSimulation
+		end)
+		conn = ((ok and sig) or RunService.Stepped):Connect(stepAll)
+	end
+end
+
+-- 2だんジャンプの 回転（R15 だけ。見た目だけで あたり判定は かわらない）
+function Pose.flip(char: Model?, dur: number?, dir: number?)
+	if not char then
+		return
+	end
+	local lt = char:FindFirstChild("LowerTorso")
+	local root = lt and lt:FindFirstChild("Root")
+	if not root or not (root:IsA("Motor6D") or root:IsA("AnimationConstraint")) then
+		return
+	end
+	flips[char] = { t0 = os.clock(), dur = dur or 0.42, root = root, js = joints(char), dir = dir or 1 }
+	ensureConn()
 end
 
 -- startup … ふりかぶる時間、active … ふりきる時間、hold … のこす時間
@@ -252,13 +304,7 @@ function Pose.play(char: Model?, fx: string, startup: number, active: number, ho
 		return
 	end
 	running[char] = { t0 = os.clock(), mv = mv, s = math.max(0.06, startup), a = math.max(0.06, active), h = math.max(0.15, hold), js = js }
-	if not conn then
-		-- アニメ（Animator）が 関節を 書いた あとに 上書きする
-		local ok, sig = pcall(function()
-			return (RunService :: any).PreSimulation
-		end)
-		conn = ((ok and sig) or RunService.Stepped):Connect(stepAll)
-	end
+	ensureConn()
 end
 
 -- テスト用

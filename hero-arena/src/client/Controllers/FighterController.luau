@@ -91,6 +91,7 @@ function FC:_onChar(c: Model)
 	hum.StateChanged:Connect(function(_, new)
 		if new == Enum.HumanoidStateType.Landed or new == Enum.HumanoidStateType.Running then
 			self.airJumps = MV.MaxAirJumps
+			self.hoverLeft = 1.4
 		end
 	end)
 	self.busyUntil = 0
@@ -220,6 +221,13 @@ function FC:_tryAttack(key: string)
 	self.seq += 1
 	self.busyUntil = now + JobConfig.total(mv)
 	self.lastEnd = self.busyUntil
+	-- 空中わざは その場で ピタッと 止まる（空中コンボ）。着地まで 合計 1.4 秒まで
+	if not mv.SelfVel and hum.FloorMaterial == Enum.Material.Air and (self.hoverLeft or 1.4) > 0 then
+		local d = math.min(mv.Startup + mv.Active + 0.1, self.hoverLeft or 1.4)
+		self.hoverLeft = (self.hoverLeft or 1.4) - d
+		self.hoverUntil = now + d
+		self.hoverDamp = mv.Lunge and 1 or 0.85
+	end
 	local v = root.AssemblyLinearVelocity
 	if mv.Lunge then
 		root.AssemblyLinearVelocity = Vector3.new(mv.Lunge * self.facing, math.max(v.Y, 0), 0)
@@ -279,6 +287,7 @@ function FC:_jumpRequest()
 		local v = root.AssemblyLinearVelocity
 		root.AssemblyLinearVelocity = Vector3.new(v.X, MV.DoubleJump, 0)
 		self.ctx.fx:play("jump", 1.2, 0.6)
+		pcall(Pose.flip, player.Character, 0.42, 1)
 	elseif not air and now - self.lastJump > 0.18 then
 		self.ctx.fx:play("jump", 1, 0.4)
 	end
@@ -338,6 +347,9 @@ function FC:_physics(dt: number)
 			hum.PlatformStand = false
 			hum:ChangeState(Enum.HumanoidStateType.Freefall)
 		end
+	elseif now < (self.hoverUntil or 0) and hum.FloorMaterial == Enum.Material.Air then
+		-- 空中わざ中は ほぼ 止まる（ほんの少し 落ちる）
+		v = Vector3.new(v.X * (self.hoverDamp or 0.85), math.min(v.Y * 0.5, -1), 0)
 	elseif self.down and hum.FloorMaterial == Enum.Material.Air and v.Y < 10 and v.Y > -MV.FastFall then
 		-- 早おち
 		v = Vector3.new(v.X, -MV.FastFall, 0)
@@ -408,6 +420,7 @@ function FC:onLaunch(info: any)
 	self.lastKey = nil
 	self.launched = true
 	self.stopX = info.stopX == true
+	self.hoverUntil = 0
 	-- 吹っとばされたら 空中ジャンプが もどる
 	self.airJumps = MV.MaxAirJumps
 	hum.PlatformStand = true

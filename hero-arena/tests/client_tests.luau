@@ -160,6 +160,18 @@ for fxName in Pose._moves do
 	end)
 end
 
+try("double jump flip", function()
+	local r2 = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+	r2.Parent = workspace
+	Pose.flip(r2, 0.4, 1)
+	task.wait(0.15)
+	Pose._step()
+	local j = r2.LowerTorso.Root :: any
+	local moved = j.Transform.LookVector:Dot(Vector3.new(0, 0, -1)) < 0.99
+	r2:Destroy()
+	assert(moved, "root did not spin")
+end)
+
 -- UI は ctx の 関数が まだ ない ときも こわれない
 try("UI.new bare ctx", function()
 	local u = UI.new({ fx = fx, fighter = fakeFighter, state = { job = "beast", fighters = {} } })

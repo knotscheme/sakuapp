@@ -128,6 +128,23 @@ local function setupCharacter(plr: Player, char: Model)
 			d.CollisionGroup = "Fighters"
 		end
 	end)
+	-- アバターの そうび（アクセサリー）が つき おわるまで まつ。
+	-- つく まえに 体を うごかすと、そうびが その場に のこって 落ちる
+	if not plr:HasAppearanceLoaded() then
+		local done = false
+		local cn = plr.CharacterAppearanceLoaded:Connect(function()
+			done = true
+		end)
+		local t0 = os.clock()
+		while not done and os.clock() - t0 < 8 and char.Parent do
+			task.wait(0.1)
+		end
+		cn:Disconnect()
+	end
+	task.wait(0.1)
+	if plr.Character ~= char then
+		return
+	end
 	local prof = data:get(plr)
 	if prof then
 		CosmeticConfig.applyAura(char, prof.Aura)
