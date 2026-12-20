@@ -26,8 +26,8 @@ local Art = {
 	},
 	-- キャラの イラスト（ガチャ・えらぶ 画面）
 	Char = {
-		galaxy = "rbxassetid://117149762041753",
-		shadow = "rbxassetid://87724814946532",
+		galaxy = "rbxassetid://116882309541558",
+		shadow = "rbxassetid://119968582862908",
 	},
 	-- ガチャ
 	Gacha = {
