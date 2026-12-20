@@ -43,6 +43,8 @@ export type Profile = {
 	Login: { Day: number, Last: number },
 	Missions: { Day: number, List: { { Id: string, Prog: number, Done: boolean } } },
 	Stars: { [string]: number }, -- かぶりで ふえる★（見た目だけ）
+	OwnedCostumes: { [string]: boolean },
+	Wearing: { [string]: string }, -- Head / Back / Float → きせかえ id
 }
 
 export type RoomState = "Empty" | "Recruiting" | "Countdown" | "InMatch" | "Results"

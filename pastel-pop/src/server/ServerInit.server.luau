@@ -20,6 +20,8 @@ local MatchService = require(Services:WaitForChild("MatchService"))
 local CombatService = require(Services:WaitForChild("CombatService"))
 local ArenaService = require(Services:WaitForChild("ArenaService"))
 local ProgressService = require(Services:WaitForChild("ProgressService"))
+local CostumeService = require(Services:WaitForChild("CostumeService"))
+local Costume = require(Shared:WaitForChild("Costume"))
 local ProgressConfig = require(Shared:WaitForChild("Config"):WaitForChild("ProgressConfig"))
 
 StarterGui.ResetPlayerGuiOnSpawn = false
@@ -66,6 +68,36 @@ local progress = ProgressService.new({
 	end,
 })
 match.progress = progress
+
+-- きせかえ
+local function applyCostume(plr: Player)
+	local char = plr.Character
+	local p = data:get(plr)
+	if char and p then
+		Costume.apply(char, p.Wearing)
+	end
+end
+local costume = CostumeService.new({
+	data = data,
+	economy = economy,
+	net = net,
+	onChange = function(plr: Player)
+		applyCostume(plr)
+	end,
+})
+net:on("CostumeAct", function(plr, act, id)
+	if match:participantOf(plr) then
+		return { ok = false, err = "IN_MATCH" }
+	end
+	if act == "buy" then
+		return costume:buy(plr, id)
+	elseif act == "wear" then
+		return costume:wear(plr, id, true)
+	elseif act == "off" then
+		return costume:wear(plr, id, false)
+	end
+	return costume:state(plr) or { ok = false, err = "LOADING" }
+end)
 arena.starsOf = function(plr: Player, id: string): number
 	return progress:stars(plr, id)
 end
@@ -320,6 +352,8 @@ net:on("GetProfile", function(plr)
 		Stats = p.Stats,
 		PityCount = p.PityCount,
 		Stars = p.Stars,
+		OwnedCostumes = p.OwnedCostumes,
+		Wearing = p.Wearing,
 		SaveBlocked = s.saveBlocked,
 	}
 end)
@@ -406,6 +440,10 @@ local function onCharacter(plr: Player, char: Model)
 		end)
 	end
 	task.defer(function()
+		char:WaitForChild("UpperTorso", 5)
+		if plr.Character == char then
+			applyCostume(plr)
+		end
 		local m, p = match:participantOf(plr)
 		if m and p then
 			-- 試合中に落下などでリスポーンした：アリーナへ戻す
@@ -443,10 +481,13 @@ local function onPlayer(plr: Player)
 			Settings = p.Settings,
 			PityCount = p.PityCount,
 			Stars = p.Stars,
+			OwnedCostumes = p.OwnedCostumes,
+			Wearing = p.Wearing,
 			SaveBlocked = sess.saveBlocked,
 			reason = "load",
 		})
 		showTitle(plr)
+		applyCostume(plr)
 		progress:send(plr)
 		-- ログインボーナス（すこし待ってから：ロード画面が終わってから出す）
 		task.delay(4, function()

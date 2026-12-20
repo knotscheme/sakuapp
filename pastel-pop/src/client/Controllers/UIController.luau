@@ -15,6 +15,8 @@ local WeaponConfig = require(Shared:WaitForChild("Config"):WaitForChild("WeaponC
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
 local GachaConfig = require(Shared:WaitForChild("Config"):WaitForChild("GachaConfig"))
 local Img = require(Shared:WaitForChild("Img"))
+local CostumeConfig = require(Shared:WaitForChild("Config"):WaitForChild("CostumeConfig"))
+local Costume = require(Shared:WaitForChild("Costume"))
 
 local player = Players.LocalPlayer
 
@@ -170,6 +172,7 @@ function UI.new(ctx: any)
 	self:_buildItems()
 	self:_buildSettings()
 	self:_buildProgress()
+	self:_buildCostume()
 	self:_buildToast()
 	self:showMode("lobby")
 	return self
@@ -235,6 +238,9 @@ function UI:_buildProgress()
 		self:open("missions")
 	end)
 	self.missionBtn = mb
+	self:button(self.top, "きせかえ", UDim2.fromOffset(190, 52), UDim2.fromOffset(16, 152), COL.pink, function()
+		self:open("costume")
+	end)
 	local dot = new("Frame", { Size = UDim2.fromOffset(30, 30), Position = UDim2.new(1, -18, 0, -10), BackgroundColor3 = Color3.fromRGB(255, 90, 120), ZIndex = 5 }, mb)
 	corner(dot, 15)
 	stroke(dot, 3, Color3.new(1, 1, 1))
@@ -390,6 +396,187 @@ function UI:levelUp(level: number, title: string, newTitle: boolean)
 		TweenService:Create(sc, TweenInfo.new(0.25), { Scale = 0 }):Play()
 		task.wait(0.3)
 		f:Destroy()
+	end)
+end
+
+---------------------------------------------------------------- きせかえ
+local function fitCam(vp: ViewportFrame, m: Model, fov: number?): (CFrame)
+	local bcf, bsz = m:GetBoundingBox()
+	local r = math.max(bsz.Y * 0.5, math.sqrt(bsz.X * bsz.X + bsz.Z * bsz.Z) * 0.5) * 1.15
+	local f = fov or 30
+	local cam = new("Camera", { FieldOfView = f }, vp)
+	vp.CurrentCamera = cam
+	cam.CFrame = CFrame.lookAt(Vector3.new(0, 0, r / math.tan(math.rad(f / 2))), Vector3.zero)
+	return CFrame.new(-bcf.Position)
+end
+
+-- きせかえ 1つを 3D で くるくる（見えない 頭と体に つけて 見せる）
+function UI:costume3d(parent: Instance, id: string, size: UDim2, pos: UDim2): ViewportFrame
+	local vp = new("ViewportFrame", { Size = size, Position = pos, BackgroundTransparency = 1, Ambient = Color3.fromRGB(220, 210, 230), LightColor = Color3.new(1, 1, 1), LightDirection = Vector3.new(-0.6, -1, -0.8) }, parent)
+	local dummy = Instance.new("Model")
+	local head = new("Part", { Name = "Head", Size = Vector3.new(1.2, 1.2, 1.2), CFrame = CFrame.new(0, 1.5, 0), Transparency = 1, Anchored = true }, dummy)
+	new("Part", { Name = "UpperTorso", Size = Vector3.new(2, 1.6, 1), CFrame = CFrame.new(0, 0, 0), Transparency = 1, Anchored = true }, dummy)
+	local cm = Costume.attach(dummy, id)
+	if not cm then
+		return vp
+	end
+	-- 見本は 頭と体を ぬいて アイテムだけ
+	cm.Parent = nil
+	dummy:Destroy()
+	local _ = head
+	cm.WorldPivot = CFrame.new()
+	cm.Parent = vp
+	local off = fitCam(vp, cm)
+	local spin = { vp = vp, m = cm, base = CFrame.Angles(math.rad(10), 0, 0), off = off, speed = 0.9, t0 = math.random() * 6 }
+	cm:PivotTo(spin.base * off)
+	table.insert(self.spinners, spin)
+	return vp
+end
+
+-- じぶんの すがたを 3D で（きせかえの 見本）
+function UI:_refreshMirror()
+	local box = self.mirror
+	for _, c in box:GetChildren() do
+		if c:IsA("ViewportFrame") then
+			c:Destroy()
+		end
+	end
+	local char = player.Character
+	if not char then
+		return
+	end
+	local was = char.Archivable
+	char.Archivable = true
+	local ok, clone = pcall(function()
+		return char:Clone()
+	end)
+	char.Archivable = was
+	if not ok or not clone then
+		return
+	end
+	for _, d in clone:GetDescendants() do
+		if d:IsA("Script") or d:IsA("LocalScript") or d:IsA("BillboardGui") or d:IsA("ParticleEmitter") or d:IsA("Sound") then
+			d:Destroy()
+		elseif d:IsA("BasePart") then
+			d.Anchored = true
+		end
+	end
+	local hum = clone:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	end
+	local vp = new("ViewportFrame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Ambient = Color3.fromRGB(220, 210, 230), LightColor = Color3.new(1, 1, 1), LightDirection = Vector3.new(-0.5, -1, -0.7) }, box)
+	local root = clone:FindFirstChild("HumanoidRootPart") :: BasePart?
+	clone.WorldPivot = root and root.CFrame or clone:GetPivot()
+	clone:PivotTo(CFrame.new())
+	clone.Parent = vp
+	local off = fitCam(vp, clone, 28)
+	local spin = { vp = vp, m = clone, base = CFrame.new(), off = off, speed = 0.7, t0 = 2.6 }
+	clone:PivotTo(off)
+	table.insert(self.spinners, spin)
+end
+
+function UI:_buildCostume()
+	local f = panel(self.root, UDim2.fromOffset(980, 560), UDim2.fromScale(0.5, 0.54), COL.cream, Vector2.new(0.5, 0.5))
+	f.Name = "Costume"
+	f.Visible = false
+	self.costume = f
+	label(f, "👗 きせかえ", UDim2.new(1, 0, 0, 50), UDim2.fromOffset(0, 10), 36, COL.pink)
+	self:button(f, "×", UDim2.fromOffset(56, 56), UDim2.new(1, -70, 0, 12), COL.lav, function()
+		f.Visible = false
+	end)
+	-- 左：じぶんの すがた
+	local mirror = new("Frame", { Size = UDim2.fromOffset(260, 440), Position = UDim2.fromOffset(20, 76), BackgroundColor3 = COL.pinkL }, f)
+	corner(mirror, 26)
+	stroke(mirror, 4, COL.pink)
+	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 236, 246), Color3.fromRGB(236, 222, 255)) }, mirror)
+	self.mirror = mirror
+	local note = label(f, "見た目だけ！ つよさは かわらないよ", UDim2.fromOffset(260, 24), UDim2.fromOffset(20, 522), 16, COL.lav)
+	note.TextScaled = true
+	-- 右：アイテム 4×2
+	self.costumeCards = {}
+	for i, def in CostumeConfig.List do
+		local col = (i - 1) % 4
+		local row = (i - 1) // 4
+		local card = new("Frame", { Size = UDim2.fromOffset(160, 214), Position = UDim2.fromOffset(300 + col * 168, 76 + row * 224), BackgroundColor3 = Color3.new(1, 1, 1) }, f)
+		corner(card, 20)
+		local st = stroke(card, 4, COL.lavL)
+		local slot = label(card, CostumeConfig.SlotName[def.Slot] or "", UDim2.fromOffset(64, 22), UDim2.fromOffset(8, 6), 15, COL.lav)
+		slot.TextXAlignment = Enum.TextXAlignment.Left
+		local icon = Img.Costume and Img.Costume[def.Id]
+		if icon then
+			new("ImageLabel", { Size = UDim2.fromOffset(110, 110), Position = UDim2.fromOffset(25, 22), BackgroundTransparency = 1, Image = icon, ScaleType = Enum.ScaleType.Fit }, card)
+		else
+			self:costume3d(card, def.Id, UDim2.fromOffset(130, 110), UDim2.fromOffset(15, 22))
+		end
+		local nm = label(card, def.Name, UDim2.new(1, -10, 0, 28), UDim2.fromOffset(5, 134), 20, COL.ink)
+		nm.TextScaled = true
+		local btn = self:button(card, "", UDim2.new(1, -16, 0, 42), UDim2.fromOffset(8, 164), COL.pink, function()
+			self:_costumeClick(def.Id)
+		end)
+		self.costumeCards[def.Id] = { card = card, stroke = st, btn = btn }
+	end
+	self.costumeHint = label(f, "", UDim2.fromOffset(660, 30), UDim2.fromOffset(300, 522), 18, COL.ink)
+	self.costumeHint.TextScaled = true
+end
+
+function UI:refreshCostume()
+	local p = self.state.profile or {}
+	local owned = p.OwnedCostumes or {}
+	local wearing = p.Wearing or {}
+	local lv = self.state.progress and self.state.progress.level or 1
+	for _, def in CostumeConfig.List do
+		local c = self.costumeCards[def.Id]
+		local lab = c.btn:FindFirstChild("Label") :: TextLabel
+		local on = wearing[def.Slot] == def.Id
+		c.stroke.Color = on and COL.gold or COL.lavL
+		c.stroke.Thickness = on and 7 or 4
+		c.card.BackgroundColor3 = on and Color3.fromRGB(255, 246, 214) or Color3.new(1, 1, 1)
+		if owned[def.Id] then
+			lab.Text = on and "はずす" or "きる ♡"
+			c.btn.BackgroundColor3 = on and COL.lav or COL.pink
+		elseif lv < def.ReqLevel then
+			lab.Text = ("🔒 Lv%d から"):format(def.ReqLevel)
+			c.btn.BackgroundColor3 = Color3.fromRGB(190, 180, 200)
+		elseif def.Price == 0 then
+			lab.Text = "🎁 もらう！"
+			c.btn.BackgroundColor3 = COL.mint
+		else
+			lab.Text = ("🪙 %d"):format(def.Price)
+			c.btn.BackgroundColor3 = (p.Coins or 0) >= def.Price and COL.gold or Color3.fromRGB(200, 190, 205)
+		end
+	end
+end
+
+function UI:_costumeClick(id: string)
+	local def = CostumeConfig.get(id)
+	if not def then
+		return
+	end
+	local p = self.state.profile or {}
+	local owned = p.OwnedCostumes or {}
+	local wearing = p.Wearing or {}
+	local act = owned[id] and (wearing[def.Slot] == id and "off" or "wear") or "buy"
+	task.spawn(function()
+		local r = self.net:invoke("CostumeAct", act, id)
+		if r.ok then
+			p.OwnedCostumes = r.OwnedCostumes
+			p.Wearing = r.Wearing
+			if act == "buy" then
+				self.fx:play("newitem")
+				self.costumeHint.Text = ("「%s」を ゲット！ さっそく きてみたよ"):format(def.Name)
+			else
+				self.fx:play("equip")
+				self.costumeHint.Text = act == "wear" and ("「%s」を きたよ！"):format(def.Name) or "はずしたよ"
+			end
+			self:refreshCostume()
+			task.wait(0.35)
+			self:_refreshMirror()
+		else
+			local msg = ({ INSUFFICIENT_FUNDS = "コインが たりないよ", LEVEL = ("Lv%d に なったら もらえるよ"):format(def.ReqLevel), IN_MATCH = "バトル中は きがえられないよ" })[r.err or ""]
+			self.costumeHint.Text = msg or "いまは できないみたい"
+			self.fx:play("notice")
+		end
 	end)
 end
 
@@ -2796,6 +2983,11 @@ function UI:open(which: string)
 	self.items.Visible = which == "items"
 	self.settings.Visible = which == "settings"
 	self.missions.Visible = which == "missions"
+	self.costume.Visible = which == "costume"
+	if which == "costume" then
+		self:refreshCostume()
+		self:_refreshMirror()
+	end
 	self.fx:playBgm(which == "gacha" and "gacha" or "lobby")
 	if which == "gacha" then
 		self:loadOdds()
@@ -2818,6 +3010,7 @@ function UI:showMode(mode: string)
 	self.items.Visible = false
 	self.settings.Visible = false
 	self.missions.Visible = false
+	self.costume.Visible = false
 	self.login.Visible = self.login.Visible and not inMatch
 	self:_controlVis()
 	self.stampBtn.Visible = true

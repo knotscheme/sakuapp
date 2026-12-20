@@ -81,6 +81,7 @@ local Defs: { [string]: Def } = {
 	GetProfile = { kind = "function", dir = "c2s", args = {}, rate = { 5, 1 } },
 	GetOdds = { kind = "function", dir = "c2s", args = {}, rate = { 3, 0.5 } },
 	UpdateSettings = { kind = "function", dir = "c2s", args = { A.tbl(8) }, rate = { 4, 1 } },
+	CostumeAct = { kind = "function", dir = "c2s", args = { A.str(8), A.str(32) }, rate = { 6, 2 } },
 
 	-- クライアント → サーバー（一方通行）
 	Fire = { kind = "event", dir = "c2s", args = { A.vec(100000), A.unit(), A.int(0, 2 ^ 30) }, rate = { 20, 14 } },

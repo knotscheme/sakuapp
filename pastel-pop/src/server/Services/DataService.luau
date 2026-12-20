@@ -7,6 +7,7 @@
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local WeaponConfig = require(Shared:WaitForChild("Config"):WaitForChild("WeaponConfig"))
+local CostumeConfig = require(Shared:WaitForChild("Config"):WaitForChild("CostumeConfig"))
 local Types = require(Shared:WaitForChild("Types"))
 
 type Profile = Types.Profile
@@ -40,6 +41,8 @@ function DataService.defaultProfile(): Profile
 		Login = { Day = 0, Last = 0 },
 		Missions = { Day = 0, List = {} },
 		Stars = {},
+		OwnedCostumes = {},
+		Wearing = {},
 	}
 end
 
@@ -112,6 +115,21 @@ function DataService.migrate(raw: any): Profile
 		for id, n in raw.Stars do
 			if typeof(id) == "string" and p.OwnedWeapons[id] then
 				p.Stars[id] = math.floor(num(n, 0, 0, 5))
+			end
+		end
+	end
+	if typeof(raw.OwnedCostumes) == "table" then
+		for id, v in raw.OwnedCostumes do
+			if v == true and CostumeConfig.get(id) then
+				p.OwnedCostumes[id] = true
+			end
+		end
+	end
+	if typeof(raw.Wearing) == "table" then
+		for slot, id in raw.Wearing do
+			local def = CostumeConfig.get(id)
+			if def and def.Slot == slot and p.OwnedCostumes[id] then
+				p.Wearing[slot] = id
 			end
 		end
 	end
@@ -221,6 +239,17 @@ function DataService:save(plr: any, release: boolean?): boolean
 	snapshot.Settings = table.clone(s.profile.Settings)
 	snapshot.Stats = table.clone(s.profile.Stats)
 	snapshot.ClaimedMatches = table.clone(s.profile.ClaimedMatches)
+	snapshot.Stars = table.clone(s.profile.Stars)
+	snapshot.Login = table.clone(s.profile.Login)
+	snapshot.OwnedCostumes = table.clone(s.profile.OwnedCostumes)
+	snapshot.Wearing = table.clone(s.profile.Wearing)
+	do
+		local list = {}
+		for i, m in s.profile.Missions.List do
+			list[i] = table.clone(m)
+		end
+		snapshot.Missions = { Day = s.profile.Missions.Day, List = list }
+	end
 	local lostLock = false
 	for attempt = 1, D.SaveRetries do
 		lostLock = false

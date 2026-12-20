@@ -504,6 +504,55 @@ do
 	check("gacha: dup gives star", gotStar)
 end
 
+-------------------------------------------------- ③ きせかえ
+do
+	local CostumeService = __req("CostumeService")
+	local Costume = __req("Costume")
+	local netC = RR.fake()
+	local dataC = DataService.new({ store = DataService.memoryStore(), jobId = "S", now = function() return 1 end, wait = function() end })
+	local ecoC = EconomyService.new({ data = dataC, net = netC })
+	local changed = 0
+	local cs = CostumeService.new({ data = dataC, economy = ecoC, net = netC, onChange = function() changed += 1 end })
+	local u = P(950)
+	dataC:load(u)
+	local pr = dataC:get(u)
+	pr.Coins = 250
+	check("costume: bad id", cs:buy(u, "nope").ok == false)
+	check("costume: not enough coins", cs:buy(u, "angel_wings").err == "INSUFFICIENT_FUNDS" and pr.Coins == 250)
+	local r = cs:buy(u, "ribbon")
+	check("costume: buy ok", r.ok and pr.Coins == 50 and pr.OwnedCostumes.ribbon and pr.Wearing.Head == "ribbon" and changed == 1)
+	check("costume: no rebuy", cs:buy(u, "ribbon").err == "OWNED" and pr.Coins == 50)
+	check("costume: level lock", cs:buy(u, "halo").err == "LEVEL")
+	pr.Level = 10
+	local h = cs:buy(u, "halo")
+	check("costume: level reward free", h.ok and pr.Coins == 50 and pr.Wearing.Float == "halo")
+	check("costume: wear not owned", cs:wear(u, "cat_ears", true).err == "NOT_OWNED")
+	cs:wear(u, "ribbon", false)
+	check("costume: take off", pr.Wearing.Head == nil)
+	cs:wear(u, "ribbon", true)
+	check("costume: wear", pr.Wearing.Head == "ribbon")
+	local mig = DataService.migrate({ OwnedCostumes = { ribbon = true, fake = true }, Wearing = { Head = "ribbon", Back = "angel_wings", Float = "ribbon" } })
+	check("costume: migrate", mig.OwnedCostumes.ribbon and not mig.OwnedCostumes.fake and mig.Wearing.Head == "ribbon" and mig.Wearing.Back == nil and mig.Wearing.Float == nil)
+	-- 3D パーツが 組み立てられる
+	local char = Instance.new("Model")
+	local hd = Instance.new("Part"); hd.Name = "Head"; hd.Size = Vector3.new(1.2, 1.2, 1.2); hd.Parent = char
+	local ut = Instance.new("Part"); ut.Name = "UpperTorso"; ut.Size = Vector3.new(2, 1.6, 1); ut.Parent = char
+	local okAll = true
+	for _, def in __req("CostumeConfig").List do
+		local m = Costume.attach(char, def.Id)
+		if not m or #m:GetChildren() < 1 then okAll = false end
+	end
+	check("costume: all build", okAll)
+	Costume.apply(char, { Head = "tiara", Back = "fairy_wings", Float = "halo" })
+	local n = 0
+	for _, c in char:GetChildren() do if c.Name:sub(1, 11) == "PP_Costume_" then n += 1 end end
+	check("costume: apply 3 slots", n == 3)
+	Costume.apply(char, {})
+	n = 0
+	for _, c in char:GetChildren() do if c.Name:sub(1, 11) == "PP_Costume_" then n += 1 end end
+	check("costume: clear", n == 0)
+end
+
 -------------------------------------------------- Remote schema
 local D = RR.Defs
 check("remote: JoinRoom -1", not RR.checkArgs(D.JoinRoom, { -1 }, 1))
