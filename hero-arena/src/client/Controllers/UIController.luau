@@ -95,9 +95,8 @@ end
 ----------------------------------------------------------------- 上
 function UI:_buildTop()
 	local top = self.top
-	local coin = new("Frame", { Size = UDim2.fromOffset(150, 40), Position = UDim2.fromOffset(24, top), BackgroundColor3 = rgb(40, 20, 70) }, self.gui)
-	corner(coin, 12)
-	stroke(coin, 3)
+	local coin = new("Frame", { Size = UDim2.fromOffset(160, 42), Position = UDim2.fromOffset(24, top), BackgroundTransparency = 1 }, self.gui)
+	image(coin, Art.UI.btn.purple, { Size = UDim2.new(1, 12, 1, 10), Position = UDim2.fromOffset(-2, -4), ScaleType = Enum.ScaleType.Stretch })
 	image(coin, Art.Icon.coin, { Size = UDim2.fromOffset(46, 46), Position = UDim2.fromOffset(-14, -3) })
 	self.coin = label(coin, { Size = UDim2.new(1, -50, 1, -8), Position = UDim2.fromOffset(38, 4), Text = "0", Font = EN, TextXAlignment = Enum.TextXAlignment.Left })
 	autoScale(coin, 720, 0.6, 1)
@@ -121,9 +120,8 @@ function UI:_buildTop()
 	self.toast = label(self.gui, { Size = UDim2.fromOffset(560, 34), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, top + 58), Text = "", Visible = false, ZIndex = 60 })
 	autoScale(self.toast, 700, 0.6, 1)
 
-	local tm = new("Frame", { Size = UDim2.fromOffset(130, 48), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, top - 2), BackgroundColor3 = rgb(40, 20, 70), Visible = false }, self.gui)
-	corner(tm, 12)
-	stroke(tm, 3)
+	local tm = new("Frame", { Size = UDim2.fromOffset(140, 50), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, top - 2), BackgroundTransparency = 1, Visible = false }, self.gui)
+	image(tm, Art.UI.btn.purple, { Size = UDim2.new(1, 14, 1, 10), Position = UDim2.fromOffset(-4, -4), ScaleType = Enum.ScaleType.Stretch })
 	autoScale(tm, 720, 0.6, 1)
 	image(tm, Art.Icon.timer, { Size = UDim2.fromOffset(52, 52), Position = UDim2.fromOffset(-14, -2) })
 	self.timerText = label(tm, { Size = UDim2.new(1, -44, 1, -8), Position = UDim2.fromOffset(38, 4), Text = "3:00", Font = EN })
@@ -142,7 +140,11 @@ function UI:_buildMenu()
 	local function item(order: number, img: string, text: string, color: Color3, fn: () -> ())
 		local b = new("ImageButton", { Size = UDim2.fromOffset(78, 74), BackgroundColor3 = color, LayoutOrder = order, AutoButtonColor = true }, m)
 		corner(b, 14)
-		stroke(b, 3)
+		stroke(b, 4)
+		-- つやと 網点で アメコミ風に
+		new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(150, 150, 170)) }, b)
+		local dots = image(b, Art.UI.bg, { Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(90, 90), ImageTransparency = 0.55 })
+		corner(dots, 14)
 		image(b, img, { Size = UDim2.fromOffset(46, 46), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 2) })
 		label(b, { Size = UDim2.new(1, -6, 0, 20), Position = UDim2.new(0, 3, 1, -22), Text = text })
 		b.Activated:Connect(function()
@@ -307,15 +309,14 @@ function UI:_buildRoomWindows()
 		local function refresh()
 			for _, bb in btns do
 				local on = self.createOpt[key] == bb.value
-				bb.btn.BackgroundColor3 = on and PURPLE or rgb(50, 40, 70)
-				bb.stroke.Color = on and YELLOW or INK
+				bb.btn.BackgroundColor3 = on and PURPLE or GREY
+				bb.btn.TextColor3 = on and YELLOW or rgb(200, 200, 215)
 			end
 		end
 		for _, o in opts do
 			local w = math.floor((390 - 6 * (#opts - 1)) / #opts)
-			local b = button(holder, o[2], rgb(50, 40, 70), { Size = UDim2.fromOffset(w, 48) })
-			local bs = b:FindFirstChildOfClass("UIStroke") :: UIStroke
-			table.insert(btns, { btn = b, value = o[1], stroke = bs })
+			local b = button(holder, o[2], GREY, { Size = UDim2.fromOffset(w, 48) })
+			table.insert(btns, { btn = b, value = o[1] })
 			b.Activated:Connect(function()
 				self.ctx.fx:play("click")
 				self.createOpt[key] = o[1]
@@ -677,9 +678,17 @@ end
 
 ----------------------------------------------------------------- しあい中の %カード
 function UI:_buildHud()
-	local hud = new("Frame", { Size = UDim2.new(1, -20, 0, 104), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -6), BackgroundTransparency = 1 }, self.gui)
+	local hud = new("Frame", { Size = UDim2.new(1, -20, 0, 126), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -6), BackgroundTransparency = 1 }, self.gui)
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10), HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Bottom, SortOrder = Enum.SortOrder.LayoutOrder }, hud)
 	self.hud = hud
+	-- じぶんの 奥義ゲージ（上の まんなか、タイマーの 下）
+	local um = image(self.gui, Art.UI.meter, { Name = "UltMeter", Size = UDim2.fromOffset(300, 45), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, self.top + 52), ScaleType = Enum.ScaleType.Stretch, Visible = false, ZIndex = 3 })
+	local track = new("Frame", { Size = UDim2.fromScale(0.71, 0.36), Position = UDim2.fromScale(0.145, 0.31), BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 3 }, um)
+	self.ultFill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = YELLOW, BorderSizePixel = 0, ZIndex = 3 }, track)
+	new("UIGradient", { Color = ColorSequence.new(rgb(255, 210, 40), rgb(130, 255, 90)) }, self.ultFill)
+	self.ultLabel = label(um, { Size = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Text = "奥義", Font = JP2, ZIndex = 4 })
+	self.ultMeter = um
+	autoScale(um, 520, 0.55, 1)
 	local sc = new("UIScale", {}, hud)
 	local function fit()
 		local vp = workspace.CurrentCamera.ViewportSize
@@ -694,21 +703,24 @@ function UI:_card(f: any)
 	if c then
 		return c
 	end
-	local fr = new("Frame", { Size = UDim2.fromOffset(170, 98), BackgroundColor3 = rgb(30, 18, 48) }, self.hud)
-	corner(fr, 12)
-	local st = stroke(fr, 3)
-	local band = new("Frame", { Size = UDim2.new(0, 10, 1, 0), BorderSizePixel = 0 }, fr)
-	corner(band, 12)
-	local icon = image(fr, Art.Type[f.job] or "", { Size = UDim2.fromOffset(44, 44), Position = UDim2.fromOffset(12, 4) })
-	local pct = label(fr, { Size = UDim2.new(1, -60, 0, 50), Position = UDim2.fromOffset(52, 2), Text = "0%", Font = EN, TextXAlignment = Enum.TextXAlignment.Right })
-	local name = label(fr, { Size = UDim2.new(1, -24, 0, 18), Position = UDim2.fromOffset(16, 52), Text = f.name, Font = JP2, TextXAlignment = Enum.TextXAlignment.Left })
-	local stocks = label(fr, { Size = UDim2.new(1, -24, 0, 14), Position = UDim2.fromOffset(16, 71), Text = "", TextXAlignment = Enum.TextXAlignment.Left, TextStrokeTransparency = 1 })
-	-- 奥義ゲージ
-	local mback = new("Frame", { Size = UDim2.new(1, -24, 0, 7), Position = UDim2.new(0, 16, 1, -11), BackgroundColor3 = rgb(15, 8, 25), BorderSizePixel = 0 }, fr)
+	-- 入った じゅんに 色（赤・青・黄・緑）
+	self.slotN = (self.slotN or 0) + 1
+	local slot = (self.slotN - 1) % 4 + 1
+	local fr = new("Frame", { Size = UDim2.fromOffset(176, 124), BackgroundTransparency = 1 }, self.hud)
+	local art = image(fr, Art.UI.card[slot], { Size = UDim2.fromOffset(176, 113), ScaleType = Enum.ScaleType.Stretch })
+	local icon = image(art, Art.Type[f.job] or "", { Size = UDim2.fromScale(0.3, 0.47), Position = UDim2.fromScale(0.115, 0.27) })
+	local pct = label(art, { Size = UDim2.fromScale(0.46, 0.42), Position = UDim2.fromScale(0.46, 0.17), Text = "0%", Font = EN, TextXAlignment = Enum.TextXAlignment.Right, TextStrokeTransparency = 1 })
+	new("UIStroke", { Thickness = 3, Color = INK }, pct)
+	local name = label(art, { Size = UDim2.fromScale(0.46, 0.15), Position = UDim2.fromScale(0.46, 0.58), Text = f.name, Font = JP2, TextXAlignment = Enum.TextXAlignment.Right })
+	local stocks = label(art, { Size = UDim2.fromScale(0.46, 0.12), Position = UDim2.fromScale(0.46, 0.73), Text = "", TextXAlignment = Enum.TextXAlignment.Right, TextStrokeTransparency = 1 })
+	-- 奥義ゲージ（カードの 下）
+	local mback = new("Frame", { Size = UDim2.new(1, -30, 0, 8), Position = UDim2.new(0, 14, 1, -10), BackgroundColor3 = rgb(15, 8, 25), BorderSizePixel = 0 }, fr)
 	corner(mback, 4)
+	stroke(mback, 2)
 	local mfill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = YELLOW, BorderSizePixel = 0 }, mback)
 	corner(mfill, 4)
-	c = { frame = fr, stroke = st, band = band, icon = icon, pct = pct, name = name, stocks = stocks, mfill = mfill, last = -1 }
+	local you = label(fr, { Size = UDim2.fromOffset(52, 22), Position = UDim2.fromOffset(4, -10), Text = "YOU", Font = EN, TextColor3 = YELLOW, Visible = false, Rotation = -8 })
+	c = { frame = fr, art = art, icon = icon, pct = pct, name = name, stocks = stocks, mfill = mfill, you = you, slot = slot, last = -1 }
 	self.cards[f.id] = c
 	return c
 end
@@ -726,8 +738,7 @@ function UI:setFighters(list: { any })
 			local c = self:_card(f)
 			local jc = JobConfig.get(f.job)
 			c.frame.LayoutOrder = f.id == myId and 0 or i
-			c.stroke.Color = f.id == myId and YELLOW or INK
-			c.band.BackgroundColor3 = jc and jc.Color or Color3.new(1, 1, 1)
+			c.you.Visible = f.id == myId
 			c.icon.Image = Art.Type[f.job] or ""
 			c.name.Text = f.name
 			local p = math.floor(f.pct)
@@ -735,8 +746,8 @@ function UI:setFighters(list: { any })
 			c.pct.TextColor3 = f.out and rgb(150, 150, 160) or GameConfig.pctColor(p)
 			if p > c.last and c.last >= 0 and not f.dead then
 				c.pct.Rotation = math.random(-8, 8)
-				c.pct.Size = UDim2.new(1, -50, 0, 58)
-				TweenService:Create(c.pct, TweenInfo.new(0.2), { Rotation = 0, Size = UDim2.new(1, -60, 0, 50) }):Play()
+				c.pct.Size = UDim2.fromScale(0.52, 0.5)
+				TweenService:Create(c.pct, TweenInfo.new(0.2), { Rotation = 0, Size = UDim2.fromScale(0.46, 0.42) }):Play()
 			end
 			c.last = p
 			c.stocks.Text = string.rep("● ", math.max(0, f.stocks or 0))
@@ -744,7 +755,7 @@ function UI:setFighters(list: { any })
 			local m = math.clamp((f.meter or 0) / 100, 0, 1)
 			c.mfill.Size = UDim2.fromScale(m, 1)
 			c.mfill.BackgroundColor3 = m >= 1 and Color3.fromHSV((os.clock() * 0.8) % 1, 0.6, 1) or YELLOW
-			c.frame.BackgroundTransparency = f.out and 0.5 or 0
+			c.art.ImageTransparency = f.out and 0.5 or 0
 		end
 	end
 	for id, c in self.cards do
@@ -752,6 +763,9 @@ function UI:setFighters(list: { any })
 			c.frame:Destroy()
 			self.cards[id] = nil
 		end
+	end
+	if next(self.cards) == nil then
+		self.slotN = 0
 	end
 	self:setMeter(myMeter)
 end
@@ -797,6 +811,14 @@ end
 
 function UI:setMeter(m: number)
 	local full = m >= 100
+	if self.ultFill then
+		self.ultFill.Size = UDim2.fromScale(math.clamp(m / 100, 0, 1), 1)
+		self.ultLabel.Text = full and "奥義 OK!" or ("奥義 %d%%"):format(math.floor(m))
+		self.ultLabel.TextColor3 = full and YELLOW or Color3.new(1, 1, 1)
+		if full then
+			self.ultFill.BackgroundColor3 = Color3.fromHSV((os.clock() * 0.8) % 1, 0.5, 1)
+		end
+	end
 	if self.ultBtn then
 		self.ultBtn.ImageTransparency = full and 0 or 0.65
 		self.ultBtn.Rotation = full and math.sin(os.clock() * 6) * 8 or 0
@@ -810,13 +832,19 @@ end
 
 ----------------------------------------------------------------- 結果
 function UI:_buildResults()
-	local r = new("Frame", { Size = UDim2.fromOffset(540, 380), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = Style.PANEL, Visible = false, ZIndex = 30 }, self.gui)
+	local r = new("Frame", { Size = UDim2.fromOffset(620, 400), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = Style.PANEL, Visible = false, ZIndex = 30, ClipsDescendants = true }, self.gui)
 	corner(r, 18)
-	stroke(r, 4)
-	autoScale(r, 470, 0.5, 1.2)
-	self.resTitle = label(r, { Size = UDim2.new(1, -20, 0, 56), Position = UDim2.fromOffset(10, 8), Text = "RESULTS", Font = EN, TextColor3 = GREEN, ZIndex = 31 })
+	stroke(r, 5)
+	autoScale(r, 490, 0.5, 1.2)
+	-- 表彰台の 背景 ＋ 下を 暗く
+	local bgi = image(r, Art.UI.results, { Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Crop, ZIndex = 30 })
+	corner(bgi, 18)
+	local dim = new("Frame", { Size = UDim2.new(1, -24, 0, 232), Position = UDim2.fromOffset(12, 92), BackgroundColor3 = INK, BackgroundTransparency = 0.25, ZIndex = 30 }, r)
+	corner(dim, 12)
+	self.resTitle = label(r, { Size = UDim2.new(1, -20, 0, 60), Position = UDim2.fromOffset(10, 6), Text = "RESULTS", Font = EN, TextColor3 = GREEN, TextStrokeTransparency = 1, ZIndex = 31 })
+	new("UIStroke", { Thickness = 4, Color = INK }, self.resTitle)
 	self.resSub = label(r, { Size = UDim2.new(1, -20, 0, 22), Position = UDim2.fromOffset(10, 64), Text = "", Font = JP2, ZIndex = 31 })
-	local list = new("Frame", { Size = UDim2.new(1, -30, 0, 220), Position = UDim2.fromOffset(15, 94), BackgroundTransparency = 1, ZIndex = 31 }, r)
+	local list = new("Frame", { Size = UDim2.new(1, -40, 0, 216), Position = UDim2.fromOffset(20, 100), BackgroundTransparency = 1, ZIndex = 31 }, r)
 	new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, list)
 	self.resList = list
 	local ok = button(r, "OK", GREEN, { Size = UDim2.fromOffset(160, 48), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -12), ZIndex = 31 })
@@ -872,6 +900,9 @@ function UI:setMode(mode: string)
 	local lobby = mode == "lobby"
 	self.menu.Visible = lobby
 	self.timer.Visible = not lobby
+	if self.ultMeter then
+		self.ultMeter.Visible = not lobby
+	end
 	if self.help then
 		self.help.Visible = lobby
 	end

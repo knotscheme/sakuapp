@@ -1,6 +1,7 @@
 --!strict
 -- UI の 見た目（アメコミ風：こい むらさき ＋ 黒い ふち）を まとめた 道具
 local Style = {}
+local Art = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Art"))
 
 local function rgb(r, g, b)
 	return Color3.fromRGB(r, g, b)
@@ -62,7 +63,97 @@ function Style.image(parent: Instance, img: string, props: { [string]: any }): I
 	return new("ImageLabel", base, parent)
 end
 
+-- 色 → ボタンの 台の 画像（いちばん 近い 色を えらぶ）
+local PLATES = {
+	{ c = Color3.fromRGB(110, 230, 70), img = Art.UI.btn.green },
+	{ c = Color3.fromRGB(120, 50, 200), img = Art.UI.btn.purple },
+	{ c = Color3.fromRGB(230, 50, 60), img = Art.UI.btn.red },
+	{ c = Color3.fromRGB(255, 230, 90), img = Art.UI.btn.yellow },
+	{ c = Color3.fromRGB(40, 190, 240), img = Art.UI.btn.blue },
+	{ c = Color3.fromRGB(90, 90, 110), img = Art.UI.btn.grey },
+}
+function Style.plateFor(c: Color3): string
+	local best, bd = PLATES[1].img, math.huge
+	local h, s, v = c:ToHSV()
+	for _, p in PLATES do
+		local h2, s2, v2 = p.c:ToHSV()
+		local dh = math.min(math.abs(h - h2), 1 - math.abs(h - h2))
+		-- くすんだ 色は グレーへ
+		local d = dh * 3 * math.min(s, s2) + math.abs(s - s2) * 1.2 + math.abs(v - v2) * 0.6
+		if d < bd then
+			best, bd = p.img, d
+		end
+	end
+	return best
+end
+
+-- アメコミ調の ボタン。ふつうの TextButton として あつかえる（Text・BackgroundColor3 を あとから かえても OK）
 function Style.button(parent: Instance, text: string, color: Color3, props: { [string]: any }): TextButton
+	local b = new("TextButton", {
+		BackgroundColor3 = color,
+		BackgroundTransparency = 1,
+		Font = Style.JP,
+		Text = text,
+		TextTransparency = 1,
+		TextColor3 = Color3.new(1, 1, 1),
+		TextScaled = true,
+		AutoButtonColor = false,
+	}, parent)
+	for k, v in props do
+		(b :: any)[k] = v
+	end
+	local z = b.ZIndex
+	local plate = new("ImageLabel", {
+		Name = "Plate",
+		BackgroundTransparency = 1,
+		Size = UDim2.new(1, 10, 1, 8),
+		Position = UDim2.fromOffset(-5, -3),
+		Image = Style.plateFor(b.BackgroundColor3),
+		ScaleType = Enum.ScaleType.Stretch,
+		ZIndex = z,
+	}, b)
+	local t = new("TextLabel", {
+		Name = "Txt",
+		BackgroundTransparency = 1,
+		Size = UDim2.new(1, -16, 1, -12),
+		Position = UDim2.fromOffset(8, 5),
+		Font = b.Font,
+		Text = b.Text,
+		TextColor3 = b.TextColor3,
+		TextScaled = true,
+		ZIndex = z,
+	}, b)
+	new("UIStroke", { Thickness = 2.5, Color = Style.INK }, t)
+	new("UITextSizeConstraint", { MaxTextSize = 30 }, t)
+	b:GetPropertyChangedSignal("Text"):Connect(function()
+		t.Text = b.Text
+	end)
+	b:GetPropertyChangedSignal("TextColor3"):Connect(function()
+		t.TextColor3 = b.TextColor3
+	end)
+	b:GetPropertyChangedSignal("BackgroundColor3"):Connect(function()
+		plate.Image = Style.plateFor(b.BackgroundColor3)
+	end)
+	b:GetPropertyChangedSignal("ZIndex"):Connect(function()
+		plate.ZIndex = b.ZIndex
+		t.ZIndex = b.ZIndex
+	end)
+	-- おすと ぐっと へこむ
+	local sc = new("UIScale", {}, b)
+	b.MouseButton1Down:Connect(function()
+		sc.Scale = 0.92
+	end)
+	b.MouseButton1Up:Connect(function()
+		sc.Scale = 1
+	end)
+	b.MouseLeave:Connect(function()
+		sc.Scale = 1
+	end)
+	return b
+end
+
+-- 小さい 丸ボタン（✕ など）
+function Style.roundButton(parent: Instance, text: string, color: Color3, props: { [string]: any }): TextButton
 	local b = new("TextButton", {
 		BackgroundColor3 = color,
 		Font = Style.JP,
@@ -76,9 +167,9 @@ function Style.button(parent: Instance, text: string, color: Color3, props: { [s
 	for k, v in props do
 		(b :: any)[k] = v
 	end
-	Style.corner(b, 12)
+	Style.corner(b, 10)
 	Style.stroke(b, 3)
-	new("UIPadding", { PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 6), PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }, b)
+	new("UIPadding", { PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 6), PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6) }, b)
 	return b
 end
 
@@ -87,27 +178,67 @@ function Style.autoScale(obj: Instance, base: number, lo: number, hi: number): U
 	local sc = new("UIScale", {}, obj)
 	local function fit()
 		local vp = workspace.CurrentCamera.ViewportSize
-		sc.Scale = math.clamp(math.min(vp.Y / base, vp.X / (base * 1.9)), lo, hi)
+		local v = math.clamp(math.min(vp.Y / base, vp.X / (base * 1.9)), lo, hi)
+		sc:SetAttribute("Base", v)
+		sc.Scale = v
 	end
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
 	fit()
 	return sc
 end
 
--- まんなかの ウィンドウ（タイトル・とじるボタンつき）。中身を 入れる Frame を かえす
+-- 網点の 背景を はる
+function Style.panelBg(f: GuiObject, z: number?)
+	local bg = new("ImageLabel", {
+		Name = "Bg",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		Image = Art.UI.bg,
+		ScaleType = Enum.ScaleType.Tile,
+		TileSize = UDim2.fromOffset(260, 260),
+		ZIndex = z or f.ZIndex,
+	}, f)
+	Style.corner(bg, 14)
+	return bg
+end
+
+-- まんなかの ウィンドウ（見出し帯・とじるボタンつき）。中身を 入れる Frame を かえす
 function Style.window(parent: Instance, title: string, w: number, h: number): (Frame, Frame, TextButton)
-	local win = new("Frame", { Size = UDim2.fromOffset(w, h), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), BackgroundColor3 = Style.PANEL, Visible = false, ZIndex = 40 }, parent)
-	Style.corner(win, 18)
-	Style.stroke(win, 4)
-	Style.autoScale(win, h + 90, 0.45, 1.1)
-	local head = new("Frame", { Size = UDim2.new(1, 0, 0, 50), BackgroundColor3 = Style.PURPLE, ZIndex = 41 }, win)
-	Style.corner(head, 18)
-	Style.label(head, { Size = UDim2.new(1, -80, 1, -12), Position = UDim2.fromOffset(16, 6), Text = title, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 42, Name = "Title" })
-	local close = Style.button(head, "✕", Style.RED, { Size = UDim2.fromOffset(44, 40), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), ZIndex = 43 })
+	local win = new("Frame", { Size = UDim2.fromOffset(w, h), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.54), BackgroundColor3 = Style.PANEL, Visible = false, ZIndex = 40 }, parent)
+	Style.corner(win, 14)
+	Style.stroke(win, 5)
+	Style.autoScale(win, h + 110, 0.45, 1.1)
+	Style.panelBg(win, 40)
+	-- 黒い かげ
+	local sh = new("Frame", { Size = UDim2.fromScale(1, 1), Position = UDim2.fromOffset(8, 8), BackgroundColor3 = Style.INK, BackgroundTransparency = 0.2, ZIndex = 39 }, win)
+	Style.corner(sh, 14)
+	-- 見出し帯（ななめの リボン）
+	local head = new("ImageLabel", { Name = "Head", BackgroundTransparency = 1, Image = Art.UI.header, ScaleType = Enum.ScaleType.Stretch, Size = UDim2.new(1, 40, 0, 74), Position = UDim2.fromOffset(-30, -30), ZIndex = 42 }, win)
+	Style.label(head, {
+		Name = "Title",
+		Size = UDim2.new(1, -170, 0, 40),
+		Position = UDim2.fromOffset(84, 12),
+		Text = title,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextStrokeTransparency = 1,
+		ZIndex = 43,
+	})
+	local tl = head:FindFirstChild("Title") :: TextLabel
+	new("UIStroke", { Thickness = 3, Color = Style.INK }, tl)
+	local close = Style.roundButton(win, "✕", Style.RED, { Size = UDim2.fromOffset(46, 42), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 14, 0, -18), ZIndex = 44 })
 	close.Activated:Connect(function()
 		win.Visible = false
 	end)
-	local body = new("Frame", { Size = UDim2.new(1, -24, 1, -66), Position = UDim2.fromOffset(12, 58), BackgroundTransparency = 1, ZIndex = 41 }, win)
+	local body = new("Frame", { Size = UDim2.new(1, -28, 1, -70), Position = UDim2.fromOffset(14, 58), BackgroundTransparency = 1, ZIndex = 41 }, win)
+	-- ひらく ときに ポンと 出る
+	local sc = win:FindFirstChildOfClass("UIScale")
+	win:GetPropertyChangedSignal("Visible"):Connect(function()
+		if win.Visible and sc then
+			local base = sc:GetAttribute("Base") or sc.Scale
+			sc.Scale = base * 0.85
+			game:GetService("TweenService"):Create(sc, TweenInfo.new(0.18, Enum.EasingStyle.Back), { Scale = base }):Play()
+		end
+	end)
 	return win, body, close
 end
 
