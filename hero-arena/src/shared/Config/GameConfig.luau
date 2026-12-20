@@ -1,0 +1,93 @@
+--!strict
+-- ゲーム全体の 数字。調整は ここだけで できるように まとめる。
+local GameConfig = {}
+
+GameConfig.Title = "ミュータント・アリーナ"
+
+-- うごき（クライアントが じぶんのキャラに 使う。サーバーは チェックに 使う）
+GameConfig.Move = {
+	WalkSpeed = 24,
+	AttackWalkSpeed = 5, -- こうげき中の あるく速さ
+	JumpPower = 62,
+	DoubleJump = 58, -- 2段ジャンプの 上むき速度
+	MaxAirJumps = 1,
+	FastFall = 70, -- 下を おすと この速さで おちる
+	HitstunDrag = 1.6, -- 吹っとび中の 横の へり方（1秒あたり）
+	MaxSpeed = 220, -- これより 速いのは おかしい（チェック用）
+}
+
+-- 当たりの 体（カプセル）
+GameConfig.Body = {
+	Radius = 1.4,
+	Low = 2.6, -- 腰から 足まで
+	High = 2.2, -- 腰から 頭まで
+}
+
+-- 吹っとびの 式（オリジナル）
+-- 速さ = (きほん + のび × たまった% × (1 + ダメージ/20) / 100) × (100 / おもさ)
+GameConfig.Knockback = {
+	SpeedScale = 1.0,
+	HitstunPerSpeed = 0.0055, -- 速さ 1 あたりの ひるみ秒
+	MaxHitstun = 1.4,
+	MinHitstun = 0.12,
+	Hitstop = 0.06, -- 当たった しゅんかんの とまる時間（演出）
+}
+
+GameConfig.Lag = {
+	MaxRewind = 0.25, -- さかのぼって 当たりを みる 最大秒
+	History = 0.6, -- いちの 記録を のこす秒
+	Grace = 0.12, -- こうげきの 連打チェックの ゆるさ
+}
+
+-- しあい
+GameConfig.Match = {
+	Size = 4, -- 1しあいの 人数（たりない分は NPC）
+	Stocks = 3,
+	Time = 180,
+	QueueWait = 6, -- だれかが 「たたかう」を おしてから まつ秒（ほかの人が 入れるように）
+	Countdown = 3,
+	RespawnDelay = 1.2,
+	RespawnInvuln = 2,
+	ResultsTime = 7,
+	Arenas = 4, -- 同時に できる しあい
+}
+
+GameConfig.Rewards = {
+	Play = 10,
+	KO = 5,
+	Win = 30,
+	Second = 10,
+}
+
+GameConfig.Bots = {
+	Names = { "ゼータ", "ミュウ", "ガロン", "リリス", "ボルト", "ベノム", "ノヴァ", "カイ" },
+	Think = 0.1,
+	ReactTime = 0.35,
+	AttackChance = 0.55,
+	Dummies = 2, -- ロビーの 練習人形
+}
+
+GameConfig.StartingCoins = 100
+GameConfig.DefaultJob = "beast"
+
+GameConfig.Data = {
+	StoreName = "HeroArena_v1",
+	SchemaVersion = 1,
+	LockTimeout = 600,
+	LoadRetries = 4,
+	SaveRetries = 3,
+	AutoSave = 120,
+}
+
+-- %の 色（白 → 黄 → だいだい → 赤）
+function GameConfig.pctColor(p: number): Color3
+	local t = math.clamp(p / 150, 0, 1)
+	if t < 0.33 then
+		return Color3.new(1, 1, 1):Lerp(Color3.fromRGB(255, 230, 90), t / 0.33)
+	elseif t < 0.66 then
+		return Color3.fromRGB(255, 230, 90):Lerp(Color3.fromRGB(255, 140, 40), (t - 0.33) / 0.33)
+	end
+	return Color3.fromRGB(255, 140, 40):Lerp(Color3.fromRGB(230, 30, 40), (t - 0.66) / 0.34)
+end
+
+return GameConfig
