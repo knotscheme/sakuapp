@@ -35,6 +35,17 @@ return {
 		Exit = "rbxassetid://75483457040101",
 		Sign = "rbxassetid://82670537242679",
 	},
+	-- スタンプ（GameConfig.Stamps と同じ順番）
+	Stamps = {
+		"rbxassetid://83462682209193",
+		"rbxassetid://77960473141821",
+		"rbxassetid://106271914400264",
+		"rbxassetid://116048235929704",
+		"rbxassetid://112238283279658",
+		"rbxassetid://125886620037988",
+	},
+	Special = "rbxassetid://111970770823582",
+	LoadingBg = "rbxassetid://80008313459166",
 	Logo = "rbxassetid://86391096586877",
 	Hud = {
 		Heart = "rbxassetid://124597308530604",

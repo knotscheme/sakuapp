@@ -10,6 +10,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local WeaponConfig = require(Shared:WaitForChild("Config"):WaitForChild("WeaponConfig"))
 local Snd = require(Shared:WaitForChild("Snd"))
+local Img = require(Shared:WaitForChild("Img"))
 
 local FX = {}
 FX.__index = FX
@@ -420,7 +421,7 @@ function FX:clearEnemies()
 end
 
 -- スタンプ（頭の上にふきだし）
-function FX:stamp(plr: Player, text: string)
+function FX:stamp(plr: Player, text: string, image: string?)
 	local char = plr.Character
 	local head = char and char:FindFirstChild("Head")
 	if not head then
@@ -432,19 +433,34 @@ function FX:stamp(plr: Player, text: string)
 	end
 	local bb = Instance.new("BillboardGui")
 	bb.Name = "StampBB"
-	bb.Size = UDim2.fromOffset(150, 52)
-	bb.StudsOffset = Vector3.new(0, 3.2, 0)
+	bb.Size = UDim2.fromOffset(130, 150)
+	bb.StudsOffset = Vector3.new(0, 4, 0)
 	bb.AlwaysOnTop = true
 	bb.MaxDistance = 120
 	bb.Parent = head
+	local box = Instance.new("Frame")
+	box.Size = UDim2.fromScale(1, 1)
+	box.BackgroundTransparency = 1
+	box.Parent = bb
+	local sc = Instance.new("UIScale")
+	sc.Scale = 0.2
+	sc.Parent = box
+	if image and image ~= "" then
+		local im = Instance.new("ImageLabel")
+		im.Size = UDim2.fromOffset(130, 130)
+		im.BackgroundTransparency = 1
+		im.Image = image
+		im.Parent = box
+	end
 	local f = Instance.new("TextLabel")
-	f.Size = UDim2.fromScale(1, 1)
+	f.Size = UDim2.fromOffset(130, 30)
+	f.Position = UDim2.fromOffset(0, image and 118 or 50)
 	f.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	f.Text = text
 	f.Font = Enum.Font.FredokaOne
 	f.TextScaled = true
 	f.TextColor3 = Color3.fromRGB(230, 70, 140)
-	f.Parent = bb
+	f.Parent = box
 	local c = Instance.new("UICorner")
 	c.CornerRadius = UDim.new(0.5, 0)
 	c.Parent = f
@@ -454,12 +470,13 @@ function FX:stamp(plr: Player, text: string)
 	st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	st.Parent = f
 	local pad = Instance.new("UIPadding")
-	pad.PaddingLeft = UDim.new(0, 10)
-	pad.PaddingRight = UDim.new(0, 10)
-	pad.PaddingTop = UDim.new(0, 6)
-	pad.PaddingBottom = UDim.new(0, 6)
+	pad.PaddingLeft = UDim.new(0, 8)
+	pad.PaddingRight = UDim.new(0, 8)
+	pad.PaddingTop = UDim.new(0, 3)
+	pad.PaddingBottom = UDim.new(0, 3)
 	pad.Parent = f
-	Debris:AddItem(bb, 2.6)
+	TweenService:Create(sc, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	Debris:AddItem(bb, 3)
 end
 
 return FX

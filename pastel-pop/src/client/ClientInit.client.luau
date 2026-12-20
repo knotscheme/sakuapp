@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local SpecialConfig = require(Shared:WaitForChild("Config"):WaitForChild("SpecialConfig"))
+local Img = require(Shared:WaitForChild("Img"))
 local WeaponConfig = require(Shared:WaitForChild("Config"):WaitForChild("WeaponConfig"))
 local RemoteRegistry = require(Shared:WaitForChild("Remotes"):WaitForChild("RemoteRegistry"))
 
@@ -206,7 +207,7 @@ net:on("Stamp", function(s)
 	local p = Players:GetPlayerByUserId(s.u)
 	local text = GameConfig.Stamps[s.i]
 	if p and text then
-		fx:stamp(p, text)
+		fx:stamp(p, text, Img.Stamps[s.i])
 	end
 end)
 

@@ -656,8 +656,11 @@ function UI:_buildHud()
 	self.spFill = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = COL.pink, BorderSizePixel = 0 }, sp)
 	corner(self.spFill, 68)
 	self.spGrad = new("UIGradient", { Rotation = -90, Color = ColorSequence.new(Color3.fromRGB(255, 120, 180), Color3.fromRGB(255, 215, 90)) }, self.spFill)
-	self.spLabel = label(sp, "おうぎ", UDim2.new(1, -20, 0, 40), UDim2.new(0, 10, 0.5, -34), 30, Color3.new(1, 1, 1), true)
-	self.spPct = label(sp, "0%", UDim2.new(1, -20, 0, 30), UDim2.new(0, 10, 0.5, 6), 24, Color3.new(1, 1, 1), true)
+	self.spImg = new("ImageLabel", { Size = UDim2.fromOffset(170, 170), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), BackgroundTransparency = 1, Image = Img.Special, ZIndex = 2 }, sp)
+	self.spLabel = label(sp, "おうぎ", UDim2.new(1, 20, 0, 34), UDim2.new(0, -10, 1, -22), 26, Color3.new(1, 1, 1), true)
+	self.spLabel.ZIndex = 3
+	self.spPct = label(sp, "0%", UDim2.new(1, 20, 0, 30), UDim2.new(0, -10, 0, -14), 24, Color3.new(1, 1, 1), true)
+	self.spPct.ZIndex = 3
 	self.spScale = new("UIScale", { Scale = 1 }, sp)
 	self.spBtn = sp
 	sp.Activated:Connect(function()
@@ -675,10 +678,21 @@ function UI:_buildHud()
 	-- スタンプ
 	local stampBtn = new("ImageButton", { Size = UDim2.fromOffset(76, 76), Position = UDim2.new(0, 16, 0.5, 20), BackgroundTransparency = 1, Image = Img.Stamp }, self.root)
 	self.stampBtn = stampBtn
-	local row = new("Frame", { Size = UDim2.fromOffset(180, 6 * 50), Position = UDim2.new(0, 100, 0.5, -130), BackgroundTransparency = 1, Visible = false }, self.root)
-	new("UIListLayout", { Padding = UDim.new(0, 6) }, row)
+	-- えらぶ画面：絵のスタンプを 3×2 でならべる（下に小さく文字）
+	local row = new("Frame", { Size = UDim2.fromOffset(3 * 124 + 24, 2 * 140 + 24), Position = UDim2.new(0, 100, 0.5, -150), BackgroundColor3 = COL.cream, BackgroundTransparency = 0.05, Visible = false, ZIndex = 5 }, self.root)
+	corner(row, 22)
+	stroke(row, 4)
+	new("UIPadding", { PaddingTop = UDim.new(0, 12), PaddingLeft = UDim.new(0, 12) }, row)
+	new("UIGridLayout", { CellSize = UDim2.fromOffset(116, 132), CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder }, row)
 	for i, s in GameConfig.Stamps do
-		self:button(row, s, UDim2.fromOffset(170, 44), UDim2.new(), COL.pink, function()
+		local b = new("ImageButton", { BackgroundColor3 = COL.pinkL, LayoutOrder = i, Image = "", ZIndex = 6 }, row)
+		corner(b, 16)
+		new("ImageLabel", { Size = UDim2.fromOffset(104, 104), Position = UDim2.fromOffset(6, 2), BackgroundTransparency = 1, Image = Img.Stamps[i] or "", ZIndex = 7 }, b)
+		local l = label(b, s, UDim2.new(1, -8, 0, 24), UDim2.new(0, 4, 1, -26), 18, COL.ink, false)
+		l.TextScaled = true
+		l.ZIndex = 7
+		b.Activated:Connect(function()
+			self.fx:play("click")
 			self.net:send("SendStamp", i)
 			row.Visible = false
 		end)
@@ -706,6 +720,8 @@ function UI:setGauge(v: number, max: number)
 	self.spPct.Text = full and "つかえる！" or ("%d%%"):format(math.floor(f * 100))
 	self.spLabel.TextColor3 = Color3.new(1, 1, 1)
 	self.spStroke.Color = full and COL.gold or COL.ink
+	self.spImg.ImageTransparency = full and 0 or 0.35
+	self.spImg.ImageColor3 = full and Color3.new(1, 1, 1) or Color3.fromRGB(200, 190, 210)
 	self.spStroke.Thickness = full and 9 or 6
 	if full and not self.spPulse then
 		self.spPulse = true
