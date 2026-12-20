@@ -687,6 +687,29 @@ function S.init(c)
 				if prof and (prof.Upgrades.clerk or 0) > 0 and (prof.Cash or 0) > 0 then
 					collect(plr, plot)
 				end
+				-- 品出しさん：空いた 棚に 製品を 並べる
+				if prof and (prof.Upgrades.stocker or 0) > 0 then
+					local empty = false
+					for i = 1, openStands(prof) do
+						if not prof.ShopDisplay[tostring(i)] then
+							empty = true
+							break
+						end
+					end
+					local has = false
+					if empty then
+						for k in prof.Inventory do
+							local p = Cfg.parse(k)
+							if p and p.s == "P" then
+								has = true
+								break
+							end
+						end
+					end
+					if has then
+						S.stock(plr, true)
+					end
+				end
 			end
 		end
 	end)

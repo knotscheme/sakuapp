@@ -315,6 +315,23 @@ local function finish(plr, prof, name, s, plot, cur)
 		prof.Made += 1
 		local p = Cfg.parse(k)
 		R.Msg:FireClient(plr, { t = "made", w = "craft", k = k, rank = p.rank })
+		-- 製品図鑑に 登録
+		if prof.PDex then
+			local dk = Cfg.pdexKey(p.prod, p.rank)
+			local first = (prof.PDex[dk] or 0) == 0
+			prof.PDex[dk] = (prof.PDex[dk] or 0) + 1
+			local pr = Cfg.priceOf(k)
+			if pr > (prof.PBest[p.prod] or 0) then
+				prof.PBest[p.prod] = pr
+			end
+			if first then
+				local rw = Cfg.pdexReward(p.prod, p.rank)
+				prof.Money += rw
+				prof.Earned += rw
+				ctx.toast(plr, "📖 製品図鑑に 登録！「" .. Cfg.RANKS[p.rank].name .. "の " .. Cfg.PROD[p.prod].name .. "」 ごほうび 💰" .. Cfg.fmt(rw), "gold")
+				R.Msg:FireClient(plr, { t = "pdex", prod = p.prod, rank = p.rank })
+			end
+		end
 		if p.rank == 4 then
 			ctx.toastAll("🏆 " .. plr.DisplayName .. " が レジェンドの " .. Cfg.PROD[p.prod].name .. " を 作った！", "gold")
 		end

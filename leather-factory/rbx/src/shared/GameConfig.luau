@@ -49,10 +49,19 @@ C.CREATURES = {
 	ei = { name = "そらエイ", hp = 10, v = "c", n = 1, w = 4, speed = 9, size = 1.1, rare = 3, fly = 13, bonus = { v = "g", p = 0.08 }, habit = "空を ひらひら 泳ぐ" },
 	zou = { name = "もふゾウ", hp = 30, v = "n", n = 5, w = 2.5, speed = 4, size = 1.9, rare = 4, bonus = { v = "g", p = 0.1 }, habit = "大きいけど とても やさしい" },
 	same = { name = "そらザメ", hp = 18, v = "c", n = 2, w = 2, speed = 12, size = 1.2, rare = 4, fly = 17, bonus = { v = "g", p = 0.15 }, habit = "空の 王者。でも 歯は ふわふわ" },
+	yagi = { name = "メェもふヤギ", hp = 3, v = "n", n = 1, w = 20, speed = 8, size = 0.95, rare = 1, bonus = { v = "e", p = 0.05 }, habit = "なんでも もぐもぐ 食べる" },
+	uma = { name = "もふウマ", hp = 8, v = "n", n = 3, w = 10, speed = 14, size = 1.15, rare = 2, bonus = { v = "e", p = 0.12 }, habit = "たてがみを なびかせて かけまわる" },
+	kitsune = { name = "こんキツネ", hp = 6, v = "e", n = 1, w = 6, speed = 13, size = 0.95, rare = 3, bonus = { v = "c", p = 0.1 }, habit = "大きな しっぽが じまん" },
+	kurage = { name = "そらクラゲ", hp = 7, v = "e", n = 2, w = 4, speed = 6, size = 1, rare = 3, fly = 15, bonus = { v = "c", p = 0.1 }, habit = "空に ぷかぷか うかぶ" },
+	koi = { name = "そらゴイ", hp = 12, v = "c", n = 2, w = 3, speed = 10, size = 1, rare = 3, fly = 11, bonus = { v = "g", p = 0.06 }, habit = "空の 川を のぼる えんぎもの" },
+	panda = { name = "もふパンダ", hp = 16, v = "e", n = 2, w = 3.5, speed = 5, size = 1.3, rare = 4, bonus = { v = "c", p = 0.15 }, habit = "ササを もって ごろごろ" },
+	tyranno = { name = "ティラもふ", hp = 45, v = "c", n = 3, w = 1.2, speed = 7, size = 1.5, rare = 4, bonus = { v = "g", p = 0.15 }, habit = "大きな 口。でも 歯は ふわふわ" },
 	hitsuji = { name = "金色ヒツジ", hp = 12, v = "g", n = 1, w = 2, speed = 10, size = 1.1, rare = 5, habit = "めったに 会えない 金の 毛" },
+	unicorn = { name = "ゆめユニコーン", hp = 30, v = "g", n = 2, w = 0.7, speed = 11, size = 1.1, rare = 5, fly = 12, habit = "にじの たてがみで 空を かける" },
+	dragon = { name = "もふドラゴン", hp = 70, v = "g", n = 3, w = 0.5, speed = 10, size = 1.4, rare = 5, fly = 22, bonus = { v = "g", p = 0.3 }, habit = "伝説の 空の ぬし" },
 }
 -- 図鑑の 並び
-C.DEX_ORDER = { "buta", "usagi", "moo", "shika", "inoshishi", "tokage", "wani", "kuma", "hebi", "ei", "zou", "same", "hitsuji", "boss" }
+C.DEX_ORDER = { "buta", "usagi", "yagi", "moo", "shika", "inoshishi", "uma", "tokage", "wani", "kitsune", "kuma", "hebi", "ei", "kurage", "koi", "panda", "zou", "same", "tyranno", "hitsuji", "unicorn", "dragon", "boss" }
 C.BOSS = { name = "もふもふ大ウシ", hp = 160, v = "g", n = 3, speed = 4, size = 3.2, extra = "e", extraN = 3, rare = 5, habit = "森の ぬし。みんなで ツルツルに しよう" }
 function C.creatureDef(kind)
 	return kind == "boss" and C.BOSS or C.CREATURES[kind]
@@ -140,6 +149,14 @@ C.PROD = {}
 for i, p in C.PRODUCTS do
 	p.i = i
 	C.PROD[p.k] = p
+end
+
+-- 製品図鑑：製品 × ランクを 初めて 作ったときの ごほうび
+function C.pdexKey(prod, rank)
+	return prod .. "_" .. rank
+end
+function C.pdexReward(prod, rank)
+	return math.floor(C.PROD[prod].base * C.RANKS[rank].mul * 5 + 0.5)
 end
 
 -- ================= アイテムの キー =================
@@ -288,7 +305,7 @@ function C.rebirthMul(n)
 	return 1 + 0.5 * n
 end
 
-C.UP_ORDER = { "tub", "dye", "knife", "machine", "bench2", "shelf", "ad", "belt1", "belt2", "belt3", "appr", "clerk", "dyer", "smith" }
+C.UP_ORDER = { "tub", "dye", "knife", "machine", "bench2", "shelf", "ad", "belt1", "belt2", "belt3", "appr", "clerk", "stocker", "dyer", "smith" }
 C.UP = {
 	tub = { cat = "tool", name = "鞣し桶", icon = "🛁", max = 12, cost = geo(60, 1.6) },
 	dye = { cat = "tool", name = "染料セット", icon = "🎨", max = 6, cost = list({ 150, 500, 1500, 4000, 10000, 25000 }) },
@@ -302,6 +319,7 @@ C.UP = {
 	belt3 = { cat = "auto", name = "ベルト③　作業場→棚", icon = "⚙", max = 1, cost = list({ 6000 }) },
 	appr = { cat = "staff", name = "見習いくん", icon = "👦", max = 1, cost = list({ 12000 }) },
 	clerk = { cat = "staff", name = "店番さん", icon = "🙋", max = 1, cost = list({ 4000 }) },
+	stocker = { cat = "staff", name = "品出しさん", icon = "🛍", max = 1, cost = list({ 6000 }) },
 	dyer = { cat = "staff", name = "染め職人", icon = "🎨", max = 1, cost = list({ 8000 }) },
 	smith = { cat = "staff", name = "革職人", icon = "🧵", max = 1, cost = list({ 30000 }) },
 }
@@ -389,6 +407,8 @@ function C.upEffect(k, lv)
 		return "ぬけがらを 自動で 桶に 入れてくれる"
 	elseif k == "clerk" then
 		return "売上を 自動で 回収してくれる"
+	elseif k == "stocker" then
+		return "持ちものの 製品を 高い順に 棚へ 並べる"
 	elseif k == "dyer" then
 		return "鞣し革を いつもの色で 自動で 染める"
 	elseif k == "smith" then

@@ -65,6 +65,8 @@ local function sendState(plr)
 		reb = prof.Rebirth,
 		dex = prof.Dex,
 		dexm = prof.DexM,
+		pdex = prof.PDex,
+		pbest = prof.PBest,
 	})
 	local ls = plr:FindFirstChild("leaderstats")
 	if ls then

@@ -48,6 +48,8 @@ local function fresh()
 		Rebirth = 0,
 		Dex = {},
 		DexM = {},
+		PDex = {}, -- 製品図鑑 { ["kc_1"] = 作った数 }
+		PBest = {}, -- 製品ごとの いちばん 高い 売値
 	}
 end
 
@@ -127,6 +129,25 @@ local function fix(v)
 			local c = num(v.Dex[k], 1e9)
 			if c > 0 then
 				p.Dex[k] = c
+			end
+		end
+	end
+	if type(v.PDex) == "table" then
+		for _, pr in Cfg.PRODUCTS do
+			for r = 1, #Cfg.RANKS do
+				local key = Cfg.pdexKey(pr.k, r)
+				local c = num(v.PDex[key], 1e9)
+				if c > 0 then
+					p.PDex[key] = c
+				end
+			end
+		end
+	end
+	if type(v.PBest) == "table" then
+		for _, pr in Cfg.PRODUCTS do
+			local c = num(v.PBest[pr.k], 1e12)
+			if c > 0 then
+				p.PBest[pr.k] = c
 			end
 		end
 	end

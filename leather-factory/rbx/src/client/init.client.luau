@@ -25,7 +25,7 @@ local PINK = Color3.fromRGB(255, 120, 160)
 local GREY = Color3.fromRGB(150, 140, 130)
 local JFONT = Enum.Font.GothamBlack
 
-local S = { money = 0, earned = 0, made = 0, likes = 0, cash = 0, inv = {}, up = {}, dye = "br", prod = "kc", slot = 0, busy = nil, disp = {}, guns = { fluff = true }, gun = "fluff", reb = 0, dex = {}, dexm = {} }
+local S = { money = 0, earned = 0, made = 0, likes = 0, cash = 0, inv = {}, up = {}, dye = "br", prod = "kc", slot = 0, busy = nil, disp = {}, guns = { fluff = true }, gun = "fluff", reb = 0, dex = {}, dexm = {}, pdex = {}, pbest = {} }
 for _, k in Cfg.UP_ORDER do
 	S.up[k] = 0
 end
@@ -253,7 +253,7 @@ local function fitText(l, max)
 	return l
 end
 
-local verL = txt(ui, "v15", UDim2.fromOffset(40, 12), UDim2.new(0, 6, 1, -4), 9, CREAM, Vector2.new(0, 1))
+local verL = txt(ui, "v16", UDim2.fromOffset(40, 12), UDim2.new(0, 6, 1, -4), 9, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.45
 
@@ -1067,15 +1067,133 @@ end
 -- --- 図鑑 ---
 local VARNAME = { n = "ふつう", e = "エキゾチック", c = "クローム", g = "ゴールデン" }
 local dexSpin = {}
+local dexTab = "animal"
+local function drawProductDex(body)
+	local got = 0
+	for _, pr in Cfg.PRODUCTS do
+		for r = 1, #Cfg.RANKS do
+			if (S.pdex[Cfg.pdexKey(pr.k, r)] or 0) > 0 then
+				got += 1
+			end
+		end
+	end
+	local cnt = txt(body, "登録 " .. got .. " / " .. #Cfg.PRODUCTS * #Cfg.RANKS, UDim2.fromOffset(200, 24), UDim2.new(1, -70, 0, 20), 18, CREAM, Vector2.new(1, 0))
+	cnt.TextXAlignment = Enum.TextXAlignment.Right
+	local rm = Cfg.rebirthMul(S.reb or 0)
+	local help = fitText(txt(body, "売値 ＝ 製品 × ランク（×1〜5）× 革の種類（×1〜3）× 色（×1〜1.8）× 再生（×" .. rm .. "）　ゴールドタイムは さらに ×2", UDim2.new(1, -48, 0, 20), UDim2.fromOffset(24, 56), 14, Color3.fromRGB(255, 225, 170)), 14)
+	help.TextXAlignment = Enum.TextXAlignment.Left
+	local sf = Instance.new("ScrollingFrame")
+	sf.Size = UDim2.new(1, -40, 1, -98)
+	sf.Position = UDim2.fromOffset(20, 82)
+	sf.BackgroundTransparency = 1
+	sf.ScrollBarThickness = 8
+	sf.BorderSizePixel = 0
+	sf.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	sf.CanvasSize = UDim2.new()
+	sf.Parent = body
+	local g = Instance.new("UIGridLayout")
+	g.CellSize = UDim2.fromOffset(366, 196)
+	g.CellPadding = UDim2.fromOffset(10, 10)
+	g.SortOrder = Enum.SortOrder.LayoutOrder
+	g.Parent = sf
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop = UDim.new(0, 4)
+	pad.PaddingLeft = UDim.new(0, 4)
+	pad.Parent = sf
+	local models = RS:FindFirstChild("DexModels")
+	local mach = S.up.machine or 0
+	for i, pr in Cfg.PRODUCTS do
+		local made, any = 0, false
+		for r = 1, #Cfg.RANKS do
+			local n = S.pdex[Cfg.pdexKey(pr.k, r)] or 0
+			made += n
+			any = any or n > 0
+		end
+		local c = frame(sf, UDim2.new(), UDim2.new(), any and BROWN2 or Color3.fromRGB(60, 46, 40))
+		c.LayoutOrder = i
+		round(c, 14)
+		cardLook(c)
+		local vp = Instance.new("ViewportFrame")
+		vp.Size = UDim2.fromOffset(112, 112)
+		vp.Position = UDim2.fromOffset(8, 8)
+		vp.BackgroundColor3 = any and Color3.fromRGB(255, 240, 215) or Color3.fromRGB(40, 32, 30)
+		vp.BackgroundTransparency = 0.1
+		vp.Ambient = Color3.fromRGB(200, 200, 200)
+		vp.LightColor = Color3.new(1, 1, 1)
+		vp.LightDirection = Vector3.new(-1, -1.5, -1)
+		vp.Parent = c
+		round(vp, 10)
+		if not any then
+			vp.ImageColor3 = Color3.fromRGB(10, 8, 8)
+		end
+		local src = models and models:FindFirstChild("P_" .. pr.k)
+		if src then
+			local m = src:Clone()
+			m.Parent = vp
+			local cf, size = m:GetBoundingBox()
+			local d = math.max(size.X, size.Y, size.Z)
+			local vc = Instance.new("Camera")
+			vc.FieldOfView = 40
+			vc.CFrame = CFrame.lookAt(cf.Position + Vector3.new(d * 0.7, d * 0.6, -d * 1.3), cf.Position)
+			vc.Parent = vp
+			vp.CurrentCamera = vc
+			dexSpin[m] = { cf = cf, t = i, base = m:GetPivot() }
+		end
+		local nm = fitText(txt(c, pr.name, UDim2.fromOffset(230, 26), UDim2.fromOffset(128, 6), 21, CREAM), 21)
+		nm.TextXAlignment = Enum.TextXAlignment.Left
+		local need = "同じ色の 革 " .. pr.need .. "枚・" .. (pr.mach > 0 and ("ミシン Lv" .. pr.mach) or "ミシン なしでも OK") .. "・" .. pr.t .. "秒"
+		local l1 = fitText(txt(c, need, UDim2.fromOffset(230, 20), UDim2.fromOffset(128, 34), 14, pr.mach > mach and Color3.fromRGB(255, 160, 140) or Color3.fromRGB(235, 220, 200)), 14)
+		l1.TextXAlignment = Enum.TextXAlignment.Left
+		local lo = math.floor(Cfg.price(pr.k, 1, "n", "br") * rm + 0.5)
+		local hi = math.floor(Cfg.price(pr.k, #Cfg.RANKS, "g", "au") * rm + 0.5)
+		local l2 = fitText(txt(c, "売値 💰" .. Cfg.fmt(lo) .. " 〜 💰" .. Cfg.fmt(hi), UDim2.fromOffset(230, 24), UDim2.fromOffset(128, 56), 18, GOLD), 18)
+		l2.TextXAlignment = Enum.TextXAlignment.Left
+		local best = S.pbest[pr.k]
+		local l3 = fitText(txt(c, "作った数 " .. made .. (best and ("・最高 💰" .. Cfg.fmt(math.floor(best * rm + 0.5))) or ""), UDim2.fromOffset(230, 20), UDim2.fromOffset(128, 84), 14, Color3.fromRGB(190, 240, 190)), 14)
+		l3.TextXAlignment = Enum.TextXAlignment.Left
+		-- ランクごとの 登録（ふつうの 茶色での 売値）
+		for r, rk in Cfg.RANKS do
+			local on = (S.pdex[Cfg.pdexKey(pr.k, r)] or 0) > 0
+			local chip = frame(c, UDim2.fromOffset(84, 60), UDim2.fromOffset(8 + (r - 1) * 89, 128), on and Color3.fromRGB(70, 50, 38) or Color3.fromRGB(45, 35, 30))
+			round(chip, 10)
+			stroke(chip, 2, on and rk.col or Color3.fromRGB(90, 75, 65))
+			local rn = fitText(txt(chip, on and rk.name or "？？？", UDim2.new(1, -6, 0, 22), UDim2.fromOffset(3, 4), 15, on and rk.col or Color3.fromRGB(130, 115, 105)), 15)
+			rn.ZIndex = 2
+			local pv = fitText(txt(chip, "💰" .. Cfg.fmt(math.floor(Cfg.price(pr.k, r, "n", "br") * rm + 0.5)), UDim2.new(1, -6, 0, 22), UDim2.fromOffset(3, 30), 15, on and CREAM or Color3.fromRGB(150, 135, 125)), 15)
+			pv.ZIndex = 2
+		end
+	end
+end
 local function openDex()
-	local p = openModal("もふもふ図鑑", 800, 420)
+	local p = openModal("図鑑", 800, 420)
+	local body = frame(p, UDim2.fromScale(1, 1), UDim2.new(), BROWN)
+	body.BackgroundTransparency = 1
+	local draw
+	draw = function()
+	body:ClearAllChildren()
+	dexSpin = {}
+	for i, t in { { k = "animal", name = "🐾 動物" }, { k = "prod", name = "👜 革製品" } } do
+		local on = dexTab == t.k
+		local b = btn(body, t.name, UDim2.fromOffset(128, 36), UDim2.fromOffset(24 + (i - 1) * 136, 14), on and GREEN or BROWN2, nil, on and 19 or 17)
+		b.MouseButton1Click:Connect(function()
+			if dexTab ~= t.k then
+				sfx("sfx_tab", 0.6)
+				dexTab = t.k
+				draw()
+			end
+		end)
+	end
+	if dexTab == "prod" then
+		drawProductDex(body)
+		return
+	end
 	local have = 0
 	for _, k in Cfg.DEX_ORDER do
 		if (S.dex[k] or 0) > 0 then
 			have += 1
 		end
 	end
-	local cnt = txt(p, "登録 " .. have .. " / " .. #Cfg.DEX_ORDER, UDim2.fromOffset(200, 24), UDim2.new(1, -70, 0, 20), 18, CREAM, Vector2.new(1, 0))
+	local cnt = txt(body, "登録 " .. have .. " / " .. #Cfg.DEX_ORDER, UDim2.fromOffset(200, 24), UDim2.new(1, -70, 0, 20), 18, CREAM, Vector2.new(1, 0))
 	cnt.TextXAlignment = Enum.TextXAlignment.Right
 	local sf = Instance.new("ScrollingFrame")
 	sf.Size = UDim2.new(1, -40, 1, -76)
@@ -1085,7 +1203,7 @@ local function openDex()
 	sf.BorderSizePixel = 0
 	sf.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	sf.CanvasSize = UDim2.new()
-	sf.Parent = p
+	sf.Parent = body
 	local g = Instance.new("UIGridLayout")
 	g.CellSize = UDim2.fromOffset(180, 214)
 	g.CellPadding = UDim2.fromOffset(8, 8)
@@ -1095,7 +1213,6 @@ local function openDex()
 	pad.PaddingTop = UDim.new(0, 4)
 	pad.PaddingLeft = UDim.new(0, 4)
 	pad.Parent = sf
-	dexSpin = {}
 	local models = RS:FindFirstChild("DexModels")
 	for i, k in Cfg.DEX_ORDER do
 		local def = Cfg.creatureDef(k)
@@ -1165,6 +1282,8 @@ local function openDex()
 		local foot = fitText(txt(c, got and ("つかまえた数 " .. n .. "・体力 " .. def.hp) or def.habit, UDim2.new(1, -12, 0, 22), UDim2.fromOffset(6, 186), 12, Color3.fromRGB(235, 220, 200)), 12)
 		foot.ZIndex = 2
 	end
+	end
+	draw()
 	dexDot.Visible = false
 end
 dexB.MouseButton1Click:Connect(function()
@@ -1781,6 +1900,7 @@ R.Msg.OnClientEvent:Connect(function(m)
 		S.money, S.earned, S.made, S.likes, S.cash = m.money, m.earned, m.made, m.likes, m.cash
 		S.inv, S.up, S.dye, S.prod, S.slot, S.busy, S.disp = m.inv or {}, m.up or S.up, m.dye, m.prod, m.slot, m.busy, m.disp or {}
 		S.guns, S.gun, S.reb, S.dex, S.dexm = m.guns or S.guns, m.gun or S.gun, m.reb or 0, m.dex or {}, m.dexm or {}
+		S.pdex, S.pbest = m.pdex or {}, m.pbest or {}
 		refresh()
 	elseif t == "toast" then
 		toast(m.s, m.k)
@@ -1806,6 +1926,9 @@ R.Msg.OnClientEvent:Connect(function(m)
 		if hrp and (hrp.Position - p).Magnitude < 90 then
 			sfx("sfx_splash", 0.45)
 		end
+	elseif t == "pdex" then
+		sfx("sfx_dex", 0.6)
+		dexDot.Visible = true
 	elseif t == "dex" then
 		if m.first or m.mut then
 			sfx("sfx_dex", 0.6)
