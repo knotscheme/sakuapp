@@ -1,0 +1,378 @@
+--!strict
+-- しあいの ながれ：「たたかう」の 列 → 会場を 作る → カウントダウン → ストック制バトル → 結果・ほうび → ロビーへ
+local HttpService = game:GetService("HttpService")
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
+local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
+
+local M = GameConfig.Match
+local R = GameConfig.Rewards
+
+local MatchService = {}
+MatchService.__index = MatchService
+
+export type Match = {
+	id: string,
+	slot: number,
+	center: Vector3,
+	stage: any,
+	fighters: { any },
+	humans: { any },
+	bots: { any },
+	state: string, -- "countdown" | "fight" | "done"
+	startAt: number,
+	endsAt: number,
+	outOrder: { any },
+}
+
+-- deps: { net, clock, fighters, bots, stages, data, onReturn = (plr) -> () }
+function MatchService.new(deps: any)
+	local self = setmetatable({}, MatchService)
+	self.net = deps.net
+	self.clock = deps.clock or os.clock
+	self.fighters = deps.fighters
+	self.bots = deps.bots
+	self.stages = deps.stages
+	self.data = deps.data
+	self.onReturn = deps.onReturn
+	self.queue = {} :: { any }
+	self.queueEnds = nil :: number?
+	self.matches = {} :: { [number]: Match }
+	self.byFighter = {} :: { [any]: Match }
+	self.newId = deps.newId or function()
+		return HttpService:GenerateGUID(false)
+	end
+	return self
+end
+
+----------------------------------------------------------------- 列
+function MatchService:inQueue(plr: any): boolean
+	return table.find(self.queue, plr) ~= nil
+end
+
+function MatchService:join(plr: any): (boolean, string?)
+	if self:matchOf(plr) then
+		return false, "IN_MATCH"
+	end
+	if self:inQueue(plr) then
+		return true
+	end
+	table.insert(self.queue, plr)
+	if not self.queueEnds then
+		self.queueEnds = self.clock() + M.QueueWait
+	end
+	self:_sendQueue()
+	return true
+end
+
+function MatchService:leaveQueue(plr: any)
+	local i = table.find(self.queue, plr)
+	if i then
+		table.remove(self.queue, i)
+	end
+	if #self.queue == 0 then
+		self.queueEnds = nil
+	end
+	self:_sendQueue()
+end
+
+function MatchService:_sendQueue()
+	if not self.net then
+		return
+	end
+	local left = self.queueEnds and math.max(0, self.queueEnds - self.clock()) or nil
+	for _, plr in self.queue do
+		self.net:fire(plr, "Queue", { inQueue = true, count = #self.queue, size = M.Size, left = left })
+	end
+end
+
+function MatchService:matchOf(plr: any): Match?
+	local f = self.fighters:get(plr)
+	return f and self.byFighter[f] or nil
+end
+
+function MatchService:_freeSlot(): number?
+	for i = 1, M.Arenas do
+		if not self.matches[i] then
+			return i
+		end
+	end
+	return nil
+end
+
+----------------------------------------------------------------- はじめる
+function MatchService:start(players: { any }): Match?
+	local slot = self:_freeSlot()
+	if not slot then
+		return nil
+	end
+	local stage = StageConfig.List[math.random(#StageConfig.List)]
+	local center = StageConfig.arenaCenter(slot)
+	if self.stages then
+		center, stage = self.stages:prepare(slot, stage.Id)
+	end
+	local now = self.clock()
+	local m: Match = {
+		id = self.newId(),
+		slot = slot,
+		center = center,
+		stage = stage,
+		fighters = {},
+		humans = {},
+		bots = {},
+		state = "countdown",
+		startAt = now + M.Countdown,
+		endsAt = now + M.Countdown + M.Time,
+		outOrder = {},
+	}
+	self.matches[slot] = m
+	local k = 0
+	local function enter(f: any)
+		k += 1
+		self.fighters:setArena(f, slot, center, stage)
+		f.stocks = M.Stocks
+		f.kos = 0
+		f.falls = 0
+		f.frozen = true
+		f.spawnIndex = k
+		self.byFighter[f] = m
+		table.insert(m.fighters, f)
+		self.fighters:respawn(f, k)
+	end
+	for _, plr in players do
+		local f = self.fighters:get(plr)
+		if f then
+			table.insert(m.humans, plr)
+			enter(f)
+		end
+	end
+	-- たりない 人数は NPC
+	if self.bots then
+		while #m.fighters < M.Size do
+			local bot = self.bots:create()
+			table.insert(m.bots, bot)
+			local f = self.fighters:add(bot, bot.job, slot, center, stage)
+			enter(f)
+		end
+	end
+	if self.net then
+		self.net:fireList(m.humans, "MatchState", { state = "countdown", t = M.Countdown, time = M.Time, stageId = stage.Id, stageName = stage.Name, center = center, slot = slot })
+	end
+	self.fighters:markDirty(slot)
+	return m
+end
+
+----------------------------------------------------------------- KO
+function MatchService:onKO(f: any, by: any?)
+	local m = self.byFighter[f]
+	if not m or m.state ~= "fight" then
+		return
+	end
+	f.stocks = math.max(0, (f.stocks or 1) - 1)
+	if f.stocks <= 0 then
+		f.out = true
+		table.insert(m.outOrder, f)
+		-- プレイヤーは ロビーで まつ（観戦の かわり）
+		if not f.isBot then
+			task.delay(1.5, function()
+				if self.byFighter[f] == m and m.state ~= "done" then
+					self:_toLobby(f)
+					self.byFighter[f] = nil
+					if self.net then
+						self.net:fire(f.player, "MatchState", { state = "out", rank = #m.fighters - #m.outOrder + 1 })
+					end
+				end
+			end)
+		end
+		if self:_alive(m) <= 1 then
+			task.delay(1.2, function()
+				self:finish(m, "last")
+			end)
+		end
+	end
+end
+
+function MatchService:_alive(m: Match): number
+	local n = 0
+	for _, f in m.fighters do
+		if not f.out and self.fighters:get(f.player) == f then
+			n += 1
+		end
+	end
+	return n
+end
+
+function MatchService:_toLobby(f: any)
+	local arena, center, st = self.fighters.lobby()
+	self.fighters:setArena(f, arena, center, st)
+	f.stocks = nil
+	f.frozen = false
+	self.fighters:respawn(f, math.random(1, 4))
+	if self.onReturn then
+		self.onReturn(f.player)
+	end
+end
+
+----------------------------------------------------------------- まいフレーム
+function MatchService:tick()
+	local now = self.clock()
+	-- 列
+	if self.queueEnds and #self.queue > 0 then
+		if now >= self.queueEnds or #self.queue >= M.Size then
+			if self:_freeSlot() then
+				local players = {}
+				while #self.queue > 0 and #players < M.Size do
+					table.insert(players, table.remove(self.queue, 1))
+				end
+				self.queueEnds = #self.queue > 0 and now + M.QueueWait or nil
+				self:start(players)
+				for _, plr in players do
+					if self.net then
+						self.net:fire(plr, "Queue", { inQueue = false })
+					end
+				end
+			end
+		end
+	end
+	for _, m in self.matches do
+		if m.state == "countdown" and now >= m.startAt then
+			m.state = "fight"
+			for _, f in m.fighters do
+				f.frozen = false
+			end
+			if self.net then
+				self.net:fireList(m.humans, "MatchState", { state = "fight", time = math.max(0, m.endsAt - now) })
+			end
+		elseif m.state == "fight" then
+			if now >= m.endsAt then
+				self:finish(m, "time")
+			elseif #self:_humansIn(m) == 0 then
+				self:finish(m, "empty")
+			end
+		end
+	end
+end
+
+function MatchService:_humansIn(m: Match): { any }
+	local out = {}
+	for _, plr in m.humans do
+		local f = self.fighters:get(plr)
+		if f and self.byFighter[f] == m then
+			table.insert(out, plr)
+		end
+	end
+	return out
+end
+
+-- じゅんい：のこっている人（ストック多い → % 少ない）→ 先に おちた人ほど 下
+function MatchService:ranking(m: Match): { any }
+	local alive, out = {}, {}
+	for _, f in m.fighters do
+		if f.out then
+			table.insert(out, f)
+		else
+			table.insert(alive, f)
+		end
+	end
+	table.sort(alive, function(a, b)
+		if (a.stocks or 0) ~= (b.stocks or 0) then
+			return (a.stocks or 0) > (b.stocks or 0)
+		end
+		return a.pct < b.pct
+	end)
+	local rank = alive
+	for i = #m.outOrder, 1, -1 do
+		local f = m.outOrder[i]
+		if table.find(m.fighters, f) then
+			table.insert(rank, f)
+		end
+	end
+	for _, f in out do
+		if not table.find(rank, f) then
+			table.insert(rank, f)
+		end
+	end
+	return rank
+end
+
+function MatchService:finish(m: Match, why: string)
+	if m.state == "done" then
+		return
+	end
+	m.state = "done"
+	local rank = self:ranking(m)
+	local rows = {}
+	for i, f in rank do
+		local coins = 0
+		if not f.isBot then
+			coins = R.Play + R.KO * f.kos + (i == 1 and R.Win or (i == 2 and R.Second or 0))
+			local prof = self.data and self.data:get(f.player)
+			if prof then
+				prof.Coins += coins
+				prof.Stats.Matches += 1
+				prof.Stats.KOs += f.kos
+				if i == 1 then
+					prof.Stats.Wins += 1
+				end
+				self.data:markDirty(f.player)
+				if self.net then
+					self.net:fire(f.player, "ProfileChanged", { Coins = prof.Coins, Stats = prof.Stats })
+				end
+			end
+		end
+		table.insert(rows, { rank = i, id = f.id, name = f.name, job = f.job, kos = f.kos, falls = f.falls, bot = f.isBot, coins = coins })
+	end
+	if self.net then
+		for _, plr in m.humans do
+			if plr.Parent then
+				self.net:fire(plr, "Results", { rows = rows, why = why, stageName = m.stage.Name, myId = plr.UserId })
+			end
+		end
+	end
+	-- みんな ロビーへ。NPC は けす
+	for _, f in m.fighters do
+		self.byFighter[f] = nil
+		if f.isBot then
+			self.fighters:remove(f.player)
+			if self.bots then
+				self.bots:destroy(f.player)
+			end
+		elseif self.fighters:get(f.player) == f and f.arena == m.slot then
+			self:_toLobby(f)
+		end
+	end
+	if self.net then
+		self.net:fireList(m.humans, "MatchState", { state = "lobby" })
+	end
+	self.matches[m.slot] = nil
+	if self.stages then
+		task.delay(2, function()
+			if not self.matches[m.slot] then
+				self.stages:clear(m.slot)
+			end
+		end)
+	end
+end
+
+-- 抜けた（ゲームから 出た）
+function MatchService:leave(plr: any)
+	self:leaveQueue(plr)
+	local f = self.fighters:get(plr)
+	if f then
+		local m = self.byFighter[f]
+		self.byFighter[f] = nil
+		if m then
+			local i = table.find(m.fighters, f)
+			if i then
+				table.remove(m.fighters, i)
+			end
+			if m.state == "fight" and self:_alive(m) <= 1 then
+				task.defer(function()
+					self:finish(m, "last")
+				end)
+			end
+		end
+	end
+end
+
+return MatchService

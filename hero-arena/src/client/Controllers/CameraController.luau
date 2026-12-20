@@ -1,0 +1,120 @@
+--!strict
+-- よこから 見る カメラ。しあい中は 全員が 入るように 自動で ズーム。
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+
+local Cam = {}
+Cam.__index = Cam
+
+function Cam.new(ctx: any)
+	local self = setmetatable({}, Cam)
+	self.ctx = ctx
+	self.center = Vector3.new(0, 60, 0)
+	self.blast = { X = 100, Top = 90, Bottom = -40 }
+	self.mode = "lobby"
+	self.cur = nil :: CFrame?
+	self.models = {} :: { [number]: Model }
+	self.lastScan = 0
+	local cam = workspace.CurrentCamera
+	cam.CameraType = Enum.CameraType.Scriptable
+	cam.FieldOfView = 45
+	RunService:BindToRenderStep("HA_Camera", Enum.RenderPriority.Camera.Value + 1, function(dt)
+		self:_step(dt)
+	end)
+	return self
+end
+
+function Cam:setArena(mode: string, center: Vector3, blast: any)
+	self.mode = mode
+	self.center = center
+	self.blast = blast
+	self.cur = nil
+end
+
+-- FighterId → モデル
+function Cam:modelOf(id: number): Model?
+	local m = self.models[id]
+	if m and m.Parent then
+		return m
+	end
+	if id > 0 then
+		local p = Players:GetPlayerByUserId(id)
+		if p and p.Character then
+			self.models[id] = p.Character
+			return p.Character
+		end
+	else
+		local bots = workspace:FindFirstChild("Bots")
+		if bots then
+			for _, c in bots:GetChildren() do
+				if c:GetAttribute("FighterId") == id then
+					self.models[id] = c :: Model
+					return c :: Model
+				end
+			end
+		end
+	end
+	return nil
+end
+
+function Cam:_step(dt: number)
+	local cam = workspace.CurrentCamera
+	if cam.CameraType ~= Enum.CameraType.Scriptable then
+		cam.CameraType = Enum.CameraType.Scriptable
+	end
+	local c = self.center
+	local pts = {}
+	local me = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if self.mode == "match" then
+		for _, f in self.ctx.state.fighters or {} do
+			if not f.dead and not f.out then
+				local m = self:modelOf(f.id)
+				local r = m and m:FindFirstChild("HumanoidRootPart") :: BasePart?
+				if r and not r.Anchored then
+					local d = r.Position - c
+					-- 場外の 近くまで 追いかける
+					if math.abs(d.X) < self.blast.X - 6 and d.Y > self.blast.Bottom + 6 and d.Y < self.blast.Top - 6 then
+						table.insert(pts, r.Position)
+					end
+				end
+			end
+		end
+	elseif me and not me.Anchored then
+		table.insert(pts, me.Position)
+	end
+	if #pts == 0 then
+		table.insert(pts, c + Vector3.new(0, 6, 0))
+	end
+	local lo, hi = pts[1], pts[1]
+	for _, p in pts do
+		lo = Vector3.new(math.min(lo.X, p.X), math.min(lo.Y, p.Y), 0)
+		hi = Vector3.new(math.max(hi.X, p.X), math.max(hi.Y, p.Y), 0)
+	end
+	local mid = (lo + hi) / 2
+	local w = hi.X - lo.X
+	local h = hi.Y - lo.Y
+	local dist
+	local target
+	if self.mode == "match" then
+		dist = math.clamp(math.max(w * 0.95, h * 1.7) + 30, 42, 105)
+		-- ステージの まんなかに すこし よせる
+		mid = mid:Lerp(Vector3.new(c.X, c.Y + 8, 0), 0.25)
+		target = Vector3.new(mid.X, mid.Y + 3, c.Z)
+	else
+		dist = 40
+		target = Vector3.new(mid.X, mid.Y + 4, c.Z)
+	end
+	local want = CFrame.lookAt(target + Vector3.new(0, 5, dist), target)
+	if not self.cur then
+		self.cur = want
+	else
+		local k = 1 - math.exp(-6 * dt)
+		self.cur = (self.cur :: CFrame):Lerp(want, k)
+	end
+	local shake = self.ctx.fx:takeShake(dt)
+	cam.CFrame = (self.cur :: CFrame) + shake
+end
+
+return Cam

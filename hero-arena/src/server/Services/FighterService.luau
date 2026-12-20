@@ -1,0 +1,541 @@
+--!strict
+-- たたかう 人（プレイヤーと NPC）の 状態を サーバーが もつ。
+--  * %・ストック・ひるみ・むてき・わざの 当たりは ぜんぶ サーバーが きめる
+--  * じぶんの キャラの うごきは その人の 画面が うごかす（すぐ 反応するように）
+--  * 当たりは こうげきした人の 画面で 見えていた いちに さかのぼって しらべる（ラグ補正）
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
+local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
+local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
+local Combat = require(Shared:WaitForChild("Combat"))
+
+local L = GameConfig.Lag
+local MV = GameConfig.Move
+
+local FighterService = {}
+FighterService.__index = FighterService
+
+export type Attack = {
+	key: string,
+	move: any,
+	t0: number,
+	facing: number,
+	hit: { [any]: boolean },
+	projDone: boolean?,
+}
+
+export type Fighter = {
+	id: number,
+	player: any,
+	isBot: boolean,
+	name: string,
+	job: string,
+	arena: any, -- "lobby" か 会場番号
+	center: Vector3,
+	stage: any,
+	pct: number,
+	stocks: number?,
+	facing: number,
+	busyUntil: number,
+	hitstunUntil: number,
+	invulnUntil: number,
+	attack: Attack?,
+	hist: { { t: number, p: Vector3 } },
+	dead: boolean,
+	out: boolean, -- ストックが なくなった
+	frozen: boolean,
+	respawnAt: number?,
+	lastHitBy: Fighter?,
+	lastHitAt: number,
+	kos: number,
+	falls: number,
+	lastSeq: number,
+	launchCheck: { t: number, p0: Vector3, v: Vector3 }?,
+	spawnIndex: number,
+	dummy: boolean?,
+}
+
+local function isBot(x: any): boolean
+	return type(x) == "table" and rawget(x, "IsBot") == true
+end
+
+-- deps: { net, clock, ping = (plr) -> number, onKO = (f, by) -> (), onOut = (f) -> () }
+function FighterService.new(deps: any)
+	local self = setmetatable({}, FighterService)
+	self.net = deps.net
+	self.clock = deps.clock or os.clock
+	self.ping = deps.ping or function(plr)
+		local ok, p = pcall(function()
+			return plr:GetNetworkPing()
+		end)
+		return ok and p or 0.1
+	end
+	self.onKO = deps.onKO
+	self.byPlayer = {} :: { [any]: Fighter }
+	self.projs = {} :: { [number]: any }
+	self.projSeq = 0
+	self.dirty = {} :: { [any]: boolean }
+	self.lastSnap = 0
+	return self
+end
+
+function FighterService:get(plr: any): Fighter?
+	return self.byPlayer[plr]
+end
+
+function FighterService:rootOf(f: Fighter): BasePart?
+	local c = f.player and f.player.Character
+	return c and c:FindFirstChild("HumanoidRootPart") :: BasePart? or nil
+end
+
+function FighterService:add(plr: any, job: string, arena: any, center: Vector3, stage: any): Fighter
+	local bot = isBot(plr)
+	local f: Fighter = {
+		id = bot and plr.UserId or plr.UserId,
+		player = plr,
+		isBot = bot,
+		name = plr.DisplayName or plr.Name,
+		job = JobConfig.get(job) and job or GameConfig.DefaultJob,
+		arena = arena,
+		center = center,
+		stage = stage,
+		pct = 0,
+		stocks = nil,
+		facing = 1,
+		busyUntil = 0,
+		hitstunUntil = 0,
+		invulnUntil = 0,
+		attack = nil,
+		hist = {},
+		dead = false,
+		out = false,
+		frozen = false,
+		respawnAt = nil,
+		lastHitBy = nil,
+		lastHitAt = 0,
+		kos = 0,
+		falls = 0,
+		lastSeq = -1,
+		launchCheck = nil,
+		spawnIndex = 1,
+	}
+	self.byPlayer[plr] = f
+	self.dirty[arena] = true
+	return f
+end
+
+function FighterService:remove(plr: any)
+	local f = self.byPlayer[plr]
+	if f then
+		self.dirty[f.arena] = true
+		self.byPlayer[plr] = nil
+		for id, pr in self.projs do
+			if pr.owner == f then
+				self:_endProj(id)
+			end
+		end
+	end
+end
+
+-- 会場を うつる（ロビー ↔ しあい）
+function FighterService:setArena(f: Fighter, arena: any, center: Vector3, stage: any)
+	self.dirty[f.arena] = true
+	f.arena = arena
+	f.center = center
+	f.stage = stage
+	f.pct = 0
+	f.attack = nil
+	f.hist = {}
+	f.lastHitBy = nil
+	f.out = false
+	self.dirty[arena] = true
+end
+
+function FighterService:setJob(f: Fighter, job: string)
+	if JobConfig.get(job) then
+		f.job = job
+		self.dirty[f.arena] = true
+	end
+end
+
+-- 同じ 会場の 人（プレイヤーだけ：送り先）
+function FighterService:viewers(arena: any): { Player }
+	local out = {}
+	for plr, f in self.byPlayer do
+		if f.arena == arena and not f.isBot then
+			table.insert(out, plr)
+		end
+	end
+	return out
+end
+
+function FighterService:inArena(arena: any): { Fighter }
+	local out = {}
+	for _, f in self.byPlayer do
+		if f.arena == arena then
+			table.insert(out, f)
+		end
+	end
+	return out
+end
+
+----------------------------------------------------------------- 出る・やられる
+function FighterService:respawn(f: Fighter, k: number?)
+	local root = self:rootOf(f)
+	f.dead = false
+	f.respawnAt = nil
+	f.pct = 0
+	f.attack = nil
+	f.busyUntil = 0
+	f.hitstunUntil = 0
+	f.lastHitBy = nil
+	f.invulnUntil = self.clock() + GameConfig.Match.RespawnInvuln
+	f.hist = {}
+	f.launchCheck = nil
+	if k then
+		f.spawnIndex = k
+	end
+	local pos = f.center + Vector3.new(0, 0, 0)
+	local sp = f.stage and f.stage.Spawns
+	if sp and #sp > 0 then
+		local s = sp[(f.spawnIndex - 1) % #sp + 1]
+		pos = f.center + Vector3.new(s.X, s.Y, 0)
+	end
+	f.facing = (pos.X - f.center.X) > 0 and -1 or 1
+	if root then
+		root.Anchored = false
+		root.AssemblyLinearVelocity = Vector3.zero
+		root.CFrame = CFrame.lookAt(pos, pos + Vector3.new(f.facing, 0, 0))
+		local hum = root.Parent and root.Parent:FindFirstChildOfClass("Humanoid")
+		if hum and f.isBot then
+			hum.PlatformStand = false
+		end
+	end
+	self.dirty[f.arena] = true
+	if not f.isBot and self.net then
+		self.net:fire(f.player, "Respawn", { pos = pos, invuln = GameConfig.Match.RespawnInvuln, center = f.center, stageId = f.stage and f.stage.Id, arena = f.arena })
+	end
+end
+
+function FighterService:_ko(f: Fighter, now: number)
+	local root = self:rootOf(f)
+	local pos = root and root.Position or f.center
+	f.dead = true
+	f.falls += 1
+	f.attack = nil
+	local by: Fighter? = nil
+	if f.lastHitBy and now - f.lastHitAt < 8 and self.byPlayer[f.lastHitBy.player] == f.lastHitBy then
+		by = f.lastHitBy
+		by.kos += 1
+	end
+	f.respawnAt = now + GameConfig.Match.RespawnDelay
+	-- 見えない ところで まつ
+	if root then
+		root.AssemblyLinearVelocity = Vector3.zero
+		root.Anchored = true
+		root.CFrame = CFrame.new(f.center + Vector3.new(0, 300, 40))
+	end
+	if self.net then
+		self.net:fireList(self:viewers(f.arena), "KO", { id = f.id, by = by and by.id or nil, byName = by and by.name or nil, name = f.name, pos = pos, center = f.center })
+	end
+	self.dirty[f.arena] = true
+	if self.onKO then
+		self.onKO(f, by)
+	end
+end
+
+----------------------------------------------------------------- わざ
+-- プレイヤー（または NPC）からの わざ。ok, 理由 を かえす
+function FighterService:attack(plr: any, key: string, facing: number, seq: number): (boolean, string?)
+	local f = self.byPlayer[plr]
+	if not f then
+		return false, "NO_FIGHTER"
+	end
+	local now = self.clock()
+	if f.dead or f.frozen then
+		return false, "BLOCKED"
+	end
+	if seq <= f.lastSeq then
+		return false, "OLD"
+	end
+	local mv = JobConfig.move(f.job, key)
+	if not mv then
+		return false, "BAD_MOVE"
+	end
+	if now < f.busyUntil - L.Grace or now < f.hitstunUntil - L.Grace then
+		return false, "BUSY"
+	end
+	f.lastSeq = seq
+	if facing ~= 0 then
+		f.facing = facing
+	end
+	f.busyUntil = now + JobConfig.total(mv)
+	f.attack = { key = key, move = mv, t0 = now, facing = f.facing, hit = {} }
+	-- NPC は サーバーが とばす（プレイヤーは じぶんの 画面で とぶ）
+	if f.isBot then
+		local root = self:rootOf(f)
+		if root then
+			local v = root.AssemblyLinearVelocity
+			if mv.Lunge then
+				root.AssemblyLinearVelocity = Vector3.new(mv.Lunge * f.facing, math.max(v.Y, 0), 0)
+			end
+			if mv.SelfVel then
+				root.AssemblyLinearVelocity = Vector3.new(mv.SelfVel.X * f.facing, mv.SelfVel.Y, 0)
+			end
+		end
+	end
+	if self.net then
+		local list = {}
+		for _, p in self:viewers(f.arena) do
+			if p ~= plr then
+				table.insert(list, p)
+			end
+		end
+		self.net:fireList(list, "Swing", { id = f.id, job = f.job, key = key, facing = f.facing })
+	end
+	return true
+end
+
+-- いちの 記録から、t の ときの いちを さがす
+function FighterService:posAt(f: Fighter, t: number): Vector3?
+	local h = f.hist
+	if #h == 0 then
+		local r = self:rootOf(f)
+		return r and r.Position or nil
+	end
+	for i = #h, 1, -1 do
+		if h[i].t <= t then
+			local a = h[i]
+			local b = h[i + 1]
+			if b then
+				local k = math.clamp((t - a.t) / math.max(1e-3, b.t - a.t), 0, 1)
+				return a.p:Lerp(b.p, k)
+			end
+			return a.p
+		end
+	end
+	return h[1].p
+end
+
+function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, facing: number, now: number)
+	local job = JobConfig.get(vic.job)
+	local weight = job and job.Weight or 100
+	vic.pct = math.min(999, vic.pct + mv.Damage)
+	local speed, stun = Combat.launch(mv.Base, mv.Growth, mv.Damage, vic.pct, weight)
+	local dir = Combat.dir(mv.Angle, facing)
+	local vel = dir * speed
+	-- 地面に うまらないよう 少しだけ 上むきに
+	if vel.Y < 8 then
+		vel = Vector3.new(vel.X, 8, 0)
+	end
+	vic.hitstunUntil = now + stun
+	vic.busyUntil = 0
+	vic.attack = nil
+	vic.lastHitBy = att
+	vic.lastHitAt = now
+	local root = self:rootOf(vic)
+	if vic.isBot then
+		if root then
+			local hum = root.Parent and root.Parent:FindFirstChildOfClass("Humanoid")
+			if hum then
+				hum.PlatformStand = true
+			end
+			root.AssemblyLinearVelocity = vel
+		end
+	elseif self.net then
+		self.net:fire(vic.player, "Launch", { vel = vel, stun = stun, by = att.id, pct = vic.pct })
+		if root then
+			vic.launchCheck = { t = now, p0 = root.Position, v = vel }
+		end
+	end
+	if self.net then
+		self.net:fireList(self:viewers(vic.arena), "HitFx", {
+			pos = at,
+			victim = vic.id,
+			attacker = att.id,
+			pct = vic.pct,
+			power = speed,
+			heavy = mv.Heavy == true or speed > 110,
+			fx = mv.Fx,
+			job = att.job,
+			dir = dir,
+		})
+	end
+	self.dirty[vic.arena] = true
+end
+
+function FighterService:_canHit(att: Fighter, vic: Fighter, now: number): boolean
+	return vic ~= att and vic.arena == att.arena and not vic.dead and not vic.out and now >= vic.invulnUntil
+end
+
+----------------------------------------------------------------- とびどうぐ
+function FighterService:_spawnProj(f: Fighter, mv: any, now: number)
+	local root = self:rootOf(f)
+	if not root or not mv.Proj then
+		return
+	end
+	self.projSeq += 1
+	local id = self.projSeq
+	local pos = root.Position + Vector3.new(2.2 * f.facing, 0.6, 0)
+	pos = Vector3.new(pos.X, pos.Y, f.center.Z)
+	local vel = Vector3.new(mv.Proj.Speed * f.facing, 0, 0)
+	self.projs[id] = { id = id, owner = f, move = mv, pos = pos, vel = vel, ends = now + mv.Proj.Life, r = mv.Proj.Radius, facing = f.facing, arena = f.arena }
+	if self.net then
+		self.net:fireList(self:viewers(f.arena), "Proj", { kind = "spawn", id = id, pos = pos, vel = vel, life = mv.Proj.Life, r = mv.Proj.Radius, job = f.job, fx = mv.Fx })
+	end
+end
+
+function FighterService:_endProj(id: number)
+	local pr = self.projs[id]
+	if not pr then
+		return
+	end
+	self.projs[id] = nil
+	if self.net then
+		self.net:fireList(self:viewers(pr.arena), "Proj", { kind = "end", id = id, pos = pr.pos })
+	end
+end
+
+----------------------------------------------------------------- まいフレーム
+function FighterService:step(dt: number)
+	local now = self.clock()
+	-- いちの 記録
+	for _, f in self.byPlayer do
+		if not f.dead then
+			local r = self:rootOf(f)
+			if r then
+				table.insert(f.hist, { t = now, p = r.Position })
+				while #f.hist > 2 and now - f.hist[1].t > L.History do
+					table.remove(f.hist, 1)
+				end
+			end
+		end
+	end
+
+	for _, f in self.byPlayer do
+		-- 出なおし
+		if f.dead then
+			if not f.out and f.respawnAt and now >= f.respawnAt then
+				self:respawn(f)
+			end
+			continue
+		end
+		local root = self:rootOf(f)
+		-- 場外
+		if root and f.stage and Combat.outOfBlast(root.Position, f.center, f.stage.Blast) then
+			self:_ko(f, now)
+			continue
+		end
+		-- NPC の ひるみ（よこ方向に へらしていく）
+		if f.isBot and root then
+			local hum = root.Parent and root.Parent:FindFirstChildOfClass("Humanoid")
+			if now < f.hitstunUntil then
+				local v = root.AssemblyLinearVelocity
+				root.AssemblyLinearVelocity = Vector3.new(v.X * math.max(0, 1 - MV.HitstunDrag * dt), v.Y, 0)
+			elseif hum and hum.PlatformStand then
+				hum.PlatformStand = false
+			end
+		end
+		-- 吹っとびを 無視していないか（プレイヤー）
+		local lc = f.launchCheck
+		if lc and root and now - lc.t > 0.3 then
+			f.launchCheck = nil
+			local expect = lc.v * 0.3
+			local moved = root.Position - lc.p0
+			if expect.Magnitude > 12 and moved:Dot(expect.Unit) < expect.Magnitude * 0.25 then
+				-- ほとんど うごいていない：サーバーが とばしなおす
+				local fixed = lc.p0 + expect * 0.6
+				root.CFrame = CFrame.new(Vector3.new(fixed.X, fixed.Y, f.center.Z)) * (root.CFrame - root.Position)
+				root.AssemblyLinearVelocity = lc.v * 0.6
+			end
+		end
+		-- わざの 当たり
+		local a = f.attack
+		if a then
+			local mv = a.move
+			local t1 = a.t0 + mv.Startup
+			local t2 = t1 + mv.Active
+			if mv.Proj then
+				if not a.projDone and now >= t1 then
+					a.projDone = true
+					self:_spawnProj(f, mv, now)
+				end
+				if now >= t1 + 0.05 then
+					f.attack = nil
+				end
+			elseif now >= t1 and now <= t2 + 0.03 and root and mv.Hit then
+				local c = Combat.hitCenter(root.Position, a.facing, mv.Hit.X, mv.Hit.Y)
+				local rewind = f.isBot and 0 or math.clamp(self.ping(f.player), 0, L.MaxRewind)
+				for _, v in self.byPlayer do
+					if not a.hit[v] and self:_canHit(f, v, now) then
+						local vp = self:posAt(v, now - rewind)
+						if vp and Combat.touches(c, mv.Hit.R, vp) then
+							a.hit[v] = true
+							self:_hit(f, v, mv, c, a.facing, now)
+						end
+					end
+				end
+			elseif now > t2 + 0.03 then
+				f.attack = nil
+			end
+		end
+	end
+
+	-- とびどうぐ
+	for id, pr in self.projs do
+		pr.pos += pr.vel * dt
+		if now >= pr.ends or not self.byPlayer[pr.owner.player] then
+			self:_endProj(id)
+			continue
+		end
+		for _, v in self.byPlayer do
+			if self:_canHit(pr.owner, v, now) then
+				local vp = self:posAt(v, now)
+				if vp and Combat.touches(pr.pos, pr.r, vp) then
+					self:_hit(pr.owner, v, pr.move, pr.pos, pr.facing, now)
+					self:_endProj(id)
+					break
+				end
+			end
+		end
+	end
+
+	-- %・ストックの 一覧（かわった 会場だけ、1秒に 10回まで）
+	if now - self.lastSnap >= 0.1 then
+		self.lastSnap = now
+		for arena in self.dirty do
+			self:_sendSnapshot(arena)
+		end
+		table.clear(self.dirty)
+	end
+end
+
+function FighterService:snapshot(arena: any)
+	local list = {}
+	for _, f in self.byPlayer do
+		if f.arena == arena then
+			table.insert(list, { id = f.id, name = f.name, job = f.job, pct = f.pct, stocks = f.stocks, bot = f.isBot, dead = f.dead, out = f.out, kos = f.kos, dummy = f.dummy })
+		end
+	end
+	table.sort(list, function(a, b)
+		return a.id > b.id
+	end)
+	return list
+end
+
+function FighterService:_sendSnapshot(arena: any)
+	if self.net then
+		self.net:fireList(self:viewers(arena), "Fighters", { arena = arena, list = self:snapshot(arena) })
+	end
+end
+
+function FighterService:markDirty(arena: any)
+	self.dirty[arena] = true
+end
+
+-- ロビーの 中心と ステージ（べんり）
+function FighterService.lobby()
+	return "lobby", StageConfig.LobbyCenter, StageConfig.Lobby
+end
+
+return FighterService
