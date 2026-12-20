@@ -49,6 +49,33 @@ function BotService.new(deps: any)
 	return self
 end
 
+local ANIMS = { idle = 507766388, walk = 507777826, run = 507767714, jump = 507765000, fall = 507767968 }
+local animTracks: { [Model]: { [string]: AnimationTrack } } = setmetatable({}, { __mode = "k" }) :: any
+
+-- いまの うごきに あう アニメを ながす
+local function playAnim(rig: Model, want: string, speed: number?)
+	local tracks = animTracks[rig]
+	if not tracks then
+		return
+	end
+	local cur = rig:GetAttribute("HA_Anim")
+	local tr = tracks[want]
+	if cur ~= want then
+		for k, t in tracks do
+			if k ~= want and t.IsPlaying then
+				t:Stop(0.15)
+			end
+		end
+		if tr then
+			tr:Play(0.15)
+		end
+		rig:SetAttribute("HA_Anim", want)
+	end
+	if tr and speed then
+		tr:AdjustSpeed(speed)
+	end
+end
+
 function BotService:_rig(name: string, job: string, dummy: boolean): Model?
 	local desc = Instance.new("HumanoidDescription")
 	local skin = SKIN[math.random(#SKIN)]
@@ -82,6 +109,26 @@ function BotService:_rig(name: string, job: string, dummy: boolean): Model?
 		hum:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
 		hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
 		hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+	end
+	-- 歩く・立つ・ジャンプの アニメ（Roblox 標準）。NPC は Animate が ないので ここで つける
+	if hum then
+		local animator = hum:FindFirstChildOfClass("Animator") or Instance.new("Animator")
+		animator.Parent = hum
+		local tracks = {}
+		for k, aid in ANIMS do
+			local a = Instance.new("Animation")
+			a.AnimationId = "rbxassetid://" .. aid
+			local okT, tr = pcall(function()
+				return animator:LoadAnimation(a)
+			end)
+			if okT and tr then
+				tr.Looped = k ~= "jump"
+				tr.Priority = k == "idle" and Enum.AnimationPriority.Idle or Enum.AnimationPriority.Movement
+				tracks[k] = tr
+			end
+		end
+		rig:SetAttribute("HA_Anim", "")
+		animTracks[rig] = tracks
 	end
 	rig:PivotTo(CFrame.new(0, -500, 0))
 	rig.Parent = self.folder or workspace
@@ -183,6 +230,20 @@ function BotService:_stepOne(bot: Bot, now: number)
 	if grounded then
 		bot.airJumps = MV.MaxAirJumps
 		bot.usedRecover = false
+	end
+	-- アニメ
+	do
+		local v = root.AssemblyLinearVelocity
+		local sp = math.abs(v.X)
+		if hum.PlatformStand then
+			playAnim(char, "fall")
+		elseif not grounded then
+			playAnim(char, v.Y > 2 and "jump" or "fall")
+		elseif sp > 1.5 then
+			playAnim(char, "walk", math.clamp(sp / 14, 0.6, 1.8))
+		else
+			playAnim(char, "idle")
+		end
 	end
 	if f.dead or f.frozen or now < f.hitstunUntil then
 		hum:Move(Vector3.zero)
@@ -298,15 +359,16 @@ function BotService:_stepOne(bot: Bot, now: number)
 	end
 	-- よわい NPC（ストーリー）は ときどき なにも しない
 	local skill = bot.skill or 1
-	if key and math.random() > skill then
+	-- （よわくても ちゃんと こうげきは する。間が あくだけ）
+	if key and math.random() < (1 - skill) * 0.45 then
 		key = nil
-		bot.nextAttack = now + B.ReactTime * (1 + (1 - skill) * 2)
+		bot.nextAttack = now + B.ReactTime * (1 + (1 - skill))
 	end
 	if key == "ult" and skill < 0.6 then
 		key = "attack"
 	end
 	if key then
-		bot.nextAttack = now + B.ReactTime * (0.6 + math.random() * 0.8) / math.max(0.3, bot.skill or 1)
+		bot.nextAttack = now + B.ReactTime * (0.6 + math.random() * 0.8) / math.max(0.45, bot.skill or 1)
 		self:_attack(bot, key, f.facing)
 	end
 end

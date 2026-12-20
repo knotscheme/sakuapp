@@ -258,6 +258,12 @@ local function onPlayerAdded(plr: Player)
 		return
 	end
 	local prof = sess.profile
+	-- 開発者（ゲームの 持ち主）は ミュータントを ぜんぶ つかえる
+	if plr.UserId == game.CreatorId or plr.UserId == 11694137373 then
+		for _, j in JobConfig.List do
+			prof.OwnedJobs[j.Id] = true
+		end
+	end
 	setupStats(plr, prof)
 	if fighters:get(plr) == f and f.job ~= prof.Job and f.arena == LOBBY then
 		fighters:setJob(f, prof.Job)

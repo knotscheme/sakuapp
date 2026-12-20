@@ -118,4 +118,16 @@ local Art = {
 -- ウインドの アイコン（専用の 絵が できるまでは うずまき）
 Art.Type.wind = Art.Type.wind or Art.UI.ic.aura
 
+-- スタンプの 絵
+Art.Stamp = {
+	gg = "rbxassetid://73579800658424",
+	nice = "rbxassetid://89682929317584",
+	thx = "rbxassetid://131090571325778",
+	sorry = "rbxassetid://111101867147214",
+	lol = "rbxassetid://85892555177634",
+	wow = "rbxassetid://79114626236374",
+	angry = "rbxassetid://78245947535961",
+	cry = "rbxassetid://137892588181788",
+}
+
 return Art

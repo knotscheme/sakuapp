@@ -53,6 +53,10 @@ function CosmeticConfig.applyAura(char: Model, id: string)
 	if old then
 		old:Destroy()
 	end
+	local oldHl = char:FindFirstChild("HA_AuraHL")
+	if oldHl then
+		oldHl:Destroy()
+	end
 	local a = byId[id]
 	if not a or a.Style == "none" then
 		return
@@ -109,7 +113,44 @@ function CosmeticConfig.applyAura(char: Model, id: string)
 		em.SpreadAngle = Vector2.new(180, 180)
 		em.Acceleration = Vector3.new(0, 4, 0)
 	end
+	-- めだつように：量と 大きさを ふやす
+	em.Rate *= 1.8
+	local sz = em.Size.Keypoints
+	local big = {}
+	for _, kp in sz do
+		table.insert(big, NumberSequenceKeypoint.new(kp.Time, kp.Value * 1.5))
+	end
+	em.Size = NumberSequence.new(big)
 	em.Parent = att
+	-- 足もとから 立ちのぼる 光の つぶ（どの オーラにも）
+	local glow = Instance.new("ParticleEmitter")
+	glow.Name = "Glow"
+	glow.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	glow.Color = seq(a.Colors)
+	glow.LightEmission = 1
+	glow.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(1, 0) })
+	glow.Speed = NumberRange.new(4, 7)
+	glow.Lifetime = NumberRange.new(0.6, 1)
+	glow.Rate = 30
+	glow.EmissionDirection = Enum.NormalId.Top
+	glow.SpreadAngle = Vector2.new(15, 15)
+	glow.Shape = Enum.ParticleEmitterShape.Disc
+	glow.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
+	glow.Parent = att
+	att.CFrame = CFrame.new(0, -2.6, 0)
+	local light = Instance.new("PointLight")
+	light.Color = a.Colors[1]
+	light.Range = 10
+	light.Brightness = 2
+	light.Parent = att
+	-- からだの ふちを オーラの 色で 光らせる（色の 近い ミュータントでも わかる）
+	local hl = Instance.new("Highlight")
+	hl.Name = "HA_AuraHL"
+	hl.FillTransparency = 1
+	hl.OutlineColor = a.Colors[#a.Colors > 1 and 1 or 1]
+	hl.OutlineTransparency = 0.15
+	hl.DepthMode = Enum.HighlightDepthMode.Occluded
+	hl.Parent = char
 end
 
 return CosmeticConfig

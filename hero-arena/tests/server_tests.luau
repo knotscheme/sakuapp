@@ -321,7 +321,7 @@ do
 	local okA, whyA = fe:attack(e1, "attack", 1, 99)
 	check("no attack while taunting", not okA and whyA == "BUSY", whyA)
 	check("emote cooldown", not fe:emote(e1, "s_gg"))
-	T += 2
+	T += 2.5
 	check("stamp ok", fe:emote(e1, "s_gg"))
 	check("bad emote", not fe:emote(e1, "zzz"))
 	be:destroy(e1)

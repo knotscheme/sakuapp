@@ -90,6 +90,14 @@ function UI.new(ctx: any)
 	self:_buildStory()
 	self:_buildQuests()
 	self:_buildEmotes()
+	-- まどが ひらいて いる あいだは メニュー・クエストを かくす（かさならない）
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.talk.root, self.unlockUi.root } do
+		if w then
+			w:GetPropertyChangedSignal("Visible"):Connect(function()
+				self:_syncHud()
+			end)
+		end
+	end
 	self:setMode("lobby")
 	task.spawn(function()
 		while self.gui.Parent do
@@ -149,7 +157,7 @@ end
 ----------------------------------------------------------------- ロビーの メニュー（左）
 function UI:_buildMenu()
 	-- 右上に よこ ならび。ハンバーガーで たためる
-	local m = new("Frame", { Name = "Menu", Size = UDim2.fromOffset(500, 78), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 8), BackgroundTransparency = 1 }, self.gui)
+	local m = new("Frame", { Name = "Menu", Size = UDim2.fromOffset(500, 78), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, self.top - 6), BackgroundTransparency = 1 }, self.gui)
 	autoScale(m, 760, 0.55, 1)
 	self.menu = m
 	local items = new("Frame", { Size = UDim2.new(1, -78, 1, 0), BackgroundTransparency = 1, ClipsDescendants = false }, m)
@@ -590,7 +598,7 @@ end
 
 -- じぶんの へや（右がわの 小さな まど）
 function UI:_buildMyRoom()
-	local f = new("Frame", { Size = UDim2.fromOffset(250, 300), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, self.top + 40), BackgroundColor3 = Style.PANEL, Visible = false, ZIndex = 5 }, self.gui)
+	local f = new("Frame", { Size = UDim2.fromOffset(250, 300), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, self.top + 76), BackgroundColor3 = Style.PANEL, Visible = false, ZIndex = 5 }, self.gui)
 	corner(f, 14)
 	stroke(f, 3)
 	autoScale(f, 760, 0.55, 1)
@@ -1002,7 +1010,7 @@ function UI:_buildEmotes()
 	end
 	corner(btn, 31)
 	stroke(btn, 3)
-	image(btn, Art.UI.ic.lol or Art.UI.ic.star2, { Size = UDim2.fromScale(0.78, 0.78), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 6 })
+	image(btn, Art.Stamp.lol, { Size = UDim2.fromScale(0.78, 0.78), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 6 })
 	self.emoteBtn = btn
 	-- えらぶ パネル
 	local pan = new("Frame", { Size = UDim2.fromOffset(430, 300), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16, 1, -16), BackgroundColor3 = Style.PANEL, Visible = false, ZIndex = 60 }, self.gui)
@@ -1051,17 +1059,16 @@ function UI:showStamp(model: Model?, id: string)
 	if old then
 		old:Destroy()
 	end
-	local bb = new("BillboardGui", { Name = "HA_Stamp", Size = UDim2.fromOffset(150, 120), StudsOffsetWorldSpace = Vector3.new(0, 4.2, 0), AlwaysOnTop = true, LightInfluence = 0, MaxDistance = 300 }, head)
+	-- わくなし：絵と ふちどり文字だけ。大きさは スタッド（はなれると 小さく）
+	local bb = new("BillboardGui", { Name = "HA_Stamp", Size = UDim2.fromScale(3.6, 3.6), StudsOffsetWorldSpace = Vector3.new(0, 3.6, 0), AlwaysOnTop = true, LightInfluence = 0, MaxDistance = 300 }, head)
 	local box = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, bb)
 	local sc = new("UIScale", { Scale = 0.2 }, box)
-	local bubble = new("Frame", { Size = UDim2.fromOffset(150, 96), BackgroundColor3 = Color3.new(1, 1, 1) }, box)
-	corner(bubble, 20)
-	stroke(bubble, 4)
-	image(bubble, emoteIcon(e), { Size = UDim2.fromOffset(60, 60), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 2) })
-	label(bubble, { Size = UDim2.new(1, -8, 0, 28), Position = UDim2.new(0, 4, 1, -32), Text = e.Name, TextColor3 = e.Color or YELLOW })
-	local tail = new("Frame", { Size = UDim2.fromOffset(20, 20), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(75, 98), Rotation = 45, BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0 }, box)
-	stroke(tail, 4)
-	tail.ZIndex = 0
+	local isTaunt = e.Kind == "taunt"
+	if not isTaunt then
+		image(box, emoteIcon(e), { Size = UDim2.fromScale(0.78, 0.78), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0) })
+	end
+	local t = label(box, { Size = UDim2.fromScale(1, isTaunt and 0.36 or 0.26), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Text = e.Name, TextColor3 = Color3.new(1, 1, 1), TextStrokeTransparency = 1 })
+	new("UIStroke", { Thickness = 2.5, Color = e.Color or INK }, t)
 	TweenService:Create(sc, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 	task.delay(2.2, function()
 		if bb.Parent then
@@ -1454,6 +1461,68 @@ function UI:storyAfter(r: any)
 			self:openStory()
 		end)
 	end
+end
+
+-- ストーリーの けっか（しあいが おわった その場で 出す）
+function UI:storyResult(r: any)
+	local c = StoryConfig.get(r.chapter)
+	local st = c and c.Stages[r.stage]
+	if not self.storyRes then
+		local f = new("Frame", { Size = UDim2.fromOffset(560, 330), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = Style.PANEL, Visible = false, ZIndex = 75 }, self.gui)
+		corner(f, 18)
+		stroke(f, 5)
+		Style.panelBg(f, 75)
+		local sc = autoScale(f, 480, 0.5, 1.2)
+		local head = label(f, { Size = UDim2.new(1, -20, 0, 70), Position = UDim2.fromOffset(10, 8), Text = "", Font = EN, TextStrokeTransparency = 1, Rotation = -3, ZIndex = 77 })
+		new("UIStroke", { Thickness = 5, Color = INK }, head)
+		local sub = label(f, { Size = UDim2.new(1, -20, 0, 30), Position = UDim2.fromOffset(10, 82), Text = "", ZIndex = 77 })
+		local icon = image(f, "", { Size = UDim2.fromOffset(110, 110), Position = UDim2.fromOffset(30, 124), ZIndex = 77 })
+		local info = label(f, { Size = UDim2.new(1, -180, 0, 110), Position = UDim2.fromOffset(160, 124), Text = "", Font = JP2, TextScaled = false, TextSize = 26, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 77 })
+		local ok = button(f, "つぎへ", GREEN, { Size = UDim2.fromOffset(220, 56), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14), ZIndex = 78 })
+		self.storyRes = { root = f, scale = sc, head = head, sub = sub, icon = icon, info = info, ok = ok }
+		f:GetPropertyChangedSignal("Visible"):Connect(function()
+			self:_syncHud()
+		end)
+		ok.Activated:Connect(function()
+			self.ctx.fx:play("click")
+			f.Visible = false
+			local d = self.storyResData
+			self.storyResData = nil
+			if d then
+				self:storyAfter(d)
+			end
+		end)
+	end
+	local S = self.storyRes
+	self.results.Visible = false
+	self.storyResData = r
+	S.head.Text = r.won and "STAGE CLEAR!" or "TRY AGAIN"
+	S.head.TextColor3 = r.won and YELLOW or rgb(150, 200, 255)
+	S.sub.Text = (c and c.Title or "") .. "  ステージ " .. tostring(r.stage) .. (st and ("「" .. st.Title .. "」") or "")
+	local lines = {}
+	if r.won then
+		if r.coins and r.coins > 0 then
+			table.insert(lines, ("コイン +%d"):format(r.coins))
+		else
+			table.insert(lines, "クリアずみの ステージ")
+		end
+		if r.unlock then
+			local jc = JobConfig.get(r.unlock)
+			table.insert(lines, ("%s が なかまに なった！"):format(jc and jc.Name or r.unlock))
+			S.icon.Image = Art.Type[r.unlock] or ""
+		else
+			S.icon.Image = Art.UI.ic.flag
+		end
+	else
+		table.insert(lines, "おしい！ もう一度 ちょうせん しよう")
+		S.icon.Image = Art.Stamp.cry
+	end
+	S.info.Text = table.concat(lines, "\n")
+	S.root.Visible = true
+	local base = S.scale:GetAttribute("Base") or 1
+	S.scale.Scale = base * 0.4
+	TweenService:Create(S.scale, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Scale = base }):Play()
+	self.ctx.fx:play(r.won and "cheer" or "click", 1, 0.8)
 end
 
 function UI:showUnlock(jobId: string)
@@ -1868,13 +1937,24 @@ function UI:showResults(info: any)
 end
 
 ----------------------------------------------------------------- きりかえ
+function UI:_syncHud()
+	local open = false
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root, self.storyRes and self.storyRes.root } do
+		if w and w.Visible then
+			open = true
+		end
+	end
+	local lobby = self.mode == "lobby"
+	self.menu.Visible = lobby and not open
+	if self.questRoot then
+		self.questRoot.Visible = lobby and not open
+	end
+end
+
 function UI:setMode(mode: string)
 	self.mode = mode
 	local lobby = mode == "lobby"
-	self.menu.Visible = lobby
-	if self.questRoot then
-		self.questRoot.Visible = lobby
-	end
+	self:_syncHud()
 	if self.emotePanel then
 		self.emotePanel.Visible = false
 	end

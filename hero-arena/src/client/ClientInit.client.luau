@@ -143,15 +143,9 @@ local function playEmote(model: Model?, id: string)
 	if not e or not model then
 		return
 	end
-	if e.Kind == "taunt" then
-		local T = EmoteConfig.TauntTime
-		Pose.play(model, e.Pose or "tauntFlex", T * 0.25, T * 0.35, T * 0.4)
-		ui:showStamp(model, id)
-		ctx.fx:play("swing", 0.7, 0.4)
-	else
-		ui:showStamp(model, id)
-		ctx.fx:play("click", 1.4, 0.6)
-	end
+	Pose.emote(model, e.Pose or "flex", EmoteConfig.TauntTime)
+	ui:showStamp(model, id)
+	ctx.fx:play(e.Kind == "taunt" and "swing" or "click", e.Kind == "taunt" and 0.7 or 1.4, 0.5)
 end
 
 function ctx:emote(id: string)
@@ -160,17 +154,15 @@ function ctx:emote(id: string)
 		return
 	end
 	local fc = ctx.fighter
-	if e.Kind == "taunt" then
-		local now = os.clock()
-		if fc.frozen or now < fc.busyUntil or now < fc.stunUntil then
-			return
-		end
-		fc.busyUntil = now + EmoteConfig.TauntTime
+	local now = os.clock()
+	if fc.frozen or now < fc.busyUntil or now < fc.stunUntil then
+		return
 	end
+	fc.busyUntil = now + EmoteConfig.TauntTime
 	local res = net:invoke("DoEmote", id)
 	if res.ok then
 		playEmote(player.Character, id)
-	elseif e.Kind == "taunt" then
+	else
 		fc.busyUntil = 0
 	end
 end
@@ -431,11 +423,11 @@ end)
 
 net:on("Results", function(info: any)
 	ctx.fx:playBgm("results")
-	ui:showResults(info)
 	if typeof(info) == "table" and typeof(info.story) == "table" then
-		task.delay(GameConfig.Match.ResultsTime + 1.4, function()
-			ui:storyAfter(info.story)
-		end)
+		-- ストーリーは 専用の けっか画面を すぐ 出す
+		ui:storyResult(info.story)
+	else
+		ui:showResults(info)
 	end
 	task.delay(GameConfig.Match.ResultsTime, function()
 		if ui.mode == "lobby" then

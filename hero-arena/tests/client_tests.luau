@@ -164,6 +164,9 @@ if ui then
 		ui.setQuestOpen(true); ui.quest.tab = 1
 	end)
 	try("menu toggle", function() ui.setMenuOpen(false); assert(not ui.menuItems.Visible); ui.setMenuOpen(true) end)
+	try("menu hides with window", function()
+		ui:setMode("lobby"); ui:open(ui.shopWin); assert(not ui.menu.Visible, "menu shown"); ui:closeAll(); assert(ui.menu.Visible, "menu hidden")
+	end)
 	try("emote panel + stamp", function()
 		assert(ui.emotePanel, "no panel")
 		local m = Instance.new("Model"); local h = Instance.new("Part"); h.Name = "Head"; h.Parent = m; m.Parent = workspace
@@ -320,11 +323,17 @@ if cctx then
 	try("fire Emote", function() H.Emote({ id = -9, emote = "t_flex" }); H.Emote({ id = -9, emote = "s_lol" }) end)
 	try("taunt poses exist", function()
 		local P = __req("Pose")
-		for _, n in { "tauntCome", "tauntFlex", "tauntCool" } do assert(P._moves[n], n) end
+		for _, n in { "come", "flex", "cool", "bow", "thumb", "wave", "apologize", "laugh", "wow", "stomp", "cry" } do assert(P._emotes[n], n) end
 	end)
 	try("fire MatchState results", function() H.MatchState({ state = "results", t = 0.2 }); assert(cctx.fighter.frozen); H.MatchState({ state = "lobby" }); assert(not cctx.fighter.frozen) end)
 	try("fire Results story", function()
-		H.Results({ myId = 1, why = "last", stageName = "x", rows = {}, story = { chapter = "beast", stage = 1, won = true, coins = 25 } })
+		H.Results({ myId = 1, why = "last", stageName = "x", rows = {
+			{ rank = 1, id = 1, name = "me", job = "beast", kos = 1, falls = 0, bot = false, coins = 30 },
+			{ rank = 2, id = -3, name = "フレイム兵", job = "flame", kos = 0, falls = 1, bot = true, coins = 0 },
+		}, story = { chapter = "beast", stage = 1, won = true, first = true, coins = 25, line = "あなた「よし」" } })
+		task.wait(0.1)
+		assert(cctx.ui.storyRes and cctx.ui.storyRes.root.Visible, "story result hidden")
+		cctx.ui.storyRes.root.Visible = false
 	end)
 	try("fire Profile", function() H.ProfileChanged({ Coins = 10, Job = "flame", Settings = { Music = false }, Tutorial = true, OwnedAuras = { none = true }, Aura = "none" }) end)
 end

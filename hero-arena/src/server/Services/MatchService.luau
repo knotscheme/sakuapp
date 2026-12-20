@@ -379,15 +379,16 @@ function MatchService:finish(m: Match, why: string)
 			end
 		end
 	end
-	-- リザルトの あいだは その場で 止まって まつ（すぐ ロビーへ とばさない）
+	-- リザルトの あいだは その場で 止まって まつ（すぐ ロビーへ とばさない）。ストーリーは みじかめ
+	local wait = self.resultsDelay or (m.story and 4 or GameConfig.Match.ResultsTime)
 	for _, f in m.fighters do
 		f.frozen = true
 		f.attack = nil
 	end
 	if self.net then
-		self.net:fireList(m.humans, "MatchState", { state = "results", t = self.resultsDelay or GameConfig.Match.ResultsTime })
+		self.net:fireList(m.humans, "MatchState", { state = "results", t = wait })
 	end
-	task.delay(self.resultsDelay or GameConfig.Match.ResultsTime, function()
+	task.delay(wait, function()
 		self:_endResults(m)
 	end)
 end

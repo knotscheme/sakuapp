@@ -371,7 +371,7 @@ function FighterService:emote(plr: any, id: string): (boolean, string?)
 	if f.dead or now < (fa.emoteAt or 0) + EmoteConfig.Cooldown then
 		return false, "BUSY"
 	end
-	if e.Kind == "taunt" then
+	do
 		if f.frozen or now < f.busyUntil or now < f.hitstunUntil then
 			return false, "BUSY"
 		end
