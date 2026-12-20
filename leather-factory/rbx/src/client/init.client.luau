@@ -253,7 +253,7 @@ local function fitText(l, max)
 	return l
 end
 
-local verL = txt(ui, "v13", UDim2.fromOffset(40, 12), UDim2.new(0, 6, 1, -4), 9, CREAM, Vector2.new(0, 1))
+local verL = txt(ui, "v14", UDim2.fromOffset(40, 12), UDim2.new(0, 6, 1, -4), 9, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.45
 
@@ -595,7 +595,7 @@ local function gunCard(sf, g)
 	gunCards[g.k] = { b = b, bl = bl, st = st }
 end
 -- 強化の アイコン（絵が まだ ないものは 絵文字）
-local UP_IMG = { tub = "icTan", dye = "icDye", machine = "icSew", knife = "icKnife", bench2 = "icBench", shelf = "icShelf", ad = "icAd", belt1 = "icBelt", belt2 = "icBelt", belt3 = "icBelt", appr = "icAppr", clerk = "icClerk" }
+local UP_IMG = { tub = "icTan", dye = "icDye", machine = "icSew", knife = "icKnife", bench2 = "icBench", shelf = "icShelf", ad = "icAd", belt1 = "icBelt", belt2 = "icBelt", belt3 = "icBelt", appr = "icAppr", clerk = "icClerk", smith = "icSmith" }
 local shopTab = "gun"
 local function openShop()
 	local p = openModal("道具屋", 780, 400)
@@ -607,10 +607,11 @@ local function openShop()
 		shopCards = {}
 		gunCards = {}
 		-- タブ
-		local tw = 150
+		local tw = 136
+		local mid = (#Cfg.UP_TABS + 1) / 2
 		for i, t in Cfg.UP_TABS do
 			local on = t.k == shopTab
-			local b = btn(body, t.name, UDim2.fromOffset(tw, 38), UDim2.new(0.5, (i - 2.5) * (tw + 10), 0, 0), on and GREEN or BROWN2, Vector2.new(0.5, 0), on and 20 or 18)
+			local b = btn(body, t.name, UDim2.fromOffset(tw, 38), UDim2.new(0.5, (i - mid) * (tw + 8), 0, 0), on and GREEN or BROWN2, Vector2.new(0.5, 0), on and 20 or 18)
 			b.MouseButton1Click:Connect(function()
 				if shopTab ~= t.k then
 					sfx("sfx_tab", 0.6)
@@ -1214,6 +1215,30 @@ rebB.MouseButton1Click:Connect(function()
 	openRebirth()
 end)
 
+-- ================= 動物の 名前と 体力：うった 動物だけ 出す =================
+local hpFocus = setmetatable({}, { __mode = "k" })
+local HP_SHOW = 5
+local hpAcc = 0
+local function updateHpBars(dt)
+	hpAcc += dt
+	if hpAcc < 0.15 then
+		return
+	end
+	hpAcc = 0
+	local cf = workspace:FindFirstChild("Creatures")
+	if not cf then
+		return
+	end
+	local t = os.clock()
+	for _, c in cf:GetChildren() do
+		local bb = c.PrimaryPart and c.PrimaryPart:FindFirstChild("HP")
+		if bb then
+			local f = hpFocus[c]
+			bb.Enabled = c:GetAttribute("Boss") == true or (f ~= nil and t - f < HP_SHOW)
+		end
+	end
+end
+
 -- ================= 工房の 台の 表示（待ち数・進み） =================
 local plotsF = workspace:WaitForChild("Plots")
 local stationUI = {}
@@ -1316,9 +1341,10 @@ local function addStation(p)
 	local bb = Instance.new("BillboardGui")
 	bb.Adornee = p
 	bb.Size = UDim2.fromScale(5, 1.2)
-	bb.StudsOffsetWorldSpace = Vector3.new(0, kind == "dry" and 9 or 5.5, 0)
+	bb.StudsOffsetWorldSpace = Vector3.new(0, kind == "dry" and 9 or kind == "tan" and 8 or 5.5, 0)
 	bb.MaxDistance = 45
 	bb.LightInfluence = 0
+	bb.AlwaysOnTop = true -- 桶の かきまぜ棒や 看板に かくれない
 	bb.ResetOnSpawn = false
 	bb.Parent = me.PlayerGui
 	local bg = frame(bb, UDim2.fromScale(1, 1), UDim2.new(), BROWN)
@@ -1469,7 +1495,7 @@ local function updateGuide()
 		text, target = "① ぬけがらを 鞣し桶へ", stationPos("tan")
 	elseif c.L > 0 then
 		text, target = "② 染色で 色を えらぼう", stationPos("dye")
-	elseif c.F > 0 then
+	elseif c.F > 0 and (S.up.smith or 0) == 0 then
 		text, target = "③ 工房の 作業場で 製品を 作ろう", stationPos("craft")
 	elseif c.P > 0 then
 		text, target = "④ お店の 棚に 並べよう", partPos("ShelfBody")
@@ -1825,6 +1851,9 @@ R.Msg.OnClientEvent:Connect(function(m)
 	elseif t == "hit" then
 		local p = Vector3.new(m.x, m.y, m.z)
 		if m.u == me.UserId then
+			if typeof(m.m) == "Instance" then
+				hpFocus[m.m] = os.clock()
+			end
 			sfx("sfx_hit", 0.45, 0.9 + math.random() * 0.3)
 			floatText(p + Vector3.new(0, 2, 0), "ぽふっ", Color3.new(1, 1, 1), 20, 0.7)
 		end
@@ -1991,6 +2020,7 @@ RunService.RenderStepped:Connect(function(dt)
 			u.info.Text = q > 0 and tostring(q) or ""
 		end
 	end
+	updateHpBars(dt)
 	-- ボス
 	local bhp = workspace:FindFirstChild("World") and workspace.World:GetAttribute("BossHP")
 	bossBar.Visible = bhp ~= nil and bhp > 0

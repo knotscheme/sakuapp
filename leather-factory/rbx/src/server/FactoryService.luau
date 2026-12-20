@@ -574,6 +574,17 @@ function F.init(c)
 						end
 					end
 				end
+				-- 革職人：持ちものの 染めた革を 作業場・ミシンへ（いつもの製品を 作る）
+				if doAppr and (prof.Upgrades.smith or 0) > 0 and #me.craft.jobs == 0 then
+					for k in prof.Inventory do
+						local p = Cfg.parse(k)
+						if p and p.s == "F" then
+							moveAll(plr, me.craft, "F")
+							ctx.notify(plr)
+							break
+						end
+					end
+				end
 				for _, name in { "tan", "dye", "dry" } do
 					local s = me[name]
 					local changed = false

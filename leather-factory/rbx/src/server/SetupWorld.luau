@@ -860,6 +860,20 @@ function W.buildPlot(parent, slot, ownerName, ownerId)
 	label(cbb, "店番さん", UDim2.fromScale(1, 1), UDim2.new(), CREAM)
 	clerk.Parent = m
 
+	-- ===== 革職人（買うと ミシンの 前に 立つ） =====
+	local smith = W.makePerson(Color3.fromRGB(150, 95, 55), Color3.fromRGB(235, 190, 150), true)
+	smith.Name = "Smith"
+	local sPos = P(0.455, 0.15, FY + 3.3)
+	local look = P(0.455, 0.072, FY + 3.3)
+	smith:PivotTo(CFrame.lookAt(sPos.Position, Vector3.new(look.Position.X, sPos.Position.Y, look.Position.Z)))
+	local sbb = Instance.new("BillboardGui")
+	sbb.Size = UDim2.fromScale(6, 1.6)
+	sbb.StudsOffset = Vector3.new(0, 4.4, 0)
+	sbb.MaxDistance = 60
+	sbb.Parent = smith.PrimaryPart
+	label(sbb, "革職人", UDim2.fromScale(1, 1), UDim2.new(), CREAM)
+	smith.Parent = m
+
 	m.Parent = parent
 
 	-- お客さんの 通り道（入口の 外 → 入口の 中）
@@ -891,6 +905,7 @@ function W.buildPlot(parent, slot, ownerName, ownerId)
 		belts = belts,
 		appr = appr,
 		clerk = clerk,
+		smith = smith,
 		spawnCF = P(0.6, 0.88, 4),
 		door = { out = doorOut, inn = doorIn, front = front },
 		hidden = {},
@@ -1019,6 +1034,7 @@ function W.applyLevels(plot, up)
 	end
 	setShown(plot.appr, (up.appr or 0) > 0, plot.hidden)
 	setShown(plot.clerk, (up.clerk or 0) > 0, plot.hidden)
+	setShown(plot.smith, (up.smith or 0) > 0, plot.hidden)
 	for _, s in plot.st.craft.slots do
 		local own = W.slotOwned(s.kind, up)
 		s.part:SetAttribute("Off", not own)
@@ -1486,6 +1502,7 @@ function W.makeCreature(kind, boss)
 	bb.StudsOffsetWorldSpace = Vector3.new(0, root.Size.Y / 2 + (boss and 8 or 3.2), 0)
 	bb.MaxDistance = boss and 300 or 90
 	bb.LightInfluence = 0
+	bb.Enabled = boss == true -- ふだんは かくす（うった 動物だけ 画面が 出す）
 	bb.Parent = root
 	local nm = label(bb, def.name, UDim2.new(1, 0, 0.55, 0), UDim2.new(), boss and GOLD or CREAM)
 	nm.Name = "Title"

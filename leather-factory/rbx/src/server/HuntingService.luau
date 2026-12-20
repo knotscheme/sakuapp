@@ -398,7 +398,7 @@ local function hurt(plr, rec, dmg, origin, hitPos)
 	if rec.boss then
 		ctx.world.world:SetAttribute("BossHP", math.max(0, rec.hp) / rec.maxhp)
 	end
-	R.Msg:FireAllClients({ t = "hit", x = hitPos.X, y = hitPos.Y, z = hitPos.Z, u = plr.UserId, boss = rec.boss or false })
+	R.Msg:FireAllClients({ t = "hit", x = hitPos.X, y = hitPos.Y, z = hitPos.Z, u = plr.UserId, boss = rec.boss or false, m = rec.model })
 	if rec.hp <= 0 then
 		pop(rec)
 	end
