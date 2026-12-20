@@ -3,7 +3,7 @@ LocalPlayer は 偽物に おきかえる。使い方: python3 tests/client_bund
 import os, re, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'client', 'Controllers')
 mods = ['Style', 'Pose', 'MoveFX', 'FXController', 'CameraController', 'UIController', 'FighterController']
-out = ['local __M, __C = {}, {}',
+out = ['local __M, __C = {}, {}', 'local function __noop(...) end',
        'local function __req(n) if __C[n] == nil then __C[n] = __M[n]() end return __C[n] end',
        'local __PG = Instance.new("Folder"); __PG.Name = "PlayerGui"; __PG.Parent = workspace',
        'local __LP = setmetatable({ UserId = 1, Name = "Tester", DisplayName = "Tester", Character = nil, CharacterAdded = Instance.new("BindableEvent").Event }, { __index = function(t, k) if k == "WaitForChild" or k == "FindFirstChild" then return function(_, n) if n == "PlayerGui" then return __PG end return nil end end return nil end })']
@@ -12,7 +12,17 @@ for n in mods:
     s = s.replace('Players.LocalPlayer', '__LP')
     s = re.sub(r'require\(script\.Parent:WaitForChild\("(\w+)"\)\)', r'__req("\1")', s)
     s = s.replace('--!strict', '')
+    s = s.replace('ContextActionService:BindAction(', '__noop(').replace('ContextActionService:UnbindAction(', '__noop(')
     s = s.replace('RunService.RenderStepped', 'RunService.Heartbeat')  # サーバーでは RenderStepped が つかえない
     out.append(f'__M["{n}"] = function()\n{s}\nend')
+# ClientInit も モジュールとして（ネットは 偽物）
+ci = open(os.path.join(ROOT, '..', 'ClientInit.client.luau'), encoding='utf-8').read()
+ci = ci.replace('Players.LocalPlayer', '__LP').replace('--!strict', '')
+ci = re.sub(r'require\(Controllers:WaitForChild\("(\w+)"\)\)', r'__req("\1")', ci)
+ci = ci.replace('script.Parent:WaitForChild("Controllers")', 'nil')
+ci = ci.replace('RemoteRegistry.client()', '__fakeNet')
+ci = ci.replace('game:GetService("ScriptContext").Error', 'Instance.new("BindableEvent").Event')
+out.append('local __fakeNet = { handlers = {}, sent = {} }\nfunction __fakeNet:on(n, fn) self.handlers[n] = fn end\nfunction __fakeNet:send(n, ...) table.insert(self.sent, n) end\nfunction __fakeNet:invoke(n, ...) return { ok = false, err = "FAKE" } end')
+out.append(f'__M["ClientInit"] = function()\n{ci}\nreturn ctx\nend')
 out.append(open(sys.argv[1], encoding='utf-8').read())
 print('\n'.join(out))

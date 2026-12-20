@@ -353,21 +353,9 @@ end)
 -- しんだん：作者（または 属性 HA_Debug の 人）にだけ サーバーの 判定を 見せる
 local stepErr: string? = nil
 local stepErrN = 0
-local debugCache: { [Player]: boolean } = {}
 local function isDebug(plr: Player): boolean
-	if debugCache[plr] == nil then
-		local yes = plr:GetAttribute("HA_Debug") == true
-		if game.CreatorType == Enum.CreatorType.User then
-			yes = yes or plr.UserId == game.CreatorId
-		else
-			local ok, rank = pcall(function()
-				return plr:GetRankInGroup(game.CreatorId)
-			end)
-			yes = yes or (ok and rank >= 254)
-		end
-		debugCache[plr] = yes
-	end
-	return debugCache[plr]
+	-- 画面の しんだん表示は 属性 HA_Debug を つけた 人だけ（ふだんは 出さない）
+	return plr:GetAttribute("HA_Debug") == true
 end
 
 -- しんだんログ：本番サーバーの ようすを DataStore に のこす（さいごの 60件）

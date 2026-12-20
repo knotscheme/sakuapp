@@ -43,6 +43,23 @@ end
 local UI = {}
 UI.__index = UI
 
+-- ctx の 関数を あんぜんに よぶ（まだ ない ときや エラーでも 画面を こわさない）
+function UI:_call(name: string, ...)
+	local fn = self.ctx[name]
+	if type(fn) ~= "function" then
+		return nil
+	end
+	local args = table.pack(...)
+	local ok, res = pcall(function()
+		return fn(self.ctx, table.unpack(args, 1, args.n))
+	end)
+	if not ok then
+		warn("[UI] " .. name .. ": " .. tostring(res))
+		return nil
+	end
+	return res
+end
+
 function UI.new(ctx: any)
 	local self = setmetatable({}, UI)
 	self.ctx = ctx
@@ -224,7 +241,7 @@ function UI:_buildTypeWindow()
 		label(ub, { Size = UDim2.new(1, -8, 1, -6), Position = UDim2.fromOffset(4, 3), Text = "奥義：" .. (ult and ult.Name or "") })
 		c.Activated:Connect(function()
 			self.ctx.fx:play("click")
-			self.ctx:selectJob(j.Id)
+			self:_call("selectJob", j.Id)
 		end)
 		self.jobCards[j.Id] = { btn = c, stroke = s, color = j.Color }
 	end
@@ -270,7 +287,7 @@ function UI:_buildRoomWindows()
 			if not info or info.state == "Empty" then
 				self:openCreate(i)
 			elseif info.state == "Recruiting" then
-				self.ctx:roomJoin(i)
+				self:_call("roomJoin", i)
 			end
 		end)
 		self.roomRows[i] = { frame = r, stroke = st, badge = badge, badgeText = bt, info = info, count = count, host = host, btn = b }
@@ -323,13 +340,13 @@ function UI:_buildRoomWindows()
 	go.Activated:Connect(function()
 		self.ctx.fx:play("click")
 		local o = self.createOpt
-		self.ctx:roomCreate(self.createRoomId or 1, o.stage, o.max, o.bots)
+		self:_call("roomCreate", self.createRoomId or 1, o.stage, o.max, o.bots)
 	end)
 end
 
 function UI:openRooms()
 	self:open(self.roomsWin)
-	self.ctx:refreshRooms()
+	self:_call("refreshRooms")
 end
 
 function UI:openCreate(id: number)
@@ -380,7 +397,7 @@ function UI:setRooms(list: { any })
 			end
 		end
 	end
-	self.ctx:updateGates(list)
+	self:_call("updateGates", list)
 end
 
 -- じぶんの へや（右がわの 小さな まど）
@@ -404,7 +421,7 @@ function UI:_buildMyRoom()
 			return
 		end
 		if r.hostId == player.UserId then
-			self.ctx:roomStart()
+			self:_call("roomStart")
 		else
 			local me
 			for _, m in r.members do
@@ -412,13 +429,13 @@ function UI:_buildMyRoom()
 					me = m
 				end
 			end
-			self.ctx:roomReady(not (me and me.ready))
+			self:_call("roomReady", not (me and me.ready))
 		end
 	end)
 	local leave = button(f, "へやを ぬける", rgb(90, 60, 70), { Size = UDim2.new(1, -16, 0, 40), Position = UDim2.new(0, 8, 1, -50) })
 	leave.Activated:Connect(function()
 		self.ctx.fx:play("click")
-		self.ctx:roomLeave()
+		self:_call("roomLeave")
 	end)
 	self.myRoomFrame = f
 end
@@ -505,9 +522,9 @@ function UI:_buildShop()
 			self.ctx.fx:play("click")
 			local prof = self.ctx.state.profile or {}
 			if (prof.OwnedAuras or {})[a.Id] then
-				self.ctx:equipAura(a.Id)
+				self:_call("equipAura", a.Id)
 			else
-				self.ctx:buyAura(a.Id)
+				self:_call("buyAura", a.Id)
 			end
 		end)
 		self.shopCards[a.Id] = { btn = b, stroke = st, aura = a }
@@ -549,7 +566,7 @@ function UI:_buildSettings()
 	local mb = button(body, "ON", GREEN, { Size = UDim2.fromOffset(150, 50), Position = UDim2.new(1, -160, 0, 8) })
 	mb.Activated:Connect(function()
 		self.ctx.fx:play("click")
-		self.ctx:setMusic(not self.ctx.fx.musicOn)
+		self:_call("setMusic", not self.ctx.fx.musicOn)
 	end)
 	self.musicBtn = mb
 	local hb = button(body, "❓ あそびかた", PURPLE, { Size = UDim2.new(1, -20, 0, 54), Position = UDim2.fromOffset(10, 80) })
@@ -603,11 +620,11 @@ function UI:_buildTutorial()
 			show()
 		else
 			win.Visible = false
-			self.ctx:tutorialDone()
+			self:_call("tutorialDone")
 		end
 	end)
 	close.Activated:Connect(function()
-		self.ctx:tutorialDone()
+		self:_call("tutorialDone")
 	end)
 end
 

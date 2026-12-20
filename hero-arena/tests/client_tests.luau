@@ -114,6 +114,31 @@ if ui then
 	task.wait(1)
 	table.insert(L, "gui objects: " .. #ui.gui:GetDescendants())
 end
+
+-- UI は ctx の 関数が まだ ない ときも こわれない
+try("UI.new bare ctx", function()
+	local u = UI.new({ fx = fx, fighter = fakeFighter, state = { job = "beast", fighters = {} } })
+	u:setRooms({})
+	u:setMode("lobby")
+end)
+-- ClientInit を まるごと（起動の じゅんばん バグを みつける）
+local cctx
+try("ClientInit runs", function() cctx = __req("ClientInit") end)
+if cctx then
+	local H = __fakeNet.handlers
+	for _, n in { "ProfileChanged", "Fighters", "Swing", "HitFx", "Launch", "Proj", "KO", "Respawn", "MatchState", "Rooms", "MyRoom", "Results", "Notice", "Dbg" } do
+		try("handler " .. n, function() assert(H[n], "missing") end)
+	end
+	for _, m in { "selectJob", "refreshRooms", "roomCreate", "roomJoin", "roomLeave", "roomReady", "roomStart", "buyAura", "equipAura", "setMusic", "tutorialDone", "updateGates", "onUlt" } do
+		try("ctx." .. m, function() assert(type(cctx[m]) == "function", "missing") end)
+	end
+	try("fire HitFx", function() H.HitFx({ pos = Vector3.new(0, 62, 0), victim = -1, attacker = 1, pct = 30, power = 80, heavy = true, fx = "slash", job = "beast", dir = Vector3.new(1, 0.3, 0) }) end)
+	try("fire Rooms", function() H.Rooms({ { id = 1, state = "Empty", count = 0, max = 4, members = {} } }) end)
+	try("fire Dbg", function() H.Dbg("test") end)
+	try("fire Notice", function() H.Notice("hi") end)
+	try("fire Profile", function() H.ProfileChanged({ Coins = 10, Job = "flame", Settings = { Music = false }, Tutorial = true, OwnedAuras = { none = true }, Aura = "none" }) end)
+end
+task.wait(1)
 for _, m in logErr do
 	fails += 1
 	table.insert(L, "LOGERR " .. m)
