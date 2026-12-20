@@ -1,44 +1,17 @@
-# マジカル☆ぽんぽん 画像プロンプト
+# マジカル☆ぽんぽん 画像プロンプト（一括版・4枚）
 
-世界観：オリジナルの魔法少女もの（パステル・キラキラ・ハート・星・リボン）。
-既存作品（プリキュア等）のキャラクター・ロゴ・衣装は使わない。
+世界観：オリジナルの魔法少女もの。既存作品のキャラ・ロゴ・衣装は使わない。
+生成した画像は分割・背景抜きしてゲームに入れる。
 
-## 共通スタイル（すべてのプロンプトの最後に付ける）
-cute magical girl anime game icon, original design, pastel pink lavender mint and gold palette, glossy toy-like finish, soft rim light, sparkles and tiny stars around it, thick clean outline, centered single object, plain flat light grey background (#D9D9D9), no text, no letters, no characters, square 1:1
+## 1. 魔法アイテム 8種（4×2 のシート）
+A sprite sheet of 8 cute magical girl magic weapon icons arranged in a 4 by 2 grid with equal spacing, each item centered in its own cell, not touching each other. Top row left to right: (1) a short wand with a big pink heart jewel on top and a white handle with a ribbon bow, (2) a light-blue magic rod with a round bubble-wand ring on top and floating rainbow soap bubbles, (3) a chunky candy-shaped blaster wand with a pink and yellow swirl lollipop head, (4) a long periwinkle staff with a golden five-point star on top and a shooting-star trail. Bottom row left to right: (5) an elegant crescent-moon shaped bow in pink and silver with a glowing heart-tipped light arrow, (6) a scepter topped with a big lavender bell and fluffy cloud ornaments with little musical notes, (7) a crystal staff holding a floating prism gem that splits light into a rainbow with gold filigree, (8) a legendary white scepter with a unicorn head, spiral golden horn, pastel rainbow mane and angel wings. Style: original cute magical girl anime game icons, pastel pink lavender mint and gold palette, glossy toy-like finish, soft rim light, small sparkles, thick clean dark outline, plain flat light grey background (#D9D9D9) everywhere, no text, no letters, no numbers, no characters, square 1:1.
 
-## A. 魔法アイテム（武器アイコン）8枚
-1. heart_wand（ハートステッキ / ノーマル）: a short magical girl wand with a big pink heart jewel on top, white handle with a small ribbon bow
-2. bubble_rod（シャボンロッド / ノーマル）: a light-blue magic rod with a round bubble-wand ring on top, floating rainbow soap bubbles
-3. candy_burst（キャンディバースト / レア）: a chunky candy-shaped magic blaster wand, pink and yellow swirl lollipop head, wrapped-candy shaped body
-4. star_rod（スターロッド / レア）: a long periwinkle magic staff with a golden five-point star on top and a shooting-star trail
-5. moon_bow（ムーンアロー / スーパーレア）: an elegant crescent-moon shaped magic bow in pink and silver, with a glowing heart-tipped light arrow
-6. dream_bell（ドリームベル / スーパーレア）: a magic scepter topped with a big lavender bell and fluffy cloud ornaments, little musical notes floating
-7. rainbow_prism（レインボープリズム / ウルトラレア）: a crystal magic staff holding a floating prism gem that splits light into a rainbow, gold filigree
-8. unicorn_scepter（ユニコーンセプター / ウルトラレア）: a legendary white scepter with a unicorn head and spiral golden horn on top, pastel rainbow mane, angel wings
+## 2. UIアイコン 8種 ＋ ガチャカプセル 4種（4×3 のシート）
+A sprite sheet of 12 cute magical girl game UI icons arranged in a 4 by 3 grid with equal spacing, each icon centered in its own cell, not touching each other. Row 1 left to right: (1) a shiny gold coin with an embossed pink heart, (2) a magical crystal egg capsule wrapped in ribbon glowing from inside on a tiny cushion, (3) a cute open jewelry box with a small magic wand peeking out, (4) a pastel flower-shaped gear with a heart in the center. Row 2 left to right: (5) a pink speech bubble with a heart inside, (6) a circular arrow made of sparkling ribbon, (7) a round magic circle button with a glowing star in the middle, (8) a small gold tiara crown with pink heart gems. Row 3 left to right: four magical crystal egg capsules cracking open with light bursting out, (9) with a soft sky-blue glow, (10) with a mint-green glow and small stars, (11) with a lavender-purple glow, hearts and sparkles, (12) with a golden rainbow glow, big starbursts and ribbons. Style: original cute magical girl anime game icons, pastel pink lavender mint and gold palette, glossy toy-like finish, soft rim light, thick clean dark outline, plain flat light grey background (#D9D9D9) everywhere, no text, no letters, no numbers, no characters, square 1:1.
 
-## B. ステージのサムネイル 3枚（部屋カード用、横長 16:9）
-※ この3枚は共通スタイルの「no characters, centered single object, square 1:1」を外して、代わりに「wide 16:9 landscape, no people, no text」を付ける
-1. castle（ほしぞらのお城）: a pastel pink and white fairy-tale castle under a starry twilight sky, floating hearts and moons, cute game arena
-2. park（ゆめいろゆうえんち）: a dreamy pastel amusement park with a carousel, ferris wheel and balloons, cotton-candy clouds, cute game arena
-3. candy（おかしの魔法の国）: a sweets kingdom with giant lollipops, cupcakes, gumdrops and candy canes on lavender ground, cute game arena
+## 3. ステージ 3種（縦に3段のシート）
+Three wide landscape game arena illustrations stacked vertically as three separate panels with thin white gaps between them, each panel the same size. Top panel: a pastel pink and white fairy-tale castle under a starry twilight sky with floating hearts and moons. Middle panel: a dreamy pastel amusement park with a carousel, ferris wheel and balloons under cotton-candy clouds. Bottom panel: a sweets kingdom with giant lollipops, cupcakes, gumdrops and candy canes on lavender ground. Style: original cute magical girl anime background art, pastel colors, sparkles, soft lighting, no people, no characters, no text, no letters, vertical 9:16.
 
-## C. UIアイコン
-1. coin（コイン）: a shiny gold coin with an embossed pink heart and a small star sparkle
-2. gacha（ガチャ）: a magical crystal egg capsule with ribbon wrapping, glowing from inside, on a tiny cushion
-3. weapons（アイテム一覧）: a cute open jewelry box with a small magic wand peeking out
-4. settings（せってい）: a pastel gear shaped like a flower with a heart in the center
-5. stamp（スタンプ）: a pink speech bubble with a heart inside
-6. reload（リロード）: a circular arrow made of sparkling ribbon
-7. fire（うつ）: a round magic circle button with a glowing star in the middle
-8. crown（1位）: a small gold tiara crown with pink heart gems
-
-## D. ガチャの演出用 4枚（レア度ごとのカプセル）
-共通: a magical crystal egg capsule cracking open with light bursting out
-- Common: soft sky-blue glow
-- Rare: mint-green glow with small stars
-- Epic: lavender-purple glow with hearts and sparkles
-- Legendary: golden rainbow glow with big starbursts and ribbons
-
-## E. タイトルロゴ（横長 3:1）
-プロンプト: a cute magical girl game title logo background plate only, pastel heart-shaped frame with wings, ribbons and stars, empty center space for text, plain flat light grey background (#D9D9D9), no text, no letters
-※ 文字はゲーム内で入れる（AIが日本語をきれいに書けないため）
+## 4. タイトルロゴの台座（横長）
+A cute magical girl game title logo background plate only: a pastel heart-shaped frame with wings, ribbons and stars, with a large empty center space for text. Style: original, glossy, pastel pink lavender and gold, thick clean dark outline, plain flat light grey background (#D9D9D9), no text, no letters, wide 3:1.
+（文字はゲーム内で入れる）
