@@ -253,7 +253,7 @@ local function fitText(l, max)
 	return l
 end
 
-local verL = txt(ui, "v11", UDim2.fromOffset(40, 12), UDim2.new(0, 6, 1, -4), 9, CREAM, Vector2.new(0, 1))
+local verL = txt(ui, "v12", UDim2.fromOffset(40, 12), UDim2.new(0, 6, 1, -4), 9, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.45
 
@@ -321,7 +321,7 @@ local TOASTCOL = {
 	info = BROWN2,
 	rare = Color3.fromRGB(130, 80, 200),
 	gold = Color3.fromRGB(200, 140, 20),
-	boss = Color3.fromRGB(200, 60, 50),
+	boss = Color3.fromRGB(255, 200, 70),
 }
 local toastN = 0
 local function toast(s, kind)
@@ -1504,6 +1504,27 @@ local function updateGuide()
 	end
 end
 
+-- ================= 落ちた 毛皮に 白い ふちどり =================
+task.spawn(function()
+	local dm = workspace:WaitForChild("Drops")
+	local hl = Instance.new("Highlight")
+	hl.Name = "DropOutline"
+	hl.FillColor = Color3.new(1, 1, 1)
+	hl.FillTransparency = 0.82
+	hl.OutlineColor = Color3.new(1, 1, 1)
+	hl.OutlineTransparency = 0
+	hl.DepthMode = Enum.HighlightDepthMode.Occluded
+	hl.Adornee = dm
+	hl.Parent = dm
+	-- ゆっくり 光って 目立たせる
+	while hl.Parent do
+		local t = os.clock() * 3
+		hl.OutlineTransparency = 0.25 - math.sin(t) * 0.25
+		hl.FillTransparency = 0.8 - math.sin(t) * 0.08
+		task.wait(0.05)
+	end
+end)
+
 -- ================= ふわふわ銃 =================
 local rayP = RaycastParams.new()
 rayP.FilterType = Enum.RaycastFilterType.Exclude
@@ -1607,7 +1628,7 @@ local MOOD = {
 	rare = { clock = 16.6, bright = 2.6, amb = Color3.fromRGB(160, 120, 165), out = Color3.fromRGB(210, 160, 215), dens = 0.36, acol = Color3.fromRGB(255, 185, 230), decay = Color3.fromRGB(180, 140, 255), haze = 2, tint = Color3.fromRGB(255, 232, 248), sat = 0.3, con = 0.06, bloom = 1.4 },
 	gold = { clock = 17.6, bright = 2.6, amb = Color3.fromRGB(170, 130, 80), out = Color3.fromRGB(255, 200, 120), dens = 0.34, acol = Color3.fromRGB(255, 200, 110), decay = Color3.fromRGB(255, 150, 70), haze = 1.6, tint = Color3.fromRGB(255, 238, 205), sat = 0.25, con = 0.08, bloom = 1.3 },
 	mutant = { clock = 21.5, bright = 1.6, amb = Color3.fromRGB(100, 60, 150), out = Color3.fromRGB(120, 80, 180), dens = 0.42, acol = Color3.fromRGB(130, 70, 210), decay = Color3.fromRGB(60, 255, 190), haze = 2.2, tint = Color3.fromRGB(215, 195, 255), sat = 0.2, con = 0.16, bloom = 1.6 },
-	boss = { clock = 18.4, bright = 2, amb = Color3.fromRGB(130, 55, 50), out = Color3.fromRGB(170, 75, 60), dens = 0.48, acol = Color3.fromRGB(190, 70, 55), decay = Color3.fromRGB(255, 120, 60), haze = 2.8, tint = Color3.fromRGB(255, 215, 200), sat = -0.05, con = 0.2, bloom = 1.2 },
+	boss = { clock = 19.2, bright = 1.9, amb = Color3.fromRGB(85, 95, 140), out = Color3.fromRGB(105, 115, 165), dens = 0.42, acol = Color3.fromRGB(120, 130, 175), decay = Color3.fromRGB(70, 80, 140), haze = 2.2, tint = Color3.fromRGB(225, 232, 255), sat = -0.08, con = 0.18, bloom = 1.3 },
 }
 local evPart = Instance.new("Part")
 evPart.Name = "TimeFx"
@@ -1629,7 +1650,7 @@ local SKYFX = {
 	rare = { col = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 120, 200)), ColorSequenceKeypoint.new(0.33, Color3.fromRGB(255, 230, 120)), ColorSequenceKeypoint.new(0.66, Color3.fromRGB(120, 230, 255)), ColorSequenceKeypoint.new(1, Color3.fromRGB(190, 140, 255)) }), size = { 0.5, 1 }, speed = { 2, 5 }, rate = 80, life = 10, dir = Enum.NormalId.Bottom, light = 1, y = 34 },
 	gold = { col = ColorSequence.new(Color3.fromRGB(255, 215, 90)), size = { 0.6, 1.1 }, speed = { 9, 15 }, rate = 90, life = 5, dir = Enum.NormalId.Bottom, light = 0.8, y = 40 },
 	mutant = { col = ColorSequence.new(Color3.fromRGB(90, 255, 190), Color3.fromRGB(190, 110, 255)), size = { 0.4, 0.9 }, speed = { 2, 5 }, rate = 90, life = 8, dir = Enum.NormalId.Top, light = 1, y = -6 },
-	boss = { col = ColorSequence.new(Color3.fromRGB(255, 200, 90), Color3.fromRGB(255, 70, 40)), size = { 0.3, 0.7 }, speed = { 6, 12 }, rate = 110, life = 5, dir = Enum.NormalId.Top, light = 1, y = -6 },
+	boss = { col = ColorSequence.new(Color3.fromRGB(255, 235, 150), Color3.fromRGB(255, 190, 60)), size = { 0.25, 0.6 }, speed = { 3, 7 }, rate = 70, life = 7, dir = Enum.NormalId.Top, light = 1, y = -6 },
 }
 local curMood = nil
 local function setMood(k, fast)
@@ -1663,6 +1684,19 @@ local function setMood(k, fast)
 	end
 	setBgm(k == "none" and "bgm_main" or ("bgm_" .. k))
 end
+-- ボスラッシュ中は ときどき 稲光（画面が 一瞬 白く 光る）
+task.spawn(function()
+	while true do
+		task.wait(4 + math.random() * 6)
+		if curMood == "boss" then
+			for _, b in { 0.45, 0.25 } do
+				cc.Brightness = b
+				TweenService:Create(cc, TweenInfo.new(0.18), { Brightness = 0 }):Play()
+				task.wait(0.22)
+			end
+		end
+	end
+end)
 setMood("none", true)
 
 -- タイム開始の 大きな 文字

@@ -85,7 +85,7 @@ C.EVENTS = {
 	rare = { name = "レアタイム", icon = "🌈", desc = "めずらしい 動物が 4倍 出る！ レア率も UP", col = Color3.fromRGB(255, 140, 220) },
 	mutant = { name = "変異タイム", icon = "🧬", desc = "光る 変異どうぶつが いっぱい！ いい ぬけがらを 落とす", col = Color3.fromRGB(150, 90, 255) },
 	gold = { name = "ゴールドタイム", icon = "💰", desc = "お店の 売上が 2倍！", col = Color3.fromRGB(255, 200, 60) },
-	boss = { name = "ボスラッシュ", icon = "👑", desc = "ボスが つぎつぎ 出てくる！ みんなで たおそう", col = Color3.fromRGB(255, 80, 70) },
+	boss = { name = "ボスラッシュ", icon = "👑", desc = "ボスが つぎつぎ 出てくる！ みんなで たおそう", col = Color3.fromRGB(255, 190, 60) },
 	fluff = { name = "もふもふフィーバー", icon = "☁", desc = "動物が どっさり！ ぬけがら 2倍", col = Color3.fromRGB(150, 220, 255) },
 }
 C.EVENT_ORDER = { "fluff", "rare", "gold", "mutant", "boss" }

@@ -323,7 +323,7 @@ function W.buildWorld()
 	local creatures = Instance.new("Folder")
 	creatures.Name = "Creatures"
 	creatures.Parent = workspace
-	local drops = Instance.new("Folder")
+	local drops = Instance.new("Model") -- まとめて 白い ふちどりを つけるため Model
 	drops.Name = "Drops"
 	drops.Parent = workspace
 	local npcs = Instance.new("Folder")
@@ -657,8 +657,30 @@ function W.buildPlot(parent, slot, ownerName, ownerId)
 		box(mm, "Apron", u - 0.038, u + 0.038, 0.097, 0.1, FY + 2.4, 0.6, Color3.fromRGB(150, 100, 60), Enum.Material.WoodPlanks)
 		ball(mm, "Knob", 0.3, P(u, 0.101, FY + 2.7), GOLD, Enum.Material.Metal)
 		local c = P(u, 0.072, FY + 3.4)
-		local plate = part(mm, "EmptyPlate", Vector3.new(5, 0.1, 3), c * CFrame.new(0, 0.06, 0), Color3.fromRGB(255, 220, 90), Enum.Material.Neon)
-		plate.Transparency = 0.6
+		-- まだ 使えない 台の しるし：かぎの 看板（ミシンを 買うと 消える）
+		local plate = part(mm, "LockSign", Vector3.new(0.2, 0.2, 0.2), c * CFrame.new(0, 3.2, 0), Color3.new(1, 1, 1))
+		plate.Transparency = 1
+		plate.CanCollide = false
+		local lbb = Instance.new("BillboardGui")
+		lbb.Name = "LockBB"
+		lbb.Size = UDim2.fromScale(7, 2.6)
+		lbb.MaxDistance = 45
+		lbb.LightInfluence = 0
+		lbb.Parent = plate
+		local lbg = Instance.new("Frame")
+		lbg.Size = UDim2.fromScale(1, 1)
+		lbg.BackgroundColor3 = Color3.fromRGB(70, 44, 32)
+		lbg.BackgroundTransparency = 0.1
+		lbg.Parent = lbb
+		local lc = Instance.new("UICorner")
+		lc.CornerRadius = UDim.new(0.2, 0)
+		lc.Parent = lbg
+		local ls = Instance.new("UIStroke")
+		ls.Thickness = 2
+		ls.Color = GOLD
+		ls.Parent = lbg
+		label(lbg, "🔒 ミシン台" .. i, UDim2.fromScale(0.9, 0.5), UDim2.fromScale(0.05, 0.04), GOLD)
+		label(lbg, "道具屋で ミシンを Lv" .. i .. " に すると 使える", UDim2.fromScale(0.92, 0.38), UDim2.fromScale(0.04, 0.56), CREAM)
 		local pp = prompt(tbl, "製品を 作る", "④ ミシン" .. i)
 		pp.Name = "StationPrompt"
 		return { model = mm, part = tbl, body = nil, c = c, tier = 0, plate = plate, prompt = pp, spot = c * CFrame.new(0.4, 0.9, -0.9) }
@@ -1012,7 +1034,21 @@ function W.applyLevels(plot, up)
 			if s.body then
 				setShown(s.body, own, plot.hidden)
 			end
-			s.plate.Transparency = own and 1 or 0.6
+			-- 買う前は うすい ミシン（見本）と かぎの 看板
+			if not own and not s.ghost then
+				s.ghost = machineBody(s.model, s.c, 1)
+				s.ghost.Name = "Ghost"
+				for _, d in s.ghost:GetDescendants() do
+					if d:IsA("BasePart") then
+						d.Transparency = 0.82
+						d:SetAttribute("Anim", nil)
+					end
+				end
+			end
+			if s.ghost then
+				setShown(s.ghost, not own, plot.hidden)
+			end
+			setShown(s.plate, not own, plot.hidden)
 			s.prompt.Enabled = own
 		end
 		-- 作業台の 上の ミシン（作業台①は いつも 見える）
