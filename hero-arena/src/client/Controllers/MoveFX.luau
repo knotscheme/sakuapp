@@ -409,6 +409,68 @@ function MoveFX.charge(model: Model?, color: Color3, t: number)
 	Debris:AddItem(light, t + 0.6)
 end
 
+-- 奥義の まえの オーラ（時間停止の あいだ）
+function MoveFX.ultAura(model: Model?, color: Color3, t: number)
+	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not model or not root then
+		return
+	end
+	local pos = root.Position
+	local white = Color3.new(1, 1, 1)
+	-- からだが 光る
+	local hl = Instance.new("Highlight")
+	hl.FillColor = color
+	hl.OutlineColor = white
+	hl.FillTransparency = 0.45
+	hl.OutlineTransparency = 0
+	hl.DepthMode = Enum.HighlightDepthMode.Occluded
+	hl.Parent = model
+	TweenService:Create(hl, TweenInfo.new(t + 0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { FillTransparency = 1, OutlineTransparency = 1 }):Play()
+	Debris:AddItem(hl, t + 0.6)
+	-- 立ちのぼる オーラ
+	local pe = Instance.new("ParticleEmitter")
+	pe.Color = ColorSequence.new(white, color)
+	pe.LightEmission = 1
+	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 2.2), NumberSequenceKeypoint.new(1, 0) })
+	pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
+	pe.Lifetime = NumberRange.new(0.35, 0.6)
+	pe.Speed = NumberRange.new(10, 18)
+	pe.SpreadAngle = Vector2.new(25, 25)
+	pe.EmissionDirection = Enum.NormalId.Top
+	pe.Rate = 140
+	pe.LockedToPart = true
+	pe.Parent = root
+	task.delay(t, function()
+		pe.Enabled = false
+	end)
+	Debris:AddItem(pe, t + 0.7)
+	-- 足もとから はしら
+	local pillar = part(Vector3.new(7, 0.5, 7), CFrame.new(pos - Vector3.new(0, 3, 0)), color, Enum.PartType.Cylinder)
+	pillar.CFrame = CFrame.new(pos - Vector3.new(0, 3, 0)) * CFrame.Angles(0, 0, math.rad(90))
+	pillar.Transparency = 0.35
+	TweenService:Create(pillar, TweenInfo.new(t * 0.5, Enum.EasingStyle.Quad), { Size = Vector3.new(26, 6, 6), CFrame = CFrame.new(pos + Vector3.new(0, 8, 0)) * CFrame.Angles(0, 0, math.rad(90)), Transparency = 1 }):Play()
+	Debris:AddItem(pillar, t * 0.5 + 0.05)
+	-- どくどく 広がる わ
+	for i = 0, 2 do
+		task.delay(i * t / 3, function()
+			ring(pos, 4, 22, i % 2 == 0 and color or white, t / 2.5, 0.2)
+		end)
+	end
+	glowBall(pos, 4, 12, color, t, 0.5)
+	-- 火花
+	for i = 0, 3 do
+		task.delay(i * t / 4, function()
+			sparks(pos, i % 2 == 0 and white or color, 10, 30, 0.9)
+		end)
+	end
+	local light = Instance.new("PointLight")
+	light.Color = color
+	light.Range = 26
+	light.Brightness = 8
+	light.Parent = root
+	Debris:AddItem(light, t + 0.4)
+end
+
 local ULT: { [string]: (Vector3, Vector3, number, number) -> () } = {
 	-- ビースト・ラッシュ：前へ つっこみ、X の 字に 5れんげき
 	ultBeast = function(c, root, f, r)
@@ -490,6 +552,124 @@ function MoveFX.ult(fxName: string, c: Vector3, root: Vector3, facing: number, r
 	end
 end
 
+----------------------------------------------------------------- 新タイプ（エレメント）の エフェクト
+local ELEM_COLOR = {
+	goo = { rgb(185, 90, 255), rgb(120, 255, 140) },
+	zap = { rgb(255, 230, 60), rgb(255, 255, 255) },
+	vine = { rgb(80, 210, 90), rgb(255, 120, 190) },
+	ice = { rgb(140, 220, 255), rgb(255, 255, 255) },
+	rock = { rgb(150, 110, 80), rgb(255, 120, 30) },
+	wind = { rgb(120, 255, 210), rgb(230, 255, 250) },
+}
+
+-- とびちる かけら（いわ・こおり・ねばねば）
+local function chunks(c: Vector3, n: number, size: number, color: Color3, mat: Enum.Material, spread: number, t: number, shape: Enum.PartType?, wedge: boolean?)
+	for _ = 1, n do
+		local d = Vector3.new((math.random() - 0.5) * 2, math.random() * 1.2 - 0.2, 0).Unit * spread * (0.5 + math.random() * 0.5)
+		local sz = size * (0.6 + math.random() * 0.6)
+		local p: BasePart
+		if wedge then
+			local w = Instance.new("WedgePart")
+			w.Anchored = true
+			w.CanCollide = false
+			w.CanQuery = false
+			w.CanTouch = false
+			w.CastShadow = false
+			w.Size = Vector3.new(sz * 0.5, sz * 1.6, sz * 0.5)
+			w.CFrame = CFrame.new(c) * CFrame.Angles(math.random() * 6, math.random() * 6, math.random() * 6)
+			w.Color = color
+			w.Material = mat
+			w.Parent = folder
+			p = w
+		else
+			p = part(Vector3.new(sz, sz, sz), CFrame.new(c) * CFrame.Angles(math.random() * 6, math.random() * 6, 0), color, shape, mat)
+		end
+		fade(p, t, { CFrame = CFrame.new(c + d + Vector3.new(0, -spread * 0.3, 0)) * CFrame.Angles(math.random() * 6, math.random() * 6, 0), Size = p.Size * 0.3 })
+	end
+end
+
+local ELEM: { [string]: (Vector3, Vector3, number, number, number) -> () } = {
+	goo = function(c, root, f, r, k)
+		local A, B = ELEM_COLOR.goo[1], ELEM_COLOR.goo[2]
+		chunks(c, math.floor(6 * k), 0.9 * k, A, Enum.Material.Glass, r * 1.6 * k, 0.45, Enum.PartType.Ball)
+		local sp = disc(c, r * 1.2, A, 0.2)
+		sp.Material = Enum.Material.Glass
+		fade(sp, 0.4, { Size = Vector3.new(0.15, r * 3.2 * k, r * 3.2 * k) })
+		emit(c, { color = cs(B, A), size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.2 * k), NumberSequenceKeypoint.new(1, 0) }), speed = NumberRange.new(10, 30 * k), accel = Vector3.new(0, -40, 0) }, math.floor(14 * k))
+	end,
+	zap = function(c, root, f, r, k)
+		local A, B = ELEM_COLOR.zap[1], ELEM_COLOR.zap[2]
+		for _ = 1, math.floor(4 * k) do
+			local a = math.random() * math.pi * 2
+			bolt(c, c + Vector3.new(math.cos(a), math.sin(a), 0) * r * 2 * k, A, 5, 1.4, 0.16)
+		end
+		bolt(root + Vector3.new(0, 1, 0), c, B, 6, 1, 0.12)
+		ring(c, r * 0.5, r * 2.6 * k, A, 0.22)
+		sparks(c, A, math.floor(18 * k), 45, 0.8)
+	end,
+	vine = function(c, root, f, r, k)
+		local A, B = ELEM_COLOR.vine[1], ELEM_COLOR.vine[2]
+		claws(c, r * 2 * k, f > 0 and -30 or 30, A, 0.35, 0.28)
+		claws(c, r * 1.6 * k, f > 0 and 40 or -40, rgb(40, 150, 60), 0.28, 0.24)
+		emit(c, { color = cs(A, rgb(40, 140, 50)), size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.8 * k), NumberSequenceKeypoint.new(1, 0.3) }), speed = NumberRange.new(8, 25 * k), accel = Vector3.new(0, -15, 0), life = NumberRange.new(0.5, 0.9), light = 0.3 }, math.floor(16 * k))
+		if k > 1 then
+			ring(c, r * 0.5, r * 3 * k, B, 0.35)
+		end
+	end,
+	ice = function(c, root, f, r, k)
+		local A, B = ELEM_COLOR.ice[1], ELEM_COLOR.ice[2]
+		chunks(c, math.floor(7 * k), 0.8 * k, A, Enum.Material.Glass, r * 1.8 * k, 0.4, nil, true)
+		ring(c, r * 0.5, r * 2.6 * k, A, 0.3)
+		sparks(c, B, math.floor(16 * k), 30, 0.7)
+		emit(c, { color = cs(B, A), size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.4), NumberSequenceKeypoint.new(1, 0) }), speed = NumberRange.new(4, 12), life = NumberRange.new(0.6, 1), drag = 1 }, math.floor(20 * k))
+	end,
+	rock = function(c, root, f, r, k)
+		local A, B = ELEM_COLOR.rock[1], ELEM_COLOR.rock[2]
+		chunks(c, math.floor(6 * k), 1.1 * k, A, Enum.Material.Slate, r * 1.6 * k, 0.5)
+		ring(c + Vector3.new(0, -1, 0), r * 0.6, r * 3 * k, B, 0.3)
+		smoke(c, math.floor(6 * k), 2 * k)
+		sparks(c, B, math.floor(10 * k), 30, 0.7)
+	end,
+	wind = function(c, root, f, r, k)
+		local A, B = ELEM_COLOR.wind[1], ELEM_COLOR.wind[2]
+		for i = 0, math.floor(2 * k) do
+			task.delay(i * 0.04, function()
+				local d = disc(c, r * (0.6 + i * 0.3), A, 0.4)
+				d.Material = Enum.Material.ForceField
+				fade(d, 0.3, { Size = Vector3.new(0.15, r * (2.6 + i) * k, r * (2.6 + i) * k) })
+			end)
+		end
+		speedLines(c, f, B, math.floor(5 * k), 7 * k)
+		claws(c, r * 1.8 * k, f > 0 and -60 or 60, B, 0.25, 0.22)
+	end,
+}
+
+-- 新タイプの わざ（k … 1 = ふつう、1.5 = 強い、3 = 奥義）
+function MoveFX.elem(elem: string, c: Vector3, root: Vector3, facing: number, r: number, k: number)
+	local fn = ELEM[elem]
+	if not fn then
+		ring(c, r * 0.6, r * 2.4, Color3.new(1, 1, 1), 0.2)
+		return
+	end
+	if k >= 3 then
+		-- 奥義：3 回の 大波 ＋ 光の 柱
+		local A = (ELEM_COLOR[elem] or { Color3.new(1, 1, 1) })[1]
+		local col = part(Vector3.new(2, r * 1.2, r * 1.2), CFrame.new(c) * CFrame.Angles(0, 0, math.rad(90)), A, Enum.PartType.Cylinder, Enum.Material.Neon)
+		col.Transparency = 0.3
+		fade(col, 0.5, { Size = Vector3.new(40, r * 0.2, r * 0.2) })
+		glowBall(c, r * 0.6, r * 2.6, A, 0.45, 0.25)
+		for i = 0, 2 do
+			task.delay(i * 0.12, function()
+				fn(c + Vector3.new((math.random() - 0.5) * r, (math.random() - 0.5) * r * 0.6, 0), root, facing, r * 0.8, 2.2)
+			end)
+		end
+	else
+		fn(c, root, facing, r, k)
+	end
+end
+
+MoveFX.ELEM_COLOR = ELEM_COLOR
+
 -- 当たった ときの タイプ別 火花
 function MoveFX.hit(job: string?, pos: Vector3, heavy: boolean)
 	if job == "beast" then
@@ -500,7 +680,8 @@ function MoveFX.hit(job: string?, pos: Vector3, heavy: boolean)
 		for _ = 1, heavy and 5 or 3 do
 			local a = math.random() * math.pi * 2
 			bolt(pos, pos + Vector3.new(math.cos(a), math.sin(a), 0) * (heavy and 6 or 3.5), rgb(220, 230, 255), 4, 1.2, 0.14)
-		end
+		end	elseif job and ELEM[job] then
+		ELEM[job](pos, pos, 1, heavy and 2.4 or 1.6, heavy and 1.2 or 0.7)
 	end
 end
 

@@ -24,6 +24,7 @@ export type Match = {
 	endsAt: number,
 	outOrder: { any },
 	roomId: number?,
+	story: any?, -- { chapter, stage, player }
 }
 
 -- deps: { net, clock, fighters, bots, stages, data, onReturn = (plr) -> () }
@@ -37,6 +38,7 @@ function MatchService.new(deps: any)
 	self.data = deps.data
 	self.onReturn = deps.onReturn
 	self.onFinish = deps.onFinish
+	self.onStory = deps.onStory
 	self.queue = {} :: { any }
 	self.queueEnds = nil :: number?
 	self.matches = {} :: { [number]: Match }
@@ -131,9 +133,10 @@ function MatchService:start(players: { any }, opts: any?): Match?
 		bots = {},
 		state = "countdown",
 		startAt = now + M.Countdown,
-		endsAt = now + M.Countdown + M.Time,
+		endsAt = now + M.Countdown + (opts.time or M.Time),
 		outOrder = {},
 		roomId = opts.roomId,
+		story = opts.story,
 	}
 	self.matches[slot] = m
 	local k = 0
@@ -155,7 +158,29 @@ function MatchService:start(players: { any }, opts: any?): Match?
 		if f then
 			table.insert(m.humans, plr)
 			enter(f)
+			f.stocks = opts.playerStocks or M.Stocks
 		end
+	end
+	-- ストーリー：きまった あいて（よわめ）
+	if self.bots and opts.foes then
+		for _, foe in opts.foes do
+			local bot = self.bots:create(foe.Job)
+			bot.skill = foe.Skill
+			if foe.Name then
+				bot.DisplayName = foe.Name
+				local h = bot.Character and bot.Character:FindFirstChildOfClass("Humanoid")
+				if h then
+					h.DisplayName = foe.Name
+				end
+			end
+			table.insert(m.bots, bot)
+			local f = self.fighters:add(bot, bot.job, slot, center, stage)
+			enter(f)
+			f.stocks = foe.Stocks or 1
+			f.dmgMul = opts.foeDamage
+			f.boss = foe.Boss == true
+		end
+		useBots = false
 	end
 	-- たりない 人数は NPC
 	if self.bots and useBots then
@@ -167,7 +192,7 @@ function MatchService:start(players: { any }, opts: any?): Match?
 		end
 	end
 	if self.net then
-		self.net:fireList(m.humans, "MatchState", { state = "countdown", t = M.Countdown, time = M.Time, stageId = stage.Id, stageName = stage.Name, center = center, slot = slot })
+		self.net:fireList(m.humans, "MatchState", { state = "countdown", t = M.Countdown, time = opts.time or M.Time, stageId = stage.Id, stageName = opts.title or stage.Name, center = center, slot = slot, story = opts.story ~= nil })
 	end
 	self.fighters:markDirty(slot)
 	return m
@@ -333,14 +358,33 @@ function MatchService:finish(m: Match, why: string)
 		end
 		table.insert(rows, { rank = i, id = f.id, name = f.name, job = f.job, kos = f.kos, falls = f.falls, bot = f.isBot, coins = coins })
 	end
+	local story = nil
+	if m.story and self.onStory then
+		local ok, res = pcall(self.onStory, m, rank)
+		story = ok and res or nil
+	end
 	if self.net then
 		for _, plr in m.humans do
 			if plr.Parent then
-				self.net:fire(plr, "Results", { rows = rows, why = why, stageName = m.stage.Name, myId = plr.UserId })
+				self.net:fire(plr, "Results", { rows = rows, why = why, stageName = m.stage.Name, myId = plr.UserId, story = story })
 			end
 		end
 	end
-	-- みんな ロビーへ。NPC は けす
+	-- リザルトの あいだは その場で 止まって まつ（すぐ ロビーへ とばさない）
+	for _, f in m.fighters do
+		f.frozen = true
+		f.attack = nil
+	end
+	if self.net then
+		self.net:fireList(m.humans, "MatchState", { state = "results", t = self.resultsDelay or GameConfig.Match.ResultsTime })
+	end
+	task.delay(self.resultsDelay or GameConfig.Match.ResultsTime, function()
+		self:_endResults(m)
+	end)
+end
+
+-- リザルトが おわったら みんな ロビーへ。NPC は けす
+function MatchService:_endResults(m: Match)
 	for _, f in m.fighters do
 		self.byFighter[f] = nil
 		if f.isBot then

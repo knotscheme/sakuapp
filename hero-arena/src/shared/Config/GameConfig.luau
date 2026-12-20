@@ -14,7 +14,7 @@ GameConfig.Move = {
 	MaxAirJumps = 1,
 	FastFall = 70, -- 下を おすと この速さで おちる
 	HitstunDrag = 1.6, -- 吹っとび中の 横の へり方（1秒あたり）
-	MaxSpeed = 220, -- これより 速いのは おかしい（チェック用）
+	MaxSpeed = 300, -- これより 速いのは おかしい（チェック用）
 }
 
 -- 当たりの 体（カプセル）
@@ -27,7 +27,11 @@ GameConfig.Body = {
 -- 吹っとびの 式（オリジナル）
 -- 速さ = (きほん + のび × たまった% × (1 + ダメージ/20) / 100) × (100 / おもさ)
 GameConfig.Knockback = {
-	SpeedScale = 1.0,
+	SpeedScale = 0.92,
+	-- ねらい：つよい わざで 200〜300% あたりで 場外、999% は ジャブでも 場外
+	GrowthScale = 0.38, -- %で のびる ぶん（わざごと）
+	PctBoost = 0.11, -- どの わざにも つく %あたりの のび
+	DamageScale = 0.85, -- わざの ダメージ（%の たまり方）を ぜんぶ これで かける
 	HitstunPerSpeed = 0.0055, -- 速さ 1 あたりの ひるみ秒
 	MaxHitstun = 1.4,
 	MinHitstun = 0.12,

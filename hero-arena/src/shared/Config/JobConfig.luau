@@ -35,6 +35,9 @@ export type Job = {
 	Speed: number,
 	Stats: { Power: number, Speed: number, Weight: number },
 	Moves: { [string]: Move },
+	Elem: string?, -- 新タイプの エフェクトの 種類（goo / zap / vine / ice / rock / wind）
+	Locked: boolean?, -- ストーリーで かいほう
+	Unlock: string?,
 }
 
 JobConfig.MoveKeys = { "attack", "attack2", "attack3", "side", "up", "special", "special2", "special3", "recover", "ult" }
@@ -48,7 +51,7 @@ JobConfig.Chain = {
 }
 
 -- 奥義ゲージ（当てる・当てられると たまる）
-JobConfig.Ult = { Max = 100, PerDamageDealt = 1.6, PerDamageTaken = 0.9 }
+JobConfig.Ult = { Max = 100, PerDamageDealt = 1.6, PerDamageTaken = 0.9, Freeze = 0.8 }
 
 JobConfig.List = {
 	{
@@ -118,7 +121,168 @@ JobConfig.List = {
 			recover = { Name = "マグネリフト", Startup = 0.06, Active = 0.25, Recovery = 0.42, Damage = 6, Base = 28, Growth = 40, Angle = 85, Hit = { X = 0.5, Y = 1.2, R = 3 }, SelfVel = { X = 6, Y = 82 }, Fx = "repel" },
 		},
 	},
+	{
+		Id = "plant",
+		Name = "プラント",
+		Icon = "",
+		Desc = "植物の 変異。ツタが 長く のびて、はなれた あいても つかまえる",
+		Color = Color3.fromRGB(80, 200, 90),
+		Weight = 95,
+		Speed = 0.97,
+		Stats = { Power = 3, Speed = 3, Weight = 3 },
+		Elem = "vine",
+		Locked = true,
+		Unlock = "ビーストの ストーリー 3を クリア",
+		Moves = {
+			attack = { Name = "ツタ ムチ", Startup = 0.09, Active = 0.1, Recovery = 0.18, Damage = 4, Base = 20, Growth = 15, Angle = 32, Hit = { X = 4, Y = 0.5, R = 2.6 }, Fx = "slash" },
+			attack2 = { Name = "ツタ ムチ・かえし", Startup = 0.08, Active = 0.1, Recovery = 0.2, Damage = 4, Base = 20, Growth = 15, Angle = 30, Hit = { X = 4, Y = 0.5, R = 2.6 }, Fx = "slash2" },
+			attack3 = { Name = "はっぱ げり", Startup = 0.1, Active = 0.12, Recovery = 0.3, Damage = 7, Base = 30, Growth = 55, Angle = 38, Hit = { X = 3.4, Y = 0.5, R = 2.9 }, Lunge = 10, Fx = "kick" },
+			side = { Name = "ローズ ウィップ", Startup = 0.22, Active = 0.12, Recovery = 0.38, Damage = 13, Base = 36, Growth = 92, Angle = 35, Hit = { X = 5, Y = 0.5, R = 3.2 }, Heavy = true, Fx = "bigRepel" },
+			up = { Name = "ツタ アッパー", Startup = 0.12, Active = 0.14, Recovery = 0.26, Damage = 9, Base = 32, Growth = 72, Angle = 88, Hit = { X = 0.8, Y = 3.6, R = 3 }, Fx = "slashUp" },
+			special = { Name = "ツタ キャッチ", Startup = 0.16, Active = 0.16, Recovery = 0.26, Damage = 3, Base = 46, Growth = 0, Angle = 170, Hit = { X = 10, Y = 0.5, R = 4.2 }, PullTo = 3, Fx = "pull" },
+			special2 = { Name = "いばら スピン", Startup = 0.1, Active = 0.2, Recovery = 0.3, Damage = 10, Base = 32, Growth = 64, Angle = 50, Hit = { X = 2, Y = 0.8, R = 3.4 }, Heavy = true, Fx = "spinClaw" },
+			special3 = { Name = "大輪 ブルーム", Startup = 0.22, Active = 0.12, Recovery = 0.45, Damage = 15, Base = 44, Growth = 104, Angle = 45, Hit = { X = 3.5, Y = 0.5, R = 4.2 }, Heavy = true, Fx = "bigBurst" },
+			recover = { Name = "ツタ ロープ", Startup = 0.08, Active = 0.3, Recovery = 0.4, Damage = 6, Base = 28, Growth = 40, Angle = 82, Hit = { X = 0.5, Y = 1.5, R = 3 }, SelfVel = { X = 8, Y = 80 }, Fx = "pillar" },
+			ult = { Name = "フォレスト・バインド", Startup = 0.42, Active = 0.25, Recovery = 0.5, Damage = 24, Base = 62, Growth = 115, Angle = 60, Hit = { X = 2, Y = 1, R = 9.5 }, Heavy = true, Fx = "ultMagnet" },
+		},
+	},
+	{
+		Id = "rock",
+		Name = "ロック",
+		Icon = "",
+		Desc = "岩の 変異。おもくて とばされにくい。一発が とにかく 重い",
+		Color = Color3.fromRGB(170, 120, 80),
+		Weight = 128,
+		Speed = 0.88,
+		Stats = { Power = 5, Speed = 1, Weight = 5 },
+		Elem = "rock",
+		Locked = true,
+		Unlock = "ビーストの ストーリー 7を クリア",
+		Moves = {
+			attack = { Name = "いわ パンチ", Startup = 0.1, Active = 0.1, Recovery = 0.22, Damage = 6, Base = 24, Growth = 18, Angle = 32, Hit = { X = 2.9, Y = 0.5, R = 2.4 }, Fx = "punch" },
+			attack2 = { Name = "いわ ストレート", Startup = 0.1, Active = 0.1, Recovery = 0.24, Damage = 6, Base = 24, Growth = 18, Angle = 30, Hit = { X = 3, Y = 0.5, R = 2.5 }, Fx = "punch2" },
+			attack3 = { Name = "ロック ハンマー", Startup = 0.14, Active = 0.12, Recovery = 0.36, Damage = 10, Base = 34, Growth = 62, Angle = 55, Hit = { X = 3, Y = 0.5, R = 3 }, Heavy = true, Fx = "smash" },
+			side = { Name = "ボルダー タックル", Startup = 0.24, Active = 0.16, Recovery = 0.42, Damage = 16, Base = 40, Growth = 98, Angle = 35, Hit = { X = 3, Y = 0.5, R = 3 }, Lunge = 40, Heavy = true, Fx = "dash" },
+			up = { Name = "いわ つきあげ", Startup = 0.14, Active = 0.12, Recovery = 0.3, Damage = 11, Base = 34, Growth = 78, Angle = 88, Hit = { X = 1, Y = 3, R = 2.9 }, Fx = "punchUp" },
+			special = { Name = "いわ なげ", Startup = 0.22, Active = 0, Recovery = 0.36, Damage = 11, Base = 30, Growth = 45, Angle = 35, Proj = { Speed = 52, Life = 1.0, Radius = 2.2 }, Fx = "fireball" },
+			special2 = { Name = "グランド パンチ", Startup = 0.16, Active = 0.14, Recovery = 0.36, Damage = 13, Base = 36, Growth = 70, Angle = 70, Hit = { X = 2.5, Y = -0.3, R = 3.4 }, Heavy = true, Fx = "slam" },
+			special3 = { Name = "じわれ", Startup = 0.26, Active = 0.14, Recovery = 0.5, Damage = 18, Base = 46, Growth = 108, Angle = 60, Hit = { X = 3.5, Y = 0, R = 4.4 }, Heavy = true, Fx = "bigBurst" },
+			recover = { Name = "マグマ ジャンプ", Startup = 0.1, Active = 0.25, Recovery = 0.5, Damage = 7, Base = 28, Growth = 40, Angle = 82, Hit = { X = 0, Y = 1, R = 3 }, SelfVel = { X = 6, Y = 78 }, Fx = "pillar" },
+			ult = { Name = "メテオ・クエイク", Startup = 0.48, Active = 0.25, Recovery = 0.55, Damage = 27, Base = 66, Growth = 120, Angle = 70, Hit = { X = 1, Y = 1, R = 10 }, Heavy = true, Fx = "ultFlame" },
+		},
+	},
+	{
+		Id = "ice",
+		Name = "アイス",
+		Icon = "",
+		Desc = "氷の 変異。とがった 氷を とばす。とおくから じわじわ せめる",
+		Color = Color3.fromRGB(120, 210, 255),
+		Weight = 92,
+		Speed = 0.98,
+		Stats = { Power = 3, Speed = 3, Weight = 2 },
+		Elem = "ice",
+		Locked = true,
+		Unlock = "フレイムの ストーリー 3を クリア",
+		Moves = {
+			attack = { Name = "つらら つき", Startup = 0.08, Active = 0.08, Recovery = 0.18, Damage = 4, Base = 20, Growth = 14, Angle = 32, Hit = { X = 3, Y = 0.5, R = 2.4 }, Fx = "punch" },
+			attack2 = { Name = "つらら ぎり", Startup = 0.08, Active = 0.1, Recovery = 0.2, Damage = 4, Base = 20, Growth = 15, Angle = 30, Hit = { X = 3.2, Y = 0.5, R = 2.5 }, Fx = "slash2" },
+			attack3 = { Name = "アイス キック", Startup = 0.1, Active = 0.12, Recovery = 0.3, Damage = 7, Base = 30, Growth = 55, Angle = 38, Hit = { X = 3.4, Y = 0.5, R = 2.9 }, Fx = "kickSpin" },
+			side = { Name = "ひょうか ブラスト", Startup = 0.24, Active = 0.1, Recovery = 0.38, Damage = 13, Base = 36, Growth = 92, Angle = 38, Hit = { X = 4.5, Y = 0.5, R = 3.2 }, Heavy = true, Fx = "burst" },
+			up = { Name = "こおりの はしら", Startup = 0.14, Active = 0.12, Recovery = 0.28, Damage = 9, Base = 30, Growth = 74, Angle = 90, Hit = { X = 0, Y = 4, R = 3.2 }, Fx = "pillar" },
+			special = { Name = "アイス シャード", Startup = 0.16, Active = 0, Recovery = 0.28, Damage = 7, Base = 24, Growth = 32, Angle = 25, Proj = { Speed = 90, Life = 0.9, Radius = 1.6 }, Fx = "fireball" },
+			special2 = { Name = "フロスト アッパー", Startup = 0.12, Active = 0.14, Recovery = 0.3, Damage = 10, Base = 32, Growth = 68, Angle = 80, Hit = { X = 2, Y = 2, R = 3.2 }, Heavy = true, Fx = "flameUpper" },
+			special3 = { Name = "ダイヤモンド ダスト", Startup = 0.22, Active = 0.12, Recovery = 0.45, Damage = 15, Base = 44, Growth = 104, Angle = 30, Hit = { X = 4, Y = 0.5, R = 4 }, Heavy = true, Fx = "bigRepel" },
+			recover = { Name = "アイス リフト", Startup = 0.1, Active = 0.12, Recovery = 0.45, Damage = 5, Base = 25, Growth = 30, Angle = 80, Hit = { X = 0, Y = 0.5, R = 3.2 }, SelfVel = { X = 9, Y = 84 }, Fx = "magic" },
+			ult = { Name = "アブソリュート・ゼロ", Startup = 0.44, Active = 0.25, Recovery = 0.5, Damage = 25, Base = 62, Growth = 116, Angle = 50, Hit = { X = 2, Y = 1, R = 10 }, Heavy = true, Fx = "ultMagnet" },
+		},
+	},
+	{
+		Id = "volt",
+		Name = "ボルト",
+		Icon = "",
+		Desc = "電気の 変異。とても はやい。いなずまの ように とびこむ",
+		Color = Color3.fromRGB(255, 220, 60),
+		Weight = 88,
+		Speed = 1.12,
+		Stats = { Power = 2, Speed = 5, Weight = 2 },
+		Elem = "zap",
+		Locked = true,
+		Unlock = "フレイムの ストーリー 7を クリア",
+		Moves = {
+			attack = { Name = "でんげき ジャブ", Startup = 0.06, Active = 0.08, Recovery = 0.15, Damage = 4, Base = 20, Growth = 13, Angle = 32, Hit = { X = 2.8, Y = 0.5, R = 2.3 }, Fx = "punch" },
+			attack2 = { Name = "でんげき ストレート", Startup = 0.06, Active = 0.08, Recovery = 0.16, Damage = 4, Base = 20, Growth = 14, Angle = 30, Hit = { X = 3, Y = 0.5, R = 2.4 }, Fx = "punch2" },
+			attack3 = { Name = "いなずま げり", Startup = 0.09, Active = 0.12, Recovery = 0.28, Damage = 7, Base = 30, Growth = 55, Angle = 40, Hit = { X = 3.3, Y = 0.5, R = 2.8 }, Lunge = 14, Fx = "flameKick" },
+			side = { Name = "ボルト タックル", Startup = 0.18, Active = 0.16, Recovery = 0.36, Damage = 12, Base = 34, Growth = 88, Angle = 32, Hit = { X = 2.5, Y = 0.5, R = 2.8 }, Lunge = 70, Heavy = true, Fx = "dash" },
+			up = { Name = "サンダー アッパー", Startup = 0.1, Active = 0.12, Recovery = 0.24, Damage = 9, Base = 32, Growth = 72, Angle = 88, Hit = { X = 1.2, Y = 3, R = 2.8 }, Fx = "punchUp" },
+			special = { Name = "スパーク ダッシュ", Startup = 0.12, Active = 0.18, Recovery = 0.32, Damage = 9, Base = 30, Growth = 55, Angle = 30, Hit = { X = 2.5, Y = 0.5, R = 2.8 }, Lunge = 75, Fx = "dash" },
+			special2 = { Name = "プラズマ スピン", Startup = 0.1, Active = 0.2, Recovery = 0.3, Damage = 10, Base = 32, Growth = 62, Angle = 50, Hit = { X = 2, Y = 0.8, R = 3.4 }, Heavy = true, Fx = "spinClaw" },
+			special3 = { Name = "かみなり おとし", Startup = 0.2, Active = 0.14, Recovery = 0.42, Damage = 15, Base = 42, Growth = 100, Angle = 70, Hit = { X = 3, Y = -0.2, R = 3.6 }, Heavy = true, Fx = "slam" },
+			recover = { Name = "ライトニング ジャンプ", Startup = 0.06, Active = 0.25, Recovery = 0.4, Damage = 6, Base = 28, Growth = 40, Angle = 82, Hit = { X = 0.5, Y = 1.2, R = 3 }, SelfVel = { X = 10, Y = 88 }, Fx = "slashUp" },
+			ult = { Name = "ギガ・サンダーボルト", Startup = 0.32, Active = 0.35, Recovery = 0.45, Damage = 24, Base = 60, Growth = 118, Angle = 42, Hit = { X = 4, Y = 0.5, R = 4.8 }, Lunge = 80, Heavy = true, Fx = "ultBeast" },
+		},
+	},
+	{
+		Id = "slime",
+		Name = "スライム",
+		Icon = "",
+		Desc = "ねばねばの 変異。のびる うでで つかまえ、ベトベト だまで ぶつける",
+		Color = Color3.fromRGB(180, 90, 255),
+		Weight = 110,
+		Speed = 0.93,
+		Stats = { Power = 3, Speed = 2, Weight = 4 },
+		Elem = "goo",
+		Locked = true,
+		Unlock = "マグネットの ストーリー 3を クリア",
+		Moves = {
+			attack = { Name = "ぷにぷに パンチ", Startup = 0.08, Active = 0.1, Recovery = 0.2, Damage = 5, Base = 22, Growth = 15, Angle = 32, Hit = { X = 3, Y = 0.5, R = 2.6 }, Fx = "punch" },
+			attack2 = { Name = "びよーん パンチ", Startup = 0.08, Active = 0.1, Recovery = 0.22, Damage = 5, Base = 22, Growth = 16, Angle = 30, Hit = { X = 3.4, Y = 0.5, R = 2.6 }, Fx = "punch2" },
+			attack3 = { Name = "ボヨン キック", Startup = 0.1, Active = 0.12, Recovery = 0.3, Damage = 8, Base = 30, Growth = 56, Angle = 40, Hit = { X = 3.3, Y = 0.5, R = 2.9 }, Fx = "kick" },
+			side = { Name = "スライム プレス", Startup = 0.22, Active = 0.12, Recovery = 0.4, Damage = 14, Base = 38, Growth = 94, Angle = 50, Hit = { X = 3.5, Y = 0.5, R = 3.2 }, Lunge = 18, Heavy = true, Fx = "smash" },
+			up = { Name = "ぐにゅっと アッパー", Startup = 0.12, Active = 0.12, Recovery = 0.26, Damage = 10, Base = 32, Growth = 74, Angle = 88, Hit = { X = 1.2, Y = 3, R = 2.9 }, Fx = "punchUp" },
+			special = { Name = "ベトベト だま", Startup = 0.18, Active = 0, Recovery = 0.3, Damage = 8, Base = 26, Growth = 35, Angle = 40, Proj = { Speed = 55, Life = 1.2, Radius = 2.2 }, Fx = "fireball" },
+			special2 = { Name = "のびーる キャッチ", Startup = 0.14, Active = 0.16, Recovery = 0.28, Damage = 5, Base = 46, Growth = 0, Angle = 170, Hit = { X = 8, Y = 0.5, R = 4 }, PullTo = 3, Fx = "pull" },
+			special3 = { Name = "ビッグ ボヨヨン", Startup = 0.22, Active = 0.12, Recovery = 0.45, Damage = 15, Base = 44, Growth = 104, Angle = 40, Hit = { X = 4, Y = 0.5, R = 4 }, Heavy = true, Fx = "bigRepel" },
+			recover = { Name = "トランポリン", Startup = 0.08, Active = 0.3, Recovery = 0.4, Damage = 6, Base = 28, Growth = 40, Angle = 82, Hit = { X = 0.5, Y = 1.2, R = 3 }, SelfVel = { X = 6, Y = 86 }, Fx = "pillar" },
+			ult = { Name = "スライム・タイダルウェーブ", Startup = 0.42, Active = 0.25, Recovery = 0.5, Damage = 25, Base = 62, Growth = 116, Angle = 45, Hit = { X = 3, Y = 0.5, R = 10 }, Heavy = true, Fx = "ultFlame" },
+		},
+	},
+	{
+		Id = "wind",
+		Name = "ウインド",
+		Icon = "",
+		Desc = "風の 変異。かるくて よく とぶ。風で あいてを ふきとばす",
+		Color = Color3.fromRGB(120, 255, 200),
+		Weight = 80,
+		Speed = 1.06,
+		Stats = { Power = 2, Speed = 4, Weight = 1 },
+		Elem = "wind",
+		Locked = true,
+		Unlock = "マグネットの ストーリー 7を クリア",
+		Moves = {
+			attack = { Name = "かぜ きり", Startup = 0.07, Active = 0.1, Recovery = 0.16, Damage = 4, Base = 20, Growth = 14, Angle = 34, Hit = { X = 3.2, Y = 0.5, R = 2.6 }, Fx = "slash" },
+			attack2 = { Name = "かぜ きり・かえし", Startup = 0.07, Active = 0.1, Recovery = 0.18, Damage = 4, Base = 20, Growth = 15, Angle = 32, Hit = { X = 3.2, Y = 0.5, R = 2.6 }, Fx = "slash2" },
+			attack3 = { Name = "せんぷう げり", Startup = 0.09, Active = 0.12, Recovery = 0.28, Damage = 7, Base = 30, Growth = 56, Angle = 40, Hit = { X = 3.4, Y = 0.5, R = 3 }, Fx = "kickSpin" },
+			side = { Name = "ガスト ブラスト", Startup = 0.22, Active = 0.1, Recovery = 0.36, Damage = 12, Base = 44, Growth = 96, Angle = 22, Hit = { X = 4.6, Y = 0.5, R = 3.4 }, Heavy = true, Fx = "repel" },
+			up = { Name = "たつまき アッパー", Startup = 0.1, Active = 0.14, Recovery = 0.26, Damage = 9, Base = 32, Growth = 74, Angle = 88, Hit = { X = 0.8, Y = 3.5, R = 3 }, Fx = "slashUp" },
+			special = { Name = "エア カッター", Startup = 0.14, Active = 0, Recovery = 0.26, Damage = 6, Base = 26, Growth = 34, Angle = 28, Proj = { Speed = 85, Life = 0.8, Radius = 1.8 }, Fx = "fireball" },
+			special2 = { Name = "サイクロン", Startup = 0.1, Active = 0.22, Recovery = 0.3, Damage = 10, Base = 32, Growth = 64, Angle = 60, Hit = { X = 1.5, Y = 1, R = 3.6 }, Heavy = true, Fx = "spinClaw" },
+			special3 = { Name = "ハリケーン", Startup = 0.22, Active = 0.12, Recovery = 0.45, Damage = 14, Base = 48, Growth = 106, Angle = 25, Hit = { X = 4.2, Y = 0.5, R = 4.2 }, Heavy = true, Fx = "bigRepel" },
+			recover = { Name = "そらとび", Startup = 0.06, Active = 0.25, Recovery = 0.38, Damage = 5, Base = 26, Growth = 36, Angle = 82, Hit = { X = 0.5, Y = 1.2, R = 3 }, SelfVel = { X = 10, Y = 95 }, Fx = "slashUp" },
+			ult = { Name = "テンペスト・ストーム", Startup = 0.42, Active = 0.3, Recovery = 0.5, Damage = 24, Base = 62, Growth = 118, Angle = 60, Hit = { X = 2, Y = 1.5, R = 10 }, Heavy = true, Fx = "ultMagnet" },
+		},
+	},
 }
+
+-- ダメージを まとめて 調整（%が すぐ たまりすぎないように）
+do
+	local GameConfig = require(script.Parent:WaitForChild("GameConfig"))
+	local k = GameConfig.Knockback.DamageScale or 1
+	for _, j in JobConfig.List do
+		for _, m in j.Moves do
+			m.Damage = math.max(1, math.floor(m.Damage * k + 0.5))
+		end
+	end
+end
 
 local byId: { [string]: Job } = {}
 for _, j in JobConfig.List do

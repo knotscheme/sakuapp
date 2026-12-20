@@ -19,6 +19,7 @@ export type Bot = {
 	DisplayName: string,
 	Character: Model?,
 	ai: string, -- "fighter" | "dummy"
+	skill: number?, -- 1 = ふつう、小さいほど よわい（ストーリー）
 	job: string,
 	seq: number,
 	nextThink: number,
@@ -282,15 +283,30 @@ function BotService:_stepOne(bot: Bot, now: number)
 				key = math.random() < 0.3 and "side" or "attack"
 			end
 		end
-	elseif bot.job == "flame" and adx > 10 and adx < 34 and math.abs(dy) < 3 and math.random() < 0.25 then
-		key = "special"
-	elseif bot.job == "magnet" and adx > 5 and adx < 12 and math.abs(dy) < 3 and math.random() < 0.3 then
-		key = "special"
-	elseif bot.job == "beast" and adx > 8 and adx < 20 and math.abs(dy) < 3 and math.random() < 0.15 then
-		key = "special"
+	else
+		-- ひっさつは わざの しゅるいで つかいどころを きめる
+		local sp = JobConfig.move(bot.job, "special")
+		if sp and math.abs(dy) < 3 then
+			if sp.Proj and adx > 10 and adx < 34 and math.random() < 0.25 then
+				key = "special"
+			elseif sp.PullTo and adx > 5 and adx < 12 and math.random() < 0.3 then
+				key = "special"
+			elseif sp.Lunge and adx > 8 and adx < 20 and math.random() < 0.15 then
+				key = "special"
+			end
+		end
+	end
+	-- よわい NPC（ストーリー）は ときどき なにも しない
+	local skill = bot.skill or 1
+	if key and math.random() > skill then
+		key = nil
+		bot.nextAttack = now + B.ReactTime * (1 + (1 - skill) * 2)
+	end
+	if key == "ult" and skill < 0.6 then
+		key = "attack"
 	end
 	if key then
-		bot.nextAttack = now + B.ReactTime * (0.6 + math.random() * 0.8)
+		bot.nextAttack = now + B.ReactTime * (0.6 + math.random() * 0.8) / math.max(0.3, bot.skill or 1)
 		self:_attack(bot, key, f.facing)
 	end
 end

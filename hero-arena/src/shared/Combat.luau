@@ -10,7 +10,8 @@ local Combat = {}
 
 -- 吹っとびの 速さ（studs/秒）と ひるみ秒
 function Combat.launch(base: number, growth: number, damage: number, pct: number, weight: number): (number, number)
-	local raw = base + growth * pct * (1 + damage / 20) / 100
+	-- わざの のび ＋ どの わざにも つく「%の おもさ」（999% なら ジャブでも とぶ）
+	local raw = base + pct * (growth * (K.GrowthScale or 1) * (1 + damage / 20) / 100 + (K.PctBoost or 0))
 	local speed = raw * (100 / math.max(40, weight)) * K.SpeedScale
 	local stun = math.clamp(speed * K.HitstunPerSpeed, K.MinHitstun, K.MaxHitstun)
 	return speed, stun

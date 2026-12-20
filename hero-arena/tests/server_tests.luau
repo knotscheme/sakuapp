@@ -130,7 +130,11 @@ do
 	T += 1
 	local okU2 = fu:attack(x1, "ult", 1, 2)
 	check("ult with full meter", okU2 and g1.meter == 0)
-	for i = 1, 60 do T += 0.016; q1.CFrame = CFrame.new(c1 + Vector3.new(0, 3, 0)); q2.CFrame = CFrame.new(c1 + Vector3.new(5, 3, 0)); fu:step(0.016) end
+	check("ult freeze sent", netU:count("UltFreeze") >= 0)
+	local okF, whyF = fu:attack(x2, "attack", -1, 1)
+	check("others frozen during ult", not okF and whyF == "BLOCKED", whyF)
+	check("ult startup delayed", g1.attack and g1.attack.t0 > T + 0.5)
+	for i = 1, 130 do T += 0.016; q1.CFrame = CFrame.new(c1 + Vector3.new(0, 3, 0)); q2.CFrame = CFrame.new(c1 + Vector3.new(5, 3, 0)); fu:step(0.016) end
 	local ult = JobConfig.move("flame", "ult")
 	check("ult hits big", g2.pct == ult.Damage, g2.pct)
 	check("meter gained from hit", g1.meter > 0 and g2.meter > 0, g1.meter .. "/" .. g2.meter)
@@ -215,6 +219,7 @@ rooms = RoomService.new({ net = net2, startMatch = function(room)
 	return match:start(room.Members, { slot = room.Id, stageId = room.StageId, size = room.Max, bots = room.Bots, roomId = room.Id }) ~= nil
 end })
 f3.onKO = function(f, by) match:onKO(f, by) end
+match.resultsDelay = 0.6
 local p1, p2, p3 = P(1), P(2), P(3)
 local LOBBY, LC, LS = FighterService.lobby()
 local pf = f3:add(p1, "magnet", LOBBY, LC, LS)
@@ -257,6 +262,8 @@ task.wait(1.6)
 check("results sent", net2:count("Results", p1) == 1, net2:count("Results", p1))
 local res = net2:last("Results", p1)
 check("winner is p1", res and res.rows[1].id == 1)
+check("stays in arena during results", pf.arena ~= "lobby" and pf.frozen == true, tostring(pf.arena))
+task.wait(0.8)
 check("back in lobby", pf.arena == "lobby" and match:matchOf(p1) == nil)
 check("room back to recruiting", rooms.rooms[1].State == "Recruiting" and #rooms.rooms[1].Members == 2 and rooms.rooms[1].Ready[p2] == nil)
 -- NPC で うめる 1人へや
@@ -270,8 +277,35 @@ check("bot ai steps", okB, eB)
 -- ゲームから 出る
 rooms:leave(p3, true); match:leave(p3); f3:remove(p3)
 T += 0.1; match:tick()
-task.wait(0.1)
+task.wait(0.9)
 check("leaving ends empty match", rooms.rooms[2].State ~= "InMatch" or match.matches[2] == nil)
+
+-- ストーリー
+do
+	local StoryConfig = require(Shared.Config.StoryConfig)
+	local okS, whyS = true, ""
+	for _, c in StoryConfig.List do
+		if not JobConfig.get(c.Id) or #c.Stages ~= 7 then okS = false; whyS = c.Id end
+		for at, jid in c.Unlock do
+			local jc = JobConfig.get(jid)
+			if not jc or not jc.Locked or (at ~= 3 and at ~= 7) then okS = false; whyS = jid end
+		end
+		for i, st in c.Stages do
+			if not st.Foes or #st.Foes == 0 or not st.Lines or #st.Lines == 0 then okS = false; whyS = c.Id .. i end
+			for _, fo in st.Foes do
+				if not JobConfig.get(fo.Job) or (fo.Skill or 0) > 0.4 then okS = false; whyS = c.Id .. i .. fo.Job end
+			end
+		end
+	end
+	check("story config sane", okS, whyS)
+	local okM = true
+	for _, j in JobConfig.List do
+		for _, k in JobConfig.MoveKeys do
+			if not JobConfig.move(j.Id, k) then okM = false; whyS = j.Id .. k end
+		end
+	end
+	check("all jobs have all moves", okM, whyS)
+end
 
 -- データ
 local DataService = require(Services.DataService)

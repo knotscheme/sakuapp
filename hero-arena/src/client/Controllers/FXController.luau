@@ -132,11 +132,21 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 	local delayT = mv.Startup
 	local fxName = mv.Fx
 	local isUlt = key == "ult"
+	local elem = jc.Elem
 	-- 音
-	if isUlt then
+	if elem and not isUlt then
+		local snd = ({ goo = "punchSwing", zap = "zap", vine = "claw", ice = "claw", rock = "punchSwing", wind = "swing" })[elem] or "swing"
+		task.delay(delayT * 0.6, function()
+			self:play(snd, 0.9 + math.random() * 0.2, 0.8)
+			if mv.Heavy and elem == "rock" then
+				self:play("boom", 1.2, 0.5)
+			end
+		end)
+	elseif isUlt then
 		self:play("charge", 1, 1)
 		task.delay(delayT * 0.9, function()
-			self:play(job == "magnet" and "zap" or (job == "beast" and "claw" or "fire"), 0.8, 1.2)
+			local u = ({ magnet = "zap", beast = "claw", zap = "zap", vine = "claw", ice = "claw", wind = "swing", goo = "punchSwing", rock = "boom" })[elem or job] or "fire"
+			self:play(u, 0.8, 1.2)
 			self:play("bigBoom", 1, 0.9)
 		end)
 	elseif fxName == "fireball" or fxName == "burst" or fxName == "pillar" or fxName == "magic" or fxName == "magic2" or fxName == "flameKick" or fxName == "flameUpper" or fxName == "bigBurst" then
@@ -171,10 +181,20 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 		local hit = mv.Hit or { X = 2, Y = 0.5, R = 2 }
 		local c = base + Vector3.new(hit.X * facing, hit.Y, 1)
 		if isUlt then
-			MoveFX.ult(fxName, c, base, facing, hit.R)
+			if elem then
+				MoveFX.elem(elem, c, base, facing, hit.R, 3)
+			else
+				MoveFX.ult(fxName, c, base, facing, hit.R)
+			end
 			self.shake = math.max(self.shake, 1.6)
 		else
-			MoveFX.normal(fxName, c, base, facing, hit.R, mv)
+			if elem then
+				if not mv.Proj then
+					MoveFX.elem(elem, c, base, facing, hit.R, mv.Heavy and 1.5 or 1)
+				end
+			else
+				MoveFX.normal(fxName, c, base, facing, hit.R, mv)
+			end
 			-- 3だんめ（しめ）は 画面も ゆれる
 			if key == "side" then
 				self.shake = math.max(self.shake, 0.6)
@@ -186,6 +206,16 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 end
 
 -- 当たった
+-- 奥義の 時間停止（オーラ）
+function FX:ultFreeze(model: Model?, job: string, dur: number)
+	local jc = JobConfig.get(job)
+	local col = jc and jc.Color or Color3.new(1, 1, 0.5)
+	MoveFX.ultAura(model, col, dur)
+	self:play("charge", 1.1, 1)
+	self:play("bigBoom", 1.6, 0.35)
+	self.shake = math.max(self.shake, 0.25)
+end
+
 function FX:hit(info: any, isMe: boolean)
 	local pos: Vector3 = info.pos
 	local heavy = info.heavy == true
@@ -198,7 +228,8 @@ function FX:hit(info: any, isMe: boolean)
 	flash.Parent = self.folder
 	TweenService:Create(flash, TweenInfo.new(0.16), { Size = Vector3.new(0.2, heavy and 9 or 5, heavy and 9 or 5), Transparency = 1 }):Play()
 	Debris:AddItem(flash, 0.3)
-	MoveFX.hit(info.job, pos, heavy)
+	local hj = JobConfig.get(info.job)
+	MoveFX.hit(hj and hj.Elem or info.job, pos, heavy)
 	if heavy then
 		self:comic(pos, info.job)
 	end
@@ -344,6 +375,20 @@ function FX:proj(info: any)
 		local p = part(Vector3.new(info.r * 1.4, info.r * 1.4, info.r * 1.4), CFrame.new(info.pos), color, Enum.PartType.Ball)
 		p.Transparency = 0.1
 		p.Parent = self.folder
+		local el = jc and jc.Elem
+		if el then
+			p.Material = ({ rock = Enum.Material.Slate, ice = Enum.Material.Glass, goo = Enum.Material.Glass, wind = Enum.Material.ForceField })[el] or Enum.Material.Neon
+			if el == "wind" or el == "ice" then
+				p.Size = Vector3.new(info.r * 0.6, info.r * 1.8, info.r * 1.8)
+				p.Shape = Enum.PartType.Block
+			end
+			local l = Instance.new("PointLight")
+			l.Color = color
+			l.Range = 10
+			l.Parent = p
+			self.projs[info.id] = { part = p, vel = info.vel, ends = os.clock() + info.life + 0.3 }
+			return
+		end
 		local fire = Instance.new("Fire")
 		fire.Heat = 8
 		fire.Size = info.r * 2.5

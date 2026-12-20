@@ -74,6 +74,7 @@ function FighterService.new(deps: any)
 	self.onKO = deps.onKO
 	self.byPlayer = {} :: { [any]: Fighter }
 	self.projs = {} :: { [number]: any }
+	self.freezeUntil = {} :: { [any]: number }
 	self.projSeq = 0
 	self.dirty = {} :: { [any]: boolean }
 	self.lastSnap = 0
@@ -257,6 +258,9 @@ function FighterService:attack(plr: any, key: string, facing: number, seq: numbe
 	if f.dead or f.frozen then
 		return false, "BLOCKED"
 	end
+	if f.arena ~= nil and now < (self.freezeUntil[f.arena] or 0) then
+		return false, "BLOCKED"
+	end
 	if seq <= f.lastSeq then
 		return false, "OLD"
 	end
@@ -302,8 +306,27 @@ function FighterService:attack(plr: any, key: string, facing: number, seq: numbe
 	fa.lastKey = key
 	fa.lastEnd = f.busyUntil
 	f.attack = { key = key, move = mv, t0 = now, facing = f.facing, hit = {} }
+	-- 奥義：みんなの 時間が 一瞬 止まり、オーラを ためてから はなつ
+	local freeze = 0
+	if key == "ult" and f.arena ~= nil then
+		freeze = JobConfig.Ult.Freeze
+		self:_timeStop(f, freeze, now)
+	end
 	-- NPC は サーバーが とばす（プレイヤーは じぶんの 画面で とぶ）
-	if f.isBot then
+	if f.isBot and freeze > 0 then
+		task.delay(freeze, function()
+			local root = self:rootOf(f)
+			if root and f.attack and f.attack.key == "ult" then
+				local v = root.AssemblyLinearVelocity
+				if mv.Lunge then
+					root.AssemblyLinearVelocity = Vector3.new(mv.Lunge * f.facing, math.max(v.Y, 0), 0)
+				end
+				if mv.SelfVel then
+					root.AssemblyLinearVelocity = Vector3.new(mv.SelfVel.X * f.facing, mv.SelfVel.Y, 0)
+				end
+			end
+		end)
+	elseif f.isBot then
 		local root = self:rootOf(f)
 		if root then
 			local v = root.AssemblyLinearVelocity
@@ -322,9 +345,66 @@ function FighterService:attack(plr: any, key: string, facing: number, seq: numbe
 				table.insert(list, p)
 			end
 		end
-		self.net:fireList(list, "Swing", { id = f.id, job = f.job, key = key, facing = f.facing })
+		local info = { id = f.id, job = f.job, key = key, facing = f.facing }
+		if freeze > 0 then
+			self.net:fireList(list, "UltFreeze", { id = f.id, job = f.job, dur = freeze })
+			task.delay(freeze, function()
+				self.net:fireList(list, "Swing", info)
+			end)
+		else
+			self.net:fireList(list, "Swing", info)
+		end
 	end
 	return true
+end
+
+-- 奥義の 「時間停止」：会場の みんなの タイマーを ずらし、NPC は その場で 止める
+function FighterService:_timeStop(by: Fighter, dur: number, now: number)
+	local arena = by.arena
+	self.freezeUntil[arena] = now + dur
+	by.busyUntil += dur
+	by.invulnUntil = math.max(by.invulnUntil, now + dur + (by.attack and by.attack.move.Startup or 0))
+	if by.attack then
+		by.attack.t0 += dur
+	end
+	(by :: any).lastEnd = by.busyUntil
+	for _, f in self.byPlayer do
+		if f.arena == arena and not f.dead then
+			if f ~= by then
+				f.busyUntil = math.max(f.busyUntil, now) + dur
+				f.hitstunUntil = f.hitstunUntil > now and f.hitstunUntil + dur or f.hitstunUntil
+				f.invulnUntil = f.invulnUntil > now and f.invulnUntil + dur or f.invulnUntil
+				if f.attack then
+					f.attack.t0 += dur
+				end
+				if (f :: any).stopXAt then
+					(f :: any).stopXAt += dur
+				end
+			end
+			if f.isBot then
+				local root = self:rootOf(f)
+				if root and not root.Anchored then
+					local v, w = root.AssemblyLinearVelocity, root.AssemblyAngularVelocity
+					root.Anchored = true
+					task.delay(dur, function()
+						if root.Parent then
+							root.Anchored = false
+							if f ~= by then
+								root.AssemblyLinearVelocity = v
+								root.AssemblyAngularVelocity = w
+							end
+						end
+					end)
+				end
+			end
+		end
+	end
+	for _, pr in self.projs do
+		if pr.arena == arena then
+			pr.ends += dur
+			pr.frozenUntil = now + dur
+		end
+	end
 end
 
 -- いちの 記録から、t の ときの いちを さがす
@@ -351,7 +431,13 @@ end
 function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, facing: number, now: number)
 	local job = JobConfig.get(vic.job)
 	local weight = job and job.Weight or 100
-	vic.pct = math.min(999, vic.pct + mv.Damage)
+	-- ストーリーの NPC は ダメージ ひかえめ（dmgMul）
+	local dmg = mv.Damage
+	local dm = (att :: any).dmgMul
+	if dm then
+		dmg = math.max(1, math.floor(dmg * dm + 0.5))
+	end
+	vic.pct = math.min(999, vic.pct + dmg)
 	local U = JobConfig.Ult
 	if not att.dummy and att.arena ~= nil then
 		att.meter = math.min(U.Max, att.meter + mv.Damage * U.PerDamageDealt)
@@ -541,6 +627,9 @@ function FighterService:step(dt: number)
 
 	-- とびどうぐ
 	for id, pr in self.projs do
+		if pr.frozenUntil and now < pr.frozenUntil then
+			continue
+		end
 		pr.pos += pr.vel * dt
 		if now >= pr.ends or not self.byPlayer[pr.owner.player] then
 			self:_endProj(id)

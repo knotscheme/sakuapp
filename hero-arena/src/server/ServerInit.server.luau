@@ -7,6 +7,7 @@ local DataStoreService = game:GetService("DataStoreService")
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
+local StoryConfig = require(Shared:WaitForChild("Config"):WaitForChild("StoryConfig"))
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
 local RemoteRegistry = require(Shared:WaitForChild("Remotes"):WaitForChild("RemoteRegistry"))
@@ -64,6 +65,7 @@ botFolder.Parent = workspace
 
 local match: any
 local rooms: any
+local applyJob: (Player, any, any, string) -> ()
 local refreshStats: (Player) -> ()
 local diagLogJoin: ((Player) -> ())? = nil
 local fighters = FighterService.new({
@@ -81,6 +83,33 @@ match = MatchService.new({
 	bots = bots,
 	stages = stages,
 	data = data,
+	onStory = function(m, rank)
+		local st = m.story
+		local plr = st.player
+		local p = data:get(plr)
+		local c = StoryConfig.get(st.chapter)
+		local sd = StoryConfig.stage(st.chapter, st.stage)
+		local won = rank[1] ~= nil and rank[1].player == plr and not rank[1].out
+		local res = { chapter = st.chapter, stage = st.stage, won = won, first = false, coins = 0, unlock = nil, line = sd and sd.Win or "" }
+		if won and p and c then
+			local prev = p.Story[c.Id] or 0
+			if st.stage > prev then
+				p.Story[c.Id] = st.stage
+				res.first = true
+				res.coins += StoryConfig.Reward.First
+				local u = c.Unlock[st.stage]
+				if u and not p.OwnedJobs[u] then
+					p.OwnedJobs[u] = true
+					res.unlock = u
+					res.coins += StoryConfig.Reward.Unlock
+				end
+				p.Coins += res.coins
+				data:markDirty(plr)
+				net:fire(plr, "ProfileChanged", { Coins = p.Coins, OwnedJobs = p.OwnedJobs, Story = p.Story })
+			end
+		end
+		return res
+	end,
 	onFinish = function(m)
 		for _, plr in m.humans do
 			if plr.Parent then
@@ -174,7 +203,7 @@ local function setupCharacter(plr: Player, char: Model)
 end
 
 local function profileView(p: any)
-	return { Coins = p.Coins, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Settings = p.Settings, Tutorial = p.Tutorial }
+	return { Coins = p.Coins, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story }
 end
 
 -- ランキング（プレイヤー一覧の となりに 出る）
@@ -267,6 +296,23 @@ net:on("GetProfile", function(plr)
 	return { ok = true, profile = profileView(p) }
 end)
 
+-- タイプを かえる（ほぞん ＋ 見た目 ＋ はやさ）
+applyJob = function(plr: Player, p: any, f: any, id: string)
+	p.Job = id
+	data:markDirty(plr)
+	fighters:setJob(f, id)
+	local char = plr.Character
+	if char then
+		Mutation.apply(char, id)
+		local hum = char:FindFirstChildOfClass("Humanoid")
+		local job = JobConfig.get(id)
+		if hum and job then
+			hum.WalkSpeed = GameConfig.Move.WalkSpeed * job.Speed
+		end
+	end
+	net:fire(plr, "ProfileChanged", { Job = id })
+end
+
 net:on("SelectJob", function(plr, id: string)
 	local p = data:get(plr)
 	local f = fighters:get(plr)
@@ -279,17 +325,66 @@ net:on("SelectJob", function(plr, id: string)
 	if f.arena ~= LOBBY then
 		return { ok = false, err = "IN_MATCH" }
 	end
-	p.Job = id
-	data:markDirty(plr)
-	fighters:setJob(f, id)
-	local char = plr.Character
-	if char then
-		Mutation.apply(char, id)
-		local hum = char:FindFirstChildOfClass("Humanoid")
-		local job = JobConfig.get(id)
-		if hum and job then
-			hum.WalkSpeed = GameConfig.Move.WalkSpeed * job.Speed
+	applyJob(plr, p, f, id)
+	return { ok = true, profile = profileView(p) }
+end)
+
+----------------------------------------------------------------- ストーリー
+local STORY_SLOT0 = 10 -- ストーリー用の 会場（へやの 会場と かぶらない）
+net:on("StoryStart", function(plr, chapterId: string, n: number)
+	local p = data:get(plr)
+	local f = fighters:get(plr)
+	if not p or not f then
+		return { ok = false, err = "LOADING" }
+	end
+	local c = StoryConfig.get(chapterId)
+	local st = StoryConfig.stage(chapterId, n)
+	if not c or not st then
+		return { ok = false, err = "BAD_STAGE" }
+	end
+	if (p.Story[c.Id] or 0) + 1 < n then
+		return { ok = false, err = "STAGE_LOCKED" }
+	end
+	if f.arena ~= LOBBY or match:matchOf(plr) then
+		return { ok = false, err = "IN_MATCH" }
+	end
+	if rooms and rooms:roomOf(plr) then
+		rooms:leave(plr, true)
+	end
+	match:leaveQueue(plr)
+	-- その ミュータントで たたかう
+	if p.Job ~= c.Id and p.OwnedJobs[c.Id] then
+		applyJob(plr, p, f, c.Id)
+	end
+	local slot = nil
+	for i = STORY_SLOT0 + 1, STORY_SLOT0 + 40 do
+		if not match.matches[i] then
+			slot = i
+			break
 		end
+	end
+	if not slot then
+		return { ok = false, err = "FULL" }
+	end
+	local foes = {}
+	for _, fo in st.Foes do
+		local jc = JobConfig.get(fo.Job)
+		local nm = jc and jc.Name or fo.Job
+		table.insert(foes, { Job = fo.Job, Skill = fo.Skill, Stocks = fo.Stocks, Boss = fo.Boss, Name = fo.Boss and nm or (nm .. "兵") })
+	end
+	local m = match:start({ plr }, {
+		slot = slot,
+		stageId = st.Stage,
+		size = 1 + #foes,
+		foes = foes,
+		playerStocks = StoryConfig.PlayerStocks,
+		foeDamage = StoryConfig.FoeDamage,
+		time = StoryConfig.Time,
+		title = ("%s %d. %s"):format(c.Title, n, st.Title),
+		story = { chapter = c.Id, stage = n, player = plr },
+	})
+	if not m then
+		return { ok = false, err = "FULL" }
 	end
 	return { ok = true, profile = profileView(p) }
 end)

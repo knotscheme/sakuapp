@@ -59,6 +59,12 @@ local function applyProfile(p: any)
 		ctx.state.coins = p.Coins
 		ui:setCoins(p.Coins)
 	end
+	if typeof(p.OwnedJobs) == "table" then
+		ui:setOwnedJobs(p.OwnedJobs)
+	end
+	if typeof(p.Story) == "table" then
+		ui:setStory(p.Story)
+	end
 	if p.Job and JobConfig.get(p.Job) then
 		ctx.state.job = p.Job
 		ui:setJob(p.Job)
@@ -117,6 +123,14 @@ function ctx:roomJoin(id: number)
 	if call("RoomJoin", id).ok then
 		ui:closeAll()
 		ui:notice(("ROOM %d に 入った！「じゅんび OK」を おしてね"):format(id), Art.UI.ic.door)
+	end
+end
+
+function ctx:storyStart(chapter: string, stage: number)
+	if call("StoryStart", chapter, stage).ok then
+		ui:closeAll()
+	else
+		ui:openStory()
 	end
 end
 
@@ -232,15 +246,25 @@ function ctx:onUlt(id: number, job: string, model: Model?)
 	if not mv then
 		return
 	end
-	local who = ""
-	for _, f in ctx.state.fighters or {} do
-		if f.id == id then
-			who = f.name
-		end
-	end
-	ui:ultBanner(job, mv.Name, id == myId, who)
+	ui:ultRelease(job)
 	ctx.cam:focus(model, mv.Startup + 0.35)
 end
+
+-- 奥義の 時間停止：みんな 止まり、はなつ 人に オーラ
+function ctx:ultFreeze(id: number, job: string, model: Model?, dur: number)
+	ui:ultFreeze(job, dur)
+	ctx.fx:ultFreeze(model, job, dur)
+	ctx.cam:focus(model, dur + 0.5)
+end
+
+net:on("UltFreeze", function(info: any)
+	if typeof(info) ~= "table" then
+		return
+	end
+	local dur = math.clamp(tonumber(info.dur) or 0.8, 0, 2)
+	ctx.fighter:timeStop(dur)
+	ctx:ultFreeze(info.id, info.job, ctx.cam:modelOf(info.id), dur)
+end)
 
 net:on("Fighters", function(info: any)
 	ctx.state.fighters = info.list or {}
@@ -333,7 +357,11 @@ net:on("MatchState", function(info: any)
 		ui:setTimer(info.time or GameConfig.Match.Time)
 	elseif info.state == "out" then
 		ui:bigText("OUT…  " .. tostring(info.rank or "") .. "位", Color3.fromRGB(200, 200, 220), 1.5)
+	elseif info.state == "results" then
+		-- リザルトの あいだは その場で まつ
+		ctx.fighter:setFrozen(true, (tonumber(info.t) or GameConfig.Match.ResultsTime) + 3)
 	elseif info.state == "lobby" then
+		ctx.fighter:setFrozen(false)
 		toLobby()
 	end
 end)
@@ -349,6 +377,11 @@ end)
 net:on("Results", function(info: any)
 	ctx.fx:playBgm("results")
 	ui:showResults(info)
+	if typeof(info) == "table" and typeof(info.story) == "table" then
+		task.delay(GameConfig.Match.ResultsTime + 1.4, function()
+			ui:storyAfter(info.story)
+		end)
+	end
 	task.delay(GameConfig.Match.ResultsTime, function()
 		if ui.mode == "lobby" then
 			ctx.fx:playBgm("lobby")

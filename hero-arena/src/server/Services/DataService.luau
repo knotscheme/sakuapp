@@ -8,6 +8,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
 local CosmeticConfig = require(Shared:WaitForChild("Config"):WaitForChild("CosmeticConfig"))
+local StoryConfig = require(Shared:WaitForChild("Config"):WaitForChild("StoryConfig"))
 
 export type Profile = {
 	SchemaVersion: number,
@@ -19,6 +20,7 @@ export type Profile = {
 	Aura: string,
 	OwnedAuras: { [string]: boolean },
 	Tutorial: boolean,
+	Story: { [string]: number }, -- ミュータントごとの クリアした ステージ数（0〜7）
 }
 
 local D = GameConfig.Data
@@ -37,9 +39,11 @@ export type Session = {
 
 function DataService.defaultProfile(): Profile
 	local owned = {}
-	-- MVP では 3 ジョブとも さいしょから つかえる
+	-- さいしょは 3 タイプ。のこりは ストーリーで かいほう
 	for _, j in JobConfig.List do
-		owned[j.Id] = true
+		if not j.Locked then
+			owned[j.Id] = true
+		end
 	end
 	return {
 		SchemaVersion = D.SchemaVersion,
@@ -51,6 +55,7 @@ function DataService.defaultProfile(): Profile
 		Aura = "none",
 		OwnedAuras = { none = true },
 		Tutorial = false,
+		Story = {},
 	}
 end
 
@@ -98,6 +103,20 @@ function DataService.migrate(raw: any): Profile
 		p.Aura = raw.Aura
 	end
 	p.Tutorial = raw.Tutorial == true
+	if typeof(raw.Story) == "table" then
+		for _, c in StoryConfig.List do
+			local n = math.floor(num(raw.Story[c.Id], 0, 0, #c.Stages))
+			if n > 0 then
+				p.Story[c.Id] = n
+			end
+			-- かいほう ずみの なかまは かならず もっている
+			for at, jid in c.Unlock do
+				if n >= at and JobConfig.get(jid) then
+					p.OwnedJobs[jid] = true
+				end
+			end
+		end
+	end
 	p.SchemaVersion = D.SchemaVersion
 	return p
 end
@@ -204,6 +223,7 @@ function DataService:save(plr: any, release: boolean?): boolean
 	snapshot.Stats = table.clone(s.profile.Stats)
 	snapshot.Settings = table.clone(s.profile.Settings)
 	snapshot.OwnedAuras = table.clone(s.profile.OwnedAuras)
+	snapshot.Story = table.clone(s.profile.Story)
 	local lostLock = false
 	for attempt = 1, D.SaveRetries do
 		lostLock = false

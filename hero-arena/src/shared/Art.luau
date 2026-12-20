@@ -97,4 +97,7 @@ local Art = {
 	},
 }
 
+-- ウインドの アイコン（専用の 絵が できるまでは うずまき）
+Art.Type.wind = Art.Type.wind or Art.UI.ic.aura
+
 return Art

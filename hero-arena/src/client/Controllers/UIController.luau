@@ -25,6 +25,9 @@ local JP2, EN = Style.JP2, Style.EN
 local TOUCH = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 
 local ERR = {
+	STAGE_LOCKED = "まえの ステージを クリアしよう",
+	BAD_STAGE = "その ステージは ないよ",
+	FULL = "いまは こんでいるよ。すこし まってね",
 	IN_MATCH = "しあい中は できないよ",
 	LOADING = "よみこみ中… すこし まってね",
 	ROOM_TAKEN = "その へやは もう つかわれているよ",
@@ -69,7 +72,7 @@ function UI.new(ctx: any)
 	self.cards = {} :: { [number]: any }
 	self.rooms = {} :: { any }
 	self.myRoom = nil :: any
-	self.gui = new("ScreenGui", { Name = "HeroUI", ResetOnSpawn = false, IgnoreGuiInset = true, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, player:WaitForChild("PlayerGui"))
+	self.gui = new("ScreenGui", { Name = "HeroUI", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 10, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, player:WaitForChild("PlayerGui"))
 	self.top = math.max(GuiService.TopbarInset.Max.Y, 58) + 6
 	self:_buildTop()
 	self:_buildMenu()
@@ -84,6 +87,7 @@ function UI.new(ctx: any)
 	self:_buildTutorial()
 	self:_buildUltBanner()
 	self:_buildTransition()
+	self:_buildStory()
 	self:setMode("lobby")
 	task.spawn(function()
 		while self.gui.Parent do
@@ -127,7 +131,7 @@ function UI:_buildTop()
 	self.toastFrame = tf
 	autoScale(tf, 700, 0.6, 1)
 
-	local tm = new("Frame", { Size = UDim2.fromOffset(140, 50), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, top - 2), BackgroundTransparency = 1, Visible = false }, self.gui)
+	local tm = new("Frame", { Size = UDim2.fromOffset(140, 50), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 10), BackgroundTransparency = 1, Visible = false }, self.gui)
 	image(tm, Art.UI.btn.purple, { Size = UDim2.new(1, 14, 1, 10), Position = UDim2.fromOffset(-4, -4), ScaleType = Enum.ScaleType.Stretch })
 	autoScale(tm, 720, 0.6, 1)
 	image(tm, Art.Icon.timer, { Size = UDim2.fromOffset(52, 52), Position = UDim2.fromOffset(-14, -2) })
@@ -140,7 +144,7 @@ end
 
 ----------------------------------------------------------------- ロビーの メニュー（左）
 function UI:_buildMenu()
-	local m = new("Frame", { Size = UDim2.fromOffset(84, 330), Position = UDim2.fromOffset(12, self.top + 50), BackgroundTransparency = 1 }, self.gui)
+	local m = new("Frame", { Size = UDim2.fromOffset(84, 420), Position = UDim2.fromOffset(12, self.top + 50), BackgroundTransparency = 1 }, self.gui)
 	new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, m)
 	autoScale(m, 760, 0.55, 1)
 	self.menu = m
@@ -160,6 +164,9 @@ function UI:_buildMenu()
 		end)
 		return b
 	end
+	self.menuStory = item(0, Art.UI.ic.star, "ストーリー", rgb(200, 110, 20), function()
+		self:openStory()
+	end)
 	self.menuType = item(1, Art.Type.beast, "タイプ", rgb(50, 30, 90), function()
 		self:open(self.typeWin)
 	end)
@@ -205,7 +212,7 @@ end
 
 -- まどを ひらく（ほかの まどは とじる）
 function UI:open(win: Frame)
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.storyWin } do
 		if w and w ~= win then
 			w.Visible = false
 		end
@@ -215,7 +222,7 @@ function UI:open(win: Frame)
 end
 
 function UI:closeAll()
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin } do
 		if w then
 			w.Visible = false
 		end
@@ -307,9 +314,19 @@ function UI:_typeCard(parent: Instance, j: any, order: number): any
 	label(ub, { Size = UDim2.new(1, -10, 1, -6), Position = UDim2.fromOffset(5, 3), Text = "奥義  " .. (ult and ult.Name or ""), TextColor3 = YELLOW, ZIndex = Z })
 	-- えらんでる しるし
 	local sel = label(c, { Size = UDim2.new(1, -16, 0, 30), Position = UDim2.new(0, 8, 1, -36), Text = "タップで へんしん", Font = JP2, ZIndex = Z })
-	local stamp = label(c, { Size = UDim2.fromOffset(120, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 4, 0, -10), Text = "SELECTED", Font = EN, TextColor3 = YELLOW, Rotation = 8, Visible = false, ZIndex = Z + 3 })
-	local card = { btn = c, stroke = st, color = j.Color, vp = vp, cam = cam, model = nil, sel = sel, stamp = stamp, phase = order * 1.7, id = j.Id }
+	local stamp = label(c, { Size = UDim2.fromOffset(120, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 10), Text = "SELECTED", Font = EN, TextColor3 = YELLOW, Rotation = 8, Visible = false, ZIndex = Z + 3 })
+	-- まだ つかえない タイプ（シルエット ＋ かいほう じょうけん）
+	local lock = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(10, 5, 20), BackgroundTransparency = 0.35, Visible = false, ZIndex = Z + 4 }, c)
+	corner(lock, 14)
+	local lt = label(lock, { Size = UDim2.new(1, -20, 0, 54), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.36), Text = "LOCKED", Font = EN, TextColor3 = rgb(200, 190, 220), Rotation = -6, ZIndex = Z + 5 })
+	label(lock, { Size = UDim2.new(1, -20, 0, 50), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.36, 34), Text = j.Unlock or "", Font = JP2, TextWrapped = true, TextColor3 = YELLOW, ZIndex = Z + 5 })
+	local card = { btn = c, stroke = st, color = j.Color, vp = vp, cam = cam, model = nil, sel = sel, stamp = stamp, phase = order * 1.7, id = j.Id, lock = lock, locked = false, lockText = lt }
 	c.Activated:Connect(function()
+		if card.locked then
+			self.ctx.fx:play("click", 0.7)
+			self:notice((j.Unlock or "まだ つかえない") .. " と かいほう！", Art.UI.ic.warn)
+			return
+		end
 		self.ctx.fx:play("click")
 		-- ぽんと はねる
 		local sc = c:FindFirstChildOfClass("UIScale") or new("UIScale", {}, c)
@@ -368,6 +385,17 @@ function UI:_refreshAvatars()
 			m.Parent = c.vp
 			c.model = m
 		end
+	end
+end
+
+-- もっている タイプ（ほかは ロック）
+function UI:setOwnedJobs(owned: { [string]: boolean })
+	self.ownedJobs = owned
+	for jid, c in self.jobCards do
+		local locked = owned[jid] ~= true
+		c.locked = locked
+		c.lock.Visible = locked
+		c.vp.ImageColor3 = locked and rgb(25, 20, 40) or Color3.new(1, 1, 1)
 	end
 end
 
@@ -775,6 +803,332 @@ function UI:showTutorial()
 	self.title.Visible = false
 end
 
+----------------------------------------------------------------- ストーリー
+local StoryConfig = require(Shared:WaitForChild("Config"):WaitForChild("StoryConfig"))
+local SPEAKER_ALIAS = { ["マグネ"] = "magnet" }
+
+-- 話している 人の アイコン
+local function speakerIcon(who: string, chapter: string): string
+	if who == "あなた" then
+		return Art.Type[chapter] or ""
+	end
+	if string.find(who, "Dr", 1, true) then
+		return Art.Icon.bot
+	end
+	for _, j in JobConfig.List do
+		if string.find(who, j.Name, 1, true) then
+			return Art.Type[j.Id] or ""
+		end
+	end
+	for k, id in SPEAKER_ALIAS do
+		if string.find(who, k, 1, true) then
+			return Art.Type[id] or ""
+		end
+	end
+	return Art.UI.ic.help
+end
+
+function UI:_buildStory()
+	local win, body = Style.window(self.gui, "ストーリー", 780, 450, Art.UI.ic.star)
+	self.storyWin = win
+	self.story = {}
+	local back = image(body, Art.UI.selectBg, { Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Crop, ImageTransparency = 0.35, ZIndex = 41 })
+	corner(back, 12)
+	stroke(back, 3)
+	-- 左：ミュータントの えらび
+	local tabs = new("Frame", { Size = UDim2.new(0, 190, 1, -12), Position = UDim2.fromOffset(8, 6), BackgroundTransparency = 1, ZIndex = 42 }, body)
+	new("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder, VerticalAlignment = Enum.VerticalAlignment.Center }, tabs)
+	self.storyTabs = {}
+	for i, c in StoryConfig.List do
+		local jc = JobConfig.get(c.Id)
+		local t = new("TextButton", { Size = UDim2.new(1, 0, 0, 108), BackgroundColor3 = jc and jc.Color:Lerp(Color3.new(0, 0, 0), 0.45) or PURPLE, Text = "", AutoButtonColor = true, LayoutOrder = i, ZIndex = 43 }, tabs)
+		corner(t, 12)
+		local st = stroke(t, 3)
+		image(t, Art.Type[c.Id] or "", { Size = UDim2.fromOffset(62, 62), Position = UDim2.fromOffset(6, 8), ZIndex = 44 })
+		label(t, { Size = UDim2.new(1, -78, 0, 30), Position = UDim2.fromOffset(72, 10), Text = c.Title, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 44 })
+		local prog = label(t, { Size = UDim2.new(1, -78, 0, 26), Position = UDim2.fromOffset(72, 42), Text = "0 / 7", Font = EN, TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 44 })
+		label(t, { Size = UDim2.new(1, -14, 0, 24), Position = UDim2.fromOffset(7, 76), Text = c.Sub, Font = JP2, ZIndex = 44 })
+		t.Activated:Connect(function()
+			self.ctx.fx:play("click")
+			self:_showChapter(c.Id)
+		end)
+		self.storyTabs[c.Id] = { btn = t, stroke = st, prog = prog }
+	end
+	-- 右：ステージの みち
+	local right = new("Frame", { Size = UDim2.new(1, -214, 1, -12), Position = UDim2.fromOffset(206, 6), BackgroundTransparency = 1, ZIndex = 42 }, body)
+	self.storyHead = label(right, { Size = UDim2.new(1, -10, 0, 40), Position = UDim2.fromOffset(5, 4), Text = "", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
+	self.storySub = label(right, { Size = UDim2.new(1, -10, 0, 24), Position = UDim2.fromOffset(5, 44), Text = "", Font = JP2, TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
+	local path = new("Frame", { Size = UDim2.new(1, 0, 0, 230), Position = UDim2.fromOffset(0, 80), BackgroundTransparency = 1, ZIndex = 42 }, right)
+	self.storyNodes = {}
+	-- ジグザグに ならべる
+	local pos = { { 0.07, 0.72 }, { 0.21, 0.3 }, { 0.35, 0.72 }, { 0.5, 0.3 }, { 0.64, 0.72 }, { 0.78, 0.3 }, { 0.92, 0.62 } }
+	for i = 1, 6 do
+		local a, b = pos[i], pos[i + 1]
+		local ln = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale((a[1] + b[1]) / 2, (a[2] + b[2]) / 2), Size = UDim2.new(0.18, 0, 0, 8), BackgroundColor3 = INK, BorderSizePixel = 0, Rotation = (b[2] > a[2]) and 50 or -50, ZIndex = 42 }, path)
+		self.storyNodes[-i] = ln
+	end
+	for i = 1, 7 do
+		local big = i == 3 or i == 7
+		local sz = big and 86 or 66
+		local n = new("TextButton", { Size = UDim2.fromOffset(sz, sz), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(pos[i][1], pos[i][2]), BackgroundColor3 = GREY, Text = "", AutoButtonColor = true, ZIndex = 44 }, path)
+		corner(n, sz)
+		local st = stroke(n, 4)
+		local num = label(n, { Size = UDim2.fromScale(0.6, 0.6), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Text = tostring(i), Font = EN, ZIndex = 45 })
+		local reward = image(n, "", { Size = UDim2.fromScale(0.62, 0.62), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, -10), ZIndex = 46, Visible = big })
+		local mark = image(n, Art.UI.ic.check, { Size = UDim2.fromOffset(30, 30), AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(1.08, 1.08), ZIndex = 46, Visible = false })
+		n.Activated:Connect(function()
+			self:_pickStage(i)
+		end)
+		self.storyNodes[i] = { btn = n, stroke = st, num = num, reward = reward, mark = mark }
+	end
+	self.storyHint = label(right, { Size = UDim2.new(1, -10, 0, 52), Position = UDim2.new(0, 5, 1, -56), Text = "", Font = JP2, TextWrapped = true, ZIndex = 43 })
+
+	-- かいわの パネル（画面の 下）
+	local talk = new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 70 }, self.gui)
+	local panel = new("Frame", { Size = UDim2.fromOffset(820, 200), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -20), BackgroundColor3 = Style.PANEL, ZIndex = 71 }, talk)
+	corner(panel, 16)
+	stroke(panel, 5)
+	Style.panelBg(panel, 71)
+	autoScale(panel, 560, 0.45, 1.1)
+	local face = new("Frame", { Size = UDim2.fromOffset(150, 150), Position = UDim2.fromOffset(18, 24), BackgroundColor3 = rgb(30, 15, 50), ZIndex = 72 }, panel)
+	corner(face, 75)
+	stroke(face, 4)
+	local faceImg = image(face, "", { Size = UDim2.fromScale(0.86, 0.86), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 73 })
+	local nameTag = image(panel, Art.UI.btn.yellow, { Size = UDim2.fromOffset(230, 48), Position = UDim2.fromOffset(170, -24), ScaleType = Enum.ScaleType.Stretch, ZIndex = 73 })
+	local who = label(nameTag, { Size = UDim2.new(1, -30, 1, -14), Position = UDim2.fromOffset(15, 6), Text = "", TextColor3 = INK, TextStrokeTransparency = 1, ZIndex = 74 })
+	local text = label(panel, { Size = UDim2.new(1, -210, 1, -70), Position = UDim2.fromOffset(190, 32), Text = "", TextScaled = false, TextSize = 28, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Font = Style.JP, ZIndex = 72 })
+	local next = label(panel, { Size = UDim2.fromOffset(200, 26), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16, 1, -10), Text = "タップで つぎへ ▶", Font = JP2, TextColor3 = YELLOW, ZIndex = 72 })
+	local go = button(panel, "たたかう！", GREEN, { Size = UDim2.fromOffset(220, 56), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16, 1, -12), Visible = false, ZIndex = 74 })
+	Style.icon(go, Art.UI.ic.start)
+	local quit = button(panel, "やめる", GREY, { Size = UDim2.fromOffset(150, 56), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -250, 1, -12), Visible = false, ZIndex = 74 })
+	self.talk = { root = talk, face = faceImg, who = who, text = text, next = next, go = go, quit = quit }
+	talk.Activated:Connect(function()
+		self:_talkNext()
+	end)
+	go.Activated:Connect(function()
+		self.ctx.fx:play("click")
+		local t = self.talkState
+		talk.Visible = false
+		if t and t.onGo then
+			t.onGo()
+		end
+	end)
+	quit.Activated:Connect(function()
+		self.ctx.fx:play("click")
+		talk.Visible = false
+		local t = self.talkState
+		if t and t.onQuit then
+			t.onQuit()
+		end
+	end)
+
+	-- なかまが ふえた！
+	local un = new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(10, 5, 20), BackgroundTransparency = 0.25, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 80 }, self.gui)
+	local card = new("Frame", { Size = UDim2.fromOffset(420, 360), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, ZIndex = 81 }, un)
+	local usc = autoScale(card, 480, 0.5, 1.2)
+	local rays = image(card, Art.UI.ic.star, { Size = UDim2.fromOffset(520, 520), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), ImageTransparency = 0.3, ZIndex = 81 })
+	local uimg = image(card, "", { Size = UDim2.fromOffset(200, 200), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.38), ZIndex = 83 })
+	local head = label(card, { Size = UDim2.new(1, 0, 0, 56), Position = UDim2.fromOffset(0, -30), Text = "NEW MUTANT!", Font = EN, TextColor3 = YELLOW, Rotation = -4, ZIndex = 84, TextStrokeTransparency = 1 })
+	new("UIStroke", { Thickness = 5, Color = INK }, head)
+	local uname = label(card, { Size = UDim2.new(1, 0, 0, 48), Position = UDim2.new(0, 0, 0.66, 0), Text = "", ZIndex = 84 })
+	local udesc = label(card, { Size = UDim2.new(1, 0, 0, 30), Position = UDim2.new(0, 0, 0.66, 52), Text = "", Font = JP2, ZIndex = 84 })
+	local ubtn = button(card, "タイプを 見る", PURPLE, { Size = UDim2.fromOffset(240, 56), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 10), ZIndex = 84 })
+	self.unlockUi = { root = un, img = uimg, name = uname, desc = udesc, rays = rays, scale = usc }
+	ubtn.Activated:Connect(function()
+		self.ctx.fx:play("click")
+		un.Visible = false
+		self:open(self.typeWin)
+	end)
+	un.Activated:Connect(function()
+		un.Visible = false
+	end)
+	RunService.RenderStepped:Connect(function(dt)
+		if un.Visible then
+			rays.Rotation += dt * 30
+		end
+	end)
+	self.storyChapter = StoryConfig.List[1].Id
+	self.storyProg = {}
+end
+
+function UI:setStory(prog: { [string]: number })
+	self.storyProg = prog or {}
+	for id, t in self.storyTabs or {} do
+		t.prog.Text = ("%d / 7"):format(self.storyProg[id] or 0)
+	end
+	if self.storyWin and self.storyWin.Visible then
+		self:_showChapter(self.storyChapter)
+	end
+end
+
+function UI:openStory()
+	self:open(self.storyWin)
+	self:_showChapter(self.storyChapter or self.ctx.state.job)
+end
+
+function UI:_showChapter(id: string)
+	local c = StoryConfig.get(id) or StoryConfig.List[1]
+	self.storyChapter = c.Id
+	local done = self.storyProg[c.Id] or 0
+	local owned = (self.ownedJobs or {})[c.Id] == true
+	for cid, t in self.storyTabs do
+		t.stroke.Color = cid == c.Id and YELLOW or INK
+		t.stroke.Thickness = cid == c.Id and 5 or 3
+	end
+	self.storyHead.Text = c.Title .. "  「" .. c.Sub .. "」"
+	local names = {}
+	for at, jid in c.Unlock do
+		local jc = JobConfig.get(jid)
+		names[at] = jc and jc.Name or jid
+	end
+	self.storySub.Text = ("ステージ 3 で %s、7 で %s が なかまに！"):format(names[3] or "?", names[7] or "?")
+	for i = 1, 7 do
+		local n = self.storyNodes[i]
+		local cleared = i <= done
+		local open = i <= done + 1
+		n.btn.BackgroundColor3 = cleared and GREEN or (open and rgb(255, 170, 40) or rgb(60, 55, 75))
+		n.stroke.Color = (open and not cleared) and YELLOW or INK
+		n.mark.Visible = cleared
+		n.num.TextTransparency = open and 0 or 0.5
+		local u = c.Unlock[i]
+		if u then
+			n.reward.Image = Art.Type[u] or ""
+			n.reward.ImageColor3 = cleared and Color3.new(1, 1, 1) or rgb(30, 25, 45)
+		end
+		local ln = self.storyNodes[-i]
+		if ln then
+			ln.BackgroundColor3 = i < done + 1 and GREEN or INK
+		end
+	end
+	self.storyHint.Text = owned and (done >= 7 and "ぜんぶ クリア！ もう一度 あそぶことも できるよ" or "光っている ステージを えらぼう") or "この ミュータントは まだ つかえない"
+end
+
+function UI:_pickStage(i: number)
+	local c = StoryConfig.get(self.storyChapter)
+	if not c then
+		return
+	end
+	local done = self.storyProg[c.Id] or 0
+	if i > done + 1 then
+		self.ctx.fx:play("click", 0.7)
+		self:notice("まえの ステージを クリアしよう", Art.UI.ic.warn)
+		return
+	end
+	self.ctx.fx:play("click")
+	local st = c.Stages[i]
+	self.storyWin.Visible = false
+	self:talkShow(c.Id, ("%d. %s"):format(i, st.Title), st.Lines, true, function()
+		self:_call("storyStart", c.Id, i)
+	end, function()
+		self:openStory()
+	end)
+end
+
+-- かいわを 出す（withFight … さいごに たたかう ボタン）
+function UI:talkShow(chapter: string, title: string?, lines: { any }, withFight: boolean, onGo: (() -> ())?, onQuit: (() -> ())?)
+	self.talkState = { chapter = chapter, lines = lines, i = 0, fight = withFight, onGo = onGo, onQuit = onQuit, title = title }
+	self.talk.root.Visible = true
+	if title then
+		self:bigText(title, YELLOW, 1.2)
+	end
+	self:_talkNext()
+end
+
+function UI:_talkNext()
+	local t = self.talkState
+	if not t then
+		return
+	end
+	local T = self.talk
+	if t.typing then
+		-- 文字の とちゅうなら ぜんぶ 出す
+		t.typing = false
+		T.text.MaxVisibleGraphemes = -1
+		return
+	end
+	if t.i >= #t.lines then
+		if not t.fight then
+			T.root.Visible = false
+			if t.onGo then
+				t.onGo()
+			end
+		end
+		return
+	end
+	t.i += 1
+	local ln = t.lines[t.i]
+	T.who.Text = ln.Who
+	T.face.Image = speakerIcon(ln.Who, t.chapter)
+	T.text.Text = ln.Text
+	local last = t.i >= #t.lines
+	T.next.Visible = not (last and t.fight)
+	T.go.Visible = last and t.fight
+	T.quit.Visible = last and t.fight
+	self.ctx.fx:play("click", 1.3, 0.3)
+	-- 1文字ずつ
+	t.typing = true
+	local n = utf8.len(ln.Text) or 0
+	T.text.MaxVisibleGraphemes = 0
+	task.spawn(function()
+		for k = 1, n do
+			if not t.typing or self.talkState ~= t then
+				break
+			end
+			T.text.MaxVisibleGraphemes = k
+			task.wait(0.025)
+		end
+		if self.talkState == t then
+			t.typing = false
+			T.text.MaxVisibleGraphemes = -1
+		end
+	end)
+end
+
+-- ストーリーの しあいの あと
+function UI:storyAfter(r: any)
+	local c = StoryConfig.get(r.chapter)
+	if not c then
+		return
+	end
+	if r.won then
+		local lines = { { Who = "あなた", Text = "ステージ " .. r.stage .. " クリア！" } }
+		local who, said = string.match(r.line or "", "^(.-)「(.*)」$")
+		if who and said then
+			table.insert(lines, { Who = who, Text = said })
+		elseif r.line and r.line ~= "" then
+			table.insert(lines, { Who = "あなた", Text = r.line })
+		end
+		if r.coins and r.coins > 0 then
+			table.insert(lines, { Who = "あなた", Text = ("コイン +%d ゲット！"):format(r.coins) })
+		end
+		self:talkShow(c.Id, nil, lines, false, function()
+			if r.unlock then
+				self:showUnlock(r.unlock)
+			else
+				self:openStory()
+			end
+		end)
+	else
+		self:talkShow(c.Id, nil, { { Who = "あなた", Text = "くっ…まけた。でも つぎは かつ！ もう一回 いどもう！" } }, false, function()
+			self:openStory()
+		end)
+	end
+end
+
+function UI:showUnlock(jobId: string)
+	local jc = JobConfig.get(jobId)
+	local U = self.unlockUi
+	U.img.Image = Art.Type[jobId] or ""
+	U.name.Text = (jc and jc.Name or jobId) .. " が なかまに なった！"
+	U.desc.Text = jc and jc.Desc or ""
+	U.root.Visible = true
+	local base = U.scale:GetAttribute("Base") or 1
+	U.scale.Scale = base * 0.3
+	TweenService:Create(U.scale, TweenInfo.new(0.45, Enum.EasingStyle.Back), { Scale = base }):Play()
+	self.ctx.fx:play("cheer", 1.2, 0.8)
+	self.ctx.fx:play("charge", 1.4, 0.6)
+end
+
 ----------------------------------------------------------------- 場面の きりかえ（ロード画面）
 function UI:_buildTransition()
 	local tg = new("ScreenGui", { Name = "HeroTrans", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 50, Enabled = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, player:WaitForChild("PlayerGui"))
@@ -820,18 +1174,10 @@ function UI:transition(text: string?, hold: number?)
 	end)
 end
 
------------------------------------------------------------------ 奥義カットイン
+----------------------------------------------------------------- 奥義の 演出（バナーなし）
 function UI:_buildUltBanner()
-	-- 画面を ふさがない 小さな タグ（上の まんなか、奥義ゲージの 下）
-	local tag = new("Frame", { Name = "UltTag", Size = UDim2.fromOffset(330, 50), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, self.top + 100), BackgroundColor3 = PURPLE, Visible = false, ZIndex = 45 }, self.gui)
-	corner(tag, 25)
-	stroke(tag, 4)
-	self.ultIcon = image(tag, "", { Size = UDim2.fromOffset(44, 44), Position = UDim2.fromOffset(6, 3), ZIndex = 47 })
-	label(tag, { Size = UDim2.fromOffset(70, 26), Position = UDim2.fromOffset(52, 2), Text = "奥義！", TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 47 })
-	self.ultWho = label(tag, { Size = UDim2.fromOffset(190, 22), Position = UDim2.fromOffset(126, 5), Text = "", Font = JP2, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 47 })
-	self.ultName = label(tag, { Size = UDim2.fromOffset(266, 24), Position = UDim2.fromOffset(52, 24), Text = "", Font = Style.JP, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 47 })
-	self.ultScale = autoScale(tag, 520, 0.55, 1)
-	self.ultBar = tag
+	-- 時間停止中に 画面を 暗く
+	self.ultDim = new("Frame", { Name = "UltDim", Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(10, 0, 25), BackgroundTransparency = 1, BorderSizePixel = 0, Visible = false, ZIndex = 1 }, self.gui)
 	-- 画面の ふちが 光る（まんなかは 見える）
 	local edge = new("Frame", { Name = "UltEdge", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 44 }, self.gui)
 	local sides = {}
@@ -848,42 +1194,51 @@ function UI:_buildUltBanner()
 	self.ultSides = sides
 end
 
-function UI:ultBanner(job: string, moveName: string, isMe: boolean, who: string?)
+local function jobColor(job: string): Color3
 	local jc = JobConfig.get(job)
-	local col = jc and jc.Color or YELLOW
-	local tag = self.ultBar
-	tag.BackgroundColor3 = col:Lerp(Color3.new(0, 0, 0), 0.35)
-	self.ultIcon.Image = Art.Type[job] or ""
-	self.ultName.Text = moveName
-	self.ultWho.Text = isMe and "" or (who or "")
-	tag.Visible = true
-	tag.Rotation = -6
-	local base = self.ultScale:GetAttribute("Base") or 1
-	self.ultScale.Scale = base * 1.6
-	TweenService:Create(self.ultScale, TweenInfo.new(0.22, Enum.EasingStyle.Back), { Scale = base }):Play()
-	TweenService:Create(tag, TweenInfo.new(0.22, Enum.EasingStyle.Back), { Rotation = 0 }):Play()
-	-- ふちの 光
+	return jc and jc.Color or YELLOW
+end
+
+-- 時間停止：画面が 暗くなり、ふちが 光る
+function UI:ultFreeze(job: string, dur: number)
+	local col = jobColor(job)
+	local token = {}
+	self.ultToken = token
+	local d = self.ultDim
+	d.Visible = true
+	d.BackgroundTransparency = 1
+	TweenService:Create(d, TweenInfo.new(0.12), { BackgroundTransparency = 0.55 }):Play()
+	self.ultEdge.Visible = true
+	for _, f in self.ultSides do
+		f.BackgroundColor3 = col:Lerp(Color3.new(1, 1, 1), 0.2)
+		f.BackgroundTransparency = 0.2
+	end
+	task.delay(dur, function()
+		if self.ultToken == token then
+			TweenService:Create(d, TweenInfo.new(0.25), { BackgroundTransparency = 1 }):Play()
+		end
+	end)
+end
+
+-- はなった しゅんかん：白く 光って ふちが きえていく
+function UI:ultRelease(job: string)
+	local col = jobColor(job)
+	local token = {}
+	self.ultToken = token
+	TweenService:Create(self.ultDim, TweenInfo.new(0.2), { BackgroundTransparency = 1 }):Play()
 	self.ultEdge.Visible = true
 	for _, f in self.ultSides do
 		f.BackgroundColor3 = col:Lerp(Color3.new(1, 1, 1), 0.25)
 		f.BackgroundTransparency = 0
 		TweenService:Create(f, TweenInfo.new(0.7, Enum.EasingStyle.Quad), { BackgroundTransparency = 1 }):Play()
 	end
-	self.flash.BackgroundTransparency = 0.8
-	TweenService:Create(self.flash, TweenInfo.new(0.2), { BackgroundTransparency = 1 }):Play()
-	local token = {}
-	self.ultToken = token
-	task.delay(1.1, function()
-		if self.ultToken ~= token then
-			return
+	self.flash.BackgroundTransparency = 0.7
+	TweenService:Create(self.flash, TweenInfo.new(0.25), { BackgroundTransparency = 1 }):Play()
+	task.delay(0.75, function()
+		if self.ultToken == token then
+			self.ultEdge.Visible = false
+			self.ultDim.Visible = false
 		end
-		TweenService:Create(self.ultScale, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0 }):Play()
-		task.delay(0.13, function()
-			if self.ultToken == token then
-				tag.Visible = false
-				self.ultEdge.Visible = false
-			end
-		end)
 	end)
 end
 
@@ -892,14 +1247,19 @@ function UI:_buildHud()
 	local hud = new("Frame", { Size = UDim2.new(1, -20, 0, 126), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -6), BackgroundTransparency = 1 }, self.gui)
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10), HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Bottom, SortOrder = Enum.SortOrder.LayoutOrder }, hud)
 	self.hud = hud
-	-- じぶんの 奥義ゲージ（上の まんなか、タイマーの 下）
-	local um = image(self.gui, Art.UI.meter, { Name = "UltMeter", Size = UDim2.fromOffset(300, 45), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, self.top + 52), ScaleType = Enum.ScaleType.Stretch, Visible = false, ZIndex = 3 })
-	local track = new("Frame", { Size = UDim2.fromScale(0.71, 0.36), Position = UDim2.fromScale(0.145, 0.31), BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 3 }, um)
-	self.ultFill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = YELLOW, BorderSizePixel = 0, ZIndex = 3 }, track)
-	new("UIGradient", { Color = ColorSequence.new(rgb(255, 210, 40), rgb(130, 255, 90)) }, self.ultFill)
-	self.ultLabel = label(um, { Size = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Text = "奥義", Font = JP2, ZIndex = 4 })
-	self.ultMeter = um
-	autoScale(um, 520, 0.55, 1)
+	-- PC：右下に 奥義アイコン（まわりが ゲージ）
+	if not UserInputService.TouchEnabled then
+		local box = new("Frame", { Name = "UltBox", Size = UDim2.fromOffset(120, 120), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16, 1, -16), BackgroundTransparency = 1, Visible = false, ZIndex = 3 }, self.gui)
+		autoScale(box, 700, 0.6, 1)
+		self:_ultRing(box, UDim2.fromScale(0.5, 0.5), 116)
+		local ic = image(box, Art.Icon.burst, { Size = UDim2.fromOffset(84, 84), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 5 })
+		local key = new("Frame", { Size = UDim2.fromOffset(32, 32), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -10, 1, -10), BackgroundColor3 = INK, ZIndex = 6 }, box)
+		corner(key, 8)
+		stroke(key, 2, YELLOW)
+		label(key, { Size = UDim2.fromScale(1, 1), Text = "L", Font = EN, ZIndex = 7 })
+		self.ultBtn = ic
+		self.ultMeter = box
+	end
 	local sc = new("UIScale", {}, hud)
 	local function fit()
 		local vp = workspace.CurrentCamera.ViewportSize
@@ -1036,19 +1396,57 @@ function UI:_buildTouch()
 		end
 	end)
 	ult.ImageTransparency = 0.6
+	ult.ZIndex = 5
+	self:_ultRing(holder, UDim2.fromOffset(84, 74), 112)
 	self.ultBtn = ult
 	self.touch = tg
 end
 
+-- 奥義ボタンを ぐるっと かこむ ゲージ（つぶを ならべた わ）
+local RING_N = 30
+function UI:_ultRing(parent: Instance, pos: UDim2, d: number)
+	local box = new("Frame", { Name = "UltRing", Size = UDim2.fromOffset(d, d), AnchorPoint = Vector2.new(0.5, 0.5), Position = pos, BackgroundTransparency = 1, ZIndex = 2 }, parent)
+	local track = new("Frame", { Size = UDim2.new(1, -4, 1, -4), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = rgb(20, 10, 35), BackgroundTransparency = 0.35, ZIndex = 2 }, box)
+	corner(track, d)
+	stroke(track, 3)
+	local r = d / 2 - 9
+	local segs = {}
+	for i = 1, RING_N do
+		local a = (i - 0.5) / RING_N * math.pi * 2
+		local sg = new("Frame", {
+			Size = UDim2.fromOffset(math.max(5, d * 0.06), math.max(10, d * 0.13)),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(0.5, math.sin(a) * r, 0.5, -math.cos(a) * r),
+			Rotation = math.deg(a),
+			BackgroundColor3 = rgb(70, 60, 90),
+			BorderSizePixel = 0,
+			ZIndex = 3,
+		}, box)
+		corner(sg, 3)
+		table.insert(segs, sg)
+	end
+	self.ultRings = self.ultRings or {}
+	table.insert(self.ultRings, { box = box, segs = segs })
+end
+
 function UI:setMeter(m: number)
 	local full = m >= 100
-	if self.ultFill then
-		self.ultFill.Size = UDim2.fromScale(math.clamp(m / 100, 0, 1), 1)
-		self.ultLabel.Text = full and "奥義 OK!" or ("奥義 %d%%"):format(math.floor(m))
-		self.ultLabel.TextColor3 = full and YELLOW or Color3.new(1, 1, 1)
-		if full then
-			self.ultFill.BackgroundColor3 = Color3.fromHSV((os.clock() * 0.8) % 1, 0.5, 1)
+	local lit = math.floor(math.clamp(m / 100, 0, 1) * RING_N + 1e-6)
+	local t = os.clock()
+	for _, R in self.ultRings or {} do
+		for i, sg in R.segs do
+			if full then
+				sg.BackgroundColor3 = Color3.fromHSV((t * 0.9 + i / RING_N) % 1, 0.55, 1)
+				sg.BackgroundTransparency = 0
+			elseif i <= lit then
+				sg.BackgroundColor3 = rgb(255, 205, 40):Lerp(rgb(120, 255, 90), i / RING_N)
+				sg.BackgroundTransparency = 0
+			else
+				sg.BackgroundColor3 = rgb(70, 60, 90)
+				sg.BackgroundTransparency = 0.3
+			end
 		end
+		R.box.Rotation = full and (t * 90) % 360 or 0
 	end
 	if self.ultBtn then
 		self.ultBtn.ImageTransparency = full and 0 or 0.65
@@ -1098,6 +1496,9 @@ function UI:showResults(info: any)
 		end
 	end
 	self.resTitle.Text = myRank == 1 and "YOU WIN!" or "RESULTS"
+	if info.story then
+		self.resTitle.Text = info.story.won and "STAGE CLEAR!" or "TRY AGAIN"
+	end
 	self.resTitle.TextColor3 = myRank == 1 and YELLOW or GREEN
 	local why = info.why == "time" and "タイムアップ" or "けっちゃく"
 	self.resSub.Text = (info.stageName or "") .. " ・ " .. why

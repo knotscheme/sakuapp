@@ -137,7 +137,40 @@ if ui then
 		Style.icon(b, nil); assert(not b:FindFirstChild("Ic").Visible)
 		b:Destroy()
 	end)
-	try("ult banner", function() ui:ultBanner("magnet", "グラビティ・クラッシュ", false, "B") end)
+	try("ult freeze/release", function()
+		ui:ultFreeze("magnet", 0.3); assert(ui.ultDim.Visible)
+		ui:ultRelease("magnet")
+		ctx.fx:ultFreeze(nil, "beast", 0.3)
+	end)
+	try("ult ring", function()
+		assert(ui.ultRings and #ui.ultRings >= 1, "no ring")
+		ui:setMeter(50)
+		local lit = 0
+		for _, sg in ui.ultRings[1].segs do if sg.BackgroundTransparency == 0 then lit += 1 end end
+		assert(lit == 15, "lit " .. lit)
+		ui:setMeter(100); ui:setMeter(0)
+	end)
+	try("story ui", function()
+		ui:setOwnedJobs({ beast = true, flame = true, magnet = true })
+		ui:setStory({ beast = 2 })
+		ui:openStory(); assert(ui.storyWin.Visible)
+		ui:_showChapter("beast")
+		assert(ui.storyNodes[1].mark.Visible and not ui.storyNodes[3].mark.Visible)
+		ui:_pickStage(5) -- locked
+		assert(ui.storyWin.Visible, "locked stage opened")
+		local went = false
+		ui:talkShow("beast", "3. test", { { Who = "あなた", Text = "テスト" }, { Who = "Dr.ヌル", Text = "ふはは" } }, true, function() went = true end)
+		ui:_talkNext(); ui:_talkNext(); ui:_talkNext()
+		assert(ui.talk.go.Visible, "no fight button")
+		ui.talk.root.Visible = false
+		ui:storyAfter({ chapter = "beast", stage = 3, won = true, first = true, coins = 80, unlock = "plant", line = "あなた「やった」" })
+		for _ = 1, 8 do ui:_talkNext() end
+		assert(ui.unlockUi.root.Visible, "no unlock")
+		ui.unlockUi.root.Visible = false
+		ui:storyAfter({ chapter = "flame", stage = 1, won = false })
+		for _ = 1, 4 do ui:_talkNext() end
+		ui:closeAll()
+	end)
 	try("big/notice/feed", function()
 		ui:bigText("FIGHT!"); ui:notice("hello"); ui:error("NO_COINS")
 		ui:feedKO({ name = "A", byName = "B" }); ui:feedKO({ name = "A" })
@@ -193,10 +226,10 @@ local cctx
 try("ClientInit runs", function() cctx = __req("ClientInit") end)
 if cctx then
 	local H = __fakeNet.handlers
-	for _, n in { "ProfileChanged", "Fighters", "Swing", "HitFx", "Launch", "Proj", "KO", "Respawn", "MatchState", "Rooms", "MyRoom", "Results", "Notice", "Dbg" } do
+	for _, n in { "ProfileChanged", "Fighters", "Swing", "HitFx", "Launch", "Proj", "KO", "Respawn", "MatchState", "Rooms", "MyRoom", "Results", "Notice", "Dbg", "UltFreeze" } do
 		try("handler " .. n, function() assert(H[n], "missing") end)
 	end
-	for _, m in { "selectJob", "refreshRooms", "roomCreate", "roomJoin", "roomLeave", "roomReady", "roomStart", "buyAura", "equipAura", "setMusic", "tutorialDone", "updateGates", "onUlt" } do
+	for _, m in { "selectJob", "refreshRooms", "roomCreate", "roomJoin", "roomLeave", "roomReady", "roomStart", "buyAura", "equipAura", "setMusic", "tutorialDone", "updateGates", "onUlt", "ultFreeze", "storyStart" } do
 		try("ctx." .. m, function() assert(type(cctx[m]) == "function", "missing") end)
 	end
 	try("fire HitFx", function() H.HitFx({ pos = Vector3.new(0, 62, 0), victim = -1, attacker = 1, pct = 30, power = 80, heavy = true, fx = "slash", job = "beast", dir = Vector3.new(1, 0.3, 0) }) end)
@@ -239,6 +272,33 @@ if cctx then
 		rig:Destroy()
 		local str = table.concat(got, ",")
 		assert(str == "attack,attack2,attack3,attack,attack,attack,side:-1,true", str)
+	end)
+	try("time stop", function()
+		local fc = cctx.fighter
+		local rig = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+		rig.Parent = workspace
+		local old = __LP.Character
+		__LP.Character = rig
+		local root = rig.HumanoidRootPart
+		fc.busyUntil = 0
+		H.UltFreeze({ id = -5, job = "flame", dur = 0.3 })
+		assert(root.Anchored, "not anchored")
+		assert(fc.busyUntil > os.clock() + 0.2, "busy not shifted")
+		task.wait(0.45)
+		assert(not root.Anchored, "still anchored")
+		-- じぶんの 奥義
+		fc.frozen = false; fc.busyUntil = 0; fc.stunUntil = 0; fc.lastKey = nil
+		fc.ctx.state.job = "beast"
+		fc:_tryAttack("ult")
+		assert(root.Anchored and fc.lastKey == "ult", "own ult not frozen")
+		task.wait(1.2)
+		assert(not root.Anchored, "own ult stuck")
+		__LP.Character = old
+		rig:Destroy()
+	end)
+	try("fire MatchState results", function() H.MatchState({ state = "results", t = 0.2 }); assert(cctx.fighter.frozen); H.MatchState({ state = "lobby" }); assert(not cctx.fighter.frozen) end)
+	try("fire Results story", function()
+		H.Results({ myId = 1, why = "last", stageName = "x", rows = {}, story = { chapter = "beast", stage = 1, won = true, coins = 25 } })
 	end)
 	try("fire Profile", function() H.ProfileChanged({ Coins = 10, Job = "flame", Settings = { Music = false }, Tutorial = true, OwnedAuras = { none = true }, Aura = "none" }) end)
 end

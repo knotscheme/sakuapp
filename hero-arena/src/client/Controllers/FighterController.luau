@@ -228,6 +228,33 @@ function FC:_tryAttack(key: string)
 		self.hoverUntil = now + d
 		self.hoverDamp = mv.Lunge and 1 or 0.85
 	end
+	-- サーバーへ さきに 送る（見た目で エラーが 出ても こうげきは とどく）
+	self.ctx.net:send("Attack", key, self.facing, self.seq)
+	if key == "ult" then
+		-- 奥義：時間が 止まって オーラを ためてから はなつ
+		local F = JobConfig.Ult.Freeze
+		self.ctx.state.meter = 0
+		self:timeStop(F)
+		self.busyUntil = os.clock() + F + JobConfig.total(mv)
+		self.lastEnd = self.busyUntil
+		self.hoverUntil = 0
+		pcall(function()
+			self.ctx:ultFreeze(player.UserId, self.ctx.state.job, player.Character, F)
+		end)
+		task.delay(F, function()
+			local _, _, r = self:parts()
+			if r then
+				self:_launchSelf(mv, r)
+				self:_swingFx(key, mv, r)
+			end
+		end)
+		return
+	end
+	self:_launchSelf(mv, root)
+	self:_swingFx(key, mv, root)
+end
+
+function FC:_launchSelf(mv: any, root: BasePart)
 	local v = root.AssemblyLinearVelocity
 	if mv.Lunge then
 		root.AssemblyLinearVelocity = Vector3.new(mv.Lunge * self.facing, math.max(v.Y, 0), 0)
@@ -236,8 +263,9 @@ function FC:_tryAttack(key: string)
 		root.AssemblyLinearVelocity = Vector3.new(mv.SelfVel.X * self.facing, mv.SelfVel.Y, 0)
 		self.airJumps = 0
 	end
-	-- サーバーへ さきに 送る（見た目で エラーが 出ても こうげきは とどく）
-	self.ctx.net:send("Attack", key, self.facing, self.seq)
+end
+
+function FC:_swingFx(key: string, mv: any, root: BasePart)
 	local ok, err = pcall(function()
 		Pose.play(player.Character, mv.Fx or "punch", mv.Startup, mv.Active, mv.Recovery)
 		self.ctx.fx:swing(root.Position, self.ctx.state.job, key, self.facing, player.Character)
@@ -246,9 +274,51 @@ function FC:_tryAttack(key: string)
 		warn("[FX] " .. tostring(err))
 	end
 	if key == "ult" then
-		self.ctx.state.meter = 0
 		self.ctx:onUlt(player.UserId, self.ctx.state.job, player.Character)
 	end
+end
+
+-- 奥義の 時間停止：その場で 止まり、タイマーを ずらす
+function FC:timeStop(dur: number)
+	local _, hum, root = self:parts()
+	local now = os.clock()
+	self.busyUntil = math.max(self.busyUntil, now) + dur
+	if self.stunUntil > now then
+		self.stunUntil += dur
+	end
+	if self.invulnUntil > now then
+		self.invulnUntil += dur
+	end
+	if (self.hoverUntil or 0) > now then
+		self.hoverUntil += dur
+	end
+	self.buffer = nil
+	if not root or root.Anchored then
+		return
+	end
+	local v, w = root.AssemblyLinearVelocity, root.AssemblyAngularVelocity
+	root.Anchored = true
+	local token = {}
+	self.stopToken = token
+	self.stopLaunch = nil
+	task.delay(dur, function()
+		if self.stopToken ~= token or not root.Parent then
+			return
+		end
+		root.Anchored = false
+		-- 止まって いる あいだに 当たったら そちらを つかう
+		local l = self.stopLaunch
+		self.stopLaunch = nil
+		if l then
+			root.AssemblyLinearVelocity = l
+		else
+			root.AssemblyLinearVelocity = v
+			root.AssemblyAngularVelocity = w
+		end
+		if hum and hum.Parent then
+			hum:ChangeState(self.launched and Enum.HumanoidStateType.Physics or Enum.HumanoidStateType.Freefall)
+		end
+	end)
 end
 
 -- タッチの ジャンプボタン（Roblox の ボタンの かわり）
@@ -425,6 +495,9 @@ function FC:onLaunch(info: any)
 	self.airJumps = MV.MaxAirJumps
 	hum.PlatformStand = true
 	local vel: Vector3 = info.vel
+	if root.Anchored and self.stopToken then
+		self.stopLaunch = Vector3.new(vel.X, vel.Y, 0)
+	end
 	root.AssemblyLinearVelocity = Vector3.new(vel.X, vel.Y, 0)
 	root.AssemblyAngularVelocity = Vector3.new(0, 0, (vel.X > 0 and -1 or 1) * math.min(20, vel.Magnitude / 6))
 end

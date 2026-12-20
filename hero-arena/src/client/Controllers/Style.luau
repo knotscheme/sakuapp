@@ -278,7 +278,7 @@ function Style.window(parent: Instance, title: string, w: number, h: number, ico
 		new("ImageLabel", { Name = "Icon", BackgroundTransparency = 1, Image = icon, Size = UDim2.fromOffset(58, 58), Position = UDim2.fromOffset(18, 4), ZIndex = 43 }, head)
 	end
 	new("UIStroke", { Thickness = 3, Color = Style.INK }, tl)
-	local close = Style.roundButton(win, "✕", Style.RED, { Size = UDim2.fromOffset(46, 42), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 14, 0, -18), ZIndex = 44 })
+	local close = Style.roundButton(win, "X", Style.RED, { Size = UDim2.fromOffset(46, 42), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 14, 0, -18), ZIndex = 44 })
 	close.Activated:Connect(function()
 		win.Visible = false
 	end)
