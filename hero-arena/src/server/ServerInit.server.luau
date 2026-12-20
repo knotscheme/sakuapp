@@ -103,6 +103,20 @@ rooms = RoomService.new({
 
 local LOBBY, LC, LS = FighterService.lobby()
 
+-- 遠くの 背景を すこし ぼかす（手前の キャラが 見やすく なる）
+do
+	local Lighting = game:GetService("Lighting")
+	if not Lighting:FindFirstChild("HA_DoF") then
+		local dof = Instance.new("DepthOfFieldEffect")
+		dof.Name = "HA_DoF"
+		dof.FocusDistance = 40
+		dof.InFocusRadius = 40
+		dof.FarIntensity = 0.3
+		dof.NearIntensity = 0
+		dof.Parent = Lighting
+	end
+end
+
 -- キャラの じゅんび（毎回 出るたび）
 local function setupCharacter(plr: Player, char: Model)
 	local f = fighters:get(plr)

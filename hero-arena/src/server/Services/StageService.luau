@@ -96,7 +96,19 @@ local function backdrop(f: Folder, center: Vector3, image: string)
 	img.BackgroundTransparency = 1
 	img.Image = image
 	img.ScaleType = Enum.ScaleType.Crop
+	-- 背景は 暗めに（黒を 乗算）して、キャラと 足場を 目立たせる
+	img.ImageColor3 = Color3.fromRGB(150, 145, 175)
 	img.Parent = sg
+	-- 下の ほう（キャラが いる あたり）を さらに 暗く
+	local shade = Instance.new("Frame")
+	shade.Size = UDim2.fromScale(1, 1)
+	shade.BackgroundColor3 = Color3.fromRGB(8, 4, 20)
+	shade.BorderSizePixel = 0
+	shade.Parent = sg
+	local g = Instance.new("UIGradient")
+	g.Rotation = 90
+	g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.45, 0.9), NumberSequenceKeypoint.new(1, 0.5) })
+	g.Parent = shade
 	return p
 end
 
