@@ -1636,11 +1636,15 @@ function UI:_buildTransition()
 	local wipe = image(bg, Art.UI.wipe, { Size = UDim2.fromScale(0.9, 0.42), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(-0.6, 0.5), ScaleType = Enum.ScaleType.Fit, ZIndex = 2 })
 	local t = label(wipe, { Size = UDim2.fromScale(0.5, 0.3), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Text = "", Font = Style.JP, Rotation = -8, ZIndex = 3, TextStrokeTransparency = 1 })
 	new("UIStroke", { Thickness = 4, Color = INK }, t)
-	self.trans = { gui = tg, bg = bg, art = art, wipe = wipe, text = t }
+	-- ストーリー：その編の キャラを 大きく
+	local char = image(bg, "", { Size = UDim2.fromScale(0.62, 1.05), AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(1.02, 1.03), ScaleType = Enum.ScaleType.Fit, ImageTransparency = 1, ZIndex = 1 })
+	local chap = label(bg, { Size = UDim2.fromScale(0.42, 0.1), AnchorPoint = Vector2.new(0, 0), Position = UDim2.fromScale(0.04, 0.08), Text = "", Font = Style.JP, TextXAlignment = Enum.TextXAlignment.Left, Rotation = -4, ZIndex = 3, TextTransparency = 1, TextStrokeTransparency = 1 })
+	local chapStroke = new("UIStroke", { Thickness = 4, Color = INK, Transparency = 1 }, chap)
+	self.trans = { gui = tg, bg = bg, art = art, wipe = wipe, text = t, char = char, chap = chap, chapStroke = chapStroke }
 end
 
 -- きりかえの ときに 一瞬 ロード画面を はさむ（テレポートを かくす）
-function UI:transition(text: string?, hold: number?)
+function UI:transition(text: string?, hold: number?, chapter: string?)
 	local T = self.trans
 	if not T then
 		return
@@ -1648,6 +1652,18 @@ function UI:transition(text: string?, hold: number?)
 	local token = {}
 	self.transToken = token
 	T.text.Text = text or ""
+	-- ストーリーは その編の ロード画面（専用の 絵が なければ キャラの 絵を 大きく）
+	local storyArt = chapter and Art.Story[chapter]
+	local charArt = chapter and not storyArt and Art.Char[chapter]
+	T.art.Image = storyArt or Art.UI.loading
+	T.char.Image = charArt or ""
+	T.char.ImageTransparency = 1
+	local chc = chapter and StoryConfig.get(chapter)
+	local cjc = chapter and JobConfig.get(chapter)
+	T.chap.Text = chc and chc.Title or ""
+	T.chap.TextColor3 = cjc and cjc.Color or YELLOW
+	T.chap.TextTransparency = 1
+	T.chapStroke.Transparency = 1
 	T.gui.Enabled = true
 	T.bg.BackgroundTransparency = 1
 	T.art.ImageTransparency = 1
@@ -1655,7 +1671,15 @@ function UI:transition(text: string?, hold: number?)
 	T.text.TextTransparency = 0
 	T.wipe.Position = UDim2.fromScale(-0.6, 0.5)
 	TweenService:Create(T.bg, TweenInfo.new(0.12), { BackgroundTransparency = 0 }):Play()
-	TweenService:Create(T.art, TweenInfo.new(0.12), { ImageTransparency = 0.15 }):Play()
+	TweenService:Create(T.art, TweenInfo.new(0.12), { ImageTransparency = charArt and 0.72 or 0.15 }):Play()
+	if charArt then
+		T.char.Position = UDim2.fromScale(1.12, 1.03)
+		TweenService:Create(T.char, TweenInfo.new(0.3, Enum.EasingStyle.Back), { ImageTransparency = 0, Position = UDim2.fromScale(1.02, 1.03) }):Play()
+	end
+	if chapter then
+		TweenService:Create(T.chap, TweenInfo.new(0.2), { TextTransparency = 0 }):Play()
+		TweenService:Create(T.chapStroke, TweenInfo.new(0.2), { Transparency = 0 }):Play()
+	end
 	TweenService:Create(T.wipe, TweenInfo.new(0.22, Enum.EasingStyle.Back), { Position = UDim2.fromScale(0.5, 0.5) }):Play()
 	self.ctx.fx:play("swing", 0.8, 0.6)
 	task.delay(0.22 + (hold or 0.6), function()
@@ -1665,6 +1689,9 @@ function UI:transition(text: string?, hold: number?)
 		TweenService:Create(T.wipe, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = UDim2.fromScale(1.6, 0.5) }):Play()
 		TweenService:Create(T.bg, TweenInfo.new(0.3), { BackgroundTransparency = 1 }):Play()
 		TweenService:Create(T.art, TweenInfo.new(0.3), { ImageTransparency = 1 }):Play()
+		TweenService:Create(T.char, TweenInfo.new(0.3), { ImageTransparency = 1 }):Play()
+		TweenService:Create(T.chap, TweenInfo.new(0.3), { TextTransparency = 1 }):Play()
+		TweenService:Create(T.chapStroke, TweenInfo.new(0.3), { Transparency = 1 }):Play()
 		task.delay(0.32, function()
 			if self.transToken == token then
 				T.gui.Enabled = false

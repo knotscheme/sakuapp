@@ -468,7 +468,7 @@ end)
 
 net:on("MatchState", function(info: any)
 	if info.state == "countdown" then
-		ui:transition(tostring(info.stageName or "FIGHT"), 0.5)
+		ui:transition(tostring(info.stageName or "FIGHT"), info.chapter and 1.1 or 0.5, info.chapter)
 		ui:setMode("match")
 		ctx.fighter:setFrozen(true, (info.t or 3) + 0.6)
 		ctx.fighter:setCenter(info.center)

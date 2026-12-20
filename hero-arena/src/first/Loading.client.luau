@@ -6,7 +6,7 @@ local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local TweenService = game:GetService("TweenService")
 local ContentProvider = game:GetService("ContentProvider")
 
-local IMG = "rbxassetid://89851410038569"
+local IMG = "rbxassetid://86682696566211"
 local BANNER = "rbxassetid://116538816389871"
 local WIPE = "rbxassetid://125774653468165"
 local INK = Color3.fromRGB(20, 10, 30)
@@ -35,7 +35,7 @@ local shade = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Co
 new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.6, 0.9), NumberSequenceKeypoint.new(1, 0.15) }) }, shade)
 
 -- タイトル
-local title = new("Frame", { Size = UDim2.fromOffset(440, 168), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 24), BackgroundTransparency = 1 }, bg)
+local title = new("Frame", { Size = UDim2.fromOffset(300, 115), AnchorPoint = Vector2.new(0, 0), Position = UDim2.new(0, 14, 0, 12), BackgroundTransparency = 1 }, bg)
 local tsc = new("UIScale", {}, title)
 new("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = BANNER, ScaleType = Enum.ScaleType.Fit, Rotation = -2 }, title)
 new("TextLabel", { Size = UDim2.fromScale(0.6, 0.3), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.4), BackgroundTransparency = 1, Text = "MUTANT BRAWL", Font = Enum.Font.Bangers, TextScaled = true, TextColor3 = Color3.fromRGB(120, 40, 200), Rotation = -2 }, title)

@@ -24,6 +24,8 @@ local Art = {
 		galaxy = "rbxassetid://93437744201010",
 		shadow = "rbxassetid://139988822445770",
 	},
+	-- ストーリー編ごとの ロード画面（16:9、なければ Char を 大きく 出す）
+	Story = {} :: { [string]: string },
 	-- キャラの イラスト（ガチャ・えらぶ 画面）
 	Char = {
 		magnet = "rbxassetid://91118166764358",
@@ -94,7 +96,7 @@ local Art = {
 			"rbxassetid://81175939224520", -- 黄
 			"rbxassetid://102198949491218", -- 緑
 		},
-		loading = "rbxassetid://89851410038569",
+		loading = "rbxassetid://86682696566211",
 		wipe = "rbxassetid://125774653468165",
 		-- 絵文字の かわりの 小さな アイコン
 		storyBg = "rbxassetid://78871843160953",

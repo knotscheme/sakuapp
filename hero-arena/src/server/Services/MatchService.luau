@@ -192,7 +192,7 @@ function MatchService:start(players: { any }, opts: any?): Match?
 		end
 	end
 	if self.net then
-		self.net:fireList(m.humans, "MatchState", { state = "countdown", t = M.Countdown, time = opts.time or M.Time, stageId = stage.Id, stageName = opts.title or stage.Name, center = center, slot = slot, story = opts.story ~= nil })
+		self.net:fireList(m.humans, "MatchState", { state = "countdown", t = M.Countdown, time = opts.time or M.Time, stageId = stage.Id, stageName = opts.title or stage.Name, center = center, slot = slot, story = opts.story ~= nil, chapter = opts.story and opts.story.chapter or nil })
 	end
 	self.fighters:markDirty(slot)
 	return m
