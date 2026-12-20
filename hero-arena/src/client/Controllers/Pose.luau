@@ -1,51 +1,183 @@
 --!strict
--- うでを ふる（手作りの かんたんアニメ）。肩の Motor6D の C0 を 一時的に まわす。
--- 見た目だけ（その人の 画面で うごかす）。だれのキャラでも 使える。
+-- わざの 全身ポーズ（手作りの かんたんアニメ）。
+-- 関節の Transform を、Roblox の アニメの あとに 毎フレーム 上書きする。
+-- 新しい関節（AnimationConstraint）でも、むかしの Motor6D でも うごく。見た目だけ。
 local RunService = game:GetService("RunService")
 
 local Pose = {}
 
--- わざの 見た目 → { 右うで(はじめ, おわり), 左うで(はじめ, おわり) }（度。前に あげるのが +）
-local CURVES: { [string]: { number } } = {
-	slash = { 150, -30, 20, 20 },
-	slashUp = { -10, 175, 10, 10 },
-	punch = { 10, 95, -20, -30 },
-	punchUp = { -10, 175, 0, 0 },
-	repel = { 20, 95, 20, 95 },
-	magic = { 40, 95, 0, 0 },
-	burst = { 30, 100, 30, 100 },
-	pillar = { 60, 175, 60, 175 },
-	fireball = { 30, 95, 0, 0 },
-	pull = { 100, 60, 100, 60 },
-	dash = { 60, 80, 60, 80 },
-	ultBeast = { 170, -40, 170, -40 },
-	ultFlame = { 175, 100, 175, 100 },
-	ultMagnet = { 90, 100, 90, 100 },
+-- 角度は 度。R15 の X 回転：うで・あし は + で 前へ、ひじ は + で まげる、
+-- ひざ は - で まげる、こし（Waist）は - で 前かがみ。Y は ひねり。
+type JointPose = { [string]: { number } } -- 関節名 → { x, y, z }
+type Move = { wind: JointPose, hit: JointPose }
+
+local M: { [string]: Move } = {
+	-- パンチ（ジャブ）
+	punch = {
+		wind = { RS = { -20, 0, 0 }, RE = { 100, 0, 0 }, LS = { 50, 0, 0 }, LE = { 100, 0, 0 }, W = { 0, 30, 0 }, RH = { 15, 0, 0 }, RK = { -20, 0, 0 } },
+		hit = { RS = { 95, 0, 0 }, RE = { 0, 0, 0 }, LS = { 30, 0, 0 }, LE = { 110, 0, 0 }, W = { -12, -35, 0 }, LH = { 25, 0, 0 }, RH = { -15, 0, 0 } },
+	},
+	-- アッパー
+	punchUp = {
+		wind = { RS = { -30, 0, 0 }, RE = { 110, 0, 0 }, LS = { 40, 0, 0 }, LE = { 100, 0, 0 }, W = { -20, 20, 0 }, RH = { 40, 0, 0 }, LH = { 40, 0, 0 }, RK = { -60, 0, 0 }, LK = { -60, 0, 0 } },
+		hit = { RS = { 175, 0, 0 }, RE = { 10, 0, 0 }, LS = { 20, 0, 0 }, LE = { 90, 0, 0 }, W = { 18, -25, 0 }, RH = { 0, 0, 0 }, LH = { -10, 0, 0 } },
+	},
+	-- 爪で ひっかく（ななめ下へ ふりぬく）
+	slash = {
+		wind = { RS = { 165, 0, 0 }, RE = { 40, 0, 0 }, LS = { 30, 0, 0 }, W = { 10, 40, 0 }, RH = { 10, 0, 0 } },
+		hit = { RS = { -30, 0, 0 }, RE = { 10, 0, 0 }, LS = { 70, 0, 0 }, LE = { 60, 0, 0 }, W = { -28, -40, 0 }, LH = { 35, 0, 0 }, LK = { -30, 0, 0 }, RH = { -20, 0, 0 } },
+	},
+	-- 下から 上へ ひっかく
+	slashUp = {
+		wind = { RS = { -40, 0, 0 }, LS = { -40, 0, 0 }, W = { -30, 0, 0 }, RH = { 50, 0, 0 }, LH = { 50, 0, 0 }, RK = { -70, 0, 0 }, LK = { -70, 0, 0 } },
+		hit = { RS = { 180, 0, 0 }, LS = { 170, 0, 0 }, RE = { 10, 0, 0 }, LE = { 10, 0, 0 }, W = { 22, 0, 0 }, RH = { -15, 0, 0 }, LH = { 20, 0, 0 } },
+	},
+	-- とびかかり（りょううでを 前へ）
+	dash = {
+		wind = { RS = { -60, 0, 0 }, LS = { -60, 0, 0 }, W = { -25, 0, 0 }, RH = { 45, 0, 0 }, LH = { 45, 0, 0 }, RK = { -70, 0, 0 }, LK = { -70, 0, 0 } },
+		hit = { RS = { 100, 0, 0 }, LS = { 100, 0, 0 }, RE = { 20, 0, 0 }, LE = { 20, 0, 0 }, W = { -40, 0, 0 }, RH = { -40, 0, 0 }, LH = { 60, 0, 0 }, LK = { -40, 0, 0 } },
+	},
+	-- 手のひらから 火（かた手）
+	magic = {
+		wind = { RS = { 30, 0, 0 }, RE = { 120, 0, 0 }, W = { 0, 35, 0 }, LS = { 20, 0, 0 } },
+		hit = { RS = { 90, 0, 0 }, RE = { 0, 0, 0 }, W = { -10, -30, 0 }, LS = { -20, 0, 0 }, LH = { 20, 0, 0 } },
+	},
+	fireball = {
+		wind = { RS = { -50, 0, 0 }, RE = { 90, 0, 0 }, LS = { 60, 0, 0 }, W = { 10, 45, 0 }, RH = { 20, 0, 0 } },
+		hit = { RS = { 95, 0, 0 }, RE = { 0, 0, 0 }, LS = { -30, 0, 0 }, W = { -15, -40, 0 }, LH = { 30, 0, 0 }, RH = { -20, 0, 0 } },
+	},
+	-- りょう手で ドカン
+	burst = {
+		wind = { RS = { -40, 0, 0 }, LS = { -40, 0, 0 }, RE = { 90, 0, 0 }, LE = { 90, 0, 0 }, W = { 12, 0, 0 }, RH = { 25, 0, 0 }, RK = { -35, 0, 0 } },
+		hit = { RS = { 95, 0, 0 }, LS = { 95, 0, 0 }, RE = { 0, 0, 0 }, LE = { 0, 0, 0 }, W = { -20, 0, 0 }, LH = { 35, 0, 0 }, RH = { -25, 0, 0 } },
+	},
+	-- りょう手を 天へ
+	pillar = {
+		wind = { RS = { 30, 0, 0 }, LS = { 30, 0, 0 }, RE = { 100, 0, 0 }, LE = { 100, 0, 0 }, W = { -25, 0, 0 }, RH = { 40, 0, 0 }, LH = { 40, 0, 0 }, RK = { -60, 0, 0 }, LK = { -60, 0, 0 } },
+		hit = { RS = { 180, 0, 0 }, LS = { 180, 0, 0 }, W = { 20, 0, 0 } },
+	},
+	-- はじきとばす（りょう手を つきだす）
+	repel = {
+		wind = { RS = { 40, 0, 0 }, LS = { 40, 0, 0 }, RE = { 110, 0, 0 }, LE = { 110, 0, 0 }, W = { 10, 0, 0 }, RH = { 20, 0, 0 }, RK = { -30, 0, 0 } },
+		hit = { RS = { 95, 0, 0 }, LS = { 95, 0, 0 }, RE = { -5, 0, 0 }, LE = { -5, 0, 0 }, W = { -18, 0, 0 }, LH = { 35, 0, 0 }, RH = { -25, 0, 0 } },
+	},
+	-- ひきよせる（つきだして ぐっと ひく）
+	pull = {
+		wind = { RS = { 100, 0, 0 }, LS = { 100, 0, 0 }, RE = { 0, 0, 0 }, LE = { 0, 0, 0 }, W = { -15, 0, 0 }, LH = { 30, 0, 0 } },
+		hit = { RS = { 40, 0, 0 }, LS = { 40, 0, 0 }, RE = { 120, 0, 0 }, LE = { 120, 0, 0 }, W = { 18, 0, 0 }, RH = { 25, 0, 0 }, RK = { -35, 0, 0 } },
+	},
+	-- 奥義
+	ultBeast = {
+		wind = { RS = { 170, 0, 0 }, LS = { 170, 0, 0 }, RE = { 40, 0, 0 }, LE = { 40, 0, 0 }, W = { 25, 0, 0 }, RH = { 50, 0, 0 }, LH = { 50, 0, 0 }, RK = { -80, 0, 0 }, LK = { -80, 0, 0 } },
+		hit = { RS = { -40, 0, 0 }, LS = { -40, 0, 0 }, W = { -45, 0, 0 }, RH = { -40, 0, 0 }, LH = { 70, 0, 0 }, LK = { -50, 0, 0 } },
+	},
+	ultFlame = {
+		wind = { RS = { 175, 0, 0 }, LS = { 175, 0, 0 }, RE = { 20, 0, 0 }, LE = { 20, 0, 0 }, W = { 25, 0, 0 }, RH = { 20, 0, 0 }, LH = { -10, 0, 0 } },
+		hit = { RS = { 110, 0, 0 }, LS = { 110, 0, 0 }, W = { -30, 0, 0 }, RH = { 45, 0, 0 }, LH = { 45, 0, 0 }, RK = { -70, 0, 0 }, LK = { -70, 0, 0 } },
+	},
+	ultMagnet = {
+		wind = { RS = { 60, 0, 0 }, LS = { 60, 0, 0 }, RE = { 120, 0, 0 }, LE = { 120, 0, 0 }, W = { 15, 0, 0 }, RH = { 30, 0, 0 }, LH = { 30, 0, 0 }, RK = { -50, 0, 0 }, LK = { -50, 0, 0 } },
+		hit = { RS = { 100, 0, 0 }, LS = { 100, 0, 0 }, RE = { 0, 0, 0 }, LE = { 0, 0, 0 }, W = { -20, 0, 0 }, RH = { -20, 0, 0 }, LH = { 40, 0, 0 } },
+	},
 }
 
-local running: { [Model]: { conn: RBXScriptConnection, restore: () -> () } } = {}
+-- R15 の 関節（親の パーツ名 → 関節名）
+local R15 = {
+	RS = { "RightUpperArm", "RightShoulder" },
+	LS = { "LeftUpperArm", "LeftShoulder" },
+	RE = { "RightLowerArm", "RightElbow" },
+	LE = { "LeftLowerArm", "LeftElbow" },
+	W = { "UpperTorso", "Waist" },
+	RH = { "RightUpperLeg", "RightHip" },
+	LH = { "LeftUpperLeg", "LeftHip" },
+	RK = { "RightLowerLeg", "RightKnee" },
+	LK = { "LeftLowerLeg", "LeftKnee" },
+}
+-- R6（ひじ・ひざ・こしは ない）
+local R6 = {
+	RS = { "Torso", "Right Shoulder" },
+	LS = { "Torso", "Left Shoulder" },
+	RH = { "Torso", "Right Hip" },
+	LH = { "Torso", "Left Hip" },
+}
 
-local function motors(char: Model): (Motor6D?, Motor6D?, boolean)
-	local ru = char:FindFirstChild("RightUpperArm")
-	if ru then
-		local lu = char:FindFirstChild("LeftUpperArm")
-		local r = ru:FindFirstChild("RightShoulder") :: Motor6D?
-		local l = lu and lu:FindFirstChild("LeftShoulder") :: Motor6D? or nil
-		return r, l, true
+type Joint = { inst: Instance, r6: boolean, left: boolean }
+
+local function joints(char: Model): { [string]: Joint }
+	local out: { [string]: Joint } = {}
+	local r15 = char:FindFirstChild("UpperTorso") ~= nil
+	for key, path in (r15 and R15 or R6) :: { [string]: { string } } do
+		local part = char:FindFirstChild(path[1])
+		local j = part and part:FindFirstChild(path[2])
+		if j and (j:IsA("Motor6D") or j:IsA("AnimationConstraint")) then
+			out[key] = { inst = j, r6 = not r15, left = string.sub(key, 1, 1) == "L" }
+		end
 	end
-	local t = char:FindFirstChild("Torso")
-	if t then
-		return t:FindFirstChild("Right Shoulder") :: Motor6D?, t:FindFirstChild("Left Shoulder") :: Motor6D?, false
-	end
-	return nil, nil, false
+	return out
 end
 
-local function rot(r15: boolean, deg: number, left: boolean): CFrame
-	local a = math.rad(deg)
-	if r15 then
-		return CFrame.Angles(a, 0, 0)
+local function rotOf(j: Joint, v: { number }): CFrame
+	local x, y, z = math.rad(v[1]), math.rad(v[2]), math.rad(v[3])
+	if j.r6 then
+		-- R6 の かた・こしは Z が 前後
+		return CFrame.Angles(0, 0, j.left and -x or x)
 	end
-	return CFrame.Angles(0, 0, left and -a or a)
+	return CFrame.Angles(x, y, z)
+end
+
+local function lerpV(a: { number }?, b: { number }?, k: number): { number }
+	local A = a or { 0, 0, 0 }
+	local B = b or { 0, 0, 0 }
+	return { A[1] + (B[1] - A[1]) * k, A[2] + (B[2] - A[2]) * k, A[3] + (B[3] - A[3]) * k }
+end
+
+local running: { [Model]: { t0: number, mv: Move, s: number, a: number, h: number, js: { [string]: Joint } } } = {}
+local conn: RBXScriptConnection? = nil
+
+local function ease(k: number): number
+	return 1 - (1 - k) ^ 3
+end
+
+local function stepAll()
+	local now = os.clock()
+	for char, r in running do
+		if not char.Parent then
+			running[char] = nil
+			continue
+		end
+		local t = now - r.t0
+		local total = r.s + r.a + r.h
+		if t >= total then
+			running[char] = nil
+			continue
+		end
+		-- 0→wind（ふりかぶり）→hit（ふりぬき）→ しばらく のこして → 0
+		local from: JointPose, to: JointPose, k: number, weight: number = r.mv.wind, r.mv.hit, 0, 1
+		if t < r.s then
+			from, to, k = {}, r.mv.wind, ease(t / math.max(0.01, r.s))
+		elseif t < r.s + r.a then
+			k = ease((t - r.s) / math.max(0.01, r.a))
+		else
+			from, to, k = r.mv.hit, r.mv.hit, 1
+			local th = (t - r.s - r.a) / math.max(0.01, r.h)
+			-- 後半で もとに もどす
+			weight = th < 0.45 and 1 or 1 - ease((th - 0.45) / 0.55)
+		end
+		for key, j in r.js do
+			local v = lerpV(from[key], to[key], k)
+			if weight < 1 then
+				v = { v[1] * weight, v[2] * weight, v[3] * weight }
+			end
+			pcall(function()
+				local inst = j.inst :: any
+				inst.Transform = rotOf(j, v)
+			end)
+		end
+	end
+	if next(running) == nil and conn then
+		conn:Disconnect()
+		conn = nil
+	end
 end
 
 -- startup … ふりかぶる時間、active … ふりきる時間、hold … のこす時間
@@ -53,68 +185,23 @@ function Pose.play(char: Model?, fx: string, startup: number, active: number, ho
 	if not char then
 		return
 	end
-	local c = CURVES[fx] or CURVES.punch
-	local r, l, r15 = motors(char)
-	if not r then
+	local mv = M[fx] or M.punch
+	local js = joints(char)
+	if next(js) == nil then
 		return
 	end
-	local prev = running[char]
-	if prev then
-		prev.conn:Disconnect()
-		prev.restore()
-	end
-	local r0 = r.C0
-	local l0 = l and l.C0 or nil
-	local function restore()
-		pcall(function()
-			if r.Parent then
-				r.C0 = r0
-			end
-			if l and l0 and l.Parent then
-				l.C0 = l0
-			end
+	running[char] = { t0 = os.clock(), mv = mv, s = math.max(0.06, startup), a = math.max(0.06, active), h = math.max(0.15, hold), js = js }
+	if not conn then
+		-- アニメ（Animator）が 関節を 書いた あとに 上書きする
+		local ok, sig = pcall(function()
+			return (RunService :: any).PreSimulation
 		end)
+		conn = ((ok and sig) or RunService.Stepped):Connect(stepAll)
 	end
-	local t0 = os.clock()
-	local total = startup + active + hold
-	local conn
-	conn = RunService.RenderStepped:Connect(function()
-		local t = os.clock() - t0
-		local ra, la
-		if t < startup then
-			local k = t / math.max(0.01, startup)
-			ra = c[1] * k
-			la = c[3] * k
-		elseif t < startup + active then
-			local k = (t - startup) / math.max(0.01, active)
-			k = 1 - (1 - k) ^ 3
-			ra = c[1] + (c[2] - c[1]) * k
-			la = c[3] + (c[4] - c[3]) * k
-		elseif t < total then
-			local k = (t - startup - active) / math.max(0.01, hold)
-			ra = c[2] * (1 - k)
-			la = c[4] * (1 - k)
-		else
-			conn:Disconnect()
-			running[char] = nil
-			restore()
-			return
-		end
-		local ok = pcall(function()
-			if r.Parent then
-				r.C0 = r0 * rot(r15, ra, false)
-			end
-			if l and l0 and l.Parent then
-				l.C0 = l0 * rot(r15, la, true)
-			end
-		end)
-		if not ok then
-			-- かきこめない モーター（とくしゅな リグ）なら すぐ やめる
-			conn:Disconnect()
-			running[char] = nil
-		end
-	end)
-	running[char] = { conn = conn, restore = restore }
 end
+
+-- テスト用
+Pose._moves = M
+Pose._step = stepAll
 
 return Pose

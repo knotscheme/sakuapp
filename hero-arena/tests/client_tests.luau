@@ -115,6 +115,22 @@ if ui then
 	table.insert(L, "gui objects: " .. #ui.gui:GetDescendants())
 end
 
+-- 全身ポーズ：関節が 本当に うごくか
+for fxName in Pose._moves do
+	try("pose moves " .. fxName, function()
+		local r2 = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+		r2.Parent = workspace
+		Pose.play(r2, fxName, 0.1, 0.1, 0.3)
+		task.wait(0.15)
+		Pose._step()
+		local j = r2.RightUpperArm.RightShoulder :: any
+		local w = r2.UpperTorso.Waist :: any
+		local moved = j.Transform.LookVector:Dot(Vector3.new(0, 0, -1)) < 0.999 or w.Transform.LookVector:Dot(Vector3.new(0, 0, -1)) < 0.999
+		r2:Destroy()
+		assert(moved, "joint did not move")
+	end)
+end
+
 -- UI は ctx の 関数が まだ ない ときも こわれない
 try("UI.new bare ctx", function()
 	local u = UI.new({ fx = fx, fighter = fakeFighter, state = { job = "beast", fighters = {} } })

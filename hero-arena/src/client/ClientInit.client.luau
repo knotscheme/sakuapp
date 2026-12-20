@@ -385,6 +385,74 @@ net:on("Notice", function(text: any)
 	end
 end)
 
+----------------------------------------------------------------- じぶんの 目印
+-- 頭の上の「▼ YOU」と、からだの まわりの 光る ふち
+local function markSelf(char: Model)
+	local head = char:WaitForChild("Head", 10) :: BasePart?
+	if not head or not char.Parent then
+		return
+	end
+	local old = char:FindFirstChild("HA_SelfMark")
+	if old then
+		old:Destroy()
+	end
+	local hl = Instance.new("Highlight")
+	hl.Name = "HA_SelfMark"
+	hl.FillTransparency = 1
+	hl.OutlineColor = Color3.fromRGB(255, 230, 40)
+	hl.OutlineTransparency = 0
+	hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+	hl.Adornee = char
+	hl.Parent = char
+	local bb = Instance.new("BillboardGui")
+	bb.Name = "HA_SelfTag"
+	bb.Size = UDim2.fromOffset(90, 62)
+	bb.StudsOffset = Vector3.new(0, 3.4, 0)
+	bb.AlwaysOnTop = true
+	bb.LightInfluence = 0
+	bb.Adornee = head
+	bb.Parent = hl
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.fromScale(1, 0.55)
+	t.BackgroundTransparency = 1
+	t.Font = Enum.Font.Bangers
+	t.TextScaled = true
+	t.Text = "YOU"
+	t.TextColor3 = Color3.fromRGB(255, 230, 40)
+	t.Parent = bb
+	local st = Instance.new("UIStroke")
+	st.Thickness = 3
+	st.Color = Color3.fromRGB(20, 10, 30)
+	st.Parent = t
+	local a = Instance.new("TextLabel")
+	a.Size = UDim2.fromScale(1, 0.5)
+	a.Position = UDim2.fromScale(0, 0.48)
+	a.BackgroundTransparency = 1
+	a.Font = Enum.Font.GothamBlack
+	a.TextScaled = true
+	a.Text = "▼"
+	a.TextColor3 = Color3.fromRGB(255, 230, 40)
+	a.Parent = bb
+	local st2 = Instance.new("UIStroke")
+	st2.Thickness = 3
+	st2.Color = Color3.fromRGB(20, 10, 30)
+	st2.Parent = a
+	-- ふわふわ うごかす
+	task.spawn(function()
+		while bb.Parent do
+			local k = math.sin(os.clock() * 5)
+			bb.StudsOffset = Vector3.new(0, 3.4 + k * 0.25, 0)
+			task.wait()
+		end
+	end)
+end
+player.CharacterAdded:Connect(function(c)
+	task.spawn(markSelf, c)
+end)
+if player.Character then
+	task.spawn(markSelf, player.Character)
+end
+
 ----------------------------------------------------------------- はじめ
 ctx.fx:playBgm("lobby")
 ui:introTitle()
