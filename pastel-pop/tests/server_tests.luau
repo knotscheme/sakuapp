@@ -15,7 +15,19 @@ local RR = __req("RemoteRegistry")
 
 local T = 0
 local clock = function() return T end
-local function P(i) return { UserId = i, Name = "P" .. i, DisplayName = "P" .. i, Parent = true } end
+-- 本物の Player と おなじく、ない プロパティを よむと エラーに する
+local PLAYER_PROPS = { UserId = true, Name = true, DisplayName = true, Parent = true, Character = true, Team = true, AccountAge = true, MembershipType = true }
+local function P(i)
+	local raw = { UserId = i, Name = "P" .. i, DisplayName = "P" .. i, Parent = true }
+	return setmetatable(raw, {
+		__index = function(_, k)
+			if PLAYER_PROPS[k] then
+				return nil
+			end
+			error(tostring(k) .. " is not a valid member of Player \"P" .. i .. "\"", 2)
+		end,
+	})
+end
 
 -------------------------------------------------- Data
 local store = DataService.memoryStore()

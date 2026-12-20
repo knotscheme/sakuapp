@@ -321,10 +321,18 @@ function RoomService:tick()
 				room.State = "InMatch"
 				room.StateEnds = now + GameConfig.MatchTime
 				room.Ready = {}
+				local ok, err = true, nil
 				if self.backend and self.backend.startMatch then
-					self.backend.startMatch(room)
+					ok, err = pcall(self.backend.startMatch, room)
 				end
-				self:_changed(room)
+				if not ok then
+					-- はじめられなかった：へやを もとに もどす（止まったままに しない）
+					warn("[Room] startMatch failed: " .. tostring(err))
+					room.MatchId = nil
+					self:_setState(room, "Recruiting")
+				else
+					self:_changed(room)
+				end
 			end
 		elseif room.State == "Results" then
 			if n == 0 then

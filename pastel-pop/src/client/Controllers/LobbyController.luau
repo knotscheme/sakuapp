@@ -218,35 +218,33 @@ function Lobby:photo()
 	local camPos = stand + front * dist + Vector3.new(0, h * 0.45 + 0.8, 0)
 	cam.CameraType = Enum.CameraType.Scriptable
 	TweenService:Create(cam, TweenInfo.new(0.7, Enum.EasingStyle.Sine), { CFrame = CFrame.lookAt(camPos, target), FieldOfView = 46 }):Play()
-	-- ばえる 色と ひかり
+	-- ばえる 色（白とびしないように 少し こく・くっきり）
 	local cc = Instance.new("ColorCorrectionEffect")
 	cc.Name = "PhotoCC"
-	cc.Brightness = 0.04
-	cc.Contrast = 0.06
-	cc.Saturation = 0.18
-	cc.TintColor = Color3.fromRGB(255, 245, 252)
+	cc.Brightness = -0.03
+	cc.Contrast = 0.14
+	cc.Saturation = 0.3
+	cc.TintColor = Color3.fromRGB(255, 248, 252)
 	cc.Parent = Lighting
-	local bloom = Instance.new("BloomEffect")
-	bloom.Name = "PhotoBloom"
-	bloom.Intensity = 0.6
-	bloom.Size = 30
-	bloom.Threshold = 0.92
-	bloom.Parent = Lighting
-	local dof = Instance.new("DepthOfFieldEffect")
-	dof.Name = "PhotoDof"
-	dof.FocusDistance = dist
-	dof.InFocusRadius = 10
-	dof.FarIntensity = 0.25
-	dof.NearIntensity = 0
-	dof.Parent = Lighting
+	-- もとからある ぼかし・ひかりすぎ を いったん よわく
+	local restore = {}
+	for _, e in Lighting:GetChildren() do
+		if e:IsA("BloomEffect") then
+			restore[e] = e.Intensity
+			e.Intensity = math.min(e.Intensity, 0.15)
+		elseif e:IsA("Atmosphere") then
+			restore[e] = e.Haze
+			e.Haze = 0
+		end
+	end
 	local face = Instance.new("PointLight")
 	face.Color = Color3.fromRGB(255, 236, 246)
-	face.Brightness = 1.2
-	face.Range = 12
+	face.Brightness = 0.5
+	face.Range = 10
 	face.Parent = root
 	local sparkle = Instance.new("ParticleEmitter")
 	sparkle.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-	sparkle.Rate = 18
+	sparkle.Rate = 8
 	sparkle.Lifetime = NumberRange.new(0.8, 1.4)
 	sparkle.Speed = NumberRange.new(1, 2.5)
 	sparkle.SpreadAngle = Vector2.new(180, 180)
@@ -290,8 +288,15 @@ function Lobby:photo()
 	if track then
 		track:Stop(0.3)
 	end
-	for _, o in { cc, bloom, dof, face, sparkle } do
+	for _, o in { cc, face, sparkle } do
 		o:Destroy()
+	end
+	for e, v in restore do
+		if e:IsA("BloomEffect") then
+			e.Intensity = v
+		else
+			(e :: Atmosphere).Haze = v
+		end
 	end
 	hum.WalkSpeed, hum.JumpPower, hum.JumpHeight, hum.AutoRotate = oldWalk, oldJump, oldJumpH, oldRot
 	cam.FieldOfView = oldFov

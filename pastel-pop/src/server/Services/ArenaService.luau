@@ -1329,7 +1329,7 @@ function ArenaService:_buildLobbyFun(lobby: Folder)
 		sg.Face = Enum.NormalId.Front
 		sg.CanvasSize = Vector2.new(1200, 680)
 		sg.LightInfluence = 0
-		sg.Brightness = 1.2
+		sg.Brightness = 1
 		sg.Parent = backdrop
 		local bg = Instance.new("Frame")
 		bg.Size = UDim2.fromScale(1, 1)
@@ -1339,21 +1339,21 @@ function ArenaService:_buildLobbyFun(lobby: Folder)
 		local g = Instance.new("UIGradient")
 		g.Rotation = 90
 		g.Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, rgb(255, 196, 228)),
-			ColorSequenceKeypoint.new(0.55, rgb(230, 205, 255)),
-			ColorSequenceKeypoint.new(1, rgb(196, 230, 255)),
+			ColorSequenceKeypoint.new(0, rgb(255, 120, 190)),
+			ColorSequenceKeypoint.new(0.5, rgb(185, 135, 255)),
+			ColorSequenceKeypoint.new(1, rgb(110, 175, 255)),
 		})
 		g.Parent = bg
 		local rng = Random.new(2412)
 		-- ボケ玉
-		for _ = 1, 26 do
+		for _ = 1, 16 do
 			local d = rng:NextInteger(40, 150)
 			local c = Instance.new("Frame")
 			c.Size = UDim2.fromOffset(d, d)
 			c.AnchorPoint = Vector2.new(0.5, 0.5)
 			c.Position = UDim2.fromOffset(rng:NextInteger(0, 1200), rng:NextInteger(0, 680))
 			c.BackgroundColor3 = Color3.new(1, 1, 1)
-			c.BackgroundTransparency = rng:NextNumber(0.45, 0.8)
+			c.BackgroundTransparency = rng:NextNumber(0.7, 0.88)
 			c.BorderSizePixel = 0
 			c.Parent = bg
 			local cr = Instance.new("UICorner")
@@ -1362,7 +1362,7 @@ function ArenaService:_buildLobbyFun(lobby: Folder)
 		end
 		-- ハートと ほし
 		local glyphs = { "♡", "★", "♥", "☆", "✦" }
-		local cols = { rgb(255, 120, 180), rgb(255, 215, 100), rgb(255, 255, 255), rgb(170, 140, 255), rgb(120, 200, 255) }
+		local cols = { rgb(255, 255, 255), rgb(255, 220, 90), rgb(255, 170, 215), rgb(255, 255, 255), rgb(140, 230, 255) }
 		for i = 1, 34 do
 			local x = rng:NextInteger(30, 1170)
 			-- まんなか（人が 立つ ところ）は すこし あける
@@ -1380,8 +1380,8 @@ function ArenaService:_buildLobbyFun(lobby: Folder)
 			t.TextScaled = true
 			t.Text = glyphs[(i - 1) % #glyphs + 1]
 			t.TextColor3 = cols[(i * 3 - 1) % #cols + 1]
-			t.TextStrokeTransparency = 0.6
-			t.TextStrokeColor3 = Color3.new(1, 1, 1)
+			t.TextStrokeTransparency = 0.5
+			t.TextStrokeColor3 = rgb(200, 90, 160)
 			t.Parent = bg
 		end
 		-- うえの ロゴ
@@ -1399,7 +1399,7 @@ function ArenaService:_buildLobbyFun(lobby: Folder)
 			c.Size = UDim2.fromOffset(60, 60)
 			c.AnchorPoint = Vector2.new(0.5, 0.5)
 			c.Position = UDim2.new(0, i * 50, 1, 0)
-			c.BackgroundColor3 = Color3.new(1, 1, 1)
+			c.BackgroundColor3 = i % 2 == 0 and Color3.new(1, 1, 1) or rgb(255, 200, 230)
 			c.BorderSizePixel = 0
 			c.Parent = bg
 			local cr = Instance.new("UICorner")
@@ -1451,7 +1451,7 @@ function ArenaService:_buildLobbyFun(lobby: Folder)
 	light.Face = Enum.NormalId.Back
 	light.Angle = 60
 	light.Range = 22
-	light.Brightness = 1.6
+	light.Brightness = 0.8
 	light.Color = rgb(255, 235, 245)
 	light.Parent = fill
 

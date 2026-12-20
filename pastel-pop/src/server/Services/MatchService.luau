@@ -8,6 +8,11 @@ local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfi
 
 local R = GameConfig.Rewards
 
+-- NPC は ただの table。本物の Player に .IsBot を きくと エラーになるので かならず これで しらべる
+local function isBot(x: any): boolean
+	return type(x) == "table" and rawget(x, "IsBot") == true
+end
+
 local MatchService = {}
 MatchService.__index = MatchService
 
@@ -300,12 +305,12 @@ function MatchService:_add(m: Match, plr: any, forceTeam: number?)
 			PickupsTaken = 0,
 			Stamps = 0,
 			HasFriend = false,
-			IsBot = plr.IsBot == true,
+			IsBot = isBot(plr),
 		}
 		m.Players[plr] = p
 		table.insert(m.Order, p)
 		-- なかよしボーナス：同じバトルの フレンドを さがす（Web をまつので べつスレッド）
-		if self.isFriend and not plr.IsBot then
+		if self.isFriend and not isBot(plr) then
 			local others = {}
 			for _, q in m.Order do
 				if q ~= p then
@@ -349,7 +354,7 @@ function MatchService:_add(m: Match, plr: any, forceTeam: number?)
 	end
 	self.byPlayer[plr] = m
 	if self.combat then
-		if plr.IsBot then
+		if isBot(plr) then
 			self.combat:equip(plr, plr.WeaponId or GameConfig.StarterWeaponId)
 		else
 			local prof = self.data and self.data:get(plr)
@@ -823,7 +828,7 @@ function MatchService:finish(m: Match, reason: string)
 		if self.combat then
 			self.combat:forget(plr)
 		end
-		if plr.IsBot then
+		if isBot(plr) then
 			if self.bots then
 				self.bots:destroy(plr)
 			end
