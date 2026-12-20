@@ -7,7 +7,7 @@ from PIL import Image
 from scipy import ndimage as nd
 
 
-def cut_array(a):
+def cut_array(a, square=True, holes=True):
     a = a.astype(np.float32)
     mx, mn = a.max(2), a.min(2)
     sat = (mx - mn) / np.maximum(mx, 1)
@@ -26,7 +26,7 @@ def cut_array(a):
     solid = nd.binary_opening(solid, iterations=2)
     alpha = np.maximum(alpha, solid.astype(np.float32))
     # 輪っかの内側など、囲まれた背景色の大きな穴は透明に戻す
-    hole = (d < 14) & (sat < 0.08)
+    hole = (d < 14) & (sat < 0.08) & holes
     lab3, n3 = nd.label(hole)
     if n3:
         sz = nd.sum(hole, lab3, range(1, n3 + 1))
@@ -49,6 +49,8 @@ def cut_array(a):
     im = Image.fromarray(np.dstack([F, alpha * 255]).astype(np.uint8), 'RGBA')
     ys, xs = np.where(alpha > 0.1)
     x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    if not square:
+        return im.crop((max(x0 - 6, 0), max(y0 - 6, 0), x1 + 6, y1 + 6))
     side = int(max(x1 - x0, y1 - y0) * 1.06)
     cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
     sq = Image.new('RGBA', (side, side), (0, 0, 0, 0))
@@ -65,9 +67,10 @@ def main():
     for r in range(rows):
         for c in range(cols):
             cell = a[r * H // rows:(r + 1) * H // rows, c * W // cols:(c + 1) * W // cols]
-            cut_array(cell).save(f'art/{names[i]}.png')
+            cut_array(cell, holes=names[i] not in os.environ.get('NOHOLES', '').split(',')).save(f'art/{names[i]}.png')
             print('cut', names[i])
             i += 1
 
 
-main()
+if __name__ == '__main__':
+    main()
