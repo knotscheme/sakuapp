@@ -346,8 +346,47 @@ net:on("TutorialDone", function(plr)
 	return { ok = p ~= nil }
 end)
 
+-- しんだん：作者（または 属性 HA_Debug の 人）にだけ サーバーの 判定を 見せる
+local stepErr: string? = nil
+local stepErrN = 0
+local debugCache: { [Player]: boolean } = {}
+local function isDebug(plr: Player): boolean
+	if debugCache[plr] == nil then
+		local yes = plr:GetAttribute("HA_Debug") == true
+		if game.CreatorType == Enum.CreatorType.User then
+			yes = yes or plr.UserId == game.CreatorId
+		else
+			local ok, rank = pcall(function()
+				return plr:GetRankInGroup(game.CreatorId)
+			end)
+			yes = yes or (ok and rank >= 254)
+		end
+		debugCache[plr] = yes
+	end
+	return debugCache[plr]
+end
+
 net:on("Attack", function(plr, key: string, facing: number, seq: number)
-	fighters:attack(plr, key, facing, seq)
+	local ok, why = fighters:attack(plr, key, facing, seq)
+	if isDebug(plr) then
+		local f = fighters:get(plr)
+		local root = f and fighters:rootOf(f)
+		local best, bestName = math.huge, "-"
+		if f and root then
+			for _, v in fighters.byPlayer do
+				local r = v ~= f and v.arena == f.arena and fighters:rootOf(v)
+				if r then
+					local d = (r.Position - root.Position).Magnitude
+					if d < best then
+						best, bestName = d, v.name
+					end
+				end
+			end
+		end
+		net:fire(plr, "Dbg", ("%s %s %s | job=%s arena=%s | srv=%s | near=%s %.1f | stepErr=%d %s"):format(
+			key, tostring(ok), tostring(why or ""), f and f.job or "nil", tostring(f and f.arena), root and ("%.1f,%.1f,%.1f"):format(root.Position.X, root.Position.Y, root.Position.Z) or "nil",
+			bestName, best, stepErrN, stepErr or ""))
+	end
 end)
 
 ----------------------------------------------------------------- ロビーの 練習人形
@@ -368,9 +407,20 @@ end
 ----------------------------------------------------------------- まいフレーム
 local qAcc = 0
 RunService.Heartbeat:Connect(function(dt)
-	fighters:step(dt)
+	local okS, eS = pcall(fighters.step, fighters, dt)
+	if not okS then
+		stepErrN += 1
+		stepErr = tostring(eS):sub(1, 160)
+		if stepErrN % 300 == 1 then
+			warn("[Fighter] step error: " .. stepErr)
+		end
+	end
 	bots:step()
-	match:tick()
+	local okM, eM = pcall(match.tick, match)
+	if not okM then
+		stepErrN += 1
+		stepErr = "match: " .. tostring(eM):sub(1, 150)
+	end
 	qAcc += dt
 	if qAcc >= 0.25 then
 		qAcc = 0

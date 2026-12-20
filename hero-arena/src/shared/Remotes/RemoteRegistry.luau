@@ -103,6 +103,7 @@ local Defs: { [string]: Def } = {
 	Results = { kind = "event", dir = "s2c" },
 	ProfileChanged = { kind = "event", dir = "s2c" },
 	Notice = { kind = "event", dir = "s2c" },
+	Dbg = { kind = "event", dir = "s2c" }, -- 作者だけの しんだん表示
 }
 
 local RemoteRegistry = {

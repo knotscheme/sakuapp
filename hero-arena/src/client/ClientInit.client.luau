@@ -340,6 +340,30 @@ net:on("Results", function(info: any)
 	end)
 end)
 
+local dbgLabel: TextLabel? = nil
+net:on("Dbg", function(text: any)
+	if not dbgLabel then
+		local sg = Instance.new("ScreenGui")
+		sg.Name = "HeroDbg"
+		sg.DisplayOrder = 50
+		sg.ResetOnSpawn = false
+		sg.Parent = player:WaitForChild("PlayerGui")
+		local t = Instance.new("TextLabel")
+		t.Size = UDim2.new(0.7, 0, 0, 34)
+		t.Position = UDim2.new(0.15, 0, 0, 44)
+		t.BackgroundColor3 = Color3.new(0, 0, 0)
+		t.BackgroundTransparency = 0.35
+		t.TextColor3 = Color3.new(1, 1, 0.6)
+		t.TextScaled = true
+		t.Font = Enum.Font.Code
+		t.Parent = sg
+		dbgLabel = t
+	end
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local cli = root and ("%.1f,%.1f,%.1f"):format(root.Position.X, root.Position.Y, root.Position.Z) or "nil"
+	;(dbgLabel :: TextLabel).Text = tostring(text) .. " | cli=" .. cli .. " job=" .. tostring(ctx.state.job)
+end)
+
 net:on("Notice", function(text: any)
 	if typeof(text) == "string" then
 		ui:notice(text)
