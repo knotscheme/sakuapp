@@ -407,27 +407,29 @@ local function markSelf(char: Model)
 	hl.Parent = char
 	local bb = Instance.new("BillboardGui")
 	bb.Name = "HA_SelfTag"
-	bb.Size = UDim2.fromOffset(70, 70)
+	bb.Size = UDim2.fromOffset(90, 62)
 	bb.StudsOffset = Vector3.new(0, 3.6, 0)
 	bb.AlwaysOnTop = true
 	bb.LightInfluence = 0
 	bb.Adornee = head
 	bb.Parent = hl
-	local pin = Instance.new("ImageLabel")
-	pin.Size = UDim2.fromScale(1, 1)
-	pin.BackgroundTransparency = 1
-	pin.Image = Art.UI.mark[3]
-	pin.Parent = bb
-	local t = Instance.new("TextLabel")
-	t.Size = UDim2.fromScale(0.34, 0.2)
-	t.AnchorPoint = Vector2.new(0.5, 0.5)
-	t.Position = UDim2.fromScale(0.5, 0.33)
-	t.BackgroundTransparency = 1
-	t.Font = Enum.Font.Bangers
-	t.TextScaled = true
-	t.Text = "YOU"
-	t.TextColor3 = Color3.fromRGB(30, 15, 40)
-	t.Parent = pin
+	local function txt(text: string, font: Enum.Font, size: UDim2, pos: UDim2)
+		local t = Instance.new("TextLabel")
+		t.Size = size
+		t.Position = pos
+		t.BackgroundTransparency = 1
+		t.Font = font
+		t.TextScaled = true
+		t.Text = text
+		t.TextColor3 = Color3.fromRGB(255, 230, 40)
+		t.Parent = bb
+		local st = Instance.new("UIStroke")
+		st.Thickness = 3
+		st.Color = Color3.fromRGB(20, 10, 30)
+		st.Parent = t
+	end
+	txt("YOU", Enum.Font.Bangers, UDim2.fromScale(1, 0.55), UDim2.fromScale(0, 0))
+	txt("▼", Enum.Font.GothamBlack, UDim2.fromScale(1, 0.5), UDim2.fromScale(0, 0.48))
 	-- ふわふわ うごかす
 	task.spawn(function()
 		while bb.Parent do

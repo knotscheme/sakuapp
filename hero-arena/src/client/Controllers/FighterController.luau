@@ -145,6 +145,16 @@ function FC:_readIntent()
 		end
 	end
 	local x = v.X
+	-- はじき（フリック）：ほぼ まんなか から 一気に たおしたら スマッシュの 合図
+	local now = os.clock()
+	local ax = math.abs(x)
+	if ax < 0.3 then
+		self.lowT = now
+	elseif ax >= 0.8 and (self.lastAx or 0) < 0.8 and now - (self.lowT or 0) < 0.1 then
+		self.flickT = now
+		self.flickDir = x > 0 and 1 or -1
+	end
+	self.lastAx = ax
 	-- カメラが 横から なので、W/S（Z）は 上下として あつかう
 	self.up = v.Z < -0.5
 	self.down = v.Z > 0.5
@@ -165,8 +175,13 @@ function FC:press(kind: string)
 	elseif kind == "attack" then
 		if self.up then
 			key = "up"
-		elseif self.moveX ~= 0 then
+		elseif os.clock() - (self.flickT or 0) < 0.25 and self.flickDir then
+			-- はじいて すぐ こうげき ＝ スマッシュ（あるいて こうげきは ふつうの れんぞく わざ）
 			key = "side"
+			self.flickT = 0
+			if self.moveX == 0 or (self.moveX > 0 and 1 or -1) == self.flickDir then
+				self.facing = self.flickDir
+			end
 		else
 			key = "attack"
 		end
@@ -226,6 +241,17 @@ function FC:_tryAttack(key: string)
 		self.ctx.state.meter = 0
 		self.ctx:onUlt(player.UserId, self.ctx.state.job, player.Character)
 	end
+end
+
+-- タッチの ジャンプボタン（Roblox の ボタンの かわり）
+function FC:touchJump()
+	local _, hum = self:parts()
+	if not hum or self.frozen then
+		return
+	end
+	self.jumpHeld = false
+	hum.Jump = true
+	self:_jumpRequest()
 end
 
 function FC:_jumpRequest()
@@ -296,6 +322,10 @@ function FC:_physics(dt: number)
 		v = Vector3.new(v.X * k, v.Y, 0)
 		if now >= self.stunUntil then
 			self.launched = false
+			if self.stopX then
+				self.stopX = false
+				v = Vector3.new(0, math.min(v.Y, 0), 0)
+			end
 			hum.PlatformStand = false
 			hum:ChangeState(Enum.HumanoidStateType.Freefall)
 		end
@@ -368,6 +398,7 @@ function FC:onLaunch(info: any)
 	self.buffer = nil
 	self.lastKey = nil
 	self.launched = true
+	self.stopX = info.stopX == true
 	-- 吹っとばされたら 空中ジャンプが もどる
 	self.airJumps = MV.MaxAirJumps
 	hum.PlatformStand = true

@@ -176,7 +176,9 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 		else
 			MoveFX.normal(fxName, c, base, facing, hit.R, mv)
 			-- 3だんめ（しめ）は 画面も ゆれる
-			if key == "attack3" or key == "special3" then
+			if key == "side" then
+				self.shake = math.max(self.shake, 0.6)
+			elseif key == "attack3" or key == "special3" then
 				self.shake = math.max(self.shake, key == "special3" and 0.9 or 0.45)
 			end
 		end

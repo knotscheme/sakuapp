@@ -191,7 +191,7 @@ function UI:_buildMenu()
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextYAlignment = Enum.TextYAlignment.Top,
 			LineHeight = 1.15,
-			Text = "A / D … いどう\nSpace … ジャンプ（空中で もう1回）\nJ / 左クリック … こうげき\nK / 右クリック … ひっさつ\nW を おしながら … 上わざ／ふっき\nS … 足場から おりる・はやおち\nL / Q … 奥義（ゲージ MAX で）",
+			Text = "A / D … いどう\nSpace … ジャンプ（空中で もう1回）\nJ / 左クリック … こうげき（れんだで 3だん）\nA/D を はじいて すぐ J … スマッシュ\nK / 右クリック … ひっさつ（れんだで 3だん）\nW を おしながら … 上わざ／ふっき\nS … 足場から おりる・はやおち\nL / Q … 奥義（ゲージ MAX で）",
 		})
 		self.help = help
 	end
@@ -707,9 +707,9 @@ function UI:_buildTutorial()
 	self.tutWin = win
 	local ctrl
 	if TOUCH then
-		ctrl = "🕹️ 左の スティックで いどう\n⬆️ ボタンで ジャンプ（空中で もう1回）\n👊 こうげき　🟢 ひっさつ\nスティックを 上に たおしながら おすと 上わざ・ふっき"
+		ctrl = "🕹️ 左の スティックで いどう\n⬆️ ボタンで ジャンプ（空中で もう1回）\n👊 こうげき　🟢 ひっさつ（れんだで 3だん）\nスティックを 横に はじいて すぐ 👊 で スマッシュ！\nスティックを 上に たおしながら おすと 上わざ・ふっき"
 	else
-		ctrl = "⌨️ A / D … いどう　Space … ジャンプ\nJ・左クリック … こうげき\nK・右クリック … ひっさつ\nW を おしながら … 上わざ・ふっき\nS … 足場を おりる"
+		ctrl = "⌨️ A / D … いどう　Space … ジャンプ\nJ・左クリック … こうげき（れんだで 3だん）\nA/D を はじいて すぐ J … スマッシュ\nK・右クリック … ひっさつ\nW を おしながら … 上わざ・ふっき\nS … 足場を おりる"
 	end
 	local pages = {
 		{ img = Art.UI.tutorial[1], head = "当てて % を ためろ！", text = "こうげきを 当てると あいての % が たまる。\n% が 高いほど、遠くへ ふっとぶよ！" },
@@ -927,7 +927,7 @@ function UI:_buildTouch()
 		return
 	end
 	local tg = new("ScreenGui", { Name = "HeroTouch", ResetOnSpawn = false, DisplayOrder = 5, IgnoreGuiInset = true }, player:WaitForChild("PlayerGui"))
-	local holder = new("Frame", { Size = UDim2.fromOffset(260, 240), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -10, 1, -10), BackgroundTransparency = 1 }, tg)
+	local holder = new("Frame", { Size = UDim2.fromOffset(300, 250), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -8, 1, -8), BackgroundTransparency = 1 }, tg)
 	autoScale(holder, 600, 0.65, 1.1)
 	local function round(img: string, pos: UDim2, size: number, kind: string): ImageButton
 		local b = new("ImageButton", { Size = UDim2.fromOffset(size, size), AnchorPoint = Vector2.new(0.5, 0.5), Position = pos, BackgroundTransparency = 1, Image = img, ScaleType = Enum.ScaleType.Fit, Active = true }, holder)
@@ -942,7 +942,11 @@ function UI:_buildTouch()
 			task.delay(0.1, function()
 				b.Size = UDim2.fromOffset(size, size)
 			end)
-			self.ctx.fighter:press(kind)
+			if kind == "jump" then
+				self.ctx.fighter:touchJump()
+			else
+				self.ctx.fighter:press(kind)
+			end
 		end
 		b.MouseButton1Down:Connect(fire)
 		b.InputBegan:Connect(function(io)
@@ -952,9 +956,22 @@ function UI:_buildTouch()
 		end)
 		return b
 	end
-	round(Art.Icon.attack, UDim2.fromOffset(78, 190), 110, "attack")
-	round(Art.Icon.special, UDim2.fromOffset(160, 90), 92, "special")
-	local ult = round(Art.Icon.burst, UDim2.fromOffset(56, 76), 84, "ult")
+	-- ならび：右下 ジャンプ、その左 こうげき、上に わざ・奥義（かさならない）
+	round(Art.Icon.jump, UDim2.fromOffset(246, 196), 100, "jump")
+	round(Art.Icon.attack, UDim2.fromOffset(128, 188), 112, "attack")
+	round(Art.Icon.special, UDim2.fromOffset(210, 80), 90, "special")
+	local ult = round(Art.Icon.burst, UDim2.fromOffset(84, 74), 82, "ult")
+	-- Roblox の ジャンプボタンは かくす（じぶんの ボタンと かさなるので）
+	task.spawn(function()
+		while tg.Parent do
+			local tgui = player.PlayerGui:FindFirstChild("TouchGui")
+			local jb = tgui and tgui:FindFirstChild("JumpButton", true)
+			if jb and jb:IsA("GuiObject") and jb.Visible then
+				jb.Visible = false
+			end
+			task.wait(0.5)
+		end
+	end)
 	ult.ImageTransparency = 0.6
 	self.ultBtn = ult
 	self.touch = tg

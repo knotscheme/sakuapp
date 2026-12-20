@@ -178,6 +178,32 @@ do
 	bc:destroy(y1)
 end
 
+-- マグネプル：じぶんの 前で とまる（うしろへ 行かない）
+do
+	local netP = RR.fake()
+	local fp = FighterService.new({ net = netP, clock = clock, ping = function() return 0 end })
+	local bp = BotService.new({ fighters = fp, folder = folder, clock = clock })
+	local m1 = bp:create("magnet"); local m2 = bp:create("beast")
+	local g1 = fp:add(m1, "magnet", 1, c1, st1); local g2 = fp:add(m2, "beast", 1, c1, st1)
+	fp:respawn(g1, 1); fp:respawn(g2, 2); g1.invulnUntil = 0; g2.invulnUntil = 0
+	local q1, q2 = m1.Character.HumanoidRootPart, m2.Character.HumanoidRootPart
+	q1.Anchored = true; q2.Anchored = true
+	q1.CFrame = CFrame.new(c1 + Vector3.new(0, 3, 0)); q2.CFrame = CFrame.new(c1 + Vector3.new(9, 3, 0))
+	T += 2
+	fp:attack(m1, "special", 1, 1)
+	local vx
+	for i = 1, 30 do
+		T += 0.016; q1.CFrame = CFrame.new(c1 + Vector3.new(0, 3, 0)); q2.CFrame = CFrame.new(c1 + Vector3.new(9, 3, 0)); fp:step(0.016)
+		if g2.pct > 0 and not vx then vx = q2.AssemblyLinearVelocity.X end
+	end
+	check("pull hits", g2.pct > 0, g2.pct)
+	-- 6 だけ 近づく → 速さ ≈ 6 / k（k ≈ 0.25）
+	local k = (1 - math.exp(-GameConfig.Move.HitstunDrag * 0.32)) / GameConfig.Move.HitstunDrag
+	check("pull lands in front", vx and math.abs(vx - (-6 / k)) < 1, vx)
+	check("pull stun short", g2.hitstunUntil - T < 0.4)
+	bp:destroy(m1); bp:destroy(m2)
+end
+
 -- へや ＋ しあい
 local RoomService = require(Services.RoomService)
 local net2 = RR.fake()

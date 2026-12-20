@@ -20,6 +20,7 @@ export type Move = {
 	Lunge: number?,
 	SelfVel: { X: number, Y: number }?,
 	Proj: { Speed: number, Life: number, Radius: number }?,
+	PullTo: number?, -- 引きよせ：じぶんの 前 これだけの ところで とめる
 	Heavy: boolean?,
 	Fx: string,
 }
@@ -111,8 +112,8 @@ JobConfig.List = {
 			special3 = { Name = "フルはんぱつ", Startup = 0.22, Active = 0.12, Recovery = 0.45, Damage = 15, Base = 44, Growth = 105, Angle = 25, Hit = { X = 4, Y = 0.5, R = 4 }, Heavy = true, Fx = "bigRepel" },
 			side = { Name = "はんぱつブラスト", Startup = 0.24, Active = 0.1, Recovery = 0.36, Damage = 14, Base = 40, Growth = 100, Angle = 20, Hit = { X = 4.2, Y = 0.5, R = 3.2 }, Heavy = true, Fx = "repel" },
 			up = { Name = "マグネアッパー", Startup = 0.1, Active = 0.12, Recovery = 0.26, Damage = 10, Base = 32, Growth = 75, Angle = 88, Hit = { X = 1.2, Y = 3, R = 2.8 }, Fx = "punchUp" },
-			-- 引きよせ：うしろむき（180度）＝ じぶんの ほうへ 引っぱる
-			special = { Name = "マグネプル", Startup = 0.16, Active = 0.16, Recovery = 0.3, Damage = 3, Base = 46, Growth = 0, Angle = 170, Hit = { X = 9, Y = 0.5, R = 4.2 }, Fx = "pull" },
+			-- 引きよせ：じぶんの 前（PullTo）で とまるように 引っぱる
+			special = { Name = "マグネプル", Startup = 0.16, Active = 0.16, Recovery = 0.26, Damage = 3, Base = 46, Growth = 0, Angle = 170, Hit = { X = 9, Y = 0.5, R = 4.2 }, PullTo = 3, Fx = "pull" },
 			ult = { Name = "グラビティ・クラッシュ", Startup = 0.45, Active = 0.25, Recovery = 0.5, Damage = 25, Base = 64, Growth = 115, Angle = 45, Hit = { X = 2, Y = 1, R = 10 }, Heavy = true, Fx = "ultMagnet" },
 			recover = { Name = "マグネリフト", Startup = 0.06, Active = 0.25, Recovery = 0.42, Damage = 6, Base = 28, Growth = 40, Angle = 85, Hit = { X = 0.5, Y = 1.2, R = 3 }, SelfVel = { X = 6, Y = 82 }, Fx = "repel" },
 		},

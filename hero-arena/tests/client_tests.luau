@@ -202,10 +202,21 @@ if cctx then
 		fc.lastEnd = os.clock() - 5
 		fc:_tryAttack("attack")
 		table.insert(got, fc.lastKey)
+		-- あるいて こうげき ＝ ふつう、はじいて こうげき ＝ スマッシュ
+		fc.busyUntil = 0; fc.lastEnd = 0; fc.lastKey = nil
+		fc.up = false; fc.moveX = 1; fc.flickT = 0
+		fc:press("attack")
+		table.insert(got, fc.lastKey)
+		fc.busyUntil = 0; fc.lastEnd = 0; fc.lastKey = nil
+		fc.flickT = os.clock(); fc.flickDir = -1; fc.moveX = 0
+		fc:press("attack")
+		table.insert(got, fc.lastKey .. ":" .. fc.facing)
+		local okJ = pcall(function() fc:touchJump() end)
+		table.insert(got, tostring(okJ))
 		__LP.Character = old
 		rig:Destroy()
 		local str = table.concat(got, ",")
-		assert(str == "attack,attack2,attack3,attack,attack", str)
+		assert(str == "attack,attack2,attack3,attack,attack,attack,side:-1,true", str)
 	end)
 	try("fire Profile", function() H.ProfileChanged({ Coins = 10, Job = "flame", Settings = { Music = false }, Tutorial = true, OwnedAuras = { none = true }, Aura = "none" }) end)
 end

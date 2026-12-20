@@ -365,6 +365,20 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 	if vel.Y < 8 then
 		vel = Vector3.new(vel.X, 8, 0)
 	end
+	-- 引きよせ わざ：じぶんの すこし 前で とまるように（うしろへ 通りすぎない）
+	local stopX = false
+	if mv.PullTo then
+		local ar, vr = self:rootOf(att), self:rootOf(vic)
+		if ar and vr then
+			local T = 0.32
+			local dx = (ar.Position.X + facing * mv.PullTo) - vr.Position.X
+			local k = (1 - math.exp(-MV.HitstunDrag * T)) / MV.HitstunDrag
+			vel = Vector3.new(math.clamp(dx / k, -90, 90), 10, 0)
+			speed = vel.Magnitude
+			stun = T
+			stopX = true
+		end
+	end
 	vic.hitstunUntil = now + stun
 	vic.busyUntil = 0
 	(vic :: any).lastKey = nil
@@ -380,8 +394,9 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 			end
 			root.AssemblyLinearVelocity = vel
 		end
+		(vic :: any).stopXAt = stopX and (now + stun) or nil
 	elseif self.net then
-		self.net:fire(vic.player, "Launch", { vel = vel, stun = stun, by = att.id, pct = vic.pct })
+		self.net:fire(vic.player, "Launch", { vel = vel, stun = stun, by = att.id, pct = vic.pct, stopX = stopX })
 		if root then
 			vic.launchCheck = { t = now, p0 = root.Position, v = vel }
 		end
@@ -472,6 +487,11 @@ function FighterService:step(dt: number)
 				root.AssemblyLinearVelocity = Vector3.new(v.X * math.max(0, 1 - MV.HitstunDrag * dt), v.Y, 0)
 			elseif hum and hum.PlatformStand then
 				hum.PlatformStand = false
+				if (f :: any).stopXAt then
+					(f :: any).stopXAt = nil
+					local v = root.AssemblyLinearVelocity
+					root.AssemblyLinearVelocity = Vector3.new(0, math.min(v.Y, 0), 0)
+				end
 			end
 		end
 		-- 吹っとびを 無視していないか（プレイヤー）
