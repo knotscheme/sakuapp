@@ -98,8 +98,8 @@
  "sk_vs": "rbxassetid://86013468260457",
  "sk_trophy": "rbxassetid://128129512082673",
  "sk_goggles": "rbxassetid://120336922921442",
- "ch_galaxy": "rbxassetid://116882309541558",
- "ch_shadow": "rbxassetid://119968582862908",
+ "ch_galaxy": "rbxassetid://102694280431286",
+ "ch_shadow": "rbxassetid://137214415158877",
  "t_galaxy": "rbxassetid://93437744201010",
  "t_shadow": "rbxassetid://139988822445770",
  "card2": "rbxassetid://93406563501070",
@@ -110,5 +110,14 @@
  "sk_shadowok": "rbxassetid://94144714624558",
  "sk_dna": "rbxassetid://126934912600823",
  "sk_coin": "rbxassetid://101243997410157",
- "ui_gacha_bg": "rbxassetid://94289776763286"
+ "ui_gacha_bg": "rbxassetid://94289776763286",
+ "ch_magnet": "rbxassetid://91118166764358",
+ "ch_slime": "rbxassetid://75526681848122",
+ "ch_volt": "rbxassetid://125497971842121",
+ "ch_rock": "rbxassetid://108394885243908",
+ "ch_plant": "rbxassetid://130521362837304",
+ "ch_wind": "rbxassetid://75762948741577",
+ "ch_beast": "rbxassetid://101639154300433",
+ "ch_ice": "rbxassetid://138287804453302",
+ "ch_flame": "rbxassetid://86100871975349"
 }

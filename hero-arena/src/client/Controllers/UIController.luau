@@ -364,6 +364,16 @@ function UI:_typeCard(parent: Instance, j: any, order: number): any
 	}, c)
 	local cam = new("Camera", { FieldOfView = 32 }, vp)
 	vp.CurrentCamera = cam
+	-- キャラの イラスト（うしろ）。アバターは 右下に 小さく 重ねる
+	local artImg = nil
+	if Art.Char[j.Id] then
+		artImg = image(c, Art.Char[j.Id], { Size = UDim2.new(1, 8, 0, 214), Position = UDim2.fromOffset(-4, -6), ScaleType = Enum.ScaleType.Fit, ZIndex = Z })
+		vp.Size = UDim2.fromOffset(110, 120)
+		vp.Position = UDim2.new(1, -112, 0, 82)
+		vp.ZIndex = Z + 1
+		local tag = label(c, { Size = UDim2.fromOffset(96, 18), Position = UDim2.new(1, -104, 0, 180), Text = "あなた", Font = JP2, TextColor3 = YELLOW, ZIndex = Z + 1 })
+		tag.TextStrokeTransparency = 0.2
+	end
 	-- タイプの アイコン（左上）
 	image(c, Art.Type[j.Id] or "", { Size = UDim2.fromOffset(56, 56), Position = UDim2.fromOffset(-8, -10), ZIndex = Z + 2, Rotation = -8 })
 	-- 名前の 帯
@@ -394,7 +404,7 @@ function UI:_typeCard(parent: Instance, j: any, order: number): any
 		stroke(gt, 3)
 		label(gt, { Size = UDim2.new(1, -8, 1, -6), Position = UDim2.fromOffset(4, 3), Text = "★5 ガチャで 出る！ ▶", ZIndex = Z + 7 })
 	end
-	local card = { btn = c, stroke = st, color = j.Color, vp = vp, cam = cam, model = nil, sel = sel, stamp = stamp, phase = order * 1.7, id = j.Id, lock = lock, locked = false, lockText = lt }
+	local card = { btn = c, stroke = st, color = j.Color, vp = vp, cam = cam, model = nil, sel = sel, stamp = stamp, phase = order * 1.7, id = j.Id, art = artImg, lock = lock, locked = false, lockText = lt }
 	c.Activated:Connect(function()
 		if card.locked and j.Gacha then
 			self.ctx.fx:play("click")
@@ -476,6 +486,9 @@ function UI:setOwnedJobs(owned: { [string]: boolean })
 		c.locked = locked
 		c.lock.Visible = locked
 		c.vp.ImageColor3 = locked and rgb(25, 20, 40) or Color3.new(1, 1, 1)
+		if c.art then
+			c.art.ImageColor3 = locked and rgb(25, 20, 40) or Color3.new(1, 1, 1)
+		end
 	end
 end
 
@@ -1304,7 +1317,7 @@ function UI:_buildStory()
 	local card = new("Frame", { Size = UDim2.fromOffset(420, 360), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, ZIndex = 81 }, un)
 	local usc = autoScale(card, 480, 0.5, 1.2)
 	local rays = image(card, Art.UI.ic.star, { Size = UDim2.fromOffset(520, 520), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), ImageTransparency = 0.3, ZIndex = 81 })
-	local uimg = image(card, "", { Size = UDim2.fromOffset(200, 200), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.38), ZIndex = 83 })
+	local uimg = image(card, "", { Size = UDim2.fromOffset(320, 320), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.36), ZIndex = 83 })
 	local head = label(card, { Size = UDim2.new(1, 0, 0, 56), Position = UDim2.fromOffset(0, -30), Text = "NEW MUTANT!", Font = EN, TextColor3 = YELLOW, Rotation = -4, ZIndex = 84, TextStrokeTransparency = 1 })
 	new("UIStroke", { Thickness = 5, Color = INK }, head)
 	local uname = label(card, { Size = UDim2.new(1, 0, 0, 48), Position = UDim2.new(0, 0, 0.66, 0), Text = "", ZIndex = 84 })
@@ -1604,7 +1617,7 @@ end
 function UI:showUnlock(jobId: string)
 	local jc = JobConfig.get(jobId)
 	local U = self.unlockUi
-	U.img.Image = Art.Type[jobId] or ""
+	U.img.Image = Art.Char[jobId] or Art.Type[jobId] or ""
 	U.name.Text = (jc and jc.Name or jobId) .. " が なかまに なった！"
 	U.desc.Text = jc and jc.Desc or ""
 	U.root.Visible = true

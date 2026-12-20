@@ -26,8 +26,17 @@ local Art = {
 	},
 	-- キャラの イラスト（ガチャ・えらぶ 画面）
 	Char = {
-		galaxy = "rbxassetid://116882309541558",
-		shadow = "rbxassetid://119968582862908",
+		magnet = "rbxassetid://91118166764358",
+		shadow = "rbxassetid://137214415158877",
+		slime = "rbxassetid://75526681848122",
+		galaxy = "rbxassetid://102694280431286",
+		volt = "rbxassetid://125497971842121",
+		rock = "rbxassetid://108394885243908",
+		plant = "rbxassetid://130521362837304",
+		wind = "rbxassetid://75762948741577",
+		beast = "rbxassetid://101639154300433",
+		ice = "rbxassetid://138287804453302",
+		flame = "rbxassetid://86100871975349",
 	},
 	-- ガチャ
 	Gacha = {
