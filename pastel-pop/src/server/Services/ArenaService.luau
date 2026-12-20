@@ -128,6 +128,9 @@ function ArenaService.new()
 	self.padPos = {} :: { [number]: Vector3 }
 	self.onPad = nil :: ((Player, number) -> ())?
 	self.lobbyWeapon = nil :: ((Player) -> string?)?
+	self.onPickup = nil :: ((Player, number, number) -> ())?
+	self.pickups = {} :: { [number]: { [number]: Instance } }
+	self.speedToken = {} :: { [Player]: number }
 	return self
 end
 
@@ -921,6 +924,13 @@ end
 function ArenaService:returnToLobby(plr: Player)
 	self:_setHidden(plr, false)
 	self:setTeamMark(plr, nil)
+	self.speedToken[plr] = nil
+	do
+		local hum = plr.Character and plr.Character:FindFirstChildOfClass("Humanoid")
+		if hum then
+			hum.WalkSpeed = 18
+		end
+	end
 	-- ロビーでも いまの そうびを持つ
 	local id = self.lobbyWeapon and self.lobbyWeapon(plr)
 	if id then
@@ -932,6 +942,168 @@ function ArenaService:returnToLobby(plr: Player)
 	if char and #self.lobbySpawns > 0 then
 		char:PivotTo(self.lobbySpawns[math.random(1, #self.lobbySpawns)])
 	end
+end
+
+---------------------------------------------------------------- ステージアイテム
+local PICKUP_LOOK = {
+	Heal = { color = rgb(255, 120, 170), icon = "💗", name = "ハート" },
+	Speed = { color = rgb(255, 215, 70), icon = "⭐", name = "スピード" },
+	Gauge = { color = rgb(170, 140, 255), icon = "🍬", name = "にじキャンディ" },
+}
+
+function ArenaService:spawnPickup(roomId: number, id: number, kind: string)
+	local a = self.arenas[roomId]
+	if not a then
+		return
+	end
+	local look = PICKUP_LOOK[kind] or PICKUP_LOOK.Heal
+	-- 床の上の空いている場所を探す
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { a.model }
+	local pos = a.origin + Vector3.new(0, 2.5, 0)
+	for _ = 1, 12 do
+		local ang = math.random() * math.pi * 2
+		local r = 8 + math.random() * 46
+		local top = a.origin + Vector3.new(math.cos(ang) * r, 60, math.sin(ang) * r)
+		local hit = workspace:Raycast(top, Vector3.new(0, -80, 0), params)
+		if hit and hit.Position.Y < a.origin.Y + 14 then
+			pos = hit.Position + Vector3.new(0, 2.6, 0)
+			break
+		end
+	end
+	local m = Instance.new("Model")
+	m.Name = "Pickup_" .. id
+	local orb
+	if kind == "Heal" then
+		orb = heart(m, 2.6, CFrame.new(pos), look.color)
+	elseif kind == "Speed" then
+		orb = star(m, 2.8, CFrame.new(pos), look.color)
+	end
+	if orb and not orb:IsA("BasePart") then
+		orb:Destroy()
+		orb = nil
+	end
+	if not orb then
+		orb = ball(m, "Orb", 2.4, pos, look.color)
+	end
+	orb.Name = "Orb"
+	orb.Material = Enum.Material.Neon
+	orb.CanCollide = false
+	orb.CanQuery = false
+	-- 下の光る輪
+	local ring = cyl(m, "Ring", 0.2, 4.2, CFrame.new(pos - Vector3.new(0, 2.3, 0)), look.color)
+	ring.Material = Enum.Material.Neon
+	ring.Transparency = 0.45
+	ring.CanCollide = false
+	ring.CanQuery = false
+	local light = Instance.new("PointLight")
+	light.Color = look.color
+	light.Range = 12
+	light.Brightness = 2
+	light.Parent = orb
+	local pe = Instance.new("ParticleEmitter")
+	pe.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	pe.Color = ColorSequence.new(look.color, Color3.new(1, 1, 1))
+	pe.Size = NumberSequence.new(0.5, 0)
+	pe.Lifetime = NumberRange.new(0.6, 1)
+	pe.Rate = 10
+	pe.Speed = NumberRange.new(1, 3)
+	pe.SpreadAngle = Vector2.new(180, 180)
+	pe.LightEmission = 1
+	pe.Parent = orb
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.fromOffset(120, 34)
+	bb.StudsOffset = Vector3.new(0, 2.8, 0)
+	bb.MaxDistance = 90
+	bb.AlwaysOnTop = false
+	bb.Parent = orb
+	local tl = Instance.new("TextLabel")
+	tl.BackgroundTransparency = 1
+	tl.Size = UDim2.fromScale(1, 1)
+	tl.Font = Enum.Font.FredokaOne
+	tl.TextScaled = true
+	tl.Text = look.icon .. " " .. look.name
+	tl.TextColor3 = Color3.new(1, 1, 1)
+	tl.TextStrokeColor3 = look.color:Lerp(Color3.new(0, 0, 0), 0.35)
+	tl.TextStrokeTransparency = 0
+	tl.Parent = bb
+	-- 当たり判定（見えない少し大きめの箱）
+	local hb = part(m, "Hitbox", Vector3.new(5, 6, 5), CFrame.new(pos), look.color)
+	hb.Transparency = 1
+	hb.CanCollide = false
+	hb.CanQuery = false
+	hb:SetAttribute("PickupId", id)
+	m:SetAttribute("Kind", kind)
+	m:AddTag("PP_Pickup")
+	hb.Touched:Connect(function(other)
+		local char = other.Parent
+		local plr = char and Players:GetPlayerFromCharacter(char)
+		if plr and self.onPickup and m.Parent then
+			self.onPickup(plr, roomId, id)
+		end
+	end)
+	m.Parent = a.model
+	self.pickups[roomId] = self.pickups[roomId] or {}
+	self.pickups[roomId][id] = m
+end
+
+function ArenaService:removePickup(roomId: number, id: number)
+	local list = self.pickups[roomId]
+	local m = list and list[id]
+	if m then
+		list[id] = nil
+		m:Destroy()
+	end
+end
+
+function ArenaService:clearPickups(roomId: number)
+	local list = self.pickups[roomId]
+	if list then
+		for _, m in list do
+			m:Destroy()
+		end
+	end
+	self.pickups[roomId] = {}
+end
+
+-- しばらく足が速くなる（あとで元に戻す）
+function ArenaService:setSpeed(plr: Player, ws: number, secs: number)
+	local char = plr.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if not hum then
+		return
+	end
+	local token = (self.speedToken[plr] or 0) + 1
+	self.speedToken[plr] = token
+	hum.WalkSpeed = ws
+	local pe = Instance.new("ParticleEmitter")
+	pe.Name = "SpeedFx"
+	pe.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	pe.Color = ColorSequence.new(Color3.fromRGB(255, 220, 90), Color3.fromRGB(255, 160, 220))
+	pe.Size = NumberSequence.new(0.6, 0)
+	pe.Lifetime = NumberRange.new(0.4, 0.7)
+	pe.Rate = 30
+	pe.LightEmission = 1
+	pe.Speed = NumberRange.new(0.5, 1.5)
+	local root = char:FindFirstChild("HumanoidRootPart")
+	if root then
+		local old = root:FindFirstChild("SpeedFx")
+		if old then
+			old:Destroy()
+		end
+		pe.Parent = root
+	end
+	task.delay(secs, function()
+		if self.speedToken[plr] ~= token then
+			return
+		end
+		self.speedToken[plr] = nil
+		if hum.Parent then
+			hum.WalkSpeed = 18
+		end
+		pe:Destroy()
+	end)
 end
 
 -- 当たり判定用：同じ試合の相手のキャラ

@@ -13,6 +13,22 @@ local GameConfig = {
 
 	-- 試合
 	MatchTime = 120, -- 秒（90〜120 推奨）
+	-- ラスト この秒数は ボーナスタイム（ぽんっ が2点）
+	BonusTime = 30,
+	BonusPoints = 2,
+	-- 連続ぽんっ中の子を止めたら +1点（この回数以上の連続）
+	ShutdownStreak = 3,
+	-- ステージに落ちるアイテム
+	Pickups = {
+		Interval = 10, -- 秒ごとに1つ
+		Max = 3, -- 同時に落ちている最大数
+		FirstDelay = 8,
+		Kinds = {
+			{ Id = "Heal", Name = "ハート", Weight = 4, Amount = 40 },
+			{ Id = "Speed", Name = "スピードスター", Weight = 3, Secs = 8, WalkSpeed = 28 },
+			{ Id = "Gauge", Name = "にじキャンディ", Weight = 3, Amount = 30 },
+		},
+	},
 	MidJoinMinRemaining = 30, -- 残りがこれ以上なら途中参加OK
 	MaxHealth = 100,
 	RespawnTime = 3,

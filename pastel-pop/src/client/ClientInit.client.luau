@@ -177,11 +177,34 @@ net:on("Damaged", function(d)
 	fx:reveal(Players:GetPlayerByUserId(d.from))
 end)
 
+local COLGOLD = Color3.fromRGB(255, 205, 70)
 net:on("KOFeed", function(k)
 	local T = GameConfig.Teams or {}
 	local bi = k.byTeam and T[k.byTeam] and T[k.byTeam].Icon or "💥"
 	local wi = k.whoTeam and T[k.whoTeam] and T[k.whoTeam].Icon or ""
-	ui:addFeed(("%s %s が %s%s を ぽんっ！"):format(bi, k.byName, wi, k.whoName), k.byTeam and T[k.byTeam] and T[k.byTeam].Color or nil)
+	local ptsText = (k.pts and k.pts > 1) and (" +%d"):format(k.pts) or ""
+	ui:addFeed(("%s %s が %s%s を ぽんっ！%s"):format(bi, k.byName, wi, k.whoName, ptsText), k.byTeam and T[k.byTeam] and T[k.byTeam].Color or nil)
+	if k.shutdown then
+		ui:addFeed(("🛑 %s が %s の れんぞく%d を ストップ！"):format(k.byName, k.whoName, k.shutdown), Color3.fromRGB(120, 180, 255))
+	end
+	if k.streak == 3 or k.streak == 5 or (k.streak and k.streak >= 7 and k.streak % 2 == 1) then
+		ui:addFeed(("🔥 %s が %s"):format(k.byName, k.streak >= 5 and "とまらない！" or "トリプルぽんっ！"), Color3.fromRGB(255, 170, 60))
+	end
+	if k.by == player.UserId then
+		local streakName = ({ [2] = "ダブル ぽんっ！", [3] = "トリプル ぽんっ！", [4] = "4れんぞく！" })[k.streak or 0]
+		if (k.streak or 0) >= 5 then
+			streakName = ("とまらない！ %dれんぞく"):format(k.streak)
+		end
+		if k.shutdown then
+			ui:streakPop(("ストップ！ +%d"):format(k.pts or 1), Color3.fromRGB(120, 200, 255))
+			fx:play("fanfare")
+		elseif streakName then
+			ui:streakPop(streakName .. ptsText, (k.streak or 0) >= 5 and Color3.fromRGB(255, 120, 80) or COLGOLD)
+			fx:play((k.streak or 0) >= 3 and "legend" or "notice")
+		elseif k.bonus then
+			ui:streakPop("ぽんっ！" .. ptsText, COLGOLD)
+		end
+	end
 	if k.teams then
 		ui:setTeamScore(k.teams)
 	end
@@ -195,6 +218,27 @@ net:on("KOFeed", function(k)
 	if k.who == player.UserId then
 		fps:setAlive(false)
 		ui:setDown(true, k.byName, k.respawn)
+	end
+end)
+
+net:on("MatchEvent", function(e)
+	if typeof(e) ~= "table" then
+		return
+	end
+	if e.kind == "Bonus" then
+		ui:bonusTime(e.secs or 30, e.pts or 2)
+	elseif e.kind == "Pickup" then
+		fx:play("coin")
+		if e.item == "Heal" then
+			if e.hp then
+				ui:setHp(e.hp)
+			end
+			ui:streakPop("💗 げんき かいふく！", Color3.fromRGB(255, 130, 180))
+		elseif e.item == "Speed" then
+			ui:streakPop(("⭐ スピードアップ！ %dびょう"):format(e.secs or 8), Color3.fromRGB(255, 205, 60))
+		elseif e.item == "Gauge" then
+			ui:streakPop("🍬 おうぎゲージ アップ！", Color3.fromRGB(180, 140, 255))
+		end
 	end
 end)
 

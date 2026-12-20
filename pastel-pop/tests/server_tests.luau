@@ -354,6 +354,80 @@ do
 	check("team: winner bonus", winBonusOk)
 end
 
+-------------------------------------------------- 盛り上げ（ボーナス・ストップ・アイテム・とくべつ賞）
+do
+	local pick = { spawned = {}, removed = 0, speed = 0 }
+	local arenaH = {
+		prepare = function() end, spawn = function() end, returnToLobby = function() end, popDown = function() end,
+		spawnPickup = function(_, roomId, id, kind) table.insert(pick.spawned, { roomId, id, kind }) end,
+		removePickup = function() pick.removed += 1 end,
+		clearPickups = function() end,
+		setSpeed = function() pick.speed += 1 end,
+	}
+	local rooms5 = RoomService.new({ net = net2, clock = clock })
+	local match5 = MatchService.new({ rooms = rooms5, economy = eco4, data = data4, net = net2, arena = arenaH, clock = clock, newId = function() return "HYPE1" end })
+	rooms5.backend = match5:backend()
+	local hp = {}
+	for i = 1, 3 do hp[i] = P(700 + i); data4:load(hp[i]) end
+	rooms5:create(hp[1], 3, 1, 6)
+	for i = 2, 3 do rooms5:join(hp[i], 3); rooms5:setReady(hp[i], true) end
+	rooms5:startNow(hp[1]); T += 4; rooms5:tick()
+	local mh = match5.matches[3]
+	check("hype: match started", mh ~= nil)
+	local pa, pb, pc = mh.Players[hp[1]], mh.Players[hp[2]], mh.Players[hp[3]]
+	-- 敵どうしにする（チーム戦のときもある）
+	local function enemies(x, y) return not match5:teamsOn() or x.Team ~= y.Team end
+	T += 2
+	-- アイテムが出る
+	T += GameConfig.Pickups.FirstDelay + 1
+	match5:tick()
+	check("hype: pickup spawned", #pick.spawned >= 1 and pick.spawned[1][1] == 3, #pick.spawned)
+	local pid = pick.spawned[1] and pick.spawned[1][2]
+	local kind = pick.spawned[1] and pick.spawned[1][3]
+	-- へんな id / 別のへや は だめ
+	check("hype: pickup bad id", match5:pickup(hp[1], 3, 9999) == false)
+	check("hype: pickup wrong room", match5:pickup(hp[1], 77, pid) == false)
+	pa.Health = 10
+	local okp = match5:pickup(hp[1], 3, pid)
+	check("hype: pickup ok", okp and pa.PickupsTaken == 1 and pick.removed == 1, kind)
+	if kind == "Heal" then check("hype: heal", pa.Health > 10) end
+	check("hype: pickup twice no", match5:pickup(hp[2], 3, pid) == false)
+	-- ふつうのぽんっは1点
+	local x, y = pa, pb
+	if not enemies(x, y) then y = pc end
+	local s0 = x.Score
+	match5:damage(x.player, y.player, 999)
+	check("hype: normal KO 1pt", x.Score == s0 + 1 and x.Streak == 1, x.Score - s0)
+	-- れんぞく3 → ストップで +1
+	y.Streak = 3
+	-- y を復活させて x を ぽんっ させる
+	y.Alive = true; y.Health = GameConfig.MaxHealth
+	x.Streak = 3
+	T += 0.5
+	local sy = y.Score
+	match5:damage(y.player, x.player, 999)
+	check("hype: shutdown +1", y.Score == sy + 2 and x.Streak == 0, y.Score - sy)
+	-- ボーナスタイム
+	T = mh.EndsAt - GameConfig.BonusTime + 0.5
+	match5:tick()
+	check("hype: bonus on", mh.BonusOn == true)
+	x.Alive = true; x.Health = GameConfig.MaxHealth; y.Alive = true; y.Health = GameConfig.MaxHealth
+	x.Streak = 0; y.Streak = 0
+	local sx = x.Score
+	T += 0.5
+	match5:damage(x.player, y.player, 999)
+	check("hype: bonus 2pt", x.Score == sx + GameConfig.BonusPoints, x.Score - sx)
+	-- とくべつ賞
+	match5:countStamp(hp[3])
+	local aw = match5:awards(mh)
+	local byId = {}
+	for _, a in aw do byId[a.Id] = a end
+	check("hype: awards KO", byId.KO ~= nil and byId.KO.Value >= 1)
+	check("hype: awards pickup", byId.Pickup ~= nil and byId.Pickup.UserId == hp[1].UserId)
+	check("hype: awards friendly", byId.Friendly ~= nil and byId.Friendly.UserId == hp[3].UserId)
+	match5:finish(mh, "time")
+end
+
 -------------------------------------------------- Remote schema
 local D = RR.Defs
 check("remote: JoinRoom -1", not RR.checkArgs(D.JoinRoom, { -1 }, 1))

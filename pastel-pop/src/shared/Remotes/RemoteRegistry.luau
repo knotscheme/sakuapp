@@ -105,6 +105,7 @@ local Defs: { [string]: Def } = {
 	OpenHost = { kind = "event", dir = "s2c" },
 	SpecialGauge = { kind = "event", dir = "s2c" },
 	SpecialFx = { kind = "event", dir = "s2c" },
+	MatchEvent = { kind = "event", dir = "s2c" },
 }
 
 local RemoteRegistry = {

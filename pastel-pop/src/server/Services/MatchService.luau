@@ -27,6 +27,10 @@ export type Participant = {
 	Left: boolean,
 	Special: number,
 	GaugeAt: number,
+	Streak: number,
+	Specials: number,
+	PickupsTaken: number,
+	Stamps: number,
 }
 
 export type Match = {
@@ -39,6 +43,10 @@ export type Match = {
 	Order: { Participant },
 	Finished: boolean,
 	TeamScore: { number },
+	BonusOn: boolean,
+	Pickups: { [number]: string },
+	NextPickupAt: number,
+	PickupSeq: number,
 }
 
 -- deps: { rooms, economy, data, net, arena, combat?, clock, newId }
@@ -194,6 +202,10 @@ function MatchService:_add(m: Match, plr: any)
 			Left = false,
 			Special = 0,
 			GaugeAt = now,
+			Streak = 0,
+			Specials = 0,
+			PickupsTaken = 0,
+			Stamps = 0,
 		}
 		m.Players[plr] = p
 		table.insert(m.Order, p)
@@ -240,6 +252,10 @@ function MatchService:start(room: any): Match
 		Order = {},
 		Finished = false,
 		TeamScore = { 0, 0 },
+		BonusOn = false,
+		Pickups = {},
+		NextPickupAt = now + GameConfig.Pickups.FirstDelay,
+		PickupSeq = 0,
 	}
 	room.MatchId = m.MatchId
 	room.StateEnds = m.EndsAt
@@ -361,19 +377,28 @@ function MatchService:damage(attacker: any, victim: any, amount: number, noGauge
 	v.Alive = false
 	v.Downs += 1
 	v.RespawnAt = now + GameConfig.RespawnTime
+	-- 点数：ボーナスタイムは2点、連続ぽんっ中の子を止めたら +1
+	local pts = m.BonusOn and GameConfig.BonusPoints or 1
+	local victimStreak = v.Streak
+	local shutdown = victimStreak >= GameConfig.ShutdownStreak
+	if shutdown then
+		pts += 1
+	end
+	a.Streak += 1
+	v.Streak = 0
 	a.KOs += 1
-	a.Score += 1
+	a.Score += pts
 	if not noGauge then
 		self:addGauge(a, SpecialConfig.GainPerKO)
 	end
 	if self:teamsOn() and a.Team then
-		m.TeamScore[a.Team] += 1
+		m.TeamScore[a.Team] += pts
 	end
 	if self.arena then
 		self.arena:popDown(victim)
 	end
 	if self.net then
-		self.net:fireList(self:members(m), "KOFeed", { by = a.UserId, byName = a.Name, byTeam = a.Team, who = v.UserId, whoName = v.Name, whoTeam = v.Team, respawn = GameConfig.RespawnTime, teams = self:teamsOn() and { m.TeamScore[1], m.TeamScore[2] } or nil })
+		self.net:fireList(self:members(m), "KOFeed", { by = a.UserId, byName = a.Name, byTeam = a.Team, who = v.UserId, whoName = v.Name, whoTeam = v.Team, respawn = GameConfig.RespawnTime, pts = pts, streak = a.Streak, shutdown = shutdown and victimStreak or nil, bonus = m.BonusOn, teams = self:teamsOn() and { m.TeamScore[1], m.TeamScore[2] } or nil })
 	end
 	self:_broadcastScore(m)
 	return dealt, true
@@ -404,8 +429,119 @@ function MatchService:takeSpecial(p: Participant): boolean
 		return false
 	end
 	p.Special = 0
+	p.Specials += 1
 	self:_sendGauge(p)
 	return true
+end
+
+---------------------------------------------------------------- ステージのアイテム
+function MatchService:_tickPickups(m: Match, now: number)
+	local cfg = GameConfig.Pickups
+	if now < m.NextPickupAt then
+		return
+	end
+	m.NextPickupAt = now + cfg.Interval
+	local n = 0
+	for _ in m.Pickups do
+		n += 1
+	end
+	if n >= cfg.Max then
+		return
+	end
+	local total = 0
+	for _, k in cfg.Kinds do
+		total += k.Weight
+	end
+	local r = math.random() * total
+	local kind = cfg.Kinds[1].Id
+	for _, k in cfg.Kinds do
+		r -= k.Weight
+		if r <= 0 then
+			kind = k.Id
+			break
+		end
+	end
+	m.PickupSeq += 1
+	local id = m.PickupSeq
+	m.Pickups[id] = kind
+	if self.arena and self.arena.spawnPickup then
+		self.arena:spawnPickup(m.Room.Id, id, kind)
+	end
+end
+
+local function kindDef(id: string): any
+	for _, k in GameConfig.Pickups.Kinds do
+		if k.Id == id then
+			return k
+		end
+	end
+	return nil
+end
+
+-- アイテムにさわった（サーバーの Touched から）。ok を返す
+function MatchService:pickup(plr: any, roomId: number, id: number): boolean
+	local m, p = self:participantOf(plr)
+	if not m or not p or m.Finished or m.Room.Id ~= roomId or not p.Alive then
+		return false
+	end
+	local kind = m.Pickups[id]
+	local k = kind and kindDef(kind)
+	if not k then
+		return false
+	end
+	m.Pickups[id] = nil
+	p.PickupsTaken += 1
+	local hp = nil
+	if kind == "Heal" then
+		p.Health = math.min(GameConfig.MaxHealth, p.Health + k.Amount)
+		hp = p.Health
+	elseif kind == "Speed" then
+		if self.arena and self.arena.setSpeed then
+			self.arena:setSpeed(plr, k.WalkSpeed, k.Secs)
+		end
+	elseif kind == "Gauge" then
+		self:addGauge(p, k.Amount)
+		self:_sendGauge(p)
+	end
+	if self.arena and self.arena.removePickup then
+		self.arena:removePickup(roomId, id)
+	end
+	if self.net then
+		self.net:fire(plr, "MatchEvent", { kind = "Pickup", item = kind, hp = hp, secs = k.Secs })
+		self.net:fireList(self:members(m), "MatchEvent", { kind = "PickupGone", id = id, by = p.UserId, item = kind })
+	end
+	return true
+end
+
+function MatchService:countStamp(plr: any)
+	local _, p = self:participantOf(plr)
+	if p then
+		p.Stamps += 1
+	end
+end
+
+-- MVP（いろいろな賞。1位じゃなくても ほめられる）
+function MatchService:awards(m: Match): { any }
+	local defs = {
+		{ Id = "KO", Name = "ぽんっ王", field = "KOs" },
+		{ Id = "Special", Name = "おうぎマスター", field = "Specials" },
+		{ Id = "Pickup", Name = "アイテムハンター", field = "PickupsTaken" },
+		{ Id = "Friendly", Name = "なかよしで賞", field = "Stamps" },
+	}
+	local out = {}
+	for _, d in defs do
+		local best, bv = nil, 0
+		for _, p in self:active(m) do
+			local v = (p :: any)[d.field] or 0
+			if v > bv then
+				best, bv = p, v
+			end
+		end
+		if best then
+			table.insert(out, { Id = d.Id, Name = d.Name, UserId = best.UserId, Who = best.Name, Value = bv })
+		end
+	end
+	return out
 end
 
 function MatchService:tick()
@@ -422,6 +558,13 @@ function MatchService:tick()
 					self:addGauge(p, dt * SpecialConfig.GainPerSec)
 				end
 			end
+			if not m.BonusOn and now >= m.EndsAt - GameConfig.BonusTime then
+				m.BonusOn = true
+				if self.net then
+					self.net:fireList(self:members(m), "MatchEvent", { kind = "Bonus", secs = GameConfig.BonusTime, pts = GameConfig.BonusPoints })
+				end
+			end
+			self:_tickPickups(m, now)
 			if now >= m.EndsAt then
 				self:finish(m, "time")
 			end
@@ -512,6 +655,9 @@ function MatchService:finish(m: Match, reason: string)
 			Claimed = claimed,
 		})
 	end
+	if self.arena and self.arena.clearPickups then
+		self.arena:clearPickups(m.Room.Id)
+	end
 	local members = self:members(m)
 	for _, plr in members do
 		self.byPlayer[plr] = nil
@@ -523,7 +669,7 @@ function MatchService:finish(m: Match, reason: string)
 		end
 	end
 	if self.net then
-		self.net:fireList(members, "MatchState", { state = "Results", matchId = m.MatchId, reason = reason, results = results, winner = winner, teams = self:teamsOn() and { m.TeamScore[1], m.TeamScore[2] } or nil })
+		self.net:fireList(members, "MatchState", { state = "Results", matchId = m.MatchId, reason = reason, results = results, winner = winner, awards = self:awards(m), teams = self:teamsOn() and { m.TeamScore[1], m.TeamScore[2] } or nil })
 	end
 	self.matches[m.Room.Id] = nil
 	if self.rooms then

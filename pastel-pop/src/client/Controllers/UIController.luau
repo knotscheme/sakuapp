@@ -756,6 +756,94 @@ function UI:_buildHud()
 	self.hurt = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, hud)
 	stroke(self.hurt, 28, Color3.fromRGB(255, 120, 170))
 	;(self.hurt:FindFirstChildOfClass("UIStroke") :: UIStroke).Transparency = 1
+	-- ボーナスタイムの にじ色の ふち
+	self.bonusEdge = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false }, hud)
+	local bst = stroke(self.bonusEdge, 14, Color3.new(1, 1, 1))
+	self.bonusGrad = new("UIGradient", {
+		Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 120, 180)),
+			ColorSequenceKeypoint.new(0.25, Color3.fromRGB(255, 220, 90)),
+			ColorSequenceKeypoint.new(0.5, Color3.fromRGB(120, 230, 170)),
+			ColorSequenceKeypoint.new(0.75, Color3.fromRGB(120, 180, 255)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 130, 255)),
+		}),
+	}, bst)
+	self.bonusTag = label(self.bonusEdge, "🌈 ボーナスタイム ぽんっ×2", UDim2.fromOffset(340, 34), UDim2.new(0.5, -170, 0, 82), 24, Color3.new(1, 1, 1), true)
+	-- れんぞく ぽんっ の 大きな文字
+	self.streakText = label(hud, "", UDim2.fromOffset(600, 80), UDim2.new(0.5, -300, 0.5, -170), 56, COL.gold, true)
+	self.streakText.TextScaled = true
+	self.streakText.Visible = false
+	self.streakScale = new("UIScale", { Scale = 1 }, self.streakText)
+end
+
+-- ボーナスタイム（のこり30秒）：大きな お知らせ＋にじ色の ふち＋曲が少し速く
+function UI:bonusTime(secs: number, pts: number)
+	self.bonusOn = true
+	self.bonusEdge.Visible = true
+	self.bonusTag.Text = ("🌈 ボーナスタイム ぽんっ = %dてん"):format(pts)
+	self.fx:play("fanfare")
+	self.fx:setBgmSpeed(1.12)
+	local f = new("Frame", { Size = UDim2.fromOffset(660, 160), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.4), BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 20 }, self.root)
+	corner(f, 44)
+	stroke(f, 6, Color3.new(1, 1, 1))
+	new("UIGradient", {
+		Rotation = 0,
+		Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 130, 190)),
+			ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 200, 110)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(170, 130, 255)),
+		}),
+	}, f)
+	local l1 = label(f, "🌈 ボーナスタイム！ 🌈", UDim2.new(1, -30, 0, 84), UDim2.fromOffset(15, 14), 60, Color3.new(1, 1, 1), true)
+	l1.TextScaled = true
+	l1.ZIndex = 21
+	local l2 = label(f, ("のこり %dびょう！ ぽんっ = %dてん！"):format(secs, pts), UDim2.new(1, -30, 0, 40), UDim2.fromOffset(15, 102), 30, Color3.new(1, 1, 1), true)
+	l2.TextScaled = true
+	l2.ZIndex = 21
+	local sc = new("UIScale", { Scale = 0.2 }, f)
+	TweenService:Create(sc, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	task.delay(2.4, function()
+		TweenService:Create(sc, TweenInfo.new(0.25), { Scale = 0 }):Play()
+		task.wait(0.3)
+		f:Destroy()
+	end)
+	task.spawn(function()
+		while self.bonusOn and self.bonusEdge.Parent do
+			self.bonusGrad.Rotation = (os.clock() * 90) % 360
+			self.bonusTag.TextColor3 = Color3.fromHSV((os.clock() * 0.4) % 1, 0.35, 1)
+			task.wait(1 / 30)
+		end
+	end)
+end
+
+function UI:clearBonus()
+	self.bonusOn = false
+	if self.bonusEdge then
+		self.bonusEdge.Visible = false
+	end
+	self.fx:setBgmSpeed(1)
+end
+
+-- れんぞく ぽんっ・ストップ などを 画面のまん中に 大きく
+function UI:streakPop(text: string, color: Color3?)
+	local t = self.streakText
+	local token = (self.streakToken or 0) + 1
+	self.streakToken = token
+	t.Text = text
+	t.TextColor3 = color or COL.gold
+	t.TextTransparency = 0
+	t.Visible = true
+	self.streakScale.Scale = 0.3
+	TweenService:Create(self.streakScale, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	task.delay(1.3, function()
+		if self.streakToken == token then
+			TweenService:Create(t, TweenInfo.new(0.3), { TextTransparency = 1 }):Play()
+			task.wait(0.3)
+			if self.streakToken == token then
+				t.Visible = false
+			end
+		end
+	end)
 end
 
 -- そうさモードに合わせて まん中の まと・撃つボタンを 出し分け
@@ -1169,6 +1257,9 @@ function UI:_buildResults()
 		local sc = new("UIScale", { Scale = 1 }, col)
 		self.podium[d.rank] = { col = col, face = face, name = nm, ko = ko, scale = sc, crown = crown, medal = medal }
 	end
+	-- とくべつ賞（左のたて列）
+	self.resAwards = new("Frame", { Size = UDim2.fromOffset(156, 470), Position = UDim2.fromOffset(8, 120), BackgroundTransparency = 1, ZIndex = 11 }, f)
+	new("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, self.resAwards)
 	-- 4位いか
 	self.resOthers = new("Frame", { Size = UDim2.fromOffset(640, 120), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, -150, 0, 560), BackgroundTransparency = 1, ZIndex = 11 }, f)
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 10) }, self.resOthers)
@@ -1291,6 +1382,39 @@ function UI:showResults(info: any)
 			nm.ZIndex = 13
 		end
 	end
+	-- とくべつ賞
+	for _, c in self.resAwards:GetChildren() do
+		if c:IsA("GuiObject") then
+			c:Destroy()
+		end
+	end
+	local AW = {
+		KO = { icon = "👑", col = Color3.fromRGB(255, 200, 80), unit = "回" },
+		Special = { icon = "🌟", col = Color3.fromRGB(190, 140, 255), unit = "回" },
+		Pickup = { icon = "🎁", col = Color3.fromRGB(120, 210, 170), unit = "こ" },
+		Friendly = { icon = "💬", col = Color3.fromRGB(255, 150, 190), unit = "回" },
+	}
+	local awardCards = {}
+	for i, a in info.awards or {} do
+		local d = AW[a.Id] or AW.KO
+		local card = new("Frame", { Size = UDim2.fromOffset(156, 104), BackgroundColor3 = a.UserId == player.UserId and COL.pinkL or COL.cream, ZIndex = 12, LayoutOrder = i }, self.resAwards)
+		corner(card, 18)
+		stroke(card, 4, d.col)
+		local ic = label(card, d.icon, UDim2.fromOffset(44, 44), UDim2.fromOffset(6, 4), 34, COL.ink)
+		ic.ZIndex = 13
+		local nm = label(card, a.Name, UDim2.new(1, -56, 0, 34), UDim2.fromOffset(50, 8), 22, d.col:Lerp(COL.ink, 0.35), false)
+		nm.TextScaled = true
+		nm.ZIndex = 13
+		local face = new("ImageLabel", { Size = UDim2.fromOffset(46, 46), Position = UDim2.fromOffset(8, 52), BackgroundColor3 = COL.lavL, Image = headshot(a.UserId), ZIndex = 13 }, card)
+		corner(face, 23)
+		local who = label(card, a.Who, UDim2.new(1, -66, 0, 26), UDim2.fromOffset(60, 50), 20, COL.ink)
+		who.TextScaled = true
+		who.ZIndex = 13
+		local v = label(card, ("%d%s"):format(a.Value or 0, d.unit), UDim2.new(1, -66, 0, 22), UDim2.fromOffset(60, 76), 18, COL.lav)
+		v.ZIndex = 13
+		local sc = new("UIScale", { Scale = 0 }, card)
+		table.insert(awardCards, sc)
+	end
 	if info.reason == "not_enough" then
 		local n = label(self.resOthers, "人数がへったので はやめに おわったよ", UDim2.fromOffset(420, 40), UDim2.new(), 22, Color3.new(1, 1, 1), true)
 		n.ZIndex = 13
@@ -1371,6 +1495,11 @@ function UI:showResults(info: any)
 			return
 		end
 		self:_confetti(token)
+		for _, sc in awardCards do
+			TweenService:Create(sc, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+			self.fx:play("stamp")
+			task.wait(0.15)
+		end
 		local total = mine and mine.Reward or 0
 		local steps = 20
 		for i = 1, steps do
@@ -2499,6 +2628,7 @@ function UI:showMode(mode: string)
 	self.settings.Visible = false
 	self:_controlVis()
 	self.stampBtn.Visible = true
+	self:clearBonus()
 	if inMatch then
 		self.results.Visible = false
 		self:setHp(GameConfig.MaxHealth)

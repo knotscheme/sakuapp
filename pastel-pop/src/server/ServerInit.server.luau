@@ -164,6 +164,11 @@ local PAD_MSG = {
 	MATCH_ENDING = "もうすぐバトルが おわるので、つぎから参加してね",
 }
 
+-- ステージのアイテムにさわった
+arena.onPickup = function(plr: Player, roomId: number, id: number)
+	match:pickup(plr, roomId, id)
+end
+
 -- かんばんのボタン：空きなら募集画面を開く／募集中なら入る
 arena.onPad = function(plr: Player, id: number)
 	if not ready(plr) then
@@ -336,6 +341,7 @@ net:on("SendStamp", function(plr, i)
 		return
 	end
 	lastStamp[plr] = now
+	match:countStamp(plr)
 	local m = match:participantOf(plr)
 	local to: { Player }
 	if m then

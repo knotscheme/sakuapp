@@ -141,6 +141,19 @@ function FX.new()
 				o.OutlineColor = c
 			end
 		end
+		-- ステージのアイテムを ふわふわ くるくる（見た目だけ・手元で）
+		for _, m in CollectionService:GetTagged("PP_Pickup") do
+			local orb = m:FindFirstChild("Orb") :: BasePart?
+			if orb then
+				local base = orb:GetAttribute("BaseY")
+				if not base then
+					base = orb.Position.Y
+					orb:SetAttribute("BaseY", base)
+				end
+				local p = orb.Position
+				orb.CFrame = CFrame.new(p.X, base + math.sin(t * 2.5) * 0.5, p.Z) * CFrame.Angles(0, t * 2, 0)
+			end
+		end
 	end)
 	self.revealUntil = {} :: { [Player]: number }
 	return self
@@ -186,6 +199,21 @@ function FX:_startBgm(name: string, nextTrack: boolean)
 	TweenService:Create(snd, TweenInfo.new(1.2), { Volume = base }):Play()
 end
 
+-- いまの曲の はやさ（ボーナスタイムで少し速く）
+function FX:setBgmSpeed(speed: number)
+	local snd = self.curSound
+	if snd then
+		TweenService:Create(snd, TweenInfo.new(0.6), { PlaybackSpeed = speed }):Play()
+	end
+	for _, list in self.bgm do
+		for _, s in list do
+			if s ~= snd then
+				s.PlaybackSpeed = 1
+			end
+		end
+	end
+end
+
 -- 場面の曲に切りかえ（前の曲は ふわっと小さくして止める）
 function FX:playBgm(name: string?)
 	if self.curBgm == name then
@@ -203,6 +231,13 @@ function FX:playBgm(name: string?)
 	end
 	self.curBgm = name
 	self.curSound = nil
+	if old then
+		task.delay(0.9, function()
+			if self.curSound ~= old then
+				old.PlaybackSpeed = 1
+			end
+		end)
+	end
 	if name then
 		self:_startBgm(name, old ~= nil)
 	end
