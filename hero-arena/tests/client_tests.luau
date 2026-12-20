@@ -150,6 +150,27 @@ if ui then
 		assert(lit == 15, "lit " .. lit)
 		ui:setMeter(100); ui:setMeter(0)
 	end)
+	try("quests panel", function()
+		ctx.state.profile.Stats = { Matches = 3, Wins = 1, KOs = 0 }
+		ctx.state.profile.Quests = { Matches1 = true }
+		ctx.state.profile.Story = { beast = 1 }
+		ctx.state.profile.OwnedJobs = { beast = true, flame = true, magnet = true }
+		ui:refreshQuests()
+		local n = 0
+		for _, c in ui.quest.list:GetChildren() do if c:IsA("Frame") then n += 1 end end
+		assert(n == 5, "rows " .. n)
+		ui.quest.tab = 2; ui:refreshQuests()
+		ui.setQuestOpen(false); assert(ui.quest.mini.Visible and ui.quest.badge.Visible, "badge")
+		ui.setQuestOpen(true); ui.quest.tab = 1
+	end)
+	try("menu toggle", function() ui.setMenuOpen(false); assert(not ui.menuItems.Visible); ui.setMenuOpen(true) end)
+	try("emote panel + stamp", function()
+		assert(ui.emotePanel, "no panel")
+		local m = Instance.new("Model"); local h = Instance.new("Part"); h.Name = "Head"; h.Parent = m; m.Parent = workspace
+		ui:showStamp(m, "s_gg"); assert(h:FindFirstChild("HA_Stamp"), "no stamp")
+		task.wait(2.6); assert(not h:FindFirstChild("HA_Stamp"), "stamp stays")
+		m:Destroy()
+	end)
 	try("story ui", function()
 		ui:setOwnedJobs({ beast = true, flame = true, magnet = true })
 		ui:setStory({ beast = 2 })
@@ -226,10 +247,10 @@ local cctx
 try("ClientInit runs", function() cctx = __req("ClientInit") end)
 if cctx then
 	local H = __fakeNet.handlers
-	for _, n in { "ProfileChanged", "Fighters", "Swing", "HitFx", "Launch", "Proj", "KO", "Respawn", "MatchState", "Rooms", "MyRoom", "Results", "Notice", "Dbg", "UltFreeze" } do
+	for _, n in { "ProfileChanged", "Fighters", "Swing", "HitFx", "Launch", "Proj", "KO", "Respawn", "MatchState", "Rooms", "MyRoom", "Results", "Notice", "Dbg", "UltFreeze", "Emote" } do
 		try("handler " .. n, function() assert(H[n], "missing") end)
 	end
-	for _, m in { "selectJob", "refreshRooms", "roomCreate", "roomJoin", "roomLeave", "roomReady", "roomStart", "buyAura", "equipAura", "setMusic", "tutorialDone", "updateGates", "onUlt", "ultFreeze", "storyStart" } do
+	for _, m in { "selectJob", "refreshRooms", "roomCreate", "roomJoin", "roomLeave", "roomReady", "roomStart", "buyAura", "equipAura", "setMusic", "tutorialDone", "updateGates", "onUlt", "ultFreeze", "storyStart", "claimQuest", "emote" } do
 		try("ctx." .. m, function() assert(type(cctx[m]) == "function", "missing") end)
 	end
 	try("fire HitFx", function() H.HitFx({ pos = Vector3.new(0, 62, 0), victim = -1, attacker = 1, pct = 30, power = 80, heavy = true, fx = "slash", job = "beast", dir = Vector3.new(1, 0.3, 0) }) end)
@@ -295,6 +316,11 @@ if cctx then
 		assert(not root.Anchored, "own ult stuck")
 		__LP.Character = old
 		rig:Destroy()
+	end)
+	try("fire Emote", function() H.Emote({ id = -9, emote = "t_flex" }); H.Emote({ id = -9, emote = "s_lol" }) end)
+	try("taunt poses exist", function()
+		local P = __req("Pose")
+		for _, n in { "tauntCome", "tauntFlex", "tauntCool" } do assert(P._moves[n], n) end
 	end)
 	try("fire MatchState results", function() H.MatchState({ state = "results", t = 0.2 }); assert(cctx.fighter.frozen); H.MatchState({ state = "lobby" }); assert(not cctx.fighter.frozen) end)
 	try("fire Results story", function()

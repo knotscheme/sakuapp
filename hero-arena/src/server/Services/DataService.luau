@@ -9,6 +9,7 @@ local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfi
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
 local CosmeticConfig = require(Shared:WaitForChild("Config"):WaitForChild("CosmeticConfig"))
 local StoryConfig = require(Shared:WaitForChild("Config"):WaitForChild("StoryConfig"))
+local QuestConfig = require(Shared:WaitForChild("Config"):WaitForChild("QuestConfig"))
 
 export type Profile = {
 	SchemaVersion: number,
@@ -21,6 +22,7 @@ export type Profile = {
 	OwnedAuras: { [string]: boolean },
 	Tutorial: boolean,
 	Story: { [string]: number }, -- ミュータントごとの クリアした ステージ数（0〜7）
+	Quests: { [string]: boolean }, -- ほうしゅうを もらった クエスト
 }
 
 local D = GameConfig.Data
@@ -56,6 +58,7 @@ function DataService.defaultProfile(): Profile
 		OwnedAuras = { none = true },
 		Tutorial = false,
 		Story = {},
+		Quests = {},
 	}
 end
 
@@ -103,6 +106,13 @@ function DataService.migrate(raw: any): Profile
 		p.Aura = raw.Aura
 	end
 	p.Tutorial = raw.Tutorial == true
+	if typeof(raw.Quests) == "table" then
+		for id, v in raw.Quests do
+			if v == true and QuestConfig.get(id) then
+				p.Quests[id] = true
+			end
+		end
+	end
 	if typeof(raw.Story) == "table" then
 		for _, c in StoryConfig.List do
 			local n = math.floor(num(raw.Story[c.Id], 0, 0, #c.Stages))
@@ -224,6 +234,7 @@ function DataService:save(plr: any, release: boolean?): boolean
 	snapshot.Settings = table.clone(s.profile.Settings)
 	snapshot.OwnedAuras = table.clone(s.profile.OwnedAuras)
 	snapshot.Story = table.clone(s.profile.Story)
+	snapshot.Quests = table.clone(s.profile.Quests)
 	local lostLock = false
 	for attempt = 1, D.SaveRetries do
 		lostLock = false

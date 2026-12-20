@@ -391,8 +391,7 @@ function MoveFX.charge(model: Model?, color: Color3, t: number)
 		return
 	end
 	local pos = root.Position
-	glowBall(pos, 14, 2, color, t, 0.6)
-	ring(pos, 18, 2, color, t, 0.3)
+	ring(pos, 14, 2, color, t, 0.55)
 	-- まわりから すいこむ つぶ
 	for i = 1, 10 do
 		local a = i / 10 * math.pi * 2
@@ -421,7 +420,7 @@ function MoveFX.ultAura(model: Model?, color: Color3, t: number)
 	local hl = Instance.new("Highlight")
 	hl.FillColor = color
 	hl.OutlineColor = white
-	hl.FillTransparency = 0.45
+	hl.FillTransparency = 0.7
 	hl.OutlineTransparency = 0
 	hl.DepthMode = Enum.HighlightDepthMode.Occluded
 	hl.Parent = model
@@ -447,16 +446,15 @@ function MoveFX.ultAura(model: Model?, color: Color3, t: number)
 	-- 足もとから はしら
 	local pillar = part(Vector3.new(7, 0.5, 7), CFrame.new(pos - Vector3.new(0, 3, 0)), color, Enum.PartType.Cylinder)
 	pillar.CFrame = CFrame.new(pos - Vector3.new(0, 3, 0)) * CFrame.Angles(0, 0, math.rad(90))
-	pillar.Transparency = 0.35
+	pillar.Transparency = 0.6
 	TweenService:Create(pillar, TweenInfo.new(t * 0.5, Enum.EasingStyle.Quad), { Size = Vector3.new(26, 6, 6), CFrame = CFrame.new(pos + Vector3.new(0, 8, 0)) * CFrame.Angles(0, 0, math.rad(90)), Transparency = 1 }):Play()
 	Debris:AddItem(pillar, t * 0.5 + 0.05)
 	-- どくどく 広がる わ
 	for i = 0, 2 do
 		task.delay(i * t / 3, function()
-			ring(pos, 4, 22, i % 2 == 0 and color or white, t / 2.5, 0.2)
+			ring(pos, 4, 16, i % 2 == 0 and color or white, t / 2.5, 0.5)
 		end)
 	end
-	glowBall(pos, 4, 12, color, t, 0.5)
 	-- 火花
 	for i = 0, 3 do
 		task.delay(i * t / 4, function()

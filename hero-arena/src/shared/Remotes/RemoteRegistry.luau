@@ -82,6 +82,8 @@ local Defs: { [string]: Def } = {
 	EquipAura = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 5, 2 } },
 	SetMusic = { kind = "function", dir = "c2s", args = { A.bool() }, rate = { 5, 1 } },
 	TutorialDone = { kind = "function", dir = "c2s", args = {}, rate = { 3, 1 } },
+	DoEmote = { kind = "function", dir = "c2s", args = { A.str(12) }, rate = { 3, 1 } },
+	ClaimQuest = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 5, 1 } },
 	StoryStart = { kind = "function", dir = "c2s", args = { A.str(16), A.int(1, 7) }, rate = { 3, 1 } },
 	-- クライアントの エラー報告（しんだん用）
 	ClientLog = { kind = "event", dir = "c2s", args = { A.str(400) }, rate = { 6, 0.3 } },
@@ -95,6 +97,7 @@ local Defs: { [string]: Def } = {
 	-- サーバー → クライアント
 	Swing = { kind = "event", dir = "s2c" }, -- だれかが わざを だした（見た目用）
 	UltFreeze = { kind = "event", dir = "s2c" }, -- 奥義の 時間停止
+	Emote = { kind = "event", dir = "s2c" }, -- だれかの ちょうはつ・スタンプ
 	HitFx = { kind = "event", dir = "s2c" }, -- 当たった
 	Launch = { kind = "event", dir = "s2c" }, -- あなたが 吹っとぶ（速さ・ひるみ）
 	Proj = { kind = "event", dir = "s2c" }, -- とびどうぐ（出る／きえる）

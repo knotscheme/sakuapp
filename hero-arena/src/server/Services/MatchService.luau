@@ -204,6 +204,15 @@ function MatchService:onKO(f: any, by: any?)
 	if not m or m.state ~= "fight" then
 		return
 	end
+	-- NPC は KO を とったら たまに ちょうはつ／スタンプ
+	if by and by.isBot and math.random() < 0.35 then
+		local pick = ({ "s_gg", "s_lol", "s_nice", "t_flex", "t_cool", "t_come" })[math.random(1, 6)]
+		task.delay(0.4, function()
+			pcall(function()
+				self.fighters:emote(by.player, pick)
+			end)
+		end)
+	end
 	f.stocks = math.max(0, (f.stocks or 1) - 1)
 	if f.stocks <= 0 then
 		f.out = true

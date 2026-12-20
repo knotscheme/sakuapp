@@ -27,7 +27,7 @@ local function new(cls: string, props: { [string]: any }, parent: Instance?): an
 	return o
 end
 
-local gui = new("ScreenGui", { Name = "HA_Loading", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 100, ZIndexBehavior = Enum.ZIndexBehavior.Sibling })
+local gui = new("ScreenGui", { Name = "HA_Loading", ResetOnSpawn = false, IgnoreGuiInset = true, ScreenInsets = Enum.ScreenInsets.None, DisplayOrder = 100, ZIndexBehavior = Enum.ZIndexBehavior.Sibling })
 local bg = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(18, 8, 32), BorderSizePixel = 0 }, gui)
 local art = new("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = IMG, ScaleType = Enum.ScaleType.Crop, ImageTransparency = 1 }, bg)
 -- 下を 暗く（ゲージを 見やすく）
@@ -38,8 +38,8 @@ new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSeq
 local title = new("Frame", { Size = UDim2.fromOffset(440, 168), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 24), BackgroundTransparency = 1 }, bg)
 local tsc = new("UIScale", {}, title)
 new("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = BANNER, ScaleType = Enum.ScaleType.Fit, Rotation = -2 }, title)
-new("TextLabel", { Size = UDim2.fromScale(0.62, 0.36), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), BackgroundTransparency = 1, Text = "MUTANT BRAWL", Font = Enum.Font.Bangers, TextScaled = true, TextColor3 = Color3.fromRGB(120, 40, 200), Rotation = -2 }, title)
-new("TextLabel", { Size = UDim2.fromScale(0.5, 0.14), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.66), BackgroundTransparency = 1, Text = "ミュータント・ブロウル", Font = Enum.Font.GothamBlack, TextScaled = true, TextColor3 = Color3.fromRGB(40, 20, 60), Rotation = -2 }, title)
+new("TextLabel", { Size = UDim2.fromScale(0.6, 0.3), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.4), BackgroundTransparency = 1, Text = "MUTANT BRAWL", Font = Enum.Font.Bangers, TextScaled = true, TextColor3 = Color3.fromRGB(120, 40, 200), Rotation = -2 }, title)
+new("TextLabel", { Size = UDim2.fromScale(0.42, 0.1), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.6), BackgroundTransparency = 1, Text = "ミュータント・ブロウル", Font = Enum.Font.GothamBlack, TextScaled = true, TextColor3 = Color3.fromRGB(40, 20, 60), Rotation = -2 }, title)
 
 -- ゲージ
 local barBox = new("Frame", { Size = UDim2.new(0.5, 0, 0, 22), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -40), BackgroundColor3 = INK, BorderSizePixel = 0 }, bg)

@@ -307,9 +307,36 @@ do
 	check("all jobs have all moves", okM, whyS)
 end
 
+-- エモート・クエスト
+do
+	local netE = RR.fake()
+	local fe = FighterService.new({ net = netE, clock = clock, ping = function() return 0 end })
+	local be = BotService.new({ fighters = fe, folder = folder, clock = clock })
+	local e1 = be:create("beast")
+	local ge = fe:add(e1, "beast", 1, c1, st1)
+	fe:respawn(ge, 1)
+	T += 5
+	local okT = fe:emote(e1, "t_flex")
+	check("taunt ok", okT)
+	local okA, whyA = fe:attack(e1, "attack", 1, 99)
+	check("no attack while taunting", not okA and whyA == "BUSY", whyA)
+	check("emote cooldown", not fe:emote(e1, "s_gg"))
+	T += 2
+	check("stamp ok", fe:emote(e1, "s_gg"))
+	check("bad emote", not fe:emote(e1, "zzz"))
+	be:destroy(e1)
+	local QuestConfig = require(Shared.Config.QuestConfig)
+	local prof = { Stats = { Matches = 6, Wins = 0, KOs = 0 }, Quests = { Matches1 = true }, Story = { beast = 3, flame = 1 }, OwnedJobs = { beast = true, flame = true, magnet = true, plant = true } }
+	check("quest progress", QuestConfig.progress(prof, "Story") == 4 and QuestConfig.progress(prof, "Jobs") == 4 and QuestConfig.progress(prof, "Matches") == 6)
+	local cur = QuestConfig.current(prof)
+	check("quest current", #cur == 5 and cur[1].Id == "Matches2", cur[1] and cur[1].Id)
+end
+
 -- データ
 local DataService = require(Services.DataService)
 local mig = DataService.migrate({ Coins = 50, OwnedAuras = { fake = true, toxic = true }, Aura = "fake", Settings = { Music = false } })
+local migQ = DataService.migrate({ Quests = { Matches1 = true, fake = true } })
+check("migrate quests", migQ.Quests.Matches1 == true and migQ.Quests.fake == nil)
 check("migrate auras", mig.OwnedAuras.toxic == true and mig.OwnedAuras.fake == nil and mig.Aura == "none" and mig.Settings.Music == false and mig.Tutorial == false)
 
 table.insert(L, 1, ("fails=%d"):format(fails))

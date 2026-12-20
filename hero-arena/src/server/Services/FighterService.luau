@@ -6,6 +6,7 @@
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
+local EmoteConfig = require(Shared:WaitForChild("Config"):WaitForChild("EmoteConfig"))
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
 local Combat = require(Shared:WaitForChild("Combat"))
 
@@ -354,6 +355,41 @@ function FighterService:attack(plr: any, key: string, facing: number, seq: numbe
 		else
 			self.net:fireList(list, "Swing", info)
 		end
+	end
+	return true
+end
+
+-- エモート（ちょうはつ・スタンプ）。ちょうはつ中は わざが 出せない（すき）
+function FighterService:emote(plr: any, id: string): (boolean, string?)
+	local f = self.byPlayer[plr]
+	local e = EmoteConfig.get(id)
+	if not f or not e then
+		return false, "BAD_EMOTE"
+	end
+	local now = self.clock()
+	local fa = f :: any
+	if f.dead or now < (fa.emoteAt or 0) + EmoteConfig.Cooldown then
+		return false, "BUSY"
+	end
+	if e.Kind == "taunt" then
+		if f.frozen or now < f.busyUntil or now < f.hitstunUntil then
+			return false, "BUSY"
+		end
+		if f.arena ~= nil and now < (self.freezeUntil[f.arena] or 0) then
+			return false, "BUSY"
+		end
+		f.busyUntil = now + EmoteConfig.TauntTime
+		f.attack = nil
+	end
+	fa.emoteAt = now
+	if self.net then
+		local list = {}
+		for _, p in self:viewers(f.arena) do
+			if p ~= plr then
+				table.insert(list, p)
+			end
+		end
+		self.net:fireList(list, "Emote", { id = f.id, emote = e.Id })
 	end
 	return true
 end

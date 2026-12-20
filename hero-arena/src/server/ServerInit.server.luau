@@ -8,6 +8,7 @@ local DataStoreService = game:GetService("DataStoreService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local StoryConfig = require(Shared:WaitForChild("Config"):WaitForChild("StoryConfig"))
+local QuestConfig = require(Shared:WaitForChild("Config"):WaitForChild("QuestConfig"))
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
 local RemoteRegistry = require(Shared:WaitForChild("Remotes"):WaitForChild("RemoteRegistry"))
@@ -203,7 +204,7 @@ local function setupCharacter(plr: Player, char: Model)
 end
 
 local function profileView(p: any)
-	return { Coins = p.Coins, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story }
+	return { Coins = p.Coins, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, Quests = p.Quests }
 end
 
 -- ランキング（プレイヤー一覧の となりに 出る）
@@ -327,6 +328,28 @@ net:on("SelectJob", function(plr, id: string)
 	end
 	applyJob(plr, p, f, id)
 	return { ok = true, profile = profileView(p) }
+end)
+
+----------------------------------------------------------------- クエスト
+net:on("ClaimQuest", function(plr, id: string)
+	local p = data:get(plr)
+	if not p then
+		return { ok = false, err = "LOADING" }
+	end
+	local q = QuestConfig.get(id)
+	if not q then
+		return { ok = false, err = "BAD_QUEST" }
+	end
+	if p.Quests[q.Id] then
+		return { ok = false, err = "CLAIMED" }
+	end
+	if QuestConfig.progress(p, q.Kind) < q.Goal then
+		return { ok = false, err = "NOT_DONE" }
+	end
+	p.Quests[q.Id] = true
+	p.Coins += q.Reward
+	data:markDirty(plr)
+	return { ok = true, reward = q.Reward, profile = profileView(p) }
 end)
 
 ----------------------------------------------------------------- ストーリー
@@ -530,6 +553,11 @@ end
 diagLogJoin = function(plr: Player)
 	diag(("JOIN %d"):format(plr.UserId))
 end
+
+net:on("DoEmote", function(plr, id: string)
+	local ok, why = fighters:emote(plr, id)
+	return { ok = ok, err = why }
+end)
 
 net:on("Attack", function(plr, key: string, facing: number, seq: number)
 	local ok, why = fighters:attack(plr, key, facing, seq)

@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local RemoteRegistry = require(Shared:WaitForChild("Remotes"):WaitForChild("RemoteRegistry"))
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
+local EmoteConfig = require(Shared:WaitForChild("Config"):WaitForChild("EmoteConfig"))
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local Art = require(Shared:WaitForChild("Art"))
@@ -65,6 +66,7 @@ local function applyProfile(p: any)
 	if typeof(p.Story) == "table" then
 		ui:setStory(p.Story)
 	end
+	ui:refreshQuests()
 	if p.Job and JobConfig.get(p.Job) then
 		ctx.state.job = p.Job
 		ui:setJob(p.Job)
@@ -125,6 +127,59 @@ function ctx:roomJoin(id: number)
 		ui:notice(("ROOM %d に 入った！「じゅんび OK」を おしてね"):format(id), Art.UI.ic.door)
 	end
 end
+
+function ctx:claimQuest(id: string)
+	local res = call("ClaimQuest", id)
+	if res.ok then
+		applyProfile(res.profile)
+		ui:notice(("ほうしゅう コイン +%d"):format(res.reward or 0), Art.UI.ic.gift)
+		ctx.fx:play("cheer", 1.2, 0.6)
+	end
+end
+
+-- ちょうはつ・スタンプ
+local function playEmote(model: Model?, id: string)
+	local e = EmoteConfig.get(id)
+	if not e or not model then
+		return
+	end
+	if e.Kind == "taunt" then
+		local T = EmoteConfig.TauntTime
+		Pose.play(model, e.Pose or "tauntFlex", T * 0.25, T * 0.35, T * 0.4)
+		ui:showStamp(model, id)
+		ctx.fx:play("swing", 0.7, 0.4)
+	else
+		ui:showStamp(model, id)
+		ctx.fx:play("click", 1.4, 0.6)
+	end
+end
+
+function ctx:emote(id: string)
+	local e = EmoteConfig.get(id)
+	if not e then
+		return
+	end
+	local fc = ctx.fighter
+	if e.Kind == "taunt" then
+		local now = os.clock()
+		if fc.frozen or now < fc.busyUntil or now < fc.stunUntil then
+			return
+		end
+		fc.busyUntil = now + EmoteConfig.TauntTime
+	end
+	local res = net:invoke("DoEmote", id)
+	if res.ok then
+		playEmote(player.Character, id)
+	elseif e.Kind == "taunt" then
+		fc.busyUntil = 0
+	end
+end
+
+net:on("Emote", function(info: any)
+	if typeof(info) == "table" then
+		playEmote(ctx.cam:modelOf(info.id), tostring(info.emote))
+	end
+end)
 
 function ctx:storyStart(chapter: string, stage: number)
 	if call("StoryStart", chapter, stage).ok then
