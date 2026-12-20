@@ -10,6 +10,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local WeaponConfig = require(Shared:WaitForChild("Config"):WaitForChild("WeaponConfig"))
 local Wands = require(Shared:WaitForChild("Wands"))
+local Bling = require(Shared:WaitForChild("Bling"))
 
 local player = Players.LocalPlayer
 local C = GameConfig.Combat
@@ -138,6 +139,14 @@ function FPS:setViewModel(weaponId: string)
 	h.Parent = m
 	m.Parent = workspace.CurrentCamera
 	self.vm = m
+	-- 手元の ステッキも レア度に合わせて キラキラ
+	local wd = WeaponConfig.get(weaponId)
+	if wd and m.PrimaryPart then
+		Bling.apply(m, wd.Rarity, wd.Colors, nil, true)
+		if wd.Rarity == "Legendary" then
+			game:GetService("CollectionService"):AddTag(h, Bling.RAINBOW_TAG)
+		end
+	end
 end
 
 function FPS:enter(weaponId: string)

@@ -41,18 +41,31 @@ function FX.new()
 		snd.Parent = SoundService
 		self.sounds[k] = snd
 	end
-	self.bgm = {}
-	for k, s in Snd.Bgm do
-		local snd = Instance.new("Sound")
-		snd.Name = "Bgm_" .. k
-		snd.SoundId = s.id
-		snd.Volume = s.vol
-		snd.Looped = true
-		snd.SoundGroup = self.bgmGroup
-		snd.Parent = SoundService
-		self.bgm[k] = snd
+	-- BGM：場面ごとに 曲のリスト。1曲おわったら つぎの曲（1曲だけならループ）
+	self.bgm = {} :: { [string]: { Sound } }
+	self.bgmIdx = {} :: { [string]: number }
+	for k, list in Snd.Bgm do
+		self.bgm[k] = {}
+		for i, t in list do
+			local snd = Instance.new("Sound")
+			snd.Name = ("Bgm_%s_%d"):format(k, i)
+			snd.SoundId = t.id
+			snd.Volume = t.vol
+			snd:SetAttribute("BaseVol", t.vol)
+			snd.Looped = #list == 1
+			snd.SoundGroup = self.bgmGroup
+			snd.Parent = SoundService
+			snd.Ended:Connect(function()
+				if self.curBgm == k and self.curSound == snd then
+					self:_startBgm(k, true)
+				end
+			end)
+			self.bgm[k][i] = snd
+		end
+		self.bgmIdx[k] = math.random(1, #list)
 	end
 	self.curBgm = nil :: string?
+	self.curSound = nil :: Sound?
 
 	-- 弾道プール
 	self.tracers = {}
@@ -116,6 +129,19 @@ function FX.new()
 		self.bursts[i] = { anchor = anchor, pe = pe, puffs = puffs }
 	end
 	self.highlights = {} :: { [Player]: Highlight }
+	-- ウルトラレアの光・ふちどりを 虹色に まわす
+	local CollectionService = game:GetService("CollectionService")
+	game:GetService("RunService").Heartbeat:Connect(function()
+		local t = os.clock()
+		for i, o in CollectionService:GetTagged("PP_Rainbow") do
+			local c = Color3.fromHSV((t * 0.35 + i * 0.17) % 1, 0.45, 1)
+			if o:IsA("PointLight") then
+				o.Color = c
+			elseif o:IsA("Highlight") then
+				o.OutlineColor = c
+			end
+		end
+	end)
 	self.revealUntil = {} :: { [Player]: number }
 	return self
 end
@@ -136,23 +162,49 @@ function FX:play(name: string, speedMul: number?)
 		c.PlaybackSpeed = s.PlaybackSpeed * speedMul
 		c.Parent = SoundService
 		c:Play()
-		Debris:AddItem(c, 4)
+		Debris:AddItem(c, math.max(4, s.TimeLength / math.max(0.1, c.PlaybackSpeed) + 0.5))
 	else
 		s.TimePosition = 0
 		s:Play()
 	end
 end
 
+function FX:_startBgm(name: string, nextTrack: boolean)
+	local list = self.bgm[name]
+	if not list or #list == 0 then
+		return
+	end
+	if nextTrack then
+		self.bgmIdx[name] = self.bgmIdx[name] % #list + 1
+	end
+	local snd = list[self.bgmIdx[name]]
+	self.curSound = snd
+	local base = snd:GetAttribute("BaseVol") or 0.3
+	snd.Volume = 0
+	snd.TimePosition = 0
+	snd:Play()
+	TweenService:Create(snd, TweenInfo.new(1.2), { Volume = base }):Play()
+end
+
+-- 場面の曲に切りかえ（前の曲は ふわっと小さくして止める）
 function FX:playBgm(name: string?)
 	if self.curBgm == name then
 		return
 	end
-	if self.curBgm and self.bgm[self.curBgm] then
-		self.bgm[self.curBgm]:Stop()
+	local old = self.curSound
+	if old then
+		local tw = TweenService:Create(old, TweenInfo.new(0.8), { Volume = 0 })
+		tw:Play()
+		tw.Completed:Connect(function()
+			if self.curSound ~= old then
+				old:Stop()
+			end
+		end)
 	end
 	self.curBgm = name
-	if name and self.bgm[name] then
-		self.bgm[name]:Play()
+	self.curSound = nil
+	if name then
+		self:_startBgm(name, old ~= nil)
 	end
 end
 
@@ -278,7 +330,11 @@ function FX:special(s: any)
 	if wand and caster ~= Players.LocalPlayer then
 		from = (wand:GetBoundingBox()).Position
 	end
-	self:play("legend")
+	local SND = { Fan = "special", Beam = "special", Blast = "boom", Nova = "boom", Shield = "shield", Frenzy = "fanfare" }
+	self:play(SND[s.k] or "special")
+	if s.k == "Blast" or s.k == "Nova" then
+		self:play("legend")
+	end
 	if s.k == "Fan" then
 		for i, e in s.e or {} do
 			self:shot(s.w, from, e)
@@ -476,6 +532,7 @@ function FX:stamp(plr: Player, text: string, image: string?)
 	pad.PaddingBottom = UDim.new(0, 3)
 	pad.Parent = f
 	TweenService:Create(sc, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	self:play("stamp")
 	Debris:AddItem(bb, 3)
 end
 

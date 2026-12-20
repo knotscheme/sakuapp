@@ -88,7 +88,7 @@ net:on("MatchState", function(info)
 		fps:exit()
 		ui:showMode("lobby")
 		ui:showResults(info)
-		fx:playBgm("lobby")
+		fx:playBgm("results")
 	elseif info.state == "Left" then
 		state.match = nil
 		state.myTeam = nil

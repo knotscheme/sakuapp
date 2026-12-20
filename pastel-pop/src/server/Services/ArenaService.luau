@@ -8,6 +8,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local WeaponConfig = require(Shared:WaitForChild("Config"):WaitForChild("WeaponConfig"))
+local Bling = require(Shared:WaitForChild("Bling"))
 local Wands = require(Shared:WaitForChild("Wands"))
 local Img = require(Shared:WaitForChild("Img"))
 
@@ -234,31 +235,10 @@ function ArenaService:equip(plr: Player, weaponId: string)
 	w.Part1 = m.PrimaryPart
 	w.Parent = m
 	m.Parent = char
-	-- レアほど キラキラ（ロビーで見せびらかせる）
-	local w = WeaponConfig.get(weaponId)
-	local rar = w and w.Rarity or "Common"
-	if rar ~= "Common" and m.PrimaryPart then
-		local sp = Instance.new("ParticleEmitter")
-		sp.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-		sp.LightEmission = 1
-		sp.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(1, 0) })
-		sp.Lifetime = NumberRange.new(0.6, 1)
-		sp.Speed = NumberRange.new(1, 2.5)
-		sp.SpreadAngle = Vector2.new(180, 180)
-		sp.Rate = rar == "Legendary" and 22 or (rar == "Epic" and 12 or 5)
-		local c = w and w.Colors and w.Colors[1] or Color3.new(1, 1, 1)
-		if rar == "Legendary" then
-			sp.Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 120, 180)),
-				ColorSequenceKeypoint.new(0.33, Color3.fromRGB(255, 230, 90)),
-				ColorSequenceKeypoint.new(0.66, Color3.fromRGB(120, 230, 255)),
-				ColorSequenceKeypoint.new(1, Color3.fromRGB(190, 140, 255)),
-			})
-		else
-			sp.Color = ColorSequence.new(c)
-		end
-		sp.Parent = m.PrimaryPart
-	end
+	-- レアほど はなやかに キラキラ（ロビーでも バトルでも 目立つ）
+	local wd = WeaponConfig.get(weaponId)
+	local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	Bling.apply(m, wd and wd.Rarity or "Common", wd and wd.Colors or nil, root)
 end
 
 -- ロビーで持ちかえたとき：頭の上に名前をちょっとだけ出す
@@ -275,7 +255,8 @@ function ArenaService:showOff(plr: Player, weaponId: string)
 	end
 	local bb = Instance.new("BillboardGui")
 	bb.Name = "ShowOff"
-	bb.Size = UDim2.fromOffset(260, 60)
+	local big = w.Rarity == "Legendary" or w.Rarity == "Epic"
+	bb.Size = UDim2.fromOffset(big and 320 or 260, big and 96 or 80)
 	bb.StudsOffset = Vector3.new(0, 3.4, 0)
 	bb.AlwaysOnTop = true
 	bb.MaxDistance = 80
@@ -288,9 +269,32 @@ function ArenaService:showOff(plr: Player, weaponId: string)
 	t.TextColor3 = WeaponConfig.RarityColor[w.Rarity] or Color3.new(1, 1, 1)
 	t.TextStrokeTransparency = 0
 	t.TextStrokeColor3 = Color3.fromRGB(70, 30, 90)
+	t.Size = UDim2.fromScale(1, 0.62)
 	t.Parent = bb
+	-- レア度（★と名前）
+	local stars = ({ Common = "★", Rare = "★★", Epic = "★★★", Legendary = "★★★★" })[w.Rarity] or "★"
+	local r = Instance.new("TextLabel")
+	r.Size = UDim2.fromScale(1, 0.38)
+	r.Position = UDim2.fromScale(0, 0.62)
+	r.BackgroundTransparency = 1
+	r.Font = Enum.Font.FredokaOne
+	r.TextScaled = true
+	r.Text = stars .. " " .. (WeaponConfig.RarityName[w.Rarity] or "")
+	r.TextColor3 = Color3.fromRGB(255, 220, 90)
+	r.TextStrokeTransparency = 0
+	r.TextStrokeColor3 = Color3.fromRGB(70, 30, 90)
+	r.Parent = bb
 	bb.Parent = head
-	task.delay(3, function()
+	-- スーパーレア以上は そうびした瞬間に キラキラが はじける
+	local wand = char and char:FindFirstChild("HeldWand") :: Model?
+	if big and wand and wand.PrimaryPart then
+		for _, pe in wand.PrimaryPart:GetDescendants() do
+			if pe:IsA("ParticleEmitter") then
+				pe:Emit(w.Rarity == "Legendary" and 40 or 20)
+			end
+		end
+	end
+	task.delay(big and 4 or 3, function()
 		if bb.Parent then
 			bb:Destroy()
 		end
@@ -302,6 +306,10 @@ function ArenaService:unequip(plr: Player)
 	local old = char and char:FindFirstChild("HeldWand")
 	if old then
 		old:Destroy()
+	end
+	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if root then
+		Bling.clearAura(root)
 	end
 end
 

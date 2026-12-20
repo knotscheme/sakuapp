@@ -308,6 +308,9 @@ function UI:openHost(roomId: number)
 	end
 	self.hostRoomId = roomId
 	self.gacha.Visible = false
+	if self.fx.curBgm == "gacha" then
+		self.fx:playBgm("lobby")
+	end
 	self.items.Visible = false
 	self.settings.Visible = false
 	self:_refreshHost()
@@ -725,7 +728,7 @@ function UI:setGauge(v: number, max: number)
 	self.spStroke.Thickness = full and 9 or 6
 	if full and not self.spPulse then
 		self.spPulse = true
-		self.fx:play("coin")
+		self.fx:play("ready")
 		task.spawn(function()
 			local t = 0
 			while self.spPulse do
@@ -1078,6 +1081,9 @@ end
 
 function UI:_closeResults()
 	self.results.Visible = false
+	if self.mode ~= "match" then
+		self.fx:playBgm("lobby")
+	end
 	self.resToken = (self.resToken or 0) + 1
 	for _, c in self.confetti:GetChildren() do
 		c:Destroy()
@@ -1338,6 +1344,7 @@ function UI:_buildGacha()
 	tt.ZIndex = 4
 	self:button(f, "×", UDim2.fromOffset(56, 56), UDim2.new(1, -70, 0, 14), COL.lav, function()
 		f.Visible = false
+		self.fx:playBgm("lobby")
 	end)
 
 	-- ===== 左：ステージ
@@ -1918,7 +1925,13 @@ function UI:showPulls(pulls: { any }, count: number?)
 		TweenService:Create(self.gfxCap, TweenInfo.new(0.18), { ImageTransparency = 1 }):Play()
 		self:_flash(1)
 		self:_setRays(best, true)
-		self.fx:play(best == "Legendary" and "legend" or "gacha")
+		self.fx:play("crack")
+		if RANK[best] >= 3 then
+			self.fx:play(best == "Legendary" and "legend" or "fanfare")
+		end
+		if best == "Legendary" then
+			self.fx:play("fanfare")
+		end
 		if RANK[best] >= 3 then
 			self.gfxShout.Text = best == "Legendary" and "ウルトラレア！！" or "スーパーレア！"
 			self.gfxShout.TextColor3 = WeaponConfig.RarityColor[best]
@@ -1950,7 +1963,7 @@ function UI:showPulls(pulls: { any }, count: number?)
 			TweenService:Create(self.gfxBigScale, TweenInfo.new(0.55, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 			self.gfxShout.Text = RANK[p.Rarity] >= 3 and self.gfxShout.Text or ""
 			if p.IsNew then
-				self.fx:play("win")
+				self.fx:play("newitem")
 			end
 		else
 			-- ⑦b 10回：カプセルが ならんで、順番に ひらく（良いものほど ためる）
@@ -2066,7 +2079,7 @@ function UI:_buildItems()
 		local r = self.net:invoke("EquipWeapon", id)
 		if r.ok then
 			p.EquippedWeaponId = id
-			self.fx:play("click")
+			self.fx:play("equip")
 			self:refreshItems()
 			self:toast(r.nextMatch and "つぎのバトルから つかえるよ" or (w.Name .. " を そうびしたよ！"))
 		else
@@ -2294,6 +2307,7 @@ end
 function UI:toast(text: string, secs: number?)
 	self.toastL.Text = text
 	self.toastL.Visible = true
+	self.fx:play("notice")
 	local id = (self._toastId or 0) + 1
 	self._toastId = id
 	task.delay(secs or 2.5, function()
@@ -2312,6 +2326,7 @@ function UI:open(which: string)
 	self.gacha.Visible = which == "gacha"
 	self.items.Visible = which == "items"
 	self.settings.Visible = which == "settings"
+	self.fx:playBgm(which == "gacha" and "gacha" or "lobby")
 	if which == "gacha" then
 		self:loadOdds()
 		self:setPity(self.state.profile and self.state.profile.PityCount or 0)
