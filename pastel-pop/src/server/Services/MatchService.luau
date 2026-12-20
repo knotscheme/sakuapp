@@ -31,6 +31,8 @@ export type Participant = {
 	Specials: number,
 	PickupsTaken: number,
 	Stamps: number,
+	IsBot: boolean?,
+	HasFriend: boolean?,
 }
 
 export type Match = {
@@ -47,6 +49,7 @@ export type Match = {
 	Pickups: { [number]: string },
 	NextPickupAt: number,
 	PickupSeq: number,
+	Mode: string,
 }
 
 -- deps: { rooms, economy, data, net, arena, combat?, clock, newId }
@@ -60,6 +63,7 @@ function MatchService.new(deps: any)
 	self.progress = deps.progress
 	self.isFriend = deps.isFriend
 	self.combat = deps.combat
+	self.bots = deps.bots
 	self.clock = deps.clock or os.clock
 	self.newId = deps.newId or function()
 		return HttpService:GenerateGUID(false)
@@ -118,7 +122,7 @@ function MatchService:isEnemy(a: Participant, b: Participant): boolean
 	if a == b then
 		return false
 	end
-	if GameConfig.TeamMode == "Teams" then
+	if a.Team and b.Team then
 		return a.Team ~= b.Team
 	end
 	return true
@@ -138,8 +142,95 @@ function MatchService:scoreRows(m: Match)
 	return rows
 end
 
-function MatchService:teamsOn(): boolean
-	return GameConfig.TeamMode == "Teams"
+function MatchService:teamsOn(m: Match?): boolean
+	return ((m and m.Mode) or GameConfig.DefaultMode) == "Teams"
+end
+
+-- 人（NPC ではない）だけ
+function MatchService:humans(m: Match): { Participant }
+	local out = {}
+	for _, p in self:active(m) do
+		if not p.IsBot then
+			table.insert(out, p)
+		end
+	end
+	return out
+end
+
+function MatchService:_addBot(m: Match, team: number?)
+	local bot = self.bots:create()
+	local p = self:_add(m, bot, team)
+	if self.net then
+		self.net:fireList(self:members(m), "MatchEvent", { kind = "BotJoin", name = bot.Name, team = p.Team })
+	end
+	return p
+end
+
+function MatchService:_removeBot(m: Match, p: Participant)
+	p.Left = true
+	p.Alive = false
+	self.byPlayer[p.player] = nil
+	if self.combat then
+		self.combat:forget(p.player)
+	end
+	if self.bots then
+		self.bots:destroy(p.player)
+	end
+	if self.net then
+		self.net:fireList(self:members(m), "MatchEvent", { kind = "BotLeft", name = p.Name, team = p.Team })
+	end
+end
+
+-- NPC の数を あわせる：
+--  サバイバル … NPC こみで SurvivalTotal 人に なるまで 入る（人が来たら 1体ずつ 交代）
+--  チーム     … 人数の少ないチームに NPC を入れて そろえる（どちらも さいてい1人）
+function MatchService:_rebalanceBots(m: Match)
+	if not self.bots or m.Finished then
+		return
+	end
+	local humans = self:humans(m)
+	if #humans == 0 then
+		return
+	end
+	local function botsOn(team: number?): { Participant }
+		local out = {}
+		for _, q in self:active(m) do
+			if q.IsBot and (team == nil or q.Team == team) then
+				table.insert(out, q)
+			end
+		end
+		-- けすときは たおれている子 → 点の低い子 から
+		table.sort(out, function(a, b)
+			if a.Alive ~= b.Alive then
+				return not a.Alive
+			end
+			return a.Score < b.Score
+		end)
+		return out
+	end
+	local function adjust(team: number?, want: number)
+		local have = botsOn(team)
+		while #have > want do
+			self:_removeBot(m, table.remove(have, 1) :: Participant)
+		end
+		for _ = #have + 1, want do
+			self:_addBot(m, team)
+		end
+	end
+	if self:teamsOn(m) then
+		local hc = { 0, 0 }
+		for _, h in humans do
+			if h.Team then
+				hc[h.Team] += 1
+			end
+		end
+		local target = math.max(hc[1], hc[2], 1)
+		for t = 1, 2 do
+			adjust(t, target - hc[t])
+		end
+	else
+		adjust(nil, math.max(0, GameConfig.Bots.SurvivalTotal - #humans))
+	end
 end
 
 -- いま参加中の人数（チームごと）
@@ -154,7 +245,7 @@ function MatchService:teamCounts(m: Match, except: Participant?): { number }
 end
 
 function MatchService:scorePayload(m: Match)
-	return { rows = self:scoreRows(m), teams = self:teamsOn() and { m.TeamScore[1], m.TeamScore[2] } or nil }
+	return { rows = self:scoreRows(m), teams = self:teamsOn(m) and { m.TeamScore[1], m.TeamScore[2] } or nil }
 end
 
 function MatchService:_broadcastScore(m: Match)
@@ -180,7 +271,7 @@ function MatchService:_spawn(m: Match, p: Participant)
 	end
 end
 
-function MatchService:_add(m: Match, plr: any)
+function MatchService:_add(m: Match, plr: any, forceTeam: number?)
 	local now = self.clock()
 	local existing = m.Players[plr]
 	local p: Participant
@@ -209,11 +300,12 @@ function MatchService:_add(m: Match, plr: any)
 			PickupsTaken = 0,
 			Stamps = 0,
 			HasFriend = false,
+			IsBot = plr.IsBot == true,
 		}
 		m.Players[plr] = p
 		table.insert(m.Order, p)
 		-- なかよしボーナス：同じバトルの フレンドを さがす（Web をまつので べつスレッド）
-		if self.isFriend then
+		if self.isFriend and not plr.IsBot then
 			local others = {}
 			for _, q in m.Order do
 				if q ~= p then
@@ -230,19 +322,39 @@ function MatchService:_add(m: Match, plr: any)
 			end)
 		end
 	end
-	if self:teamsOn() then
-		-- 人数の少ないチームへ（同じなら点の低いほう＝追いつきやすく）
-		local c = self:teamCounts(m, p)
-		if c[1] ~= c[2] then
-			p.Team = c[1] < c[2] and 1 or 2
+	if self:teamsOn(m) then
+		if forceTeam then
+			p.Team = forceTeam
 		else
-			p.Team = (m.TeamScore[1] <= m.TeamScore[2]) and 1 or 2
+			-- 人数の少ないチームへ。同じなら NPC がいるチーム（あとで NPC と こうたい）→ 点の低いほう
+			local c = self:teamCounts(m, p)
+			if c[1] ~= c[2] then
+				p.Team = c[1] < c[2] and 1 or 2
+			else
+				local nb = { 0, 0 }
+				for _, q in self:active(m) do
+					if q.IsBot and q.Team then
+						nb[q.Team] += 1
+					end
+				end
+				if nb[1] ~= nb[2] then
+					p.Team = nb[1] > nb[2] and 1 or 2
+				else
+					p.Team = (m.TeamScore[1] <= m.TeamScore[2]) and 1 or 2
+				end
+			end
 		end
+	else
+		p.Team = nil
 	end
 	self.byPlayer[plr] = m
 	if self.combat then
-		local prof = self.data and self.data:get(plr)
-		self.combat:equip(plr, prof and prof.EquippedWeaponId or GameConfig.StarterWeaponId)
+		if plr.IsBot then
+			self.combat:equip(plr, plr.WeaponId or GameConfig.StarterWeaponId)
+		else
+			local prof = self.data and self.data:get(plr)
+			self.combat:equip(plr, prof and prof.EquippedWeaponId or GameConfig.StarterWeaponId)
+		end
 	end
 	self:_spawn(m, p)
 	if self.net then
@@ -254,6 +366,7 @@ function MatchService:_add(m: Match, plr: any)
 			timeLeft = math.max(0, m.EndsAt - now),
 			weaponId = self.combat and self.combat:weaponOf(plr) or nil,
 			team = p.Team,
+			mode = m.Mode,
 		})
 	end
 	self:_sendGauge(p)
@@ -276,6 +389,7 @@ function MatchService:start(room: any): Match
 		Pickups = {},
 		NextPickupAt = now + GameConfig.Pickups.FirstDelay,
 		PickupSeq = 0,
+		Mode = room.Mode or GameConfig.DefaultMode,
 	}
 	room.MatchId = m.MatchId
 	room.StateEnds = m.EndsAt
@@ -292,6 +406,7 @@ function MatchService:start(room: any): Match
 	for _, plr in order do
 		self:_add(m, plr)
 	end
+	self:_rebalanceBots(m)
 	self:_broadcastScore(m)
 	return m
 end
@@ -308,6 +423,7 @@ function MatchService:midJoin(room: any, plr: any): (boolean, string?)
 	task.defer(function()
 		if self.matches[room.Id] == m and not m.Finished and table.find(room.Members, plr) then
 			self:_add(m, plr)
+			self:_rebalanceBots(m)
 			self:_broadcastScore(m)
 		end
 	end)
@@ -337,13 +453,23 @@ function MatchService:leave(plr: any)
 	if m.Finished then
 		return
 	end
+	if self.bots then
+		-- NPC がいるときは 人が 1人でも のこっていれば つづける
+		if #self:humans(m) == 0 then
+			self:finish(m, "not_enough")
+			return
+		end
+		self:_rebalanceBots(m)
+		self:_broadcastScore(m)
+		return
+	end
 	if #self:active(m) < GameConfig.MinPlayers then
 		self:_broadcastScore(m)
 		self:finish(m, "not_enough")
 		return
 	end
 	-- チームが空になったら、多いチームから1人うつってもらう
-	if self:teamsOn() then
+	if self:teamsOn(m) then
 		local c = self:teamCounts(m)
 		local empty = (c[1] == 0 and 1) or (c[2] == 0 and 2) or nil
 		if empty then
@@ -411,14 +537,14 @@ function MatchService:damage(attacker: any, victim: any, amount: number, noGauge
 	if not noGauge then
 		self:addGauge(a, SpecialConfig.GainPerKO)
 	end
-	if self:teamsOn() and a.Team then
+	if self:teamsOn(m) and a.Team then
 		m.TeamScore[a.Team] += pts
 	end
 	if self.arena then
 		self.arena:popDown(victim)
 	end
 	if self.net then
-		self.net:fireList(self:members(m), "KOFeed", { by = a.UserId, byName = a.Name, byTeam = a.Team, who = v.UserId, whoName = v.Name, whoTeam = v.Team, respawn = GameConfig.RespawnTime, pts = pts, streak = a.Streak, shutdown = shutdown and victimStreak or nil, bonus = m.BonusOn, teams = self:teamsOn() and { m.TeamScore[1], m.TeamScore[2] } or nil })
+		self.net:fireList(self:members(m), "KOFeed", { by = a.UserId, byName = a.Name, byTeam = a.Team, who = v.UserId, whoName = v.Name, whoTeam = v.Team, respawn = GameConfig.RespawnTime, pts = pts, streak = a.Streak, shutdown = shutdown and victimStreak or nil, bonus = m.BonusOn, teams = self:teamsOn(m) and { m.TeamScore[1], m.TeamScore[2] } or nil })
 	end
 	self:_broadcastScore(m)
 	return dealt, true
@@ -551,7 +677,7 @@ function MatchService:awards(m: Match): { any }
 	local out = {}
 	for _, d in defs do
 		local best, bv = nil, 0
-		for _, p in self:active(m) do
+		for _, p in self:humans(m) do
 			local v = (p :: any)[d.field] or 0
 			if v > bv then
 				best, bv = p, v
@@ -616,7 +742,7 @@ function MatchService:computeRewards(m: Match)
 		if played >= R.MinPlaySeconds then
 			reward += R.Placement[i] or 0
 			reward += math.min(p.KOs * R.PerKO, R.KOCap)
-			if self:teamsOn() then
+			if self:teamsOn(m) then
 				if winner == 0 then
 					teamBonus = R.TeamDraw
 				elseif p.Team == winner then
@@ -637,7 +763,7 @@ end
 
 -- 勝ったチーム（1/2）、引き分けは 0、チーム戦でなければ nil
 function MatchService:winnerTeam(m: Match): number?
-	if not self:teamsOn() then
+	if not self:teamsOn(m) then
 		return nil
 	end
 	if m.TeamScore[1] > m.TeamScore[2] then
@@ -658,7 +784,7 @@ function MatchService:finish(m: Match, reason: string)
 	for _, r in rewards do
 		local p = r.p
 		local claimed = false
-		if self.economy then
+		if self.economy and not p.IsBot then
 			claimed = self.economy:grantMatchReward(p.player, m.MatchId, r.Reward, function(prof)
 				prof.Stats.Matches += 1
 				prof.Stats.KOs += p.KOs
@@ -673,6 +799,7 @@ function MatchService:finish(m: Match, reason: string)
 			xp = self.progress:onMatch(p.player, { KOs = p.KOs, Specials = p.Specials, Pickups = p.PickupsTaken, Won = won })
 		end
 		table.insert(results, {
+			IsBot = p.IsBot,
 			Xp = xp,
 			UserId = p.UserId,
 			Name = p.Name,
@@ -696,7 +823,11 @@ function MatchService:finish(m: Match, reason: string)
 		if self.combat then
 			self.combat:forget(plr)
 		end
-		if self.arena then
+		if plr.IsBot then
+			if self.bots then
+				self.bots:destroy(plr)
+			end
+		elseif self.arena then
 			self.arena:returnToLobby(plr)
 		end
 	end
@@ -713,7 +844,7 @@ function MatchService:finish(m: Match, reason: string)
 		end
 	end
 	if self.net then
-		self.net:fireList(members, "MatchState", { state = "Results", matchId = m.MatchId, reason = reason, results = results, winner = winner, awards = self:awards(m), teams = self:teamsOn() and { m.TeamScore[1], m.TeamScore[2] } or nil })
+		self.net:fireList(members, "MatchState", { state = "Results", matchId = m.MatchId, reason = reason, results = results, winner = winner, awards = self:awards(m), teams = self:teamsOn(m) and { m.TeamScore[1], m.TeamScore[2] } or nil })
 	end
 	self.matches[m.Room.Id] = nil
 	if self.rooms then

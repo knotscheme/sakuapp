@@ -613,13 +613,115 @@ do
 	check("pass: id 0 disabled", not ps2:has(a, "Kirakira"))
 end
 
+-------------------------------------------------- モード＋NPC
+do
+	local made, gone = 0, 0
+	local fakeBots = {
+		create = function(self)
+			made += 1
+			return { IsBot = true, UserId = -made, Name = "NPC" .. made, DisplayName = "NPC" .. made, WeaponId = "heart_wand" }
+		end,
+		destroy = function(self, b) gone += 1 end,
+	}
+	local function newMatch(id)
+		local rr = RoomService.new({ net = net2, clock = clock })
+		local mm = MatchService.new({ rooms = rr, economy = eco4, data = data4, net = net2, arena = fakeArena, clock = clock, newId = function() return id end, bots = fakeBots })
+		rr.backend = mm:backend()
+		return rr, mm
+	end
+	local function count(m)
+		local h, b, t = 0, 0, { 0, 0 }
+		for _, q in m.Order do
+			if not q.Left then
+				if q.IsBot then b += 1 else h += 1 end
+				if q.Team then t[q.Team] += 1 end
+			end
+		end
+		return h, b, t
+	end
+	check("mode: bad mode", select(2, RoomService.new({ net = net2, clock = clock }):create(P(990), 1, 1, 6, "Nope")) == "BAD_INPUT")
+	-- サバイバル：ひとりで はじめられて NPC 2体
+	local rS, mS = newMatch("SURV1")
+	local s1, s2, s3 = P(901), P(902), P(903)
+	for _, q in { s1, s2, s3 } do data4:load(q) end
+	check("mode: create survival", (rS:create(s1, 1, 1, 6, "Survival")) == true and rS:get(1).Mode == "Survival")
+	check("mode: solo start ok", (rS:startNow(s1)) == true)
+	T += 4; rS:tick()
+	local ms = mS.matches[1]
+	local h, b = count(ms)
+	check("survival: solo + 2 NPC", ms and ms.Mode == "Survival" and h == 1 and b == 2, b)
+	check("survival: no teams", ms.Players[s1].Team == nil)
+	-- NPC にも 当たる・NPC も 当てられる
+	local bp
+	for _, q in ms.Order do if q.IsBot and not q.Left then bp = q end end
+	T += 2
+	local dmg, ko = mS:damage(s1, bp.player, 999)
+	check("survival: hit NPC", dmg > 0 and ko and ms.Players[s1].KOs == 1)
+	local bp2
+	for _, q in ms.Order do if q.IsBot and not q.Left and q ~= bp then bp2 = q end end
+	local d2 = mS:damage(bp2.player, s1, 30)
+	check("survival: NPC hits you", d2 == 30)
+	-- 途中参加 → NPC が 1体 きえる
+	rS:join(s2, 1); task.wait(0.05)
+	h, b = count(ms)
+	check("survival: join replaces 1 NPC", h == 2 and b == 1, b)
+	rS:join(s3, 1); task.wait(0.05)
+	h, b = count(ms)
+	check("survival: 3 humans no NPC", h == 3 and b == 0, b)
+	-- 抜けたら NPC が もどる
+	rS:leave(s3)
+	h, b = count(ms)
+	check("survival: leave adds NPC", h == 2 and b == 1 and not ms.Finished)
+	-- 結果：NPC は 報酬なし
+	T = ms.EndsAt + 0.1
+	local res = mS:finish(ms, "time")
+	local botRes = nil
+	for _, r in res do if r.IsBot then botRes = r end end
+	check("survival: NPC in results, no claim", botRes ~= nil and botRes.Claimed == false)
+	check("survival: NPC destroyed at end", gone >= 3, gone)
+
+	-- チーム：ひとりなら 1対1（NPC）
+	local rT, mT = newMatch("TEAMB")
+	local t1, t2, t3, t4 = P(911), P(912), P(913), P(914)
+	for _, q in { t1, t2, t3, t4 } do data4:load(q) end
+	rT:create(t1, 2, 1, 6, "Teams"); rT:startNow(t1); T += 4; rT:tick()
+	local mt = mT.matches[2]
+	local th, tb, tc = count(mt)
+	check("teams: solo vs 1 NPC", th == 1 and tb == 1 and tc[1] == 1 and tc[2] == 1, tb)
+	-- 途中参加 → NPC と こうたい（NPC の いたチームへ）
+	local npcTeam
+	for _, q in mt.Order do if q.IsBot and not q.Left then npcTeam = q.Team end end
+	rT:join(t2, 2); task.wait(0.05)
+	th, tb, tc = count(mt)
+	check("teams: join replaces NPC", th == 2 and tb == 0 and mt.Players[t2].Team == npcTeam, tb)
+	-- 3人目 → 2対1 なので NPC 1体
+	rT:join(t3, 2); task.wait(0.05)
+	th, tb, tc = count(mt)
+	check("teams: 2v1 + NPC", th == 3 and tb == 1 and tc[1] == 2 and tc[2] == 2, tb)
+	rT:join(t4, 2); task.wait(0.05)
+	th, tb, tc = count(mt)
+	check("teams: 2v2 no NPC", th == 4 and tb == 0 and tc[1] == 2 and tc[2] == 2, tb)
+	-- 同じチームの NPC は 味方
+	rT:leave(t4)
+	local ally, me4
+	for _, q in mt.Order do if q.IsBot and not q.Left then ally = q end end
+	for _, q in mt.Order do if not q.IsBot and not q.Left and ally and q.Team == ally.Team then me4 = q end end
+	check("teams: leave adds NPC", ally ~= nil)
+	if ally and me4 then
+		check("teams: NPC ally no friendly fire", mT:damage(me4.player, ally.player, 50) == 0)
+	end
+	-- 人が いなくなったら おわり
+	rT:leave(t1); rT:leave(t2); rT:leave(t3)
+	check("teams: all humans gone -> end", mt.Finished)
+end
+
 -------------------------------------------------- Remote schema
 local D = RR.Defs
 check("remote: JoinRoom -1", not RR.checkArgs(D.JoinRoom, { -1 }, 1))
 check("remote: JoinRoom string", not RR.checkArgs(D.JoinRoom, { "1" }, 1))
 check("remote: extra args", not RR.checkArgs(D.LeaveRoom, { 1 }, 1))
-check("remote: CreateRoom ok", RR.checkArgs(D.CreateRoom, { 1, 2, 4 }, 3))
-check("remote: CreateRoom frac", not RR.checkArgs(D.CreateRoom, { 1, 2.5, 4 }, 3))
+check("remote: CreateRoom ok", RR.checkArgs(D.CreateRoom, { 1, 2, 4, "Survival" }, 4))
+check("remote: CreateRoom frac", not RR.checkArgs(D.CreateRoom, { 1, 2.5, 4, "Teams" }, 4))
 check("remote: SetReady str", not RR.checkArgs(D.SetReady, { "yes" }, 1))
 check("remote: RollGacha 0", not RR.checkArgs(D.RollGacha, { 0 }, 1))
 check("remote: Fire NaN", not RR.checkArgs(D.Fire, { Vector3.new(0/0, 0, 0), Vector3.new(0, 0, -1), 1 }, 3))

@@ -82,7 +82,7 @@ net:on("MatchState", function(info)
 		state.match = info
 		state.myTeam = info.team
 		ui:showMode("match")
-		ui:startTimer(info.timeLeft or GameConfig.MatchTime)
+		ui:startTimer(info.timeLeft or GameConfig.MatchTime, info.mode)
 		fps:enter(info.weaponId or (state.profile and state.profile.EquippedWeaponId) or GameConfig.StarterWeaponId)
 		fx:playBgm("battle")
 		ui:teamIntro(info.team)
@@ -235,6 +235,10 @@ net:on("MatchEvent", function(e)
 	end
 	if e.kind == "Bonus" then
 		ui:bonusTime(e.secs or 30, e.pts or 2)
+	elseif e.kind == "BotJoin" then
+		ui:addFeed(("🤖 NPC の %s が さんか！"):format(e.name or ""), Color3.fromRGB(170, 160, 200))
+	elseif e.kind == "BotLeft" then
+		ui:addFeed(("🤖 %s が バトンタッチ！ またね〜"):format(e.name or ""), Color3.fromRGB(170, 160, 200))
 	elseif e.kind == "Pickup" then
 		fx:play("coin")
 		if e.item == "Heal" then

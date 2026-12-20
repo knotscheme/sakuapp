@@ -45,6 +45,7 @@ function RoomService.new(deps: any)
 			Max = GameConfig.MaxPlayers,
 			StateEnds = 0,
 			MatchId = nil,
+			Mode = GameConfig.DefaultMode,
 		}
 	end
 	self._dirty = true
@@ -87,6 +88,7 @@ function RoomService:info(room: Room)
 		State = room.State,
 		Count = #room.Members,
 		Max = room.Max,
+		Mode = room.Mode,
 		TimeLeft = math.max(0, math.ceil(room.StateEnds - self.clock())),
 		HostUserId = room.Host and room.Host.UserId or nil,
 		HostName = room.Host and (room.Host.DisplayName or room.Host.Name) or nil,
@@ -141,7 +143,13 @@ function RoomService:_leaveCurrent(plr: any, target: Room?): (boolean, string?)
 end
 
 -- 親が空きゲートで募集を始める
-function RoomService:create(plr: any, roomId: any, stageIndex: any, maxPlayers: any): (boolean, string?)
+function RoomService:create(plr: any, roomId: any, stageIndex: any, maxPlayers: any, mode: any): (boolean, string?)
+	if mode == nil then
+		mode = GameConfig.DefaultMode
+	end
+	if typeof(mode) ~= "string" or not GameConfig.Modes[mode] then
+		return false, "BAD_INPUT"
+	end
 	if not Validate.int(roomId, 1, #self.rooms) then
 		return false, "BAD_ROOM"
 	end
@@ -162,6 +170,7 @@ function RoomService:create(plr: any, roomId: any, stageIndex: any, maxPlayers: 
 	room.StageIndex = stageIndex
 	room.StageId = StageConfig.List[stageIndex].StageId
 	room.Max = maxPlayers
+	room.Mode = mode
 	room.Members = { plr }
 	room.Ready = {}
 	room.Host = plr
@@ -262,7 +271,7 @@ function RoomService:leave(plr: any): (boolean, string?)
 		room.Host = nil
 		room.Ready = {}
 		self:_setState(room, "Empty")
-	elseif room.State == "Countdown" and #room.Members < GameConfig.MinPlayers then
+	elseif room.State == "Countdown" and #room.Members < GameConfig.StartMinPlayers then
 		room.State = "Recruiting"
 	end
 	self:_changed(room)
@@ -284,7 +293,7 @@ function RoomService:startNow(plr: any): (boolean, string?)
 	if room.State ~= "Recruiting" then
 		return false, "BAD_STATE"
 	end
-	if #room.Members < GameConfig.MinPlayers then
+	if #room.Members < GameConfig.StartMinPlayers then
 		return false, "NEED_PLAYERS"
 	end
 	if not self:allReady(room) then
@@ -306,7 +315,7 @@ function RoomService:tick()
 	for _, room in self.rooms do
 		local n = #room.Members
 		if room.State == "Countdown" then
-			if n < GameConfig.MinPlayers or not self:allReady(room) then
+			if n < GameConfig.StartMinPlayers or not self:allReady(room) then
 				self:_setState(room, "Recruiting")
 			elseif now >= room.StateEnds then
 				room.State = "InMatch"

@@ -5,8 +5,9 @@ local GameConfig = {
 
 	-- 部屋
 	RoomCount = 4, -- 同一サーバー内のアリーナ数
-	MinPlayers = 2,
+	MinPlayers = 2, -- 部屋の さいだい人数の 下限
 	MaxPlayers = 6,
+	StartMinPlayers = 1, -- 1人でも はじめられる（たりない分は NPC）
 	CountdownTime = 10,
 	HostStartCountdown = 3, -- ホストが「すぐはじめる」を押したとき
 	ResultsTime = 10,
@@ -54,7 +55,24 @@ local GameConfig = {
 	MaxHealth = 100,
 	RespawnTime = 3,
 	SpawnProtectTime = 1.5,
-	TeamMode = "Teams" :: "FFA" | "Teams", -- チーム戦（2チーム）
+	TeamMode = "Teams" :: "FFA" | "Teams", -- （むかしの設定。いまは へやごとに Mode をえらぶ）
+	-- あそびかた（募集のときに えらぶ）
+	Modes = {
+		Teams = { Name = "チームバトル", Icon = "👭", Desc = "2チームに わかれて ぽんっ！" },
+		Survival = { Name = "サバイバル", Icon = "⚔️", Desc = "みんな ライバル！ ひとりで がんばれ" },
+	},
+	DefaultMode = "Teams",
+	-- NPC（たりないときに 入る まほうのおともだち）
+	Bots = {
+		SurvivalTotal = 3, -- サバイバルは NPC こみで この人数に なるまで 入る（人が来たら 1体ずつ 交代）
+		Names = { "ミルク", "ココア", "ラムネ", "マカロン", "プリン", "ソーダ", "キャラメル", "モモ" },
+		Wands = { "heart_wand", "bubble_rod", "star_rod", "candy_burst" },
+		AimError = 7, -- ねらいの ずれ（度）
+		ReactTime = 0.7, -- 見つけてから 撃つまで
+		FireMul = 0.55, -- 連射の はやさ（人より ゆっくり）
+		Think = 0.15, -- 考える間かく
+		KeepDist = { 14, 34 }, -- この きょりを たもつ
+	},
 	Teams = {
 		{ Id = 1, Name = "ハートチーム", Icon = "💖", Color = Color3.fromRGB(255, 105, 170) },
 		{ Id = 2, Name = "スターチーム", Icon = "⭐", Color = Color3.fromRGB(80, 185, 245) },

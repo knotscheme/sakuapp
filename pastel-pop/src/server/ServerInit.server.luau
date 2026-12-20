@@ -22,6 +22,7 @@ local ArenaService = require(Services:WaitForChild("ArenaService"))
 local ProgressService = require(Services:WaitForChild("ProgressService"))
 local CostumeService = require(Services:WaitForChild("CostumeService"))
 local PassService = require(Services:WaitForChild("PassService"))
+local BotService = require(Services:WaitForChild("BotService"))
 local MarketplaceService = game:GetService("MarketplaceService")
 local Costume = require(Shared:WaitForChild("Costume"))
 local ProgressConfig = require(Shared:WaitForChild("Config"):WaitForChild("ProgressConfig"))
@@ -144,6 +145,11 @@ local function charOf(plr: Player): Model?
 	return plr.Character
 end
 
+-- NPC の からだを 入れる場所（かべ判定から のぞく）
+local botFolder = Instance.new("Folder")
+botFolder.Name = "Bots"
+botFolder.Parent = workspace
+
 local combat = CombatService.new({
 	match = match,
 	net = net,
@@ -159,7 +165,7 @@ local combat = CombatService.new({
 	end,
 	castWorld = function(origin: Vector3, vec: Vector3, shooter: Player)
 		-- 壁・小物だけ（キャラは全員除外）
-		local ex = {}
+		local ex: { Instance } = { botFolder }
 		for _, p in Players:GetPlayers() do
 			if p.Character then
 				table.insert(ex, p.Character)
@@ -207,6 +213,18 @@ local combat = CombatService.new({
 	end,
 })
 match.combat = combat
+
+-- NPC
+local bots = BotService.new({
+	match = match,
+	combat = combat,
+	arena = arena,
+	folder = botFolder,
+	castWorld = function(origin: Vector3, vec: Vector3, shooter: any)
+		return combat.castWorld(origin, vec, shooter)
+	end,
+})
+match.bots = bots
 -- 持たせる見た目
 local origEquip = combat.equip
 function combat.equip(self, plr, weaponId)
@@ -296,14 +314,14 @@ net:on("JoinRoom", function(plr, id)
 	return { ok = ok2, err = err }
 end)
 
-net:on("CreateRoom", function(plr, id, stageIndex, maxPlayers)
+net:on("CreateRoom", function(plr, id, stageIndex, maxPlayers, mode)
 	if not ready(plr) then
 		return { ok = false, err = "LOADING" }
 	end
 	if not nearPad(plr, id) then
 		return { ok = false, err = "TOO_FAR" }
 	end
-	local ok2, err = rooms:create(plr, id, stageIndex, maxPlayers)
+	local ok2, err = rooms:create(plr, id, stageIndex, maxPlayers, mode)
 	rooms:flush()
 	return { ok = ok2, err = err }
 end)
@@ -588,6 +606,7 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 	acc = 0
 	match:tick()
+	bots:step()
 	rooms:tick()
 end)
 

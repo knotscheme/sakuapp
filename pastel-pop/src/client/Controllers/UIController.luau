@@ -772,7 +772,7 @@ end
 
 -- 親：ステージと人数をえらんで募集
 function UI:_buildHost()
-	local f = panel(self.root, UDim2.fromOffset(760, 430), UDim2.fromScale(0.5, 0.52), COL.cream, Vector2.new(0.5, 0.5))
+	local f = panel(self.root, UDim2.fromOffset(760, 450), UDim2.fromScale(0.5, 0.52), COL.cream, Vector2.new(0.5, 0.5))
 	f.Name = "Host"
 	f.ZIndex = 5
 	self.host = f
@@ -796,6 +796,19 @@ function UI:_buildHost()
 		end)
 		self.stageBtns[i] = { btn = b, stroke = sk }
 	end
+	-- あそびかた（チーム／サバイバル）
+	self.hostMode = GameConfig.DefaultMode
+	self.modeBtns = {}
+	for i, id in { "Teams", "Survival" } do
+		local md = GameConfig.Modes[id]
+		local b = self:button(f, md.Icon .. " " .. md.Name, UDim2.fromOffset(150, 50), UDim2.fromOffset(436 + (i - 1) * 158, 284), COL.lav, function()
+			self.hostMode = id
+			self:_refreshHost()
+		end)
+		self.modeBtns[id] = b
+	end
+	self.hostModeDesc = label(f, "", UDim2.fromOffset(310, 22), UDim2.fromOffset(436, 334), 16, COL.lav)
+	self.hostModeDesc.TextScaled = true
 	new("ImageLabel", { Size = UDim2.fromOffset(52, 52), Position = UDim2.fromOffset(14, 282), BackgroundTransparency = 1, Image = Img.Room.Person }, f)
 	label(f, "あそぶ人数", UDim2.fromOffset(120, 40), UDim2.fromOffset(62, 288), 24, COL.ink)
 	self:button(f, "−", UDim2.fromOffset(56, 50), UDim2.fromOffset(180, 284), COL.lav, function()
@@ -807,15 +820,15 @@ function UI:_buildHost()
 		self.hostMax = math.min(GameConfig.MaxPlayers, self.hostMax + 1)
 		self:_refreshHost()
 	end)
-	self:button(f, "募集する！", UDim2.fromOffset(300, 64), UDim2.fromOffset(18, 350), COL.pink, function()
-		local r = self.net:invoke("CreateRoom", self.hostRoomId, self.hostStage, self.hostMax)
+	self:button(f, "募集する！", UDim2.fromOffset(300, 64), UDim2.fromOffset(18, 370), COL.pink, function()
+		local r = self.net:invoke("CreateRoom", self.hostRoomId, self.hostStage, self.hostMax, self.hostMode)
 		if r.ok then
 			self.host.Visible = false
 		else
 			self:toast(ERR[r.err] or "つくれなかったよ")
 		end
 	end, Img.Room.Megaphone)
-	self:button(f, "やめる", UDim2.fromOffset(180, 64), UDim2.new(1, -198, 0, 350), COL.grey, function()
+	self:button(f, "やめる", UDim2.fromOffset(180, 64), UDim2.new(1, -198, 0, 370), COL.grey, function()
 		self.host.Visible = false
 	end)
 	f.Visible = false
@@ -829,6 +842,16 @@ function UI:_refreshHost()
 		sb.btn.BackgroundColor3 = on and COL.pinkL or Color3.new(1, 1, 1)
 	end
 	self.hostMaxL.Text = ("%d 人"):format(self.hostMax)
+	for id, b in self.modeBtns do
+		local on = id == self.hostMode
+		b.BackgroundColor3 = on and COL.pink or Color3.fromRGB(205, 195, 215)
+		local st = b:FindFirstChildOfClass("UIStroke")
+		if st then
+			st.Thickness = on and 6 or 3
+		end
+	end
+	local md = GameConfig.Modes[self.hostMode]
+	self.hostModeDesc.Text = (md and md.Desc or "") .. "（たりない分は NPC が 入るよ）"
 end
 
 function UI:openHost(roomId: number)
@@ -849,6 +872,9 @@ end
 ---------------------------------------------------------------- 待合室（親：スタート／子：じゅんびOK）
 -- 子どもが見てもわかるように：大きな手順（①あつまる ②じゅんび ③スタート）、顔つきの席、いまやることを1行で
 local function headshot(userId: number): string
+	if userId < 0 then
+		return Img.Girl.Hello -- NPC
+	end
 	return ("rbxthumb://type=AvatarHeadShot&id=%d&w=150&h=150"):format(userId)
 end
 
@@ -977,8 +1003,9 @@ function UI:refreshMyRoom(info: any)
 	local st = StageConfig.ById[info.StageId]
 	local isHost = info.HostUserId == player.UserId
 	self.roomBanner.Image = Img.Stage[info.StageId] or ""
-	self.roomTitle.Text = ("%s %s"):format(st and st.Emoji or "", info.StageName)
-	local need = GameConfig.MinPlayers - info.Count
+	local md = GameConfig.Modes[info.Mode or GameConfig.DefaultMode]
+	self.roomTitle.Text = ("%s %s ・ %s %s"):format(st and st.Emoji or "", info.StageName, md and md.Icon or "", md and md.Name or "")
+	local need = GameConfig.StartMinPlayers - info.Count
 	local meReady = false
 	for i, seat in self.seats do
 		local m = info.Members[i]
@@ -1663,7 +1690,7 @@ function UI:teamIntro(team: number?)
 	local T = GameConfig.Teams
 	self.lastLead = nil
 	if not team or not T or not T[team] then
-		self:toast("バトル スタート！ ぽんっと当ててね！", 2)
+		self:toast("⚔️ サバイバル スタート！ みんな ライバルだよ！", 2.5)
 		return
 	end
 	local t = T[team]
@@ -1701,13 +1728,15 @@ function UI:setDown(on: boolean, by: string?, secs: number?)
 	end
 end
 
-function UI:startTimer(secs: number)
+function UI:startTimer(secs: number, mode: string?)
+	self.matchMode = mode or GameConfig.DefaultMode
+	self.rankChip.Position = UDim2.new(0.5, 0, 0, self.matchMode == "Teams" and 142 or 74)
 	self.matchEnd = os.clock() + secs
 	self.lastRank = nil
 	self._announced = nil
 	self.teamScore = { 0, 0 }
 	if self.teamBar then
-		self.teamBar.Visible = GameConfig.TeamMode == "Teams"
+		self.teamBar.Visible = self.matchMode == "Teams"
 		for _, tb in self.teamBoxes do
 			tb.score.Text = "0"
 		end
