@@ -1072,9 +1072,9 @@ end
 
 ---------------------------------------------------------------- ステージアイテム
 local PICKUP_LOOK = {
-	Heal = { color = rgb(255, 120, 170), icon = "💗", name = "ハート" },
-	Speed = { color = rgb(255, 215, 70), icon = "⭐", name = "スピード" },
-	Gauge = { color = rgb(170, 140, 255), icon = "🍬", name = "にじキャンディ" },
+	Heal = { color = rgb(255, 120, 170), icon = "💗", name = "ハート", img = Img.Game.Heal },
+	Speed = { color = rgb(255, 215, 70), icon = "⭐", name = "スピード", img = Img.Game.Speed },
+	Gauge = { color = rgb(170, 140, 255), icon = "🍬", name = "にじキャンディ", img = Img.Game.Candy },
 }
 
 function ArenaService:spawnPickup(roomId: number, id: number, kind: string)
@@ -1139,17 +1139,24 @@ function ArenaService:spawnPickup(roomId: number, id: number, kind: string)
 	pe.LightEmission = 1
 	pe.Parent = orb
 	local bb = Instance.new("BillboardGui")
-	bb.Size = UDim2.fromOffset(120, 34)
-	bb.StudsOffset = Vector3.new(0, 2.8, 0)
+	bb.Size = UDim2.fromOffset(130, 96)
+	bb.StudsOffset = Vector3.new(0, 3.6, 0)
 	bb.MaxDistance = 90
 	bb.AlwaysOnTop = false
 	bb.Parent = orb
 	local tl = Instance.new("TextLabel")
 	tl.BackgroundTransparency = 1
-	tl.Size = UDim2.fromScale(1, 1)
+	tl.Size = UDim2.new(1, 0, 0, 30)
+	tl.Position = UDim2.new(0, 0, 1, -30)
 	tl.Font = Enum.Font.FredokaOne
 	tl.TextScaled = true
-	tl.Text = look.icon .. " " .. look.name
+	tl.Text = look.name
+	local icon = Instance.new("ImageLabel")
+	icon.BackgroundTransparency = 1
+	icon.Size = UDim2.fromOffset(62, 62)
+	icon.Position = UDim2.new(0.5, -31, 0, 0)
+	icon.Image = look.img or ""
+	icon.Parent = bb
 	tl.TextColor3 = Color3.new(1, 1, 1)
 	tl.TextStrokeColor3 = look.color:Lerp(Color3.new(0, 0, 0), 0.35)
 	tl.TextStrokeTransparency = 0

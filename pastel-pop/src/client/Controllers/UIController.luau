@@ -237,7 +237,7 @@ function UI:_buildProgress()
 	-- ミッションボタン
 	local mb = self:button(self.top, "ミッション", UDim2.fromOffset(190, 52), UDim2.fromOffset(16, 92), COL.mint, function()
 		self:open("missions")
-	end)
+	end, Img.Game.Mission)
 	self.missionBtn = mb
 	self:button(self.top, "きせかえ", UDim2.fromOffset(190, 52), UDim2.fromOffset(16, 152), COL.pink, function()
 		self:open("costume")
@@ -254,7 +254,8 @@ function UI:_buildProgress()
 	f.Name = "Missions"
 	f.Visible = false
 	self.missions = f
-	label(f, "📋 きょうの ミッション", UDim2.new(1, 0, 0, 50), UDim2.fromOffset(0, 10), 34, COL.pink)
+	label(f, "きょうの ミッション", UDim2.new(1, 0, 0, 50), UDim2.fromOffset(0, 10), 34, COL.pink)
+	new("ImageLabel", { Size = UDim2.fromOffset(64, 64), Position = UDim2.new(0.5, -200, 0, 2), BackgroundTransparency = 1, Image = Img.Game.Mission }, f)
 	self:button(f, "×", UDim2.fromOffset(56, 56), UDim2.new(1, -70, 0, 12), COL.lav, function()
 		f.Visible = false
 	end)
@@ -288,7 +289,8 @@ function UI:_buildProgress()
 	lg.Visible = false
 	lg.ZIndex = 30
 	self.login = lg
-	self.loginTitle = label(lg, "🎁 ログインボーナス", UDim2.new(1, 0, 0, 56), UDim2.fromOffset(0, 12), 40, COL.pink, true)
+	self.loginTitle = label(lg, "ログインボーナス", UDim2.new(1, 0, 0, 56), UDim2.fromOffset(0, 12), 40, COL.pink, true)
+	new("ImageLabel", { Size = UDim2.fromOffset(70, 70), Position = UDim2.new(0.5, -230, 0, 4), BackgroundTransparency = 1, Image = Img.Game.Gift }, lg)
 	self.loginCells = {}
 	for i = 1, 7 do
 		local big = i == 7
@@ -297,7 +299,7 @@ function UI:_buildProgress()
 		local st = stroke(cell, 4, COL.lavL)
 		local dl = label(cell, ("%dにちめ"):format(i), UDim2.new(1, 0, 0, 26), UDim2.fromOffset(0, 6), 18, COL.lav)
 		dl.TextScaled = true
-		new("ImageLabel", { Size = UDim2.fromOffset(big and 64 or 48, big and 64 or 48), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 34), BackgroundTransparency = 1, Image = Img.Coin }, cell)
+		new("ImageLabel", { Size = UDim2.fromOffset(big and 64 or 48, big and 64 or 48), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 34), BackgroundTransparency = 1, Image = big and Img.Game.Gift or Img.Coin }, cell)
 		local cl = label(cell, "", UDim2.new(1, -8, 0, 30), UDim2.new(0, 4, 1, -38), 22, COL.ink)
 		cl.TextScaled = true
 		local check = label(cell, "✔", UDim2.fromScale(1, 1), UDim2.new(), 64, COL.pink, true)
@@ -380,7 +382,9 @@ function UI:levelUp(level: number, title: string, newTitle: boolean)
 	corner(f, 40)
 	stroke(f, 6, Color3.new(1, 1, 1))
 	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 225, 120), Color3.fromRGB(255, 160, 90)) }, f)
-	local l1 = label(f, ("⭐ レベルアップ！ Lv.%d"):format(level), UDim2.new(1, -30, 0, 70), UDim2.fromOffset(15, 14), 52, Color3.new(1, 1, 1), true)
+	local l1 = label(f, ("レベルアップ！ Lv.%d"):format(level), UDim2.new(1, -130, 0, 70), UDim2.fromOffset(115, 14), 52, Color3.new(1, 1, 1), true)
+	local lvIcon = new("ImageLabel", { Size = UDim2.fromOffset(110, 110), Position = UDim2.fromOffset(4, -14), BackgroundTransparency = 1, Image = Img.Game.Level, ZIndex = 41 }, f)
+	local _ = lvIcon
 	l1.TextScaled = true
 	l1.ZIndex = 41
 	local l2 = label(f, newTitle and ("あたらしい称号「%s」！"):format(title) or "ボーナス +50 コイン", UDim2.new(1, -30, 0, 40), UDim2.fromOffset(15, 90), 30, Color3.new(1, 1, 1), true)
@@ -801,10 +805,10 @@ function UI:_buildHost()
 	self.modeBtns = {}
 	for i, id in { "Teams", "Survival" } do
 		local md = GameConfig.Modes[id]
-		local b = self:button(f, md.Icon .. " " .. md.Name, UDim2.fromOffset(150, 50), UDim2.fromOffset(436 + (i - 1) * 158, 284), COL.lav, function()
+		local b = self:button(f, md.Name, UDim2.fromOffset(150, 50), UDim2.fromOffset(436 + (i - 1) * 158, 284), COL.lav, function()
 			self.hostMode = id
 			self:_refreshHost()
-		end)
+		end, Img.Mode[id])
 		self.modeBtns[id] = b
 	end
 	self.hostModeDesc = label(f, "", UDim2.fromOffset(310, 22), UDim2.fromOffset(436, 334), 16, COL.lav)
@@ -873,7 +877,7 @@ end
 -- 子どもが見てもわかるように：大きな手順（①あつまる ②じゅんび ③スタート）、顔つきの席、いまやることを1行で
 local function headshot(userId: number): string
 	if userId < 0 then
-		return Img.Girl.Hello -- NPC
+		return Img.Npc -- NPC
 	end
 	return ("rbxthumb://type=AvatarHeadShot&id=%d&w=150&h=150"):format(userId)
 end
@@ -1947,10 +1951,10 @@ function UI:showResults(info: any)
 		end
 	end
 	local AW = {
-		KO = { icon = "👑", col = Color3.fromRGB(255, 200, 80), unit = "回" },
-		Special = { icon = "🌟", col = Color3.fromRGB(190, 140, 255), unit = "回" },
-		Pickup = { icon = "🎁", col = Color3.fromRGB(120, 210, 170), unit = "こ" },
-		Friendly = { icon = "💬", col = Color3.fromRGB(255, 150, 190), unit = "回" },
+		KO = { img = Img.Game.Crown, col = Color3.fromRGB(255, 200, 80), unit = "回" },
+		Special = { img = Img.Game.Medal, col = Color3.fromRGB(190, 140, 255), unit = "回" },
+		Pickup = { img = Img.Game.Bag, col = Color3.fromRGB(120, 210, 170), unit = "こ" },
+		Friendly = { img = Img.Game.Chat, col = Color3.fromRGB(255, 150, 190), unit = "回" },
 	}
 	local awardCards = {}
 	for i, a in info.awards or {} do
@@ -1958,7 +1962,7 @@ function UI:showResults(info: any)
 		local card = new("Frame", { Size = UDim2.fromOffset(156, 104), BackgroundColor3 = a.UserId == player.UserId and COL.pinkL or COL.cream, ZIndex = 12, LayoutOrder = i }, self.resAwards)
 		corner(card, 18)
 		stroke(card, 4, d.col)
-		local ic = label(card, d.icon, UDim2.fromOffset(44, 44), UDim2.fromOffset(6, 4), 34, COL.ink)
+		local ic = new("ImageLabel", { Size = UDim2.fromOffset(46, 46), Position = UDim2.fromOffset(4, 2), BackgroundTransparency = 1, Image = d.img }, card)
 		ic.ZIndex = 13
 		local nm = label(card, a.Name, UDim2.new(1, -56, 0, 34), UDim2.fromOffset(50, 8), 22, d.col:Lerp(COL.ink, 0.35), false)
 		nm.TextScaled = true

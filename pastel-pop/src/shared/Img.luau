@@ -74,4 +74,25 @@ return {
 		park = "rbxassetid://123821805655858",
 		candy = "rbxassetid://85216840832069",
 	},
+	-- ゲーム要素アイコン（art_prompts 13）
+	Game = {
+		Heal = "rbxassetid://129369449394267",
+		Speed = "rbxassetid://119987268556155",
+		Candy = "rbxassetid://100516602226658",
+		Trophy = "rbxassetid://79528644125679",
+		Crown = "rbxassetid://127741274517626",
+		Medal = "rbxassetid://132939787987712",
+		Bag = "rbxassetid://79158334971918",
+		Chat = "rbxassetid://130599170225812",
+		Gift = "rbxassetid://122927952333788",
+		Mission = "rbxassetid://87838964983039",
+		Level = "rbxassetid://111682195248968",
+		StarUp = "rbxassetid://96284760773996",
+	},
+	-- あそびかた（art_prompts 16）
+	Mode = {
+		Teams = "rbxassetid://75457971053177",
+		Survival = "rbxassetid://111070837599347",
+	},
+	Npc = "rbxassetid://89469737748536",
 }
