@@ -1,11 +1,11 @@
 -- 自動生成（tools/rbx_audio.py）。手で直さない
 return {
-	["bgm_boss"] = "rbxassetid://74718132313489",
-	["bgm_fluff"] = "rbxassetid://95282583751686",
-	["bgm_gold"] = "rbxassetid://81935439655033",
-	["bgm_main"] = "rbxassetid://104871596341243",
-	["bgm_mutant"] = "rbxassetid://112279307563402",
-	["bgm_rare"] = "rbxassetid://88180064104067",
+	["bgm_boss"] = "rbxassetid://1846875833",
+	["bgm_fluff"] = "rbxassetid://1847773889",
+	["bgm_gold"] = "rbxassetid://9038367768",
+	["bgm_main"] = "rbxassetid://9047876673",
+	["bgm_mutant"] = "rbxassetid://1845419243",
+	["bgm_rare"] = "rbxassetid://1839930857",
 	["sfx_boss"] = "rbxassetid://95482210078283",
 	["sfx_burst"] = "rbxassetid://124490457120541",
 	["sfx_buy"] = "rbxassetid://135125296283327",

@@ -18,6 +18,15 @@ UNIVERSE = '10791053406'
 DIR = 'assets/audio'
 API = 'https://apis.roblox.com/assets/v1/'
 IDP = f'{DIR}/ids.json'
+# BGM は Roblox の Creator Store（APM 公式ライセンス曲）を使う。自作 ogg より優先
+BGM_STORE = {
+    'bgm_main': 9047876673,    # Happy Adventure
+    'bgm_fluff': 1847773889,   # Cheerful Electro A
+    'bgm_rare': 1839930857,    # Sparkle Breeze (b)
+    'bgm_gold': 9038367768,    # Funky Disco Beats
+    'bgm_mutant': 1845419243,  # Escape The Maze
+    'bgm_boss': 1846875833,    # The Shootout (a)
+}
 IDS = json.load(open(IDP)) if os.path.exists(IDP) else {}
 
 
@@ -75,6 +84,7 @@ def main():
     L = ['-- 自動生成（tools/rbx_audio.py）。手で直さない', 'return {']
     names = dict(ROBLOX_AUDIO)
     names.update({fn[:-4]: e['id'] for fn, e in IDS.items()})
+    names.update(BGM_STORE)
     for nm, aid in sorted(names.items()):
         L.append(f'\t["{nm}"] = "rbxassetid://{aid}",')
     L += ['}', '']
