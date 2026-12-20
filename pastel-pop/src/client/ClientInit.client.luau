@@ -54,6 +54,11 @@ end)
 net:on("MyRoom", function(info)
 	ui:refreshMyRoom(info)
 end)
+net:on("OpenHost", function(d)
+	if typeof(d) == "table" and typeof(d.roomId) == "number" then
+		ui:openHost(d.roomId)
+	end
+end)
 net:on("Notice", function(n)
 	if typeof(n) == "table" and n.text then
 		ui:toast(n.text, 6)

@@ -72,6 +72,8 @@ local Defs: { [string]: Def } = {
 	-- クライアント → サーバー（問い合わせ：結果を返す）
 	RequestRooms = { kind = "function", dir = "c2s", args = {}, rate = { 6, 2 } },
 	JoinRoom = { kind = "function", dir = "c2s", args = { A.int(1, 64) }, rate = { 4, 1 } },
+	CreateRoom = { kind = "function", dir = "c2s", args = { A.int(1, 64), A.int(1, 16), A.int(1, 16) }, rate = { 4, 1 } },
+	SetReady = { kind = "function", dir = "c2s", args = { A.bool() }, rate = { 6, 2 } },
 	LeaveRoom = { kind = "function", dir = "c2s", args = {}, rate = { 4, 1 } },
 	StartNow = { kind = "function", dir = "c2s", args = {}, rate = { 3, 0.5 } },
 	RollGacha = { kind = "function", dir = "c2s", args = { A.int(1, 10) }, rate = { 3, 1 } },
@@ -99,6 +101,7 @@ local Defs: { [string]: Def } = {
 	ProfileChanged = { kind = "event", dir = "s2c" },
 	AmmoChanged = { kind = "event", dir = "s2c" },
 	Notice = { kind = "event", dir = "s2c" },
+	OpenHost = { kind = "event", dir = "s2c" },
 }
 
 local RemoteRegistry = {

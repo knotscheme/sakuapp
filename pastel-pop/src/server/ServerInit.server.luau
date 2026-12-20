@@ -141,11 +141,70 @@ net:on("RequestRooms", function(plr)
 	return { ok = true, rooms = rooms:list(), my = r and rooms:info(r) or nil }
 end)
 
+-- かんばん（ゲート）の近くにいるか
+local function nearPad(plr: Player, id: number): boolean
+	local c = plr.Character
+	local hrp = c and c:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local pos = arena.padPos[id]
+	return hrp ~= nil and pos ~= nil and (hrp.Position - pos).Magnitude <= 24
+end
+
+local PAD_MSG = {
+	ROOM_FULL = "このおへやは いっぱいだよ",
+	IN_MATCH = "バトル中は うごけないよ",
+	MATCH_ENDING = "もうすぐバトルが おわるので、つぎから参加してね",
+}
+
+-- かんばんのボタン：空きなら募集画面を開く／募集中なら入る
+arena.onPad = function(plr: Player, id: number)
+	if not ready(plr) then
+		return
+	end
+	local room = rooms:get(id)
+	if not room or rooms:roomOf(plr) == room then
+		return
+	end
+	if room.State == "Empty" then
+		local cur = rooms:roomOf(plr)
+		if cur and cur.State == "InMatch" then
+			return
+		end
+		net:fire(plr, "OpenHost", { roomId = id })
+		return
+	end
+	local ok2, err = rooms:join(plr, id)
+	rooms:flush()
+	if not ok2 and err and PAD_MSG[err] then
+		net:fire(plr, "Notice", { text = PAD_MSG[err] })
+	end
+end
+
 net:on("JoinRoom", function(plr, id)
 	if not ready(plr) then
 		return { ok = false, err = "LOADING" }
 	end
+	if not nearPad(plr, id) then
+		return { ok = false, err = "TOO_FAR" }
+	end
 	local ok2, err = rooms:join(plr, id)
+	rooms:flush()
+	return { ok = ok2, err = err }
+end)
+
+net:on("CreateRoom", function(plr, id, stageIndex, maxPlayers)
+	if not ready(plr) then
+		return { ok = false, err = "LOADING" }
+	end
+	if not nearPad(plr, id) then
+		return { ok = false, err = "TOO_FAR" }
+	end
+	local ok2, err = rooms:create(plr, id, stageIndex, maxPlayers)
+	rooms:flush()
+	return { ok = ok2, err = err }
+end)
+
+net:on("SetReady", function(plr, v)
+	local ok2, err = rooms:setReady(plr, v)
 	rooms:flush()
 	return { ok = ok2, err = err }
 end)

@@ -144,15 +144,40 @@ match.combat = combat
 local ps = {}
 for i = 1, 7 do ps[i] = P(100 + i); data4:load(ps[i]) end
 check("room: bad id", (rooms:join(ps[1], 0)) == false and (rooms:join(ps[1], 99)) == false and (rooms:join(ps[1], 1.5)) == false)
-for i = 1, 6 do rooms:join(ps[i], 1) end
+check("room: join empty needs host", select(2, rooms:join(ps[2], 1)) == "NO_HOST")
+check("room: create bad stage", select(2, rooms:create(ps[1], 1, 9, 6)) == "BAD_INPUT")
+check("room: create bad max", select(2, rooms:create(ps[1], 1, 1, 7)) == "BAD_INPUT" and select(2, rooms:create(ps[1], 1, 1, 1)) == "BAD_INPUT")
+-- 少人数の部屋：上限を守る
+check("room: create small", (rooms:create(ps[1], 3, 2, 2)) == true and rooms:get(3).State == "Recruiting" and rooms:get(3).Max == 2)
+check("room: taken", select(2, rooms:create(ps[2], 3, 1, 6)) == "ROOM_TAKEN")
+rooms:join(ps[2], 3)
+check("room: small full", select(2, rooms:join(ps[3], 3)) == "ROOM_FULL")
+rooms:leave(ps[2])
+rooms:leave(ps[1])
+check("room: empty after all leave", rooms:get(3).State == "Empty" and rooms:get(3).Host == nil)
+-- 6人部屋
+check("room: create", (rooms:create(ps[1], 1, 1, 6)) == true)
+for i = 2, 6 do rooms:join(ps[i], 1) end
 local ok7, e7 = rooms:join(ps[7], 1)
 local room1 = rooms:get(1)
 check("room: 7th rejected", ok7 == false and e7 == "ROOM_FULL" and #room1.Members == 6 and rooms:roomOf(ps[7]) == nil)
-check("room: host = first", room1.Host == ps[1])
+check("room: host = creator", room1.Host == ps[1])
 rooms:tick()
-check("room: countdown with >=2", room1.State == "Countdown")
-check("room: startNow not host", (rooms:startNow(ps[2])) == false)
-check("room: startNow host", (rooms:startNow(ps[1])) == true and room1.StateEnds - T <= GameConfig.HostStartCountdown)
+check("room: no auto countdown", room1.State == "Recruiting")
+check("room: startNow not host", select(2, rooms:startNow(ps[2])) == "NOT_HOST")
+check("room: start needs ready", select(2, rooms:startNow(ps[1])) == "NOT_READY")
+check("room: host cannot ready", select(2, rooms:setReady(ps[1], true)) == "HOST_NO_READY")
+check("room: ready bad input", select(2, rooms:setReady(ps[2], 1)) == "BAD_INPUT")
+for i = 2, 6 do rooms:setReady(ps[i], true) end
+rooms:setReady(ps[3], false)
+check("room: one unready", select(2, rooms:startNow(ps[1])) == "NOT_READY")
+rooms:setReady(ps[3], true)
+check("room: startNow host", (rooms:startNow(ps[1])) == true and room1.State == "Countdown" and room1.StateEnds - T <= GameConfig.HostStartCountdown)
+-- カウントダウン中に取り消すと止まる
+rooms:setReady(ps[4], false)
+check("room: unready stops countdown", room1.State == "Recruiting")
+rooms:setReady(ps[4], true)
+rooms:startNow(ps[1])
 T += 4; rooms:tick()
 check("match: started", room1.State == "InMatch" and match.matches[1] ~= nil and arenaCalls.spawn == 6)
 local m = match.matches[1]
@@ -221,14 +246,16 @@ check("match: retry no double", eco4:coins(ps[1]) == cAfter)
 check("stats: wins/KOs", data4:get(ps[1]).Stats.Matches == 1)
 -- 結果 → 自動で再戦待ち
 T += GameConfig.ResultsTime + 0.1
-rooms:tick(); rooms:tick()
-check("room: back to countdown (rematch)", room1.State == "Countdown" and #room1.Members == 5)
+rooms:tick()
+check("room: back to recruiting", room1.State == "Recruiting" and #room1.Members == 5 and not room1.Ready[ps[2]])
 -- 人数不足で早期終了
 local rooms2 = RoomService.new({ net = net2, clock = clock })
 local match2 = MatchService.new({ rooms = rooms2, economy = eco4, data = data4, net = net2, arena = fakeArena, clock = clock, newId = function() return "MX" end })
 rooms2.backend = match2:backend()
-rooms2:join(ps[7], 2); rooms2:join(P(999), 2)
-rooms2:tick(); T += 20; rooms2:tick()
+local p999 = P(999)
+rooms2:create(ps[7], 2, 1, 4); rooms2:join(p999, 2)
+rooms2:setReady(p999, true)
+rooms2:startNow(ps[7]); T += 4; rooms2:tick()
 local okA = rooms2:get(2).State == "InMatch"
 rooms2:leave(ps[7])
 check("match: early end when 1 left", okA and rooms2:get(2).State == "Results")
@@ -238,6 +265,9 @@ local D = RR.Defs
 check("remote: JoinRoom -1", not RR.checkArgs(D.JoinRoom, { -1 }, 1))
 check("remote: JoinRoom string", not RR.checkArgs(D.JoinRoom, { "1" }, 1))
 check("remote: extra args", not RR.checkArgs(D.LeaveRoom, { 1 }, 1))
+check("remote: CreateRoom ok", RR.checkArgs(D.CreateRoom, { 1, 2, 4 }, 3))
+check("remote: CreateRoom frac", not RR.checkArgs(D.CreateRoom, { 1, 2.5, 4 }, 3))
+check("remote: SetReady str", not RR.checkArgs(D.SetReady, { "yes" }, 1))
 check("remote: RollGacha 0", not RR.checkArgs(D.RollGacha, { 0 }, 1))
 check("remote: Fire NaN", not RR.checkArgs(D.Fire, { Vector3.new(0/0, 0, 0), Vector3.new(0, 0, -1), 1 }, 3))
 check("remote: Fire ok", RR.checkArgs(D.Fire, { Vector3.new(1, 2, 3), Vector3.new(0, 0, -1), 1 }, 3))

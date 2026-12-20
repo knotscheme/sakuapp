@@ -40,7 +40,7 @@ export type Profile = {
 	ClaimedMatches: { string }, -- 報酬を受け取った MatchId（最新N件）
 }
 
-export type RoomState = "Waiting" | "Countdown" | "InMatch" | "Results"
+export type RoomState = "Empty" | "Recruiting" | "Countdown" | "InMatch" | "Results"
 
 -- クライアントに送る部屋一覧の1件
 export type RoomInfo = {

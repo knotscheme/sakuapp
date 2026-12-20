@@ -124,6 +124,8 @@ function ArenaService.new()
 	self.hidden = {} :: { [any]: { [Instance]: number } }
 	self.pads = {} :: { [number]: any }
 	self.lobbySpawns = {} :: { CFrame }
+	self.padPos = {} :: { [number]: Vector3 }
+	self.onPad = nil :: ((Player, number) -> ())?
 	return self
 end
 
@@ -311,7 +313,23 @@ function ArenaService:buildLobby()
 		local a = math.rad(-90 + (i - 2.5) * 34)
 		local pos = Vector3.new(math.cos(a) * 66, 0, math.sin(a) * 66)
 		local cf = CFrame.lookAt(pos, Vector3.new(0, 0, 0))
-		part(lobby, "PadBase", Vector3.new(18, 1, 6), cf * CFrame.new(0, 0.5, 0), rgb(255, 255, 255))
+		local padBase = part(lobby, "PadBase", Vector3.new(18, 1, 6), cf * CFrame.new(0, 0.5, 0), rgb(255, 255, 255))
+		self.padPos[i] = (cf * CFrame.new(0, 3, -4)).Position
+		-- かんばんの前で押すボタン
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.ActionText = "募集する"
+		prompt.ObjectText = "おへや" .. i
+		prompt.HoldDuration = 0
+		prompt.MaxActivationDistance = 14
+		prompt.RequiresLineOfSight = false
+		prompt.KeyboardKeyCode = Enum.KeyCode.E
+		prompt.Parent = padBase
+		local id = i
+		prompt.Triggered:Connect(function(plr)
+			if self.onPad then
+				self.onPad(plr, id)
+			end
+		end)
 		local board = part(lobby, "Board", Vector3.new(16, 10, 0.6), cf * CFrame.new(0, 9, 0), rgb(255, 255, 255))
 		part(lobby, "Frame", Vector3.new(17.4, 11.4, 0.4), cf * CFrame.new(0, 9, 0.3), rgb(255, 140, 185))
 		cyl(lobby, "LegL", 4, 0.8, cf * CFrame.new(-7, 2.5, 0), rgb(255, 140, 185))
@@ -336,18 +354,32 @@ function ArenaService:buildLobby()
 		lab.TextScaled = true
 		lab.TextColor3 = rgb(200, 60, 120)
 		lab.Parent = sg
-		self.pads[i] = { img = img, lab = lab }
+		self.pads[i] = { img = img, lab = lab, prompt = prompt }
 	end
 	self.lobby = lobby
 end
 
 function ArenaService:updatePads(rooms: { any })
-	local stateName = { Waiting = "まってるよ", Countdown = "まもなく！", InMatch = "バトル中", Results = "けっか" }
+	local stateName = { Recruiting = "募集中", Countdown = "まもなく！", InMatch = "バトル中", Results = "けっか" }
 	for _, r in rooms do
 		local pad = self.pads[r.Id]
 		if pad then
-			pad.img.Image = Img.Stage[r.StageId] or ""
-			pad.lab.Text = ("%s  %d/%d  %s"):format(r.StageName, r.Count, r.Max, stateName[r.State] or "")
+			if r.State == "Empty" then
+				pad.img.Image = ""
+				pad.lab.Text = "あいてるよ！ ここで募集できるよ"
+				pad.prompt.ActionText = "募集する"
+			else
+				pad.img.Image = Img.Stage[r.StageId] or ""
+				pad.lab.Text = ("%s  %d/%d  %s"):format(r.StageName, r.Count, r.Max, stateName[r.State] or "")
+				if r.Count >= r.Max then
+					pad.prompt.ActionText = "いっぱい"
+				elseif r.State == "InMatch" then
+					pad.prompt.ActionText = "とちゅう参加"
+				else
+					pad.prompt.ActionText = "はいる"
+				end
+			end
+			pad.prompt.ObjectText = r.HostName and (r.HostName .. " のおへや") or ("おへや" .. r.Id)
 		end
 	end
 end

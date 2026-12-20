@@ -29,12 +29,17 @@ local COL = {
 }
 
 local ERR = {
-	ROOM_FULL = "このおへやは いっぱいだよ（6人まで）",
+	ROOM_FULL = "このおへやは いっぱいだよ",
 	MATCH_ENDING = "もうすぐバトルが おわるので、つぎから参加してね",
 	IN_MATCH = "バトル中は できないよ",
 	INSUFFICIENT_FUNDS = "コインが たりないよ",
 	NOT_HOST = "はじめられるのは ホストだけだよ",
 	NEED_PLAYERS = "あと1人 そろったら はじめられるよ",
+	NOT_READY = "まだ じゅんび中の子がいるよ",
+	ROOM_TAKEN = "ほかの人が 先に募集したよ",
+	NO_HOST = "かんばんの前で 募集してね",
+	TOO_FAR = "かんばんの近くで えらんでね",
+	ALREADY_IN_ROOM = "もう このおへやに いるよ",
 	RATE_LIMITED = "ちょっと まってね",
 	LOADING = "データを よみこみ中…",
 	NOT_OWNED = "まだ もっていないよ",
@@ -64,8 +69,8 @@ local function corner(p: Instance, r: number?)
 	new("UICorner", { CornerRadius = UDim.new(0, r or 18) }, p)
 end
 
-local function stroke(p: Instance, th: number?, col: Color3?)
-	new("UIStroke", { Thickness = th or 4, Color = col or COL.ink, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, p)
+local function stroke(p: Instance, th: number?, col: Color3?): UIStroke
+	return new("UIStroke", { Thickness = th or 4, Color = col or COL.ink, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, p)
 end
 
 local function textStroke(p: Instance, th: number?, col: Color3?)
@@ -197,103 +202,145 @@ function UI:setCoins(n: number)
 	end
 end
 
----------------------------------------------------------------- ロビー（部屋カード）
-local STATE_TXT = { Waiting = "まってるよ", Countdown = "まもなく！", InMatch = "バトル中", Results = "けっか" }
-local STATE_COL = { Waiting = COL.mint, Countdown = COL.gold, InMatch = COL.pink, Results = COL.lav }
-
+---------------------------------------------------------------- ロビー（かんばんの前で募集・参加）
 function UI:_buildLobby()
-	-- ふだんは下に小さいボタンだけ。押すと部屋えらびのまどが開く
-	self.lobbyOpen = false
-	self.lobbyBtn = self:button(self.root, "おへやをえらぶ", UDim2.fromOffset(300, 66), UDim2.new(0.5, -150, 1, -84), COL.pink, function()
-		self.lobbyOpen = true
-		self:_lobbyVis(true)
-	end, Img.Stamp)
-	local lobby = panel(self.root, UDim2.fromOffset(820, 300), UDim2.new(0.5, 0, 1, -16), COL.cream, Vector2.new(0.5, 1))
-	lobby.Name = "Lobby"
+	-- 画面を広く使うため、ロビーでは小さなヒントだけ出す
+	local lobby = new("Frame", { Name = "Lobby", Size = UDim2.fromOffset(620, 54), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -16), BackgroundColor3 = COL.cream, BackgroundTransparency = 0.1 }, self.root)
+	corner(lobby, 27)
+	stroke(lobby, 4)
 	self.lobby = lobby
-	self.girl = new("ImageLabel", { Size = UDim2.fromOffset(200, 200), Position = UDim2.new(0, -150, 0, -150), BackgroundTransparency = 1, Image = Img.Girl.Hello }, lobby)
-	local head = label(lobby, "おへやを えらんでね", UDim2.fromOffset(400, 40), UDim2.new(0.5, -200, 0, 8), 28, COL.pink, false)
-	head.Name = "Head"
-	self:button(lobby, "とじる", UDim2.fromOffset(110, 44), UDim2.new(1, -124, 0, 10), COL.lav, function()
-		self.lobbyOpen = false
-		self:_lobbyVis(true)
-	end)
-	self.cards = {}
-	for i = 1, GameConfig.RoomCount do
-		local card = panel(lobby, UDim2.fromOffset(190, 226), UDim2.fromOffset(14 + (i - 1) * 200, 62), Color3.new(1, 1, 1))
-		local img = new("ImageLabel", { Size = UDim2.new(1, -12, 0, 90), Position = UDim2.fromOffset(6, 6), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Crop }, card)
-		corner(img, 12)
-		local name = label(card, "", UDim2.new(1, -12, 0, 26), UDim2.fromOffset(6, 100), 19, COL.ink)
-		name.TextScaled = true
-		local stateBox = new("Frame", { Size = UDim2.fromOffset(100, 26), Position = UDim2.fromOffset(10, 10), BackgroundColor3 = COL.mint }, card)
-		corner(stateBox, 13)
-		stroke(stateBox, 3)
-		local stateL = label(stateBox, "", UDim2.fromScale(1, 1), UDim2.new(), 16, Color3.new(1, 1, 1), true)
-		local count = label(card, "", UDim2.new(1, -12, 0, 24), UDim2.fromOffset(6, 128), 20, COL.pink)
-		local btn = self:button(card, "はいる", UDim2.new(1, -20, 0, 50), UDim2.fromOffset(10, 162), COL.pink, function()
-			self:joinRoom(i)
-		end)
-		self.cards[i] = { img = img, name = name, stateBox = stateBox, stateL = stateL, count = count, btn = btn }
-	end
+	local t = label(lobby, "💖 おへやのかんばんの前で ボタンをおしてね", UDim2.new(1, -20, 1, 0), UDim2.fromOffset(10, 0), 24, COL.ink)
+	t.TextScaled = true
+	self:_buildHost()
 end
 
--- ロビーにいるとき：まどが開いていればカード、閉じていれば小さいボタン
 function UI:_lobbyVis(show: boolean)
-	self.lobby.Visible = show and self.lobbyOpen
-	self.lobbyBtn.Visible = show and not self.lobbyOpen
+	self.lobby.Visible = show
+	if not show then
+		self.host.Visible = false
+	end
 end
 
 function UI:refreshRooms(list: { any })
 	self.state.rooms = list
-	for _, r in list do
-		local c = self.cards[r.Id]
-		if c then
-			c.img.Image = Img.Stage[r.StageId] or ""
-			local st = StageConfig.ById[r.StageId]
-			c.name.Text = (st and st.Emoji or "") .. " " .. r.StageName
-			c.stateL.Text = STATE_TXT[r.State] or r.State
-			c.stateBox.BackgroundColor3 = STATE_COL[r.State] or COL.mint
-			c.count.Text = ("%d / %d 人"):format(r.Count, r.Max)
-			local full = r.Count >= r.Max
-			local lab = c.btn:FindFirstChild("Label") :: TextLabel
-			if full then
-				lab.Text = "いっぱい"
-				c.btn.BackgroundColor3 = COL.grey
-			elseif r.State == "InMatch" then
-				lab.Text = "とちゅう参加"
-				c.btn.BackgroundColor3 = COL.lav
-			else
-				lab.Text = "はいる"
-				c.btn.BackgroundColor3 = COL.pink
+	-- 開いている募集画面のゲートがうまったら閉じる
+	if self.host.Visible and self.hostRoomId then
+		for _, r in list do
+			if r.Id == self.hostRoomId and r.State ~= "Empty" then
+				self.host.Visible = false
+				self:toast("ほかの人が 先に募集したよ")
 			end
 		end
 	end
 	self:refreshMyRoom(self.state.myRoom)
 end
 
-function UI:joinRoom(id: number)
-	local r = self.net:invoke("JoinRoom", id)
-	if not r.ok then
-		self:toast(ERR[r.err] or "はいれなかったよ")
+-- 親：ステージと人数をえらんで募集
+function UI:_buildHost()
+	local f = panel(self.root, UDim2.fromOffset(760, 430), UDim2.fromScale(0.5, 0.52), COL.cream, Vector2.new(0.5, 0.5))
+	f.Name = "Host"
+	f.ZIndex = 5
+	self.host = f
+	label(f, "🎀 おへやを つくろう", UDim2.new(1, -24, 0, 44), UDim2.fromOffset(12, 10), 32, COL.pink, false)
+	label(f, "ステージを えらんでね", UDim2.new(1, -24, 0, 28), UDim2.fromOffset(12, 56), 22, COL.ink)
+	self.hostStage = 1
+	self.hostMax = GameConfig.MaxPlayers
+	self.stageBtns = {}
+	for i, st in StageConfig.List do
+		local b = new("TextButton", { Size = UDim2.fromOffset(230, 180), Position = UDim2.fromOffset(18 + (i - 1) * 246, 90), BackgroundColor3 = Color3.new(1, 1, 1), Text = "", AutoButtonColor = true }, f)
+		corner(b, 16)
+		local sk = stroke(b, 4)
+		local img = new("ImageLabel", { Size = UDim2.new(1, -12, 0, 124), Position = UDim2.fromOffset(6, 6), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Crop, Image = Img.Stage[st.StageId] or "" }, b)
+		corner(img, 12)
+		local n = label(b, st.Emoji .. " " .. st.Name, UDim2.new(1, -12, 0, 40), UDim2.fromOffset(6, 134), 20, COL.ink)
+		n.TextScaled = true
+		b.MouseButton1Click:Connect(function()
+			self.fx:play("click")
+			self.hostStage = i
+			self:_refreshHost()
+		end)
+		self.stageBtns[i] = { btn = b, stroke = sk }
 	end
+	label(f, "あそぶ人数", UDim2.fromOffset(160, 40), UDim2.fromOffset(18, 288), 24, COL.ink)
+	self:button(f, "−", UDim2.fromOffset(56, 50), UDim2.fromOffset(180, 284), COL.lav, function()
+		self.hostMax = math.max(GameConfig.MinPlayers, self.hostMax - 1)
+		self:_refreshHost()
+	end)
+	self.hostMaxL = label(f, "", UDim2.fromOffset(120, 50), UDim2.fromOffset(240, 284), 30, COL.pink)
+	self:button(f, "+", UDim2.fromOffset(56, 50), UDim2.fromOffset(364, 284), COL.lav, function()
+		self.hostMax = math.min(GameConfig.MaxPlayers, self.hostMax + 1)
+		self:_refreshHost()
+	end)
+	self:button(f, "募集する！", UDim2.fromOffset(300, 64), UDim2.fromOffset(18, 350), COL.pink, function()
+		local r = self.net:invoke("CreateRoom", self.hostRoomId, self.hostStage, self.hostMax)
+		if r.ok then
+			self.host.Visible = false
+		else
+			self:toast(ERR[r.err] or "つくれなかったよ")
+		end
+	end)
+	self:button(f, "やめる", UDim2.fromOffset(180, 64), UDim2.new(1, -198, 0, 350), COL.grey, function()
+		self.host.Visible = false
+	end)
+	f.Visible = false
 end
 
----------------------------------------------------------------- 待合室
+function UI:_refreshHost()
+	for i, sb in self.stageBtns do
+		local on = i == self.hostStage
+		sb.stroke.Color = on and COL.pink or COL.ink
+		sb.stroke.Thickness = on and 8 or 4
+		sb.btn.BackgroundColor3 = on and COL.pinkL or Color3.new(1, 1, 1)
+	end
+	self.hostMaxL.Text = ("%d 人"):format(self.hostMax)
+end
+
+function UI:openHost(roomId: number)
+	if self.mode ~= "lobby" or self.state.myRoom then
+		return
+	end
+	self.hostRoomId = roomId
+	self.gacha.Visible = false
+	self.items.Visible = false
+	self.settings.Visible = false
+	self:_refreshHost()
+	self.host.Visible = true
+end
+
+---------------------------------------------------------------- 待合室（親：スタート／子：じゅんびOK）
 function UI:_buildRoom()
-	local f = panel(self.root, UDim2.fromOffset(460, 330), UDim2.new(1, -24, 0.5, 30), COL.cream, Vector2.new(1, 0.5))
+	local f = panel(self.root, UDim2.fromOffset(460, 400), UDim2.new(1, -24, 0.5, 30), COL.cream, Vector2.new(1, 0.5))
 	f.Name = "Room"
 	self.roomPanel = f
-	self.roomTitle = label(f, "", UDim2.new(1, -24, 0, 40), UDim2.fromOffset(12, 10), 28, COL.pink)
-	self.roomStatus = label(f, "", UDim2.new(1, -24, 0, 34), UDim2.fromOffset(12, 50), 24, COL.ink)
-	self.roomMembers = label(f, "", UDim2.new(1, -24, 0, 150), UDim2.fromOffset(12, 88), 20, COL.ink)
+	self.roomTitle = label(f, "", UDim2.new(1, -24, 0, 40), UDim2.fromOffset(12, 10), 26, COL.pink)
+	self.roomTitle.TextScaled = true
+	self.roomStatus = label(f, "", UDim2.new(1, -24, 0, 34), UDim2.fromOffset(12, 52), 22, COL.ink)
+	self.roomStatus.TextScaled = true
+	self.roomMembers = label(f, "", UDim2.new(1, -24, 0, 210), UDim2.fromOffset(12, 92), 21, COL.ink)
 	self.roomMembers.TextYAlignment = Enum.TextYAlignment.Top
-	self.startBtn = self:button(f, "すぐはじめる", UDim2.fromOffset(210, 56), UDim2.fromOffset(14, 256), COL.pink, function()
+	self.roomMembers.TextXAlignment = Enum.TextXAlignment.Left
+	self.startBtn = self:button(f, "スタート！", UDim2.fromOffset(240, 64), UDim2.fromOffset(14, 320), COL.pink, function()
 		local r = self.net:invoke("StartNow")
 		if not r.ok then
 			self:toast(ERR[r.err] or "まだ はじめられないよ")
 		end
 	end)
-	self:button(f, "でる", UDim2.fromOffset(200, 56), UDim2.fromOffset(240, 256), COL.lav, function()
+	self.readyBtn = self:button(f, "じゅんびOK！", UDim2.fromOffset(240, 64), UDim2.fromOffset(14, 320), COL.mint, function()
+		local info = self.state.myRoom
+		local me = false
+		if info then
+			for _, m in info.Members do
+				if m.UserId == player.UserId then
+					me = m.Ready
+				end
+			end
+		end
+		local r = self.net:invoke("SetReady", not me)
+		if not r.ok then
+			self:toast(ERR[r.err] or "うまく できなかったよ")
+		end
+	end)
+	self:button(f, "でる", UDim2.fromOffset(170, 64), UDim2.fromOffset(272, 320), COL.lav, function()
 		self.net:invoke("LeaveRoom")
 		self.state.myRoom = nil
 		self:refreshMyRoom(nil)
@@ -312,30 +359,60 @@ function UI:refreshMyRoom(info: any)
 		return
 	end
 	self.roomPanel.Visible = self.mode == "lobby"
-	self.lobbyOpen = false
 	self:_lobbyVis(false)
 	local st = StageConfig.ById[info.StageId]
-	self.roomTitle.Text = (st and st.Emoji or "") .. " おへや" .. info.Id .. "：" .. info.StageName
+	local isHost = info.HostUserId == player.UserId
+	self.roomTitle.Text = ("%s %s（%s のおへや）"):format(st and st.Emoji or "", info.StageName, info.HostName or "?")
 	local need = GameConfig.MinPlayers - info.Count
-	if info.State == "Waiting" then
-		self.roomStatus.Text = need > 0 and ("あと %d 人 まってるよ…"):format(need) or "まもなく カウントダウン！"
+	local meReady = false
+	local names = {}
+	for _, m in info.Members do
+		local mark
+		if m.Host then
+			mark = "👑 "
+		elseif m.Ready then
+			mark = "✅ "
+		else
+			mark = "⏳ "
+		end
+		if m.UserId == player.UserId then
+			meReady = m.Ready
+		end
+		table.insert(names, mark .. m.Name .. (m.Host and "（おや）" or (m.Ready and "  じゅんびOK" or "  じゅんび中…")))
+	end
+	self.roomMembers.Text = ("%d / %d 人\n"):format(info.Count, info.Max) .. table.concat(names, "\n")
+	if info.State == "Recruiting" then
+		if need > 0 then
+			self.roomStatus.Text = ("あと %d 人 まってるよ…"):format(need)
+		elseif not info.AllReady then
+			self.roomStatus.Text = "みんなの じゅんびを まってるよ"
+		else
+			self.roomStatus.Text = isHost and "みんな じゅんびOK！ スタートしてね" or "おやの スタートを まってるよ"
+		end
 	elseif info.State == "Countdown" then
 		self.roomStatus.Text = ("はじまるまで %d"):format(info.TimeLeft)
 		if info.TimeLeft <= 3 and info.TimeLeft > 0 then
 			self.fx:play("countdown")
 		end
 	elseif info.State == "Results" then
-		self.roomStatus.Text = ("つぎのバトルまで %d"):format(info.TimeLeft)
+		self.roomStatus.Text = "つぎのバトルの じゅんびをしてね"
 	else
 		self.roomStatus.Text = "バトル中！"
 	end
-	local names = {}
-	for _, m in info.Members do
-		local host = m.UserId == info.HostUserId and " 👑" or ""
-		table.insert(names, "💖 " .. m.Name .. host)
+	-- ボタン：親はスタート、子はじゅんびOK
+	self.startBtn.Visible = isHost
+	self.readyBtn.Visible = not isHost
+	local canStart = info.State == "Recruiting" and need <= 0 and info.AllReady
+	self.startBtn.BackgroundColor3 = canStart and COL.pink or COL.grey
+	local sl = self.startBtn:FindFirstChild("Label") :: TextLabel?
+	if sl then
+		sl.Text = info.State == "Countdown" and "まもなく！" or "スタート！"
 	end
-	self.roomMembers.Text = ("%d / %d 人\n"):format(info.Count, info.Max) .. table.concat(names, "\n")
-	self.startBtn.Visible = info.HostUserId == player.UserId and info.Count >= GameConfig.MinPlayers and (info.State == "Waiting" or info.State == "Countdown")
+	local rl = self.readyBtn:FindFirstChild("Label") :: TextLabel?
+	if rl then
+		rl.Text = meReady and "じゅんびやめる" or "じゅんびOK！"
+	end
+	self.readyBtn.BackgroundColor3 = meReady and COL.grey or COL.mint
 end
 
 ---------------------------------------------------------------- 試合中HUD
@@ -881,6 +958,7 @@ function UI:open(which: string)
 	if self.mode == "match" then
 		return
 	end
+	self.host.Visible = false
 	self.gacha.Visible = which == "gacha"
 	self.items.Visible = which == "items"
 	self.settings.Visible = which == "settings"
