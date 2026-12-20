@@ -211,8 +211,27 @@ local function panel(parent, size, pos, anchor)
 	f.Parent = parent
 	return f
 end
+-- カードの 見た目：上が 明るい グラデーション＋こげ茶の ふち
+local function cardLook(f, on)
+	local g = Instance.new("UIGradient")
+	g.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(190, 190, 190))
+	g.Rotation = 90
+	g.Parent = f
+	if not on then
+		stroke(f, 2, Color3.fromRGB(60, 36, 24))
+	end
+end
+-- 文字を 枠に おさめる（大きさの 上限つき）
+local function fitText(l, max)
+	l.TextScaled = true
+	l.TextWrapped = true
+	local c = Instance.new("UITextSizeConstraint")
+	c.MaxTextSize = max
+	c.Parent = l
+	return l
+end
 
-local verL = txt(ui, "v5", UDim2.fromOffset(40, 12), UDim2.new(0, 6, 1, -4), 9, CREAM, Vector2.new(0, 1))
+local verL = txt(ui, "v6", UDim2.fromOffset(40, 12), UDim2.new(0, 6, 1, -4), 9, CREAM, Vector2.new(0, 1))
 verL.TextXAlignment = Enum.TextXAlignment.Left
 verL.TextTransparency = 0.45
 
@@ -227,39 +246,48 @@ moneyBox.Size = UDim2.fromOffset(176, 42)
 moneyBox.Position = UDim2.fromOffset(12, 8)
 moneyBox.Parent = ui
 img(moneyBox, "lfCoin", UDim2.fromOffset(36, 36), UDim2.new(0, 4, 0.5, 0), Vector2.new(0, 0.5))
-local moneyL = txt(moneyBox, "0", UDim2.new(1, -50, 1, 0), UDim2.fromOffset(44, 0), 22, GOLD)
+local moneyL = txt(moneyBox, "0", UDim2.new(1, -54, 1, 0), UDim2.fromOffset(46, 0), 25, GOLD)
 moneyL.TextXAlignment = Enum.TextXAlignment.Left
 
 local CHIPS = { { k = "H", icon = "icHide" }, { k = "L", icon = "icLeather" }, { k = "F", icon = "icDyed" }, { k = "P", icon = "icGoods" } }
 local rowL = {}
 for i, c in CHIPS do
-	local f = frame(ui, UDim2.fromOffset(42, 26), UDim2.fromOffset(12 + (i - 1) * 45, 54), BROWN)
-	f.BackgroundTransparency = 0.25
-	round(f, 13)
-	img(f, c.icon, UDim2.fromOffset(30, 30), UDim2.new(0, -4, 0.5, 0), Vector2.new(0, 0.5))
-	local l = txt(f, "0", UDim2.new(1, -24, 1, 0), UDim2.fromOffset(22, 0), 13, CREAM)
+	local f = frame(ui, UDim2.fromOffset(50, 30), UDim2.fromOffset(14 + (i - 1) * 54, 56), BROWN)
+	f.BackgroundTransparency = 0.15
+	round(f, 15)
+	stroke(f, 2, Color3.fromRGB(60, 36, 24))
+	img(f, c.icon, UDim2.fromOffset(34, 34), UDim2.new(0, -6, 0.5, 0), Vector2.new(0, 0.5))
+	local l = txt(f, "0", UDim2.new(1, -26, 1, 0), UDim2.fromOffset(24, 0), 17, CREAM)
 	rowL[c.k] = { n = l, bg = f, icon = "" }
 end
 
 -- ================= 上：次に やること・ボス =================
-local guide = frame(ui, UDim2.fromOffset(380, 30), UDim2.new(0.5, 0, 0, 8), BROWN, Vector2.new(0.5, 0))
-guide.BackgroundTransparency = 0.2
-round(guide, 15)
-local guideL = txt(guide, "", UDim2.new(1, -16, 1, 0), UDim2.fromOffset(8, 0), 14, CREAM)
+local guide = Instance.new("ImageLabel")
+guide.Image = Img.uiBtnBrown
+guide.ScaleType = Enum.ScaleType.Slice
+guide.SliceCenter = Rect.new(66, 58, 360, 100)
+guide.SliceScale = 0.24
+guide.BackgroundTransparency = 1
+guide.Size = UDim2.fromOffset(440, 38)
+guide.AnchorPoint = Vector2.new(0.5, 0)
+guide.Position = UDim2.new(0.5, 0, 0, 8)
+guide.Parent = ui
+local guideL = txt(guide, "", UDim2.new(1, -30, 1, -6), UDim2.fromOffset(15, 3), 18, CREAM)
 guideL.TextScaled = true
 local gsz = Instance.new("UITextSizeConstraint")
-gsz.MaxTextSize = 15
+gsz.MaxTextSize = 19
 gsz.Parent = guideL
-local bossBar = frame(ui, UDim2.fromOffset(220, 14), UDim2.new(0.5, 0, 0, 42), Color3.fromRGB(60, 30, 20), Vector2.new(0.5, 0))
-round(bossBar, 7)
-local bossFill = frame(bossBar, UDim2.fromScale(1, 1), UDim2.new(), GOLD)
-round(bossFill, 7)
-local bossT = txt(bossBar, "👑 ボス", UDim2.fromOffset(60, 14), UDim2.new(0, -64, 0, 0), 12, GOLD)
+local bossBar = frame(ui, UDim2.fromOffset(240, 16), UDim2.new(0.5, 30, 0, 50), Color3.fromRGB(60, 30, 20), Vector2.new(0.5, 0))
+round(bossBar, 8)
+stroke(bossBar, 2, GOLD)
+local bossFill = frame(bossBar, UDim2.fromScale(1, 1), UDim2.new(), Color3.fromRGB(255, 120, 90))
+round(bossFill, 8)
+local bossT = txt(bossBar, "👑 ボス", UDim2.fromOffset(70, 16), UDim2.new(0, -76, 0, 0), 15, GOLD)
 bossT.TextXAlignment = Enum.TextXAlignment.Right
 bossBar.Visible = false
 
 -- ================= トースト（2つまで） =================
-local toastHolder = frame(ui, UDim2.fromOffset(380, 70), UDim2.new(0.5, 0, 0, 62), Color3.new(), Vector2.new(0.5, 0))
+local toastHolder = frame(ui, UDim2.fromOffset(420, 80), UDim2.new(0.5, 0, 0, 72), Color3.new(), Vector2.new(0.5, 0))
 toastHolder.BackgroundTransparency = 1
 local list = Instance.new("UIListLayout")
 list.HorizontalAlignment = Enum.HorizontalAlignment.Center
@@ -276,14 +304,16 @@ local TOASTCOL = {
 local toastN = 0
 local function toast(s, kind)
 	toastN += 1
-	local f = frame(toastHolder, UDim2.fromOffset(370, 26), UDim2.new(), TOASTCOL[kind or "info"] or BROWN2)
+	local f = frame(toastHolder, UDim2.fromOffset(410, 32), UDim2.new(), TOASTCOL[kind or "info"] or BROWN2)
 	f.LayoutOrder = toastN
-	f.BackgroundTransparency = 0.1
-	round(f, 13)
-	local l = txt(f, s, UDim2.new(1, -14, 1, 0), UDim2.fromOffset(7, 0), 13, CREAM)
+	f.BackgroundTransparency = 0.05
+	round(f, 16)
+	stroke(f, 2, CREAM)
+	cardLook(f, true)
+	local l = txt(f, s, UDim2.new(1, -18, 1, -4), UDim2.fromOffset(9, 2), 16, CREAM)
 	l.TextScaled = true
 	local sz = Instance.new("UITextSizeConstraint")
-	sz.MaxTextSize = 14
+	sz.MaxTextSize = 17
 	sz.Parent = l
 	local frames = {}
 	for _, c in toastHolder:GetChildren() do
@@ -344,7 +374,7 @@ local function openModal(title, w, h)
 	local p = panel(ui, UDim2.fromOffset(w, h), UDim2.new(0.5, 0, 0, 8 + h / 2), Vector2.new(0.5, 0.5))
 	p.ZIndex = 6
 	p.Active = true
-	txt(p, title, UDim2.new(1, -80, 0, 40), UDim2.fromOffset(20, 8), 24, GOLD)
+	txt(p, title, UDim2.new(1, -80, 0, 40), UDim2.fromOffset(40, 10), 27, GOLD)
 	local x = Instance.new("ImageButton")
 	x.Image = Img.uiClose
 	x.BackgroundTransparency = 1
@@ -412,8 +442,8 @@ end
 local function openShop()
 	local p = openModal("🔧 道具屋", 720, 396)
 	local sf = Instance.new("ScrollingFrame")
-	sf.Size = UDim2.new(1, -24, 1, -64)
-	sf.Position = UDim2.fromOffset(12, 56)
+	sf.Size = UDim2.new(1, -44, 1, -82)
+	sf.Position = UDim2.fromOffset(22, 60)
 	sf.BackgroundTransparency = 1
 	sf.ScrollBarThickness = 8
 	sf.BorderSizePixel = 0
@@ -422,7 +452,7 @@ local function openShop()
 	sf.ZIndex = 7
 	sf.Parent = p
 	local g = Instance.new("UIGridLayout")
-	g.CellSize = UDim2.fromOffset(336, 96)
+	g.CellSize = UDim2.fromOffset(328, 112)
 	g.CellPadding = UDim2.fromOffset(10, 10)
 	g.SortOrder = Enum.SortOrder.LayoutOrder
 	g.Parent = sf
@@ -432,15 +462,16 @@ local function openShop()
 		local c = frame(sf, UDim2.new(), UDim2.new(), BROWN2)
 		c.LayoutOrder = i
 		round(c, 14)
-		local nm = txt(c, def.icon .. " " .. def.name, UDim2.fromOffset(210, 28), UDim2.fromOffset(10, 6), 17, CREAM)
+		cardLook(c)
+		local nm = txt(c, def.icon .. " " .. def.name, UDim2.fromOffset(210, 28), UDim2.fromOffset(12, 6), 20, CREAM)
 		nm.TextXAlignment = Enum.TextXAlignment.Left
-		local lv = txt(c, "", UDim2.fromOffset(100, 22), UDim2.fromOffset(10, 32), 13, GOLD)
+		local lv = txt(c, "", UDim2.fromOffset(120, 22), UDim2.fromOffset(12, 34), 16, GOLD)
 		lv.TextXAlignment = Enum.TextXAlignment.Left
-		local now = txt(c, "", UDim2.fromOffset(210, 18), UDim2.fromOffset(10, 52), 11, Color3.fromRGB(220, 210, 190))
+		local now = fitText(txt(c, "", UDim2.fromOffset(212, 22), UDim2.fromOffset(12, 58), 15, Color3.fromRGB(235, 225, 205)), 15)
 		now.TextXAlignment = Enum.TextXAlignment.Left
-		local nxt = txt(c, "", UDim2.fromOffset(220, 20), UDim2.fromOffset(10, 70), 12, Color3.fromRGB(170, 240, 170))
+		local nxt = fitText(txt(c, "", UDim2.fromOffset(212, 24), UDim2.fromOffset(12, 82), 16, Color3.fromRGB(170, 245, 170)), 16)
 		nxt.TextXAlignment = Enum.TextXAlignment.Left
-		local b, bl = btn(c, "", UDim2.fromOffset(96, 52), UDim2.new(1, -8, 0.5, 0), GREEN, Vector2.new(1, 0.5), 17)
+		local b, bl = btn(c, "", UDim2.fromOffset(96, 54), UDim2.new(1, -10, 0.5, 0), GREEN, Vector2.new(1, 0.5), 19)
 		b.MouseButton1Click:Connect(function()
 			sfx("sfx_tap", 0.4)
 			R.Req:FireServer({ t = "buy", k = k })
@@ -458,7 +489,7 @@ local function amountRow(p, y, have, unit, allLabel, onPick)
 	local x = -(w[1] + w[2] + w[3] + 24) / 2
 	for i, o in opts do
 		local ok = have >= math.max(1, o[1])
-		local b = btn(p, o[2], UDim2.fromOffset(w[i], 50), UDim2.new(0.5, x, 0, y), ok and GREEN or GREY, nil, 18)
+		local b = btn(p, o[2], UDim2.fromOffset(w[i], 52), UDim2.new(0.5, x, 0, y), ok and GREEN or GREY, nil, 21)
 		x += w[i] + 12
 		if ok then
 			b.MouseButton1Click:Connect(function()
@@ -470,7 +501,7 @@ end
 
 local function openDye()
 	local c = counts()
-	local p = openModal("🎨 何色に 染める？", 700, 330)
+	local p = openModal("🎨 何色に 染める？", 740, 340)
 	local sel = S.dye
 	if not Cfg.COLOR[sel] or Cfg.COLOR[sel].lv > (S.up.dye or 0) then
 		sel = "br"
@@ -480,22 +511,23 @@ local function openDye()
 	local function draw()
 		body:ClearAllChildren()
 		local cc = Cfg.COLOR[sel]
-		txt(body, c.L > 0 and ("鞣し革 " .. c.L .. "枚。色を えらんで、何枚 染めるか きめてね") or "鞣し革が ないよ（色だけ えらべるよ）", UDim2.new(1, -40, 0, 22), UDim2.fromOffset(20, 0), 15, CREAM)
+		txt(body, c.L > 0 and ("鞣し革 " .. c.L .. "枚。色を えらんで、何枚 染めるか きめてね") or "鞣し革が ないよ（色だけ えらべるよ）", UDim2.new(1, -60, 0, 24), UDim2.fromOffset(30, 0), 18, CREAM)
 		for i, col in Cfg.COLORS do
-			local x = 20 + (i - 1) * 94
+			local x = 370 - (7 * 94 - 8) / 2 + (i - 1) * 94
 			local open = col.lv <= (S.up.dye or 0)
 			local on = col.k == sel
-			local card = frame(body, UDim2.fromOffset(86, 124), UDim2.fromOffset(x, 30), open and BROWN2 or Color3.fromRGB(70, 60, 56))
+			local card = frame(body, UDim2.fromOffset(86, 124), UDim2.fromOffset(x, 32), open and BROWN2 or Color3.fromRGB(70, 60, 56))
 			round(card, 14)
+			cardLook(card, on)
 			if on then
 				stroke(card, 4, GOLD)
 			end
 			local sw = frame(card, UDim2.fromOffset(54, 54), UDim2.fromOffset(16, 8), col.rgb)
 			round(sw, 27)
 			stroke(sw, 3, on and GOLD or CREAM)
-			txt(card, col.name, UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 64), 17, CREAM)
+			txt(card, col.name, UDim2.new(1, 0, 0, 24), UDim2.fromOffset(0, 64), 20, CREAM)
 			if open then
-				txt(card, "×" .. col.mul, UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 90), 15, GOLD)
+				txt(card, "×" .. col.mul, UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 92), 18, GOLD)
 				local b = Instance.new("TextButton")
 				b.BackgroundTransparency = 1
 				b.Text = ""
@@ -509,24 +541,24 @@ local function openDye()
 				end)
 			else
 				sw.BackgroundTransparency = 0.6
-				txt(card, "🔒Lv" .. col.lv, UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 90), 13, CREAM)
+				txt(card, "🔒Lv" .. col.lv, UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 92), 16, CREAM)
 			end
 		end
 		if c.L > 0 then
-			amountRow(body, 168, c.L, "枚", cc.name .. "で ぜんぶ", function(n)
+			amountRow(body, 170, c.L, "枚", cc.name .. "で ぜんぶ", function(n)
 				sfx("sfx_glow", 0.5)
 				R.Req:FireServer({ t = "dye", col = sel, n = n })
 				closeModal()
 			end)
 		else
-			local b = btn(body, "いつもの色を " .. cc.name .. " に する", UDim2.fromOffset(300, 50), UDim2.new(0.5, 0, 0, 168), GREEN, Vector2.new(0.5, 0), 18)
+			local b = btn(body, "いつもの色を " .. cc.name .. " に する", UDim2.fromOffset(320, 52), UDim2.new(0.5, 0, 0, 170), GREEN, Vector2.new(0.5, 0), 20)
 			b.MouseButton1Click:Connect(function()
 				sfx("sfx_glow", 0.5)
 				R.Req:FireServer({ t = "dye", col = sel, n = 0 })
 				closeModal()
 			end)
 		end
-		txt(body, "ベルトで 流れてくる 革は「いつもの色」（最後に えらんだ色）で 染まるよ。ふつうの革が まれに 化けることも！", UDim2.new(1, -40, 0, 40), UDim2.fromOffset(20, 228), 13, Color3.fromRGB(255, 220, 130))
+		txt(body, "ベルトで 流れてくる 革は「いつもの色」（最後に えらんだ色）で 染まるよ。ふつうの革が まれに 化けることも！", UDim2.new(1, -80, 0, 44), UDim2.fromOffset(40, 230), 15, CREAM)
 	end
 	draw()
 end
@@ -535,7 +567,7 @@ end
 local PICON = { kc = "🔑", wl = "👛", lw = "👝", bg = "👜" }
 local PIMG = { kc = "icKc", wl = "icWl", lw = "icLw", bg = "icBg" }
 local function openCraft()
-	local p = openModal("🧵 何を 作る？", 780, 376)
+	local p = openModal("🧵 何を 作る？", 780, 384)
 	local selProd = S.prod
 	if not Cfg.PROD[selProd] or Cfg.PROD[selProd].mach > (S.up.machine or 0) then
 		selProd = "kc"
@@ -566,10 +598,10 @@ local function openCraft()
 				can += math.floor(g.n / pr.need)
 			end
 		end
-		txt(body, "どの革で？", UDim2.fromOffset(90, 34), UDim2.fromOffset(16, 0), 15, GOLD)
+		txt(body, "どの革で？", UDim2.fromOffset(100, 36), UDim2.fromOffset(32, 0), 18, GOLD)
 		local sf = Instance.new("ScrollingFrame")
-		sf.Size = UDim2.new(1, -120, 0, 40)
-		sf.Position = UDim2.fromOffset(106, 0)
+		sf.Size = UDim2.new(1, -176, 0, 42)
+		sf.Position = UDim2.fromOffset(138, 0)
 		sf.BackgroundTransparency = 1
 		sf.BorderSizePixel = 0
 		sf.ScrollBarThickness = 4
@@ -601,7 +633,7 @@ local function openCraft()
 				local d = frame(cbtn, UDim2.fromOffset(22, 22), UDim2.new(0, -26, 0.5, 0), col, Vector2.new(0, 0.5))
 				round(d, 11)
 			end
-			local l = txt(cbtn, label, UDim2.fromOffset(0, 34), UDim2.new(), 14, CREAM)
+			local l = txt(cbtn, label, UDim2.fromOffset(0, 34), UDim2.new(), 16, CREAM)
 			l.AutomaticSize = Enum.AutomaticSize.X
 			l.TextWrapped = false
 			cbtn.MouseButton1Click:Connect(function()
@@ -622,20 +654,21 @@ local function openCraft()
 		end
 		-- 製品
 		for i, d in Cfg.PRODUCTS do
-			local x = 20 + (i - 1) * 187
+			local x = 35 + (i - 1) * 180
 			local open = d.mach <= (S.up.machine or 0)
 			local on = d.k == selProd
-			local card = frame(body, UDim2.fromOffset(177, 152), UDim2.fromOffset(x, 48), open and BROWN2 or Color3.fromRGB(70, 60, 56))
+			local card = frame(body, UDim2.fromOffset(172, 156), UDim2.fromOffset(x, 48), open and BROWN2 or Color3.fromRGB(70, 60, 56))
 			round(card, 14)
+			cardLook(card, on)
 			if on then
 				stroke(card, 4, GOLD)
 			end
 			img(card, PIMG[d.k], UDim2.fromOffset(48, 48), UDim2.new(0.5, 0, 0, 2), Vector2.new(0.5, 0))
-			txt(card, d.name, UDim2.new(1, 0, 0, 24), UDim2.fromOffset(0, 50), 18, CREAM)
-			txt(card, "革 ×" .. d.need .. "　" .. string.format("%.1f秒", Cfg.craftTime(d.k, S.up.machine or 0, S.up.knife or 0)), UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 76), 13, CREAM)
-			txt(card, "💰" .. d.base .. "〜", UDim2.new(1, 0, 0, 24), UDim2.fromOffset(0, 100), 18, GOLD)
+			txt(card, d.name, UDim2.new(1, 0, 0, 26), UDim2.fromOffset(0, 50), 21, CREAM)
+			txt(card, "革 ×" .. d.need .. "　" .. string.format("%.1f秒", Cfg.craftTime(d.k, S.up.machine or 0, S.up.knife or 0)), UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 77), 16, CREAM)
+			txt(card, "💰" .. d.base .. "〜", UDim2.new(1, 0, 0, 26), UDim2.fromOffset(0, 100), 21, GOLD)
 			if open then
-				txt(card, on and "✔ えらんでる" or "タップで えらぶ", UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 126), 13, Color3.fromRGB(170, 240, 170))
+				txt(card, on and "✔ えらんでる" or "タップで えらぶ", UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 128), 16, Color3.fromRGB(170, 245, 170))
 				local b = Instance.new("TextButton")
 				b.BackgroundTransparency = 1
 				b.Text = ""
@@ -648,17 +681,17 @@ local function openCraft()
 					draw()
 				end)
 			else
-				txt(card, "🔒 ミシンLv" .. d.mach, UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 126), 14, CREAM)
+				txt(card, "🔒 ミシンLv" .. d.mach, UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 128), 16, CREAM)
 			end
 		end
 		if can > 0 then
-			amountRow(body, 210, can, "こ", "作れるだけ", function(n)
+			amountRow(body, 214, can, "こ", "作れるだけ", function(n)
 				sfx("sfx_glow", 0.5)
 				R.Req:FireServer({ t = "craft", prod = selProd, key = selKey, n = n })
 				closeModal()
 			end)
 		else
-			txt(body, #groups > 0 and ("同じ色の 革が " .. pr.need .. "枚 いるよ") or "完成革が ないよ（染めて 干すと できる）", UDim2.new(1, -40, 0, 50), UDim2.fromOffset(20, 210), 17, CREAM)
+			txt(body, #groups > 0 and ("同じ色の 革が " .. pr.need .. "枚 いるよ") or "完成革が ないよ（染めて 干すと できる）", UDim2.new(1, -80, 0, 50), UDim2.fromOffset(40, 214), 19, CREAM)
 		end
 		local w = Cfg.rankWeights(S.up.knife or 0, S.up.machine or 0)
 		local tot = 0
@@ -671,7 +704,8 @@ local function openCraft()
 				table.insert(parts, Cfg.RANKS[i].name .. " " .. string.format("%.1f", w[i] / tot * 100) .. "%")
 			end
 		end
-		txt(body, "ランクの 出やすさ：" .. table.concat(parts, "・") .. "（革包丁と ミシンで 上がる）　ベルトの 革は 最後に えらんだ 製品になるよ", UDim2.new(1, -40, 0, 40), UDim2.fromOffset(20, 270), 12, Color3.fromRGB(255, 220, 130))
+		txt(body, "ランクの 出やすさ：" .. table.concat(parts, "・") .. "（革包丁と ミシンで 上がる）", UDim2.new(1, -80, 0, 22), UDim2.fromOffset(40, 274), 16, CREAM)
+		txt(body, "ベルトで 流れてくる 革は 最後に えらんだ 製品に なるよ", UDim2.new(1, -80, 0, 20), UDim2.fromOffset(40, 298), 14, Color3.fromRGB(255, 235, 190))
 	end
 	draw()
 end

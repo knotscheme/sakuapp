@@ -262,9 +262,11 @@ function W.buildWorld()
 	end
 	local bb = Instance.new("BillboardGui")
 	bb.Name = "OrderBoard"
-	bb.Size = UDim2.fromOffset(330, 150)
-	bb.StudsOffsetWorldSpace = Vector3.new(0, 20, 0)
-	bb.MaxDistance = 260
+	-- 木より 高く、木に かくれない。大きさは 距離で 変わる（近くで 画面を ふさがない）
+	bb.Size = UDim2.fromScale(26, 11.8)
+	bb.StudsOffsetWorldSpace = Vector3.new(0, 30, 0)
+	bb.AlwaysOnTop = true
+	bb.MaxDistance = 420
 	bb.LightInfluence = 0
 	bb.Parent = desk
 	local bg = Instance.new("Frame")
@@ -273,22 +275,22 @@ function W.buildWorld()
 	bg.BackgroundTransparency = 0.05
 	bg.Parent = bb
 	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, 18)
+	c.CornerRadius = UDim.new(0.12, 0)
 	c.Parent = bg
 	local s = Instance.new("UIStroke")
 	s.Thickness = 4
 	s.Color = GOLD
 	s.Parent = bg
-	label(bg, "📦 みんなで 大口注文", UDim2.new(1, -16, 0, 34), UDim2.fromOffset(8, 6), GOLD).Name = "Head"
-	label(bg, "準備中…", UDim2.new(1, -16, 0, 42), UDim2.fromOffset(8, 42), CREAM).Name = "Body"
+	label(bg, "📦 みんなで 大口注文", UDim2.fromScale(0.95, 0.23), UDim2.fromScale(0.025, 0.04), GOLD).Name = "Head"
+	label(bg, "準備中…", UDim2.fromScale(0.95, 0.28), UDim2.fromScale(0.025, 0.28), CREAM).Name = "Body"
 	local barBg = Instance.new("Frame")
 	barBg.Name = "BarBg"
-	barBg.Size = UDim2.new(1, -24, 0, 22)
-	barBg.Position = UDim2.fromOffset(12, 90)
+	barBg.Size = UDim2.fromScale(0.927, 0.147)
+	barBg.Position = UDim2.fromScale(0.036, 0.6)
 	barBg.BackgroundColor3 = Color3.fromRGB(40, 26, 20)
 	barBg.Parent = bg
 	local c2 = Instance.new("UICorner")
-	c2.CornerRadius = UDim.new(0, 11)
+	c2.CornerRadius = UDim.new(0.5, 0)
 	c2.Parent = barBg
 	local bar = Instance.new("Frame")
 	bar.Name = "Bar"
@@ -296,9 +298,9 @@ function W.buildWorld()
 	bar.BackgroundColor3 = Color3.fromRGB(120, 220, 110)
 	bar.Parent = barBg
 	local c3 = Instance.new("UICorner")
-	c3.CornerRadius = UDim.new(0, 11)
+	c3.CornerRadius = UDim.new(0.5, 0)
 	c3.Parent = bar
-	label(bg, "", UDim2.new(1, -16, 0, 26), UDim2.fromOffset(8, 118), CREAM).Name = "Foot"
+	label(bg, "", UDim2.fromScale(0.95, 0.17), UDim2.fromScale(0.025, 0.79), CREAM).Name = "Foot"
 	local pp = prompt(desk, "納品する", "大口注文")
 	pp.Name = "OrderPrompt"
 

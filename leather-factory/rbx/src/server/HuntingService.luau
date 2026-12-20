@@ -143,17 +143,53 @@ end
 -- ぬけがら（毛皮）を 落とす（持ち主だけが ひろえる＝取り合いなし）
 local function dropHide(plr, v, pos)
 	local m = W.makeHideBox(v)
-	local off = Vector3.new(rng:NextNumber(-3, 3), 0, rng:NextNumber(-3, 3))
-	m:PivotTo(CFrame.new(pos + off + Vector3.new(0, 3, 0)) * CFrame.Angles(0, rng:NextNumber(0, 6), 0))
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = true -- 物理に まかせない（地面に 埋まらない）
+			d.CanCollide = false
+		end
+	end
+	local off = Vector3.new(rng:NextNumber(-5, 5), 0, rng:NextNumber(-5, 5))
+	local land = pos + off
+	-- 着地点の 地面の 高さを しらべる
+	local rp = RaycastParams.new()
+	rp.FilterType = Enum.RaycastFilterType.Exclude
+	local ex = { ctx.world.drops }
+	local cf = workspace:FindFirstChild("Creatures")
+	if cf then
+		table.insert(ex, cf)
+	end
+	for _, p in Players:GetPlayers() do
+		if p.Character then
+			table.insert(ex, p.Character)
+		end
+	end
+	rp.FilterDescendantsInstances = ex
+	local hit = workspace:Raycast(Vector3.new(land.X, pos.Y + 30, land.Z), Vector3.new(0, -80, 0), rp)
+	local gy = hit and hit.Position.Y or 0.1
+	local start = Vector3.new(pos.X, math.max(pos.Y, gy + 1), pos.Z)
+	local stop = Vector3.new(land.X, gy + 0.3, land.Z)
+	local yaw0, yaw1 = rng:NextNumber(0, 6.28), rng:NextNumber(0, 6.28) + rng:NextNumber(4, 8)
+	m:PivotTo(CFrame.new(start) * CFrame.Angles(0, yaw0, 0))
 	m:SetAttribute("Owner", plr.UserId)
 	m.Parent = ctx.world.drops
 	local root = m.PrimaryPart
-	pcall(function()
-		root:SetNetworkOwner(nil)
-	end)
-	root.AssemblyLinearVelocity = Vector3.new(off.X * 2, 26, off.Z * 2)
-	root.AssemblyAngularVelocity = Vector3.new(0, rng:NextNumber(-8, 8), 0) -- くるくる 回って 毛皮の 面を 上に 落ちる
 	drops[m] = { plr = plr, v = v, t = now(), root = root }
+	-- ふわっと 山なりに とんで、ひらひら 回って 着地
+	task.spawn(function()
+		local T, h = 0.7, 6
+		local t0 = os.clock()
+		while m.Parent do
+			local a = math.min(1, (os.clock() - t0) / T)
+			local p = start:Lerp(stop, a) + Vector3.new(0, h * 4 * a * (1 - a), 0)
+			local tilt = math.sin(a * math.pi * 3) * (1 - a) * 0.5
+			m:PivotTo(CFrame.new(p) * CFrame.Angles(0, yaw0 + (yaw1 - yaw0) * a, 0) * CFrame.Angles(tilt, 0, 0))
+			if a >= 1 then
+				break
+			end
+			RunService.Heartbeat:Wait()
+		end
+	end)
 end
 
 local PINKSKIN = Color3.fromRGB(255, 206, 206)
