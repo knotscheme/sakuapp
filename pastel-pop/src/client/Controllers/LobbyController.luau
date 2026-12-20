@@ -4,6 +4,8 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local CollectionService = game:GetService("CollectionService")
 local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
+local Img = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Img"))
 
 local player = Players.LocalPlayer
 
@@ -77,7 +79,89 @@ function Lobby:bubble(pos: Vector3, byMe: boolean)
 	end
 end
 
--- しゃしん：UI を かくして カメラを 前に → 3・2・1 → パシャ！
+-- しゃしんの かざり わく（カメラに うつる）
+local function makeFrame(): ScreenGui
+	local sg = Instance.new("ScreenGui")
+	sg.Name = "PhotoDeco"
+	sg.IgnoreGuiInset = true
+	sg.DisplayOrder = 50
+	sg.ResetOnSpawn = false
+	local function edge(size: UDim2, pos: UDim2)
+		local f = Instance.new("Frame")
+		f.Size = size
+		f.Position = pos
+		f.BorderSizePixel = 0
+		f.BackgroundColor3 = Color3.fromRGB(255, 250, 253)
+		f.Parent = sg
+		return f
+	end
+	edge(UDim2.new(1, 0, 0, 18), UDim2.new())
+	edge(UDim2.new(0, 18, 1, 0), UDim2.new())
+	edge(UDim2.new(0, 18, 1, 0), UDim2.new(1, -18, 0, 0))
+	local bottom = edge(UDim2.new(1, 0, 0, 64), UDim2.new(0, 0, 1, -64))
+	local inner = Instance.new("Frame")
+	inner.Size = UDim2.new(1, -36, 1, -82)
+	inner.Position = UDim2.fromOffset(18, 18)
+	inner.BackgroundTransparency = 1
+	inner.Parent = sg
+	local st = Instance.new("UIStroke")
+	st.Thickness = 3
+	st.Color = Color3.fromRGB(255, 170, 210)
+	st.Parent = inner
+	local cr = Instance.new("UICorner")
+	cr.CornerRadius = UDim.new(0, 18)
+	cr.Parent = inner
+	-- したの 文字
+	local logo = Instance.new("ImageLabel")
+	logo.Size = UDim2.fromOffset(170, 56)
+	logo.Position = UDim2.new(0, 22, 0.5, -28)
+	logo.BackgroundTransparency = 1
+	logo.ScaleType = Enum.ScaleType.Fit
+	logo.Image = Img.Logo
+	logo.Parent = bottom
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.new(0.5, 0, 0, 40)
+	t.AnchorPoint = Vector2.new(1, 0.5)
+	t.Position = UDim2.new(1, -24, 0.5, 0)
+	t.BackgroundTransparency = 1
+	t.Font = Enum.Font.FredokaOne
+	t.TextScaled = true
+	t.TextXAlignment = Enum.TextXAlignment.Right
+	t.TextColor3 = Color3.fromRGB(230, 100, 160)
+	t.Text = ("♡ %s ・ %s"):format(player.DisplayName, os.date("%Y.%m.%d"))
+	t.Parent = bottom
+	-- すみっこの スタンプ
+	local corners = {
+		{ UDim2.fromOffset(6, 6), -14 },
+		{ UDim2.new(1, -96, 0, 6), 12 },
+	}
+	for i, c in corners do
+		local im = Instance.new("ImageLabel")
+		im.Size = UDim2.fromOffset(90, 90)
+		im.Position = c[1]
+		im.Rotation = c[2]
+		im.BackgroundTransparency = 1
+		im.Image = Img.Stamps[(i == 1 and 1 or 3)] or ""
+		im.Parent = sg
+	end
+	return sg
+end
+
+-- いちばん近い フォトスポット
+local function nearestSpot(pos: Vector3): BasePart?
+	local best, bd = nil, math.huge
+	for _, s in CollectionService:GetTagged("PP_PhotoSpot") do
+		if s:IsA("BasePart") then
+			local d = (s.Position - pos).Magnitude
+			if d < bd then
+				best, bd = s, d
+			end
+		end
+	end
+	return best
+end
+
+-- しゃしん：かわいい 背景を まっすぐ 正面から → 3・2・1 → パシャ！
 function Lobby:photo()
 	if self.busy then
 		return
@@ -85,7 +169,11 @@ function Lobby:photo()
 	local char = player.Character
 	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
-	if not root or not hum then
+	if not char or not root or not hum then
+		return
+	end
+	local spot = nearestSpot(root.Position)
+	if not spot then
 		return
 	end
 	self.busy = true
@@ -93,6 +181,17 @@ function Lobby:photo()
 	local cam = workspace.CurrentCamera
 	local oldType = cam.CameraType
 	local oldCf = cam.CFrame
+	local oldFov = cam.FieldOfView
+	local oldWalk, oldJump, oldJumpH, oldRot = hum.WalkSpeed, hum.JumpPower, hum.JumpHeight, hum.AutoRotate
+	-- スポットの まんなかで カメラの ほうを むく
+	local front = spot.CFrame.LookVector
+	local stand = spot.Position + Vector3.new(0, root.Position.Y - spot.Position.Y, 0)
+	hum.WalkSpeed = 0
+	hum.JumpPower = 0
+	hum.JumpHeight = 0
+	hum.AutoRotate = false
+	root.AssemblyLinearVelocity = Vector3.zero
+	root.CFrame = CFrame.lookAt(stand, stand + front)
 	-- ポーズ
 	local animator = hum:FindFirstChildOfClass("Animator")
 	local track: AnimationTrack? = nil
@@ -109,11 +208,53 @@ function Lobby:photo()
 			t:Play()
 		end
 	end
+	-- 大きい アバターでも 入るように きょりを きめる
+	local h = 5
+	pcall(function()
+		h = math.clamp(char:GetExtentsSize().Y, 4, 14)
+	end)
+	local dist = math.max(13, h * 2.3)
+	local target = stand + Vector3.new(0, h * 0.35, 0)
+	local camPos = stand + front * dist + Vector3.new(0, h * 0.45 + 0.8, 0)
 	cam.CameraType = Enum.CameraType.Scriptable
-	local look = root.CFrame.LookVector
-	local target = root.Position + Vector3.new(0, 1.2, 0)
-	local camPos = target + look * 11 + Vector3.new(0, 1.5, 0)
-	TweenService:Create(cam, TweenInfo.new(0.6, Enum.EasingStyle.Sine), { CFrame = CFrame.lookAt(camPos, target) }):Play()
+	TweenService:Create(cam, TweenInfo.new(0.7, Enum.EasingStyle.Sine), { CFrame = CFrame.lookAt(camPos, target), FieldOfView = 46 }):Play()
+	-- ばえる 色と ひかり
+	local cc = Instance.new("ColorCorrectionEffect")
+	cc.Name = "PhotoCC"
+	cc.Brightness = 0.04
+	cc.Contrast = 0.06
+	cc.Saturation = 0.18
+	cc.TintColor = Color3.fromRGB(255, 245, 252)
+	cc.Parent = Lighting
+	local bloom = Instance.new("BloomEffect")
+	bloom.Name = "PhotoBloom"
+	bloom.Intensity = 0.6
+	bloom.Size = 30
+	bloom.Threshold = 0.92
+	bloom.Parent = Lighting
+	local dof = Instance.new("DepthOfFieldEffect")
+	dof.Name = "PhotoDof"
+	dof.FocusDistance = dist
+	dof.InFocusRadius = 10
+	dof.FarIntensity = 0.25
+	dof.NearIntensity = 0
+	dof.Parent = Lighting
+	local face = Instance.new("PointLight")
+	face.Color = Color3.fromRGB(255, 236, 246)
+	face.Brightness = 1.2
+	face.Range = 12
+	face.Parent = root
+	local sparkle = Instance.new("ParticleEmitter")
+	sparkle.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	sparkle.Rate = 18
+	sparkle.Lifetime = NumberRange.new(0.8, 1.4)
+	sparkle.Speed = NumberRange.new(1, 2.5)
+	sparkle.SpreadAngle = Vector2.new(180, 180)
+	sparkle.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 0.5), NumberSequenceKeypoint.new(1, 0) })
+	sparkle.Color = ColorSequence.new(Color3.fromRGB(255, 220, 245), Color3.fromRGB(255, 230, 150))
+	sparkle.LightEmission = 0.8
+	sparkle.Parent = root
+
 	ui:photoMode(true)
 	for i = 3, 1, -1 do
 		ui:photoCount(tostring(i))
@@ -121,9 +262,11 @@ function Lobby:photo()
 		task.wait(0.8)
 	end
 	ui:photoCount("")
-	-- ここで 画面だけ（UI なし）
+	-- ここで UI を かくして かざり わくだけ のこす
 	ui:hideAll(true)
-	task.wait(0.1)
+	local deco = makeFrame()
+	deco.Parent = player:WaitForChild("PlayerGui")
+	task.wait(0.15)
 	local captured: any = nil
 	pcall(function()
 		local CaptureService = game:GetService("CaptureService")
@@ -131,11 +274,12 @@ function Lobby:photo()
 			captured = contentId
 		end)
 	end)
-	task.wait(0.25)
+	task.wait(0.3)
+	deco:Destroy()
 	ui:hideAll(false)
 	ui:photoFlash()
-	self.ctx.fx:play("stamp")
-	task.wait(0.6)
+	self.ctx.fx:play("shutter")
+	task.wait(0.5)
 	if captured then
 		pcall(function()
 			game:GetService("CaptureService"):PromptSaveCapturesToGallery({ captured }, function() end)
@@ -146,6 +290,11 @@ function Lobby:photo()
 	if track then
 		track:Stop(0.3)
 	end
+	for _, o in { cc, bloom, dof, face, sparkle } do
+		o:Destroy()
+	end
+	hum.WalkSpeed, hum.JumpPower, hum.JumpHeight, hum.AutoRotate = oldWalk, oldJump, oldJumpH, oldRot
+	cam.FieldOfView = oldFov
 	cam.CameraType = oldType
 	if oldType ~= Enum.CameraType.Scriptable then
 		cam.CFrame = oldCf

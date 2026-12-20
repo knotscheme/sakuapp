@@ -1299,25 +1299,161 @@ function ArenaService:_buildLobbyFun(lobby: Folder)
 		end
 	end)
 
-	-- フォトスポット（ハートのアーチ）
+	-- フォトスポット（ハートのアーチ ＋ ばえる 背景）
 	local pc = Vector3.new(32, 0, 55)
 	local pcf = CFrame.lookAt(pc, Vector3.new(0, 0, 0))
-	cyl(lobby, "PhotoStage", 1, 16, CFrame.new(pc + Vector3.new(0, 0.5, 0)), rgb(255, 235, 245))
+	cyl(lobby, "PhotoStage", 1, 18, CFrame.new(pc + Vector3.new(0, 0.5, 0)), rgb(255, 240, 248))
+	-- ステージの ふち（白と ピンクの まるい レース）
+	for i = 0, 23 do
+		local a = math.rad(i * 15)
+		local lp = pc + Vector3.new(math.cos(a) * 9, 1, math.sin(a) * 9)
+		if pcf:PointToObjectSpace(lp).Z < 6 then
+			ball(lobby, "StageLace", 1.3, lp, i % 2 == 0 and rgb(255, 255, 255) or rgb(255, 180, 215))
+		end
+	end
 	for i = -6, 6 do
 		local a = math.rad(i * 15)
 		local p = pcf * CFrame.new(math.sin(a) * 7.5, 7 + math.cos(a) * 6.5, 3)
-		ball(lobby, "ArchBall", 1.8, p.Position, i % 2 == 0 and rgb(255, 150, 200) or rgb(255, 255, 255))
+		local b = ball(lobby, "ArchBall", 1.8, p.Position, ({ rgb(255, 150, 200), rgb(255, 255, 255), rgb(200, 175, 255) })[(i + 6) % 3 + 1])
+		b.Material = Enum.Material.SmoothPlastic
 	end
 	for _, sx in { -1, 1 } do
 		cyl(lobby, "ArchLeg", 7, 1.4, pcf * CFrame.new(sx * 7.5, 3.5, 3), rgb(255, 170, 205))
 	end
 	heart(lobby, 4, pcf * CFrame.new(0, 14.4, 3), rgb(255, 110, 160))
-	local backdrop = part(lobby, "PhotoBack", Vector3.new(18, 12, 0.5), pcf * CFrame.new(0, 6, 6), rgb(255, 228, 242))
-	signText(backdrop, "📸 マジカル☆フォト", rgb(230, 90, 150))
+
+	-- うしろの かべ（グラデーション・ボケ玉・ロゴ）
+	local backdrop = part(lobby, "PhotoBack", Vector3.new(30, 17, 0.6), pcf * CFrame.new(0, 9, 7), rgb(255, 228, 242))
+	do
+		local sg = Instance.new("SurfaceGui")
+		sg.Face = Enum.NormalId.Front
+		sg.CanvasSize = Vector2.new(1200, 680)
+		sg.LightInfluence = 0
+		sg.Brightness = 1.2
+		sg.Parent = backdrop
+		local bg = Instance.new("Frame")
+		bg.Size = UDim2.fromScale(1, 1)
+		bg.BorderSizePixel = 0
+		bg.BackgroundColor3 = Color3.new(1, 1, 1)
+		bg.Parent = sg
+		local g = Instance.new("UIGradient")
+		g.Rotation = 90
+		g.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, rgb(255, 196, 228)),
+			ColorSequenceKeypoint.new(0.55, rgb(230, 205, 255)),
+			ColorSequenceKeypoint.new(1, rgb(196, 230, 255)),
+		})
+		g.Parent = bg
+		local rng = Random.new(2412)
+		-- ボケ玉
+		for _ = 1, 26 do
+			local d = rng:NextInteger(40, 150)
+			local c = Instance.new("Frame")
+			c.Size = UDim2.fromOffset(d, d)
+			c.AnchorPoint = Vector2.new(0.5, 0.5)
+			c.Position = UDim2.fromOffset(rng:NextInteger(0, 1200), rng:NextInteger(0, 680))
+			c.BackgroundColor3 = Color3.new(1, 1, 1)
+			c.BackgroundTransparency = rng:NextNumber(0.45, 0.8)
+			c.BorderSizePixel = 0
+			c.Parent = bg
+			local cr = Instance.new("UICorner")
+			cr.CornerRadius = UDim.new(0.5, 0)
+			cr.Parent = c
+		end
+		-- ハートと ほし
+		local glyphs = { "♡", "★", "♥", "☆", "✦" }
+		local cols = { rgb(255, 120, 180), rgb(255, 215, 100), rgb(255, 255, 255), rgb(170, 140, 255), rgb(120, 200, 255) }
+		for i = 1, 34 do
+			local x = rng:NextInteger(30, 1170)
+			-- まんなか（人が 立つ ところ）は すこし あける
+			if x > 430 and x < 770 then
+				x += (x < 600 and -260 or 260)
+			end
+			local t = Instance.new("TextLabel")
+			local sz = rng:NextInteger(36, 96)
+			t.Size = UDim2.fromOffset(sz, sz)
+			t.AnchorPoint = Vector2.new(0.5, 0.5)
+			t.Position = UDim2.fromOffset(x, rng:NextInteger(150, 660))
+			t.Rotation = rng:NextInteger(-25, 25)
+			t.BackgroundTransparency = 1
+			t.Font = Enum.Font.FredokaOne
+			t.TextScaled = true
+			t.Text = glyphs[(i - 1) % #glyphs + 1]
+			t.TextColor3 = cols[(i * 3 - 1) % #cols + 1]
+			t.TextStrokeTransparency = 0.6
+			t.TextStrokeColor3 = Color3.new(1, 1, 1)
+			t.Parent = bg
+		end
+		-- うえの ロゴ
+		local logo = Instance.new("ImageLabel")
+		logo.Size = UDim2.fromOffset(460, 150)
+		logo.AnchorPoint = Vector2.new(0.5, 0)
+		logo.Position = UDim2.new(0.5, 0, 0, 6)
+		logo.BackgroundTransparency = 1
+		logo.ScaleType = Enum.ScaleType.Fit
+		logo.Image = Img.Logo
+		logo.Parent = bg
+		-- したの レース
+		for i = 0, 24 do
+			local c = Instance.new("Frame")
+			c.Size = UDim2.fromOffset(60, 60)
+			c.AnchorPoint = Vector2.new(0.5, 0.5)
+			c.Position = UDim2.new(0, i * 50, 1, 0)
+			c.BackgroundColor3 = Color3.new(1, 1, 1)
+			c.BorderSizePixel = 0
+			c.Parent = bg
+			local cr = Instance.new("UICorner")
+			cr.CornerRadius = UDim.new(0.5, 0)
+			cr.Parent = c
+		end
+	end
+	-- かべの ふち（白い わく）
+	for _, sx in { -1, 1 } do
+		cyl(lobby, "BackPost", 17.5, 1.2, pcf * CFrame.new(sx * 15.2, 8.75, 7), rgb(255, 255, 255))
+	end
+	part(lobby, "BackTop", Vector3.new(31.5, 1, 1), pcf * CFrame.new(0, 17.6, 7), rgb(255, 255, 255))
+	-- ふうせんの たば（左右）
+	local balloonCols = { rgb(255, 150, 200), rgb(255, 255, 255), rgb(200, 175, 255), rgb(150, 215, 255), rgb(255, 225, 130) }
+	for _, sx in { -1, 1 } do
+		for k = 0, 6 do
+			local p = pcf * CFrame.new(sx * (11.5 + (k % 3) * 1.4), 3 + k * 1.7, 5 - (k % 2) * 1.3)
+			local b = part(lobby, "Balloon", Vector3.new(2.2, 2.7, 2.2), p, balloonCols[(k + (sx > 0 and 2 or 0)) % #balloonCols + 1], Enum.PartType.Ball)
+			b.Material = Enum.Material.SmoothPlastic
+			b.Reflectance = 0.08
+		end
+		star(lobby, 3.2, pcf * CFrame.new(sx * 10.5, 15.5, 5) * CFrame.Angles(0, 0, math.rad(sx * 12)), rgb(255, 215, 90))
+		heart(lobby, 2.4, pcf * CFrame.new(sx * 13, 1.8, 4) * CFrame.Angles(0, 0, math.rad(-sx * 15)), rgb(255, 130, 185))
+	end
+	-- キラキラの つぶ
+	do
+		local em = Instance.new("ParticleEmitter")
+		em.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		em.Rate = 14
+		em.Lifetime = NumberRange.new(1.2, 2.2)
+		em.Speed = NumberRange.new(0.5, 1.5)
+		em.SpreadAngle = Vector2.new(180, 180)
+		em.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 0.6), NumberSequenceKeypoint.new(1, 0) })
+		em.Color = ColorSequence.new(rgb(255, 230, 250), rgb(255, 220, 140))
+		em.LightEmission = 0.8
+		em.EmissionDirection = Enum.NormalId.Front
+		em.Parent = backdrop
+	end
 	local spot = part(lobby, "PhotoSpot", Vector3.new(6, 0.2, 6), pcf * CFrame.new(0, 1.1, 1), rgb(255, 210, 90))
 	spot.Material = Enum.Material.Neon
-	spot.Transparency = 0.4
+	spot.Transparency = 0.55
 	CollectionService:AddTag(spot, "PP_PhotoSpot")
+	-- 立つ人を あかるく
+	local fill = part(lobby, "PhotoLight", Vector3.new(1, 1, 1), pcf * CFrame.new(0, 6, -9), rgb(255, 255, 255))
+	fill.Transparency = 1
+	fill.CanCollide = false
+	fill.CanQuery = false
+	local light = Instance.new("SpotLight")
+	light.Face = Enum.NormalId.Back
+	light.Angle = 60
+	light.Range = 22
+	light.Brightness = 1.6
+	light.Color = rgb(255, 235, 245)
+	light.Parent = fill
 
 	-- 季節の かざり
 	local season = GameConfig.season()

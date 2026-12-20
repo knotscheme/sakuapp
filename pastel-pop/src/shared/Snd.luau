@@ -41,7 +41,8 @@ return {
 		special = { id = "rbxassetid://126941244422484", vol = 0.6, speed = 1 }, -- Magic WHOOSH
 		boom = { id = "rbxassetid://122258480286280", vol = 0.55, speed = 1.1 }, -- big magic explosion
 		shield = { id = "rbxassetid://135542215299934", vol = 0.6, speed = 1 }, -- Magic shield
-		stamp = { id = "rbxassetid://134688961758533", vol = 0.45, speed = 1.1 }, -- Magic Sparkle Air Shimmer
+		stamp = { id = "rbxassetid://106984966606682", vol = 0.55, speed = 1.1 }, -- Cartoon Pop（ぽんっ）
+		shutter = { id = "rbxassetid://17208312548", vol = 0.6, speed = 1 }, -- Roblox GUI Camera Shutter
 		notice = { id = "rbxassetid://99980076888596", vol = 0.45, speed = 1 }, -- positive jingle chime
 		equip = { id = "rbxassetid://135968996204345", vol = 0.55, speed = 1 }, -- sparkle magic
 	},
