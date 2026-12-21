@@ -577,7 +577,7 @@ function FighterService:_hitBoss(att: Fighter, vic: Fighter, mv: any, at: Vector
 	rb.hp -= dmg
 	rb.dmgBy[att] = (rb.dmgBy[att] or 0) + dmg
 	local U = JobConfig.Ult
-	if not att.dummy then
+	if not att.dummy and not mv.Hits then
 		att.meter = math.min(U.Max, att.meter + mv.Damage * U.PerDamageDealt)
 	end
 	vic.lastHitBy = att
@@ -632,10 +632,12 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 	end
 	vic.pct = math.min(999, vic.pct + dmg)
 	local U = JobConfig.Ult
-	if not att.dummy and att.arena ~= nil then
+	if not att.dummy and att.arena ~= nil and not mv.Hits then
 		att.meter = math.min(U.Max, att.meter + mv.Damage * U.PerDamageDealt)
 	end
-	vic.meter = math.min(U.Max, vic.meter + mv.Damage * U.PerDamageTaken)
+	if not mv.Hits then
+		vic.meter = math.min(U.Max, vic.meter + mv.Damage * U.PerDamageTaken)
+	end
 	self.dirty[att.arena] = true
 	local speed, stun = Combat.launch(mv.Base, mv.Growth, mv.Damage, vic.pct, weight)
 	local dir = Combat.dir(mv.Angle, facing)

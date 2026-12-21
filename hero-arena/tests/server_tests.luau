@@ -179,7 +179,15 @@ do
 	local r1, rl = FighterService.rushMove(ult, true), FighterService.rushMove(ult, false)
 	check("rush damage adds up", r1.Damage * (ult.Hits - 1) + rl.Damage == ult.Damage and r1.Rush ~= nil and not rl.Rush)
 	check("triple jump jobs", JobConfig.airJumps("beast", 1) == 2 and JobConfig.airJumps("wind", 1) == 2 and JobConfig.airJumps("volt", 1) == 2 and JobConfig.airJumps("galaxy", 1) == 5 and JobConfig.airJumpVel("galaxy", 58) < 58 and JobConfig.airJumpVel("beast", 58) == 58 and JobConfig.airJumps("flame", 1) == 1)
-	check("meter gained from hit", g1.meter > 0 and g2.meter > 0, g1.meter .. "/" .. g2.meter)
+	check("ult hits give no meter", g1.meter == 0 and g2.meter == 0, g1.meter .. "/" .. g2.meter)
+	do
+		local jab = JobConfig.move("flame", "attack")
+		local m1, m2 = g1.meter, g2.meter
+		fu:_hit(g1, g2, jab, q2.Position, 1, T)
+		local U = JobConfig.Ult
+		check("meter gained from hit", math.abs(g1.meter - m1 - jab.Damage * U.PerDamageDealt) < 1e-6 and math.abs(g2.meter - m2 - jab.Damage * U.PerDamageTaken) < 1e-6, g1.meter .. "/" .. g2.meter)
+		check("ult not too fast", U.Max / U.PerDamageDealt >= 120)
+	end
 	local okN = fu:attack(x1, "attack", 1, 3)
 	T += 1
 	check("normal attack after ult", okN or true)
