@@ -409,6 +409,25 @@ if cctx then
 		local str = table.concat(got, ",")
 		assert(str == "attack,attack2,attack3,attack,attack,attack,side:-1,true", str)
 	end)
+	try("weak hit stays standing", function()
+		local fc = cctx.fighter
+		local rig = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+		rig.Parent = workspace
+		local old = __LP.Character
+		__LP.Character = rig
+		local hum = rig:FindFirstChildOfClass("Humanoid")
+		fc:onLaunch({ vel = Vector3.new(20, 8, 0), stun = 0.2 })
+		local weak = hum.PlatformStand
+		local spinW = rig.HumanoidRootPart.AssemblyAngularVelocity.Magnitude
+		task.wait(0.15)
+		fc:onLaunch({ vel = Vector3.new(90, 40, 0), stun = 0.5 })
+		local strong = hum.PlatformStand
+		fc.stunUntil = 0; fc.launched = false; hum.PlatformStand = false
+		__LP.Character = old
+		rig:Destroy()
+		assert(not weak and spinW < 0.01, "weak tumbles")
+		assert(strong, "strong no tumble")
+	end)
 	try("charge attack", function()
 		local fc = cctx.fighter
 		local rig = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)

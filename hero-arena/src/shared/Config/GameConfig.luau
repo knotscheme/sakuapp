@@ -58,6 +58,7 @@ GameConfig.Knockback = {
 	MaxHitstun = 1.4,
 	MinHitstun = 0.12,
 	Hitstop = 0.06, -- 当たった しゅんかんの とまる時間（演出）
+	TumbleSpeed = 45, -- これより よわい 当たりは 立ったまま のけぞるだけ（たおれない）
 }
 
 GameConfig.Lag = {

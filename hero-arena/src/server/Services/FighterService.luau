@@ -711,8 +711,14 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 	if vic.isBot then
 		if root then
 			local hum = root.Parent and root.Parent:FindFirstChildOfClass("Humanoid")
+			-- つよい 当たりだけ たおれて 回る。よわい 当たりは 立ったまま
+			local tumble = vel.Magnitude >= (GameConfig.Knockback.TumbleSpeed or 0)
 			if hum then
-				hum.PlatformStand = true
+				hum.PlatformStand = tumble
+			end
+			if not tumble then
+				root.AssemblyAngularVelocity = Vector3.zero
+				root.CFrame = CFrame.lookAt(root.Position, root.Position + Vector3.new(-facing, 0, 0))
 			end
 			root.AssemblyLinearVelocity = vel
 		end

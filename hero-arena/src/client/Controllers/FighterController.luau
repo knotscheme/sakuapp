@@ -509,7 +509,7 @@ function FC:hitStop(dur: number, launchVel: Vector3?)
 		self.stopLaunch = nil
 		root.AssemblyLinearVelocity = l or v
 		root.AssemblyAngularVelocity = w
-		if self.launched and hum.Parent then
+		if self.launched and self.tumble and hum.Parent then
 			hum:ChangeState(Enum.HumanoidStateType.Physics)
 		end
 	end)
@@ -580,7 +580,7 @@ function FC:timeStop(dur: number)
 			root.AssemblyAngularVelocity = w
 		end
 		if hum and hum.Parent then
-			hum:ChangeState(self.launched and Enum.HumanoidStateType.Physics or Enum.HumanoidStateType.Freefall)
+			hum:ChangeState((self.launched and self.tumble) and Enum.HumanoidStateType.Physics or Enum.HumanoidStateType.Freefall)
 		end
 	end)
 end
@@ -905,13 +905,23 @@ function FC:onLaunch(info: any)
 	self.hoverUntil = 0
 	-- 吹っとばされたら 空中ジャンプが もどる
 	self.airJumps = JobConfig.airJumps(self.ctx.state and self.ctx.state.job, MV.MaxAirJumps)
-	hum.PlatformStand = true
 	local vel: Vector3 = info.vel
+	-- つよい 当たりだけ たおれて 回る。よわい 当たり（ジャブ など）は 立ったまま のけぞる
+	local tumble = vel.Magnitude >= (GameConfig.Knockback.TumbleSpeed or 0)
+	self.tumble = tumble
+	hum.PlatformStand = tumble
 	if root.Anchored and self.stopToken then
 		self.stopLaunch = Vector3.new(vel.X, vel.Y, 0)
 	end
+	if tumble then
+		root.AssemblyAngularVelocity = Vector3.new(0, 0, (vel.X > 0 and -1 or 1) * math.min(20, vel.Magnitude / 6))
+	else
+		-- 当てた ほうを むいて まっすぐ 立つ
+		local face = vel.X > 0 and -1 or 1
+		root.AssemblyAngularVelocity = Vector3.zero
+		root.CFrame = CFrame.lookAt(root.Position, root.Position + Vector3.new(face, 0, 0))
+	end
 	root.AssemblyLinearVelocity = Vector3.new(vel.X, vel.Y, 0)
-	root.AssemblyAngularVelocity = Vector3.new(0, 0, (vel.X > 0 and -1 or 1) * math.min(20, vel.Magnitude / 6))
 	-- 当たった しゅんかん 一瞬 止まってから とぶ
 	self:hitStop(vel.Magnitude > 95 and 0.1 or 0.06, Vector3.new(vel.X, vel.Y, 0))
 end
