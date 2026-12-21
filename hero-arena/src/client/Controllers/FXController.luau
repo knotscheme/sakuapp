@@ -9,6 +9,7 @@ local player = game:GetService("Players").LocalPlayer
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
 local CosmeticConfig = require(Shared:WaitForChild("Config"):WaitForChild("CosmeticConfig"))
+local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local Snd = require(Shared:WaitForChild("Snd"))
 local MoveFX = require(script.Parent:WaitForChild("MoveFX"))
 local Pose = require(script.Parent:WaitForChild("Pose"))
@@ -480,11 +481,11 @@ function FX:hit(info: any, isMe: boolean)
 	else
 		self:play(heavy and "heavy" or "hit", 0.95 + math.random() * 0.15)
 	end
-	-- 当たりの ゆれ：じぶんが からむ ときだけ、つよい 一撃ほど すこし（ゆらしすぎない）
-	if isMe then
-		self.shake = math.max(self.shake, math.clamp((info.power or 30) / 200, 0.1, 0.8))
-	elseif heavy then
-		self.shake = math.max(self.shake, 0.15)
+	-- 当たりの ゆれ：じぶんが からむ「つよい 一撃」だけ。ジャブ などの 小さい 当たりでは ゆらさない（よい 防止）
+	local pw = info.power or 30
+	local tumble = GameConfig.Knockback.TumbleSpeed or 45
+	if isMe and pw >= tumble then
+		self.shake = math.max(self.shake, math.clamp((pw - tumble) / 220, 0.12, 0.5))
 	end
 end
 
@@ -877,11 +878,14 @@ function FX:takeShake(dt: number): Vector3
 		return Vector3.zero
 	end
 	local s = math.min(self.shake, 2)
-	self.shake = math.max(0, s - dt * 6)
-	-- なめらかな ゆれ（まいフレーム ランダムに とばない）。はばも ひかえめ
-	local a = s * s * 0.25 + s * 0.12
-	local t = os.clock() * 22
-	return Vector3.new(math.noise(t, 0.3) * a, math.noise(0.7, t) * a, 0)
+	self.shake = math.max(0, s - dt * 7)
+	if self.shakeOff then
+		return Vector3.zero
+	end
+	-- なめらかな ゆれ（まいフレーム ランダムに とばない）。はばは ひかえめ、よこは さらに 小さく（よいにくい）
+	local a = (s * s * 0.25 + s * 0.12) * 0.55
+	local t = os.clock() * 18
+	return Vector3.new(math.noise(t, 0.3) * a * 0.5, math.noise(0.7, t) * a, 0)
 end
 
 return FX

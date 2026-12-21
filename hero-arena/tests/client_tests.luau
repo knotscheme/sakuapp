@@ -198,6 +198,16 @@ if ui then
 		assert(moved, "burning not animating on HUD")
 	end)
 	try("settings", function() ui:setMusic(false) end)
+	try("screen shake setting", function()
+		ui:setShake(false)
+		assert(ui.shakeBtn.Text == "OFF", "btn")
+		ui:setShake(true)
+		local fx = ui.ctx.fx
+		fx.shake = 1; fx.shakeOff = true
+		local v = fx:takeShake(0.016)
+		fx.shakeOff = false; fx.shake = 0
+		assert(v == Vector3.zero, "shake while off")
+	end)
 	try("tutorial", function() ui:showTutorial() end)
 	try("gate prompt", function() ui:closeAll(); ui:setGatePrompt(2); ui:setGatePrompt(nil) end)
 	try("match mode", function()

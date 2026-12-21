@@ -220,3 +220,4 @@ OKを押すとロビーにもどります || Pulsa OK para volver al vestíbulo 
 下の「準備OK！」を押してね || Pulsa «¡Listo!» abajo || Toque em "Pronto!" abaixo || Tekan "Siap!" di bawah || 아래의 '준비 OK!'를 눌러요 || 請按下面的「準備OK！」 || 请按下面的“准备OK！” || กด "พร้อม!" ด้านล่าง || Appuie sur « Prêt ! » en bas || Drück unten auf „Bereit!“ || Нажми «Готов!» внизу || Aşağıdaki "Hazır!"a bas
 待っています… || Esperando… || Aguardando… || Menunggu… || 기다리는 중… || 等待中… || 等待中… || กำลังรอ… || En attente… || Warte… || Ждём… || Bekleniyor…
 ぬける || Salir || Sair || Keluar || 나가기 || 離開 || 离开 || ออก || Quitter || Verlassen || Выйти || Çık
+画面のゆれ || Vibración de pantalla || Tremor de tela || Guncangan layar || 화면 흔들림 || 畫面震動 || 画面震动 || การสั่นของหน้าจอ || Tremblement d’écran || Bildschirmwackeln || Тряска экрана || Ekran sarsıntısı

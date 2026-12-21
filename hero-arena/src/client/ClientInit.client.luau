@@ -112,6 +112,9 @@ local function applyProfile(p: any)
 		local on = p.Settings.Music ~= false
 		ctx.fx:setMusic(on)
 		ui:setMusic(on)
+		local sh = p.Settings.Shake ~= false
+		ctx.fx.shakeOff = not sh
+		ui:setShake(sh)
 	end
 	if p.Tutorial == false and not tutorialShown then
 		tutorialShown = true
@@ -444,6 +447,12 @@ function ctx:gachaEquip(slot: string, id: string)
 		applyProfile(res.profile)
 	end
 	return res
+end
+
+function ctx:setShake(on: boolean)
+	ctx.fx.shakeOff = not on
+	ui:setShake(on)
+	net:invoke("SetShake", on)
 end
 
 function ctx:setMusic(on: boolean)

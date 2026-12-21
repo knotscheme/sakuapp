@@ -885,6 +885,15 @@ net:on("GachaEquip", function(plr, slot: string, id: string)
 	return { ok = true, profile = profileView(p) }
 end)
 
+net:on("SetShake", function(plr, on: boolean)
+	local p = data:get(plr)
+	if p then
+		p.Settings.Shake = on
+		data:markDirty(plr)
+	end
+	return { ok = p ~= nil }
+end)
+
 net:on("SetMusic", function(plr, on: boolean)
 	local p = data:get(plr)
 	if p then

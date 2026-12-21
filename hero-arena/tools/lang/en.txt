@@ -771,3 +771,4 @@ OKを押すとロビーにもどります || Press OK to go back to the lobby
 下の「準備OK！」を押してね || Press "Ready!" below
 待っています… || Waiting…
 ぬける || Leave
+画面のゆれ || Screen shake

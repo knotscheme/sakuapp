@@ -21,7 +21,7 @@ export type Profile = {
 	Job: string,
 	OwnedJobs: { [string]: boolean },
 	Stats: { Matches: number, Wins: number, KOs: number },
-	Settings: { Volume: number, Music: boolean },
+	Settings: { Volume: number, Music: boolean, Shake: boolean },
 	Aura: string,
 	OwnedAuras: { [string]: boolean },
 	Number: string, -- ％の 数字の きせかえ
@@ -63,7 +63,7 @@ function DataService.defaultProfile(): Profile
 		Job = GameConfig.DefaultJob,
 		OwnedJobs = owned,
 		Stats = { Matches = 0, Wins = 0, KOs = 0 },
-		Settings = { Volume = 0.7, Music = true },
+		Settings = { Volume = 0.7, Music = true, Shake = true },
 		Aura = "none",
 		OwnedAuras = { none = true },
 		Number = "classic",
@@ -110,6 +110,7 @@ function DataService.migrate(raw: any): Profile
 	if typeof(raw.Settings) == "table" then
 		p.Settings.Volume = num(raw.Settings.Volume, 0.7, 0, 1)
 		p.Settings.Music = raw.Settings.Music ~= false
+		p.Settings.Shake = raw.Settings.Shake ~= false
 	end
 	if typeof(raw.OwnedAuras) == "table" then
 		for id, v in raw.OwnedAuras do

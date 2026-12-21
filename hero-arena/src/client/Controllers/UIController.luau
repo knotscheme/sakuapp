@@ -1782,7 +1782,7 @@ end
 
 ----------------------------------------------------------------- せってい
 function UI:_buildSettings()
-	local win, body = Style.window(self.gui, "設定", 460, 330, Art.Icon.gear)
+	local win, body = Style.window(self.gui, "設定", 460, 390, Art.Icon.gear)
 	self.setWin = win
 	Style.icon(label(body, { Size = UDim2.fromOffset(180, 36), Position = UDim2.fromOffset(10, 14), Text = "BGM", TextXAlignment = Enum.TextXAlignment.Left }), Art.UI.ic.music)
 	local mb = button(body, "ON", GREEN, { Size = UDim2.fromOffset(150, 50), Position = UDim2.new(1, -160, 0, 8) })
@@ -1791,7 +1791,15 @@ function UI:_buildSettings()
 		self:_call("setMusic", not self.ctx.fx.musicOn)
 	end)
 	self.musicBtn = mb
-	local hb = button(body, "遊び方", PURPLE, { Size = UDim2.new(1, -20, 0, 54), Position = UDim2.fromOffset(10, 80) })
+	-- 画面の ゆれ（よいやすい 人は OFF）
+	Style.icon(label(body, { Size = UDim2.fromOffset(220, 36), Position = UDim2.fromOffset(10, 78), Text = "画面のゆれ", TextXAlignment = Enum.TextXAlignment.Left }), Art.UI.ic.warn)
+	local sb = button(body, "ON", GREEN, { Size = UDim2.fromOffset(150, 50), Position = UDim2.new(1, -160, 0, 72) })
+	sb.Activated:Connect(function()
+		self.ctx.fx:play("click")
+		self:_call("setShake", self.ctx.fx.shakeOff == true)
+	end)
+	self.shakeBtn = sb
+	local hb = button(body, "遊び方", PURPLE, { Size = UDim2.new(1, -20, 0, 54), Position = UDim2.fromOffset(10, 140) })
 	Style.icon(hb, Art.UI.ic.help)
 	hb.Activated:Connect(function()
 		self.ctx.fx:play("click")
@@ -1799,11 +1807,11 @@ function UI:_buildSettings()
 		self:showTutorial()
 	end)
 	-- コード 入力
-	local box = new("TextBox", { Size = UDim2.new(1, -170, 0, 50), Position = UDim2.fromOffset(10, 150), BackgroundColor3 = Color3.new(1, 1, 1), TextColor3 = INK, PlaceholderText = "コードを入力", PlaceholderColor3 = rgb(140, 130, 160), Text = "", Font = JP2, TextScaled = true, ClearTextOnFocus = false }, body)
+	local box = new("TextBox", { Size = UDim2.new(1, -170, 0, 50), Position = UDim2.fromOffset(10, 210), BackgroundColor3 = Color3.new(1, 1, 1), TextColor3 = INK, PlaceholderText = "コードを入力", PlaceholderColor3 = rgb(140, 130, 160), Text = "", Font = JP2, TextScaled = true, ClearTextOnFocus = false }, body)
 	corner(box, 10)
 	stroke(box, 3)
 	new("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10), PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8) }, box)
-	local cb = button(body, "OK", YELLOW, { Size = UDim2.fromOffset(150, 50), Position = UDim2.new(1, -160, 0, 150) })
+	local cb = button(body, "OK", YELLOW, { Size = UDim2.fromOffset(150, 50), Position = UDim2.new(1, -160, 0, 210) })
 	local busy = false
 	cb.Activated:Connect(function()
 		if busy or box.Text == "" then
@@ -1822,6 +1830,13 @@ function UI:_buildSettings()
 		end
 	end)
 	self.codeBox = box
+end
+
+function UI:setShake(on: boolean)
+	if self.shakeBtn then
+		self.shakeBtn.Text = on and "ON" or "OFF"
+		self.shakeBtn.BackgroundColor3 = on and GREEN or GREY
+	end
 end
 
 function UI:setMusic(on: boolean)
