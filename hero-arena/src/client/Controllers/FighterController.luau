@@ -924,9 +924,10 @@ function FC:onRespawn(info: any)
 	self.stunUntil = 0
 	self.busyUntil = 0
 	self.airJumps = JobConfig.airJumps(self.ctx.state and self.ctx.state.job, MV.MaxAirJumps)
-	local _, hum, root = self:parts()
+	local char, hum, root = self:parts()
 	if hum then
 		hum.PlatformStand = false
+		self:_resetAnim(char, hum, root)
 	end
 	if root and info.pos then
 		local pos: Vector3 = info.pos
@@ -935,6 +936,35 @@ function FC:onRespawn(info: any)
 		root.AssemblyAngularVelocity = Vector3.zero
 		root.CFrame = CFrame.lookAt(pos, pos + Vector3.new(self.facing, 0, 0))
 	end
+end
+
+-- からだの じょうたいと 歩きアニメを 入れなおす。
+-- 退会・観戦で ながく 空中に 止められた あとは、歩いても 直立の まま すべる ことが あるため
+function FC:_resetAnim(char: Model?, hum: Humanoid, root: BasePart?)
+	task.spawn(function()
+		-- サーバーの「固定」が とけるまで まつ（さいだい 2秒）
+		local t0 = os.clock()
+		while root and root.Anchored and os.clock() - t0 < 2 do
+			task.wait(0.05)
+		end
+		if not hum.Parent or (root and root.Anchored) then
+			return
+		end
+		pcall(function()
+			hum:ChangeState(Enum.HumanoidStateType.Freefall)
+		end)
+		local an = char and char:FindFirstChild("Animate")
+		if an and an:IsA("BaseScript") then
+			local animator = hum:FindFirstChildOfClass("Animator")
+			if animator then
+				for _, t in animator:GetPlayingAnimationTracks() do
+					t:Stop(0)
+				end
+			end
+			an.Enabled = false
+			an.Enabled = true
+		end
+	end)
 end
 
 function FC:setFrozen(on: boolean, maxSec: number?)

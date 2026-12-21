@@ -481,6 +481,7 @@ function MatchService:_toLobby(f: any)
 	self.fighters:setArena(f, arena, center, st)
 	f.stocks = nil
 	f.frozen = false
+	f.team = nil -- レイド・スライムの「なかま」を ロビーでは といて おく
 	self.fighters:respawn(f, math.random(1, 4))
 	if self.onReturn then
 		self.onReturn(f.player)
