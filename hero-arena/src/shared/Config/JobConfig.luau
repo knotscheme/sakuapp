@@ -416,4 +416,18 @@ function JobConfig.total(m: Move): number
 	return m.Startup + m.Active + m.Recovery
 end
 
+-- つなぎ技（Link）の しるしを つける：よわい 1・2だんめ（とびどうぐ・ひきよせ・おもい わざは のぞく）
+JobConfig.LinkKeys = { attack = true, attack2 = true, special2 = true }
+for _, j in JobConfig.List do
+	for k in JobConfig.LinkKeys do
+		local mv = (j.Moves :: any)[k]
+		if mv and not mv.Proj and not mv.PullTo and not mv.Heavy and not mv.SelfVel and mv.Hit then
+			mv.Link = true
+			-- 2だんめは すこし ふみこんで とどく ように
+			if k ~= "attack" and not mv.Lunge then
+				mv.Lunge = 6
+			end
+		end
+	end
+end
 return JobConfig

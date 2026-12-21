@@ -19,7 +19,7 @@ RECIPE = {
     'ice': dict(raw='char_ice', holes=True),
     'beast': dict(raw='char_beast', holes=True, enclosed=14),
     'wind': dict(raw='char_wind', holes=True, enclosed=16),
-    'slime': dict(raw='char_slime', holes=True, enclosed=12),
+    'slime': dict(raw='char_slime2', holes=True, enclosed=12),
     'plant': dict(raw='char_plant', holes=True, enclosed=16),
     'volt': dict(raw='char_volt', holes=False, enclosed=9),
 }

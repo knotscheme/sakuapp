@@ -550,6 +550,13 @@ if cctx then
 		H.MatchState({ state = "lobby" })
 		assert(not cctx.ui.results.Visible, "results should close in lobby")
 	end)
+	try("combo counter", function()
+		cctx.ui:combo(3)
+		local c = cctx.ui.comboUi
+		assert(c and c.fr.Visible and c.num.Text == "3", "combo shown")
+		cctx.ui:combo(4)
+		assert(c.num.Text == "4", "combo updates")
+	end)
 	try("hud cards fit", function()
 		cctx.ui:setMode("match")
 		local list = {}

@@ -2424,6 +2424,34 @@ function UI:_tickTimer()
 	self.timerText.TextColor3 = s <= 10 and rgb(255, 80, 80) or Color3.new(1, 1, 1)
 end
 
+-- コンボの かず（じぶんが つないだ とき）
+function UI:combo(n: number)
+	local c = self.comboUi
+	if not c then
+		local fr = new("Frame", { Size = UDim2.fromOffset(220, 90), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -24, 0.38, 0), BackgroundTransparency = 1, Visible = false, ZIndex = 18 }, self.gui)
+		autoScale(fr, 700, 0.6, 1)
+		local num = label(fr, { Size = UDim2.new(0.55, 0, 1, 0), Text = "2", Font = EN, TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Right, TextStrokeTransparency = 1, ZIndex = 19 })
+		new("UIStroke", { Thickness = 4, Color = INK }, num)
+		local hit = label(fr, { Size = UDim2.new(0.45, -4, 0.55, 0), Position = UDim2.new(0.55, 4, 0.35, 0), Text = "HIT!", Font = EN, TextXAlignment = Enum.TextXAlignment.Left, TextStrokeTransparency = 1, Rotation = -6, ZIndex = 19 })
+		new("UIStroke", { Thickness = 3, Color = INK }, hit)
+		local sc = new("UIScale", { Name = "Pop" }, num)
+		c = { fr = fr, num = num, sc = sc, seq = 0 }
+		self.comboUi = c
+	end
+	c.seq += 1
+	local my = c.seq
+	c.fr.Visible = true
+	c.num.Text = tostring(n)
+	c.num.TextColor3 = n >= 5 and rgb(255, 90, 90) or (n >= 3 and rgb(255, 170, 40) or YELLOW)
+	c.sc.Scale = 1.6
+	TweenService:Create(c.sc, TweenInfo.new(0.18, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	task.delay(1.1, function()
+		if c.seq == my then
+			c.fr.Visible = false
+		end
+	end)
+end
+
 function UI:bigText(text: string, color: Color3?, dur: number?)
 	local b = self.big
 	b.Text = text

@@ -468,6 +468,66 @@ do
 	check("gacha migrate", mg.Gacha.Pity == GachaConfig.Pity and mg.Gacha.Owned.fake == nil and mg.OwnedJobs.shadow == true and mg.Gacha.Equip.back == nil and #mg.Gacha.Hist == 1, mg.Gacha.Pity)
 end
 
+-- コンボ：つなぎ技は その場に とめ、しめで ふっとばす
+do
+	local CB = GameConfig.Combo
+	check("link flags", JobConfig.move("beast", "attack").Link == true and JobConfig.move("beast", "attack2").Link == true and JobConfig.move("beast", "attack3").Link == nil and (JobConfig.move("beast", "attack2").Lunge or 0) > 0)
+	local nLink = 0
+	for _, j in JobConfig.List do
+		if JobConfig.move(j.Id, "attack").Link then nLink += 1 end
+	end
+	check("every job has link jab", nLink == #JobConfig.List, nLink)
+	local cnet = RR.fake()
+	local fc = FighterService.new({ net = cnet, clock = clock, ping = function() return 0 end })
+	local cf = Instance.new("Folder"); cf.Parent = workspace
+	local cb = BotService.new({ fighters = fc, folder = cf, clock = clock })
+	local ba, bv = cb:create("beast"), cb:create("rock")
+	local fa = fc:add(ba, "beast", 7, c1, st1)
+	local fv = fc:add(bv, "rock", 7, c1, st1)
+	local ra, rv = ba.Character.HumanoidRootPart, bv.Character.HumanoidRootPart
+	ra.Anchored = true
+	ra.CFrame = CFrame.new(c1 + Vector3.new(0, 3, 0))
+	rv.Anchored = false
+	rv.CFrame = CFrame.new(c1 + Vector3.new(3, 3, 0))
+	local function hit(key, pct)
+		fv.pct = pct
+		rv.AssemblyLinearVelocity = Vector3.zero
+		local mv = JobConfig.move("beast", key)
+		local at = Combat.hitCenter(ra.Position, 1, mv.Hit.X, mv.Hit.Y)
+		fc:_hit(fa, fv, mv, at, 1, T)
+		return rv.AssemblyLinearVelocity, fv.hitstunUntil - T
+	end
+	local v1, s1 = hit("attack", 0)
+	check("link holds victim", math.abs(v1.X) < 20 and v1.Y < 20, tostring(v1))
+	check("link stun long enough", math.abs(s1 - CB.Stun) < 0.01, s1)
+	T += 0.4
+	local v2 = hit("attack2", fv.pct)
+	check("combo count", fv.comboHits == 2)
+	T += 0.4
+	local v3, s3 = hit("attack3", fv.pct)
+	check("finisher launches", v3.Magnitude > v1.Magnitude * 1.5, tostring(v3))
+	check("combo 3", fv.comboHits == 3)
+	-- 高い %：つなぎ技でも とぶ
+	T += 2
+	local vHi = hit("attack", 999)
+	check("high % jab flies", vHi.Magnitude > 60, tostring(vHi))
+	-- ながく つなぐと ぬけやすい
+	T += 2
+	hit("attack", 0)
+	for i = 1, 5 do
+		T += 0.4
+		local _, s = hit("attack", 0)
+		if i == 5 then
+			check("combo decays", s <= CB.DecayStun + 0.01, s)
+		end
+	end
+	-- あいだが あくと リセット
+	T += CB.Gap + 0.2
+	hit("attack", 0)
+	check("combo resets", fv.comboHits == 1)
+	fc:remove(ba); fc:remove(bv); cb:destroy(ba); cb:destroy(bv)
+end
+
 -- 日替わりレイド
 do
 	local RaidConfig = require(Shared.Config.RaidConfig)

@@ -644,9 +644,32 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 	if vel.Y < 8 then
 		vel = Vector3.new(vel.X, 8, 0)
 	end
+	-- コンボの かず（あいだが あくと リセット）。ながく つながれたら ぬけやすく する
+	local CB = GameConfig.Combo
+	local va = vic :: any
+	if not va.comboBy or va.comboBy ~= att or now - (vic.lastHitAt or 0) > CB.Gap then
+		va.comboBy = att
+		va.comboStart = now
+		va.comboHits = 0
+	end
+	va.comboHits += 1
+	local decayed = now - va.comboStart > CB.Decay
 	-- 引きよせ わざ：じぶんの すこし 前で とまるように（うしろへ 通りすぎない）
 	local stopX = false
-	if mv.Rush then
+	if mv.Link and vic.pct < CB.PctFull then
+		-- つなぎ技：その場に とめる（%が 高いほど ふつうの ふっとびに ちかづく）
+		local vr = self:rootOf(vic)
+		if vr then
+			local k = math.clamp((vic.pct - CB.Pct) / (CB.PctFull - CB.Pct), 0, 1)
+			local d = at - vr.Position
+			local hold = Vector3.new(math.clamp(d.X * 6, -40, 40) + facing * 3, math.clamp(d.Y * 4 + 5, -8, 14), 0)
+			vel = hold:Lerp(vel, k)
+			speed = math.max(20, speed * k)
+			local hs = decayed and CB.DecayStun or CB.Stun
+			stun = hs + (stun - hs) * k
+			stopX = k < 0.5
+		end
+	elseif mv.Rush then
 		-- とちゅうの 1発：あたりの 中に とどめて おく（吹っとばさない）
 		local vr = self:rootOf(vic)
 		if vr then
@@ -669,6 +692,7 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 		end
 	end
 	vic.hitstunUntil = now + stun
+	local combo = va.comboHits
 	vic.busyUntil = 0
 	(vic :: any).lastKey = nil
 	vic.attack = nil
@@ -703,6 +727,7 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 			job = att.job,
 			dir = dir,
 			skin = (att :: any).look and (att :: any).look.hit or nil,
+			combo = combo >= 2 and combo or nil,
 		})
 	end
 	self.dirty[vic.arena] = true

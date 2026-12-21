@@ -544,6 +544,9 @@ end)
 
 net:on("HitFx", function(info: any)
 	ctx.fx:hit(info, info.victim == myId or info.attacker == myId)
+	if info.attacker == myId and tonumber(info.combo) then
+		ui:combo(tonumber(info.combo) :: number)
+	end
 end)
 
 net:on("Launch", function(info: any)
