@@ -205,10 +205,15 @@ function FC:press(kind: string)
 			-- ながおし まち：みじかく おせば ふつうの ひっさつ、ながく おせば タメ
 			local token = {}
 			self.holding = { t = os.clock(), token = token }
+			-- れんぞく わざの 何だんめでも OK。すきが ある あいだは おしっぱなしで まち、うごけたら すぐ タメる
 			task.delay(JobConfig.Charge.Hold, function()
-				if self.holding and self.holding.token == token then
-					self.holding = nil
-					self:_chargeBegin()
+				while self.holding and self.holding.token == token do
+					if self:_chargeReady() then
+						self.holding = nil
+						self:_chargeBegin()
+						return
+					end
+					task.wait(0.03)
 				end
 			end)
 			return
@@ -217,25 +222,26 @@ function FC:press(kind: string)
 	self:_tryAttack(key)
 end
 
--- タメ攻撃が できる ときか（地上で、すきが なく、れんぞく わざの とちゅうでない）
+-- タメ攻撃を まてるか（タメの ある キャラなら、れんぞく わざの 1・2・3 だんめ どこでも 長おしで まつ）
 function FC:_canCharge(): boolean
 	if not JobConfig.move(self.ctx.state.job, "charge") then
 		return false
 	end
 	local _, hum, root = self:parts()
+	if not hum or not root or self.frozen or root.Anchored or self.charging then
+		return false
+	end
+	return true
+end
+
+-- いま タメを はじめられるか（地上で、すきも ひるみも ない）
+function FC:_chargeReady(): boolean
+	local _, hum, root = self:parts()
 	local now = os.clock()
 	if not hum or not root or self.frozen or root.Anchored or self.charging then
 		return false
 	end
-	if hum.FloorMaterial == Enum.Material.Air or now < self.busyUntil or now < self.stunUntil then
-		return false
-	end
-	local C = JobConfig.Chain
-	local nx = self.lastKey and C.Next[self.lastKey]
-	if nx and C.Base[nx] == "special" and now <= (self.lastEnd or 0) + C.Window then
-		return false
-	end
-	return true
+	return hum.FloorMaterial ~= Enum.Material.Air and now >= self.busyUntil and now >= self.stunUntil
 end
 
 -- ボタンを はなした

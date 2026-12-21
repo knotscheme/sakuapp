@@ -328,6 +328,20 @@ if cctx then
 		fc.holding = { t = os.clock(), token = {} }
 		fc:releasePress("special")
 		assert(fc.lastKey == "special", "tap " .. tostring(fc.lastKey))
+		-- れんぞく わざの とちゅう（2だんめの あと）でも 長おしで タメ
+		fc.lastKey = "special2"; fc.lastEnd = os.clock(); fc.busyUntil = os.clock() + 0.1
+		assert(fc:_canCharge(), "charge mid chain")
+		fc.holding = nil
+		fc:press("special")
+		assert(fc.holding ~= nil, "hold wait mid chain")
+		task.wait(JobConfig.Charge.Hold + 0.2)
+		local hum = rig:FindFirstChildOfClass("Humanoid")
+		local onGround = hum and hum.FloorMaterial ~= Enum.Material.Air
+		if onGround then
+			assert(fc.charging ~= nil, "charge began after busy")
+		end
+		fc.holding = nil
+		fc:_chargeCancel()
 		H.Swing({ id = -7, job = "shadow", key = "chargeStart", facing = 1 })
 		H.Swing({ id = -7, job = "shadow", key = "charge", facing = 1, lvl = 1 })
 		fc.ctx.state.job = "beast"
