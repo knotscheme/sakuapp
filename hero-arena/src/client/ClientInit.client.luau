@@ -210,6 +210,10 @@ function ctx:buyAura(id: string)
 end
 
 -- 日替わりレイド
+function ctx:resultsOk()
+	net:send("ResultsOk")
+end
+
 function ctx:raidInfo()
 	local res = net:invoke("RaidInfo")
 	return res and res.ok and res.info or nil
@@ -617,6 +621,7 @@ net:on("MatchState", function(info: any)
 		ctx.fighter:setFrozen(true, (tonumber(info.t) or GameConfig.Match.ResultsTime) + 3)
 	elseif info.state == "lobby" then
 		ctx.fighter:setFrozen(false)
+		ui.results.Visible = false
 		toLobby()
 	end
 end)

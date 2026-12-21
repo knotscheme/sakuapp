@@ -750,6 +750,10 @@ net:on("DoEmote", function(plr, id: string)
 end)
 
 -- 空中ジャンプの 見た目を ほかの 人へ（ふわふわ タイプだけ）
+net:on("ResultsOk", function(plr)
+	match:ackResults(plr)
+end)
+
 net:on("AirJump", function(plr)
 	local f = fighters:get(plr)
 	local jc = f and JobConfig.get(f.job)

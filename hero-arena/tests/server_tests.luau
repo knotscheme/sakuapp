@@ -680,6 +680,29 @@ do
 	check("raid lose consolation", res3 and res3.raid.won == false and res3.raid.me and res3.raid.me.medals == R.LoseMedals and pr.Raid.Medals == med1 + R.LoseMedals)
 	task.wait(0.2)
 	check("raid all cleaned", next(raids.active) == nil)
+	-- リザルトは OK まで まつ
+	matchR.resultsDelay = nil
+	local m4 = raids:start({ pl }, "gigarock")
+	T += GameConfig.Match.Countdown + 0.1
+	matchR:tick()
+	matchR:finish(m4, "time")
+	check("results hold until ok", m4.resultsUntil ~= nil and hf.arena == m4.slot and rnet:last("MatchState", pl).hold == true)
+	T += 5
+	matchR:tick()
+	check("results still waiting", not m4.ended and hf.arena == m4.slot)
+	check("results ok to lobby", matchR:ackResults(pl) == true and hf.arena == "lobby" and rnet:last("MatchState", pl).state == "lobby")
+	check("results ok twice ignored", matchR:ackResults(pl) == false)
+	matchR:tick()
+	check("results end when all ok", m4.ended == true and matchR.matches[m4.slot] == nil)
+	-- だれも おさなくても さいごは もどる
+	local m5 = raids:start({ pl }, "gigaice")
+	T += GameConfig.Match.Countdown + 0.1
+	matchR:tick()
+	matchR:finish(m5, "time")
+	T += GameConfig.Match.ResultsMax + 0.1
+	matchR:tick()
+	check("results timeout", m5.ended == true and hf.arena == "lobby")
+	task.wait(0.1)
 end
 
 table.insert(L, 1, ("fails=%d"):format(fails))

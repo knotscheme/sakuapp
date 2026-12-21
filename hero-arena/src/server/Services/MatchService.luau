@@ -357,6 +357,11 @@ function MatchService:tick()
 			if self.net then
 				self.net:fireList(m.humans, "MatchState", { state = "fight", time = math.max(0, m.endsAt - now) })
 			end
+		elseif m.state == "done" and (m :: any).resultsUntil then
+			-- ぜんいん OK を おしたか、時間ぎれ
+			if now >= (m :: any).resultsUntil or #self:_humansIn(m) == 0 then
+				self:_endResults(m)
+			end
 		elseif m.state == "fight" then
 			if now >= m.endsAt and not (m.raid and m.raid.won) then
 				self:finish(m, "time")
@@ -458,12 +463,7 @@ function MatchService:finish(m: Match, why: string)
 		f.frozen = true
 		f.attack = nil
 	end
-	if self.net then
-		self.net:fireList(m.humans, "MatchState", { state = "results", t = wait })
-	end
-	task.delay(wait, function()
-		self:_endResults(m)
-	end)
+	self:_holdResults(m, wait)
 end
 
 -- レイドの おわり：ボスへの ダメージじゅんで ならべ、ほうびは RaidService が きめる
@@ -515,16 +515,51 @@ function MatchService:_finishRaid(m: Match, why: string)
 		f.frozen = true
 		f.attack = nil
 	end
+	self:_holdResults(m, wait)
+end
+
+-- リザルトは OK を おすまで その場で まつ（おした 人から ロビーへ）。さいだい ResultsMax 秒
+-- ストーリーと テスト（resultsDelay）は きまった 秒で おわる
+function MatchService:_holdResults(m: Match, wait: number)
+	local hold = not (self.resultsDelay or m.story)
 	if self.net then
-		self.net:fireList(m.humans, "MatchState", { state = "results", t = wait })
+		self.net:fireList(m.humans, "MatchState", { state = "results", t = hold and GameConfig.Match.ResultsMax or wait, hold = hold })
 	end
-	task.delay(wait, function()
-		self:_endResults(m)
-	end)
+	if hold then
+		local mm = m :: any
+		mm.resultsUntil = self.clock() + GameConfig.Match.ResultsMax
+	else
+		task.delay(wait, function()
+			self:_endResults(m)
+		end)
+	end
+end
+
+-- リザルトの OK
+function MatchService:ackResults(plr: any): boolean
+	local f = self.fighters:get(plr)
+	local m = f and self.byFighter[f]
+	if not m or m.state ~= "done" or not (m :: any).resultsUntil then
+		return false
+	end
+	self.byFighter[f] = nil
+	if f.arena == m.slot then
+		self:_toLobby(f)
+	end
+	if self.net then
+		self.net:fire(plr, "MatchState", { state = "lobby" })
+	end
+	return true
 end
 
 -- リザルトが おわったら みんな ロビーへ。NPC は けす
 function MatchService:_endResults(m: Match)
+	local mm = m :: any
+	if mm.ended then
+		return
+	end
+	mm.ended = true
+	mm.resultsUntil = nil
 	for _, f in m.fighters do
 		self.byFighter[f] = nil
 		if f.isBot then

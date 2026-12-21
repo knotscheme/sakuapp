@@ -96,6 +96,20 @@ function UI.new(ctx: any)
 	self:_buildStory()
 	self:_buildQuests()
 	self:_buildEmotes()
+	-- ボタンの いちが かわったら %カードを ならべなおす
+	for _, g in { self.touchHolder, self.emoteBtn, self.ultMeter } do
+		if g then
+			g:GetPropertyChangedSignal("AbsolutePosition"):Connect(function()
+				self:_fitHud()
+			end)
+			g:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+				self:_fitHud()
+			end)
+		end
+	end
+	task.defer(function()
+		self:_fitHud()
+	end)
 	self.gacha = GachaUI.new(self)
 	self.raid = RaidUI.new(self)
 	self.raidWin = self.raid.win
@@ -1919,13 +1933,50 @@ function UI:_buildHud()
 		self.ultBtn = ic
 		self.ultMeter = box
 	end
-	local sc = new("UIScale", {}, hud)
-	local function fit()
-		local vp = workspace.CurrentCamera.ViewportSize
-		sc.Scale = math.clamp(math.min(vp.Y / 760, vp.X / 1000), 0.5, 1)
+	self.hudScale = new("UIScale", {}, hud)
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+		self:_fitHud()
+	end)
+	self:_fitHud()
+end
+
+-- %カードの ならびを、右下の ボタン（スマホ）や 奥義・エモート（PC）に かからない 場所に おさめる
+function UI:_fitHud()
+	local hud, sc = self.hud, self.hudScale
+	if not hud or not sc then
+		return
 	end
-	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
-	fit()
+	local vp = workspace.CurrentCamera.ViewportSize
+	local base = math.clamp(math.min(vp.Y / 760, vp.X / 1000), 0.5, 1)
+	if vp.X < 300 then
+		-- 画面の 大きさが まだ わからない
+		sc.Scale = base
+		hud.AnchorPoint = Vector2.new(0.5, 1)
+		hud.Size = UDim2.new(1, -20, 0, 126)
+		hud.Position = UDim2.new(0.5, 0, 1, -6)
+		return
+	end
+	-- 右の じゃまもの（いちばん 左の はし）
+	local right = vp.X - 8
+	for _, g in { self.touchHolder, self.emoteBtn, self.ultMeter } do
+		if g and g:IsA("GuiObject") and g.AbsoluteSize.X > 0 then
+			right = math.min(right, g.AbsolutePosition.X - 10)
+		end
+	end
+	-- 左：スマホは スティックの ぶん あける
+	local left = TOUCH and vp.X * 0.2 or 10
+	local n = 0
+	for _ in self.cards do
+		n += 1
+	end
+	n = math.max(n, 1)
+	local need = n * 176 + (n - 1) * 10
+	local avail = math.max(120, right - left)
+	local k = math.min(base, avail / need)
+	sc.Scale = k
+	hud.AnchorPoint = Vector2.new(0.5, 1)
+	hud.Size = UDim2.new(0, avail / k, 0, 126)
+	hud.Position = UDim2.new(0, (left + right) / 2, 1, -6)
 end
 
 function UI:_card(f: any)
@@ -1943,7 +1994,8 @@ function UI:_card(f: any)
 	new("UIStroke", { Thickness = 3, Color = INK }, pct)
 	local name = label(art, { Size = UDim2.fromScale(0.46, 0.15), Position = UDim2.fromScale(0.46, 0.58), Text = f.name, Font = JP2, TextXAlignment = Enum.TextXAlignment.Right })
 	if f.bot then
-		Style.icon(name, Art.Icon.bot)
+		-- NPC の しるし（名前に かさねない）
+		image(art, Art.Icon.bot, { Size = UDim2.fromScale(0.16, 0.25), Position = UDim2.fromScale(0.3, 0.12), ZIndex = 3 })
 	end
 	local stocks = label(art, { Size = UDim2.fromScale(0.46, 0.12), Position = UDim2.fromScale(0.46, 0.73), Text = "", TextXAlignment = Enum.TextXAlignment.Right, TextStrokeTransparency = 1 })
 	-- 奥義ゲージ（カードの 下）
@@ -2002,6 +2054,14 @@ function UI:setFighters(list: { any })
 	end
 	if next(self.cards) == nil then
 		self.slotN = 0
+	end
+	local nCards = 0
+	for _ in self.cards do
+		nCards += 1
+	end
+	if nCards ~= self.hudN then
+		self.hudN = nCards
+		self:_fitHud()
 	end
 	self.raid:setBoss(self.mode == "match" and bossRow or nil)
 	self:setMeter(myMeter)
@@ -2155,7 +2215,10 @@ function UI:_buildResults()
 	self.resList = list
 	local ok = button(r, "OK", GREEN, { Size = UDim2.fromOffset(160, 48), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -12), ZIndex = 31 })
 	ok.Activated:Connect(function()
+		self.ctx.fx:play("click")
 		r.Visible = false
+		-- OK を おした 人から ロビーへ
+		self:_call("resultsOk")
 	end)
 	self.results = r
 end
@@ -2206,9 +2269,7 @@ function UI:showResults(info: any)
 		end
 	end
 	self.results.Visible = true
-	task.delay(GameConfig.Match.ResultsTime + 3, function()
-		self.results.Visible = false
-	end)
+	-- OK を おすまで のこす（サーバーが ResultsMax 秒で ロビーへ もどす）
 end
 
 -- レイドの けっか：ボスへの ダメージじゅん、じぶんの ひょうか（S/A/B）と メダル
@@ -2261,10 +2322,13 @@ function UI:_raidResults(info: any)
 		stroke(fr, 2, mine and YELLOW or INK)
 		label(fr, { Size = UDim2.fromOffset(40, 34), Position = UDim2.fromOffset(6, 6), Text = tostring(row.rank), Font = EN, ZIndex = 32 })
 		image(fr, Art.Type[row.job] or "", { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(52, 6), ZIndex = 32 })
-		local nm = label(fr, { Size = UDim2.new(0.45, -96, 0, 30), Position = UDim2.fromOffset(92, 8), Text = row.name, Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 32 })
+		-- NPC は 名前の 左に 小さな マーク（文字に かさねない）
+		local nx = 92
 		if row.bot then
-			Style.icon(nm, Art.Icon.bot)
+			image(fr, Art.Icon.bot, { Size = UDim2.fromOffset(26, 26), Position = UDim2.fromOffset(92, 10), ZIndex = 32 })
+			nx = 122
 		end
+		label(fr, { Size = UDim2.new(0.45, -nx - 4, 0, 30), Position = UDim2.fromOffset(nx, 8), Text = row.name, Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 32 })
 		label(fr, { Size = UDim2.new(0.3, 0, 0, 26), Position = UDim2.new(0.45, 0, 0, 10), Text = ("ダメージ %d"):format(row.dmg or 0), Font = JP2, TextColor3 = rgb(255, 200, 160), ZIndex = 32 })
 		if not row.bot then
 			if row.grade then
@@ -2278,9 +2342,7 @@ function UI:_raidResults(info: any)
 	if rd.won then
 		self.ctx.fx:play("cheer", 1, 0.9)
 	end
-	task.delay(GameConfig.Match.ResultsTime + 3, function()
-		self.results.Visible = false
-	end)
+	-- OK を おすまで のこす（サーバーが ResultsMax 秒で ロビーへ もどす）
 end
 
 ----------------------------------------------------------------- きりかえ

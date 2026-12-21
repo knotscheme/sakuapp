@@ -66,6 +66,7 @@ GameConfig.Match = {
 	RespawnDelay = 1.2,
 	RespawnInvuln = 2,
 	ResultsTime = 7,
+	ResultsMax = 30, -- OK を おさなくても この 秒で ロビーへ
 	Arenas = 4, -- 同時に できる しあい
 }
 

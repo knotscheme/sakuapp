@@ -544,7 +544,27 @@ if cctx then
 		-- ふつうの しあいでは はんこを けす
 		H.Results({ rows = { { rank = 1, id = 1, name = "Tester", job = "beast", kos = 1, falls = 0, bot = false, coins = 50 } }, why = "time", stageName = "x", myId = 1 })
 		assert(not cctx.ui.resGrade.Visible, "grade stamp should hide")
-		cctx.ui.results.Visible = false
+		local n0 = #__fakeNet.sent
+		cctx.ui:_call("resultsOk")
+		assert(__fakeNet.sent[#__fakeNet.sent] == "ResultsOk" and #__fakeNet.sent == n0 + 1, "ResultsOk not sent")
+		H.MatchState({ state = "lobby" })
+		assert(not cctx.ui.results.Visible, "results should close in lobby")
+	end)
+	try("hud cards fit", function()
+		cctx.ui:setMode("match")
+		local list = {}
+		for i = 1, 4 do
+			table.insert(list, { id = i, name = "P" .. i, job = "beast", pct = 0, meter = 0, stocks = 3, bot = i > 1 })
+		end
+		H.Fighters({ arena = 1, list = list })
+		cctx.ui:_fitHud()
+		local hud = cctx.ui.hud
+		local vp = workspace.CurrentCamera.ViewportSize
+		if vp.X >= 300 then
+			assert(hud.Position.X.Offset > 0 and hud.Position.X.Offset < vp.X, "bad hud pos")
+		end
+		assert(cctx.ui.hudScale.Scale > 0 and cctx.ui.hudScale.Scale <= 1, "bad scale")
+		cctx.ui:setMode("lobby")
 	end)
 	try("raid medal shop", function()
 		H.ProfileChanged({ Coins = 100, Raid = { Medals = 30, Day = -1, WeekClears = 0 } })

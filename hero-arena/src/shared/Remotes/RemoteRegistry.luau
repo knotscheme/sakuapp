@@ -103,6 +103,8 @@ local Defs: { [string]: Def } = {
 	Face = { kind = "event", dir = "c2s", args = { A.int(-1, 1) }, rate = { 20, 15 } },
 	-- 空中ジャンプの 見た目（ほかの 人にも 星座を 見せる）
 	AirJump = { kind = "event", dir = "c2s", args = {}, rate = { 8, 4 } },
+	-- リザルトの OK（おした 人から ロビーへ）
+	ResultsOk = { kind = "event", dir = "c2s", args = {}, rate = { 3, 1 } },
 
 	-- サーバー → クライアント
 	Swing = { kind = "event", dir = "s2c" }, -- だれかが わざを だした（見た目用）
