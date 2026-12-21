@@ -562,6 +562,18 @@ do
 	fc:remove(ba); fc:remove(bv); cb:destroy(ba); cb:destroy(bv)
 end
 
+-- ウインド：必殺の 風は 0% でも 遠くへ 押し出す（通常攻撃の とどかない きょり）
+do
+	local reach = JobConfig.move("wind", "attack").Hit.X + JobConfig.move("wind", "attack").Hit.R
+	for _, k in { "special", "special2", "special3" } do
+		local mv = JobConfig.move("wind", k)
+		local sp, stun = Combat.launch(mv.Base, mv.Growth, mv.Damage, 0, 100)
+		local dx = sp * math.cos(math.rad(mv.Angle)) * stun
+		check("wind " .. k .. " pushes far", dx > reach * 1.5 and mv.Angle <= 25, ("%.1f vs %.1f"):format(dx, reach))
+	end
+	check("wind chain reaches pushed foe", JobConfig.move("wind", "special2").Proj ~= nil and JobConfig.move("wind", "special3").Proj ~= nil)
+end
+
 -- 日替わりレイド
 do
 	local RaidConfig = require(Shared.Config.RaidConfig)
