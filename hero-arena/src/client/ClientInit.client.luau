@@ -17,6 +17,8 @@ local Cam = require(Controllers:WaitForChild("CameraController"))
 local FC = require(Controllers:WaitForChild("FighterController"))
 local UI = require(Controllers:WaitForChild("UIController"))
 local Pose = require(Controllers:WaitForChild("Pose"))
+local RaidFX = require(Controllers:WaitForChild("RaidFX"))
+local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
 
 local player = Players.LocalPlayer
 local myId = player.UserId
@@ -84,6 +86,7 @@ local function applyProfile(p: any)
 	end
 	ui:refreshShop()
 	ui:refreshGacha()
+	ui:refreshRaid()
 end
 
 local function call(name: string, ...): any
@@ -200,8 +203,57 @@ function ctx:buyAura(id: string)
 		applyProfile(res.profile)
 		ctx.fx:play("cheer", 1.2, 0.5)
 		ui:notice("オーラを ゲット！", Art.UI.ic.aura)
+		if ui.raidWin.Visible then
+			ui.raid:refresh(ctx:raidInfo())
+		end
 	end
 end
+
+-- 日替わりレイド
+function ctx:raidInfo()
+	local res = net:invoke("RaidInfo")
+	return res and res.ok and res.info or nil
+end
+
+function ctx:raidJoin(on: boolean)
+	local res = call("RaidJoin", on)
+	if res.ok and on then
+		ctx.fx:play("countdown", 1.3)
+		ui:notice("レイドの なかまを さがしています…", Art.Raid.Gate)
+	end
+	return res
+end
+
+net:on("RaidQueue", function(info: any)
+	if typeof(info) == "table" then
+		ui.raid:setQueue(info)
+	end
+end)
+
+net:on("RaidFx", function(info: any)
+	if typeof(info) ~= "table" then
+		return
+	end
+	local m = ctx.cam:modelOf(info.id)
+	if info.kind == "warn" then
+		RaidFX.warn(info, m)
+		ctx.fx:play("countdown", 0.7, 0.35)
+	elseif info.kind == "impact" then
+		local sh = RaidFX.impact(info, m)
+		ctx.fx.shake = math.max(ctx.fx.shake, sh)
+		ctx.fx:play("heavy", 0.7 + math.random() * 0.1)
+	elseif info.kind == "enrage" then
+		RaidFX.enrage(m, info.boss)
+		ctx.fx.shake = math.max(ctx.fx.shake, 1.4)
+		ui:bigText("ぼうそう！", Color3.fromRGB(255, 60, 80), 1.4)
+		ctx.fx:play("heavy", 0.5)
+	elseif info.kind == "down" then
+		RaidFX.down(m, info.boss)
+		ctx.fx.shake = math.max(ctx.fx.shake, 1.6)
+		ui:bigText("BOSS DOWN!", Color3.fromRGB(255, 220, 60), 2)
+		ctx.fx:play("cheer", 1, 0.9)
+	end
+end)
 
 function ctx:equipAura(id: string)
 	local res = call("EquipAura", id)
@@ -534,7 +586,13 @@ net:on("MatchState", function(info: any)
 		ctx.cam:setArena("match", info.center, st and st.Blast or StageConfig.Lobby.Blast)
 		ctx.fx:playBgm("battle")
 		ui:setTimer(info.time or GameConfig.Match.Time)
-		ui:notice(tostring(info.stageName or ""), Art.UI.ic.stage)
+		local rc = info.raid and RaidConfig.get(info.raid)
+		if rc then
+			ui.raid:setQueue({ inQueue = false })
+			ui:notice(rc.Gimmick, Art.Raid.Face[rc.Id])
+		else
+			ui:notice(tostring(info.stageName or ""), Art.UI.ic.stage)
+		end
 		local n = math.max(1, math.floor(info.t or 3))
 		task.spawn(function()
 			for i = n, 1, -1 do

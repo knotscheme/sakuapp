@@ -10,6 +10,7 @@ local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"
 local Snd = require(Shared:WaitForChild("Snd"))
 local MoveFX = require(script.Parent:WaitForChild("MoveFX"))
 local Pose = require(script.Parent:WaitForChild("Pose"))
+local RaidFX = require(script.Parent:WaitForChild("RaidFX"))
 
 local FX = {}
 FX.__index = FX
@@ -466,7 +467,9 @@ function FX:hit(info: any, isMe: boolean)
 	if heavy then
 		self:comic(pos, info.job)
 	end
-	if info.pct then
+	if info.boss then
+		RaidFX.dmg(pos, tonumber(info.dmg) or 0, heavy)
+	elseif info.pct then
 		self:pctPop(pos, info.pct, heavy)
 	end
 	if info.fx == "fireball" then

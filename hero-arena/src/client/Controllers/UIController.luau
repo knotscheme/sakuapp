@@ -17,6 +17,8 @@ local GachaConfig = require(Shared:WaitForChild("Config"):WaitForChild("GachaCon
 local Art = require(Shared:WaitForChild("Art"))
 local Style = require(script.Parent:WaitForChild("Style"))
 local GachaUI = require(script.Parent:WaitForChild("GachaUI"))
+local RaidUI = require(script.Parent:WaitForChild("RaidUI"))
+local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
 
 local player = Players.LocalPlayer
 local rgb, new, corner, stroke, label, image, button, autoScale =
@@ -40,6 +42,7 @@ local ERR = {
 	NEED_PLAYERS = "あと 1人 ひつようだよ（NPC で うめる なら 1人でも OK）",
 	NO_ARENA = "会場が いっぱい。すこし まってね",
 	NO_COINS = "コインが たりないよ",
+	NO_MEDALS = "レイドメダルが たりないよ",
 	RATE_LIMITED = "ちょっと まってね",
 	NETWORK = "つうしんが うまく いかなかった",
 }
@@ -94,8 +97,10 @@ function UI.new(ctx: any)
 	self:_buildQuests()
 	self:_buildEmotes()
 	self.gacha = GachaUI.new(self)
+	self.raid = RaidUI.new(self)
+	self.raidWin = self.raid.win
 	-- まどが ひらいて いる あいだは メニュー・クエストを かくす（かさならない）
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.talk.root, self.unlockUi.root } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.talk.root, self.unlockUi.root } do
 		if w then
 			w:GetPropertyChangedSignal("Visible"):Connect(function()
 				self:_syncHud()
@@ -161,7 +166,7 @@ end
 ----------------------------------------------------------------- ロビーの メニュー（左）
 function UI:_buildMenu()
 	-- 右上に よこ ならび。ハンバーガーで たためる
-	local m = new("Frame", { Name = "Menu", Size = UDim2.fromOffset(584, 78), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, self.top - 6), BackgroundTransparency = 1 }, self.gui)
+	local m = new("Frame", { Name = "Menu", Size = UDim2.fromOffset(668, 78), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, self.top - 6), BackgroundTransparency = 1 }, self.gui)
 	autoScale(m, 760, 0.55, 1)
 	self.menu = m
 	local items = new("Frame", { Size = UDim2.new(1, -78, 1, 0), BackgroundTransparency = 1, ClipsDescendants = false }, m)
@@ -208,9 +213,23 @@ function UI:_buildMenu()
 		setOpen(not self.menuOpen)
 	end)
 	self.setMenuOpen = setOpen
-	self.menuStory = item(0, Art.UI.ic.story, "ストーリー", rgb(200, 110, 20), function()
+	self.menuStory = item(-1, Art.UI.ic.story, "ストーリー", rgb(200, 110, 20), function()
 		self:openStory()
 	end)
+	-- 日替わりレイド（きょうの ボスの 顔）
+	local today = RaidConfig.today(os.time())
+	local rb = item(0, Art.Raid.Face[today.Id] or Art.Raid.Gate, "レイド", rgb(170, 30, 50), function()
+		self:openRaid()
+	end)
+	local rIcon = (rb :: any).Icon :: ImageLabel
+	rIcon.Size = UDim2.fromOffset(60, 60)
+	rIcon.Position = UDim2.new(0.5, 0, 0, -8)
+	self.menuRaidIcon = rIcon
+	local rbg = new("Frame", { Size = UDim2.fromOffset(30, 30), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 8, 0, -10), BackgroundColor3 = YELLOW, Rotation = 10, Visible = false, ZIndex = 3 }, rb)
+	corner(rbg, 15)
+	stroke(rbg, 2)
+	label(rbg, { Size = UDim2.fromScale(1, 1), Text = "!", Font = EN, TextColor3 = INK, TextStrokeTransparency = 1, ZIndex = 4 })
+	self.raidBadge = rbg
 	self.menuType = item(1, Art.Type.beast, "タイプ", rgb(50, 30, 90), function()
 		self:open(self.typeWin)
 	end)
@@ -276,7 +295,7 @@ function UI:open(win: Frame)
 	if self.gacha and self.gacha.root.Visible then
 		self.gacha.root.Visible = false
 	end
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.storyWin } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.storyWin, self.raidWin } do
 		if w and w ~= win then
 			w.Visible = false
 		end
@@ -290,7 +309,7 @@ function UI:closeAll()
 		self.gacha.root.Visible = false
 		self.gacha.sub.Visible = false
 	end
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin } do
 		if w then
 			w.Visible = false
 		end
@@ -796,6 +815,12 @@ function UI:_buildShop()
 			sw.BackgroundColor3 = rgb(60, 60, 70)
 		end
 		label(c, { Size = UDim2.new(1, -10, 0, 24), Position = UDim2.fromOffset(5, 72), Text = a.Name })
+		if a.Medal then
+			local rt = new("Frame", { Size = UDim2.fromOffset(70, 22), Position = UDim2.fromOffset(-4, -6), BackgroundColor3 = rgb(200, 40, 70), Rotation = -8, ZIndex = 2 }, c)
+			corner(rt, 6)
+			stroke(rt, 2)
+			label(rt, { Size = UDim2.fromScale(1, 1), Text = "レイド限定", ZIndex = 3 })
+		end
 		local b = button(c, "", GREEN, { Size = UDim2.new(1, -14, 0, 42), Position = UDim2.new(0, 7, 1, -48) })
 		b.Activated:Connect(function()
 			self.ctx.fx:play("click")
@@ -837,6 +862,27 @@ function UI:refreshGacha()
 	end
 end
 
+function UI:openRaid()
+	if self.mode ~= "lobby" then
+		return
+	end
+	self:closeAll()
+	self.raid:open()
+end
+
+-- レイドの しるし（きょう まだ クリアしていない）と 顔
+function UI:refreshRaid()
+	if self.raidBadge then
+		self.raidBadge.Visible = self.raid:needsClear()
+	end
+	if self.menuRaidIcon then
+		self.menuRaidIcon.Image = Art.Raid.Face[RaidConfig.today(os.time()).Id] or Art.Raid.Gate
+	end
+	if self.raidWin.Visible then
+		self.raid:refresh(nil)
+	end
+end
+
 function UI:openShop()
 	self:refreshShop()
 	self:open(self.shopWin)
@@ -858,6 +904,13 @@ function UI:refreshShop()
 			c.btn.Text = "つける"
 			c.btn.BackgroundColor3 = PURPLE
 			c.stroke.Color = INK
+		elseif a.Medal then
+			-- レイドメダルで こうかん
+			local medals = prof.Raid and prof.Raid.Medals or 0
+			c.btn.Text = tostring(a.Medal)
+			Style.icon(c.btn, Art.Raid.Medal)
+			c.btn.BackgroundColor3 = medals >= a.Medal and rgb(200, 60, 80) or rgb(70, 60, 80)
+			c.stroke.Color = rgb(200, 60, 80)
 		else
 			c.btn.Text = tostring(a.Price)
 			Style.icon(c.btn, Art.Icon.coin)
@@ -1898,11 +1951,14 @@ function UI:setFighters(list: { any })
 	local seen = {}
 	local myId = player.UserId
 	local myMeter = 0
+	local bossRow = nil
 	for i, f in list do
 		if f.id == myId then
 			myMeter = f.meter or 0
 		end
-		if self.mode == "match" then
+		if f.maxHp then
+			bossRow = f
+		elseif self.mode == "match" then
 			seen[f.id] = true
 			local c = self:_card(f)
 			local jc = JobConfig.get(f.job)
@@ -1936,6 +1992,7 @@ function UI:setFighters(list: { any })
 	if next(self.cards) == nil then
 		self.slotN = 0
 	end
+	self.raid:setBoss(self.mode == "match" and bossRow or nil)
 	self:setMeter(myMeter)
 end
 
@@ -2098,6 +2155,13 @@ function UI:showResults(info: any)
 			c:Destroy()
 		end
 	end
+	if self.resGrade then
+		self.resGrade.Visible = false
+	end
+	if typeof(info.raid) == "table" then
+		self:_raidResults(info)
+		return
+	end
 	local myRank = 0
 	for _, row in info.rows or {} do
 		if row.id == info.myId then
@@ -2136,10 +2200,82 @@ function UI:showResults(info: any)
 	end)
 end
 
+-- レイドの けっか：ボスへの ダメージじゅん、じぶんの ひょうか（S/A/B）と メダル
+local GRADE_COLOR = { S = rgb(255, 210, 60), A = rgb(120, 220, 255), B = rgb(190, 190, 210) }
+function UI:_raidResults(info: any)
+	local rd = info.raid
+	local cfg = RaidConfig.get(rd.boss)
+	local me = rd.me or {}
+	self.resTitle.Text = rd.won and "RAID CLEAR!" or "RAID FAILED"
+	self.resTitle.TextColor3 = rd.won and YELLOW or rgb(255, 110, 110)
+	local bits = {}
+	if me.medals then
+		table.insert(bits, ("+%d メダル"):format(me.medals))
+	end
+	if me.first then
+		table.insert(bits, "きょうの 初クリア！")
+	end
+	if me.week then
+		table.insert(bits, "週の チャレンジ たっせい！")
+	end
+	if not rd.won then
+		local k = math.floor(100 * (1 - (rd.hp or 0) / math.max(1, rd.maxHp or 1)))
+		table.insert(bits, ("ボスの HP を %d%% けずった"):format(k))
+	end
+	self.resSub.Text = (cfg and cfg.Name or "") .. " ・ " .. table.concat(bits, " ・ ")
+	-- ひょうかの はんこ
+	if not self.resGrade then
+		local g = new("Frame", { Size = UDim2.fromOffset(84, 84), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -18, 0, 8), BackgroundColor3 = INK, Rotation = 12, ZIndex = 34, Visible = false }, self.results)
+		corner(g, 42)
+		local st = stroke(g, 5, YELLOW)
+		local t = label(g, { Name = "T", Size = UDim2.fromScale(0.9, 0.9), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Text = "S", Font = EN, ZIndex = 35 })
+		self.resGrade = g
+		self.resGradeText = t
+		self.resGradeStroke = st
+	end
+	if me.rank then
+		local col = GRADE_COLOR[me.rank] or Color3.new(1, 1, 1)
+		self.resGrade.Visible = true
+		self.resGradeText.Text = me.rank
+		self.resGradeText.TextColor3 = col
+		self.resGradeStroke.Color = col
+		local sc = self.resGrade:FindFirstChildOfClass("UIScale") or new("UIScale", {}, self.resGrade)
+		sc.Scale = 2.4
+		TweenService:Create(sc, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, 0.5), { Scale = 1 }):Play()
+	end
+	for _, row in info.rows or {} do
+		local mine = row.id == info.myId
+		local fr = new("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = mine and rgb(80, 40, 130) or Style.ROW, LayoutOrder = row.rank, ZIndex = 31 }, self.resList)
+		corner(fr, 10)
+		stroke(fr, 2, mine and YELLOW or INK)
+		label(fr, { Size = UDim2.fromOffset(40, 34), Position = UDim2.fromOffset(6, 6), Text = tostring(row.rank), Font = EN, ZIndex = 32 })
+		image(fr, Art.Type[row.job] or "", { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(52, 6), ZIndex = 32 })
+		local nm = label(fr, { Size = UDim2.new(0.45, -96, 0, 30), Position = UDim2.fromOffset(92, 8), Text = row.name, Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 32 })
+		if row.bot then
+			Style.icon(nm, Art.Icon.bot)
+		end
+		label(fr, { Size = UDim2.new(0.3, 0, 0, 26), Position = UDim2.new(0.45, 0, 0, 10), Text = ("ダメージ %d"):format(row.dmg or 0), Font = JP2, TextColor3 = rgb(255, 200, 160), ZIndex = 32 })
+		if not row.bot then
+			if row.grade then
+				label(fr, { Size = UDim2.fromOffset(30, 30), Position = UDim2.new(0.75, 0, 0, 8), Text = row.grade, Font = EN, TextColor3 = GRADE_COLOR[row.grade] or Color3.new(1, 1, 1), ZIndex = 32 })
+			end
+			label(fr, { Size = UDim2.new(0.2, -40, 0, 26), Position = UDim2.new(0.8, 0, 0, 10), Text = "+" .. row.coins, TextColor3 = YELLOW, ZIndex = 32 })
+			image(fr, Art.Icon.coin, { Size = UDim2.fromOffset(30, 30), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 8), ZIndex = 33 })
+		end
+	end
+	self.results.Visible = true
+	if rd.won then
+		self.ctx.fx:play("cheer", 1, 0.9)
+	end
+	task.delay(GameConfig.Match.ResultsTime + 3, function()
+		self.results.Visible = false
+	end)
+end
+
 ----------------------------------------------------------------- きりかえ
 function UI:_syncHud()
 	local open = false
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root, self.storyRes and self.storyRes.root } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root, self.storyRes and self.storyRes.root } do
 		if w and w.Visible then
 			open = true
 		end
@@ -2177,6 +2313,9 @@ function UI:setMode(mode: string)
 		c.frame:Destroy()
 		self.cards[id] = nil
 	end
+	if self.raid then
+		self.raid:setBoss(nil)
+	end
 	self:setMyRoom(self.myRoom)
 end
 
@@ -2201,6 +2340,9 @@ function UI:setTimer(seconds: number)
 end
 
 function UI:_tickTimer()
+	if self.raid then
+		self.raid:tick()
+	end
 	if not self.timer.Visible then
 		return
 	end

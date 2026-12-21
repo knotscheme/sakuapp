@@ -466,6 +466,103 @@ if cctx then
 		cctx.ui.gacha:close()
 		assert(not cctx.ui.gacha.root.Visible and cctx.ui.menu.Visible, "menu not back")
 	end)
+	-- 日替わりレイド
+	local RaidConfig = require(Shared.Config.RaidConfig)
+	local RaidFX = __req("RaidFX")
+	try("raid menu item", function()
+		assert(cctx.ui.raidBadge ~= nil and cctx.ui.menuRaidIcon ~= nil, "no raid menu")
+	end)
+	try("raid window opens", function()
+		cctx.ui:setMode("lobby")
+		cctx.ui:openRaid()
+		assert(cctx.ui.raidWin.Visible, "raid window hidden")
+		cctx.ui.raid:refresh({ boss = "nullmech", left = 3700, medals = 12, cleared = false, week = 2, weekGoal = 5, weekDone = false, best = "A", inQueue = false, count = 0 })
+		assert(cctx.ui.raid.bossName.Text == "ヌル・メカ", cctx.ui.raid.bossName.Text)
+		assert(cctx.ui.raid.medals.Text == "12")
+		cctx.ui.raid:tick()
+		assert(cctx.ui.raid.leftTime.Text == "1:01:40" or cctx.ui.raid.leftTime.Text == "1:01:39", cctx.ui.raid.leftTime.Text)
+		assert(not cctx.ui.menu.Visible, "menu should hide while window open")
+	end)
+	try("raid queue status", function()
+		H.RaidQueue({ inQueue = true, count = 2, size = 4, left = 6 })
+		assert(cctx.ui.raid.go.Text == "やめる", cctx.ui.raid.go.Text)
+		assert(string.find(cctx.ui.raid.qText.Text, "2/4") ~= nil, cctx.ui.raid.qText.Text)
+		H.RaidQueue({ inQueue = false })
+		assert(cctx.ui.raid.go.Text == "レイドに いどむ！")
+		cctx.ui.raidWin.Visible = false
+	end)
+	try("raid boss bar", function()
+		cctx.ui:setMode("match")
+		H.Fighters({ arena = 61, list = {
+			{ id = 1, name = "Tester", job = "beast", pct = 10, meter = 0, stocks = 3, team = "hero" },
+			{ id = -50, name = "ヌル・メカ", job = "magnet", pct = 0, meter = 0, bot = true, team = "boss", hp = 700, maxHp = 1000, boss = "nullmech", enraged = false },
+		} })
+		local r = cctx.ui.raid
+		assert(r.bar.Visible, "bar hidden")
+		assert(cctx.ui.cards[-50] == nil, "boss should not get a % card")
+		assert(cctx.ui.cards[1] ~= nil, "my card missing")
+		H.Fighters({ arena = 61, list = {
+			{ id = 1, name = "Tester", job = "beast", pct = 10, meter = 0, stocks = 3, team = "hero" },
+			{ id = -50, name = "ヌル・メカ", job = "magnet", pct = 0, meter = 0, bot = true, team = "boss", hp = 400, maxHp = 1000, boss = "nullmech", enraged = true },
+		} })
+		assert(math.abs(r.barFill.Size.X.Scale - 0.4) < 0.01 and r.barRage.Visible, "bar not updated")
+		cctx.ui:setMode("lobby")
+		assert(not r.bar.Visible, "bar should hide in lobby")
+	end)
+	try("raid fx all attacks", function()
+		local boss = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+		boss.Parent = workspace
+		boss:PivotTo(CFrame.new(0, 63, 0))
+		boss:ScaleTo(2)
+		local n0 = #RaidFX.folder():GetChildren()
+		for _, atk in { "swipe", "slam", "wave", "rockrain", "icespike", "breath", "laser", "laser2", "missile" } do
+			local zones = { { x0 = -6, x1 = 6, y0 = 58, y1 = 70, s = (atk == "rockrain" or atk == "missile" or atk == "icespike") and "col" or "band" } }
+			RaidFX.warn({ atk = atk, zones = zones, dur = 0.5, z = 0, gy = 60, boss = "gigarock" }, boss)
+			RaidFX.impact({ atk = atk, zones = zones, z = 0, gy = 60, boss = "gigaice" }, boss)
+		end
+		assert(#RaidFX.folder():GetChildren() > n0, "no raid fx parts")
+		RaidFX.enrage(boss, "nullmech")
+		assert(boss:FindFirstChild("RaidRage") ~= nil, "no enrage glow")
+		RaidFX.down(boss, "nullmech")
+		RaidFX.dmg(Vector3.new(0, 62, 0), 14, true)
+		H.RaidFx({ kind = "warn", atk = "laser", zones = { { x0 = 0, x1 = 30, y0 = 60.4, y1 = 64, s = "band" } }, dur = 0.4, id = -50, z = 0, gy = 60, boss = "nullmech" })
+		H.RaidFx({ kind = "impact", atk = "laser", zones = { { x0 = 0, x1 = 30, y0 = 60.4, y1 = 64, s = "band" } }, id = -50, z = 0, gy = 60, boss = "nullmech" })
+		H.RaidFx({ kind = "enrage", id = -50, boss = "nullmech" })
+		H.RaidFx({ kind = "down", id = -50, boss = "nullmech" })
+		cctx.fx:hit({ pos = Vector3.new(0, 62, 0), job = "beast", heavy = true, boss = true, dmg = 12, power = 40 }, true)
+		task.delay(2.5, function() boss:Destroy() end)
+	end)
+	try("raid results", function()
+		H.Results({ rows = {
+			{ rank = 1, id = 1, name = "Tester", job = "beast", kos = 0, falls = 0, bot = false, coins = 360, dmg = 420, grade = "S" },
+			{ rank = 2, id = -2, name = "NPC", job = "flame", kos = 0, falls = 1, bot = true, coins = 0, dmg = 200 },
+		}, why = "boss", stageName = "x", myId = 1, raid = { boss = "gigarock", won = true, hp = 0, maxHp = 750, me = { won = true, rank = "S", medals = 16, coins = 360, first = true, week = false } } })
+		assert(cctx.ui.results.Visible and cctx.ui.resTitle.Text == "RAID CLEAR!", cctx.ui.resTitle.Text)
+		assert(cctx.ui.resGrade.Visible and cctx.ui.resGradeText.Text == "S")
+		H.Results({ rows = {}, why = "wipe", stageName = "x", myId = 1, raid = { boss = "gigaice", won = false, hp = 300, maxHp = 750, me = { won = false, rank = "B", medals = 1, coins = 40 } } })
+		assert(cctx.ui.resTitle.Text == "RAID FAILED")
+		-- ふつうの しあいでは はんこを けす
+		H.Results({ rows = { { rank = 1, id = 1, name = "Tester", job = "beast", kos = 1, falls = 0, bot = false, coins = 50 } }, why = "time", stageName = "x", myId = 1 })
+		assert(not cctx.ui.resGrade.Visible, "grade stamp should hide")
+		cctx.ui.results.Visible = false
+	end)
+	try("raid medal shop", function()
+		H.ProfileChanged({ Coins = 100, Raid = { Medals = 30, Day = -1, WeekClears = 0 } })
+		cctx.ui:openShop()
+		local q = cctx.ui.shopCards.quake
+		local nc = cctx.ui.shopCards.nullcore
+		assert(q and q.btn.Text == "25" and q.card.Visible, "quake card")
+		assert(nc.btn.BackgroundColor3 ~= q.btn.BackgroundColor3, "affordable color should differ")
+		assert(cctx.ui.raidBadge.Visible, "badge should show when not cleared today")
+		H.ProfileChanged({ Raid = { Medals = 30, Day = RaidConfig.day(os.time()), WeekClears = 1 } })
+		assert(not cctx.ui.raidBadge.Visible, "badge should hide after clearing")
+		cctx.ui.shopWin.Visible = false
+	end)
+	try("raid countdown notice", function()
+		H.MatchState({ state = "countdown", t = 0.1, time = 180, stageId = "lab", stageName = "レイド：ヌル・メカ", center = Vector3.new(0, 60, 0), slot = 61, raid = "nullmech" })
+		task.wait(0.2)
+		H.MatchState({ state = "lobby" })
+	end)
 	try("gacha news", function() cctx.__H = nil; H.GachaNews({ name = "Bob", id = "j_galaxy", userId = 5 }) end)
 	try("gacha pod prompt", function() cctx.ui:setGatePrompt(0); assert(cctx.ui.gatePrompt.Visible); cctx.ui:setGatePrompt(nil) end)
 	try("fx hit skins", function()
