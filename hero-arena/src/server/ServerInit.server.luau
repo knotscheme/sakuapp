@@ -25,6 +25,8 @@ local BotService = require(Services:WaitForChild("BotService"))
 local MatchService = require(Services:WaitForChild("MatchService"))
 local RoomService = require(Services:WaitForChild("RoomService"))
 local GachaService = require(Services:WaitForChild("GachaService"))
+local RaidService = require(Services:WaitForChild("RaidService"))
+local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
 local gacha = GachaService.new()
 
 -- たたかう人どうしは すりぬける
@@ -70,6 +72,7 @@ botFolder.Parent = workspace
 
 local match: any
 local rooms: any
+local raids: any
 local applyJob: (Player, any, any, string) -> ()
 local refreshStats: (Player) -> ()
 local diagLogJoin: ((Player) -> ())? = nil
@@ -78,6 +81,11 @@ local fighters = FighterService.new({
 	onKO = function(f, by)
 		if match then
 			match:onKO(f, by)
+		end
+	end,
+	onBossDown = function(f, by)
+		if match then
+			match:onBossDown(f, by)
 		end
 	end,
 })
@@ -120,7 +128,13 @@ match = MatchService.new({
 		end
 		return res
 	end,
+	onRaid = function(m, heroes)
+		return raids:reward(m, heroes)
+	end,
 	onFinish = function(m)
+		if raids then
+			raids:ended(m)
+		end
 		for _, plr in m.humans do
 			if plr.Parent then
 				refreshStats(plr)
@@ -139,6 +153,8 @@ rooms = RoomService.new({
 		return m ~= nil
 	end,
 })
+
+raids = RaidService.new({ net = net, fighters = fighters, match = match, data = data })
 
 local LOBBY, LC, LS = FighterService.lobby()
 
@@ -230,7 +246,7 @@ local function setupCharacter(plr: Player, char: Model)
 end
 
 local function profileView(p: any)
-	return { Coins = p.Coins, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()) }
+	return { Coins = p.Coins, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid }
 end
 
 -- ランキング（プレイヤー一覧の となりに 出る）
@@ -312,6 +328,7 @@ end
 Players.PlayerAdded:Connect(onPlayerAdded)
 
 Players.PlayerRemoving:Connect(function(plr)
+	raids:leave(plr)
 	rooms:leave(plr, true)
 	match:leave(plr)
 	fighters:remove(plr)
@@ -413,6 +430,7 @@ net:on("StoryStart", function(plr, chapterId: string, n: number)
 		rooms:leave(plr, true)
 	end
 	match:leaveQueue(plr)
+	raids:leave(plr)
 	-- その ミュータントで たたかう
 	if p.Job ~= c.Id and p.OwnedJobs[c.Id] then
 		applyJob(plr, p, f, c.Id)
@@ -463,9 +481,11 @@ net:on("GetRooms", function()
 	return { ok = true, rooms = rooms:list() }
 end)
 net:on("RoomCreate", roomCall(function(plr, id, stageId, max, useBots)
+	raids:leave(plr)
 	return rooms:create(plr, id, stageId, max, useBots)
 end))
 net:on("RoomJoin", roomCall(function(plr, id)
+	raids:leave(plr)
 	return rooms:join(plr, id)
 end))
 net:on("RoomLeave", roomCall(function(plr)
@@ -477,6 +497,28 @@ end))
 net:on("RoomStart", roomCall(function(plr)
 	return rooms:start(plr)
 end))
+
+----------------------------------------------------------------- レイド
+net:on("RaidInfo", function(plr)
+	if not data:get(plr) then
+		return { ok = false, err = "LOADING" }
+	end
+	return { ok = true, info = raids:info(plr) }
+end)
+net:on("RaidJoin", function(plr, on: boolean)
+	if not data:get(plr) or not fighters:get(plr) then
+		return { ok = false, err = "LOADING" }
+	end
+	if on then
+		if rooms and rooms:roomOf(plr) then
+			rooms:leave(plr, true)
+		end
+		local ok, err = raids:join(plr)
+		return { ok = ok, err = err, info = raids:info(plr) }
+	end
+	raids:leave(plr)
+	return { ok = true, info = raids:info(plr) }
+end)
 
 net:on("BuyAura", function(plr, id: string)
 	local p = data:get(plr)
@@ -490,10 +532,17 @@ net:on("BuyAura", function(plr, id: string)
 	if p.OwnedAuras[id] then
 		return { ok = false, err = "OWNED" }
 	end
-	if p.Coins < a.Price then
+	if a.Medal then
+		-- レイド限定：メダルで こうかん
+		if p.Raid.Medals < a.Medal then
+			return { ok = false, err = "NO_MEDALS" }
+		end
+		p.Raid.Medals -= a.Medal
+	elseif p.Coins < a.Price then
 		return { ok = false, err = "NO_COINS" }
+	else
+		p.Coins -= a.Price
 	end
-	p.Coins -= a.Price
 	p.OwnedAuras[id] = true
 	p.Aura = id
 	data:markDirty(plr)
@@ -761,6 +810,11 @@ RunService.Heartbeat:Connect(function(dt)
 		end
 	end
 	bots:step()
+	local okR, eR = pcall(raids.tick, raids, dt)
+	if not okR then
+		stepErrN += 1
+		stepErr = "raid: " .. tostring(eR):sub(1, 150)
+	end
 	local okM, eM = pcall(match.tick, match)
 	if not okM then
 		stepErrN += 1

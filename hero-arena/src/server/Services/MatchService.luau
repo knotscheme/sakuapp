@@ -4,6 +4,7 @@ local HttpService = game:GetService("HttpService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
+local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
 
 local M = GameConfig.Match
 local R = GameConfig.Rewards
@@ -25,6 +26,7 @@ export type Match = {
 	outOrder: { any },
 	roomId: number?,
 	story: any?, -- { chapter, stage, player }
+	raid: any?, -- { cfg, boss, won }
 }
 
 -- deps: { net, clock, fighters, bots, stages, data, onReturn = (plr) -> () }
@@ -39,6 +41,7 @@ function MatchService.new(deps: any)
 	self.onReturn = deps.onReturn
 	self.onFinish = deps.onFinish
 	self.onStory = deps.onStory
+	self.onRaid = deps.onRaid
 	self.queue = {} :: { any }
 	self.queueEnds = nil :: number?
 	self.matches = {} :: { [number]: Match }
@@ -137,6 +140,7 @@ function MatchService:start(players: { any }, opts: any?): Match?
 		outOrder = {},
 		roomId = opts.roomId,
 		story = opts.story,
+		raid = opts.raid and { cfg = opts.raid, boss = nil, won = false } or nil,
 	}
 	self.matches[slot] = m
 	local k = 0
@@ -159,6 +163,7 @@ function MatchService:start(players: { any }, opts: any?): Match?
 			table.insert(m.humans, plr)
 			enter(f)
 			f.stocks = opts.playerStocks or M.Stocks
+			f.team = opts.raid and "hero" or nil
 		end
 	end
 	-- ストーリー：きまった あいて（よわめ）
@@ -182,6 +187,34 @@ function MatchService:start(players: { any }, opts: any?): Match?
 		end
 		useBots = false
 	end
+	-- レイド：たりない なかまは NPC、さいごに 巨大ボス
+	if self.bots and opts.raid then
+		local cfg = opts.raid
+		while #m.fighters < size do
+			local bot = self.bots:create()
+			table.insert(m.bots, bot)
+			local f = self.fighters:add(bot, bot.job, slot, center, stage)
+			enter(f)
+			f.team = "hero"
+			f.dmgMul = RaidConfig.AllyDamage
+		end
+		local bot = self.bots:createBoss(cfg)
+		table.insert(m.bots, bot)
+		local f = self.fighters:add(bot, bot.job, slot, center, stage)
+		enter(f)
+		f.team = "boss"
+		f.stocks = nil
+		f.hurtR = RaidConfig.HurtR
+		local hp = RaidConfig.maxHp(cfg, #m.humans)
+		f.raidBoss = { hp = hp, maxHp = hp, dmgBy = setmetatable({}, { __mode = "k" }), weight = cfg.Weight, maxStun = RaidConfig.MaxStun, bossId = cfg.Id, enraged = false }
+		local root = self.fighters:rootOf(f)
+		if root then
+			root.CFrame = CFrame.lookAt(center + Vector3.new(12, 10, 0), center + Vector3.new(11, 10, 0))
+		end
+		f.facing = -1
+		m.raid.boss = f
+		useBots = false
+	end
 	-- たりない 人数は NPC
 	if self.bots and useBots then
 		while #m.fighters < size do
@@ -192,7 +225,7 @@ function MatchService:start(players: { any }, opts: any?): Match?
 		end
 	end
 	if self.net then
-		self.net:fireList(m.humans, "MatchState", { state = "countdown", t = M.Countdown, time = opts.time or M.Time, stageId = stage.Id, stageName = opts.title or stage.Name, center = center, slot = slot, story = opts.story ~= nil, chapter = opts.story and opts.story.chapter or nil })
+		self.net:fireList(m.humans, "MatchState", { state = "countdown", t = M.Countdown, time = opts.time or M.Time, stageId = stage.Id, stageName = opts.title or stage.Name, center = center, slot = slot, story = opts.story ~= nil, chapter = opts.story and opts.story.chapter or nil, raid = opts.raid and opts.raid.Id or nil })
 	end
 	self.fighters:markDirty(slot)
 	return m
@@ -229,12 +262,48 @@ function MatchService:onKO(f: any, by: any?)
 				end
 			end)
 		end
-		if self:_alive(m) <= 1 then
+		if m.raid then
+			-- レイド：なかまが ぜんいん やられたら まけ
+			if self:_heroesAlive(m) == 0 then
+				task.delay(1.2, function()
+					self:finish(m, "wipe")
+				end)
+			end
+		elseif self:_alive(m) <= 1 then
 			task.delay(1.2, function()
 				self:finish(m, "last")
 			end)
 		end
 	end
+end
+
+function MatchService:_heroesAlive(m: Match): number
+	local n = 0
+	for _, f in m.fighters do
+		if f.team == "hero" and not f.out and self.fighters:get(f.player) == f then
+			n += 1
+		end
+	end
+	return n
+end
+
+-- レイドの ボスが たおれた
+function MatchService:onBossDown(boss: any, by: any?)
+	local m = self.byFighter[boss]
+	if not m or not m.raid or m.state ~= "fight" or m.raid.won then
+		return
+	end
+	m.raid.won = true
+	if self.net then
+		self.net:fireList(m.humans, "RaidFx", { kind = "down", id = boss.id, boss = m.raid.cfg.Id, by = by and by.id or nil })
+	end
+	-- ボスが たおれる えんしゅつの あいだ みんな むてき
+	for _, f in m.fighters do
+		f.invulnUntil = math.max(f.invulnUntil, self.clock() + 4)
+	end
+	task.delay(self.bossDownDelay or 2.2, function()
+		self:finish(m, "boss")
+	end)
 end
 
 function MatchService:_alive(m: Match): number
@@ -289,7 +358,7 @@ function MatchService:tick()
 				self.net:fireList(m.humans, "MatchState", { state = "fight", time = math.max(0, m.endsAt - now) })
 			end
 		elseif m.state == "fight" then
-			if now >= m.endsAt then
+			if now >= m.endsAt and not (m.raid and m.raid.won) then
 				self:finish(m, "time")
 			elseif #self:_humansIn(m) == 0 then
 				self:finish(m, "empty")
@@ -345,6 +414,10 @@ function MatchService:finish(m: Match, why: string)
 		return
 	end
 	m.state = "done"
+	if m.raid then
+		self:_finishRaid(m, why)
+		return
+	end
 	local rank = self:ranking(m)
 	local rows = {}
 	for i, f in rank do
@@ -381,6 +454,63 @@ function MatchService:finish(m: Match, why: string)
 	end
 	-- リザルトの あいだは その場で 止まって まつ（すぐ ロビーへ とばさない）。ストーリーは みじかめ
 	local wait = self.resultsDelay or (m.story and 4 or GameConfig.Match.ResultsTime)
+	for _, f in m.fighters do
+		f.frozen = true
+		f.attack = nil
+	end
+	if self.net then
+		self.net:fireList(m.humans, "MatchState", { state = "results", t = wait })
+	end
+	task.delay(wait, function()
+		self:_endResults(m)
+	end)
+end
+
+-- レイドの おわり：ボスへの ダメージじゅんで ならべ、ほうびは RaidService が きめる
+function MatchService:_finishRaid(m: Match, why: string)
+	local rb = m.raid.boss and m.raid.boss.raidBoss
+	local heroes = {}
+	for _, f in m.fighters do
+		if f.team == "hero" then
+			table.insert(heroes, f)
+		end
+	end
+	local function dmgOf(f: any): number
+		return rb and rb.dmgBy[f] or 0
+	end
+	table.sort(heroes, function(a, b)
+		return dmgOf(a) > dmgOf(b)
+	end)
+	local res = {}
+	if self.onRaid then
+		local ok, r = pcall(self.onRaid, m, heroes)
+		if ok and r then
+			res = r
+		else
+			warn("[Raid] reward: " .. tostring(r))
+		end
+	end
+	local rows = {}
+	for i, f in heroes do
+		local r = res[f]
+		table.insert(rows, { rank = i, id = f.id, name = f.name, job = f.job, kos = f.kos, falls = f.falls, bot = f.isBot, coins = r and r.coins or 0, dmg = dmgOf(f), grade = r and r.rank or nil })
+	end
+	if self.net then
+		for _, plr in m.humans do
+			if plr.Parent then
+				local f = self.fighters:get(plr)
+				local mine = f and res[f] or nil
+				self.net:fire(plr, "Results", {
+					rows = rows,
+					why = why,
+					stageName = m.stage.Name,
+					myId = plr.UserId,
+					raid = { boss = m.raid.cfg.Id, won = m.raid.won == true, hp = rb and rb.hp or 0, maxHp = rb and rb.maxHp or 1, me = mine },
+				})
+			end
+		end
+	end
+	local wait = self.resultsDelay or GameConfig.Match.ResultsTime
 	for _, f in m.fighters do
 		f.frozen = true
 		f.attack = nil
@@ -434,7 +564,7 @@ function MatchService:leave(plr: any)
 			if i then
 				table.remove(m.fighters, i)
 			end
-			if m.state == "fight" and self:_alive(m) <= 1 then
+			if m.state == "fight" and not m.raid and self:_alive(m) <= 1 then
 				task.defer(function()
 					self:finish(m, "last")
 				end)

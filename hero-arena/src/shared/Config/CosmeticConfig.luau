@@ -6,7 +6,7 @@ local function rgb(r, g, b)
 	return Color3.fromRGB(r, g, b)
 end
 
-export type Aura = { Id: string, Name: string, Price: number, Colors: { Color3 }, Style: string, Order: number, Gacha: boolean? }
+export type Aura = { Id: string, Name: string, Price: number, Colors: { Color3 }, Style: string, Order: number, Gacha: boolean?, Medal: number?, Raid: string? }
 
 -- Style: "spark" きらきら / "flame" ほのお / "smoke" けむり / "bolt" いなずま / "orbit" まわる光
 CosmeticConfig.Auras = {
@@ -19,6 +19,10 @@ CosmeticConfig.Auras = {
 	{ Id = "void", Name = "ヴォイド", Price = 1500, Colors = { rgb(170, 70, 255), rgb(40, 10, 70) }, Style = "smoke", Order = 6 },
 	{ Id = "galaxy", Name = "ギャラクシー", Price = 0, Gacha = true, Colors = { rgb(255, 255, 255), rgb(170, 120, 255), rgb(90, 60, 200) }, Style = "orbit", Order = 8 },
 	{ Id = "shadow", Name = "シャドウ フレイム", Price = 0, Gacha = true, Colors = { rgb(190, 90, 255), rgb(40, 0, 70) }, Style = "flame", Order = 9 },
+	-- レイドメダルで こうかん（レイド限定）
+	{ Id = "quake", Name = "アースクエイク", Price = 0, Medal = 25, Raid = "gigarock", Colors = { rgb(255, 170, 70), rgb(120, 70, 30) }, Style = "smoke", Order = 10 },
+	{ Id = "glacier", Name = "グレイシャー", Price = 0, Medal = 35, Raid = "gigaice", Colors = { rgb(230, 250, 255), rgb(110, 200, 255), rgb(60, 120, 255) }, Style = "spark", Order = 11 },
+	{ Id = "nullcore", Name = "ヌル・コア", Price = 0, Medal = 50, Raid = "nullmech", Colors = { rgb(255, 60, 80), rgb(30, 30, 40) }, Style = "bolt", Order = 12 },
 	{ Id = "rainbow", Name = "プリズム", Price = 2500, Colors = { rgb(255, 80, 80), rgb(255, 220, 80), rgb(90, 255, 120), rgb(80, 160, 255), rgb(200, 90, 255) }, Style = "orbit", Order = 7 },
 }
 

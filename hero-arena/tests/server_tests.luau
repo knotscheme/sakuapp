@@ -452,5 +452,219 @@ do
 	check("gacha migrate", mg.Gacha.Pity == GachaConfig.Pity and mg.Gacha.Owned.fake == nil and mg.OwnedJobs.shadow == true and mg.Gacha.Equip.back == nil and #mg.Gacha.Hist == 1, mg.Gacha.Pity)
 end
 
+-- 日替わりレイド
+do
+	local RaidConfig = require(Shared.Config.RaidConfig)
+	local RaidService = require(Services.RaidService)
+	local DataService2 = require(Services.DataService)
+	local CosmeticConfig = require(Shared.Config.CosmeticConfig)
+	check("raid 3 bosses", #RaidConfig.Bosses == 3)
+	local seen = {}
+	for d = 0, 2 do
+		seen[RaidConfig.today(1700000000 + d * 86400).Id] = true
+	end
+	check("raid rotates daily", seen.gigarock and seen.gigaice and seen.nullmech)
+	local sl = RaidConfig.secondsLeft(1700000000)
+	check("raid seconds left", sl > 0 and sl <= 86400, sl)
+	check("raid same day", RaidConfig.day(1700000000 + sl - 1) == RaidConfig.day(1700000000) and RaidConfig.day(1700000000 + sl + 1) == RaidConfig.day(1700000000) + 1)
+	for _, b in RaidConfig.Bosses do
+		check("raid boss " .. b.Id .. " sane", b.Scale == 2 and b.Weight >= 300 and StageConfig.get(b.Stage) ~= nil and #b.Attacks >= 3)
+		for _, k in b.Attacks do
+			check("raid attack " .. k, RaidConfig.Attacks[k] ~= nil)
+		end
+	end
+	check("raid rank", RaidConfig.rank(true, 500, 500, 1, 0) == "S" and RaidConfig.rank(false, 0, 500, 1, 3) == "B")
+	local medalAuras = 0
+	for _, a in CosmeticConfig.Auras do
+		if a.Medal then medalAuras += 1 end
+	end
+	check("raid medal auras", medalAuras == 3)
+	local mg = DataService2.migrate({ Raid = { Medals = 12, WeekClears = 99, Best = "Z", Day = 5 } })
+	check("raid migrate", mg.Raid.Medals == 12 and mg.Raid.WeekClears == 7 and mg.Raid.Best == "" and mg.Raid.Day == 5)
+	check("raid default", DataService2.defaultProfile().Raid.Medals == 0)
+
+	local rnet = RR.fake()
+	local profs = {}
+	local fakeData = { get = function(_, p) return profs[p] end, markDirty = function() end }
+	local rf = Instance.new("Folder"); rf.Name = "RaidBots"; rf.Parent = workspace
+	local matchR
+	local fightersR = FighterService.new({ net = rnet, clock = clock, ping = function() return 0 end,
+		onKO = function(f, by) if matchR then matchR:onKO(f, by) end end,
+		onBossDown = function(f, by) if matchR then matchR:onBossDown(f, by) end end })
+	local botsR = BotService.new({ fighters = fightersR, folder = rf, clock = clock })
+	local raids
+	matchR = MatchService.new({ net = rnet, clock = clock, fighters = fightersR, bots = botsR, stages = stages, data = fakeData,
+		onRaid = function(m, h) return raids:reward(m, h) end,
+		onFinish = function(m) raids:ended(m) end })
+	matchR.resultsDelay = 0.05
+	matchR.bossDownDelay = 0
+	local nowT = 1700000000
+	raids = RaidService.new({ net = rnet, clock = clock, now = function() return nowT end, fighters = fightersR, match = matchR, data = fakeData })
+	local pl = P(9001)
+	profs[pl] = DataService2.defaultProfile()
+	local LA, LCc, LSt = FighterService.lobby()
+	local hf = fightersR:add(pl, "beast", LA, LCc, LSt)
+	-- まち列
+	local okJ = raids:join(pl)
+	check("raid join queue", okJ and raids:inQueue(pl) and rnet:count("RaidQueue", pl) >= 1)
+	raids:leave(pl)
+	check("raid leave queue", not raids:inQueue(pl))
+	local info = raids:info(pl)
+	check("raid info", info.boss == RaidConfig.today(nowT).Id and info.medals == 0 and info.cleared == false and info.weekGoal == 5)
+	-- はじめる
+	local m = raids:start({ pl }, "gigarock")
+	check("raid match", m ~= nil and m.raid ~= nil and m.raid.boss ~= nil)
+	local boss = m.raid.boss
+	local heroes, allies = 0, 0
+	for _, f in m.fighters do
+		if f.team == "hero" then heroes += 1 end
+		if f.team == "hero" and f.isBot then allies += 1 end
+	end
+	check("raid team of 4", heroes == 4 and allies == 3, heroes)
+	check("raid boss hp", boss.raidBoss.maxHp == RaidConfig.maxHp(RaidConfig.get("gigarock"), 1) and boss.team == "boss")
+	local bossRig = boss.player.Character
+	check("raid boss 2x size", bossRig and math.abs(bossRig:GetScale() - 2) < 0.01, bossRig and bossRig:GetScale())
+	local ally
+	for _, f in m.fighters do
+		if f.team == "hero" and f.isBot then ally = f end
+	end
+	check("raid allies don't hit each other", not fightersR:_canHit(ally, hf, T + 10) and not fightersR:_canHit(hf, ally, T + 10))
+	check("raid hero can hit boss", fightersR:_canHit(hf, boss, T + 10))
+	check("raid boss can hit hero", fightersR:_canHit(boss, hf, T + 10))
+	-- たたかい開始
+	T += GameConfig.Match.Countdown + 0.1
+	matchR:tick()
+	check("raid fight", m.state == "fight")
+	for _, f in m.fighters do f.invulnUntil = 0 end
+	-- ボスに あてる：HP が へり、ほとんど とばない
+	local bRoot = fightersR:rootOf(boss)
+	bRoot.Anchored = false
+	bRoot.AssemblyLinearVelocity = Vector3.zero
+	local mvS = JobConfig.move("beast", "side")
+	fightersR:_hit(hf, boss, mvS, bRoot.Position, 1, T)
+	check("raid boss hp drops", boss.raidBoss.hp == boss.raidBoss.maxHp - mvS.Damage and boss.raidBoss.dmgBy[hf] == mvS.Damage and boss.pct == 0)
+	local bv = bRoot.AssemblyLinearVelocity.Magnitude
+	local normalSpeed = Combat.launch(mvS.Base, mvS.Growth, mvS.Damage, 0, 100)
+	check("raid boss heavy", bv > 0 and bv < normalSpeed * 0.4, bv .. " vs " .. normalSpeed)
+	check("raid boss short stun", boss.hitstunUntil - T <= RaidConfig.MaxStun + 1e-6)
+	local ally0 = boss.raidBoss.hp
+	fightersR:_hit(ally, boss, mvS, bRoot.Position, 1, T)
+	check("raid ally weaker", ally0 - boss.raidBoss.hp < mvS.Damage and ally0 - boss.raidBoss.hp >= 1)
+	local hx = rnet:last("HitFx")
+	check("raid boss hitfx", hx and hx.boss == true)
+	local snapB
+	for _, r in fightersR:snapshot(m.slot) do
+		if r.hp then snapB = r end
+	end
+	check("raid snapshot hp", snapB and snapB.maxHp == boss.raidBoss.maxHp and snapB.boss == "gigarock")
+	-- 大きい からだ：すこし はなれても 当たる
+	check("raid boss hurt radius", Combat.touches(bRoot.Position + Vector3.new(4.0, 0, 0), 0.5, bRoot.Position) == false and (function()
+		local r = 0.5 + boss.hurtR
+		return Combat.touches(bRoot.Position + Vector3.new(4.0, 0, 0), r, bRoot.Position)
+	end)())
+	-- 場外でも おちない
+	bRoot.CFrame = CFrame.new(m.center + Vector3.new(0, -200, 0))
+	fightersR:step(0.016)
+	check("raid boss no ring-out", not boss.dead and (bRoot.Position - m.center).Magnitude < 40)
+	-- よこく → 当たる（地面の 衝撃波：じめんに いると 当たる、ジャンプで よける）
+	local st = raids.active[m]
+	check("raid active", st ~= nil)
+	st.nextAt = math.huge
+	local hRoot = fightersR:rootOf(hf)
+	hRoot.Anchored = true
+	hRoot.CFrame = CFrame.new(m.center + Vector3.new(-10, GameConfig.Body.Low + 0.2, 0))
+	local w0 = rnet:count("RaidFx")
+	raids:_telegraph(st, "wave", T, bRoot.Position)
+	check("raid warn sent", rnet:count("RaidFx") > w0 and rnet:last("RaidFx").kind == "warn" and #rnet:last("RaidFx").zones == 1)
+	local p0 = hf.pct
+	raids:tick(0.016)
+	check("raid warn not instant", hf.pct == p0)
+	T += RaidConfig.Attacks.wave.Warn + 0.01
+	raids:tick(0.016)
+	check("raid wave hits grounded", hf.pct > p0, hf.pct)
+	hf.invulnUntil = 0
+	hf.hitstunUntil = 0
+	local p1 = hf.pct
+	hRoot.CFrame = CFrame.new(m.center + Vector3.new(-10, 14, 0))
+	raids:_telegraph(st, "wave", T, bRoot.Position)
+	T += RaidConfig.Attacks.wave.Warn + 0.01
+	raids:tick(0.016)
+	check("raid wave dodged by jump", hf.pct == p1)
+	-- いわの 雨：ヒーローの いる ところに 落ちる
+	hRoot.CFrame = CFrame.new(m.center + Vector3.new(5, 3, 0))
+	local zr = raids:_zones(st, "rockrain", bRoot.Position)
+	local covered = false
+	for _, z in zr do
+		if RaidService.inZone(z, hRoot.Position) then covered = true end
+	end
+	check("raid rockrain targets heroes", covered and #zr >= RaidConfig.Attacks.rockrain.Count)
+	-- 時間停止で よこくも 止まる
+	hf.invulnUntil = 0
+	raids:_telegraph(st, "slam", T, bRoot.Position)
+	local tHit = st.pending[#st.pending].t
+	fightersR.freezeUntil[m.slot] = T + 5
+	raids:tick(0.5)
+	check("raid time stop delays", st.pending[#st.pending] and st.pending[#st.pending].t > tHit)
+	fightersR.freezeUntil[m.slot] = 0
+	table.clear(st.pending)
+	-- ボスを たおす → かち、メダル
+	boss.raidBoss.hp = 3
+	fightersR:_hit(hf, boss, mvS, bRoot.Position, 1, T)
+	check("raid boss down", m.raid.won == true and rnet:last("RaidFx").kind == "down")
+	task.wait(0.2)
+	check("raid finished", m.state == "done")
+	local res = rnet:last("Results", pl)
+	check("raid results", res and res.raid and res.raid.won == true and res.raid.me and res.raid.me.first == true, res and res.raid)
+	local pr = profs[pl]
+	local R = RaidConfig.Reward
+	check("raid first clear reward", pr.Raid.Day == RaidConfig.day(nowT) and pr.Raid.Medals == R.FirstMedals + R.Medals[res.raid.me.rank] and pr.Coins >= R.Play + R.Clear + R.FirstCoins and pr.Raid.WeekClears == 1, pr.Raid.Medals)
+	check("raid results rows by damage", res.rows[1].dmg >= res.rows[#res.rows].dmg and #res.rows == 4)
+	task.wait(0.15)
+	check("raid cleanup", raids.active[m] == nil and boss.player.Character == nil and hf.arena == "lobby")
+	-- 2回目：その日の 初回ボーナスは なし。週の ボーナス
+	pr.Raid.WeekClears = 4
+	pr.Raid.Day = -1
+	local m2 = raids:start({ pl }, "nullmech")
+	T += GameConfig.Match.Countdown + 0.1
+	matchR:tick()
+	local boss2 = m2.raid.boss
+	for _, f in m2.fighters do f.invulnUntil = 0 end
+	-- ぼうそう
+	boss2.raidBoss.hp = math.floor(boss2.raidBoss.maxHp * 0.4)
+	raids:tick(0.016)
+	check("raid mech enrage", boss2.raidBoss.enraged == true and rnet:last("RaidFx").kind == "enrage")
+	local st2 = raids.active[m2]
+	st2.nextAt = math.huge
+	table.clear(st2.pending)
+	raids:_telegraph(st2, "laser", T, fightersR:rootOf(boss2).Position)
+	check("raid enraged double laser", #st2.pending == 2)
+	table.clear(st2.pending)
+	local med0 = pr.Raid.Medals
+	boss2.raidBoss.hp = 1
+	fightersR:_hit(hf, boss2, mvS, fightersR:rootOf(boss2).Position, 1, T)
+	task.wait(0.2)
+	local res2 = rnet:last("Results", pl)
+	check("raid week bonus", res2.raid.me.week == true and pr.Raid.WeekDone == true and pr.Raid.Medals - med0 == res2.raid.me.medals, res2.raid.me)
+	task.wait(0.15)
+	-- まけ：ぜんいん やられる
+	local m3 = raids:start({ pl }, "gigaice")
+	T += GameConfig.Match.Countdown + 0.1
+	matchR:tick()
+	matchR.resultsDelay = 0.05
+	local med1 = pr.Raid.Medals
+	for _, f in m3.fighters do
+		if f.team == "hero" then
+			f.stocks = 1
+			matchR:onKO(f, m3.raid.boss)
+		end
+	end
+	task.wait(1.6)
+	check("raid wipe loses", m3.state == "done" and m3.raid.won == false)
+	local res3 = rnet:last("Results", pl)
+	check("raid lose consolation", res3 and res3.raid.won == false and res3.raid.me and res3.raid.me.medals == R.LoseMedals and pr.Raid.Medals == med1 + R.LoseMedals)
+	task.wait(0.2)
+	check("raid all cleaned", next(raids.active) == nil)
+end
+
 table.insert(L, 1, ("fails=%d"):format(fails))
 return table.concat(L, "\n")

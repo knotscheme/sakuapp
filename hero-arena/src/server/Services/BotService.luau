@@ -177,6 +177,37 @@ function BotService:create(job: string?, dummy: boolean?): Bot
 	return bot
 end
 
+-- レイドの ボス：2ばいの 大きさ・おもい
+function BotService:createBoss(cfg: any): Bot
+	local bot = self:create(cfg.Job)
+	bot.ai = "boss"
+	bot.Name = cfg.Name
+	bot.DisplayName = cfg.Name
+	local rig = bot.Character
+	if rig then
+		rig.Name = "BOSS_" .. cfg.Id
+		pcall(function()
+			rig:ScaleTo(cfg.Scale or 2)
+		end)
+		if cfg.Tint then
+			for _, d in rig:GetDescendants() do
+				if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" and d.Transparency < 1 and d.Material ~= Enum.Material.Neon then
+					d.Color = d.Color:Lerp(cfg.Tint, 0.6)
+					d.Material = Enum.Material.Metal
+				end
+			end
+		end
+		local hum = rig:FindFirstChildOfClass("Humanoid")
+		if hum then
+			hum.DisplayName = cfg.Name
+			hum.WalkSpeed = cfg.Speed or 7
+			hum.NameDisplayDistance = 200
+		end
+		rig:SetAttribute("RaidBoss", cfg.Id)
+	end
+	return bot
+end
+
 function BotService:destroy(bot: Bot)
 	self.bots[bot] = nil
 	if bot.Character then
@@ -249,8 +280,11 @@ function BotService:_stepOne(bot: Bot, now: number)
 		hum:Move(Vector3.zero)
 		return
 	end
-	if bot.ai == "dummy" then
-		hum:Move(Vector3.zero)
+	if bot.ai == "dummy" or bot.ai == "boss" then
+		-- ボスは RaidService が うごかす
+		if bot.ai == "dummy" then
+			hum:Move(Vector3.zero)
+		end
 		return
 	end
 	if now < bot.nextThink then
@@ -283,7 +317,9 @@ function BotService:_stepOne(bot: Bot, now: number)
 	-- いちばん 近い 相手
 	local best, bd = nil, math.huge
 	for _, o in self.fighters:inArena(f.arena) do
-		if o ~= f and not o.dead and not o.out then
+		local ob = (o :: any).raidBoss
+		local sameTeam = (f :: any).team ~= nil and (f :: any).team == (o :: any).team
+		if o ~= f and not o.dead and not o.out and not sameTeam and not (ob and ob.hp <= 0) then
 			local r = self.fighters:rootOf(o)
 			if r then
 				local d = (r.Position - p).Magnitude

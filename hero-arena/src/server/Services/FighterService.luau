@@ -73,6 +73,7 @@ function FighterService.new(deps: any)
 		return ok and p or 0.1
 	end
 	self.onKO = deps.onKO
+	self.onBossDown = deps.onBossDown
 	self.byPlayer = {} :: { [any]: Fighter }
 	self.projs = {} :: { [number]: any }
 	self.freezeUntil = {} :: { [any]: number }
@@ -561,7 +562,66 @@ function FighterService.rushMove(mv: any, rush: boolean): any
 	return rush and e.rush or e.last
 end
 
+-- レイドの ボス：HP が へる。おもいので ほとんど とばない（HP が へるほど すこし とびやすい）
+function FighterService:_hitBoss(att: Fighter, vic: Fighter, mv: any, at: Vector3, facing: number, now: number)
+	local rb = (vic :: any).raidBoss
+	if rb.hp <= 0 then
+		return
+	end
+	local dmg = mv.Damage
+	local dm = (att :: any).dmgMul
+	if dm then
+		dmg = math.max(1, math.floor(dmg * dm + 0.5))
+	end
+	dmg = math.min(dmg, rb.hp)
+	rb.hp -= dmg
+	rb.dmgBy[att] = (rb.dmgBy[att] or 0) + dmg
+	local U = JobConfig.Ult
+	if not att.dummy then
+		att.meter = math.min(U.Max, att.meter + mv.Damage * U.PerDamageDealt)
+	end
+	vic.lastHitBy = att
+	vic.lastHitAt = now
+	local lost = 100 * (1 - rb.hp / math.max(1, rb.maxHp))
+	local speed, stun = Combat.launch(mv.Base, mv.Growth, mv.Damage, lost, rb.weight or 400)
+	stun = math.min(stun, rb.maxStun or 0.18)
+	local dir = Combat.dir(mv.Angle, facing)
+	local root = self:rootOf(vic)
+	if root and not mv.Rush and not root.Anchored then
+		local v = root.AssemblyLinearVelocity
+		root.AssemblyLinearVelocity = Vector3.new(dir.X * speed, math.max(v.Y, dir.Y * speed * 0.5), 0)
+		vic.hitstunUntil = math.max(vic.hitstunUntil, now + stun)
+	end
+	self.dirty[vic.arena] = true
+	if self.net then
+		self.net:fireList(self:viewers(vic.arena), "HitFx", {
+			pos = at,
+			victim = vic.id,
+			attacker = att.id,
+			pct = 0,
+			power = math.max(speed, 40),
+			heavy = mv.Heavy == true,
+			fx = mv.Fx,
+			job = att.job,
+			dir = dir,
+			skin = (att :: any).look and (att :: any).look.hit or nil,
+			boss = true,
+			dmg = dmg,
+		})
+	end
+	if rb.hp <= 0 then
+		vic.attack = nil
+		if self.onBossDown then
+			self.onBossDown(vic, att)
+		end
+	end
+end
+
 function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, facing: number, now: number)
+	if (vic :: any).raidBoss then
+		self:_hitBoss(att, vic, mv, at, facing, now)
+		return
+	end
 	local job = JobConfig.get(vic.job)
 	local weight = job and job.Weight or 100
 	-- ストーリーの NPC は ダメージ ひかえめ（dmgMul）
@@ -649,7 +709,19 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 end
 
 function FighterService:_canHit(att: Fighter, vic: Fighter, now: number): boolean
-	return vic ~= att and vic.arena == att.arena and not vic.dead and not vic.out and now >= vic.invulnUntil
+	if vic == att or vic.arena ~= att.arena or vic.dead or vic.out or now < vic.invulnUntil then
+		return false
+	end
+	-- おなじ チーム（レイドの なかま）どうしは 当たらない
+	local ta = (att :: any).team
+	if ta ~= nil and ta == (vic :: any).team then
+		return false
+	end
+	local rb = (vic :: any).raidBoss
+	if rb and rb.hp <= 0 then
+		return false
+	end
+	return true
 end
 
 ----------------------------------------------------------------- とびどうぐ
@@ -707,6 +779,12 @@ function FighterService:step(dt: number)
 		local root = self:rootOf(f)
 		-- 場外
 		if root and f.stage and Combat.outOfBlast(root.Position, f.center, f.stage.Blast) then
+			if (f :: any).raidBoss then
+				-- ボスは 場外で おちない：まんなかに もどる
+				root.AssemblyLinearVelocity = Vector3.zero
+				root.CFrame = CFrame.lookAt(f.center + Vector3.new(0, 16, 0), f.center + Vector3.new(f.facing, 16, 0))
+				continue
+			end
 			self:_ko(f, now)
 			continue
 		end
@@ -774,7 +852,7 @@ function FighterService:step(dt: number)
 				for _, v in self.byPlayer do
 					if not a.hit[v] and self:_canHit(f, v, now) then
 						local vp = self:posAt(v, now - rewind)
-						if vp and Combat.touches(c, mv.Hit.R, vp) then
+						if vp and Combat.touches(c, mv.Hit.R + ((v :: any).hurtR or 0), vp) then
 							a.hit[v] = true
 							self:_hit(f, v, useMv, c, a.facing, now)
 						end
@@ -799,7 +877,7 @@ function FighterService:step(dt: number)
 		for _, v in self.byPlayer do
 			if self:_canHit(pr.owner, v, now) then
 				local vp = self:posAt(v, now)
-				if vp and Combat.touches(pr.pos, pr.r, vp) then
+				if vp and Combat.touches(pr.pos, pr.r + ((v :: any).hurtR or 0), vp) then
 					self:_hit(pr.owner, v, pr.move, pr.pos, pr.facing, now)
 					self:_endProj(id)
 					break
@@ -822,7 +900,8 @@ function FighterService:snapshot(arena: any)
 	local list = {}
 	for _, f in self.byPlayer do
 		if f.arena == arena then
-			table.insert(list, { id = f.id, name = f.name, job = f.job, pct = f.pct, meter = math.floor(f.meter), stocks = f.stocks, bot = f.isBot, dead = f.dead, out = f.out, kos = f.kos, dummy = f.dummy })
+			local rb = (f :: any).raidBoss
+			table.insert(list, { id = f.id, name = f.name, job = f.job, pct = f.pct, meter = math.floor(f.meter), stocks = f.stocks, bot = f.isBot, dead = f.dead, out = f.out, kos = f.kos, dummy = f.dummy, team = (f :: any).team, hp = rb and rb.hp or nil, maxHp = rb and rb.maxHp or nil, boss = rb and rb.bossId or nil, enraged = rb and rb.enraged or nil })
 		end
 	end
 	table.sort(list, function(a, b)

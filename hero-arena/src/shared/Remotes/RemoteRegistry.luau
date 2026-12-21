@@ -93,6 +93,9 @@ local Defs: { [string]: Def } = {
 	-- クライアントの エラー報告（しんだん用）
 	ClientLog = { kind = "event", dir = "c2s", args = { A.str(400) }, rate = { 6, 0.3 } },
 	GetRooms = { kind = "function", dir = "c2s", args = {}, rate = { 4, 1 } },
+	-- 日替わりレイド：ようす / さんか(true) ・ やめる(false)
+	RaidInfo = { kind = "function", dir = "c2s", args = {}, rate = { 4, 1 } },
+	RaidJoin = { kind = "function", dir = "c2s", args = { A.bool() }, rate = { 4, 1 } },
 
 	-- クライアント → サーバー（一方通行）
 	-- Attack(わざ, むき, 番号)
@@ -119,6 +122,8 @@ local Defs: { [string]: Def } = {
 	Results = { kind = "event", dir = "s2c" },
 	ProfileChanged = { kind = "event", dir = "s2c" },
 	Notice = { kind = "event", dir = "s2c" },
+	RaidFx = { kind = "event", dir = "s2c" }, -- レイドボスの よこく・こうげき・ぼうそう
+	RaidQueue = { kind = "event", dir = "s2c" }, -- レイドの まち人数
 	Dbg = { kind = "event", dir = "s2c" }, -- 作者だけの しんだん表示
 }
 

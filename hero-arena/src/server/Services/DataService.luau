@@ -9,6 +9,7 @@ local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfi
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
 local CosmeticConfig = require(Shared:WaitForChild("Config"):WaitForChild("CosmeticConfig"))
 local StoryConfig = require(Shared:WaitForChild("Config"):WaitForChild("StoryConfig"))
+local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
 local QuestConfig = require(Shared:WaitForChild("Config"):WaitForChild("QuestConfig"))
 local GachaService = require(script.Parent:WaitForChild("GachaService"))
 
@@ -25,6 +26,7 @@ export type Profile = {
 	Story: { [string]: number }, -- ミュータントごとの クリアした ステージ数（0〜7）
 	Quests: { [string]: boolean }, -- ほうしゅうを もらった クエスト
 	Gacha: any, -- ガチャ（天井・もちもの・そうび）
+	Raid: any, -- 日替わりレイド（メダル・クリア日・週の かず）
 }
 
 local D = GameConfig.Data
@@ -62,6 +64,7 @@ function DataService.defaultProfile(): Profile
 		Story = {},
 		Quests = {},
 		Gacha = GachaService.defaultState(),
+		Raid = RaidConfig.defaultState(),
 	}
 end
 
@@ -131,6 +134,7 @@ function DataService.migrate(raw: any): Profile
 		end
 	end
 	p.Gacha = GachaService.migrate(raw.Gacha)
+	p.Raid = RaidConfig.migrate(raw.Raid)
 	-- ガチャの ★5 を もっているなら つかえる
 	for id, n in p.Gacha.Owned do
 		if n > 0 and string.sub(id, 1, 2) == "j_" and JobConfig.get(string.sub(id, 3)) then
@@ -249,6 +253,7 @@ function DataService:save(plr: any, release: boolean?): boolean
 	snapshot.Story = table.clone(s.profile.Story)
 	snapshot.Quests = table.clone(s.profile.Quests)
 	snapshot.Gacha = GachaService.clone(s.profile.Gacha)
+	snapshot.Raid = table.clone(s.profile.Raid)
 	local lostLock = false
 	for attempt = 1, D.SaveRetries do
 		lostLock = false
