@@ -519,9 +519,9 @@ function MatchService:_finishRaid(m: Match, why: string)
 end
 
 -- リザルトは OK を おすまで その場で まつ（おした 人から ロビーへ）。さいだい ResultsMax 秒
--- ストーリーと テスト（resultsDelay）は きまった 秒で おわる
+-- テスト（resultsDelay）だけは きまった 秒で おわる（ストーリーも「次へ」を おすまで まつ）
 function MatchService:_holdResults(m: Match, wait: number)
-	local hold = not (self.resultsDelay or m.story)
+	local hold = not self.resultsDelay
 	if self.net then
 		self.net:fireList(m.humans, "MatchState", { state = "results", t = hold and GameConfig.Match.ResultsMax or wait, hold = hold })
 	end

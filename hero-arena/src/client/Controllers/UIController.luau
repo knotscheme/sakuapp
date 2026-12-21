@@ -1712,6 +1712,17 @@ function UI:storyAfter(r: any)
 	end
 end
 
+-- けっかの「次へ」：ここで はじめて ロビーへ もどり、おはなしの つづきへ
+function UI:_storyNext()
+	self.storyRes.root.Visible = false
+	self:_call("resultsOk")
+	local d = self.storyResData
+	self.storyResData = nil
+	if d then
+		self:storyAfter(d)
+	end
+end
+
 -- ストーリーの けっか（しあいが おわった その場で 出す）
 function UI:storyResult(r: any)
 	local c = StoryConfig.get(r.chapter)
@@ -1734,12 +1745,7 @@ function UI:storyResult(r: any)
 		end)
 		ok.Activated:Connect(function()
 			self.ctx.fx:play("click")
-			f.Visible = false
-			local d = self.storyResData
-			self.storyResData = nil
-			if d then
-				self:storyAfter(d)
-			end
+			self:_storyNext()
 		end)
 	end
 	local S = self.storyRes

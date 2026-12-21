@@ -793,6 +793,10 @@ do
 	T += GameConfig.Match.ResultsMax + 0.1
 	matchR:tick()
 	check("results timeout", m5.ended == true and hf.arena == "lobby")
+	-- ストーリーも「次へ」まで まつ
+	local fakeStory = { humans = { pl }, story = { chapter = "beast", stage = 1 } }
+	matchR:_holdResults(fakeStory :: any, 3)
+	check("story results hold", fakeStory.resultsUntil ~= nil and rnet:last("MatchState", pl).hold == true)
 	task.wait(0.1)
 end
 

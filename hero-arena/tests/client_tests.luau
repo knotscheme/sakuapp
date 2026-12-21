@@ -549,6 +549,15 @@ if cctx then
 		assert(__fakeNet.sent[#__fakeNet.sent] == "ResultsOk" and #__fakeNet.sent == n0 + 1, "ResultsOk not sent")
 		H.MatchState({ state = "lobby" })
 		assert(not cctx.ui.results.Visible, "results should close in lobby")
+		-- ストーリーは「次へ」で はじめて ResultsOk
+		cctx.ui:storyResult({ chapter = "beast", stage = 1, won = true, coins = 25 })
+		local n1 = #__fakeNet.sent
+		assert(cctx.ui.storyRes.root.Visible and #__fakeNet.sent == n1, "story result waits")
+		cctx.ui:_storyNext()
+		assert(__fakeNet.sent[#__fakeNet.sent] == "ResultsOk" and not cctx.ui.storyRes.root.Visible, "story next sends ResultsOk")
+		if cctx.ui.talk and cctx.ui.talk.root then
+			cctx.ui.talk.root.Visible = false
+		end
 	end)
 	try("story gate prompt", function()
 		cctx.ui:setMode("lobby")
