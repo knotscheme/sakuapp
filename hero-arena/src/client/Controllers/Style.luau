@@ -253,6 +253,73 @@ function Style.panelBg(f: GuiObject, z: number?)
 end
 
 -- まんなかの ウィンドウ（見出し帯・とじるボタンつき）。中身を 入れる Frame を かえす
+-- ％の 数字の きせかえを 文字に つける（HUD・ヒットの 数字・ショップの 見本）
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local CosmeticConfig = require(Shared:WaitForChild("Config"):WaitForChild("CosmeticConfig"))
+local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
+local function seqOf(cols: { Color3 }, shift: number): ColorSequence
+	if #cols == 1 then
+		return ColorSequence.new(cols[1])
+	end
+	local kps = {}
+	for i = 0, 6 do
+		local u = i / 6
+		local x = ((u + shift) % 1) * (#cols - 1)
+		local a = math.floor(x)
+		local b = math.min(#cols, a + 2)
+		table.insert(kps, ColorSequenceKeypoint.new(u, cols[a + 1]:Lerp(cols[b], x - a)))
+	end
+	return ColorSequence.new(kps)
+end
+function Style.number(lbl: TextLabel, skinId: string?, pct: number)
+	local n = CosmeticConfig.number(skinId) or CosmeticConfig.number("classic")
+	if not n then
+		return
+	end
+	local ok, font = pcall(function()
+		return (Enum.Font :: any)[n.Font]
+	end)
+	lbl.Font = ok and font or Style.EN
+	local st = lbl:FindFirstChildOfClass("UIStroke")
+	if not st then
+		st = new("UIStroke", {}, lbl)
+	end
+	local stroke = st :: UIStroke
+	stroke.Thickness = n.Thick
+	local g = lbl:FindFirstChild("NumGrad") :: UIGradient?
+	local t = os.clock()
+	-- 100% を こえたら ふちが 赤く なる（あぶない しるしは どの きせかえでも のこす）
+	local danger = math.clamp((pct - 100) / 60, 0, 1)
+	stroke.Color = n.Stroke:Lerp(rgb(230, 30, 40), danger * 0.85)
+	stroke.Transparency = 0
+	if n.Heat then
+		lbl.TextColor3 = GameConfig.pctColor(pct)
+		if g then
+			g.Enabled = false
+		end
+		return
+	end
+	lbl.TextColor3 = Color3.new(1, 1, 1)
+	if not g then
+		g = new("UIGradient", { Name = "NumGrad", Rotation = 90 }, lbl)
+	end
+	local gg = g :: UIGradient
+	gg.Enabled = true
+	gg.Rotation = 90
+	gg.Offset = Vector2.zero
+	if n.Anim == "rainbow" then
+		gg.Rotation = 0
+		gg.Color = seqOf(n.Colors, (t * 0.5) % 1)
+	else
+		gg.Color = seqOf(n.Colors, 0)
+		if n.Anim == "flicker" then
+			gg.Offset = Vector2.new(0, math.sin(t * 17) * 0.08 + math.sin(t * 7) * 0.05)
+		elseif n.Anim == "pulse" then
+			stroke.Transparency = 0.25 + math.sin(t * 4) * 0.25
+		end
+	end
+end
+
 function Style.window(parent: Instance, title: string, w: number, h: number, icon: string?): (Frame, Frame, TextButton)
 	local win = new("Frame", { Size = UDim2.fromOffset(w, h), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.54), BackgroundColor3 = Style.PANEL, Visible = false, ZIndex = 40 }, parent)
 	Style.corner(win, 14)

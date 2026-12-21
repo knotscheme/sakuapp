@@ -686,3 +686,21 @@ J（左クリック）で当てて、相手の%をためよう！ || Hit with J 
 のびる || Stretch
 けり || Kicks
 忍び || Ninja
+ショップ（見た目だけ） || Shop (cosmetic only)
+オーラ || Auras
+ナンバー || Numbers
+ナンバーをゲット！ || Got a new number style!
+コモン || Common
+レア || Rare
+エピック || Epic
+レジェンド || Legend
+ガチャ限定 || Gacha only
+クラシック || Classic
+ポップ || Pop
+キャンディ || Candy
+ドット || Pixel
+らくがき || Graffiti
+サイバー || Cyber
+バーニング || Burning
+レインボー || Rainbow
+クリスタル || Crystal

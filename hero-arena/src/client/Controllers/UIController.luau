@@ -1062,64 +1062,153 @@ function UI:setGatePrompt(id: number?)
 end
 
 ----------------------------------------------------------------- ショップ
-function UI:_buildShop()
-	local win, body = Style.window(self.gui, "オーラショップ（見た目だけ）", 640, 400, Art.UI.ic.shop)
-	self.shopWin = win
-	local grid = new("ScrollingFrame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ScrollBarThickness = 6, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, BorderSizePixel = 0 }, body)
-	new("UIGridLayout", { CellSize = UDim2.fromOffset(140, 150), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder }, grid)
-	self.shopCards = {}
-	for _, a in CosmeticConfig.Auras do
-		local c = new("Frame", { BackgroundColor3 = Style.ROW, LayoutOrder = a.Order }, grid)
-		corner(c, 12)
-		local st = stroke(c, 3)
-		local sw = new("Frame", { Size = UDim2.fromOffset(62, 62), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8), BackgroundColor3 = a.Colors[1] }, c)
-		corner(sw, 31)
-		stroke(sw, 3)
-		if #a.Colors > 1 then
-			local kps = {}
-			for i, col in a.Colors do
-				table.insert(kps, ColorSequenceKeypoint.new((i - 1) / (#a.Colors - 1), col))
-			end
-			sw.BackgroundColor3 = Color3.new(1, 1, 1)
-			new("UIGradient", { Color = ColorSequence.new(kps), Rotation = 45 }, sw)
-		end
-		if a.Style == "none" then
-			sw.BackgroundColor3 = rgb(60, 60, 70)
-		end
-		label(c, { Size = UDim2.new(1, -10, 0, 24), Position = UDim2.fromOffset(5, 72), Text = a.Name })
-		if a.Medal then
-			local rt = new("Frame", { Size = UDim2.fromOffset(70, 22), Position = UDim2.fromOffset(-4, -6), BackgroundColor3 = rgb(200, 40, 70), Rotation = -8, ZIndex = 2 }, c)
-			corner(rt, 6)
-			stroke(rt, 2)
-			label(rt, { Size = UDim2.fromScale(1, 1), Text = "レイド限定", ZIndex = 3 })
-		end
-		local pass = a.Pass and PassConfig.get(a.Pass)
-		if pass then
-			-- Robux の パス（見た目だけ）：金色の カード
-			c.BackgroundColor3 = Color3.new(1, 1, 1)
-			new("UIGradient", { Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(120, 80, 20)), ColorSequenceKeypoint.new(0.55, rgb(70, 45, 90)), ColorSequenceKeypoint.new(1, rgb(45, 30, 70)) }), Rotation = 90 }, c)
-			local rt = new("Frame", { Size = UDim2.fromOffset(70, 22), Position = UDim2.fromOffset(-4, -6), BackgroundColor3 = rgb(230, 170, 20), Rotation = -8, ZIndex = 2 }, c)
-			corner(rt, 6)
-			stroke(rt, 2)
-			label(rt, { Size = UDim2.fromScale(1, 1), Text = pass.Vip and "VIP" or "パス", Font = EN, TextColor3 = INK, TextStrokeTransparency = 1, ZIndex = 3 })
-		end
-		local b = button(c, "", GREEN, { Size = UDim2.new(1, -14, 0, 42), Position = UDim2.new(0, 7, 1, -48) })
-		b.Activated:Connect(function()
-			self.ctx.fx:play("click")
-			local prof = self.ctx.state.profile or {}
-			if (prof.OwnedAuras or {})[a.Id] then
-				self:_call("equipAura", a.Id)
-			elseif pass then
-				-- Robux の 画面は Roblox が 出す（買ったら サーバーが すぐ わたす）
-				pcall(function()
-					MarketplaceService:PromptGamePassPurchase(player, pass.Id)
-				end)
-			else
-				self:_call("buyAura", a.Id)
-			end
-		end)
-		self.shopCards[a.Id] = { btn = b, stroke = st, aura = a, card = c }
+-- レア度（ねだんで きめる）と 手に入れかたの リボン
+local RARITY = {
+	{ Max = 400, Name = "コモン", Color = rgb(120, 140, 170) },
+	{ Max = 900, Name = "レア", Color = rgb(60, 150, 255) },
+	{ Max = 1600, Name = "エピック", Color = rgb(170, 70, 255) },
+	{ Max = math.huge, Name = "レジェンド", Color = rgb(255, 180, 30) },
+}
+local function itemTag(it: any): (string?, Color3)
+	if it.Pass then
+		local pass = PassConfig.get(it.Pass)
+		return (pass and pass.Vip) and "VIP" or "パス", rgb(255, 190, 30)
+	elseif it.Medal then
+		return "レイド限定", rgb(220, 50, 80)
+	elseif it.Gacha then
+		return "ガチャ限定", rgb(255, 90, 180)
+	elseif (it.Price or 0) <= 0 then
+		return nil, rgb(90, 90, 110)
 	end
+	for _, r in RARITY do
+		if it.Price <= r.Max then
+			return r.Name, r.Color
+		end
+	end
+	return nil, GREY
+end
+
+function UI:_buildShop()
+	local win, body = Style.window(self.gui, "ショップ（見た目だけ）", 700, 450, Art.UI.ic.shop)
+	self.shopWin = win
+	-- タブ：オーラ ／ ナンバー（％の 数字）
+	local tabs = new("Frame", { Size = UDim2.new(1, 0, 0, 44), BackgroundTransparency = 1 }, body)
+	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, tabs)
+	self.shopTabs = {}
+	local pages = {}
+	for i, tb in { { "aura", "オーラ", Art.UI.ic.aura }, { "number", "ナンバー", Art.UI.ic.star2 } } do
+		local bt = button(tabs, tb[2], PURPLE, { Size = UDim2.fromOffset(180, 42), LayoutOrder = i })
+		Style.icon(bt, tb[3])
+		bt.Activated:Connect(function()
+			self.ctx.fx:play("click")
+			self:_shopTab(tb[1])
+		end)
+		self.shopTabs[tb[1]] = bt
+		local grid = new("ScrollingFrame", { Size = UDim2.new(1, 0, 1, -52), Position = UDim2.fromOffset(0, 52), BackgroundTransparency = 1, ScrollBarThickness = 6, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, BorderSizePixel = 0, Visible = i == 1 }, body)
+		new("UIGridLayout", { CellSize = UDim2.fromOffset(150, 200), CellPadding = UDim2.fromOffset(10, 12), SortOrder = Enum.SortOrder.LayoutOrder }, grid)
+		new("UIPadding", { PaddingTop = UDim.new(0, 10), PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6), PaddingBottom = UDim.new(0, 8) }, grid)
+		pages[tb[1]] = grid
+	end
+	self.shopPages = pages
+	self.shopCards = {}
+	self.numCards = {}
+	for _, a in CosmeticConfig.Auras do
+		self.shopCards[a.Id] = self:_shopCard(pages.aura, a, "aura")
+	end
+	for _, n in CosmeticConfig.Numbers do
+		self.numCards[n.Id] = self:_shopCard(pages.number, n, "number")
+	end
+	self:_shopTab("aura")
+	-- 見本を うごかす（ひらいて いる ときだけ）
+	win:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not win.Visible or self.shopLoop then
+			return
+		end
+		self.shopLoop = true
+		task.spawn(function()
+			local t = 0
+			while win.Visible and win.Parent do
+				t += task.wait(0.05)
+				if pages.aura.Visible then
+					for _, c in self.shopCards do
+						if c.card.Visible then
+							c.art.Position = UDim2.new(0.5, 0, 0.5, math.sin(t * 2.4 + c.phase) * 4)
+							c.art.Rotation = math.sin(t * 1.3 + c.phase) * 4
+						end
+					end
+				else
+					for id, c in self.numCards do
+						Style.number(c.art, id, c.demo)
+					end
+				end
+			end
+			self.shopLoop = false
+		end)
+	end)
+end
+
+function UI:_shopTab(tab: string)
+	self.shopTab = tab
+	for k, bt in self.shopTabs do
+		bt.BackgroundColor3 = k == tab and rgb(255, 200, 40) or rgb(70, 55, 100)
+		bt.TextColor3 = Color3.new(1, 1, 1)
+	end
+	for k, pg in self.shopPages do
+		pg.Visible = k == tab
+	end
+end
+
+-- 1まいの カード（上に 見本、まん中に 名前、下に ボタン）
+function UI:_shopCard(parent: Instance, it: any, kind: string): any
+	local tagText, tagColor = itemTag(it)
+	local main = it.Colors[math.min(#it.Colors, 2)] or Color3.new(1, 1, 1)
+	local c = new("Frame", { BackgroundColor3 = Color3.new(1, 1, 1), LayoutOrder = it.Order }, parent)
+	corner(c, 14)
+	local st = stroke(c, 3)
+	new("UIGradient", { Rotation = 90, Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, tagColor:Lerp(rgb(30, 16, 50), 0.45)), ColorSequenceKeypoint.new(0.6, rgb(32, 18, 52)), ColorSequenceKeypoint.new(1, rgb(20, 11, 34)) }) }, c)
+	-- 見本の 台（まん中が あかるい）
+	local stage = new("Frame", { Size = UDim2.new(1, -14, 0, 112), Position = UDim2.fromOffset(7, 8), BackgroundColor3 = main, ClipsDescendants = true }, c)
+	corner(stage, 10)
+	stroke(stage, 2)
+	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(rgb(20, 10, 34), rgb(20, 10, 34)), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(0.75, 0.55), NumberSequenceKeypoint.new(1, 0.25) }) }, stage)
+	new("Frame", { Size = UDim2.new(1, 0, 0, 3), Position = UDim2.new(0, 0, 1, -22), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.8, BorderSizePixel = 0 }, stage)
+	local art
+	local demo = 0
+	if kind == "aura" then
+		art = image(stage, Art.Aura[it.Id] or "", { Size = UDim2.fromOffset(100, 100), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
+	else
+		demo = ({ 0, 42, 87, 123, 156 })[it.Order % 5 + 1] or 88
+		art = label(stage, { Size = UDim2.new(1, -16, 0, 70), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Text = demo .. "%", TextStrokeTransparency = 1, Rotation = -4 })
+		Style.number(art, it.Id, demo)
+	end
+	-- 手に入れかた／レア度の リボン
+	if tagText then
+		local rt = new("Frame", { Size = UDim2.fromOffset(92, 22), Position = UDim2.fromOffset(-6, -8), BackgroundColor3 = tagColor, Rotation = -6, ZIndex = 3 }, c)
+		corner(rt, 6)
+		stroke(rt, 2)
+		label(rt, { Size = UDim2.new(1, -6, 1, -2), Position = UDim2.fromOffset(3, 1), Text = tagText, Font = tagText == "VIP" and EN or JP2, ZIndex = 4 })
+	end
+	-- もっている しるし
+	local own = image(c, Art.UI.check, { Size = UDim2.fromOffset(30, 30), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 4, 0, -6), Visible = false, ZIndex = 4 })
+	label(c, { Size = UDim2.new(1, -10, 0, 26), Position = UDim2.fromOffset(5, 124), Text = it.Name })
+	local b = button(c, "", GREEN, { Size = UDim2.new(1, -16, 0, 42), Position = UDim2.new(0, 8, 1, -50) })
+	local pass = it.Pass and PassConfig.get(it.Pass)
+	b.Activated:Connect(function()
+		self.ctx.fx:play("click")
+		local prof = self.ctx.state.profile or {}
+		local owned = kind == "aura" and (prof.OwnedAuras or {}) or (prof.OwnedNumbers or {})
+		if owned[it.Id] or (kind == "number" and it.Id == "classic") then
+			self:_call(kind == "aura" and "equipAura" or "equipNumber", it.Id)
+		elseif pass then
+			-- Robux の 画面は Roblox が 出す（買ったら サーバーが すぐ わたす）
+			pcall(function()
+				MarketplaceService:PromptGamePassPurchase(player, pass.Id)
+			end)
+		else
+			self:_call(kind == "aura" and "buyAura" or "buyNumber", it.Id)
+		end
+	end)
+	return { btn = b, stroke = st, aura = it, item = it, card = c, art = art, own = own, demo = demo, phase = it.Order * 1.3, tag = tagColor }
 end
 
 function UI:openGacha(jobId: string?)
@@ -1177,40 +1266,49 @@ end
 
 function UI:refreshShop()
 	local prof = self.ctx.state.profile or {}
-	local owned = prof.OwnedAuras or { none = true }
 	local coins = prof.Coins or 0
-	for id, c in self.shopCards do
-		local a = c.aura
-		-- ガチャ限定は もっている ときだけ ならべる
-		c.card.Visible = not a.Gacha or owned[id] == true
-		if prof.Aura == id then
-			c.btn.Text = "装備中"
-			c.btn.BackgroundColor3 = GREY
-			c.stroke.Color = YELLOW
-		elseif owned[id] then
-			c.btn.Text = "つける"
-			c.btn.BackgroundColor3 = PURPLE
-			c.stroke.Color = INK
-		elseif a.Pass then
-			local pass = PassConfig.get(a.Pass)
-			c.btn.Text = pass and tostring(pass.Price) or "?"
-			Style.icon(c.btn, ROBUX)
-			c.btn.BackgroundColor3 = rgb(230, 160, 20)
-			c.stroke.Color = rgb(255, 210, 60)
-		elseif a.Medal then
-			-- レイドメダルで こうかん
-			local medals = prof.Raid and prof.Raid.Medals or 0
-			c.btn.Text = tostring(a.Medal)
-			Style.icon(c.btn, Art.Raid.Medal)
-			c.btn.BackgroundColor3 = medals >= a.Medal and rgb(200, 60, 80) or rgb(70, 60, 80)
-			c.stroke.Color = rgb(200, 60, 80)
-		else
-			c.btn.Text = tostring(a.Price)
-			Style.icon(c.btn, Art.Icon.coin)
-			c.btn.BackgroundColor3 = coins >= a.Price and GREEN or rgb(70, 60, 80)
-			c.stroke.Color = INK
+	local medals = prof.Raid and prof.Raid.Medals or 0
+	local function fill(cards: any, owned: any, equipped: string)
+		for id, c in cards do
+			local it = c.item
+			local has = owned[id] == true
+			-- ガチャ限定は もっている ときだけ ならべる
+			c.card.Visible = not it.Gacha or has
+			c.own.Visible = has and equipped ~= id
+			Style.icon(c.btn, nil)
+			if equipped == id then
+				c.btn.Text = "装備中"
+				c.btn.BackgroundColor3 = GREY
+				c.stroke.Color = YELLOW
+				c.stroke.Thickness = 4
+			else
+				c.stroke.Thickness = 3
+				c.stroke.Color = it.Pass and rgb(255, 210, 60) or INK
+				if has then
+					c.btn.Text = "つける"
+					c.btn.BackgroundColor3 = PURPLE
+				elseif it.Pass then
+					local pass = PassConfig.get(it.Pass)
+					c.btn.Text = pass and tostring(pass.Price) or "?"
+					Style.icon(c.btn, ROBUX)
+					c.btn.BackgroundColor3 = rgb(230, 160, 20)
+				elseif it.Medal then
+					-- レイドメダルで こうかん
+					c.btn.Text = tostring(it.Medal)
+					Style.icon(c.btn, Art.Raid.Medal)
+					c.btn.BackgroundColor3 = medals >= it.Medal and rgb(200, 60, 80) or rgb(70, 60, 80)
+				else
+					c.btn.Text = tostring(it.Price)
+					Style.icon(c.btn, Art.Icon.coin)
+					c.btn.BackgroundColor3 = coins >= it.Price and GREEN or rgb(70, 60, 80)
+				end
+			end
 		end
 	end
+	fill(self.shopCards, prof.OwnedAuras or { none = true }, prof.Aura or "none")
+	local on = table.clone(prof.OwnedNumbers or {})
+	on.classic = true
+	fill(self.numCards, on, prof.Number or "classic")
 end
 
 ----------------------------------------------------------------- せってい
@@ -2308,7 +2406,13 @@ function UI:setFighters(list: { any })
 			c.name.Text = f.name
 			local p = math.floor(f.pct)
 			c.pct.Text = (f.out and "OUT") or (f.dead and "—") or (p .. "%")
-			c.pct.TextColor3 = f.out and rgb(150, 150, 160) or GameConfig.pctColor(p)
+			-- ％の 数字の きせかえ（その人の えらんだ もの）
+			if f.out or f.dead then
+				Style.number(c.pct, "classic", 0)
+				c.pct.TextColor3 = rgb(150, 150, 160)
+			else
+				Style.number(c.pct, f.num, p)
+			end
 			if p > c.last and c.last >= 0 and not f.dead then
 				c.pct.Rotation = math.random(-8, 8)
 				c.pct.Size = UDim2.fromScale(0.52, 0.5)

@@ -44,7 +44,15 @@ function PassService:grant(plr: any, pass: any): boolean
 			newAura = newAura or a
 		end
 	end
-	if newAura then
+	p.OwnedNumbers = p.OwnedNumbers or { classic = true }
+	local newNum = false
+	for _, n in pass.Numbers or {} do
+		if not p.OwnedNumbers[n] then
+			p.OwnedNumbers[n] = true
+			newNum = true
+		end
+	end
+	if newAura or newNum then
 		self.data:markDirty(plr)
 	end
 	if self.onGrant then

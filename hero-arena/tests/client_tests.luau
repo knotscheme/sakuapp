@@ -17,6 +17,7 @@ end
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local JobConfig = require(Shared.Config.JobConfig)
 local GameConfig = require(Shared.Config.GameConfig)
+local CosmeticConfig = require(Shared.Config.CosmeticConfig)
 local Pose = __req("Pose")
 local MoveFX = __req("MoveFX")
 local FX = __req("FXController")
@@ -43,7 +44,7 @@ for _, j in JobConfig.List do
 	end
 	try("hit " .. j.Id, function()
 		fx:hit({ pos = Vector3.new(0, 60, 0), job = j.Id, heavy = true, fx = "slash", power = 120 }, true)
-		fx:hit({ pos = Vector3.new(0, 60, 0), job = j.Id, heavy = false, fx = "fireball", power = 30 }, false)
+		fx:hit({ pos = Vector3.new(0, 60, 0), job = j.Id, heavy = false, fx = "fireball", power = 30, pct = 88, num = "neon" }, false)
 	end)
 end
 -- 弱こうげきの スタイル：ミュータントごとに ちがう うごき
@@ -143,6 +144,27 @@ if ui then
 	try("myRoom nil", function() ui:setMyRoom(nil) end)
 	try("job", function() ui:setJob("flame") end)
 	try("shop", function() ui:openShop(); ui:refreshShop(); ui:setCoins(1234) end)
+	try("shop number tab", function()
+		ui:openShop()
+		ui:_shopTab("number")
+		assert(ui.shopPages.number.Visible and not ui.shopPages.aura.Visible, "tab")
+		local n = 0
+		for _ in ui.numCards do n += 1 end
+		assert(n == #CosmeticConfig.Numbers, "num cards")
+		assert(ui.numCards.classic.btn.Text == "装備中", "classic default equipped")
+		assert(ui.numCards.gold.btn.Text == "199", "gold via VIP")
+		for _, sk in CosmeticConfig.Numbers do
+			local l = Instance.new("TextLabel")
+			Style.number(l, sk.Id, 0)
+			Style.number(l, sk.Id, 180)
+			assert(l:FindFirstChildOfClass("UIStroke"), "stroke " .. sk.Id)
+		end
+		for id, c in ui.shopCards do
+			assert(c.art.Image ~= "", "aura art " .. id)
+		end
+		ui:_shopTab("aura")
+		ui.shopWin.Visible = false
+	end)
 	try("settings", function() ui:setMusic(false) end)
 	try("tutorial", function() ui:showTutorial() end)
 	try("gate prompt", function() ui:closeAll(); ui:setGatePrompt(2); ui:setGatePrompt(nil) end)
@@ -150,8 +172,8 @@ if ui then
 		ui:setMode("match")
 		ui:setTimer(180)
 		ui:setFighters({
-			{ id = 1, name = "Tester", job = "beast", pct = 42, meter = 100, stocks = 3 },
-			{ id = -1, name = "🤖ゼータ", job = "flame", pct = 130, meter = 20, stocks = 2, bot = true },
+			{ id = 1, name = "Tester", job = "beast", pct = 42, meter = 100, stocks = 3, num = "rainbow" },
+			{ id = -1, name = "🤖ゼータ", job = "flame", pct = 130, meter = 20, stocks = 2, bot = true, num = "burning" },
 			{ id = -2, name = "🤖ミュウ", job = "magnet", pct = 0, meter = 0, stocks = 0, out = true, bot = true },
 			{ id = -3, name = "🤖ガロン", job = "beast", pct = 0, meter = 0, stocks = 1, dead = true, bot = true },
 		})

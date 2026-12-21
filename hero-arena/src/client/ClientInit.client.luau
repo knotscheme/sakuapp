@@ -338,6 +338,23 @@ function ctx:equipAura(id: string)
 	end
 end
 
+-- ％の 数字の きせかえ
+function ctx:buyNumber(id: string)
+	local res = call("BuyNumber", id)
+	if res.ok then
+		applyProfile(res.profile)
+		ctx.fx:play("cheer", 1.2, 0.5)
+		ui:notice("ナンバーをゲット！", Art.UI.ic.aura)
+	end
+end
+
+function ctx:equipNumber(id: string)
+	local res = call("EquipNumber", id)
+	if res.ok then
+		applyProfile(res.profile)
+	end
+end
+
 -- ガチャ（結果は サーバーが きめる）
 function ctx:gachaPull(mode: string)
 	local res = net:invoke("GachaPull", mode)

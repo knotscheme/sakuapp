@@ -188,4 +188,24 @@ Art.Raid = {
 	Medal = "rbxassetid://91938605981528",
 	Gate = "rbxassetid://139043641495221",
 }
+-- オーラショップの 絵
+Art.Aura = {
+	none = "rbxassetid://109643310427585",
+	toxic = "rbxassetid://89279339581764",
+	spark = "rbxassetid://117734531559942",
+	frost = "rbxassetid://126056514887997",
+	inferno = "rbxassetid://124939148198442",
+	volt = "rbxassetid://137927558819091",
+	void = "rbxassetid://133064843723469",
+	rainbow = "rbxassetid://125414849004115",
+	galaxy = "rbxassetid://72271455311227",
+	shadow = "rbxassetid://106204021881749",
+	quake = "rbxassetid://95516629690926",
+	glacier = "rbxassetid://127230600431488",
+	nullcore = "rbxassetid://103634056185551",
+	gold = "rbxassetid://122511318007335",
+	neon = "rbxassetid://86785666506092",
+	sakura = "rbxassetid://102947013177925",
+}
+
 return Art

@@ -144,3 +144,12 @@ Dr.ヌル || Dr. Null || Dr. Null || Dr. Null || Dr. Null || Dr. Null || Dr. Nul
 のびる || Elástico || Elástico || Elastis || 늘어나기 || 伸縮 || 伸缩 || ยืดหยุ่น || Élastique || Dehnbar || Растяжка || Esnek
 けり || Patadas || Chutes || Tendangan || 발차기 || 踢技 || 踢技 || เตะ || Coups de pied || Tritte || Удары ногами || Tekmeler
 忍び || Ninja || Ninja || Ninja || 닌자 || 忍者 || 忍者 || นินจา || Ninja || Ninja || Ниндзя || Ninja
+ショップ（見た目だけ） || Tienda (solo estética) || Loja (só visual) || Toko (kosmetik saja) || 상점 (외형 전용) || 商店（僅外觀） || 商店（仅外观） || ร้านค้า (เฉพาะความสวยงาม) || Boutique (cosmétique) || Shop (nur Optik) || Магазин (только внешний вид) || Mağaza (sadece görünüm)
+オーラ || Auras || Auras || Aura || 오라 || 氣場 || 气场 || ออร่า || Auras || Auren || Ауры || Auralar
+ナンバー || Números || Números || Angka || 숫자 || 數字 || 数字 || ตัวเลข || Chiffres || Zahlen || Цифры || Sayılar
+ナンバーをゲット！ || ¡Nuevo estilo de números! || Novo estilo de números! || Gaya angka baru! || 새 숫자 스타일 획득! || 獲得新數字樣式！ || 获得新数字样式！ || ได้สไตล์ตัวเลขใหม่! || Nouveau style de chiffres ! || Neuer Zahlenstil! || Новый стиль цифр! || Yeni sayı stili!
+コモン || Común || Comum || Umum || 커먼 || 普通 || 普通 || ธรรมดา || Commun || Gewöhnlich || Обычный || Yaygın
+レア || Raro || Raro || Langka || 레어 || 稀有 || 稀有 || หายาก || Rare || Selten || Редкий || Nadir
+エピック || Épico || Épico || Epik || 에픽 || 史詩 || 史诗 || มหากาพย์ || Épique || Episch || Эпический || Epik
+レジェンド || Legendario || Lendário || Legenda || 레전드 || 傳說 || 传说 || ตำนาน || Légendaire || Legendär || Легендарный || Efsanevi
+ガチャ限定 || Solo gacha || Só gacha || Khusus gacha || 가챠 한정 || 扭蛋限定 || 扭蛋限定 || เฉพาะกาชา || Gacha uniquement || Nur Gacha || Только гача || Sadece gacha

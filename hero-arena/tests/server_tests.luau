@@ -426,9 +426,25 @@ end
 
 -- データ
 local DataService = require(Services.DataService)
+local CosmeticConfig = require(Shared.Config.CosmeticConfig)
 local mig = DataService.migrate({ Coins = 50, OwnedAuras = { fake = true, toxic = true }, Aura = "fake", Settings = { Music = false } })
 local migQ = DataService.migrate({ Quests = { Matches1 = true, fake = true } })
 check("migrate quests", migQ.Quests.Matches1 == true and migQ.Quests.fake == nil)
+local migN = DataService.migrate({ OwnedNumbers = { pop = true, fake = true }, Number = "pop" })
+local migN2 = DataService.migrate({ OwnedNumbers = { pop = true }, Number = "rainbow" })
+check("migrate numbers", migN.OwnedNumbers.pop == true and migN.OwnedNumbers.fake == nil and migN.OwnedNumbers.classic == true and migN.Number == "pop" and migN2.Number == "classic")
+do
+	local ids, okFonts = {}, true
+	for _, n in CosmeticConfig.Numbers do
+		check("number skin unique " .. n.Id, not ids[n.Id])
+		ids[n.Id] = true
+		local ok = pcall(function() return (Enum.Font :: any)[n.Font] end)
+		okFonts = okFonts and ok
+		check("number skin cosmetic " .. n.Id, (n.Pass == nil or n.Price == 0) and (n.Medal == nil or n.Price == 0) and #n.Colors >= 1)
+	end
+	check("number skin fonts", okFonts)
+	check("number classic free", CosmeticConfig.number("classic").Price == 0)
+end
 check("migrate auras", mig.OwnedAuras.toxic == true and mig.OwnedAuras.fake == nil and mig.Aura == "none" and mig.Settings.Music == false and mig.Tutorial == false)
 
 -- ガチャ
@@ -967,6 +983,7 @@ do
 	ps:check(pl)
 	check("pass check retries", calls == 3, calls)
 	check("pass vip granted", ps:has(pl, "vip") and not ps:has(pl, "auras"))
+	check("pass vip number", prof.OwnedNumbers and prof.OwnedNumbers.gold == true)
 	check("pass vip aura", prof.OwnedAuras.gold == true and granted[1] and granted[1][2] == "gold" and dirty == 1)
 	check("pass coins untouched", prof.Coins == 10)
 	ps:grant(pl, PassConfig.get("vip"))

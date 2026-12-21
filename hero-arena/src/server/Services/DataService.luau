@@ -23,6 +23,8 @@ export type Profile = {
 	Settings: { Volume: number, Music: boolean },
 	Aura: string,
 	OwnedAuras: { [string]: boolean },
+	Number: string, -- ％の 数字の きせかえ
+	OwnedNumbers: { [string]: boolean },
 	Tutorial: boolean,
 	Story: { [string]: number }, -- ミュータントごとの クリアした ステージ数（0〜7）
 	Quests: { [string]: boolean }, -- ほうしゅうを もらった クエスト
@@ -62,6 +64,8 @@ function DataService.defaultProfile(): Profile
 		Settings = { Volume = 0.7, Music = true },
 		Aura = "none",
 		OwnedAuras = { none = true },
+		Number = "classic",
+		OwnedNumbers = { classic = true },
 		Tutorial = false,
 		Story = {},
 		Quests = {},
@@ -113,6 +117,16 @@ function DataService.migrate(raw: any): Profile
 	end
 	if CosmeticConfig.aura(raw.Aura) and p.OwnedAuras[raw.Aura] then
 		p.Aura = raw.Aura
+	end
+	if typeof(raw.OwnedNumbers) == "table" then
+		for id, v in raw.OwnedNumbers do
+			if v == true and CosmeticConfig.number(id) then
+				p.OwnedNumbers[id] = true
+			end
+		end
+	end
+	if CosmeticConfig.number(raw.Number) and p.OwnedNumbers[raw.Number] then
+		p.Number = raw.Number
 	end
 	p.Tutorial = raw.Tutorial == true
 	if typeof(raw.Quests) == "table" then
@@ -254,6 +268,7 @@ function DataService:save(plr: any, release: boolean?): boolean
 	snapshot.Stats = table.clone(s.profile.Stats)
 	snapshot.Settings = table.clone(s.profile.Settings)
 	snapshot.OwnedAuras = table.clone(s.profile.OwnedAuras)
+	snapshot.OwnedNumbers = table.clone(s.profile.OwnedNumbers)
 	snapshot.Story = table.clone(s.profile.Story)
 	snapshot.Quests = table.clone(s.profile.Quests)
 	snapshot.Gacha = GachaService.clone(s.profile.Gacha)

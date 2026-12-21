@@ -30,6 +30,38 @@ CosmeticConfig.Auras = {
 	{ Id = "rainbow", Name = "プリズム", Price = 2500, Colors = { rgb(255, 80, 80), rgb(255, 220, 80), rgb(90, 255, 120), rgb(80, 160, 255), rgb(200, 90, 255) }, Style = "orbit", Order = 7 },
 }
 
+-- ％の 数字の きせかえ（HUD と ヒットの 数字。つよさは かわらない）
+--  Font … Enum.Font の 名前、Colors … 文字の グラデーション、Heat … ％で 色が かわる（いつもの）
+--  Anim … "rainbow" 色が まわる / "flicker" ほのおの ように ゆれる / "pulse" 光が いきを する
+export type NumberSkin = { Id: string, Name: string, Price: number, Font: string, Colors: { Color3 }, Stroke: Color3, Thick: number, Order: number, Heat: boolean?, Anim: string?, Pass: string?, Medal: number? }
+CosmeticConfig.Numbers = {
+	{ Id = "classic", Name = "クラシック", Price = 0, Font = "Bangers", Colors = { rgb(255, 255, 255) }, Stroke = rgb(20, 10, 30), Thick = 3, Heat = true, Order = 0 },
+	{ Id = "pop", Name = "ポップ", Price = 300, Font = "LuckiestGuy", Colors = { rgb(255, 250, 140), rgb(255, 150, 30) }, Stroke = rgb(20, 10, 30), Thick = 4, Order = 1 },
+	{ Id = "candy", Name = "キャンディ", Price = 500, Font = "FredokaOne", Colors = { rgb(255, 255, 255), rgb(255, 150, 210), rgb(255, 80, 170) }, Stroke = rgb(120, 20, 80), Thick = 3, Order = 2 },
+	{ Id = "pixel", Name = "ドット", Price = 700, Font = "Arcade", Colors = { rgb(190, 255, 120), rgb(60, 220, 90) }, Stroke = rgb(10, 50, 20), Thick = 3, Order = 3 },
+	{ Id = "graffiti", Name = "らくがき", Price = 900, Font = "PermanentMarker", Colors = { rgb(255, 90, 200), rgb(255, 230, 60) }, Stroke = rgb(20, 10, 30), Thick = 3, Order = 4 },
+	{ Id = "neon", Name = "ネオン", Price = 1200, Font = "Michroma", Colors = { rgb(120, 255, 255), rgb(255, 90, 230) }, Stroke = rgb(255, 40, 200), Thick = 2, Anim = "pulse", Order = 5 },
+	{ Id = "cyber", Name = "サイバー", Price = 1500, Font = "SciFi", Colors = { rgb(255, 255, 255), rgb(90, 200, 255), rgb(40, 90, 255) }, Stroke = rgb(10, 20, 60), Thick = 3, Order = 6 },
+	{ Id = "burning", Name = "バーニング", Price = 2000, Font = "Bangers", Colors = { rgb(255, 250, 180), rgb(255, 140, 30), rgb(220, 30, 30) }, Stroke = rgb(60, 10, 10), Thick = 4, Anim = "flicker", Order = 7 },
+	{ Id = "rainbow", Name = "レインボー", Price = 3000, Font = "LuckiestGuy", Colors = { rgb(255, 80, 80), rgb(255, 220, 80), rgb(90, 255, 120), rgb(80, 160, 255), rgb(200, 90, 255) }, Stroke = rgb(20, 10, 30), Thick = 4, Anim = "rainbow", Order = 8 },
+	-- レイドメダルで こうかん
+	{ Id = "crystal", Name = "クリスタル", Price = 0, Medal = 30, Font = "DenkOne", Colors = { rgb(255, 255, 255), rgb(170, 235, 255), rgb(90, 160, 255) }, Stroke = rgb(20, 40, 90), Thick = 3, Anim = "pulse", Order = 9 },
+	-- VIP パス
+	{ Id = "gold", Name = "ゴールド", Price = 0, Pass = "vip", Font = "Bodoni", Colors = { rgb(255, 250, 200), rgb(255, 205, 60), rgb(190, 120, 20) }, Stroke = rgb(60, 30, 5), Thick = 3, Anim = "pulse", Order = -1 },
+}
+
+local numById: { [string]: NumberSkin } = {}
+for _, n in CosmeticConfig.Numbers do
+	numById[n.Id] = n :: any
+end
+
+function CosmeticConfig.number(id: any): NumberSkin?
+	if typeof(id) ~= "string" then
+		return nil
+	end
+	return numById[id]
+end
+
 local byId: { [string]: Aura } = {}
 for _, a in CosmeticConfig.Auras do
 	byId[a.Id] = a :: any

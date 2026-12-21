@@ -11,6 +11,7 @@ local Snd = require(Shared:WaitForChild("Snd"))
 local MoveFX = require(script.Parent:WaitForChild("MoveFX"))
 local Pose = require(script.Parent:WaitForChild("Pose"))
 local RaidFX = require(script.Parent:WaitForChild("RaidFX"))
+local Style = require(script.Parent:WaitForChild("Style"))
 
 local FX = {}
 FX.__index = FX
@@ -472,7 +473,7 @@ function FX:hit(info: any, isMe: boolean)
 	if info.boss then
 		RaidFX.dmg(pos, tonumber(info.dmg) or 0, heavy)
 	elseif info.pct then
-		self:pctPop(pos, info.pct, heavy)
+		self:pctPop(pos, info.pct, heavy, info.num)
 	end
 	if info.fx == "fireball" then
 		self:play("fireHit")
@@ -523,7 +524,7 @@ function FX:comic(pos: Vector3, job: string?)
 end
 
 -- あたった 人の ％を ポンと 出す
-function FX:pctPop(pos: Vector3, pct: number, heavy: boolean)
+function FX:pctPop(pos: Vector3, pct: number, heavy: boolean, num: string?)
 	local anchor = part(Vector3.new(0.2, 0.2, 0.2), CFrame.new(pos + Vector3.new(0, 2, 2)), Color3.new(1, 1, 1))
 	anchor.Transparency = 1
 	anchor.Anchored = true
@@ -547,6 +548,12 @@ function FX:pctPop(pos: Vector3, pct: number, heavy: boolean)
 	st.Thickness = 2.5
 	st.Color = rgb(20, 10, 30)
 	st.Parent = t
+	if num and num ~= "classic" then
+		-- うたれた 人の ナンバー きせかえ
+		pcall(function()
+			Style.number(t, num, pct)
+		end)
+	end
 	local up = heavy and 5 or 3.5
 	TweenService:Create(anchor, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = anchor.CFrame + Vector3.new(0, up, 0) }):Play()
 	task.delay(0.4, function()

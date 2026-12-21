@@ -266,6 +266,7 @@ Boş"
 ,やめる,,,Cancel,Cancelar,Cancelar,Batal,그만두기,取消,取消,ยกเลิก,Annuler,Abbrechen,Отмена,İptal
 ,ゆかがぬるぬるしている…？,,,The floor is slimy…?,,,,,,,,,,,
 ,よゆう,,,Too easy,,,,,,,,,,,
+,らくがき,,,Graffiti,Graffiti,Graffiti,Graffiti,Graffiti,Graffiti,Graffiti,Graffiti,Graffiti,Graffiti,Graffiti,Graffiti
 ,わはは,,,Ha ha,,,,,,,,,,,
 ,アイス,,,Ice,Ice,Ice,Ice,Ice,Ice,Ice,Ice,Ice,Ice,Ice,Ice
 ,アイス キック,,,Ice Kick,,,,,,,,,,,
@@ -283,10 +284,10 @@ Boş"
 ,ウインド「…静かな風が戻った。ありがとう。わたしも仲間よ」,,,"Wind: ""…The calm breeze is back. Thank you. I'm on your team now.""",,,,,,,,,,,
 ,ウインド兵,,,Wind Trooper,Soldado Wind,Soldado Wind,Prajurit Wind,Wind 병사,Wind兵,Wind兵,ทหาร Wind,Soldat Wind,Wind-Soldat,Солдат Wind,Wind Askeri
 ,エア カッター,,,Air Cutter,Air Cutter,Air Cutter,Air Cutter,Air Cutter,Air Cutter,Air Cutter,Air Cutter,Air Cutter,Air Cutter,Air Cutter,Air Cutter
-,エピック,,,Epic,Epic,Epic,Epic,Epic,Epic,Epic,Epic,Epic,Epic,Epic,Epic
+,エピック,,,Epic,Épico,Épico,Epik,에픽,史詩,史诗,มหากาพย์,Épique,Episch,Эпический,Epik
 ,エモート,,,Emotes,Gestos,Emotes,Emote,이모트,表情動作,表情动作,อีโมท,Émotes,Emotes,Эмоции,İfadeler
 ,エース,,,Ace,,,,,,,,,,,
-,オーラ,,,Aura,,,,,,,,,,,
+,オーラ,,,Auras,Auras,Auras,Aura,오라,氣場,气场,ออร่า,Auras,Auren,Ауры,Auralar
 ,オーラをゲット！,,,Aura unlocked!,,,,,,,,,,,
 ,オーラショップ（見た目だけ）,,,Aura Shop (cosmetic only),,,,,,,,,,,
 ,カイ,,,Kai,Kai,Kai,Kai,Kai,Kai,Kai,Kai,Kai,Kai,Kai,Kai
@@ -295,10 +296,12 @@ Boş"
 ,ガチャ,,,Gacha,Gacha,Gacha,Gacha,뽑기,扭蛋,扭蛋,กาชา,Gacha,Gacha,Гача,Gacha
 ,ガチャでこのキャラを手に入れると遊べるよ,,,Get this character from the gacha to play,,,,,,,,,,,
 ,ガチャで手に入るよ,,,Get it from the gacha,,,,,,,,,,,
+,ガチャ限定,,,Gacha only,Solo gacha,Só gacha,Khusus gacha,가챠 한정,扭蛋限定,扭蛋限定,เฉพาะกาชา,Gacha uniquement,Nur Gacha,Только гача,Sadece gacha
 ,ガチャ（★5）で手に入る,,,Get it from the gacha (★5),,,,,,,,,,,
 ,ガッツポーズ,,,Victory pose,,,,,,,,,,,
 ,ガラスの温室,,,Glass Greenhouse,,,,,,,,,,,
 ,ガロン,,,Garon,Garon,Garon,Garon,Garon,Garon,Garon,Garon,Garon,Garon,Garon,Garon
+,キャンディ,,,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy
 ,ギガ・アイス,,,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice
 ,ギガ・サンダーボルト,,,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt
 ,ギガ・ロック,,,Giga Rock,Giga Rock,Giga Rock,Giga Rock,Giga Rock,Giga Rock,Giga Rock,Giga Rock,Giga Rock,Giga Rock,Giga Rock,Giga Rock
@@ -307,12 +310,14 @@ Boş"
 ,ギャラクシー「すごい…！ きみといっしょならヌルに勝てる。行こう！」,,,"Galaxy: ""Amazing…! With you, we can beat Null. Let's go!""",,,,,,,,,,,
 ,ギャラクシー編,,,Galaxy Chapter,,,,,,,,,,,
 ,クエスト,,,Quests,Misiones,Missões,Misi,퀘스트,任務,任务,เควส,Quêtes,Quests,Задания,Görevler
+,クラシック,,,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic
 ,クリア %d / 7,,,Cleared %d / 7,Completado %d / 7,Concluído %d / 7,Selesai %d / 7,클리어 %d / 7,通關 %d / 7,通关 %d / 7,ผ่าน %d / 7,Terminé %d / 7,Geschafft %d / 7,Пройдено %d / 7,Bitti %d / 7
 ,クリア 0 / 7,,,Cleared 0 / 7,,,,,,,,,,,
 ,クリアで%sが仲間に！,,,Clear it and %s joins you!,¡Gana y %s se une!,Vença e %s entra no time!,Menang dan %s bergabung!,클리어하면 %s 합류!,通關後%s成為夥伴！,通关后%s成为伙伴！,ผ่านด่านแล้ว %s จะมาเป็นพวก!,Gagne et %s te rejoint !,Gewinne und %s kommt dazu!,Пройдите — и %s присоединится!,"Kazan, %s katılsın!"
 ,クリアでボーナス +%d コイン！,,,Clear bonus +%d coins!,¡Bonus al ganar +%d monedas!,Bônus ao vencer +%d moedas!,Bonus menang +%d koin!,클리어 보너스 +%d 코인!,通關獎勵 +%d 金幣！,通关奖励 +%d 金币！,โบนัสผ่านด่าน +%d เหรียญ!,Bonus de victoire +%d pièces !,Sieg-Bonus +%d Münzen!,Бонус за победу +%d монет!,Kazanma bonusu +%d jeton!
 ,クリア済みのステージ,,,Cleared stage,,,,,,,,,,,
 ,クリア済み（もう一度遊べるよ）,,,Cleared (you can play again),,,,,,,,,,,
+,クリスタル,,,Crystal,Crystal,Crystal,Crystal,Crystal,Crystal,Crystal,Crystal,Crystal,Crystal,Crystal,Crystal
 ,クリスタル鉱山,,,Crystal Mine,,,,,,,,,,,
 ,クローアッパー,,,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper
 ,グラビティ ジャンプ,,,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump
@@ -346,8 +351,10 @@ Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,コインが足りないよ（試合やクエストでためよう）,,,Not enough coins (earn more in matches and quests),,,,,,,,,,,
 ,コインだけで引けます（Robuxでは買えません）,,,Coins only (cannot be bought with Robux),Solo con monedas (no se compra con Robux),Só com moedas (não dá para comprar com Robux),Hanya dengan koin (tidak bisa dibeli dengan Robux),코인으로만 뽑기 가능 (Robux 구매 불가),只能用金幣抽（無法用Robux購買）,只能用金币抽（无法用Robux购买）,ใช้เหรียญเท่านั้น (ซื้อด้วย Robux ไม่ได้),Uniquement avec des pièces (pas avec des Robux),Nur mit Münzen (nicht mit Robux kaufbar),Только за монеты (нельзя купить за Robux),Sadece jetonla (Robux ile alınamaz)
 ,コメット キック,,,Comet Kick,,,,,,,,,,,
+,コモン,,,Common,Común,Comum,Umum,커먼,普通,普通,ธรรมดา,Commun,Gewöhnlich,Обычный,Yaygın
 ,コードを入力,,,Enter code,,,,,,,,,,,
 ,ゴールド,,,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold
+,サイバー,,,Cyber,Cyber,Cyber,Cyber,Cyber,Cyber,Cyber,Cyber,Cyber,Cyber,Cyber,Cyber
 ,サンダー アッパー,,,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper
 ,シャドウ,,,Shadow,Shadow,Shadow,Shadow,Shadow,Shadow,Shadow,Shadow,Shadow,Shadow,Shadow,Shadow
 ,シャドウ アッパー,,,Shadow Upper,Shadow Upper,Shadow Upper,Shadow Upper,Shadow Upper,Shadow Upper,Shadow Upper,Shadow Upper,Shadow Upper,Shadow Upper,Shadow Upper,Shadow Upper
@@ -356,6 +363,7 @@ Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,シャドウ「…いい光だ。ヌルを止めるまで、となりで見ていてやる」,,,"Shadow: ""…Good light. I'll stay by your side until we stop Null.""",,,,,,,,,,,
 ,シャドウ編,,,Shadow Chapter,,,,,,,,,,,
 ,ショップ,,,Shop,Tienda,Loja,Toko,상점,商店,商店,ร้านค้า,Boutique,Shop,Магазин,Mağaza
+,ショップ（見た目だけ）,,,Shop (cosmetic only),Tienda (solo estética),Loja (só visual),Toko (kosmetik saja),상점 (외형 전용),商店（僅外觀）,商店（仅外观）,ร้านค้า (เฉพาะความสวยงาม),Boutique (cosmétique),Shop (nur Optik),Магазин (только внешний вид),Mağaza (sadece görünüm)
 ,シルバー,,,Silver,Plata,Prata,Perak,실버,白銀,白银,ซิลเวอร์,Argent,Silber,Серебро,Gümüş
 ,シーズン %s 終了！ %s の報酬 +%d コイン,,,Season %s ended! %s reward +%d coins,¡Temporada %s terminada! Premio %s +%d monedas,Temporada %s encerrada! Prêmio %s +%d moedas,Musim %s selesai! Hadiah %s +%d koin,시즌 %s 종료! %s 보상 +%d 코인,賽季 %s 結束！%s獎勵 +%d 金幣,赛季 %s 结束！%s奖励 +%d 金币,ซีซัน %s จบแล้ว! รางวัล %s +%d เหรียญ,Saison %s terminée ! Récompense %s +%d pièces,Saison %s beendet! %s-Belohnung +%d Münzen,Сезон %s завершён! Награда «%s» +%d монет,%s sezonu bitti! %s ödülü +%d jeton
 ,シーズン終了まで %d日,,,Season ends in %d days,La temporada termina en %d días,A temporada termina em %d dias,Musim berakhir dalam %d hari,시즌 종료까지 %d일,賽季結束還有%d天,赛季结束还有%d天,ซีซันจบใน %d วัน,Fin de saison dans %d jours,Saison endet in %d Tagen,До конца сезона %d дн.,Sezon %d gün sonra bitiyor
@@ -415,9 +423,12 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,トキシック,,,Toxic,Toxic,Toxic,Toxic,Toxic,Toxic,Toxic,Toxic,Toxic,Toxic,Toxic,Toxic
 ,トゲトゲのヘルメット,,,A spiky helmet,,,,,,,,,,,
 ,トランポリン,,,Trampoline,Trampoline,Trampoline,Trampoline,Trampoline,Trampoline,Trampoline,Trampoline,Trampoline,Trampoline,Trampoline,Trampoline
+,ドット,,,Pixel,Pixel,Pixel,Pixel,Pixel,Pixel,Pixel,Pixel,Pixel,Pixel,Pixel,Pixel
 ,ドームの下に ひみつのゲートがある…,,,There's a secret gate under the dome…,,,,,,,,,,,
 ,ナイス！,,,Nice!,,,,,,,,,,,
 ,ナイトメア・パレード,,,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade
+,ナンバー,,,Numbers,Números,Números,Angka,숫자,數字,数字,ตัวเลข,Chiffres,Zahlen,Цифры,Sayılar
+,ナンバーをゲット！,,,Got a new number style!,¡Nuevo estilo de números!,Novo estilo de números!,Gaya angka baru!,새 숫자 스타일 획득!,獲得新數字樣式！,获得新数字样式！,ได้สไตล์ตัวเลขใหม่!,Nouveau style de chiffres !,Neuer Zahlenstil!,Новый стиль цифр!,Yeni sayı stili!
 ,ヌル・コア,,,Null Core,Null Core,Null Core,Null Core,Null Core,Null Core,Null Core,Null Core,Null Core,Null Core,Null Core,Null Core
 ,ヌル・メカ,,,Null Mecha,Null Mecha,Null Mecha,Null Mecha,Null Mecha,Null Mecha,Null Mecha,Null Mecha,Null Mecha,Null Mecha,Null Mecha,Null Mecha
 ,ネオン,,,Neon,Neon,Neon,Neon,Neon,Neon,Neon,Neon,Neon,Neon,Neon,Neon
@@ -428,6 +439,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ハリケーン,,,Hurricane,Hurricane,Hurricane,Hurricane,Hurricane,Hurricane,Hurricane,Hurricane,Hurricane,Hurricane,Hurricane,Hurricane
 ,ハート ヒット,,,Heart Hit,Heart Hit,Heart Hit,Heart Hit,Heart Hit,Heart Hit,Heart Hit,Heart Hit,Heart Hit,Heart Hit,Heart Hit,Heart Hit
 ,バッジ,,,Badge,,,,,,,,,,,
+,バーニング,,,Burning,Burning,Burning,Burning,Burning,Burning,Burning,Burning,Burning,Burning,Burning,Burning
 ,パス,,,PASS,PASE,PASSE,PASS,패스,通行證,通行证,พาส,PASS,PASS,ПРОПУСК,PASO
 ,パワー,,,Power,Fuerza,Força,Kekuatan,파워,力量,力量,พลัง,Puissance,Kraft,Сила,Güç
 ,ヒット,,,Hit,,,,,,,,,,,
@@ -478,6 +490,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ボルト タックル,,,Volt Tackle,Volt Tackle,Volt Tackle,Volt Tackle,Volt Tackle,Volt Tackle,Volt Tackle,Volt Tackle,Volt Tackle,Volt Tackle,Volt Tackle,Volt Tackle
 ,ボルト「…負けたよ。おまえ、本当に速いな。おれも仲間に入れてくれ」,,,"Volt: ""…I lost. You're really fast. Let me join your team.""",,,,,,,,,,,
 ,ボルト兵,,,Volt Trooper,Soldado Volt,Soldado Volt,Prajurit Volt,Volt 병사,Volt兵,Volt兵,ทหาร Volt,Soldat Volt,Volt-Soldat,Солдат Volt,Volt Askeri
+,ポップ,,,Pop,Pop,Pop,Pop,Pop,Pop,Pop,Pop,Pop,Pop,Pop,Pop
 ,マグネ,,,Magne,Magne,Magne,Magne,Magne,Magne,Magne,Magne,Magne,Magne,Magne,Magne
 ,マグネアッパー,,,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper
 ,マグネキック,,,Magne Kick,Magne Kick,Magne Kick,Magne Kick,Magne Kick,Magne Kick,Magne Kick,Magne Kick,Magne Kick,Magne Kick,Magne Kick,Magne Kick
@@ -522,14 +535,15 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ランク BP +%d,,,Rank BP +%d,BP de rango +%d,BP de rank +%d,BP peringkat +%d,랭크 BP +%d,段位 BP +%d,段位 BP +%d,BP แรงก์ +%d,BP de rang +%d,Rang-BP +%d,BP ранга +%d,Sıralama BP +%d
 ,ランダム,,,Random,,,,,,,,,,,
 ,リリス,,,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith
-,レア,,,Rare,Rare,Rare,Rare,Rare,Rare,Rare,Rare,Rare,Rare,Rare,Rare
+,レア,,,Rare,Raro,Raro,Langka,레어,稀有,稀有,หายาก,Rare,Selten,Редкий,Nadir
 ,レイド,,,Raid,Raid,Raid,Raid,레이드,團隊戰,团队战,เรด,Raid,Raid,Рейд,Baskın
 ,レイドに挑む！,,,Start raid!,,,,,,,,,,,
 ,レイドの仲間を探しています…,,,Looking for raid teammates…,,,,,,,,,,,
 ,レイドメダルが足りないよ,,,Not enough raid medals,,,,,,,,,,,
 ,レイド限定,,,Raid exclusive,,,,,,,,,,,
 ,レイド：%s,,,Raid: %s,Raid: %s,Raid: %s,Raid: %s,레이드: %s,團隊戰：%s,团队战：%s,เรด: %s,Raid : %s,Raid: %s,Рейд: %s,Baskın: %s
-,レジェンド,,,Legend,Legend,Legend,Legend,Legend,Legend,Legend,Legend,Legend,Legend,Legend,Legend
+,レインボー,,,Rainbow,Rainbow,Rainbow,Rainbow,Rainbow,Rainbow,Rainbow,Rainbow,Rainbow,Rainbow,Rainbow,Rainbow
+,レジェンド,,,Legend,Legendario,Lendário,Legenda,레전드,傳說,传说,ตำนาน,Légendaire,Legendär,Легендарный,Efsanevi
 ,ロック,,,Rock,Rock,Rock,Rock,Rock,Rock,Rock,Rock,Rock,Rock,Rock,Rock
 ,ロック ハンマー,,,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer
 ,ロック「…目がさめた。ヌルの好きにはさせん。力を貸そう」,,,"Rock: ""…I'm awake now. I won't let Null have his way. I'll lend you my strength.""",,,,,,,,,,,

@@ -296,7 +296,7 @@ local function setupCharacter(plr: Player, char: Model)
 end
 
 local function profileView(p: any)
-	return { Coins = p.Coins, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Rank = p.Rank }
+	return { Coins = p.Coins, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Rank = p.Rank }
 end
 
 -- ゲームパス：買ったら すぐ、もっている人は 入ったときに 見た目を わたす
@@ -408,6 +408,7 @@ local function onPlayerAdded(plr: Player)
 	if plr.Character then
 		CosmeticConfig.applyAura(plr.Character, prof.Aura)
 	end
+	plr:SetAttribute("HA_Num", prof.Number)
 	applyLook(plr)
 	net:fire(plr, "ProfileChanged", profileView(prof))
 	if seasonReward then
@@ -709,6 +710,53 @@ net:on("EquipAura", function(plr, id: string)
 	if plr.Character then
 		CosmeticConfig.applyAura(plr.Character, id)
 	end
+	return { ok = true, profile = profileView(p) }
+end)
+
+-- ％の 数字の きせかえ
+net:on("BuyNumber", function(plr, id: string)
+	local p = data:get(plr)
+	local n = CosmeticConfig.number(id)
+	if not p then
+		return { ok = false, err = "LOADING" }
+	end
+	if not n then
+		return { ok = false, err = "BAD_ITEM" }
+	end
+	if n.Pass then
+		return { ok = false, err = "NEED_PASS" }
+	end
+	if p.OwnedNumbers[id] then
+		return { ok = false, err = "OWNED" }
+	end
+	if n.Medal then
+		if p.Raid.Medals < n.Medal then
+			return { ok = false, err = "NO_MEDALS" }
+		end
+		p.Raid.Medals -= n.Medal
+	elseif p.Coins < n.Price then
+		return { ok = false, err = "NO_COINS" }
+	else
+		p.Coins -= n.Price
+	end
+	p.OwnedNumbers[id] = true
+	p.Number = id
+	data:markDirty(plr)
+	plr:SetAttribute("HA_Num", id)
+	return { ok = true, profile = profileView(p) }
+end)
+
+net:on("EquipNumber", function(plr, id: string)
+	local p = data:get(plr)
+	if not p then
+		return { ok = false, err = "LOADING" }
+	end
+	if not CosmeticConfig.number(id) or not p.OwnedNumbers[id] then
+		return { ok = false, err = "NOT_OWNED" }
+	end
+	p.Number = id
+	data:markDirty(plr)
+	plr:SetAttribute("HA_Num", id)
 	return { ok = true, profile = profileView(p) }
 end)
 
