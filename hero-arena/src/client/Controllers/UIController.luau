@@ -472,7 +472,8 @@ function UI:_buildMenu()
 	self.gatePrompt = gp
 
 	-- すぐ遊ぶ（NPCで うめて すぐ 対戦）：ロビーの 下まん中
-	local qp = button(self.gui, "すぐ遊ぶ ▶", RED, { Name = "QuickPlay", Size = UDim2.fromOffset(290, 72), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -94), ZIndex = 10 })
+	-- スマホは 左下（スティックの すぐ上は さけて）、PC は 操作ヘルプの 上
+	local qp = button(self.gui, "すぐ遊ぶ ▶", RED, { Name = "QuickPlay", Size = UDim2.fromOffset(200, 56), AnchorPoint = Vector2.new(0, 1), Position = TOUCH and UDim2.new(0, 16, 1, -16) or UDim2.new(0, 16, 1, -196), ZIndex = 10 })
 	autoScale(qp, 620, 0.6, 1)
 	qp.Activated:Connect(function()
 		self.ctx.fx:play("click")
@@ -480,12 +481,8 @@ function UI:_buildMenu()
 	end)
 	self.quickBtn = qp
 	Style.icon(qp, Art.UI.ic.start)
-	-- 光の わく（いきを するように ふくらむ）
-	local ring = new("Frame", { Name = "Ring", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 8, 1, 8), ZIndex = 10 }, qp)
-	corner(ring, 18)
-	local ringSt = new("UIStroke", { Thickness = 4, Color = YELLOW, Transparency = 0.3 }, ring)
 	-- はじめての 人へ：ここを おす しるし（きいろい ふきだしが はねる）
-	local hint = new("Frame", { Name = "Hint", Size = UDim2.fromOffset(200, 40), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, -14), BackgroundColor3 = YELLOW, Visible = false, ZIndex = 12 }, qp)
+	local hint = new("Frame", { Name = "Hint", Size = UDim2.fromOffset(170, 36), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, -14), BackgroundColor3 = YELLOW, Visible = false, ZIndex = 12 }, qp)
 	corner(hint, 12)
 	stroke(hint, 3)
 	local tail = new("Frame", { Name = "Tail", Size = UDim2.fromOffset(16, 16), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 1, 0), Rotation = 45, BackgroundColor3 = YELLOW, ZIndex = 11 }, hint)
@@ -496,10 +493,6 @@ function UI:_buildMenu()
 		local t = 0
 		while qp.Parent do
 			t += task.wait(0.03)
-			local k = (math.sin(t * 3) + 1) / 2
-			ring.Size = UDim2.new(1, 8 + k * 14, 1, 8 + k * 12)
-			ringSt.Transparency = 0.15 + k * 0.75
-			ring.Visible = not self.quickIn
 			if hint.Visible then
 				hint.Position = UDim2.new(0.5, 0, 0, -14 - math.abs(math.sin(t * 4)) * 10)
 			end
