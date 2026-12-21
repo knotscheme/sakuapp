@@ -177,6 +177,10 @@ if ui then
 		ui:_shopTab("aura")
 		ui.shopWin.Visible = false
 	end)
+	try("aura art not clipped", function()
+		local a = ui.shopCards.gold.art
+		assert(a.Image ~= "" and a.ZIndex >= 2 and not a.Parent.ClipsDescendants and a.Rotation == 0, "aura art setup")
+	end)
 	try("settings", function() ui:setMusic(false) end)
 	try("tutorial", function() ui:showTutorial() end)
 	try("gate prompt", function() ui:closeAll(); ui:setGatePrompt(2); ui:setGatePrompt(nil) end)

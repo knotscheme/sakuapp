@@ -1548,6 +1548,16 @@ function UI:_buildShop()
 		self.numCards[n.Id] = self:_shopCard(pages.number, n, "number")
 	end
 	self:_shopTab("aura")
+	-- オーラの 絵を さきに 読みこんで おく（ひらいた とき からっぽに ならない ように）
+	task.spawn(function()
+		local list = {}
+		for _, c in self.shopCards do
+			table.insert(list, c.art)
+		end
+		pcall(function()
+			game:GetService("ContentProvider"):PreloadAsync(list)
+		end)
+	end)
 	-- 見本を うごかす（ひらいて いる ときだけ）
 	win:GetPropertyChangedSignal("Visible"):Connect(function()
 		if not win.Visible or self.shopLoop then
@@ -1561,8 +1571,7 @@ function UI:_buildShop()
 				if pages.aura.Visible then
 					for _, c in self.shopCards do
 						if c.card.Visible then
-							c.art.Position = UDim2.new(0.5, 0, 0.5, math.sin(t * 2.4 + c.phase) * 4)
-							c.art.Rotation = math.sin(t * 1.3 + c.phase) * 4
+							c.art.Position = UDim2.new(0.5, 0, 0.5, math.sin(t * 2.4 + c.phase) * 3)
 						end
 					end
 				else
@@ -1596,7 +1605,8 @@ function UI:_shopCard(parent: Instance, it: any, kind: string): any
 	local st = stroke(c, 3)
 	new("UIGradient", { Rotation = 90, Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, tagColor:Lerp(rgb(30, 16, 50), 0.45)), ColorSequenceKeypoint.new(0.6, rgb(32, 18, 52)), ColorSequenceKeypoint.new(1, rgb(20, 11, 34)) }) }, c)
 	-- 見本の 台（まん中が あかるい）
-	local stage = new("Frame", { Size = UDim2.new(1, -14, 0, 112), Position = UDim2.fromOffset(7, 8), BackgroundColor3 = main, ClipsDescendants = true }, c)
+	-- ClipsDescendants は つかわない（角丸＋きりぬきの 中の 絵が スマホで 出ない ことが ある）
+	local stage = new("Frame", { Size = UDim2.new(1, -14, 0, 112), Position = UDim2.fromOffset(7, 8), BackgroundColor3 = main }, c)
 	corner(stage, 10)
 	stroke(stage, 2)
 	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(rgb(20, 10, 34), rgb(20, 10, 34)), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(0.75, 0.55), NumberSequenceKeypoint.new(1, 0.25) }) }, stage)
@@ -1604,7 +1614,7 @@ function UI:_shopCard(parent: Instance, it: any, kind: string): any
 	local art
 	local demo = 0
 	if kind == "aura" then
-		art = image(stage, Art.Aura[it.Id] or "", { Size = UDim2.fromOffset(100, 100), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
+		art = image(stage, Art.Aura[it.Id] or "", { Size = UDim2.fromOffset(96, 96), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 3 })
 	else
 		demo = ({ 0, 42, 87, 123, 156 })[it.Order % 5 + 1] or 88
 		art = label(stage, { Size = UDim2.new(1, -16, 0, 70), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Text = demo .. "%", TextStrokeTransparency = 1, Rotation = -4 })
