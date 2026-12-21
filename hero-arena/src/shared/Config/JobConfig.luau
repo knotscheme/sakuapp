@@ -41,6 +41,8 @@ export type Job = {
 	Locked: boolean?, -- ストーリーで かいほう
 	Gacha: boolean?, -- ガチャで 手に入る
 	AirJumps: number?, -- 空中ジャンプの 回数（なければ GameConfig の MaxAirJumps）
+	AirJumpVel: number?, -- 空中ジャンプの 上むき速度（なければ DoubleJump）
+	Float: number?, -- ふわふわ：これより 速く おちない（早おちは べつ）
 	Unlock: string?,
 }
 
@@ -287,10 +289,13 @@ JobConfig.List = {
 	},
 	{
 		Id = "galaxy",
-		AirJumps = 2,
+		-- ふわふわ ジャンプ：空中で 何回も（1回は ひくめ）、ゆっくり おちる
+		AirJumps = 5,
+		AirJumpVel = 40,
+		Float = 32,
 		Name = "ギャラクシー",
 		Icon = "",
-		Desc = "宇宙の 変異。わく星と いん石を あやつり、とおくから せめる",
+		Desc = "宇宙の 変異。わく星と いん石を あやつり、とおくから せめる。空中で 5回 ふわふわ ジャンプ",
 		Color = Color3.fromRGB(150, 110, 255),
 		Weight = 95,
 		Speed = 1.0,
@@ -376,6 +381,11 @@ end
 function JobConfig.airJumps(jobId: any, default: number): number
 	local j = JobConfig.get(jobId)
 	return j and j.AirJumps or default
+end
+
+function JobConfig.airJumpVel(jobId: any, default: number): number
+	local j = JobConfig.get(jobId)
+	return j and j.AirJumpVel or default
 end
 
 -- タメ攻撃：タメの 長さ（秒）から つよさを きめた わざを つくる。lvl は 0〜1

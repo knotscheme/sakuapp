@@ -300,6 +300,23 @@ function FX:dash(model: Model?, dir: number)
 	self:play("swing", 1.45, 0.55)
 end
 
+-- ふわふわ ジャンプ：足もとに 星の けむりの わ
+function FX:floatPuff(model: Model?, color: Color3)
+	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return
+	end
+	local feet = root.Position + Vector3.new(0, -2.8, 0.6)
+	local ring = part(Vector3.new(0.2, 1.2, 1.2), CFrame.new(feet) * CFrame.Angles(0, math.rad(90), 0), color, Enum.PartType.Cylinder)
+	ring.Material = Enum.Material.Neon
+	ring.Transparency = 0.25
+	ring.Parent = self.folder
+	TweenService:Create(ring, TweenInfo.new(0.3), { Size = Vector3.new(0.2, 5.5, 5.5), Transparency = 1 }):Play()
+	Debris:AddItem(ring, 0.35)
+	burst(feet, Color3.fromRGB(255, 240, 180), 10, 16, 0.8)
+	burst(feet, color, 8, 12, 1)
+end
+
 -- ダッシュ中の ざんぞう（タイプの 色）
 function FX:dashTrail(model: Model?, dir: number, job: string)
 	local jc = JobConfig.get(job)

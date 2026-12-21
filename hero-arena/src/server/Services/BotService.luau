@@ -272,7 +272,7 @@ function BotService:_stepOne(bot: Bot, now: number)
 			if bot.airJumps > 0 and now >= bot.jumpCd then
 				bot.airJumps -= 1
 				bot.jumpCd = now + 0.35
-				root.AssemblyLinearVelocity = Vector3.new(v.X, MV.DoubleJump, 0)
+				root.AssemblyLinearVelocity = Vector3.new(v.X, JobConfig.airJumpVel(bot.job, MV.DoubleJump), 0)
 			elseif not bot.usedRecover and (rel.Y < 2 or math.abs(rel.X) > half + 6) then
 				bot.usedRecover = true
 				self:_attack(bot, "recover", f.facing)

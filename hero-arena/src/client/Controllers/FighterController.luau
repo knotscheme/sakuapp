@@ -494,9 +494,19 @@ function FC:_jumpRequest()
 	if air and now - self.lastJump > 0.18 and self.airJumps > 0 then
 		self.airJumps -= 1
 		local v = root.AssemblyLinearVelocity
-		root.AssemblyLinearVelocity = Vector3.new(v.X, MV.DoubleJump, 0)
-		self.ctx.fx:play("jump", 1.2, 0.6)
-		pcall(Pose.flip, player.Character, 0.42, 1)
+		local job = self.ctx.state.job
+		root.AssemblyLinearVelocity = Vector3.new(v.X, JobConfig.airJumpVel(job, MV.DoubleJump), 0)
+		local jc = JobConfig.get(job)
+		if jc and jc.Float then
+			-- ふわふわ ジャンプ：ぽふっと 星の けむり
+			self.ctx.fx:play("jump", 1.5, 0.5)
+			pcall(function()
+				self.ctx.fx:floatPuff(player.Character, jc.Color)
+			end)
+		else
+			self.ctx.fx:play("jump", 1.2, 0.6)
+			pcall(Pose.flip, player.Character, 0.42, 1)
+		end
 	elseif not air and now - self.lastJump > 0.18 then
 		self.ctx.fx:play("jump", 1, 0.4)
 	end
@@ -682,6 +692,12 @@ function FC:_physics(dt: number)
 	elseif self.down and hum.FloorMaterial == Enum.Material.Air and v.Y < 10 and v.Y > -MV.FastFall then
 		-- 早おち
 		v = Vector3.new(v.X, -MV.FastFall, 0)
+	else
+		-- ふわふわ タイプは ゆっくり おちる
+		local jc = JobConfig.get(self.ctx.state.job)
+		if jc and jc.Float and hum.FloorMaterial == Enum.Material.Air and v.Y < -jc.Float then
+			v = Vector3.new(v.X, math.max(v.Y, -jc.Float), 0)
+		end
 	end
 	-- 平面に しばる
 	if math.abs(p.Z - self.center.Z) > 0.05 or math.abs(v.Z) > 0.01 then
