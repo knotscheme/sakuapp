@@ -842,5 +842,35 @@ do
 	task.wait(0.1)
 end
 
+-- ことば（多言語）：翻訳表と Lang
+do
+	local LS = game:GetService("LocalizationService")
+	local tbl = LS:FindFirstChild("Game")
+	check("loc table exists", tbl ~= nil and tbl:IsA("LocalizationTable"))
+	check("loc table many entries", tbl and #tbl:GetEntries() > 600, tbl and #tbl:GetEntries())
+	local okT, en = pcall(function()
+		return LS:GetTranslatorForLocaleAsync("en-us")
+	end)
+	check("en translator", okT and en ~= nil, en)
+	if okT and en then
+		check("en lobby", en:Translate(game, "ロビー") == "Lobby", en:Translate(game, "ロビー"))
+		check("en multiline", string.find(en:Translate(game, "ROOM %d\n空き"), "Open", 1, true) ~= nil, en:Translate(game, "ROOM %d\n空き"))
+		local Lang = require(game:GetService("ReplicatedStorage").Shared.Lang)
+		check("lang server passthrough", Lang.f("ROOM %d を作る", 3) == "ROOM 3 を作る")
+		Lang.setTranslator(en)
+		check("lang f", Lang.f("ROOM %d を作る", 3) == "Create ROOM 3", Lang.f("ROOM %d を作る", 3))
+		check("lang f name arg", Lang.f("%sが%sをKO！", "ゼータ", "ビースト兵") == "Zeta KO'd Beast Trooper!", Lang.f("%sが%sをKO！", "ゼータ", "ビースト兵"))
+		check("lang name pattern", Lang.name("フレイム兵") == "Flame Trooper" and Lang.name("練習人形3") == "Training Dummy 3", Lang.name("フレイム兵"))
+		check("lang raid title", Lang.name("レイド：ギガ・ロック") == "Raid: Giga Rock", Lang.name("レイド：ギガ・ロック"))
+		check("lang unknown kept", Lang.t("PlayerName123") == "PlayerName123")
+		Lang.setTranslator(nil)
+		check("lang reset", Lang.t("ロビー") == "ロビー")
+	end
+	local okE, es = pcall(function()
+		return LS:GetTranslatorForLocaleAsync("es-es")
+	end)
+	check("es not empty", okE and es and es:Translate(game, "ロビー") ~= "", okE and es and es:Translate(game, "ロビー"))
+end
+
 table.insert(L, 1, ("fails=%d"):format(fails))
 return table.concat(L, "\n")

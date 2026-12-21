@@ -1,0 +1,635 @@
+# 日本語 || English   （\n は 改行。%d %s などは 同じ数・同じ順で）
+%s に変異！ || Mutated into %s!
+ROOM %d を作ったよ！ 友だちを待とう || ROOM %d created! Wait for your friends
+ROOM %d に入った！「準備OK」を押してね || Joined ROOM %d! Press "Ready"
+報酬コイン +%d || Reward coins +%d
+オーラをゲット！ || Aura unlocked!
+レイドの仲間を探しています… || Looking for raid teammates…
+暴走！ || RAMPAGE!
+ROOM %d\n空き || ROOM %d\nOpen
+ROOM %d\n対戦中 || ROOM %d\nIn battle
+ROOM %d\n募集中 %d/%d || ROOM %d\nRecruiting %d/%d
+ロビー || Lobby
+OUT…  %s位 || OUT…  #%s
+天井！ ★5を選んでもらう || Pity! Pick a ★5
+1回引く || Pull x1
+10連引く || Pull x10
+10連は★3以上が1つ必ず出る || x10 always includes a ★3 or higher
+確率 || Rates
+図鑑 || Collection
+履歴 || History
+コインだけで引けます（Robuxでは買えません） || Coins only (cannot be bought with Robux)
+★5  ピックアップ  %.0f%% || ★5  Featured  %.0f%%
+あなたが%sになると… || If you become %s…
+天井まで あと%d回（★5が選べる） || %d more pulls to pity (pick any ★5)
+天井に到達！ || Pity reached!
+1日1回 無料で引く！ || Free pull once a day!
+無料は また明日 || Free pull again tomorrow
+★3以上 確定 || ★3+ guaranteed
+初回半額！ || First time half price!
+コインが足りないよ || Not enough coins
+無料は また明日！ || Next free pull tomorrow!
+読みこみ中… || Loading…
+まだ天井じゃないよ || Pity not reached yet
+コインが足りないよ（試合やクエストでためよう） || Not enough coins (earn more in matches and quests)
+できなかった || Couldn't do that
+未確認の変異体を検知！ || Unknown mutant detected!
+▲ あなたの姿 || ▲ Your look
+スキップ ▶▶ || Skip ▶▶
+もう1回 || Again
+メタリックカラーが開いた！ || Metallic color unlocked!
+あなたは%sに変異した！ || You mutated into %s!
++%d コイン || +%d coins
+もう10連（%d） || x10 again (%d)
+もう1回（%d） || x1 again (%d)
+メタリック解放！ || Metallic unlocked!
+ダブり → +%d コイン || Duplicate → +%d coins
+ミュータント || Mutant
+オーラ || Aura
+KO演出 || KO effect
+背中 || Back
+ヒット || Hit
+軌跡 || Trail
+頭 || Head
+称号 || Title
+コイン || Coins
+バッジ || Badge
+提供割合（確率） || Drop rates
+%s %s  合計 %.1f%% || %s %s  Total %.1f%%
+10連は最後の1回が★3以上を保証。\n★5が%d回出ないと、好きな★5を選んでもらえる（天井）。 || The last pull of a x10 is ★3 or higher.\nIf no ★5 appears in %d pulls, you pick any ★5 (pity).
+履歴（最近30回） || History (last 30)
+まだ引いていないよ || No pulls yet
+天井！ 好きな★5を選ぼう || Pity! Pick any ★5
+%s をもらう || Get %s
+図鑑  %d / %d || Collection  %d / %d
+装備中 || Equipped
+ガチャで手に入るよ || Get it from the gacha
+%sが%sに変異した！ ★5 || %s mutated into %s! ★5
+日替わりレイド || Daily Raid
+今日のボス || Today's boss
+次のボスまで || Next boss in
+メダル交換 || Medal shop
+5日クリアで +%dコイン ＋ %dメダル || Clear 5 days: +%d coins + %d medals
+4人まで いっしょに挑める（足りない分はNPC） || Up to 4 players (NPCs fill empty slots)
+レイドに挑む！ || Start raid!
+%s ・ HP半分で暴走 || %s ・ Rampages at half HP
+明日：%s || Tomorrow: %s
+今日はクリア済み！ もう一度挑むとメダルがもらえるよ || Cleared today! Play again to earn medals
+今日の初クリア：+%dコイン ＋ %dメダル || First clear today: +%d coins + %d medals
+週のチャレンジ  %d / %d || Weekly challenge  %d / %d
+  達成！ ||   Done!
+ベスト評価：%s || Best grade: %s
+評価は S・A・B（ダメージ・やられた回数） || Grades S/A/B (damage and times KO'd)
+仲間を探しています… %d/%d || Finding teammates… %d/%d
+  あと%d秒 ||   %ds left
+やめる || Cancel
+前のステージをクリアしよう || Clear the previous stage first
+ガチャでこのキャラを手に入れると遊べるよ || Get this character from the gacha to play
+そのステージはないよ || That stage doesn't exist
+今は混んでいるよ。少し待ってね || It's busy right now. Please wait a moment
+試合中はできないよ || Can't do that during a match
+読みこみ中… 少し待ってね || Loading… please wait
+その部屋はもう使われているよ || That room is already in use
+満員！ || Full!
+その部屋には まだだれもいないよ || Nobody is in that room yet
+みんなが「準備OK」になるまで待ってね || Wait until everyone is "Ready"
+あと1人必要だよ（NPCでうめるなら1人でもOK） || Need 1 more player (or fill with NPCs to play solo)
+会場がいっぱい。少し待ってね || All arenas are full. Please wait
+レイドメダルが足りないよ || Not enough raid medals
+ちょっと待ってね || Hold on a moment
+通信がうまくいかなかった || Connection problem
+ストーリー || Story
+レイド || Raid
+タイプ || Type
+部屋 || Rooms
+ガチャ || Gacha
+ショップ || Shop
+設定 || Settings
+A / D … 移動\nSpace … ジャンプ（空中でもう1回）\nJ / 左クリック … 攻撃（連打で3段）\nA/D をはじいてすぐ J … スマッシュ\nA/D を2回押す … ダッシュ（スタミナ）\nK / 右クリック … 必殺（連打で3段）\nW を押しながら … 上わざ／復帰\nS … 足場から下りる・速落ち\nL / Q … 奥義（ゲージMAXで） || A / D … Move\nSpace … Jump (once more in the air)\nJ / Left click … Attack (tap for 3 hits)\nTap A/D then J … Smash\nA/D twice … Dash (uses stamina)\nK / Right click … Special (tap for 3 hits)\nHold W … Up move / recovery\nS … Drop through / fast fall\nL / Q … Ultimate (when the gauge is MAX)
+変異タイプを選ぶ || Choose your mutation
+あなた || You
+奥義  %s || Ultimate  %s
+タップで変身 || Tap to transform
+★5ガチャで出る！ ▶ || From the ★5 gacha! ▶
+%s で解放！ || Unlock: %s
+まだ使えない || Locked
+ストーリーに「%s編」が追加！ || New story added: "%s Chapter"!
+今のタイプ || Current type
+空き || Open
+募集中 || Recruiting
+対戦中 || In battle
+部屋を選ぶ || Choose a room
+作る || Create
+部屋を作る || Create a room
+ステージ || Stage
+ランダム || Random
+人数 || Players
+2人 || 2 players
+3人 || 3 players
+4人 || 4 players
+空いた席 || Empty seats
+NPCでうめる || Fill with NPCs
+人だけ || Players only
+この部屋を作る || Create this room
+ROOM %d を作る || Create ROOM %d
+だれもいないよ。部屋を作ろう！ || No one here yet. Create a room!
+NPCあり || With NPCs
+入っている || Joined
+満員 || Full
+入る || Join
+スタート！ || Start!
+部屋をぬける || Leave room
+対戦中… || In battle…
+みんなを待っている… || Waiting for everyone…
+準備やめる || Not ready
+準備OK！ || Ready!
+ミュータント ガチャ || Mutant Gacha
+ROOM %d を開く || Open ROOM %d
+オーラショップ（見た目だけ） || Aura Shop (cosmetic only)
+レイド限定 || Raid exclusive
+つける || Equip
+遊び方 || How to play
+コードを入力 || Enter code
+ミュータントが全部使えるようになった！ || All mutants unlocked!
+そのコードは使えないよ || That code doesn't work
+左のスティックで移動\nジャンプボタンでジャンプ（空中でもう1回）\n攻撃／必殺ボタン（連打で3段）\nスティックを横にはじいて すぐ攻撃でスマッシュ！\n同じ向きに2回はじくとダッシュ（スタミナを使う）\nスティックを上にたおしながら押すと上わざ・復帰\n必殺ボタンを長押し … タメ攻撃（フレイム・ロック・シャドウ・ボルト） || Left stick to move\nJump button to jump (once more in the air)\nAttack / Special buttons (tap for 3 hits)\nFlick the stick sideways, then attack to Smash!\nFlick twice the same way to dash (uses stamina)\nHold the stick up and press for up moves / recovery\nHold Special … Charge attack (Flame, Rock, Shadow, Volt)
+A / D … 移動　Space … ジャンプ\nJ・左クリック … 攻撃（連打で3段）\nA/D をはじいてすぐ J … スマッシュ\nK・右クリック … 必殺（長押しでタメ攻撃）\nW を押しながら … 上わざ・復帰\nS … 足場を下りる || A / D … Move　Space … Jump\nJ / Left click … Attack (tap for 3 hits)\nTap A/D then J … Smash\nK / Right click … Special (hold to charge)\nHold W … Up move / recovery\nS … Drop through platforms
+当てて%をためろ！ || Land hits to raise their %!
+攻撃を当てると相手の%がたまる。\n%が高いほど、遠くへふっとぶよ！ || Hitting a rival raises their %.\nThe higher the %, the farther they fly!
+場外へふっとばせ！ || Launch them off the stage!
+ステージの外までふっとばせばKO！\n自分も落ちないように空中ジャンプで戻ろう。 || Knock them off the stage for a KO!\nUse your air jump to get back so you don't fall.
+操作 || Controls
+奥義で一発逆転！ || Turn it around with your Ultimate!
+ゲージがMAXで奥義ボタンが光る！\n左の「部屋」から部屋を作って友だちと対戦しよう。 || When the gauge is MAX, the Ultimate button glows!\nCreate a room from "Rooms" on the left and battle your friends.
+ゲージがMAXになったら L（Q）で奥義！\n左の「部屋」から部屋を作って友だちと対戦しよう。 || When the gauge is MAX, press L (Q) for your Ultimate!\nCreate a room from "Rooms" on the left and battle your friends.
+次へ ▶ || Next ▶
+始める！ || Let's go!
+クエスト || Quests
+実績 || Achievements
+もらう || Claim
+エモート || Emotes
+マグネ || Magne
+クリア 0 / 7 || Cleared 0 / 7
+仲間 || Ally
+敵 || Enemy
+タップで次へ ▶ || Tap to continue ▶
+戦う！ || Fight!
+タイプを見る || View type
+クリア %d / 7 || Cleared %d / 7
+★5キャラの特別ストーリー！ ステージ3で +%d、ステージ7で +%d コイン || Special ★5 story! +%d coins at Stage 3, +%d coins at Stage 7
+ステージ3で%s、ステージ7で%sが仲間になる！ || %s joins at Stage 3, %s joins at Stage 7!
+ステージ %d 「%s」 || Stage %d "%s"
+クリア済み（もう一度遊べるよ） || Cleared (you can play again)
+クリアで%sが仲間に！ || Clear it and %s joins you!
+クリアでボーナス +%d コイン！ || Clear bonus +%d coins!
+初めてのクリアでコイン || Coins for your first clear
+ステージ %s クリア！ || Stage %s clear!
+コイン +%d ゲット！ || Got +%d coins!
+くっ…負けた。でも次は勝つ！ もう一回挑もう！ || Ugh… I lost. But I'll win next time! Let's try again!
+次へ || Next
+%s  ステージ %s「%s」 || %s  Stage %s "%s"
+%s  ステージ %s || %s  Stage %s
+コイン +%d || Coins +%d
+クリア済みのステージ || Cleared stage
+%sが仲間になった！ || %s joined your team!
+おしい！ もう一度挑戦しよう || So close! Try again
+奥義ボタンが使える！ || Ultimate ready!
+奥義OK！ Lキーで放て！ || Ultimate ready! Press L!
+タイムアップ || Time up
+決着 || Finished
+KO %d ／ 落ち %d || KO %d ／ Falls %d
++%d メダル || +%d medals
+今日の初クリア！ || First clear today!
+週のチャレンジ達成！ || Weekly challenge complete!
+ボスのHPを%d%%けずった || Dealt %d%% of the boss's HP
+ダメージ %d || Damage %d
+%sが%sをKO！ || %s KO'd %s!
+%sが場外へ… || %s fell off the stage…
+ミュータント・ブロウル || MUTANT BRAWL
+攻撃ボタン連打で3段コンボ！ || Tap Attack for a 3-hit combo!
+スティックをはじいて すぐ攻撃でスマッシュ！ || Flick the stick, then attack to Smash!
+%が高いほど遠くへふっとぶ || The higher the %, the farther they fly
+空中で攻撃するとピタッと止まれる || Attacking in the air stops you in place
+ゲージがMAXで奥義！ || Ultimate when the gauge is MAX!
+勝ち || Win
+データを読みこみ中です。少し待ってから もう一度入ってね。 || Loading your data. Please wait a moment and join again.
+レイド：%s || Raid: %s
+★5 ギャラクシー 出現中！ || ★5 Galaxy now available!
+日替わり || Daily
+なし || None
+トキシック || Toxic
+スパーク || Spark
+フロスト || Frost
+インフェルノ || Inferno
+ボルテージ || Voltage
+ヴォイド || Void
+ギャラクシー || Galaxy
+シャドウ フレイム || Shadow Flame
+アースクエイク || Earthquake
+グレイシャー || Glacier
+ヌル・コア || Null Core
+プリズム || Prism
+かかってこい || Bring it on
+ガッツポーズ || Victory pose
+よゆう || Too easy
+ナイス！ || Nice!
+ありがとう || Thanks
+ごめん！ || Sorry!
+わはは || Ha ha
+すごい！ || Awesome!
+むかっ || Grr
+えーん || Waah
+ノーマル || Normal
+レア || Rare
+エピック || Epic
+レジェンド || Legend
+宇宙の変異。わく星をあやつる目玉キャラ || A cosmic mutation. The star character who controls planets
+シャドウ || Shadow
+影の変異。分身といっしょに攻める || A shadow mutation. Attacks together with a clone
+ギャラクシー オーラ || Galaxy Aura
+星くずが回るガチャ限定オーラ || Gacha-only aura of swirling stardust
+黒い炎がゆらめくガチャ限定オーラ || Gacha-only aura of flickering black flames
+KO花火 || KO Fireworks
+KOすると大きな花火が上がる || Big fireworks burst when you KO
+KO メテオ || KO Meteor
+KOするといん石が落ちてくる || A meteor falls when you KO
+KO サンダー || KO Thunder
+KOすると大きな雷が落ちる || Big lightning strikes when you KO
+メカ ウイング || Mecha Wings
+背中に光るメカの羽 || Glowing mecha wings on your back
+ヒーロー マント || Hero Cape
+背中に赤いマント || A red cape on your back
+ジェット パック || Jetpack
+背中から炎がふき出す || Flames blast from your back
+スター ヒット || Star Hit
+当てると星が飛びちる || Stars fly when you land a hit
+ハート ヒット || Heart Hit
+当てるとハートが飛びちる || Hearts fly when you land a hit
+さくらヒット || Sakura Hit
+当てると さくらが舞う || Cherry blossoms dance when you land a hit
+にじの軌跡 || Rainbow Trail
+動くと にじが残る || Leave a rainbow as you move
+ミュータント ヘルメット || Mutant Helmet
+トゲトゲのヘルメット || A spiky helmet
+ヒーロー マスク || Hero Mask
+目もとをかくすマスク || A mask that hides your eyes
+称号「エース」 || Title "Ace"
+エース || Ace
+名前の上に称号が出る || Shows a title above your name
+称号「ラボの王」 || Title "Lab King"
+ラボの王 || Lab King
+称号「ラッキー」 || Title "Lucky"
+ラッキー || Lucky
+コイン 20 || 20 coins
+コインがもらえる || Get coins
+コイン 40 || 40 coins
+コイン 100 || 100 coins
+ラボ バッジ || Lab Badge
+名前の横にバッジがつく || Adds a badge next to your name
+ゼータ || Zeta
+ミュウ || Myu
+ガロン || Garon
+リリス || Lilith
+ボルト || Volt
+ベノム || Venom
+ノヴァ || Nova
+カイ || Kai
+ビースト || Beast
+けものの変異。のびるツメでリーチが長く、使いやすい || A beast mutation. Long reach with stretching claws. Easy to use
+ひっかき || Scratch
+逆手ひっかき || Backhand Scratch
+回しげり || Spin Kick
+回転クロー || Spinning Claw
+大地さき || Earth Splitter
+ビッグクロー || Big Claw
+クローアッパー || Claw Upper
+とびかかり || Pounce
+ビースト・ラッシュ || Beast Rush
+ワイルドジャンプ || Wild Jump
+フレイム || Flame
+炎の変異。はなれて火の玉、近づかれたら大爆発。必殺長押しでタメ攻撃 || A fire mutation. Fireballs from afar, a big blast up close. Hold Special to charge
+ひのこ || Ember
+ひのこ・れんだ || Ember Flurry
+火炎キック || Blaze Kick
+炎アッパー || Flame Upper
+大爆発 || Big Blast
+フレイムバースト || Flame Burst
+炎の柱 || Fire Pillar
+ファイアボール || Fireball
+フレア・チャージ || Flare Charge
+メテオ・インフェルノ || Meteor Inferno
+ジェットフレイム || Jet Flame
+マグネット || Magnet
+磁力の変異。相手を引きよせて、はじき飛ばす || A magnetic mutation. Pulls rivals in, then blasts them away
+マグネパンチ || Magne Punch
+マグネストレート || Magne Straight
+マグネキック || Magne Kick
+マグネスマッシュ || Magne Smash
+フル反発 || Full Repel
+反発ブラスト || Repel Blast
+マグネアッパー || Magne Upper
+マグネプル || Magne Pull
+グラビティ・クラッシュ || Gravity Crush
+マグネリフト || Magne Lift
+プラント || Plant
+植物の変異。ツタが長くのびて、はなれた相手もつかまえる || A plant mutation. Long vines grab rivals even from far away
+ビーストのストーリー3をクリア || Clear Beast Story 3
+ツタ ムチ || Vine Whip
+ツタムチ・返し || Vine Whip Return
+葉っぱげり || Leaf Kick
+ローズ ウィップ || Rose Whip
+ツタ アッパー || Vine Upper
+ツタ キャッチ || Vine Catch
+いばら スピン || Thorn Spin
+大輪 ブルーム || Grand Bloom
+ツタ ロープ || Vine Rope
+フォレスト・バインド || Forest Bind
+ロック || Rock
+岩の変異。重くて飛ばされにくい。一発がとにかく重い。必殺長押しでタメ攻撃 || A rock mutation. Heavy and hard to launch. Every hit is huge. Hold Special to charge
+ビーストのストーリー7をクリア || Clear Beast Story 7
+岩パンチ || Rock Punch
+岩ストレート || Rock Straight
+ロック ハンマー || Rock Hammer
+ボルダー タックル || Boulder Tackle
+岩つき上げ || Rock Uppercut
+岩投げ || Rock Throw
+グランド パンチ || Ground Punch
+地われ || Ground Crack
+マグマ ジャンプ || Magma Jump
+ため岩パンチ || Charged Rock Punch
+メテオ・クエイク || Meteor Quake
+アイス || Ice
+氷の変異。とがった氷を飛ばす。遠くからじわじわ攻める || An ice mutation. Shoots sharp ice and wears rivals down from afar
+フレイムのストーリー3をクリア || Clear Flame Story 3
+つらら つき || Icicle Jab
+つらら ぎり || Icicle Slash
+アイス キック || Ice Kick
+氷河ブラスト || Glacier Blast
+氷の柱 || Ice Pillar
+アイス シャード || Ice Shard
+フロスト アッパー || Frost Upper
+ダイヤモンド ダスト || Diamond Dust
+アイス リフト || Ice Lift
+アブソリュート・ゼロ || Absolute Zero
+電気の変異。とても速い。いなずまのように飛びこむ。必殺長押しでタメ攻撃 || An electric mutation. Super fast, dives in like lightning. Hold Special to charge
+フレイムのストーリー7をクリア || Clear Flame Story 7
+電げきジャブ || Shock Jab
+電げきストレート || Shock Straight
+いなずま げり || Lightning Kick
+ボルト タックル || Volt Tackle
+サンダー アッパー || Thunder Upper
+スパーク ダッシュ || Spark Dash
+プラズマ スピン || Plasma Spin
+雷落とし || Thunder Drop
+ライトニング ジャンプ || Lightning Jump
+ディスチャージ || Discharge
+ギガ・サンダーボルト || Giga Thunderbolt
+スライム || Slime
+ねばねばの変異。のびる腕でつかまえ、ベトベト玉でぶつける || A sticky mutation. Grabs with stretchy arms and throws goo balls
+マグネットのストーリー3をクリア || Clear Magnet Story 3
+ぷにぷに パンチ || Squishy Punch
+びよーん パンチ || Stretchy Punch
+ボヨン キック || Boing Kick
+スライム プレス || Slime Press
+ぐにゅっと アッパー || Squish Upper
+ベトベト玉 || Goo Ball
+のびーる キャッチ || Stretch Catch
+ビッグ ボヨヨン || Big Boing
+トランポリン || Trampoline
+スライム・タイダルウェーブ || Slime Tidal Wave
+ウインド || Wind
+風の変異。軽くてよく飛ぶ。必殺の風で相手を遠くへ押し出す || A wind mutation. Light and floaty. Special winds push rivals far away
+マグネットのストーリー7をクリア || Clear Magnet Story 7
+風切り || Wind Cutter
+風切り・返し || Wind Cutter Return
+せんぷうげり || Whirlwind Kick
+ガスト ブラスト || Gust Blast
+たつまきアッパー || Tornado Upper
+ガスト ウォール || Gust Wall
+エア カッター || Air Cutter
+ハリケーン || Hurricane
+空とび || Sky Leap
+テンペスト・ストーム || Tempest Storm
+宇宙の変異。わく星といん石をあやつり、遠くから攻める。空中で5回ふわふわジャンプ || A cosmic mutation. Controls planets and meteors to attack from afar. Floats with 5 air jumps
+ガチャ（★5）で手に入る || Get it from the gacha (★5)
+スター パンチ || Star Punch
+スター ストレート || Star Straight
+コメット キック || Comet Kick
+ワープ ストライク || Warp Strike
+スター アッパー || Star Upper
+プラネット ショット || Planet Shot
+メテオ ショット || Meteor Shot
+ビッグ スター || Big Star
+グラビティ ジャンプ || Gravity Jump
+スーパーノヴァ || Supernova
+影の変異。とても速く、影の分身といっしょに攻める。必殺長押しでタメ攻撃 || A shadow mutation. Very fast, attacks with a shadow clone. Hold Special to charge
+影ぎり || Shadow Slash
+影ぎり・返し || Shadow Slash Return
+やみげり || Dark Kick
+影つらぬき || Shadow Pierce
+シャドウ アッパー || Shadow Upper
+シャドウ ステップ || Shadow Step
+分身スピン || Clone Spin
+やみのツメ || Dark Claw
+影わたり || Shadow Walk
+やみの一せん || Dark Flash
+ナイトメア・パレード || Nightmare Parade
+試合に出る || Play matches
+1位になる || Win 1st place
+KOする || Get KOs
+ストーリーを進める || Progress the story
+ミュータントを集める || Collect mutants
+ギガ・ロック || Giga Rock
+岩の王 || King of Rock
+空から岩が落ちてくる！ 赤い丸からにげよう || Rocks fall from the sky! Get out of the red circles
+ギガ・アイス || Giga Ice
+氷の女王 || Ice Queen
+足もとから氷のトゲ！ 赤い地面からはなれよう || Ice spikes from below! Stay off the red ground
+ヌル・メカ || Null Mecha
+なぞの機械ミュータント || A mysterious machine mutant
+HPが半分で暴走！ レーザーはジャンプでよけよう || Rampages at half HP! Jump over the lasers
+ミュータジェン研究所 || Mutagen Lab
+ネオン街の屋上 || Neon City Rooftop
+クリスタル鉱山 || Crystal Mine
+研究所の訓練室 || Lab Training Room
+Dr.ヌル || Dr. Null
+ビースト編 || Beast Chapter
+野生の目ざめ || Wild Awakening
+目ざめ || Awakening
+…ここはどこだ？ 手からツメがのびてる！？ || …Where am I? Claws are growing from my hands!?
+ほう、ビースト実験体が目をさましたか。警びのミュータントよ、つかまえろ！ || Oh? The Beast subject is awake. Guards, catch it!
+この力…にげるなら今だ！ || This power… now's my chance to escape!
+研究所のろうか || Lab Hallway
+マグネ兵 || Magne Trooper
+待て！ ここから先へは行かせない！ || Halt! You won't get past here!
+どいてくれ。きみと戦う理由はないんだ！ || Move aside. I have no reason to fight you!
+出口はこの先の温室だ！ || The exit is through the greenhouse ahead!
+ガラスの温室 || Glass Greenhouse
+だれ？ わたしのツタにさわったら許さないから！ || Who's there? Touch my vines and you're in trouble!
+落ち着いて！ ぼくもここからにげたいだけなんだ！ || Calm down! I just want to get out of here too!
+プラント「…あなた、悪い人じゃないのね。いっしょに行くわ！」 || Plant: "…You're not a bad person, are you? I'll come with you!"
+…あなた、悪い人じゃないのね。いっしょに行くわ！ || …You're not a bad person, are you? I'll come with you!
+夜のビルの上 || Night Rooftops
+ボルト兵 || Volt Trooper
+Dr.ヌルさまの命令だ。にがさないぞ！ || Orders from Dr. Null. You're not getting away!
+速い相手よ！ よく見て！ || This one's fast! Watch closely!
+街の下にひみつの道があるみたい。 || Looks like there's a secret path under the city.
+地下の通路 || Underground Passage
+二人でかかれ！ 実験体を取り返すのだ！ || Get them together! Bring back the subject!
+二人でも負けない！ || Even two of you won't beat me!
+ずっと奥からゴゴゴ…と音がする。 || A rumbling sound comes from deep inside…
+風の塔 || Wind Tower
+ウインド兵 || Wind Trooper
+この先はヌル研究所の本部だ。ふき飛ばしてやる！ || Null Lab HQ is ahead. I'll blow you away!
+おれのツメは風より速い！ || My claws are faster than the wind!
+本部の前に大きな岩の門番がいる… || A huge rock gatekeeper stands before HQ…
+岩の門番 || Rock Gatekeeper
+ここを通りたければ、おれをたおしていけ。 || If you want to pass, you'll have to beat me.
+ロックよ、その実験体をつぶせ！ || Rock, crush that subject!
+きみもあやつられているんだろ？ 目をさませ！ || You're being controlled too, right? Wake up!
+ロック「…目がさめた。ヌルの好きにはさせん。力を貸そう」 || Rock: "…I'm awake now. I won't let Null have his way. I'll lend you my strength."
+…目がさめた。ヌルの好きにはさせん。力を貸そう || …I'm awake now. I won't let Null have his way. I'll lend you my strength.
+フレイム編 || Flame Chapter
+炎の反ぎゃく || Flame Rebellion
+燃える実験室 || Burning Lab
+熱い…体が燃えてる！ でも苦しくない！ || Hot… my body's on fire! But it doesn't hurt!
+フレイム実験体が暴走した！ しずめろ！ || The Flame subject is out of control! Stop it!
+この炎でヌルの計画を燃やしてやる！ || I'll burn Null's plans with this fire!
+けむりの中 || In the Smoke
+スライム兵 || Slime Trooper
+ベトベトで炎を消してやる～！ || I'll put out your fire with goo~!
+やってみろ！ || Try it!
+冷たい風がふいてくる…冷とう室だ。 || A cold wind is blowing… it's the freezer room.
+冷とう室 || Freezer Room
+炎の子？ ここはわたしの部屋。とけるのはあなたよ。 || A fire kid? This is my room. You're the one who'll melt.
+氷と炎、勝負だ！ || Ice versus fire, let's go!
+アイス「熱い人ね…きらいじゃないわ。わたしも手を貸す」 || Ice: "You're a hot-blooded one… I don't mind. I'll help you too."
+熱い人ね…きらいじゃないわ。わたしも手を貸す || You're a hot-blooded one… I don't mind. I'll help you too.
+火花の屋上 || Sparking Rooftop
+にげてもむだだ。引きよせてやる！ || Running is useless. I'll pull you in!
+引きよせられたら すぐ攻撃よ！ || Attack right after you get pulled in!
+空にいなずまが走った… || Lightning flashed across the sky…
+打ち捨てられた工場 || Abandoned Factory
+二人がかりでおさえこめ！ || Hold it down together!
+まとめて燃やしてやる！ || I'll burn you both!
+工場の屋上からビリビリ音がする。 || Crackling sounds from the factory roof.
+雷雲の中 || Inside the Thundercloud
+ロック兵 || Rock Trooper
+重い一発をくらえ！ || Take this heavy blow!
+おそい おそい！ || Too slow, too slow!
+いなずまの中から だれかが来る！ || Someone's coming out of the lightning!
+いなずまの王 || Lightning King
+おれはヌル研究所 最速のミュータント。ついてこられるか？ || I'm the fastest mutant in Null Lab. Can you keep up?
+炎は雷にも負けない！ || Fire won't lose to lightning!
+ボルト「…負けたよ。おまえ、本当に速いな。おれも仲間に入れてくれ」 || Volt: "…I lost. You're really fast. Let me join your team."
+…負けたよ。おまえ、本当に速いな。おれも仲間に入れてくれ || …I lost. You're really fast. Let me join your team.
+マグネット編 || Magnet Chapter
+磁界の決意 || Magnetic Resolve
+磁力の目ざめ || Magnetic Awakening
+鉄が全部 手にすいついてくる…！ || All the metal is sticking to my hands…!
+マグネット実験体、おとなしくケースに戻れ！ || Magnet subject, get back in your case!
+引きよせて、はじき飛ばす…これがぼくの力！ || Pull in, then blast away… that's my power!
+ベルトコンベア || Conveyor Belt
+電気で磁力をくるわせてやる！ || I'll scramble your magnetism with electricity!
+くるうのは そっちだ！ || You're the one who'll get scrambled!
+ゆかがぬるぬるしている…？ || The floor is slimy…?
+ぬるぬるタンク || Slime Tank
+ぷるるん！ ここはぼくのタンクだよ。帰って帰って～！ || Wobble! This is my tank. Go home, go home~!
+きみもここに とじこめられているの？ || Are you trapped in here too?
+スライム「やっと外に出られる！ ぼくもいっしょに行く～！」 || Slime: "Finally I can get out! I'm coming with you~!"
+やっと外に出られる！ ぼくもいっしょに行く～！ || Finally I can get out! I'm coming with you~!
+ネオンの屋上 || Neon Rooftop
+ビースト兵 || Beast Trooper
+ツメでひっかいてやる！ || I'll scratch you with my claws!
+近づいてきたら はじき飛ばそ～！ || If you come close, I'll blast you away~!
+どこかで風がうなっている… || Wind is howling somewhere…
+こわれた発電所 || Broken Power Plant
+炎と氷のコンビだ。のがれられまい！ || A fire and ice combo. You can't escape!
+二人とも引きよせて まとめてはじく！ || I'll pull you both in and blast you together!
+上へ…あらしの中心へ向かおう。 || Up… let's head to the eye of the storm.
+あらしの前 || Before the Storm
+プラント兵 || Plant Trooper
+ツタでつかまえてあげる！ || I'll catch you with my vines!
+引っぱり合いなら負けない！ || I won't lose a tug-of-war!
+空がうずをまいている！ || The sky is swirling!
+テンペスト || Tempest
+このあらしは わたしが起こしている。磁力で止められる？ || I'm the one making this storm. Can your magnetism stop it?
+ウインド、すべてふき飛ばせ！ || Wind, blow everything away!
+あらしの中心を引きよせる！ || I'll pull in the eye of the storm!
+ウインド「…静かな風が戻った。ありがとう。わたしも仲間よ」 || Wind: "…The calm breeze is back. Thank you. I'm on your team now."
+…静かな風が戻った。ありがとう。わたしも仲間よ || …The calm breeze is back. Thank you. I'm on your team now.
+ギャラクシー編 || Galaxy Chapter
+星くずの目ざめ || Stardust Awakening
+星を呼ぶ実験 || The Star-Calling Experiment
+体の中で星が回ってる…これがぼくの変異？ || Stars are spinning inside me… is this my mutation?
+宇宙の力をやどした実験体か。すばらしい！ はなすな、マグネ兵！ || A subject holding cosmic power. Wonderful! Don't let go, Magne Troopers!
+この力なら どこへでも飛んでいける！ || With this power, I can fly anywhere!
+無重力ブロック || Zero-G Block
+ウィンド兵 || Wind Trooper
+ふわふわ浮いても 風でふき飛ばしてやる！ || Float all you want, I'll blow you away!
+風より速く空をかけるさ！ || I'll race through the sky faster than the wind!
+上の階で星の光がもれてる… || Starlight is leaking from the floor above…
+天体ドーム || Star Dome
+ここは星を見る部屋。勝手に入る子は こおらせるわ。 || This room is for stargazing. I'll freeze anyone who barges in.
+ぼくも星が好きなんだ。戦いたくないけど…！ || I love stars too. I don't want to fight, but…!
+アイス「星が好きな人に悪い人はいないわね。道をあけるわ」 || Ice: "No one who loves stars can be bad. I'll let you through."
+星が好きな人に悪い人はいないわね。道をあけるわ || No one who loves stars can be bad. I'll let you through.
+いん石の雨 || Meteor Shower
+いん石なんか おれの岩ではじき返す！ || I'll knock meteors right back with my rocks!
+なら もっと大きい星を落とそうか！ || Then how about an even bigger star!
+ドームの下に ひみつのゲートがある… || There's a secret gate under the dome…
+宇宙ゲート || Space Gate
+ゲートを開けば宇宙の力はわしのもの。じゃまさせるな！ || Once the gate opens, cosmic power is mine. Don't let them interfere!
+その力は だれのものでもない！ || That power belongs to no one!
+ゲートの先から冷たい影がのびてくる… || A cold shadow stretches from beyond the gate…
+まっくらな回ろう || Pitch-Dark Corridor
+くらやみは おれのなわばりだ！ || The darkness is my turf!
+星の光で照らしてやる！ || I'll light it up with starlight!
+影の中から もう一人の★5が現れた！ || Another ★5 appears from the shadows!
+星と影 || Star and Shadow
+光のミュータントか。おまえがいると おれの影がうすくなる。 || A mutant of light, huh. With you around, my shadow fades.
+光と影は いっしょにあるものさ。勝負だ！ || Light and shadow go together. Let's fight!
+シャドウ「…いい光だ。ヌルを止めるまで、となりで見ていてやる」 || Shadow: "…Good light. I'll stay by your side until we stop Null."
+…いい光だ。ヌルを止めるまで、となりで見ていてやる || …Good light. I'll stay by your side until we stop Null.
+シャドウ編 || Shadow Chapter
+影の真実 || Truth of the Shadow
+影から生まれた || Born from Shadow
+…おれの影が、勝手に動く。 || …My shadow moves on its own.
+影の実験体がにげたぞ！ ライトをつけろ！ || The shadow subject escaped! Turn on the lights!
+ライトなどいらない。影が道を教えてくれる。 || I don't need lights. The shadows show me the way.
+真夜中のろうか || Midnight Hallway
+電気で照らせば影なんか消えるぜ！ || Light it up with electricity and shadows vanish!
+光が強いほど影もこくなる。 || The stronger the light, the darker the shadow.
+記録室に おれのひみつがある… || My secret is in the records room…
+記録室 || Records Room
+ここのファイルは わたしが守ってるの。帰って！ || I guard the files here. Go away!
+おれがだれなのか、知るまでは帰れない。 || I can't leave until I know who I am.
+プラント「…あなたも忘れさせられたのね。いっしょに調べましょ」 || Plant: "…They made you forget too. Let's find out together."
+…あなたも忘れさせられたのね。いっしょに調べましょ || …They made you forget too. Let's find out together.
+消されたファイル || Erased Files
+ファイルはわたさない！ 引きよせて とじこめる！ || You won't get the files! I'll pull you in and lock you up!
+影はつかめないぞ。 || You can't grab a shadow.
+ファイルには「実験体 No.0」…おれは最初のミュータントだった。 || The file says "Subject No.0"… I was the first mutant.
+影の町 || Shadow Town
+No.0め、思い出したか。もう一度ねむらせてやる！ || So No.0 remembers. I'll put you back to sleep!
+もう だれにも あやつられない。 || No one will control me again.
+夜空に星が一つ、こちらへ落ちてくる… || A single star is falling toward us from the night sky…
+あらしの屋上 || Stormy Rooftop
+影ごとふき飛ばしてやる！ || I'll blow you away, shadow and all!
+影は風では消えない。 || Wind can't erase a shadow.
+星の光をまとったミュータントが待っている。 || A mutant cloaked in starlight is waiting.
+影と星 || Shadow and Star
+きみがNo.0？ ヌルの計画を知ってるなら、ぼくに力を見せて！ || You're No.0? If you know Null's plan, show me your power!
+いいだろう。影の力、見せてやる。 || Fine. I'll show you the power of shadow.
+ギャラクシー「すごい…！ きみといっしょならヌルに勝てる。行こう！」 || Galaxy: "Amazing…! With you, we can beat Null. Let's go!"
+すごい…！ きみといっしょならヌルに勝てる。行こう！ || Amazing…! With you, we can beat Null. Let's go!
+ラボ メンバー || Lab Member
+◆ ラボ メンバー || ◆ Lab Member
+【エース】 || 【Ace】
+◆ 【エース】 || ◆ 【Ace】
+【ラボの王】 || 【Lab King】
+◆ 【ラボの王】 || ◆ 【Lab King】
+【ラッキー】 || 【Lucky】
+◆ 【ラッキー】 || ◆ 【Lucky】
+%s兵 || %s Trooper
+練習人形%s || Training Dummy %s

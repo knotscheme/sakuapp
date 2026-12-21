@@ -6,7 +6,9 @@
       "$path": "src/first"
     },
     "ReplicatedStorage": {
-      "Shared": { "$path": "src/shared" }
+      "Shared": {
+        "$path": "src/shared"
+      }
     },
     "ServerScriptService": {
       "$path": "src/server"
@@ -26,8 +28,16 @@
       "$properties": {
         "ClockTime": 14,
         "Brightness": 2.6,
-        "Ambient": [0.5, 0.5, 0.58],
-        "OutdoorAmbient": [0.6, 0.6, 0.68],
+        "Ambient": [
+          0.5,
+          0.5,
+          0.58
+        ],
+        "OutdoorAmbient": [
+          0.6,
+          0.6,
+          0.68
+        ],
         "GlobalShadows": true,
         "Technology": "ShadowMap",
         "EnvironmentDiffuseScale": 1,
@@ -35,23 +45,64 @@
       },
       "Atmosphere": {
         "$className": "Atmosphere",
-        "$properties": { "Density": 0.04, "Offset": 0, "Color": [0.78, 0.86, 1], "Decay": [0.6, 0.7, 0.95], "Glare": 0, "Haze": 0 }
+        "$properties": {
+          "Density": 0.04,
+          "Offset": 0,
+          "Color": [
+            0.78,
+            0.86,
+            1
+          ],
+          "Decay": [
+            0.6,
+            0.7,
+            0.95
+          ],
+          "Glare": 0,
+          "Haze": 0
+        }
       },
       "Bloom": {
         "$className": "BloomEffect",
-        "$properties": { "Intensity": 0.4, "Size": 24, "Threshold": 1.8 }
+        "$properties": {
+          "Intensity": 0.4,
+          "Size": 24,
+          "Threshold": 1.8
+        }
       },
       "Color": {
         "$className": "ColorCorrectionEffect",
-        "$properties": { "Brightness": 0.02, "Contrast": 0.08, "Saturation": 0.18 }
+        "$properties": {
+          "Brightness": 0.02,
+          "Contrast": 0.08,
+          "Saturation": 0.18
+        }
       },
-      "Sky": { "$className": "Sky", "$properties": { "SunAngularSize": 12 } }
+      "Sky": {
+        "$className": "Sky",
+        "$properties": {
+          "SunAngularSize": 12
+        }
+      }
     },
     "Players": {
-      "$properties": { "CharacterAutoLoads": true, "RespawnTime": 1 }
+      "$properties": {
+        "CharacterAutoLoads": true,
+        "RespawnTime": 1
+      }
     },
     "Workspace": {
-      "$properties": { "StreamingEnabled": false, "Gravity": 150, "FallenPartsDestroyHeight": -5000 }
+      "$properties": {
+        "StreamingEnabled": false,
+        "Gravity": 150,
+        "FallenPartsDestroyHeight": -5000
+      }
+    },
+    "LocalizationService": {
+      "$className": "LocalizationService",
+      "Game": {
+        "$path": "src/localization/Game.csv"
+      }
     }
   }
 }

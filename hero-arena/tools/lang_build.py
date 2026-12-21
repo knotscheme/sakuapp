@@ -1,0 +1,58 @@
+"""tools/lang/*.txt の 訳から src/localization/Game.csv（LocalizationTable）を 作る。
+使い方: python3 tools/lang_build.py   （足りない訳や %d のズレを 見つけたら 止まる）"""
+import csv, io, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lang_strings import collect
+
+LOCALES = ['en', 'es', 'pt', 'id', 'ko', 'zh-tw', 'zh-cn', 'th', 'fr', 'de', 'ru', 'tr']
+PH = re.compile(r'%[-+ #0]*\d*(?:\.\d+)?[sdif%]')
+# 画面に 出ない かけら（翻訳いらない）
+SKIP = {'兵', '練習人形', '%s', '%s ・ %s', '%s ・ %d/%d ・ %s', ' ・ '}
+
+def load(path, cols):
+    out = {}
+    for n, ln in enumerate(open(path, encoding='utf-8'), 1):
+        ln = ln.rstrip('\n')
+        if not ln.strip() or ln.startswith('#'):
+            continue
+        parts = [p.replace('\\n', '\n') for p in ln.split(' || ')]
+        if len(parts) != len(cols) + 1:
+            sys.exit(f'{path}:{n}: 列の数が ちがう ({len(parts)})')
+        out[parts[0]] = dict(zip(cols, parts[1:]))
+    return out
+
+def main():
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lang')
+    table = {}
+    for k, v in load(os.path.join(here, 'en.txt'), ['en']).items():
+        table.setdefault(k, {}).update(v)
+    multi = os.path.join(here, 'multi.txt')
+    if os.path.exists(multi):
+        for k, v in load(multi, LOCALES[1:]).items():
+            if k not in table:
+                sys.exit(f'multi.txt に あって en.txt に ない: {k!r}')
+            table[k].update(v)
+    errs = []
+    for k, row in table.items():
+        want = PH.findall(k)
+        for loc, s in row.items():
+            if PH.findall(s) != want:
+                errs.append(f'{loc}: %の ズレ {k!r} -> {s!r}')
+    need = {s for s in collect() if s not in SKIP}
+    for s in sorted(need - set(table)):
+        errs.append(f'訳が ない: {s!r}')
+    if errs:
+        print('\n'.join(errs))
+        sys.exit(1)
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator='\n')
+    w.writerow(['Key', 'Source', 'Context', 'Example'] + LOCALES)
+    for k in sorted(table):
+        row = table[k]
+        w.writerow(['', k, '', ''] + [row.get(l, '') for l in LOCALES])
+    os.makedirs('src/localization', exist_ok=True)
+    open('src/localization/Game.csv', 'w', encoding='utf-8').write(buf.getvalue())
+    print(len(table), 'entries;', {l: sum(1 for r in table.values() if r.get(l)) for l in LOCALES})
+
+if __name__ == '__main__':
+    main()
