@@ -865,6 +865,23 @@ do
 	local fakeStory = { humans = { pl }, story = { chapter = "beast", stage = 1 } }
 	matchR:_holdResults(fakeStory :: any, 3)
 	check("story results hold", fakeStory.resultsUntil ~= nil and rnet:last("MatchState", pl).hold == true)
+	-- ストーリーは 試合の コインを わたさない（ステージの ほうびだけ）
+	local ms = matchR:start({ pl }, { story = { chapter = "beast", stage = 1 } })
+	if ms then
+		T += GameConfig.Match.Countdown + 0.1
+		matchR:tick()
+		local c0 = profs[pl] and profs[pl].Coins
+		matchR:finish(ms, "last")
+		local rs = rnet:last("Results", pl)
+		local mine = nil
+		for _, row in (rs and rs.rows or {}) do if not row.bot then mine = row end end
+		check("story match gives no match coins", mine ~= nil and mine.coins == 0 and (c0 == nil or profs[pl].Coins == c0), mine and mine.coins)
+		matchR:ackResults(pl)
+		T += GameConfig.Match.ResultsMax + 0.1
+		matchR:tick()
+	else
+		check("story match gives no match coins", false, "no start")
+	end
 	-- すぐ遊ぶ：列に 入ると 数秒で NPC 入りの 試合
 	local okQ = matchR:join(pl)
 	check("quick join", okQ == true and matchR:inQueue(pl))

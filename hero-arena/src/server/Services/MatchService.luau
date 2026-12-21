@@ -599,7 +599,8 @@ function MatchService:finish(m: Match, why: string)
 		local coins = 0
 		local bp = nil
 		if not f.isBot then
-			coins = R.Play + R.KO * f.kos + (i == 1 and R.Win or (i == 2 and R.Second or 0))
+			-- ストーリーは ステージの ほうび（はじめての クリア）だけ。ここでは コインを わたさない
+			coins = m.story and 0 or (R.Play + R.KO * f.kos + (i == 1 and R.Win or (i == 2 and R.Second or 0)))
 			if m.friends and m.friends[f.player] then
 				coins = math.floor(coins * (1 + (R.FriendBonus or 0)) + 0.5)
 			end

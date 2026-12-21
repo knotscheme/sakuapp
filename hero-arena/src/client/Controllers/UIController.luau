@@ -2507,9 +2507,7 @@ function UI:storyAfter(r: any)
 		elseif r.line and r.line ~= "" then
 			table.insert(lines, { Who = "あなた", Text = r.line })
 		end
-		if r.coins and r.coins > 0 then
-			table.insert(lines, { Who = "あなた", Text = Lang.f("コイン +%d ゲット！", r.coins) })
-		end
+		-- コインは クリア画面で 出しているので、ここでは くりかえさない
 		self:talkShow(c.Id, nil, lines, false, function()
 			if r.unlock then
 				self:showUnlock(r.unlock)
