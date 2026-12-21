@@ -21,6 +21,7 @@ local GachaUI = require(script.Parent:WaitForChild("GachaUI"))
 local RaidUI = require(script.Parent:WaitForChild("RaidUI"))
 local FarmUI = require(script.Parent:WaitForChild("FarmUI"))
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
+local FarmConfig = require(Shared:WaitForChild("Config"):WaitForChild("FarmConfig"))
 local PassConfig = require(Shared:WaitForChild("Config"):WaitForChild("PassConfig"))
 local RankConfig = require(Shared:WaitForChild("Config"):WaitForChild("RankConfig"))
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -1190,30 +1191,54 @@ function UI:setRooms(list: { any })
 end
 
 -- じぶんの へや（右がわの 小さな まど）
+--  上から：モード（アイコン＋名前）→「いま やること」の 帯 → メンバーの 枠（人数ぶん）→ 大きい ボタン → 招待／ぬける
+local MY_W, MY_H = 270, 352
 function UI:_buildMyRoom()
-	local f = new("Frame", { Size = UDim2.fromOffset(250, 300), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, self.top + 76), BackgroundColor3 = Style.PANEL, Visible = false, ZIndex = 5 }, self.gui)
-	corner(f, 14)
+	local f = new("Frame", { Name = "MyRoom", Size = UDim2.fromOffset(MY_W, MY_H), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, self.top + 76), BackgroundColor3 = Style.PANEL, Visible = false, ZIndex = 5 }, self.gui)
+	corner(f, 16)
 	stroke(f, 3)
-	autoScale(f, 760, 0.55, 1)
-	local head = new("Frame", { Size = UDim2.new(1, 0, 0, 40), BackgroundColor3 = PURPLE }, f)
-	corner(head, 14)
+	self.myScale = new("UIScale", {}, f)
+	-- 見出し：モードの アイコン ＋ 名前 ＋ へや番号
+	local head = new("Frame", { Size = UDim2.new(1, 0, 0, 58), BackgroundColor3 = PURPLE, ZIndex = 5 }, f)
+	corner(head, 16)
+	new("Frame", { Size = UDim2.new(1, 0, 0, 16), Position = UDim2.new(0, 0, 1, -16), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, ZIndex = 5 }, head).Name = "Fill"
 	self.myHead = head
-	self.myTitle = label(head, { Size = UDim2.new(1, -100, 1, -10), Position = UDim2.fromOffset(8, 5), Text = "ROOM 1", Font = EN, TextXAlignment = Enum.TextXAlignment.Left })
-	local inv = button(head, "招待", rgb(40, 140, 220), { Size = UDim2.fromOffset(96, 30), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0) })
-	Style.icon(inv, Art.UI.ic.gift)
-	inv.Activated:Connect(function()
-		self.ctx.fx:play("click")
-		self:_call("invite")
-	end)
-	self.myInfo = label(f, { Size = UDim2.new(1, -16, 0, 20), Position = UDim2.fromOffset(8, 44), Text = "", Font = JP2, TextXAlignment = Enum.TextXAlignment.Left })
-	local list = new("Frame", { Size = UDim2.new(1, -16, 0, 130), Position = UDim2.fromOffset(8, 68), BackgroundTransparency = 1 }, f)
+	self.myIcon = image(head, "", { Size = UDim2.fromOffset(48, 48), Position = UDim2.fromOffset(6, 5), ZIndex = 7 })
+	self.myTitle = label(head, { Size = UDim2.new(1, -66, 0, 28), Position = UDim2.fromOffset(60, 5), Text = "", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 7 })
+	self.myInfo = label(head, { Size = UDim2.new(1, -66, 0, 20), Position = UDim2.fromOffset(60, 33), Text = "", Font = JP2, TextColor3 = rgb(235, 225, 255), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 7 })
+	-- 「いま やること」
+	local st = new("Frame", { Size = UDim2.new(1, -16, 0, 44), Position = UDim2.fromOffset(8, 64), BackgroundColor3 = rgb(60, 50, 20), ZIndex = 6 }, f)
+	corner(st, 10)
+	self.myStatusStroke = stroke(st, 2, YELLOW)
+	self.myStatusIcon = image(st, Art.UI.ic.wait, { Size = UDim2.fromOffset(30, 30), Position = UDim2.fromOffset(6, 7), ZIndex = 7 })
+	self.myStatus = label(st, { Size = UDim2.new(1, -46, 1, -6), Position = UDim2.fromOffset(40, 3), Text = "", Font = JP2, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 7 })
+	self.myStatusBox = st
+	-- メンバーの 枠
+	local list = new("Frame", { Size = UDim2.new(1, -16, 0, 4 * 34 + 3 * 4), Position = UDim2.fromOffset(8, 116), BackgroundTransparency = 1, ZIndex = 6 }, f)
 	new("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, list)
 	self.myList = list
-	self.myMain = button(f, "スタート！", GREEN, { Size = UDim2.new(1, -16, 0, 48), Position = UDim2.new(0, 8, 1, -104) })
+	self.mySlots = {}
+	for i = 1, 4 do
+		local row = new("Frame", { Size = UDim2.new(1, 0, 0, 34), BackgroundColor3 = Style.ROW, LayoutOrder = i, ZIndex = 6 }, list)
+		corner(row, 8)
+		local rs = stroke(row, 2, INK)
+		local face = new("Frame", { Size = UDim2.fromOffset(28, 28), Position = UDim2.fromOffset(3, 3), BackgroundColor3 = rgb(40, 30, 60), ZIndex = 7 }, row)
+		corner(face, 14)
+		local faceImg = image(face, "", { Size = UDim2.fromScale(1, 1), ZIndex = 8 })
+		corner(faceImg, 14)
+		local crown = image(row, Art.Icon.crown, { Size = UDim2.fromOffset(20, 20), Position = UDim2.fromOffset(18, -6), Rotation = 15, ZIndex = 9, Visible = false })
+		local nm = label(row, { Size = UDim2.new(1, -128, 1, -8), Position = UDim2.fromOffset(36, 4), Text = "", Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 7 })
+		local chip = new("Frame", { Size = UDim2.fromOffset(84, 24), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -5, 0.5, 0), BackgroundColor3 = GREY, ZIndex = 7 }, row)
+		corner(chip, 12)
+		local chipT = label(chip, { Size = UDim2.new(1, -6, 1, -4), Position = UDim2.fromOffset(3, 2), Text = "", ZIndex = 8 })
+		self.mySlots[i] = { row = row, stroke = rs, face = face, faceImg = faceImg, crown = crown, name = nm, chip = chip, chipText = chipT }
+	end
+	-- 大きい ボタン（親：スタート ／ 子：準備OK）
+	self.myMain = button(f, "スタート！", GREEN, { Size = UDim2.new(1, -16, 0, 52), Position = UDim2.new(0, 8, 1, -100), ZIndex = 6 })
 	self.myMain.Activated:Connect(function()
 		self.ctx.fx:play("click")
 		local r = self.myRoom
-		if not r then
+		if not r or r.state == "InMatch" then
 			return
 		end
 		if r.hostId == player.UserId then
@@ -1228,13 +1253,51 @@ function UI:_buildMyRoom()
 			self:_call("roomReady", not (me and me.ready))
 		end
 	end)
-	local leave = button(f, "部屋をぬける", rgb(90, 60, 70), { Size = UDim2.new(1, -16, 0, 40), Position = UDim2.new(0, 8, 1, -50) })
+	-- 招待 ／ ぬける
+	local inv = button(f, "招待", rgb(40, 140, 220), { Size = UDim2.new(0.5, -12, 0, 38), Position = UDim2.new(0, 8, 1, -44), ZIndex = 6 })
+	Style.icon(inv, Art.UI.ic.gift)
+	inv.Activated:Connect(function()
+		self.ctx.fx:play("click")
+		self:_call("invite")
+	end)
+	local leave = button(f, "ぬける", rgb(90, 60, 70), { Size = UDim2.new(0.5, -12, 0, 38), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 1, -44), ZIndex = 6 })
+	Style.icon(leave, Art.UI.ic.door)
 	leave.Activated:Connect(function()
 		self.ctx.fx:play("click")
 		self:_call("roomLeave")
 	end)
 	self.myRoomFrame = f
+	-- 画面の 大きさが かわったら 入れなおす（右下の タッチボタンに かからない）
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+		self:_fitMyRoom()
+	end)
+	if self.touchHolder then
+		self.touchHolder:GetPropertyChangedSignal("AbsolutePosition"):Connect(function()
+			self:_fitMyRoom()
+		end)
+	end
+	self:_fitMyRoom()
 end
+
+-- 上は スマホアイコンの 下、下は タッチボタン（右下）の 上に おさまる 大きさ
+function UI:_fitMyRoom()
+	local f = self.myRoomFrame
+	if not f then
+		return
+	end
+	local vp = workspace.CurrentCamera.ViewportSize
+	local sc = math.clamp(math.min(vp.Y / 760, vp.X / 1444), 0.55, 1)
+	local top = self.top + 76
+	local bottom = vp.Y - 12
+	if self.touchHolder and self.touchHolder.AbsoluteSize.Y > 0 then
+		bottom = math.min(bottom, self.touchHolder.AbsolutePosition.Y - 6)
+	end
+	local room = math.max(80, bottom - top)
+	sc = math.max(0.42, math.min(sc, room / MY_H))
+	self.myScale.Scale = sc
+end
+
+local KIND_ICON = { vs = "vs", raid = "raid", farm = "farm" }
 
 function UI:setMyRoom(info: any)
 	self.myRoom = info
@@ -1247,40 +1310,107 @@ function UI:setMyRoom(info: any)
 	end
 	f.Visible = self.mode == "lobby"
 	self.feed.Visible = not f.Visible
-	if info.kind == "raid" then
-		self.myTitle.Text = Lang.f("レイド %d", info.index or 1)
-		self.myInfo.Text = Lang.f("%s ・ %d/%d", info.stageName, info.count, info.max)
-	elseif info.kind == "farm" then
-		self.myTitle.Text = Lang.f("スライム %d", info.index or 1)
-		self.myInfo.Text = Lang.f("%s ・ %d/%d", info.stageName, info.count, info.max)
+	self:_fitMyRoom()
+	local kind = KIND_ICON[info.kind] or "vs"
+	local ks = KIND_STYLE[kind]
+	local color = ks and ks.color or PURPLE
+	self.myHead.BackgroundColor3 = color
+	local fill = self.myHead:FindFirstChild("Fill") :: Frame?
+	if fill then
+		fill.BackgroundColor3 = color
+	end
+	if kind == "raid" then
+		self.myIcon.Image = Art.Raid.Face[RaidConfig.today(os.time()).Id] or Art.Raid.Gate
+		self.myTitle.Text = Lang.f("レイド ・ 部屋%d", info.index or 1)
+		self.myInfo.Text = Lang.f("ボス：%s", Lang.name(info.stageName or ""))
+	elseif kind == "farm" then
+		self.myIcon.Image = Art.Farm.Icon
+		self.myTitle.Text = Lang.f("スライム ・ 部屋%d", info.index or 1)
+		self.myInfo.Text = Lang.f("%d分 ・ コインかせぎ", FarmConfig.Time // 60)
 	else
-		self.myTitle.Text = ("ROOM %d"):format(info.id)
-		self.myInfo.Text = Lang.f("%s ・ %d/%d ・ %s", info.stageName, info.count, info.max, info.bots and "NPCあり" or "人だけ")
+		self.myIcon.Image = Art.UI.ic.vs
+		self.myTitle.Text = Lang.f("対戦 ・ ROOM %d", info.id)
+		self.myInfo.Text = Lang.f("%s ・ %s", Lang.name(info.stageName or ""), info.bots and Lang.t("NPCあり") or Lang.t("人だけ"))
 	end
-	self.myHead.BackgroundColor3 = (KIND_STYLE[info.kind] and KIND_STYLE[info.kind].color) or PURPLE
-	for _, c in self.myList:GetChildren() do
-		if c:IsA("Frame") then
-			c:Destroy()
-		end
-	end
+	-- メンバー
 	local amHost = info.hostId == player.UserId
 	local meReady = false
-	for i, m in info.members do
-		local row = new("Frame", { Size = UDim2.new(1, 0, 0, 28), BackgroundColor3 = Style.ROW, LayoutOrder = i }, self.myList)
-		corner(row, 8)
-		local mark = m.host and Art.Icon.crown or (m.ready and Art.UI.ic.check or Art.UI.ic.wait)
-		local ml = label(row, { Size = UDim2.new(1, -12, 1, -6), Position = UDim2.fromOffset(6, 3), Text = m.name, Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = m.id == player.UserId and YELLOW or Color3.new(1, 1, 1) })
-		Style.icon(ml, mark)
+	local waiting = 0
+	for _, m in info.members do
 		if m.id == player.UserId then
 			meReady = m.ready
 		end
+		if not m.host and not m.ready then
+			waiting += 1
+		end
 	end
+	for i, sl in self.mySlots do
+		local m = info.members[i]
+		sl.row.Visible = i <= info.max
+		if m then
+			local me = m.id == player.UserId
+			sl.row.BackgroundColor3 = me and rgb(80, 40, 130) or Style.ROW
+			sl.row.BackgroundTransparency = 0
+			sl.stroke.Color = me and YELLOW or INK
+			sl.face.Visible = true
+			sl.faceImg.Image = (typeof(m.id) == "number" and m.id > 0) and ("rbxthumb://type=AvatarHeadShot&id=%d&w=48&h=48"):format(m.id) or ""
+			sl.crown.Visible = m.host == true
+			sl.name.Text = m.name
+			sl.name.TextColor3 = me and YELLOW or Color3.new(1, 1, 1)
+			sl.name.Position = UDim2.fromOffset(36, 4)
+			if m.host then
+				sl.chip.BackgroundColor3 = color
+				sl.chipText.Text = "親"
+			elseif m.ready then
+				sl.chip.BackgroundColor3 = GREEN
+				sl.chipText.Text = "準備OK"
+			else
+				sl.chip.BackgroundColor3 = rgb(200, 140, 30)
+				sl.chipText.Text = "準備中…"
+			end
+			sl.chip.Visible = true
+		else
+			-- あいている 枠
+			sl.row.BackgroundColor3 = Style.ROW
+			sl.row.BackgroundTransparency = 0.55
+			sl.stroke.Color = rgb(90, 80, 120)
+			sl.face.Visible = false
+			sl.crown.Visible = false
+			sl.name.Position = UDim2.fromOffset(10, 4)
+			sl.name.TextColor3 = rgb(170, 165, 195)
+			sl.name.Text = Lang.t(info.bots and "空き（NPCが入る）" or "空き（招待しよう）")
+			sl.chip.Visible = false
+		end
+	end
+	-- いま やること
+	local need = (kind == "vs" and not info.bots) and 2 or 1
+	local msg, icon, good
 	if info.state == "InMatch" then
-		self.myMain.Text = "対戦中…"
+		msg, icon, good = "試合中…", Art.UI.ic.wait, false
+	elseif amHost then
+		if info.count < need then
+			msg, icon, good = "あと1人必要！「招待」で友だちをよぼう", Art.UI.ic.gift, false
+		elseif waiting > 0 then
+			msg, icon, good = Lang.f("みんなの「準備OK」を待っています（あと%d人）", waiting), Art.UI.ic.wait, false
+		else
+			msg, icon, good = "準備完了！「スタート！」を押そう", Art.UI.ic.start, true
+		end
+	elseif meReady then
+		msg, icon, good = "親がスタートするのを待っています…", Art.UI.ic.wait, false
+	else
+		msg, icon, good = "下の「準備OK！」を押してね", Art.UI.ic.ready, true
+	end
+	self.myStatus.Text = Lang.t(msg)
+	self.myStatusIcon.Image = icon or ""
+	self.myStatusBox.BackgroundColor3 = good and rgb(30, 80, 40) or rgb(60, 50, 20)
+	self.myStatusStroke.Color = good and GREEN or YELLOW
+	-- 大きい ボタン
+	if info.state == "InMatch" then
+		self.myMain.Text = "試合中…"
 		self.myMain.BackgroundColor3 = GREY
 		Style.icon(self.myMain, Art.UI.ic.wait)
 	elseif amHost then
-		self.myMain.Text = info.canStart and "スタート！" or "みんなを待っている…"
+		self.myMain.Text = info.canStart and "スタート！" or "待っています…"
 		Style.icon(self.myMain, info.canStart and Art.UI.ic.start or Art.UI.ic.wait)
 		self.myMain.BackgroundColor3 = info.canStart and GREEN or GREY
 	else
@@ -1288,7 +1418,28 @@ function UI:setMyRoom(info: any)
 		Style.icon(self.myMain, (not meReady) and Art.UI.ic.ready or nil)
 		self.myMain.BackgroundColor3 = meReady and GREY or GREEN
 	end
+	-- 押してほしい ときは ボタンが ふわっと 光る
+	self:_pulseMyMain(good == true and info.state ~= "InMatch")
 	self:setRooms(self.rooms)
+end
+
+function UI:_pulseMyMain(on: boolean)
+	self.myPulse = on
+	if not on or self.myPulsing then
+		return
+	end
+	self.myPulsing = true
+	task.spawn(function()
+		local b = self.myMain
+		local sc = b:FindFirstChildOfClass("UIScale") or new("UIScale", {}, b)
+		while self.myPulse and self.myRoomFrame.Visible do
+			local t = os.clock()
+			sc.Scale = 1 + 0.035 * math.sin(t * 6)
+			task.wait()
+		end
+		sc.Scale = 1
+		self.myPulsing = false
+	end)
 end
 
 function UI:setGatePrompt(id: number?)

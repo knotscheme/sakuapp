@@ -763,6 +763,14 @@ if cctx then
 		u:closeAll()
 		u:setMyRoom({ id = 9, kind = "farm", index = 1, state = "Recruiting", count = 1, max = 4, stageName = "Slime", bots = false, hostId = 0, members = {}, canStart = true })
 		assert(u.myTitle.Text:find("1") ~= nil, "farm myroom title")
+		-- 親：みんな準備OK → 「スタート」の 案内、枠は 人数ぶん
+		u:setMyRoom({ id = 5, kind = "raid", index = 1, state = "Recruiting", count = 2, max = 4, stageName = "Boss", bots = true, hostId = 1, canStart = true, members = { { id = 1, name = "Tester", host = true, ready = false }, { id = 2, name = "B", host = false, ready = true } } })
+		assert(u.myRoomFrame.Visible and u.myStatus.Text:find("スタート") ~= nil, u.myStatus.Text)
+		assert(u.mySlots[1].crown.Visible and u.mySlots[2].chipText.Text == "準備OK" and u.mySlots[3].name.Text:find("NPC") ~= nil, "slots")
+		assert(u.myScale.Scale > 0.4, "fit scale")
+		-- 子：まだ 準備していない
+		u:setMyRoom({ id = 2, kind = "vs", index = 2, state = "Recruiting", count = 2, max = 2, stageName = "x", bots = false, hostId = 2, canStart = false, members = { { id = 2, name = "B", host = true, ready = false }, { id = 1, name = "Tester", host = false, ready = false } } })
+		assert(u.myStatus.Text:find("準備OK") ~= nil and u.myMain.Text == "準備OK！" and not u.mySlots[3].row.Visible, u.myStatus.Text)
 		u:setMyRoom(nil)
 	end)
 	try("farm gate prompt", function()

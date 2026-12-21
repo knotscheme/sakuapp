@@ -753,3 +753,20 @@ OKを押すとロビーにもどります || Press OK to go back to the lobby
 部屋を作って 友だちと挑もう（足りない分はNPC） || Make a room and challenge it with friends (NPCs fill seats)
 部屋を作って 友だちと出発（1人でもOK） || Make a room and go with friends (solo is OK)
 部屋を作る・入る || Make / Join a room
+レイド ・ 部屋%d || Raid · Room %d
+ボス：%s || Boss: %s
+スライム ・ 部屋%d || Slime · Room %d
+%d分 ・ コインかせぎ || %d min · Coin rush
+対戦 ・ ROOM %d || Battle · ROOM %d
+空き（NPCが入る） || Open (NPC joins)
+空き（招待しよう） || Open (invite a friend)
+親 || Host
+準備OK || Ready
+準備中… || Not ready…
+試合中… || In a match…
+あと1人必要！「招待」で友だちをよぼう || Need 1 more! Tap "Invite" to call a friend
+みんなの「準備OK」を待っています（あと%d人） || Waiting for everyone to be Ready (%d left)
+準備完了！「スタート！」を押そう || All set! Press "Start!"
+親がスタートするのを待っています… || Waiting for the host to start…
+下の「準備OK！」を押してね || Press "Ready!" below
+待っています… || Waiting…
