@@ -2,6 +2,7 @@ Key,Source,Context,Example,en,es,pt,id,ko,zh-tw,zh-cn,th,fr,de,ru,tr
 ,  あと%d秒,,,  %ds left,  %d s,  %d s,  %d dtk,  %d초,  剩%d秒,  剩%d秒,  อีก %d วิ,  %d s,  %d s,  %d с,  %d sn
 ,  達成！,,,  Done!,,,,,,,,,,,
 ,%d人まで いっしょに（1人でもOK）,,,Up to %d players (solo OK),Hasta %d jugadores (solo también),Até %d jogadores (solo também),Hingga %d pemain (solo juga bisa),최대 %d명 (혼자도 OK),最多%d人（單人也可以）,最多%d人（单人也可以）,สูงสุด %d คน (เล่นคนเดียวได้),Jusqu'à %d joueurs (solo OK),Bis zu %d Spieler (solo OK),До %d игроков (можно соло),En fazla %d oyuncu (tek başına da olur)
+,%d分 ・ コインかせぎ,,,%d min · Coin rush,%d min · Monedas,%d min · Moedas,%d mnt · Kumpul koin,%d분 · 코인 모으기,%d分・賺金幣,%d分・赚金币,%d นาที · เก็บเหรียญ,%d min · Pièces,%d Min · Münzen,%d мин · Монеты,%d dk · Jeton topla
 ,%d分間 スライムをたおしまくる！,,,Defeat slimes for %d minutes!,¡Derrota slimes durante %d minutos!,Derrote slimes por %d minutos!,Kalahkan slime selama %d menit!,%d분 동안 슬라임을 마구 쓰러뜨려라!,%d分鐘內狂打史萊姆！,%d分钟内狂打史莱姆！,ปราบสไลม์ให้เพียบใน %d นาที!,Bats des slimes pendant %d minutes !,Besiege %d Minuten lang Schleime!,Побеждай слизней %d минуты!,%d dakika boyunca balçıkları yen!
 ,%s  ステージ %s,,,%s  Stage %s,%s  Fase %s,%s  Fase %s,%s  Tahap %s,%s  스테이지 %s,%s  第%s關,%s  第%s关,%s  ด่าน %s,%s  Niveau %s,%s  Stufe %s,%s  Этап %s,%s  Aşama %s
 ,%s  ステージ %s「%s」,,,"%s  Stage %s ""%s""","%s  Fase %s ""%s""","%s  Fase %s ""%s""","%s  Tahap %s ""%s""",%s  스테이지 %s 「%s」,%s  第%s關「%s」,%s  第%s关「%s」,"%s  ด่าน %s ""%s""",%s  Niveau %s « %s »,%s  Stufe %s „%s“,%s  Этап %s «%s»,"%s  Aşama %s ""%s"""
@@ -163,6 +164,7 @@ Boş"
 ,【ラボの王】,,,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】
 ,あと %d BP で%s,,,%d BP to %s,%d BP para %s,%d BP para %s,%d BP lagi ke %s,%d BP 더 모으면 %s,再%d BP升到%s,再%d BP升到%s,อีก %d BP ถึง %s,%d BP avant %s,Noch %d BP bis %s,Ещё %d BP до ранга %s,%d BP sonra %s
 ,あと1人必要だよ（NPCでうめるなら1人でもOK）,,,Need 1 more player (or fill with NPCs to play solo),,,,,,,,,,,
+,あと1人必要！「招待」で友だちをよぼう,,,"Need 1 more! Tap ""Invite"" to call a friend",¡Falta 1! Pulsa «Invitar» para llamar a un amigo,"Falta 1! Toque em ""Convidar"" para chamar um amigo","Kurang 1! Tekan ""Undang"" untuk memanggil teman",1명 더 필요해요! '초대'로 친구를 불러요,還差1人！按「邀請」叫朋友來,还差1人！按“邀请”叫朋友来,"ขาดอีก 1 คน! กด ""ชวน"" เรียกเพื่อน",Il manque 1 joueur ! Appuie sur « Inviter »,Noch 1 fehlt! Tippe auf „Einladen“,Нужен ещё 1! Нажми «Пригласить»,"1 kişi daha lazım! ""Davet""e bas"
 ,あなた,,,You,Tú,Você,Kamu,나,你,你,คุณ,Toi,Du,Вы,Sen
 ,あなたが%sになると…,,,If you become %s…,Si te conviertes en %s…,Se você virar %s…,Jika kamu menjadi %s…,당신이 %s(이)가 되면…,如果你變成%s…,如果你变成%s…,ถ้าคุณกลายเป็น %s…,Si tu deviens %s…,Wenn du zu %s wirst…,Если вы станете %s…,%s olursan…
 ,あなたは%sに変異した！,,,You mutated into %s!,¡Mutaste a %s!,Você virou %s!,Kamu bermutasi menjadi %s!,%s(으)로 변이했다!,你變異成%s了！,你变异成%s了！,คุณกลายพันธุ์เป็น %s!,Tu es devenu %s !,Du bist zu %s mutiert!,Вы мутировали в %s!,%s olarak mutasyona uğradın!
@@ -270,6 +272,7 @@ Yerine NPC girer"
 ,なら もっと大きい星を落とそうか！,,,Then how about an even bigger star!,,,,,,,,,,,
 ,にげてもむだだ。引きよせてやる！,,,Running is useless. I'll pull you in!,,,,,,,,,,,
 ,にじの軌跡,,,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail
+,ぬける,,,Leave,Salir,Sair,Keluar,나가기,離開,离开,ออก,Quitter,Verlassen,Выйти,Çık
 ,ぬるぬるタンク,,,Slime Tank,,,,,,,,,,,
 ,ねばねばの変異。のびる腕でつかまえ、ベトベト玉でぶつける,,,A sticky mutation. Grabs with stretchy arms and throws goo balls,,,,,,,,,,,
 ,のびる,,,Stretch,Elástico,Elástico,Elastis,늘어나기,伸縮,伸缩,ยืดหยุ่น,Élastique,Dehnbar,Растяжка,Esnek
@@ -292,6 +295,7 @@ Yerine NPC girer"
 ,まっくらな回ろう,,,Pitch-Dark Corridor,,,,,,,,,,,
 ,まとめて燃やしてやる！,,,I'll burn you both!,,,,,,,,,,,
 ,みんなが「準備OK」になるまで待ってね,,,"Wait until everyone is ""Ready""",,,,,,,,,,,
+,みんなの「準備OK」を待っています（あと%d人）,,,Waiting for everyone to be Ready (%d left),Esperando a que todos estén listos (faltan %d),Esperando todos ficarem prontos (faltam %d),Menunggu semua siap (sisa %d),모두의 준비를 기다리는 중 (남은 %d명),等大家「準備OK」（還有%d人）,等大家“准备OK”（还有%d人）,รอทุกคนพร้อม (เหลือ %d คน),On attend que tous soient prêts (encore %d),"Warte, bis alle bereit sind (noch %d)","Ждём, пока все будут готовы (ещё %d)",Herkesin hazır olması bekleniyor (%d kaldı)
 ,みんなのコイン,,,Team coins,Monedas del equipo,Moedas da equipe,Koin tim,모두의 코인,大家的金幣,大家的金币,เหรียญของทีม,Pièces de l'équipe,Team-Münzen,Монеты команды,Takım altını
 ,みんなの合計 %dコイン,,,Team total: %d coins,Total del equipo: %d monedas,Total da equipe: %d moedas,Total tim: %d koin,모두의 합계 %d코인,大家合計 %d金幣,大家合计 %d金币,ยอดรวมทีม %d เหรียญ,Total de l'équipe : %d pièces,Teamsumme: %d Münzen,Итог команды: %d монет,Takım toplamı: %d altın
 ,みんなの合計が みんなの報酬！,,,The team total goes to everyone!,¡El total del equipo es para todos!,O total da equipe vai para todos!,Total tim untuk semua!,모두의 합계가 모두의 보상!,大家的總和就是大家的獎勵！,大家的总和就是大家的奖励！,ยอดรวมทั้งทีมเป็นรางวัลของทุกคน!,Le total de l'équipe pour tout le monde !,Die Teamsumme bekommt jeder!,Общий итог — награда для всех!,Takım toplamı herkesin ödülü!
@@ -442,6 +446,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,スライム,,,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime
 ,スライム %d,,,SLIME %d,SLIME %d,SLIME %d,SLIME %d,슬라임 %d,史萊姆 %d,史莱姆 %d,สไลม์ %d,SLIME %d,SLIME %d,СЛАЙМ %d,SLIME %d
 ,スライム プレス,,,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press
+,スライム ・ 部屋%d,,,Slime · Room %d,Slime · Sala %d,Slime · Sala %d,Slime · Ruang %d,슬라임 · 방%d,史萊姆・房間%d,史莱姆・房间%d,สไลม์ · ห้อง %d,Slime · Salon %d,Slime · Raum %d,Слаймы · Комната %d,Slime · Oda %d
 ,スライム「やっと外に出られる！ ぼくもいっしょに行く～！」,,,"Slime: ""Finally I can get out! I'm coming with you~!""",,,,,,,,,,,
 ,スライムをたおしてコインを集めよう！,,,Defeat slimes and collect coins!,¡Derrota slimes y junta monedas!,Derrote slimes e junte moedas!,Kalahkan slime dan kumpulkan koin!,슬라임을 쓰러뜨리고 코인을 모으자!,打倒史萊姆收集金幣吧！,打倒史莱姆收集金币吧！,ปราบสไลม์แล้วเก็บเหรียญกัน!,Bats des slimes et ramasse des pièces !,Besiege Schleime und sammle Münzen!,Побеждай слизней и собирай монеты!,"Balçıkları yen, altın topla!"
 ,スライム・タイダルウェーブ,,,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave
@@ -538,6 +543,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ベノム,,,Venom,Venom,Venom,Venom,Venom,Venom,Venom,Venom,Venom,Venom,Venom,Venom
 ,ベルトコンベア,,,Conveyor Belt,,,,,,,,,,,
 ,ボスのHPを%d%%けずった,,,Dealt %d%% of the boss's HP,Quitaste el %d%% de la vida del jefe,Tirou %d%% do HP do chefe,Mengurangi %d%% HP bos,보스 HP %d%% 깎음,削減首領%d%%的HP,削减首领%d%%的HP,ลด HP บอสไป %d%%,%d%% des PV du boss retirés,%d%% der Boss-HP abgezogen,Снято %d%% HP босса,Patronun %d%% HP'sini düşürdün
+,ボス：%s,,,Boss: %s,Jefe: %s,Chefe: %s,Bos: %s,보스: %s,頭目：%s,头目：%s,บอส: %s,Boss : %s,Boss: %s,Босс: %s,Boss: %s
 ,ボヨン キック,,,Boing Kick,Boing Kick,Boing Kick,Boing Kick,Boing Kick,Boing Kick,Boing Kick,Boing Kick,Boing Kick,Boing Kick,Boing Kick,Boing Kick
 ,ボルダー タックル,,,Boulder Tackle,Boulder Tackle,Boulder Tackle,Boulder Tackle,Boulder Tackle,Boulder Tackle,Boulder Tackle,Boulder Tackle,Boulder Tackle,Boulder Tackle,Boulder Tackle,Boulder Tackle
 ,ボルテージ,,,Voltage,Voltage,Voltage,Voltage,Voltage,Voltage,Voltage,Voltage,Voltage,Voltage,Voltage,Voltage
@@ -594,6 +600,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,レア,,,Rare,Raro,Raro,Langka,레어,稀有,稀有,หายาก,Rare,Selten,Редкий,Nadir
 ,レイド,,,Raid,Raid,Raid,Raid,레이드,團隊戰,团队战,เรด,Raid,Raid,Рейд,Baskın
 ,レイド %d,,,RAID %d,INCURSIÓN %d,RAIDE %d,RAID %d,레이드 %d,團隊戰 %d,团队战 %d,เรด %d,RAID %d,RAID %d,РЕЙД %d,BASKIN %d
+,レイド ・ 部屋%d,,,Raid · Room %d,Incursión · Sala %d,Raide · Sala %d,Raid · Ruang %d,레이드 · 방%d,團隊戰・房間%d,团队战・房间%d,เรด · ห้อง %d,Raid · Salon %d,Raid · Raum %d,Рейд · Комната %d,Baskın · Oda %d
 ,レイドに挑む！,,,Start raid!,,,,,,,,,,,
 ,レイドの仲間を探しています…,,,Looking for raid teammates…,,,,,,,,,,,
 ,レイドの部屋,,,Raid rooms,Salas de incursión,Salas de raide,Ruang raid,레이드 방,團隊戰房間,团队战房间,ห้องเรด,Salons de raid,Raid-Räume,Комнаты рейда,Baskın odaları
@@ -615,6 +622,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ヴォイド,,,Void,Void,Void,Void,Void,Void,Void,Void,Void,Void,Void,Void
 ,上の階で星の光がもれてる…,,,Starlight is leaking from the floor above…,,,,,,,,,,,
 ,上へ…あらしの中心へ向かおう。,,,Up… let's head to the eye of the storm.,,,,,,,,,,,
+,下の「準備OK！」を押してね,,,"Press ""Ready!"" below",Pulsa «¡Listo!» abajo,"Toque em ""Pronto!"" abaixo","Tekan ""Siap!"" di bawah",아래의 '준비 OK!'를 눌러요,請按下面的「準備OK！」,请按下面的“准备OK！”,"กด ""พร้อม!"" ด้านล่าง",Appuie sur « Prêt ! » en bas,Drück unten auf „Bereit!“,Нажми «Готов!» внизу,"Aşağıdaki ""Hazır!""a bas"
 ,二人がかりでおさえこめ！,,,Hold it down together!,,,,,,,,,,,
 ,二人でかかれ！ 実験体を取り返すのだ！,,,Get them together! Bring back the subject!,,,,,,,,,,,
 ,二人でも負けない！,,,Even two of you won't beat me!,,,,,,,,,,,
@@ -687,6 +695,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,宇宙の変異。わく星をあやつる目玉キャラ,,,A cosmic mutation. The star character who controls planets,,,,,,,,,,,
 ,宇宙ゲート,,,Space Gate,,,,,,,,,,,
 ,実績,,,Achievements,Logros,Conquistas,Pencapaian,업적,成就,成就,ความสำเร็จ,Succès,Erfolge,Достижения,Başarımlar
+,対戦 ・ ROOM %d,,,Battle · ROOM %d,Combate · SALA %d,Batalha · SALA %d,Tarung · RUANG %d,대전 · 방 %d,對戰・ROOM %d,对战・ROOM %d,ต่อสู้ · ห้อง %d,Combat · SALON %d,Kampf · RAUM %d,Бой · КОМНАТА %d,Dövüş · ODA %d
 ,対戦中,,,In battle,,,,,,,,,,,
 ,対戦中…,,,In battle…,,,,,,,,,,,
 ,履歴,,,History,Historial,Histórico,Riwayat,기록,紀錄,记录,ประวัติ,Historique,Verlauf,История,Geçmiş
@@ -735,6 +744,7 @@ Hold Special … Charge attack (Flame, Rock, Shadow, Volt)",,,,,,,,,,,
 ,影はつかめないぞ。,,,You can't grab a shadow.,,,,,,,,,,,
 ,影は風では消えない。,,,Wind can't erase a shadow.,,,,,,,,,,,
 ,影わたり,,,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk
+,待っています…,,,Waiting…,Esperando…,Aguardando…,Menunggu…,기다리는 중…,等待中…,等待中…,กำลังรอ…,En attente…,Warte…,Ждём…,Bekleniyor…
 ,待て！ ここから先へは行かせない！,,,Halt! You won't get past here!,,,,,,,,,,,
 ,忍び,,,Ninja,Ninja,Ninja,Ninja,닌자,忍者,忍者,นินจา,Ninja,Ninja,Ниндзя,Ninja
 ,怪力,,,Brute,Fuerza bruta,Força bruta,Tenaga raksasa,괴력,怪力,怪力,พลังมหาศาล,Force brute,Urgewalt,Мощь,Kaba kuvvet
@@ -776,8 +786,11 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,消されたファイル,,,Erased Files,,,,,,,,,,,
 ,満員,,,Full,,,,,,,,,,,
 ,満員！,,,Full!,,,,,,,,,,,
+,準備OK,,,Ready,Listo,Pronto,Siap,준비 OK,準備OK,准备OK,พร้อม,Prêt,Bereit,Готов,Hazır
 ,準備OK！,,,Ready!,¡Listo!,Pronto!,Siap!,준비 완료!,準備OK！,准备OK！,พร้อม!,Prêt !,Bereit!,Готов!,Hazır!
 ,準備やめる,,,Not ready,No listo,Não pronto,Batal siap,준비 취소,取消準備,取消准备,ยกเลิกพร้อม,Pas prêt,Nicht bereit,Не готов,Hazır değil
+,準備中…,,,Not ready…,No listo…,Não pronto…,Belum siap…,준비 중…,準備中…,准备中…,ยังไม่พร้อม…,Pas prêt…,Nicht bereit…,Не готов…,Hazır değil…
+,準備完了！「スタート！」を押そう,,,"All set! Press ""Start!""",¡Todo listo! Pulsa «¡Empezar!»,"Tudo pronto! Toque em ""Começar!""","Semua siap! Tekan ""Mulai!""",준비 완료! '시작!'을 눌러요,準備好了！按「開始！」,准备好了！按“开始！”,"พร้อมแล้ว! กด ""เริ่ม!""",Tout est prêt ! Appuie sur « Go ! »,Alles bereit! Drück „Start!“,Всё готово! Жми «Старт!»,"Her şey hazır! ""Başla!""ya bas"
 ,火炎キック,,,Blaze Kick,Blaze Kick,Blaze Kick,Blaze Kick,Blaze Kick,Blaze Kick,Blaze Kick,Blaze Kick,Blaze Kick,Blaze Kick,Blaze Kick,Blaze Kick
 ,火花の屋上,,,Sparking Rooftop,,,,,,,,,,,
 ,炎と氷のコンビだ。のがれられまい！,,,A fire and ice combo. You can't escape!,,,,,,,,,,,
@@ -810,6 +823,8 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,空から岩が落ちてくる！ 赤い丸からにげよう,,,Rocks fall from the sky! Get out of the red circles,,,,,,,,,,,
 ,空がうずをまいている！,,,The sky is swirling!,,,,,,,,,,,
 ,空き,,,Open,,,,,,,,,,,
+,空き（NPCが入る）,,,Open (NPC joins),Libre (entra un NPC),Livre (entra um NPC),Kosong (NPC masuk),빈자리 (NPC 참가),空位（NPC加入）,空位（NPC加入）,ว่าง (NPC เข้า),Libre (un PNJ rejoint),Frei (NPC kommt),Свободно (зайдёт NPC),Boş (NPC girer)
+,空き（招待しよう）,,,Open (invite a friend),Libre (invita a alguien),Livre (convide alguém),Kosong (undang teman),빈자리 (초대하자),空位（邀請朋友吧）,空位（邀请朋友吧）,ว่าง (ชวนเพื่อน),Libre (invite un ami),Frei (lade wen ein),Свободно (пригласи друга),Boş (arkadaş davet et)
 ,空とび,,,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap
 ,空にいなずまが走った…,,,Lightning flashed across the sky…,,,,,,,,,,,
 ,空中で攻撃するとピタッと止まれる,,,Attacking in the air stops you in place,,,,,,,,,,,
@@ -822,6 +837,8 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,葉っぱげり,,,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick
 ,街の下にひみつの道があるみたい。,,,Looks like there's a secret path under the city.,,,,,,,,,,,
 ,装備中,,,Equipped,Equipado,Equipado,Dipakai,장착 중,裝備中,装备中,สวมอยู่,Équipé,Angelegt,Надето,Kuşanıldı
+,親,,,Host,Anfitrión,Anfitrião,Tuan rumah,방장,房主,房主,หัวห้อง,Hôte,Host,Хозяин,Kurucu
+,親がスタートするのを待っています…,,,Waiting for the host to start…,Esperando a que el anfitrión empiece…,Esperando o anfitrião começar…,Menunggu tuan rumah mulai…,방장이 시작하기를 기다리는 중…,等房主開始…,等房主开始…,รอหัวห้องกดเริ่ม…,On attend que l'hôte lance…,Warte auf den Host…,"Ждём, когда хозяин начнёт…",Kurucunun başlatması bekleniyor…
 ,観戦中,,,Spectating,Espectando,Assistindo,Menonton,관전 중,觀戰中,观战中,กำลังชม,Spectateur,Zuschauen,Наблюдение,İzleniyor
 ,記録室,,,Records Room,,,,,,,,,,,
 ,記録室に おれのひみつがある…,,,My secret is in the records room…,,,,,,,,,,,
@@ -830,6 +847,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,試合が終わるまで見ていよう,,,Watch until the match ends,Mira hasta que termine la partida,Assista até a partida acabar,Tonton sampai pertandingan selesai,경기가 끝날 때까지 지켜보자,看到比賽結束吧,看到比赛结束吧,ดูจนกว่าการแข่งจะจบ,Regarde jusqu'à la fin du match,"Schau zu, bis das Match endet",Смотри до конца матча,Maç bitene kadar izle
 ,試合に出る,,,Play matches,,,,,,,,,,,
 ,試合はもう終わっているよ,,,The match is already over,La partida ya terminó,A partida já acabou,Pertandingan sudah selesai,이미 끝난 경기예요,比賽已經結束了,比赛已经结束了,การแข่งขันจบไปแล้ว,Le match est déjà fini,Das Match ist schon vorbei,Матч уже закончился,Maç zaten bitti
+,試合中…,,,In a match…,En partida…,Em partida…,Sedang main…,경기 중…,比賽中…,比赛中…,กำลังแข่ง…,En match…,Im Match…,Идёт матч…,Maçta…
 ,試合中はできないよ,,,Can't do that during a match,,,,,,,,,,,
 ,読みこみ中…,,,Loading…,,,,,,,,,,,
 ,読みこみ中… 少し待ってね,,,Loading… please wait,,,,,,,,,,,
