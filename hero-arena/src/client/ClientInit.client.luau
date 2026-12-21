@@ -244,6 +244,10 @@ function ctx:buyAura(id: string)
 	end
 end
 
+function ctx:leaveSpectate()
+	net:send("LeaveSpectate")
+end
+
 -- 日替わりレイド
 function ctx:resultsOk()
 	net:send("ResultsOk")
@@ -800,7 +804,15 @@ net:on("MatchState", function(info: any)
 		end
 	elseif info.state == "out" then
 		ui:bigText(Lang.f("OUT…  %s位", tostring(info.rank or "")), Color3.fromRGB(200, 200, 220), 1.5)
+		if info.spectate then
+			task.delay(1.2, function()
+				if ui.mode == "match" then
+					ui:setSpectate(true)
+				end
+			end)
+		end
 	elseif info.state == "results" then
+		ui:setSpectate(false)
 		-- リザルトの あいだは その場で まつ
 		ctx.fighter:setFrozen(true, (tonumber(info.t) or GameConfig.Match.ResultsTime) + 3)
 	elseif info.state == "lobby" then

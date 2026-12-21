@@ -570,6 +570,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ロックよ、その実験体をつぶせ！,,,"Rock, crush that subject!",,,,,,,,,,,
 ,ロック兵,,,Rock Trooper,Soldado Rock,Soldado Rock,Prajurit Rock,Rock 병사,Rock兵,Rock兵,ทหาร Rock,Soldat Rock,Rock-Soldat,Солдат Rock,Rock Askeri
 ,ロビー,,,Lobby,Vestíbulo,Saguão,Lobi,로비,大廳,大厅,ล็อบบี้,Hall,Lobby,Лобби,Lobi
+,ロビーへ戻る,,,Back to lobby,Volver al lobby,Voltar ao lobby,Kembali ke lobi,로비로 돌아가기,返回大廳,返回大厅,กลับล็อบบี้,Retour au lobby,Zurück zur Lobby,В лобби,Lobiye dön
 ,ローズ ウィップ,,,Rose Whip,Rose Whip,Rose Whip,Rose Whip,Rose Whip,Rose Whip,Rose Whip,Rose Whip,Rose Whip,Rose Whip,Rose Whip,Rose Whip
 ,ワイルドジャンプ,,,Wild Jump,Wild Jump,Wild Jump,Wild Jump,Wild Jump,Wild Jump,Wild Jump,Wild Jump,Wild Jump,Wild Jump,Wild Jump,Wild Jump
 ,ワープ ストライク,,,Warp Strike,Warp Strike,Warp Strike,Warp Strike,Warp Strike,Warp Strike,Warp Strike,Warp Strike,Warp Strike,Warp Strike,Warp Strike,Warp Strike
@@ -782,10 +783,12 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,葉っぱげり,,,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick
 ,街の下にひみつの道があるみたい。,,,Looks like there's a secret path under the city.,,,,,,,,,,,
 ,装備中,,,Equipped,Equipado,Equipado,Dipakai,장착 중,裝備中,装备中,สวมอยู่,Équipé,Angelegt,Надето,Kuşanıldı
+,観戦中,,,Spectating,Espectando,Assistindo,Menonton,관전 중,觀戰中,观战中,กำลังชม,Spectateur,Zuschauen,Наблюдение,İzleniyor
 ,記録室,,,Records Room,,,,,,,,,,,
 ,記録室に おれのひみつがある…,,,My secret is in the records room…,,,,,,,,,,,
 ,設定,,,Settings,Ajustes,Configurações,Pengaturan,설정,設定,设置,ตั้งค่า,Réglages,Einstellungen,Настройки,Ayarlar
 ,評価は S・A・B（ダメージ・やられた回数）,,,Grades S/A/B (damage and times KO'd),,,,,,,,,,,
+,試合が終わるまで見ていよう,,,Watch until the match ends,Mira hasta que termine la partida,Assista até a partida acabar,Tonton sampai pertandingan selesai,경기가 끝날 때까지 지켜보자,看到比賽結束吧,看到比赛结束吧,ดูจนกว่าการแข่งจะจบ,Regarde jusqu'à la fin du match,"Schau zu, bis das Match endet",Смотри до конца матча,Maç bitene kadar izle
 ,試合に出る,,,Play matches,,,,,,,,,,,
 ,試合中はできないよ,,,Can't do that during a match,,,,,,,,,,,
 ,読みこみ中…,,,Loading…,,,,,,,,,,,

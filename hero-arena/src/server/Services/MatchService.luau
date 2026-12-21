@@ -278,17 +278,16 @@ function MatchService:onKO(f: any, by: any?)
 	if f.stocks <= 0 then
 		f.out = true
 		table.insert(m.outOrder, f)
-		-- プレイヤーは ロビーで まつ（観戦の かわり）
-		if not f.isBot then
-			task.delay(1.5, function()
-				if self.byFighter[f] == m and m.state ~= "done" then
-					self:_toLobby(f)
-					self.byFighter[f] = nil
-					if self.net then
-						self.net:fire(f.player, "MatchState", { state = "out", rank = #m.fighters - #m.outOrder + 1 })
-					end
-				end
+		-- プレイヤーは その場で 観戦（見えない ところで まつ。ロビーへは「ロビーへ戻る」か 試合の おわりで）
+		if not f.isBot and self.net then
+			self.net:fire(f.player, "MatchState", { state = "out", rank = #m.fighters - #m.outOrder + 1, spectate = true })
+		end
+		-- 人間が ぜんいん やられたら、NPC だけで つづけない（すぐ おわる）
+		if not f.isBot and self:_humansAlive(m) == 0 and m.state == "fight" then
+			task.delay(1.2, function()
+				self:finish(m, m.raid and "wipe" or "last")
 			end)
+			return
 		end
 		if m.raid then
 			-- レイド：なかまが ぜんいん やられたら まけ
@@ -303,6 +302,38 @@ function MatchService:onKO(f: any, by: any?)
 			end)
 		end
 	end
+end
+
+-- まだ たたかっている 人間（観戦中・ぬけた 人は かぞえない）
+function MatchService:_humansAlive(m: Match): number
+	local n = 0
+	for _, plr in m.humans do
+		local f = self.fighters:get(plr)
+		if f and self.byFighter[f] == m and not f.out then
+			n += 1
+		end
+	end
+	return n
+end
+
+-- 観戦を やめて ロビーへ（試合は つづく）
+function MatchService:leaveSpectate(plr: any): boolean
+	local f = self.fighters:get(plr)
+	local m = f and self.byFighter[f]
+	if not m or not f.out or m.state == "done" then
+		return false
+	end
+	self.byFighter[f] = nil
+	self:_toLobby(f)
+	if self.net then
+		self.net:fire(plr, "MatchState", { state = "lobby" })
+	end
+	if m.state == "fight" and #self:_humansIn(m) == 0 then
+		task.defer(function()
+			self:finish(m, "empty")
+		end)
+	end
+	return true
 end
 
 function MatchService:_heroesAlive(m: Match): number

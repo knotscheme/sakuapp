@@ -1048,6 +1048,39 @@ do
 	end
 end
 
+-- ストックが なくなっても その場で 観戦（ロビーへ とばさない）
+do
+	local snet = RR.fake()
+	local matchS
+	local fightersS = FighterService.new({ net = snet, clock = clock, ping = function() return 0 end,
+		onKO = function(f, by) if matchS then matchS:onKO(f, by) end end })
+	local bfS = Instance.new("Folder"); bfS.Name = "SpecBots"; bfS.Parent = workspace
+	local botsS = BotService.new({ fighters = fightersS, folder = bfS, clock = clock })
+	matchS = MatchService.new({ net = snet, clock = clock, fighters = fightersS, bots = botsS, stages = stages })
+	matchS.resultsDelay = 0.05
+	local p1, p2 = P(9201), P(9202)
+	local LA, LCc, LSt = FighterService.lobby()
+	local f1 = fightersS:add(p1, "beast", LA, LCc, LSt)
+	local f2 = fightersS:add(p2, "flame", LA, LCc, LSt)
+	local m = matchS:start({ p1, p2 }, { slot = 3, stageId = "lab", size = 3 })
+	T += GameConfig.Match.Countdown + 0.1
+	matchS:tick()
+	f1.stocks = 1
+	matchS:onKO(f1, nil)
+	local ms = snet:last("MatchState", p1)
+	check("spectate on out", f1.out and ms and ms.state == "out" and ms.spectate == true)
+	task.wait(1.7)
+	check("spectator stays in match", matchS:matchOf(p1) == m and f1.arena == m.slot and m.state == "fight")
+	check("spectate leave", matchS:leaveSpectate(p1) == true and f1.arena == "lobby" and matchS:matchOf(p1) == nil)
+	check("match goes on", m.state == "fight")
+	-- 人間が ぜんいん やられたら おわる（NPC だけで つづけない）
+	f2.stocks = 1
+	matchS:onKO(f2, nil)
+	task.wait(1.4)
+	check("all humans out ends", m.state == "done")
+	task.wait(0.2)
+end
+
 -- スライム・ラッシュ（コインかせぎ）
 do
 	local FarmConfig = require(Shared.Config.FarmConfig)
@@ -1103,6 +1136,8 @@ do
 	-- こうげきが 当たる → へる → たおすと コイン
 	local id, s = next(st.slimes)
 	s.part.Anchored = true
+	-- ほかの スライムと かさならない ところへ（スライムどうしは すりぬけるので かさなる ことが ある）
+	s.part.Position = m.center + Vector3.new(0, 70, 0)
 	local pos = s.part.Position
 	local mv = { Damage = 8, Base = 30, Growth = 40, Angle = 40, Fx = "slash" }
 	local hitSet = {}
@@ -1112,7 +1147,7 @@ do
 	local big = { Damage = 99, Base = 30, Growth = 40, Angle = 40, Fx = "slash" }
 	farms:strike(fa, s.part.Position, 1.5, big, 1, T, {})
 	local pop = fnet:last("FarmFx")
-	check("farm pop coins", st.slimes[id] == nil and pop and pop.kind == "pop" and pop.coins >= 1 and pop.coins <= 10 and m.farm.total == pop.coins, pop and pop.coins)
+	check("farm pop coins", st.slimes[id] == nil and pop and pop.kind == "pop" and pop.coins >= 1 and pop.coins <= 10 and m.farm.total == pop.coins, pop and (tostring(pop.coins) .. " gone=" .. tostring(st.slimes[id] == nil) .. " total=" .. m.farm.total .. " why=" .. tostring(pop.why) .. " pid=" .. tostring(pop.id) .. "/" .. id .. " pops=" .. tostring(m.farm.pops[fa])))
 	check("farm credit", m.farm.pops[fa] == 1)
 	check("farm refills", st.count == FarmConfig.Max - 1)
 	T += FarmConfig.SpawnEvery + 0.001

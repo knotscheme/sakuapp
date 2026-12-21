@@ -114,6 +114,8 @@ local Defs: { [string]: Def } = {
 	AirJump = { kind = "event", dir = "c2s", args = {}, rate = { 8, 4 } },
 	-- リザルトの OK（おした 人から ロビーへ）
 	ResultsOk = { kind = "event", dir = "c2s", args = {}, rate = { 3, 1 } },
+	-- 観戦を やめて ロビーへ（ストックが なくなった あと）
+	LeaveSpectate = { kind = "event", dir = "c2s", args = {}, rate = { 3, 1 } },
 
 	-- サーバー → クライアント
 	Swing = { kind = "event", dir = "s2c" }, -- だれかが わざを だした（見た目用）

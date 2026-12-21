@@ -2968,11 +2968,46 @@ function UI:setMode(mode: string)
 	if self.farm and lobby then
 		self.farm:endMatch()
 	end
+	if lobby or mode == "match" then
+		self:setSpectate(false)
+	end
 	-- KO の おしらせ：ロビーでは スマホアイコン（右上）の 下に
 	if self.feed then
 		self.feed.Position = UDim2.new(1, -12, 0, lobby and self.top + 70 or self.top)
 	end
 	self:setMyRoom(self.myRoom)
+end
+
+-- 観戦中（ストックが なくなった あと）：下に 帯 ＋「ロビーへ戻る」
+function UI:setSpectate(on: boolean)
+	local sp = self.spectateUi
+	if not sp and on then
+		-- おしらせ（上の まん中）の 下。レイドの HP バー・タイマーとも かさならない
+		sp = new("Frame", { Name = "Spectate", Size = UDim2.fromOffset(420, 64), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, self.top + 110), BackgroundColor3 = INK, BackgroundTransparency = 0.2, ZIndex = 15 }, self.gui)
+		corner(sp, 14)
+		stroke(sp, 3, rgb(160, 160, 190))
+		autoScale(sp, 720, 0.6, 1)
+		local eye = new("Frame", { Size = UDim2.fromOffset(14, 14), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 16, 0.5, 0), BackgroundColor3 = RED, ZIndex = 16 }, sp)
+		corner(eye, 7)
+		label(sp, { Size = UDim2.new(1, -230, 0, 30), Position = UDim2.fromOffset(38, 6), Text = "観戦中", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 16 })
+		label(sp, { Size = UDim2.new(1, -230, 0, 20), Position = UDim2.fromOffset(38, 38), Text = "試合が終わるまで見ていよう", Font = JP2, TextColor3 = rgb(200, 200, 225), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 16 })
+		local b = button(sp, "ロビーへ戻る", GREY, { Size = UDim2.fromOffset(180, 48), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), ZIndex = 16 })
+		b.Activated:Connect(function()
+			self.ctx.fx:play("click")
+			self:setSpectate(false)
+			self:_call("leaveSpectate")
+		end)
+		task.spawn(function()
+			while sp.Parent do
+				eye.BackgroundTransparency = (math.floor(os.clock() * 2) % 2 == 0) and 0 or 0.7
+				task.wait(0.25)
+			end
+		end)
+		self.spectateUi = sp
+	end
+	if sp then
+		sp.Visible = on
+	end
 end
 
 -- さいしょに タイトルを 見せて、すこししたら けす

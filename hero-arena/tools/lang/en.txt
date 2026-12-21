@@ -727,3 +727,6 @@ J（左クリック）で当てて、相手の%をためよう！ || Hit with J 
 スライム・ラッシュの仲間を待っています… || Waiting for Slime Rush teammates…
 スライムをたおしてコインを集めよう！ || Defeat slimes and collect coins!
 コインかせぎ || Coin Rush
+観戦中 || Spectating
+試合が終わるまで見ていよう || Watch until the match ends
+ロビーへ戻る || Back to lobby
