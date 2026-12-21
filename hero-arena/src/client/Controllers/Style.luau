@@ -181,7 +181,12 @@ function Style.icon(obj: GuiObject, img: string?): ImageLabel?
 		local function fit()
 			local h = obj.AbsoluteSize.Y * (txt and 0.78 or 1)
 			if pad and ic and ic.Visible then
-				pad.PaddingLeft = UDim.new(0, math.floor(h + 4))
+				local w = math.floor(h + 4)
+				pad.PaddingLeft = UDim.new(0, w)
+				-- ふつうの ラベル（Txt なし）は すきま（UIPadding）が アイコンも おしてしまうので、そのぶん 左へ もどす
+				if not txt then
+					ic.Position = UDim2.new(0, -w, 0.5, 0)
+				end
 			end
 		end
 		obj:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)

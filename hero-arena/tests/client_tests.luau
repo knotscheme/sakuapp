@@ -198,6 +198,16 @@ if ui then
 		assert(moved, "burning not animating on HUD")
 	end)
 	try("settings", function() ui:setMusic(false) end)
+	try("label icon left of text", function()
+		local sg = Instance.new("ScreenGui"); sg.Parent = workspace
+		local l = Instance.new("TextLabel"); l.Size = UDim2.fromOffset(200, 36); l.Text = "BGM"; l.Parent = sg
+		local ic = Style.icon(l, Art.UI.ic.music)
+		task.wait(0.1)
+		local pad = l:FindFirstChild("IcPad")
+		local ok = ic and pad and ic.Position.X.Offset == -pad.PaddingLeft.Offset and pad.PaddingLeft.Offset > 0
+		sg:Destroy()
+		assert(ok, "icon overlaps text")
+	end)
 	try("screen shake setting", function()
 		ui:setShake(false)
 		assert(ui.shakeBtn.Text == "OFF", "btn")
