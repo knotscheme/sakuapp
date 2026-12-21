@@ -458,8 +458,9 @@ function UI:_buildMenu()
 	self.phoneQuick = qw
 	-- スライム・ラッシュ（コインかせぎ）
 	local fw = widget(2, rgb(140, 60, 230), 58)
-	local fsl = FarmUI.slime(fw, 50, rgb(70, 220, 90), 64, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 2) })
-	FarmUI.slime(fw, 30, rgb(170, 70, 255), 65, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 44, 1, -4) })
+	local fsl = image(fw, Art.Farm.Icon, { Size = UDim2.fromOffset(60, 60), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 10, 0.5, 0), ZIndex = 64 })
+	corner(fsl, 14)
+	stroke(fsl, 2)
 	local ft = label(fw, { Size = UDim2.new(1, -120, 0, 28), Position = UDim2.fromOffset(84, 5), Text = "スライム・ラッシュ", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 64 })
 	new("UIStroke", { Thickness = 3, Color = INK }, ft)
 	label(fw, { Size = UDim2.new(1, -120, 0, 18), Position = UDim2.fromOffset(84, 34), Text = "コインかせぎ・4人まで", Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 64 })

@@ -65,31 +65,22 @@ end
 ----------------------------------------------------------------- まど
 function FarmUI:_buildWindow()
 	local ui = self.ui
-	local win, body = Style.window(ui.gui, FarmConfig.Name, 700, 440, Art.Icon.coin)
+	local win, body = Style.window(ui.gui, FarmConfig.Name, 700, 440, Art.Farm.Icon)
 	self.win = win
 	-- 左：ぷよぷよ スライムの ステージ
 	local left = new("Frame", { Size = UDim2.new(0, 300, 1, 0), BackgroundColor3 = rgb(30, 14, 60), ZIndex = 41, ClipsDescendants = true }, body)
 	corner(left, 12)
 	stroke(left, 4)
 	new("UIGradient", { Rotation = 90, Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(120, 60, 220)), ColorSequenceKeypoint.new(0.7, rgb(40, 20, 90)), ColorSequenceKeypoint.new(1, rgb(20, 10, 40)) }) }, left)
-	local floor = new("Frame", { Size = UDim2.new(1, 0, 0, 56), Position = UDim2.new(0, 0, 1, -56), BackgroundColor3 = rgb(50, 30, 80), BorderSizePixel = 0, ZIndex = 41 }, left)
-	new("Frame", { Size = UDim2.new(1, 0, 0, 5), BackgroundColor3 = rgb(90, 255, 200), BorderSizePixel = 0, ZIndex = 42 }, floor)
+	-- キービジュアル（ネオンの 屋上に スライムと コインの 雨）
+	local key = image(left, Art.Farm.Banner, { Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Crop, ZIndex = 42 })
+	corner(key, 12)
+	local shade = new("Frame", { Size = UDim2.new(1, 0, 0, 70), Position = UDim2.new(0, 0, 1, -70), BackgroundColor3 = INK, BorderSizePixel = 0, ZIndex = 43 }, left)
+	new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(1, 0.15) }, shade)
+	corner(shade, 12)
+	local nm = label(left, { Size = UDim2.new(1, -20, 0, 40), Position = UDim2.new(0, 10, 1, -50), Text = "SLIME RUSH", Font = EN, TextColor3 = rgb(140, 255, 120), ZIndex = 44 })
+	new("UIStroke", { Thickness = 3, Color = INK }, nm)
 	self.demo = {}
-	local spots = {
-		{ x = 0.2, y = 0.3, s = 46, c = SLIME_GREEN },
-		{ x = 0.55, y = 0.12, s = 40, c = SLIME_PURPLE },
-		{ x = 0.8, y = 0.38, s = 44, c = SLIME_GREEN },
-		{ x = 0.34, y = 0.7, s = 70, c = SLIME_PURPLE },
-		{ x = 0.72, y = 0.72, s = 58, c = SLIME_GREEN },
-	}
-	for i, sp in spots do
-		local s = FarmUI.slime(left, sp.s, sp.c, 43, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(sp.x, sp.y + 0.12) })
-		table.insert(self.demo, { f = s, base = sp, ph = i * 1.3 })
-	end
-	-- コインの ちらばり
-	for i = 1, 6 do
-		image(left, Art.Icon.coin, { Size = UDim2.fromOffset(26, 26), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.12 + i * 0.13, 0.5 + (i % 2) * 0.08), Rotation = i * 23, ZIndex = 42, ImageTransparency = 0.15 })
-	end
 	local tag = new("Frame", { Size = UDim2.fromOffset(150, 34), Position = UDim2.fromOffset(8, 8), BackgroundColor3 = YELLOW, Rotation = -5, ZIndex = 45 }, left)
 	corner(tag, 8)
 	stroke(tag, 3)
