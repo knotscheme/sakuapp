@@ -188,41 +188,23 @@ function Gear.apply(char: Model, look: { [string]: string })
 		t.Parent = bb
 		bb.Parent = head
 	end
-	-- VIPパス：頭の 横に 小さな 金の かんむりアイコン（上の YOU・称号と かさならない）
+	-- VIPパス：頭の 右上に 立体の「VIP」ロゴ（上の YOU・称号と かさならない）
 	if look.vip and head then
 		local Art = require(script.Parent:WaitForChild("Art"))
 		local bb = Instance.new("BillboardGui")
 		bb.Name = "HA_Vip"
-		bb.Size = UDim2.new(1.6, 0, 1.6, 0) -- studs（はなれると 小さく）
-		bb.StudsOffset = Vector3.new(1.9, 0.9, 0) -- 画面で 見て 頭の 右上
+		bb.Size = UDim2.new(2.4, 0, 1.42, 0) -- studs（はなれると 小さく）。画像は 512×302
+		bb.StudsOffset = Vector3.new(2.1, 0.9, 0) -- 画面で 見て 頭の 右上
 		bb.AlwaysOnTop = false
 		bb.MaxDistance = 90
 		bb.LightInfluence = 0
-		local f = Instance.new("Frame")
-		f.Size = UDim2.fromScale(1, 1)
-		f.BackgroundColor3 = rgb(50, 22, 90)
-		f.BackgroundTransparency = 0.05
-		local c = Instance.new("UICorner")
-		c.CornerRadius = UDim.new(0.5, 0)
-		c.Parent = f
-		local s = Instance.new("UIStroke")
-		s.Color = rgb(255, 205, 50)
-		s.Thickness = 2
-		s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		s.Parent = f
-		local g = Instance.new("UIGradient")
-		g.Rotation = 90
-		g.Color = ColorSequence.new(rgb(255, 255, 255), rgb(170, 150, 200))
-		g.Parent = f
 		local ic = Instance.new("ImageLabel")
-		ic.Name = "Crown"
-		ic.Size = UDim2.fromScale(0.82, 0.82)
-		ic.AnchorPoint = Vector2.new(0.5, 0.5)
-		ic.Position = UDim2.fromScale(0.5, 0.47)
+		ic.Name = "Logo"
+		ic.Size = UDim2.fromScale(1, 1)
 		ic.BackgroundTransparency = 1
-		ic.Image = Art.Icon.crown
-		ic.Parent = f
-		f.Parent = bb
+		ic.ScaleType = Enum.ScaleType.Fit
+		ic.Image = Art.Vip
+		ic.Parent = bb
 		bb.Parent = head
 	end
 	-- 2体目の ★5：メタリック カラー（変異パーツが 金ぞくの 光に）
