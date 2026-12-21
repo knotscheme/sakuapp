@@ -304,12 +304,12 @@ function GachaUI:_buildMain()
 	-- 下の タブ
 	local tabs = box(stage, 0.63, 0.76, 0.35, 0.1)
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0.02, 0), SortOrder = Enum.SortOrder.LayoutOrder }, tabs)
-	for i, t in { { "確率", "odds" }, { "コレクション", "coll" }, { "履歴", "hist" } } do
+	for i, t in { { "確率", "odds" }, { "図鑑", "coll" }, { "履歴", "hist" } } do
 		local b = new("TextButton", { Size = UDim2.fromScale(0.32, 1), BackgroundColor3 = rgb(45, 35, 70), Text = "", LayoutOrder = i, AutoButtonColor = true }, tabs)
 		corner(b, 10)
 		stroke(b, 3)
-		local tb = box(b, 0.08, 0.14, 0.84, 0.72)
-		txt(tb, t[1], { Font = JP, TextWrapped = false })
+		local tb = box(b, 0.1, 0.12, 0.8, 0.76)
+		txt(tb, t[1], { Font = JP })
 		b.Activated:Connect(function()
 			self.ctx.fx:play("click")
 			self:openSub(t[2])
@@ -982,7 +982,7 @@ function GachaUI:openSub(kind: string)
 				end
 			end
 		end
-		self.subTitle.Text = ("コレクション  %d / %d"):format(have, total)
+		self.subTitle.Text = ("図鑑  %d / %d"):format(have, total)
 		local cw = math.floor(self.subList.AbsoluteSize.X / 5) - 8
 		new("UIGridLayout", { CellSize = UDim2.fromOffset(cw, math.floor(cw * 1.25)), CellPadding = UDim2.fromOffset(6, 6), SortOrder = Enum.SortOrder.LayoutOrder }, list)
 		local order = 0

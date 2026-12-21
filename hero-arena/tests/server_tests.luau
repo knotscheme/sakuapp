@@ -574,6 +574,33 @@ do
 	check("wind chain reaches pushed foe", JobConfig.move("wind", "special2").Proj ~= nil and JobConfig.move("wind", "special3").Proj ~= nil)
 end
 
+-- 必殺の 連打：0% で 1発目の あと 2発目が とどく（全キャラ）
+do
+	local function reachOf(mv: any): number
+		if mv.Proj then
+			return mv.Proj.Speed * mv.Proj.Life
+		end
+		return mv.Hit.X + mv.Hit.R + (mv.Lunge or 0) * 0.15
+	end
+	for _, j in JobConfig.List do
+		for _, pr in { { "special", "special2" }, { "special2", "special3" } } do
+			local a, b = JobConfig.move(j.Id, pr[1]), JobConfig.move(j.Id, pr[2])
+			if a and b then
+				local gap = (a.Active or 0) * 0.5 + a.Recovery + b.Startup - 0.12
+				local x0 = a.Hit and a.Hit.X or 3
+				local dx
+				if a.Link or a.PullTo then
+					dx = a.PullTo or x0
+				else
+					local sp = Combat.launch(a.Base, a.Growth, a.Damage, 0, 100)
+					dx = x0 + sp * math.cos(math.rad(a.Angle)) * (1 - math.exp(-1.6 * gap)) / 1.6
+				end
+				check(("%s %s>%s reaches"):format(j.Id, pr[1], pr[2]), dx <= reachOf(b), ("%.1f/%.1f"):format(dx, reachOf(b)))
+			end
+		end
+	end
+end
+
 -- 日替わりレイド
 do
 	local RaidConfig = require(Shared.Config.RaidConfig)
