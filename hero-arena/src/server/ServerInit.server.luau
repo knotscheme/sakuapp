@@ -27,6 +27,7 @@ local RoomService = require(Services:WaitForChild("RoomService"))
 local GachaService = require(Services:WaitForChild("GachaService"))
 local RaidService = require(Services:WaitForChild("RaidService"))
 local PassService = require(Services:WaitForChild("PassService"))
+local RankService = require(Services:WaitForChild("RankService"))
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
 local gacha = GachaService.new()
 
@@ -157,6 +158,18 @@ match = MatchService.new({
 		end
 	end,
 })
+-- ランク戦（BP・シーズン・ランキング）
+local rank = RankService.new({ data = data })
+match.rank = rank
+task.spawn(function()
+	while true do
+		task.wait(30)
+		rank:flush()
+	end
+end)
+game:BindToClose(function()
+	rank:flush()
+end)
 rooms = RoomService.new({
 	net = net,
 	startMatch = function(room)
@@ -283,7 +296,7 @@ local function setupCharacter(plr: Player, char: Model)
 end
 
 local function profileView(p: any)
-	return { Coins = p.Coins, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid }
+	return { Coins = p.Coins, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Rank = p.Rank }
 end
 
 -- ゲームパス：買ったら すぐ、もっている人は 入ったときに 見た目を わたす
@@ -321,6 +334,10 @@ local function setupStats(plr: Player, p: any)
 	k.Name = "KO"
 	k.Value = p.Stats.KOs
 	k.Parent = ls
+	local b = Instance.new("IntValue")
+	b.Name = "BP"
+	b.Value = p.Rank and p.Rank.BP or 0
+	b.Parent = ls
 	ls.Parent = plr
 end
 
@@ -335,6 +352,10 @@ refreshStats = function(plr: Player)
 		end
 		if k then
 			k.Value = p.Stats.KOs
+		end
+		local b = ls:FindFirstChild("BP") :: IntValue?
+		if b then
+			b.Value = p.Rank and p.Rank.BP or 0
 		end
 	end
 end
@@ -366,6 +387,11 @@ local function onPlayerAdded(plr: Player)
 			prof.OwnedJobs[j.Id] = true
 		end
 	end
+	-- 新しい シーズン：前の ランクの ほうび
+	local seasonReward = rank:touch(prof)
+	if seasonReward then
+		data:markDirty(plr)
+	end
 	setupStats(plr, prof)
 	if fighters:get(plr) == f and f.job ~= prof.Job and f.arena == LOBBY then
 		fighters:setJob(f, prof.Job)
@@ -384,6 +410,10 @@ local function onPlayerAdded(plr: Player)
 	end
 	applyLook(plr)
 	net:fire(plr, "ProfileChanged", profileView(prof))
+	if seasonReward then
+		local sid = tostring(seasonReward.season)
+		net:fire(plr, "Notice", { fmt = "シーズン %s 終了！ %s の報酬 +%d コイン", args = { string.sub(sid, 1, 4) .. "/" .. string.sub(sid, 5), seasonReward.name, seasonReward.coins } })
+	end
 	-- ゲームパス（見た目）を しらべる
 	task.spawn(function()
 		passes:check(plr)
@@ -597,6 +627,14 @@ net:on("QuickPlay", function(plr, on: boolean)
 	raids:leave(plr)
 	local ok, err = match:join(plr)
 	return { ok = ok, err = err, inQueue = ok }
+end)
+
+----------------------------------------------------------------- ランク戦
+net:on("GetRanking", function(plr)
+	if not data:get(plr) then
+		return { ok = false, err = "LOADING" }
+	end
+	return { ok = true, info = rank:info(plr) }
 end)
 
 ----------------------------------------------------------------- レイド

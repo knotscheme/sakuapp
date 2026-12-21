@@ -122,3 +122,14 @@ Dr.ヌル || Dr. Null || Dr. Null || Dr. Null || Dr. Null || Dr. Null || Dr. Nul
 友だち +25% || Amigo +25% || Amigo +25% || Teman +25% || 친구 +25% || 好友 +25% || 好友 +25% || เพื่อน +25% || Ami +25% || Freund +25% || Друг +25% || Arkadaş +25%
 友だちを招待（いっしょに遊ぶとコイン+25%） || Invitar amigos (juntos: +25% monedas) || Convidar amigos (juntos: +25% moedas) || Undang teman (bersama: +25% koin) || 친구 초대 (함께 하면 코인 +25%) || 邀請好友（一起玩金幣+25%） || 邀请好友（一起玩金币+25%） || ชวนเพื่อน (เล่นด้วยกันเหรียญ +25%) || Inviter des amis (ensemble : pièces +25%) || Freunde einladen (zusammen: +25% Münzen) || Пригласить друзей (вместе: +25% монет) || Arkadaş davet et (birlikte: +25% jeton)
 招待 || Invitar || Convidar || Undang || 초대 || 邀請 || 邀请 || ชวน || Inviter || Einladen || Пригласить || Davet
+あと %d BP で%s || %d BP para %s || %d BP para %s || %d BP lagi ke %s || %d BP 더 모으면 %s || 再%d BP升到%s || 再%d BP升到%s || อีก %d BP ถึง %s || %d BP avant %s || Noch %d BP bis %s || Ещё %d BP до ранга %s || %d BP sonra %s
+シーズン %s 終了！ %s の報酬 +%d コイン || ¡Temporada %s terminada! Premio %s +%d monedas || Temporada %s encerrada! Prêmio %s +%d moedas || Musim %s selesai! Hadiah %s +%d koin || 시즌 %s 종료! %s 보상 +%d 코인 || 賽季 %s 結束！%s獎勵 +%d 金幣 || 赛季 %s 结束！%s奖励 +%d 金币 || ซีซัน %s จบแล้ว! รางวัล %s +%d เหรียญ || Saison %s terminée ! Récompense %s +%d pièces || Saison %s beendet! %s-Belohnung +%d Münzen || Сезон %s завершён! Награда «%s» +%d монет || %s sezonu bitti! %s ödülü +%d jeton
+シーズン終了まで %d日 || La temporada termina en %d días || A temporada termina em %d dias || Musim berakhir dalam %d hari || 시즌 종료까지 %d일 || 賽季結束還有%d天 || 赛季结束还有%d天 || ซีซันจบใน %d วัน || Fin de saison dans %d jours || Saison endet in %d Tagen || До конца сезона %d дн. || Sezon %d gün sonra bitiyor
+ランク BP %d || BP de rango %d || BP de rank %d || BP peringkat %d || 랭크 BP %d || 段位 BP %d || 段位 BP %d || BP แรงก์ %d || BP de rang %d || Rang-BP %d || BP ранга %d || Sıralama BP %d
+ランク BP +%d || BP de rango +%d || BP de rank +%d || BP peringkat +%d || 랭크 BP +%d || 段位 BP +%d || 段位 BP +%d || BP แรงก์ +%d || BP de rang +%d || Rang-BP +%d || BP ранга +%d || Sıralama BP +%d
+ブロンズ || Bronce || Bronze || Perunggu || 브론즈 || 青銅 || 青铜 || บรอนซ์ || Bronze || Bronze || Бронза || Bronz
+シルバー || Plata || Prata || Perak || 실버 || 白銀 || 白银 || ซิลเวอร์ || Argent || Silber || Серебро || Gümüş
+プラチナ || Platino || Platina || Platinum || 플래티넘 || 白金 || 铂金 || แพลทินัม || Platine || Platin || Платина || Platin
+ダイヤ || Diamante || Diamante || Berlian || 다이아 || 鑽石 || 钻石 || ไดมอนด์ || Diamant || Diamant || Алмаз || Elmas
+マスター || Maestro || Mestre || Master || 마스터 || 大師 || 大师 || มาสเตอร์ || Maître || Meister || Мастер || Usta
+ランキング || Clasificación || Ranking || Peringkat || 랭킹 || 排行榜 || 排行榜 || อันดับ || Classement || Rangliste || Рейтинг || Sıralama

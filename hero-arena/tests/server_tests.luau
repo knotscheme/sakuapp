@@ -871,6 +871,7 @@ do
 	local R = GameConfig.Rewards
 	local idx = myRow and myRow.rank or 0
 	local base = R.Play + R.KO * (myRow and myRow.kos or 0) + (idx == 1 and R.Win or (idx == 2 and R.Second or 0))
+	check("match no rank svc ok", myRow and myRow.bp == nil)
 	check("friend bonus coins", myRow and myRow.friend == true and myRow.coins == math.floor(base * (1 + R.FriendBonus) + 0.5), myRow and myRow.coins, base)
 	check("friend bonus bots none", (function()
 		for _, r in rs.rows do
@@ -886,6 +887,57 @@ do
 	matchR:leaveQueue(pl)
 	check("quick cancel", not matchR:inQueue(pl) and matchR.queueEnds == nil)
 	task.wait(0.1)
+end
+
+-- ランク戦：BP・シーズン・ランキング
+do
+	local RankService = require(Services.RankService)
+	local RankConfig = require(Shared.Config.RankConfig)
+	check("rank tiers", RankConfig.tier(0).Id == "bronze" and RankConfig.tier(149).Id == "bronze" and RankConfig.tier(150).Id == "silver" and RankConfig.tier(99999).Id == "master")
+	check("rank points", RankConfig.points(1, 2, false) == 34 and RankConfig.points(1, 0, true) == 15 and RankConfig.points(4, 0, true) == -5)
+	-- 2026-12-31 23:00 UTC → 202612、次は 2027-01-01 0:00
+	local tDec = 1798758000
+	check("season id", RankConfig.seasonId(tDec) == 202612, RankConfig.seasonId(tDec))
+	check("season ends", RankConfig.seasonEnds(tDec) - tDec == 3600, RankConfig.seasonEnds(tDec) - tDec)
+	local now = tDec
+	local prof = { Coins = 0, Rank = RankConfig.defaultState(now) }
+	local pl = { UserId = 4242 }
+	local written = {}
+	local fstore = {
+		SetAsync = function(_, k, v)
+			written[k] = v
+		end,
+		GetSortedAsync = function()
+			return { GetCurrentPage = function()
+				return { { key = "4242", value = 77 } }
+			end }
+		end,
+	}
+	local rs = RankService.new({
+		data = { get = function(_, p) return p == pl and prof or nil end, markDirty = function() end },
+		now = function() return now end,
+		store = function() return fstore end,
+		nameOf = function() return "Tester" end,
+	})
+	check("rank award win", rs:award(pl, 1, 1, false) == 32 and prof.Rank.BP == 32)
+	check("rank award floor", rs:award(pl, 4, 0, false) == -5 and prof.Rank.BP == 27)
+	for _ = 1, 20 do
+		rs:award(pl, 1, 0, false)
+	end
+	check("rank best tier", prof.Rank.Best == RankConfig.tierIndex(prof.Rank.BP) and prof.Rank.BP == 627)
+	rs:flush()
+	check("rank flush writes", written["4242"] == 627)
+	local top = rs:top()
+	check("rank top", #top == 1 and top[1].name == "Tester" and top[1].bp == 77 and top[1].tier == "bronze")
+	local info = rs:info(pl)
+	check("rank info", info.season == 202612 and info.bp == 627 and info.ends == 3600)
+	-- 月が かわると 前の ランクの ほうび → リセット
+	now += 7200
+	local rw = rs:touch(prof)
+	check("season reward", rw ~= nil and rw.tier == "gold" and rw.coins == 200 and prof.Coins == 200 and prof.Rank.BP == 0 and prof.Rank.Season == 202701)
+	check("season reward once", rs:touch(prof) == nil and prof.Coins == 200)
+	local p2 = { Coins = 0, Rank = { Season = 202612, BP = 0, Best = 0 } }
+	check("season no reward at 0", rs:touch(p2) == nil and p2.Coins == 0)
 end
 
 -- ゲームパス：見た目だけ（オーラと VIP マーク）

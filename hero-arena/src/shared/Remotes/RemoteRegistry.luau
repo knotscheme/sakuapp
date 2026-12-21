@@ -98,6 +98,8 @@ local Defs: { [string]: Def } = {
 	RaidJoin = { kind = "function", dir = "c2s", args = { A.bool() }, rate = { 4, 1 } },
 	-- すぐ遊ぶ（true = 列に 入る / false = やめる）
 	QuickPlay = { kind = "function", dir = "c2s", args = { A.bool() }, rate = { 4, 1 } },
+	-- ランク戦の ようす（自分の BP・上位）
+	GetRanking = { kind = "function", dir = "c2s", args = {}, rate = { 3, 0.5 } },
 
 	-- クライアント → サーバー（一方通行）
 	-- Attack(わざ, むき, 番号)

@@ -444,10 +444,15 @@ function MatchService:finish(m: Match, why: string)
 	local rows = {}
 	for i, f in rank do
 		local coins = 0
+		local bp = nil
 		if not f.isBot then
 			coins = R.Play + R.KO * f.kos + (i == 1 and R.Win or (i == 2 and R.Second or 0))
 			if m.friends and m.friends[f.player] then
 				coins = math.floor(coins * (1 + (R.FriendBonus or 0)) + 0.5)
+			end
+			-- ランク戦の BP（ストーリーは のぞく）
+			if self.rank and not m.story then
+				bp = self.rank:award(f.player, i, f.kos, #m.humans <= 1)
 			end
 			local prof = self.data and self.data:get(f.player)
 			if prof then
@@ -459,11 +464,11 @@ function MatchService:finish(m: Match, why: string)
 				end
 				self.data:markDirty(f.player)
 				if self.net then
-					self.net:fire(f.player, "ProfileChanged", { Coins = prof.Coins, Stats = prof.Stats })
+					self.net:fire(f.player, "ProfileChanged", { Coins = prof.Coins, Stats = prof.Stats, Rank = prof.Rank })
 				end
 			end
 		end
-		table.insert(rows, { rank = i, id = f.id, name = f.name, job = f.job, kos = f.kos, falls = f.falls, bot = f.isBot, coins = coins, friend = (not f.isBot and m.friends and m.friends[f.player]) or nil })
+		table.insert(rows, { rank = i, id = f.id, name = f.name, job = f.job, kos = f.kos, falls = f.falls, bot = f.isBot, coins = coins, bp = bp, friend = (not f.isBot and m.friends and m.friends[f.player]) or nil })
 	end
 	local story = nil
 	if m.story and self.onStory then

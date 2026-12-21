@@ -620,6 +620,23 @@ if cctx then
 		H.MatchState({ state = "lobby" })
 	end)
 	try("gacha news", function() cctx.__H = nil; H.GachaNews({ name = "Bob", id = "j_galaxy", userId = 5 }) end)
+	try("rank badge and window", function()
+		local u = cctx.ui
+		u:setRank({ BP = 500 })
+		assert(u.rankName.Text == "ゴールド" and u.rankBP.Text == "500 BP", u.rankName.Text)
+		u:_fillRanking({ bp = 500, ends = 86400 * 3, top = { { place = 1, id = 1, name = "A", bp = 900, tier = "platinum" }, { place = 2, id = 2, name = "B", bp = 10, tier = "bronze" } } })
+		assert(string.find(u.rkNext.Text, "300", 1, true), u.rkNext.Text)
+		assert(string.find(u.rkEnds.Text, "3", 1, true), u.rkEnds.Text)
+		local rows = 0
+		for _, c in u.rkList:GetChildren() do
+			if c:IsA("Frame") then
+				rows += 1
+			end
+		end
+		assert(rows == 2 and not u.rkEmpty.Visible, rows)
+		u:_fillRanking({ bp = 3000, ends = 10, top = {} })
+		assert(u.rkNext.Text == "最高ランク！" and u.rkEmpty.Visible)
+	end)
 	try("quick play button", function()
 		local u = cctx.ui
 		assert(u.quickBtn, "no quick button")

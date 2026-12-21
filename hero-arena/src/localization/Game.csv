@@ -153,6 +153,7 @@ Boş"
 ,【エース】,,,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】
 ,【ラッキー】,,,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】
 ,【ラボの王】,,,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】
+,あと %d BP で%s,,,%d BP to %s,%d BP para %s,%d BP para %s,%d BP lagi ke %s,%d BP 더 모으면 %s,再%d BP升到%s,再%d BP升到%s,อีก %d BP ถึง %s,%d BP avant %s,Noch %d BP bis %s,Ещё %d BP до ранга %s,%d BP sonra %s
 ,あと1人必要だよ（NPCでうめるなら1人でもOK）,,,Need 1 more player (or fill with NPCs to play solo),,,,,,,,,,,
 ,あなた,,,You,Tú,Você,Kamu,나,你,你,คุณ,Toi,Du,Вы,Sen
 ,あなたが%sになると…,,,If you become %s…,Si te conviertes en %s…,Se você virar %s…,Jika kamu menjadi %s…,당신이 %s(이)가 되면…,如果你變成%s…,如果你变成%s…,ถ้าคุณกลายเป็น %s…,Si tu deviens %s…,Wenn du zu %s wirst…,Если вы станете %s…,%s olursan…
@@ -238,6 +239,7 @@ Boş"
 ,ほう、ビースト実験体が目をさましたか。警びのミュータントよ、つかまえろ！,,,"Oh? The Beast subject is awake. Guards, catch it!",,,,,,,,,,,
 ,ぼくも星が好きなんだ。戦いたくないけど…！,,,"I love stars too. I don't want to fight, but…!",,,,,,,,,,,
 ,まずは ここ！ ▼,,,Start here! ▼,¡Empieza aquí! ▼,Comece aqui! ▼,Mulai di sini! ▼,여기부터! ▼,從這裡開始！▼,从这里开始！▼,เริ่มที่นี่! ▼,Commence ici ! ▼,Hier starten! ▼,Начните здесь! ▼,Buradan başla! ▼
+,まだだれもいないよ。1位を目指そう！,,,No one yet. Go for #1!,,,,,,,,,,,
 ,まだ使えない,,,Locked,,,,,,,,,,,
 ,まだ天井じゃないよ,,,Pity not reached yet,,,,,,,,,,,
 ,まだ引いていないよ,,,No pulls yet,,,,,,,,,,,
@@ -348,6 +350,9 @@ Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,シャドウ「…いい光だ。ヌルを止めるまで、となりで見ていてやる」,,,"Shadow: ""…Good light. I'll stay by your side until we stop Null.""",,,,,,,,,,,
 ,シャドウ編,,,Shadow Chapter,,,,,,,,,,,
 ,ショップ,,,Shop,Tienda,Loja,Toko,상점,商店,商店,ร้านค้า,Boutique,Shop,Магазин,Mağaza
+,シルバー,,,Silver,Plata,Prata,Perak,실버,白銀,白银,ซิลเวอร์,Argent,Silber,Серебро,Gümüş
+,シーズン %s 終了！ %s の報酬 +%d コイン,,,Season %s ended! %s reward +%d coins,¡Temporada %s terminada! Premio %s +%d monedas,Temporada %s encerrada! Prêmio %s +%d moedas,Musim %s selesai! Hadiah %s +%d koin,시즌 %s 종료! %s 보상 +%d 코인,賽季 %s 結束！%s獎勵 +%d 金幣,赛季 %s 结束！%s奖励 +%d 金币,ซีซัน %s จบแล้ว! รางวัล %s +%d เหรียญ,Saison %s terminée ! Récompense %s +%d pièces,Saison %s beendet! %s-Belohnung +%d Münzen,Сезон %s завершён! Награда «%s» +%d монет,%s sezonu bitti! %s ödülü +%d jeton
+,シーズン終了まで %d日,,,Season ends in %d days,La temporada termina en %d días,A temporada termina em %d dias,Musim berakhir dalam %d hari,시즌 종료까지 %d일,賽季結束還有%d天,赛季结束还有%d天,ซีซันจบใน %d วัน,Fin de saison dans %d jours,Saison endet in %d Tagen,До конца сезона %d дн.,Sezon %d gün sonra bitiyor
 ,ジェット パック,,,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack
 ,ジェットフレイム,,,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame
 ,スキップ ▶▶,,,Skip ▶▶,,,,,,,,,,,
@@ -382,6 +387,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,タイムアップ,,,Time up,¡Tiempo!,Tempo esgotado!,Waktu habis!,타임 업,時間到,时间到,หมดเวลา,Temps écoulé,Zeit um,Время вышло,Süre doldu
 ,タップで変身,,,Tap to transform,,,,,,,,,,,
 ,タップで次へ ▶,,,Tap to continue ▶,,,,,,,,,,,
+,ダイヤ,,,Diamond,Diamante,Diamante,Berlian,다이아,鑽石,钻石,ไดมอนด์,Diamant,Diamant,Алмаз,Elmas
 ,ダイヤモンド ダスト,,,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust
 ,ダブり → +%d コイン,,,Duplicate → +%d coins,Repetido → +%d monedas,Repetido → +%d moedas,Duplikat → +%d koin,중복 → +%d 코인,重複 → +%d 金幣,重复 → +%d 金币,ซ้ำ → +%d เหรียญ,Doublon → +%d pièces,Doppelt → +%d Münzen,Повтор → +%d монет,Tekrar → +%d jeton
 ,ダメージ %d,,,Damage %d,Daño %d,Dano %d,Damage %d,대미지 %d,傷害 %d,伤害 %d,ดาเมจ %d,Dégâts %d,Schaden %d,Урон %d,Hasar %d
@@ -439,7 +445,9 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,フレイム編,,,Flame Chapter,,,,,,,,,,,
 ,フロスト,,,Frost,Frost,Frost,Frost,Frost,Frost,Frost,Frost,Frost,Frost,Frost,Frost
 ,フロスト アッパー,,,Frost Upper,Frost Upper,Frost Upper,Frost Upper,Frost Upper,Frost Upper,Frost Upper,Frost Upper,Frost Upper,Frost Upper,Frost Upper,Frost Upper
+,ブロンズ,,,Bronze,Bronce,Bronze,Perunggu,브론즈,青銅,青铜,บรอนซ์,Bronze,Bronze,Бронза,Bronz
 ,プラズマ スピン,,,Plasma Spin,Plasma Spin,Plasma Spin,Plasma Spin,Plasma Spin,Plasma Spin,Plasma Spin,Plasma Spin,Plasma Spin,Plasma Spin,Plasma Spin,Plasma Spin
+,プラチナ,,,Platinum,Platino,Platina,Platinum,플래티넘,白金,铂金,แพลทินัม,Platine,Platin,Платина,Platin
 ,プラネット ショット,,,Planet Shot,Planet Shot,Planet Shot,Planet Shot,Planet Shot,Planet Shot,Planet Shot,Planet Shot,Planet Shot,Planet Shot,Planet Shot,Planet Shot
 ,プラント,,,Plant,Plant,Plant,Plant,Plant,Plant,Plant,Plant,Plant,Plant,Plant,Plant
 ,プラント「…あなた、悪い人じゃないのね。いっしょに行くわ！」,,,"Plant: ""…You're not a bad person, are you? I'll come with you!""",,,,,,,,,,,
@@ -474,6 +482,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,マグネリフト,,,Magne Lift,Magne Lift,Magne Lift,Magne Lift,Magne Lift,Magne Lift,Magne Lift,Magne Lift,Magne Lift,Magne Lift,Magne Lift,Magne Lift
 ,マグネ兵,,,Magne Trooper,Soldado Magne,Soldado Magne,Prajurit Magne,Magne 병사,Magne兵,Magne兵,ทหาร Magne,Soldat Magne,Magne-Soldat,Солдат Magne,Magne Askeri
 ,マグマ ジャンプ,,,Magma Jump,Magma Jump,Magma Jump,Magma Jump,Magma Jump,Magma Jump,Magma Jump,Magma Jump,Magma Jump,Magma Jump,Magma Jump,Magma Jump
+,マスター,,,Master,Maestro,Mestre,Master,마스터,大師,大师,มาสเตอร์,Maître,Meister,Мастер,Usta
 ,ミュウ,,,Myu,Myu,Myu,Myu,Myu,Myu,Myu,Myu,Myu,Myu,Myu,Myu
 ,ミュータジェン研究所,,,Mutagen Lab,,,,,,,,,,,
 ,ミュータント,,,Mutant,,,,,,,,,,,
@@ -495,6 +504,9 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ラボ バッジ,,,Lab Badge,Lab Badge,Lab Badge,Lab Badge,Lab Badge,Lab Badge,Lab Badge,Lab Badge,Lab Badge,Lab Badge,Lab Badge,Lab Badge
 ,ラボ メンバー,,,Lab Member,Miembro del Lab,Membro do Lab,Anggota Lab,랩 멤버,研究所成員,研究所成员,สมาชิกแล็บ,Membre du Lab,Lab-Mitglied,Член лаборатории,Lab Üyesi
 ,ラボの王,,,Lab King,,,,,,,,,,,
+,ランキング,,,Ranking,Clasificación,Ranking,Peringkat,랭킹,排行榜,排行榜,อันดับ,Classement,Rangliste,Рейтинг,Sıralama
+,ランク BP %d,,,Rank BP %d,BP de rango %d,BP de rank %d,BP peringkat %d,랭크 BP %d,段位 BP %d,段位 BP %d,BP แรงก์ %d,BP de rang %d,Rang-BP %d,BP ранга %d,Sıralama BP %d
+,ランク BP +%d,,,Rank BP +%d,BP de rango +%d,BP de rank +%d,BP peringkat +%d,랭크 BP +%d,段位 BP +%d,段位 BP +%d,BP แรงก์ +%d,BP de rang +%d,Rang-BP +%d,BP ранга +%d,Sıralama BP +%d
 ,ランダム,,,Random,,,,,,,,,,,
 ,リリス,,,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith
 ,レア,,,Rare,Rare,Rare,Rare,Rare,Rare,Rare,Rare,Rare,Rare,Rare,Rare
@@ -655,6 +667,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,星の光をまとったミュータントが待っている。,,,A mutant cloaked in starlight is waiting.,,,,,,,,,,,
 ,星を呼ぶ実験,,,The Star-Calling Experiment,,,,,,,,,,,
 ,暴走！,,,RAMPAGE!,,,,,,,,,,,
+,最高ランク！,,,Top rank!,,,,,,,,,,,
 ,未確認の変異体を検知！,,,Unknown mutant detected!,,,,,,,,,,,
 ,本部の前に大きな岩の門番がいる…,,,A huge rock gatekeeper stands before HQ…,,,,,,,,,,,
 ,植物の変異。ツタが長くのびて、はなれた相手もつかまえる,,,A plant mutation. Long vines grab rivals even from far away,,,,,,,,,,,

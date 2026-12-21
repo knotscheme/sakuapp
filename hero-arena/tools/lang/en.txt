@@ -652,3 +652,16 @@ J（左クリック）で当てて、相手の%をためよう！ || Hit with J 
 友だちの%sが来た！ いっしょに遊ぶとコイン+25%% || Your friend %s is here! Play together for +25%% coins
 友だちを招待（いっしょに遊ぶとコイン+25%） || Invite friends (play together for +25% coins)
 招待 || Invite
+あと %d BP で%s || %d BP to %s
+まだだれもいないよ。1位を目指そう！ || No one yet. Go for #1!
+ブロンズ || Bronze
+シルバー || Silver
+プラチナ || Platinum
+ダイヤ || Diamond
+マスター || Master
+シーズン %s 終了！ %s の報酬 +%d コイン || Season %s ended! %s reward +%d coins
+シーズン終了まで %d日 || Season ends in %d days
+ランキング || Ranking
+ランク BP %d || Rank BP %d
+ランク BP +%d || Rank BP +%d
+最高ランク！ || Top rank!

@@ -21,6 +21,7 @@ local GachaUI = require(script.Parent:WaitForChild("GachaUI"))
 local RaidUI = require(script.Parent:WaitForChild("RaidUI"))
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
 local PassConfig = require(Shared:WaitForChild("Config"):WaitForChild("PassConfig"))
+local RankConfig = require(Shared:WaitForChild("Config"):WaitForChild("RankConfig"))
 local MarketplaceService = game:GetService("MarketplaceService")
 
 local player = Players.LocalPlayer
@@ -100,6 +101,7 @@ function UI.new(ctx: any)
 	self:_buildStory()
 	self:_buildQuests()
 	self:_buildEmotes()
+	self:_buildRank()
 	-- ボタンの いちが かわったら %カードを ならべなおす
 	for _, g in { self.touchHolder, self.emoteBtn, self.ultMeter } do
 		if g then
@@ -118,7 +120,7 @@ function UI.new(ctx: any)
 	self.raid = RaidUI.new(self)
 	self.raidWin = self.raid.win
 	-- まどが ひらいて いる あいだは メニュー・クエストを かくす（かさならない）
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.talk.root, self.unlockUi.root } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.rankWin, self.talk.root, self.unlockUi.root } do
 		if w then
 			w:GetPropertyChangedSignal("Visible"):Connect(function()
 				self:_syncHud()
@@ -133,6 +135,108 @@ function UI.new(ctx: any)
 		end
 	end)
 	return self
+end
+
+----------------------------------------------------------------- ランク戦
+function UI:_buildRank()
+	-- 上の ランクの しるし（コインの となり）。おすと ランキング
+	local b = new("TextButton", { Name = "RankBadge", Size = UDim2.fromOffset(170, 42), Position = UDim2.fromOffset(206, self.top), BackgroundColor3 = rgb(40, 25, 65), Text = "", AutoButtonColor = true }, self.gui)
+	corner(b, 12)
+	self.rankStroke = stroke(b, 3)
+	autoScale(b, 720, 0.6, 1)
+	image(b, Art.Icon.trophy, { Size = UDim2.fromOffset(36, 36), Position = UDim2.fromOffset(4, 3) })
+	self.rankName = label(b, { Size = UDim2.new(1, -48, 0.55, 0), Position = UDim2.fromOffset(44, 2), Text = "ブロンズ", TextXAlignment = Enum.TextXAlignment.Left })
+	self.rankBP = label(b, { Size = UDim2.new(1, -48, 0.4, 0), Position = UDim2.new(0, 44, 0.56, 0), Text = "0 BP", Font = EN, TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Left })
+	b.Activated:Connect(function()
+		self.ctx.fx:play("click")
+		self:openRanking()
+	end)
+	self.rankBadge = b
+
+	local win, body = Style.window(self.gui, "ランキング", 600, 430, Art.Icon.trophy)
+	self.rankWin = win
+	local card = new("Frame", { Size = UDim2.new(1, 0, 0, 112), BackgroundColor3 = Style.ROW }, body)
+	corner(card, 12)
+	self.rkStroke = stroke(card, 4)
+	self.rkTier = label(card, { Size = UDim2.new(0.55, -12, 0, 44), Position = UDim2.fromOffset(12, 6), Text = "", TextXAlignment = Enum.TextXAlignment.Left })
+	self.rkBP = label(card, { Size = UDim2.new(0.45, -12, 0, 34), Position = UDim2.new(0.55, 0, 0, 12), Text = "", Font = EN, TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Right })
+	local barBg = new("Frame", { Size = UDim2.new(1, -24, 0, 16), Position = UDim2.fromOffset(12, 56), BackgroundColor3 = rgb(30, 20, 45) }, card)
+	corner(barBg, 8)
+	self.rkBar = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = YELLOW }, barBg)
+	corner(self.rkBar, 8)
+	self.rkNext = label(card, { Size = UDim2.new(0.6, -12, 0, 26), Position = UDim2.fromOffset(12, 80), Text = "", Font = JP2, TextXAlignment = Enum.TextXAlignment.Left })
+	self.rkEnds = label(card, { Size = UDim2.new(0.4, -12, 0, 26), Position = UDim2.new(0.6, 0, 0, 80), Text = "", Font = JP2, TextXAlignment = Enum.TextXAlignment.Right })
+	local list = new("ScrollingFrame", { Size = UDim2.new(1, 0, 1, -122), Position = UDim2.fromOffset(0, 122), BackgroundTransparency = 1, ScrollBarThickness = 6, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, BorderSizePixel = 0 }, body)
+	new("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, list)
+	self.rkList = list
+	self.rkEmpty = label(list, { Size = UDim2.new(1, 0, 0, 40), Text = "読みこみ中…", Font = JP2, LayoutOrder = 0 })
+end
+
+-- 自分の BP（プロフィールから）
+function UI:setRank(r: any)
+	local bp = typeof(r) == "table" and tonumber(r.BP) or 0
+	local t = RankConfig.tier(bp)
+	self.rankName.Text = t.Name
+	self.rankName.TextColor3 = t.Color
+	self.rankBP.Text = bp .. " BP"
+	self.rankStroke.Color = t.Color
+	self.myBP = bp
+end
+
+function UI:openRanking()
+	if self.mode ~= "lobby" then
+		return
+	end
+	self:closeAll()
+	self:_fillRanking(nil)
+	self:open(self.rankWin)
+	task.spawn(function()
+		local info = self:_call("getRanking")
+		if info and self.rankWin.Visible then
+			self:_fillRanking(info)
+		end
+	end)
+end
+
+function UI:_fillRanking(info: any)
+	local bp = info and info.bp or self.myBP or 0
+	local idx = RankConfig.tierIndex(bp)
+	local t = RankConfig.Tiers[idx]
+	local nx = RankConfig.Tiers[idx + 1]
+	self.rkTier.Text = t.Name
+	self.rkTier.TextColor3 = t.Color
+	self.rkStroke.Color = t.Color
+	self.rkBP.Text = bp .. " BP"
+	if nx then
+		self.rkBar.Size = UDim2.fromScale(math.clamp((bp - t.Min) / (nx.Min - t.Min), 0, 1), 1)
+		self.rkNext.Text = Lang.f("あと %d BP で%s", nx.Min - bp, nx.Name)
+	else
+		self.rkBar.Size = UDim2.fromScale(1, 1)
+		self.rkNext.Text = "最高ランク！"
+	end
+	self.rkBar.BackgroundColor3 = t.Color
+	local ends = info and tonumber(info.ends)
+	self.rkEnds.Text = ends and Lang.f("シーズン終了まで %d日", math.max(1, math.ceil(ends / 86400))) or ""
+	for _, c in self.rkList:GetChildren() do
+		if c:IsA("Frame") then
+			c:Destroy()
+		end
+	end
+	local top = info and info.top or nil
+	self.rkEmpty.Visible = top == nil or #top == 0
+	self.rkEmpty.Text = top == nil and "読みこみ中…" or "まだだれもいないよ。1位を目指そう！"
+	for i, e in top or {} do
+		local tt = RankConfig.tier(tonumber(e.bp) or 0)
+		local mine = e.id == player.UserId
+		local row = new("Frame", { Size = UDim2.new(1, -8, 0, 40), BackgroundColor3 = mine and rgb(70, 50, 110) or Style.ROW, LayoutOrder = i }, self.rkList)
+		corner(row, 10)
+		stroke(row, 2, i <= 3 and YELLOW or nil)
+		label(row, { Size = UDim2.fromOffset(50, 32), Position = UDim2.fromOffset(6, 4), Text = "#" .. tostring(e.place or i), Font = EN, TextColor3 = i <= 3 and YELLOW or Color3.new(1, 1, 1) })
+		local nm = label(row, { Size = UDim2.new(0.5, -60, 0, 32), Position = UDim2.fromOffset(60, 4), Text = tostring(e.name or "?"), Font = JP2, TextXAlignment = Enum.TextXAlignment.Left })
+		nm.AutoLocalize = false
+		label(row, { Size = UDim2.new(0.25, 0, 0, 32), Position = UDim2.new(0.5, 0, 0, 4), Text = tt.Name, TextColor3 = tt.Color })
+		label(row, { Size = UDim2.new(0.25, -12, 0, 32), Position = UDim2.new(0.75, 0, 0, 4), Text = tostring(e.bp) .. " BP", Font = EN, TextXAlignment = Enum.TextXAlignment.Right })
+	end
 end
 
 ----------------------------------------------------------------- 上
@@ -336,7 +440,7 @@ function UI:open(win: Frame)
 	if self.gacha and self.gacha.root.Visible then
 		self.gacha.root.Visible = false
 	end
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.storyWin, self.raidWin } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.storyWin, self.raidWin, self.rankWin } do
 		if w and w ~= win then
 			w.Visible = false
 		end
@@ -350,7 +454,7 @@ function UI:closeAll()
 		self.gacha.root.Visible = false
 		self.gacha.sub.Visible = false
 	end
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.rankWin } do
 		if w then
 			w.Visible = false
 		end
@@ -2432,7 +2536,7 @@ end
 ----------------------------------------------------------------- きりかえ
 function UI:_syncHud()
 	local open = false
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root, self.storyRes and self.storyRes.root } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.rankWin, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root, self.storyRes and self.storyRes.root } do
 		if w and w.Visible then
 			open = true
 		end

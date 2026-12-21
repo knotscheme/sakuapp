@@ -99,6 +99,9 @@ local function applyProfile(p: any)
 	if typeof(prof.Stats) == "table" then
 		ui:setNewbie((tonumber(prof.Stats.Matches) or 0) == 0)
 	end
+	if typeof(p.Rank) == "table" then
+		ui:setRank(p.Rank)
+	end
 	if p.Job and JobConfig.get(p.Job) then
 		ctx.state.job = p.Job
 		ui:setJob(p.Job)
@@ -256,6 +259,12 @@ function ctx:raidJoin(on: boolean)
 		ui:notice("レイドの仲間を探しています…", Art.Raid.Gate)
 	end
 	return res
+end
+
+-- ランキング（自分の BP・上位10人）
+function ctx:getRanking()
+	local res = net:invoke("GetRanking")
+	return res and res.ok and res.info or nil
 end
 
 -- 友だちを 招待（Roblox の 招待画面）
@@ -728,6 +737,18 @@ net:on("Results", function(info: any)
 		ui:storyResult(info.story)
 	else
 		ui:showResults(info)
+		-- ランク戦の BP
+		for _, r in (typeof(info) == "table" and typeof(info.rows) == "table") and info.rows or {} do
+			if r.id == Players.LocalPlayer.UserId and typeof(r.bp) == "number" then
+				task.delay(1.2, function()
+					if r.bp >= 0 then
+						ui:notice(Lang.f("ランク BP +%d", r.bp), Art.Icon.trophy)
+					else
+						ui:notice(Lang.f("ランク BP %d", r.bp), Art.Icon.trophy)
+					end
+				end)
+			end
+		end
 	end
 	task.delay(GameConfig.Match.ResultsTime, function()
 		if ui.mode == "lobby" then
