@@ -379,6 +379,14 @@ if cctx then
 		H.AirJumpFx({ id = -9, job = "galaxy" })
 		rig2:Destroy()
 	end)
+	try("shadow trail", function()
+		local rig3 = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+		rig3.Parent = workspace
+		local n0 = #workspace:GetDescendants()
+		fx:shadowTrail(rig3, Vector3.new(30, 0, 0))
+		assert(#workspace:GetDescendants() > n0, "no ghost parts")
+		rig3:Destroy()
+	end)
 	try("time stop", function()
 		local fc = cctx.fighter
 		local rig = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)

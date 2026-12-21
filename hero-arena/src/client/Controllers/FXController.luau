@@ -379,6 +379,12 @@ function FX:starStep(model: Model?, color: Color3)
 	self:play("jump", 1.35, 0.4)
 end
 
+-- シャドウ：うごく たびに うしろへ のこる 影の 分身
+function FX:shadowTrail(model: Model?, vel: Vector3)
+	local back = vel.Magnitude > 0.1 and -vel.Unit * 0.8 or Vector3.zero
+	MoveFX.afterimage(model, Color3.fromRGB(120, 50, 210), Vector3.new(back.X, back.Y, 0.3), 0.32, 0.62)
+end
+
 -- ダッシュ中の ざんぞう（タイプの 色）
 function FX:dashTrail(model: Model?, dir: number, job: string)
 	local jc = JobConfig.get(job)

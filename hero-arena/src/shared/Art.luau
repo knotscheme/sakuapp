@@ -29,6 +29,8 @@ local Art = {
 		beast = "rbxassetid://138036762918213",
 		flame = "rbxassetid://86803646281490",
 		magnet = "rbxassetid://116918638639725",
+		galaxy = "rbxassetid://103401426537531",
+		shadow = "rbxassetid://120674741919662",
 	} :: { [string]: string },
 	-- キャラの イラスト（ガチャ・えらぶ 画面）
 	Char = {

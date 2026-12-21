@@ -415,6 +415,42 @@ net:on("Fighters", function(info: any)
 	ui:setFighters(ctx.state.fighters)
 end)
 
+-- シャドウは うごく たびに 影の 分身が のこる（じぶんも ほかの 人も）
+do
+	local acc = 0
+	game:GetService("RunService").Heartbeat:Connect(function(dt)
+		acc += dt
+		if acc < 0.085 then
+			return
+		end
+		acc = 0
+		local list = {}
+		local me = player.Character
+		if me and ctx.state.job == "shadow" then
+			table.insert(list, me)
+		end
+		for _, f in ctx.state.fighters or {} do
+			if f.job == "shadow" and f.id ~= myId and not f.dead then
+				local m = ctx.cam:modelOf(f.id)
+				if m then
+					table.insert(list, m)
+				end
+			end
+		end
+		for _, m in list do
+			local root = m:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if root and not root.Anchored then
+				local v = root.AssemblyLinearVelocity
+				if v.Magnitude > 9 then
+					pcall(function()
+						ctx.fx:shadowTrail(m, v)
+					end)
+				end
+			end
+		end
+	end)
+end
+
 net:on("Swing", function(info: any)
 	local m = ctx.cam:modelOf(info.id)
 	local root = m and m:FindFirstChild("HumanoidRootPart") :: BasePart?

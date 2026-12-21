@@ -695,7 +695,7 @@ end
 MoveFX.ELEM_COLOR = ELEM_COLOR
 
 -- 影の 分身（その しゅんかんの すがたを 黒むらさきで のこし、すこし ずらして きえる）
-function MoveFX.afterimage(model: Model?, color: Color3, offset: Vector3, t: number)
+function MoveFX.afterimage(model: Model?, color: Color3, offset: Vector3, t: number, alpha: number?)
 	if not model then
 		return
 	end
@@ -705,7 +705,7 @@ function MoveFX.afterimage(model: Model?, color: Color3, offset: Vector3, t: num
 			if d:IsA("Part") then
 				p.Shape = d.Shape
 			end
-			p.Transparency = 0.45
+			p.Transparency = alpha or 0.45
 			fade(p, t, { CFrame = d.CFrame + offset })
 		end
 	end
