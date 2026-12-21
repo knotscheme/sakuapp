@@ -25,7 +25,11 @@ local Art = {
 		shadow = "rbxassetid://139988822445770",
 	},
 	-- ストーリー編ごとの ロード画面（16:9、なければ Char を 大きく 出す）
-	Story = {} :: { [string]: string },
+	Story = {
+		beast = "rbxassetid://138036762918213",
+		flame = "rbxassetid://86803646281490",
+		magnet = "rbxassetid://116918638639725",
+	} :: { [string]: string },
 	-- キャラの イラスト（ガチャ・えらぶ 画面）
 	Char = {
 		magnet = "rbxassetid://91118166764358",

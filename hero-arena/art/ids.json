@@ -119,5 +119,8 @@
  "ch_wind": "rbxassetid://75762948741577",
  "ch_beast": "rbxassetid://101639154300433",
  "ch_ice": "rbxassetid://138287804453302",
- "ch_flame": "rbxassetid://86100871975349"
+ "ch_flame": "rbxassetid://86100871975349",
+ "story_beast": "rbxassetid://138036762918213",
+ "story_flame": "rbxassetid://86803646281490",
+ "story_magnet": "rbxassetid://116918638639725"
 }
