@@ -313,7 +313,10 @@ function Style.number(lbl: TextLabel, skinId: string?, pct: number)
 	else
 		gg.Color = seqOf(n.Colors, 0)
 		if n.Anim == "flicker" then
-			gg.Offset = Vector2.new(0, math.sin(t * 17) * 0.08 + math.sin(t * 7) * 0.05)
+			-- ほのおが ゆらぐ：色の 上下と ふちの 赤〜オレンジが ちらちら
+			gg.Offset = Vector2.new(0, math.sin(t * 17) * 0.12 + math.sin(t * 7) * 0.08)
+			local k = math.clamp(0.5 + math.sin(t * 13) * 0.3 + math.sin(t * 29) * 0.2, 0, 1)
+			stroke.Color = n.Stroke:Lerp(rgb(255, 120, 20), k * 0.75):Lerp(rgb(230, 30, 40), danger * 0.6)
 		elseif n.Anim == "pulse" then
 			stroke.Transparency = 0.25 + math.sin(t * 4) * 0.25
 		end

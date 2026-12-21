@@ -181,6 +181,22 @@ if ui then
 		local a = ui.shopCards.gold.art
 		assert(a.Image ~= "" and a.ZIndex >= 2 and not a.Parent.ClipsDescendants and a.Rotation == 0, "aura art setup")
 	end)
+	try("hud number skin", function()
+		local oldMode = ui.mode
+		ui.mode = "match"
+		ui:setFighters({ { id = 77, name = "N", job = "beast", pct = 30, meter = 0, stocks = 3, num = "burning" } })
+		local c = ui.cards[77]
+		local g = c and c.pct:FindFirstChild("NumGrad")
+		local info = c and ("grad=%s en=%s c0=%s font=%s"):format(tostring(g ~= nil), tostring(g and g.Enabled), g and tostring(g.Color.Keypoints[1].Value) or "-", tostring(c.pct.Font)) or "nocard"
+		local st = c and c.pct:FindFirstChildOfClass("UIStroke")
+		local s1 = st and st.Color
+		task.wait(0.25)
+		local moved = st and st.Color ~= s1
+		ui:setFighters({})
+		ui.mode = oldMode
+		assert(g and g.Enabled, info)
+		assert(moved, "burning not animating on HUD")
+	end)
 	try("settings", function() ui:setMusic(false) end)
 	try("tutorial", function() ui:showTutorial() end)
 	try("gate prompt", function() ui:closeAll(); ui:setGatePrompt(2); ui:setGatePrompt(nil) end)

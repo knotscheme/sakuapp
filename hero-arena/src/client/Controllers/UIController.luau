@@ -99,6 +99,23 @@ function UI.new(ctx: any)
 	self:_buildMyRoom()
 	self:_buildQuit()
 	self:_buildShop()
+	-- うごく ％の きせかえ（バーニング・レインボー など）を HUD で うごかす
+	do
+		local acc = 0
+		game:GetService("RunService").Heartbeat:Connect(function(dt)
+			acc += dt
+			if acc < 0.05 then
+				return
+			end
+			acc = 0
+			for _, c in self.cards or {} do
+				local n = c.num and CosmeticConfig.number(c.num)
+				if n and n.Anim then
+					Style.number(c.pct, c.num, c.numPct or 0)
+				end
+			end
+		end)
+	end
 	self:_buildSettings()
 	self:_buildTutorial()
 	self:_buildUltBanner()
@@ -2936,6 +2953,9 @@ function UI:setFighters(list: { any })
 			else
 				Style.number(c.pct, f.num, p)
 			end
+			-- うごく きせかえは まいフレーム かきなおす（_animNumbers）
+			c.num = (not f.out and not f.dead) and f.num or nil
+			c.numPct = p
 			if p > c.last and c.last >= 0 and not f.dead then
 				c.pct.Rotation = math.random(-8, 8)
 				c.pct.Size = UDim2.fromScale(0.52, 0.5)

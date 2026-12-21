@@ -42,7 +42,7 @@ CosmeticConfig.Numbers = {
 	{ Id = "graffiti", Name = "らくがき", Price = 900, Font = "PermanentMarker", Colors = { rgb(255, 90, 200), rgb(255, 230, 60) }, Stroke = rgb(20, 10, 30), Thick = 3, Order = 4 },
 	{ Id = "neon", Name = "ネオン", Price = 1200, Font = "Michroma", Colors = { rgb(120, 255, 255), rgb(255, 90, 230) }, Stroke = rgb(255, 40, 200), Thick = 2, Anim = "pulse", Order = 5 },
 	{ Id = "cyber", Name = "サイバー", Price = 1500, Font = "SciFi", Colors = { rgb(255, 255, 255), rgb(90, 200, 255), rgb(40, 90, 255) }, Stroke = rgb(10, 20, 60), Thick = 3, Order = 6 },
-	{ Id = "burning", Name = "バーニング", Price = 2000, Font = "Bangers", Colors = { rgb(255, 250, 180), rgb(255, 140, 30), rgb(220, 30, 30) }, Stroke = rgb(60, 10, 10), Thick = 4, Anim = "flicker", Order = 7 },
+	{ Id = "burning", Name = "バーニング", Price = 2000, Font = "Bangers", Colors = { rgb(255, 235, 90), rgb(255, 100, 20), rgb(190, 0, 0) }, Stroke = rgb(110, 0, 0), Thick = 4, Anim = "flicker", Order = 7 },
 	{ Id = "rainbow", Name = "レインボー", Price = 3000, Font = "LuckiestGuy", Colors = { rgb(255, 80, 80), rgb(255, 220, 80), rgb(90, 255, 120), rgb(80, 160, 255), rgb(200, 90, 255) }, Stroke = rgb(20, 10, 30), Thick = 4, Anim = "rainbow", Order = 8 },
 	-- レイドメダルで こうかん
 	{ Id = "crystal", Name = "クリスタル", Price = 0, Medal = 30, Font = "DenkOne", Colors = { rgb(255, 255, 255), rgb(170, 235, 255), rgb(90, 160, 255) }, Stroke = rgb(20, 40, 90), Thick = 3, Anim = "pulse", Order = 9 },

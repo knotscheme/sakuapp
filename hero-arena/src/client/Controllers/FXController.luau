@@ -8,6 +8,7 @@ local player = game:GetService("Players").LocalPlayer
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
+local CosmeticConfig = require(Shared:WaitForChild("Config"):WaitForChild("CosmeticConfig"))
 local Snd = require(Shared:WaitForChild("Snd"))
 local MoveFX = require(script.Parent:WaitForChild("MoveFX"))
 local Pose = require(script.Parent:WaitForChild("Pose"))
@@ -582,6 +583,8 @@ function FX:pctPop(pos: Vector3, pct: number, heavy: boolean, num: string?)
 			Style.number(t, num, pct)
 		end)
 	end
+	local nk = num and CosmeticConfig.number(num)
+	local animNum = nk ~= nil and nk.Anim ~= nil and num ~= "classic"
 	local sc = Instance.new("UIScale")
 	sc.Scale = 1.6
 	sc.Parent = t
@@ -605,10 +608,19 @@ function FX:pctPop(pos: Vector3, pct: number, heavy: boolean, num: string?)
 		local sp, on = cam:WorldToViewportPoint(w)
 		t.Visible = on
 		t.Position = UDim2.fromOffset(sp.X, sp.Y)
+		-- うごく きせかえ（バーニングの ゆらぎ など）
+		if animNum then
+			pcall(function()
+				Style.number(t, num :: string, pct)
+			end)
+		end
 		if u > 0.45 then
 			local f = (u - 0.45) / 0.55
 			t.TextTransparency = f
-			st.Transparency = f
+			local s2 = t:FindFirstChildOfClass("UIStroke")
+			if s2 then
+				s2.Transparency = f
+			end
 		end
 	end)
 end
