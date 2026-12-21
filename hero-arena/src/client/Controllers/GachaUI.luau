@@ -11,6 +11,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GachaConfig = require(Shared:WaitForChild("Config"):WaitForChild("GachaConfig"))
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
 local Art = require(Shared:WaitForChild("Art"))
+local Lang = require(Shared:WaitForChild("Lang"))
 local Mutation = require(Shared:WaitForChild("Mutation"))
 local Style = require(script.Parent:WaitForChild("Style"))
 
@@ -330,7 +331,7 @@ function GachaUI:setPick(i: number)
 	self.pickImg.ImageTransparency = 1
 	tween(self.pickImg, 0.35, { ImageTransparency = 0 })
 	self.pickName.Text = it.Name
-	self.pickRate.Text = ("★5  ピックアップ  %.0f%%"):format(GachaConfig.pct(it))
+	self.pickRate.Text = Lang.f("★5  ピックアップ  %.0f%%", GachaConfig.pct(it))
 	self.pickDesc.Text = it.Desc
 	for k, t in self.pickTabs do
 		t.stroke.Color = k == i and GOLD or Color3.new(1, 1, 1)
@@ -344,7 +345,7 @@ function GachaUI:setPick(i: number)
 	end
 	-- ポッドの 中の じぶん
 	self.podModel = placeAvatar(self.podVp, self.podCam, it.Ref)
-	self.podCap.Text = ("あなたが%sになると…"):format(it.Name)
+	self.podCap.Text = Lang.f("あなたが%sになると…", it.Name)
 end
 
 function GachaUI:refresh()
@@ -354,7 +355,7 @@ function GachaUI:refresh()
 	self.coinText.Text = tostring(coins)
 	local pity = g.Pity or 0
 	local left = math.max(0, GachaConfig.Pity - pity)
-	self.pityText.Text = left > 0 and ("天井まで あと%d回（★5が選べる）"):format(left) or "天井に到達！"
+	self.pityText.Text = left > 0 and Lang.f("天井まで あと%d回（★5が選べる）", left) or "天井に到達！"
 	self.pityFill.Size = UDim2.fromScale(math.clamp(pity / GachaConfig.Pity, 0, 1), 1)
 	self.pityBtn.Visible = left == 0
 	local freeOk = g.FreeDay ~= prof.GachaDay
@@ -727,7 +728,7 @@ function GachaUI:_hero(r: any)
 	end
 	self.showRays.Visible = true
 	self.heroName.Text = it.Name
-	self.heroLine.Text = r.metal and "メタリックカラーが開いた！" or (r.new and ("あなたは%sに変異した！"):format(it.Name) or ("+%d コイン"):format(r.refund or 0))
+	self.heroLine.Text = r.metal and "メタリックカラーが開いた！" or (r.new and Lang.f("あなたは%sに変異した！", it.Name) or Lang.f("+%d コイン", r.refund or 0))
 	self.heroNewBox.Visible = r.new == true or r.metal == true
 	self.heroNewTxt.Text = r.metal and "METAL!" or "NEW!"
 	self.showModel = placeAvatar(self.heroVp, self.heroCam, it.Ref)
@@ -786,7 +787,7 @@ function GachaUI:_cards(results: { any })
 	self.again.Visible = true
 	local prof = self.ctx.state.profile or {}
 	local g = prof.Gacha or {}
-	self.againTxt.Text = self.lastMode == "ten" and ("もう10連（%d）"):format(g.FirstTen and GachaConfig.Cost.Ten or GachaConfig.Cost.FirstTen) or ("もう1回（%d）"):format(GachaConfig.Cost.One)
+	self.againTxt.Text = self.lastMode == "ten" and Lang.f("もう10連（%d）", g.FirstTen and GachaConfig.Cost.Ten or GachaConfig.Cost.FirstTen) or Lang.f("もう1回（%d）", GachaConfig.Cost.One)
 end
 
 function GachaUI:_flip(cd: any, last: boolean)
@@ -811,7 +812,7 @@ function GachaUI:_flip(cd: any, last: boolean)
 	local nm = box(frame, 0.1, 0.72, 0.8, 0.11, { ZIndex = 73 })
 	txt(nm, it.Name, { Font = JP, ZIndex = 74, StrokeT = 2 })
 	local sub = box(frame, 0.1, 0.83, 0.8, 0.08, { ZIndex = 73 })
-	local subText = r.coins and r.coins > 0 and ("+%d コイン"):format(r.coins) or (r.metal and "メタリック解放！" or ((r.refund or 0) > 0 and ("ダブり → +%d コイン"):format(r.refund) or ""))
+	local subText = r.coins and r.coins > 0 and Lang.f("+%d コイン", r.coins) or (r.metal and "メタリック解放！" or ((r.refund or 0) > 0 and Lang.f("ダブり → +%d コイン", r.refund) or ""))
 	txt(sub, subText, { Font = JP2, TextColor3 = YELLOW, ZIndex = 74, StrokeT = 1.5 })
 	if r.new then
 		local nb = box(frame, 0.55, -0.04, 0.5, 0.12, { BackgroundTransparency = 0, BackgroundColor3 = Style.RED, Rotation = 10, ZIndex = 75 })
@@ -908,14 +909,14 @@ function GachaUI:openSub(kind: string)
 			order += 1
 			local hd = new("Frame", { Size = UDim2.new(1, -10, 0, rowH), BackgroundColor3 = GachaConfig.Rarity[r].Color, BackgroundTransparency = 0.3, LayoutOrder = order, ZIndex = 31 }, list)
 			corner(hd, 8)
-			txt(hd, ("%s %s  合計 %.1f%%"):format(stars(r), GachaConfig.Rarity[r].Name, GachaConfig.rarityPct(r)), { Font = JP, ZIndex = 32, TextXAlignment = Enum.TextXAlignment.Left })
+			txt(hd, Lang.f("%s %s  合計 %.1f%%", stars(r), GachaConfig.Rarity[r].Name, GachaConfig.rarityPct(r)), { Font = JP, ZIndex = 32, TextXAlignment = Enum.TextXAlignment.Left })
 			for _, it in GachaConfig.Items do
 				if it.Rarity == r then
 					order += 1
 					local row = new("Frame", { Size = UDim2.new(1, -10, 0, math.floor(rowH * 0.8)), BackgroundColor3 = rgb(30, 24, 50), LayoutOrder = order, ZIndex = 31 }, list)
 					corner(row, 6)
 					local a = box(row, 0.03, 0.1, 0.7, 0.8, { ZIndex = 32 })
-					txt(a, ("%s（%s）"):format(it.Name, KIND_NAME[it.Kind] or ""), { Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 33, StrokeT = 1.5 })
+					txt(a, Lang.f("%s（%s）", it.Name, KIND_NAME[it.Kind] or ""), { Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 33, StrokeT = 1.5 })
 					local b = box(row, 0.74, 0.1, 0.23, 0.8, { ZIndex = 32 })
 					txt(b, ("%.1f%%"):format(GachaConfig.pct(it)), { Font = EN, TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 33, StrokeT = 1.5 })
 				end
@@ -923,7 +924,7 @@ function GachaUI:openSub(kind: string)
 		end
 		order += 1
 		local note = new("Frame", { Size = UDim2.new(1, -10, 0, rowH * 2), BackgroundTransparency = 1, LayoutOrder = order, ZIndex = 31 }, list)
-		txt(note, ("10連は最後の1回が★3以上を保証。\n★5が%d回出ないと、好きな★5を選んでもらえる（天井）。"):format(GachaConfig.Pity), { Font = JP2, TextWrapped = true, TextScaled = true, ZIndex = 32, StrokeT = 1 })
+		txt(note, Lang.f("10連は最後の1回が★3以上を保証。\n★5が%d回出ないと、好きな★5を選んでもらえる（天井）。", GachaConfig.Pity), { Font = JP2, TextWrapped = true, TextScaled = true, ZIndex = 32, StrokeT = 1 })
 	elseif kind == "hist" then
 		self.subTitle.Text = "履歴（最近30回）"
 		new("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, list)
@@ -954,7 +955,7 @@ function GachaUI:openSub(kind: string)
 				stroke(c, 4, GOLD)
 				image(c, Art.Char[it.Ref] or "", { Size = UDim2.fromScale(0.9, 0.72), Position = UDim2.fromScale(0.05, 0.03), ZIndex = 32 })
 				local n = box(c, 0.05, 0.76, 0.9, 0.2, { ZIndex = 32 })
-				txt(n, it.Name .. " をもらう", { Font = JP, ZIndex = 33 })
+				txt(n, Lang.f("%s をもらう", it.Name), { Font = JP, ZIndex = 33 })
 				c.Activated:Connect(function()
 					if self.busy then
 						return
@@ -982,7 +983,7 @@ function GachaUI:openSub(kind: string)
 				end
 			end
 		end
-		self.subTitle.Text = ("図鑑  %d / %d"):format(have, total)
+		self.subTitle.Text = Lang.f("図鑑  %d / %d", have, total)
 		local cw = math.floor(self.subList.AbsoluteSize.X / 5) - 8
 		new("UIGridLayout", { CellSize = UDim2.fromOffset(cw, math.floor(cw * 1.25)), CellPadding = UDim2.fromOffset(6, 6), SortOrder = Enum.SortOrder.LayoutOrder }, list)
 		local order = 0
@@ -1049,7 +1050,7 @@ function GachaUI:news(info: any)
 		return
 	end
 	self.newsIcon.Image = Art.Type[it.Ref] or ""
-	self.newsText.Text = ("%sが%sに変異した！ ★5"):format(tostring(info.name), it.Name)
+	self.newsText.Text = Lang.f("%sが%sに変異した！ ★5", tostring(info.name), it.Name)
 	self.newsFrame.Position = UDim2.new(0.5, 0, 0, -120)
 	tween(self.newsFrame, 0.4, { Position = UDim2.new(0.5, 0, 0, 70) }, Enum.EasingStyle.Back)
 	self.ctx.fx:play("ko", 1.2, 0.5)

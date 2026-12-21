@@ -15,6 +15,7 @@ local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageCon
 local CosmeticConfig = require(Shared:WaitForChild("Config"):WaitForChild("CosmeticConfig"))
 local GachaConfig = require(Shared:WaitForChild("Config"):WaitForChild("GachaConfig"))
 local Art = require(Shared:WaitForChild("Art"))
+local Lang = require(Shared:WaitForChild("Lang"))
 local Style = require(script.Parent:WaitForChild("Style"))
 local GachaUI = require(script.Parent:WaitForChild("GachaUI"))
 local RaidUI = require(script.Parent:WaitForChild("RaidUI"))
@@ -426,7 +427,7 @@ function UI:_typeCard(parent: Instance, j: any, order: number): any
 	local ult = j.Moves.ult
 	local ub = new("Frame", { Size = UDim2.new(1, -16, 0, 28), Position = UDim2.fromOffset(8, 288), BackgroundColor3 = INK, BackgroundTransparency = 0.25, ZIndex = Z }, c)
 	corner(ub, 8)
-	label(ub, { Size = UDim2.new(1, -10, 1, -6), Position = UDim2.fromOffset(5, 3), Text = "奥義  " .. (ult and ult.Name or ""), TextColor3 = YELLOW, ZIndex = Z })
+	label(ub, { Size = UDim2.new(1, -10, 1, -6), Position = UDim2.fromOffset(5, 3), Text = Lang.f("奥義  %s", ult and ult.Name or ""), TextColor3 = YELLOW, ZIndex = Z })
 	-- えらんでる しるし
 	local sel = label(c, { Size = UDim2.new(1, -16, 0, 30), Position = UDim2.new(0, 8, 1, -36), Text = "タップで変身", Font = JP2, ZIndex = Z })
 	local stamp = label(c, { Size = UDim2.fromOffset(120, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 10), Text = "SELECTED", Font = EN, TextColor3 = YELLOW, Rotation = 8, Visible = false, ZIndex = Z + 3 })
@@ -452,7 +453,7 @@ function UI:_typeCard(parent: Instance, j: any, order: number): any
 		end
 		if card.locked then
 			self.ctx.fx:play("click", 0.7)
-			self:notice((j.Unlock or "まだ使えない") .. " で解放！", Art.UI.ic.warn)
+			self:notice(Lang.f("%s で解放！", j.Unlock or "まだ使えない"), Art.UI.ic.warn)
 			return
 		end
 		self.ctx.fx:play("click")
@@ -528,7 +529,7 @@ function UI:setOwnedJobs(owned: { [string]: boolean })
 			if prev and owned[cid] and not prev[cid] then
 				local jc = JobConfig.get(cid)
 				task.delay(1.5, function()
-					self:notice(("ストーリーに「%s編」が追加！"):format(jc and jc.Name or cid), Art.UI.ic.story)
+					self:notice(Lang.f("ストーリーに「%s編」が追加！", jc and jc.Name or cid), Art.UI.ic.story)
 				end)
 			end
 		end
@@ -652,7 +653,7 @@ function UI:openCreate(id: number)
 	self.createRoomId = id
 	local t = self.createWin:FindFirstChild("Title", true) :: TextLabel?
 	if t then
-		t.Text = ("ROOM %d を作る"):format(id)
+		t.Text = Lang.f("ROOM %d を作る", id)
 	end
 	self:open(self.createWin)
 end
@@ -674,7 +675,7 @@ function UI:setRooms(list: { any })
 				row.btn.BackgroundColor3 = PURPLE
 				row.btn.Visible = mine == nil
 			else
-				row.info.Text = ("%s ・ %s"):format(r.stageName, r.bots and "NPCあり" or "人だけ")
+				row.info.Text = Lang.f("%s ・ %s", r.stageName, r.bots and "NPCあり" or "人だけ")
 				row.count.Text = ("%d/%d"):format(r.count, r.max)
 				row.host.Visible = true
 				row.host.Text = r.hostName or ""
@@ -752,7 +753,7 @@ function UI:setMyRoom(info: any)
 	f.Visible = self.mode == "lobby"
 	self.feed.Visible = not f.Visible
 	self.myTitle.Text = ("ROOM %d"):format(info.id)
-	self.myInfo.Text = ("%s ・ %d/%d ・ %s"):format(info.stageName, info.count, info.max, info.bots and "NPCあり" or "人だけ")
+	self.myInfo.Text = Lang.f("%s ・ %d/%d ・ %s", info.stageName, info.count, info.max, info.bots and "NPCあり" or "人だけ")
 	for _, c in self.myList:GetChildren() do
 		if c:IsA("Frame") then
 			c:Destroy()
@@ -817,7 +818,7 @@ function UI:setGatePrompt(id: number?)
 	self.gateKind = "room"
 	self.gatePrompt.BackgroundColor3 = RED
 	if id and self.mode == "lobby" and not self.roomsWin.Visible and not self.createWin.Visible then
-		self.gatePrompt.Text = ("ROOM %d を開く"):format(id)
+		self.gatePrompt.Text = Lang.f("ROOM %d を開く", id)
 		Style.icon(self.gatePrompt, Art.UI.ic.door)
 		self.gatePrompt.Visible = true
 	else
@@ -1019,7 +1020,7 @@ function UI:_buildTutorial()
 		{ img = Art.UI.tutorial[1], head = "当てて%をためろ！", text = "攻撃を当てると相手の%がたまる。\n%が高いほど、遠くへふっとぶよ！" },
 		{ img = Art.UI.tutorial[2], head = "場外へふっとばせ！", text = "ステージの外までふっとばせばKO！\n自分も落ちないように空中ジャンプで戻ろう。" },
 		{ img = Art.Icon.attack, head = "操作", text = ctrl },
-		{ img = Art.UI.tutorial[3], head = "奥義で一発逆転！", text = (TOUCH and "ゲージがMAXで奥義ボタンが光る！" or "ゲージがMAXになったら L（Q）で奥義！") .. "\n左の「部屋」から部屋を作って友だちと対戦しよう。" },
+		{ img = Art.UI.tutorial[3], head = "奥義で一発逆転！", text = TOUCH and "ゲージがMAXで奥義ボタンが光る！\n左の「部屋」から部屋を作って友だちと対戦しよう。" or "ゲージがMAXになったら L（Q）で奥義！\n左の「部屋」から部屋を作って友だちと対戦しよう。" },
 	}
 	local pic = image(body, "", { Size = UDim2.fromOffset(250, 250), Position = UDim2.fromOffset(4, 8), ScaleType = Enum.ScaleType.Crop, ZIndex = 42 })
 	corner(pic, 10)
@@ -1478,7 +1479,7 @@ function UI:setStory(prog: { [string]: number })
 	self.storyProg = prog or {}
 	for id, t in self.storyTabs or {} do
 		local d = self.storyProg[id] or 0
-		t.prog.Text = ("クリア %d / 7"):format(d)
+		t.prog.Text = Lang.f("クリア %d / 7", d)
 		t.fill.Size = UDim2.fromScale(d / 7, 1)
 	end
 	if self.storyWin and self.storyWin.Visible then
@@ -1522,9 +1523,9 @@ function UI:_showChapter(id: string)
 	end
 	if c.Gacha then
 		local b = c.Bonus or {}
-		self.storySub.Text = ("★5キャラの特別ストーリー！ ステージ3で +%d、ステージ7で +%d コイン"):format(b[3] or 0, b[7] or 0)
+		self.storySub.Text = Lang.f("★5キャラの特別ストーリー！ ステージ3で +%d、ステージ7で +%d コイン", b[3] or 0, b[7] or 0)
 	else
-		self.storySub.Text = ("ステージ3で%s、ステージ7で%sが仲間になる！"):format(names[3] or "?", names[7] or "?")
+		self.storySub.Text = Lang.f("ステージ3で%s、ステージ7で%sが仲間になる！", names[3] or "?", names[7] or "?")
 	end
 	self.storyRail.Size = UDim2.fromScale(math.clamp(done / 6, 0, 1), 1)
 	for i = 1, 7 do
@@ -1568,7 +1569,7 @@ function UI:_selectStage(i: number, quiet: boolean?)
 		n.btn.Size = k == i and UDim2.fromOffset(72, 72) or UDim2.fromOffset(62, 62)
 	end
 	local st = c.Stages[i]
-	self.storyStageName.Text = ("ステージ %d 「%s」"):format(i, st.Title)
+	self.storyStageName.Text = Lang.f("ステージ %d 「%s」", i, st.Title)
 	for _, ch in self.storyFoes:GetChildren() do
 		if ch:IsA("GuiObject") then
 			ch:Destroy()
@@ -1588,9 +1589,9 @@ function UI:_selectStage(i: number, quiet: boolean?)
 	if i <= done then
 		self.storyReward.Text = "クリア済み（もう一度遊べるよ）"
 	elseif uj then
-		self.storyReward.Text = ("クリアで%sが仲間に！"):format(uj.Name)
+		self.storyReward.Text = Lang.f("クリアで%sが仲間に！", uj.Name)
 	elseif c.Bonus and c.Bonus[i] then
-		self.storyReward.Text = ("クリアでボーナス +%d コイン！"):format(c.Bonus[i] + StoryConfig.Reward.First)
+		self.storyReward.Text = Lang.f("クリアでボーナス +%d コイン！", c.Bonus[i] + StoryConfig.Reward.First)
 	else
 		self.storyReward.Text = "初めてのクリアでコイン"
 	end
@@ -1664,7 +1665,7 @@ function UI:_talkNext()
 	self.ctx.fx:play("click", 1.3, 0.3)
 	-- 1文字ずつ
 	t.typing = true
-	local n = utf8.len(ln.Text) or 0
+	local n = utf8.len(Lang.t(ln.Text)) or 0
 	T.text.MaxVisibleGraphemes = 0
 	task.spawn(function()
 		for k = 1, n do
@@ -1688,7 +1689,7 @@ function UI:storyAfter(r: any)
 		return
 	end
 	if r.won then
-		local lines = { { Who = "あなた", Text = "ステージ " .. r.stage .. " クリア！" } }
+		local lines = { { Who = "あなた", Text = Lang.f("ステージ %s クリア！", tostring(r.stage)) } }
 		local who, said = string.match(r.line or "", "^(.-)「(.*)」$")
 		if who and said then
 			table.insert(lines, { Who = who, Text = said })
@@ -1696,7 +1697,7 @@ function UI:storyAfter(r: any)
 			table.insert(lines, { Who = "あなた", Text = r.line })
 		end
 		if r.coins and r.coins > 0 then
-			table.insert(lines, { Who = "あなた", Text = ("コイン +%d ゲット！"):format(r.coins) })
+			table.insert(lines, { Who = "あなた", Text = Lang.f("コイン +%d ゲット！", r.coins) })
 		end
 		self:talkShow(c.Id, nil, lines, false, function()
 			if r.unlock then
@@ -1753,17 +1754,17 @@ function UI:storyResult(r: any)
 	self.storyResData = r
 	S.head.Text = r.won and "STAGE CLEAR!" or "TRY AGAIN"
 	S.head.TextColor3 = r.won and YELLOW or rgb(150, 200, 255)
-	S.sub.Text = (c and c.Title or "") .. "  ステージ " .. tostring(r.stage) .. (st and ("「" .. st.Title .. "」") or "")
+	S.sub.Text = st and Lang.f("%s  ステージ %s「%s」", c and c.Title or "", tostring(r.stage), st.Title) or Lang.f("%s  ステージ %s", c and c.Title or "", tostring(r.stage))
 	local lines = {}
 	if r.won then
 		if r.coins and r.coins > 0 then
-			table.insert(lines, ("コイン +%d"):format(r.coins))
+			table.insert(lines, Lang.f("コイン +%d", r.coins))
 		else
 			table.insert(lines, "クリア済みのステージ")
 		end
 		if r.unlock then
 			local jc = JobConfig.get(r.unlock)
-			table.insert(lines, ("%sが仲間になった！"):format(jc and jc.Name or r.unlock))
+			table.insert(lines, Lang.f("%sが仲間になった！", jc and jc.Name or r.unlock))
 			S.icon.Image = Art.Type[r.unlock] or ""
 		else
 			S.icon.Image = Art.UI.ic.flag
@@ -1784,7 +1785,7 @@ function UI:showUnlock(jobId: string)
 	local jc = JobConfig.get(jobId)
 	local U = self.unlockUi
 	U.img.Image = Art.Char[jobId] or Art.Type[jobId] or ""
-	U.name.Text = (jc and jc.Name or jobId) .. " が仲間になった！"
+	U.name.Text = Lang.f("%sが仲間になった！", jc and jc.Name or jobId)
 	U.desc.Text = jc and jc.Desc or ""
 	U.root.Visible = true
 	local base = U.scale:GetAttribute("Base") or 1
@@ -2265,7 +2266,7 @@ function UI:showResults(info: any)
 	end
 	self.resTitle.TextColor3 = myRank == 1 and YELLOW or GREEN
 	local why = info.why == "time" and "タイムアップ" or "決着"
-	self.resSub.Text = (info.stageName or "") .. " ・ " .. why
+	self.resSub.Text = Lang.f("%s ・ %s", info.stageName or "", why)
 	local medal = { Art.Icon.crown, "", "", "" }
 	for _, row in info.rows or {} do
 		local me = row.id == info.myId
@@ -2279,7 +2280,7 @@ function UI:showResults(info: any)
 		end
 		image(fr, Art.Type[row.job] or "", { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(52, 6), ZIndex = 32 })
 		label(fr, { Size = UDim2.new(0.5, -96, 0, 30), Position = UDim2.fromOffset(92, 8), Text = row.name, Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 32 })
-		label(fr, { Size = UDim2.new(0.3, 0, 0, 26), Position = UDim2.new(0.5, 0, 0, 10), Text = ("KO %d ／ 落ち %d"):format(row.kos, row.falls), Font = JP2, ZIndex = 32 })
+		label(fr, { Size = UDim2.new(0.3, 0, 0, 26), Position = UDim2.new(0.5, 0, 0, 10), Text = Lang.f("KO %d ／ 落ち %d", row.kos, row.falls), Font = JP2, ZIndex = 32 })
 		if not row.bot then
 			label(fr, { Size = UDim2.new(0.2, -10, 0, 26), Position = UDim2.new(0.8, 0, 0, 10), Text = "+" .. row.coins, TextColor3 = YELLOW, ZIndex = 32 })
 			image(fr, Art.Icon.coin, { Size = UDim2.fromOffset(30, 30), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 8), ZIndex = 33 })
@@ -2299,7 +2300,7 @@ function UI:_raidResults(info: any)
 	self.resTitle.TextColor3 = rd.won and YELLOW or rgb(255, 110, 110)
 	local bits = {}
 	if me.medals then
-		table.insert(bits, ("+%d メダル"):format(me.medals))
+		table.insert(bits, Lang.f("+%d メダル", me.medals))
 	end
 	if me.first then
 		table.insert(bits, "今日の初クリア！")
@@ -2309,9 +2310,12 @@ function UI:_raidResults(info: any)
 	end
 	if not rd.won then
 		local k = math.floor(100 * (1 - (rd.hp or 0) / math.max(1, rd.maxHp or 1)))
-		table.insert(bits, ("ボスのHPを%d%%けずった"):format(k))
+		table.insert(bits, Lang.f("ボスのHPを%d%%けずった", k))
 	end
-	self.resSub.Text = (cfg and cfg.Name or "") .. " ・ " .. table.concat(bits, " ・ ")
+	for bi, bt in bits do
+		bits[bi] = Lang.t(bt)
+	end
+	self.resSub.Text = Lang.name(cfg and cfg.Name or "") .. " ・ " .. table.concat(bits, " ・ ")
 	-- ひょうかの はんこ
 	if not self.resGrade then
 		local g = new("Frame", { Size = UDim2.fromOffset(84, 84), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -18, 0, 8), BackgroundColor3 = INK, Rotation = 12, ZIndex = 34, Visible = false }, self.results)
@@ -2346,7 +2350,7 @@ function UI:_raidResults(info: any)
 			nx = 122
 		end
 		label(fr, { Size = UDim2.new(0.45, -nx - 4, 0, 30), Position = UDim2.fromOffset(nx, 8), Text = row.name, Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 32 })
-		label(fr, { Size = UDim2.new(0.3, 0, 0, 26), Position = UDim2.new(0.45, 0, 0, 10), Text = ("ダメージ %d"):format(row.dmg or 0), Font = JP2, TextColor3 = rgb(255, 200, 160), ZIndex = 32 })
+		label(fr, { Size = UDim2.new(0.3, 0, 0, 26), Position = UDim2.new(0.45, 0, 0, 10), Text = Lang.f("ダメージ %d", row.dmg or 0), Font = JP2, TextColor3 = rgb(255, 200, 160), ZIndex = 32 })
 		if not row.bot then
 			if row.grade then
 				label(fr, { Size = UDim2.fromOffset(30, 30), Position = UDim2.new(0.75, 0, 0, 8), Text = row.grade, Font = EN, TextColor3 = GRADE_COLOR[row.grade] or Color3.new(1, 1, 1), ZIndex = 32 })
@@ -2504,7 +2508,7 @@ function UI:error(e: any)
 end
 
 function UI:feedKO(info: any)
-	local text = info.byName and ("%sが%sをKO！"):format(info.byName, info.name) or ("%sが場外へ…"):format(info.name)
+	local text = info.byName and Lang.f("%sが%sをKO！", info.byName, info.name) or Lang.f("%sが場外へ…", info.name)
 	local fr = new("Frame", { Size = UDim2.fromOffset(300, 30), BackgroundColor3 = rgb(30, 15, 50), BackgroundTransparency = 0.15, LayoutOrder = -math.floor(os.clock() * 10) }, self.feed)
 	corner(fr, 8)
 	stroke(fr, 2)

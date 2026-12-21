@@ -10,6 +10,7 @@ local EmoteConfig = require(Shared:WaitForChild("Config"):WaitForChild("EmoteCon
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local Art = require(Shared:WaitForChild("Art"))
+local Lang = require(Shared:WaitForChild("Lang"))
 
 local Controllers = script.Parent:WaitForChild("Controllers")
 local FX = require(Controllers:WaitForChild("FXController"))
@@ -43,6 +44,30 @@ local ctx: any = {
 ctx.fx = FX.new()
 ctx.cam = Cam.new(ctx)
 ctx.fighter = FC.new(ctx)
+-- ことば：プレイヤーの 言語の 翻訳を 先に 読みこむ
+Lang.init()
+if not Lang.isJa() then
+	-- NPCの 名前ふだ（ビースト兵 など）も 訳す（自分の 画面だけ）
+	local function hookHum(h: Instance)
+		if not h:IsA("Humanoid") then
+			return
+		end
+		local hum = h :: Humanoid
+		local function fix()
+			local n = hum.DisplayName
+			local t = Lang.name(n)
+			if t ~= n then
+				hum.DisplayName = t
+			end
+		end
+		fix()
+		hum:GetPropertyChangedSignal("DisplayName"):Connect(fix)
+	end
+	for _, d in workspace:GetDescendants() do
+		hookHum(d)
+	end
+	workspace.DescendantAdded:Connect(hookHum)
+end
 ctx.ui = UI.new(ctx)
 
 local net = ctx.net
@@ -106,7 +131,7 @@ function ctx:selectJob(id: string)
 		applyProfile(res.profile)
 		local jc = JobConfig.get(id)
 		if jc then
-			ui:notice(jc.Name .. " に変異！")
+			ui:notice(Lang.f("%s に変異！", jc.Name))
 		end
 	end
 end
@@ -121,14 +146,14 @@ end
 function ctx:roomCreate(id: number, stageId: string, max: number, bots: boolean)
 	if call("RoomCreate", id, stageId, max, bots).ok then
 		ui:closeAll()
-		ui:notice(("ROOM %d を作ったよ！ 友だちを待とう"):format(id), Art.UI.ic.door)
+		ui:notice(Lang.f("ROOM %d を作ったよ！ 友だちを待とう", id), Art.UI.ic.door)
 	end
 end
 
 function ctx:roomJoin(id: number)
 	if call("RoomJoin", id).ok then
 		ui:closeAll()
-		ui:notice(("ROOM %d に入った！「準備OK」を押してね"):format(id), Art.UI.ic.door)
+		ui:notice(Lang.f("ROOM %d に入った！「準備OK」を押してね", id), Art.UI.ic.door)
 	end
 end
 
@@ -136,7 +161,7 @@ function ctx:claimQuest(id: string)
 	local res = call("ClaimQuest", id)
 	if res.ok then
 		applyProfile(res.profile)
-		ui:notice(("報酬コイン +%d"):format(res.reward or 0), Art.UI.ic.gift)
+		ui:notice(Lang.f("報酬コイン +%d", res.reward or 0), Art.UI.ic.gift)
 		ctx.fx:play("cheer", 1.2, 0.6)
 	end
 end
@@ -339,11 +364,11 @@ function ctx:updateGates(list: { any })
 		if g then
 			if g.label then
 				if r.state == "Empty" then
-					g.label.Text = ("ROOM %d\n空き"):format(r.id)
+					g.label.Text = Lang.f("ROOM %d\n空き", r.id)
 				elseif r.state == "InMatch" then
-					g.label.Text = ("ROOM %d\n対戦中"):format(r.id)
+					g.label.Text = Lang.f("ROOM %d\n対戦中", r.id)
 				else
-					g.label.Text = ("ROOM %d\n募集中 %d/%d"):format(r.id, r.count, r.max)
+					g.label.Text = Lang.f("ROOM %d\n募集中 %d/%d", r.id, r.count, r.max)
 				end
 			end
 			if g.portal then
@@ -593,7 +618,7 @@ end)
 
 net:on("MatchState", function(info: any)
 	if info.state == "countdown" then
-		ui:transition(tostring(info.stageName or "FIGHT"), info.chapter and 1.1 or 0.5, info.chapter)
+		ui:transition(Lang.name(tostring(info.stageName or "FIGHT")), info.chapter and 1.1 or 0.5, info.chapter)
 		ui:setMode("match")
 		ctx.fighter:setFrozen(true, (info.t or 3) + 0.6)
 		ctx.fighter:setCenter(info.center)
@@ -606,7 +631,7 @@ net:on("MatchState", function(info: any)
 			ui.raid:setQueue({ inQueue = false })
 			ui:notice(rc.Gimmick, Art.Raid.Face[rc.Id])
 		else
-			ui:notice(tostring(info.stageName or ""), Art.UI.ic.stage)
+			ui:notice(Lang.name(tostring(info.stageName or "")), Art.UI.ic.stage)
 		end
 		local n = math.max(1, math.floor(info.t or 3))
 		task.spawn(function()
@@ -622,7 +647,7 @@ net:on("MatchState", function(info: any)
 		ctx.fx:play("countdown", 1.5)
 		ui:setTimer(info.time or GameConfig.Match.Time)
 	elseif info.state == "out" then
-		ui:bigText("OUT…  " .. tostring(info.rank or "") .. "位", Color3.fromRGB(200, 200, 220), 1.5)
+		ui:bigText(Lang.f("OUT…  %s位", tostring(info.rank or "")), Color3.fromRGB(200, 200, 220), 1.5)
 	elseif info.state == "results" then
 		-- リザルトの あいだは その場で まつ
 		ctx.fighter:setFrozen(true, (tonumber(info.t) or GameConfig.Match.ResultsTime) + 3)

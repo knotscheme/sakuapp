@@ -6,6 +6,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
 local Art = require(Shared:WaitForChild("Art"))
+local Lang = require(Shared:WaitForChild("Lang"))
 local Style = require(script.Parent:WaitForChild("Style"))
 
 local rgb, new, corner, stroke, label, image, button, autoScale =
@@ -93,7 +94,7 @@ function RaidUI:_buildWindow()
 		stroke(p, 2)
 		table.insert(self.pips, p)
 	end
-	self.weekReward = label(wk, { Size = UDim2.new(1, -16, 0, 20), Position = UDim2.fromOffset(8, 60), Text = ("5日クリアで +%dコイン ＋ %dメダル"):format(RaidConfig.Reward.WeekCoins, RaidConfig.Reward.WeekMedals), TextColor3 = rgb(210, 200, 240), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
+	self.weekReward = label(wk, { Size = UDim2.new(1, -16, 0, 20), Position = UDim2.fromOffset(8, 60), Text = Lang.f("5日クリアで +%dコイン ＋ %dメダル", RaidConfig.Reward.WeekCoins, RaidConfig.Reward.WeekMedals), TextColor3 = rgb(210, 200, 240), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
 	self.best = label(right, { Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromOffset(0, 214), Text = "", TextColor3 = rgb(220, 210, 255), ZIndex = 42 })
 	self.qText = label(right, { Size = UDim2.new(1, 0, 0, 26), Position = UDim2.fromOffset(0, 244), Text = "4人まで いっしょに挑める（足りない分はNPC）", Font = JP2, TextColor3 = rgb(200, 255, 200), ZIndex = 42 })
 	local go = button(right, "レイドに挑む！", RED, { Size = UDim2.new(1, 0, 0, 72), Position = UDim2.new(0, 0, 1, -76), ZIndex = 42 })
@@ -156,11 +157,11 @@ function RaidUI:refresh(info: any?)
 	self.key.Image = Art.Raid.Key[boss.Id] or ""
 	self.bossName.Text = boss.Name
 	self.bossName.TextColor3 = boss.Color
-	self.bossSub.Text = boss.Sub .. (boss.Enrage and " ・ HP半分で暴走" or "")
+	self.bossSub.Text = boss.Enrage and Lang.f("%s ・ HP半分で暴走", boss.Sub) or boss.Sub
 	self.gimmick.Text = boss.Gimmick
 	local nb = RaidConfig.Bosses[(table.find(RaidConfig.Bosses, boss) or 1) % #RaidConfig.Bosses + 1]
 	self.nextFace.Image = Art.Raid.Face[nb.Id] or ""
-	self.nextName.Text = "明日：" .. nb.Name
+	self.nextName.Text = Lang.f("明日：%s", nb.Name)
 	local R = RaidConfig.Reward
 	local i = self.info
 	self.medals.Text = tostring(i and i.medals or 0)
@@ -168,15 +169,15 @@ function RaidUI:refresh(info: any?)
 		self.today.Text = "今日はクリア済み！ もう一度挑むとメダルがもらえるよ"
 		self.today.TextColor3 = rgb(140, 255, 150)
 	else
-		self.today.Text = ("今日の初クリア：+%dコイン ＋ %dメダル"):format(R.FirstCoins + R.Clear, R.FirstMedals)
+		self.today.Text = Lang.f("今日の初クリア：+%dコイン ＋ %dメダル", R.FirstCoins + R.Clear, R.FirstMedals)
 		self.today.TextColor3 = YELLOW
 	end
 	local wc = i and i.week or 0
-	self.weekTitle.Text = ("週のチャレンジ  %d / %d"):format(math.min(wc, R.WeekGoal), R.WeekGoal) .. ((i and i.weekDone) and "  達成！" or "")
+	self.weekTitle.Text = Lang.f("週のチャレンジ  %d / %d", math.min(wc, R.WeekGoal), R.WeekGoal) .. ((i and i.weekDone) and Lang.t("  達成！") or "")
 	for k, p in self.pips do
 		p.BackgroundColor3 = k <= wc and boss.Color or rgb(50, 40, 70)
 	end
-	self.best.Text = (i and i.best ~= "" and i.best) and ("ベスト評価：" .. i.best) or "評価は S・A・B（ダメージ・やられた回数）"
+	self.best.Text = (i and i.best ~= "" and i.best) and Lang.f("ベスト評価：%s", i.best) or "評価は S・A・B（ダメージ・やられた回数）"
 	self:_tickQueue()
 	self:tick()
 end
@@ -191,7 +192,7 @@ function RaidUI:_tickQueue()
 	local q = self.queue
 	if q and q.inQueue then
 		local left = q.left and math.max(0, math.ceil(q.left - (os.clock() - self.queueAt))) or nil
-		self.qText.Text = ("仲間を探しています… %d/%d"):format(q.count or 1, q.size or RaidConfig.Size) .. (left and ("  あと%d秒"):format(left) or "")
+		self.qText.Text = Lang.f("仲間を探しています… %d/%d", q.count or 1, q.size or RaidConfig.Size) .. (left and Lang.f("  あと%d秒", left) or "")
 		self.qText.TextColor3 = YELLOW
 		self.go.Text = "やめる"
 		self.go.BackgroundColor3 = GREY
