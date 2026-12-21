@@ -592,7 +592,13 @@ net:on("StoryStart", function(plr, chapterId: string, n: number)
 	for _, fo in st.Foes do
 		local jc = JobConfig.get(fo.Job)
 		local nm = jc and jc.Name or fo.Job
-		table.insert(foes, { Job = fo.Job, Skill = fo.Skill, Stocks = fo.Stocks, Boss = fo.Boss, Name = fo.Boss and nm or (nm .. "兵") })
+		table.insert(foes, {
+			Job = fo.Job,
+			Skill = math.max(0.04, fo.Skill * (StoryConfig.FoeSkill or 1)),
+			Stocks = math.min(fo.Stocks, StoryConfig.FoeStocks or fo.Stocks),
+			Boss = fo.Boss,
+			Name = fo.Boss and nm or (nm .. "兵"),
+		})
 	end
 	local m = match:start({ plr }, {
 		slot = slot,
@@ -601,6 +607,8 @@ net:on("StoryStart", function(plr, chapterId: string, n: number)
 		foes = foes,
 		playerStocks = StoryConfig.PlayerStocks,
 		foeDamage = StoryConfig.FoeDamage,
+		foeLaunch = StoryConfig.FoeLaunch,
+		playerLaunch = StoryConfig.PlayerLaunch,
 		time = StoryConfig.Time,
 		title = ("%s %d. %s"):format(c.Title, n, st.Title),
 		story = { chapter = c.Id, stage = n, player = plr },

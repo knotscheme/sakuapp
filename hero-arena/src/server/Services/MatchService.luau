@@ -170,6 +170,7 @@ function MatchService:start(players: { any }, opts: any?): Match?
 			enter(f)
 			f.stocks = opts.playerStocks or M.Stocks
 			f.team = (opts.raid or opts.farm) and "hero" or nil
+			f.kbMul = opts.playerLaunch -- ストーリーだけ（ほかの 試合では nil に もどる）
 			if opts.farm then
 				-- スライム・ラッシュ：おちても なんども でなおせる
 				f.stocks = nil
@@ -209,6 +210,7 @@ function MatchService:start(players: { any }, opts: any?): Match?
 			enter(f)
 			f.stocks = foe.Stocks or 1
 			f.dmgMul = opts.foeDamage
+			f.kbMul = opts.foeLaunch
 			f.boss = foe.Boss == true
 		end
 		useBots = false
@@ -482,6 +484,7 @@ function MatchService:_toLobby(f: any)
 	f.stocks = nil
 	f.frozen = false
 	f.team = nil -- レイド・スライムの「なかま」を ロビーでは といて おく
+	f.kbMul = nil
 	self.fighters:respawn(f, math.random(1, 4))
 	if self.onReturn then
 		self.onReturn(f.player)

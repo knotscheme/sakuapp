@@ -192,6 +192,30 @@ do
 	local r1, rl = FighterService.rushMove(ult, true), FighterService.rushMove(ult, false)
 	check("rush damage adds up", r1.Damage * (ult.Hits - 1) + rl.Damage == ult.Damage and r1.Rush ~= nil and not rl.Rush)
 	check("triple jump jobs", JobConfig.airJumps("beast", 1) == 2 and JobConfig.airJumps("wind", 1) == 2 and JobConfig.airJumps("volt", 1) == 2 and JobConfig.airJumps("galaxy", 1) == 5 and JobConfig.airJumpVel("galaxy", 58) < 58 and JobConfig.airJumpVel("beast", 58) == 58 and JobConfig.airJumps("flame", 1) == 1)
+	do
+		-- とびどうぐも うった 人の 画面の いちで あてる（ラグで すりぬけない）
+		local fp = FighterService.new({ net = RR.fake(), clock = clock, ping = function() return 0.2 end })
+		local bp = BotService.new({ fighters = fp, folder = folder, clock = clock })
+		local pa = P(901); local pv = bp:create("beast")
+		pa.Character.Parent = workspace
+		local ga = fp:add(pa, "flame", 1, c1, st1); local gv = fp:add(pv, "beast", 1, c1, st1)
+		fp:respawn(ga, 1); fp:respawn(gv, 2); ga.invulnUntil = 0; gv.invulnUntil = 0
+		local ra = pa.Character:FindFirstChild("HumanoidRootPart") :: BasePart
+		local rv = pv.Character.HumanoidRootPart
+		ra.Anchored = true; rv.Anchored = true
+		local up = false
+		local function place() ra.CFrame = CFrame.new(c1 + Vector3.new(0, 3, 0)); rv.CFrame = CFrame.new(c1 + Vector3.new(7, up and 40 or 3, 0)) end
+		T += 1
+		for i = 1, 30 do T += 0.016; place(); fp:step(0.016) end
+		fp:attack(pa, "special", 1, 1)
+		local spec = JobConfig.move("flame", "special")
+		for i = 1, 60 do
+			T += 0.016
+			if not up and ga.attack and T >= ga.attack.t0 + spec.Startup - 0.01 then up = true end
+			place(); fp:step(0.016)
+		end
+		check("fireball uses shooter's view", gv.pct > 0, gv.pct)
+	end
 	check("ult hits give no meter", g1.meter == 0 and g2.meter == 0, g1.meter .. "/" .. g2.meter)
 	do
 		local jab = JobConfig.move("flame", "attack")
@@ -399,6 +423,7 @@ do
 		end
 	end
 	check("story config sane", okS, whyS)
+	check("story super easy", StoryConfig.FoeDamage <= 0.35 and StoryConfig.FoeStocks == 1 and StoryConfig.FoeLaunch > 1 and StoryConfig.PlayerLaunch < 1 and StoryConfig.PlayerStocks >= 5)
 	check("gacha chapters exist", StoryConfig.get("galaxy") and StoryConfig.get("galaxy").Gacha and StoryConfig.get("shadow") and StoryConfig.get("shadow").Gacha)
 	local okM = true
 	for _, j in JobConfig.List do
@@ -866,7 +891,11 @@ do
 	matchR:_holdResults(fakeStory :: any, 3)
 	check("story results hold", fakeStory.resultsUntil ~= nil and rnet:last("MatchState", pl).hold == true)
 	-- ストーリーは 試合の コインを わたさない（ステージの ほうびだけ）
-	local ms = matchR:start({ pl }, { story = { chapter = "beast", stage = 1 } })
+	local ms = matchR:start({ pl }, { story = { chapter = "beast", stage = 1 }, playerLaunch = 0.65, foeLaunch = 1.6, foeDamage = 0.3, size = 2, foes = { { Job = "beast", Skill = 0.06, Stocks = 1 } } })
+	check("story player flies less", ms ~= nil and fightersR:get(pl).kbMul == 0.65)
+	local foeF = nil
+	for _, f in (ms and ms.fighters or {}) do if f.isBot then foeF = f end end
+	check("story foe flies more, hits soft", foeF ~= nil and foeF.kbMul == 1.6 and foeF.dmgMul == 0.3)
 	if ms then
 		check("story countdown has intro", rnet:last("MatchState", pl).t == GameConfig.Match.Countdown + GameConfig.Match.StoryIntro and ms.startAt - T > GameConfig.Match.Countdown)
 		T += GameConfig.Match.Countdown + GameConfig.Match.StoryIntro + 0.1
@@ -880,6 +909,7 @@ do
 		matchR:ackResults(pl)
 		T += GameConfig.Match.ResultsMax + 0.1
 		matchR:tick()
+		check("lobby clears story launch", fightersR:get(pl).kbMul == nil)
 	else
 		check("story match gives no match coins", false, "no start")
 	end

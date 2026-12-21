@@ -11,8 +11,13 @@ export type Chapter = { Id: string, Title: string, Sub: string, Unlock: { [numbe
 -- Gacha = true … ガチャの 目玉キャラの 章。そのキャラを もっている 人だけ あそべる（Bonus … クリアで もらえる コイン）
 
 -- プレイヤーの ストック（たくさん）と、NPC の ダメージ（ひかえめ）
-StoryConfig.PlayerStocks = 4
-StoryConfig.FoeDamage = 0.55
+-- 超かんたん：てきは よわく（ダメージ・うごき）、よく 飛ぶ。じぶんは 飛びにくい
+StoryConfig.PlayerStocks = 5
+StoryConfig.FoeDamage = 0.3
+StoryConfig.FoeSkill = 0.5 -- てきの うでまえに かける（小さいほど よわい）
+StoryConfig.FoeStocks = 1 -- てきの ストックは この数まで
+StoryConfig.FoeLaunch = 1.6 -- てきが 吹っとぶ つよさ
+StoryConfig.PlayerLaunch = 0.65 -- じぶんが 吹っとぶ つよさ
 StoryConfig.Time = 240
 StoryConfig.Reward = { First = 25, Unlock = 80 }
 

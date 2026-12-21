@@ -641,6 +641,11 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 	end
 	self.dirty[att.arena] = true
 	local speed, stun = Combat.launch(mv.Base, mv.Growth, mv.Damage, vic.pct, weight)
+	-- ストーリー：てきは よく 飛び、じぶんは 飛びにくい（kbMul）
+	local km = (vic :: any).kbMul
+	if km then
+		speed *= km
+	end
 	local dir = Combat.dir(mv.Angle, facing)
 	local vel = dir * speed
 	-- 地面に うまらないよう 少しだけ 上むきに
@@ -908,9 +913,12 @@ function FighterService:step(dt: number)
 			continue
 		end
 		local gone = false
+		-- うった 人の 画面で 見えていた いちで あてる（近接と おなじ さかのぼり。ないと 当たって 見えても すりぬける）
+		local own = pr.owner
+		local rewind = own.isBot and 0 or math.clamp(self.ping(own.player), 0, L.MaxRewind)
 		for _, v in self.byPlayer do
 			if self:_canHit(pr.owner, v, now) then
-				local vp = self:posAt(v, now)
+				local vp = self:posAt(v, now - rewind)
 				if vp and Combat.touches(pr.pos, pr.r + ((v :: any).hurtR or 0), vp) then
 					self:_hit(pr.owner, v, pr.move, pr.pos, pr.facing, now)
 					self:_endProj(id)
