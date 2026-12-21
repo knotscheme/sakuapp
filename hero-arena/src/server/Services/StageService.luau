@@ -263,17 +263,17 @@ local function storyGate(f: Folder, base: Vector3)
 	m.Parent = f
 	local BLUE, NAVY, GOLDC = rgb(90, 190, 255), rgb(28, 30, 70), rgb(255, 205, 70)
 	for _, sx in { -1, 1 } do
-		deco(part(m, "StoryPost", Vector3.new(2.2, 18, 2.2), CFrame.new(base + Vector3.new(sx * 6.6, 9, 0)), NAVY, Enum.Material.Metal))
-		deco(part(m, "StoryTrim", Vector3.new(2.5, 0.6, 2.5), CFrame.new(base + Vector3.new(sx * 6.6, 1, 0)), GOLDC, Enum.Material.Metal))
-		deco(part(m, "StoryTrim", Vector3.new(2.5, 0.6, 2.5), CFrame.new(base + Vector3.new(sx * 6.6, 12, 0)), GOLDC, Enum.Material.Metal))
-		deco(part(m, "StoryLight", Vector3.new(0.45, 15.5, 0.45), CFrame.new(base + Vector3.new(sx * 5.25, 8.6, 1.2)), GOLDC, Enum.Material.Neon))
+		deco(part(m, "StoryPost", Vector3.new(1.6, 14, 1.6), CFrame.new(base + Vector3.new(sx * 5, 7, 0)), NAVY, Enum.Material.Metal))
+		deco(part(m, "StoryTrim", Vector3.new(1.9, 0.5, 1.9), CFrame.new(base + Vector3.new(sx * 5, 1, 0)), GOLDC, Enum.Material.Metal))
+		deco(part(m, "StoryTrim", Vector3.new(1.9, 0.5, 1.9), CFrame.new(base + Vector3.new(sx * 5, 9.5, 0)), GOLDC, Enum.Material.Metal))
+		deco(part(m, "StoryLight", Vector3.new(0.4, 13, 0.4), CFrame.new(base + Vector3.new(sx * 4.1, 7, 0.9)), GOLDC, Enum.Material.Neon))
 		-- かどの 宝石
-		local gem = deco(part(m, "StoryGem", Vector3.new(1.3, 1.3, 1.3), CFrame.new(base + Vector3.new(sx * 6.6, 18.6, 0.6)) * CFrame.Angles(0, 0, math.rad(45)), BLUE, Enum.Material.Neon))
+		local gem = deco(part(m, "StoryGem", Vector3.new(0.9, 0.9, 0.9), CFrame.new(base + Vector3.new(sx * 5, 15.6, 0.5)) * CFrame.Angles(0, 0, math.rad(45)), BLUE, Enum.Material.Neon))
 		gem.Transparency = 0.1
 	end
-	deco(part(m, "StoryTop", Vector3.new(16, 1.8, 2.6), CFrame.new(base + Vector3.new(0, 17.7, 0)), NAVY, Enum.Material.Metal))
-	deco(part(m, "StoryTopTrim", Vector3.new(16.2, 0.4, 2.7), CFrame.new(base + Vector3.new(0, 16.8, 0)), GOLDC, Enum.Material.Metal))
-	local portal = deco(part(m, "StoryPortal", Vector3.new(10.2, 15.6, 0.3), CFrame.new(base + Vector3.new(0, 8.4, -0.3)), BLUE, Enum.Material.Neon))
+	deco(part(m, "StoryTop", Vector3.new(12, 1.6, 1.8), CFrame.new(base + Vector3.new(0, 14.4, 0)), NAVY, Enum.Material.Metal))
+	deco(part(m, "StoryTopTrim", Vector3.new(12.2, 0.35, 1.9), CFrame.new(base + Vector3.new(0, 13.6, 0)), GOLDC, Enum.Material.Metal))
+	local portal = deco(part(m, "StoryPortal", Vector3.new(8.4, 12.6, 0.3), CFrame.new(base + Vector3.new(0, 6.6, -0.2)), BLUE, Enum.Material.Neon))
 	portal.Transparency = 0.35
 	local l = Instance.new("PointLight")
 	l.Color = BLUE
@@ -291,8 +291,8 @@ local function storyGate(f: Folder, base: Vector3)
 	sp.EmissionDirection = Enum.NormalId.Back
 	sp.Parent = portal
 	-- 看板：金の わく ＋ 16:9 の 絵 ＋ STORY の 帯
-	deco(part(m, "StoryFrame", Vector3.new(16.6, 9.8, 0.3), CFrame.new(base + Vector3.new(0, 23.9, 0.15)), GOLDC, Enum.Material.Metal))
-	local sign = deco(part(m, "StorySign", Vector3.new(16, 9, 0.4), CFrame.new(base + Vector3.new(0, 23.9, 0)), NAVY, Enum.Material.SmoothPlastic))
+	deco(part(m, "StoryFrame", Vector3.new(11.8, 6.9, 0.3), CFrame.new(base + Vector3.new(0, 18.7, -0.3)), GOLDC, Enum.Material.Metal))
+	local sign = deco(part(m, "StorySign", Vector3.new(11.2, 6.3, 0.4), CFrame.new(base + Vector3.new(0, 18.7, 0)), NAVY, Enum.Material.SmoothPlastic))
 	local sg = Instance.new("SurfaceGui")
 	sg.Face = Enum.NormalId.Back
 	sg.CanvasSize = Vector2.new(640, 360)
@@ -395,7 +395,7 @@ function StageService:_theme(f: Folder, center: Vector3, st: any)
 			end
 			labPod(f, center)
 			if st.StoryGate then
-				storyGate(f, center + Vector3.new(st.StoryGate, 0, -7))
+				storyGate(f, center + Vector3.new(st.StoryGate, 0, -6))
 			end
 			if st.RaidGate then
 				raidGate(f, center + Vector3.new(st.RaidGate, 0, -7))

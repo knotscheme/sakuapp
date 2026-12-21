@@ -63,8 +63,10 @@ do
 		check("keep covers gate " .. gx, gx - 6 >= k.X0 and gx + 6 <= k.X1)
 	end
 	local sk = StageConfig.Lobby.Keep[5]
-	check("keep covers story gate", StageConfig.Lobby.StoryGate - 8 >= sk.X0 and StageConfig.Lobby.StoryGate + 8 <= sk.X1)
+	check("keep covers story gate", StageConfig.Lobby.StoryGate - 6 >= sk.X0 and StageConfig.Lobby.StoryGate + 6 <= sk.X1)
 	local sgp = lf and lf:FindFirstChild("StoryPortal", true)
+	local sSign, sFrame = lf and lf:FindFirstChild("StorySign", true), lf and lf:FindFirstChild("StoryFrame", true)
+	check("story frame behind sign", sSign and sFrame and sFrame.Position.Z + sFrame.Size.Z / 2 < sSign.Position.Z + sSign.Size.Z / 2 - 0.02)
 	check("lobby story gate", sgp ~= nil and math.abs(sgp.Position.X - (StageConfig.LobbyCenter.X + StageConfig.Lobby.StoryGate)) < 0.1)
 	for _, dx in StageConfig.Lobby.Dummies do
 		for _, k in StageConfig.Lobby.Keep do
