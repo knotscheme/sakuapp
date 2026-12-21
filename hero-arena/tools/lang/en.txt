@@ -639,7 +639,7 @@ J（左クリック）で当てて、相手の%をためよう！ || Hit with J 
 ステージの外へふっとばせばKO！ 落ちたら空中ジャンプで戻ろう || Launch them off the stage for a KO! If you fall, air jump back
 さがし中… %d秒（やめる） || Searching… %ds (tap to cancel)
 すぐ遊ぶ ▶ || PLAY NOW ▶
-まずは ここ！ ▼ || Start here! ▼
+まずは ここ！ || Start here!
 ゲージがMAXで奥義ボタンが光る！\n「すぐ遊ぶ」で、すぐに対戦できるよ。 || When the gauge is MAX, the Ultimate button glows!\nPress "PLAY NOW" to jump into a battle.
 ゲージがMAXになったら L（Q）で奥義！\n「すぐ遊ぶ」で、すぐに対戦できるよ。 || When the gauge is MAX, press L (Q) for your Ultimate!\nPress "PLAY NOW" to jump into a battle.
 さくら || Sakura
@@ -665,3 +665,4 @@ J（左クリック）で当てて、相手の%をためよう！ || Hit with J 
 ランク BP %d || Rank BP %d
 ランク BP +%d || Rank BP +%d
 最高ランク！ || Top rank!
+今シーズンの トップ10 || This Season's Top 10

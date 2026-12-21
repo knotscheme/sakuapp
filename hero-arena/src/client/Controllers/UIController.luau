@@ -28,6 +28,7 @@ local player = Players.LocalPlayer
 local rgb, new, corner, stroke, label, image, button, autoScale =
 	Style.rgb, Style.new, Style.corner, Style.stroke, Style.label, Style.image, Style.button, Style.autoScale
 local INK, PURPLE, GREEN, RED, YELLOW, GREY = Style.INK, Style.PURPLE, Style.GREEN, Style.RED, Style.YELLOW, Style.GREY
+local ROBUX = "rbxasset://textures/ui/common/robux.png"
 local JP2, EN = Style.JP2, Style.EN
 
 local TOUCH = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
@@ -139,37 +140,90 @@ end
 
 ----------------------------------------------------------------- ランク戦
 function UI:_buildRank()
-	-- 上の ランクの しるし（コインの となり）。おすと ランキング
-	local b = new("TextButton", { Name = "RankBadge", Size = UDim2.fromOffset(170, 42), Position = UDim2.fromOffset(206, self.top), BackgroundColor3 = rgb(40, 25, 65), Text = "", AutoButtonColor = true }, self.gui)
-	corner(b, 12)
-	self.rankStroke = stroke(b, 3)
+	-- 上の ランクの しるし（コインの となり。同じ 紫の 台）。おすと ランキング
+	local b = new("ImageButton", { Name = "RankBadge", Size = UDim2.fromOffset(178, 42), Position = UDim2.fromOffset(210, self.top), BackgroundTransparency = 1, Image = "" }, self.gui)
+	image(b, Art.UI.btn.purple, { Size = UDim2.new(1, 12, 1, 10), Position = UDim2.fromOffset(-2, -4), ScaleType = Enum.ScaleType.Stretch })
 	autoScale(b, 720, 0.6, 1)
-	image(b, Art.Icon.trophy, { Size = UDim2.fromOffset(36, 36), Position = UDim2.fromOffset(4, 3) })
-	self.rankName = label(b, { Size = UDim2.new(1, -48, 0.55, 0), Position = UDim2.fromOffset(44, 2), Text = "ブロンズ", TextXAlignment = Enum.TextXAlignment.Left })
-	self.rankBP = label(b, { Size = UDim2.new(1, -48, 0.4, 0), Position = UDim2.new(0, 44, 0.56, 0), Text = "0 BP", Font = EN, TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Left })
+	-- ランクの 色の まる ＋ トロフィー
+	local em = new("Frame", { Size = UDim2.fromOffset(48, 48), Position = UDim2.fromOffset(-14, -4), BackgroundColor3 = YELLOW, ZIndex = 2 }, b)
+	corner(em, 24)
+	stroke(em, 3)
+	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(120, 120, 140)) }, em)
+	image(em, Art.Icon.trophy, { Size = UDim2.fromScale(0.78, 0.78), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), ZIndex = 3 })
+	self.rankEm = em
+	self.rankName = label(b, { Size = UDim2.new(1, -46, 0.54, 0), Position = UDim2.fromOffset(40, 1), Text = "ブロンズ", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 2 })
+	self.rankBP = label(b, { Size = UDim2.new(1, -46, 0.42, 0), Position = UDim2.new(0, 40, 0.54, 0), Text = "0 BP", Font = EN, TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 2 })
+	local sc = new("UIScale", {}, b)
+	b.MouseButton1Down:Connect(function()
+		sc.Scale = 0.92
+	end)
+	b.MouseButton1Up:Connect(function()
+		sc.Scale = 1
+	end)
+	b.MouseLeave:Connect(function()
+		sc.Scale = 1
+	end)
 	b.Activated:Connect(function()
 		self.ctx.fx:play("click")
 		self:openRanking()
 	end)
 	self.rankBadge = b
 
-	local win, body = Style.window(self.gui, "ランキング", 600, 430, Art.Icon.trophy)
+	local win, body = Style.window(self.gui, "ランキング", 620, 470, Art.Icon.trophy)
 	self.rankWin = win
-	local card = new("Frame", { Size = UDim2.new(1, 0, 0, 112), BackgroundColor3 = Style.ROW }, body)
-	corner(card, 12)
+	-- 自分の ランク（ランクの 色の カード）
+	local card = new("Frame", { Size = UDim2.new(1, 0, 0, 120), BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 42 }, body)
+	corner(card, 14)
 	self.rkStroke = stroke(card, 4)
-	self.rkTier = label(card, { Size = UDim2.new(0.55, -12, 0, 44), Position = UDim2.fromOffset(12, 6), Text = "", TextXAlignment = Enum.TextXAlignment.Left })
-	self.rkBP = label(card, { Size = UDim2.new(0.45, -12, 0, 34), Position = UDim2.new(0.55, 0, 0, 12), Text = "", Font = EN, TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Right })
-	local barBg = new("Frame", { Size = UDim2.new(1, -24, 0, 16), Position = UDim2.fromOffset(12, 56), BackgroundColor3 = rgb(30, 20, 45) }, card)
-	corner(barBg, 8)
-	self.rkBar = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = YELLOW }, barBg)
-	corner(self.rkBar, 8)
-	self.rkNext = label(card, { Size = UDim2.new(0.6, -12, 0, 26), Position = UDim2.fromOffset(12, 80), Text = "", Font = JP2, TextXAlignment = Enum.TextXAlignment.Left })
-	self.rkEnds = label(card, { Size = UDim2.new(0.4, -12, 0, 26), Position = UDim2.new(0.6, 0, 0, 80), Text = "", Font = JP2, TextXAlignment = Enum.TextXAlignment.Right })
-	local list = new("ScrollingFrame", { Size = UDim2.new(1, 0, 1, -122), Position = UDim2.fromOffset(0, 122), BackgroundTransparency = 1, ScrollBarThickness = 6, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, BorderSizePixel = 0 }, body)
-	new("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, list)
+	self.rkGrad = new("UIGradient", { Rotation = 20 }, card)
+	local dots = image(card, Art.UI.bg, { Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(110, 110), ImageTransparency = 0.6, ZIndex = 42 })
+	corner(dots, 14)
+	local em = new("Frame", { Size = UDim2.fromOffset(96, 96), Position = UDim2.fromOffset(12, 12), BackgroundColor3 = YELLOW, ZIndex = 43 }, card)
+	corner(em, 48)
+	stroke(em, 4)
+	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(110, 110, 130)) }, em)
+	image(em, Art.Icon.trophy, { Size = UDim2.fromScale(0.8, 0.8), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), ZIndex = 44 })
+	self.rkEm = em
+	self.rkTier = label(card, { Size = UDim2.new(1, -300, 0, 46), Position = UDim2.fromOffset(122, 8), Text = "", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 44 })
+	new("UIStroke", { Thickness = 3, Color = INK }, self.rkTier)
+	self.rkBP = label(card, { Size = UDim2.fromOffset(170, 40), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 12), Text = "", Font = EN, TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 44 })
+	local barBg = new("Frame", { Size = UDim2.new(1, -136, 0, 24), Position = UDim2.fromOffset(122, 58), BackgroundColor3 = INK, ZIndex = 43 }, card)
+	corner(barBg, 12)
+	stroke(barBg, 2, Color3.new(1, 1, 1))
+	self.rkBar = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = YELLOW, ZIndex = 44 }, barBg)
+	corner(self.rkBar, 12)
+	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(170, 170, 170)) }, self.rkBar)
+	self.rkBarTxt = label(barBg, { Size = UDim2.new(1, -10, 1, -4), Position = UDim2.fromOffset(5, 2), Text = "", Font = EN, ZIndex = 45 })
+	self.rkNext = label(card, { Size = UDim2.new(0.55, -122, 0, 26), Position = UDim2.fromOffset(122, 88), Text = "", Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 44 })
+	local endsBox = new("Frame", { Size = UDim2.new(0.45, -12, 0, 26), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 88), BackgroundTransparency = 1, ZIndex = 44 }, card)
+	image(endsBox, Art.UI.ic.stopwatch, { Size = UDim2.fromOffset(24, 24), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 1), ZIndex = 44 })
+	self.rkEnds = label(endsBox, { Size = UDim2.new(1, -30, 1, 0), Text = "", Font = JP2, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 44 })
+	-- ランクの はしご（いまの ランクが 光る）
+	local ladder = new("Frame", { Size = UDim2.new(1, 0, 0, 34), Position = UDim2.fromOffset(0, 128), BackgroundTransparency = 1, ZIndex = 42 }, body)
+	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }, ladder)
+	self.rkLadder = {}
+	for i, t in RankConfig.Tiers do
+		local pill = new("Frame", { Size = UDim2.new(1 / #RankConfig.Tiers, -6, 1, 0), BackgroundColor3 = t.Color, LayoutOrder = i, ZIndex = 43 }, ladder)
+		corner(pill, 10)
+		local ps = stroke(pill, 2)
+		label(pill, { Size = UDim2.new(1, -6, 0.6, 0), Position = UDim2.fromOffset(3, 1), Text = t.Name, TextColor3 = INK, TextStrokeTransparency = 1, ZIndex = 44 })
+		label(pill, { Size = UDim2.new(1, -6, 0.4, -2), Position = UDim2.new(0, 3, 0.6, 0), Text = t.Min .. "+", Font = EN, TextColor3 = INK, TextStrokeTransparency = 1, ZIndex = 44 })
+		self.rkLadder[i] = { pill = pill, stroke = ps }
+	end
+	-- 上位10人
+	local listHead = label(body, { Size = UDim2.new(1, 0, 0, 26), Position = UDim2.fromOffset(0, 168), Text = "今シーズンの トップ10", TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 42 })
+	new("UIStroke", { Thickness = 2, Color = INK }, listHead)
+	local list = new("ScrollingFrame", { Size = UDim2.new(1, 0, 1, -198), Position = UDim2.fromOffset(0, 198), BackgroundTransparency = 1, ScrollBarThickness = 6, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, BorderSizePixel = 0, ZIndex = 42 }, body)
+	new("UIListLayout", { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }, list)
+	new("UIPadding", { PaddingTop = UDim.new(0, 2), PaddingRight = UDim.new(0, 8) }, list)
 	self.rkList = list
-	self.rkEmpty = label(list, { Size = UDim2.new(1, 0, 0, 40), Text = "読みこみ中…", Font = JP2, LayoutOrder = 0 })
+	self.rkEmpty = label(list, { Size = UDim2.new(1, 0, 0, 44), Text = "読みこみ中…", Font = JP2, LayoutOrder = 0, ZIndex = 43 })
+end
+
+local MEDAL = { Color3.fromRGB(255, 205, 50), Color3.fromRGB(210, 220, 235), Color3.fromRGB(215, 140, 80) }
+
+local function tierGrad(c: Color3): ColorSequence
+	return ColorSequence.new(c:Lerp(Color3.new(1, 1, 1), 0.15), c:Lerp(Color3.new(0, 0, 0), 0.55))
 end
 
 -- 自分の BP（プロフィールから）
@@ -179,7 +233,7 @@ function UI:setRank(r: any)
 	self.rankName.Text = t.Name
 	self.rankName.TextColor3 = t.Color
 	self.rankBP.Text = bp .. " BP"
-	self.rankStroke.Color = t.Color
+	self.rankEm.BackgroundColor3 = t.Color
 	self.myBP = bp
 end
 
@@ -205,16 +259,26 @@ function UI:_fillRanking(info: any)
 	local nx = RankConfig.Tiers[idx + 1]
 	self.rkTier.Text = t.Name
 	self.rkTier.TextColor3 = t.Color
-	self.rkStroke.Color = t.Color
+	self.rkStroke.Color = t.Color:Lerp(Color3.new(0, 0, 0), 0.4)
+	self.rkGrad.Color = tierGrad(t.Color)
+	self.rkEm.BackgroundColor3 = t.Color
 	self.rkBP.Text = bp .. " BP"
+	self.rkBar.BackgroundColor3 = t.Color
 	if nx then
-		self.rkBar.Size = UDim2.fromScale(math.clamp((bp - t.Min) / (nx.Min - t.Min), 0, 1), 1)
+		self.rkBar.Size = UDim2.fromScale(math.clamp((bp - t.Min) / (nx.Min - t.Min), 0.04, 1), 1)
+		self.rkBarTxt.Text = ("%d / %d"):format(bp, nx.Min)
 		self.rkNext.Text = Lang.f("あと %d BP で%s", nx.Min - bp, nx.Name)
 	else
 		self.rkBar.Size = UDim2.fromScale(1, 1)
+		self.rkBarTxt.Text = tostring(bp)
 		self.rkNext.Text = "最高ランク！"
 	end
-	self.rkBar.BackgroundColor3 = t.Color
+	for i, l in self.rkLadder do
+		local on = i == idx
+		l.stroke.Color = on and Color3.new(1, 1, 1) or INK
+		l.stroke.Thickness = on and 4 or 2
+		l.pill.BackgroundTransparency = i <= idx and 0 or 0.55
+	end
 	local ends = info and tonumber(info.ends)
 	self.rkEnds.Text = ends and Lang.f("シーズン終了まで %d日", math.max(1, math.ceil(ends / 86400))) or ""
 	for _, c in self.rkList:GetChildren() do
@@ -228,14 +292,26 @@ function UI:_fillRanking(info: any)
 	for i, e in top or {} do
 		local tt = RankConfig.tier(tonumber(e.bp) or 0)
 		local mine = e.id == player.UserId
-		local row = new("Frame", { Size = UDim2.new(1, -8, 0, 40), BackgroundColor3 = mine and rgb(70, 50, 110) or Style.ROW, LayoutOrder = i }, self.rkList)
-		corner(row, 10)
-		stroke(row, 2, i <= 3 and YELLOW or nil)
-		label(row, { Size = UDim2.fromOffset(50, 32), Position = UDim2.fromOffset(6, 4), Text = "#" .. tostring(e.place or i), Font = EN, TextColor3 = i <= 3 and YELLOW or Color3.new(1, 1, 1) })
-		local nm = label(row, { Size = UDim2.new(0.5, -60, 0, 32), Position = UDim2.fromOffset(60, 4), Text = tostring(e.name or "?"), Font = JP2, TextXAlignment = Enum.TextXAlignment.Left })
+		local place = tonumber(e.place) or i
+		local row = new("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = mine and rgb(90, 60, 140) or Style.ROW, LayoutOrder = i, ZIndex = 43 }, self.rkList)
+		corner(row, 12)
+		stroke(row, mine and 3 or 2, mine and YELLOW or (MEDAL[place] or INK))
+		-- 順位（1〜3位は メダルの 色の まる ＋ 王冠）
+		local badge = new("Frame", { Size = UDim2.fromOffset(40, 40), Position = UDim2.fromOffset(4, 3), BackgroundColor3 = MEDAL[place] or rgb(60, 45, 85), ZIndex = 44 }, row)
+		corner(badge, 20)
+		stroke(badge, 2)
+		if place == 1 then
+			image(badge, Art.Icon.crown, { Size = UDim2.fromOffset(30, 30), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, 10), ZIndex = 46 })
+		end
+		label(badge, { Size = UDim2.fromScale(0.8, 0.7), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.55), Text = tostring(place), Font = EN, TextColor3 = MEDAL[place] and INK or Color3.new(1, 1, 1), TextStrokeTransparency = MEDAL[place] and 1 or 0, ZIndex = 45 })
+		local nm = label(row, { Size = UDim2.new(0.52, -56, 0, 32), Position = UDim2.fromOffset(54, 7), Text = tostring(e.name or "?"), Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 44 })
 		nm.AutoLocalize = false
-		label(row, { Size = UDim2.new(0.25, 0, 0, 32), Position = UDim2.new(0.5, 0, 0, 4), Text = tt.Name, TextColor3 = tt.Color })
-		label(row, { Size = UDim2.new(0.25, -12, 0, 32), Position = UDim2.new(0.75, 0, 0, 4), Text = tostring(e.bp) .. " BP", Font = EN, TextXAlignment = Enum.TextXAlignment.Right })
+		-- ランクの 色の ふだ
+		local chip = new("Frame", { Size = UDim2.new(0.22, 0, 0, 28), Position = UDim2.new(0.52, 4, 0, 9), BackgroundColor3 = tt.Color, ZIndex = 44 }, row)
+		corner(chip, 10)
+		stroke(chip, 2)
+		label(chip, { Size = UDim2.new(1, -8, 1, -4), Position = UDim2.fromOffset(4, 2), Text = tt.Name, TextColor3 = INK, TextStrokeTransparency = 1, ZIndex = 45 })
+		label(row, { Size = UDim2.new(0.26, -14, 0, 32), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 7), Text = tostring(e.bp) .. " BP", Font = EN, TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 44 })
 	end
 end
 
@@ -403,14 +479,30 @@ function UI:_buildMenu()
 		self:_call("quickPlay", not self.quickIn)
 	end)
 	self.quickBtn = qp
-	-- はじめての 人へ：ここを おす しるし（はねる）
-	local hint = label(qp, { Name = "Hint", Size = UDim2.new(1, 20, 0, 36), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, -10), Text = "まずは ここ！ ▼", TextColor3 = YELLOW, Visible = false, ZIndex = 11 })
+	Style.icon(qp, Art.UI.ic.start)
+	-- 光の わく（いきを するように ふくらむ）
+	local ring = new("Frame", { Name = "Ring", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 8, 1, 8), ZIndex = 10 }, qp)
+	corner(ring, 18)
+	local ringSt = new("UIStroke", { Thickness = 4, Color = YELLOW, Transparency = 0.3 }, ring)
+	-- はじめての 人へ：ここを おす しるし（きいろい ふきだしが はねる）
+	local hint = new("Frame", { Name = "Hint", Size = UDim2.fromOffset(200, 40), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, -14), BackgroundColor3 = YELLOW, Visible = false, ZIndex = 12 }, qp)
+	corner(hint, 12)
+	stroke(hint, 3)
+	local tail = new("Frame", { Name = "Tail", Size = UDim2.fromOffset(16, 16), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 1, 0), Rotation = 45, BackgroundColor3 = YELLOW, ZIndex = 11 }, hint)
+	stroke(tail, 3)
+	label(hint, { Size = UDim2.new(1, -12, 1, -8), Position = UDim2.fromOffset(6, 4), Text = "まずは ここ！", TextColor3 = INK, ZIndex = 13 })
 	self.quickHint = hint
 	task.spawn(function()
 		local t = 0
-		while hint.Parent do
+		while qp.Parent do
 			t += task.wait(0.03)
-			hint.Position = UDim2.new(0.5, 0, 0, -10 - math.abs(math.sin(t * 4)) * 12)
+			local k = (math.sin(t * 3) + 1) / 2
+			ring.Size = UDim2.new(1, 8 + k * 14, 1, 8 + k * 12)
+			ringSt.Transparency = 0.15 + k * 0.75
+			ring.Visible = not self.quickIn
+			if hint.Visible then
+				hint.Position = UDim2.new(0.5, 0, 0, -14 - math.abs(math.sin(t * 4)) * 10)
+			end
 		end
 	end)
 
@@ -696,6 +788,7 @@ function UI:_buildRoomWindows()
 	new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, body)
 	-- 友だちを よぶ（いっしょに 遊ぶと コイン +25%）
 	local inv = button(body, "友だちを招待（いっしょに遊ぶとコイン+25%）", rgb(40, 140, 220), { Size = UDim2.new(1, 0, 0, 50), LayoutOrder = 999 })
+	Style.icon(inv, Art.UI.ic.gift)
 	inv.Activated:Connect(function()
 		self.ctx.fx:play("click")
 		self:_call("invite")
@@ -843,7 +936,8 @@ function UI:_buildMyRoom()
 	local head = new("Frame", { Size = UDim2.new(1, 0, 0, 40), BackgroundColor3 = PURPLE }, f)
 	corner(head, 14)
 	self.myTitle = label(head, { Size = UDim2.new(1, -100, 1, -10), Position = UDim2.fromOffset(8, 5), Text = "ROOM 1", Font = EN, TextXAlignment = Enum.TextXAlignment.Left })
-	local inv = button(head, "招待", rgb(40, 140, 220), { Size = UDim2.fromOffset(80, 30), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0) })
+	local inv = button(head, "招待", rgb(40, 140, 220), { Size = UDim2.fromOffset(96, 30), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0) })
+	Style.icon(inv, Art.UI.ic.gift)
 	inv.Activated:Connect(function()
 		self.ctx.fx:play("click")
 		self:_call("invite")
@@ -998,7 +1092,9 @@ function UI:_buildShop()
 		end
 		local pass = a.Pass and PassConfig.get(a.Pass)
 		if pass then
-			-- Robux の パス（見た目だけ）
+			-- Robux の パス（見た目だけ）：金色の カード
+			c.BackgroundColor3 = Color3.new(1, 1, 1)
+			new("UIGradient", { Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(120, 80, 20)), ColorSequenceKeypoint.new(0.55, rgb(70, 45, 90)), ColorSequenceKeypoint.new(1, rgb(45, 30, 70)) }), Rotation = 90 }, c)
 			local rt = new("Frame", { Size = UDim2.fromOffset(70, 22), Position = UDim2.fromOffset(-4, -6), BackgroundColor3 = rgb(230, 170, 20), Rotation = -8, ZIndex = 2 }, c)
 			corner(rt, 6)
 			stroke(rt, 2)
@@ -1094,8 +1190,8 @@ function UI:refreshShop()
 			c.stroke.Color = INK
 		elseif a.Pass then
 			local pass = PassConfig.get(a.Pass)
-			c.btn.Text = pass and ("R$ " .. pass.Price) or "?"
-			Style.icon(c.btn, nil)
+			c.btn.Text = pass and tostring(pass.Price) or "?"
+			Style.icon(c.btn, ROBUX)
 			c.btn.BackgroundColor3 = rgb(230, 160, 20)
 			c.stroke.Color = rgb(255, 210, 60)
 		elseif a.Medal then
@@ -2451,6 +2547,14 @@ function UI:showResults(info: any)
 				label(tg, { Size = UDim2.fromScale(1, 1), Text = "友だち +25%", ZIndex = 35 })
 			end
 			image(fr, Art.Icon.coin, { Size = UDim2.fromOffset(30, 30), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 8), ZIndex = 33 })
+			if row.bp then
+				-- ランク BP の ふえた・へった
+				local up = row.bp >= 0
+				local chip = new("Frame", { Name = "BP", Size = UDim2.fromOffset(84, 20), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -4, 1, -4), BackgroundColor3 = up and rgb(60, 170, 90) or rgb(170, 60, 70), Rotation = -3, ZIndex = 34 }, fr)
+				corner(chip, 6)
+				stroke(chip, 2)
+				label(chip, { Size = UDim2.fromScale(1, 1), Text = (up and "+" or "") .. row.bp .. " BP", Font = EN, ZIndex = 35 })
+			end
 		end
 	end
 	self.results.Visible = true
@@ -2524,6 +2628,14 @@ function UI:_raidResults(info: any)
 			end
 			label(fr, { Size = UDim2.new(0.2, -40, 0, 26), Position = UDim2.new(0.8, 0, 0, 10), Text = "+" .. row.coins, TextColor3 = YELLOW, ZIndex = 32 })
 			image(fr, Art.Icon.coin, { Size = UDim2.fromOffset(30, 30), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 8), ZIndex = 33 })
+			if row.bp then
+				-- ランク BP の ふえた・へった
+				local up = row.bp >= 0
+				local chip = new("Frame", { Name = "BP", Size = UDim2.fromOffset(84, 20), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -4, 1, -4), BackgroundColor3 = up and rgb(60, 170, 90) or rgb(170, 60, 70), Rotation = -3, ZIndex = 34 }, fr)
+				corner(chip, 6)
+				stroke(chip, 2)
+				label(chip, { Size = UDim2.fromScale(1, 1), Text = (up and "+" or "") .. row.bp .. " BP", Font = EN, ZIndex = 35 })
+			end
 		end
 	end
 	self.results.Visible = true
