@@ -200,6 +200,27 @@ if ui then
 		ui:transition("x", 0.05); assert(ui.trans.art.Image == Art.UI.loading and ui.trans.chap.Text == "", "reset")
 		task.wait(0.6)
 	end)
+	try("story cover holds into countdown", function()
+		ui:transitionCover("ビースト編 1. 目ざめ", "beast")
+		assert(ui.trans.gui.Enabled and ui.trans.bg.BackgroundTransparency < 0.05, "cover not instant")
+		task.wait(0.5)
+		assert(ui.trans.gui.Enabled, "cover dropped early")
+		ui:transition("ビースト編 1. 目ざめ", 0.2, "beast")
+		assert(ui.trans.bg.BackgroundTransparency < 0.05, "cover flickered")
+		task.wait(0.8); assert(not ui.trans.gui.Enabled, "cover still on")
+		ui:transitionCover("y", "beast"); ui:transitionEnd(); task.wait(0.5)
+		assert(not ui.trans.gui.Enabled, "cover end")
+	end)
+	try("timer full during countdown", function()
+		local vis = ui.timer.Visible
+		ui.timer.Visible = true
+		ui:setTimer(240, 2)
+		task.wait(1.1); ui:_tickTimer()
+		local txt = ui.timerText.Text
+		ui:setTimer(240)
+		ui.timer.Visible = vis
+		assert(txt == "4:00", "timer " .. txt)
+	end)
 	try("notice icon", function() ui:notice("hi", Art.UI.ic.star); assert(ui.toastIcon.Visible); ui:notice("plain"); assert(not ui.toastIcon.Visible) end)
 	try("style icon toggle", function()
 		local b = Style.button(ui.gui, "x", Color3.new(0, 1, 0), { Size = UDim2.fromOffset(200, 50) })

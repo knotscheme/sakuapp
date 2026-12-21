@@ -140,8 +140,8 @@ function MatchService:start(players: { any }, opts: any?): Match?
 		humans = {},
 		bots = {},
 		state = "countdown",
-		startAt = now + M.Countdown,
-		endsAt = now + M.Countdown + (opts.time or M.Time),
+		startAt = now + M.Countdown + (opts.story and (M.StoryIntro or 0) or 0),
+		endsAt = now + M.Countdown + (opts.story and (M.StoryIntro or 0) or 0) + (opts.time or M.Time),
 		outOrder = {},
 		roomId = opts.roomId,
 		story = opts.story,
@@ -251,7 +251,7 @@ function MatchService:start(players: { any }, opts: any?): Match?
 		end
 	end
 	if self.net then
-		self.net:fireList(m.humans, "MatchState", { state = "countdown", t = M.Countdown, time = opts.time or M.Time, stageId = stage.Id, stageName = opts.title or stage.Name, center = center, slot = slot, story = opts.story ~= nil, chapter = opts.story and opts.story.chapter or nil, raid = opts.raid and opts.raid.Id or nil, farm = opts.farm and true or nil })
+		self.net:fireList(m.humans, "MatchState", { state = "countdown", t = M.Countdown + (opts.story and (M.StoryIntro or 0) or 0), time = opts.time or M.Time, stageId = stage.Id, stageName = opts.title or stage.Name, center = center, slot = slot, story = opts.story ~= nil, chapter = opts.story and opts.story.chapter or nil, raid = opts.raid and opts.raid.Id or nil, farm = opts.farm and true or nil })
 	end
 	self.fighters:markDirty(slot)
 	return m

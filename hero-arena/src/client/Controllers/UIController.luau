@@ -2238,6 +2238,10 @@ function UI:_buildStory()
 	go.Activated:Connect(function()
 		self.ctx.fx:play("click")
 		local t = self.talkState
+		-- 絵を 出したまま ロード画面へ（ロビーや 空っぽの 会場が 一瞬 見えない ように）
+		if t and t.cover then
+			self:transitionCover(t.cover, t.chapter)
+		end
 		talk.Visible = false
 		if t and t.onGo then
 			t.onGo()
@@ -2426,6 +2430,10 @@ function UI:_pickStage(i: number)
 	end, function()
 		self:openStory()
 	end)
+	if self.talkState then
+		-- サーバーの 試合名と 同じ 書き方（Lang.name で 同じ 訳に なる）
+		self.talkState.cover = ("%s %d. %s"):format(c.Title, i, st.Title)
+	end
 end
 
 -- かいわを 出す（withFight … さいごに たたかう ボタン）
@@ -2634,6 +2642,14 @@ function UI:transition(text: string?, hold: number?, chapter: string?)
 	end
 	local token = {}
 	self.transToken = token
+	-- すでに おおっている（transitionCover）なら フェードインせず そのまま 続ける
+	local covered = T.gui.Enabled and self.transCover == (chapter or "") and T.bg.BackgroundTransparency < 0.05
+	self.transCover = nil
+	if covered then
+		T.text.Text = text or ""
+		self:_transitionOut(token, hold or 0.6)
+		return
+	end
 	T.text.Text = text or ""
 	-- ストーリーは その編の ロード画面（専用の 絵が なければ キャラの 絵を 大きく）
 	local storyArt = chapter and Art.Story[chapter]
@@ -2665,7 +2681,45 @@ function UI:transition(text: string?, hold: number?, chapter: string?)
 	end
 	TweenService:Create(T.wipe, TweenInfo.new(0.22, Enum.EasingStyle.Back), { Position = UDim2.fromScale(0.5, 0.5) }):Play()
 	self.ctx.fx:play("swing", 0.8, 0.6)
-	task.delay(0.22 + (hold or 0.6), function()
+	self:_transitionOut(token, 0.22 + (hold or 0.6))
+end
+
+-- ロード画面を 出したまま 待つ（試合の 合図が 来たら transition が ひきつぐ。来なければ 数秒で 消える）
+function UI:transitionCover(text: string?, chapter: string?)
+	self:transition(text, 6, chapter)
+	self.transCover = chapter or ""
+	-- 会話の 絵から すぐ 切りかえる（フェードの すきまに ロビーが 見えない ように）
+	local T = self.trans
+	if T then
+		local now = TweenInfo.new(0)
+		TweenService:Create(T.bg, now, { BackgroundTransparency = 0 }):Play()
+		TweenService:Create(T.art, now, { ImageTransparency = 0.15 }):Play()
+		TweenService:Create(T.wipe, now, { Position = UDim2.fromScale(0.5, 0.5) }):Play()
+		if chapter then
+			TweenService:Create(T.chap, now, { TextTransparency = 0 }):Play()
+			TweenService:Create(T.chapStroke, now, { Transparency = 0 }):Play()
+			T.chap.TextTransparency = 0
+			T.chapStroke.Transparency = 0
+		end
+		-- 0びょうの トウィーンで 前の フェードを 止めてから、すぐ 値を 入れる
+		T.bg.BackgroundTransparency = 0
+		T.art.ImageTransparency = 0.15
+		T.wipe.Position = UDim2.fromScale(0.5, 0.5)
+	end
+end
+
+function UI:transitionEnd()
+	if self.trans and self.trans.gui.Enabled then
+		self.transCover = nil
+		local token = {}
+		self.transToken = token
+		self:_transitionOut(token, 0)
+	end
+end
+
+function UI:_transitionOut(token: any, delay: number)
+	local T = self.trans
+	task.delay(delay, function()
 		if self.transToken ~= token then
 			return
 		end
@@ -3431,8 +3485,11 @@ function UI:setCoins(n: number)
 	end
 end
 
-function UI:setTimer(seconds: number)
-	self.timerEnds = os.clock() + seconds
+-- startIn … カウントダウンの あいだは へらさず 満タンの まま 見せる
+function UI:setTimer(seconds: number, startIn: number?)
+	self.timerEnds = os.clock() + seconds + (startIn or 0)
+	self.timerFull = seconds
+	self.timerStart = os.clock() + (startIn or 0)
 	self:_tickTimer()
 end
 
@@ -3447,6 +3504,9 @@ function UI:_tickTimer()
 		return
 	end
 	local s = math.max(0, math.ceil(self.timerEnds - os.clock()))
+	if self.timerStart and os.clock() < self.timerStart then
+		s = math.ceil(self.timerFull or s)
+	end
 	self.timerText.Text = ("%d:%02d"):format(s // 60, s % 60)
 	self.timerText.TextColor3 = s <= 10 and rgb(255, 80, 80) or Color3.new(1, 1, 1)
 end

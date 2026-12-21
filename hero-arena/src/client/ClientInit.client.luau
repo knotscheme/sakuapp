@@ -226,6 +226,7 @@ function ctx:storyStart(chapter: string, stage: number)
 	if call("StoryStart", chapter, stage).ok then
 		ui:closeAll()
 	else
+		ui:transitionEnd()
 		ui:openStory()
 	end
 end
@@ -768,7 +769,11 @@ end)
 
 net:on("MatchState", function(info: any)
 	if info.state == "countdown" then
-		ui:transition(Lang.name(tostring(info.stageName or "FIGHT")), info.chapter and 1.1 or 0.5, info.chapter)
+		-- 数字は さいごの 3びょう。ストーリーは その前に 編の 絵と 題名を 見せる（数字に かぶらない）
+		local cdT = info.t or 3
+		local n = math.max(1, math.min(3, math.floor(cdT)))
+		local lead = math.max(0, cdT - n)
+		ui:transition(Lang.name(tostring(info.stageName or "FIGHT")), lead > 0 and math.max(0.3, lead - 0.5) or 0.5, info.chapter)
 		ui:setMode("match")
 		ui.matchKind = info.story and "story" or (info.raid and "raid" or (info.farm and "farm" or "vs"))
 		ui:setQuit(true)
@@ -777,7 +782,7 @@ net:on("MatchState", function(info: any)
 		local st = StageConfig.get(info.stageId)
 		ctx.cam:setArena("match", info.center, st and st.Blast or StageConfig.Lobby.Blast)
 		ctx.fx:playBgm("battle")
-		ui:setTimer(info.time or GameConfig.Match.Time)
+		ui:setTimer(info.time or GameConfig.Match.Time, cdT)
 		local rc = info.raid and RaidConfig.get(info.raid)
 		if info.farm then
 			ui.farm:setQueue({ inQueue = false })
@@ -789,8 +794,10 @@ net:on("MatchState", function(info: any)
 		else
 			ui:notice(Lang.name(tostring(info.stageName or "")), Art.UI.ic.stage)
 		end
-		local n = math.max(1, math.floor(info.t or 3))
 		task.spawn(function()
+			if lead > 0 then
+				task.wait(lead)
+			end
 			for i = n, 1, -1 do
 				ui:bigText(tostring(i), nil, 0.9)
 				ctx.fx:play("countdown")

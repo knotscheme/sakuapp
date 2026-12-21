@@ -73,6 +73,7 @@ GameConfig.Match = {
 	Time = 180,
 	QueueWait = 6, -- だれかが 「たたかう」を おしてから まつ秒（ほかの人が 入れるように）
 	Countdown = 3,
+	StoryIntro = 1.5, -- ストーリーは カウントダウンの 前に 編の 絵と 題名を 見せる
 	RespawnDelay = 1.2,
 	RespawnInvuln = 2,
 	ResultsTime = 7,

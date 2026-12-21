@@ -868,7 +868,8 @@ do
 	-- ストーリーは 試合の コインを わたさない（ステージの ほうびだけ）
 	local ms = matchR:start({ pl }, { story = { chapter = "beast", stage = 1 } })
 	if ms then
-		T += GameConfig.Match.Countdown + 0.1
+		check("story countdown has intro", rnet:last("MatchState", pl).t == GameConfig.Match.Countdown + GameConfig.Match.StoryIntro and ms.startAt - T > GameConfig.Match.Countdown)
+		T += GameConfig.Match.Countdown + GameConfig.Match.StoryIntro + 0.1
 		matchR:tick()
 		local c0 = profs[pl] and profs[pl].Coins
 		matchR:finish(ms, "last")
