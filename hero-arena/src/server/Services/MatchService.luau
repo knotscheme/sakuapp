@@ -44,6 +44,8 @@ function MatchService.new(deps: any)
 	self.onStory = deps.onStory
 	self.onRaid = deps.onRaid
 	self.onFarm = deps.onFarm
+	self.onQuit = deps.onQuit
+	self.quitting = {} :: { [any]: any } -- 退会して じぶんだけ リザルトを 見ている 人 → { f, untilAt }
 	self.queue = {} :: { any }
 	self.queueEnds = nil :: number?
 	self.matches = {} :: { [number]: Match }
@@ -336,6 +338,105 @@ function MatchService:leaveSpectate(plr: any): boolean
 	return true
 end
 
+----------------------------------------------------------------- 退会（とちゅうで やめる）
+-- その人だけ すぐ リザルト（ほうび なし）→ OK で ロビーへ。あいた 席には NPC が 入る
+function MatchService:quit(plr: any): boolean
+	local f = self.fighters:get(plr)
+	local m = f and self.byFighter[f]
+	if not f or not m or m.state == "done" or self.quitting[plr] then
+		return false
+	end
+	local wasOut = f.out == true
+	local stocks = f.stocks
+	-- しあいから はずす
+	local i = table.find(m.fighters, f)
+	if i then
+		table.remove(m.fighters, i)
+	end
+	local hi = table.find(m.humans, plr)
+	if hi then
+		table.remove(m.humans, hi)
+	end
+	self.byFighter[f] = nil
+	-- その場で 見えない ところに かくして まつ（ロビーへは OK を おしてから）
+	local row = { rank = 0, id = f.id, name = f.name, job = f.job, kos = f.kos, falls = f.falls, coins = 0, quit = true }
+	self.fighters:setArena(f, "quit:" .. tostring(f.id), m.center, m.stage)
+	f.dead = true
+	f.out = true
+	f.frozen = true
+	f.attack = nil
+	f.respawnAt = nil
+	local root = self.fighters:rootOf(f)
+	if root then
+		root.AssemblyLinearVelocity = Vector3.zero
+		root.Anchored = true
+		root.CFrame = CFrame.new(m.center + Vector3.new(0, 300, 40))
+	end
+	self.quitting[plr] = { f = f, untilAt = self.clock() + GameConfig.Match.ResultsMax }
+	if self.net then
+		self.net:fire(plr, "Results", { rows = { row }, why = "quit", quit = true, stageName = m.stage.Name, myId = plr.UserId })
+		self.net:fire(plr, "MatchState", { state = "results", t = GameConfig.Match.ResultsMax, hold = true, quit = true })
+	end
+	-- あいた 席には NPC（まだ たたかって いた 人だけ。ストーリー・スライムは なし）
+	if not wasOut and self.bots and not m.story and not m.farm then
+		local bot = self.bots:create(f.job)
+		table.insert(m.bots, bot)
+		local nf = self.fighters:add(bot, bot.job, m.slot, m.center, m.stage)
+		nf.meter = 0
+		nf.kos = 0
+		nf.falls = 0
+		nf.spawnIndex = f.spawnIndex
+		nf.stocks = stocks
+		if m.raid then
+			nf.team = "hero"
+			nf.dmgMul = RaidConfig.AllyDamage
+		end
+		nf.frozen = m.state == "countdown"
+		self.byFighter[nf] = m
+		table.insert(m.fighters, nf)
+		self.fighters:respawn(nf, f.spawnIndex or 1)
+		if self.net then
+			self.net:fireList(m.humans, "Notice", { fmt = "%sが退会。NPCが入ったよ", args = { f.name } })
+		end
+	end
+	if self.onQuit then
+		self.onQuit(plr, m)
+	end
+	-- のこりの 人で つづけられる？
+	if m.state == "fight" then
+		if #self:_humansIn(m) == 0 then
+			task.defer(function()
+				self:finish(m, "empty")
+			end)
+		elseif self:_humansAlive(m) == 0 then
+			task.delay(1.2, function()
+				self:finish(m, m.raid and "wipe" or "last")
+			end)
+		elseif not m.raid and not m.farm and self:_alive(m) <= 1 then
+			task.delay(1.2, function()
+				self:finish(m, "last")
+			end)
+		end
+	end
+	return true
+end
+
+-- 退会した 人の OK（または 時間ぎれ）→ ロビーへ
+function MatchService:_quitDone(plr: any)
+	local q = self.quitting[plr]
+	if not q then
+		return
+	end
+	self.quitting[plr] = nil
+	local f = q.f
+	if self.fighters:get(plr) == f then
+		self:_toLobby(f)
+	end
+	if self.net and plr.Parent then
+		self.net:fire(plr, "MatchState", { state = "lobby" })
+	end
+end
+
 function MatchService:_heroesAlive(m: Match): number
 	local n = 0
 	for _, f in m.fighters do
@@ -405,6 +506,11 @@ function MatchService:tick()
 					end
 				end
 			end
+		end
+	end
+	for plr, q in self.quitting do
+		if now >= q.untilAt or not plr.Parent then
+			self:_quitDone(plr)
 		end
 	end
 	for _, m in self.matches do
@@ -657,6 +763,10 @@ end
 
 -- リザルトの OK
 function MatchService:ackResults(plr: any): boolean
+	if self.quitting[plr] then
+		self:_quitDone(plr)
+		return true
+	end
 	local f = self.fighters:get(plr)
 	local m = f and self.byFighter[f]
 	if not m or m.state ~= "done" or not (m :: any).resultsUntil then
@@ -710,6 +820,7 @@ end
 -- 抜けた（ゲームから 出た）
 function MatchService:leave(plr: any)
 	self:leaveQueue(plr)
+	self.quitting[plr] = nil
 	local f = self.fighters:get(plr)
 	if f then
 		local m = self.byFighter[f]

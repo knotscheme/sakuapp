@@ -156,14 +156,24 @@ end
 function ctx:roomCreate(id: number, stageId: string, max: number, bots: boolean)
 	if call("RoomCreate", id, stageId, max, bots).ok then
 		ui:closeAll()
-		ui:notice(Lang.f("ROOM %d を作ったよ！ 友だちを待とう", id), Art.UI.ic.door)
+		local kind, n = GameConfig.roomKind(id)
+		if kind == "vs" then
+			ui:notice(Lang.f("ROOM %d を作ったよ！ 友だちを待とう", n), Art.UI.ic.door)
+		else
+			ui:notice("部屋を作ったよ！ 右の「スタート！」で出発", Art.UI.ic.door)
+		end
 	end
 end
 
 function ctx:roomJoin(id: number)
 	if call("RoomJoin", id).ok then
 		ui:closeAll()
-		ui:notice(Lang.f("ROOM %d に入った！「準備OK」を押してね", id), Art.UI.ic.door)
+		local kind, n = GameConfig.roomKind(id)
+		if kind == "vs" then
+			ui:notice(Lang.f("ROOM %d に入った！「準備OK」を押してね", n), Art.UI.ic.door)
+		else
+			ui:notice("部屋に入った！「準備OK」を押してね", Art.UI.ic.door)
+		end
 	end
 end
 
@@ -246,6 +256,11 @@ end
 
 function ctx:leaveSpectate()
 	net:send("LeaveSpectate")
+end
+
+-- しあいの とちゅうで 退会（じぶんだけ リザルト → OK で ロビー）
+function ctx:quitMatch()
+	return call("QuitMatch")
 end
 
 -- 日替わりレイド
@@ -755,6 +770,8 @@ net:on("MatchState", function(info: any)
 	if info.state == "countdown" then
 		ui:transition(Lang.name(tostring(info.stageName or "FIGHT")), info.chapter and 1.1 or 0.5, info.chapter)
 		ui:setMode("match")
+		ui.matchKind = info.story and "story" or (info.raid and "raid" or (info.farm and "farm" or "vs"))
+		ui:setQuit(true)
 		ctx.fighter:setFrozen(true, (info.t or 3) + 0.6)
 		ctx.fighter:setCenter(info.center)
 		local st = StageConfig.get(info.stageId)
@@ -813,6 +830,7 @@ net:on("MatchState", function(info: any)
 		end
 	elseif info.state == "results" then
 		ui:setSpectate(false)
+		ui:setQuit(false)
 		-- リザルトの あいだは その場で まつ
 		ctx.fighter:setFrozen(true, (tonumber(info.t) or GameConfig.Match.ResultsTime) + 3)
 	elseif info.state == "lobby" then

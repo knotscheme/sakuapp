@@ -9,11 +9,13 @@ Key,Source,Context,Example,en,es,pt,id,ko,zh-tw,zh-cn,th,fr,de,ru,tr
 ,%s で解放！,,,Unlock: %s,Desbloqueo: %s,Desbloqueio: %s,Buka: %s,해금: %s,解鎖：%s,解锁：%s,ปลดล็อก: %s,Déblocage : %s,Freischalten: %s,Открыть: %s,Kilidi aç: %s
 ,%s に変異！,,,Mutated into %s!,¡Mutaste a %s!,Você virou %s!,Bermutasi menjadi %s!,%s(으)로 변이!,變異成%s！,变异成%s！,กลายพันธุ์เป็น %s!,Muté en %s !,Zu %s mutiert!,Мутация: %s!,%s olarak mutasyona uğradın!
 ,%s をもらう,,,Get %s,Obtener %s,Pegar %s,Ambil %s,%s 받기,領取%s,领取%s,รับ %s,Obtenir %s,%s holen,Получить %s,%s al
+,%s ・ %d/%d,,,%s · %d/%d,%s · %d/%d,%s · %d/%d,%s · %d/%d,%s · %d/%d,%s · %d/%d,%s · %d/%d,%s · %d/%d,%s · %d/%d,%s · %d/%d,%s · %d/%d,%s · %d/%d
 ,%s ・ HP半分で暴走,,,%s ・ Rampages at half HP,%s ・ Se descontrola a mitad de PV,%s ・ Fica furioso com metade do HP,%s ・ Mengamuk di setengah HP,%s ・ HP 절반에서 폭주,%s ・ HP剩一半時暴走,%s ・ HP剩一半时暴走,%s ・ คลั่งเมื่อ HP เหลือครึ่ง,%s ・ Enragé à mi-PV,%s ・ Rastet bei halber HP aus,%s ・ Ярость при половине HP,%s ・ Yarı HP'de çılgına döner
 ,%sが%sに変異した！ ★5,,,%s mutated into %s! ★5,¡%s mutó a %s! ★5,%s virou %s! ★5,%s bermutasi menjadi %s! ★5,%s님이 %s(으)로 변이! ★5,%s變異成%s了！★5,%s变异成%s了！★5,%s กลายพันธุ์เป็น %s! ★5,%s est devenu %s ! ★5,%s ist zu %s mutiert! ★5,%s мутировал в %s! ★5,"%s, %s oldu! ★5"
 ,%sが%sをKO！,,,%s KO'd %s!,¡%s noqueó a %s!,%s nocauteou %s!,%s meng-KO %s!,"%s, %s KO!",%s KO了%s！,%s KO了%s！,%s KO %s!,%s a mis KO %s !,%s hat %s besiegt!,%s нокаутировал %s!,"%s, %s'i nakavt etti!"
 ,%sが仲間になった！,,,%s joined your team!,¡%s se unió al equipo!,%s entrou no time!,%s bergabung!,%s 합류!,%s成為夥伴了！,%s成为伙伴了！,%s มาเป็นพวกแล้ว!,%s a rejoint l'équipe !,%s ist jetzt im Team!,%s в команде!,%s takıma katıldı!
 ,%sが場外へ…,,,%s fell off the stage…,%s se cayó…,%s caiu…,%s jatuh…,%s 장외로…,%s掉出場外…,%s掉出场外…,%s ตกเวที…,%s est tombé…,%s ist rausgeflogen…,%s вылетел…,%s düştü…
+,%sが退会。NPCが入ったよ,,,%s quit. An NPC took their seat,%s salió. Entró un NPC,%s saiu. Um NPC entrou,%s keluar. NPC masuk,%s 님이 나갔어요. NPC가 들어왔어요,%s退出了，NPC補上了,%s退出了，NPC补上了,%s ออกไป NPC เข้ามาแทน,%s a quitté. Un PNJ le remplace,%s ist raus. Ein NPC springt ein,%s вышел. Вместо него NPC,%s çıktı. Yerine NPC girdi
 ,%s兵,,,%s Trooper,Soldado %s,Soldado %s,Prajurit %s,%s 병사,%s兵,%s兵,ทหาร %s,Soldat %s,%s-Soldat,Солдат %s,%s Askeri
 ,%が高いほど遠くへふっとぶ,,,"The higher the %, the farther they fly",,,,,,,,,,,
 ,%が高い相手ほど、遠くへふっとぶ！,,,"The higher their %, the farther they fly!",,,,,,,,,,,
@@ -43,6 +45,8 @@ Ohne ★5 nach %d Zügen wählst du ein ★5.","Последняя крутка 
 ,3人,,,3 players,,,,,,,,,,,
 ,4人,,,4 players,,,,,,,,,,,
 ,4人まで いっしょに挑める（足りない分はNPC）,,,Up to 4 players (NPCs fill empty slots),,,,,,,,,,,
+,4人まで（1人でもOK）,,,Up to 4 (solo is OK),Hasta 4 (solo vale),Até 4 (sozinho pode),Hingga 4 (sendiri boleh),최대 4명 (혼자도 OK),最多4人（1人也OK）,最多4人（1人也OK）,สูงสุด 4 คน (เล่นคนเดียวได้),Jusqu'à 4 (solo possible),Bis zu 4 (auch allein),До 4 (можно одному),En fazla 4 (tek başına da olur)
+,4人まで（足りない分はNPC）,,,Up to 4 (NPCs fill empty seats),Hasta 4 (los NPC llenan),Até 4 (NPCs completam),Hingga 4 (NPC mengisi),최대 4명 (빈자리는 NPC),最多4人（空位由NPC補上）,最多4人（空位由NPC补上）,สูงสุด 4 คน (NPC เติมที่ว่าง),Jusqu'à 4 (des PNJ complètent),Bis zu 4 (NPCs füllen auf),До 4 (пустые места займут NPC),En fazla 4 (boş yerlere NPC)
 ,5日クリアで +%dコイン ＋ %dメダル,,,Clear 5 days: +%d coins + %d medals,5 días: +%d monedas + %d medallas,5 dias: +%d moedas + %d medalhas,5 hari: +%d koin + %d medali,5일 클리어: +%d 코인 + %d 메달,通關5天：+%d金幣＋%d獎章,通关5天：+%d金币＋%d奖章,ผ่าน 5 วัน: +%d เหรียญ + %d เหรียญตรา,5 jours : +%d pièces + %d médailles,5 Tage: +%d Münzen + %d Medaillen,5 дней: +%d монет + %d медалей,5 gün: +%d jeton + %d madalya
 ,"A / D … 移動
 Space … ジャンプ（空中でもう1回）
@@ -88,6 +92,7 @@ S … Drop through platforms",,,,,,,,,,,
 ,NPCあり,,,With NPCs,,,,,,,,,,,
 ,NPCでうめる,,,Fill with NPCs,,,,,,,,,,,
 ,No.0め、思い出したか。もう一度ねむらせてやる！,,,So No.0 remembers. I'll put you back to sleep!,,,,,,,,,,,
+,OKを押すとロビーにもどります,,,Press OK to go back to the lobby,Pulsa OK para volver al vestíbulo,Toque em OK para voltar ao saguão,Tekan OK untuk kembali ke lobi,OK를 누르면 로비로 돌아가요,按OK回到大廳,按OK回到大厅,กด OK เพื่อกลับล็อบบี้,Appuie sur OK pour revenir au hall,"OK drücken, um zur Lobby zu gehen","Нажми OK, чтобы вернуться в лобби",Lobiye dönmek için OK'a bas
 ,OUT…  %s位,,,OUT…  #%s,FUERA…  #%s,FORA…  #%s,KELUAR…  #%s,탈락…  %s위,出局…  第%s名,出局…  第%s名,ตกรอบ…  อันดับ %s,ÉLIMINÉ…  #%s,RAUS…  Platz %s,ВЫБЫЛ…  #%s,ELENDİN…  %s.
 ,"ROOM %d
 募集中 %d/%d",,,"ROOM %d
@@ -195,10 +200,38 @@ Boş"
 ,ここは星を見る部屋。勝手に入る子は こおらせるわ。,,,This room is for stargazing. I'll freeze anyone who barges in.,,,,,,,,,,,
 ,ここを通りたければ、おれをたおしていけ。,,,"If you want to pass, you'll have to beat me.",,,,,,,,,,,
 ,このあらしは わたしが起こしている。磁力で止められる？,,,I'm the one making this storm. Can your magnetism stop it?,,,,,,,,,,,
+,"このステージはクリアになりません。
+ロビーにもどります",,,"This stage won't be cleared.
+You'll go back to the lobby","Esta fase no se completará.
+Volverás al vestíbulo","Esta fase não será concluída.
+Você volta ao saguão","Tahap ini tidak akan selesai.
+Kamu kembali ke lobi","이 스테이지는 클리어되지 않아요.
+로비로 돌아가요","這一關不會算通關。
+將回到大廳","这一关不会算通关。
+将回到大厅","ด่านนี้จะไม่ผ่าน
+จะกลับไปล็อบบี้","Ce niveau ne sera pas validé.
+Retour au hall","Diese Stufe zählt nicht als geschafft.
+Zurück in die Lobby","Этап не будет пройден.
+Вернёшься в лобби","Bu aşama geçilmiş sayılmaz.
+Lobiye dönersin"
 ,この先はヌル研究所の本部だ。ふき飛ばしてやる！,,,Null Lab HQ is ahead. I'll blow you away!,,,,,,,,,,,
 ,この力…にげるなら今だ！,,,This power… now's my chance to escape!,,,,,,,,,,,
 ,この力なら どこへでも飛んでいける！,,,"With this power, I can fly anywhere!",,,,,,,,,,,
 ,この炎でヌルの計画を燃やしてやる！,,,I'll burn Null's plans with this fire!,,,,,,,,,,,
+,"この試合の報酬はもらえません。
+あいた席にはNPCが入ります",,,"You won't get this match's rewards.
+An NPC will take your seat","No recibirás recompensas.
+Un NPC ocupará tu lugar","Você não ganha recompensas.
+Um NPC fica no seu lugar","Kamu tidak dapat hadiah.
+NPC akan menggantikanmu","이 경기 보상은 받을 수 없어요.
+빈자리는 NPC가 채워요","拿不到這場比賽的獎勵。
+空位會由NPC補上","拿不到这场比赛的奖励。
+空位会由NPC补上","จะไม่ได้รางวัลแมตช์นี้
+NPC จะมาแทนที่","Pas de récompense pour ce match.
+Un PNJ prendra ta place","Keine Belohnung für dieses Match.
+Ein NPC übernimmt deinen Platz","Награды за матч не будет.
+Твоё место займёт NPC","Bu maçın ödülünü alamazsın.
+Yerine NPC girer"
 ,この部屋を作る,,,Create this room,,,,,,,,,,,
 ,こわれた発電所,,,Broken Power Plant,,,,,,,,,,,
 ,ごめん！,,,Sorry!,,,,,,,,,,,
@@ -224,6 +257,7 @@ Boş"
 ,ちょっと待ってね,,,Hold on a moment,,,,,,,,,,,
 ,つき,,,Thrust,Estocada,Estocada,Tusukan,찌르기,突刺,突刺,แทง,Estoc,Stoß,Выпад,Hamle
 ,つける,,,Equip,Equipar,Equipar,Pakai,장착,裝備,装备,สวมใส่,Équiper,Anlegen,Надеть,Kuşan
+,つづける,,,Keep playing,Seguir jugando,Continuar,Lanjut main,계속하기,繼續,继续,เล่นต่อ,Continuer,Weiterspielen,Продолжить,Devam et
 ,つらら ぎり,,,Icicle Slash,,,,,,,,,,,
 ,つらら つき,,,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab
 ,つらら つきあげ,,,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab
@@ -406,12 +440,14 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,スパーク ダッシュ,,,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash
 ,スピード,,,Speed,Velocidad,Velocidade,Kecepatan,스피드,速度,速度,ความเร็ว,Vitesse,Tempo,Скорость,Hız
 ,スライム,,,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime
+,スライム %d,,,SLIME %d,SLIME %d,SLIME %d,SLIME %d,슬라임 %d,史萊姆 %d,史莱姆 %d,สไลม์ %d,SLIME %d,SLIME %d,СЛАЙМ %d,SLIME %d
 ,スライム プレス,,,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press
 ,スライム「やっと外に出られる！ ぼくもいっしょに行く～！」,,,"Slime: ""Finally I can get out! I'm coming with you~!""",,,,,,,,,,,
 ,スライムをたおしてコインを集めよう！,,,Defeat slimes and collect coins!,¡Derrota slimes y junta monedas!,Derrote slimes e junte moedas!,Kalahkan slime dan kumpulkan koin!,슬라임을 쓰러뜨리고 코인을 모으자!,打倒史萊姆收集金幣吧！,打倒史莱姆收集金币吧！,ปราบสไลม์แล้วเก็บเหรียญกัน!,Bats des slimes et ramasse des pièces !,Besiege Schleime und sammle Münzen!,Побеждай слизней и собирай монеты!,"Balçıkları yen, altın topla!"
 ,スライム・タイダルウェーブ,,,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave
 ,スライム・ラッシュ,,,Slime Rush,Slime Rush,Slime Rush,Slime Rush,슬라임 러시,史萊姆衝刺,史莱姆冲刺,สไลม์รัช,Slime Rush,Schleim-Rausch,Слизне-раш,Balçık Hücumu
 ,スライム・ラッシュの仲間を待っています…,,,Waiting for Slime Rush teammates…,Esperando compañeros para Slime Rush…,Esperando parceiros para o Slime Rush…,Menunggu rekan Slime Rush…,슬라임 러시 동료를 기다리는 중…,等待史萊姆衝刺的隊友…,等待史莱姆冲刺的队友…,กำลังรอเพื่อนสไลม์รัช…,En attente d'alliés pour Slime Rush…,Warte auf Mitspieler für den Schleim-Rausch…,Ждём союзников для Слизне-раша…,Balçık Hücumu için takım bekleniyor…
+,スライム・ラッシュの部屋,,,Slime Rush rooms,Salas de Slime Rush,Salas de Slime Rush,Ruang Slime Rush,슬라임 러시 방,史萊姆衝刺房間,史莱姆冲刺房间,ห้อง Slime Rush,Salons Slime Rush,Slime-Rush-Räume,Комнаты Slime Rush,Slime Rush odaları
 ,スライム・ラッシュへ！,,,Go Slime Rush!,¡A Slime Rush!,Ir para Slime Rush!,Ayo Slime Rush!,슬라임 러시로!,前往史萊姆衝刺！,前往史莱姆冲刺！,ไปสไลม์รัช!,Go Slime Rush !,Los zum Schleim-Rausch!,В Слизне-раш!,Balçık Hücumuna!
 ,スライム兵,,,Slime Trooper,Soldado Slime,Soldado Slime,Prajurit Slime,Slime 병사,Slime兵,Slime兵,ทหาร Slime,Soldat Slime,Slime-Soldat,Солдат Slime,Slime Askeri
 ,スーパーノヴァ,,,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova
@@ -557,8 +593,10 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,リリス,,,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith
 ,レア,,,Rare,Raro,Raro,Langka,레어,稀有,稀有,หายาก,Rare,Selten,Редкий,Nadir
 ,レイド,,,Raid,Raid,Raid,Raid,레이드,團隊戰,团队战,เรด,Raid,Raid,Рейд,Baskın
+,レイド %d,,,RAID %d,INCURSIÓN %d,RAIDE %d,RAID %d,레이드 %d,團隊戰 %d,团队战 %d,เรด %d,RAID %d,RAID %d,РЕЙД %d,BASKIN %d
 ,レイドに挑む！,,,Start raid!,,,,,,,,,,,
 ,レイドの仲間を探しています…,,,Looking for raid teammates…,,,,,,,,,,,
+,レイドの部屋,,,Raid rooms,Salas de incursión,Salas de raide,Ruang raid,레이드 방,團隊戰房間,团队战房间,ห้องเรด,Salons de raid,Raid-Räume,Комнаты рейда,Baskın odaları
 ,レイドメダルが足りないよ,,,Not enough raid medals,,,,,,,,,,,
 ,レイド限定,,,Raid exclusive,,,,,,,,,,,
 ,レイド：%s,,,Raid: %s,Raid: %s,Raid: %s,Raid: %s,레이드: %s,團隊戰：%s,团队战：%s,เรด: %s,Raid : %s,Raid: %s,Рейд: %s,Baskın: %s
@@ -593,6 +631,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,今日の初クリア：+%dコイン ＋ %dメダル,,,First clear today: +%d coins + %d medals,Primera victoria hoy: +%d monedas + %d medallas,Primeira vitória hoje: +%d moedas + %d medalhas,Menang pertama hari ini: +%d koin + %d medali,오늘 첫 클리어: +%d 코인 + %d 메달,今日首次通關：+%d金幣＋%d獎章,今日首次通关：+%d金币＋%d奖章,ผ่านครั้งแรกวันนี้: +%d เหรียญ + %d เหรียญตรา,1re victoire du jour : +%d pièces + %d médailles,Erster Sieg heute: +%d Münzen + %d Medaillen,Первая победа сегодня: +%d монет + %d медалей,Bugünün ilk zaferi: +%d jeton + %d madalya
 ,今日はクリア済み！ もう一度挑むとメダルがもらえるよ,,,Cleared today! Play again to earn medals,,,,,,,,,,,
 ,仲間,,,Ally,,,,,,,,,,,
+,仲間を募集中の部屋：%d,,,Rooms looking for players: %d,Salas buscando jugadores: %d,Salas procurando jogadores: %d,Ruang mencari pemain: %d,모집 중인 방: %d,招募中的房間：%d,招募中的房间：%d,ห้องที่หาคน: %d,Salons qui cherchent des joueurs : %d,Räume suchen Spieler: %d,Комнат ищут игроков: %d,Oyuncu arayan odalar: %d
 ,仲間を待っています… %d/%d,,,Waiting for teammates… %d/%d,Esperando compañeros… %d/%d,Esperando parceiros… %d/%d,Menunggu rekan… %d/%d,동료를 기다리는 중… %d/%d,等待隊友中… %d/%d,等待队友中… %d/%d,กำลังรอเพื่อนร่วมทีม… %d/%d,En attente d'alliés… %d/%d,Warte auf Mitspieler… %d/%d,Ждём союзников… %d/%d,Takım arkadaşları bekleniyor… %d/%d
 ,仲間を探しています… %d/%d,,,Finding teammates… %d/%d,Buscando compañeros… %d/%d,Procurando parceiros… %d/%d,Mencari rekan… %d/%d,동료를 찾는 중… %d/%d,尋找隊友中… %d/%d,寻找队友中… %d/%d,กำลังหาเพื่อนร่วมทีม… %d/%d,Recherche d'alliés… %d/%d,Suche Mitspieler… %d/%d,Поиск союзников… %d/%d,Takım arkadaşı aranıyor… %d/%d
 ,会場がいっぱい。少し待ってね,,,All arenas are full. Please wait,,,,,,,,,,,
@@ -790,13 +829,17 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,評価は S・A・B（ダメージ・やられた回数）,,,Grades S/A/B (damage and times KO'd),,,,,,,,,,,
 ,試合が終わるまで見ていよう,,,Watch until the match ends,Mira hasta que termine la partida,Assista até a partida acabar,Tonton sampai pertandingan selesai,경기가 끝날 때까지 지켜보자,看到比賽結束吧,看到比赛结束吧,ดูจนกว่าการแข่งจะจบ,Regarde jusqu'à la fin du match,"Schau zu, bis das Match endet",Смотри до конца матча,Maç bitene kadar izle
 ,試合に出る,,,Play matches,,,,,,,,,,,
+,試合はもう終わっているよ,,,The match is already over,La partida ya terminó,A partida já acabou,Pertandingan sudah selesai,이미 끝난 경기예요,比賽已經結束了,比赛已经结束了,การแข่งขันจบไปแล้ว,Le match est déjà fini,Das Match ist schon vorbei,Матч уже закончился,Maç zaten bitti
 ,試合中はできないよ,,,Can't do that during a match,,,,,,,,,,,
 ,読みこみ中…,,,Loading…,,,,,,,,,,,
 ,読みこみ中… 少し待ってね,,,Loading… please wait,,,,,,,,,,,
 ,足もとから氷のトゲ！ 赤い地面からはなれよう,,,Ice spikes from below! Stay off the red ground,,,,,,,,,,,
 ,軌跡,,,Trail,,,,,,,,,,,
 ,近づいてきたら はじき飛ばそ～！,,,"If you come close, I'll blast you away~!",,,,,,,,,,,
+,退会する,,,Quit,Salir,Sair,Keluar,나가기,退出,退出,ออก,Quitter,Verlassen,Выйти,Çık
+,退会する？,,,Quit the match?,¿Salir de la partida?,Sair da partida?,Keluar dari pertandingan?,경기에서 나갈까요?,要退出比賽嗎？,要退出比赛吗？,ออกจากการแข่งขัน?,Quitter le match ?,Match verlassen?,Выйти из матча?,Maçtan çıkılsın mı?
 ,逆手ひっかき,,,Backhand Scratch,Backhand Scratch,Backhand Scratch,Backhand Scratch,Backhand Scratch,Backhand Scratch,Backhand Scratch,Backhand Scratch,Backhand Scratch,Backhand Scratch,Backhand Scratch,Backhand Scratch
+,途中で退会しました（報酬なし）,,,You quit the match (no rewards),Saliste de la partida (sin recompensas),Você saiu da partida (sem recompensas),Kamu keluar (tanpa hadiah),도중에 나갔어요 (보상 없음),中途退出了（沒有獎勵）,中途退出了（没有奖励）,ออกกลางคัน (ไม่มีรางวัล),Tu as quitté le match (sans récompense),Du hast das Match verlassen (keine Belohnung),Ты вышел из матча (без награды),Maçtan çıktın (ödül yok)
 ,通信がうまくいかなかった,,,Connection problem,,,,,,,,,,,
 ,速い相手よ！ よく見て！,,,This one's fast! Watch closely!,,,,,,,,,,,
 ,週のチャレンジ  %d / %d,,,Weekly challenge  %d / %d,Reto semanal  %d / %d,Desafio semanal  %d / %d,Tantangan mingguan  %d / %d,주간 챌린지  %d / %d,每週挑戰  %d / %d,每周挑战  %d / %d,ภารกิจรายสัปดาห์  %d / %d,Défi hebdo  %d / %d,Wochen-Challenge  %d / %d,Испытание недели  %d / %d,Haftalık görev  %d / %d
@@ -805,8 +848,14 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,遊んだ回数,,,Plays,Partidas,Partidas,Main,플레이,遊玩次數,游玩次数,จำนวนรอบ,Parties,Runden,Игр,Oyun
 ,遠距離,,,Ranged,A distancia,À distância,Jarak jauh,원거리,遠距離,远程,ระยะไกล,À distance,Fernkampf,Дальний бой,Uzak menzil
 ,部屋,,,Rooms,Salas,Salas,Ruang,방,房間,房间,ห้อง,Salles,Räume,Комнаты,Odalar
+,部屋に入った！「準備OK」を押してね,,,"You joined the room! Press ""Ready""",¡Entraste! Pulsa «Listo»,"Você entrou! Toque em ""Pronto""","Kamu masuk! Tekan ""Siap""",방에 들어왔어요! '준비 OK'를 눌러요,進入房間了！請按「準備OK」,进入房间了！请按“准备OK”,"เข้าห้องแล้ว! กด ""พร้อม""",Tu es dans le salon ! Appuie sur « Prêt »,Du bist drin! Drück „Bereit“,Ты в комнате! Нажми «Готов»,"Odaya girdin! ""Hazır""a bas"
 ,部屋をぬける,,,Leave room,Salir de la sala,Sair da sala,Keluar ruang,방 나가기,離開房間,离开房间,ออกจากห้อง,Quitter la salle,Raum verlassen,Покинуть комнату,Odadan çık
+,部屋を作ったよ！ 右の「スタート！」で出発,,,"Room created! Press ""Start!"" on the right to go",¡Sala creada! Pulsa «¡Empezar!» a la derecha,"Sala criada! Toque em ""Começar!"" à direita","Ruang dibuat! Tekan ""Mulai!"" di kanan",방을 만들었어요! 오른쪽 '시작!'으로 출발,房間建好了！按右邊的「開始！」出發,房间建好了！按右边的“开始！”出发,"สร้างห้องแล้ว! กด ""เริ่ม!"" ทางขวา",Salon créé ! Appuie sur « Go ! » à droite,Raum erstellt! Rechts auf „Start!“ drücken,Комната создана! Жми «Старт!» справа,"Oda kuruldu! Sağdaki ""Başla!""ya bas"
+,部屋を作って 友だちと出発（1人でもOK）,,,Make a room and go with friends (solo is OK),Crea una sala y sal con amigos (solo vale),Crie uma sala e vá com amigos (sozinho pode),Buat ruang dan berangkat bersama teman (sendiri boleh),방을 만들어 친구와 출발 (혼자도 OK),建立房間和朋友出發（1人也OK）,创建房间和朋友出发（1人也OK）,สร้างห้องแล้วออกเดินทางกับเพื่อน (คนเดียวได้),Crée un salon et pars entre amis (solo possible),Raum erstellen und mit Freunden los (auch allein),Создай комнату и вперёд с друзьями (можно одному),"Oda kur, arkadaşlarla çık (tek başına da olur)"
+,部屋を作って 友だちと挑もう（足りない分はNPC）,,,Make a room and challenge it with friends (NPCs fill seats),Crea una sala y reta con amigos (los NPC llenan),Crie uma sala e enfrente com amigos (NPCs completam),Buat ruang dan tantang bersama teman (NPC mengisi),방을 만들어 친구와 도전 (빈자리는 NPC),建立房間和朋友挑戰（空位由NPC補上）,创建房间和朋友挑战（空位由NPC补上）,สร้างห้องแล้วท้าชิงกับเพื่อน (NPC เติมที่ว่าง),Crée un salon et défie-le entre amis (PNJ en renfort),Raum erstellen und mit Freunden antreten (NPCs füllen auf),Создай комнату и сразись с друзьями (NPC займут места),"Oda kur, arkadaşlarla meydan oku (boşlara NPC)"
+,部屋を作って、友だちが「準備OK」したら親がスタート！,,,"Make a room. When friends are Ready, the host starts!","¡Crea una sala; cuando tus amigos estén listos, el anfitrión empieza!","Crie uma sala; quando os amigos estiverem prontos, o anfitrião começa!","Buat ruang; saat teman siap, tuan rumah mulai!",방을 만들고 친구가 준비되면 방장이 시작!,建立房間，朋友準備好後由房主開始！,创建房间，朋友准备好后由房主开始！,สร้างห้อง เมื่อเพื่อนพร้อม หัวห้องกดเริ่ม!,"Crée un salon ; quand tes amis sont prêts, l'hôte lance !","Raum erstellen – wenn alle bereit sind, startet der Host!","Создай комнату — когда друзья готовы, хозяин начинает!",Oda kur; arkadaşlar hazır olunca kurucu başlatır!
 ,部屋を作る,,,Create a room,Crear sala,Criar sala,Buat ruang,방 만들기,建立房間,创建房间,สร้างห้อง,Créer une salle,Raum erstellen,Создать комнату,Oda kur
+,部屋を作る・入る,,,Make / Join a room,Crear / Entrar a sala,Criar / Entrar na sala,Buat / Masuk ruang,방 만들기·들어가기,建立・加入房間,创建・加入房间,สร้าง / เข้าห้อง,Créer / Rejoindre un salon,Raum erstellen / beitreten,Создать / войти в комнату,Oda kur / katıl
 ,部屋を選ぶ,,,Choose a room,Elige una sala,Escolha uma sala,Pilih ruang,방 선택,選擇房間,选择房间,เลือกห้อง,Choisis une salle,Raum wählen,Выберите комнату,Oda seç
 ,重い一発をくらえ！,,,Take this heavy blow!,,,,,,,,,,,
 ,野生の目ざめ,,,Wild Awakening,,,,,,,,,,,

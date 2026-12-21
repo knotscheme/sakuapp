@@ -131,7 +131,7 @@ function FarmService:_freeSlot(): number?
 	return nil
 end
 
-function FarmService:start(players: { any }): any
+function FarmService:start(players: { any }, roomId: number?): any
 	local slot = self:_freeSlot()
 	if not slot then
 		return nil
@@ -144,6 +144,7 @@ function FarmService:start(players: { any }): any
 		time = C.Time,
 		title = C.Name,
 		farm = true,
+		roomId = roomId,
 	})
 	if not m then
 		return nil

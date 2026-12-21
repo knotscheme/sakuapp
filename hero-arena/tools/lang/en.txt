@@ -730,3 +730,26 @@ J（左クリック）で当てて、相手の%をためよう！ || Hit with J 
 観戦中 || Spectating
 試合が終わるまで見ていよう || Watch until the match ends
 ロビーへ戻る || Back to lobby
+試合はもう終わっているよ || The match is already over
+レイドの部屋 || Raid rooms
+スライム・ラッシュの部屋 || Slime Rush rooms
+4人まで（足りない分はNPC） || Up to 4 (NPCs fill empty seats)
+4人まで（1人でもOK） || Up to 4 (solo is OK)
+部屋を作って、友だちが「準備OK」したら親がスタート！ || Make a room. When friends are Ready, the host starts!
+レイド %d || RAID %d
+スライム %d || SLIME %d
+%s ・ %d/%d || %s · %d/%d
+退会する || Quit
+退会する？ || Quit the match?
+つづける || Keep playing
+このステージはクリアになりません。\nロビーにもどります || This stage won't be cleared.\nYou'll go back to the lobby
+この試合の報酬はもらえません。\nあいた席にはNPCが入ります || You won't get this match's rewards.\nAn NPC will take your seat
+途中で退会しました（報酬なし） || You quit the match (no rewards)
+OKを押すとロビーにもどります || Press OK to go back to the lobby
+%sが退会。NPCが入ったよ || %s quit. An NPC took their seat
+部屋を作ったよ！ 右の「スタート！」で出発 || Room created! Press "Start!" on the right to go
+部屋に入った！「準備OK」を押してね || You joined the room! Press "Ready"
+仲間を募集中の部屋：%d || Rooms looking for players: %d
+部屋を作って 友だちと挑もう（足りない分はNPC） || Make a room and challenge it with friends (NPCs fill seats)
+部屋を作って 友だちと出発（1人でもOK） || Make a room and go with friends (solo is OK)
+部屋を作る・入る || Make / Join a room

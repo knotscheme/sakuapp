@@ -325,7 +325,7 @@ local LOBBY, LC, LS = FighterService.lobby()
 local pf = f3:add(p1, "magnet", LOBBY, LC, LS)
 local pf2 = f3:add(p2, "beast", LOBBY, LC, LS)
 f3:add(p3, "flame", LOBBY, LC, LS)
-check("bad room input", not (rooms:create(p1, 9, "lab", 4, true)) and not (rooms:create(p1, 1, "lobby", 4, true)) and not (rooms:create(p1, 1, "lab", 7, true)))
+check("bad room input", not (rooms:create(p1, 13, "lab", 4, true)) and not (rooms:create(p1, 1, "lobby", 4, true)) and not (rooms:create(p1, 1, "lab", 7, true)))
 check("create room", (rooms:create(p1, 1, "roof", 3, false)))
 check("taken", select(2, rooms:create(p2, 1, "lab", 4, true)) == "ROOM_TAKEN")
 check("solo no-bot cannot start", select(2, rooms:start(p1)) == "NEED_PLAYERS")
@@ -1078,6 +1078,111 @@ do
 	matchS:onKO(f2, nil)
 	task.wait(1.4)
 	check("all humans out ends", m.state == "done")
+	task.wait(0.2)
+end
+
+-- レイド・スライムの へや（作る → 入る → 準備OK → 親がスタート）
+do
+	local RaidConfig = require(Shared.Config.RaidConfig)
+	local knet = RR.fake()
+	local started = {}
+	local kr = RoomService.new({ net = knet, startMatch = function(room)
+		table.insert(started, room)
+		return true
+	end })
+	check("room kinds", #kr.rooms == 12 and kr.rooms[1].Kind == "vs" and kr.rooms[5].Kind == "raid" and kr.rooms[9].Kind == "farm" and kr.rooms[12].Kind == "farm" and kr.rooms[6].Index == 2)
+	check("roomKind helper", select(1, GameConfig.roomKind(4)) == "vs" and select(1, GameConfig.roomKind(8)) == "raid" and select(2, GameConfig.roomKind(10)) == 2 and GameConfig.roomFirst("farm") == 9)
+	local a, b = P(9301), P(9302)
+	check("raid room create", (kr:create(a, 5, "lab", 2, false)))
+	local r5 = kr.rooms[5]
+	check("raid room fixed rules", r5.Max == 4 and r5.Bots == true and r5.StageId == "random")
+	local inf = kr:info(r5)
+	check("raid room info", inf.kind == "raid" and inf.index == 1 and inf.stageName == RaidConfig.today(os.time()).Name, inf.stageName)
+	check("raid room join+ready", (kr:join(b, 5)) and (kr:setReady(b, true)))
+	check("raid room host starts", (kr:start(a)) and started[1] == r5 and r5.State == "InMatch")
+	kr:matchEnded(5)
+	check("raid room back", r5.State == "Recruiting" and #r5.Members == 2)
+	local c = P(9303)
+	check("farm room solo start", (kr:create(c, 9, "random", 4, true)) and kr.rooms[9].Bots == false and (kr:start(c)) and started[2] == kr.rooms[9])
+	check("farm room info", kr:info(kr.rooms[9]).kind == "farm" and kr:info(kr.rooms[9]).stageName == require(Shared.Config.FarmConfig).Name)
+	local d = P(9304)
+	check("vs room solo w/o bots blocked", (kr:create(d, 2, "lab", 2, false)) and select(2, kr:start(d)) == "NEED_PLAYERS")
+end
+
+-- 退会：その人だけ リザルト → OK で ロビー。あいた 席は NPC
+do
+	local RaidConfig = require(Shared.Config.RaidConfig)
+	local qnet = RR.fake()
+	local matchQ
+	local quitted = {}
+	local fightersQ = FighterService.new({ net = qnet, clock = clock, ping = function() return 0 end,
+		onKO = function(f, by) if matchQ then matchQ:onKO(f, by) end end })
+	local bfQ = Instance.new("Folder"); bfQ.Name = "QuitBots"; bfQ.Parent = workspace
+	local botsQ = BotService.new({ fighters = fightersQ, folder = bfQ, clock = clock })
+	matchQ = MatchService.new({ net = qnet, clock = clock, fighters = fightersQ, bots = botsQ, stages = stages, onQuit = function(plr) table.insert(quitted, plr) end })
+	matchQ.resultsDelay = 0.05
+	local LA, LCc, LSt = FighterService.lobby()
+	local q1, q2 = P(9401), P(9402)
+	local g1 = fightersQ:add(q1, "beast", LA, LCc, LSt)
+	local g2 = fightersQ:add(q2, "flame", LA, LCc, LSt)
+	local m = matchQ:start({ q1, q2 }, { slot = 4, stageId = "lab", size = 2, bots = false })
+	T += GameConfig.Match.Countdown + 0.1
+	matchQ:tick()
+	g1.stocks = 2
+	check("quit ok", matchQ:quit(q1) == true)
+	local rs = qnet:last("Results", q1)
+	check("quit personal results", rs and rs.quit == true and rs.why == "quit" and #rs.rows == 1 and rs.rows[1].coins == 0)
+	check("quit results only to quitter", qnet:count("Results", q2) == 0)
+	check("quit leaves match", matchQ:matchOf(q1) == nil and not table.find(m.humans, q1) and not table.find(m.fighters, g1))
+	check("quit waits for ok", g1.arena ~= LA and g1.frozen == true, tostring(g1.arena))
+	local npc = nil
+	for _, f in m.fighters do
+		if f.isBot then npc = f end
+	end
+	check("npc takes seat", npc ~= nil and #m.fighters == 2 and npc.stocks == 2 and matchQ:matchOf(npc.player) == m)
+	check("quit callback", quitted[1] == q1)
+	check("quit twice refused", matchQ:quit(q1) == false)
+	check("match goes on after quit", m.state == "fight")
+	check("quit ok -> lobby", matchQ:ackResults(q1) == true and g1.arena == LA and g1.frozen == false and qnet:last("MatchState", q1).state == "lobby")
+	-- のこりの 人も 退会 → 人が いないので おわる
+	check("last human quits", matchQ:quit(q2) == true)
+	task.wait(0.2)
+	check("no humans ends", m.state == "done")
+	-- 時間ぎれでも ロビーへ
+	T += GameConfig.Match.ResultsMax + 1
+	matchQ:tick()
+	check("quit timeout -> lobby", g2.arena == LA and matchQ.quitting[q2] == nil)
+	task.wait(0.2)
+
+	-- レイド：NPC は なかま
+	local q3 = P(9403)
+	local g3 = fightersQ:add(q3, "rock", LA, LCc, LSt)
+	local q4 = P(9404)
+	fightersQ:add(q4, "ice", LA, LCc, LSt)
+	local mr = matchQ:start({ q3, q4 }, { slot = 5, stageId = "mine", size = RaidConfig.Size, playerStocks = RaidConfig.Stocks, raid = RaidConfig.Bosses[1] })
+	T += GameConfig.Match.Countdown + 0.1
+	matchQ:tick()
+	local n0 = #mr.fighters
+	check("raid quit", matchQ:quit(q3) == true)
+	local ally = mr.fighters[#mr.fighters]
+	check("raid npc ally", #mr.fighters == n0 and ally.isBot and ally.team == "hero" and ally.dmgMul == RaidConfig.AllyDamage)
+	matchQ:ackResults(q3)
+	check("raid quitter home", g3.arena == LA)
+	matchQ:quit(q4)
+	matchQ:ackResults(q4)
+	task.wait(0.2)
+
+	-- スライム：NPC は 入らない
+	local q5, q6 = P(9405), P(9406)
+	fightersQ:add(q5, "beast", LA, LCc, LSt)
+	fightersQ:add(q6, "beast", LA, LCc, LSt)
+	local mf = matchQ:start({ q5, q6 }, { slot = 6, stageId = "roof", size = 2, bots = false, farm = true })
+	T += GameConfig.Match.Countdown + 0.1
+	matchQ:tick()
+	check("farm quit no npc", matchQ:quit(q5) == true and #mf.fighters == 1 and #mf.bots == 0 and mf.state == "fight")
+	matchQ:ackResults(q5)
+	matchQ:quit(q6)
+	matchQ:ackResults(q6)
 	task.wait(0.2)
 end
 

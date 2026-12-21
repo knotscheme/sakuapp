@@ -100,7 +100,11 @@ function RaidUI:_buildWindow()
 	local go = button(right, "レイドに挑む！", RED, { Size = UDim2.new(1, 0, 0, 72), Position = UDim2.new(0, 0, 1, -76), ZIndex = 42 })
 	go.Activated:Connect(function()
 		ui.ctx.fx:play("click")
-		self:_toggleJoin()
+		if self.queue and self.queue.inQueue then
+			self:_toggleJoin() -- むかしの 列から ぬける
+		else
+			ui:openKindRooms("raid")
+		end
 	end)
 	self.go = go
 end
@@ -197,9 +201,15 @@ function RaidUI:_tickQueue()
 		self.go.Text = "やめる"
 		self.go.BackgroundColor3 = GREY
 	else
-		self.qText.Text = "4人まで いっしょに挑める（足りない分はNPC）"
-		self.qText.TextColor3 = rgb(200, 255, 200)
-		self.go.Text = "レイドに挑む！"
+		local n = self.ui.recruitingRooms and self.ui:recruitingRooms("raid") or 0
+		if n > 0 then
+			self.qText.Text = Lang.f("仲間を募集中の部屋：%d", n)
+			self.qText.TextColor3 = YELLOW
+		else
+			self.qText.Text = "部屋を作って 友だちと挑もう（足りない分はNPC）"
+			self.qText.TextColor3 = rgb(200, 255, 200)
+		end
+		self.go.Text = "部屋を作る・入る"
 		self.go.BackgroundColor3 = RED
 	end
 end

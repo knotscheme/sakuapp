@@ -73,8 +73,8 @@ local Defs: { [string]: Def } = {
 	GetProfile = { kind = "function", dir = "c2s", args = {}, rate = { 5, 1 } },
 	SelectJob = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 5, 2 } },
 	-- へや：つくる(へや番号, ステージ, 人数, NPCで うめる) / 入る / ぬける / じゅんび / スタート
-	RoomCreate = { kind = "function", dir = "c2s", args = { A.int(1, 8), A.str(16), A.int(2, 4), A.bool() }, rate = { 4, 1 } },
-	RoomJoin = { kind = "function", dir = "c2s", args = { A.int(1, 8) }, rate = { 5, 1 } },
+	RoomCreate = { kind = "function", dir = "c2s", args = { A.int(1, 12), A.str(16), A.int(2, 4), A.bool() }, rate = { 4, 1 } },
+	RoomJoin = { kind = "function", dir = "c2s", args = { A.int(1, 12) }, rate = { 5, 1 } },
 	RoomLeave = { kind = "function", dir = "c2s", args = {}, rate = { 5, 1 } },
 	RoomReady = { kind = "function", dir = "c2s", args = { A.bool() }, rate = { 6, 2 } },
 	RoomStart = { kind = "function", dir = "c2s", args = {}, rate = { 4, 1 } },
@@ -116,6 +116,7 @@ local Defs: { [string]: Def } = {
 	ResultsOk = { kind = "event", dir = "c2s", args = {}, rate = { 3, 1 } },
 	-- 観戦を やめて ロビーへ（ストックが なくなった あと）
 	LeaveSpectate = { kind = "event", dir = "c2s", args = {}, rate = { 3, 1 } },
+	QuitMatch = { kind = "function", dir = "c2s", args = {}, rate = { 3, 1 } },
 
 	-- サーバー → クライアント
 	Swing = { kind = "event", dir = "s2c" }, -- だれかが わざを だした（見た目用）

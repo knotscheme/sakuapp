@@ -82,8 +82,33 @@ GameConfig.Match = {
 
 -- へや（ロビーの ゲート）
 GameConfig.Rooms = {
-	Count = 4, -- = しあい会場の 数
+	Count = 4, -- = しあい会場の 数（対戦の へや 1〜4）
+	Raid = 4, -- レイドの へや（5〜8）
+	Farm = 4, -- スライム・ラッシュの へや（9〜12）
 }
+GameConfig.Rooms.Total = GameConfig.Rooms.Count + GameConfig.Rooms.Raid + GameConfig.Rooms.Farm
+
+-- へや番号 → しゅるい（"vs" | "raid" | "farm"）と その中での 番号（1〜）
+function GameConfig.roomKind(id: number): (string, number)
+	local RM = GameConfig.Rooms
+	if id <= RM.Count then
+		return "vs", id
+	elseif id <= RM.Count + RM.Raid then
+		return "raid", id - RM.Count
+	end
+	return "farm", id - RM.Count - RM.Raid
+end
+
+-- しゅるいの さいしょの へや番号
+function GameConfig.roomFirst(kind: string): number
+	local RM = GameConfig.Rooms
+	if kind == "raid" then
+		return RM.Count + 1
+	elseif kind == "farm" then
+		return RM.Count + RM.Raid + 1
+	end
+	return 1
+end
 
 GameConfig.Rewards = {
 	Play = 10,

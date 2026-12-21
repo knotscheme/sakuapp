@@ -7,6 +7,8 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
 local Validate = require(Shared:WaitForChild("Validate"))
+local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
+local FarmConfig = require(Shared:WaitForChild("Config"):WaitForChild("FarmConfig"))
 
 local R = GameConfig.Rooms
 
@@ -22,6 +24,8 @@ export type Room = {
 	Max: number,
 	StageId: string,
 	Bots: boolean,
+	Kind: string, -- "vs" | "raid" | "farm"
+	Index: number, -- しゅるいの 中での 番号
 }
 
 -- deps: { net, startMatch = (room) -> boolean }
@@ -31,8 +35,10 @@ function RoomService.new(deps: any)
 	self.startMatch = deps.startMatch
 	self.rooms = {} :: { Room }
 	self.byPlayer = {} :: { [any]: Room }
-	for i = 1, R.Count do
-		self.rooms[i] = { Id = i, State = "Empty", Members = {}, Ready = {}, Host = nil, Max = 4, StageId = "random", Bots = true }
+	-- 1〜4 対戦 ／ 5〜8 レイド ／ 9〜12 スライム・ラッシュ
+	for i = 1, R.Total do
+		local kind, index = GameConfig.roomKind(i)
+		self.rooms[i] = { Id = i, State = "Empty", Members = {}, Ready = {}, Host = nil, Max = 4, StageId = "random", Bots = true, Kind = kind, Index = index }
 	end
 	self.dirty = true
 	return self
@@ -53,11 +59,20 @@ end
 
 -- スタートに ひつような 人数（NPC で うめるなら 1人でも OK）
 function RoomService:minPlayers(room: Room): number
+	if room.Kind ~= "vs" then
+		return 1 -- レイド・スライムは 1人でも OK
+	end
 	return room.Bots and 1 or 2
 end
 
 function RoomService:info(room: Room)
 	local st = StageConfig.get(room.StageId)
+	local stageName = st and st.Name or "ランダム"
+	if room.Kind == "raid" then
+		stageName = RaidConfig.today(os.time()).Name
+	elseif room.Kind == "farm" then
+		stageName = FarmConfig.Name
+	end
 	local members = {}
 	for _, m in room.Members do
 		table.insert(members, { id = m.UserId, name = m.DisplayName or m.Name, ready = room.Ready[m] == true, host = m == room.Host })
@@ -68,7 +83,9 @@ function RoomService:info(room: Room)
 		count = #room.Members,
 		max = room.Max,
 		stageId = room.StageId,
-		stageName = st and st.Name or "ランダム",
+		stageName = stageName,
+		kind = room.Kind,
+		index = room.Index,
 		bots = room.Bots,
 		hostId = room.Host and room.Host.UserId or nil,
 		hostName = room.Host and (room.Host.DisplayName or room.Host.Name) or nil,
@@ -110,6 +127,12 @@ function RoomService:create(plr: any, roomId: any, stageId: any, max: any, bots:
 		return false, "BAD_INPUT"
 	end
 	local room = self.rooms[roomId]
+	-- レイド・スライムは きまった ルール（4人まで。レイドは たりない なかまを NPC で）
+	if room.Kind == "raid" then
+		stageId, max, bots = "random", RaidConfig.Size, true
+	elseif room.Kind == "farm" then
+		stageId, max, bots = "random", FarmConfig.Size, false
+	end
 	if room.State ~= "Empty" then
 		return false, "ROOM_TAKEN"
 	end

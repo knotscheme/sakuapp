@@ -120,7 +120,11 @@ function FarmUI:_buildWindow()
 	local go = button(right, "スライム・ラッシュへ！", GO, { Size = UDim2.new(1, 0, 0, 72), Position = UDim2.new(0, 0, 1, -76), ZIndex = 42 })
 	go.Activated:Connect(function()
 		ui.ctx.fx:play("click")
-		self:_toggleJoin()
+		if self.queue and self.queue.inQueue then
+			self:_toggleJoin() -- むかしの 列から ぬける
+		else
+			ui:openKindRooms("farm")
+		end
 	end)
 	self.go = go
 	self:_tickQueue()
@@ -169,9 +173,15 @@ function FarmUI:_tickQueue()
 		self.go.Text = "やめる"
 		self.go.BackgroundColor3 = GREY
 	else
-		self.qText.Text = "そろったら すぐ スタート"
-		self.qText.TextColor3 = rgb(200, 255, 200)
-		self.go.Text = "スライム・ラッシュへ！"
+		local n = self.ui.recruitingRooms and self.ui:recruitingRooms("farm") or 0
+		if n > 0 then
+			self.qText.Text = Lang.f("仲間を募集中の部屋：%d", n)
+			self.qText.TextColor3 = YELLOW
+		else
+			self.qText.Text = "部屋を作って 友だちと出発（1人でもOK）"
+			self.qText.TextColor3 = rgb(200, 255, 200)
+		end
+		self.go.Text = "部屋を作る・入る"
 		self.go.BackgroundColor3 = GO
 	end
 end

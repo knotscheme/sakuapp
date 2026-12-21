@@ -155,6 +155,13 @@ match = MatchService.new({
 	onFarm = function(m)
 		return farms:reward(m)
 	end,
+	onQuit = function(plr, m)
+		-- 退会した 人は へやからも ぬける（のこりの 人で へやは つづく）
+		if rooms and rooms:roomOf(plr) then
+			rooms:leave(plr, true)
+			net:fire(plr, "MyRoom", nil)
+		end
+	end,
 	onFinish = function(m)
 		if raids then
 			raids:ended(m)
@@ -187,6 +194,16 @@ end)
 rooms = RoomService.new({
 	net = net,
 	startMatch = function(room)
+		for _, plr in room.Members do
+			raids:leave(plr)
+			farms:leave(plr)
+			match:leaveQueue(plr)
+		end
+		if room.Kind == "raid" then
+			return raids:start(room.Members, nil, room.Id) ~= nil
+		elseif room.Kind == "farm" then
+			return farms:start(room.Members, room.Id) ~= nil
+		end
 		-- へや番号 = しあい会場の 番号
 		local m = match:start(room.Members, { slot = room.Id, stageId = room.StageId, size = room.Max, bots = room.Bots, roomId = room.Id })
 		return m ~= nil
@@ -969,6 +986,13 @@ net:on("ResultsOk", function(plr)
 	match:ackResults(plr)
 end)
 
+net:on("QuitMatch", function(plr)
+	if not fighters:get(plr) then
+		return { ok = false, err = "LOADING" }
+	end
+	local ok = match:quit(plr)
+	return { ok = ok, err = (not ok) and "NOT_IN_MATCH" or nil }
+end)
 net:on("LeaveSpectate", function(plr)
 	match:leaveSpectate(plr)
 end)

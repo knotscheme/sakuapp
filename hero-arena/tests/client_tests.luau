@@ -583,7 +583,7 @@ if cctx then
 		assert(cctx.ui.raid.go.Text == "やめる", cctx.ui.raid.go.Text)
 		assert(string.find(cctx.ui.raid.qText.Text, "2/4") ~= nil, cctx.ui.raid.qText.Text)
 		H.RaidQueue({ inQueue = false })
-		assert(cctx.ui.raid.go.Text == "レイドに挑む！")
+		assert(cctx.ui.raid.go.Text == "部屋を作る・入る", cctx.ui.raid.go.Text)
 		cctx.ui.raidWin.Visible = false
 	end)
 	try("raid boss bar", function()
@@ -726,6 +726,44 @@ if cctx then
 		assert(u.spectateUi and u.spectateUi.Visible, "spectate shown")
 		H.MatchState({ state = "lobby" })
 		assert(not u.spectateUi.Visible, "spectate hidden")
+	end)
+	try("quit button top-right", function()
+		local u = cctx.ui
+		u:setMode("match")
+		u:setQuit(true)
+		assert(u.quitBtn.Visible and u.quitBtn.AnchorPoint.X == 1 and u.quitBtn.Position.X.Scale == 1, "quit top-right")
+		assert(u.feed.Position.Y.Offset > u.quitBtn.Position.Y.Offset + 40, "feed below quit")
+		u:_askQuit(true)
+		assert(u.quitAsk.Visible and u.quitAskText.Text ~= "", "confirm shown")
+		u:_askQuit(false)
+		assert(not u.quitAsk.Visible, "confirm hidden")
+		u:setSpectate(true)
+		assert(not u.quitBtn.Visible, "quit hidden while spectating")
+		u:setSpectate(false)
+		H.Results({ rows = { { rank = 0, id = 1, name = "me", job = "beast", kos = 1, falls = 2, coins = 0, quit = true } }, why = "quit", quit = true, stageName = "Lab", myId = 1 })
+		assert(u.results.Visible and u.resTitle.Text == "QUIT", "quit results")
+		u.results.Visible = false
+		H.MatchState({ state = "lobby" })
+		assert(not u.quitBtn.Visible, "quit hidden in lobby")
+	end)
+	try("raid and farm rooms", function()
+		local u = cctx.ui
+		u:setMode("lobby")
+		local list = {}
+		for i = 1, 12 do
+			local kind, idx = GameConfig.roomKind(i)
+			list[i] = { id = i, kind = kind, index = idx, state = i == 6 and "Recruiting" or "Empty", count = i == 6 and 1 or 0, max = 4, stageName = "Boss", bots = true, hostName = "host" }
+		end
+		u:setRooms(list)
+		u:openKindRooms("raid")
+		assert(u.kindWin.Visible and u.kindRows[2].btn.Text == "入る" and u.kindRows[1].btn.Text == "作る", "raid rows")
+		assert(u:recruitingRooms("raid") == 1 and u:recruitingRooms("farm") == 0, "recruiting count")
+		u:openKindRooms("farm")
+		assert(u.kindRows[2].btn.Text == "作る", "farm rows")
+		u:closeAll()
+		u:setMyRoom({ id = 9, kind = "farm", index = 1, state = "Recruiting", count = 1, max = 4, stageName = "Slime", bots = false, hostId = 0, members = {}, canStart = true })
+		assert(u.myTitle.Text:find("1") ~= nil, "farm myroom title")
+		u:setMyRoom(nil)
 	end)
 	try("farm gate prompt", function()
 		cctx.ui:setMode("lobby")

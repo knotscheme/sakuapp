@@ -40,6 +40,7 @@ local ERR = {
 	BAD_STAGE = "そのステージはないよ",
 	FULL = "今は混んでいるよ。少し待ってね",
 	IN_MATCH = "試合中はできないよ",
+	NOT_IN_MATCH = "試合はもう終わっているよ",
 	LOADING = "読みこみ中… 少し待ってね",
 	ROOM_TAKEN = "その部屋はもう使われているよ",
 	ROOM_FULL = "満員！",
@@ -95,6 +96,7 @@ function UI.new(ctx: any)
 	self:_buildTypeWindow()
 	self:_buildRoomWindows()
 	self:_buildMyRoom()
+	self:_buildQuit()
 	self:_buildShop()
 	self:_buildSettings()
 	self:_buildTutorial()
@@ -124,7 +126,7 @@ function UI.new(ctx: any)
 	self.farm = FarmUI.new(self)
 	self.farmWin = self.farm.win
 	-- まどが ひらいて いる あいだは メニュー・クエストを かくす（かさならない）
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.rankWin, self.talk.root, self.unlockUi.root } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.rankWin, self.talk.root, self.unlockUi.root } do
 		if w then
 			w:GetPropertyChangedSignal("Visible"):Connect(function()
 				self:_syncHud()
@@ -661,7 +663,7 @@ function UI:open(win: Frame)
 	if self.gacha and self.gacha.root.Visible then
 		self.gacha.root.Visible = false
 	end
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.storyWin, self.raidWin, self.farmWin, self.rankWin } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.kindWin, self.shopWin, self.setWin, self.storyWin, self.raidWin, self.farmWin, self.rankWin } do
 		if w and w ~= win then
 			w.Visible = false
 		end
@@ -675,7 +677,7 @@ function UI:closeAll()
 		self.gacha.root.Visible = false
 		self.gacha.sub.Visible = false
 	end
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.rankWin } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.rankWin } do
 		if w then
 			w.Visible = false
 		end
@@ -1007,6 +1009,126 @@ function UI:_buildRoomWindows()
 		local o = self.createOpt
 		self:_call("roomCreate", self.createRoomId or 1, o.stage, o.max, o.bots)
 	end)
+	self:_buildKindRooms()
+end
+
+-- レイド・スライム・ラッシュの へや（作る → 入る → 準備OK → 親がスタート）
+local KIND_STYLE = {
+	raid = { title = "レイドの部屋", color = rgb(190, 30, 55), note = "4人まで（足りない分はNPC）" },
+	farm = { title = "スライム・ラッシュの部屋", color = rgb(140, 60, 230), note = "4人まで（1人でもOK）" },
+}
+
+function UI:_buildKindRooms()
+	local win, body = Style.window(self.gui, "レイドの部屋", 600, 380, Art.UI.ic.door)
+	self.kindWin = win
+	self.kindShown = "raid"
+	new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, body)
+	self.kindHint = label(body, { Size = UDim2.new(1, 0, 0, 24), LayoutOrder = 0, Text = "部屋を作って、友だちが「準備OK」したら親がスタート！", Font = JP2, TextColor3 = rgb(210, 200, 240) })
+	self.kindRows = {}
+	local n = math.max(GameConfig.Rooms.Raid, GameConfig.Rooms.Farm)
+	for i = 1, n do
+		local r = new("Frame", { Size = UDim2.new(1, 0, 0, 68), BackgroundColor3 = Style.ROW, LayoutOrder = i }, body)
+		corner(r, 12)
+		local st = stroke(r, 2)
+		local nm = label(r, { Size = UDim2.fromOffset(70, 50), Position = UDim2.fromOffset(8, 9), Text = "ROOM\n" .. i, Font = EN, TextColor3 = YELLOW })
+		local badge = new("Frame", { Size = UDim2.fromOffset(110, 26), Position = UDim2.fromOffset(86, 8), BackgroundColor3 = GREY }, r)
+		corner(badge, 8)
+		local bt = label(badge, { Size = UDim2.new(1, -8, 1, -4), Position = UDim2.fromOffset(4, 2), Text = "空き" })
+		local info = label(r, { Size = UDim2.new(1, -350, 0, 24), Position = UDim2.fromOffset(86, 38), Text = "", Font = JP2, TextXAlignment = Enum.TextXAlignment.Left })
+		local count = label(r, { Size = UDim2.fromOffset(90, 30), Position = UDim2.new(1, -250, 0, 6), Text = "", Font = EN })
+		local host = label(r, { Size = UDim2.fromOffset(180, 22), Position = UDim2.new(1, -350, 0, 10), Text = "", Font = JP2, TextXAlignment = Enum.TextXAlignment.Right, Visible = false })
+		local b = button(r, "作る", PURPLE, { Size = UDim2.fromOffset(140, 50), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -9, 0.5, 0) })
+		b.Activated:Connect(function()
+			self.ctx.fx:play("click")
+			local id = GameConfig.roomFirst(self.kindShown) + i - 1
+			local ri = self.rooms and self.rooms[id]
+			if not ri or ri.state == "Empty" then
+				-- ルールは きまっているので すぐ 作る
+				self:_call("roomCreate", id, "random", 4, true)
+			elseif ri.state == "Recruiting" then
+				self:_call("roomJoin", id)
+			end
+		end)
+		self.kindRows[i] = { frame = r, stroke = st, name = nm, badge = badge, badgeText = bt, info = info, count = count, host = host, btn = b }
+	end
+end
+
+function UI:openKindRooms(kind: string)
+	local ks = KIND_STYLE[kind]
+	if not ks then
+		return
+	end
+	self.kindShown = kind
+	local t = self.kindWin:FindFirstChild("Title", true) :: TextLabel?
+	if t then
+		t.Text = Lang.t(ks.title)
+	end
+	self:open(self.kindWin)
+	self:_refreshKindRows()
+	self:_call("refreshRooms")
+end
+
+function UI:_refreshKindRows()
+	if not self.kindRows then
+		return
+	end
+	local kind = self.kindShown
+	local ks = KIND_STYLE[kind] or KIND_STYLE.raid
+	local first = GameConfig.roomFirst(kind)
+	local count = kind == "farm" and GameConfig.Rooms.Farm or GameConfig.Rooms.Raid
+	local mine = self.myRoom and self.myRoom.id
+	for i, row in self.kindRows do
+		local id = first + i - 1
+		row.frame.Visible = i <= count
+		local r = self.rooms and self.rooms[id]
+		row.name.TextColor3 = YELLOW
+		if not r or r.state == "Empty" then
+			row.badge.BackgroundColor3 = GREY
+			row.badgeText.Text = STATE_TEXT.Empty
+			row.stroke.Color = INK
+			row.info.Text = ks.note
+			row.count.Text = ""
+			row.host.Visible = false
+			row.btn.Text = "作る"
+			row.btn.BackgroundColor3 = ks.color
+			row.btn.Visible = mine == nil
+		else
+			row.badge.BackgroundColor3 = STATE_COLOR[r.state] or GREY
+			row.badgeText.Text = STATE_TEXT[r.state] or r.state
+			row.stroke.Color = mine == id and YELLOW or INK
+			row.info.Text = r.stageName or ""
+			row.count.Text = ("%d/%d"):format(r.count, r.max)
+			row.host.Visible = true
+			row.host.Text = r.hostName or ""
+			Style.icon(row.host, Art.Icon.crown)
+			if mine == id then
+				row.btn.Text = "入っている"
+				row.btn.BackgroundColor3 = GREY
+				row.btn.Visible = true
+			elseif r.state == "InMatch" then
+				row.btn.Visible = false
+			elseif r.count >= r.max then
+				row.btn.Text = "満員"
+				row.btn.BackgroundColor3 = GREY
+				row.btn.Visible = true
+			else
+				row.btn.Text = "入る"
+				row.btn.BackgroundColor3 = GREEN
+				row.btn.Visible = true
+			end
+		end
+	end
+end
+
+-- その しゅるいで 人を まっている へやの かず
+function UI:recruitingRooms(kind: string): number
+	local n = 0
+	for _, r in self.rooms or {} do
+		if r.kind == kind and r.state == "Recruiting" then
+			n += 1
+		end
+	end
+	return n
 end
 
 function UI:openRooms()
@@ -1063,6 +1185,7 @@ function UI:setRooms(list: { any })
 			end
 		end
 	end
+	self:_refreshKindRows()
 	self:_call("updateGates", list)
 end
 
@@ -1074,6 +1197,7 @@ function UI:_buildMyRoom()
 	autoScale(f, 760, 0.55, 1)
 	local head = new("Frame", { Size = UDim2.new(1, 0, 0, 40), BackgroundColor3 = PURPLE }, f)
 	corner(head, 14)
+	self.myHead = head
 	self.myTitle = label(head, { Size = UDim2.new(1, -100, 1, -10), Position = UDim2.fromOffset(8, 5), Text = "ROOM 1", Font = EN, TextXAlignment = Enum.TextXAlignment.Left })
 	local inv = button(head, "招待", rgb(40, 140, 220), { Size = UDim2.fromOffset(96, 30), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0) })
 	Style.icon(inv, Art.UI.ic.gift)
@@ -1123,8 +1247,17 @@ function UI:setMyRoom(info: any)
 	end
 	f.Visible = self.mode == "lobby"
 	self.feed.Visible = not f.Visible
-	self.myTitle.Text = ("ROOM %d"):format(info.id)
-	self.myInfo.Text = Lang.f("%s ・ %d/%d ・ %s", info.stageName, info.count, info.max, info.bots and "NPCあり" or "人だけ")
+	if info.kind == "raid" then
+		self.myTitle.Text = Lang.f("レイド %d", info.index or 1)
+		self.myInfo.Text = Lang.f("%s ・ %d/%d", info.stageName, info.count, info.max)
+	elseif info.kind == "farm" then
+		self.myTitle.Text = Lang.f("スライム %d", info.index or 1)
+		self.myInfo.Text = Lang.f("%s ・ %d/%d", info.stageName, info.count, info.max)
+	else
+		self.myTitle.Text = ("ROOM %d"):format(info.id)
+		self.myInfo.Text = Lang.f("%s ・ %d/%d ・ %s", info.stageName, info.count, info.max, info.bots and "NPCあり" or "人だけ")
+	end
+	self.myHead.BackgroundColor3 = (KIND_STYLE[info.kind] and KIND_STYLE[info.kind].color) or PURPLE
 	for _, c in self.myList:GetChildren() do
 		if c:IsA("Frame") then
 			c:Destroy()
@@ -2771,6 +2904,10 @@ function UI:showResults(info: any)
 	if self.resGrade then
 		self.resGrade.Visible = false
 	end
+	if info.quit then
+		self:_quitResults(info)
+		return
+	end
 	if typeof(info.raid) == "table" then
 		self:_raidResults(info)
 		return
@@ -2917,7 +3054,7 @@ end
 ----------------------------------------------------------------- きりかえ
 function UI:_syncHud()
 	local open = false
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.rankWin, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root, self.storyRes and self.storyRes.root } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.rankWin, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root, self.storyRes and self.storyRes.root } do
 		if w and w.Visible then
 			open = true
 		end
@@ -2971,6 +3108,9 @@ function UI:setMode(mode: string)
 	if lobby or mode == "match" then
 		self:setSpectate(false)
 	end
+	if lobby then
+		self:setQuit(false)
+	end
 	-- KO の おしらせ：ロビーでは スマホアイコン（右上）の 下に
 	if self.feed then
 		self.feed.Position = UDim2.new(1, -12, 0, lobby and self.top + 70 or self.top)
@@ -2978,8 +3118,106 @@ function UI:setMode(mode: string)
 	self:setMyRoom(self.myRoom)
 end
 
+----------------------------------------------------------------- 退会（しあい中 右上）
+-- ロビーでは スマホアイコンが ある 右上の 角。Roblox の メニュー（左上）・キャプチャ（右の まん中）と かさならない
+function UI:_buildQuit()
+	local b = new("TextButton", { Name = "QuitBtn", Size = UDim2.fromOffset(136, 44), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -18, 0, self.top - 10), BackgroundColor3 = rgb(90, 40, 60), BackgroundTransparency = 0.1, Text = "", AutoButtonColor = true, Visible = false, ZIndex = 20 }, self.gui)
+	corner(b, 22)
+	stroke(b, 3, rgb(255, 150, 170))
+	autoScale(b, 720, 0.7, 1)
+	image(b, Art.UI.ic.door, { Size = UDim2.fromOffset(30, 30), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 8, 0.5, 0), ZIndex = 21 })
+	label(b, { Size = UDim2.new(1, -46, 1, -8), Position = UDim2.fromOffset(40, 4), Text = "退会する", ZIndex = 21 })
+	b.Activated:Connect(function()
+		self.ctx.fx:play("click")
+		self:_askQuit(true)
+	end)
+	self.quitBtn = b
+
+	-- たしかめる まど（まん中）
+	local dim = new("TextButton", { Name = "QuitAsk", Size = UDim2.fromScale(1, 1), BackgroundColor3 = INK, BackgroundTransparency = 0.45, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 60 }, self.gui)
+	local box = new("Frame", { Size = UDim2.fromOffset(440, 230), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = Style.PANEL, ZIndex = 61 }, dim)
+	corner(box, 18)
+	stroke(box, 5)
+	autoScale(box, 520, 0.6, 1.1)
+	local head = new("Frame", { Size = UDim2.new(1, 0, 0, 50), BackgroundColor3 = rgb(170, 50, 80), ZIndex = 62 }, box)
+	corner(head, 18)
+	local ht = label(head, { Size = UDim2.new(1, -20, 1, -10), Position = UDim2.fromOffset(10, 5), Text = "退会する？", ZIndex = 63 })
+	Style.icon(ht, Art.UI.ic.door)
+	self.quitAskText = label(box, { Size = UDim2.new(1, -32, 0, 80), Position = UDim2.fromOffset(16, 62), Text = "", Font = JP2, TextWrapped = true, ZIndex = 62 })
+	local yes = button(box, "退会する", rgb(200, 60, 90), { Size = UDim2.new(0.5, -22, 0, 56), Position = UDim2.new(0, 16, 1, -70), ZIndex = 62 })
+	local no = button(box, "つづける", GREEN, { Size = UDim2.new(0.5, -22, 0, 56), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 1, -70), ZIndex = 62 })
+	yes.Activated:Connect(function()
+		self.ctx.fx:play("click")
+		self:_askQuit(false)
+		self:setQuit(false)
+		local res = self:_call("quitMatch")
+		if not (res and res.ok) and self.mode == "match" then
+			self:setQuit(true)
+		end
+	end)
+	no.Activated:Connect(function()
+		self.ctx.fx:play("click")
+		self:_askQuit(false)
+	end)
+	dim.Activated:Connect(function()
+		self:_askQuit(false)
+	end)
+	self.quitAsk = dim
+end
+
+function UI:setQuit(on: boolean)
+	self.quitOn = on
+	if self.quitBtn then
+		self.quitBtn.Visible = on and self.mode == "match"
+	end
+	if not on then
+		self:_askQuit(false)
+	end
+	-- KO の おしらせは 退会ボタンの 下へ
+	if self.feed and self.mode ~= "lobby" then
+		self.feed.Position = UDim2.new(1, -12, 0, (self.quitBtn and self.quitBtn.Visible) and self.top + 44 or self.top)
+	end
+end
+
+function UI:_askQuit(on: boolean)
+	if not self.quitAsk then
+		return
+	end
+	if on then
+		local story = self.matchKind == "story"
+		self.quitAskText.Text = Lang.t(story and "このステージはクリアになりません。\nロビーにもどります" or "この試合の報酬はもらえません。\nあいた席にはNPCが入ります")
+	end
+	self.quitAsk.Visible = on
+end
+
+-- 退会した 人だけの リザルト（ほうび なし）
+function UI:_quitResults(info: any)
+	self.resTitle.Text = "QUIT"
+	self.resTitle.TextColor3 = rgb(255, 140, 160)
+	self.resSub.Text = Lang.f("%s ・ %s", info.stageName or "", Lang.t("途中で退会しました（報酬なし）"))
+	for _, row in info.rows or {} do
+		local fr = new("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = rgb(80, 40, 130), LayoutOrder = 1, ZIndex = 31 }, self.resList)
+		corner(fr, 10)
+		stroke(fr, 2, YELLOW)
+		image(fr, Art.UI.ic.door, { Size = UDim2.fromOffset(36, 36), Position = UDim2.fromOffset(8, 5), ZIndex = 32 })
+		image(fr, Art.Type[row.job] or "", { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(52, 6), ZIndex = 32 })
+		label(fr, { Size = UDim2.new(0.5, -96, 0, 30), Position = UDim2.fromOffset(92, 8), Text = row.name, Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 32 })
+		label(fr, { Size = UDim2.new(0.3, 0, 0, 26), Position = UDim2.new(0.5, 0, 0, 10), Text = Lang.f("KO %d ／ 落ち %d", row.kos or 0, row.falls or 0), Font = JP2, ZIndex = 32 })
+		label(fr, { Size = UDim2.new(0.2, -10, 0, 26), Position = UDim2.new(0.8, 0, 0, 10), Text = "+0", TextColor3 = rgb(180, 180, 200), ZIndex = 32 })
+		image(fr, Art.Icon.coin, { Size = UDim2.fromOffset(30, 30), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 8), ImageTransparency = 0.5, ZIndex = 33 })
+	end
+	local note = new("Frame", { Size = UDim2.new(1, 0, 0, 60), BackgroundColor3 = Style.ROW, LayoutOrder = 2, ZIndex = 31 }, self.resList)
+	corner(note, 10)
+	label(note, { Size = UDim2.new(1, -20, 1, -10), Position = UDim2.fromOffset(10, 5), Text = "OKを押すとロビーにもどります", Font = JP2, TextWrapped = true, ZIndex = 32 })
+	self.results.Visible = true
+end
+
 -- 観戦中（ストックが なくなった あと）：下に 帯 ＋「ロビーへ戻る」
 function UI:setSpectate(on: boolean)
+	if on then
+		-- 観戦中は「ロビーへ戻る」が あるので 退会ボタンは しまう
+		self:setQuit(false)
+	end
 	local sp = self.spectateUi
 	if not sp and on then
 		-- おしらせ（上の まん中）の 下。レイドの HP バー・タイマーとも かさならない

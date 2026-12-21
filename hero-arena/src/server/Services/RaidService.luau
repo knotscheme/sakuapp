@@ -113,7 +113,7 @@ function RaidService:_freeSlot(): number?
 end
 
 -- その場で はじめる（テストや へやからも よべる）
-function RaidService:start(players: { any }, bossId: string?): any
+function RaidService:start(players: { any }, bossId: string?, roomId: number?): any
 	local cfg = RaidConfig.get(bossId) or RaidConfig.today(self.now())
 	local slot = self:_freeSlot()
 	if not slot then
@@ -127,6 +127,7 @@ function RaidService:start(players: { any }, bossId: string?): any
 		time = RaidConfig.Time,
 		title = ("レイド：%s"):format(cfg.Name),
 		raid = cfg,
+		roomId = roomId,
 	})
 	if not m then
 		return nil
