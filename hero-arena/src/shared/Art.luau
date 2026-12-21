@@ -190,22 +190,22 @@ Art.Raid = {
 }
 -- オーラショップの 絵
 Art.Aura = {
-	none = "rbxassetid://109643310427585",
-	toxic = "rbxassetid://89279339581764",
-	spark = "rbxassetid://117734531559942",
-	frost = "rbxassetid://126056514887997",
-	inferno = "rbxassetid://124939148198442",
-	volt = "rbxassetid://137927558819091",
-	void = "rbxassetid://133064843723469",
-	rainbow = "rbxassetid://125414849004115",
-	galaxy = "rbxassetid://72271455311227",
-	shadow = "rbxassetid://106204021881749",
-	quake = "rbxassetid://95516629690926",
-	glacier = "rbxassetid://127230600431488",
-	nullcore = "rbxassetid://103634056185551",
-	gold = "rbxassetid://122511318007335",
-	neon = "rbxassetid://86785666506092",
-	sakura = "rbxassetid://102947013177925",
+	none = "rbxassetid://96918407227095",
+	toxic = "rbxassetid://76629791651459",
+	spark = "rbxassetid://117528012932536",
+	frost = "rbxassetid://101564642722726",
+	inferno = "rbxassetid://117903247106154",
+	volt = "rbxassetid://100760948916735",
+	void = "rbxassetid://91250290353315",
+	rainbow = "rbxassetid://128324092078209",
+	galaxy = "rbxassetid://133988047652490",
+	shadow = "rbxassetid://135435135447078",
+	quake = "rbxassetid://112324803992291",
+	glacier = "rbxassetid://129014487424234",
+	nullcore = "rbxassetid://78385485517462",
+	gold = "rbxassetid://86004550368893",
+	neon = "rbxassetid://94558833647090",
+	sakura = "rbxassetid://110289692782316",
 }
 
 return Art
