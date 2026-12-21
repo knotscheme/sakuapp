@@ -72,6 +72,8 @@ ctx.ui = UI.new(ctx)
 
 local net = ctx.net
 local ui = ctx.ui
+local UIS = game:GetService("UserInputService")
+local TOUCH = UIS.TouchEnabled and not UIS.KeyboardEnabled
 
 local tutorialShown = false
 local function applyProfile(p: any)
@@ -94,6 +96,9 @@ local function applyProfile(p: any)
 		ui:setStory(p.Story)
 	end
 	ui:refreshQuests()
+	if typeof(prof.Stats) == "table" then
+		ui:setNewbie((tonumber(prof.Stats.Matches) or 0) == 0)
+	end
 	if p.Job and JobConfig.get(p.Job) then
 		ctx.state.job = p.Job
 		ui:setJob(p.Job)
@@ -252,6 +257,24 @@ function ctx:raidJoin(on: boolean)
 	end
 	return res
 end
+
+-- すぐ遊ぶ：NPCで うめて すぐ 対戦（ほかの人も 数秒 まって いっしょに）
+function ctx:quickPlay(on: boolean)
+	local res = call("QuickPlay", on)
+	if res.ok then
+		ui:setQuickQueue({ inQueue = res.inQueue == true, left = res.inQueue and GameConfig.Match.QueueWait or nil })
+		if res.inQueue then
+			ctx.fx:play("countdown", 1.3)
+		end
+	end
+	return res
+end
+
+net:on("Queue", function(info: any)
+	if typeof(info) == "table" then
+		ui:setQuickQueue(info)
+	end
+end)
 
 net:on("RaidQueue", function(info: any)
 	if typeof(info) == "table" then
@@ -646,6 +669,23 @@ net:on("MatchState", function(info: any)
 		ui:bigText("FIGHT!", Color3.fromRGB(120, 255, 90), 0.9)
 		ctx.fx:play("countdown", 1.5)
 		ui:setTimer(info.time or GameConfig.Match.Time)
+		-- はじめての 試合だけ、大事な ことを 順に 出す
+		local prof = ctx.state.profile
+		local played = prof and typeof(prof.Stats) == "table" and tonumber(prof.Stats.Matches) or 0
+		if played < 2 and not info.raid then
+			local hints = {
+				{ 2, TOUCH and "攻撃ボタンで当てて、相手の%をためよう！" or "J（左クリック）で当てて、相手の%をためよう！" },
+				{ 9, "%が高い相手ほど、遠くへふっとぶ！" },
+				{ 16, "ステージの外へふっとばせばKO！ 落ちたら空中ジャンプで戻ろう" },
+			}
+			for _, h in hints do
+				task.delay(h[1], function()
+					if ui.mode == "match" then
+						ui:notice(h[2], Art.Icon.attack)
+					end
+				end)
+			end
+		end
 	elseif info.state == "out" then
 		ui:bigText(Lang.f("OUT…  %s位", tostring(info.rank or "")), Color3.fromRGB(200, 200, 220), 1.5)
 	elseif info.state == "results" then

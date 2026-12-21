@@ -503,10 +503,12 @@ net:on("GetRooms", function()
 end)
 net:on("RoomCreate", roomCall(function(plr, id, stageId, max, useBots)
 	raids:leave(plr)
+	match:leaveQueue(plr)
 	return rooms:create(plr, id, stageId, max, useBots)
 end))
 net:on("RoomJoin", roomCall(function(plr, id)
 	raids:leave(plr)
+	match:leaveQueue(plr)
 	return rooms:join(plr, id)
 end))
 net:on("RoomLeave", roomCall(function(plr)
@@ -518,6 +520,27 @@ end))
 net:on("RoomStart", roomCall(function(plr)
 	return rooms:start(plr)
 end))
+
+----------------------------------------------------------------- すぐ遊ぶ（NPCで うめて すぐ 対戦）
+net:on("QuickPlay", function(plr, on: boolean)
+	local f = fighters:get(plr)
+	if not data:get(plr) or not f then
+		return { ok = false, err = "LOADING" }
+	end
+	if not on then
+		match:leaveQueue(plr)
+		return { ok = true, inQueue = false }
+	end
+	if f.arena ~= LOBBY or match:matchOf(plr) then
+		return { ok = false, err = "IN_MATCH" }
+	end
+	if rooms and rooms:roomOf(plr) then
+		rooms:leave(plr, true)
+	end
+	raids:leave(plr)
+	local ok, err = match:join(plr)
+	return { ok = ok, err = err, inQueue = ok }
+end)
 
 ----------------------------------------------------------------- レイド
 net:on("RaidInfo", function(plr)
@@ -534,6 +557,7 @@ net:on("RaidJoin", function(plr, on: boolean)
 		if rooms and rooms:roomOf(plr) then
 			rooms:leave(plr, true)
 		end
+		match:leaveQueue(plr)
 		local ok, err = raids:join(plr)
 		return { ok = ok, err = err, info = raids:info(plr) }
 	end

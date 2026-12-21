@@ -633,3 +633,12 @@ No.0め、思い出したか。もう一度ねむらせてやる！ || So No.0 r
 ◆ 【ラッキー】 || ◆ 【Lucky】
 %s兵 || %s Trooper
 練習人形%s || Training Dummy %s
+%が高い相手ほど、遠くへふっとぶ！ || The higher their %, the farther they fly!
+J（左クリック）で当てて、相手の%をためよう！ || Hit with J (left click) to raise their %!
+攻撃ボタンで当てて、相手の%をためよう！ || Hit with the Attack button to raise their %!
+ステージの外へふっとばせばKO！ 落ちたら空中ジャンプで戻ろう || Launch them off the stage for a KO! If you fall, air jump back
+さがし中… %d秒（やめる） || Searching… %ds (tap to cancel)
+すぐ遊ぶ ▶ || PLAY NOW ▶
+まずは ここ！ ▼ || Start here! ▼
+ゲージがMAXで奥義ボタンが光る！\n「すぐ遊ぶ」で、すぐに対戦できるよ。 || When the gauge is MAX, the Ultimate button glows!\nPress "PLAY NOW" to jump into a battle.
+ゲージがMAXになったら L（Q）で奥義！\n「すぐ遊ぶ」で、すぐに対戦できるよ。 || When the gauge is MAX, press L (Q) for your Ultimate!\nPress "PLAY NOW" to jump into a battle.

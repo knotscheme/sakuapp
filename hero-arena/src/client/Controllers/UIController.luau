@@ -288,6 +288,25 @@ function UI:_buildMenu()
 	end)
 	self.gatePrompt = gp
 
+	-- すぐ遊ぶ（NPCで うめて すぐ 対戦）：ロビーの 下まん中
+	local qp = button(self.gui, "すぐ遊ぶ ▶", RED, { Name = "QuickPlay", Size = UDim2.fromOffset(290, 72), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -94), ZIndex = 10 })
+	autoScale(qp, 620, 0.6, 1)
+	qp.Activated:Connect(function()
+		self.ctx.fx:play("click")
+		self:_call("quickPlay", not self.quickIn)
+	end)
+	self.quickBtn = qp
+	-- はじめての 人へ：ここを おす しるし（はねる）
+	local hint = label(qp, { Name = "Hint", Size = UDim2.new(1, 20, 0, 36), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, -10), Text = "まずは ここ！ ▼", TextColor3 = YELLOW, Visible = false, ZIndex = 11 })
+	self.quickHint = hint
+	task.spawn(function()
+		local t = 0
+		while hint.Parent do
+			t += task.wait(0.03)
+			hint.Position = UDim2.new(0.5, 0, 0, -10 - math.abs(math.sin(t * 4)) * 12)
+		end
+	end)
+
 	if not TOUCH then
 		local help = new("Frame", { Size = UDim2.fromOffset(250, 170), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 12, 1, -12), BackgroundColor3 = rgb(25, 15, 40), BackgroundTransparency = 0.25 }, self.gui)
 		corner(help, 10)
@@ -1020,7 +1039,7 @@ function UI:_buildTutorial()
 		{ img = Art.UI.tutorial[1], head = "当てて%をためろ！", text = "攻撃を当てると相手の%がたまる。\n%が高いほど、遠くへふっとぶよ！" },
 		{ img = Art.UI.tutorial[2], head = "場外へふっとばせ！", text = "ステージの外までふっとばせばKO！\n自分も落ちないように空中ジャンプで戻ろう。" },
 		{ img = Art.Icon.attack, head = "操作", text = ctrl },
-		{ img = Art.UI.tutorial[3], head = "奥義で一発逆転！", text = TOUCH and "ゲージがMAXで奥義ボタンが光る！\n左の「部屋」から部屋を作って友だちと対戦しよう。" or "ゲージがMAXになったら L（Q）で奥義！\n左の「部屋」から部屋を作って友だちと対戦しよう。" },
+		{ img = Art.UI.tutorial[3], head = "奥義で一発逆転！", text = TOUCH and "ゲージがMAXで奥義ボタンが光る！\n「すぐ遊ぶ」で、すぐに対戦できるよ。" or "ゲージがMAXになったら L（Q）で奥義！\n「すぐ遊ぶ」で、すぐに対戦できるよ。" },
 	}
 	local pic = image(body, "", { Size = UDim2.fromOffset(250, 250), Position = UDim2.fromOffset(4, 8), ScaleType = Enum.ScaleType.Crop, ZIndex = 42 })
 	corner(pic, 10)
@@ -1038,7 +1057,7 @@ function UI:_buildTutorial()
 		head.Text = pg.head
 		text.Text = pg.text
 		pageNo.Text = ("%d / %d"):format(i, #pages)
-		nextB.Text = i < #pages and "次へ ▶" or "始める！"
+		nextB.Text = i < #pages and "次へ ▶" or "すぐ遊ぶ ▶"
 	end
 	self.tutShow = function()
 		i = 1
@@ -1052,6 +1071,9 @@ function UI:_buildTutorial()
 		else
 			win.Visible = false
 			self:_call("tutorialDone")
+			self:_syncHud()
+			-- はじめての 人は そのまま 1戦目へ
+			self:_call("quickPlay", true)
 		end
 	end)
 	close.Activated:Connect(function()
@@ -2379,6 +2401,9 @@ function UI:_syncHud()
 	end
 	local lobby = self.mode == "lobby"
 	self.menu.Visible = lobby and not open
+	if self.quickBtn then
+		self.quickBtn.Visible = lobby and not open
+	end
 	if self.questRoot then
 		self.questRoot.Visible = lobby and not open
 	end
@@ -2487,6 +2512,45 @@ function UI:bigText(text: string, color: Color3?, dur: number?)
 			b.Visible = false
 		end
 	end)
+end
+
+-- すぐ遊ぶの 列（inQueue / count / left）
+function UI:setQuickQueue(q: any)
+	self.quickIn = q and q.inQueue == true or false
+	self.quickAt = os.clock()
+	self.quickQ = q
+	self:_tickQuick()
+	if self.quickIn and not self.quickLoop then
+		self.quickLoop = true
+		task.spawn(function()
+			while self.quickIn do
+				task.wait(0.25)
+				self:_tickQuick()
+			end
+			self.quickLoop = false
+		end)
+	end
+end
+
+function UI:_tickQuick()
+	local qp = self.quickBtn
+	if not qp then
+		return
+	end
+	local q = self.quickQ
+	if self.quickIn and q then
+		local left = q.left and math.max(0, math.ceil(q.left - (os.clock() - (self.quickAt or 0)))) or 0
+		qp.Text = Lang.f("さがし中… %d秒（やめる）", left)
+	else
+		qp.Text = "すぐ遊ぶ ▶"
+	end
+end
+
+-- はじめての 人だけ「まずは ここ！」
+function UI:setNewbie(on: boolean)
+	if self.quickHint then
+		self.quickHint.Visible = on
+	end
 end
 
 function UI:notice(text: string, icon: string?)

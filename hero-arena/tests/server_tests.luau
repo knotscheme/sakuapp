@@ -839,6 +839,25 @@ do
 	local fakeStory = { humans = { pl }, story = { chapter = "beast", stage = 1 } }
 	matchR:_holdResults(fakeStory :: any, 3)
 	check("story results hold", fakeStory.resultsUntil ~= nil and rnet:last("MatchState", pl).hold == true)
+	-- すぐ遊ぶ：列に 入ると 数秒で NPC 入りの 試合
+	local okQ = matchR:join(pl)
+	check("quick join", okQ == true and matchR:inQueue(pl))
+	check("quick queue sent", rnet:last("Queue", pl) ~= nil and rnet:last("Queue", pl).inQueue == true)
+	T += GameConfig.Match.QueueWait + 0.1
+	matchR:tick()
+	local mq = matchR:matchOf(pl)
+	check("quick match starts with bots", mq ~= nil and #mq.fighters == GameConfig.Match.Size and not matchR:inQueue(pl), mq and #mq.fighters)
+	check("quick queue cleared", rnet:last("Queue", pl).inQueue == false)
+	check("quick join in match refused", select(2, matchR:join(pl)) == "IN_MATCH")
+	if mq then
+		matchR:finish(mq, "time")
+		T += GameConfig.Match.ResultsMax + 0.1
+		matchR:tick()
+	end
+	check("quick back to lobby", hf.arena == "lobby")
+	matchR:join(pl)
+	matchR:leaveQueue(pl)
+	check("quick cancel", not matchR:inQueue(pl) and matchR.queueEnds == nil)
 	task.wait(0.1)
 end
 

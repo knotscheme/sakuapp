@@ -113,3 +113,6 @@ Dr.ヌル || Dr. Null || Dr. Null || Dr. Null || Dr. Null || Dr. Null || Dr. Nul
 決着 || Fin || Fim || Selesai || 결착 || 勝負已分 || 胜负已分 || จบการต่อสู้ || Terminé || Entschieden || Финал || Bitti
 勝ち || Victoria || Vitória || Menang || 승리 || 勝利 || 胜利 || ชนะ || Victoire || Sieg || Победа || Zafer
 あなた || Tú || Você || Kamu || 나 || 你 || 你 || คุณ || Toi || Du || Вы || Sen
+さがし中… %d秒（やめる） || Buscando… %d s (cancelar) || Procurando… %d s (cancelar) || Mencari… %d dtk (batal) || 찾는 중… %d초 (취소) || 搜尋中… %d秒（取消） || 搜索中… %d秒（取消） || กำลังหา… %d วิ (ยกเลิก) || Recherche… %d s (annuler) || Suche… %d s (abbrechen) || Поиск… %d с (отмена) || Aranıyor… %d sn (iptal)
+すぐ遊ぶ ▶ || JUGAR YA ▶ || JOGAR JÁ ▶ || MAIN SEKARANG ▶ || 바로 플레이 ▶ || 立即遊玩 ▶ || 立即游玩 ▶ || เล่นเลย ▶ || JOUER ▶ || JETZT SPIELEN ▶ || ИГРАТЬ ▶ || HEMEN OYNA ▶
+まずは ここ！ ▼ || ¡Empieza aquí! ▼ || Comece aqui! ▼ || Mulai di sini! ▼ || 여기부터! ▼ || 從這裡開始！▼ || 从这里开始！▼ || เริ่มที่นี่! ▼ || Commence ici ! ▼ || Hier starten! ▼ || Начните здесь! ▼ || Buradan başla! ▼

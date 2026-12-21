@@ -620,6 +620,18 @@ if cctx then
 		H.MatchState({ state = "lobby" })
 	end)
 	try("gacha news", function() cctx.__H = nil; H.GachaNews({ name = "Bob", id = "j_galaxy", userId = 5 }) end)
+	try("quick play button", function()
+		local u = cctx.ui
+		assert(u.quickBtn, "no quick button")
+		u:setQuickQueue({ inQueue = true, left = 5 })
+		assert(string.find(u.quickBtn.Text, "5", 1, true), u.quickBtn.Text)
+		u:setQuickQueue({ inQueue = false })
+		assert(u.quickBtn.Text == "すぐ遊ぶ ▶" and u.quickIn == false, u.quickBtn.Text)
+		u:setNewbie(true)
+		assert(u.quickHint.Visible)
+		u:setNewbie(false)
+		assert(not u.quickHint.Visible)
+	end)
 	try("gacha pod prompt", function() cctx.ui:setGatePrompt(0); assert(cctx.ui.gatePrompt.Visible); cctx.ui:setGatePrompt(nil) end)
 	try("fx hit skins", function()
 		for _, k in { "star", "heart", "sakura", "zzz" } do

@@ -14,6 +14,7 @@ Key,Source,Context,Example,en,es,pt,id,ko,zh-tw,zh-cn,th,fr,de,ru,tr
 ,%sが場外へ…,,,%s fell off the stage…,%s se cayó…,%s caiu…,%s jatuh…,%s 장외로…,%s掉出場外…,%s掉出场外…,%s ตกเวที…,%s est tombé…,%s ist rausgeflogen…,%s вылетел…,%s düştü…
 ,%s兵,,,%s Trooper,Soldado %s,Soldado %s,Prajurit %s,%s 병사,%s兵,%s兵,ทหาร %s,Soldat %s,%s-Soldat,Солдат %s,%s Askeri
 ,%が高いほど遠くへふっとぶ,,,"The higher the %, the farther they fly",,,,,,,,,,,
+,%が高い相手ほど、遠くへふっとぶ！,,,"The higher their %, the farther they fly!",,,,,,,,,,,
 ,+%d コイン,,,+%d coins,+%d monedas,+%d moedas,+%d koin,+%d 코인,+%d 金幣,+%d 金币,+%d เหรียญ,+%d pièces,+%d Münzen,+%d монет,+%d jeton
 ,+%d メダル,,,+%d medals,+%d medallas,+%d medalhas,+%d medali,+%d 메달,+%d 獎章,+%d 奖章,+%d เหรียญตรา,+%d médailles,+%d Medaillen,+%d медалей,+%d madalya
 ,10連は★3以上が1つ必ず出る,,,x10 always includes a ★3 or higher,,,,,,,,,,,
@@ -71,6 +72,7 @@ S … Drop through platforms",,,,,,,,,,,
 ,Dr.ヌル,,,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null
 ,Dr.ヌルさまの命令だ。にがさないぞ！,,,Orders from Dr. Null. You're not getting away!,,,,,,,,,,,
 ,HPが半分で暴走！ レーザーはジャンプでよけよう,,,Rampages at half HP! Jump over the lasers,,,,,,,,,,,
+,J（左クリック）で当てて、相手の%をためよう！,,,Hit with J (left click) to raise their %!,,,,,,,,,,,
 ,KO %d ／ 落ち %d,,,KO %d ／ Falls %d,KO %d ／ Caídas %d,KO %d ／ Quedas %d,KO %d ／ Jatuh %d,KO %d ／ 낙하 %d,KO %d ／ 墜落 %d,KO %d ／ 坠落 %d,KO %d ／ ตก %d,KO %d ／ Chutes %d,KO %d ／ Stürze %d,KO %d ／ Падения %d,KO %d ／ Düşme %d
 ,KO サンダー,,,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder
 ,KO メテオ,,,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor
@@ -193,7 +195,9 @@ Boş"
 ,この部屋を作る,,,Create this room,,,,,,,,,,,
 ,こわれた発電所,,,Broken Power Plant,,,,,,,,,,,
 ,ごめん！,,,Sorry!,,,,,,,,,,,
+,さがし中… %d秒（やめる）,,,Searching… %ds (tap to cancel),Buscando… %d s (cancelar),Procurando… %d s (cancelar),Mencari… %d dtk (batal),찾는 중… %d초 (취소),搜尋中… %d秒（取消）,搜索中… %d秒（取消）,กำลังหา… %d วิ (ยกเลิก),Recherche… %d s (annuler),Suche… %d s (abbrechen),Поиск… %d с (отмена),Aranıyor… %d sn (iptal)
 ,さくらヒット,,,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit
+,すぐ遊ぶ ▶,,,PLAY NOW ▶,JUGAR YA ▶,JOGAR JÁ ▶,MAIN SEKARANG ▶,바로 플레이 ▶,立即遊玩 ▶,立即游玩 ▶,เล่นเลย ▶,JOUER ▶,JETZT SPIELEN ▶,ИГРАТЬ ▶,HEMEN OYNA ▶
 ,すごい…！ きみといっしょならヌルに勝てる。行こう！,,,"Amazing…! With you, we can beat Null. Let's go!",,,,,,,,,,,
 ,すごい！,,,Awesome!,,,,,,,,,,,
 ,ずっと奥からゴゴゴ…と音がする。,,,A rumbling sound comes from deep inside…,,,,,,,,,,,
@@ -232,6 +236,7 @@ Boş"
 ,ぷるるん！ ここはぼくのタンクだよ。帰って帰って～！,,,"Wobble! This is my tank. Go home, go home~!",,,,,,,,,,,
 ,ほう、ビースト実験体が目をさましたか。警びのミュータントよ、つかまえろ！,,,"Oh? The Beast subject is awake. Guards, catch it!",,,,,,,,,,,
 ,ぼくも星が好きなんだ。戦いたくないけど…！,,,"I love stars too. I don't want to fight, but…!",,,,,,,,,,,
+,まずは ここ！ ▼,,,Start here! ▼,¡Empieza aquí! ▼,Comece aqui! ▼,Mulai di sini! ▼,여기부터! ▼,從這裡開始！▼,从这里开始！▼,เริ่มที่นี่! ▼,Commence ici ! ▼,Hier starten! ▼,Начните здесь! ▼,Buradan başla! ▼
 ,まだ使えない,,,Locked,,,,,,,,,,,
 ,まだ天井じゃないよ,,,Pity not reached yet,,,,,,,,,,,
 ,まだ引いていないよ,,,No pulls yet,,,,,,,,,,,
@@ -306,9 +311,15 @@ Boş"
 ,グランド パンチ,,,Ground Punch,Ground Punch,Ground Punch,Ground Punch,Ground Punch,Ground Punch,Ground Punch,Ground Punch,Ground Punch,Ground Punch,Ground Punch,Ground Punch
 ,グレイシャー,,,Glacier,Glacier,Glacier,Glacier,Glacier,Glacier,Glacier,Glacier,Glacier,Glacier,Glacier,Glacier
 ,"ゲージがMAXで奥義ボタンが光る！
+「すぐ遊ぶ」で、すぐに対戦できるよ。",,,"When the gauge is MAX, the Ultimate button glows!
+Press ""PLAY NOW"" to jump into a battle.",,,,,,,,,,,
+,"ゲージがMAXで奥義ボタンが光る！
 左の「部屋」から部屋を作って友だちと対戦しよう。",,,"When the gauge is MAX, the Ultimate button glows!
 Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,ゲージがMAXで奥義！,,,Ultimate when the gauge is MAX!,,,,,,,,,,,
+,"ゲージがMAXになったら L（Q）で奥義！
+「すぐ遊ぶ」で、すぐに対戦できるよ。",,,"When the gauge is MAX, press L (Q) for your Ultimate!
+Press ""PLAY NOW"" to jump into a battle.",,,,,,,,,,,
 ,"ゲージがMAXになったら L（Q）で奥義！
 左の「部屋」から部屋を作って友だちと対戦しよう。",,,"When the gauge is MAX, press L (Q) for your Ultimate!
 Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
@@ -347,6 +358,7 @@ Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,ステージ %d 「%s」,,,"Stage %d ""%s""","Fase %d ""%s""","Fase %d ""%s""","Tahap %d ""%s""",스테이지 %d 「%s」,第%d關「%s」,第%d关「%s」,"ด่าน %d ""%s""",Niveau %d « %s »,Stufe %d „%s“,Этап %d «%s»,"Aşama %d ""%s"""
 ,ステージ %s クリア！,,,Stage %s clear!,¡Fase %s superada!,Fase %s concluída!,Tahap %s selesai!,스테이지 %s 클리어!,第%s關通關！,第%s关通关！,ผ่านด่าน %s!,Niveau %s terminé !,Stufe %s geschafft!,Этап %s пройден!,Aşama %s tamam!
 ,ステージ3で%s、ステージ7で%sが仲間になる！,,,"%s joins at Stage 3, %s joins at Stage 7!",¡%s se une en la fase 3 y %s en la fase 7!,%s entra na fase 3 e %s na fase 7!,"%s bergabung di tahap 3, %s di tahap 7!","스테이지3에서 %s, 스테이지7에서 %s 합류!",第3關%s、第7關%s成為夥伴！,第3关%s、第7关%s成为伙伴！,ด่าน 3 %s และด่าน 7 %s มาเป็นพวก!,"%s rejoint au niveau 3, %s au niveau 7 !","%s kommt in Stufe 3, %s in Stufe 7 dazu!","%s присоединится на этапе 3, %s — на этапе 7!","3. aşamada %s, 7. aşamada %s katılır!"
+,ステージの外へふっとばせばKO！ 落ちたら空中ジャンプで戻ろう,,,"Launch them off the stage for a KO! If you fall, air jump back",,,,,,,,,,,
 ,"ステージの外までふっとばせばKO！
 自分も落ちないように空中ジャンプで戻ろう。",,,"Knock them off the stage for a KO!
 Use your air jump to get back so you don't fall.",,,,,,,,,,,
@@ -619,6 +631,7 @@ Hold Special … Charge attack (Flame, Rock, Shadow, Volt)",,,,,,,,,,,
 ,"攻撃を当てると相手の%がたまる。
 %が高いほど、遠くへふっとぶよ！",,,"Hitting a rival raises their %.
 The higher the %, the farther they fly!",,,,,,,,,,,
+,攻撃ボタンで当てて、相手の%をためよう！,,,Hit with the Attack button to raise their %!,,,,,,,,,,,
 ,攻撃ボタン連打で3段コンボ！,,,Tap Attack for a 3-hit combo!,,,,,,,,,,,
 ,敵,,,Enemy,,,,,,,,,,,
 ,日替わり,,,Daily,,,,,,,,,,,
