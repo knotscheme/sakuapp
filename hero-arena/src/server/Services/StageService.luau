@@ -229,17 +229,28 @@ local function raidGate(f: Folder, base: Vector3)
 	face.BackgroundTransparency = 1
 	face.Image = Art.Raid and Art.Raid.Gate or ""
 	face.Parent = sg
+	-- 「RAID」と ボスの 名前は べつの 行に（名前は 1行に おさまる 高さ）
+	local r = Instance.new("TextLabel")
+	r.Name = "Raid"
+	r.Size = UDim2.fromOffset(196, 64)
+	r.Position = UDim2.fromOffset(198, 22)
+	r.BackgroundTransparency = 1
+	r.Font = Enum.Font.GothamBlack
+	r.TextScaled = true
+	r.TextColor3 = rgb(255, 255, 255)
+	r.TextStrokeTransparency = 0
+	r.Text = "RAID"
+	r.Parent = sg
 	local t = Instance.new("TextLabel")
 	t.Name = "Title"
-	t.Size = UDim2.fromOffset(200, 190)
-	t.Position = UDim2.fromOffset(196, 5)
+	t.Size = UDim2.fromOffset(196, 70)
+	t.Position = UDim2.fromOffset(198, 100)
 	t.BackgroundTransparency = 1
 	t.Font = Enum.Font.GothamBlack
 	t.TextScaled = true
-	t.TextWrapped = false -- 名前の とちゅうで 折り返さない
 	t.TextColor3 = rgb(255, 230, 90)
 	t.TextStrokeTransparency = 0
-	t.Text = "RAID\nきょうの ボス"
+	t.Text = "きょうの ボス"
 	t.Parent = sg
 	return m
 end

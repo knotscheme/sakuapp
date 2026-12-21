@@ -13,6 +13,7 @@ export type Stage = {
 	Theme: string,
 	Gates: { number }?,
 	RaidGate: number?,
+	Keep: { { X0: number, X1: number, Top: number } }?,
 	Dummies: { number }?,
 }
 
@@ -51,14 +52,20 @@ StageConfig.Lobby = {
 	Id = "lobby",
 	Name = "研究所の くんれん室",
 	Main = { W = 200, H = 6 },
+	-- 足場は ゲート・ポッドと 横から 見て かさならない 位置に（Keep を 参照）
 	Soft = {
-		{ X = -30, Y = 13, W = 16 },
-		{ X = 20, Y = 13, W = 12 }, -- 右がわは レイドゲート（X=40）を よけて おく
-		{ X = 0, Y = 24, W = 18 },
-		{ X = -62, Y = 15, W = 14 },
-		{ X = 63, Y = 15, W = 14 },
-		{ X = -46, Y = 27, W = 12 },
-		{ X = 61, Y = 29, W = 10 },
+		{ X = -28, Y = 12, W = 14 },
+		{ X = -54, Y = 14, W = 12 },
+		{ X = -40, Y = 26, W = 12 },
+		{ X = 0, Y = 29, W = 16 },
+		{ X = 19, Y = 12, W = 12 },
+	},
+	-- 横から 見て あける 場所（X0..X1、高さ Top まで）
+	Keep = {
+		{ X0 = -97, X1 = -65, Top = 20 }, -- へやの ゲート
+		{ X0 = 65, X1 = 97, Top = 20 },
+		{ X0 = -8.5, X1 = 8.5, Top = 23 }, -- ガチャ ポッド
+		{ X0 = 30, X1 = 50, Top = 30 }, -- レイド ゲート
 	},
 	Blast = { X = 165, Top = 100, Bottom = -45 },
 	Gates = { -90, -72, 72, 90 },

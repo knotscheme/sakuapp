@@ -170,7 +170,7 @@ task.spawn(function()
 				face.Image = Art.Raid.Face[b.Id] or Art.Raid.Gate
 			end
 			if title then
-				title.Text = "RAID\n" .. b.Name
+				title.Text = b.Name
 				title.TextColor3 = b.Color
 			end
 		end
