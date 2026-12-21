@@ -276,6 +276,7 @@ if ui then
 		ui:talkShow("beast", "3. test", { { Who = "あなた", Text = "テスト" }, { Who = "Dr.ヌル", Text = "ふはは" } }, true, function() went = true end)
 		ui:_talkNext(); ui:_talkNext(); ui:_talkNext()
 		assert(ui.talk.go.Visible, "no fight button")
+		assert(ui.talk.bg.Visible and ui.talk.bg.Image ~= "", "talk bg")
 		ui.talk.root.Visible = false
 		ui:storyAfter({ chapter = "beast", stage = 3, won = true, first = true, coins = 80, unlock = "plant", line = "あなた「やった」" })
 		for _ = 1, 8 do ui:_talkNext() end
@@ -706,6 +707,7 @@ if cctx then
 		cctx.ui:storyResult({ chapter = "beast", stage = 1, won = true, coins = 25 })
 		local n1 = #__fakeNet.sent
 		assert(cctx.ui.storyRes.root.Visible and #__fakeNet.sent == n1, "story result waits")
+		assert(cctx.ui.storyRes.bg.Visible and cctx.ui.storyRes.bg.Image ~= "", "story result bg")
 		cctx.ui:_storyNext()
 		assert(__fakeNet.sent[#__fakeNet.sent] == "ResultsOk" and not cctx.ui.storyRes.root.Visible, "story next sends ResultsOk")
 		if cctx.ui.talk and cctx.ui.talk.root then

@@ -2211,7 +2211,11 @@ function UI:_buildStory()
 	local panel = new("Frame", { Size = UDim2.fromOffset(820, 200), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -20), BackgroundColor3 = Style.PANEL, ZIndex = 71 }, talk)
 	corner(panel, 16)
 	stroke(panel, 5)
-	Style.panelBg(panel, 71)
+	Style.panelBg(panel, 70)
+	-- その 編の キービジュアルを 背景に（文字が 読めるよう 暗く、右へ いくほど うすく）
+	local tbg = image(panel, "", { Name = "StoryBg", Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Crop, ImageColor3 = rgb(130, 118, 150), Visible = false, ZIndex = 71 })
+	corner(tbg, 16)
+	new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(0.35, 0.3), NumberSequenceKeypoint.new(1, 0.62) }) }, tbg)
 	autoScale(panel, 560, 0.45, 1.1)
 	local face = new("Frame", { Size = UDim2.fromOffset(150, 150), Position = UDim2.fromOffset(18, 24), BackgroundColor3 = rgb(30, 15, 50), ZIndex = 72 }, panel)
 	corner(face, 75)
@@ -2224,7 +2228,7 @@ function UI:_buildStory()
 	local go = button(panel, "戦う！", GREEN, { Size = UDim2.fromOffset(220, 56), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16, 1, -12), Visible = false, ZIndex = 74 })
 	Style.icon(go, Art.UI.ic.start)
 	local quit = button(panel, "やめる", GREY, { Size = UDim2.fromOffset(150, 56), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -250, 1, -12), Visible = false, ZIndex = 74 })
-	self.talk = { root = talk, face = faceImg, who = who, text = text, next = next, go = go, quit = quit }
+	self.talk = { root = talk, face = faceImg, who = who, text = text, next = next, go = go, quit = quit, bg = tbg }
 	talk.Activated:Connect(function()
 		self:_talkNext()
 	end)
@@ -2425,6 +2429,9 @@ end
 function UI:talkShow(chapter: string, title: string?, lines: { any }, withFight: boolean, onGo: (() -> ())?, onQuit: (() -> ())?)
 	self.talkState = { chapter = chapter, lines = lines, i = 0, fight = withFight, onGo = onGo, onQuit = onQuit, title = title }
 	self.talk.root.Visible = true
+	local art = Art.Story[chapter]
+	self.talk.bg.Image = art or ""
+	self.talk.bg.Visible = art ~= nil
 	if title then
 		self:bigText(title, YELLOW, 1.2)
 	end
@@ -2531,7 +2538,11 @@ function UI:storyResult(r: any)
 		local f = new("Frame", { Size = UDim2.fromOffset(560, 330), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = Style.PANEL, Visible = false, ZIndex = 75 }, self.gui)
 		corner(f, 18)
 		stroke(f, 5)
-		Style.panelBg(f, 75)
+		Style.panelBg(f, 74)
+		-- その 編の キービジュアルを 背景に（暗くして 文字を 読みやすく）
+		local rbg = image(f, "", { Name = "StoryBg", Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Crop, ImageColor3 = rgb(105, 95, 125), Visible = false, ZIndex = 76 })
+		corner(rbg, 18)
+		new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(1, 0.35) }) }, rbg)
 		local sc = autoScale(f, 480, 0.5, 1.2)
 		local head = label(f, { Size = UDim2.new(1, -20, 0, 70), Position = UDim2.fromOffset(10, 8), Text = "", Font = EN, TextStrokeTransparency = 1, Rotation = -3, ZIndex = 77 })
 		new("UIStroke", { Thickness = 5, Color = INK }, head)
@@ -2539,7 +2550,7 @@ function UI:storyResult(r: any)
 		local icon = image(f, "", { Size = UDim2.fromOffset(110, 110), Position = UDim2.fromOffset(30, 124), ZIndex = 77 })
 		local info = label(f, { Size = UDim2.new(1, -180, 0, 110), Position = UDim2.fromOffset(160, 124), Text = "", Font = JP2, TextScaled = false, TextSize = 26, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 77 })
 		local ok = button(f, "次へ", GREEN, { Size = UDim2.fromOffset(220, 56), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14), ZIndex = 78 })
-		self.storyRes = { root = f, scale = sc, head = head, sub = sub, icon = icon, info = info, ok = ok }
+		self.storyRes = { root = f, scale = sc, head = head, sub = sub, icon = icon, info = info, ok = ok, bg = rbg }
 		f:GetPropertyChangedSignal("Visible"):Connect(function()
 			self:_syncHud()
 		end)
@@ -2549,6 +2560,9 @@ function UI:storyResult(r: any)
 		end)
 	end
 	local S = self.storyRes
+	local art = Art.Story[r.chapter]
+	S.bg.Image = art or ""
+	S.bg.Visible = art ~= nil
 	self.results.Visible = false
 	self.storyResData = r
 	S.head.Text = r.won and "STAGE CLEAR!" or "TRY AGAIN"
