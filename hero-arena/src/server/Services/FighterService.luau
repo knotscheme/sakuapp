@@ -524,6 +524,17 @@ function FighterService:_timeStop(by: Fighter, dur: number, now: number)
 end
 
 -- いちの 記録から、t の ときの いちを さがす
+-- その人の ％の きせかえ（プレイヤーだけ。クラシックは nil）
+function FighterService.numSkin(f: any): string?
+	if f and not f.isBot and typeof(f.player) == "Instance" then
+		local n = (f.player :: any):GetAttribute("HA_Num")
+		if typeof(n) == "string" and n ~= "classic" then
+			return n
+		end
+	end
+	return nil
+end
+
 function FighterService:posAt(f: Fighter, t: number): Vector3?
 	local h = f.hist
 	if #h == 0 then
@@ -735,7 +746,8 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 			victim = vic.id,
 			attacker = att.id,
 			pct = vic.pct,
-			num = typeof(vic.player) == "Instance" and (vic.player :: any):GetAttribute("HA_Num") or nil,
+			-- 当たったときに 出る ％は「当てた 人」の ナンバー きせかえ（NPC が 当てたときは うたれた 人の）
+			num = FighterService.numSkin(att) or FighterService.numSkin(vic),
 			power = speed,
 			heavy = mv.Heavy == true or speed > 110,
 			fx = mv.Fx,

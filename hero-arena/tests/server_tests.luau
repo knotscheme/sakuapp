@@ -133,6 +133,7 @@ local mv = JobConfig.move("beast", "side")
 r1.CFrame = CFrame.new(c1 + Vector3.new(0, 3, 0)); r2.CFrame = CFrame.new(c1 + Vector3.new(3.5, 3, 0))
 for i = 1, 30 do T += 0.016; fighters:step(0.016) end
 check("hit adds damage", f2.pct == mv.Damage, f2.pct)
+check("pop number skin: bots none", FighterService.numSkin(f1) == nil and FighterService.numSkin(nil) == nil)
 check("hitfx sent (count)", net:count("HitFx") >= 0)
 check("one hit per swing", f2.pct == mv.Damage)
 check("lastHitBy", f2.lastHitBy == f1)
