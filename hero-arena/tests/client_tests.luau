@@ -276,7 +276,7 @@ if ui then
 		ui:talkShow("beast", "3. test", { { Who = "あなた", Text = "テスト" }, { Who = "Dr.ヌル", Text = "ふはは" } }, true, function() went = true end)
 		ui:_talkNext(); ui:_talkNext(); ui:_talkNext()
 		assert(ui.talk.go.Visible, "no fight button")
-		assert(ui.talk.bg.Visible and ui.talk.bg.Image ~= "", "talk bg")
+		assert(ui.talk.scene.Visible and ui.talk.scene.Image ~= "", "talk scene bg")
 		ui.talk.root.Visible = false
 		ui:storyAfter({ chapter = "beast", stage = 3, won = true, first = true, coins = 80, unlock = "plant", line = "あなた「やった」" })
 		for _ = 1, 8 do ui:_talkNext() end

@@ -2208,6 +2208,9 @@ function UI:_buildStory()
 
 	-- かいわの パネル（画面の 下）
 	local talk = new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 70 }, self.gui)
+	-- 画面 ぜんたいに その 編の イラスト（ロビーを かくして 物語の 場面に）
+	local scene = image(talk, "", { Name = "SceneBg", Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Crop, ImageColor3 = rgb(200, 190, 215), Visible = false, ZIndex = 70 })
+	new("UIGradient", { Rotation = 90, Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)), ColorSequenceKeypoint.new(0.55, Color3.new(1, 1, 1)), ColorSequenceKeypoint.new(1, rgb(90, 80, 110)) }) }, scene)
 	local panel = new("Frame", { Size = UDim2.fromOffset(820, 200), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -20), BackgroundColor3 = Style.PANEL, ZIndex = 71 }, talk)
 	corner(panel, 16)
 	stroke(panel, 5)
@@ -2228,7 +2231,7 @@ function UI:_buildStory()
 	local go = button(panel, "戦う！", GREEN, { Size = UDim2.fromOffset(220, 56), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16, 1, -12), Visible = false, ZIndex = 74 })
 	Style.icon(go, Art.UI.ic.start)
 	local quit = button(panel, "やめる", GREY, { Size = UDim2.fromOffset(150, 56), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -250, 1, -12), Visible = false, ZIndex = 74 })
-	self.talk = { root = talk, face = faceImg, who = who, text = text, next = next, go = go, quit = quit, bg = tbg }
+	self.talk = { root = talk, face = faceImg, who = who, text = text, next = next, go = go, quit = quit, bg = tbg, scene = scene }
 	talk.Activated:Connect(function()
 		self:_talkNext()
 	end)
@@ -2430,8 +2433,10 @@ function UI:talkShow(chapter: string, title: string?, lines: { any }, withFight:
 	self.talkState = { chapter = chapter, lines = lines, i = 0, fight = withFight, onGo = onGo, onQuit = onQuit, title = title }
 	self.talk.root.Visible = true
 	local art = Art.Story[chapter]
-	self.talk.bg.Image = art or ""
-	self.talk.bg.Visible = art ~= nil
+	-- 画面 ぜんたいに 絵を 出すので、まどの 中は 暗い むじ（絵が 二重に ならない）
+	self.talk.scene.Image = art or ""
+	self.talk.scene.Visible = art ~= nil
+	self.talk.bg.Visible = false
 	if title then
 		self:bigText(title, YELLOW, 1.2)
 	end
