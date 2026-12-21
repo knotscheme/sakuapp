@@ -330,6 +330,7 @@ do
 			local jc = JobConfig.get(jid)
 			if not jc or not jc.Locked or (at ~= 3 and at ~= 7) then okS = false; whyS = jid end
 		end
+		if c.Gacha and (not JobConfig.get(c.Id).Gacha or next(c.Unlock) ~= nil) then okS = false; whyS = "gacha " .. c.Id end
 		for i, st in c.Stages do
 			if not st.Foes or #st.Foes == 0 or not st.Lines or #st.Lines == 0 then okS = false; whyS = c.Id .. i end
 			for _, fo in st.Foes do
@@ -338,6 +339,7 @@ do
 		end
 	end
 	check("story config sane", okS, whyS)
+	check("gacha chapters exist", StoryConfig.get("galaxy") and StoryConfig.get("galaxy").Gacha and StoryConfig.get("shadow") and StoryConfig.get("shadow").Gacha)
 	local okM = true
 	for _, j in JobConfig.List do
 		for _, k in JobConfig.MoveKeys do

@@ -499,10 +499,11 @@ function FC:_jumpRequest()
 		local jc = JobConfig.get(job)
 		if jc and jc.Float then
 			-- ふわふわ ジャンプ：ぽふっと 星の けむり
-			self.ctx.fx:play("jump", 1.5, 0.5)
 			pcall(function()
-				self.ctx.fx:floatPuff(player.Character, jc.Color)
+				self.ctx.fx:starStep(player.Character, jc.Color)
+				Pose.play(player.Character, "kick", 0.03, 0.12, 0.22)
 			end)
+			self.ctx.net:send("AirJump")
 		else
 			self.ctx.fx:play("jump", 1.2, 0.6)
 			pcall(Pose.flip, player.Character, 0.42, 1)

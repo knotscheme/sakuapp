@@ -369,6 +369,16 @@ if cctx then
 		__LP.Character = old
 		rig:Destroy()
 	end)
+	try("star step", function()
+		local rig2 = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+		rig2.Parent = workspace
+		fx:starStep(rig2, Color3.new(0.5, 0.4, 1))
+		rig2:PivotTo(rig2:GetPivot() + Vector3.new(0, 6, 0))
+		fx:starStep(rig2, Color3.new(0.5, 0.4, 1))
+		assert(fx.lastStar[rig2], "no star")
+		H.AirJumpFx({ id = -9, job = "galaxy" })
+		rig2:Destroy()
+	end)
 	try("time stop", function()
 		local fc = cctx.fighter
 		local rig = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)

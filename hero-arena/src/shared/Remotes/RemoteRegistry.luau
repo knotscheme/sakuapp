@@ -98,9 +98,12 @@ local Defs: { [string]: Def } = {
 	-- Attack(わざ, むき, 番号)
 	Attack = { kind = "event", dir = "c2s", args = { A.str(12), A.int(-1, 1), A.int(0, 2 ^ 30) }, rate = { 14, 9 } },
 	Face = { kind = "event", dir = "c2s", args = { A.int(-1, 1) }, rate = { 20, 15 } },
+	-- 空中ジャンプの 見た目（ほかの 人にも 星座を 見せる）
+	AirJump = { kind = "event", dir = "c2s", args = {}, rate = { 8, 4 } },
 
 	-- サーバー → クライアント
 	Swing = { kind = "event", dir = "s2c" }, -- だれかが わざを だした（見た目用）
+	AirJumpFx = { kind = "event", dir = "s2c" }, -- だれかの 空中ジャンプ（見た目用）
 	UltFreeze = { kind = "event", dir = "s2c" }, -- 奥義の 時間停止
 	Emote = { kind = "event", dir = "s2c" }, -- だれかの ちょうはつ・スタンプ
 	GachaNews = { kind = "event", dir = "s2c" }, -- だれかが ★5 を 当てた

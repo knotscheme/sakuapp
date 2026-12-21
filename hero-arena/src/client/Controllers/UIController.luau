@@ -28,6 +28,7 @@ local TOUCH = UserInputService.TouchEnabled and not UserInputService.KeyboardEna
 
 local ERR = {
 	STAGE_LOCKED = "まえの ステージを クリアしよう",
+	CHAPTER_LOCKED = "ガチャで この キャラを 手に入れると あそべるよ",
 	BAD_STAGE = "その ステージは ないよ",
 	FULL = "いまは こんでいるよ。すこし まってね",
 	IN_MATCH = "しあい中は できないよ",
@@ -480,7 +481,21 @@ end
 
 -- もっている タイプ（ほかは ロック）
 function UI:setOwnedJobs(owned: { [string]: boolean })
+	local prev = self.ownedSnap
+	self.ownedSnap = table.clone(owned)
 	self.ownedJobs = owned
+	-- ガチャの 目玉キャラを もっていれば その 章が ふえる
+	for cid, t in self.storyTabs or {} do
+		if t.gacha then
+			t.btn.Visible = owned[cid] == true
+			if prev and owned[cid] and not prev[cid] then
+				local jc = JobConfig.get(cid)
+				task.delay(1.5, function()
+					self:notice(("ストーリーに「%s編」が ついか！"):format(jc and jc.Name or cid), Art.UI.ic.story)
+				end)
+			end
+		end
+	end
 	for jid, c in self.jobCards do
 		local locked = owned[jid] ~= true
 		c.locked = locked
@@ -1232,7 +1247,7 @@ function UI:_buildStory()
 	self.storyTabs = {}
 	for i, c in StoryConfig.List do
 		local jc = JobConfig.get(c.Id)
-		local t = new("TextButton", { Size = UDim2.new(1, 0, 0, 92), BackgroundColor3 = jc and jc.Color:Lerp(Color3.new(0, 0, 0), 0.5) or PURPLE, Text = "", AutoButtonColor = true, LayoutOrder = i, ZIndex = 43 }, tabs)
+		local t = new("TextButton", { Size = UDim2.new(1, 0, 0, 80), Visible = not c.Gacha, BackgroundColor3 = jc and jc.Color:Lerp(Color3.new(0, 0, 0), 0.5) or PURPLE, Text = "", AutoButtonColor = true, LayoutOrder = i, ZIndex = 43 }, tabs)
 		corner(t, 12)
 		local st = stroke(t, 3)
 		image(t, Art.Type[c.Id] or "", { Size = UDim2.fromOffset(60, 60), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 6, 0.5, 0), ZIndex = 44 })
@@ -1248,7 +1263,12 @@ function UI:_buildStory()
 			self.storySel = nil
 			self:_showChapter(c.Id)
 		end)
-		self.storyTabs[c.Id] = { btn = t, stroke = st, prog = prog, fill = fill }
+		if c.Gacha then
+			-- ガチャの 目玉キャラの 章
+			local star = label(t, { Size = UDim2.fromOffset(44, 20), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -4, 0, 4), Text = "★5", Font = EN, TextColor3 = YELLOW, Rotation = 8, ZIndex = 46 })
+			star.TextStrokeTransparency = 0
+		end
+		self.storyTabs[c.Id] = { btn = t, stroke = st, prog = prog, fill = fill, gacha = c.Gacha }
 	end
 	-- 右：章の なまえ
 	local right = new("Frame", { Size = UDim2.new(1, -226, 1, -16), Position = UDim2.fromOffset(218, 8), BackgroundTransparency = 1, ZIndex = 42 }, body)
@@ -1274,11 +1294,11 @@ function UI:_buildStory()
 		corner(rw, 8)
 		stroke(rw, 2, YELLOW)
 		local rwImg = image(rw, "", { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(4, 4), ZIndex = 44 })
-		label(rw, { Size = UDim2.new(1, -40, 1, -10), Position = UDim2.fromOffset(38, 5), Text = "なかま", Font = JP2, TextColor3 = YELLOW, ZIndex = 44 })
+		local rwText = label(rw, { Size = UDim2.new(1, -40, 1, -10), Position = UDim2.fromOffset(38, 5), Text = "なかま", Font = JP2, TextColor3 = YELLOW, ZIndex = 44 })
 		n.Activated:Connect(function()
 			self:_selectStage(i)
 		end)
-		self.storyNodes[i] = { btn = n, stroke = st, num = num, mark = mark, rw = rw, rwImg = rwImg }
+		self.storyNodes[i] = { btn = n, stroke = st, num = num, mark = mark, rw = rw, rwImg = rwImg, rwText = rwText }
 	end
 	-- えらんだ ステージの くわしい 情報
 	local info = new("Frame", { Size = UDim2.new(1, -8, 0, 176), Position = UDim2.new(0, 4, 1, -180), BackgroundColor3 = rgb(14, 8, 26), BackgroundTransparency = 0.1, ZIndex = 42 }, right)
@@ -1379,8 +1399,22 @@ end
 
 function UI:openStory()
 	self.storySel = nil
+	for cid, t in self.storyTabs or {} do
+		if t.gacha then
+			t.btn.Visible = (self.ownedJobs or {})[cid] == true
+		end
+	end
+	local cur = StoryConfig.get(self.storyChapter)
+	if cur and cur.Gacha and not (self.ownedJobs or {})[cur.Id] then
+		self.storyChapter = StoryConfig.List[1].Id
+	end
 	self:open(self.storyWin)
-	self:_showChapter(self.storyChapter or self.ctx.state.job)
+	local want = self.storyChapter or self.ctx.state.job
+	local wc = StoryConfig.get(want)
+	if wc and wc.Gacha and not (self.ownedJobs or {})[wc.Id] then
+		want = StoryConfig.List[1].Id
+	end
+	self:_showChapter(want)
 end
 
 function UI:_showChapter(id: string)
@@ -1397,7 +1431,12 @@ function UI:_showChapter(id: string)
 		local jc = JobConfig.get(jid)
 		names[at] = jc and jc.Name or jid
 	end
-	self.storySub.Text = ("ステージ3で %s、ステージ7で %s が なかまに なる！"):format(names[3] or "?", names[7] or "?")
+	if c.Gacha then
+		local b = c.Bonus or {}
+		self.storySub.Text = ("★5 キャラの とくべつ ストーリー！ ステージ3で +%d、ステージ7で +%d コイン"):format(b[3] or 0, b[7] or 0)
+	else
+		self.storySub.Text = ("ステージ3で %s、ステージ7で %s が なかまに なる！"):format(names[3] or "?", names[7] or "?")
+	end
 	self.storyRail.Size = UDim2.fromScale(math.clamp(done / 6, 0, 1), 1)
 	for i = 1, 7 do
 		local n = self.storyNodes[i]
@@ -1407,10 +1446,16 @@ function UI:_showChapter(id: string)
 		n.mark.Visible = cleared
 		n.num.TextTransparency = open and 0 or 0.55
 		local u = c.Unlock[i]
-		n.rw.Visible = u ~= nil
+		local bonus = c.Bonus and c.Bonus[i]
+		n.rw.Visible = u ~= nil or bonus ~= nil
 		if u then
 			n.rwImg.Image = Art.Type[u] or ""
 			n.rwImg.ImageColor3 = cleared and Color3.new(1, 1, 1) or rgb(40, 35, 55)
+			n.rwText.Text = "なかま"
+		elseif bonus then
+			n.rwImg.Image = Art.Icon.coin
+			n.rwImg.ImageColor3 = cleared and rgb(120, 110, 140) or Color3.new(1, 1, 1)
+			n.rwText.Text = "+" .. bonus
 		end
 	end
 	self:_selectStage(self.storySel or math.min(7, done + 1), true)
@@ -1455,6 +1500,8 @@ function UI:_selectStage(i: number, quiet: boolean?)
 		self.storyReward.Text = "クリアずみ（もう一度 あそべるよ）"
 	elseif uj then
 		self.storyReward.Text = ("クリアで %s が なかまに！"):format(uj.Name)
+	elseif c.Bonus and c.Bonus[i] then
+		self.storyReward.Text = ("クリアで ボーナス +%d コイン！"):format(c.Bonus[i] + StoryConfig.Reward.First)
 	else
 		self.storyReward.Text = "はじめての クリアで コイン"
 	end

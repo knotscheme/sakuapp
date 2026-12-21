@@ -300,21 +300,83 @@ function FX:dash(model: Model?, dir: number)
 	self:play("swing", 1.45, 0.55)
 end
 
--- ふわふわ ジャンプ：足もとに 星の けむりの わ
-function FX:floatPuff(model: Model?, color: Color3)
+-- 星座ステップ：空中ジャンプの たびに 足もとに 星を のこし、まえの 星と 光の 線で つなぐ
+local STAR_LIFE, STAR_LINK = 1.6, 1.4
+local function neon(size: Vector3, cf: CFrame, color: Color3, folder: Instance): Part
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Material = Enum.Material.Neon
+	p.Color = color
+	p.Size = size
+	p.CFrame = cf
+	p.Parent = folder
+	return p
+end
+
+function FX:starStep(model: Model?, color: Color3)
 	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not root then
+	if not model or not root then
 		return
 	end
-	local feet = root.Position + Vector3.new(0, -2.8, 0.6)
-	local ring = part(Vector3.new(0.2, 1.2, 1.2), CFrame.new(feet) * CFrame.Angles(0, math.rad(90), 0), color, Enum.PartType.Cylinder)
-	ring.Material = Enum.Material.Neon
-	ring.Transparency = 0.25
-	ring.Parent = self.folder
-	TweenService:Create(ring, TweenInfo.new(0.3), { Size = Vector3.new(0.2, 5.5, 5.5), Transparency = 1 }):Play()
-	Debris:AddItem(ring, 0.35)
-	burst(feet, Color3.fromRGB(255, 240, 180), 10, 16, 0.8)
-	burst(feet, color, 8, 12, 1)
+	local now = os.clock()
+	local pos = root.Position + Vector3.new(0, -2.9, 1.2)
+	local white = Color3.new(1, 1, 1)
+	local col = color:Lerp(white, 0.45)
+	-- 4本の 光の すじの 星（カメラに むける）
+	local star = Instance.new("Model")
+	star.Parent = self.folder
+	local core = neon(Vector3.new(0.9, 0.9, 0.9), CFrame.new(pos), white, star)
+	core.Shape = Enum.PartType.Ball
+	local rays = {}
+	for i = 0, 3 do
+		local long = i % 2 == 0
+		local r = neon(Vector3.new(0.14, long and 3.2 or 1.8, 0.14), CFrame.new(pos) * CFrame.Angles(0, 0, math.rad(i * 45)), col, star)
+		table.insert(rays, r)
+	end
+	local light = Instance.new("PointLight")
+	light.Color = color
+	light.Range = 10
+	light.Brightness = 3
+	light.Parent = core
+	-- ぱっと 光って、ゆっくり きえる
+	for _, r in rays do
+		local sz = r.Size
+		r.Size = Vector3.new(sz.X, sz.Y * 1.8, sz.Z)
+		TweenService:Create(r, TweenInfo.new(0.18, Enum.EasingStyle.Quad), { Size = sz }):Play()
+		TweenService:Create(r, TweenInfo.new(STAR_LIFE, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Transparency = 1 }):Play()
+	end
+	TweenService:Create(core, TweenInfo.new(STAR_LIFE, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Transparency = 1, Size = Vector3.new(0.3, 0.3, 0.3) }):Play()
+	TweenService:Create(light, TweenInfo.new(STAR_LIFE), { Brightness = 0 }):Play()
+	Debris:AddItem(star, STAR_LIFE + 0.1)
+	-- まえの 星と つなぐ（星座）
+	self.lastStar = self.lastStar or setmetatable({}, { __mode = "k" }) :: any
+	local prev = self.lastStar[model]
+	if prev and now - prev.t < STAR_LINK then
+		local a, b = prev.p, pos
+		local len = (b - a).Magnitude
+		if len > 0.5 and len < 40 then
+			local line = neon(Vector3.new(0.12, 0.12, 0.1), CFrame.lookAt(a, b), col, self.folder)
+			line.Transparency = 0.15
+			-- 線が 前の 星から のびる
+			TweenService:Create(line, TweenInfo.new(0.12), { Size = Vector3.new(0.12, 0.12, len), CFrame = CFrame.lookAt(a, b) * CFrame.new(0, 0, -len / 2) }):Play()
+			TweenService:Create(line, TweenInfo.new(STAR_LIFE - (now - prev.t) * 0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Transparency = 1 }):Play()
+			Debris:AddItem(line, STAR_LIFE + 0.1)
+		end
+	end
+	self.lastStar[model] = { p = pos, t = now }
+	-- 蹴った しゅんかんの 小さな 光の 波と 星くず
+	local wave = neon(Vector3.new(0.1, 1, 1), CFrame.new(pos) * CFrame.Angles(0, math.rad(90), 0), col, self.folder)
+	wave.Shape = Enum.PartType.Cylinder
+	wave.Transparency = 0.3
+	TweenService:Create(wave, TweenInfo.new(0.25), { Size = Vector3.new(0.1, 4.5, 4.5), Transparency = 1 }):Play()
+	Debris:AddItem(wave, 0.3)
+	burst(pos, col, 6, 14, 0.6)
+	self:play("zap", 1.8, 0.35)
+	self:play("jump", 1.35, 0.4)
 end
 
 -- ダッシュ中の ざんぞう（タイプの 色）

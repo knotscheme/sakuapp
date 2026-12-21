@@ -7,7 +7,8 @@ local StoryConfig = {}
 export type Line = { Who: string, Text: string }
 export type Foe = { Job: string, Skill: number, Stocks: number, Boss: boolean? }
 export type Stage = { Title: string, Stage: string, Foes: { Foe }, Lines: { Line }, Win: string }
-export type Chapter = { Id: string, Title: string, Sub: string, Unlock: { [number]: string }, Stages: { Stage } }
+export type Chapter = { Id: string, Title: string, Sub: string, Unlock: { [number]: string }, Stages: { Stage }, Gacha: boolean?, Bonus: { [number]: number }? }
+-- Gacha = true … ガチャの 目玉キャラの 章。そのキャラを もっている 人だけ あそべる（Bonus … クリアで もらえる コイン）
 
 -- プレイヤーの ストック（たくさん）と、NPC の ダメージ（ひかえめ）
 StoryConfig.PlayerStocks = 4
@@ -252,6 +253,166 @@ StoryConfig.List = {
 					{ Who = ME, Text = "あらしの 中心を 引きよせる！" },
 				},
 				Win = "ウインド「…しずかな 風が もどった。ありがとう。わたしも なかまよ」",
+			},
+		},
+	},
+	{
+		Id = "galaxy",
+		Title = "ギャラクシー編",
+		Sub = "星くずの めざめ",
+		Gacha = true,
+		Unlock = {},
+		Bonus = { [3] = 60, [7] = 150 },
+		Stages = {
+			{
+				Title = "星を よぶ 実験",
+				Stage = "lab",
+				Foes = { { Job = "magnet", Skill = 0.12, Stocks = 1 } },
+				Lines = {
+					{ Who = ME, Text = "体の 中で 星が まわってる…これが ぼくの 変異？" },
+					{ Who = DR, Text = "うちゅうの 力を やどした 実験体か。すばらしい！ はなすな、マグネ兵！" },
+				},
+				Win = "この 力なら どこへでも とんで いける！",
+			},
+			{
+				Title = "むじゅうりょく ブロック",
+				Stage = "lab",
+				Foes = { { Job = "wind", Skill = 0.15, Stocks = 1 } },
+				Lines = {
+					{ Who = "ウィンド兵", Text = "ふわふわ 浮いても 風で ふきとばして やる！" },
+					{ Who = ME, Text = "風より 速く 空を かけるさ！" },
+				},
+				Win = "上の 階で 星の 光が もれてる…",
+			},
+			{
+				Title = "天体ドーム",
+				Stage = "roof",
+				Foes = { { Job = "ice", Skill = 0.18, Stocks = 1, Boss = true } },
+				Lines = {
+					{ Who = "アイス", Text = "ここは 星を 見る へや。かってに 入る 子は こおらせるわ。" },
+					{ Who = ME, Text = "ぼくも 星が すきなんだ。たたかいたく ないけど…！" },
+				},
+				Win = "アイス「星が すきな 人に わるい人は いないわね。道を あけるわ」",
+			},
+			{
+				Title = "いん石の 雨",
+				Stage = "roof",
+				Foes = { { Job = "rock", Skill = 0.2, Stocks = 1 } },
+				Lines = {
+					{ Who = "ロック兵", Text = "いん石なんか おれの 岩で はじき かえす！" },
+					{ Who = ME, Text = "なら もっと 大きい 星を おとそうか！" },
+				},
+				Win = "ドームの 下に ひみつの ゲートが ある…",
+			},
+			{
+				Title = "うちゅうゲート",
+				Stage = "mine",
+				Foes = { { Job = "volt", Skill = 0.2, Stocks = 1 }, { Job = "slime", Skill = 0.15, Stocks = 1 } },
+				Lines = {
+					{ Who = DR, Text = "ゲートを ひらけば うちゅうの 力は わしの もの。じゃまさせるな！" },
+					{ Who = ME, Text = "その 力は だれの ものでも ない！" },
+				},
+				Win = "ゲートの 先から つめたい かげが のびて くる…",
+			},
+			{
+				Title = "まっくらな 回ろう",
+				Stage = "mine",
+				Foes = { { Job = "beast", Skill = 0.22, Stocks = 2 } },
+				Lines = {
+					{ Who = "ビースト兵", Text = "くらやみは おれの なわばりだ！" },
+					{ Who = ME, Text = "星の 光で てらして やる！" },
+				},
+				Win = "かげの 中から もう ひとりの ★5 が あらわれた！",
+			},
+			{
+				Title = "星と かげ",
+				Stage = "roof",
+				Foes = { { Job = "shadow", Skill = 0.3, Stocks = 2, Boss = true } },
+				Lines = {
+					{ Who = "シャドウ", Text = "光の ミュータントか。おまえが いると おれの かげが うすくなる。" },
+					{ Who = ME, Text = "光と かげは いっしょに あるものさ。しょうぶだ！" },
+				},
+				Win = "シャドウ「…いい 光だ。ヌルを とめるまで、となりで 見ていてやる」",
+			},
+		},
+	},
+	{
+		Id = "shadow",
+		Title = "シャドウ編",
+		Sub = "かげの しんじつ",
+		Gacha = true,
+		Unlock = {},
+		Bonus = { [3] = 60, [7] = 150 },
+		Stages = {
+			{
+				Title = "かげから 生まれた",
+				Stage = "lab",
+				Foes = { { Job = "slime", Skill = 0.12, Stocks = 1 } },
+				Lines = {
+					{ Who = ME, Text = "…おれの かげが、かってに うごく。" },
+					{ Who = DR, Text = "かげの 実験体が にげたぞ！ ライトを つけろ！" },
+				},
+				Win = "ライトなど いらない。かげが 道を おしえて くれる。",
+			},
+			{
+				Title = "まよなかの ろうか",
+				Stage = "lab",
+				Foes = { { Job = "volt", Skill = 0.15, Stocks = 1 } },
+				Lines = {
+					{ Who = "ボルト兵", Text = "でんきで てらせば かげなんか きえるぜ！" },
+					{ Who = ME, Text = "光が つよいほど かげも こくなる。" },
+				},
+				Win = "記録室に おれの ひみつが ある…",
+			},
+			{
+				Title = "きろく室",
+				Stage = "mine",
+				Foes = { { Job = "plant", Skill = 0.18, Stocks = 1, Boss = true } },
+				Lines = {
+					{ Who = "プラント", Text = "ここの ファイルは わたしが まもってるの。かえって！" },
+					{ Who = ME, Text = "おれが だれなのか、しるまでは かえれない。" },
+				},
+				Win = "プラント「…あなたも わすれさせられたのね。いっしょに しらべましょ」",
+			},
+			{
+				Title = "けされた ファイル",
+				Stage = "mine",
+				Foes = { { Job = "magnet", Skill = 0.2, Stocks = 1 } },
+				Lines = {
+					{ Who = "マグネ兵", Text = "ファイルは わたさない！ ひきよせて とじこめる！" },
+					{ Who = ME, Text = "かげは つかめないぞ。" },
+				},
+				Win = "ファイルには「実験体 No.0」…おれは さいしょの ミュータントだった。",
+			},
+			{
+				Title = "かげの 町",
+				Stage = "roof",
+				Foes = { { Job = "flame", Skill = 0.2, Stocks = 1 }, { Job = "ice", Skill = 0.15, Stocks = 1 } },
+				Lines = {
+					{ Who = DR, Text = "No.0 め、思い出したか。もう いちど ねむらせて やる！" },
+					{ Who = ME, Text = "もう だれにも あやつられない。" },
+				},
+				Win = "夜空に 星が ひとつ、こちらへ おちて くる…",
+			},
+			{
+				Title = "あらしの 屋上",
+				Stage = "roof",
+				Foes = { { Job = "wind", Skill = 0.22, Stocks = 2 } },
+				Lines = {
+					{ Who = "ウィンド兵", Text = "かげごと ふきとばして やる！" },
+					{ Who = ME, Text = "かげは 風では きえない。" },
+				},
+				Win = "星の 光を まとった ミュータントが まっている。",
+			},
+			{
+				Title = "かげと 星",
+				Stage = "roof",
+				Foes = { { Job = "galaxy", Skill = 0.3, Stocks = 2, Boss = true } },
+				Lines = {
+					{ Who = "ギャラクシー", Text = "きみが No.0？ ヌルの 計画を しってるなら、ぼくに 力を 見せて！" },
+					{ Who = ME, Text = "いいだろう。かげの 力、見せて やる。" },
+				},
+				Win = "ギャラクシー「すごい…！ きみと いっしょなら ヌルに かてる。行こう！」",
 			},
 		},
 	},

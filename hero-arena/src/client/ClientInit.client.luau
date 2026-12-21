@@ -437,6 +437,15 @@ net:on("Swing", function(info: any)
 	end
 end)
 
+net:on("AirJumpFx", function(info: any)
+	local m = ctx.cam:modelOf(info.id)
+	local jc = JobConfig.get(info.job)
+	if m and jc then
+		ctx.fx:starStep(m, jc.Color)
+		Pose.play(m, "kick", 0.03, 0.12, 0.22)
+	end
+end)
+
 net:on("HitFx", function(info: any)
 	ctx.fx:hit(info, info.victim == myId or info.attacker == myId)
 end)

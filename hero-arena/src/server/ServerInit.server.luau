@@ -102,6 +102,11 @@ match = MatchService.new({
 				p.Story[c.Id] = st.stage
 				res.first = true
 				res.coins += StoryConfig.Reward.First
+				local bonus = c.Bonus and c.Bonus[st.stage]
+				if bonus then
+					res.coins += bonus
+					res.bonus = bonus
+				end
 				local u = c.Unlock[st.stage]
 				if u and not p.OwnedJobs[u] then
 					p.OwnedJobs[u] = true
@@ -394,6 +399,10 @@ net:on("StoryStart", function(plr, chapterId: string, n: number)
 	if not c or not st then
 		return { ok = false, err = "BAD_STAGE" }
 	end
+	-- ガチャの 目玉キャラの 章は、その キャラを もっている 人だけ
+	if c.Gacha and not p.OwnedJobs[c.Id] then
+		return { ok = false, err = "CHAPTER_LOCKED" }
+	end
 	if (p.Story[c.Id] or 0) + 1 < n then
 		return { ok = false, err = "STAGE_LOCKED" }
 	end
@@ -667,6 +676,22 @@ end
 net:on("DoEmote", function(plr, id: string)
 	local ok, why = fighters:emote(plr, id)
 	return { ok = ok, err = why }
+end)
+
+-- 空中ジャンプの 見た目を ほかの 人へ（ふわふわ タイプだけ）
+net:on("AirJump", function(plr)
+	local f = fighters:get(plr)
+	local jc = f and JobConfig.get(f.job)
+	if not f or not jc or not jc.Float or f.dead then
+		return
+	end
+	local list = {}
+	for _, p in fighters:viewers(f.arena) do
+		if p ~= plr then
+			table.insert(list, p)
+		end
+	end
+	net:fireList(list, "AirJumpFx", { id = f.id, job = f.job })
 end)
 
 net:on("Attack", function(plr, key: string, facing: number, seq: number)
