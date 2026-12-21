@@ -44,6 +44,22 @@ export type Job = {
 	AirJumpVel: number?, -- 空中ジャンプの 上むき速度（なければ DoubleJump）
 	Float: number?, -- ふわふわ：これより 速く おちない（早おちは べつ）
 	Unlock: string?,
+	Style: string?, -- 弱こうげきの スタイル（JobConfig.Styles の キー）
+}
+
+-- 弱こうげき（attack / attack2 / attack3）の うごきの タイプ。カードに 名前が でる
+JobConfig.Styles = {
+	claw = { Name = "ツメ", Color = Color3.fromRGB(70, 170, 255) },
+	blast = { Name = "遠距離", Color = Color3.fromRGB(255, 130, 40) },
+	power = { Name = "パワー", Color = Color3.fromRGB(230, 60, 80) },
+	whip = { Name = "ムチ", Color = Color3.fromRGB(70, 190, 90) },
+	brute = { Name = "怪力", Color = Color3.fromRGB(160, 110, 60) },
+	thrust = { Name = "つき", Color = Color3.fromRGB(120, 210, 240) },
+	speed = { Name = "スピード", Color = Color3.fromRGB(240, 200, 30) },
+	stretch = { Name = "のびる", Color = Color3.fromRGB(240, 110, 190) },
+	kick = { Name = "けり", Color = Color3.fromRGB(60, 200, 170) },
+	star = { Name = "遠距離", Color = Color3.fromRGB(150, 110, 255) },
+	ninja = { Name = "忍び", Color = Color3.fromRGB(130, 60, 200) },
 }
 
 JobConfig.MoveKeys = { "attack", "attack2", "attack3", "side", "up", "special", "special2", "special3", "recover", "ult" }
@@ -68,6 +84,7 @@ JobConfig.Ult = { Max = 100, PerDamageDealt = 0.7, PerDamageTaken = 0.4, Freeze 
 JobConfig.List = {
 	{
 		Id = "beast",
+		Style = "claw",
 		AirJumps = 2,
 		Name = "ビースト",
 		Icon = "🐾",
@@ -91,6 +108,7 @@ JobConfig.List = {
 	},
 	{
 		Id = "flame",
+		Style = "blast",
 		Name = "フレイム",
 		Icon = "🔥",
 		Desc = "炎の変異。はなれて火の玉、近づかれたら大爆発。必殺長押しでタメ攻撃",
@@ -114,6 +132,7 @@ JobConfig.List = {
 	},
 	{
 		Id = "magnet",
+		Style = "power",
 		Name = "マグネット",
 		Icon = "🧲",
 		Desc = "磁力の変異。相手を引きよせて、はじき飛ばす",
@@ -122,8 +141,8 @@ JobConfig.List = {
 		Speed = 0.98,
 		Stats = { Power = 4, Speed = 3, Weight = 4 },
 		Moves = {
-			attack = { Name = "マグネパンチ", Startup = 0.07, Active = 0.08, Recovery = 0.16, Damage = 4, Base = 20, Growth = 14, Angle = 32, Hit = { X = 2.8, Y = 0.6, R = 2.3 }, Fx = "punch" },
-			attack2 = { Name = "マグネストレート", Startup = 0.07, Active = 0.08, Recovery = 0.18, Damage = 5, Base = 22, Growth = 16, Angle = 30, Hit = { X = 3, Y = 0.6, R = 2.4 }, Fx = "punch2" },
+			attack = { Name = "マグネパンチ", Startup = 0.07, Active = 0.08, Recovery = 0.16, Damage = 4, Base = 20, Growth = 14, Angle = 32, Hit = { X = 2.8, Y = 0.6, R = 2.3 }, Fx = "hook" },
+			attack2 = { Name = "マグネストレート", Startup = 0.07, Active = 0.08, Recovery = 0.18, Damage = 5, Base = 22, Growth = 16, Angle = 30, Hit = { X = 3, Y = 0.6, R = 2.4 }, Fx = "straightPow" },
 			attack3 = { Name = "マグネキック", Startup = 0.1, Active = 0.12, Recovery = 0.3, Damage = 8, Base = 30, Growth = 58, Angle = 36, Hit = { X = 3.3, Y = 0.2, R = 2.8 }, Lunge = 10, Fx = "kick" },
 			special2 = { Name = "マグネスマッシュ", Startup = 0.13, Active = 0.12, Recovery = 0.32, Damage = 11, Base = 32, Growth = 65, Angle = 60, Hit = { X = 3, Y = 0.5, R = 3.2 }, Lunge = 20, Heavy = true, Fx = "smash" },
 			special3 = { Name = "フル反発", Startup = 0.22, Active = 0.12, Recovery = 0.45, Damage = 15, Base = 44, Growth = 105, Angle = 25, Hit = { X = 4, Y = 0.5, R = 4 }, Heavy = true, Fx = "bigRepel" },
@@ -137,6 +156,7 @@ JobConfig.List = {
 	},
 	{
 		Id = "plant",
+		Style = "whip",
 		Name = "プラント",
 		Icon = "",
 		Desc = "植物の変異。ツタが長くのびて、はなれた相手もつかまえる",
@@ -148,9 +168,9 @@ JobConfig.List = {
 		Locked = true,
 		Unlock = "ビーストのストーリー3をクリア",
 		Moves = {
-			attack = { Name = "ツタ ムチ", Startup = 0.09, Active = 0.1, Recovery = 0.18, Damage = 4, Base = 20, Growth = 15, Angle = 32, Hit = { X = 4, Y = 0.5, R = 2.6 }, Fx = "slash" },
-			attack2 = { Name = "ツタムチ・返し", Startup = 0.08, Active = 0.1, Recovery = 0.2, Damage = 4, Base = 20, Growth = 15, Angle = 30, Hit = { X = 4, Y = 0.5, R = 2.6 }, Fx = "slash2" },
-			attack3 = { Name = "葉っぱげり", Startup = 0.1, Active = 0.12, Recovery = 0.3, Damage = 7, Base = 30, Growth = 55, Angle = 38, Hit = { X = 3.4, Y = 0.5, R = 2.9 }, Lunge = 10, Fx = "kick" },
+			attack = { Name = "ツタ ムチ", Startup = 0.09, Active = 0.1, Recovery = 0.18, Damage = 4, Base = 20, Growth = 15, Angle = 32, Hit = { X = 4, Y = 0.5, R = 2.6 }, Fx = "whip" },
+			attack2 = { Name = "ツタムチ・返し", Startup = 0.08, Active = 0.1, Recovery = 0.2, Damage = 4, Base = 20, Growth = 15, Angle = 30, Hit = { X = 4, Y = 0.5, R = 2.6 }, Fx = "whip2" },
+			attack3 = { Name = "葉っぱげり", Startup = 0.1, Active = 0.12, Recovery = 0.3, Damage = 7, Base = 30, Growth = 55, Angle = 38, Hit = { X = 3.4, Y = 0.5, R = 2.9 }, Lunge = 10, Fx = "sweep" },
 			side = { Name = "ローズ ウィップ", Startup = 0.22, Active = 0.12, Recovery = 0.38, Damage = 13, Base = 36, Growth = 92, Angle = 35, Hit = { X = 5, Y = 0.5, R = 3.2 }, Heavy = true, Fx = "bigRepel" },
 			up = { Name = "ツタ アッパー", Startup = 0.12, Active = 0.14, Recovery = 0.26, Damage = 9, Base = 32, Growth = 72, Angle = 88, Hit = { X = 0.8, Y = 3.6, R = 3 }, Fx = "slashUp" },
 			special = { Name = "ツタ キャッチ", Startup = 0.16, Active = 0.16, Recovery = 0.26, Damage = 3, Base = 46, Growth = 0, Angle = 170, Hit = { X = 10, Y = 0.5, R = 4.2 }, PullTo = 3, Fx = "pull" },
@@ -162,6 +182,7 @@ JobConfig.List = {
 	},
 	{
 		Id = "rock",
+		Style = "brute",
 		Name = "ロック",
 		Icon = "",
 		Desc = "岩の変異。重くて飛ばされにくい。一発がとにかく重い。必殺長押しでタメ攻撃",
@@ -173,8 +194,8 @@ JobConfig.List = {
 		Locked = true,
 		Unlock = "ビーストのストーリー7をクリア",
 		Moves = {
-			attack = { Name = "岩パンチ", Startup = 0.1, Active = 0.1, Recovery = 0.22, Damage = 6, Base = 24, Growth = 18, Angle = 32, Hit = { X = 2.9, Y = 0.5, R = 2.4 }, Fx = "punch" },
-			attack2 = { Name = "岩ストレート", Startup = 0.1, Active = 0.1, Recovery = 0.24, Damage = 6, Base = 24, Growth = 18, Angle = 30, Hit = { X = 3, Y = 0.5, R = 2.5 }, Fx = "punch2" },
+			attack = { Name = "岩パンチ", Startup = 0.1, Active = 0.1, Recovery = 0.22, Damage = 6, Base = 24, Growth = 18, Angle = 32, Hit = { X = 2.9, Y = 0.5, R = 2.4 }, Fx = "haymaker" },
+			attack2 = { Name = "岩 うらけん", Startup = 0.1, Active = 0.1, Recovery = 0.24, Damage = 6, Base = 24, Growth = 18, Angle = 30, Hit = { X = 3, Y = 0.5, R = 2.5 }, Fx = "backhand" },
 			attack3 = { Name = "ロック ハンマー", Startup = 0.14, Active = 0.12, Recovery = 0.36, Damage = 10, Base = 34, Growth = 62, Angle = 55, Hit = { X = 3, Y = 0.5, R = 3 }, Heavy = true, Fx = "smash" },
 			side = { Name = "ボルダー タックル", Startup = 0.24, Active = 0.16, Recovery = 0.42, Damage = 16, Base = 40, Growth = 98, Angle = 35, Hit = { X = 3, Y = 0.5, R = 3 }, Lunge = 40, Heavy = true, Fx = "dash" },
 			up = { Name = "岩つき上げ", Startup = 0.14, Active = 0.12, Recovery = 0.3, Damage = 11, Base = 34, Growth = 78, Angle = 88, Hit = { X = 1, Y = 3, R = 2.9 }, Fx = "punchUp" },
@@ -188,6 +209,7 @@ JobConfig.List = {
 	},
 	{
 		Id = "ice",
+		Style = "thrust",
 		Name = "アイス",
 		Icon = "",
 		Desc = "氷の変異。とがった氷を飛ばす。遠くからじわじわ攻める",
@@ -199,9 +221,9 @@ JobConfig.List = {
 		Locked = true,
 		Unlock = "フレイムのストーリー3をクリア",
 		Moves = {
-			attack = { Name = "つらら つき", Startup = 0.08, Active = 0.08, Recovery = 0.18, Damage = 4, Base = 20, Growth = 14, Angle = 32, Hit = { X = 3, Y = 0.5, R = 2.4 }, Fx = "punch" },
-			attack2 = { Name = "つらら ぎり", Startup = 0.08, Active = 0.1, Recovery = 0.2, Damage = 4, Base = 20, Growth = 15, Angle = 30, Hit = { X = 3.2, Y = 0.5, R = 2.5 }, Fx = "slash2" },
-			attack3 = { Name = "アイス キック", Startup = 0.1, Active = 0.12, Recovery = 0.3, Damage = 7, Base = 30, Growth = 55, Angle = 38, Hit = { X = 3.4, Y = 0.5, R = 2.9 }, Fx = "kickSpin" },
+			attack = { Name = "つらら つき", Startup = 0.08, Active = 0.08, Recovery = 0.18, Damage = 4, Base = 20, Growth = 14, Angle = 32, Hit = { X = 3, Y = 0.5, R = 2.4 }, Fx = "thrust" },
+			attack2 = { Name = "つらら つきあげ", Startup = 0.08, Active = 0.1, Recovery = 0.2, Damage = 4, Base = 20, Growth = 15, Angle = 30, Hit = { X = 3.2, Y = 0.5, R = 2.5 }, Fx = "thrustUp" },
+			attack3 = { Name = "アイス スライド", Startup = 0.1, Active = 0.12, Recovery = 0.3, Damage = 7, Base = 30, Growth = 55, Angle = 38, Hit = { X = 3.4, Y = 0.5, R = 2.9 }, Fx = "slideKick" },
 			side = { Name = "氷河ブラスト", Startup = 0.24, Active = 0.1, Recovery = 0.38, Damage = 13, Base = 36, Growth = 92, Angle = 38, Hit = { X = 4.5, Y = 0.5, R = 3.2 }, Heavy = true, Fx = "burst" },
 			up = { Name = "氷の柱", Startup = 0.14, Active = 0.12, Recovery = 0.28, Damage = 9, Base = 30, Growth = 74, Angle = 90, Hit = { X = 0, Y = 4, R = 3.2 }, Fx = "pillar" },
 			special = { Name = "アイス シャード", Startup = 0.16, Active = 0, Recovery = 0.28, Damage = 7, Base = 24, Growth = 32, Angle = 25, Proj = { Speed = 90, Life = 0.9, Radius = 1.6 }, Link = true, Fx = "fireball" },
@@ -213,6 +235,7 @@ JobConfig.List = {
 	},
 	{
 		Id = "volt",
+		Style = "speed",
 		AirJumps = 2,
 		Name = "ボルト",
 		Icon = "",
@@ -225,9 +248,9 @@ JobConfig.List = {
 		Locked = true,
 		Unlock = "フレイムのストーリー7をクリア",
 		Moves = {
-			attack = { Name = "電げきジャブ", Startup = 0.06, Active = 0.08, Recovery = 0.15, Damage = 4, Base = 20, Growth = 13, Angle = 32, Hit = { X = 2.8, Y = 0.5, R = 2.3 }, Fx = "punch" },
-			attack2 = { Name = "電げきストレート", Startup = 0.06, Active = 0.08, Recovery = 0.16, Damage = 4, Base = 20, Growth = 14, Angle = 30, Hit = { X = 3, Y = 0.5, R = 2.4 }, Fx = "punch2" },
-			attack3 = { Name = "いなずま げり", Startup = 0.09, Active = 0.12, Recovery = 0.28, Damage = 7, Base = 30, Growth = 55, Angle = 40, Hit = { X = 3.3, Y = 0.5, R = 2.8 }, Lunge = 14, Fx = "flameKick" },
+			attack = { Name = "電げきジャブ", Startup = 0.06, Active = 0.08, Recovery = 0.15, Damage = 4, Base = 20, Growth = 13, Angle = 32, Hit = { X = 2.8, Y = 0.5, R = 2.3 }, Fx = "jabQuick" },
+			attack2 = { Name = "電げきエルボー", Startup = 0.06, Active = 0.08, Recovery = 0.16, Damage = 4, Base = 20, Growth = 14, Angle = 30, Hit = { X = 3, Y = 0.5, R = 2.4 }, Fx = "elbow" },
+			attack3 = { Name = "いなずま ひざげり", Startup = 0.09, Active = 0.12, Recovery = 0.28, Damage = 7, Base = 30, Growth = 55, Angle = 40, Hit = { X = 3.3, Y = 0.5, R = 2.8 }, Lunge = 14, Fx = "knee" },
 			side = { Name = "ボルト タックル", Startup = 0.18, Active = 0.16, Recovery = 0.36, Damage = 12, Base = 34, Growth = 88, Angle = 32, Hit = { X = 2.5, Y = 0.5, R = 2.8 }, Lunge = 70, Heavy = true, Fx = "dash" },
 			up = { Name = "サンダー アッパー", Startup = 0.1, Active = 0.12, Recovery = 0.24, Damage = 9, Base = 32, Growth = 72, Angle = 88, Hit = { X = 1.2, Y = 3, R = 2.8 }, Fx = "punchUp" },
 			special = { Name = "スパーク ダッシュ", Startup = 0.12, Active = 0.18, Recovery = 0.32, Damage = 9, Base = 30, Growth = 55, Angle = 30, Hit = { X = 2.5, Y = 0.5, R = 2.8 }, Lunge = 60, Link = true, Fx = "dash" },
@@ -240,6 +263,7 @@ JobConfig.List = {
 	},
 	{
 		Id = "slime",
+		Style = "stretch",
 		Name = "スライム",
 		Icon = "",
 		Desc = "ねばねばの変異。のびる腕でつかまえ、ベトベト玉でぶつける",
@@ -251,9 +275,9 @@ JobConfig.List = {
 		Locked = true,
 		Unlock = "マグネットのストーリー3をクリア",
 		Moves = {
-			attack = { Name = "ぷにぷに パンチ", Startup = 0.08, Active = 0.1, Recovery = 0.2, Damage = 5, Base = 22, Growth = 15, Angle = 32, Hit = { X = 3, Y = 0.5, R = 2.6 }, Fx = "punch" },
-			attack2 = { Name = "びよーん パンチ", Startup = 0.08, Active = 0.1, Recovery = 0.22, Damage = 5, Base = 22, Growth = 16, Angle = 30, Hit = { X = 3.4, Y = 0.5, R = 2.6 }, Fx = "punch2" },
-			attack3 = { Name = "ボヨン キック", Startup = 0.1, Active = 0.12, Recovery = 0.3, Damage = 8, Base = 30, Growth = 56, Angle = 40, Hit = { X = 3.3, Y = 0.5, R = 2.9 }, Fx = "kick" },
+			attack = { Name = "ぷにぷに パンチ", Startup = 0.08, Active = 0.1, Recovery = 0.2, Damage = 5, Base = 22, Growth = 15, Angle = 32, Hit = { X = 3.6, Y = 0.5, R = 2.6 }, Fx = "stretch" },
+			attack2 = { Name = "びよーん パンチ", Startup = 0.08, Active = 0.1, Recovery = 0.22, Damage = 5, Base = 22, Growth = 16, Angle = 30, Hit = { X = 3.9, Y = 0.5, R = 2.6 }, Fx = "stretch2" },
+			attack3 = { Name = "ボヨン キック", Startup = 0.1, Active = 0.12, Recovery = 0.3, Damage = 8, Base = 30, Growth = 56, Angle = 40, Hit = { X = 3.3, Y = 0.5, R = 2.9 }, Fx = "dropKick" },
 			side = { Name = "スライム プレス", Startup = 0.22, Active = 0.12, Recovery = 0.4, Damage = 14, Base = 38, Growth = 94, Angle = 50, Hit = { X = 3.5, Y = 0.5, R = 3.2 }, Lunge = 18, Heavy = true, Fx = "smash" },
 			up = { Name = "ぐにゅっと アッパー", Startup = 0.12, Active = 0.12, Recovery = 0.26, Damage = 10, Base = 32, Growth = 74, Angle = 88, Hit = { X = 1.2, Y = 3, R = 2.9 }, Fx = "punchUp" },
 			special = { Name = "ベトベト玉", Startup = 0.18, Active = 0, Recovery = 0.3, Damage = 8, Base = 26, Growth = 35, Angle = 40, Proj = { Speed = 55, Life = 1.2, Radius = 2.2 }, Fx = "fireball" },
@@ -265,6 +289,7 @@ JobConfig.List = {
 	},
 	{
 		Id = "wind",
+		Style = "kick",
 		AirJumps = 2,
 		Name = "ウインド",
 		Icon = "",
@@ -277,9 +302,9 @@ JobConfig.List = {
 		Locked = true,
 		Unlock = "マグネットのストーリー7をクリア",
 		Moves = {
-			attack = { Name = "風切り", Startup = 0.07, Active = 0.1, Recovery = 0.16, Damage = 4, Base = 20, Growth = 14, Angle = 34, Hit = { X = 3.2, Y = 0.5, R = 2.6 }, Fx = "slash" },
-			attack2 = { Name = "風切り・返し", Startup = 0.07, Active = 0.1, Recovery = 0.18, Damage = 4, Base = 20, Growth = 15, Angle = 32, Hit = { X = 3.2, Y = 0.5, R = 2.6 }, Fx = "slash2" },
-			attack3 = { Name = "せんぷうげり", Startup = 0.09, Active = 0.12, Recovery = 0.28, Damage = 7, Base = 30, Growth = 56, Angle = 40, Hit = { X = 3.4, Y = 0.5, R = 3 }, Fx = "kickSpin" },
+			attack = { Name = "風の ハイキック", Startup = 0.07, Active = 0.1, Recovery = 0.16, Damage = 4, Base = 20, Growth = 14, Angle = 34, Hit = { X = 3.2, Y = 0.5, R = 2.6 }, Fx = "highKick" },
+			attack2 = { Name = "風の よこげり", Startup = 0.07, Active = 0.1, Recovery = 0.18, Damage = 4, Base = 20, Growth = 15, Angle = 32, Hit = { X = 3.2, Y = 0.5, R = 2.6 }, Fx = "sideKick" },
+			attack3 = { Name = "せんぷうげり", Startup = 0.09, Active = 0.12, Recovery = 0.28, Damage = 7, Base = 30, Growth = 56, Angle = 40, Hit = { X = 3.4, Y = 0.5, R = 3 }, Fx = "cycloneKick" },
 			side = { Name = "ガスト ブラスト", Startup = 0.22, Active = 0.1, Recovery = 0.36, Damage = 12, Base = 44, Growth = 96, Angle = 22, Hit = { X = 4.6, Y = 0.5, R = 3.4 }, Heavy = true, Fx = "repel" },
 			up = { Name = "たつまきアッパー", Startup = 0.1, Active = 0.14, Recovery = 0.26, Damage = 9, Base = 32, Growth = 74, Angle = 88, Hit = { X = 0.8, Y = 3.5, R = 3 }, Fx = "slashUp" },
 			-- 必殺の 3段は「おし出す → とどく 風で 追う → 大きな 竜巻で しめ」。0% でも 遠くへ 運ぶ（通常攻撃では 追えない）
@@ -292,6 +317,7 @@ JobConfig.List = {
 	},
 	{
 		Id = "galaxy",
+		Style = "star",
 		-- ふわふわ ジャンプ：空中で 何回も（1回は ひくめ）、ゆっくり おちる
 		AirJumps = 5,
 		AirJumpVel = 40,
@@ -308,9 +334,9 @@ JobConfig.List = {
 		Gacha = true,
 		Unlock = "ガチャ（★5）で手に入る",
 		Moves = {
-			attack = { Name = "スター パンチ", Startup = 0.08, Active = 0.08, Recovery = 0.18, Damage = 4, Base = 20, Growth = 14, Angle = 32, Hit = { X = 3, Y = 0.5, R = 2.4 }, Fx = "punch" },
-			attack2 = { Name = "スター ストレート", Startup = 0.07, Active = 0.08, Recovery = 0.2, Damage = 5, Base = 22, Growth = 16, Angle = 30, Hit = { X = 3.1, Y = 0.5, R = 2.5 }, Fx = "punch2" },
-			attack3 = { Name = "コメット キック", Startup = 0.1, Active = 0.12, Recovery = 0.3, Damage = 8, Base = 30, Growth = 56, Angle = 40, Hit = { X = 3.4, Y = 0.4, R = 2.9 }, Lunge = 12, Fx = "kickSpin" },
+			attack = { Name = "スター スロー", Startup = 0.08, Active = 0.08, Recovery = 0.18, Damage = 4, Base = 20, Growth = 14, Angle = 32, Hit = { X = 3.5, Y = 0.5, R = 2.4 }, Fx = "orbToss" },
+			attack2 = { Name = "スター スロー・返し", Startup = 0.07, Active = 0.08, Recovery = 0.2, Damage = 5, Base = 22, Growth = 16, Angle = 30, Hit = { X = 3.6, Y = 0.5, R = 2.5 }, Fx = "orbToss2" },
+			attack3 = { Name = "メテオ コール", Startup = 0.1, Active = 0.12, Recovery = 0.3, Damage = 8, Base = 30, Growth = 56, Angle = 40, Hit = { X = 3.4, Y = 0.4, R = 2.9 }, Lunge = 12, Fx = "starCall" },
 			side = { Name = "ワープ ストライク", Startup = 0.16, Active = 0.14, Recovery = 0.36, Damage = 13, Base = 36, Growth = 94, Angle = 36, Hit = { X = 2.5, Y = 0.5, R = 3 }, Lunge = 85, Heavy = true, Fx = "dash" },
 			up = { Name = "スター アッパー", Startup = 0.12, Active = 0.12, Recovery = 0.26, Damage = 10, Base = 32, Growth = 74, Angle = 88, Hit = { X = 1, Y = 3.2, R = 3 }, Fx = "punchUp" },
 			special = { Name = "プラネット ショット", Startup = 0.16, Active = 0, Recovery = 0.28, Damage = 7, Base = 26, Growth = 34, Angle = 30, Proj = { Speed = 66, Life = 1.1, Radius = 2 }, Fx = "fireball" },
@@ -322,6 +348,7 @@ JobConfig.List = {
 	},
 	{
 		Id = "shadow",
+		Style = "ninja",
 		Name = "シャドウ",
 		Icon = "",
 		Desc = "影の変異。とても速く、影の分身といっしょに攻める。必殺長押しでタメ攻撃",
@@ -334,9 +361,9 @@ JobConfig.List = {
 		Gacha = true,
 		Unlock = "ガチャ（★5）で手に入る",
 		Moves = {
-			attack = { Name = "影ぎり", Startup = 0.06, Active = 0.08, Recovery = 0.15, Damage = 4, Base = 20, Growth = 13, Angle = 32, Hit = { X = 3, Y = 0.5, R = 2.4 }, Fx = "slash" },
-			attack2 = { Name = "影ぎり・返し", Startup = 0.06, Active = 0.08, Recovery = 0.16, Damage = 4, Base = 20, Growth = 14, Angle = 30, Hit = { X = 3.1, Y = 0.5, R = 2.5 }, Fx = "slash2" },
-			attack3 = { Name = "やみげり", Startup = 0.09, Active = 0.12, Recovery = 0.28, Damage = 7, Base = 30, Growth = 55, Angle = 40, Hit = { X = 3.3, Y = 0.5, R = 2.8 }, Lunge = 14, Fx = "kickSpin" },
+			attack = { Name = "影ぎり", Startup = 0.06, Active = 0.08, Recovery = 0.15, Damage = 4, Base = 20, Growth = 13, Angle = 32, Hit = { X = 3, Y = 0.5, R = 2.4 }, Fx = "ninjaCut" },
+			attack2 = { Name = "影ぎり・返し", Startup = 0.06, Active = 0.08, Recovery = 0.16, Damage = 4, Base = 20, Growth = 14, Angle = 30, Hit = { X = 3.1, Y = 0.5, R = 2.5 }, Fx = "ninjaCut2" },
+			attack3 = { Name = "やみげり", Startup = 0.09, Active = 0.12, Recovery = 0.28, Damage = 7, Base = 30, Growth = 55, Angle = 40, Hit = { X = 3.3, Y = 0.5, R = 2.8 }, Lunge = 14, Fx = "axeKick" },
 			side = { Name = "影つらぬき", Startup = 0.18, Active = 0.16, Recovery = 0.36, Damage = 13, Base = 36, Growth = 92, Angle = 34, Hit = { X = 2.6, Y = 0.5, R = 2.9 }, Lunge = 60, Heavy = true, Fx = "dash" },
 			up = { Name = "シャドウ アッパー", Startup = 0.1, Active = 0.12, Recovery = 0.24, Damage = 9, Base = 32, Growth = 72, Angle = 88, Hit = { X = 1, Y = 3.2, R = 2.9 }, Fx = "slashUp" },
 			special = { Name = "シャドウ ステップ", Startup = 0.1, Active = 0.18, Recovery = 0.3, Damage = 9, Base = 30, Growth = 55, Angle = 30, Hit = { X = 2.5, Y = 0.5, R = 2.8 }, Lunge = 78, Fx = "dash" },

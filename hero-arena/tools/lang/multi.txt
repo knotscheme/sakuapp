@@ -134,3 +134,13 @@ Dr.ヌル || Dr. Null || Dr. Null || Dr. Null || Dr. Null || Dr. Null || Dr. Nul
 マスター || Maestro || Mestre || Master || 마스터 || 大師 || 大师 || มาสเตอร์ || Maître || Meister || Мастер || Usta
 ランキング || Clasificación || Ranking || Peringkat || 랭킹 || 排行榜 || 排行榜 || อันดับ || Classement || Rangliste || Рейтинг || Sıralama
 今シーズンの トップ10 || Top 10 de la temporada || Top 10 da temporada || 10 Teratas Musim Ini || 이번 시즌 TOP 10 || 本季前10名 || 本赛季前10名 || 10 อันดับแรกของซีซัน || Top 10 de la saison || Top 10 der Saison || Топ-10 сезона || Sezonun İlk 10'u
+ツメ || Garra || Garra || Cakar || 발톱 || 利爪 || 利爪 || กรงเล็บ || Griffes || Krallen || Когти || Pençe
+遠距離 || A distancia || À distância || Jarak jauh || 원거리 || 遠距離 || 远程 || ระยะไกล || À distance || Fernkampf || Дальний бой || Uzak menzil
+パワー || Fuerza || Força || Kekuatan || 파워 || 力量 || 力量 || พลัง || Puissance || Kraft || Сила || Güç
+ムチ || Látigo || Chicote || Cambuk || 채찍 || 鞭擊 || 鞭击 || แส้ || Fouet || Peitsche || Кнут || Kırbaç
+怪力 || Fuerza bruta || Força bruta || Tenaga raksasa || 괴력 || 怪力 || 怪力 || พลังมหาศาล || Force brute || Urgewalt || Мощь || Kaba kuvvet
+つき || Estocada || Estocada || Tusukan || 찌르기 || 突刺 || 突刺 || แทง || Estoc || Stoß || Выпад || Hamle
+スピード || Velocidad || Velocidade || Kecepatan || 스피드 || 速度 || 速度 || ความเร็ว || Vitesse || Tempo || Скорость || Hız
+のびる || Elástico || Elástico || Elastis || 늘어나기 || 伸縮 || 伸缩 || ยืดหยุ่น || Élastique || Dehnbar || Растяжка || Esnek
+けり || Patadas || Chutes || Tendangan || 발차기 || 踢技 || 踢技 || เตะ || Coups de pied || Tritte || Удары ногами || Tekmeler
+忍び || Ninja || Ninja || Ninja || 닌자 || 忍者 || 忍者 || นินจา || Ninja || Ninja || Ниндзя || Ninja

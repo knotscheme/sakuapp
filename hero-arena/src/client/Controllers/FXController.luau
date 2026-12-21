@@ -154,7 +154,7 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 		return
 	end
 	local delayT = mv.Startup
-	local fxName = mv.Fx
+	local fxName = MoveFX.base(mv.Fx)
 	local isUlt = key == "ult"
 	local elem = jc.Elem
 	-- 音
@@ -237,7 +237,9 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 						end
 					end
 					-- からだも だんごとに うごかす（れんだ）
-					local POSES = { "punch", "punch2", "kick", "slash", "slash2" }
+					-- そのミュータントの 弱こうげきの うごきで れんだ
+					local ms = jc.Moves
+					local POSES = { ms.attack and ms.attack.Fx or "punch", ms.attack2 and ms.attack2.Fx or "punch2", ms.attack3 and ms.attack3.Fx or "kick" }
 					Pose.play(model, POSES[i % #POSES + 1], 0.04, gap * 0.45, gap * 0.4)
 					self:play(i % 2 == 0 and "punchSwing" or "swing", 1 + i * 0.05, 0.6)
 					self.shake = math.max(self.shake, 0.35 + i * 0.08)

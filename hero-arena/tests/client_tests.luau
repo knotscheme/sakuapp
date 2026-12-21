@@ -46,6 +46,29 @@ for _, j in JobConfig.List do
 		fx:hit({ pos = Vector3.new(0, 60, 0), job = j.Id, heavy = false, fx = "fireball", power = 30 }, false)
 	end)
 end
+-- 弱こうげきの スタイル：ミュータントごとに ちがう うごき
+try("light attack styles", function()
+	local seen = {}
+	for _, j in JobConfig.List do
+		assert(j.Style and JobConfig.Styles[j.Style], "style " .. j.Id)
+		local trip = {}
+		for _, k in { "attack", "attack2", "attack3" } do
+			local fxn = j.Moves[k].Fx
+			assert(Pose._moves[fxn], "pose " .. j.Id .. "." .. k .. " " .. tostring(fxn))
+			table.insert(trip, fxn)
+		end
+		local key = table.concat(trip, "/")
+		assert(not seen[key], "same light attacks: " .. j.Id .. " & " .. tostring(seen[key]))
+		seen[key] = j.Id
+		-- 弱こうげき 1だんめは ほかの ミュータントと かぶらない
+		assert(not seen["1:" .. trip[1]], "same jab: " .. j.Id)
+		seen["1:" .. trip[1]] = j.Id
+	end
+	for name, b in MoveFX._base do
+		assert(Pose._moves[name], "pose for " .. name)
+		assert(MoveFX.base(name) == b)
+	end
+end)
 try("pose twice (restore)", function()
 	Pose.play(rig, "slash", 0.1, 0.1, 0.1)
 	Pose.play(rig, "punch", 0.1, 0.1, 0.1)
@@ -90,6 +113,10 @@ if ui then
 		for _, c in ui.jobCards do
 			assert(c.model and c.model.Parent == c.vp, "no avatar for " .. c.id)
 			assert(c.model:FindFirstChild("Mutation"), "no mutation on " .. c.id)
+			local tag = c.btn and c.btn:FindFirstChild("Style") or nil
+			if c.btn then
+				assert(tag and tag.Txt.Text == JobConfig.Styles[JobConfig.get(c.id).Style].Name, "style tag " .. c.id)
+			end
 			n += 1
 		end
 		assert(n == #JobConfig.List, "cards " .. n)

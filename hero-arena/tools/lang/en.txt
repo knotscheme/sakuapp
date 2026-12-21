@@ -666,3 +666,23 @@ J（左クリック）で当てて、相手の%をためよう！ || Hit with J 
 ランク BP +%d || Rank BP +%d
 最高ランク！ || Top rank!
 今シーズンの トップ10 || This Season's Top 10
+岩 うらけん || Rock Backfist
+つらら つきあげ || Icicle Rising Stab
+アイス スライド || Ice Slide
+電げきエルボー || Shock Elbow
+いなずま ひざげり || Lightning Knee
+風の ハイキック || Gale High Kick
+風の よこげり || Gale Side Kick
+スター スロー || Star Toss
+スター スロー・返し || Star Toss Return
+メテオ コール || Meteor Call
+ツメ || Claw
+遠距離 || Ranged
+パワー || Power
+ムチ || Whip
+怪力 || Brute
+つき || Thrust
+スピード || Speed
+のびる || Stretch
+けり || Kicks
+忍び || Ninja

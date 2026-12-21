@@ -642,6 +642,16 @@ function UI:_typeCard(parent: Instance, j: any, order: number): any
 	local nm = label(plate, { Size = UDim2.new(1, -40, 0.7, 0), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.48), Text = j.Name, TextStrokeTransparency = 1, ZIndex = Z + 2 })
 	new("UIStroke", { Thickness = 3, Color = INK }, nm)
 	label(c, { Size = UDim2.new(1, -16, 0, 34), Position = UDim2.fromOffset(8, 250), Text = j.Desc, Font = JP2, TextStrokeTransparency = 0.5, TextWrapped = true, ZIndex = Z })
+	-- 弱こうげきの スタイル（名前の 帯の 上に ななめの タグ）
+	local sty = j.Style and JobConfig.Styles[j.Style]
+	if sty then
+		local tg = new("Frame", { Name = "Style", Size = UDim2.fromOffset(104, 26), Position = UDim2.fromOffset(4, 168), BackgroundColor3 = sty.Color, Rotation = -5, ZIndex = Z + 3 }, c)
+		corner(tg, 8)
+		stroke(tg, 2.5)
+		local hi = new("Frame", { Size = UDim2.new(1, -6, 0.42, 0), Position = UDim2.fromOffset(3, 2), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.7, BorderSizePixel = 0, ZIndex = Z + 3 }, tg)
+		corner(hi, 6)
+		label(tg, { Name = "Txt", Size = UDim2.new(1, -8, 1, -4), Position = UDim2.fromOffset(4, 2), Text = sty.Name, ZIndex = Z + 4 })
+	end
 	local ult = j.Moves.ult
 	local ub = new("Frame", { Size = UDim2.new(1, -16, 0, 28), Position = UDim2.fromOffset(8, 288), BackgroundColor3 = INK, BackgroundTransparency = 0.25, ZIndex = Z }, c)
 	corner(ub, 8)

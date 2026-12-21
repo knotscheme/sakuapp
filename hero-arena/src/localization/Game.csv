@@ -163,7 +163,8 @@ Boş"
 ,あらしの屋上,,,Stormy Rooftop,,,,,,,,,,,
 ,ありがとう,,,Thanks,,,,,,,,,,,
 ,いいだろう。影の力、見せてやる。,,,Fine. I'll show you the power of shadow.,,,,,,,,,,,
-,いなずま げり,,,Lightning Kick,Lightning Kick,Lightning Kick,Lightning Kick,Lightning Kick,Lightning Kick,Lightning Kick,Lightning Kick,Lightning Kick,Lightning Kick,Lightning Kick,Lightning Kick
+,いなずま げり,,,Lightning Kick,,,,,,,,,,,
+,いなずま ひざげり,,,Lightning Knee,Lightning Knee,Lightning Knee,Lightning Knee,Lightning Knee,Lightning Knee,Lightning Knee,Lightning Knee,Lightning Knee,Lightning Knee,Lightning Knee,Lightning Knee
 ,いなずまの中から だれかが来る！,,,Someone's coming out of the lightning!,,,,,,,,,,,
 ,いなずまの王,,,Lightning King,,,,,,,,,,,
 ,いばら スピン,,,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin
@@ -185,6 +186,7 @@ Boş"
 ,ぐにゅっと アッパー,,,Squish Upper,Squish Upper,Squish Upper,Squish Upper,Squish Upper,Squish Upper,Squish Upper,Squish Upper,Squish Upper,Squish Upper,Squish Upper,Squish Upper
 ,けむりの中,,,In the Smoke,,,,,,,,,,,
 ,けものの変異。のびるツメでリーチが長く、使いやすい,,,A beast mutation. Long reach with stretching claws. Easy to use,,,,,,,,,,,
+,けり,,,Kicks,Patadas,Chutes,Tendangan,발차기,踢技,踢技,เตะ,Coups de pied,Tritte,Удары ногами,Tekmeler
 ,ここのファイルは わたしが守ってるの。帰って！,,,I guard the files here. Go away!,,,,,,,,,,,
 ,ここは星を見る部屋。勝手に入る子は こおらせるわ。,,,This room is for stargazing. I'll freeze anyone who barges in.,,,,,,,,,,,
 ,ここを通りたければ、おれをたおしていけ。,,,"If you want to pass, you'll have to beat me.",,,,,,,,,,,
@@ -214,9 +216,11 @@ Boş"
 ,だれもいないよ。部屋を作ろう！,,,No one here yet. Create a room!,,,,,,,,,,,
 ,だれ？ わたしのツタにさわったら許さないから！,,,Who's there? Touch my vines and you're in trouble!,,,,,,,,,,,
 ,ちょっと待ってね,,,Hold on a moment,,,,,,,,,,,
+,つき,,,Thrust,Estocada,Estocada,Tusukan,찌르기,突刺,突刺,แทง,Estoc,Stoß,Выпад,Hamle
 ,つける,,,Equip,Equipar,Equipar,Pakai,장착,裝備,装备,สวมใส่,Équiper,Anlegen,Надеть,Kuşan
-,つらら ぎり,,,Icicle Slash,Icicle Slash,Icicle Slash,Icicle Slash,Icicle Slash,Icicle Slash,Icicle Slash,Icicle Slash,Icicle Slash,Icicle Slash,Icicle Slash,Icicle Slash
+,つらら ぎり,,,Icicle Slash,,,,,,,,,,,
 ,つらら つき,,,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab
+,つらら つきあげ,,,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab
 ,できなかった,,,Couldn't do that,,,,,,,,,,,
 ,とびかかり,,,Pounce,Pounce,Pounce,Pounce,Pounce,Pounce,Pounce,Pounce,Pounce,Pounce,Pounce,Pounce
 ,どいてくれ。きみと戦う理由はないんだ！,,,Move aside. I have no reason to fight you!,,,,,,,,,,,
@@ -228,6 +232,7 @@ Boş"
 ,にじの軌跡,,,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail
 ,ぬるぬるタンク,,,Slime Tank,,,,,,,,,,,
 ,ねばねばの変異。のびる腕でつかまえ、ベトベト玉でぶつける,,,A sticky mutation. Grabs with stretchy arms and throws goo balls,,,,,,,,,,,
+,のびる,,,Stretch,Elástico,Elástico,Elastis,늘어나기,伸縮,伸缩,ยืดหยุ่น,Élastique,Dehnbar,Растяжка,Esnek
 ,のびーる キャッチ,,,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch
 ,ひっかき,,,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch
 ,ひのこ,,,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember
@@ -263,8 +268,9 @@ Boş"
 ,よゆう,,,Too easy,,,,,,,,,,,
 ,わはは,,,Ha ha,,,,,,,,,,,
 ,アイス,,,Ice,Ice,Ice,Ice,Ice,Ice,Ice,Ice,Ice,Ice,Ice,Ice
-,アイス キック,,,Ice Kick,Ice Kick,Ice Kick,Ice Kick,Ice Kick,Ice Kick,Ice Kick,Ice Kick,Ice Kick,Ice Kick,Ice Kick,Ice Kick
+,アイス キック,,,Ice Kick,,,,,,,,,,,
 ,アイス シャード,,,Ice Shard,Ice Shard,Ice Shard,Ice Shard,Ice Shard,Ice Shard,Ice Shard,Ice Shard,Ice Shard,Ice Shard,Ice Shard,Ice Shard
+,アイス スライド,,,Ice Slide,Ice Slide,Ice Slide,Ice Slide,Ice Slide,Ice Slide,Ice Slide,Ice Slide,Ice Slide,Ice Slide,Ice Slide,Ice Slide
 ,アイス リフト,,,Ice Lift,Ice Lift,Ice Lift,Ice Lift,Ice Lift,Ice Lift,Ice Lift,Ice Lift,Ice Lift,Ice Lift,Ice Lift,Ice Lift
 ,アイス「星が好きな人に悪い人はいないわね。道をあけるわ」,,,"Ice: ""No one who loves stars can be bad. I'll let you through.""",,,,,,,,,,,
 ,アイス「熱い人ね…きらいじゃないわ。わたしも手を貸す」,,,"Ice: ""You're a hot-blooded one… I don't mind. I'll help you too.""",,,,,,,,,,,
@@ -339,7 +345,7 @@ Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,コインが足りないよ,,,Not enough coins,No tienes suficientes monedas,Moedas insuficientes,Koin tidak cukup,코인이 부족해요,金幣不足,金币不足,เหรียญไม่พอ,Pas assez de pièces,Nicht genug Münzen,Недостаточно монет,Yeterli jeton yok
 ,コインが足りないよ（試合やクエストでためよう）,,,Not enough coins (earn more in matches and quests),,,,,,,,,,,
 ,コインだけで引けます（Robuxでは買えません）,,,Coins only (cannot be bought with Robux),Solo con monedas (no se compra con Robux),Só com moedas (não dá para comprar com Robux),Hanya dengan koin (tidak bisa dibeli dengan Robux),코인으로만 뽑기 가능 (Robux 구매 불가),只能用金幣抽（無法用Robux購買）,只能用金币抽（无法用Robux购买）,ใช้เหรียญเท่านั้น (ซื้อด้วย Robux ไม่ได้),Uniquement avec des pièces (pas avec des Robux),Nur mit Münzen (nicht mit Robux kaufbar),Только за монеты (нельзя купить за Robux),Sadece jetonla (Robux ile alınamaz)
-,コメット キック,,,Comet Kick,Comet Kick,Comet Kick,Comet Kick,Comet Kick,Comet Kick,Comet Kick,Comet Kick,Comet Kick,Comet Kick,Comet Kick,Comet Kick
+,コメット キック,,,Comet Kick,,,,,,,,,,,
 ,コードを入力,,,Enter code,,,,,,,,,,,
 ,ゴールド,,,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold
 ,サンダー アッパー,,,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper
@@ -357,8 +363,10 @@ Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,ジェットフレイム,,,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame
 ,スキップ ▶▶,,,Skip ▶▶,,,,,,,,,,,
 ,スター アッパー,,,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper
-,スター ストレート,,,Star Straight,Star Straight,Star Straight,Star Straight,Star Straight,Star Straight,Star Straight,Star Straight,Star Straight,Star Straight,Star Straight,Star Straight
-,スター パンチ,,,Star Punch,Star Punch,Star Punch,Star Punch,Star Punch,Star Punch,Star Punch,Star Punch,Star Punch,Star Punch,Star Punch,Star Punch
+,スター ストレート,,,Star Straight,,,,,,,,,,,
+,スター スロー,,,Star Toss,Star Toss,Star Toss,Star Toss,Star Toss,Star Toss,Star Toss,Star Toss,Star Toss,Star Toss,Star Toss,Star Toss
+,スター スロー・返し,,,Star Toss Return,Star Toss Return,Star Toss Return,Star Toss Return,Star Toss Return,Star Toss Return,Star Toss Return,Star Toss Return,Star Toss Return,Star Toss Return,Star Toss Return,Star Toss Return
+,スター パンチ,,,Star Punch,,,,,,,,,,,
 ,スター ヒット,,,Star Hit,Star Hit,Star Hit,Star Hit,Star Hit,Star Hit,Star Hit,Star Hit,Star Hit,Star Hit,Star Hit,Star Hit
 ,スタート！,,,Start!,¡Empezar!,Começar!,Mulai!,시작!,開始！,开始！,เริ่ม!,Démarrer !,Start!,Старт!,Başla!
 ,スティックをはじいて すぐ攻撃でスマッシュ！,,,"Flick the stick, then attack to Smash!",,,,,,,,,,,
@@ -375,6 +383,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ストーリーを進める,,,Progress the story,,,,,,,,,,,
 ,スパーク,,,Spark,Spark,Spark,Spark,Spark,Spark,Spark,Spark,Spark,Spark,Spark,Spark
 ,スパーク ダッシュ,,,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash
+,スピード,,,Speed,Velocidad,Velocidade,Kecepatan,스피드,速度,速度,ความเร็ว,Vitesse,Tempo,Скорость,Hız
 ,スライム,,,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime
 ,スライム プレス,,,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press
 ,スライム「やっと外に出られる！ ぼくもいっしょに行く～！」,,,"Slime: ""Finally I can get out! I'm coming with you~!""",,,,,,,,,,,
@@ -397,6 +406,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ツタ ロープ,,,Vine Rope,Vine Rope,Vine Rope,Vine Rope,Vine Rope,Vine Rope,Vine Rope,Vine Rope,Vine Rope,Vine Rope,Vine Rope,Vine Rope
 ,ツタでつかまえてあげる！,,,I'll catch you with my vines!,,,,,,,,,,,
 ,ツタムチ・返し,,,Vine Whip Return,Vine Whip Return,Vine Whip Return,Vine Whip Return,Vine Whip Return,Vine Whip Return,Vine Whip Return,Vine Whip Return,Vine Whip Return,Vine Whip Return,Vine Whip Return,Vine Whip Return
+,ツメ,,,Claw,Garra,Garra,Cakar,발톱,利爪,利爪,กรงเล็บ,Griffes,Krallen,Когти,Pençe
 ,ツメでひっかいてやる！,,,I'll scratch you with my claws!,,,,,,,,,,,
 ,テンペスト,,,Tempest,,,,,,,,,,,
 ,テンペスト・ストーム,,,Tempest Storm,Tempest Storm,Tempest Storm,Tempest Storm,Tempest Storm,Tempest Storm,Tempest Storm,Tempest Storm,Tempest Storm,Tempest Storm,Tempest Storm,Tempest Storm
@@ -419,6 +429,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ハート ヒット,,,Heart Hit,Heart Hit,Heart Hit,Heart Hit,Heart Hit,Heart Hit,Heart Hit,Heart Hit,Heart Hit,Heart Hit,Heart Hit,Heart Hit
 ,バッジ,,,Badge,,,,,,,,,,,
 ,パス,,,PASS,PASE,PASSE,PASS,패스,通行證,通行证,พาส,PASS,PASS,ПРОПУСК,PASO
+,パワー,,,Power,Fuerza,Força,Kekuatan,파워,力量,力量,พลัง,Puissance,Kraft,Сила,Güç
 ,ヒット,,,Hit,,,,,,,,,,,
 ,ヒーロー マスク,,,Hero Mask,Hero Mask,Hero Mask,Hero Mask,Hero Mask,Hero Mask,Hero Mask,Hero Mask,Hero Mask,Hero Mask,Hero Mask,Hero Mask
 ,ヒーロー マント,,,Hero Cape,Hero Cape,Hero Cape,Hero Cape,Hero Cape,Hero Cape,Hero Cape,Hero Cape,Hero Cape,Hero Cape,Hero Cape,Hero Cape
@@ -491,10 +502,12 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ミュータントが全部使えるようになった！,,,All mutants unlocked!,,,,,,,,,,,
 ,ミュータントを集める,,,Collect mutants,,,,,,,,,,,
 ,ミュータント・ブロウル,,,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL
+,ムチ,,,Whip,Látigo,Chicote,Cambuk,채찍,鞭擊,鞭击,แส้,Fouet,Peitsche,Кнут,Kırbaç
 ,メカ ウイング,,,Mecha Wings,Mecha Wings,Mecha Wings,Mecha Wings,Mecha Wings,Mecha Wings,Mecha Wings,Mecha Wings,Mecha Wings,Mecha Wings,Mecha Wings,Mecha Wings
 ,メタリックカラーが開いた！,,,Metallic color unlocked!,,,,,,,,,,,
 ,メタリック解放！,,,Metallic unlocked!,,,,,,,,,,,
 ,メダル交換,,,Medal shop,,,,,,,,,,,
+,メテオ コール,,,Meteor Call,Meteor Call,Meteor Call,Meteor Call,Meteor Call,Meteor Call,Meteor Call,Meteor Call,Meteor Call,Meteor Call,Meteor Call,Meteor Call
 ,メテオ ショット,,,Meteor Shot,Meteor Shot,Meteor Shot,Meteor Shot,Meteor Shot,Meteor Shot,Meteor Shot,Meteor Shot,Meteor Shot,Meteor Shot,Meteor Shot,Meteor Shot
 ,メテオ・インフェルノ,,,Meteor Inferno,Meteor Inferno,Meteor Inferno,Meteor Inferno,Meteor Inferno,Meteor Inferno,Meteor Inferno,Meteor Inferno,Meteor Inferno,Meteor Inferno,Meteor Inferno,Meteor Inferno
 ,メテオ・クエイク,,,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake
@@ -602,11 +615,12 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,対戦中…,,,In battle…,,,,,,,,,,,
 ,履歴,,,History,Historial,Histórico,Riwayat,기록,紀錄,记录,ประวัติ,Historique,Verlauf,История,Geçmiş
 ,履歴（最近30回）,,,History (last 30),,,,,,,,,,,
+,岩 うらけん,,,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist
 ,岩つき上げ,,,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut
 ,岩の変異。重くて飛ばされにくい。一発がとにかく重い。必殺長押しでタメ攻撃,,,A rock mutation. Heavy and hard to launch. Every hit is huge. Hold Special to charge,,,,,,,,,,,
 ,岩の王,,,King of Rock,,,,,,,,,,,
 ,岩の門番,,,Rock Gatekeeper,,,,,,,,,,,
-,岩ストレート,,,Rock Straight,Rock Straight,Rock Straight,Rock Straight,Rock Straight,Rock Straight,Rock Straight,Rock Straight,Rock Straight,Rock Straight,Rock Straight,Rock Straight
+,岩ストレート,,,Rock Straight,,,,,,,,,,,
 ,岩パンチ,,,Rock Punch,Rock Punch,Rock Punch,Rock Punch,Rock Punch,Rock Punch,Rock Punch,Rock Punch,Rock Punch,Rock Punch,Rock Punch,Rock Punch
 ,岩投げ,,,Rock Throw,Rock Throw,Rock Throw,Rock Throw,Rock Throw,Rock Throw,Rock Throw,Rock Throw,Rock Throw,Rock Throw,Rock Throw,Rock Throw
 ,工場の屋上からビリビリ音がする。,,,Crackling sounds from the factory roof.,,,,,,,,,,,
@@ -646,6 +660,8 @@ Hold Special … Charge attack (Flame, Rock, Shadow, Volt)",,,,,,,,,,,
 ,影は風では消えない。,,,Wind can't erase a shadow.,,,,,,,,,,,
 ,影わたり,,,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk
 ,待て！ ここから先へは行かせない！,,,Halt! You won't get past here!,,,,,,,,,,,
+,忍び,,,Ninja,Ninja,Ninja,Ninja,닌자,忍者,忍者,นินจา,Ninja,Ninja,Ниндзя,Ninja
+,怪力,,,Brute,Fuerza bruta,Força bruta,Tenaga raksasa,괴력,怪力,怪力,พลังมหาศาล,Force brute,Urgewalt,Мощь,Kaba kuvvet
 ,戦う！,,,Fight!,¡A pelear!,Lutar!,Bertarung!,싸우자!,戰鬥！,战斗！,สู้!,Combattre !,Kämpfen!,В бой!,Savaş!
 ,打ち捨てられた工場,,,Abandoned Factory,,,,,,,,,,,
 ,招待,,,Invite,Invitar,Convidar,Undang,초대,邀請,邀请,ชวน,Inviter,Einladen,Пригласить,Davet
@@ -747,6 +763,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,週のチャレンジ  %d / %d,,,Weekly challenge  %d / %d,Reto semanal  %d / %d,Desafio semanal  %d / %d,Tantangan mingguan  %d / %d,주간 챌린지  %d / %d,每週挑戰  %d / %d,每周挑战  %d / %d,ภารกิจรายสัปดาห์  %d / %d,Défi hebdo  %d / %d,Wochen-Challenge  %d / %d,Испытание недели  %d / %d,Haftalık görev  %d / %d
 ,週のチャレンジ達成！,,,Weekly challenge complete!,,,,,,,,,,,
 ,遊び方,,,How to play,Cómo jugar,Como jogar,Cara bermain,플레이 방법,玩法,玩法,วิธีเล่น,Comment jouer,Spielanleitung,Как играть,Nasıl oynanır
+,遠距離,,,Ranged,A distancia,À distância,Jarak jauh,원거리,遠距離,远程,ระยะไกล,À distance,Fernkampf,Дальний бой,Uzak menzil
 ,部屋,,,Rooms,Salas,Salas,Ruang,방,房間,房间,ห้อง,Salles,Räume,Комнаты,Odalar
 ,部屋をぬける,,,Leave room,Salir de la sala,Sair da sala,Keluar ruang,방 나가기,離開房間,离开房间,ออกจากห้อง,Quitter la salle,Raum verlassen,Покинуть комнату,Odadan çık
 ,部屋を作る,,,Create a room,Crear sala,Criar sala,Buat ruang,방 만들기,建立房間,创建房间,สร้างห้อง,Créer une salle,Raum erstellen,Создать комнату,Oda kur
@@ -756,15 +773,18 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,鉄が全部 手にすいついてくる…！,,,All the metal is sticking to my hands…!,,,,,,,,,,,
 ,雷落とし,,,Thunder Drop,Thunder Drop,Thunder Drop,Thunder Drop,Thunder Drop,Thunder Drop,Thunder Drop,Thunder Drop,Thunder Drop,Thunder Drop,Thunder Drop,Thunder Drop
 ,雷雲の中,,,Inside the Thundercloud,,,,,,,,,,,
+,電げきエルボー,,,Shock Elbow,Shock Elbow,Shock Elbow,Shock Elbow,Shock Elbow,Shock Elbow,Shock Elbow,Shock Elbow,Shock Elbow,Shock Elbow,Shock Elbow,Shock Elbow
 ,電げきジャブ,,,Shock Jab,Shock Jab,Shock Jab,Shock Jab,Shock Jab,Shock Jab,Shock Jab,Shock Jab,Shock Jab,Shock Jab,Shock Jab,Shock Jab
-,電げきストレート,,,Shock Straight,Shock Straight,Shock Straight,Shock Straight,Shock Straight,Shock Straight,Shock Straight,Shock Straight,Shock Straight,Shock Straight,Shock Straight,Shock Straight
+,電げきストレート,,,Shock Straight,,,,,,,,,,,
 ,電気で照らせば影なんか消えるぜ！,,,Light it up with electricity and shadows vanish!,,,,,,,,,,,
 ,電気で磁力をくるわせてやる！,,,I'll scramble your magnetism with electricity!,,,,,,,,,,,
 ,電気の変異。とても速い。いなずまのように飛びこむ。必殺長押しでタメ攻撃,,,"An electric mutation. Super fast, dives in like lightning. Hold Special to charge",,,,,,,,,,,
 ,頭,,,Head,,,,,,,,,,,
+,風の よこげり,,,Gale Side Kick,Gale Side Kick,Gale Side Kick,Gale Side Kick,Gale Side Kick,Gale Side Kick,Gale Side Kick,Gale Side Kick,Gale Side Kick,Gale Side Kick,Gale Side Kick,Gale Side Kick
+,風の ハイキック,,,Gale High Kick,Gale High Kick,Gale High Kick,Gale High Kick,Gale High Kick,Gale High Kick,Gale High Kick,Gale High Kick,Gale High Kick,Gale High Kick,Gale High Kick,Gale High Kick
 ,風の塔,,,Wind Tower,,,,,,,,,,,
 ,風の変異。軽くてよく飛ぶ。必殺の風で相手を遠くへ押し出す,,,A wind mutation. Light and floaty. Special winds push rivals far away,,,,,,,,,,,
 ,風より速く空をかけるさ！,,,I'll race through the sky faster than the wind!,,,,,,,,,,,
-,風切り,,,Wind Cutter,Wind Cutter,Wind Cutter,Wind Cutter,Wind Cutter,Wind Cutter,Wind Cutter,Wind Cutter,Wind Cutter,Wind Cutter,Wind Cutter,Wind Cutter
-,風切り・返し,,,Wind Cutter Return,Wind Cutter Return,Wind Cutter Return,Wind Cutter Return,Wind Cutter Return,Wind Cutter Return,Wind Cutter Return,Wind Cutter Return,Wind Cutter Return,Wind Cutter Return,Wind Cutter Return,Wind Cutter Return
+,風切り,,,Wind Cutter,,,,,,,,,,,
+,風切り・返し,,,Wind Cutter Return,,,,,,,,,,,
 ,黒い炎がゆらめくガチャ限定オーラ,,,Gacha-only aura of flickering black flames,,,,,,,,,,,

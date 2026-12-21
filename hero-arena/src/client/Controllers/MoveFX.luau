@@ -373,9 +373,25 @@ local NORMAL: { [string]: (Vector3, Vector3, number, number, any) -> () } = {
 	end,
 }
 
+-- 弱こうげきの スタイル名 → にている エフェクト（音・光は これを つかう）
+local BASE: { [string]: string } = {
+	hook = "punch", straightPow = "punch2", jabQuick = "punch", elbow = "punch2", knee = "kick",
+	orbToss = "magic", orbToss2 = "magic2", starCall = "burst",
+	haymaker = "punch2", backhand = "punch",
+	whip = "slash", whip2 = "slash2", sweep = "kickSpin",
+	stretch = "punch", stretch2 = "punch2", dropKick = "kick",
+	highKick = "kick", sideKick = "kick", cycloneKick = "kickSpin",
+	thrust = "punch", thrustUp = "punchUp", slideKick = "kick",
+	ninjaCut = "slash", ninjaCut2 = "slash2", axeKick = "kick",
+}
+function MoveFX.base(fxName: string): string
+	return BASE[fxName] or fxName
+end
+MoveFX._base = BASE
+
 -- 当たりの 中心が あるわざ
 function MoveFX.normal(fxName: string, c: Vector3, root: Vector3, facing: number, r: number, mv: any)
-	local fn = NORMAL[fxName]
+	local fn = NORMAL[fxName] or NORMAL[BASE[fxName] or ""]
 	if fn then
 		fn(c, root, facing, r, mv)
 	else
