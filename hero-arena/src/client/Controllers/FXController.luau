@@ -244,7 +244,7 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 					local POSES = { ms.attack and ms.attack.Fx or "punch", ms.attack2 and ms.attack2.Fx or "punch2", ms.attack3 and ms.attack3.Fx or "kick" }
 					Pose.play(model, POSES[i % #POSES + 1], 0.04, gap * 0.45, gap * 0.4)
 					self:play(i % 2 == 0 and "punchSwing" or "swing", 1 + i * 0.05, 0.6)
-					self.shake = math.max(self.shake, 0.35 + i * 0.08)
+					self.shake = math.max(self.shake, 0.2)
 				end)
 			end
 			task.delay((hits - 1) * gap, function()
@@ -279,11 +279,9 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 					self:comic(c, job)
 				end
 			end
-			-- 3だんめ（しめ）は 画面も ゆれる
-			if key == "side" then
-				self.shake = math.max(self.shake, 0.6)
-			elseif key == "attack3" or key == "special3" then
-				self.shake = math.max(self.shake, key == "special3" and 0.9 or 0.45)
+			-- ふるだけでは ゆらさない（当たった ときだけ）。大わざの しめだけ すこし
+			if key == "special3" then
+				self.shake = math.max(self.shake, 0.4)
 			end
 		end
 	end)
@@ -481,7 +479,12 @@ function FX:hit(info: any, isMe: boolean)
 	else
 		self:play(heavy and "heavy" or "hit", 0.95 + math.random() * 0.15)
 	end
-	self.shake = math.max(self.shake, math.clamp((info.power or 30) / 160, 0.15, 1.2) * (isMe and 1.3 or 1))
+	-- 当たりの ゆれ：じぶんが からむ ときだけ、つよい 一撃ほど すこし（ゆらしすぎない）
+	if isMe then
+		self.shake = math.max(self.shake, math.clamp((info.power or 30) / 200, 0.1, 0.8))
+	elseif heavy then
+		self.shake = math.max(self.shake, 0.15)
+	end
 end
 
 -- アメコミの 文字（BAM! など）
@@ -861,9 +864,12 @@ function FX:takeShake(dt: number): Vector3
 		self.shake = 0
 		return Vector3.zero
 	end
-	local s = self.shake
-	self.shake = math.max(0, s - dt * 4)
-	return Vector3.new((math.random() - 0.5) * s, (math.random() - 0.5) * s, 0)
+	local s = math.min(self.shake, 2)
+	self.shake = math.max(0, s - dt * 6)
+	-- なめらかな ゆれ（まいフレーム ランダムに とばない）。はばも ひかえめ
+	local a = s * s * 0.25 + s * 0.12
+	local t = os.clock() * 22
+	return Vector3.new(math.noise(t, 0.3) * a, math.noise(0.7, t) * a, 0)
 end
 
 return FX
