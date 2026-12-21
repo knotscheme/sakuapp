@@ -52,6 +52,9 @@ do
 	local lf = stages.lobbyFolder
 	local rg = lf and lf:FindFirstChild("RaidGate")
 	local rp = rg and rg:FindFirstChild("RaidPortal")
+	for _, sp in StageConfig.Lobby.Soft do
+		check("soft clear of raid gate " .. sp.X, math.abs(sp.X - StageConfig.Lobby.RaidGate) > sp.W / 2 + 10 or sp.Y > 32)
+	end
 	check("lobby wide", StageConfig.Lobby.Main.W >= 200 and StageConfig.Lobby.Blast.X > StageConfig.Lobby.Main.W / 2 + 40)
 	check("lobby raid gate", rp ~= nil and math.abs(rp.Position.X - (StageConfig.LobbyCenter.X + StageConfig.Lobby.RaidGate)) < 0.1)
 	local nGates = 0

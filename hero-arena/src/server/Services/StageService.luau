@@ -236,6 +236,7 @@ local function raidGate(f: Folder, base: Vector3)
 	t.BackgroundTransparency = 1
 	t.Font = Enum.Font.GothamBlack
 	t.TextScaled = true
+	t.TextWrapped = false -- 名前の とちゅうで 折り返さない
 	t.TextColor3 = rgb(255, 230, 90)
 	t.TextStrokeTransparency = 0
 	t.Text = "RAID\nきょうの ボス"
