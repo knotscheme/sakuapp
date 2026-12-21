@@ -30,7 +30,8 @@ def upload(path, name, typ):
     raise RuntimeError(f'{name}: timeout')
 
 
-typ = 'Decal'
+import os
+typ = os.environ.get('ASSET_TYPE', 'Decal')
 out = {}
 for n in sys.argv[1:]:
     out[n] = upload(f'art/{n}.png', 'MB_' + n, typ)
