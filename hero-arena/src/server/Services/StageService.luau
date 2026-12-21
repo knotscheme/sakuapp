@@ -255,47 +255,90 @@ local function raidGate(f: Folder, base: Vector3)
 	return m
 end
 
--- ストーリーの 扉（青い 本の 門。看板に ストーリーの 絵）
+-- ストーリーの 扉（金わくの 門。看板は ストーリーの 絵が じゅんばんに かわる）
+local STORY_ART = { "beast", "flame", "magnet", "galaxy", "shadow" }
 local function storyGate(f: Folder, base: Vector3)
 	local m = Instance.new("Model")
 	m.Name = "StoryGate"
 	m.Parent = f
-	local BLUE, DARKB, GOLDC = rgb(80, 170, 255), rgb(30, 35, 60), rgb(255, 210, 80)
+	local BLUE, NAVY, GOLDC = rgb(90, 190, 255), rgb(28, 30, 70), rgb(255, 205, 70)
 	for _, sx in { -1, 1 } do
-		deco(part(m, "StoryPost", Vector3.new(2, 17, 2), CFrame.new(base + Vector3.new(sx * 6.5, 8.5, 0)), DARKB, Enum.Material.Metal))
-		deco(part(m, "StoryLight", Vector3.new(0.5, 15, 0.5), CFrame.new(base + Vector3.new(sx * 5.2, 8.5, 1.1)), GOLDC, Enum.Material.Neon))
+		deco(part(m, "StoryPost", Vector3.new(2.2, 18, 2.2), CFrame.new(base + Vector3.new(sx * 6.6, 9, 0)), NAVY, Enum.Material.Metal))
+		deco(part(m, "StoryTrim", Vector3.new(2.5, 0.6, 2.5), CFrame.new(base + Vector3.new(sx * 6.6, 1, 0)), GOLDC, Enum.Material.Metal))
+		deco(part(m, "StoryTrim", Vector3.new(2.5, 0.6, 2.5), CFrame.new(base + Vector3.new(sx * 6.6, 12, 0)), GOLDC, Enum.Material.Metal))
+		deco(part(m, "StoryLight", Vector3.new(0.45, 15.5, 0.45), CFrame.new(base + Vector3.new(sx * 5.25, 8.6, 1.2)), GOLDC, Enum.Material.Neon))
+		-- かどの 宝石
+		local gem = deco(part(m, "StoryGem", Vector3.new(1.3, 1.3, 1.3), CFrame.new(base + Vector3.new(sx * 6.6, 18.6, 0.6)) * CFrame.Angles(0, 0, math.rad(45)), BLUE, Enum.Material.Neon))
+		gem.Transparency = 0.1
 	end
-	deco(part(m, "StoryTop", Vector3.new(15.5, 2, 2.4), CFrame.new(base + Vector3.new(0, 17.4, 0)), DARKB, Enum.Material.Metal))
-	local portal = deco(part(m, "StoryPortal", Vector3.new(10.4, 15.8, 0.3), CFrame.new(base + Vector3.new(0, 8.3, -0.3)), BLUE, Enum.Material.Neon))
-	portal.Transparency = 0.4
+	deco(part(m, "StoryTop", Vector3.new(16, 1.8, 2.6), CFrame.new(base + Vector3.new(0, 17.7, 0)), NAVY, Enum.Material.Metal))
+	deco(part(m, "StoryTopTrim", Vector3.new(16.2, 0.4, 2.7), CFrame.new(base + Vector3.new(0, 16.8, 0)), GOLDC, Enum.Material.Metal))
+	local portal = deco(part(m, "StoryPortal", Vector3.new(10.2, 15.6, 0.3), CFrame.new(base + Vector3.new(0, 8.4, -0.3)), BLUE, Enum.Material.Neon))
+	portal.Transparency = 0.35
 	local l = Instance.new("PointLight")
 	l.Color = BLUE
 	l.Range = 20
 	l.Brightness = 2
 	l.Parent = portal
-	local sign = deco(part(m, "StorySign", Vector3.new(14, 6, 0.4), CFrame.new(base + Vector3.new(0, 22, 0)), rgb(20, 20, 45), Enum.Material.SmoothPlastic))
+	local sp = Instance.new("ParticleEmitter")
+	sp.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	sp.Color = ColorSequence.new(rgb(255, 235, 150))
+	sp.LightEmission = 0.9
+	sp.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 0) })
+	sp.Lifetime = NumberRange.new(1.2, 1.8)
+	sp.Speed = NumberRange.new(1, 2)
+	sp.Rate = 8
+	sp.EmissionDirection = Enum.NormalId.Back
+	sp.Parent = portal
+	-- 看板：金の わく ＋ 16:9 の 絵 ＋ STORY の 帯
+	deco(part(m, "StoryFrame", Vector3.new(16.6, 9.8, 0.3), CFrame.new(base + Vector3.new(0, 23.9, 0.15)), GOLDC, Enum.Material.Metal))
+	local sign = deco(part(m, "StorySign", Vector3.new(16, 9, 0.4), CFrame.new(base + Vector3.new(0, 23.9, 0)), NAVY, Enum.Material.SmoothPlastic))
 	local sg = Instance.new("SurfaceGui")
 	sg.Face = Enum.NormalId.Back
-	sg.CanvasSize = Vector2.new(420, 180)
+	sg.CanvasSize = Vector2.new(640, 360)
 	sg.LightInfluence = 0
 	sg.Parent = sign
-	local ic = Instance.new("ImageLabel")
-	ic.Size = UDim2.fromOffset(160, 160)
-	ic.Position = UDim2.fromOffset(10, 10)
-	ic.BackgroundTransparency = 1
-	ic.Image = Art.UI.ic.story
-	ic.Parent = sg
+	local img = Instance.new("ImageLabel")
+	img.Name = "Art"
+	img.Size = UDim2.fromScale(1, 1)
+	img.BackgroundTransparency = 1
+	img.ScaleType = Enum.ScaleType.Crop
+	img.Image = Art.Story[STORY_ART[1]] or ""
+	img.Parent = sg
+	local band = Instance.new("Frame")
+	band.Size = UDim2.new(1, 0, 0, 92)
+	band.Position = UDim2.new(0, 0, 1, -92)
+	band.BackgroundColor3 = Color3.new(0, 0, 0)
+	band.BorderSizePixel = 0
+	band.Parent = sg
+	local g = Instance.new("UIGradient")
+	g.Rotation = -90
+	g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 1) })
+	g.Parent = band
 	local t = Instance.new("TextLabel")
 	t.Name = "Title"
-	t.Size = UDim2.fromOffset(230, 70)
-	t.Position = UDim2.fromOffset(180, 55)
+	t.Size = UDim2.new(0.62, 0, 0, 84)
+	t.AnchorPoint = Vector2.new(0.5, 1)
+	t.Position = UDim2.new(0.5, 0, 1, -2)
 	t.BackgroundTransparency = 1
-	t.Font = Enum.Font.GothamBlack
+	t.Font = Enum.Font.Bangers
 	t.TextScaled = true
 	t.TextColor3 = GOLDC
-	t.TextStrokeTransparency = 0
-	t.Text = "ストーリー"
+	t.Text = "STORY"
+	t.Rotation = -2
 	t.Parent = sg
+	local st = Instance.new("UIStroke")
+	st.Thickness = 5
+	st.Color = rgb(20, 10, 40)
+	st.Parent = t
+	task.spawn(function()
+		local i = 1
+		while sign.Parent do
+			task.wait(4)
+			i = i % #STORY_ART + 1
+			img.Image = Art.Story[STORY_ART[i]] or img.Image
+		end
+	end)
 	return m
 end
 
