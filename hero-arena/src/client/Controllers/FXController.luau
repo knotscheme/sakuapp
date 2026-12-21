@@ -284,6 +284,28 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 	end)
 end
 
+-- ダッシュ：足もとから けむり、ビュン
+function FX:dash(model: Model?, dir: number)
+	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return
+	end
+	local feet = root.Position + Vector3.new(-dir * 1.2, -2.6, 0)
+	burst(feet, Color3.fromRGB(235, 230, 220), 14, 22, 1.1)
+	local ring = part(Vector3.new(0.2, 1.5, 1.5), CFrame.new(feet + Vector3.new(0, 0.8, 0)) * CFrame.Angles(0, math.rad(90), 0), Color3.new(1, 1, 1), Enum.PartType.Cylinder)
+	ring.Transparency = 0.3
+	ring.Parent = self.folder
+	TweenService:Create(ring, TweenInfo.new(0.22), { Size = Vector3.new(0.2, 6, 6), Transparency = 1 }):Play()
+	Debris:AddItem(ring, 0.3)
+	self:play("swing", 1.45, 0.55)
+end
+
+-- ダッシュ中の ざんぞう（タイプの 色）
+function FX:dashTrail(model: Model?, dir: number, job: string)
+	local jc = JobConfig.get(job)
+	MoveFX.afterimage(model, jc and jc.Color or Color3.new(1, 1, 1), Vector3.new(-dir * 1.2, 0, 0.3), 0.22)
+end
+
 -- タメ：からだが だんだん 光る。Full で ピカッ
 function FX:chargeStart(model: Model?, job: string)
 	if not model then

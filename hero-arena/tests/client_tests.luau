@@ -16,6 +16,7 @@ if not workspace.CurrentCamera then
 end
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local JobConfig = require(Shared.Config.JobConfig)
+local GameConfig = require(Shared.Config.GameConfig)
 local Pose = __req("Pose")
 local MoveFX = __req("MoveFX")
 local FX = __req("FXController")
@@ -331,6 +332,40 @@ if cctx then
 		H.Swing({ id = -7, job = "shadow", key = "charge", facing = 1, lvl = 1 })
 		fc.ctx.state.job = "beast"
 		assert(not fc:_canCharge(), "beast can charge")
+		__LP.Character = old
+		rig:Destroy()
+	end)
+	try("dash stamina", function()
+		local fc = cctx.fighter
+		local rig = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+		rig.Parent = workspace
+		local old = __LP.Character
+		__LP.Character = rig
+		local D = GameConfig.Move.Dash
+		fc.stamina = D.Max; fc.exhausted = false; fc.dashing = nil; fc.moveX = 1; fc.busyUntil = 0; fc.stunUntil = 0; fc.frozen = false
+		-- 2回 はじく
+		local t = os.clock()
+		fc.prevFlickT = t - 0.1; fc.prevFlickDir = 1
+		fc.lowT = t; fc.lastAx = 0
+		fc.controls = { GetMoveVector = function() return Vector3.new(1, 0, 0) end }
+		fc:_readIntent()
+		assert(fc.dashReq == 1, "no dash req")
+		assert(fc:_dashStep(0.016, t, false, true), "dash not started")
+		assert(fc.stamina < D.Max, "no start cost")
+		local endI, endEx
+		for i = 1, 400 do
+			fc:_dashStep(0.016, t + i * 0.016, false, true)
+			if not fc.dashing and not endI then endI = i; endEx = fc.exhausted and fc.stamina == 0 end
+		end
+		assert(endI and endI > 60 and endEx, "not exhausted " .. tostring(endI))
+		fc.stamina = 10; fc.exhausted = true
+		fc.dashReq = 1
+		assert(not fc:_dashStep(0.016, t + 7, false, true), "dash while exhausted")
+		for i = 1, 300 do fc:_staminaTick(0.016, t + 8 + i * 0.016) end
+		assert(not fc.exhausted and fc.stamina > D.Recover, "no regen " .. fc.stamina)
+		fc.dashReq = 1
+		assert(not fc:_dashStep(0.016, t + 20, false, false), "air dash start")
+		fc.controls = nil
 		__LP.Character = old
 		rig:Destroy()
 	end)

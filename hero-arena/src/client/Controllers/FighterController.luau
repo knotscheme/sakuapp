@@ -29,6 +29,9 @@ function FC.new(ctx: any)
 	self.invulnUntil = 0
 	self.frozen = false
 	self.airJumps = MV.MaxAirJumps
+	self.stamina = MV.Dash.Max
+	self.exhausted = false
+	self.dashing = nil :: number?
 	self.lastJump = 0
 	self.jumpHeld = false
 	self.dropUntil = 0
@@ -156,6 +159,14 @@ function FC:_readIntent()
 	elseif ax >= 0.8 and (self.lastAx or 0) < 0.8 and now - (self.lowT or 0) < 0.1 then
 		self.flickT = now
 		self.flickDir = x > 0 and 1 or -1
+		-- おなじ むきに 2回 はじいたら ダッシュ
+		if self.prevFlickDir == self.flickDir and now - (self.prevFlickT or 0) < MV.Dash.Window then
+			self.dashReq = self.flickDir
+			self.prevFlickT = 0
+		else
+			self.prevFlickT = now
+			self.prevFlickDir = self.flickDir
+		end
 	end
 	self.lastAx = ax
 	-- カメラが 横から なので、W/S（Z）は 上下として あつかう
@@ -502,13 +513,16 @@ function FC:_move(_dt: number)
 	end
 	local now = os.clock()
 	if self.frozen or now < self.stunUntil or root.Anchored then
+		self:_dashEnd()
+		self:_staminaTick(_dt, now)
 		hum:Move(Vector3.zero, false)
 		hum.Jump = false
 		return
 	end
 	local busy = now < self.busyUntil
 	local onGround = hum.FloorMaterial ~= Enum.Material.Air
-	hum.WalkSpeed = (busy and onGround) and MV.AttackWalkSpeed or (MV.WalkSpeed * ((JobConfig.get(self.ctx.state.job) or {}).Speed or 1))
+	local dashing = self:_dashStep(_dt, now, busy, onGround)
+	hum.WalkSpeed = (busy and onGround) and MV.AttackWalkSpeed or (MV.WalkSpeed * ((JobConfig.get(self.ctx.state.job) or {}).Speed or 1) * (dashing and MV.Dash.Mul or 1))
 	hum:Move(Vector3.new(self.moveX, 0, 0), false)
 	if not busy and self.moveX ~= 0 then
 		self.facing = self.moveX > 0 and 1 or -1
@@ -522,6 +536,123 @@ function FC:_move(_dt: number)
 			self:_tryAttack(b.key)
 		end
 	end
+end
+
+----------------------------------------------------------------- ダッシュ・スタミナ
+function FC:_dashStep(dt: number, now: number, busy: boolean, onGround: boolean): boolean
+	local D = MV.Dash
+	local req = self.dashReq
+	self.dashReq = nil
+	if req and not self.dashing and onGround and not busy and not self.exhausted and self.stamina >= D.MinStart then
+		self.dashing = req
+		self.stamina -= D.Start
+		self.facing = req
+		self.trailT = 0
+		pcall(function()
+			self.ctx.fx:dash(player.Character, req)
+		end)
+	end
+	if self.dashing then
+		if busy or self.moveX == 0 or (self.moveX > 0 and 1 or -1) ~= self.dashing or self.stamina <= 0 then
+			if self.stamina <= 0 then
+				self.exhausted = true
+				pcall(function()
+					self.ctx.fx:play("click", 0.6, 0.6)
+				end)
+			end
+			self:_dashEnd()
+		else
+			self.stamina = math.max(0, self.stamina - D.Drain * dt)
+			self.restAt = now + D.RegenDelay
+			-- ざんぞう
+			self.trailT = (self.trailT or 0) - dt
+			if self.trailT <= 0 then
+				self.trailT = 0.09
+				pcall(function()
+					self.ctx.fx:dashTrail(player.Character, self.dashing, self.ctx.state.job)
+				end)
+			end
+		end
+	end
+	self:_staminaTick(dt, now)
+	return self.dashing ~= nil
+end
+
+function FC:_dashEnd()
+	self.dashing = nil
+end
+
+function FC:_staminaTick(dt: number, now: number)
+	local D = MV.Dash
+	if not self.dashing and now >= (self.restAt or 0) and self.stamina < D.Max then
+		self.stamina = math.min(D.Max, self.stamina + D.Regen * dt)
+	end
+	if self.exhausted and self.stamina >= D.Recover then
+		self.exhausted = false
+	end
+	self:_staminaUi(now)
+end
+
+-- 頭の 上の スタミナ バー（へっている ときだけ 出る）
+function FC:_staminaUi(now: number)
+	local char = player.Character
+	local head = char and char:FindFirstChild("Head") :: BasePart?
+	local D = MV.Dash
+	local ui = self.stUi
+	if not ui or not ui.gui.Parent then
+		local pg = player:FindFirstChild("PlayerGui")
+		if not pg then
+			return
+		end
+		local gui = Instance.new("BillboardGui")
+		gui.Name = "HA_Stamina"
+		gui.Size = UDim2.fromOffset(74, 14)
+		gui.StudsOffsetWorldSpace = Vector3.new(0, 3.4, 0)
+		gui.AlwaysOnTop = true
+		gui.LightInfluence = 0
+		gui.ResetOnSpawn = false
+		local back = Instance.new("Frame")
+		back.Size = UDim2.fromScale(1, 1)
+		back.BackgroundColor3 = Color3.fromRGB(20, 10, 30)
+		back.BorderSizePixel = 0
+		back.Parent = gui
+		local c1 = Instance.new("UICorner")
+		c1.CornerRadius = UDim.new(1, 0)
+		c1.Parent = back
+		local st = Instance.new("UIStroke")
+		st.Thickness = 2
+		st.Color = Color3.new(1, 1, 1)
+		st.Parent = back
+		local fill = Instance.new("Frame")
+		fill.Size = UDim2.fromScale(1, 1)
+		fill.BorderSizePixel = 0
+		fill.Parent = back
+		local c2 = Instance.new("UICorner")
+		c2.CornerRadius = UDim.new(1, 0)
+		c2.Parent = fill
+		gui.Parent = pg
+		ui = { gui = gui, back = back, fill = fill, stroke = st, a = 1 }
+		self.stUi = ui
+	end
+	ui.gui.Adornee = head
+	local k = math.clamp(self.stamina / D.Max, 0, 1)
+	ui.fill.Size = UDim2.fromScale(k, 1)
+	local col
+	if self.exhausted then
+		col = (math.floor(now * 6) % 2 == 0) and Color3.fromRGB(255, 70, 70) or Color3.fromRGB(150, 30, 40)
+	elseif k < 0.35 then
+		col = Color3.fromRGB(255, 190, 50)
+	else
+		col = Color3.fromRGB(110, 255, 120)
+	end
+	ui.fill.BackgroundColor3 = col
+	-- まんたんの ときは きえる
+	local want = (k >= 0.999 and not self.dashing) and 1 or 0
+	ui.a += (want - ui.a) * 0.15
+	ui.gui.Enabled = ui.a < 0.98 and head ~= nil
+	ui.back.BackgroundTransparency = 0.2 + ui.a * 0.8
+	ui.fill.BackgroundTransparency = ui.a
+	ui.stroke.Transparency = ui.a
 end
 
 function FC:_physics(dt: number)
