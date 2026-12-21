@@ -20,6 +20,8 @@ local Style = require(script.Parent:WaitForChild("Style"))
 local GachaUI = require(script.Parent:WaitForChild("GachaUI"))
 local RaidUI = require(script.Parent:WaitForChild("RaidUI"))
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
+local PassConfig = require(Shared:WaitForChild("Config"):WaitForChild("PassConfig"))
+local MarketplaceService = game:GetService("MarketplaceService")
 
 local player = Players.LocalPlayer
 local rgb, new, corner, stroke, label, image, button, autoScale =
@@ -43,6 +45,7 @@ local ERR = {
 	NEED_PLAYERS = "あと1人必要だよ（NPCでうめるなら1人でもOK）",
 	NO_ARENA = "会場がいっぱい。少し待ってね",
 	NO_COINS = "コインが足りないよ",
+	NEED_PASS = "ゲームパスで手に入るよ",
 	NO_MEDALS = "レイドメダルが足りないよ",
 	RATE_LIMITED = "ちょっと待ってね",
 	NETWORK = "通信がうまくいかなかった",
@@ -877,12 +880,25 @@ function UI:_buildShop()
 			stroke(rt, 2)
 			label(rt, { Size = UDim2.fromScale(1, 1), Text = "レイド限定", ZIndex = 3 })
 		end
+		local pass = a.Pass and PassConfig.get(a.Pass)
+		if pass then
+			-- Robux の パス（見た目だけ）
+			local rt = new("Frame", { Size = UDim2.fromOffset(70, 22), Position = UDim2.fromOffset(-4, -6), BackgroundColor3 = rgb(230, 170, 20), Rotation = -8, ZIndex = 2 }, c)
+			corner(rt, 6)
+			stroke(rt, 2)
+			label(rt, { Size = UDim2.fromScale(1, 1), Text = pass.Vip and "VIP" or "パス", Font = EN, TextColor3 = INK, TextStrokeTransparency = 1, ZIndex = 3 })
+		end
 		local b = button(c, "", GREEN, { Size = UDim2.new(1, -14, 0, 42), Position = UDim2.new(0, 7, 1, -48) })
 		b.Activated:Connect(function()
 			self.ctx.fx:play("click")
 			local prof = self.ctx.state.profile or {}
 			if (prof.OwnedAuras or {})[a.Id] then
 				self:_call("equipAura", a.Id)
+			elseif pass then
+				-- Robux の 画面は Roblox が 出す（買ったら サーバーが すぐ わたす）
+				pcall(function()
+					MarketplaceService:PromptGamePassPurchase(player, pass.Id)
+				end)
 			else
 				self:_call("buyAura", a.Id)
 			end
@@ -960,6 +976,12 @@ function UI:refreshShop()
 			c.btn.Text = "つける"
 			c.btn.BackgroundColor3 = PURPLE
 			c.stroke.Color = INK
+		elseif a.Pass then
+			local pass = PassConfig.get(a.Pass)
+			c.btn.Text = pass and ("R$ " .. pass.Price) or "?"
+			Style.icon(c.btn, nil)
+			c.btn.BackgroundColor3 = rgb(230, 160, 20)
+			c.stroke.Color = rgb(255, 210, 60)
 		elseif a.Medal then
 			-- レイドメダルで こうかん
 			local medals = prof.Raid and prof.Raid.Medals or 0

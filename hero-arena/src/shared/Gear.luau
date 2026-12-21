@@ -117,9 +117,11 @@ function Gear.clear(char: Instance)
 	end
 	local head = char:FindFirstChild("Head")
 	if head then
-		local t = head:FindFirstChild("HA_Title")
-		if t then
-			t:Destroy()
+		for _, n in { "HA_Title", "HA_Vip" } do
+			local t = head:FindFirstChild(n)
+			if t then
+				t:Destroy()
+			end
 		end
 	end
 end
@@ -183,6 +185,36 @@ function Gear.apply(char: Model, look: { [string]: string })
 		t.TextStrokeTransparency = 0
 		t.TextStrokeColor3 = rgb(25, 10, 40)
 		t.Text = (look.badge and "◆ " or "") .. (look.title and ("【" .. look.title .. "】") or "ラボ メンバー")
+		t.Parent = bb
+		bb.Parent = head
+	end
+	-- VIPパス：名前の 上に 金の VIP マーク
+	if look.vip and head then
+		local bb = Instance.new("BillboardGui")
+		bb.Name = "HA_Vip"
+		bb.Size = UDim2.fromOffset(90, 30)
+		bb.StudsOffsetWorldSpace = Vector3.new(0, (look.title or look.badge) and 4.2 or 3.2, 0)
+		bb.AlwaysOnTop = false
+		bb.MaxDistance = 90
+		bb.LightInfluence = 0
+		local t = Instance.new("TextLabel")
+		t.Size = UDim2.fromScale(1, 1)
+		t.BackgroundColor3 = rgb(40, 20, 70)
+		t.BackgroundTransparency = 0.15
+		t.Font = Enum.Font.FredokaOne
+		t.TextScaled = true
+		t.TextColor3 = rgb(255, 215, 60)
+		t.TextStrokeTransparency = 0
+		t.TextStrokeColor3 = rgb(25, 10, 40)
+		t.Text = "VIP"
+		local c = Instance.new("UICorner")
+		c.CornerRadius = UDim.new(0, 8)
+		c.Parent = t
+		local s = Instance.new("UIStroke")
+		s.Color = rgb(255, 200, 40)
+		s.Thickness = 2
+		s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		s.Parent = t
 		t.Parent = bb
 		bb.Parent = head
 	end

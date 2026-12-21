@@ -196,6 +196,7 @@ Boş"
 ,こわれた発電所,,,Broken Power Plant,,,,,,,,,,,
 ,ごめん！,,,Sorry!,,,,,,,,,,,
 ,さがし中… %d秒（やめる）,,,Searching… %ds (tap to cancel),Buscando… %d s (cancelar),Procurando… %d s (cancelar),Mencari… %d dtk (batal),찾는 중… %d초 (취소),搜尋中… %d秒（取消）,搜索中… %d秒（取消）,กำลังหา… %d วิ (ยกเลิก),Recherche… %d s (annuler),Suche… %d s (abbrechen),Поиск… %d с (отмена),Aranıyor… %d sn (iptal)
+,さくら,,,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura
 ,さくらヒット,,,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit
 ,すぐ遊ぶ ▶,,,PLAY NOW ▶,JUGAR YA ▶,JOGAR JÁ ▶,MAIN SEKARANG ▶,바로 플레이 ▶,立即遊玩 ▶,立即游玩 ▶,เล่นเลย ▶,JOUER ▶,JETZT SPIELEN ▶,ИГРАТЬ ▶,HEMEN OYNA ▶
 ,すごい…！ きみといっしょならヌルに勝てる。行こう！,,,"Amazing…! With you, we can beat Null. Let's go!",,,,,,,,,,,
@@ -325,6 +326,7 @@ Press ""PLAY NOW"" to jump into a battle.",,,,,,,,,,,
 Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,ゲートの先から冷たい影がのびてくる…,,,A cold shadow stretches from beyond the gate…,,,,,,,,,,,
 ,ゲートを開けば宇宙の力はわしのもの。じゃまさせるな！,,,"Once the gate opens, cosmic power is mine. Don't let them interfere!",,,,,,,,,,,
+,ゲームパスで手に入るよ,,,Get it with a game pass,Se obtiene con un pase,Disponível com um passe,Dapatkan dengan game pass,게임패스로 얻을 수 있어요,用遊戲通行證取得,用游戏通行证获得,รับได้จากเกมพาส,Disponible avec un pass,Mit einem Gamepass erhältlich,Доступно с игровым пропуском,Oyun pasıyla alınır
 ,コイン,,,Coins,,,,,,,,,,,
 ,コイン +%d,,,Coins +%d,Monedas +%d,Moedas +%d,Koin +%d,코인 +%d,金幣 +%d,金币 +%d,เหรียญ +%d,Pièces +%d,Münzen +%d,Монеты +%d,Jeton +%d
 ,コイン +%d ゲット！,,,Got +%d coins!,¡+%d monedas!,+%d moedas!,Dapat +%d koin!,코인 +%d 획득!,獲得金幣 +%d！,获得金币 +%d！,ได้เหรียญ +%d!,+%d pièces !,+%d Münzen!,+%d монет!,+%d jeton kazandın!
@@ -337,6 +339,7 @@ Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,コインだけで引けます（Robuxでは買えません）,,,Coins only (cannot be bought with Robux),Solo con monedas (no se compra con Robux),Só com moedas (não dá para comprar com Robux),Hanya dengan koin (tidak bisa dibeli dengan Robux),코인으로만 뽑기 가능 (Robux 구매 불가),只能用金幣抽（無法用Robux購買）,只能用金币抽（无法用Robux购买）,ใช้เหรียญเท่านั้น (ซื้อด้วย Robux ไม่ได้),Uniquement avec des pièces (pas avec des Robux),Nur mit Münzen (nicht mit Robux kaufbar),Только за монеты (нельзя купить за Robux),Sadece jetonla (Robux ile alınamaz)
 ,コメット キック,,,Comet Kick,Comet Kick,Comet Kick,Comet Kick,Comet Kick,Comet Kick,Comet Kick,Comet Kick,Comet Kick,Comet Kick,Comet Kick,Comet Kick
 ,コードを入力,,,Enter code,,,,,,,,,,,
+,ゴールド,,,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold
 ,サンダー アッパー,,,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper
 ,シャドウ,,,Shadow,Shadow,Shadow,Shadow,Shadow,Shadow,Shadow,Shadow,Shadow,Shadow,Shadow,Shadow
 ,シャドウ アッパー,,,Shadow Upper,Shadow Upper,Shadow Upper,Shadow Upper,Shadow Upper,Shadow Upper,Shadow Upper,Shadow Upper,Shadow Upper,Shadow Upper,Shadow Upper,Shadow Upper
@@ -401,6 +404,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ナイトメア・パレード,,,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade
 ,ヌル・コア,,,Null Core,Null Core,Null Core,Null Core,Null Core,Null Core,Null Core,Null Core,Null Core,Null Core,Null Core,Null Core
 ,ヌル・メカ,,,Null Mecha,Null Mecha,Null Mecha,Null Mecha,Null Mecha,Null Mecha,Null Mecha,Null Mecha,Null Mecha,Null Mecha,Null Mecha,Null Mecha
+,ネオン,,,Neon,Neon,Neon,Neon,Neon,Neon,Neon,Neon,Neon,Neon,Neon,Neon
 ,ネオンの屋上,,,Neon Rooftop,,,,,,,,,,,
 ,ネオン街の屋上,,,Neon City Rooftop,,,,,,,,,,,
 ,ノヴァ,,,Nova,Nova,Nova,Nova,Nova,Nova,Nova,Nova,Nova,Nova,Nova,Nova
@@ -408,6 +412,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ハリケーン,,,Hurricane,Hurricane,Hurricane,Hurricane,Hurricane,Hurricane,Hurricane,Hurricane,Hurricane,Hurricane,Hurricane,Hurricane
 ,ハート ヒット,,,Heart Hit,Heart Hit,Heart Hit,Heart Hit,Heart Hit,Heart Hit,Heart Hit,Heart Hit,Heart Hit,Heart Hit,Heart Hit,Heart Hit
 ,バッジ,,,Badge,,,,,,,,,,,
+,パス,,,PASS,PASE,PASSE,PASS,패스,通行證,通行证,พาส,PASS,PASS,ПРОПУСК,PASO
 ,ヒット,,,Hit,,,,,,,,,,,
 ,ヒーロー マスク,,,Hero Mask,Hero Mask,Hero Mask,Hero Mask,Hero Mask,Hero Mask,Hero Mask,Hero Mask,Hero Mask,Hero Mask,Hero Mask,Hero Mask
 ,ヒーロー マント,,,Hero Cape,Hero Cape,Hero Cape,Hero Cape,Hero Cape,Hero Cape,Hero Cape,Hero Cape,Hero Cape,Hero Cape,Hero Cape,Hero Cape

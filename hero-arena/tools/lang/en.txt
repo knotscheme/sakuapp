@@ -642,3 +642,8 @@ J（左クリック）で当てて、相手の%をためよう！ || Hit with J 
 まずは ここ！ ▼ || Start here! ▼
 ゲージがMAXで奥義ボタンが光る！\n「すぐ遊ぶ」で、すぐに対戦できるよ。 || When the gauge is MAX, the Ultimate button glows!\nPress "PLAY NOW" to jump into a battle.
 ゲージがMAXになったら L（Q）で奥義！\n「すぐ遊ぶ」で、すぐに対戦できるよ。 || When the gauge is MAX, press L (Q) for your Ultimate!\nPress "PLAY NOW" to jump into a battle.
+さくら || Sakura
+ゴールド || Gold
+ネオン || Neon
+パス || PASS
+ゲームパスで手に入るよ || Get it with a game pass

@@ -26,6 +26,7 @@ local MatchService = require(Services:WaitForChild("MatchService"))
 local RoomService = require(Services:WaitForChild("RoomService"))
 local GachaService = require(Services:WaitForChild("GachaService"))
 local RaidService = require(Services:WaitForChild("RaidService"))
+local PassService = require(Services:WaitForChild("PassService"))
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
 local gacha = GachaService.new()
 
@@ -194,6 +195,7 @@ do
 end
 
 -- ガチャの 見た目そうびを つける（キャラ ＋ わざの 見た目）
+local passes: any = nil -- ゲームパス（下で 作る）
 local function applyLook(plr: Player)
 	local p = data:get(plr)
 	local f = fighters:get(plr)
@@ -201,6 +203,9 @@ local function applyLook(plr: Player)
 		return
 	end
 	local look = GachaService.look(p)
+	if passes and passes:has(plr, "vip") then
+		look.vip = "1"
+	end
 	if f then
 		(f :: any).look = look
 	end
@@ -269,6 +274,29 @@ end
 local function profileView(p: any)
 	return { Coins = p.Coins, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid }
 end
+
+-- ゲームパス：買ったら すぐ、もっている人は 入ったときに 見た目を わたす
+passes = PassService.new({
+	data = data,
+	onGrant = function(plr: Player, pass: any, newAura: string?, first: boolean)
+		local p = data:get(plr)
+		if newAura and p then
+			p.Aura = newAura
+			data:markDirty(plr)
+			if plr.Character then
+				CosmeticConfig.applyAura(plr.Character, newAura)
+			end
+		end
+		applyLook(plr)
+		if p then
+			net:fire(plr, "ProfileChanged", profileView(p))
+		end
+		if newAura then
+			net:fire(plr, "Notice", "オーラをゲット！")
+		end
+	end,
+})
+passes:bind()
 
 -- ランキング（プレイヤー一覧の となりに 出る）
 local function setupStats(plr: Player, p: any)
@@ -345,10 +373,15 @@ local function onPlayerAdded(plr: Player)
 	end
 	applyLook(plr)
 	net:fire(plr, "ProfileChanged", profileView(prof))
+	-- ゲームパス（見た目）を しらべる
+	task.spawn(function()
+		passes:check(plr)
+	end)
 end
 Players.PlayerAdded:Connect(onPlayerAdded)
 
 Players.PlayerRemoving:Connect(function(plr)
+	passes:remove(plr)
 	raids:leave(plr)
 	rooms:leave(plr, true)
 	match:leave(plr)
@@ -573,6 +606,10 @@ net:on("BuyAura", function(plr, id: string)
 	end
 	if not a or a.Gacha then
 		return { ok = false, err = "BAD_ITEM" }
+	end
+	if a.Pass then
+		-- Robux の パスで だけ 手に入る（コインでは かえない）
+		return { ok = false, err = "NEED_PASS" }
 	end
 	if p.OwnedAuras[id] then
 		return { ok = false, err = "OWNED" }

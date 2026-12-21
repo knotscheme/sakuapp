@@ -861,6 +861,50 @@ do
 	task.wait(0.1)
 end
 
+-- ゲームパス：見た目だけ（オーラと VIP マーク）
+do
+	local PassService = require(Services.PassService)
+	local PassConfig = require(Shared.Config.PassConfig)
+	local CosmeticConfig = require(Shared.Config.CosmeticConfig)
+	local prof = { OwnedAuras = { none = true }, Aura = "none", Coins = 10 }
+	local pl = { UserId = 777 }
+	local dirty, granted = 0, {}
+	local fdata = { get = function(_, p) return p == pl and prof or nil end, markDirty = function() dirty += 1 end }
+	local calls = 0
+	local ps = PassService.new({
+		data = fdata,
+		retryWait = 0,
+		owns = function(uid, id)
+			calls += 1
+			if calls == 1 then
+				error("http fail")
+			end
+			return id == PassConfig.get("vip").Id
+		end,
+		onGrant = function(_, pass, newAura)
+			table.insert(granted, { pass.Key, newAura })
+		end,
+	})
+	ps:check(pl)
+	check("pass check retries", calls == 3, calls)
+	check("pass vip granted", ps:has(pl, "vip") and not ps:has(pl, "auras"))
+	check("pass vip aura", prof.OwnedAuras.gold == true and granted[1] and granted[1][2] == "gold" and dirty == 1)
+	check("pass coins untouched", prof.Coins == 10)
+	ps:grant(pl, PassConfig.get("vip"))
+	check("pass grant idempotent", dirty == 1 and granted[2][2] == nil)
+	ps:grant(pl, PassConfig.get("auras"))
+	check("pass aura pack", prof.OwnedAuras.neon and prof.OwnedAuras.sakura and ps:has(pl, "auras"))
+	ps:remove(pl)
+	check("pass remove", not ps:has(pl, "vip"))
+	for _, p in PassConfig.List do
+		check("pass " .. p.Key .. " cosmetic only", #p.Auras > 0 and p.Id > 0)
+		for _, aid in p.Auras do
+			local a = CosmeticConfig.aura(aid)
+			check("pass aura " .. aid, a ~= nil and a.Pass == p.Key and a.Price == 0)
+		end
+	end
+end
+
 -- ことば（多言語）：翻訳表と Lang
 do
 	local LS = game:GetService("LocalizationService")

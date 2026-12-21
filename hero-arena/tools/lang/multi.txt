@@ -116,3 +116,5 @@ Dr.ヌル || Dr. Null || Dr. Null || Dr. Null || Dr. Null || Dr. Null || Dr. Nul
 さがし中… %d秒（やめる） || Buscando… %d s (cancelar) || Procurando… %d s (cancelar) || Mencari… %d dtk (batal) || 찾는 중… %d초 (취소) || 搜尋中… %d秒（取消） || 搜索中… %d秒（取消） || กำลังหา… %d วิ (ยกเลิก) || Recherche… %d s (annuler) || Suche… %d s (abbrechen) || Поиск… %d с (отмена) || Aranıyor… %d sn (iptal)
 すぐ遊ぶ ▶ || JUGAR YA ▶ || JOGAR JÁ ▶ || MAIN SEKARANG ▶ || 바로 플레이 ▶ || 立即遊玩 ▶ || 立即游玩 ▶ || เล่นเลย ▶ || JOUER ▶ || JETZT SPIELEN ▶ || ИГРАТЬ ▶ || HEMEN OYNA ▶
 まずは ここ！ ▼ || ¡Empieza aquí! ▼ || Comece aqui! ▼ || Mulai di sini! ▼ || 여기부터! ▼ || 從這裡開始！▼ || 从这里开始！▼ || เริ่มที่นี่! ▼ || Commence ici ! ▼ || Hier starten! ▼ || Начните здесь! ▼ || Buradan başla! ▼
+パス || PASE || PASSE || PASS || 패스 || 通行證 || 通行证 || พาส || PASS || PASS || ПРОПУСК || PASO
+ゲームパスで手に入るよ || Se obtiene con un pase || Disponível com um passe || Dapatkan dengan game pass || 게임패스로 얻을 수 있어요 || 用遊戲通行證取得 || 用游戏通行证获得 || รับได้จากเกมพาส || Disponible avec un pass || Mit einem Gamepass erhältlich || Доступно с игровым пропуском || Oyun pasıyla alınır
