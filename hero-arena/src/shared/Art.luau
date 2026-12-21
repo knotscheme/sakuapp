@@ -171,21 +171,21 @@ Art.Stamp = { -- 白ふち ステッカー
 	coin = "rbxassetid://101243997410157",
 }
 
--- 日替わりレイド（絵が とどくまでは キャラ絵で 代用）
+-- 日替わりレイド
 Art.Raid = {
 	-- ボスの キービジュアル（16:9）
 	Key = {
-		gigarock = Art.Story.rock or Art.Char.rock,
-		gigaice = Art.Story.ice or Art.Char.ice,
-		nullmech = Art.Story.magnet or Art.Char.magnet,
+		gigarock = "rbxassetid://106059227005920",
+		gigaice = "rbxassetid://72135858456442",
+		nullmech = "rbxassetid://89912026419413",
 	},
 	-- ボスの 顔（まるい アイコン）
 	Face = {
-		gigarock = Art.Char.rock,
-		gigaice = Art.Char.ice,
-		nullmech = Art.Char.magnet,
+		gigarock = "rbxassetid://96060425170175",
+		gigaice = "rbxassetid://106708449522646",
+		nullmech = "rbxassetid://128682139389169",
 	},
-	Medal = Art.Icon.trophy,
-	Gate = Art.Icon.trophy,
+	Medal = "rbxassetid://91938605981528",
+	Gate = "rbxassetid://139043641495221",
 }
 return Art

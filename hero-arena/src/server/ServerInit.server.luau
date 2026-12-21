@@ -156,6 +156,28 @@ rooms = RoomService.new({
 
 raids = RaidService.new({ net = net, fighters = fighters, match = match, data = data })
 
+-- ロビーの レイドゲートの 看板に きょうの ボスの 顔
+task.spawn(function()
+	local Art = require(Shared:WaitForChild("Art"))
+	while true do
+		local gate = stages.lobbyFolder and stages.lobbyFolder:FindFirstChild("RaidGate")
+		local sign = gate and gate:FindFirstChild("RaidSign")
+		if sign then
+			local b = RaidConfig.today(os.time())
+			local face = sign:FindFirstChild("Face", true) :: ImageLabel?
+			local title = sign:FindFirstChild("Title", true) :: TextLabel?
+			if face then
+				face.Image = Art.Raid.Face[b.Id] or Art.Raid.Gate
+			end
+			if title then
+				title.Text = "RAID\n" .. b.Name
+				title.TextColor3 = b.Color
+			end
+		end
+		task.wait(60)
+	end
+end)
+
 local LOBBY, LC, LS = FighterService.lobby()
 
 -- 遠くの 背景を すこし ぼかす（手前の キャラが 見やすく なる）
@@ -792,7 +814,8 @@ for i = 1, GameConfig.Bots.Dummies do
 	local root = d.Character and d.Character:FindFirstChild("HumanoidRootPart")
 	if root then
 		-- 人形は すこし はなれた ところ
-		local x = (i == 1 and -30 or 30)
+		local xs = StageConfig.Lobby.Dummies or { -30, 30 }
+		local x = xs[(i - 1) % #xs + 1]
 		;(root :: BasePart).CFrame = CFrame.new(LC + Vector3.new(x, 4, 0))
 	end
 end

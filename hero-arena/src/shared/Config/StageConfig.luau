@@ -11,6 +11,9 @@ export type Stage = {
 	Blast: { X: number, Top: number, Bottom: number },
 	Spawns: { Vector2 },
 	Theme: string,
+	Gates: { number }?,
+	RaidGate: number?,
+	Dummies: { number }?,
 }
 
 StageConfig.List = {
@@ -47,10 +50,20 @@ StageConfig.List = {
 StageConfig.Lobby = {
 	Id = "lobby",
 	Name = "研究所の くんれん室",
-	Main = { W = 120, H = 6 },
-	Soft = { { X = -28, Y = 13, W = 16 }, { X = 28, Y = 13, W = 16 }, { X = 0, Y = 24, W = 18 } },
-	Blast = { X = 140, Top = 100, Bottom = -45 },
-	Gates = { -48, -16, 16, 48 },
+	Main = { W = 200, H = 6 },
+	Soft = {
+		{ X = -30, Y = 13, W = 16 },
+		{ X = 30, Y = 13, W = 16 },
+		{ X = 0, Y = 24, W = 18 },
+		{ X = -62, Y = 15, W = 14 },
+		{ X = 62, Y = 15, W = 14 },
+		{ X = -46, Y = 27, W = 12 },
+		{ X = 46, Y = 27, W = 12 },
+	},
+	Blast = { X = 165, Top = 100, Bottom = -45 },
+	Gates = { -90, -72, 72, 90 },
+	RaidGate = 40, -- 日替わりレイドの 大きな ゲート
+	Dummies = { -26, -40 }, -- れんしゅう人形（左がわ）
 	Spawns = { Vector2.new(-6, 6), Vector2.new(6, 6), Vector2.new(-14, 6), Vector2.new(14, 6) },
 	Theme = "lobby",
 }

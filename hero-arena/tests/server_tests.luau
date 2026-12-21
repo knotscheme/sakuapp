@@ -48,6 +48,22 @@ for _, id in { "roof", "mine" } do
 	check("stage " .. id .. " builds", ok, e)
 end
 check("backdrop image", stages.folder:FindFirstChild("Backdrop", true) ~= nil)
+do
+	local lf = stages.lobbyFolder
+	local rg = lf and lf:FindFirstChild("RaidGate")
+	local rp = rg and rg:FindFirstChild("RaidPortal")
+	check("lobby wide", StageConfig.Lobby.Main.W >= 200 and StageConfig.Lobby.Blast.X > StageConfig.Lobby.Main.W / 2 + 40)
+	check("lobby raid gate", rp ~= nil and math.abs(rp.Position.X - (StageConfig.LobbyCenter.X + StageConfig.Lobby.RaidGate)) < 0.1)
+	local nGates = 0
+	for _, d in lf:GetDescendants() do
+		if d.Name == "GatePortal" then nGates += 1 end
+	end
+	check("lobby room gates", nGates == #StageConfig.Lobby.Gates)
+	for _, gx in StageConfig.Lobby.Gates do
+		check("gate on floor " .. gx, math.abs(gx) < StageConfig.Lobby.Main.W / 2 - 4)
+		check("gate clear of raid gate " .. gx, math.abs(gx - StageConfig.Lobby.RaidGate) > 16)
+	end
+end
 
 -- 吹っとびの 式
 local s0 = Combat.launch(30, 60, 10, 0, 100)

@@ -144,8 +144,9 @@ local THEMES = {
 }
 
 -- うしろの 大きな 絵（アメコミの 背景）
-local function backdrop(f: Folder, center: Vector3, image: string)
-	local W, H = 330, 193
+local function backdrop(f: Folder, center: Vector3, image: string, width: number?)
+	local W = width or 330
+	local H = W * 193 / 330
 	local p = deco(part(f, "Backdrop", Vector3.new(W, H, 1), CFrame.new(center + Vector3.new(0, 22, -75)), rgb(20, 20, 30)))
 	p.CastShadow = false
 	local sg = Instance.new("SurfaceGui")
@@ -194,6 +195,54 @@ local function crystal(f: Folder, at: CFrame, h: number, color: Color3)
 	l.Parent = c
 end
 
+-- 日替わりレイドの 大きな 赤い ゲート（看板に きょうの ボスの 顔）
+local function raidGate(f: Folder, base: Vector3)
+	local m = Instance.new("Model")
+	m.Name = "RaidGate"
+	m.Parent = f
+	local RED, DARKR = rgb(255, 50, 70), rgb(45, 30, 40)
+	for _, sx in { -1, 1 } do
+		deco(part(m, "RaidPost", Vector3.new(2.4, 19, 2.4), CFrame.new(base + Vector3.new(sx * 7.5, 9.5, 0)), DARKR, Enum.Material.Metal))
+		deco(part(m, "RaidLight", Vector3.new(0.5, 17, 0.5), CFrame.new(base + Vector3.new(sx * 6.1, 9.5, 1.3)), RED, Enum.Material.Neon))
+		-- かいだんの ような つの
+		deco(part(m, "RaidSpike", Vector3.new(1.4, 4, 1.4), CFrame.new(base + Vector3.new(sx * 7.5, 20.5, 0)) * CFrame.Angles(0, 0, math.rad(sx * -20)), DARKR, Enum.Material.Metal))
+	end
+	deco(part(m, "RaidTop", Vector3.new(18, 2.2, 2.6), CFrame.new(base + Vector3.new(0, 19.2, 0)), DARKR, Enum.Material.Metal))
+	local portal = deco(part(m, "RaidPortal", Vector3.new(12.6, 17.6, 0.3), CFrame.new(base + Vector3.new(0, 9.2, -0.3)), RED, Enum.Material.Neon))
+	portal.Transparency = 0.4
+	local l = Instance.new("PointLight")
+	l.Color = RED
+	l.Range = 22
+	l.Brightness = 2
+	l.Parent = portal
+	-- 看板：ボスの 顔 ＋ 文字
+	local sign = deco(part(m, "RaidSign", Vector3.new(16, 8, 0.4), CFrame.new(base + Vector3.new(0, 25, 0)), rgb(25, 10, 20), Enum.Material.SmoothPlastic))
+	local sg = Instance.new("SurfaceGui")
+	sg.Face = Enum.NormalId.Back
+	sg.CanvasSize = Vector2.new(400, 200)
+	sg.LightInfluence = 0
+	sg.Parent = sign
+	local face = Instance.new("ImageLabel")
+	face.Name = "Face"
+	face.Size = UDim2.fromOffset(190, 190)
+	face.Position = UDim2.fromOffset(4, 5)
+	face.BackgroundTransparency = 1
+	face.Image = Art.Raid and Art.Raid.Gate or ""
+	face.Parent = sg
+	local t = Instance.new("TextLabel")
+	t.Name = "Title"
+	t.Size = UDim2.fromOffset(200, 190)
+	t.Position = UDim2.fromOffset(196, 5)
+	t.BackgroundTransparency = 1
+	t.Font = Enum.Font.GothamBlack
+	t.TextScaled = true
+	t.TextColor3 = rgb(255, 230, 90)
+	t.TextStrokeTransparency = 0
+	t.Text = "RAID\nきょうの ボス"
+	t.Parent = sg
+	return m
+end
+
 local function tank(f: Folder, at: Vector3, h: number)
 	deco(cyl(f, "TankBase", 2, 7, CFrame.new(at + Vector3.new(0, 1, 0)) * CFrame.Angles(0, 0, math.rad(-90)), rgb(70, 80, 95), Enum.Material.Metal))
 	local g = deco(part(f, "Tank", Vector3.new(h, 5.5, 5.5), CFrame.new(at + Vector3.new(0, 2 + h / 2, 0)) * CFrame.Angles(0, 0, math.rad(90)), rgb(110, 255, 90), Enum.Material.Neon, Enum.PartType.Cylinder))
@@ -208,9 +257,12 @@ end
 function StageService:_theme(f: Folder, center: Vector3, st: any)
 	local th = st.Theme
 	if th == "lab" or th == "lobby" then
-		backdrop(f, center, Art.Bg.lab)
+		backdrop(f, center, Art.Bg.lab, th == "lobby" and 420 or nil)
 		for _, sx in { -1, 1 } do
-			tank(f, center + Vector3.new(sx * (th == "lobby" and 66 or 44), -8, -18), 16)
+			tank(f, center + Vector3.new(sx * (th == "lobby" and 108 or 44), -8, -18), 16)
+			if th == "lobby" then
+				tank(f, center + Vector3.new(sx * 56, -8, -22), 12)
+			end
 			deco(part(f, "Rail", Vector3.new(30, 0.6, 0.6), CFrame.new(center + Vector3.new(sx * 18, 3, -8.6)), rgb(90, 100, 115), Enum.Material.Metal))
 		end
 		if th == "lobby" then
@@ -243,6 +295,9 @@ function StageService:_theme(f: Folder, center: Vector3, st: any)
 				t.Parent = sg
 			end
 			labPod(f, center)
+			if st.RaidGate then
+				raidGate(f, center + Vector3.new(st.RaidGate, 0, -7))
+			end
 			local sign = deco(part(f, "Sign", Vector3.new(44, 15, 0.6), CFrame.new(center + Vector3.new(0, 38, -24)), rgb(20, 10, 30)))
 			sign.Transparency = 1
 			local sg = Instance.new("SurfaceGui")

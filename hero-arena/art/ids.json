@@ -124,5 +124,13 @@
  "story_flame": "rbxassetid://86803646281490",
  "story_magnet": "rbxassetid://116918638639725",
  "story_galaxy": "rbxassetid://103401426537531",
- "story_shadow": "rbxassetid://120674741919662"
+ "story_shadow": "rbxassetid://120674741919662",
+ "raid_gate": "rbxassetid://139043641495221",
+ "raid_medal": "rbxassetid://91938605981528",
+ "raid_face_gigarock": "rbxassetid://96060425170175",
+ "raid_face_gigaice": "rbxassetid://106708449522646",
+ "raid_face_nullmech": "rbxassetid://128682139389169",
+ "raid_key_gigarock": "rbxassetid://106059227005920",
+ "raid_key_gigaice": "rbxassetid://72135858456442",
+ "raid_key_nullmech": "rbxassetid://89912026419413"
 }

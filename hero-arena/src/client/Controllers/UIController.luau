@@ -263,6 +263,8 @@ function UI:_buildMenu()
 		self.ctx.fx:play("click")
 		if self.gateKind == "lab" then
 			self:openGacha()
+		elseif self.gateKind == "raid" then
+			self:openRaid()
 		else
 			self:openRooms()
 		end
@@ -769,6 +771,15 @@ function UI:setMyRoom(info: any)
 end
 
 function UI:setGatePrompt(id: number?)
+	-- id = -1 は 日替わりレイドの ゲート
+	if id == -1 and self.mode == "lobby" and not self.raidWin.Visible then
+		self.gateKind = "raid"
+		self.gatePrompt.Text = "日替わりレイド"
+		Style.icon(self.gatePrompt, Art.Raid.Gate)
+		self.gatePrompt.BackgroundColor3 = rgb(190, 30, 55)
+		self.gatePrompt.Visible = true
+		return
+	end
 	-- id = 0 は ガチャの ポッド
 	if id == 0 and self.mode == "lobby" and not (self.gacha and self.gacha:isOpen()) then
 		self.gateKind = "lab"

@@ -418,6 +418,10 @@ task.spawn(function()
 			if pod and math.abs(root.Position.X - pod.Position.X) < 5 and math.abs(root.Position.Y - pod.Position.Y) < 10 then
 				near = 0
 			end
+			local rp = workspace:FindFirstChild("RaidPortal", true)
+			if rp and rp:IsA("BasePart") and math.abs(root.Position.X - rp.Position.X) < 6 and math.abs(root.Position.Y - rp.Position.Y) < 11 then
+				near = -1
+			end
 		end
 		ui:setGatePrompt(near)
 	end
