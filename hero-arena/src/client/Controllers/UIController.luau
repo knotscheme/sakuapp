@@ -854,7 +854,7 @@ end
 
 ----------------------------------------------------------------- せってい
 function UI:_buildSettings()
-	local win, body = Style.window(self.gui, "せってい", 460, 260, Art.Icon.gear)
+	local win, body = Style.window(self.gui, "せってい", 460, 330, Art.Icon.gear)
 	self.setWin = win
 	Style.icon(label(body, { Size = UDim2.fromOffset(180, 36), Position = UDim2.fromOffset(10, 14), Text = "BGM", TextXAlignment = Enum.TextXAlignment.Left }), Art.UI.ic.music)
 	local mb = button(body, "ON", GREEN, { Size = UDim2.fromOffset(150, 50), Position = UDim2.new(1, -160, 0, 8) })
@@ -870,6 +870,30 @@ function UI:_buildSettings()
 		self:closeAll()
 		self:showTutorial()
 	end)
+	-- コード 入力
+	local box = new("TextBox", { Size = UDim2.new(1, -170, 0, 50), Position = UDim2.fromOffset(10, 150), BackgroundColor3 = Color3.new(1, 1, 1), TextColor3 = INK, PlaceholderText = "コードを 入力", PlaceholderColor3 = rgb(140, 130, 160), Text = "", Font = JP2, TextScaled = true, ClearTextOnFocus = false }, body)
+	corner(box, 10)
+	stroke(box, 3)
+	new("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10), PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8) }, box)
+	local cb = button(body, "OK", YELLOW, { Size = UDim2.fromOffset(150, 50), Position = UDim2.new(1, -160, 0, 150) })
+	local busy = false
+	cb.Activated:Connect(function()
+		if busy or box.Text == "" then
+			return
+		end
+		busy = true
+		self.ctx.fx:play("click")
+		local res = self:_call("redeemCode", box.Text)
+		busy = false
+		if res and res.ok then
+			box.Text = ""
+			self.ctx.fx:play("cheer", 1, 0.8)
+			self:notice("ミュータントが ぜんぶ つかえるように なった！", Art.UI.ic.dna)
+		else
+			self:notice(res and res.err == "BAD_CODE" and "その コードは つかえないよ" or "よみこみ中… すこし まってね")
+		end
+	end)
+	self.codeBox = box
 end
 
 function UI:setMusic(on: boolean)

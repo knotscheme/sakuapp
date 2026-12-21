@@ -574,6 +574,32 @@ net:on("SetMusic", function(plr, on: boolean)
 	return { ok = p ~= nil }
 end)
 
+-- ひみつの コード（サーバーだけが 知っている）。ALL_JOBS = ミュータント ぜんぶ かいほう
+local CODES: { [string]: string } = {
+	["MUTANT-ALL-OPEN"] = "ALL_JOBS",
+}
+net:on("RedeemCode", function(plr, code: string)
+	local p = data:get(plr)
+	if not p then
+		return { ok = false, err = "LOADING" }
+	end
+	local key = string.upper((code:gsub("%s", "")))
+	local kind = CODES[key]
+	if kind == "ALL_JOBS" then
+		local n = 0
+		for _, j in JobConfig.List do
+			if not p.OwnedJobs[j.Id] then
+				p.OwnedJobs[j.Id] = true
+				n += 1
+			end
+		end
+		data:markDirty(plr)
+		net:fire(plr, "ProfileChanged", { Coins = p.Coins, OwnedJobs = p.OwnedJobs, Story = p.Story })
+		return { ok = true, kind = kind, n = n }
+	end
+	return { ok = false, err = "BAD_CODE" }
+end)
+
 net:on("TutorialDone", function(plr)
 	local p = data:get(plr)
 	if p and not p.Tutorial then

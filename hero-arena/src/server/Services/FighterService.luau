@@ -297,7 +297,7 @@ function FighterService:attack(plr: any, key: string, facing: number, seq: numbe
 		end
 		f.meter = 0
 		-- 奥義の ためている あいだは むてき
-		f.invulnUntil = math.max(f.invulnUntil, now + mv.Startup)
+		f.invulnUntil = math.max(f.invulnUntil, now + mv.Startup + ((mv.Hits or 1) > 1 and mv.Active or 0))
 		self.dirty[f.arena] = true
 	end
 	f.lastSeq = seq
@@ -400,7 +400,8 @@ function FighterService:_timeStop(by: Fighter, dur: number, now: number)
 	local arena = by.arena
 	self.freezeUntil[arena] = now + dur
 	by.busyUntil += dur
-	by.invulnUntil = math.max(by.invulnUntil, now + dur + (by.attack and by.attack.move.Startup or 0))
+	local bm = by.attack and by.attack.move
+	by.invulnUntil = math.max(by.invulnUntil, now + dur + (bm and (bm.Startup + ((bm.Hits or 1) > 1 and bm.Active or 0)) or 0))
 	if by.attack then
 		by.attack.t0 += dur
 	end
@@ -465,6 +466,25 @@ function FighterService:posAt(f: Fighter, t: number): Vector3?
 	return h[1].p
 end
 
+-- れんぞくヒットの わざを つくる（rush = とちゅうの 1発、そうでなければ しめの 1発）
+local rushCache: { [any]: { rush: any, last: any } } = setmetatable({}, { __mode = "k" }) :: any
+function FighterService.rushMove(mv: any, rush: boolean): any
+	local e = rushCache[mv]
+	if not e then
+		local hits = mv.Hits or 1
+		local per = mv.HitDmg or 2
+		local r = table.clone(mv)
+		r.Damage = per
+		r.Heavy = false
+		r.Rush = mv.Active / hits + 0.25
+		local l = table.clone(mv)
+		l.Damage = math.max(per, mv.Damage - per * (hits - 1))
+		e = { rush = r, last = l }
+		rushCache[mv] = e
+	end
+	return rush and e.rush or e.last
+end
+
 function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, facing: number, now: number)
 	local job = JobConfig.get(vic.job)
 	local weight = job and job.Weight or 100
@@ -490,7 +510,17 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 	end
 	-- 引きよせ わざ：じぶんの すこし 前で とまるように（うしろへ 通りすぎない）
 	local stopX = false
-	if mv.PullTo then
+	if mv.Rush then
+		-- とちゅうの 1発：あたりの 中に とどめて おく（吹っとばさない）
+		local vr = self:rootOf(vic)
+		if vr then
+			local d = at - vr.Position
+			vel = Vector3.new(math.clamp(d.X * 7, -60, 60), math.clamp(d.Y * 5 + 6, -10, 24), 0)
+			speed = 20
+			stun = mv.Rush
+			stopX = true
+		end
+	elseif mv.PullTo then
 		local ar, vr = self:rootOf(att), self:rootOf(vic)
 		if ar and vr then
 			local T = 0.32
@@ -648,12 +678,23 @@ function FighterService:step(dt: number)
 			elseif now >= t1 and now <= t2 + 0.03 and root and mv.Hit then
 				local c = Combat.hitCenter(root.Position, a.facing, mv.Hit.X, mv.Hit.Y)
 				local rewind = f.isBot and 0 or math.clamp(self.ping(f.player), 0, L.MaxRewind)
+				-- れんぞくヒット（奥義）：だんごとに あてなおせる。さいごの だんで 吹っとばす
+				local useMv = mv
+				local hits = mv.Hits or 1
+				if hits > 1 then
+					local wave = math.clamp(math.floor((now - t1) / (mv.Active / hits)), 0, hits - 1)
+					if wave ~= (a.wave or 0) then
+						a.wave = wave
+						table.clear(a.hit)
+					end
+					useMv = FighterService.rushMove(mv, wave < hits - 1)
+				end
 				for _, v in self.byPlayer do
 					if not a.hit[v] and self:_canHit(f, v, now) then
 						local vp = self:posAt(v, now - rewind)
 						if vp and Combat.touches(c, mv.Hit.R, vp) then
 							a.hit[v] = true
-							self:_hit(f, v, mv, c, a.facing, now)
+							self:_hit(f, v, useMv, c, a.facing, now)
 						end
 					end
 				end

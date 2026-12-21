@@ -88,6 +88,8 @@ local Defs: { [string]: Def } = {
 	GachaPull = { kind = "function", dir = "c2s", args = { A.str(8) }, rate = { 4, 1 } },
 	GachaPity = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 3, 1 } },
 	GachaEquip = { kind = "function", dir = "c2s", args = { A.str(8), A.str(16) }, rate = { 6, 2 } },
+	-- ひみつの コード（入力）
+	RedeemCode = { kind = "function", dir = "c2s", args = { A.str(32) }, rate = { 3, 0.2 } },
 	-- クライアントの エラー報告（しんだん用）
 	ClientLog = { kind = "event", dir = "c2s", args = { A.str(400) }, rate = { 6, 0.3 } },
 	GetRooms = { kind = "function", dir = "c2s", args = {}, rate = { 4, 1 } },

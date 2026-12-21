@@ -90,7 +90,7 @@ function FC:_onChar(c: Model)
 	hum:SetStateEnabled(Enum.HumanoidStateType.Swimming, false)
 	hum.StateChanged:Connect(function(_, new)
 		if new == Enum.HumanoidStateType.Landed or new == Enum.HumanoidStateType.Running then
-			self.airJumps = MV.MaxAirJumps
+			self.airJumps = JobConfig.airJumps(self.ctx.state and self.ctx.state.job, MV.MaxAirJumps)
 			self.hoverLeft = 1.4
 		end
 	end)
@@ -492,7 +492,7 @@ function FC:onLaunch(info: any)
 	self.stopX = info.stopX == true
 	self.hoverUntil = 0
 	-- 吹っとばされたら 空中ジャンプが もどる
-	self.airJumps = MV.MaxAirJumps
+	self.airJumps = JobConfig.airJumps(self.ctx.state and self.ctx.state.job, MV.MaxAirJumps)
 	hum.PlatformStand = true
 	local vel: Vector3 = info.vel
 	if root.Anchored and self.stopToken then
@@ -508,7 +508,7 @@ function FC:onRespawn(info: any)
 	self.launched = false
 	self.stunUntil = 0
 	self.busyUntil = 0
-	self.airJumps = MV.MaxAirJumps
+	self.airJumps = JobConfig.airJumps(self.ctx.state and self.ctx.state.job, MV.MaxAirJumps)
 	local _, hum, root = self:parts()
 	if hum then
 		hum.PlatformStand = false

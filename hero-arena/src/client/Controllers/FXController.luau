@@ -9,6 +9,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
 local Snd = require(Shared:WaitForChild("Snd"))
 local MoveFX = require(script.Parent:WaitForChild("MoveFX"))
+local Pose = require(script.Parent:WaitForChild("Pose"))
 
 local FX = {}
 FX.__index = FX
@@ -216,12 +217,46 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 		local hit = mv.Hit or { X = 2, Y = 0.5, R = 2 }
 		local c = base + Vector3.new(hit.X * facing, hit.Y, 1)
 		if isUlt then
-			if elem then
-				MoveFX.elem(elem, c, base, facing, hit.R, 3)
-			else
-				MoveFX.ult(fxName, c, base, facing, hit.R)
+			local hits = mv.Hits or 1
+			local gap = mv.Active / hits
+			local RUSH = { ultBeast = "slash", ultFlame = "magic", ultMagnet = "punch" }
+			-- れんぞくヒット：だんごとに 小さめの エフェクト → さいごに 大きく
+			for i = 0, hits - 2 do
+				task.delay(i * gap, function()
+					local r2 = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+					local b2 = r2 and r2.Position or base
+					local c2 = b2 + Vector3.new(hit.X * facing, hit.Y, 1) + Vector3.new((math.random() - 0.5) * hit.R * 0.6, (math.random() - 0.5) * hit.R * 0.5, 0)
+					local k = 1.1 + i * 0.12
+					if elem then
+						MoveFX.elem(elem, c2, b2, facing, hit.R * 0.6, k)
+					else
+						MoveFX.normal(RUSH[fxName] or "punch", c2, b2, facing, hit.R * 0.7, mv)
+						if i % 2 == 1 then
+							MoveFX.normal(RUSH[fxName] or "punch", c2, b2, -facing, hit.R * 0.6, mv)
+						end
+					end
+					-- からだも だんごとに うごかす（れんだ）
+					local POSES = { "punch", "punch2", "kick", "slash", "slash2" }
+					Pose.play(model, POSES[i % #POSES + 1], 0.04, gap * 0.45, gap * 0.4)
+					self:play(i % 2 == 0 and "punchSwing" or "swing", 1 + i * 0.05, 0.6)
+					self.shake = math.max(self.shake, 0.35 + i * 0.08)
+				end)
 			end
-			self.shake = math.max(self.shake, 1.6)
+			task.delay((hits - 1) * gap, function()
+				local r2 = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+				local b2 = r2 and r2.Position or base
+				local c2 = b2 + Vector3.new(hit.X * facing, hit.Y, 1)
+				if elem then
+					MoveFX.elem(elem, c2, b2, facing, hit.R, 3)
+				else
+					MoveFX.ult(fxName, c2, b2, facing, hit.R)
+				end
+				if hits > 1 then
+					Pose.play(model, fxName, 0.05, 0.25, mv.Recovery)
+					self:play("bigBoom", 1, 0.9)
+				end
+				self.shake = math.max(self.shake, 1.6)
+			end)
 		else
 			if elem then
 				if not mv.Proj then

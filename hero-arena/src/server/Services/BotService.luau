@@ -165,7 +165,7 @@ function BotService:create(job: string?, dummy: boolean?): Bot
 		seq = 0,
 		nextThink = 0,
 		nextAttack = 0,
-		airJumps = MV.MaxAirJumps,
+		airJumps = JobConfig.airJumps(j, MV.MaxAirJumps),
 		usedRecover = false,
 		jumpCd = 0,
 	}
@@ -228,7 +228,7 @@ function BotService:_stepOne(bot: Bot, now: number)
 	end
 	local grounded = hum.FloorMaterial ~= Enum.Material.Air
 	if grounded then
-		bot.airJumps = MV.MaxAirJumps
+		bot.airJumps = JobConfig.airJumps(bot.job, MV.MaxAirJumps)
 		bot.usedRecover = false
 	end
 	-- アニメ

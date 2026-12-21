@@ -241,6 +241,10 @@ function ctx:setMusic(on: boolean)
 	net:invoke("SetMusic", on)
 end
 
+function ctx:redeemCode(code: string)
+	return net:invoke("RedeemCode", code)
+end
+
 function ctx:tutorialDone()
 	local prof = ctx.state.profile
 	if prof and prof.Tutorial == false then

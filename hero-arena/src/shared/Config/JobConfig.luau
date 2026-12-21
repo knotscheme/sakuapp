@@ -22,6 +22,8 @@ export type Move = {
 	Proj: { Speed: number, Life: number, Radius: number }?,
 	PullTo: number?, -- 引きよせ：じぶんの 前 これだけの ところで とめる
 	Heavy: boolean?,
+	Hits: number?, -- れんぞくヒット（奥義）：Active の あいだに この回数 あてる。さいごの 1発で 吹っとばす
+	HitDmg: number?, -- れんぞくヒットの 1発ぶんの ダメージ
 	Fx: string,
 }
 
@@ -38,7 +40,7 @@ export type Job = {
 	Elem: string?, -- 新タイプの エフェクトの 種類（goo / zap / vine / ice / rock / wind）
 	Locked: boolean?, -- ストーリーで かいほう
 	Gacha: boolean?, -- ガチャで 手に入る
-	Gacha: boolean?, -- ガチャで 手に入る
+	AirJumps: number?, -- 空中ジャンプの 回数（なければ GameConfig の MaxAirJumps）
 	Unlock: string?,
 }
 
@@ -58,6 +60,7 @@ JobConfig.Ult = { Max = 100, PerDamageDealt = 1.6, PerDamageTaken = 0.9, Freeze 
 JobConfig.List = {
 	{
 		Id = "beast",
+		AirJumps = 2,
 		Name = "ビースト",
 		Icon = "🐾",
 		Desc = "けものの 変異。のびる ツメで リーチが 長く つかいやすい",
@@ -74,7 +77,7 @@ JobConfig.List = {
 			side = { Name = "ビッグクロー", Startup = 0.2, Active = 0.12, Recovery = 0.35, Damage = 13, Base = 34, Growth = 90, Angle = 38, Hit = { X = 4, Y = 0.3, R = 3 }, Lunge = 18, Heavy = true, Fx = "slash" },
 			up = { Name = "クローアッパー", Startup = 0.12, Active = 0.14, Recovery = 0.26, Damage = 9, Base = 32, Growth = 70, Angle = 88, Hit = { X = 0.8, Y = 3.5, R = 3 }, Fx = "slashUp" },
 			special = { Name = "とびかかり", Startup = 0.15, Active = 0.18, Recovery = 0.35, Damage = 10, Base = 30, Growth = 60, Angle = 30, Hit = { X = 2.5, Y = 0.3, R = 2.8 }, Lunge = 60, Fx = "dash" },
-			ult = { Name = "ビースト・ラッシュ", Startup = 0.3, Active = 0.35, Recovery = 0.45, Damage = 24, Base = 60, Growth = 120, Angle = 40, Hit = { X = 4, Y = 0.5, R = 4.6 }, Lunge = 75, Heavy = true, Fx = "ultBeast" },
+			ult = { Name = "ビースト・ラッシュ", Startup = 0.3, Active = 1.2, Hits = 6, HitDmg = 2, Recovery = 0.45, Damage = 24, Base = 60, Growth = 120, Angle = 40, Hit = { X = 4, Y = 0.5, R = 4.6 }, Lunge = 75, Heavy = true, Fx = "ultBeast" },
 			recover = { Name = "ワイルドジャンプ", Startup = 0.08, Active = 0.3, Recovery = 0.4, Damage = 7, Base = 28, Growth = 40, Angle = 80, Hit = { X = 1.5, Y = 1.5, R = 3 }, SelfVel = { X = 8, Y = 75 }, Fx = "slashUp" },
 		},
 	},
@@ -96,7 +99,7 @@ JobConfig.List = {
 			side = { Name = "フレイムバースト", Startup = 0.26, Active = 0.1, Recovery = 0.4, Damage = 15, Base = 36, Growth = 95, Angle = 40, Hit = { X = 4.5, Y = 0.5, R = 3.2 }, Heavy = true, Fx = "burst" },
 			up = { Name = "ほのおの はしら", Startup = 0.14, Active = 0.12, Recovery = 0.28, Damage = 10, Base = 30, Growth = 75, Angle = 90, Hit = { X = 0, Y = 4, R = 3.2 }, Fx = "pillar" },
 			special = { Name = "ファイアボール", Startup = 0.18, Active = 0, Recovery = 0.3, Damage = 8, Base = 26, Growth = 35, Angle = 30, Proj = { Speed = 70, Life = 1.1, Radius = 1.8 }, Fx = "fireball" },
-			ult = { Name = "メテオ・インフェルノ", Startup = 0.42, Active = 0.25, Recovery = 0.5, Damage = 26, Base = 62, Growth = 118, Angle = 72, Hit = { X = 1, Y = 1, R = 9 }, Heavy = true, Fx = "ultFlame" },
+			ult = { Name = "メテオ・インフェルノ", Startup = 0.42, Active = 1.2, Hits = 6, HitDmg = 2, Recovery = 0.5, Damage = 26, Base = 62, Growth = 118, Angle = 72, Hit = { X = 1, Y = 1, R = 9 }, Heavy = true, Fx = "ultFlame" },
 			recover = { Name = "ジェットフレイム", Startup = 0.1, Active = 0.12, Recovery = 0.45, Damage = 5, Base = 25, Growth = 30, Angle = 80, Hit = { X = 0, Y = 0.5, R = 3.2 }, SelfVel = { X = 10, Y = 85 }, Fx = "magic" },
 		},
 	},
@@ -119,7 +122,7 @@ JobConfig.List = {
 			up = { Name = "マグネアッパー", Startup = 0.1, Active = 0.12, Recovery = 0.26, Damage = 10, Base = 32, Growth = 75, Angle = 88, Hit = { X = 1.2, Y = 3, R = 2.8 }, Fx = "punchUp" },
 			-- 引きよせ：じぶんの 前（PullTo）で とまるように 引っぱる
 			special = { Name = "マグネプル", Startup = 0.16, Active = 0.16, Recovery = 0.26, Damage = 3, Base = 46, Growth = 0, Angle = 170, Hit = { X = 9, Y = 0.5, R = 4.2 }, PullTo = 3, Fx = "pull" },
-			ult = { Name = "グラビティ・クラッシュ", Startup = 0.45, Active = 0.25, Recovery = 0.5, Damage = 25, Base = 64, Growth = 115, Angle = 45, Hit = { X = 2, Y = 1, R = 10 }, Heavy = true, Fx = "ultMagnet" },
+			ult = { Name = "グラビティ・クラッシュ", Startup = 0.45, Active = 1.2, Hits = 6, HitDmg = 2, Recovery = 0.5, Damage = 25, Base = 64, Growth = 115, Angle = 45, Hit = { X = 2, Y = 1, R = 10 }, Heavy = true, Fx = "ultMagnet" },
 			recover = { Name = "マグネリフト", Startup = 0.06, Active = 0.25, Recovery = 0.42, Damage = 6, Base = 28, Growth = 40, Angle = 85, Hit = { X = 0.5, Y = 1.2, R = 3 }, SelfVel = { X = 6, Y = 82 }, Fx = "repel" },
 		},
 	},
@@ -145,7 +148,7 @@ JobConfig.List = {
 			special2 = { Name = "いばら スピン", Startup = 0.1, Active = 0.2, Recovery = 0.3, Damage = 10, Base = 32, Growth = 64, Angle = 50, Hit = { X = 2, Y = 0.8, R = 3.4 }, Heavy = true, Fx = "spinClaw" },
 			special3 = { Name = "大輪 ブルーム", Startup = 0.22, Active = 0.12, Recovery = 0.45, Damage = 15, Base = 44, Growth = 104, Angle = 45, Hit = { X = 3.5, Y = 0.5, R = 4.2 }, Heavy = true, Fx = "bigBurst" },
 			recover = { Name = "ツタ ロープ", Startup = 0.08, Active = 0.3, Recovery = 0.4, Damage = 6, Base = 28, Growth = 40, Angle = 82, Hit = { X = 0.5, Y = 1.5, R = 3 }, SelfVel = { X = 8, Y = 80 }, Fx = "pillar" },
-			ult = { Name = "フォレスト・バインド", Startup = 0.42, Active = 0.25, Recovery = 0.5, Damage = 24, Base = 62, Growth = 115, Angle = 60, Hit = { X = 2, Y = 1, R = 9.5 }, Heavy = true, Fx = "ultMagnet" },
+			ult = { Name = "フォレスト・バインド", Startup = 0.42, Active = 1.2, Hits = 6, HitDmg = 2, Recovery = 0.5, Damage = 24, Base = 62, Growth = 115, Angle = 60, Hit = { X = 2, Y = 1, R = 9.5 }, Heavy = true, Fx = "ultMagnet" },
 		},
 	},
 	{
@@ -170,7 +173,7 @@ JobConfig.List = {
 			special2 = { Name = "グランド パンチ", Startup = 0.16, Active = 0.14, Recovery = 0.36, Damage = 13, Base = 36, Growth = 70, Angle = 70, Hit = { X = 2.5, Y = -0.3, R = 3.4 }, Heavy = true, Fx = "slam" },
 			special3 = { Name = "じわれ", Startup = 0.26, Active = 0.14, Recovery = 0.5, Damage = 18, Base = 46, Growth = 108, Angle = 60, Hit = { X = 3.5, Y = 0, R = 4.4 }, Heavy = true, Fx = "bigBurst" },
 			recover = { Name = "マグマ ジャンプ", Startup = 0.1, Active = 0.25, Recovery = 0.5, Damage = 7, Base = 28, Growth = 40, Angle = 82, Hit = { X = 0, Y = 1, R = 3 }, SelfVel = { X = 6, Y = 78 }, Fx = "pillar" },
-			ult = { Name = "メテオ・クエイク", Startup = 0.48, Active = 0.25, Recovery = 0.55, Damage = 27, Base = 66, Growth = 120, Angle = 70, Hit = { X = 1, Y = 1, R = 10 }, Heavy = true, Fx = "ultFlame" },
+			ult = { Name = "メテオ・クエイク", Startup = 0.48, Active = 1.2, Hits = 6, HitDmg = 2, Recovery = 0.55, Damage = 27, Base = 66, Growth = 120, Angle = 70, Hit = { X = 1, Y = 1, R = 10 }, Heavy = true, Fx = "ultFlame" },
 		},
 	},
 	{
@@ -195,11 +198,12 @@ JobConfig.List = {
 			special2 = { Name = "フロスト アッパー", Startup = 0.12, Active = 0.14, Recovery = 0.3, Damage = 10, Base = 32, Growth = 68, Angle = 80, Hit = { X = 2, Y = 2, R = 3.2 }, Heavy = true, Fx = "flameUpper" },
 			special3 = { Name = "ダイヤモンド ダスト", Startup = 0.22, Active = 0.12, Recovery = 0.45, Damage = 15, Base = 44, Growth = 104, Angle = 30, Hit = { X = 4, Y = 0.5, R = 4 }, Heavy = true, Fx = "bigRepel" },
 			recover = { Name = "アイス リフト", Startup = 0.1, Active = 0.12, Recovery = 0.45, Damage = 5, Base = 25, Growth = 30, Angle = 80, Hit = { X = 0, Y = 0.5, R = 3.2 }, SelfVel = { X = 9, Y = 84 }, Fx = "magic" },
-			ult = { Name = "アブソリュート・ゼロ", Startup = 0.44, Active = 0.25, Recovery = 0.5, Damage = 25, Base = 62, Growth = 116, Angle = 50, Hit = { X = 2, Y = 1, R = 10 }, Heavy = true, Fx = "ultMagnet" },
+			ult = { Name = "アブソリュート・ゼロ", Startup = 0.44, Active = 1.2, Hits = 6, HitDmg = 2, Recovery = 0.5, Damage = 25, Base = 62, Growth = 116, Angle = 50, Hit = { X = 2, Y = 1, R = 10 }, Heavy = true, Fx = "ultMagnet" },
 		},
 	},
 	{
 		Id = "volt",
+		AirJumps = 2,
 		Name = "ボルト",
 		Icon = "",
 		Desc = "電気の 変異。とても はやい。いなずまの ように とびこむ",
@@ -220,7 +224,7 @@ JobConfig.List = {
 			special2 = { Name = "プラズマ スピン", Startup = 0.1, Active = 0.2, Recovery = 0.3, Damage = 10, Base = 32, Growth = 62, Angle = 50, Hit = { X = 2, Y = 0.8, R = 3.4 }, Heavy = true, Fx = "spinClaw" },
 			special3 = { Name = "かみなり おとし", Startup = 0.2, Active = 0.14, Recovery = 0.42, Damage = 15, Base = 42, Growth = 100, Angle = 70, Hit = { X = 3, Y = -0.2, R = 3.6 }, Heavy = true, Fx = "slam" },
 			recover = { Name = "ライトニング ジャンプ", Startup = 0.06, Active = 0.25, Recovery = 0.4, Damage = 6, Base = 28, Growth = 40, Angle = 82, Hit = { X = 0.5, Y = 1.2, R = 3 }, SelfVel = { X = 10, Y = 88 }, Fx = "slashUp" },
-			ult = { Name = "ギガ・サンダーボルト", Startup = 0.32, Active = 0.35, Recovery = 0.45, Damage = 24, Base = 60, Growth = 118, Angle = 42, Hit = { X = 4, Y = 0.5, R = 4.8 }, Lunge = 80, Heavy = true, Fx = "ultBeast" },
+			ult = { Name = "ギガ・サンダーボルト", Startup = 0.32, Active = 1.2, Hits = 6, HitDmg = 2, Recovery = 0.45, Damage = 24, Base = 60, Growth = 118, Angle = 42, Hit = { X = 4, Y = 0.5, R = 4.8 }, Lunge = 80, Heavy = true, Fx = "ultBeast" },
 		},
 	},
 	{
@@ -245,11 +249,12 @@ JobConfig.List = {
 			special2 = { Name = "のびーる キャッチ", Startup = 0.14, Active = 0.16, Recovery = 0.28, Damage = 5, Base = 46, Growth = 0, Angle = 170, Hit = { X = 8, Y = 0.5, R = 4 }, PullTo = 3, Fx = "pull" },
 			special3 = { Name = "ビッグ ボヨヨン", Startup = 0.22, Active = 0.12, Recovery = 0.45, Damage = 15, Base = 44, Growth = 104, Angle = 40, Hit = { X = 4, Y = 0.5, R = 4 }, Heavy = true, Fx = "bigRepel" },
 			recover = { Name = "トランポリン", Startup = 0.08, Active = 0.3, Recovery = 0.4, Damage = 6, Base = 28, Growth = 40, Angle = 82, Hit = { X = 0.5, Y = 1.2, R = 3 }, SelfVel = { X = 6, Y = 86 }, Fx = "pillar" },
-			ult = { Name = "スライム・タイダルウェーブ", Startup = 0.42, Active = 0.25, Recovery = 0.5, Damage = 25, Base = 62, Growth = 116, Angle = 45, Hit = { X = 3, Y = 0.5, R = 10 }, Heavy = true, Fx = "ultFlame" },
+			ult = { Name = "スライム・タイダルウェーブ", Startup = 0.42, Active = 1.2, Hits = 6, HitDmg = 2, Recovery = 0.5, Damage = 25, Base = 62, Growth = 116, Angle = 45, Hit = { X = 3, Y = 0.5, R = 10 }, Heavy = true, Fx = "ultFlame" },
 		},
 	},
 	{
 		Id = "wind",
+		AirJumps = 2,
 		Name = "ウインド",
 		Icon = "",
 		Desc = "風の 変異。かるくて よく とぶ。風で あいてを ふきとばす",
@@ -270,11 +275,12 @@ JobConfig.List = {
 			special2 = { Name = "サイクロン", Startup = 0.1, Active = 0.22, Recovery = 0.3, Damage = 10, Base = 32, Growth = 64, Angle = 60, Hit = { X = 1.5, Y = 1, R = 3.6 }, Heavy = true, Fx = "spinClaw" },
 			special3 = { Name = "ハリケーン", Startup = 0.22, Active = 0.12, Recovery = 0.45, Damage = 14, Base = 48, Growth = 106, Angle = 25, Hit = { X = 4.2, Y = 0.5, R = 4.2 }, Heavy = true, Fx = "bigRepel" },
 			recover = { Name = "そらとび", Startup = 0.06, Active = 0.25, Recovery = 0.38, Damage = 5, Base = 26, Growth = 36, Angle = 82, Hit = { X = 0.5, Y = 1.2, R = 3 }, SelfVel = { X = 10, Y = 95 }, Fx = "slashUp" },
-			ult = { Name = "テンペスト・ストーム", Startup = 0.42, Active = 0.3, Recovery = 0.5, Damage = 24, Base = 62, Growth = 118, Angle = 60, Hit = { X = 2, Y = 1.5, R = 10 }, Heavy = true, Fx = "ultMagnet" },
+			ult = { Name = "テンペスト・ストーム", Startup = 0.42, Active = 1.2, Hits = 6, HitDmg = 2, Recovery = 0.5, Damage = 24, Base = 62, Growth = 118, Angle = 60, Hit = { X = 2, Y = 1.5, R = 10 }, Heavy = true, Fx = "ultMagnet" },
 		},
 	},
 	{
 		Id = "galaxy",
+		AirJumps = 2,
 		Name = "ギャラクシー",
 		Icon = "",
 		Desc = "宇宙の 変異。わく星と いん石を あやつり、とおくから せめる",
@@ -296,7 +302,7 @@ JobConfig.List = {
 			special2 = { Name = "メテオ ショット", Startup = 0.12, Active = 0, Recovery = 0.3, Damage = 8, Base = 28, Growth = 40, Angle = 32, Proj = { Speed = 92, Life = 0.9, Radius = 1.7 }, Fx = "fireball" },
 			special3 = { Name = "ビッグ スター", Startup = 0.2, Active = 0, Recovery = 0.42, Damage = 14, Base = 42, Growth = 100, Angle = 40, Proj = { Speed = 52, Life = 1.2, Radius = 3.2 }, Heavy = true, Fx = "fireball" },
 			recover = { Name = "グラビティ ジャンプ", Startup = 0.06, Active = 0.25, Recovery = 0.4, Damage = 6, Base = 28, Growth = 40, Angle = 82, Hit = { X = 0.5, Y = 1.2, R = 3 }, SelfVel = { X = 8, Y = 92 }, Fx = "slashUp" },
-			ult = { Name = "スーパーノヴァ", Startup = 0.44, Active = 0.25, Recovery = 0.5, Damage = 26, Base = 64, Growth = 118, Angle = 55, Hit = { X = 3, Y = 1, R = 11 }, Heavy = true, Fx = "ultMagnet" },
+			ult = { Name = "スーパーノヴァ", Startup = 0.44, Active = 1.2, Hits = 6, HitDmg = 2, Recovery = 0.5, Damage = 26, Base = 64, Growth = 118, Angle = 55, Hit = { X = 3, Y = 1, R = 11 }, Heavy = true, Fx = "ultMagnet" },
 		},
 	},
 	{
@@ -322,7 +328,7 @@ JobConfig.List = {
 			special2 = { Name = "ぶんしん スピン", Startup = 0.1, Active = 0.2, Recovery = 0.3, Damage = 10, Base = 32, Growth = 64, Angle = 50, Hit = { X = 2, Y = 0.8, R = 3.6 }, Lunge = 24, Heavy = true, Fx = "spinClaw" },
 			special3 = { Name = "やみの ツメ", Startup = 0.18, Active = 0.14, Recovery = 0.42, Damage = 15, Base = 42, Growth = 102, Angle = 68, Hit = { X = 3, Y = -0.2, R = 3.8 }, Heavy = true, Fx = "slam" },
 			recover = { Name = "かげ わたり", Startup = 0.06, Active = 0.25, Recovery = 0.38, Damage = 6, Base = 28, Growth = 40, Angle = 82, Hit = { X = 0.5, Y = 1.2, R = 3 }, SelfVel = { X = 12, Y = 90 }, Fx = "slashUp" },
-			ult = { Name = "ナイトメア・パレード", Startup = 0.34, Active = 0.35, Recovery = 0.45, Damage = 25, Base = 62, Growth = 118, Angle = 45, Hit = { X = 4, Y = 0.5, R = 6 }, Lunge = 70, Heavy = true, Fx = "ultBeast" },
+			ult = { Name = "ナイトメア・パレード", Startup = 0.34, Active = 1.2, Hits = 6, HitDmg = 2, Recovery = 0.45, Damage = 25, Base = 62, Growth = 118, Angle = 45, Hit = { X = 4, Y = 0.5, R = 6 }, Lunge = 70, Heavy = true, Fx = "ultBeast" },
 		},
 	},
 }
@@ -356,6 +362,12 @@ function JobConfig.move(jobId: any, key: any): Move?
 		return nil
 	end
 	return j.Moves[key]
+end
+
+-- 空中ジャンプの 回数（3だんとび = 2）
+function JobConfig.airJumps(jobId: any, default: number): number
+	local j = JobConfig.get(jobId)
+	return j and j.AirJumps or default
 end
 
 -- わざ全体の 長さ

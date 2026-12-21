@@ -134,9 +134,12 @@ do
 	local okF, whyF = fu:attack(x2, "attack", -1, 1)
 	check("others frozen during ult", not okF and whyF == "BLOCKED", whyF)
 	check("ult startup delayed", g1.attack and g1.attack.t0 > T + 0.5)
-	for i = 1, 130 do T += 0.016; q1.CFrame = CFrame.new(c1 + Vector3.new(0, 3, 0)); q2.CFrame = CFrame.new(c1 + Vector3.new(5, 3, 0)); fu:step(0.016) end
+	for i = 1, 200 do T += 0.016; q1.CFrame = CFrame.new(c1 + Vector3.new(0, 3, 0)); q2.CFrame = CFrame.new(c1 + Vector3.new(5, 3, 0)); fu:step(0.016) end
 	local ult = JobConfig.move("flame", "ult")
 	check("ult hits big", g2.pct == ult.Damage, g2.pct)
+	local r1, rl = FighterService.rushMove(ult, true), FighterService.rushMove(ult, false)
+	check("rush damage adds up", r1.Damage * (ult.Hits - 1) + rl.Damage == ult.Damage and r1.Rush ~= nil and not rl.Rush)
+	check("triple jump jobs", JobConfig.airJumps("beast", 1) == 2 and JobConfig.airJumps("wind", 1) == 2 and JobConfig.airJumps("volt", 1) == 2 and JobConfig.airJumps("galaxy", 1) == 2 and JobConfig.airJumps("flame", 1) == 1)
 	check("meter gained from hit", g1.meter > 0 and g2.meter > 0, g1.meter .. "/" .. g2.meter)
 	local okN = fu:attack(x1, "attack", 1, 3)
 	T += 1
