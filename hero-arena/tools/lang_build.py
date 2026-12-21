@@ -21,6 +21,22 @@ def load(path, cols):
         out[parts[0]] = dict(zip(cols, parts[1:]))
     return out
 
+def keep_names():
+    keys = set()
+    one = re.compile(r'\b(?:Name|title)\s*=\s*"([^"\n]*)"')
+    lst = re.compile(r'\bNames\s*=\s*\{([^}]*)\}')
+    for fn in ('JobConfig', 'CosmeticConfig', 'GachaConfig', 'RaidConfig', 'GameConfig'):
+        src = open(f'src/shared/Config/{fn}.luau', encoding='utf-8').read()
+        found = one.findall(src)
+        for m in lst.findall(src):
+            found += re.findall(r'"([^"\n]*)"', m)
+        for s in found:
+            if not s.startswith('コイン'):
+                keys.add(s)
+    for t in ('エース', 'ラボの王', 'ラッキー'):
+        keys.update({f'【{t}】', f'◆ 【{t}】'})
+    return keys
+
 def main():
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lang')
     table = {}
@@ -32,12 +48,22 @@ def main():
             if k not in table:
                 sys.exit(f'multi.txt に あって en.txt に ない: {k!r}')
             table[k].update(v)
+    # キャラ名・技名・アイテム名は どの言語でも 英語の 名前に そろえる（自動翻訳で ばらばらに ならないように）
+    for k in keep_names():
+        if k in table and table[k].get('en'):
+            for loc in LOCALES[1:]:
+                table[k].setdefault(loc, table[k]['en'])
     errs = []
     for k, row in table.items():
         want = PH.findall(k)
         for loc, s in row.items():
             if PH.findall(s) != want:
                 errs.append(f'{loc}: %の ズレ {k!r} -> {s!r}')
+        # %d や %s が 入る 文は 自動翻訳が 効かないので 全部の 言語が 必要
+        if want and k not in SKIP:
+            for loc in LOCALES:
+                if not row.get(loc):
+                    errs.append(f'{loc}: 訳が ない（%入り） {k!r}')
     need = {s for s in collect() if s not in SKIP}
     for s in sorted(need - set(table)):
         errs.append(f'訳が ない: {s!r}')

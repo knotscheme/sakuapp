@@ -1,0 +1,115 @@
+# 日本語 || es || pt || id || ko || zh-tw || zh-cn || th || fr || de || ru || tr
+# （%d %s は 日本語と 同じ数・同じ順。キャラ名・技名は lang_build.py が 英語名で うめる）
+%s に変異！ || ¡Mutaste a %s! || Você virou %s! || Bermutasi menjadi %s! || %s(으)로 변이! || 變異成%s！ || 变异成%s！ || กลายพันธุ์เป็น %s! || Muté en %s ! || Zu %s mutiert! || Мутация: %s! || %s olarak mutasyona uğradın!
+ROOM %d を作ったよ！ 友だちを待とう || ¡SALA %d creada! Espera a tus amigos || SALA %d criada! Espere seus amigos || ROOM %d dibuat! Tunggu temanmu || ROOM %d 생성! 친구를 기다려요 || 已建立 ROOM %d！等朋友來吧 || 已创建 ROOM %d！等朋友来吧 || สร้าง ROOM %d แล้ว! รอเพื่อนกันเถอะ || SALLE %d créée ! Attends tes amis || RAUM %d erstellt! Warte auf deine Freunde || КОМНАТА %d создана! Ждите друзей || ODA %d kuruldu! Arkadaşlarını bekle
+ROOM %d に入った！「準備OK」を押してね || ¡Entraste a la SALA %d! Pulsa "Listo" || Entrou na SALA %d! Aperte "Pronto" || Masuk ROOM %d! Tekan "Siap" || ROOM %d 입장! "준비 완료"를 눌러요 || 進入 ROOM %d！請按「準備OK」 || 进入 ROOM %d！请按「准备OK」 || เข้า ROOM %d แล้ว! กด "พร้อม" || Tu as rejoint la SALLE %d ! Appuie sur "Prêt" || RAUM %d beigetreten! Drücke "Bereit" || Вы в КОМНАТЕ %d! Нажмите «Готов» || ODA %d'e girdin! "Hazır"a bas
+報酬コイン +%d || Monedas de premio +%d || Moedas de prêmio +%d || Koin hadiah +%d || 보상 코인 +%d || 獎勵金幣 +%d || 奖励金币 +%d || เหรียญรางวัล +%d || Pièces gagnées +%d || Belohnung +%d Münzen || Награда +%d монет || Ödül jetonu +%d
+ROOM %d\n空き || SALA %d\nLibre || SALA %d\nLivre || ROOM %d\nKosong || ROOM %d\n비어 있음 || ROOM %d\n空房 || ROOM %d\n空房 || ROOM %d\nว่าง || SALLE %d\nLibre || RAUM %d\nFrei || КОМНАТА %d\nСвободна || ODA %d\nBoş
+ROOM %d\n対戦中 || SALA %d\nEn combate || SALA %d\nEm batalha || ROOM %d\nBertarung || ROOM %d\n대전 중 || ROOM %d\n對戰中 || ROOM %d\n对战中 || ROOM %d\nกำลังสู้ || SALLE %d\nEn combat || RAUM %d\nIm Kampf || КОМНАТА %d\nИдёт бой || ODA %d\nSavaşta
+ROOM %d\n募集中 %d/%d || SALA %d\nBuscando %d/%d || SALA %d\nRecrutando %d/%d || ROOM %d\nMencari %d/%d || ROOM %d\n모집 중 %d/%d || ROOM %d\n招募中 %d/%d || ROOM %d\n招募中 %d/%d || ROOM %d\nรับสมัคร %d/%d || SALLE %d\nRecrutement %d/%d || RAUM %d\nSuche %d/%d || КОМНАТА %d\nНабор %d/%d || ODA %d\nAranıyor %d/%d
+OUT…  %s位 || FUERA…  #%s || FORA…  #%s || KELUAR…  #%s || 탈락…  %s위 || 出局…  第%s名 || 出局…  第%s名 || ตกรอบ…  อันดับ %s || ÉLIMINÉ…  #%s || RAUS…  Platz %s || ВЫБЫЛ…  #%s || ELENDİN…  %s.
+★5  ピックアップ  %.0f%% || ★5  Destacado  %.0f%% || ★5  Destaque  %.0f%% || ★5  Unggulan  %.0f%% || ★5  픽업  %.0f%% || ★5  機率提升  %.0f%% || ★5  概率提升  %.0f%% || ★5  แนะนำ  %.0f%% || ★5  À l'affiche  %.0f%% || ★5  Highlight  %.0f%% || ★5  Особый  %.0f%% || ★5  Öne çıkan  %.0f%%
+あなたが%sになると… || Si te conviertes en %s… || Se você virar %s… || Jika kamu menjadi %s… || 당신이 %s(이)가 되면… || 如果你變成%s… || 如果你变成%s… || ถ้าคุณกลายเป็น %s… || Si tu deviens %s… || Wenn du zu %s wirst… || Если вы станете %s… || %s olursan…
+天井まで あと%d回（★5が選べる） || Faltan %d tiradas para la garantía (eliges un ★5) || Faltam %d giros para a garantia (escolha um ★5) || %d tarikan lagi ke jaminan (pilih ★5) || 천장까지 %d회 (★5 선택 가능) || 距離保底還有%d抽（可選★5） || 距离保底还有%d抽（可选★5） || อีก %d ครั้งถึงการันตี (เลือก ★5 ได้) || Encore %d tirages avant la garantie (choisis un ★5) || Noch %d Züge bis zur Garantie (★5 wählen) || Ещё %d до гарантии (выбор ★5) || Garantiye %d çekiliş kaldı (★5 seç)
+あなたは%sに変異した！ || ¡Mutaste a %s! || Você virou %s! || Kamu bermutasi menjadi %s! || %s(으)로 변이했다! || 你變異成%s了！ || 你变异成%s了！ || คุณกลายพันธุ์เป็น %s! || Tu es devenu %s ! || Du bist zu %s mutiert! || Вы мутировали в %s! || %s olarak mutasyona uğradın!
++%d コイン || +%d monedas || +%d moedas || +%d koin || +%d 코인 || +%d 金幣 || +%d 金币 || +%d เหรียญ || +%d pièces || +%d Münzen || +%d монет || +%d jeton
+もう10連（%d） || x10 otra vez (%d) || x10 de novo (%d) || x10 lagi (%d) || 10연 한 번 더 (%d) || 再來10抽（%d） || 再来10抽（%d） || x10 อีกครั้ง (%d) || x10 encore (%d) || Nochmal x10 (%d) || Ещё x10 (%d) || Tekrar x10 (%d)
+もう1回（%d） || x1 otra vez (%d) || x1 de novo (%d) || x1 lagi (%d) || 1회 더 (%d) || 再來1抽（%d） || 再来1抽（%d） || x1 อีกครั้ง (%d) || x1 encore (%d) || Nochmal x1 (%d) || Ещё x1 (%d) || Tekrar x1 (%d)
+ダブり → +%d コイン || Repetido → +%d monedas || Repetido → +%d moedas || Duplikat → +%d koin || 중복 → +%d 코인 || 重複 → +%d 金幣 || 重复 → +%d 金币 || ซ้ำ → +%d เหรียญ || Doublon → +%d pièces || Doppelt → +%d Münzen || Повтор → +%d монет || Tekrar → +%d jeton
+%s %s  合計 %.1f%% || %s %s  Total %.1f%% || %s %s  Total %.1f%% || %s %s  Total %.1f%% || %s %s  합계 %.1f%% || %s %s  合計 %.1f%% || %s %s  合计 %.1f%% || %s %s  รวม %.1f%% || %s %s  Total %.1f%% || %s %s  Gesamt %.1f%% || %s %s  Всего %.1f%% || %s %s  Toplam %.1f%%
+10連は最後の1回が★3以上を保証。\n★5が%d回出ないと、好きな★5を選んでもらえる（天井）。 || En x10, la última tirada es ★3 o más.\nSi no sale un ★5 en %d tiradas, eliges cualquier ★5. || No x10, o último giro é ★3 ou mais.\nSe nenhum ★5 sair em %d giros, você escolhe um ★5. || Pada x10, tarikan terakhir ★3 ke atas.\nJika ★5 tidak muncul dalam %d tarikan, pilih ★5 mana saja. || 10연의 마지막 1회는 ★3 이상 보장.\n★5가 %d회 안 나오면 원하는 ★5를 선택(천장). || 10抽的最後1抽保證★3以上。\n%d抽沒出★5時，可自選★5（保底）。 || 10抽的最后1抽保证★3以上。\n%d抽没出★5时，可自选★5（保底）。 || x10 ครั้งสุดท้ายได้ ★3 ขึ้นไปแน่นอน\nถ้าไม่ได้ ★5 ใน %d ครั้ง เลือก ★5 ได้เอง || Le dernier tirage d'un x10 est ★3 ou plus.\nSans ★5 en %d tirages, tu choisis un ★5. || Der letzte Zug eines x10 ist ★3 oder höher.\nOhne ★5 nach %d Zügen wählst du ein ★5. || Последняя крутка в x10 — ★3 или выше.\nЕсли ★5 нет %d раз, выберите любой ★5. || x10'un son çekilişi ★3 veya üstü.\n%d çekilişte ★5 çıkmazsa istediğin ★5'i seç.
+%s をもらう || Obtener %s || Pegar %s || Ambil %s || %s 받기 || 領取%s || 领取%s || รับ %s || Obtenir %s || %s holen || Получить %s || %s al
+図鑑  %d / %d || Colección  %d / %d || Coleção  %d / %d || Koleksi  %d / %d || 도감  %d / %d || 圖鑑  %d / %d || 图鉴  %d / %d || สมุดภาพ  %d / %d || Collection  %d / %d || Sammlung  %d / %d || Коллекция  %d / %d || Koleksiyon  %d / %d
+%sが%sに変異した！ ★5 || ¡%s mutó a %s! ★5 || %s virou %s! ★5 || %s bermutasi menjadi %s! ★5 || %s님이 %s(으)로 변이! ★5 || %s變異成%s了！★5 || %s变异成%s了！★5 || %s กลายพันธุ์เป็น %s! ★5 || %s est devenu %s ! ★5 || %s ist zu %s mutiert! ★5 || %s мутировал в %s! ★5 || %s, %s oldu! ★5
+5日クリアで +%dコイン ＋ %dメダル || 5 días: +%d monedas + %d medallas || 5 dias: +%d moedas + %d medalhas || 5 hari: +%d koin + %d medali || 5일 클리어: +%d 코인 + %d 메달 || 通關5天：+%d金幣＋%d獎章 || 通关5天：+%d金币＋%d奖章 || ผ่าน 5 วัน: +%d เหรียญ + %d เหรียญตรา || 5 jours : +%d pièces + %d médailles || 5 Tage: +%d Münzen + %d Medaillen || 5 дней: +%d монет + %d медалей || 5 gün: +%d jeton + %d madalya
+%s ・ HP半分で暴走 || %s ・ Se descontrola a mitad de PV || %s ・ Fica furioso com metade do HP || %s ・ Mengamuk di setengah HP || %s ・ HP 절반에서 폭주 || %s ・ HP剩一半時暴走 || %s ・ HP剩一半时暴走 || %s ・ คลั่งเมื่อ HP เหลือครึ่ง || %s ・ Enragé à mi-PV || %s ・ Rastet bei halber HP aus || %s ・ Ярость при половине HP || %s ・ Yarı HP'de çılgına döner
+明日：%s || Mañana: %s || Amanhã: %s || Besok: %s || 내일: %s || 明天：%s || 明天：%s || พรุ่งนี้: %s || Demain : %s || Morgen: %s || Завтра: %s || Yarın: %s
+今日の初クリア：+%dコイン ＋ %dメダル || Primera victoria hoy: +%d monedas + %d medallas || Primeira vitória hoje: +%d moedas + %d medalhas || Menang pertama hari ini: +%d koin + %d medali || 오늘 첫 클리어: +%d 코인 + %d 메달 || 今日首次通關：+%d金幣＋%d獎章 || 今日首次通关：+%d金币＋%d奖章 || ผ่านครั้งแรกวันนี้: +%d เหรียญ + %d เหรียญตรา || 1re victoire du jour : +%d pièces + %d médailles || Erster Sieg heute: +%d Münzen + %d Medaillen || Первая победа сегодня: +%d монет + %d медалей || Bugünün ilk zaferi: +%d jeton + %d madalya
+週のチャレンジ  %d / %d || Reto semanal  %d / %d || Desafio semanal  %d / %d || Tantangan mingguan  %d / %d || 주간 챌린지  %d / %d || 每週挑戰  %d / %d || 每周挑战  %d / %d || ภารกิจรายสัปดาห์  %d / %d || Défi hebdo  %d / %d || Wochen-Challenge  %d / %d || Испытание недели  %d / %d || Haftalık görev  %d / %d
+ベスト評価：%s || Mejor nota: %s || Melhor nota: %s || Nilai terbaik: %s || 최고 평가: %s || 最佳評價：%s || 最佳评价：%s || คะแนนดีที่สุด: %s || Meilleure note : %s || Beste Note: %s || Лучшая оценка: %s || En iyi not: %s
+仲間を探しています… %d/%d || Buscando compañeros… %d/%d || Procurando parceiros… %d/%d || Mencari rekan… %d/%d || 동료를 찾는 중… %d/%d || 尋找隊友中… %d/%d || 寻找队友中… %d/%d || กำลังหาเพื่อนร่วมทีม… %d/%d || Recherche d'alliés… %d/%d || Suche Mitspieler… %d/%d || Поиск союзников… %d/%d || Takım arkadaşı aranıyor… %d/%d
+  あと%d秒 ||   %d s ||   %d s ||   %d dtk ||   %d초 ||   剩%d秒 ||   剩%d秒 ||   อีก %d วิ ||   %d s ||   %d s ||   %d с ||   %d sn
+奥義  %s || Ultimate  %s || Ultimate  %s || Ultimate  %s || 오의  %s || 奧義  %s || 奥义  %s || ท่าไม้ตาย  %s || Ultime  %s || Ultimate  %s || Ульта  %s || Süper  %s
+%s で解放！ || Desbloqueo: %s || Desbloqueio: %s || Buka: %s || 해금: %s || 解鎖：%s || 解锁：%s || ปลดล็อก: %s || Déblocage : %s || Freischalten: %s || Открыть: %s || Kilidi aç: %s
+ストーリーに「%s編」が追加！ || ¡Nueva historia: capítulo %s! || Nova história: capítulo %s! || Cerita baru: Bab %s! || 스토리에 「%s 편」 추가! || 故事新增「%s篇」！ || 故事新增「%s篇」！ || เพิ่มเนื้อเรื่อง "บท %s"! || Nouvelle histoire : chapitre %s ! || Neue Story: Kapitel %s! || Новая история: глава «%s»! || Yeni hikaye: %s bölümü!
+ROOM %d を作る || Crear SALA %d || Criar SALA %d || Buat ROOM %d || ROOM %d 만들기 || 建立 ROOM %d || 创建 ROOM %d || สร้าง ROOM %d || Créer SALLE %d || RAUM %d erstellen || Создать КОМНАТУ %d || ODA %d kur
+ROOM %d を開く || Abrir SALA %d || Abrir SALA %d || Buka ROOM %d || ROOM %d 열기 || 打開 ROOM %d || 打开 ROOM %d || เปิด ROOM %d || Ouvrir SALLE %d || RAUM %d öffnen || Открыть КОМНАТУ %d || ODA %d'i aç
+クリア %d / 7 || Completado %d / 7 || Concluído %d / 7 || Selesai %d / 7 || 클리어 %d / 7 || 通關 %d / 7 || 通关 %d / 7 || ผ่าน %d / 7 || Terminé %d / 7 || Geschafft %d / 7 || Пройдено %d / 7 || Bitti %d / 7
+★5キャラの特別ストーリー！ ステージ3で +%d、ステージ7で +%d コイン || ¡Historia especial ★5! +%d monedas en la fase 3, +%d en la fase 7 || História especial ★5! +%d moedas na fase 3, +%d na fase 7 || Cerita khusus ★5! +%d koin di tahap 3, +%d di tahap 7 || ★5 캐릭터 특별 스토리! 스테이지3 +%d, 스테이지7 +%d 코인 || ★5角色特別故事！第3關 +%d、第7關 +%d 金幣 || ★5角色特别故事！第3关 +%d、第7关 +%d 金币 || เนื้อเรื่องพิเศษ ★5! ด่าน 3 +%d, ด่าน 7 +%d เหรียญ || Histoire spéciale ★5 ! +%d pièces au niveau 3, +%d au niveau 7 || ★5-Spezialstory! +%d Münzen in Stufe 3, +%d in Stufe 7 || Особая история ★5! +%d монет на этапе 3, +%d на этапе 7 || Özel ★5 hikayesi! 3. aşamada +%d, 7. aşamada +%d jeton
+ステージ3で%s、ステージ7で%sが仲間になる！ || ¡%s se une en la fase 3 y %s en la fase 7! || %s entra na fase 3 e %s na fase 7! || %s bergabung di tahap 3, %s di tahap 7! || 스테이지3에서 %s, 스테이지7에서 %s 합류! || 第3關%s、第7關%s成為夥伴！ || 第3关%s、第7关%s成为伙伴！ || ด่าน 3 %s และด่าน 7 %s มาเป็นพวก! || %s rejoint au niveau 3, %s au niveau 7 ! || %s kommt in Stufe 3, %s in Stufe 7 dazu! || %s присоединится на этапе 3, %s — на этапе 7! || 3. aşamada %s, 7. aşamada %s katılır!
+ステージ %d 「%s」 || Fase %d "%s" || Fase %d "%s" || Tahap %d "%s" || 스테이지 %d 「%s」 || 第%d關「%s」 || 第%d关「%s」 || ด่าน %d "%s" || Niveau %d « %s » || Stufe %d „%s“ || Этап %d «%s» || Aşama %d "%s"
+クリアで%sが仲間に！ || ¡Gana y %s se une! || Vença e %s entra no time! || Menang dan %s bergabung! || 클리어하면 %s 합류! || 通關後%s成為夥伴！ || 通关后%s成为伙伴！ || ผ่านด่านแล้ว %s จะมาเป็นพวก! || Gagne et %s te rejoint ! || Gewinne und %s kommt dazu! || Пройдите — и %s присоединится! || Kazan, %s katılsın!
+クリアでボーナス +%d コイン！ || ¡Bonus al ganar +%d monedas! || Bônus ao vencer +%d moedas! || Bonus menang +%d koin! || 클리어 보너스 +%d 코인! || 通關獎勵 +%d 金幣！ || 通关奖励 +%d 金币！ || โบนัสผ่านด่าน +%d เหรียญ! || Bonus de victoire +%d pièces ! || Sieg-Bonus +%d Münzen! || Бонус за победу +%d монет! || Kazanma bonusu +%d jeton!
+ステージ %s クリア！ || ¡Fase %s superada! || Fase %s concluída! || Tahap %s selesai! || 스테이지 %s 클리어! || 第%s關通關！ || 第%s关通关！ || ผ่านด่าน %s! || Niveau %s terminé ! || Stufe %s geschafft! || Этап %s пройден! || Aşama %s tamam!
+コイン +%d ゲット！ || ¡+%d monedas! || +%d moedas! || Dapat +%d koin! || 코인 +%d 획득! || 獲得金幣 +%d！ || 获得金币 +%d！ || ได้เหรียญ +%d! || +%d pièces ! || +%d Münzen! || +%d монет! || +%d jeton kazandın!
+%s  ステージ %s「%s」 || %s  Fase %s "%s" || %s  Fase %s "%s" || %s  Tahap %s "%s" || %s  스테이지 %s 「%s」 || %s  第%s關「%s」 || %s  第%s关「%s」 || %s  ด่าน %s "%s" || %s  Niveau %s « %s » || %s  Stufe %s „%s“ || %s  Этап %s «%s» || %s  Aşama %s "%s"
+%s  ステージ %s || %s  Fase %s || %s  Fase %s || %s  Tahap %s || %s  스테이지 %s || %s  第%s關 || %s  第%s关 || %s  ด่าน %s || %s  Niveau %s || %s  Stufe %s || %s  Этап %s || %s  Aşama %s
+コイン +%d || Monedas +%d || Moedas +%d || Koin +%d || 코인 +%d || 金幣 +%d || 金币 +%d || เหรียญ +%d || Pièces +%d || Münzen +%d || Монеты +%d || Jeton +%d
+%sが仲間になった！ || ¡%s se unió al equipo! || %s entrou no time! || %s bergabung! || %s 합류! || %s成為夥伴了！ || %s成为伙伴了！ || %s มาเป็นพวกแล้ว! || %s a rejoint l'équipe ! || %s ist jetzt im Team! || %s в команде! || %s takıma katıldı!
+KO %d ／ 落ち %d || KO %d ／ Caídas %d || KO %d ／ Quedas %d || KO %d ／ Jatuh %d || KO %d ／ 낙하 %d || KO %d ／ 墜落 %d || KO %d ／ 坠落 %d || KO %d ／ ตก %d || KO %d ／ Chutes %d || KO %d ／ Stürze %d || KO %d ／ Падения %d || KO %d ／ Düşme %d
++%d メダル || +%d medallas || +%d medalhas || +%d medali || +%d 메달 || +%d 獎章 || +%d 奖章 || +%d เหรียญตรา || +%d médailles || +%d Medaillen || +%d медалей || +%d madalya
+ボスのHPを%d%%けずった || Quitaste el %d%% de la vida del jefe || Tirou %d%% do HP do chefe || Mengurangi %d%% HP bos || 보스 HP %d%% 깎음 || 削減首領%d%%的HP || 削减首领%d%%的HP || ลด HP บอสไป %d%% || %d%% des PV du boss retirés || %d%% der Boss-HP abgezogen || Снято %d%% HP босса || Patronun %d%% HP'sini düşürdün
+ダメージ %d || Daño %d || Dano %d || Damage %d || 대미지 %d || 傷害 %d || 伤害 %d || ดาเมจ %d || Dégâts %d || Schaden %d || Урон %d || Hasar %d
+%sが%sをKO！ || ¡%s noqueó a %s! || %s nocauteou %s! || %s meng-KO %s! || %s, %s KO! || %s KO了%s！ || %s KO了%s！ || %s KO %s! || %s a mis KO %s ! || %s hat %s besiegt! || %s нокаутировал %s! || %s, %s'i nakavt etti!
+%sが場外へ… || %s se cayó… || %s caiu… || %s jatuh… || %s 장외로… || %s掉出場外… || %s掉出场外… || %s ตกเวที… || %s est tombé… || %s ist rausgeflogen… || %s вылетел… || %s düştü…
+レイド：%s || Raid: %s || Raid: %s || Raid: %s || 레이드: %s || 團隊戰：%s || 团队战：%s || เรด: %s || Raid : %s || Raid: %s || Рейд: %s || Baskın: %s
+%s兵 || Soldado %s || Soldado %s || Prajurit %s || %s 병사 || %s兵 || %s兵 || ทหาร %s || Soldat %s || %s-Soldat || Солдат %s || %s Askeri
+練習人形%s || Muñeco %s || Boneco %s || Boneka latihan %s || 연습 인형 %s || 練習人偶%s || 练习人偶%s || หุ่นซ้อม %s || Mannequin %s || Trainingspuppe %s || Манекен %s || Antrenman kuklası %s
+マグネ兵 || Soldado Magne || Soldado Magne || Prajurit Magne || Magne 병사 || Magne兵 || Magne兵 || ทหาร Magne || Soldat Magne || Magne-Soldat || Солдат Magne || Magne Askeri
+ボルト兵 || Soldado Volt || Soldado Volt || Prajurit Volt || Volt 병사 || Volt兵 || Volt兵 || ทหาร Volt || Soldat Volt || Volt-Soldat || Солдат Volt || Volt Askeri
+ウインド兵 || Soldado Wind || Soldado Wind || Prajurit Wind || Wind 병사 || Wind兵 || Wind兵 || ทหาร Wind || Soldat Wind || Wind-Soldat || Солдат Wind || Wind Askeri
+ウィンド兵 || Soldado Wind || Soldado Wind || Prajurit Wind || Wind 병사 || Wind兵 || Wind兵 || ทหาร Wind || Soldat Wind || Wind-Soldat || Солдат Wind || Wind Askeri
+スライム兵 || Soldado Slime || Soldado Slime || Prajurit Slime || Slime 병사 || Slime兵 || Slime兵 || ทหาร Slime || Soldat Slime || Slime-Soldat || Солдат Slime || Slime Askeri
+ロック兵 || Soldado Rock || Soldado Rock || Prajurit Rock || Rock 병사 || Rock兵 || Rock兵 || ทหาร Rock || Soldat Rock || Rock-Soldat || Солдат Rock || Rock Askeri
+ビースト兵 || Soldado Beast || Soldado Beast || Prajurit Beast || Beast 병사 || Beast兵 || Beast兵 || ทหาร Beast || Soldat Beast || Beast-Soldat || Солдат Beast || Beast Askeri
+プラント兵 || Soldado Plant || Soldado Plant || Prajurit Plant || Plant 병사 || Plant兵 || Plant兵 || ทหาร Plant || Soldat Plant || Plant-Soldat || Солдат Plant || Plant Askeri
+Dr.ヌル || Dr. Null || Dr. Null || Dr. Null || Dr. Null || Dr. Null || Dr. Null || Dr. Null || Dr. Null || Dr. Null || Dr. Null || Dr. Null
+ミュータント・ブロウル || MUTANT BRAWL || MUTANT BRAWL || MUTANT BRAWL || MUTANT BRAWL || MUTANT BRAWL || MUTANT BRAWL || MUTANT BRAWL || MUTANT BRAWL || MUTANT BRAWL || MUTANT BRAWL || MUTANT BRAWL
+マグネ || Magne || Magne || Magne || Magne || Magne || Magne || Magne || Magne || Magne || Magne || Magne
+なし || Ninguno || Nenhum || Tidak ada || 없음 || 無 || 无 || ไม่มี || Aucun || Keins || Нет || Yok
+称号 || Título || Título || Gelar || 칭호 || 稱號 || 称号 || ฉายา || Titre || Titel || Титул || Unvan
+称号「エース」 || Título "Ace" || Título "Ace" || Gelar "Ace" || 칭호 "Ace" || 稱號「Ace」 || 称号「Ace」 || ฉายา "Ace" || Titre « Ace » || Titel „Ace“ || Титул «Ace» || Unvan "Ace"
+称号「ラボの王」 || Título "Lab King" || Título "Lab King" || Gelar "Lab King" || 칭호 "Lab King" || 稱號「Lab King」 || 称号「Lab King」 || ฉายา "Lab King" || Titre « Lab King » || Titel „Lab King“ || Титул «Lab King» || Unvan "Lab King"
+称号「ラッキー」 || Título "Lucky" || Título "Lucky" || Gelar "Lucky" || 칭호 "Lucky" || 稱號「Lucky」 || 称号「Lucky」 || ฉายา "Lucky" || Titre « Lucky » || Titel „Lucky“ || Титул «Lucky» || Unvan "Lucky"
+ラボ メンバー || Miembro del Lab || Membro do Lab || Anggota Lab || 랩 멤버 || 研究所成員 || 研究所成员 || สมาชิกแล็บ || Membre du Lab || Lab-Mitglied || Член лаборатории || Lab Üyesi
+◆ ラボ メンバー || ◆ Miembro del Lab || ◆ Membro do Lab || ◆ Anggota Lab || ◆ 랩 멤버 || ◆ 研究所成員 || ◆ 研究所成员 || ◆ สมาชิกแล็บ || ◆ Membre du Lab || ◆ Lab-Mitglied || ◆ Член лаборатории || ◆ Lab Üyesi
+ロビー || Vestíbulo || Saguão || Lobi || 로비 || 大廳 || 大厅 || ล็อบบี้ || Hall || Lobby || Лобби || Lobi
+ストーリー || Historia || História || Cerita || 스토리 || 故事 || 故事 || เนื้อเรื่อง || Histoire || Story || История || Hikaye
+レイド || Raid || Raid || Raid || 레이드 || 團隊戰 || 团队战 || เรด || Raid || Raid || Рейд || Baskın
+タイプ || Tipo || Tipo || Tipe || 타입 || 類型 || 类型 || ประเภท || Type || Typ || Тип || Tür
+部屋 || Salas || Salas || Ruang || 방 || 房間 || 房间 || ห้อง || Salles || Räume || Комнаты || Odalar
+ガチャ || Gacha || Gacha || Gacha || 뽑기 || 扭蛋 || 扭蛋 || กาชา || Gacha || Gacha || Гача || Gacha
+ショップ || Tienda || Loja || Toko || 상점 || 商店 || 商店 || ร้านค้า || Boutique || Shop || Магазин || Mağaza
+設定 || Ajustes || Configurações || Pengaturan || 설정 || 設定 || 设置 || ตั้งค่า || Réglages || Einstellungen || Настройки || Ayarlar
+クエスト || Misiones || Missões || Misi || 퀘스트 || 任務 || 任务 || เควส || Quêtes || Quests || Задания || Görevler
+実績 || Logros || Conquistas || Pencapaian || 업적 || 成就 || 成就 || ความสำเร็จ || Succès || Erfolge || Достижения || Başarımlar
+もらう || Reclamar || Resgatar || Klaim || 받기 || 領取 || 领取 || รับ || Récupérer || Abholen || Забрать || Al
+エモート || Gestos || Emotes || Emote || 이모트 || 表情動作 || 表情动作 || อีโมท || Émotes || Emotes || Эмоции || İfadeler
+遊び方 || Cómo jugar || Como jogar || Cara bermain || 플레이 방법 || 玩法 || 玩法 || วิธีเล่น || Comment jouer || Spielanleitung || Как играть || Nasıl oynanır
+次へ ▶ || Siguiente ▶ || Próximo ▶ || Lanjut ▶ || 다음 ▶ || 下一步 ▶ || 下一步 ▶ || ถัดไป ▶ || Suivant ▶ || Weiter ▶ || Далее ▶ || İleri ▶
+次へ || Siguiente || Próximo || Lanjut || 다음 || 下一步 || 下一步 || ถัดไป || Suivant || Weiter || Далее || İleri
+始める！ || ¡Vamos! || Vamos! || Ayo! || 시작! || 開始！ || 开始！ || เริ่ม! || C'est parti ! || Los geht's! || Начать! || Başla!
+戦う！ || ¡A pelear! || Lutar! || Bertarung! || 싸우자! || 戰鬥！ || 战斗！ || สู้! || Combattre ! || Kämpfen! || В бой! || Savaş!
+スタート！ || ¡Empezar! || Começar! || Mulai! || 시작! || 開始！ || 开始！ || เริ่ม! || Démarrer ! || Start! || Старт! || Başla!
+入る || Entrar || Entrar || Masuk || 입장 || 進入 || 进入 || เข้า || Rejoindre || Beitreten || Войти || Katıl
+作る || Crear || Criar || Buat || 만들기 || 建立 || 创建 || สร้าง || Créer || Erstellen || Создать || Kur
+部屋を作る || Crear sala || Criar sala || Buat ruang || 방 만들기 || 建立房間 || 创建房间 || สร้างห้อง || Créer une salle || Raum erstellen || Создать комнату || Oda kur
+部屋を選ぶ || Elige una sala || Escolha uma sala || Pilih ruang || 방 선택 || 選擇房間 || 选择房间 || เลือกห้อง || Choisis une salle || Raum wählen || Выберите комнату || Oda seç
+部屋をぬける || Salir de la sala || Sair da sala || Keluar ruang || 방 나가기 || 離開房間 || 离开房间 || ออกจากห้อง || Quitter la salle || Raum verlassen || Покинуть комнату || Odadan çık
+準備OK！ || ¡Listo! || Pronto! || Siap! || 준비 완료! || 準備OK！ || 准备OK！ || พร้อม! || Prêt ! || Bereit! || Готов! || Hazır!
+準備やめる || No listo || Não pronto || Batal siap || 준비 취소 || 取消準備 || 取消准备 || ยกเลิกพร้อม || Pas prêt || Nicht bereit || Не готов || Hazır değil
+やめる || Cancelar || Cancelar || Batal || 그만두기 || 取消 || 取消 || ยกเลิก || Annuler || Abbrechen || Отмена || İptal
+つける || Equipar || Equipar || Pakai || 장착 || 裝備 || 装备 || สวมใส่ || Équiper || Anlegen || Надеть || Kuşan
+装備中 || Equipado || Equipado || Dipakai || 장착 중 || 裝備中 || 装备中 || สวมอยู่ || Équipé || Angelegt || Надето || Kuşanıldı
+1回引く || Tirar x1 || Girar x1 || Tarik x1 || 1회 뽑기 || 抽1次 || 抽1次 || สุ่ม x1 || Tirer x1 || x1 ziehen || Крутить x1 || x1 çek
+10連引く || Tirar x10 || Girar x10 || Tarik x10 || 10연 뽑기 || 10連抽 || 10连抽 || สุ่ม x10 || Tirer x10 || x10 ziehen || Крутить x10 || x10 çek
+1日1回 無料で引く！ || ¡Tirada gratis diaria! || Giro grátis diário! || Tarikan gratis harian! || 하루 1회 무료 뽑기! || 每天免費抽1次！ || 每天免费抽1次！ || สุ่มฟรีวันละครั้ง! || Tirage gratuit quotidien ! || Täglicher Gratis-Zug! || Бесплатная крутка раз в день! || Günlük ücretsiz çekiliş!
+コインだけで引けます（Robuxでは買えません） || Solo con monedas (no se compra con Robux) || Só com moedas (não dá para comprar com Robux) || Hanya dengan koin (tidak bisa dibeli dengan Robux) || 코인으로만 뽑기 가능 (Robux 구매 불가) || 只能用金幣抽（無法用Robux購買） || 只能用金币抽（无法用Robux购买） || ใช้เหรียญเท่านั้น (ซื้อด้วย Robux ไม่ได้) || Uniquement avec des pièces (pas avec des Robux) || Nur mit Münzen (nicht mit Robux kaufbar) || Только за монеты (нельзя купить за Robux) || Sadece jetonla (Robux ile alınamaz)
+コインが足りないよ || No tienes suficientes monedas || Moedas insuficientes || Koin tidak cukup || 코인이 부족해요 || 金幣不足 || 金币不足 || เหรียญไม่พอ || Pas assez de pièces || Nicht genug Münzen || Недостаточно монет || Yeterli jeton yok
+図鑑 || Colección || Coleção || Koleksi || 도감 || 圖鑑 || 图鉴 || สมุดภาพ || Collection || Sammlung || Коллекция || Koleksiyon
+確率 || Probabilidades || Chances || Peluang || 확률 || 機率 || 概率 || อัตรา || Taux || Chancen || Шансы || Oranlar
+履歴 || Historial || Histórico || Riwayat || 기록 || 紀錄 || 记录 || ประวัติ || Historique || Verlauf || История || Geçmiş
+タイムアップ || ¡Tiempo! || Tempo esgotado! || Waktu habis! || 타임 업 || 時間到 || 时间到 || หมดเวลา || Temps écoulé || Zeit um || Время вышло || Süre doldu
+決着 || Fin || Fim || Selesai || 결착 || 勝負已分 || 胜负已分 || จบการต่อสู้ || Terminé || Entschieden || Финал || Bitti
+勝ち || Victoria || Vitória || Menang || 승리 || 勝利 || 胜利 || ชนะ || Victoire || Sieg || Победа || Zafer
+あなた || Tú || Você || Kamu || 나 || 你 || 你 || คุณ || Toi || Du || Вы || Sen

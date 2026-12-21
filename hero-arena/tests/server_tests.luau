@@ -870,6 +870,13 @@ do
 		return LS:GetTranslatorForLocaleAsync("es-es")
 	end)
 	check("es not empty", okE and es and es:Translate(game, "ロビー") ~= "", okE and es and es:Translate(game, "ロビー"))
+	if okE and es then
+		local Lang = require(game:GetService("ReplicatedStorage").Shared.Lang)
+		Lang.setTranslator(es)
+		check("es format", Lang.f("ROOM %d を作る", 3) == "Crear SALA 3", Lang.f("ROOM %d を作る", 3))
+		check("es keeps names", Lang.t("ビースト") == "Beast" and Lang.name("フレイム兵") == "Soldado Flame", Lang.name("フレイム兵"))
+		Lang.setTranslator(nil)
+	end
 end
 
 table.insert(L, 1, ("fails=%d"):format(fails))
