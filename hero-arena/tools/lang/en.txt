@@ -647,3 +647,8 @@ J（左クリック）で当てて、相手の%をためよう！ || Hit with J 
 ネオン || Neon
 パス || PASS
 ゲームパスで手に入るよ || Get it with a game pass
+今は招待できないよ || You can't send invites right now
+友だち +25% || Friend +25%
+友だちの%sが来た！ いっしょに遊ぶとコイン+25%% || Your friend %s is here! Play together for +25%% coins
+友だちを招待（いっしょに遊ぶとコイン+25%） || Invite friends (play together for +25% coins)
+招待 || Invite

@@ -258,6 +258,21 @@ function ctx:raidJoin(on: boolean)
 	return res
 end
 
+-- 友だちを 招待（Roblox の 招待画面）
+local SocialService = game:GetService("SocialService")
+function ctx:invite()
+	local ok, can = pcall(function()
+		return SocialService:CanSendGameInviteAsync(Players.LocalPlayer)
+	end)
+	if ok and can then
+		pcall(function()
+			SocialService:PromptGameInvite(Players.LocalPlayer)
+		end)
+	else
+		ui:notice("今は招待できないよ", Art.UI.ic.warn)
+	end
+end
+
 -- すぐ遊ぶ：NPCで うめて すぐ 対戦（ほかの人も 数秒 まって いっしょに）
 function ctx:quickPlay(on: boolean)
 	local res = call("QuickPlay", on)
@@ -748,6 +763,11 @@ end)
 net:on("Notice", function(text: any)
 	if typeof(text) == "string" then
 		ui:notice(text)
+	elseif typeof(text) == "table" and typeof(text.fmt) == "string" then
+		-- 名前などが 入る 文（プレイヤーの 言語で）
+		local args = typeof(text.args) == "table" and text.args or {}
+		local ok, s = pcall(Lang.f, text.fmt, table.unpack(args))
+		ui:notice(ok and s or text.fmt, Art.UI.ic.gift)
 	elseif typeof(text) == "table" and typeof(text.text) == "string" then
 		ui:notice(text.text)
 	end

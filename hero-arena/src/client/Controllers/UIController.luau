@@ -590,6 +590,13 @@ function UI:_buildRoomWindows()
 	local win, body = Style.window(self.gui, "部屋を選ぶ", 600, 380, Art.UI.ic.door)
 	self.roomsWin = win
 	new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, body)
+	-- 友だちを よぶ（いっしょに 遊ぶと コイン +25%）
+	local inv = button(body, "友だちを招待（いっしょに遊ぶとコイン+25%）", rgb(40, 140, 220), { Size = UDim2.new(1, 0, 0, 50), LayoutOrder = 999 })
+	inv.Activated:Connect(function()
+		self.ctx.fx:play("click")
+		self:_call("invite")
+	end)
+	self.inviteBtn = inv
 	self.roomRows = {}
 	for i = 1, GameConfig.Rooms.Count do
 		local r = new("Frame", { Size = UDim2.new(1, 0, 0, 68), BackgroundColor3 = Style.ROW, LayoutOrder = i }, body)
@@ -731,7 +738,12 @@ function UI:_buildMyRoom()
 	autoScale(f, 760, 0.55, 1)
 	local head = new("Frame", { Size = UDim2.new(1, 0, 0, 40), BackgroundColor3 = PURPLE }, f)
 	corner(head, 14)
-	self.myTitle = label(head, { Size = UDim2.new(1, -16, 1, -10), Position = UDim2.fromOffset(8, 5), Text = "ROOM 1", Font = EN, TextXAlignment = Enum.TextXAlignment.Left })
+	self.myTitle = label(head, { Size = UDim2.new(1, -100, 1, -10), Position = UDim2.fromOffset(8, 5), Text = "ROOM 1", Font = EN, TextXAlignment = Enum.TextXAlignment.Left })
+	local inv = button(head, "招待", rgb(40, 140, 220), { Size = UDim2.fromOffset(80, 30), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0) })
+	inv.Activated:Connect(function()
+		self.ctx.fx:play("click")
+		self:_call("invite")
+	end)
 	self.myInfo = label(f, { Size = UDim2.new(1, -16, 0, 20), Position = UDim2.fromOffset(8, 44), Text = "", Font = JP2, TextXAlignment = Enum.TextXAlignment.Left })
 	local list = new("Frame", { Size = UDim2.new(1, -16, 0, 130), Position = UDim2.fromOffset(8, 68), BackgroundTransparency = 1 }, f)
 	new("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, list)
@@ -2327,6 +2339,13 @@ function UI:showResults(info: any)
 		label(fr, { Size = UDim2.new(0.3, 0, 0, 26), Position = UDim2.new(0.5, 0, 0, 10), Text = Lang.f("KO %d ／ 落ち %d", row.kos, row.falls), Font = JP2, ZIndex = 32 })
 		if not row.bot then
 			label(fr, { Size = UDim2.new(0.2, -10, 0, 26), Position = UDim2.new(0.8, 0, 0, 10), Text = "+" .. row.coins, TextColor3 = YELLOW, ZIndex = 32 })
+			if row.friend then
+				-- 友だちボーナスの しるし
+				local tg = new("Frame", { Size = UDim2.fromOffset(110, 20), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -4, 0, 4), BackgroundColor3 = rgb(40, 140, 220), Rotation = 4, ZIndex = 34 }, fr)
+				corner(tg, 6)
+				stroke(tg, 2)
+				label(tg, { Size = UDim2.fromScale(1, 1), Text = "友だち +25%", ZIndex = 35 })
+			end
 			image(fr, Art.Icon.coin, { Size = UDim2.fromOffset(30, 30), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 8), ZIndex = 33 })
 		end
 	end

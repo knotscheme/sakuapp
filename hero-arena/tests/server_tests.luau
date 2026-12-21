@@ -855,6 +855,33 @@ do
 		matchR:tick()
 	end
 	check("quick back to lobby", hf.arena == "lobby")
+	-- 友だちボーナス：同じ 試合に 友だちが いると コイン +25%
+	local mf = matchR:start({ pl })
+	T += GameConfig.Match.Countdown + 0.1
+	matchR:tick()
+	mf.friends = { [pl] = true }
+	matchR:finish(mf, "time")
+	local rs = rnet:last("Results", pl)
+	local myRow
+	for _, r in rs.rows do
+		if r.id == pl.UserId then
+			myRow = r
+		end
+	end
+	local R = GameConfig.Rewards
+	local idx = myRow and myRow.rank or 0
+	local base = R.Play + R.KO * (myRow and myRow.kos or 0) + (idx == 1 and R.Win or (idx == 2 and R.Second or 0))
+	check("friend bonus coins", myRow and myRow.friend == true and myRow.coins == math.floor(base * (1 + R.FriendBonus) + 0.5), myRow and myRow.coins, base)
+	check("friend bonus bots none", (function()
+		for _, r in rs.rows do
+			if r.bot and r.friend then
+				return false
+			end
+		end
+		return true
+	end)())
+	T += GameConfig.Match.ResultsMax + 0.1
+	matchR:tick()
 	matchR:join(pl)
 	matchR:leaveQueue(pl)
 	check("quick cancel", not matchR:inQueue(pl) and matchR.queueEnds == nil)

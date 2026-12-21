@@ -524,6 +524,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,人だけ,,,Players only,,,,,,,,,,,
 ,人数,,,Players,,,,,,,,,,,
 ,今のタイプ,,,Current type,,,,,,,,,,,
+,今は招待できないよ,,,You can't send invites right now,,,,,,,,,,,
 ,今は混んでいるよ。少し待ってね,,,It's busy right now. Please wait a moment,,,,,,,,,,,
 ,今日のボス,,,Today's boss,,,,,,,,,,,
 ,今日の初クリア！,,,First clear today!,,,,,,,,,,,
@@ -549,6 +550,9 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,動くと にじが残る,,,Leave a rainbow as you move,,,,,,,,,,,
 ,勝ち,,,Win,Victoria,Vitória,Menang,승리,勝利,胜利,ชนะ,Victoire,Sieg,Победа,Zafer
 ,募集中,,,Recruiting,,,,,,,,,,,
+,友だち +25%,,,Friend +25%,Amigo +25%,Amigo +25%,Teman +25%,친구 +25%,好友 +25%,好友 +25%,เพื่อน +25%,Ami +25%,Freund +25%,Друг +25%,Arkadaş +25%
+,友だちの%sが来た！ いっしょに遊ぶとコイン+25%%,,,Your friend %s is here! Play together for +25%% coins,¡Tu amigo %s llegó! Jueguen juntos para +25%% monedas,Seu amigo %s chegou! Joguem juntos para +25%% moedas,Temanmu %s datang! Main bersama untuk +25%% koin,친구 %s 님이 왔어요! 함께 하면 코인 +25%%,好友%s來了！一起玩金幣+25%%,好友%s来了！一起玩金币+25%%,เพื่อน %s มาแล้ว! เล่นด้วยกันได้เหรียญ +25%%,Ton ami %s est là ! Jouez ensemble pour +25%% de pièces,Dein Freund %s ist da! Zusammen spielen: +25%% Münzen,Ваш друг %s здесь! Играйте вместе: +25%% монет,"Arkadaşın %s geldi! Birlikte oyna, +25%% jeton"
+,友だちを招待（いっしょに遊ぶとコイン+25%）,,,Invite friends (play together for +25% coins),Invitar amigos (juntos: +25% monedas),Convidar amigos (juntos: +25% moedas),Undang teman (bersama: +25% koin),친구 초대 (함께 하면 코인 +25%),邀請好友（一起玩金幣+25%）,邀请好友（一起玩金币+25%）,ชวนเพื่อน (เล่นด้วยกันเหรียญ +25%),Inviter des amis (ensemble : pièces +25%),Freunde einladen (zusammen: +25% Münzen),Пригласить друзей (вместе: +25% монет),Arkadaş davet et (birlikte: +25% jeton)
 ,反発ブラスト,,,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast
 ,名前の上に称号が出る,,,Shows a title above your name,,,,,,,,,,,
 ,名前の横にバッジがつく,,,Adds a badge next to your name,,,,,,,,,,,
@@ -631,6 +635,7 @@ Hold Special … Charge attack (Flame, Rock, Shadow, Volt)",,,,,,,,,,,
 ,待て！ ここから先へは行かせない！,,,Halt! You won't get past here!,,,,,,,,,,,
 ,戦う！,,,Fight!,¡A pelear!,Lutar!,Bertarung!,싸우자!,戰鬥！,战斗！,สู้!,Combattre !,Kämpfen!,В бой!,Savaş!
 ,打ち捨てられた工場,,,Abandoned Factory,,,,,,,,,,,
+,招待,,,Invite,Invitar,Convidar,Undang,초대,邀請,邀请,ชวน,Inviter,Einladen,Пригласить,Davet
 ,提供割合（確率）,,,Drop rates,,,,,,,,,,,
 ,操作,,,Controls,,,,,,,,,,,
 ,"攻撃を当てると相手の%がたまる。

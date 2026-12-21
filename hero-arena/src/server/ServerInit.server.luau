@@ -91,7 +91,18 @@ local fighters = FighterService.new({
 	end,
 })
 local bots = BotService.new({ fighters = fighters, folder = botFolder })
+-- Roblox の 友だちか（同じ 組みあわせは おぼえておく）
+local friendCache: { [string]: boolean } = {}
+local function isFriends(a: Player, b: Player): boolean
+	local lo, hi = math.min(a.UserId, b.UserId), math.max(a.UserId, b.UserId)
+	local k = lo .. "_" .. hi
+	if friendCache[k] == nil then
+		friendCache[k] = a:IsFriendsWith(b.UserId)
+	end
+	return friendCache[k]
+end
 match = MatchService.new({
+	isFriends = isFriends,
 	net = net,
 	fighters = fighters,
 	bots = bots,
@@ -377,6 +388,19 @@ local function onPlayerAdded(plr: Player)
 	task.spawn(function()
 		passes:check(plr)
 	end)
+	-- 友だちが 来たら おたがいに しらせる（いっしょに 遊ぶと ボーナス）
+	for _, other in Players:GetPlayers() do
+		if other ~= plr then
+			task.spawn(function()
+				local ok, fr = pcall(isFriends, plr, other)
+				if ok and fr and plr.Parent and other.Parent then
+					local fmt = "友だちの%sが来た！ いっしょに遊ぶとコイン+25%%"
+					net:fire(other, "Notice", { fmt = fmt, args = { plr.DisplayName } })
+					net:fire(plr, "Notice", { fmt = fmt, args = { other.DisplayName } })
+				end
+			end)
+		end
+	end
 end
 Players.PlayerAdded:Connect(onPlayerAdded)
 

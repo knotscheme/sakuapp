@@ -90,6 +90,7 @@ GameConfig.Rewards = {
 	KO = 5,
 	Win = 30,
 	Second = 10,
+	FriendBonus = 0.25, -- Roblox の 友だちと 同じ 試合なら コイン +25%
 }
 
 GameConfig.Bots = {

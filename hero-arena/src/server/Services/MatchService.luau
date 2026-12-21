@@ -49,6 +49,7 @@ function MatchService.new(deps: any)
 	self.newId = deps.newId or function()
 		return HttpService:GenerateGUID(false)
 	end
+	self.isFriends = deps.isFriends -- (plrA, plrB) -> boolean（まつ かも）
 	return self
 end
 
@@ -165,6 +166,22 @@ function MatchService:start(players: { any }, opts: any?): Match?
 			f.stocks = opts.playerStocks or M.Stocks
 			f.team = opts.raid and "hero" or nil
 		end
+	end
+	-- 友だちどうし？（Roblox に きくので 別の すじで。おわるまでに わかれば ボーナス）
+	if self.isFriends and #m.humans > 1 then
+		local hs = table.clone(m.humans)
+		task.spawn(function()
+			for a = 1, #hs do
+				for b = a + 1, #hs do
+					local ok, fr = pcall(self.isFriends, hs[a], hs[b])
+					if ok and fr then
+						m.friends = m.friends or {}
+						m.friends[hs[a]] = true
+						m.friends[hs[b]] = true
+					end
+				end
+			end
+		end)
 	end
 	-- ストーリー：きまった あいて（よわめ）
 	if self.bots and opts.foes then
@@ -429,6 +446,9 @@ function MatchService:finish(m: Match, why: string)
 		local coins = 0
 		if not f.isBot then
 			coins = R.Play + R.KO * f.kos + (i == 1 and R.Win or (i == 2 and R.Second or 0))
+			if m.friends and m.friends[f.player] then
+				coins = math.floor(coins * (1 + (R.FriendBonus or 0)) + 0.5)
+			end
 			local prof = self.data and self.data:get(f.player)
 			if prof then
 				prof.Coins += coins
@@ -443,7 +463,7 @@ function MatchService:finish(m: Match, why: string)
 				end
 			end
 		end
-		table.insert(rows, { rank = i, id = f.id, name = f.name, job = f.job, kos = f.kos, falls = f.falls, bot = f.isBot, coins = coins })
+		table.insert(rows, { rank = i, id = f.id, name = f.name, job = f.job, kos = f.kos, falls = f.falls, bot = f.isBot, coins = coins, friend = (not f.isBot and m.friends and m.friends[f.player]) or nil })
 	end
 	local story = nil
 	if m.story and self.onStory then
