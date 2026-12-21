@@ -19,6 +19,7 @@ local Lang = require(Shared:WaitForChild("Lang"))
 local Style = require(script.Parent:WaitForChild("Style"))
 local GachaUI = require(script.Parent:WaitForChild("GachaUI"))
 local RaidUI = require(script.Parent:WaitForChild("RaidUI"))
+local FarmUI = require(script.Parent:WaitForChild("FarmUI"))
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
 local PassConfig = require(Shared:WaitForChild("Config"):WaitForChild("PassConfig"))
 local RankConfig = require(Shared:WaitForChild("Config"):WaitForChild("RankConfig"))
@@ -120,8 +121,10 @@ function UI.new(ctx: any)
 	self.gacha = GachaUI.new(self)
 	self.raid = RaidUI.new(self)
 	self.raidWin = self.raid.win
+	self.farm = FarmUI.new(self)
+	self.farmWin = self.farm.win
 	-- まどが ひらいて いる あいだは メニュー・クエストを かくす（かさならない）
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.rankWin, self.talk.root, self.unlockUi.root } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.rankWin, self.talk.root, self.unlockUi.root } do
 		if w then
 			w:GetPropertyChangedSignal("Visible"):Connect(function()
 				self:_syncHud()
@@ -356,8 +359,9 @@ end
 ----------------------------------------------------------------- ロビーの メニュー（左）
 function UI:_buildMenu()
 	local top = self.top
-	-------------------------------------------------- 左上：スマホの アイコン（コインの となり）
-	local m = new("Frame", { Name = "Menu", Size = UDim2.fromOffset(58, 64), Position = UDim2.fromOffset(200, top - 10), BackgroundTransparency = 1 }, self.gui)
+	-------------------------------------------------- 右上：スマホの アイコン
+	-- 右上（左上は Roblox の メニュー・チャット、右の まん中は Roblox の 録画ボタン）
+	local m = new("Frame", { Name = "Menu", Size = UDim2.fromOffset(58, 64), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -18, 0, top - 10), BackgroundTransparency = 1 }, self.gui)
 	autoScale(m, 720, 0.6, 1)
 	self.menu = m
 	local pb = new("TextButton", { Name = "PhoneBtn", Size = UDim2.fromOffset(44, 62), Position = UDim2.fromOffset(6, 0), BackgroundColor3 = INK, Text = "", AutoButtonColor = false, Rotation = 8 }, m)
@@ -452,11 +456,26 @@ function UI:_buildMenu()
 		self:_call("quickPlay", not self.quickIn)
 	end)
 	self.phoneQuick = qw
+	-- スライム・ラッシュ（コインかせぎ）
+	local fw = widget(2, rgb(140, 60, 230), 58)
+	local fsl = FarmUI.slime(fw, 50, rgb(70, 220, 90), 64, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 2) })
+	FarmUI.slime(fw, 30, rgb(170, 70, 255), 65, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 44, 1, -4) })
+	local ft = label(fw, { Size = UDim2.new(1, -120, 0, 28), Position = UDim2.fromOffset(84, 5), Text = "スライム・ラッシュ", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 64 })
+	new("UIStroke", { Thickness = 3, Color = INK }, ft)
+	label(fw, { Size = UDim2.new(1, -120, 0, 18), Position = UDim2.fromOffset(84, 34), Text = "コインかせぎ・4人まで", Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 64 })
+	image(fw, Art.Icon.coin, { Size = UDim2.fromOffset(36, 36), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), ZIndex = 64 })
+	fw.Activated:Connect(function()
+		self.ctx.fx:play("click")
+		self.setMenuOpen(false)
+		self:openFarm()
+	end)
+	self.phoneFarm = fw
+	self.phoneFarmSlime = fsl
 	-- ランク（_buildRank で 中身を 入れる）
-	self.phoneRankSlot = widget(2, rgb(60, 40, 110), 70)
+	self.phoneRankSlot = widget(3, rgb(60, 40, 110), 70)
 
 	-- アプリ（4つ ならび）
-	local items = new("Frame", { Name = "Apps", Size = UDim2.new(1, 0, 0, 210), BackgroundTransparency = 1, LayoutOrder = 3, ZIndex = 63 }, body)
+	local items = new("Frame", { Name = "Apps", Size = UDim2.new(1, 0, 0, 200), BackgroundTransparency = 1, LayoutOrder = 4, ZIndex = 63 }, body)
 	new("UIGridLayout", { CellSize = UDim2.fromOffset(66, 94), CellPadding = UDim2.fromOffset(8, 8), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }, items)
 	self.menuItems = items
 	local function item(order: number, img: string, text: string, color: Color3, fn: () -> ())
@@ -639,7 +658,7 @@ function UI:open(win: Frame)
 	if self.gacha and self.gacha.root.Visible then
 		self.gacha.root.Visible = false
 	end
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.storyWin, self.raidWin, self.rankWin } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.storyWin, self.raidWin, self.farmWin, self.rankWin } do
 		if w and w ~= win then
 			w.Visible = false
 		end
@@ -653,7 +672,7 @@ function UI:closeAll()
 		self.gacha.root.Visible = false
 		self.gacha.sub.Visible = false
 	end
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.rankWin } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.rankWin } do
 		if w then
 			w.Visible = false
 		end
@@ -1358,6 +1377,19 @@ function UI:openRaid()
 	end
 	self:closeAll()
 	self.raid:open()
+end
+
+-- スライム・ラッシュ（コインかせぎ）
+function UI:openFarm()
+	if self.mode ~= "lobby" then
+		return
+	end
+	self:closeAll()
+	self.farm:open()
+end
+
+function UI:farmFly(world: Vector3, coins: number, total: number, mine: boolean)
+	self.farm:fly(world, coins, total, mine)
 end
 
 -- レイドの しるし（きょう まだ クリアしていない）と 顔
@@ -2731,6 +2763,10 @@ function UI:showResults(info: any)
 		self:_raidResults(info)
 		return
 	end
+	if typeof(info.farm) == "table" then
+		self.farm:showResults(info)
+		return
+	end
 	local myRank = 0
 	for _, row in info.rows or {} do
 		if row.id == info.myId then
@@ -2869,7 +2905,7 @@ end
 ----------------------------------------------------------------- きりかえ
 function UI:_syncHud()
 	local open = false
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.rankWin, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root, self.storyRes and self.storyRes.root } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.rankWin, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root, self.storyRes and self.storyRes.root } do
 		if w and w.Visible then
 			open = true
 		end
@@ -2917,6 +2953,13 @@ function UI:setMode(mode: string)
 	if self.raid then
 		self.raid:setBoss(nil)
 	end
+	if self.farm and lobby then
+		self.farm:endMatch()
+	end
+	-- KO の おしらせ：ロビーでは スマホアイコン（右上）の 下に
+	if self.feed then
+		self.feed.Position = UDim2.new(1, -12, 0, lobby and self.top + 70 or self.top)
+	end
 	self:setMyRoom(self.myRoom)
 end
 
@@ -2943,6 +2986,9 @@ end
 function UI:_tickTimer()
 	if self.raid then
 		self.raid:tick()
+	end
+	if self.farm then
+		self.farm:tick()
 	end
 	if not self.timer.Visible then
 		return

@@ -707,3 +707,22 @@ J（左クリック）で当てて、相手の%をためよう！ || Hit with J 
 すぐ遊ぶ || PLAY NOW
 ランク || Rank
 人が足りなくても NPCで すぐ対戦 || NPCs fill in, so you battle right away
+スライム・ラッシュ || Slime Rush
+コインかせぎ！ || Coin Rush!
+%d分間 スライムをたおしまくる！ || Defeat slimes for %d minutes!
+1体で %d〜%dコイン（王冠つきは +%d） || %d–%d coins each (crowned: +%d)
+みんなの合計が みんなの報酬！ || The team total goes to everyone!
+%d人まで いっしょに（1人でもOK） || Up to %d players (solo OK)
+ベスト || Best
+遊んだ回数 || Plays
+かせいだ合計 || Total earned
+スライム・ラッシュへ！ || Go Slime Rush!
+仲間を待っています… %d/%d || Waiting for teammates… %d/%d
+そろったら すぐ スタート || Starts as soon as the team is set
+みんなのコイン || Team coins
+みんなの合計 %dコイン || Team total: %d coins
+ベスト更新！ || New best!
+ひろった %d || Found %d
+コインかせぎ・4人まで || Coin farming · up to 4
+スライム・ラッシュの仲間を待っています… || Waiting for Slime Rush teammates…
+スライムをたおしてコインを集めよう！ || Defeat slimes and collect coins!

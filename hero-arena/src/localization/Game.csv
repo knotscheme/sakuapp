@@ -1,6 +1,8 @@
 Key,Source,Context,Example,en,es,pt,id,ko,zh-tw,zh-cn,th,fr,de,ru,tr
 ,  あと%d秒,,,  %ds left,  %d s,  %d s,  %d dtk,  %d초,  剩%d秒,  剩%d秒,  อีก %d วิ,  %d s,  %d s,  %d с,  %d sn
 ,  達成！,,,  Done!,,,,,,,,,,,
+,%d人まで いっしょに（1人でもOK）,,,Up to %d players (solo OK),Hasta %d jugadores (solo también),Até %d jogadores (solo também),Hingga %d pemain (solo juga bisa),최대 %d명 (혼자도 OK),最多%d人（單人也可以）,最多%d人（单人也可以）,สูงสุด %d คน (เล่นคนเดียวได้),Jusqu'à %d joueurs (solo OK),Bis zu %d Spieler (solo OK),До %d игроков (можно соло),En fazla %d oyuncu (tek başına da olur)
+,%d分間 スライムをたおしまくる！,,,Defeat slimes for %d minutes!,¡Derrota slimes durante %d minutos!,Derrote slimes por %d minutos!,Kalahkan slime selama %d menit!,%d분 동안 슬라임을 마구 쓰러뜨려라!,%d分鐘內狂打史萊姆！,%d分钟内狂打史莱姆！,ปราบสไลม์ให้เพียบใน %d นาที!,Bats des slimes pendant %d minutes !,Besiege %d Minuten lang Schleime!,Побеждай слизней %d минуты!,%d dakika boyunca balçıkları yen!
 ,%s  ステージ %s,,,%s  Stage %s,%s  Fase %s,%s  Fase %s,%s  Tahap %s,%s  스테이지 %s,%s  第%s關,%s  第%s关,%s  ด่าน %s,%s  Niveau %s,%s  Stufe %s,%s  Этап %s,%s  Aşama %s
 ,%s  ステージ %s「%s」,,,"%s  Stage %s ""%s""","%s  Fase %s ""%s""","%s  Fase %s ""%s""","%s  Tahap %s ""%s""",%s  스테이지 %s 「%s」,%s  第%s關「%s」,%s  第%s关「%s」,"%s  ด่าน %s ""%s""",%s  Niveau %s « %s »,%s  Stufe %s „%s“,%s  Этап %s «%s»,"%s  Aşama %s ""%s"""
 ,%s %s  合計 %.1f%%,,,%s %s  Total %.1f%%,%s %s  Total %.1f%%,%s %s  Total %.1f%%,%s %s  Total %.1f%%,%s %s  합계 %.1f%%,%s %s  合計 %.1f%%,%s %s  合计 %.1f%%,%s %s  รวม %.1f%%,%s %s  Total %.1f%%,%s %s  Gesamt %.1f%%,%s %s  Всего %.1f%%,%s %s  Toplam %.1f%%
@@ -34,6 +36,7 @@ Ohne ★5 nach %d Zügen wählst du ein ★5.","Последняя крутка 
 %d çekilişte ★5 çıkmazsa istediğin ★5'i seç."
 ,10連引く,,,Pull x10,Tirar x10,Girar x10,Tarik x10,10연 뽑기,10連抽,10连抽,สุ่ม x10,Tirer x10,x10 ziehen,Крутить x10,x10 çek
 ,1位になる,,,Win 1st place,,,,,,,,,,,
+,1体で %d〜%dコイン（王冠つきは +%d）,,,%d–%d coins each (crowned: +%d),%d–%d monedas cada uno (con corona: +%d),%d–%d moedas cada (com coroa: +%d),%d–%d koin per slime (bermahkota: +%d),한 마리당 %d~%d코인 (왕관: +%d),每隻%d～%d金幣（戴王冠 +%d）,每只%d～%d金币（戴王冠 +%d）,ตัวละ %d–%d เหรียญ (มีมงกุฎ +%d),%d–%d pièces chacun (couronné : +%d),je %d–%d Münzen (mit Krone: +%d),%d–%d монет за каждого (с короной: +%d),Her biri %d–%d altın (taçlı: +%d)
 ,1回引く,,,Pull x1,Tirar x1,Girar x1,Tarik x1,1회 뽑기,抽1次,抽1次,สุ่ม x1,Tirer x1,x1 ziehen,Крутить x1,x1 çek
 ,1日1回 無料で引く！,,,Free pull once a day!,¡Tirada gratis diaria!,Giro grátis diário!,Tarikan gratis harian!,하루 1회 무료 뽑기!,每天免費抽1次！,每天免费抽1次！,สุ่มฟรีวันละครั้ง!,Tirage gratuit quotidien !,Täglicher Gratis-Zug!,Бесплатная крутка раз в день!,Günlük ücretsiz çekiliş!
 ,2人,,,2 players,,,,,,,,,,,
@@ -177,6 +180,7 @@ Boş"
 ,おれのツメは風より速い！,,,My claws are faster than the wind!,,,,,,,,,,,
 ,おれはヌル研究所 最速のミュータント。ついてこられるか？,,,I'm the fastest mutant in Null Lab. Can you keep up?,,,,,,,,,,,
 ,かかってこい,,,Bring it on,,,,,,,,,,,
+,かせいだ合計,,,Total earned,Total ganado,Total ganho,Total didapat,번 합계,累計賺取,累计赚取,รวมที่ได้,Total gagné,Gesamt verdient,Всего заработано,Toplam kazanç
 ,きみがNo.0？ ヌルの計画を知ってるなら、ぼくに力を見せて！,,,"You're No.0? If you know Null's plan, show me your power!",,,,,,,,,,,
 ,きみもあやつられているんだろ？ 目をさませ！,,,"You're being controlled too, right? Wake up!",,,,,,,,,,,
 ,きみもここに とじこめられているの？,,,Are you trapped in here too?,,,,,,,,,,,
@@ -212,6 +216,7 @@ Boş"
 ,その力は だれのものでもない！,,,That power belongs to no one!,,,,,,,,,,,
 ,その部屋には まだだれもいないよ,,,Nobody is in that room yet,,,,,,,,,,,
 ,その部屋はもう使われているよ,,,That room is already in use,,,,,,,,,,,
+,そろったら すぐ スタート,,,Starts as soon as the team is set,Empieza en cuanto esté el equipo,Começa assim que a equipe estiver pronta,Mulai begitu tim siap,모이면 바로 시작,人齊就開始,人齐就开始,ครบแล้วเริ่มทันที,Ça commence dès que l'équipe est prête,"Startet, sobald das Team steht","Старт, как только команда соберётся",Takım hazır olunca başlar
 ,たつまきアッパー,,,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper
 ,ため岩パンチ,,,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch
 ,だれもいないよ。部屋を作ろう！,,,No one here yet. Create a room!,,,,,,,,,,,
@@ -238,6 +243,7 @@ Boş"
 ,ひっかき,,,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch
 ,ひのこ,,,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember
 ,ひのこ・れんだ,,,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry
+,ひろった %d,,,Found %d,Recogidas %d,Coletadas %d,Didapat %d,주운 %d,撿到 %d,捡到 %d,เก็บได้ %d,Ramassées %d,Gesammelt %d,Собрано %d,Toplanan %d
 ,びよーん パンチ,,,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch
 ,ふわふわ浮いても 風でふき飛ばしてやる！,,,"Float all you want, I'll blow you away!",,,,,,,,,,,
 ,ぷにぷに パンチ,,,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch
@@ -252,6 +258,9 @@ Boş"
 ,まっくらな回ろう,,,Pitch-Dark Corridor,,,,,,,,,,,
 ,まとめて燃やしてやる！,,,I'll burn you both!,,,,,,,,,,,
 ,みんなが「準備OK」になるまで待ってね,,,"Wait until everyone is ""Ready""",,,,,,,,,,,
+,みんなのコイン,,,Team coins,Monedas del equipo,Moedas da equipe,Koin tim,모두의 코인,大家的金幣,大家的金币,เหรียญของทีม,Pièces de l'équipe,Team-Münzen,Монеты команды,Takım altını
+,みんなの合計 %dコイン,,,Team total: %d coins,Total del equipo: %d monedas,Total da equipe: %d moedas,Total tim: %d koin,모두의 합계 %d코인,大家合計 %d金幣,大家合计 %d金币,ยอดรวมทีม %d เหรียญ,Total de l'équipe : %d pièces,Teamsumme: %d Münzen,Итог команды: %d монет,Takım toplamı: %d altın
+,みんなの合計が みんなの報酬！,,,The team total goes to everyone!,¡El total del equipo es para todos!,O total da equipe vai para todos!,Total tim untuk semua!,모두의 합계가 모두의 보상!,大家的總和就是大家的獎勵！,大家的总和就是大家的奖励！,ยอดรวมทั้งทีมเป็นรางวัลของทุกคน!,Le total de l'équipe pour tout le monde !,Die Teamsumme bekommt jeder!,Общий итог — награда для всех!,Takım toplamı herkesin ödülü!
 ,みんなを待っている…,,,Waiting for everyone…,,,,,,,,,,,
 ,むかっ,,,Grr,,,,,,,,,,,
 ,もう だれにも あやつられない。,,,No one will control me again.,,,,,,,,,,,
@@ -347,6 +356,8 @@ Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,コイン 100,,,100 coins,,,,,,,,,,,
 ,コイン 20,,,20 coins,,,,,,,,,,,
 ,コイン 40,,,40 coins,,,,,,,,,,,
+,コインかせぎ・4人まで,,,Coin farming · up to 4,Monedas · hasta 4,Moedas · até 4,Koin · hingga 4,코인 벌기 · 최대 4명,賺金幣・最多4人,赚金币・最多4人,ล่าเหรียญ · สูงสุด 4 คน,Pièces · jusqu'à 4,Münzen · bis zu 4,Монеты · до 4,Altın · en fazla 4
+,コインかせぎ！,,,Coin Rush!,¡A por monedas!,Hora das moedas!,Kumpulkan koin!,코인 벌기!,賺金幣！,赚金币！,ล่าเหรียญ!,Chasse aux pièces !,Münzjagd!,Фарм монет!,Altın avı!
 ,コインがもらえる,,,Get coins,,,,,,,,,,,
 ,コインが足りないよ,,,Not enough coins,No tienes suficientes monedas,Moedas insuficientes,Koin tidak cukup,코인이 부족해요,金幣不足,金币不足,เหรียญไม่พอ,Pas assez de pièces,Nicht genug Münzen,Недостаточно монет,Yeterli jeton yok
 ,コインが足りないよ（試合やクエストでためよう）,,,Not enough coins (earn more in matches and quests),,,,,,,,,,,
@@ -396,7 +407,11 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,スライム,,,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime
 ,スライム プレス,,,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press
 ,スライム「やっと外に出られる！ ぼくもいっしょに行く～！」,,,"Slime: ""Finally I can get out! I'm coming with you~!""",,,,,,,,,,,
+,スライムをたおしてコインを集めよう！,,,Defeat slimes and collect coins!,¡Derrota slimes y junta monedas!,Derrote slimes e junte moedas!,Kalahkan slime dan kumpulkan koin!,슬라임을 쓰러뜨리고 코인을 모으자!,打倒史萊姆收集金幣吧！,打倒史莱姆收集金币吧！,ปราบสไลม์แล้วเก็บเหรียญกัน!,Bats des slimes et ramasse des pièces !,Besiege Schleime und sammle Münzen!,Побеждай слизней и собирай монеты!,"Balçıkları yen, altın topla!"
 ,スライム・タイダルウェーブ,,,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave
+,スライム・ラッシュ,,,Slime Rush,Slime Rush,Slime Rush,Slime Rush,슬라임 러시,史萊姆衝刺,史莱姆冲刺,สไลม์รัช,Slime Rush,Schleim-Rausch,Слизне-раш,Balçık Hücumu
+,スライム・ラッシュの仲間を待っています…,,,Waiting for Slime Rush teammates…,Esperando compañeros para Slime Rush…,Esperando parceiros para o Slime Rush…,Menunggu rekan Slime Rush…,슬라임 러시 동료를 기다리는 중…,等待史萊姆衝刺的隊友…,等待史莱姆冲刺的队友…,กำลังรอเพื่อนสไลม์รัช…,En attente d'alliés pour Slime Rush…,Warte auf Mitspieler für den Schleim-Rausch…,Ждём союзников для Слизне-раша…,Balçık Hücumu için takım bekleniyor…
+,スライム・ラッシュへ！,,,Go Slime Rush!,¡A Slime Rush!,Ir para Slime Rush!,Ayo Slime Rush!,슬라임 러시로!,前往史萊姆衝刺！,前往史莱姆冲刺！,ไปสไลม์รัช!,Go Slime Rush !,Los zum Schleim-Rausch!,В Слизне-раш!,Balçık Hücumuna!
 ,スライム兵,,,Slime Trooper,Soldado Slime,Soldado Slime,Prajurit Slime,Slime 병사,Slime兵,Slime兵,ทหาร Slime,Soldat Slime,Slime-Soldat,Солдат Slime,Slime Askeri
 ,スーパーノヴァ,,,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova
 ,ゼータ,,,Zeta,Zeta,Zeta,Zeta,Zeta,Zeta,Zeta,Zeta,Zeta,Zeta,Zeta,Zeta
@@ -478,6 +493,8 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,プラント「…あなたも忘れさせられたのね。いっしょに調べましょ」,,,"Plant: ""…They made you forget too. Let's find out together.""",,,,,,,,,,,
 ,プラント兵,,,Plant Trooper,Soldado Plant,Soldado Plant,Prajurit Plant,Plant 병사,Plant兵,Plant兵,ทหาร Plant,Soldat Plant,Plant-Soldat,Солдат Plant,Plant Askeri
 ,プリズム,,,Prism,Prism,Prism,Prism,Prism,Prism,Prism,Prism,Prism,Prism,Prism,Prism
+,ベスト,,,Best,Récord,Recorde,Terbaik,최고,最佳,最佳,ดีที่สุด,Record,Bestwert,Рекорд,En iyi
+,ベスト更新！,,,New best!,¡Nuevo récord!,Novo recorde!,Rekor baru!,최고 기록 갱신!,刷新最佳！,刷新最佳！,ทำสถิติใหม่!,Nouveau record !,Neuer Bestwert!,Новый рекорд!,Yeni rekor!
 ,ベスト評価：%s,,,Best grade: %s,Mejor nota: %s,Melhor nota: %s,Nilai terbaik: %s,최고 평가: %s,最佳評價：%s,最佳评价：%s,คะแนนดีที่สุด: %s,Meilleure note : %s,Beste Note: %s,Лучшая оценка: %s,En iyi not: %s
 ,ベトベトで炎を消してやる～！,,,I'll put out your fire with goo~!,,,,,,,,,,,
 ,ベトベト玉,,,Goo Ball,Goo Ball,Goo Ball,Goo Ball,Goo Ball,Goo Ball,Goo Ball,Goo Ball,Goo Ball,Goo Ball,Goo Ball,Goo Ball
@@ -574,6 +591,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,今日の初クリア：+%dコイン ＋ %dメダル,,,First clear today: +%d coins + %d medals,Primera victoria hoy: +%d monedas + %d medallas,Primeira vitória hoje: +%d moedas + %d medalhas,Menang pertama hari ini: +%d koin + %d medali,오늘 첫 클리어: +%d 코인 + %d 메달,今日首次通關：+%d金幣＋%d獎章,今日首次通关：+%d金币＋%d奖章,ผ่านครั้งแรกวันนี้: +%d เหรียญ + %d เหรียญตรา,1re victoire du jour : +%d pièces + %d médailles,Erster Sieg heute: +%d Münzen + %d Medaillen,Первая победа сегодня: +%d монет + %d медалей,Bugünün ilk zaferi: +%d jeton + %d madalya
 ,今日はクリア済み！ もう一度挑むとメダルがもらえるよ,,,Cleared today! Play again to earn medals,,,,,,,,,,,
 ,仲間,,,Ally,,,,,,,,,,,
+,仲間を待っています… %d/%d,,,Waiting for teammates… %d/%d,Esperando compañeros… %d/%d,Esperando parceiros… %d/%d,Menunggu rekan… %d/%d,동료를 기다리는 중… %d/%d,等待隊友中… %d/%d,等待队友中… %d/%d,กำลังรอเพื่อนร่วมทีม… %d/%d,En attente d'alliés… %d/%d,Warte auf Mitspieler… %d/%d,Ждём союзников… %d/%d,Takım arkadaşları bekleniyor… %d/%d
 ,仲間を探しています… %d/%d,,,Finding teammates… %d/%d,Buscando compañeros… %d/%d,Procurando parceiros… %d/%d,Mencari rekan… %d/%d,동료를 찾는 중… %d/%d,尋找隊友中… %d/%d,寻找队友中… %d/%d,กำลังหาเพื่อนร่วมทีม… %d/%d,Recherche d'alliés… %d/%d,Suche Mitspieler… %d/%d,Поиск союзников… %d/%d,Takım arkadaşı aranıyor… %d/%d
 ,会場がいっぱい。少し待ってね,,,All arenas are full. Please wait,,,,,,,,,,,
 ,体の中で星が回ってる…これがぼくの変異？,,,Stars are spinning inside me… is this my mutation?,,,,,,,,,,,
@@ -780,6 +798,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,週のチャレンジ  %d / %d,,,Weekly challenge  %d / %d,Reto semanal  %d / %d,Desafio semanal  %d / %d,Tantangan mingguan  %d / %d,주간 챌린지  %d / %d,每週挑戰  %d / %d,每周挑战  %d / %d,ภารกิจรายสัปดาห์  %d / %d,Défi hebdo  %d / %d,Wochen-Challenge  %d / %d,Испытание недели  %d / %d,Haftalık görev  %d / %d
 ,週のチャレンジ達成！,,,Weekly challenge complete!,,,,,,,,,,,
 ,遊び方,,,How to play,Cómo jugar,Como jogar,Cara bermain,플레이 방법,玩法,玩法,วิธีเล่น,Comment jouer,Spielanleitung,Как играть,Nasıl oynanır
+,遊んだ回数,,,Plays,Partidas,Partidas,Main,플레이,遊玩次數,游玩次数,จำนวนรอบ,Parties,Runden,Игр,Oyun
 ,遠距離,,,Ranged,A distancia,À distância,Jarak jauh,원거리,遠距離,远程,ระยะไกล,À distance,Fernkampf,Дальний бой,Uzak menzil
 ,部屋,,,Rooms,Salas,Salas,Ruang,방,房間,房间,ห้อง,Salles,Räume,Комнаты,Odalar
 ,部屋をぬける,,,Leave room,Salir de la sala,Sair da sala,Keluar ruang,방 나가기,離開房間,离开房间,ออกจากห้อง,Quitter la salle,Raum verlassen,Покинуть комнату,Odadan çık

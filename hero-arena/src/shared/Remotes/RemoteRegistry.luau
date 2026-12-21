@@ -98,6 +98,9 @@ local Defs: { [string]: Def } = {
 	-- 日替わりレイド：ようす / さんか(true) ・ やめる(false)
 	RaidInfo = { kind = "function", dir = "c2s", args = {}, rate = { 4, 1 } },
 	RaidJoin = { kind = "function", dir = "c2s", args = { A.bool() }, rate = { 4, 1 } },
+	-- スライム・ラッシュ（コインかせぎ）：ようす / さんか(true) ・ やめる(false)
+	FarmInfo = { kind = "function", dir = "c2s", args = {}, rate = { 4, 1 } },
+	FarmJoin = { kind = "function", dir = "c2s", args = { A.bool() }, rate = { 4, 1 } },
 	-- すぐ遊ぶ（true = 列に 入る / false = やめる）
 	QuickPlay = { kind = "function", dir = "c2s", args = { A.bool() }, rate = { 4, 1 } },
 	-- ランク戦の ようす（自分の BP・上位）
@@ -132,6 +135,8 @@ local Defs: { [string]: Def } = {
 	Notice = { kind = "event", dir = "s2c" },
 	RaidFx = { kind = "event", dir = "s2c" }, -- レイドボスの よこく・こうげき・ぼうそう
 	RaidQueue = { kind = "event", dir = "s2c" }, -- レイドの まち人数
+	FarmFx = { kind = "event", dir = "s2c" }, -- スライムに 当たった・たおした
+	FarmQueue = { kind = "event", dir = "s2c" }, -- スライム・ラッシュの まち人数
 	Queue = { kind = "event", dir = "s2c" }, -- すぐ遊ぶの まち人数
 	Dbg = { kind = "event", dir = "s2c" }, -- 作者だけの しんだん表示
 }

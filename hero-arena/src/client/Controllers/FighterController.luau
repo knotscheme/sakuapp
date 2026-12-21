@@ -399,7 +399,7 @@ end
 
 -- 吸いつき：近くの 相手に むかって すっと よる（当たる 間合いで 止まる。すりぬけない）
 local MAGNET_KEYS = { attack = true, attack2 = true, attack3 = true, side = true, special2 = true }
-function FC:_target(range: number, root: BasePart): (Model?, number)
+function FC:_target(range: number, root: BasePart): (BasePart?, number)
 	local list = self.ctx.state.fighters or {}
 	local myId = player.UserId
 	local myTeam = nil
@@ -416,7 +416,21 @@ function FC:_target(range: number, root: BasePart): (Model?, number)
 			if r then
 				local d = r.Position - root.Position
 				if math.abs(d.Y) < 5 and math.abs(d.X) < range and math.abs(d.X) < bestD then
-					best, bestD = m, math.abs(d.X)
+					best, bestD = r, math.abs(d.X)
+				end
+			end
+		end
+	end
+	-- スライム・ラッシュの スライムにも すいつく
+	local sf = workspace:FindFirstChild("Slimes")
+	if sf then
+		for _, fo in sf:GetChildren() do
+			for _, p in fo:GetChildren() do
+				if p:IsA("BasePart") then
+					local d = p.Position - root.Position
+					if math.abs(d.Y) < 5 and math.abs(d.X) < range and math.abs(d.X) < bestD then
+						best, bestD = p, math.abs(d.X)
+					end
 				end
 			end
 		end
@@ -429,8 +443,7 @@ function FC:_magnet(key: string, mv: any, root: BasePart)
 		return
 	end
 	local hit = mv.Hit or { X = 2.5, R = 2 }
-	local m = self:_target(hit.X + hit.R + 5, root)
-	local r = m and m:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local r = self:_target(hit.X + hit.R + 5, root)
 	if not r then
 		return
 	end

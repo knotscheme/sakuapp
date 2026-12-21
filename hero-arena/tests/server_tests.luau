@@ -1038,5 +1038,101 @@ do
 	end
 end
 
+-- スライム・ラッシュ（コインかせぎ）
+do
+	local FarmConfig = require(Shared.Config.FarmConfig)
+	local FarmService = require(Services.FarmService)
+	local DataService3 = require(Services.DataService)
+	check("farm config", FarmConfig.Max == 20 and FarmConfig.SpawnEvery == 0.2 and FarmConfig.Time == 180 and FarmConfig.Size == 4 and FarmConfig.Coins[1] == 1 and FarmConfig.Coins[2] == 5)
+	check("farm slots free", FarmConfig.Slot0 >= 80 and StageConfig.get(FarmConfig.Stage) ~= nil)
+	local mg = DataService3.migrate({ Farm = { Best = 99, Plays = -3, Earned = "x" } })
+	check("farm migrate", mg.Farm.Best == 99 and mg.Farm.Plays == 0 and mg.Farm.Earned == 0)
+	check("farm default", DataService3.defaultProfile().Farm.Best == 0)
+
+	local fnet = RR.fake()
+	local profs = {}
+	local fakeData = { get = function(_, p) return profs[p] end, markDirty = function() end }
+	local matchF, farms
+	local fightersF = FighterService.new({ net = fnet, clock = clock, ping = function() return 0 end,
+		onKO = function(f, by) if matchF then matchF:onKO(f, by) end end,
+		extraHit = function(...) return farms and farms:strike(...) or false end })
+	local bf = Instance.new("Folder"); bf.Name = "FarmBots"; bf.Parent = workspace
+	local botsF = BotService.new({ fighters = fightersF, folder = bf, clock = clock })
+	matchF = MatchService.new({ net = fnet, clock = clock, fighters = fightersF, bots = botsF, stages = stages, data = fakeData,
+		onFarm = function(m) return farms:reward(m) end,
+		onFinish = function(m) farms:ended(m) end })
+	matchF.resultsDelay = 0.05
+	local sf = Instance.new("Folder"); sf.Name = "SlimesT"; sf.Parent = workspace
+	farms = FarmService.new({ net = fnet, clock = clock, fighters = fightersF, match = matchF, data = fakeData, folder = sf })
+	local pa, pb = P(9101), P(9102)
+	profs[pa] = DataService3.defaultProfile()
+	profs[pb] = DataService3.defaultProfile()
+	local LA, LCc, LSt = FighterService.lobby()
+	local fa = fightersF:add(pa, "beast", LA, LCc, LSt)
+	local fb = fightersF:add(pb, "flame", LA, LCc, LSt)
+	check("farm join", farms:join(pa) and farms:inQueue(pa) and fnet:count("FarmQueue", pa) >= 1)
+	farms:leave(pa)
+	check("farm leave", not farms:inQueue(pa))
+	local coins0 = profs[pa].Coins
+	local m = farms:start({ pa, pb })
+	check("farm match", m ~= nil and m.farm ~= nil and #m.fighters == 2 and #m.bots == 0, m and #m.fighters)
+	check("farm team no friendly fire", fa.team == "hero" and not fightersF:_canHit(fa, fb, T + 10))
+	check("farm infinite stocks", fa.stocks == nil)
+	local st = farms.active[m]
+	farms:tick(0.016)
+	check("farm first wave", st.count == FarmConfig.FirstWave, st.count)
+	T += GameConfig.Match.Countdown + 0.1
+	matchF:tick()
+	check("farm fight", m.state == "fight")
+	-- 0.2 秒ごとに 1たい、20 で とまる
+	for _ = 1, 40 do
+		T += FarmConfig.SpawnEvery + 0.001
+		farms:tick(0.2)
+	end
+	check("farm keeps 20", st.count == FarmConfig.Max, st.count)
+	-- こうげきが 当たる → へる → たおすと コイン
+	local id, s = next(st.slimes)
+	s.part.Anchored = true
+	local pos = s.part.Position
+	local mv = { Damage = 8, Base = 30, Growth = 40, Angle = 40, Fx = "slash" }
+	local hitSet = {}
+	check("farm strike", farms:strike(fa, pos, 1.5, mv, 1, T, hitSet) == true and s.hp == s.maxHp - 8)
+	check("farm no double hit", farms:strike(fa, pos, 1.5, mv, 1, T, hitSet) == false or s.hp == s.maxHp - 8)
+	check("farm meter", fa.meter > 0)
+	local big = { Damage = 99, Base = 30, Growth = 40, Angle = 40, Fx = "slash" }
+	farms:strike(fa, s.part.Position, 1.5, big, 1, T, {})
+	local pop = fnet:last("FarmFx")
+	check("farm pop coins", st.slimes[id] == nil and pop and pop.kind == "pop" and pop.coins >= 1 and pop.coins <= 10 and m.farm.total == pop.coins, pop and pop.coins)
+	check("farm credit", m.farm.pops[fa] == 1)
+	check("farm refills", st.count == FarmConfig.Max - 1)
+	T += FarmConfig.SpawnEvery + 0.001
+	farms:tick(0.2)
+	check("farm refilled", st.count == FarmConfig.Max)
+	-- 場外へ とばした スライムも てがら
+	local id2, s2 = next(st.slimes)
+	s2.lastBy = fb; s2.lastAt = T
+	s2.part.Anchored = true
+	s2.part.Position = m.center + Vector3.new(0, -200, 0)
+	farms:tick(0.016)
+	check("farm ring out pop", st.slimes[id2] == nil and (m.farm.pops[fb] or 0) == 1)
+	-- おちても ストックは へらない
+	matchF:onKO(fa, nil)
+	check("farm ko keeps playing", not fa.out and fa.stocks == nil)
+	-- わざの ループから よばれる（extraHit）
+	check("farm hook", fightersF.extraHit ~= nil)
+	-- おわり：合計を みんなに
+	local total = m.farm.total
+	T = m.endsAt + 0.1
+	matchF:tick()
+	check("farm finished", m.state == "done")
+	local ra, rb = fnet:last("Results", pa), fnet:last("Results", pb)
+	check("farm results", ra and ra.farm and ra.farm.total == total and rb and rb.farm and rb.farm.total == total, ra and ra.farm)
+	check("farm shared reward", profs[pa].Coins == coins0 + total and profs[pb].Coins - DataService3.defaultProfile().Coins == total)
+	check("farm best", profs[pa].Farm.Best == total and profs[pa].Farm.Plays == 1)
+	task.wait(0.2)
+	check("farm cleanup", farms.active[m] == nil and #sf:GetChildren() == 0 and fa.arena == "lobby")
+	sf:Destroy()
+end
+
 table.insert(L, 1, ("fails=%d"):format(fails))
 return table.concat(L, "\n")

@@ -10,6 +10,7 @@ local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"
 local CosmeticConfig = require(Shared:WaitForChild("Config"):WaitForChild("CosmeticConfig"))
 local StoryConfig = require(Shared:WaitForChild("Config"):WaitForChild("StoryConfig"))
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
+local FarmConfig = require(Shared:WaitForChild("Config"):WaitForChild("FarmConfig"))
 local QuestConfig = require(Shared:WaitForChild("Config"):WaitForChild("QuestConfig"))
 local RankConfig = require(Shared:WaitForChild("Config"):WaitForChild("RankConfig"))
 local GachaService = require(script.Parent:WaitForChild("GachaService"))
@@ -30,6 +31,7 @@ export type Profile = {
 	Quests: { [string]: boolean }, -- ほうしゅうを もらった クエスト
 	Gacha: any, -- ガチャ（天井・もちもの・そうび）
 	Raid: any, -- 日替わりレイド（メダル・クリア日・週の かず）
+	Farm: any, -- スライム・ラッシュ（ベスト・回数・かせいだ合計）
 	Rank: any, -- ランク戦（シーズン・BP・最高ランク）
 }
 
@@ -71,6 +73,7 @@ function DataService.defaultProfile(): Profile
 		Quests = {},
 		Gacha = GachaService.defaultState(),
 		Raid = RaidConfig.defaultState(),
+		Farm = FarmConfig.defaultState(),
 		Rank = RankConfig.defaultState(),
 	}
 end
@@ -152,6 +155,7 @@ function DataService.migrate(raw: any): Profile
 	end
 	p.Gacha = GachaService.migrate(raw.Gacha)
 	p.Raid = RaidConfig.migrate(raw.Raid)
+	p.Farm = FarmConfig.migrate(raw.Farm)
 	p.Rank = RankConfig.migrate(raw.Rank)
 	-- ガチャの ★5 を もっているなら つかえる
 	for id, n in p.Gacha.Owned do
@@ -273,6 +277,7 @@ function DataService:save(plr: any, release: boolean?): boolean
 	snapshot.Quests = table.clone(s.profile.Quests)
 	snapshot.Gacha = GachaService.clone(s.profile.Gacha)
 	snapshot.Raid = table.clone(s.profile.Raid)
+	snapshot.Farm = table.clone(s.profile.Farm)
 	local lostLock = false
 	for attempt = 1, D.SaveRetries do
 		lostLock = false

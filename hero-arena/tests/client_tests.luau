@@ -627,6 +627,64 @@ if cctx then
 		cctx.fx:hit({ pos = Vector3.new(0, 62, 0), job = "beast", heavy = true, boss = true, dmg = 12, power = 40 }, true)
 		task.delay(2.5, function() boss:Destroy() end)
 	end)
+	try("slime rush flow", function()
+		local u = cctx.ui
+		assert(H.FarmFx and H.FarmQueue, "farm handlers")
+		assert(type(cctx.farmJoin) == "function" and type(cctx.farmInfo) == "function", "farm ctx")
+		-- まど
+		u:setMode("lobby")
+		u:openFarm()
+		assert(u.farmWin.Visible, "farm window")
+		H.FarmQueue({ inQueue = true, count = 2, size = 4, left = 6 })
+		u.farm:tick()
+		assert(u.farm.go.Text == "やめる", u.farm.go.Text)
+		H.FarmQueue({ inQueue = false })
+		assert(u.farm.go.Text ~= "やめる")
+		u:closeAll()
+		-- しあい開始 → カウンター
+		H.MatchState({ state = "countdown", t = 0, time = 180, stageId = "roof", stageName = "スライム・ラッシュ", center = Vector3.new(0, 60, 0), slot = 81, farm = true })
+		assert(u.farm.counter.Visible, "counter shown")
+		-- スライムの 見た目（サーバーの ボールに かぶせる）
+		local sf = workspace:FindFirstChild("Slimes") or Instance.new("Folder")
+		sf.Name = "Slimes"; sf.Parent = workspace
+		if not cctx.slimes.root then
+			cctx.slimes.root = sf
+		end
+		local fo = Instance.new("Folder"); fo.Name = "FarmT"; fo.Parent = sf
+		local p = Instance.new("Part"); p.Anchored = true; p.Shape = Enum.PartType.Ball; p.Size = Vector3.one * 3.2; p.Transparency = 1
+		p:SetAttribute("R", 1.6); p:SetAttribute("Color", "green"); p:SetAttribute("Big", true); p:SetAttribute("Id", 777)
+		p.Position = Vector3.new(0, 62, 0)
+		cctx.slimes:_add(p)
+		p.Parent = fo
+		task.wait(0.1)
+		local v = cctx.slimes.views[p]
+		assert(v and v.model.Parent and v.crown, "slime view")
+		H.FarmFx({ kind = "hit", id = 777, pos = p.Position, by = 1, heavy = false, fx = "slash", job = "beast", hp = 5, maxHp = 14 })
+		assert(v.flashUntil > os.clock(), "hit flash")
+		H.FarmFx({ kind = "pop", id = 777, pos = p.Position, coins = 4, color = "green", big = true, by = 1, total = 4 })
+		H.FarmFx({ kind = "bump", id = 777, pos = p.Position })
+		p:Destroy()
+		task.wait(1.2)
+		assert(cctx.slimes.views[p] == nil, "view removed")
+		assert(u.farm.total == 4 and u.farm.counterText.Text == "4", "counter " .. u.farm.counterText.Text)
+		fo:Destroy()
+		-- けっか
+		H.Results({ rows = {
+			{ rank = 1, id = 1, name = "Tester", job = "beast", pops = 40, found = 120, coins = 200, kos = 0, falls = 0 },
+			{ rank = 2, id = 2, name = "Pal", job = "flame", pops = 25, found = 80, coins = 200, kos = 0, falls = 1 },
+		}, why = "time", stageName = "x", myId = 1, farm = { total = 200, players = 2, me = { coins = 200, pops = 40, best = true } } })
+		assert(u.results.Visible and u.resTitle.Text == "SLIME RUSH!", u.resTitle.Text)
+		H.MatchState({ state = "lobby" })
+		assert(not u.farm.counter.Visible, "counter hidden in lobby")
+	end)
+	try("phone farm widget", function()
+		local u = cctx.ui
+		u:setMode("lobby")
+		u.setMenuOpen(true)
+		assert(u.phoneFarm:IsDescendantOf(u.phone), "farm widget in phone")
+		assert(u.menu.AnchorPoint.X == 1, "phone icon top-right")
+		u.setMenuOpen(false)
+	end)
 	try("raid results", function()
 		H.Results({ rows = {
 			{ rank = 1, id = 1, name = "Tester", job = "beast", kos = 0, falls = 0, bot = false, coins = 360, dmg = 420, grade = "S" },

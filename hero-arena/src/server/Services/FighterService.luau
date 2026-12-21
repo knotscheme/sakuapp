@@ -74,6 +74,7 @@ function FighterService.new(deps: any)
 	end
 	self.onKO = deps.onKO
 	self.onBossDown = deps.onBossDown
+	self.extraHit = deps.extraHit -- (att, c, r, mv, facing, now, hitSet?) -> boolean
 	self.byPlayer = {} :: { [any]: Fighter }
 	self.projs = {} :: { [number]: any }
 	self.freezeUntil = {} :: { [any]: number }
@@ -886,6 +887,10 @@ function FighterService:step(dt: number)
 						end
 					end
 				end
+				-- ほかの まと（スライム・ラッシュの スライム など）
+				if self.extraHit then
+					self.extraHit(f, c, mv.Hit.R, useMv, a.facing, now, a.hit)
+				end
 			elseif now > t2 + 0.03 then
 				f.attack = nil
 			end
@@ -902,15 +907,20 @@ function FighterService:step(dt: number)
 			self:_endProj(id)
 			continue
 		end
+		local gone = false
 		for _, v in self.byPlayer do
 			if self:_canHit(pr.owner, v, now) then
 				local vp = self:posAt(v, now)
 				if vp and Combat.touches(pr.pos, pr.r + ((v :: any).hurtR or 0), vp) then
 					self:_hit(pr.owner, v, pr.move, pr.pos, pr.facing, now)
 					self:_endProj(id)
+					gone = true
 					break
 				end
 			end
+		end
+		if not gone and self.extraHit and self.extraHit(pr.owner, pr.pos, pr.r, pr.move, pr.facing, now, nil) then
+			self:_endProj(id)
 		end
 	end
 

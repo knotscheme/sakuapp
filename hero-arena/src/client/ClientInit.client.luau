@@ -19,6 +19,7 @@ local FC = require(Controllers:WaitForChild("FighterController"))
 local UI = require(Controllers:WaitForChild("UIController"))
 local Pose = require(Controllers:WaitForChild("Pose"))
 local RaidFX = require(Controllers:WaitForChild("RaidFX"))
+local SlimeFX = require(Controllers:WaitForChild("SlimeFX"))
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
 
 local player = Players.LocalPlayer
@@ -69,6 +70,7 @@ if not Lang.isJa() then
 	workspace.DescendantAdded:Connect(hookHum)
 end
 ctx.ui = UI.new(ctx)
+ctx.slimes = SlimeFX.new(ctx)
 
 local net = ctx.net
 local ui = ctx.ui
@@ -261,6 +263,21 @@ function ctx:raidJoin(on: boolean)
 	return res
 end
 
+-- スライム・ラッシュ（コインかせぎ）
+function ctx:farmInfo()
+	local res = net:invoke("FarmInfo")
+	return res and res.ok and res.info or nil
+end
+
+function ctx:farmJoin(on: boolean)
+	local res = call("FarmJoin", on)
+	if res.ok and on then
+		ctx.fx:play("countdown", 1.3)
+		ui:notice("スライム・ラッシュの仲間を待っています…", Art.Icon.coin)
+	end
+	return res
+end
+
 -- ランキング（自分の BP・上位10人）
 function ctx:getRanking()
 	local res = net:invoke("GetRanking")
@@ -303,6 +320,35 @@ end)
 net:on("RaidQueue", function(info: any)
 	if typeof(info) == "table" then
 		ui.raid:setQueue(info)
+	end
+end)
+
+net:on("FarmQueue", function(info: any)
+	if typeof(info) == "table" then
+		ui.farm:setQueue(info)
+	end
+end)
+
+net:on("FarmFx", function(info: any)
+	if typeof(info) ~= "table" then
+		return
+	end
+	if info.kind == "hit" then
+		ctx.slimes:hit(info)
+		local heavy = info.heavy == true
+		-- 当たりの 火花・音は ふつうの わざと おなじ
+		pcall(function()
+			ctx.fx:hit({ pos = info.pos, heavy = heavy, job = info.job, fx = info.fx, power = heavy and 80 or 40 }, info.by == myId)
+		end)
+		if info.by == myId then
+			pcall(function()
+				ctx.fighter:hitStop(heavy and 0.07 or 0.04)
+			end)
+		end
+	elseif info.kind == "pop" then
+		ctx.slimes:pop(info)
+	elseif info.kind == "bump" then
+		ctx.fx:play("pop", 0.6, 0.5)
 	end
 end)
 
@@ -708,7 +754,11 @@ net:on("MatchState", function(info: any)
 		ctx.fx:playBgm("battle")
 		ui:setTimer(info.time or GameConfig.Match.Time)
 		local rc = info.raid and RaidConfig.get(info.raid)
-		if rc then
+		if info.farm then
+			ui.farm:setQueue({ inQueue = false })
+			ui.farm:startMatch()
+			ui:notice("スライムをたおしてコインを集めよう！", Art.Icon.coin)
+		elseif rc then
 			ui.raid:setQueue({ inQueue = false })
 			ui:notice(rc.Gimmick, Art.Raid.Face[rc.Id])
 		else
@@ -730,7 +780,7 @@ net:on("MatchState", function(info: any)
 		-- はじめての 試合だけ、大事な ことを 順に 出す
 		local prof = ctx.state.profile
 		local played = prof and typeof(prof.Stats) == "table" and tonumber(prof.Stats.Matches) or 0
-		if played < 2 and not info.raid then
+		if played < 2 and not info.raid and not ui.farm.counter.Visible then
 			local hints = {
 				{ 2, TOUCH and "攻撃ボタンで当てて、相手の%をためよう！" or "J（左クリック）で当てて、相手の%をためよう！" },
 				{ 9, "%が高い相手ほど、遠くへふっとぶ！" },

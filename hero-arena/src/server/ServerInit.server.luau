@@ -26,6 +26,7 @@ local MatchService = require(Services:WaitForChild("MatchService"))
 local RoomService = require(Services:WaitForChild("RoomService"))
 local GachaService = require(Services:WaitForChild("GachaService"))
 local RaidService = require(Services:WaitForChild("RaidService"))
+local FarmService = require(Services:WaitForChild("FarmService"))
 local PassService = require(Services:WaitForChild("PassService"))
 local RankService = require(Services:WaitForChild("RankService"))
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
@@ -75,6 +76,7 @@ botFolder.Parent = workspace
 local match: any
 local rooms: any
 local raids: any
+local farms: any
 local applyJob: (Player, any, any, string) -> ()
 local refreshStats: (Player) -> ()
 local diagLogJoin: ((Player) -> ())? = nil
@@ -89,6 +91,12 @@ local fighters = FighterService.new({
 		if match then
 			match:onBossDown(f, by)
 		end
+	end,
+	extraHit = function(att, c, r, mv, facing, now, hit)
+		if farms then
+			return farms:strike(att, c, r, mv, facing, now, hit)
+		end
+		return false
 	end,
 })
 local bots = BotService.new({ fighters = fighters, folder = botFolder })
@@ -144,9 +152,15 @@ match = MatchService.new({
 	onRaid = function(m, heroes)
 		return raids:reward(m, heroes)
 	end,
+	onFarm = function(m)
+		return farms:reward(m)
+	end,
 	onFinish = function(m)
 		if raids then
 			raids:ended(m)
+		end
+		if farms then
+			farms:ended(m)
 		end
 		for _, plr in m.humans do
 			if plr.Parent then
@@ -180,6 +194,7 @@ rooms = RoomService.new({
 })
 
 raids = RaidService.new({ net = net, fighters = fighters, match = match, data = data })
+farms = FarmService.new({ net = net, fighters = fighters, match = match, data = data })
 
 -- ロビーの レイドゲートの 看板に きょうの ボスの 顔
 task.spawn(function()
@@ -296,7 +311,7 @@ local function setupCharacter(plr: Player, char: Model)
 end
 
 local function profileView(p: any)
-	return { Coins = p.Coins, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Rank = p.Rank }
+	return { Coins = p.Coins, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank }
 end
 
 -- ゲームパス：買ったら すぐ、もっている人は 入ったときに 見た目を わたす
@@ -438,6 +453,7 @@ Players.PlayerAdded:Connect(onPlayerAdded)
 Players.PlayerRemoving:Connect(function(plr)
 	passes:remove(plr)
 	raids:leave(plr)
+	farms:leave(plr)
 	rooms:leave(plr, true)
 	match:leave(plr)
 	fighters:remove(plr)
@@ -540,6 +556,7 @@ net:on("StoryStart", function(plr, chapterId: string, n: number)
 	end
 	match:leaveQueue(plr)
 	raids:leave(plr)
+	farms:leave(plr)
 	-- その ミュータントで たたかう
 	if p.Job ~= c.Id and p.OwnedJobs[c.Id] then
 		applyJob(plr, p, f, c.Id)
@@ -591,11 +608,13 @@ net:on("GetRooms", function()
 end)
 net:on("RoomCreate", roomCall(function(plr, id, stageId, max, useBots)
 	raids:leave(plr)
+	farms:leave(plr)
 	match:leaveQueue(plr)
 	return rooms:create(plr, id, stageId, max, useBots)
 end))
 net:on("RoomJoin", roomCall(function(plr, id)
 	raids:leave(plr)
+	farms:leave(plr)
 	match:leaveQueue(plr)
 	return rooms:join(plr, id)
 end))
@@ -626,6 +645,7 @@ net:on("QuickPlay", function(plr, on: boolean)
 		rooms:leave(plr, true)
 	end
 	raids:leave(plr)
+	farms:leave(plr)
 	local ok, err = match:join(plr)
 	return { ok = ok, err = err, inQueue = ok }
 end)
@@ -654,11 +674,36 @@ net:on("RaidJoin", function(plr, on: boolean)
 			rooms:leave(plr, true)
 		end
 		match:leaveQueue(plr)
+		farms:leave(plr)
 		local ok, err = raids:join(plr)
 		return { ok = ok, err = err, info = raids:info(plr) }
 	end
 	raids:leave(plr)
 	return { ok = true, info = raids:info(plr) }
+end)
+
+----------------------------------------------------------------- スライム・ラッシュ（コインかせぎ）
+net:on("FarmInfo", function(plr)
+	if not data:get(plr) then
+		return { ok = false, err = "LOADING" }
+	end
+	return { ok = true, info = farms:info(plr) }
+end)
+net:on("FarmJoin", function(plr, on: boolean)
+	if not data:get(plr) or not fighters:get(plr) then
+		return { ok = false, err = "LOADING" }
+	end
+	if on then
+		if rooms and rooms:roomOf(plr) then
+			rooms:leave(plr, true)
+		end
+		match:leaveQueue(plr)
+		raids:leave(plr)
+		local ok, err = farms:join(plr)
+		return { ok = ok, err = err, info = farms:info(plr) }
+	end
+	farms:leave(plr)
+	return { ok = true, info = farms:info(plr) }
 end)
 
 net:on("BuyAura", function(plr, id: string)
@@ -1011,6 +1056,11 @@ RunService.Heartbeat:Connect(function(dt)
 	if not okR then
 		stepErrN += 1
 		stepErr = "raid: " .. tostring(eR):sub(1, 150)
+	end
+	local okF, eF = pcall(farms.tick, farms, dt)
+	if not okF then
+		stepErrN += 1
+		stepErr = "farm: " .. tostring(eF):sub(1, 150)
 	end
 	local okM, eM = pcall(match.tick, match)
 	if not okM then
