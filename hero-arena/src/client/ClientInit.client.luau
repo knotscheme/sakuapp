@@ -637,6 +637,23 @@ end)
 
 net:on("HitFx", function(info: any)
 	ctx.fx:hit(info, info.victim == myId or info.attacker == myId)
+	-- 手ごたえ：当てた人は 一瞬 止まる、当たった人は 白く 光る
+	local hs = info.heavy and 0.09 or 0.05
+	if info.attacker == myId and not info.boss then
+		pcall(function()
+			ctx.fighter:hitStop(hs)
+		end)
+	end
+	pcall(function()
+		local am = ctx.cam:modelOf(info.attacker)
+		local vm = ctx.cam:modelOf(info.victim)
+		if am and info.attacker ~= myId then
+			Pose.hold(am, hs)
+		end
+		if vm then
+			ctx.fx:hitFlash(vm, info.heavy == true)
+		end
+	end)
 	if info.attacker == myId and tonumber(info.combo) then
 		ui:combo(tonumber(info.combo) :: number)
 	end

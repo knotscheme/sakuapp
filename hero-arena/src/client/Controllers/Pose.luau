@@ -436,7 +436,9 @@ local function stepAll()
 			running[char] = nil
 			continue
 		end
-		local t = now - r.t0
+		-- ヒットストップ中は その しゅんかんで 止める
+		local pz = (r :: any).pauseUntil
+		local t = (pz and now < pz) and (r :: any).frozenT or (now - r.t0)
 		local total = r.s + r.a + r.h
 		if t >= total then
 			running[char] = nil
@@ -557,6 +559,24 @@ function Pose.play(char: Model?, fx: string, startup: number, active: number, ho
 	end
 	running[char] = { t0 = os.clock(), mv = mv, s = math.max(0.06, startup), a = math.max(0.06, active), h = math.max(0.15, hold), js = js }
 	ensureConn()
+end
+
+-- ヒットストップ：うごきを dur 秒 止めて、そのあと つづきから
+function Pose.hold(char: Model?, dur: number)
+	local r = char and running[char] :: any
+	if not r then
+		return
+	end
+	local now = os.clock()
+	if r.pauseUntil and now < r.pauseUntil then
+		local more = math.max(0, now + dur - r.pauseUntil)
+		r.pauseUntil += more
+		r.t0 += more
+		return
+	end
+	r.frozenT = now - r.t0
+	r.pauseUntil = now + dur
+	r.t0 += dur
 end
 
 -- エモート（いくつもの キーを つなぐ うごき）

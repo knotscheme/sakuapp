@@ -393,7 +393,113 @@ function FC:_tryAttack(key: string)
 		return
 	end
 	self:_launchSelf(mv, root)
+	self:_magnet(key, mv, root)
 	self:_swingFx(key, mv, root)
+end
+
+-- 吸いつき：近くの 相手に むかって すっと よる（当たる 間合いで 止まる。すりぬけない）
+local MAGNET_KEYS = { attack = true, attack2 = true, attack3 = true, side = true, special2 = true }
+function FC:_target(range: number, root: BasePart): (Model?, number)
+	local list = self.ctx.state.fighters or {}
+	local myId = player.UserId
+	local myTeam = nil
+	for _, f in list do
+		if f.id == myId then
+			myTeam = f.team
+		end
+	end
+	local best, bestD = nil, math.huge
+	for _, f in list do
+		if f.id ~= myId and not f.dead and not f.out and (myTeam == nil or f.team ~= myTeam) then
+			local m = self.ctx.cam and self.ctx.cam:modelOf(f.id)
+			local r = m and m:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if r then
+				local d = r.Position - root.Position
+				if math.abs(d.Y) < 5 and math.abs(d.X) < range and math.abs(d.X) < bestD then
+					best, bestD = m, math.abs(d.X)
+				end
+			end
+		end
+	end
+	return best, bestD
+end
+
+function FC:_magnet(key: string, mv: any, root: BasePart)
+	if not MAGNET_KEYS[key] or mv.Proj or mv.SelfVel or mv.PullTo then
+		return
+	end
+	local hit = mv.Hit or { X = 2.5, R = 2 }
+	local m = self:_target(hit.X + hit.R + 5, root)
+	local r = m and m:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not r then
+		return
+	end
+	local dx = r.Position.X - root.Position.X
+	-- うしろに いても 近ければ ふりむく
+	if dx * self.facing < 0 then
+		if math.abs(dx) > 3.5 or self.moveX ~= 0 then
+			return
+		end
+		self.facing = dx > 0 and 1 or -1
+	end
+	local stop = math.max(1.9, hit.X - 0.7)
+	local gap = math.abs(dx) - stop
+	local v = root.AssemblyLinearVelocity
+	if gap > 0.2 then
+		-- ふりかぶる あいだに とどく 速さ（はやすぎない）
+		local sp = math.min(gap / math.max(0.07, mv.Startup + 0.03), 55)
+		local vx = math.max(math.abs(v.X), sp)
+		root.AssemblyLinearVelocity = Vector3.new(vx * self.facing, v.Y, 0)
+		self.magnetStop = { x = r.Position.X - stop * self.facing, dir = self.facing, untilT = os.clock() + mv.Startup + mv.Active + 0.05 }
+	elseif gap < -0.6 and not mv.Lunge then
+		-- かさなって いたら その場で 止まる
+		root.AssemblyLinearVelocity = Vector3.new(0, v.Y, 0)
+	end
+end
+
+-- ヒットストップ：当たった しゅんかん 少しだけ 止まる（手ごたえ）
+function FC:hitStop(dur: number, launchVel: Vector3?)
+	local _, hum, root = self:parts()
+	if not root or not hum then
+		return
+	end
+	local now = os.clock()
+	self.busyUntil = math.max(self.busyUntil, now) + dur
+	self.lastEnd = math.max(self.lastEnd or 0, now) + dur
+	if (self.hoverUntil or 0) > now then
+		self.hoverUntil += dur
+	end
+	if self.stunUntil > now then
+		self.stunUntil += dur
+	end
+	pcall(function()
+		Pose.hold(player.Character, dur)
+	end)
+	if root.Anchored then
+		if launchVel then
+			self.stopLaunch = launchVel
+		end
+		return
+	end
+	local v = launchVel or root.AssemblyLinearVelocity
+	local w = root.AssemblyAngularVelocity
+	root.Anchored = true
+	local token = {}
+	self.stopToken = token
+	self.stopLaunch = nil
+	task.delay(dur, function()
+		if self.stopToken ~= token or not root.Parent then
+			return
+		end
+		root.Anchored = false
+		local l = self.stopLaunch
+		self.stopLaunch = nil
+		root.AssemblyLinearVelocity = l or v
+		root.AssemblyAngularVelocity = w
+		if self.launched and hum.Parent then
+			hum:ChangeState(Enum.HumanoidStateType.Physics)
+		end
+	end)
 end
 
 function FC:_launchSelf(mv: any, root: BasePart)
@@ -706,6 +812,16 @@ function FC:_physics(dt: number)
 			v = Vector3.new(v.X, math.max(v.Y, -jc.Float), 0)
 		end
 	end
+	-- 吸いつきの すべりは 相手の 手前で 止める
+	local ms = self.magnetStop
+	if ms then
+		if now > ms.untilT or self.launched then
+			self.magnetStop = nil
+		elseif (p.X - ms.x) * ms.dir >= 0 then
+			v = Vector3.new(0, v.Y, 0)
+			self.magnetStop = nil
+		end
+	end
 	-- 平面に しばる
 	if math.abs(p.Z - self.center.Z) > 0.05 or math.abs(v.Z) > 0.01 then
 		v = Vector3.new(v.X, v.Y, 0)
@@ -783,6 +899,8 @@ function FC:onLaunch(info: any)
 	end
 	root.AssemblyLinearVelocity = Vector3.new(vel.X, vel.Y, 0)
 	root.AssemblyAngularVelocity = Vector3.new(0, 0, (vel.X > 0 and -1 or 1) * math.min(20, vel.Magnitude / 6))
+	-- 当たった しゅんかん 一瞬 止まってから とぶ
+	self:hitStop(vel.Magnitude > 95 and 0.1 or 0.06, Vector3.new(vel.X, vel.Y, 0))
 end
 
 function FC:onRespawn(info: any)

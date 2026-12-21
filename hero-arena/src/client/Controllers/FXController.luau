@@ -4,6 +4,7 @@ local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
+local player = game:GetService("Players").LocalPlayer
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
@@ -523,29 +524,53 @@ function FX:comic(pos: Vector3, job: string?)
 	Debris:AddItem(anchor, 0.8)
 end
 
--- あたった 人の ％を ポンと 出す
+-- 当たった 人を 白く 光らせる（ほんの 一瞬）
+function FX:hitFlash(model: Model, heavy: boolean)
+	local old = model:FindFirstChild("HA_HitFlash")
+	if old then
+		old:Destroy()
+	end
+	local hl = Instance.new("Highlight")
+	hl.Name = "HA_HitFlash"
+	hl.FillColor = Color3.new(1, 1, 1)
+	hl.OutlineColor = Color3.new(1, 1, 1)
+	hl.FillTransparency = heavy and 0.05 or 0.25
+	hl.OutlineTransparency = 0.2
+	hl.DepthMode = Enum.HighlightDepthMode.Occluded
+	hl.Adornee = model
+	hl.Parent = model
+	TweenService:Create(hl, TweenInfo.new(heavy and 0.2 or 0.13), { FillTransparency = 1, OutlineTransparency = 1 }):Play()
+	Debris:AddItem(hl, 0.25)
+end
+
+-- あたった 人の ％を ポンと 出す（画面の UI で 出すので 録画にも うつる）
 function FX:pctPop(pos: Vector3, pct: number, heavy: boolean, num: string?)
-	local anchor = part(Vector3.new(0.2, 0.2, 0.2), CFrame.new(pos + Vector3.new(0, 2, 2)), Color3.new(1, 1, 1))
-	anchor.Transparency = 1
-	anchor.Anchored = true
-	anchor.Parent = self.folder
-	local bb = Instance.new("BillboardGui")
-	bb.Size = UDim2.fromOffset(120, 50)
-	bb.AlwaysOnTop = true
-	bb.LightInfluence = 0
-	bb.Adornee = anchor
-	bb.Parent = anchor
+	local pg = player and player:FindFirstChildOfClass("PlayerGui")
+	if not pg then
+		return
+	end
+	local sg = pg:FindFirstChild("HA_Pops") :: ScreenGui?
+	if not sg then
+		local g = Instance.new("ScreenGui")
+		g.Name = "HA_Pops"
+		g.ResetOnSpawn = false
+		g.IgnoreGuiInset = true
+		g.DisplayOrder = 9
+		g.Parent = pg
+		sg = g
+	end
 	local t = Instance.new("TextLabel")
-	t.Size = UDim2.fromScale(1, 1)
+	t.AnchorPoint = Vector2.new(0.5, 0.5)
+	t.Size = UDim2.fromOffset(heavy and 130 or 104, heavy and 54 or 44)
 	t.BackgroundTransparency = 1
 	t.Font = Enum.Font.Bangers
 	t.TextScaled = true
 	t.Text = ("%d%%"):format(math.floor(pct))
+	t.Rotation = math.random(-10, 10)
 	local k = math.clamp(pct / 150, 0, 1)
 	t.TextColor3 = Color3.new(1, 1, 1):Lerp(rgb(255, 60, 40), k)
-	t.Parent = bb
 	local st = Instance.new("UIStroke")
-	st.Thickness = 2.5
+	st.Thickness = 3
 	st.Color = rgb(20, 10, 30)
 	st.Parent = t
 	if num and num ~= "classic" then
@@ -554,13 +579,35 @@ function FX:pctPop(pos: Vector3, pct: number, heavy: boolean, num: string?)
 			Style.number(t, num, pct)
 		end)
 	end
+	local sc = Instance.new("UIScale")
+	sc.Scale = 1.6
+	sc.Parent = t
+	t.Parent = sg
+	local cam = workspace.CurrentCamera
+	local base = pos + Vector3.new(0, 2, 2)
 	local up = heavy and 5 or 3.5
-	TweenService:Create(anchor, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = anchor.CFrame + Vector3.new(0, up, 0) }):Play()
-	task.delay(0.4, function()
-		TweenService:Create(t, TweenInfo.new(0.3), { TextTransparency = 1 }):Play()
-		TweenService:Create(st, TweenInfo.new(0.3), { Transparency = 1 }):Play()
+	local t0 = os.clock()
+	TweenService:Create(sc, TweenInfo.new(0.18, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	local conn: RBXScriptConnection? = nil
+	conn = RunService.RenderStepped:Connect(function()
+		local u = (os.clock() - t0) / 0.9
+		if u >= 1 or not t.Parent then
+			if conn then
+				conn:Disconnect()
+			end
+			t:Destroy()
+			return
+		end
+		local w = base + Vector3.new(0, up * (1 - (1 - math.min(1, u / 0.66)) ^ 2), 0)
+		local sp, on = cam:WorldToViewportPoint(w)
+		t.Visible = on
+		t.Position = UDim2.fromOffset(sp.X, sp.Y)
+		if u > 0.45 then
+			local f = (u - 0.45) / 0.55
+			t.TextTransparency = f
+			st.Transparency = f
+		end
 	end)
-	Debris:AddItem(anchor, 0.9)
 end
 
 -- KO：画面の はしに 光の柱
