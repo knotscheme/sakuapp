@@ -704,3 +704,6 @@ J（左クリック）で当てて、相手の%をためよう！ || Hit with J 
 バーニング || Burning
 レインボー || Rainbow
 クリスタル || Crystal
+すぐ遊ぶ || PLAY NOW
+ランク || Rank
+人が足りなくても NPCで すぐ対戦 || NPCs fill in, so you battle right away

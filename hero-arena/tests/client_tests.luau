@@ -221,7 +221,27 @@ if ui then
 		ui.setQuestOpen(false); assert(ui.quest.mini.Visible and ui.quest.badge.Visible, "badge")
 		ui.setQuestOpen(true); ui.quest.tab = 1
 	end)
-	try("menu toggle", function() ui.setMenuOpen(false); assert(not ui.menuItems.Visible); ui.setMenuOpen(true) end)
+	try("menu toggle", function() ui.setMenuOpen(true); assert(ui.phone.Visible and ui.menuItems.Visible); ui.setMenuOpen(false); assert(not ui.menuItems.Visible and not ui.phone.Visible) end)
+	try("phone apps", function()
+		ui:setMode("lobby")
+		ui.setMenuOpen(true)
+		local n = 0
+		for _, c in ui.menuItems:GetChildren() do
+			if c:IsA("Frame") then n += 1 end
+		end
+		assert(n == 8, "apps " .. n)
+		assert(ui.rankBadge:IsDescendantOf(ui.phone), "rank in phone")
+		assert(ui.phoneQuick:IsDescendantOf(ui.phone), "quick in phone")
+		ui:setMode("match")
+		assert(not ui.phone.Visible, "phone should close in match")
+		ui:setMode("lobby")
+		ui:setNewbie(false)
+		ui:setQuickQueue({ inQueue = false })
+		assert(not ui.quickBtn.Visible, "big quick button only for newbies")
+		ui:setNewbie(true)
+		assert(ui.quickBtn.Visible, "newbie sees quick button")
+		ui:setNewbie(false)
+	end)
 	try("menu hides with window", function()
 		ui:setMode("lobby"); ui:open(ui.shopWin); assert(not ui.menu.Visible, "menu shown"); ui:closeAll(); assert(ui.menu.Visible, "menu hidden")
 	end)

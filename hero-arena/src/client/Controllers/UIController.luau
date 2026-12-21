@@ -141,30 +141,22 @@ end
 ----------------------------------------------------------------- ランク戦
 function UI:_buildRank()
 	-- 上の ランクの しるし（コインの となり。同じ 紫の 台）。おすと ランキング
-	local b = new("ImageButton", { Name = "RankBadge", Size = UDim2.fromOffset(178, 42), Position = UDim2.fromOffset(210, self.top), BackgroundTransparency = 1, Image = "" }, self.gui)
-	image(b, Art.UI.btn.purple, { Size = UDim2.new(1, 12, 1, 10), Position = UDim2.fromOffset(-2, -4), ScaleType = Enum.ScaleType.Stretch })
-	autoScale(b, 720, 0.6, 1)
-	-- ランクの 色の まる ＋ トロフィー
-	local em = new("Frame", { Size = UDim2.fromOffset(48, 48), Position = UDim2.fromOffset(-14, -4), BackgroundColor3 = YELLOW, ZIndex = 2 }, b)
-	corner(em, 24)
+	-- スマホの ランク ウィジェット（おすと ランキング）
+	local b = self.phoneRankSlot
+	local em = new("Frame", { Size = UDim2.fromOffset(54, 54), Position = UDim2.fromOffset(10, 8), BackgroundColor3 = YELLOW, ZIndex = 64 }, b)
+	corner(em, 27)
 	stroke(em, 3)
 	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(120, 120, 140)) }, em)
-	image(em, Art.Icon.trophy, { Size = UDim2.fromScale(0.78, 0.78), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), ZIndex = 3 })
+	image(em, Art.Icon.trophy, { Size = UDim2.fromScale(0.78, 0.78), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), ZIndex = 65 })
 	self.rankEm = em
-	self.rankName = label(b, { Size = UDim2.new(1, -46, 0.54, 0), Position = UDim2.fromOffset(40, 1), Text = "ブロンズ", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 2 })
-	self.rankBP = label(b, { Size = UDim2.new(1, -46, 0.42, 0), Position = UDim2.new(0, 40, 0.54, 0), Text = "0 BP", Font = EN, TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 2 })
-	local sc = new("UIScale", {}, b)
-	b.MouseButton1Down:Connect(function()
-		sc.Scale = 0.92
-	end)
-	b.MouseButton1Up:Connect(function()
-		sc.Scale = 1
-	end)
-	b.MouseLeave:Connect(function()
-		sc.Scale = 1
-	end)
+	label(b, { Size = UDim2.new(1, -150, 0, 18), Position = UDim2.fromOffset(74, 8), Text = "ランク", Font = JP2, TextColor3 = rgb(200, 190, 230), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 64 })
+	self.rankName = label(b, { Size = UDim2.new(1, -150, 0, 34), Position = UDim2.fromOffset(74, 26), Text = "ブロンズ", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 64 })
+	new("UIStroke", { Thickness = 3, Color = INK }, self.rankName)
+	self.rankBP = label(b, { Size = UDim2.fromOffset(90, 30), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -30, 0.5, 0), Text = "0 BP", Font = EN, TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 64 })
+	label(b, { Size = UDim2.fromOffset(20, 30), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Text = "▶", ZIndex = 64 })
 	b.Activated:Connect(function()
 		self.ctx.fx:play("click")
+		self.setMenuOpen(false)
 		self:openRanking()
 	end)
 	self.rankBadge = b
@@ -363,96 +355,218 @@ end
 
 ----------------------------------------------------------------- ロビーの メニュー（左）
 function UI:_buildMenu()
-	-- 右上に よこ ならび。ハンバーガーで たためる
-	local m = new("Frame", { Name = "Menu", Size = UDim2.fromOffset(668, 78), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, self.top - 6), BackgroundTransparency = 1 }, self.gui)
-	autoScale(m, 760, 0.55, 1)
+	local top = self.top
+	-------------------------------------------------- 左上：スマホの アイコン（コインの となり）
+	local m = new("Frame", { Name = "Menu", Size = UDim2.fromOffset(58, 64), Position = UDim2.fromOffset(200, top - 10), BackgroundTransparency = 1 }, self.gui)
+	autoScale(m, 720, 0.6, 1)
 	self.menu = m
-	local items = new("Frame", { Size = UDim2.new(1, -78, 1, 0), BackgroundTransparency = 1, ClipsDescendants = false }, m)
-	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, items)
+	local pb = new("TextButton", { Name = "PhoneBtn", Size = UDim2.fromOffset(44, 62), Position = UDim2.fromOffset(6, 0), BackgroundColor3 = INK, Text = "", AutoButtonColor = false, Rotation = 8 }, m)
+	corner(pb, 10)
+	stroke(pb, 3, Color3.new(1, 1, 1))
+	local pscr = new("Frame", { Size = UDim2.new(1, -8, 1, -14), Position = UDim2.fromOffset(4, 7), BackgroundColor3 = Color3.new(1, 1, 1) }, pb)
+	corner(pscr, 6)
+	new("UIGradient", { Rotation = 120, Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(150, 70, 255)), ColorSequenceKeypoint.new(0.6, rgb(60, 120, 255)), ColorSequenceKeypoint.new(1, rgb(60, 220, 160)) }) }, pscr)
+	-- 画面の 小さな アプリ（4つ）
+	for i = 0, 3 do
+		local d = new("Frame", { Size = UDim2.fromOffset(10, 10), Position = UDim2.fromOffset(5 + (i % 2) * 15, 8 + math.floor(i / 2) * 16), BackgroundColor3 = ({ YELLOW, RED, GREEN, rgb(255, 150, 40) })[i + 1] }, pscr)
+		corner(d, 3)
+	end
+	local notch = new("Frame", { Size = UDim2.fromOffset(14, 3), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 2), BackgroundColor3 = rgb(80, 70, 100), BorderSizePixel = 0 }, pb)
+	corner(notch, 2)
+	-- おしらせの 赤い まる
+	local dot = new("Frame", { Name = "Dot", Size = UDim2.fromOffset(20, 20), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, 0, 0, 2), BackgroundColor3 = RED, Visible = false, ZIndex = 3 }, pb)
+	corner(dot, 10)
+	stroke(dot, 2, Color3.new(1, 1, 1))
+	self.phoneDot = dot
+	local psc = new("UIScale", {}, pb)
+	pb.MouseButton1Down:Connect(function()
+		psc.Scale = 0.9
+	end)
+	pb.MouseButton1Up:Connect(function()
+		psc.Scale = 1
+	end)
+	pb.MouseLeave:Connect(function()
+		psc.Scale = 1
+	end)
+
+	-------------------------------------------------- スマホの 画面（ひらくと 下から すっと 出る）
+	local shade = new("TextButton", { Name = "PhoneShade", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 60 }, self.gui)
+	local phone = new("Frame", { Name = "Phone", Size = UDim2.fromOffset(340, 560), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), BackgroundColor3 = rgb(18, 12, 28), Visible = false, ZIndex = 61 }, self.gui)
+	corner(phone, 44)
+	stroke(phone, 5)
+	local phSc = Style.autoScale(phone, 640, 0.5, 1)
+	-- ふちの 光（すこし 立体に）
+	local rim = new("Frame", { Size = UDim2.new(1, -6, 1, -6), Position = UDim2.fromOffset(3, 3), BackgroundTransparency = 1, ZIndex = 61 }, phone)
+	corner(rim, 42)
+	stroke(rim, 2, rgb(90, 80, 120))
+	local scr = new("Frame", { Name = "Screen", Size = UDim2.new(1, -24, 1, -24), Position = UDim2.fromOffset(12, 12), BackgroundColor3 = Color3.new(1, 1, 1), ClipsDescendants = true, ZIndex = 62 }, phone)
+	corner(scr, 34)
+	new("UIGradient", { Rotation = 140, Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(110, 40, 200)), ColorSequenceKeypoint.new(0.55, rgb(40, 30, 110)), ColorSequenceKeypoint.new(1, rgb(20, 70, 110)) }) }, scr)
+	local dots = image(scr, Art.UI.bg, { Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(120, 120), ImageTransparency = 0.75, ZIndex = 62 })
+	corner(dots, 34)
+	-- ノッチと ステータスバー（時計・電波・電池）
+	local isl = new("Frame", { Size = UDim2.fromOffset(96, 24), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8), BackgroundColor3 = Color3.new(0, 0, 0), ZIndex = 66 }, scr)
+	corner(isl, 12)
+	local clock = label(scr, { Size = UDim2.fromOffset(80, 22), Position = UDim2.fromOffset(22, 9), Text = "12:00", Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Left, TextStrokeTransparency = 1, ZIndex = 65 })
+	local sig = new("Frame", { Size = UDim2.fromOffset(58, 22), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -20, 0, 9), BackgroundTransparency = 1, ZIndex = 65 }, scr)
+	for i = 0, 3 do
+		local h = 6 + i * 3
+		new("Frame", { Size = UDim2.fromOffset(4, h), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, i * 6, 1, -4), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, ZIndex = 65 }, sig)
+	end
+	local bat = new("Frame", { Size = UDim2.fromOffset(26, 13), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -2, 0.5, 2), BackgroundTransparency = 1, ZIndex = 65 }, sig)
+	corner(bat, 4)
+	stroke(bat, 2, Color3.new(1, 1, 1))
+	local batFill = new("Frame", { Size = UDim2.new(0.75, -4, 1, -4), Position = UDim2.fromOffset(2, 2), BackgroundColor3 = GREEN, BorderSizePixel = 0, ZIndex = 65 }, bat)
+	corner(batFill, 2)
+
+	local body = new("Frame", { Name = "Body", Size = UDim2.new(1, -28, 1, -84), Position = UDim2.fromOffset(14, 44), BackgroundTransparency = 1, ZIndex = 63 }, scr)
+	new("UIListLayout", { Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center }, body)
+	-- ウィジェット（大きい 横長の タイル）
+	local function widget(order: number, color: Color3, h: number): TextButton
+		local w = new("TextButton", { Size = UDim2.new(1, 0, 0, h), BackgroundColor3 = color, Text = "", AutoButtonColor = false, LayoutOrder = order, ZIndex = 63 }, body)
+		corner(w, 18)
+		stroke(w, 3)
+		new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), rgb(150, 150, 170)) }, w)
+		local wsc = new("UIScale", {}, w)
+		w.MouseButton1Down:Connect(function()
+			wsc.Scale = 0.95
+		end)
+		w.MouseButton1Up:Connect(function()
+			wsc.Scale = 1
+		end)
+		w.MouseLeave:Connect(function()
+			wsc.Scale = 1
+		end)
+		return w
+	end
+	-- すぐ遊ぶ
+	local qw = widget(1, RED, 78)
+	image(qw, Art.UI.ic.start, { Size = UDim2.fromOffset(60, 60), Position = UDim2.fromOffset(10, 9), ZIndex = 64 })
+	local qt = label(qw, { Size = UDim2.new(1, -90, 0, 34), Position = UDim2.fromOffset(78, 10), Text = "すぐ遊ぶ", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 64 })
+	new("UIStroke", { Thickness = 3, Color = INK }, qt)
+	self.phoneQuickSub = label(qw, { Size = UDim2.new(1, -90, 0, 22), Position = UDim2.fromOffset(78, 46), Text = "人が足りなくても NPCで すぐ対戦", Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 64 })
+	label(qw, { Size = UDim2.fromOffset(30, 40), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Text = "▶", ZIndex = 64 })
+	qw.Activated:Connect(function()
+		self.ctx.fx:play("click")
+		self.setMenuOpen(false)
+		self:_call("quickPlay", not self.quickIn)
+	end)
+	self.phoneQuick = qw
+	-- ランク（_buildRank で 中身を 入れる）
+	self.phoneRankSlot = widget(2, rgb(60, 40, 110), 70)
+
+	-- アプリ（4つ ならび）
+	local items = new("Frame", { Name = "Apps", Size = UDim2.new(1, 0, 0, 210), BackgroundTransparency = 1, LayoutOrder = 3, ZIndex = 63 }, body)
+	new("UIGridLayout", { CellSize = UDim2.fromOffset(66, 94), CellPadding = UDim2.fromOffset(8, 8), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }, items)
 	self.menuItems = items
 	local function item(order: number, img: string, text: string, color: Color3, fn: () -> ())
-		local b = new("ImageButton", { Size = UDim2.fromOffset(78, 74), BackgroundColor3 = color, LayoutOrder = order, AutoButtonColor = true }, items)
-		corner(b, 14)
-		stroke(b, 4)
-		-- つやと 網点で アメコミ風に
-		new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(150, 150, 170)) }, b)
-		local dots = image(b, Art.UI.bg, { Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(90, 90), ImageTransparency = 0.55 })
-		corner(dots, 14)
-		image(b, img, { Name = "Icon", Size = UDim2.fromOffset(46, 46), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 2) })
-		label(b, { Size = UDim2.new(1, -6, 0, 20), Position = UDim2.new(0, 3, 1, -22), Text = text })
+		local cell = new("Frame", { BackgroundTransparency = 1, LayoutOrder = order, ZIndex = 63 }, items)
+		local b = new("ImageButton", { Size = UDim2.fromOffset(62, 62), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 0), BackgroundColor3 = color, AutoButtonColor = true, ZIndex = 63 }, cell)
+		corner(b, 16)
+		stroke(b, 3)
+		new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), rgb(140, 140, 160)) }, b)
+		local shine = new("Frame", { Size = UDim2.new(1, -10, 0.38, 0), Position = UDim2.fromOffset(5, 4), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.78, BorderSizePixel = 0, ZIndex = 63 }, b)
+		corner(shine, 10)
+		image(b, img, { Name = "Icon", Size = UDim2.fromOffset(46, 46), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 64 })
+		label(cell, { Size = UDim2.new(1, 8, 0, 22), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 66), Text = text, Font = JP2, ZIndex = 63 })
 		b.Activated:Connect(function()
 			self.ctx.fx:play("click")
+			self.setMenuOpen(false)
 			fn()
 		end)
 		return b
 	end
-	-- たたむ ボタン（三本線）
-	local tog = new("TextButton", { Size = UDim2.fromOffset(70, 74), AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), BackgroundColor3 = rgb(40, 25, 65), Text = "", AutoButtonColor = true }, m)
-	corner(tog, 14)
-	stroke(tog, 4)
-	local bars = {}
-	for i = 0, 2 do
-		local br = new("Frame", { Size = UDim2.fromOffset(36, 6), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 22 + i * 13), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0 }, tog)
-		corner(br, 3)
-		table.insert(bars, br)
-	end
-	self.menuOpen = true
 	local function setOpen(on: boolean)
+		local was = phone.Visible
 		self.menuOpen = on
 		items.Visible = on
-		bars[1].Rotation = on and 45 or 0
-		bars[3].Rotation = on and -45 or 0
-		bars[1].Position = on and UDim2.new(0.5, 0, 0, 35) or UDim2.new(0.5, 0, 0, 22)
-		bars[3].Position = on and UDim2.new(0.5, 0, 0, 35) or UDim2.new(0.5, 0, 0, 48)
-		bars[2].Visible = not on
+		shade.Visible = on
+		phone.Visible = on
+		if on then
+			clock.Text = os.date("%H:%M") :: string
+			if not was then
+				local base = phSc:GetAttribute("Base") or phSc.Scale
+				phone.Position = UDim2.fromScale(0.5, 0.75)
+				phSc.Scale = base * 0.9
+				TweenService:Create(phone, TweenInfo.new(0.22, Enum.EasingStyle.Back), { Position = UDim2.fromScale(0.5, 0.52) }):Play()
+				TweenService:Create(phSc, TweenInfo.new(0.22, Enum.EasingStyle.Back), { Scale = base }):Play()
+			end
+		end
 	end
-	tog.Activated:Connect(function()
-		self.ctx.fx:play("click")
-		setOpen(not self.menuOpen)
-	end)
 	self.setMenuOpen = setOpen
-	self.menuStory = item(-1, Art.UI.ic.story, "ストーリー", rgb(200, 110, 20), function()
+	pb.Activated:Connect(function()
+		self.ctx.fx:play("click")
+		setOpen(not phone.Visible)
+	end)
+	shade.Activated:Connect(function()
+		setOpen(false)
+	end)
+	-- ホームバー（おすと とじる）
+	local home = new("TextButton", { Size = UDim2.fromOffset(120, 22), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), BackgroundTransparency = 1, Text = "", ZIndex = 66 }, scr)
+	local hb = new("Frame", { Size = UDim2.fromOffset(110, 6), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, ZIndex = 66 }, home)
+	corner(hb, 3)
+	home.Activated:Connect(function()
+		self.ctx.fx:play("click")
+		setOpen(false)
+	end)
+	self.phone = phone
+
+	self.menuStory = item(1, Art.UI.ic.story, "ストーリー", rgb(220, 120, 20), function()
 		self:openStory()
 	end)
 	-- 日替わりレイド（きょうの ボスの 顔）
 	local today = RaidConfig.today(os.time())
-	local rb = item(0, Art.Raid.Face[today.Id] or Art.Raid.Gate, "レイド", rgb(170, 30, 50), function()
+	local rb = item(2, Art.Raid.Face[today.Id] or Art.Raid.Gate, "レイド", rgb(190, 30, 50), function()
 		self:openRaid()
 	end)
 	local rIcon = (rb :: any).Icon :: ImageLabel
-	rIcon.Size = UDim2.fromOffset(60, 60)
-	rIcon.Position = UDim2.new(0.5, 0, 0, -8)
+	rIcon.Size = UDim2.fromOffset(58, 58)
 	self.menuRaidIcon = rIcon
-	local rbg = new("Frame", { Size = UDim2.fromOffset(30, 30), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 8, 0, -10), BackgroundColor3 = YELLOW, Rotation = 10, Visible = false, ZIndex = 3 }, rb)
-	corner(rbg, 15)
-	stroke(rbg, 2)
-	label(rbg, { Size = UDim2.fromScale(1, 1), Text = "!", Font = EN, TextColor3 = INK, TextStrokeTransparency = 1, ZIndex = 4 })
+	local rbg = new("Frame", { Size = UDim2.fromOffset(26, 26), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -2, 0, 2), BackgroundColor3 = RED, Visible = false, ZIndex = 66 }, rb)
+	corner(rbg, 13)
+	stroke(rbg, 2, Color3.new(1, 1, 1))
+	label(rbg, { Size = UDim2.fromScale(1, 1), Text = "!", Font = EN, ZIndex = 67 })
 	self.raidBadge = rbg
-	self.menuType = item(1, Art.Type.beast, "タイプ", rgb(50, 30, 90), function()
+	self.menuType = item(3, Art.Type.beast, "タイプ", rgb(80, 50, 150), function()
 		self:open(self.typeWin)
 	end)
-	self.menuRoom = item(2, Art.Icon.trophy, "部屋", RED, function()
+	self.menuRoom = item(4, Art.UI.ic.vs, "部屋", rgb(40, 120, 220), function()
 		self:openRooms()
 	end)
-	local gb = item(3, Art.Char.galaxy or Art.UI.ic.dna, "ガチャ", rgb(30, 150, 90), function()
+	local gb = item(5, Art.Char.galaxy or Art.UI.ic.dna, "ガチャ", rgb(30, 160, 100), function()
 		self:openGacha()
 	end)
 	local gIcon = (gb :: any).Icon :: ImageLabel
 	gIcon.Size = UDim2.fromOffset(60, 60)
-	gIcon.Position = UDim2.new(0.5, 0, 0, -8)
 	-- むりょうガチャが ひける ときの しるし
-	local fb = new("Frame", { Size = UDim2.fromOffset(46, 24), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 8, 0, -10), BackgroundColor3 = RED, Rotation = 10, Visible = false, ZIndex = 3 }, gb)
+	local fb = new("Frame", { Size = UDim2.fromOffset(44, 20), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -6, 0, 2), BackgroundColor3 = RED, Rotation = 10, Visible = false, ZIndex = 66 }, gb)
 	corner(fb, 8)
 	stroke(fb, 2, Color3.new(1, 1, 1))
-	label(fb, { Size = UDim2.fromScale(1, 1), Text = "FREE", Font = EN, ZIndex = 4 })
+	label(fb, { Size = UDim2.fromScale(1, 1), Text = "FREE", Font = EN, ZIndex = 67 })
 	self.gachaBadge = fb
-	item(4, Art.Icon.gem, "ショップ", rgb(40, 120, 70), function()
+	item(6, Art.Icon.gem, "ショップ", rgb(230, 160, 20), function()
 		self:openShop()
 	end)
-	item(5, Art.Icon.gear, "設定", rgb(70, 70, 95), function()
+	item(7, Art.UI.ic.gift, "招待", rgb(230, 70, 150), function()
+		self:_call("invite")
+	end)
+	item(8, Art.Icon.gear, "設定", rgb(90, 90, 115), function()
 		self:open(self.setWin)
 	end)
-	setOpen(true)
+	-- おしらせ（レイド・むりょうガチャ）が あれば スマホに 赤い まる
+	task.spawn(function()
+		while m.Parent do
+			dot.Visible = rbg.Visible or fb.Visible
+			if dot.Visible then
+				dot.Size = UDim2.fromOffset(20 + math.abs(math.sin(os.clock() * 4)) * 4, 20 + math.abs(math.sin(os.clock() * 4)) * 4)
+			end
+			if phone.Visible then
+				clock.Text = os.date("%H:%M") :: string
+			end
+			task.wait(0.1)
+		end
+	end)
+	setOpen(false)
 
 	-- ゲートの 前に 立つと 出る ボタン
 	local gp = button(self.gui, "", RED, { Size = UDim2.fromOffset(260, 56), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -24), Visible = false, ZIndex = 10 })
@@ -2765,8 +2879,12 @@ function UI:_syncHud()
 	end
 	local lobby = self.mode == "lobby"
 	self.menu.Visible = lobby and not open
+	if not lobby and self.phone and self.phone.Visible then
+		self.setMenuOpen(false)
+	end
 	if self.quickBtn then
-		self.quickBtn.Visible = lobby and not open
+		-- 大きい ボタンは はじめての 人と さがし中だけ（ふだんは スマホの 中）
+		self.quickBtn.Visible = lobby and not open and (self.newbie == true or self.quickIn == true)
 	end
 	if self.questRoot then
 		self.questRoot.Visible = lobby and not open
@@ -2883,6 +3001,7 @@ function UI:setQuickQueue(q: any)
 	self.quickIn = q and q.inQueue == true or false
 	self.quickAt = os.clock()
 	self.quickQ = q
+	self:_syncHud()
 	self:_tickQuick()
 	if self.quickIn and not self.quickLoop then
 		self.quickLoop = true
@@ -2905,13 +3024,21 @@ function UI:_tickQuick()
 	if self.quickIn and q then
 		local left = q.left and math.max(0, math.ceil(q.left - (os.clock() - (self.quickAt or 0)))) or 0
 		qp.Text = Lang.f("さがし中… %d秒（やめる）", left)
+		if self.phoneQuickSub then
+			self.phoneQuickSub.Text = Lang.f("さがし中… %d秒（やめる）", left)
+		end
 	else
 		qp.Text = "すぐ遊ぶ ▶"
+		if self.phoneQuickSub then
+			self.phoneQuickSub.Text = "人が足りなくても NPCで すぐ対戦"
+		end
 	end
 end
 
 -- はじめての 人だけ「まずは ここ！」
 function UI:setNewbie(on: boolean)
+	self.newbie = on
+	self:_syncHud()
 	if self.quickHint then
 		self.quickHint.Visible = on
 	end

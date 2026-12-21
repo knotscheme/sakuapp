@@ -153,3 +153,6 @@ Dr.ヌル || Dr. Null || Dr. Null || Dr. Null || Dr. Null || Dr. Null || Dr. Nul
 エピック || Épico || Épico || Epik || 에픽 || 史詩 || 史诗 || มหากาพย์ || Épique || Episch || Эпический || Epik
 レジェンド || Legendario || Lendário || Legenda || 레전드 || 傳說 || 传说 || ตำนาน || Légendaire || Legendär || Легендарный || Efsanevi
 ガチャ限定 || Solo gacha || Só gacha || Khusus gacha || 가챠 한정 || 扭蛋限定 || 扭蛋限定 || เฉพาะกาชา || Gacha uniquement || Nur Gacha || Только гача || Sadece gacha
+すぐ遊ぶ || JUGAR YA || JOGAR JÁ || MAIN SEKARANG || 바로 플레이 || 立即遊玩 || 立即游玩 || เล่นเลย || JOUER || JETZT SPIELEN || ИГРАТЬ || HEMEN OYNA
+ランク || Rango || Rank || Peringkat || 랭크 || 段位 || 段位 || แรงค์ || Rang || Rang || Ранг || Rütbe
+人が足りなくても NPCで すぐ対戦 || Los NPC completan, ¡a luchar ya! || NPCs completam, lute já! || NPC mengisi, langsung bertarung! || NPC가 채워줘서 바로 대전! || 人數不足由NPC補上，馬上對戰！ || 人数不足由NPC补上，马上对战！ || NPC เติมให้ สู้ได้ทันที! || Des PNJ complètent, combat immédiat ! || NPCs füllen auf – sofort kämpfen! || NPC заполнят места — в бой сразу! || NPC'ler tamamlar, hemen savaş!

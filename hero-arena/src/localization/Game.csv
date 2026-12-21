@@ -201,6 +201,7 @@ Boş"
 ,さがし中… %d秒（やめる）,,,Searching… %ds (tap to cancel),Buscando… %d s (cancelar),Procurando… %d s (cancelar),Mencari… %d dtk (batal),찾는 중… %d초 (취소),搜尋中… %d秒（取消）,搜索中… %d秒（取消）,กำลังหา… %d วิ (ยกเลิก),Recherche… %d s (annuler),Suche… %d s (abbrechen),Поиск… %d с (отмена),Aranıyor… %d sn (iptal)
 ,さくら,,,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura
 ,さくらヒット,,,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit
+,すぐ遊ぶ,,,PLAY NOW,JUGAR YA,JOGAR JÁ,MAIN SEKARANG,바로 플레이,立即遊玩,立即游玩,เล่นเลย,JOUER,JETZT SPIELEN,ИГРАТЬ,HEMEN OYNA
 ,すぐ遊ぶ ▶,,,PLAY NOW ▶,JUGAR YA ▶,JOGAR JÁ ▶,MAIN SEKARANG ▶,바로 플레이 ▶,立即遊玩 ▶,立即游玩 ▶,เล่นเลย ▶,JOUER ▶,JETZT SPIELEN ▶,ИГРАТЬ ▶,HEMEN OYNA ▶
 ,すごい…！ きみといっしょならヌルに勝てる。行こう！,,,"Amazing…! With you, we can beat Null. Let's go!",,,,,,,,,,,
 ,すごい！,,,Awesome!,,,,,,,,,,,
@@ -531,6 +532,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ラボ メンバー,,,Lab Member,Miembro del Lab,Membro do Lab,Anggota Lab,랩 멤버,研究所成員,研究所成员,สมาชิกแล็บ,Membre du Lab,Lab-Mitglied,Член лаборатории,Lab Üyesi
 ,ラボの王,,,Lab King,,,,,,,,,,,
 ,ランキング,,,Ranking,Clasificación,Ranking,Peringkat,랭킹,排行榜,排行榜,อันดับ,Classement,Rangliste,Рейтинг,Sıralama
+,ランク,,,Rank,Rango,Rank,Peringkat,랭크,段位,段位,แรงค์,Rang,Rang,Ранг,Rütbe
 ,ランク BP %d,,,Rank BP %d,BP de rango %d,BP de rank %d,BP peringkat %d,랭크 BP %d,段位 BP %d,段位 BP %d,BP แรงก์ %d,BP de rang %d,Rang-BP %d,BP ранга %d,Sıralama BP %d
 ,ランク BP +%d,,,Rank BP +%d,BP de rango +%d,BP de rank +%d,BP peringkat +%d,랭크 BP +%d,段位 BP +%d,段位 BP +%d,BP แรงก์ +%d,BP de rang +%d,Rang-BP +%d,BP ранга +%d,Sıralama BP +%d
 ,ランダム,,,Random,,,,,,,,,,,
@@ -560,6 +562,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,二人でかかれ！ 実験体を取り返すのだ！,,,Get them together! Bring back the subject!,,,,,,,,,,,
 ,二人でも負けない！,,,Even two of you won't beat me!,,,,,,,,,,,
 ,二人とも引きよせて まとめてはじく！,,,I'll pull you both in and blast you together!,,,,,,,,,,,
+,人が足りなくても NPCで すぐ対戦,,,"NPCs fill in, so you battle right away","Los NPC completan, ¡a luchar ya!","NPCs completam, lute já!","NPC mengisi, langsung bertarung!",NPC가 채워줘서 바로 대전!,人數不足由NPC補上，馬上對戰！,人数不足由NPC补上，马上对战！,NPC เติมให้ สู้ได้ทันที!,"Des PNJ complètent, combat immédiat !",NPCs füllen auf – sofort kämpfen!,NPC заполнят места — в бой сразу!,"NPC'ler tamamlar, hemen savaş!"
 ,人だけ,,,Players only,,,,,,,,,,,
 ,人数,,,Players,,,,,,,,,,,
 ,今のタイプ,,,Current type,,,,,,,,,,,
