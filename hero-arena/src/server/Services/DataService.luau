@@ -206,7 +206,7 @@ function DataService:load(plr: any): Session?
 		sess = { player = plr, profile = DataService.migrate(loaded), saveBlocked = false, dirty = false, loadedAt = self.now(), released = false }
 	elseif lockedBy then
 		-- 別サーバーがまだ使用中（ふつうは離脱直後の保存待ち）。安全のため入れ直してもらう
-		self.kick(plr, "データを よみこみ中です。すこし まってから もう一度 入ってね。")
+		self.kick(plr, "データを読みこみ中です。少し待ってから もう一度入ってね。")
 		return nil
 	else
 		-- DataStore 障害：遊べるが保存しない

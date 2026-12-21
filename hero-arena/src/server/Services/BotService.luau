@@ -152,7 +152,7 @@ end
 function BotService:create(job: string?, dummy: boolean?): Bot
 	self.seq += 1
 	self.nameIdx = self.nameIdx % #B.Names + 1
-	local name = dummy and ("れんしゅう人形" .. self.seq) or B.Names[self.nameIdx]
+	local name = dummy and ("練習人形" .. self.seq) or B.Names[self.nameIdx]
 	local j = job or JobConfig.List[math.random(#JobConfig.List)].Id
 	local bot: Bot = {
 		IsBot = true,

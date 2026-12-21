@@ -62,6 +62,15 @@ do
 		local k = gx < 0 and StageConfig.Lobby.Keep[1] or StageConfig.Lobby.Keep[2]
 		check("keep covers gate " .. gx, gx - 6 >= k.X0 and gx + 6 <= k.X1)
 	end
+	local sk = StageConfig.Lobby.Keep[5]
+	check("keep covers story gate", StageConfig.Lobby.StoryGate - 8 >= sk.X0 and StageConfig.Lobby.StoryGate + 8 <= sk.X1)
+	local sgp = lf and lf:FindFirstChild("StoryPortal", true)
+	check("lobby story gate", sgp ~= nil and math.abs(sgp.Position.X - (StageConfig.LobbyCenter.X + StageConfig.Lobby.StoryGate)) < 0.1)
+	for _, dx in StageConfig.Lobby.Dummies do
+		for _, k in StageConfig.Lobby.Keep do
+			check("dummy clear " .. dx, dx < k.X0 - 2 or dx > k.X1 + 2)
+		end
+	end
 	local rk = StageConfig.Lobby.Keep[4]
 	check("keep covers raid gate", StageConfig.Lobby.RaidGate - 9 >= rk.X0 and StageConfig.Lobby.RaidGate + 9 <= rk.X1)
 	check("lobby wide", StageConfig.Lobby.Main.W >= 200 and StageConfig.Lobby.Blast.X > StageConfig.Lobby.Main.W / 2 + 40)

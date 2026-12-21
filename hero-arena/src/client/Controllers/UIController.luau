@@ -29,22 +29,22 @@ local JP2, EN = Style.JP2, Style.EN
 local TOUCH = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 
 local ERR = {
-	STAGE_LOCKED = "まえの ステージを クリアしよう",
-	CHAPTER_LOCKED = "ガチャで この キャラを 手に入れると あそべるよ",
-	BAD_STAGE = "その ステージは ないよ",
-	FULL = "いまは こんでいるよ。すこし まってね",
-	IN_MATCH = "しあい中は できないよ",
-	LOADING = "よみこみ中… すこし まってね",
-	ROOM_TAKEN = "その へやは もう つかわれているよ",
-	ROOM_FULL = "まんいん！",
-	NO_HOST = "その へやは まだ だれも いないよ",
-	NOT_READY = "みんなが「じゅんびOK」に なるまで まってね",
-	NEED_PLAYERS = "あと 1人 ひつようだよ（NPC で うめる なら 1人でも OK）",
-	NO_ARENA = "会場が いっぱい。すこし まってね",
-	NO_COINS = "コインが たりないよ",
-	NO_MEDALS = "レイドメダルが たりないよ",
-	RATE_LIMITED = "ちょっと まってね",
-	NETWORK = "つうしんが うまく いかなかった",
+	STAGE_LOCKED = "前のステージをクリアしよう",
+	CHAPTER_LOCKED = "ガチャでこのキャラを手に入れると遊べるよ",
+	BAD_STAGE = "そのステージはないよ",
+	FULL = "今は混んでいるよ。少し待ってね",
+	IN_MATCH = "試合中はできないよ",
+	LOADING = "読みこみ中… 少し待ってね",
+	ROOM_TAKEN = "その部屋はもう使われているよ",
+	ROOM_FULL = "満員！",
+	NO_HOST = "その部屋には まだだれもいないよ",
+	NOT_READY = "みんなが「準備OK」になるまで待ってね",
+	NEED_PLAYERS = "あと1人必要だよ（NPCでうめるなら1人でもOK）",
+	NO_ARENA = "会場がいっぱい。少し待ってね",
+	NO_COINS = "コインが足りないよ",
+	NO_MEDALS = "レイドメダルが足りないよ",
+	RATE_LIMITED = "ちょっと待ってね",
+	NETWORK = "通信がうまくいかなかった",
 }
 local function errText(e: any): string
 	return ERR[e] or "できなかった"
@@ -247,7 +247,7 @@ function UI:_buildMenu()
 	self.menuType = item(1, Art.Type.beast, "タイプ", rgb(50, 30, 90), function()
 		self:open(self.typeWin)
 	end)
-	self.menuRoom = item(2, Art.Icon.trophy, "へや", RED, function()
+	self.menuRoom = item(2, Art.Icon.trophy, "部屋", RED, function()
 		self:openRooms()
 	end)
 	local gb = item(3, Art.Char.galaxy or Art.UI.ic.dna, "ガチャ", rgb(30, 150, 90), function()
@@ -265,7 +265,7 @@ function UI:_buildMenu()
 	item(4, Art.Icon.gem, "ショップ", rgb(40, 120, 70), function()
 		self:openShop()
 	end)
-	item(5, Art.Icon.gear, "せってい", rgb(70, 70, 95), function()
+	item(5, Art.Icon.gear, "設定", rgb(70, 70, 95), function()
 		self:open(self.setWin)
 	end)
 	setOpen(true)
@@ -279,6 +279,8 @@ function UI:_buildMenu()
 			self:openGacha()
 		elseif self.gateKind == "raid" then
 			self:openRaid()
+		elseif self.gateKind == "story" then
+			self:openStory()
 		else
 			self:openRooms()
 		end
@@ -300,7 +302,7 @@ function UI:_buildMenu()
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextYAlignment = Enum.TextYAlignment.Top,
 			LineHeight = 1.15,
-			Text = "A / D … いどう\nSpace … ジャンプ（空中で もう1回）\nJ / 左クリック … こうげき（れんだで 3だん）\nA/D を はじいて すぐ J … スマッシュ\nA/D を 2回 おす … ダッシュ（スタミナ）\nK / 右クリック … ひっさつ（れんだで 3だん）\nW を おしながら … 上わざ／ふっき\nS … 足場から おりる・はやおち\nL / Q … 奥義（ゲージ MAX で）",
+			Text = "A / D … 移動\nSpace … ジャンプ（空中でもう1回）\nJ / 左クリック … 攻撃（連打で3段）\nA/D をはじいてすぐ J … スマッシュ\nA/D を2回押す … ダッシュ（スタミナ）\nK / 右クリック … 必殺（連打で3段）\nW を押しながら … 上わざ／復帰\nS … 足場から下りる・速落ち\nL / Q … 奥義（ゲージMAXで）",
 		})
 		self.help = help
 	end
@@ -334,7 +336,7 @@ end
 
 ----------------------------------------------------------------- タイプ
 function UI:_buildTypeWindow()
-	local win, body = Style.window(self.gui, "変異タイプを えらぶ", 760, 440)
+	local win, body = Style.window(self.gui, "変異タイプを選ぶ", 760, 440)
 	self.typeWin = win
 	-- 研究所の 背景（カードの うしろ）
 	local back = image(body, Art.UI.selectBg, { Size = UDim2.new(1, 0, 1, 0), ScaleType = Enum.ScaleType.Crop, ImageTransparency = 0.15, ZIndex = 41 })
@@ -426,7 +428,7 @@ function UI:_typeCard(parent: Instance, j: any, order: number): any
 	corner(ub, 8)
 	label(ub, { Size = UDim2.new(1, -10, 1, -6), Position = UDim2.fromOffset(5, 3), Text = "奥義  " .. (ult and ult.Name or ""), TextColor3 = YELLOW, ZIndex = Z })
 	-- えらんでる しるし
-	local sel = label(c, { Size = UDim2.new(1, -16, 0, 30), Position = UDim2.new(0, 8, 1, -36), Text = "タップで へんしん", Font = JP2, ZIndex = Z })
+	local sel = label(c, { Size = UDim2.new(1, -16, 0, 30), Position = UDim2.new(0, 8, 1, -36), Text = "タップで変身", Font = JP2, ZIndex = Z })
 	local stamp = label(c, { Size = UDim2.fromOffset(120, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 10), Text = "SELECTED", Font = EN, TextColor3 = YELLOW, Rotation = 8, Visible = false, ZIndex = Z + 3 })
 	-- まだ つかえない タイプ（シルエット ＋ かいほう じょうけん）
 	local lock = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(10, 5, 20), BackgroundTransparency = 0.35, Visible = false, ZIndex = Z + 4 }, c)
@@ -438,7 +440,7 @@ function UI:_typeCard(parent: Instance, j: any, order: number): any
 		local gt = new("Frame", { Size = UDim2.new(1, -24, 0, 40), Position = UDim2.new(0, 12, 1, -52), BackgroundColor3 = rgb(255, 200, 40), ZIndex = Z + 6 }, lock)
 		corner(gt, 10)
 		stroke(gt, 3)
-		label(gt, { Size = UDim2.new(1, -8, 1, -6), Position = UDim2.fromOffset(4, 3), Text = "★5 ガチャで 出る！ ▶", ZIndex = Z + 7 })
+		label(gt, { Size = UDim2.new(1, -8, 1, -6), Position = UDim2.fromOffset(4, 3), Text = "★5ガチャで出る！ ▶", ZIndex = Z + 7 })
 	end
 	local card = { btn = c, stroke = st, color = j.Color, vp = vp, cam = cam, model = nil, sel = sel, stamp = stamp, phase = order * 1.7, id = j.Id, art = artImg, lock = lock, locked = false, lockText = lt }
 	c.Activated:Connect(function()
@@ -450,7 +452,7 @@ function UI:_typeCard(parent: Instance, j: any, order: number): any
 		end
 		if card.locked then
 			self.ctx.fx:play("click", 0.7)
-			self:notice((j.Unlock or "まだ つかえない") .. " と かいほう！", Art.UI.ic.warn)
+			self:notice((j.Unlock or "まだ使えない") .. " で解放！", Art.UI.ic.warn)
 			return
 		end
 		self.ctx.fx:play("click")
@@ -526,7 +528,7 @@ function UI:setOwnedJobs(owned: { [string]: boolean })
 			if prev and owned[cid] and not prev[cid] then
 				local jc = JobConfig.get(cid)
 				task.delay(1.5, function()
-					self:notice(("ストーリーに「%s編」が ついか！"):format(jc and jc.Name or cid), Art.UI.ic.story)
+					self:notice(("ストーリーに「%s編」が追加！"):format(jc and jc.Name or cid), Art.UI.ic.story)
 				end)
 			end
 		end
@@ -548,7 +550,7 @@ function UI:setJob(id: string)
 		c.stroke.Color = on and YELLOW or INK
 		c.stroke.Thickness = on and 6 or 4
 		c.stamp.Visible = on
-		c.sel.Text = on and "いまの タイプ" or "タップで へんしん"
+		c.sel.Text = on and "今のタイプ" or "タップで変身"
 		c.sel.TextColor3 = on and YELLOW or Color3.new(1, 1, 1)
 	end
 	local img = self.menuType:FindFirstChild("Icon") :: ImageLabel?
@@ -558,11 +560,11 @@ function UI:setJob(id: string)
 end
 
 ----------------------------------------------------------------- へや
-local STATE_TEXT = { Empty = "あき", Recruiting = "ぼしゅう中", InMatch = "たいせん中" }
+local STATE_TEXT = { Empty = "空き", Recruiting = "募集中", InMatch = "対戦中" }
 local STATE_COLOR = { Empty = GREY, Recruiting = GREEN, InMatch = RED }
 
 function UI:_buildRoomWindows()
-	local win, body = Style.window(self.gui, "へやを えらぶ", 600, 380, Art.UI.ic.door)
+	local win, body = Style.window(self.gui, "部屋を選ぶ", 600, 380, Art.UI.ic.door)
 	self.roomsWin = win
 	new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, body)
 	self.roomRows = {}
@@ -573,11 +575,11 @@ function UI:_buildRoomWindows()
 		label(r, { Size = UDim2.fromOffset(70, 50), Position = UDim2.fromOffset(8, 9), Text = "ROOM\n" .. i, Font = EN, TextColor3 = YELLOW })
 		local badge = new("Frame", { Size = UDim2.fromOffset(110, 26), Position = UDim2.fromOffset(86, 8), BackgroundColor3 = GREY }, r)
 		corner(badge, 8)
-		local bt = label(badge, { Size = UDim2.new(1, -8, 1, -4), Position = UDim2.fromOffset(4, 2), Text = "あき" })
+		local bt = label(badge, { Size = UDim2.new(1, -8, 1, -4), Position = UDim2.fromOffset(4, 2), Text = "空き" })
 		local info = label(r, { Size = UDim2.new(1, -350, 0, 24), Position = UDim2.fromOffset(86, 38), Text = "", Font = JP2, TextXAlignment = Enum.TextXAlignment.Left })
 		local count = label(r, { Size = UDim2.fromOffset(90, 30), Position = UDim2.new(1, -250, 0, 6), Text = "", Font = EN })
 		local host = label(r, { Size = UDim2.fromOffset(180, 22), Position = UDim2.new(1, -350, 0, 10), Text = "", Font = JP2, TextXAlignment = Enum.TextXAlignment.Right, Visible = false })
-		local b = button(r, "つくる", PURPLE, { Size = UDim2.fromOffset(140, 50), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -9, 0.5, 0) })
+		local b = button(r, "作る", PURPLE, { Size = UDim2.fromOffset(140, 50), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -9, 0.5, 0) })
 		b.Activated:Connect(function()
 			self.ctx.fx:play("click")
 			local info = self.rooms[i]
@@ -591,7 +593,7 @@ function UI:_buildRoomWindows()
 	end
 
 	-- つくる まど
-	local cw, cb = Style.window(self.gui, "へやを つくる", 560, 360)
+	local cw, cb = Style.window(self.gui, "部屋を作る", 560, 360)
 	self.createWin = cw
 	self.createOpt = { stage = "random", max = 4, bots = true }
 	local function section(y: number, text: string)
@@ -630,9 +632,9 @@ function UI:_buildRoomWindows()
 	table.insert(self.createRefresh, choices(0, stageOpts, "stage"))
 	section(62, "人数")
 	table.insert(self.createRefresh, choices(62, { { 2, "2人" }, { 3, "3人" }, { 4, "4人" } }, "max"))
-	section(124, "あいた せき")
-	table.insert(self.createRefresh, choices(124, { { true, "NPC で うめる" }, { false, "人だけ" } }, "bots"))
-	local go = button(cb, "この へやを つくる", GREEN, { Size = UDim2.fromOffset(300, 60), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4) })
+	section(124, "空いた席")
+	table.insert(self.createRefresh, choices(124, { { true, "NPCでうめる" }, { false, "人だけ" } }, "bots"))
+	local go = button(cb, "この部屋を作る", GREEN, { Size = UDim2.fromOffset(300, 60), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4) })
 	Style.icon(go, Art.UI.ic.check)
 	go.Activated:Connect(function()
 		self.ctx.fx:play("click")
@@ -650,7 +652,7 @@ function UI:openCreate(id: number)
 	self.createRoomId = id
 	local t = self.createWin:FindFirstChild("Title", true) :: TextLabel?
 	if t then
-		t.Text = ("ROOM %d を つくる"):format(id)
+		t.Text = ("ROOM %d を作る"):format(id)
 	end
 	self:open(self.createWin)
 end
@@ -665,10 +667,10 @@ function UI:setRooms(list: { any })
 			row.badgeText.Text = STATE_TEXT[r.state] or r.state
 			row.stroke.Color = mine == i and YELLOW or INK
 			if r.state == "Empty" then
-				row.info.Text = "だれも いないよ。へやを つくろう！"
+				row.info.Text = "だれもいないよ。部屋を作ろう！"
 				row.count.Text = ""
 				row.host.Visible = false
-				row.btn.Text = "つくる"
+				row.btn.Text = "作る"
 				row.btn.BackgroundColor3 = PURPLE
 				row.btn.Visible = mine == nil
 			else
@@ -684,7 +686,7 @@ function UI:setRooms(list: { any })
 				elseif r.state == "InMatch" then
 					row.btn.Visible = false
 				elseif r.count >= r.max then
-					row.btn.Text = "まんいん"
+					row.btn.Text = "満員"
 					row.btn.BackgroundColor3 = GREY
 					row.btn.Visible = true
 				else
@@ -730,7 +732,7 @@ function UI:_buildMyRoom()
 			self:_call("roomReady", not (me and me.ready))
 		end
 	end)
-	local leave = button(f, "へやを ぬける", rgb(90, 60, 70), { Size = UDim2.new(1, -16, 0, 40), Position = UDim2.new(0, 8, 1, -50) })
+	local leave = button(f, "部屋をぬける", rgb(90, 60, 70), { Size = UDim2.new(1, -16, 0, 40), Position = UDim2.new(0, 8, 1, -50) })
 	leave.Activated:Connect(function()
 		self.ctx.fx:play("click")
 		self:_call("roomLeave")
@@ -769,15 +771,15 @@ function UI:setMyRoom(info: any)
 		end
 	end
 	if info.state == "InMatch" then
-		self.myMain.Text = "たいせん中…"
+		self.myMain.Text = "対戦中…"
 		self.myMain.BackgroundColor3 = GREY
 		Style.icon(self.myMain, Art.UI.ic.wait)
 	elseif amHost then
-		self.myMain.Text = info.canStart and "スタート！" or "みんなを まっている…"
+		self.myMain.Text = info.canStart and "スタート！" or "みんなを待っている…"
 		Style.icon(self.myMain, info.canStart and Art.UI.ic.start or Art.UI.ic.wait)
 		self.myMain.BackgroundColor3 = info.canStart and GREEN or GREY
 	else
-		self.myMain.Text = meReady and "じゅんび やめる" or "じゅんび OK！"
+		self.myMain.Text = meReady and "準備やめる" or "準備OK！"
 		Style.icon(self.myMain, (not meReady) and Art.UI.ic.ready or nil)
 		self.myMain.BackgroundColor3 = meReady and GREY or GREEN
 	end
@@ -794,6 +796,15 @@ function UI:setGatePrompt(id: number?)
 		self.gatePrompt.Visible = true
 		return
 	end
+	-- id = -2 は ストーリーの 扉
+	if id == -2 and self.mode == "lobby" and not self.storyWin.Visible then
+		self.gateKind = "story"
+		self.gatePrompt.Text = "ストーリー"
+		Style.icon(self.gatePrompt, Art.UI.ic.story)
+		self.gatePrompt.BackgroundColor3 = rgb(40, 110, 220)
+		self.gatePrompt.Visible = true
+		return
+	end
 	-- id = 0 は ガチャの ポッド
 	if id == 0 and self.mode == "lobby" and not (self.gacha and self.gacha:isOpen()) then
 		self.gateKind = "lab"
@@ -806,7 +817,7 @@ function UI:setGatePrompt(id: number?)
 	self.gateKind = "room"
 	self.gatePrompt.BackgroundColor3 = RED
 	if id and self.mode == "lobby" and not self.roomsWin.Visible and not self.createWin.Visible then
-		self.gatePrompt.Text = ("ROOM %d を ひらく"):format(id)
+		self.gatePrompt.Text = ("ROOM %d を開く"):format(id)
 		Style.icon(self.gatePrompt, Art.UI.ic.door)
 		self.gatePrompt.Visible = true
 	else
@@ -816,7 +827,7 @@ end
 
 ----------------------------------------------------------------- ショップ
 function UI:_buildShop()
-	local win, body = Style.window(self.gui, "オーラ ショップ（見た目だけ）", 640, 400, Art.UI.ic.shop)
+	local win, body = Style.window(self.gui, "オーラショップ（見た目だけ）", 640, 400, Art.UI.ic.shop)
 	self.shopWin = win
 	local grid = new("ScrollingFrame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ScrollBarThickness = 6, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, BorderSizePixel = 0 }, body)
 	new("UIGridLayout", { CellSize = UDim2.fromOffset(140, 150), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder }, grid)
@@ -922,7 +933,7 @@ function UI:refreshShop()
 		-- ガチャ限定は もっている ときだけ ならべる
 		c.card.Visible = not a.Gacha or owned[id] == true
 		if prof.Aura == id then
-			c.btn.Text = "そうび中"
+			c.btn.Text = "装備中"
 			c.btn.BackgroundColor3 = GREY
 			c.stroke.Color = YELLOW
 		elseif owned[id] then
@@ -947,7 +958,7 @@ end
 
 ----------------------------------------------------------------- せってい
 function UI:_buildSettings()
-	local win, body = Style.window(self.gui, "せってい", 460, 330, Art.Icon.gear)
+	local win, body = Style.window(self.gui, "設定", 460, 330, Art.Icon.gear)
 	self.setWin = win
 	Style.icon(label(body, { Size = UDim2.fromOffset(180, 36), Position = UDim2.fromOffset(10, 14), Text = "BGM", TextXAlignment = Enum.TextXAlignment.Left }), Art.UI.ic.music)
 	local mb = button(body, "ON", GREEN, { Size = UDim2.fromOffset(150, 50), Position = UDim2.new(1, -160, 0, 8) })
@@ -956,7 +967,7 @@ function UI:_buildSettings()
 		self:_call("setMusic", not self.ctx.fx.musicOn)
 	end)
 	self.musicBtn = mb
-	local hb = button(body, "あそびかた", PURPLE, { Size = UDim2.new(1, -20, 0, 54), Position = UDim2.fromOffset(10, 80) })
+	local hb = button(body, "遊び方", PURPLE, { Size = UDim2.new(1, -20, 0, 54), Position = UDim2.fromOffset(10, 80) })
 	Style.icon(hb, Art.UI.ic.help)
 	hb.Activated:Connect(function()
 		self.ctx.fx:play("click")
@@ -964,7 +975,7 @@ function UI:_buildSettings()
 		self:showTutorial()
 	end)
 	-- コード 入力
-	local box = new("TextBox", { Size = UDim2.new(1, -170, 0, 50), Position = UDim2.fromOffset(10, 150), BackgroundColor3 = Color3.new(1, 1, 1), TextColor3 = INK, PlaceholderText = "コードを 入力", PlaceholderColor3 = rgb(140, 130, 160), Text = "", Font = JP2, TextScaled = true, ClearTextOnFocus = false }, body)
+	local box = new("TextBox", { Size = UDim2.new(1, -170, 0, 50), Position = UDim2.fromOffset(10, 150), BackgroundColor3 = Color3.new(1, 1, 1), TextColor3 = INK, PlaceholderText = "コードを入力", PlaceholderColor3 = rgb(140, 130, 160), Text = "", Font = JP2, TextScaled = true, ClearTextOnFocus = false }, body)
 	corner(box, 10)
 	stroke(box, 3)
 	new("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10), PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8) }, box)
@@ -981,9 +992,9 @@ function UI:_buildSettings()
 		if res and res.ok then
 			box.Text = ""
 			self.ctx.fx:play("cheer", 1, 0.8)
-			self:notice("ミュータントが ぜんぶ つかえるように なった！", Art.UI.ic.dna)
+			self:notice("ミュータントが全部使えるようになった！", Art.UI.ic.dna)
 		else
-			self:notice(res and res.err == "BAD_CODE" and "その コードは つかえないよ" or "よみこみ中… すこし まってね")
+			self:notice(res and res.err == "BAD_CODE" and "そのコードは使えないよ" or "読みこみ中… 少し待ってね")
 		end
 	end)
 	self.codeBox = box
@@ -996,19 +1007,19 @@ end
 
 ----------------------------------------------------------------- あそびかた
 function UI:_buildTutorial()
-	local win, body, close = Style.window(self.gui, "あそびかた", 700, 390)
+	local win, body, close = Style.window(self.gui, "遊び方", 700, 390)
 	self.tutWin = win
 	local ctrl
 	if TOUCH then
-		ctrl = "左の スティックで いどう\nジャンプボタンで ジャンプ（空中で もう1回）\nこうげき／ひっさつボタン（れんだで 3だん）\nスティックを 横に はじいて すぐ こうげきで スマッシュ！\nおなじ むきに 2回 はじくと ダッシュ（スタミナを つかう）\nスティックを 上に たおしながら おすと 上わざ・ふっき\nひっさつボタンを ながおし … タメ攻撃（フレイム・ロック・シャドウ・ボルト）"
+		ctrl = "左のスティックで移動\nジャンプボタンでジャンプ（空中でもう1回）\n攻撃／必殺ボタン（連打で3段）\nスティックを横にはじいて すぐ攻撃でスマッシュ！\n同じ向きに2回はじくとダッシュ（スタミナを使う）\nスティックを上にたおしながら押すと上わざ・復帰\n必殺ボタンを長押し … タメ攻撃（フレイム・ロック・シャドウ・ボルト）"
 	else
-		ctrl = "A / D … いどう　Space … ジャンプ\nJ・左クリック … こうげき（れんだで 3だん）\nA/D を はじいて すぐ J … スマッシュ\nK・右クリック … ひっさつ（ながおしで タメ攻撃）\nW を おしながら … 上わざ・ふっき\nS … 足場を おりる"
+		ctrl = "A / D … 移動　Space … ジャンプ\nJ・左クリック … 攻撃（連打で3段）\nA/D をはじいてすぐ J … スマッシュ\nK・右クリック … 必殺（長押しでタメ攻撃）\nW を押しながら … 上わざ・復帰\nS … 足場を下りる"
 	end
 	local pages = {
-		{ img = Art.UI.tutorial[1], head = "当てて % を ためろ！", text = "こうげきを 当てると あいての % が たまる。\n% が 高いほど、遠くへ ふっとぶよ！" },
-		{ img = Art.UI.tutorial[2], head = "場外へ ふっとばせ！", text = "ステージの 外まで ふっとばせば KO！\nじぶんも 落ちないように 空中ジャンプで もどろう。" },
-		{ img = Art.Icon.attack, head = "そうさ", text = ctrl },
-		{ img = Art.UI.tutorial[3], head = "奥義で 一発逆転！", text = (TOUCH and "ゲージが MAX で 奥義ボタンが 光る！" or "ゲージが MAX に なったら L（Q）で 奥義！") .. "\n左の「へや」から へやを つくって 友だちと たいせんしよう。" },
+		{ img = Art.UI.tutorial[1], head = "当てて%をためろ！", text = "攻撃を当てると相手の%がたまる。\n%が高いほど、遠くへふっとぶよ！" },
+		{ img = Art.UI.tutorial[2], head = "場外へふっとばせ！", text = "ステージの外までふっとばせばKO！\n自分も落ちないように空中ジャンプで戻ろう。" },
+		{ img = Art.Icon.attack, head = "操作", text = ctrl },
+		{ img = Art.UI.tutorial[3], head = "奥義で一発逆転！", text = (TOUCH and "ゲージがMAXで奥義ボタンが光る！" or "ゲージがMAXになったら L（Q）で奥義！") .. "\n左の「部屋」から部屋を作って友だちと対戦しよう。" },
 	}
 	local pic = image(body, "", { Size = UDim2.fromOffset(250, 250), Position = UDim2.fromOffset(4, 8), ScaleType = Enum.ScaleType.Crop, ZIndex = 42 })
 	corner(pic, 10)
@@ -1017,7 +1028,7 @@ function UI:_buildTutorial()
 	new("UIStroke", { Thickness = 3, Color = INK }, head)
 	local text = label(body, { Size = UDim2.new(1, -290, 0, 190), Position = UDim2.fromOffset(276, 58), Text = "", Font = JP2, TextWrapped = true, TextScaled = false, TextSize = 19, LineHeight = 1.3, TextYAlignment = Enum.TextYAlignment.Top, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 42 })
 	local pageNo = label(body, { Size = UDim2.fromOffset(90, 32), Position = UDim2.new(0, 12, 1, -46), Text = "", Font = EN, ZIndex = 42 })
-	local nextB = button(body, "つぎへ ▶", GREEN, { Size = UDim2.fromOffset(210, 54), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -10, 1, -6), ZIndex = 42 })
+	local nextB = button(body, "次へ ▶", GREEN, { Size = UDim2.fromOffset(210, 54), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -10, 1, -6), ZIndex = 42 })
 	local i = 1
 	local function show()
 		local pg = pages[i]
@@ -1026,7 +1037,7 @@ function UI:_buildTutorial()
 		head.Text = pg.head
 		text.Text = pg.text
 		pageNo.Text = ("%d / %d"):format(i, #pages)
-		nextB.Text = i < #pages and "つぎへ ▶" or "はじめる！"
+		nextB.Text = i < #pages and "次へ ▶" or "始める！"
 	end
 	self.tutShow = function()
 		i = 1
@@ -1372,7 +1383,7 @@ function UI:_buildStory()
 		corner(rw, 8)
 		stroke(rw, 2, YELLOW)
 		local rwImg = image(rw, "", { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(4, 4), ZIndex = 44 })
-		local rwText = label(rw, { Size = UDim2.new(1, -40, 1, -10), Position = UDim2.fromOffset(38, 5), Text = "なかま", Font = JP2, TextColor3 = YELLOW, ZIndex = 44 })
+		local rwText = label(rw, { Size = UDim2.new(1, -40, 1, -10), Position = UDim2.fromOffset(38, 5), Text = "仲間", Font = JP2, TextColor3 = YELLOW, ZIndex = 44 })
 		n.Activated:Connect(function()
 			self:_selectStage(i)
 		end)
@@ -1383,7 +1394,7 @@ function UI:_buildStory()
 	corner(info, 12)
 	stroke(info, 3)
 	self.storyStageName = label(info, { Size = UDim2.new(1, -24, 0, 34), Position = UDim2.fromOffset(12, 10), Text = "", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
-	label(info, { Size = UDim2.fromOffset(70, 24), Position = UDim2.fromOffset(12, 54), Text = "てき", Font = JP2, TextColor3 = rgb(255, 150, 150), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
+	label(info, { Size = UDim2.fromOffset(70, 24), Position = UDim2.fromOffset(12, 54), Text = "敵", Font = JP2, TextColor3 = rgb(255, 150, 150), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
 	local foes = new("Frame", { Size = UDim2.new(1, -260, 0, 50), Position = UDim2.fromOffset(12, 80), BackgroundTransparency = 1, ZIndex = 43 }, info)
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, foes)
 	self.storyFoes = foes
@@ -1409,8 +1420,8 @@ function UI:_buildStory()
 	local nameTag = image(panel, Art.UI.btn.yellow, { Size = UDim2.fromOffset(230, 48), Position = UDim2.fromOffset(170, -24), ScaleType = Enum.ScaleType.Stretch, ZIndex = 73 })
 	local who = label(nameTag, { Size = UDim2.new(1, -30, 1, -14), Position = UDim2.fromOffset(15, 6), Text = "", TextColor3 = INK, TextStrokeTransparency = 1, ZIndex = 74 })
 	local text = label(panel, { Size = UDim2.new(1, -210, 1, -70), Position = UDim2.fromOffset(190, 32), Text = "", TextScaled = false, TextSize = 28, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Font = Style.JP, ZIndex = 72 })
-	local next = label(panel, { Size = UDim2.fromOffset(200, 26), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16, 1, -10), Text = "タップで つぎへ ▶", Font = JP2, TextColor3 = YELLOW, ZIndex = 72 })
-	local go = button(panel, "たたかう！", GREEN, { Size = UDim2.fromOffset(220, 56), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16, 1, -12), Visible = false, ZIndex = 74 })
+	local next = label(panel, { Size = UDim2.fromOffset(200, 26), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16, 1, -10), Text = "タップで次へ ▶", Font = JP2, TextColor3 = YELLOW, ZIndex = 72 })
+	local go = button(panel, "戦う！", GREEN, { Size = UDim2.fromOffset(220, 56), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16, 1, -12), Visible = false, ZIndex = 74 })
 	Style.icon(go, Art.UI.ic.start)
 	local quit = button(panel, "やめる", GREY, { Size = UDim2.fromOffset(150, 56), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -250, 1, -12), Visible = false, ZIndex = 74 })
 	self.talk = { root = talk, face = faceImg, who = who, text = text, next = next, go = go, quit = quit }
@@ -1444,7 +1455,7 @@ function UI:_buildStory()
 	new("UIStroke", { Thickness = 5, Color = INK }, head)
 	local uname = label(card, { Size = UDim2.new(1, 0, 0, 48), Position = UDim2.new(0, 0, 0.66, 0), Text = "", ZIndex = 84 })
 	local udesc = label(card, { Size = UDim2.new(1, 0, 0, 30), Position = UDim2.new(0, 0, 0.66, 52), Text = "", Font = JP2, ZIndex = 84 })
-	local ubtn = button(card, "タイプを 見る", PURPLE, { Size = UDim2.fromOffset(240, 56), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 10), ZIndex = 84 })
+	local ubtn = button(card, "タイプを見る", PURPLE, { Size = UDim2.fromOffset(240, 56), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 10), ZIndex = 84 })
 	self.unlockUi = { root = un, img = uimg, name = uname, desc = udesc, rays = rays, scale = usc }
 	ubtn.Activated:Connect(function()
 		self.ctx.fx:play("click")
@@ -1511,9 +1522,9 @@ function UI:_showChapter(id: string)
 	end
 	if c.Gacha then
 		local b = c.Bonus or {}
-		self.storySub.Text = ("★5 キャラの とくべつ ストーリー！ ステージ3で +%d、ステージ7で +%d コイン"):format(b[3] or 0, b[7] or 0)
+		self.storySub.Text = ("★5キャラの特別ストーリー！ ステージ3で +%d、ステージ7で +%d コイン"):format(b[3] or 0, b[7] or 0)
 	else
-		self.storySub.Text = ("ステージ3で %s、ステージ7で %s が なかまに なる！"):format(names[3] or "?", names[7] or "?")
+		self.storySub.Text = ("ステージ3で%s、ステージ7で%sが仲間になる！"):format(names[3] or "?", names[7] or "?")
 	end
 	self.storyRail.Size = UDim2.fromScale(math.clamp(done / 6, 0, 1), 1)
 	for i = 1, 7 do
@@ -1529,7 +1540,7 @@ function UI:_showChapter(id: string)
 		if u then
 			n.rwImg.Image = Art.Type[u] or ""
 			n.rwImg.ImageColor3 = cleared and Color3.new(1, 1, 1) or rgb(40, 35, 55)
-			n.rwText.Text = "なかま"
+			n.rwText.Text = "仲間"
 		elseif bonus then
 			n.rwImg.Image = Art.Icon.coin
 			n.rwImg.ImageColor3 = cleared and rgb(120, 110, 140) or Color3.new(1, 1, 1)
@@ -1575,17 +1586,17 @@ function UI:_selectStage(i: number, quiet: boolean?)
 	local u = c.Unlock[i]
 	local uj = u and JobConfig.get(u)
 	if i <= done then
-		self.storyReward.Text = "クリアずみ（もう一度 あそべるよ）"
+		self.storyReward.Text = "クリア済み（もう一度遊べるよ）"
 	elseif uj then
-		self.storyReward.Text = ("クリアで %s が なかまに！"):format(uj.Name)
+		self.storyReward.Text = ("クリアで%sが仲間に！"):format(uj.Name)
 	elseif c.Bonus and c.Bonus[i] then
-		self.storyReward.Text = ("クリアで ボーナス +%d コイン！"):format(c.Bonus[i] + StoryConfig.Reward.First)
+		self.storyReward.Text = ("クリアでボーナス +%d コイン！"):format(c.Bonus[i] + StoryConfig.Reward.First)
 	else
-		self.storyReward.Text = "はじめての クリアで コイン"
+		self.storyReward.Text = "初めてのクリアでコイン"
 	end
 	self.storyGo.Visible = open
 	if not open then
-		self.storyReward.Text = "まえの ステージを クリアしよう"
+		self.storyReward.Text = "前のステージをクリアしよう"
 	end
 end
 
@@ -1597,7 +1608,7 @@ function UI:_pickStage(i: number)
 	local done = self.storyProg[c.Id] or 0
 	if i > done + 1 then
 		self.ctx.fx:play("click", 0.7)
-		self:notice("まえの ステージを クリアしよう", Art.UI.ic.warn)
+		self:notice("前のステージをクリアしよう", Art.UI.ic.warn)
 		return
 	end
 	self.ctx.fx:play("click")
@@ -1695,7 +1706,7 @@ function UI:storyAfter(r: any)
 			end
 		end)
 	else
-		self:talkShow(c.Id, nil, { { Who = "あなた", Text = "くっ…まけた。でも つぎは かつ！ もう一回 いどもう！" } }, false, function()
+		self:talkShow(c.Id, nil, { { Who = "あなた", Text = "くっ…負けた。でも次は勝つ！ もう一回挑もう！" } }, false, function()
 			self:openStory()
 		end)
 	end
@@ -1716,7 +1727,7 @@ function UI:storyResult(r: any)
 		local sub = label(f, { Size = UDim2.new(1, -20, 0, 30), Position = UDim2.fromOffset(10, 82), Text = "", ZIndex = 77 })
 		local icon = image(f, "", { Size = UDim2.fromOffset(110, 110), Position = UDim2.fromOffset(30, 124), ZIndex = 77 })
 		local info = label(f, { Size = UDim2.new(1, -180, 0, 110), Position = UDim2.fromOffset(160, 124), Text = "", Font = JP2, TextScaled = false, TextSize = 26, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 77 })
-		local ok = button(f, "つぎへ", GREEN, { Size = UDim2.fromOffset(220, 56), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14), ZIndex = 78 })
+		local ok = button(f, "次へ", GREEN, { Size = UDim2.fromOffset(220, 56), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14), ZIndex = 78 })
 		self.storyRes = { root = f, scale = sc, head = head, sub = sub, icon = icon, info = info, ok = ok }
 		f:GetPropertyChangedSignal("Visible"):Connect(function()
 			self:_syncHud()
@@ -1742,17 +1753,17 @@ function UI:storyResult(r: any)
 		if r.coins and r.coins > 0 then
 			table.insert(lines, ("コイン +%d"):format(r.coins))
 		else
-			table.insert(lines, "クリアずみの ステージ")
+			table.insert(lines, "クリア済みのステージ")
 		end
 		if r.unlock then
 			local jc = JobConfig.get(r.unlock)
-			table.insert(lines, ("%s が なかまに なった！"):format(jc and jc.Name or r.unlock))
+			table.insert(lines, ("%sが仲間になった！"):format(jc and jc.Name or r.unlock))
 			S.icon.Image = Art.Type[r.unlock] or ""
 		else
 			S.icon.Image = Art.UI.ic.flag
 		end
 	else
-		table.insert(lines, "おしい！ もう一度 ちょうせん しよう")
+		table.insert(lines, "おしい！ もう一度挑戦しよう")
 		S.icon.Image = Art.Stamp.cry
 	end
 	S.info.Text = table.concat(lines, "\n")
@@ -1767,7 +1778,7 @@ function UI:showUnlock(jobId: string)
 	local jc = JobConfig.get(jobId)
 	local U = self.unlockUi
 	U.img.Image = Art.Char[jobId] or Art.Type[jobId] or ""
-	U.name.Text = (jc and jc.Name or jobId) .. " が なかまに なった！"
+	U.name.Text = (jc and jc.Name or jobId) .. " が仲間になった！"
 	U.desc.Text = jc and jc.Desc or ""
 	U.root.Visible = true
 	local base = U.scale:GetAttribute("Base") or 1
@@ -2190,7 +2201,7 @@ function UI:setMeter(m: number)
 		self.ultBtn.Rotation = full and math.sin(os.clock() * 6) * 8 or 0
 	end
 	if full and not self.meterWasFull and self.mode == "match" then
-		self:notice(TOUCH and "奥義ボタンが つかえる！" or "奥義 OK！ L キーで はなて！", Art.UI.ic.star)
+		self:notice(TOUCH and "奥義ボタンが使える！" or "奥義OK！ Lキーで放て！", Art.UI.ic.star)
 		self.ctx.fx:play("charge", 1.4, 0.5)
 	end
 	self.meterWasFull = full
@@ -2247,7 +2258,7 @@ function UI:showResults(info: any)
 		self.resTitle.Text = info.story.won and "STAGE CLEAR!" or "TRY AGAIN"
 	end
 	self.resTitle.TextColor3 = myRank == 1 and YELLOW or GREEN
-	local why = info.why == "time" and "タイムアップ" or "けっちゃく"
+	local why = info.why == "time" and "タイムアップ" or "決着"
 	self.resSub.Text = (info.stageName or "") .. " ・ " .. why
 	local medal = { Art.Icon.crown, "", "", "" }
 	for _, row in info.rows or {} do
@@ -2262,7 +2273,7 @@ function UI:showResults(info: any)
 		end
 		image(fr, Art.Type[row.job] or "", { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(52, 6), ZIndex = 32 })
 		label(fr, { Size = UDim2.new(0.5, -96, 0, 30), Position = UDim2.fromOffset(92, 8), Text = row.name, Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 32 })
-		label(fr, { Size = UDim2.new(0.3, 0, 0, 26), Position = UDim2.new(0.5, 0, 0, 10), Text = ("KO %d ／ おち %d"):format(row.kos, row.falls), Font = JP2, ZIndex = 32 })
+		label(fr, { Size = UDim2.new(0.3, 0, 0, 26), Position = UDim2.new(0.5, 0, 0, 10), Text = ("KO %d ／ 落ち %d"):format(row.kos, row.falls), Font = JP2, ZIndex = 32 })
 		if not row.bot then
 			label(fr, { Size = UDim2.new(0.2, -10, 0, 26), Position = UDim2.new(0.8, 0, 0, 10), Text = "+" .. row.coins, TextColor3 = YELLOW, ZIndex = 32 })
 			image(fr, Art.Icon.coin, { Size = UDim2.fromOffset(30, 30), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 8), ZIndex = 33 })
@@ -2285,14 +2296,14 @@ function UI:_raidResults(info: any)
 		table.insert(bits, ("+%d メダル"):format(me.medals))
 	end
 	if me.first then
-		table.insert(bits, "きょうの 初クリア！")
+		table.insert(bits, "今日の初クリア！")
 	end
 	if me.week then
-		table.insert(bits, "週の チャレンジ たっせい！")
+		table.insert(bits, "週のチャレンジ達成！")
 	end
 	if not rd.won then
 		local k = math.floor(100 * (1 - (rd.hp or 0) / math.max(1, rd.maxHp or 1)))
-		table.insert(bits, ("ボスの HP を %d%% けずった"):format(k))
+		table.insert(bits, ("ボスのHPを%d%%けずった"):format(k))
 	end
 	self.resSub.Text = (cfg and cfg.Name or "") .. " ・ " .. table.concat(bits, " ・ ")
 	-- ひょうかの はんこ
@@ -2487,7 +2498,7 @@ function UI:error(e: any)
 end
 
 function UI:feedKO(info: any)
-	local text = info.byName and ("%s が %s を KO！"):format(info.byName, info.name) or ("%s が 場外へ…"):format(info.name)
+	local text = info.byName and ("%sが%sをKO！"):format(info.byName, info.name) or ("%sが場外へ…"):format(info.name)
 	local fr = new("Frame", { Size = UDim2.fromOffset(300, 30), BackgroundColor3 = rgb(30, 15, 50), BackgroundTransparency = 0.15, LayoutOrder = -math.floor(os.clock() * 10) }, self.feed)
 	corner(fr, 8)
 	stroke(fr, 2)

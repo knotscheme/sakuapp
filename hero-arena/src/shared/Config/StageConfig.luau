@@ -13,6 +13,7 @@ export type Stage = {
 	Theme: string,
 	Gates: { number }?,
 	RaidGate: number?,
+	StoryGate: number?,
 	Keep: { { X0: number, X1: number, Top: number } }?,
 	Dummies: { number }?,
 }
@@ -50,15 +51,13 @@ StageConfig.List = {
 -- ロビー（れんしゅう場）
 StageConfig.Lobby = {
 	Id = "lobby",
-	Name = "研究所の くんれん室",
+	Name = "研究所の訓練室",
 	Main = { W = 200, H = 6 },
 	-- 足場は ゲート・ポッドと 横から 見て かさならない 位置に（Keep を 参照）
 	Soft = {
-		{ X = -28, Y = 12, W = 14 },
-		{ X = -54, Y = 14, W = 12 },
-		{ X = -40, Y = 26, W = 12 },
+		{ X = -20, Y = 13, W = 12 },
 		{ X = 0, Y = 29, W = 16 },
-		{ X = 19, Y = 12, W = 12 },
+		{ X = 19, Y = 13, W = 12 },
 	},
 	-- 横から 見て あける 場所（X0..X1、高さ Top まで）
 	Keep = {
@@ -66,11 +65,13 @@ StageConfig.Lobby = {
 		{ X0 = 65, X1 = 97, Top = 20 },
 		{ X0 = -8.5, X1 = 8.5, Top = 23 }, -- ガチャ ポッド
 		{ X0 = 30, X1 = 50, Top = 30 }, -- レイド ゲート
+		{ X0 = -49, X1 = -31, Top = 27 }, -- ストーリーの 扉
 	},
 	Blast = { X = 165, Top = 100, Bottom = -45 },
 	Gates = { -90, -72, 72, 90 },
 	RaidGate = 40, -- 日替わりレイドの 大きな ゲート
-	Dummies = { -26, -40 }, -- れんしゅう人形（左がわ）
+	StoryGate = -40, -- ストーリーの 扉
+	Dummies = { -22, 22 }, -- 練習人形
 	Spawns = { Vector2.new(-6, 6), Vector2.new(6, 6), Vector2.new(-14, 6), Vector2.new(14, 6) },
 	Theme = "lobby",
 }

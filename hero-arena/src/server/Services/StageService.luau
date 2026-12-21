@@ -250,7 +250,51 @@ local function raidGate(f: Folder, base: Vector3)
 	t.TextScaled = true
 	t.TextColor3 = rgb(255, 230, 90)
 	t.TextStrokeTransparency = 0
-	t.Text = "きょうの ボス"
+	t.Text = "今日のボス"
+	t.Parent = sg
+	return m
+end
+
+-- ストーリーの 扉（青い 本の 門。看板に ストーリーの 絵）
+local function storyGate(f: Folder, base: Vector3)
+	local m = Instance.new("Model")
+	m.Name = "StoryGate"
+	m.Parent = f
+	local BLUE, DARKB, GOLDC = rgb(80, 170, 255), rgb(30, 35, 60), rgb(255, 210, 80)
+	for _, sx in { -1, 1 } do
+		deco(part(m, "StoryPost", Vector3.new(2, 17, 2), CFrame.new(base + Vector3.new(sx * 6.5, 8.5, 0)), DARKB, Enum.Material.Metal))
+		deco(part(m, "StoryLight", Vector3.new(0.5, 15, 0.5), CFrame.new(base + Vector3.new(sx * 5.2, 8.5, 1.1)), GOLDC, Enum.Material.Neon))
+	end
+	deco(part(m, "StoryTop", Vector3.new(15.5, 2, 2.4), CFrame.new(base + Vector3.new(0, 17.4, 0)), DARKB, Enum.Material.Metal))
+	local portal = deco(part(m, "StoryPortal", Vector3.new(10.4, 15.8, 0.3), CFrame.new(base + Vector3.new(0, 8.3, -0.3)), BLUE, Enum.Material.Neon))
+	portal.Transparency = 0.4
+	local l = Instance.new("PointLight")
+	l.Color = BLUE
+	l.Range = 20
+	l.Brightness = 2
+	l.Parent = portal
+	local sign = deco(part(m, "StorySign", Vector3.new(14, 6, 0.4), CFrame.new(base + Vector3.new(0, 22, 0)), rgb(20, 20, 45), Enum.Material.SmoothPlastic))
+	local sg = Instance.new("SurfaceGui")
+	sg.Face = Enum.NormalId.Back
+	sg.CanvasSize = Vector2.new(420, 180)
+	sg.LightInfluence = 0
+	sg.Parent = sign
+	local ic = Instance.new("ImageLabel")
+	ic.Size = UDim2.fromOffset(160, 160)
+	ic.Position = UDim2.fromOffset(10, 10)
+	ic.BackgroundTransparency = 1
+	ic.Image = Art.UI.ic.story
+	ic.Parent = sg
+	local t = Instance.new("TextLabel")
+	t.Name = "Title"
+	t.Size = UDim2.fromOffset(230, 70)
+	t.Position = UDim2.fromOffset(180, 55)
+	t.BackgroundTransparency = 1
+	t.Font = Enum.Font.GothamBlack
+	t.TextScaled = true
+	t.TextColor3 = GOLDC
+	t.TextStrokeTransparency = 0
+	t.Text = "ストーリー"
 	t.Parent = sg
 	return m
 end
@@ -303,10 +347,13 @@ function StageService:_theme(f: Folder, center: Vector3, st: any)
 				t.TextScaled = true
 				t.TextColor3 = rgb(255, 230, 90)
 				t.TextStrokeTransparency = 0
-				t.Text = ("ROOM %d\nあき"):format(i)
+				t.Text = ("ROOM %d\n空き"):format(i)
 				t.Parent = sg
 			end
 			labPod(f, center)
+			if st.StoryGate then
+				storyGate(f, center + Vector3.new(st.StoryGate, 0, -7))
+			end
 			if st.RaidGate then
 				raidGate(f, center + Vector3.new(st.RaidGate, 0, -7))
 			end

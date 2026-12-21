@@ -25,32 +25,32 @@ export type Item = { Id: string, Name: string, Kind: string, Rarity: number, Wei
 
 GachaConfig.Items = {
 	-- ★5（合計 3%）
-	{ Id = "j_galaxy", Name = "ギャラクシー", Kind = "job", Ref = "galaxy", Rarity = 5, Weight = 10, Desc = "宇宙の 変異。わく星を あやつる 目玉キャラ", Icon = "galaxy" },
-	{ Id = "j_shadow", Name = "シャドウ", Kind = "job", Ref = "shadow", Rarity = 5, Weight = 20, Desc = "影の 変異。分身と いっしょに せめる", Icon = "shadow" },
+	{ Id = "j_galaxy", Name = "ギャラクシー", Kind = "job", Ref = "galaxy", Rarity = 5, Weight = 10, Desc = "宇宙の変異。わく星をあやつる目玉キャラ", Icon = "galaxy" },
+	{ Id = "j_shadow", Name = "シャドウ", Kind = "job", Ref = "shadow", Rarity = 5, Weight = 20, Desc = "影の変異。分身といっしょに攻める", Icon = "shadow" },
 	-- ★4（合計 12%）
-	{ Id = "a_galaxy", Name = "ギャラクシー オーラ", Kind = "aura", Ref = "galaxy", Rarity = 4, Weight = 20, Desc = "星くずが まわる ガチャ限定オーラ", Icon = "aura" },
-	{ Id = "a_shadow", Name = "シャドウ フレイム", Kind = "aura", Ref = "shadow", Rarity = 4, Weight = 20, Desc = "黒い ほのおが ゆらめく ガチャ限定オーラ", Icon = "aura" },
-	{ Id = "k_fireworks", Name = "KO はなび", Kind = "ko", Ref = "fireworks", Rarity = 4, Weight = 20, Desc = "KO すると 大きな はなびが あがる", Icon = "ko" },
-	{ Id = "k_meteor", Name = "KO メテオ", Kind = "ko", Ref = "meteor", Rarity = 4, Weight = 20, Desc = "KO すると いん石が ふってくる", Icon = "ko" },
-	{ Id = "k_thunder", Name = "KO サンダー", Kind = "ko", Ref = "thunder", Rarity = 4, Weight = 10, Desc = "KO すると 大きな かみなりが おちる", Icon = "ko" },
-	{ Id = "b_wings", Name = "メカ ウイング", Kind = "back", Ref = "wings", Rarity = 4, Weight = 10, Desc = "せなかに 光る メカの はね", Icon = "aura" },
-	{ Id = "b_cape", Name = "ヒーロー マント", Kind = "back", Ref = "cape", Rarity = 4, Weight = 10, Desc = "せなかに 赤い マント", Icon = "aura" },
-	{ Id = "b_jet", Name = "ジェット パック", Kind = "back", Ref = "jet", Rarity = 4, Weight = 10, Desc = "せなかで ほのおが ふきだす", Icon = "aura" },
+	{ Id = "a_galaxy", Name = "ギャラクシー オーラ", Kind = "aura", Ref = "galaxy", Rarity = 4, Weight = 20, Desc = "星くずが回るガチャ限定オーラ", Icon = "aura" },
+	{ Id = "a_shadow", Name = "シャドウ フレイム", Kind = "aura", Ref = "shadow", Rarity = 4, Weight = 20, Desc = "黒い炎がゆらめくガチャ限定オーラ", Icon = "aura" },
+	{ Id = "k_fireworks", Name = "KO花火", Kind = "ko", Ref = "fireworks", Rarity = 4, Weight = 20, Desc = "KOすると大きな花火が上がる", Icon = "ko" },
+	{ Id = "k_meteor", Name = "KO メテオ", Kind = "ko", Ref = "meteor", Rarity = 4, Weight = 20, Desc = "KOするといん石が落ちてくる", Icon = "ko" },
+	{ Id = "k_thunder", Name = "KO サンダー", Kind = "ko", Ref = "thunder", Rarity = 4, Weight = 10, Desc = "KOすると大きな雷が落ちる", Icon = "ko" },
+	{ Id = "b_wings", Name = "メカ ウイング", Kind = "back", Ref = "wings", Rarity = 4, Weight = 10, Desc = "背中に光るメカの羽", Icon = "aura" },
+	{ Id = "b_cape", Name = "ヒーロー マント", Kind = "back", Ref = "cape", Rarity = 4, Weight = 10, Desc = "背中に赤いマント", Icon = "aura" },
+	{ Id = "b_jet", Name = "ジェット パック", Kind = "back", Ref = "jet", Rarity = 4, Weight = 10, Desc = "背中から炎がふき出す", Icon = "aura" },
 	-- ★3（合計 30%）
-	{ Id = "h_star", Name = "スター ヒット", Kind = "hit", Ref = "star", Rarity = 3, Weight = 50, Desc = "当てると 星が とびちる", Icon = "star" },
-	{ Id = "h_heart", Name = "ハート ヒット", Kind = "hit", Ref = "heart", Rarity = 3, Weight = 50, Desc = "当てると ハートが とびちる", Icon = "star" },
-	{ Id = "h_sakura", Name = "さくら ヒット", Kind = "hit", Ref = "sakura", Rarity = 3, Weight = 50, Desc = "当てると さくらが まう", Icon = "star" },
-	{ Id = "t_rainbow", Name = "にじの きせき", Kind = "trail", Ref = "rainbow", Rarity = 3, Weight = 40, Desc = "うごくと にじが のこる", Icon = "star2" },
-	{ Id = "c_helmet", Name = "ミュータント ヘルメット", Kind = "hat", Ref = "helmet", Rarity = 3, Weight = 40, Desc = "トゲトゲの ヘルメット", Icon = "goggles" },
-	{ Id = "c_mask", Name = "ヒーロー マスク", Kind = "hat", Ref = "mask", Rarity = 3, Weight = 40, Desc = "目もとを かくす マスク", Icon = "goggles" },
-	{ Id = "n_ace", Name = "称号「エース」", Kind = "title", Ref = "エース", Rarity = 3, Weight = 10, Desc = "名前の 上に 称号が 出る", Icon = "medal" },
-	{ Id = "n_king", Name = "称号「ラボの王」", Kind = "title", Ref = "ラボの王", Rarity = 3, Weight = 10, Desc = "名前の 上に 称号が 出る", Icon = "medal" },
-	{ Id = "n_lucky", Name = "称号「ラッキー」", Kind = "title", Ref = "ラッキー", Rarity = 3, Weight = 10, Desc = "名前の 上に 称号が 出る", Icon = "medal" },
+	{ Id = "h_star", Name = "スター ヒット", Kind = "hit", Ref = "star", Rarity = 3, Weight = 50, Desc = "当てると星が飛びちる", Icon = "star" },
+	{ Id = "h_heart", Name = "ハート ヒット", Kind = "hit", Ref = "heart", Rarity = 3, Weight = 50, Desc = "当てるとハートが飛びちる", Icon = "star" },
+	{ Id = "h_sakura", Name = "さくらヒット", Kind = "hit", Ref = "sakura", Rarity = 3, Weight = 50, Desc = "当てると さくらが舞う", Icon = "star" },
+	{ Id = "t_rainbow", Name = "にじの軌跡", Kind = "trail", Ref = "rainbow", Rarity = 3, Weight = 40, Desc = "動くと にじが残る", Icon = "star2" },
+	{ Id = "c_helmet", Name = "ミュータント ヘルメット", Kind = "hat", Ref = "helmet", Rarity = 3, Weight = 40, Desc = "トゲトゲのヘルメット", Icon = "goggles" },
+	{ Id = "c_mask", Name = "ヒーロー マスク", Kind = "hat", Ref = "mask", Rarity = 3, Weight = 40, Desc = "目もとをかくすマスク", Icon = "goggles" },
+	{ Id = "n_ace", Name = "称号「エース」", Kind = "title", Ref = "エース", Rarity = 3, Weight = 10, Desc = "名前の上に称号が出る", Icon = "medal" },
+	{ Id = "n_king", Name = "称号「ラボの王」", Kind = "title", Ref = "ラボの王", Rarity = 3, Weight = 10, Desc = "名前の上に称号が出る", Icon = "medal" },
+	{ Id = "n_lucky", Name = "称号「ラッキー」", Kind = "title", Ref = "ラッキー", Rarity = 3, Weight = 10, Desc = "名前の上に称号が出る", Icon = "medal" },
 	-- ★2（合計 55%）
-	{ Id = "m_20", Name = "コイン 20", Kind = "coins", Amount = 20, Rarity = 2, Weight = 250, Desc = "コインが もらえる", Icon = "coins" },
-	{ Id = "m_40", Name = "コイン 40", Kind = "coins", Amount = 40, Rarity = 2, Weight = 180, Desc = "コインが もらえる", Icon = "coins" },
-	{ Id = "m_100", Name = "コイン 100", Kind = "coins", Amount = 100, Rarity = 2, Weight = 70, Desc = "コインが もらえる", Icon = "coins" },
-	{ Id = "g_badge", Name = "ラボ バッジ", Kind = "badge", Ref = "lab", Rarity = 2, Weight = 50, Desc = "名前の 横に バッジが つく", Icon = "flag" },
+	{ Id = "m_20", Name = "コイン 20", Kind = "coins", Amount = 20, Rarity = 2, Weight = 250, Desc = "コインがもらえる", Icon = "coins" },
+	{ Id = "m_40", Name = "コイン 40", Kind = "coins", Amount = 40, Rarity = 2, Weight = 180, Desc = "コインがもらえる", Icon = "coins" },
+	{ Id = "m_100", Name = "コイン 100", Kind = "coins", Amount = 100, Rarity = 2, Weight = 70, Desc = "コインがもらえる", Icon = "coins" },
+	{ Id = "g_badge", Name = "ラボ バッジ", Kind = "badge", Ref = "lab", Rarity = 2, Weight = 50, Desc = "名前の横にバッジがつく", Icon = "flag" },
 } :: { Item }
 
 -- ピックアップ（画面の 大きな 絵）
@@ -58,7 +58,7 @@ GachaConfig.Pickup = { "j_galaxy", "j_shadow" }
 
 -- そうびの わく
 GachaConfig.Slots = { "back", "hat", "hit", "ko", "trail", "title", "badge" }
-GachaConfig.SlotName = { back = "せなか", hat = "あたま", hit = "ヒット", ko = "KO演出", trail = "きせき", title = "称号", badge = "バッジ" }
+GachaConfig.SlotName = { back = "背中", hat = "頭", hit = "ヒット", ko = "KO演出", trail = "軌跡", title = "称号", badge = "バッジ" }
 
 local byId: { [string]: Item } = {}
 local total = 0

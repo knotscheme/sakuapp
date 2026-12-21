@@ -6,11 +6,11 @@ local QuestConfig = {}
 export type Quest = { Id: string, Kind: string, Goal: number, Name: string, Reward: number }
 
 QuestConfig.Kinds = {
-	{ Kind = "Matches", Icon = "match", Label = "しあいに でる" },
-	{ Kind = "Wins", Icon = "win", Label = "1位に なる" },
-	{ Kind = "KOs", Icon = "ko", Label = "KO する" },
-	{ Kind = "Story", Icon = "story", Label = "ストーリーを すすめる" },
-	{ Kind = "Jobs", Icon = "jobs", Label = "ミュータントを あつめる" },
+	{ Kind = "Matches", Icon = "match", Label = "試合に出る" },
+	{ Kind = "Wins", Icon = "win", Label = "1位になる" },
+	{ Kind = "KOs", Icon = "ko", Label = "KOする" },
+	{ Kind = "Story", Icon = "story", Label = "ストーリーを進める" },
+	{ Kind = "Jobs", Icon = "jobs", Label = "ミュータントを集める" },
 }
 
 local TIERS: { [string]: { { number } } } = {

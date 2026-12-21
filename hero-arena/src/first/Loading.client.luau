@@ -51,11 +51,11 @@ new("UIGradient", { Color = ColorSequence.new(Color3.fromRGB(160, 70, 255), Colo
 local txt = new("TextLabel", { Size = UDim2.new(0.5, 0, 0, 34), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -66), BackgroundTransparency = 1, Text = "LOADING", Font = Enum.Font.Bangers, TextScaled = true, TextColor3 = Color3.fromRGB(255, 230, 40) }, bg)
 new("UIStroke", { Thickness = 3, Color = INK }, txt)
 local tips = {
-	"こうげきボタン れんだで 3だん コンボ！",
-	"スティックを はじいて すぐ こうげきで スマッシュ！",
-	"% が 高いほど 遠くへ ふっとぶ",
-	"空中で こうげきすると ピタッと 止まれる",
-	"ゲージが MAX で 奥義！",
+	"攻撃ボタン連打で3段コンボ！",
+	"スティックをはじいて すぐ攻撃でスマッシュ！",
+	"%が高いほど遠くへふっとぶ",
+	"空中で攻撃するとピタッと止まれる",
+	"ゲージがMAXで奥義！",
 }
 local tip = new("TextLabel", { Size = UDim2.new(0.7, 0, 0, 24), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -10), BackgroundTransparency = 1, Text = tips[math.random(1, #tips)], Font = Enum.Font.GothamBold, TextScaled = true, TextColor3 = Color3.new(1, 1, 1) }, bg)
 new("UIStroke", { Thickness = 2, Color = INK }, tip)

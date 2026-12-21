@@ -51,7 +51,7 @@ function RaidUI:_buildWindow()
 	local tag = new("Frame", { Size = UDim2.fromOffset(130, 30), Position = UDim2.fromOffset(-8, -10), BackgroundColor3 = RED, Rotation = -6, ZIndex = 45 }, key)
 	corner(tag, 8)
 	stroke(tag, 3)
-	label(tag, { Size = UDim2.fromScale(1, 1), Text = "きょうの ボス", ZIndex = 46 })
+	label(tag, { Size = UDim2.fromScale(1, 1), Text = "今日のボス", ZIndex = 46 })
 	local gim = new("Frame", { Size = UDim2.fromOffset(320, 78), Position = UDim2.fromOffset(0, 190), BackgroundColor3 = Style.ROW, ZIndex = 42 }, left)
 	corner(gim, 10)
 	stroke(gim, 3)
@@ -61,7 +61,7 @@ function RaidUI:_buildWindow()
 	local nx = new("Frame", { Size = UDim2.fromOffset(320, 76), Position = UDim2.fromOffset(0, 278), BackgroundColor3 = rgb(30, 18, 50), ZIndex = 42 }, left)
 	corner(nx, 10)
 	stroke(nx, 3)
-	label(nx, { Size = UDim2.new(1, -90, 0, 22), Position = UDim2.fromOffset(10, 6), Text = "つぎの ボスまで", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
+	label(nx, { Size = UDim2.new(1, -90, 0, 22), Position = UDim2.fromOffset(10, 6), Text = "次のボスまで", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
 	self.leftTime = label(nx, { Size = UDim2.new(1, -90, 0, 38), Position = UDim2.fromOffset(10, 30), Text = "0:00:00", Font = EN, TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
 	self.nextFace = image(nx, "", { Size = UDim2.fromOffset(60, 60), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), ZIndex = 43, ImageTransparency = 0.15 })
 	self.nextName = label(nx, { Size = UDim2.fromOffset(90, 16), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -2, 1, -2), Text = "", ZIndex = 44, TextColor3 = rgb(200, 190, 230) })
@@ -73,7 +73,7 @@ function RaidUI:_buildWindow()
 	stroke(md, 3)
 	image(md, Art.Raid.Medal, { Size = UDim2.fromOffset(50, 50), Position = UDim2.fromOffset(6, 5), ZIndex = 43 })
 	self.medals = label(md, { Size = UDim2.new(0.45, -60, 0, 40), Position = UDim2.fromOffset(60, 10), Text = "0", Font = EN, TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
-	local ex = button(md, "メダル こうかん", Style.PURPLE, { Size = UDim2.new(0.5, 0, 0, 44), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), ZIndex = 43 })
+	local ex = button(md, "メダル交換", Style.PURPLE, { Size = UDim2.new(0.5, 0, 0, 44), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), ZIndex = 43 })
 	ex.Activated:Connect(function()
 		ui.ctx.fx:play("click")
 		ui:openShop()
@@ -93,10 +93,10 @@ function RaidUI:_buildWindow()
 		stroke(p, 2)
 		table.insert(self.pips, p)
 	end
-	self.weekReward = label(wk, { Size = UDim2.new(1, -16, 0, 20), Position = UDim2.fromOffset(8, 60), Text = ("5日 クリアで +%d コイン ＋ %d メダル"):format(RaidConfig.Reward.WeekCoins, RaidConfig.Reward.WeekMedals), TextColor3 = rgb(210, 200, 240), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
+	self.weekReward = label(wk, { Size = UDim2.new(1, -16, 0, 20), Position = UDim2.fromOffset(8, 60), Text = ("5日クリアで +%dコイン ＋ %dメダル"):format(RaidConfig.Reward.WeekCoins, RaidConfig.Reward.WeekMedals), TextColor3 = rgb(210, 200, 240), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
 	self.best = label(right, { Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromOffset(0, 214), Text = "", TextColor3 = rgb(220, 210, 255), ZIndex = 42 })
-	self.qText = label(right, { Size = UDim2.new(1, 0, 0, 26), Position = UDim2.fromOffset(0, 244), Text = "4人まで いっしょに いどめる（たりない ぶんは NPC）", Font = JP2, TextColor3 = rgb(200, 255, 200), ZIndex = 42 })
-	local go = button(right, "レイドに いどむ！", RED, { Size = UDim2.new(1, 0, 0, 72), Position = UDim2.new(0, 0, 1, -76), ZIndex = 42 })
+	self.qText = label(right, { Size = UDim2.new(1, 0, 0, 26), Position = UDim2.fromOffset(0, 244), Text = "4人まで いっしょに挑める（足りない分はNPC）", Font = JP2, TextColor3 = rgb(200, 255, 200), ZIndex = 42 })
+	local go = button(right, "レイドに挑む！", RED, { Size = UDim2.new(1, 0, 0, 72), Position = UDim2.new(0, 0, 1, -76), ZIndex = 42 })
 	go.Activated:Connect(function()
 		ui.ctx.fx:play("click")
 		self:_toggleJoin()
@@ -127,7 +127,7 @@ function RaidUI:_buildBar()
 	local rage = new("Frame", { Size = UDim2.fromOffset(120, 28), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 4, 0, -6), BackgroundColor3 = rgb(200, 20, 60), Rotation = 6, Visible = false, ZIndex = 16 }, bar)
 	corner(rage, 8)
 	stroke(rage, 3)
-	label(rage, { Size = UDim2.fromScale(1, 1), Text = "ぼうそう！", ZIndex = 17 })
+	label(rage, { Size = UDim2.fromScale(1, 1), Text = "暴走！", ZIndex = 17 })
 	self.barRage = rage
 	self.bar = bar
 	self.barLast = -1
@@ -156,27 +156,27 @@ function RaidUI:refresh(info: any?)
 	self.key.Image = Art.Raid.Key[boss.Id] or ""
 	self.bossName.Text = boss.Name
 	self.bossName.TextColor3 = boss.Color
-	self.bossSub.Text = boss.Sub .. (boss.Enrage and " ・ HP 半分で ぼうそう" or "")
+	self.bossSub.Text = boss.Sub .. (boss.Enrage and " ・ HP半分で暴走" or "")
 	self.gimmick.Text = boss.Gimmick
 	local nb = RaidConfig.Bosses[(table.find(RaidConfig.Bosses, boss) or 1) % #RaidConfig.Bosses + 1]
 	self.nextFace.Image = Art.Raid.Face[nb.Id] or ""
-	self.nextName.Text = "あした：" .. nb.Name
+	self.nextName.Text = "明日：" .. nb.Name
 	local R = RaidConfig.Reward
 	local i = self.info
 	self.medals.Text = tostring(i and i.medals or 0)
 	if i and i.cleared then
-		self.today.Text = "きょうは クリアずみ！ もう一度 いどむと メダルが もらえるよ"
+		self.today.Text = "今日はクリア済み！ もう一度挑むとメダルがもらえるよ"
 		self.today.TextColor3 = rgb(140, 255, 150)
 	else
-		self.today.Text = ("きょうの 初クリア：+%d コイン ＋ %d メダル"):format(R.FirstCoins + R.Clear, R.FirstMedals)
+		self.today.Text = ("今日の初クリア：+%dコイン ＋ %dメダル"):format(R.FirstCoins + R.Clear, R.FirstMedals)
 		self.today.TextColor3 = YELLOW
 	end
 	local wc = i and i.week or 0
-	self.weekTitle.Text = ("週の チャレンジ  %d / %d"):format(math.min(wc, R.WeekGoal), R.WeekGoal) .. ((i and i.weekDone) and "  たっせい！" or "")
+	self.weekTitle.Text = ("週のチャレンジ  %d / %d"):format(math.min(wc, R.WeekGoal), R.WeekGoal) .. ((i and i.weekDone) and "  達成！" or "")
 	for k, p in self.pips do
 		p.BackgroundColor3 = k <= wc and boss.Color or rgb(50, 40, 70)
 	end
-	self.best.Text = (i and i.best ~= "" and i.best) and ("ベスト ひょうか：" .. i.best) or "ひょうかは S・A・B（ダメージ・やられた回数）"
+	self.best.Text = (i and i.best ~= "" and i.best) and ("ベスト評価：" .. i.best) or "評価は S・A・B（ダメージ・やられた回数）"
 	self:_tickQueue()
 	self:tick()
 end
@@ -191,14 +191,14 @@ function RaidUI:_tickQueue()
 	local q = self.queue
 	if q and q.inQueue then
 		local left = q.left and math.max(0, math.ceil(q.left - (os.clock() - self.queueAt))) or nil
-		self.qText.Text = ("なかまを さがしています… %d/%d"):format(q.count or 1, q.size or RaidConfig.Size) .. (left and ("  あと %dびょう"):format(left) or "")
+		self.qText.Text = ("仲間を探しています… %d/%d"):format(q.count or 1, q.size or RaidConfig.Size) .. (left and ("  あと%d秒"):format(left) or "")
 		self.qText.TextColor3 = YELLOW
 		self.go.Text = "やめる"
 		self.go.BackgroundColor3 = GREY
 	else
-		self.qText.Text = "4人まで いっしょに いどめる（たりない ぶんは NPC）"
+		self.qText.Text = "4人まで いっしょに挑める（足りない分はNPC）"
 		self.qText.TextColor3 = rgb(200, 255, 200)
-		self.go.Text = "レイドに いどむ！"
+		self.go.Text = "レイドに挑む！"
 		self.go.BackgroundColor3 = RED
 	end
 end

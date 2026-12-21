@@ -182,12 +182,12 @@ function GachaUI:_buildMain()
 	-- ポッドの 中の「あなたの すがた」
 	local podVp, podCam = viewport(stage, { Position = UDim2.fromScale(0.42, 0.2), Size = UDim2.fromScale(0.16, 0.56), ImageTransparency = 0.08, Ambient = rgb(150, 255, 170) })
 	self.podVp, self.podCam = podVp, podCam
-	local podCap = box(stage, 0.36, 0.79, 0.28, 0.06)
+	local podCap = box(stage, 0.425, 0.78, 0.195, 0.06)
 	self.podCap = txt(podCap, "", { Font = JP, TextColor3 = LIME })
 
 	-- 上：タイトル・コイン・とじる
-	local tbox = box(stage, 0.02, 0.025, 0.34, 0.1)
-	txt(tbox, "MUTANT LAB", { Font = EN, TextColor3 = LIME, TextXAlignment = Enum.TextXAlignment.Left, StrokeT = 4, Rotation = -2 })
+	local tbox = box(stage, 0.38, 0.03, 0.22, 0.09)
+	txt(tbox, "MUTANT LAB", { Font = EN, TextColor3 = LIME, StrokeT = 4, Rotation = -2 })
 	local cb = box(stage, 0.62, 0.035, 0.2, 0.075, { BackgroundTransparency = 0.25, BackgroundColor3 = INK })
 	corner(cb, 12)
 	stroke(cb, 3, GOLD)
@@ -224,7 +224,7 @@ function GachaUI:_buildMain()
 	self.pickTabs = {}
 	for i, id in GachaConfig.Pickup do
 		local it = GachaConfig.get(id)
-		local b = new("ImageButton", { Position = UDim2.fromScale(0.03 + (i - 1) * 0.07, 0.13), Size = UDim2.fromScale(0.06, 0.106), BackgroundColor3 = INK, AutoButtonColor = true, Image = it and Art.Type[it.Ref] or "" }, stage)
+		local b = new("ImageButton", { Position = UDim2.fromScale(0.03 + (i - 1) * 0.07, 0.16), Size = UDim2.fromScale(0.06, 0.106), BackgroundColor3 = INK, AutoButtonColor = true, Image = it and Art.Type[it.Ref] or "" }, stage)
 		corner(b, 40)
 		local st = stroke(b, 3, Color3.new(1, 1, 1))
 		b.Activated:Connect(function()
@@ -250,7 +250,7 @@ function GachaUI:_buildMain()
 	self.pityBtn = new("TextButton", { Position = UDim2.fromScale(0.63, 0.15), Size = UDim2.fromScale(0.35, 0.15), BackgroundColor3 = GOLD, Text = "", Visible = false, AutoButtonColor = true, ZIndex = 3 }, stage)
 	corner(self.pityBtn, 12)
 	stroke(self.pityBtn, 4)
-	txt(self.pityBtn, "天井！ ★5 を えらんで もらう", { Font = JP, ZIndex = 4 })
+	txt(self.pityBtn, "天井！ ★5を選んでもらう", { Font = JP, ZIndex = 4 })
 	self.pityBtn.Activated:Connect(function()
 		self:openPity()
 	end)
@@ -263,7 +263,7 @@ function GachaUI:_buildMain()
 		new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), rgb(170, 170, 190)) }, b)
 		return b
 	end
-	self.freeBtn = bigBtn(0.63, 0.33, 0.35, 0.13, GOLD)
+	self.freeBtn = bigBtn(0.63, 0.32, 0.35, 0.11, GOLD)
 	local fb = box(self.freeBtn, 0.04, 0.08, 0.92, 0.84)
 	self.freeText = txt(fb, "", { Font = JP, TextColor3 = Color3.new(1, 1, 1), StrokeT = 3 })
 	self.freeBtn.Activated:Connect(function()
@@ -272,7 +272,7 @@ function GachaUI:_buildMain()
 	self.oneBtn = bigBtn(0.63, 0.49, 0.165, 0.19, rgb(70, 150, 255))
 	do
 		local a = box(self.oneBtn, 0.05, 0.06, 0.9, 0.48)
-		txt(a, "1回 ひく", { Font = JP, StrokeT = 3 })
+		txt(a, "1回引く", { Font = JP, StrokeT = 3 })
 		local b = box(self.oneBtn, 0.12, 0.56, 0.8, 0.36)
 		image(b, Art.Icon.coin, { Size = UDim2.fromScale(0.3, 1), ScaleType = Enum.ScaleType.Fit })
 		local c = box(b, 0.3, 0, 0.7, 1)
@@ -284,13 +284,13 @@ function GachaUI:_buildMain()
 	self.tenBtn = bigBtn(0.815, 0.49, 0.165, 0.19, rgb(190, 80, 255))
 	do
 		local a = box(self.tenBtn, 0.05, 0.06, 0.9, 0.48)
-		txt(a, "10連 ひく", { Font = JP, StrokeT = 3 })
+		txt(a, "10連引く", { Font = JP, StrokeT = 3 })
 		local b = box(self.tenBtn, 0.12, 0.56, 0.8, 0.36)
 		image(b, Art.Icon.coin, { Size = UDim2.fromScale(0.3, 1), ScaleType = Enum.ScaleType.Fit })
 		local c = box(b, 0.3, 0, 0.7, 1)
 		self.tenCost = txt(c, tostring(GachaConfig.Cost.Ten), { Font = EN, TextColor3 = YELLOW })
 		-- リボン
-		local rib = box(self.tenBtn, 0.08, -0.26, 0.84, 0.3, { BackgroundTransparency = 0, BackgroundColor3 = Style.RED, Rotation = 4, ZIndex = 3 })
+		local rib = box(self.tenBtn, 0.1, -0.2, 0.8, 0.24, { BackgroundTransparency = 0, BackgroundColor3 = Style.RED, Rotation = 4, ZIndex = 3 })
 		corner(rib, 8)
 		stroke(rib, 2)
 		self.tenRibbon = txt(rib, "", { Font = JP, ZIndex = 4, StrokeT = 2 })
@@ -299,23 +299,24 @@ function GachaUI:_buildMain()
 		self:pull("ten")
 	end)
 	local note = box(stage, 0.63, 0.69, 0.35, 0.05)
-	txt(note, "10連は ★3 いじょうが 1つ かならず 出る", { Font = JP2, TextColor3 = rgb(220, 220, 240), StrokeT = 1.5 })
+	txt(note, "10連は★3以上が1つ必ず出る", { Font = JP2, TextColor3 = rgb(220, 220, 240), StrokeT = 1.5 })
 
 	-- 下の タブ
 	local tabs = box(stage, 0.63, 0.76, 0.35, 0.1)
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0.02, 0), SortOrder = Enum.SortOrder.LayoutOrder }, tabs)
-	for i, t in { { "確率", "odds" }, { "コレクション", "coll" }, { "りれき", "hist" } } do
+	for i, t in { { "確率", "odds" }, { "コレクション", "coll" }, { "履歴", "hist" } } do
 		local b = new("TextButton", { Size = UDim2.fromScale(0.32, 1), BackgroundColor3 = rgb(45, 35, 70), Text = "", LayoutOrder = i, AutoButtonColor = true }, tabs)
 		corner(b, 10)
 		stroke(b, 3)
-		txt(b, t[1], { Font = JP })
+		local tb = box(b, 0.08, 0.14, 0.84, 0.72)
+		txt(tb, t[1], { Font = JP, TextWrapped = false })
 		b.Activated:Connect(function()
 			self.ctx.fx:play("click")
 			self:openSub(t[2])
 		end)
 	end
 	local legal = box(stage, 0.63, 0.88, 0.35, 0.05)
-	txt(legal, "コインだけで ひけます（Robux では 買えません）", { Font = JP2, TextColor3 = rgb(170, 170, 200), StrokeT = 1 })
+	txt(legal, "コインだけで引けます（Robuxでは買えません）", { Font = JP2, TextColor3 = rgb(170, 170, 200), StrokeT = 1 })
 end
 
 function GachaUI:setPick(i: number)
@@ -343,7 +344,7 @@ function GachaUI:setPick(i: number)
 	end
 	-- ポッドの 中の じぶん
 	self.podModel = placeAvatar(self.podVp, self.podCam, it.Ref)
-	self.podCap.Text = ("あなたが %s に なると…"):format(it.Name)
+	self.podCap.Text = ("あなたが%sになると…"):format(it.Name)
 end
 
 function GachaUI:refresh()
@@ -353,16 +354,16 @@ function GachaUI:refresh()
 	self.coinText.Text = tostring(coins)
 	local pity = g.Pity or 0
 	local left = math.max(0, GachaConfig.Pity - pity)
-	self.pityText.Text = left > 0 and ("天井まで あと %d回（★5 が えらべる）"):format(left) or "天井に とうたつ！"
+	self.pityText.Text = left > 0 and ("天井まで あと%d回（★5が選べる）"):format(left) or "天井に到達！"
 	self.pityFill.Size = UDim2.fromScale(math.clamp(pity / GachaConfig.Pity, 0, 1), 1)
 	self.pityBtn.Visible = left == 0
 	local freeOk = g.FreeDay ~= prof.GachaDay
 	self.freeOk = freeOk
-	self.freeText.Text = freeOk and "1日1回 むりょうで ひく！" or "むりょうは また あした"
+	self.freeText.Text = freeOk and "1日1回 無料で引く！" or "無料は また明日"
 	self.freeBtn.BackgroundColor3 = freeOk and GOLD or rgb(90, 90, 110)
 	local tenCost = g.FirstTen and GachaConfig.Cost.Ten or GachaConfig.Cost.FirstTen
 	self.tenCost.Text = tostring(tenCost)
-	self.tenRibbon.Text = g.FirstTen and "★3以上 確定" or "初回 はんがく！"
+	self.tenRibbon.Text = g.FirstTen and "★3以上 確定" or "初回半額！"
 	self.oneBtn.BackgroundColor3 = coins >= GachaConfig.Cost.One and rgb(70, 150, 255) or rgb(80, 80, 100)
 	self.tenBtn.BackgroundColor3 = coins >= tenCost and rgb(190, 80, 255) or rgb(80, 80, 100)
 	if self.sub and self.sub.Visible and self.subKind then
@@ -428,7 +429,7 @@ function GachaUI:_step()
 end
 
 ----------------------------------------------------------------- ひく
-local ERR = { NO_COINS = "コインが たりないよ", FREE_USED = "むりょうは また あした！", LOADING = "よみこみ中…", NOT_YET = "まだ 天井じゃないよ" }
+local ERR = { NO_COINS = "コインが足りないよ", FREE_USED = "無料は また明日！", LOADING = "読みこみ中…", NOT_YET = "まだ天井じゃないよ" }
 
 function GachaUI:pull(mode: string)
 	if self.busy then
@@ -443,7 +444,7 @@ function GachaUI:pull(mode: string)
 	end
 	if (prof.Coins or 0) < cost then
 		self.ctx.fx:play("click", 0.6)
-		self.ui:notice("コインが たりないよ（しあいや クエストで ためよう）", Art.Icon.coin)
+		self.ui:notice("コインが足りないよ（試合やクエストでためよう）", Art.Icon.coin)
 		return
 	end
 	self.busy = true
@@ -491,7 +492,7 @@ function GachaUI:_buildShow()
 	local wb = box(warnBar, 0.1, 0.05, 0.8, 0.6)
 	txt(wb, "!! WARNING !!", { Font = EN, TextColor3 = rgb(255, 60, 60), ZIndex = 57, StrokeC = rgb(255, 230, 0) })
 	local wb2 = box(warnBar, 0.1, 0.6, 0.8, 0.36)
-	txt(wb2, "みかくにんの 変異体を 検知！", { Font = JP, TextColor3 = rgb(255, 230, 0), ZIndex = 57 })
+	txt(wb2, "未確認の変異体を検知！", { Font = JP, TextColor3 = rgb(255, 230, 0), ZIndex = 57 })
 	-- しろい フラッシュ
 	self.flash = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, ZIndex = 60 }, show)
 
@@ -507,7 +508,7 @@ function GachaUI:_buildShow()
 	local hv, hc = viewport(hero, { Position = UDim2.fromScale(0.62, 0.1), Size = UDim2.fromScale(0.34, 0.56), ZIndex = 62 })
 	self.heroVp, self.heroCam = hv, hc
 	local hcap = box(hero, 0.62, 0.64, 0.34, 0.06)
-	txt(hcap, "▲ あなたの すがた", { Font = JP2, TextColor3 = rgb(220, 220, 240), ZIndex = 63, StrokeT = 1.5 })
+	txt(hcap, "▲ あなたの姿", { Font = JP2, TextColor3 = rgb(220, 220, 240), ZIndex = 63, StrokeT = 1.5 })
 	local hplate = box(hero, 0.56, 0.71, 0.42, 0.22, { BackgroundTransparency = 0.1, BackgroundColor3 = INK, Rotation = -2, ZIndex = 63 })
 	corner(hplate, 14)
 	stroke(hplate, 5, GOLD)
@@ -726,7 +727,7 @@ function GachaUI:_hero(r: any)
 	end
 	self.showRays.Visible = true
 	self.heroName.Text = it.Name
-	self.heroLine.Text = r.metal and "メタリック カラーが ひらいた！" or (r.new and ("あなたは %s に 変異した！"):format(it.Name) or ("+%d コイン"):format(r.refund or 0))
+	self.heroLine.Text = r.metal and "メタリックカラーが開いた！" or (r.new and ("あなたは%sに変異した！"):format(it.Name) or ("+%d コイン"):format(r.refund or 0))
 	self.heroNewBox.Visible = r.new == true or r.metal == true
 	self.heroNewTxt.Text = r.metal and "METAL!" or "NEW!"
 	self.showModel = placeAvatar(self.heroVp, self.heroCam, it.Ref)
@@ -886,7 +887,7 @@ function GachaUI:_clearSub()
 	end
 end
 
-local KIND_NAME = { job = "ミュータント", aura = "オーラ", ko = "KO演出", back = "せなか", hit = "ヒット", trail = "きせき", hat = "あたま", title = "称号", coins = "コイン", badge = "バッジ" }
+local KIND_NAME = { job = "ミュータント", aura = "オーラ", ko = "KO演出", back = "背中", hit = "ヒット", trail = "軌跡", hat = "頭", title = "称号", coins = "コイン", badge = "バッジ" }
 
 function GachaUI:openSub(kind: string)
 	self.subKind = kind
@@ -900,7 +901,7 @@ function GachaUI:openSub(kind: string)
 	local h = self.subList.AbsoluteSize.Y
 	local rowH = math.max(36, math.floor(h / 9))
 	if kind == "odds" then
-		self.subTitle.Text = "ていきょう わりあい（確率）"
+		self.subTitle.Text = "提供割合（確率）"
 		new("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, list)
 		local order = 0
 		for r = 5, 2, -1 do
@@ -922,9 +923,9 @@ function GachaUI:openSub(kind: string)
 		end
 		order += 1
 		local note = new("Frame", { Size = UDim2.new(1, -10, 0, rowH * 2), BackgroundTransparency = 1, LayoutOrder = order, ZIndex = 31 }, list)
-		txt(note, ("10連は さいごの 1回が ★3 いじょう ほしょう。\n★5 が %d回 出ないと、すきな ★5 を えらんで もらえる（天井）。"):format(GachaConfig.Pity), { Font = JP2, TextWrapped = true, TextScaled = true, ZIndex = 32, StrokeT = 1 })
+		txt(note, ("10連は最後の1回が★3以上を保証。\n★5が%d回出ないと、好きな★5を選んでもらえる（天井）。"):format(GachaConfig.Pity), { Font = JP2, TextWrapped = true, TextScaled = true, ZIndex = 32, StrokeT = 1 })
 	elseif kind == "hist" then
-		self.subTitle.Text = "りれき（さいきん 30回）"
+		self.subTitle.Text = "履歴（最近30回）"
 		new("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, list)
 		for i, hst in g.Hist or {} do
 			local it = GachaConfig.get(hst.id)
@@ -940,10 +941,10 @@ function GachaUI:openSub(kind: string)
 		end
 		if #(g.Hist or {}) == 0 then
 			local e = new("Frame", { Size = UDim2.new(1, -10, 0, rowH), BackgroundTransparency = 1, ZIndex = 31 }, list)
-			txt(e, "まだ ひいて いないよ", { Font = JP2, ZIndex = 32 })
+			txt(e, "まだ引いていないよ", { Font = JP2, ZIndex = 32 })
 		end
 	elseif kind == "pity" then
-		self.subTitle.Text = "天井！ すきな ★5 を えらぼう"
+		self.subTitle.Text = "天井！ 好きな★5を選ぼう"
 		new("UIGridLayout", { CellSize = UDim2.new(0.48, 0, 0, math.floor(h * 0.95)), CellPadding = UDim2.fromScale(0.03, 0), SortOrder = Enum.SortOrder.LayoutOrder }, list)
 		for i, id in GachaConfig.Pickup do
 			local it = GachaConfig.get(id)
@@ -953,7 +954,7 @@ function GachaUI:openSub(kind: string)
 				stroke(c, 4, GOLD)
 				image(c, Art.Char[it.Ref] or "", { Size = UDim2.fromScale(0.9, 0.72), Position = UDim2.fromScale(0.05, 0.03), ZIndex = 32 })
 				local n = box(c, 0.05, 0.76, 0.9, 0.2, { ZIndex = 32 })
-				txt(n, it.Name .. " を もらう", { Font = JP, ZIndex = 33 })
+				txt(n, it.Name .. " をもらう", { Font = JP, ZIndex = 33 })
 				c.Activated:Connect(function()
 					if self.busy then
 						return
@@ -1002,10 +1003,10 @@ function GachaUI:openSub(kind: string)
 					local s = box(c, 0.05, 0.6, 0.9, 0.13, { ZIndex = 32 })
 					txt(s, stars(r), { Font = JP, TextColor3 = GachaConfig.Rarity[r].Color, ZIndex = 33, StrokeT = 1 })
 					local n = box(c, 0.04, 0.73, 0.92, 0.24, { ZIndex = 32 })
-					txt(n, has and (on and "そうび中" or it.Name) or "？？？", { Font = JP2, TextWrapped = true, ZIndex = 33, StrokeT = 1.5, TextColor3 = on and YELLOW or Color3.new(1, 1, 1) })
+					txt(n, has and (on and "装備中" or it.Name) or "？？？", { Font = JP2, TextWrapped = true, ZIndex = 33, StrokeT = 1.5, TextColor3 = on and YELLOW or Color3.new(1, 1, 1) })
 					c.Activated:Connect(function()
 						if not has then
-							self.ui:notice("ガチャで 手に入るよ", Art.UI.ic.dna)
+							self.ui:notice("ガチャで手に入るよ", Art.UI.ic.dna)
 							return
 						end
 						self.ctx.fx:play("click")
@@ -1048,7 +1049,7 @@ function GachaUI:news(info: any)
 		return
 	end
 	self.newsIcon.Image = Art.Type[it.Ref] or ""
-	self.newsText.Text = ("%s が %s に 変異した！ ★5"):format(tostring(info.name), it.Name)
+	self.newsText.Text = ("%sが%sに変異した！ ★5"):format(tostring(info.name), it.Name)
 	self.newsFrame.Position = UDim2.new(0.5, 0, 0, -120)
 	tween(self.newsFrame, 0.4, { Position = UDim2.new(0.5, 0, 0, 70) }, Enum.EasingStyle.Back)
 	self.ctx.fx:play("ko", 1.2, 0.5)

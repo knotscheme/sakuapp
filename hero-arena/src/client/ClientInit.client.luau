@@ -106,7 +106,7 @@ function ctx:selectJob(id: string)
 		applyProfile(res.profile)
 		local jc = JobConfig.get(id)
 		if jc then
-			ui:notice(jc.Name .. " に 変異！")
+			ui:notice(jc.Name .. " に変異！")
 		end
 	end
 end
@@ -121,14 +121,14 @@ end
 function ctx:roomCreate(id: number, stageId: string, max: number, bots: boolean)
 	if call("RoomCreate", id, stageId, max, bots).ok then
 		ui:closeAll()
-		ui:notice(("ROOM %d を つくったよ！ 友だちを まとう"):format(id), Art.UI.ic.door)
+		ui:notice(("ROOM %d を作ったよ！ 友だちを待とう"):format(id), Art.UI.ic.door)
 	end
 end
 
 function ctx:roomJoin(id: number)
 	if call("RoomJoin", id).ok then
 		ui:closeAll()
-		ui:notice(("ROOM %d に 入った！「じゅんび OK」を おしてね"):format(id), Art.UI.ic.door)
+		ui:notice(("ROOM %d に入った！「準備OK」を押してね"):format(id), Art.UI.ic.door)
 	end
 end
 
@@ -136,7 +136,7 @@ function ctx:claimQuest(id: string)
 	local res = call("ClaimQuest", id)
 	if res.ok then
 		applyProfile(res.profile)
-		ui:notice(("ほうしゅう コイン +%d"):format(res.reward or 0), Art.UI.ic.gift)
+		ui:notice(("報酬コイン +%d"):format(res.reward or 0), Art.UI.ic.gift)
 		ctx.fx:play("cheer", 1.2, 0.6)
 	end
 end
@@ -202,7 +202,7 @@ function ctx:buyAura(id: string)
 	if res.ok then
 		applyProfile(res.profile)
 		ctx.fx:play("cheer", 1.2, 0.5)
-		ui:notice("オーラを ゲット！", Art.UI.ic.aura)
+		ui:notice("オーラをゲット！", Art.UI.ic.aura)
 		if ui.raidWin.Visible then
 			ui.raid:refresh(ctx:raidInfo())
 		end
@@ -223,7 +223,7 @@ function ctx:raidJoin(on: boolean)
 	local res = call("RaidJoin", on)
 	if res.ok and on then
 		ctx.fx:play("countdown", 1.3)
-		ui:notice("レイドの なかまを さがしています…", Art.Raid.Gate)
+		ui:notice("レイドの仲間を探しています…", Art.Raid.Gate)
 	end
 	return res
 end
@@ -249,7 +249,7 @@ net:on("RaidFx", function(info: any)
 	elseif info.kind == "enrage" then
 		RaidFX.enrage(m, info.boss)
 		ctx.fx.shake = math.max(ctx.fx.shake, 1.4)
-		ui:bigText("ぼうそう！", Color3.fromRGB(255, 60, 80), 1.4)
+		ui:bigText("暴走！", Color3.fromRGB(255, 60, 80), 1.4)
 		ctx.fx:play("heavy", 0.5)
 	elseif info.kind == "down" then
 		RaidFX.down(m, info.boss)
@@ -339,11 +339,11 @@ function ctx:updateGates(list: { any })
 		if g then
 			if g.label then
 				if r.state == "Empty" then
-					g.label.Text = ("ROOM %d\nあき"):format(r.id)
+					g.label.Text = ("ROOM %d\n空き"):format(r.id)
 				elseif r.state == "InMatch" then
-					g.label.Text = ("ROOM %d\nたいせん中"):format(r.id)
+					g.label.Text = ("ROOM %d\n対戦中"):format(r.id)
 				else
-					g.label.Text = ("ROOM %d\nぼしゅう中 %d/%d"):format(r.id, r.count, r.max)
+					g.label.Text = ("ROOM %d\n募集中 %d/%d"):format(r.id, r.count, r.max)
 				end
 			end
 			if g.portal then
@@ -425,6 +425,10 @@ task.spawn(function()
 			local rp = workspace:FindFirstChild("RaidPortal", true)
 			if rp and rp:IsA("BasePart") and math.abs(root.Position.X - rp.Position.X) < 6 and math.abs(root.Position.Y - rp.Position.Y) < 11 then
 				near = -1
+			end
+			local sp = workspace:FindFirstChild("StoryPortal", true)
+			if sp and sp:IsA("BasePart") and math.abs(root.Position.X - sp.Position.X) < 5.5 and math.abs(root.Position.Y - sp.Position.Y) < 10 then
+				near = -2
 			end
 		end
 		ui:setGatePrompt(near)
