@@ -401,6 +401,118 @@ local function storyGate(f: Folder, base: Vector3)
 	return m
 end
 
+-- スライム・ラッシュの 扉（ぷよぷよの スライムが のった 緑と 紫の 門。看板は キービジュアル）
+local function farmGate(f: Folder, base: Vector3)
+	local m = Instance.new("Model")
+	m.Name = "FarmGate"
+	m.Parent = f
+	local GREEN, PURPLE, DARK, GOLDC = rgb(80, 230, 100), rgb(175, 80, 255), rgb(35, 22, 55), rgb(255, 205, 60)
+	for _, sx in { -1, 1 } do
+		local col = sx < 0 and GREEN or PURPLE
+		deco(part(m, "FarmPost", Vector3.new(1.6, 14, 1.6), CFrame.new(base + Vector3.new(sx * 5, 7, 0)), DARK, Enum.Material.Metal))
+		deco(part(m, "FarmLight", Vector3.new(0.4, 13, 0.4), CFrame.new(base + Vector3.new(sx * 4.1, 7, 0.9)), col, Enum.Material.Neon))
+		-- 柱の 上の スライム（目つき）
+		local blob = deco(part(m, "FarmBlob", Vector3.new(3, 2.4, 3), CFrame.new(base + Vector3.new(sx * 5, 16.4, 0.2)), col, Enum.Material.SmoothPlastic, Enum.PartType.Ball))
+		blob.Transparency = 0.1
+		for ex = -1, 1, 2 do
+			deco(part(m, "FarmEye", Vector3.new(0.4, 0.6, 0.3), CFrame.new(base + Vector3.new(sx * 5 + ex * 0.45, 16.6, 1.6)), rgb(20, 10, 30), Enum.Material.SmoothPlastic, Enum.PartType.Ball))
+		end
+		-- 足もとの 小さい スライム
+		local small = deco(part(m, "FarmBlob", Vector3.new(2, 1.5, 2), CFrame.new(base + Vector3.new(sx * 6.6, 0.75, 1.5)), sx < 0 and PURPLE or GREEN, Enum.Material.SmoothPlastic, Enum.PartType.Ball))
+		small.Transparency = 0.1
+		for ex = -1, 1, 2 do
+			deco(part(m, "FarmEye", Vector3.new(0.28, 0.4, 0.2), CFrame.new(base + Vector3.new(sx * 6.6 + ex * 0.3, 0.9, 2.45)), rgb(20, 10, 30), Enum.Material.SmoothPlastic, Enum.PartType.Ball))
+		end
+	end
+	deco(part(m, "FarmTop", Vector3.new(12, 1.6, 1.8), CFrame.new(base + Vector3.new(0, 14.4, 0)), DARK, Enum.Material.Metal))
+	-- 上から たれる スライム
+	for i = -2, 2 do
+		local d = deco(part(m, "FarmDrip", Vector3.new(1.4, 1.2 + (i % 2) * 1.1, 1.2), CFrame.new(base + Vector3.new(i * 2.2, 13.2 - (i % 2) * 0.5, 0.6)), i % 2 == 0 and GREEN or PURPLE, Enum.Material.SmoothPlastic, Enum.PartType.Ball))
+		d.Transparency = 0.1
+	end
+	local portal = deco(part(m, "FarmPortal", Vector3.new(8.4, 12.6, 0.3), CFrame.new(base + Vector3.new(0, 6.6, -0.2)), rgb(120, 255, 140), Enum.Material.Neon))
+	portal.Transparency = 0.4
+	local l = Instance.new("PointLight")
+	l.Color = rgb(140, 255, 140)
+	l.Range = 20
+	l.Brightness = 2
+	l.Parent = portal
+	-- コインの きらきら
+	local sp = Instance.new("ParticleEmitter")
+	sp.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	sp.Color = ColorSequence.new(GOLDC)
+	sp.LightEmission = 0.9
+	sp.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.45), NumberSequenceKeypoint.new(1, 0) })
+	sp.Lifetime = NumberRange.new(1.2, 1.8)
+	sp.Speed = NumberRange.new(1, 2.5)
+	sp.Rate = 10
+	sp.EmissionDirection = Enum.NormalId.Back
+	sp.Parent = portal
+	-- 足もとの コインの 山
+	for i = 1, 7 do
+		local x = (i - 4) * 0.9
+		local c = deco(part(m, "FarmCoin", Vector3.new(0.25, 1.2, 1.2), CFrame.new(base + Vector3.new(x, 0.15 + (i % 3) * 0.22, 2.2 + (i % 2) * 0.4)) * CFrame.Angles(0, 0, math.rad(90 + (i % 3) * 8)), GOLDC, Enum.Material.Neon, Enum.PartType.Cylinder))
+		c.Transparency = 0
+	end
+	-- 看板：わく ＋ キービジュアル ＋ SLIME RUSH の 帯
+	deco(part(m, "FarmFrame", Vector3.new(11.8, 6.9, 0.3), CFrame.new(base + Vector3.new(0, 19.7, -0.3)), GREEN, Enum.Material.Neon))
+	local sign = deco(part(m, "FarmSign", Vector3.new(11.2, 6.3, 0.4), CFrame.new(base + Vector3.new(0, 19.7, 0)), DARK, Enum.Material.SmoothPlastic))
+	local sg = Instance.new("SurfaceGui")
+	sg.Face = Enum.NormalId.Back
+	sg.CanvasSize = Vector2.new(640, 360)
+	sg.LightInfluence = 0
+	sg.Parent = sign
+	local img = Instance.new("ImageLabel")
+	img.Name = "Art"
+	img.Size = UDim2.fromScale(1, 1)
+	img.BackgroundTransparency = 1
+	img.ScaleType = Enum.ScaleType.Crop
+	img.Image = Art.Farm and Art.Farm.Banner or ""
+	img.Parent = sg
+	local band = Instance.new("Frame")
+	band.Size = UDim2.new(1, 0, 0, 175)
+	band.Position = UDim2.new(0, 0, 1, -175)
+	band.BackgroundColor3 = Color3.new(0, 0, 0)
+	band.BorderSizePixel = 0
+	band.Parent = sg
+	local g = Instance.new("UIGradient")
+	g.Rotation = -90
+	g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(0.7, 0.25), NumberSequenceKeypoint.new(1, 1) })
+	g.Parent = band
+	local t = Instance.new("TextLabel")
+	t.Name = "Title"
+	t.Size = UDim2.new(0.9, 0, 0, 112)
+	t.AnchorPoint = Vector2.new(0.5, 1)
+	t.Position = UDim2.new(0.5, 0, 1, -52)
+	t.BackgroundTransparency = 1
+	t.Font = Enum.Font.Bangers
+	t.TextScaled = true
+	t.TextColor3 = rgb(140, 255, 120)
+	t.Text = "SLIME RUSH"
+	t.Rotation = -2
+	t.Parent = sg
+	local st = Instance.new("UIStroke")
+	st.Thickness = 5
+	st.Color = rgb(20, 10, 40)
+	st.Parent = t
+	local jp = Instance.new("TextLabel")
+	jp.Name = "Sub"
+	jp.Size = UDim2.new(0.8, 0, 0, 52)
+	jp.AnchorPoint = Vector2.new(0.5, 1)
+	jp.Position = UDim2.new(0.5, 0, 1, -4)
+	jp.BackgroundTransparency = 1
+	jp.Font = Enum.Font.GothamBlack
+	jp.TextScaled = true
+	jp.TextColor3 = rgb(255, 225, 80)
+	jp.Text = "コインかせぎ"
+	jp.Parent = sg
+	local st2 = Instance.new("UIStroke")
+	st2.Thickness = 4
+	st2.Color = rgb(20, 10, 40)
+	st2.Parent = jp
+	return m
+end
+
 local function tank(f: Folder, at: Vector3, h: number)
 	deco(cyl(f, "TankBase", 2, 7, CFrame.new(at + Vector3.new(0, 1, 0)) * CFrame.Angles(0, 0, math.rad(-90)), rgb(70, 80, 95), Enum.Material.Metal))
 	local g = deco(part(f, "Tank", Vector3.new(h, 5.5, 5.5), CFrame.new(at + Vector3.new(0, 2 + h / 2, 0)) * CFrame.Angles(0, 0, math.rad(90)), rgb(110, 255, 90), Enum.Material.Neon, Enum.PartType.Cylinder))
@@ -458,6 +570,9 @@ function StageService:_theme(f: Folder, center: Vector3, st: any)
 			end
 			if st.RaidGate then
 				raidGate(f, center + Vector3.new(st.RaidGate, 0, -7))
+			end
+			if st.FarmGate then
+				farmGate(f, center + Vector3.new(st.FarmGate, 0, -6))
 			end
 			local sign = deco(part(f, "Sign", Vector3.new(44, 15, 0.6), CFrame.new(center + Vector3.new(0, 38, -24)), rgb(20, 10, 30)))
 			sign.Transparency = 1

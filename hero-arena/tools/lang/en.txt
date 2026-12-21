@@ -726,3 +726,4 @@ J（左クリック）で当てて、相手の%をためよう！ || Hit with J 
 コインかせぎ・4人まで || Coin farming · up to 4
 スライム・ラッシュの仲間を待っています… || Waiting for Slime Rush teammates…
 スライムをたおしてコインを集めよう！ || Defeat slimes and collect coins!
+コインかせぎ || Coin Rush

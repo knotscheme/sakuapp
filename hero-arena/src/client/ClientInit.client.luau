@@ -565,6 +565,10 @@ task.spawn(function()
 			if sp and sp:IsA("BasePart") and math.abs(root.Position.X - sp.Position.X) < 5.5 and math.abs(root.Position.Y - sp.Position.Y) < 10 then
 				near = -2
 			end
+			local fp = workspace:FindFirstChild("FarmPortal", true)
+			if fp and fp:IsA("BasePart") and math.abs(root.Position.X - fp.Position.X) < 5.5 and math.abs(root.Position.Y - fp.Position.Y) < 10 then
+				near = -3
+			end
 		end
 		ui:setGatePrompt(near)
 	end

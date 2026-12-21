@@ -718,6 +718,13 @@ if cctx then
 		assert(cctx.ui.gatePrompt.Visible and cctx.ui.gateKind == "story", "story prompt")
 		cctx.ui:setGatePrompt(nil)
 	end)
+	try("farm gate prompt", function()
+		cctx.ui:setMode("lobby")
+		cctx.ui:closeAll()
+		cctx.ui:setGatePrompt(-3)
+		assert(cctx.ui.gatePrompt.Visible and cctx.ui.gateKind == "farm", "farm prompt")
+		cctx.ui:setGatePrompt(nil)
+	end)
 	try("combo counter", function()
 		cctx.ui:combo(3)
 		local c = cctx.ui.comboUi

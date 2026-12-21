@@ -79,6 +79,16 @@ do
 	local rk = StageConfig.Lobby.Keep[4]
 	check("keep covers raid gate", StageConfig.Lobby.RaidGate - 9 >= rk.X0 and StageConfig.Lobby.RaidGate + 9 <= rk.X1)
 	check("lobby wide", StageConfig.Lobby.Main.W >= 200 and StageConfig.Lobby.Blast.X > StageConfig.Lobby.Main.W / 2 + 40)
+	local fgp = lf and lf:FindFirstChild("FarmPortal", true)
+	check("lobby farm gate", fgp ~= nil and math.abs(fgp.Position.X - (StageConfig.LobbyCenter.X + StageConfig.Lobby.FarmGate)) < 0.1)
+	local fk = StageConfig.Lobby.Keep[6]
+	check("keep covers farm gate", fk and StageConfig.Lobby.FarmGate - 6 >= fk.X0 and StageConfig.Lobby.FarmGate + 6 <= fk.X1)
+	check("farm gate clear of raid", StageConfig.Lobby.FarmGate - 7.5 > StageConfig.Lobby.RaidGate + 8.7)
+	for _, gx in StageConfig.Lobby.Gates do
+		check("farm gate clear of room " .. gx, math.abs(gx - StageConfig.Lobby.FarmGate) > 13)
+	end
+	local fSign = lf and lf:FindFirstChild("FarmSign", true)
+	check("farm sign parts", fSign and fSign:FindFirstChild("Art", true) and fSign:FindFirstChild("Title", true))
 	check("lobby raid gate", rp ~= nil and math.abs(rp.Position.X - (StageConfig.LobbyCenter.X + StageConfig.Lobby.RaidGate)) < 0.1)
 	local nGates = 0
 	for _, d in lf:GetDescendants() do

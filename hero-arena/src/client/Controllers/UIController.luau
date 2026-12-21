@@ -599,6 +599,8 @@ function UI:_buildMenu()
 			self:openRaid()
 		elseif self.gateKind == "story" then
 			self:openStory()
+		elseif self.gateKind == "farm" then
+			self:openFarm()
 		else
 			self:openRooms()
 		end
@@ -1172,6 +1174,15 @@ function UI:setGatePrompt(id: number?)
 		self.gatePrompt.Text = "ストーリー"
 		Style.icon(self.gatePrompt, Art.UI.ic.story)
 		self.gatePrompt.BackgroundColor3 = rgb(40, 110, 220)
+		self.gatePrompt.Visible = true
+		return
+	end
+	-- id = -3 は スライム・ラッシュの 扉
+	if id == -3 and self.mode == "lobby" and not self.farmWin.Visible then
+		self.gateKind = "farm"
+		self.gatePrompt.Text = "スライム・ラッシュ"
+		Style.icon(self.gatePrompt, Art.Farm.Icon)
+		self.gatePrompt.BackgroundColor3 = rgb(140, 60, 230)
 		self.gatePrompt.Visible = true
 		return
 	end
