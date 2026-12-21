@@ -266,6 +266,37 @@ function FighterService:attack(plr: any, key: string, facing: number, seq: numbe
 	if seq <= f.lastSeq then
 		return false, "OLD"
 	end
+	-- タメ攻撃：はじめる（charge）／はなす（release）
+	if key == "release" then
+		if not (f :: any).charge then
+			return false, "NO_CHARGE"
+		end
+		f.lastSeq = seq
+		if facing ~= 0 then
+			f.facing = facing
+		end
+		self:_release(f, now)
+		return true
+	end
+	if key == "charge" then
+		if not JobConfig.move(f.job, "charge") then
+			return false, "BAD_MOVE"
+		end
+		if now < f.busyUntil - L.Grace or now < f.hitstunUntil - L.Grace then
+			return false, "BUSY"
+		end
+		f.lastSeq = seq
+		if facing ~= 0 then
+			f.facing = facing
+		end
+		local fc = f :: any
+		fc.charge = { t0 = now }
+		fc.lastKey = nil
+		f.attack = nil
+		f.busyUntil = now + JobConfig.Charge.Max + 0.5
+		self:_broadcastSwing(f, plr, { id = f.id, job = f.job, key = "chargeStart", facing = f.facing })
+		return true
+	end
 	local mv = JobConfig.move(f.job, key)
 	if not mv then
 		return false, "BAD_MOVE"
@@ -360,6 +391,48 @@ function FighterService:attack(plr: any, key: string, facing: number, seq: numbe
 	return true
 end
 
+-- わざの 見た目を ほかの 人へ
+function FighterService:_broadcastSwing(f: Fighter, except: any, info: any)
+	if not self.net then
+		return
+	end
+	local list = {}
+	for _, p in self:viewers(f.arena) do
+		if p ~= except then
+			table.insert(list, p)
+		end
+	end
+	self.net:fireList(list, "Swing", info)
+end
+
+-- タメを はなす（サーバーが 時間を はかる）
+function FighterService:_release(f: Fighter, now: number)
+	local fc = f :: any
+	local ch = fc.charge
+	if not ch then
+		return
+	end
+	fc.charge = nil
+	local lvl = JobConfig.chargeLevel(now - ch.t0)
+	local mv = JobConfig.chargeMove(f.job, lvl)
+	if not mv then
+		f.busyUntil = now
+		return
+	end
+	f.busyUntil = now + JobConfig.total(mv)
+	fc.lastKey = "charge"
+	fc.lastEnd = f.busyUntil
+	f.attack = { key = "charge", move = mv, t0 = now, facing = f.facing, hit = {} }
+	if f.isBot then
+		local root = self:rootOf(f)
+		if root and mv.Lunge then
+			local v = root.AssemblyLinearVelocity
+			root.AssemblyLinearVelocity = Vector3.new(mv.Lunge * f.facing, math.max(v.Y, 0), 0)
+		end
+	end
+	self:_broadcastSwing(f, f.player, { id = f.id, job = f.job, key = "charge", facing = f.facing, lvl = lvl })
+end
+
 -- エモート（ちょうはつ・スタンプ）。ちょうはつ中は わざが 出せない（すき）
 function FighterService:emote(plr: any, id: string): (boolean, string?)
 	local f = self.byPlayer[plr]
@@ -417,6 +490,9 @@ function FighterService:_timeStop(by: Fighter, dur: number, now: number)
 				end
 				if (f :: any).stopXAt then
 					(f :: any).stopXAt += dur
+				end
+				if (f :: any).charge then
+					(f :: any).charge.t0 += dur
 				end
 			end
 			if f.isBot then
@@ -536,6 +612,7 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 	vic.busyUntil = 0
 	(vic :: any).lastKey = nil
 	vic.attack = nil
+	(vic :: any).charge = nil
 	vic.lastHitBy = att
 	vic.lastHitAt = now
 	local root = self:rootOf(vic)
@@ -660,6 +737,11 @@ function FighterService:step(dt: number)
 				root.CFrame = CFrame.new(Vector3.new(fixed.X, fixed.Y, f.center.Z)) * (root.CFrame - root.Position)
 				root.AssemblyLinearVelocity = lc.v * 0.6
 			end
+		end
+		-- タメ：ながすぎたら じどうで はなす（はなす 合図が とどかなくても すすむ）
+		local ch = (f :: any).charge
+		if ch and now > ch.t0 + JobConfig.Charge.Max + 0.3 then
+			self:_release(f, now)
 		end
 		-- わざの 当たり
 		local a = f.attack

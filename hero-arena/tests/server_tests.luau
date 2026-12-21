@@ -147,6 +147,43 @@ do
 	bu:destroy(x1); bu:destroy(x2)
 end
 
+-- タメ攻撃
+do
+	local netH = RR.fake()
+	local fh = FighterService.new({ net = netH, clock = clock, ping = function() return 0 end })
+	local bh = BotService.new({ fighters = fh, folder = folder, clock = clock })
+	local y1 = bh:create("rock"); local y2 = bh:create("beast")
+	local h1 = fh:add(y1, "rock", 1, c1, st1); local h2 = fh:add(y2, "beast", 1, c1, st1)
+	fh:respawn(h1, 1); fh:respawn(h2, 2); h1.invulnUntil = 0; h2.invulnUntil = 0
+	local r1, r2 = y1.Character.HumanoidRootPart, y2.Character.HumanoidRootPart
+	r1.Anchored = true; r2.Anchored = true
+	local function place() r1.CFrame = CFrame.new(c1 + Vector3.new(0, 3, 0)); r2.CFrame = CFrame.new(c1 + Vector3.new(3, 3, 0)) end
+	place(); T += 2
+	check("beast cannot charge", select(2, fh:attack(y2, "charge", 1, 1)) == "BAD_MOVE")
+	check("release without charge", select(2, fh:attack(y1, "release", 1, 1)) == "NO_CHARGE")
+	check("charge start", fh:attack(y1, "charge", 1, 2) and (h1 :: any).charge ~= nil)
+	check("busy while charging", select(2, fh:attack(y1, "attack", 1, 3)) == "BUSY")
+	for i = 1, 70 do T += 0.016; place(); fh:step(0.016) end
+	check("no hit while charging", h2.pct == 0, h2.pct)
+	check("release", fh:attack(y1, "release", 1, 4) and (h1 :: any).charge == nil and h1.attack and h1.attack.key == "charge")
+	local lvl = h1.attack and h1.attack.move.ChargeLvl or 0
+	for i = 1, 40 do T += 0.016; place(); fh:step(0.016) end
+	local base = JobConfig.move("rock", "charge")
+	check("charged hit stronger", h2.pct > base.Damage and lvl > 0.9, h2.pct .. " lvl " .. lvl)
+	-- じどうで はなす
+	T += 3; h2.pct = 0
+	check("charge start 2", fh:attack(y1, "charge", 1, 5))
+	for i = 1, 140 do T += 0.016; place(); fh:step(0.016) end
+	check("auto release at max", (h1 :: any).charge == nil and h2.pct > 0, h2.pct)
+	-- なぐられたら タメが きえる
+	T += 3; h1.invulnUntil = 0
+	check("charge start 3", fh:attack(y1, "charge", 1, 6))
+	fh:_hit(h2, h1, JobConfig.move("beast", "attack"), r1.Position, -1, T)
+	check("hit cancels charge", (h1 :: any).charge == nil)
+	check("charge move scales", JobConfig.chargeMove("flame", 1).Damage > JobConfig.chargeMove("flame", 0).Damage and JobConfig.chargeMove("beast", 1) == nil)
+	bh:destroy(y1); bh:destroy(y2)
+end
+
 -- れんぞく わざ（1→2→3）
 do
 	local netC = RR.fake()

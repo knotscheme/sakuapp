@@ -907,9 +907,9 @@ function UI:_buildTutorial()
 	self.tutWin = win
 	local ctrl
 	if TOUCH then
-		ctrl = "左の スティックで いどう\nジャンプボタンで ジャンプ（空中で もう1回）\nこうげき／ひっさつボタン（れんだで 3だん）\nスティックを 横に はじいて すぐ こうげきで スマッシュ！\nスティックを 上に たおしながら おすと 上わざ・ふっき"
+		ctrl = "左の スティックで いどう\nジャンプボタンで ジャンプ（空中で もう1回）\nこうげき／ひっさつボタン（れんだで 3だん）\nスティックを 横に はじいて すぐ こうげきで スマッシュ！\nスティックを 上に たおしながら おすと 上わざ・ふっき\nひっさつボタンを ながおし … タメ攻撃（フレイム・ロック・シャドウ）"
 	else
-		ctrl = "A / D … いどう　Space … ジャンプ\nJ・左クリック … こうげき（れんだで 3だん）\nA/D を はじいて すぐ J … スマッシュ\nK・右クリック … ひっさつ\nW を おしながら … 上わざ・ふっき\nS … 足場を おりる"
+		ctrl = "A / D … いどう　Space … ジャンプ\nJ・左クリック … こうげき（れんだで 3だん）\nA/D を はじいて すぐ J … スマッシュ\nK・右クリック … ひっさつ（ながおしで タメ攻撃）\nW を おしながら … 上わざ・ふっき\nS … 足場を おりる"
 	end
 	local pages = {
 		{ img = Art.UI.tutorial[1], head = "当てて % を ためろ！", text = "こうげきを 当てると あいての % が たまる。\n% が 高いほど、遠くへ ふっとぶよ！" },
@@ -1926,6 +1926,19 @@ function UI:_buildTouch()
 				fire()
 			end
 		end)
+		-- はなした（タメ攻撃）
+		local function up()
+			if kind ~= "jump" then
+				self.ctx.fighter:releasePress(kind)
+			end
+		end
+		b.MouseButton1Up:Connect(up)
+		b.InputEnded:Connect(function(io)
+			if io.UserInputType == Enum.UserInputType.Touch then
+				up()
+			end
+		end)
+		b.MouseLeave:Connect(up)
 		return b
 	end
 	-- ならび：右下 ジャンプ、その左 こうげき、上に わざ・奥義（かさならない）

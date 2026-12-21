@@ -113,6 +113,8 @@ function FC:_bindInput()
 		return function(_, st: Enum.UserInputState)
 			if st == Enum.UserInputState.Begin then
 				self:press(key)
+			elseif st == Enum.UserInputState.End or st == Enum.UserInputState.Cancel then
+				self:releasePress(key)
 			end
 			return Enum.ContextActionResult.Pass
 		end
@@ -188,8 +190,131 @@ function FC:press(kind: string)
 		end
 	else
 		key = self.up and "recover" or "special"
+		if key == "special" and self:_canCharge() then
+			-- ながおし まち：みじかく おせば ふつうの ひっさつ、ながく おせば タメ
+			local token = {}
+			self.holding = { t = os.clock(), token = token }
+			task.delay(JobConfig.Charge.Hold, function()
+				if self.holding and self.holding.token == token then
+					self.holding = nil
+					self:_chargeBegin()
+				end
+			end)
+			return
+		end
 	end
 	self:_tryAttack(key)
+end
+
+-- タメ攻撃が できる ときか（地上で、すきが なく、れんぞく わざの とちゅうでない）
+function FC:_canCharge(): boolean
+	if not JobConfig.move(self.ctx.state.job, "charge") then
+		return false
+	end
+	local _, hum, root = self:parts()
+	local now = os.clock()
+	if not hum or not root or self.frozen or root.Anchored or self.charging then
+		return false
+	end
+	if hum.FloorMaterial == Enum.Material.Air or now < self.busyUntil or now < self.stunUntil then
+		return false
+	end
+	local C = JobConfig.Chain
+	local nx = self.lastKey and C.Next[self.lastKey]
+	if nx and C.Base[nx] == "special" and now <= (self.lastEnd or 0) + C.Window then
+		return false
+	end
+	return true
+end
+
+-- ボタンを はなした
+function FC:releasePress(kind: string)
+	if kind ~= "special" then
+		return
+	end
+	if self.charging then
+		self:_chargeRelease()
+	elseif self.holding then
+		self.holding = nil
+		self:_tryAttack("special")
+	end
+end
+
+function FC:_chargeBegin()
+	local _, hum, root = self:parts()
+	local now = os.clock()
+	if not hum or not root or self.frozen or now < self.stunUntil or now < self.busyUntil then
+		return
+	end
+	local mv = JobConfig.move(self.ctx.state.job, "charge")
+	if not mv then
+		return
+	end
+	if self.moveX ~= 0 then
+		self.facing = self.moveX > 0 and 1 or -1
+	end
+	local C = JobConfig.Charge
+	local token = {}
+	self.charging = { t0 = now, token = token }
+	self.seq += 1
+	self.busyUntil = now + C.Max + 0.5
+	self.lastKey = nil
+	self.buffer = nil
+	self.ctx.net:send("Attack", "charge", self.facing, self.seq)
+	pcall(function()
+		Pose.play(player.Character, mv.Fx or "punch", C.Max, mv.Active, mv.Recovery)
+		self.ctx.fx:chargeStart(player.Character, self.ctx.state.job)
+	end)
+	-- ながすぎたら じどうで はなす
+	task.delay(C.Max, function()
+		if self.charging and self.charging.token == token then
+			self:_chargeRelease()
+		end
+	end)
+end
+
+function FC:_chargeRelease()
+	local ch = self.charging
+	if not ch then
+		return
+	end
+	self.charging = nil
+	local _, _, root = self:parts()
+	local now = os.clock()
+	local lvl = JobConfig.chargeLevel(now - ch.t0)
+	local mv = JobConfig.chargeMove(self.ctx.state.job, lvl)
+	if not mv or not root then
+		self.busyUntil = now
+		self.ctx.fx:chargeEnd(player.Character)
+		return
+	end
+	if self.moveX ~= 0 then
+		self.facing = self.moveX > 0 and 1 or -1
+	end
+	self.seq += 1
+	self.ctx.net:send("Attack", "release", self.facing, self.seq)
+	self.busyUntil = now + JobConfig.total(mv)
+	self.lastKey = "charge"
+	self.lastEnd = self.busyUntil
+	self:_launchSelf(mv, root)
+	local ok, err = pcall(function()
+		Pose.play(player.Character, mv.Fx or "punch", mv.Startup, mv.Active, mv.Recovery)
+		self.ctx.fx:swing(root.Position, self.ctx.state.job, "charge", self.facing, player.Character, lvl)
+	end)
+	if not ok then
+		warn("[FX] " .. tostring(err))
+	end
+end
+
+-- タメを とりけす（なぐられた・場面が かわった）
+function FC:_chargeCancel()
+	self.holding = nil
+	if self.charging then
+		self.charging = nil
+		pcall(function()
+			self.ctx.fx:chargeEnd(player.Character)
+		end)
+	end
 end
 
 function FC:_tryAttack(key: string)
@@ -283,6 +408,9 @@ function FC:timeStop(dur: number)
 	local _, hum, root = self:parts()
 	local now = os.clock()
 	self.busyUntil = math.max(self.busyUntil, now) + dur
+	if self.charging then
+		self.charging.t0 += dur
+	end
 	if self.stunUntil > now then
 		self.stunUntil += dur
 	end
@@ -486,6 +614,7 @@ function FC:onLaunch(info: any)
 	local now = os.clock()
 	self.stunUntil = now + (info.stun or 0.2)
 	self.busyUntil = 0
+	self:_chargeCancel()
 	self.buffer = nil
 	self.lastKey = nil
 	self.launched = true
@@ -505,6 +634,7 @@ end
 function FC:onRespawn(info: any)
 	self.center = info.center or self.center
 	self.invulnUntil = os.clock() + (info.invuln or 0)
+	self:_chargeCancel()
 	self.launched = false
 	self.stunUntil = 0
 	self.busyUntil = 0
@@ -524,6 +654,9 @@ end
 
 function FC:setFrozen(on: boolean, maxSec: number?)
 	self.frozen = on
+	if on then
+		self:_chargeCancel()
+	end
 	if on and maxSec then
 		-- 「はじめ」の 合図が とどかなくても うごけるように
 		local token = {}

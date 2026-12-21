@@ -54,6 +54,11 @@ JobConfig.Chain = {
 	Base = { attack2 = "attack", attack3 = "attack", special2 = "special", special3 = "special" },
 }
 
+-- タメ攻撃（Moves.charge が ある タイプだけ）：ひっさつボタンを ながおし → はなすと 出る
+--  Hold … これより 長く おすと タメに なる   Full … ここで 最大   Max … これを こえたら じどうで 出る
+--  Dmg / Kb … 最大タメで ダメージ・吹っとびが これだけ ふえる（1 + x）
+JobConfig.Charge = { Hold = 0.22, Full = 1.0, Max = 1.6, Dmg = 0.8, Kb = 0.35 }
+
 -- 奥義ゲージ（当てる・当てられると たまる）
 JobConfig.Ult = { Max = 100, PerDamageDealt = 1.6, PerDamageTaken = 0.9, Freeze = 0.8 }
 
@@ -85,7 +90,7 @@ JobConfig.List = {
 		Id = "flame",
 		Name = "フレイム",
 		Icon = "🔥",
-		Desc = "炎の 変異。はなれて 火の玉。ちかづかれたら 大爆発",
+		Desc = "炎の 変異。はなれて 火の玉。ちかづかれたら 大爆発。ひっさつ ながおしで タメ攻撃",
 		Color = Color3.fromRGB(255, 110, 40),
 		Weight = 85,
 		Speed = 0.95,
@@ -99,6 +104,7 @@ JobConfig.List = {
 			side = { Name = "フレイムバースト", Startup = 0.26, Active = 0.1, Recovery = 0.4, Damage = 15, Base = 36, Growth = 95, Angle = 40, Hit = { X = 4.5, Y = 0.5, R = 3.2 }, Heavy = true, Fx = "burst" },
 			up = { Name = "ほのおの はしら", Startup = 0.14, Active = 0.12, Recovery = 0.28, Damage = 10, Base = 30, Growth = 75, Angle = 90, Hit = { X = 0, Y = 4, R = 3.2 }, Fx = "pillar" },
 			special = { Name = "ファイアボール", Startup = 0.18, Active = 0, Recovery = 0.3, Damage = 8, Base = 26, Growth = 35, Angle = 30, Proj = { Speed = 70, Life = 1.1, Radius = 1.8 }, Fx = "fireball" },
+			charge = { Name = "フレア・チャージ", Startup = 0.06, Active = 0.16, Recovery = 0.4, Damage = 12, Base = 36, Growth = 88, Angle = 40, Hit = { X = 3.6, Y = 0.5, R = 3.6 }, Heavy = true, Fx = "bigBurst" },
 			ult = { Name = "メテオ・インフェルノ", Startup = 0.42, Active = 1.2, Hits = 6, HitDmg = 2, Recovery = 0.5, Damage = 26, Base = 62, Growth = 118, Angle = 72, Hit = { X = 1, Y = 1, R = 9 }, Heavy = true, Fx = "ultFlame" },
 			recover = { Name = "ジェットフレイム", Startup = 0.1, Active = 0.12, Recovery = 0.45, Damage = 5, Base = 25, Growth = 30, Angle = 80, Hit = { X = 0, Y = 0.5, R = 3.2 }, SelfVel = { X = 10, Y = 85 }, Fx = "magic" },
 		},
@@ -155,7 +161,7 @@ JobConfig.List = {
 		Id = "rock",
 		Name = "ロック",
 		Icon = "",
-		Desc = "岩の 変異。おもくて とばされにくい。一発が とにかく 重い",
+		Desc = "岩の 変異。おもくて とばされにくい。一発が とにかく 重い。ひっさつ ながおしで タメ攻撃",
 		Color = Color3.fromRGB(170, 120, 80),
 		Weight = 128,
 		Speed = 0.88,
@@ -173,6 +179,7 @@ JobConfig.List = {
 			special2 = { Name = "グランド パンチ", Startup = 0.16, Active = 0.14, Recovery = 0.36, Damage = 13, Base = 36, Growth = 70, Angle = 70, Hit = { X = 2.5, Y = -0.3, R = 3.4 }, Heavy = true, Fx = "slam" },
 			special3 = { Name = "じわれ", Startup = 0.26, Active = 0.14, Recovery = 0.5, Damage = 18, Base = 46, Growth = 108, Angle = 60, Hit = { X = 3.5, Y = 0, R = 4.4 }, Heavy = true, Fx = "bigBurst" },
 			recover = { Name = "マグマ ジャンプ", Startup = 0.1, Active = 0.25, Recovery = 0.5, Damage = 7, Base = 28, Growth = 40, Angle = 82, Hit = { X = 0, Y = 1, R = 3 }, SelfVel = { X = 6, Y = 78 }, Fx = "pillar" },
+			charge = { Name = "ためいわ パンチ", Startup = 0.06, Active = 0.14, Recovery = 0.45, Damage = 14, Base = 40, Growth = 95, Angle = 35, Hit = { X = 3.4, Y = 0.5, R = 3.4 }, Lunge = 26, Heavy = true, Fx = "smash" },
 			ult = { Name = "メテオ・クエイク", Startup = 0.48, Active = 1.2, Hits = 6, HitDmg = 2, Recovery = 0.55, Damage = 27, Base = 66, Growth = 120, Angle = 70, Hit = { X = 1, Y = 1, R = 10 }, Heavy = true, Fx = "ultFlame" },
 		},
 	},
@@ -309,7 +316,7 @@ JobConfig.List = {
 		Id = "shadow",
 		Name = "シャドウ",
 		Icon = "",
-		Desc = "影の 変異。とても はやく、影の 分身と いっしょに せめる",
+		Desc = "影の 変異。とても はやく、影の 分身と いっしょに せめる。ひっさつ ながおしで タメ攻撃",
 		Color = Color3.fromRGB(170, 70, 255),
 		Weight = 88,
 		Speed = 1.1,
@@ -328,6 +335,7 @@ JobConfig.List = {
 			special2 = { Name = "ぶんしん スピン", Startup = 0.1, Active = 0.2, Recovery = 0.3, Damage = 10, Base = 32, Growth = 64, Angle = 50, Hit = { X = 2, Y = 0.8, R = 3.6 }, Lunge = 24, Heavy = true, Fx = "spinClaw" },
 			special3 = { Name = "やみの ツメ", Startup = 0.18, Active = 0.14, Recovery = 0.42, Damage = 15, Base = 42, Growth = 102, Angle = 68, Hit = { X = 3, Y = -0.2, R = 3.8 }, Heavy = true, Fx = "slam" },
 			recover = { Name = "かげ わたり", Startup = 0.06, Active = 0.25, Recovery = 0.38, Damage = 6, Base = 28, Growth = 40, Angle = 82, Hit = { X = 0.5, Y = 1.2, R = 3 }, SelfVel = { X = 12, Y = 90 }, Fx = "slashUp" },
+			charge = { Name = "やみの いっせん", Startup = 0.05, Active = 0.18, Recovery = 0.38, Damage = 11, Base = 34, Growth = 90, Angle = 32, Hit = { X = 2.6, Y = 0.5, R = 3 }, Lunge = 85, Heavy = true, Fx = "dash" },
 			ult = { Name = "ナイトメア・パレード", Startup = 0.34, Active = 1.2, Hits = 6, HitDmg = 2, Recovery = 0.45, Damage = 25, Base = 62, Growth = 118, Angle = 45, Hit = { X = 4, Y = 0.5, R = 6 }, Lunge = 70, Heavy = true, Fx = "ultBeast" },
 		},
 	},
@@ -368,6 +376,28 @@ end
 function JobConfig.airJumps(jobId: any, default: number): number
 	local j = JobConfig.get(jobId)
 	return j and j.AirJumps or default
+end
+
+-- タメ攻撃：タメの 長さ（秒）から つよさを きめた わざを つくる。lvl は 0〜1
+function JobConfig.chargeLevel(held: number): number
+	local C = JobConfig.Charge
+	return math.clamp(held / C.Full, 0, 1)
+end
+function JobConfig.chargeMove(jobId: any, lvl: number): Move?
+	local mv = JobConfig.move(jobId, "charge")
+	if not mv then
+		return nil
+	end
+	local C = JobConfig.Charge
+	local m = table.clone(mv) :: any
+	m.Damage = math.floor(mv.Damage * (1 + C.Dmg * lvl) + 0.5)
+	m.Base = mv.Base * (1 + C.Kb * lvl)
+	m.Growth = mv.Growth * (1 + C.Kb * lvl)
+	if mv.Lunge then
+		m.Lunge = mv.Lunge * (0.7 + 0.5 * lvl)
+	end
+	m.ChargeLvl = lvl
+	return m
 end
 
 -- わざ全体の 長さ

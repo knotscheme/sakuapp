@@ -418,9 +418,18 @@ end)
 net:on("Swing", function(info: any)
 	local m = ctx.cam:modelOf(info.id)
 	local root = m and m:FindFirstChild("HumanoidRootPart") :: BasePart?
+	-- タメ はじめ（ほかの 人）
+	if info.key == "chargeStart" then
+		local cm = JobConfig.move(info.job, "charge")
+		if root and cm then
+			ctx.fx:chargeStart(m, info.job)
+			Pose.play(m, cm.Fx or "punch", JobConfig.Charge.Max, cm.Active, cm.Recovery)
+		end
+		return
+	end
 	local mv = JobConfig.move(info.job, info.key)
 	if root and mv then
-		ctx.fx:swing(root.Position, info.job, info.key, info.facing, m)
+		ctx.fx:swing(root.Position, info.job, info.key, info.facing, m, tonumber(info.lvl))
 		if info.key == "ult" then
 			ctx:onUlt(info.id, info.job, m)
 		end

@@ -305,6 +305,35 @@ if cctx then
 		local str = table.concat(got, ",")
 		assert(str == "attack,attack2,attack3,attack,attack,attack,side:-1,true", str)
 	end)
+	try("charge attack", function()
+		local fc = cctx.fighter
+		local rig = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+		rig.Parent = workspace
+		local old = __LP.Character
+		__LP.Character = rig
+		fc.frozen = false
+		fc.ctx.state.job = "rock"
+		fc.busyUntil = 0; fc.stunUntil = 0; fc.lastKey = nil
+		fc:_chargeBegin()
+		assert(fc.charging, "not charging")
+		task.wait(0.3)
+		fc:releasePress("special")
+		assert(fc.charging == nil and fc.lastKey == "charge", "release " .. tostring(fc.lastKey))
+		fc.busyUntil = 0
+		fc:_chargeBegin(); fc:_chargeCancel()
+		assert(fc.charging == nil, "cancel")
+		-- みじかく おした（holding）→ ふつうの ひっさつ
+		fc.busyUntil = 0; fc.lastKey = nil
+		fc.holding = { t = os.clock(), token = {} }
+		fc:releasePress("special")
+		assert(fc.lastKey == "special", "tap " .. tostring(fc.lastKey))
+		H.Swing({ id = -7, job = "shadow", key = "chargeStart", facing = 1 })
+		H.Swing({ id = -7, job = "shadow", key = "charge", facing = 1, lvl = 1 })
+		fc.ctx.state.job = "beast"
+		assert(not fc:_canCharge(), "beast can charge")
+		__LP.Character = old
+		rig:Destroy()
+	end)
 	try("time stop", function()
 		local fc = cctx.fighter
 		local rig = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)

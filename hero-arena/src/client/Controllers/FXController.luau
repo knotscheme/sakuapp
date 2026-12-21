@@ -146,7 +146,7 @@ local function burst(at: Vector3, color: Color3, n: number, speed: number, size:
 end
 
 -- わざの 見た目（タイプごと）
-function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, model: Model?)
+function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, model: Model?, lvl: number?)
 	local mv = JobConfig.move(job, key)
 	local jc = JobConfig.get(job)
 	if not mv or not jc then
@@ -258,12 +258,21 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 				self.shake = math.max(self.shake, 1.6)
 			end)
 		else
+			local boost = key == "charge" and (lvl or 0) or 0
 			if elem then
 				if not mv.Proj then
-					MoveFX.elem(elem, c, base, facing, hit.R, mv.Heavy and 1.5 or 1)
+					MoveFX.elem(elem, c, base, facing, hit.R * (1 + boost * 0.4), (mv.Heavy and 1.5 or 1) * (1 + boost))
 				end
 			else
-				MoveFX.normal(fxName, c, base, facing, hit.R, mv)
+				MoveFX.normal(fxName, c, base, facing, hit.R * (1 + boost * 0.4), mv)
+			end
+			if key == "charge" then
+				self:chargeEnd(model)
+				self.shake = math.max(self.shake, 0.5 + boost * 0.9)
+				if boost >= 0.99 then
+					self:play("bigBoom", 1.1, 0.8)
+					self:comic(c, job)
+				end
 			end
 			-- 3だんめ（しめ）は 画面も ゆれる
 			if key == "side" then
@@ -273,6 +282,50 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 			end
 		end
 	end)
+end
+
+-- タメ：からだが だんだん 光る。Full で ピカッ
+function FX:chargeStart(model: Model?, job: string)
+	if not model then
+		return
+	end
+	self:chargeEnd(model)
+	local jc = JobConfig.get(job)
+	local col = jc and jc.Color or Color3.new(1, 1, 1)
+	local C = JobConfig.Charge
+	local hl = Instance.new("Highlight")
+	hl.FillColor = col
+	hl.OutlineColor = Color3.new(1, 1, 1)
+	hl.FillTransparency = 1
+	hl.OutlineTransparency = 0.6
+	hl.DepthMode = Enum.HighlightDepthMode.Occluded
+	hl.Parent = model
+	TweenService:Create(hl, TweenInfo.new(C.Full), { FillTransparency = 0.35, OutlineTransparency = 0 }):Play()
+	Debris:AddItem(hl, C.Max + 1)
+	self.chargeHL = self.chargeHL or {}
+	self.chargeHL[model] = hl
+	MoveFX.charge(model, col, C.Full)
+	self:play("charge", 1.25, 0.7)
+	task.delay(C.Full, function()
+		if self.chargeHL and self.chargeHL[model] == hl and hl.Parent then
+			hl.FillColor = Color3.new(1, 1, 1)
+			TweenService:Create(hl, TweenInfo.new(0.25), { FillColor = col }):Play()
+			local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if root then
+				burst(root.Position, Color3.new(1, 1, 1), 24, 40, 1.2)
+			end
+			self:play("zap", 1.3, 0.7)
+		end
+	end)
+end
+
+function FX:chargeEnd(model: Model?)
+	local hl = model and self.chargeHL and self.chargeHL[model]
+	if hl then
+		self.chargeHL[model] = nil
+		TweenService:Create(hl, TweenInfo.new(0.2), { FillTransparency = 1, OutlineTransparency = 1 }):Play()
+		Debris:AddItem(hl, 0.25)
+	end
 end
 
 -- 当たった
