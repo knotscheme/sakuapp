@@ -167,11 +167,10 @@ task.spawn(function()
 			local face = sign:FindFirstChild("Face", true) :: ImageLabel?
 			local title = sign:FindFirstChild("Title", true) :: TextLabel?
 			if face then
-				face.Image = Art.Raid.Face[b.Id] or Art.Raid.Gate
+				face.Image = Art.Raid.Key[b.Id] or Art.Raid.Face[b.Id] or Art.Raid.Gate
 			end
 			if title then
 				title.Text = b.Name
-				title.TextColor3 = b.Color
 			end
 		end
 		task.wait(60)

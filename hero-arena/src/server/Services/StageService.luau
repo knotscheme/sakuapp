@@ -215,43 +215,86 @@ local function raidGate(f: Folder, base: Vector3)
 	l.Range = 22
 	l.Brightness = 2
 	l.Parent = portal
-	-- 看板：ボスの 顔 ＋ 文字
-	local sign = deco(part(m, "RaidSign", Vector3.new(16, 8, 0.4), CFrame.new(base + Vector3.new(0, 25, 0)), rgb(25, 10, 20), Enum.Material.SmoothPlastic))
+	-- 看板：きょうの ボスの 絵（16:9）＋ 赤い 鉄わく ＋「RAID」と ボスの 名前
+	deco(part(m, "RaidFrame", Vector3.new(16.8, 9.8, 0.3), CFrame.new(base + Vector3.new(0, 25.6, -0.3)), rgb(150, 20, 35), Enum.Material.Metal))
+	for _, sx in { -1, 1 } do
+		-- わくの かどの ボルト
+		for _, sy in { -1, 1 } do
+			deco(part(m, "RaidBolt", Vector3.new(0.7, 0.7, 0.5), CFrame.new(base + Vector3.new(sx * 7.9, 25.6 + sy * 4.4, 0.05)), rgb(255, 200, 60), Enum.Material.Metal))
+		end
+	end
+	local sign = deco(part(m, "RaidSign", Vector3.new(16, 9, 0.4), CFrame.new(base + Vector3.new(0, 25.6, 0)), rgb(25, 10, 20), Enum.Material.SmoothPlastic))
 	local sg = Instance.new("SurfaceGui")
 	sg.Face = Enum.NormalId.Back
-	sg.CanvasSize = Vector2.new(400, 200)
+	sg.CanvasSize = Vector2.new(640, 360)
 	sg.LightInfluence = 0
 	sg.Parent = sign
 	local face = Instance.new("ImageLabel")
 	face.Name = "Face"
-	face.Size = UDim2.fromOffset(190, 190)
-	face.Position = UDim2.fromOffset(4, 5)
+	face.Size = UDim2.fromScale(1, 1)
 	face.BackgroundTransparency = 1
+	face.ScaleType = Enum.ScaleType.Crop
 	face.Image = Art.Raid and Art.Raid.Gate or ""
 	face.Parent = sg
-	-- 「RAID」と ボスの 名前は べつの 行に（名前は 1行に おさまる 高さ）
+	-- 左上：日替わり の 赤い 帯
+	local tag = Instance.new("Frame")
+	tag.Size = UDim2.fromOffset(210, 54)
+	tag.Position = UDim2.fromOffset(-10, 16)
+	tag.Rotation = -4
+	tag.BackgroundColor3 = rgb(220, 30, 50)
+	tag.BorderSizePixel = 0
+	tag.Parent = sg
+	local tt = Instance.new("TextLabel")
+	tt.Size = UDim2.new(1, -24, 1, -8)
+	tt.Position = UDim2.fromOffset(20, 4)
+	tt.BackgroundTransparency = 1
+	tt.Font = Enum.Font.GothamBlack
+	tt.TextScaled = true
+	tt.TextColor3 = Color3.new(1, 1, 1)
+	tt.Text = "日替わり"
+	tt.Parent = tag
+	-- 下の 帯
+	local band = Instance.new("Frame")
+	band.Size = UDim2.new(1, 0, 0, 175)
+	band.Position = UDim2.new(0, 0, 1, -175)
+	band.BackgroundColor3 = Color3.new(0, 0, 0)
+	band.BorderSizePixel = 0
+	band.Parent = sg
+	local g = Instance.new("UIGradient")
+	g.Rotation = -90
+	g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(0.7, 0.25), NumberSequenceKeypoint.new(1, 1) })
+	g.Parent = band
 	local r = Instance.new("TextLabel")
 	r.Name = "Raid"
-	r.Size = UDim2.fromOffset(196, 64)
-	r.Position = UDim2.fromOffset(198, 22)
+	r.Size = UDim2.new(0.9, 0, 0, 112)
+	r.AnchorPoint = Vector2.new(0.5, 1)
+	r.Position = UDim2.new(0.5, 0, 1, -52)
 	r.BackgroundTransparency = 1
-	r.Font = Enum.Font.GothamBlack
+	r.Font = Enum.Font.Bangers
 	r.TextScaled = true
-	r.TextColor3 = rgb(255, 255, 255)
-	r.TextStrokeTransparency = 0
-	r.Text = "RAID"
+	r.TextColor3 = rgb(255, 70, 80)
+	r.Text = "RAID BOSS"
+	r.Rotation = -2
 	r.Parent = sg
+	local rs = Instance.new("UIStroke")
+	rs.Thickness = 5
+	rs.Color = rgb(30, 5, 10)
+	rs.Parent = r
 	local t = Instance.new("TextLabel")
 	t.Name = "Title"
-	t.Size = UDim2.fromOffset(196, 70)
-	t.Position = UDim2.fromOffset(198, 100)
+	t.Size = UDim2.new(0.8, 0, 0, 52)
+	t.AnchorPoint = Vector2.new(0.5, 1)
+	t.Position = UDim2.new(0.5, 0, 1, -4)
 	t.BackgroundTransparency = 1
 	t.Font = Enum.Font.GothamBlack
 	t.TextScaled = true
 	t.TextColor3 = rgb(255, 230, 90)
-	t.TextStrokeTransparency = 0
 	t.Text = "今日のボス"
 	t.Parent = sg
+	local ts = Instance.new("UIStroke")
+	ts.Thickness = 4
+	ts.Color = rgb(30, 5, 10)
+	ts.Parent = t
 	return m
 end
 

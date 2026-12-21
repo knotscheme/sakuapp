@@ -66,6 +66,9 @@ do
 	check("keep covers story gate", StageConfig.Lobby.StoryGate - 6 >= sk.X0 and StageConfig.Lobby.StoryGate + 6 <= sk.X1)
 	local sgp = lf and lf:FindFirstChild("StoryPortal", true)
 	local sSign, sFrame = lf and lf:FindFirstChild("StorySign", true), lf and lf:FindFirstChild("StoryFrame", true)
+	local rSign, rFrame = lf and lf:FindFirstChild("RaidSign", true), lf and lf:FindFirstChild("RaidFrame", true)
+	check("raid frame behind sign", rSign and rFrame and rFrame.Position.Z + rFrame.Size.Z / 2 < rSign.Position.Z + rSign.Size.Z / 2 - 0.02)
+	check("raid sign parts", rSign and rSign:FindFirstChild("Face", true) and rSign:FindFirstChild("Title", true) and rSign:FindFirstChild("Raid", true))
 	check("story frame behind sign", sSign and sFrame and sFrame.Position.Z + sFrame.Size.Z / 2 < sSign.Position.Z + sSign.Size.Z / 2 - 0.02)
 	check("lobby story gate", sgp ~= nil and math.abs(sgp.Position.X - (StageConfig.LobbyCenter.X + StageConfig.Lobby.StoryGate)) < 0.1)
 	for _, dx in StageConfig.Lobby.Dummies do
