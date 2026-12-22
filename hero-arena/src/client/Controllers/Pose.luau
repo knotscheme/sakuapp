@@ -11,7 +11,8 @@ local Pose = {}
 type JointPose = { [string]: { number } } -- 関節名 → { x, y, z }
 -- wind … ふりかぶり、mid … とちゅう（けりの ひざ だし など）、hit … 当たる しゅんかん、fol … ふりぬいた あと
 -- windAt … 出るまでの 何割で ふりかぶりきるか、strikeAt … 当たって いる 時間の 何割で のびきるか
-type Move = { wind: JointPose, hit: JointPose, mid: JointPose?, fol: JointPose?, windAt: number?, strikeAt: number? }
+-- tilt … 体ごと 前へ たおす 角度（180 で まっさかさま）、turns … 体ごと 回る 回数（axis = "x" でんぐり返し / "y" きりもみ）
+type Move = { wind: JointPose, hit: JointPose, mid: JointPose?, fol: JointPose?, windAt: number?, strikeAt: number?, tilt: number?, turns: number?, axis: string? }
 
 local M: { [string]: Move } = {
 	-- パンチ（こしを ひねって まっすぐ）
@@ -356,6 +357,36 @@ M.diveSlam = {
 	windAt = 0.8,
 	strikeAt = 0.35,
 }
+
+-- タイプごとの 急降下
+local TUCK: JointPose = { RS = { 60, 0, 0 }, LS = { 60, 0, 0 }, RE = { 110, 0, 0 }, LE = { 110, 0, 0 }, W = { -40, 0, 0 }, N = { -20, 0, 0 }, RH = { 110, 0, 0 }, LH = { 110, 0, 0 }, RK = { -130, 0, 0 }, LK = { -130, 0, 0 } }
+local LAND: JointPose = { RS = { 30, 0, 0 }, LS = { 30, 0, 0 }, RE = { 30, 0, 0 }, LE = { 30, 0, 0 }, W = { -25, 0, 0 }, RH = { 70, 0, 0 }, LH = { 70, 0, 0 }, RK = { -110, 0, 0 }, LK = { -110, 0, 0 } }
+local function divePose(wind: JointPose, hit: JointPose, o: any): Move
+	return { wind = wind, hit = hit, fol = o.fol or LAND, windAt = 0.8, strikeAt = o.at or 0.25, tilt = o.tilt, turns = o.turns, axis = o.axis }
+end
+local ARMS_UP: JointPose = { RS = { 175, 0, 0 }, LS = { 175, 0, 0 }, RE = { 25, 0, 0 }, LE = { 25, 0, 0 }, W = { 15, 0, 0 }, RH = { 60, 0, 0 }, LH = { 50, 0, 0 }, RK = { -100, 0, 0 }, LK = { -90, 0, 0 } }
+-- ビースト：ツメを のばして でんぐり返しの 車輪
+M.diveClaw = divePose(ARMS_UP, { RS = { 165, 0, 0 }, LS = { 150, 0, 0 }, RE = { 0, 0, 0 }, LE = { 0, 0, 0 }, W = { -35, 0, 0 }, RH = { 90, 0, 0 }, LH = { 80, 0, 0 }, RK = { -110, 0, 0 }, LK = { -110, 0, 0 } }, { turns = 3, axis = "x" })
+-- フレイム：頭から まっさかさま（うでは 前へ のばす）
+M.diveComet = divePose(ARMS_UP, { RS = { 170, 0, 0 }, LS = { 170, 0, 0 }, RE = { 0, 0, 0 }, LE = { 0, 0, 0 }, RH = { -10, 0, 0 }, LH = { -5, 0, 0 }, RK = { -15, 0, 0 }, LK = { -10, 0, 0 } }, { tilt = 150 })
+-- マグネット：両足 そろえて ふみつぶす
+M.diveMagnet = divePose({ RS = { 120, 0, 0 }, LS = { 120, 0, 0 }, RE = { 60, 0, 0 }, LE = { 60, 0, 0 }, RH = { 100, 0, 0 }, LH = { 100, 0, 0 }, RK = { -130, 0, 0 }, LK = { -130, 0, 0 }, W = { -15, 0, 0 } }, { RS = { -35, 0, 0 }, LS = { -35, 0, 0 }, RE = { 15, 0, 0 }, LE = { 15, 0, 0 }, RH = { 5, 0, 0 }, LH = { 5, 0, 0 }, RK = { -5, 0, 0 }, LK = { -5, 0, 0 }, W = { -8, 0, 0 } }, {})
+-- プラント：右足を まっすぐ 下へ つきさす
+M.diveThorn = divePose({ RS = { 150, 0, 0 }, LS = { 130, 0, 0 }, RE = { 40, 0, 0 }, LE = { 40, 0, 0 }, RH = { 115, 0, 0 }, RK = { -130, 0, 0 }, LH = { 60, 0, 0 }, LK = { -100, 0, 0 }, W = { -10, 0, 0 } }, { RS = { 165, 0, 0 }, LS = { -40, 0, 0 }, RE = { 10, 0, 0 }, LE = { 20, 0, 0 }, RH = { 0, 0, 0 }, RK = { 0, 0, 0 }, LH = { 95, 0, 0 }, LK = { -125, 0, 0 }, W = { 5, 0, 0 } }, {})
+-- ロック：まるく ちぢこまって 石に つつまれる
+M.diveRock = divePose(ARMS_UP, TUCK, { turns = 1, axis = "x" })
+-- アイス：手足を とじて まっすぐ（つららの しん）
+M.diveIcicle = divePose({ RS = { 90, 0, 0 }, LS = { 90, 0, 0 }, RE = { 130, 0, 0 }, LE = { 130, 0, 0 }, RH = { 50, 0, 0 }, LH = { 50, 0, 0 }, RK = { -90, 0, 0 }, LK = { -90, 0, 0 } }, { RS = { 60, 0, 0 }, LS = { 60, 0, 0 }, RE = { 140, 0, 0 }, LE = { 140, 0, 0 }, W = { -5, 0, 0 }, RH = { 0, 0, 0 }, LH = { 0, 0, 0 }, RK = { 0, 0, 0 }, LK = { 0, 0, 0 } }, { turns = 1, axis = "y" })
+-- ボルト：ひざを 立てて かかとから（いなずまの 形）
+M.diveBolt = divePose({ RS = { 170, 0, 0 }, LS = { -40, 0, 0 }, RE = { 20, 0, 0 }, LE = { 60, 0, 0 }, W = { 10, 0, 0 }, RH = { 90, 0, 0 }, RK = { -120, 0, 0 }, LH = { 20, 0, 0 }, LK = { -60, 0, 0 } }, { RS = { 25, 0, 0 }, LS = { -70, 0, 0 }, RE = { 0, 0, 0 }, LE = { 20, 0, 0 }, W = { -40, 0, 0 }, RH = { 80, 0, 0 }, RK = { -95, 0, 0 }, LH = { -25, 0, 0 }, LK = { -60, 0, 0 } }, { at = 0.15 })
+-- スライム：大の字で ボディプレス
+M.diveSlime = divePose(ARMS_UP, { RS = { 120, 0, 45 }, LS = { 120, 0, -45 }, RE = { 10, 0, 0 }, LE = { 10, 0, 0 }, W = { 10, 0, 0 }, RH = { -5, 0, 20 }, LH = { -5, 0, -20 }, RK = { -20, 0, 0 }, LK = { -20, 0, 0 } }, { tilt = 85 })
+-- ウインド：足先を そろえて きりもみ
+M.diveDrill = divePose({ RS = { 90, 0, 60 }, LS = { 90, 0, -60 }, RE = { 20, 0, 0 }, LE = { 20, 0, 0 }, W = { 0, -50, 0 }, RH = { 60, 0, 0 }, LH = { 40, 0, 0 }, RK = { -100, 0, 0 }, LK = { -90, 0, 0 } }, { RS = { 170, 0, 0 }, LS = { 170, 0, 0 }, RE = { 10, 0, 0 }, LE = { 10, 0, 0 }, W = { 0, 0, 0 }, RH = { 3, 0, 0 }, LH = { -3, 0, 0 }, RK = { 0, 0, 0 }, LK = { 0, 0, 0 } }, { turns = 5, axis = "y" })
+-- ギャラクシー：わく星の 上で なみのり
+M.divePlanet = divePose(ARMS_UP, { RS = { 70, 0, 50 }, LS = { 70, 0, -50 }, RE = { 15, 0, 0 }, LE = { 15, 0, 0 }, W = { -20, 25, 0 }, RH = { 55, 0, 0 }, LH = { 20, 0, 0 }, RK = { -75, 0, 0 }, LK = { -60, 0, 0 } }, {})
+-- シャドウ：りょう手の 刃を そろえて まっさかさま
+M.diveShadow = divePose({ RS = { -50, 0, 0 }, LS = { -50, 0, 0 }, RE = { 90, 0, 0 }, LE = { 90, 0, 0 }, W = { -30, 0, 0 }, RH = { 90, 0, 0 }, LH = { 70, 0, 0 }, RK = { -120, 0, 0 }, LK = { -110, 0, 0 } }, { RS = { 178, 0, 0 }, LS = { 178, 0, 0 }, RE = { 0, 0, 0 }, LE = { 0, 0, 0 }, W = { 0, 0, 0 }, RH = { 10, 0, 0 }, LH = { -15, 0, 0 }, RK = { -70, 0, 0 }, LK = { -40, 0, 0 } }, { tilt = 170, turns = 1, axis = "y", at = 0.15 })
 
 -- 奥義の しめ（さいごの 大わざ）
 M.ultBeastFin = {
@@ -791,6 +822,27 @@ local function stepSprings(r: Run, T: JointPose, dt: number, fast: boolean)
 	end
 end
 
+-- 体ごとの かたむき・回転（急降下わざ）
+local function wholeAt(r: Run, t: number): CFrame?
+	local mv = r.mv
+	if r.seq or not (mv.tilt or mv.turns) then
+		return nil
+	end
+	local out = CFrame.identity
+	if mv.tilt then
+		-- ためで たおれて、わざの あとに おきあがる
+		local k = smoother(t / math.max(0.05, r.s)) * (1 - smoother((t - r.s - r.a) / math.max(0.05, r.h * 0.6)))
+		out *= CFrame.Angles(-math.rad(mv.tilt) * k, 0, 0)
+	end
+	if mv.turns then
+		-- 回りおわりで ちょうど もとの むき
+		local k = clamp01(t / (r.s + r.a))
+		local a = math.pi * 2 * mv.turns * k * k * (3 - 2 * k)
+		out *= mv.axis == "y" and CFrame.Angles(0, a, 0) or CFrame.Angles(-a, 0, 0)
+	end
+	return out
+end
+
 local function stepRun(char: Model, r: Run, now: number)
 	local pz = r.pauseUntil
 	local paused = pz ~= nil and now < pz
@@ -807,6 +859,7 @@ local function stepRun(char: Model, r: Run, now: number)
 		r.w *= 1 - smoother((now - r.outT0) / 0.12)
 	end
 	local drop = r.sp.DROP.p[1]
+	local whole = wholeAt(r, t)
 	for key, j in r.js do
 		if key == "RT" and flips[char] then
 			continue
@@ -815,6 +868,9 @@ local function stepRun(char: Model, r: Run, now: number)
 		local cf = rotOf(j, sp.p)
 		if key == "RT" then
 			cf = CFrame.new(0, -drop, -r.sp.DROP.p[2]) * cf
+			if whole then
+				cf = whole * cf
+			end
 		end
 		pcall(function()
 			local inst = j.inst :: any

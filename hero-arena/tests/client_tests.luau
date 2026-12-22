@@ -47,6 +47,35 @@ for _, j in JobConfig.List do
 		fx:hit({ pos = Vector3.new(0, 60, 0), job = j.Id, heavy = false, fx = "fireball", power = 30, pct = 88, num = "neon" }, false)
 	end)
 end
+-- 急降下：タイプごとの 変身（出る・ついてくる・着地で きえる）
+try("dive transforms", function()
+	local floor = Instance.new("Part")
+	floor.Anchored = true; floor.Size = Vector3.new(200, 2, 20); floor.CFrame = CFrame.new(3000, 100, 0); floor.Parent = workspace
+	for i, j in JobConfig.List do
+		local mv = JobConfig.move(j.Id, "downSp") :: any
+		assert(MoveFX.DIVE[mv.Fx] and Pose._moves[mv.Fx], "dive fx/pose " .. j.Id)
+		local r2 = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+		r2.Parent = workspace
+		r2.HumanoidRootPart.Anchored = true
+		local x = 3000 + (i - 6) * 15
+		r2:PivotTo(CFrame.lookAt(Vector3.new(x, 125, 0), Vector3.new(x + 1, 125, 0)))
+		local n0 = #fx.folder:GetChildren()
+		local landed = 0
+		MoveFX.dive(mv.Fx, r2, 1, 0.05, 0.3, function() landed += 1 end)
+		Pose.play(r2, mv.Fx, 0.06, 0.3, 0.3)
+		assert(#fx.folder:GetChildren() > n0, "no shell " .. j.Id)
+		for _, p in fx.folder:GetChildren() do
+			if p:IsA("BasePart") then assert(p.Position == p.Position, "nan " .. j.Id) end
+		end
+		task.wait(0.1)
+		assert(landed == 0, "landed in air " .. j.Id)
+		r2:PivotTo(CFrame.lookAt(Vector3.new(x, 104, 0), Vector3.new(x + 1, 104, 0)))
+		task.wait(0.1)
+		assert(landed == 1, "landing " .. j.Id .. " " .. landed)
+		r2:Destroy()
+	end
+	floor:Destroy()
+end)
 -- 弱こうげきの スタイル：ミュータントごとに ちがう うごき
 try("light attack styles", function()
 	local seen = {}
@@ -742,6 +771,20 @@ if cctx then
 			assert(fc.lastKey == "downSp", "dive key " .. tostring(fc.lastKey))
 		end
 		fc.down = false
+		-- 上＋必殺の れんだ：空中では 1回しか 出ない
+		do
+			fc.diving = nil; fc.recoverUsed = false; fc.up = true
+			local shots = 0
+			for _ = 1, 6 do
+				fc.stunUntil = 0; fc.busyUntil = 0; fc.lastKey = nil
+				fc:_tryAttack("recover")
+				if fc.lastKey == "recover" then shots += 1 end
+			end
+			fc.up = false
+			assert(shots == 1, "recover shots " .. shots)
+			fc:onLaunch({ vel = Vector3.new(30, 30, 0), stun = 0.1 })
+			assert(not fc.recoverUsed, "recover not restored by launch")
+		end
 		other:Destroy()
 		__LP.Character = old
 		rig:Destroy()

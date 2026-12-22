@@ -203,6 +203,7 @@ function FighterService:respawn(f: Fighter, k: number?)
 		self:_setGuard(f, false)
 	end
 	fg.gp = G.Max
+	fg.recoverUsed = false
 	f.launchCheck = nil
 	if k then
 		f.spawnIndex = k
@@ -333,6 +334,15 @@ function FighterService:attack(plr: any, key: string, facing: number, seq: numbe
 	if not mv then
 		return false, "BAD_MOVE"
 	end
+	-- 上＋必殺（復帰）は 着地するまで 1回だけ
+	if key == "recover" then
+		-- 着地の しらせが おくれて いる ことが あるので、足もとは すこし 長めに 見る
+		if fa.recoverUsed and not self:_nearGround(f, 7) then
+			return false, "NO_RECOVER"
+		end
+		fa.recoverUsed = true
+		fa.recoverT = now
+	end
 	if key == "ult" then
 		if f.meter < JobConfig.Ult.Max or f.dummy then
 			return false, "NO_METER"
@@ -378,7 +388,7 @@ function FighterService:attack(plr: any, key: string, facing: number, seq: numbe
 			local root = self:rootOf(f)
 			if root and f.attack and f.attack.move == mv and now >= f.hitstunUntil then
 				local v = root.AssemblyLinearVelocity
-				root.AssemblyLinearVelocity = Vector3.new(v.X * 0.3 + f.facing * 6, -mv.Dive, 0)
+				root.AssemblyLinearVelocity = Vector3.new(v.X * 0.3 + f.facing * (mv.DiveX or 4), -mv.Dive, 0)
 			end
 		end)
 	elseif f.isBot then
@@ -411,6 +421,26 @@ function FighterService:attack(plr: any, key: string, facing: number, seq: numbe
 		end
 	end
 	return true
+end
+
+-- 足もと（こしから dist まで）に 地面が あるか。人は 地面に かぞえない
+function FighterService:_nearGround(f: Fighter, dist: number): boolean
+	local root = self:rootOf(f)
+	if not root then
+		return false
+	end
+	local skip: { Instance } = {}
+	for _, o in self.byPlayer do
+		local c = o.player and o.player.Character
+		if c then
+			table.insert(skip, c)
+		end
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = skip
+	params.RespectCanCollide = true
+	return workspace:Raycast(root.Position, Vector3.new(0, -dist, 0), params) ~= nil
 end
 
 ----------------------------------------------------------------- ガード
@@ -771,8 +801,14 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 	end
 	local dir = Combat.dir(mv.Angle, facing)
 	local vel = dir * speed
+	-- 叩きおとす わざ：空中の あいては 真下へ。地面の 近くなら 地面で はねて 上へ
+	local spike = mv.Angle < -30 and not mv.Rush
+	if spike and self:_nearGround(vic, 5) then
+		vel = Vector3.new(vel.X, math.max(8, -vel.Y * 0.6), 0)
+		spike = false
+	end
 	-- 地面に うまらないよう 少しだけ 上むきに
-	if vel.Y < 8 then
+	if vel.Y < 8 and not spike then
 		vel = Vector3.new(vel.X, 8, 0)
 	end
 	-- コンボの かず（あいだが あくと リセット）。ながく つながれたら ぬけやすく する
@@ -823,6 +859,7 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 		end
 	end
 	vic.hitstunUntil = now + stun
+	va.recoverUsed = false -- 吹っとばされたら 上＋必殺が もどる
 	if va.guard then
 		self:_setGuard(vic, false)
 	end
@@ -851,7 +888,8 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 		(vic :: any).stopXAt = stopX and (now + stun) or nil
 	elseif self.net then
 		self.net:fire(vic.player, "Launch", { vel = vel, stun = stun, by = att.id, pct = vic.pct, stopX = stopX })
-		if root then
+		-- 真下へ 叩きおとした ときは 地面で 止まるので、うごいた 長さは しらべない
+		if root and not spike then
 			vic.launchCheck = { t = now, p0 = root.Position, v = vel }
 		end
 	end
@@ -965,6 +1003,10 @@ function FighterService:step(dt: number)
 			end
 			self:_ko(f, now)
 			continue
+		end
+		-- 着地したら 上＋必殺が もどる
+		if fg.recoverUsed and root and now - fg.recoverT > 0.25 and root.AssemblyLinearVelocity.Y <= 5 and self:_nearGround(f, 4) then
+			fg.recoverUsed = false
 		end
 		-- NPC の ひるみ（よこ方向に へらしていく）
 		if f.isBot and root then

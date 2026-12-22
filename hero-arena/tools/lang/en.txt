@@ -828,6 +828,17 @@ A / D … 移動　S 長おし … ガード || A / D … Move　Hold S … Guar
 メテオキック || Meteor Kick
 ガードと空中の下わざ || Guard & Air Down Moves
 ゲージ0でブレイク！奥義はガードできない || Gauge at 0 = Guard Break! Ultimates can't be guarded
-空中でスティック下＋必殺 … メテオダイブ（強い！） || In the air, stick down + Special … Meteor Dive (strong!)
-空中で S ＋ K … メテオダイブ（強い！） || In the air, S + K … Meteor Dive (strong!)
+空中でスティック下＋必殺 … タイプごとの急降下わざ（強い！） || In the air, stick down + Special … your type's own dive attack (strong!)
+空中で S ＋ K … タイプごとの急降下わざ（強い！） || In the air, S + K … your type's own dive attack (strong!)
 メテオダイブ || Meteor Dive
+ホイールクロー || Wheel Claw
+フレアコメット || Flare Comet
+マグネスタンプ || Magne Stomp
+ソーンスピア || Thorn Spear
+ロックプレス || Rock Press
+つららドロップ || Icicle Drop
+サンダーフォール || Thunder Fall
+ぷるぷるプレス || Jiggle Press
+トルネードドリル || Tornado Drill
+プラネットフォール || Planet Fall
+影おとし || Shadow Drop

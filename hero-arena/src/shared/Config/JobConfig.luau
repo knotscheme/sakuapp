@@ -406,6 +406,38 @@ JobConfig.DownAir = { Name = "メテオキック", Startup = 0.11, Active = 0.14
 --  Dive … 真下へ おちる 速さ（空中ジャンプは のこる）
 JobConfig.DownSpecial = { Name = "メテオダイブ", Startup = 0.18, Active = 0.32, Recovery = 0.42, Damage = 14, Base = 34, Growth = 95, Angle = -80, Hit = { X = 0.6, Y = -1.8, R = 3.6 }, Dive = 95, Heavy = true, Fx = "diveSlam", Air = true }
 
+-- タイプごとの 空中 下＋必殺。見た目（MoveFX.dive）と ポーズは Fx の 名前で きまる
+--  DiveX … 前へ すすむ 速さ   Bounce … 着地で はねかえる 速さ
+local function dive(o: any): any
+	o.Heavy = true
+	o.Air = true
+	return o
+end
+JobConfig.Dives = {
+	-- ツメの 車輪に なって ななめ下へ
+	beast = dive({ Name = "ホイールクロー", Startup = 0.14, Active = 0.4, Recovery = 0.36, Damage = 12, Base = 32, Growth = 88, Angle = -72, Hit = { X = 1.2, Y = -1.2, R = 3.4 }, Dive = 88, DiveX = 38, Fx = "diveClaw" }),
+	-- 頭から つっこむ 火の玉
+	flame = dive({ Name = "フレアコメット", Startup = 0.2, Active = 0.4, Recovery = 0.44, Damage = 14, Base = 34, Growth = 96, Angle = -76, Hit = { X = 1, Y = -1.8, R = 3.8 }, Dive = 98, DiveX = 22, Fx = "diveComet" }),
+	-- 足の下の 大きな 磁石で ふみつぶす
+	magnet = dive({ Name = "マグネスタンプ", Startup = 0.2, Active = 0.38, Recovery = 0.44, Damage = 15, Base = 36, Growth = 96, Angle = -86, Hit = { X = 0, Y = -2.8, R = 3.6 }, Dive = 112, Fx = "diveMagnet" }),
+	-- 足が 長い トゲの ツルに なって つきさす（はばは せまい、下へ 長い）
+	plant = dive({ Name = "ソーンスピア", Startup = 0.18, Active = 0.42, Recovery = 0.42, Damage = 13, Base = 32, Growth = 92, Angle = -88, Hit = { X = 0.2, Y = -5, R = 2.4 }, Dive = 82, Fx = "diveThorn" }),
+	-- 石の かたまりに なって おしつぶす（いちばん 重い）
+	rock = dive({ Name = "ロックプレス", Startup = 0.28, Active = 0.42, Recovery = 0.56, Damage = 18, Base = 40, Growth = 108, Angle = -88, Hit = { X = 0, Y = -1, R = 4.4 }, Dive = 125, Fx = "diveRock" }),
+	-- 巨大な つららに なって おちる
+	ice = dive({ Name = "つららドロップ", Startup = 0.22, Active = 0.4, Recovery = 0.44, Damage = 14, Base = 34, Growth = 95, Angle = -86, Hit = { X = 0, Y = -3.4, R = 3 }, Dive = 108, Fx = "diveIcicle" }),
+	-- いなずまに なって 一瞬で おちる（いちばん 速い）
+	volt = dive({ Name = "サンダーフォール", Startup = 0.12, Active = 0.32, Recovery = 0.4, Damage = 12, Base = 32, Growth = 88, Angle = -84, Hit = { X = 0, Y = -1.6, R = 3.2 }, Dive = 185, Fx = "diveBolt" }),
+	-- 大きな しずくに なって つぶし、ボヨンと はねる
+	slime = dive({ Name = "ぷるぷるプレス", Startup = 0.22, Active = 0.42, Recovery = 0.34, Damage = 13, Base = 34, Growth = 92, Angle = -80, Hit = { X = 0, Y = -1.2, R = 4.1 }, Dive = 84, Bounce = 52, Fx = "diveSlime" }),
+	-- 回る 竜巻の ドリル
+	wind = dive({ Name = "トルネードドリル", Startup = 0.14, Active = 0.44, Recovery = 0.34, Damage = 11, Base = 34, Growth = 92, Angle = -74, Hit = { X = 0.4, Y = -2.4, R = 3.4 }, Dive = 80, DiveX = 20, Fx = "diveDrill" }),
+	-- わく星に のって おちる
+	galaxy = dive({ Name = "プラネットフォール", Startup = 0.26, Active = 0.42, Recovery = 0.48, Damage = 15, Base = 36, Growth = 100, Angle = -85, Hit = { X = 0, Y = -3.2, R = 4 }, Dive = 92, Fx = "divePlanet" }),
+	-- 影に とけて まっさかさまに つらぬく
+	shadow = dive({ Name = "影おとし", Startup = 0.1, Active = 0.34, Recovery = 0.38, Damage = 12, Base = 32, Growth = 90, Angle = -80, Hit = { X = 0.6, Y = -2, R = 3 }, Dive = 140, DiveX = 16, Fx = "diveShadow" }),
+} :: { [string]: any }
+
 function JobConfig.move(jobId: any, key: any): Move?
 	local j = JobConfig.get(jobId)
 	if not j or typeof(key) ~= "string" then
@@ -415,7 +447,7 @@ function JobConfig.move(jobId: any, key: any): Move?
 		return (j.Moves :: any).down or JobConfig.DownAir
 	end
 	if key == "downSp" then
-		return (j.Moves :: any).downSp or JobConfig.DownSpecial
+		return JobConfig.Dives[j.Id] or JobConfig.DownSpecial
 	end
 	return j.Moves[key]
 end

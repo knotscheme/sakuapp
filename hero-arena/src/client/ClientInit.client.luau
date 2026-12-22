@@ -726,6 +726,7 @@ net:on("HitFx", function(info: any)
 	pcall(function()
 		local am = ctx.cam:modelOf(info.attacker)
 		local vm = ctx.cam:modelOf(info.victim)
+		ctx.fx:diveCancel(vm)
 		if am and info.attacker ~= myId then
 			Pose.hold(am, hs)
 		end

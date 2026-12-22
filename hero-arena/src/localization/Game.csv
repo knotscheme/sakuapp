@@ -285,6 +285,7 @@ Yerine NPC girer"
 ,つらら ぎり,,,Icicle Slash,,,,,,,,,,,
 ,つらら つき,,,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab
 ,つらら つきあげ,,,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab
+,つららドロップ,,,Icicle Drop,Icicle Drop,Icicle Drop,Icicle Drop,Icicle Drop,Icicle Drop,Icicle Drop,Icicle Drop,Icicle Drop,Icicle Drop,Icicle Drop,Icicle Drop
 ,できなかった,,,Couldn't do that,,,,,,,,,,,
 ,とびかかり,,,Pounce,Pounce,Pounce,Pounce,Pounce,Pounce,Pounce,Pounce,Pounce,Pounce,Pounce,Pounce
 ,どいてくれ。きみと戦う理由はないんだ！,,,Move aside. I have no reason to fight you!,,,,,,,,,,,
@@ -307,6 +308,7 @@ Yerine NPC girer"
 ,ふつうの攻撃より強くふっとばす。%が高い相手にトドメ！,,,Launches harder than normal attacks. Finish off foes with high %!,,,,,,,,,,,
 ,ふわふわ浮いても 風でふき飛ばしてやる！,,,"Float all you want, I'll blow you away!",,,,,,,,,,,
 ,ぷにぷに パンチ,,,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch
+,ぷるぷるプレス,,,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press
 ,ぷるるん！ ここはぼくのタンクだよ。帰って帰って～！,,,"Wobble! This is my tank. Go home, go home~!",,,,,,,,,,,
 ,ほう、ビースト実験体が目をさましたか。警びのミュータントよ、つかまえろ！,,,"Oh? The Beast subject is awake. Guards, catch it!",,,,,,,,,,,
 ,ぼくも星が好きなんだ。戦いたくないけど…！,,,"I love stars too. I don't want to fight, but…!",,,,,,,,,,,
@@ -434,6 +436,7 @@ Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,ゴールド,,,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold
 ,サイバー,,,Cyber,Cyber,Cyber,Cyber,Cyber,Cyber,Cyber,Cyber,Cyber,Cyber,Cyber,Cyber
 ,サンダー アッパー,,,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper
+,サンダーフォール,,,Thunder Fall,Thunder Fall,Thunder Fall,Thunder Fall,Thunder Fall,Thunder Fall,Thunder Fall,Thunder Fall,Thunder Fall,Thunder Fall,Thunder Fall,Thunder Fall
 ,シャドウ,,,Shadow,Shadow,Shadow,Shadow,Shadow,Shadow,Shadow,Shadow,Shadow,Shadow,Shadow,Shadow
 ,シャドウ アッパー,,,Shadow Upper,Shadow Upper,Shadow Upper,Shadow Upper,Shadow Upper,Shadow Upper,Shadow Upper,Shadow Upper,Shadow Upper,Shadow Upper,Shadow Upper,Shadow Upper
 ,シャドウ ステップ,,,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step
@@ -494,6 +497,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,スライム兵,,,Slime Trooper,Soldado Slime,Soldado Slime,Prajurit Slime,Slime 병사,Slime兵,Slime兵,ทหาร Slime,Soldat Slime,Slime-Soldat,Солдат Slime,Slime Askeri
 ,スーパーノヴァ,,,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova
 ,ゼータ,,,Zeta,Zeta,Zeta,Zeta,Zeta,Zeta,Zeta,Zeta,Zeta,Zeta,Zeta,Zeta
+,ソーンスピア,,,Thorn Spear,Thorn Spear,Thorn Spear,Thorn Spear,Thorn Spear,Thorn Spear,Thorn Spear,Thorn Spear,Thorn Spear,Thorn Spear,Thorn Spear,Thorn Spear
 ,タイプ,,,Type,Tipo,Tipo,Tipe,타입,類型,类型,ประเภท,Type,Typ,Тип,Tür
 ,タイプを見る,,,View type,,,,,,,,,,,
 ,タイムアップ,,,Time up,¡Tiempo!,Tempo esgotado!,Waktu habis!,타임 업,時間到,时间到,หมดเวลา,Temps écoulé,Zeit um,Время вышло,Süre doldu
@@ -519,6 +523,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,トキシック,,,Toxic,Toxic,Toxic,Toxic,Toxic,Toxic,Toxic,Toxic,Toxic,Toxic,Toxic,Toxic
 ,トゲトゲのヘルメット,,,A spiky helmet,,,,,,,,,,,
 ,トランポリン,,,Trampoline,Trampoline,Trampoline,Trampoline,Trampoline,Trampoline,Trampoline,Trampoline,Trampoline,Trampoline,Trampoline,Trampoline
+,トルネードドリル,,,Tornado Drill,Tornado Drill,Tornado Drill,Tornado Drill,Tornado Drill,Tornado Drill,Tornado Drill,Tornado Drill,Tornado Drill,Tornado Drill,Tornado Drill,Tornado Drill
 ,ドット,,,Pixel,Pixel,Pixel,Pixel,Pixel,Pixel,Pixel,Pixel,Pixel,Pixel,Pixel,Pixel
 ,ドームの下に ひみつのゲートがある…,,,There's a secret gate under the dome…,,,,,,,,,,,
 ,ナイス！,,,Nice!,,,,,,,,,,,
@@ -555,6 +560,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ファイルはわたさない！ 引きよせて とじこめる！,,,You won't get the files! I'll pull you in and lock you up!,,,,,,,,,,,
 ,フォレスト・バインド,,,Forest Bind,Forest Bind,Forest Bind,Forest Bind,Forest Bind,Forest Bind,Forest Bind,Forest Bind,Forest Bind,Forest Bind,Forest Bind,Forest Bind
 ,フル反発,,,Full Repel,Full Repel,Full Repel,Full Repel,Full Repel,Full Repel,Full Repel,Full Repel,Full Repel,Full Repel,Full Repel,Full Repel
+,フレアコメット,,,Flare Comet,Flare Comet,Flare Comet,Flare Comet,Flare Comet,Flare Comet,Flare Comet,Flare Comet,Flare Comet,Flare Comet,Flare Comet,Flare Comet
 ,フレア・チャージ,,,Flare Charge,Flare Charge,Flare Charge,Flare Charge,Flare Charge,Flare Charge,Flare Charge,Flare Charge,Flare Charge,Flare Charge,Flare Charge,Flare Charge
 ,フレイム,,,Flame,Flame,Flame,Flame,Flame,Flame,Flame,Flame,Flame,Flame,Flame,Flame
 ,フレイムのストーリー3をクリア,,,Clear Flame Story 3,,,,,,,,,,,
@@ -568,6 +574,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,プラズマ スピン,,,Plasma Spin,Plasma Spin,Plasma Spin,Plasma Spin,Plasma Spin,Plasma Spin,Plasma Spin,Plasma Spin,Plasma Spin,Plasma Spin,Plasma Spin,Plasma Spin
 ,プラチナ,,,Platinum,Platino,Platina,Platinum,플래티넘,白金,铂金,แพลทินัม,Platine,Platin,Платина,Platin
 ,プラネット ショット,,,Planet Shot,Planet Shot,Planet Shot,Planet Shot,Planet Shot,Planet Shot,Planet Shot,Planet Shot,Planet Shot,Planet Shot,Planet Shot,Planet Shot
+,プラネットフォール,,,Planet Fall,Planet Fall,Planet Fall,Planet Fall,Planet Fall,Planet Fall,Planet Fall,Planet Fall,Planet Fall,Planet Fall,Planet Fall,Planet Fall
 ,プラント,,,Plant,Plant,Plant,Plant,Plant,Plant,Plant,Plant,Plant,Plant,Plant,Plant
 ,プラント「…あなた、悪い人じゃないのね。いっしょに行くわ！」,,,"Plant: ""…You're not a bad person, are you? I'll come with you!""",,,,,,,,,,,
 ,プラント「…あなたも忘れさせられたのね。いっしょに調べましょ」,,,"Plant: ""…They made you forget too. Let's find out together.""",,,,,,,,,,,
@@ -580,6 +587,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ベトベト玉,,,Goo Ball,Goo Ball,Goo Ball,Goo Ball,Goo Ball,Goo Ball,Goo Ball,Goo Ball,Goo Ball,Goo Ball,Goo Ball,Goo Ball
 ,ベノム,,,Venom,Venom,Venom,Venom,Venom,Venom,Venom,Venom,Venom,Venom,Venom,Venom
 ,ベルトコンベア,,,Conveyor Belt,,,,,,,,,,,
+,ホイールクロー,,,Wheel Claw,Wheel Claw,Wheel Claw,Wheel Claw,Wheel Claw,Wheel Claw,Wheel Claw,Wheel Claw,Wheel Claw,Wheel Claw,Wheel Claw,Wheel Claw
 ,ボスのHPを%d%%けずった,,,Dealt %d%% of the boss's HP,Quitaste el %d%% de la vida del jefe,Tirou %d%% do HP do chefe,Mengurangi %d%% HP bos,보스 HP %d%% 깎음,削減首領%d%%的HP,削减首领%d%%的HP,ลด HP บอสไป %d%%,%d%% des PV du boss retirés,%d%% der Boss-HP abgezogen,Снято %d%% HP босса,Patronun %d%% HP'sini düşürdün
 ,ボス：%s,,,Boss: %s,Jefe: %s,Chefe: %s,Bos: %s,보스: %s,頭目：%s,头目：%s,บอส: %s,Boss : %s,Boss: %s,Босс: %s,Boss: %s
 ,ボヨン キック,,,Boing Kick,Boing Kick,Boing Kick,Boing Kick,Boing Kick,Boing Kick,Boing Kick,Boing Kick,Boing Kick,Boing Kick,Boing Kick,Boing Kick
@@ -593,6 +601,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,マグネ,,,Magne,Magne,Magne,Magne,Magne,Magne,Magne,Magne,Magne,Magne,Magne,Magne
 ,マグネアッパー,,,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper
 ,マグネキック,,,Magne Kick,Magne Kick,Magne Kick,Magne Kick,Magne Kick,Magne Kick,Magne Kick,Magne Kick,Magne Kick,Magne Kick,Magne Kick,Magne Kick
+,マグネスタンプ,,,Magne Stomp,Magne Stomp,Magne Stomp,Magne Stomp,Magne Stomp,Magne Stomp,Magne Stomp,Magne Stomp,Magne Stomp,Magne Stomp,Magne Stomp,Magne Stomp
 ,マグネストレート,,,Magne Straight,Magne Straight,Magne Straight,Magne Straight,Magne Straight,Magne Straight,Magne Straight,Magne Straight,Magne Straight,Magne Straight,Magne Straight,Magne Straight
 ,マグネスマッシュ,,,Magne Smash,Magne Smash,Magne Smash,Magne Smash,Magne Smash,Magne Smash,Magne Smash,Magne Smash,Magne Smash,Magne Smash,Magne Smash,Magne Smash
 ,マグネット,,,Magnet,Magnet,Magnet,Magnet,Magnet,Magnet,Magnet,Magnet,Magnet,Magnet,Magnet,Magnet
@@ -653,6 +662,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ロック ハンマー,,,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer
 ,ロック「…目がさめた。ヌルの好きにはさせん。力を貸そう」,,,"Rock: ""…I'm awake now. I won't let Null have his way. I'll lend you my strength.""",,,,,,,,,,,
 ,ロックよ、その実験体をつぶせ！,,,"Rock, crush that subject!",,,,,,,,,,,
+,ロックプレス,,,Rock Press,Rock Press,Rock Press,Rock Press,Rock Press,Rock Press,Rock Press,Rock Press,Rock Press,Rock Press,Rock Press,Rock Press
 ,ロック兵,,,Rock Trooper,Soldado Rock,Soldado Rock,Prajurit Rock,Rock 병사,Rock兵,Rock兵,ทหาร Rock,Soldat Rock,Rock-Soldat,Солдат Rock,Rock Askeri
 ,ロビー,,,Lobby,Vestíbulo,Saguão,Lobi,로비,大廳,大厅,ล็อบบี้,Hall,Lobby,Лобби,Lobi
 ,ロビーへ戻る,,,Back to lobby,Volver al lobby,Voltar ao lobby,Kembali ke lobi,로비로 돌아가기,返回大廳,返回大厅,กลับล็อบบี้,Retour au lobby,Zurück zur Lobby,В лобби,Lobiye dön
@@ -773,6 +783,7 @@ Hold Special … Charge attack (Flame, Rock, Shadow, Volt)",,,,,,,,,,,
 ,当てると さくらが舞う,,,Cherry blossoms dance when you land a hit,,,,,,,,,,,
 ,当てるとハートが飛びちる,,,Hearts fly when you land a hit,,,,,,,,,,,
 ,当てると星が飛びちる,,,Stars fly when you land a hit,,,,,,,,,,,
+,影おとし,,,Shadow Drop,Shadow Drop,Shadow Drop,Shadow Drop,Shadow Drop,Shadow Drop,Shadow Drop,Shadow Drop,Shadow Drop,Shadow Drop,Shadow Drop,Shadow Drop
 ,影から生まれた,,,Born from Shadow,,,,,,,,,,,
 ,影ぎり,,,Shadow Slash,Shadow Slash,Shadow Slash,Shadow Slash,Shadow Slash,Shadow Slash,Shadow Slash,Shadow Slash,Shadow Slash,Shadow Slash,Shadow Slash,Shadow Slash
 ,影ぎり・返し,,,Shadow Slash Return,Shadow Slash Return,Shadow Slash Return,Shadow Slash Return,Shadow Slash Return,Shadow Slash Return,Shadow Slash Return,Shadow Slash Return,Shadow Slash Return,Shadow Slash Return,Shadow Slash Return,Shadow Slash Return
@@ -880,8 +891,8 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,空とび,,,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap
 ,空にいなずまが走った…,,,Lightning flashed across the sky…,,,,,,,,,,,
 ,空中で S ＋ J … 下げり（下へたたきおとす）,,,"In the air, S + J … Down Kick (spikes downward)",,,,,,,,,,,
-,空中で S ＋ K … メテオダイブ（強い！）,,,"In the air, S + K … Meteor Dive (strong!)",,,,,,,,,,,
-,空中でスティック下＋必殺 … メテオダイブ（強い！）,,,"In the air, stick down + Special … Meteor Dive (strong!)",,,,,,,,,,,
+,空中で S ＋ K … タイプごとの急降下わざ（強い！）,,,"In the air, S + K … your type's own dive attack (strong!)",,,,,,,,,,,
+,空中でスティック下＋必殺 … タイプごとの急降下わざ（強い！）,,,"In the air, stick down + Special … your type's own dive attack (strong!)",,,,,,,,,,,
 ,空中でスティック下＋攻撃 … 下げり（下へたたきおとす）,,,"In the air, stick down + Attack … Down Kick (spikes downward)",,,,,,,,,,,
 ,空中で攻撃するとピタッと止まれる,,,Attacking in the air stops you in place,,,,,,,,,,,
 ,練習人形%s,,,Training Dummy %s,Muñeco %s,Boneco %s,Boneka latihan %s,연습 인형 %s,練習人偶%s,练习人偶%s,หุ่นซ้อม %s,Mannequin %s,Trainingspuppe %s,Манекен %s,Antrenman kuklası %s

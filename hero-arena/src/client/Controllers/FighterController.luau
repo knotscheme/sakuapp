@@ -11,6 +11,7 @@ local CollectionService = game:GetService("CollectionService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
+local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
 local Pose = require(script.Parent:WaitForChild("Pose"))
 
 local player = Players.LocalPlayer
@@ -30,6 +31,9 @@ function FC.new(ctx: any)
 	self.invulnUntil = 0
 	self.frozen = false
 	self.airJumps = MV.MaxAirJumps
+	self.recoverUsed = false -- 上＋必殺は 着地まで 1回だけ
+	self.recoverT = 0
+	self.blastTop = StageConfig.Lobby.Blast.Top
 	self.stamina = MV.Dash.Max
 	self.exhausted = false
 	self.dashing = nil :: number?
@@ -373,6 +377,10 @@ function FC:_tryAttack(key: string)
 		self.buffer = { key = key, t = now }
 		return
 	end
+	-- 上＋必殺（復帰）は 着地するまで 1回だけ（れんだで 空の 場外まで のぼらない ように）
+	if key == "recover" and self.recoverUsed then
+		return
+	end
 	-- れんぞく わざ（1 → 2 → 3 だん）
 	local C = JobConfig.Chain
 	local nx = self.lastKey and C.Next[self.lastKey]
@@ -382,6 +390,10 @@ function FC:_tryAttack(key: string)
 	local mv = JobConfig.move(self.ctx.state.job, key)
 	if not mv then
 		return
+	end
+	if key == "recover" then
+		self.recoverUsed = true
+		self.recoverT = now
 	end
 	self.lastKey = key
 	-- ふりむき わざ
@@ -556,12 +568,16 @@ function FC:_launchSelf(mv: any, root: BasePart)
 	if mv.SelfVel then
 		root.AssemblyLinearVelocity = Vector3.new(mv.SelfVel.X * self.facing, mv.SelfVel.Y, 0)
 		self.airJumps = 0
+		self.selfRise = true
 	end
 	if mv.Dive then
+		local d = { mv = mv, untilT = os.clock() + mv.Startup + mv.Active + 0.5, on = false }
+		self.diving = d
 		task.delay(mv.Startup, function()
-			if root.Parent and not self.launched then
+			if self.diving == d and root.Parent and not self.launched then
+				d.on = true
 				local v = root.AssemblyLinearVelocity
-				root.AssemblyLinearVelocity = Vector3.new(v.X * 0.3 + self.facing * 6, -mv.Dive, 0)
+				root.AssemblyLinearVelocity = Vector3.new(v.X * 0.3 + self.facing * (mv.DiveX or 4), -mv.Dive, 0)
 			end
 		end)
 	end
@@ -665,6 +681,7 @@ function FC:_jumpRequest()
 		local v = root.AssemblyLinearVelocity
 		local job = self.ctx.state.job
 		root.AssemblyLinearVelocity = Vector3.new(v.X, JobConfig.airJumpVel(job, MV.DoubleJump), 0)
+		self.selfRise = true
 		local jc = JobConfig.get(job)
 		if jc and jc.Float then
 			-- ふわふわ ジャンプ：ぽふっと 星の けむり
@@ -860,6 +877,29 @@ function FC:_physics(dt: number)
 	local now = os.clock()
 	local p = root.Position
 	local v = root.AssemblyLinearVelocity
+	local onGround = hum.FloorMaterial ~= Enum.Material.Air
+	-- 着地したら 上＋必殺が もどる
+	if self.recoverUsed and onGround and v.Y <= 5 and now - self.recoverT > 0.25 then
+		self.recoverUsed = false
+	end
+	-- 急降下わざの 着地（スライムは ボヨンと はねる）
+	local dv = self.diving
+	if dv then
+		if now > dv.untilT or self.launched then
+			self.diving = nil
+			dv = nil
+		elseif dv.on and onGround then
+			local b = dv.mv.Bounce
+			self.diving = nil
+			dv = nil
+			if b then
+				hum:ChangeState(Enum.HumanoidStateType.Freefall)
+				v = Vector3.new(self.moveX * 14, b, 0)
+			else
+				v = Vector3.new(0, v.Y, 0)
+			end
+		end
+	end
 	-- 吹っとび中
 	if self.launched then
 		local k = math.exp(-MV.HitstunDrag * dt)
@@ -882,9 +922,15 @@ function FC:_physics(dt: number)
 	else
 		-- ふわふわ タイプは ゆっくり おちる
 		local jc = JobConfig.get(self.ctx.state.job)
-		if jc and jc.Float and hum.FloorMaterial == Enum.Material.Air and v.Y < -jc.Float then
+		if jc and jc.Float and not dv and hum.FloorMaterial == Enum.Material.Air and v.Y < -jc.Float then
 			v = Vector3.new(v.X, math.max(v.Y, -jc.Float), 0)
 		end
+	end
+	-- じぶんの ジャンプ・上わざ だけでは 上の 場外に 出ない（吹っとばされた ときは べつ）
+	if self.launched or onGround then
+		self.selfRise = false
+	elseif self.selfRise and v.Y > 0 and p.Y > self.center.Y + self.blastTop - 8 then
+		v = Vector3.new(v.X, 0, 0)
 	end
 	-- 吸いつきの すべりは 相手の 手前で 止める
 	local ms = self.magnetStop
@@ -967,7 +1013,10 @@ function FC:onLaunch(info: any)
 	self.launched = true
 	self.stopX = info.stopX == true
 	self.hoverUntil = 0
-	-- 吹っとばされたら 空中ジャンプが もどる
+	self.diving = nil
+	self.selfRise = false
+	-- 吹っとばされたら 空中ジャンプと 上＋必殺が もどる
+	self.recoverUsed = false
 	self.airJumps = JobConfig.airJumps(self.ctx.state and self.ctx.state.job, MV.MaxAirJumps)
 	local vel: Vector3 = info.vel
 	-- つよい 当たりだけ たおれて 回る。よわい 当たり（ジャブ など）は 立ったまま のけぞる
@@ -1069,6 +1118,13 @@ function FC:onRespawn(info: any)
 	self:guardOff(true)
 	self.gp = GUARD.Max
 	self.center = info.center or self.center
+	self.recoverUsed = false
+	self.diving = nil
+	self.selfRise = false
+	local st = info.stageId and StageConfig.get(info.stageId)
+	if st then
+		self.blastTop = st.Blast.Top
+	end
 	self.invulnUntil = os.clock() + (info.invuln or 0)
 	self:_chargeCancel()
 	self.launched = false

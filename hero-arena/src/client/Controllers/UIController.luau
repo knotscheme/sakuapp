@@ -1884,7 +1884,7 @@ function UI:_buildTutorial()
 				{ Art.Icon.shield, "スティックを下に長おし … ガード（%がふえない）" },
 				{ IC.warn, "ゲージ0でブレイク！奥義はガードできない" },
 				{ Art.Icon.jump, "空中でスティック下＋攻撃 … 下げり（下へたたきおとす）" },
-				{ Art.Icon.special, "空中でスティック下＋必殺 … メテオダイブ（強い！）" },
+				{ Art.Icon.special, "空中でスティック下＋必殺 … タイプごとの急降下わざ（強い！）" },
 				{ IC.right, "スティックを下にちょんと … 足場をおりる" },
 			} },
 			{ img = Art.UI.tutorial[3], head = "奥義ゲージ", rows = {
@@ -1927,7 +1927,7 @@ function UI:_buildTutorial()
 				{ Art.Icon.shield, "S を長おし … ガード（%がふえない）" },
 				{ IC.warn, "ゲージ0でブレイク！奥義はガードできない" },
 				{ Art.Icon.jump, "空中で S ＋ J … 下げり（下へたたきおとす）" },
-				{ Art.Icon.special, "空中で S ＋ K … メテオダイブ（強い！）" },
+				{ Art.Icon.special, "空中で S ＋ K … タイプごとの急降下わざ（強い！）" },
 				{ IC.right, "S をちょんと押す … 足場をおりる" },
 			} },
 			{ img = Art.UI.tutorial[3], head = "奥義ゲージ", rows = {

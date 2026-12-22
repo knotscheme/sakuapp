@@ -341,9 +341,57 @@ do
 		g2.busyUntil = 0; g2.hitstunUntil = 0; r2.Anchored = false
 		r2.AssemblyLinearVelocity = Vector3.zero
 		fg:attack(y2, "downSp", 1, 80)
-		task.wait(JobConfig.DownSpecial.Startup + 0.08)
+		task.wait(JobConfig.move("beast", "downSp").Startup + 0.08)
 		check("bot dives down", r2.AssemblyLinearVelocity.Y < -40, r2.AssemblyLinearVelocity.Y)
 		r2.Anchored = true
+	end
+	-- 急降下は タイプごとに ちがう
+	do
+		local seenFx, seenName = {}, {}
+		for _, j in JobConfig.List do
+			local d = JobConfig.move(j.Id, "downSp") :: any
+			check("dive unique " .. j.Id, not seenFx[d.Fx] and not seenName[d.Name], d.Fx)
+			seenFx[d.Fx] = true; seenName[d.Name] = true
+		end
+	end
+	-- 叩きおとす：空中なら 下へ、地面の 近くなら はねて 上へ
+	do
+		local sp = JobConfig.move("rock", "downSp")
+		g2.isBot = true; g2.dead = false; g2.invulnUntil = 0; g2.pct = 0
+		fg:guard(y2, false); (g2 :: any).guard = false
+		r2.Anchored = false
+		r2.CFrame = CFrame.new(c1 + Vector3.new(0, 40, 0))
+		fg:_hit(g1, g2, sp, r2.Position, 1, T)
+		check("spike sends down in air", r2.AssemblyLinearVelocity.Y < -15, r2.AssemblyLinearVelocity.Y)
+		r2.CFrame = CFrame.new(c1 + Vector3.new(0, 3.2, 0))
+		fg:_hit(g1, g2, sp, r2.Position, 1, T)
+		check("spike bounces off ground", r2.AssemblyLinearVelocity.Y >= 8, r2.AssemblyLinearVelocity.Y)
+		r2.Anchored = true
+	end
+	-- 上＋必殺（復帰）：空中で 1回だけ。着地・吹っとび・出なおしで もどる
+	do
+		local seq = 1000
+		local function rec(): (boolean, string?)
+			seq += 1
+			T += 2; g1.busyUntil = 0; g1.hitstunUntil = 0
+			return fg:attack(y1, "recover", 1, seq)
+		end
+		r1.Anchored = true; r1.AssemblyLinearVelocity = Vector3.zero
+		r1.CFrame = CFrame.new(c1 + Vector3.new(0, 50, 0))
+		local a = rec()
+		fg:step(0.016)
+		local b, why = rec()
+		check("recover once in air", a and not b and why == "NO_RECOVER", why)
+		r1.CFrame = CFrame.new(c1 + Vector3.new(0, 3, 0))
+		T += 1; fg:step(0.016)
+		check("recover back on landing", (g1 :: any).recoverUsed == false)
+		r1.CFrame = CFrame.new(c1 + Vector3.new(0, 50, 0))
+		check("recover after landing", (rec()))
+		g1.invulnUntil = 0
+		fg:_hit(g2, g1, JobConfig.move("beast", "side"), r1.Position, 1, T)
+		check("recover back when hit", (rec()))
+		fg:respawn(g1, 1)
+		check("recover back on respawn", (g1 :: any).recoverUsed == false)
 	end
 	check("guard reset on respawn", (function() fg:guard(y2, true); fg:respawn(g2, 2); return not (g2 :: any).guard and (g2 :: any).gp == G.Max end)())
 	bg:destroy(y1); bg:destroy(y2)

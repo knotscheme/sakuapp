@@ -46,6 +46,7 @@ function FX.new()
 	MoveFX.setFolder(self.folder)
 	self.projs = {} :: { [number]: { part: BasePart, vel: Vector3, ends: number } }
 	self.shake = 0
+	self.dives = setmetatable({}, { __mode = "k" }) :: any -- 急降下の 変身（あたらしく 出したら 前のを けす）
 	-- ギャラクシーの まわる わく星（見た目だけ、じぶんの 画面で うごかす）
 	self.orbits = {} :: { [Weld]: { ph: number, h: number } }
 	local function track(d: Instance)
@@ -198,35 +199,26 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 			self:play("swing")
 		end)
 	end
-	-- メテオダイブ：地面に つっこんだら ドカン
+	-- 急降下（空中 下＋必殺）：タイプごとの ものに 変身して おちる
 	if mv.Dive and model then
-		task.delay(delayT, function()
-			local t0 = os.clock()
-			local params = RaycastParams.new()
-			params.FilterType = Enum.RaycastFilterType.Exclude
-			params.FilterDescendantsInstances = { model, self.folder }
-			local conn: RBXScriptConnection
-			conn = game:GetService("RunService").Heartbeat:Connect(function()
-				local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
-				if not root or not model.Parent or os.clock() - t0 > mv.Active + 0.5 then
-					conn:Disconnect()
-					return
-				end
-				local hitG = workspace:Raycast(root.Position, Vector3.new(0, -3.8, 0), params)
-				if hitG then
-					conn:Disconnect()
-					local at = hitG.Position + Vector3.new(0, 0.4, 0)
-					MoveFX.normal("slam", at + Vector3.new(0, 0, 1), at, facing, 4.6, mv)
-					if elem then
-						MoveFX.elem(elem, at, at, facing, 4, 1.6)
-					end
-					self:play("bigBoom", 1.25, 0.75)
-					if model == (game:GetService("Players").LocalPlayer and game:GetService("Players").LocalPlayer.Character) then
-						self.shake = math.max(self.shake, 0.35)
-					end
+		local old = self.dives[model]
+		if old then
+			old()
+		end
+		local spec = MoveFX.DIVE[mv.Fx]
+		if spec then
+			local sn = spec.snd
+			task.delay(delayT, function()
+				self:play(sn[1], sn[2], 0.9)
+			end)
+			self.dives[model] = MoveFX.dive(mv.Fx, model, facing, mv.Startup, mv.Active, function(_at)
+				self:play(sn[3], sn[4], 0.9)
+				self:play("bigBoom", 1.25, mv.Fx == "diveRock" and 0.9 or 0.5)
+				if model == player.Character then
+					self.shake = math.max(self.shake, mv.Fx == "diveRock" and 0.6 or 0.35)
 				end
 			end)
-		end)
+		end
 	end
 	if isUlt then
 		MoveFX.charge(model, jc.Color, delayT)
@@ -296,7 +288,9 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 			end)
 		else
 			local boost = key == "charge" and (lvl or 0) or 0
-			if elem then
+			if mv.Dive then
+				-- 見た目は MoveFX.dive が ぜんぶ 出す
+			elseif elem then
 				if not mv.Proj then
 					MoveFX.elem(elem, c, base, facing, hit.R * (1 + boost * 0.4), (mv.Heavy and 1.5 or 1) * (1 + boost))
 				end
@@ -317,6 +311,15 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 			end
 		end
 	end)
+end
+
+-- 急降下の とちゅうで なぐられた：変身を とく
+function FX:diveCancel(model: Model?)
+	local stop = model and self.dives[model]
+	if stop then
+		self.dives[model] = nil
+		stop()
+	end
 end
 
 -- ダッシュ：足もとから けむり、ビュン
