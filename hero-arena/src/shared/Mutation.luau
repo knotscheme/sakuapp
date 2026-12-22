@@ -145,7 +145,7 @@ end
 
 -- ねばねば スライム：むらさきの ゼリーの 手・したたる しずく
 function Build.slime(m: Model, char: Model)
-	local GOO = rgb(185, 90, 255)
+	local GOO = rgb(115, 225, 60)
 	for _, h in hands(char) do
 		local base = bottomOf(h)
 		local b = mk(m, h, Vector3.new(1.25, 1.25, 1.25), base, GOO, Enum.Material.Glass, Enum.PartType.Ball)
@@ -566,10 +566,11 @@ Mutation.IDLE = {
 		add = true,
 		stand = { RT = { 0, 0, 0 }, W = { -4, 0, 0 }, N = { 6, 0, 0 }, RS = { 16, 0, 24 }, LS = { 10, 0, -24 }, RE = { 26, 0, 0 }, LE = { 30, 0, 0 }, RH = { 10, 0, 10 }, LH = { -8, 0, -10 }, RK = { -14, 0, 0 }, LK = { -10, 0, 0 }, RA = { 4, 0, -10 }, LA = { 18, 0, 10 } },
 	},
-	-- つばさを ひろげる ように うでを うしろへ
+	-- ウィンド：羽で すこし うく。いどうは 前へ かたむいて 足を のこし、すべる ように とぶ
 	wind = {
-		add = true,
-		stand = { RT = { -6, 0, 0 }, W = { -2, 0, 0 }, N = { 8, 0, 0 }, RS = { -18, 0, 24 }, LS = { -10, 0, -24 }, RE = { 22, 0, 0 }, LE = { 26, 0, 0 }, RH = { 22, 0, 6 }, LH = { -14, 0, -6 }, RK = { -24, 0, 0 }, LK = { -10, 0, 0 }, RA = { 8, 0, -6 }, LA = { 30, 0, 6 } },
+		float = 0.55,
+		stand = { RT = { -4, 0, 0 }, W = { 4, 0, 0 }, N = { 2, 0, 0 }, RS = { -12, 0, 30 }, LS = { -4, 0, -30 }, RE = { 30, 0, 0 }, LE = { 36, 0, 0 }, RW = { 0, 0, 0 }, LW = { 0, 0, 0 }, RH = { 18, 0, 5 }, LH = { -8, 0, -5 }, RK = { -44, 0, 0 }, LK = { -14, 0, 0 }, RA = { -22, 0, 0 }, LA = { -30, 0, 0 } },
+		move = { RT = { -40, 0, 0 }, W = { -8, 0, 0 }, N = { 38, 0, 0 }, RS = { -46, 0, 26 }, LS = { -46, 0, -26 }, RE = { 12, 0, 0 }, LE = { 12, 0, 0 }, RW = { 0, 0, 0 }, LW = { 0, 0, 0 }, RH = { -6, 0, 3 }, LH = { -22, 0, -3 }, RK = { -26, 0, 0 }, LK = { -10, 0, 0 }, RA = { -42, 0, 0 }, LA = { -42, 0, 0 } },
 	},
 	-- ひくく しずんだ 忍び
 	shadow = {
@@ -836,6 +837,12 @@ local function weld(p: BasePart, att: BasePart, off: CFrame, name: string?)
 	w.Parent = p
 end
 
+-- はばたく つばさ：つけねの いちを のこす（画面がわで うごかす：FXController）
+local function wing(p: BasePart, att: BasePart, off: CFrame, hinge: Vector3)
+	p:SetAttribute("Hinge", hinge)
+	weld(p, att, off, "WingWeld")
+end
+
 local function extra(m: Model, x: Instance)
 	local tag = Instance.new("ObjectValue")
 	tag.Name = "HA_Extra"
@@ -923,6 +930,7 @@ local function costume(m: Model, char: Model, job: string, boss: string?): boole
 					at = (tune[2] + (off - tune[2]) * tune[1] * wide) * all1
 				end
 				local p = t:Clone()
+				local hinge = t:GetAttribute("Hinge")
 				p.Size = t.Size * k * wide
 				p.Parent = m
 				worn += 1
@@ -933,6 +941,8 @@ local function costume(m: Model, char: Model, job: string, boss: string?): boole
 					p:SetAttribute("Phase", i * 2.1)
 					p:SetAttribute("H", h)
 					weld(p, att, CFrame.new(math.cos(i * 2.1) * 2.2 * k, h * k, math.sin(i * 2.1) * 2.2 * k), "OrbitWeld")
+				elseif hinge then
+					wing(p, att, CFrame.new(at), (tune[2] + (hinge - tune[2]) * tune[1] * wide) * all1)
 				else
 					weld(p, att, CFrame.new(at))
 				end
@@ -1061,7 +1071,13 @@ local function gear(m: Model, char: Model, job: string): boolean
 					local y = edge * s.Y / 2 + (off.Y - edge * ry / 2) * k.Y
 					p.Size = t.Size * k * k0
 					p.Parent = m
-					weld(p, att, CFrame.new(Vector3.new(off.X * k.X, y, off.Z * k.Z) * k0))
+					local at = CFrame.new(Vector3.new(off.X * k.X, y, off.Z * k.Z) * k0)
+					local hinge = t:GetAttribute("Hinge")
+					if hinge then
+						wing(p, att, at, hinge * k * k0)
+					else
+						weld(p, att, at)
+					end
 				end
 				worn += 1
 			end

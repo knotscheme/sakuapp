@@ -1371,6 +1371,13 @@ function Pose.play(char: Model?, fx: string, startup: number, active: number, ho
 	start(char, mv, math.max(0.06, startup), math.max(0.06, active), math.max(0.15, hold), nil, string.sub(fx, 1, 3) == "ult")
 end
 
+-- 空中ジャンプ（ふわふわ タイプ）：けらずに うきあがる
+function Pose.hop(char: Model?, job: string)
+	if M[job .. "Hop"] then
+		Pose.play(char, job .. "Hop", 0.07, 0.16, 0.34)
+	end
+end
+
 function Pose.has(fx: string): boolean
 	return M[fx] ~= nil
 end

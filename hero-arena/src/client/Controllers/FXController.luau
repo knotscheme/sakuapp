@@ -51,7 +51,23 @@ function FX.new()
 	self.dives = setmetatable({}, { __mode = "k" }) :: any -- 急降下の 変身（あたらしく 出したら 前のを けす）
 	-- ギャラクシーの まわる わく星（見た目だけ、じぶんの 画面で うごかす）
 	self.orbits = {} :: { [Weld]: { ph: number, h: number } }
+	-- ウィンドの つばさ（つけねを 中心に はばたく。はやく のぼる ほど 大きく）
+	self.wings = {} :: { [Weld]: any }
 	local function track(d: Instance)
+		if d:IsA("Weld") and d.Name == "WingWeld" then
+			local p = d.Parent
+			local h = p and p:GetAttribute("Hinge")
+			if typeof(h) == "Vector3" then
+				local char = p:FindFirstAncestorOfClass("Model")
+				char = char and char.Name == "Mutation" and char.Parent or char
+				self.wings[d] = { c0 = d.C0, h = h, s = h.X < 0 and -1 or 1, char = char }
+				d.AncestryChanged:Connect(function()
+					if not d:IsDescendantOf(workspace) then
+						self.wings[d] = nil
+					end
+				end)
+			end
+		end
 		if d:IsA("Weld") and d.Name == "OrbitWeld" then
 			local pl = d.Parent
 			self.orbits[d] = { ph = pl and pl:GetAttribute("Phase") or 0, h = pl and pl:GetAttribute("H") or 0 }
@@ -74,7 +90,52 @@ function FX.new()
 			w.C0 = CFrame.new(math.cos(a) * 2.2, o.h + math.sin(a * 0.7) * 0.25, math.sin(a) * 2.2)
 		end
 	end)
+	RunService.Heartbeat:Connect(function(dt)
+		self:_stepWings(dt)
+	end)
 	return self
+end
+
+-- つばさの うごき。待機 … ゆっくり、いどう … うしろへ たたんで 小きざみ、のぼる … 大きく はばたく、おちる … ひろげて すべる
+function FX:_stepWings(dt: number)
+	local st = self.wingState or setmetatable({}, { __mode = "k" })
+	self.wingState = st
+	local done = {}
+	for w, o in self.wings do
+		local char = o.char
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		if not root then
+			continue
+		end
+		local q = st[char]
+		if not q then
+			q = { ph = 0, amp = 10, rate = 3, sweep = 10, lift = 0 }
+			st[char] = q
+		end
+		if not done[char] then
+			done[char] = true
+			local v = root.AssemblyLinearVelocity
+			local amp, rate, sweep, lift = 9, 3.2, 12, 0
+			if v.Y > 14 then
+				amp, rate, sweep, lift = 36, 20, 14, 6
+			elseif v.Y < -14 then
+				amp, rate, sweep, lift = 5, 9, 8, 16
+			elseif math.abs(v.X) > 3 then
+				amp, rate, sweep, lift = 13, 9, 34, -4
+			end
+			local a = math.min(1, dt * 9)
+			q.amp += (amp - q.amp) * a
+			q.rate += (rate - q.rate) * a
+			q.sweep += (sweep - q.sweep) * a
+			q.lift += (lift - q.lift) * a
+			q.ph += q.rate * dt
+		end
+		-- うちおろしは 速く、もどしは ゆっくり
+		local beat = math.sin(q.ph + math.sin(q.ph) * 0.35)
+		local up = math.rad(q.lift + beat * q.amp) * o.s
+		local back = math.rad(q.sweep + math.cos(q.ph) * q.amp * 0.3) * -o.s
+		w.C0 = CFrame.new(o.h) * CFrame.Angles(0, back, 0) * CFrame.Angles(0, 0, up) * CFrame.new(-o.h) * o.c0
+	end
 end
 
 function FX:play(name: string, speedMul: number?, vol: number?)
@@ -413,6 +474,47 @@ local function neon(size: Vector3, cf: CFrame, color: Color3, folder: Instance):
 	p.CFrame = cf
 	p.Parent = folder
 	return p
+end
+
+-- ふわふわ ジャンプの エフェクト
+function FX:hop(model: Model?, job: string)
+	local jc = JobConfig.get(job)
+	if job == "wind" then
+		self:windStep(model)
+	elseif jc then
+		self:starStep(model, jc.Color)
+	end
+end
+
+-- 羽ばたき：羽を うちおろし、足もとへ 風が ぬける
+function FX:windStep(model: Model?)
+	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not model or not root then
+		return
+	end
+	local q = self.wingState and self.wingState[model]
+	if q then
+		q.ph, q.amp, q.rate = 1.2, 40, 18 -- ふりあげた ところから うちおろす
+	end
+	self:play("jump", 1.35, 0.6)
+	local white, mint = Color3.new(1, 1, 1), Color3.fromRGB(150, 245, 215)
+	local base = root.Position + Vector3.new(0, -2.6, 0.6)
+	for i = 0, 1 do
+		local ring = neon(Vector3.new(0.12, 1.4 - i * 0.5, 1.4 - i * 0.5), CFrame.new(base - Vector3.new(0, i * 0.7, 0)) * CFrame.Angles(0, 0, math.rad(90)), i == 0 and white or mint, self.folder)
+		ring.Shape = Enum.PartType.Cylinder
+		ring.Transparency = 0.45
+		TweenService:Create(ring, TweenInfo.new(0.3, Enum.EasingStyle.Quad), { Size = Vector3.new(0.05, 5 - i * 1.6, 5 - i * 1.6), Transparency = 1 }):Play()
+		Debris:AddItem(ring, 0.35)
+	end
+	for i = 1, 6 do
+		local x = (i - 3.5) * 0.8
+		local len = 1.4 + (i % 3) * 0.6
+		local at = base + Vector3.new(x, 0.9, 0.3)
+		local s = neon(Vector3.new(0.1, len, 0.1), CFrame.new(at) * CFrame.Angles(0, 0, math.rad(x * 9)), i % 2 == 0 and white or mint, self.folder)
+		s.Transparency = 0.2
+		TweenService:Create(s, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = s.CFrame * CFrame.new(0, -3.4, 0), Size = Vector3.new(0.03, len * 0.5, 0.03), Transparency = 1 }):Play()
+		Debris:AddItem(s, 0.32)
+	end
 end
 
 function FX:starStep(model: Model?, color: Color3)

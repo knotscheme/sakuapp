@@ -229,7 +229,7 @@ do
 	check("ult hits big", g2.pct == ult.Damage, g2.pct)
 	local r1, rl = FighterService.rushMove(ult, true), FighterService.rushMove(ult, false)
 	check("rush damage adds up", r1.Damage * (ult.Hits - 1) + rl.Damage == ult.Damage and r1.Rush ~= nil and not rl.Rush)
-	check("triple jump jobs", JobConfig.airJumps("beast", 1) == 2 and JobConfig.airJumps("wind", 1) == 2 and JobConfig.airJumps("volt", 1) == 2 and JobConfig.airJumps("galaxy", 1) == 5 and JobConfig.airJumpVel("galaxy", 58) < 58 and JobConfig.airJumpVel("beast", 58) == 58 and JobConfig.airJumps("flame", 1) == 1)
+	check("triple jump jobs", JobConfig.airJumps("beast", 1) == 2 and JobConfig.airJumps("wind", 1) == 5 and JobConfig.get("wind").Float ~= nil and JobConfig.airJumps("volt", 1) == 2 and JobConfig.airJumps("galaxy", 1) == 5 and JobConfig.airJumpVel("galaxy", 58) < 58 and JobConfig.airJumpVel("beast", 58) == 58 and JobConfig.airJumps("flame", 1) == 1)
 	do
 		-- とびどうぐも うった 人の 画面の いちで あてる（ラグで すりぬけない）
 		local fp = FighterService.new({ net = RR.fake(), clock = clock, ping = function() return 0.2 end })
@@ -748,7 +748,7 @@ do
 						seen[d:GetAttribute("Part")] = true
 						local w = d:FindFirstChildOfClass("Weld")
 						local at = w and w.Part0
-						if not at or (d.Position - at.Position).Magnitude > 3 or d.CanCollide or d.Anchored then
+						if not at or (d.Position - at.Position).Magnitude > (d:GetAttribute("Hinge") and 4.5 or 3) or d.CanCollide or d.Anchored then
 							bad ..= d.Name .. " "
 						end
 					end

@@ -53,7 +53,7 @@ local PAL: { [string]: { Color3 } } = {
 	rock = { rgb(255, 170, 70), rgb(190, 150, 110), rgb(104, 92, 84) },
 	ice = { rgb(150, 230, 255), WHITE, rgb(70, 150, 255) },
 	volt = { rgb(255, 230, 60), WHITE, rgb(90, 160, 255) },
-	slime = { rgb(190, 100, 255), rgb(255, 130, 220), rgb(110, 40, 200) },
+	slime = { rgb(110, 230, 60), rgb(215, 255, 110), rgb(28, 130, 40) },
 	wind = { rgb(130, 255, 210), WHITE, rgb(40, 200, 160) },
 	galaxy = { rgb(170, 130, 255), rgb(255, 225, 130), rgb(50, 20, 120) },
 	shadow = { rgb(190, 70, 255), rgb(255, 60, 140), rgb(24, 6, 40) },
@@ -660,7 +660,7 @@ end
 -- のびる うで：かた から こぶしの 先まで、1本の ゴムに 見えるように する。
 -- 細長い たまを たくさん 重ねて（つぎめが 出ない）、太さは なめらかな 1本の 線で きめる。
 -- 先は バネで うごかす：いまの 手の いちから のびて、行きすぎて、ぷるんと もとの 手へ もどる
-local SKIN = rgb(160, 66, 214)
+local SKIN = rgb(82, 184, 40)
 local armsOf: { [Model]: { [string]: () -> () } } = setmetatable({}, { __mode = "k" }) :: any
 local GOOSET = FXM and FXM.Parent and FXM.Parent:FindFirstChild("GooFx")
 GOOSET = GOOSET and GOOSET:FindFirstChild("goofx")

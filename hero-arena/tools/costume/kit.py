@@ -12,6 +12,7 @@ SIZE = {'Head': (1.159, 1.182, 1.161), 'UpperTorso': (1.943, 1.698, 1.004), 'Low
 JOINT = {'Head': (0, 1.05, 0), 'UpperTorso': (0, -.6, 0), 'RightUpperArm': (1, .79, 0), 'RightLowerArm': (1.5, .03, 0), 'RightHand': (1.5, -.74, 0),
          'RightUpperLeg': (.5, -.95, 0), 'RightLowerLeg': (.5, -1.83, 0), 'RightFoot': (.5, -2.77, 0)}
 HEAD, CHEST, HIP, UA, LA, HAND, UL, LL, FOOT = CENTER.keys()
+WING = 'RightWing'; CENTER[WING] = CENTER[CHEST]   # つばさ：むねに つくが、はばたく ので べつの 部品
 
 
 def rgb(h):

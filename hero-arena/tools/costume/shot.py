@@ -6,6 +6,7 @@ d, name, png = sys.argv[1:4]; pose = len(sys.argv) > 4; bpy.ops.wm.open_mainfile
 Q = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 PAR = {'Head': 'UpperTorso', 'UpperTorso': 'LowerTorso', 'LowerTorso': None}
 for s in ('Right', 'Left'): PAR.update({s + 'UpperArm': 'UpperTorso', s + 'LowerArm': s + 'UpperArm', s + 'Hand': s + 'LowerArm', s + 'UpperLeg': 'LowerTorso', s + 'LowerLeg': s + 'UpperLeg', s + 'Foot': s + 'LowerLeg'})
+for s in ('Right', 'Left'): PAR[s + 'Wing'] = 'UpperTorso'
 # かまえの かくど（X, Y, Z 度）
 P = {'LowerTorso': (-6, 0, 0), 'UpperTorso': (-10, 14, 0), 'Head': (12, -12, 0), 'RightUpperArm': (28, 0, 26), 'RightLowerArm': (72, 0, 0), 'LeftUpperArm': (52, 0, -20), 'LeftLowerArm': (84, 0, 0), 'RightUpperLeg': (-10, 0, 10), 'RightLowerLeg': (-26, 0, 0), 'RightFoot': (20, 0, 0), 'LeftUpperLeg': (42, 0, -10), 'LeftLowerLeg': (-46, 0, 0), 'LeftFoot': (10, 0, 0)} if pose else {}
 def mat(p):

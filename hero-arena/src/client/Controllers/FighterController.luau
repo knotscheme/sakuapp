@@ -684,10 +684,10 @@ function FC:_jumpRequest()
 		self.selfRise = true
 		local jc = JobConfig.get(job)
 		if jc and jc.Float then
-			-- ふわふわ ジャンプ：ぽふっと 星の けむり
+			-- ふわふわ ジャンプ：ギャラクシーは 星を のこして うきあがる、ウィンドは 羽ばたく
 			pcall(function()
-				self.ctx.fx:starStep(player.Character, jc.Color)
-				Pose.play(player.Character, "kick", 0.03, 0.12, 0.22)
+				self.ctx.fx:hop(player.Character, job)
+				Pose.hop(player.Character, job)
 			end)
 			self.ctx.net:send("AirJump")
 		else

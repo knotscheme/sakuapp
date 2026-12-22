@@ -75,7 +75,7 @@ local function rig(m)
 	for _, w in m:GetDescendants() do
 		local p0, p1
 		if w:IsA("WeldConstraint") or w:IsA("Weld") then p0, p1 = w.Part0, w.Part1 end
-		if p0 and p1 then
+		if p0 and p1 and w.Name ~= "WingWeld" then
 			if not from[p1] and done[p0] then best[p1] = p0 elseif not from[p0] and done[p1] then best[p0] = p1 end
 		end
 	end
@@ -99,6 +99,7 @@ local function fk(m)
 		end
 	end
 	for _, j in rigs[m].order do j.b.CFrame = j.a.CFrame * j.c0 * j.j.Transform * j.c1:Inverse() end
+	for _, w in m:GetDescendants() do if w:IsA("Weld") and w.Name == "WingWeld" and w.Part0 then w.Part1.CFrame = w.Part0.CFrame * w.C0 end end
 	for _, r in rigs[m].rigid do r.p.CFrame = r.b.CFrame * r.o end
 end
 local ids, parts, n = {}, {}, 0
@@ -146,6 +147,7 @@ local function move(m, v, dt)
 	local gnd = false
 	if p.Y <= fy then p = Vector3.new(p.X, fy, p.Z); gnd = true end
 	r.CFrame = r.CFrame.Rotation + p
+	r.AssemblyLinearVelocity = v
 	v = Vector3.new(v.X * math.exp(-(gnd and 7 or 1.6) * dt), gnd and math.max(0, v.Y) or v.Y - 150 * dt, 0)
 	return v
 end
@@ -175,7 +177,7 @@ if SEQ[1] == "shed" then
 	T = 1.2
 end
 for _, key in (BOSS or SEQ[1] == "shed") and {} or SEQ do
-	local mv = JobConfig.move(JOB, key)
+	local mv = key == "hop" and { Fx = JOB .. "Hop", Startup = 0.07, Active = 0.16, Recovery = 0.4, SelfVel = { X = 6, Y = 44 }, Hop = true, Hit = { X = 0, Y = 0, R = 0 } } or JobConfig.move(JOB, key)
 	table.insert(plan, { t = T, key = key, mv = mv, hits = {} })
 	T += JobConfig.total(mv) + (#SEQ > 1 and 0.0 or 0)
 end
@@ -192,7 +194,7 @@ while true do
 		local mv = cur.mv
 		cur.t0 = now
 		Pose.play(A, mv.Fx, mv.Startup, mv.Active, mv.Recovery)
-		fx:swing(A.HumanoidRootPart.Position, JOB, cur.key, 1, A)
+		if mv.Hop then fx:hop(A, JOB) else fx:swing(A.HumanoidRootPart.Position, JOB, cur.key, 1, A) end
 		if mv.Lunge then vel = Vector3.new(mv.Lunge, 0, 0) end
 		if mv.SelfVel then vel = Vector3.new(mv.SelfVel.X, mv.SelfVel.Y, 0) end
 		if mv.Dive then

@@ -41,7 +41,7 @@ local C: { [string]: { Color3 } } = {
 	rockUlt = { rgb(255, 165, 60), rgb(255, 225, 140), rgb(48, 24, 12) },
 	iceUlt = { rgb(130, 220, 255), WHITE, rgb(8, 30, 70) },
 	voltUlt = { rgb(255, 230, 60), rgb(110, 175, 255), rgb(24, 20, 56) },
-	slimeUlt = { rgb(190, 100, 255), rgb(255, 130, 220), rgb(38, 8, 62) },
+	slimeUlt = { rgb(110, 230, 60), rgb(215, 255, 110), rgb(8, 46, 16) },
 	windUlt = { rgb(120, 255, 205), WHITE, rgb(6, 46, 48) },
 	galaxyUlt = { rgb(170, 130, 255), rgb(255, 225, 130), rgb(10, 4, 40) },
 	shadowUlt = { rgb(190, 70, 255), rgb(255, 60, 140), rgb(14, 2, 24) },
@@ -369,12 +369,12 @@ T.voltUlt = {
 }
 -- 巨大スライムが とびあがって つぶす
 local function kingSlime(c: Vector3, s: number, hold: number, z: number?): { BasePart }
-	local o = { part(V(s, s * 0.8, s * 0.5), CN(c), rgb(178, 92, 250), BALL, MAT.Glass) }
+	local o = { part(V(s, s * 0.8, s * 0.5), CN(c), rgb(105, 215, 55), BALL, MAT.Glass) }
 	for x = -1, 1, 2 do
-		table.insert(o, part(V(s * 0.13, s * 0.2, 0.3), CN(c + V(x * s * 0.16, s * 0.08, s * 0.26)), rgb(40, 8, 70), BALL, MAT.SmoothPlastic))
+		table.insert(o, part(V(s * 0.13, s * 0.2, 0.3), CN(c + V(x * s * 0.16, s * 0.08, s * 0.26)), rgb(8, 50, 16), BALL, MAT.SmoothPlastic))
 		table.insert(o, part(V(s * 0.05, s * 0.07, 0.3), CN(c + V(x * s * 0.16 + s * 0.02, s * 0.13, s * 0.27)), WHITE, BALL))
 	end
-	table.insert(o, part(V(s * 0.24, s * 0.05, 0.3), CN(c + V(0, -s * 0.08, s * 0.27)), rgb(40, 8, 70), BALL, MAT.SmoothPlastic))
+	table.insert(o, part(V(s * 0.24, s * 0.05, 0.3), CN(c + V(0, -s * 0.08, s * 0.27)), rgb(8, 50, 16), BALL, MAT.SmoothPlastic))
 	for _, q in o do
 		Debris:AddItem(q, hold)
 	end

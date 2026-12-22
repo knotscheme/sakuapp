@@ -198,12 +198,12 @@ def g_volt(K):
     belt(K, Y, D); boot(K, W, 'suit', sole=Y); K.ring(LL, (.5, -2.06, 0), .57, .07, Y, seg=26); K.slab(LL, [(.08, .3), (-.18, 0), (-.02, 0), (-.08, -.3), (.18, .05), (.02, .05)], .1, 1, 'metal', Matrix.Translation((1.08, -2.42, 0)) @ Euler((0, math.pi / 2, 0)).to_matrix().to_4x4(), bevel=0, neon=True); K.box(FOOT, (.5, -2.76, -.68), (.9, .26, .4), Y, bevel=.09)
 
 
-SL = rgb('a03cf0')
+SL = rgb('58bc28')
 
 
 def g_slime(K):
     """うでは まるごと スライム（のびる うでと おなじ 色・おなじ つや。絵は つけない）"""
-    A, B, C = rgb('7a22c4'), rgb('b650f5'), rgb('f0c0ff'); f = lambda c, n: lerp(lerp(A, B, n.y * .5 + .6), C, max(0, n.y * .62 - n.z * .45 + abs(n.x) * .1 - .52) * 2.4); k = 'goo'
+    A, B, C = rgb('2f8a1c'), rgb('66d02e'), rgb('d6ffb0'); f = lambda c, n: lerp(lerp(A, B, n.y * .5 + .6), C, max(0, n.y * .62 - n.z * .45 + abs(n.x) * .1 - .52) * 2.4); k = 'goo'
     K.loft(UA, [(1.08, .2, .2, 1.42, 0), (.94, .46, .46, 1.48, 0, 2.4), (.6, .56, .56, 1.5, 0, 2.6), (.1, .47, .48, 1.5, 0, 2.4), (-.24, .42, .43, 1.5, 0)], SL, k); K.fuse(UA, 700, .045, 4)
     K.loft(LA, [(.26, .4, .41, 1.5, 0), (0, .45, .46, 1.5, 0), (-.4, .53, .55, 1.5, 0, 2.4), (-.84, .56, .58, 1.5, 0, 2.6)], SL, k); K.fuse(LA, 700, .045, 4)
     goofist(K, HAND, (1.5, -1.0, 0))
@@ -245,11 +245,12 @@ def g_wind(K):
     K.ring(CHEST, (0, 1.08, -.02), .56, .2, T, 'cloth', rot=(8, 0, 0), ry=.8, seg=22, rs=8); K.ring(CHEST, (0, .92, -.05), .64, .17, T, 'cloth', rot=(14, 0, 4), ry=.75, seg=22, rs=8)
     tail(K, .2, 2.3, .5, -.2, 0, T, G); tail(K, -.22, 1.8, .44, -.75, 2, T, G)
     K.box(CHEST, (0, .4, .66), (.9, .9, .26), N, bevel=.07)
-    for x in (1, -1):   # きかいの つばさ
-        root = V((x * .36, .6, .74)); el = V((x * 1.35, 1.4, 1.1)); tip = V((x * 2.1, 2.05, 1.2)); K.box(CHEST, root, (.36, .7, .3), S, bevel=.07); K.tube(CHEST, [root, el], [.16, .13], S, 'metal', seg=8); K.ball(CHEST, el, .2, S, 'metal', u=10, v=8); K.tube(CHEST, [el, tip], [.13, .06], S, 'metal', seg=8)
+    for x in (1,):   # きかいの つばさ（はばたく ように 体と べつの 部品。左は うつして つくる）
+        root = V((x * .36, .6, .74)); el = V((x * 1.35, 1.4, 1.1)); tip = V((x * 2.1, 2.05, 1.2)); K.box(WING, root, (.36, .7, .3), S, bevel=.07); K.tube(WING, [root, el], [.16, .13], S, 'metal', seg=8); K.ball(WING, el, .2, S, 'metal', u=10, v=8); K.tube(WING, [el, tip], [.13, .06], S, 'metal', seg=8)
         for i in range(8):
             t = i / 7; b = root.lerp(el, min(1, .35 + t * 1.3)) if t < .5 else el.lerp(tip, (t - .5) * 2); a = math.radians(-62 + t * 116); d = V((x * math.cos(a), math.sin(a), .18)).normalized(); ln = 1.2 + 1.0 * math.sin(math.pi * (.25 + t * .55)); w = V((0, 0, 1)).cross(d).normalized() * -x; M = Matrix.Translation(b + V((0, 0, .035 * i))) @ Matrix((w, d, w.cross(d))).transposed().to_4x4()
-            K.slab(CHEST, [(-.15, 0), (.15, 0), (.21, ln * .6), (.02, ln), (-.18, ln * .72)], .07, rgb('33425a'), 'metal', M, bevel=.018, seg=1); K.slab(CHEST, [(.14, ln * .1), (.18, ln * .1), (.24, ln * .6), (.02, ln * 1.03), (0, ln * .94), (.16, ln * .6)], .09, 1, 'metal', M, bevel=0, neon=True)
+            K.slab(WING, [(-.15, 0), (.15, 0), (.21, ln * .6), (.02, ln), (-.18, ln * .72)], .07, rgb('33425a'), 'metal', M, bevel=.018, seg=1); K.slab(WING, [(.14, ln * .1), (.18, ln * .1), (.24, ln * .6), (.02, ln * 1.03), (0, ln * .94), (.16, ln * .6)], .09, 1, 'metal', M, bevel=0, neon=True)
+    for x in (1, -1):
         for i in range(3): K.slab(HEAD, [(0, 0), (.24, .1), (.42 - i * .06, .74 - i * .12), (.05, .42)], .09, G if i == 1 else T, 'metal', Matrix.Translation((x * .62, 1.72 - i * .14, .06 + i * .12)) @ Matrix.Diagonal((x, 1, 1, 1)), bevel=.018, seg=1)
         K.ball(HEAD, (x * .64, 1.62, .02), (.1, .2, .2), S, 'metal')
     belt(K, LT, T, 'cloth'); boot(K, N, 'suit', sole=T); K.ring(LL, (.5, -2.06, 0), .57, .06, S, seg=26)

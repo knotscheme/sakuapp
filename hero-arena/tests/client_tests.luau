@@ -200,9 +200,39 @@ if ui then
 		assert(#Move._h.folder():GetChildren() <= before, "leftover " .. #Move._h.folder():GetChildren() - before)
 		r:Destroy()
 	end)
+	try("wings flap from the root", function()
+		local Mutation = require(game:GetService("ReplicatedStorage").Shared.Mutation)
+		local r = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+		r.HumanoidRootPart.Anchored = true
+		r.Parent = workspace
+		for _, full in { false, true } do
+			Mutation.apply(r, "wind", full)
+			local n, w0 = 0, nil
+			for _, d in r:GetDescendants() do
+				if d:IsA("Weld") and d.Name == "WingWeld" then
+					n += 1
+					w0 = d
+				end
+			end
+			assert(n == 4, "wing parts " .. n)
+			local fx = __req("FXController").new({ state = {}, cam = {} })
+			local o = fx.wings[w0]
+			assert(o and o.char == r, "wing not tracked")
+			fx:hop(r, "wind")
+			for _ = 1, 20 do
+				fx:_stepWings(1 / 60)
+			end
+			assert(w0.C0 ~= o.c0, "wing did not move")
+			assert((w0.C0 * o.c0:PointToObjectSpace(o.h) - o.h).Magnitude < 0.01, "hinge moved")
+		end
+		r:Destroy()
+	end)
 	try("idle stance", function()
 		local Mutation = require(game:GetService("ReplicatedStorage").Shared.Mutation)
 		local P = __req("Pose")
+		for _, id in { "wind", "galaxy" } do
+			assert(P.has(id .. "Hop") and Mutation.IDLE[id].float, id .. " flies")
+		end
 		for id, want in { beast = -24, galaxy = 4 } do
 			local r = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
 			r.HumanoidRootPart.Anchored = true

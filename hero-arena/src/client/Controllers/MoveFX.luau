@@ -593,7 +593,7 @@ end
 
 ----------------------------------------------------------------- 新タイプ（エレメント）の エフェクト
 local ELEM_COLOR = {
-	goo = { rgb(185, 90, 255), rgb(120, 255, 140) },
+	goo = { rgb(110, 230, 60), rgb(215, 255, 110) },
 	zap = { rgb(255, 230, 60), rgb(255, 255, 255) },
 	vine = { rgb(80, 210, 90), rgb(255, 120, 190) },
 	ice = { rgb(140, 220, 255), rgb(255, 255, 255) },
@@ -1032,7 +1032,7 @@ local DIVE: { [string]: Dive } = {
 	-- スライム：大きな しずく（すける）
 	diveSlime = {
 		build = function(add, _f)
-			local goo = rgb(180, 90, 255)
+			local goo = rgb(110, 230, 60)
 			local b = part(Vector3.new(7.8, 7.8, 7.8), CFrame.identity, goo, Enum.PartType.Ball, Enum.Material.Glass)
 			b.Transparency = 0.35
 			add(b, CFrame.new(0, -0.4, 0))
@@ -1045,15 +1045,15 @@ local DIVE: { [string]: Dive } = {
 			add(sh, CFrame.new(-1.9, 1.4, 3))
 			for i = 1, 4 do
 				local s = 0.5 + i * 0.12
-				add(part(Vector3.new(s, s, s), CFrame.identity, rgb(120, 255, 140), Enum.PartType.Ball), CFrame.new(math.cos(i * 2) * 2.2, math.sin(i * 2) * 2 - 0.6, 2.6))
+				add(part(Vector3.new(s, s, s), CFrame.identity, rgb(215, 255, 110), Enum.PartType.Ball), CFrame.new(math.cos(i * 2) * 2.2, math.sin(i * 2) * 2 - 0.6, 2.6))
 			end
 		end,
 		trail = function(pos, _f)
-			emit(pos + Vector3.new(0, 4, 0), { color = cs(rgb(120, 255, 140), rgb(180, 90, 255)), size = NumberSequence.new(1, 0), speed = NumberRange.new(3, 10), life = NumberRange.new(0.3, 0.6) }, 3)
+			emit(pos + Vector3.new(0, 4, 0), { color = cs(rgb(215, 255, 110), rgb(110, 230, 60)), size = NumberSequence.new(1, 0), speed = NumberRange.new(3, 10), life = NumberRange.new(0.3, 0.6) }, 3)
 		end,
 		land = function(at, _f)
 			-- べちゃっと ひろがって もどる
-			local p = part(Vector3.new(7, 5, 4), CFrame.new(at + Vector3.new(0, 1.5, 0)), rgb(180, 90, 255), Enum.PartType.Block, Enum.Material.Glass)
+			local p = part(Vector3.new(7, 5, 4), CFrame.new(at + Vector3.new(0, 1.5, 0)), rgb(110, 230, 60), Enum.PartType.Block, Enum.Material.Glass)
 			local m = Instance.new("SpecialMesh")
 			m.MeshType = Enum.MeshType.Sphere
 			m.Parent = p
@@ -1062,9 +1062,9 @@ local DIVE: { [string]: Dive } = {
 			task.delay(0.16, function()
 				fade(p, 0.45, { Size = Vector3.new(9, 2.4, 4) })
 			end)
-			chunks(at + Vector3.new(0, 1, 0), 12, 1.3, rgb(180, 90, 255), Enum.Material.Glass, 9, 0.6, Enum.PartType.Ball)
-			chunks(at + Vector3.new(0, 1, 0), 6, 0.9, rgb(120, 255, 140), Enum.Material.Glass, 8, 0.6, Enum.PartType.Ball)
-			ring(at, 3, 16, rgb(180, 90, 255), 0.35)
+			chunks(at + Vector3.new(0, 1, 0), 12, 1.3, rgb(110, 230, 60), Enum.Material.Glass, 9, 0.6, Enum.PartType.Ball)
+			chunks(at + Vector3.new(0, 1, 0), 6, 0.9, rgb(215, 255, 110), Enum.Material.Glass, 8, 0.6, Enum.PartType.Ball)
+			ring(at, 3, 16, rgb(110, 230, 60), 0.35)
 		end,
 		snd = { "punchSwing", 0.7, "pop", 0.6 },
 	},

@@ -752,8 +752,8 @@ net:on("AirJumpFx", function(info: any)
 	local m = ctx.cam:modelOf(info.id)
 	local jc = JobConfig.get(info.job)
 	if m and jc then
-		ctx.fx:starStep(m, jc.Color)
-		Pose.play(m, "kick", 0.03, 0.12, 0.22)
+		ctx.fx:hop(m, info.job)
+		Pose.hop(m, info.job)
 	end
 end)
 
