@@ -396,6 +396,56 @@ for fxName in Pose._moves do
 	end)
 end
 
+-- なめらかな うごき：こし・首・手首も うごく、1→2→3 が つながる、カクッと とばない
+try("smooth body motion", function()
+	local r2 = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+	r2.Parent = workspace
+	local sh = r2.RightUpperArm.RightShoulder :: any
+	local function ang(cf: CFrame): number
+		return math.deg(math.acos(math.clamp(cf.LookVector:Dot(Vector3.new(0, 0, -1)), -1, 1)))
+	end
+	Pose.play(r2, "hook", 0.12, 0.1, 0.3)
+	local prev, maxJump, frames = ang(sh.Transform), 0, 0
+	local moved = { RT = false, N = false, RW = false }
+	local t0 = os.clock()
+	while os.clock() - t0 < 0.3 do
+		game:GetService("RunService").Heartbeat:Wait()
+		Pose._step()
+		local a = ang(sh.Transform)
+		assert(a == a, "nan")
+		maxJump = math.max(maxJump, math.abs(a - prev))
+		prev = a
+		frames += 1
+		if ang(r2.LowerTorso.Root.Transform) > 2 then moved.RT = true end
+		if ang(r2.Head.Neck.Transform) > 2 then moved.N = true end
+		if ang(r2.RightHand.RightWrist.Transform) > 2 then moved.RW = true end
+	end
+	assert(frames >= 5, "frames " .. frames)
+	assert(maxJump < 45, ("jerky %.1f"):format(maxJump))
+	assert(moved.RT and moved.N and moved.RW, ("hip %s neck %s wrist %s"):format(tostring(moved.RT), tostring(moved.N), tostring(moved.RW)))
+	-- つづけて 出すと いきおいを ひきつぐ
+	local r = Pose._running[r2]
+	assert(r and r.w > 0.5, "running")
+	Pose.play(r2, "straightPow", 0.1, 0.1, 0.2)
+	assert(Pose._running[r2].w0 > 0.5, "combo did not carry over")
+	assert(Pose._running[r2].sp.RS == r.sp.RS, "springs reset")
+	r2:Destroy()
+end)
+try("ult power-up and finisher", function()
+	for _, u in { "ultBeast", "ultFlame", "ultMagnet" } do
+		assert(Pose.finisher(u) == u .. "Fin" and Pose._moves[u .. "Fin"], "fin " .. u)
+	end
+	assert(Pose.finisher("punch") == "punch", "fallback")
+	local r2 = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+	r2.Parent = workspace
+	Pose.powerUp(r2, 0.6)
+	task.wait(0.25)
+	Pose._step()
+	local k = r2.RightLowerLeg.RightKnee.Transform
+	assert(k.LookVector:Dot(Vector3.new(0, 0, -1)) < 0.95, "no crouch")
+	assert(Pose._running[r2].tremble, "no tremble")
+	r2:Destroy()
+end)
 try("double jump flip", function()
 	local r2 = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
 	r2.Parent = workspace

@@ -284,10 +284,31 @@ local M: { [string]: Move } = {
 }
 
 -- エモートの うごき（キーを じゅんばんに つなぐ）
+-- 奥義の しめ（さいごの 大わざ）
+M.ultBeastFin = {
+	wind = { RS = { 175, 25, 0 }, LS = { 175, -25, 0 }, RE = { 50, 0, 0 }, LE = { 50, 0, 0 }, W = { 25, 0, 0 }, RH = { 40, 0, 0 }, RK = { -70, 0, 0 }, LH = { -10, 0, 0 }, LK = { -30, 0, 0 } },
+	hit = { RS = { -20, -30, 0 }, LS = { -20, 30, 0 }, RE = { 10, 0, 0 }, LE = { 10, 0, 0 }, W = { -50, 0, 0 }, RH = { 80, 0, 0 }, RK = { -100, 0, 0 }, LH = { -15, 0, 0 }, LK = { -25, 0, 0 } },
+}
+M.ultFlameFin = {
+	wind = { RS = { 60, 0, 0 }, LS = { 60, 0, 0 }, RE = { 130, 0, 0 }, LE = { 130, 0, 0 }, W = { 10, 50, 0 }, RH = { 40, 0, 0 }, RK = { -70, 0, 0 }, LK = { -40, 0, 0 } },
+	hit = { RS = { 95, 0, 0 }, LS = { 95, 0, 0 }, RE = { -5, 0, 0 }, LE = { -5, 0, 0 }, RW = { 60, 0, 0 }, LW = { 60, 0, 0 }, W = { -20, -30, 0 }, LH = { 45, 0, 0 }, LK = { -40, 0, 0 }, RH = { -30, 0, 0 } },
+}
+M.ultMagnetFin = {
+	wind = { RS = { 180, 0, 0 }, LS = { 180, 0, 0 }, RE = { 20, 0, 0 }, LE = { 20, 0, 0 }, W = { 30, 0, 0 }, RH = { 10, 0, 0 }, LH = { -15, 0, 0 } },
+	hit = { RS = { 50, 0, 0 }, LS = { 50, 0, 0 }, RE = { 0, 0, 0 }, LE = { 0, 0, 0 }, W = { -55, 0, 0 }, RH = { 75, 0, 0 }, LH = { 75, 0, 0 }, RK = { -110, 0, 0 }, LK = { -110, 0, 0 } },
+}
+
 local function k(t: JointPose): JointPose
 	return t
 end
 local E: { [string]: { JointPose } } = {
+	-- 奥義の ため：しゃがんで 力を あつめ → むねを はって 一気に ひらく
+	powerUp = {
+		k({ RS = { 60, 0, 0 }, LS = { 60, 0, 0 }, RE = { 130, 0, 0 }, LE = { 130, 0, 0 }, RW = { -20, 0, 0 }, LW = { -20, 0, 0 }, W = { -20, 0, 0 }, N = { -10, 0, 0 }, RH = { 50, 0, 0 }, LH = { 50, 0, 0 }, RK = { -80, 0, 0 }, LK = { -80, 0, 0 } }),
+		k({ RS = { 55, 0, 0 }, LS = { 55, 0, 0 }, RE = { 135, 0, 0 }, LE = { 135, 0, 0 }, RW = { -25, 0, 0 }, LW = { -25, 0, 0 }, W = { -25, 0, 0 }, N = { -12, 0, 0 }, RH = { 55, 0, 0 }, LH = { 55, 0, 0 }, RK = { -88, 0, 0 }, LK = { -88, 0, 0 } }),
+		k({ RS = { -35, 0, 0 }, LS = { -35, 0, 0 }, RE = { 30, 0, 0 }, LE = { 30, 0, 0 }, RW = { 25, 0, 0 }, LW = { 25, 0, 0 }, W = { 20, 0, 0 }, N = { 20, 0, 0 }, RH = { 15, 0, 0 }, LH = { 15, 0, 0 }, RK = { -25, 0, 0 }, LK = { -25, 0, 0 } }),
+		k({ RS = { -40, 0, 0 }, LS = { -40, 0, 0 }, RE = { 25, 0, 0 }, LE = { 25, 0, 0 }, RW = { 30, 0, 0 }, LW = { 30, 0, 0 }, W = { 22, 0, 0 }, N = { 22, 0, 0 }, RH = { 12, 0, 0 }, LH = { 12, 0, 0 }, RK = { -20, 0, 0 }, LK = { -20, 0, 0 } }),
+	},
 	-- 手まねき：かた手を 前に、手首から くいくい
 	come = {
 		k({ RS = { 80, 0, 0 }, RE = { 10, 0, 0 }, W = { 8, -30, 0 }, LS = { -10, 0, 0 } }),
@@ -377,11 +398,17 @@ local R15 = {
 	LS = { "LeftUpperArm", "LeftShoulder" },
 	RE = { "RightLowerArm", "RightElbow" },
 	LE = { "LeftLowerArm", "LeftElbow" },
+	RW = { "RightHand", "RightWrist" },
+	LW = { "LeftHand", "LeftWrist" },
 	W = { "UpperTorso", "Waist" },
+	RT = { "LowerTorso", "Root" },
+	N = { "Head", "Neck" },
 	RH = { "RightUpperLeg", "RightHip" },
 	LH = { "LeftUpperLeg", "LeftHip" },
 	RK = { "RightLowerLeg", "RightKnee" },
 	LK = { "LeftLowerLeg", "LeftKnee" },
+	RA = { "RightFoot", "RightAnkle" },
+	LA = { "LeftFoot", "LeftAnkle" },
 }
 -- R6（ひじ・ひざ・こしは ない）
 local R6 = {
@@ -391,7 +418,30 @@ local R6 = {
 	LH = { "Torso", "Left Hip" },
 }
 
+-- 関節ごとの バネ { かたさ, ねばり }。
+-- 体の 中心ほど かたく（先に うごく）、手首・首ほど やわらかく（おくれて ついてくる）。
+-- これで「こし → かた → ひじ → 手首」の じゅんに 力が つたわる、むちのような うごきになる。
+local SPRING: { [string]: { number } } = {
+	RT = { 74, 0.8 },
+	W = { 60, 0.62 },
+	N = { 36, 0.62 },
+	RS = { 56, 0.56 },
+	LS = { 56, 0.56 },
+	RE = { 46, 0.52 },
+	LE = { 46, 0.52 },
+	RW = { 30, 0.46 },
+	LW = { 30, 0.46 },
+	RH = { 60, 0.72 },
+	LH = { 60, 0.72 },
+	RK = { 54, 0.72 },
+	LK = { 54, 0.72 },
+	RA = { 42, 0.7 },
+	LA = { 42, 0.7 },
+	DROP = { 50, 0.75 }, -- こしの しずみ（たかさ）
+}
+
 type Joint = { inst: Instance, r6: boolean, left: boolean }
+type Spr = { p: { number }, v: { number } }
 
 local function joints(char: Model): { [string]: Joint }
 	local out: { [string]: Joint } = {}
@@ -421,12 +471,258 @@ local function lerpV(a: { number }?, b: { number }?, k: number): { number }
 	return { A[1] + (B[1] - A[1]) * k, A[2] + (B[2] - A[2]) * k, A[3] + (B[3] - A[3]) * k }
 end
 
-local running: { [Model]: { t0: number, mv: Move, s: number, a: number, h: number, js: { [string]: Joint } } } = {}
+local function lerpPose(a: JointPose, b: JointPose, k: number): JointPose
+	local out: JointPose = {}
+	for key in a do
+		out[key] = lerpV(a[key], b[key], k)
+	end
+	for key in b do
+		if not out[key] then
+			out[key] = lerpV(a[key], b[key], k)
+		end
+	end
+	return out
+end
+
+local function clamp01(k: number): number
+	return math.clamp(k, 0, 1)
+end
+-- なめらかな 出入り（はじめも おわりも ゆっくり）
+local function smoother(k: number): number
+	k = clamp01(k)
+	return k * k * k * (k * (k * 6 - 15) + 10)
+end
+-- いっきに ふりぬく（はじめ 速く）
+local function snap(k: number): number
+	k = clamp01(k)
+	return 1 - (1 - k) ^ 3
+end
+
+local function g(T: JointPose, key: string): { number }
+	local v = T[key]
+	if not v then
+		v = { 0, 0, 0 }
+		T[key] = v
+	end
+	return v
+end
+
+type Run = {
+	t0: number,
+	mv: Move,
+	s: number,
+	a: number,
+	h: number,
+	js: { [string]: Joint },
+	seq: { JointPose }?,
+	sp: { [string]: Spr },
+	last: number,
+	w: number,
+	w0: number,
+	wrote: { [string]: CFrame },
+	cock: { number },
+	tremble: boolean?,
+	pauseUntil: number?,
+	frozenT: number?,
+}
+
+local running: { [Model]: Run } = {}
 local conn: RBXScriptConnection? = nil
 local flips: { [Model]: { t0: number, dur: number, root: Instance, js: { [string]: Joint }, dir: number } } = {}
 
-local function ease(k: number): number
-	return 1 - (1 - k) ^ 3
+-- いまの すがた（歩き・まちポーズ）から バネを はじめる
+local function initSprings(js: { [string]: Joint }, old: Run?): { [string]: Spr }
+	local sp: { [string]: Spr } = {}
+	for key, j in js do
+		local prev = old and old.sp[key]
+		if prev then
+			sp[key] = prev
+		else
+			local p = { 0, 0, 0 }
+			if not j.r6 then
+				pcall(function()
+					local x, y, z = ((j.inst :: any).Transform :: CFrame):ToEulerAnglesXYZ()
+					p = { math.deg(x), math.deg(y), math.deg(z) }
+				end)
+			end
+			sp[key] = { p = p, v = { 0, 0, 0 } }
+		end
+	end
+	sp.DROP = (old and old.sp.DROP) or { p = { 0, 0, 0 }, v = { 0, 0, 0 } }
+	return sp
+end
+
+-- 手首の ため（ふる 方向と はんたいに しなる）
+local function cockOf(mv: Move): { number }
+	local out = {}
+	for i, side in { "R", "L" } do
+		local a = mv.wind[side .. "S"]
+		local b = mv.hit[side .. "S"]
+		local swing = (b and b[1] or 0) - (a and a[1] or 0)
+		out[i] = math.clamp(-swing * 0.22, -35, 35)
+	end
+	return out
+end
+
+-- その しゅんかんの「めざす ポーズ」と 重み
+local function targetAt(r: Run, t: number): (JointPose, number, number, number)
+	local total = r.s + r.a + r.h
+	local seq = r.seq
+	if seq then
+		local u = t / total
+		local pose: JointPose
+		local w = 1
+		if u < 0.12 then
+			pose = lerpPose({}, seq[1], 1)
+		elseif u > 0.85 then
+			pose = lerpPose(seq[#seq], {}, smoother((u - 0.85) / 0.15))
+			w = 1 - smoother((u - 0.85) / 0.15)
+		else
+			local x = (u - 0.12) / 0.73 * (#seq - 1)
+			local i = math.clamp(math.floor(x) + 1, 1, math.max(1, #seq - 1))
+			pose = lerpPose(seq[i], seq[math.min(#seq, i + 1)], smoother(x - (i - 1)))
+		end
+		return pose, w, -1, 0
+	end
+	local mv = r.mv
+	if t < r.s then
+		-- ふりかぶり：ため を すこし 長めに 見せる（85% で とどいて 一瞬 とまる）
+		local k = smoother(t / math.max(0.06, r.s * 0.85))
+		return lerpPose({}, mv.wind, k), 1, 0, k
+	elseif t < r.s + r.a then
+		local k = snap((t - r.s) / math.max(0.01, r.a))
+		return lerpPose(mv.wind, mv.hit, k), 1, 1, k
+	end
+	-- ふりぬいた あと：すこし 力を ぬいて、さいごに 歩きへ もどる
+	local th = clamp01((t - r.s - r.a) / math.max(0.01, r.h))
+	local relax = smoother((th - 0.15) / 0.85) * 0.4
+	local w = th < 0.45 and 1 or 1 - smoother((th - 0.45) / 0.55)
+	return lerpPose({}, mv.hit, 1 - relax), w, 2, relax
+end
+
+-- こし・首・手首・足首の うごきを たす
+local function secondary(T: JointPose, r: Run, phase: number, k: number, t: number)
+	-- こし：ひねりの 45%・前かがみの 28% は こし（Root）が 先に うけもつ
+	local W = g(T, "W")
+	local rx, ry = W[1] * 0.28, W[2] * 0.45
+	local RT = g(T, "RT")
+	RT[1] += rx
+	RT[2] += ry
+	W[1] -= rx
+	W[2] *= 0.62
+	-- 足は ねじれない ように もどす（足が 地面に ついたまま）
+	for _, h in { "RH", "LH" } do
+		local v = g(T, h)
+		v[1] -= rx
+		v[2] -= ry
+	end
+	-- 首：体が ひねっても 顔は あいてを 見る
+	local N = g(T, "N")
+	N[1] -= (W[1] + rx) * 0.6
+	N[2] -= (W[2] + ry) * 0.5
+	-- 手首：ふりかぶりで しなって、ふりぬきで ピッと かえす
+	if phase >= 0 then
+		for i, side in { "R", "L" } do
+			local cock = r.cock[i]
+			local v = cock
+			if phase == 0 then
+				v = cock * k
+			elseif phase == 1 then
+				v = cock + (-0.6 * cock - cock) * k
+			else
+				v = -0.6 * cock * (1 - clamp01(k * 2.5))
+			end
+			local wr = g(T, side .. "W")
+			wr[1] += v
+			local e = T[side .. "E"]
+			if e and e[1] > 80 then
+				wr[1] += (e[1] - 80) * 0.15
+			end
+		end
+	end
+	-- 足首：けりあしは つまさきを のばし、ふんばる あしは 足のうらを 地面へ
+	for _, side in { "R", "L" } do
+		local h = T[side .. "H"]
+		local kn = T[side .. "K"]
+		local hx, kx = h and h[1] or 0, kn and kn[1] or 0
+		local a = g(T, side .. "A")
+		if hx > 45 and kx > -45 then
+			a[1] += -25
+		else
+			-- こしの かたむき（RT）も ふくめて、すねの 角度ぶん もどす
+			a[1] += math.clamp(-(hx + kx + RT[1]), -30, 45)
+		end
+	end
+	-- ひざを まげたら こしが しずむ
+	local rk, lk = T.RK, T.LK
+	local bend = math.min(rk and -rk[1] or 0, lk and -lk[1] or 0)
+	T.DROP = { math.clamp(bend / 100, 0, 1) * 0.35, 0, 0 }
+	-- 奥義の ため：力が こもって ぷるぷる
+	if r.tremble and phase <= 0 then
+		local amp = 2.2
+		for n, key in { "RS", "LS", "W", "RE", "LE" } do
+			local v = g(T, key)
+			v[1] += math.noise(t * 22, n * 3.1) * amp
+			v[2] += math.noise(n * 2.3, t * 22) * amp
+		end
+	end
+end
+
+local function stepSprings(r: Run, T: JointPose, dt: number)
+	if dt <= 0 then
+		return
+	end
+	dt = math.min(dt, 0.1)
+	local n = math.max(1, math.ceil(dt * 240))
+	local h = dt / n
+	for key, sp in r.sp do
+		local cfg = SPRING[key] or SPRING.RS
+		local om, z = cfg[1], cfg[2]
+		local tg = T[key] or { 0, 0, 0 }
+		local p, v = sp.p, sp.v
+		for _ = 1, n do
+			for i = 1, 3 do
+				local acc = om * om * (tg[i] - p[i]) - 2 * z * om * v[i]
+				v[i] += acc * h
+				p[i] += v[i] * h
+			end
+		end
+	end
+end
+
+local function stepRun(char: Model, r: Run, now: number)
+	local pz = r.pauseUntil
+	local paused = pz ~= nil and now < pz
+	local t = paused and (r.frozenT or 0) or (now - r.t0)
+	local dt = paused and 0 or (now - r.last)
+	r.last = now
+	local T, w, phase, k = targetAt(r, t)
+	secondary(T, r, phase, k, t)
+	stepSprings(r, T, dt)
+	-- はじめの 0.06 秒で 歩きから なめらかに のりうつる
+	local wIn = r.w0 + (1 - r.w0) * smoother(t / 0.06)
+	r.w = math.min(w, wIn)
+	local drop = r.sp.DROP.p[1]
+	for key, j in r.js do
+		if key == "RT" and flips[char] then
+			continue
+		end
+		local sp = r.sp[key]
+		local cf = rotOf(j, sp.p)
+		if key == "RT" then
+			cf = CFrame.new(0, -drop, 0) * cf
+		end
+		pcall(function()
+			local inst = j.inst :: any
+			local cur: CFrame = inst.Transform
+			-- アニメが うごかして いない 関節は、まっすぐを もとに する
+			local prev = r.wrote[key]
+			local base = (prev and cur == prev) and CFrame.identity or cur
+			local out = r.w >= 0.999 and cf or base:Lerp(cf, r.w)
+			inst.Transform = out
+			r.wrote[key] = out
+		end)
+	end
 end
 
 local function stepAll()
@@ -436,59 +732,23 @@ local function stepAll()
 			running[char] = nil
 			continue
 		end
-		-- ヒットストップ中は その しゅんかんで 止める
-		local pz = (r :: any).pauseUntil
-		local t = (pz and now < pz) and (r :: any).frozenT or (now - r.t0)
-		local total = r.s + r.a + r.h
-		if t >= total then
+		local pz = r.pauseUntil
+		local t = (pz and now < pz) and (r.frozenT or 0) or (now - r.t0)
+		if t >= r.s + r.a + r.h then
 			running[char] = nil
-			continue
-		end
-		local seq = (r :: any).seq :: { JointPose }?
-		if seq then
-			-- 0 → キー1 → キー2 … → 0（はじめ 12%、おわり 15% で 出入り）
-			local u = t / total
-			local from: JointPose, to: JointPose, kk: number
-			if u < 0.12 then
-				from, to, kk = {}, seq[1], ease(u / 0.12)
-			elseif u > 0.85 then
-				from, to, kk = seq[#seq], {}, ease((u - 0.85) / 0.15)
-			else
-				local x = (u - 0.12) / 0.73 * (#seq - 1)
-				local i = math.clamp(math.floor(x) + 1, 1, math.max(1, #seq - 1))
-				from, to = seq[i], seq[math.min(#seq, i + 1)]
-				kk = ease(math.clamp(x - (i - 1), 0, 1))
-			end
+			-- アニメの ない 関節は まっすぐに もどす
 			for key, j in r.js do
-				local v = lerpV(from[key], to[key], kk)
+				local prev = r.wrote[key]
 				pcall(function()
-					(j.inst :: any).Transform = rotOf(j, v)
+					local inst = j.inst :: any
+					if prev and inst.Transform == prev then
+						inst.Transform = CFrame.identity
+					end
 				end)
 			end
 			continue
 		end
-		-- 0→wind（ふりかぶり）→hit（ふりぬき）→ しばらく のこして → 0
-		local from: JointPose, to: JointPose, k: number, weight: number = r.mv.wind, r.mv.hit, 0, 1
-		if t < r.s then
-			from, to, k = {}, r.mv.wind, ease(t / math.max(0.01, r.s))
-		elseif t < r.s + r.a then
-			k = ease((t - r.s) / math.max(0.01, r.a))
-		else
-			from, to, k = r.mv.hit, r.mv.hit, 1
-			local th = (t - r.s - r.a) / math.max(0.01, r.h)
-			-- 後半で もとに もどす
-			weight = th < 0.45 and 1 or 1 - ease((th - 0.45) / 0.55)
-		end
-		for key, j in r.js do
-			local v = lerpV(from[key], to[key], k)
-			if weight < 1 then
-				v = { v[1] * weight, v[2] * weight, v[3] * weight }
-			end
-			pcall(function()
-				local inst = j.inst :: any
-				inst.Transform = rotOf(j, v)
-			end)
-		end
+		stepRun(char, r, now)
 	end
 	-- 2だんジャンプの くるりん（体ごと 1回転 ＋ ひざを かかえる）
 	for char, fl in flips do
@@ -547,23 +807,49 @@ function Pose.flip(char: Model?, dur: number?, dir: number?)
 	ensureConn()
 end
 
+local function start(char: Model, mv: Move, s: number, a: number, h: number, seq: { JointPose }?, tremble: boolean?)
+	local js = joints(char)
+	if next(js) == nil then
+		return
+	end
+	-- つづけて 出した わざは、前の うごきの いきおいを ひきつぐ（1→2→3 が つながる）
+	local old = running[char]
+	running[char] = {
+		t0 = os.clock(),
+		mv = mv,
+		s = s,
+		a = a,
+		h = h,
+		js = js,
+		seq = seq,
+		sp = initSprings(js, old),
+		last = os.clock(),
+		w = old and old.w or 0,
+		w0 = old and old.w or 0,
+		wrote = old and old.wrote or {},
+		cock = cockOf(mv),
+		tremble = tremble,
+	}
+	ensureConn()
+end
+
 -- startup … ふりかぶる時間、active … ふりきる時間、hold … のこす時間
 function Pose.play(char: Model?, fx: string, startup: number, active: number, hold: number)
 	if not char then
 		return
 	end
 	local mv = M[fx] or M.punch
-	local js = joints(char)
-	if next(js) == nil then
-		return
-	end
-	running[char] = { t0 = os.clock(), mv = mv, s = math.max(0.06, startup), a = math.max(0.06, active), h = math.max(0.15, hold), js = js }
-	ensureConn()
+	start(char, mv, math.max(0.06, startup), math.max(0.06, active), math.max(0.15, hold), nil, string.sub(fx, 1, 3) == "ult")
+end
+
+-- 奥義の しめ（なければ その 奥義の うごき）
+function Pose.finisher(fx: string): string
+	return M[fx .. "Fin"] and fx .. "Fin" or fx
 end
 
 -- ヒットストップ：うごきを dur 秒 止めて、そのあと つづきから
 function Pose.hold(char: Model?, dur: number)
-	local r = char and running[char] :: any
+	local r = char and running[char]
 	if not r then
 		return
 	end
@@ -585,17 +871,21 @@ function Pose.emote(char: Model?, name: string, dur: number)
 		return
 	end
 	local seq = E[name]
-	local js = joints(char)
-	if not seq or next(js) == nil then
+	if not seq then
 		return
 	end
-	running[char] = { t0 = os.clock(), mv = M.punch, s = dur * 0.3, a = dur * 0.3, h = dur * 0.4, js = js, seq = seq } :: any
-	ensureConn()
+	start(char, M.punch, dur * 0.3, dur * 0.3, dur * 0.4, seq, name == "powerUp")
+end
+
+-- 奥義の ため（時間が 止まって いる あいだ）
+function Pose.powerUp(char: Model?, dur: number)
+	Pose.emote(char, "powerUp", dur)
 end
 
 -- テスト用
 Pose._moves = M
 Pose._emotes = E
 Pose._step = stepAll
+Pose._running = running
 
 return Pose

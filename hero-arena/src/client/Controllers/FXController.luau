@@ -259,7 +259,7 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 					MoveFX.ult(fxName, c2, b2, facing, hit.R)
 				end
 				if hits > 1 then
-					Pose.play(model, fxName, 0.05, 0.25, mv.Recovery)
+					Pose.play(model, Pose.finisher(fxName), 0.06, 0.22, mv.Recovery + 0.15)
 					self:play("bigBoom", 1, 0.9)
 				end
 				self.shake = math.max(self.shake, 1.6)
@@ -446,6 +446,7 @@ function FX:ultFreeze(model: Model?, job: string, dur: number)
 	local jc = JobConfig.get(job)
 	local col = jc and jc.Color or Color3.new(1, 1, 0.5)
 	MoveFX.ultAura(model, col, dur)
+	pcall(Pose.powerUp, model, dur)
 	self:play("charge", 1.1, 1)
 	self:play("bigBoom", 1.6, 0.35)
 	self.shake = math.max(self.shake, 0.25)
