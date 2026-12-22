@@ -23,7 +23,7 @@ local ROWS = {
 function PracticeUI.new(ui: any)
 	local self = setmetatable({ ui = ui, on = false, val = {}, rows = {}, hits = 0, dmg = 0, bestHits = 0, bestDmg = 0, last = 0 }, PracticeUI) :: any
 	local touch = UserInputService.TouchEnabled
-	local root = new("Frame", { Name = "Practice", Size = UDim2.fromOffset(250, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.new(0, 14, 0, ui.top + 54), BackgroundTransparency = 1, Visible = false, ZIndex = 20 }, ui.gui)
+	local root = new("Frame", { Name = "Practice", Size = UDim2.fromOffset(250, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.new(0, 14, 0, ui.top + 4), BackgroundTransparency = 1, Visible = false, ZIndex = 20 }, ui.gui)
 	new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, root)
 	Style.autoScale(root, 720, 0.62, 1)
 	self.root = root

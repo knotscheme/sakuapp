@@ -156,6 +156,24 @@ function UI.new(ctx: any)
 			end)
 		end
 	end
+	self.scrim = new("Frame", { Name = "Scrim", Size = UDim2.fromScale(3, 3), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = rgb(8, 4, 20), BackgroundTransparency = 0.45, BorderSizePixel = 0, Visible = false, ZIndex = 30 }, self.gui)
+	-- まどごとの 色（ふちの 光）
+	for w, col in {
+		[self.typeWin] = rgb(170, 90, 255),
+		[self.roomsWin] = rgb(70, 170, 255),
+		[self.createWin] = rgb(70, 170, 255),
+		[self.inviteWin] = rgb(255, 100, 180),
+		[self.kindWin] = rgb(255, 80, 100),
+		[self.shopWin] = rgb(255, 190, 50),
+		[self.setWin] = rgb(150, 160, 200),
+		[self.tutWin] = rgb(110, 230, 100),
+		[self.storyWin] = rgb(255, 150, 50),
+		[self.raidWin] = rgb(255, 60, 90),
+		[self.farmWin] = rgb(120, 240, 110),
+		[self.rankWin] = rgb(255, 220, 80),
+	} do
+		Style.accent(w, col)
+	end
 	self:setMode("lobby")
 	task.spawn(function()
 		while self.gui.Parent do
@@ -647,7 +665,7 @@ function UI:_buildMenu()
 
 	-- すぐ遊ぶ（NPCで うめて すぐ 対戦）：ロビーの 下まん中
 	-- スマホは 左下（スティックの すぐ上は さけて）、PC は 操作ヘルプの 上
-	local qp = button(self.gui, "すぐ遊ぶ ▶", RED, { Name = "QuickPlay", Size = UDim2.fromOffset(200, 56), AnchorPoint = Vector2.new(0, 1), Position = TOUCH and UDim2.new(0, 16, 1, -16) or UDim2.new(0, 16, 1, -196), ZIndex = 10 })
+	local qp = button(self.gui, "すぐ遊ぶ ▶", RED, { Name = "QuickPlay", Size = UDim2.fromOffset(200, 56), AnchorPoint = Vector2.new(0, 1), Position = TOUCH and UDim2.new(0, 16, 1, -16) or UDim2.new(0, 16, 1, -250), ZIndex = 10 })
 	autoScale(qp, 620, 0.6, 1)
 	qp.Activated:Connect(function()
 		self.ctx.fx:play("click")
@@ -674,22 +692,23 @@ function UI:_buildMenu()
 	end)
 
 	if not TOUCH then
-		local help = new("Frame", { Size = UDim2.fromOffset(250, 170), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 12, 1, -12), BackgroundColor3 = rgb(25, 15, 40), BackgroundTransparency = 0.25 }, self.gui)
-		corner(help, 10)
-		stroke(help, 2)
+		local help = new("Frame", { Size = UDim2.fromOffset(272, 0), AutomaticSize = Enum.AutomaticSize.Y, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 12, 1, -12), BackgroundColor3 = rgb(25, 15, 40), BackgroundTransparency = 0.2 }, self.gui)
+		corner(help, 12)
+		stroke(help, 2, rgb(120, 90, 190))
 		autoScale(help, 760, 0.6, 1)
-		label(help, {
-			Size = UDim2.new(1, -16, 1, -12),
-			Position = UDim2.fromOffset(8, 6),
-			TextScaled = false,
-			TextSize = 15,
-			Font = JP2,
-			TextStrokeTransparency = 0.5,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextYAlignment = Enum.TextYAlignment.Top,
-			LineHeight = 1.15,
-			Text = "A / D … 移動\nSpace … ジャンプ（空中でもう1回）\nJ / 左クリック … 攻撃（連打で3段）\nA/D をはじいてすぐ J … スマッシュ\nA/D を2回押す … ダッシュ（スタミナ）\nK / 右クリック … 必殺（連打で3段）\nW を押しながら … 上わざ／復帰\nS … 足場から下りる・速落ち\nL / Q … 奥義（ゲージMAXで）",
-		})
+		new("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8), PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }, help)
+		new("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder }, help)
+		-- 1行ずつ「キーの ふだ ＋ せつめい」
+		local lines = Lang.t("A / D … 移動\nSpace … ジャンプ（空中でもう1回）\nJ / 左クリック … 攻撃（連打で3段）\nA/D をはじいてすぐ J … スマッシュ\nA/D を2回押す … ダッシュ（スタミナ）\nK / 右クリック … 必殺（連打で3段）\nW を押しながら … 上わざ／復帰\nS … 足場から下りる・速落ち\nL / Q … 奥義（ゲージMAXで）")
+		for i, ln in string.split(lines, "\n") do
+			local a, b = string.find(ln, " … ", 1, true)
+			local key = a and string.sub(ln, 1, a - 1) or ""
+			local row = new("Frame", { Size = UDim2.new(1, 0, 0, 20), BackgroundTransparency = 1, LayoutOrder = i }, help)
+			local cap = new("Frame", { Size = UDim2.new(0.42, 0, 1, 0), BackgroundColor3 = rgb(70, 54, 112) }, row)
+			corner(cap, 6)
+			label(cap, { Size = UDim2.new(1, -8, 1, -4), Position = UDim2.fromOffset(4, 2), Text = key, Font = JP2, TextColor3 = YELLOW, TextStrokeTransparency = 1, AutoLocalize = false })
+			label(row, { Size = UDim2.new(0.58, -8, 1, -4), Position = UDim2.new(0.42, 8, 0, 2), Text = b and string.sub(ln, b + 1) or ln, Font = JP2, TextStrokeTransparency = 0.6, TextXAlignment = Enum.TextXAlignment.Left, AutoLocalize = false })
+		end
 		self.help = help
 	end
 end
@@ -791,28 +810,28 @@ function UI:_typeCard(parent: Instance, j: any, order: number): any
 	-- キャラの イラスト（うしろ）。アバターは 右下に 小さく 重ねる
 	local artImg = nil
 	if Art.Char[j.Id] then
-		artImg = image(c, Art.Char[j.Id], { Size = UDim2.new(1, 8, 0, 214), Position = UDim2.fromOffset(-4, -6), ScaleType = Enum.ScaleType.Fit, ZIndex = Z })
+		artImg = image(c, Art.Char[j.Id], { Size = UDim2.new(1, 8, 0, 200), Position = UDim2.fromOffset(-4, -6), ScaleType = Enum.ScaleType.Fit, ZIndex = Z })
 		vp.Size = UDim2.fromOffset(110, 120)
-		vp.Position = UDim2.new(1, -112, 0, 82)
+		vp.Position = UDim2.new(1, -112, 0, 68)
 		vp.ZIndex = Z + 1
-		local tag = label(c, { Size = UDim2.fromOffset(96, 18), Position = UDim2.new(1, -104, 0, 180), Text = "あなた", Font = JP2, TextColor3 = YELLOW, ZIndex = Z + 1 })
+		local tag = label(c, { Size = UDim2.fromOffset(96, 18), Position = UDim2.new(1, -104, 0, 166), Text = "あなた", Font = JP2, TextColor3 = YELLOW, ZIndex = Z + 1 })
 		tag.TextStrokeTransparency = 0.2
 	end
 	-- タイプの アイコン（左上）
 	image(c, Art.Type[j.Id] or "", { Size = UDim2.fromOffset(56, 56), Position = UDim2.fromOffset(-8, -10), ZIndex = Z + 2, Rotation = -8 })
 	-- 名前の 帯
 	local plateImg = Art.UI.plate[j.Id]
-	local plate = image(c, plateImg or Art.UI.btn.grey, { Size = UDim2.new(1, 14, 0, 52), Position = UDim2.fromOffset(-7, 196), ScaleType = Enum.ScaleType.Stretch, ZIndex = Z + 1 })
+	local plate = image(c, plateImg or Art.UI.btn.grey, { Size = UDim2.new(1, 14, 0, 52), Position = UDim2.fromOffset(-7, 182), ScaleType = Enum.ScaleType.Stretch, ZIndex = Z + 1 })
 	if not plateImg then
 		plate.ImageColor3 = j.Color:Lerp(Color3.new(1, 1, 1), 0.35)
 	end
 	local nm = label(plate, { Size = UDim2.new(1, -40, 0.7, 0), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.48), Text = j.Name, TextStrokeTransparency = 1, ZIndex = Z + 2 })
 	new("UIStroke", { Thickness = 3, Color = INK }, nm)
-	label(c, { Size = UDim2.new(1, -16, 0, 34), Position = UDim2.fromOffset(8, 250), Text = j.Desc, Font = JP2, TextStrokeTransparency = 0.5, TextWrapped = true, ZIndex = Z })
+	label(c, { Size = UDim2.new(1, -16, 0, 50), Position = UDim2.fromOffset(8, 235), Text = j.Desc, Font = JP2, TextStrokeTransparency = 0.5, TextWrapped = true, ZIndex = Z })
 	-- 弱こうげきの スタイル（名前の 帯の 上に ななめの タグ）
 	local sty = j.Style and JobConfig.Styles[j.Style]
 	if sty then
-		local tg = new("Frame", { Name = "Style", Size = UDim2.fromOffset(104, 26), Position = UDim2.fromOffset(4, 168), BackgroundColor3 = sty.Color, Rotation = -5, ZIndex = Z + 3 }, c)
+		local tg = new("Frame", { Name = "Style", Size = UDim2.fromOffset(104, 26), Position = UDim2.fromOffset(4, 154), BackgroundColor3 = sty.Color, Rotation = -5, ZIndex = Z + 3 }, c)
 		corner(tg, 8)
 		stroke(tg, 2.5)
 		local hi = new("Frame", { Size = UDim2.new(1, -6, 0.42, 0), Position = UDim2.fromOffset(3, 2), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.7, BorderSizePixel = 0, ZIndex = Z + 3 }, tg)
@@ -3827,6 +3846,17 @@ function UI:_syncHud()
 	end
 	local lobby = self.mode == "lobby"
 	self.menu.Visible = lobby and not open
+	-- まどの うしろは 暗くして、せつめい・スタンプは しまう
+	if self.scrim then
+		self.scrim.Visible = open
+	end
+	if self.help then
+		self.help.Visible = lobby and not open
+	end
+	if self.emoteBtn then
+		self.emoteBtn.Visible = not open
+	end
+	self.coinFrame.Visible = lobby or open
 	if not lobby and self.phone and self.phone.Visible then
 		self.setMenuOpen(false)
 	end
@@ -3863,9 +3893,6 @@ function UI:setMode(mode: string)
 	self.timer.Visible = not lobby
 	if self.ultMeter then
 		self.ultMeter.Visible = not lobby
-	end
-	if self.help then
-		self.help.Visible = lobby
 	end
 	if not lobby then
 		self:closeAll()
@@ -4067,6 +4094,8 @@ function UI:_tickTimer()
 		s = math.ceil(self.timerFull or s)
 	end
 	self.timerText.Text = ("%d:%02d"):format(s // 60, s % 60)
+	-- のこり 10秒：赤く ドクン
+	self.timerText.Rotation = s <= 10 and s > 0 and ((os.clock() * 2) % 1 < 0.5 and 4 or -4) or 0
 	self.timerText.TextColor3 = s <= 10 and rgb(255, 80, 80) or Color3.new(1, 1, 1)
 end
 
