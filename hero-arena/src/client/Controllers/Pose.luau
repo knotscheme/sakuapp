@@ -4,6 +4,8 @@
 -- 新しい関節（AnimationConstraint）でも、むかしの Motor6D でも うごく。見た目だけ。
 local RunService = game:GetService("RunService")
 
+local PoseKeys = require(script.Parent:WaitForChild("PoseKeys"))
+
 local Pose = {}
 
 -- 角度は 度。R15 の X 回転：うで・あし は + で 前へ、ひじ は + で まげる、
@@ -549,6 +551,11 @@ local SPRING: { [string]: { number } } = {
 	DROP = { 50, 0.75 }, -- こしの しずみ（たかさ）
 }
 
+for name, km in PoseKeys.moves do
+	M[name] = km :: any;
+	(km :: any).contact = PoseKeys.contact[name]
+end
+
 type Joint = { inst: Instance, r6: boolean, left: boolean }
 type Spr = { p: { number }, v: { number } }
 
@@ -634,6 +641,14 @@ type Run = {
 	pauseUntil: number?,
 	frozenT: number?,
 	outT0: number?, -- release() で なめらかに おわる
+	tracks: any?, -- 作りこんだ 動き（PoseKeys）の 関節ごとの キー
+	legs: any?, -- 足の 長さ
+	contact: number?, -- 当たる 形の キー
+	landFrom: number?, -- ヒットストップの はじめに 当たる 形へ 一気に うごく（もとの 時間）
+	pausedAt: number?,
+	from: CFrame?, -- 前の わざの 体の 回転（きゅうに もどらない ように）
+	whole: CFrame?,
+	shudder: boolean?, -- 止まって いる あいだ ふるえる（なぐられた がわ）
 }
 
 local running: { [Model]: Run } = {}
@@ -664,7 +679,10 @@ end
 
 -- 手首の ため（ふる 方向と はんたいに しなる）
 local function cockOf(mv: Move): { number }
-	local out = {}
+	local out = { 0, 0 }
+	if (mv :: any).keys then
+		return out
+	end
 	for i, side in { "R", "L" } do
 		local a = mv.wind[side .. "S"]
 		local b = mv.hit[side .. "S"]
@@ -843,7 +861,211 @@ local function wholeAt(r: Run, t: number): CFrame?
 	return out
 end
 
+----------------------------------------------------------------- 作りこんだ 動き（PoseKeys）
+-- 関節ごとに キーを ならべ、山と 谷では 速さ 0・とちゅうは 流れる ように つなぐ（単調な 3次曲線）
+local trackCache: { [any]: any } = {}
+local function tracksOf(mv: any): any
+	local c = trackCache[mv]
+	if c then
+		return c
+	end
+	c = {}
+	for _, key in mv.keys do
+		for name, v in key.p do
+			local tr = c[name]
+			if not tr then
+				tr = { t = {}, v = {}, m = {} }
+				c[name] = tr
+			end
+			table.insert(tr.t, key.t)
+			table.insert(tr.v, v)
+		end
+	end
+	for _, tr in c do
+		local n = #tr.t
+		for i = 1, n do
+			local m = { 0, 0, 0 }
+			if i > 1 and i < n then
+				for a = 1, 3 do
+					local d0 = (tr.v[i][a] - tr.v[i - 1][a]) / (tr.t[i] - tr.t[i - 1])
+					local d1 = (tr.v[i + 1][a] - tr.v[i][a]) / (tr.t[i + 1] - tr.t[i])
+					if d0 * d1 > 0 then
+						m[a] = 2 * d0 * d1 / (d0 + d1)
+					end
+				end
+			end
+			tr.m[i] = m
+		end
+	end
+	trackCache[mv] = c
+	return c
+end
+
+local function evalTrack(tr: any, u: number): { number }
+	local n = #tr.t
+	if u <= tr.t[1] then
+		-- はじめの キーまでは かまえから なめらかに（バネと 重みが つなぐ）
+		return tr.v[1]
+	elseif u >= tr.t[n] then
+		return tr.v[n]
+	end
+	local i = 1
+	while u > tr.t[i + 1] do
+		i += 1
+	end
+	local h = tr.t[i + 1] - tr.t[i]
+	local x = (u - tr.t[i]) / h
+	local x2, x3 = x * x, x * x * x
+	local out = { 0, 0, 0 }
+	for a = 1, 3 do
+		out[a] = (2 * x3 - 3 * x2 + 1) * tr.v[i][a] + (x3 - 2 * x2 + x) * h * tr.m[i][a] + (3 * x2 - 2 * x3) * tr.v[i + 1][a] + (x3 - x2) * h * tr.m[i + 1][a]
+	end
+	return out
+end
+
+-- 足の 長さ（もも、すね＋足）
+local function legsOf(char: Model): any
+	local u = char:FindFirstChild("LeftUpperLeg") :: BasePart?
+	local l = char:FindFirstChild("LeftLowerLeg") :: BasePart?
+	local hip = u and u:FindFirstChild("LeftHipRigAttachment") :: Attachment?
+	local kn = u and u:FindFirstChild("LeftKneeRigAttachment") :: Attachment?
+	local k2 = l and l:FindFirstChild("LeftKneeRigAttachment") :: Attachment?
+	local an = l and l:FindFirstChild("LeftAnkleRigAttachment") :: Attachment?
+	if hip and kn and k2 and an then
+		return { math.abs(hip.Position.Y - kn.Position.Y), math.abs(k2.Position.Y - an.Position.Y) }
+	end
+	return { 0.8, 0.8 }
+end
+
+local groundParams = RaycastParams.new()
+groundParams.FilterType = Enum.RaycastFilterType.Exclude
+groundParams.RespectCanCollide = true
+local function onGround(char: Model): boolean
+	local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return false
+	end
+	groundParams.FilterDescendantsInstances = { char }
+	return workspace:Raycast(root.Position, Vector3.new(0, -(root.Size.Y / 2 + 3), 0), groundParams) ~= nil
+end
+
+local D2R = math.pi / 180
+local function stepKeyed(char: Model, r: Run, now: number)
+	local pz = r.pauseUntil
+	local paused = pz ~= nil and now < pz
+	local t = paused and (r.frozenT or 0) or (now - r.t0)
+	local dt = paused and 0 or (now - r.last)
+	local landing = false
+	if paused and r.landFrom and r.pausedAt then
+		local el = now - r.pausedAt
+		if el < 0.075 then
+			landing = true
+			dt = now - r.last
+			t = r.landFrom + (t - r.landFrom) * smoother(math.min(1, el / 0.05))
+		end
+	end
+	r.last = now
+	local u = t < r.s and t / r.s or (t < r.s + r.a and 1 + (t - r.s) / r.a or 2 + (t - r.s - r.a) / r.h)
+	u = math.clamp(u, 0, 3)
+	local T: JointPose = {}
+	for name, tr in r.tracks do
+		T[name] = evalTrack(tr, u)
+	end
+	local rt, w0 = g(T, "RT"), g(T, "W")
+	-- 首：体が ねじれても 目線は あいてへ（書いて あれば それに したがう）
+	if not T.N then
+		T.N = { -(rt[1] + w0[1]) * 0.75, -(rt[2] + w0[2]) * 0.65, 0 }
+	end
+	-- 足は 地面から 見た 角度 → 体の かたむきぶん もどす。足のうらは 地面へ、うかせた 足は つま先を のばす
+	local plant = (T.PLANT and T.PLANT[1]) or 1
+	local mvp = T.MV or { 0, 0, 0 }
+	for _, s in { "R", "L" } do
+		local h, kn = g(T, s .. "H"), g(T, s .. "K")
+		local shin = h[1] + kn[1]
+		local a = g(T, s .. "A")
+		a[1] = plant > 0.5 and math.clamp(-shin, -30, 50) or -28
+		T[s .. "H"] = { h[1] - rt[1], h[2] - rt[2] * 0.7, h[3] }
+	end
+	if r.tremble and u < 1 then
+		for n, key in { "RS", "LS", "W", "RE", "LE" } do
+			local v = g(T, key)
+			T[key] = { v[1] + math.noise(t * 22, n * 3.1) * 7, v[2] + math.noise(n * 2.3, t * 22) * 5, v[3] }
+		end
+	end
+	-- ばね：わざの さいちゅうは ピタッと、あとは やわらかく おくれて つく
+	T.DROP = { mvp[1], mvp[2], plant }
+	local tight = landing and 3 or (u < 2 and 1.7 or 1.05)
+	if dt > 0 then
+		local d = math.min(dt, 0.1)
+		local n = math.max(1, math.ceil(d * 480))
+		local h = d / n
+		for key, sp in r.sp do
+			local cfg = SPRING[key] or SPRING.RS
+			local om, z = cfg[1] * tight, math.max(cfg[2], 0.7)
+			local tg = T[key] or { 0, 0, 0 }
+			for _ = 1, n do
+				for i = 1, 3 do
+					local acc = om * om * (tg[i] - sp.p[i]) - 2 * z * om * sp.v[i]
+					sp.v[i] += acc * h
+					sp.p[i] += sp.v[i] * h
+				end
+			end
+		end
+	end
+	local wIn = r.w0 + (1 - r.w0) * smoother(t / 0.05)
+	local wOut = 1 - smoother((u - 2.6) / 0.4)
+	r.w = math.min(wIn, wOut)
+	-- 足が 地面に つくまで こしを しずめる
+	local drop = 0
+	local pd = r.sp.DROP.p
+	local legs = r.legs
+	if legs and pd[3] > 0.01 and r.sp.RH and r.sp.LH and r.sp.RK and r.sp.LK and r.sp.RT and onGround(char) then
+		local deep = 0
+		for _, s in { "R", "L" } do
+			local h = (r.sp[s .. "H"].p[1] + r.sp.RT.p[1]) * D2R
+			deep = math.max(deep, legs[1] * math.cos(h) + legs[2] * math.cos(h + r.sp[s .. "K"].p[1] * D2R))
+		end
+		drop = math.clamp(legs[1] + legs[2] - deep, 0, 1.6) * math.clamp(pd[3], 0, 1)
+	end
+	-- 体ごとの 回転（前の わざの つづきから）
+	local sv = T.SPIN
+	local whole = CFrame.identity
+	if sv then
+		whole = CFrame.Angles(sv[1] * D2R, 0, 0) * CFrame.Angles(0, sv[2] * D2R, 0)
+	end
+	if t < 0.08 then
+		whole = (r.from or CFrame.identity):Lerp(whole, smoother(t / 0.08))
+	end
+	r.whole = whole
+	local sx = 0
+	if paused and r.shudder then
+		sx = math.sin(now * 190) * 0.13
+	end
+	for key, j in r.js do
+		if key == "RT" and flips[char] then
+			continue
+		end
+		local cf = rotOf(j, r.sp[key].p)
+		if key == "RT" then
+			cf = CFrame.new(0, pd[2] - drop, -pd[1] + sx) * whole * cf
+		end
+		pcall(function()
+			local inst = j.inst :: any
+			local cur: CFrame = inst.Transform
+			local prev = r.wrote[key]
+			local base = (prev and cur == prev) and CFrame.identity or cur
+			local out = r.w >= 0.999 and cf or base:Lerp(cf, r.w)
+			inst.Transform = out
+			r.wrote[key] = out
+		end)
+	end
+end
+
 local function stepRun(char: Model, r: Run, now: number)
+	if r.tracks then
+		stepKeyed(char, r, now)
+		return
+	end
 	local pz = r.pauseUntil
 	local paused = pz ~= nil and now < pz
 	local t = paused and (r.frozenT or 0) or (now - r.t0)
@@ -860,6 +1082,7 @@ local function stepRun(char: Model, r: Run, now: number)
 	end
 	local drop = r.sp.DROP.p[1]
 	local whole = wholeAt(r, t)
+	r.whole = whole
 	for key, j in r.js do
 		if key == "RT" and flips[char] then
 			continue
@@ -988,7 +1211,11 @@ local function start(char: Model, mv: Move, s: number, a: number, h: number, seq
 		w0 = old and old.w or 0,
 		wrote = old and old.wrote or {},
 		cock = cockOf(mv),
-		tremble = tremble,
+		tremble = tremble or (mv :: any).tremble,
+		tracks = (not seq and (mv :: any).keys) and tracksOf(mv) or nil,
+		contact = (mv :: any).contact,
+		legs = (mv :: any).keys and legsOf(char) or nil,
+		from = old and old.whole or nil,
 	}
 	ensureConn()
 end
@@ -1000,6 +1227,57 @@ function Pose.play(char: Model?, fx: string, startup: number, active: number, ho
 	end
 	local mv = M[fx] or M.punch
 	start(char, mv, math.max(0.06, startup), math.max(0.06, active), math.max(0.15, hold), nil, string.sub(fx, 1, 3) == "ult")
+end
+
+function Pose.has(fx: string): boolean
+	return M[fx] ~= nil
+end
+
+-- 奥義の れんだで つなぐ 動き（作りこんだ ミュータントだけ）
+local RUSH: { [string]: { string } } = {
+	beastUlt = { "beast1", "beast2", "beastSpin", "beast1", "beastUp" },
+}
+function Pose.rush(fx: string): { string }?
+	return RUSH[fx]
+end
+
+-- やられ：当たった 場所（relY … こしからの 高さ）・飛ぶ むきで えらぶ
+local hurtFlip: { [Model]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+function Pose.hurt(char: Model?, relY: number, dir: Vector3?, power: number, stop: number)
+	if not char then
+		return
+	end
+	local name
+	local d = dir or Vector3.new(1, 0, 0)
+	if d.Y < -0.5 then
+		name = "hurtDown"
+	elseif d.Y > 0.85 then
+		name = "hurtUp"
+	elseif power > 80 then
+		name = "hurtFly"
+	elseif relY < 0.35 then
+		name = "hurtGut"
+	else
+		-- れんぞくで くらうと 右・左・右…
+		hurtFlip[char] = not hurtFlip[char]
+		name = hurtFlip[char] and "hurtHeadR" or "hurtHeadL"
+	end
+	start(char, M[name], 0.045, 0.1, power > 80 and 0.6 or 0.34)
+	local r = running[char]
+	if r then
+		r.shudder = true
+	end
+	-- はじけた ところで 止める
+	task.delay(0.03, function()
+		if running[char] == r then
+			Pose.hold(char, stop)
+		end
+	end)
+end
+
+-- 当たった ときに 止まる 長さ
+function Pose.stopOf(fx: string?, heavy: boolean): number
+	return (fx and PoseKeys.stop[fx]) or (heavy and 0.09 or 0.05)
 end
 
 -- 奥義の しめ（なければ その 奥義の うごき）
@@ -1020,9 +1298,20 @@ function Pose.hold(char: Model?, dur: number)
 		r.t0 += more
 		return
 	end
-	r.frozenT = now - r.t0
+	local ft = now - r.t0
+	r.frozenT = ft
+	r.landFrom = nil
+	r.pausedAt = now
 	r.pauseUntil = now + dur
 	r.t0 += dur
+	if r.contact then
+		local tc = r.s + (r.contact - 1) * r.a
+		if ft < tc then
+			r.landFrom = ft
+			r.frozenT = tc
+			r.t0 -= tc - ft
+		end
+	end
 end
 
 -- エモート（いくつもの キーを つなぐ うごき）

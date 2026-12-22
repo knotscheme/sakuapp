@@ -717,7 +717,7 @@ end)
 net:on("HitFx", function(info: any)
 	ctx.fx:hit(info, info.victim == myId or info.attacker == myId)
 	-- 手ごたえ：当てた人は 一瞬 止まる、当たった人は 白く 光る
-	local hs = info.heavy and 0.09 or 0.05
+	local hs = Pose.stopOf(info.fx, info.heavy == true)
 	if info.attacker == myId and not info.boss then
 		pcall(function()
 			ctx.fighter:hitStop(hs)
@@ -732,8 +732,17 @@ net:on("HitFx", function(info: any)
 		end
 		if vm then
 			ctx.fx:hitFlash(vm, info.heavy == true)
+			-- なぐられた 場所と むきで のけぞりかたが かわる
+			local vr = vm:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if vr and not info.boss and typeof(info.pos) == "Vector3" then
+				Pose.hurt(vm, info.pos.Y - vr.Position.Y, info.dir, tonumber(info.power) or 30, hs)
+			end
 		end
 	end)
+	-- つよい 一撃：カメラが 一瞬 グッと よる（じぶんが からむ ときだけ）
+	if (info.attacker == myId or info.victim == myId) and hs >= 0.11 and typeof(info.pos) == "Vector3" then
+		ctx.cam:punch(info.pos, hs)
+	end
 	if info.attacker == myId and tonumber(info.combo) then
 		ui:combo(tonumber(info.combo) :: number)
 	end

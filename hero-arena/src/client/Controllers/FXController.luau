@@ -214,14 +214,24 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 			self.dives[model] = MoveFX.dive(mv.Fx, model, facing, mv.Startup, mv.Active, function(_at)
 				self:play(sn[3], sn[4], 0.9)
 				self:play("bigBoom", 1.25, mv.Fx == "diveRock" and 0.9 or 0.5)
-				if model == player.Character then
+				if player and model == player.Character then
 					self.shake = math.max(self.shake, mv.Fx == "diveRock" and 0.6 or 0.35)
 				end
 			end)
 		end
 	end
+	-- 作りこんだ わざ：ふりかぶりから 光の おびや 土けむり
+	local rich = MoveFX.RICH[mv.Fx]
+	if rich and rich.pre then
+		local r0 = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+		rich.pre(model, r0 and r0.Position or rootPos, facing, mv)
+	end
 	if isUlt then
-		MoveFX.charge(model, jc.Color, delayT)
+		if mv.Fx == "beastUlt" then
+			MoveFX.roar(model, facing, delayT)
+		else
+			MoveFX.charge(model, jc.Color, delayT)
+		end
 		self.shake = math.max(self.shake, 0.4)
 	end
 	-- シャドウ：わざの たびに 影の 分身が うしろに のこる
@@ -254,6 +264,23 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 					local b2 = r2 and r2.Position or base
 					local c2 = b2 + Vector3.new(hit.X * facing, hit.Y, 1) + Vector3.new((math.random() - 0.5) * hit.R * 0.6, (math.random() - 0.5) * hit.R * 0.5, 0)
 					local k = 1.1 + i * 0.12
+					local RUSHM = Pose.rush(mv.Fx)
+					if RUSHM then
+						-- 作りこんだ れんだ：動きと 斬撃を そろえる
+						local n = RUSHM[i % #RUSHM + 1]
+						local rm = { Startup = 0.05, Active = gap * 0.5, Recovery = gap * 0.6 }
+						Pose.play(model, n, rm.Startup, rm.Active, rm.Recovery)
+						local rr = MoveFX.RICH[n]
+						if rr then
+							if rr.pre then
+								rr.pre(model, b2, facing, rm)
+							end
+							rr.hit(model, b2 + Vector3.new(3.2 * facing, 0.4, 1), b2, facing, 3, rm)
+						end
+						self:play("claw", 0.9 + i * 0.06, 0.7)
+						self.shake = math.max(self.shake, 0.15)
+						return
+					end
 					if elem then
 						MoveFX.elem(elem, c2, b2, facing, hit.R * 0.6, k)
 					else
@@ -275,13 +302,15 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 				local r2 = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
 				local b2 = r2 and r2.Position or base
 				local c2 = b2 + Vector3.new(hit.X * facing, hit.Y, 1)
-				if elem then
+				if mv.Fx == "beastUlt" then
+					MoveFX.beastFinish(model, c2, b2, facing, hit.R)
+				elseif elem then
 					MoveFX.elem(elem, c2, b2, facing, hit.R, 3)
 				else
 					MoveFX.ult(fxName, c2, b2, facing, hit.R)
 				end
 				if hits > 1 then
-					Pose.play(model, Pose.finisher(fxName), 0.06, 0.22, mv.Recovery + 0.15)
+					Pose.play(model, Pose.finisher(Pose.has(mv.Fx .. "Fin") and mv.Fx or fxName), 0.06, 0.22, mv.Recovery + 0.15)
 					self:play("bigBoom", 1, 0.9)
 				end
 				self.shake = math.max(self.shake, 1.6)
@@ -290,6 +319,8 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 			local boost = key == "charge" and (lvl or 0) or 0
 			if mv.Dive then
 				-- 見た目は MoveFX.dive が ぜんぶ 出す
+			elseif rich then
+				rich.hit(model, c, base, facing, hit.R, mv)
 			elseif elem then
 				if not mv.Proj then
 					MoveFX.elem(elem, c, base, facing, hit.R * (1 + boost * 0.4), (mv.Heavy and 1.5 or 1) * (1 + boost))
@@ -491,14 +522,15 @@ function FX:hit(info: any, isMe: boolean)
 	local jc = JobConfig.get(info.job)
 	local color = jc and jc.Color or Color3.new(1, 1, 1)
 	burst(pos, heavy and rgb(255, 230, 90) or color, heavy and 40 or 18, heavy and 60 or 35, heavy and 1.6 or 1)
-	-- ほしがたの 光
+	-- ほしがたの 光（作りこんだ わざは MoveFX.hit が 出す）
+	local rich = info.fx ~= nil and (MoveFX.RICH[info.fx] ~= nil or info.fx == "beastUlt")
 	local flash = part(Vector3.new(0.2, 3, 3), CFrame.new(pos + Vector3.new(0, 0, 1)) * CFrame.Angles(0, math.rad(90), 0), Color3.new(1, 1, 1), Enum.PartType.Cylinder)
-	flash.Transparency = 0.1
+	flash.Transparency = rich and 1 or 0.1
 	flash.Parent = self.folder
 	TweenService:Create(flash, TweenInfo.new(0.16), { Size = Vector3.new(0.2, heavy and 9 or 5, heavy and 9 or 5), Transparency = 1 }):Play()
 	Debris:AddItem(flash, 0.3)
 	local hj = JobConfig.get(info.job)
-	MoveFX.hit(hj and hj.Elem or info.job, pos, heavy)
+	MoveFX.hit(hj and hj.Elem or info.job, pos, heavy, info.dir)
 	if info.skin then
 		self:hitSkin(info.skin, pos, heavy)
 	end

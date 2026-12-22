@@ -26,6 +26,13 @@ function Cam.new(ctx: any)
 	return self
 end
 
+-- つよい 一撃：止まって いる あいだ グッと よって、なめらかに もどる
+function Cam:punch(pos: Vector3, hold: number)
+	self.punchAt = pos
+	self.punchT = os.clock()
+	self.punchHold = hold
+end
+
 -- 奥義の ときに 少しだけ よる
 function Cam:focus(model: Model?, t: number)
 	self.focusModel = model
@@ -142,7 +149,25 @@ function Cam:_step(dt: number)
 		self.cur = (self.cur :: CFrame):Lerp(want, k)
 	end
 	local shake = self.ctx.fx:takeShake(dt)
-	cam.CFrame = (self.cur :: CFrame) + shake
+	-- 一撃の ズーム
+	local fov, aim = 50, Vector3.zero
+	local pt = self.punchT
+	if pt then
+		local t = os.clock() - pt
+		local hold = self.punchHold or 0.1
+		local k = t < 0.04 and t / 0.04 or 1 - math.clamp((t - hold) / 0.3, 0, 1)
+		if t > hold + 0.35 then
+			self.punchT = nil
+			k = 0
+		end
+		k = math.clamp(k, 0, 1)
+		k = k * k * (3 - 2 * k)
+		fov -= 7 * k
+		local d = (self.punchAt :: Vector3) - (self.cur :: CFrame).Position
+		aim = Vector3.new(math.clamp(d.X, -14, 14), math.clamp(d.Y, -8, 8), 0) * 0.18 * k
+	end
+	cam.FieldOfView = fov
+	cam.CFrame = (self.cur :: CFrame) + shake + aim
 end
 
 return Cam

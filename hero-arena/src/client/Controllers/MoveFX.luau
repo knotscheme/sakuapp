@@ -383,6 +383,8 @@ local BASE: { [string]: string } = {
 	highKick = "kick", sideKick = "kick", cycloneKick = "kickSpin",
 	thrust = "punch", thrustUp = "punchUp", slideKick = "kick",
 	ninjaCut = "slash", ninjaCut2 = "slash2", axeKick = "kick",
+	beast1 = "slash", beast2 = "slash2", beast3 = "kickSpin", beastSide = "slash", beastUp = "slashUp", beastPounce = "dash",
+	beastSpin = "spinClaw", beastSlam = "slam", beastRise = "slashUp", beastUlt = "ultBeast",
 	downKick = "kick", diveSlam = "slam",
 	diveClaw = "slam", diveComet = "burst", diveMagnet = "smash", diveThorn = "slam", diveRock = "slam", diveIcicle = "slam",
 	diveBolt = "slam", diveSlime = "slam", diveDrill = "slam", divePlanet = "slam", diveShadow = "slam",
@@ -1234,6 +1236,402 @@ function MoveFX.dive(name: string, model: Model, facing: number, startup: number
 	end
 end
 
+----------------------------------------------------------------- 作りこんだ エフェクト（ビースト）
+local WHITE = Color3.new(1, 1, 1)
+local DEEP = rgb(30, 90, 255)
+
+-- 三日月の 斬撃：a0 → a1（度）へ いっきに 走って、はしから 細く きえる
+--  rx, ry … だ円の 大きさ、tilt … かたむき、w … いちばん 太い ところ
+local function crescent(c: Vector3, rx: number, ry: number, tilt: number, a0: number, a1: number, w: number, color: Color3, sweep: number, t: number)
+	local N = math.clamp(math.floor(math.max(rx, ry) * math.abs(a1 - a0) / 55), 12, 22)
+	local rot = CFrame.new(c) * CFrame.Angles(0, 0, math.rad(tilt))
+	local function at(u: number): Vector3
+		local a = math.rad(a0 + (a1 - a0) * u)
+		return (rot * CFrame.new(math.cos(a) * rx, math.sin(a) * ry, 0)).Position
+	end
+	for i = 0, N - 1 do
+		task.delay(sweep * i / N, function()
+			local p0, p1 = at(i / N), at((i + 1) / N)
+			local d = p1 - p0
+			local cf = CFrame.new((p0 + p1) / 2) * CFrame.Angles(0, 0, math.atan2(d.Y, d.X))
+			local u = (i + 0.5) / N
+			local fat = math.max(0.06, w * math.sin(math.pi * u ^ 1.35))
+			local len = d.Magnitude * 1.18
+			local life = t * (0.55 + 0.45 * u)
+			local glow = part(Vector3.new(len, fat, 0.12), cf, color)
+			glow.Transparency = 0.35
+			fade(glow, life, { Size = Vector3.new(len, fat * 0.15, 0.12) }, Enum.EasingStyle.Cubic)
+			local core = part(Vector3.new(len, fat * 0.42, 0.16), cf + Vector3.new(0, 0, 0.1), WHITE)
+			fade(core, life * 0.75, { Size = Vector3.new(len, 0.02, 0.16) }, Enum.EasingStyle.Cubic)
+		end)
+	end
+end
+
+-- 3本ツメの 斬撃（まんなかが 大きく、外がわは 少し おくれる）
+local function clawArc(c: Vector3, r: number, tilt: number, a0: number, a1: number, w: number, sweep: number, t: number, ratio: number?)
+	local y = ratio or 0.62
+	crescent(c, r, r * y, tilt, a0, a1, w, CYAN, sweep, t)
+	task.delay(0.016, function()
+		crescent(c, r * 0.76, r * 0.76 * y, tilt, a0 + (a1 - a0) * 0.06, a1 - (a1 - a0) * 0.1, w * 0.62, CYAN, sweep, t * 0.85)
+		crescent(c, r * 1.22, r * 1.22 * y, tilt, a0 + (a1 - a0) * 0.12, a1 - (a1 - a0) * 0.06, w * 0.5, DEEP, sweep, t * 0.9)
+	end)
+end
+
+-- 手足に ついてくる 光の おび
+local function limbTrail(model: Model?, limb: string, half: number, tip: Vector3, color: Color3, dur: number, life: number, wait: number?)
+	local p = model and model:FindFirstChild(limb) :: BasePart?
+	if not p then
+		return
+	end
+	local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
+	a0.Position = tip + Vector3.new(half, 0, 0)
+	a1.Position = tip - Vector3.new(half, 0, 0)
+	a0.Name, a1.Name = "HA_TrailA", "HA_TrailB"
+	a0.Parent, a1.Parent = p, p
+	local tr = Instance.new("Trail")
+	tr.Attachment0 = a0
+	tr.Attachment1 = a1
+	tr.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, WHITE), ColorSequenceKeypoint.new(0.3, color), ColorSequenceKeypoint.new(1, DEEP) })
+	tr.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(1, 1) })
+	tr.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.1) })
+	tr.LightEmission = 1
+	tr.Lifetime = life
+	tr.MinLength = 0.05
+	tr.FaceCamera = false
+	-- ふりかぶりでは 出さない（ふる しゅんかんから）
+	tr.Enabled = false
+	tr.Parent = p
+	task.delay(wait or 0, function()
+		tr.Enabled = true
+	end)
+	task.delay(dur, function()
+		tr.Enabled = false
+	end)
+	Debris:AddItem(tr, dur + life + 0.05)
+	Debris:AddItem(a0, dur + life + 0.05)
+	Debris:AddItem(a1, dur + life + 0.05)
+end
+
+-- 足もとの 地面（なければ nil）
+local function floorAt(pos: Vector3, model: Model?): Vector3?
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = model and { model, folder } or { folder }
+	params.RespectCanCollide = true
+	local h = workspace:Raycast(pos, Vector3.new(0, -4.6, 0), params)
+	return h and h.Position or nil
+end
+
+-- 土けむり：dir の むきへ 低く 流れる
+local function dust(g: Vector3?, dir: number, n: number, size: number)
+	if not g then
+		return
+	end
+	for _ = 1, n do
+		local s = size * (0.6 + math.random() * 0.7)
+		local p = part(Vector3.new(s, s, s), CFrame.new(g + Vector3.new((math.random() - 0.5) * 1.6, s * 0.3, 0.4 + math.random())), rgb(214, 206, 194), Enum.PartType.Ball, Enum.Material.SmoothPlastic)
+		p.Transparency = 0.55
+		local go = Vector3.new(dir * (1.5 + math.random() * 3.4) + (math.random() - 0.5) * 2, 0.4 + math.random() * 1.3, 0)
+		fade(p, 0.28 + math.random() * 0.25, { CFrame = p.CFrame + go, Size = p.Size * 1.9 }, Enum.EasingStyle.Quart)
+	end
+end
+
+-- 細い 光の 輪（中は すける ので キャラを かくさない）
+local function halo(c: Vector3, d0: number, d1: number, color: Color3, t: number)
+	local N = 18
+	local w = math.clamp(d1 * 0.035, 0.08, 0.3)
+	for i = 1, N do
+		local a = i / N * math.pi * 2
+		local v = Vector3.new(math.cos(a), math.sin(a), 0)
+		local rot = CFrame.Angles(0, 0, a + math.pi / 2)
+		local s = part(Vector3.new(d0 * math.pi / N, w, 0.1), CFrame.new(c + v * d0 / 2) * rot, color)
+		s.Transparency = 0.1
+		fade(s, t, { CFrame = CFrame.new(c + v * d1 / 2) * rot, Size = Vector3.new(d1 * math.pi / N * 1.05, 0.02, 0.1) }, Enum.EasingStyle.Quart)
+	end
+end
+
+-- 当たりの ほし：するどい 光の トゲが いっきに ひらく。dir の むきは 長い
+local function impactStar(c: Vector3, size: number, color: Color3, dir: Vector3?)
+	local base = dir and math.atan2(dir.Y, dir.X) or math.random() * math.pi
+	for i = 0, 8 do
+		local a = base + i / 9 * math.pi * 2 + (math.random() - 0.5) * 0.25
+		local len = size * (i == 0 and 2.1 or (0.7 + math.random() * 0.6))
+		local v = Vector3.new(math.cos(a), math.sin(a), 0)
+		local w = size * (i == 0 and 0.2 or 0.11)
+		local s = part(Vector3.new(len * 0.3, w, 0.15), CFrame.new(c + v * len * 0.2 + Vector3.new(0, 0, 1.4)) * CFrame.Angles(0, 0, a), i % 2 == 0 and WHITE or color)
+		fade(s, 0.2, { Size = Vector3.new(len, 0.02, 0.15), CFrame = CFrame.new(c + v * len * 0.85 + Vector3.new(0, 0, 1.4)) * CFrame.Angles(0, 0, a) }, Enum.EasingStyle.Quint)
+	end
+	local fl = disc(c + Vector3.new(0, 0, 1.3), size * 0.75, WHITE, 0)
+	fade(fl, 0.09, { Size = Vector3.new(0.15, size * 0.2, size * 0.2) })
+	halo(c + Vector3.new(0, 0, 1.2), size * 0.5, size * 2.6, color, 0.26)
+end
+
+-- 地面を 走る 3本の さけめ
+local function fissure(g: Vector3, f: number, len: number)
+	for lane = -1, 1 do
+		local x, y = 0.6, 0
+		for i = 1, 6 do
+			local nx = x + len / 6
+			local ny = (math.random() - 0.5) * 0.5
+			local a, b = g + Vector3.new(f * x, 0.15 + y, 1 + lane * 1.5), g + Vector3.new(f * nx, 0.15 + ny, 1 + lane * 1.5)
+			local u = i / 6
+			task.delay(i * 0.014, function()
+				local s = part(Vector3.new(0.5 * (1.15 - u), 0.5 * (1.15 - u), (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), lane == 0 and WHITE or CYAN)
+				fade(s, 0.55, { Size = Vector3.new(0.04, 0.04, s.Size.Z) }, Enum.EasingStyle.Quint)
+				if lane == 0 then
+					-- めくれあがる 岩と 光の 柱
+					local h = (2.6 - u * 1.5) * (0.8 + math.random() * 0.5)
+					for _ = 1, 2 do
+						local rh = h * (0.5 + math.random() * 0.8)
+						local wd = 0.5 + math.random() * 0.9
+						local g0 = 90 + math.random(0, 34)
+						local at = b + Vector3.new((math.random() - 0.5) * 1.6, 0, -0.4 - math.random() * 1.8)
+						local cf = CFrame.new(at + Vector3.new(0, rh * 0.3, 0)) * CFrame.Angles(math.rad(math.random(-14, 14)), math.random() * math.pi * 2, 0) * CFrame.Angles(0, 0, math.rad(math.random(-24, 24)))
+						local rk = wedge(Vector3.new(wd, rh * 0.2, wd * 1.3), rgb(g0, g0 + 8, g0 + 24), Enum.Material.Slate)
+						rk.CFrame = cf - Vector3.new(0, rh * 0.5, 0)
+						TweenService:Create(rk, TweenInfo.new(0.09, Enum.EasingStyle.Back), { Size = Vector3.new(wd, rh, wd * 1.3), CFrame = cf }):Play()
+						task.delay(0.3 + math.random() * 0.15, function()
+							fade(rk :: any, 0.25, { CFrame = cf - Vector3.new(0, rh, 0) })
+						end)
+						Debris:AddItem(rk, 1.2)
+					end
+					local col = part(Vector3.new(0.35, h, 0.3), CFrame.new(b + Vector3.new(0, h / 2, 0)), CYAN)
+					fade(col, 0.3, { Size = Vector3.new(0.04, h * 2.2, 0.3), CFrame = CFrame.new(b + Vector3.new(0, h, 0)) })
+				end
+			end)
+			x, y = nx, ny
+		end
+	end
+end
+
+local HAND = Vector3.new(0, -0.35, -1.5)
+local FOOT = Vector3.new(0, 0, -0.5)
+local GHOST = rgb(70, 170, 255)
+
+-- pre … ふりかぶりの はじめ、hit … 当たりが 出る しゅんかん（c … 当たりの 中心、b … 体の いち）
+type Rich = { pre: ((Model?, Vector3, number, any) -> ())?, hit: (Model?, Vector3, Vector3, number, number, any) -> () }
+local RICH: { [string]: Rich } = {
+	beast1 = {
+		pre = function(m, _b, _f, mv)
+			limbTrail(m, "RightHand", 0.26, HAND, CYAN, mv.Startup + mv.Active + 0.06, 0.14, mv.Startup * 0.8)
+		end,
+		hit = function(m, c, b, f, r, _mv)
+			clawArc(c + Vector3.new(-f * 0.9, 0.2, 0.4), r * 1.35, -28 * f, f > 0 and 112 or 68, f > 0 and -72 or 252, 0.8, 0.05, 0.2)
+			dust(floorAt(b, m), -f, 4, 0.7)
+		end,
+	},
+	beast2 = {
+		pre = function(m, _b, _f, mv)
+			limbTrail(m, "LeftHand", 0.26, HAND, CYAN, mv.Startup + mv.Active + 0.06, 0.14, mv.Startup * 0.8)
+		end,
+		hit = function(m, c, b, f, r, _mv)
+			clawArc(c + Vector3.new(-f * 0.9, 0.3, 0.4), r * 1.4, 26 * f, f > 0 and -84 or 264, f > 0 and 100 or 80, 0.85, 0.05, 0.2)
+			dust(floorAt(b, m), -f, 4, 0.7)
+		end,
+	},
+	beast3 = {
+		pre = function(m, b, f, mv)
+			limbTrail(m, "RightFoot", 0.3, FOOT, CYAN, mv.Startup + mv.Active + 0.12, 0.14, mv.Startup * 0.8)
+			dust(floorAt(b, m), -f, 6, 0.8)
+		end,
+		hit = function(_m, c, b, f, r, _mv)
+			-- 体の まわりを 回る 大きな わ（つぶれた だ円）
+			crescent(b + Vector3.new(f * 1, 0.9, 0.4), r * 1.75, r * 0.5, 8 * f, f > 0 and -200 or 380, f > 0 and 20 or 160, 0.95, CYAN, 0.07, 0.26)
+			crescent(b + Vector3.new(f * 1, 0.9, 0.3), r * 2.05, r * 0.66, 8 * f, f > 0 and -190 or 370, f > 0 and 10 or 170, 0.45, DEEP, 0.08, 0.3)
+			sparks(c, CYAN, 16, 40, 0.8)
+		end,
+	},
+	beastSide = {
+		pre = function(m, b, f, mv)
+			limbTrail(m, "RightHand", 0.26, HAND, CYAN, mv.Startup + mv.Active + 0.12, 0.14, mv.Startup * 0.8)
+			dust(floorAt(b, m), f, 4, 0.6)
+			-- ためる ツメに 光が あつまる
+			local h = m and m:FindFirstChild("RightHand") :: BasePart?
+			for i = 1, 6 do
+				task.delay(i * mv.Startup * 0.11, function()
+					if not h then
+						return
+					end
+					local a = math.random() * math.pi * 2
+					local to = h.Position
+					local s = part(Vector3.new(1.4, 0.1, 0.1), CFrame.new(to + Vector3.new(math.cos(a), math.sin(a), 0) * 2.6) * CFrame.Angles(0, 0, a), i % 2 == 0 and WHITE or CYAN)
+					fade(s, 0.1, { CFrame = CFrame.new(to) * CFrame.Angles(0, 0, a), Size = Vector3.new(0.2, 0.05, 0.05) })
+				end)
+			end
+		end,
+		hit = function(m, c, b, f, r, _mv)
+			MoveFX.afterimage(m, GHOST, Vector3.new(-f * 1.4, 0, -0.4), 0.22, 0.6)
+			clawArc(c + Vector3.new(-f * 1, 0.4, 0.5), r * 1.4, -32 * f, f > 0 and 124 or 56, f > 0 and -84 or 264, 1.5, 0.06, 0.34)
+			speedLines(b, f, CYAN, 6, 11)
+			local g = floorAt(b, m)
+			dust(g, -f, 9, 1)
+			sparks(c, CYAN, 26, 50, 1)
+		end,
+	},
+	beastUp = {
+		pre = function(m, _b, _f, mv)
+			limbTrail(m, "RightHand", 0.26, HAND, CYAN, mv.Startup + mv.Active + 0.08, 0.14, mv.Startup * 0.8)
+		end,
+		hit = function(m, _c, b, f, r, _mv)
+			clawArc(b + Vector3.new(f * 0.2, 1.8, 0.5), r * 1.35, 90, f > 0 and -120 or 120, f > 0 and 70 or -70, 1.05, 0.06, 0.28, 0.75)
+			dust(floorAt(b, m), 0, 8, 0.8)
+		end,
+	},
+	beastPounce = {
+		pre = function(m, b, f, mv)
+			limbTrail(m, "RightHand", 0.26, HAND, CYAN, mv.Startup + mv.Active + 0.1, 0.14, mv.Startup * 0.8)
+			limbTrail(m, "LeftHand", 0.26, HAND, CYAN, mv.Startup + mv.Active + 0.1, 0.14, mv.Startup * 0.8)
+			dust(floorAt(b, m), -f, 5, 0.6)
+		end,
+		hit = function(m, _c, b, f, r, mv)
+			-- けった 地面の 輪
+			local back = b - Vector3.new(f * 2, 0, 0)
+			local g = floorAt(back, m)
+			dust(g, -f, 12, 1.1)
+			for i = 0, 2 do
+				local x = part(Vector3.new(0.2, 2.4, 2.4), CFrame.new(back + Vector3.new(f * i * 1.3, -0.2, 0)) * CFrame.Angles(0, math.rad(24 * f), 0), WHITE, Enum.PartType.Cylinder)
+				x.Material = Enum.Material.ForceField
+				fade(x, 0.24 + i * 0.05, { Size = Vector3.new(0.2, 7 - i * 1.4, 7 - i * 1.4) }, Enum.EasingStyle.Quint)
+			end
+			speedLines(b, f, CYAN, 8, 12)
+			for i = 0, 2 do
+				task.delay(i * 0.045, function()
+					MoveFX.afterimage(m, GHOST, Vector3.new(-f * 0.8, 0, -0.4), 0.22, 0.62)
+				end)
+			end
+			-- とどいた ところで 両手を とじる（X の 斬撃）
+			task.delay(mv.Active * 0.55, function()
+				local rt = m and m:FindFirstChild("HumanoidRootPart") :: BasePart?
+				local p = (rt and rt.Position or b) + Vector3.new(f * 3, 0.4, 0.6)
+				crescent(p, r * 1.2, r * 0.45, -42 * f, f > 0 and 160 or 20, f > 0 and 0 or 180, 0.8, CYAN, 0.04, 0.22)
+				crescent(p, r * 1.2, r * 0.45, 42 * f, f > 0 and -160 or -20, f > 0 and 0 or -180, 0.8, CYAN, 0.04, 0.22)
+			end)
+		end,
+	},
+	beastSpin = {
+		pre = function(m, b, _f, mv)
+			limbTrail(m, "RightHand", 0.26, HAND, CYAN, mv.Startup + mv.Active + 0.1, 0.14, mv.Startup * 0.8)
+			limbTrail(m, "LeftHand", 0.26, HAND, CYAN, mv.Startup + mv.Active + 0.1, 0.14, mv.Startup * 0.8)
+			dust(floorAt(b, m), 0, 6, 0.7)
+		end,
+		hit = function(m, _c, b, f, r, mv)
+			for i = 0, 3 do
+				task.delay(i * mv.Active / 4, function()
+					local rt = m and m:FindFirstChild("HumanoidRootPart") :: BasePart?
+					local p = (rt and rt.Position or b) + Vector3.new(f * 0.8, 0.2 + i * 0.5, 0.4)
+					local s = i % 2 == 0
+					crescent(p, r * (1.25 + i * 0.12), r * 0.36, s and 9 or -9, s and 200 or -20, s and -20 or 200, 0.85, CYAN, 0.045, 0.2)
+					crescent(p, r * (1.5 + i * 0.12), r * 0.46, s and -6 or 6, s and 190 or -10, s and -10 or 190, 0.35, DEEP, 0.05, 0.22)
+					dust(floorAt(p, m), s and 1 or -1, 3, 0.8)
+				end)
+			end
+			sparks(b, CYAN, 22, 45, 0.9)
+		end,
+	},
+	beastSlam = {
+		pre = function(m, b, _f, mv)
+			limbTrail(m, "RightHand", 0.26, HAND, CYAN, mv.Startup + mv.Active + 0.05, 0.14, mv.Startup * 0.8)
+			limbTrail(m, "LeftHand", 0.26, HAND, CYAN, mv.Startup + mv.Active + 0.05, 0.14, mv.Startup * 0.8)
+			dust(floorAt(b, m), 0, 8, 0.8)
+		end,
+		hit = function(m, c, b, f, r, _mv)
+			-- 落ちてくる ツメの 光
+			crescent(b + Vector3.new(f * 0.6, 0.8, 0.5), r * 1.1, r * 1.1, 0, f > 0 and 110 or 70, f > 0 and -40 or 220, 1.3, CYAN, 0.045, 0.3)
+			task.delay(0.045, function()
+				local g = floorAt(b + Vector3.new(f * 1.5, 0, 0), m)
+				if not g then
+					sparks(c, CYAN, 30, 50, 1)
+					return
+				end
+				local at = g + Vector3.new(f * 1.2, 0, 0)
+				fissure(at, f, 9)
+				impactStar(at + Vector3.new(0, 0.6, 0), 3.2, CYAN, Vector3.new(f * 0.3, 1, 0))
+				dust(g, 1, 9, 1.3)
+				dust(g, -1, 9, 1.3)
+				chunks(at + Vector3.new(0, 0.6, 0), 9, 0.7, rgb(110, 118, 134), Enum.Material.Slate, 7, 0.6)
+			end)
+		end,
+	},
+	beastRise = {
+		pre = function(m, b, _f, mv)
+			limbTrail(m, "RightHand", 0.26, HAND, CYAN, mv.Startup + mv.Active + 0.1, 0.14, mv.Startup * 0.8)
+			dust(floorAt(b, m), 0, 12, 1)
+		end,
+		hit = function(m, _c, b, f, r, mv)
+			halo(b - Vector3.new(0, 2.2, 0), 2, 9, WHITE, 0.25)
+			for i = 0, 4 do
+				task.delay(i * mv.Active / 5, function()
+					local rt = m and m:FindFirstChild("HumanoidRootPart") :: BasePart?
+					local p = (rt and rt.Position or b) + Vector3.new(0, 0.6, 0.4)
+					local s = i % 2 == 0
+					crescent(p, r * (0.95 - i * 0.08), r * 0.3, 16 * f, s and 200 or -20, s and -20 or 200, 0.6, CYAN, 0.04, 0.22)
+				end)
+			end
+		end,
+	},
+}
+MoveFX.RICH = RICH
+
+-- 奥義の はじまり：ほえる（光を すいこんで → 声の 波が 3つ ひろがる）
+function MoveFX.roar(m: Model?, f: number, t: number)
+	local root = m and m:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return
+	end
+	local p = root.Position
+	for i = 1, 16 do
+		local a = i / 16 * math.pi * 2 + math.random() * 0.3
+		local v = Vector3.new(math.cos(a), math.sin(a), 0)
+		local rot = CFrame.Angles(0, 0, a)
+		local s = part(Vector3.new(2.4, 0.14, 0.12), CFrame.new(p + v * (7 + math.random() * 3)) * rot, i % 3 == 0 and WHITE or CYAN)
+		s.Transparency = 0.4
+		TweenService:Create(s, TweenInfo.new(t * 0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = CFrame.new(p + v * 0.8) * rot, Size = Vector3.new(0.3, 0.05, 0.12) }):Play()
+		Debris:AddItem(s, t * 0.55)
+	end
+	task.delay(t * 0.6, function()
+		p = root.Position
+		local g = floorAt(p, m)
+		for i = 0, 2 do
+			task.delay(i * 0.05, function()
+				halo(p + Vector3.new(f * 1.2, 1.2, 0.6), 1.5, 10 - i * 2, i == 0 and WHITE or CYAN, 0.3)
+			end)
+		end
+		dust(g, 1, 7, 1)
+		dust(g, -1, 7, 1)
+		if g then
+			chunks(g + Vector3.new(0, 0.4, 0), 7, 0.45, rgb(110, 118, 134), Enum.Material.Slate, 5, 0.5)
+		end
+	end)
+	local light = Instance.new("PointLight")
+	light.Color = CYAN
+	light.Range = 22
+	light.Brightness = 5
+	light.Parent = root
+	Debris:AddItem(light, t + 0.6)
+end
+
+-- 奥義の しめ：画面を さく 大きな X
+function MoveFX.beastFinish(m: Model?, c: Vector3, b: Vector3, f: number, r: number)
+	MoveFX.afterimage(m, GHOST, Vector3.new(-f * 3, 0, -0.5), 0.35, 0.72)
+	clawArc(c + Vector3.new(-f * 1, 0, 0.8), r * 1.25, -38 * f, f > 0 and 130 or 50, f > 0 and -90 or 270, 2.2, 0.06, 0.5, 0.42)
+	task.delay(0.07, function()
+		clawArc(c + Vector3.new(-f * 1, 0, 0.9), r * 1.25, 38 * f, f > 0 and -130 or 310, f > 0 and 90 or 90, 2.2, 0.06, 0.5, 0.42)
+	end)
+	task.delay(0.13, function()
+		impactStar(c, r * 1.2, CYAN, Vector3.new(f, 0.4, 0))
+		halo(c, r * 0.6, r * 3, WHITE, 0.3)
+		halo(c, r * 0.5, r * 3.8, CYAN, 0.45)
+		sparks(c, WHITE, 50, 85, 1.5)
+		local g = floorAt(b, m)
+		if g then
+			fissure(g, f, 14)
+			dust(g, -f, 14, 1.4)
+			dust(g, f, 10, 1.4)
+		end
+	end)
+	speedLines(b, f, CYAN, 12, 20)
+end
+
 -- 影の 分身（その しゅんかんの すがたを 黒むらさきで のこし、すこし ずらして きえる）
 function MoveFX.afterimage(model: Model?, color: Color3, offset: Vector3, t: number, alpha: number?)
 	if not model then
@@ -1252,9 +1650,19 @@ function MoveFX.afterimage(model: Model?, color: Color3, offset: Vector3, t: num
 end
 
 -- 当たった ときの タイプ別 火花
-function MoveFX.hit(job: string?, pos: Vector3, heavy: boolean)
+function MoveFX.hit(job: string?, pos: Vector3, heavy: boolean, dir: Vector3?)
 	if job == "beast" then
-		claws(pos, heavy and 7 or 4.5, math.random(-50, 50), CYAN, heavy and 0.4 or 0.25, 0.18)
+		impactStar(pos, heavy and 3.4 or 1.9, CYAN, dir)
+		-- 飛ぶ むきへ 抜ける 光の すじ
+		if dir then
+			for _ = 1, heavy and 7 or 3 do
+				local a = math.atan2(dir.Y, dir.X) + (math.random() - 0.5) * 0.7
+				local v = Vector3.new(math.cos(a), math.sin(a), 0)
+				local l = (heavy and 4 or 2.2) * (0.6 + math.random() * 0.8)
+				local s = part(Vector3.new(l, 0.16, 0.12), CFrame.new(pos + v * l * 0.4 + Vector3.new(0, 0, 1.2)) * CFrame.Angles(0, 0, a), math.random() < 0.5 and WHITE or CYAN)
+				fade(s, 0.24, { CFrame = CFrame.new(pos + v * l * 2.4 + Vector3.new(0, 0, 1.2)) * CFrame.Angles(0, 0, a), Size = Vector3.new(l * 0.3, 0.02, 0.12) }, Enum.EasingStyle.Quart)
+			end
+		end
 	elseif job == "flame" then
 		fireBurst(pos, heavy and 30 or 12, heavy and 2.4 or 1.4, heavy and 35 or 20)
 	elseif job == "magnet" then

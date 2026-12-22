@@ -1,0 +1,194 @@
+-- わざの 見た目を 1コマずつ 記録する（tools/preview/run.py が つかう）
+local HttpService = game:GetService("HttpService")
+local RunService = game:GetService("RunService")
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local JobConfig = require(Shared.Config.JobConfig)
+local Combat = require(Shared.Combat)
+local Mutation = require(Shared.Mutation)
+if not workspace.CurrentCamera then
+	local c = Instance.new("Camera"); c.Parent = workspace; workspace.CurrentCamera = c
+end
+local FX, Pose, MoveFX = __req("FXController"), __req("Pose"), __req("MoveFX")
+local errs = {}
+game:GetService("LogService").MessageOut:Connect(function(m, t) if t == Enum.MessageType.MessageError or t == Enum.MessageType.MessageWarning then table.insert(errs, m) end end)
+local fx = FX.new()
+local JOB, SEQ, AIR = __JOB, __SEQ, __AIR
+local O = Vector3.new(0, 500, 0)
+local floor = Instance.new("Part"); floor.Anchored = true; floor.Size = Vector3.new(120, 4, 30); floor.CFrame = CFrame.new(O - Vector3.new(0, 2, 0)); floor.Parent = workspace
+local function mk(job, x, f, y)
+	local d = Instance.new("HumanoidDescription")
+	local r = game:GetService("Players"):CreateHumanoidModelFromDescription(d, Enum.HumanoidRigType.R15)
+	r.Parent = workspace
+	local root = r.HumanoidRootPart
+	root.Anchored = true
+	local h = r.Humanoid.HipHeight + root.Size.Y / 2
+	r:PivotTo(CFrame.lookAt(O + Vector3.new(x, h + (y or 0), 0), O + Vector3.new(x + f, h + (y or 0), 0)))
+	if job then Mutation.apply(r, job) end
+	return r
+end
+local A = mk(JOB, -3, 1, AIR)
+local GAP = ({ special = 5, ult = 6.5 })[SEQ[1]] or 2.6
+if #SEQ > 1 and SEQ[1] == "special" then GAP = 4.5 end
+local V = mk(nil, GAP, -1, 0)
+-- クラウドでは 関節の Transform が 部品の いちに 出ない。骨の つながりを じぶんで 計算して おく
+local rigs = {}
+local function rig(m)
+	local js, from, rigid = {}, {}, {}
+	for _, d in m:GetDescendants() do
+		local a, b, c0, c1
+		if d:IsA("Motor6D") then
+			a, b, c0, c1 = d.Part0, d.Part1, d.C0, d.C1
+			d.Enabled = false
+		elseif d:IsA("AnimationConstraint") and d.Attachment0 and d.Attachment1 then
+			a, b, c0, c1 = d.Attachment0.Parent, d.Attachment1.Parent, d.Attachment0.CFrame, d.Attachment1.CFrame
+			d.Enabled = false
+		end
+		if b then
+			from[b] = true
+			table.insert(js, { a = a, b = b, c0 = c0, c1 = c1, j = d })
+		end
+	end
+	-- 親から 子の じゅんに
+	local order, done = {}, { [m.HumanoidRootPart] = true }
+	for _ = 1, 20 do
+		for _, j in js do
+			if not done[j.b] and done[j.a] then
+				done[j.b] = true
+				table.insert(order, j)
+			end
+		end
+	end
+	local best = {}
+	for _, w in m:GetDescendants() do
+		local p0, p1
+		if w:IsA("WeldConstraint") or w:IsA("Weld") then p0, p1 = w.Part0, w.Part1 end
+		if p0 and p1 then
+			if not from[p1] and done[p0] then best[p1] = p0 elseif not from[p0] and done[p1] then best[p0] = p1 end
+		end
+	end
+	for p, b in best do table.insert(rigid, { p = p, b = b, o = b.CFrame:ToObjectSpace(p.CFrame) }) end
+	for _, d in m:GetDescendants() do
+		if d:IsA("WeldConstraint") or d:IsA("Weld") then d.Enabled = false end
+		if d:IsA("BasePart") then d.Anchored = true end
+	end
+	rigs[m] = { order = order, rigid = rigid }
+end
+rig(A); rig(V)
+local function fk(m)
+	for _, j in rigs[m].order do j.b.CFrame = j.a.CFrame * j.c0 * j.j.Transform * j.c1:Inverse() end
+	for _, r in rigs[m].rigid do r.p.CFrame = r.b.CFrame * r.o end
+end
+local ids, parts, n = {}, {}, 0
+local frames = {}
+local function r3(v) return math.floor(v * 100 + 0.5) / 100 end
+local function rec(t)
+	local fr = { t = r3(t), p = {}, tr = {} }
+	local function add(p, who)
+		if p.Transparency >= 0.99 or p.Position.Magnitude > 700 or p.Name == "HumanoidRootPart" then return end
+		local id = ids[p]
+		if not id then
+			n += 1; id = n; ids[p] = id
+			local sh = p:IsA("WedgePart") and "w" or (p:IsA("Part") and p.Shape.Name) or "m"
+			parts[id] = { who, sh, p.Material.Name, p.Color:ToHex(), p.Name }
+		end
+		local c = { p.CFrame:GetComponents() }
+		for i = 1, 3 do c[i] = r3(c[i] - (i == 2 and 500 or 0)) end
+		for i = 4, 12 do c[i] = r3(c[i]) end
+		table.insert(fr.p, { id, r3(p.Size.X), r3(p.Size.Y), r3(p.Size.Z), r3(p.Transparency), table.unpack(c) })
+	end
+	for _, d in A:GetDescendants() do
+		if d:IsA("BasePart") then add(d, 1) end
+		if d:IsA("Trail") and d.Enabled then
+			local a, b = d.Attachment0.WorldPosition, d.Attachment1.WorldPosition
+			table.insert(fr.tr, { d.Parent.Name, r3(a.X), r3(a.Y - 500), r3(a.Z), r3(b.X), r3(b.Y - 500), r3(b.Z), d.Lifetime })
+		end
+	end
+	for _, d in V:GetDescendants() do if d:IsA("BasePart") then add(d, 2) end end
+	for _, d in fx.folder:GetDescendants() do if d:IsA("BasePart") then add(d, 0) end end
+	table.insert(frames, fr)
+end
+local hz = RunService.Heartbeat
+local t00 = os.clock()
+local vel, vvel, holdUntil, stunT = Vector3.zero, Vector3.zero, 0, 0
+local function floorY(m) return O.Y + m.Humanoid.HipHeight + m.HumanoidRootPart.Size.Y / 2 end
+local function move(m, v, dt)
+	local r = m.HumanoidRootPart
+	local p = r.Position + v * dt
+	local fy = floorY(m)
+	local gnd = false
+	if p.Y <= fy then p = Vector3.new(p.X, fy, p.Z); gnd = true end
+	r.CFrame = r.CFrame.Rotation + p
+	v = Vector3.new(v.X * math.exp(-(gnd and 7 or 1.6) * dt), gnd and math.max(0, v.Y) or v.Y - 150 * dt, 0)
+	return v
+end
+local plan, T = {}, 0.12
+for _, key in SEQ do
+	local mv = JobConfig.move(JOB, key)
+	table.insert(plan, { t = T, key = key, mv = mv, hits = {} })
+	T += JobConfig.total(mv) + (#SEQ > 1 and 0.0 or 0)
+end
+local cur, idx = nil, 1
+local shift = 0
+local last = os.clock()
+while true do
+	hz:Wait()
+	local now = os.clock()
+	local dt = math.min(now - last, 0.05); last = now
+	local t = now - t00 - shift
+	if idx <= #plan and t >= plan[idx].t then
+		cur = plan[idx]; idx += 1
+		local mv = cur.mv
+		cur.t0 = now
+		Pose.play(A, mv.Fx, mv.Startup, mv.Active, mv.Recovery)
+		fx:swing(A.HumanoidRootPart.Position, JOB, cur.key, 1, A)
+		if mv.Lunge then vel = Vector3.new(mv.Lunge, 0, 0) end
+		if mv.SelfVel then vel = Vector3.new(mv.SelfVel.X, mv.SelfVel.Y, 0) end
+		if mv.Dive then
+			vel = Vector3.zero
+			task.delay(mv.Startup, function() vel = Vector3.new(mv.DiveX or 4, -mv.Dive, 0) end)
+		end
+	end
+	if now >= holdUntil then
+		if not (AIR > 0 and cur == nil) and not (cur and cur.mv.Dive and now - cur.t0 < cur.mv.Startup) then vel = move(A, vel, dt) end
+		-- ゲームの magnetStop と おなじ：あいての 手前で 止まる
+		local ax, bx = A.HumanoidRootPart.Position.X, V.HumanoidRootPart.Position.X
+		if AIR == 0 and vel.X > 0 and bx > ax and bx - ax < 2.8 then vel = Vector3.new(0, vel.Y, 0) end
+		vvel = move(V, vvel, dt)
+	end
+	if cur and cur.mv.Hit then
+		local mv = cur.mv
+		local at = now - cur.t0 - (cur.held or 0)
+		local wave = (mv.Hits or 1) > 1 and math.floor((at - mv.Startup) / (mv.Active / mv.Hits)) or 0
+		if at >= mv.Startup and at <= mv.Startup + mv.Active and not cur.hits[wave] then
+			local c = Combat.hitCenter(A.HumanoidRootPart.Position, 1, mv.Hit.X, mv.Hit.Y)
+			if Combat.touches(c, mv.Hit.R, V.HumanoidRootPart.Position) then
+				cur.hits[wave] = true
+				local rush = (mv.Hits or 1) > 1 and wave < mv.Hits - 1
+				local dir = Combat.dir(mv.Angle, 1)
+				local link = mv.Link or rush
+				local pw = link and 25 or 95
+				local st = Pose.stopOf(mv.Fx, mv.Heavy == true)
+				-- れんぞくヒットは サーバーの 時計で すすむ（止めても おくれない）
+				local multi = (mv.Hits or 1) > 1
+				if not multi then cur.held = (cur.held or 0) + st end
+				holdUntil = now + st
+				if not multi then shift += st end
+				Pose.hold(A, st)
+				fx:hit({ pos = c, job = JOB, heavy = mv.Heavy and not rush, fx = mv.Fx, power = pw, dir = dir }, false)
+				Pose.hurt(V, c.Y - V.HumanoidRootPart.Position.Y, dir, pw, st)
+				vvel = link and Vector3.new(3, 5, 0) or dir * 48
+				if vvel.Y < 0 then vvel = Vector3.new(vvel.X, -vvel.Y * 0.6, 0) end
+			end
+		end
+	end
+	-- ゲームでは アニメーターが 毎コマ 上がきする ので、その かわり
+	for _, m in { A, V } do for _, j in rigs[m].order do j.j.Transform = CFrame.identity end end
+	Pose._step()
+	fk(A); fk(V)
+	rec(now - t00)
+	if t > T + 0.35 then break end
+end
+local out = HttpService:JSONEncode({ parts = parts, frames = frames, errs = errs, dt = (os.clock() - t00) / #frames })
+local res = {}
+for i = 1, #out, 200000 do table.insert(res, out:sub(i, i + 199999)) end
+return table.unpack(res)
