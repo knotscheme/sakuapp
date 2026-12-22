@@ -24,7 +24,7 @@ ThemeStages.LOOK = {
 	rock = { top = rgb(168, 138, 104), topMat = M.Sandstone, trim = rgb(255, 180, 60), under = rgb(124, 98, 76), underMat = M.Rock, soft = rgb(150, 122, 92), softMat = M.Sandstone, sky = { rgb(232, 138, 80), rgb(255, 196, 120), rgb(150, 92, 70) }, fx = { rgb(255, 215, 140) }, rise = 1, skin = "rock" },
 	ice = { top = rgb(196, 234, 250), topMat = M.Ice, trim = rgb(110, 210, 255), under = rgb(132, 184, 222), underMat = M.Glacier, soft = rgb(210, 242, 255), softMat = M.Ice, sky = { rgb(26, 34, 92), rgb(76, 120, 196), rgb(150, 200, 236) }, fx = { rgb(255, 255, 255) }, rise = -4, skin = "ice" },
 	volt = { top = rgb(64, 70, 86), topMat = M.DiamondPlate, trim = rgb(255, 210, 30), under = rgb(46, 50, 62), underMat = M.Metal, soft = rgb(245, 200, 40), softMat = M.Metal, sky = { rgb(16, 18, 40), rgb(48, 54, 96), rgb(30, 32, 52) }, fx = { rgb(140, 240, 255), rgb(255, 240, 120) }, rise = 2, skin = "stripe" },
-	slime = { top = rgb(112, 108, 128), topMat = M.Cobblestone, trim = rgb(196, 90, 255), under = rgb(78, 76, 96), underMat = M.Brick, soft = rgb(140, 200, 196), softMat = M.Metal, sky = { rgb(28, 18, 48), rgb(72, 40, 110), rgb(110, 40, 160) }, fx = { rgb(210, 130, 255) }, rise = 3, skin = "goo" },
+	slime = { top = rgb(112, 108, 128), topMat = M.Cobblestone, trim = rgb(125, 230, 60), under = rgb(78, 76, 96), underMat = M.Brick, soft = rgb(140, 200, 196), softMat = M.Metal, sky = { rgb(16, 30, 26), rgb(34, 76, 52), rgb(52, 120, 44) }, fx = { rgb(170, 255, 110) }, rise = 3, skin = "goo" },
 	wind = { top = rgb(120, 210, 140), topMat = M.Grass, trim = rgb(90, 230, 210), under = rgb(150, 140, 130), underMat = M.Limestone, soft = rgb(255, 255, 255), softMat = M.SmoothPlastic, sky = { rgb(60, 160, 235), rgb(150, 220, 250), rgb(240, 252, 255) }, fx = { rgb(255, 255, 255) }, rise = 1, skin = "cloud" },
 	galaxy = { top = rgb(62, 56, 120), topMat = M.Marble, trim = rgb(255, 205, 90), under = rgb(36, 34, 78), underMat = M.Metal, soft = rgb(120, 104, 220), softMat = M.Glass, sky = { rgb(10, 8, 36), rgb(60, 28, 110), rgb(24, 16, 60) }, fx = { rgb(255, 240, 200), rgb(190, 160, 255) }, rise = 0.5, skin = "steel" },
 	shadow = { top = rgb(96, 66, 56), topMat = M.WoodPlanks, trim = rgb(170, 80, 255), under = rgb(48, 40, 56), underMat = M.Slate, soft = rgb(60, 48, 78), softMat = M.WoodPlanks, sky = { rgb(12, 8, 28), rgb(46, 24, 78), rgb(22, 14, 38) }, fx = { rgb(190, 110, 255) }, rise = 1.5, skin = "roof" },
@@ -345,13 +345,13 @@ THEME.volt = function(f, c, L, W)
 end
 
 THEME.slime = function(f, c, L, W)
-	local G, H = rgb(166, 66, 232), rgb(206, 120, 255)
+	local G, H = rgb(82, 184, 40), rgb(140, 232, 80)
 	for _, s in { -1, 1 } do
 		for i, q in { { 8, 26, 17 }, { 22, 4, 13 } } do -- 土管から たれる スライム
 			local at = CN(c + V(s * (W / 2 + q[1]), q[2], -24)) * R(0, s * -32, 0)
 			ring(f, "PipeRim", at, q[3] / 2, 2.4, rgb(110, 150, 150), M.Metal, 14)
 			part(f, "Pipe", V(16, q[3], q[3]), at * CN(0, 0, -8.6) * R(0, 90, 0), rgb(80, 112, 114), M.Metal, Enum.PartType.Cylinder)
-			part(f, "Hole", V(0.4, q[3] - 1.6, q[3] - 1.6), at * CN(0, 0, -0.4) * R(0, 90, 0), rgb(48, 16, 76), M.SmoothPlastic, Enum.PartType.Cylinder)
+			part(f, "Hole", V(0.4, q[3] - 1.6, q[3] - 1.6), at * CN(0, 0, -0.4) * R(0, 90, 0), rgb(16, 48, 22), M.SmoothPlastic, Enum.PartType.Cylinder)
 			for k = -2, 2 do
 				local len = 9 + (k * 7 + i * 5) % 11
 				local w = 2.6 - math.abs(k) * 0.3
@@ -366,7 +366,7 @@ THEME.slime = function(f, c, L, W)
 		local m = c + V(s * (W / 2 - 5), 1.4, -7)
 		part(f, "Baby", V(4.6, 3.6, 4), CN(m), H, nil, Enum.PartType.Ball).Reflectance = 0.08
 		for _, x in { -0.55, 0.55 } do
-			ball(f, "BabyEye", m + V(x * 1.1, 0.4, 1.7), 0.6, rgb(30, 10, 50))
+			ball(f, "BabyEye", m + V(x * 1.1, 0.4, 1.7), 0.6, rgb(10, 40, 16))
 		end
 	end
 	local sea = part(f, "GooSea", V(320, 2, 60), CN(c + V(0, -32, -40)), G, M.SmoothPlastic)
@@ -526,7 +526,7 @@ local function dress(f: Instance, c: Vector3, st: any, L: Look)
 			end
 		elseif L.skin == "goo" then
 			for k = -1, 1 do
-				ball(f, "SoftGoo", p + V(k * s.W * 0.3, 0, 4.4), 2 - math.abs(k) * 0.4, rgb(166, 66, 232)).Reflectance = 0.08
+				ball(f, "SoftGoo", p + V(k * s.W * 0.3, 0, 4.4), 2 - math.abs(k) * 0.4, rgb(82, 184, 40)).Reflectance = 0.08
 			end
 		end
 	end

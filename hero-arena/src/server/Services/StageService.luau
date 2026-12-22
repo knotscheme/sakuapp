@@ -550,30 +550,14 @@ local function practiceGate(f: Folder, base: Vector3)
 	sg.CanvasSize = Vector2.new(640, 360)
 	sg.LightInfluence = 0
 	sg.Parent = sign
-	for i, d in { 330, 230, 130 } do
-		local r = Instance.new("Frame")
-		r.Name = "Ring"
-		r.Size = UDim2.fromOffset(d, d)
-		r.AnchorPoint = Vector2.new(0.5, 0.5)
-		r.Position = UDim2.new(0.5, 0, 0, 112)
-		r.BackgroundColor3 = i == 2 and DARK or ORANGE
-		r.BackgroundTransparency = i == 2 and 0 or 0.7
-		r.BorderSizePixel = 0
-		r.Parent = sg
-		local c = Instance.new("UICorner")
-		c.CornerRadius = UDim.new(0.5, 0)
-		c.Parent = r
-	end
 	local img = Instance.new("ImageLabel")
 	img.Name = "Art"
-	img.Size = UDim2.fromOffset(200, 200)
-	img.AnchorPoint = Vector2.new(0.5, 0)
-	img.Position = UDim2.new(0.5, 0, 0, 8)
+	img.Size = UDim2.fromScale(1, 1)
 	img.BackgroundTransparency = 1
-	img.ScaleType = Enum.ScaleType.Fit
-	img.Image = Art.UI.ic.dummy
+	img.ScaleType = Enum.ScaleType.Crop
+	img.Image = Art.PracticeKey
 	img.Parent = sg
-	for _, v in { { "Title", "PRACTICE", Enum.Font.Bangers, 100, 58, ORANGE }, { "Sub", "練習部屋", Enum.Font.GothamBlack, 54, 4, Color3.new(1, 1, 1) } } :: { { any } } do
+	for _, v in { { "Title", "PRACTICE", Enum.Font.Bangers, 92, 54, ORANGE }, { "Sub", "練習部屋", Enum.Font.GothamBlack, 48, 6, Color3.new(1, 1, 1) } } :: { { any } } do
 		local t = Instance.new("TextLabel")
 		t.Name = v[1]
 		t.Text = v[2]
