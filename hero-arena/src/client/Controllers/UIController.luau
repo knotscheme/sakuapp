@@ -884,7 +884,7 @@ function UI:_refreshAvatars()
 			if m.PrimaryPart then
 				m:PivotTo(CFrame.Angles(0, math.rad(180), 0))
 				local _, size = m:GetBoundingBox()
-				local h = math.max(size.Y, 4)
+				local h = math.clamp(size.Y, 4, 6.4)
 				local dist = h * 1.75 + 2
 				c.cam.CFrame = CFrame.lookAt(Vector3.new(0, h * 0.06, dist), Vector3.new(0, 0, 0))
 			end

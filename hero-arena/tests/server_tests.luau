@@ -677,6 +677,65 @@ do
 	end)
 	check("gear apply/clear", okG, eG)
 	rig:Destroy()
+	-- 全身コスチューム：11体 ぜんぶ きせられる・元の 体が かくれる・はずすと もどる
+	do
+		local Mutation = require(game:GetService("ReplicatedStorage").Shared.Mutation)
+		local desc = Instance.new("HumanoidDescription")
+		for _, j in JobConfig.List do
+			local r = game:GetService("Players"):CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R15)
+			r.Parent = workspace
+			local acc = Instance.new("Accessory")
+			local h = Instance.new("Part")
+			h.Name = "Handle"
+			h.Parent = acc
+			acc.Parent = r
+			local ok, err = pcall(Mutation.apply, r, j.Id)
+			local m = r:FindFirstChild("Mutation")
+			local n, bad = 0, ""
+			local seen: { [string]: boolean } = {}
+			if m then
+				for _, d in m:GetChildren() do
+					if d:IsA("MeshPart") then
+						n += 1
+						seen[d:GetAttribute("Part")] = true
+						local w = d:FindFirstChildOfClass("Weld")
+						local at = w and w.Part0
+						if not at or (d.Position - at.Position).Magnitude > 3 or d.CanCollide or d.Anchored then
+							bad ..= d.Name .. " "
+						end
+					end
+				end
+			end
+			local full = true
+			for _, k in { "Head", "UpperTorso", "LowerTorso", "RightHand", "LeftHand", "RightFoot", "LeftFoot", "RightUpperArm", "LeftUpperArm", "RightLowerLeg", "LeftLowerLeg" } do
+				full = full and seen[k] == true
+			end
+			check("costume " .. j.Id, ok and n >= 15 and full and bad == "", tostring(err) .. " n=" .. n .. " " .. bad)
+			if n == 0 then
+				r:Destroy()
+				continue
+			end
+			check("costume hides body " .. j.Id, r.Head.Transparency == 1 and r.UpperTorso.Transparency == 1 and h.Transparency == 1)
+			-- 2ど きせても ふえない・元の 透明度を わすれない
+			Mutation.apply(r, j.Id)
+			local cnt = 0
+			for _, c in r:GetChildren() do
+				cnt += c.Name == "Mutation" and 1 or 0
+			end
+			-- ボスの 大きさ
+			local ps = (r.Mutation:FindFirstChild("Head") :: any).Size.Y
+			r:ScaleTo(2)
+			local hs = r.Mutation:FindFirstChild("Head") :: any
+			check("costume scales " .. j.Id, cnt == 1 and math.abs(hs.Size.Y / ps - 2) < 0.05 and (hs.Position - r.Head.Position).Magnitude < 2, hs.Size.Y / ps)
+			r:ScaleTo(1)
+			-- 金ピカ
+			Gear.apply(r, { metal = j.Id })
+			check("costume metal " .. j.Id, (r.Mutation:FindFirstChild("Head") :: any).Material == Enum.Material.Foil)
+			Mutation.clear(r)
+			check("costume clear " .. j.Id, r:FindFirstChild("Mutation") == nil and r.Head.Transparency == 0 and r.UpperTorso.Transparency == 0 and h.Transparency == 0 and r.HumanoidRootPart.Transparency == 1)
+			r:Destroy()
+		end
+	end
 	-- 保存データの もどし
 	local mg = DataService.migrate({ Coins = 10, Gacha = { Pity = 999, Owned = { j_shadow = 1, fake = 3 }, Equip = { back = "fake" }, Hist = { { id = "m_20", t = 1 }, { id = "zz", t = 2 } } } })
 	check("gacha migrate", mg.Gacha.Pity == GachaConfig.Pity and mg.Gacha.Owned.fake == nil and mg.OwnedJobs.shadow == true and mg.Gacha.Equip.back == nil and #mg.Gacha.Hist == 1, mg.Gacha.Pity)

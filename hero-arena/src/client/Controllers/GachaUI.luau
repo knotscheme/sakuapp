@@ -140,7 +140,7 @@ local function placeAvatar(vp: ViewportFrame, cam: Camera, jobId: string): Model
 	end
 	m:PivotTo(CFrame.Angles(0, math.rad(180), 0))
 	local _, size = m:GetBoundingBox()
-	local h = math.max(size.Y, 4)
+	local h = math.clamp(size.Y, 4, 6.4)
 	cam.CFrame = CFrame.lookAt(Vector3.new(0, h * 0.05, h * 1.9 + 2), Vector3.new(0, 0, 0))
 	m.Parent = vp
 	return m

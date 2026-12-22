@@ -212,7 +212,15 @@ function Gear.apply(char: Model, look: { [string]: string })
 		local mut = char:FindFirstChild("Mutation")
 		if mut and mut:GetAttribute("Job") == look.metal then
 			for _, d in mut:GetDescendants() do
-				if d:IsA("BasePart") and d.Material ~= Enum.Material.Neon then
+				if d:IsA("MeshPart") then
+					-- 3D コスチューム：もようを のこして 金ぞくの つや、光る ところは 金いろ
+					if d.Material == Enum.Material.Neon then
+						d.Color = rgb(255, 205, 70)
+					else
+						d.Material = Enum.Material.Foil
+						d.Reflectance = 0.28
+					end
+				elseif d:IsA("BasePart") and d.Material ~= Enum.Material.Neon then
 					d.Material = Enum.Material.Foil
 					d.Color = d.Color:Lerp(rgb(255, 210, 90), 0.45)
 					d.Reflectance = 0.25

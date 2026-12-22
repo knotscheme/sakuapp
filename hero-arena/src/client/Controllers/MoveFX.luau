@@ -1639,6 +1639,21 @@ function MoveFX.afterimage(model: Model?, color: Color3, offset: Vector3, t: num
 	end
 	for _, d in model:GetDescendants() do
 		if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" and d.Transparency < 0.9 and d.Size.Magnitude < 6 then
+			if d:IsA("MeshPart") and d:GetAttribute("Part") then
+				-- 3D コスチューム：おなじ 形の 残像（光る もようは いらない）
+				if d.Material ~= Enum.Material.Neon and d.Name ~= "HA_Orbit" then
+					local g = d:Clone()
+					g:ClearAllChildren()
+					g.TextureID = ""
+					g.Material = Enum.Material.Neon
+					g.Color = color
+					g.Anchored = true
+					g.Transparency = alpha or 0.45
+					g.Parent = folder
+					fade(g, t, { CFrame = d.CFrame + offset })
+				end
+				continue
+			end
 			local p = part(d.Size, d.CFrame, color, nil, Enum.Material.Neon)
 			if d:IsA("Part") then
 				p.Shape = d.Shape

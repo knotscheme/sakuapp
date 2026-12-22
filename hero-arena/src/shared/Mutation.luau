@@ -496,6 +496,199 @@ function Build.shadow(m: Model, char: Model)
 	end
 end
 
+------------------------------------------------------------ 全身の 3D コスチューム（Costumes.rbxm。tools/costume で つくる）
+local REF: { [string]: Vector3 } = {
+	Head = Vector3.new(1.159, 1.182, 1.161), UpperTorso = Vector3.new(1.943, 1.698, 1.004), LowerTorso = Vector3.new(1.991, 0.401, 1.004),
+	UpperArm = Vector3.new(1.001, 1.242, 1.002), LowerArm = Vector3.new(1.001, 1.118, 1.002), Hand = Vector3.new(0.984, 0.316, 1.028),
+	UpperLeg = Vector3.new(0.993, 1.363, 0.973), LowerLeg = Vector3.new(0.993, 1.301, 0.973), Foot = Vector3.new(1.009, 0.312, 1.001),
+}
+
+-- 体の 大きさに あわせる ばいりつ（細い アバターでも 形が くずれない ように はばを もたせる）
+local function fit(part: BasePart, key: string): Vector3
+	local ref = REF[(string.gsub(string.gsub(key, "^Right", ""), "^Left", ""))]
+	local sz = part.Size
+	local function c(v: number, k: number): number
+		return math.max(v, 0.85 * k)
+	end
+	-- 全体の 大きさ（ボスは 2ばい など）を さきに はかる
+	local all = sz.Y / ref.Y
+	if key == "Head" then
+		local u = math.clamp((sz.X / ref.X + sz.Y / ref.Y + sz.Z / ref.Z) / 3, 0.2, 12)
+		return Vector3.new(u, u, u)
+	end
+	return Vector3.new(math.min(c(sz.X / ref.X, all), 1.25 * all), all, math.min(c(sz.Z / ref.Z, all), 1.25 * all))
+end
+
+-- もとの 体と そうびを かくす（はずした とき もどせる ように 属性に のこす）
+local function hide(d: Instance)
+	if (d:IsA("BasePart") and d.Name ~= "HumanoidRootPart") or d:IsA("Decal") then
+		local x = d :: any
+		if x:GetAttribute("HA_OrigT") == nil then
+			x:SetAttribute("HA_OrigT", x.Transparency)
+		end
+		x.Transparency = 1
+	elseif d:IsA("ParticleEmitter") or d:IsA("Fire") or d:IsA("Sparkles") or d:IsA("Smoke") then
+		local x = d :: any
+		if x.Enabled then
+			x:SetAttribute("HA_WasOn", true)
+			x.Enabled = false
+		end
+	end
+end
+
+local function hideBody(char: Model)
+	for _, c in char:GetChildren() do
+		if c:IsA("BasePart") then
+			hide(c)
+			for _, d in c:GetChildren() do
+				if d:IsA("Decal") then
+					hide(d)
+				end
+			end
+		elseif c:IsA("Accessory") then
+			for _, d in c:GetDescendants() do
+				hide(d)
+			end
+		end
+	end
+end
+
+local function showBody(char: Instance)
+	for _, d in char:GetDescendants() do
+		local t = d:GetAttribute("HA_OrigT")
+		if typeof(t) == "number" then
+			(d :: any).Transparency = t
+			d:SetAttribute("HA_OrigT", nil)
+		end
+		if d:GetAttribute("HA_WasOn") then
+			(d :: any).Enabled = true
+			d:SetAttribute("HA_WasOn", nil)
+		end
+	end
+end
+
+local function weld(p: BasePart, att: BasePart, off: CFrame, name: string?)
+	p.CFrame = att.CFrame * off
+	local w = Instance.new("Weld")
+	w.Name = name or "CostumeWeld"
+	w.Part0 = att
+	w.Part1 = p
+	w.C0 = off
+	w.Parent = p
+end
+
+local function extra(m: Model, x: Instance)
+	local tag = Instance.new("ObjectValue")
+	tag.Name = "HA_Extra"
+	tag.Value = x
+	tag.Parent = m
+end
+
+local function seq(a: number, b: number): NumberSequence
+	return NumberSequence.new(a, b)
+end
+
+local function emitter(m: Model, att: BasePart, pos: Vector3, name: string, props: { [string]: any })
+	local at = Instance.new("Attachment")
+	at.Name = name .. "At"
+	at.Position = pos
+	at.Parent = att
+	local pe = Instance.new("ParticleEmitter")
+	pe.Name = name
+	for k, v in props do
+		(pe :: any)[k] = v
+	end
+	pe.Parent = at
+	extra(m, at)
+end
+
+local function light(p: BasePart, c: Color3, range: number)
+	local l = Instance.new("PointLight")
+	l.Color = c
+	l.Range = range
+	l.Brightness = 1
+	l.Parent = p
+end
+
+-- タイプごとの つぶ（こぶしの 炎・火花・星・影）
+local function aura(m: Model, char: Model, job: string)
+	local root = find(char, { "HumanoidRootPart" })
+	local FIRE = "rbxasset://textures/particles/fire_main.dds"
+	local SPARK = "rbxasset://textures/particles/sparkles_main.dds"
+	if job == "flame" or job == "volt" or job == "shadow" then
+		for _, h in hands(char) do
+			if job == "flame" then
+				emitter(m, h, Vector3.new(0, -0.2, 0), "HA_HandFire", { Texture = FIRE, Color = ColorSequence.new(rgb(255, 210, 80), rgb(230, 50, 10)), LightEmission = 0.8, Size = seq(1.3, 0.2), Transparency = seq(0.25, 1), Lifetime = NumberRange.new(0.25, 0.45), Speed = NumberRange.new(2, 5), EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(25, 25), Rate = 26 })
+			elseif job == "volt" then
+				emitter(m, h, Vector3.new(0, -0.2, 0), "HA_HandSpark", { Texture = SPARK, Color = ColorSequence.new(rgb(255, 255, 255), rgb(110, 220, 255)), LightEmission = 1, Size = seq(0.45, 0), Lifetime = NumberRange.new(0.15, 0.35), Speed = NumberRange.new(3, 8), SpreadAngle = Vector2.new(180, 180), Rate = 16 })
+			end
+		end
+	end
+	if not root then
+		return
+	end
+	if job == "galaxy" then
+		emitter(m, root, Vector3.zero, "HA_Stars", { Texture = SPARK, Color = ColorSequence.new(rgb(255, 255, 255), rgb(180, 140, 255)), LightEmission = 1, Size = seq(0.25, 0), Lifetime = NumberRange.new(0.6, 1), Speed = NumberRange.new(0.5, 1.5), SpreadAngle = Vector2.new(180, 180), Rate = 10 })
+	elseif job == "wind" then
+		emitter(m, root, Vector3.new(0, -2.4, 0), "HA_Wind", { Color = ColorSequence.new(rgb(235, 255, 250), rgb(110, 255, 205)), LightEmission = 0.6, Size = seq(0.12, 0), Transparency = seq(0.3, 1), Lifetime = NumberRange.new(0.4, 0.7), Speed = NumberRange.new(4, 8), SpreadAngle = Vector2.new(180, 20), Rate = 12 })
+	elseif job == "shadow" then
+		emitter(m, root, Vector3.new(0, -2.6, 0), "HA_ShadowFire", { Texture = FIRE, Color = ColorSequence.new(rgb(150, 60, 230), rgb(20, 0, 40)), LightEmission = 0.2, Size = seq(1.1, 0.2), Transparency = seq(0.2, 1), Lifetime = NumberRange.new(0.35, 0.6), Speed = NumberRange.new(2, 5), SpreadAngle = Vector2.new(30, 30), EmissionDirection = Enum.NormalId.Top, Rate = 30 })
+	elseif job == "ice" then
+		emitter(m, root, Vector3.new(0, -1, 0), "HA_Frost", { Texture = SPARK, Color = ColorSequence.new(rgb(235, 250, 255), rgb(150, 220, 255)), LightEmission = 0.5, Size = seq(0.18, 0), Lifetime = NumberRange.new(0.8, 1.3), Speed = NumberRange.new(0.3, 1), Acceleration = Vector3.new(0, -1.5, 0), SpreadAngle = Vector2.new(180, 180), Rate = 6 })
+	end
+end
+
+-- コスチュームを きせる。きせられなかったら false（R6 や テンプレートが ない とき）
+local function costume(m: Model, char: Model, job: string): boolean
+	local all = script.Parent:FindFirstChild("Costumes")
+	local set = all and all:FindFirstChild(job)
+	local tor = find(char, { "UpperTorso" })
+	if not set or not tor then
+		return false
+	end
+	local worn = 0
+	for _, t in set:GetChildren() do
+		local key = t:GetAttribute("Part")
+		local off = t:GetAttribute("Off") :: Vector3
+		if t:IsA("MeshPart") and typeof(key) == "string" then
+			local orbit = string.match(key, "^Planet(%d)$")
+			local att = if orbit then tor else find(char, { key })
+			if att then
+				local k = fit(att, if orbit then "UpperTorso" else key)
+				if orbit then
+					k = Vector3.one * k.Y
+				end
+				local p = t:Clone()
+				p.Size = t.Size * k
+				p.Parent = m
+				worn += 1
+				if orbit then
+					local i = tonumber(orbit) :: number
+					local h = (i - 2) * 0.6
+					p.Name = "HA_Orbit"
+					p:SetAttribute("Phase", i * 2.1)
+					p:SetAttribute("H", h)
+					weld(p, att, CFrame.new(math.cos(i * 2.1) * 2.2, h, math.sin(i * 2.1) * 2.2), "OrbitWeld")
+				else
+					weld(p, att, CFrame.new(off * k))
+				end
+			end
+		end
+	end
+	-- 1つも つかなかったら 体を かくさない（とうめい人間に しない）
+	if worn == 0 then
+		return false
+	end
+	hideBody(char)
+	aura(m, char, job)
+	local lit = ({ flame = rgb(255, 150, 60), volt = rgb(120, 220, 255) } :: { [string]: Color3 })[job]
+	if lit then
+		light(tor, lit, 9)
+		extra(m, tor:FindFirstChildOfClass("PointLight") :: Instance)
+	end
+	return true
+end
+
 function Mutation.clear(char: Instance)
 	for _, c in char:GetChildren() do
 		if c:IsA("Model") and c.Name == "Mutation" then
@@ -505,6 +698,14 @@ function Mutation.clear(char: Instance)
 				end
 			end
 			c:Destroy()
+		end
+		if c:IsA("BasePart") or c:IsA("Accessory") then
+			showBody(c)
+			local t = c:GetAttribute("HA_OrigT")
+			if typeof(t) == "number" and c:IsA("BasePart") then
+				c.Transparency = t
+				c:SetAttribute("HA_OrigT", nil)
+			end
 		end
 		-- シャドウで 黒くした 色を もどす
 		if c:IsA("BasePart") then
@@ -527,7 +728,9 @@ function Mutation.apply(char: Model, job: string)
 	m.Name = "Mutation"
 	m:SetAttribute("Job", job)
 	m.Parent = char
-	fn(m, char)
+	if not costume(m, char, job) then
+		fn(m, char)
+	end
 end
 
 return Mutation

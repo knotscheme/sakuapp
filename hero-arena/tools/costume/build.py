@@ -1,0 +1,108 @@
+"""使い方: python3 build.py 出力フォルダ キャラ [preview]   （bpy が いる。PYTHONPATH で わたす）
+部品ごとに まとめる → 影と しつかんを 1まいの 絵に やきこむ → GLB と 位置の JSON を 書き出す"""
+import sys, os, json, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kit import *
+import chars
+out, name = sys.argv[1], sys.argv[2]; TEX = int(os.environ.get('TEX', 1024)); T0 = time.time()
+fn, neoncol = chars.ALL[name]; K = Kit(7); fn(K); print(name, 'model', round(time.time() - T0, 1))
+sc = bpy.context.scene
+
+
+# ---------------------------------------------------------------- しつかん
+def material(kind):
+    m = bpy.data.materials.new(kind); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear()
+    def n(t, **k):
+        x = N.new(t)
+        for a, v in k.items():
+            if a.startswith('i_'): x.inputs[int(a[2:]) if a[2:].isdigit() else a[2:]].default_value = v
+            else: setattr(x, a, v)
+        return x
+    def math_(op, a, b=0.0, clamp=False):
+        x = n('ShaderNodeMath', operation=op, use_clamp=clamp)
+        for i, v in enumerate((a, b)):
+            if isinstance(v, (int, float)): x.inputs[i].default_value = v
+            else: L.new(v, x.inputs[i])
+        return x.outputs[0]
+    def mul(c, f):   # 色 × 数
+        x = n('ShaderNodeVectorMath', operation='SCALE'); L.new(c, x.inputs[0])
+        if isinstance(f, (int, float)): x.inputs[3].default_value = f
+        else: L.new(f, x.inputs[3])
+        return x.outputs[0]
+    def addc(c, col, f):
+        x = n('ShaderNodeMix', data_type='RGBA', blend_type='MIX'); L.new(f, x.inputs[0]) if not isinstance(f, (int, float)) else setattr(x.inputs[0], 'default_value', f)
+        L.new(c, x.inputs[6]); x.inputs[7].default_value = (*col, 1); return x.outputs[2]
+    col = n('ShaderNodeAttribute', attribute_name='Col').outputs[0]; geo = n('ShaderNodeNewGeometry'); tc = n('ShaderNodeTexCoord').outputs['Object']
+    def noise(sc_, det=4, stretch=(1, 1, 1), rough=.6):
+        mp = n('ShaderNodeMapping'); mp.inputs[3].default_value = stretch; L.new(tc, mp.inputs[0]); x = n('ShaderNodeTexNoise'); x.inputs['Scale'].default_value = sc_; x.inputs['Detail'].default_value = det; x.inputs['Roughness'].default_value = rough; L.new(mp.outputs[0], x.inputs['Vector']); return x.outputs[0]
+    sep = n('ShaderNodeSeparateXYZ'); L.new(geo.outputs['Normal'], sep.inputs[0]); up, side = sep.outputs[1], sep.outputs[2]
+    if kind != 'flame':
+        light = math_('ADD', math_('MULTIPLY', up, .2), math_('ADD', math_('MULTIPLY', side, -.08), .92)); col = mul(col, light)
+    tex = lambda v, lo, hi: math_('ADD', math_('MULTIPLY', v, hi - lo), lo)
+    if kind == 'fur': col = mul(col, tex(noise(9, 3, (1.6, .35, 1.6), .7), .35, 1.75))
+    elif kind == 'wood': col = mul(col, tex(noise(7, 5, (1.8, .28, 1.8), .7), .25, 1.85))
+    elif kind == 'rock': col = mul(col, tex(noise(5, 8, rough=.72), .45, 1.6))
+    elif kind == 'metal': col = mul(col, tex(noise(3.5, 6, (1, 1, 1), .75), .8, 1.22))
+    elif kind in ('suit', 'cloth', 'skin', 'leaf'): col = mul(col, tex(noise(6, 4), .8, 1.22))
+    elif kind in ('crystal', 'gem'):
+        d = n('ShaderNodeVectorMath', operation='DOT_PRODUCT'); L.new(geo.outputs['True Normal'], d.inputs[0]); d.inputs[1].default_value = (.35, .62, -.7); a = math_('ADD', math_('MULTIPLY', d.outputs['Value'], .38), .72); col = mul(col, a); w = noise(2.5, 2); col = mul(col, tex(w, .72, 1.3))
+    elif kind == 'star':
+        nb = noise(1.7, 5, rough=.62); col = mul(col, tex(nb, .35, 1.7)); v = n('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 7; L.new(tc, v.inputs['Vector']); s = math_('SUBTRACT', 1, math_('MULTIPLY', v.outputs['Distance'], 13), True); col = addc(col, (.75, .9, 1), s)
+        v = n('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 15; L.new(tc, v.inputs['Vector']); col = addc(col, (.8, .6, 1), math_('SUBTRACT', .8, math_('MULTIPLY', v.outputs['Distance'], 12), True)); col = addc(col, (.5, .12, .75), math_('MULTIPLY', math_('SUBTRACT', nb, .52, True), 2.4, True))
+    if kind != 'flame':
+        # すきまの かげ（インクっぽく こく）＋ ふちの ひかり
+        ao = n('ShaderNodeAmbientOcclusion', samples=8, only_local=False); ao.inputs['Distance'].default_value = .34; a = math_('POWER', ao.outputs['AO'], {'goo': .9, 'crystal': .9}.get(kind, 1.5)); col = mul(col, math_('ADD', math_('MULTIPLY', a, .86), .14))
+        bv = n('ShaderNodeBevel', samples=6); bv.inputs[0].default_value = .035; d = n('ShaderNodeVectorMath', operation='DOT_PRODUCT'); L.new(bv.outputs[0], d.inputs[0]); L.new(geo.outputs['Normal'], d.inputs[1]); e = math_('MULTIPLY', math_('SUBTRACT', .985, d.outputs['Value'], True), {'metal': 3.2, 'rock': 2.6, 'crystal': 3.4, 'gem': 3}.get(kind, 1.2), True); e = math_('MULTIPLY', e, ao.outputs['AO']); col = addc(col, {'crystal': (1, 1, 1), 'gem': (1, .95, .7), 'rock': (.62, .52, .4)}.get(kind, (.75, .8, .9)), math_('MULTIPLY', e, .5))
+    em = n('ShaderNodeEmission'); L.new(col, em.inputs[0]); o = n('ShaderNodeOutputMaterial'); L.new(em.outputs[0], o.inputs[0]); return m
+
+
+MATS = {}
+def group(D):
+    R = {}
+    for p, L in D.items():
+        for o in L:
+            k = o['kind']; MATS.setdefault(k, None); MATS[k] = MATS[k] or material(k); o.data.materials.clear(); o.data.materials.append(MATS[k])
+        R[p] = K.join(L); R[p].name = p
+    return R
+
+
+body, neon = group(K.objs), K.neon
+neon = {p: K.join(L) for p, L in neon.items()}
+order = list(body); tri = lambda o: sum(len(q.vertices) - 2 for q in o.data.polygons)
+# ---------------------------------------------------------------- UV と やきこみ（部品どうしの かげが うつらない よう 間を あける）
+bpy.ops.object.select_all(action='DESELECT')
+for i, p in enumerate(order): body[p].location.x = i * 12; body[p].select_set(True)
+bpy.context.view_layer.objects.active = body[order[0]]
+bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=.0, scale_to_bounds=False); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(margin=.0035, rotate=True); bpy.ops.object.mode_set(mode='OBJECT')
+img = bpy.data.images.new('T_' + name, TEX, TEX); 
+for m in MATS.values(): t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = img; m.node_tree.nodes.active = t
+sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = int(os.environ.get('SPP', 12)); sc.cycles.use_denoising = False; sc.render.bake.margin = 5; sc.view_settings.view_transform = 'Standard'; sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ.get('THR', 2))
+bpy.ops.object.bake(type='EMIT', margin=5); print(name, 'baked', round(time.time() - T0, 1))
+img.filepath_raw = f'{out}/{name}.png'; img.file_format = 'PNG'; img.save()
+for o in body.values(): o.location.x = 0
+# ---------------------------------------------------------------- 書き出し
+skin = bpy.data.materials.new('Skin'); skin.use_nodes = True; bs = skin.node_tree.nodes['Principled BSDF']; ti = skin.node_tree.nodes.new('ShaderNodeTexImage'); ti.image = img; skin.node_tree.links.new(ti.outputs[0], bs.inputs['Base Color']); bs.inputs['Roughness'].default_value = .7
+glow = bpy.data.materials.new('Glow'); glow.use_nodes = True; glow.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*rgb(neoncol), 1); glow.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value = (*rgb(neoncol), 1); glow.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 1.6
+pieces, final = [], []
+def put(o, part, isneon, nm):
+    me = o.data; me.materials.clear(); me.materials.append(glow if isneon else skin)
+    for q in me.polygons: q.material_index = 0
+    for a in [a.name for a in me.color_attributes]: me.color_attributes.remove(me.color_attributes[a])
+    c = V(CENTER.get(part.replace('Left', 'Right'), (0, 0, 0)));  c.x *= -1 if part.startswith('Left') else 1
+    v = [x.co for x in me.vertices]; lo, hi = V([min(q[i] for q in v) for i in range(3)]), V([max(q[i] for q in v) for i in range(3)]); mid = (lo + hi) / 2
+    o.name = nm; me.name = nm; final.append(o); pieces.append(dict(part=part, name=nm, neon=isneon, tris=tri(o), off=[round(x, 4) for x in mid - c], size=[round(x, 4) for x in hi - lo]))
+for isn, D in ((False, body), (True, neon)):
+    for p, o in list(D.items()):
+        put(o, p, isn, p + ('_N' if isn else ''))
+        if p.startswith('Right'):
+            m = o.copy(); m.data = o.data.copy(); bpy.context.collection.objects.link(m); m.data.transform(Matrix.Diagonal((-1, 1, 1, 1))); m.data.flip_normals(); put(m, p.replace('Right', 'Left'), isn, p.replace('Right', 'Left') + ('_N' if isn else ''))
+# Roblox（Y が 上）→ Blender（Z が 上）
+Q = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+bpy.ops.object.select_all(action='DESELECT')
+for o in final: o.data.transform(Q); o.select_set(True)
+bpy.ops.wm.save_as_mainfile(filepath=f'{out}/{name}.blend')
+json.dump(dict(neon=neoncol, pieces=pieces), open(f'{out}/{name}.json', 'w'), indent=0)
+# Roblox に 取りこむと 180度 まわるので 先に まわして おく
+for o in final: o.data.transform(Matrix.Rotation(math.pi, 4, 'Z'))
+bpy.ops.export_scene.gltf(filepath=f'{out}/{name}.glb', use_selection=True, export_image_format='AUTO', export_apply=False, export_yup=True, export_animations=False)
+print(name, 'tris', sum(p['tris'] for p in pieces), 'pieces', len(pieces), 'sec', round(time.time() - T0, 1), {p['name']: p['tris'] for p in pieces if p['tris'] > 1800})
