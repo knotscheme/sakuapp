@@ -275,24 +275,39 @@ local function applyLook(plr: Player)
 	end
 end
 
--- 奥義の あいだだけ 全身 へんしん → おわったら じぶんの アバターに もどる
-;(fighters :: any).onUlt = function(f: any, dur: number)
+-- 奥義で 全身 へんしん → しばらく つづく → おわったら じぶんの アバターに もどる
+;(fighters :: any).onUlt = function(f: any)
 	local plr = f.player
 	local char = plr and plr.Character
 	if f.isBot or not char then
 		return
 	end
-	local token = {}
-	f.fullToken = token
+	local m = char:FindFirstChild("Mutation")
+	if m and m:GetAttribute("Full") and m:GetAttribute("Job") == f.job then
+		return -- もう へんしん中
+	end
 	Mutation.apply(char, f.job, true)
 	applyLook(plr)
-	task.delay(dur + 0.15, function()
-		if f.fullToken == token and plr.Character == char and char.Parent then
-			f.fullToken = nil
+end
+;(fighters :: any).onPowerEnd = function(f: any, shed: boolean?)
+	local plr = f.player
+	local char = plr and plr.Character
+	if f.isBot or not char or not char.Parent then
+		return
+	end
+	local function back()
+		if plr.Character == char and char.Parent and not f.powerUntil then
 			Mutation.apply(char, f.job)
 			applyLook(plr)
 		end
-	end)
+	end
+	if shed then
+		-- 画面の ほうで ピカッと 光って われる → その しゅんかんに もとの アバターへ
+		net:fireList(fighters:viewers(f.arena), "PowerEnd", { id = f.id, job = f.job })
+		task.delay(JobConfig.Ult.Shed, back)
+	else
+		back()
+	end
 end
 
 -- キャラの じゅんび（毎回 出るたび）

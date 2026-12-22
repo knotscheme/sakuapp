@@ -620,6 +620,10 @@ task.spawn(function()
 			if fp and fp:IsA("BasePart") and math.abs(root.Position.X - fp.Position.X) < 5.5 and math.abs(root.Position.Y - fp.Position.Y) < 10 then
 				near = -3
 			end
+			local pp = workspace:FindFirstChild("PracticePortal", true)
+			if pp and pp:IsA("BasePart") and math.abs(root.Position.X - pp.Position.X) < 5.5 and math.abs(root.Position.Y - pp.Position.Y) < 10 then
+				near = -4
+			end
 			-- ロビーの 練習人形の 前：練習部屋へ
 			if not near and math.abs(root.Position.Y - StageConfig.LobbyCenter.Y - 3) < 7 then
 				for _, x in StageConfig.Lobby.Dummies do
@@ -659,6 +663,13 @@ function ctx:ultFreeze(id: number, job: string, model: Model?, dur: number)
 	ctx.fx:ultFreeze(model, job, dur)
 	ctx.cam:focus(model, dur + 0.5)
 end
+
+-- 変身が とける：鎧が パリーンと われる
+net:on("PowerEnd", function(info: any)
+	if typeof(info) == "table" then
+		ctx.fx:shed(ctx.cam:modelOf(info.id), info.job)
+	end
+end)
 
 net:on("UltFreeze", function(info: any)
 	if typeof(info) ~= "table" then

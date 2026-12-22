@@ -888,3 +888,4 @@ A / D … 移動　S 長おし … ガード || A / D … Move　Hold S … Guar
 練習メニュー || Practice Menu
 練習部屋 || Practice Room
 練習中 || Practicing
+変身中！ 攻撃力2倍 || Transformed! 2x attack

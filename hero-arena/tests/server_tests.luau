@@ -6,6 +6,7 @@ local Services = SSS:WaitForChild("Services")
 local RR = require(Shared.Remotes.RemoteRegistry)
 local GameConfig = require(Shared.Config.GameConfig)
 local JobConfig = require(Shared.Config.JobConfig)
+local Art = require(Shared.Art)
 local StageConfig = require(Shared.Config.StageConfig)
 local Combat = require(Shared.Combat)
 local StageService = require(Services.StageService)
@@ -70,7 +71,7 @@ for _, j in JobConfig.List do
 				end
 			end
 		end
-		check("home stage builds " .. j.Id, ok and solid == 1 + #st.Soft and n > 50 and n < 420, tostring(e) .. " solid " .. solid .. " parts " .. n)
+		check("home stage builds " .. j.Id, ok and solid == 1 + #st.Soft and n > ((Art.Bg :: any)[st.Theme] and 20 or 50) and n < 420, tostring(e) .. " solid " .. solid .. " parts " .. n)
 		check("home stage clear view " .. j.Id, front == "", front)
 	end
 end
@@ -111,9 +112,13 @@ do
 	local rk = StageConfig.Lobby.Keep[4]
 	check("keep covers raid gate", StageConfig.Lobby.RaidGate - 9 >= rk.X0 and StageConfig.Lobby.RaidGate + 9 <= rk.X1)
 	check("lobby wide", StageConfig.Lobby.Main.W >= 200 and StageConfig.Lobby.Blast.X > StageConfig.Lobby.Main.W / 2 + 40)
+	local LB = StageConfig.Lobby
+	local pgp = lf and lf:FindFirstChild("PracticePortal", true)
+	check("lobby practice gate", pgp ~= nil and math.abs(pgp.Position.X - (StageConfig.LobbyCenter.X + LB.PracticeGate)) < 0.1)
+	check("practice gate clear of others", LB.StoryGate - LB.PracticeGate > 13 and math.abs(LB.PracticeGate - LB.Gates[2]) > 13)
 	local fgp = lf and lf:FindFirstChild("FarmPortal", true)
 	check("lobby farm gate", fgp ~= nil and math.abs(fgp.Position.X - (StageConfig.LobbyCenter.X + StageConfig.Lobby.FarmGate)) < 0.1)
-	local fk = StageConfig.Lobby.Keep[6]
+	local fk = StageConfig.Lobby.Keep[7]
 	check("keep covers farm gate", fk and StageConfig.Lobby.FarmGate - 6 >= fk.X0 and StageConfig.Lobby.FarmGate + 6 <= fk.X1)
 	check("farm gate clear of raid", StageConfig.Lobby.FarmGate - 7.5 > StageConfig.Lobby.RaidGate + 8.7)
 	for _, gx in StageConfig.Lobby.Gates do
@@ -1751,6 +1756,40 @@ do
 	local vh = DiffConfig.raidBoss(base, 3)
 	check("diff raid boss", vh.Hp > hp0 * 2 and base.Hp == hp0 and vh.Diff == 3 and vh.Cooldown < base.Cooldown and vh.Enrage ~= nil and vh.Id == "gigarock")
 	check("diff raid normal same", DiffConfig.raidBoss(base, 1).Hp == hp0)
+
+	-- 奥義の あと 20びょう 攻撃力 2ばい
+	do
+		local fold = Instance.new("Folder"); fold.Parent = workspace
+		local ended, began = 0, 0
+		local fp = FighterService.new({ net = RR.fake(), clock = clock, ping = function() return 0 end })
+		fp.onUlt = function() began += 1 end
+		local shedN = 0
+		fp.onPowerEnd = function(_, shed) ended += 1; shedN += shed and 1 or 0 end
+		local bp = BotService.new({ fighters = fp, folder = fold, clock = clock })
+		local b1, b2 = bp:create("beast"), bp:create("rock")
+		local f1, f2 = fp:add(b1, "beast", 1, c1, st1), fp:add(b2, "rock", 1, c1, st1)
+		fp:respawn(f1, 1); fp:respawn(f2, 2)
+		T += 10
+		local mv = JobConfig.move("beast", "attack")
+		local function hit() f2.pct = 0; f2.guard = false; fp:_hit(f1, f2, mv, fp:rootOf(f2).Position, 1, T); return f2.pct end
+		local d0 = hit()
+		f1.meter = JobConfig.Ult.Max
+		check("power ult starts", fp:attack(b1, "ult", 1, 500) and began == 1)
+		check("power not during ult", fp:powerOf(f1, T) == 1)
+		T = f1.powerFrom + 0.1
+		check("power x2", hit() == d0 * 2, f2.pct .. " " .. d0)
+		check("power snapshot", (function() for _, r in fp:snapshot(1) do if r.id == f1.id then return r.power and r.power > 19 and r.power <= 20 end end return false end)())
+		T = f1.powerFrom + 19.9
+		check("power lasts 20s", fp:powerOf(f1, T) == 2)
+		T += 0.2
+		fp:step(0.016)
+		check("power ends", f1.powerUntil == nil and ended == 1 and hit() == d0, ended)
+		f1.powerFrom, f1.powerUntil = T, T + 30
+		fp:_ko(f1, T)
+		check("power ends on ko", f1.powerUntil == nil and ended == 2)
+		check("armor shatters only on time out", shedN == 1, shedN)
+		fold:Destroy()
+	end
 
 	-- 練習部屋
 	local PracticeService = require(Services.PracticeService)

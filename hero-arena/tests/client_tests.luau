@@ -158,7 +158,7 @@ if ui then
 		task.wait(0.2)
 		local n = 0
 		for _, c in ui.jobCards do
-			assert(c.model and c.model.Parent == c.vp, "no avatar for " .. c.id)
+			assert(c.model and c.model:FindFirstAncestorOfClass("ViewportFrame") == c.vp, "no avatar for " .. c.id)
 			assert(c.model:FindFirstChild("Mutation"), "no mutation on " .. c.id)
 			local tag = c.btn and c.btn:FindFirstChild("Style") or nil
 			if c.btn then
@@ -467,6 +467,27 @@ if ui then
 		ui:ultRelease("magnet")
 		ctx.fx:ultFreeze(nil, "beast", 0.3)
 	end)
+	try("armor shatters", function()
+		local Mut = require(Shared.Mutation)
+		local r = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+		r.HumanoidRootPart.Anchored = true
+		r.Parent = workspace
+		Mut.apply(r, "beast", true)
+		ctx.fx:shed(r, "beast")
+		assert(ctx.fx.folder:FindFirstChild("HA_Shed"), "no flash")
+		Mut.apply(r, "beast") -- サーバーが さきに もどしても われる
+		task.wait(JobConfig.Ult.Shed + 0.1)
+		local a, b = 0, 0
+		for _, d in ctx.fx.folder:GetChildren() do
+			a += d.Name == "Shed" and 1 or 0
+			b += d.Name == "ShedShard" and 1 or 0
+		end
+		assert(a >= 5 and b >= 60, "pieces " .. a .. " " .. b)
+		task.wait(1.2)
+		assert(not ctx.fx.folder:FindFirstChild("Shed") and not ctx.fx.folder:FindFirstChild("ShedShard"), "left over")
+		ctx.fx:shed(nil, "beast")
+		r:Destroy()
+	end)
 	try("ult ring", function()
 		assert(ui.ultRings and #ui.ultRings >= 1, "no ring")
 		ui:setMeter(50)
@@ -702,7 +723,7 @@ local cctx
 try("ClientInit runs", function() cctx = __req("ClientInit") end)
 if cctx then
 	local H = __fakeNet.handlers
-	for _, n in { "ProfileChanged", "Fighters", "Swing", "HitFx", "Launch", "Proj", "KO", "Respawn", "MatchState", "Rooms", "MyRoom", "Results", "Notice", "Dbg", "UltFreeze", "Emote" } do
+	for _, n in { "ProfileChanged", "Fighters", "Swing", "HitFx", "Launch", "Proj", "KO", "Respawn", "MatchState", "Rooms", "MyRoom", "Results", "Notice", "Dbg", "UltFreeze", "PowerEnd", "Emote" } do
 		try("handler " .. n, function() assert(H[n], "missing") end)
 	end
 	for _, m in { "selectJob", "refreshRooms", "roomCreate", "roomJoin", "roomLeave", "roomReady", "roomStart", "buyAura", "equipAura", "setMusic", "tutorialDone", "updateGates", "onUlt", "ultFreeze", "storyStart", "claimQuest", "emote" } do

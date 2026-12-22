@@ -55,6 +55,11 @@ function Style.label(parent: Instance, props: { [string]: any }): TextLabel
 	return new("TextLabel", base, parent)
 end
 
+-- おなじ 種類の 文は 大きさを そろえる（ながい 文だけ 小さく なる）
+function Style.cap(l: Instance, max: number)
+	new("UITextSizeConstraint", { MaxTextSize = max, MinTextSize = 8 }, l)
+end
+
 function Style.image(parent: Instance, img: string, props: { [string]: any }): ImageLabel
 	local base = { BackgroundTransparency = 1, Image = img, ScaleType = Enum.ScaleType.Fit }
 	for k, v in props do
@@ -376,14 +381,14 @@ function Style.window(parent: Instance, title: string, w: number, h: number, ico
 	return win, body, close
 end
 
--- まどの 色：うちがわの ふち ＋ 上から さす 光
+-- まどの 色：こい 紫は そのまま、うちがわの 細い ふちと 見出しの 下の かすかな 光だけ
 function Style.accent(win: Frame, col: Color3)
-	local glow = new("Frame", { Name = "Glow", Size = UDim2.new(1, -8, 0.6, 0), Position = UDim2.fromOffset(4, 4), BackgroundColor3 = col, BackgroundTransparency = 0.45, BorderSizePixel = 0, ZIndex = 40 }, win)
+	local glow = new("Frame", { Name = "Glow", Size = UDim2.new(1, -8, 0, 120), Position = UDim2.fromOffset(4, 4), BackgroundColor3 = col, BackgroundTransparency = 0.72, BorderSizePixel = 0, ZIndex = 40 }, win)
 	Style.corner(glow, 11)
 	new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.45), NumberSequenceKeypoint.new(1, 1) }) }, glow)
 	local rim = new("Frame", { Name = "Rim", Size = UDim2.new(1, -8, 1, -8), Position = UDim2.fromOffset(4, 4), BackgroundTransparency = 1, ZIndex = 40 }, win)
 	Style.corner(rim, 11)
-	Style.stroke(rim, 2.5, col)
+	Style.stroke(rim, 1.5, col:Lerp(Style.PANEL, 0.3))
 end
 
 return Style

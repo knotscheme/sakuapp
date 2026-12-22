@@ -157,6 +157,7 @@ function UI.new(ctx: any)
 		end
 	end
 	self.scrim = new("Frame", { Name = "Scrim", Size = UDim2.fromScale(3, 3), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = rgb(8, 4, 20), BackgroundTransparency = 0.45, BorderSizePixel = 0, Visible = false, ZIndex = 30 }, self.gui)
+	self:_buildPower()
 	-- まどごとの 色（ふちの 光）
 	for w, col in {
 		[self.typeWin] = rgb(170, 90, 255),
@@ -706,8 +707,8 @@ function UI:_buildMenu()
 			local row = new("Frame", { Size = UDim2.new(1, 0, 0, 20), BackgroundTransparency = 1, LayoutOrder = i }, help)
 			local cap = new("Frame", { Size = UDim2.new(0.42, 0, 1, 0), BackgroundColor3 = rgb(70, 54, 112) }, row)
 			corner(cap, 6)
-			label(cap, { Size = UDim2.new(1, -8, 1, -4), Position = UDim2.fromOffset(4, 2), Text = key, Font = JP2, TextColor3 = YELLOW, TextStrokeTransparency = 1, AutoLocalize = false })
-			label(row, { Size = UDim2.new(0.58, -8, 1, -4), Position = UDim2.new(0.42, 8, 0, 2), Text = b and string.sub(ln, b + 1) or ln, Font = JP2, TextStrokeTransparency = 0.6, TextXAlignment = Enum.TextXAlignment.Left, AutoLocalize = false })
+			Style.cap(label(cap, { Size = UDim2.new(1, -8, 1, -4), Position = UDim2.fromOffset(4, 2), Text = key, Font = JP2, TextColor3 = YELLOW, TextStrokeTransparency = 1, AutoLocalize = false }), 13)
+			Style.cap(label(row, { Size = UDim2.new(0.58, -8, 1, -4), Position = UDim2.new(0.42, 8, 0, 2), Text = b and string.sub(ln, b + 1) or ln, Font = JP2, TextStrokeTransparency = 0.6, TextXAlignment = Enum.TextXAlignment.Left, AutoLocalize = false }), 13)
 		end
 		self.help = help
 	end
@@ -827,7 +828,7 @@ function UI:_typeCard(parent: Instance, j: any, order: number): any
 	end
 	local nm = label(plate, { Size = UDim2.new(1, -40, 0.7, 0), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.48), Text = j.Name, TextStrokeTransparency = 1, ZIndex = Z + 2 })
 	new("UIStroke", { Thickness = 3, Color = INK }, nm)
-	label(c, { Size = UDim2.new(1, -16, 0, 50), Position = UDim2.fromOffset(8, 235), Text = j.Desc, Font = JP2, TextStrokeTransparency = 0.5, TextWrapped = true, ZIndex = Z })
+	Style.cap(label(c, { Size = UDim2.new(1, -16, 0, 50), Position = UDim2.fromOffset(8, 235), Text = j.Desc, Font = JP2, TextStrokeTransparency = 0.5, TextWrapped = true, ZIndex = Z }), 14)
 	-- 弱こうげきの スタイル（名前の 帯の 上に ななめの タグ）
 	local sty = j.Style and JobConfig.Styles[j.Style]
 	if sty then
@@ -841,9 +842,10 @@ function UI:_typeCard(parent: Instance, j: any, order: number): any
 	local ult = j.Moves.ult
 	local ub = new("Frame", { Size = UDim2.new(1, -16, 0, 28), Position = UDim2.fromOffset(8, 288), BackgroundColor3 = INK, BackgroundTransparency = 0.25, ZIndex = Z }, c)
 	corner(ub, 8)
-	label(ub, { Size = UDim2.new(1, -10, 1, -6), Position = UDim2.fromOffset(5, 3), Text = Lang.f("奥義  %s", ult and ult.Name or ""), TextColor3 = YELLOW, ZIndex = Z })
+	Style.cap(label(ub, { Size = UDim2.new(1, -10, 1, -6), Position = UDim2.fromOffset(5, 3), Text = Lang.f("奥義  %s", ult and ult.Name or ""), TextColor3 = YELLOW, ZIndex = Z }), 15)
 	-- えらんでる しるし
 	local sel = label(c, { Size = UDim2.new(1, -16, 0, 30), Position = UDim2.new(0, 8, 1, -36), Text = "タップで変身", Font = JP2, ZIndex = Z })
+	Style.cap(sel, 17)
 	local stamp = label(c, { Size = UDim2.fromOffset(120, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 10), Text = "SELECTED", Font = EN, TextColor3 = YELLOW, Rotation = 8, Visible = false, ZIndex = Z + 3 })
 	-- まだ つかえない タイプ（シルエット ＋ かいほう じょうけん）
 	local lock = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(10, 5, 20), BackgroundTransparency = 0.35, Visible = false, ZIndex = Z + 4 }, c)
@@ -925,7 +927,7 @@ function UI:_refreshAvatars()
 				local dist = h * 1.75 + 2
 				c.cam.CFrame = CFrame.lookAt(Vector3.new(0, h * 0.06, dist), Vector3.new(0, 0, 0))
 			end
-			m.Parent = c.vp
+			m.Parent = c.vp:FindFirstChildOfClass("WorldModel") or new("WorldModel", {}, c.vp) -- 重ね着の 服も 体に あわせて 描かれる
 			c.model = m
 		end
 	end
@@ -1772,7 +1774,7 @@ function UI:setGatePrompt(id: number?)
 		self.gatePrompt.Visible = true
 		return
 	end
-	-- id = -4 は 練習人形の 前
+	-- id = -4 は 練習部屋の 扉と 練習人形の 前
 	if id == -4 and self.mode == "lobby" then
 		self.gateKind = "practice"
 		self.gatePrompt.Text = "練習部屋"
@@ -3452,11 +3454,13 @@ function UI:setFighters(list: { any })
 	local seen = {}
 	local myId = player.UserId
 	local myMeter = 0
+	local myPower = nil
 	local bossRow = nil
 	local others = 0
 	for i, f in list do
 		if f.id == myId then
 			myMeter = f.meter or 0
+			myPower = f.power
 		end
 		if f.maxHp then
 			bossRow = f
@@ -3519,6 +3523,42 @@ function UI:setFighters(list: { any })
 	end
 	self.raid:setBoss(self.mode == "match" and bossRow or nil)
 	self:setMeter(myMeter)
+	self:setPower(myPower)
+end
+
+-- 奥義の あとの へんしん：のこり 時間（上の まん中）
+function UI:setPower(left: number?)
+	self.powerEnds = left and left > 0 and os.clock() + left or nil
+	self:_tickPower()
+end
+
+function UI:_buildPower()
+	local fr = new("Frame", { Name = "Power", Size = UDim2.fromOffset(232, 38), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 64), BackgroundColor3 = Style.PANEL, BackgroundTransparency = 0.12, Visible = false, ZIndex = 15 }, self.gui)
+	corner(fr, 8)
+	stroke(fr, 1.5, YELLOW)
+	autoScale(fr, 720, 0.6, 1)
+	image(fr, Art.UI.ic.star, { Size = UDim2.fromOffset(24, 24), Position = UDim2.fromOffset(8, 5), ZIndex = 16 })
+	local t = label(fr, { Size = UDim2.new(1, -84, 0, 20), Position = UDim2.fromOffset(38, 7), Text = "変身中！ 攻撃力2倍", Font = JP2, TextStrokeTransparency = 0.6, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 16 })
+	Style.cap(t, 16)
+	local n = label(fr, { Size = UDim2.fromOffset(36, 24), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 5), Text = "", Font = EN, TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 16 })
+	local back = new("Frame", { Size = UDim2.new(1, -16, 0, 3), Position = UDim2.new(0, 8, 1, -6), BackgroundColor3 = INK, BorderSizePixel = 0, ZIndex = 16 }, fr)
+	local bar = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = YELLOW, BorderSizePixel = 0, ZIndex = 17 }, back)
+	self.powerUi = { fr = fr, n = n, bar = bar }
+end
+
+function UI:_tickPower()
+	local left = self.powerEnds and self.powerEnds - os.clock() or 0
+	local p = self.powerUi
+	if left <= 0 then
+		self.powerEnds = nil
+		if p then
+			p.fr.Visible = false
+		end
+		return
+	end
+	p.fr.Visible = true
+	p.n.Text = tostring(math.min(JobConfig.Ult.PowerTime, math.ceil(left)))
+	p.bar.Size = UDim2.fromScale(math.clamp(left / JobConfig.Ult.PowerTime, 0, 1), 1)
 end
 
 ----------------------------------------------------------------- タッチの ボタン
@@ -4086,6 +4126,7 @@ function UI:_tickTimer()
 	if self.farm then
 		self.farm:tick()
 	end
+	self:_tickPower()
 	if not self.timer.Visible then
 		return
 	end

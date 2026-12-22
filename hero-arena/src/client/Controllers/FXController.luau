@@ -545,6 +545,132 @@ function FX:ultFreeze(model: Model?, job: string, dur: number)
 	self.shake = math.max(self.shake, 0.25)
 end
 
+-- 変身が とける：ピカッと 白く 光って、鎧が パリーンと われて とびちる
+function FX:shed(model: Model?, job: string)
+	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local mut = model and model:FindFirstChild("Mutation")
+	if not model or not root or not mut then
+		return
+	end
+	local jc = JobConfig.get(job)
+	local col = jc and jc.Color or Color3.new(1, 1, 1)
+	local wait_ = JobConfig.Ult.Shed
+	-- 鎧の かけらを さきに うつしておく（サーバーが さきに はずしても だいじょうぶ なように）
+	local bits: { any } = {}
+	local srcs: { BasePart } = {}
+	local spots: { CFrame } = {}
+	for _, d in mut:GetDescendants() do
+		if d:IsA("BasePart") and d.Transparency < 1 and #srcs < 30 then
+			table.insert(srcs, d)
+			local rel = root.CFrame:ToObjectSpace(d.CFrame)
+			table.insert(spots, rel)
+			-- 頭・手・足は そのまま とばすと 体が とれた ように 見えるので、こまかい かけらだけに する
+			local key = tostring(d:GetAttribute("Part"))
+			if string.find(key, "Head") or string.find(key, "Hand") or string.find(key, "Foot") then
+				continue
+			end
+			local c = d:Clone()
+			for _, x in c:GetChildren() do
+				if not x:IsA("SurfaceAppearance") and not x:IsA("DataModelMesh") then
+					x:Destroy()
+				end
+			end
+			c.Name = "Shed"
+			c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch, c.CastShadow = true, false, false, false, false
+			table.insert(bits, { p = c, rel = rel, size = d.Size, life = 0.4 })
+		end
+	end
+	local hl = Instance.new("Highlight")
+	hl.Name = "HA_Shed"
+	hl.FillColor, hl.OutlineColor = Color3.new(1, 1, 1), col
+	hl.FillTransparency, hl.OutlineTransparency = 1, 0
+	hl.DepthMode = Enum.HighlightDepthMode.Occluded
+	hl.Adornee = model
+	hl.Parent = self.folder
+	TweenService:Create(hl, TweenInfo.new(wait_, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { FillTransparency = 0.1 }):Play()
+	Debris:AddItem(hl, wait_ + 0.02)
+	self:play("charge", 2.2, 0.35)
+	task.delay(wait_, function()
+		if not root.Parent then
+			for _, b in bits do
+				b.p:Destroy()
+			end
+			return
+		end
+		for _, d in srcs do
+			d.LocalTransparencyModifier = 1
+		end
+		local at = root.CFrame
+		local mid = at.Position
+		-- ガラスの ような こまかい かけら（鎧の いちから）
+		local n0 = #spots
+		local DARK, WHITE = rgb(34, 30, 48), Color3.new(1, 1, 1)
+		for i = 1, n0 > 0 and 72 or 0 do
+			local w = Instance.new("WedgePart")
+			w.Name = "ShedShard"
+			w.Anchored, w.CanCollide, w.CanQuery, w.CanTouch, w.CastShadow = true, false, false, false, false
+			local kind = i % 4 -- 鎧の 板 2・ガラス 1・光 1
+			w.Material = kind == 0 and Enum.Material.Neon or kind == 1 and Enum.Material.Glass or Enum.Material.Metal
+			w.Color = kind == 0 and col:Lerp(WHITE, 0.6) or kind == 1 and col:Lerp(WHITE, 0.3) or col:Lerp(DARK, 0.65)
+			local big = kind >= 2 and 1.5 or 0.9
+			local sz = Vector3.new(0.12, (0.35 + math.random() * 0.6) * big, (0.3 + math.random() * 0.4) * big)
+			local off = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 1.1
+			local rot = CFrame.Angles(math.random() * 6, math.random() * 6, math.random() * 6)
+			table.insert(bits, { p = w, rel = (spots[(i - 1) % n0 + 1] + off) * rot, size = sz, life = 0.55 + math.random() * 0.4, shard = true })
+		end
+		for _, b in bits do
+			local cf = at * b.rel
+			local out = cf.Position - mid
+			out = Vector3.new(out.X, out.Y, 0)
+			out = out.Magnitude > 0.2 and out.Unit or Vector3.new(math.random() < 0.5 and -1 or 1, 0.4, 0)
+			local sp = b.shard and 9 + math.random() * 17 or 5 + math.random() * 4
+			b.cf = cf
+			b.v = out * sp + Vector3.new((math.random() - 0.5) * 6, (b.shard and 4 or 3) + math.random() * 7, (math.random() - 0.35) * 8)
+			b.w = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * (b.shard and 26 or 12)
+			b.t0 = b.p.Transparency
+			b.p.Size = b.size
+			b.p.CFrame = cf
+			b.p.Parent = self.folder
+		end
+		local ring = part(Vector3.new(0.15, 2, 2), CFrame.new(mid + Vector3.new(0, 0, -0.8)) * CFrame.Angles(0, math.rad(90), 0), col:Lerp(Color3.new(1, 1, 1), 0.5), Enum.PartType.Cylinder)
+		ring.Transparency = 0.45
+		ring.Parent = self.folder
+		TweenService:Create(ring, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(0.15, 11, 11), Transparency = 1 }):Play()
+		Debris:AddItem(ring, 0.35)
+		burst(mid, col, 30, 34, 1)
+		self:play("glass")
+		self.shake = math.max(self.shake, 0.18)
+		local t = 0
+		local conn
+		conn = RunService.Heartbeat:Connect(function(dt)
+			dt = math.min(dt, 0.05)
+			t += dt
+			local left = false
+			for _, b in bits do
+				if b.p.Parent then
+					local k = t / b.life
+					if k >= 1 then
+						b.p:Destroy()
+					else
+						left = true
+						b.v += Vector3.new(0, -46 * dt, 0)
+						b.cf = CFrame.new(b.cf.Position + b.v * dt) * b.cf.Rotation * CFrame.Angles(b.w.X * dt, b.w.Y * dt, b.w.Z * dt)
+						b.p.CFrame = b.cf
+						if not b.shard then
+							b.p.Size = b.size * (1 - 0.75 * k) -- 板は くだけて 小さく なる
+						end
+						-- うしろ 半分で すっと 消える
+						b.p.Transparency = b.t0 + (1 - b.t0) * math.clamp((k - 0.5) * 2, 0, 1)
+					end
+				end
+			end
+			if not left then
+				conn:Disconnect()
+			end
+		end)
+	end)
+end
+
 function FX:hit(info: any, isMe: boolean)
 	local pos: Vector3 = info.pos
 	local heavy = info.heavy == true

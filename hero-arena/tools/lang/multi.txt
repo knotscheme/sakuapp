@@ -267,3 +267,4 @@ OKを押すとロビーにもどります || Pulsa OK para volver al vestíbulo 
 練習メニュー || Menú de práctica || Menu de treino || Menu Latihan || 연습 메뉴 || 練習選單 || 练习菜单 || เมนูฝึก || Menu d'entraînement || Übungsmenü || Меню тренировки || Antrenman Menüsü
 練習部屋 || Sala de práctica || Sala de treino || Ruang Latihan || 연습방 || 練習室 || 练习室 || ห้องฝึก || Salle d'entraînement || Übungsraum || Тренировка || Antrenman Odası
 練習中 || Practicando || Treinando || Berlatih || 연습 중 || 練習中 || 练习中 || กำลังฝึก || S'entraîne || Übt || Тренируется || Antrenmanda
+変身中！ 攻撃力2倍 || ¡Transformado! Ataque x2 || Transformado! Ataque x2 || Berubah! Serangan x2 || 변신 중! 공격력 2배 || 變身中！攻擊力2倍 || 变身中！攻击力2倍 || แปลงร่าง! โจมตี x2 || Transformé ! Attaque x2 || Verwandelt! Angriff x2 || Превращение! Атака x2 || Dönüştün! Saldırı x2

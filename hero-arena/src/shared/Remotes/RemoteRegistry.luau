@@ -128,6 +128,7 @@ local Defs: { [string]: Def } = {
 	-- サーバー → クライアント
 	Swing = { kind = "event", dir = "s2c" }, -- だれかが わざを だした（見た目用）
 	AirJumpFx = { kind = "event", dir = "s2c" }, -- だれかの 空中ジャンプ（見た目用）
+	PowerEnd = { kind = "event", dir = "s2c" }, -- へんしんの おわり（鎧が われる）
 	UltFreeze = { kind = "event", dir = "s2c" }, -- 奥義の 時間停止
 	Emote = { kind = "event", dir = "s2c" }, -- だれかの ちょうはつ・スタンプ
 	GachaNews = { kind = "event", dir = "s2c" }, -- だれかが ★5 を 当てた

@@ -79,7 +79,7 @@ JobConfig.Charge = { Hold = 0.22, Full = 1.0, Max = 1.6, Dmg = 0.8, Kb = 0.35 }
 
 -- 奥義ゲージ（当てる・当てられると たまる）
 -- ゲージ：あたえた ダメージ 約140（＝相手を 1回 ふっとばすくらい）で たまる。奥義の ヒットでは たまらない
-JobConfig.Ult = { Max = 100, PerDamageDealt = 0.7, PerDamageTaken = 0.4, Freeze = 0.8 }
+JobConfig.Ult = { Max = 100, PerDamageDealt = 0.7, PerDamageTaken = 0.4, Freeze = 0.8, PowerTime = 20, PowerMul = 2, Shed = 0.2 }
 
 JobConfig.List = {
 	{

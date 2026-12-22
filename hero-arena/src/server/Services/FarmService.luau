@@ -303,13 +303,14 @@ function FarmService:strike(att: any, c: Vector3, r: number, mv: any, facing: nu
 end
 
 function FarmService:_damage(st: any, s: any, att: any, mv: any, facing: number, now: number)
-	local dmg = mv.Damage or 5
+	local base = mv.Damage or 5
+	local dmg = base * self.fighters:powerOf(att, self.clock())
 	s.hp -= dmg
 	s.lastBy = att
 	s.lastAt = now
 	local U = JobConfig.Ult
 	if not mv.Hits then
-		att.meter = math.min(U.Max, att.meter + dmg * U.PerDamageDealt)
+		att.meter = math.min(U.Max, att.meter + base * U.PerDamageDealt)
 		self.fighters:markDirty(att.arena)
 	end
 	local p = s.part

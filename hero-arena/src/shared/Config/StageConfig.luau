@@ -15,6 +15,7 @@ export type Stage = {
 	RaidGate: number?,
 	StoryGate: number?,
 	FarmGate: number?,
+	PracticeGate: number?,
 	Keep: { { X0: number, X1: number, Top: number } }?,
 	Dummies: { number }?,
 	Job: string?,
@@ -179,6 +180,7 @@ StageConfig.Lobby = {
 		{ X0 = -8.5, X1 = 8.5, Top = 23 }, -- ガチャ ポッド
 		{ X0 = 30, X1 = 50, Top = 31 }, -- レイド ゲート
 		{ X0 = -47, X1 = -33, Top = 22 }, -- ストーリーの 扉
+		{ X0 = -63, X1 = -49, Top = 24 }, -- 練習部屋の 扉
 		{ X0 = 50.5, X1 = 63.5, Top = 22 }, -- スライム・ラッシュの 扉
 	},
 	Blast = { X = 165, Top = 100, Bottom = -45 },
@@ -186,6 +188,7 @@ StageConfig.Lobby = {
 	RaidGate = 40, -- 日替わりレイドの 大きな ゲート
 	StoryGate = -40, -- ストーリーの 扉
 	FarmGate = 57, -- スライム・ラッシュ（コインかせぎ）の 扉
+	PracticeGate = -56, -- 練習部屋の 扉（ROOM 2 と ストーリーの あいだ）
 	Dummies = { -22, 22 }, -- 練習人形
 	Spawns = { Vector2.new(-6, 6), Vector2.new(6, 6), Vector2.new(-14, 6), Vector2.new(14, 6) },
 	Theme = "lobby",

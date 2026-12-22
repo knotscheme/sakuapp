@@ -142,7 +142,8 @@ local function placeAvatar(vp: ViewportFrame, cam: Camera, jobId: string): Model
 	local _, size = m:GetBoundingBox()
 	local h = math.clamp(size.Y, 4, 6.4)
 	cam.CFrame = CFrame.lookAt(Vector3.new(0, h * 0.05, h * 1.9 + 2), Vector3.new(0, 0, 0))
-	m.Parent = vp
+	-- WorldModel の 中に 入れると、重ね着の 服も 体の いちに あわせて 描かれる
+	m.Parent = new("WorldModel", {}, vp)
 	return m
 end
 
@@ -181,7 +182,7 @@ function GachaUI:_buildMain()
 	new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(0.32, 0.85), NumberSequenceKeypoint.new(0.5, 1), NumberSequenceKeypoint.new(0.62, 0.85), NumberSequenceKeypoint.new(1, 0.2) }) }, shade)
 
 	-- ポッドの 中の「あなたの すがた」
-	local podVp, podCam = viewport(stage, { Position = UDim2.fromScale(0.42, 0.2), Size = UDim2.fromScale(0.16, 0.56), ImageTransparency = 0.08, Ambient = rgb(150, 255, 170) })
+	local podVp, podCam = viewport(stage, { Position = UDim2.fromScale(0.37, 0.2), Size = UDim2.fromScale(0.26, 0.56), ImageTransparency = 0.08, Ambient = rgb(150, 255, 170) })
 	self.podVp, self.podCam = podVp, podCam
 	local podCap = box(stage, 0.425, 0.78, 0.195, 0.06)
 	self.podCap = txt(podCap, "", { Font = JP, TextColor3 = LIME })

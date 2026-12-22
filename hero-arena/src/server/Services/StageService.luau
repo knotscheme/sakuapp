@@ -514,6 +514,85 @@ local function farmGate(f: Folder, base: Vector3)
 	return m
 end
 
+-- 練習部屋の 扉（黒い 金属の 門に オレンジの 細い 光。柱に サンドバッグ）
+local function practiceGate(f: Folder, base: Vector3)
+	local m = Instance.new("Model")
+	m.Name = "PracticeGate"
+	m.Parent = f
+	local ORANGE, STEEL, DARK = rgb(255, 150, 50), rgb(70, 80, 95), rgb(28, 26, 44)
+	for _, sx in { -1, 1 } do
+		deco(part(m, "PracticePost", Vector3.new(1.6, 14, 1.6), CFrame.new(base + Vector3.new(sx * 5, 7, 0)), DARK, Enum.Material.Metal))
+		deco(part(m, "PracticeLight", Vector3.new(0.4, 13, 0.4), CFrame.new(base + Vector3.new(sx * 4.1, 7, 0.9)), ORANGE, Enum.Material.Neon))
+		for _, y in { 1, 13 } do
+			deco(part(m, "PracticeRing", Vector3.new(1.9, 0.5, 1.9), CFrame.new(base + Vector3.new(sx * 5, y, 0)), STEEL, Enum.Material.Metal))
+		end
+		-- 柱の 前に さがる サンドバッグ
+		deco(cyl(m, "PracticeChain", 2.4, 0.16, CFrame.new(base + Vector3.new(sx * 5.6, 12.2, 1.7)), STEEL, Enum.Material.Metal))
+		deco(cyl(m, "PracticeBag", 4.4, 1.7, CFrame.new(base + Vector3.new(sx * 5.6, 8.9, 1.7)), rgb(52, 44, 66), Enum.Material.SmoothPlastic))
+		for _, y in { 7.4, 10.4 } do
+			deco(cyl(m, "PracticeBand", 0.25, 1.78, CFrame.new(base + Vector3.new(sx * 5.6, y, 1.7)), ORANGE, Enum.Material.SmoothPlastic))
+		end
+	end
+	deco(part(m, "PracticeTop", Vector3.new(12, 1.6, 1.8), CFrame.new(base + Vector3.new(0, 14.4, 0)), DARK, Enum.Material.Metal))
+	deco(part(m, "PracticeTrim", Vector3.new(12.2, 0.35, 1.9), CFrame.new(base + Vector3.new(0, 13.6, 0)), ORANGE, Enum.Material.Neon))
+	local portal = deco(part(m, "PracticePortal", Vector3.new(8.4, 12.6, 0.3), CFrame.new(base + Vector3.new(0, 6.6, -0.2)), ORANGE, Enum.Material.Neon))
+	portal.Transparency = 0.35
+	local l = Instance.new("PointLight")
+	l.Color = ORANGE
+	l.Range = 20
+	l.Brightness = 2
+	l.Parent = portal
+	-- 看板
+	deco(part(m, "PracticeFrame", Vector3.new(11.8, 6.9, 0.3), CFrame.new(base + Vector3.new(0, 18.7, -0.3)), ORANGE, Enum.Material.Neon))
+	local sign = deco(part(m, "PracticeSign", Vector3.new(11.2, 6.3, 0.4), CFrame.new(base + Vector3.new(0, 18.7, 0)), DARK, Enum.Material.SmoothPlastic))
+	local sg = Instance.new("SurfaceGui")
+	sg.Face = Enum.NormalId.Back
+	sg.CanvasSize = Vector2.new(640, 360)
+	sg.LightInfluence = 0
+	sg.Parent = sign
+	for i, d in { 330, 230, 130 } do
+		local r = Instance.new("Frame")
+		r.Name = "Ring"
+		r.Size = UDim2.fromOffset(d, d)
+		r.AnchorPoint = Vector2.new(0.5, 0.5)
+		r.Position = UDim2.new(0.5, 0, 0, 112)
+		r.BackgroundColor3 = i == 2 and DARK or ORANGE
+		r.BackgroundTransparency = i == 2 and 0 or 0.7
+		r.BorderSizePixel = 0
+		r.Parent = sg
+		local c = Instance.new("UICorner")
+		c.CornerRadius = UDim.new(0.5, 0)
+		c.Parent = r
+	end
+	local img = Instance.new("ImageLabel")
+	img.Name = "Art"
+	img.Size = UDim2.fromOffset(200, 200)
+	img.AnchorPoint = Vector2.new(0.5, 0)
+	img.Position = UDim2.new(0.5, 0, 0, 8)
+	img.BackgroundTransparency = 1
+	img.ScaleType = Enum.ScaleType.Fit
+	img.Image = Art.UI.ic.dummy
+	img.Parent = sg
+	for _, v in { { "Title", "PRACTICE", Enum.Font.Bangers, 100, 58, ORANGE }, { "Sub", "練習部屋", Enum.Font.GothamBlack, 54, 4, Color3.new(1, 1, 1) } } :: { { any } } do
+		local t = Instance.new("TextLabel")
+		t.Name = v[1]
+		t.Text = v[2]
+		t.Font = v[3]
+		t.Size = UDim2.new(0.9, 0, 0, v[4])
+		t.AnchorPoint = Vector2.new(0.5, 1)
+		t.Position = UDim2.new(0.5, 0, 1, -v[5])
+		t.BackgroundTransparency = 1
+		t.TextScaled = true
+		t.TextColor3 = v[6]
+		t.Parent = sg
+		local s = Instance.new("UIStroke")
+		s.Thickness = 5
+		s.Color = rgb(20, 10, 40)
+		s.Parent = t
+	end
+	return m
+end
+
 local function tank(f: Folder, at: Vector3, h: number)
 	deco(cyl(f, "TankBase", 2, 7, CFrame.new(at + Vector3.new(0, 1, 0)) * CFrame.Angles(0, 0, math.rad(-90)), rgb(70, 80, 95), Enum.Material.Metal))
 	local g = deco(part(f, "Tank", Vector3.new(h, 5.5, 5.5), CFrame.new(at + Vector3.new(0, 2 + h / 2, 0)) * CFrame.Angles(0, 0, math.rad(90)), rgb(110, 255, 90), Enum.Material.Neon, Enum.PartType.Cylinder))
@@ -557,7 +636,9 @@ function StageService:_theme(f: Folder, center: Vector3, st: any)
 		for _, sx in { -1, 1 } do
 			tank(f, center + Vector3.new(sx * (th == "lobby" and 108 or 44), -8, -18), 16)
 			if th == "lobby" then
-				tank(f, center + Vector3.new(sx * 56, -8, -22), 12)
+				if sx > 0 or not st.PracticeGate then -- 扉の うしろに かさなる ほうは おかない
+					tank(f, center + Vector3.new(sx * 56, -8, -22), 12)
+				end
 			end
 			deco(part(f, "Rail", Vector3.new(30, 0.6, 0.6), CFrame.new(center + Vector3.new(sx * 18, 3, -8.6)), rgb(90, 100, 115), Enum.Material.Metal))
 		end
@@ -593,6 +674,9 @@ function StageService:_theme(f: Folder, center: Vector3, st: any)
 			labPod(f, center)
 			if st.StoryGate then
 				storyGate(f, center + Vector3.new(st.StoryGate, 0, -6))
+			end
+			if st.PracticeGate then
+				practiceGate(f, center + Vector3.new(st.PracticeGate, 0, -6))
 			end
 			if st.RaidGate then
 				raidGate(f, center + Vector3.new(st.RaidGate, 0, -7))

@@ -34,7 +34,7 @@ local function mk(job, x, f, y)
 		r:ScaleTo(BOSS.Scale)
 		local h2 = r.Humanoid.HipHeight + r.HumanoidRootPart.Size.Y / 2
 		r:PivotTo(CFrame.lookAt(O + Vector3.new(-5, h2, 0), O + Vector3.new(0, h2, 0)))
-	elseif job then Mutation.apply(r, job, SEQ[1] == "ult") end
+	elseif job then Mutation.apply(r, job, SEQ[1] == "ult" or SEQ[1] == "shed") end
 	return r
 end
 local A = mk(JOB, -3, 1, AIR)
@@ -164,7 +164,17 @@ for _, atk in BOSS and SEQ or {} do
 	task.delay(T + 0.9, RaidFX.impact, info, A)
 	T += 1.8
 end
-for _, key in BOSS and {} or SEQ do
+-- shed … 奥義の あとの 変身が とける ところ
+if SEQ[1] == "shed" then
+	task.delay(0.3, function()
+		fx:shed(A, JOB)
+		task.wait(JobConfig.Ult.Shed)
+		Mutation.apply(A, JOB)
+		rig(A)
+	end)
+	T = 1.2
+end
+for _, key in (BOSS or SEQ[1] == "shed") and {} or SEQ do
 	local mv = JobConfig.move(JOB, key)
 	table.insert(plan, { t = T, key = key, mv = mv, hits = {} })
 	T += JobConfig.total(mv) + (#SEQ > 1 and 0.0 or 0)

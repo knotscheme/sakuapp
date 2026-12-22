@@ -63,6 +63,11 @@ ui:setMyRoom(nil)
 ui:setMode("match")
 ui:setFighters({ { id = 1, name = "Tester", job = "beast", pct = 48, stocks = 3, meter = 60 }, { id = 2, name = "さくら", job = "flame", pct = 112, stocks = 3, meter = 100 }, { id = 3, name = "ボルト兵", job = "volt", pct = 23, stocks = 3, meter = 10, bot = true }, { id = 4, name = "Mio", job = "slime", pct = 0, stocks = 3, meter = 0 } })
 ui:setFighters({ { id = 1, name = "Tester", job = "beast", pct = 48, stocks = 3, meter = 60 }, { id = 2, name = "さくら", job = "flame", pct = 112, stocks = 1, meter = 100 }, { id = 3, name = "ボルト兵", job = "volt", pct = 23, stocks = 2, meter = 10, bot = true }, { id = 4, name = "Mio", job = "slime", pct = 0, stocks = 0, meter = 0, out = true } })
+--@power
+ui:closeAll()
+ui:setMyRoom(nil)
+ui:setMode("match")
+ui:setFighters({ { id = 1, name = "Tester", job = "beast", pct = 48, stocks = 3, meter = 0, power = 24.6 }, { id = 2, name = "さくら", job = "flame", pct = 112, stocks = 2, meter = 100 } })
 --@practice
 ui:closeAll()
 ui:setMode("lobby")

@@ -982,9 +982,10 @@ local function fit(key: string, size: Vector3): (Vector3, number)
 	return Vector3.new(k, math.clamp(y, 0.35, 1.2), k), 0
 end
 
--- 見本の コピー（関節が うごかない）を 待機の しせいに する。そうびも いっしょに うごかす
-local function poseFree(char: Model, job: string)
-	local idle = Mutation.IDLE[job]
+-- 見本の コピー（関節が うごかない）を まっすぐ 立たせる。そうびも いっしょに うごかす。
+-- ViewportFrame の 中では 体と 重ね着（ジャケットなど）は 関節を まげても まっすぐの まま 描かれる。
+-- ポーズを つけると 装備だけが うごいて 肩や 靴が 体から はずれて 見えるので、まげない
+local function poseFree(char: Model)
 	local was: { [BasePart]: CFrame } = {}
 	for _, j in JOINTS do
 		local both = char:FindFirstChild(j[3]) == nil
@@ -994,16 +995,8 @@ local function poseFree(char: Model, job: string)
 			local n = side .. j[1] .. "RigAttachment"
 			local aa, ba = a and a:FindFirstChild(n), b and b:FindFirstChild(n)
 			if a and b and aa and ba and a:IsA("BasePart") and b:IsA("BasePart") and aa:IsA("Attachment") and ba:IsA("Attachment") then
-				local rot: Vector3 = j[5]
-				if side == "Left" then
-					rot = Vector3.new(rot.X, -rot.Y, -rot.Z)
-				end
-				local pose = idle and idle.stand[KEYS[side .. j[1]]]
-				if pose then
-					rot = if idle.add then rot + Vector3.new(pose[1], pose[2], pose[3]) else Vector3.new(pose[1], pose[2], pose[3])
-				end
 				was[b] = b.CFrame
-				b.CFrame = a.CFrame * CFrame.new(aa.Position) * CFrame.Angles(math.rad(rot.X), math.rad(rot.Y), math.rad(rot.Z)) * CFrame.new(-ba.Position)
+				b.CFrame = a.CFrame * CFrame.new(aa.Position) * CFrame.new(-ba.Position)
 			end
 		end
 	end
@@ -1040,7 +1033,7 @@ local function gear(m: Model, char: Model, job: string): boolean
 		end
 	end
 	if not char:IsDescendantOf(workspace) then
-		poseFree(char, job)
+		poseFree(char)
 	end
 	local worn = 0
 	for _, t in set:GetChildren() do

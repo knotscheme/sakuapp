@@ -27,5 +27,6 @@ return {
 		click = { id = "rbxassetid://15675055424", vol = 0.4, speed = 1.2 }, -- Roblox UI pop
 		pop = { id = "rbxassetid://134383970285022", vol = 0.6, speed = 1 }, -- Cute pop sound（スライムが はじける）
 		coin = { id = "rbxassetid://135483737426662", vol = 0.45, speed = 1 }, -- Coin Collect
+		glass = { id = "rbxassetid://9114592509", vol = 0.6, speed = 1.1 }, -- Glass Breaks 5 (Pro Sound Effects)（変身が とける）
 	},
 }

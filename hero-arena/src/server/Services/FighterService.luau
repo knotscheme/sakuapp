@@ -145,7 +145,28 @@ function FighterService:remove(plr: any)
 end
 
 -- 会場を うつる（ロビー ↔ しあい）
+-- いまの 攻撃力（奥義の あとの へんしん中は 2ばい）
+function FighterService:powerOf(f: Fighter, now: number): number
+	local fa = f :: any
+	return (fa.powerUntil and now >= fa.powerFrom and now < fa.powerUntil) and JobConfig.Ult.PowerMul or 1
+end
+
+-- へんしんの おわり（時間ぎれ・やられた・会場や タイプが かわった）
+-- shed … 時間ぎれ：鎧が われて はがれる 演出を 見せる
+function FighterService:_endPower(f: Fighter, shed: boolean?)
+	local fa = f :: any
+	if not fa.powerUntil then
+		return
+	end
+	fa.powerFrom, fa.powerUntil = nil, nil
+	self.dirty[f.arena] = true
+	if (self :: any).onPowerEnd then
+		(self :: any).onPowerEnd(f, shed == true)
+	end
+end
+
 function FighterService:setArena(f: Fighter, arena: any, center: Vector3, stage: any)
+	self:_endPower(f)
 	self.dirty[f.arena] = true
 	f.arena = arena
 	f.center = center
@@ -160,6 +181,7 @@ end
 
 function FighterService:setJob(f: Fighter, job: string)
 	if JobConfig.get(job) then
+		self:_endPower(f)
 		f.job = job
 		self.dirty[f.arena] = true
 	end
@@ -188,6 +210,7 @@ end
 
 ----------------------------------------------------------------- 出る・やられる
 function FighterService:respawn(f: Fighter, k: number?)
+	self:_endPower(f)
 	local root = self:rootOf(f)
 	f.dead = false
 	f.respawnAt = nil
@@ -231,6 +254,7 @@ function FighterService:respawn(f: Fighter, k: number?)
 end
 
 function FighterService:_ko(f: Fighter, now: number)
+	self:_endPower(f)
 	if (f :: any).guard then
 		self:_setGuard(f, false)
 	end
@@ -371,6 +395,9 @@ function FighterService:attack(plr: any, key: string, facing: number, seq: numbe
 		if (self :: any).onUlt then
 			(self :: any).onUlt(f, freeze + JobConfig.total(mv))
 		end
+		-- 奥義が おわってから PowerTime びょう：へんしんした まま 攻撃力 2ばい
+		fa.powerFrom = now + freeze + JobConfig.total(mv)
+		fa.powerUntil = fa.powerFrom + JobConfig.Ult.PowerTime
 	end
 	-- NPC は サーバーが とばす（プレイヤーは じぶんの 画面で とぶ）
 	if f.isBot and freeze > 0 then
@@ -721,8 +748,8 @@ function FighterService:_hitBoss(att: Fighter, vic: Fighter, mv: any, at: Vector
 		return
 	end
 	local dmg = mv.Damage
-	local dm = (att :: any).dmgMul
-	if dm then
+	local dm = ((att :: any).dmgMul or 1) * self:powerOf(att, now)
+	if dm ~= 1 then
 		dmg = math.max(1, math.floor(dmg * dm + 0.5))
 	end
 	dmg = math.min(dmg, rb.hp)
@@ -783,8 +810,8 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 	local weight = job and job.Weight or 100
 	-- ストーリーの NPC は ダメージ ひかえめ（dmgMul）
 	local dmg = mv.Damage
-	local dm = (att :: any).dmgMul
-	if dm then
+	local dm = ((att :: any).dmgMul or 1) * self:powerOf(att, now)
+	if dm ~= 1 then
 		dmg = math.max(1, math.floor(dmg * dm + 0.5))
 	end
 	vic.pct = math.min(999, vic.pct + dmg)
@@ -985,6 +1012,9 @@ function FighterService:step(dt: number)
 	for _, f in self.byPlayer do
 		-- ガードゲージ（かまえて いると へる、といて いると もどる）
 		local fg = f :: any
+		if fg.powerUntil and now >= fg.powerUntil then
+			self:_endPower(f, true)
+		end
 		if fg.guard then
 			fg.gp = (fg.gp or G.Max) - G.Drain * dt
 			if fg.gp <= 0 then
@@ -1142,7 +1172,7 @@ function FighterService:snapshot(arena: any)
 	for _, f in self.byPlayer do
 		if f.arena == arena then
 			local rb = (f :: any).raidBoss
-			table.insert(list, { id = f.id, name = f.name, job = f.job, pct = f.pct, num = typeof(f.player) == "Instance" and (f.player :: any):GetAttribute("HA_Num") or nil, meter = math.floor(f.meter), stocks = f.stocks, bot = f.isBot, dead = f.dead, out = f.out, kos = f.kos, dummy = f.dummy, owner = (f :: any).owner and (f :: any).owner.id or nil, team = (f :: any).team, hp = rb and rb.hp or nil, maxHp = rb and rb.maxHp or nil, boss = rb and rb.bossId or nil, enraged = rb and rb.enraged or nil })
+			table.insert(list, { id = f.id, name = f.name, job = f.job, pct = f.pct, num = typeof(f.player) == "Instance" and (f.player :: any):GetAttribute("HA_Num") or nil, meter = math.floor(f.meter), stocks = f.stocks, bot = f.isBot, dead = f.dead, out = f.out, kos = f.kos, dummy = f.dummy, power = (f :: any).powerUntil and math.max(0, (f :: any).powerUntil - self.clock()) or nil, owner = (f :: any).owner and (f :: any).owner.id or nil, team = (f :: any).team, hp = rb and rb.hp or nil, maxHp = rb and rb.maxHp or nil, boss = rb and rb.bossId or nil, enraged = rb and rb.enraged or nil })
 		end
 	end
 	table.sort(list, function(a, b)

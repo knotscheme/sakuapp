@@ -539,14 +539,9 @@ function ThemeStages.build(f: Instance, c: Vector3, st: any, image: string?): bo
 		return false
 	end
 	sky(f, c, L, image)
-	fn(f, c, L, st.Main.W)
-	if image and image ~= "" then
-		-- 絵の 中に 月や 星が あるので、3Dの ほうは 出さない
-		for _, d in f:GetChildren() do
-			if d.Name == "Moon" or d.Name == "MoonShade" or d.Name == "Planet" or d.Name == "Belt" or d.Name == "Ring" and st.Theme == "galaxy" then
-				d:Destroy()
-			end
-		end
+	-- 絵が ある ときは、絵の 中に 木・磁石・風車などが あるので 大きな 3Dの かざりは 出さない（二重に 見える）
+	if not image or image == "" then
+		fn(f, c, L, st.Main.W)
 	end
 	dress(f, c, st, L)
 	air(f, c, L)
