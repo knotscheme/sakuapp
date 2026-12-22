@@ -431,6 +431,24 @@ try("smooth body motion", function()
 	assert(Pose._running[r2].sp.RS == r.sp.RS, "springs reset")
 	r2:Destroy()
 end)
+try("punch uses hips, kick winds up", function()
+	local M = Pose._moves
+	-- 右パンチ：ふりかぶりで 右かたを うしろ（Y -）、当たりで 前（Y +）。こしも いっしょ
+	for _, n in { "punch", "straightPow", "hook", "jabQuick", "elbow", "haymaker" } do
+		local mv = M[n]
+		assert(mv.wind.W[2] < 0 and mv.hit.W[2] > 0, "waist twist " .. n)
+		assert(mv.wind.RT and mv.hit.RT and mv.wind.RT[2] < 0 and mv.hit.RT[2] > 0, "hip twist " .. n)
+		assert(mv.fol, "follow " .. n)
+	end
+	-- けり：足を うしろへ ふりかぶって から 出す
+	for _, n in { "kick", "highKick", "kickSpin", "flameKick", "cycloneKick" } do
+		local mv = M[n]
+		assert(mv.wind.RH[1] < 0, "no backswing " .. n)
+		assert(mv.mid and mv.mid.RH[1] > 60 and mv.mid.RK[1] < -90, "no chamber " .. n)
+		assert(mv.fol, "no re-chamber " .. n)
+	end
+	assert(M.sideKick.wind.LH[1] < 0 and M.sideKick.mid.LK[1] < -90, "side kick")
+end)
 try("ult power-up and finisher", function()
 	for _, u in { "ultBeast", "ultFlame", "ultMagnet" } do
 		assert(Pose.finisher(u) == u .. "Fin" and Pose._moves[u .. "Fin"], "fin " .. u)
