@@ -503,20 +503,191 @@ local REF: { [string]: Vector3 } = {
 	UpperLeg = Vector3.new(0.993, 1.363, 0.973), LowerLeg = Vector3.new(0.993, 1.301, 0.973), Foot = Vector3.new(1.009, 0.312, 1.001),
 }
 
--- 体の 大きさに あわせる ばいりつ（細い アバターでも 形が くずれない ように はばを もたせる）
-local function fit(part: BasePart, key: string): Vector3
-	local ref = REF[(string.gsub(string.gsub(key, "^Right", ""), "^Left", ""))]
-	local sz = part.Size
-	local function c(v: number, k: number): number
-		return math.max(v, 0.85 * k)
+-- 関節の いち（根もとからの いち。右がわだけ。左は X を はんたいに する）。tools/costume/kit.py の CENTER・JOINT と おなじ
+local CENTER: { [string]: Vector3 } = {
+	HumanoidRootPart = Vector3.zero, Head = Vector3.new(0, 1.586, 0), UpperTorso = Vector3.new(0, 0.2, 0), LowerTorso = Vector3.new(0, -0.8, 0),
+	UpperArm = Vector3.new(1.5, 0.369, 0), LowerArm = Vector3.new(1.5, -0.224, 0), Hand = Vector3.new(1.5, -0.85, 0),
+	UpperLeg = Vector3.new(0.5, -1.421, 0), LowerLeg = Vector3.new(0.5, -2.201, 0), Foot = Vector3.new(0.5, -2.85, 0),
+}
+-- { 関節, おや, こ, いち, 見本の ときの かくど }
+local JOINTS: { { any } } = {
+	{ "Root", "HumanoidRootPart", "LowerTorso", Vector3.new(0, -1, 0), Vector3.zero },
+	{ "Waist", "LowerTorso", "UpperTorso", Vector3.new(0, -0.6, 0), Vector3.zero },
+	{ "Neck", "UpperTorso", "Head", Vector3.new(0, 1.05, 0), Vector3.zero },
+	{ "Shoulder", "UpperTorso", "UpperArm", Vector3.new(1, 0.79, 0), Vector3.new(4, 0, 12) },
+	{ "Elbow", "UpperArm", "LowerArm", Vector3.new(1.5, 0.03, 0), Vector3.new(22, 0, 0) },
+	{ "Wrist", "LowerArm", "Hand", Vector3.new(1.5, -0.74, 0), Vector3.zero },
+	{ "Hip", "LowerTorso", "UpperLeg", Vector3.new(0.5, -0.95, 0), Vector3.new(0, 0, 6) },
+	{ "Knee", "UpperLeg", "LowerLeg", Vector3.new(0.5, -1.83, 0), Vector3.zero },
+	{ "Ankle", "LowerLeg", "Foot", Vector3.new(0.5, -2.77, 0), Vector3.new(0, 0, -6) },
+}
+local CollectionService = game:GetService("CollectionService")
+local SHAPED = "HA_Shaped"
+local ROOT_SIZE = Vector3.new(2, 2, 1)
+local HIP_HEIGHT = 2.006
+-- 見ばえの ちょうせい：頭は すこし 大きく、手は 小さめ（関節を 中心に のびちぢみ）
+local SCALE: { [string]: { any } } = {
+	Head = { 1.15, Vector3.new(0, -0.536, 0) },
+	Hand = { 0.82, Vector3.new(0, 0.11, 0) },
+}
+
+local function bare(key: string): string
+	return (string.gsub(string.gsub(key, "^Right", ""), "^Left", ""))
+end
+
+local function flip(v: Vector3): Vector3
+	return Vector3.new(-v.X, v.Y, v.Z)
+end
+
+local function modelScale(char: Model): number
+	local ok, k = pcall(char.GetScale, char)
+	return ok and k or 1
+end
+
+local function saveOnce(x: Instance, name: string, v: any)
+	if x:GetAttribute(name) == nil then
+		x:SetAttribute(name, v)
 	end
-	-- 全体の 大きさ（ボスは 2ばい など）を さきに はかる
-	local all = sz.Y / ref.Y
-	if key == "Head" then
-		local u = math.clamp((sz.X / ref.X + sz.Y / ref.Y + sz.Z / ref.Z) / 3, 0.2, 12)
-		return Vector3.new(u, u, u)
+end
+
+-- アバターの 体型は 人によって ぜんぜん ちがう（手が 2ばい・すねが 3分の1 など）。
+-- 変身中は みんな おなじ ほねぐみに そろえて、コスチュームを 設計した とおりの 形で きせる
+local function shape(char: Model)
+	local k = modelScale(char)
+	local free = not char:IsDescendantOf(workspace) -- 見本用の コピー：関節が うごかないので じぶんで ならべる
+	local function size(p: Instance?, v: Vector3)
+		if p and p:IsA("BasePart") then
+			saveOnce(p, "HA_OrigSize", p.Size / k)
+			p.Size = v * k
+		end
 	end
-	return Vector3.new(math.min(c(sz.X / ref.X, all), 1.25 * all), all, math.min(c(sz.Z / ref.Z, all), 1.25 * all))
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if hum then
+		saveOnce(hum, "HA_OrigHip", hum.HipHeight / k)
+		saveOnce(hum, "HA_OrigAuto", hum.AutomaticScalingEnabled)
+		hum.AutomaticScalingEnabled = false
+		hum.HipHeight = HIP_HEIGHT * k
+	end
+	size(char:FindFirstChild("HumanoidRootPart"), ROOT_SIZE)
+	for name, v in REF do
+		size(char:FindFirstChild(name), v)
+		size(char:FindFirstChild("Right" .. name), v)
+		size(char:FindFirstChild("Left" .. name), v)
+	end
+	for _, j in JOINTS do
+		local both = char:FindFirstChild(j[3]) == nil
+		for _, side in if both then { "Right", "Left" } else { "" } do
+			local a = char:FindFirstChild(j[2]) or char:FindFirstChild(side .. j[2])
+			local b = char:FindFirstChild(side .. j[3])
+			if a and b and a:IsA("BasePart") and b:IsA("BasePart") then
+				local p0, p1 = j[4] - CENTER[j[2]], j[4] - CENTER[j[3]]
+				local rot: Vector3 = j[5]
+				if side == "Left" then
+					p0, p1, rot = flip(p0), flip(p1), Vector3.new(rot.X, -rot.Y, -rot.Z)
+				end
+				p0, p1 = p0 * k, p1 * k
+				for part, pos in { [a] = p0, [b] = p1 } :: { [Instance]: Vector3 } do
+					local at = part:FindFirstChild(side .. j[1] .. "RigAttachment")
+					if at and at:IsA("Attachment") then
+						saveOnce(at, "HA_OrigCF", CFrame.new(at.CFrame.Position / k) * at.CFrame.Rotation)
+						at.CFrame = CFrame.new(pos)
+					end
+				end
+				local mo = b:FindFirstChild(side .. j[1])
+				if mo and mo:IsA("Motor6D") then
+					saveOnce(mo, "HA_OrigC0", CFrame.new(mo.C0.Position / k) * mo.C0.Rotation)
+					saveOnce(mo, "HA_OrigC1", CFrame.new(mo.C1.Position / k) * mo.C1.Rotation)
+					mo.C0 = CFrame.new(p0)
+					mo.C1 = CFrame.new(p1)
+				end
+				if free then
+					b.CFrame = a.CFrame * CFrame.new(p0) * CFrame.Angles(math.rad(rot.X), math.rad(rot.Y), math.rad(rot.Z)) * CFrame.new(-p1)
+				end
+			end
+		end
+	end
+	CollectionService:AddTag(char, SHAPED)
+	Mutation.refresh(char)
+end
+
+-- 関節の いちを かえても、エンジンは つなぎ直すまで 古い いちの まま 体を ならべる。
+-- ずれている 関節だけ つなぎ直す（直した 数を かえす）。サーバーと 画面の 両方で よぶ
+function Mutation.refresh(char: Instance): number
+	local n = 0
+	if not char:IsDescendantOf(workspace) then
+		return 0
+	end
+	for _, p in char:GetChildren() do
+		if p:IsA("BasePart") then
+			for _, j in p:GetChildren() do
+				if j:IsA("AnimationConstraint") and j.Enabled then
+					local a, b = j.Attachment0, j.Attachment1
+					if a and b then
+						local moved = j.Transform.Position.Magnitude -- 技で わざと ずらして いる ぶん
+						if (a.WorldPosition - b.WorldPosition).Magnitude > moved + 0.02 then
+							j.Enabled = false
+							j.Enabled = true
+							n += 1
+						end
+					end
+				end
+			end
+		end
+	end
+	return n
+end
+
+-- 画面がわ：変身中の キャラを 見はる（とどく じゅんばんが 前後しても、そろったら つなぎ直す）
+function Mutation.watch()
+	local acc = 0
+	game:GetService("RunService").Heartbeat:Connect(function(dt)
+		acc += dt
+		if acc < 0.1 then
+			return
+		end
+		acc = 0
+		for _, c in CollectionService:GetTagged(SHAPED) do
+			Mutation.refresh(c)
+		end
+	end)
+end
+
+-- もとの 体型に もどす
+local function unshape(char: Instance)
+	local k = if char:IsA("Model") then modelScale(char) else 1
+	local function take(x: Instance, name: string): any
+		local v = x:GetAttribute(name)
+		if v ~= nil then
+			x:SetAttribute(name, nil)
+		end
+		return v
+	end
+	for _, d in char:GetDescendants() do
+		if d:IsA("BasePart") then
+			local v = take(d, "HA_OrigSize")
+			if v then
+				d.Size = v * k
+			end
+		elseif d:IsA("Attachment") then
+			local v = take(d, "HA_OrigCF")
+			if v then
+				d.CFrame = CFrame.new(v.Position * k) * v.Rotation
+			end
+		elseif d:IsA("Motor6D") then
+			local c0, c1 = take(d, "HA_OrigC0"), take(d, "HA_OrigC1")
+			if c0 and c1 then
+				d.C0 = CFrame.new(c0.Position * k) * c0.Rotation
+				d.C1 = CFrame.new(c1.Position * k) * c1.Rotation
+			end
+		elseif d:IsA("Humanoid") then
+			local hip, auto = take(d, "HA_OrigHip"), take(d, "HA_OrigAuto")
+			if hip then
+				d.HipHeight = hip * k
+				d.AutomaticScalingEnabled = auto == true
+			end
+		end
+	end
+	Mutation.refresh(char)
 end
 
 -- もとの 体と そうびを かくす（はずした とき もどせる ように 属性に のこす）
@@ -646,6 +817,8 @@ local function costume(m: Model, char: Model, job: string): boolean
 	if not set or not tor then
 		return false
 	end
+	shape(char)
+	local all1 = modelScale(char)
 	local worn = 0
 	for _, t in set:GetChildren() do
 		local key = t:GetAttribute("Part")
@@ -654,9 +827,11 @@ local function costume(m: Model, char: Model, job: string): boolean
 			local orbit = string.match(key, "^Planet(%d)$")
 			local att = if orbit then tor else find(char, { key })
 			if att then
-				local k = fit(att, if orbit then "UpperTorso" else key)
-				if orbit then
-					k = Vector3.one * k.Y
+				local tune = SCALE[bare(key)]
+				local k = all1 * (if tune then tune[1] else 1)
+				local at = off * all1
+				if tune then
+					at = (tune[2] + (off - tune[2]) * tune[1]) * all1
 				end
 				local p = t:Clone()
 				p.Size = t.Size * k
@@ -668,15 +843,16 @@ local function costume(m: Model, char: Model, job: string): boolean
 					p.Name = "HA_Orbit"
 					p:SetAttribute("Phase", i * 2.1)
 					p:SetAttribute("H", h)
-					weld(p, att, CFrame.new(math.cos(i * 2.1) * 2.2, h, math.sin(i * 2.1) * 2.2), "OrbitWeld")
+					weld(p, att, CFrame.new(math.cos(i * 2.1) * 2.2 * k, h * k, math.sin(i * 2.1) * 2.2 * k), "OrbitWeld")
 				else
-					weld(p, att, CFrame.new(off * k))
+					weld(p, att, CFrame.new(at))
 				end
 			end
 		end
 	end
 	-- 1つも つかなかったら 体を かくさない（とうめい人間に しない）
 	if worn == 0 then
+		unshape(char)
 		return false
 	end
 	hideBody(char)
@@ -689,7 +865,7 @@ local function costume(m: Model, char: Model, job: string): boolean
 	return true
 end
 
-function Mutation.clear(char: Instance)
+local function strip(char: Instance)
 	for _, c in char:GetChildren() do
 		if c:IsA("Model") and c.Name == "Mutation" then
 			for _, x in c:GetChildren() do
@@ -718,10 +894,16 @@ function Mutation.clear(char: Instance)
 	end
 end
 
+function Mutation.clear(char: Instance)
+	strip(char)
+	unshape(char)
+end
+
 function Mutation.apply(char: Model, job: string)
-	Mutation.clear(char)
+	strip(char)
 	local fn = Build[job]
 	if not fn then
+		unshape(char)
 		return
 	end
 	local m = Instance.new("Model")

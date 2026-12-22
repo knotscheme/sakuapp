@@ -11,6 +11,7 @@ local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageCon
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local Art = require(Shared:WaitForChild("Art"))
 local Lang = require(Shared:WaitForChild("Lang"))
+local Mutation = require(Shared:WaitForChild("Mutation"))
 
 local Controllers = script.Parent:WaitForChild("Controllers")
 local FX = require(Controllers:WaitForChild("FXController"))
@@ -1033,6 +1034,7 @@ if player.Character then
 end
 
 ----------------------------------------------------------------- はじめ
+Mutation.watch()
 ctx.fx:playBgm("lobby")
 ui:introTitle()
 ctx.cam:setArena("lobby", StageConfig.LobbyCenter, StageConfig.Lobby.Blast)

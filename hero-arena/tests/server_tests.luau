@@ -736,6 +736,76 @@ do
 			r:Destroy()
 		end
 	end
+	-- 体型が ちがう アバターでも、コスチュームは 全員 おなじ 形・おなじ 大きさに なる（手だけ 大きく ならない）
+	do
+		local Mutation = require(game:GetService("ReplicatedStorage").Shared.Mutation)
+		local Pl = game:GetService("Players")
+		local std = Instance.new("HumanoidDescription")
+		local tall = Instance.new("HumanoidDescription")
+		tall.HeightScale, tall.WidthScale, tall.HeadScale, tall.ProportionScale, tall.BodyTypeScale = 1.05, 0.7, 0.95, 1, 1
+		local list: { any } = { { "std", std }, { "tall", tall } }
+		local okD, own = pcall(Pl.GetHumanoidDescriptionFromUserId, Pl, 11694137373)
+		check("real avatar loaded", okD, own)
+		if okD then
+			table.insert(list, { "real", own })
+		end
+		local function snap(m: Model): { [string]: { any } }
+			local t = {}
+			local root = (m :: any).HumanoidRootPart
+			for _, d in (m :: any).Mutation:GetChildren() do
+				if d:IsA("MeshPart") then
+					t[d.Name .. (d:GetAttribute("H") or "")] = { root.CFrame:ToObjectSpace(d.CFrame), d.Size }
+				end
+			end
+			return t
+		end
+		for _, live in { false, true } do
+			local base: any = nil
+			for _, e in list do
+				local r = Pl:CreateHumanoidModelFromDescription(e[2], Enum.HumanoidRigType.R15)
+				local hum = r:FindFirstChildOfClass("Humanoid") :: Humanoid
+				local hip, hand, arm = hum.HipHeight, r.RightHand.Size, r.RightUpperArm.RightElbowRigAttachment.Position
+				r.HumanoidRootPart.Anchored = true
+				if live then
+					r.Parent = workspace
+				end
+				Mutation.apply(r, "beast")
+				if live then
+					task.wait(0.3)
+				end
+				local sn = snap(r)
+				if not base then
+					base = sn
+				else
+					local worst, who = 0, ""
+					for n, v in base do
+						local o = sn[n]
+						local d = if o then (o[1].Position - v[1].Position).Magnitude + (o[2] - v[2]).Magnitude else 99
+						if d > worst then
+							worst, who = d, n
+						end
+					end
+					if live then
+						check("joints settled " .. e[1], Mutation.refresh(r) == 0)
+						-- 画面がわで おくれて とどいた ときも 直せる
+						local at = r.RightUpperArm.RightElbowRigAttachment
+						local keep = at.Position
+						at.Position = keep + Vector3.new(0, 0.3, 0)
+						local n1 = Mutation.refresh(r)
+						at.Position = keep
+						local n2 = Mutation.refresh(r)
+						check("late joint repaired " .. e[1], n1 == 1 and n2 == 1 and Mutation.refresh(r) == 0, n1 .. " " .. n2)
+					end
+					check("same shape " .. e[1] .. (live and " live" or " preview"), worst < 0.03, who .. " " .. worst)
+				end
+				check("same hip " .. e[1], math.abs(hum.HipHeight - 2.006) < 0.01, hum.HipHeight)
+				Mutation.apply(r, "slime")
+				Mutation.clear(r)
+				check("shape restored " .. e[1], math.abs(hum.HipHeight - hip) < 0.01 and (r.RightHand.Size - hand).Magnitude < 0.01 and (r.RightUpperArm.RightElbowRigAttachment.Position - arm).Magnitude < 0.01, hum.HipHeight .. " " .. hip)
+				r:Destroy()
+			end
+		end
+	end
 	-- 保存データの もどし
 	local mg = DataService.migrate({ Coins = 10, Gacha = { Pity = 999, Owned = { j_shadow = 1, fake = 3 }, Equip = { back = "fake" }, Hist = { { id = "m_20", t = 1 }, { id = "zz", t = 2 } } } })
 	check("gacha migrate", mg.Gacha.Pity == GachaConfig.Pity and mg.Gacha.Owned.fake == nil and mg.OwnedJobs.shadow == true and mg.Gacha.Equip.back == nil and #mg.Gacha.Hist == 1, mg.Gacha.Pity)
