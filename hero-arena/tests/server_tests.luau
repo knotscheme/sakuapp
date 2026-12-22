@@ -1046,7 +1046,7 @@ do
 	check("raid seconds left", sl > 0 and sl <= 86400, sl)
 	check("raid same day", RaidConfig.day(1700000000 + sl - 1) == RaidConfig.day(1700000000) and RaidConfig.day(1700000000 + sl + 1) == RaidConfig.day(1700000000) + 1)
 	for _, b in RaidConfig.Bosses do
-		check("raid boss " .. b.Id .. " sane", b.Scale == 2 and b.Weight >= 300 and StageConfig.get(b.Stage) ~= nil and #b.Attacks >= 3)
+		check("raid boss " .. b.Id .. " sane", b.Scale == 2.4 and b.Weight >= 300 and StageConfig.get(b.Stage) ~= nil and #b.Attacks >= 3)
 		for _, k in b.Attacks do
 			check("raid attack " .. k, RaidConfig.Attacks[k] ~= nil)
 		end
@@ -1101,7 +1101,28 @@ do
 	check("raid team of 4", heroes == 4 and allies == 3, heroes)
 	check("raid boss hp", boss.raidBoss.maxHp == RaidConfig.maxHp(RaidConfig.get("gigarock"), 1) and boss.team == "boss")
 	local bossRig = boss.player.Character
-	check("raid boss 2x size", bossRig and math.abs(bossRig:GetScale() - 2) < 0.01, bossRig and bossRig:GetScale())
+	check("raid boss 2x size", bossRig and math.abs(bossRig:GetScale() - RaidConfig.get("gigarock").Scale) < 0.01, bossRig and bossRig:GetScale())
+	do
+		-- 3体とも ボス せんようの 3D モデルを きて、もとの コスチュームは のこらない
+		local botsR = BotService.new({ fighters = fightersR, folder = folder, clock = clock })
+		for _, bc in RaidConfig.Bosses do
+			local rig = botsR:createBoss(bc)
+			local ch = rig.Character
+			local mm = ch and ch:FindFirstChild("Mutation")
+			local want = game:GetService("ReplicatedStorage").Shared.BossSets:FindFirstChild(bc.Id)
+			local got = 0
+			for _, d in mm and mm:GetDescendants() or {} do
+				if d:IsA("MeshPart") then got += 1 end
+			end
+			check("raid boss model " .. bc.Id, mm and want and mm:GetAttribute("Boss") == bc.Id and got == #want:GetChildren(), got)
+			local lo, hi = math.huge, -math.huge
+			for _, d in mm and mm:GetDescendants() or {} do
+				if d:IsA("MeshPart") then lo, hi = math.min(lo, d.Position.Y - d.Size.Y / 2), math.max(hi, d.Position.Y + d.Size.Y / 2) end
+			end
+			check("raid boss tall " .. bc.Id, hi - lo > 11 and hi - lo < 24, hi - lo)
+			botsR:destroy(rig)
+		end
+	end
 	local ally
 	for _, f in m.fighters do
 		if f.team == "hero" and f.isBot then ally = f end
@@ -1708,6 +1729,75 @@ do
 	task.wait(0.2)
 	check("farm cleanup", farms.active[m] == nil and #sf:GetChildren() == 0 and fa.arena == "lobby")
 	sf:Destroy()
+end
+
+-- むずかしさ
+do
+	local SH = game:GetService("ReplicatedStorage").Shared
+	local DiffConfig = require(SH.Config.DiffConfig)
+	local RaidConfig = require(SH.Config.RaidConfig)
+	local StageConfig = require(SH.Config.StageConfig)
+	local L1, L2, L3 = DiffConfig.List[1], DiffConfig.List[2], DiffConfig.List[3]
+	check("diff id", DiffConfig.id(nil) == 1 and DiffConfig.id(9) == 1 and DiffConfig.id(3) == 3)
+	check("diff harder", L1.Story.FoeDamage < L2.Story.FoeDamage and L2.Story.FoeDamage < L3.Story.FoeDamage and L1.Raid.Hp < L2.Raid.Hp and L2.Raid.Hp < L3.Raid.Hp and L1.Farm.Hp < L2.Farm.Hp and L2.Farm.Hp < L3.Farm.Hp)
+	check("diff pays more", L1.Story.First < L2.Story.First and L2.Story.First < L3.Story.First and L1.Raid.Reward < L2.Raid.Reward and L2.Raid.Reward < L3.Raid.Reward)
+	local DS = require(Services.DataService)
+	local p = DS.migrate({ Story = { beast = 3 }, StoryHard = { beast = 1, zzz = 4 }, StoryVH = { beast = 99 } })
+	check("diff story saved", p.Story.beast == 3 and p.StoryHard.beast == 1 and p.StoryHard.zzz == nil and p.StoryVH.beast == 7)
+	local q = { Story = { beast = 3 }, StoryHard = { beast = 1 }, StoryVH = {} }
+	check("diff open", DiffConfig.storyOpen(q, 1, "beast", 4) and not DiffConfig.storyOpen(q, 1, "beast", 5) and DiffConfig.storyOpen(q, 2, "beast", 2) and not DiffConfig.storyOpen(q, 2, "beast", 3) and DiffConfig.storyOpen(q, 3, "beast", 1) and not DiffConfig.storyOpen(q, 3, "beast", 2) and not DiffConfig.storyOpen(q, 2, "flame", 1))
+	local base = RaidConfig.get("gigarock")
+	local hp0 = base.Hp
+	local vh = DiffConfig.raidBoss(base, 3)
+	check("diff raid boss", vh.Hp > hp0 * 2 and base.Hp == hp0 and vh.Diff == 3 and vh.Cooldown < base.Cooldown and vh.Enrage ~= nil and vh.Id == "gigarock")
+	check("diff raid normal same", DiffConfig.raidBoss(base, 1).Hp == hp0)
+
+	-- 練習部屋
+	local PracticeService = require(Services.PracticeService)
+	local pf = Instance.new("Folder"); pf.Name = "PracBots"; pf.Parent = workspace
+	local pn = RR.fake()
+	local fi = FighterService.new({ net = pn, clock = clock, ping = function() return 0 end })
+	local bo = BotService.new({ fighters = fi, folder = pf, clock = clock })
+	local pr = PracticeService.new({ fighters = fi, bots = bo, clock = clock })
+	local a, b = P(9301), P(9302)
+	local LA, LC2, LS2 = FighterService.lobby()
+	local fa, fb = fi:add(a, "beast", LA, LC2, LS2), fi:add(b, "flame", LA, LC2, LS2)
+	check("practice enter", pr:enter(a) and pr:enter(b) and fa.arena == "practice" and fb.arena == "practice" and pr:count() == 2)
+	check("practice not random", (function() for _, s in StageConfig.List do if s.Id == "practice" then return false end end return StageConfig.get("practice") ~= nil end)())
+	local da, db = pr.who[a].dummy, pr.who[b].dummy
+	T += 20
+	check("practice own dummy", fi:_canHit(fa, da, T) and not fi:_canHit(fb, da, T) and not fi:_canHit(da, fb, T))
+	check("practice pvp", fi:_canHit(fa, fb, T) and fi:_canHit(fb, fa, T))
+	pr:tick()
+	check("practice meter max", fa.meter == JobConfig.Ult.Max)
+	pr:set(a, "max", 2)
+	pr:tick()
+	check("practice meter normal", fa.meter == 0)
+	check("practice pct", pr:set(a, "pct", 3) and da.pct == 100 and not pr:set(a, "pct", nil) and not pr:set(a, "zzz", 1))
+	da.pct = 130; da.lastHitAt = T
+	pr:tick()
+	check("practice pct stays in combo", da.pct == 130)
+	T += 3
+	pr:tick()
+	check("practice pct back", da.pct == 100)
+	pr:set(a, "mode", 2)
+	pr:tick()
+	check("practice guard", da.guard == true)
+	pr:set(a, "mode", 1)
+	check("practice guard off", not da.guard)
+	pr:set(a, "mode", 3)
+	T += 3
+	pr:tick()
+	check("practice jump", pr.who[a].jumpAt > T and da.player.Character:FindFirstChildOfClass("Humanoid").Jump, pr.who[a].jumpAt)
+	pr:set(a, "mode", 4)
+	check("practice fight", pr.who[a].bot.ai == "fighter")
+	pr:set(a, "reset")
+	local r = fi:rootOf(da)
+	check("practice dummy inside", r and math.abs(r.Position.X - pr.center.X) < 65, r and r.Position)
+	check("practice leave", pr:leave(a) and fa.arena == "lobby" and not pr:has(a) and pr:count() == 1 and #pf:GetChildren() == 1)
+	pr:drop(b)
+	check("practice drop", pr:count() == 0 and #pf:GetChildren() == 0)
+	pf:Destroy()
 end
 
 table.insert(L, 1, ("fails=%d"):format(fails))

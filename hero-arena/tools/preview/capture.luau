@@ -12,9 +12,11 @@ local FX, Pose, MoveFX = __req("FXController"), __req("Pose"), __req("MoveFX")
 local errs = {}
 game:GetService("LogService").MessageOut:Connect(function(m, t) if t == Enum.MessageType.MessageError or t == Enum.MessageType.MessageWarning then table.insert(errs, m) end end)
 local fx = FX.new()
+local RaidFX, RaidConfig = __req("RaidFX"), require(Shared.Config.RaidConfig) -- ジョブに ボスの Id を 書くと レイドの わざ
 local LIST = __LIST -- { { ジョブ, { キー }, 高さ } }
 local function capture(JOB, SEQ, AIR)
 errs = {}
+local BOSS = RaidConfig.get(JOB)
 local O = Vector3.new(0, 500, 0)
 local floor = Instance.new("Part"); floor.Anchored = true; floor.Size = Vector3.new(120, 4, 30); floor.CFrame = CFrame.new(O - Vector3.new(0, 2, 0)); floor.Parent = workspace
 local function mk(job, x, f, y)
@@ -27,7 +29,12 @@ local function mk(job, x, f, y)
 	root.Anchored = true
 	local h = r.Humanoid.HipHeight + root.Size.Y / 2
 	r:PivotTo(CFrame.lookAt(O + Vector3.new(x, h + (y or 0), 0), O + Vector3.new(x + f, h + (y or 0), 0)))
-	if job then Mutation.apply(r, job, SEQ[1] == "ult") end
+	if job and BOSS then
+		Mutation.apply(r, BOSS.Job, true, BOSS.Id)
+		r:ScaleTo(BOSS.Scale)
+		local h2 = r.Humanoid.HipHeight + r.HumanoidRootPart.Size.Y / 2
+		r:PivotTo(CFrame.lookAt(O + Vector3.new(-5, h2, 0), O + Vector3.new(0, h2, 0)))
+	elseif job then Mutation.apply(r, job, SEQ[1] == "ult") end
 	return r
 end
 local A = mk(JOB, -3, 1, AIR)
@@ -125,6 +132,7 @@ local function rec(t)
 	end
 	for _, d in V:GetDescendants() do if d:IsA("BasePart") then add(d, 2) end end
 	for _, d in fx.folder:GetDescendants() do if d:IsA("BasePart") then add(d, 0) end end
+	if BOSS then for _, d in RaidFX.folder():GetDescendants() do if d:IsA("BasePart") then add(d, 0) end end end
 	table.insert(frames, fr)
 end
 local hz = RunService.Heartbeat
@@ -143,7 +151,20 @@ local function move(m, v, dt)
 end
 -- 待機の しせいが ある タイプは、さきに 待機（と いどう）を 見せる
 local plan, T = {}, (Mutation.IDLE[JOB] and SEQ[1] == "attack") and 1.1 or 0.12
-for _, key in SEQ do
+for _, atk in BOSS and SEQ or {} do
+	local bx, gy, z = -5, O.Y, {}
+	if atk == "swipe" then z = { { s = "band", x0 = bx, x1 = bx + 13, y0 = gy, y1 = gy + 9 } }
+	elseif atk == "slam" then z = { { s = "band", x0 = bx - 12, x1 = bx + 12, y0 = gy, y1 = gy + 5 } }
+	elseif atk == "wave" then z = { { s = "band", x0 = -30, x1 = 30, y0 = gy, y1 = gy + 3.2 } }
+	elseif atk == "breath" then z = { { s = "band", x0 = bx + 2, x1 = bx + 30, y0 = gy, y1 = gy + 7 } }
+	elseif atk == "laser" then z = { { s = "band", x0 = bx + 3, x1 = 40, y0 = gy + 0.5, y1 = gy + 4.1 } }
+	else for _, x in { -14, 2, 9 } do table.insert(z, { s = "col", x0 = x - 4, x1 = x + 4, y0 = gy, y1 = gy + 30 }) end end
+	local info = { atk = atk, zones = z, dur = 0.9, z = 0, gy = gy, boss = BOSS.Id }
+	task.delay(T, RaidFX.warn, info, A)
+	task.delay(T + 0.9, RaidFX.impact, info, A)
+	T += 1.8
+end
+for _, key in BOSS and {} or SEQ do
 	local mv = JobConfig.move(JOB, key)
 	table.insert(plan, { t = T, key = key, mv = mv, hits = {} })
 	T += JobConfig.total(mv) + (#SEQ > 1 and 0.0 or 0)
@@ -231,7 +252,7 @@ while true do
 	-- ゲームでは アニメーターが 毎コマ 上がきする ので、その かわり
 	for _, m in { A, V } do for _, j in rigs[m].order do j.j.Transform = CFrame.identity end end
 	if JOB then
-		Pose.idle(A, JOB)
+		Pose.idle(A, BOSS and BOSS.Job or JOB)
 		local it = Pose._idlers[A]
 		if it and not cur and t > 0.6 then it.mv = 1 end
 	end

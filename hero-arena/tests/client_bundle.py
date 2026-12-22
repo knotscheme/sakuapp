@@ -2,7 +2,7 @@
 LocalPlayer は 偽物に おきかえる。使い方: python3 tests/client_bundle.py tests/client_tests.luau > build/client_bundle.luau"""
 import os, re, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'client', 'Controllers')
-mods = ['Style', 'PoseKeys', 'PoseTypes', 'Pose', 'MoveFX', 'RichFX', 'UltShow', 'RaidFX', 'RaidUI', 'FarmUI', 'SlimeFX', 'FXController', 'CameraController', 'GachaUI', 'UIController', 'FighterController']
+mods = ['Style', 'PoseKeys', 'PoseTypes', 'Pose', 'MoveFX', 'RichFX', 'UltShow', 'RaidFX', 'RaidUI', 'FarmUI', 'PracticeUI', 'SlimeFX', 'FXController', 'CameraController', 'GachaUI', 'UIController', 'FighterController']
 out = ['local __M, __C = {}, {}', 'local function __noop(...) end',
        'local function __req(n) if __C[n] == nil then __C[n] = __M[n]() end return __C[n] end',
        'local __PG = Instance.new("Folder"); __PG.Name = "PlayerGui"; __PG.Parent = workspace',

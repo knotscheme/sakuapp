@@ -193,6 +193,18 @@ StageConfig.Lobby = {
 
 StageConfig.LobbyCenter = Vector3.new(0, 60, 0)
 
+-- 練習部屋（ランダムの ステージ えらびには 出ない）
+StageConfig.Practice = {
+	Id = "practice",
+	Name = "練習部屋",
+	Main = { W = 130, H = 6 },
+	Soft = { { X = -40, Y = 12, W = 16 }, { X = 40, Y = 12, W = 16 }, { X = 0, Y = 22, W = 16 } },
+	Blast = { X = 125, Top = 100, Bottom = -45 },
+	Spawns = { Vector2.new(-10, 6), Vector2.new(10, 6), Vector2.new(-32, 6), Vector2.new(32, 6) },
+	Theme = "practice",
+}
+StageConfig.PracticeCenter = Vector3.new(-900, 60, 0)
+
 -- しあい会場 i の 中心（ロビーと かさならない よう 横に ならべる）
 function StageConfig.arenaCenter(i: number): Vector3
 	return Vector3.new(600 * i, 60, 0)
@@ -203,6 +215,7 @@ for _, s in StageConfig.List do
 	byId[s.Id] = s :: any
 end
 byId.lobby = StageConfig.Lobby :: any
+byId.practice = StageConfig.Practice :: any
 
 function StageConfig.get(id: string): Stage?
 	return byId[id]

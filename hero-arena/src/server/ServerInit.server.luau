@@ -8,6 +8,7 @@ local DataStoreService = game:GetService("DataStoreService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local StoryConfig = require(Shared:WaitForChild("Config"):WaitForChild("StoryConfig"))
+local DiffConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiffConfig"))
 local QuestConfig = require(Shared:WaitForChild("Config"):WaitForChild("QuestConfig"))
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
@@ -27,6 +28,7 @@ local RoomService = require(Services:WaitForChild("RoomService"))
 local GachaService = require(Services:WaitForChild("GachaService"))
 local RaidService = require(Services:WaitForChild("RaidService"))
 local FarmService = require(Services:WaitForChild("FarmService"))
+local PracticeService = require(Services:WaitForChild("PracticeService"))
 local PassService = require(Services:WaitForChild("PassService"))
 local RankService = require(Services:WaitForChild("RankService"))
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
@@ -126,12 +128,14 @@ match = MatchService.new({
 		local won = rank[1] ~= nil and rank[1].player == plr and not rank[1].out
 		local res = { chapter = st.chapter, stage = st.stage, won = won, first = false, coins = 0, unlock = nil, line = sd and sd.Win or "" }
 		if won and p and c then
-			local prev = p.Story[c.Id] or 0
+			local diff = DiffConfig.id(st.diff)
+			local prog = p[DiffConfig.StoryKey[diff]]
+			local prev = prog[c.Id] or 0
 			if st.stage > prev then
-				p.Story[c.Id] = st.stage
+				prog[c.Id] = st.stage
 				res.first = true
-				res.coins += StoryConfig.Reward.First
-				local bonus = c.Bonus and c.Bonus[st.stage]
+				res.coins += DiffConfig.get(diff).Story.First
+				local bonus = diff == 1 and c.Bonus and c.Bonus[st.stage]
 				if bonus then
 					res.coins += bonus
 					res.bonus = bonus
@@ -144,7 +148,7 @@ match = MatchService.new({
 				end
 				p.Coins += res.coins
 				data:markDirty(plr)
-				net:fire(plr, "ProfileChanged", { Coins = p.Coins, OwnedJobs = p.OwnedJobs, Story = p.Story })
+				net:fire(plr, "ProfileChanged", { Coins = p.Coins, OwnedJobs = p.OwnedJobs, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH })
 			end
 		end
 		return res
@@ -200,9 +204,9 @@ rooms = RoomService.new({
 			match:leaveQueue(plr)
 		end
 		if room.Kind == "raid" then
-			return raids:start(room.Members, nil, room.Id) ~= nil
+			return raids:start(room.Members, nil, room.Id, room.Diff) ~= nil
 		elseif room.Kind == "farm" then
-			return farms:start(room.Members, room.Id) ~= nil
+			return farms:start(room.Members, room.Id, room.Diff) ~= nil
 		end
 		-- へや番号 = しあい会場の 番号
 		local m = match:start(room.Members, { slot = room.Id, stageId = room.StageId, size = room.Max, bots = room.Bots, roomId = room.Id })
@@ -212,6 +216,7 @@ rooms = RoomService.new({
 
 raids = RaidService.new({ net = net, fighters = fighters, match = match, data = data })
 farms = FarmService.new({ net = net, fighters = fighters, match = match, data = data })
+local practice = PracticeService.new({ fighters = fighters, bots = bots, stages = stages })
 
 -- ロビーの レイドゲートの 看板に きょうの ボスの 顔
 task.spawn(function()
@@ -348,7 +353,7 @@ local function setupCharacter(plr: Player, char: Model)
 end
 
 local function profileView(p: any)
-	return { Coins = p.Coins, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank }
+	return { Coins = p.Coins, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank }
 end
 
 -- ゲームパス：買ったら すぐ、もっている人は 入ったときに 見た目を わたす
@@ -492,6 +497,7 @@ Players.PlayerRemoving:Connect(function(plr)
 	raids:leave(plr)
 	farms:leave(plr)
 	rooms:leave(plr, true)
+	practice:drop(plr)
 	match:leave(plr)
 	fighters:remove(plr)
 	net:forget(plr)
@@ -536,7 +542,7 @@ net:on("SelectJob", function(plr, id: string)
 	if not JobConfig.get(id) or not p.OwnedJobs[id] then
 		return { ok = false, err = "BAD_JOB" }
 	end
-	if f.arena ~= LOBBY then
+	if f.arena ~= LOBBY and not practice:has(plr) then
 		return { ok = false, err = "IN_MATCH" }
 	end
 	applyJob(plr, p, f, id)
@@ -567,7 +573,7 @@ end)
 
 ----------------------------------------------------------------- ストーリー
 local STORY_SLOT0 = 10 -- ストーリー用の 会場（へやの 会場と かぶらない）
-net:on("StoryStart", function(plr, chapterId: string, n: number)
+net:on("StoryStart", function(plr, chapterId: string, n: number, diffId: number?)
 	local p = data:get(plr)
 	local f = fighters:get(plr)
 	if not p or not f then
@@ -582,7 +588,9 @@ net:on("StoryStart", function(plr, chapterId: string, n: number)
 	if c.Gacha and not p.OwnedJobs[c.Id] then
 		return { ok = false, err = "CHAPTER_LOCKED" }
 	end
-	if (p.Story[c.Id] or 0) + 1 < n then
+	local diff = DiffConfig.id(diffId)
+	local D = DiffConfig.get(diff).Story
+	if not DiffConfig.storyOpen(p, diff, c.Id, n) then
 		return { ok = false, err = "STAGE_LOCKED" }
 	end
 	if f.arena ~= LOBBY or match:matchOf(plr) then
@@ -614,8 +622,8 @@ net:on("StoryStart", function(plr, chapterId: string, n: number)
 		local nm = jc and jc.Name or fo.Job
 		table.insert(foes, {
 			Job = fo.Job,
-			Skill = math.max(0.04, fo.Skill * (StoryConfig.FoeSkill or 1)),
-			Stocks = math.min(fo.Stocks, StoryConfig.FoeStocks or fo.Stocks),
+			Skill = math.clamp(fo.Skill * D.SkillMul + D.SkillAdd, 0.04, 1),
+			Stocks = diff == 1 and math.min(fo.Stocks, D.FoeStocks) or math.min(3, math.max(fo.Stocks, D.FoeStocks - (fo.Boss and 0 or 1))),
 			Boss = fo.Boss,
 			Name = fo.Boss and nm or (nm .. "兵"),
 		})
@@ -625,13 +633,14 @@ net:on("StoryStart", function(plr, chapterId: string, n: number)
 		stageId = st.Stage,
 		size = 1 + #foes,
 		foes = foes,
-		playerStocks = StoryConfig.PlayerStocks,
-		foeDamage = StoryConfig.FoeDamage,
-		foeLaunch = StoryConfig.FoeLaunch,
-		playerLaunch = StoryConfig.PlayerLaunch,
+		playerStocks = D.PlayerStocks,
+		foeDamage = D.FoeDamage,
+		foeLaunch = D.FoeLaunch,
+		playerLaunch = D.PlayerLaunch,
 		time = StoryConfig.Time,
 		title = ("%s %d. %s"):format(c.Title, n, st.Title),
-		story = { chapter = c.Id, stage = n, player = plr },
+		story = { chapter = c.Id, stage = n, player = plr, diff = diff },
+		diff = diff,
 	})
 	if not m then
 		return { ok = false, err = "FULL" }
@@ -651,23 +660,29 @@ end
 net:on("GetRooms", function()
 	return { ok = true, rooms = rooms:list() }
 end)
-net:on("RoomCreate", roomCall(function(plr, id, stageId, max, useBots)
+net:on("RoomCreate", roomCall(function(plr, id, stageId, max, useBots, diff)
 	raids:leave(plr)
 	farms:leave(plr)
 	match:leaveQueue(plr)
-	return rooms:create(plr, id, stageId, max, useBots)
+	return rooms:create(plr, id, stageId, max, useBots, diff)
 end))
 net:on("RoomJoin", roomCall(function(plr, id)
 	raids:leave(plr)
 	farms:leave(plr)
 	match:leaveQueue(plr)
-	return rooms:join(plr, id)
+	local ok, err = rooms:join(plr, id)
+	if ok then
+		practice:leave(plr) -- 練習中に 招待で 入った
+	end
+	return ok, err
 end))
 -- よべる 人の 一覧（いま なにを しているか）
 local function personState(q: Player): string
 	local f = fighters:get(q)
 	if not f then
 		return "loading"
+	elseif practice:has(q) then
+		return "practice"
 	elseif f.arena ~= LOBBY or match:matchOf(q) then
 		return "match"
 	end
@@ -691,7 +706,7 @@ end)
 net:on("RoomInvite", roomCall(function(plr, id)
 	return rooms:invite(plr, Players:GetPlayerByUserId(id), os.clock(), function(q)
 		local s = personState(q)
-		return s == "free" or s == "room"
+		return s == "free" or s == "room" or s == "practice"
 	end)
 end))
 net:on("RoomLeave", roomCall(function(plr)
@@ -724,6 +739,33 @@ net:on("QuickPlay", function(plr, on: boolean)
 	farms:leave(plr)
 	local ok, err = match:join(plr)
 	return { ok = ok, err = err, inQueue = ok }
+end)
+
+----------------------------------------------------------------- 練習部屋（いつでも 入れる）
+net:on("Practice", function(plr, on: boolean)
+	local f = fighters:get(plr)
+	if not f then
+		return { ok = false, err = "LOADING" }
+	end
+	if not on then
+		return { ok = practice:leave(plr) }
+	end
+	if practice:has(plr) then
+		return { ok = true }
+	end
+	if f.arena ~= LOBBY or match:matchOf(plr) then
+		return { ok = false, err = "IN_MATCH" }
+	end
+	rooms:leave(plr, true)
+	raids:leave(plr)
+	farms:leave(plr)
+	match:leaveQueue(plr)
+	local ok, err = practice:enter(plr)
+	return { ok = ok, err = err }
+end)
+net:on("PracticeSet", function(plr, act: string, n: number?)
+	local ok, err = practice:set(plr, act, n)
+	return { ok = ok, err = err }
 end)
 
 ----------------------------------------------------------------- ランク戦
@@ -1058,6 +1100,9 @@ net:on("QuitMatch", function(plr)
 	if not fighters:get(plr) then
 		return { ok = false, err = "LOADING" }
 	end
+	if practice:leave(plr) then
+		return { ok = true }
+	end
 	local ok = match:quit(plr)
 	return { ok = ok, err = (not ok) and "NOT_IN_MATCH" or nil }
 end)
@@ -1161,6 +1206,11 @@ RunService.Heartbeat:Connect(function(dt)
 	if not okF then
 		stepErrN += 1
 		stepErr = "farm: " .. tostring(eF):sub(1, 150)
+	end
+	local okP, eP = pcall(practice.tick, practice)
+	if not okP then
+		stepErrN += 1
+		stepErr = "practice: " .. tostring(eP):sub(1, 150)
 	end
 	local okM, eM = pcall(match.tick, match)
 	if not okM then

@@ -144,6 +144,7 @@ function MatchService:start(players: { any }, opts: any?): Match?
 		endsAt = now + M.Countdown + (opts.story and (M.StoryIntro or 0) or 0) + (opts.time or M.Time),
 		outOrder = {},
 		roomId = opts.roomId,
+		diff = opts.diff,
 		story = opts.story,
 		raid = opts.raid and { cfg = opts.raid, boss = nil, won = false } or nil,
 		farm = opts.farm and { total = 0, pops = setmetatable({}, { __mode = "k" }), coinsBy = setmetatable({}, { __mode = "k" }) } or nil,
@@ -253,7 +254,7 @@ function MatchService:start(players: { any }, opts: any?): Match?
 		end
 	end
 	if self.net then
-		self.net:fireList(m.humans, "MatchState", { state = "countdown", t = M.Countdown + (opts.story and (M.StoryIntro or 0) or 0), time = opts.time or M.Time, stageId = stage.Id, stageName = opts.title or stage.Name, center = center, slot = slot, story = opts.story ~= nil, chapter = opts.story and opts.story.chapter or nil, raid = opts.raid and opts.raid.Id or nil, farm = opts.farm and true or nil })
+		self.net:fireList(m.humans, "MatchState", { state = "countdown", t = M.Countdown + (opts.story and (M.StoryIntro or 0) or 0), time = opts.time or M.Time, stageId = stage.Id, stageName = opts.title or stage.Name, center = center, slot = slot, story = opts.story ~= nil, chapter = opts.story and opts.story.chapter or nil, raid = opts.raid and opts.raid.Id or nil, farm = opts.farm and true or nil, diff = opts.diff })
 	end
 	self.fighters:markDirty(slot)
 	return m

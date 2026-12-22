@@ -5,6 +5,7 @@
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
+local DiffConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiffConfig"))
 
 local B = GameConfig.Body
 local AT = RaidConfig.Attacks
@@ -113,8 +114,8 @@ function RaidService:_freeSlot(): number?
 end
 
 -- その場で はじめる（テストや へやからも よべる）
-function RaidService:start(players: { any }, bossId: string?, roomId: number?): any
-	local cfg = RaidConfig.get(bossId) or RaidConfig.today(self.now())
+function RaidService:start(players: { any }, bossId: string?, roomId: number?, diff: number?): any
+	local cfg = DiffConfig.raidBoss(RaidConfig.get(bossId) or RaidConfig.today(self.now()), diff)
 	local slot = self:_freeSlot()
 	if not slot then
 		return nil
@@ -127,6 +128,7 @@ function RaidService:start(players: { any }, bossId: string?, roomId: number?): 
 		time = RaidConfig.Time,
 		title = ("レイド：%s"):format(cfg.Name),
 		raid = cfg,
+		diff = cfg.Diff,
 		roomId = roomId,
 	})
 	if not m then
@@ -137,6 +139,7 @@ function RaidService:start(players: { any }, bossId: string?, roomId: number?): 
 		m = m,
 		cfg = cfg,
 		boss = boss,
+		mul = DiffConfig.get(cfg.Diff).Raid,
 		nextAt = (m.startAt or self.clock()) + 2.2,
 		pending = {},
 		last = nil,
@@ -368,7 +371,7 @@ end
 function RaidService:_telegraph(st: any, kind: string, now: number, bp: Vector3): number
 	local f = st.boss
 	local a = AT[kind]
-	local warnT = a.Warn * (f.raidBoss.enraged and 0.85 or 1)
+	local warnT = a.Warn * (f.raidBoss.enraged and 0.85 or 1) * st.mul.Warn
 	local zones = self:_zones(st, kind, bp)
 	table.insert(st.pending, { t = now + warnT, kind = kind, zones = zones })
 	f.busyUntil = now + warnT + 0.35
@@ -397,7 +400,7 @@ RaidService.inZone = inZone
 function RaidService:_resolve(st: any, e: any, now: number)
 	local f = st.boss
 	local a = AT[e.kind] or AT.laser
-	local mv = { Damage = a.Damage, Base = a.Base, Growth = a.Growth, Angle = a.Angle, Heavy = true, Fx = "raid_" .. e.kind }
+	local mv = { Damage = a.Damage * st.mul.Damage, Base = a.Base, Growth = a.Growth, Angle = a.Angle, Heavy = true, Fx = "raid_" .. e.kind }
 	if self.net then
 		self.net:fireList(self.fighters:viewers(f.arena), "RaidFx", { kind = "impact", atk = e.kind, zones = e.zones, id = f.id, boss = st.cfg.Id, z = f.center.Z, gy = f.center.Y })
 	end
@@ -441,6 +444,11 @@ function RaidService:reward(m: any, heroes: { any }): { [any]: any }
 			if won then
 				res.coins += R.Clear
 			end
+			-- むずかしいほど ほうびが ふえる（1日 1回の ボーナスは おなじ）
+			local rm = DiffConfig.get(cfg.Diff).Raid.Reward
+			res.coins = math.floor(res.coins * rm + 0.5)
+			res.medals = math.floor(res.medals * rm + 0.5)
+			res.diff = cfg.Diff
 			local p = self.data and self.data:get(f.player)
 			if p then
 				local rs = p.Raid

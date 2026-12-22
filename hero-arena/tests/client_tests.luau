@@ -541,6 +541,28 @@ if ui then
 		for _ = 1, 4 do ui:_talkNext() end
 		ui:closeAll()
 	end)
+	try("story difficulty", function()
+		ui:setStory({ beast = 3 }, { beast = 1 }, {})
+		ui:openStory()
+		ui:_showChapter("beast")
+		assert(ui:_stageOpen("beast", 4), "normal 4")
+		ui.storyDiff = 2
+		assert(ui:_stageOpen("beast", 2) and not ui:_stageOpen("beast", 5), "hard lock")
+		assert(ui:_lockText("beast", 5) ~= "", "lock text")
+		ui.storyDiff = 1
+		ui:setStory({ beast = 3 }, {}, {})
+		ui:closeAll()
+	end)
+	try("practice ui", function()
+		ui:setMode("match")
+		ui:setPractice(true)
+		assert(ui.practice.root.Visible and not ui.timer.Visible and ui.quitBtn.Visible, "practice hud")
+		ui.practice:hit(8); ui.practice:hit(9)
+		assert(ui.practice.hits == 2 and ui.practice.bestDmg == 17, "record")
+		ui:setMode("lobby")
+		assert(not ui.practice.root.Visible and not ui.practice.on, "practice stays")
+		ui:setGatePrompt(-4); assert(ui.gatePrompt.Visible and ui.gateKind == "practice"); ui:setGatePrompt(nil)
+	end)
 	try("big/notice/feed", function()
 		ui:bigText("FIGHT!"); ui:notice("hello"); ui:error("NO_COINS")
 		ui:feedKO({ name = "A", byName = "B" }); ui:feedKO({ name = "A" })
@@ -1045,12 +1067,17 @@ if cctx then
 		for _, atk in { "swipe", "slam", "wave", "rockrain", "icespike", "breath", "laser", "laser2", "missile" } do
 			local zones = { { x0 = -6, x1 = 6, y0 = 58, y1 = 70, s = (atk == "rockrain" or atk == "missile" or atk == "icespike") and "col" or "band" } }
 			RaidFX.warn({ atk = atk, zones = zones, dur = 0.5, z = 0, gy = 60, boss = "gigarock" }, boss)
-			RaidFX.impact({ atk = atk, zones = zones, z = 0, gy = 60, boss = "gigaice" }, boss)
+			for _, who in { "gigarock", "gigaice", "nullmech" } do
+				RaidFX.impact({ atk = atk, zones = zones, z = 0, gy = 60, boss = who }, boss)
+			end
+			task.wait(0.3)
 		end
 		assert(#RaidFX.folder():GetChildren() > n0, "no raid fx parts")
 		RaidFX.enrage(boss, "nullmech")
 		assert(boss:FindFirstChild("RaidRage") ~= nil, "no enrage glow")
-		RaidFX.down(boss, "nullmech")
+		for _, who in { "gigarock", "gigaice", "nullmech" } do
+			RaidFX.down(boss, who)
+		end
 		RaidFX.dmg(Vector3.new(0, 62, 0), 14, true)
 		H.RaidFx({ kind = "warn", atk = "laser", zones = { { x0 = 0, x1 = 30, y0 = 60.4, y1 = 64, s = "band" } }, dur = 0.4, id = -50, z = 0, gy = 60, boss = "nullmech" })
 		H.RaidFx({ kind = "impact", atk = "laser", zones = { { x0 = 0, x1 = 30, y0 = 60.4, y1 = 64, s = "band" } }, id = -50, z = 0, gy = 60, boss = "nullmech" })

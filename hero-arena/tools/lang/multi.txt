@@ -246,3 +246,24 @@ OKを押すとロビーにもどります || Pulsa OK para volver al vestíbulo 
 送った！ || ¡Enviado! || Enviado! || Terkirim! || 보냈어요! || 已送出！ || 已发送！ || ส่งแล้ว! || Envoyé ! || Gesendet! || Отправлено! || Gönderildi!
 鉄の工場 || Fábrica de acero || Fábrica de aço || Pabrik Baja || 강철 공장 || 鋼鐵工廠 || 钢铁工厂 || โรงงานเหล็ก || Usine d'acier || Stahlfabrik || Стальной завод || Çelik Fabrikası
 雷の発電所 || Central del trueno || Usina do trovão || Pembangkit Petir || 번개 발전소 || 雷電發電廠 || 雷电发电厂 || โรงไฟฟ้าสายฟ้า || Centrale de la foudre || Donnerkraftwerk || Грозовая электростанция || Şimşek Santrali
+%dヒット ・ %d%% ダメージ || %d golpes ・ %d%% de daño || %d acertos ・ %d%% de dano || %d hit ・ %d%% damage || %d히트 ・ %d%% 대미지 || %d連擊 ・ %d%% 傷害 || %d连击 ・ %d%% 伤害 || %d ฮิต ・ ดาเมจ %d%% || %d coups ・ %d%% de dégâts || %d Treffer ・ %d%% Schaden || %d ударов ・ %d%% урона || %d vuruş ・ %d%% hasar
+最高 %dヒット ・ %d%% || Mejor: %d golpes ・ %d%% || Recorde: %d acertos ・ %d%% || Terbaik: %d hit ・ %d%% || 최고 %d히트 ・ %d%% || 最高 %d連擊 ・ %d%% || 最高 %d连击 ・ %d%% || สูงสุด %d ฮิต ・ %d%% || Record : %d coups ・ %d%% || Rekord: %d Treffer ・ %d%% || Рекорд: %d ударов ・ %d%% || En iyi: %d vuruş ・ %d%%
+いつもMAX || Siempre MAX || Sempre MAX || Selalu MAX || 항상 MAX || 永遠MAX || 始终MAX || MAX ตลอด || Toujours MAX || Immer MAX || Всегда MAX || Hep MAX
+ふつう || Normal || Normal || Normal || 보통 || 一般 || 普通 || ปกติ || Normal || Normal || Обычно || Normal
+むずかしさ：%s || Dificultad: %s || Dificuldade: %s || Kesulitan: %s || 난이도: %s || 難度：%s || 难度：%s || ความยาก: %s || Difficulté : %s || Schwierigkeit: %s || Сложность: %s || Zorluk: %s
+やり直す || Reiniciar || Reiniciar || Ulang || 다시 하기 || 重來 || 重来 || เริ่มใหม่ || Recommencer || Neustart || Заново || Sıfırla
+ガード || Guardia || Guarda || Tahan || 가드 || 防禦 || 防御 || ป้องกัน || Garde || Block || Блок || Savunma
+ジャンプ || Salto || Pulo || Lompat || 점프 || 跳躍 || 跳跃 || กระโดด || Saut || Sprung || Прыжок || Zıplama
+ハード || Difícil || Difícil || Sulit || 하드 || 困難 || 困难 || ยาก || Difficile || Schwer || Сложно || Zor
+ベリーハード || Muy difícil || Muito difícil || Sangat Sulit || 베리 하드 || 超困難 || 超困难 || ยากมาก || Très difficile || Sehr schwer || Очень сложно || Çok Zor
+ロビーへ || Al lobby || Ao lobby || Ke lobi || 로비로 || 回大廳 || 回大厅 || ไปล็อบบี้ || Au lobby || Zur Lobby || В лобби || Lobiye
+人形のダメージ || Daño del muñeco || Dano do boneco || Damage boneka || 인형 대미지 || 人偶傷害 || 人偶伤害 || ดาเมจหุ่น || Dégâts du mannequin || Puppen-Schaden || Урон манекена || Kukla hasarı
+人形の動き || Acción del muñeco || Ação do boneco || Aksi boneka || 인형 동작 || 人偶動作 || 人偶动作 || ท่าหุ่น || Action du mannequin || Puppen-Aktion || Действие манекена || Kukla hareketi
+人形を攻撃してコンボを練習しよう || ¡Golpea al muñeco para practicar combos! || Bata no boneco para treinar combos! || Pukul boneka untuk latihan kombo! || 인형을 때려 콤보를 연습하자! || 攻擊人偶練習連擊吧！ || 攻击人偶练习连击吧！ || โจมตีหุ่นเพื่อฝึกคอมโบ! || Frappe le mannequin pour t'entraîner aux combos ! || Schlag die Puppe und übe Combos! || Бей манекен и тренируй комбо! || Kombo çalışmak için kuklaya vur!
+先に「%s」でこのステージをクリアしよう || Primero supera esta fase en %s || Primeiro vença esta fase no %s || Selesaikan stage ini di %s dulu || 먼저 %s에서 이 스테이지를 클리어하자 || 先在「%s」通過這關吧 || 先在「%s」通过这关吧 || ผ่านด่านนี้ในระดับ %s ก่อน || Termine d'abord ce niveau en %s || Schaffe diese Stufe zuerst auf %s || Сначала пройди этап на уровне: %s || Önce bu bölümü %s modunda geç
+初めてのクリアで +%d コイン || Primera victoria: +%d monedas || Primeira vitória: +%d moedas || Selesai pertama: +%d koin || 첫 클리어 시 +%d 코인 || 首次通關 +%d 金幣 || 首次通关 +%d 金币 || ผ่านครั้งแรก +%d เหรียญ || Première victoire : +%d pièces || Erster Sieg: +%d Münzen || Первая победа: +%d монет || İlk geçiş: +%d jeton
+戦う || Pelear || Lutar || Bertarung || 싸우기 || 戰鬥 || 战斗 || ต่อสู้ || Combat || Kämpfen || Бой || Dövüş
+立つ || Quieto || Parado || Diam || 서기 || 站立 || 站立 || ยืน || Immobile || Stehen || Стоит || Dur
+練習メニュー || Menú de práctica || Menu de treino || Menu Latihan || 연습 메뉴 || 練習選單 || 练习菜单 || เมนูฝึก || Menu d'entraînement || Übungsmenü || Меню тренировки || Antrenman Menüsü
+練習部屋 || Sala de práctica || Sala de treino || Ruang Latihan || 연습방 || 練習室 || 练习室 || ห้องฝึก || Salle d'entraînement || Übungsraum || Тренировка || Antrenman Odası
+練習中 || Practicando || Treinando || Berlatih || 연습 중 || 練習中 || 练习中 || กำลังฝึก || S'entraîne || Übt || Тренируется || Antrenmanda

@@ -73,7 +73,7 @@ local Defs: { [string]: Def } = {
 	GetProfile = { kind = "function", dir = "c2s", args = {}, rate = { 5, 1 } },
 	SelectJob = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 5, 2 } },
 	-- へや：つくる(へや番号, ステージ, 人数, NPCで うめる) / 入る / ぬける / じゅんび / スタート
-	RoomCreate = { kind = "function", dir = "c2s", args = { A.int(1, 12), A.str(16), A.int(2, 4), A.bool() }, rate = { 4, 1 } },
+	RoomCreate = { kind = "function", dir = "c2s", args = { A.int(1, 12), A.str(16), A.int(2, 4), A.bool(), A.opt(A.int(1, 3)) }, rate = { 4, 1 } },
 	RoomJoin = { kind = "function", dir = "c2s", args = { A.int(1, 12) }, rate = { 5, 1 } },
 	RoomPeople = { kind = "function", dir = "c2s", args = {}, rate = { 5, 1 } }, -- よべる 人の 一覧
 	RoomInvite = { kind = "function", dir = "c2s", args = { A.int() }, rate = { 8, 1 } }, -- サーバーに いる 人を へやに よぶ
@@ -89,7 +89,7 @@ local Defs: { [string]: Def } = {
 	TutorialDone = { kind = "function", dir = "c2s", args = {}, rate = { 3, 1 } },
 	DoEmote = { kind = "function", dir = "c2s", args = { A.str(12) }, rate = { 3, 1 } },
 	ClaimQuest = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 5, 1 } },
-	StoryStart = { kind = "function", dir = "c2s", args = { A.str(16), A.int(1, 7) }, rate = { 3, 1 } },
+	StoryStart = { kind = "function", dir = "c2s", args = { A.str(16), A.int(1, 7), A.opt(A.int(1, 3)) }, rate = { 3, 1 } },
 	GachaPull = { kind = "function", dir = "c2s", args = { A.str(8) }, rate = { 4, 1 } },
 	GachaPity = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 3, 1 } },
 	GachaEquip = { kind = "function", dir = "c2s", args = { A.str(8), A.str(16) }, rate = { 6, 2 } },
@@ -121,6 +121,8 @@ local Defs: { [string]: Def } = {
 	ResultsOk = { kind = "event", dir = "c2s", args = {}, rate = { 3, 1 } },
 	-- 観戦を やめて ロビーへ（ストックが なくなった あと）
 	LeaveSpectate = { kind = "event", dir = "c2s", args = {}, rate = { 3, 1 } },
+	Practice = { kind = "function", dir = "c2s", args = { A.bool() }, rate = { 3, 1 } }, -- 練習部屋に 入る・出る
+	PracticeSet = { kind = "function", dir = "c2s", args = { A.str(8), A.opt(A.int(1, 4)) }, rate = { 8, 1 } },
 	QuitMatch = { kind = "function", dir = "c2s", args = {}, rate = { 3, 1 } },
 
 	-- サーバー → クライアント

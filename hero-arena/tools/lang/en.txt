@@ -867,3 +867,24 @@ A / D … 移動　S 長おし … ガード || A / D … Move　Hold S … Guar
 送った！ || Sent!
 鉄の工場 || Steel Factory
 雷の発電所 || Thunder Power Plant
+%dヒット ・ %d%% ダメージ || %d hits ・ %d%% damage
+最高 %dヒット ・ %d%% || Best: %d hits ・ %d%%
+いつもMAX || Always MAX
+ふつう || Normal
+むずかしさ：%s || Difficulty: %s
+やり直す || Reset
+ガード || Guard
+ジャンプ || Jump
+ハード || Hard
+ベリーハード || Very Hard
+ロビーへ || To lobby
+人形のダメージ || Dummy damage
+人形の動き || Dummy action
+人形を攻撃してコンボを練習しよう || Hit the dummy to practice combos!
+先に「%s」でこのステージをクリアしよう || Clear this stage on %s first
+初めてのクリアで +%d コイン || First clear: +%d coins
+戦う || Fight
+立つ || Stand
+練習メニュー || Practice Menu
+練習部屋 || Practice Room
+練習中 || Practicing

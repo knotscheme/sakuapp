@@ -24,5 +24,32 @@ for i, key in { "attack", "side", "attack" } do
 	task.wait(0.8)
 	log("atk", key, ok, why, "pct", dummy.pct, "vel", dr.AssemblyLinearVelocity)
 end
+-- 練習部屋：本物の サーバーの まわりで
+pr.Anchored = false
+log("practice", practice:enter(P), f.arena, "stage", workspace:FindFirstChild("Practice", true) ~= nil)
+practice:set(P, "mode", 3)
+task.wait(1)
+local pd = practice.who[P].dummy
+local top, low = -1e9, 1e9
+for _ = 1, 20 do task.wait(0.1); local y = fighters:rootOf(pd).Position.Y; top = math.max(top, y); low = math.min(low, y) end
+log("practice jump", top - low, "meter", f.meter, "me y", pr.Position.Y)
+practice:set(P, "mode", 1)
+task.wait(1.5)
+practice:set(P, "reset")
+task.wait(0.3)
+log("practice atk", fighters:attack(P, "side", f.facing, 50))
+task.wait(0.7)
+log("practice pct", pd.pct, "guard", pd.guard)
+log("practice leave", practice:leave(P), f.arena)
+-- ベリーハードの レイドと スライム
+local m = raids:start({ P }, "gigarock", nil, 3)
+log("raid vh hp", m and m.raid.boss.raidBoss.maxHp, "enrage", m and m.raid.cfg.Enrage)
+task.wait(9)
+log("raid state", m and m.state, "err", stepErrN, stepErr)
+match:quit(P)
+task.wait(0.5)
+local m2 = farms:start({ P }, nil, 3)
+task.wait(7)
+log("farm vh", m2 and m2.state, "diff", m2 and m2.diff, "err", stepErrN, stepErr)
 for _, e in __logErr do log("ERR", e:sub(1, 300)) end
 return table.concat(out, "\n")

@@ -23,7 +23,6 @@ export type Boss = {
 	Cooldown: number,
 	Enrage: number?, -- HP が この わりあいを きると ぼうそう
 	Color: Color3,
-	Tint: Color3?,
 }
 
 RaidConfig.Bosses = {
@@ -35,7 +34,7 @@ RaidConfig.Bosses = {
 		Stage = "mine",
 		Hp = 520,
 		HpPerHuman = 230,
-		Scale = 2,
+		Scale = 2.4,
 		Weight = 420,
 		Speed = 7,
 		Gimmick = "空から岩が落ちてくる！ 赤い丸からにげよう",
@@ -51,7 +50,7 @@ RaidConfig.Bosses = {
 		Stage = "roof",
 		Hp = 480,
 		HpPerHuman = 220,
-		Scale = 2,
+		Scale = 2.4,
 		Weight = 420,
 		Speed = 8,
 		Gimmick = "足もとから氷のトゲ！ 赤い地面からはなれよう",
@@ -67,7 +66,7 @@ RaidConfig.Bosses = {
 		Stage = "lab",
 		Hp = 600,
 		HpPerHuman = 260,
-		Scale = 2,
+		Scale = 2.4,
 		Weight = 420,
 		Speed = 7.5,
 		Gimmick = "HPが半分で暴走！ レーザーはジャンプでよけよう",
@@ -75,7 +74,6 @@ RaidConfig.Bosses = {
 		Cooldown = 2.6,
 		Enrage = 0.5,
 		Color = Color3.fromRGB(255, 70, 90),
-		Tint = Color3.fromRGB(70, 75, 95),
 	},
 }
 

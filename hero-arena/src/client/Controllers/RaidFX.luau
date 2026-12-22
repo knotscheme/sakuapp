@@ -5,6 +5,9 @@ local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
 
 local Pose = require(script.Parent:WaitForChild("Pose"))
+local MoveFX: any = require(script.Parent:WaitForChild("MoveFX"))
+local _ = require(script.Parent:WaitForChild("RichFX")) -- MoveFX._r（作りこんだ エフェクトの 部品）を つかえる ように する
+local H, K = MoveFX._h, MoveFX._r
 
 local RaidFX = {}
 
@@ -92,6 +95,57 @@ local function dust(at: Vector3, color: Color3, n: number)
 	Debris:AddItem(p, 2)
 end
 
+-- つめたい いき（やわらかい けむりの つぶ。前へ ながれる）
+local function mist(at: Vector3, f: number, color: Color3, size: number)
+	local p = part(Vector3.new(0.2, size, 0.2), CFrame.new(at), color)
+	p.Transparency = 1
+	local em = Instance.new("ParticleEmitter")
+	em.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	em.Color = ColorSequence.new(color)
+	em.LightEmission = 0.4
+	em.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 1) })
+	em.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, size * 0.6), NumberSequenceKeypoint.new(1, size * 1.5) })
+	em.Speed = NumberRange.new(14, 26)
+	em.Lifetime = NumberRange.new(0.4, 0.75)
+	em.SpreadAngle = Vector2.new(12, 12)
+	em.EmissionDirection = f > 0 and Enum.NormalId.Right or Enum.NormalId.Left
+	em.Rate = 0
+	em.Drag = 2
+	em.Parent = p
+	em:Emit(9)
+	Debris:AddItem(p, 1.5)
+end
+
+-- ボスの わざの ため（からだに 力が あつまって 光る）
+function RaidFX.charge(info: any, model: Model?, dur: number)
+	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not model or not root then
+		return
+	end
+	local col = COLORS[info.boss] or COLORS.gigarock
+	local atk = info.atk
+	local limb = (atk == "laser" or atk == "laser2" or atk == "missile") and "UpperTorso" or (atk == "breath" and "Head" or "RightHand")
+	local src = (model:FindFirstChild(limb) or root) :: BasePart
+	local n = math.max(2, math.floor(dur / 0.16))
+	for i = 0, n - 1 do
+		task.delay(i * dur / n, function()
+			if not src.Parent then
+				return
+			end
+			local k = (i + 1) / n
+			local c = src.Position + Vector3.new(0, 0, 2.2)
+			H.halo(c, 5 * k + 2, 0.6, col.main, 0.2)
+			if info.boss == "gigarock" then
+				K.tongue(c, Vector3.new((math.random() - 0.5) * 3, 3 + 3 * k, 0), 1 + k, K.FIRE[3], 0.3, 0, Vector3.new(0, 1, 0))
+			elseif info.boss == "gigaice" then
+				K.snow(c, 5, 3)
+			else
+				K.magArcs(c, 2 + 3 * k, 2)
+			end
+		end)
+	end
+end
+
 -- 赤い よこく：帯は うすい 赤い 板＋ふち、柱は 地面の まると うすい 柱。だんだん こく なる
 function RaidFX.warn(info: any, model: Model?)
 	local z0 = tonumber(info.z) or 0
@@ -143,6 +197,7 @@ function RaidFX.warn(info: any, model: Model?)
 	if model and pose then
 		Pose.play(model, pose, dur, 0.25, 0.3)
 	end
+	RaidFX.charge(info, model, dur)
 	-- 空から ふってくる もの（当たる 瞬間に とどく）
 	if info.atk == "rockrain" or info.atk == "missile" then
 		local fall = 0.38
@@ -153,7 +208,7 @@ function RaidFX.warn(info: any, model: Model?)
 				local to = Vector3.new(cx, gy + 1, z0)
 				local obj
 				if info.atk == "rockrain" then
-					obj = part(Vector3.new(4, 3.4, 3.6), CFrame.new(top) * CFrame.Angles(math.random() * 3, math.random() * 3, 0), rgb(125, 95, 70), Enum.Material.Slate)
+					obj = K.boulder(top, 4.4, fall + 0.05)
 				else
 					obj = part(Vector3.new(1.2, 1.2, 4.4), CFrame.lookAt(top, to), rgb(70, 70, 85), Enum.Material.Metal)
 					local tail = part(Vector3.new(0.8, 0.8, 3), obj.CFrame * CFrame.new(0, 0, 3.4), rgb(255, 120, 60))
@@ -162,6 +217,14 @@ function RaidFX.warn(info: any, model: Model?)
 					w.Part0, w.Part1 = obj, tail
 					w.Parent = obj
 					Debris:AddItem(tail, fall + 0.05)
+				end
+				if info.atk == "missile" then
+					-- けむりの すじ
+					for q = 1, 5 do
+						task.delay(fall * q / 6, function()
+							dust(top:Lerp(to, (q / 6) ^ 2), rgb(120, 120, 130), 2)
+						end)
+					end
 				end
 				tween(obj, fall, { CFrame = CFrame.new(to) * (obj.CFrame - obj.Position) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 				Debris:AddItem(obj, fall + 0.05)
@@ -177,88 +240,124 @@ function RaidFX.impact(info: any, model: Model?): number
 	local col = COLORS[info.boss] or COLORS.gigarock
 	local atk = info.atk
 	local shake = 0.6
+	local boss = info.boss
+	local V = Vector3.new
+	local bx = model and model:GetPivot().Position.X or nil
 	for _, z in info.zones or {} do
 		local w = z.x1 - z.x0
 		local cx = (z.x0 + z.x1) / 2
 		local cy = (z.y0 + z.y1) / 2
+		local face = cx >= (bx or cx) and 1 or -1
+		local g = V(cx, gy, z0)
+		local c = V(cx, cy, z0)
 		if atk == "slam" or atk == "wave" then
-			-- 地面を はしる しょうげき波
-			for i = 0, 1 do
-				local ring = part(Vector3.new(0.4, 2, 2), CFrame.new(cx, gy + 0.4, z0) * CFrame.Angles(0, 0, math.rad(90)), i == 0 and Color3.new(1, 1, 1) or col.main, nil, Enum.PartType.Cylinder)
-				ring.Transparency = 0.1
-				tween(ring, 0.35 + i * 0.15, { Size = Vector3.new(0.4, w, w * 0.25), Transparency = 1 })
-				Debris:AddItem(ring, 0.6)
+			-- 地面が われて 左右へ はしる
+			local from = atk == "slam" and g or V(math.clamp(bx or cx, z.x0, z.x1), gy, z0)
+			K.quake(from, math.min(w * 0.5, 9))
+			for _, f in { 1, -1 } do
+				local len = f == 1 and z.x1 - from.X or from.X - z.x0
+				if len > 2 then
+					if boss == "gigaice" then
+						local n = math.max(2, math.floor(len / 3))
+						for q = 1, n do
+							task.delay(q * 0.03, K.crystals, V(from.X + f * len * q / n, gy - 0.4, z0 - 0.6), 90 - f * 22, 16, 2, atk == "wave" and 3.4 or 5.5, 1.6, 0.25)
+						end
+					else
+						K.slabs(from, f, len, math.clamp(math.floor(len / 2.4), 3, 9), atk == "wave" and 3 or 5.5, col.main)
+					end
+				end
 			end
-			local band = part(Vector3.new(4, 3, 3), CFrame.new(cx, gy + 1.5, z0), col.main)
-			band.Transparency = 0.3
-			tween(band, 0.3, { Size = Vector3.new(w, 0.6, 3), Transparency = 1 })
-			Debris:AddItem(band, 0.4)
-			for k = -2, 2 do
-				dust(Vector3.new(cx + k * w / 5, gy + 0.5, z0), col.dark, 6)
+			if boss == "nullmech" then
+				K.scrap(g + V(0, 1, 0), 8, 7, false, 0.5)
+				K.magArcs(g + V(0, 2, 1), 7, 5)
+			elseif boss == "gigarock" then
+				K.firePillar(from, atk == "wave" and 4 or 7, 1.8)
 			end
-			shake = atk == "wave" and 1.1 or 1.2
+			shake = atk == "wave" and 1.1 or 1.3
 		elseif atk == "swipe" then
-			local face = (cx >= (model and model:GetPivot().Position.X or cx)) and 1 or -1
-			for i = 0, 2 do
-				local arc = part(Vector3.new(w * 0.9, 0.5, 1), CFrame.new(cx, cy + 3 - i * 2.2, z0) * CFrame.Angles(0, 0, math.rad(-25 * face + i * 12 * face)), i == 1 and Color3.new(1, 1, 1) or col.main)
-				arc.Transparency = 0.15
-				tween(arc, 0.22, { Size = Vector3.new(w * 1.1, 0.1, 1), Transparency = 1 })
-				Debris:AddItem(arc, 0.3)
+			-- からだごと なぎはらう 大きな 三日月
+			local o = V(cx - face * w * 0.25, cy, z0 + 1)
+			for q = 0, 2 do
+				task.delay(q * 0.05, K.arc, o, w * (0.62 - q * 0.08), (z.y1 - z.y0) * (0.62 - q * 0.08), -14 + q * 10, 105, -65, 1.7 - q * 0.4, q == 1 and Color3.new(1, 1, 1) or col.main, 0.1, 0.34, face)
 			end
-			sparks(Vector3.new(cx, cy, z0 + 1), col.main, 24, 40, 1.4)
-			shake = 0.8
+			if boss == "gigarock" then
+				K.toss(c, 9, 1, col.dark, Enum.Material.Slate, 8, 5, 0.6, nil, face)
+			elseif boss == "gigaice" then
+				K.crystals(V(z.x0 < cx and (face > 0 and z.x0 or z.x1) or cx, cy, z0), face > 0 and 0 or 180, 26, 4, w * 0.7, 1.8, 0.16)
+			else
+				K.magArcs(c, 5, 5)
+				K.scrap(c, 8, 6, false, 0.4, face)
+			end
+			sparks(V(cx, cy, z0 + 1), col.main, 24, 40, 1.4)
+			shake = 0.9
 		elseif atk == "rockrain" then
-			sparks(Vector3.new(cx, gy + 1, z0 + 1), col.main, 14, 30, 1.4)
-			dust(Vector3.new(cx, gy + 0.5, z0), col.dark, 10)
-			for k = 1, 4 do
-				local chip = part(Vector3.new(1, 0.8, 0.9), CFrame.new(cx, gy + 1, z0), rgb(120, 90, 65), Enum.Material.Slate)
-				tween(chip, 0.45, { CFrame = CFrame.new(cx + (math.random() - 0.5) * 8, gy + 0.3, z0 + (math.random() - 0.5) * 3) * CFrame.Angles(math.random() * 3, math.random() * 3, 0), Transparency = 1 })
-				Debris:AddItem(chip, 0.5)
-			end
+			K.quake(g, w * 0.55)
+			K.toss(g + V(0, 1, 0), 7, 1.3, rgb(120, 92, 70), Enum.Material.Slate, 6, 6, 0.65)
+			K.tongue(g, V(0, 5, 0), 2, K.FIRE[3], 0.4, 0.4, V(0, 1, 0))
 			shake = 0.9
 		elseif atk == "missile" then
-			local boom = part(Vector3.new(2, 2, 2), CFrame.new(cx, gy + 1.5, z0), rgb(255, 150, 60), nil, Enum.PartType.Ball)
-			tween(boom, 0.3, { Size = Vector3.new(w * 1.4, w * 1.4, w * 1.4), Transparency = 1 })
-			Debris:AddItem(boom, 0.35)
-			sparks(Vector3.new(cx, gy + 2, z0 + 1), rgb(255, 120, 60), 26, 45, 1.6)
-			dust(Vector3.new(cx, gy + 0.5, z0), rgb(60, 60, 70), 8)
+			K.explode(g + V(0, 1.6, 0), 2.6, 2)
+			dust(g + V(0, 0.5, 0), rgb(60, 60, 70), 8)
 			shake = 1
 		elseif atk == "icespike" then
-			for k = -1, 1 do
-				local h = 6 + math.random() * 2 - math.abs(k) * 2
-				local sp = part(Vector3.new(1.6, 0.2, 1.6), CFrame.new(cx + k * 1.6, gy, z0) * CFrame.Angles(0, math.rad(45), 0), col.main, Enum.Material.Ice)
-				sp.Transparency = 0.15
-				tween(sp, 0.12, { Size = Vector3.new(1.4, h, 1.4), CFrame = CFrame.new(cx + k * 1.6, gy + h / 2, z0) * CFrame.Angles(0, math.rad(45), math.rad(k * 10)) }, Enum.EasingStyle.Back)
-				task.delay(0.55, function()
-					tween(sp, 0.3, { Transparency = 1, Size = Vector3.new(0.4, h * 0.6, 0.4) })
-				end)
-				Debris:AddItem(sp, 0.9)
-			end
-			sparks(Vector3.new(cx, gy + 3, z0 + 1), Color3.new(1, 1, 1), 16, 30, 1)
+			K.crystals(g + V(0, -0.5, 0), 90, 26, 5, 9, 2.4, 0.5)
+			K.snow(g + V(0, 4, 0), 8, 5)
+			sparks(V(cx, gy + 3, z0 + 1), Color3.new(1, 1, 1), 16, 30, 1)
 			shake = 0.7
 		elseif atk == "breath" then
-			local cone = part(Vector3.new(4, z.y1 - z.y0, 3), CFrame.new(cx, cy, z0), col.main)
-			cone.Material = Enum.Material.ForceField
-			cone.Transparency = 0.1
-			tween(cone, 0.45, { Size = Vector3.new(w, (z.y1 - z.y0) * 1.1, 4), Transparency = 1 })
-			Debris:AddItem(cone, 0.5)
-			for k = 0, 4 do
-				sparks(Vector3.new(z.x0 + w * k / 4, cy, z0 + 1), Color3.new(1, 1, 1), 8, 18, 1.2, 0.9)
+			-- ふぶき：口から 先へ ひろがる
+			local x0 = face > 0 and z.x0 or z.x1
+			local h = z.y1 - z.y0
+			for q = 0, 6 do
+				task.delay(q * 0.035, function()
+					local u = q / 6
+					local at = V(x0 + face * w * u, cy, z0)
+					K.snow(at, 9, 1.5 + h * 0.5 * u)
+					mist(at, face, q % 2 == 0 and col.main or Color3.new(1, 1, 1), 1.5 + h * 0.45 * u)
+					if q % 2 == 1 then
+						K.crystals(V(at.X, gy - 0.3, z0 - 0.6), 90 - face * 30, 14, 2, 3 + u * 2, 1.4, 0.5)
+					end
+				end)
 			end
-			shake = 0.6
+			K.flake(V(x0 + face * w * 0.85, cy, z0 - 0.5), h * 0.7, 0.5, Color3.new(1, 1, 1))
+			shake = 0.7
 		elseif atk == "laser" or atk == "laser2" then
-			local beam = part(Vector3.new(w, 0.6, 0.6), CFrame.new(cx, cy, z0), Color3.new(1, 1, 1))
-			local glow = part(Vector3.new(w, z.y1 - z.y0, 2), CFrame.new(cx, cy, z0), col.main)
-			glow.Transparency = 0.2
-			tween(beam, 0.1, { Size = Vector3.new(w, 2.2, 2.2) })
-			task.delay(0.25, function()
-				tween(beam, 0.25, { Size = Vector3.new(w, 0.1, 0.1), Transparency = 1 })
-				tween(glow, 0.3, { Size = Vector3.new(w, 0.2, 2), Transparency = 1 })
+			-- 太い ビーム：白い しん・赤い 光・まきつく 電気・先で ばくはつ
+			local h = z.y1 - z.y0
+			local core = part(V(w, h * 0.35, 1), CFrame.new(c + V(0, 0, 0.6)), Color3.new(1, 1, 1))
+			local glow = part(V(w, h * 0.8, 1.6), CFrame.new(c), col.main)
+			local aura = part(V(w, h * 1.25, 1), CFrame.new(c - V(0, 0, 0.8)), col.main)
+			glow.Transparency = 0.15
+			aura.Transparency = 0.7
+			tween(core, 0.1, { Size = V(w, h * 0.6, 1.2) })
+			task.delay(0.3, function()
+				for _, b in { core, glow, aura } do
+					tween(b, 0.3, { Size = V(w, 0.1, 0.4), Transparency = 1 })
+				end
 			end)
-			Debris:AddItem(beam, 0.6)
-			Debris:AddItem(glow, 0.6)
-			sparks(Vector3.new(z.x0 < cx and z.x1 or z.x0, cy, z0 + 1), col.main, 20, 40, 1.4)
-			shake = 0.9
+			for _, b in { core, glow, aura } do
+				Debris:AddItem(b, 0.75)
+			end
+			-- むねの コアから ビームの はじまりへ
+			local tor = model and model:FindFirstChild("UpperTorso") :: BasePart?
+			if tor then
+				local a = Vector3.new(tor.Position.X, tor.Position.Y, z0 + 1)
+				local b = V(face > 0 and z.x0 or z.x1, cy, z0 + 1)
+				for q, wd in { h * 0.7, h * 0.35 } do
+					local j = part(V(wd, wd, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), q == 1 and col.main or Color3.new(1, 1, 1))
+					j.CFrame += V(0, 0, q * 0.3)
+					task.delay(0.3, tween, j, 0.3, { Size = V(0.1, 0.1, (b - a).Magnitude), Transparency = 1 })
+					Debris:AddItem(j, 0.75)
+				end
+			end
+			for q = 0, 2 do
+				task.delay(q * 0.08, K.zbolt, V(z.x0, cy, z0 + 1.4), V(z.x1, cy, z0 + 1.4), q % 2 == 0 and rgb(255, 130, 130) or rgb(120, 200, 255), 10, h * 0.6, 0.2, 0.35)
+			end
+			local far = V(face > 0 and z.x1 or z.x0, cy, z0 + 1)
+			K.explode(far, 2, 1)
+			sparks(far, col.main, 20, 40, 1.4)
+			K.oval(V(bx or cx, cy, z0 + 1), 0.4, 1, 2, h * 1.6, Color3.new(1, 1, 1), 0.3, 0.4)
+			shake = 1
 		end
 	end
 	return shake
@@ -317,6 +416,20 @@ function RaidFX.down(model: Model?, boss: string?)
 		end)
 	end
 	task.delay(1.1, function()
+		local gd = pos - Vector3.new(0, 5, 0)
+		if boss == "gigaice" then
+			K.crystals(gd, 90, 60, 7, 14, 5, 0.25)
+			K.snow(pos, 30, 12)
+			H.chunks(pos, 26, 1.6, col.main, Enum.Material.Glass, 18, 0.9, nil, true)
+		elseif boss == "nullmech" then
+			K.explode(pos, 6, 6)
+			K.scrap(pos, 24, 16, false, 0.8)
+			K.magArcs(pos, 12, 8)
+		else
+			K.quake(gd, 14)
+			K.toss(pos, 26, 2.4, col.dark, Enum.Material.Slate, 14, 12, 1)
+			K.firePillar(gd, 14, 3)
+		end
 		local b = part(Vector3.new(4, 4, 4), CFrame.new(pos), col.main, nil, Enum.PartType.Ball)
 		tween(b, 0.5, { Size = Vector3.new(50, 50, 50), Transparency = 1 })
 		Debris:AddItem(b, 0.6)

@@ -5,6 +5,7 @@
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local PhysicsService = game:GetService("PhysicsService")
 local FarmConfig = require(Shared:WaitForChild("Config"):WaitForChild("FarmConfig"))
+local DiffConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiffConfig"))
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
 local Combat = require(Shared:WaitForChild("Combat"))
 
@@ -131,7 +132,7 @@ function FarmService:_freeSlot(): number?
 	return nil
 end
 
-function FarmService:start(players: { any }, roomId: number?): any
+function FarmService:start(players: { any }, roomId: number?, diff: number?): any
 	local slot = self:_freeSlot()
 	if not slot then
 		return nil
@@ -144,6 +145,7 @@ function FarmService:start(players: { any }, roomId: number?): any
 		time = C.Time,
 		title = C.Name,
 		farm = true,
+		diff = DiffConfig.id(diff),
 		roomId = roomId,
 	})
 	if not m then
@@ -162,6 +164,7 @@ function FarmService:start(players: { any }, roomId: number?): any
 		nextSpawn = 0,
 		lastBump = 0,
 		seeded = false,
+		mul = DiffConfig.get(diff).Farm,
 	}
 	self.active[m] = st
 	self.byArena[slot] = st
@@ -217,8 +220,8 @@ function FarmService:_spawn(st: any, x: number?, y: number?)
 	st.slimes[id] = {
 		id = id,
 		part = p,
-		hp = big and C.Big.Hp or C.Hp,
-		maxHp = big and C.Big.Hp or C.Hp,
+		hp = (big and C.Big.Hp or C.Hp) * st.mul.Hp,
+		maxHp = (big and C.Big.Hp or C.Hp) * st.mul.Hp,
 		r = r,
 		big = big,
 		color = col.Id,
@@ -227,7 +230,7 @@ function FarmService:_spawn(st: any, x: number?, y: number?)
 		stunUntil = 0,
 		lastBy = nil,
 		lastAt = 0,
-		bumpAt = self.clock() + self.rng:NextNumber(2, C.Bump.Every),
+		bumpAt = self.clock() + self.rng:NextNumber(math.min(2, st.mul.BumpEvery), st.mul.BumpEvery),
 	}
 	st.count += 1
 end
@@ -250,8 +253,8 @@ function FarmService:_pop(st: any, s: any, by: any?, why: string)
 	local coins = 0
 	local m = st.m
 	if by and m.farm and m.state == "fight" then
-		coins = self.rng:NextInteger(C.Coins[1], C.Coins[2]) + (s.big and C.Big.Bonus or 0)
-		m.farm.total = math.min(C.MaxTotal, m.farm.total + coins)
+		coins = math.floor((self.rng:NextInteger(C.Coins[1], C.Coins[2]) + (s.big and C.Big.Bonus or 0)) * st.mul.Coins + 0.5)
+		m.farm.total = math.min(C.MaxTotal * st.mul.Coins, m.farm.total + coins)
 		m.farm.pops[by] = (m.farm.pops[by] or 0) + 1
 		m.farm.coinsBy[by] = (m.farm.coinsBy[by] or 0) + coins
 	end
@@ -489,8 +492,8 @@ function FarmService:_step(st: any, now: number, dt: number)
 		end
 		-- たまに 体当たり（よわい。ほとんど しない）
 		if now >= s.bumpAt then
-			s.bumpAt = now + C.Bump.Every
-			if self.rng:NextNumber() < C.Bump.Chance then
+			s.bumpAt = now + st.mul.BumpEvery
+			if self.rng:NextNumber() < st.mul.BumpChance then
 				self:_bump(st, s, now)
 			end
 		end
@@ -504,7 +507,7 @@ function FarmService:_bump(st: any, s: any, now: number)
 			local r = self.fighters:rootOf(f)
 			if r and Combat.touches(pos, s.r, r.Position) then
 				local B = C.Bump
-				local mv = { Damage = B.Damage, Base = B.Base, Growth = B.Growth, Angle = B.Angle, Fx = "slime_bump" }
+				local mv = { Damage = st.mul.BumpDamage, Base = B.Base, Growth = B.Growth, Angle = B.Angle, Fx = "slime_bump" }
 				local att = st.bumper
 				if not att then
 					att = { id = -7, name = "スライム", job = "plant", arena = st.slot, dummy = true, meter = 0, kos = 0 }
@@ -524,7 +527,7 @@ end
 -- MatchService の finish から よぶ：みんなの 合計 = みんなの ほうび
 function FarmService:reward(m: any): { [any]: any }
 	local out = {}
-	local total = math.clamp(math.floor(m.farm.total), 0, C.MaxTotal)
+	local total = math.clamp(math.floor(m.farm.total), 0, math.floor(C.MaxTotal * DiffConfig.get(m.diff).Farm.Coins))
 	for _, f in m.fighters do
 		if not f.isBot and self.fighters:get(f.player) == f then
 			local res = { coins = total, pops = m.farm.pops[f] or 0, best = false }

@@ -530,6 +530,28 @@ function StageService:_theme(f: Folder, center: Vector3, st: any)
 	if ThemeStages.build(f, center, st, (Art.Bg :: any)[th]) then
 		return
 	end
+	if th == "practice" then
+		-- 訓練室：明るい パネルの かべ、ものさしの 線、まとの マーク
+		backdrop(f, center, Art.Bg.lab, 420)
+		local W = st.Main.W
+		for i = -4, 4 do
+			local p = deco(part(f, "Panel", Vector3.new(13.4, 24, 1), CFrame.new(center + Vector3.new(i * 14, 13, -16)), i % 2 == 0 and rgb(58, 74, 104) or rgb(48, 62, 90), Enum.Material.SmoothPlastic))
+			p.CastShadow = false
+			deco(part(f, "PanelLight", Vector3.new(11, 0.5, 0.3), CFrame.new(center + Vector3.new(i * 14, 23.4, -15.3)), rgb(120, 230, 255), Enum.Material.Neon))
+			deco(part(f, "PanelFoot", Vector3.new(13.4, 1.2, 0.4), CFrame.new(center + Vector3.new(i * 14, 1.6, -15.3)), rgb(255, 190, 40), Enum.Material.SmoothPlastic))
+		end
+		-- 床の ものさし（10 ごと。まん中は きいろ）
+		for x = -W / 2 + 5, W / 2 - 5, 10 do
+			local mid = math.abs(x) < 1
+			deco(part(f, "Ruler", Vector3.new(mid and 0.7 or 0.35, 0.12, 5), CFrame.new(center + Vector3.new(x, 0.05, 1)), mid and rgb(255, 210, 60) or rgb(120, 230, 255), Enum.Material.Neon))
+		end
+		for _, x in { -42, 0, 42 } do
+			for k, r in { 9, 6, 3 } do
+				deco(cyl(f, "Target", 0.3 + k * 0.1, r, CFrame.new(center + Vector3.new(x, 13, -15.4)) * CFrame.Angles(0, math.rad(90), 0), k == 2 and rgb(235, 240, 250) or rgb(225, 60, 80), Enum.Material.SmoothPlastic))
+			end
+		end
+		return
+	end
 	if th == "lab" or th == "lobby" then
 		backdrop(f, center, Art.Bg.lab, th == "lobby" and 420 or nil)
 		for _, sx in { -1, 1 } do

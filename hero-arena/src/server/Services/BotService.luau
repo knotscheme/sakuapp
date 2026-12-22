@@ -186,15 +186,13 @@ function BotService:createBoss(cfg: any): Bot
 	local rig = bot.Character
 	if rig then
 		rig.Name = "BOSS_" .. cfg.Id
+		Mutation.apply(rig, cfg.Job, true, cfg.Id) -- ボス せんようの 3D モデル
 		pcall(function()
 			rig:ScaleTo(cfg.Scale or 2)
 		end)
-		if cfg.Tint then
-			for _, d in rig:GetDescendants() do
-				if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" and d.Transparency < 1 and d.Material ~= Enum.Material.Neon then
-					d.Color = d.Color:Lerp(cfg.Tint, 0.6)
-					d.Material = Enum.Material.Metal
-				end
+		for _, d in rig:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.CollisionGroup = "Fighters"
 			end
 		end
 		local hum = rig:FindFirstChildOfClass("Humanoid")
@@ -327,7 +325,8 @@ function BotService:_stepOne(bot: Bot, now: number)
 	for _, o in self.fighters:inArena(f.arena) do
 		local ob = (o :: any).raidBoss
 		local sameTeam = (f :: any).team ~= nil and (f :: any).team == (o :: any).team
-		if o ~= f and not o.dead and not o.out and not sameTeam and not (ob and ob.hp <= 0) then
+		local ow = (f :: any).owner
+		if o ~= f and not o.dead and not o.out and not sameTeam and (not ow or ow == o) and not (ob and ob.hp <= 0) then
 			local r = self.fighters:rootOf(o)
 			if r then
 				local d = (r.Position - p).Magnitude

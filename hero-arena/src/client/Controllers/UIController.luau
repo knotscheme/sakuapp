@@ -20,6 +20,8 @@ local Style = require(script.Parent:WaitForChild("Style"))
 local GachaUI = require(script.Parent:WaitForChild("GachaUI"))
 local RaidUI = require(script.Parent:WaitForChild("RaidUI"))
 local FarmUI = require(script.Parent:WaitForChild("FarmUI"))
+local PracticeUI = require(script.Parent:WaitForChild("PracticeUI"))
+local DiffConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiffConfig"))
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
 local FarmConfig = require(Shared:WaitForChild("Config"):WaitForChild("FarmConfig"))
 local PassConfig = require(Shared:WaitForChild("Config"):WaitForChild("PassConfig"))
@@ -145,6 +147,7 @@ function UI.new(ctx: any)
 	self.raidWin = self.raid.win
 	self.farm = FarmUI.new(self)
 	self.farmWin = self.farm.win
+	self.practice = PracticeUI.new(self)
 	-- まどが ひらいて いる あいだは メニュー・クエストを かくす（かさならない）
 	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.rankWin, self.talk.root, self.unlockUi.root } do
 		if w then
@@ -417,10 +420,10 @@ function UI:_buildMenu()
 
 	-------------------------------------------------- スマホの 画面（ひらくと 下から すっと 出る）
 	local shade = new("TextButton", { Name = "PhoneShade", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 60 }, self.gui)
-	local phone = new("Frame", { Name = "Phone", Size = UDim2.fromOffset(340, 560), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), BackgroundColor3 = rgb(18, 12, 28), Visible = false, ZIndex = 61 }, self.gui)
+	local phone = new("Frame", { Name = "Phone", Size = UDim2.fromOffset(340, 618), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), BackgroundColor3 = rgb(18, 12, 28), Visible = false, ZIndex = 61 }, self.gui)
 	corner(phone, 44)
 	stroke(phone, 5)
-	local phSc = Style.autoScale(phone, 640, 0.5, 1)
+	local phSc = Style.autoScale(phone, 690, 0.5, 1)
 	-- ふちの 光（すこし 立体に）
 	local rim = new("Frame", { Size = UDim2.new(1, -6, 1, -6), Position = UDim2.fromOffset(3, 3), BackgroundTransparency = 1, ZIndex = 61 }, phone)
 	corner(rim, 42)
@@ -494,11 +497,22 @@ function UI:_buildMenu()
 	end)
 	self.phoneFarm = fw
 	self.phoneFarmSlime = fsl
+	-- 練習部屋（いつでも 入れる）
+	local pw = widget(3, rgb(30, 130, 170), 46)
+	image(pw, Art.UI.ic.dummy, { Size = UDim2.fromOffset(38, 38), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 20, 0.5, 0), ZIndex = 64 })
+	local pt = label(pw, { Size = UDim2.new(1, -130, 0, 28), Position = UDim2.fromOffset(84, 9), Text = "練習部屋", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 64 })
+	new("UIStroke", { Thickness = 3, Color = INK }, pt)
+	label(pw, { Size = UDim2.fromOffset(26, 30), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Text = "▶", ZIndex = 64 })
+	pw.Activated:Connect(function()
+		self.ctx.fx:play("click")
+		self.setMenuOpen(false)
+		self:_call("practice", true)
+	end)
 	-- ランク（_buildRank で 中身を 入れる）
-	self.phoneRankSlot = widget(3, rgb(60, 40, 110), 70)
+	self.phoneRankSlot = widget(4, rgb(60, 40, 110), 70)
 
 	-- アプリ（4つ ならび）
-	local items = new("Frame", { Name = "Apps", Size = UDim2.new(1, 0, 0, 200), BackgroundTransparency = 1, LayoutOrder = 4, ZIndex = 63 }, body)
+	local items = new("Frame", { Name = "Apps", Size = UDim2.new(1, 0, 0, 200), BackgroundTransparency = 1, LayoutOrder = 5, ZIndex = 63 }, body)
 	new("UIGridLayout", { CellSize = UDim2.fromOffset(66, 94), CellPadding = UDim2.fromOffset(8, 8), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }, items)
 	self.menuItems = items
 	local function item(order: number, img: string, text: string, color: Color3, fn: () -> ())
@@ -623,6 +637,8 @@ function UI:_buildMenu()
 			self:openStory()
 		elseif self.gateKind == "farm" then
 			self:openFarm()
+		elseif self.gateKind == "practice" then
+			self:_call("practice", true)
 		else
 			self:openRooms()
 		end
@@ -1096,6 +1112,7 @@ local PEOPLE_STATE = {
 	match = { "試合中", RED },
 	loading = { "読みこみ中", GREY },
 	here = { "入室ずみ", PURPLE },
+	practice = { "練習中", rgb(30, 130, 170) },
 }
 
 -- 作る まどの「招待する人」を ならべなおす
@@ -1172,7 +1189,7 @@ end
 
 function UI:showInvite(info: any)
 	local v = self.invited
-	if not v or self.mode ~= "lobby" then
+	if not v or (self.mode ~= "lobby" and not self.practice.on) then
 		return
 	end
 	v.room = info.roomId
@@ -1230,12 +1247,64 @@ local KIND_STYLE = {
 	farm = { title = "スライム・ラッシュの部屋", color = rgb(140, 60, 230), note = "4人まで（1人でもOK）" },
 }
 
+-- むずかしさの 3つの ボタン（ノーマル・ハード・ベリーハード）。set(d) で えらんだ 見た目に
+function UI:_diffBar(parent: Instance, props: any, z: number, onPick: (number) -> ()): any
+	local bar = new("Frame", props, parent)
+	bar.BackgroundTransparency = 1
+	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }, bar)
+	local btns = {}
+	for i, d in DiffConfig.List do
+		local b = new("TextButton", { Size = UDim2.new(i == 3 and 0.42 or 0.29, -6, 1, 0), BackgroundColor3 = rgb(40, 32, 56), Text = "", AutoButtonColor = true, LayoutOrder = i, ZIndex = z }, bar)
+		corner(b, 10)
+		local st = stroke(b, 2)
+		-- ほのお の かわりに 小さな ひし形で つよさを 見せる（1〜3こ）
+		local pips = {}
+		for k = 1, i do
+			local p = new("Frame", { Size = UDim2.fromOffset(8, 8), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 8 + k * 11, 0.5, 0), Rotation = 45, BackgroundColor3 = d.Color, BorderSizePixel = 0, ZIndex = z + 1 }, b)
+			table.insert(pips, p)
+		end
+		local t = label(b, { Size = UDim2.new(1, -(22 + i * 11), 1, -10), Position = UDim2.fromOffset(16 + i * 11, 5), Text = d.Name, Font = JP2, ZIndex = z + 1 })
+		b.Activated:Connect(function()
+			self.ctx.fx:play("click")
+			onPick(i)
+		end)
+		btns[i] = { btn = b, stroke = st, text = t, pips = pips, color = d.Color }
+	end
+	local out = { root = bar, btns = btns }
+	function out.set(d: number)
+		for i, b in btns do
+			local on = i == d
+			b.btn.BackgroundColor3 = on and b.color:Lerp(Color3.new(0, 0, 0), 0.25) or rgb(40, 32, 56)
+			b.stroke.Color = on and YELLOW or INK
+			b.stroke.Thickness = on and 3 or 2
+			b.text.TextColor3 = on and Color3.new(1, 1, 1) or rgb(185, 178, 205)
+			for _, p in b.pips do
+				p.BackgroundColor3 = on and Color3.new(1, 1, 1) or b.color
+			end
+		end
+	end
+	return out
+end
+
+-- 「ハード」などの ことば（ノーマルは なにも 出さない）
+local function diffTag(d: any): string
+	local id = DiffConfig.id(d)
+	return id > 1 and (" ・ " .. Lang.t(DiffConfig.get(id).Name)) or ""
+end
+
 function UI:_buildKindRooms()
-	local win, body = Style.window(self.gui, "レイドの部屋", 640, 420, Art.UI.ic.door)
+	local win, body = Style.window(self.gui, "レイドの部屋", 640, 470, Art.UI.ic.door)
 	self.kindWin = win
 	self.kindShown = "raid"
 	new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, body)
-	self.kindHint = label(body, { Size = UDim2.new(1, 0, 0, 24), LayoutOrder = 0, Text = "部屋を作って、友だちが「準備OK」したら親がスタート！", Font = JP2, TextColor3 = rgb(210, 200, 240) })
+	self.kindHint = label(body, { Size = UDim2.new(1, 0, 0, 24), LayoutOrder = -1, Text = "部屋を作って、友だちが「準備OK」したら親がスタート！", Font = JP2, TextColor3 = rgb(210, 200, 240) })
+	self.kindDiff = 1
+	self.kindDiffBar = self:_diffBar(body, { Size = UDim2.new(1, 0, 0, 40), LayoutOrder = 0 }, 42, function(d)
+		self.kindDiff = d
+		self.kindDiffBar.set(d)
+		self:_refreshKindRows()
+	end)
+	self.kindDiffBar.set(1)
 	self.kindRows = {}
 	local n = math.max(GameConfig.Rooms.Raid, GameConfig.Rooms.Farm)
 	for i = 1, n do
@@ -1256,7 +1325,7 @@ function UI:_buildKindRooms()
 			local ri = self.rooms and self.rooms[id]
 			if not ri or ri.state == "Empty" then
 				-- ルールは きまっているので すぐ 作る
-				self:_call("roomCreate", id, "random", 4, true)
+				self:_call("roomCreate", id, "random", 4, true, nil, self.kindDiff)
 			elseif ri.state == "Recruiting" then
 				self:_call("roomJoin", id)
 			end
@@ -1298,7 +1367,7 @@ function UI:_refreshKindRows()
 			row.badge.BackgroundColor3 = GREY
 			row.badgeText.Text = STATE_TEXT.Empty
 			row.stroke.Color = INK
-			row.info.Text = ks.note
+			row.info.Text = Lang.t(ks.note) .. diffTag(self.kindDiff)
 			row.count.Text = ""
 			row.host.Visible = false
 			row.btn.Text = "作る"
@@ -1308,7 +1377,7 @@ function UI:_refreshKindRows()
 			row.badge.BackgroundColor3 = STATE_COLOR[r.state] or GREY
 			row.badgeText.Text = STATE_TEXT[r.state] or r.state
 			row.stroke.Color = mine == id and YELLOW or INK
-			row.info.Text = r.stageName or ""
+			row.info.Text = Lang.name(r.stageName or "") .. diffTag(r.diff)
 			row.count.Text = ("%d/%d"):format(r.count, r.max)
 			row.host.Visible = true
 			row.host.Text = r.hostName or ""
@@ -1536,11 +1605,11 @@ function UI:setMyRoom(info: any)
 	if kind == "raid" then
 		self.myIcon.Image = Art.Raid.Face[RaidConfig.today(os.time()).Id] or Art.Raid.Gate
 		self.myTitle.Text = Lang.f("レイド ・ 部屋%d", info.index or 1)
-		self.myInfo.Text = Lang.f("ボス：%s", Lang.name(info.stageName or ""))
+		self.myInfo.Text = Lang.f("ボス：%s", Lang.name(info.stageName or "")) .. diffTag(info.diff)
 	elseif kind == "farm" then
 		self.myIcon.Image = Art.Farm.Icon
 		self.myTitle.Text = Lang.f("スライム ・ 部屋%d", info.index or 1)
-		self.myInfo.Text = Lang.f("%d分 ・ コインかせぎ", FarmConfig.Time // 60)
+		self.myInfo.Text = Lang.f("%d分 ・ コインかせぎ", FarmConfig.Time // 60) .. diffTag(info.diff)
 	else
 		self.myIcon.Image = Art.UI.ic.vs
 		self.myTitle.Text = Lang.f("対戦 ・ ROOM %d", info.id)
@@ -1681,6 +1750,15 @@ function UI:setGatePrompt(id: number?)
 		self.gatePrompt.Text = "スライム・ラッシュ"
 		Style.icon(self.gatePrompt, Art.Farm.Icon)
 		self.gatePrompt.BackgroundColor3 = rgb(140, 60, 230)
+		self.gatePrompt.Visible = true
+		return
+	end
+	-- id = -4 は 練習人形の 前
+	if id == -4 and self.mode == "lobby" then
+		self.gateKind = "practice"
+		self.gatePrompt.Text = "練習部屋"
+		Style.icon(self.gatePrompt, Art.UI.ic.dummy)
+		self.gatePrompt.BackgroundColor3 = rgb(30, 130, 170)
 		self.gatePrompt.Visible = true
 		return
 	end
@@ -2534,7 +2612,17 @@ function UI:_buildStory()
 	end
 	-- 右：章の なまえ
 	local right = new("Frame", { Size = UDim2.new(1, -226, 1, -16), Position = UDim2.fromOffset(218, 8), BackgroundTransparency = 1, ZIndex = 42 }, body)
-	self.storyHead = label(right, { Size = UDim2.new(1, -10, 0, 36), Position = UDim2.fromOffset(5, 2), Text = "", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
+	self.storyDiff = 1
+	self.storyDiffBar = self:_diffBar(right, { Size = UDim2.fromOffset(350, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -4, 0, 2), ZIndex = 43 }, 44, function(d)
+		self.storyDiff = d
+		self.storyDiffBar.set(d)
+		self.storyProg = self.storyProgs[d]
+		self.storySel = nil
+		self:setStory(self.storyProgs[1])
+		self:_showChapter(self.storyChapter)
+	end)
+	self.storyDiffBar.set(1)
+	self.storyHead = label(right, { Size = UDim2.new(1, -368, 0, 36), Position = UDim2.fromOffset(5, 2), Text = "", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
 	self.storySub = label(right, { Size = UDim2.new(1, -10, 0, 22), Position = UDim2.fromOffset(5, 38), Text = "", Font = JP2, TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
 	-- ステージの ならび（まっすぐ 1列）
 	local row = new("Frame", { Size = UDim2.new(1, 0, 0, 120), Position = UDim2.fromOffset(0, 66), BackgroundTransparency = 1, ZIndex = 42 }, right)
@@ -2655,11 +2743,14 @@ function UI:_buildStory()
 		end
 	end)
 	self.storyChapter = StoryConfig.List[1].Id
-	self.storyProg = {}
+	self.storyProgs = { {}, {}, {} }
+	self.storyProg = self.storyProgs[1]
 end
 
-function UI:setStory(prog: { [string]: number })
-	self.storyProg = prog or {}
+function UI:setStory(prog: { [string]: number }, hard: { [string]: number }?, vh: { [string]: number }?)
+	local P = self.storyProgs
+	P[1], P[2], P[3] = prog or P[1], hard or P[2], vh or P[3]
+	self.storyProg = P[self.storyDiff]
 	for id, t in self.storyTabs or {} do
 		local d = self.storyProg[id] or 0
 		t.prog.Text = Lang.f("クリア %d / 7", d)
@@ -2714,13 +2805,13 @@ function UI:_showChapter(id: string)
 	for i = 1, 7 do
 		local n = self.storyNodes[i]
 		local cleared = i <= done
-		local open = i <= done + 1
+		local open = self:_stageOpen(c.Id, i)
 		n.btn.BackgroundColor3 = cleared and GREEN or (open and rgb(255, 160, 30) or rgb(55, 50, 70))
 		n.mark.Visible = cleared
 		n.num.TextTransparency = open and 0 or 0.55
 		local u = c.Unlock[i]
 		local bonus = c.Bonus and c.Bonus[i]
-		n.rw.Visible = u ~= nil or bonus ~= nil
+		n.rw.Visible = self.storyDiff == 1 and (u ~= nil or bonus ~= nil)
 		if u then
 			n.rwImg.Image = Art.Type[u] or ""
 			n.rwImg.ImageColor3 = cleared and Color3.new(1, 1, 1) or rgb(40, 35, 55)
@@ -2745,7 +2836,7 @@ function UI:_selectStage(i: number, quiet: boolean?)
 	end
 	self.storySel = i
 	local done = self.storyProg[c.Id] or 0
-	local open = i <= done + 1
+	local open = self:_stageOpen(c.Id, i)
 	for k, n in self.storyNodes do
 		n.stroke.Color = k == i and YELLOW or INK
 		n.stroke.Thickness = k == i and 6 or 4
@@ -2771,6 +2862,8 @@ function UI:_selectStage(i: number, quiet: boolean?)
 	local uj = u and JobConfig.get(u)
 	if i <= done then
 		self.storyReward.Text = "クリア済み（もう一度遊べるよ）"
+	elseif self.storyDiff > 1 then
+		self.storyReward.Text = Lang.f("初めてのクリアで +%d コイン", DiffConfig.get(self.storyDiff).Story.First)
 	elseif uj then
 		self.storyReward.Text = Lang.f("クリアで%sが仲間に！", uj.Name)
 	elseif c.Bonus and c.Bonus[i] then
@@ -2780,8 +2873,22 @@ function UI:_selectStage(i: number, quiet: boolean?)
 	end
 	self.storyGo.Visible = open
 	if not open then
-		self.storyReward.Text = "前のステージをクリアしよう"
+		self.storyReward.Text = self:_lockText(c.Id, i)
 	end
+end
+
+function UI:_stageOpen(chapter: string, i: number): boolean
+	local P = self.storyProgs
+	return DiffConfig.storyOpen({ Story = P[1], StoryHard = P[2], StoryVH = P[3] }, self.storyDiff, chapter, i)
+end
+
+-- なぜ まだ あそべないか
+function UI:_lockText(chapter: string, i: number): string
+	local d = self.storyDiff
+	if d > 1 and (self.storyProgs[d - 1][chapter] or 0) < i then
+		return Lang.f("先に「%s」でこのステージをクリアしよう", Lang.t(DiffConfig.get(d - 1).Name))
+	end
+	return Lang.t("前のステージをクリアしよう")
 end
 
 function UI:_pickStage(i: number)
@@ -2789,17 +2896,16 @@ function UI:_pickStage(i: number)
 	if not c then
 		return
 	end
-	local done = self.storyProg[c.Id] or 0
-	if i > done + 1 then
+	if not self:_stageOpen(c.Id, i) then
 		self.ctx.fx:play("click", 0.7)
-		self:notice("前のステージをクリアしよう", Art.UI.ic.warn)
+		self:notice(self:_lockText(c.Id, i), Art.UI.ic.warn)
 		return
 	end
 	self.ctx.fx:play("click")
 	local st = c.Stages[i]
 	self.storyWin.Visible = false
 	self:talkShow(c.Id, ("%d. %s"):format(i, st.Title), st.Lines, true, function()
-		self:_call("storyStart", c.Id, i)
+		self:_call("storyStart", c.Id, i, self.storyDiff)
 	end, function()
 		self:openStory()
 	end)
@@ -3328,14 +3434,21 @@ function UI:setFighters(list: { any })
 	local myId = player.UserId
 	local myMeter = 0
 	local bossRow = nil
+	local others = 0
 	for i, f in list do
 		if f.id == myId then
 			myMeter = f.meter or 0
 		end
 		if f.maxHp then
 			bossRow = f
+		elseif self.practice.on and ((f.owner and f.owner ~= myId) or (not f.owner and f.id ~= myId and others >= 3)) then
+			-- 練習部屋：ほかの 人の 人形は 出さない、人は 3人まで
+			continue
 		elseif self.mode == "match" then
 			seen[f.id] = true
+			if f.id ~= myId and not f.owner then
+				others += 1
+			end
 			local c = self:_card(f)
 			local jc = JobConfig.get(f.job)
 			c.frame.LayoutOrder = f.id == myId and 0 or i
@@ -3360,6 +3473,7 @@ function UI:setFighters(list: { any })
 				TweenService:Create(c.pct, TweenInfo.new(0.2), { Rotation = 0, Size = UDim2.fromScale(0.46, 0.42) }):Play()
 			end
 			c.last = p
+			c.sbar.Visible = not self.practice.on
 			self:_stocks(c, math.max(0, f.stocks or 0), f.job, jc and jc.Color or Color3.new(1, 1, 1), f.id == myId)
 			local m = math.clamp((f.meter or 0) / 100, 0, 1)
 			c.mfill.Size = UDim2.fromScale(m, 1)
@@ -3725,8 +3839,22 @@ function UI:_syncHud()
 	end
 end
 
+-- 練習部屋：時間も ストックも なし。出る ボタンは「ロビーへ」
+function UI:setPractice(on: boolean)
+	self.practice:show(on)
+	self.quitText.Text = on and "ロビーへ" or "退会する"
+	if on then
+		self.matchKind = "practice"
+		self.timer.Visible = false
+		self:setQuit(true)
+	end
+end
+
 function UI:setMode(mode: string)
 	self.mode = mode
+	if self.practice then
+		self:setPractice(false)
+	end
 	local lobby = mode == "lobby"
 	self:_syncHud()
 	if self.emotePanel then
@@ -3775,9 +3903,13 @@ function UI:_buildQuit()
 	stroke(b, 3, rgb(255, 150, 170))
 	autoScale(b, 720, 0.7, 1)
 	image(b, Art.UI.ic.door, { Size = UDim2.fromOffset(30, 30), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 8, 0.5, 0), ZIndex = 21 })
-	label(b, { Size = UDim2.new(1, -46, 1, -8), Position = UDim2.fromOffset(40, 4), Text = "退会する", ZIndex = 21 })
+	self.quitText = label(b, { Size = UDim2.new(1, -46, 1, -8), Position = UDim2.fromOffset(40, 4), Text = "退会する", ZIndex = 21 })
 	b.Activated:Connect(function()
 		self.ctx.fx:play("click")
+		if self.practice.on then
+			self:_call("practice", false)
+			return
+		end
 		self:_askQuit(true)
 	end)
 	self.quitBtn = b

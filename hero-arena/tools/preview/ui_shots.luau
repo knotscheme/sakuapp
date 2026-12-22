@@ -34,7 +34,24 @@ ui:open(ui.shopWin)
 ui:open(ui.setWin)
 --@story
 ui:openStory()
+--@storyhard
+ui:openStory()
+ui:setStory({ beast = 7, flame = 3 }, { beast = 2 }, {})
+ui.storyDiff = 2
+ui.storyDiffBar.set(2)
+ui:setStory({ beast = 7, flame = 3 }, { beast = 2 }, {})
+ui:_showChapter("beast")
+--@kindrooms
+ui:closeAll()
+ui:openKindRooms("raid")
+ui.kindDiff = 3
+ui.kindDiffBar.set(3)
+ui:_refreshKindRows()
+--@phone
+ui:closeAll()
+ui.setMenuOpen(true)
 --@raid
+ui.setMenuOpen(false)
 ui:open(ui.raidWin)
 --@farm
 ui:open(ui.farmWin)
@@ -46,5 +63,12 @@ ui:setMyRoom(nil)
 ui:setMode("match")
 ui:setFighters({ { id = 1, name = "Tester", job = "beast", pct = 48, stocks = 3, meter = 60 }, { id = 2, name = "さくら", job = "flame", pct = 112, stocks = 3, meter = 100 }, { id = 3, name = "ボルト兵", job = "volt", pct = 23, stocks = 3, meter = 10, bot = true }, { id = 4, name = "Mio", job = "slime", pct = 0, stocks = 3, meter = 0 } })
 ui:setFighters({ { id = 1, name = "Tester", job = "beast", pct = 48, stocks = 3, meter = 60 }, { id = 2, name = "さくら", job = "flame", pct = 112, stocks = 1, meter = 100 }, { id = 3, name = "ボルト兵", job = "volt", pct = 23, stocks = 2, meter = 10, bot = true }, { id = 4, name = "Mio", job = "slime", pct = 0, stocks = 0, meter = 0, out = true } })
+--@practice
+ui:closeAll()
+ui:setMode("lobby")
+ui:setMode("match")
+ui:setPractice(true)
+ui.practice:hit(8) ui.practice:hit(9) ui.practice:hit(12)
+ui:setFighters({ { id = 1, name = "Tester", job = "beast", pct = 0, stocks = 3, meter = 100 }, { id = -5, name = "練習人形", job = "rock", pct = 50, stocks = 3, meter = 0, bot = true, dummy = true, owner = 1 }, { id = 2, name = "さくら", job = "flame", pct = 31, stocks = 3, meter = 100 } })
 --@emote
 ui:closeAll()

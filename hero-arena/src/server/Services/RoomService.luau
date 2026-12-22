@@ -8,6 +8,7 @@ local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfi
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
 local Validate = require(Shared:WaitForChild("Validate"))
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
+local DiffConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiffConfig"))
 local FarmConfig = require(Shared:WaitForChild("Config"):WaitForChild("FarmConfig"))
 
 local R = GameConfig.Rooms
@@ -25,6 +26,7 @@ export type Room = {
 	StageId: string,
 	Bots: boolean,
 	Kind: string, -- "vs" | "raid" | "farm"
+	Diff: number, -- むずかしさ（レイド・スライム）
 	Index: number, -- しゅるいの 中での 番号
 }
 
@@ -38,7 +40,7 @@ function RoomService.new(deps: any)
 	-- 1〜4 対戦 ／ 5〜8 レイド ／ 9〜12 スライム・ラッシュ
 	for i = 1, R.Total do
 		local kind, index = GameConfig.roomKind(i)
-		self.rooms[i] = { Id = i, State = "Empty", Members = {}, Ready = {}, Host = nil, Max = 4, StageId = "random", Bots = true, Kind = kind, Index = index }
+		self.rooms[i] = { Id = i, State = "Empty", Members = {}, Ready = {}, Host = nil, Max = 4, StageId = "random", Bots = true, Kind = kind, Index = index, Diff = 1 }
 	end
 	self.dirty = true
 	return self
@@ -86,6 +88,7 @@ function RoomService:info(room: Room)
 		stageName = stageName,
 		kind = room.Kind,
 		index = room.Index,
+		diff = room.Diff,
 		bots = room.Bots,
 		hostId = room.Host and room.Host.UserId or nil,
 		hostName = room.Host and (room.Host.DisplayName or room.Host.Name) or nil,
@@ -122,7 +125,7 @@ local function validStage(id: any): boolean
 end
 
 -- 親が あいている へやで ぼしゅうを はじめる
-function RoomService:create(plr: any, roomId: any, stageId: any, max: any, bots: any): (boolean, string?)
+function RoomService:create(plr: any, roomId: any, stageId: any, max: any, bots: any, diff: any): (boolean, string?)
 	if not Validate.int(roomId, 1, #self.rooms) or not validStage(stageId) or not Validate.int(max, 2, 4) or not Validate.boolean(bots) then
 		return false, "BAD_INPUT"
 	end
@@ -148,6 +151,7 @@ function RoomService:create(plr: any, roomId: any, stageId: any, max: any, bots:
 	room.Max = max
 	room.StageId = stageId
 	room.Bots = bots
+	room.Diff = room.Kind == "vs" and 1 or DiffConfig.id(diff)
 	room.State = "Recruiting"
 	self.byPlayer[plr] = room
 	self:_changed(room)

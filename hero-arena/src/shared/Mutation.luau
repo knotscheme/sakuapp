@@ -898,9 +898,9 @@ local function aura(m: Model, char: Model, job: string)
 end
 
 -- コスチュームを きせる。きせられなかったら false（R6 や テンプレートが ない とき）
-local function costume(m: Model, char: Model, job: string): boolean
-	local all = script.Parent:FindFirstChild("Costumes")
-	local set = all and all:FindFirstChild(job)
+local function costume(m: Model, char: Model, job: string, boss: string?): boolean
+	local all = script.Parent:FindFirstChild(if boss then "BossSets" else "Costumes")
+	local set = all and all:FindFirstChild(boss or job)
 	local tor = find(char, { "UpperTorso" })
 	if not set or not tor then
 		return false
@@ -1134,7 +1134,8 @@ function Mutation.clear(char: Instance)
 end
 
 -- full … 全身の へんしん（奥義の あいだ・NPC）。なければ じぶんの アバターに 装備
-function Mutation.apply(char: Model, job: string, full: boolean?)
+-- boss … レイドの ボスの すがた（BossSets の 名前）
+function Mutation.apply(char: Model, job: string, full: boolean?, boss: string?)
 	strip(char)
 	unshape(char)
 	local fn = Build[job]
@@ -1146,11 +1147,12 @@ function Mutation.apply(char: Model, job: string, full: boolean?)
 	m.Name = "Mutation"
 	m:SetAttribute("Job", job)
 	m.Parent = char
-	local ok = if full then costume(m, char, job) else gear(m, char, job)
+	local ok = if full or boss then costume(m, char, job, boss) else gear(m, char, job)
 	if not ok then
 		fn(m, char)
 	end
-	m:SetAttribute("Full", full == true)
+	m:SetAttribute("Full", full == true or boss ~= nil)
+	m:SetAttribute("Boss", boss)
 	CollectionService:AddTag(char, Mutation.WORN)
 end
 

@@ -8,6 +8,7 @@ local RemoteRegistry = require(Shared:WaitForChild("Remotes"):WaitForChild("Remo
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
 local EmoteConfig = require(Shared:WaitForChild("Config"):WaitForChild("EmoteConfig"))
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
+local DiffConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiffConfig"))
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local Art = require(Shared:WaitForChild("Art"))
 local Lang = require(Shared:WaitForChild("Lang"))
@@ -96,7 +97,7 @@ local function applyProfile(p: any)
 		ui:setOwnedJobs(p.OwnedJobs)
 	end
 	if typeof(p.Story) == "table" then
-		ui:setStory(p.Story)
+		ui:setStory(p.Story, p.StoryHard, p.StoryVH)
 	end
 	ui:refreshQuests()
 	if typeof(prof.Stats) == "table" then
@@ -166,8 +167,8 @@ function ctx:roomInvite(id: number): boolean
 	return call("RoomInvite", id).ok == true
 end
 
-function ctx:roomCreate(id: number, stageId: string, max: number, bots: boolean, invite: { number }?)
-	if call("RoomCreate", id, stageId, max, bots).ok then
+function ctx:roomCreate(id: number, stageId: string, max: number, bots: boolean, invite: { number }?, diff: number?)
+	if call("RoomCreate", id, stageId, max, bots, diff).ok then
 		for _, uid in invite or {} do
 			net:invoke("RoomInvite", uid)
 		end
@@ -238,8 +239,8 @@ net:on("Emote", function(info: any)
 	end
 end)
 
-function ctx:storyStart(chapter: string, stage: number)
-	if call("StoryStart", chapter, stage).ok then
+function ctx:storyStart(chapter: string, stage: number, diff: number?)
+	if call("StoryStart", chapter, stage, diff).ok then
 		ui:closeAll()
 	else
 		ui:transitionEnd()
@@ -276,6 +277,14 @@ function ctx:leaveSpectate()
 end
 
 -- しあいの とちゅうで 退会（じぶんだけ リザルト → OK で ロビー）
+function ctx:practice(on: boolean)
+	return call("Practice", on)
+end
+
+function ctx:practiceSet(act: string, n: number?)
+	return call("PracticeSet", act, n)
+end
+
 function ctx:quitMatch()
 	return call("QuitMatch")
 end
@@ -611,6 +620,14 @@ task.spawn(function()
 			if fp and fp:IsA("BasePart") and math.abs(root.Position.X - fp.Position.X) < 5.5 and math.abs(root.Position.Y - fp.Position.Y) < 10 then
 				near = -3
 			end
+			-- ロビーの 練習人形の 前：練習部屋へ
+			if not near and math.abs(root.Position.Y - StageConfig.LobbyCenter.Y - 3) < 7 then
+				for _, x in StageConfig.Lobby.Dummies do
+					if math.abs(root.Position.X - StageConfig.LobbyCenter.X - x) < 6 then
+						near = -4
+					end
+				end
+			end
 		end
 		ui:setGatePrompt(near)
 	end
@@ -758,6 +775,9 @@ net:on("HitFx", function(info: any)
 	if (info.attacker == myId or info.victim == myId) and hs >= 0.11 and typeof(info.pos) == "Vector3" then
 		ctx.cam:punch(info.pos, hs)
 	end
+	if info.attacker == myId and tonumber(info.dmg) then
+		ui.practice:hit(tonumber(info.dmg) :: number)
+	end
 	if info.attacker == myId and tonumber(info.combo) then
 		ui:combo(tonumber(info.combo) :: number)
 	end
@@ -831,6 +851,14 @@ net:on("Respawn", function(info: any)
 		toLobby()
 	else
 		local st = StageConfig.get(info.stageId)
+		if info.arena == "practice" and not ui.practice.on then
+			ui:transition("練習部屋", 0.45)
+			ui:setMode("match")
+			ui:setPractice(true)
+			ctx.fighter:setFrozen(false)
+			ctx.fx:playBgm("battle")
+			ui:notice("人形を攻撃してコンボを練習しよう", Art.UI.ic.dummy)
+		end
 		ctx.cam:setArena("match", info.center, st and st.Blast or StageConfig.Lobby.Blast)
 	end
 end)
@@ -861,6 +889,10 @@ net:on("MatchState", function(info: any)
 			ui:notice(rc.Gimmick, Art.Raid.Face[rc.Id])
 		else
 			ui:notice(Lang.name(tostring(info.stageName or "")), Art.UI.ic.stage)
+		end
+		if (tonumber(info.diff) or 1) > 1 then
+			local d = DiffConfig.get(info.diff)
+			ui:notice(Lang.f("むずかしさ：%s", Lang.t(d.Name)), Art.UI.ic.warn)
 		end
 		task.spawn(function()
 			if lead > 0 then
