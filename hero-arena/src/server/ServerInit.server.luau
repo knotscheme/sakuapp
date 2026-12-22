@@ -173,9 +173,11 @@ match = MatchService.new({
 		if farms then
 			farms:ended(m)
 		end
-		for _, plr in m.humans do
-			if plr.Parent then
-				refreshStats(plr)
+		for _, list in { m.humans, m.gone } do
+			for _, plr in list do
+				if plr.Parent then
+					refreshStats(plr)
+				end
 			end
 		end
 		if m.roomId and rooms then
@@ -193,6 +195,7 @@ task.spawn(function()
 	end
 end)
 game:BindToClose(function()
+	match.closing = true
 	rank:flush()
 end)
 rooms = RoomService.new({
@@ -672,16 +675,31 @@ local function roomCall(fn)
 		return { ok = ok == true, err = err }
 	end
 end
+-- 試合中・リザルト中は へやに 入れない（練習部屋からは OK）
+local function busyInMatch(plr: Player): boolean
+	local f = fighters:get(plr)
+	return match:matchOf(plr) ~= nil or (f ~= nil and f.arena ~= LOBBY and not practice:has(plr))
+end
 net:on("GetRooms", function()
 	return { ok = true, rooms = rooms:list() }
 end)
 net:on("RoomCreate", roomCall(function(plr, id, stageId, max, useBots, diff)
+	if busyInMatch(plr) then
+		return false, "IN_MATCH"
+	end
 	raids:leave(plr)
 	farms:leave(plr)
 	match:leaveQueue(plr)
-	return rooms:create(plr, id, stageId, max, useBots, diff)
+	local ok, err = rooms:create(plr, id, stageId, max, useBots, diff)
+	if ok then
+		practice:leave(plr)
+	end
+	return ok, err
 end))
 net:on("RoomJoin", roomCall(function(plr, id)
+	if busyInMatch(plr) then
+		return false, "IN_MATCH"
+	end
 	raids:leave(plr)
 	farms:leave(plr)
 	match:leaveQueue(plr)

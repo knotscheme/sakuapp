@@ -435,7 +435,7 @@ function RaidService:reward(m: any, heroes: { any }): { [any]: any }
 	local t = self.now()
 	local today = RaidConfig.day(t)
 	local R = RaidConfig.Reward
-	local humans = math.max(1, #m.humans)
+	local humans = math.max(1, m.headcount or #m.humans)
 	for _, f in heroes do
 		if not f.isBot then
 			local dmg = rb and rb.dmgBy[f] or 0

@@ -24,6 +24,8 @@ export type Match = {
 	startAt: number,
 	endsAt: number,
 	outOrder: { any },
+	gone: { any }, -- とちゅうで 観戦を やめて ロビーへ もどった 人
+	headcount: number, -- はじまった ときの 人間の 数
 	roomId: number?,
 	story: any?, -- { chapter, stage, player }
 	raid: any?, -- { cfg, boss, won }
@@ -104,7 +106,9 @@ function MatchService:matchOf(plr: any): Match?
 end
 
 function MatchService:_freeSlot(): number?
-	for i = 1, M.Arenas do
+	-- 「すぐ遊ぶ」の 会場：対戦の へや（1〜4）とは べつの 番号（5〜）
+	local first = GameConfig.Rooms.Count
+	for i = first + 1, first + M.Arenas do
 		if not self.matches[i] then
 			return i
 		end
@@ -143,6 +147,8 @@ function MatchService:start(players: { any }, opts: any?): Match?
 		startAt = now + M.Countdown + (opts.story and (M.StoryIntro or 0) or 0),
 		endsAt = now + M.Countdown + (opts.story and (M.StoryIntro or 0) or 0) + (opts.time or M.Time),
 		outOrder = {},
+		gone = {},
+		headcount = #players,
 		roomId = opts.roomId,
 		diff = opts.diff,
 		story = opts.story,
@@ -328,6 +334,23 @@ function MatchService:leaveSpectate(plr: any): boolean
 	if not m or not f.out or m.state == "done" then
 		return false
 	end
+	-- 試合には「きろく」だけ のこす（じゅんいと ほうびは おわった ときに 1回だけ）
+	local rec = { left = true, player = plr, isBot = false, id = f.id, name = f.name, job = f.job, kos = f.kos, falls = f.falls, pct = f.pct, stocks = 0, out = true, team = f.team }
+	for _, list in { m.fighters, m.outOrder } do
+		local i = table.find(list, f)
+		if i then
+			list[i] = rec
+		end
+	end
+	local rb = m.raid and m.raid.boss and m.raid.boss.raidBoss
+	if rb then
+		rb.dmgBy[rec] = rb.dmgBy[f]
+	end
+	local hi = table.find(m.humans, plr)
+	if hi then
+		table.remove(m.humans, hi)
+	end
+	table.insert(m.gone, plr)
 	self.byFighter[f] = nil
 	self:_toLobby(f)
 	if self.net then
@@ -351,6 +374,7 @@ function MatchService:quit(plr: any): boolean
 	end
 	local wasOut = f.out == true
 	local stocks = f.stocks
+	local bp = self:_quitRank(m, f)
 	-- しあいから はずす
 	local i = table.find(m.fighters, f)
 	if i then
@@ -362,7 +386,7 @@ function MatchService:quit(plr: any): boolean
 	end
 	self.byFighter[f] = nil
 	-- その場で 見えない ところに かくして まつ（ロビーへは OK を おしてから）
-	local row = { rank = 0, id = f.id, name = f.name, job = f.job, kos = f.kos, falls = f.falls, coins = 0, quit = true }
+	local row = { rank = 0, id = f.id, name = f.name, job = f.job, kos = f.kos, falls = f.falls, coins = 0, bp = bp, quit = true }
 	self.fighters:setArena(f, "quit:" .. tostring(f.id), m.center, m.stage)
 	f.dead = true
 	f.out = true
@@ -422,6 +446,15 @@ function MatchService:quit(plr: any): boolean
 		end
 	end
 	return true
+end
+
+-- とちゅうで ぬけた 人の BP：まだ たたかえるのに ぬけたら さいかい あつかい（負けそうな ときの にげどく ぼうし）
+function MatchService:_quitRank(m: Match, f: any): number?
+	if not self.rank or f.isBot or m.story or m.raid or m.farm or m.state == "done" then
+		return nil
+	end
+	local at = f.out and table.find(m.outOrder, f)
+	return self.rank:award(f.player, at and #m.fighters - at + 1 or 4, 0, m.headcount <= 1)
 end
 
 -- 退会した 人の OK（または 時間ぎれ）→ ロビーへ
@@ -610,7 +643,7 @@ function MatchService:finish(m: Match, why: string)
 			end
 			-- ランク戦の BP（ストーリーは のぞく）
 			if self.rank and not m.story then
-				bp = self.rank:award(f.player, i, f.kos, #m.humans <= 1)
+				bp = self.rank:award(f.player, i, f.kos, m.headcount <= 1)
 			end
 			local prof = self.data and self.data:get(f.player)
 			if prof then
@@ -623,6 +656,9 @@ function MatchService:finish(m: Match, why: string)
 				self.data:markDirty(f.player)
 				if self.net then
 					self.net:fire(f.player, "ProfileChanged", { Coins = prof.Coins, Stats = prof.Stats, Rank = prof.Rank })
+					if f.left then
+						self.net:fire(f.player, "Notice", { fmt = "さっきの試合は %d位！ +%d コイン", args = { i, coins } })
+					end
 				end
 			end
 		end
@@ -796,19 +832,26 @@ function MatchService:_endResults(m: Match)
 	end
 	mm.ended = true
 	mm.resultsUntil = nil
+	-- さきに OK を おした 人は もう つぎの 試合に いるかも しれないので さわらない
+	local here = self:_humansIn(m)
 	for _, f in m.fighters do
-		self.byFighter[f] = nil
-		if f.isBot then
+		local mine = self.byFighter[f] == m
+		if mine then
+			self.byFighter[f] = nil
+		end
+		if f.left then
+			continue
+		elseif f.isBot then
 			self.fighters:remove(f.player)
 			if self.bots then
 				self.bots:destroy(f.player)
 			end
-		elseif self.fighters:get(f.player) == f and f.arena == m.slot then
+		elseif mine and self.fighters:get(f.player) == f and f.arena == m.slot then
 			self:_toLobby(f)
 		end
 	end
 	if self.net then
-		self.net:fireList(m.humans, "MatchState", { state = "lobby" })
+		self.net:fireList(here, "MatchState", { state = "lobby" })
 	end
 	self.matches[m.slot] = nil
 	if self.onFinish then
@@ -832,6 +875,10 @@ function MatchService:leave(plr: any)
 		local m = self.byFighter[f]
 		self.byFighter[f] = nil
 		if m then
+			-- ほかの 人との 試合を きって ぬけた（サーバーが しまる ときは べつ）
+			if not self.closing and m.headcount > 1 and not f.out then
+				self:_quitRank(m, f)
+			end
 			local i = table.find(m.fighters, f)
 			if i then
 				table.remove(m.fighters, i)

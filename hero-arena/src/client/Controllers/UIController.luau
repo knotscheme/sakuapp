@@ -700,7 +700,7 @@ function UI:_buildMenu()
 		new("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8), PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }, help)
 		new("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder }, help)
 		-- 1行ずつ「キーの ふだ ＋ せつめい」
-		local lines = Lang.t("A / D … 移動\nSpace … ジャンプ（空中でもう1回）\nJ / 左クリック … 攻撃（連打で3段）\nA/D をはじいてすぐ J … スマッシュ\nA/D を2回押す … ダッシュ（スタミナ）\nK / 右クリック … 必殺（連打で3段）\nW を押しながら … 上わざ／復帰\nS … 足場から下りる・速落ち\nL / Q … 奥義（ゲージMAXで）")
+		local lines = Lang.t("A / D … 移動\nSpace … ジャンプ（空中でもう1回）\nJ / 左クリック … 攻撃（連打で3段）\nA/D をはじいてすぐ J … スマッシュ\nA/D を2回押す … ダッシュ（スタミナ）\nK / 右クリック … 必殺（連打で3段）\nW を押しながら … 上わざ／復帰\nS をちょんと … 足場から下りる\nS 長おし … ガード\nL / Q … 奥義（ゲージMAXで）")
 		for i, ln in string.split(lines, "\n") do
 			local a, b = string.find(ln, " … ", 1, true)
 			local key = a and string.sub(ln, 1, a - 1) or ""
@@ -2204,7 +2204,7 @@ function UI:_buildTutorial()
 			} },
 			{ img = Art.Icon.attack, fit = true, head = "基本の操作", rows = {
 				{ IC.pad, "A / D … 移動　S 長おし … ガード" },
-				{ Art.Icon.jump, "Space / W … ジャンプ（空中でもう1回）" },
+				{ Art.Icon.jump, "Space … ジャンプ（空中でもう1回）" },
 				{ Art.Icon.attack, "J・左クリック … 攻撃（連打で3段）" },
 				{ Art.Icon.special, "K・右クリック … 必殺（連打で3段）" },
 				{ IC.right, "W を押しながら攻撃・必殺 … 上わざ・復帰" },

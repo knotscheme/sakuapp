@@ -196,6 +196,8 @@ function DataService.new(deps: any)
 		plr:Kick(msg)
 	end
 	self.sessions = {} :: { [any]: Session }
+	self.left = setmetatable({}, { __mode = "k" }) :: any -- よみこみ中に ぬけた 人
+	self.lockN = 0
 	self.onLoaded = nil :: ((any, Profile) -> ())?
 	return self
 end
@@ -209,6 +211,8 @@ function DataService:load(plr: any): Session?
 	local lockedBy: string? = nil
 	local loaded: any = nil
 	local ok = false
+	self.lockN += 1
+	local lockId = self.lockN
 	for attempt = 1, D.LoadRetries do
 		lockedBy = nil
 		local success, err = pcall(function()
@@ -222,7 +226,7 @@ function DataService:load(plr: any): Session?
 					end
 				end
 				loaded = typeof(old) == "table" and old.Data or nil
-				return { Data = DataService.migrate(loaded), Lock = { JobId = self.jobId, Time = now } }
+				return { Data = DataService.migrate(loaded), Lock = { JobId = self.jobId, Time = now, N = lockId } }
 			end)
 		end)
 		if success and not lockedBy then
@@ -232,10 +236,18 @@ function DataService:load(plr: any): Session?
 		if not success then
 			warn("[Data] load failed (" .. attempt .. "): " .. tostring(err))
 		end
-		if plr.Parent == nil and typeof(plr) == "Instance" then
+		if self.left[plr] or (plr.Parent == nil and typeof(plr) == "Instance") then
 			return nil
 		end
 		self.wait(lockedBy and 3 or attempt)
+	end
+
+	-- よみこみの あいだに ぬけていた：じぶんが かけた ロックを すぐ はずす（つぎの サーバーで すぐ 遊べる）
+	if self.left[plr] or (plr.Parent == nil and typeof(plr) == "Instance") then
+		if ok then
+			self:_unlock(plr, lockId)
+		end
+		return nil
 	end
 
 	local sess: Session
@@ -255,6 +267,26 @@ function DataService:load(plr: any): Session?
 		self.onLoaded(plr, sess.profile)
 	end
 	return sess
+end
+
+-- この よみこみが かけた ロックだけを はずす（データは さわらない）
+function DataService:_unlock(plr: any, lockId: number)
+	for attempt = 1, D.SaveRetries do
+		local success, err = pcall(function()
+			self.store:UpdateAsync(keyOf(plr), function(old)
+				local lk = typeof(old) == "table" and old.Lock
+				if typeof(lk) ~= "table" or lk.JobId ~= self.jobId or lk.N ~= lockId then
+					return nil
+				end
+				return { Data = old.Data, Lock = nil }
+			end)
+		end)
+		if success then
+			return
+		end
+		warn("[Data] unlock failed (" .. attempt .. "): " .. tostring(err))
+		self.wait(attempt)
+	end
 end
 
 function DataService:get(plr: any): Profile?
@@ -326,6 +358,7 @@ function DataService:save(plr: any, release: boolean?): boolean
 end
 
 function DataService:unload(plr: any)
+	self.left[plr] = true
 	self:save(plr, true)
 	self.sessions[plr] = nil
 end
