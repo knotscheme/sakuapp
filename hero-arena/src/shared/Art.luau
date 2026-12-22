@@ -44,6 +44,12 @@ local Art = {
 		magnet = "rbxassetid://116918638639725",
 		galaxy = "rbxassetid://103401426537531",
 		shadow = "rbxassetid://120674741919662",
+		plant = "rbxassetid://101183821091843",
+		rock = "rbxassetid://98775446320246",
+		ice = "rbxassetid://120764300653751",
+		volt = "rbxassetid://131523757098517",
+		slime = "rbxassetid://92801329489626",
+		wind = "rbxassetid://73959754110423",
 	} :: { [string]: string },
 	-- キャラの イラスト（ガチャ・えらぶ 画面）
 	Char = {

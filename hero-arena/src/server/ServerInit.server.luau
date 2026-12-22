@@ -599,8 +599,8 @@ net:on("StoryStart", function(plr, chapterId: string, n: number, diffId: number?
 	if not c or not st then
 		return { ok = false, err = "BAD_STAGE" }
 	end
-	-- ガチャの 目玉キャラの 章は、その キャラを もっている 人だけ
-	if c.Gacha and not p.OwnedJobs[c.Id] then
+	-- ガチャの 目玉キャラ・仲間の 章は、その キャラを もっている 人だけ
+	if not StoryConfig.canPlay(c, p.OwnedJobs) then
 		return { ok = false, err = "CHAPTER_LOCKED" }
 	end
 	local diff = DiffConfig.id(diffId)

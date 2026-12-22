@@ -600,6 +600,24 @@ do
 		end
 	end
 	check("story config sane", okS, whyS)
+	do
+		local seen, miss = {}, ""
+		for _, c in StoryConfig.List do seen[c.Id] = c end
+		for _, j in JobConfig.List do
+			if not seen[j.Id] or not Art.Story[j.Id] then miss ..= j.Id .. " " end
+		end
+		check("every mutant has a story and art", miss == "", miss)
+		local pl = StoryConfig.get("plant")
+		check("friend chapter needs the friend", not StoryConfig.canPlay(pl, {}) and StoryConfig.canPlay(pl, { plant = true }) and StoryConfig.canPlay(StoryConfig.get("beast"), {}) and not StoryConfig.canPlay(StoryConfig.get("galaxy"), {}))
+		-- カギは かならず ほかの 章で 開く
+		local by = {}
+		for _, c in StoryConfig.List do for _, jid in c.Unlock do by[jid] = c end end
+		local bad = ""
+		for _, c in StoryConfig.List do
+			if c.Own and (not by[c.Id] or by[c.Id].Own or by[c.Id].Gacha) then bad ..= c.Id .. " " end
+		end
+		check("friend chapters can be opened", bad == "", bad)
+	end
 	check("story super easy", StoryConfig.FoeDamage <= 0.35 and StoryConfig.FoeStocks == 1 and StoryConfig.FoeLaunch > 1 and StoryConfig.PlayerLaunch < 1 and StoryConfig.PlayerStocks >= 5)
 	check("gacha chapters exist", StoryConfig.get("galaxy") and StoryConfig.get("galaxy").Gacha and StoryConfig.get("shadow") and StoryConfig.get("shadow").Gacha)
 	local okM = true

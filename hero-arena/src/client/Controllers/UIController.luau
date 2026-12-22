@@ -2603,15 +2603,18 @@ function UI:_buildStory()
 	corner(back, 12)
 	stroke(back, 3)
 	-- 左：ミュータントの えらび
-	local tabs = new("Frame", { Size = UDim2.new(0, 200, 1, -16), Position = UDim2.fromOffset(8, 8), BackgroundTransparency = 1, ZIndex = 42 }, body)
-	new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, VerticalAlignment = Enum.VerticalAlignment.Center }, tabs)
+	local tabs = new("ScrollingFrame", { Size = UDim2.new(0, 210, 1, -16), Position = UDim2.fromOffset(4, 8), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 5, ScrollBarImageColor3 = YELLOW, ScrollingDirection = Enum.ScrollingDirection.Y, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(), ZIndex = 42 }, body)
+	new("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, tabs)
+	-- わくの 線が 切れない ように
+	new("UIPadding", { PaddingTop = UDim.new(0, 5), PaddingBottom = UDim.new(0, 5), PaddingLeft = UDim.new(0, 5), PaddingRight = UDim.new(0, 10) }, tabs)
+	self.storyTabList = tabs
 	self.storyTabs = {}
 	for i, c in StoryConfig.List do
 		local jc = JobConfig.get(c.Id)
 		local t = new("TextButton", { Size = UDim2.new(1, 0, 0, 80), Visible = not c.Gacha, BackgroundColor3 = jc and jc.Color:Lerp(Color3.new(0, 0, 0), 0.5) or PURPLE, Text = "", AutoButtonColor = true, LayoutOrder = i, ZIndex = 43 }, tabs)
 		corner(t, 12)
 		local st = stroke(t, 3)
-		image(t, Art.Type[c.Id] or "", { Size = UDim2.fromOffset(60, 60), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 6, 0.5, 0), ZIndex = 44 })
+		local ti = image(t, Art.Type[c.Id] or "", { Size = UDim2.fromOffset(60, 60), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 6, 0.5, 0), ZIndex = 44 })
 		label(t, { Size = UDim2.new(1, -76, 0, 30), Position = UDim2.fromOffset(70, 8), Text = c.Title, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 44 })
 		local prog = label(t, { Size = UDim2.new(1, -76, 0, 22), Position = UDim2.fromOffset(70, 38), Text = "クリア 0 / 7", Font = JP2, TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 44 })
 		-- 進みぐあいの バー
@@ -2620,6 +2623,11 @@ function UI:_buildStory()
 		local fill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = GREEN, BorderSizePixel = 0, ZIndex = 45 }, bar)
 		corner(fill, 5)
 		t.Activated:Connect(function()
+			if not self:_chapterOpen(c.Id) then
+				self.ctx.fx:play("click", 0.7)
+				self:notice(Lang.f("カギつき！ 開け方：%s", Lang.t(jc and jc.Unlock or "")), Art.UI.ic.lock)
+				return
+			end
 			self.ctx.fx:play("click")
 			self.storySel = nil
 			self:_showChapter(c.Id)
@@ -2629,7 +2637,8 @@ function UI:_buildStory()
 			local star = label(t, { Size = UDim2.fromOffset(44, 20), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -4, 0, 4), Text = "★5", Font = EN, TextColor3 = YELLOW, Rotation = 8, ZIndex = 46 })
 			star.TextStrokeTransparency = 0
 		end
-		self.storyTabs[c.Id] = { btn = t, stroke = st, prog = prog, fill = fill, gacha = c.Gacha }
+		local lock = image(t, Art.UI.ic.lock, { Name = "Lock", Size = UDim2.fromOffset(30, 30), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 36, 0.5, 0), Visible = false, ZIndex = 46 })
+		self.storyTabs[c.Id] = { btn = t, stroke = st, prog = prog, fill = fill, bar = bar, img = ti, lock = lock, col = t.BackgroundColor3, gacha = c.Gacha }
 	end
 	-- 右：章の なまえ
 	local right = new("Frame", { Size = UDim2.new(1, -226, 1, -16), Position = UDim2.fromOffset(218, 8), BackgroundTransparency = 1, ZIndex = 42 }, body)
@@ -2772,39 +2781,67 @@ function UI:setStory(prog: { [string]: number }, hard: { [string]: number }?, vh
 	local P = self.storyProgs
 	P[1], P[2], P[3] = prog or P[1], hard or P[2], vh or P[3]
 	self.storyProg = P[self.storyDiff]
-	for id, t in self.storyTabs or {} do
-		local d = self.storyProg[id] or 0
-		t.prog.Text = Lang.f("クリア %d / 7", d)
-		t.fill.Size = UDim2.fromScale(d / 7, 1)
-	end
+	self:_storyTabState()
 	if self.storyWin and self.storyWin.Visible then
 		self:_showChapter(self.storyChapter)
 	end
 end
 
+function UI:_chapterOpen(id: string): boolean
+	return StoryConfig.canPlay(StoryConfig.get(id), self.ownedJobs or {})
+end
+
+-- 左の 章の ならび：進みぐあいと カギ（★5の 章は もって いない あいだ 出さない）
+function UI:_storyTabState()
+	for id, t in self.storyTabs or {} do
+		local open = self:_chapterOpen(id)
+		local d = self.storyProg[id] or 0
+		t.btn.Visible = open or not t.gacha
+		t.prog.Text = open and Lang.f("クリア %d / 7", d) or "仲間にすると遊べる"
+		t.prog.TextColor3 = open and YELLOW or rgb(190, 180, 210)
+		t.fill.Size = UDim2.fromScale(d / 7, 1)
+		t.bar.Visible = open
+		t.lock.Visible = not open
+		t.img.ImageColor3 = open and Color3.new(1, 1, 1) or rgb(70, 62, 88)
+		t.btn.BackgroundColor3 = open and t.col or rgb(38, 30, 54)
+	end
+end
+
 function UI:openStory()
 	self.storySel = nil
-	for cid, t in self.storyTabs or {} do
-		if t.gacha then
-			t.btn.Visible = (self.ownedJobs or {})[cid] == true
-		end
-	end
-	local cur = StoryConfig.get(self.storyChapter)
-	if cur and cur.Gacha and not (self.ownedJobs or {})[cur.Id] then
+	self:_storyTabState()
+	if not self:_chapterOpen(self.storyChapter) then
 		self.storyChapter = StoryConfig.List[1].Id
 	end
 	self:open(self.storyWin)
 	local want = self.storyChapter or self.ctx.state.job
-	local wc = StoryConfig.get(want)
-	if wc and wc.Gacha and not (self.ownedJobs or {})[wc.Id] then
+	if not self:_chapterOpen(want) then
 		want = StoryConfig.List[1].Id
 	end
 	self:_showChapter(want)
 end
 
+-- その 章の 絵を さきに 読みこむ（会話・ロード画面が からっぽに ならない ように）
+function UI:_preloadStory(id: string)
+	self.storyPre = self.storyPre or {}
+	if self.storyPre[id] or not Art.Story[id] then
+		return
+	end
+	self.storyPre[id] = true
+	task.spawn(function()
+		local im = Instance.new("ImageLabel")
+		im.Image = Art.Story[id]
+		pcall(function()
+			game:GetService("ContentProvider"):PreloadAsync({ im })
+		end)
+		im:Destroy()
+	end)
+end
+
 function UI:_showChapter(id: string)
 	local c = StoryConfig.get(id) or StoryConfig.List[1]
 	self.storyChapter = c.Id
+	self:_preloadStory(c.Id)
 	local done = self.storyProg[c.Id] or 0
 	for cid, t in self.storyTabs do
 		t.stroke.Color = cid == c.Id and YELLOW or INK
@@ -2819,6 +2856,9 @@ function UI:_showChapter(id: string)
 	if c.Gacha then
 		local b = c.Bonus or {}
 		self.storySub.Text = Lang.f("★5キャラの特別ストーリー！ ステージ3で +%d、ステージ7で +%d コイン", b[3] or 0, b[7] or 0)
+	elseif c.Own then
+		local b = c.Bonus or {}
+		self.storySub.Text = Lang.f("仲間のストーリー！ ステージ3で +%d、ステージ7で +%d コイン", b[3] or 0, b[7] or 0)
 	else
 		self.storySub.Text = Lang.f("ステージ3で%s、ステージ7で%sが仲間になる！", names[3] or "?", names[7] or "?")
 	end

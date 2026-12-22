@@ -592,6 +592,25 @@ if ui then
 		for _ = 1, 4 do ui:_talkNext() end
 		ui:closeAll()
 	end)
+	try("friend chapters locked until recruited", function()
+		local keep, keepCh = ui.ownedJobs, ui.storyChapter
+		local function own(t) ui.ownedJobs = t; ui:openStory() end
+		own({ beast = true })
+		local pl, gx = ui.storyTabs.plant, ui.storyTabs.galaxy
+		assert(pl.btn.Visible and pl.lock.Visible and not pl.bar.Visible, "plant should show locked")
+		assert(not gx.btn.Visible, "galaxy hidden")
+		assert(not ui.storyTabs.beast.lock.Visible, "beast open")
+		ui.storyChapter = "plant"; ui:openStory()
+		assert(ui.storyChapter == "beast", "locked chapter shown " .. tostring(ui.storyChapter))
+		own({ beast = true, plant = true, galaxy = true })
+		assert(not pl.lock.Visible and pl.bar.Visible and gx.btn.Visible, "plant opens")
+		for _, id in { "plant", "rock", "ice", "volt", "slime", "wind" } do
+			ui:_showChapter(id)
+			assert(ui.storyChapter == id and ui.storyNodes[3].rw.Visible and ui.storyNodes[3].rwText.Text == "+40", "chapter " .. id)
+			for i = 1, 7 do ui:_selectStage(i, true) end
+		end
+		ui.ownedJobs = keep; ui.storyChapter = keepCh; ui.storySel = nil; ui:openStory()
+	end)
 	try("story difficulty", function()
 		ui:setStory({ beast = 3 }, { beast = 1 }, {})
 		ui:openStory()

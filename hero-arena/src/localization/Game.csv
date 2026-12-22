@@ -86,6 +86,7 @@ S … Drop through platforms",,,,,,,,,,,
 ,A / D をトンと短く押して…,,,Tap A / D quickly…,,,,,,,,,,,
 ,Dr.ヌル,,,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null
 ,Dr.ヌルさまの命令だ。にがさないぞ！,,,Orders from Dr. Null. You're not getting away!,,,,,,,,,,,
+,Dr.ヌルは 氷の中に何かをかくしている…,,,Dr. Null is hiding something in the ice…,,,,,,,,,,,
 ,HPが半分で暴走！ レーザーはジャンプでよけよう,,,Rampages at half HP! Jump over the lasers,,,,,,,,,,,
 ,J・左クリック … 攻撃（連打で3段）,,,J / Left click … Attack (3-hit combo),,,,,,,,,,,
 ,J（左クリック）で当てて、相手の%をためよう！,,,Hit with J (left click) to raise their %!,,,,,,,,,,,
@@ -157,9 +158,12 @@ Boş"
 ,S を長おし … ガード（%がふえない）,,,Hold S … Guard (your % won't rise),,,,,,,,,,,
 ,Space / W … ジャンプ（空中でもう1回）,,,Space / W … Jump (once more in the air),,,,,,,,,,,
 ,W を押しながら攻撃・必殺 … 上わざ・復帰,,,Hold W + attack/special … up move / recovery,,,,,,,,,,,
+,…あたたかい花。こおらせるのは もったいないわね,,,…Such a warm flower. It would be a waste to freeze it.,,,,,,,,,,,
 ,…あなた、悪い人じゃないのね。いっしょに行くわ！,,,"…You're not a bad person, are you? I'll come with you!",,,,,,,,,,,
 ,…あなたも忘れさせられたのね。いっしょに調べましょ,,,…They made you forget too. Let's find out together.,,,,,,,,,,,
+,…いいにおいだ。この森は いっしょに守ろう,,,…Smells nice. Let's protect this forest together.,,,,,,,,,,,
 ,…いい光だ。ヌルを止めるまで、となりで見ていてやる,,,…Good light. I'll stay by your side until we stop Null.,,,,,,,,,,,
+,…おもしろいやつだ。友だちか。悪くない,,,"…You're a funny one. Friends, huh. Not bad.",,,,,,,,,,,
 ,…おれの影が、勝手に動く。,,,…My shadow moves on its own.,,,,,,,,,,,
 ,…ここはどこだ？ 手からツメがのびてる！？,,,…Where am I? Claws are growing from my hands!?,,,,,,,,,,,
 ,…目がさめた。ヌルの好きにはさせん。力を貸そう,,,…I'm awake now. I won't let Null have his way. I'll lend you my strength.,,,,,,,,,,,
@@ -184,45 +188,73 @@ Boş"
 ,【エース】,,,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】
 ,【ラッキー】,,,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】
 ,【ラボの王】,,,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】
+,あちち！ のびて よけちゃえ～！,,,"Hot, hot! I'll stretch out of the way!",,,,,,,,,,,
 ,あと %d BP で%s,,,%d BP to %s,%d BP para %s,%d BP para %s,%d BP lagi ke %s,%d BP 더 모으면 %s,再%d BP升到%s,再%d BP升到%s,อีก %d BP ถึง %s,%d BP avant %s,Noch %d BP bis %s,Ещё %d BP до ранга %s,%d BP sonra %s
 ,あと1人必要だよ（NPCでうめるなら1人でもOK）,,,Need 1 more player (or fill with NPCs to play solo),,,,,,,,,,,
 ,あと1人必要！「招待」で友だちをよぼう,,,"Need 1 more! Tap ""Invite"" to call a friend",¡Falta 1! Pulsa «Invitar» para llamar a un amigo,"Falta 1! Toque em ""Convidar"" para chamar um amigo","Kurang 1! Tekan ""Undang"" untuk memanggil teman",1명 더 필요해요! '초대'로 친구를 불러요,還差1人！按「邀請」叫朋友來,还差1人！按“邀请”叫朋友来,"ขาดอีก 1 คน! กด ""ชวน"" เรียกเพื่อน",Il manque 1 joueur ! Appuie sur « Inviter »,Noch 1 fehlt! Tippe auf „Einladen“,Нужен ещё 1! Нажми «Пригласить»,"1 kişi daha lazım! ""Davet""e bas"
+,あと一本。森の向こうだ！,,,One more line. It's past the forest!,,,,,,,,,,,
 ,あなた,,,You,Tú,Você,Kamu,나,你,你,คุณ,Toi,Du,Вы,Sen
 ,あなたが%sになると…,,,If you become %s…,Si te conviertes en %s…,Se você virar %s…,Jika kamu menjadi %s…,당신이 %s(이)가 되면…,如果你變成%s…,如果你变成%s…,ถ้าคุณกลายเป็น %s…,Si tu deviens %s…,Wenn du zu %s wirst…,Если вы станете %s…,%s olursan…
 ,あなたは%sに変異した！,,,You mutated into %s!,¡Mutaste a %s!,Você virou %s!,Kamu bermutasi menjadi %s!,%s(으)로 변이했다!,你變異成%s了！,你变异成%s了！,คุณกลายพันธุ์เป็น %s!,Tu es devenu %s !,Du bist zu %s mutiert!,Вы мутировали в %s!,%s olarak mutasyona uğradın!
 ,あらしの中心を引きよせる！,,,I'll pull in the eye of the storm!,,,,,,,,,,,
 ,あらしの前,,,Before the Storm,,,,,,,,,,,
 ,あらしの屋上,,,Stormy Rooftop,,,,,,,,,,,
+,あらしを起こすのは もう終わり。自由に飛びたい。,,,No more making storms. I want to fly free.,,,,,,,,,,,
+,あらし計画,,,Project Storm,,,,,,,,,,,
 ,ありがとう,,,Thanks,,,,,,,,,,,
 ,いいだろう。影の力、見せてやる。,,,Fine. I'll show you the power of shadow.,,,,,,,,,,,
+,いいね！ ついてこられるか？,,,Nice! Think you can keep up?,,,,,,,,,,,
+,いいわ、遠くまで運んでもらうから！,,,Fine by me. Carry us far!,,,,,,,,,,,
 ,いつもMAX,,,Always MAX,Siempre MAX,Sempre MAX,Selalu MAX,항상 MAX,永遠MAX,始终MAX,MAX ตลอด,Toujours MAX,Immer MAX,Всегда MAX,Hep MAX
 ,いなずま げり,,,Lightning Kick,,,,,,,,,,,
 ,いなずま ひざげり,,,Lightning Knee,Lightning Knee,Lightning Knee,Lightning Knee,Lightning Knee,Lightning Knee,Lightning Knee,Lightning Knee,Lightning Knee,Lightning Knee,Lightning Knee,Lightning Knee
 ,いなずまの中から だれかが来る！,,,Someone's coming out of the lightning!,,,,,,,,,,,
 ,いなずまの王,,,Lightning King,,,,,,,,,,,
+,いなずまの発電所,,,The Lightning Plant,,,,,,,,,,,
 ,いばら スピン,,,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin
 ,いん石なんか おれの岩ではじき返す！,,,I'll knock meteors right back with my rocks!,,,,,,,,,,,
 ,いん石の雨,,,Meteor Shower,,,,,,,,,,,
 ,えーん,,,Waah,,,,,,,,,,,
 ,おしい！ もう一度挑戦しよう,,,So close! Try again,,,,,,,,,,,
 ,おそい おそい！,,,"Too slow, too slow!",,,,,,,,,,,
+,おまえが最速か？ おれの足と勝負しろ！,,,You're the fastest? Race against my legs!,,,,,,,,,,,
 ,おれがだれなのか、知るまでは帰れない。,,,I can't leave until I know who I am.,,,,,,,,,,,
+,おれが最速だ。命令なんか待ってられない！,,,I'm the fastest. I can't wait around for orders!,,,,,,,,,,,
+,おれのかわりは おれだけだ。,,,No one can replace me.,,,,,,,,,,,
 ,おれのツメは風より速い！,,,My claws are faster than the wind!,,,,,,,,,,,
+,おれはもう門番じゃない。仲間を守る岩だ！,,,I'm no gatekeeper now. I'm the rock that protects my friends!,,,,,,,,,,,
 ,おれはヌル研究所 最速のミュータント。ついてこられるか？,,,I'm the fastest mutant in Null Lab. Can you keep up?,,,,,,,,,,,
+,おれは門番。ずっとここを守ってきた…何のために？,,,I am the gatekeeper. I've always guarded this place… but why?,,,,,,,,,,,
 ,かかってこい,,,Bring it on,,,,,,,,,,,
 ,かせいだ合計,,,Total earned,Total ganado,Total ganho,Total didapat,번 합계,累計賺取,累计赚取,รวมที่ได้,Total gagné,Gesamt verdient,Всего заработано,Toplam kazanç
+,がけの上に 小さな花がさいている。,,,A little flower blooms on the cliff.,,,,,,,,,,,
+,がけの花,,,The Cliff Flower,,,,,,,,,,,
+,がんこな岩,,,The Stubborn Rock,,,,,,,,,,,
+,きみが うわさの岩の門番？ ぼくの磁力と勝負だ！,,,You're the famous stone gatekeeper? Let's see how you handle my magnetism!,,,,,,,,,,,
 ,きみがNo.0？ ヌルの計画を知ってるなら、ぼくに力を見せて！,,,"You're No.0? If you know Null's plan, show me your power!",,,,,,,,,,,
 ,きみもあやつられているんだろ？ 目をさませ！,,,"You're being controlled too, right? Wake up!",,,,,,,,,,,
 ,きみもここに とじこめられているの？,,,Are you trapped in here too?,,,,,,,,,,,
+,きれいな空だな…。おまえの氷、あったかいよ,,,What a beautiful sky… Your ice feels warm.,,,,,,,,,,,
+,きれいな花ね。こおらせれば ずっと枯れないわ。,,,What a lovely flower. Freeze it and it will never wither.,,,,,,,,,,,
+,くさりなど 石ころと同じだ。,,,Chains are nothing but pebbles to me.,,,,,,,,,,,
+,くすぐったい！ ねえ、友だちになろうよ！,,,"That tickles! Hey, let's be friends!",,,,,,,,,,,
+,くずれる橋,,,The Crumbling Bridge,,,,,,,,,,,
 ,くっ…負けた。でも次は勝つ！ もう一回挑もう！,,,Ugh… I lost. But I'll win next time! Let's try again!,,,,,,,,,,,
 ,くらやみは おれのなわばりだ！,,,The darkness is my turf!,,,,,,,,,,,
 ,くるうのは そっちだ！,,,You're the one who'll get scrambled!,,,,,,,,,,,
 ,ぐにゅっと アッパー,,,Squish Upper,Squish Upper,Squish Upper,Squish Upper,Squish Upper,Squish Upper,Squish Upper,Squish Upper,Squish Upper,Squish Upper,Squish Upper,Squish Upper
+,ぐるぐる工場,,,The Spinning Factory,,,,,,,,,,,
 ,けむりの中,,,In the Smoke,,,,,,,,,,,
 ,けものの変異。のびるツメでリーチが長く、使いやすい,,,A beast mutation. Long reach with stretching claws. Easy to use,,,,,,,,,,,
 ,けり,,,Kicks,Patadas,Chutes,Tendangan,발차기,踢技,踢技,เตะ,Coups de pied,Tritte,Удары ногами,Tekmeler
+,こおった花,,,The Frozen Flower,,,,,,,,,,,
+,こおった電線,,,The Frozen Power Line,,,,,,,,,,,
+,こおる前に かみついてやる！,,,I'll bite you before I freeze!,,,,,,,,,,,
+,ここに種を植えさせて。きっと いい森になるわ！,,,Let me plant this seed here. It will become a wonderful forest!,,,,,,,,,,,
 ,ここのファイルは わたしが守ってるの。帰って！,,,I guard the files here. Go away!,,,,,,,,,,,
+,ここは岩の谷だ。草一本 生えさせん！,,,This is a valley of rock. Not one blade of grass grows here!,,,,,,,,,,,
 ,ここは星を見る部屋。勝手に入る子は こおらせるわ。,,,This room is for stargazing. I'll freeze anyone who barges in.,,,,,,,,,,,
+,ここまで飛んできた子は初めてだ。どこまで行ける？,,,You're the first to fly this high. How far can you go?,,,,,,,,,,,
 ,ここを通りたければ、おれをたおしていけ。,,,"If you want to pass, you'll have to beat me.",,,,,,,,,,,
 ,このあらしは わたしが起こしている。磁力で止められる？,,,I'm the one making this storm. Can your magnetism stop it?,,,,,,,,,,,
 ,このサーバーには、ほかの人がいないよ,,,No one else is on this server,No hay nadie más en este servidor,Não há mais ninguém neste servidor,Tidak ada orang lain di server ini,이 서버에는 다른 사람이 없어요,這個伺服器沒有其他人,这个服务器没有其他人,ไม่มีคนอื่นในเซิร์ฟเวอร์นี้,Personne d'autre sur ce serveur,Sonst ist niemand auf diesem Server,На этом сервере больше никого нет,Bu sunucuda başka kimse yok
@@ -243,7 +275,13 @@ Lobiye dönersin"
 ,この先はヌル研究所の本部だ。ふき飛ばしてやる！,,,Null Lab HQ is ahead. I'll blow you away!,,,,,,,,,,,
 ,この力…にげるなら今だ！,,,This power… now's my chance to escape!,,,,,,,,,,,
 ,この力なら どこへでも飛んでいける！,,,"With this power, I can fly anywhere!",,,,,,,,,,,
+,この子を兵器になんか させない！,,,I won't let you turn it into a weapon!,,,,,,,,,,,
+,この星のかけらは わたさない！,,,I won't hand over this star fragment!,,,,,,,,,,,
+,この森に入るな。おれのなわばりだ！,,,Stay out of this forest. It's my territory!,,,,,,,,,,,
 ,この炎でヌルの計画を燃やしてやる！,,,I'll burn Null's plans with this fire!,,,,,,,,,,,
+,この空をとかす気？ まず わたしをこえてみなさい。,,,Planning to melt this sky? You'll have to get past me first.,,,,,,,,,,,
+,この羽は だれかを守るために使うわ。,,,I'll use these wings to protect others.,,,,,,,,,,,
+,この花に近づくなら ツタでしばるわ！,,,Come near this flower and I'll tie you up in vines!,,,,,,,,,,,
 ,"この試合の報酬はもらえません。
 あいた席にはNPCが入ります",,,"You won't get this match's rewards.
 An NPC will take your seat","No recibirás recompensas.
@@ -259,32 +297,46 @@ Ein NPC übernimmt deinen Platz","Награды за матч не будет.
 Твоё место займёт NPC","Bu maçın ödülünü alamazsın.
 Yerine NPC girer"
 ,この部屋を作る,,,Create this room,,,,,,,,,,,
+,この風、炎が大きくなりすぎる！ 止めてくれ！,,,This wind is making my flames too big! Make it stop!,,,,,,,,,,,
+,こわせ！ 門番のかわりなど いくらでも作れる！,,,Smash it! I can make as many gatekeepers as I like!,,,,,,,,,,,
 ,こわれた発電所,,,Broken Power Plant,,,,,,,,,,,
 ,ごめん！,,,Sorry!,,,,,,,,,,,
 ,さがし中… %d秒（やめる）,,,Searching… %ds (tap to cancel),Buscando… %d s (cancelar),Procurando… %d s (cancelar),Mencari… %d dtk (batal),찾는 중… %d초 (취소),搜尋中… %d秒（取消）,搜索中… %d秒（取消）,กำลังหา… %d วิ (ยกเลิก),Recherche… %d s (annuler),Suche… %d s (abbrechen),Поиск… %d с (отмена),Aranıyor… %d sn (iptal)
 ,さくら,,,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura
 ,さくらヒット,,,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit
 ,さっき招待したよ。少し待ってね,,,Already invited. Wait a moment,Ya lo invitaste. Espera un poco,Você já convidou. Espere um pouco,Sudah diundang. Tunggu sebentar,방금 초대했어요. 잠시 기다려요,剛剛邀請過了，請稍等,刚刚邀请过了，请稍等,เพิ่งชวนไป รอสักครู่นะ,Déjà invité. Attends un peu,Schon eingeladen. Warte kurz,Уже приглашён. Подождите,Az önce davet ettin. Biraz bekle
+,さむいよ～！ 部屋に戻って～！,,,So cold! Go back to your room!,,,,,,,,,,,
+,じゃあ ぼくが となりにいるね！,,,Then I'll stay right beside you!,,,,,,,,,,,
+,じょう発させてやる！,,,I'll evaporate you!,,,,,,,,,,,
 ,すぐ J！ → スマッシュ,,,…then J right away → Smash!,,,,,,,,,,,
 ,すぐ攻撃ボタン！ → スマッシュ,,,…then hit Attack right away → Smash!,,,,,,,,,,,
 ,すぐ遊ぶ,,,PLAY NOW,JUGAR YA,JOGAR JÁ,MAIN SEKARANG,바로 플레이,立即遊玩,立即游玩,เล่นเลย,JOUER,JETZT SPIELEN,ИГРАТЬ,HEMEN OYNA
 ,すぐ遊ぶ ▶,,,PLAY NOW ▶,JUGAR YA ▶,JOGAR JÁ ▶,MAIN SEKARANG ▶,바로 플레이 ▶,立即遊玩 ▶,立即游玩 ▶,เล่นเลย ▶,JOUER ▶,JETZT SPIELEN ▶,ИГРАТЬ ▶,HEMEN OYNA ▶
 ,すごい…！ きみといっしょならヌルに勝てる。行こう！,,,"Amazing…! With you, we can beat Null. Let's go!",,,,,,,,,,,
+,すごい力だ…！ きみがいてくれたら心強いよ,,,What power…! I'd feel safe with you around.,,,,,,,,,,,
 ,すごい！,,,Awesome!,,,,,,,,,,,
+,すずしい所で ひと休みしたいなあ。,,,I want to rest somewhere cool.,,,,,,,,,,,
+,すてきな羽だ！ 今度は いっしょに星まで飛ぼう,,,"What lovely wings! Next time, let's fly to the stars together.",,,,,,,,,,,
+,すべるろうか,,,The Slippery Hallway,,,,,,,,,,,
 ,ずっと奥からゴゴゴ…と音がする。,,,A rumbling sound comes from deep inside…,,,,,,,,,,,
 ,せんぷうげり,,,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick
 ,そのコードは使えないよ,,,That code doesn't work,,,,,,,,,,,
 ,そのステージはないよ,,,That stage doesn't exist,,,,,,,,,,,
 ,その人は今、試合中だよ,,,That player is in a match,Ese jugador está en un combate,Esse jogador está em uma partida,Pemain itu sedang bertanding,그 사람은 지금 경기 중이에요,那個人正在比賽,那个人正在比赛,คนนั้นกำลังแข่งอยู่,Ce joueur est en match,Der Spieler ist im Kampf,Этот игрок в бою,O oyuncu şu an maçta
 ,その力は だれのものでもない！,,,That power belongs to no one!,,,,,,,,,,,
+,その種、ぼくのおやつにする～！,,,That seed is my snack!,,,,,,,,,,,
+,その種をよこせ！ 最強の植物兵器に育ててやる！,,,Hand over that seed! I'll grow it into the ultimate plant weapon!,,,,,,,,,,,
 ,その部屋には まだだれもいないよ,,,Nobody is in that room yet,,,,,,,,,,,
 ,その部屋はもう使われているよ,,,That room is already in use,,,,,,,,,,,
+,その電気は町のものだ。返してもらう！,,,That power belongs to the town. I'm taking it back!,,,,,,,,,,,
 ,そろったら すぐ スタート,,,Starts as soon as the team is set,Empieza en cuanto esté el equipo,Começa assim que a equipe estiver pronta,Mulai begitu tim siap,모이면 바로 시작,人齊就開始,人齐就开始,ครบแล้วเริ่มทันที,Ça commence dès que l'équipe est prête,"Startet, sobald das Team steht","Старт, как только команда соберётся",Takım hazır olunca başlar
 ,たつまきアッパー,,,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper
 ,ため岩パンチ,,,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch
+,だめ！ これはみんなの未来なの！,,,No! This is everyone's future!,,,,,,,,,,,
 ,だれもいないよ。部屋を作ろう！,,,No one here yet. Create a room!,,,,,,,,,,,
 ,だれ？ わたしのツタにさわったら許さないから！,,,Who's there? Touch my vines and you're in trouble!,,,,,,,,,,,
 ,ちょっと待ってね,,,Hold on a moment,,,,,,,,,,,
+,つかまらないよ～。ぼく、のびるもん！,,,Can't catch me! I'm stretchy!,,,,,,,,,,,
 ,つき,,,Thrust,Estocada,Estocada,Tusukan,찌르기,突刺,突刺,แทง,Estoc,Stoß,Выпад,Hamle
 ,つける,,,Equip,Equipar,Equipar,Pakai,장착,裝備,装备,สวมใส่,Équiper,Anlegen,Надеть,Kuşan
 ,つづける,,,Keep playing,Seguir jugando,Continuar,Lanjut main,계속하기,繼續,继续,เล่นต่อ,Continuer,Weiterspielen,Продолжить,Devam et
@@ -293,32 +345,51 @@ Yerine NPC girer"
 ,つらら つきあげ,,,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab
 ,つららドロップ,,,Icicle Drop,Icicle Drop,Icicle Drop,Icicle Drop,Icicle Drop,Icicle Drop,Icicle Drop,Icicle Drop,Icicle Drop,Icicle Drop,Icicle Drop,Icicle Drop
 ,できなかった,,,Couldn't do that,,,,,,,,,,,
+,とけても また固まるだけだ。,,,"If I melt, I just harden again.",,,,,,,,,,,
+,とざされた空,,,The Closed Sky,,,,,,,,,,,
 ,とびかかり,,,Pounce,Pounce,Pounce,Pounce,Pounce,Pounce,Pounce,Pounce,Pounce,Pounce,Pounce,Pounce
 ,どいてくれ。きみと戦う理由はないんだ！,,,Move aside. I have no reason to fight you!,,,,,,,,,,,
 ,どこかで風がうなっている…,,,Wind is howling somewhere…,,,,,,,,,,,
+,どこまでも。この空に 終わりはないもの！,,,As far as I like. This sky has no end!,,,,,,,,,,,
 ,なし,,,None,Ninguno,Nenhum,Tidak ada,없음,無,无,ไม่มี,Aucun,Keins,Нет,Yok
 ,なぞの機械ミュータント,,,A mysterious machine mutant,,,,,,,,,,,
+,なら おれが明かりになるさ！,,,Then I'll be the light!,,,,,,,,,,,
+,なら その前に こおらせるだけよ。,,,Then I'll just freeze you first.,,,,,,,,,,,
 ,なら もっと大きい星を落とそうか！,,,Then how about an even bigger star!,,,,,,,,,,,
+,なら 勝負で しずめてあげる！,,,Then I'll calm you down with a fight!,,,,,,,,,,,
+,にがさない！ ツタで地面につないであげる！,,,You won't escape! I'll tie you to the ground with vines!,,,,,,,,,,,
 ,にげてもむだだ。引きよせてやる！,,,Running is useless. I'll pull you in!,,,,,,,,,,,
 ,にじの軌跡,,,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail
 ,ぬける,,,Leave,Salir,Sair,Keluar,나가기,離開,离开,ออก,Quitter,Verlassen,Выйти,Çık
 ,ぬるぬるタンク,,,Slime Tank,,,,,,,,,,,
+,ぬるぬる回路,,,The Slimy Circuit,,,,,,,,,,,
+,ぬれた地下道,,,The Soggy Tunnel,,,,,,,,,,,
 ,ねばねばの変異。のびる腕でつかまえ、ベトベト玉でぶつける,,,A sticky mutation. Grabs with stretchy arms and throws goo balls,,,,,,,,,,,
 ,のびる,,,Stretch,Elástico,Elástico,Elastis,늘어나기,伸縮,伸缩,ยืดหยุ่น,Élastique,Dehnbar,Растяжка,Esnek
 ,のびーる キャッチ,,,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch
+,はぁ、はぁ…速い！ でも次は負けないからな！,,,"Huff, huff… you're fast! But I won't lose next time!",,,,,,,,,,,
+,はなれないのね…。ふふ、わたしの負け。友だちになりましょう,,,"You won't let go… Hehe, I lose. Let's be friends.",,,,,,,,,,,
 ,ひっかき,,,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch
+,ひとりの影,,,The Lonely Shadow,,,,,,,,,,,
 ,ひのこ,,,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember
 ,ひのこ・れんだ,,,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry
 ,ひろった %d,,,Found %d,Recogidas %d,Coletadas %d,Didapat %d,주운 %d,撿到 %d,捡到 %d,เก็บได้ %d,Ramassées %d,Gesammelt %d,Собрано %d,Toplanan %d
 ,びよーん パンチ,,,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch
+,ふう、落ち着いた。いい風だな、ありがとう！,,,"Phew, I've calmed down. Nice wind, thanks!",,,,,,,,,,,
 ,ふつう,,,Normal,Normal,Normal,Normal,보통,一般,普通,ปกติ,Normal,Normal,Обычно,Normal
 ,ふつうの攻撃より強くふっとばす。%が高い相手にトドメ！,,,Launches harder than normal attacks. Finish off foes with high %!,,,,,,,,,,,
+,ふまない。守りに来たんだ。,,,I won't step on it. I came to protect it.,,,,,,,,,,,
 ,ふわふわ浮いても 風でふき飛ばしてやる！,,,"Float all you want, I'll blow you away!",,,,,,,,,,,
 ,ぷにぷに パンチ,,,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch
+,ぷよぷよしたやつだ。おれに何の用だ？,,,A squishy one. What do you want with me?,,,,,,,,,,,
 ,ぷるぷるプレス,,,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press
+,ぷるぷる大冒険,,,The Great Jiggly Adventure,,,,,,,,,,,
 ,ぷるるん！ ここはぼくのタンクだよ。帰って帰って～！,,,"Wobble! This is my tank. Go home, go home~!",,,,,,,,,,,
 ,ほう、ビースト実験体が目をさましたか。警びのミュータントよ、つかまえろ！,,,"Oh? The Beast subject is awake. Guards, catch it!",,,,,,,,,,,
+,ぼく、だまされてたんだ…。電線をつなぐの手伝うよ！,,,I was tricked… I'll help you reconnect the lines!,,,,,,,,,,,
+,ぼく、自分で見つけるんだ！,,,I'll find them myself!,,,,,,,,,,,
 ,ぼくも星が好きなんだ。戦いたくないけど…！,,,"I love stars too. I don't want to fight, but…!",,,,,,,,,,,
+,まいった、びくともしないな！ 今度かけっこしようぜ,,,"You win, you don't even budge! Let's race sometime.",,,,,,,,,,,
 ,まずは ここ！,,,Start here!,¡Empieza aquí!,Comece aqui!,Mulai di sini!,여기부터!,從這裡開始！,从这里开始！,เริ่มที่นี่!,Commence ici !,Hier starten!,Начните здесь!,Buradan başla!
 ,まだだれもいないよ。1位を目指そう！,,,No one yet. Go for #1!,,,,,,,,,,,
 ,まだ使えない,,,Locked,,,,,,,,,,,
@@ -331,6 +402,7 @@ Yerine NPC girer"
 ,みんなのコイン,,,Team coins,Monedas del equipo,Moedas da equipe,Koin tim,모두의 코인,大家的金幣,大家的金币,เหรียญของทีม,Pièces de l'équipe,Team-Münzen,Монеты команды,Takım altını
 ,みんなの合計 %dコイン,,,Team total: %d coins,Total del equipo: %d monedas,Total da equipe: %d moedas,Total tim: %d koin,모두의 합계 %d코인,大家合計 %d金幣,大家合计 %d金币,ยอดรวมทีม %d เหรียญ,Total de l'équipe : %d pièces,Teamsumme: %d Münzen,Итог команды: %d монет,Takım toplamı: %d altın
 ,みんなの合計が みんなの報酬！,,,The team total goes to everyone!,¡El total del equipo es para todos!,O total da equipe vai para todos!,Total tim untuk semua!,모두의 합계가 모두의 보상!,大家的總和就是大家的獎勵！,大家的总和就是大家的奖励！,ยอดรวมทั้งทีมเป็นรางวัลของทุกคน!,Le total de l'équipe pour tout le monde !,Die Teamsumme bekommt jeder!,Общий итог — награда для всех!,Takım toplamı herkesin ödülü!
+,みんなの明かりを返せ！,,,Give everyone their light back!,,,,,,,,,,,
 ,みんなを待っている…,,,Waiting for everyone…,,,,,,,,,,,
 ,むかっ,,,Grr,,,,,,,,,,,
 ,むずかしさ：%s,,,Difficulty: %s,Dificultad: %s,Dificuldade: %s,Kesulitan: %s,난이도: %s,難度：%s,难度：%s,ความยาก: %s,Difficulté : %s,Schwierigkeit: %s,Сложность: %s,Zorluk: %s
@@ -338,6 +410,8 @@ Yerine NPC girer"
 ,もう10連（%d）,,,x10 again (%d),x10 otra vez (%d),x10 de novo (%d),x10 lagi (%d),10연 한 번 더 (%d),再來10抽（%d）,再来10抽（%d）,x10 อีกครั้ง (%d),x10 encore (%d),Nochmal x10 (%d),Ещё x10 (%d),Tekrar x10 (%d)
 ,もう1回,,,Again,,,,,,,,,,,
 ,もう1回（%d）,,,x1 again (%d),x1 otra vez (%d),x1 de novo (%d),x1 lagi (%d),1회 더 (%d),再來1抽（%d）,再来1抽（%d）,x1 อีกครั้ง (%d),x1 encore (%d),Nochmal x1 (%d),Ещё x1 (%d),Tekrar x1 (%d)
+,もう一度あらしを起こせ！ 町をふき飛ばすのだ！,,,Raise the storm again! Blow the town away!,,,,,,,,,,,
+,もう命令は聞かん。自分の足で歩く。,,,No more orders. I'll walk my own path.,,,,,,,,,,,
 ,もらう,,,Claim,Reclamar,Resgatar,Klaim,받기,領取,领取,รับ,Récupérer,Abholen,Забрать,Al
 ,やってみろ！,,,Try it!,,,,,,,,,,,
 ,やっと外に出られる！ ぼくもいっしょに行く～！,,,Finally I can get out! I'm coming with you~!,,,,,,,,,,,
@@ -347,16 +421,24 @@ Yerine NPC girer"
 ,やめる,,,Cancel,Cancelar,Cancelar,Batal,그만두기,取消,取消,ยกเลิก,Annuler,Abbrechen,Отмена,İptal
 ,やり直す,,,Reset,Reiniciar,Reiniciar,Ulang,다시 하기,重來,重来,เริ่มใหม่,Recommencer,Neustart,Заново,Sıfırla
 ,ゆかがぬるぬるしている…？,,,The floor is slimy…?,,,,,,,,,,,
+,ゆれるトンネル,,,The Shaking Tunnel,,,,,,,,,,,
 ,よゆう,,,Too easy,,,,,,,,,,,
 ,らくがき,,,Graffiti,Graffiti,Graffiti,Graffiti,Graffiti,Graffiti,Graffiti,Graffiti,Graffiti,Graffiti,Graffiti,Graffiti
+,わあ、外だ！ ぼく、友だちをさがしに行く！,,,"Wow, the outside! I'm going to look for friends!",,,,,,,,,,,
+,わたしの心まで しまっておけると思わないで。,,,Don't think you can lock my heart away too.,,,,,,,,,,,
+,わたしの温室が…！ だれが花をふんだの！？,,,My greenhouse…! Who stepped on my flowers?!,,,,,,,,,,,
+,わたしの風に近づくと ふき飛ばされるわよ。,,,Come near my wind and you'll be blown away.,,,,,,,,,,,
 ,わはは,,,Ha ha,,,,,,,,,,,
+,わるいさそい,,,A Bad Offer,,,,,,,,,,,
 ,アイス,,,Ice,Ice,Ice,Ice,Ice,Ice,Ice,Ice,Ice,Ice,Ice,Ice
 ,アイス キック,,,Ice Kick,,,,,,,,,,,
 ,アイス シャード,,,Ice Shard,Ice Shard,Ice Shard,Ice Shard,Ice Shard,Ice Shard,Ice Shard,Ice Shard,Ice Shard,Ice Shard,Ice Shard,Ice Shard
 ,アイス スライド,,,Ice Slide,Ice Slide,Ice Slide,Ice Slide,Ice Slide,Ice Slide,Ice Slide,Ice Slide,Ice Slide,Ice Slide,Ice Slide,Ice Slide
 ,アイス リフト,,,Ice Lift,Ice Lift,Ice Lift,Ice Lift,Ice Lift,Ice Lift,Ice Lift,Ice Lift,Ice Lift,Ice Lift,Ice Lift,Ice Lift
+,アイス「…あたたかい花。こおらせるのは もったいないわね」,,,"Ice: ""…Such a warm flower. It would be a waste to freeze it.""",,,,,,,,,,,
 ,アイス「星が好きな人に悪い人はいないわね。道をあけるわ」,,,"Ice: ""No one who loves stars can be bad. I'll let you through.""",,,,,,,,,,,
 ,アイス「熱い人ね…きらいじゃないわ。わたしも手を貸す」,,,"Ice: ""You're a hot-blooded one… I don't mind. I'll help you too.""",,,,,,,,,,,
+,アイス編,,,Ice Chapter,,,,,,,,,,,
 ,アブソリュート・ゼロ,,,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero
 ,アースクエイク,,,Earthquake,Earthquake,Earthquake,Earthquake,Earthquake,Earthquake,Earthquake,Earthquake,Earthquake,Earthquake,Earthquake,Earthquake
 ,インフェルノ,,,Inferno,Inferno,Inferno,Inferno,Inferno,Inferno,Inferno,Inferno,Inferno,Inferno,Inferno,Inferno
@@ -364,7 +446,10 @@ Yerine NPC girer"
 ,ウインド,,,Wind,Wind,Wind,Wind,Wind,Wind,Wind,Wind,Wind,Wind,Wind,Wind
 ,ウインド、すべてふき飛ばせ！,,,"Wind, blow everything away!",,,,,,,,,,,
 ,ウインド「…静かな風が戻った。ありがとう。わたしも仲間よ」,,,"Wind: ""…The calm breeze is back. Thank you. I'm on your team now.""",,,,,,,,,,,
+,ウインド「はなれないのね…。ふふ、わたしの負け。友だちになりましょう」,,,"Wind: ""You won't let go… Hehe, I lose. Let's be friends.""",,,,,,,,,,,
+,ウインド「オーロラなら北の空よ。追い風をあげる」,,,"Wind: ""The aurora is in the northern sky. I'll give you a tailwind.""",,,,,,,,,,,
 ,ウインド兵,,,Wind Trooper,Soldado Wind,Soldado Wind,Prajurit Wind,Wind 병사,Wind兵,Wind兵,ทหาร Wind,Soldat Wind,Wind-Soldat,Солдат Wind,Wind Askeri
+,ウインド編,,,Wind Chapter,,,,,,,,,,,
 ,エア カッター,,,Air Cutter,Air Cutter,Air Cutter,Air Cutter,Air Cutter,Air Cutter,Air Cutter,Air Cutter,Air Cutter,Air Cutter,Air Cutter,Air Cutter
 ,エピック,,,Epic,Épico,Épico,Epik,에픽,史詩,史诗,มหากาพย์,Épique,Episch,Эпический,Epik
 ,エモート,,,Emotes,Gestos,Emotes,Emote,이모트,表情動作,表情动作,อีโมท,Émotes,Emotes,Эмоции,İfadeler
@@ -372,7 +457,12 @@ Yerine NPC girer"
 ,オーラ,,,Auras,Auras,Auras,Aura,오라,氣場,气场,ออร่า,Auras,Auren,Ауры,Auralar
 ,オーラをゲット！,,,Aura unlocked!,,,,,,,,,,,
 ,オーラショップ（見た目だけ）,,,Aura Shop (cosmetic only),,,,,,,,,,,
+,オーロラなら北の空よ。追い風をあげる,,,The aurora is in the northern sky. I'll give you a tailwind.,,,,,,,,,,,
+,オーロラの空,,,The Aurora Sky,,,,,,,,,,,
+,オーロラの空へ,,,To the Aurora Sky,,,,,,,,,,,
+,オーロラを見たいの。じゃまをしないで。,,,I want to see the aurora. Don't get in my way.,,,,,,,,,,,
 ,カイ,,,Kai,Kai,Kai,Kai,Kai,Kai,Kai,Kai,Kai,Kai,Kai,Kai
+,カギつき！ 開け方：%s,,,Locked! How to open: %s,¡Bloqueado! Cómo abrir: %s,Bloqueado! Como abrir: %s,Terkunci! Cara buka: %s,잠김! 여는 방법: %s,已上鎖！開啟方法：%s,已上锁！开启方法：%s,ล็อกอยู่! วิธีเปิด: %s,Verrouillé ! Pour ouvrir : %s,Gesperrt! So geht es auf: %s,Закрыто! Как открыть: %s,Kilitli! Açmak için: %s
 ,ガスト ウォール,,,Gust Wall,Gust Wall,Gust Wall,Gust Wall,Gust Wall,Gust Wall,Gust Wall,Gust Wall,Gust Wall,Gust Wall,Gust Wall,Gust Wall
 ,ガスト ブラスト,,,Gust Blast,Gust Blast,Gust Blast,Gust Blast,Gust Blast,Gust Blast,Gust Blast,Gust Blast,Gust Blast,Gust Blast,Gust Blast,Gust Blast
 ,ガチャ,,,Gacha,Gacha,Gacha,Gacha,뽑기,扭蛋,扭蛋,กาชา,Gacha,Gacha,Гача,Gacha
@@ -394,6 +484,8 @@ Yerine NPC girer"
 ,ギャラクシー,,,Galaxy,Galaxy,Galaxy,Galaxy,Galaxy,Galaxy,Galaxy,Galaxy,Galaxy,Galaxy,Galaxy,Galaxy
 ,ギャラクシー オーラ,,,Galaxy Aura,Galaxy Aura,Galaxy Aura,Galaxy Aura,Galaxy Aura,Galaxy Aura,Galaxy Aura,Galaxy Aura,Galaxy Aura,Galaxy Aura,Galaxy Aura,Galaxy Aura
 ,ギャラクシー「すごい…！ きみといっしょならヌルに勝てる。行こう！」,,,"Galaxy: ""Amazing…! With you, we can beat Null. Let's go!""",,,,,,,,,,,
+,ギャラクシー「すてきな羽だ！ 今度は いっしょに星まで飛ぼう」,,,"Galaxy: ""What lovely wings! Next time, let's fly to the stars together.""",,,,,,,,,,,
+,ギャラクシー兵,,,Galaxy Trooper,Soldado Galaxy,Soldado Galaxy,Prajurit Galaxy,Galaxy 병사,Galaxy兵,Galaxy兵,ทหาร Galaxy,Soldat Galaxy,Galaxy-Soldat,Солдат Galaxy,Galaxy Askeri
 ,ギャラクシー編,,,Galaxy Chapter,,,,,,,,,,,
 ,クエスト,,,Quests,Misiones,Missões,Misi,퀘스트,任務,任务,เควส,Quêtes,Quests,Задания,Görevler
 ,クラシック,,,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic
@@ -453,6 +545,7 @@ Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,シャドウ ステップ,,,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step
 ,シャドウ フレイム,,,Shadow Flame,Shadow Flame,Shadow Flame,Shadow Flame,Shadow Flame,Shadow Flame,Shadow Flame,Shadow Flame,Shadow Flame,Shadow Flame,Shadow Flame,Shadow Flame
 ,シャドウ「…いい光だ。ヌルを止めるまで、となりで見ていてやる」,,,"Shadow: ""…Good light. I'll stay by your side until we stop Null.""",,,,,,,,,,,
+,シャドウ兵,,,Shadow Trooper,Soldado Shadow,Soldado Shadow,Prajurit Shadow,Shadow 병사,Shadow兵,Shadow兵,ทหาร Shadow,Soldat Shadow,Shadow-Soldat,Солдат Shadow,Shadow Askeri
 ,シャドウ編,,,Shadow Chapter,,,,,,,,,,,
 ,ショップ,,,Shop,Tienda,Loja,Toko,상점,商店,商店,ร้านค้า,Boutique,Shop,Магазин,Mağaza
 ,ショップ（見た目だけ）,,,Shop (cosmetic only),Tienda (solo estética),Loja (só visual),Toko (kosmetik saja),상점 (외형 전용),商店（僅外觀）,商店（仅外观）,ร้านค้า (เฉพาะความสวยงาม),Boutique (cosmétique),Shop (nur Optik),Магазин (только внешний вид),Mağaza (sadece görünüm)
@@ -461,6 +554,7 @@ Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,シーズン終了まで %d日,,,Season ends in %d days,La temporada termina en %d días,A temporada termina em %d dias,Musim berakhir dalam %d hari,시즌 종료까지 %d일,賽季結束還有%d天,赛季结束还有%d天,ซีซันจบใน %d วัน,Fin de saison dans %d jours,Saison endet in %d Tagen,До конца сезона %d дн.,Sezon %d gün sonra bitiyor
 ,ジェット パック,,,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack
 ,ジェットフレイム,,,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame
+,ジグザグに走るのは いなずまの得意わざさ！,,,Zigzagging is what lightning does best!,,,,,,,,,,,
 ,ジャンプ,,,Jump,Salto,Pulo,Lompat,점프,跳躍,跳跃,กระโดด,Saut,Sprung,Прыжок,Zıplama
 ,ジャンプ（空中でもう1回とべる）,,,Jump (once more in the air),,,,,,,,,,,
 ,スキップ ▶▶,,,Skip ▶▶,,,,,,,,,,,
@@ -500,6 +594,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,スライム プレス,,,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press
 ,スライム ・ 部屋%d,,,Slime · Room %d,Slime · Sala %d,Slime · Sala %d,Slime · Ruang %d,슬라임 · 방%d,史萊姆・房間%d,史莱姆・房间%d,สไลม์ · ห้อง %d,Slime · Salon %d,Slime · Raum %d,Слаймы · Комната %d,Slime · Oda %d
 ,スライム「やっと外に出られる！ ぼくもいっしょに行く～！」,,,"Slime: ""Finally I can get out! I'm coming with you~!""",,,,,,,,,,,
+,スライムがにげたぞ！ つかまえろ！,,,The slime escaped! Catch it!,,,,,,,,,,,
 ,スライムをたおしてコインを集めよう！,,,Defeat slimes and collect coins!,¡Derrota slimes y junta monedas!,Derrote slimes e junte moedas!,Kalahkan slime dan kumpulkan koin!,슬라임을 쓰러뜨리고 코인을 모으자!,打倒史萊姆收集金幣吧！,打倒史莱姆收集金币吧！,ปราบสไลม์แล้วเก็บเหรียญกัน!,Bats des slimes et ramasse des pièces !,Besiege Schleime und sammle Münzen!,Побеждай слизней и собирай монеты!,"Balçıkları yen, altın topla!"
 ,スライム・タイダルウェーブ,,,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave
 ,スライム・ラッシュ,,,Slime Rush,Slime Rush,Slime Rush,Slime Rush,슬라임 러시,史萊姆衝刺,史莱姆冲刺,สไลม์รัช,Slime Rush,Schleim-Rausch,Слизне-раш,Balçık Hücumu
@@ -507,6 +602,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,スライム・ラッシュの部屋,,,Slime Rush rooms,Salas de Slime Rush,Salas de Slime Rush,Ruang Slime Rush,슬라임 러시 방,史萊姆衝刺房間,史莱姆冲刺房间,ห้อง Slime Rush,Salons Slime Rush,Slime-Rush-Räume,Комнаты Slime Rush,Slime Rush odaları
 ,スライム・ラッシュへ！,,,Go Slime Rush!,¡A Slime Rush!,Ir para Slime Rush!,Ayo Slime Rush!,슬라임 러시로!,前往史萊姆衝刺！,前往史莱姆冲刺！,ไปสไลม์รัช!,Go Slime Rush !,Los zum Schleim-Rausch!,В Слизне-раш!,Balçık Hücumuna!
 ,スライム兵,,,Slime Trooper,Soldado Slime,Soldado Slime,Prajurit Slime,Slime 병사,Slime兵,Slime兵,ทหาร Slime,Soldat Slime,Slime-Soldat,Солдат Slime,Slime Askeri
+,スライム編,,,Slime Chapter,,,,,,,,,,,
 ,スーパーノヴァ,,,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova,Supernova
 ,ゼータ,,,Zeta,Zeta,Zeta,Zeta,Zeta,Zeta,Zeta,Zeta,Zeta,Zeta,Zeta,Zeta
 ,ソーンスピア,,,Thorn Spear,Thorn Spear,Thorn Spear,Thorn Spear,Thorn Spear,Thorn Spear,Thorn Spear,Thorn Spear,Thorn Spear,Thorn Spear,Thorn Spear,Thorn Spear
@@ -515,6 +611,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,タイムアップ,,,Time up,¡Tiempo!,Tempo esgotado!,Waktu habis!,타임 업,時間到,时间到,หมดเวลา,Temps écoulé,Zeit um,Время вышло,Süre doldu
 ,タップで変身,,,Tap to transform,,,,,,,,,,,
 ,タップで次へ ▶,,,Tap to continue ▶,,,,,,,,,,,
+,タンクの外,,,Outside the Tank,,,,,,,,,,,
 ,ダイヤ,,,Diamond,Diamante,Diamante,Berlian,다이아,鑽石,钻石,ไดมอนด์,Diamant,Diamant,Алмаз,Elmas
 ,ダイヤモンド ダスト,,,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust
 ,ダッシュ,,,Dash,,,,,,,,,,,
@@ -542,6 +639,10 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ナイトメア・パレード,,,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade
 ,ナンバー,,,Numbers,Números,Números,Angka,숫자,數字,数字,ตัวเลข,Chiffres,Zahlen,Цифры,Sayılar
 ,ナンバーをゲット！,,,Got a new number style!,¡Nuevo estilo de números!,Novo estilo de números!,Gaya angka baru!,새 숫자 스타일 획득!,獲得新數字樣式！,获得新数字样式！,ได้สไตล์ตัวเลขใหม่!,Nouveau style de chiffres !,Neuer Zahlenstil!,Новый стиль цифр!,Yeni sayı stili!
+,ヌルさまの命令だ。植物はぜんぶ燃やす！,,,Dr. Null's orders. Burn every plant!,,,,,,,,,,,
+,ヌルの冷とう庫,,,Null's Cold Storage,,,,,,,,,,,
+,ヌルの農園,,,Null's Farm,,,,,,,,,,,
+,ヌルをさがしてるんだ。そこを通してくれ！,,,I'm looking for Null. Let me through!,,,,,,,,,,,
 ,ヌル・コア,,,Null Core,Null Core,Null Core,Null Core,Null Core,Null Core,Null Core,Null Core,Null Core,Null Core,Null Core,Null Core
 ,ヌル・メカ,,,Null Mecha,Null Mecha,Null Mecha,Null Mecha,Null Mecha,Null Mecha,Null Mecha,Null Mecha,Null Mecha,Null Mecha,Null Mecha,Null Mecha
 ,ネオン,,,Neon,Neon,Neon,Neon,Neon,Neon,Neon,Neon,Neon,Neon,Neon,Neon
@@ -563,7 +664,10 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ビッグ スター,,,Big Star,Big Star,Big Star,Big Star,Big Star,Big Star,Big Star,Big Star,Big Star,Big Star,Big Star,Big Star
 ,ビッグ ボヨヨン,,,Big Boing,Big Boing,Big Boing,Big Boing,Big Boing,Big Boing,Big Boing,Big Boing,Big Boing,Big Boing,Big Boing,Big Boing
 ,ビッグクロー,,,Big Claw,Big Claw,Big Claw,Big Claw,Big Claw,Big Claw,Big Claw,Big Claw,Big Claw,Big Claw,Big Claw,Big Claw
+,ビリビリさせてやる！,,,I'll give you a shock!,,,,,,,,,,,
 ,ビースト,,,Beast,Beast,Beast,Beast,Beast,Beast,Beast,Beast,Beast,Beast,Beast,Beast
+,ビースト「…いいにおいだ。この森は いっしょに守ろう」,,,"Beast: ""…Smells nice. Let's protect this forest together.""",,,,,,,,,,,
+,ビースト「はぁ、はぁ…速い！ でも次は負けないからな！」,,,"Beast: ""Huff, huff… you're fast! But I won't lose next time!""",,,,,,,,,,,
 ,ビーストのストーリー3をクリア,,,Clear Beast Story 3,,,,,,,,,,,
 ,ビーストのストーリー7をクリア,,,Clear Beast Story 7,,,,,,,,,,,
 ,ビースト・ラッシュ,,,Beast Rush,Beast Rush,Beast Rush,Beast Rush,Beast Rush,Beast Rush,Beast Rush,Beast Rush,Beast Rush,Beast Rush,Beast Rush,Beast Rush
@@ -577,9 +681,12 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,フレアコメット,,,Flare Comet,Flare Comet,Flare Comet,Flare Comet,Flare Comet,Flare Comet,Flare Comet,Flare Comet,Flare Comet,Flare Comet,Flare Comet,Flare Comet
 ,フレア・チャージ,,,Flare Charge,Flare Charge,Flare Charge,Flare Charge,Flare Charge,Flare Charge,Flare Charge,Flare Charge,Flare Charge,Flare Charge,Flare Charge,Flare Charge
 ,フレイム,,,Flame,Flame,Flame,Flame,Flame,Flame,Flame,Flame,Flame,Flame,Flame,Flame
+,フレイム「きれいな空だな…。おまえの氷、あったかいよ」,,,"Flame: ""What a beautiful sky… Your ice feels warm.""",,,,,,,,,,,
+,フレイム「ふう、落ち着いた。いい風だな、ありがとう！」,,,"Flame: ""Phew, I've calmed down. Nice wind, thanks!""",,,,,,,,,,,
 ,フレイムのストーリー3をクリア,,,Clear Flame Story 3,,,,,,,,,,,
 ,フレイムのストーリー7をクリア,,,Clear Flame Story 7,,,,,,,,,,,
 ,フレイムバースト,,,Flame Burst,Flame Burst,Flame Burst,Flame Burst,Flame Burst,Flame Burst,Flame Burst,Flame Burst,Flame Burst,Flame Burst,Flame Burst,Flame Burst
+,フレイム兵,,,Flame Trooper,Soldado Flame,Soldado Flame,Prajurit Flame,Flame 병사,Flame兵,Flame兵,ทหาร Flame,Soldat Flame,Flame-Soldat,Солдат Flame,Flame Askeri
 ,フレイム実験体が暴走した！ しずめろ！,,,The Flame subject is out of control! Stop it!,,,,,,,,,,,
 ,フレイム編,,,Flame Chapter,,,,,,,,,,,
 ,フロスト,,,Frost,Frost,Frost,Frost,Frost,Frost,Frost,Frost,Frost,Frost,Frost,Frost
@@ -593,10 +700,12 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,プラント「…あなた、悪い人じゃないのね。いっしょに行くわ！」,,,"Plant: ""…You're not a bad person, are you? I'll come with you!""",,,,,,,,,,,
 ,プラント「…あなたも忘れさせられたのね。いっしょに調べましょ」,,,"Plant: ""…They made you forget too. Let's find out together.""",,,,,,,,,,,
 ,プラント兵,,,Plant Trooper,Soldado Plant,Soldado Plant,Prajurit Plant,Plant 병사,Plant兵,Plant兵,ทหาร Plant,Soldat Plant,Plant-Soldat,Солдат Plant,Plant Askeri
+,プラント編,,,Plant Chapter,,,,,,,,,,,
 ,プリズム,,,Prism,Prism,Prism,Prism,Prism,Prism,Prism,Prism,Prism,Prism,Prism,Prism
 ,ベスト,,,Best,Récord,Recorde,Terbaik,최고,最佳,最佳,ดีที่สุด,Record,Bestwert,Рекорд,En iyi
 ,ベスト更新！,,,New best!,¡Nuevo récord!,Novo recorde!,Rekor baru!,최고 기록 갱신!,刷新最佳！,刷新最佳！,ทำสถิติใหม่!,Nouveau record !,Neuer Bestwert!,Новый рекорд!,Yeni rekor!
 ,ベスト評価：%s,,,Best grade: %s,Mejor nota: %s,Melhor nota: %s,Nilai terbaik: %s,최고 평가: %s,最佳評價：%s,最佳评价：%s,คะแนนดีที่สุด: %s,Meilleure note : %s,Beste Note: %s,Лучшая оценка: %s,En iyi not: %s
+,ベトベトで すべって転んじゃえ～！,,,Slip and fall on my goo!,,,,,,,,,,,
 ,ベトベトで炎を消してやる～！,,,I'll put out your fire with goo~!,,,,,,,,,,,
 ,ベトベト玉,,,Goo Ball,Goo Ball,Goo Ball,Goo Ball,Goo Ball,Goo Ball,Goo Ball,Goo Ball,Goo Ball,Goo Ball,Goo Ball,Goo Ball
 ,ベノム,,,Venom,Venom,Venom,Venom,Venom,Venom,Venom,Venom,Venom,Venom,Venom,Venom
@@ -611,7 +720,9 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ボルト,,,Volt,Volt,Volt,Volt,Volt,Volt,Volt,Volt,Volt,Volt,Volt,Volt
 ,ボルト タックル,,,Volt Tackle,Volt Tackle,Volt Tackle,Volt Tackle,Volt Tackle,Volt Tackle,Volt Tackle,Volt Tackle,Volt Tackle,Volt Tackle,Volt Tackle,Volt Tackle
 ,ボルト「…負けたよ。おまえ、本当に速いな。おれも仲間に入れてくれ」,,,"Volt: ""…I lost. You're really fast. Let me join your team.""",,,,,,,,,,,
+,ボルト「まいった、びくともしないな！ 今度かけっこしようぜ」,,,"Volt: ""You win, you don't even budge! Let's race sometime.""",,,,,,,,,,,
 ,ボルト兵,,,Volt Trooper,Soldado Volt,Soldado Volt,Prajurit Volt,Volt 병사,Volt兵,Volt兵,ทหาร Volt,Soldat Volt,Volt-Soldat,Солдат Volt,Volt Askeri
+,ボルト編,,,Volt Chapter,,,,,,,,,,,
 ,ポップ,,,Pop,Pop,Pop,Pop,Pop,Pop,Pop,Pop,Pop,Pop,Pop,Pop
 ,マグネ,,,Magne,Magne,Magne,Magne,Magne,Magne,Magne,Magne,Magne,Magne,Magne,Magne
 ,マグネアッパー,,,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper
@@ -620,8 +731,11 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,マグネストレート,,,Magne Straight,Magne Straight,Magne Straight,Magne Straight,Magne Straight,Magne Straight,Magne Straight,Magne Straight,Magne Straight,Magne Straight,Magne Straight,Magne Straight
 ,マグネスマッシュ,,,Magne Smash,Magne Smash,Magne Smash,Magne Smash,Magne Smash,Magne Smash,Magne Smash,Magne Smash,Magne Smash,Magne Smash,Magne Smash,Magne Smash
 ,マグネット,,,Magnet,Magnet,Magnet,Magnet,Magnet,Magnet,Magnet,Magnet,Magnet,Magnet,Magnet,Magnet
+,マグネット「すごい力だ…！ きみがいてくれたら心強いよ」,,,"Magnet: ""What power…! I'd feel safe with you around.""",,,,,,,,,,,
+,マグネット「ぼく、だまされてたんだ…。電線をつなぐの手伝うよ！」,,,"Magnet: ""I was tricked… I'll help you reconnect the lines!""",,,,,,,,,,,
 ,マグネットのストーリー3をクリア,,,Clear Magnet Story 3,,,,,,,,,,,
 ,マグネットのストーリー7をクリア,,,Clear Magnet Story 7,,,,,,,,,,,
+,マグネットよ、その岩をこなごなにしろ！,,,"Magnet, crush that rock to dust!",,,,,,,,,,,
 ,マグネット実験体、おとなしくケースに戻れ！,,,"Magnet subject, get back in your case!",,,,,,,,,,,
 ,マグネット編,,,Magnet Chapter,,,,,,,,,,,
 ,マグネパンチ,,,Magne Punch,Magne Punch,Magne Punch,Magne Punch,Magne Punch,Magne Punch,Magne Punch,Magne Punch,Magne Punch,Magne Punch,Magne Punch,Magne Punch
@@ -675,10 +789,12 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,レジェンド,,,Legend,Legendario,Lendário,Legenda,레전드,傳說,传说,ตำนาน,Légendaire,Legendär,Легендарный,Efsanevi
 ,ロック,,,Rock,Rock,Rock,Rock,Rock,Rock,Rock,Rock,Rock,Rock,Rock,Rock
 ,ロック ハンマー,,,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer
+,ロック「…おもしろいやつだ。友だちか。悪くない」,,,"Rock: ""…You're a funny one. Friends, huh. Not bad.""",,,,,,,,,,,
 ,ロック「…目がさめた。ヌルの好きにはさせん。力を貸そう」,,,"Rock: ""…I'm awake now. I won't let Null have his way. I'll lend you my strength.""",,,,,,,,,,,
 ,ロックよ、その実験体をつぶせ！,,,"Rock, crush that subject!",,,,,,,,,,,
 ,ロックプレス,,,Rock Press,Rock Press,Rock Press,Rock Press,Rock Press,Rock Press,Rock Press,Rock Press,Rock Press,Rock Press,Rock Press,Rock Press
 ,ロック兵,,,Rock Trooper,Soldado Rock,Soldado Rock,Prajurit Rock,Rock 병사,Rock兵,Rock兵,ทหาร Rock,Soldat Rock,Rock-Soldat,Солдат Rock,Rock Askeri
+,ロック編,,,Rock Chapter,,,,,,,,,,,
 ,ロビー,,,Lobby,Vestíbulo,Saguão,Lobi,로비,大廳,大厅,ล็อบบี้,Hall,Lobby,Лобби,Lobi
 ,ロビーへ,,,To lobby,Al lobby,Ao lobby,Ke lobi,로비로,回大廳,回大厅,ไปล็อบบี้,Au lobby,Zur Lobby,В лобби,Lobiye
 ,ロビーへ戻る,,,Back to lobby,Volver al lobby,Voltar ao lobby,Kembali ke lobi,로비로 돌아가기,返回大廳,返回大厅,กลับล็อบบี้,Retour au lobby,Zurück zur Lobby,В лобби,Lobiye dön
@@ -686,6 +802,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ワイルドジャンプ,,,Wild Jump,Wild Jump,Wild Jump,Wild Jump,Wild Jump,Wild Jump,Wild Jump,Wild Jump,Wild Jump,Wild Jump,Wild Jump,Wild Jump
 ,ワープ ストライク,,,Warp Strike,Warp Strike,Warp Strike,Warp Strike,Warp Strike,Warp Strike,Warp Strike,Warp Strike,Warp Strike,Warp Strike,Warp Strike,Warp Strike
 ,ヴォイド,,,Void,Void,Void,Void,Void,Void,Void,Void,Void,Void,Void,Void
+,一度飛んでみたら？ 景色が変わるわよ。,,,Why not try flying? You'll see things differently.,,,,,,,,,,,
 ,上の階で星の光がもれてる…,,,Starlight is leaking from the floor above…,,,,,,,,,,,
 ,上へ…あらしの中心へ向かおう。,,,Up… let's head to the eye of the storm.,,,,,,,,,,,
 ,下の「準備OK！」を押してね,,,"Press ""Ready!"" below",Pulsa «¡Listo!» abajo,"Toque em ""Pronto!"" abaixo","Tekan ""Siap!"" di bawah",아래의 '준비 OK!'를 눌러요,請按下面的「準備OK！」,请按下面的“准备OK！”,"กด ""พร้อม!"" ด้านล่าง",Appuie sur « Prêt ! » en bas,Drück unten auf „Bereit!“,Нажми «Готов!» внизу,"Aşağıdaki ""Hazır!""a bas"
@@ -710,12 +827,16 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,今日の初クリア：+%dコイン ＋ %dメダル,,,First clear today: +%d coins + %d medals,Primera victoria hoy: +%d monedas + %d medallas,Primeira vitória hoje: +%d moedas + %d medalhas,Menang pertama hari ini: +%d koin + %d medali,오늘 첫 클리어: +%d 코인 + %d 메달,今日首次通關：+%d金幣＋%d獎章,今日首次通关：+%d金币＋%d奖章,ผ่านครั้งแรกวันนี้: +%d เหรียญ + %d เหรียญตรา,1re victoire du jour : +%d pièces + %d médailles,Erster Sieg heute: +%d Münzen + %d Medaillen,Первая победа сегодня: +%d монет + %d медалей,Bugünün ilk zaferi: +%d jeton + %d madalya
 ,今日はクリア済み！ もう一度挑むとメダルがもらえるよ,,,Cleared today! Play again to earn medals,,,,,,,,,,,
 ,仲間,,,Ally,,,,,,,,,,,
+,仲間にすると遊べる,,,Recruit to unlock,Recluta para jugar,Recrute para jogar,Rekrut untuk main,동료가 되면 플레이 가능,招募後可遊玩,招募后可游玩,รับเป็นพวกเพื่อเล่น,Recrutez pour jouer,Zum Spielen anwerben,"Наймите, чтобы играть",Oynamak için ekibe kat
+,仲間のストーリー！ ステージ3で +%d、ステージ7で +%d コイン,,,"A friend's story! Stage 3: +%d, Stage 7: +%d coins","¡Historia de un aliado! Fase 3: +%d, fase 7: +%d monedas","História de um aliado! Fase 3: +%d, fase 7: +%d moedas","Kisah teman! Stage 3: +%d, stage 7: +%d koin","동료의 스토리! 스테이지 3: +%d, 스테이지 7: +%d 코인",夥伴的故事！第3關 +%d、第7關 +%d 金幣,伙伴的故事！第3关 +%d、第7关 +%d 金币,"เรื่องราวของเพื่อน! ด่าน 3: +%d, ด่าน 7: +%d เหรียญ","L'histoire d'un allié ! Niveau 3 : +%d, niveau 7 : +%d pièces","Geschichte eines Freundes! Level 3: +%d, Level 7: +%d Münzen","История друга! Этап 3: +%d, этап 7: +%d монет","Bir dostun hikâyesi! Bölüm 3: +%d, bölüm 7: +%d jeton"
 ,仲間を募集中の部屋：%d,,,Rooms looking for players: %d,Salas buscando jugadores: %d,Salas procurando jogadores: %d,Ruang mencari pemain: %d,모집 중인 방: %d,招募中的房間：%d,招募中的房间：%d,ห้องที่หาคน: %d,Salons qui cherchent des joueurs : %d,Räume suchen Spieler: %d,Комнат ищут игроков: %d,Oyuncu arayan odalar: %d
 ,仲間を待っています… %d/%d,,,Waiting for teammates… %d/%d,Esperando compañeros… %d/%d,Esperando parceiros… %d/%d,Menunggu rekan… %d/%d,동료를 기다리는 중… %d/%d,等待隊友中… %d/%d,等待队友中… %d/%d,กำลังรอเพื่อนร่วมทีม… %d/%d,En attente d'alliés… %d/%d,Warte auf Mitspieler… %d/%d,Ждём союзников… %d/%d,Takım arkadaşları bekleniyor… %d/%d
 ,仲間を探しています… %d/%d,,,Finding teammates… %d/%d,Buscando compañeros… %d/%d,Procurando parceiros… %d/%d,Mencari rekan… %d/%d,동료를 찾는 중… %d/%d,尋找隊友中… %d/%d,寻找队友中… %d/%d,กำลังหาเพื่อนร่วมทีม… %d/%d,Recherche d'alliés… %d/%d,Suche Mitspieler… %d/%d,Поиск союзников… %d/%d,Takım arkadaşı aranıyor… %d/%d
 ,会場がいっぱい。少し待ってね,,,All arenas are full. Please wait,,,,,,,,,,,
+,体が熱い…だが 前より強くなった。,,,My body burns… but I'm stronger than before.,,,,,,,,,,,
 ,体の中で星が回ってる…これがぼくの変異？,,,Stars are spinning inside me… is this my mutation?,,,,,,,,,,,
 ,作る,,,Create,Crear,Criar,Buat,만들기,建立,创建,สร้าง,Créer,Erstellen,Создать,Kur
+,停電の町,,,The Blackout Town,,,,,,,,,,,
 ,先に「%s」でこのステージをクリアしよう,,,Clear this stage on %s first,Primero supera esta fase en %s,Primeiro vença esta fase no %s,Selesaikan stage ini di %s dulu,먼저 %s에서 이 스테이지를 클리어하자,先在「%s」通過這關吧,先在「%s」通过这关吧,ผ่านด่านนี้ในระดับ %s ก่อน,Termine d'abord ce niveau en %s,Schaffe diese Stufe zuerst auf %s,Сначала пройди этап на уровне: %s,Önce bu bölümü %s modunda geç
 ,光が強いほど影もこくなる。,,,"The stronger the light, the darker the shadow.",,,,,,,,,,,
 ,光と影は いっしょにあるものさ。勝負だ！,,,Light and shadow go together. Let's fight!,,,,,,,,,,,
@@ -723,8 +844,13 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,入っている,,,Joined,,,,,,,,,,,
 ,入る,,,Join,Entrar,Entrar,Masuk,입장,進入,进入,เข้า,Rejoindre,Beitreten,Войти,Katıl
 ,入室ずみ,,,In your room,En tu sala,Na sua sala,Di ruanganmu,입장함,已進房,已进房,อยู่ในห้องแล้ว,Dans ta salle,In deinem Raum,В вашей комнате,Odanda
+,冷たい風…上に氷の部屋があるみたい。,,,A cold breeze… there must be an ice room above.,,,,,,,,,,,
 ,冷たい風がふいてくる…冷とう室だ。,,,A cold wind is blowing… it's the freezer room.,,,,,,,,,,,
+,冷たい風ね。わたしの空で何をしているの？,,,What a chilly wind. What are you doing in my sky?,,,,,,,,,,,
 ,冷とう室,,,Freezer Room,,,,,,,,,,,
+,冷とう室に戻れ！ おまえは ただの冷ぞう係だ！,,,Back to the freezer! You're just the refrigerator!,,,,,,,,,,,
+,冷とう室の外へ,,,Out of the Freezer,,,,,,,,,,,
+,冷とう室を出たのは初めて。外は こんなに広いのね。,,,My first time out of the freezer. The world is so big.,,,,,,,,,,,
 ,出口はこの先の温室だ！,,,The exit is through the greenhouse ahead!,,,,,,,,,,,
 ,分身スピン,,,Clone Spin,Clone Spin,Clone Spin,Clone Spin,Clone Spin,Clone Spin,Clone Spin,Clone Spin,Clone Spin,Clone Spin,Clone Spin,Clone Spin
 ,初めてのクリアで +%d コイン,,,First clear: +%d coins,Primera victoria: +%d monedas,Primeira vitória: +%d moedas,Selesai pertama: +%d koin,첫 클리어 시 +%d 코인,首次通關 +%d 金幣,首次通关 +%d 金币,ผ่านครั้งแรก +%d เหรียญ,Première victoire : +%d pièces,Erster Sieg: +%d Münzen,Первая победа: +%d монет,İlk geçiş: +%d jeton
@@ -732,11 +858,20 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,初回半額！,,,First time half price!,,,,,,,,,,,
 ,別の部屋,,,Other room,Otra sala,Outra sala,Ruangan lain,다른 방,其他房間,其他房间,ห้องอื่น,Autre salle,Anderer Raum,Другая комната,Başka oda
 ,前のステージをクリアしよう,,,Clear the previous stage first,,,,,,,,,,,
+,割れた岩の下に やわらかい土が見えた！,,,There's soft soil under the split rock!,,,,,,,,,,,
+,力くらべ,,,Test of Strength,,,,,,,,,,,
+,動かない門番,,,The Unmoving Gatekeeper,,,,,,,,,,,
 ,動くと にじが残る,,,Leave a rainbow as you move,,,,,,,,,,,
 ,勝ち,,,Win,Victoria,Vitória,Menang,승리,勝利,胜利,ชนะ,Victoire,Sieg,Победа,Zafer
 ,募集中,,,Recruiting,,,,,,,,,,,
+,北の空に 光のカーテンがゆれてる！,,,A curtain of light is swaying in the northern sky!,,,,,,,,,,,
+,北へ行くほど 体が軽いわ。,,,"The farther north I go, the lighter I feel.",,,,,,,,,,,
 ,友だち +25%,,,Friend +25%,Amigo +25%,Amigo +25%,Teman +25%,친구 +25%,好友 +25%,好友 +25%,เพื่อน +25%,Ami +25%,Freund +25%,Друг +25%,Arkadaş +25%
+,友だちがほしいか？ 戻れば いくらでも作ってやるぞ。,,,You want friends? Come back and I'll make you as many as you like.,,,,,,,,,,,
+,友だちなど いらない。影は いつも一人だ。,,,I don't need friends. A shadow is always alone.,,,,,,,,,,,
+,友だちになりたいの！ だめなら勝負だ～！,,,"I want to be friends! If not, let's fight!",,,,,,,,,,,
 ,友だちの%sが来た！ いっしょに遊ぶとコイン+25%%,,,Your friend %s is here! Play together for +25%% coins,¡Tu amigo %s llegó! Jueguen juntos para +25%% monedas,Seu amigo %s chegou! Joguem juntos para +25%% moedas,Temanmu %s datang! Main bersama untuk +25%% koin,친구 %s 님이 왔어요! 함께 하면 코인 +25%%,好友%s來了！一起玩金幣+25%%,好友%s来了！一起玩金币+25%%,เพื่อน %s มาแล้ว! เล่นด้วยกันได้เหรียญ +25%%,Ton ami %s est là ! Jouez ensemble pour +25%% de pièces,Dein Freund %s ist da! Zusammen spielen: +25%% Münzen,Ваш друг %s здесь! Играйте вместе: +25%% монет,"Arkadaşın %s geldi! Birlikte oyna, +25%% jeton"
+,友だちは 作ってもらうものじゃないよ！,,,Friends aren't something you get made for you!,,,,,,,,,,,
 ,友だちを招待（いっしょに遊ぶとコイン+25%）,,,Invite friends (play together for +25% coins),Invitar amigos (juntos: +25% monedas),Convidar amigos (juntos: +25% moedas),Undang teman (bersama: +25% koin),친구 초대 (함께 하면 코인 +25%),邀請好友（一起玩金幣+25%）,邀请好友（一起玩金币+25%）,ชวนเพื่อน (เล่นด้วยกันเหรียญ +25%),Inviter des amis (ensemble : pièces +25%),Freunde einladen (zusammen: +25% Münzen),Пригласить друзей (вместе: +25% монет),Arkadaş davet et (birlikte: +25% jeton)
 ,反発ブラスト,,,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast
 ,名前の上に称号が出る,,,Shows a title above your name,,,,,,,,,,,
@@ -754,6 +889,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,変身中！ 攻撃力2倍,,,Transformed! 2x attack,¡Transformado! Ataque x2,Transformado! Ataque x2,Berubah! Serangan x2,변신 중! 공격력 2배,變身中！攻擊力2倍,变身中！攻击力2倍,แปลงร่าง! โจมตี x2,Transformé ! Attaque x2,Verwandelt! Angriff x2,Превращение! Атака x2,Dönüştün! Saldırı x2
 ,夜のビルの上,,,Night Rooftops,,,,,,,,,,,
 ,夜の忍者屋敷,,,Midnight Ninja Manor,Mansión ninja nocturna,Mansão ninja noturna,Rumah Ninja Malam,밤의 닌자 저택,夜之忍者宅邸,夜之忍者宅邸,คฤหาสน์นินจายามค่ำ,Manoir ninja nocturne,Ninja-Villa bei Nacht,Ночная усадьба ниндзя,Gece Ninja Konağı
+,夜の森に 青く光るツメあとがある…,,,Glowing blue claw marks in the night forest…,,,,,,,,,,,
 ,夜空に星が一つ、こちらへ落ちてくる…,,,A single star is falling toward us from the night sky…,,,,,,,,,,,
 ,大地さき,,,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter
 ,大爆発,,,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast
@@ -763,6 +899,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,天井！ ★5を選んでもらう,,,Pity! Pick a ★5,,,,,,,,,,,
 ,天井！ 好きな★5を選ぼう,,,Pity! Pick any ★5,,,,,,,,,,,
 ,天体ドーム,,,Star Dome,,,,,,,,,,,
+,奥でバチバチと光がはじけている。,,,Sparks are crackling deeper inside.,,,,,,,,,,,
 ,奥義  %s,,,Ultimate  %s,Ultimate  %s,Ultimate  %s,Ultimate  %s,오의  %s,奧義  %s,奥义  %s,ท่าไม้ตาย  %s,Ultime  %s,Ultimate  %s,Ульта  %s,Süper  %s
 ,奥義OK！ Lキーで放て！,,,Ultimate ready! Press L!,,,,,,,,,,,
 ,奥義で一発逆転！,,,Turn it around with your Ultimate!,,,,,,,,,,,
@@ -782,7 +919,9 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,履歴,,,History,Historial,Histórico,Riwayat,기록,紀錄,记录,ประวัติ,Historique,Verlauf,История,Geçmiş
 ,履歴（最近30回）,,,History (last 30),,,,,,,,,,,
 ,岩 うらけん,,,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist
+,岩だらけの谷,,,Boulder Valley,,,,,,,,,,,
 ,岩つき上げ,,,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut
+,岩でも とかしてやる！,,,"I'll melt you, rock or not!",,,,,,,,,,,
 ,岩の変異。重くて飛ばされにくい。一発がとにかく重い。必殺長押しでタメ攻撃,,,A rock mutation. Heavy and hard to launch. Every hit is huge. Hold Special to charge,,,,,,,,,,,
 ,岩の王,,,King of Rock,,,,,,,,,,,
 ,岩の門番,,,Rock Gatekeeper,,,,,,,,,,,
@@ -806,6 +945,7 @@ Hold the stick up and press for up moves / recovery
 Hold Special … Charge attack (Flame, Rock, Shadow, Volt)",,,,,,,,,,,
 ,左スティック … 移動,,,Left stick … Move,,,,,,,,,,,
 ,巨大な植物園,,,Giant Greenhouse,Invernadero gigante,Estufa gigante,Rumah Kaca Raksasa,거대한 식물원,巨大植物園,巨大植物园,เรือนกระจกยักษ์,Serre géante,Riesiges Gewächshaus,Гигантская оранжерея,Dev Sera
+,平気だよ！ ぼく、のびて つかまるから！,,,I'm fine! I'll stretch and hold on!,,,,,,,,,,,
 ,引きよせて、はじき飛ばす…これがぼくの力！,,,"Pull in, then blast away… that's my power!",,,,,,,,,,,
 ,引きよせられたら すぐ攻撃よ！,,,Attack right after you get pulled in!,,,,,,,,,,,
 ,引っぱり合いなら負けない！,,,I won't lose a tug-of-war!,,,,,,,,,,,
@@ -831,12 +971,14 @@ Hold Special … Charge attack (Flame, Rock, Shadow, Volt)",,,,,,,,,,,
 ,影わたり,,,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk
 ,待っています…,,,Waiting…,Esperando…,Aguardando…,Menunggu…,기다리는 중…,等待中…,等待中…,กำลังรอ…,En attente…,Warte…,Ждём…,Bekleniyor…
 ,待て！ ここから先へは行かせない！,,,Halt! You won't get past here!,,,,,,,,,,,
+,心ある岩,,,A Stone with a Heart,,,,,,,,,,,
 ,必殺 … キャラごとの技（連打で3段）,,,Special … each mutant's own move (3 steps),,,,,,,,,,,
 ,必殺ボタン長押しでタメ攻撃（一部のキャラ）,,,Hold Special for a charge attack (some mutants),,,,,,,,,,,
 ,忍び,,,Ninja,Ninja,Ninja,Ninja,닌자,忍者,忍者,นินจา,Ninja,Ninja,Ниндзя,Ninja
 ,怪力,,,Brute,Fuerza bruta,Força bruta,Tenaga raksasa,괴력,怪力,怪力,พลังมหาศาล,Force brute,Urgewalt,Мощь,Kaba kuvvet
 ,戦う,,,Fight,Pelear,Lutar,Bertarung,싸우기,戰鬥,战斗,ต่อสู้,Combat,Kämpfen,Бой,Dövüş
 ,戦う！,,,Fight!,¡A pelear!,Lutar!,Bertarung!,싸우자!,戰鬥！,战斗！,สู้!,Combattre !,Kämpfen!,В бой!,Savaş!
+,戻らないわ。見たいものがあるの。,,,I'm not going back. There's something I want to see.,,,,,,,,,,,
 ,打ち捨てられた工場,,,Abandoned Factory,,,,,,,,,,,
 ,押すと時間が止まって大技！一発逆転を狙おう,,,Press it to freeze time and unleash a huge move. Turn the match around!,,,,,,,,,,,
 ,招待,,,Invite,Invitar,Convidar,Undang,초대,邀請,邀请,ชวน,Inviter,Einladen,Пригласить,Davet
@@ -852,6 +994,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,攻撃を当てる・当てられるとゲージがたまる,,,Hitting and getting hit fills the gauge,,,,,,,,,,,
 ,攻撃ボタンで当てて、相手の%をためよう！,,,Hit with the Attack button to raise their %!,,,,,,,,,,,
 ,攻撃ボタン連打で3段コンボ！,,,Tap Attack for a 3-hit combo!,,,,,,,,,,,
+,放電開始,,,Discharge!,,,,,,,,,,,
 ,敵,,,Enemy,,,,,,,,,,,
 ,日替わり,,,Daily,,,,,,,,,,,
 ,日替わりレイド,,,Daily Raid,,,,,,,,,,,
@@ -862,19 +1005,36 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,星と影,,,Star and Shadow,,,,,,,,,,,
 ,星の光で照らしてやる！,,,I'll light it up with starlight!,,,,,,,,,,,
 ,星の光をまとったミュータントが待っている。,,,A mutant cloaked in starlight is waiting.,,,,,,,,,,,
+,星の高さまで,,,As High as the Stars,,,,,,,,,,,
+,星は だれのものでもないわ。,,,The stars belong to no one.,,,,,,,,,,,
 ,星を呼ぶ実験,,,The Star-Calling Experiment,,,,,,,,,,,
 ,時間が止まって大技！一発逆転を狙おう,,,Time freezes for a huge move. Turn the match around!,,,,,,,,,,,
+,暗い森,,,The Dark Forest,,,,,,,,,,,
+,暗やみでは 速さも役に立たない。,,,Speed is useless in the dark.,,,,,,,,,,,
 ,暴走！,,,RAMPAGE!,,,,,,,,,,,
+,最後の種だけは守れた。安全な土をさがそう。,,,I saved the last seed. Now to find safe soil.,,,,,,,,,,,
+,最速のいなずま,,,The Fastest Lightning,,,,,,,,,,,
+,最速の勝負,,,The Fastest Showdown,,,,,,,,,,,
 ,最高 %dヒット ・ %d%%,,,Best: %d hits ・ %d%%,Mejor: %d golpes ・ %d%%,Recorde: %d acertos ・ %d%%,Terbaik: %d hit ・ %d%%,최고 %d히트 ・ %d%%,最高 %d連擊 ・ %d%%,最高 %d连击 ・ %d%%,สูงสุด %d ฮิต ・ %d%%,Record : %d coups ・ %d%%,Rekord: %d Treffer ・ %d%%,Рекорд: %d ударов ・ %d%%,En iyi: %d vuruş ・ %d%%
 ,最高ランク！,,,Top rank!,,,,,,,,,,,
 ,月夜の森,,,Moonlit Forest,Bosque a la luz de la luna,Floresta enluarada,Hutan Terang Bulan,달밤의 숲,月夜森林,月夜森林,ป่าคืนจันทร์,Forêt au clair de lune,Mondscheinwald,Лунный лес,Ay Işığı Ormanı
 ,未確認の変異体を検知！,,,Unknown mutant detected!,,,,,,,,,,,
 ,本部の前に大きな岩の門番がいる…,,,A huge rock gatekeeper stands before HQ…,,,,,,,,,,,
+,枯れた温室,,,The Withered Greenhouse,,,,,,,,,,,
+,根っこは岩だって割れるのよ！,,,Roots can split even rock!,,,,,,,,,,,
+,森の中では 走れないでしょ？,,,"You can't run in a forest, can you?",,,,,,,,,,,
+,森の主,,,Lord of the Forest,,,,,,,,,,,
+,森をぬけろ,,,Through the Forest,,,,,,,,,,,
 ,植物の変異。ツタが長くのびて、はなれた相手もつかまえる,,,A plant mutation. Long vines grab rivals even from far away,,,,,,,,,,,
 ,次のボスまで,,,Next boss in,,,,,,,,,,,
+,次の電線は 氷の山の上か。,,,The next line is up on the ice mountain.,,,,,,,,,,,
 ,次へ,,,Next,Siguiente,Próximo,Lanjut,다음,下一步,下一步,ถัดไป,Suivant,Weiter,Далее,İleri
 ,次へ ▶,,,Next ▶,Siguiente ▶,Próximo ▶,Lanjut ▶,다음 ▶,下一步 ▶,下一步 ▶,ถัดไป ▶,Suivant ▶,Weiter ▶,Далее ▶,İleri ▶
+,止まれって？ もう後ろにいるぜ。,,,Halt? I'm already behind you.,,,,,,,,,,,
+,止まれ！ ここは通さん！,,,Halt! You shall not pass!,,,,,,,,,,,
 ,氷と炎、勝負だ！,,,"Ice versus fire, let's go!",,,,,,,,,,,
+,氷なんか 一しゅんで水だ！,,,Ice turns to water in an instant!,,,,,,,,,,,
+,氷の中の星,,,A Star in the Ice,,,,,,,,,,,
 ,氷の城,,,Ice Castle,Castillo de hielo,Castelo de gelo,Kastil Es,얼음 성,冰之城,冰之城,ปราสาทน้ำแข็ง,Château de glace,Eisschloss,Ледяной замок,Buz Kalesi
 ,氷の変異。とがった氷を飛ばす。遠くからじわじわ攻める,,,An ice mutation. Shoots sharp ice and wears rivals down from afar,,,,,,,,,,,
 ,氷の女王,,,Ice Queen,,,,,,,,,,,
@@ -904,7 +1064,13 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,無重力ブロック,,,Zero-G Block,,,,,,,,,,,
 ,熱い…体が燃えてる！ でも苦しくない！,,,Hot… my body's on fire! But it doesn't hurt!,,,,,,,,,,,
 ,熱い人ね…きらいじゃないわ。わたしも手を貸す,,,You're a hot-blooded one… I don't mind. I'll help you too.,,,,,,,,,,,
+,熱い道,,,The Hot Road,,,,,,,,,,,
+,熱い風,,,The Hot Wind,,,,,,,,,,,
+,燃える坂道,,,The Burning Slope,,,,,,,,,,,
 ,燃える実験室,,,Burning Lab,,,,,,,,,,,
+,町に明かりが戻った！ …ん？ だれか走ってくる！,,,The lights are back on! …Huh? Someone's running this way!,,,,,,,,,,,
+,町の明かりがきれい…もっと高い所へ。,,,The city lights are lovely… let's go higher.,,,,,,,,,,,
+,町の電気がヌルにうばわれてる。取り返すぞ！,,,Null is stealing the town's power. I'll take it back!,,,,,,,,,,,
 ,画面のゆれ,,,Screen shake,Vibración de pantalla,Tremor de tela,Guncangan layar,화면 흔들림,畫面震動,画面震动,การสั่นของหน้าจอ,Tremblement d’écran,Bildschirmwackeln,Тряска экрана,Ekran sarsıntısı
 ,目ざめ,,,Awakening,,,,,,,,,,,
 ,目もとをかくすマスク,,,A mask that hides your eyes,,,,,,,,,,,
@@ -919,6 +1085,9 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,称号「エース」,,,"Title ""Ace""","Título ""Ace""","Título ""Ace""","Gelar ""Ace""","칭호 ""Ace""",稱號「Ace」,称号「Ace」,"ฉายา ""Ace""",Titre « Ace »,Titel „Ace“,Титул «Ace»,"Unvan ""Ace"""
 ,称号「ラッキー」,,,"Title ""Lucky""","Título ""Lucky""","Título ""Lucky""","Gelar ""Lucky""","칭호 ""Lucky""",稱號「Lucky」,称号「Lucky」,"ฉายา ""Lucky""",Titre « Lucky »,Titel „Lucky“,Титул «Lucky»,"Unvan ""Lucky"""
 ,称号「ラボの王」,,,"Title ""Lab King""","Título ""Lab King""","Título ""Lab King""","Gelar ""Lab King""","칭호 ""Lab King""",稱號「Lab King」,称号「Lab King」,"ฉายา ""Lab King""",Titre « Lab King »,Titel „Lab King“,Титул «Lab King»,"Unvan ""Lab King"""
+,種が光ってる…風に乗りたがってるの？,,,The seed is glowing… does it want to ride the wind?,,,,,,,,,,,
+,種ごとふき飛ばしてやる！,,,"I'll blow you away, seed and all!",,,,,,,,,,,
+,種を運ぶ風,,,The Seed-Carrying Wind,,,,,,,,,,,
 ,空いた席,,,Empty seats,,,,,,,,,,,
 ,空から岩が落ちてくる！ 赤い丸からにげよう,,,Rocks fall from the sky! Get out of the red circles,,,,,,,,,,,
 ,空がうずをまいている！,,,The sky is swirling!,,,,,,,,,,,
@@ -926,31 +1095,46 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,空き（NPCが入る）,,,Open (NPC joins),Libre (entra un NPC),Livre (entra um NPC),Kosong (NPC masuk),빈자리 (NPC 참가),空位（NPC加入）,空位（NPC加入）,ว่าง (NPC เข้า),Libre (un PNJ rejoint),Frei (NPC kommt),Свободно (зайдёт NPC),Boş (NPC girer)
 ,空き（招待しよう）,,,Open (invite a friend),Libre (invita a alguien),Livre (convide alguém),Kosong (undang teman),빈자리 (초대하자),空位（邀請朋友吧）,空位（邀请朋友吧）,ว่าง (ชวนเพื่อน),Libre (invite un ami),Frei (lade wen ein),Свободно (пригласи друга),Boş (arkadaş davet et)
 ,空とび,,,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap
+,空に くさりは とどかないわ。,,,No chain can reach the sky.,,,,,,,,,,,
 ,空にいなずまが走った…,,,Lightning flashed across the sky…,,,,,,,,,,,
 ,空に浮かぶ島,,,Floating Island,Isla flotante,Ilha flutuante,Pulau Melayang,하늘에 뜬 섬,浮空島,浮空岛,เกาะลอยฟ้า,Île flottante,Schwebende Insel,Парящий остров,Yüzen Ada
+,空の上から だれかが見てる…さみしそう。,,,Someone's watching from the sky… they look lonely.,,,,,,,,,,,
+,空の友だち,,,A Friend in the Sky,,,,,,,,,,,
+,空は だれのものでもないわ。,,,The sky belongs to no one.,,,,,,,,,,,
+,空はヌルさまのものだ。飛行禁止！,,,The sky belongs to Dr. Null. No flying!,,,,,,,,,,,
 ,空中で S ＋ J … 下げり（下へたたきおとす）,,,"In the air, S + J … Down Kick (spikes downward)",,,,,,,,,,,
 ,空中で S ＋ K … タイプごとの急降下わざ（強い！）,,,"In the air, S + K … your type's own dive attack (strong!)",,,,,,,,,,,
 ,空中でスティック下＋必殺 … タイプごとの急降下わざ（強い！）,,,"In the air, stick down + Special … your type's own dive attack (strong!)",,,,,,,,,,,
 ,空中でスティック下＋攻撃 … 下げり（下へたたきおとす）,,,"In the air, stick down + Attack … Down Kick (spikes downward)",,,,,,,,,,,
 ,空中で攻撃するとピタッと止まれる,,,Attacking in the air stops you in place,,,,,,,,,,,
 ,立つ,,,Stand,Quieto,Parado,Diam,서기,站立,站立,ยืน,Immobile,Stehen,Стоит,Dur
+,緑の約束,,,A Green Promise,,,,,,,,,,,
 ,練習メニュー,,,Practice Menu,Menú de práctica,Menu de treino,Menu Latihan,연습 메뉴,練習選單,练习菜单,เมนูฝึก,Menu d'entraînement,Übungsmenü,Меню тренировки,Antrenman Menüsü
 ,練習中,,,Practicing,Practicando,Treinando,Berlatih,연습 중,練習中,练习中,กำลังฝึก,S'entraîne,Übt,Тренируется,Antrenmanda
 ,練習人形%s,,,Training Dummy %s,Muñeco %s,Boneco %s,Boneka latihan %s,연습 인형 %s,練習人偶%s,练习人偶%s,หุ่นซ้อม %s,Mannequin %s,Trainingspuppe %s,Манекен %s,Antrenman kuklası %s
 ,練習部屋,,,Practice Room,Sala de práctica,Sala de treino,Ruang Latihan,연습방,練習室,练习室,ห้องฝึก,Salle d'entraînement,Übungsraum,Тренировка,Antrenman Odası
+,羽が少し重い…でも まだ飛べる。,,,My wings feel heavy… but I can still fly.,,,,,,,,,,,
+,羽ばたきの強さを 見くびらないで。,,,Don't underestimate the power of my wings.,,,,,,,,,,,
+,考えるな！ 命令どおりに動け！,,,Don't think! Just follow orders!,,,,,,,,,,,
 ,背中,,,Back,,,,,,,,,,,
 ,背中から炎がふき出す,,,Flames blast from your back,,,,,,,,,,,
 ,背中に光るメカの羽,,,Glowing mecha wings on your back,,,,,,,,,,,
 ,背中に赤いマント,,,A red cape on your back,,,,,,,,,,,
 ,自分の%も見ておこう（画面下のカード）,,,Keep an eye on your own % (cards at the bottom),,,,,,,,,,,
+,自由の空,,,The Free Sky,,,,,,,,,,,
+,花は生きてるから きれいなの！,,,Flowers are beautiful because they're alive!,,,,,,,,,,,
+,花を守る。それが おれの仕事だ。,,,I protect this flower. That is my job.,,,,,,,,,,,
 ,落ちたら空中ジャンプ＋上わざでステージに戻ろう,,,"If you fall, air jump + up move to get back",,,,,,,,,,,
+,落ちろ！ 空より地面が一番だ！,,,Fall! The ground beats the sky!,,,,,,,,,,,
 ,落ち着いて！ ぼくもここからにげたいだけなんだ！,,,Calm down! I just want to get out of here too!,,,,,,,,,,,
 ,葉っぱげり,,,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick
+,行っちゃった…。次は だれに会えるかな？,,,They left… I wonder who I'll meet next?,,,,,,,,,,,
 ,街の下にひみつの道があるみたい。,,,Looks like there's a secret path under the city.,,,,,,,,,,,
 ,装備中,,,Equipped,Equipado,Equipado,Dipakai,장착 중,裝備中,装备中,สวมอยู่,Équipé,Angelegt,Надето,Kuşanıldı
 ,親,,,Host,Anfitrión,Anfitrião,Tuan rumah,방장,房主,房主,หัวห้อง,Hôte,Host,Хозяин,Kurucu
 ,親がスタートするのを待っています…,,,Waiting for the host to start…,Esperando a que el anfitrión empiece…,Esperando o anfitrião começar…,Menunggu tuan rumah mulai…,방장이 시작하기를 기다리는 중…,等房主開始…,等房主开始…,รอหัวห้องกดเริ่ม…,On attend que l'hôte lance…,Warte auf den Host…,"Ждём, когда хозяин начнёт…",Kurucunun başlatması bekleniyor…
 ,観戦中,,,Spectating,Espectando,Assistindo,Menonton,관전 중,觀戰中,观战中,กำลังชม,Spectateur,Zuschauen,Наблюдение,İzleniyor
+,計画は止めた。もっと高く、雲の上へ！,,,"The plan is stopped. Higher now, above the clouds!",,,,,,,,,,,
 ,記録室,,,Records Room,,,,,,,,,,,
 ,記録室に おれのひみつがある…,,,My secret is in the records room…,,,,,,,,,,,
 ,設定,,,Settings,Ajustes,Configurações,Pengaturan,설정,設定,设置,ตั้งค่า,Réglages,Einstellungen,Настройки,Ayarlar
@@ -966,7 +1150,9 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,読みこみ中… 少し待ってね,,,Loading… please wait,,,,,,,,,,,
 ,走っている間はスタミナを使う,,,Dashing uses stamina,,,,,,,,,,,
 ,足もとから氷のトゲ！ 赤い地面からはなれよう,,,Ice spikes from below! Stay off the red ground,,,,,,,,,,,
+,足もとに気をつけて。もう こおってるわよ。,,,Watch your feet. They're already frozen.,,,,,,,,,,,
 ,軌跡,,,Trail,,,,,,,,,,,
+,転ぶ前に かけぬける！,,,I'll be gone before I slip!,,,,,,,,,,,
 ,近づいてきたら はじき飛ばそ～！,,,"If you come close, I'll blast you away~!",,,,,,,,,,,
 ,退会する,,,Quit,Salir,Sair,Keluar,나가기,退出,退出,ออก,Quitter,Verlassen,Выйти,Çık
 ,退会する？,,,Quit the match?,¿Salir de la partida?,Sair da partida?,Keluar dari pertandingan?,경기에서 나갈까요?,要退出比賽嗎？,要退出比赛吗？,ออกจากการแข่งขัน?,Quitter le match ?,Match verlassen?,Выйти из матча?,Maçtan çıkılsın mı?
@@ -977,6 +1163,8 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,速い相手よ！ よく見て！,,,This one's fast! Watch closely!,,,,,,,,,,,
 ,週のチャレンジ  %d / %d,,,Weekly challenge  %d / %d,Reto semanal  %d / %d,Desafio semanal  %d / %d,Tantangan mingguan  %d / %d,주간 챌린지  %d / %d,每週挑戰  %d / %d,每周挑战  %d / %d,ภารกิจรายสัปดาห์  %d / %d,Défi hebdo  %d / %d,Wochen-Challenge  %d / %d,Испытание недели  %d / %d,Haftalık görev  %d / %d
 ,週のチャレンジ達成！,,,Weekly challenge complete!,,,,,,,,,,,
+,遅いな！ その体で おれにさわれるか？,,,So slow! Can that body even touch me?,,,,,,,,,,,
+,遅くていい。一発当たれば十分だ。,,,Slow is fine. One hit is enough.,,,,,,,,,,,
 ,遊びかたのながれ,,,What to do,,,,,,,,,,,
 ,遊び方,,,How to play,Cómo jugar,Como jogar,Cara bermain,플레이 방법,玩法,玩法,วิธีเล่น,Comment jouer,Spielanleitung,Как играть,Nasıl oynanır
 ,遊んだ回数,,,Plays,Partidas,Partidas,Main,플레이,遊玩次數,游玩次数,จำนวนรอบ,Parties,Runden,Игр,Oyun
@@ -992,9 +1180,16 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,部屋を作る・入る,,,Make / Join a room,Crear / Entrar a sala,Criar / Entrar na sala,Buat / Masuk ruang,방 만들기·들어가기,建立・加入房間,创建・加入房间,สร้าง / เข้าห้อง,Créer / Rejoindre un salon,Raum erstellen / beitreten,Создать / войти в комнату,Oda kur / katıl
 ,部屋を選ぶ,,,Choose a room,Elige una sala,Escolha uma sala,Pilih ruang,방 선택,選擇房間,选择房间,เลือกห้อง,Choisis une salle,Raum wählen,Выберите комнату,Oda seç
 ,重い一発をくらえ！,,,Take this heavy blow!,,,,,,,,,,,
+,重い岩め、鉄のくさりで しばってやる！,,,"You heavy rock, I'll bind you in iron chains!",,,,,,,,,,,
 ,野生の目ざめ,,,Wild Awakening,,,,,,,,,,,
 ,鉄が全部 手にすいついてくる…！,,,All the metal is sticking to my hands…!,,,,,,,,,,,
+,鉄のおり,,,The Iron Cage,,,,,,,,,,,
 ,鉄の工場,,,Steel Factory,Fábrica de acero,Fábrica de aço,Pabrik Baja,강철 공장,鋼鐵工廠,钢铁工厂,โรงงานเหล็ก,Usine d'acier,Stahlfabrik,Стальной завод,Çelik Fabrikası
+,鉄の羽なら 引きよせほうだいだ！,,,Metal wings? I can pull those all day!,,,,,,,,,,,
+,雪のない町,,,A Town Without Snow,,,,,,,,,,,
+,雲の上の岩,,,The Rock Above the Clouds,,,,,,,,,,,
+,雲の下から 熱い風がのぼってくる。,,,A hot wind is rising from below the clouds.,,,,,,,,,,,
+,雲の向こうが 星でいっぱい！,,,"Beyond the clouds, it's full of stars!",,,,,,,,,,,
 ,雷の発電所,,,Thunder Power Plant,Central del trueno,Usina do trovão,Pembangkit Petir,번개 발전소,雷電發電廠,雷电发电厂,โรงไฟฟ้าสายฟ้า,Centrale de la foudre,Donnerkraftwerk,Грозовая электростанция,Şimşek Santrali
 ,雷落とし,,,Thunder Drop,Thunder Drop,Thunder Drop,Thunder Drop,Thunder Drop,Thunder Drop,Thunder Drop,Thunder Drop,Thunder Drop,Thunder Drop,Thunder Drop,Thunder Drop
 ,雷雲の中,,,Inside the Thundercloud,,,,,,,,,,,
@@ -1004,9 +1199,13 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,電気で照らせば影なんか消えるぜ！,,,Light it up with electricity and shadows vanish!,,,,,,,,,,,
 ,電気で磁力をくるわせてやる！,,,I'll scramble your magnetism with electricity!,,,,,,,,,,,
 ,電気の変異。とても速い。いなずまのように飛びこむ。必殺長押しでタメ攻撃,,,"An electric mutation. Super fast, dives in like lightning. Hold Special to charge",,,,,,,,,,,
+,電気はすべて わしの機械のものだ！,,,All electricity belongs to my machines!,,,,,,,,,,,
+,電線を守ってるんだ。近づかないで！,,,I'm guarding the power lines. Stay back!,,,,,,,,,,,
+,静かな朝,,,A Quiet Morning,,,,,,,,,,,
 ,頭,,,Head,,,,,,,,,,,
 ,風の よこげり,,,Gale Side Kick,Gale Side Kick,Gale Side Kick,Gale Side Kick,Gale Side Kick,Gale Side Kick,Gale Side Kick,Gale Side Kick,Gale Side Kick,Gale Side Kick,Gale Side Kick,Gale Side Kick
 ,風の ハイキック,,,Gale High Kick,Gale High Kick,Gale High Kick,Gale High Kick,Gale High Kick,Gale High Kick,Gale High Kick,Gale High Kick,Gale High Kick,Gale High Kick,Gale High Kick,Gale High Kick
+,風のおどり場,,,The Wind Terrace,,,,,,,,,,,
 ,風の塔,,,Wind Tower,,,,,,,,,,,
 ,風の変異。羽でうかび、空中で5回はばたける。必殺の風で相手を遠くへ押し出す,,,A wind mutation. Hovers on wings with 5 air flaps. Special winds push rivals far away,,,,,,,,,,,
 ,風より速く空をかけるさ！,,,I'll race through the sky faster than the wind!,,,,,,,,,,,

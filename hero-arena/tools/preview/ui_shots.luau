@@ -34,6 +34,15 @@ ui:open(ui.shopWin)
 ui:open(ui.setWin)
 --@story
 ui:openStory()
+--@storyfriend
+ui:openStory()
+ui:setStory({ beast = 7, plant = 2 }, {}, {})
+ui:_showChapter("plant")
+ui.storyTabList.CanvasPosition = Vector2.new(0, 230)
+--@storytalk
+local C = require(game:GetService("ReplicatedStorage").Shared.Config.StoryConfig).get("slime")
+ui:talkShow("slime", nil, C.Stages[3].Lines, true)
+ui:_talkNext()
 --@storyhard
 ui:openStory()
 ui:setStory({ beast = 7, flame = 3 }, { beast = 2 }, {})

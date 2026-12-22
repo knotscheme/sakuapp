@@ -7,8 +7,9 @@ local StoryConfig = {}
 export type Line = { Who: string, Text: string }
 export type Foe = { Job: string, Skill: number, Stocks: number, Boss: boolean? }
 export type Stage = { Title: string, Stage: string, Foes: { Foe }, Lines: { Line }, Win: string }
-export type Chapter = { Id: string, Title: string, Sub: string, Unlock: { [number]: string }, Stages: { Stage }, Gacha: boolean?, Bonus: { [number]: number }? }
+export type Chapter = { Id: string, Title: string, Sub: string, Unlock: { [number]: string }, Stages: { Stage }, Gacha: boolean?, Own: boolean?, Bonus: { [number]: number }? }
 -- Gacha = true … ガチャの 目玉キャラの 章。そのキャラを もっている 人だけ あそべる（Bonus … クリアで もらえる コイン）
+-- Own = true … 仲間の 章。その なかまを もっている 人だけ あそべる（もって いない あいだは カギつきで 見える）
 
 -- プレイヤーの ストック（たくさん）と、NPC の ダメージ（ひかえめ）
 -- 超かんたん：てきは よわく（ダメージ・うごき）、よく 飛ぶ。じぶんは 飛びにくい
@@ -262,6 +263,487 @@ StoryConfig.List = {
 		},
 	},
 	{
+		Id = "plant",
+		Title = "プラント編",
+		Sub = "緑の約束",
+		Own = true,
+		Unlock = {},
+		Bonus = { [3] = 40, [7] = 100 },
+		Stages = {
+			{
+				Title = "枯れた温室",
+				Stage = "plant",
+				Foes = { { Job = "flame", Skill = 0.12, Stocks = 1 } },
+				Lines = {
+					{ Who = ME, Text = "わたしの温室が…！ だれが花をふんだの！？" },
+					{ Who = "フレイム兵", Text = "ヌルさまの命令だ。植物はぜんぶ燃やす！" },
+				},
+				Win = "最後の種だけは守れた。安全な土をさがそう。",
+			},
+			{
+				Title = "ぬれた地下道",
+				Stage = "slime",
+				Foes = { { Job = "slime", Skill = 0.15, Stocks = 1 } },
+				Lines = {
+					{ Who = "スライム兵", Text = "その種、ぼくのおやつにする～！" },
+					{ Who = ME, Text = "だめ！ これはみんなの未来なの！" },
+				},
+				Win = "冷たい風…上に氷の部屋があるみたい。",
+			},
+			{
+				Title = "こおった花",
+				Stage = "ice",
+				Foes = { { Job = "ice", Skill = 0.18, Stocks = 1, Boss = true } },
+				Lines = {
+					{ Who = "アイス", Text = "きれいな花ね。こおらせれば ずっと枯れないわ。" },
+					{ Who = ME, Text = "花は生きてるから きれいなの！" },
+				},
+				Win = "アイス「…あたたかい花。こおらせるのは もったいないわね」",
+			},
+			{
+				Title = "岩だらけの谷",
+				Stage = "rock",
+				Foes = { { Job = "rock", Skill = 0.2, Stocks = 1 } },
+				Lines = {
+					{ Who = "ロック兵", Text = "ここは岩の谷だ。草一本 生えさせん！" },
+					{ Who = ME, Text = "根っこは岩だって割れるのよ！" },
+				},
+				Win = "割れた岩の下に やわらかい土が見えた！",
+			},
+			{
+				Title = "ヌルの農園",
+				Stage = "lab",
+				Foes = { { Job = "volt", Skill = 0.2, Stocks = 1 }, { Job = "beast", Skill = 0.15, Stocks = 1 } },
+				Lines = {
+					{ Who = DR, Text = "その種をよこせ！ 最強の植物兵器に育ててやる！" },
+					{ Who = ME, Text = "この子を兵器になんか させない！" },
+				},
+				Win = "種が光ってる…風に乗りたがってるの？",
+			},
+			{
+				Title = "種を運ぶ風",
+				Stage = "wind",
+				Foes = { { Job = "wind", Skill = 0.22, Stocks = 2 } },
+				Lines = {
+					{ Who = "ウインド兵", Text = "種ごとふき飛ばしてやる！" },
+					{ Who = ME, Text = "いいわ、遠くまで運んでもらうから！" },
+				},
+				Win = "夜の森に 青く光るツメあとがある…",
+			},
+			{
+				Title = "森の主",
+				Stage = "beast",
+				Foes = { { Job = "beast", Skill = 0.3, Stocks = 2, Boss = true } },
+				Lines = {
+					{ Who = "ビースト", Text = "この森に入るな。おれのなわばりだ！" },
+					{ Who = ME, Text = "ここに種を植えさせて。きっと いい森になるわ！" },
+				},
+				Win = "ビースト「…いいにおいだ。この森は いっしょに守ろう」",
+			},
+		},
+	},
+	{
+		Id = "rock",
+		Title = "ロック編",
+		Sub = "心ある岩",
+		Own = true,
+		Unlock = {},
+		Bonus = { [3] = 40, [7] = 100 },
+		Stages = {
+			{
+				Title = "動かない門番",
+				Stage = "rock",
+				Foes = { { Job = "beast", Skill = 0.12, Stocks = 1 } },
+				Lines = {
+					{ Who = ME, Text = "おれは門番。ずっとここを守ってきた…何のために？" },
+					{ Who = "ビースト兵", Text = "考えるな！ 命令どおりに動け！" },
+				},
+				Win = "もう命令は聞かん。自分の足で歩く。",
+			},
+			{
+				Title = "ゆれるトンネル",
+				Stage = "mine",
+				Foes = { { Job = "magnet", Skill = 0.15, Stocks = 1 } },
+				Lines = {
+					{ Who = "マグネ兵", Text = "重い岩め、鉄のくさりで しばってやる！" },
+					{ Who = ME, Text = "くさりなど 石ころと同じだ。" },
+				},
+				Win = "奥でバチバチと光がはじけている。",
+			},
+			{
+				Title = "いなずまの発電所",
+				Stage = "volt",
+				Foes = { { Job = "volt", Skill = 0.18, Stocks = 1, Boss = true } },
+				Lines = {
+					{ Who = "ボルト", Text = "遅いな！ その体で おれにさわれるか？" },
+					{ Who = ME, Text = "遅くていい。一発当たれば十分だ。" },
+				},
+				Win = "ボルト「まいった、びくともしないな！ 今度かけっこしようぜ」",
+			},
+			{
+				Title = "燃える坂道",
+				Stage = "flame",
+				Foes = { { Job = "flame", Skill = 0.2, Stocks = 1 } },
+				Lines = {
+					{ Who = "フレイム兵", Text = "岩でも とかしてやる！" },
+					{ Who = ME, Text = "とけても また固まるだけだ。" },
+				},
+				Win = "体が熱い…だが 前より強くなった。",
+			},
+			{
+				Title = "くずれる橋",
+				Stage = "roof",
+				Foes = { { Job = "ice", Skill = 0.2, Stocks = 1 }, { Job = "wind", Skill = 0.15, Stocks = 1 } },
+				Lines = {
+					{ Who = DR, Text = "こわせ！ 門番のかわりなど いくらでも作れる！" },
+					{ Who = ME, Text = "おれのかわりは おれだけだ。" },
+				},
+				Win = "がけの上に 小さな花がさいている。",
+			},
+			{
+				Title = "がけの花",
+				Stage = "plant",
+				Foes = { { Job = "plant", Skill = 0.22, Stocks = 2 } },
+				Lines = {
+					{ Who = "プラント兵", Text = "この花に近づくなら ツタでしばるわ！" },
+					{ Who = ME, Text = "ふまない。守りに来たんだ。" },
+				},
+				Win = "花を守る。それが おれの仕事だ。",
+			},
+			{
+				Title = "力くらべ",
+				Stage = "magnet",
+				Foes = { { Job = "magnet", Skill = 0.3, Stocks = 2, Boss = true } },
+				Lines = {
+					{ Who = "マグネット", Text = "きみが うわさの岩の門番？ ぼくの磁力と勝負だ！" },
+					{ Who = DR, Text = "マグネットよ、その岩をこなごなにしろ！" },
+					{ Who = ME, Text = "おれはもう門番じゃない。仲間を守る岩だ！" },
+				},
+				Win = "マグネット「すごい力だ…！ きみがいてくれたら心強いよ」",
+			},
+		},
+	},
+	{
+		Id = "ice",
+		Title = "アイス編",
+		Sub = "オーロラの空へ",
+		Own = true,
+		Unlock = {},
+		Bonus = { [3] = 40, [7] = 100 },
+		Stages = {
+			{
+				Title = "冷とう室の外へ",
+				Stage = "ice",
+				Foes = { { Job = "slime", Skill = 0.12, Stocks = 1 } },
+				Lines = {
+					{ Who = ME, Text = "冷とう室を出たのは初めて。外は こんなに広いのね。" },
+					{ Who = "スライム兵", Text = "さむいよ～！ 部屋に戻って～！" },
+				},
+				Win = "戻らないわ。見たいものがあるの。",
+			},
+			{
+				Title = "雪のない町",
+				Stage = "roof",
+				Foes = { { Job = "flame", Skill = 0.15, Stocks = 1 } },
+				Lines = {
+					{ Who = "フレイム兵", Text = "氷なんか 一しゅんで水だ！" },
+					{ Who = ME, Text = "なら その前に こおらせるだけよ。" },
+				},
+				Win = "町の明かりがきれい…もっと高い所へ。",
+			},
+			{
+				Title = "風のおどり場",
+				Stage = "wind",
+				Foes = { { Job = "wind", Skill = 0.18, Stocks = 1, Boss = true } },
+				Lines = {
+					{ Who = "ウインド", Text = "冷たい風ね。わたしの空で何をしているの？" },
+					{ Who = ME, Text = "オーロラを見たいの。じゃまをしないで。" },
+				},
+				Win = "ウインド「オーロラなら北の空よ。追い風をあげる」",
+			},
+			{
+				Title = "暗い森",
+				Stage = "beast",
+				Foes = { { Job = "beast", Skill = 0.2, Stocks = 1 } },
+				Lines = {
+					{ Who = "ビースト兵", Text = "こおる前に かみついてやる！" },
+					{ Who = ME, Text = "足もとに気をつけて。もう こおってるわよ。" },
+				},
+				Win = "北へ行くほど 体が軽いわ。",
+			},
+			{
+				Title = "ヌルの冷とう庫",
+				Stage = "lab",
+				Foes = { { Job = "magnet", Skill = 0.2, Stocks = 1 }, { Job = "rock", Skill = 0.15, Stocks = 1 } },
+				Lines = {
+					{ Who = DR, Text = "冷とう室に戻れ！ おまえは ただの冷ぞう係だ！" },
+					{ Who = ME, Text = "わたしの心まで しまっておけると思わないで。" },
+				},
+				Win = "Dr.ヌルは 氷の中に何かをかくしている…",
+			},
+			{
+				Title = "氷の中の星",
+				Stage = "galaxy",
+				Foes = { { Job = "galaxy", Skill = 0.22, Stocks = 2 } },
+				Lines = {
+					{ Who = "ギャラクシー兵", Text = "この星のかけらは わたさない！" },
+					{ Who = ME, Text = "星は だれのものでもないわ。" },
+				},
+				Win = "北の空に 光のカーテンがゆれてる！",
+			},
+			{
+				Title = "オーロラの空",
+				Stage = "ice",
+				Foes = { { Job = "flame", Skill = 0.3, Stocks = 2, Boss = true } },
+				Lines = {
+					{ Who = "フレイム", Text = "ヌルをさがしてるんだ。そこを通してくれ！" },
+					{ Who = ME, Text = "この空をとかす気？ まず わたしをこえてみなさい。" },
+				},
+				Win = "フレイム「きれいな空だな…。おまえの氷、あったかいよ」",
+			},
+		},
+	},
+	{
+		Id = "volt",
+		Title = "ボルト編",
+		Sub = "最速のいなずま",
+		Own = true,
+		Unlock = {},
+		Bonus = { [3] = 40, [7] = 100 },
+		Stages = {
+			{
+				Title = "放電開始",
+				Stage = "volt",
+				Foes = { { Job = "rock", Skill = 0.12, Stocks = 1 } },
+				Lines = {
+					{ Who = ME, Text = "おれが最速だ。命令なんか待ってられない！" },
+					{ Who = "ロック兵", Text = "止まれ！ ここは通さん！" },
+				},
+				Win = "止まれって？ もう後ろにいるぜ。",
+			},
+			{
+				Title = "停電の町",
+				Stage = "roof",
+				Foes = { { Job = "shadow", Skill = 0.15, Stocks = 1 } },
+				Lines = {
+					{ Who = "シャドウ兵", Text = "暗やみでは 速さも役に立たない。" },
+					{ Who = ME, Text = "なら おれが明かりになるさ！" },
+				},
+				Win = "町の電気がヌルにうばわれてる。取り返すぞ！",
+			},
+			{
+				Title = "ぐるぐる工場",
+				Stage = "magnet",
+				Foes = { { Job = "magnet", Skill = 0.18, Stocks = 1, Boss = true } },
+				Lines = {
+					{ Who = "マグネット", Text = "電線を守ってるんだ。近づかないで！" },
+					{ Who = ME, Text = "その電気は町のものだ。返してもらう！" },
+				},
+				Win = "マグネット「ぼく、だまされてたんだ…。電線をつなぐの手伝うよ！」",
+			},
+			{
+				Title = "ぬるぬる回路",
+				Stage = "slime",
+				Foes = { { Job = "slime", Skill = 0.2, Stocks = 1 } },
+				Lines = {
+					{ Who = "スライム兵", Text = "ベトベトで すべって転んじゃえ～！" },
+					{ Who = ME, Text = "転ぶ前に かけぬける！" },
+				},
+				Win = "次の電線は 氷の山の上か。",
+			},
+			{
+				Title = "こおった電線",
+				Stage = "ice",
+				Foes = { { Job = "ice", Skill = 0.2, Stocks = 1 }, { Job = "wind", Skill = 0.15, Stocks = 1 } },
+				Lines = {
+					{ Who = DR, Text = "電気はすべて わしの機械のものだ！" },
+					{ Who = ME, Text = "みんなの明かりを返せ！" },
+				},
+				Win = "あと一本。森の向こうだ！",
+			},
+			{
+				Title = "森をぬけろ",
+				Stage = "plant",
+				Foes = { { Job = "plant", Skill = 0.22, Stocks = 2 } },
+				Lines = {
+					{ Who = "プラント兵", Text = "森の中では 走れないでしょ？" },
+					{ Who = ME, Text = "ジグザグに走るのは いなずまの得意わざさ！" },
+				},
+				Win = "町に明かりが戻った！ …ん？ だれか走ってくる！",
+			},
+			{
+				Title = "最速の勝負",
+				Stage = "volt",
+				Foes = { { Job = "beast", Skill = 0.3, Stocks = 2, Boss = true } },
+				Lines = {
+					{ Who = "ビースト", Text = "おまえが最速か？ おれの足と勝負しろ！" },
+					{ Who = ME, Text = "いいね！ ついてこられるか？" },
+				},
+				Win = "ビースト「はぁ、はぁ…速い！ でも次は負けないからな！」",
+			},
+		},
+	},
+	{
+		Id = "slime",
+		Title = "スライム編",
+		Sub = "ぷるぷる大冒険",
+		Own = true,
+		Unlock = {},
+		Bonus = { [3] = 40, [7] = 100 },
+		Stages = {
+			{
+				Title = "タンクの外",
+				Stage = "slime",
+				Foes = { { Job = "magnet", Skill = 0.12, Stocks = 1 } },
+				Lines = {
+					{ Who = ME, Text = "わあ、外だ！ ぼく、友だちをさがしに行く！" },
+					{ Who = "マグネ兵", Text = "スライムがにげたぞ！ つかまえろ！" },
+				},
+				Win = "つかまらないよ～。ぼく、のびるもん！",
+			},
+			{
+				Title = "すべるろうか",
+				Stage = "lab",
+				Foes = { { Job = "volt", Skill = 0.15, Stocks = 1 } },
+				Lines = {
+					{ Who = "ボルト兵", Text = "ビリビリさせてやる！" },
+					{ Who = ME, Text = "くすぐったい！ ねえ、友だちになろうよ！" },
+				},
+				Win = "行っちゃった…。次は だれに会えるかな？",
+			},
+			{
+				Title = "がんこな岩",
+				Stage = "rock",
+				Foes = { { Job = "rock", Skill = 0.18, Stocks = 1, Boss = true } },
+				Lines = {
+					{ Who = "ロック", Text = "ぷよぷよしたやつだ。おれに何の用だ？" },
+					{ Who = ME, Text = "友だちになりたいの！ だめなら勝負だ～！" },
+				},
+				Win = "ロック「…おもしろいやつだ。友だちか。悪くない」",
+			},
+			{
+				Title = "熱い道",
+				Stage = "flame",
+				Foes = { { Job = "flame", Skill = 0.2, Stocks = 1 } },
+				Lines = {
+					{ Who = "フレイム兵", Text = "じょう発させてやる！" },
+					{ Who = ME, Text = "あちち！ のびて よけちゃえ～！" },
+				},
+				Win = "すずしい所で ひと休みしたいなあ。",
+			},
+			{
+				Title = "わるいさそい",
+				Stage = "mine",
+				Foes = { { Job = "ice", Skill = 0.2, Stocks = 1 }, { Job = "plant", Skill = 0.15, Stocks = 1 } },
+				Lines = {
+					{ Who = DR, Text = "友だちがほしいか？ 戻れば いくらでも作ってやるぞ。" },
+					{ Who = ME, Text = "友だちは 作ってもらうものじゃないよ！" },
+				},
+				Win = "ぼく、自分で見つけるんだ！",
+			},
+			{
+				Title = "ひとりの影",
+				Stage = "shadow",
+				Foes = { { Job = "shadow", Skill = 0.22, Stocks = 2 } },
+				Lines = {
+					{ Who = "シャドウ兵", Text = "友だちなど いらない。影は いつも一人だ。" },
+					{ Who = ME, Text = "じゃあ ぼくが となりにいるね！" },
+				},
+				Win = "空の上から だれかが見てる…さみしそう。",
+			},
+			{
+				Title = "空の友だち",
+				Stage = "wind",
+				Foes = { { Job = "wind", Skill = 0.3, Stocks = 2, Boss = true } },
+				Lines = {
+					{ Who = "ウインド", Text = "わたしの風に近づくと ふき飛ばされるわよ。" },
+					{ Who = ME, Text = "平気だよ！ ぼく、のびて つかまるから！" },
+				},
+				Win = "ウインド「はなれないのね…。ふふ、わたしの負け。友だちになりましょう」",
+			},
+		},
+	},
+	{
+		Id = "wind",
+		Title = "ウインド編",
+		Sub = "自由の空",
+		Own = true,
+		Unlock = {},
+		Bonus = { [3] = 40, [7] = 100 },
+		Stages = {
+			{
+				Title = "静かな朝",
+				Stage = "wind",
+				Foes = { { Job = "plant", Skill = 0.12, Stocks = 1 } },
+				Lines = {
+					{ Who = ME, Text = "あらしを起こすのは もう終わり。自由に飛びたい。" },
+					{ Who = "プラント兵", Text = "にがさない！ ツタで地面につないであげる！" },
+				},
+				Win = "空に くさりは とどかないわ。",
+			},
+			{
+				Title = "とざされた空",
+				Stage = "roof",
+				Foes = { { Job = "volt", Skill = 0.15, Stocks = 1 } },
+				Lines = {
+					{ Who = "ボルト兵", Text = "空はヌルさまのものだ。飛行禁止！" },
+					{ Who = ME, Text = "空は だれのものでもないわ。" },
+				},
+				Win = "雲の下から 熱い風がのぼってくる。",
+			},
+			{
+				Title = "熱い風",
+				Stage = "flame",
+				Foes = { { Job = "flame", Skill = 0.18, Stocks = 1, Boss = true } },
+				Lines = {
+					{ Who = "フレイム", Text = "この風、炎が大きくなりすぎる！ 止めてくれ！" },
+					{ Who = ME, Text = "なら 勝負で しずめてあげる！" },
+				},
+				Win = "フレイム「ふう、落ち着いた。いい風だな、ありがとう！」",
+			},
+			{
+				Title = "鉄のおり",
+				Stage = "magnet",
+				Foes = { { Job = "magnet", Skill = 0.2, Stocks = 1 } },
+				Lines = {
+					{ Who = "マグネ兵", Text = "鉄の羽なら 引きよせほうだいだ！" },
+					{ Who = ME, Text = "羽ばたきの強さを 見くびらないで。" },
+				},
+				Win = "羽が少し重い…でも まだ飛べる。",
+			},
+			{
+				Title = "あらし計画",
+				Stage = "volt",
+				Foes = { { Job = "ice", Skill = 0.2, Stocks = 1 }, { Job = "slime", Skill = 0.15, Stocks = 1 } },
+				Lines = {
+					{ Who = DR, Text = "もう一度あらしを起こせ！ 町をふき飛ばすのだ！" },
+					{ Who = ME, Text = "この羽は だれかを守るために使うわ。" },
+				},
+				Win = "計画は止めた。もっと高く、雲の上へ！",
+			},
+			{
+				Title = "雲の上の岩",
+				Stage = "rock",
+				Foes = { { Job = "rock", Skill = 0.22, Stocks = 2 } },
+				Lines = {
+					{ Who = "ロック兵", Text = "落ちろ！ 空より地面が一番だ！" },
+					{ Who = ME, Text = "一度飛んでみたら？ 景色が変わるわよ。" },
+				},
+				Win = "雲の向こうが 星でいっぱい！",
+			},
+			{
+				Title = "星の高さまで",
+				Stage = "galaxy",
+				Foes = { { Job = "galaxy", Skill = 0.3, Stocks = 2, Boss = true } },
+				Lines = {
+					{ Who = "ギャラクシー", Text = "ここまで飛んできた子は初めてだ。どこまで行ける？" },
+					{ Who = ME, Text = "どこまでも。この空に 終わりはないもの！" },
+				},
+				Win = "ギャラクシー「すてきな羽だ！ 今度は いっしょに星まで飛ぼう」",
+			},
+		},
+	},
+	{
 		Id = "galaxy",
 		Title = "ギャラクシー編",
 		Sub = "星くずの目ざめ",
@@ -433,6 +915,14 @@ function StoryConfig.get(id: any): Chapter?
 		return nil
 	end
 	return byId[id]
+end
+
+-- この 章を あそべるか（owned … もっている ミュータント）
+function StoryConfig.canPlay(c: Chapter?, owned: any): boolean
+	if not c then
+		return false
+	end
+	return not (c.Gacha or c.Own) or (owned ~= nil and owned[c.Id] == true)
 end
 
 function StoryConfig.stage(id: any, n: any): Stage?

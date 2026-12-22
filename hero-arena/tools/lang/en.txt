@@ -889,3 +889,203 @@ A / D … 移動　S 長おし … ガード || A / D … Move　Hold S … Guar
 練習部屋 || Practice Room
 練習中 || Practicing
 変身中！ 攻撃力2倍 || Transformed! 2x attack
+# 仲間の ストーリー（6章）
+プラント編 || Plant Chapter
+緑の約束 || A Green Promise
+枯れた温室 || The Withered Greenhouse
+わたしの温室が…！ だれが花をふんだの！？ || My greenhouse…! Who stepped on my flowers?!
+ヌルさまの命令だ。植物はぜんぶ燃やす！ || Dr. Null's orders. Burn every plant!
+最後の種だけは守れた。安全な土をさがそう。 || I saved the last seed. Now to find safe soil.
+ぬれた地下道 || The Soggy Tunnel
+その種、ぼくのおやつにする～！ || That seed is my snack!
+だめ！ これはみんなの未来なの！ || No! This is everyone's future!
+冷たい風…上に氷の部屋があるみたい。 || A cold breeze… there must be an ice room above.
+こおった花 || The Frozen Flower
+きれいな花ね。こおらせれば ずっと枯れないわ。 || What a lovely flower. Freeze it and it will never wither.
+花は生きてるから きれいなの！ || Flowers are beautiful because they're alive!
+アイス「…あたたかい花。こおらせるのは もったいないわね」 || Ice: "…Such a warm flower. It would be a waste to freeze it."
+…あたたかい花。こおらせるのは もったいないわね || …Such a warm flower. It would be a waste to freeze it.
+岩だらけの谷 || Boulder Valley
+ここは岩の谷だ。草一本 生えさせん！ || This is a valley of rock. Not one blade of grass grows here!
+根っこは岩だって割れるのよ！ || Roots can split even rock!
+割れた岩の下に やわらかい土が見えた！ || There's soft soil under the split rock!
+ヌルの農園 || Null's Farm
+その種をよこせ！ 最強の植物兵器に育ててやる！ || Hand over that seed! I'll grow it into the ultimate plant weapon!
+この子を兵器になんか させない！ || I won't let you turn it into a weapon!
+種が光ってる…風に乗りたがってるの？ || The seed is glowing… does it want to ride the wind?
+種を運ぶ風 || The Seed-Carrying Wind
+種ごとふき飛ばしてやる！ || I'll blow you away, seed and all!
+いいわ、遠くまで運んでもらうから！ || Fine by me. Carry us far!
+夜の森に 青く光るツメあとがある… || Glowing blue claw marks in the night forest…
+森の主 || Lord of the Forest
+この森に入るな。おれのなわばりだ！ || Stay out of this forest. It's my territory!
+ここに種を植えさせて。きっと いい森になるわ！ || Let me plant this seed here. It will become a wonderful forest!
+ビースト「…いいにおいだ。この森は いっしょに守ろう」 || Beast: "…Smells nice. Let's protect this forest together."
+…いいにおいだ。この森は いっしょに守ろう || …Smells nice. Let's protect this forest together.
+ロック編 || Rock Chapter
+心ある岩 || A Stone with a Heart
+動かない門番 || The Unmoving Gatekeeper
+おれは門番。ずっとここを守ってきた…何のために？ || I am the gatekeeper. I've always guarded this place… but why?
+考えるな！ 命令どおりに動け！ || Don't think! Just follow orders!
+もう命令は聞かん。自分の足で歩く。 || No more orders. I'll walk my own path.
+ゆれるトンネル || The Shaking Tunnel
+重い岩め、鉄のくさりで しばってやる！ || You heavy rock, I'll bind you in iron chains!
+くさりなど 石ころと同じだ。 || Chains are nothing but pebbles to me.
+奥でバチバチと光がはじけている。 || Sparks are crackling deeper inside.
+いなずまの発電所 || The Lightning Plant
+遅いな！ その体で おれにさわれるか？ || So slow! Can that body even touch me?
+遅くていい。一発当たれば十分だ。 || Slow is fine. One hit is enough.
+ボルト「まいった、びくともしないな！ 今度かけっこしようぜ」 || Volt: "You win, you don't even budge! Let's race sometime."
+まいった、びくともしないな！ 今度かけっこしようぜ || You win, you don't even budge! Let's race sometime.
+燃える坂道 || The Burning Slope
+岩でも とかしてやる！ || I'll melt you, rock or not!
+とけても また固まるだけだ。 || If I melt, I just harden again.
+体が熱い…だが 前より強くなった。 || My body burns… but I'm stronger than before.
+くずれる橋 || The Crumbling Bridge
+こわせ！ 門番のかわりなど いくらでも作れる！ || Smash it! I can make as many gatekeepers as I like!
+おれのかわりは おれだけだ。 || No one can replace me.
+がけの上に 小さな花がさいている。 || A little flower blooms on the cliff.
+がけの花 || The Cliff Flower
+この花に近づくなら ツタでしばるわ！ || Come near this flower and I'll tie you up in vines!
+ふまない。守りに来たんだ。 || I won't step on it. I came to protect it.
+花を守る。それが おれの仕事だ。 || I protect this flower. That is my job.
+力くらべ || Test of Strength
+きみが うわさの岩の門番？ ぼくの磁力と勝負だ！ || You're the famous stone gatekeeper? Let's see how you handle my magnetism!
+マグネットよ、その岩をこなごなにしろ！ || Magnet, crush that rock to dust!
+おれはもう門番じゃない。仲間を守る岩だ！ || I'm no gatekeeper now. I'm the rock that protects my friends!
+マグネット「すごい力だ…！ きみがいてくれたら心強いよ」 || Magnet: "What power…! I'd feel safe with you around."
+すごい力だ…！ きみがいてくれたら心強いよ || What power…! I'd feel safe with you around.
+アイス編 || Ice Chapter
+オーロラの空へ || To the Aurora Sky
+冷とう室の外へ || Out of the Freezer
+冷とう室を出たのは初めて。外は こんなに広いのね。 || My first time out of the freezer. The world is so big.
+さむいよ～！ 部屋に戻って～！ || So cold! Go back to your room!
+戻らないわ。見たいものがあるの。 || I'm not going back. There's something I want to see.
+雪のない町 || A Town Without Snow
+氷なんか 一しゅんで水だ！ || Ice turns to water in an instant!
+なら その前に こおらせるだけよ。 || Then I'll just freeze you first.
+町の明かりがきれい…もっと高い所へ。 || The city lights are lovely… let's go higher.
+風のおどり場 || The Wind Terrace
+冷たい風ね。わたしの空で何をしているの？ || What a chilly wind. What are you doing in my sky?
+オーロラを見たいの。じゃまをしないで。 || I want to see the aurora. Don't get in my way.
+ウインド「オーロラなら北の空よ。追い風をあげる」 || Wind: "The aurora is in the northern sky. I'll give you a tailwind."
+オーロラなら北の空よ。追い風をあげる || The aurora is in the northern sky. I'll give you a tailwind.
+暗い森 || The Dark Forest
+こおる前に かみついてやる！ || I'll bite you before I freeze!
+足もとに気をつけて。もう こおってるわよ。 || Watch your feet. They're already frozen.
+北へ行くほど 体が軽いわ。 || The farther north I go, the lighter I feel.
+ヌルの冷とう庫 || Null's Cold Storage
+冷とう室に戻れ！ おまえは ただの冷ぞう係だ！ || Back to the freezer! You're just the refrigerator!
+わたしの心まで しまっておけると思わないで。 || Don't think you can lock my heart away too.
+Dr.ヌルは 氷の中に何かをかくしている… || Dr. Null is hiding something in the ice…
+氷の中の星 || A Star in the Ice
+この星のかけらは わたさない！ || I won't hand over this star fragment!
+星は だれのものでもないわ。 || The stars belong to no one.
+北の空に 光のカーテンがゆれてる！ || A curtain of light is swaying in the northern sky!
+オーロラの空 || The Aurora Sky
+ヌルをさがしてるんだ。そこを通してくれ！ || I'm looking for Null. Let me through!
+この空をとかす気？ まず わたしをこえてみなさい。 || Planning to melt this sky? You'll have to get past me first.
+フレイム「きれいな空だな…。おまえの氷、あったかいよ」 || Flame: "What a beautiful sky… Your ice feels warm."
+きれいな空だな…。おまえの氷、あったかいよ || What a beautiful sky… Your ice feels warm.
+ボルト編 || Volt Chapter
+最速のいなずま || The Fastest Lightning
+放電開始 || Discharge!
+おれが最速だ。命令なんか待ってられない！ || I'm the fastest. I can't wait around for orders!
+止まれ！ ここは通さん！ || Halt! You shall not pass!
+止まれって？ もう後ろにいるぜ。 || Halt? I'm already behind you.
+停電の町 || The Blackout Town
+暗やみでは 速さも役に立たない。 || Speed is useless in the dark.
+なら おれが明かりになるさ！ || Then I'll be the light!
+町の電気がヌルにうばわれてる。取り返すぞ！ || Null is stealing the town's power. I'll take it back!
+ぐるぐる工場 || The Spinning Factory
+電線を守ってるんだ。近づかないで！ || I'm guarding the power lines. Stay back!
+その電気は町のものだ。返してもらう！ || That power belongs to the town. I'm taking it back!
+マグネット「ぼく、だまされてたんだ…。電線をつなぐの手伝うよ！」 || Magnet: "I was tricked… I'll help you reconnect the lines!"
+ぼく、だまされてたんだ…。電線をつなぐの手伝うよ！ || I was tricked… I'll help you reconnect the lines!
+ぬるぬる回路 || The Slimy Circuit
+ベトベトで すべって転んじゃえ～！ || Slip and fall on my goo!
+転ぶ前に かけぬける！ || I'll be gone before I slip!
+次の電線は 氷の山の上か。 || The next line is up on the ice mountain.
+こおった電線 || The Frozen Power Line
+電気はすべて わしの機械のものだ！ || All electricity belongs to my machines!
+みんなの明かりを返せ！ || Give everyone their light back!
+あと一本。森の向こうだ！ || One more line. It's past the forest!
+森をぬけろ || Through the Forest
+森の中では 走れないでしょ？ || You can't run in a forest, can you?
+ジグザグに走るのは いなずまの得意わざさ！ || Zigzagging is what lightning does best!
+町に明かりが戻った！ …ん？ だれか走ってくる！ || The lights are back on! …Huh? Someone's running this way!
+最速の勝負 || The Fastest Showdown
+おまえが最速か？ おれの足と勝負しろ！ || You're the fastest? Race against my legs!
+いいね！ ついてこられるか？ || Nice! Think you can keep up?
+ビースト「はぁ、はぁ…速い！ でも次は負けないからな！」 || Beast: "Huff, huff… you're fast! But I won't lose next time!"
+はぁ、はぁ…速い！ でも次は負けないからな！ || Huff, huff… you're fast! But I won't lose next time!
+スライム編 || Slime Chapter
+ぷるぷる大冒険 || The Great Jiggly Adventure
+タンクの外 || Outside the Tank
+わあ、外だ！ ぼく、友だちをさがしに行く！ || Wow, the outside! I'm going to look for friends!
+スライムがにげたぞ！ つかまえろ！ || The slime escaped! Catch it!
+つかまらないよ～。ぼく、のびるもん！ || Can't catch me! I'm stretchy!
+すべるろうか || The Slippery Hallway
+ビリビリさせてやる！ || I'll give you a shock!
+くすぐったい！ ねえ、友だちになろうよ！ || That tickles! Hey, let's be friends!
+行っちゃった…。次は だれに会えるかな？ || They left… I wonder who I'll meet next?
+がんこな岩 || The Stubborn Rock
+ぷよぷよしたやつだ。おれに何の用だ？ || A squishy one. What do you want with me?
+友だちになりたいの！ だめなら勝負だ～！ || I want to be friends! If not, let's fight!
+ロック「…おもしろいやつだ。友だちか。悪くない」 || Rock: "…You're a funny one. Friends, huh. Not bad."
+…おもしろいやつだ。友だちか。悪くない || …You're a funny one. Friends, huh. Not bad.
+熱い道 || The Hot Road
+じょう発させてやる！ || I'll evaporate you!
+あちち！ のびて よけちゃえ～！ || Hot, hot! I'll stretch out of the way!
+すずしい所で ひと休みしたいなあ。 || I want to rest somewhere cool.
+わるいさそい || A Bad Offer
+友だちがほしいか？ 戻れば いくらでも作ってやるぞ。 || You want friends? Come back and I'll make you as many as you like.
+友だちは 作ってもらうものじゃないよ！ || Friends aren't something you get made for you!
+ぼく、自分で見つけるんだ！ || I'll find them myself!
+ひとりの影 || The Lonely Shadow
+友だちなど いらない。影は いつも一人だ。 || I don't need friends. A shadow is always alone.
+じゃあ ぼくが となりにいるね！ || Then I'll stay right beside you!
+空の上から だれかが見てる…さみしそう。 || Someone's watching from the sky… they look lonely.
+空の友だち || A Friend in the Sky
+わたしの風に近づくと ふき飛ばされるわよ。 || Come near my wind and you'll be blown away.
+平気だよ！ ぼく、のびて つかまるから！ || I'm fine! I'll stretch and hold on!
+ウインド「はなれないのね…。ふふ、わたしの負け。友だちになりましょう」 || Wind: "You won't let go… Hehe, I lose. Let's be friends."
+はなれないのね…。ふふ、わたしの負け。友だちになりましょう || You won't let go… Hehe, I lose. Let's be friends.
+ウインド編 || Wind Chapter
+自由の空 || The Free Sky
+静かな朝 || A Quiet Morning
+あらしを起こすのは もう終わり。自由に飛びたい。 || No more making storms. I want to fly free.
+にがさない！ ツタで地面につないであげる！ || You won't escape! I'll tie you to the ground with vines!
+空に くさりは とどかないわ。 || No chain can reach the sky.
+とざされた空 || The Closed Sky
+空はヌルさまのものだ。飛行禁止！ || The sky belongs to Dr. Null. No flying!
+空は だれのものでもないわ。 || The sky belongs to no one.
+雲の下から 熱い風がのぼってくる。 || A hot wind is rising from below the clouds.
+熱い風 || The Hot Wind
+この風、炎が大きくなりすぎる！ 止めてくれ！ || This wind is making my flames too big! Make it stop!
+なら 勝負で しずめてあげる！ || Then I'll calm you down with a fight!
+フレイム「ふう、落ち着いた。いい風だな、ありがとう！」 || Flame: "Phew, I've calmed down. Nice wind, thanks!"
+ふう、落ち着いた。いい風だな、ありがとう！ || Phew, I've calmed down. Nice wind, thanks!
+鉄のおり || The Iron Cage
+鉄の羽なら 引きよせほうだいだ！ || Metal wings? I can pull those all day!
+羽ばたきの強さを 見くびらないで。 || Don't underestimate the power of my wings.
+羽が少し重い…でも まだ飛べる。 || My wings feel heavy… but I can still fly.
+あらし計画 || Project Storm
+もう一度あらしを起こせ！ 町をふき飛ばすのだ！ || Raise the storm again! Blow the town away!
+この羽は だれかを守るために使うわ。 || I'll use these wings to protect others.
+計画は止めた。もっと高く、雲の上へ！ || The plan is stopped. Higher now, above the clouds!
+雲の上の岩 || The Rock Above the Clouds
+落ちろ！ 空より地面が一番だ！ || Fall! The ground beats the sky!
+一度飛んでみたら？ 景色が変わるわよ。 || Why not try flying? You'll see things differently.
+雲の向こうが 星でいっぱい！ || Beyond the clouds, it's full of stars!
+星の高さまで || As High as the Stars
+ここまで飛んできた子は初めてだ。どこまで行ける？ || You're the first to fly this high. How far can you go?
+どこまでも。この空に 終わりはないもの！ || As far as I like. This sky has no end!
+ギャラクシー「すてきな羽だ！ 今度は いっしょに星まで飛ぼう」 || Galaxy: "What lovely wings! Next time, let's fly to the stars together."
+すてきな羽だ！ 今度は いっしょに星まで飛ぼう || What lovely wings! Next time, let's fly to the stars together.
+仲間にすると遊べる || Recruit to unlock
+仲間のストーリー！ ステージ3で +%d、ステージ7で +%d コイン || A friend's story! Stage 3: +%d, Stage 7: +%d coins
+カギつき！ 開け方：%s || Locked! How to open: %s
+ギャラクシー兵 || Galaxy Trooper
+シャドウ兵 || Shadow Trooper
+フレイム兵 || Flame Trooper
