@@ -848,7 +848,7 @@ do
 						n += 1
 						local w = d:FindFirstChildOfClass("Weld")
 						local at = w and w.Part0
-						if not at or not at:IsDescendantOf(r) or (d.Position - at.Position).Magnitude > 3 or d.CanCollide or d.Anchored then
+						if not at or not at:IsDescendantOf(r) or (d.Position - at.Position).Magnitude > 4 or d.CanCollide or d.Anchored then
 							far ..= d.Name .. " "
 						end
 						local k = string.gsub(string.gsub(d:GetAttribute("Part"), "Right", ""), "Left", "")

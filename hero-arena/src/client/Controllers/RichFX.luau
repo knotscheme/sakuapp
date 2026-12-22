@@ -2,6 +2,7 @@
 -- 10タイプの 作りこんだ エフェクト（ビーストは MoveFX の 中）。
 -- 素材ごとの「部品」を 作って、わざに くみあわせる。見た目だけ。
 local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
 -- かたづけ係：Debris は 1000こを こえると 古い ものから 消して しまう（派手な 奥義が とちゅうで 欠ける）ので つかわない
 local Debris = {}
 function Debris:AddItem(x: Instance, t: number)
@@ -828,7 +829,7 @@ local function gooArm(m: Model?, side: string, dur: number, st: number, act: num
 	end
 	step()
 	if (arms[id] :: any) == stop then
-		conn = game:GetService("RunService").RenderStepped:Connect(step)
+		conn = RunService.RenderStepped:Connect(step)
 	end
 end
 RichFX.gooArm = gooArm
