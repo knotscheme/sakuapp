@@ -232,6 +232,42 @@ function RoomService:leave(plr: any, force: boolean?): (boolean, string?)
 	return true
 end
 
+-- サーバーに いる 人を へやに よぶ（よばれた 人が「入る」を おすと 入る。かってには 入れない）
+--  canInvite(相手) … いま よべるか（しあい中などは だめ）
+function RoomService:invite(plr: any, target: any, now: number, canInvite: ((any) -> boolean)?): (boolean, string?)
+	local room = self.byPlayer[plr]
+	if not room then
+		return false, "NOT_IN_ROOM"
+	end
+	if not target or target == plr then
+		return false, "BAD_INPUT"
+	end
+	if room.State ~= "Recruiting" then
+		return false, "BAD_STATE"
+	end
+	if #room.Members >= room.Max then
+		return false, "ROOM_FULL"
+	end
+	if self.byPlayer[target] == room then
+		return false, "ALREADY_IN_ROOM"
+	end
+	if canInvite and not canInvite(target) then
+		return false, "TARGET_BUSY"
+	end
+	-- おなじ 人を 何ども よばない（その人から 見て 10秒に 1回）
+	self.invited = self.invited or setmetatable({}, { __mode = "k" })
+	local last = self.invited[target]
+	if last and now - last < 10 then
+		return false, "INVITE_WAIT"
+	end
+	self.invited[target] = now
+	if self.net then
+		local i = self:info(room)
+		self.net:fire(target, "RoomInvited", { roomId = room.Id, kind = room.Kind, index = room.Index, stageName = i.stageName, count = i.count, max = i.max, fromId = plr.UserId, fromName = plr.DisplayName or plr.Name })
+	end
+	return true
+end
+
 -- 親が「スタート」
 function RoomService:start(plr: any): (boolean, string?)
 	local room = self.byPlayer[plr]

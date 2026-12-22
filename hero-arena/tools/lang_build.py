@@ -7,7 +7,7 @@ from lang_strings import collect
 LOCALES = ['en', 'es', 'pt', 'id', 'ko', 'zh-tw', 'zh-cn', 'th', 'fr', 'de', 'ru', 'tr']
 PH = re.compile(r'%[-+ #0]*\d*(?:\.\d+)?[sdif%]')
 # 画面に 出ない かけら（翻訳いらない）
-SKIP = {'兵', '練習人形', '%s', '%s ・ %s', '%s ・ %d/%d ・ %s', ' ・ '}
+SKIP = {'%s ・ %s ・ %d/%d', '兵', '練習人形', '%s', '%s ・ %s', '%s ・ %d/%d ・ %s', ' ・ '}
 
 def load(path, cols):
     out = {}

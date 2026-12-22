@@ -6,7 +6,7 @@ local TweenService = game:GetService("TweenService")
 -- かたづけ係：Debris は 1000こを こえると 古い ものから 消して しまう（派手な 奥義が とちゅうで 欠ける）ので つかわない
 local Debris = {}
 function Debris:AddItem(x: Instance, t: number)
-	task.delay(t, x.Destroy, x)
+	task.delay(t + 0.3, x.Destroy, x) -- 光が きえる まえに 消さない
 end
 local MoveFX: any = require(script.Parent:WaitForChild("MoveFX"))
 local _ = require(script.Parent:WaitForChild("RichFX"))
@@ -245,9 +245,11 @@ T.magnetUlt = {
 	end,
 	beat = function(p, g, f, i, c)
 		for s = -1, 1, 2 do
-			K.zbolt(p + V(-8, 9 - i * 0.4, -5) * V(s, 1, 1), p + V(s * -1, 0, -1), s > 0 and c[1] or c[2], 9, 2, 0.2, 0.7)
+			K.zbolt(p + V(-8, 9 - i * 0.4, -5) * V(s, 1, 1), p + V(s * -1, 0, -1), s > 0 and c[1] or c[2], 6, 2, 0.2, 0.8)
 		end
-		K.fieldLines(p, 9 + i, 0.26, i % 2 == 1)
+		if i % 3 == 0 then
+			K.fieldLines(p, 9 + i, 0.26, i % 2 == 0)
+		end
 	end,
 	sig = function(g, p, f, c)
 		for _, q in horseshoe(g + V(0, 30, -1.6), 6.5, c) do
@@ -257,7 +259,7 @@ T.magnetUlt = {
 		end
 		task.delay(0.16, function()
 			K.quake(g, 13)
-			K.magArcs(p, 15, 16)
+			K.magArcs(p, 15, 8)
 			K.fieldLines(p, 17, 0.55, true)
 			K.scrap(p, 34, 19, false, 0.5)
 		end)
@@ -355,13 +357,13 @@ T.voltUlt = {
 	end,
 	sig = function(g, p, f, c)
 		K.strike(g + V(0, 40, -1), g, 4.4)
-		for i = 1, 6 do
+		for i = 1, 4 do
 			local s = i % 2 == 0 and 1 or -1
-			task.delay(i * 0.045, K.strike, g + V(s * i * 3.6 + r1() * 3, 36, -2), g + V(s * i * 2.8, 0, -1.5), 1.9)
+			task.delay(i * 0.06, K.strike, g + V(s * i * 5 + r1() * 3, 36, -2), g + V(s * i * 4, 0, -1.5), 2.3)
 		end
-		for i = 0, 7 do
-			local d = dir(i * 45 + 20)
-			K.zbolt(p, p + d * 19, i % 2 == 0 and c[1] or c[2], 10, 2.4, 0.4, 0.9)
+		for i = 0, 5 do
+			local d = dir(i * 60 + 20)
+			K.zbolt(p, p + d * 19, i % 2 == 0 and c[1] or c[2], 7, 2.6, 0.4, 1.1)
 		end
 	end,
 }
@@ -426,12 +428,11 @@ T.windUlt = {
 	end,
 	sig = function(g, p, f, c)
 		K.tornado(g + V(0, 0, -1), 32, 3, 13, 0.6)
-		K.tornado(g + V(-8, 0, -2), 22, 1.5, 6, 0.27, -1.4)
 		task.delay(0.27, K.tornado, g + V(8, 0, -2), 22, 1.5, 6, 0.27, 1.4)
 		for s = -1, 1, 2 do
 			K.arc(p + V(s * 2, 3, 0.8), 15, 12, s * 18, s > 0 and -70 or 250, s > 0 and 80 or 100, 2.6, s > 0 and WHITE or c[1], 0.08, 0.45, s)
 		end
-		K.toss(g, 24, 0.9, rgb(150, 140, 126), MAT.Slate, 15, 18, 1)
+		K.toss(g, 14, 0.9, rgb(150, 140, 126), MAT.Slate, 15, 18, 1)
 	end,
 }
 -- ブラックホールが すいこんで → 超新星

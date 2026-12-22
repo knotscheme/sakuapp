@@ -6,7 +6,7 @@ local RunService = game:GetService("RunService")
 -- かたづけ係：Debris は 1000こを こえると 古い ものから 消して しまう（派手な 奥義が とちゅうで 欠ける）ので つかわない
 local Debris = {}
 function Debris:AddItem(x: Instance, t: number)
-	task.delay(t, x.Destroy, x)
+	task.delay(t + 0.3, x.Destroy, x) -- 光が きえる まえに 消さない
 end
 local MoveFX = require(script.Parent:WaitForChild("MoveFX"))
 local H = (MoveFX :: any)._h
@@ -556,7 +556,7 @@ local YEL, VB = PAL.volt[1], PAL.volt[3]
 -- 太い いなずま：色の ふち ＋ 白い しん。カクカク 折れて、2回 ピカッと する
 local function zbolt(p: Vector3, q: Vector3, col: Color3, segs: number, jit: number, t: number, w_: number?)
 	local w = w_ or 0.34
-	for pass = 0, 1 do
+	for pass = 0, H.busy() > 0.5 and 0 or 1 do
 		task.delay(pass * t * 0.55, function()
 			local d = q - p
 			local side = d.Magnitude > 0.05 and V(-d.Y, d.X, 0).Unit or V(0, 1, 0)
@@ -660,7 +660,7 @@ end
 -- のびる うで：かた から こぶしの 先まで、1本の ゴムに 見えるように する。
 -- 細長い たまを たくさん 重ねて（つぎめが 出ない）、太さは なめらかな 1本の 線で きめる。
 -- 先は バネで うごかす：いまの 手の いちから のびて、行きすぎて、ぷるんと もとの 手へ もどる
-local SKIN = rgb(143, 62, 224)
+local SKIN = rgb(160, 66, 214)
 local armsOf: { [Model]: { [string]: () -> () } } = setmetatable({}, { __mode = "k" }) :: any
 local GOOSET = FXM and FXM.Parent and FXM.Parent:FindFirstChild("GooFx")
 GOOSET = GOOSET and GOOSET:FindFirstChild("goofx")
@@ -840,6 +840,7 @@ local function tornado(g: Vector3, h: number, r0: number, r_: number, dur: numbe
 	local n = 6
 	local waves = math.max(1, math.floor(dur / 0.09))
 	every(waves, 0.09, function(w)
+		n = H.busy() > 0.5 and 3 or 6
 		for i = 0, n - 1 do
 			local k = i / (n - 1)
 			local r = r0 + (r_ - r0) * k
@@ -851,6 +852,7 @@ local function tornado(g: Vector3, h: number, r0: number, r_: number, dur: numbe
 end
 -- 長い 風の すじ
 local function gust(b: Vector3, f: number, len: number, n: number)
+	n = math.ceil(n * (1 - 0.6 * H.busy()))
 	for i = 1, n do
 		task.delay(rnd() * 0.07, function()
 			local y = r1() * 2.2

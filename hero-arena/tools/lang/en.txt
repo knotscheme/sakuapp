@@ -842,3 +842,28 @@ A / D … 移動　S 長おし … ガード || A / D … Move　Hold S … Guar
 トルネードドリル || Tornado Drill
 プラネットフォール || Planet Fall
 影おとし || Shadow Drop
+%s から招待！ || %s invited you!
+このサーバーには、ほかの人がいないよ || No one else is on this server
+さっき招待したよ。少し待ってね || Already invited. Wait a moment
+その人は今、試合中だよ || That player is in a match
+ゲームの外の友だちを招待 || Invite friends outside the game
+ネバネバの下水道 || Sticky Sewers
+今は、よべる人がいないよ || No one to invite right now
+今はやめる || Not now
+入室ずみ || In your room
+別の部屋 || Other room
+夜の忍者屋敷 || Midnight Ninja Manor
+宇宙ステーション || Space Station
+岩山の遺跡 || Canyon Ruins
+巨大な植物園 || Giant Greenhouse
+招待する || Invite
+招待する人 || Invite
+月夜の森 || Moonlit Forest
+氷の城 || Ice Castle
+溶岩の火山 || Lava Volcano
+空に浮かぶ島 || Floating Island
+試合中 || In match
+読みこみ中 || Loading
+送った！ || Sent!
+鉄の工場 || Steel Factory
+雷の発電所 || Thunder Power Plant

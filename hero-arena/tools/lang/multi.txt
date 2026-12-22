@@ -221,3 +221,28 @@ OKを押すとロビーにもどります || Pulsa OK para volver al vestíbulo 
 待っています… || Esperando… || Aguardando… || Menunggu… || 기다리는 중… || 等待中… || 等待中… || กำลังรอ… || En attente… || Warte… || Ждём… || Bekleniyor…
 ぬける || Salir || Sair || Keluar || 나가기 || 離開 || 离开 || ออก || Quitter || Verlassen || Выйти || Çık
 画面のゆれ || Vibración de pantalla || Tremor de tela || Guncangan layar || 화면 흔들림 || 畫面震動 || 画面震动 || การสั่นของหน้าจอ || Tremblement d’écran || Bildschirmwackeln || Тряска экрана || Ekran sarsıntısı
+%s から招待！ || ¡%s te invita! || %s convidou você! || %s mengundangmu! || %s님이 초대했어요! || %s 邀請你！ || %s 邀请你！ || %s ชวนคุณ! || %s t'invite ! || %s lädt dich ein! || %s приглашает! || %s seni davet etti!
+このサーバーには、ほかの人がいないよ || No hay nadie más en este servidor || Não há mais ninguém neste servidor || Tidak ada orang lain di server ini || 이 서버에는 다른 사람이 없어요 || 這個伺服器沒有其他人 || 这个服务器没有其他人 || ไม่มีคนอื่นในเซิร์ฟเวอร์นี้ || Personne d'autre sur ce serveur || Sonst ist niemand auf diesem Server || На этом сервере больше никого нет || Bu sunucuda başka kimse yok
+さっき招待したよ。少し待ってね || Ya lo invitaste. Espera un poco || Você já convidou. Espere um pouco || Sudah diundang. Tunggu sebentar || 방금 초대했어요. 잠시 기다려요 || 剛剛邀請過了，請稍等 || 刚刚邀请过了，请稍等 || เพิ่งชวนไป รอสักครู่นะ || Déjà invité. Attends un peu || Schon eingeladen. Warte kurz || Уже приглашён. Подождите || Az önce davet ettin. Biraz bekle
+その人は今、試合中だよ || Ese jugador está en un combate || Esse jogador está em uma partida || Pemain itu sedang bertanding || 그 사람은 지금 경기 중이에요 || 那個人正在比賽 || 那个人正在比赛 || คนนั้นกำลังแข่งอยู่ || Ce joueur est en match || Der Spieler ist im Kampf || Этот игрок в бою || O oyuncu şu an maçta
+ゲームの外の友だちを招待 || Invitar a amigos de fuera del juego || Convidar amigos fora do jogo || Undang teman di luar game || 게임 밖의 친구 초대 || 邀請遊戲外的朋友 || 邀请游戏外的朋友 || ชวนเพื่อนนอกเกม || Inviter des amis hors du jeu || Freunde außerhalb einladen || Пригласить друзей вне игры || Oyun dışındaki arkadaşları davet et
+ネバネバの下水道 || Alcantarilla pegajosa || Esgoto grudento || Selokan Lengket || 끈적끈적 하수도 || 黏黏下水道 || 黏黏下水道 || ท่อระบายเหนียวหนึบ || Égouts gluants || Klebrige Kanalisation || Липкая канализация || Yapışkan Kanalizasyon
+今は、よべる人がいないよ || No hay a quién invitar ahora || Ninguém para convidar agora || Belum ada yang bisa diundang || 지금은 초대할 사람이 없어요 || 現在沒有可以邀請的人 || 现在没有可以邀请的人 || ตอนนี้ไม่มีคนให้ชวน || Personne à inviter pour l'instant || Gerade niemand zum Einladen || Сейчас некого пригласить || Şu an davet edilecek kimse yok
+今はやめる || Ahora no || Agora não || Nanti saja || 나중에 || 先不要 || 先不要 || ไว้ก่อน || Pas maintenant || Jetzt nicht || Не сейчас || Şimdi değil
+入室ずみ || En tu sala || Na sua sala || Di ruanganmu || 입장함 || 已進房 || 已进房 || อยู่ในห้องแล้ว || Dans ta salle || In deinem Raum || В вашей комнате || Odanda
+別の部屋 || Otra sala || Outra sala || Ruangan lain || 다른 방 || 其他房間 || 其他房间 || ห้องอื่น || Autre salle || Anderer Raum || Другая комната || Başka oda
+夜の忍者屋敷 || Mansión ninja nocturna || Mansão ninja noturna || Rumah Ninja Malam || 밤의 닌자 저택 || 夜之忍者宅邸 || 夜之忍者宅邸 || คฤหาสน์นินจายามค่ำ || Manoir ninja nocturne || Ninja-Villa bei Nacht || Ночная усадьба ниндзя || Gece Ninja Konağı
+宇宙ステーション || Estación espacial || Estação espacial || Stasiun Luar Angkasa || 우주 정거장 || 太空站 || 太空站 || สถานีอวกาศ || Station spatiale || Raumstation || Космическая станция || Uzay İstasyonu
+岩山の遺跡 || Ruinas del cañón || Ruínas do cânion || Reruntuhan Ngarai || 바위산 유적 || 岩山遺跡 || 岩山遗迹 || ซากโบราณหุบผา || Ruines du canyon || Canyon-Ruinen || Руины каньона || Kanyon Harabeleri
+巨大な植物園 || Invernadero gigante || Estufa gigante || Rumah Kaca Raksasa || 거대한 식물원 || 巨大植物園 || 巨大植物园 || เรือนกระจกยักษ์ || Serre géante || Riesiges Gewächshaus || Гигантская оранжерея || Dev Sera
+招待する || Invitar || Convidar || Undang || 초대하기 || 邀請 || 邀请 || ชวน || Inviter || Einladen || Пригласить || Davet Et
+招待する人 || Invitar a || Convidar || Undang || 초대할 사람 || 邀請對象 || 邀请对象 || ชวนใคร || Inviter || Einladen || Кого позвать || Davetliler
+月夜の森 || Bosque a la luz de la luna || Floresta enluarada || Hutan Terang Bulan || 달밤의 숲 || 月夜森林 || 月夜森林 || ป่าคืนจันทร์ || Forêt au clair de lune || Mondscheinwald || Лунный лес || Ay Işığı Ormanı
+氷の城 || Castillo de hielo || Castelo de gelo || Kastil Es || 얼음 성 || 冰之城 || 冰之城 || ปราสาทน้ำแข็ง || Château de glace || Eisschloss || Ледяной замок || Buz Kalesi
+溶岩の火山 || Volcán de lava || Vulcão de lava || Gunung Lava || 용암 화산 || 熔岩火山 || 熔岩火山 || ภูเขาไฟลาวา || Volcan de lave || Lavavulkan || Лавовый вулкан || Lav Volkanı
+空に浮かぶ島 || Isla flotante || Ilha flutuante || Pulau Melayang || 하늘에 뜬 섬 || 浮空島 || 浮空岛 || เกาะลอยฟ้า || Île flottante || Schwebende Insel || Парящий остров || Yüzen Ada
+試合中 || En combate || Em partida || Bertanding || 경기 중 || 比賽中 || 比赛中 || กำลังแข่ง || En match || Im Kampf || В бою || Maçta
+読みこみ中 || Cargando || Carregando || Memuat || 불러오는 중 || 載入中 || 加载中 || กำลังโหลด || Chargement || Lädt || Загрузка || Yükleniyor
+送った！ || ¡Enviado! || Enviado! || Terkirim! || 보냈어요! || 已送出！ || 已发送！ || ส่งแล้ว! || Envoyé ! || Gesendet! || Отправлено! || Gönderildi!
+鉄の工場 || Fábrica de acero || Fábrica de aço || Pabrik Baja || 강철 공장 || 鋼鐵工廠 || 钢铁工厂 || โรงงานเหล็ก || Usine d'acier || Stahlfabrik || Стальной завод || Çelik Fabrikası
+雷の発電所 || Central del trueno || Usina do trovão || Pembangkit Petir || 번개 발전소 || 雷電發電廠 || 雷电发电厂 || โรงไฟฟ้าสายฟ้า || Centrale de la foudre || Donnerkraftwerk || Грозовая электростанция || Şimşek Santrali

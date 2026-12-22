@@ -5,7 +5,7 @@ local TweenService = game:GetService("TweenService")
 -- かたづけ係：Debris は 1000こを こえると 古い ものから 消して しまう（派手な 奥義が とちゅうで 欠ける）ので つかわない
 local Debris = {}
 function Debris:AddItem(x: Instance, t: number)
-	task.delay(t, x.Destroy, x)
+	task.delay(t + 0.3, x.Destroy, x) -- 光が きえる まえに 消さない
 end
 
 local MoveFX = {}
@@ -27,6 +27,14 @@ function MoveFX.setFolder(f: Instance)
 	folder = f
 end
 
+-- crowd … いま どれくらい 部品が 出ているか（おおよそ）。こんで いる ときは のこす 長さと 細かさを へらす（スマホで おもく しない）
+local crowd, crowdAt = 0, 0
+local function busy(): number
+	local now = os.clock()
+	crowd *= math.exp(-(now - crowdAt) / 0.5)
+	crowdAt = now
+	return math.clamp((crowd - 220) / 380, 0, 1) -- 0 すいている 〜 1 こんでいる
+end
 local function part(size: Vector3, cf: CFrame, color: Color3, shape: Enum.PartType?, mat: Enum.Material?): Part
 	local p = Instance.new("Part")
 	p.Anchored = true
@@ -42,13 +50,15 @@ local function part(size: Vector3, cf: CFrame, color: Color3, shape: Enum.PartTy
 		p.Shape = shape
 	end
 	p.Parent = folder
+	busy()
+	crowd += 1
 	return p
 end
 
 -- LINGER … 光が のこる 長さ。技の 速さは そのままで、動きは さきに おわり、色が ゆっくり きえる
 local LINGER = 1.7
 local function fade(p: BasePart, t: number, goal: { [string]: any }, style: Enum.EasingStyle?)
-	local long = t * LINGER
+	local long = t * (LINGER - 0.75 * busy())
 	goal.Transparency = nil
 	if next(goal) then
 		TweenService:Create(p, TweenInfo.new(t * 1.25, style or Enum.EasingStyle.Quad, Enum.EasingDirection.Out), goal):Play()
@@ -1254,6 +1264,7 @@ local DEEP = rgb(30, 90, 255)
 --  rx, ry … だ円の 大きさ、tilt … かたむき、w … いちばん 太い ところ
 local function crescent(c: Vector3, rx: number, ry: number, tilt: number, a0: number, a1: number, w: number, color: Color3, sweep: number, t: number, coreCol: Color3?)
 	local N = math.clamp(math.floor(math.max(rx, ry) * math.abs(a1 - a0) / 55), 12, 22)
+	N = math.floor(N * (1 - 0.45 * busy()))
 	local rot = CFrame.new(c) * CFrame.Angles(0, 0, math.rad(tilt))
 	local function at(u: number): Vector3
 		local a = math.rad(a0 + (a1 - a0) * u)
@@ -1702,6 +1713,7 @@ end
 
 -- RichFX（ほかの 10タイプ）が つかう 部品
 MoveFX._h = {
+	busy = busy,
 	folder = function(): Instance
 		return folder
 	end,

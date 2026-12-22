@@ -157,8 +157,20 @@ function ctx:refreshRooms()
 	end
 end
 
-function ctx:roomCreate(id: number, stageId: string, max: number, bots: boolean)
+function ctx:roomPeople(): { any }
+	local res = net:invoke("RoomPeople")
+	return res and res.ok and res.people or {}
+end
+
+function ctx:roomInvite(id: number): boolean
+	return call("RoomInvite", id).ok == true
+end
+
+function ctx:roomCreate(id: number, stageId: string, max: number, bots: boolean, invite: { number }?)
 	if call("RoomCreate", id, stageId, max, bots).ok then
+		for _, uid in invite or {} do
+			net:invoke("RoomInvite", uid)
+		end
 		ui:closeAll()
 		local kind, n = GameConfig.roomKind(id)
 		if kind == "vs" then
@@ -905,6 +917,13 @@ end)
 
 net:on("Rooms", function(list: any)
 	ui:setRooms(list)
+end)
+
+net:on("RoomInvited", function(info: any)
+	if typeof(info) == "table" and typeof(info.roomId) == "number" then
+		ctx.fx:play("countdown", 1.3)
+		ui:showInvite(info)
+	end
 end)
 
 net:on("MyRoom", function(info: any)

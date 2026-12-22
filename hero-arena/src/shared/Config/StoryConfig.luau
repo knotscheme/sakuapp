@@ -53,7 +53,7 @@ StoryConfig.List = {
 			},
 			{
 				Title = "ガラスの温室",
-				Stage = "lab",
+				Stage = "plant",
 				Foes = { { Job = "plant", Skill = 0.18, Stocks = 1, Boss = true } },
 				Lines = {
 					{ Who = "プラント", Text = "だれ？ わたしのツタにさわったら許さないから！" },
@@ -73,7 +73,7 @@ StoryConfig.List = {
 			},
 			{
 				Title = "地下の通路",
-				Stage = "mine",
+				Stage = "slime",
 				Foes = { { Job = "ice", Skill = 0.2, Stocks = 1 }, { Job = "slime", Skill = 0.15, Stocks = 1 } },
 				Lines = {
 					{ Who = DR, Text = "二人でかかれ！ 実験体を取り返すのだ！" },
@@ -83,7 +83,7 @@ StoryConfig.List = {
 			},
 			{
 				Title = "風の塔",
-				Stage = "roof",
+				Stage = "wind",
 				Foes = { { Job = "wind", Skill = 0.25, Stocks = 2 } },
 				Lines = {
 					{ Who = "ウインド兵", Text = "この先はヌル研究所の本部だ。ふき飛ばしてやる！" },
@@ -93,7 +93,7 @@ StoryConfig.List = {
 			},
 			{
 				Title = "岩の門番",
-				Stage = "mine",
+				Stage = "rock",
 				Foes = { { Job = "rock", Skill = 0.3, Stocks = 2, Boss = true } },
 				Lines = {
 					{ Who = "ロック", Text = "ここを通りたければ、おれをたおしていけ。" },
@@ -112,7 +112,7 @@ StoryConfig.List = {
 		Stages = {
 			{
 				Title = "燃える実験室",
-				Stage = "lab",
+				Stage = "flame",
 				Foes = { { Job = "beast", Skill = 0.12, Stocks = 1 } },
 				Lines = {
 					{ Who = ME, Text = "熱い…体が燃えてる！ でも苦しくない！" },
@@ -122,7 +122,7 @@ StoryConfig.List = {
 			},
 			{
 				Title = "けむりの中",
-				Stage = "lab",
+				Stage = "slime",
 				Foes = { { Job = "slime", Skill = 0.15, Stocks = 1 } },
 				Lines = {
 					{ Who = "スライム兵", Text = "ベトベトで炎を消してやる～！" },
@@ -132,7 +132,7 @@ StoryConfig.List = {
 			},
 			{
 				Title = "冷とう室",
-				Stage = "mine",
+				Stage = "ice",
 				Foes = { { Job = "ice", Skill = 0.18, Stocks = 1, Boss = true } },
 				Lines = {
 					{ Who = "アイス", Text = "炎の子？ ここはわたしの部屋。とけるのはあなたよ。" },
@@ -152,7 +152,7 @@ StoryConfig.List = {
 			},
 			{
 				Title = "打ち捨てられた工場",
-				Stage = "mine",
+				Stage = "magnet",
 				Foes = { { Job = "plant", Skill = 0.2, Stocks = 1 }, { Job = "wind", Skill = 0.15, Stocks = 1 } },
 				Lines = {
 					{ Who = DR, Text = "二人がかりでおさえこめ！" },
@@ -162,7 +162,7 @@ StoryConfig.List = {
 			},
 			{
 				Title = "雷雲の中",
-				Stage = "roof",
+				Stage = "wind",
 				Foes = { { Job = "rock", Skill = 0.22, Stocks = 2 } },
 				Lines = {
 					{ Who = "ロック兵", Text = "重い一発をくらえ！" },
@@ -172,7 +172,7 @@ StoryConfig.List = {
 			},
 			{
 				Title = "いなずまの王",
-				Stage = "roof",
+				Stage = "volt",
 				Foes = { { Job = "volt", Skill = 0.3, Stocks = 2, Boss = true } },
 				Lines = {
 					{ Who = "ボルト", Text = "おれはヌル研究所 最速のミュータント。ついてこられるか？" },
@@ -190,7 +190,7 @@ StoryConfig.List = {
 		Stages = {
 			{
 				Title = "磁力の目ざめ",
-				Stage = "lab",
+				Stage = "magnet",
 				Foes = { { Job = "rock", Skill = 0.12, Stocks = 1 } },
 				Lines = {
 					{ Who = ME, Text = "鉄が全部 手にすいついてくる…！" },
@@ -200,7 +200,7 @@ StoryConfig.List = {
 			},
 			{
 				Title = "ベルトコンベア",
-				Stage = "mine",
+				Stage = "magnet",
 				Foes = { { Job = "volt", Skill = 0.15, Stocks = 1 } },
 				Lines = {
 					{ Who = "ボルト兵", Text = "電気で磁力をくるわせてやる！" },
@@ -210,7 +210,7 @@ StoryConfig.List = {
 			},
 			{
 				Title = "ぬるぬるタンク",
-				Stage = "lab",
+				Stage = "slime",
 				Foes = { { Job = "slime", Skill = 0.18, Stocks = 1, Boss = true } },
 				Lines = {
 					{ Who = "スライム", Text = "ぷるるん！ ここはぼくのタンクだよ。帰って帰って～！" },
@@ -230,7 +230,7 @@ StoryConfig.List = {
 			},
 			{
 				Title = "こわれた発電所",
-				Stage = "mine",
+				Stage = "volt",
 				Foes = { { Job = "flame", Skill = 0.2, Stocks = 1 }, { Job = "ice", Skill = 0.15, Stocks = 1 } },
 				Lines = {
 					{ Who = DR, Text = "炎と氷のコンビだ。のがれられまい！" },
@@ -240,7 +240,7 @@ StoryConfig.List = {
 			},
 			{
 				Title = "あらしの前",
-				Stage = "roof",
+				Stage = "plant",
 				Foes = { { Job = "plant", Skill = 0.22, Stocks = 2 } },
 				Lines = {
 					{ Who = "プラント兵", Text = "ツタでつかまえてあげる！" },
@@ -250,7 +250,7 @@ StoryConfig.List = {
 			},
 			{
 				Title = "テンペスト",
-				Stage = "roof",
+				Stage = "wind",
 				Foes = { { Job = "wind", Skill = 0.3, Stocks = 2, Boss = true } },
 				Lines = {
 					{ Who = "ウインド", Text = "このあらしは わたしが起こしている。磁力で止められる？" },
@@ -271,7 +271,7 @@ StoryConfig.List = {
 		Stages = {
 			{
 				Title = "星を呼ぶ実験",
-				Stage = "lab",
+				Stage = "galaxy",
 				Foes = { { Job = "magnet", Skill = 0.12, Stocks = 1 } },
 				Lines = {
 					{ Who = ME, Text = "体の中で星が回ってる…これがぼくの変異？" },
@@ -281,7 +281,7 @@ StoryConfig.List = {
 			},
 			{
 				Title = "無重力ブロック",
-				Stage = "lab",
+				Stage = "galaxy",
 				Foes = { { Job = "wind", Skill = 0.15, Stocks = 1 } },
 				Lines = {
 					{ Who = "ウィンド兵", Text = "ふわふわ浮いても 風でふき飛ばしてやる！" },
@@ -291,7 +291,7 @@ StoryConfig.List = {
 			},
 			{
 				Title = "天体ドーム",
-				Stage = "roof",
+				Stage = "ice",
 				Foes = { { Job = "ice", Skill = 0.18, Stocks = 1, Boss = true } },
 				Lines = {
 					{ Who = "アイス", Text = "ここは星を見る部屋。勝手に入る子は こおらせるわ。" },
@@ -301,7 +301,7 @@ StoryConfig.List = {
 			},
 			{
 				Title = "いん石の雨",
-				Stage = "roof",
+				Stage = "rock",
 				Foes = { { Job = "rock", Skill = 0.2, Stocks = 1 } },
 				Lines = {
 					{ Who = "ロック兵", Text = "いん石なんか おれの岩ではじき返す！" },
@@ -311,7 +311,7 @@ StoryConfig.List = {
 			},
 			{
 				Title = "宇宙ゲート",
-				Stage = "mine",
+				Stage = "galaxy",
 				Foes = { { Job = "volt", Skill = 0.2, Stocks = 1 }, { Job = "slime", Skill = 0.15, Stocks = 1 } },
 				Lines = {
 					{ Who = DR, Text = "ゲートを開けば宇宙の力はわしのもの。じゃまさせるな！" },
@@ -321,7 +321,7 @@ StoryConfig.List = {
 			},
 			{
 				Title = "まっくらな回ろう",
-				Stage = "mine",
+				Stage = "beast",
 				Foes = { { Job = "beast", Skill = 0.22, Stocks = 2 } },
 				Lines = {
 					{ Who = "ビースト兵", Text = "くらやみは おれのなわばりだ！" },
@@ -331,7 +331,7 @@ StoryConfig.List = {
 			},
 			{
 				Title = "星と影",
-				Stage = "roof",
+				Stage = "shadow",
 				Foes = { { Job = "shadow", Skill = 0.3, Stocks = 2, Boss = true } },
 				Lines = {
 					{ Who = "シャドウ", Text = "光のミュータントか。おまえがいると おれの影がうすくなる。" },
@@ -361,7 +361,7 @@ StoryConfig.List = {
 			},
 			{
 				Title = "真夜中のろうか",
-				Stage = "lab",
+				Stage = "shadow",
 				Foes = { { Job = "volt", Skill = 0.15, Stocks = 1 } },
 				Lines = {
 					{ Who = "ボルト兵", Text = "電気で照らせば影なんか消えるぜ！" },
@@ -381,7 +381,7 @@ StoryConfig.List = {
 			},
 			{
 				Title = "消されたファイル",
-				Stage = "mine",
+				Stage = "magnet",
 				Foes = { { Job = "magnet", Skill = 0.2, Stocks = 1 } },
 				Lines = {
 					{ Who = "マグネ兵", Text = "ファイルはわたさない！ 引きよせて とじこめる！" },
@@ -391,7 +391,7 @@ StoryConfig.List = {
 			},
 			{
 				Title = "影の町",
-				Stage = "roof",
+				Stage = "shadow",
 				Foes = { { Job = "flame", Skill = 0.2, Stocks = 1 }, { Job = "ice", Skill = 0.15, Stocks = 1 } },
 				Lines = {
 					{ Who = DR, Text = "No.0め、思い出したか。もう一度ねむらせてやる！" },
@@ -401,7 +401,7 @@ StoryConfig.List = {
 			},
 			{
 				Title = "あらしの屋上",
-				Stage = "roof",
+				Stage = "wind",
 				Foes = { { Job = "wind", Skill = 0.22, Stocks = 2 } },
 				Lines = {
 					{ Who = "ウィンド兵", Text = "影ごとふき飛ばしてやる！" },
@@ -411,7 +411,7 @@ StoryConfig.List = {
 			},
 			{
 				Title = "影と星",
-				Stage = "roof",
+				Stage = "galaxy",
 				Foes = { { Job = "galaxy", Skill = 0.3, Stocks = 2, Boss = true } },
 				Lines = {
 					{ Who = "ギャラクシー", Text = "きみがNo.0？ ヌルの計画を知ってるなら、ぼくに力を見せて！" },

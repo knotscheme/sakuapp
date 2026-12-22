@@ -47,6 +47,38 @@ for _, id in { "roof", "mine" } do
 	local ok, e = pcall(function() stages:prepare(2, id) end)
 	check("stage " .. id .. " builds", ok, e)
 end
+-- タイプごとの 専用ステージ：11タイプ ぜんぶ ある・足場の 当たりは 決めた 数だけ・キャラの まえを ふさがない・おもすぎない
+for _, j in JobConfig.List do
+	local st = StageConfig.get(j.Id)
+	check("home stage " .. j.Id, st ~= nil and (st :: any).Job == j.Id)
+	if st then
+		local ok, e = pcall(function() stages:prepare(2, j.Id) end)
+		local m = stages.arenas[2].model :: Folder
+		local c = stages.arenas[2].center
+		local solid, n, front = 0, 0, ""
+		for _, d in m:GetDescendants() do
+			if d:IsA("BasePart") then
+				n += 1
+				solid += d.CanCollide and 1 or 0
+				if not d.CanCollide then
+					local r = d.Position - c
+					local ex = d.CFrame:VectorToObjectSpace(Vector3.zAxis)
+					local z = r.Z + (math.abs(ex.X) * d.Size.X + math.abs(ex.Y) * d.Size.Y + math.abs(ex.Z) * d.Size.Z) / 2
+					if z > -1.5 and r.Y > 0.6 and math.abs(r.X) < st.Main.W / 2 and d.Name ~= "SoftTrim" and not string.find(d.Name, "^Soft") and d.Name ~= "Air" and d.Name ~= "Brace" and d.Name ~= "Gem" then
+						front ..= d.Name .. " "
+					end
+				end
+			end
+		end
+		check("home stage builds " .. j.Id, ok and solid == 1 + #st.Soft and n > 50 and n < 420, tostring(e) .. " solid " .. solid .. " parts " .. n)
+		check("home stage clear view " .. j.Id, front == "", front)
+	end
+end
+for _, ch in require(Shared.Config.StoryConfig).List do
+	for i, s in ch.Stages do
+		check("story stage " .. ch.Id .. i, StageConfig.get(s.Stage) ~= nil, s.Stage)
+	end
+end
 check("backdrop image", stages.folder:FindFirstChild("Backdrop", true) ~= nil)
 do
 	local lf = stages.lobbyFolder
@@ -481,6 +513,17 @@ f3:add(p3, "flame", LOBBY, LC, LS)
 check("bad room input", not (rooms:create(p1, 13, "lab", 4, true)) and not (rooms:create(p1, 1, "lobby", 4, true)) and not (rooms:create(p1, 1, "lab", 7, true)))
 check("create room", (rooms:create(p1, 1, "roof", 3, false)))
 check("taken", select(2, rooms:create(p2, 1, "lab", 4, true)) == "ROOM_TAKEN")
+do -- 招待：へやに いる 人だけ・試合中は よべない・つづけて よべない・かってに 入らない
+	local sent = 0
+	local keep = net2.fire
+	net2.fire = function(s, plr, name, info) if name == "RoomInvited" and plr == p2 then sent += 1; check("invite info", info.roomId == 1 and info.fromId == p1.UserId and info.max == 3, info.roomId) end return keep(s, plr, name, info) end
+	check("invite needs room", select(2, rooms:invite(p2, p1, 0)) == "NOT_IN_ROOM")
+	check("invite self", select(2, rooms:invite(p1, p1, 0)) == "BAD_INPUT" and select(2, rooms:invite(p1, nil, 0)) == "BAD_INPUT")
+	check("invite busy", select(2, rooms:invite(p1, p2, 0, function() return false end)) == "TARGET_BUSY" and sent == 0)
+	check("invite ok", (rooms:invite(p1, p2, 0, function() return true end)) and sent == 1 and rooms:roomOf(p2) == nil)
+	check("invite wait", select(2, rooms:invite(p1, p2, 5)) == "INVITE_WAIT" and (rooms:invite(p1, p2, 11)) and sent == 2)
+	net2.fire = keep
+end
 check("solo no-bot cannot start", select(2, rooms:start(p1)) == "NEED_PLAYERS")
 check("join", (rooms:join(p2, 1)))
 check("host not ready-able", not (rooms:setReady(p1, true)))

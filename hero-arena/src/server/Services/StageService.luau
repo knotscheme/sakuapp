@@ -6,6 +6,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local Art = require(Shared:WaitForChild("Art"))
+local ThemeStages = require(script.Parent:WaitForChild("ThemeStages"))
 
 local StageService = {}
 StageService.__index = StageService
@@ -128,7 +129,7 @@ function StageService:_platforms(f: Folder, center: Vector3, st: any, theme: any
 		deco(part(f, "Under", Vector3.new(w, 4, 16 - i * 1.5), CFrame.new(center - Vector3.new(0, H + i * 4 - 2, 0)), theme.under, theme.underMat))
 	end
 	for _, s in st.Soft do
-		local p = part(f, "Soft", Vector3.new(s.W, 1, 10), CFrame.new(center + Vector3.new(s.X, s.Y - 0.5, 0)), theme.soft, Enum.Material.SmoothPlastic)
+		local p = part(f, "Soft", Vector3.new(s.W, 1, 10), CFrame.new(center + Vector3.new(s.X, s.Y - 0.5, 0)), theme.soft, theme.softMat or Enum.Material.SmoothPlastic)
 		p.Transparency = 0.1
 		p:SetAttribute("Top", center.Y + s.Y)
 		CollectionService:AddTag(p, "HA_Soft")
@@ -526,6 +527,9 @@ end
 
 function StageService:_theme(f: Folder, center: Vector3, st: any)
 	local th = st.Theme
+	if ThemeStages.build(f, center, st, (Art.Bg :: any)[th]) then
+		return
+	end
 	if th == "lab" or th == "lobby" then
 		backdrop(f, center, Art.Bg.lab, th == "lobby" and 420 or nil)
 		for _, sx in { -1, 1 } do
@@ -622,7 +626,7 @@ function StageService:build(center: Vector3, st: any, name: string): Folder
 	local f = Instance.new("Folder")
 	f.Name = name
 	f.Parent = self.folder
-	self:_platforms(f, center, st, THEMES[st.Theme] or THEMES.lab)
+	self:_platforms(f, center, st, THEMES[st.Theme] or ThemeStages.LOOK[st.Theme] or THEMES.lab)
 	self:_theme(f, center, st)
 	return f
 end

@@ -238,7 +238,7 @@ if ui then
 		local Show, Move, JC = __req("UltShow"), __req("MoveFX"), require(game:GetService("ReplicatedStorage").Shared.Config.JobConfig)
 		local fold = Move._h.folder()
 		local before = #fold:GetDescendants()
-		local n = 0
+		local n, heavy, peaks = 0, "", ""
 		for _, j in JC.List do
 			local fx = j.Moves.ult.Fx
 			assert(Show.TYPES[fx] and Show.COLORS[fx], "no show " .. fx)
@@ -256,14 +256,16 @@ if ui then
 			end
 			task.wait(0.3)
 			seen()
-			for i = 0, 4 do Show.wave(fx, nil, at, 1, i) task.wait(0.05) seen() end
+			for i = 0, 4 do Show.wave(fx, nil, at, 1, i) for _ = 1, 4 do task.wait(0.05) seen() end end -- ゲームと おなじ 間かく（1.2びょうに 6だん）
 			Show.fin(fx, nil, at, 1, function() blast = true end)
 			for _ = 1, 10 do task.wait(0.06) seen() end
 			assert(blast, "no blast " .. fx)
-			assert(peak > 15 and peak < 1600, fx .. " parts " .. peak)
-			print("ult parts", fx, peak)
+			peaks ..= fx .. "=" .. peak .. " "
+			if peak <= 15 or peak >= 1300 then heavy ..= fx .. " parts " .. peak .. " " end
 		end
 		assert(n == 11, n)
+		table.insert(L, "ult parts: " .. peaks)
+		assert(heavy == "", heavy)
 		task.wait(3)
 		local left = #fold:GetDescendants() - before
 		assert(left <= 0, "leftover " .. left)
@@ -320,6 +322,28 @@ if ui then
 		ui.tutWin.Visible = false
 	end)
 	try("openRooms/create", function() ui:openRooms(); ui:openCreate(1) end)
+	try("stage pick / invite", function()
+		local SC = require(game:GetService("ReplicatedStorage").Shared.Config.StageConfig)
+		local n = 0
+		for _ in ui.stageCards do n += 1 end
+		assert(n == #SC.List + 1, "cards " .. n)
+		ui:_refreshCreatePeople({ { id = 5, name = "A", state = "free" }, { id = 6, name = "B", state = "match" }, { id = 7, name = "C", state = "room" } })
+		local b = 0
+		for _, c in ui.createPeople:GetChildren() do b += c:IsA("TextButton") and 1 or 0 end
+		assert(b == 2 and not ui.createNoOne.Visible, "people " .. b)
+		ui:_refreshCreatePeople({})
+		assert(ui.createNoOne.Visible, "no one")
+		ui:openInvite({ { id = 5, name = "A", state = "free" }, { id = 6, name = "B", state = "here" } })
+		assert(ui.inviteWin.Visible and not ui.createWin.Visible and not ui.inviteNone.Visible, "invite win")
+		local m = ui.mode
+		ui.mode = "lobby"
+		ui:showInvite({ roomId = 2, index = 2, stageName = "氷の城", count = 1, max = 4, fromId = 5, fromName = "A" })
+		assert(ui.invited.root.Visible and ui.invited.room == 2, "invited card")
+		ui.invited.root.Visible = false
+		ui.mode = m
+		ui:closeAll()
+		assert(not ui.inviteWin.Visible, "closed")
+	end)
 	try("myRoom host", function() ui:setMyRoom({ id = 1, state = "Recruiting", count = 2, max = 4, stageName = "ランダム", bots = true, hostId = 1, canStart = true, members = { { id = 1, name = "Tester", host = true, ready = false }, { id = 2, name = "B", host = false, ready = true } } }) end)
 	try("myRoom member", function() ui:setMyRoom({ id = 2, state = "Recruiting", count = 2, max = 4, stageName = "x", bots = false, hostId = 2, canStart = false, members = { { id = 2, name = "B", host = true, ready = false }, { id = 1, name = "Tester", host = false, ready = false } } }) end)
 	try("myRoom inmatch", function() ui:setMyRoom({ id = 2, state = "InMatch", count = 2, max = 4, stageName = "x", bots = false, hostId = 2, canStart = false, members = {} }) end)

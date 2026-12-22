@@ -17,6 +17,7 @@ export type Stage = {
 	FarmGate: number?,
 	Keep: { { X0: number, X1: number, Top: number } }?,
 	Dummies: { number }?,
+	Job: string?,
 }
 
 StageConfig.List = {
@@ -46,6 +47,117 @@ StageConfig.List = {
 		Blast = { X = 85, Top = 90, Bottom = -45 },
 		Spawns = { Vector2.new(-24, 19), Vector2.new(24, 19), Vector2.new(-8, 8), Vector2.new(8, 8) },
 		Theme = "mine",
+	},
+	-- タイプごとの 専用ステージ
+	{
+		Id = "beast",
+		Name = "月夜の森",
+		Main = { W = 62, H = 6 },
+		Soft = { { X = -22, Y = 12, W = 15 }, { X = 22, Y = 12, W = 15 }, { X = 0, Y = 23, W = 12 } },
+		Blast = { X = 87, Top = 95, Bottom = -45 },
+		Spawns = { Vector2.new(-22, 18), Vector2.new(22, 18), Vector2.new(-8, 8), Vector2.new(8, 8) },
+		Theme = "beast",
+		Job = "beast", -- この タイプの ホーム
+	},
+	{
+		Id = "flame",
+		Name = "溶岩の火山",
+		Main = { W = 66, H = 6 },
+		Soft = { { X = -24, Y = 10, W = 13 }, { X = 24, Y = 10, W = 13 }, { X = 0, Y = 18, W = 18 } },
+		Blast = { X = 89, Top = 95, Bottom = -45 },
+		Spawns = { Vector2.new(-24, 16), Vector2.new(24, 16), Vector2.new(-8, 8), Vector2.new(8, 8) },
+		Theme = "flame",
+		Job = "flame", -- この タイプの ホーム
+	},
+	{
+		Id = "magnet",
+		Name = "鉄の工場",
+		Main = { W = 70, H = 6 },
+		Soft = { { X = -26, Y = 13, W = 14 }, { X = 0, Y = 13, W = 14 }, { X = 26, Y = 13, W = 14 } },
+		Blast = { X = 91, Top = 95, Bottom = -45 },
+		Spawns = { Vector2.new(-26, 19), Vector2.new(26, 19), Vector2.new(-8, 8), Vector2.new(8, 8) },
+		Theme = "magnet",
+		Job = "magnet", -- この タイプの ホーム
+	},
+	{
+		Id = "plant",
+		Name = "巨大な植物園",
+		Main = { W = 64, H = 6 },
+		Soft = { { X = -21, Y = 11, W = 14 }, { X = 21, Y = 17, W = 14 }, { X = 0, Y = 25, W = 12 } },
+		Blast = { X = 88, Top = 95, Bottom = -45 },
+		Spawns = { Vector2.new(-21, 17), Vector2.new(21, 23), Vector2.new(-8, 8), Vector2.new(8, 8) },
+		Theme = "plant",
+		Job = "plant", -- この タイプの ホーム
+	},
+	{
+		Id = "rock",
+		Name = "岩山の遺跡",
+		Main = { W = 60, H = 8 },
+		Soft = { { X = -22, Y = 14, W = 14 }, { X = 22, Y = 14, W = 14 } },
+		Blast = { X = 86, Top = 95, Bottom = -45 },
+		Spawns = { Vector2.new(-22, 20), Vector2.new(22, 20), Vector2.new(-8, 8), Vector2.new(8, 8) },
+		Theme = "rock",
+		Job = "rock", -- この タイプの ホーム
+	},
+	{
+		Id = "ice",
+		Name = "氷の城",
+		Main = { W = 72, H = 6 },
+		Soft = { { X = -27, Y = 12, W = 12 }, { X = 27, Y = 12, W = 12 }, { X = -10, Y = 22, W = 12 }, { X = 10, Y = 22, W = 12 } },
+		Blast = { X = 92, Top = 95, Bottom = -45 },
+		Spawns = { Vector2.new(-27, 18), Vector2.new(27, 18), Vector2.new(-8, 8), Vector2.new(8, 8) },
+		Theme = "ice",
+		Job = "ice", -- この タイプの ホーム
+	},
+	{
+		Id = "volt",
+		Name = "雷の発電所",
+		Main = { W = 64, H = 6 },
+		Soft = { { X = 0, Y = 12, W = 20 }, { X = -24, Y = 21, W = 11 }, { X = 24, Y = 21, W = 11 } },
+		Blast = { X = 88, Top = 95, Bottom = -45 },
+		Spawns = { Vector2.new(-24, 27), Vector2.new(24, 27), Vector2.new(-8, 8), Vector2.new(8, 8) },
+		Theme = "volt",
+		Job = "volt", -- この タイプの ホーム
+	},
+	{
+		Id = "slime",
+		Name = "ネバネバの下水道",
+		Main = { W = 68, H = 6 },
+		Soft = { { X = -25, Y = 11, W = 15 }, { X = 25, Y = 11, W = 15 }, { X = 0, Y = 11, W = 10 } },
+		Blast = { X = 90, Top = 95, Bottom = -45 },
+		Spawns = { Vector2.new(-25, 17), Vector2.new(25, 17), Vector2.new(-8, 8), Vector2.new(8, 8) },
+		Theme = "slime",
+		Job = "slime", -- この タイプの ホーム
+	},
+	{
+		Id = "wind",
+		Name = "空に浮かぶ島",
+		Main = { W = 56, H = 6 },
+		Soft = { { X = -24, Y = 13, W = 13 }, { X = 24, Y = 13, W = 13 }, { X = 0, Y = 22, W = 14 } },
+		Blast = { X = 84, Top = 95, Bottom = -45 },
+		Spawns = { Vector2.new(-24, 19), Vector2.new(24, 19), Vector2.new(-8, 8), Vector2.new(8, 8) },
+		Theme = "wind",
+		Job = "wind", -- この タイプの ホーム
+	},
+	{
+		Id = "galaxy",
+		Name = "宇宙ステーション",
+		Main = { W = 66, H = 6 },
+		Soft = { { X = -20, Y = 12, W = 12 }, { X = 20, Y = 12, W = 12 }, { X = -28, Y = 23, W = 10 }, { X = 28, Y = 23, W = 10 } },
+		Blast = { X = 89, Top = 95, Bottom = -45 },
+		Spawns = { Vector2.new(-20, 18), Vector2.new(20, 18), Vector2.new(-8, 8), Vector2.new(8, 8) },
+		Theme = "galaxy",
+		Job = "galaxy", -- この タイプの ホーム
+	},
+	{
+		Id = "shadow",
+		Name = "夜の忍者屋敷",
+		Main = { W = 70, H = 6 },
+		Soft = { { X = -24, Y = 12, W = 18 }, { X = 24, Y = 12, W = 18 }, { X = 0, Y = 23, W = 14 } },
+		Blast = { X = 91, Top = 95, Bottom = -45 },
+		Spawns = { Vector2.new(-24, 18), Vector2.new(24, 18), Vector2.new(-8, 8), Vector2.new(8, 8) },
+		Theme = "shadow",
+		Job = "shadow", -- この タイプの ホーム
 	},
 }
 

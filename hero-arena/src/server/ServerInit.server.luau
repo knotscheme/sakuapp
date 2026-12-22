@@ -663,6 +663,37 @@ net:on("RoomJoin", roomCall(function(plr, id)
 	match:leaveQueue(plr)
 	return rooms:join(plr, id)
 end))
+-- よべる 人の 一覧（いま なにを しているか）
+local function personState(q: Player): string
+	local f = fighters:get(q)
+	if not f then
+		return "loading"
+	elseif f.arena ~= LOBBY or match:matchOf(q) then
+		return "match"
+	end
+	local r = rooms:roomOf(q)
+	return r and "room" or "free"
+end
+net:on("RoomPeople", function(plr)
+	local out = {}
+	local mine = rooms:roomOf(plr)
+	for _, q in Players:GetPlayers() do
+		if q ~= plr then
+			local st = personState(q)
+			if mine and rooms:roomOf(q) == mine then
+				st = "here"
+			end
+			table.insert(out, { id = q.UserId, name = q.DisplayName, state = st })
+		end
+	end
+	return { ok = true, people = out }
+end)
+net:on("RoomInvite", roomCall(function(plr, id)
+	return rooms:invite(plr, Players:GetPlayerByUserId(id), os.clock(), function(q)
+		local s = personState(q)
+		return s == "free" or s == "room"
+	end)
+end))
 net:on("RoomLeave", roomCall(function(plr)
 	return rooms:leave(plr)
 end))

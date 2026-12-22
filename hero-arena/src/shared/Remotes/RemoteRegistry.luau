@@ -75,6 +75,8 @@ local Defs: { [string]: Def } = {
 	-- へや：つくる(へや番号, ステージ, 人数, NPCで うめる) / 入る / ぬける / じゅんび / スタート
 	RoomCreate = { kind = "function", dir = "c2s", args = { A.int(1, 12), A.str(16), A.int(2, 4), A.bool() }, rate = { 4, 1 } },
 	RoomJoin = { kind = "function", dir = "c2s", args = { A.int(1, 12) }, rate = { 5, 1 } },
+	RoomPeople = { kind = "function", dir = "c2s", args = {}, rate = { 5, 1 } }, -- よべる 人の 一覧
+	RoomInvite = { kind = "function", dir = "c2s", args = { A.int() }, rate = { 8, 1 } }, -- サーバーに いる 人を へやに よぶ
 	RoomLeave = { kind = "function", dir = "c2s", args = {}, rate = { 5, 1 } },
 	RoomReady = { kind = "function", dir = "c2s", args = { A.bool() }, rate = { 6, 2 } },
 	RoomStart = { kind = "function", dir = "c2s", args = {}, rate = { 4, 1 } },
@@ -135,6 +137,7 @@ local Defs: { [string]: Def } = {
 	Respawn = { kind = "event", dir = "s2c" },
 	Fighters = { kind = "event", dir = "s2c" }, -- %・ストックの 一覧
 	MatchState = { kind = "event", dir = "s2c" },
+	RoomInvited = { kind = "event", dir = "s2c" }, -- へやに よばれた
 	Rooms = { kind = "event", dir = "s2c" }, -- へやの 一覧
 	MyRoom = { kind = "event", dir = "s2c" }, -- じぶんの へや（nil = 入っていない）
 	Results = { kind = "event", dir = "s2c" },
