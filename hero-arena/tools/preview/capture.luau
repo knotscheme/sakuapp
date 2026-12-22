@@ -18,14 +18,16 @@ errs = {}
 local O = Vector3.new(0, 500, 0)
 local floor = Instance.new("Part"); floor.Anchored = true; floor.Size = Vector3.new(120, 4, 30); floor.CFrame = CFrame.new(O - Vector3.new(0, 2, 0)); floor.Parent = workspace
 local function mk(job, x, f, y)
-	local d = Instance.new("HumanoidDescription")
+	-- つかう 人は 本物の アバター（装備の あい ぐあいを 見る）
+	local okD, own = pcall(function() return game:GetService("Players"):GetHumanoidDescriptionFromUserId(11694137373) end)
+	local d = if job and okD then own else Instance.new("HumanoidDescription")
 	local r = game:GetService("Players"):CreateHumanoidModelFromDescription(d, Enum.HumanoidRigType.R15)
 	r.Parent = workspace
 	local root = r.HumanoidRootPart
 	root.Anchored = true
 	local h = r.Humanoid.HipHeight + root.Size.Y / 2
 	r:PivotTo(CFrame.lookAt(O + Vector3.new(x, h + (y or 0), 0), O + Vector3.new(x + f, h + (y or 0), 0)))
-	if job then Mutation.apply(r, job) end
+	if job then Mutation.apply(r, job, SEQ[1] == "ult") end
 	return r
 end
 local A = mk(JOB, -3, 1, AIR)
@@ -98,12 +100,12 @@ local function r3(v) return math.floor(v * 100 + 0.5) / 100 end
 local function rec(t)
 	local fr = { t = r3(t), p = {}, tr = {}, bm = {} }
 	local function add(p, who)
-		if p.Transparency >= 0.99 or p.Position.Magnitude > 700 or p.Name == "HumanoidRootPart" then return end
+		if p.Transparency >= 0.99 or p.LocalTransparencyModifier >= 0.99 or p.Position.Magnitude > 700 or p.Name == "HumanoidRootPart" then return end
 		local id = ids[p]
 		if not id then
 			n += 1; id = n; ids[p] = id
 			local sh = p:IsA("WedgePart") and "w" or (p:IsA("Part") and p.Shape.Name) or "m"
-			parts[id] = { who, sh, p.Material.Name, p.Color:ToHex(), p.Name }
+			parts[id] = { who, sh, p.Material.Name, p.Color:ToHex(), p.Name, p:IsA("MeshPart") and string.match(p.MeshId, "%d+$") or nil }
 		end
 		local c = { p.CFrame:GetComponents() }
 		for i = 1, 3 do c[i] = r3(c[i] - (i == 2 and 500 or 0)) end
@@ -139,7 +141,8 @@ local function move(m, v, dt)
 	v = Vector3.new(v.X * math.exp(-(gnd and 7 or 1.6) * dt), gnd and math.max(0, v.Y) or v.Y - 150 * dt, 0)
 	return v
 end
-local plan, T = {}, 0.12
+-- 待機の しせいが ある タイプは、さきに 待機（と いどう）を 見せる
+local plan, T = {}, (Mutation.IDLE[JOB] and SEQ[1] == "attack") and 1.1 or 0.12
 for _, key in SEQ do
 	local mv = JobConfig.move(JOB, key)
 	table.insert(plan, { t = T, key = key, mv = mv, hits = {} })
@@ -227,6 +230,11 @@ while true do
 	end
 	-- ゲームでは アニメーターが 毎コマ 上がきする ので、その かわり
 	for _, m in { A, V } do for _, j in rigs[m].order do j.j.Transform = CFrame.identity end end
+	if JOB then
+		Pose.idle(A, JOB)
+		local it = Pose._idlers[A]
+		if it and not cur and t > 0.6 then it.mv = 1 end
+	end
 	Pose._step()
 	fk(A); fk(V)
 	rec(now - t00)

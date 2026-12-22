@@ -270,6 +270,26 @@ local function applyLook(plr: Player)
 	end
 end
 
+-- 奥義の あいだだけ 全身 へんしん → おわったら じぶんの アバターに もどる
+;(fighters :: any).onUlt = function(f: any, dur: number)
+	local plr = f.player
+	local char = plr and plr.Character
+	if f.isBot or not char then
+		return
+	end
+	local token = {}
+	f.fullToken = token
+	Mutation.apply(char, f.job, true)
+	applyLook(plr)
+	task.delay(dur + 0.15, function()
+		if f.fullToken == token and plr.Character == char and char.Parent then
+			f.fullToken = nil
+			Mutation.apply(char, f.job)
+			applyLook(plr)
+		end
+	end)
+end
+
 -- キャラの じゅんび（毎回 出るたび）
 local function setupCharacter(plr: Player, char: Model)
 	local f = fighters:get(plr)

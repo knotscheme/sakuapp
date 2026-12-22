@@ -1,0 +1,97 @@
+{
+ "ClassName": "Folder",
+ "Children": [
+  {
+   "Name": "goofx",
+   "ClassName": "Folder",
+   "Children": [
+    {
+     "Name": "GooFist",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://96507330729884",
+      "InitialSize": [
+       1.2492789030075073,
+       1.0423226356506348,
+       1.2558133602142334
+      ],
+      "Size": [
+       1.2492789030075073,
+       1.0423226356506348,
+       1.2558133602142334
+      ],
+      "Color": [
+       0.5607843137254902,
+       0.24313725490196078,
+       0.8784313725490196
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "Reflectance": 0.06
+     },
+     "attributes": {
+      "Part": {
+       "String": "GooFist"
+      },
+      "Off": {
+       "Vector3": [
+        -0.0103,
+        -0.5212,
+        0.0011
+       ]
+      }
+     }
+    },
+    {
+     "Name": "GooBall",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://117051440955372",
+      "InitialSize": [
+       1.000000238418579,
+       1,
+       1.0000004768371582
+      ],
+      "Size": [
+       1.000000238418579,
+       1,
+       1.0000004768371582
+      ],
+      "Color": [
+       0.5607843137254902,
+       0.24313725490196078,
+       0.8784313725490196
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "Reflectance": 0.06
+     },
+     "attributes": {
+      "Part": {
+       "String": "GooBall"
+      },
+      "Off": {
+       "Vector3": [
+        -0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

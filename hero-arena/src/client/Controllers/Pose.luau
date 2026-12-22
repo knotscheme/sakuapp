@@ -6,6 +6,8 @@ local RunService = game:GetService("RunService")
 
 local PoseKeys = require(script.Parent:WaitForChild("PoseKeys"))
 local PoseTypes = require(script.Parent:WaitForChild("PoseTypes"))
+local CollectionService = game:GetService("CollectionService")
+local Mutation = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Mutation"))
 
 local Pose = {}
 
@@ -1116,6 +1118,13 @@ local function stepRun(char: Model, r: Run, now: number)
 			if whole then
 				cf = whole * cf
 			end
+			local fr = (r :: any).face
+			if fr then
+				-- スタンプ：くるっと 画面（+Z）の ほうを むく。おわりに もとの むきへ
+				local left = r.s + r.a + r.h - t
+				local turn = smoother(math.min(t / 0.16, left / 0.2, 1))
+				cf = CFrame.Angles(0, -fr.CFrame.RightVector.Z * math.pi / 2 * turn, 0) * cf
+			end
 		end
 		pcall(function()
 			local inst = j.inst :: any
@@ -1130,8 +1139,85 @@ local function stepRun(char: Model, r: Run, now: number)
 	end
 end
 
+-- タイプごとの 待機・いどうの しせい（ビースト：猫背、ギャラクシー：うでくみで うく）
+type Idle = { js: { [string]: Joint }, def: any, w: number, mv: number, yaw: number, wrote: { [string]: CFrame }, base: { [string]: CFrame }, last: number, ph: number }
+local idlers: { [Model]: Idle } = {}
+
+local function stepIdle(char: Model, it: Idle, now: number)
+	local dt = math.clamp(now - it.last, 0, 0.1)
+	it.last = now
+	local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if not root or not hum then
+		return
+	end
+	if running[char] or flips[char] then
+		it.w, it.yaw = 0, 0
+		return
+	end
+	local v = root.AssemblyLinearVelocity
+	local sp = v.Magnitude
+	local want = 1
+	if it.def.add then
+		want = (sp < 2.5 and hum.FloorMaterial ~= Enum.Material.Air) and 1 or 0
+	elseif sp > 75 or hum.Health <= 0 then
+		want = 0 -- ふきとばされて いる
+	end
+	it.w += (want - it.w) * math.min(1, dt * 9)
+	it.mv += ((it.def.move and math.abs(v.X) > 3 and 1 or 0) - it.mv) * math.min(1, dt * 7)
+	-- カメラ（+Z がわ）へ 体を すこし むけて、胸と 肩はばを 見せる。走る ときは ひかえめ
+	local yawTo = -root.CFrame.RightVector.Z * (math.abs(v.X) > 3 and 10 or 26)
+	it.yaw += (yawTo - it.yaw) * math.min(1, dt * 9)
+	local t = now + it.ph
+	local breath = math.sin(t * 2.1)
+	for key, j in it.js do
+		local a = it.def.stand[key]
+		if a then
+			local b = it.def.move and it.def.move[key] or a
+			local p = { a[1] + (b[1] - a[1]) * it.mv, a[2] + (b[2] - a[2]) * it.mv, a[3] + (b[3] - a[3]) * it.mv }
+			if key == "W" then
+				p[1] += breath * 1.6
+			elseif key == "N" then
+				p[1] -= breath * 1.2
+			elseif it.def.float and (key == "RH" or key == "LH") then
+				p[1] += math.sin(t * 1.5 + (key == "RH" and 0 or 1.2)) * 4
+			end
+			local cf
+			if key == "N" then
+				p[2] -= it.yaw * 0.45 -- 顔は あいての ほうへ
+			end
+			if key == "RT" and not it.def.add then
+				p[2] += it.yaw
+			end
+			cf = rotOf(j, p)
+			if key == "RT" and it.def.float then
+				cf = CFrame.new(0, math.sin(t * 1.7) * 0.12, 0) * cf
+			end
+			pcall(function()
+				local inst = j.inst :: any
+				local cur: CFrame = inst.Transform
+				local base = (it.wrote[key] and cur == it.wrote[key]) and it.base[key] or cur
+				local out = if it.def.add then base * CFrame.identity:Lerp(cf, it.w) else base:Lerp(cf, it.w)
+				if key == "RT" and it.def.add then
+					out = CFrame.Angles(0, math.rad(it.yaw), 0) * out
+				end
+				inst.Transform = out
+				it.base[key] = base
+				it.wrote[key] = inst.Transform
+			end)
+		end
+	end
+end
+
 local function stepAll()
 	local now = os.clock()
+	for char, it in idlers do
+		if char.Parent then
+			stepIdle(char, it, now)
+		else
+			idlers[char] = nil
+		end
+	end
 	for char, r in running do
 		if not char.Parent then
 			running[char] = nil
@@ -1182,7 +1268,7 @@ local function stepAll()
 			end
 		end
 	end
-	if next(running) == nil and next(flips) == nil and conn then
+	if next(running) == nil and next(flips) == nil and next(idlers) == nil and conn then
 		conn:Disconnect()
 		conn = nil
 	end
@@ -1196,6 +1282,39 @@ local function ensureConn()
 		end)
 		conn = ((ok and sig) or RunService.Stepped):Connect(stepAll)
 	end
+end
+
+-- 待機の しせいを つける（もう ついて いたら タイプだけ 見なおす）
+function Pose.idle(char: Model, job: string?)
+	local def = job and Mutation.IDLE[job]
+	local it = idlers[char]
+	if not def then
+		idlers[char] = nil
+		return
+	end
+	if it and it.def == def and it.js.RT and it.js.RT.inst.Parent then
+		return
+	end
+	local js = joints(char)
+	if js.RT then
+		idlers[char] = { js = js, def = def, w = 0, mv = 0, yaw = 0, wrote = {}, base = {}, last = os.clock(), ph = math.random() * 6 }
+		ensureConn()
+	end
+end
+-- ステージの キャラ みんなを 見はる（見本用の とまった コピーは のぞく）
+function Pose.watchIdle()
+	task.spawn(function()
+		while true do
+			for _, c in CollectionService:GetTagged(Mutation.WORN) do
+				local lt = c:FindFirstChild("LowerTorso")
+				if c:IsA("Model") and c:IsDescendantOf(workspace) and lt and lt:IsA("BasePart") and not lt.Anchored then
+					local m = c:FindFirstChild("Mutation")
+					Pose.idle(c, m and m:GetAttribute("Job") :: any)
+				end
+			end
+			task.wait(0.3)
+		end
+	end)
 end
 
 -- 2だんジャンプの 回転（R15 だけ。見た目だけで あたり判定は かわらない）
@@ -1338,7 +1457,8 @@ function Pose.hold(char: Model?, dur: number)
 end
 
 -- エモート（いくつもの キーを つなぐ うごき）
-function Pose.emote(char: Model?, name: string, dur: number)
+-- face … 画面の ほうを むく（スタンプ）
+function Pose.emote(char: Model?, name: string, dur: number, face: boolean?)
 	if not char then
 		return
 	end
@@ -1347,6 +1467,10 @@ function Pose.emote(char: Model?, name: string, dur: number)
 		return
 	end
 	start(char, M.punch, dur * 0.3, dur * 0.3, dur * 0.4, seq, name == "powerUp")
+	local r = running[char] :: any
+	if r and r.seq == seq then
+		r.face = face and char:FindFirstChild("HumanoidRootPart") or nil
+	end
 end
 
 -- おしっぱなしの かまえ（ガード など）：release まで つづく
@@ -1378,6 +1502,7 @@ end
 Pose._moves = M
 Pose._emotes = E
 Pose._step = stepAll
+Pose._idlers = idlers
 Pose._running = running
 
 return Pose

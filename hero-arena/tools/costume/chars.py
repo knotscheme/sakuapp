@@ -400,3 +400,55 @@ def shadow(K):
 
 
 ALL = {'beast': (beast, '4df0ff'), 'flame': (flame_, 'ffa626'), 'magnet': (magnet, '7fe6ff'), 'plant': (plant, '6dff4a'), 'rock': (rock, 'ffb52e'), 'ice': (ice, 'e8fbff'), 'volt': (volt, '5fe0ff'), 'slime': (slime, 'fff3a0'), 'wind': (wind, '5dffd0'), 'galaxy': (galaxy, 'bff4ff'), 'shadow': (shadow, 'c46bff')}
+
+
+# ---------------------------------------------------------------- わざの エフェクトに つかう 花（薔薇は +Z むき・半径 1）
+def fx(K):
+    dark, mid, edge = rgb('5a0016'), rgb('d0122f'), rgb('ff6a86')
+    mixc = lambda a, b, t: tuple(x + (y - x) * max(0, min(1, t)) for x, y in zip(a, b))
+
+    def petal(part, az, R, H, wrap, curl, seed, cols, nu=8, nv=8, base=.05, th=.03):
+        """az … むき、R … 先の 半径、H … 立ちあがり、wrap … 左右に まきつく 角度、curl … ふちの そりかえり"""
+        r = random.Random(seed); ph, am = r.random() * 6, .006 + r.random() * .012
+        def at(u, v, o):
+            w = math.sin(math.pi * (.16 + .7 * u)) ** .7 * (1 - max(0, u - .8) * 1.1 * v * v); a = az + v * wrap * w
+            rr = base + (R - base) * u ** .75 * (1 - .16 * v * v * u) + am * math.sin(v * 5 + ph) * u * u
+            z = H * math.sin(min(1, u * 1.15) * math.pi * .5) - curl * max(0, u - .55) ** 2 * 4 + .10 * H * v * v * u + o
+            return V((math.cos(a) * rr, math.sin(a) * rr, z))
+        bm = bmesh.new(); G = [[[bm.verts.new(at(i / nu, j / nv * 2 - 1, o)) for j in range(nv + 1)] for i in range(nu + 1)] for o in (0, -th)]
+        for q in range(2):
+            for i in range(nu):
+                for j in range(nv): bm.faces.new((G[q][i][j], G[q][i + 1][j], G[q][i + 1][j + 1], G[q][i][j + 1]))
+        rim = [(0, j) for j in range(nv)] + [(i, nv) for i in range(nu)] + [(nu, j) for j in range(nv, 0, -1)] + [(i, 0) for i in range(nu, 0, -1)]
+        for a, b in zip(rim, rim[1:] + rim[:1]): bm.faces.new((G[0][a[0]][a[1]], G[0][b[0]][b[1]], G[1][b[0]][b[1]], G[1][a[0]][a[1]]))
+        c0, c1, c2 = cols
+        K.add(part, bm, lambda p, n: mixc(mixc(c0, c1, math.hypot(p.x, p.y) / R * 1.7), c2, (math.hypot(p.x, p.y) / R - .8) * 4), 'goo')
+    for i in range(6): petal('RoseOuter', i * math.pi / 3, 1 + .05 * (i % 2), .2, .72, .34, i, (dark, mid, edge))
+    for i in range(5): petal('RoseMid', i * math.tau / 5 + .3, .72, .42, .82, .24, 20 + i, (dark, mid, edge))
+    for i in range(4): petal('RoseInner', i * math.tau / 4 + .8, .46, .6, 1.0, .1, 40 + i, (dark, rgb('b80a28'), rgb('f0405e')))
+    for i in range(3): petal('RoseInner', i * math.tau / 3 + .2, .27, .7, 1.25, .02, 60 + i, (rgb('5a0014'), rgb('a80a26'), rgb('d8203f')), nu=6)
+    for i in range(2): petal('RoseInner', i * math.pi + .9, .15, .78, 1.7, 0, 80 + i, (rgb('5a0014'), rgb('b00c2a'), rgb('e02a48')), nu=5)
+    K.ball('RoseInner', (0, 0, .5), (.13, .13, .26), rgb('8c0a20'), 'goo')
+    g0, g1, g2 = rgb('123d1a'), rgb('2f8a34'), rgb('8fdc5a')
+    for i in range(5):   # がく と 葉っぱ
+        a = i * math.tau / 5 + .5; d, t = V((math.cos(a), math.sin(a), 0)), V((-math.sin(a), math.cos(a), 0)); leaf(K, 'RoseLeaf', d * .45 + V((0, 0, -.12)), d, t, 1.0, .3, g0, g1, g2)
+    petal('Petal', 0, 1, .22, .62, .2, 90, (rgb('7a0a22'), mid, edge), nu=6, nv=6)
+    leaf(K, 'Leaf', V((0, 0, 0)), V((1, 0, 0)), V((0, 1, 0)), 1, .3, g0, g1, g2)
+
+
+def leaf(K, part, o, d, t, L, W, c0, c1, c2):
+    bm = bmesh.new(); n = 9; up = d.cross(t); G = [[], []]
+    for q in range(2):
+        for i in range(n + 1):
+            u = i / n; w = W * math.sin(math.pi * u ** .8) ** .9 * (1 + (.16 if i % 2 else -.06)) + .004
+            G[q].append([bm.verts.new(o + d * L * u + t * w * s + up * (abs(s) * w * .45 - .16 * u * u - q * .03)) for s in (-1, -.5, 0, .5, 1)])
+        for a, b in zip(G[q], G[q][1:]):
+            for j in range(4): bm.faces.new((a[j], b[j], b[j + 1], a[j + 1]))
+    rim = [(i, 0) for i in range(n + 1)] + [(n, j) for j in range(1, 5)] + [(i, 4) for i in range(n - 1, -1, -1)] + [(0, j) for j in range(3, 0, -1)]
+    for a, b in zip(rim, rim[1:] + rim[:1]): bm.faces.new((G[0][a[0]][a[1]], G[0][b[0]][b[1]], G[1][b[0]][b[1]], G[1][a[0]][a[1]]))
+    def col(p, nn):
+        v = abs((p - o).dot(t)) / W; u = (p - o).dot(d) / L; c = [x + (y - x) * min(1, .25 + v) for x, y in zip(c0, c1)]; k = max(0, v - .55) * 1.3 + (.8 if v < .04 else 0); return tuple(x + (y - x) * min(1, k) for x, y in zip(c, c2))
+    K.add(part, bm, col, 'goo')
+
+
+ALL['fx'] = (fx, 'ff6a86')

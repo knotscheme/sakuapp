@@ -2,7 +2,11 @@
 -- わざごとの 見た目（タイプごとに ちがう 光・火・磁力）と 奥義の 大きな 演出。
 -- 見た目だけ。当たりは サーバーが きめる。
 local TweenService = game:GetService("TweenService")
-local Debris = game:GetService("Debris")
+-- かたづけ係：Debris は 1000こを こえると 古い ものから 消して しまう（派手な 奥義が とちゅうで 欠ける）ので つかわない
+local Debris = {}
+function Debris:AddItem(x: Instance, t: number)
+	task.delay(t, x.Destroy, x)
+end
 
 local MoveFX = {}
 
@@ -41,10 +45,16 @@ local function part(size: Vector3, cf: CFrame, color: Color3, shape: Enum.PartTy
 	return p
 end
 
+-- LINGER … 光が のこる 長さ。技の 速さは そのままで、動きは さきに おわり、色が ゆっくり きえる
+local LINGER = 1.7
 local function fade(p: BasePart, t: number, goal: { [string]: any }, style: Enum.EasingStyle?)
-	goal.Transparency = 1
-	TweenService:Create(p, TweenInfo.new(t, style or Enum.EasingStyle.Quad, Enum.EasingDirection.Out), goal):Play()
-	Debris:AddItem(p, t + 0.1)
+	local long = t * LINGER
+	goal.Transparency = nil
+	if next(goal) then
+		TweenService:Create(p, TweenInfo.new(t * 1.25, style or Enum.EasingStyle.Quad, Enum.EasingDirection.Out), goal):Play()
+	end
+	TweenService:Create(p, TweenInfo.new(long, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Transparency = 1 }):Play()
+	Debris:AddItem(p, long + 0.05)
 end
 
 -- カメラに むいた 円盤（X 軸の 円柱を Y で 90度）
@@ -1295,6 +1305,7 @@ local function limbTrail(model: Model?, limb: string, half: number, tip: Vector3
 	tr.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(1, 1) })
 	tr.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.1) })
 	tr.LightEmission = 1
+	life *= 2.2 -- 軌跡を 長めに のこす
 	tr.Lifetime = life
 	tr.MinLength = 0.05
 	tr.FaceCamera = false
@@ -1691,6 +1702,9 @@ end
 
 -- RichFX（ほかの 10タイプ）が つかう 部品
 MoveFX._h = {
+	folder = function(): Instance
+		return folder
+	end,
 	part = part, fade = fade, disc = disc, sparks = sparks, fireBurst = fireBurst, bolt = bolt, speedLines = speedLines, chunks = chunks, wedge = wedge,
 	crescent = crescent, limbTrail = limbTrail, floorAt = floorAt, dust = dust, halo = halo, impactStar = impactStar, HAND = HAND, FOOT = FOOT, DIVE = DIVE,
 }

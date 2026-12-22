@@ -20,10 +20,11 @@ window.setup=(W,H,D,bloom)=>{
   const t=[0,1,3,0,3,2, 2,3,5,2,5,4, 0,4,5,0,5,1, 0,2,4, 1,5,3];g.setAttribute('position',new THREE.Float32BufferAttribute(t.flatMap(i=>v[i]),3));g.computeVertexNormals();return g})();
  const cyl=new THREE.CylinderGeometry(.5,.5,1,28);cyl.rotateZ(Math.PI/2);
  const G={w:wedge,Ball:new THREE.SphereGeometry(.5,18,12),Cylinder:cyl,Block:new THREE.BoxGeometry(1,1,1),m:new RoundedBoxGeometry(1,1,1,2,.16)};
- const M={};const get=id=>{if(M[id])return M[id];const p=D.parts[id-1]||D.parts[id];const neon=p[2]=='Neon'||p[2]=='ForceField';const ff=p[2]=='ForceField';
-  const col=p[0]==2&&!neon?'d9a25f':(p[0]==1&&!neon&&p[1]=='m'?'5b6f96':p[3]);
+ const MG={},MT={};const meshOf=k=>{const q=(window.MESH||{})[k];if(!q)return null;if(!MG[k]){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(q.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(q.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(q.t,2));MG[k]=g}if(!MT[q.s]){MT[q.s]=new THREE.Texture(window.TIMG[q.s]);MT[q.s].colorSpace=THREE.SRGBColorSpace;MT[q.s].needsUpdate=true}return[MG[k],MT[q.s]]};
+ const M={};const get=id=>{if(M[id])return M[id];const p=D.parts[id-1]||D.parts[id];const mm=p[5]&&meshOf(p[5]);const neon=p[2]=='Neon'||p[2]=='ForceField';const ff=p[2]=='ForceField';
+  const col=p[0]==2&&!neon?'d9a25f':(p[0]==1&&!neon&&p[1]=='m'&&!mm?'5b6f96':p[3]);
   const mat=neon?new THREE.MeshBasicMaterial({color:'#'+col,transparent:true,side:2}):new (bloom?THREE.MeshStandardMaterial:THREE.MeshLambertMaterial)({color:'#'+col,transparent:true,side:2,...(bloom?{roughness:.7}:{})});
-  const m=new THREE.Mesh(G[p[1]]||G.Block,mat);m.matrixAutoUpdate=false;m.castShadow=p[0]>0;m.neon=neon;m.ff=ff;m.who=p[0];m.nm=p[4];sc.add(m);return M[id]=m};
+  if(mm&&!neon){mat.map=mm[1]}const m=new THREE.Mesh(mm?mm[0]:G[p[1]]||G.Block,mat);m.matrixAutoUpdate=false;m.castShadow=p[0]>0;m.neon=neon;m.ff=ff;m.who=p[0];m.nm=p[4];sc.add(m);return M[id]=m};
  const trailG=new THREE.Group();sc.add(trailG);
  let comp=null;if(bloom){comp=new EffectComposer(R);comp.addPass(new RenderPass(sc,cam));comp.addPass(new UnrealBloomPass(new THREE.Vector2(W/2,H/2),.45,.4,.92));comp.addPass(new OutputPass())}
   const beamG=new THREE.Group();sc.add(beamG);
@@ -32,7 +33,7 @@ window.setup=(W,H,D,bloom)=>{
   let ax=0,ay=0,vx=0,vy=0;
   for(const q of F.p){const m=get(q[0]);m.visible=true;m.material.opacity=(1-q[4])*(m.ff?.22:1);m.material.depthWrite=q[4]<.05;m.castShadow=m.who>0&&q[4]<.3;
    const c=q.slice(5),s=q;m.matrix.set(c[3]*s[1],c[4]*s[2],c[5]*s[3],c[0],c[6]*s[1],c[7]*s[2],c[8]*s[3],c[1],c[9]*s[1],c[10]*s[2],c[11]*s[3],c[2],0,0,0,1);
-   if(m.nm=='UpperTorso'){if(m.who==1){ax=c[0];ay=c[1]}else if(m.who==2){vx=c[0];vy=c[1]}}}
+   if(m.nm=='UpperTorso'&&m.who){if(m.who==1){ax=c[0];ay=c[1]}else if(m.who==2){vx=c[0];vy=c[1]}}}
   while(trailG.children.length){const o=trailG.children.pop();o.geometry.dispose();o.material.dispose()}
   const names=[...new Set(D.frames.slice(Math.max(0,i-20),i+1).flatMap(f=>(f.tr.length?f.tr:[]).map(t=>t[0])))];
   for(const n of names){const P=[],C=[];const pts=[];for(let j=Math.max(0,i-24);j<=i;j++){const f=D.frames[j];const t=(f.tr.find?f.tr:[]).find(t=>t[0]==n);if(!t)continue;const age=(F.t-f.t)/t[7];if(age<=1)pts.push([t,age])}

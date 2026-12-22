@@ -368,6 +368,9 @@ function FighterService:attack(plr: any, key: string, facing: number, seq: numbe
 	if key == "ult" and f.arena ~= nil then
 		freeze = JobConfig.Ult.Freeze
 		self:_timeStop(f, freeze, now)
+		if (self :: any).onUlt then
+			(self :: any).onUlt(f, freeze + JobConfig.total(mv))
+		end
 	end
 	-- NPC は サーバーが とばす（プレイヤーは じぶんの 画面で とぶ）
 	if f.isBot and freeze > 0 then

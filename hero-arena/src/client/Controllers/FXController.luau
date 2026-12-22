@@ -13,6 +13,7 @@ local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfi
 local Snd = require(Shared:WaitForChild("Snd"))
 local MoveFX = require(script.Parent:WaitForChild("MoveFX"))
 local RichFX = require(script.Parent:WaitForChild("RichFX"))
+local UltShow = require(script.Parent:WaitForChild("UltShow"))
 local Pose = require(script.Parent:WaitForChild("Pose"))
 local RaidFX = require(script.Parent:WaitForChild("RaidFX"))
 local Style = require(script.Parent:WaitForChild("Style"))
@@ -235,7 +236,17 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 		else
 			MoveFX.charge(model, jc.Color, delayT)
 		end
+		UltShow.pre(mv.Fx, model, rootPos, facing, delayT)
 		self.shake = math.max(self.shake, 0.4)
+	end
+	-- 残像：つよい わざの 通り道に うすい すがたが のこる（速くても 動きが わかる）
+	if not isUlt and elem ~= "shadow" and model and (mv.Heavy or mv.Lunge or mv.SelfVel or key == "side" or key == "up" or key == "recover") then
+		local col = jc.Color
+		for i = 0, 2 do
+			task.delay(delayT * 0.7 + i * math.max(0.045, mv.Active / 3), function()
+				MoveFX.afterimage(model, col, Vector3.new(-facing * 0.25, 0, -0.35), 0.24, 0.62 + i * 0.05)
+			end)
+		end
 	end
 	-- シャドウ：わざの たびに 影の 分身が うしろに のこる
 	if elem == "shadow" then
@@ -275,6 +286,7 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 						Pose.play(model, n, rm.Startup, rm.Active, rm.Recovery)
 						local rr = MoveFX.RICH[n]
 						local ud = MoveFX.ULTS[mv.Fx]
+						UltShow.wave(mv.Fx, model, b2, facing, i)
 						if ud then
 							ud.wave(model, b2, facing, hit.R, i)
 						end
@@ -288,7 +300,7 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 						if ud then
 							self:play(({ flame = "fire", volt = "zap", magnet = "zap", rock = "boom" })[job] or "swing", 0.9 + i * 0.05, 0.5)
 						end
-						self.shake = math.max(self.shake, 0.15)
+						self.shake = math.max(self.shake, 0.3 + i * 0.06)
 						return
 					end
 					if elem then
@@ -321,6 +333,11 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 				else
 					MoveFX.ult(fxName, c2, b2, facing, hit.R)
 				end
+				UltShow.fin(mv.Fx, model, b2, facing, function()
+					self:play("bigBoom", 0.7, 1.2)
+					self:play("boom", 0.6, 1)
+					self.shake = math.max(self.shake, 2.2)
+				end)
 				if hits > 1 then
 					Pose.play(model, Pose.finisher(Pose.has(mv.Fx .. "Fin") and mv.Fx or fxName), 0.06, 0.22, mv.Recovery + 0.15)
 					self:play("bigBoom", 1, 0.9)

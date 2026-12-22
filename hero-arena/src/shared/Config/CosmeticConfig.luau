@@ -160,7 +160,7 @@ function CosmeticConfig.applyAura(char: Model, id: string)
 	local sz = em.Size.Keypoints
 	local big = {}
 	for _, kp in sz do
-		table.insert(big, NumberSequenceKeypoint.new(kp.Time, kp.Value * 1.5))
+		table.insert(big, NumberSequenceKeypoint.new(kp.Time, kp.Value * 1.05))
 	end
 	em.Size = NumberSequence.new(big)
 	em.Parent = att
@@ -169,11 +169,11 @@ function CosmeticConfig.applyAura(char: Model, id: string)
 	glow.Name = "Glow"
 	glow.Texture = "rbxasset://textures/particles/sparkles_main.dds"
 	glow.Color = seq(a.Colors)
-	glow.LightEmission = 1
+	glow.LightEmission = 0.6
 	glow.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(1, 0) })
 	glow.Speed = NumberRange.new(4, 7)
 	glow.Lifetime = NumberRange.new(0.6, 1)
-	glow.Rate = 30
+	glow.Rate = 16
 	glow.EmissionDirection = Enum.NormalId.Top
 	glow.SpreadAngle = Vector2.new(15, 15)
 	glow.Shape = Enum.ParticleEmitterShape.Disc
@@ -183,7 +183,7 @@ function CosmeticConfig.applyAura(char: Model, id: string)
 	local light = Instance.new("PointLight")
 	light.Color = a.Colors[1]
 	light.Range = 10
-	light.Brightness = 2
+	light.Brightness = 0.7
 	light.Parent = att
 	-- からだの ふちを オーラの 色で 光らせる（色の 近い ミュータントでも わかる）
 	local hl = Instance.new("Highlight")

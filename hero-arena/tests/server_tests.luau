@@ -689,7 +689,7 @@ do
 			h.Name = "Handle"
 			h.Parent = acc
 			acc.Parent = r
-			local ok, err = pcall(Mutation.apply, r, j.Id)
+			local ok, err = pcall(Mutation.apply, r, j.Id, true)
 			local m = r:FindFirstChild("Mutation")
 			local n, bad = 0, ""
 			local seen: { [string]: boolean } = {}
@@ -717,7 +717,7 @@ do
 			end
 			check("costume hides body " .. j.Id, r.Head.Transparency == 1 and r.UpperTorso.Transparency == 1 and h.Transparency == 1)
 			-- 2ど きせても ふえない・元の 透明度を わすれない
-			Mutation.apply(r, j.Id)
+			Mutation.apply(r, j.Id, true)
 			local cnt = 0
 			for _, c in r:GetChildren() do
 				cnt += c.Name == "Mutation" and 1 or 0
@@ -769,7 +769,7 @@ do
 				if live then
 					r.Parent = workspace
 				end
-				Mutation.apply(r, "beast")
+				Mutation.apply(r, "beast", true)
 				if live then
 					task.wait(0.3)
 				end
@@ -799,9 +799,86 @@ do
 					check("same shape " .. e[1] .. (live and " live" or " preview"), worst < 0.03, who .. " " .. worst)
 				end
 				check("same hip " .. e[1], math.abs(hum.HipHeight - 2.006) < 0.01, hum.HipHeight)
-				Mutation.apply(r, "slime")
+				Mutation.apply(r, "slime", true)
 				Mutation.clear(r)
 				check("shape restored " .. e[1], math.abs(hum.HipHeight - hip) < 0.01 and (r.RightHand.Size - hand).Magnitude < 0.01 and (r.RightUpperArm.RightElbowRigAttachment.Position - arm).Magnitude < 0.01, hum.HipHeight .. " " .. hip)
+				r:Destroy()
+			end
+		end
+	end
+	-- 装備：自分の アバターの 顔・体は 見えた まま、体型も かわらない。どの 体にも あう。奥義の 全身と いききできる
+	do
+		local Mutation = require(game:GetService("ReplicatedStorage").Shared.Mutation)
+		local CS = game:GetService("CollectionService")
+		local Pl = game:GetService("Players")
+		local tall = Instance.new("HumanoidDescription")
+		tall.HeightScale, tall.WidthScale, tall.HeadScale, tall.ProportionScale, tall.BodyTypeScale = 1.05, 0.7, 0.95, 1, 1
+		local list: { any } = { { "std", Instance.new("HumanoidDescription") }, { "tall", tall } }
+		local okD, own = pcall(Pl.GetHumanoidDescriptionFromUserId, Pl, 11694137373)
+		if okD then
+			table.insert(list, { "real", own })
+		end
+		for _, e in list do
+			for _, j in JobConfig.List do
+				local r = Pl:CreateHumanoidModelFromDescription(e[2], Enum.HumanoidRigType.R15)
+				r.HumanoidRootPart.Anchored = true
+				r.Parent = workspace
+				local hum = r:FindFirstChildOfClass("Humanoid") :: Humanoid
+				local hip = hum.HipHeight
+				local size, tr, jt = {}, {}, {}
+				for _, d in r:GetDescendants() do
+					if d:IsA("BasePart") then
+						size[d], tr[d] = d.Size, d.Transparency
+					elseif d:IsA("Attachment") then
+						jt[d] = d.Position
+					end
+				end
+				local tag = "gear " .. j.Id .. " " .. e[1]
+				Mutation.apply(r, j.Id)
+				local bad = ""
+				for d, s in size do
+					if (d.Size - s).Magnitude > 0.001 then
+						bad ..= d.Name .. " "
+					end
+				end
+				check(tag .. " keeps body", bad == "" and hum.HipHeight == hip and r.Head.Transparency == tr[r.Head] and r.UpperTorso.Transparency == tr[r.UpperTorso] and r.LowerTorso.Transparency == tr[r.LowerTorso] and r.RightUpperLeg.Transparency == tr[r.RightUpperLeg], bad)
+				local n, far, big = 0, "", ""
+				for _, d in r.Mutation:GetChildren() do
+					if d:IsA("MeshPart") then
+						n += 1
+						local w = d:FindFirstChildOfClass("Weld")
+						local at = w and w.Part0
+						if not at or not at:IsDescendantOf(r) or (d.Position - at.Position).Magnitude > 3 or d.CanCollide or d.Anchored then
+							far ..= d.Name .. " "
+						end
+						local k = string.gsub(string.gsub(d:GetAttribute("Part"), "Right", ""), "Left", "")
+						if (k == "Hand" or k == "Foot") and d.Size.X > 2.2 then
+							big ..= d.Name .. " "
+						end
+					end
+				end
+				check(tag .. " fits", n >= 12 and far == "" and big == "", n .. " " .. far .. "/" .. big)
+				check(tag .. " hand swapped", r.RightHand.Transparency == 1 and r.LeftFoot.Transparency == 1 and CS:HasTag(r, Mutation.WORN))
+				Mutation.apply(r, j.Id, true)
+				local okF = r.Head.Transparency == 1 and r.UpperTorso.Transparency == 1 and r.Mutation:GetAttribute("Full") == true
+				Mutation.apply(r, j.Id)
+				local okB = r.Head.Transparency == tr[r.Head] and r.Mutation:GetAttribute("Full") == false and math.abs(hum.HipHeight - hip) < 0.01
+				check(tag .. " ult and back", okF and okB, hum.HipHeight .. " " .. hip)
+				Mutation.clear(r)
+				local worst, who = 0, ""
+				for d, s in size do
+					local x = (d.Size - s).Magnitude + math.abs(d.Transparency - tr[d])
+					if x > worst then
+						worst, who = x, d.Name
+					end
+				end
+				for a, p in jt do
+					local x = (a.Position - p).Magnitude
+					if x > worst then
+						worst, who = x, a.Name
+					end
+				end
+				check(tag .. " restored", worst < 0.01 and not CS:HasTag(r, Mutation.WORN), who .. " " .. worst)
 				r:Destroy()
 			end
 		end

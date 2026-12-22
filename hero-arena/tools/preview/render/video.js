@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');const fs=require('fs');const {spawn}=require('child_process');
 (async()=>{const [,,n,title,dist]=process.argv;const D=fs.readFileSync((process.env.CAP||__dirname+'/../cap')+'/'+n+'.json','utf8');
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:1280,height:720}});
-await p.setContent('<style>body{margin:0}</style><body></body>');await p.addScriptTag({path:__dirname+'/b.js'});
+await p.setContent('<style>body{margin:0}</style><body></body>');if(fs.existsSync(__dirname+'/mesh.js')){await p.addScriptTag({path:__dirname+'/mesh.js'});await p.evaluate(async()=>{window.TIMG={};for(const k in TEX){const i=new Image();i.src=TEX[k];await i.decode();TIMG[k]=i}})}await p.addScriptTag({path:__dirname+'/b.js'});
 const [N,a0]=await p.evaluate(([D,d])=>{D=JSON.parse(D);window.dist=d;setup(960,540,D,true);window.o=document.createElement('canvas');o.width=960;o.height=540;window.C={};
  const act=D.frames.map(f=>f.p.some(q=>D.parts[q[0]-1][0]==0));const e=Math.min(D.frames.length,Math.max(act.lastIndexOf(true)+4,60));return [D.frames.slice(0,e).map(f=>f.t),0]},[D,+dist]);
 const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate','60','-c:v','mjpeg','-i','-','-c:v','libx264','-crf','20','-pix_fmt','yuv420p',__dirname+'/'+n+'.mp4']);ff.stderr.pipe(process.stderr);

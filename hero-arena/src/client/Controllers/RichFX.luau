@@ -2,7 +2,11 @@
 -- 10タイプの 作りこんだ エフェクト（ビーストは MoveFX の 中）。
 -- 素材ごとの「部品」を 作って、わざに くみあわせる。見た目だけ。
 local TweenService = game:GetService("TweenService")
-local Debris = game:GetService("Debris")
+-- かたづけ係：Debris は 1000こを こえると 古い ものから 消して しまう（派手な 奥義が とちゅうで 欠ける）ので つかわない
+local Debris = {}
+function Debris:AddItem(x: Instance, t: number)
+	task.delay(t, x.Destroy, x)
+end
 local MoveFX = require(script.Parent:WaitForChild("MoveFX"))
 local H = (MoveFX :: any)._h
 local part, fade, disc, sparks, bolt, speedLines, chunks, wedge, crescent, limbTrail, floorAt, dust, halo, impactStar =
@@ -23,6 +27,22 @@ local function r1(): number
 end
 
 local RichFX = {}
+
+-- Blender で つくった 花・葉っぱ（tools/costume の fx）。k … 半径 1 の ときの 何ばいか
+local FXM = game:GetService("ReplicatedStorage"):WaitForChild("Shared"):FindFirstChild("FxMeshes")
+local FXSET = FXM and FXM:FindFirstChild("fx")
+local function mesh(name: string, k: number, cf: CFrame): (BasePart?, Vector3)
+	local t = FXSET and FXSET:FindFirstChild(name)
+	if not t or not t:IsA("MeshPart") then
+		return nil, Vector3.zero
+	end
+	local p = t:Clone()
+	p.Anchored = true
+	p.Size = t.Size * k
+	p.CFrame = cf
+	p.Parent = H.folder()
+	return p, t.Size
+end
 
 -- タイプの 色 { メイン, サブ, こい色 }
 local PAL: { [string]: { Color3 } } = {
@@ -120,13 +140,89 @@ local function toss(c: Vector3, n: number, size: number, col: Color3, mat: Enum.
 end
 local function trail(m: Model?, limb: string, job: string, mv: any, w: number?, foot: boolean?)
 	local P = PAL[job]
-	limbTrail(m, limb, w or 0.3, foot and FOOT or V(0, -0.3, 0), P[1], mv.Startup + mv.Active + 0.08, 0.14, mv.Startup * 0.8, P[3])
+	limbTrail(m, limb, w or 0.3, foot and FOOT or V(0, -0.3, 0), P[1], mv.Startup + mv.Active + 0.1, 0.16, mv.Startup * 0.8, P[3])
 end
 
 ------------------------------------------------------------ 炎
-local FIRE = { WHITE, rgb(255, 235, 120), rgb(255, 170, 50), rgb(255, 90, 30), rgb(200, 30, 20) }
+local FIRE = { rgb(255, 250, 225), rgb(255, 235, 120), rgb(255, 170, 50), rgb(255, 90, 30), rgb(200, 30, 20) }
+-- 炎：三角の 板では なく、やわらかい 炎の つぶを ふきだす。大きさと 色ごとに ふきだし口を 用意して つかいまわす
+local HEAT: { [string]: number } = {}
+for i, c in FIRE do
+	HEAT[c:ToHex()] = i
+end
+local FIRE_COL = {
+	ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(255, 252, 230)), ColorSequenceKeypoint.new(0.35, rgb(255, 225, 110)), ColorSequenceKeypoint.new(1, rgb(255, 130, 30)) }),
+	ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(255, 245, 180)), ColorSequenceKeypoint.new(0.4, rgb(255, 185, 60)), ColorSequenceKeypoint.new(1, rgb(240, 80, 15)) }),
+	ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(255, 215, 110)), ColorSequenceKeypoint.new(0.4, rgb(255, 125, 30)), ColorSequenceKeypoint.new(1, rgb(190, 35, 8)) }),
+	ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(255, 160, 60)), ColorSequenceKeypoint.new(0.35, rgb(245, 75, 18)), ColorSequenceKeypoint.new(1, rgb(110, 14, 6)) }),
+	ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(255, 110, 40)), ColorSequenceKeypoint.new(0.35, rgb(205, 38, 14)), ColorSequenceKeypoint.new(1, rgb(60, 10, 8)) }),
+}
+local FIRE_W = { 0.6, 1, 1.6, 2.6, 4.2, 6.6 }
+local pool: { [number]: { at: number, list: { ParticleEmitter } } } = {}
+local poolFolder: Folder? = nil
+local function firePuff(at: Vector3, v: Vector3, w: number, heat: number, t: number, z: number)
+	local wi = #FIRE_W
+	for i, x in FIRE_W do
+		if w <= x * 1.25 then
+			wi = i
+			break
+		end
+	end
+	local pf = poolFolder
+	if not pf or not pf.Parent then
+		pf = Instance.new("Folder")
+		;(pf :: Folder).Name = "HA_FirePool"
+		;(pf :: Folder).Parent = workspace
+		poolFolder = pf
+		pool = {}
+	end
+	local slot = pool[heat * 10 + wi]
+	if not slot then
+		slot = { at = 0, list = {} }
+		pool[heat * 10 + wi] = slot
+	end
+	slot.at = slot.at % 12 + 1 -- おなじ コマで つづけて 出しても 口が ずれない かず
+	local em = slot.list[slot.at]
+	if not em then
+		local W = FIRE_W[wi]
+		local p = Instance.new("Part")
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+		p.Transparency = 1
+		p.Size = V(1, 1, 1) * W * 0.3
+		p.Parent = pf
+		em = Instance.new("ParticleEmitter")
+		em.Texture = "rbxasset://textures/particles/fire_main.dds"
+		em.Color = FIRE_COL[heat]
+		em.LightEmission = 0.75
+		em.LightInfluence = 0
+		em.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, W * 0.7), NumberSequenceKeypoint.new(0.3, W * 1.25), NumberSequenceKeypoint.new(1, W * 0.2) })
+		em.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(0.15, 0.05), NumberSequenceKeypoint.new(0.6, 0.35), NumberSequenceKeypoint.new(1, 1) })
+		em.Rotation = NumberRange.new(-35, 35)
+		em.RotSpeed = NumberRange.new(-90, 90)
+		em.SpreadAngle = Vector2.new(13, 13)
+		em.EmissionDirection = Enum.NormalId.Top
+		em.Drag = 2.4
+		em.Acceleration = V(0, 9, 0) -- 上へ ゆらゆら のぼる
+		em.Rate = 0
+		em.Parent = p
+		slot.list[slot.at] = em
+	end
+	local life = math.clamp(t * 1.9, 0.3, 0.95)
+	local sp = v.Magnitude * 1.5 / life
+	em.ZOffset = 0.5 + z
+	em.Lifetime = NumberRange.new(life * 0.6, life)
+	em.Speed = NumberRange.new(sp * 0.25, sp)
+	local d = v.Magnitude > 0.01 and v.Unit or V(0, 1, 0)
+	;(em.Parent :: BasePart).CFrame = CN(at) * A(0, 0, math.atan2(d.Y, d.X) - math.pi / 2)
+	em:Emit(w > 2 and 5 or 3)
+end
 -- 三角の したが のびる（炎・しぶき の もと）。at … 根もと、v … のびる むきと 長さ
 local function tongue(at: Vector3, v: Vector3, w: number, col: Color3, t: number, z: number, drift: Vector3?, mat: Enum.Material?)
+	local heat = HEAT[col:ToHex()]
+	if heat then
+		firePuff(at, v, w, heat, t, z)
+		return
+	end
 	local len = math.max(0.3, v.Magnitude)
 	local lean = CN(at + V(0, 0, z)) * A(0, 0, math.atan2(v.Y, v.X) - math.pi / 2)
 	local go = drift or v * 0.35
@@ -151,7 +247,7 @@ local function lick(c: Vector3, s: number, go: Vector3, t: number, heat: number?
 	tongue(c - d * s * 0.3, d * l * 0.6, s * 0.6, FIRE[h <= 1 and 1 or 2], t * 0.8, 0.25, go * 0.5)
 end
 local function flameArc(c: Vector3, rx: number, ry: number, tilt: number, a0: number, a1: number, w: number, f: number, sweep: number)
-	arc(c, rx, ry, tilt, a0, a1, w * 0.8, FIRE[3], sweep, 0.2, f, FIRE[2])
+	arc(c, rx, ry, tilt, a0, a1, w * 0.3, FIRE[3], sweep, 0.2, f, FIRE[2])
 	if f < 0 then
 		tilt, a0, a1 = -tilt, 180 - a0, 180 - a1
 	end
@@ -280,15 +376,17 @@ local function vine(a: Vector3, b: Vector3, bend: number, w: number, reach: numb
 			local d = p1 - p0
 			local cf = CN((p0 + p1) / 2) * A(0, 0, math.atan2(d.Y, d.X))
 			local th = w * (1.1 - 0.75 * i / N)
-			local s = part(V(d.Magnitude * 0.2, th, th), cf, i % 2 == 0 and VINE or BARK, nil, MAT.Grass)
+			local s = part(V(d.Magnitude * 0.2, th, th), cf, i % 2 == 0 and VINE or VINE:Lerp(BARK, 0.35), CYL, MAT.SmoothPlastic)
 			grow(s, 0.04, { Size = V(d.Magnitude * 1.25, th, th) }, BI)
-			local edge = part(V(d.Magnitude * 1.1, th * 0.3, 0.1), cf + V(0, th * 0.35, th * 0.5), LEAF)
+			local edge = part(V(d.Magnitude * 1.1, th * 0.16, th * 0.16), cf + V(0, th * 0.22, th * 0.4), LEAF:Lerp(WHITE, 0.25), CYL, MAT.SmoothPlastic)
 			fade(edge, hold + 0.1, {})
 			if thorn and i % 2 == 1 then
 				spike(cf.Position + V(0, 0, 0.1), rnd(50, 130), 0.9 * (1.2 - i / N * 0.6), 0.36, rgb(200, 60, 90), MAT.SmoothPlastic, 0, hold * 0.7)
 			elseif i % 3 == 1 then
-				local lf = part(V(0.75, 0.36, 0.08), cf * CN(0, th * 0.7, 0) * A(0, 0, 0.7), LEAF, nil, MAT.SmoothPlastic)
-				fade(lf, hold + 0.2, { Size = V(0.1, 0.05, 0.05) }, Enum.EasingStyle.Quart)
+				local lf = mesh("Leaf", 0.95, cf * CN(0, th * 0.7, 0) * A(0, 0, 0.7))
+				if lf then
+					fade(lf, hold + 0.2, { Size = lf.Size * 0.3 }, Enum.EasingStyle.Quart)
+				end
 			end
 			task.delay(hold + (N - i) * 0.008, function()
 				fade(s, 0.13, { Size = V(d.Magnitude * 0.6, 0.03, 0.03) })
@@ -297,45 +395,56 @@ local function vine(a: Vector3, b: Vector3, bend: number, w: number, reach: numb
 		end)
 	end
 end
+-- 葉っぱ・花びらが まう（col を わたすと 薔薇の 花びら）
 local function leaves(c: Vector3, n: number, r: number, f: number?, col: Color3?)
 	for i = 1, n do
 		local a = rnd() * math.pi * 2
 		local v = V(math.cos(a) + (f or 0) * 0.8, math.sin(a) * 0.8 + 0.3, r1() * 0.3)
-		local s = 0.5 + rnd() * 0.45
-		local p = part(V(s, s * 0.5, 0.06), CN(c) * A(0, 0, rnd() * 6), col or (i % 3 == 0 and rgb(190, 240, 90) or LEAF), nil, MAT.SmoothPlastic)
-		grow(p, 0.2, { CFrame = CN(c + v * r * (0.4 + rnd() * 0.5)) * A(rnd() * 3, rnd() * 3, rnd() * 6) }, Enum.EasingStyle.Quart)
-		task.delay(0.2, function()
-			fade(p, 0.45 + rnd() * 0.3, { CFrame = p.CFrame * A(rnd() * 3, 0, rnd() * 4) + V(r1() * 1.2, -1.8, 0) }, Enum.EasingStyle.Sine)
+		local s = 0.75 + rnd() * 0.5
+		local cf = CN(c) * A(rnd() * 6, rnd() * 6, rnd() * 6)
+		local p0, sz = mesh(col and "Petal" or "Leaf", s, cf)
+		local p = p0 or part(V(s, s * 0.5, 0.06), cf, col or (i % 3 == 0 and rgb(190, 240, 90) or LEAF), nil, MAT.SmoothPlastic)
+		local out = CN(c + v * r * (0.45 + rnd() * 0.6)) * A(rnd() * 5, rnd() * 5, rnd() * 6)
+		grow(p, 0.22, { CFrame = out }, Enum.EasingStyle.Quart)
+		-- ひらひら：左右に ゆれながら おちる
+		local t2, sw = 0.28 + rnd() * 0.12, (rnd() < 0.5 and -1 or 1) * (0.5 + rnd() * 0.6)
+		local mid = out * A(1.4 * sw, 0.8, 0.9 * sw) + V(sw, -0.7, 0)
+		task.delay(0.22, function()
+			TweenService:Create(p, TweenInfo.new(t2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), { CFrame = mid }):Play()
+			task.delay(t2, function()
+				local e = mid * A(-1.6 * sw, 0.7, -1.2 * sw) + V(-sw * 1.3, -1.1, 0)
+				fade(p, 0.36, { CFrame = e, Size = (p0 and sz * s or p.Size) * 0.45 }, Enum.EasingStyle.Sine)
+			end)
 		end)
-		Debris:AddItem(p, 1.2)
+		Debris:AddItem(p, 1.3)
 	end
 end
--- 花：花びらが くるっと ひらく
-local function flower(c: Vector3, r: number, hold: number, col: Color3?)
-	local pc = col or PAL.plant[2]
-	for ring_ = 0, 1 do
-		local n = 7
-		for i = 1, n do
-			task.delay(ring_ * 0.03, function()
-				local a = (i + ring_ * 0.5) / n * math.pi * 2
-				local d = r * (0.62 - ring_ * 0.22)
-				local s = r * (0.72 - ring_ * 0.16)
-				local v0, v1 = V(math.cos(a - 0.9), math.sin(a - 0.9), 0), V(math.cos(a), math.sin(a), 0)
-				local p = part(V(0.12, s * 0.2, s * 0.2), CN(c + v0 * d * 0.2 + V(0, 0, ring_ * 0.15)) * A(0, math.rad(90), 0), ring_ == 0 and pc or pc:Lerp(WHITE, 0.45), CYL, MAT.SmoothPlastic)
-				grow(p, 0.14, { Size = V(0.12, s, s), CFrame = CN(c + v1 * d + V(0, 0, ring_ * 0.15)) * A(0, math.rad(90), 0) })
-				task.delay(hold, function()
-					fade(p, 0.25, { CFrame = CN(c + v1 * d * 2 + V(0, -0.8, 0)) * A(0, math.rad(90), 0), Size = V(0.1, s * 0.4, s * 0.4) })
-				end)
-				Debris:AddItem(p, hold + 0.5)
+-- 薔薇：まいた つぼみ → 中 → 外の 花びらが じゅんに ひらいて、さいごは 花びらに なって 散る
+local ROSE = { { "RoseInner", 0.362, 0, -200 }, { "RoseMid", 0.187, 0.045, -130 }, { "RoseOuter", 0.04, 0.09, -80 }, { "RoseLeaf", -0.147, 0.12, 50 } }
+local function flower(c: Vector3, r: number, hold: number, _col: Color3?)
+	local tilt = CN(c) * A(math.rad(-10), math.rad(r1() * 14), math.rad(r1() * 20))
+	for _, L in ROSE do
+		task.delay(L[3], function()
+			local z, tw = L[2] :: number, math.rad(L[4] :: number)
+			local p, sz = mesh(L[1] :: string, r * 0.16, tilt * A(0, 0, tw) * CN(0, 0, z * r * 0.2))
+			if not p then
+				return
+			end
+			grow(p, 0.2, { Size = sz * r, CFrame = tilt * CN(0, 0, z * r) }, B)
+			-- ひらいた あとも すこし ふくらむ
+			task.delay(0.2, function()
+				grow(p, hold, { Size = sz * r * 1.07, CFrame = tilt * A(0, 0, math.rad(5)) * CN(0, 0, z * r) }, Enum.EasingStyle.Sine)
 			end)
-		end
+			task.delay(0.2 + hold - (L[3] :: number), function()
+				fade(p, 0.2, { Size = sz * r * 1.35, CFrame = tilt * A(0, 0, math.rad(24)) * CN(0, 0, z * r) })
+			end)
+			Debris:AddItem(p, hold + 0.7)
+		end)
 	end
-	local core = disc(c + V(0, 0, 0.35), r * 0.2, rgb(255, 225, 90), 0)
-	grow(core, 0.12, { Size = V(0.15, r * 0.55, r * 0.55) })
-	task.delay(hold, function()
-		fade(core, 0.2, {})
+	task.delay(0.06, halo, c + V(0, 0, -0.3), r * 0.6, r * 2.8, rgb(255, 90, 130), 0.28)
+	task.delay(0.2 + hold, function()
+		leaves(c, math.floor(math.clamp(6 + r * 2.4, 7, 22)), r * 1.5, nil, WHITE)
 	end)
-	Debris:AddItem(core, hold + 0.4)
 end
 local function roots(g: Vector3, f: number, n: number, len: number, h: number)
 	for i = 1, n do
@@ -547,49 +656,182 @@ local function splat(c: Vector3, r: number, n: number, f: number?)
 	toss(c, math.floor(n / 2), 0.34, PINK, MAT.Neon, r * 2, r * 1.2, 0.45, BALL, f)
 	halo(c, r * 0.6, r * 3, PINK, 0.3)
 end
--- のびる うで：ひじ → 手を ゼリーの 管で つなぐ
-local function gooArm(m: Model?, side: string, dur: number)
-	local a = m and m:FindFirstChild(side .. "LowerArm") :: BasePart?
-	local h = m and m:FindFirstChild(side .. "Hand") :: BasePart?
-	if not a or not h then
+-- のびる うで：かた から こぶしの 先まで、1本の ゴムに 見えるように する。
+-- 細長い たまを たくさん 重ねて（つぎめが 出ない）、太さは なめらかな 1本の 線で きめる。
+-- 先は バネで うごかす：いまの 手の いちから のびて、行きすぎて、ぷるんと もとの 手へ もどる
+local SKIN = rgb(143, 62, 224)
+local armsOf: { [Model]: { [string]: () -> () } } = setmetatable({}, { __mode = "k" }) :: any
+local GOOSET = FXM and FXM.Parent and FXM.Parent:FindFirstChild("GooFx")
+GOOSET = GOOSET and GOOSET:FindFirstChild("goofx")
+local function gooPart(name: string): BasePart
+	local t = GOOSET and GOOSET:FindFirstChild(name)
+	if t and t:IsA("MeshPart") then
+		local p = t:Clone()
+		p.TextureID = ""
+		p.Material = MAT.SmoothPlastic
+		p.Color = SKIN
+		p.Reflectance = 0.06
+		p.Anchored = true
+		p.Parent = H.folder()
+		return p
+	end
+	local p = part(V(1, 1, 1), CFrame.identity, SKIN, BALL, MAT.SmoothPlastic)
+	p.Reflectance = 0.06
+	return p
+end
+local function gooArm(m: Model?, side: string, dur: number, st: number, act: number, reach: number, deg: number, delay_: number?)
+	local root = m and m:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local ua = m and m:FindFirstChild(side .. "UpperArm") :: BasePart?
+	local hand = m and m:FindFirstChild(side .. "Hand") :: BasePart?
+	if not m or not root or not ua or not hand then
 		return
 	end
-	local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
-	a0.Position = V(0, -a.Size.Y * 0.3, 0)
-	a0.Parent, a1.Parent = a, h
-	local list: { Instance } = { a0, a1 }
-	for i, w in { 1.05, 0.34 } do
-		local bm = Instance.new("Beam")
-		bm.Attachment0, bm.Attachment1 = a0, a1
-		bm.Width0, bm.Width1 = w, w * 0.86
-		bm.FaceCamera = true
-		bm.Segments = 4
-		bm.Color = ColorSequence.new(i == 1 and GOO or rgb(235, 190, 255))
-		bm.Transparency = NumberSequence.new(i == 1 and 0.08 or 0.3)
-		bm.LightEmission = i == 1 and 0.25 or 0.8
-		bm.ZOffset = i * 0.1
-		bm.Parent = a
-		table.insert(list, bm)
+	local arms = armsOf[m] or {}
+	armsOf[m] = arms
+	local id = side
+	-- つづけて 出した ときは いまの いち・いきおいを ひきつぐ
+	local from: { any }? = nil
+	if arms[id] then
+		from = (arms[id] :: any)()
 	end
-	-- 手さきは 大きな こぶし玉に
-	local ball = Instance.new("Part")
-	ball.Shape = BALL
-	ball.Size = V(1.7, 1.7, 1.7)
-	ball.Color = GOO
-	ball.Material = MAT.Glass
-	ball.Transparency = 0.12
-	ball.CanCollide, ball.CanQuery, ball.CanTouch, ball.Massless, ball.CastShadow = false, false, false, true, false
-	ball.Name = "HA_GooFist"
-	ball.CFrame = h.CFrame
-	local wd = Instance.new("WeldConstraint")
-	wd.Part0, wd.Part1 = h, ball
-	wd.Parent = ball
-	ball.Parent = m
-	table.insert(list, ball)
-	for _, d in list do
-		Debris:AddItem(d, dur)
+	local hidden: { BasePart } = {}
+	local mut = m:FindFirstChild("Mutation")
+	for _, d in (mut and mut:GetChildren() or {}) :: { Instance } do
+		local key = d:GetAttribute("Part")
+		if d:IsA("BasePart") and (key == side .. "UpperArm" or key == side .. "LowerArm" or key == side .. "Hand") then
+			table.insert(hidden, d)
+		end
+	end
+	for _, n in { "UpperArm", "LowerArm", "Hand" } do
+		local d = m:FindFirstChild(side .. n)
+		if d and d:IsA("BasePart") then
+			table.insert(hidden, d)
+		end
+	end
+	for _, d in hidden do
+		d.LocalTransparencyModifier = 1
+	end
+	local N = 26
+	local beads = {}
+	for i = 1, N do
+		beads[i] = gooPart("GooBall")
+	end
+	local fp = gooPart("GooFist")
+	local fsz = if fp:IsA("MeshPart") then fp.Size else V(1.24, 1.2, 1.3)
+	local gk = math.clamp(ua.Size.X, 0.72, 1.2) -- うでの 太さ（その人の 体に あわせる）
+	fsz *= gk
+	local function shoulder(): Vector3
+		return (ua.CFrame * CN(0, ua.Size.Y * 0.32, 0)).Position
+	end
+	-- 根もとからの いち（体が うごいても ついて いく）
+	local tip: Vector3 = if from then from[1] else hand.Position - shoulder()
+	local vel: Vector3 = if from then from[2] else Vector3.zero
+	local mid, mvel = tip * 0.5, vel * 0.5 -- まんなかは おくれて ついて くる（しなり）
+	local grown = if from then from[3] else 1
+	local t0 = os.clock() + (delay_ or 0)
+	local last = os.clock()
+	local conn: RBXScriptConnection? = nil
+	local function stop(): { any }
+		if conn then
+			conn:Disconnect()
+			conn = nil
+		end
+		arms[id] = nil
+		for _, b in beads do
+			b:Destroy()
+		end
+		fp:Destroy()
+		for _, d in hidden do
+			d.LocalTransparencyModifier = 0
+		end
+		return { tip, vel, grown }
+	end
+	arms[id] = stop :: any
+	local tail = 0.16 -- わざが おわっても、手に もどりきるまで のこす
+	local function step()
+		local now = os.clock()
+		local t = now - t0
+		if t >= dur + tail or not m.Parent or not ua.Parent then
+			stop()
+			return
+		end
+		t = math.max(t, 0)
+		local a = shoulder()
+		local rot = root.CFrame.Rotation * A(math.rad(deg), 0, 0)
+		local d = -rot.UpVector
+		local home = hand.Position - a
+		-- めあて：ひく → のばす → 手へ もどる
+		local cock, back = st * 0.5, st + act + 0.05
+		local goal, stiff, damp, size
+		if t < cock then
+			goal, stiff, damp, size = -d * 0.5 * gk + V(0, 0.15, 0), 34, 0.9, 1.15
+		elseif t < back then
+			goal, stiff, damp, size = d * reach, 46, 0.62, 1.65
+		else
+			goal, stiff, damp, size = home, 26, 0.78, 1
+		end
+		local dt = math.clamp(now - last, 0, 0.05)
+		last = now
+		local sub = math.max(1, math.ceil(dt / 0.004))
+		local h = dt / sub
+		for _ = 1, sub do
+			vel += ((goal - tip) * stiff * stiff - vel * 2 * damp * stiff) * h
+			tip += vel * h
+			mvel += ((tip * 0.5 - mid) * 900 - mvel * 2 * 0.42 * 30) * h
+			mid += mvel * h
+		end
+		grown += (size - grown) * (1 - math.exp(-dt * 22))
+		-- さいごは 本物の 手に ぴったり かさねる
+		local settle = math.clamp((t - dur) / tail, 0, 1)
+		settle = settle * settle * (3 - 2 * settle)
+		local tp = tip:Lerp(home, settle)
+		local c = (mid * 2 - tp * 0.5):Lerp(tp * 0.5, 0.35 + settle * 0.65)
+		local len = math.max(0.3, tp.Magnitude)
+		local dirn = tp / len
+		local k = 1 + (grown - 1) * (1 - settle)
+		local fr = 0.5 * gk * k -- 手首の 太さ
+		local thin = 0.5 * gk * math.clamp((1.9 / math.max(len, 1.9)) ^ 0.55, 0.45, 1)
+		local r0 = 0.53 * gk
+		local function rad(u: number): number
+			local s1 = math.clamp(1 - u / 0.42, 0, 1)
+			local s2 = math.clamp((u - 0.5) / 0.5, 0, 1)
+			return thin + (r0 - thin) * s1 * s1 * (3 - 2 * s1) + (fr - thin) * s2 * s2 * (3 - 2 * s2)
+		end
+		local function at(u: number): Vector3
+			return a + c * (2 * u * (1 - u)) + tp * (u * u)
+		end
+		local gap = len / (N - 1)
+		for i = 1, N do
+			local u = (i - 1) / (N - 1)
+			local p = at(u)
+			local x = at(math.min(1, u + 0.02)) - at(math.max(0, u - 0.02))
+			x = x.Magnitude > 0.001 and x.Unit or dirn
+			local y = math.abs(x.Y) > 0.98 and V(1, 0, 0) or V(0, 1, 0)
+			local z = x:Cross(y).Unit
+			local w = rad(u) * 2
+			beads[i].Size = V(math.max(gap * 5, w * 0.95), w, w)
+			beads[i].CFrame = CFrame.fromMatrix(p, x, z:Cross(x))
+		end
+		-- こぶし：手首（+Y）を うでの むきに ぴったり あわせる
+		local e = tp - at(0.93) + a
+		local yv = e.Magnitude > 0.001 and -e.Unit or -dirn
+		local zref = root.CFrame.RightVector:Cross(yv)
+		zref = zref.Magnitude > 0.05 and zref.Unit or root.CFrame.LookVector
+		local fc = CFrame.fromMatrix(Vector3.zero, yv:Cross(zref).Unit, yv, zref)
+		if settle > 0 then
+			fc = fc:Lerp(hand.CFrame.Rotation, settle)
+		end
+		-- 速い ときは すすむ むきに のび、とまると つぶれる
+		local sq = math.clamp(vel:Dot(dirn) / 160, -0.18, 0.25) * (1 - settle)
+		fp.Size = fsz * V(k * (1 - sq * 0.5), k * (1 + sq), k * (1 - sq * 0.5))
+		fp.CFrame = CN(a + tp) * fc * CN(0, -fsz.Y * k * 0.3, 0)
+	end
+	step()
+	if (arms[id] :: any) == stop then
+		conn = game:GetService("RunService").RenderStepped:Connect(step)
 	end
 end
+RichFX.gooArm = gooArm
 
 ------------------------------------------------------------ 風
 local MINT, WDEEP = PAL.wind[1], PAL.wind[3]
@@ -988,7 +1230,7 @@ end, function(m, c, b, f, r, _)
 	vine(b + V(f * 1.2, 1, 0), c + V(f * r * 0.8, -1, 0), 4.2, 0.75, 0.05, 0.22, true)
 	arc(b + V(f * 1.8, 0.6, 0.4), r * 1.5, r * 1.2, 0, 125, -40, 0.7, LEAF, 0.055, 0.28, f)
 	task.delay(0.055, function()
-		flower(c + V(f * 1.2, 0, 0.4), 1.7, 0.22, rgb(235, 40, 80))
+		flower(c + V(f * 1.2, 0, 0.6), 2.1, 0.16)
 		leaves(c + V(f, 0, 0), 14, 4, nil, rgb(240, 60, 100))
 		dust(floorAt(c, m), f, 7, 1)
 	end)
@@ -998,7 +1240,7 @@ def("plantUp", nil, function(m, c, b, f, r, _)
 	for i = -1, 1 do
 		vine(g + V(f * 0.8 + i * 1.1, -0.3, 0), g + V(f * 0.8 + i * 0.5, 8.6 - math.abs(i) * 1.4, 0.2), 0, 0.72, 0.08, 0.22, true)
 	end
-	task.delay(0.07, flower, g + V(f * 0.8, 8.4, 0.5), 1.3, 0.2)
+	task.delay(0.07, flower, g + V(f * 0.8, 8.4, 0.6), 1.7, 0.2)
 	leaves(c, 8, 3)
 	dust(g, 0, 6, 0.8)
 end)
@@ -1028,7 +1270,7 @@ def("plantSp3", function(m, b, f, mv)
 	leaves(b, 6, 2.4)
 end, function(m, c, b, f, r, _)
 	local p = b + V(f * 1.8, 0.8, 0.2)
-	flower(p + V(0, 0, -1.2), r * 1.05, 0.38)
+	flower(p + V(0, 0.4, -1.4), r * 0.95, 0.36)
 	halo(p, 1.5, r * 3, PAL.plant[2], 0.36)
 	leaves(p, 24, r * 1.4, nil, nil)
 	leaves(p, 10, r * 1.5, nil, PAL.plant[2])
@@ -1371,12 +1613,12 @@ end)
 
 -- スライム
 def("slime1", function(m, _b, _f, mv)
-	gooArm(m, "Right", mv.Startup + mv.Active + 0.28)
+	gooArm(m, "Right", mv.Startup + mv.Active + 0.24, mv.Startup, mv.Active, 6.4, 90)
 end, function(m, c, b, f, r, _)
 	splat(c + V(f * 1.7, 0, -0.3), 0.8, 5, f)
 end)
 def("slime2", function(m, _b, _f, mv)
-	gooArm(m, "Left", mv.Startup + mv.Active + 0.28)
+	gooArm(m, "Left", mv.Startup + mv.Active + 0.26, mv.Startup, mv.Active, 7.4, 91)
 end, function(m, c, b, f, r, _)
 	splat(c + V(f * 1.8, 0, -0.3), 0.85, 5, f)
 end)
@@ -1395,8 +1637,8 @@ def("slimeSide", nil, function(m, c, b, f, r, _)
 	oval(g + V(f, 0.2, 0.7), 1, 0.2, 6, 0.8, PINK, 0.36, 0.4)
 end)
 def("slimeUp", function(m, _b, _f, mv)
-	gooArm(m, "Right", mv.Startup + mv.Active + 0.2)
-	gooArm(m, "Left", mv.Startup + mv.Active + 0.2)
+	gooArm(m, "Right", mv.Startup + mv.Active + 0.26, mv.Startup, mv.Active, 6.6, 172)
+	gooArm(m, "Left", mv.Startup + mv.Active + 0.26, mv.Startup, mv.Active, 6.6, 168)
 end, function(m, c, b, f, r, _)
 	splat(b + V(f * 0.8, 5.2, 0.3), 1.2, 8)
 	every(4, 0.03, function(i)
@@ -1404,13 +1646,13 @@ end, function(m, c, b, f, r, _)
 	end)
 end)
 def("slimeSp1", function(m, _b, _f, mv)
-	gooArm(m, "Right", mv.Startup + 0.22)
+	gooArm(m, "Right", mv.Startup + 0.3, mv.Startup, 0.04, 4.2, 88)
 end, function(m, c, b, f, r, _)
 	splat(b + V(f * 2.6, 0.6, 0.3), 0.8, 5, f)
 end)
 def("slimeSp2", function(m, _b, _f, mv)
-	gooArm(m, "Right", mv.Startup + mv.Active + 0.2)
-	gooArm(m, "Left", mv.Startup + mv.Active + 0.2)
+	gooArm(m, "Right", mv.Startup + mv.Active + 0.26, mv.Startup, mv.Active, 11.4, 93)
+	gooArm(m, "Left", mv.Startup + mv.Active + 0.26, mv.Startup, mv.Active, 11.4, 87)
 end, function(m, c, b, f, r, mv)
 	task.delay(0.05, splat, c, 1.3, 7, -f)
 	every(4, 0.05, function(i)
@@ -1727,6 +1969,9 @@ local function ground(m: Model?, p: Vector3): Vector3
 	return floorAt(p + V(0, 1.5, 0), m) or floorAt(p, m) or p - V(0, 3, 0)
 end
 
+-- UltShow（奥義の 大演出）が つかう 部品
+;(MoveFX :: any)._r = { FIRE = FIRE, tongue = tongue, oval = oval, arc = arc, spike = spike, toss = toss, explode = explode, firePillar = firePillar, fieldLines = fieldLines, scrap = scrap, magArcs = magArcs, vine = vine, leaves = leaves, flower = flower, slabs = slabs, quake = quake, boulder = boulder, crystals = crystals, flake = flake, snow = snow, zbolt = zbolt, strike = strike, blob = blob, splat = splat, tornado = tornado, gust = gust, airRings = airRings, star = star, starDust = starDust, meteor = meteor, blackHole = blackHole, ink = ink, eyes = eyes, ground = ground }
+
 U.flameUlt = {
 	pre = function(m, b, f, t)
 		gather(m, b, "flame", t, 9)
@@ -1809,7 +2054,9 @@ U.plantUlt = {
 	end,
 	fin = function(m, c, b, f, r)
 		local g = ground(m, b)
-		flower(g + V(f * 1, 5, -1.6), 6.4, 0.6)
+		flower(g + V(f * 1, 5, -3.4), 5.6, 0.6)
+		flower(g + V(f * 7, 2.4, -1), 2.2, 0.5)
+		flower(g + V(-f * 5.4, 2.2, -1), 2, 0.5)
 		for i = -3, 3 do
 			vine(g + V(i * 1.5, -0.3, 0), g + V(i * 2.4, 6 - math.abs(i) * 0.7, 0), r1() * 2, 0.9, 0.09, 0.45, true)
 		end
@@ -1913,8 +2160,8 @@ U.slimeUlt = {
 	end,
 	wave = function(m, b, f, r, i)
 		-- 左右 こうごに もりあがる 波（うでも のびる）
-		gooArm(m, "Right", 0.2)
-		gooArm(m, "Left", 0.2)
+		gooArm(m, "Right", 0.21, 0.05, 0.05, 8.5, i % 2 == 0 and 92 or 120)
+		gooArm(m, "Left", 0.21, 0.05, 0.05, 8.5, i % 2 == 0 and -92 or -120)
 		local g = ground(m, b)
 		local s = i % 2 == 0 and f or -f
 		for k = 1, 6 do
@@ -2044,7 +2291,7 @@ local IMPACT: { [string]: (Vector3, number, number) -> () } = {
 	plant = function(c, k, f)
 		leaves(c, math.floor(6 * k), 2.2 * k, f)
 		if k > 1.3 then
-			flower(c + V(0, 0, 0.6), 1.3, 0.12)
+			flower(c + V(0, 0, 0.8), 1.3, 0.12)
 		end
 	end,
 	rock = function(c, k, f)

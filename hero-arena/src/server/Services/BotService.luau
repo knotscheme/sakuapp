@@ -133,7 +133,7 @@ function BotService:_rig(name: string, job: string, dummy: boolean): Model?
 	rig:PivotTo(CFrame.new(0, -500, 0))
 	rig.Parent = self.folder or workspace
 	if not dummy then
-		Mutation.apply(rig, job)
+		Mutation.apply(rig, job, true)
 	end
 	for _, d in rig:GetDescendants() do
 		if d:IsA("BasePart") then

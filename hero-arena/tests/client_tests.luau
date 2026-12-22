@@ -172,6 +172,125 @@ if ui then
 		__LP.Character = nil
 		r3:Destroy()
 	end)
+	-- スライムの うでは 本当に のびて、おわったら もとに もどる
+	try("slime arm stretch", function()
+		local Mutation = require(game:GetService("ReplicatedStorage").Shared.Mutation)
+		local Rich, Move = __req("RichFX"), __req("MoveFX")
+		local r = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+		r.HumanoidRootPart.Anchored = true
+		r.Parent = workspace
+		Mutation.apply(r, "slime")
+		local hand: any = r.Mutation:FindFirstChild("RightHand")
+		local before = #Move._h.folder():GetChildren()
+		Rich.gooArm(r, "Right", 0.45, 0.08, 0.1, 6.4, 90)
+		local far, hid = 0, false
+		local t0 = os.clock()
+		while os.clock() - t0 < 0.4 do
+			for _, d in Move._h.folder():GetChildren() do
+				if d:IsA("MeshPart") and d.Name == "GooFist" then
+					far = math.max(far, (d.Position - r.HumanoidRootPart.Position):Dot(r.HumanoidRootPart.CFrame.LookVector))
+				end
+			end
+			hid = hid or hand.LocalTransparencyModifier == 1
+			task.wait()
+		end
+		task.wait(0.35)
+		assert(far > 5.5, "reach " .. far)
+		assert(hid and hand.LocalTransparencyModifier == 0, "arm hidden/restored")
+		assert(#Move._h.folder():GetChildren() <= before, "leftover " .. #Move._h.folder():GetChildren() - before)
+		r:Destroy()
+	end)
+	try("idle stance", function()
+		local Mutation = require(game:GetService("ReplicatedStorage").Shared.Mutation)
+		local P = __req("Pose")
+		for id, want in { beast = -24, galaxy = 4 } do
+			local r = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+			r.HumanoidRootPart.Anchored = true
+			r.Parent = workspace
+			Mutation.apply(r, id)
+			P.idle(r, id)
+			local it = P._idlers[r]
+			assert(it, "no idle " .. id)
+			if id == "galaxy" then
+				task.wait(0.8)
+				local lx = math.deg((r.LowerTorso.Root.Transform * r.UpperTorso.Waist.Transform):ToEulerAnglesXYZ())
+				assert(math.abs(lx - want) < 6, id .. " lean " .. lx)
+				local base = r.HumanoidRootPart.RootRigAttachment:GetAttribute("HA_OrigCF").Position.Y
+				assert(math.abs(r.HumanoidRootPart.RootRigAttachment.Position.Y - base - Mutation.IDLE.galaxy.float) < 0.01, "float " .. r.HumanoidRootPart.RootRigAttachment.Position.Y)
+			end
+			-- わざの あいだは ひっこむ
+			P.play(r, id .. "1", 0.08, 0.1, 0.2)
+			task.wait(0.05)
+			assert(it.w == 0, "idle off while attacking " .. it.w)
+			P.idle(r, "none")
+			assert(P._idlers[r] == nil, "idle removed")
+			r:Destroy()
+		end
+	end)
+	try("rose meshes", function()
+		local set = game:GetService("ReplicatedStorage").Shared.FxMeshes.fx
+		for _, n in { "RoseInner", "RoseMid", "RoseOuter", "RoseLeaf", "Petal", "Leaf" } do
+			assert(set:FindFirstChild(n) and set[n].TextureID ~= "", n)
+		end
+	end)
+	-- 奥義の 大演出：11タイプ ぜんぶ 出て、あとに のこらない。おもく なりすぎない
+	try("ult shows", function()
+		local Show, Move, JC = __req("UltShow"), __req("MoveFX"), require(game:GetService("ReplicatedStorage").Shared.Config.JobConfig)
+		local fold = Move._h.folder()
+		local before = #fold:GetDescendants()
+		local n = 0
+		for _, j in JC.List do
+			local fx = j.Moves.ult.Fx
+			assert(Show.TYPES[fx] and Show.COLORS[fx], "no show " .. fx)
+			n += 1
+			local at = Vector3.new(n * 400, 500, 0)
+			local blast = false
+			Show.pre(fx, nil, at, 1, 0.3)
+			local peak = 0
+			local function seen()
+				local c = 0
+				for _, d in fold:GetDescendants() do
+					if d:IsA("BasePart") and math.abs(d.Position.X - at.X) < 190 then c += 1 end
+				end
+				peak = math.max(peak, c)
+			end
+			task.wait(0.3)
+			seen()
+			for i = 0, 4 do Show.wave(fx, nil, at, 1, i) task.wait(0.05) seen() end
+			Show.fin(fx, nil, at, 1, function() blast = true end)
+			for _ = 1, 10 do task.wait(0.06) seen() end
+			assert(blast, "no blast " .. fx)
+			assert(peak > 15 and peak < 1600, fx .. " parts " .. peak)
+			print("ult parts", fx, peak)
+		end
+		assert(n == 11, n)
+		task.wait(3)
+		local left = #fold:GetDescendants() - before
+		assert(left <= 0, "leftover " .. left)
+	end)
+	try("stamp faces screen", function()
+		local P = __req("Pose")
+		for _, s in { 1, -1 } do
+			local r = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+			r.HumanoidRootPart.Anchored = true
+			r.HumanoidRootPart.CFrame = CFrame.lookAt(Vector3.new(0, 900, 0), Vector3.new(s, 900, 0))
+			r.Parent = workspace
+			P.emote(r, "wave", 1.6, true)
+			task.wait(0.5)
+			P._step()
+			local look = (r.HumanoidRootPart.CFrame * r.LowerTorso.Root.Transform).LookVector
+			assert(look.Z > 0.8, "look " .. tostring(look))
+			P.emote(r, "powerUp", 0.5)
+			assert(P._running[r].face == nil, "power up keeps side")
+			r:Destroy()
+		end
+	end)
+	try("camera wide", function()
+		local C = __req("CameraController")
+		local c: any = setmetatable({}, C)
+		c:wide(0, 1)
+		assert(c.wideTo - c.wideFrom == 1)
+	end)
 	try("tutorial pages", function()
 		ui:showTutorial()
 		local T = ui.tut

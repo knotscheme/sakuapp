@@ -196,7 +196,7 @@ local function playEmote(model: Model?, id: string)
 	if not e or not model then
 		return
 	end
-	Pose.emote(model, e.Pose or "flex", EmoteConfig.TauntTime)
+	Pose.emote(model, e.Pose or "flex", EmoteConfig.TauntTime, true)
 	ui:showStamp(model, id)
 	ctx.fx:play(e.Kind == "taunt" and "swing" or "click", e.Kind == "taunt" and 0.7 or 1.4, 0.5)
 end
@@ -619,7 +619,9 @@ function ctx:onUlt(id: number, job: string, model: Model?)
 		return
 	end
 	ui:ultRelease(job)
-	ctx.cam:focus(model, mv.Startup + 0.35)
+	ctx.cam:focus(model, mv.Startup + 0.2)
+	-- れんだ〜とどめは ひいて、大演出を ぜんぶ 見せる
+	ctx.cam:wide(mv.Startup + 0.2, mv.Active + 0.55)
 end
 
 -- 奥義の 時間停止：みんな 止まり、はなつ 人に オーラ
@@ -1035,6 +1037,7 @@ end
 
 ----------------------------------------------------------------- はじめ
 Mutation.watch()
+Pose.watchIdle()
 ctx.fx:playBgm("lobby")
 ui:introTitle()
 ctx.cam:setArena("lobby", StageConfig.LobbyCenter, StageConfig.Lobby.Blast)

@@ -39,6 +39,12 @@ function Cam:focus(model: Model?, t: number)
 	self.focusUntil = os.clock() + t
 end
 
+-- after 秒 あとから t 秒 ひく（奥義の 大演出）
+function Cam:wide(after: number, t: number)
+	self.wideFrom = os.clock() + after
+	self.wideTo = self.wideFrom + t
+end
+
 function Cam:setArena(mode: string, center: Vector3, blast: any)
 	self.mode = mode
 	self.center = center
@@ -122,7 +128,7 @@ function Cam:_step(dt: number)
 			end
 			w, h = hi.X - lo.X, hi.Y - lo.Y
 			mid = ((lo + hi) / 2):Lerp(Vector3.new(mp.X, mp.Y, 0), 0.4)
-			dist = math.clamp(math.max(w * 0.75, h * 1.35) + 16, 24, 54)
+			dist = math.clamp(math.max(w * 0.75, h * 1.35) + 14, 21, 52)
 		else
 			dist = math.clamp(math.max(w * 0.8, h * 1.45) + 20, 30, 72)
 		end
@@ -130,8 +136,13 @@ function Cam:_step(dt: number)
 		mid = mid:Lerp(Vector3.new(c.X, c.Y + 6, 0), 0.08)
 		target = Vector3.new(mid.X, mid.Y + 3, c.Z)
 	else
-		dist = 30
+		dist = 25
 		target = Vector3.new(mid.X, mid.Y + 4, c.Z)
+	end
+	local now = os.clock()
+	if now > (self.wideFrom or math.huge) and now < (self.wideTo or 0) and dist < 38 then
+		dist = 38
+		target += Vector3.new(0, 4, 0)
 	end
 	local fm = self.focusModel
 	if fm and os.clock() < (self.focusUntil or 0) then

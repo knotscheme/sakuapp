@@ -1,0 +1,275 @@
+{
+ "ClassName": "Folder",
+ "Children": [
+  {
+   "Name": "fx",
+   "ClassName": "Folder",
+   "Children": [
+    {
+     "Name": "RoseOuter",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://82637942105594",
+      "InitialSize": [
+       2.048684597015381,
+       1.9267582893371582,
+       0.2910478711128235
+      ],
+      "Size": [
+       2.048684597015381,
+       1.9267582893371582,
+       0.2910478711128235
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://99988587512823",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "RoseOuter"
+      },
+      "Off": {
+       "Vector3": [
+        -0.0381,
+        -0.0033,
+        0.0401
+       ]
+      }
+     }
+    },
+    {
+     "Name": "RoseMid",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://72972116581218",
+      "InitialSize": [
+       1.3949928283691406,
+       1.384558916091919,
+       0.4333416819572449
+      ],
+      "Size": [
+       1.3949928283691406,
+       1.384558916091919,
+       0.4333416819572449
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://99988587512823",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "RoseMid"
+      },
+      "Off": {
+       "Vector3": [
+        -0.004,
+        0.0396,
+        0.1867
+       ]
+      }
+     }
+    },
+    {
+     "Name": "RoseInner",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://102198187075152",
+      "InitialSize": [
+       0.7781394720077515,
+       0.7851693630218506,
+       0.8880000114440918
+      ],
+      "Size": [
+       0.7781394720077515,
+       0.7851693630218506,
+       0.8880000114440918
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://99988587512823",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "RoseInner"
+      },
+      "Off": {
+       "Vector3": [
+        0.0029,
+        -0.0011,
+        0.414
+       ]
+      }
+     }
+    },
+    {
+     "Name": "RoseLeaf",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://140447751391767",
+      "InitialSize": [
+       2.713003158569336,
+       2.737840175628662,
+       0.3256465196609497
+      ],
+      "Size": [
+       2.713003158569336,
+       2.737840175628662,
+       0.3256465196609497
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://99988587512823",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "RoseLeaf"
+      },
+      "Off": {
+       "Vector3": [
+        -0.0821,
+        0.0569,
+        -0.1472
+       ]
+      }
+     }
+    },
+    {
+     "Name": "Petal",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://112662821003694",
+      "InitialSize": [
+       0.9601012468338013,
+       0.7484185695648193,
+       0.23916547000408173
+      ],
+      "Size": [
+       0.9601012468338013,
+       0.7484185695648193,
+       0.23916547000408173
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://99988587512823",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "Petal"
+      },
+      "Off": {
+       "Vector3": [
+        0.5266,
+        -0.0006,
+        0.0896
+       ]
+      }
+     }
+    },
+    {
+     "Name": "Leaf",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://88402935591283",
+      "InitialSize": [
+       1,
+       0.6818857192993164,
+       0.3256465196609497
+      ],
+      "Size": [
+       1,
+       0.6818857192993164,
+       0.3256465196609497
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://99988587512823",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "Leaf"
+      },
+      "Off": {
+       "Vector3": [
+        0.5,
+        0.0,
+        -0.0272
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
