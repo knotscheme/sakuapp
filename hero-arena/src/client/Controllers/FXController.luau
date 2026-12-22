@@ -12,6 +12,7 @@ local CosmeticConfig = require(Shared:WaitForChild("Config"):WaitForChild("Cosme
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local Snd = require(Shared:WaitForChild("Snd"))
 local MoveFX = require(script.Parent:WaitForChild("MoveFX"))
+local RichFX = require(script.Parent:WaitForChild("RichFX"))
 local Pose = require(script.Parent:WaitForChild("Pose"))
 local RaidFX = require(script.Parent:WaitForChild("RaidFX"))
 local Style = require(script.Parent:WaitForChild("Style"))
@@ -229,6 +230,8 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 	if isUlt then
 		if mv.Fx == "beastUlt" then
 			MoveFX.roar(model, facing, delayT)
+		elseif MoveFX.ULTS[mv.Fx] then
+			MoveFX.ULTS[mv.Fx].pre(model, rootPos, facing, delayT)
 		else
 			MoveFX.charge(model, jc.Color, delayT)
 		end
@@ -239,7 +242,7 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 		task.delay(delayT * 0.5, function()
 			MoveFX.afterimage(model, Color3.fromRGB(120, 40, 200), Vector3.new(-facing * 2.5, 0, 0.6), isUlt and 0.6 or 0.32)
 		end)
-		if isUlt then
+		if isUlt and not MoveFX.ULTS[mv.Fx] then
 			for i = 1, 4 do
 				task.delay(delayT + i * 0.06, function()
 					MoveFX.afterimage(model, Color3.fromRGB(80 + i * 20, 20, 160), Vector3.new(facing * i * 1.5, 0, 0.4), 0.45)
@@ -271,13 +274,20 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 						local rm = { Startup = 0.05, Active = gap * 0.5, Recovery = gap * 0.6 }
 						Pose.play(model, n, rm.Startup, rm.Active, rm.Recovery)
 						local rr = MoveFX.RICH[n]
-						if rr then
+						local ud = MoveFX.ULTS[mv.Fx]
+						if ud then
+							ud.wave(model, b2, facing, hit.R, i)
+						end
+						if rr and (not ud or ud.melee) then
 							if rr.pre then
 								rr.pre(model, b2, facing, rm)
 							end
 							rr.hit(model, b2 + Vector3.new(3.2 * facing, 0.4, 1), b2, facing, 3, rm)
 						end
-						self:play("claw", 0.9 + i * 0.06, 0.7)
+						self:play((mv.Fx == "beastUlt" or elem == "shadow") and "claw" or (i % 2 == 0 and "punchSwing" or "swing"), 0.9 + i * 0.06, 0.7)
+						if ud then
+							self:play(({ flame = "fire", volt = "zap", magnet = "zap", rock = "boom" })[job] or "swing", 0.9 + i * 0.05, 0.5)
+						end
 						self.shake = math.max(self.shake, 0.15)
 						return
 					end
@@ -304,6 +314,8 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 				local c2 = b2 + Vector3.new(hit.X * facing, hit.Y, 1)
 				if mv.Fx == "beastUlt" then
 					MoveFX.beastFinish(model, c2, b2, facing, hit.R)
+				elseif MoveFX.ULTS[mv.Fx] then
+					MoveFX.ULTS[mv.Fx].fin(model, c2, b2, facing, hit.R)
 				elseif elem then
 					MoveFX.elem(elem, c2, b2, facing, hit.R, 3)
 				else
@@ -320,7 +332,7 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 			if mv.Dive then
 				-- 見た目は MoveFX.dive が ぜんぶ 出す
 			elseif rich then
-				rich.hit(model, c, base, facing, hit.R, mv)
+				rich.hit(model, c, base, facing, hit.R * (1 + boost * 0.4), mv)
 			elseif elem then
 				if not mv.Proj then
 					MoveFX.elem(elem, c, base, facing, hit.R * (1 + boost * 0.4), (mv.Heavy and 1.5 or 1) * (1 + boost))
@@ -523,14 +535,16 @@ function FX:hit(info: any, isMe: boolean)
 	local color = jc and jc.Color or Color3.new(1, 1, 1)
 	burst(pos, heavy and rgb(255, 230, 90) or color, heavy and 40 or 18, heavy and 60 or 35, heavy and 1.6 or 1)
 	-- ほしがたの 光（作りこんだ わざは MoveFX.hit が 出す）
-	local rich = info.fx ~= nil and (MoveFX.RICH[info.fx] ~= nil or info.fx == "beastUlt")
+	local rich = MoveFX.IMPACT(info.job, pos, heavy, info.dir)
 	local flash = part(Vector3.new(0.2, 3, 3), CFrame.new(pos + Vector3.new(0, 0, 1)) * CFrame.Angles(0, math.rad(90), 0), Color3.new(1, 1, 1), Enum.PartType.Cylinder)
-	flash.Transparency = rich and 1 or 0.1
+	flash.Transparency = (rich or info.job == "beast") and 1 or 0.1
 	flash.Parent = self.folder
 	TweenService:Create(flash, TweenInfo.new(0.16), { Size = Vector3.new(0.2, heavy and 9 or 5, heavy and 9 or 5), Transparency = 1 }):Play()
 	Debris:AddItem(flash, 0.3)
 	local hj = JobConfig.get(info.job)
-	MoveFX.hit(hj and hj.Elem or info.job, pos, heavy, info.dir)
+	if not rich then
+		MoveFX.hit(hj and hj.Elem or info.job, pos, heavy, info.dir)
+	end
 	if info.skin then
 		self:hitSkin(info.skin, pos, heavy)
 	end
@@ -542,7 +556,7 @@ function FX:hit(info: any, isMe: boolean)
 	elseif info.pct then
 		self:pctPop(pos, info.pct, heavy, info.num)
 	end
-	if info.fx == "fireball" then
+	if info.fx and MoveFX.base(info.fx) == "fireball" then
 		self:play("fireHit")
 	else
 		self:play(heavy and "heavy" or "hit", 0.95 + math.random() * 0.15)
@@ -1019,7 +1033,8 @@ function FX:proj(info: any)
 			l.Color = color
 			l.Range = 10
 			l.Parent = p
-			self.projs[info.id] = { part = p, vel = info.vel, ends = os.clock() + info.life + 0.3 }
+			self.projs[info.id] = { part = p, vel = info.vel, ends = os.clock() + info.life + 0.3, job = info.job, r = info.r }
+			RichFX.proj(info.job, p, info)
 			return
 		end
 		local fire = Instance.new("Fire")
@@ -1032,12 +1047,15 @@ function FX:proj(info: any)
 		light.Color = color
 		light.Range = 12
 		light.Parent = p
-		self.projs[info.id] = { part = p, vel = info.vel, ends = os.clock() + info.life + 0.3 }
+		self.projs[info.id] = { part = p, vel = info.vel, ends = os.clock() + info.life + 0.3, job = info.job, r = info.r }
+		RichFX.proj(info.job, p, info)
 	else
 		local pr = self.projs[info.id]
 		if pr then
 			self.projs[info.id] = nil
-			burst(pr.part.Position, rgb(255, 160, 50), 14, 30, 1.2)
+			if not RichFX.projEnd(pr.job, pr.part.Position, pr.r) then
+				burst(pr.part.Position, rgb(255, 160, 50), 14, 30, 1.2)
+			end
 			pr.part:Destroy()
 		end
 	end

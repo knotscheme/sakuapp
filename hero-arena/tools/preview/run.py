@@ -1,12 +1,13 @@
 """わざの 動きと エフェクトを クラウドで 動かして 記録する（公開中の版は かえない）。
-使い方: python3 tools/preview/run.py 出力フォルダ 名前 ジョブ 高さ キー,キー,…   （VER= 版の番号）"""
+使い方: python3 tools/preview/run.py 出力フォルダ 名前:ジョブ:高さ:キー,キー …   （VER= 版の番号。いくつも まとめて とれる）"""
 import json, os, subprocess, sys, time, urllib.error, urllib.request
 U, P = '10791368739', '96417185238415'
-out, name, job, air, keys = sys.argv[1:6]
+out, items = sys.argv[1], [a.split(':') for a in sys.argv[2:]]
+name = items[0][0]
 here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.join(here, '..', '..')
 src = open(os.path.join(here, 'capture.luau'), encoding='utf-8').read()
-src = src.replace('__JOB, __SEQ, __AIR', json.dumps(job) + ', {' + ','.join(json.dumps(k) for k in keys.split(',')) + '}, ' + air)
+src = src.replace('__LIST', '{' + ', '.join('{ %s, {%s}, %s }' % (json.dumps(j), ','.join(json.dumps(k) for k in ks.split(',')), air) for _, j, air, ks in items) + '}')
 tmp = os.path.join(out, name + '.cap.luau'); open(tmp, 'w', encoding='utf-8').write(src)
 s = subprocess.check_output([sys.executable, os.path.join(root, 'tests', 'client_bundle.py'), tmp], text=True, encoding='utf-8')
 def req(m, url, body=None):
@@ -23,6 +24,7 @@ path = t['path']
 while t.get('state') not in ('COMPLETE', 'FAILED', 'CANCELLED'):
     time.sleep(2); t = req('GET', path + '?view=BASIC')
 if t['state'] != 'COMPLETE': sys.exit(name + ' ' + json.dumps(t.get('error')))
-d = ''.join(t['output']['results']); j = json.loads(d)
-open(os.path.join(out, name + '.json'), 'w').write(d)
-print(name, len(j['frames']), 'frames dt %.4f' % j['dt'], len(d) // 1000, 'KB errs', j['errs'][:3])
+for (n, *_), j in zip(items, json.loads(''.join(t['output']['results']))):
+    d = json.dumps(j, separators=(',', ':'))
+    open(os.path.join(out, n + '.json'), 'w').write(d)
+    print(n, len(j['frames']), 'frames dt %.4f' % j['dt'], len(d) // 1000, 'KB errs', j['errs'][:3])

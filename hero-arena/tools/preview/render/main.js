@@ -6,7 +6,7 @@ import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 window.setup=(W,H,D,bloom)=>{
  const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(W,H);document.body.appendChild(R.domElement);
- R.shadowMap.enabled=true;
+ R.shadowMap.enabled=bloom;
  const sc=new THREE.Scene();sc.background=new THREE.Color(0x26344f);sc.fog=new THREE.Fog(0x26344f,40,90);
  const cam=new THREE.PerspectiveCamera(50,W/H,.1,300);
  sc.add(new THREE.HemisphereLight(0xcfe0ff,0x40506a,1.7));
@@ -22,10 +22,11 @@ window.setup=(W,H,D,bloom)=>{
  const G={w:wedge,Ball:new THREE.SphereGeometry(.5,18,12),Cylinder:cyl,Block:new THREE.BoxGeometry(1,1,1),m:new RoundedBoxGeometry(1,1,1,2,.16)};
  const M={};const get=id=>{if(M[id])return M[id];const p=D.parts[id-1]||D.parts[id];const neon=p[2]=='Neon'||p[2]=='ForceField';const ff=p[2]=='ForceField';
   const col=p[0]==2&&!neon?'d9a25f':(p[0]==1&&!neon&&p[1]=='m'?'5b6f96':p[3]);
-  const mat=neon?new THREE.MeshBasicMaterial({color:'#'+col,transparent:true,side:2}):new THREE.MeshStandardMaterial({color:'#'+col,transparent:true,roughness:.7,side:2});
+  const mat=neon?new THREE.MeshBasicMaterial({color:'#'+col,transparent:true,side:2}):new (bloom?THREE.MeshStandardMaterial:THREE.MeshLambertMaterial)({color:'#'+col,transparent:true,side:2,...(bloom?{roughness:.7}:{})});
   const m=new THREE.Mesh(G[p[1]]||G.Block,mat);m.matrixAutoUpdate=false;m.castShadow=p[0]>0;m.neon=neon;m.ff=ff;m.who=p[0];m.nm=p[4];sc.add(m);return M[id]=m};
  const trailG=new THREE.Group();sc.add(trailG);
  let comp=null;if(bloom){comp=new EffectComposer(R);comp.addPass(new RenderPass(sc,cam));comp.addPass(new UnrealBloomPass(new THREE.Vector2(W/2,H/2),.45,.4,.92));comp.addPass(new OutputPass())}
+  const beamG=new THREE.Group();sc.add(beamG);
  window.D=D;let cx=null,cy=3;
  window.frame=(i,fixed)=>{const F=D.frames[i];for(const k in M)M[k].visible=false;
   let ax=0,ay=0,vx=0,vy=0;
@@ -36,9 +37,12 @@ window.setup=(W,H,D,bloom)=>{
   const names=[...new Set(D.frames.slice(Math.max(0,i-20),i+1).flatMap(f=>(f.tr.length?f.tr:[]).map(t=>t[0])))];
   for(const n of names){const P=[],C=[];const pts=[];for(let j=Math.max(0,i-24);j<=i;j++){const f=D.frames[j];const t=(f.tr.find?f.tr:[]).find(t=>t[0]==n);if(!t)continue;const age=(F.t-f.t)/t[7];if(age<=1)pts.push([t,age])}
    for(let j=1;j<pts.length;j++){const [a,u]=pts[j-1],[b,v]=pts[j];const e=(t,u)=>{const w=1-.9*u;const m=[1,2,3].map(k=>(t[k]+t[k+3])/2);return[[1,2,3].map((k,z)=>m[z]+(t[k]-m[z])*w),[1,2,3].map((k,z)=>m[z]+(t[k+3]-m[z])*w)]};
-    const [a0,a1]=e(a,u),[b0,b1]=e(b,v);P.push(...a0,...a1,...b1,...a0,...b1,...b0);const k=u=>{const z=(1-u)*.9;const w=Math.max(0,1-u/.3);return[z*(.2+.8*w),z*(.75+.25*w),z]};const A=k(u),B=k(v);C.push(...A,...A,...B,...A,...B,...B)}
+    const [a0,a1]=e(a,u),[b0,b1]=e(b,v);P.push(...a0,...a1,...b1,...a0,...b1,...b0);const k=u=>{const z=(1-u)*.9;const w=Math.max(0,1-u/.3);return[1,3,5].map(i=>{const q=parseInt((pts[0][0][8]||'38e6ff').substr(i-1,2),16)/255;return z*(q*(1-w)+w)})};const A=k(u),B=k(v);C.push(...A,...A,...B,...A,...B,...B)}
    if(!P.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
    const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,side:2}));m.frustumCulled=false;trailG.add(m)}
+  while(beamG.children.length){const o=beamG.children.pop();o.geometry.dispose();o.material.dispose()}
+  for(const b of F.bm||[]){const A=new THREE.Vector3(b[0],b[1],b[2]+b[10]),B=new THREE.Vector3(b[3],b[4],b[5]+b[10]);const L=A.distanceTo(B);if(L<.05)continue;
+   const m=new THREE.Mesh(new THREE.PlaneGeometry(b[6],L),new THREE.MeshBasicMaterial({color:'#'+b[8],transparent:true,opacity:1-b[9],side:2,depthWrite:false}));m.position.copy(A).lerp(B,.5);m.rotation.z=Math.atan2(B.y-A.y,B.x-A.x)-Math.PI/2;beamG.add(m)}
   const tx=ax+Math.max(-4,Math.min(4,(vx-ax)/2)),ty=Math.max(3.4,ay*.8+1);
   cx=cx==null||fixed?tx:cx+(tx-cx)*.12;cy=fixed?ty:cy+(ty-cy)*.12;
   cam.position.set(cx,cy+1.4,window.dist||17);cam.lookAt(cx,cy-.1,0);

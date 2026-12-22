@@ -49,6 +49,11 @@ for _, j in JobConfig.List do
 end
 -- 急降下：タイプごとの 変身（出る・ついてくる・着地で きえる）
 try("dive transforms", function()
+	-- 前の テストで 全部の わざを いっぺんに 出した ぶんが きえるのを まつ（時間を はかる テストなので）
+	for _ = 1, 40 do
+		if #fx.folder:GetChildren() < 60 then break end
+		task.wait(0.1)
+	end
 	local floor = Instance.new("Part")
 	floor.Anchored = true; floor.Size = Vector3.new(200, 2, 20); floor.CFrame = CFrame.new(3000, 100, 0); floor.Parent = workspace
 	for i, j in JobConfig.List do

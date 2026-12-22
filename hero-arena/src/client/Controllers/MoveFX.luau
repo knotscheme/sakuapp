@@ -1242,7 +1242,7 @@ local DEEP = rgb(30, 90, 255)
 
 -- 三日月の 斬撃：a0 → a1（度）へ いっきに 走って、はしから 細く きえる
 --  rx, ry … だ円の 大きさ、tilt … かたむき、w … いちばん 太い ところ
-local function crescent(c: Vector3, rx: number, ry: number, tilt: number, a0: number, a1: number, w: number, color: Color3, sweep: number, t: number)
+local function crescent(c: Vector3, rx: number, ry: number, tilt: number, a0: number, a1: number, w: number, color: Color3, sweep: number, t: number, coreCol: Color3?)
 	local N = math.clamp(math.floor(math.max(rx, ry) * math.abs(a1 - a0) / 55), 12, 22)
 	local rot = CFrame.new(c) * CFrame.Angles(0, 0, math.rad(tilt))
 	local function at(u: number): Vector3
@@ -1261,7 +1261,7 @@ local function crescent(c: Vector3, rx: number, ry: number, tilt: number, a0: nu
 			local glow = part(Vector3.new(len, fat, 0.12), cf, color)
 			glow.Transparency = 0.35
 			fade(glow, life, { Size = Vector3.new(len, fat * 0.15, 0.12) }, Enum.EasingStyle.Cubic)
-			local core = part(Vector3.new(len, fat * 0.42, 0.16), cf + Vector3.new(0, 0, 0.1), WHITE)
+			local core = part(Vector3.new(len, fat * 0.42, 0.16), cf + Vector3.new(0, 0, 0.1), coreCol or WHITE)
 			fade(core, life * 0.75, { Size = Vector3.new(len, 0.02, 0.16) }, Enum.EasingStyle.Cubic)
 		end)
 	end
@@ -1278,7 +1278,7 @@ local function clawArc(c: Vector3, r: number, tilt: number, a0: number, a1: numb
 end
 
 -- 手足に ついてくる 光の おび
-local function limbTrail(model: Model?, limb: string, half: number, tip: Vector3, color: Color3, dur: number, life: number, wait: number?)
+local function limbTrail(model: Model?, limb: string, half: number, tip: Vector3, color: Color3, dur: number, life: number, wait: number?, deep: Color3?)
 	local p = model and model:FindFirstChild(limb) :: BasePart?
 	if not p then
 		return
@@ -1291,7 +1291,7 @@ local function limbTrail(model: Model?, limb: string, half: number, tip: Vector3
 	local tr = Instance.new("Trail")
 	tr.Attachment0 = a0
 	tr.Attachment1 = a1
-	tr.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, WHITE), ColorSequenceKeypoint.new(0.3, color), ColorSequenceKeypoint.new(1, DEEP) })
+	tr.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, WHITE), ColorSequenceKeypoint.new(0.3, color), ColorSequenceKeypoint.new(1, deep or DEEP) })
 	tr.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(1, 1) })
 	tr.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.1) })
 	tr.LightEmission = 1
@@ -1673,5 +1673,11 @@ function MoveFX.hit(job: string?, pos: Vector3, heavy: boolean, dir: Vector3?)
 		ELEM[job](pos, pos, 1, heavy and 2.4 or 1.6, heavy and 1.2 or 0.7)
 	end
 end
+
+-- RichFX（ほかの 10タイプ）が つかう 部品
+MoveFX._h = {
+	part = part, fade = fade, disc = disc, sparks = sparks, fireBurst = fireBurst, bolt = bolt, speedLines = speedLines, chunks = chunks, wedge = wedge,
+	crescent = crescent, limbTrail = limbTrail, floorAt = floorAt, dust = dust, halo = halo, impactStar = impactStar, HAND = HAND, FOOT = FOOT, DIVE = DIVE,
+}
 
 return MoveFX

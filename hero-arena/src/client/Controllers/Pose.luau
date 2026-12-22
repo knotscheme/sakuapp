@@ -5,6 +5,7 @@
 local RunService = game:GetService("RunService")
 
 local PoseKeys = require(script.Parent:WaitForChild("PoseKeys"))
+local PoseTypes = require(script.Parent:WaitForChild("PoseTypes"))
 
 local Pose = {}
 
@@ -549,11 +550,18 @@ local SPRING: { [string]: { number } } = {
 	RA = { 42, 0.7 },
 	LA = { 42, 0.7 },
 	DROP = { 50, 0.75 }, -- こしの しずみ（たかさ）
+	SR = { 62, 0.7 }, -- 手足の のび
+	SL = { 62, 0.7 },
+	SF = { 62, 0.7 },
 }
 
 for name, km in PoseKeys.moves do
 	M[name] = km :: any;
 	(km :: any).contact = PoseKeys.contact[name]
+end
+for name, km in PoseTypes.moves do
+	M[name] = km :: any;
+	(km :: any).contact = PoseTypes.contact[name]
 end
 
 type Joint = { inst: Instance, r6: boolean, left: boolean }
@@ -644,6 +652,7 @@ type Run = {
 	tracks: any?, -- 作りこんだ 動き（PoseKeys）の 関節ごとの キー
 	legs: any?, -- 足の 長さ
 	contact: number?, -- 当たる 形の キー
+	feel: { number }?, -- { バネの 速さ, しなり }（タイプごと）
 	landFrom: number?, -- ヒットストップの はじめに 当たる 形へ 一気に うごく（もとの 時間）
 	pausedAt: number?,
 	from: CFrame?, -- 前の わざの 体の 回転（きゅうに もどらない ように）
@@ -673,7 +682,9 @@ local function initSprings(js: { [string]: Joint }, old: Run?): { [string]: Spr 
 			sp[key] = { p = p, v = { 0, 0, 0 } }
 		end
 	end
-	sp.DROP = (old and old.sp.DROP) or { p = { 0, 0, 0 }, v = { 0, 0, 0 } }
+	for _, k in { "DROP", "SR", "SL", "SF" } do
+		sp[k] = (old and old.sp[k]) or { p = { 0, 0, 0 }, v = { 0, 0, 0 } }
+	end
 	return sp
 end
 
@@ -995,13 +1006,17 @@ local function stepKeyed(char: Model, r: Run, now: number)
 	-- ばね：わざの さいちゅうは ピタッと、あとは やわらかく おくれて つく
 	T.DROP = { mvp[1], mvp[2], plant }
 	local tight = landing and 3 or (u < 2 and 1.7 or 1.05)
+	local fs, fz = r.feel and r.feel[1] or 1, r.feel and r.feel[2]
+	if u < 2 then
+		fs = math.max(fs, 1.1) -- 当てる ところまでは おくれない（ゆれるのは あと）
+	end
 	if dt > 0 then
 		local d = math.min(dt, 0.1)
 		local n = math.max(1, math.ceil(d * 480))
 		local h = d / n
 		for key, sp in r.sp do
 			local cfg = SPRING[key] or SPRING.RS
-			local om, z = cfg[1] * tight, math.max(cfg[2], 0.7)
+			local om, z = cfg[1] * tight * fs, u < 1 and math.max(cfg[2], 0.7) or (fz or math.max(cfg[2], 0.7))
 			local tg = T[key] or { 0, 0, 0 }
 			for _ = 1, n do
 				for i = 1, 3 do
@@ -1048,6 +1063,13 @@ local function stepKeyed(char: Model, r: Run, now: number)
 		local cf = rotOf(j, r.sp[key].p)
 		if key == "RT" then
 			cf = CFrame.new(0, pd[2] - drop, -pd[1] + sx) * whole * cf
+		else
+			-- のびる 手足（スライムの うで など）
+			local sk = (key == "RW" and "SR") or (key == "LW" and "SL") or ((key == "RA" or key == "LA") and "SF")
+			local st = sk and r.sp[sk].p[1] or 0
+			if st > 0.02 then
+				cf = CFrame.new(0, -st, 0) * cf
+			end
 		end
 		pcall(function()
 			local inst = j.inst :: any
@@ -1214,6 +1236,7 @@ local function start(char: Model, mv: Move, s: number, a: number, h: number, seq
 		tremble = tremble or (mv :: any).tremble,
 		tracks = (not seq and (mv :: any).keys) and tracksOf(mv) or nil,
 		contact = (mv :: any).contact,
+		feel = (mv :: any).feel,
 		legs = (mv :: any).keys and legsOf(char) or nil,
 		from = old and old.whole or nil,
 	}
@@ -1238,7 +1261,7 @@ local RUSH: { [string]: { string } } = {
 	beastUlt = { "beast1", "beast2", "beastSpin", "beast1", "beastUp" },
 }
 function Pose.rush(fx: string): { string }?
-	return RUSH[fx]
+	return RUSH[fx] or PoseTypes.rush[fx]
 end
 
 -- やられ：当たった 場所（relY … こしからの 高さ）・飛ぶ むきで えらぶ
@@ -1277,7 +1300,7 @@ end
 
 -- 当たった ときに 止まる 長さ
 function Pose.stopOf(fx: string?, heavy: boolean): number
-	return (fx and PoseKeys.stop[fx]) or (heavy and 0.09 or 0.05)
+	return (fx and (PoseKeys.stop[fx] or PoseTypes.stop[fx])) or (heavy and 0.09 or 0.05)
 end
 
 -- 奥義の しめ（なければ その 奥義の うごき）

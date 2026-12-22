@@ -12,7 +12,9 @@ local FX, Pose, MoveFX = __req("FXController"), __req("Pose"), __req("MoveFX")
 local errs = {}
 game:GetService("LogService").MessageOut:Connect(function(m, t) if t == Enum.MessageType.MessageError or t == Enum.MessageType.MessageWarning then table.insert(errs, m) end end)
 local fx = FX.new()
-local JOB, SEQ, AIR = __JOB, __SEQ, __AIR
+local LIST = __LIST -- { { ジョブ, { キー }, 高さ } }
+local function capture(JOB, SEQ, AIR)
+errs = {}
 local O = Vector3.new(0, 500, 0)
 local floor = Instance.new("Part"); floor.Anchored = true; floor.Size = Vector3.new(120, 4, 30); floor.CFrame = CFrame.new(O - Vector3.new(0, 2, 0)); floor.Parent = workspace
 local function mk(job, x, f, y)
@@ -28,7 +30,9 @@ local function mk(job, x, f, y)
 end
 local A = mk(JOB, -3, 1, AIR)
 local GAP = ({ special = 5, ult = 6.5 })[SEQ[1]] or 2.6
-if #SEQ > 1 and SEQ[1] == "special" then GAP = 4.5 end
+if JOB == "slime" and (SEQ[1] == "attack" or SEQ[1] == "side") then GAP = 3.8 end
+if (JobConfig.move(JOB, SEQ[1]) or {}).Proj then GAP = 9 end
+if JOB == "magnet" or JOB == "plant" or JOB == "slime" then if SEQ[1] == "special" or SEQ[1] == "special2" then GAP = 7 end end
 local V = mk(nil, GAP, -1, 0)
 -- クラウドでは 関節の Transform が 部品の いちに 出ない。骨の つながりを じぶんで 計算して おく
 local rigs = {}
@@ -71,10 +75,20 @@ local function rig(m)
 		if d:IsA("WeldConstraint") or d:IsA("Weld") then d.Enabled = false end
 		if d:IsA("BasePart") then d.Anchored = true end
 	end
-	rigs[m] = { order = order, rigid = rigid }
+	rigs[m] = { order = order, rigid = rigid, known = {} }
+	for _, d in m:GetDescendants() do if d:IsA("WeldConstraint") then rigs[m].known[d] = true end end
 end
 rig(A); rig(V)
 local function fk(m)
+	-- わざの とちゅうで くっついた 部品（スライムの こぶし など）
+	for _, w in m:GetDescendants() do
+		if w:IsA("WeldConstraint") and not rigs[m].known[w] and w.Part0 and w.Part1 then
+			rigs[m].known[w] = true
+			table.insert(rigs[m].rigid, { p = w.Part1, b = w.Part0, o = w.Part0.CFrame:ToObjectSpace(w.Part1.CFrame) })
+			w.Part1.Anchored = true
+			w.Enabled = false
+		end
+	end
 	for _, j in rigs[m].order do j.b.CFrame = j.a.CFrame * j.c0 * j.j.Transform * j.c1:Inverse() end
 	for _, r in rigs[m].rigid do r.p.CFrame = r.b.CFrame * r.o end
 end
@@ -82,7 +96,7 @@ local ids, parts, n = {}, {}, 0
 local frames = {}
 local function r3(v) return math.floor(v * 100 + 0.5) / 100 end
 local function rec(t)
-	local fr = { t = r3(t), p = {}, tr = {} }
+	local fr = { t = r3(t), p = {}, tr = {}, bm = {} }
 	local function add(p, who)
 		if p.Transparency >= 0.99 or p.Position.Magnitude > 700 or p.Name == "HumanoidRootPart" then return end
 		local id = ids[p]
@@ -98,9 +112,13 @@ local function rec(t)
 	end
 	for _, d in A:GetDescendants() do
 		if d:IsA("BasePart") then add(d, 1) end
+		if d:IsA("Beam") and d.Attachment0 and d.Attachment1 then
+			local a, b = d.Attachment0.WorldPosition, d.Attachment1.WorldPosition
+			table.insert(fr.bm, { r3(a.X), r3(a.Y - 500), r3(a.Z), r3(b.X), r3(b.Y - 500), r3(b.Z), d.Width0, d.Width1, d.Color.Keypoints[1].Value:ToHex(), d.Transparency.Keypoints[1].Value, d.ZOffset })
+		end
 		if d:IsA("Trail") and d.Enabled then
 			local a, b = d.Attachment0.WorldPosition, d.Attachment1.WorldPosition
-			table.insert(fr.tr, { d.Parent.Name, r3(a.X), r3(a.Y - 500), r3(a.Z), r3(b.X), r3(b.Y - 500), r3(b.Z), d.Lifetime })
+			table.insert(fr.tr, { d.Parent.Name, r3(a.X), r3(a.Y - 500), r3(a.Z), r3(b.X), r3(b.Y - 500), r3(b.Z), d.Lifetime, d.Color.Keypoints[2].Value:ToHex() })
 		end
 	end
 	for _, d in V:GetDescendants() do if d:IsA("BasePart") then add(d, 2) end end
@@ -155,6 +173,32 @@ while true do
 		if AIR == 0 and vel.X > 0 and bx > ax and bx - ax < 2.8 then vel = Vector3.new(0, vel.Y, 0) end
 		vvel = move(V, vvel, dt)
 	end
+	-- とび道具
+	if cur and cur.mv.Proj and not cur.shot and now - cur.t0 >= cur.mv.Startup then
+		cur.shot = true
+		local pj = cur.mv.Proj
+		cur.pp = A.HumanoidRootPart.Position + Vector3.new(2.5, 0.8, 0)
+		cur.pv = Vector3.new(pj.Speed, 0, 0)
+		cur.pe = now + pj.Life
+		fx:proj({ kind = "spawn", id = idx, pos = cur.pp, vel = cur.pv, life = pj.Life, r = pj.Radius, job = JOB, fx = cur.mv.Fx })
+		cur.pid = idx
+	end
+	for _, q in plan do
+		if q.pv and not q.over then
+			q.pp += q.pv * dt
+			local hitV = (q.pp - V.HumanoidRootPart.Position).Magnitude < q.mv.Proj.Radius + 1.8
+			if hitV or now > q.pe then
+				q.over = true
+				fx:proj({ kind = "end", id = q.pid, pos = q.pp })
+				if hitV then
+					local dir = Combat.dir(q.mv.Angle, 1)
+					fx:hit({ pos = V.HumanoidRootPart.Position, job = JOB, heavy = q.mv.Heavy == true, fx = q.mv.Fx, power = 60, dir = dir }, false)
+					Pose.hurt(V, 0.5, dir, 60, 0.06)
+					vvel = #SEQ > 1 and Vector3.new(4, 8, 0) or dir * 40
+				end
+			end
+		end
+	end
 	if cur and cur.mv.Hit then
 		local mv = cur.mv
 		local at = now - cur.t0 - (cur.held or 0)
@@ -188,7 +232,20 @@ while true do
 	rec(now - t00)
 	if t > T + 0.35 then break end
 end
-local out = HttpService:JSONEncode({ parts = parts, frames = frames, errs = errs, dt = (os.clock() - t00) / #frames })
+local dt1 = (os.clock() - t00) / #frames
+A:Destroy(); V:Destroy(); floor:Destroy()
+return { parts = parts, frames = frames, errs = errs, dt = dt1 }
+end
+local all = {}
+for i, c in LIST do
+	if i > 1 then
+		task.wait(0.7)
+		fx.folder:ClearAllChildren()
+		fx.projs = {}
+	end
+	all[i] = capture(c[1], c[2], c[3])
+end
+local out = HttpService:JSONEncode(all)
 local res = {}
 for i = 1, #out, 200000 do table.insert(res, out:sub(i, i + 199999)) end
 return table.unpack(res)
