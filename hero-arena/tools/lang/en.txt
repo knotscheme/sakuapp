@@ -772,3 +772,46 @@ OKを押すとロビーにもどります || Press OK to go back to the lobby
 待っています… || Waiting…
 ぬける || Leave
 画面のゆれ || Screen shake
+攻撃を当てると、相手の%がたまる || Land hits to raise your foe's %
+%が高いほど、遠くまでふっとぶ || The higher the %, the farther they fly
+自分の%も見ておこう（画面下のカード） || Keep an eye on your own % (cards at the bottom)
+ステージの外までふっとばせばKO！ || Knock them off the stage for a KO!
+ストック（●）がなくなるとアウト。最後まで残れば勝ち || Out of stocks (●) means you're out. Last one standing wins
+落ちたら空中ジャンプ＋上わざでステージに戻ろう || If you fall, air jump + up move to get back
+基本の操作 || Basic controls
+左スティック … 移動 || Left stick … Move
+ジャンプ（空中でもう1回とべる） || Jump (once more in the air)
+攻撃 … 連打で3段コンボ || Attack … tap for a 3-hit combo
+必殺 … キャラごとの技（連打で3段） || Special … each mutant's own move (3 steps)
+スティックを上にたおして攻撃・必殺 … 上わざ・復帰 || Stick up + attack/special … up move / recovery
+スマッシュ攻撃 || Smash attack
+スティックを横にピッとはじいて… || Flick the stick sideways…
+すぐ攻撃ボタン！ → スマッシュ || …then hit Attack right away → Smash!
+ふつうの攻撃より強くふっとばす。%が高い相手にトドメ！ || Launches harder than normal attacks. Finish off foes with high %!
+ダッシュ || Dash
+スティックを同じ向きに2回はじくとダッシュ || Flick the stick twice the same way to dash
+走っている間はスタミナを使う || Dashing uses stamina
+スタミナは少し待つと回復する || Stamina refills after a short rest
+奥義ゲージ || Ultimate gauge
+攻撃を当てる・当てられるとゲージがたまる || Hitting and getting hit fills the gauge
+MAXになると奥義ボタンが光る || At MAX the Ultimate button glows
+押すと時間が止まって大技！一発逆転を狙おう || Press it to freeze time and unleash a huge move. Turn the match around!
+必殺ボタン長押しでタメ攻撃（一部のキャラ） || Hold Special for a charge attack (some mutants)
+A / D … 移動　S … 足場を下りる || A / D … Move　S … Drop through platforms
+Space / W … ジャンプ（空中でもう1回） || Space / W … Jump (once more in the air)
+J・左クリック … 攻撃（連打で3段） || J / Left click … Attack (3-hit combo)
+K・右クリック … 必殺（連打で3段） || K / Right click … Special (3 steps)
+W を押しながら攻撃・必殺 … 上わざ・復帰 || Hold W + attack/special … up move / recovery
+A / D をトンと短く押して… || Tap A / D quickly…
+すぐ J！ → スマッシュ || …then J right away → Smash!
+A / D を2回すばやく押すとダッシュ || Double-tap A / D to dash
+MAXになったら L / Q で奥義！ || At MAX, press L / Q for your Ultimate!
+時間が止まって大技！一発逆転を狙おう || Time freezes for a huge move. Turn the match around!
+K を長押しでタメ攻撃（一部のキャラ） || Hold K for a charge attack (some mutants)
+遊びかたのながれ || What to do
+① 「すぐ遊ぶ」や部屋で対戦 → コインとランクポイント || ① Battle via Quick Play or rooms → coins and rank points
+② ストーリーで新しいミュータントを仲間に || ② Unlock new mutants in Story
+③ 左のクエストを達成してボーナスコイン || ③ Clear quests (left side) for bonus coins
+④ レイドやスライム・ラッシュでメダルとコイン || ④ Raids and Slime Rush give medals and coins
+⑤ コインでガチャ、ショップで見た目をきせかえ || ⑤ Spend coins on gacha and shop cosmetics
+◀ もどる || ◀ Back

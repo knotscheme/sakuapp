@@ -1846,42 +1846,162 @@ end
 
 ----------------------------------------------------------------- あそびかた
 function UI:_buildTutorial()
-	local win, body, close = Style.window(self.gui, "遊び方", 700, 390)
+	local win, body, close = Style.window(self.gui, "遊び方", 760, 450, Art.UI.ic.help)
 	self.tutWin = win
-	local ctrl
+	local IC = Art.UI.ic
+	-- 1ページ = 絵 ＋ 見出し ＋ 「アイコン｜せつめい」の 行
+	local pages
 	if TOUCH then
-		ctrl = "左のスティックで移動\nジャンプボタンでジャンプ（空中でもう1回）\n攻撃／必殺ボタン（連打で3段）\nスティックを横にはじいて すぐ攻撃でスマッシュ！\n同じ向きに2回はじくとダッシュ（スタミナを使う）\nスティックを上にたおしながら押すと上わざ・復帰\n必殺ボタンを長押し … タメ攻撃（フレイム・ロック・シャドウ・ボルト）"
+		pages = {
+			{ img = Art.UI.tutorial[1], head = "当てて%をためろ！", rows = {
+				{ Art.Icon.attack, "攻撃を当てると、相手の%がたまる" },
+				{ IC.ko, "%が高いほど、遠くまでふっとぶ" },
+				{ IC.warn, "自分の%も見ておこう（画面下のカード）" },
+			} },
+			{ img = Art.UI.tutorial[2], head = "場外へふっとばせ！", rows = {
+				{ IC.ko, "ステージの外までふっとばせばKO！" },
+				{ IC.flag, "ストック（●）がなくなるとアウト。最後まで残れば勝ち" },
+				{ Art.Icon.jump, "落ちたら空中ジャンプ＋上わざでステージに戻ろう" },
+			} },
+			{ img = Art.Icon.attack, fit = true, head = "基本の操作", rows = {
+				{ IC.pad, "左スティック … 移動" },
+				{ Art.Icon.jump, "ジャンプ（空中でもう1回とべる）" },
+				{ Art.Icon.attack, "攻撃 … 連打で3段コンボ" },
+				{ Art.Icon.special, "必殺 … キャラごとの技（連打で3段）" },
+				{ IC.right, "スティックを上にたおして攻撃・必殺 … 上わざ・復帰" },
+			} },
+			{ img = Art.UI.tutorial[1], head = "スマッシュ攻撃", rows = {
+				{ IC.right, "スティックを横にピッとはじいて…" },
+				{ Art.Icon.attack, "すぐ攻撃ボタン！ → スマッシュ" },
+				{ IC.ko, "ふつうの攻撃より強くふっとばす。%が高い相手にトドメ！" },
+			} },
+			{ img = Art.UI.tutorial[2], head = "ダッシュ", rows = {
+				{ IC.right, "スティックを同じ向きに2回はじくとダッシュ" },
+				{ IC.stopwatch, "走っている間はスタミナを使う" },
+				{ IC.wait, "スタミナは少し待つと回復する" },
+			} },
+			{ img = Art.UI.tutorial[3], head = "奥義ゲージ", rows = {
+				{ Art.Icon.burst, "攻撃を当てる・当てられるとゲージがたまる" },
+				{ IC.star, "MAXになると奥義ボタンが光る" },
+				{ Art.Icon.burst, "押すと時間が止まって大技！一発逆転を狙おう" },
+				{ Art.Icon.special, "必殺ボタン長押しでタメ攻撃（一部のキャラ）" },
+			} },
+		}
 	else
-		ctrl = "A / D … 移動　Space … ジャンプ\nJ・左クリック … 攻撃（連打で3段）\nA/D をはじいてすぐ J … スマッシュ\nK・右クリック … 必殺（長押しでタメ攻撃）\nW を押しながら … 上わざ・復帰\nS … 足場を下りる"
+		pages = {
+			{ img = Art.UI.tutorial[1], head = "当てて%をためろ！", rows = {
+				{ Art.Icon.attack, "攻撃を当てると、相手の%がたまる" },
+				{ IC.ko, "%が高いほど、遠くまでふっとぶ" },
+				{ IC.warn, "自分の%も見ておこう（画面下のカード）" },
+			} },
+			{ img = Art.UI.tutorial[2], head = "場外へふっとばせ！", rows = {
+				{ IC.ko, "ステージの外までふっとばせばKO！" },
+				{ IC.flag, "ストック（●）がなくなるとアウト。最後まで残れば勝ち" },
+				{ Art.Icon.jump, "落ちたら空中ジャンプ＋上わざでステージに戻ろう" },
+			} },
+			{ img = Art.Icon.attack, fit = true, head = "基本の操作", rows = {
+				{ IC.pad, "A / D … 移動　S … 足場を下りる" },
+				{ Art.Icon.jump, "Space / W … ジャンプ（空中でもう1回）" },
+				{ Art.Icon.attack, "J・左クリック … 攻撃（連打で3段）" },
+				{ Art.Icon.special, "K・右クリック … 必殺（連打で3段）" },
+				{ IC.right, "W を押しながら攻撃・必殺 … 上わざ・復帰" },
+			} },
+			{ img = Art.UI.tutorial[1], head = "スマッシュ攻撃", rows = {
+				{ IC.right, "A / D をトンと短く押して…" },
+				{ Art.Icon.attack, "すぐ J！ → スマッシュ" },
+				{ IC.ko, "ふつうの攻撃より強くふっとばす。%が高い相手にトドメ！" },
+			} },
+			{ img = Art.UI.tutorial[2], head = "ダッシュ", rows = {
+				{ IC.right, "A / D を2回すばやく押すとダッシュ" },
+				{ IC.stopwatch, "走っている間はスタミナを使う" },
+				{ IC.wait, "スタミナは少し待つと回復する" },
+			} },
+			{ img = Art.UI.tutorial[3], head = "奥義ゲージ", rows = {
+				{ Art.Icon.burst, "攻撃を当てる・当てられるとゲージがたまる" },
+				{ IC.star, "MAXになったら L / Q で奥義！" },
+				{ Art.Icon.burst, "時間が止まって大技！一発逆転を狙おう" },
+				{ Art.Icon.special, "K を長押しでタメ攻撃（一部のキャラ）" },
+			} },
+		}
 	end
-	local pages = {
-		{ img = Art.UI.tutorial[1], head = "当てて%をためろ！", text = "攻撃を当てると相手の%がたまる。\n%が高いほど、遠くへふっとぶよ！" },
-		{ img = Art.UI.tutorial[2], head = "場外へふっとばせ！", text = "ステージの外までふっとばせばKO！\n自分も落ちないように空中ジャンプで戻ろう。" },
-		{ img = Art.Icon.attack, head = "操作", text = ctrl },
-		{ img = Art.UI.tutorial[3], head = "奥義で一発逆転！", text = TOUCH and "ゲージがMAXで奥義ボタンが光る！\n「すぐ遊ぶ」で、すぐに対戦できるよ。" or "ゲージがMAXになったら L（Q）で奥義！\n「すぐ遊ぶ」で、すぐに対戦できるよ。" },
-	}
-	local pic = image(body, "", { Size = UDim2.fromOffset(250, 250), Position = UDim2.fromOffset(4, 8), ScaleType = Enum.ScaleType.Crop, ZIndex = 42 })
-	corner(pic, 10)
+	-- 遊びかたの ながれ（なにを すれば いいか）
+	table.insert(pages, { img = Art.UI.ic.flag, fit = true, head = "遊びかたのながれ", rows = {
+		{ IC.vs, "① 「すぐ遊ぶ」や部屋で対戦 → コインとランクポイント" },
+		{ IC.story, "② ストーリーで新しいミュータントを仲間に" },
+		{ IC.quest, "③ 左のクエストを達成してボーナスコイン" },
+		{ IC.medal, "④ レイドやスライム・ラッシュでメダルとコイン" },
+		{ IC.dna, "⑤ コインでガチャ、ショップで見た目をきせかえ" },
+	} })
+
+	-- 左：絵
+	local pic = image(body, "", { Size = UDim2.fromOffset(250, 250), Position = UDim2.fromOffset(4, 10), ScaleType = Enum.ScaleType.Crop, ZIndex = 42 })
+	corner(pic, 12)
 	stroke(pic, 4)
-	local head = label(body, { Size = UDim2.new(1, -290, 0, 40), Position = UDim2.fromOffset(276, 8), Text = "", TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Left, TextStrokeTransparency = 1, ZIndex = 42 })
+	local picBg = new("Frame", { Size = UDim2.fromOffset(250, 250), Position = UDim2.fromOffset(4, 10), BackgroundColor3 = rgb(40, 24, 66), ZIndex = 41 }, body)
+	corner(picBg, 12)
+	-- 右：見出しと 行
+	local head = label(body, { Size = UDim2.new(1, -290, 0, 42), Position = UDim2.fromOffset(276, 6), Text = "", TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Left, TextStrokeTransparency = 1, ZIndex = 42 })
 	new("UIStroke", { Thickness = 3, Color = INK }, head)
-	local text = label(body, { Size = UDim2.new(1, -290, 0, 190), Position = UDim2.fromOffset(276, 58), Text = "", Font = JP2, TextWrapped = true, TextScaled = false, TextSize = 19, LineHeight = 1.3, TextYAlignment = Enum.TextYAlignment.Top, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 42 })
-	local pageNo = label(body, { Size = UDim2.fromOffset(90, 32), Position = UDim2.new(0, 12, 1, -46), Text = "", Font = EN, ZIndex = 42 })
+	local list = new("Frame", { Size = UDim2.new(1, -286, 0, 252), Position = UDim2.fromOffset(274, 54), BackgroundTransparency = 1, ZIndex = 42 }, body)
+	new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, list)
+	local rowsUi = {}
+	for k = 1, 5 do
+		local r = new("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = rgb(36, 22, 60), BackgroundTransparency = 0.15, LayoutOrder = k, ZIndex = 42 }, list)
+		corner(r, 10)
+		local chip = new("Frame", { Size = UDim2.fromOffset(40, 40), Position = UDim2.fromOffset(4, 3), BackgroundColor3 = rgb(70, 45, 110), ZIndex = 43 }, r)
+		corner(chip, 9)
+		local ic = image(chip, "", { Size = UDim2.fromOffset(34, 34), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 44 })
+		local tx = label(r, { Size = UDim2.new(1, -60, 1, -6), Position = UDim2.fromOffset(52, 3), Text = "", Font = JP2, TextScaled = true, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
+		new("UITextSizeConstraint", { MaxTextSize = 21, MinTextSize = 11 }, tx)
+		rowsUi[k] = { frame = r, icon = ic, text = tx }
+	end
+	-- 下：ページの 点 ＋ もどる ＋ つぎへ
+	local dots = new("Frame", { Size = UDim2.fromOffset(200, 18), Position = UDim2.new(0, 30, 1, -40), BackgroundTransparency = 1, ZIndex = 42 }, body)
+	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), VerticalAlignment = Enum.VerticalAlignment.Center }, dots)
+	local dotUi = {}
+	for k = 1, #pages do
+		local d = new("Frame", { Size = UDim2.fromOffset(14, 14), BackgroundColor3 = rgb(90, 70, 120), ZIndex = 43 }, dots)
+		corner(d, 7)
+		dotUi[k] = d
+	end
+	local backB = button(body, "◀ もどる", GREY, { Size = UDim2.fromOffset(170, 54), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -232, 1, -6), ZIndex = 42 })
 	local nextB = button(body, "次へ ▶", GREEN, { Size = UDim2.fromOffset(210, 54), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -10, 1, -6), ZIndex = 42 })
 	local i = 1
 	local function show()
 		local pg = pages[i]
 		pic.Image = pg.img
-		pic.ScaleType = pg.img == Art.Icon.attack and Enum.ScaleType.Fit or Enum.ScaleType.Crop
+		pic.ScaleType = pg.fit and Enum.ScaleType.Fit or Enum.ScaleType.Crop
 		head.Text = pg.head
-		text.Text = pg.text
-		pageNo.Text = ("%d / %d"):format(i, #pages)
+		for k, ru in rowsUi do
+			local row = pg.rows[k]
+			ru.frame.Visible = row ~= nil
+			if row then
+				ru.icon.Image = row[1] or ""
+				ru.text.Text = row[2]
+			end
+		end
+		for k, d in dotUi do
+			d.BackgroundColor3 = k == i and YELLOW or rgb(90, 70, 120)
+			d.Size = k == i and UDim2.fromOffset(22, 14) or UDim2.fromOffset(14, 14)
+		end
+		backB.Visible = i > 1
 		nextB.Text = i < #pages and "次へ ▶" or "すぐ遊ぶ ▶"
 	end
+	self.tut = { pages = pages, rows = rowsUi, head = head, next = nextB, back = backB, go = function(k: number)
+		i = math.clamp(k, 1, #pages)
+		show()
+	end }
 	self.tutShow = function()
 		i = 1
 		show()
 	end
+	backB.Activated:Connect(function()
+		self.ctx.fx:play("click")
+		if i > 1 then
+			i -= 1
+			show()
+		end
+	end)
 	nextB.Activated:Connect(function()
 		self.ctx.fx:play("click")
 		if i < #pages then

@@ -18,6 +18,7 @@ Key,Source,Context,Example,en,es,pt,id,ko,zh-tw,zh-cn,th,fr,de,ru,tr
 ,%sが場外へ…,,,%s fell off the stage…,%s se cayó…,%s caiu…,%s jatuh…,%s 장외로…,%s掉出場外…,%s掉出场外…,%s ตกเวที…,%s est tombé…,%s ist rausgeflogen…,%s вылетел…,%s düştü…
 ,%sが退会。NPCが入ったよ,,,%s quit. An NPC took their seat,%s salió. Entró un NPC,%s saiu. Um NPC entrou,%s keluar. NPC masuk,%s 님이 나갔어요. NPC가 들어왔어요,%s退出了，NPC補上了,%s退出了，NPC补上了,%s ออกไป NPC เข้ามาแทน,%s a quitté. Un PNJ le remplace,%s ist raus. Ein NPC springt ein,%s вышел. Вместо него NPC,%s çıktı. Yerine NPC girdi
 ,%s兵,,,%s Trooper,Soldado %s,Soldado %s,Prajurit %s,%s 병사,%s兵,%s兵,ทหาร %s,Soldat %s,%s-Soldat,Солдат %s,%s Askeri
+,%が高いほど、遠くまでふっとぶ,,,"The higher the %, the farther they fly",,,,,,,,,,,
 ,%が高いほど遠くへふっとぶ,,,"The higher the %, the farther they fly",,,,,,,,,,,
 ,%が高い相手ほど、遠くへふっとぶ！,,,"The higher their %, the farther they fly!",,,,,,,,,,,
 ,+%d コイン,,,+%d coins,+%d monedas,+%d moedas,+%d koin,+%d 코인,+%d 金幣,+%d 金币,+%d เหรียญ,+%d pièces,+%d Münzen,+%d монет,+%d jeton
@@ -66,6 +67,7 @@ K / Right click … Special (tap for 3 hits)
 Hold W … Up move / recovery
 S … Drop through / fast fall
 L / Q … Ultimate (when the gauge is MAX)",,,,,,,,,,,
+,A / D … 移動　S … 足場を下りる,,,A / D … Move　S … Drop through platforms,,,,,,,,,,,
 ,"A / D … 移動　Space … ジャンプ
 J・左クリック … 攻撃（連打で3段）
 A/D をはじいてすぐ J … スマッシュ
@@ -77,10 +79,14 @@ Tap A/D then J … Smash
 K / Right click … Special (hold to charge)
 Hold W … Up move / recovery
 S … Drop through platforms",,,,,,,,,,,
+,A / D を2回すばやく押すとダッシュ,,,Double-tap A / D to dash,,,,,,,,,,,
+,A / D をトンと短く押して…,,,Tap A / D quickly…,,,,,,,,,,,
 ,Dr.ヌル,,,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null
 ,Dr.ヌルさまの命令だ。にがさないぞ！,,,Orders from Dr. Null. You're not getting away!,,,,,,,,,,,
 ,HPが半分で暴走！ レーザーはジャンプでよけよう,,,Rampages at half HP! Jump over the lasers,,,,,,,,,,,
+,J・左クリック … 攻撃（連打で3段）,,,J / Left click … Attack (3-hit combo),,,,,,,,,,,
 ,J（左クリック）で当てて、相手の%をためよう！,,,Hit with J (left click) to raise their %!,,,,,,,,,,,
+,K を長押しでタメ攻撃（一部のキャラ）,,,Hold K for a charge attack (some mutants),,,,,,,,,,,
 ,KO %d ／ 落ち %d,,,KO %d ／ Falls %d,KO %d ／ Caídas %d,KO %d ／ Quedas %d,KO %d ／ Jatuh %d,KO %d ／ 낙하 %d,KO %d ／ 墜落 %d,KO %d ／ 坠落 %d,KO %d ／ ตก %d,KO %d ／ Chutes %d,KO %d ／ Stürze %d,KO %d ／ Падения %d,KO %d ／ Düşme %d
 ,KO サンダー,,,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder
 ,KO メテオ,,,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor
@@ -90,6 +96,9 @@ S … Drop through platforms",,,,,,,,,,,
 ,KOすると大きな雷が落ちる,,,Big lightning strikes when you KO,,,,,,,,,,,
 ,KO演出,,,KO effect,,,,,,,,,,,
 ,KO花火,,,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks
+,K・右クリック … 必殺（連打で3段）,,,K / Right click … Special (3 steps),,,,,,,,,,,
+,MAXになったら L / Q で奥義！,,,"At MAX, press L / Q for your Ultimate!",,,,,,,,,,,
+,MAXになると奥義ボタンが光る,,,At MAX the Ultimate button glows,,,,,,,,,,,
 ,NPCあり,,,With NPCs,,,,,,,,,,,
 ,NPCでうめる,,,Fill with NPCs,,,,,,,,,,,
 ,No.0め、思い出したか。もう一度ねむらせてやる！,,,So No.0 remembers. I'll put you back to sleep!,,,,,,,,,,,
@@ -141,6 +150,8 @@ Boş"
 ,ROOM %d を作ったよ！ 友だちを待とう,,,ROOM %d created! Wait for your friends,¡SALA %d creada! Espera a tus amigos,SALA %d criada! Espere seus amigos,ROOM %d dibuat! Tunggu temanmu,ROOM %d 생성! 친구를 기다려요,已建立 ROOM %d！等朋友來吧,已创建 ROOM %d！等朋友来吧,สร้าง ROOM %d แล้ว! รอเพื่อนกันเถอะ,SALLE %d créée ! Attends tes amis,RAUM %d erstellt! Warte auf deine Freunde,КОМНАТА %d создана! Ждите друзей,ODA %d kuruldu! Arkadaşlarını bekle
 ,ROOM %d を作る,,,Create ROOM %d,Crear SALA %d,Criar SALA %d,Buat ROOM %d,ROOM %d 만들기,建立 ROOM %d,创建 ROOM %d,สร้าง ROOM %d,Créer SALLE %d,RAUM %d erstellen,Создать КОМНАТУ %d,ODA %d kur
 ,ROOM %d を開く,,,Open ROOM %d,Abrir SALA %d,Abrir SALA %d,Buka ROOM %d,ROOM %d 열기,打開 ROOM %d,打开 ROOM %d,เปิด ROOM %d,Ouvrir SALLE %d,RAUM %d öffnen,Открыть КОМНАТУ %d,ODA %d'i aç
+,Space / W … ジャンプ（空中でもう1回）,,,Space / W … Jump (once more in the air),,,,,,,,,,,
+,W を押しながら攻撃・必殺 … 上わざ・復帰,,,Hold W + attack/special … up move / recovery,,,,,,,,,,,
 ,…あなた、悪い人じゃないのね。いっしょに行くわ！,,,"…You're not a bad person, are you? I'll come with you!",,,,,,,,,,,
 ,…あなたも忘れさせられたのね。いっしょに調べましょ,,,…They made you forget too. Let's find out together.,,,,,,,,,,,
 ,…いい光だ。ヌルを止めるまで、となりで見ていてやる,,,…Good light. I'll stay by your side until we stop Null.,,,,,,,,,,,
@@ -149,7 +160,13 @@ Boş"
 ,…目がさめた。ヌルの好きにはさせん。力を貸そう,,,…I'm awake now. I won't let Null have his way. I'll lend you my strength.,,,,,,,,,,,
 ,…負けたよ。おまえ、本当に速いな。おれも仲間に入れてくれ,,,…I lost. You're really fast. Let me join your team.,,,,,,,,,,,
 ,…静かな風が戻った。ありがとう。わたしも仲間よ,,,…The calm breeze is back. Thank you. I'm on your team now.,,,,,,,,,,,
+,① 「すぐ遊ぶ」や部屋で対戦 → コインとランクポイント,,,① Battle via Quick Play or rooms → coins and rank points,,,,,,,,,,,
+,② ストーリーで新しいミュータントを仲間に,,,② Unlock new mutants in Story,,,,,,,,,,,
+,③ 左のクエストを達成してボーナスコイン,,,③ Clear quests (left side) for bonus coins,,,,,,,,,,,
+,④ レイドやスライム・ラッシュでメダルとコイン,,,④ Raids and Slime Rush give medals and coins,,,,,,,,,,,
+,⑤ コインでガチャ、ショップで見た目をきせかえ,,,⑤ Spend coins on gacha and shop cosmetics,,,,,,,,,,,
 ,▲ あなたの姿,,,▲ Your look,,,,,,,,,,,
+,◀ もどる,,,◀ Back,,,,,,,,,,,
 ,◆ 【エース】,,,◆ 【Ace】,◆ 【Ace】,◆ 【Ace】,◆ 【Ace】,◆ 【Ace】,◆ 【Ace】,◆ 【Ace】,◆ 【Ace】,◆ 【Ace】,◆ 【Ace】,◆ 【Ace】,◆ 【Ace】
 ,◆ 【ラッキー】,,,◆ 【Lucky】,◆ 【Lucky】,◆ 【Lucky】,◆ 【Lucky】,◆ 【Lucky】,◆ 【Lucky】,◆ 【Lucky】,◆ 【Lucky】,◆ 【Lucky】,◆ 【Lucky】,◆ 【Lucky】,◆ 【Lucky】
 ,◆ 【ラボの王】,,,◆ 【Lab King】,◆ 【Lab King】,◆ 【Lab King】,◆ 【Lab King】,◆ 【Lab King】,◆ 【Lab King】,◆ 【Lab King】,◆ 【Lab King】,◆ 【Lab King】,◆ 【Lab King】,◆ 【Lab King】,◆ 【Lab King】
@@ -240,6 +257,8 @@ Yerine NPC girer"
 ,さがし中… %d秒（やめる）,,,Searching… %ds (tap to cancel),Buscando… %d s (cancelar),Procurando… %d s (cancelar),Mencari… %d dtk (batal),찾는 중… %d초 (취소),搜尋中… %d秒（取消）,搜索中… %d秒（取消）,กำลังหา… %d วิ (ยกเลิก),Recherche… %d s (annuler),Suche… %d s (abbrechen),Поиск… %d с (отмена),Aranıyor… %d sn (iptal)
 ,さくら,,,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura
 ,さくらヒット,,,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit
+,すぐ J！ → スマッシュ,,,…then J right away → Smash!,,,,,,,,,,,
+,すぐ攻撃ボタン！ → スマッシュ,,,…then hit Attack right away → Smash!,,,,,,,,,,,
 ,すぐ遊ぶ,,,PLAY NOW,JUGAR YA,JOGAR JÁ,MAIN SEKARANG,바로 플레이,立即遊玩,立即游玩,เล่นเลย,JOUER,JETZT SPIELEN,ИГРАТЬ,HEMEN OYNA
 ,すぐ遊ぶ ▶,,,PLAY NOW ▶,JUGAR YA ▶,JOGAR JÁ ▶,MAIN SEKARANG ▶,바로 플레이 ▶,立即遊玩 ▶,立即游玩 ▶,เล่นเลย ▶,JOUER ▶,JETZT SPIELEN ▶,ИГРАТЬ ▶,HEMEN OYNA ▶
 ,すごい…！ きみといっしょならヌルに勝てる。行こう！,,,"Amazing…! With you, we can beat Null. Let's go!",,,,,,,,,,,
@@ -282,6 +301,7 @@ Yerine NPC girer"
 ,ひのこ・れんだ,,,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry,Ember Flurry
 ,ひろった %d,,,Found %d,Recogidas %d,Coletadas %d,Didapat %d,주운 %d,撿到 %d,捡到 %d,เก็บได้ %d,Ramassées %d,Gesammelt %d,Собрано %d,Toplanan %d
 ,びよーん パンチ,,,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch,Stretchy Punch
+,ふつうの攻撃より強くふっとばす。%が高い相手にトドメ！,,,Launches harder than normal attacks. Finish off foes with high %!,,,,,,,,,,,
 ,ふわふわ浮いても 風でふき飛ばしてやる！,,,"Float all you want, I'll blow you away!",,,,,,,,,,,
 ,ぷにぷに パンチ,,,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch
 ,ぷるるん！ ここはぼくのタンクだよ。帰って帰って～！,,,"Wobble! This is my tank. Go home, go home~!",,,,,,,,,,,
@@ -420,7 +440,9 @@ Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,シーズン終了まで %d日,,,Season ends in %d days,La temporada termina en %d días,A temporada termina em %d dias,Musim berakhir dalam %d hari,시즌 종료까지 %d일,賽季結束還有%d天,赛季结束还有%d天,ซีซันจบใน %d วัน,Fin de saison dans %d jours,Saison endet in %d Tagen,До конца сезона %d дн.,Sezon %d gün sonra bitiyor
 ,ジェット パック,,,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack
 ,ジェットフレイム,,,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame,Jet Flame
+,ジャンプ（空中でもう1回とべる）,,,Jump (once more in the air),,,,,,,,,,,
 ,スキップ ▶▶,,,Skip ▶▶,,,,,,,,,,,
+,スタミナは少し待つと回復する,,,Stamina refills after a short rest,,,,,,,,,,,
 ,スター アッパー,,,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper
 ,スター ストレート,,,Star Straight,,,,,,,,,,,
 ,スター スロー,,,Star Toss,Star Toss,Star Toss,Star Toss,Star Toss,Star Toss,Star Toss,Star Toss,Star Toss,Star Toss,Star Toss,Star Toss
@@ -429,20 +451,26 @@ Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,スター ヒット,,,Star Hit,Star Hit,Star Hit,Star Hit,Star Hit,Star Hit,Star Hit,Star Hit,Star Hit,Star Hit,Star Hit,Star Hit
 ,スタート！,,,Start!,¡Empezar!,Começar!,Mulai!,시작!,開始！,开始！,เริ่ม!,Démarrer !,Start!,Старт!,Başla!
 ,スティックをはじいて すぐ攻撃でスマッシュ！,,,"Flick the stick, then attack to Smash!",,,,,,,,,,,
+,スティックを上にたおして攻撃・必殺 … 上わざ・復帰,,,Stick up + attack/special … up move / recovery,,,,,,,,,,,
+,スティックを同じ向きに2回はじくとダッシュ,,,Flick the stick twice the same way to dash,,,,,,,,,,,
+,スティックを横にピッとはじいて…,,,Flick the stick sideways…,,,,,,,,,,,
 ,ステージ,,,Stage,,,,,,,,,,,
 ,ステージ %d 「%s」,,,"Stage %d ""%s""","Fase %d ""%s""","Fase %d ""%s""","Tahap %d ""%s""",스테이지 %d 「%s」,第%d關「%s」,第%d关「%s」,"ด่าน %d ""%s""",Niveau %d « %s »,Stufe %d „%s“,Этап %d «%s»,"Aşama %d ""%s"""
 ,ステージ %s クリア！,,,Stage %s clear!,¡Fase %s superada!,Fase %s concluída!,Tahap %s selesai!,스테이지 %s 클리어!,第%s關通關！,第%s关通关！,ผ่านด่าน %s!,Niveau %s terminé !,Stufe %s geschafft!,Этап %s пройден!,Aşama %s tamam!
 ,ステージ3で%s、ステージ7で%sが仲間になる！,,,"%s joins at Stage 3, %s joins at Stage 7!",¡%s se une en la fase 3 y %s en la fase 7!,%s entra na fase 3 e %s na fase 7!,"%s bergabung di tahap 3, %s di tahap 7!","스테이지3에서 %s, 스테이지7에서 %s 합류!",第3關%s、第7關%s成為夥伴！,第3关%s、第7关%s成为伙伴！,ด่าน 3 %s และด่าน 7 %s มาเป็นพวก!,"%s rejoint au niveau 3, %s au niveau 7 !","%s kommt in Stufe 3, %s in Stufe 7 dazu!","%s присоединится на этапе 3, %s — на этапе 7!","3. aşamada %s, 7. aşamada %s katılır!"
 ,ステージの外へふっとばせばKO！ 落ちたら空中ジャンプで戻ろう,,,"Launch them off the stage for a KO! If you fall, air jump back",,,,,,,,,,,
+,ステージの外までふっとばせばKO！,,,Knock them off the stage for a KO!,,,,,,,,,,,
 ,"ステージの外までふっとばせばKO！
 自分も落ちないように空中ジャンプで戻ろう。",,,"Knock them off the stage for a KO!
 Use your air jump to get back so you don't fall.",,,,,,,,,,,
+,ストック（●）がなくなるとアウト。最後まで残れば勝ち,,,Out of stocks (●) means you're out. Last one standing wins,,,,,,,,,,,
 ,ストーリー,,,Story,Historia,História,Cerita,스토리,故事,故事,เนื้อเรื่อง,Histoire,Story,История,Hikaye
 ,ストーリーに「%s編」が追加！,,,"New story added: ""%s Chapter""!",¡Nueva historia: capítulo %s!,Nova história: capítulo %s!,Cerita baru: Bab %s!,스토리에 「%s 편」 추가!,故事新增「%s篇」！,故事新增「%s篇」！,"เพิ่มเนื้อเรื่อง ""บท %s""!",Nouvelle histoire : chapitre %s !,Neue Story: Kapitel %s!,Новая история: глава «%s»!,Yeni hikaye: %s bölümü!
 ,ストーリーを進める,,,Progress the story,,,,,,,,,,,
 ,スパーク,,,Spark,Spark,Spark,Spark,Spark,Spark,Spark,Spark,Spark,Spark,Spark,Spark
 ,スパーク ダッシュ,,,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash
 ,スピード,,,Speed,Velocidad,Velocidade,Kecepatan,스피드,速度,速度,ความเร็ว,Vitesse,Tempo,Скорость,Hız
+,スマッシュ攻撃,,,Smash attack,,,,,,,,,,,
 ,スライム,,,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime,Slime
 ,スライム %d,,,SLIME %d,SLIME %d,SLIME %d,SLIME %d,슬라임 %d,史萊姆 %d,史莱姆 %d,สไลม์ %d,SLIME %d,SLIME %d,СЛАЙМ %d,SLIME %d
 ,スライム プレス,,,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press,Slime Press
@@ -464,6 +492,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,タップで次へ ▶,,,Tap to continue ▶,,,,,,,,,,,
 ,ダイヤ,,,Diamond,Diamante,Diamante,Berlian,다이아,鑽石,钻石,ไดมอนด์,Diamant,Diamant,Алмаз,Elmas
 ,ダイヤモンド ダスト,,,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust
+,ダッシュ,,,Dash,,,,,,,,,,,
 ,ダブり → +%d コイン,,,Duplicate → +%d coins,Repetido → +%d monedas,Repetido → +%d moedas,Duplikat → +%d koin,중복 → +%d 코인,重複 → +%d 金幣,重复 → +%d 金币,ซ้ำ → +%d เหรียญ,Doublon → +%d pièces,Doppelt → +%d Münzen,Повтор → +%d монет,Tekrar → +%d jeton
 ,ダメージ %d,,,Damage %d,Daño %d,Dano %d,Damage %d,대미지 %d,傷害 %d,伤害 %d,ดาเมจ %d,Dégâts %d,Schaden %d,Урон %d,Hasar %d
 ,ツタ アッパー,,,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper
@@ -672,6 +701,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,図鑑  %d / %d,,,Collection  %d / %d,Colección  %d / %d,Coleção  %d / %d,Koleksi  %d / %d,도감  %d / %d,圖鑑  %d / %d,图鉴  %d / %d,สมุดภาพ  %d / %d,Collection  %d / %d,Sammlung  %d / %d,Коллекция  %d / %d,Koleksiyon  %d / %d
 ,地われ,,,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack
 ,地下の通路,,,Underground Passage,,,,,,,,,,,
+,基本の操作,,,Basic controls,,,,,,,,,,,
 ,報酬コイン +%d,,,Reward coins +%d,Monedas de premio +%d,Moedas de prêmio +%d,Koin hadiah +%d,보상 코인 +%d,獎勵金幣 +%d,奖励金币 +%d,เหรียญรางวัล +%d,Pièces gagnées +%d,Belohnung +%d Münzen,Награда +%d монет,Ödül jetonu +%d
 ,場外へふっとばせ！,,,Launch them off the stage!,,,,,,,,,,,
 ,変異タイプを選ぶ,,,Choose your mutation,,,,,,,,,,,
@@ -688,6 +718,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,奥義  %s,,,Ultimate  %s,Ultimate  %s,Ultimate  %s,Ultimate  %s,오의  %s,奧義  %s,奥义  %s,ท่าไม้ตาย  %s,Ultime  %s,Ultimate  %s,Ульта  %s,Süper  %s
 ,奥義OK！ Lキーで放て！,,,Ultimate ready! Press L!,,,,,,,,,,,
 ,奥義で一発逆転！,,,Turn it around with your Ultimate!,,,,,,,,,,,
+,奥義ゲージ,,,Ultimate gauge,,,,,,,,,,,
 ,奥義ボタンが使える！,,,Ultimate ready!,,,,,,,,,,,
 ,始める！,,,Let's go!,¡Vamos!,Vamos!,Ayo!,시작!,開始！,开始！,เริ่ม!,C'est parti !,Los geht's!,Начать!,Başla!
 ,宇宙の力をやどした実験体か。すばらしい！ はなすな、マグネ兵！,,,"A subject holding cosmic power. Wonderful! Don't let go, Magne Troopers!",,,,,,,,,,,
@@ -722,6 +753,7 @@ Flick the stick sideways, then attack to Smash!
 Flick twice the same way to dash (uses stamina)
 Hold the stick up and press for up moves / recovery
 Hold Special … Charge attack (Flame, Rock, Shadow, Volt)",,,,,,,,,,,
+,左スティック … 移動,,,Left stick … Move,,,,,,,,,,,
 ,引きよせて、はじき飛ばす…これがぼくの力！,,,"Pull in, then blast away… that's my power!",,,,,,,,,,,
 ,引きよせられたら すぐ攻撃よ！,,,Attack right after you get pulled in!,,,,,,,,,,,
 ,引っぱり合いなら負けない！,,,I won't lose a tug-of-war!,,,,,,,,,,,
@@ -746,16 +778,22 @@ Hold Special … Charge attack (Flame, Rock, Shadow, Volt)",,,,,,,,,,,
 ,影わたり,,,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk,Shadow Walk
 ,待っています…,,,Waiting…,Esperando…,Aguardando…,Menunggu…,기다리는 중…,等待中…,等待中…,กำลังรอ…,En attente…,Warte…,Ждём…,Bekleniyor…
 ,待て！ ここから先へは行かせない！,,,Halt! You won't get past here!,,,,,,,,,,,
+,必殺 … キャラごとの技（連打で3段）,,,Special … each mutant's own move (3 steps),,,,,,,,,,,
+,必殺ボタン長押しでタメ攻撃（一部のキャラ）,,,Hold Special for a charge attack (some mutants),,,,,,,,,,,
 ,忍び,,,Ninja,Ninja,Ninja,Ninja,닌자,忍者,忍者,นินจา,Ninja,Ninja,Ниндзя,Ninja
 ,怪力,,,Brute,Fuerza bruta,Força bruta,Tenaga raksasa,괴력,怪力,怪力,พลังมหาศาล,Force brute,Urgewalt,Мощь,Kaba kuvvet
 ,戦う！,,,Fight!,¡A pelear!,Lutar!,Bertarung!,싸우자!,戰鬥！,战斗！,สู้!,Combattre !,Kämpfen!,В бой!,Savaş!
 ,打ち捨てられた工場,,,Abandoned Factory,,,,,,,,,,,
+,押すと時間が止まって大技！一発逆転を狙おう,,,Press it to freeze time and unleash a huge move. Turn the match around!,,,,,,,,,,,
 ,招待,,,Invite,Invitar,Convidar,Undang,초대,邀請,邀请,ชวน,Inviter,Einladen,Пригласить,Davet
 ,提供割合（確率）,,,Drop rates,,,,,,,,,,,
 ,操作,,,Controls,,,,,,,,,,,
+,攻撃 … 連打で3段コンボ,,,Attack … tap for a 3-hit combo,,,,,,,,,,,
+,攻撃を当てると、相手の%がたまる,,,Land hits to raise your foe's %,,,,,,,,,,,
 ,"攻撃を当てると相手の%がたまる。
 %が高いほど、遠くへふっとぶよ！",,,"Hitting a rival raises their %.
 The higher the %, the farther they fly!",,,,,,,,,,,
+,攻撃を当てる・当てられるとゲージがたまる,,,Hitting and getting hit fills the gauge,,,,,,,,,,,
 ,攻撃ボタンで当てて、相手の%をためよう！,,,Hit with the Attack button to raise their %!,,,,,,,,,,,
 ,攻撃ボタン連打で3段コンボ！,,,Tap Attack for a 3-hit combo!,,,,,,,,,,,
 ,敵,,,Enemy,,,,,,,,,,,
@@ -769,6 +807,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,星の光で照らしてやる！,,,I'll light it up with starlight!,,,,,,,,,,,
 ,星の光をまとったミュータントが待っている。,,,A mutant cloaked in starlight is waiting.,,,,,,,,,,,
 ,星を呼ぶ実験,,,The Star-Calling Experiment,,,,,,,,,,,
+,時間が止まって大技！一発逆転を狙おう,,,Time freezes for a huge move. Turn the match around!,,,,,,,,,,,
 ,暴走！,,,RAMPAGE!,,,,,,,,,,,
 ,最高ランク！,,,Top rank!,,,,,,,,,,,
 ,未確認の変異体を検知！,,,Unknown mutant detected!,,,,,,,,,,,
@@ -834,6 +873,8 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,背中から炎がふき出す,,,Flames blast from your back,,,,,,,,,,,
 ,背中に光るメカの羽,,,Glowing mecha wings on your back,,,,,,,,,,,
 ,背中に赤いマント,,,A red cape on your back,,,,,,,,,,,
+,自分の%も見ておこう（画面下のカード）,,,Keep an eye on your own % (cards at the bottom),,,,,,,,,,,
+,落ちたら空中ジャンプ＋上わざでステージに戻ろう,,,"If you fall, air jump + up move to get back",,,,,,,,,,,
 ,落ち着いて！ ぼくもここからにげたいだけなんだ！,,,Calm down! I just want to get out of here too!,,,,,,,,,,,
 ,葉っぱげり,,,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick,Leaf Kick
 ,街の下にひみつの道があるみたい。,,,Looks like there's a secret path under the city.,,,,,,,,,,,
@@ -852,6 +893,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,試合中はできないよ,,,Can't do that during a match,,,,,,,,,,,
 ,読みこみ中…,,,Loading…,,,,,,,,,,,
 ,読みこみ中… 少し待ってね,,,Loading… please wait,,,,,,,,,,,
+,走っている間はスタミナを使う,,,Dashing uses stamina,,,,,,,,,,,
 ,足もとから氷のトゲ！ 赤い地面からはなれよう,,,Ice spikes from below! Stay off the red ground,,,,,,,,,,,
 ,軌跡,,,Trail,,,,,,,,,,,
 ,近づいてきたら はじき飛ばそ～！,,,"If you come close, I'll blast you away~!",,,,,,,,,,,
@@ -863,6 +905,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,速い相手よ！ よく見て！,,,This one's fast! Watch closely!,,,,,,,,,,,
 ,週のチャレンジ  %d / %d,,,Weekly challenge  %d / %d,Reto semanal  %d / %d,Desafio semanal  %d / %d,Tantangan mingguan  %d / %d,주간 챌린지  %d / %d,每週挑戰  %d / %d,每周挑战  %d / %d,ภารกิจรายสัปดาห์  %d / %d,Défi hebdo  %d / %d,Wochen-Challenge  %d / %d,Испытание недели  %d / %d,Haftalık görev  %d / %d
 ,週のチャレンジ達成！,,,Weekly challenge complete!,,,,,,,,,,,
+,遊びかたのながれ,,,What to do,,,,,,,,,,,
 ,遊び方,,,How to play,Cómo jugar,Como jogar,Cara bermain,플레이 방법,玩法,玩法,วิธีเล่น,Comment jouer,Spielanleitung,Как играть,Nasıl oynanır
 ,遊んだ回数,,,Plays,Partidas,Partidas,Main,플레이,遊玩次數,游玩次数,จำนวนรอบ,Parties,Runden,Игр,Oyun
 ,遠距離,,,Ranged,A distancia,À distância,Jarak jauh,원거리,遠距離,远程,ระยะไกล,À distance,Fernkampf,Дальний бой,Uzak menzil

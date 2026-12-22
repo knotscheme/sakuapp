@@ -140,13 +140,30 @@ if ui then
 	end)
 	try("tutorial pages", function()
 		ui:showTutorial()
-		for _ = 1, 4 do
-			for _, d in ui.tutWin:GetDescendants() do
-				if d:IsA("TextButton") and d.Text ~= "✕" then
-					-- つぎへ
-				end
+		local T = ui.tut
+		assert(#T.pages >= 7, "pages " .. #T.pages)
+		assert(not T.back.Visible, "back on page 1")
+		local heads, smash, dash, ult, flow = {}, false, false, false, false
+		for k = 1, #T.pages do
+			T.go(k)
+			local pg = T.pages[k]
+			heads[pg.head] = true
+			assert(T.head.Text ~= "" and T.back.Visible == (k > 1), "page ui " .. k)
+			local shown = 0
+			for _, r in T.rows do
+				if r.frame.Visible then shown += 1 end
+			end
+			assert(shown == #pg.rows and shown <= 5, "rows " .. k)
+			for _, r in pg.rows do
+				if string.find(r[2], "スマッシュ", 1, true) then smash = true end
+				if string.find(r[2], "ダッシュ", 1, true) then dash = true end
+				if string.find(r[2], "ゲージ", 1, true) then ult = true end
+				if string.find(r[2], "クエスト", 1, true) then flow = true end
 			end
 		end
+		assert(smash and dash and ult and flow, "missing topic")
+		assert(heads["スマッシュ攻撃"] and heads["ダッシュ"] and heads["奥義ゲージ"] and heads["遊びかたのながれ"], "missing page")
+		assert(T.next.Text == "すぐ遊ぶ ▶" or string.find(T.next.Text, "Play", 1, true), "last button " .. T.next.Text)
 		ui.tutWin.Visible = false
 	end)
 	try("openRooms/create", function() ui:openRooms(); ui:openCreate(1) end)
