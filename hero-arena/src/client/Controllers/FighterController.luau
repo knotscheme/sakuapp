@@ -223,6 +223,12 @@ function FC:press(kind: string)
 			key = "attack"
 		end
 	else
+		local _, humS = self:parts()
+		if self.down and humS and humS.FloorMaterial == Enum.Material.Air then
+			-- 空中で 下＋必殺 ＝ メテオダイブ
+			self:_tryAttack("downSp")
+			return
+		end
 		key = self.up and "recover" or "special"
 		if key == "special" and self:_canCharge() then
 			-- ながおし まち：みじかく おせば ふつうの ひっさつ、ながく おせば タメ
@@ -387,7 +393,11 @@ function FC:_tryAttack(key: string)
 	self.busyUntil = now + JobConfig.total(mv)
 	self.lastEnd = self.busyUntil
 	-- 空中わざは その場で ピタッと 止まる（空中コンボ）。着地まで 合計 1.4 秒まで
-	if not mv.SelfVel and hum.FloorMaterial == Enum.Material.Air and (self.hoverLeft or 1.4) > 0 then
+	if mv.Dive then
+		-- 一瞬 空中で ためて（Startup）から 真下へ
+		self.hoverUntil = now + mv.Startup
+		self.hoverDamp = 1
+	elseif not mv.SelfVel and hum.FloorMaterial == Enum.Material.Air and (self.hoverLeft or 1.4) > 0 then
 		local d = math.min(mv.Startup + mv.Active + 0.1, self.hoverLeft or 1.4)
 		self.hoverLeft = (self.hoverLeft or 1.4) - d
 		self.hoverUntil = now + d
@@ -546,6 +556,14 @@ function FC:_launchSelf(mv: any, root: BasePart)
 	if mv.SelfVel then
 		root.AssemblyLinearVelocity = Vector3.new(mv.SelfVel.X * self.facing, mv.SelfVel.Y, 0)
 		self.airJumps = 0
+	end
+	if mv.Dive then
+		task.delay(mv.Startup, function()
+			if root.Parent and not self.launched then
+				local v = root.AssemblyLinearVelocity
+				root.AssemblyLinearVelocity = Vector3.new(v.X * 0.3 + self.facing * 6, -mv.Dive, 0)
+			end
+		end)
 	end
 end
 

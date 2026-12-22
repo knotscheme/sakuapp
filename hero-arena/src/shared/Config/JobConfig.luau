@@ -402,6 +402,10 @@ end
 -- 空中で 下＋攻撃：下げり（ななめ下へ たたきおとす メテオ）。キャラに Moves.down が なければ これ
 JobConfig.DownAir = { Name = "メテオキック", Startup = 0.11, Active = 0.14, Recovery = 0.3, Damage = 9, Base = 26, Growth = 70, Angle = -65, Hit = { X = 0.8, Y = -2.4, R = 2.9 }, Fx = "downKick", Air = true }
 
+-- 空中で 下＋必殺：メテオダイブ（一瞬 ためて 真下へ つっこみ、まきこんで 叩きおとす 強わざ）
+--  Dive … 真下へ おちる 速さ（空中ジャンプは のこる）
+JobConfig.DownSpecial = { Name = "メテオダイブ", Startup = 0.18, Active = 0.32, Recovery = 0.42, Damage = 14, Base = 34, Growth = 95, Angle = -80, Hit = { X = 0.6, Y = -1.8, R = 3.6 }, Dive = 95, Heavy = true, Fx = "diveSlam", Air = true }
+
 function JobConfig.move(jobId: any, key: any): Move?
 	local j = JobConfig.get(jobId)
 	if not j or typeof(key) ~= "string" then
@@ -409,6 +413,9 @@ function JobConfig.move(jobId: any, key: any): Move?
 	end
 	if key == "down" then
 		return (j.Moves :: any).down or JobConfig.DownAir
+	end
+	if key == "downSp" then
+		return (j.Moves :: any).downSp or JobConfig.DownSpecial
 	end
 	return j.Moves[key]
 end

@@ -1880,11 +1880,11 @@ function UI:_buildTutorial()
 				{ IC.stopwatch, "走っている間はスタミナを使う" },
 				{ IC.wait, "スタミナは少し待つと回復する" },
 			} },
-			{ img = Art.Icon.shield, fit = true, head = "ガードと下げり", rows = {
+			{ img = Art.Icon.shield, fit = true, head = "ガードと空中の下わざ", rows = {
 				{ Art.Icon.shield, "スティックを下に長おし … ガード（%がふえない）" },
-				{ IC.warn, "ガードゲージが0になるとブレイク！ふらふらになる" },
-				{ Art.Icon.burst, "奥義はガードできない" },
+				{ IC.warn, "ゲージ0でブレイク！奥義はガードできない" },
 				{ Art.Icon.jump, "空中でスティック下＋攻撃 … 下げり（下へたたきおとす）" },
+				{ Art.Icon.special, "空中でスティック下＋必殺 … メテオダイブ（強い！）" },
 				{ IC.right, "スティックを下にちょんと … 足場をおりる" },
 			} },
 			{ img = Art.UI.tutorial[3], head = "奥義ゲージ", rows = {
@@ -1923,11 +1923,11 @@ function UI:_buildTutorial()
 				{ IC.stopwatch, "走っている間はスタミナを使う" },
 				{ IC.wait, "スタミナは少し待つと回復する" },
 			} },
-			{ img = Art.Icon.shield, fit = true, head = "ガードと下げり", rows = {
+			{ img = Art.Icon.shield, fit = true, head = "ガードと空中の下わざ", rows = {
 				{ Art.Icon.shield, "S を長おし … ガード（%がふえない）" },
-				{ IC.warn, "ガードゲージが0になるとブレイク！ふらふらになる" },
-				{ Art.Icon.burst, "奥義はガードできない" },
+				{ IC.warn, "ゲージ0でブレイク！奥義はガードできない" },
 				{ Art.Icon.jump, "空中で S ＋ J … 下げり（下へたたきおとす）" },
+				{ Art.Icon.special, "空中で S ＋ K … メテオダイブ（強い！）" },
 				{ IC.right, "S をちょんと押す … 足場をおりる" },
 			} },
 			{ img = Art.UI.tutorial[3], head = "奥義ゲージ", rows = {

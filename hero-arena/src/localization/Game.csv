@@ -373,6 +373,7 @@ Yerine NPC girer"
 ,ガラスの温室,,,Glass Greenhouse,,,,,,,,,,,
 ,ガロン,,,Garon,Garon,Garon,Garon,Garon,Garon,Garon,Garon,Garon,Garon,Garon,Garon
 ,ガードと下げり,,,Guard & Down Kick,,,,,,,,,,,
+,ガードと空中の下わざ,,,Guard & Air Down Moves,,,,,,,,,,,
 ,ガードゲージが0になるとブレイク！ふらふらになる,,,If the guard gauge hits 0 it breaks and you get dizzy!,,,,,,,,,,,
 ,キャンディ,,,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy
 ,ギガ・アイス,,,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice
@@ -397,6 +398,7 @@ Yerine NPC girer"
 ,グラビティ・クラッシュ,,,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush
 ,グランド パンチ,,,Ground Punch,Ground Punch,Ground Punch,Ground Punch,Ground Punch,Ground Punch,Ground Punch,Ground Punch,Ground Punch,Ground Punch,Ground Punch,Ground Punch
 ,グレイシャー,,,Glacier,Glacier,Glacier,Glacier,Glacier,Glacier,Glacier,Glacier,Glacier,Glacier,Glacier,Glacier
+,ゲージ0でブレイク！奥義はガードできない,,,Gauge at 0 = Guard Break! Ultimates can't be guarded,,,,,,,,,,,
 ,"ゲージがMAXで奥義ボタンが光る！
 「すぐ遊ぶ」で、すぐに対戦できるよ。",,,"When the gauge is MAX, the Ultimate button glows!
 Press ""PLAY NOW"" to jump into a battle.",,,,,,,,,,,
@@ -620,6 +622,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,メテオ コール,,,Meteor Call,Meteor Call,Meteor Call,Meteor Call,Meteor Call,Meteor Call,Meteor Call,Meteor Call,Meteor Call,Meteor Call,Meteor Call,Meteor Call
 ,メテオ ショット,,,Meteor Shot,Meteor Shot,Meteor Shot,Meteor Shot,Meteor Shot,Meteor Shot,Meteor Shot,Meteor Shot,Meteor Shot,Meteor Shot,Meteor Shot,Meteor Shot
 ,メテオキック,,,Meteor Kick,Meteor Kick,Meteor Kick,Meteor Kick,Meteor Kick,Meteor Kick,Meteor Kick,Meteor Kick,Meteor Kick,Meteor Kick,Meteor Kick,Meteor Kick
+,メテオダイブ,,,Meteor Dive,Meteor Dive,Meteor Dive,Meteor Dive,Meteor Dive,Meteor Dive,Meteor Dive,Meteor Dive,Meteor Dive,Meteor Dive,Meteor Dive,Meteor Dive
 ,メテオ・インフェルノ,,,Meteor Inferno,Meteor Inferno,Meteor Inferno,Meteor Inferno,Meteor Inferno,Meteor Inferno,Meteor Inferno,Meteor Inferno,Meteor Inferno,Meteor Inferno,Meteor Inferno,Meteor Inferno
 ,メテオ・クエイク,,,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake
 ,ライトなどいらない。影が道を教えてくれる。,,,I don't need lights. The shadows show me the way.,,,,,,,,,,,
@@ -877,6 +880,8 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,空とび,,,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap
 ,空にいなずまが走った…,,,Lightning flashed across the sky…,,,,,,,,,,,
 ,空中で S ＋ J … 下げり（下へたたきおとす）,,,"In the air, S + J … Down Kick (spikes downward)",,,,,,,,,,,
+,空中で S ＋ K … メテオダイブ（強い！）,,,"In the air, S + K … Meteor Dive (strong!)",,,,,,,,,,,
+,空中でスティック下＋必殺 … メテオダイブ（強い！）,,,"In the air, stick down + Special … Meteor Dive (strong!)",,,,,,,,,,,
 ,空中でスティック下＋攻撃 … 下げり（下へたたきおとす）,,,"In the air, stick down + Attack … Down Kick (spikes downward)",,,,,,,,,,,
 ,空中で攻撃するとピタッと止まれる,,,Attacking in the air stops you in place,,,,,,,,,,,
 ,練習人形%s,,,Training Dummy %s,Muñeco %s,Boneco %s,Boneka latihan %s,연습 인형 %s,練習人偶%s,练习人偶%s,หุ่นซ้อม %s,Mannequin %s,Trainingspuppe %s,Манекен %s,Antrenman kuklası %s

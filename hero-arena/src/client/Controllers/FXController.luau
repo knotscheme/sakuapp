@@ -198,6 +198,36 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 			self:play("swing")
 		end)
 	end
+	-- メテオダイブ：地面に つっこんだら ドカン
+	if mv.Dive and model then
+		task.delay(delayT, function()
+			local t0 = os.clock()
+			local params = RaycastParams.new()
+			params.FilterType = Enum.RaycastFilterType.Exclude
+			params.FilterDescendantsInstances = { model, self.folder }
+			local conn: RBXScriptConnection
+			conn = game:GetService("RunService").Heartbeat:Connect(function()
+				local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
+				if not root or not model.Parent or os.clock() - t0 > mv.Active + 0.5 then
+					conn:Disconnect()
+					return
+				end
+				local hitG = workspace:Raycast(root.Position, Vector3.new(0, -3.8, 0), params)
+				if hitG then
+					conn:Disconnect()
+					local at = hitG.Position + Vector3.new(0, 0.4, 0)
+					MoveFX.normal("slam", at + Vector3.new(0, 0, 1), at, facing, 4.6, mv)
+					if elem then
+						MoveFX.elem(elem, at, at, facing, 4, 1.6)
+					end
+					self:play("bigBoom", 1.25, 0.75)
+					if model == (game:GetService("Players").LocalPlayer and game:GetService("Players").LocalPlayer.Character) then
+						self.shake = math.max(self.shake, 0.35)
+					end
+				end
+			end)
+		end)
+	end
 	if isUlt then
 		MoveFX.charge(model, jc.Color, delayT)
 		self.shake = math.max(self.shake, 0.4)

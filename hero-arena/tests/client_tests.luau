@@ -736,6 +736,11 @@ if cctx then
 			fc:press("attack")
 			assert(fc.lastKey == "down", "down air key " .. tostring(fc.lastKey))
 		end
+		if okAir then
+			fc.stunUntil = 0; fc.busyUntil = 0; fc.lastKey = nil
+			fc:press("special")
+			assert(fc.lastKey == "downSp", "dive key " .. tostring(fc.lastKey))
+		end
 		fc.down = false
 		other:Destroy()
 		__LP.Character = old

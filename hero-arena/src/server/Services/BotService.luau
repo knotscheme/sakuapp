@@ -383,8 +383,8 @@ function BotService:_stepOne(bot: Bot, now: number)
 	if f.meter >= 100 and adx < ultR and math.abs(dy) < 5 and math.random() < 0.5 then
 		key = "ult"
 	elseif not grounded and dy < -2 and dy > -9 and adx < 3.5 then
-		-- 空中から 真下の あいてへ 下げり
-		key = "down"
+		-- 空中から 真下の あいてへ 下げり（ときどき メテオダイブ）
+		key = (dy < -4 and math.random() < 0.35) and "downSp" or "down"
 	elseif adx < 5.5 and math.abs(dy) < 5 then
 		if math.random() < B.AttackChance then
 			local tf = nil

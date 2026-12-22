@@ -328,6 +328,23 @@ do
 	end
 	T += 3; g1.busyUntil = 0; g1.hitstunUntil = 0
 	check("down attack ok", fg:attack(y1, "down", 1, 60) and g1.attack and g1.attack.key == "down")
+	-- 空中 下＋必殺：メテオダイブ（下げりより つよく、真下へ）
+	for _, j in JobConfig.List do
+		local d, dk = JobConfig.move(j.Id, "downSp"), JobConfig.move(j.Id, "down")
+		check("dive move " .. j.Id, d ~= nil and d.Dive and d.Dive > 0 and d.Angle <= -70 and d.Damage > dk.Damage and d.Heavy)
+	end
+	T += 3; g1.busyUntil = 0; g1.hitstunUntil = 0
+	check("dive attack ok", fg:attack(y1, "downSp", 1, 70) and g1.attack and g1.attack.key == "downSp")
+	-- NPC の ダイブ：ためた あと 真下へ
+	do
+		g2.isBot = true
+		g2.busyUntil = 0; g2.hitstunUntil = 0; r2.Anchored = false
+		r2.AssemblyLinearVelocity = Vector3.zero
+		fg:attack(y2, "downSp", 1, 80)
+		task.wait(JobConfig.DownSpecial.Startup + 0.08)
+		check("bot dives down", r2.AssemblyLinearVelocity.Y < -40, r2.AssemblyLinearVelocity.Y)
+		r2.Anchored = true
+	end
 	check("guard reset on respawn", (function() fg:guard(y2, true); fg:respawn(g2, 2); return not (g2 :: any).guard and (g2 :: any).gp == G.Max end)())
 	bg:destroy(y1); bg:destroy(y2)
 end

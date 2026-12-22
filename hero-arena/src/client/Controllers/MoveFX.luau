@@ -383,7 +383,7 @@ local BASE: { [string]: string } = {
 	highKick = "kick", sideKick = "kick", cycloneKick = "kickSpin",
 	thrust = "punch", thrustUp = "punchUp", slideKick = "kick",
 	ninjaCut = "slash", ninjaCut2 = "slash2", axeKick = "kick",
-	downKick = "kick",
+	downKick = "kick", diveSlam = "slam",
 }
 function MoveFX.base(fxName: string): string
 	return BASE[fxName] or fxName

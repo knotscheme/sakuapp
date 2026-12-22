@@ -373,6 +373,14 @@ function FighterService:attack(plr: any, key: string, facing: number, seq: numbe
 				end
 			end
 		end)
+	elseif f.isBot and mv.Dive then
+		task.delay(mv.Startup, function()
+			local root = self:rootOf(f)
+			if root and f.attack and f.attack.move == mv and now >= f.hitstunUntil then
+				local v = root.AssemblyLinearVelocity
+				root.AssemblyLinearVelocity = Vector3.new(v.X * 0.3 + f.facing * 6, -mv.Dive, 0)
+			end
+		end)
 	elseif f.isBot then
 		local root = self:rootOf(f)
 		if root then
