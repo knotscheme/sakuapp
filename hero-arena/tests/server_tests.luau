@@ -269,6 +269,69 @@ do
 	bh:destroy(y1); bh:destroy(y2)
 end
 
+-- ガード（下 長おし）と 空中 下げり
+do
+	local netG = RR.fake()
+	local fg = FighterService.new({ net = netG, clock = clock, ping = function() return 0 end })
+	local bg = BotService.new({ fighters = fg, folder = folder, clock = clock })
+	local y1 = bg:create("magnet"); local y2 = bg:create("beast")
+	local g1 = fg:add(y1, "magnet", 1, c1, st1); local g2 = fg:add(y2, "beast", 1, c1, st1)
+	fg:respawn(g1, 1); fg:respawn(g2, 2); g1.invulnUntil = 0; g2.invulnUntil = 0
+	g1.isBot = false -- 見る人（送り先）が いるように
+	local r1, r2 = y1.Character.HumanoidRootPart, y2.Character.HumanoidRootPart
+	r1.Anchored = true; r2.Anchored = true
+	T += 2
+	local G = GameConfig.Guard
+	check("guard on", fg:guard(y2, true) and (g2 :: any).guard == true)
+	check("guard fx sent", netG:last("GuardFx") ~= nil)
+	local jab = JobConfig.move("magnet", "attack")
+	fg:_hit(g1, g2, jab, r2.Position, 1, T)
+	check("guard blocks %", g2.pct == 0, g2.pct)
+	check("guard gauge drops", (g2 :: any).gp < G.Max and (g2 :: any).guard, (g2 :: any).gp)
+	local bf = netG:last("GuardFx")
+	check("block fx", bf and bf.block == true)
+	-- ゲージは へる・もどる
+	local gp0 = (g2 :: any).gp
+	for _ = 1, 30 do T += 0.016; fg:step(0.016) end
+	check("guard drains while held", (g2 :: any).gp < gp0)
+	-- おもい わざを 何回も → ブレイク
+	T += 1
+	local heavy = JobConfig.move("magnet", "special3")
+	for _ = 1, 12 do
+		if not (g2 :: any).guard then break end
+		g2.hitstunUntil = 0
+		fg:_hit(g1, g2, heavy, r2.Position, 1, T)
+	end
+	check("guard break", not (g2 :: any).guard and g2.hitstunUntil >= T + G.BreakStun - 0.01 and g2.pct == 0, (g2 :: any).gp)
+	local brk = netG:last("GuardFx")
+	check("break fx", brk and brk.broke == true)
+	check("no guard while dizzy", not fg:guard(y2, true))
+	-- もどる
+	T += 3; g2.hitstunUntil = 0
+	for _ = 1, 400 do T += 0.016; fg:step(0.016) end
+	check("guard regen", (g2 :: any).gp >= G.Max - 0.01, (g2 :: any).gp)
+	-- 奥義は ガードできない
+	check("guard again", fg:guard(y2, true))
+	local ult = JobConfig.move("magnet", "ult")
+	fg:_hit(g1, g2, ult, r2.Position, 1, T)
+	check("ult breaks through guard", g2.pct > 0 and not (g2 :: any).guard, g2.pct)
+	-- わざを 出すと ガードは とける
+	T += 3; g2.hitstunUntil = 0; g2.busyUntil = 0
+	check("no guard while flying", not fg:guard(y2, true))
+	r2.AssemblyLinearVelocity = Vector3.zero
+	check("guard 3", fg:guard(y2, true))
+	check("attack cancels guard", fg:attack(y2, "attack", 1, 50) and not (g2 :: any).guard)
+	-- 空中 下げり：みんな つかえる・下へ たたきおとす
+	for _, j in JobConfig.List do
+		local d = JobConfig.move(j.Id, "down")
+		check("down move " .. j.Id, d ~= nil and d.Angle < -30 and d.Hit.Y < 0)
+	end
+	T += 3; g1.busyUntil = 0; g1.hitstunUntil = 0
+	check("down attack ok", fg:attack(y1, "down", 1, 60) and g1.attack and g1.attack.key == "down")
+	check("guard reset on respawn", (function() fg:guard(y2, true); fg:respawn(g2, 2); return not (g2 :: any).guard and (g2 :: any).gp == G.Max end)())
+	bg:destroy(y1); bg:destroy(y2)
+end
+
 -- れんぞく わざ（1→2→3）
 do
 	local netC = RR.fake()

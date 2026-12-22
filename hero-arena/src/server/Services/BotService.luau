@@ -280,6 +280,14 @@ function BotService:_stepOne(bot: Bot, now: number)
 		hum:Move(Vector3.zero)
 		return
 	end
+	-- ガード中は うごかない。時間が きたら とく
+	if (f :: any).guard then
+		hum:Move(Vector3.zero)
+		if now >= (bot.guardUntil or 0) then
+			self.fighters:guard(bot, false)
+		end
+		return
+	end
 	if bot.ai == "dummy" or bot.ai == "boss" then
 		-- ボスは RaidService が うごかす
 		if bot.ai == "dummy" then
@@ -315,7 +323,7 @@ function BotService:_stepOne(bot: Bot, now: number)
 		return
 	end
 	-- いちばん 近い 相手
-	local best, bd = nil, math.huge
+	local best, bd, bestF = nil, math.huge, nil
 	for _, o in self.fighters:inArena(f.arena) do
 		local ob = (o :: any).raidBoss
 		local sameTeam = (f :: any).team ~= nil and (f :: any).team == (o :: any).team
@@ -324,7 +332,7 @@ function BotService:_stepOne(bot: Bot, now: number)
 			if r then
 				local d = (r.Position - p).Magnitude
 				if d < bd then
-					best, bd = r, d
+					best, bd, bestF = r, d, o
 				end
 			end
 		end
@@ -355,14 +363,28 @@ function BotService:_stepOne(bot: Bot, now: number)
 		bot.jumpCd = now + 0.6
 		hum.Jump = true
 	end
+	local adx = math.abs(dx)
+	local skill = bot.skill or 1
+	-- あいての わざを 見て ガード（1回の わざに つき 1回だけ 考える）
+	local oa = bestF and bestF.attack
+	if oa and oa ~= bot.seenAtk and not busy and grounded and adx < 7 and math.abs(dy) < 4 then
+		bot.seenAtk = oa
+		if math.random() < B.GuardChance * skill and self.fighters:guard(bot, true) then
+			bot.guardUntil = now + 0.35 + math.random() * 0.35
+			hum:Move(Vector3.zero)
+			return
+		end
+	end
 	if busy or now < bot.nextAttack then
 		return
 	end
-	local adx = math.abs(dx)
 	local key: string? = nil
 	local ultR = (bot.job == "beast" and 14) or 8
 	if f.meter >= 100 and adx < ultR and math.abs(dy) < 5 and math.random() < 0.5 then
 		key = "ult"
+	elseif not grounded and dy < -2 and dy > -9 and adx < 3.5 then
+		-- 空中から 真下の あいてへ 下げり
+		key = "down"
 	elseif adx < 5.5 and math.abs(dy) < 5 then
 		if math.random() < B.AttackChance then
 			local tf = nil
@@ -394,7 +416,6 @@ function BotService:_stepOne(bot: Bot, now: number)
 		end
 	end
 	-- よわい NPC（ストーリー）は ときどき なにも しない
-	local skill = bot.skill or 1
 	-- （よわくても ちゃんと こうげきは する。間が あくだけ）
 	if key and math.random() < (1 - skill) * 0.45 then
 		key = nil

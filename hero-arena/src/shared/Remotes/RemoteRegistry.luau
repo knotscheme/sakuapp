@@ -111,6 +111,8 @@ local Defs: { [string]: Def } = {
 	-- Attack(わざ, むき, 番号)
 	Attack = { kind = "event", dir = "c2s", args = { A.str(12), A.int(-1, 1), A.int(0, 2 ^ 30) }, rate = { 14, 9 } },
 	Face = { kind = "event", dir = "c2s", args = { A.int(-1, 1) }, rate = { 20, 15 } },
+	-- ガード（true = かまえる / false = とく）
+	Guard = { kind = "event", dir = "c2s", args = { A.bool() }, rate = { 20, 12 } },
 	-- 空中ジャンプの 見た目（ほかの 人にも 星座を 見せる）
 	AirJump = { kind = "event", dir = "c2s", args = {}, rate = { 8, 4 } },
 	-- リザルトの OK（おした 人から ロビーへ）
@@ -126,6 +128,7 @@ local Defs: { [string]: Def } = {
 	Emote = { kind = "event", dir = "s2c" }, -- だれかの ちょうはつ・スタンプ
 	GachaNews = { kind = "event", dir = "s2c" }, -- だれかが ★5 を 当てた
 	HitFx = { kind = "event", dir = "s2c" }, -- 当たった
+	GuardFx = { kind = "event", dir = "s2c" }, -- ガードの かまえ・うけ・ブレイク
 	Launch = { kind = "event", dir = "s2c" }, -- あなたが 吹っとぶ（速さ・ひるみ）
 	Proj = { kind = "event", dir = "s2c" }, -- とびどうぐ（出る／きえる）
 	KO = { kind = "event", dir = "s2c" },

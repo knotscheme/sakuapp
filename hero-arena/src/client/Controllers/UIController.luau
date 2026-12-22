@@ -1880,6 +1880,13 @@ function UI:_buildTutorial()
 				{ IC.stopwatch, "走っている間はスタミナを使う" },
 				{ IC.wait, "スタミナは少し待つと回復する" },
 			} },
+			{ img = Art.Icon.shield, fit = true, head = "ガードと下げり", rows = {
+				{ Art.Icon.shield, "スティックを下に長おし … ガード（%がふえない）" },
+				{ IC.warn, "ガードゲージが0になるとブレイク！ふらふらになる" },
+				{ Art.Icon.burst, "奥義はガードできない" },
+				{ Art.Icon.jump, "空中でスティック下＋攻撃 … 下げり（下へたたきおとす）" },
+				{ IC.right, "スティックを下にちょんと … 足場をおりる" },
+			} },
 			{ img = Art.UI.tutorial[3], head = "奥義ゲージ", rows = {
 				{ Art.Icon.burst, "攻撃を当てる・当てられるとゲージがたまる" },
 				{ IC.star, "MAXになると奥義ボタンが光る" },
@@ -1900,7 +1907,7 @@ function UI:_buildTutorial()
 				{ Art.Icon.jump, "落ちたら空中ジャンプ＋上わざでステージに戻ろう" },
 			} },
 			{ img = Art.Icon.attack, fit = true, head = "基本の操作", rows = {
-				{ IC.pad, "A / D … 移動　S … 足場を下りる" },
+				{ IC.pad, "A / D … 移動　S 長おし … ガード" },
 				{ Art.Icon.jump, "Space / W … ジャンプ（空中でもう1回）" },
 				{ Art.Icon.attack, "J・左クリック … 攻撃（連打で3段）" },
 				{ Art.Icon.special, "K・右クリック … 必殺（連打で3段）" },
@@ -1915,6 +1922,13 @@ function UI:_buildTutorial()
 				{ IC.right, "A / D を2回すばやく押すとダッシュ" },
 				{ IC.stopwatch, "走っている間はスタミナを使う" },
 				{ IC.wait, "スタミナは少し待つと回復する" },
+			} },
+			{ img = Art.Icon.shield, fit = true, head = "ガードと下げり", rows = {
+				{ Art.Icon.shield, "S を長おし … ガード（%がふえない）" },
+				{ IC.warn, "ガードゲージが0になるとブレイク！ふらふらになる" },
+				{ Art.Icon.burst, "奥義はガードできない" },
+				{ Art.Icon.jump, "空中で S ＋ J … 下げり（下へたたきおとす）" },
+				{ IC.right, "S をちょんと押す … 足場をおりる" },
 			} },
 			{ img = Art.UI.tutorial[3], head = "奥義ゲージ", rows = {
 				{ Art.Icon.burst, "攻撃を当てる・当てられるとゲージがたまる" },

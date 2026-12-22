@@ -68,6 +68,7 @@ Hold W … Up move / recovery
 S … Drop through / fast fall
 L / Q … Ultimate (when the gauge is MAX)",,,,,,,,,,,
 ,A / D … 移動　S … 足場を下りる,,,A / D … Move　S … Drop through platforms,,,,,,,,,,,
+,A / D … 移動　S 長おし … ガード,,,A / D … Move　Hold S … Guard,,,,,,,,,,,
 ,"A / D … 移動　Space … ジャンプ
 J・左クリック … 攻撃（連打で3段）
 A/D をはじいてすぐ J … スマッシュ
@@ -150,6 +151,8 @@ Boş"
 ,ROOM %d を作ったよ！ 友だちを待とう,,,ROOM %d created! Wait for your friends,¡SALA %d creada! Espera a tus amigos,SALA %d criada! Espere seus amigos,ROOM %d dibuat! Tunggu temanmu,ROOM %d 생성! 친구를 기다려요,已建立 ROOM %d！等朋友來吧,已创建 ROOM %d！等朋友来吧,สร้าง ROOM %d แล้ว! รอเพื่อนกันเถอะ,SALLE %d créée ! Attends tes amis,RAUM %d erstellt! Warte auf deine Freunde,КОМНАТА %d создана! Ждите друзей,ODA %d kuruldu! Arkadaşlarını bekle
 ,ROOM %d を作る,,,Create ROOM %d,Crear SALA %d,Criar SALA %d,Buat ROOM %d,ROOM %d 만들기,建立 ROOM %d,创建 ROOM %d,สร้าง ROOM %d,Créer SALLE %d,RAUM %d erstellen,Создать КОМНАТУ %d,ODA %d kur
 ,ROOM %d を開く,,,Open ROOM %d,Abrir SALA %d,Abrir SALA %d,Buka ROOM %d,ROOM %d 열기,打開 ROOM %d,打开 ROOM %d,เปิด ROOM %d,Ouvrir SALLE %d,RAUM %d öffnen,Открыть КОМНАТУ %d,ODA %d'i aç
+,S をちょんと押す … 足場をおりる,,,Tap S … drop through platforms,,,,,,,,,,,
+,S を長おし … ガード（%がふえない）,,,Hold S … Guard (your % won't rise),,,,,,,,,,,
 ,Space / W … ジャンプ（空中でもう1回）,,,Space / W … Jump (once more in the air),,,,,,,,,,,
 ,W を押しながら攻撃・必殺 … 上わざ・復帰,,,Hold W + attack/special … up move / recovery,,,,,,,,,,,
 ,…あなた、悪い人じゃないのね。いっしょに行くわ！,,,"…You're not a bad person, are you? I'll come with you!",,,,,,,,,,,
@@ -369,6 +372,8 @@ Yerine NPC girer"
 ,ガッツポーズ,,,Victory pose,,,,,,,,,,,
 ,ガラスの温室,,,Glass Greenhouse,,,,,,,,,,,
 ,ガロン,,,Garon,Garon,Garon,Garon,Garon,Garon,Garon,Garon,Garon,Garon,Garon,Garon
+,ガードと下げり,,,Guard & Down Kick,,,,,,,,,,,
+,ガードゲージが0になるとブレイク！ふらふらになる,,,If the guard gauge hits 0 it breaks and you get dizzy!,,,,,,,,,,,
 ,キャンディ,,,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy
 ,ギガ・アイス,,,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice
 ,ギガ・サンダーボルト,,,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt
@@ -452,6 +457,8 @@ Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,スタート！,,,Start!,¡Empezar!,Começar!,Mulai!,시작!,開始！,开始！,เริ่ม!,Démarrer !,Start!,Старт!,Başla!
 ,スティックをはじいて すぐ攻撃でスマッシュ！,,,"Flick the stick, then attack to Smash!",,,,,,,,,,,
 ,スティックを上にたおして攻撃・必殺 … 上わざ・復帰,,,Stick up + attack/special … up move / recovery,,,,,,,,,,,
+,スティックを下にちょんと … 足場をおりる,,,Tap the stick down … drop through platforms,,,,,,,,,,,
+,スティックを下に長おし … ガード（%がふえない）,,,Hold the stick down … Guard (your % won't rise),,,,,,,,,,,
 ,スティックを同じ向きに2回はじくとダッシュ,,,Flick the stick twice the same way to dash,,,,,,,,,,,
 ,スティックを横にピッとはじいて…,,,Flick the stick sideways…,,,,,,,,,,,
 ,ステージ,,,Stage,,,,,,,,,,,
@@ -612,6 +619,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,メダル交換,,,Medal shop,,,,,,,,,,,
 ,メテオ コール,,,Meteor Call,Meteor Call,Meteor Call,Meteor Call,Meteor Call,Meteor Call,Meteor Call,Meteor Call,Meteor Call,Meteor Call,Meteor Call,Meteor Call
 ,メテオ ショット,,,Meteor Shot,Meteor Shot,Meteor Shot,Meteor Shot,Meteor Shot,Meteor Shot,Meteor Shot,Meteor Shot,Meteor Shot,Meteor Shot,Meteor Shot,Meteor Shot
+,メテオキック,,,Meteor Kick,Meteor Kick,Meteor Kick,Meteor Kick,Meteor Kick,Meteor Kick,Meteor Kick,Meteor Kick,Meteor Kick,Meteor Kick,Meteor Kick,Meteor Kick
 ,メテオ・インフェルノ,,,Meteor Inferno,Meteor Inferno,Meteor Inferno,Meteor Inferno,Meteor Inferno,Meteor Inferno,Meteor Inferno,Meteor Inferno,Meteor Inferno,Meteor Inferno,Meteor Inferno,Meteor Inferno
 ,メテオ・クエイク,,,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake
 ,ライトなどいらない。影が道を教えてくれる。,,,I don't need lights. The shadows show me the way.,,,,,,,,,,,
@@ -718,6 +726,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,奥義  %s,,,Ultimate  %s,Ultimate  %s,Ultimate  %s,Ultimate  %s,오의  %s,奧義  %s,奥义  %s,ท่าไม้ตาย  %s,Ultime  %s,Ultimate  %s,Ульта  %s,Süper  %s
 ,奥義OK！ Lキーで放て！,,,Ultimate ready! Press L!,,,,,,,,,,,
 ,奥義で一発逆転！,,,Turn it around with your Ultimate!,,,,,,,,,,,
+,奥義はガードできない,,,Ultimates can't be guarded,,,,,,,,,,,
 ,奥義ゲージ,,,Ultimate gauge,,,,,,,,,,,
 ,奥義ボタンが使える！,,,Ultimate ready!,,,,,,,,,,,
 ,始める！,,,Let's go!,¡Vamos!,Vamos!,Ayo!,시작!,開始！,开始！,เริ่ม!,C'est parti !,Los geht's!,Начать!,Başla!
@@ -867,6 +876,8 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,空き（招待しよう）,,,Open (invite a friend),Libre (invita a alguien),Livre (convide alguém),Kosong (undang teman),빈자리 (초대하자),空位（邀請朋友吧）,空位（邀请朋友吧）,ว่าง (ชวนเพื่อน),Libre (invite un ami),Frei (lade wen ein),Свободно (пригласи друга),Boş (arkadaş davet et)
 ,空とび,,,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap,Sky Leap
 ,空にいなずまが走った…,,,Lightning flashed across the sky…,,,,,,,,,,,
+,空中で S ＋ J … 下げり（下へたたきおとす）,,,"In the air, S + J … Down Kick (spikes downward)",,,,,,,,,,,
+,空中でスティック下＋攻撃 … 下げり（下へたたきおとす）,,,"In the air, stick down + Attack … Down Kick (spikes downward)",,,,,,,,,,,
 ,空中で攻撃するとピタッと止まれる,,,Attacking in the air stops you in place,,,,,,,,,,,
 ,練習人形%s,,,Training Dummy %s,Muñeco %s,Boneco %s,Boneka latihan %s,연습 인형 %s,練習人偶%s,练习人偶%s,หุ่นซ้อม %s,Mannequin %s,Trainingspuppe %s,Манекен %s,Antrenman kuklası %s
 ,背中,,,Back,,,,,,,,,,,

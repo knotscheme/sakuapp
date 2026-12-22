@@ -61,6 +61,20 @@ GameConfig.Knockback = {
 	TumbleSpeed = 45, -- これより よわい 当たりは 立ったまま のけぞるだけ（たおれない）
 }
 
+-- ガード（地上で 下を 長おし）：当たっても %が ふえず とばない。ガードゲージが へって 0 で ガードブレイク
+GameConfig.Guard = {
+	Max = 100,
+	Hold = 0.16, -- この 秒 下を おしたら ガード（みじかく おすと 足場を おりる）
+	Drain = 12, -- ガード中に へる（1秒あたり）
+	Regen = 20, -- ガードして いない ときに もどる
+	MinStart = 15, -- これより すくないと ガード できない
+	BlockMul = 2.2, -- うけた ダメージ × これ だけ へる
+	HeavyMul = 1.5, -- おもい わざは さらに へる
+	Push = 14, -- うけた ときの あとずさり
+	BlockStun = 0.14,
+	BreakStun = 1.5, -- ブレイクで ふらふら
+}
+
 GameConfig.Lag = {
 	MaxRewind = 0.25, -- さかのぼって 当たりを みる 最大秒
 	History = 0.6, -- いちの 記録を のこす秒
@@ -125,6 +139,7 @@ GameConfig.Bots = {
 	Think = 0.1,
 	ReactTime = 0.35,
 	AttackChance = 0.55,
+	GuardChance = 0.3, -- あいての こうげきを みて ガードする 確率（× skill）
 	Dummies = 2, -- ロビーの 練習人形
 }
 

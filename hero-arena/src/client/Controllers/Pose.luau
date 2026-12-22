@@ -338,6 +338,15 @@ local M: { [string]: Move } = {
 }
 
 -- エモートの うごき（キーを じゅんばんに つなぐ）
+-- 空中 下げり（ひざを かかえて ためて → 真下へ ふみぬく）
+M.downKick = {
+	wind = { RH = { 85, 0, 0 }, RK = { -125, 0, 0 }, LH = { 65, 0, 0 }, LK = { -110, 0, 0 }, W = { 12, 0, 0 }, RS = { 140, 0, 0 }, LS = { 140, 0, 0 }, RE = { 40, 0, 0 }, LE = { 40, 0, 0 } },
+	hit = { RH = { 30, 0, 0 }, RK = { 0, 0, 0 }, LH = { 75, 0, 0 }, LK = { -115, 0, 0 }, W = { -28, 0, 0 }, RS = { -45, 0, 0 }, LS = { -45, 0, 0 }, RE = { 20, 0, 0 }, LE = { 20, 0, 0 } },
+	fol = { RH = { 40, 0, 0 }, RK = { -45, 0, 0 }, LH = { 60, 0, 0 }, LK = { -90, 0, 0 }, W = { -15, 0, 0 }, RS = { 10, 0, 0 }, LS = { 10, 0, 0 }, RE = { 60, 0, 0 }, LE = { 60, 0, 0 } },
+	windAt = 0.7,
+	strikeAt = 0.4,
+}
+
 -- 奥義の しめ（さいごの 大わざ）
 M.ultBeastFin = {
 	wind = { RS = { 175, 25, 0 }, LS = { 175, -25, 0 }, RE = { 50, 0, 0 }, LE = { 50, 0, 0 }, W = { 25, 0, 0 }, RH = { 40, 0, 0 }, RK = { -70, 0, 0 }, LH = { -10, 0, 0 }, LK = { -30, 0, 0 } },
@@ -356,6 +365,11 @@ local function k(t: JointPose): JointPose
 	return t
 end
 local E: { [string]: { JointPose } } = {
+	-- ガード：こしを おとして りょううでを 顔の 前で クロス
+	guard = {
+		k({ RS = { 100, 0, 0 }, LS = { 100, 0, 0 }, RE = { 125, 0, 0 }, LE = { 125, 0, 0 }, RW = { 15, 0, 0 }, LW = { 15, 0, 0 }, W = { -15, 0, 0 }, N = { 8, 0, 0 }, RH = { 45, 0, 0 }, LH = { 30, 0, 0 }, RK = { -65, 0, 0 }, LK = { -50, 0, 0 } }),
+		k({ RS = { 100, 0, 0 }, LS = { 100, 0, 0 }, RE = { 125, 0, 0 }, LE = { 125, 0, 0 }, RW = { 15, 0, 0 }, LW = { 15, 0, 0 }, W = { -15, 0, 0 }, N = { 8, 0, 0 }, RH = { 45, 0, 0 }, LH = { 30, 0, 0 }, RK = { -65, 0, 0 }, LK = { -50, 0, 0 } }),
+	},
 	-- 奥義の ため：しゃがんで 力を あつめ → むねを はって 一気に ひらく
 	powerUp = {
 		k({ RS = { 60, 0, 0 }, LS = { 60, 0, 0 }, RE = { 130, 0, 0 }, LE = { 130, 0, 0 }, RW = { -20, 0, 0 }, LW = { -20, 0, 0 }, W = { -20, 0, 0 }, N = { -10, 0, 0 }, RH = { 50, 0, 0 }, LH = { 50, 0, 0 }, RK = { -80, 0, 0 }, LK = { -80, 0, 0 } }),
@@ -578,6 +592,7 @@ type Run = {
 	tremble: boolean?,
 	pauseUntil: number?,
 	frozenT: number?,
+	outT0: number?, -- release() で なめらかに おわる
 }
 
 local running: { [Model]: Run } = {}
@@ -778,6 +793,9 @@ local function stepRun(char: Model, r: Run, now: number)
 	-- はじめの 0.06 秒で 歩きから なめらかに のりうつる
 	local wIn = r.w0 + (1 - r.w0) * smoother(t / 0.06)
 	r.w = math.min(w, wIn)
+	if r.outT0 then
+		r.w *= 1 - smoother((now - r.outT0) / 0.12)
+	end
 	local drop = r.sp.DROP.p[1]
 	for key, j in r.js do
 		if key == "RT" and flips[char] then
@@ -810,7 +828,7 @@ local function stepAll()
 		end
 		local pz = r.pauseUntil
 		local t = (pz and now < pz) and (r.frozenT or 0) or (now - r.t0)
-		if t >= r.s + r.a + r.h then
+		if t >= r.s + r.a + r.h or (r.outT0 and now - r.outT0 >= 0.12) then
 			running[char] = nil
 			-- アニメの ない 関節は まっすぐに もどす
 			for key, j in r.js do
@@ -951,6 +969,26 @@ function Pose.emote(char: Model?, name: string, dur: number)
 		return
 	end
 	start(char, M.punch, dur * 0.3, dur * 0.3, dur * 0.4, seq, name == "powerUp")
+end
+
+-- おしっぱなしの かまえ（ガード など）：release まで つづく
+function Pose.sustain(char: Model?, name: string)
+	if not char then
+		return
+	end
+	local seq = E[name]
+	if not seq then
+		return
+	end
+	-- バネで なめらかに のりうつって、あとは ずっと かまえ
+	start(char, M.punch, 0.3, 0.3, 999, seq, false)
+end
+
+function Pose.release(char: Model?)
+	local r = char and running[char]
+	if r and r.h >= 999 and not r.outT0 then
+		r.outT0 = os.clock()
+	end
 end
 
 -- 奥義の ため（時間が 止まって いる あいだ）

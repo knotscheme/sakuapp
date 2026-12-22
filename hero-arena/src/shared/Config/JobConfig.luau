@@ -399,10 +399,16 @@ function JobConfig.get(id: any): Job?
 	return byId[id]
 end
 
+-- 空中で 下＋攻撃：下げり（ななめ下へ たたきおとす メテオ）。キャラに Moves.down が なければ これ
+JobConfig.DownAir = { Name = "メテオキック", Startup = 0.11, Active = 0.14, Recovery = 0.3, Damage = 9, Base = 26, Growth = 70, Angle = -65, Hit = { X = 0.8, Y = -2.4, R = 2.9 }, Fx = "downKick", Air = true }
+
 function JobConfig.move(jobId: any, key: any): Move?
 	local j = JobConfig.get(jobId)
 	if not j or typeof(key) ~= "string" then
 		return nil
+	end
+	if key == "down" then
+		return (j.Moves :: any).down or JobConfig.DownAir
 	end
 	return j.Moves[key]
 end

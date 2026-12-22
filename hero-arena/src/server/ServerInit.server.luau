@@ -1029,6 +1029,10 @@ net:on("AirJump", function(plr)
 	net:fireList(list, "AirJumpFx", { id = f.id, job = f.job })
 end)
 
+net:on("Guard", function(plr, on: boolean)
+	fighters:guard(plr, on)
+end)
+
 net:on("Attack", function(plr, key: string, facing: number, seq: number)
 	local ok, why = fighters:attack(plr, key, facing, seq)
 	diagAtk[plr] = (diagAtk[plr] or 0) + 1

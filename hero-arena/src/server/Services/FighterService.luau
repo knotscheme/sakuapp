@@ -12,6 +12,7 @@ local Combat = require(Shared:WaitForChild("Combat"))
 
 local L = GameConfig.Lag
 local MV = GameConfig.Move
+local G = GameConfig.Guard
 
 local FighterService = {}
 FighterService.__index = FighterService
@@ -197,6 +198,11 @@ function FighterService:respawn(f: Fighter, k: number?)
 	f.lastHitBy = nil
 	f.invulnUntil = self.clock() + GameConfig.Match.RespawnInvuln
 	f.hist = {}
+	local fg = f :: any
+	if fg.guard then
+		self:_setGuard(f, false)
+	end
+	fg.gp = G.Max
 	f.launchCheck = nil
 	if k then
 		f.spawnIndex = k
@@ -224,6 +230,9 @@ function FighterService:respawn(f: Fighter, k: number?)
 end
 
 function FighterService:_ko(f: Fighter, now: number)
+	if (f :: any).guard then
+		self:_setGuard(f, false)
+	end
 	local root = self:rootOf(f)
 	local pos = root and root.Position or f.center
 	f.dead = true
@@ -337,6 +346,9 @@ function FighterService:attack(plr: any, key: string, facing: number, seq: numbe
 	if facing ~= 0 then
 		f.facing = facing
 	end
+	if fa.guard then
+		self:_setGuard(f, false)
+	end
 	f.busyUntil = now + JobConfig.total(mv)
 	fa.lastKey = key
 	fa.lastEnd = f.busyUntil
@@ -391,6 +403,93 @@ function FighterService:attack(plr: any, key: string, facing: number, seq: numbe
 		end
 	end
 	return true
+end
+
+----------------------------------------------------------------- ガード
+function FighterService:_setGuard(f: Fighter, on: boolean, extra: any?)
+	local fa = f :: any
+	fa.guard = on
+	if self.net and f.arena ~= nil then
+		local info = { id = f.id, job = f.job, on = on, gp = math.floor(fa.gp or G.Max) }
+		if extra then
+			for k, v in extra do
+				info[k] = v
+			end
+		end
+		self.net:fireList(self:viewers(f.arena), "GuardFx", info)
+	end
+end
+
+-- 地上で 下を 長おし：かまえる／はなす：とく
+function FighterService:guard(plr: any, on: boolean): boolean
+	local f = self.byPlayer[plr]
+	if not f then
+		return false
+	end
+	local fa = f :: any
+	if not on then
+		if fa.guard then
+			self:_setGuard(f, false)
+		end
+		return true
+	end
+	local now = self.clock()
+	if fa.guard or f.dead or f.out or f.frozen then
+		return false
+	end
+	if now < f.busyUntil - L.Grace or now < f.hitstunUntil - L.Grace then
+		return false
+	end
+	if (fa.gp or G.Max) < G.MinStart then
+		return false
+	end
+	-- 空中では できない（とんでいる さいちゅう）
+	local root = self:rootOf(f)
+	if root and math.abs(root.AssemblyLinearVelocity.Y) > 30 then
+		return false
+	end
+	fa.gp = fa.gp or G.Max
+	f.attack = nil
+	fa.charge = nil
+	self:_setGuard(f, true)
+	return true
+end
+
+-- ガードで うけた
+function FighterService:_block(att: Fighter, vic: Fighter, mv: any, at: Vector3, facing: number, now: number)
+	local fa = vic :: any
+	local cost = mv.Damage * G.BlockMul * (mv.Heavy and G.HeavyMul or 1)
+	fa.gp = math.max(0, (fa.gp or G.Max) - cost)
+	-- 当てた がわも すこし ゲージが たまる
+	local U = JobConfig.Ult
+	if not att.dummy and att.arena ~= nil then
+		att.meter = math.min(U.Max, att.meter + mv.Damage * U.PerDamageDealt * 0.35)
+	end
+	local root = self:rootOf(vic)
+	vic.lastHitAt = now
+	if fa.gp <= 0 then
+		-- ガードブレイク：ふらふら
+		vic.hitstunUntil = now + G.BreakStun
+		vic.busyUntil = 0
+		vic.attack = nil
+		fa.lastKey = nil
+		self:_setGuard(vic, false, { broke = true, pos = at, stun = G.BreakStun })
+		if vic.isBot and root then
+			root.AssemblyLinearVelocity = Vector3.new(0, 22, 0)
+		end
+	else
+		vic.hitstunUntil = now + G.BlockStun
+		local push = facing * G.Push * (mv.Heavy and 1.6 or 1)
+		if vic.isBot and root then
+			local v = root.AssemblyLinearVelocity
+			root.AssemblyLinearVelocity = Vector3.new(push, v.Y, 0)
+			;(vic :: any).stopXAt = nil
+		end
+		if self.net and vic.arena ~= nil then
+			self.net:fireList(self:viewers(vic.arena), "GuardFx", { id = vic.id, on = true, block = true, gp = math.floor(fa.gp), pos = at, push = push, stun = G.BlockStun, heavy = mv.Heavy == true })
+		end
+	end
+	self.dirty[vic.arena] = true
 end
 
 -- わざの 見た目を ほかの 人へ
@@ -634,6 +733,11 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 		self:_hitBoss(att, vic, mv, at, facing, now)
 		return
 	end
+	-- ガード中：奥義（れんぞくヒット）いがいは うけとめる
+	if (vic :: any).guard and not mv.Hits and not mv.Unblockable then
+		self:_block(att, vic, mv, at, facing, now)
+		return
+	end
 	local job = JobConfig.get(vic.job)
 	local weight = job and job.Weight or 100
 	-- ストーリーの NPC は ダメージ ひかえめ（dmgMul）
@@ -711,6 +815,9 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 		end
 	end
 	vic.hitstunUntil = now + stun
+	if va.guard then
+		self:_setGuard(vic, false)
+	end
 	local combo = va.comboHits
 	vic.busyUntil = 0
 	(vic :: any).lastKey = nil
@@ -821,6 +928,17 @@ function FighterService:step(dt: number)
 	end
 
 	for _, f in self.byPlayer do
+		-- ガードゲージ（かまえて いると へる、といて いると もどる）
+		local fg = f :: any
+		if fg.guard then
+			fg.gp = (fg.gp or G.Max) - G.Drain * dt
+			if fg.gp <= 0 then
+				fg.gp = 0
+				self:_setGuard(f, false)
+			end
+		elseif (fg.gp or G.Max) < G.Max then
+			fg.gp = math.min(G.Max, (fg.gp or G.Max) + G.Regen * dt)
+		end
 		-- 出なおし
 		if f.dead then
 			if not f.out and f.respawnAt and now >= f.respawnAt then

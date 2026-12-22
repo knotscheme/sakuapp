@@ -449,6 +449,22 @@ try("punch uses hips, kick winds up", function()
 	end
 	assert(M.sideKick.wind.LH[1] < 0 and M.sideKick.mid.LK[1] < -90, "side kick")
 end)
+try("guard pose and down kick pose", function()
+	assert(Pose._moves.downKick and Pose._emotes.guard, "poses")
+	local r2 = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+	r2.Parent = workspace
+	Pose.sustain(r2, "guard")
+	task.wait(0.3)
+	Pose._step()
+	assert(Pose._running[r2], "guard pose ended early")
+	local sh = r2.RightUpperArm.RightShoulder.Transform
+	assert(sh.LookVector:Dot(Vector3.new(0, 0, -1)) < 0.9, "arms not up")
+	Pose.release(r2)
+	task.wait(0.2)
+	Pose._step()
+	assert(not Pose._running[r2], "guard pose did not release")
+	r2:Destroy()
+end)
 try("ult power-up and finisher", function()
 	for _, u in { "ultBeast", "ultFlame", "ultMagnet" } do
 		assert(Pose.finisher(u) == u .. "Fin" and Pose._moves[u .. "Fin"], "fin " .. u)
@@ -668,6 +684,60 @@ if cctx then
 		assert(root.Anchored and fc.lastKey == "ult", "own ult not frozen")
 		task.wait(1.2)
 		assert(not root.Anchored, "own ult stuck")
+		__LP.Character = old
+		rig:Destroy()
+	end)
+	try("guard and down kick", function()
+		local fc = cctx.fighter
+		local rig = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+		rig.Parent = workspace
+		local old = __LP.Character
+		__LP.Character = rig
+		local root = rig.HumanoidRootPart
+		fc.frozen = false; fc.busyUntil = 0; fc.stunUntil = 0; fc.launched = false; fc.gp = 100
+		local sentBefore = #__fakeNet.sent
+		fc:guardOn()
+		assert(fc.guarding and rig:FindFirstChild("HA_Guard"), "no bubble")
+		local found = false
+		for i = sentBefore + 1, #__fakeNet.sent do
+			if __fakeNet.sent[i] == "Guard" then found = true end
+		end
+		assert(found, "guard not sent")
+		-- うけた
+		H.GuardFx({ id = __LP.UserId, on = true, block = true, gp = 70, pos = root.Position, push = 14, stun = 0.14 })
+		assert(fc.gp == 70 and fc.stunUntil > os.clock(), "block not applied")
+		assert(fc.guarding, "guard dropped on block")
+		-- ゲージは へる
+		local g0 = fc.gp
+		fc:_guardTick(0.5, os.clock(), rig.Humanoid)
+		assert(fc.gp < g0, "no drain")
+		-- ブレイク
+		task.wait(0.2)
+		H.GuardFx({ id = __LP.UserId, on = false, broke = true, gp = 0, pos = root.Position, stun = 1.5 })
+		assert(not fc.guarding and fc.stunUntil > os.clock() + 1, "break not applied")
+		task.wait(0.15)
+		assert(not rig:FindFirstChild("HA_Guard"), "bubble left after break")
+		-- ほかの 人の ガード
+		local other = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+		other.Parent = workspace
+		cctx.cam.models[-77] = other
+		H.GuardFx({ id = -77, job = "flame", on = true, gp = 100 })
+		assert(other:FindFirstChild("HA_Guard"), "no bubble on other")
+		H.GuardFx({ id = -77, job = "flame", on = true, block = true, gp = 40, pos = other.HumanoidRootPart.Position })
+		H.GuardFx({ id = -77, job = "flame", on = false, gp = 40 })
+		task.wait(0.15)
+		assert(not other:FindFirstChild("HA_Guard"), "bubble left on other")
+		-- 空中で 下＋攻撃 ＝ 下げり（press の きまり）
+		fc.stunUntil = 0; fc.busyUntil = 0; fc.lastKey = nil
+		fc.down = true
+		local hum = rig.Humanoid
+		local okAir = hum.FloorMaterial == Enum.Material.Air
+		if okAir then
+			fc:press("attack")
+			assert(fc.lastKey == "down", "down air key " .. tostring(fc.lastKey))
+		end
+		fc.down = false
+		other:Destroy()
 		__LP.Character = old
 		rig:Destroy()
 	end)

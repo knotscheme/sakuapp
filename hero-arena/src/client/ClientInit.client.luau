@@ -738,6 +738,40 @@ net:on("HitFx", function(info: any)
 	end
 end)
 
+-- ガード（かまえ・うけ・ブレイク）
+net:on("GuardFx", function(info: any)
+	local m = ctx.cam:modelOf(info.id)
+	local mine = info.id == myId
+	if mine then
+		pcall(function()
+			ctx.fighter:onGuard(info)
+		end)
+	end
+	if not m then
+		return
+	end
+	if info.broke then
+		ctx.fx:guardBreak(m, info.pos)
+		if mine then
+			ui:bigText("GUARD BREAK!", Color3.fromRGB(255, 120, 80), 1)
+		else
+			Pose.release(m)
+		end
+	elseif info.block then
+		ctx.fx:guardBlock(m, info.pos, tonumber(info.gp), info.heavy == true)
+	elseif not mine then
+		-- ほかの 人の かまえ（じぶんの 見た目は じぶんで 出している）
+		if info.on then
+			local jc = JobConfig.get(info.job)
+			ctx.fx:guardOn(m, jc and jc.Color, tonumber(info.gp))
+			Pose.sustain(m, "guard")
+		else
+			ctx.fx:guardOff(m)
+			Pose.release(m)
+		end
+	end
+end)
+
 net:on("Launch", function(info: any)
 	ctx.fighter:onLaunch(info)
 end)

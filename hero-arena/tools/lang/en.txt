@@ -815,3 +815,14 @@ K を長押しでタメ攻撃（一部のキャラ） || Hold K for a charge att
 ④ レイドやスライム・ラッシュでメダルとコイン || ④ Raids and Slime Rush give medals and coins
 ⑤ コインでガチャ、ショップで見た目をきせかえ || ⑤ Spend coins on gacha and shop cosmetics
 ◀ もどる || ◀ Back
+ガードと下げり || Guard & Down Kick
+スティックを下に長おし … ガード（%がふえない） || Hold the stick down … Guard (your % won't rise)
+ガードゲージが0になるとブレイク！ふらふらになる || If the guard gauge hits 0 it breaks and you get dizzy!
+奥義はガードできない || Ultimates can't be guarded
+空中でスティック下＋攻撃 … 下げり（下へたたきおとす） || In the air, stick down + Attack … Down Kick (spikes downward)
+スティックを下にちょんと … 足場をおりる || Tap the stick down … drop through platforms
+S を長おし … ガード（%がふえない） || Hold S … Guard (your % won't rise)
+空中で S ＋ J … 下げり（下へたたきおとす） || In the air, S + J … Down Kick (spikes downward)
+S をちょんと押す … 足場をおりる || Tap S … drop through platforms
+A / D … 移動　S 長おし … ガード || A / D … Move　Hold S … Guard
+メテオキック || Meteor Kick

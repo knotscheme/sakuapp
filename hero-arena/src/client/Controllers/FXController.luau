@@ -531,6 +531,124 @@ function FX:comic(pos: Vector3, job: string?)
 end
 
 -- 当たった 人を 白く 光らせる（ほんの 一瞬）
+----------------------------------------------------------------- ガード（からだを つつむ バリア）
+local GUARD_MAX = 100
+local function bubbleSize(gp: number): number
+	return 3.2 + 3.6 * math.clamp(gp / GUARD_MAX, 0, 1)
+end
+
+function FX:guardOn(model: Model?, color: Color3?, gp: number?)
+	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not model or not root then
+		return
+	end
+	local b = model:FindFirstChild("HA_Guard") :: Part?
+	if not b then
+		local p = Instance.new("Part")
+		p.Name = "HA_Guard"
+		p.Shape = Enum.PartType.Ball
+		p.Material = Enum.Material.ForceField
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.CastShadow = false
+		p.Massless = true
+		p.Anchored = false
+		p.CFrame = root.CFrame
+		local w = Instance.new("WeldConstraint")
+		w.Part0 = root
+		w.Part1 = p
+		w.Parent = p
+		p.Parent = model
+		b = p
+	end
+	local bb = b :: Part
+	bb.Color = color or Color3.fromRGB(120, 200, 255)
+	bb.Transparency = 0.15
+	local sz = bubbleSize(gp or GUARD_MAX)
+	bb.Size = Vector3.new(0.5, 0.5, 0.5)
+	TweenService:Create(bb, TweenInfo.new(0.1, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = Vector3.new(sz, sz, sz) }):Play()
+	self:play("zap", 1.6, 0.35)
+end
+
+function FX:guardSet(model: Model?, gp: number)
+	local b = model and model:FindFirstChild("HA_Guard") :: Part?
+	if b then
+		local sz = bubbleSize(gp)
+		b.Size = Vector3.new(sz, sz, sz)
+		-- へってきたら 赤く
+		local k = math.clamp(gp / GUARD_MAX, 0, 1)
+		b.Color = b.Color:Lerp(Color3.fromRGB(255, 70, 60), (1 - k) * 0.08)
+	end
+end
+
+function FX:guardOff(model: Model?)
+	local b = model and model:FindFirstChild("HA_Guard") :: Part?
+	if b then
+		b.Name = "HA_GuardOld"
+		TweenService:Create(b, TweenInfo.new(0.1), { Size = b.Size * 0.4, Transparency = 1 }):Play()
+		Debris:AddItem(b, 0.12)
+	end
+end
+
+-- ガードで うけた：カキン！
+function FX:guardBlock(model: Model?, pos: Vector3?, gp: number?, heavy: boolean?)
+	local b = model and model:FindFirstChild("HA_Guard") :: Part?
+	if b then
+		local base = b.Color
+		b.Color = Color3.new(1, 1, 1)
+		task.delay(0.07, function()
+			if b.Parent then
+				b.Color = base
+			end
+		end)
+		if gp then
+			self:guardSet(model, gp)
+		end
+	end
+	if pos then
+		burst(pos, Color3.fromRGB(200, 240, 255), heavy and 22 or 12, heavy and 45 or 30, heavy and 0.9 or 0.6)
+	end
+	self:play("zap", heavy and 1.1 or 1.35, 0.6)
+	self:play("punchSwing", 1.6, 0.4)
+end
+
+-- ガードブレイク：バリアが われて ふらふら
+function FX:guardBreak(model: Model?, pos: Vector3?)
+	local b = model and model:FindFirstChild("HA_Guard") :: Part?
+	local at = pos or (b and b.Position)
+	if b then
+		b:Destroy()
+	end
+	if at then
+		burst(at, Color3.fromRGB(150, 220, 255), 40, 60, 1.2)
+		burst(at, Color3.fromRGB(255, 255, 255), 18, 35, 0.8)
+	end
+	self:play("bigBoom", 1.3, 0.8)
+	self:play("zap", 0.8, 0.8)
+	self.shake = math.max(self.shake or 0, 0.3)
+	-- 頭の 上で 星が くるくる
+	local head = model and model:FindFirstChild("Head") :: BasePart?
+	if head then
+		for i = 1, 3 do
+			local st = part(Vector3.new(0.5, 0.5, 0.5), head.CFrame, Color3.fromRGB(255, 230, 80), Enum.PartType.Ball)
+			st.Parent = self.folder
+			local t0 = os.clock()
+			local conn
+			conn = game:GetService("RunService").Heartbeat:Connect(function()
+				local t = os.clock() - t0
+				if t > 1.4 or not head.Parent or not st.Parent then
+					conn:Disconnect()
+					st:Destroy()
+					return
+				end
+				local a = t * 7 + i * (math.pi * 2 / 3)
+				st.CFrame = CFrame.new(head.Position + Vector3.new(math.cos(a) * 1.3, 1.2 + math.sin(t * 9) * 0.15, math.sin(a) * 1.3))
+			end)
+		end
+	end
+end
+
 function FX:hitFlash(model: Model, heavy: boolean)
 	local old = model:FindFirstChild("HA_HitFlash")
 	if old then

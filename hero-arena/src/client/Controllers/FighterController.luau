@@ -15,6 +15,7 @@ local Pose = require(script.Parent:WaitForChild("Pose"))
 
 local player = Players.LocalPlayer
 local MV = GameConfig.Move
+local GUARD = GameConfig.Guard
 
 local FC = {}
 FC.__index = FC
@@ -42,6 +43,10 @@ function FC.new(ctx: any)
 	self.moveX = 0
 	self.up = false
 	self.down = false
+	self.guarding = false
+	self.gp = GUARD.Max
+	self.downT0 = 0
+	self.dropReq = 0
 	self.launched = false
 	self.controls = nil :: any
 	task.spawn(function()
@@ -171,7 +176,16 @@ function FC:_readIntent()
 	self.lastAx = ax
 	-- カメラが 横から なので、W/S（Z）は 上下として あつかう
 	self.up = v.Z < -0.5
-	self.down = v.Z > 0.5
+	local down = v.Z > 0.5
+	if down and not self.down then
+		self.downT0 = now
+	elseif not down and self.down and now - self.downT0 < GUARD.Hold then
+		-- みじかく おした ＝ 足場を おりる
+		self.dropReq = now
+	end
+	self.down = down
+	-- ほぼ 真下（ななめ下で あるいている ときは ガードしない）
+	self.downStraight = down and math.abs(v.X) < 0.45
 	if math.abs(x) < 0.25 then
 		x = 0
 	end
@@ -181,13 +195,22 @@ end
 -- UI の ボタンからも よばれる
 function FC:press(kind: string)
 	local key
+	-- ガード中に おしたら ガードを といて すぐ わざ
+	if self.guarding then
+		self:guardOff()
+	end
 	if kind == "ult" then
 		if (self.ctx.state.meter or 0) < 100 then
 			return
 		end
 		key = "ult"
 	elseif kind == "attack" then
-		if self.up then
+		local _, hum0 = self:parts()
+		local inAir = hum0 ~= nil and hum0.FloorMaterial == Enum.Material.Air
+		if self.down and inAir then
+			-- 空中で 下＋攻撃 ＝ 下げり
+			key = "down"
+		elseif self.up then
 			key = "up"
 		elseif os.clock() - (self.flickT or 0) < 0.25 and self.flickDir then
 			-- はじいて すぐ こうげき ＝ スマッシュ（あるいて こうげきは ふつうの れんぞく わざ）
@@ -611,6 +634,9 @@ function FC:_jumpRequest()
 	if not hum or not root or self.frozen or now < self.stunUntil then
 		return
 	end
+	if self.guarding then
+		self:guardOff()
+	end
 	if self.jumpHeld and now - self.lastJump < 0.35 then
 		return
 	end
@@ -648,6 +674,7 @@ function FC:_move(_dt: number)
 		return
 	end
 	local now = os.clock()
+	self:_guardTick(_dt, now, hum)
 	if self.frozen or now < self.stunUntil or root.Anchored then
 		self:_dashEnd()
 		self:_staminaTick(_dt, now)
@@ -657,6 +684,22 @@ function FC:_move(_dt: number)
 	end
 	local busy = now < self.busyUntil
 	local onGround = hum.FloorMaterial ~= Enum.Material.Air
+	-- 地上で 下を 長おし ＝ ガード
+	if self.guarding then
+		if not self.down or not onGround or self.gp <= 0 then
+			self:guardOff()
+		else
+			self:_dashEnd()
+			self:_staminaTick(_dt, now)
+			hum:Move(Vector3.zero, false)
+			return
+		end
+	elseif self.downStraight and onGround and not busy and not self.launched and not self.holding and not self.charging
+		and now - self.downT0 >= GUARD.Hold and self.gp >= GUARD.MinStart then
+		self:guardOn()
+		hum:Move(Vector3.zero, false)
+		return
+	end
 	local dashing = self:_dashStep(_dt, now, busy, onGround)
 	hum.WalkSpeed = (busy and onGround) and MV.AttackWalkSpeed or (MV.WalkSpeed * ((JobConfig.get(self.ctx.state.job) or {}).Speed or 1) * (dashing and MV.Dash.Mul or 1))
 	hum:Move(Vector3.new(self.moveX, 0, 0), false)
@@ -852,7 +895,7 @@ function FC:_physics(dt: number)
 	-- すりぬけ足場：下から 通れて、下を おすと おりられる
 	local onSoft = false
 	local feet = p.Y - GameConfig.Body.Low - 0.4
-	if self.down and not self.launched and hum.FloorMaterial ~= Enum.Material.Air then
+	if now - self.dropReq < 0.15 and not self.launched and hum.FloorMaterial ~= Enum.Material.Air then
 		for _, s in CollectionService:GetTagged("HA_Soft") do
 			local top = s:GetAttribute("Top")
 			if typeof(top) == "number" and math.abs(feet - top) < 1.2 and math.abs(p.X - (s :: BasePart).Position.X) < (s :: BasePart).Size.X / 2 + 1 then
@@ -895,6 +938,9 @@ function FC:onLaunch(info: any)
 		return
 	end
 	local now = os.clock()
+	if self.guarding then
+		self:guardOff(true)
+	end
 	self.stunUntil = now + (info.stun or 0.2)
 	self.busyUntil = 0
 	self:_chargeCancel()
@@ -926,7 +972,84 @@ function FC:onLaunch(info: any)
 	self:hitStop(vel.Magnitude > 95 and 0.1 or 0.06, Vector3.new(vel.X, vel.Y, 0))
 end
 
+----------------------------------------------------------------- ガード
+function FC:guardOn()
+	if self.guarding then
+		return
+	end
+	self.guarding = true
+	self.dashReq = nil
+	self.buffer = nil
+	self.ctx.net:send("Guard", true)
+	local jc = JobConfig.get(self.ctx.state and self.ctx.state.job)
+	pcall(function()
+		Pose.sustain(player.Character, "guard")
+		self.ctx.fx:guardOn(player.Character, jc and jc.Color, self.gp)
+	end)
+end
+
+-- quiet … サーバーが もう といて いる（おくらない）
+function FC:guardOff(quiet: boolean?)
+	if not self.guarding then
+		return
+	end
+	self.guarding = false
+	if not quiet then
+		self.ctx.net:send("Guard", false)
+	end
+	pcall(function()
+		Pose.release(player.Character)
+		self.ctx.fx:guardOff(player.Character)
+	end)
+end
+
+-- ゲージ（サーバーと おなじ けいさんで 先に うごかす）
+function FC:_guardTick(dt: number, now: number, _hum: Humanoid)
+	if self.guarding then
+		self.gp = math.max(0, self.gp - GUARD.Drain * dt)
+		pcall(function()
+			self.ctx.fx:guardSet(player.Character, self.gp)
+		end)
+	elseif self.gp < GUARD.Max then
+		self.gp = math.min(GUARD.Max, self.gp + GUARD.Regen * dt)
+	end
+end
+
+-- サーバーから：うけた／ブレイク／とけた
+function FC:onGuard(info: any)
+	local now = os.clock()
+	if typeof(info.gp) == "number" then
+		self.gp = info.gp
+	end
+	local _, hum, root = self:parts()
+	if info.broke then
+		self:guardOff(true)
+		self.stunUntil = now + (info.stun or GUARD.BreakStun)
+		self.busyUntil = 0
+		self.buffer = nil
+		if root then
+			root.AssemblyLinearVelocity = Vector3.new(0, 22, 0)
+		end
+		pcall(function()
+			Pose.emote(player.Character, "cry", info.stun or GUARD.BreakStun)
+		end)
+	elseif info.block then
+		self.stunUntil = now + (info.stun or GUARD.BlockStun)
+		if root and hum then
+			local v = root.AssemblyLinearVelocity
+			local push = Vector3.new(info.push or 0, v.Y, 0)
+			root.AssemblyLinearVelocity = push
+			-- うけた しゅんかん 一瞬 止まって、あとずさり
+			self:hitStop(0.05, push)
+		end
+	elseif info.on == false and self.guarding then
+		self:guardOff(true)
+	end
+end
+
 function FC:onRespawn(info: any)
+	self:guardOff(true)
+	self.gp = GUARD.Max
 	self.center = info.center or self.center
 	self.invulnUntil = os.clock() + (info.invuln or 0)
 	self:_chargeCancel()
