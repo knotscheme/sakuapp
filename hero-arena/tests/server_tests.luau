@@ -601,6 +601,50 @@ do
 	end
 	check("story config sane", okS, whyS)
 	do
+		-- ステージ7：11体の せんよう ボス（見た目・大きさ・覚醒して もどる）
+		local BossConfig = require(Shared.Config.BossConfig)
+		local Mutation = require(Shared.Mutation)
+		local used, bad = {}, ""
+		for _, c in StoryConfig.List do
+			for i, st in c.Stages do
+				for _, fo in st.Foes do
+					local md = (fo :: any).Model
+					if (md ~= nil) ~= (i == 7) or (md and (used[md] or not BossConfig.get(md))) then bad ..= c.Id .. i .. " " end
+					if md then
+						used[md] = true
+						if not BossConfig.byName(st.Lines[1].Who) or BossConfig.byName(st.Lines[1].Who).Id ~= md then bad ..= "who " .. md .. " " end
+					end
+				end
+			end
+		end
+		check("each final stage has its own boss", bad == "", bad)
+		local botsB = BotService.new({ fighters = fighters, folder = folder, clock = clock })
+		for _, bc in BossConfig.List do
+			local job = "rock"
+			for _, c in StoryConfig.List do
+				local fo: any = c.Stages[7].Foes[1]
+				if fo.Model == bc.Id then job = fo.Job end
+			end
+			local bot = botsB:create(job)
+			botsB:dress(bot, bc.Id)
+			local ch: any = bot.Character
+			local mm = ch:FindFirstChild("Mutation")
+			local want = Shared.StoryBossSets:FindFirstChild(bc.Id)
+			local got, neon = 0, nil
+			for _, d in mm:GetDescendants() do
+				if d:IsA("MeshPart") then got += 1; if d.Material == Enum.Material.Neon then neon = d end end
+			end
+			local s0 = ch:GetScale()
+			local a1 = Mutation.awaken(ch, true)
+			local s1, c1 = ch:GetScale(), neon and neon.Color:ToHex()
+			local a2 = Mutation.awaken(ch, true) -- 2回目は なにも しない
+			local a3 = Mutation.awaken(ch, false)
+			local left = ch:FindFirstChild("HA_AwakeAt", true) or ch:FindFirstChild("HA_AwakeLight", true)
+			check("story boss " .. bc.Id, want and got == #want:GetChildren() and math.abs(s0 - BossConfig.Scale) < 0.01 and a1 and not a2 and a3 and math.abs(s1 / s0 - BossConfig.AwakeScale) < 0.01 and c1 == bc.Awake and neon.Color:ToHex() == bc.Main and math.abs(ch:GetScale() - s0) < 0.01 and not left, table.concat({ tostring(got), tostring(s0), tostring(s1), tostring(c1), tostring(left) }, " "))
+			botsB:destroy(bot)
+		end
+	end
+	do
 		local seen, miss = {}, ""
 		for _, c in StoryConfig.List do seen[c.Id] = c end
 		for _, j in JobConfig.List do

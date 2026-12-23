@@ -27,6 +27,7 @@ local PracticeUI = require(script.Parent:WaitForChild("PracticeUI"))
 local TutorialUI = require(script.Parent:WaitForChild("TutorialUI"))
 local DiffConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiffConfig"))
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
+local BossConfig = require(Shared:WaitForChild("Config"):WaitForChild("BossConfig"))
 local FarmConfig = require(Shared:WaitForChild("Config"):WaitForChild("FarmConfig"))
 local PassConfig = require(Shared:WaitForChild("Config"):WaitForChild("PassConfig"))
 local RankConfig = require(Shared:WaitForChild("Config"):WaitForChild("RankConfig"))
@@ -67,6 +68,11 @@ local ERR = {
 	RATE_LIMITED = "ちょっと待ってね",
 	NETWORK = "通信がうまくいかなかった",
 }
+-- 顔アイコン（ストーリーの ボスは せんようの 絵）
+local function faceOf(face: any, job: any): string
+	local b = BossConfig.get(face)
+	return b and b.Face or Art.Type[job] or ""
+end
 local function errText(e: any): string
 	return ERR[e] or "できなかった"
 end
@@ -2641,6 +2647,10 @@ local SPEAKER_ALIAS = { ["マグネ"] = "magnet" }
 
 -- 話している 人の アイコン
 local function speakerIcon(who: string, chapter: string): string
+	local boss = BossConfig.byName(who)
+	if boss then
+		return boss.Face
+	end
 	if who == "あなた" then
 		return Art.Type[chapter] or ""
 	end
@@ -2980,7 +2990,7 @@ function UI:_selectStage(i: number, quiet: boolean?)
 		local box = new("Frame", { Size = UDim2.fromOffset(fo.Boss and 56 or 46, fo.Boss and 56 or 46), BackgroundColor3 = fo.Boss and rgb(150, 30, 50) or rgb(50, 40, 70), LayoutOrder = k, ZIndex = 44 }, self.storyFoes)
 		corner(box, 28)
 		stroke(box, fo.Boss and 3 or 2, fo.Boss and YELLOW or INK)
-		image(box, Art.Type[fo.Job] or "", { Size = UDim2.fromScale(0.86, 0.86), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 45 })
+		image(box, faceOf(fo.Model, fo.Job), { Size = UDim2.fromScale(0.86, 0.86), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 45 })
 		if fo.Boss then
 			label(box, { Size = UDim2.fromOffset(56, 18), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, -8), Text = "BOSS", Font = EN, TextColor3 = YELLOW, ZIndex = 46 })
 		end
@@ -3488,7 +3498,7 @@ function UI:_card(f: any)
 	local slot = (self.slotN - 1) % 4 + 1
 	local fr = new("Frame", { Size = UDim2.fromOffset(176, 156), BackgroundTransparency = 1 }, self.hud)
 	local art = image(fr, Art.UI.card[slot], { Size = UDim2.fromOffset(176, 113), Position = UDim2.fromOffset(0, 32), ScaleType = Enum.ScaleType.Stretch })
-	local icon = image(art, Art.Type[f.job] or "", { Size = UDim2.fromScale(0.3, 0.47), Position = UDim2.fromScale(0.115, 0.27) })
+	local icon = image(art, faceOf(f.face, f.job), { Size = UDim2.fromScale(0.3, 0.47), Position = UDim2.fromScale(0.115, 0.27) })
 	local pct = label(art, { Size = UDim2.fromScale(0.46, 0.42), Position = UDim2.fromScale(0.46, 0.17), Text = "0%", Font = EN, TextXAlignment = Enum.TextXAlignment.Right, TextStrokeTransparency = 1 })
 	new("UIStroke", { Thickness = 3, Color = INK }, pct)
 	local name = label(art, { Size = UDim2.fromScale(0.46, 0.15), Position = UDim2.fromScale(0.46, 0.58), Text = f.name, Font = JP2, TextXAlignment = Enum.TextXAlignment.Right })
@@ -3587,7 +3597,7 @@ function UI:setFighters(list: { any })
 			local jc = JobConfig.get(f.job)
 			c.frame.LayoutOrder = f.id == myId and 0 or i
 			c.you.Visible = f.id == myId
-			c.icon.Image = Art.Type[f.job] or ""
+			c.icon.Image = faceOf(f.face, f.job)
 			c.name.Text = f.name
 			local p = math.floor(f.pct)
 			c.pct.Text = (f.out and "OUT") or (f.dead and "—") or (p .. "%")
@@ -3873,7 +3883,7 @@ function UI:showResults(info: any)
 		else
 			label(fr, { Size = UDim2.fromOffset(40, 34), Position = UDim2.fromOffset(6, 6), Text = tostring(row.rank), Font = EN, ZIndex = 32 })
 		end
-		image(fr, Art.Type[row.job] or "", { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(52, 6), ZIndex = 32 })
+		image(fr, faceOf(row.face, row.job), { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(52, 6), ZIndex = 32 })
 		label(fr, { Size = UDim2.new(0.5, -96, 0, 30), Position = UDim2.fromOffset(92, 8), Text = row.name, Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 32 })
 		label(fr, { Size = UDim2.new(0.3, 0, 0, 26), Position = UDim2.new(0.5, 0, 0, 10), Text = Lang.f("KO %d ／ 落ち %d", row.kos, row.falls), Font = JP2, ZIndex = 32 })
 		if not row.bot then
@@ -3954,7 +3964,7 @@ function UI:_raidResults(info: any)
 		corner(fr, 10)
 		stroke(fr, 2, mine and YELLOW or INK)
 		label(fr, { Size = UDim2.fromOffset(40, 34), Position = UDim2.fromOffset(6, 6), Text = tostring(row.rank), Font = EN, ZIndex = 32 })
-		image(fr, Art.Type[row.job] or "", { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(52, 6), ZIndex = 32 })
+		image(fr, faceOf(row.face, row.job), { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(52, 6), ZIndex = 32 })
 		-- NPC は 名前の 左に 小さな マーク（文字に かさねない）
 		local nx = 92
 		if row.bot then
@@ -4166,7 +4176,7 @@ function UI:_quitResults(info: any)
 		corner(fr, 10)
 		stroke(fr, 2, YELLOW)
 		image(fr, Art.UI.ic.door, { Size = UDim2.fromOffset(36, 36), Position = UDim2.fromOffset(8, 5), ZIndex = 32 })
-		image(fr, Art.Type[row.job] or "", { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(52, 6), ZIndex = 32 })
+		image(fr, faceOf(row.face, row.job), { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(52, 6), ZIndex = 32 })
 		label(fr, { Size = UDim2.new(0.5, -96, 0, 30), Position = UDim2.fromOffset(92, 8), Text = row.name, Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 32 })
 		label(fr, { Size = UDim2.new(0.3, 0, 0, 26), Position = UDim2.new(0.5, 0, 0, 10), Text = Lang.f("KO %d ／ 落ち %d", row.kos or 0, row.falls or 0), Font = JP2, ZIndex = 32 })
 		label(fr, { Size = UDim2.new(0.2, -10, 0, 26), Position = UDim2.new(0.8, 0, 0, 10), Text = "+0", TextColor3 = rgb(180, 180, 200), ZIndex = 32 })

@@ -1,5 +1,6 @@
 --!strict
 -- 変異の 見た目（アバターに 3D パーツを くっつける）。サーバーが つける → みんなに 見える
+local BossConfig = require(script.Parent:WaitForChild("Config"):WaitForChild("BossConfig"))
 local Mutation = {}
 Mutation.TAG = "HA_Mutation"
 
@@ -969,6 +970,9 @@ end
 -- コスチュームを きせる。きせられなかったら false（R6 や テンプレートが ない とき）
 local function costume(m: Model, char: Model, job: string, boss: string?, evo: boolean?): boolean
 	local all = script.Parent:FindFirstChild(if boss then "BossSets" else "Costumes")
+	if boss and not (all and all:FindFirstChild(boss)) then
+		all = script.Parent:FindFirstChild("StoryBossSets")
+	end
 	local set = if evo then evoSet(job) else all and all:FindFirstChild(boss or job)
 	local tor = find(char, { "UpperTorso" })
 	if not set or not tor then
@@ -1225,7 +1229,54 @@ function Mutation.clear(char: Instance)
 end
 
 -- full … 全身の へんしん（奥義の あいだ・NPC）。なければ じぶんの アバターに 装備
--- boss … レイドの ボスの すがた（BossSets の 名前）
+-- ストーリーの ボスの 覚醒：オーラ・色・すこし 大きく（見た目だけ。強さは かわらない）
+function Mutation.awaken(char: Model, on: boolean): boolean
+	local m = char:FindFirstChild("Mutation")
+	local cfg = m and BossConfig.get(m:GetAttribute("Boss"))
+	if not m or not cfg or (m:GetAttribute("Awake") == true) == on then
+		return false
+	end
+	m:SetAttribute("Awake", on or nil)
+	local col, main = Color3.fromHex(cfg.Awake), Color3.fromHex(cfg.Main)
+	for _, d in m:GetChildren() do
+		if d:IsA("MeshPart") and d.Material == Enum.Material.Neon then
+			d.Color = on and col or main
+		end
+	end
+	for _, d in char:GetDescendants() do
+		if d.Name == "HA_AwakeAt" or d.Name == "HA_AwakeLight" then
+			d:Destroy()
+		end
+	end
+	local k = BossConfig.AwakeScale
+	local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local old = modelScale(char)
+	local new = if on then old * k else old / k
+	pcall(char.ScaleTo, char, new)
+	if root then
+		root.CFrame += Vector3.new(0, 3 * (new - old), 0) -- 足が 床に うまらない ように
+	end
+	if on then
+		local soft = col:Lerp(Color3.new(1, 1, 1), 0.45)
+		for _, name in { "UpperTorso", "LowerTorso" } do
+			local p = find(char, { name })
+			if p then
+				emitter(m, p, Vector3.new(0, -0.6, 0), "HA_Awake", { Texture = "rbxasset://textures/particles/fire_main.dds", Color = ColorSequence.new(soft, col), LightEmission = 0.8, Size = seq(2.6 * new, 0.3), Transparency = seq(0.55, 1), Lifetime = NumberRange.new(0.5, 0.9), Speed = NumberRange.new(5, 10), SpreadAngle = Vector2.new(35, 35), EmissionDirection = Enum.NormalId.Top, Rate = 26, ZOffset = -1.5 })
+			end
+		end
+		if root then
+			emitter(m, root, Vector3.new(0, -1, 0), "HA_Awake", { Texture = "rbxasset://textures/particles/sparkles_main.dds", Color = ColorSequence.new(Color3.new(1, 1, 1), col), LightEmission = 1, Size = seq(0.55, 0), Lifetime = NumberRange.new(0.6, 1.1), Speed = NumberRange.new(4, 10), Acceleration = Vector3.new(0, 10, 0), SpreadAngle = Vector2.new(180, 180), Rate = 24 })
+			local l = Instance.new("PointLight")
+			l.Name = "HA_AwakeLight"
+			l.Color, l.Range, l.Brightness = col, 18, 2
+			l.Parent = root
+			extra(m, l)
+		end
+	end
+	return true
+end
+
+-- boss … ボスの すがた（レイド = BossSets / ストーリー = StoryBossSets の 名前）
 -- evo … 進化アバター（ない タイプは いつもの すがた）
 function Mutation.apply(char: Model, job: string, full: boolean?, boss: string?, evo: boolean?)
 	evo = evo == true and not boss and Mutation.hasEvo(job)

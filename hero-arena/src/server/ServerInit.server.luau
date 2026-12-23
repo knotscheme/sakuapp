@@ -35,6 +35,7 @@ local PassService = require(Services:WaitForChild("PassService"))
 local ProductService = require(Services:WaitForChild("ProductService"))
 local RankService = require(Services:WaitForChild("RankService"))
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
+local BossConfig = require(Shared:WaitForChild("Config"):WaitForChild("BossConfig"))
 local gacha = GachaService.new()
 
 -- たたかう人どうしは すりぬける
@@ -302,9 +303,23 @@ local function applyLook(plr: Player)
 end
 
 -- 奥義で 全身 へんしん → しばらく つづく → おわったら じぶんの アバターに もどる
-;(fighters :: any).onUlt = function(f: any)
+local function bossAwake(f: any, on: boolean)
+	local char = f.player and f.player.Character
+	if char and char.Parent and Mutation.awaken(char, on) then
+		net:fireList(fighters:viewers(f.arena), "BossAwake", { id = f.id, boss = f.face, on = on })
+	end
+end
+;(fighters :: any).onUlt = function(f: any, dur: number)
 	local plr = f.player
 	local char = plr and plr.Character
+	if f.face then
+		-- ストーリーの ボス：奥義を うちおわったら 覚醒
+		task.delay(dur, function()
+			if f.powerUntil and not f.dead and not f.out then
+				bossAwake(f, true)
+			end
+		end)
+	end
 	if f.isBot or not char then
 		return
 	end
@@ -330,6 +345,9 @@ end
 ;(fighters :: any).onPowerEnd = function(f: any, shed: boolean?)
 	local plr = f.player
 	local char = plr and plr.Character
+	if f.face then
+		bossAwake(f, false)
+	end
 	if f.isBot or not char or not char.Parent then
 		return
 	end
@@ -743,12 +761,14 @@ net:on("StoryStart", function(plr, chapterId: string, n: number, diffId: number?
 	local foes = {}
 	for _, fo in st.Foes do
 		local jc = JobConfig.get(fo.Job)
-		local nm = jc and jc.Name or fo.Job
+		local bc = BossConfig.get((fo :: any).Model)
+		local nm = bc and bc.Name or jc and jc.Name or fo.Job
 		table.insert(foes, {
 			Job = fo.Job,
 			Skill = math.clamp(fo.Skill * D.SkillMul + D.SkillAdd, 0.04, 1),
 			Stocks = diff == 1 and math.min(fo.Stocks, D.FoeStocks) or math.min(3, math.max(fo.Stocks, D.FoeStocks - (fo.Boss and 0 or 1))),
 			Boss = fo.Boss,
+			Model = bc and bc.Id or nil,
 			Name = fo.Boss and nm or (nm .. "兵"),
 		})
 	end
@@ -776,6 +796,7 @@ net:on("StoryStart", function(plr, chapterId: string, n: number, diffId: number?
 			Mutation.apply(plr.Character, f.job, nil, nil, evoOn(plr, f))
 			applyLook(plr)
 		end
+		net:fire(plr, "EvoIntro", { job = f.job })
 	end
 	return { ok = true, profile = profileView(p) }
 end)

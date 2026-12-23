@@ -1181,7 +1181,7 @@ function FighterService:snapshot(arena: any)
 	for _, f in self.byPlayer do
 		if f.arena == arena then
 			local rb = (f :: any).raidBoss
-			table.insert(list, { id = f.id, name = f.name, job = f.job, pct = f.pct, num = typeof(f.player) == "Instance" and (f.player :: any):GetAttribute("HA_Num") or nil, meter = math.floor(f.meter), stocks = f.stocks, bot = f.isBot, dead = f.dead, out = f.out, kos = f.kos, dummy = f.dummy, power = (f :: any).powerUntil and math.max(0, (f :: any).powerUntil - self.clock()) or nil, owner = (f :: any).owner and (f :: any).owner.id or nil, team = (f :: any).team, hp = rb and rb.hp or nil, maxHp = rb and rb.maxHp or nil, boss = rb and rb.bossId or nil, enraged = rb and rb.enraged or nil })
+			table.insert(list, { id = f.id, name = f.name, job = f.job, face = (f :: any).face, pct = f.pct, num = typeof(f.player) == "Instance" and (f.player :: any):GetAttribute("HA_Num") or nil, meter = math.floor(f.meter), stocks = f.stocks, bot = f.isBot, dead = f.dead, out = f.out, kos = f.kos, dummy = f.dummy, power = (f :: any).powerUntil and math.max(0, (f :: any).powerUntil - self.clock()) or nil, owner = (f :: any).owner and (f :: any).owner.id or nil, team = (f :: any).team, hp = rb and rb.hp or nil, maxHp = rb and rb.maxHp or nil, boss = rb and rb.bossId or nil, enraged = rb and rb.enraged or nil })
 		end
 	end
 	table.sort(list, function(a, b)

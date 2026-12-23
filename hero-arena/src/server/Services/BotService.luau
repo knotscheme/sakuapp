@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
+local BossConfig = require(Shared:WaitForChild("Config"):WaitForChild("BossConfig"))
 local Mutation = require(Shared:WaitForChild("Mutation"))
 
 local B = GameConfig.Bots
@@ -204,6 +205,23 @@ function BotService:createBoss(cfg: any): Bot
 		rig:SetAttribute("RaidBoss", cfg.Id)
 	end
 	return bot
+end
+
+-- ストーリーの ボス：NPC に せんようの すがたを きせる（わざ・強さは Job の まま）
+function BotService:dress(bot: Bot, id: string)
+	local cfg = BossConfig.get(id)
+	local rig = bot.Character
+	if not cfg or not rig then
+		return
+	end
+	rig.Name = "BOSS_" .. cfg.Id
+	Mutation.apply(rig, bot.job, true, cfg.Id)
+	pcall(rig.ScaleTo, rig, BossConfig.Scale)
+	for _, d in rig:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.CollisionGroup = "Fighters"
+		end
+	end
 end
 
 function BotService:destroy(bot: Bot)

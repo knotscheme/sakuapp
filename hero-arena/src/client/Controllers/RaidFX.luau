@@ -395,6 +395,45 @@ function RaidFX.enrage(model: Model?, boss: string?)
 	end
 end
 
+-- ストーリーの ボスの 覚醒：光の わ・火花・からだの 色（もどる ときは 色を とる）
+function RaidFX.awake(model: Model?, col: Color3, on: boolean)
+	local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not model or not root then
+		return
+	end
+	local old = model:FindFirstChild("BossAwake")
+	if old then
+		old:Destroy()
+	end
+	sparks(root.Position, col, on and 60 or 24, 60, 2, 0.9)
+	if not on then
+		return
+	end
+	local h = Instance.new("Highlight")
+	h.Name = "BossAwake"
+	h.FillColor = col
+	h.OutlineColor = col:Lerp(Color3.new(1, 1, 1), 0.6)
+	h.FillTransparency = 0
+	h.OutlineTransparency = 0.1
+	h.DepthMode = Enum.HighlightDepthMode.Occluded
+	h.Parent = model
+	tween(h, 0.7, { FillTransparency = 0.68 })
+	task.delay(0.75, function()
+		while h.Parent do
+			h.FillTransparency = 0.68 + math.sin(os.clock() * 5) * 0.08
+			task.wait(0.05)
+		end
+	end)
+	for i = 0, 2 do
+		task.delay(i * 0.14, function()
+			local ring = part(Vector3.new(0.4, 4, 4), CFrame.new(root.Position - Vector3.new(0, 0, 4)) * CFrame.Angles(0, math.rad(90), 0), i == 1 and Color3.new(1, 1, 1) or col, nil, Enum.PartType.Cylinder)
+			ring.Transparency = 0.72
+			tween(ring, 0.5, { Size = Vector3.new(0.4, 18 + i * 4, 18 + i * 4), Transparency = 1 })
+			Debris:AddItem(ring, 0.65)
+		end)
+	end
+end
+
 -- たおれた：光って ばくはつ、すこしずつ きえる
 function RaidFX.down(model: Model?, boss: string?)
 	if not model then

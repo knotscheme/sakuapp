@@ -23,6 +23,8 @@ local Pose = require(Controllers:WaitForChild("Pose"))
 local RaidFX = require(Controllers:WaitForChild("RaidFX"))
 local SlimeFX = require(Controllers:WaitForChild("SlimeFX"))
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
+local BossConfig = require(Shared:WaitForChild("Config"):WaitForChild("BossConfig"))
+local EvoConfig = require(Shared:WaitForChild("Config"):WaitForChild("EvoConfig"))
 
 local player = Players.LocalPlayer
 local myId = player.UserId
@@ -739,6 +741,33 @@ end
 net:on("PowerEnd", function(info: any)
 	if typeof(info) == "table" then
 		ctx.fx:shed(ctx.cam:modelOf(info.id), info.job)
+	end
+end)
+
+-- ストーリーの ボス：奥義の あと 覚醒
+net:on("BossAwake", function(info: any)
+	local b = typeof(info) == "table" and BossConfig.get(info.boss)
+	if not b then
+		return
+	end
+	local col = Color3.fromHex(b.Awake)
+	RaidFX.awake(ctx.cam:modelOf(info.id), col, info.on == true)
+	if info.on then
+		ctx.fx.shake = math.max(ctx.fx.shake, 1.1)
+		ui:bigText("覚醒！", col, 1.2)
+		ctx.fx:play("heavy", 0.55)
+	end
+end)
+
+-- 最終ステージ：もって いなくても 進化した すがたで はじまる
+net:on("EvoIntro", function(info: any)
+	local e = typeof(info) == "table" and EvoConfig.get(info.job)
+	if e then
+		task.delay(GameConfig.Match.Countdown + (GameConfig.Match.StoryIntro or 0) + 0.6, function() -- 3・2・1・GO の あと
+			ui:bigText("進化！", Color3.fromRGB(255, 230, 120), 1.6)
+			ui:notice(Lang.f("最終ステージだけの進化アバター「%s」！", Lang.t(e.Name)), Art.UI.ic.dna)
+			ctx.fx:play("cheer", 1.1, 0.7)
+		end)
 	end
 end)
 

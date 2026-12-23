@@ -5,6 +5,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
+local BossConfig = require(Shared:WaitForChild("Config"):WaitForChild("BossConfig"))
 
 local M = GameConfig.Match
 local R = GameConfig.Rewards
@@ -205,6 +206,9 @@ function MatchService:start(players: { any }, opts: any?): Match?
 		for _, foe in opts.foes do
 			local bot = self.bots:create(foe.Job)
 			bot.skill = foe.Skill
+			if foe.Model then
+				self.bots:dress(bot, foe.Model)
+			end
 			if foe.Name then
 				bot.DisplayName = foe.Name
 				local h = bot.Character and bot.Character:FindFirstChildOfClass("Humanoid")
@@ -219,6 +223,10 @@ function MatchService:start(players: { any }, opts: any?): Match?
 			f.dmgMul = opts.foeDamage
 			f.kbMul = opts.foeLaunch
 			f.boss = foe.Boss == true
+			f.face = foe.Model
+			if foe.Model then
+				f.meter = BossConfig.Meter
+			end
 		end
 		useBots = false
 	end
@@ -662,7 +670,7 @@ function MatchService:finish(m: Match, why: string)
 				end
 			end
 		end
-		table.insert(rows, { rank = i, id = f.id, name = f.name, job = f.job, kos = f.kos, falls = f.falls, bot = f.isBot, coins = coins, bp = bp, friend = (not f.isBot and m.friends and m.friends[f.player]) or nil })
+		table.insert(rows, { rank = i, id = f.id, name = f.name, job = f.job, face = (f :: any).face, kos = f.kos, falls = f.falls, bot = f.isBot, coins = coins, bp = bp, friend = (not f.isBot and m.friends and m.friends[f.player]) or nil })
 	end
 	local story = nil
 	if m.story and self.onStory then

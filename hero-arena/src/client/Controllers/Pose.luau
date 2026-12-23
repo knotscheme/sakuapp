@@ -9,6 +9,7 @@ local PoseTypes = require(script.Parent:WaitForChild("PoseTypes"))
 local Theme = require(script.Parent:WaitForChild("FxTheme"))
 local CollectionService = game:GetService("CollectionService")
 local Mutation = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Mutation"))
+local BossConfig = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("BossConfig"))
 
 local Pose = {}
 
@@ -1325,7 +1326,8 @@ function Pose.watchIdle()
 				local lt = c:FindFirstChild("LowerTorso")
 				if c:IsA("Model") and c:IsDescendantOf(workspace) and lt and lt:IsA("BasePart") and not lt.Anchored then
 					local m = c:FindFirstChild("Mutation")
-					Pose.idle(c, m and m:GetAttribute("Job") :: any)
+					local bc = m and BossConfig.get(m:GetAttribute("Boss"))
+					Pose.idle(c, (bc and bc.Float and "wind") or (m and m:GetAttribute("Job")) :: any)
 				end
 			end
 			task.wait(0.3)

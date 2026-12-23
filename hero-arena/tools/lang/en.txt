@@ -481,13 +481,6 @@ Dr.ヌルさまの命令だ。にがさないぞ！ || Orders from Dr. Null. You
 ウインド兵 || Wind Trooper
 この先はヌル研究所の本部だ。ふき飛ばしてやる！ || Null Lab HQ is ahead. I'll blow you away!
 おれのツメは風より速い！ || My claws are faster than the wind!
-本部の前に大きな岩の門番がいる… || A huge rock gatekeeper stands before HQ…
-岩の門番 || Rock Gatekeeper
-ここを通りたければ、おれをたおしていけ。 || If you want to pass, you'll have to beat me.
-ロックよ、その実験体をつぶせ！ || Rock, crush that subject!
-きみもあやつられているんだろ？ 目をさませ！ || You're being controlled too, right? Wake up!
-ロック「…目がさめた。ヌルの好きにはさせん。力を貸そう」 || Rock: "…I'm awake now. I won't let Null have his way. I'll lend you my strength."
-…目がさめた。ヌルの好きにはさせん。力を貸そう || …I'm awake now. I won't let Null have his way. I'll lend you my strength.
 フレイム編 || Flame Chapter
 炎の反ぎゃく || Flame Rebellion
 燃える実験室 || Burning Lab
@@ -516,12 +509,7 @@ Dr.ヌルさまの命令だ。にがさないぞ！ || Orders from Dr. Null. You
 ロック兵 || Rock Trooper
 重い一発をくらえ！ || Take this heavy blow!
 おそい おそい！ || Too slow, too slow!
-いなずまの中から だれかが来る！ || Someone's coming out of the lightning!
 いなずまの王 || Lightning King
-おれはヌル研究所 最速のミュータント。ついてこられるか？ || I'm the fastest mutant in Null Lab. Can you keep up?
-炎は雷にも負けない！ || Fire won't lose to lightning!
-ボルト「…負けたよ。おまえ、本当に速いな。おれも仲間に入れてくれ」 || Volt: "…I lost. You're really fast. Let me join your team."
-…負けたよ。おまえ、本当に速いな。おれも仲間に入れてくれ || …I lost. You're really fast. Let me join your team.
 マグネット編 || Magnet Chapter
 磁界の決意 || Magnetic Resolve
 磁力の目ざめ || Magnetic Awakening
@@ -551,10 +539,6 @@ Dr.ヌルさまの命令だ。にがさないぞ！ || Orders from Dr. Null. You
 ツタでつかまえてあげる！ || I'll catch you with my vines!
 引っぱり合いなら負けない！ || I won't lose a tug-of-war!
 空がうずをまいている！ || The sky is swirling!
-テンペスト || Tempest
-このあらしは わたしが起こしている。磁力で止められる？ || I'm the one making this storm. Can your magnetism stop it?
-ウインド、すべてふき飛ばせ！ || Wind, blow everything away!
-あらしの中心を引きよせる！ || I'll pull in the eye of the storm!
 ウインド「…静かな風が戻った。ありがとう。わたしも仲間よ」 || Wind: "…The calm breeze is back. Thank you. I'm on your team now."
 …静かな風が戻った。ありがとう。わたしも仲間よ || …The calm breeze is back. Thank you. I'm on your team now.
 ギャラクシー編 || Galaxy Chapter
@@ -584,10 +568,7 @@ Dr.ヌルさまの命令だ。にがさないぞ！ || Orders from Dr. Null. You
 まっくらな回ろう || Pitch-Dark Corridor
 くらやみは おれのなわばりだ！ || The darkness is my turf!
 星の光で照らしてやる！ || I'll light it up with starlight!
-影の中から もう一人の★5が現れた！ || Another ★5 appears from the shadows!
 星と影 || Star and Shadow
-光のミュータントか。おまえがいると おれの影がうすくなる。 || A mutant of light, huh. With you around, my shadow fades.
-光と影は いっしょにあるものさ。勝負だ！ || Light and shadow go together. Let's fight!
 シャドウ「…いい光だ。ヌルを止めるまで、となりで見ていてやる」 || Shadow: "…Good light. I'll stay by your side until we stop Null."
 …いい光だ。ヌルを止めるまで、となりで見ていてやる || …Good light. I'll stay by your side until we stop Null.
 シャドウ編 || Shadow Chapter
@@ -616,12 +597,6 @@ No.0め、思い出したか。もう一度ねむらせてやる！ || So No.0 r
 あらしの屋上 || Stormy Rooftop
 影ごとふき飛ばしてやる！ || I'll blow you away, shadow and all!
 影は風では消えない。 || Wind can't erase a shadow.
-星の光をまとったミュータントが待っている。 || A mutant cloaked in starlight is waiting.
-影と星 || Shadow and Star
-きみがNo.0？ ヌルの計画を知ってるなら、ぼくに力を見せて！ || You're No.0? If you know Null's plan, show me your power!
-いいだろう。影の力、見せてやる。 || Fine. I'll show you the power of shadow.
-ギャラクシー「すごい…！ きみといっしょならヌルに勝てる。行こう！」 || Galaxy: "Amazing…! With you, we can beat Null. Let's go!"
-すごい…！ きみといっしょならヌルに勝てる。行こう！ || Amazing…! With you, we can beat Null. Let's go!
 ラボ メンバー || Lab Member
 ◆ ラボ メンバー || ◆ Lab Member
 【エース】 || 【Ace】
@@ -915,10 +890,6 @@ A / D … 移動　S 長おし … ガード || A / D … Move　Hold S … Guar
 いいわ、遠くまで運んでもらうから！ || Fine by me. Carry us far!
 夜の森に 青く光るツメあとがある… || Glowing blue claw marks in the night forest…
 森の主 || Lord of the Forest
-この森に入るな。おれのなわばりだ！ || Stay out of this forest. It's my territory!
-ここに種を植えさせて。きっと いい森になるわ！ || Let me plant this seed here. It will become a wonderful forest!
-ビースト「…いいにおいだ。この森は いっしょに守ろう」 || Beast: "…Smells nice. Let's protect this forest together."
-…いいにおいだ。この森は いっしょに守ろう || …Smells nice. Let's protect this forest together.
 ロック編 || Rock Chapter
 心ある岩 || A Stone with a Heart
 動かない門番 || The Unmoving Gatekeeper
@@ -947,11 +918,7 @@ A / D … 移動　S 長おし … ガード || A / D … Move　Hold S … Guar
 ふまない。守りに来たんだ。 || I won't step on it. I came to protect it.
 花を守る。それが おれの仕事だ。 || I protect this flower. That is my job.
 力くらべ || Test of Strength
-きみが うわさの岩の門番？ ぼくの磁力と勝負だ！ || You're the famous stone gatekeeper? Let's see how you handle my magnetism!
-マグネットよ、その岩をこなごなにしろ！ || Magnet, crush that rock to dust!
 おれはもう門番じゃない。仲間を守る岩だ！ || I'm no gatekeeper now. I'm the rock that protects my friends!
-マグネット「すごい力だ…！ きみがいてくれたら心強いよ」 || Magnet: "What power…! I'd feel safe with you around."
-すごい力だ…！ きみがいてくれたら心強いよ || What power…! I'd feel safe with you around.
 アイス編 || Ice Chapter
 オーロラの空へ || To the Aurora Sky
 冷とう室の外へ || Out of the Freezer
@@ -980,10 +947,6 @@ Dr.ヌルは 氷の中に何かをかくしている… || Dr. Null is hiding so
 星は だれのものでもないわ。 || The stars belong to no one.
 北の空に 光のカーテンがゆれてる！ || A curtain of light is swaying in the northern sky!
 オーロラの空 || The Aurora Sky
-ヌルをさがしてるんだ。そこを通してくれ！ || I'm looking for Null. Let me through!
-この空をとかす気？ まず わたしをこえてみなさい。 || Planning to melt this sky? You'll have to get past me first.
-フレイム「きれいな空だな…。おまえの氷、あったかいよ」 || Flame: "What a beautiful sky… Your ice feels warm."
-きれいな空だな…。おまえの氷、あったかいよ || What a beautiful sky… Your ice feels warm.
 ボルト編 || Volt Chapter
 最速のいなずま || The Fastest Lightning
 放電開始 || Discharge!
@@ -1010,12 +973,7 @@ Dr.ヌルは 氷の中に何かをかくしている… || Dr. Null is hiding so
 森をぬけろ || Through the Forest
 森の中では 走れないでしょ？ || You can't run in a forest, can you?
 ジグザグに走るのは いなずまの得意わざさ！ || Zigzagging is what lightning does best!
-町に明かりが戻った！ …ん？ だれか走ってくる！ || The lights are back on! …Huh? Someone's running this way!
 最速の勝負 || The Fastest Showdown
-おまえが最速か？ おれの足と勝負しろ！ || You're the fastest? Race against my legs!
-いいね！ ついてこられるか？ || Nice! Think you can keep up?
-ビースト「はぁ、はぁ…速い！ でも次は負けないからな！」 || Beast: "Huff, huff… you're fast! But I won't lose next time!"
-はぁ、はぁ…速い！ でも次は負けないからな！ || Huff, huff… you're fast! But I won't lose next time!
 スライム編 || Slime Chapter
 ぷるぷる大冒険 || The Great Jiggly Adventure
 タンクの外 || Outside the Tank
@@ -1044,10 +1002,6 @@ Dr.ヌルは 氷の中に何かをかくしている… || Dr. Null is hiding so
 じゃあ ぼくが となりにいるね！ || Then I'll stay right beside you!
 空の上から だれかが見てる…さみしそう。 || Someone's watching from the sky… they look lonely.
 空の友だち || A Friend in the Sky
-わたしの風に近づくと ふき飛ばされるわよ。 || Come near my wind and you'll be blown away.
-平気だよ！ ぼく、のびて つかまるから！ || I'm fine! I'll stretch and hold on!
-ウインド「はなれないのね…。ふふ、わたしの負け。友だちになりましょう」 || Wind: "You won't let go… Hehe, I lose. Let's be friends."
-はなれないのね…。ふふ、わたしの負け。友だちになりましょう || You won't let go… Hehe, I lose. Let's be friends.
 ウインド編 || Wind Chapter
 自由の空 || The Free Sky
 静かな朝 || A Quiet Morning
@@ -1076,10 +1030,6 @@ Dr.ヌルは 氷の中に何かをかくしている… || Dr. Null is hiding so
 一度飛んでみたら？ 景色が変わるわよ。 || Why not try flying? You'll see things differently.
 雲の向こうが 星でいっぱい！ || Beyond the clouds, it's full of stars!
 星の高さまで || As High as the Stars
-ここまで飛んできた子は初めてだ。どこまで行ける？ || You're the first to fly this high. How far can you go?
-どこまでも。この空に 終わりはないもの！ || As far as I like. This sky has no end!
-ギャラクシー「すてきな羽だ！ 今度は いっしょに星まで飛ぼう」 || Galaxy: "What lovely wings! Next time, let's fly to the stars together."
-すてきな羽だ！ 今度は いっしょに星まで飛ぼう || What lovely wings! Next time, let's fly to the stars together.
 仲間にすると遊べる || Recruit to unlock
 仲間のストーリー！ ステージ3で +%d、ステージ7で +%d コイン || A friend's story! Stage 3: +%d, Stage 7: +%d coins
 カギつき！ 開け方：%s || Locked! How to open: %s
@@ -1149,3 +1099,74 @@ Dr.ヌルは 氷の中に何かをかくしている… || Dr. Null is hiding so
 %sを仲間にすると使えます（先に買ってもOK） || Usable once %s joins you (you can buy it first)
 %sを仲間にすると使えます || Usable once %s joins you
 「%s」をダイヤ%dで買いますか？ || Buy "%s" for %d diamonds?
+バスティオン || Bastion
+テスラ || Tesla
+テンペスト || Tempest
+ロットウッド || Rotwood
+メルトダウン || Meltdown
+ミストラル || Mistral
+アストラル || Astral
+エクリプス || Eclipse
+門番機バスティオン || Gatekeeper Bastion
+雷帝テスラ || Thunder Emperor Tesla
+嵐の怪鳥テンペスト || Stormbird Tempest
+朽ち木の主ロットウッド || Rotwood, Lord of Decay
+スクラップ・キング || Scrap King
+溶鉱炉メルトダウン || Furnace Meltdown
+ラピッド・ゼロ || Rapid Zero
+雷雲クラゲ ミストラル || Thunder Jelly Mistral
+星竜アストラル || Star Dragon Astral
+月食の騎士エクリプス || Eclipse Knight
+ヌル・オメガ || Null Omega
+石の城門 || The Stone Gate
+最後の実験 || The Final Experiment
+本部の前に大きな石の門番がいる… || A huge stone gatekeeper stands before HQ…
+ここは通さない。ロックも このオリの中だ。 || You shall not pass. Rock is locked in this cage too.
+よくやった、バスティオン。その実験体もつぶせ！ || Well done, Bastion. Crush that test subject too!
+ロックを返せ！ その門、ぶち破る！ || Give Rock back! I'll smash that gate!
+ロック「…助かった。ヌルの好きにはさせん。力を貸そう」 || Rock: "…You saved me. Null won't have his way. I'll lend you my strength."
+…助かった。ヌルの好きにはさせん。力を貸そう || …You saved me. Null won't have his way. I'll lend you my strength.
+いなずまの中から なにかが来る！ || Something is coming out of the lightning!
+ボルトの電気は わたしがいただいた。次は おまえの炎だ。 || I took Volt's electricity. Your flame is next.
+ボルトを返せ！ 炎は雷にも負けない！ || Give Volt back! Fire won't lose to thunder!
+ボルト「助かった！ おまえ、本当に熱いな。おれも仲間に入れてくれ」 || Volt: "Thanks! You're really on fire. Let me join you!"
+助かった！ おまえ、本当に熱いな。おれも仲間に入れてくれ || Thanks! You're really on fire. Let me join you!
+この空は おれさまの巣だ。ウインドの翼も もらったぞ！ || This sky is my nest. I've taken Wind's wings too!
+テンペスト、すべてふき飛ばせ！ || Tempest, blow it all away!
+ウインドを放せ！ あらしの中心を引きよせる！ || Let Wind go! I'll pull in the eye of the storm!
+この森は 朽ちるだけだ。ビーストも 根の下でねむっている。 || This forest will only rot. Beast sleeps beneath the roots too.
+森もビーストも 枯れさせない。ここに種を植えるの！ || I won't let the forest or Beast wither. I'm planting my seed here!
+ビースト「…助かった。いいにおいだ。この森は いっしょに守ろう」 || Beast: "…You saved me. It smells nice. Let's protect this forest together."
+…助かった。いいにおいだ。この森は いっしょに守ろう || …You saved me. It smells nice. Let's protect this forest together.
+いい岩だ！ つかまえたマグネットの磁力で くっつけてやる！ || Nice rock! I'll stick you on with the magnetism of Magnet, my prisoner!
+スクラップ・キングよ、その岩をこなごなにしろ！ || Scrap King, grind that rock to dust!
+マグネット「助けてくれて ありがとう！ きみがいてくれたら心強いよ」 || Magnet: "Thanks for saving me! I feel safe with you around."
+助けてくれて ありがとう！ きみがいてくれたら心強いよ || Thanks for saving me! I feel safe with you around.
+フレイムの炎で この空をとかしてやる。氷も空も どろどろだ！ || I'll melt this sky with Flame's fire. Ice and sky, all to sludge!
+この空はとかさせない。フレイムも返してもらうわ。 || You won't melt this sky. And I'm taking Flame back.
+フレイム「助かったよ。きれいな空だな…。おまえの氷、あったかいよ」 || Flame: "Thanks. What a beautiful sky… Your ice feels warm."
+助かったよ。きれいな空だな…。おまえの氷、あったかいよ || Thanks. What a beautiful sky… Your ice feels warm.
+町に明かりが戻った！ …ん？ なにか走ってくる！ || The town lights are back! …Huh? Something's racing this way!
+最速は わたし一人でいい。ビーストは もうつかまえた。 || Only I may be the fastest. I've already caught Beast.
+じゃあ おれが追いついて、ビーストを取り返す！ || Then I'll catch up and take Beast back!
+ビースト「はぁ、はぁ…助かった！ おまえ速いな。次は おれと勝負だ！」 || Beast: "Huff, huff… You saved me! You're fast. Race me next!"
+はぁ、はぁ…助かった！ おまえ速いな。次は おれと勝負だ！ || Huff, huff… You saved me! You're fast. Race me next!
+ウインドは雲の中だ。この空には だれも入れない。 || Wind is inside the clouds. No one may enter this sky.
+平気だよ！ ぼく、のびて助けに行くから！ || No problem! I'll stretch up and save her!
+ウインド「見つけてくれたのね…。ありがとう。友だちになりましょう」 || Wind: "You found me… Thank you. Let's be friends."
+見つけてくれたのね…。ありがとう。友だちになりましょう || You found me… Thank you. Let's be friends.
+ギャラクシーは 星のオリの中だ。ここから先へは飛ばさない。 || Galaxy is in my cage of stars. You fly no further.
+わたしは飛ぶわ。この空に 終わりはないもの！ || I will fly. This sky has no end!
+ギャラクシー「助けてくれてありがとう！ 今度は いっしょに星まで飛ぼう」 || Galaxy: "Thanks for saving me! Next time, let's fly to the stars together."
+助けてくれてありがとう！ 今度は いっしょに星まで飛ぼう || Thanks for saving me! Next time, let's fly to the stars together.
+影の中から 月の騎士が現れた！ || A moon knight rose from the shadows!
+月が光をのみこむ。シャドウも もう わたしの影の中だ。 || The moon swallows the light. Shadow is already inside my darkness.
+月食は いつか終わる。シャドウを返してもらう！ || Every eclipse ends. I'm taking Shadow back!
+星の光の前に、ヌルが待っている。 || Null is waiting before the starlight.
+よく来たな、No.0。ギャラクシーの星の力で わたしは完成した！ || Welcome, No.0. With Galaxy's star power, I am complete!
+終わりだ、ヌル。影の力、見せてやる。 || It's over, Null. I'll show you the power of shadow.
+ギャラクシー「すごい…！ 助けてくれてありがとう。きみがいれば もう こわくない！」 || Galaxy: "Amazing…! Thanks for saving me. With you here, I'm not afraid anymore!"
+すごい…！ 助けてくれてありがとう。きみがいれば もう こわくない！ || Amazing…! Thanks for saving me. With you here, I'm not afraid anymore!
+覚醒！ || AWAKENED!
+進化！ || EVOLUTION!
+最終ステージだけの進化アバター「%s」！ || Evolved avatar for the final stage: %s!

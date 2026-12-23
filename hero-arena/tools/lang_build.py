@@ -33,6 +33,8 @@ def keep_names():
         for s in found:
             if not s.startswith('コイン'):
                 keys.add(s)
+    for pair in re.findall(r'\bb\("\w+", "([^"]*)", "([^"]*)"', open('src/shared/Config/BossConfig.luau', encoding='utf-8').read()):
+        keys.update(pair)   # ストーリーの ボス
     for t in ('エース', 'ラボの王', 'ラッキー'):
         keys.update({f'【{t}】', f'◆ 【{t}】'})
     return keys

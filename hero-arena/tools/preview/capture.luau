@@ -20,6 +20,14 @@ local EVO = FULL or string.sub(JOB, -1) == "2" -- beast2 の ように 2 を つ
 if EVO then JOB = string.sub(JOB, 1, -2) end
 errs = {}
 local BOSS = RaidConfig.get(JOB)
+-- ストーリーの ボス（bastion など）。キー awake … 覚醒
+local SB = require(Shared.Config.BossConfig).get(JOB)
+if SB then
+	for _, c in require(Shared.Config.StoryConfig).List do
+		local fo: any = c.Stages[7].Foes[1]
+		if fo.Model == SB.Id then JOB = fo.Job end
+	end
+end
 local O = Vector3.new(0, 500, 0)
 local floor = Instance.new("Part"); floor.Anchored = true; floor.Size = Vector3.new(120, 4, 30); floor.CFrame = CFrame.new(O - Vector3.new(0, 2, 0)); floor.Parent = workspace
 local function mk(job, x, f, y)
@@ -37,6 +45,11 @@ local function mk(job, x, f, y)
 		r:ScaleTo(BOSS.Scale)
 		local h2 = r.Humanoid.HipHeight + r.HumanoidRootPart.Size.Y / 2
 		r:PivotTo(CFrame.lookAt(O + Vector3.new(-5, h2, 0), O + Vector3.new(0, h2, 0)))
+	elseif job and SB then
+		Mutation.apply(r, JOB, true, SB.Id)
+		r:ScaleTo(require(Shared.Config.BossConfig).Scale)
+		local h2 = r.Humanoid.HipHeight + r.HumanoidRootPart.Size.Y / 2
+		r:PivotTo(CFrame.lookAt(O + Vector3.new(x, h2, 0), O + Vector3.new(x + f, h2, 0)))
 	elseif job then Mutation.apply(r, job, FULL or SEQ[1] == "ult" or SEQ[1] == "shed", nil, EVO) end
 	return r
 end
@@ -136,7 +149,7 @@ local function rec(t)
 	end
 	for _, d in V:GetDescendants() do if d:IsA("BasePart") then add(d, 2) end end
 	for _, d in fx.folder:GetDescendants() do if d:IsA("BasePart") then add(d, 0) end end
-	if BOSS then for _, d in RaidFX.folder():GetDescendants() do if d:IsA("BasePart") then add(d, 0) end end end
+	if BOSS or SB then for _, d in RaidFX.folder():GetDescendants() do if d:IsA("BasePart") then add(d, 0) end end end
 	table.insert(frames, fr)
 end
 local hz = RunService.Heartbeat
@@ -180,6 +193,16 @@ if SEQ[1] == "shed" then
 	T = 1.2
 end
 for _, key in (BOSS or SEQ[1] == "shed") and {} or SEQ do
+	if key == "awake" then
+		task.delay(T, function()
+			Mutation.awaken(A, true)
+			for _, d in A:GetDescendants() do if d:IsA("BasePart") then d.Anchored = true; ids[d] = nil end end
+			rig(A)
+			RaidFX.awake(A, Color3.fromHex((SB :: any).Awake), true)
+		end)
+		T += 1.1
+		continue
+	end
 	local mv = key == "hop" and { Fx = JOB .. "Hop", Startup = 0.07, Active = 0.16, Recovery = 0.4, SelfVel = { X = 6, Y = 44 }, Hop = true, Hit = { X = 0, Y = 0, R = 0 } } or JobConfig.move(JOB, key)
 	table.insert(plan, { t = T, key = key, mv = mv, hits = {} })
 	T += JobConfig.total(mv) + (#SEQ > 1 and 0.0 or 0)
@@ -267,7 +290,7 @@ while true do
 	-- ゲームでは アニメーターが 毎コマ 上がきする ので、その かわり
 	for _, m in { A, V } do for _, j in rigs[m].order do j.j.Transform = CFrame.identity end end
 	if JOB then
-		Pose.idle(A, BOSS and BOSS.Job or JOB)
+		Pose.idle(A, BOSS and BOSS.Job or SB and SB.Float and "wind" or JOB)
 		local it = Pose._idlers[A]
 		if it and not cur and t > 0.6 then it.mv = 1 end
 	end

@@ -1,11 +1,11 @@
 --!strict
 -- ストーリーモード：ミュータントごとに 7 ステージ。3 と 7 を クリアすると なかまが ふえる。
 -- むずかしさは「とても かんたん」。あいての つよさ（Skill）は 0〜1、小さいほど よわい。
---  Foes … { Job, Skill, Stocks, Boss }   Lines … ステージ前の かいわ   Win … かったあとの ひとこと
+--  Foes … { Job, Skill, Stocks, Boss, Model }（Model … ステージ7 せんようの ボスの すがた。BossConfig）   Lines … ステージ前の かいわ   Win … かったあとの ひとこと
 local StoryConfig = {}
 
 export type Line = { Who: string, Text: string }
-export type Foe = { Job: string, Skill: number, Stocks: number, Boss: boolean? }
+export type Foe = { Job: string, Skill: number, Stocks: number, Boss: boolean?, Model: string? }
 export type Stage = { Title: string, Stage: string, Foes: { Foe }, Lines: { Line }, Win: string }
 export type Chapter = { Id: string, Title: string, Sub: string, Unlock: { [number]: string }, Stages: { Stage }, Gacha: boolean?, Own: boolean?, Bonus: { [number]: number }? }
 -- Gacha = true … ガチャの 目玉キャラの 章。そのキャラを もっている 人だけ あそべる（Bonus … クリアで もらえる コイン）
@@ -90,18 +90,18 @@ StoryConfig.List = {
 					{ Who = "ウインド兵", Text = "この先はヌル研究所の本部だ。ふき飛ばしてやる！" },
 					{ Who = ME, Text = "おれのツメは風より速い！" },
 				},
-				Win = "本部の前に大きな岩の門番がいる…",
+				Win = "本部の前に大きな石の門番がいる…",
 			},
 			{
-				Title = "岩の門番",
+				Title = "石の城門",
 				Stage = "rock",
-				Foes = { { Job = "rock", Skill = 0.3, Stocks = 2, Boss = true } },
+				Foes = { { Job = "rock", Skill = 0.3, Stocks = 2, Boss = true, Model = "bastion" } },
 				Lines = {
-					{ Who = "ロック", Text = "ここを通りたければ、おれをたおしていけ。" },
-					{ Who = DR, Text = "ロックよ、その実験体をつぶせ！" },
-					{ Who = ME, Text = "きみもあやつられているんだろ？ 目をさませ！" },
+					{ Who = "バスティオン", Text = "ここは通さない。ロックも このオリの中だ。" },
+					{ Who = DR, Text = "よくやった、バスティオン。その実験体もつぶせ！" },
+					{ Who = ME, Text = "ロックを返せ！ その門、ぶち破る！" },
 				},
-				Win = "ロック「…目がさめた。ヌルの好きにはさせん。力を貸そう」",
+				Win = "ロック「…助かった。ヌルの好きにはさせん。力を貸そう」",
 			},
 		},
 	},
@@ -169,17 +169,17 @@ StoryConfig.List = {
 					{ Who = "ロック兵", Text = "重い一発をくらえ！" },
 					{ Who = ME, Text = "おそい おそい！" },
 				},
-				Win = "いなずまの中から だれかが来る！",
+				Win = "いなずまの中から なにかが来る！",
 			},
 			{
 				Title = "いなずまの王",
 				Stage = "volt",
-				Foes = { { Job = "volt", Skill = 0.3, Stocks = 2, Boss = true } },
+				Foes = { { Job = "volt", Skill = 0.3, Stocks = 2, Boss = true, Model = "tesla" } },
 				Lines = {
-					{ Who = "ボルト", Text = "おれはヌル研究所 最速のミュータント。ついてこられるか？" },
-					{ Who = ME, Text = "炎は雷にも負けない！" },
+					{ Who = "テスラ", Text = "ボルトの電気は わたしがいただいた。次は おまえの炎だ。" },
+					{ Who = ME, Text = "ボルトを返せ！ 炎は雷にも負けない！" },
 				},
-				Win = "ボルト「…負けたよ。おまえ、本当に速いな。おれも仲間に入れてくれ」",
+				Win = "ボルト「助かった！ おまえ、本当に熱いな。おれも仲間に入れてくれ」",
 			},
 		},
 	},
@@ -252,11 +252,11 @@ StoryConfig.List = {
 			{
 				Title = "テンペスト",
 				Stage = "wind",
-				Foes = { { Job = "wind", Skill = 0.3, Stocks = 2, Boss = true } },
+				Foes = { { Job = "wind", Skill = 0.3, Stocks = 2, Boss = true, Model = "tempest" } },
 				Lines = {
-					{ Who = "ウインド", Text = "このあらしは わたしが起こしている。磁力で止められる？" },
-					{ Who = DR, Text = "ウインド、すべてふき飛ばせ！" },
-					{ Who = ME, Text = "あらしの中心を引きよせる！" },
+					{ Who = "テンペスト", Text = "この空は おれさまの巣だ。ウインドの翼も もらったぞ！" },
+					{ Who = DR, Text = "テンペスト、すべてふき飛ばせ！" },
+					{ Who = ME, Text = "ウインドを放せ！ あらしの中心を引きよせる！" },
 				},
 				Win = "ウインド「…静かな風が戻った。ありがとう。わたしも仲間よ」",
 			},
@@ -333,12 +333,12 @@ StoryConfig.List = {
 			{
 				Title = "森の主",
 				Stage = "beast",
-				Foes = { { Job = "beast", Skill = 0.3, Stocks = 2, Boss = true } },
+				Foes = { { Job = "plant", Skill = 0.3, Stocks = 2, Boss = true, Model = "rotwood" } },
 				Lines = {
-					{ Who = "ビースト", Text = "この森に入るな。おれのなわばりだ！" },
-					{ Who = ME, Text = "ここに種を植えさせて。きっと いい森になるわ！" },
+					{ Who = "ロットウッド", Text = "この森は 朽ちるだけだ。ビーストも 根の下でねむっている。" },
+					{ Who = ME, Text = "森もビーストも 枯れさせない。ここに種を植えるの！" },
 				},
-				Win = "ビースト「…いいにおいだ。この森は いっしょに守ろう」",
+				Win = "ビースト「…助かった。いいにおいだ。この森は いっしょに守ろう」",
 			},
 		},
 	},
@@ -413,13 +413,13 @@ StoryConfig.List = {
 			{
 				Title = "力くらべ",
 				Stage = "magnet",
-				Foes = { { Job = "magnet", Skill = 0.3, Stocks = 2, Boss = true } },
+				Foes = { { Job = "magnet", Skill = 0.3, Stocks = 2, Boss = true, Model = "scrapking" } },
 				Lines = {
-					{ Who = "マグネット", Text = "きみが うわさの岩の門番？ ぼくの磁力と勝負だ！" },
-					{ Who = DR, Text = "マグネットよ、その岩をこなごなにしろ！" },
+					{ Who = "スクラップ・キング", Text = "いい岩だ！ つかまえたマグネットの磁力で くっつけてやる！" },
+					{ Who = DR, Text = "スクラップ・キングよ、その岩をこなごなにしろ！" },
 					{ Who = ME, Text = "おれはもう門番じゃない。仲間を守る岩だ！" },
 				},
-				Win = "マグネット「すごい力だ…！ きみがいてくれたら心強いよ」",
+				Win = "マグネット「助けてくれて ありがとう！ きみがいてくれたら心強いよ」",
 			},
 		},
 	},
@@ -494,12 +494,12 @@ StoryConfig.List = {
 			{
 				Title = "オーロラの空",
 				Stage = "ice",
-				Foes = { { Job = "flame", Skill = 0.3, Stocks = 2, Boss = true } },
+				Foes = { { Job = "flame", Skill = 0.3, Stocks = 2, Boss = true, Model = "meltdown" } },
 				Lines = {
-					{ Who = "フレイム", Text = "ヌルをさがしてるんだ。そこを通してくれ！" },
-					{ Who = ME, Text = "この空をとかす気？ まず わたしをこえてみなさい。" },
+					{ Who = "メルトダウン", Text = "フレイムの炎で この空をとかしてやる。氷も空も どろどろだ！" },
+					{ Who = ME, Text = "この空はとかさせない。フレイムも返してもらうわ。" },
 				},
-				Win = "フレイム「きれいな空だな…。おまえの氷、あったかいよ」",
+				Win = "フレイム「助かったよ。きれいな空だな…。おまえの氷、あったかいよ」",
 			},
 		},
 	},
@@ -569,17 +569,17 @@ StoryConfig.List = {
 					{ Who = "プラント兵", Text = "森の中では 走れないでしょ？" },
 					{ Who = ME, Text = "ジグザグに走るのは いなずまの得意わざさ！" },
 				},
-				Win = "町に明かりが戻った！ …ん？ だれか走ってくる！",
+				Win = "町に明かりが戻った！ …ん？ なにか走ってくる！",
 			},
 			{
 				Title = "最速の勝負",
 				Stage = "volt",
-				Foes = { { Job = "beast", Skill = 0.3, Stocks = 2, Boss = true } },
+				Foes = { { Job = "beast", Skill = 0.3, Stocks = 2, Boss = true, Model = "rapidzero" } },
 				Lines = {
-					{ Who = "ビースト", Text = "おまえが最速か？ おれの足と勝負しろ！" },
-					{ Who = ME, Text = "いいね！ ついてこられるか？" },
+					{ Who = "ラピッド・ゼロ", Text = "最速は わたし一人でいい。ビーストは もうつかまえた。" },
+					{ Who = ME, Text = "じゃあ おれが追いついて、ビーストを取り返す！" },
 				},
-				Win = "ビースト「はぁ、はぁ…速い！ でも次は負けないからな！」",
+				Win = "ビースト「はぁ、はぁ…助かった！ おまえ速いな。次は おれと勝負だ！」",
 			},
 		},
 	},
@@ -654,12 +654,12 @@ StoryConfig.List = {
 			{
 				Title = "空の友だち",
 				Stage = "wind",
-				Foes = { { Job = "wind", Skill = 0.3, Stocks = 2, Boss = true } },
+				Foes = { { Job = "volt", Skill = 0.3, Stocks = 2, Boss = true, Model = "mistral" } },
 				Lines = {
-					{ Who = "ウインド", Text = "わたしの風に近づくと ふき飛ばされるわよ。" },
-					{ Who = ME, Text = "平気だよ！ ぼく、のびて つかまるから！" },
+					{ Who = "ミストラル", Text = "ウインドは雲の中だ。この空には だれも入れない。" },
+					{ Who = ME, Text = "平気だよ！ ぼく、のびて助けに行くから！" },
 				},
-				Win = "ウインド「はなれないのね…。ふふ、わたしの負け。友だちになりましょう」",
+				Win = "ウインド「見つけてくれたのね…。ありがとう。友だちになりましょう」",
 			},
 		},
 	},
@@ -734,12 +734,12 @@ StoryConfig.List = {
 			{
 				Title = "星の高さまで",
 				Stage = "galaxy",
-				Foes = { { Job = "galaxy", Skill = 0.3, Stocks = 2, Boss = true } },
+				Foes = { { Job = "galaxy", Skill = 0.3, Stocks = 2, Boss = true, Model = "astral" } },
 				Lines = {
-					{ Who = "ギャラクシー", Text = "ここまで飛んできた子は初めてだ。どこまで行ける？" },
-					{ Who = ME, Text = "どこまでも。この空に 終わりはないもの！" },
+					{ Who = "アストラル", Text = "ギャラクシーは 星のオリの中だ。ここから先へは飛ばさない。" },
+					{ Who = ME, Text = "わたしは飛ぶわ。この空に 終わりはないもの！" },
 				},
-				Win = "ギャラクシー「すてきな羽だ！ 今度は いっしょに星まで飛ぼう」",
+				Win = "ギャラクシー「助けてくれてありがとう！ 今度は いっしょに星まで飛ぼう」",
 			},
 		},
 	},
@@ -809,15 +809,15 @@ StoryConfig.List = {
 					{ Who = "ビースト兵", Text = "くらやみは おれのなわばりだ！" },
 					{ Who = ME, Text = "星の光で照らしてやる！" },
 				},
-				Win = "影の中から もう一人の★5が現れた！",
+				Win = "影の中から 月の騎士が現れた！",
 			},
 			{
 				Title = "星と影",
 				Stage = "shadow",
-				Foes = { { Job = "shadow", Skill = 0.3, Stocks = 2, Boss = true } },
+				Foes = { { Job = "shadow", Skill = 0.3, Stocks = 2, Boss = true, Model = "eclipse" } },
 				Lines = {
-					{ Who = "シャドウ", Text = "光のミュータントか。おまえがいると おれの影がうすくなる。" },
-					{ Who = ME, Text = "光と影は いっしょにあるものさ。勝負だ！" },
+					{ Who = "エクリプス", Text = "月が光をのみこむ。シャドウも もう わたしの影の中だ。" },
+					{ Who = ME, Text = "月食は いつか終わる。シャドウを返してもらう！" },
 				},
 				Win = "シャドウ「…いい光だ。ヌルを止めるまで、となりで見ていてやる」",
 			},
@@ -889,17 +889,17 @@ StoryConfig.List = {
 					{ Who = "ウィンド兵", Text = "影ごとふき飛ばしてやる！" },
 					{ Who = ME, Text = "影は風では消えない。" },
 				},
-				Win = "星の光をまとったミュータントが待っている。",
+				Win = "星の光の前に、ヌルが待っている。",
 			},
 			{
-				Title = "影と星",
+				Title = "最後の実験",
 				Stage = "galaxy",
-				Foes = { { Job = "galaxy", Skill = 0.3, Stocks = 2, Boss = true } },
+				Foes = { { Job = "magnet", Skill = 0.3, Stocks = 2, Boss = true, Model = "nullomega" } },
 				Lines = {
-					{ Who = "ギャラクシー", Text = "きみがNo.0？ ヌルの計画を知ってるなら、ぼくに力を見せて！" },
-					{ Who = ME, Text = "いいだろう。影の力、見せてやる。" },
+					{ Who = "ヌル・オメガ", Text = "よく来たな、No.0。ギャラクシーの星の力で わたしは完成した！" },
+					{ Who = ME, Text = "終わりだ、ヌル。影の力、見せてやる。" },
 				},
-				Win = "ギャラクシー「すごい…！ きみといっしょならヌルに勝てる。行こう！」",
+				Win = "ギャラクシー「すごい…！ 助けてくれてありがとう。きみがいれば もう こわくない！」",
 			},
 		},
 	},

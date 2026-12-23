@@ -6,7 +6,7 @@ function net:fire(plr, ...) if typeof(plr) == "Instance" then return __fire(self
 function net:fireList(list, ...) local l = {} for _, p in list do if typeof(p) == "Instance" then table.insert(l, p) end end return __fireList(self, l, ...) end
 local rig = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
 rig.Parent = workspace
-local P = { UserId = 4242, Name = "P", DisplayName = "P", Parent = game, Character = rig }
+local P = { UserId = 4242, Name = "P", DisplayName = "P", Parent = game, Character = rig, FindFirstChild = function() return nil end }
 local f = fighters:add(P, "beast", LOBBY, LC, LS)
 fighters:respawn(f, 1)
 task.wait(3.2)
@@ -51,5 +51,29 @@ task.wait(0.5)
 local m2 = farms:start({ P }, nil, 3)
 task.wait(7)
 log("farm vh", m2 and m2.state, "diff", m2 and m2.diff, "err", stepErrN, stepErr)
+match:quit(P)
+task.wait(0.5)
+-- ストーリーの ボス：奥義の あと 覚醒 → 時間で もどる
+do
+	local m3 = match:start({ P }, { slot = 11, stageId = "rock", size = 2, foes = { { Job = "rock", Skill = 0.1, Stocks = 1, Boss = true, Model = "bastion", Name = "B" } }, playerStocks = 5, time = 240, story = { chapter = "beast", stage = 7, player = P, diff = 1 } })
+	local bf
+	for _, v in m3 and m3.fighters or {} do if v.isBot then bf = v end end
+	task.wait(7)
+	local ch = bf and bf.player.Character
+	local mu = ch and ch:FindFirstChild("Mutation")
+	log("boss", m3 and m3.state, bf and bf.face, "meter", bf and bf.meter, "scale", ch and ch:GetScale(), mu and mu:GetAttribute("Boss"))
+	if bf then
+		bf.meter = 100
+		bf.busyUntil = 0
+		local ok, why = fighters:attack(bf.player, "ult", bf.facing, 900)
+		task.wait(1)
+		log("boss mid ult", ok, why, mu:GetAttribute("Awake"))
+		task.wait(3.5)
+		log("boss awake", mu:GetAttribute("Awake"), ch:GetScale(), "power", bf.powerUntil ~= nil, "y", ch.HumanoidRootPart.Position.Y)
+		if bf.powerUntil then bf.powerUntil = 0 end
+		task.wait(0.5)
+		log("boss back", mu:GetAttribute("Awake"), ch:GetScale(), bf.powerUntil, "err", stepErrN, stepErr)
+	end
+end
 for _, e in __logErr do log("ERR", e:sub(1, 300)) end
 return table.concat(out, "\n")
