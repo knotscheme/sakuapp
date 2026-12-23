@@ -428,7 +428,7 @@ function UI:_buildTop()
 	self.flash = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 50, Active = false }, self.fxGui)
 end
 
--- コインと ダイヤ：右上。ロビーでは スマホの 左に よこ ならび、まどが ひらいて いる ときは 右はしに たて ならび
+-- コインと ダイヤ：画面の いちばん 上の 右はし（スマホの 上・Roblox の メニューと おなじ 高さ）。ロビーでは よこ ならび、まどが ひらいて いる ときは 右はしに たて ならび
 function UI:_placeMoney(open: boolean?)
 	if open == nil then
 		open = self.moneyOpen == true
@@ -439,8 +439,8 @@ function UI:_placeMoney(open: boolean?)
 	if dia then
 		dia.Position = open and UDim2.fromOffset(10, 52) or UDim2.fromOffset(192, 0)
 	end
-	-- 18＝画面の はし、74＝スマホと すきま、194＝コインの 右に はみだす ダイヤの ぶん
-	self.coinFrame.Position = UDim2.new(1, open and -(18 + 12 * s) or -(18 + 268 * s), 0, self.top)
+	-- 18＝画面の はし、194＝コインの 右に はみだす ダイヤの ぶん
+	self.coinFrame.Position = UDim2.new(1, open and -(18 + 12 * s) or -(18 + 194 * s), 0, math.floor((self.top - 6) / 2 - 21 * s))
 end
 
 ----------------------------------------------------------------- ロビーの メニュー（左）

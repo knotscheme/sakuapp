@@ -1559,8 +1559,10 @@ try("coin and diamond bars top right", function()
 	u:closeAll()
 	local s = u.coinScale.Scale
 	assert(u.coinFrame.AnchorPoint.X == 1 and u.coinFrame.Position.X.Scale == 1)
-	-- ダイヤの 右はしが スマホに かからない
-	assert(-u.coinFrame.Position.X.Offset - 194 * s >= 18 + 58 * s, "phone gap")
+	-- スマホの 上（かさならない）・画面から はみ出さない
+	local cy = u.coinFrame.Position.Y.Offset
+	assert(cy >= 0 and cy + 46 * s <= u.menu.Position.Y.Offset + 4, "above the phone " .. cy)
+	assert(-u.coinFrame.Position.X.Offset - 194 * s >= 17, "inside the screen")
 	assert(u.diamond.topFrame.Position.X.Offset == 192)
 	u:open(u.diaWin)
 	assert(u.diamond.topFrame.Position.Y.Offset > 42, "stacked")
