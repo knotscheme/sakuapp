@@ -4,8 +4,12 @@
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
+local ContentProvider = game:GetService("ContentProvider")
+local Debris = game:GetService("Debris")
 local Art = require(Shared:WaitForChild("Art"))
 local Lang = require(Shared:WaitForChild("Lang"))
+local Snd = require(Shared:WaitForChild("Snd"))
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
 local Style = require(script.Parent:WaitForChild("Style"))
 local ArtLoad = require(script.Parent:WaitForChild("ArtLoad"))
@@ -27,20 +31,27 @@ IntroUI.Picks = {
 }
 
 -- img … 絵 ／ who … 話す 人 ／ alarm … 赤い 警報 ／ boom … はじめに ゆれて 光る
+-- say … 声（Snd.Voice）、at 秒 おくれて 話す ／ sfx … { 名前, なん秒め } ／ loop … ながしつづける 音
 local PROLOGUE = {
-	{ img = OP.sleep, text = "夜の研究所。つかまった3人が、カプセルの中で眠っていた。" },
-	{ img = OP.doc, who = "Dr.ヌル", text = "実験は成功だ。もう人間には戻れんぞ！" },
-	{ img = OP.doc, who = "Dr.ヌル", text = "さあ、最強の兵器として目を覚ますがいい！", near = true },
+	{ img = OP.sleep, text = "夜の研究所。つかまった3人が、カプセルの中で眠っていた。", say = "nar", at = 0.7 },
+	{ img = OP.doc, who = "Dr.ヌル", text = "実験は成功だ。もう人間には戻れんぞ！", say = "doc1", at = 0.4 },
+	{ img = OP.doc, who = "Dr.ヌル", text = "さあ、最強の兵器として目を覚ますがいい！", near = true, say = "doc2", at = 0.2, sfx = { { "laugh", 3.7 } }, stay = 5.6 },
+}
+-- キャラごとの 音（やぶる とき・にげる とき）
+local NOISE = {
+	beast = { brk = { { "roar", 0.35 } }, run = { { "growl", 0 }, { "robots", 0.2 }, { "robots", 3 } } },
+	flame = { brk = { { "flame", 0.2 }, { "flame", 1.4 } }, run = { { "flame", 0 }, { "robots", 0.2 }, { "flame", 1.8 }, { "robots", 3 } } },
+	magnet = { brk = { { "rip", 0.1 } }, run = { { "stomp", 0 }, { "robots", 0.3 }, { "stomp", 0.7 }, { "stomp", 1.4 }, { "stomp", 2.1 }, { "stomp", 2.8 }, { "stomp", 3.5 } } },
 }
 local function escape(job: string): { any }
 	return {
-		{ img = OP.brk[job], text = "警報！ カプセルを破って、ひとりのミュータントが目を覚ました！", alarm = true, boom = true },
-		{ img = OP.run[job], who = JobConfig.get(job).Name, text = "だれの兵器にもならない。逃げるんだ、この力で！", alarm = true, near = true },
+		{ img = OP.brk[job], text = "警報！ カプセルを破って、ひとりのミュータントが目を覚ました！", alarm = true, boom = true, say = "pa", at = 1.3, sfx = NOISE[job].brk },
+		{ img = OP.run[job], who = JobConfig.get(job).Name, text = "だれの兵器にもならない。逃げるんだ、この力で！", alarm = true, near = true, say = job, at = 0.5, sfx = NOISE[job].run },
 	}
 end
 IntroUI.Escape = escape
 IntroUI.Prologue = PROLOGUE
-local HOLD = 2.6 -- 文字が 出おわってから つぎへ すすむまで
+local HOLD = 2 -- 文字が 出おわってから つぎへ すすむまで
 
 function IntroUI.new(ui: any)
 	local self = setmetatable({ ui = ui, on = false, run = 0, tap = 0 }, IntroUI) :: any
@@ -101,6 +112,104 @@ function IntroUI.new(ui: any)
 	return self
 end
 
+----------------------------------------------------------------- 音
+-- loop の 音は self.loops に のこし、おわりに ゆっくり けす
+function IntroUI:_sound(name: string, loop: boolean?): Sound
+	local d = (Snd.Intro :: any)[name]
+	local s = new("Sound", { Name = "Intro_" .. name, SoundId = d[1], Volume = d[2], PlaybackSpeed = d[3], Looped = loop == true }, SoundService) :: Sound
+	if loop then
+		self.loops[name] = s
+	else
+		table.insert(self.shots, s)
+		Debris:AddItem(s, 20)
+	end
+	s:Play()
+	return s
+end
+
+function IntroUI:_fade(name: string, sec: number)
+	local s = self.loops[name]
+	if s then
+		self.loops[name] = nil
+		TweenService:Create(s, TweenInfo.new(sec), { Volume = 0 }):Play()
+		Debris:AddItem(s, sec + 0.1)
+	end
+end
+
+-- BGM は 設定で 音楽が OFF なら ならさない
+function IntroUI:_music(name: string?)
+	for _, n in { "score", "escape" } do
+		if n ~= name then
+			self:_fade(n, 0.8)
+		end
+	end
+	if name and not self.loops[name] and self.ui.ctx.fx.musicOn ~= false then
+		self:_sound(name, true)
+	end
+end
+
+-- 声。ながさ（秒）を かえす
+function IntroUI:_say(key: string): number
+	local r = (Snd.Voice :: any)[key]
+	local v = self.voice
+	if not v then
+		return 0
+	end
+	v:Stop()
+	v.PlaybackRegion = NumberRange.new(r[1], r[2])
+	v.TimePosition = r[1]
+	v:Play()
+	return r[2] - r[1]
+end
+
+function IntroUI:_hush()
+	if self.voice then
+		self.voice:Stop()
+	end
+	for _, s in self.shots do
+		s:Destroy()
+	end
+	table.clear(self.shots)
+end
+
+-- ロビーの BGM を とめて、オープニングの 音を よういする
+function IntroUI:_soundOn()
+	self.loops, self.shots = {}, {}
+	local d = Snd.Intro.voice
+	self.voice = new("Sound", { Name = "Intro_voice", SoundId = d[1], Volume = d[2], PlaybackRegionsEnabled = true }, SoundService)
+	local bgm = self.ui.ctx.fx.bgm
+	if typeof(bgm) == "Instance" then
+		TweenService:Create(bgm, TweenInfo.new(0.5), { Volume = 0 }):Play()
+	end
+	-- さきに 読んで おく（なる ときに おくれない）
+	task.spawn(function()
+		local list: { any } = { self.voice }
+		for _, x in Snd.Intro do
+			local s = Instance.new("Sound")
+			s.SoundId = x[1] :: string
+			table.insert(list, s)
+		end
+		pcall(function()
+			ContentProvider:PreloadAsync(list)
+		end)
+	end)
+end
+
+function IntroUI:_soundOff()
+	for n in table.clone(self.loops) do
+		self:_fade(n, 0.8)
+	end
+	self:_hush()
+	if self.voice then
+		self.voice:Destroy()
+		self.voice = nil
+	end
+	local fx = self.ui.ctx.fx
+	if typeof(fx.bgm) == "Instance" then
+		fx:setMusic(fx.musicOn ~= false)
+	end
+end
+
 ----------------------------------------------------------------- カプセルを えらぶ
 function IntroUI:_buildPick()
 	local fx = function(...)
@@ -118,7 +227,8 @@ function IntroUI:_buildPick()
 		self.zones[i] = { btn = z, stroke = st, char = ch }
 		z.Activated:Connect(function()
 			if self.pick ~= i then
-				fx(p.sound, 1, 0.9)
+				fx(p.sound, 1, 0.6)
+				self:_say("p_" .. p.job)
 				self:choose(i)
 			end
 		end)
@@ -211,16 +321,38 @@ function IntroUI:_scene(s: any, run: number)
 		self.shake = 0.5
 	end
 	local n = utf8.len(str) or 0
+	-- 声・音。文字は 声の ながさに あわせて 出す
+	local v = s.say and (Snd.Voice :: any)[s.say]
+	local vlen = v and v[2] - v[1] or 0
+	local rate = math.max(0.045, vlen * 0.8 / math.max(1, n))
+	local stay = s.stay or (s.at or 0) + vlen + 0.7
+	local spoken, played, t0 = not s.say, 0, os.clock()
+	local sfx = s.sfx or {}
+	if s.alarm and not self.loops.alarm then
+		self:_music("escape")
+		self:_fade("bubbles", 0.3)
+		self:_sound("alarm", true)
+	end
 	local tap0, shown, t = self.tap, 0, 0
 	while self.run == run and not self.skipping do
 		t += task.wait()
+		local now = os.clock() - t0
+		if not spoken and now >= (s.at or 0) then
+			spoken = true
+			self:_say(s.say)
+		end
+		while played < #sfx and now >= sfx[played + 1][2] do
+			played += 1
+			self:_sound(sfx[played][1])
+		end
 		if shown < n then
-			shown = self.tap ~= tap0 and n or math.min(n, math.floor(t / 0.045))
+			shown = self.tap ~= tap0 and n or math.min(n, math.max(0, math.floor((t - (s.at or 0)) / rate)))
 			self.text.MaxVisibleGraphemes = shown >= n and -1 or shown
 			if shown >= n then
 				t, tap0 = 0, self.tap
 			end
-		elseif t >= HOLD or self.tap ~= tap0 then
+		elseif (t >= HOLD and now >= stay) or self.tap ~= tap0 then
+			self:_hush()
 			return
 		end
 	end
@@ -253,6 +385,10 @@ function IntroUI:play(done: (string) -> ())
 	self.black.BackgroundTransparency = 0
 	self:_pickMode(false)
 	self.gui.Enabled = true
+	self:_soundOn()
+	self:_music("score")
+	self:_sound("hum", true)
+	self:_sound("bubbles", true)
 	-- さいしょの 絵が とどくまで すこし まつ（のこりは うしろで）
 	local ready = false
 	task.spawn(function()
@@ -278,6 +414,8 @@ function IntroUI:play(done: (string) -> ())
 	end
 	-- えらぶ
 	self.skipping, self.alarmOn = false, false
+	self:_hush()
+	self:_say("pick")
 	self:_pic(OP.sleep, false, true)
 	self:_pickMode(true)
 	self:choose(2)
@@ -285,6 +423,7 @@ function IntroUI:play(done: (string) -> ())
 		task.wait()
 	end
 	local job = self.chosen or "beast"
+	self:_hush()
 	self:_pickMode(false)
 	for _, s in escape(job) do
 		if not self.skipping and self.run == run then
@@ -292,6 +431,7 @@ function IntroUI:play(done: (string) -> ())
 		end
 	end
 	TweenService:Create(self.black, TweenInfo.new(0.5), { BackgroundTransparency = 0 }):Play()
+	self:_soundOff()
 	task.wait(0.55)
 	done(job)
 	task.wait(0.4)

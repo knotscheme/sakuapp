@@ -7,6 +7,27 @@ return {
 		battle2 = { id = "rbxassetid://122427267270008", vol = 0.25 }, -- Last Stand (Epic Rock Battle Music)
 		results = { id = "rbxassetid://1836473398", vol = 0.4 }, -- Victory Fanfare Sting (APM)
 	},
+	-- オープニング（{ id, 音量, 速さ }）。voice … 英語の 声を 1本に まとめた もの（下の Voice が 何秒から 何秒か）
+	Intro = {
+		voice = { "rbxassetid://107133866277648", 1, 1 },
+		score = { "rbxassetid://1839638772", 0.3, 1 }, -- Escape From Darkness Suspense (APM)
+		escape = { "rbxassetid://1839391281", 0.38, 1 }, -- Epic Adventure Trailer (APM)
+		hum = { "rbxassetid://9114245063", 0.22, 0.8 }, -- Electric Hum 1（ここから 下は Pro Sound Effects）
+		bubbles = { "rbxassetid://9120311209", 0.3, 0.8 },
+		alarm = { "rbxassetid://9119661709", 0.2, 1 }, -- Submarine Alarm
+		laugh = { "rbxassetid://9116452672", 0.55, 0.74 }, -- Male Laugh 3（低く）
+		roar = { "rbxassetid://9116292585", 0.75, 0.9 }, -- Lion Roar Beast Snarl
+		growl = { "rbxassetid://9120788662", 0.55, 0.85 }, -- Wolf Growl 7
+		flame = { "rbxassetid://9114463208", 0.8, 0.9 }, -- Flame Licks 7
+		rip = { "rbxassetid://9116667677", 0.6, 1 }, -- Metal Hull Rips 2
+		robots = { "rbxassetid://9118475185", 0.35, 1.5 }, -- Robots Footsteps Group
+		stomp = { "rbxassetid://9118240078", 0.8, 0.85 }, -- Robot Footsteps Large Metal Clunks
+	},
+	Voice = {
+		nar = { 0, 6.1 }, doc1 = { 6.5, 10.77 }, doc2 = { 11.17, 14.87 }, pick = { 15.27, 17.17 }, pa = { 17.57, 21.86 },
+		beast = { 22.26, 25.41 }, flame = { 25.81, 29.31 }, magnet = { 29.71, 33.6 },
+		p_beast = { 34, 35.04 }, p_flame = { 35.44, 36.77 }, p_magnet = { 37.17, 39.37 },
+	},
 	Sfx = {
 		swing = { id = "rbxassetid://135315310485417", vol = 0.45, speed = 1.1 }, -- sword swing whoosh
 		punchSwing = { id = "rbxassetid://132176641904643", vol = 0.45, speed = 1 }, -- Punch Swing

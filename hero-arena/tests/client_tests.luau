@@ -860,11 +860,16 @@ if ui then
 		local t0 = os.clock()
 		while not I.card.Visible and os.clock() - t0 < 8 do task.wait(0.1) end
 		assert(I.card.Visible and I.zones[1].btn.Visible, "pick screen")
+		assert(I.voice and I.voice.PlaybackRegion.Min > 15 and I.loops.hum and I.loops.score, "voice and music")
 		I:choose(1); assert(I.cardName.Text == "ビースト", "name")
 		I.chosen = "beast"
 		task.wait(0.3); I.skipping = true
 		t0 = os.clock()
 		while I.on and os.clock() - t0 < 5 do task.wait(0.1) end
+		task.wait(1)
+		local left = 0
+		for _, s in game:GetService("SoundService"):GetChildren() do if string.sub(s.Name, 1, 6) == "Intro_" then left += 1 end end
+		assert(left == 0 and not I.voice, "sounds left " .. left)
 		assert(got == "beast" and not I.on and not I.gui.Enabled, "done " .. tostring(got))
 	end)
 	try("story tutorial", function()
