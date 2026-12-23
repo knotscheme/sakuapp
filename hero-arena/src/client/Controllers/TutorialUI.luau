@@ -13,7 +13,7 @@ local Style = require(script.Parent:WaitForChild("Style"))
 local new, corner, stroke, label, image, button = Style.new, Style.corner, Style.stroke, Style.label, Style.image, Style.button
 local JP2, INK, YELLOW, GREEN = Style.JP2, Style.INK, Style.YELLOW, Style.GREEN
 local rgb = Color3.fromRGB
-local TOUCH = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+local TOUCH = UserInputService.TouchEnabled
 
 local TutorialUI = {}
 TutorialUI.__index = TutorialUI
