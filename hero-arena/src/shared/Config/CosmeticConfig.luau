@@ -6,9 +6,9 @@ local function rgb(r, g, b)
 	return Color3.fromRGB(r, g, b)
 end
 
-export type Aura = { Id: string, Name: string, Price: number, Colors: { Color3 }, Style: string, Order: number, Gacha: boolean?, Medal: number?, Raid: string?, Pass: string? }
+export type Aura = { Id: string, Name: string, Price: number, Colors: { Color3 }, Style: string, Order: number, Gacha: boolean?, Medal: number?, Raid: string?, Pass: string?, Texture: string? }
 
--- Style: "spark" きらきら / "flame" ほのお / "smoke" けむり / "bolt" いなずま / "orbit" まわる光
+-- Style: "gear" 小さな 歯車（Texture の 絵）/ "spark" きらきら / "flame" ほのお / "smoke" けむり / "bolt" いなずま / "orbit" まわる光
 CosmeticConfig.Auras = {
 	{ Id = "none", Name = "なし", Price = 0, Colors = { rgb(255, 255, 255) }, Style = "none", Order = 0 },
 	{ Id = "toxic", Name = "トキシック", Price = 200, Colors = { rgb(110, 255, 90), rgb(40, 160, 40) }, Style = "smoke", Order = 1 },
@@ -19,6 +19,8 @@ CosmeticConfig.Auras = {
 	{ Id = "void", Name = "ヴォイド", Price = 1500, Colors = { rgb(170, 70, 255), rgb(40, 10, 70) }, Style = "smoke", Order = 6 },
 	{ Id = "galaxy", Name = "ギャラクシー", Price = 0, Gacha = true, Colors = { rgb(255, 255, 255), rgb(170, 120, 255), rgb(90, 60, 200) }, Style = "orbit", Order = 8 },
 	{ Id = "shadow", Name = "シャドウ フレイム", Price = 0, Gacha = true, Colors = { rgb(190, 90, 255), rgb(40, 0, 70) }, Style = "flame", Order = 9 },
+	{ Id = "chrono", Name = "クロック", Price = 0, Gacha = true, Colors = { rgb(120, 235, 255), rgb(255, 255, 255), rgb(255, 205, 90) }, Style = "gear", Texture = "rbxassetid://81479761735402", Order = 9.1 },
+	{ Id = "oni", Name = "鬼火", Price = 0, Gacha = true, Colors = { rgb(255, 190, 70), rgb(255, 70, 30), rgb(130, 0, 10) }, Style = "flame", Order = 9.2 },
 	-- レイドメダルで こうかん（レイド限定）
 	{ Id = "quake", Name = "アースクエイク", Price = 0, Medal = 25, Raid = "gigarock", Colors = { rgb(255, 170, 70), rgb(120, 70, 30) }, Style = "smoke", Order = 10 },
 	{ Id = "glacier", Name = "グレイシャー", Price = 0, Medal = 35, Raid = "gigaice", Colors = { rgb(230, 250, 255), rgb(110, 200, 255), rgb(60, 120, 255) }, Style = "spark", Order = 11 },
@@ -33,7 +35,7 @@ CosmeticConfig.Auras = {
 -- ％の 数字の きせかえ（HUD と ヒットの 数字。つよさは かわらない）
 --  Font … Enum.Font の 名前、Colors … 文字の グラデーション、Heat … ％で 色が かわる（いつもの）
 --  Anim … "rainbow" 色が まわる / "flicker" ほのおの ように ゆれる / "pulse" 光が いきを する
-export type NumberSkin = { Id: string, Name: string, Price: number, Font: string, Colors: { Color3 }, Stroke: Color3, Thick: number, Order: number, Heat: boolean?, Anim: string?, Pass: string?, Medal: number? }
+export type NumberSkin = { Id: string, Name: string, Price: number, Font: string, Colors: { Color3 }, Stroke: Color3, Thick: number, Order: number, Heat: boolean?, Anim: string?, Pass: string?, Medal: number?, Gacha: boolean? }
 CosmeticConfig.Numbers = {
 	{ Id = "classic", Name = "クラシック", Price = 0, Font = "Bangers", Colors = { rgb(255, 255, 255) }, Stroke = rgb(20, 10, 30), Thick = 3, Heat = true, Order = 0 },
 	{ Id = "pop", Name = "ポップ", Price = 300, Font = "LuckiestGuy", Colors = { rgb(255, 250, 140), rgb(255, 150, 30) }, Stroke = rgb(20, 10, 30), Thick = 4, Order = 1 },
@@ -44,6 +46,10 @@ CosmeticConfig.Numbers = {
 	{ Id = "cyber", Name = "サイバー", Price = 1500, Font = "SciFi", Colors = { rgb(255, 255, 255), rgb(90, 200, 255), rgb(40, 90, 255) }, Stroke = rgb(10, 20, 60), Thick = 3, Order = 6 },
 	{ Id = "burning", Name = "バーニング", Price = 2000, Font = "Bangers", Colors = { rgb(255, 235, 90), rgb(255, 100, 20), rgb(190, 0, 0) }, Stroke = rgb(110, 0, 0), Thick = 4, Anim = "flicker", Order = 7 },
 	{ Id = "rainbow", Name = "レインボー", Price = 3000, Font = "LuckiestGuy", Colors = { rgb(255, 80, 80), rgb(255, 220, 80), rgb(90, 255, 120), rgb(80, 160, 255), rgb(200, 90, 255) }, Stroke = rgb(20, 10, 30), Thick = 4, Anim = "rainbow", Order = 8 },
+	-- ガチャ（時と鬼の門）だけ
+	{ Id = "clock", Name = "時計", Price = 0, Gacha = true, Font = "Garamond", Colors = { rgb(255, 255, 255), rgb(150, 240, 255), rgb(60, 180, 230) }, Stroke = rgb(120, 80, 20), Thick = 3, Anim = "pulse", Order = 8.1 },
+	{ Id = "brush", Name = "筆", Price = 0, Gacha = true, Font = "PermanentMarker", Colors = { rgb(60, 50, 60), rgb(20, 14, 20) }, Stroke = rgb(255, 245, 225), Thick = 4, Order = 8.2 },
+	{ Id = "koban", Name = "小判", Price = 0, Gacha = true, Font = "Fondamento", Colors = { rgb(255, 245, 160), rgb(255, 190, 40), rgb(225, 120, 10) }, Stroke = rgb(130, 15, 20), Thick = 4, Order = 8.3 },
 	-- レイドメダルで こうかん
 	{ Id = "crystal", Name = "クリスタル", Price = 0, Medal = 30, Font = "DenkOne", Colors = { rgb(255, 255, 255), rgb(170, 235, 255), rgb(90, 160, 255) }, Stroke = rgb(20, 40, 90), Thick = 3, Anim = "pulse", Order = 9 },
 	-- VIP パス
@@ -137,6 +143,19 @@ function CosmeticConfig.applyAura(char: Model, id: string)
 		em.Rate = 50
 		em.SpreadAngle = Vector2.new(180, 180)
 		em.LightEmission = 1
+	elseif a.Style == "gear" then
+		em.Texture = a.Texture or ""
+		em.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(0.25, 0.85), NumberSequenceKeypoint.new(1, 0.5) })
+		em.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.1), NumberSequenceKeypoint.new(0.7, 0.2), NumberSequenceKeypoint.new(1, 1) })
+		em.Color = ColorSequence.new(Color3.new(1, 1, 1)) -- 絵の 色の まま
+		em.LightEmission = 0.15
+		em.Speed = NumberRange.new(1.5, 3)
+		em.Lifetime = NumberRange.new(1, 1.6)
+		em.Rate = 7
+		em.Rotation = NumberRange.new(0, 360)
+		em.RotSpeed = NumberRange.new(90, 160)
+		em.SpreadAngle = Vector2.new(70, 70)
+		em.Acceleration = Vector3.new(0, 2.5, 0)
 	elseif a.Style == "orbit" then
 		em.Texture = "rbxasset://textures/particles/sparkles_main.dds"
 		em.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.8), NumberSequenceKeypoint.new(1, 0.2) })

@@ -171,3 +171,23 @@ ui.daily:open()
 ui:closeAll()
 ui.setQuestOpen(true)
 ui:refreshQuests()
+--@gachalab
+ui:closeAll()
+ctx.state.profile.Gacha = { Pity = 23, Pulls = 40, FreeDay = 4, FirstTen = true, Owned = { j_oni = 1, b_gear = 1, d_koban = 1 }, Equip = { back = "b_gear" }, Metal = {}, Hist = {}, Rift = { Pity = 12, FirstTen = false } }
+ctx.state.profile.GachaDay = 5
+ui:openGacha("galaxy")
+--@gacharift
+ui.gacha:setBanner("rift")
+--@gacharift2
+ui.gacha:setPick(2)
+--@gachaodds
+ui.gacha:openSub("odds")
+--@gachacoll
+ui.gacha:openSub("coll")
+--@shopnum
+ui:closeAll()
+ctx.state.profile.OwnedNumbers = { classic = true, clock = true, brush = true, koban = true }
+ctx.state.profile.Number = "clock"
+ctx.state.profile.OwnedAuras = { none = true, chrono = true, oni = true }
+ui:openShop()
+for _, d in ui.shopWin:GetDescendants() do if d:IsA("ScrollingFrame") then d.CanvasPosition = Vector2.new(0, 420) end end

@@ -21,6 +21,8 @@ local Pose = require(script.Parent:WaitForChild("Pose"))
 local RaidFX = require(script.Parent:WaitForChild("RaidFX"))
 local Style = require(script.Parent:WaitForChild("Style"))
 
+local Art = require(Shared:WaitForChild("Art"))
+
 local FX = {}
 FX.__index = FX
 
@@ -1148,7 +1150,7 @@ function FX:ko(info: any, blast: any)
 end
 
 -- ガチャの ヒット演出（星・ハート・さくらが とびちる）
-local SKIN = { star = { "★", rgb(255, 225, 60) }, heart = { "♥", rgb(255, 90, 160) }, sakura = { "✿", rgb(255, 190, 220) } }
+local SKIN = { star = { "★", rgb(255, 225, 60) }, heart = { "♥", rgb(255, 90, 160) }, sakura = { "✿", rgb(255, 190, 220) }, gear = { "", Color3.new(1, 1, 1), Art.UI.ic.r_hitgear }, taiko = { "", Color3.new(1, 1, 1), Art.UI.ic.r_hittaiko } } :: { [string]: { any } }
 function FX:hitSkin(skin: string, pos: Vector3, heavy: boolean)
 	local s = SKIN[skin]
 	if not s then
@@ -1165,6 +1167,23 @@ function FX:hitSkin(skin: string, pos: Vector3, heavy: boolean)
 		bb.AlwaysOnTop = true
 		bb.Adornee = a
 		bb.Parent = a
+		if s[3] then
+			-- 絵の もの（歯車・太鼓）
+			bb.Size = UDim2.fromOffset(heavy and 66 or 48, heavy and 66 or 48)
+			local im = Instance.new("ImageLabel")
+			im.Size = UDim2.fromScale(1, 1)
+			im.BackgroundTransparency = 1
+			im.Image = s[3]
+			im.ScaleType = Enum.ScaleType.Fit
+			im.Rotation = math.random(-30, 30)
+			im.Parent = bb
+			local a2 = (i / n) * math.pi * 2 + math.random() * 0.5
+			local d2 = (heavy and 6.5 or 4.2) * (0.7 + math.random() * 0.5)
+			TweenService:Create(a, TweenInfo.new(0.6, Enum.EasingStyle.Quad), { CFrame = a.CFrame + Vector3.new(math.cos(a2) * d2, math.sin(a2) * d2 + 1, 0) }):Play()
+			TweenService:Create(im, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { ImageTransparency = 1, Rotation = im.Rotation + (skin == "gear" and 200 or 40) }):Play()
+			Debris:AddItem(a, 0.65)
+			continue
+		end
 		local t = Instance.new("TextLabel")
 		t.Size = UDim2.fromScale(1, 1)
 		t.BackgroundTransparency = 1
@@ -1184,10 +1203,148 @@ function FX:hitSkin(skin: string, pos: Vector3, heavy: boolean)
 	end
 end
 
--- ガチャの KO演出（はなび・メテオ・サンダー）
+-- 3D の 部品（FxMeshes）を 1つ 出す
+function FX:_mesh(set: string, name: string, cf: CFrame, k: number): BasePart?
+	local all = Shared:FindFirstChild("FxMeshes")
+	local g = all and all:FindFirstChild(set)
+	local t = g and g:FindFirstChild(name)
+	if not (t and t:IsA("MeshPart")) then
+		return nil
+	end
+	local p = t:Clone()
+	p.Size = t.Size * k
+	p.Anchored = true
+	p.CastShadow = false
+	p.CFrame = cf * CFrame.new((t:GetAttribute("Off") :: Vector3) * k)
+	p.Parent = self.folder
+	return p
+end
+
+-- 大時計が 止まって くだけちる
+function FX:_koClock(spot: Vector3)
+	local cf = CFrame.new(spot + Vector3.new(0, 3, -4))
+	local cyan, gold = rgb(120, 235, 255), rgb(255, 205, 90)
+	local dial = self:_mesh("clockfx", "Dial_N", cf, 2)
+	local cog = self:_mesh("clockfx", "Cog", cf * CFrame.new(0, 0, -0.6), 2)
+	if dial then
+		dial.Color = cyan
+		TweenService:Create(dial, TweenInfo.new(0.22, Enum.EasingStyle.Back), { Size = dial.Size * 4.6 }):Play()
+	end
+	if cog then
+		TweenService:Create(cog, TweenInfo.new(0.22, Enum.EasingStyle.Back), { Size = cog.Size * 4 }):Play()
+	end
+	local hands = {}
+	for i, h in { { 8.4, 0.55, cyan }, { 5.8, 0.8, gold } } do
+		local p = part(Vector3.new(h[2], h[1], 0.3), cf, h[3])
+		p.Material = Enum.Material.Neon
+		p.Parent = self.folder
+		hands[i] = { p, h[1] }
+	end
+	self:play("charge", 1.4, 0.7)
+	task.spawn(function()
+		local t0 = os.clock()
+		while true do
+			local u = math.min(1, (os.clock() - t0) / 0.6)
+			local e = 1 - (1 - u) ^ 3
+			for i, h in hands do
+				h[1].CFrame = cf * CFrame.Angles(0, 0, -math.rad(i == 1 and 40 + 1080 * e or -50 + 420 * e)) * CFrame.new(0, h[2] * 0.42, 0.5 + i * 0.1)
+			end
+			if cog then
+				cog.CFrame = cf * CFrame.new(0, 0, -0.6) * CFrame.Angles(0, 0, math.rad(200 * e))
+			end
+			if u >= 1 then
+				break
+			end
+			task.wait()
+		end
+		self:play("countdown", 0.7, 1)
+		task.wait(0.16) -- ぴたっ
+		for _, h in hands do
+			h[1]:Destroy()
+		end
+		if dial then
+			dial:Destroy()
+		end
+		if cog then
+			cog:Destroy()
+		end
+		for i = 1, 16 do
+			local a = i / 16 * math.pi * 2 + math.random() * 0.3
+			local out = Vector3.new(math.cos(a), math.sin(a), 0)
+			local from = cf.Position + out * (2 + math.random() * 5)
+			local sh = self:_mesh("clockfx", i % 4 == 0 and "Cog" or "Shard", CFrame.new(from) * CFrame.Angles(0, 0, math.random() * 6), i % 4 == 0 and 0.9 or 2 + math.random() * 1.6)
+			if sh then
+				TweenService:Create(sh, TweenInfo.new(0.75, Enum.EasingStyle.Quad), { CFrame = CFrame.new(from + out * (8 + math.random() * 9) - Vector3.new(0, 3, 0)) * CFrame.Angles(math.random() * 5, math.random() * 5, math.random() * 6), Size = sh.Size * 0.25 }):Play()
+				Debris:AddItem(sh, 0.8)
+			end
+		end
+		local ring = self:_mesh("clockfx", "Dial_N", cf, 6)
+		if ring then
+			ring.Color = Color3.new(1, 1, 1)
+			TweenService:Create(ring, TweenInfo.new(0.5, Enum.EasingStyle.Quad), { Size = ring.Size * 2.2, Transparency = 1 }):Play()
+			Debris:AddItem(ring, 0.55)
+		end
+		burst(cf.Position, cyan, 60, 75, 1.8)
+		burst(cf.Position, gold, 40, 60, 1.4)
+		self:play("bigBoom", 1.5, 0.7)
+		self.shake = math.max(self.shake, 1.8)
+	end)
+end
+
+-- 巨大な 金棒が おちて くる
+function FX:_koClub(spot: Vector3)
+	local k = 15
+	local down = CFrame.Angles(0, 0, math.rad(168))
+	local ps = {}
+	for _, n in { "Club", "Club_N" } do
+		local p = self:_mesh("onifx", n, CFrame.new(spot + Vector3.new(4, 48, -3)) * down, k)
+		if p then
+			local off = CFrame.new(p.CFrame.Position - (spot + Vector3.new(4, 48, -3)))
+			TweenService:Create(p, TweenInfo.new(0.34, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = CFrame.new(spot + Vector3.new(0, 10, -4)) * off * p.CFrame.Rotation }):Play()
+			table.insert(ps, p)
+		end
+	end
+	self:play("fire", 0.6, 0.8)
+	task.delay(0.34, function()
+		burst(spot, rgb(255, 110, 40), 80, 95, 2.4)
+		burst(spot, rgb(255, 230, 130), 40, 60, 1.5)
+		local mark = self:_mesh("onifx", "Tomoe_N", CFrame.new(spot + Vector3.new(0, 2, -4.5)), 3)
+		if mark then
+			mark.Color = rgb(255, 80, 30)
+			TweenService:Create(mark, TweenInfo.new(0.6, Enum.EasingStyle.Quad), { Size = mark.Size * 4.5, CFrame = mark.CFrame * CFrame.Angles(0, 0, math.rad(110)), Transparency = 1 }):Play()
+			Debris:AddItem(mark, 0.65)
+		end
+		for i = 1, 11 do
+			local a = math.rad(20 + 140 * (i - 1) / 10 + math.random(-6, 6))
+			local r = self:_mesh("onifx", i % 3 == 0 and "Slab" or "Rock", CFrame.new(spot) * CFrame.Angles(math.random() * 6, 0, math.random() * 6), 1 + math.random() * 1.6)
+			if r then
+				local d = 9 + math.random() * 11
+				local top = spot + Vector3.new(math.cos(a) * d * 0.6, math.sin(a) * d, -1)
+				TweenService:Create(r, TweenInfo.new(0.32, Enum.EasingStyle.Quad), { CFrame = CFrame.new(top) * CFrame.Angles(math.random() * 6, 0, math.random() * 6) }):Play()
+				task.delay(0.32, function()
+					TweenService:Create(r, TweenInfo.new(0.42, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = CFrame.new(spot + Vector3.new(math.cos(a) * d * 1.2, -12, -1)), Size = r.Size * 0.4 }):Play()
+				end)
+				Debris:AddItem(r, 0.78)
+			end
+		end
+		self:play("bigBoom", 0.8, 1)
+		self.shake = math.max(self.shake, 2.6)
+		task.wait(0.55)
+		for _, p in ps do
+			TweenService:Create(p, TweenInfo.new(0.35), { Transparency = 1, Size = p.Size * 0.8 }):Play()
+			Debris:AddItem(p, 0.4)
+		end
+	end)
+end
+
+-- ガチャの KO演出（はなび・メテオ・サンダー・時計・金棒）
 function FX:koSkin(kind: string, edge: Vector3, dir: Vector3)
 	local spot = edge - dir * 10
-	if kind == "fireworks" then
+	if kind == "clock" then
+		self:_koClock(spot)
+	elseif kind == "club" then
+		self:_koClub(spot)
+	elseif kind == "fireworks" then
 		local cols = { rgb(255, 80, 90), rgb(255, 220, 70), rgb(90, 200, 255), rgb(150, 255, 110), rgb(220, 120, 255) }
 		for i = 1, 5 do
 			task.delay(i * 0.16, function()

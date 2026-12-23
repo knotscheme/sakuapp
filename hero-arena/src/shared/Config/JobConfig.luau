@@ -396,8 +396,7 @@ JobConfig.List = {
 		Elem = "clock",
 		Locked = true,
 		Gacha = true,
-		Soon = true,
-		Unlock = "新ガチャで近日登場",
+		Unlock = "ガチャ（★5）で手に入る",
 		Moves = {
 			attack = { Name = "セコンド スラッシュ", Startup = 0.07, Active = 0.08, Recovery = 0.17, Damage = 4, Base = 20, Growth = 13, Angle = 32, Hit = { X = 3.3, Y = 0.5, R = 2.5 }, Fx = "chrono1" },
 			attack2 = { Name = "セコンド スラッシュ・返し", Startup = 0.07, Active = 0.08, Recovery = 0.18, Damage = 4, Base = 20, Growth = 15, Angle = 32, Hit = { X = 3.4, Y = 0.6, R = 2.6 }, Fx = "chrono2" },
@@ -425,8 +424,7 @@ JobConfig.List = {
 		Rage = 0.4,
 		Locked = true,
 		Gacha = true,
-		Soon = true,
-		Unlock = "新ガチャで近日登場",
+		Unlock = "ガチャ（★5）で手に入る",
 		Moves = {
 			attack = { Name = "金棒 ふりおろし", Startup = 0.1, Active = 0.1, Recovery = 0.21, Damage = 5, Base = 23, Growth = 16, Angle = 32, Hit = { X = 3.3, Y = 0.5, R = 2.6 }, Fx = "oni1" },
 			attack2 = { Name = "金棒 ふりあげ", Startup = 0.1, Active = 0.1, Recovery = 0.23, Damage = 5, Base = 23, Growth = 17, Angle = 32, Hit = { X = 3.4, Y = 0.6, R = 2.7 }, Fx = "oni2" },

@@ -1,6 +1,7 @@
 --!strict
--- ガチャ「ミュータント・ラボ」。コインだけで ひける（Robux では 売らない）。
--- 確率は ここの Weight（合計 1000 = 100%）で きまり、画面にも そのまま 出す。
+-- ガチャ 2しゅるい（ミュータント・ラボ／時と鬼の門）。コインだけで ひける（Robux では 売らない）。
+-- 確率は ここの Weight（ガチャごとに 合計 1000 = 100%）で きまり、画面にも そのまま 出す。
+-- 天井と 初回半額は ガチャごと。無料は 1日1回（どちらか 1つ）。
 local GachaConfig = {}
 
 local function rgb(r, g, b)
@@ -20,10 +21,11 @@ GachaConfig.Rarity = {
 	[5] = { Name = "レジェンド", Color = rgb(255, 200, 40), Refund = 0 },
 }
 
--- Kind: job / aura / ko / back / hit / trail / hat / title / coins / badge
-export type Item = { Id: string, Name: string, Kind: string, Rarity: number, Weight: number, Ref: string?, Amount: number?, Desc: string, Icon: string? }
+-- Kind: job / aura / num（％の数字）/ ko / back / hit / trail / hat / title / coins / badge
+export type Item = { Id: string, Name: string, Kind: string, Rarity: number, Weight: number, Ref: string?, Amount: number?, Desc: string, Icon: string?, Banner: string? }
+export type Banner = { Id: string, Name: string, Title: string, Color: Color3, Items: { Item }, Pickup: { string } }
 
-GachaConfig.Items = {
+local LAB = {
 	-- ★5（合計 3%）
 	{ Id = "j_galaxy", Name = "ギャラクシー", Kind = "job", Ref = "galaxy", Rarity = 5, Weight = 10, Desc = "宇宙の変異。わく星をあやつる目玉キャラ", Icon = "galaxy" },
 	{ Id = "j_shadow", Name = "シャドウ", Kind = "job", Ref = "shadow", Rarity = 5, Weight = 20, Desc = "影の変異。分身といっしょに攻める", Icon = "shadow" },
@@ -53,20 +55,73 @@ GachaConfig.Items = {
 	{ Id = "g_badge", Name = "ラボ バッジ", Kind = "badge", Ref = "lab", Rarity = 2, Weight = 50, Desc = "名前の横にバッジがつく", Icon = "flag" },
 } :: { Item }
 
--- ピックアップ（画面の 大きな 絵）
-GachaConfig.Pickup = { "j_galaxy", "j_shadow" }
+local RIFT = {
+	-- ★5（合計 3%）
+	{ Id = "j_chrono", Name = "クロノ", Kind = "job", Ref = "chrono", Rarity = 5, Weight = 15, Desc = "時の変異。相手の時間をおそくする時計の剣士", Icon = "chrono" },
+	{ Id = "j_oni", Name = "オニ", Kind = "job", Ref = "oni", Rarity = 5, Weight = 15, Desc = "鬼の変異。怒るほど強くなる金棒使い", Icon = "oni" },
+	-- ★4（合計 12%）
+	{ Id = "a_chrono", Name = "クロック オーラ", Kind = "aura", Ref = "chrono", Rarity = 4, Weight = 20, Desc = "小さな歯車が回るガチャ限定オーラ", Icon = "aura" },
+	{ Id = "a_oni", Name = "鬼火オーラ", Kind = "aura", Ref = "oni", Rarity = 4, Weight = 20, Desc = "赤い鬼火が燃え上がるガチャ限定オーラ", Icon = "aura" },
+	{ Id = "k_clock", Name = "KO クロック", Kind = "ko", Ref = "clock", Rarity = 4, Weight = 25, Desc = "KOすると大時計が止まってくだけ散る", Icon = "r_koclock" },
+	{ Id = "k_club", Name = "KO 大金棒", Kind = "ko", Ref = "club", Rarity = 4, Weight = 25, Desc = "KOすると巨大な金棒が落ちてくる", Icon = "r_koclub" },
+	{ Id = "b_gear", Name = "時の歯車", Kind = "back", Ref = "gear", Rarity = 4, Weight = 15, Desc = "背中に光る針の大歯車", Icon = "r_gear" },
+	{ Id = "b_taiko", Name = "雷太鼓の輪", Kind = "back", Ref = "taiko", Rarity = 4, Weight = 15, Desc = "背中に5つの太鼓の輪", Icon = "r_taiko" },
+	-- ★3（合計 30%）
+	{ Id = "d_clock", Name = "ナンバー「時計」", Kind = "num", Ref = "clock", Rarity = 3, Weight = 35, Desc = "％の数字が時計ばん風になる", Icon = "r_num" },
+	{ Id = "d_brush", Name = "ナンバー「筆」", Kind = "num", Ref = "brush", Rarity = 3, Weight = 35, Desc = "％の数字が筆文字になる", Icon = "r_num" },
+	{ Id = "d_koban", Name = "ナンバー「小判」", Kind = "num", Ref = "koban", Rarity = 3, Weight = 35, Desc = "％の数字が小判の金色になる", Icon = "r_num" },
+	{ Id = "h_gear", Name = "ギア ヒット", Kind = "hit", Ref = "gear", Rarity = 3, Weight = 45, Desc = "当てると歯車が飛びちる", Icon = "r_hitgear" },
+	{ Id = "h_taiko", Name = "太鼓ヒット", Kind = "hit", Ref = "taiko", Rarity = 3, Weight = 45, Desc = "当てると太鼓がひびく", Icon = "r_hittaiko" },
+	{ Id = "t_clock", Name = "時の軌跡", Kind = "trail", Ref = "clock", Rarity = 3, Weight = 35, Desc = "動くと青い時間の線が残る", Icon = "r_trailclock" },
+	{ Id = "t_oni", Name = "鬼火の軌跡", Kind = "trail", Ref = "oni", Rarity = 3, Weight = 35, Desc = "動くと赤い鬼火の線が残る", Icon = "r_trailoni" },
+	{ Id = "c_horns", Name = "鬼の角", Kind = "hat", Ref = "horns", Rarity = 3, Weight = 25, Desc = "金のひたいあてに黒い角", Icon = "r_horns" },
+	{ Id = "n_time", Name = "称号「時の旅人」", Kind = "title", Ref = "時の旅人", Rarity = 3, Weight = 5, Desc = "名前の上に称号が出る", Icon = "medal" },
+	{ Id = "n_oni", Name = "称号「鬼大将」", Kind = "title", Ref = "鬼大将", Rarity = 3, Weight = 5, Desc = "名前の上に称号が出る", Icon = "r_title" },
+	-- ★2（合計 55%）
+	{ Id = "r_20", Name = "コイン 20", Kind = "coins", Amount = 20, Rarity = 2, Weight = 250, Desc = "コインがもらえる", Icon = "coins" },
+	{ Id = "r_40", Name = "コイン 40", Kind = "coins", Amount = 40, Rarity = 2, Weight = 180, Desc = "コインがもらえる", Icon = "coins" },
+	{ Id = "r_100", Name = "コイン 100", Kind = "coins", Amount = 100, Rarity = 2, Weight = 70, Desc = "コインがもらえる", Icon = "coins" },
+	{ Id = "g_rift", Name = "門の バッジ", Kind = "badge", Ref = "rift", Rarity = 2, Weight = 50, Desc = "名前の横に水色のバッジがつく", Icon = "flag" },
+} :: { Item }
+
+-- Pickup … 画面の 大きな 絵・天井で えらべる ★5
+GachaConfig.Banners = {
+	{ Id = "lab", Name = "ミュータント・ラボ", Title = "MUTANT LAB", Color = rgb(120, 255, 110), Items = LAB, Pickup = { "j_galaxy", "j_shadow" } },
+	{ Id = "rift", Name = "時と鬼の門", Title = "TIME & ONI", Color = rgb(90, 225, 255), Items = RIFT, Pickup = { "j_chrono", "j_oni" } },
+} :: { Banner }
+-- ぜんぶの ★5（ロビーの ポッドの 見本）
+GachaConfig.Pickup = {} :: { string }
 
 -- そうびの わく
 GachaConfig.Slots = { "back", "hat", "hit", "ko", "trail", "title", "badge" }
 GachaConfig.SlotName = { back = "背中", hat = "頭", hit = "ヒット", ko = "KO演出", trail = "軌跡", title = "称号", badge = "バッジ" }
 
 local byId: { [string]: Item } = {}
-local total = 0
-for _, it in GachaConfig.Items do
-	byId[it.Id] = it
-	total += it.Weight
+local bannerById: { [string]: Banner } = {}
+local totals: { [string]: number } = {} -- どれも 1000
+GachaConfig.Items = {} :: { Item } -- ぜんぶの ガチャの 中身（図鑑）
+for _, b in GachaConfig.Banners do
+	bannerById[b.Id] = b
+	totals[b.Id] = 0
+	for _, it in b.Items do
+		it.Banner = b.Id
+		byId[it.Id] = it
+		totals[b.Id] += it.Weight
+		table.insert(GachaConfig.Items, it)
+	end
+	for _, id in b.Pickup do
+		table.insert(GachaConfig.Pickup, id)
+	end
 end
-GachaConfig.Total = total -- 1000
+GachaConfig.Totals = totals
+
+-- ガチャの しゅるい（しらない 名前は nil。なにも なければ ラボ）
+function GachaConfig.banner(id: any): Banner?
+	if id == nil then
+		return GachaConfig.Banners[1]
+	end
+	return if typeof(id) == "string" then bannerById[id] else nil
+end
 
 function GachaConfig.get(id: any): Item?
 	if typeof(id) ~= "string" then
@@ -77,31 +132,33 @@ end
 
 -- 表示用：パーセント（小数1けた）
 function GachaConfig.pct(it: Item): number
-	return math.floor(it.Weight / total * 1000 + 0.5) / 10
+	return math.floor(it.Weight / totals[it.Banner or "lab"] * 1000 + 0.5) / 10
 end
 
-function GachaConfig.rarityPct(r: number): number
+function GachaConfig.rarityPct(r: number, bannerId: string?): number
 	local w = 0
-	for _, it in GachaConfig.Items do
+	local bn = bannerById[bannerId or "lab"]
+	for _, it in bn.Items do
 		if it.Rarity == r then
 			w += it.Weight
 		end
 	end
-	return math.floor(w / total * 1000 + 0.5) / 10
+	return math.floor(w / totals[bn.Id] * 1000 + 0.5) / 10
 end
 
 -- 1回 ひく。minRarity … それ以上だけから えらぶ（10連の ほしょう）
-function GachaConfig.roll(rng: Random, minRarity: number?): Item
+function GachaConfig.roll(rng: Random, minRarity: number?, bannerId: string?): Item
 	local lo = minRarity or 0
 	local sum = 0
-	for _, it in GachaConfig.Items do
+	local items = bannerById[bannerId or "lab"].Items
+	for _, it in items do
 		if it.Rarity >= lo then
 			sum += it.Weight
 		end
 	end
 	local x = rng:NextNumber() * sum
-	local last = GachaConfig.Items[#GachaConfig.Items]
-	for _, it in GachaConfig.Items do
+	local last = items[#items]
+	for _, it in items do
 		if it.Rarity >= lo then
 			last = it
 			x -= it.Weight

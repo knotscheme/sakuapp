@@ -13,6 +13,7 @@ Key,Source,Context,Example,en,es,pt,id,ko,zh-tw,zh-cn,th,fr,de,ru,tr
 ,%s から招待！,,,%s invited you!,¡%s te invita!,%s convidou você!,%s mengundangmu!,%s님이 초대했어요!,%s 邀請你！,%s 邀请你！,%s ชวนคุณ!,%s t'invite !,%s lädt dich ein!,%s приглашает!,%s seni davet etti!
 ,%s で解放！,,,Unlock: %s,Desbloqueo: %s,Desbloqueio: %s,Buka: %s,해금: %s,解鎖：%s,解锁：%s,ปลดล็อก: %s,Déblocage : %s,Freischalten: %s,Открыть: %s,Kilidi aç: %s
 ,%s に変異！,,,Mutated into %s!,¡Mutaste a %s!,Você virou %s!,Bermutasi menjadi %s!,%s(으)로 변이!,變異成%s！,变异成%s！,กลายพันธุ์เป็น %s!,Muté en %s !,Zu %s mutiert!,Мутация: %s!,%s olarak mutasyona uğradın!
+,%s の提供割合（確率）,,,%s drop rates,Probabilidades: %s,Probabilidades: %s,Peluang %s,%s 확률,%s 的機率,%s 的概率,อัตราการออกของ %s,Taux : %s,Chancen: %s,Шансы: %s,%s oranları
 ,%s をもらう,,,Get %s,Obtener %s,Pegar %s,Ambil %s,%s 받기,領取%s,领取%s,รับ %s,Obtenir %s,%s holen,Получить %s,%s al
 ,%s ・ %d/%d,,,%s · %d/%d,%s · %d/%d,%s · %d/%d,%s · %d/%d,%s · %d/%d,%s · %d/%d,%s · %d/%d,%s · %d/%d,%s · %d/%d,%s · %d/%d,%s · %d/%d,%s · %d/%d
 ,%s ・ HP半分で暴走,,,%s ・ Rampages at half HP,%s ・ Se descontrola a mitad de PV,%s ・ Fica furioso com metade do HP,%s ・ Mengamuk di setengah HP,%s ・ HP 절반에서 폭주,%s ・ HP剩一半時暴走,%s ・ HP剩一半时暴走,%s ・ คลั่งเมื่อ HP เหลือครึ่ง,%s ・ Enragé à mi-PV,%s ・ Rastet bei halber HP aus,%s ・ Ярость при половине HP,%s ・ Yarı HP'de çılgına döner
@@ -32,19 +33,32 @@ Key,Source,Context,Example,en,es,pt,id,ko,zh-tw,zh-cn,th,fr,de,ru,tr
 ,+%d メダル,,,+%d medals,+%d medallas,+%d medalhas,+%d medali,+%d 메달,+%d 獎章,+%d 奖章,+%d เหรียญตรา,+%d médailles,+%d Medaillen,+%d медалей,+%d madalya
 ,10連は★3以上が1つ必ず出る,,,x10 always includes a ★3 or higher,,,,,,,,,,,
 ,"10連は最後の1回が★3以上を保証。
-★5が%d回出ないと、好きな★5を選んでもらえる（天井）。",,,"The last pull of a x10 is ★3 or higher.
-If no ★5 appears in %d pulls, you pick any ★5 (pity).","En x10, la última tirada es ★3 o más.
-Si no sale un ★5 en %d tiradas, eliges cualquier ★5.","No x10, o último giro é ★3 ou mais.
-Se nenhum ★5 sair em %d giros, você escolhe um ★5.","Pada x10, tarikan terakhir ★3 ke atas.
-Jika ★5 tidak muncul dalam %d tarikan, pilih ★5 mana saja.","10연의 마지막 1회는 ★3 이상 보장.
-★5가 %d회 안 나오면 원하는 ★5를 선택(천장).","10抽的最後1抽保證★3以上。
-%d抽沒出★5時，可自選★5（保底）。","10抽的最后1抽保证★3以上。
-%d抽没出★5时，可自选★5（保底）。","x10 ครั้งสุดท้ายได้ ★3 ขึ้นไปแน่นอน
-ถ้าไม่ได้ ★5 ใน %d ครั้ง เลือก ★5 ได้เอง","Le dernier tirage d'un x10 est ★3 ou plus.
-Sans ★5 en %d tirages, tu choisis un ★5.","Der letzte Zug eines x10 ist ★3 oder höher.
-Ohne ★5 nach %d Zügen wählst du ein ★5.","Последняя крутка в x10 — ★3 или выше.
-Если ★5 нет %d раз, выберите любой ★5.","x10'un son çekilişi ★3 veya üstü.
-%d çekilişte ★5 çıkmazsa istediğin ★5'i seç."
+★5が%d回出ないと、好きな★5を選んでもらえる（天井）。
+天井の回数はガチャごとに数えます。",,,"The last pull of a x10 is ★3 or higher.
+If no ★5 appears in %d pulls, choose any ★5 from that gacha.
+Pulls are counted separately for each gacha.","The last pull of a x10 is ★3 or higher.
+If no ★5 appears in %d pulls, choose any ★5 from that gacha.
+Pulls are counted separately for each gacha.","The last pull of a x10 is ★3 or higher.
+If no ★5 appears in %d pulls, choose any ★5 from that gacha.
+Pulls are counted separately for each gacha.","The last pull of a x10 is ★3 or higher.
+If no ★5 appears in %d pulls, choose any ★5 from that gacha.
+Pulls are counted separately for each gacha.","10연차의 마지막은 ★3 이상 보장.
+★5가 %d회 안 나오면 원하는 ★5를 고를 수 있어요(천장).
+천장 횟수는 뽑기마다 따로 셉니다.","10連最後一次保證★3以上。
+%d次未出★5即可自選★5（天井）。
+天井次數依各轉蛋分別計算。","10连最后一次保证★3以上。
+%d次未出★5即可自选★5（保底）。
+保底次数按各扭蛋分别计算。","ครั้งสุดท้ายของ x10 การันตี ★3 ขึ้นไป
+ถ้าไม่ได้ ★5 ใน %d ครั้ง เลือก ★5 ได้เอง
+นับแยกกันในแต่ละกาชา","The last pull of a x10 is ★3 or higher.
+If no ★5 appears in %d pulls, choose any ★5 from that gacha.
+Pulls are counted separately for each gacha.","The last pull of a x10 is ★3 or higher.
+If no ★5 appears in %d pulls, choose any ★5 from that gacha.
+Pulls are counted separately for each gacha.","Последняя из x10 — ★3 или выше.
+Если за %d круток нет ★5, выбери любой ★5 сам.
+Счёт отдельный для каждой гачи.","The last pull of a x10 is ★3 or higher.
+If no ★5 appears in %d pulls, choose any ★5 from that gacha.
+Pulls are counted separately for each gacha."
 ,10連引く,,,Pull x10,Tirar x10,Girar x10,Tarik x10,10연 뽑기,10連抽,10连抽,สุ่ม x10,Tirer x10,x10 ziehen,Крутить x10,x10 çek
 ,1位になる,,,Win 1st place,,,,,,,,,,,
 ,1体で %d〜%dコイン（王冠つきは +%d）,,,%d–%d coins each (crowned: +%d),%d–%d monedas cada uno (con corona: +%d),%d–%d moedas cada (com coroa: +%d),%d–%d koin per slime (bermahkota: +%d),한 마리당 %d~%d코인 (왕관: +%d),每隻%d～%d金幣（戴王冠 +%d）,每只%d～%d金币（戴王冠 +%d）,ตัวละ %d–%d เหรียญ (มีมงกุฎ +%d),%d–%d pièces chacun (couronné : +%d),je %d–%d Münzen (mit Krone: +%d),%d–%d монет за каждого (с короной: +%d),Her biri %d–%d altın (taçlı: +%d)
@@ -101,12 +115,16 @@ S … Drop through platforms",,,,,,,,,,,
 ,J（左クリック）で当てて、相手の%をためよう！,,,Hit with J (left click) to raise their %!,,,,,,,,,,,
 ,K を長押しでタメ攻撃（一部のキャラ）,,,Hold K for a charge attack (some mutants),,,,,,,,,,,
 ,KO %d ／ 落ち %d,,,KO %d ／ Falls %d,KO %d ／ Caídas %d,KO %d ／ Quedas %d,KO %d ／ Jatuh %d,KO %d ／ 낙하 %d,KO %d ／ 墜落 %d,KO %d ／ 坠落 %d,KO %d ／ ตก %d,KO %d ／ Chutes %d,KO %d ／ Stürze %d,KO %d ／ Падения %d,KO %d ／ Düşme %d
+,KO クロック,,,KO Clock,KO Clock,KO Clock,KO Clock,KO 시계,KO時鐘,KO时钟,KO นาฬิกา,KO Clock,KO Clock,KO-часы,KO Clock
 ,KO サンダー,,,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder,KO Thunder
 ,KO メテオ,,,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor,KO Meteor
+,KO 大金棒,,,KO Giant Club,KO Giant Club,KO Giant Club,KO Giant Club,KO 대몽둥이,KO大鐵棒,KO大铁棒,KO กระบองยักษ์,KO Giant Club,KO Giant Club,KO-палица,KO Giant Club
 ,KOする,,,Get KOs,,,,,,,,,,,
 ,KOするといん石が落ちてくる,,,A meteor falls when you KO,,,,,,,,,,,
 ,KOすると大きな花火が上がる,,,Big fireworks burst when you KO,,,,,,,,,,,
 ,KOすると大きな雷が落ちる,,,Big lightning strikes when you KO,,,,,,,,,,,
+,KOすると大時計が止まってくだけ散る,,,A giant clock stops and shatters on a KO,A giant clock stops and shatters on a KO,A giant clock stops and shatters on a KO,A giant clock stops and shatters on a KO,KO하면 큰 시계가 멈추고 부서진다,KO時巨大時鐘停止並碎裂,KO时巨大时钟停止并碎裂,เมื่อ KO นาฬิกายักษ์จะหยุดแล้วแตกกระจาย,A giant clock stops and shatters on a KO,A giant clock stops and shatters on a KO,При KO огромные часы замирают и разлетаются,A giant clock stops and shatters on a KO
+,KOすると巨大な金棒が落ちてくる,,,A giant iron club crashes down on a KO,A giant iron club crashes down on a KO,A giant iron club crashes down on a KO,A giant iron club crashes down on a KO,KO하면 거대한 쇠몽둥이가 떨어진다,KO時巨大鐵棒從天而降,KO时巨大铁棒从天而降,เมื่อ KO กระบองยักษ์จะฟาดลงมา,A giant iron club crashes down on a KO,A giant iron club crashes down on a KO,При KO сверху падает гигантская палица,A giant iron club crashes down on a KO
 ,KO演出,,,KO effect,,,,,,,,,,,
 ,KO花火,,,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks,KO Fireworks
 ,K・右クリック … 必殺（連打で3段）,,,K / Right click … Special (3 steps),,,,,,,,,,,
@@ -190,7 +208,7 @@ Boş"
 ,◆ 【ラボの王】,,,◆ 【Lab King】,◆ 【Lab King】,◆ 【Lab King】,◆ 【Lab King】,◆ 【Lab King】,◆ 【Lab King】,◆ 【Lab King】,◆ 【Lab King】,◆ 【Lab King】,◆ 【Lab King】,◆ 【Lab King】,◆ 【Lab King】
 ,◆ ラボ メンバー,,,◆ Lab Member,◆ Miembro del Lab,◆ Membro do Lab,◆ Anggota Lab,◆ 랩 멤버,◆ 研究所成員,◆ 研究所成员,◆ สมาชิกแล็บ,◆ Membre du Lab,◆ Lab-Mitglied,◆ Член лаборатории,◆ Lab Üyesi
 ,★3以上 確定,,,★3+ guaranteed,,,,,,,,,,,
-,★5  ピックアップ  %.0f%%,,,★5  Featured  %.0f%%,★5  Destacado  %.0f%%,★5  Destaque  %.0f%%,★5  Unggulan  %.0f%%,★5  픽업  %.0f%%,★5  機率提升  %.0f%%,★5  概率提升  %.0f%%,★5  แนะนำ  %.0f%%,★5  À l'affiche  %.0f%%,★5  Highlight  %.0f%%,★5  Особый  %.0f%%,★5  Öne çıkan  %.0f%%
+,★5  ピックアップ  %g%%,,,★5  Featured  %g%%,★5  Destacado  %g%%,★5  Destaque  %g%%,★5  Unggulan  %g%%,★5  픽업  %g%%,★5  機率提升  %g%%,★5  概率提升  %g%%,★5  แนะนำ  %g%%,★5  À l'affiche  %g%%,★5  Highlight  %g%%,★5  Особый  %g%%,★5  Öne çıkan  %g%%
 ,★5 ギャラクシー 出現中！,,,★5 Galaxy now available!,,,,,,,,,,,
 ,★5ガチャで出る！ ▶,,,From the ★5 gacha! ▶,,,,,,,,,,,
 ,★5キャラの特別ストーリー！ ステージ3と7で ダイヤ +%d / +%d,,,Special ★5 story! Diamonds at Stages 3 & 7: +%d / +%d,¡Historia especial ★5! Diamantes en las fases 3 y 7: +%d / +%d,História especial ★5! Diamantes nas fases 3 e 7: +%d / +%d,Cerita khusus ★5! Berlian di tahap 3 & 7: +%d / +%d,★5 캐릭터 특별 스토리! 스테이지 3·7 다이아 +%d / +%d,★5角色特別故事！第3、7關鑽石 +%d / +%d,★5角色特别故事！第3、7关钻石 +%d / +%d,เนื้อเรื่องพิเศษ ★5! เพชรด่าน 3 และ 7: +%d / +%d,Histoire spéciale ★5 ! Diamants aux niveaux 3 et 7 : +%d / +%d,★5-Spezialgeschichte! Diamanten in Stufe 3 & 7: +%d / +%d,Особая история ★5! Алмазы на этапах 3 и 7: +%d / +%d,Özel ★5 hikâyesi! 3. ve 7. aşamada elmas: +%d / +%d
@@ -501,6 +519,7 @@ Lobiye dönersin"
 ,ガードと下げり,,,Guard & Down Kick,,,,,,,,,,,
 ,ガードゲージが0になるとブレイク！ふらふらになる,,,If the guard gauge hits 0 it breaks and you get dizzy!,,,,,,,,,,,
 ,キャンディ,,,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy
+,ギア ヒット,,,Gear Hit,Gear Hit,Gear Hit,Gear Hit,기어 히트,齒輪打擊,齿轮打击,เกียร์ฮิต,Gear Hit,Gear Hit,Удар шестерён,Gear Hit
 ,ギガ・アイス,,,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice
 ,ギガ・サンダーボルト,,,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt,Giga Thunderbolt
 ,ギガ・ロック,,,Giga Rock,Giga Rock,Giga Rock,Giga Rock,Giga Rock,Giga Rock,Giga Rock,Giga Rock,Giga Rock,Giga Rock,Giga Rock,Giga Rock
@@ -522,6 +541,8 @@ Lobiye dönersin"
 ,クリア済み（もう一度遊べるよ）,,,Cleared (you can play again),,,,,,,,,,,
 ,クリスタル,,,Crystal,Crystal,Crystal,Crystal,Crystal,Crystal,Crystal,Crystal,Crystal,Crystal,Crystal,Crystal
 ,クリスタル鉱山,,,Crystal Mine,,,,,,,,,,,
+,クロック,,,Clock,Reloj,Relógio,Jam,시계,時鐘,时钟,นาฬิกา,Horloge,Uhr,Часы,Saat
+,クロック オーラ,,,Clock Aura,Aura reloj,Aura relógio,Aura Jam,시계 오라,時鐘光環,时钟光环,ออร่านาฬิกา,Aura horloge,Uhren-Aura,Аура часов,Saat Aurası
 ,クロック ダーツ,,,Clock Dart,Clock Dart,Clock Dart,Clock Dart,클록 다트,時鐘飛針,时钟飞针,คล็อกดาร์ต,Clock Dart,Clock Dart,Дротик-стрелка,Clock Dart
 ,クロノ,,,Chrono,Chrono,Chrono,Chrono,크로노,克羅諾,克罗诺,โครโน,Chrono,Chrono,Хроно,Chrono
 ,クロノ「…その勢い、気に入った。糸は氷の滝へ続いている」,,,"Chrono: ""…I like your spirit. The threads lead to the frozen falls.""",,,,,,,,,,,
@@ -694,6 +715,9 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ナイス！,,,Nice!,,,,,,,,,,,
 ,ナイトメア・パレード,,,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade
 ,ナンバー,,,Numbers,Números,Números,Angka,숫자,數字,数字,ตัวเลข,Chiffres,Zahlen,Цифры,Sayılar
+,ナンバー「小判」,,,Number: Gold Coin,Number: Gold Coin,Number: Gold Coin,Number: Gold Coin,숫자 「금화」,數字「小判」,数字「小判」,"ตัวเลข ""เหรียญทอง""",Number: Gold Coin,Number: Gold Coin,Цифры «Золото»,Number: Gold Coin
+,ナンバー「時計」,,,Number: Clock,Number: Clock,Number: Clock,Number: Clock,숫자 「시계」,數字「時鐘」,数字「时钟」,"ตัวเลข ""นาฬิกา""",Number: Clock,Number: Clock,Цифры «Часы»,Number: Clock
+,ナンバー「筆」,,,Number: Brush,Number: Brush,Number: Brush,Number: Brush,숫자 「붓」,數字「毛筆」,数字「毛笔」,"ตัวเลข ""พู่กัน""",Number: Brush,Number: Brush,Цифры «Кисть»,Number: Brush
 ,ナンバーをゲット！,,,Got a new number style!,¡Nuevo estilo de números!,Novo estilo de números!,Gaya angka baru!,새 숫자 스타일 획득!,獲得新數字樣式！,获得新数字样式！,ได้สไตล์ตัวเลขใหม่!,Nouveau style de chiffres !,Neuer Zahlenstil!,Новый стиль цифр!,Yeni sayı stili!
 ,ヌルさまの命令だ。植物はぜんぶ燃やす！,,,Dr. Null's orders. Burn every plant!,,,,,,,,,,,
 ,ヌルの冷とう庫,,,Null's Cold Storage,,,,,,,,,,,
@@ -816,6 +840,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ミュータントが全部使えるようになった！,,,All mutants unlocked!,,,,,,,,,,,
 ,ミュータントを集める,,,Collect mutants,,,,,,,,,,,
 ,ミュータント・ブロウル,,,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL,MUTANT BRAWL
+,ミュータント・ラボ,,,Mutant Lab,Laboratorio mutante,Laboratório mutante,Lab Mutan,뮤턴트 랩,變異實驗室,变异实验室,มิวแทนต์แล็บ,Labo mutant,Mutantenlabor,Лаборатория мутантов,Mutant Laboratuvarı
 ,ムチ,,,Whip,Látigo,Chicote,Cambuk,채찍,鞭擊,鞭击,แส้,Fouet,Peitsche,Кнут,Kırbaç
 ,メカ ウイング,,,Mecha Wings,Mecha Wings,Mecha Wings,Mecha Wings,Mecha Wings,Mecha Wings,Mecha Wings,Mecha Wings,Mecha Wings,Mecha Wings,Mecha Wings,Mecha Wings
 ,メタリックカラーが開いた！,,,Metallic color unlocked!,,,,,,,,,,,
@@ -946,6 +971,8 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,助けてくれてありがとう！ 今度は いっしょに星まで飛ぼう,,,"Thanks for saving me! Next time, let's fly to the stars together.",,,,,,,,,,,
 ,動かない門番,,,The Unmoving Gatekeeper,,,,,,,,,,,
 ,動くと にじが残る,,,Leave a rainbow as you move,,,,,,,,,,,
+,動くと赤い鬼火の線が残る,,,Leaves a red demon-fire trail as you move,Leaves a red demon-fire trail as you move,Leaves a red demon-fire trail as you move,Leaves a red demon-fire trail as you move,움직이면 붉은 도깨비불 선이 남는다,移動時留下紅色鬼火軌跡,移动时留下红色鬼火轨迹,ทิ้งเส้นเพลิงสีแดงเมื่อเคลื่อนที่,Leaves a red demon-fire trail as you move,Leaves a red demon-fire trail as you move,Оставляет красный огненный след,Leaves a red demon-fire trail as you move
+,動くと青い時間の線が残る,,,Leaves a blue trail of time as you move,Leaves a blue trail of time as you move,Leaves a blue trail of time as you move,Leaves a blue trail of time as you move,움직이면 푸른 시간의 선이 남는다,移動時留下藍色時間軌跡,移动时留下蓝色时间轨迹,ทิ้งเส้นเวลาสีฟ้าเมื่อเคลื่อนที่,Leaves a blue trail of time as you move,Leaves a blue trail of time as you move,Оставляет синий след времени,Leaves a blue trail of time as you move
 ,勝ち,,,Win,Victoria,Vitória,Menang,승리,勝利,胜利,ชนะ,Victoire,Sieg,Победа,Zafer
 ,募集中,,,Recruiting,,,,,,,,,,,
 ,北の空に 光のカーテンがゆれてる！,,,A curtain of light is swaying in the northern sky!,,,,,,,,,,,
@@ -961,6 +988,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,同じ向きにすばやく2回で、ダッシュ！,,,Tap the same way twice to dash!,¡Toca 2 veces la misma dirección para correr!,Toque 2 vezes na mesma direção para correr!,Tekan arah sama 2 kali untuk lari cepat!,"같은 방향을 빠르게 2번, 대시!",同方向快按2次衝刺！,同方向快按2次冲刺！,กดทิศเดิมเร็ว ๆ 2 ครั้งเพื่อพุ่ง!,Deux fois la même direction pour foncer !,Zweimal in dieselbe Richtung: Sprint!,Дважды в одну сторону — рывок!,Aynı yöne hızlıca 2 kez: koş!
 ,名前の上に称号が出る,,,Shows a title above your name,,,,,,,,,,,
 ,名前の横にバッジがつく,,,Adds a badge next to your name,,,,,,,,,,,
+,名前の横に水色のバッジがつく,,,A light-blue badge appears by your name,A light-blue badge appears by your name,A light-blue badge appears by your name,A light-blue badge appears by your name,이름 옆에 하늘색 배지가 붙는다,名字旁會有水藍色徽章,名字旁会有水蓝色徽章,มีเข็มสีฟ้าข้างชื่อ,A light-blue badge appears by your name,A light-blue badge appears by your name,Голубой значок рядом с именем,A light-blue badge appears by your name
 ,四股ふみ,,,Sumo Stomp,Sumo Stomp,Sumo Stomp,Sumo Stomp,시코 밟기,四股踏,四股踏,กระทืบซูโม่,Sumo Stomp,Sumo Stomp,Топот сумо,Sumo Stomp
 ,回しげり,,,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick
 ,回転クロー,,,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw
@@ -1005,6 +1033,7 @@ Yerini bir NPC alır"
 ,天体ドーム,,,Star Dome,,,,,,,,,,,
 ,太鼓はな、みんなで笑うために たたくんだよ！,,,"Drums are for making everyone smile, you hear!?",,,,,,,,,,,
 ,太鼓は森の巣の中か。待ってろよ！,,,So the drum's in the nest in the forest. Hang on!,,,,,,,,,,,
+,太鼓ヒット,,,Drum Hit,Drum Hit,Drum Hit,Drum Hit,북 히트,太鼓打擊,太鼓打击,กลองฮิต,Drum Hit,Drum Hit,Удар барабана,Drum Hit
 ,奥でバチバチと光がはじけている。,,,Sparks are crackling deeper inside.,,,,,,,,,,,
 ,奥義,,,Ultimate,Definitiva,Suprema,Ultimate,궁극기,奧義,奥义,อัลติ,Ultime,Ultimate,Ульта,Ulti
 ,奥義  %s,,,Ultimate  %s,Ultimate  %s,Ultimate  %s,Ultimate  %s,오의  %s,奧義  %s,奥义  %s,ท่าไม้ตาย  %s,Ultime  %s,Ultimate  %s,Ульта  %s,Süper  %s
@@ -1025,6 +1054,8 @@ Yerini bir NPC alır"
 ,対戦 ・ ROOM %d,,,Battle · ROOM %d,Combate · SALA %d,Batalha · SALA %d,Tarung · RUANG %d,대전 · 방 %d,對戰・ROOM %d,对战・ROOM %d,ต่อสู้ · ห้อง %d,Combat · SALON %d,Kampf · RAUM %d,Бой · КОМНАТА %d,Dövüş · ODA %d
 ,対戦中,,,In battle,,,,,,,,,,,
 ,対戦中…,,,In battle…,,,,,,,,,,,
+,小さな歯車が回るガチャ限定オーラ,,,Gacha-only aura of tiny spinning gears,Gacha-only aura of tiny spinning gears,Gacha-only aura of tiny spinning gears,Gacha-only aura of tiny spinning gears,작은 톱니바퀴가 도는 뽑기 한정 오라,小齒輪轉動的轉蛋限定光環,小齿轮转动的扭蛋限定光环,ออร่าเฉพาะกาชา เฟืองเล็กหมุนรอบตัว,Gacha-only aura of tiny spinning gears,Gacha-only aura of tiny spinning gears,Аура только из гачи: крошечные шестерни,Gacha-only aura of tiny spinning gears
+,小判,,,Gold Coin,Gold Coin,Gold Coin,Gold Coin,금화,小判,小判,เหรียญทอง,Gold Coin,Gold Coin,Золото,Gold Coin
 ,履歴,,,History,Historial,Histórico,Riwayat,기록,紀錄,记录,ประวัติ,Historique,Verlauf,История,Geçmiş
 ,履歴（最近30回）,,,History (last 30),,,,,,,,,,,
 ,岩 うらけん,,,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist
@@ -1065,7 +1096,9 @@ Hold Special … Charge attack (Flame, Rock, Shadow, Volt)",,,,,,,,,,,
 ,当てて%をためろ！,,,Land hits to raise their %!,,,,,,,,,,,
 ,当てると さくらが舞う,,,Cherry blossoms dance when you land a hit,,,,,,,,,,,
 ,当てるとハートが飛びちる,,,Hearts fly when you land a hit,,,,,,,,,,,
+,当てると太鼓がひびく,,,Drums sound out when you hit,Drums sound out when you hit,Drums sound out when you hit,Drums sound out when you hit,맞히면 북이 울린다,命中時太鼓飛散,命中时太鼓飞散,กลองกระจายเมื่อโจมตีโดน,Drums sound out when you hit,Drums sound out when you hit,При попадании гремят барабаны,Drums sound out when you hit
 ,当てると星が飛びちる,,,Stars fly when you land a hit,,,,,,,,,,,
+,当てると歯車が飛びちる,,,Gears fly out when you hit,Gears fly out when you hit,Gears fly out when you hit,Gears fly out when you hit,맞히면 톱니바퀴가 튄다,命中時齒輪飛散,命中时齿轮飞散,เฟืองกระจายเมื่อโจมตีโดน,Gears fly out when you hit,Gears fly out when you hit,При попадании летят шестерни,Gears fly out when you hit
 ,影おとし,,,Shadow Drop,Shadow Drop,Shadow Drop,Shadow Drop,Shadow Drop,Shadow Drop,Shadow Drop,Shadow Drop,Shadow Drop,Shadow Drop,Shadow Drop,Shadow Drop
 ,影から生まれた,,,Born from Shadow,,,,,,,,,,,
 ,影ぎり,,,Shadow Slash,Shadow Slash,Shadow Slash,Shadow Slash,Shadow Slash,Shadow Slash,Shadow Slash,Shadow Slash,Shadow Slash,Shadow Slash,Shadow Slash,Shadow Slash
@@ -1101,7 +1134,6 @@ Hold Special … Charge attack (Flame, Rock, Shadow, Volt)",,,,,,,,,,,
 ,招待する人,,,Invite,Invitar a,Convidar,Undang,초대할 사람,邀請對象,邀请对象,ชวนใคร,Inviter,Einladen,Кого позвать,Davetliler
 ,持っている,,,Owned,Obtenido,Obtido,Dimiliki,보유 중,已擁有,已拥有,มีแล้ว,Possédé,Im Besitz,Есть,Sahipsin
 ,持っている数,,,You have,Tienes,Você tem,Milikmu,보유 수,持有數,持有数,มีอยู่,Tu as,Du hast,У тебя,Sahip olduğun
-,提供割合（確率）,,,Drop rates,,,,,,,,,,,
 ,操作,,,Controls,,,,,,,,,,,
 ,攻撃 … 連打で3段コンボ,,,Attack … tap for a 3-hit combo,,,,,,,,,,,
 ,攻撃を当てると、相手の%がたまる,,,Land hits to raise your foe's %,,,,,,,,,,,
@@ -1113,7 +1145,6 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,攻撃ボタン連打で3段コンボ！,,,Tap Attack for a 3-hit combo!,,,,,,,,,,,
 ,放電開始,,,Discharge!,,,,,,,,,,,
 ,敵,,,Enemy,,,,,,,,,,,
-,新ガチャで近日登場,,,Coming soon in a new gacha,Pronto en un nuevo gacha,Em breve em um novo gacha,Segera hadir di gacha baru,새 뽑기로 곧 등장,即將在新轉蛋登場,即将在新扭蛋登场,เร็ว ๆ นี้ในกาชาใหม่,Bientôt dans un nouveau gacha,Bald in einem neuen Gacha,Скоро в новой гаче,Yakında yeni gachada
 ,日替わり,,,Daily,,,,,,,,,,,
 ,日替わりレイド,,,Daily Raid,,,,,,,,,,,
 ,明日：%s,,,Tomorrow: %s,Mañana: %s,Amanhã: %s,Besok: %s,내일: %s,明天：%s,明天：%s,พรุ่งนี้: %s,Demain : %s,Morgen: %s,Завтра: %s,Yarın: %s
@@ -1128,8 +1159,15 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,星を呼ぶ実験,,,The Star-Calling Experiment,,,,,,,,,,,
 ,星竜アストラル,,,Star Dragon Astral,Star Dragon Astral,Star Dragon Astral,Star Dragon Astral,Star Dragon Astral,Star Dragon Astral,Star Dragon Astral,Star Dragon Astral,Star Dragon Astral,Star Dragon Astral,Star Dragon Astral,Star Dragon Astral
 ,時あやつり,,,Time Bender,Domatiempo,Domador do tempo,Pengendali Waktu,시간 조종,操控時間,操控时间,ผู้คุมเวลา,Maître du temps,Zeitlenker,Повелитель времени,Zaman Bükücü
+,時と鬼の門,,,Gate of Time & Oni,Puerta del tiempo y el oni,Portão do tempo e do oni,Gerbang Waktu & Oni,시간과 오니의 문,時與鬼之門,时与鬼之门,ประตูกาลเวลาและโอนิ,Porte du temps et de l'oni,Tor der Zeit und Oni,Врата времени и они,Zaman ve Oni Kapısı
+,時と鬼の門が開く！,,,The Gate of Time & Oni opens!,The Gate of Time & Oni opens!,The Gate of Time & Oni opens!,The Gate of Time & Oni opens!,시간과 오니의 문이 열린다!,時與鬼之門開啟！,时与鬼之门开启！,ประตูกาลเวลาและโอนิเปิดแล้ว!,The Gate of Time & Oni opens!,The Gate of Time & Oni opens!,Врата времени и они открываются!,The Gate of Time & Oni opens!
+,時の変異。相手の時間をおそくする時計の剣士,,,Time mutation. A clockwork swordsman who slows opponents,Mutación del tiempo. Espadachín de relojería que ralentiza al rival,Mutação do tempo. Espadachim relógio que deixa o rival lento,Mutasi waktu. Pendekar jam yang memperlambat lawan,시간의 변이. 상대의 시간을 늦추는 시계 검사,時之變異。能減緩對手時間的時鐘劍士,时之变异。能减缓对手时间的时钟剑士,กลายพันธุ์แห่งเวลา นักดาบนาฬิกาที่ทำให้คู่ต่อสู้ช้าลง,Mutation du temps. Un bretteur horloger qui ralentit l'adversaire,"Zeitmutation. Ein Uhrwerk-Schwertkämpfer, der Gegner verlangsamt","Мутация времени. Часовой мечник, замедляющий врагов",Zaman mutasyonu. Rakibi yavaşlatan saat kılıççısı
 ,時の変異。針の剣で斬り、当てた相手の時間をおそくする。上＋強で少し前の場所へ戻る,,,Time mutation. Slashes with a clock-hand sword and slows whoever it hits. Up + Special rewinds to where you just were,Mutación del tiempo. Corta con una espada-aguja y ralentiza al rival. Arriba + fuerte te devuelve a donde estabas,Mutação do tempo. Corta com uma espada-ponteiro e deixa o rival lento. Cima + forte volta para onde você estava,Mutasi waktu. Menebas dengan pedang jarum jam dan memperlambat lawan. Atas + kuat kembali ke posisi tadi,"시간의 변이. 시곗바늘 검으로 베고, 맞은 상대의 시간을 느리게 한다. 위＋강으로 조금 전 위치로 돌아간다",時間的變異。以指針之劍斬擊，讓命中的對手變慢。上＋強可回到片刻前的位置,时间的变异。以指针之剑斩击，让命中的对手变慢。上＋强可回到片刻前的位置,กลายพันธุ์แห่งเวลา ฟันด้วยดาบเข็มนาฬิกาและทำให้ศัตรูช้าลง ขึ้น＋หนักเพื่อย้อนไปที่เดิม,Mutation du temps. Tranche avec une épée-aiguille et ralentit la cible. Haut + fort te ramène où tu étais,Zeitmutation. Schlägt mit einem Uhrzeigerschwert und verlangsamt Gegner. Oben + Stark bringt dich zurück,Мутация времени. Рубит мечом-стрелкой и замедляет цель. Вверх + сильный возвращает на прежнее место,Zaman mutasyonu. Akrep kılıcıyla keser ve rakibi yavaşlatır. Yukarı + güçlü seni az önceki yerine döndürür
+,時の旅人,,,Time Traveler,Time Traveler,Time Traveler,Time Traveler,시간 여행자,時之旅人,时之旅人,นักเดินทางข้ามเวลา,Time Traveler,Time Traveler,Странник времени,Time Traveler
+,時の歯車,,,Gear of Time,Gear of Time,Gear of Time,Gear of Time,시간의 톱니바퀴,時之齒輪,时之齿轮,เฟืองแห่งเวลา,Gear of Time,Gear of Time,Шестерня времени,Gear of Time
 ,時の皇帝,,,Emperor of Time,Emperador del tiempo,Imperador do tempo,Kaisar Waktu,시간의 황제,時之皇帝,时之皇帝,จักรพรรดิแห่งเวลา,Empereur du temps,Kaiser der Zeit,Император времени,Zamanın İmparatoru
+,時の軌跡,,,Trail of Time,Trail of Time,Trail of Time,Trail of Time,시간의 궤적,時之軌跡,时之轨迹,เส้นทางแห่งเวลา,Trail of Time,Trail of Time,След времени,Trail of Time
+,時計,,,Clock,Clock,Clock,Clock,시계,時鐘,时钟,นาฬิกา,Clock,Clock,Часы,Clock
 ,時計の旅人,,,The Clockwork Traveler,,,,,,,,,,,
 ,時計は 進むためにある。もう一度 動いてもらうぞ！,,,Clocks are made to move forward. You're going to tick again!,,,,,,,,,,,
 ,時計塔のとびらが開いた。鐘が鳴っている…！,,,The tower door is open. The bell is ringing…!,,,,,,,,,,,
@@ -1242,6 +1280,8 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,称号「エース」,,,"Title ""Ace""","Título ""Ace""","Título ""Ace""","Gelar ""Ace""","칭호 ""Ace""",稱號「Ace」,称号「Ace」,"ฉายา ""Ace""",Titre « Ace »,Titel „Ace“,Титул «Ace»,"Unvan ""Ace"""
 ,称号「ラッキー」,,,"Title ""Lucky""","Título ""Lucky""","Título ""Lucky""","Gelar ""Lucky""","칭호 ""Lucky""",稱號「Lucky」,称号「Lucky」,"ฉายา ""Lucky""",Titre « Lucky »,Titel „Lucky“,Титул «Lucky»,"Unvan ""Lucky"""
 ,称号「ラボの王」,,,"Title ""Lab King""","Título ""Lab King""","Título ""Lab King""","Gelar ""Lab King""","칭호 ""Lab King""",稱號「Lab King」,称号「Lab King」,"ฉายา ""Lab King""",Titre « Lab King »,Titel „Lab King“,Титул «Lab King»,"Unvan ""Lab King"""
+,称号「時の旅人」,,,Title: Time Traveler,Title: Time Traveler,Title: Time Traveler,Title: Time Traveler,칭호 「시간 여행자」,稱號「時之旅人」,称号「时之旅人」,"ฉายา ""นักเดินทางข้ามเวลา""",Title: Time Traveler,Title: Time Traveler,Титул «Странник времени»,Title: Time Traveler
+,称号「鬼大将」,,,Title: Oni General,Title: Oni General,Title: Oni General,Title: Oni General,칭호 「오니 대장」,稱號「鬼大將」,称号「鬼大将」,"ฉายา ""แม่ทัพโอนิ""",Title: Oni General,Title: Oni General,Титул «Генерал они»,Title: Oni General
 ,種が光ってる…風に乗りたがってるの？,,,The seed is glowing… does it want to ride the wind?,,,,,,,,,,,
 ,種ごとふき飛ばしてやる！,,,"I'll blow you away, seed and all!",,,,,,,,,,,
 ,種を運ぶ風,,,The Seed-Carrying Wind,,,,,,,,,,,
@@ -1267,6 +1307,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,空中の下わざ,,,Air Down Moves,Golpes aéreos abajo,Golpes aéreos para baixo,Serangan bawah di udara,공중 아래 기술,空中下方招式,空中下方招式,ท่าลงกลางอากาศ,Attaques aériennes bas,Luftangriffe nach unten,Удары вниз в воздухе,Havada aşağı vuruş
 ,立つ,,,Stand,Quieto,Parado,Diam,서기,站立,站立,ยืน,Immobile,Stehen,Стоит,Dur
 ,竜の翼と、紺と銀の鎧。奥義で大竜巻から竜が飛び出す,,,Dragon wings and navy-and-silver armor. In the ultimate a dragon bursts from a giant tornado,Alas de dragón y armadura azul marino y plata. En la definitiva un dragón sale de un tornado gigante,Asas de dragão e armadura azul-marinho e prata. Na suprema um dragão sai de um tornado gigante,"Sayap naga dan zirah biru-perak. Saat ultimate, naga muncul dari tornado raksasa",용의 날개와 남색·은색 갑옷. 궁극기로 거대한 회오리에서 용이 튀어나온다,龍之翼與藏青銀鎧。奧義時巨龍從大龍捲中飛出,龙之翼与藏青银铠。奥义时巨龙从大龙卷中飞出,ปีกมังกรและเกราะกรมท่าเงิน อัลติมีมังกรพุ่งออกจากทอร์นาโดยักษ์,"Ailes de dragon, armure bleu nuit et argent. L'ultime fait surgir un dragon d'une tornade géante",Drachenflügel und Rüstung in Marineblau und Silber. In der Ultimate bricht ein Drache aus einem Riesentornado,Крылья дракона и сине-серебряная броня. В ульте дракон вырывается из гигантского торнадо,Ejderha kanatları ve lacivert-gümüş zırh. Ultide dev hortumdan bir ejderha fırlar
+,筆,,,Brush,Brush,Brush,Brush,붓,毛筆,毛笔,พู่กัน,Brush,Brush,Кисть,Brush
 ,糸…？ 山のふもとまで続いてるぞ。,,,Threads…? They lead all the way down the mountain.,,,,,,,,,,,
 ,糸の先は…オレの山のてっぺんじゃねえか！,,,The threads lead to… the top of my own mountain!?,,,,,,,,,,,
 ,糸の森,,,The Forest of Threads,,,,,,,,,,,
@@ -1283,7 +1324,9 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,考えるな！ 命令どおりに動け！,,,Don't think! Just follow orders!,,,,,,,,,,,
 ,背中,,,Back,,,,,,,,,,,
 ,背中から炎がふき出す,,,Flames blast from your back,,,,,,,,,,,
+,背中に5つの太鼓の輪,,,A ring of five drums on your back,A ring of five drums on your back,A ring of five drums on your back,A ring of five drums on your back,등에 다섯 개의 북 고리,背上有五面太鼓之環,背上有五面太鼓之环,วงกลองห้าใบบนหลัง,A ring of five drums on your back,A ring of five drums on your back,Кольцо из пяти барабанов за спиной,A ring of five drums on your back
 ,背中に光るメカの羽,,,Glowing mecha wings on your back,,,,,,,,,,,
+,背中に光る針の大歯車,,,A big gear with glowing clock hands on your back,A big gear with glowing clock hands on your back,A big gear with glowing clock hands on your back,A big gear with glowing clock hands on your back,등에 빛나는 바늘의 큰 톱니바퀴,背上有發光指針的大齒輪,背上有发光指针的大齿轮,เฟืองใหญ่เข็มเรืองแสงบนหลัง,A big gear with glowing clock hands on your back,A big gear with glowing clock hands on your back,Большая шестерня со светящимися стрелками за спиной,A big gear with glowing clock hands on your back
 ,背中に赤いマント,,,A red cape on your back,,,,,,,,,,,
 ,自分の%も見ておこう（画面下のカード）,,,Keep an eye on your own % (cards at the bottom),,,,,,,,,,,
 ,自由の空,,,The Free Sky,,,,,,,,,,,
@@ -1322,6 +1365,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,赤い月の鬼,,,Oni of the Red Moon,,,,,,,,,,,
 ,赤い月の鬼ヶ山,,,Red Moon Oni Peak,Pico oni de la luna roja,Pico oni da lua vermelha,Gunung Oni Bulan Merah,붉은 달의 오니산,赤月鬼山,赤月鬼山,ภูเขาโอนิจันทร์สีเลือด,Pic des oni à la lune rouge,Oni-Berg unter rotem Mond,Гора они под красной луной,Kızıl Ay Oni Dağı
 ,赤い目だけが光る黒衣の死神。大鎌で切りさく,,,A cloaked reaper with glowing red eyes. Slashes with a giant scythe,Un segador encapuchado de ojos rojos. Corta con una guadaña gigante,Um ceifador encapuzado de olhos vermelhos. Corta com uma foice gigante,Reaper berjubah bermata merah. Menebas dengan sabit raksasa,붉은 눈만 빛나는 검은 옷의 사신. 거대한 낫으로 벤다,只有紅眼發光的黑衣死神，以巨鐮斬擊,只有红眼发光的黑衣死神，以巨镰斩击,ยมทูตชุดดำตาแดงวาบ ฟันด้วยเคียวยักษ์,Un faucheur encapuchonné aux yeux rouges. Il tranche avec une faux géante,Ein Sensenmann mit glühend roten Augen. Schlägt mit einer Riesensense,Жнец в плаще с горящими красными глазами. Рубит огромной косой,Kızıl gözleri parlayan pelerinli azrail. Dev tırpanla biçer
+,赤い鬼火が燃え上がるガチャ限定オーラ,,,Gacha-only aura of blazing red demon fire,Gacha-only aura of blazing red demon fire,Gacha-only aura of blazing red demon fire,Gacha-only aura of blazing red demon fire,붉은 도깨비불이 타오르는 뽑기 한정 오라,紅色鬼火燃燒的轉蛋限定光環,红色鬼火燃烧的扭蛋限定光环,ออร่าเฉพาะกาชา เพลิงโอนิสีแดงลุกโชน,Gacha-only aura of blazing red demon fire,Gacha-only aura of blazing red demon fire,Аура только из гачи: алый огонь они,Gacha-only aura of blazing red demon fire
 ,走っている間はスタミナを使う,,,Dashing uses stamina,,,,,,,,,,,
 ,超新星,,,Supernova,Supernova,Supernova,Supernova,초신성,超新星,超新星,ซูเปอร์โนวา,Supernova,Supernova,Сверхновая,Süpernova
 ,足もとから氷のトゲ！ 赤い地面からはなれよう,,,Ice spikes from below! Stay off the red ground,,,,,,,,,,,
@@ -1366,6 +1410,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,重い一発をくらえ！,,,Take this heavy blow!,,,,,,,,,,,
 ,重い岩め、鉄のくさりで しばってやる！,,,"You heavy rock, I'll bind you in iron chains!",,,,,,,,,,,
 ,野生の目ざめ,,,Wild Awakening,,,,,,,,,,,
+,金のひたいあてに黒い角,,,A golden brow guard with black horns,A golden brow guard with black horns,A golden brow guard with black horns,A golden brow guard with black horns,금빛 이마 장식과 검은 뿔,金色額飾與黑角,金色额饰与黑角,คาดหน้าผากทองกับเขาดำ,A golden brow guard with black horns,A golden brow guard with black horns,Золотой налобник с чёрными рогами,A golden brow guard with black horns
 ,金の粒が光る深い緑の体と金の王冠。奥義で王様スライムが落ちてくる,,,A deep green body with golden specks and a golden crown. The ultimate drops a king slime,Cuerpo verde profundo con motas de oro y corona dorada. La definitiva deja caer un rey slime,Corpo verde-escuro com pontos de ouro e coroa dourada. A suprema derruba um rei slime,Tubuh hijau tua berbintik emas dan mahkota emas. Ultimate menjatuhkan raja slime,금빛 알갱이가 빛나는 짙은 녹색 몸과 황금 왕관. 궁극기로 킹 슬라임이 떨어진다,閃著金粒的深綠身體與黃金王冠。奧義會落下史萊姆王,闪着金粒的深绿身体与黄金王冠。奥义会落下史莱姆王,ร่างเขียวเข้มประกายทองและมงกุฎทอง อัลติทิ้งราชาสไลม์ลงมา,Corps vert profond pailleté d'or et couronne dorée. L'ultime fait tomber un roi slime,Tiefgrüner Körper mit Goldsprenkeln und Goldkrone. Die Ultimate lässt einen König-Schleim fallen,Тёмно-зелёное тело с золотыми искрами и корона. Ульта обрушивает короля слаймов,Altın benekli koyu yeşil gövde ve altın taç. Ulti bir kral slime düşürür
 ,金棒,,,Iron Club,Garrote de hierro,Clava de ferro,Gada Besi,쇠몽둥이,鐵棒,铁棒,กระบองเหล็ก,Massue de fer,Eisenkeule,Железная палица,Demir Topuz
 ,金棒 ふりあげ,,,Club Upswing,Club Upswing,Club Upswing,Club Upswing,몽둥이 올려치기,鐵棒上揮,铁棒上挥,ฟาดกระบองขึ้น,Club Upswing,Club Upswing,Взмах палицей,Club Upswing
@@ -1377,12 +1422,14 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,鉄のおり,,,The Iron Cage,,,,,,,,,,,
 ,鉄の工場,,,Steel Factory,Fábrica de acero,Fábrica de aço,Pabrik Baja,강철 공장,鋼鐵工廠,钢铁工厂,โรงงานเหล็ก,Usine d'acier,Stahlfabrik,Стальной завод,Çelik Fabrikası
 ,鉄の羽なら 引きよせほうだいだ！,,,Metal wings? I can pull those all day!,,,,,,,,,,,
+,門の バッジ,,,Gate Badge,Gate Badge,Gate Badge,Gate Badge,문의 배지,門之徽章,门之徽章,เข็มประตู,Gate Badge,Gate Badge,Значок врат,Gate Badge
 ,門番機バスティオン,,,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion,Gatekeeper Bastion
 ,雪のない町,,,A Town Without Snow,,,,,,,,,,,
 ,雲の上の岩,,,The Rock Above the Clouds,,,,,,,,,,,
 ,雲の下から 熱い風がのぼってくる。,,,A hot wind is rising from below the clouds.,,,,,,,,,,,
 ,雲の向こうが 星でいっぱい！,,,"Beyond the clouds, it's full of stars!",,,,,,,,,,,
 ,雷の発電所,,,Thunder Power Plant,Central del trueno,Usina do trovão,Pembangkit Petir,번개 발전소,雷電發電廠,雷电发电厂,โรงไฟฟ้าสายฟ้า,Centrale de la foudre,Donnerkraftwerk,Грозовая электростанция,Şimşek Santrali
+,雷太鼓の輪,,,Thunder Drum Ring,Thunder Drum Ring,Thunder Drum Ring,Thunder Drum Ring,천둥 북 고리,雷太鼓之環,雷太鼓之环,วงกลองสายฟ้า,Thunder Drum Ring,Thunder Drum Ring,Кольцо громовых барабанов,Thunder Drum Ring
 ,雷帝テスラ,,,Thunder Emperor Tesla,Thunder Emperor Tesla,Thunder Emperor Tesla,Thunder Emperor Tesla,Thunder Emperor Tesla,Thunder Emperor Tesla,Thunder Emperor Tesla,Thunder Emperor Tesla,Thunder Emperor Tesla,Thunder Emperor Tesla,Thunder Emperor Tesla,Thunder Emperor Tesla
 ,雷落とし,,,Thunder Drop,Thunder Drop,Thunder Drop,Thunder Drop,Thunder Drop,Thunder Drop,Thunder Drop,Thunder Drop,Thunder Drop,Thunder Drop,Thunder Drop,Thunder Drop
 ,雷雲の中,,,Inside the Thundercloud,,,,,,,,,,,
@@ -1409,8 +1456,14 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,鬼おとし,,,Oni Drop,Oni Drop,Oni Drop,Oni Drop,오니 떨구기,鬼墜,鬼坠,โอนิดรอป,Oni Drop,Oni Drop,Падение они,Oni Drop
 ,鬼くだき,,,Oni Crusher,Oni Crusher,Oni Crusher,Oni Crusher,오니 부수기,鬼碎,鬼碎,โอนิครัชเชอร์,Oni Crusher,Oni Crusher,Сокрушитель они,Oni Crusher
 ,鬼の変異。大きな金棒で地面ごとたたき割る。ダメージを受けるほど怒って攻撃が強くなる,,,"Oni mutation. Smashes the ground with a huge iron club. The more damage it takes, the angrier and stronger it gets","Mutación oni. Destroza el suelo con un enorme garrote. Cuanto más daño recibe, más se enfurece y más fuerte pega","Mutação oni. Esmaga o chão com uma clava enorme. Quanto mais dano recebe, mais furioso e forte fica","Mutasi oni. Menghancurkan tanah dengan gada besi raksasa. Makin banyak terluka, makin marah dan makin kuat",오니의 변이. 거대한 쇠몽둥이로 땅째 부순다. 대미지를 받을수록 분노해 공격이 강해진다,鬼之變異。以巨大鐵棒連地面一起砸碎。受到越多傷害就越憤怒，攻擊越強,鬼之变异。以巨大铁棒连地面一起砸碎。受到越多伤害就越愤怒，攻击越强,กลายพันธุ์ยักษ์โอนิ ทุบพื้นแตกด้วยกระบองยักษ์ ยิ่งโดนดาเมจยิ่งโกรธและโจมตีแรงขึ้น,"Mutation oni. Fracasse le sol avec une énorme massue. Plus il subit de dégâts, plus sa rage le rend fort","Oni-Mutation. Zertrümmert den Boden mit einer riesigen Keule. Je mehr Schaden, desto wütender und stärker","Мутация они. Крушит землю огромной палицей. Чем больше получает урона, тем злее и сильнее бьёт",Oni mutasyonu. Dev topuzuyla yeri parçalar. Hasar aldıkça öfkelenir ve güçlenir
+,鬼の変異。怒るほど強くなる金棒使い,,,Oni mutation. A club fighter who grows stronger with rage,Mutación oni. Luchador de garrote que se fortalece con la ira,Mutação oni. Lutador de clava que fica mais forte com a raiva,Mutasi oni. Petarung gada yang makin kuat saat marah,오니의 변이. 분노할수록 강해지는 몽둥이 전사,鬼之變異。越憤怒越強的鐵棒戰士,鬼之变异。越愤怒越强的铁棒战士,กลายพันธุ์โอนิ นักสู้กระบองที่ยิ่งโกรธยิ่งแกร่ง,Mutation oni. Un guerrier à la massue que la rage renforce,"Oni-Mutation. Ein Keulenkämpfer, den Wut stärker macht","Мутация они. Боец с палицей: чем злее, тем сильнее",Oni mutasyonu. Öfkelendikçe güçlenen topuzcu
+,鬼の角,,,Oni Horns,Oni Horns,Oni Horns,Oni Horns,오니의 뿔,鬼之角,鬼之角,เขาโอนิ,Oni Horns,Oni Horns,Рога они,Oni Horns
+,鬼大将,,,Oni General,Oni General,Oni General,Oni General,오니 대장,鬼大將,鬼大将,แม่ทัพโอนิ,Oni General,Oni General,Генерал они,Oni General
 ,鬼太鼓,,,Oni Drum,Oni Drum,Oni Drum,Oni Drum,오니 북,鬼太鼓,鬼太鼓,กลองโอนิ,Oni Drum,Oni Drum,Барабан они,Oni Drum
+,鬼火,,,Demon Fire,Fuego oni,Fogo oni,Api Oni,도깨비불,鬼火,鬼火,เพลิงโอนิ,Feu d'oni,Oni-Feuer,Огонь они,Oni Ateşi
 ,鬼火のぼり,,,Demon Fire Rise,Demon Fire Rise,Demon Fire Rise,Demon Fire Rise,도깨비불 오르기,鬼火升騰,鬼火升腾,เพลิงโอนิทะยาน,Demon Fire Rise,Demon Fire Rise,Взлёт на огне они,Demon Fire Rise
+,鬼火の軌跡,,,Demon Fire Trail,Demon Fire Trail,Demon Fire Trail,Demon Fire Trail,도깨비불 궤적,鬼火軌跡,鬼火轨迹,เส้นทางเพลิงโอนิ,Demon Fire Trail,Demon Fire Trail,След огня они,Demon Fire Trail
+,鬼火オーラ,,,Demon Fire Aura,Aura fuego oni,Aura fogo oni,Aura Api Oni,도깨비불 오라,鬼火光環,鬼火光环,ออร่าเพลิงโอนิ,Aura feu d'oni,Oni-Feuer-Aura,Аура огня они,Oni Ateşi Aurası
 ,鬼神 大金棒,,,Demon God Club,Demon God Club,Demon God Club,Demon God Club,귀신 대몽둥이,鬼神大鐵棒,鬼神大铁棒,กระบองเทพโอนิ,Demon God Club,Demon God Club,Палица бога-демона,Demon God Club
 ,鬼神 百貫落とし,,,Demon God Slam,Demon God Slam,Demon God Slam,Demon God Slam,귀신 백관 낙하,鬼神百貫墜,鬼神百贯坠,เทพโอนิทุบสะท้าน,Demon God Slam,Demon God Slam,Обвал бога-демона,Demon God Slam
 ,黄金の鬼神,,,Golden Demon God,Dios demonio dorado,Deus demônio dourado,Dewa Oni Emas,황금의 귀신,黃金鬼神,黄金鬼神,เทพโอนิทองคำ,Dieu démon doré,Goldener Dämonengott,Золотой бог-демон,Altın İblis Tanrı
@@ -1420,3 +1473,6 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,黒い鎧の割れ目から青い炎。奥義で青い太陽を落とす,,,Blue fire burns through black armor. The ultimate drops a blue sun,Fuego azul entre la armadura negra. La definitiva lanza un sol azul,Fogo azul na armadura negra. A suprema derruba um sol azul,Api biru menyala dari zirah hitam. Ultimate menjatuhkan matahari biru,검은 갑옷 틈에서 푸른 불꽃. 궁극기로 푸른 태양을 떨어뜨린다,黑色鎧甲裂縫燃起藍焰。奧義會落下藍色太陽,黑色铠甲裂缝燃起蓝焰。奥义会落下蓝色太阳,ไฟสีฟ้าลุกจากเกราะดำ อัลติทิ้งดวงอาทิตย์สีฟ้า,Des flammes bleues percent l'armure noire. L'ultime fait tomber un soleil bleu,Blaues Feuer bricht aus schwarzer Rüstung. Die Ultimate lässt eine blaue Sonne fallen,Синее пламя в трещинах чёрной брони. Ульта обрушивает синее солнце,Siyah zırhtan mavi alev çıkar. Ulti mavi bir güneş düşürür
 ,黒と紫の軽装と、背中の雷の輪。奥義で雷の竜が走る,,,Light black-and-purple armor with a thunder ring behind. The ultimate unleashes a lightning dragon,Armadura ligera negra y morada con un anillo de truenos. La definitiva desata un dragón de rayos,Armadura leve preta e roxa com um anel de trovões. A suprema solta um dragão de raios,Zirah ringan hitam-ungu dengan cincin petir. Ultimate melepaskan naga petir,검정과 보라의 경장과 등 뒤의 번개 고리. 궁극기로 번개의 용이 질주한다,黑紫輕裝與背後雷環。奧義會放出雷龍,黑紫轻装与背后雷环。奥义会放出雷龙,ชุดเบาดำม่วงพร้อมวงแหวนสายฟ้า อัลติปล่อยมังกรสายฟ้า,"Armure légère noire et violette, anneau de tonnerre. L'ultime libère un dragon de foudre",Leichte schwarz-violette Rüstung mit Donnerring. Die Ultimate entfesselt einen Blitzdrachen,Лёгкая чёрно-фиолетовая броня и кольцо грома. Ульта выпускает дракона молний,Siyah-mor hafif zırh ve arkada şimşek halkası. Ulti bir şimşek ejderhası salar
 ,黒と金の重装甲と、背中に浮く磁石の輪。奥義で小さなブラックホールを生む,,,Heavy black-and-gold armor with magnet rings floating behind. The ultimate creates a small black hole,Armadura pesada negra y dorada con anillos magnéticos flotantes. La definitiva crea un pequeño agujero negro,Armadura pesada preta e dourada com anéis magnéticos flutuantes. A suprema cria um pequeno buraco negro,Zirah berat hitam-emas dengan cincin magnet melayang. Ultimate menciptakan lubang hitam kecil,검정과 금의 중장갑과 등 뒤에 떠 있는 자석 고리. 궁극기로 작은 블랙홀을 만든다,黑金重裝甲與背後漂浮的磁環。奧義會產生小型黑洞,黑金重装甲与背后漂浮的磁环。奥义会产生小型黑洞,เกราะหนักดำทองพร้อมวงแหวนแม่เหล็กลอยด้านหลัง อัลติสร้างหลุมดำขนาดเล็ก,"Armure lourde noire et or, anneaux magnétiques flottants. L'ultime crée un petit trou noir",Schwere schwarz-goldene Rüstung mit schwebenden Magnetringen. Die Ultimate erzeugt ein kleines Schwarzes Loch,Тяжёлая чёрно-золотая броня и парящие магнитные кольца. Ульта создаёт малую чёрную дыру,Siyah-altın ağır zırh ve arkada süzülen mıknatıs halkaları. Ulti küçük bir kara delik yaratır
+,％の数字が小判の金色になる,,,Your % numbers turn coin gold,Your % numbers turn coin gold,Your % numbers turn coin gold,Your % numbers turn coin gold,% 숫자가 금화색으로 바뀐다,％數字變成小判金色,％数字变成小判金色,ตัวเลข % เป็นสีทองเหรียญ,Your % numbers turn coin gold,Your % numbers turn coin gold,Цифры % становятся золотыми,Your % numbers turn coin gold
+,％の数字が時計ばん風になる,,,Your % numbers look like a clock face,Your % numbers look like a clock face,Your % numbers look like a clock face,Your % numbers look like a clock face,% 숫자가 시계 글자처럼 바뀐다,％數字變成時鐘風格,％数字变成时钟风格,ตัวเลข % เป็นแบบหน้าปัดนาฬิกา,Your % numbers look like a clock face,Your % numbers look like a clock face,Цифры % в стиле циферблата,Your % numbers look like a clock face
+,％の数字が筆文字になる,,,Your % numbers look brush-painted,Your % numbers look brush-painted,Your % numbers look brush-painted,Your % numbers look brush-painted,% 숫자가 붓글씨로 바뀐다,％數字變成毛筆字,％数字变成毛笔字,ตัวเลข % เป็นลายพู่กัน,Your % numbers look brush-painted,Your % numbers look brush-painted,Цифры % как мазки кисти,Your % numbers look brush-painted

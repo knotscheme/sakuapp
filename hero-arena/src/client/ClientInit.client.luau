@@ -532,8 +532,8 @@ function ctx:equipNumber(id: string)
 end
 
 -- ガチャ（結果は サーバーが きめる）
-function ctx:gachaPull(mode: string)
-	local res = net:invoke("GachaPull", mode)
+function ctx:gachaPull(mode: string, banner: string?)
+	local res = net:invoke("GachaPull", mode, banner)
 	if res and res.ok then
 		applyProfile(res.profile)
 	end

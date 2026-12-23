@@ -283,4 +283,26 @@ def onifx(K):
     K.rock('Rock', (0, 0, 0), (.62, .5, .5), rgb('6e5648'), npts=15, bevel=.03); K.rock('Slab', (0, 0, 0), (.95, .22, .6), rgb('5a463c'), npts=17, bevel=.03)
 
 
-ONI = {'oni': (oni, 'ff7a24'), 'g_oni': (g_oni, 'ff7a24'), 'onifx': (onifx, 'ff7a24'), 'oni2': (oni2, 'ff6a1a'), 'g_oni2': (g_oni2, 'ff6a1a')}
+# ============================================================ 新ガチャの そうび：背中の 歯車・太鼓の わ・鬼の 角
+def riftgear(K):
+    G, G2, G3 = rgb('d2a440'), rgb('8a6220'), rgb('f0cf78'); m = lambda c, n: lerp(G2, G, .55 + n.y * .3 + n.z * .25)
+    # 歯車（じくは Z、せなかの うしろ ＋Z）
+    R = 1.28; K.ring('Gear', (0, 0, 0), R * .86, .17, m, rot=(90, 0, 0), seg=48, rs=8); K.ring('Gear', (0, 0, .1), R * .74, .05, G3, rot=(90, 0, 0), seg=44, rs=5); K.ring('Gear', (0, 0, 0), R * .3, .1, m, rot=(90, 0, 0), seg=26, rs=7)
+    for i in range(12): a = math.tau * i / 12; K.box('Gear', (math.cos(a) * R * 1.02, math.sin(a) * R * 1.02, 0), (.34, .3, .26), m, 'metal', rot=(0, 0, math.degrees(a)), bevel=.04)
+    for i in range(6): a = math.tau * (i + .5) / 6; K.box('Gear', (math.cos(a) * R * .56, math.sin(a) * R * .56, 0), (R * .46, .15, .13), m, 'metal', rot=(0, 0, math.degrees(a)), bevel=.03); K.ball('Gear', (math.cos(a) * R * .86, math.sin(a) * R * .86, .14), .055, G3, 'metal', u=8, v=6)
+    K.ball('Gear', (0, 0, .06), (.2, .2, .16), G2, 'metal')
+    for a, l, w in ((38, 1.42, .1), (-62, 1.0, .12)): K.slab('Gear', [(-w * .5, -.3), (w * .5, -.3), (w * .6, l * .62), (w * 1.6, l * .7), (0, l), (-w * 1.6, l * .7), (-w * .6, l * .62)], .09, 1, 'metal', T4(0, 0, .2, 0, 0, a), bevel=0, seg=1, neon=True)
+    # 太鼓の わ
+    P = [V((math.cos(D(a)) * 1.5, math.sin(D(a)) * 1.5 + .1, 0)) for a in range(-34, 215, 8)]; K.tube('Taiko', P, .06, G, 'metal', seg=7)
+    for a in (-24, 33, 90, 147, 204): c = V((math.cos(D(a)) * 1.5, math.sin(D(a)) * 1.5 + .1, 0)); drum(K, 'Taiko', T4(c.x, c.y, 0, 0, 0, a - 90), .4, .42, (1, -1), BK, red, 8, False, 14)
+    for x in (1, -1): K.tube('Taiko', [(x * .3, -.1, -.24), (x * .8, -.45, -.12), P[0 if x > 0 else -1]], .055, G, 'metal', seg=6)
+    # 角つきの ひたいあて（頭の まんなかが 原点。頭は 1.2 の はば）
+    K.tube('Horns', smooth([(-.66, .2, .1), (-.6, .24, -.4), (-.3, .26, -.64), (0, .24, -.7), (.3, .26, -.64), (.6, .24, -.4), (.66, .2, .1)], 4), .075, G, 'metal', seg=7)
+    K.slab('Horns', [(-.34, .1), (-.16, .2), (0, .36), (.16, .2), (.34, .1), (.2, -.06), (0, -.2), (-.2, -.06)], .1, m, 'metal', T4(0, .28, -.7, 8), bevel=.03); K.gem('Horns', (0, .3, -.76), (0, 0, -1), .08, .09, rgb('c8202c'), n=6)
+    for x in (1, -1):
+        K.ring('Horns', (x * .5, .38, -.36), .2, .06, G, rot=(-24, 0, x * -36), seg=18, rs=6)
+        Q = smooth([(x * .47, .34, -.35), (x * .72, .56, -.42), (x * .92, .88, -.42), (x * .86, 1.24, -.36), (x * .7, 1.5, -.3)], 5); K.tube('Horns', Q, [.19 * (1 - (i / (len(Q) - 1)) ** 1.5) + .008 for i in range(len(Q))], lambda c, n: lerp(rgb('1c181c'), rgb('5a4a48'), n.y * .4 + .4), 'metal', seg=9)
+        [K.ring('Horns', Q[k], .19 * (1 - (k / (len(Q) - 1)) ** 1.5) + .012, .016, rgb('0e0c0e'), rot=(0, 0, x * (-50 + k * 9)), seg=12, rs=4) for k in (4, 7, 10)]
+
+
+ONI = {'oni': (oni, 'ff7a24'), 'g_oni': (g_oni, 'ff7a24'), 'onifx': (onifx, 'ff7a24'), 'oni2': (oni2, 'ff6a1a'), 'g_oni2': (g_oni2, 'ff6a1a'), 'riftgear': (riftgear, '5fe6ff')}

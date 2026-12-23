@@ -930,6 +930,186 @@
      }
     }
    ]
+  },
+  {
+   "Name": "riftgear",
+   "ClassName": "Folder",
+   "Children": [
+    {
+     "Name": "Gear",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://125617992971994",
+      "InitialSize": [
+       2.951200008392334,
+       2.951200008392334,
+       0.38756927847862244
+      ],
+      "Size": [
+       2.951200008392334,
+       2.951200008392334,
+       0.38756927847862244
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://126661154006057",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "Gear"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        0.0,
+        0.0238
+       ]
+      }
+     }
+    },
+    {
+     "Name": "Taiko",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://99277389264972",
+      "InitialSize": [
+       3.6040468215942383,
+       2.990104913711548,
+       0.5545365810394287
+      ],
+      "Size": [
+       3.6040468215942383,
+       2.990104913711548,
+       0.5545365810394287
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://126661154006057",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "Taiko"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        0.5449,
+        -0.0095
+       ]
+      }
+     }
+    },
+    {
+     "Name": "Horns",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://84123976179505",
+      "InitialSize": [
+       2.0888512134552,
+       1.4160394668579102,
+       0.9471108913421631
+      ],
+      "Size": [
+       2.0888512134552,
+       1.4160394668579102,
+       0.9471108913421631
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://126661154006057",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "Horns"
+      },
+      "Off": {
+       "Vector3": [
+        0.0037,
+        0.7967,
+        -0.3664
+       ]
+      }
+     }
+    },
+    {
+     "Name": "Gear_N",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://121063574879385",
+      "InitialSize": [
+       1.7571868896484375,
+       1.3861615657806396,
+       0.09000000357627869
+      ],
+      "Size": [
+       1.7571868896484375,
+       1.3861615657806396,
+       0.09000000357627869
+      ],
+      "Color": [
+       0.37254901960784315,
+       0.9019607843137255,
+       1.0
+      ],
+      "Material": "Neon",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": false,
+      "CollisionFidelity": "Box"
+     },
+     "attributes": {
+      "Part": {
+       "String": "Gear"
+      },
+      "Off": {
+       "Vector3": [
+        0.0044,
+        0.4259,
+        0.2
+       ]
+      }
+     }
+    }
+   ]
   }
  ]
 }

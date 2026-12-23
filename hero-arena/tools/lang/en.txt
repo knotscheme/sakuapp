@@ -18,7 +18,7 @@ OUT…  %s位 || OUT…  #%s
 確率 || Rates
 図鑑 || Collection
 履歴 || History
-★5  ピックアップ  %.0f%% || ★5  Featured  %.0f%%
+★5  ピックアップ  %g%% || ★5  Featured  %g%%
 あなたが%sになると… || If you become %s…
 天井まで あと%d回（★5が選べる） || %d more pulls to pity (pick any ★5)
 天井に到達！ || Pity reached!
@@ -53,9 +53,7 @@ KO演出 || KO effect
 称号 || Title
 コイン || Coins
 バッジ || Badge
-提供割合（確率） || Drop rates
 %s %s  合計 %.1f%% || %s %s  Total %.1f%%
-10連は最後の1回が★3以上を保証。\n★5が%d回出ないと、好きな★5を選んでもらえる（天井）。 || The last pull of a x10 is ★3 or higher.\nIf no ★5 appears in %d pulls, you pick any ★5 (pity).
 履歴（最近30回） || History (last 30)
 まだ引いていないよ || No pulls yet
 天井！ 好きな★5を選ぼう || Pity! Pick any ★5
@@ -1196,7 +1194,6 @@ Dr.ヌルは 氷の中に何かをかくしている… || Dr. Null is hiding so
 クロノ || Chrono
 時あやつり || Time Bender
 時の変異。針の剣で斬り、当てた相手の時間をおそくする。上＋強で少し前の場所へ戻る || Time mutation. Slashes with a clock-hand sword and slows whoever it hits. Up + Special rewinds to where you just were
-新ガチャで近日登場 || Coming soon in a new gacha
 セコンド スラッシュ || Second Slash
 セコンド スラッシュ・返し || Second Slash Return
 ロング ハンド || Long Hand
@@ -1295,3 +1292,49 @@ Dr.ヌルは 氷の中に何かをかくしている… || Dr. Null is hiding so
 …その勢い、気に入った。糸は氷の滝へ続いている || …I like your spirit. The threads lead to the frozen falls.
 なんだ、いいやつじゃねえか！ 悪いのは時計塔だ。行ってこい！ || Oh, so you're a good one! It's the clock tower you want. Go get 'em!
 アイス兵 || Ice Trooper
+ミュータント・ラボ || Mutant Lab
+時と鬼の門 || Gate of Time & Oni
+時の変異。相手の時間をおそくする時計の剣士 || Time mutation. A clockwork swordsman who slows opponents
+鬼の変異。怒るほど強くなる金棒使い || Oni mutation. A club fighter who grows stronger with rage
+クロック オーラ || Clock Aura
+クロック || Clock
+鬼火オーラ || Demon Fire Aura
+鬼火 || Demon Fire
+小さな歯車が回るガチャ限定オーラ || Gacha-only aura of tiny spinning gears
+赤い鬼火が燃え上がるガチャ限定オーラ || Gacha-only aura of blazing red demon fire
+KO クロック || KO Clock
+KO 大金棒 || KO Giant Club
+KOすると大時計が止まってくだけ散る || A giant clock stops and shatters on a KO
+KOすると巨大な金棒が落ちてくる || A giant iron club crashes down on a KO
+時の歯車 || Gear of Time
+雷太鼓の輪 || Thunder Drum Ring
+背中に光る針の大歯車 || A big gear with glowing clock hands on your back
+背中に5つの太鼓の輪 || A ring of five drums on your back
+ナンバー「時計」 || Number: Clock
+ナンバー「筆」 || Number: Brush
+ナンバー「小判」 || Number: Gold Coin
+時計 || Clock
+筆 || Brush
+小判 || Gold Coin
+％の数字が時計ばん風になる || Your % numbers look like a clock face
+％の数字が筆文字になる || Your % numbers look brush-painted
+％の数字が小判の金色になる || Your % numbers turn coin gold
+ギア ヒット || Gear Hit
+太鼓ヒット || Drum Hit
+当てると歯車が飛びちる || Gears fly out when you hit
+当てると太鼓がひびく || Drums sound out when you hit
+時の軌跡 || Trail of Time
+鬼火の軌跡 || Demon Fire Trail
+動くと青い時間の線が残る || Leaves a blue trail of time as you move
+動くと赤い鬼火の線が残る || Leaves a red demon-fire trail as you move
+鬼の角 || Oni Horns
+金のひたいあてに黒い角 || A golden brow guard with black horns
+称号「時の旅人」 || Title: Time Traveler
+時の旅人 || Time Traveler
+称号「鬼大将」 || Title: Oni General
+鬼大将 || Oni General
+門の バッジ || Gate Badge
+名前の横に水色のバッジがつく || A light-blue badge appears by your name
+時と鬼の門が開く！ || The Gate of Time & Oni opens!
+%s の提供割合（確率） || %s drop rates
+10連は最後の1回が★3以上を保証。\n★5が%d回出ないと、好きな★5を選んでもらえる（天井）。\n天井の回数はガチャごとに数えます。 || The last pull of a x10 is ★3 or higher.\nIf no ★5 appears in %d pulls, choose any ★5 from that gacha.\nPulls are counted separately for each gacha.

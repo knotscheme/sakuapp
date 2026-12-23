@@ -54,6 +54,9 @@ local function mk(job, x, f, y)
 	return r
 end
 local A = mk(JOB, -3, 1, AIR)
+if SEQ[1] == "stand" then Mutation.apply(A, JOB, true) end -- stand … 変身（全身）で 立つだけ、gearup … 装備だけ
+local KO = string.match(SEQ[1], "^ko(%a+)$") -- koclock … ガチャの KO演出（ガチャの 背中・ぼうしも つける）
+if KO then require(Shared.Gear).apply(A, { back = KO == "club" and "taiko" or "gear", hat = "horns" }) end
 local GAP = ({ special = 5, ult = 6.5 })[SEQ[1]] or 2.6
 if JOB == "slime" and (SEQ[1] == "attack" or SEQ[1] == "side") then GAP = 3.8 end
 if (JobConfig.move(JOB, SEQ[1]) or {}).Proj then GAP = 9 end
@@ -213,7 +216,13 @@ if SEQ[1] == "shed" then
 	end)
 	T = 1.2
 end
-for _, key in (BOSS or SEQ[1] == "shed") and {} or SEQ do
+if KO then
+	task.delay(0.3, function() fx:koSkin(KO, O + Vector3.new(2, 5, 0), Vector3.new(-0.2, 0, 0)) end)
+	T = 1.7
+elseif SEQ[1] == "stand" or SEQ[1] == "gearup" then
+	T = 0.3
+end
+for _, key in (BOSS or KO or SEQ[1] == "stand" or SEQ[1] == "gearup" or SEQ[1] == "shed") and {} or SEQ do
 	if key == "awake" then
 		task.delay(T, function()
 			Mutation.awaken(A, true)

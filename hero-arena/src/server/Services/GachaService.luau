@@ -16,7 +16,12 @@ function GachaService.new(deps: any)
 end
 
 function GachaService.defaultState()
-	return { Pity = 0, Pulls = 0, FreeDay = -1, FirstTen = false, Owned = {}, Equip = {}, Metal = {}, Hist = {} }
+	return { Pity = 0, Pulls = 0, FreeDay = -1, FirstTen = false, Owned = {}, Equip = {}, Metal = {}, Hist = {}, Rift = { Pity = 0, FirstTen = false } }
+end
+
+-- 天井と 初回半額の いれもの（ラボは むかしから g の じか）
+local function slotOf(g: any, bannerId: string): any
+	return if bannerId == "rift" then g.Rift else g
 end
 
 -- 保存データを なおす
@@ -32,6 +37,10 @@ function GachaService.migrate(raw: any)
 	g.Pulls = n(raw.Pulls, 0, 1e9)
 	g.FreeDay = typeof(raw.FreeDay) == "number" and math.floor(raw.FreeDay) or -1
 	g.FirstTen = raw.FirstTen == true
+	if typeof(raw.Rift) == "table" then
+		g.Rift.Pity = n(raw.Rift.Pity, 0, GachaConfig.Pity)
+		g.Rift.FirstTen = raw.Rift.FirstTen == true
+	end
 	if typeof(raw.Owned) == "table" then
 		for id, c in raw.Owned do
 			local it = GachaConfig.get(id)
@@ -79,6 +88,7 @@ function GachaService.clone(g: any)
 		Equip = table.clone(g.Equip),
 		Metal = table.clone(g.Metal),
 		Hist = table.clone(g.Hist),
+		Rift = table.clone(g.Rift),
 	}
 end
 
@@ -113,6 +123,13 @@ function GachaService:_grant(p: any, it: any)
 			res.new = true
 		end
 		p.OwnedAuras[it.Ref] = true
+	elseif it.Kind == "num" then
+		if p.OwnedNumbers[it.Ref] then
+			res.refund = GachaConfig.Rarity[it.Rarity].Refund
+		else
+			res.new = true
+		end
+		p.OwnedNumbers[it.Ref] = true
 	else
 		if had then
 			res.refund = GachaConfig.Rarity[it.Rarity].Refund
@@ -124,9 +141,14 @@ function GachaService:_grant(p: any, it: any)
 	return res
 end
 
--- mode: "free" / "one" / "ten"。 ok, 結果 or err
-function GachaService:pull(p: any, mode: string): (boolean, any)
+-- mode: "free" / "one" / "ten"、bannerId: "lab"（なければ これ）/ "rift"。 ok, 結果 or err
+function GachaService:pull(p: any, mode: string, bannerId: string?): (boolean, any)
 	local g = p.Gacha
+	local bn = GachaConfig.banner(bannerId)
+	if not bn then
+		return false, "BAD_BANNER"
+	end
+	local sl = slotOf(g, bn.Id)
 	local n, cost = 1, 0
 	local today = GachaConfig.day(self.now())
 	if mode == "free" then
@@ -137,7 +159,7 @@ function GachaService:pull(p: any, mode: string): (boolean, any)
 		cost = GachaConfig.Cost.One
 	elseif mode == "ten" then
 		n = 10
-		cost = g.FirstTen and GachaConfig.Cost.Ten or GachaConfig.Cost.FirstTen
+		cost = sl.FirstTen and GachaConfig.Cost.Ten or GachaConfig.Cost.FirstTen
 	else
 		return false, "BAD_MODE"
 	end
@@ -148,22 +170,22 @@ function GachaService:pull(p: any, mode: string): (boolean, any)
 	if mode == "free" then
 		g.FreeDay = today
 	elseif mode == "ten" then
-		g.FirstTen = true
+		sl.FirstTen = true
 	end
 	local out = {}
 	local good = false
 	for i = 1, n do
 		-- 10連の さいごは ★3 いじょう ほしょう
 		local minR = (n == 10 and i == n and not good) and 3 or nil
-		local it = GachaConfig.roll(self.rng, minR)
+		local it = GachaConfig.roll(self.rng, minR, bn.Id)
 		if it.Rarity >= 3 then
 			good = true
 		end
 		g.Pulls += 1
 		if it.Rarity >= 5 then
-			g.Pity = 0
+			sl.Pity = 0
 		else
-			g.Pity = math.min(GachaConfig.Pity, g.Pity + 1)
+			sl.Pity = math.min(GachaConfig.Pity, sl.Pity + 1)
 		end
 		table.insert(out, self:_grant(p, it))
 		table.insert(g.Hist, 1, { id = it.Id, t = self.now() })
@@ -181,10 +203,11 @@ function GachaService:claimPity(p: any, id: string): (boolean, any)
 	if not it or it.Rarity ~= 5 then
 		return false, "BAD_ITEM"
 	end
-	if g.Pity < GachaConfig.Pity then
+	local sl = slotOf(g, it.Banner or "lab") -- その キャラの ガチャの 天井だけ つかう
+	if sl.Pity < GachaConfig.Pity then
 		return false, "NOT_YET"
 	end
-	g.Pity = 0
+	sl.Pity = 0
 	local r = self:_grant(p, it)
 	table.insert(g.Hist, 1, { id = it.Id, t = self.now() })
 	while #g.Hist > GachaConfig.HistoryMax do

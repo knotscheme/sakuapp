@@ -416,7 +416,7 @@ if ui then
 		ui.mode = "lobby"
 		pr.Diamonds, pr.OwnedEvo, pr.EvoOn, pr.OwnedJobs = 10, {}, {}, { beast = true }
 		local A = ui.avatar
-		assert(#A.list == 11, "list " .. #A.list)
+		assert(#A.list == 13, "list " .. #A.list)
 		ui:openShop()
 		A:open("flame")
 		assert(A:isOpen() and not ui.gui.Enabled and ui.ctx.cam.show, "open")
@@ -1188,6 +1188,22 @@ if cctx then
 	for _, k in { "odds", "coll", "hist", "pity" } do
 		try("gacha sub " .. k, function() cctx.ui.gacha:openSub(k) end)
 	end
+	try("gacha second banner", function()
+		local g = cctx.ui.gacha
+		g:setBanner("rift")
+		assert(g.banner.Id == "rift" and not g.pityBtn.Visible and g.pickName.Text == "クロノ", g.pickName.Text)
+		assert(string.find(g.pickRate.Text, "1.5%", 1, true), g.pickRate.Text)
+		assert(string.find(g.pityText.Text, "80", 1, true) and g.tenRibbon.Text == "初回半額！", g.pityText.Text)
+		for _, k in { "odds", "coll", "hist", "pity" } do g:openSub(k) end
+		g.sub.Visible = false
+		cctx.ui:closeAll()
+		g.root.Visible = false
+		cctx.ui:openGacha("oni")
+		assert(g.banner.Id == "rift" and g.pick == 2 and g.pickName.Text == "オニ", "oni pick")
+		g.root.Visible = false
+		cctx.ui:openGacha("shadow")
+		assert(g.banner.Id == "lab" and g.pick == 2 and g.pityBtn.Visible, "back to lab")
+	end)
 	try("gacha play ten", function()
 		local g = cctx.ui.gacha
 		g.sub.Visible = false
@@ -1511,13 +1527,13 @@ if cctx then
 	end)
 	try("gacha pod prompt", function() cctx.ui:setGatePrompt(0); assert(cctx.ui.gatePrompt.Visible); cctx.ui:setGatePrompt(nil) end)
 	try("fx hit skins", function()
-		for _, k in { "star", "heart", "sakura", "zzz" } do
+		for _, k in { "star", "heart", "sakura", "gear", "taiko", "zzz" } do
 			cctx.fx:hitSkin(k, Vector3.new(0, 60, 0), true)
 		end
 		cctx.fx:hit({ pos = Vector3.new(0, 60, 0), job = "galaxy", heavy = false, skin = "heart" }, false)
 	end)
 	try("fx ko skins", function()
-		for _, k in { "fireworks", "meteor", "thunder" } do
+		for _, k in { "fireworks", "meteor", "thunder", "clock", "club" } do
 			cctx.fx:koSkin(k, Vector3.new(0, 60, 0), Vector3.new(1, 0, 0))
 		end
 	end)

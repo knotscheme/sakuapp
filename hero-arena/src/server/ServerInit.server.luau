@@ -1091,7 +1091,7 @@ net:on("BuyNumber", function(plr, id: string)
 	if not p then
 		return { ok = false, err = "LOADING" }
 	end
-	if not n then
+	if not n or n.Gacha then
 		return { ok = false, err = "BAD_ITEM" }
 	end
 	if n.Pass then
@@ -1154,12 +1154,12 @@ local function gachaReply(plr: Player, p: any, ok: boolean, res: any)
 	return { ok = true, results = res, profile = profileView(p) }
 end
 
-net:on("GachaPull", function(plr, mode: string)
+net:on("GachaPull", function(plr, mode: string, banner: string?)
 	local p = data:get(plr)
 	if not p then
 		return { ok = false, err = "LOADING" }
 	end
-	local ok, res = gacha:pull(p, mode)
+	local ok, res = gacha:pull(p, mode, banner)
 	return gachaReply(plr, p, ok, res)
 end)
 

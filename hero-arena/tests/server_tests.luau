@@ -845,7 +845,57 @@ do
 	local GachaConfig = require(Shared.Config.GachaConfig)
 	local GachaService = require(Services.GachaService)
 	local Gear = require(Shared.Gear)
-	check("gacha weights 1000", GachaConfig.Total == 1000, GachaConfig.Total)
+	for _, bn in GachaConfig.Banners do
+		check("gacha weights 1000 " .. bn.Id, GachaConfig.Totals[bn.Id] == 1000, GachaConfig.Totals[bn.Id])
+		check("gacha rarity rates " .. bn.Id, GachaConfig.rarityPct(5, bn.Id) == 3 and GachaConfig.rarityPct(4, bn.Id) == 12 and GachaConfig.rarityPct(3, bn.Id) == 30 and GachaConfig.rarityPct(2, bn.Id) == 55)
+	end
+	do -- 中身：Id が かさならない・さす先が ある
+		local Art = require(Shared.Art)
+		local CC = require(Shared.Config.CosmeticConfig)
+		local seen, bad = {}, ""
+		for _, it in GachaConfig.Items do
+			if seen[it.Id] then bad ..= "dup " .. it.Id .. " " end
+			seen[it.Id] = true
+			if it.Kind == "job" and not (JobConfig.get(it.Ref) and JobConfig.get(it.Ref).Gacha and Art.Char[it.Ref]) then bad ..= it.Id .. " " end
+			if it.Kind == "aura" and not (CC.aura(it.Ref) and CC.aura(it.Ref).Gacha and Art.Aura[it.Ref]) then bad ..= it.Id .. " " end
+			if it.Kind == "num" and not (CC.number(it.Ref) and CC.number(it.Ref).Gacha and pcall(function() return (Enum.Font :: any)[CC.number(it.Ref).Font] end)) then bad ..= it.Id .. " " end
+			if it.Kind ~= "job" and it.Kind ~= "aura" and it.Icon ~= "coins" and not Art.UI.ic[it.Icon] then bad ..= "icon " .. it.Id .. " " end
+		end
+		check("gacha items point to real things", bad == "", bad)
+		check("every gacha mutant is in a gacha", (function() for _, j in JobConfig.List do if j.Gacha and not GachaConfig.get("j_" .. j.Id) then return false end end return true end)())
+	end
+	do -- 2つ目の ガチャ：中身・天井・初回半額は べつべつ、無料は 1日1回
+		local t1 = 1700000000
+		local g2 = GachaService.new({ rng = Random.new(3), now = function() return t1 end })
+		local q = DataService.migrate({ Coins = 100000 })
+		check("rift bad banner", select(2, g2:pull(q, "one", "zzz")) == "BAD_BANNER" and q.Coins == 100000)
+		check("rift free shares the day", (g2:pull(q, "free", "rift")) and not (g2:pull(q, "free", "lab")))
+		local only, five = true, 0
+		local c1 = q.Coins
+		local _, first = g2:pull(q, "ten", "rift")
+		local got = 0
+		for _, x in first do got += x.coins + x.refund end
+		check("rift first ten half", q.Coins == c1 - GachaConfig.Cost.FirstTen + got and q.Gacha.Rift.FirstTen and not q.Gacha.FirstTen)
+		for _ = 1, 60 do
+			local _, rs = g2:pull(q, "ten", "rift")
+			for _, x in rs do
+				if GachaConfig.get(x.id).Banner ~= "rift" then only = false end
+				if x.rarity == 5 then five += 1 end
+			end
+		end
+		check("rift only rift items", only and five >= 5 and five <= 40, five)
+		check("rift pity separate", q.Gacha.Pity == 0)
+		q.Gacha.Rift.Pity = GachaConfig.Pity
+		check("lab pity not opened by rift", select(2, g2:claimPity(q, "j_galaxy")) == "NOT_YET")
+		q.OwnedJobs.oni, q.Gacha.Metal.oni = nil, nil
+		q.Gacha.Owned.j_oni = nil
+		check("rift pity claim", (g2:claimPity(q, "j_oni")) and q.OwnedJobs.oni == true and q.Gacha.Rift.Pity == 0)
+		check("rift numbers owned", q.OwnedNumbers.clock and q.OwnedNumbers.brush and q.OwnedNumbers.koban)
+		q.Gacha.Rift.Pity = 33
+		local back2 = DataService.migrate({ Gacha = GachaService.clone(q.Gacha), OwnedNumbers = q.OwnedNumbers, Number = "koban" })
+		check("rift saved", back2.Gacha.Rift.Pity == 33 and back2.Gacha.Rift.FirstTen and back2.OwnedJobs.oni and back2.Number == "koban")
+		check("old save gets rift", DataService.migrate({ Gacha = { Pity = 5 } }).Gacha.Rift.Pity == 0)
+	end
 	check("gacha ★5 rates", GachaConfig.pct(GachaConfig.get("j_galaxy")) == 1 and GachaConfig.pct(GachaConfig.get("j_shadow")) == 2)
 	local now = 1700000000
 	local gs = GachaService.new({ rng = Random.new(7), now = function() return now end })
@@ -902,6 +952,12 @@ do
 		Gear.apply(rig, { back = "wings", hat = "helmet", trail = "rainbow", title = "エース", badge = "lab" })
 		Gear.apply(rig, { back = "cape", hat = "mask" })
 		Gear.apply(rig, { back = "jet" })
+		Gear.apply(rig, { back = "gear", hat = "horns", trail = "clock", title = "鬼大将", badge = "rift" })
+		assert(#rig.HA_Gear:GetChildren() == 3 and rig.HumanoidRootPart:FindFirstChild("HA_Trail2"), "rift gear")
+		Gear.apply(rig, { back = "taiko", trail = "oni" })
+		assert(#rig.HA_Gear:GetChildren() == 1, "taiko")
+		Gear.clear(rig)
+		assert(not rig.HumanoidRootPart:FindFirstChild("HA_Trail2"), "trail left")
 		Gear.clear(rig)
 	end)
 	check("gear apply/clear", okG, eG)
@@ -1033,6 +1089,22 @@ do
 				check("shape restored " .. e[1], math.abs(hum.HipHeight - hip) < 0.01 and (r.RightHand.Size - hand).Magnitude < 0.01 and (r.RightUpperArm.RightElbowRigAttachment.Position - arm).Magnitude < 0.01, hum.HipHeight .. " " .. hip)
 				r:Destroy()
 			end
+		end
+	end
+	do -- 変身した ときの 手足は、ふつうの アバター（手 約1.0・足 約1.0）より 小さく ならない
+		local Pl = game:GetService("Players")
+		local Mutation = require(Shared:WaitForChild("Mutation"))
+		for _, j in JobConfig.List do
+			local r = Pl:CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+			Mutation.apply(r, j.Id, true)
+			local got = {}
+			for _, d in r:GetDescendants() do
+				if d:IsA("MeshPart") and (d.Name == "RightHand" or d.Name == "RightFoot") and d.Parent ~= r then
+					got[d.Name] = (d.Size.X + d.Size.Z) / 2
+				end
+			end
+			check("full body limbs " .. j.Id, (got.RightHand or 0) > 1 and (got.RightFoot or 0) > 1 and got.RightHand < 1.7 and got.RightFoot < 1.7, tostring(got.RightHand) .. " " .. tostring(got.RightFoot))
+			r:Destroy()
 		end
 	end
 	-- 装備：自分の アバターの 顔・体は 見えた まま、体型も かわらない。どの 体にも あう。奥義の 全身と いききできる
@@ -1211,7 +1283,7 @@ do
 	bk:destroy(k1); bk:destroy(k2)
 	local EC = require(Shared.Config.EvoConfig)
 	local ok, err = EC.buy({ OwnedEvo = {}, EvoOn = {}, Diamonds = 9999 }, "chrono")
-	check("chrono evo not on sale yet", not ok and err == "BAD_ITEM", err)
+	check("chrono evo on sale", ok == true, err)
 	check("chrono rewinds", (JobConfig.move("chrono", "recover") :: any).Rewind == 45)
 end
 
@@ -1243,7 +1315,7 @@ do
 	check("oni calms down", em and em.Rate == 0, em and em.Rate)
 	bo:destroy(o1); bo:destroy(o2)
 	local ok, err = require(Shared.Config.EvoConfig).buy({ OwnedEvo = {}, EvoOn = {}, Diamonds = 9999 }, "oni")
-	check("oni evo not on sale yet", not ok and err == "BAD_ITEM", err)
+	check("oni evo on sale", ok == true, err)
 end
 
 -- 必殺の 連打：0% で 1発目の あと 2発目が とどく（全キャラ）

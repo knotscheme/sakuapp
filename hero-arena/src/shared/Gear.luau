@@ -44,6 +44,25 @@ local function mk(m: Model, att: BasePart, size: Vector3, cf: CFrame, color: Col
 	return p
 end
 
+-- 3D の そうび（FxMeshes.riftgear）。at … 原点の いち、k … 大きさ
+local function mesh(m: Model, att: BasePart, name: string, at: CFrame, k: number)
+	local all = script.Parent:FindFirstChild("FxMeshes")
+	local set = all and all:FindFirstChild("riftgear")
+	for _, n in { name, name .. "_N" } do
+		local t = set and set:FindFirstChild(n)
+		if t and t:IsA("MeshPart") then
+			local p = t:Clone()
+			p.Size = t.Size * k
+			p.CFrame = att.CFrame * at * CFrame.new((t:GetAttribute("Off") :: Vector3) * k)
+			p.Parent = m
+			local w = Instance.new("WeldConstraint")
+			w.Part0 = att
+			w.Part1 = p
+			w.Parent = p
+		end
+	end
+end
+
 local BACK: { [string]: (Model, BasePart) -> () } = {
 	wings = function(m, tor)
 		local z = tor.Size.Z / 2 + 0.2
@@ -82,6 +101,13 @@ local BACK: { [string]: (Model, BasePart) -> () } = {
 	end,
 }
 
+BACK.gear = function(m, tor)
+	mesh(m, tor, "Gear", CFrame.new(0, 0.35, tor.Size.Z / 2 + 0.35), 0.95)
+end
+BACK.taiko = function(m, tor)
+	mesh(m, tor, "Taiko", CFrame.new(0, 0.35, tor.Size.Z / 2 + 0.45), 1)
+end
+
 local HAT: { [string]: (Model, BasePart) -> () } = {
 	helmet = function(m, head)
 		local s = head.Size.Y
@@ -101,6 +127,24 @@ local HAT: { [string]: (Model, BasePart) -> () } = {
 	end,
 }
 
+HAT.horns = function(m, head)
+	mesh(m, head, "Horns", CFrame.new(0, 0.02 * head.Size.Y, 0), head.Size.Y / 1.2)
+end
+
+local function fade(...: Color3): ColorSequence
+	local cs = { ... }
+	local kps = {}
+	for i, c in cs do
+		table.insert(kps, ColorSequenceKeypoint.new((i - 1) / (#cs - 1), c))
+	end
+	return ColorSequence.new(kps)
+end
+local TRAIL: { [string]: { Color: ColorSequence, Life: number, Core: Color3? } } = {
+	rainbow = { Color = fade(rgb(255, 80, 80), rgb(255, 220, 80), rgb(90, 255, 120), rgb(80, 160, 255), rgb(200, 90, 255)), Life = 0.35 },
+	clock = { Color = fade(rgb(200, 250, 255), rgb(80, 215, 255), rgb(255, 200, 80)), Life = 0.45, Core = rgb(255, 235, 170) },
+	oni = { Color = fade(rgb(255, 220, 110), rgb(255, 90, 30), rgb(120, 0, 10)), Life = 0.45, Core = rgb(255, 245, 200) },
+}
+
 function Gear.clear(char: Instance)
 	local g = char:FindFirstChild("HA_Gear")
 	if g then
@@ -108,7 +152,7 @@ function Gear.clear(char: Instance)
 	end
 	local root = char:FindFirstChild("HumanoidRootPart")
 	if root then
-		for _, n in { "HA_Trail", "HA_T0", "HA_T1" } do
+		for _, n in { "HA_Trail", "HA_T0", "HA_T1", "HA_Trail2", "HA_T2", "HA_T3" } do
 			local x = root:FindFirstChild(n)
 			if x then
 				x:Destroy()
@@ -154,19 +198,29 @@ function Gear.apply(char: Model, look: { [string]: string })
 		tr.Name = "HA_Trail"
 		tr.Attachment0 = a0
 		tr.Attachment1 = a1
-		tr.Lifetime = 0.35
+		local td = TRAIL[look.trail] or TRAIL.rainbow
+		tr.Lifetime = td.Life
 		tr.MinLength = 0.2
 		tr.LightEmission = 0.6
 		tr.FaceCamera = true
-		tr.Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, rgb(255, 80, 80)),
-			ColorSequenceKeypoint.new(0.25, rgb(255, 220, 80)),
-			ColorSequenceKeypoint.new(0.5, rgb(90, 255, 120)),
-			ColorSequenceKeypoint.new(0.75, rgb(80, 160, 255)),
-			ColorSequenceKeypoint.new(1, rgb(200, 90, 255)),
-		})
+		tr.Color = td.Color
 		tr.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
 		tr.Parent = root
+		if td.Core then
+			-- まん中の 細い 光
+			tr.WidthScale = NumberSequence.new(1, 0.2)
+			local b0, b1 = a0:Clone(), a1:Clone()
+			b0.Name, b1.Name = "HA_T2", "HA_T3"
+			b0.Position, b1.Position = Vector3.new(0, 0.1, -0.1), Vector3.new(0, -0.35, -0.1)
+			b0.Parent, b1.Parent = root, root
+			local t2 = tr:Clone()
+			t2.Name = "HA_Trail2"
+			t2.Attachment0, t2.Attachment1 = b0, b1
+			t2.Color = ColorSequence.new(td.Core)
+			t2.LightEmission = 1
+			t2.Lifetime = td.Life * 0.7
+			t2.Parent = root
+		end
 	end
 	if (look.title or look.badge) and head then
 		local bb = Instance.new("BillboardGui")
@@ -181,7 +235,7 @@ function Gear.apply(char: Model, look: { [string]: string })
 		t.BackgroundTransparency = 1
 		t.Font = Enum.Font.FredokaOne
 		t.TextScaled = true
-		t.TextColor3 = rgb(255, 215, 70)
+		t.TextColor3 = look.badge == "rift" and rgb(140, 235, 255) or rgb(255, 215, 70)
 		t.TextStrokeTransparency = 0
 		t.TextStrokeColor3 = rgb(25, 10, 40)
 		t.Text = (look.badge and "◆ " or "") .. (look.title and ("【" .. look.title .. "】") or "ラボ メンバー")

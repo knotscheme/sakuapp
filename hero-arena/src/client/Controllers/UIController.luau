@@ -2051,9 +2051,11 @@ function UI:openGacha(jobId: string?)
 	end
 	self:closeAll()
 	if jobId then
-		for i, id in GachaConfig.Pickup do
-			if id == "j_" .. jobId then
-				self.gacha.pick = i
+		for _, bn in GachaConfig.Banners do
+			for i, id in bn.Pickup do
+				if id == "j_" .. jobId then
+					self.gacha.banner, self.gacha.pick = bn, i
+				end
 			end
 		end
 	end

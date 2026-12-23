@@ -654,11 +654,12 @@ local BUILD: { [string]: number } = { beast = 1.25, flame = 1.2, magnet = 1.27, 
 local KEYS: { [string]: string } = { Root = "RT", Waist = "W", Neck = "N", RightShoulder = "RS", LeftShoulder = "LS", RightElbow = "RE", LeftElbow = "LE", RightWrist = "RW", LeftWrist = "LW", RightHip = "RH", LeftHip = "LH", RightKnee = "RK", LeftKnee = "LK", RightAnkle = "RA", LeftAnkle = "LA" }
 local ROOT_SIZE = Vector3.new(2, 2, 1)
 local HIP_HEIGHT = 2.006
--- 見ばえの ちょうせい：頭は すこし 大きく、手は 小さめ（関節を 中心に のびちぢみ）
+-- 見ばえの ちょうせい：頭は すこし 大きく（関節を 中心に のびちぢみ）
 -- 3つめ … よこ・たて・おくゆき。よこから 見る ゲーム なので 胸と うでを あつくする
 local SCALE: { [string]: { any } } = {
 	Head = { 1.08, Vector3.new(0, -0.536, 0), Vector3.one },
 	Hand = { 0.9, Vector3.new(0, 0.11, 0), Vector3.one },
+	Foot = { 1, Vector3.new(0, -0.156, 0), Vector3.one }, -- 足のうらを 中心に
 	UpperTorso = { 1, Vector3.new(0, -0.3, 0), Vector3.new(1.1, 1.03, 1.3) },
 	LowerTorso = { 1, Vector3.zero, Vector3.new(1.05, 1, 1.18) },
 	UpperArm = { 1, Vector3.zero, Vector3.new(1.16, 1.04, 1.18) },
@@ -666,6 +667,17 @@ local SCALE: { [string]: { any } } = {
 	UpperLeg = { 1, Vector3.zero, Vector3.new(1.08, 1.02, 1.18) },
 	LowerLeg = { 1, Vector3.zero, Vector3.new(1.08, 1.02, 1.12) },
 }
+-- 手と 足は タイプごとに 大きさが ちがうので、ここまで 大きくする（よこと おくゆきの 平均）。
+-- もとの アバターの 手足より 小さく 見えない ように。もう 大きい タイプは そのまま
+local WANT = { Hand = 0.9, Foot = 1 }
+local function grown(set: Instance, part: string): { any }
+	local base = SCALE[part]
+	local t = set:FindFirstChild("Right" .. part)
+	if t and t:IsA("MeshPart") then
+		return { math.clamp(WANT[part] / ((t.Size.X + t.Size.Z) / 2), 1, 1.4), base[2], base[3] }
+	end
+	return base
+end
 local FEET = 3.006 -- 根もとから 足のうらまで
 
 local function bare(key: string): string
@@ -1074,6 +1086,7 @@ local function costume(m: Model, char: Model, job: string, boss: string?, evo: b
 	shape(char, job)
 	local all1 = modelScale(char) * (BUILD[job] or 1)
 	local worn = 0
+	local limb: { [string]: { any } } = if boss then {} else { Hand = grown(set, "Hand"), Foot = grown(set, "Foot") }
 	for _, t in set:GetChildren() do
 		local key = t:GetAttribute("Part")
 		local off = t:GetAttribute("Off") :: Vector3
@@ -1081,7 +1094,7 @@ local function costume(m: Model, char: Model, job: string, boss: string?, evo: b
 			local orbit = string.match(key, "^Planet(%d)$")
 			local att = if orbit then tor else find(char, { key })
 			if att then
-				local tune = SCALE[bare(key)]
+				local tune = limb[bare(key)] or SCALE[bare(key)]
 				local k = all1 * (if tune then tune[1] else 1)
 				local wide = if tune then tune[3] else Vector3.one
 				local at = off * all1

@@ -76,6 +76,7 @@ local Art = {
 	-- ガチャ
 	Gacha = {
 		bg = "rbxassetid://94289776763286",
+		bg2 = "rbxassetid://138964049758925", -- 時と鬼の門
 		card = {
 			[2] = "rbxassetid://93406563501070",
 			[3] = "rbxassetid://109194400957615",
@@ -201,6 +202,18 @@ local Art = {
 		shop = "rbxassetid://79020878213022",
 		start = "rbxassetid://138921681855408",
 		ready = "rbxassetid://123418907769503",
+		-- 時と鬼の門（ガチャ）の 景品
+		r_koclock = "rbxassetid://72301209638860",
+		r_koclub = "rbxassetid://82918807800298",
+		r_gear = "rbxassetid://81479761735402",
+		r_taiko = "rbxassetid://110712028641995",
+		r_horns = "rbxassetid://140328755091859",
+		r_trailclock = "rbxassetid://119146260451671",
+		r_hitgear = "rbxassetid://130203229496326",
+		r_hittaiko = "rbxassetid://83505790285713",
+		r_trailoni = "rbxassetid://125232338073631",
+		r_num = "rbxassetid://97799856111972",
+		r_title = "rbxassetid://73316743672545",
 		},
 		mark = {
 			"rbxassetid://99410369285411",
@@ -281,6 +294,8 @@ Art.Aura = {
 	rainbow = "rbxassetid://128324092078209",
 	galaxy = "rbxassetid://133988047652490",
 	shadow = "rbxassetid://135435135447078",
+	chrono = "rbxassetid://138421970444656",
+	oni = "rbxassetid://98222248134616",
 	quake = "rbxassetid://112324803992291",
 	glacier = "rbxassetid://129014487424234",
 	nullcore = "rbxassetid://78385485517462",
