@@ -14,6 +14,7 @@ local Art = require(Shared:WaitForChild("Art"))
 local Lang = require(Shared:WaitForChild("Lang"))
 local Mutation = require(Shared:WaitForChild("Mutation"))
 local Style = require(script.Parent:WaitForChild("Style"))
+local ArtLoad = require(script.Parent:WaitForChild("ArtLoad"))
 
 local player = Players.LocalPlayer
 local rgb, new, corner, stroke, label, image = Style.rgb, Style.new, Style.corner, Style.stroke, Style.label, Style.image
@@ -193,7 +194,7 @@ function GachaUI:_buildMain()
 	new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(0.32, 0.85), NumberSequenceKeypoint.new(0.5, 1), NumberSequenceKeypoint.new(0.62, 0.85), NumberSequenceKeypoint.new(1, 0.2) }) }, shade)
 
 	-- ポッドの 中の「あなたの すがた」
-	local podVp, podCam = viewport(stage, { Position = UDim2.fromScale(0.37, 0.2), Size = UDim2.fromScale(0.26, 0.56), ImageTransparency = 0.08, Ambient = rgb(150, 255, 170) })
+	local podVp, podCam = viewport(stage, { Position = UDim2.fromScale(0.37, 0.2), Size = UDim2.fromScale(0.26, 0.56), ImageTransparency = 0.08, Ambient = rgb(150, 255, 170), ZIndex = 2 }) -- イラストより 手前（かくれない）
 	self.podVp, self.podCam = podVp, podCam
 	local podCap = box(stage, 0.42, 0.88, 0.2, 0.05)
 	self.podCap = txt(podCap, "", { Font = JP, TextColor3 = LIME })
@@ -213,13 +214,13 @@ function GachaUI:_buildMain()
 	end)
 
 	-- 左：ピックアップ（大きな イラスト）
-	local rays = box(stage, 0.0, 0.0, 0.52, 1, { ClipsDescendants = true })
+	local rays = box(stage, -0.06, 0.0, 0.52, 1, { ClipsDescendants = true })
 	self.rays = new("Frame", { Size = UDim2.fromScale(1.6, 1.6 * 16 / 9 * 0.52 / 1), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1 }, rays)
 	for i = 0, 11 do
 		local r = new("Frame", { Size = UDim2.new(0.06, 0, 1, 0), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Rotation = i * 15, BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0 }, self.rays)
 		new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.82), NumberSequenceKeypoint.new(1, 1) }) }, r)
 	end
-	self.pickImg = image(stage, "", { Position = UDim2.fromScale(0.015, 0.015), Size = UDim2.fromScale(0.5, 0.89), ScaleType = Enum.ScaleType.Fit })
+	self.pickImg = image(stage, "", { Position = UDim2.fromScale(-0.05, 0.015), Size = UDim2.fromScale(0.5, 0.89), ScaleType = Enum.ScaleType.Fit })
 	-- 名前の 帯
 	local plate = box(stage, 0.02, 0.81, 0.35, 0.155, { BackgroundColor3 = INK, BackgroundTransparency = 0.15, Rotation = -2 })
 	corner(plate, 12)
@@ -234,9 +235,16 @@ function GachaUI:_buildMain()
 	self.bannerTabs = {}
 	for i, bn in GachaConfig.Banners do
 		local L = LOOK[bn.Id]
-		local b = Style.artButton(stage, L.tab, { Name = "Banner_" .. bn.Id, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0.004, 0.225 + (i - 1) * 0.135), Size = UDim2.fromScale(0.19, 0.1255), ZIndex = 4 })
-		local tb = box(b, 0.6, 0.12, 0.35, 0.74, { ZIndex = 5 })
+		local b = Style.artButton(stage, L.tab, { Name = "Banner_" .. bn.Id, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0.004, 0.225 + (i - 1) * 0.135), Size = UDim2.fromScale(0.19, 0.1255), ZIndex = 4 }, { rgb(35, 30, 50) })
+		local tb = box(b, 0.575, 0.12, 0.4, 0.74, { ZIndex = 5 })
 		local t = txt(tb, bn.Tab, { Font = JP, ZIndex = 6, StrokeT = 2 })
+		-- 「ミュータント」が とちゅうで おれない 大きさ まで
+		local lim = new("UITextSizeConstraint", { MaxTextSize = 20 }, t)
+		local function fit()
+			lim.MaxTextSize = math.max(7, math.floor(tb.AbsoluteSize.X / 6.8))
+		end
+		tb:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+		fit()
 		b.Activated:Connect(function()
 			self.ctx.fx:play("click")
 			self:setBanner(bn.Id)
@@ -279,8 +287,8 @@ function GachaUI:_buildMain()
 	end)
 
 	-- むりょう・1回・10連
-	local function bigBtn(img: string, x: number, y: number, w: number, h: number): TextButton
-		local b = Style.artButton(stage, img, { Position = UDim2.fromScale(x, y), Size = UDim2.fromScale(w, h) })
+	local function bigBtn(img: string, x: number, y: number, w: number, h: number, back: Color3): TextButton
+		local b = Style.artButton(stage, img, { Position = UDim2.fromScale(x, y), Size = UDim2.fromScale(w, h) }, { back })
 		local pic = b:FindFirstChild("Pic") :: ImageLabel
 		pic.ScaleType = Enum.ScaleType.Stretch
 		return b
@@ -290,13 +298,13 @@ function GachaUI:_buildMain()
 		image(r, Art.Icon.coin, { Size = UDim2.fromScale(0.36, 1), ScaleType = Enum.ScaleType.Fit, ZIndex = 3 })
 		return txt(box(r, 0.38, 0.05, 0.62, 0.9, { ZIndex = 3 }), tostring(n), { Font = EN, TextColor3 = YELLOW, StrokeT = 3, ZIndex = 4, TextXAlignment = Enum.TextXAlignment.Left })
 	end
-	self.freeBtn = bigBtn(Art.UI.gacha.green, 0.63, 0.292, 0.35, 0.118)
+	self.freeBtn = bigBtn(Art.UI.gacha.green, 0.63, 0.292, 0.35, 0.118, rgb(35, 110, 65))
 	self.freeText = txt(box(self.freeBtn, 0.1, 0.17, 0.8, 0.62, { ZIndex = 2 }), "", { Font = JP, StrokeT = 3, ZIndex = 3 })
 	self.freeBtn.Activated:Connect(function()
 		self:pull("free")
 	end)
 	-- 10連 … いちばん 大きく 金色
-	self.tenBtn = bigBtn(Art.UI.gacha.gold, 0.625, 0.425, 0.36, 0.2)
+	self.tenBtn = bigBtn(Art.UI.gacha.gold, 0.625, 0.425, 0.36, 0.2, rgb(165, 120, 50))
 	txt(box(self.tenBtn, 0.11, 0.24, 0.45, 0.5, { ZIndex = 2 }), "10連引く", { Font = JP, StrokeT = 3.5, ZIndex = 3 })
 	self.tenCost = price(self.tenBtn, 0.59, 0.27, 0.32, 0.44, GachaConfig.Cost.Ten)
 	do
@@ -308,7 +316,7 @@ function GachaUI:_buildMain()
 	self.tenBtn.Activated:Connect(function()
 		self:pull("ten")
 	end)
-	self.oneBtn = bigBtn(Art.UI.gacha.blue, 0.665, 0.637, 0.28, 0.135)
+	self.oneBtn = bigBtn(Art.UI.gacha.blue, 0.665, 0.637, 0.28, 0.135, rgb(40, 85, 135))
 	txt(box(self.oneBtn, 0.12, 0.2, 0.42, 0.56, { ZIndex = 2 }), "1回引く", { Font = JP, StrokeT = 3, ZIndex = 3 })
 	price(self.oneBtn, 0.58, 0.23, 0.32, 0.5, GachaConfig.Cost.One)
 	self.oneBtn.Activated:Connect(function()
@@ -442,17 +450,19 @@ function GachaUI:open()
 	self.root.Visible = true
 	-- この 画面の 絵を さきに 読む（うしろの 読みこみの じゅん番を またない）
 	task.spawn(function()
-		local list: { any } = {}
+		local ic = Art.UI.ic
+		local list: { any } = { Art.UI.part.close, Art.UI.gacha.gold, Art.UI.gacha.blue, Art.UI.gacha.green, Art.UI.gacha.lab, Art.UI.gacha.rift, ic.odds, ic.book, ic.hist }
 		for _, bn in GachaConfig.Banners do
 			table.insert(list, LOOK[bn.Id].bg)
 			for _, id in bn.Pickup do
 				local it = GachaConfig.get(id)
-				table.insert(list, it and Art.Char[it.Ref])
+				if it then
+					table.insert(list, Art.Type[it.Ref])
+					table.insert(list, Art.Char[it.Ref])
+				end
 			end
 		end
-		pcall(function()
-			game:GetService("ContentProvider"):PreloadAsync(list)
-		end)
+		ArtLoad.fetch(list, 3)
 	end)
 	self.pickAt = os.clock()
 	self:setBanner(self.banner.Id, self.pick)
@@ -480,7 +490,7 @@ function GachaUI:_step()
 	local t = os.clock()
 	if self.root.Visible then
 		self.rays.Rotation = (t * 12) % 360
-		self.pickImg.Position = UDim2.fromScale(0.015, 0.015 + math.sin(t * 1.6) * 0.008)
+		self.pickImg.Position = UDim2.fromScale(-0.05, 0.015 + math.sin(t * 1.6) * 0.008)
 		-- 6びょうで ★5 を きりかえ
 		if t - (self.pickAt or t) > 6 and not (self.sub and self.sub.Visible) then
 			self.pickAt = t

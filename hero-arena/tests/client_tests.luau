@@ -1639,9 +1639,6 @@ try("art preload order", function()
 		assert(not at[id], "in both")
 	end
 	assert(table.find(rest, Art.Story.beast) and #rest < #list, "big art is not held")
-	local held = __req("ArtLoad").hold({ Art.UI.part.close })
-	assert(not held[1].Parent:IsA("CanvasGroup") and held[1].ImageTransparency > 0.99 and held[1].ImageTransparency < 1 and held[1].AbsoluteSize.X <= 8, "held art must never be seen")
-	held[1].Parent:Destroy()
 	local first, n = __req("ArtLoad").first(), 0
 	for id in first do
 		n += 1
@@ -1649,7 +1646,15 @@ try("art preload order", function()
 	end
 	assert(n > 15 and n < 60, "loading waits for too much: " .. n)
 	print("loading waits for " .. n .. " of " .. #list)
-	__req("ArtLoad").kick()
+	-- 見えない 絵を のこさない・なんども 入れなおさない
+	local got, t0 = {}, os.clock()
+	__req("ArtLoad").fetch({ Art.UI.part.close, Art.Type.oni }, 2, function(k) table.insert(got, k) end)
+	assert(got[#got] == 2, "fetch end")
+	assert(not __PG:FindFirstChild("HA_Keep"), "no hidden art")
+	local im = Instance.new("ImageLabel"); im.Image = Art.Type.oni; im.Parent = __PG
+	__req("ArtLoad").kick({ [Art.Type.oni] = true })
+	assert(im.Image == Art.Type.oni, "kick keeps the picture")
+	im:Destroy()
 end)
 task.wait(1)
 for _, m in logErr do

@@ -451,7 +451,7 @@ function UI:_buildMenu()
 	local m = new("Frame", { Name = "Menu", Size = UDim2.fromOffset(58, 64), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -18, 0, top - 10), BackgroundTransparency = 1 }, self.gui)
 	autoScale(m, 720, 0.6, 1)
 	self.menu = m
-	local pb = Style.artButton(m, Art.UI.part.phone, { Name = "PhoneBtn", Size = UDim2.fromOffset(76, 76), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, -2, 0, -3) })
+	local pb = Style.artButton(m, Art.UI.part.phone, { Name = "PhoneBtn", Size = UDim2.fromOffset(76, 76), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, -2, 0, -3) }, { Color3.fromRGB(120, 40, 200) })
 	-- おしらせの 赤い まる
 	local dot = new("Frame", { Name = "Dot", Size = UDim2.fromOffset(20, 20), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -14, 0, 14), BackgroundColor3 = RED, Visible = false, ZIndex = 3 }, pb)
 	corner(dot, 10)

@@ -1,7 +1,7 @@
 --!strict
--- UI の 絵の 読みこみ。ロード画面で まつのは ロビーで すぐ 見える 絵（first）だけ。
--- のこりは ロビーに 入った あと うしろで 読む。メモリから すてられない ように 小さな 点で もちつづける
--- ダウンロードした 絵は Roblox が 端末に 自動で 保存するので、2回目からは はやい
+-- UI の 絵の 読みこみ。ロード画面で まつのは ロビーで すぐ 見える 絵（first）だけ、のこりは うしろで 読む。
+-- 読むのは PreloadAsync だけ（見えない ImageLabel で もちつづけたり、読めるまで Image を 入れなおしたり すると、
+-- 新しい 絵が いつまでも 出なく なった）。ダウンロードした 絵は Roblox が 端末に 保存する
 local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 
@@ -11,10 +11,8 @@ local Art = require(Shared:WaitForChild("Art"))
 local player = Players.LocalPlayer
 local ArtLoad = {}
 
-local BATCH, LANES, TRIES = 8, 4, 3
-local KICK = 10 -- 出てこない 絵を よみなおす 間かく（秒）
+local BATCH, TRIES = 6, 4
 local FIRST_LIMIT = 8 -- ロード画面が 絵を まつ 長さ（秒）。1まい こわれて いても ここで すすむ
-local LIMIT = 40 -- うしろの 読みこみを あきらめる まで
 
 -- たまにしか 出ない 大きな 絵（ダウンロードだけ。もちつづけない＝スマホの メモリを まもる）
 local BIG = { Story = true, Gacha = true, tut = true, tutorial = true, loading = true }
@@ -44,18 +42,16 @@ function ArtLoad.list(): ({ string }, { string })
 	return keep, rest
 end
 
--- まだ 出て いない 絵を もういちど よませる
-function ArtLoad.kick(only: { [string]: boolean }?): number
+-- ダウンロードが おわった 絵なのに まだ 出て いない ところを、1回だけ 入れなおす
+function ArtLoad.kick(only: { [string]: boolean }): number
 	local n = 0
 	local pg = player:FindFirstChild("PlayerGui")
 	for _, d in pg and pg:GetDescendants() or {} do
-		if (d:IsA("ImageLabel") or d:IsA("ImageButton")) and d.Image ~= "" and not d.IsLoaded then
+		if (d:IsA("ImageLabel") or d:IsA("ImageButton")) and only[d.Image] and not d.IsLoaded then
 			local id = d.Image
-			if (only and only[id]) or (not only and d.Visible and d.AbsoluteSize.X > 0) then
-				d.Image = ""
-				d.Image = id
-				n += 1
-			end
+			d.Image = ""
+			d.Image = id
+			n += 1
 		end
 	end
 	return n
@@ -80,79 +76,52 @@ function ArtLoad.first(): { [string]: boolean }
 	return out
 end
 
--- もちつづける ための 絵：絵の すみ 8×8 だけを 8×8 で おく（絵の ほんとうの 細かさで 読まれる）。
--- 1つずつ ほぼ とうめい。まとめて けす CanvasGroup は 機種に よって きかず、大きな 絵が 見えて しまった
-local DOT = 8
-function ArtLoad.hold(ids: { string }): { ImageLabel }
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "HA_Keep"
-	gui.ResetOnSpawn = false
-	gui.IgnoreGuiInset = true
-	gui.DisplayOrder = -100
-	local out = {}
-	for _, id in ids do
-		local im = Instance.new("ImageLabel")
-		im.BackgroundTransparency = 1
-		im.BorderSizePixel = 0
-		im.Active = false
-		im.Size = UDim2.fromOffset(DOT, DOT)
-		im.ImageRectSize = Vector2.new(DOT, DOT)
-		im.ImageTransparency = 0.998 -- 1 に すると えがかれず、すてられて しまう
-		im.Image = id
-		im.Parent = gui
-		table.insert(out, im)
-	end
-	gui.Parent = player:WaitForChild("PlayerGui")
-	return out
-end
-
 local function progress(v: number)
 	player:SetAttribute("HA_Art", v)
 end
 
--- まだの 絵が なん枚か ／ kick … 読みなおす
-local function missing(labels: { ImageLabel }, kick: boolean?): number
-	local n = 0
-	for _, im in labels do
-		if not im.IsLoaded then
-			n += 1
-			if kick then
-				local id = im.Image
-				im.Image = ""
-				im.Image = id
-			end
-		end
-	end
-	return n
-end
-
--- たまにしか 出ない 絵：いくつかの 列に わけて ダウンロードだけ
-local function download(rest: { string })
-	local at = 1
-	for _ = 1, LANES do
+-- じゅんばんに 読む（lanes … どうじに なん列か）。each … 1まとまり おわる たび。おわるまで まつ
+function ArtLoad.fetch(list: { string }, lanes: number, each: ((number) -> ())?)
+	local at, open, done = 1, lanes, 0
+	for _ = 1, lanes do
 		task.spawn(function()
-			while at <= #rest do
+			while at <= #list do
 				local from = at
 				at += BATCH
-				local ids = table.move(rest, from, math.min(from + BATCH - 1, #rest), 1, {})
+				local ids = table.move(list, from, math.min(from + BATCH - 1, #list), 1, {})
+				local n = #ids
 				for try = 1, TRIES do
-					local bad: { [string]: boolean } = {}
-					pcall(function()
+					local good: { [string]: boolean }, bad: { string } = {}, {}
+					local ok = pcall(function()
 						ContentProvider:PreloadAsync(ids :: any, function(id: string, st: Enum.AssetFetchStatus)
-							bad[id] = st ~= Enum.AssetFetchStatus.Success or nil
+							if st == Enum.AssetFetchStatus.Success then
+								good[id] = true
+							else
+								table.insert(bad, id)
+							end
 						end)
 					end)
-					if next(bad) == nil then
+					if next(good) then
+						ArtLoad.kick(good)
+					end
+					if ok and #bad == 0 then
 						break
 					end
-					ids = {}
-					for id in bad do
-						table.insert(ids, id)
+					if #bad > 0 then
+						ids = bad
 					end
 					task.wait(try)
 				end
+				done += n
+				if each then
+					each(done)
+				end
 			end
+			open -= 1
 		end)
+	end
+	while open > 0 do
+		task.wait(0.05)
 	end
 end
 
@@ -164,34 +133,17 @@ function ArtLoad.run()
 		table.insert(need[id] and now or later, id)
 	end
 	progress(0)
-	-- 1) ロード画面の あいだ：すぐ 見える 絵だけ
-	local labels = ArtLoad.hold(now)
-	local t0, kicked = os.clock(), os.clock()
-	while true do
-		local kick = os.clock() - kicked > 3
-		if kick then
-			kicked = os.clock()
+	-- 1) ロード画面の あいだ：すぐ 見える 絵だけ（FIRST_LIMIT 秒で あきらめて すすむ。読みこみは つづく）
+	task.delay(FIRST_LIMIT, progress, 1)
+	ArtLoad.fetch(now, 4, function(done)
+		if player:GetAttribute("HA_Art") ~= 1 then
+			progress(done / math.max(1, #now))
 		end
-		local n = missing(labels, kick)
-		progress((#labels - n) / math.max(1, #labels))
-		if n == 0 or os.clock() - t0 > FIRST_LIMIT then
-			break
-		end
-		task.wait(0.1)
-	end
+	end)
 	progress(1)
-	-- 2) あそべる ように なってから うしろで のこり
-	for _, im in ArtLoad.hold(later) do
-		table.insert(labels, im)
-	end
-	t0 = os.clock()
-	while missing(labels) > 0 and os.clock() - t0 < LIMIT do
-		task.wait(KICK)
-		missing(labels, true)
-		ArtLoad.kick()
-	end
-	-- 3) さいごに 大きな 絵
-	download(rest)
+	-- 2) あそべる ように なってから のこり、さいごに 大きな 絵
+	ArtLoad.fetch(later, 3)
+	ArtLoad.fetch(rest, 2)
 end
 
 return ArtLoad

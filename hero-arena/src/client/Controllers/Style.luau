@@ -233,17 +233,37 @@ local function press(b: GuiButton)
 end
 
 -- 絵だけの ボタン（バツ・スマホなど）
-function Style.artButton(parent: Instance, img: string, props: { [string]: any }): TextButton
+-- back … 絵が まだ 出て いない ときの かわり { 色, 文字 }（ボタンが 消えて おせなく ならない ように）
+function Style.artButton(parent: Instance, img: string, props: { [string]: any }, back: { any }?): TextButton
 	local b = new("TextButton", { Text = "", BackgroundTransparency = 1, AutoButtonColor = false }, parent)
 	for k, v in props do
 		(b :: any)[k] = v
 	end
-	new("ImageLabel", { Name = "Pic", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Image = img, ScaleType = Enum.ScaleType.Fit, ZIndex = b.ZIndex }, b)
+	local pic = new("ImageLabel", { Name = "Pic", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Image = img, ScaleType = Enum.ScaleType.Fit, ZIndex = b.ZIndex }, b)
 	press(b)
+	if back then
+		task.delay(1.5, function()
+			local f: Frame? = nil
+			while b.Parent and not pic.IsLoaded do
+				if not f then
+					f = new("Frame", { Name = "Back", Size = UDim2.fromScale(0.9, 0.8), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = back[1], ZIndex = b.ZIndex - 1 }, b)
+					Style.corner(f :: any, 10)
+					Style.stroke(f :: any, 3)
+					if back[2] then
+						Style.label(f :: any, { Size = UDim2.fromScale(1, 1), Text = back[2], TextScaled = true })
+					end
+				end
+				task.wait(0.5)
+			end
+			if f then
+				f:Destroy()
+			end
+		end)
+	end
 	return b
 end
 function Style.closeButton(parent: Instance, props: { [string]: any }): TextButton
-	return Style.artButton(parent, Art.UI.part.close, props)
+	return Style.artButton(parent, Art.UI.part.close, props, { Style.RED, "×" })
 end
 
 -- 1まいの 絵を 角・辺・まん中に 切って はる（角は つぶれず、辺だけ のびる）
