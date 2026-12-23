@@ -730,6 +730,10 @@ do
 	local EV = require(Shared.Config.EventConfig)
 	local DS = require(Services.DataService)
 	local FS = require(Services.FarmService)
+	local was = EV.Enabled
+	EV.Enabled = false
+	check("events off", not EV.weekend(1798300000 + 86400 * 2) and EV.newYear(1798729200 + 3600) == nil and EV.coinMul(1798300000) == 1 and EV.claim(DS.defaultProfile(), 1798729200 + 3600) == nil)
+	EV.Enabled = true
 	local function jst(y, m, d, h) return DateTime.fromUniversalTime(y, m, d, h or 0).UnixTimestamp - 9 * 3600 end
 	check("weekend starts sat 0:00", not EV.weekend(jst(2027, 1, 2) - 1) and EV.weekend(jst(2027, 1, 2)))
 	check("weekend ends mon 0:00", EV.weekend(jst(2027, 1, 4) - 1) and not EV.weekend(jst(2027, 1, 4)))
@@ -777,6 +781,7 @@ do
 	end)
 	EV.clock = old
 	check("farm weekend ran", ok, e)
+	EV.Enabled = was
 end
 
 -- ログインボーナス・今日のミッション

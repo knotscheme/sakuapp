@@ -15,7 +15,7 @@ local BATCH, TRIES = 6, 4
 local FIRST_LIMIT = 8 -- ロード画面が 絵を まつ 長さ（秒）。1まい こわれて いても ここで すすむ
 
 -- たまにしか 出ない 大きな 絵（ダウンロードだけ。もちつづけない＝スマホの メモリを まもる）
-local BIG = { Story = true, Gacha = true, tut = true, tutorial = true, loading = true, op = true }
+local BIG = { Event = true, Story = true, Gacha = true, tut = true, tutorial = true, loading = true, op = true }
 
 -- keep … もちつづける 絵（大事な じゅん） ／ rest … ダウンロードだけ
 function ArtLoad.list(): ({ string }, { string })

@@ -4,6 +4,7 @@
 local TweenService = game:GetService("TweenService")
 local Theme = require(script.Parent:WaitForChild("FxTheme"))
 local task = Theme.task -- 進化アバターの 色を ひきつぐ task
+local os, TweenInfo = Theme.os, Theme.TweenInfo -- スローに あわせる
 -- かたづけ係：Debris は 1000こを こえると 古い ものから 消して しまう（派手な 奥義が とちゅうで 欠ける）ので つかわない
 local Debris = {}
 function Debris:AddItem(x: Instance, t: number)
@@ -32,7 +33,7 @@ end
 -- crowd … いま どれくらい 部品が 出ているか（おおよそ）。こんで いる ときは のこす 長さと 細かさを へらす（スマホで おもく しない）
 local crowd, crowdAt = 0, 0
 local function busy(): number
-	local now = os.clock()
+	local now = Theme.real()
 	crowd *= math.exp(-(now - crowdAt) / 0.5)
 	crowdAt = now
 	return math.clamp((crowd - 220) / 380, 0, 1) -- 0 すいている 〜 1 こんでいる
@@ -103,6 +104,7 @@ local function emit(at: Vector3, opts: { [string]: any }, n: number)
 	em.RotSpeed = NumberRange.new(-200, 200)
 	em.Rate = 0
 	em.ZOffset = 1
+	em.TimeScale = 1 / math.max(1, Theme.scale())
 	em.Parent = p
 	em:Emit(n)
 	Debris:AddItem(p, 2)
@@ -480,6 +482,7 @@ function MoveFX.ultAura(model: Model?, color: Color3, t: number)
 	pe.SpreadAngle = Vector2.new(25, 25)
 	pe.EmissionDirection = Enum.NormalId.Top
 	pe.Rate = 140
+	pe.TimeScale = 1 / math.max(1, Theme.scale())
 	pe.LockedToPart = true
 	pe.Parent = root
 	task.delay(t, function()
@@ -1319,7 +1322,7 @@ local function limbTrail(model: Model?, limb: string, half: number, tip: Vector3
 	tr.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.1) })
 	tr.LightEmission = 1
 	life *= 2.2 -- 軌跡を 長めに のこす
-	tr.Lifetime = life
+	tr.Lifetime = life * Theme.scale()
 	tr.MinLength = 0.05
 	tr.FaceCamera = false
 	-- ふりかぶりでは 出さない（ふる しゅんかんから）

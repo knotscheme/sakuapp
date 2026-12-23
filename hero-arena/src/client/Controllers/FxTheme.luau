@@ -168,23 +168,57 @@ function Theme.with(name: string?, fn: (...any) -> ...any, ...: any): ...any
 	return table.unpack(r, 2, r.n)
 end
 
--- いまの テーマを ひきつぐ task
+-- スロー：わざの 演出を まるごと k 倍 ゆっくり（task・Tween・時計・つぶが そろって おそく なる）
+local slow: { [thread]: number } = setmetatable({}, { __mode = "k" }) :: any
+Theme.real = os.clock
+function Theme.scale(): number
+	return slow[coroutine.running()] or 1
+end
+function Theme.timed(k: number, fn: (...any) -> ...any, ...: any): ...any
+	local co = coroutine.running()
+	local old = slow[co]
+	slow[co] = k
+	local r = table.pack(pcall(fn, ...))
+	slow[co] = old :: any
+	if not r[1] then
+		error(r[2], 0)
+	end
+	return table.unpack(r, 2, r.n)
+end
+-- エフェクトの 中では os / TweenInfo の かわりに これを つかう
+Theme.os = {
+	clock = function(): number
+		return os.clock() / Theme.scale()
+	end,
+}
+Theme.TweenInfo = {
+	new = function(t: number?, s: any, d: any, n: number?, rev: boolean?, wait_: number?): TweenInfo
+		local k = Theme.scale()
+		return TweenInfo.new((t or 1) * k, s or Enum.EasingStyle.Quad, d or Enum.EasingDirection.Out, n or 0, rev or false, (wait_ or 0) * k)
+	end,
+}
+
+-- いまの テーマと スローを ひきつぐ task
 local function carry(fn: any): any
 	local n = Theme.now()
-	if not n or typeof(fn) ~= "function" then
+	local k = Theme.scale()
+	if (not n and k == 1) or typeof(fn) ~= "function" then
 		return fn
 	end
 	return function(...)
-		cur[coroutine.running()] = n
+		local co = coroutine.running()
+		cur[co] = n :: any
+		slow[co] = if k ~= 1 then k else nil :: any
 		fn(...)
 		-- task の コルーチンは つかいまわされる ことが あるので かならず けす
-		cur[coroutine.running()] = nil :: any
+		cur[co] = nil :: any
+		slow[co] = nil :: any
 	end
 end
 Theme.bind = carry
 Theme.task = {
 	delay = function(t: number, fn: any, ...: any): thread
-		return task.delay(t, carry(fn), ...)
+		return task.delay(t * Theme.scale(), carry(fn), ...)
 	end,
 	spawn = function(fn: any, ...: any): thread
 		return task.spawn(carry(fn), ...)
@@ -192,7 +226,10 @@ Theme.task = {
 	defer = function(fn: any, ...: any): thread
 		return task.defer(carry(fn), ...)
 	end,
-	wait = task.wait,
+	wait = function(t: number?): number
+		local k = Theme.scale()
+		return task.wait((t or 0) * k) / k
+	end,
 	cancel = task.cancel,
 }
 

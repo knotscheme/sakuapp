@@ -2,6 +2,7 @@
 -- よこから 見る カメラ。しあい中は 全員が 入るように 自動で ズーム。
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 
 local player = Players.LocalPlayer
 
@@ -23,6 +24,7 @@ function Cam.new(ctx: any)
 	RunService:BindToRenderStep("HA_Camera", Enum.RenderPriority.Camera.Value + 1, function(dt)
 		self:_step(dt)
 	end)
+	self:_input()
 	return self
 end
 
@@ -93,9 +95,67 @@ local YAW, SWAY, PITCH, ORBIT = 17, 7, 13, 12
 function Cam:set3D(on: boolean)
 	self.is3D = on
 	self.yaw = nil
+	self.userYaw, self.userPitch = nil, nil
 	if not on then
 		self:_backBack()
 	end
+end
+
+-- 自分で まわす（3D の とき だけ）：画面の あいて いる ところを ドラッグ。PC は ホイールの ボタンを おしながら 動かす
+--  絵が 指に ついて くる 向き。まわりこめるのは 正面から 左右 65度まで（うらから 見ると 左右の 操作が ぎゃくに なる）
+--  2回 つづけて ポンと さわると もとの 角度に もどる
+local TURN, TILT = 65, { 3, 40 }
+function Cam:drag(dx: number, dy: number)
+	if not self.is3D or self.show then
+		return
+	end
+	self.userYaw = math.clamp((self.userYaw or self.yaw or YAW) + dx * 0.25, -TURN, TURN)
+	self.userPitch = math.clamp((self.userPitch or PITCH) - dy * 0.15, TILT[1], TILT[2])
+	self.dragT = os.clock()
+end
+
+function Cam:dragReset()
+	self.userYaw, self.userPitch = nil, nil
+end
+
+function Cam:_input()
+	local held: InputObject? = nil
+	local last, from, tapAt, tapPos = Vector3.zero, Vector3.zero, -9, Vector3.zero
+	UserInputService.InputBegan:Connect(function(io, gp)
+		if gp or held or not self.is3D then
+			return
+		end
+		if io.UserInputType == Enum.UserInputType.Touch then
+			-- 左下は 移動の スティック
+			local vp = workspace.CurrentCamera.ViewportSize
+			if io.Position.X < vp.X * 0.42 and io.Position.Y > vp.Y * 0.3 then
+				return
+			end
+		elseif io.UserInputType ~= Enum.UserInputType.MouseButton3 then
+			return
+		end
+		held, last, from = io, io.Position, io.Position
+	end)
+	UserInputService.InputChanged:Connect(function(io)
+		local h = held
+		if h and (io == h or h.UserInputType == Enum.UserInputType.MouseButton3 and io.UserInputType == Enum.UserInputType.MouseMovement) then
+			local d = io.Position - last
+			last = io.Position
+			self:drag(d.X, d.Y)
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(io)
+		if io ~= held then
+			return
+		end
+		held = nil
+		if (io.Position - from).Magnitude < 12 then
+			if os.clock() - tapAt < 0.35 and (io.Position - tapPos).Magnitude < 60 then
+				self:dragReset()
+			end
+			tapAt, tapPos = os.clock(), io.Position
+		end
+	end)
 end
 
 -- 背景の 絵を もとの いち・大きさへ
@@ -229,7 +289,8 @@ function Cam:_step(dt: number)
 		end
 		-- ステージの まんなかに すこしだけ よせる
 		mid = mid:Lerp(Vector3.new(c.X, c.Y + 6, 0), 0.08)
-		target = Vector3.new(mid.X, mid.Y + 3, c.Z)
+		-- 下の ％カードに 足もとが かくれない ように、キャラを 画面の まん中より 少し 上に うつす
+		target = Vector3.new(mid.X, mid.Y + 3 - dist * 0.08, c.Z)
 	else
 		dist = 25
 		target = Vector3.new(mid.X, mid.Y + 4, c.Z)
@@ -255,15 +316,21 @@ function Cam:_step(dt: number)
 		if fm and now < (self.focusUntil or 0) and not self.ctx.fx.shakeOff then
 			yw += ORBIT
 		end
-		self.yaw = self.yaw and self.yaw + (yw - self.yaw) * (1 - math.exp(-1.6 * dt)) or yw
-		local ry, rx = math.rad(self.yaw), math.rad(PITCH)
+		-- 自分で まわした 角度は その まま のこる
+		yw = self.userYaw or yw
+		local turning = now - (self.dragT or -9) < 1
+		local rate = 1 - math.exp((turning and -20 or self.userYaw and -8 or -1.6) * dt)
+		self.yaw = self.yaw and self.yaw + (yw - self.yaw) * rate or yw
+		self.pitch = self.pitch or PITCH
+		self.pitch += ((self.userPitch or PITCH) - self.pitch) * rate
+		local ry, rx = math.rad(self.yaw), math.rad(self.pitch)
 		local off = Vector3.new(math.sin(ry) * math.cos(rx), math.sin(rx), math.cos(ry) * math.cos(rx)) * dist * 1.02
 		want = CFrame.lookAt(target + off, target)
 	end
 	if not self.cur then
 		self.cur = want
 	else
-		local k = 1 - math.exp(-6 * dt)
+		local k = 1 - math.exp((self.is3D and now - (self.dragT or -9) < 0.4 and -18 or -6) * dt)
 		self.cur = (self.cur :: CFrame):Lerp(want, k)
 	end
 	-- ホームでは ゆれを ごく 小さく（ほかの 人の わざで よわない ように）

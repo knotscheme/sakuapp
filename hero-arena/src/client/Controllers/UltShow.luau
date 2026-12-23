@@ -5,6 +5,7 @@
 local TweenService = game:GetService("TweenService")
 local Theme = require(script.Parent:WaitForChild("FxTheme"))
 local task = Theme.task -- 進化アバターの 色を ひきつぐ task
+local os, TweenInfo = Theme.os, Theme.TweenInfo -- スローに あわせる
 -- かたづけ係：Debris は 1000こを こえると 古い ものから 消して しまう（派手な 奥義が とちゅうで 欠ける）ので つかわない
 local Debris = {}
 function Debris:AddItem(x: Instance, t: number)

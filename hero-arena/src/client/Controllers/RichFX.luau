@@ -4,6 +4,7 @@
 local TweenService = game:GetService("TweenService")
 local Theme = require(script.Parent:WaitForChild("FxTheme"))
 local task = Theme.task -- 進化アバターの 色を ひきつぐ task
+local os, TweenInfo = Theme.os, Theme.TweenInfo -- スローに あわせる
 local RunService = game:GetService("RunService")
 -- かたづけ係：Debris は 1000こを こえると 古い ものから 消して しまう（派手な 奥義が とちゅうで 欠ける）ので つかわない
 local Debris = {}
@@ -187,7 +188,8 @@ local function firePuff(at: Vector3, v: Vector3, w: number, heat: number, t: num
 		poolFolder = pf
 		pool = {}
 	end
-	local key = heat .. "/" .. wi .. (Theme.now() or "")
+	local slowK = Theme.scale()
+	local key = heat .. "/" .. wi .. (Theme.now() or "") .. (if slowK > 1.01 then "s" .. slowK else "")
 	local slot = pool[key]
 	if not slot then
 		slot = { at = 0, list = {} }
@@ -216,6 +218,7 @@ local function firePuff(at: Vector3, v: Vector3, w: number, heat: number, t: num
 		em.Drag = 2.4
 		em.Acceleration = V(0, 9, 0) -- 上へ ゆらゆら のぼる
 		em.Rate = 0
+		em.TimeScale = 1 / math.max(1, slowK)
 		em.Parent = p
 		slot.list[slot.at] = em
 	end
@@ -840,7 +843,7 @@ local function gooArm(m: Model?, side: string, dur: number, st: number, act: num
 	end
 	step()
 	if (arms[id] :: any) == stop then
-		conn = RunService.RenderStepped:Connect(step)
+		conn = RunService.RenderStepped:Connect(Theme.bind(step))
 	end
 end
 RichFX.gooArm = gooArm

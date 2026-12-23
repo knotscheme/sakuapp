@@ -9,6 +9,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Mutation: any = require(Shared:WaitForChild("Mutation"))
 local Theme = require(script.Parent:WaitForChild("FxTheme"))
 local task = Theme.task
+local os, TweenInfo = Theme.os, Theme.TweenInfo -- スローに あわせる
 local MoveFX: any = require(script.Parent:WaitForChild("MoveFX"))
 local _ = require(script.Parent:WaitForChild("RichFX"))
 local H, K = MoveFX._h, MoveFX._r
@@ -180,7 +181,7 @@ local function grab(m: Model?, dur: number)
 	if not m or not mut or not hand or not set then
 		return
 	end
-	local till = os.clock() + dur
+	local till = Theme.real() + dur * Theme.scale() -- スローの ちがう わざが つづいても ずれない 本当の 時こく
 	local h = held[m]
 	if h and (not h.parts[1] or not h.parts[1].Parent) then
 		release(m)
@@ -222,9 +223,9 @@ local function grab(m: Model?, dur: number)
 		if now ~= h then
 			return
 		end
-		local left = h.till - os.clock()
+		local left = h.till - Theme.real()
 		if left > 0.02 then
-			task.delay(left, check)
+			task.delay(left / Theme.scale(), check)
 		else
 			release(m :: Model)
 		end

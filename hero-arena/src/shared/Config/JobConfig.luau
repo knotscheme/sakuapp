@@ -27,6 +27,8 @@ export type Move = {
 	Hits: number?, -- れんぞくヒット（奥義）：Active の あいだに この回数 あてる。さいごの 1発で 吹っとばす
 	HitDmg: number?, -- れんぞくヒットの 1発ぶんの ダメージ
 	Fx: string,
+	T: number?, -- スロー：何倍 ゆっくりか（JobConfig.Slow）
+	Raw: any, -- スローに する まえの わざ
 }
 
 export type Job = {
@@ -579,5 +581,44 @@ for _, j in JobConfig.List do
 			end
 		end
 	end
+end
+
+-- スロー：強（強ボタン・タメ・スマッシュ）は 少し、奥義は はっきり ゆっくり。何が おきたか 見える ように
+--  ふりかぶり・当たり・すき・とびどうぐ・急降下を まるごと のばす。通常攻撃と 上＋強（復帰）は そのまま
+--  T … 何倍 ゆっくりか、Raw … もとの 時間（エフェクトは これを T 倍で ながす）
+JobConfig.Slow = { Strong = 1.3, Ult = 1.6, Hit = 1.3 }
+-- chain … つぎの だんが ある わざ：すきは のばさない（連打の 2発目が とどく ように）
+local function slowDown(mv: any, k: number, chain: boolean?)
+	if not mv or mv.T then
+		return
+	end
+	mv.Raw = table.clone(mv)
+	mv.T = k
+	mv.Startup *= k
+	mv.Active *= k
+	if not chain then
+		mv.Recovery *= k
+	end
+	if mv.Proj then
+		mv.Proj = table.clone(mv.Proj)
+		mv.Proj.Speed /= k
+		mv.Proj.Life *= k
+	end
+	if mv.Dive then
+		mv.Dive /= k
+	end
+end
+for _, j in JobConfig.List do
+	for _, key in { "special", "special2", "special3", "side", "charge", "downSp" } do
+		slowDown(JobConfig.move(j.Id, key), JobConfig.Slow.Strong, JobConfig.Chain.Next[key] ~= nil)
+	end
+	-- 2・3だんめは 半歩 ふみこむ（ゆっくりに なった ぶん とんだ 相手にも とどく）
+	for _, key in { "special2", "special3" } do
+		local mv = (j.Moves :: any)[key]
+		if mv and not mv.Proj and not mv.SelfVel and not mv.PullTo then
+			mv.Lunge = (mv.Lunge or 0) + 5
+		end
+	end
+	slowDown((j.Moves :: any).ult, JobConfig.Slow.Ult)
 end
 return JobConfig

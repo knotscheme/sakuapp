@@ -212,7 +212,6 @@ local Art = {
 			dna = "rbxassetid://136021284089482",
 			flag = "rbxassetid://85179113014627",
 			gift = "rbxassetid://133700758182521",
-			otoshi = "rbxassetid://116975302890474", -- お年玉
 			coins = "rbxassetid://74094377632163",
 			lock = "rbxassetid://106939793269432",
 			star2 = "rbxassetid://109217120770122",
@@ -335,6 +334,18 @@ Art.PassBg = "rbxassetid://104395183685194"
 Art.SkinFace = { moon = "rbxassetid://111072281617147" } -- 顔アイコン（まる）
 Art.Skin = { moon = "rbxassetid://136850333484091", moong = "rbxassetid://86261200327125" }
 -- 進化アバターの イラスト（タイプ → 絵）。まだ ない タイプは ふつうの 絵の まま
+-- 期間イベント（お正月・週末）
+Art.Event = {
+	otoshi = "rbxassetid://114816830896128",
+	plate = "rbxassetid://131427107891493",
+	week = "rbxassetid://135295977688610",
+	bg = "rbxassetid://129465459798053",
+	kado = "rbxassetid://121768641637207",
+	kagami = "rbxassetid://129002795259041",
+	shime = "rbxassetid://99268991498289",
+	lantern = "rbxassetid://111917042874804",
+	board = "rbxassetid://126460281070612",
+}
 Art.Evo = {
 	galaxy = "rbxassetid://124021506111156",
 	oni = "rbxassetid://75752421471471",

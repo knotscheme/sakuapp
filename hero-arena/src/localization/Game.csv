@@ -71,6 +71,9 @@ Pulls are counted separately for each gacha."
 ,1体で %d〜%dコイン（王冠つきは +%d）,,,%d–%d coins each (crowned: +%d),%d–%d monedas cada uno (con corona: +%d),%d–%d moedas cada (com coroa: +%d),%d–%d koin per slime (bermahkota: +%d),한 마리당 %d~%d코인 (왕관: +%d),每隻%d～%d金幣（戴王冠 +%d）,每只%d～%d金币（戴王冠 +%d）,ตัวละ %d–%d เหรียญ (มีมงกุฎ +%d),%d–%d pièces chacun (couronné : +%d),je %d–%d Münzen (mit Krone: +%d),%d–%d монет за каждого (с короной: +%d),Her biri %d–%d altın (taçlı: +%d)
 ,1回引く,,,Pull x1,Tirar x1,Girar x1,Tarik x1,1회 뽑기,抽1次,抽1次,สุ่ม x1,Tirer x1,x1 ziehen,Крутить x1,x1 çek
 ,1日1回 無料で引く！,,,Free pull once a day!,¡Tirada gratis diaria!,Giro grátis diário!,Tarikan gratis harian!,하루 1회 무료 뽑기!,每天免費抽1次！,每天免费抽1次！,สุ่มฟรีวันละครั้ง!,Tirage gratuit quotidien !,Täglicher Gratis-Zug!,Бесплатная крутка раз в день!,Günlük ücretsiz çekiliş!
+,1月%d日,,,Jan %d,%d ene,%d jan,%d Jan,1월 %d일,1月%d日,1月%d日,%d ม.ค.,%d janv.,%d. Jan.,%d января,%d Ocak
+,1月1日〜3日は、毎日1回お年玉がもらえるよ,,,"From Jan 1 to 3, get a New Year gift once a day","Del 1 al 3 de enero, recibe un regalo de Año Nuevo al día","De 1 a 3 de janeiro, ganhe um presente de Ano Novo por dia","Tanggal 1-3 Januari, dapat hadiah Tahun Baru sekali sehari",1월 1일~3일에는 매일 1번 세뱃돈을 받을 수 있어요,1月1日〜3日，每天可以領取1次紅包,1月1日〜3日，每天可以领取1次红包,1-3 ม.ค. รับของขวัญปีใหม่ได้วันละ 1 ครั้ง,"Du 1er au 3 janvier, un cadeau du Nouvel An chaque jour",Vom 1. bis 3. Januar gibt es täglich ein Neujahrsgeschenk,С 1 по 3 января получай новогодний подарок раз в день,1-3 Ocak arası her gün bir yeni yıl hediyesi al
+,1月1日から,,,From Jan 1,Desde el 1 ene,A partir de 1 jan,Mulai 1 Jan,1월 1일부터,1月1日開始,1月1日开始,เริ่ม 1 ม.ค.,Dès le 1er janv.,Ab 1. Jan.,С 1 января,1 Ocak'tan itibaren
 ,2人,,,2 players,,,,,,,,,,,
 ,2対2,,,2 vs 2,2 contra 2,2 contra 2,2 lawan 2,2대2,2對2,2对2,2 ต่อ 2,2 contre 2,2 gegen 2,2 на 2,2'ye 2
 ,2対2！ 味方には攻撃が当たらないよ,,,2 vs 2! Your attacks don't hit your teammate,¡2 contra 2! Tus golpes no afectan a tu aliado,2 contra 2! Seus golpes não atingem o aliado,2 lawan 2! Seranganmu tidak mengenai teman,2대2! 아군에게는 공격이 맞지 않아요,2對2！攻擊不會打中隊友,2对2！攻击不会打中队友,2 ต่อ 2! การโจมตีไม่โดนเพื่อนร่วมทีม,2 contre 2 ! Tes coups ne touchent pas ton allié,2 gegen 2! Deine Angriffe treffen Verbündete nicht,2 на 2! Твои атаки не задевают союзника,2'ye 2! Saldırıların takım arkadaşına vurmaz
@@ -313,6 +316,9 @@ Boş"
 ,おれはもう門番じゃない。仲間を守る岩だ！,,,I'm no gatekeeper now. I'm the rock that protects my friends!,,,,,,,,,,,
 ,おれは門番。ずっとここを守ってきた…何のために？,,,I am the gatekeeper. I've always guarded this place… but why?,,,,,,,,,,,
 ,お住まいの地域では使えない機能です,,,Not available in your region,No disponible en tu región,Indisponível na sua região,Tidak tersedia di wilayahmu,거주 지역에서 사용할 수 없습니다,你所在的地區無法使用此功能,你所在的地区无法使用此功能,ใช้ไม่ได้ในพื้นที่ของคุณ,Indisponible dans ta région,In deiner Region nicht verfügbar,Недоступно в вашем регионе,Bölgende kullanılamaz
+,お年玉,,,New Year gift,Regalo,Presente,Hadiah,세뱃돈,紅包,红包,ของขวัญปีใหม่,Cadeau,Geschenk,Подарок,Hediye
+,お正月まで%d日,,,New Year in %d days,Año Nuevo en %d días,Ano Novo em %d dias,Tahun Baru %d hari lagi,새해까지 %d일,距離新年%d天,距离新年%d天,อีก %d วันถึงปีใหม่,Nouvel An dans %d j,Neujahr in %d Tagen,До Нового года: %d дн.,Yeni yıla %d gün
+,お正月イベント,,,New Year event,Evento de Año Nuevo,Evento de Ano Novo,Event Tahun Baru,새해 이벤트,新年活動,新年活动,กิจกรรมปีใหม่,Événement du Nouvel An,Neujahrs-Event,Новогоднее событие,Yeni Yıl etkinliği
 ,かかってこい,,,Bring it on,,,,,,,,,,,
 ,かせいだ合計,,,Total earned,Total ganado,Total ganho,Total didapat,번 합계,累計賺取,累计赚取,รวมที่ได้,Total gagné,Gesamt verdient,Всего заработано,Toplam kazanç
 ,かちあげ,,,Club Uppercut,Club Uppercut,Club Uppercut,Club Uppercut,쳐올리기,上挑擊,上挑击,งัดขึ้นฟ้า,Club Uppercut,Club Uppercut,Подброс палицей,Club Uppercut
@@ -488,6 +494,7 @@ Lobiye dönersin"
 ,まき戻し計画,,,The Rewind Plan,,,,,,,,,,,
 ,まずは ここ！,,,Start here!,¡Empieza aquí!,Comece aqui!,Mulai di sini!,여기부터!,從這裡開始！,从这里开始！,เริ่มที่นี่!,Commence ici !,Hier starten!,Начните здесь!,Buradan başla!
 ,また明日,,,See you tomorrow,Hasta mañana,Até amanhã,Sampai besok,내일 또 만나요,明天見,明天见,แล้วเจอกันพรุ่งนี้,À demain,Bis morgen,До завтра,Yarın görüşürüz
+,また来年,,,See you next year,Hasta el próximo año,Até o ano que vem,Sampai tahun depan,내년에 또 만나요,明年見,明年见,เจอกันปีหน้า,À l'année prochaine,Bis nächstes Jahr,До следующего года,Gelecek yıl görüşürüz
 ,まだ,,,Locked,Bloqueado,Bloqueado,Terkunci,잠김,未解鎖,未解锁,ยังไม่ปลดล็อก,Verrouillé,Gesperrt,Закрыто,Kilitli
 ,まだだれもいないよ。1位を目指そう！,,,No one yet. Go for #1!,,,,,,,,,,,
 ,まだ今日の報酬が残っているよ,,,You still have rewarded runs today,Aún te quedan premios hoy,Você ainda tem prêmios hoje,Hadiah hari ini masih ada,오늘 보상이 아직 남아 있어요,今天的獎勵次數還有剩,今天的奖励次数还有剩,วันนี้ยังมีรางวัลเหลืออยู่,Il te reste des récompenses aujourd'hui,Du hast heute noch Belohnungen übrig,На сегодня ещё есть награды,Bugün hâlâ ödül hakkın var
@@ -557,6 +564,8 @@ Lobiye dönersin"
 ,アブソリュート・ゼロ,,,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero,Absolute Zero
 ,アワー アッパー,,,Hour Upper,Hour Upper,Hour Upper,Hour Upper,아워 어퍼,時針上擊,时针上击,อาวร์อัปเปอร์,Hour Upper,Hour Upper,Часовой апперкот,Hour Upper
 ,アースクエイク,,,Earthquake,Earthquake,Earthquake,Earthquake,Earthquake,Earthquake,Earthquake,Earthquake,Earthquake,Earthquake,Earthquake,Earthquake
+,イベントの見た目を元に戻しました,,,Event preview is off,Event preview is off,Event preview is off,Event preview is off,이벤트 모습을 되돌렸어요,已關閉活動預覽,已关闭活动预览,ปิดตัวอย่างกิจกรรมแล้ว,Event preview is off,Event preview is off,Предпросмотр выключен,Event preview is off
+,イベントの見た目を試しています,,,Previewing the event look,Previewing the event look,Previewing the event look,Previewing the event look,이벤트 모습을 시험 중,正在預覽活動外觀,正在预览活动外观,กำลังดูตัวอย่างกิจกรรม,Previewing the event look,Previewing the event look,Предпросмотр события,Previewing the event look
 ,インフェルノ,,,Inferno,Inferno,Inferno,Inferno,Inferno,Inferno,Inferno,Inferno,Inferno,Inferno,Inferno,Inferno
 ,ウィンド兵,,,Wind Trooper,Soldado Wind,Soldado Wind,Prajurit Wind,Wind 병사,Wind兵,Wind兵,ทหาร Wind,Soldat Wind,Wind-Soldat,Солдат Wind,Wind Askeri
 ,ウインド,,,Wind,Wind,Wind,Wind,Wind,Wind,Wind,Wind,Wind,Wind,Wind,Wind
@@ -679,6 +688,7 @@ Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,コイン 100,,,100 coins,,,,,,,,,,,
 ,コイン 20,,,20 coins,,,,,,,,,,,
 ,コイン 40,,,40 coins,,,,,,,,,,,
+,コイン2倍,,,2x Coins,Monedas x2,Moedas x2,Koin 2x,코인 2배,金幣2倍,金币2倍,เหรียญ x2,Pièces x2,Münzen x2,Монеты x2,2x para
 ,コインかせぎ,,,Coin Rush,A por monedas,Hora das moedas,Kumpulkan koin,코인 벌기,賺金幣,赚金币,ล่าเหรียญ,Chasse aux pièces,Münzjagd,Фарм монет,Altın avı
 ,コインかせぎ・4人まで,,,Coin farming · up to 4,Monedas · hasta 4,Moedas · até 4,Koin · hingga 4,코인 벌기 · 최대 4명,賺金幣・最多4人,赚金币・最多4人,ล่าเหรียญ · สูงสุด 4 คน,Pièces · jusqu'à 4,Münzen · bis zu 4,Монеты · до 4,Altın · en fazla 4
 ,コインかせぎ！,,,Coin Rush!,¡A por monedas!,Hora das moedas!,Kumpulkan koin!,코인 벌기!,賺金幣！,赚金币！,ล่าเหรียญ!,Chasse aux pièces !,Münzjagd!,Фарм монет!,Altın avı!
@@ -953,6 +963,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ボルト兵,,,Volt Trooper,Soldado Volt,Soldado Volt,Prajurit Volt,Volt 병사,Volt兵,Volt兵,ทหาร Volt,Soldat Volt,Volt-Soldat,Солдат Volt,Volt Askeri
 ,ボルト編,,,Volt Chapter,,,,,,,,,,,
 ,ポップ,,,Pop,Pop,Pop,Pop,Pop,Pop,Pop,Pop,Pop,Pop,Pop,Pop
+,マウスのホイールを押しながら動かすと、カメラが回せるよ,,,Hold the mouse wheel and move to turn the camera,Hold the mouse wheel and move to turn the camera,Hold the mouse wheel and move to turn the camera,Hold the mouse wheel and move to turn the camera,마우스 휠을 누른 채 움직이면 카메라를 돌릴 수 있어요,按住滑鼠滾輪並移動可以轉動鏡頭,按住鼠标滚轮并移动可以转动镜头,กดล้อเมาส์ค้างแล้วขยับเพื่อหมุนกล้อง,Hold the mouse wheel and move to turn the camera,Hold the mouse wheel and move to turn the camera,"Зажми колесо мыши и двигай, чтобы повернуть камеру",Hold the mouse wheel and move to turn the camera
 ,マグネ,,,Magne,Magne,Magne,Magne,Magne,Magne,Magne,Magne,Magne,Magne,Magne,Magne
 ,マグネアッパー,,,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper,Magne Upper
 ,マグネキック,,,Magne Kick,Magne Kick,Magne Kick,Magne Kick,Magne Kick,Magne Kick,Magne Kick,Magne Kick,Magne Kick,Magne Kick,Magne Kick,Magne Kick
@@ -1165,6 +1176,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,回転クロー,,,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw
 ,図鑑,,,Collection,Colección,Coleção,Koleksi,도감,圖鑑,图鉴,สมุดภาพ,Collection,Sammlung,Коллекция,Koleksiyon
 ,図鑑  %d / %d,,,Collection  %d / %d,Colección  %d / %d,Coleção  %d / %d,Koleksi  %d / %d,도감  %d / %d,圖鑑  %d / %d,图鉴  %d / %d,สมุดภาพ  %d / %d,Collection  %d / %d,Sammlung  %d / %d,Коллекция  %d / %d,Koleksiyon  %d / %d
+,土日は、試合・レイド・スライムのコインが2倍！,,,"On weekends, matches, raids and slime rush give 2x coins!","¡Los fines de semana, combates, raids y slimes dan el doble de monedas!","Nos fins de semana, partidas, raides e slimes dão o dobro de moedas!","Di akhir pekan, koin dari match, raid, dan slime jadi 2x!",주말에는 시합・레이드・슬라임 코인이 2배!,週末的對戰、突襲、史萊姆金幣都是2倍！,周末的对战、突袭、史莱姆金币都是2倍！,เสาร์อาทิตย์ รับเหรียญ x2 จากการแข่ง เรด และสไลม์!,"Le week-end, matchs, raids et slimes donnent 2x plus de pièces !","Am Wochenende geben Kämpfe, Raids und Slimes doppelte Münzen!","В выходные матчи, рейды и слаймы дают вдвое больше монет!","Hafta sonu maçlar, baskınlar ve slime'lar 2 kat para verir!"
 ,地われ,,,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack
 ,地下の通路,,,Underground Passage,,,,,,,,,,,
 ,基本の操作,,,Basic controls,,,,,,,,,,,
@@ -1476,6 +1488,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,町の明かりがきれい…もっと高い所へ。,,,The city lights are lovely… let's go higher.,,,,,,,,,,,
 ,町の電気がヌルにうばわれてる。取り返すぞ！,,,Null is stealing the town's power. I'll take it back!,,,,,,,,,,,
 ,画面のゆれ,,,Screen shake,Vibración de pantalla,Tremor de tela,Guncangan layar,화면 흔들림,畫面震動,画面震动,การสั่นของหน้าจอ,Tremblement d’écran,Bildschirmwackeln,Тряска экрана,Ekran sarsıntısı
+,画面をドラッグするとカメラが回せるよ。2回タップで元に戻る,,,Drag the screen to turn the camera. Double-tap to reset,Drag the screen to turn the camera. Double-tap to reset,Drag the screen to turn the camera. Double-tap to reset,Drag the screen to turn the camera. Double-tap to reset,화면을 드래그하면 카메라를 돌릴 수 있어요. 두 번 탭하면 원래대로,拖曳畫面可以轉動鏡頭，點兩下還原,拖动画面可以转动镜头，点两下还原,ลากหน้าจอเพื่อหมุนกล้อง แตะสองครั้งเพื่อรีเซ็ต,Drag the screen to turn the camera. Double-tap to reset,Drag the screen to turn the camera. Double-tap to reset,"Проведи по экрану, чтобы повернуть камеру. Двойное касание — сброс",Drag the screen to turn the camera. Double-tap to reset
 ,白い木の鎧と枝の角。奥義で巨大な光る木が生える,,,White wood armor and branch antlers. The ultimate grows a giant glowing tree,Armadura de madera blanca y cuernos de rama. La definitiva hace crecer un árbol brillante gigante,Armadura de madeira branca e chifres de galhos. A suprema faz crescer uma árvore brilhante gigante,Zirah kayu putih dan tanduk ranting. Ultimate menumbuhkan pohon bercahaya raksasa,하얀 나무 갑옷과 가지 뿔. 궁극기로 거대한 빛나는 나무가 자란다,白木鎧甲與樹枝鹿角。奧義會長出巨大的發光樹,白木铠甲与树枝鹿角。奥义会长出巨大的发光树,เกราะไม้ขาวและเขากิ่งไม้ อัลติทำให้ต้นไม้เรืองแสงยักษ์งอกขึ้น,Armure de bois blanc et bois de branches. L'ultime fait pousser un arbre lumineux géant,Rüstung aus weißem Holz und Astgeweih. Die Ultimate lässt einen riesigen Leuchtbaum wachsen,Броня из белого дерева и рога-ветви. Ульта выращивает гигантское светящееся дерево,Beyaz ahşap zırh ve daldan boynuzlar. Ulti dev bir parlayan ağaç büyütür
 ,白い狐面の忍。青白く光る刀で切りさき、奥義で満月ごと敵を断つ,,,"A ninja in a white fox mask. Cuts with a glowing pale-blue katana, and the ultimate slashes the enemy along with the full moon",Ninja con máscara de zorro blanco. Corta con una katana luminosa y su definitiva parte al rival junto con la luna llena,Ninja de máscara de raposa branca. Corta com uma katana brilhante e o supremo parte o inimigo junto com a lua cheia,"Ninja bertopeng rubah putih. Menebas dengan katana bercahaya, jurus pamungkasnya membelah musuh bersama bulan purnama","하얀 여우 가면의 닌자. 푸르게 빛나는 검으로 베고, 오의로 보름달까지 함께 가른다",戴白狐面具的忍者。以青白光刃斬擊，奧義連滿月一同斬斷,戴白狐面具的忍者。以青白光刃斩击，奥义连满月一同斩断,นินจาหน้ากากจิ้งจอกขาว ฟันด้วยดาบเรืองแสงฟ้า ท่าไม้ตายผ่าศัตรูพร้อมพระจันทร์เต็มดวง,"Ninja au masque de renard blanc. Tranche avec un katana lumineux, et son ultime fend l'ennemi avec la pleine lune","Ninja mit weißer Fuchsmaske. Schneidet mit leuchtendem Katana, die Ultimate spaltet den Gegner samt Vollmond","Ниндзя в белой лисьей маске. Рубит сияющей катаной, а ульта рассекает врага вместе с луной","Beyaz tilki maskeli ninja. Parlayan katanayla keser, ultisi düşmanı dolunayla birlikte ikiye böler"
 ,白狐の面,,,White Fox Mask,Máscara de zorro blanco,Máscara de raposa branca,Topeng Rubah Putih,백여우 가면,白狐面具,白狐面具,หน้ากากจิ้งจอกขาว,Masque de renard blanc,Weiße Fuchsmaske,Маска белой лисы,Beyaz Tilki Maskesi

@@ -1582,7 +1582,7 @@ Lv.%dでもらえるよ || You get this at Lv.%d
 入りなおすと、はじめての人の流れを試せるよ || Rejoin to try the beginner flow
 カメラ || Camera
 横 || Side
-週末 コイン2倍 || Weekend: 2x coins
+コイン2倍 || 2x Coins
 土日は、試合・レイド・スライムのコインが2倍！ || On weekends, matches, raids and slime rush give 2x coins!
 お正月イベント || New Year event
 1月1日〜3日は、毎日1回お年玉がもらえるよ || From Jan 1 to 3, get a New Year gift once a day
@@ -1593,3 +1593,5 @@ Lv.%dでもらえるよ || You get this at Lv.%d
 お正月まで%d日 || New Year in %d days
 イベントの見た目を試しています || Previewing the event look
 イベントの見た目を元に戻しました || Event preview is off
+画面をドラッグするとカメラが回せるよ。2回タップで元に戻る || Drag the screen to turn the camera. Double-tap to reset
+マウスのホイールを押しながら動かすと、カメラが回せるよ || Hold the mouse wheel and move to turn the camera

@@ -4,6 +4,7 @@
 --  * お正月：1月1日〜3日は 1日1回 お年玉（ダイヤ）。ロビーも お正月の かざりに なる
 local EventConfig = {}
 
+EventConfig.Enabled = true -- false に すると 何も 出ない・コインも ふつう
 EventConfig.WeekendMul = 2
 EventConfig.NewYear = { From = 1, To = 3, Gift = 10, Notice = 26 } -- Notice＝12月の この日から「もうすぐ」を 見せる
 
@@ -17,7 +18,7 @@ end
 
 function EventConfig.weekend(t: number): boolean
 	local w = date(t).wday
-	return w == 1 or w == 7
+	return EventConfig.Enabled and (w == 1 or w == 7)
 end
 
 function EventConfig.coinMul(t: number?): number
@@ -28,7 +29,7 @@ end
 function EventConfig.newYear(t: number): (number?, number)
 	local d = date(t)
 	local N = EventConfig.NewYear
-	if d.month == 1 and d.day >= N.From and d.day <= N.To then
+	if EventConfig.Enabled and d.month == 1 and d.day >= N.From and d.day <= N.To then
 		return d.day - N.From + 1, d.year
 	end
 	return nil, d.year
@@ -37,7 +38,7 @@ end
 -- もうすぐ お正月：あと 何日（12月26日〜31日 だけ）
 function EventConfig.soon(t: number): number?
 	local d = date(t)
-	if d.month == 12 and d.day >= EventConfig.NewYear.Notice then
+	if EventConfig.Enabled and d.month == 12 and d.day >= EventConfig.NewYear.Notice then
 		return 32 - d.day
 	end
 	return nil

@@ -3,6 +3,7 @@
 -- 部品は Blender で つくった FxMeshes の onifx（Club / ClubG / Drum / Tomoe / Arm / Rock / Slab）
 local Theme = require(script.Parent:WaitForChild("FxTheme"))
 local task = Theme.task
+local os, TweenInfo = Theme.os, Theme.TweenInfo -- スローに あわせる
 local MoveFX: any = require(script.Parent:WaitForChild("MoveFX"))
 local RichFX: any = require(script.Parent:WaitForChild("RichFX"))
 require(script.Parent:WaitForChild("ClockFX")) -- clockAnim（うごきの 部品）を つかう

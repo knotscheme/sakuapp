@@ -6,6 +6,7 @@ local TweenService = game:GetService("TweenService")
 local Lighting = game:GetService("Lighting")
 local Theme = require(script.Parent:WaitForChild("FxTheme"))
 local task = Theme.task
+local os, TweenInfo = Theme.os, Theme.TweenInfo -- スローに あわせる
 local MoveFX: any = require(script.Parent:WaitForChild("MoveFX"))
 local RichFX: any = require(script.Parent:WaitForChild("RichFX"))
 local H, K = MoveFX._h, MoveFX._r
@@ -182,7 +183,7 @@ local function sword(m: Model?, dur: number)
 	if not m or not mut or not hand then
 		return
 	end
-	local till = os.clock() + dur
+	local till = Theme.real() + dur * Theme.scale() -- スローの ちがう わざが つづいても ずれない 本当の 時こく
 	local h = held[m]
 	if h and h.parts[1] and h.parts[1].Parent then
 		h.till = math.max(h.till, till)
@@ -207,9 +208,9 @@ local function sword(m: Model?, dur: number)
 		if now ~= h then
 			return
 		end
-		local left = h.till - os.clock()
+		local left = h.till - Theme.real()
 		if left > 0.02 then
-			task.delay(left, check)
+			task.delay(left / Theme.scale(), check)
 		else
 			held[m :: Model] = nil :: any
 			for _, p in h.parts do

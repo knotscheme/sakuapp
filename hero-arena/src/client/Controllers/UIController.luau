@@ -2309,6 +2309,9 @@ function UI:_buildSettings()
 	c3.Activated:Connect(function()
 		self.ctx.fx:play("click")
 		self:_call("setCam3D", self.ctx.cam.is3D ~= true)
+		if self.ctx.cam.is3D then
+			self:notice(UserInputService.TouchEnabled and "画面をドラッグするとカメラが回せるよ。2回タップで元に戻る" or "マウスのホイールを押しながら動かすと、カメラが回せるよ")
+		end
 	end)
 	self.camBtn = c3
 	local tb = button(body, "チュートリアル", GREEN, { Size = UDim2.new(0.6, -15, 0, 54), Position = UDim2.new(0.4, 5, 0, 202), TextWrapped = false })
@@ -2346,7 +2349,7 @@ function UI:_buildSettings()
 			if res.kind == "EVENT" then -- 持ち主の ためし：もう一度 入れると もどる
 				self.event.test = not self.event.test
 				self.event:tick()
-				self:notice(self.event.test and "イベントの見た目を試しています" or "イベントの見た目を元に戻しました", Art.UI.ic.otoshi)
+				self:notice(self.event.test and "イベントの見た目を試しています" or "イベントの見た目を元に戻しました", Art.Event.otoshi)
 				return
 			end
 			self:notice(res.kind == "GUIDE" and "入りなおすと、はじめての人の流れを試せるよ" or "ミュータントが全部使えるようになった！", Art.UI.ic.dna)
@@ -3685,7 +3688,7 @@ function UI:_fitHud()
 		return
 	end
 	local vp = workspace.CurrentCamera.ViewportSize
-	local base = math.clamp(math.min(vp.Y / (TOUCH and 600 or 760), vp.X / 1000), 0.5, 1)
+	local base = math.clamp(math.min(vp.Y / (TOUCH and 880 or 860), vp.X / 1000), 0.42, 1) -- スマホでは 画面の たての 2わり いない（たたかいを かくさない）
 	if vp.X < 300 then
 		-- 画面の 大きさが まだ わからない
 		sc.Scale = base

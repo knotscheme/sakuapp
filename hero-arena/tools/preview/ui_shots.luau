@@ -426,3 +426,8 @@ ui.event:tick()
 --@evwin
 ui.ctx.state.profile.NewYear = { Y = 2027, Got = { ["1"] = true } }
 ui.event:open()
+--@evsoon
+ui:closeAll()
+ui.event.test = false
+ui.event.now = function() return DateTime.fromUniversalTime(2026, 12, 26, 1).UnixTimestamp end
+ui.event:tick()

@@ -878,7 +878,7 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 			local hold = Vector3.new(math.clamp(d.X * 6, -40, 40) + facing * 3, math.clamp(d.Y * 4 + 5, -8, 14), 0)
 			vel = hold:Lerp(vel, k)
 			speed = math.max(20, speed * k)
-			local hs = decayed and CB.DecayStun or CB.Stun
+			local hs = (decayed and CB.DecayStun or CB.Stun) * (mv.T or 1) -- スローの わざは つぎの だんまで 長めに
 			stun = hs + (stun - hs) * k
 			stopX = k < 0.5
 		end

@@ -781,7 +781,7 @@ function ctx:onUlt(id: number, job: string, model: Model?)
 	ui:ultRelease(job)
 	ctx.cam:focus(model, mv.Startup + 0.2)
 	-- れんだ〜とどめは ひいて、大演出を ぜんぶ 見せる
-	ctx.cam:wide(mv.Startup + 0.2, mv.Active + 0.55)
+	ctx.cam:wide(mv.Startup + 0.2, mv.Active + 0.55 * (mv.T or 1))
 end
 
 -- 奥義の 時間停止：みんな 止まり、はなつ 人に オーラ

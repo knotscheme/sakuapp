@@ -53,17 +53,14 @@ end
 ----------------------------------------------------------------- 右上の ふだ（メニューの 左）
 function EventUI:_buildChips()
 	local ui = self.ui
-	local box = new("Frame", { Name = "Events", Size = UDim2.fromOffset(212, 110), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(0, -18, 0, 6), BackgroundTransparency = 1 }, ui.menu)
-	new("UIListLayout", { Padding = UDim.new(0, 9), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Right }, box)
-	local function chip(order: number, img: string, col: Color3, fn: () -> ()): any
-		local b = new("TextButton", { Text = "", AutoButtonColor = true, Size = UDim2.fromOffset(200, 42), BackgroundColor3 = Color3.new(1, 1, 1), LayoutOrder = order, Visible = false }, box)
-		corner(b, 12)
-		stroke(b, 3)
-		new("UIGradient", { Rotation = 90, Color = ColorSequence.new(col, col:Lerp(INK, 0.55)) }, b)
-		image(b, img, { Size = UDim2.fromOffset(46, 46), Position = UDim2.fromOffset(-4, -4), ZIndex = 2 })
-		local t = label(b, { Size = UDim2.new(1, -56, 0, 26), Position = UDim2.fromOffset(46, 8), Text = "", Font = JP2, ZIndex = 2 })
-		new("UIStroke", { Thickness = 2, Color = INK }, t)
-		local dot = new("Frame", { Size = UDim2.fromOffset(18, 18), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -4, 0, 4), BackgroundColor3 = RED, Visible = false, ZIndex = 3 }, b)
+	local box = new("Frame", { Name = "Events", Size = UDim2.fromOffset(216, 140), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(0, -14, 0, 0), BackgroundTransparency = 1 }, ui.menu)
+	new("UIListLayout", { Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Right }, box)
+	-- 絵の ふだ（左に 絵、右の 無地に 文字）。x・w＝文字の 場所
+	local function chip(order: number, img: string, h: number, x: number, w: number, y: number, fn: () -> ()): any
+		local b = new("ImageButton", { Image = img, BackgroundTransparency = 1, AutoButtonColor = true, ScaleType = Enum.ScaleType.Stretch, Size = UDim2.fromOffset(216, h), LayoutOrder = order, Visible = false }, box)
+		local t = label(b, { Size = UDim2.fromScale(w, 0.44), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(x, y), Text = "", ZIndex = 2 })
+		new("UIStroke", { Thickness = 2.5, Color = rgb(50, 8, 14) }, t)
+		local dot = new("Frame", { Size = UDim2.fromOffset(18, 18), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -5, 0, 12), BackgroundColor3 = RED, Visible = false, ZIndex = 3 }, b)
 		corner(dot, 9)
 		stroke(dot, 2, Color3.new(1, 1, 1))
 		b.Activated:Connect(function()
@@ -72,35 +69,42 @@ function EventUI:_buildChips()
 		end)
 		return { b = b, t = t, dot = dot }
 	end
-	self.nyChip = chip(1, Art.UI.ic.otoshi, rgb(230, 48, 58), function()
+	self.nyChip = chip(1, Art.Event.plate, 71, 0.31, 0.62, 0.52, function()
 		self:open()
 	end)
-	self.wkChip = chip(2, Art.Icon.coin, rgb(245, 150, 30), function()
+	self.wkChip = chip(2, Art.Event.week, 63, 0.36, 0.56, 0.54, function()
 		ui:notice("土日は、試合・レイド・スライムのコインが2倍！", Art.Icon.coin)
 	end)
 end
 
 ----------------------------------------------------------------- お年玉の まど
 function EventUI:_buildWindow()
-	local win, body = Style.window(self.ui.gui, "お正月イベント", 640, 380, Art.UI.ic.otoshi)
+	local win, body = Style.window(self.ui.gui, "お正月イベント", 780, 420, Art.Event.otoshi)
 	self.win = win
-	label(body, { Size = UDim2.new(1, -20, 0, 26), Position = UDim2.fromOffset(10, 2), Text = "1月1日〜3日は、毎日1回お年玉がもらえるよ", Font = JP2, ZIndex = 42 })
-	local row = new("Frame", { Size = UDim2.new(1, -20, 0, 200), Position = UDim2.fromOffset(10, 36), BackgroundTransparency = 1, ZIndex = 42 }, body)
+	-- 初日の出の 絵（下は カードが 見やすい ように 少し 暗く）
+	local bg = image(body, Art.Event.bg, { Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Crop, ZIndex = 41 })
+	corner(bg, 12)
+	stroke(bg, 3)
+	local shade = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = INK, BackgroundTransparency = 0.8, BorderSizePixel = 0, ZIndex = 41 }, body)
+	corner(shade, 12)
+	local head = label(body, { Size = UDim2.new(1, -20, 0, 28), Position = UDim2.fromOffset(10, 12), Text = "1月1日〜3日は、毎日1回お年玉がもらえるよ", Font = JP2, ZIndex = 42 })
+	new("UIStroke", { Thickness = 2.5, Color = INK }, head)
+	local row = new("Frame", { Size = UDim2.new(1, -40, 0, 210), Position = UDim2.fromOffset(20, 50), BackgroundTransparency = 1, ZIndex = 42 }, body)
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder }, row)
 	self.cards = {}
 	for i = 1, EventConfig.NewYear.To - EventConfig.NewYear.From + 1 do
-		local c = new("Frame", { Size = UDim2.new(1 / 3, -8, 1, 0), BackgroundColor3 = Color3.new(1, 1, 1), LayoutOrder = i, ZIndex = 42 }, row)
+		local c = new("Frame", { Size = UDim2.new(0, 158, 1, 0), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.08, LayoutOrder = i, ZIndex = 42 }, row)
 		corner(c, 14)
 		local st = stroke(c, 3)
 		local grad = new("UIGradient", { Rotation = 90 }, c)
 		label(c, { Size = UDim2.new(1, -10, 0, 26), Position = UDim2.fromOffset(5, 8), Text = Lang.f("1月%d日", i), AutoLocalize = false, Font = JP2, ZIndex = 43 })
-		local pic = image(c, Art.UI.ic.otoshi, { Size = UDim2.fromOffset(112, 112), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 94), ZIndex = 43 })
+		local pic = image(c, Art.Event.otoshi, { Size = UDim2.fromOffset(118, 118), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 92), ZIndex = 43 })
 		image(c, Art.Dia.one, { Size = UDim2.fromOffset(36, 36), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(0.5, -6, 1, -8), ZIndex = 43 })
 		label(c, { Size = UDim2.fromOffset(70, 32), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0.5, 0, 1, -10), Text = "×" .. EventConfig.NewYear.Gift, AutoLocalize = false, Font = EN, TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
 		local check = image(c, Art.UI.ic.check, { Size = UDim2.fromOffset(72, 72), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 94), ZIndex = 45, Visible = false })
 		self.cards[i] = { stroke = st, grad = grad, check = check, pic = pic }
 	end
-	self.btn = button(body, "もらう", GREEN, { Size = UDim2.fromOffset(260, 54), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4), ZIndex = 43 })
+	self.btn = button(body, "もらう", GREEN, { Size = UDim2.fromOffset(260, 54), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), ZIndex = 43 })
 	self.btn.Activated:Connect(function()
 		self:claim()
 	end)
@@ -150,9 +154,27 @@ end
 
 ----------------------------------------------------------------- 1びょうごと
 function EventUI:_deco(on: boolean)
+	-- お正月の 大かんばんの うしろに なる ふだんの タイトルは しまう（この人の 画面だけ）
+	local lobby = workspace:FindFirstChild("Stages") and workspace.Stages:FindFirstChild("Lobby")
+	local sign = lobby and lobby:FindFirstChild("Sign")
+	local sg = sign and sign:FindFirstChildWhichIsA("SurfaceGui")
+	if sg and sg.Enabled == on then
+		sg.Enabled = not on
+	end
 	if on and not self.deco then
-		self.deco = NewYearDeco.build(StageConfig.LobbyCenter, workspace)
+		local d = NewYearDeco.build(StageConfig.LobbyCenter, workspace)
+		self.deco = d
+		local last = 0
+		self.decoTurn = game:GetService("RunService").Heartbeat:Connect(function()
+			local cam = self.ui.ctx.cam
+			local yaw = cam and cam.is3D and cam.yaw or 0
+			if math.abs(yaw - last) > 0.3 then
+				last = yaw
+				NewYearDeco.face(d, math.rad(yaw))
+			end
+		end)
 	elseif not on and self.deco then
+		self.decoTurn:Disconnect()
 		self.deco:Destroy()
 		self.deco = nil
 	end
@@ -165,7 +187,7 @@ function EventUI:tick()
 	local soon = EventConfig.soon(t)
 	local can = EventConfig.canClaim(p, t)
 	self.wkChip.b.Visible = EventConfig.weekend(t) or self.test
-	self.wkChip.t.Text = "週末 コイン2倍"
+	self.wkChip.t.Text = "コイン2倍"
 	self.nyChip.b.Visible = day ~= nil or soon ~= nil
 	self.nyChip.t.Text = day and "お年玉" or soon and Lang.f("お正月まで%d日", soon) or ""
 	self.nyChip.dot.Visible = can

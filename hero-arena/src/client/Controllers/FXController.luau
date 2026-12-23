@@ -5,8 +5,13 @@ local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 local Theme = require(script.Parent:WaitForChild("FxTheme"))
 local task = Theme.task -- 進化アバターの 色を ひきつぐ task
+local os, TweenInfo = Theme.os, Theme.TweenInfo -- スローに あわせる
 local EvoFX = require(script.Parent:WaitForChild("EvoFX"))
-local Debris = game:GetService("Debris")
+local DebrisService = game:GetService("Debris")
+local Debris = {}
+function Debris:AddItem(x: Instance, t: number)
+	DebrisService:AddItem(x, t * Theme.scale())
+end
 local player = game:GetService("Players").LocalPlayer
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
@@ -215,6 +220,7 @@ local function burst(at: Vector3, color: Color3, n: number, speed: number, size:
 	em.Rate = 0
 	em.Drag = 4
 	em.Parent = p
+	em.TimeScale = 1 / math.max(1, Theme.scale())
 	em:Emit(n)
 	Debris:AddItem(p, 1)
 end
@@ -226,6 +232,9 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 	if not mv or not jc then
 		return
 	end
+	-- 強・奥義は スロー：もとの 時間の 演出を まるごと mv.T 倍 ゆっくり ながす（当たりは サーバーも おなじ 倍率）
+	local T = mv.T or 1
+	mv = mv.Raw or mv
 	local delayT = mv.Startup
 	local fxName = MoveFX.base(mv.Fx)
 	local isUlt = key == "ult"
@@ -356,7 +365,7 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 						-- 作りこんだ れんだ：動きと 斬撃を そろえる
 						local n = RUSHM[i % #RUSHM + 1]
 						local rm = { Startup = 0.05, Active = gap * 0.5, Recovery = gap * 0.6 }
-						Pose.play(model, n, rm.Startup, rm.Active, rm.Recovery)
+						Pose.play(model, n, rm.Startup * T, rm.Active * T, rm.Recovery * T)
 						local rr = MoveFX.RICH[n]
 						local ud = MoveFX.ULTS[mv.Fx]
 						UltShow.wave(mv.Fx, model, b2, facing, i)
@@ -388,7 +397,7 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 					-- そのミュータントの 弱こうげきの うごきで れんだ
 					local ms = jc.Moves
 					local POSES = { ms.attack and ms.attack.Fx or "punch", ms.attack2 and ms.attack2.Fx or "punch2", ms.attack3 and ms.attack3.Fx or "kick" }
-					Pose.play(model, POSES[i % #POSES + 1], 0.04, gap * 0.45, gap * 0.4)
+					Pose.play(model, POSES[i % #POSES + 1], 0.04 * T, gap * 0.45 * T, gap * 0.4 * T)
 					self:play(i % 2 == 0 and "punchSwing" or "swing", 1 + i * 0.05, 0.6)
 					self.shake = math.max(self.shake, 0.2)
 				end)
@@ -415,7 +424,7 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 					self.shake = math.max(self.shake, 2.2)
 				end)
 				if hits > 1 then
-					Pose.play(model, Pose.finisher(Pose.has(mv.Fx .. "Fin") and mv.Fx or fxName), 0.06, 0.22, mv.Recovery + 0.15)
+					Pose.play(model, Pose.finisher(Pose.has(mv.Fx .. "Fin") and mv.Fx or fxName), 0.06 * T, 0.22 * T, (mv.Recovery + 0.15) * T)
 					self:play("bigBoom", 1, 0.9)
 				end
 				self.shake = math.max(self.shake, 1.6)
@@ -1533,6 +1542,15 @@ do
 		(FX :: any)[name] = function(self, ...)
 			return Theme.with(who(...), fn, self, ...)
 		end
+	end
+	-- 当たった ときの 光も 強は 少し ゆっくり
+	local swing0, hit0 = FX.swing, FX.hit
+	FX.swing = function(self, pos, job, key, ...)
+		local mv = JobConfig.move(job, key)
+		return Theme.timed(mv and mv.T or 1, swing0, self, pos, job, key, ...)
+	end
+	FX.hit = function(self, info, ...)
+		return Theme.timed(info.heavy and JobConfig.Slow.Hit or 1, hit0, self, info, ...)
 	end
 	local function first(m: any): string?
 		return Theme.of(m)

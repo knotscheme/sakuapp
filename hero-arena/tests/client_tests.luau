@@ -641,6 +641,9 @@ if ui then
 		local E, pr = ui.event, ctx.state.profile
 		local oldNow, oldMode, oldFx, oldClaim = E.now, ui.mode, ui.ctx.fx, ui.ctx.claimDaily
 		local function jst(y, m, d) return DateTime.fromUniversalTime(y, m, d, 1).UnixTimestamp - 9 * 3600 end
+		local EVC = require(game:GetService("ReplicatedStorage").Shared.Config.EventConfig)
+		local was = EVC.Enabled
+		EVC.Enabled = true
 		local t, calls = jst(2026, 12, 23), {}
 		E.now = function() return t end
 		ui.mode, ui.ctx.fx = "lobby", { play = function() end }
@@ -660,6 +663,7 @@ if ui then
 		ui.dailyWin.Visible = false; ui:open(ui.dailyWin); assert(not E.win.Visible, "one window")
 		t = jst(2027, 1, 3); E:refresh(); assert(E.btn.Text == "もらう" and E.cards[2].pic.ImageTransparency > 0.6, "missed day")
 		t = jst(2027, 1, 4); E:tick(); assert(not E.deco and not E.nyChip.b.Visible and not workspace:FindFirstChild("NewYearDeco"), "over")
+		local t9 = t; EVC.Enabled = false; t = jst(2027, 1, 2); E:tick(); assert(not E.deco and not E.nyChip.b.Visible and not E.wkChip.b.Visible, "switched off"); EVC.Enabled = was; t = t9
 		E.test = true; E:tick(); assert(E.deco and E.wkChip.b.Visible, "preview"); E.test = false; E:tick(); assert(not E.deco, "preview off")
 		pr.NewYear = nil
 		E.now, ui.mode, ui.ctx.fx, ui.ctx.claimDaily = oldNow, oldMode, oldFx, oldClaim
@@ -1201,7 +1205,24 @@ try("3D camera", function()
 	assert(bp.Size.X > 400 and bp.CFrame.LookVector:Dot(Vector3.new(c.cur.LookVector.X, 0, c.cur.LookVector.Z).Unit) > 0.999, "backdrop faces the camera")
 	-- 画面の 右＝右（操作は かわらない）
 	assert(c.cur.RightVector.X > 0.8, "right stays right")
+	-- 自分で まわす：指に ついて くる・65度で とまる・はなしても のこる・もとに もどせる
+	c:drag(60, 0)
+	for _ = 1, 100 do c:_step(0.016) end
+	local y2 = math.deg(math.atan2(-c.cur.LookVector.X, -c.cur.LookVector.Z))
+	assert(math.abs(y2 - (yaw + 15)) < 3, "drag right " .. y2)
+	c:drag(-9000, 9000)
+	for _ = 1, 200 do c:_step(0.016) end
+	y2 = math.deg(math.atan2(-c.cur.LookVector.X, -c.cur.LookVector.Z))
+	assert(math.abs(y2 + 65) < 2 and c.cur.LookVector.Y < 0 and c.cur.RightVector.X > 0.35, "limit " .. y2)
+	assert(bp.CFrame.LookVector:Dot(Vector3.new(c.cur.LookVector.X, 0, c.cur.LookVector.Z).Unit) > 0.999, "backdrop follows")
+	c:dragReset()
+	c.dragT = nil
+	for _ = 1, 400 do c:_step(0.016) end
+	y2 = math.deg(math.atan2(-c.cur.LookVector.X, -c.cur.LookVector.Z))
+	assert(math.abs(y2 - yaw) < 2, "reset " .. y2)
 	c:set3D(false)
+	c:drag(100, 0)
+	assert(not c.userYaw, "no turn in side view")
 	assert(bp.Size.X == 330 and (bp.Position - Vector3.new(7000, 82, -75)).Magnitude < 0.01, "backdrop restored")
 	room:Destroy()
 	__LP.Character = old
@@ -1210,6 +1231,31 @@ try("3D camera", function()
 	assert(cctx.cam.is3D and cctx.ui.camBtn.Text == "3D", "button")
 	cctx:setCam3D(false)
 	assert(not cctx.cam.is3D and cctx.ui.camBtn.Text == "横", "button back")
+end)
+-- スロー：強と 奥義だけ 長く なり、演出の 時計・task・Tween も おなじ 倍率。ほかの 演出には うつらない
+try("slow strong and ult", function()
+	local JC = require(game:GetService("ReplicatedStorage").Shared.Config.JobConfig)
+	for _, j in JC.List do
+		local u, s, a = j.Moves.ult, j.Moves.special, j.Moves.attack
+		assert(u.T == JC.Slow.Ult and math.abs(JC.total(u) - JC.total(u.Raw) * JC.Slow.Ult) < 0.001, j.Id .. " ult")
+		assert(s.T == JC.Slow.Strong and s.Startup > s.Raw.Startup, j.Id .. " strong")
+		assert(not a.T and not j.Moves.recover.T, j.Id .. " normal moves keep their speed")
+		local d = JC.move(j.Id, "downSp")
+		assert(d.T == JC.Slow.Strong and d.Dive < d.Raw.Dive, j.Id .. " dive")
+		if s.Proj then assert(math.abs(s.Proj.Speed * s.Proj.Life - s.Raw.Proj.Speed * s.Raw.Proj.Life) < 0.01, "same reach") end
+	end
+	local Theme = __req("FxTheme")
+	local t0, real, virt, inner = os.clock(), nil, nil, nil
+	Theme.timed(2, function()
+		local v0 = Theme.os.clock()
+		assert(math.abs(Theme.TweenInfo.new(0.3).Time - 0.6) < 0.001, "tween")
+		Theme.task.delay(0.2, function()
+			real, virt, inner = os.clock() - t0, Theme.os.clock() - v0, Theme.scale()
+		end)
+	end)
+	assert(Theme.scale() == 1, "scale leaks out")
+	task.wait(0.7)
+	assert(real and real >= 0.38 and math.abs(virt - real / 2) < 0.02 and inner == 2, "slow task " .. tostring(real) .. " " .. tostring(virt))
 end)
 -- 一撃の ズーム：ホームでは うごかない・つづけて よらない・ゆれ OFF なら よらない
 try("camera punch is gentle", function()
