@@ -7,6 +7,14 @@ export type Evo = { Id: string, Name: string, Price: number, Desc: string, Color
 EvoConfig.List = {
 	{ Id = "beast", Name = "白銀の獣王", Price = 300, Desc = "白銀の装甲と金のたてがみ。奥義で巨大な銀の狼が現れる", Color = Color3.fromRGB(196, 218, 255) },
 	{ Id = "flame", Name = "蒼炎の魔人", Price = 300, Desc = "黒い鎧の割れ目から青い炎。奥義で青い太陽を落とす", Color = Color3.fromRGB(70, 180, 255) },
+	{ Id = "magnet", Name = "グラビティ・コア", Price = 300, Desc = "黒と金の重装甲と、背中に浮く磁石の輪。奥義で小さなブラックホールを生む", Color = Color3.fromRGB(184, 100, 255) },
+	{ Id = "plant", Name = "月下の森王", Price = 300, Desc = "白い木の鎧と枝の角。奥義で巨大な光る木が生える", Color = Color3.fromRGB(110, 240, 218) },
+	{ Id = "rock", Name = "マグマ・タイタン", Price = 300, Desc = "黒い溶岩の体と、肩の火山。奥義でマグマの柱が次々に立つ", Color = Color3.fromRGB(255, 96, 28) },
+	{ Id = "ice", Name = "氷河の皇帝", Price = 300, Desc = "深い青の鎧と氷の王冠。奥義で画面ごと凍らせて砕く", Color = Color3.fromRGB(96, 170, 255) },
+	{ Id = "volt", Name = "紫電の雷神", Price = 300, Desc = "黒と紫の軽装と、背中の雷の輪。奥義で雷の竜が走る", Color = Color3.fromRGB(170, 100, 255) },
+	{ Id = "slime", Name = "ロイヤル・エメラルド", Price = 300, Desc = "金の粒が光る深い緑の体と金の王冠。奥義で王様スライムが落ちてくる", Color = Color3.fromRGB(30, 190, 106) },
+	{ Id = "wind", Name = "嵐の天空竜", Price = 300, Desc = "竜の翼と、紺と銀の鎧。奥義で大竜巻から竜が飛び出す", Color = Color3.fromRGB(110, 160, 255) },
+	{ Id = "galaxy", Name = "超新星", Price = 400, Desc = "黒い鎧に星空と金の惑星の輪。奥義で星が生まれて大爆発する", Color = Color3.fromRGB(255, 214, 110) },
 	{ Id = "shadow", Name = "深紅の死神", Price = 400, Desc = "赤い目だけが光る黒衣の死神。大鎌で切りさく", Color = Color3.fromRGB(255, 60, 74) },
 } :: { Evo }
 

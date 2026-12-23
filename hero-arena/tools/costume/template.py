@@ -17,11 +17,11 @@ for n in ids:
         mesh, tex, *sz = got[(n, p['name'])]; assert all(abs(a - b) < .02 for a, b in zip(sz, p['size'])), (n, p, sz); assert p['neon'] or tex, (n, p)
         col = (('4a9dff' if p['part'].startswith('Left') else 'ff5a5a' if p['part'].startswith('Right') else info['neon']) if n == 'magnet' else info['neon']) if p['neon'] else 'ffffff'
         pr = {'MeshId': mesh, 'InitialSize': sz, 'Size': sz, 'Color': hexc(col), 'Material': 'Neon' if p['neon'] else 'SmoothPlastic', 'Anchored': False, 'CanCollide': False, 'CanQuery': False, 'CanTouch': False, 'Massless': True, 'CastShadow': not p['neon'], 'CollisionFidelity': 'Box'}
-        if not p['neon']: pr['TextureID'] = f'rbxassetid://{dark[n]}' if n in dark else tex; pr['Reflectance'] = {'slime': .06, 'ice': .08, 'magnet': .08}.get(n.replace('g_', ''), 0)
+        if not p['neon']: pr['TextureID'] = f'rbxassetid://{dark[n]}' if n in dark else tex; pr['Reflectance'] = {'slime': .06, 'ice': .08, 'magnet': .08}.get(n.replace('g_', '').replace('2', ''), 0)
         if n == 'goofx' or (n == 'g_slime' and any(q in p['part'] for q in ('Arm', 'Hand'))): pr.pop('TextureID', 0); pr.update(Color=hexc('52b828'), Reflectance=.06)   # のびる うでと おなじ 色
         at = {'Part': {'String': p['part']}, 'Off': {'Vector3': p['off']}}
         if p['part'].endswith('Wing'):   # むねに つけて、つけねを 中心に はばたく
-            s_ = 1 if p['part'].startswith('Right') else -1; hx, hy, hz = {'wind': (.28, .35, .6), 'g_wind': (.36, .4, .74)}[n]
+            s_ = 1 if p['part'].startswith('Right') else -1; hx, hy, hz = {'wind': (.28, .35, .6), 'g_wind': (.36, .4, .74), 'astral': (.42, .7, .5)}[n.replace('2', '')]
             at.update(Part={'String': 'UpperTorso'}, Hinge={'Vector3': [s_ * hx, hy, hz]})
         ch.append({'Name': p['name'], 'ClassName': 'MeshPart', 'Properties': pr, 'attributes': at})
     kids.append({'Name': n, 'ClassName': 'Folder', 'Children': ch}); print(n, len(ch))

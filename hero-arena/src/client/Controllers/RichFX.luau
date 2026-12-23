@@ -34,6 +34,8 @@ local RichFX = {}
 -- Blender で つくった 花・葉っぱ（tools/costume の fx）。k … 半径 1 の ときの 何ばいか
 local FXM = game:GetService("ReplicatedStorage"):WaitForChild("Shared"):FindFirstChild("FxMeshes")
 local FXSET = FXM and FXM:FindFirstChild("fx")
+-- 進化した プラントの 花：赤い 絵を はずして、月の 白と 青緑に
+local MOONFLOWER: { [string]: Color3 } = { RoseInner = rgb(150, 190, 240), RoseMid = rgb(206, 226, 255), RoseOuter = rgb(240, 247, 255), RoseLeaf = rgb(28, 150, 140), Leaf = rgb(40, 180, 168), Petal = rgb(226, 238, 255) }
 local function mesh(name: string, k: number, cf: CFrame): (BasePart?, Vector3)
 	local t = FXSET and FXSET:FindFirstChild(name)
 	if not t or not t:IsA("MeshPart") then
@@ -43,6 +45,10 @@ local function mesh(name: string, k: number, cf: CFrame): (BasePart?, Vector3)
 	p.Anchored = true
 	p.Size = t.Size * k
 	p.CFrame = cf
+	if Theme.now() == "plant" and MOONFLOWER[name] then
+		p.TextureID = ""
+		p.Color = MOONFLOWER[name]
+	end
 	p.Parent = H.folder()
 	return p, t.Size
 end
@@ -673,7 +679,7 @@ local function gooPart(name: string): BasePart
 		local p = t:Clone()
 		p.TextureID = ""
 		p.Material = MAT.SmoothPlastic
-		p.Color = SKIN
+		p.Color = Theme.col(SKIN)
 		p.Reflectance = 0.06
 		p.Anchored = true
 		p.Parent = H.folder()

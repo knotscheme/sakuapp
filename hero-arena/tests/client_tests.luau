@@ -408,7 +408,7 @@ if ui then
 		ui.mode = "lobby"
 		pr.Diamonds, pr.OwnedEvo, pr.EvoOn, pr.OwnedJobs = 10, {}, {}, { beast = true }
 		local A = ui.avatar
-		assert(#A.list == 3, "list " .. #A.list)
+		assert(#A.list == 11, "list " .. #A.list)
 		ui:openShop()
 		A:open("flame")
 		assert(A:isOpen() and not ui.gui.Enabled and ui.ctx.cam.show, "open")
@@ -427,7 +427,12 @@ if ui then
 		pr.OwnedEvo, pr.EvoOn = { beast = true }, { beast = true }
 		ui:refreshEvo()
 		assert(A.buy.Text == "ノーマルに戻す", "owned")
-		assert(ui.jobCards.beast.evoBtn.Text == "進化中" and ui.jobCards.flame.evoBtn.Text == "進化を見る" and not ui.jobCards.ice.evoBtn, "cards")
+		assert(ui.jobCards.beast.evoBtn.Text == "進化中" and ui.jobCards.flame.evoBtn.Text == "進化を見る" and ui.jobCards.ice.evoBtn.Text == "進化を見る", "cards")
+		for _, e in A.list do -- 11体 ぜんぶ 着せかえて、進化だけの エフェクトも 出す
+			A:select(e.Id)
+			assert(A.job == e.Id and A.name.Text ~= "", "select " .. e.Id)
+		end
+		A:select("beast")
 		if A.model then
 			for _, i in { 1, 2, 3, 4 } do
 				A.acting = false

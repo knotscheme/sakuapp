@@ -13,6 +13,17 @@ local BLOOD: Ramp = { { 0, rgb(6, 0, 2) }, { 0.12, rgb(40, 3, 9) }, { 0.3, rgb(1
 local SILVER: Ramp = { { 0, rgb(8, 12, 28) }, { 0.2, rgb(30, 42, 84) }, { 0.45, rgb(104, 140, 220) }, { 0.75, rgb(186, 212, 255) }, { 1, rgb(248, 252, 255) } }
 local GOLD: Ramp = { { 0, rgb(30, 16, 4) }, { 0.3, rgb(170, 104, 20) }, { 0.55, rgb(255, 190, 60) }, { 1, rgb(255, 246, 210) } }
 
+local GRAVITY: Ramp = { { 0, rgb(6, 2, 14) }, { 0.15, rgb(44, 12, 92) }, { 0.32, rgb(128, 44, 236) }, { 0.55, rgb(186, 104, 255) }, { 0.8, rgb(224, 186, 255) }, { 1, rgb(250, 244, 255) } }
+local TEAL: Ramp = { { 0, rgb(2, 20, 24) }, { 0.25, rgb(10, 88, 92) }, { 0.5, rgb(34, 190, 178) }, { 0.7, rgb(126, 240, 220) }, { 1, rgb(236, 255, 250) } }
+local MOON: Ramp = { { 0, rgb(18, 30, 60) }, { 0.3, rgb(96, 140, 214) }, { 0.6, rgb(186, 220, 255) }, { 1, rgb(250, 253, 255) } }
+local BIRCH: Ramp = { { 0, rgb(60, 58, 54) }, { 0.3, rgb(176, 170, 158) }, { 0.6, rgb(234, 229, 216) }, { 1, rgb(255, 255, 250) } }
+local MAGMA: Ramp = { { 0, rgb(10, 8, 8) }, { 0.4, rgb(48, 34, 32) }, { 0.5, rgb(150, 34, 8) }, { 0.62, rgb(255, 86, 18) }, { 0.82, rgb(255, 178, 58) }, { 1, rgb(255, 244, 206) } }
+local GLACIER: Ramp = { { 0, rgb(4, 10, 40) }, { 0.35, rgb(20, 58, 180) }, { 0.6, rgb(48, 124, 250) }, { 0.8, rgb(122, 200, 255) }, { 1, rgb(240, 251, 255) } }
+local RAIJIN: Ramp = { { 0, rgb(12, 4, 32) }, { 0.3, rgb(74, 22, 180) }, { 0.6, rgb(142, 62, 255) }, { 0.82, rgb(200, 150, 255) }, { 1, rgb(252, 246, 255) } }
+local EMERALD: Ramp = { { 0, rgb(2, 26, 14) }, { 0.3, rgb(7, 84, 44) }, { 0.5, rgb(13, 124, 66) }, { 0.68, rgb(24, 178, 98) }, { 0.85, rgb(110, 236, 168) }, { 1, rgb(230, 255, 240) } }
+local STORM: Ramp = { { 0, rgb(6, 10, 32) }, { 0.35, rgb(30, 54, 140) }, { 0.6, rgb(70, 126, 236) }, { 0.8, rgb(168, 206, 255) }, { 1, rgb(246, 250, 255) } }
+local NOVA: Ramp = { { 0, rgb(4, 4, 12) }, { 0.16, rgb(26, 20, 52) }, { 0.3, rgb(140, 78, 18) }, { 0.5, rgb(255, 182, 52) }, { 0.75, rgb(255, 226, 144) }, { 1, rgb(255, 255, 246) } }
+
 local function ramp(list: Ramp, k: number): Color3
 	for i = 2, #list do
 		if k <= list[i][1] then
@@ -33,9 +44,37 @@ local MAP: { [string]: (number, number) -> Color3 } = {
 	beast = function(h, k)
 		return ramp(if h > 0.4 and h < 0.7 then SILVER else GOLD, k)
 	end,
+	-- 赤い極 → むらさき、青い極 → 金
+	magnet = function(h, k)
+		return ramp(if h > 0.08 and h < 0.7 then GOLD else GRAVITY, k)
+	end,
+	-- 葉 → 青緑、花 → 月の 白、木 → 白木
+	plant = function(h, k)
+		return ramp(if h > 0.17 and h < 0.7 then TEAL elseif h > 0.02 and h <= 0.17 then BIRCH else MOON, k)
+	end,
+	rock = function(_h, k)
+		return ramp(MAGMA, k)
+	end,
+	-- 緑は オーロラ。のこす
+	ice = function(h, k)
+		return ramp(if h > 0.3 and h < 0.47 then TEAL else GLACIER, k)
+	end,
+	volt = function(_h, k)
+		return ramp(RAIJIN, k)
+	end,
+	-- 緑 → エメラルド、ほかは 金
+	slime = function(h, k)
+		return ramp(if h > 0.18 and h < 0.55 then EMERALD else GOLD, k)
+	end,
+	wind = function(_h, k)
+		return ramp(STORM, k)
+	end,
+	galaxy = function(_h, k)
+		return ramp(NOVA, k)
+	end,
 }
 -- UI や からだの 光に つかう 代表の 色
-Theme.MAIN = { flame = rgb(70, 180, 255), shadow = rgb(255, 36, 54), beast = rgb(196, 218, 255) } :: { [string]: Color3 }
+Theme.MAIN = { flame = rgb(70, 180, 255), shadow = rgb(255, 36, 54), beast = rgb(196, 218, 255), magnet = rgb(184, 100, 255), plant = rgb(110, 240, 218), rock = rgb(255, 96, 28), ice = rgb(96, 170, 255), volt = rgb(170, 100, 255), slime = rgb(30, 190, 106), wind = rgb(110, 160, 255), galaxy = rgb(255, 214, 110) } :: { [string]: Color3 }
 
 local cur: { [thread]: string } = setmetatable({}, { __mode = "k" }) :: any
 

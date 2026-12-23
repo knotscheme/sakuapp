@@ -25,8 +25,15 @@ while t.get('state') not in ('COMPLETE', 'FAILED', 'CANCELLED'):
     time.sleep(2); t = req('GET', path + '?view=BASIC')
 if t['state'] != 'COMPLETE': sys.exit(name + ' ' + json.dumps(t.get('error')))
 for (n, *_), j in zip(items, json.loads(''.join(t['output']['results']))):
+    prev = {}
     for fr in j['frames']:
-        for q in fr['p']:
+        for i, q in enumerate(fr['p']):   # はぶいた ところを もどす
+            if not isinstance(q, list): q = list(prev[q])
+            elif len(q) == 2: k = q[1]; q = list(prev[q[0]]); q[4] = k
+            elif len(q) == 8: q = q + prev[q[0]][8:]
+            fr['p'][i] = q; prev[q[0]] = q
+        for i, q in enumerate(fr['p']):
+            q = fr['p'][i] = q[:14]
             a, b = q[8:11], q[11:14]; q += [round(a[1] * b[2] - a[2] * b[1], 2), round(a[2] * b[0] - a[0] * b[2], 2), round(a[0] * b[1] - a[1] * b[0], 2)]
     d = json.dumps(j, separators=(',', ':'))
     open(os.path.join(out, n + '.json'), 'w').write(d)

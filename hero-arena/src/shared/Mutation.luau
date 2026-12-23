@@ -897,7 +897,7 @@ local function aura(m: Model, char: Model, job: string, evo: boolean?)
 			if job == "flame" then
 				emitter(m, h, Vector3.new(0, -0.2, 0), "HA_HandFire", { Texture = FIRE, Color = if evo then ColorSequence.new(rgb(190, 240, 255), rgb(20, 70, 255)) else ColorSequence.new(rgb(255, 210, 80), rgb(230, 50, 10)), LightEmission = 0.8, Size = seq(1.3, 0.2), Transparency = seq(0.25, 1), Lifetime = NumberRange.new(0.25, 0.45), Speed = NumberRange.new(2, 5), EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(25, 25), Rate = 26 })
 			elseif job == "volt" then
-				emitter(m, h, Vector3.new(0, -0.2, 0), "HA_HandSpark", { Texture = SPARK, Color = ColorSequence.new(rgb(255, 255, 255), rgb(110, 220, 255)), LightEmission = 1, Size = seq(0.45, 0), Lifetime = NumberRange.new(0.15, 0.35), Speed = NumberRange.new(3, 8), SpreadAngle = Vector2.new(180, 180), Rate = 16 })
+				emitter(m, h, Vector3.new(0, -0.2, 0), "HA_HandSpark", { Texture = SPARK, Color = ColorSequence.new(rgb(255, 255, 255), if evo then rgb(160, 70, 255) else rgb(110, 220, 255)), LightEmission = 1, Size = seq(0.45, 0), Lifetime = NumberRange.new(0.15, 0.35), Speed = NumberRange.new(3, 8), SpreadAngle = Vector2.new(180, 180), Rate = 16 })
 			end
 		end
 	end
@@ -905,13 +905,18 @@ local function aura(m: Model, char: Model, job: string, evo: boolean?)
 		return
 	end
 	if job == "galaxy" then
-		emitter(m, root, Vector3.zero, "HA_Stars", { Texture = SPARK, Color = ColorSequence.new(rgb(255, 255, 255), rgb(180, 140, 255)), LightEmission = 1, Size = seq(0.25, 0), Lifetime = NumberRange.new(0.6, 1), Speed = NumberRange.new(0.5, 1.5), SpreadAngle = Vector2.new(180, 180), Rate = 10 })
+		emitter(m, root, Vector3.zero, "HA_Stars", { Texture = SPARK, Color = ColorSequence.new(rgb(255, 255, 255), if evo then rgb(255, 200, 80) else rgb(180, 140, 255)), LightEmission = 1, Size = seq(0.25, 0), Lifetime = NumberRange.new(0.6, 1), Speed = NumberRange.new(0.5, 1.5), SpreadAngle = Vector2.new(180, 180), Rate = 10 })
 	elseif job == "wind" then
-		emitter(m, root, Vector3.new(0, -2.4, 0), "HA_Wind", { Color = ColorSequence.new(rgb(235, 255, 250), rgb(110, 255, 205)), LightEmission = 0.6, Size = seq(0.12, 0), Transparency = seq(0.3, 1), Lifetime = NumberRange.new(0.4, 0.7), Speed = NumberRange.new(4, 8), SpreadAngle = Vector2.new(180, 20), Rate = 12 })
+		emitter(m, root, Vector3.new(0, -2.4, 0), "HA_Wind", { Color = ColorSequence.new(rgb(235, 255, 250), if evo then rgb(90, 140, 255) else rgb(110, 255, 205)), LightEmission = 0.6, Size = seq(0.12, 0), Transparency = seq(0.3, 1), Lifetime = NumberRange.new(0.4, 0.7), Speed = NumberRange.new(4, 8), SpreadAngle = Vector2.new(180, 20), Rate = 12 })
 	elseif job == "shadow" then
 		emitter(m, root, Vector3.new(0, -2.6, 0), "HA_ShadowFire", { Texture = FIRE, Color = if evo then ColorSequence.new(rgb(230, 20, 40), rgb(24, 0, 4)) else ColorSequence.new(rgb(150, 60, 230), rgb(20, 0, 40)), LightEmission = 0.2, Size = seq(1.1, 0.2), Transparency = seq(0.2, 1), Lifetime = NumberRange.new(0.35, 0.6), Speed = NumberRange.new(2, 5), SpreadAngle = Vector2.new(30, 30), EmissionDirection = Enum.NormalId.Top, Rate = 30 })
 	elseif job == "ice" then
-		emitter(m, root, Vector3.new(0, -1, 0), "HA_Frost", { Texture = SPARK, Color = ColorSequence.new(rgb(235, 250, 255), rgb(150, 220, 255)), LightEmission = 0.5, Size = seq(0.18, 0), Lifetime = NumberRange.new(0.8, 1.3), Speed = NumberRange.new(0.3, 1), Acceleration = Vector3.new(0, -1.5, 0), SpreadAngle = Vector2.new(180, 180), Rate = 6 })
+		emitter(m, root, Vector3.new(0, -1, 0), "HA_Frost", { Texture = SPARK, Color = ColorSequence.new(rgb(235, 250, 255), if evo then rgb(80, 150, 255) else rgb(150, 220, 255)), LightEmission = 0.5, Size = seq(0.18, 0), Lifetime = NumberRange.new(0.8, 1.3), Speed = NumberRange.new(0.3, 1), Acceleration = Vector3.new(0, -1.5, 0), SpreadAngle = Vector2.new(180, 180), Rate = 6 })
+	elseif evo and (job == "magnet" or job == "plant" or job == "rock" or job == "slime") then
+		-- 進化だけの こまかい 光（重力の つぶ・ほたる・火の粉・金の つぶ）
+		local c1 = ({ magnet = rgb(232, 200, 255), plant = rgb(230, 255, 248), rock = rgb(255, 210, 110), slime = rgb(255, 240, 180) } :: any)[job]
+		local c2 = ({ magnet = rgb(130, 50, 240), plant = rgb(60, 220, 200), rock = rgb(255, 60, 10), slime = rgb(240, 170, 40) } :: any)[job]
+		emitter(m, root, Vector3.new(0, -0.6, 0), "HA_EvoGlow", { Texture = SPARK, Color = ColorSequence.new(c1, c2), LightEmission = 0.9, Size = seq(0.24, 0), Lifetime = NumberRange.new(0.8, 1.4), Speed = NumberRange.new(0.5, 1.6), Acceleration = Vector3.new(0, if job == "slime" then -1 else 1.6, 0), SpreadAngle = Vector2.new(180, 180), Rate = 10 })
 	end
 end
 

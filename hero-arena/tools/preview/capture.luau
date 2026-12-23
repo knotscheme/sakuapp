@@ -118,7 +118,7 @@ local function fk(m)
 	for _, w in m:GetDescendants() do if w:IsA("Weld") and w.Name == "WingWeld" and w.Part0 then w.Part1.CFrame = w.Part0.CFrame * w.C0 end end
 	for _, r in rigs[m].rigid do r.p.CFrame = r.b.CFrame * r.o end
 end
-local ids, parts, n = {}, {}, 0
+local ids, parts, n, prev = {}, {}, 0, {} :: { any }
 local frames = {}
 local function r3(v) return math.floor(v * 100 + 0.5) / 100 end
 local function rec(t)
@@ -134,7 +134,28 @@ local function rec(t)
 		local c = { p.CFrame:GetComponents() }
 		for i = 1, 3 do c[i] = r3(c[i] - (i == 2 and 500 or 0)) end
 		for i = 4, 12 do c[i] = r3(c[i]) end
-		table.insert(fr.p, { id, r3(p.Size.X), r3(p.Size.Y), r3(p.Size.Z), r3(p.Transparency), table.unpack(c, 1, 9) }) -- まわりの 3つめの 行は run.py が 計算する（記録を かるく）
+		local q = { id, r3(p.Size.X), r3(p.Size.Y), r3(p.Size.Z), r3(p.Transparency), table.unpack(c, 1, 9) } -- まわりの 3つめの 行は run.py が 計算する（記録を かるく）
+		-- まえの コマと おなじ ところは はぶく（run.py が もどす）
+		local o, turn = prev[id], false
+		prev[id] = q
+		if o then
+			local rest = true
+			turn = true
+			for i = 2, 14 do
+				if o[i] ~= q[i] then
+					if i ~= 5 then rest = false end
+					if i >= 9 then turn = false end
+				end
+			end
+			if rest then
+				table.insert(fr.p, if o[5] == q[5] then id else { id, q[5] })
+				return
+			elseif turn then
+				table.insert(fr.p, { table.unpack(q, 1, 8) })
+				return
+			end
+		end
+		table.insert(fr.p, q)
 	end
 	for _, d in A:GetDescendants() do
 		if d:IsA("BasePart") then add(d, 1) end

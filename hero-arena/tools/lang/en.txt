@@ -1170,3 +1170,19 @@ Dr.ヌルは 氷の中に何かをかくしている… || Dr. Null is hiding so
 覚醒！ || AWAKENED!
 進化！ || EVOLUTION!
 最終ステージだけの進化アバター「%s」！ || Evolved avatar for the final stage: %s!
+グラビティ・コア || Gravity Core
+黒と金の重装甲と、背中に浮く磁石の輪。奥義で小さなブラックホールを生む || Heavy black-and-gold armor with magnet rings floating behind. The ultimate creates a small black hole
+月下の森王 || Moonlit Forest King
+白い木の鎧と枝の角。奥義で巨大な光る木が生える || White wood armor and branch antlers. The ultimate grows a giant glowing tree
+マグマ・タイタン || Magma Titan
+黒い溶岩の体と、肩の火山。奥義でマグマの柱が次々に立つ || A black lava body with volcano shoulders. The ultimate raises pillar after pillar of magma
+氷河の皇帝 || Glacier Emperor
+深い青の鎧と氷の王冠。奥義で画面ごと凍らせて砕く || Deep blue armor and an ice crown. The ultimate freezes the whole screen, then shatters it
+紫電の雷神 || Violet Thunder God
+黒と紫の軽装と、背中の雷の輪。奥義で雷の竜が走る || Light black-and-purple armor with a thunder ring behind. The ultimate unleashes a lightning dragon
+ロイヤル・エメラルド || Royal Emerald
+金の粒が光る深い緑の体と金の王冠。奥義で王様スライムが落ちてくる || A deep green body with golden specks and a golden crown. The ultimate drops a king slime
+嵐の天空竜 || Storm Sky Dragon
+竜の翼と、紺と銀の鎧。奥義で大竜巻から竜が飛び出す || Dragon wings and navy-and-silver armor. In the ultimate a dragon bursts from a giant tornado
+超新星 || Supernova
+黒い鎧に星空と金の惑星の輪。奥義で星が生まれて大爆発する || Black armor with a starry sky and golden planet rings. The ultimate gives birth to a star that explodes

@@ -292,11 +292,12 @@ def astral(K):
     K.gem(CHEST, (0, .3, -.7), (0, 0, -1), .26, .2, 1, neon=True, n=6)
     for x in (1, -1):
         K.rock(CHEST, (x * .96, .8, 0), (.42, .3, .46), N2, 'star', npts=18); [K.horn(CHEST, (x * (.8 + i * .14), .98 - i * .08, -.16 + i * .16), (x * (1.1 + i * .22), 1.62 - i * .22, .1 + i * .3), .12, G, 'metal', bend=(x * .08, 0, 0)) for i in range(3)]
-        # つばさ
+        # つばさ（右だけ 作る。左は うつす。体と べつの 部品なので はばたく）
+        if x < 0: continue
         b = V((x * .42, .7, .5)); e = V((x * 1.25, 1.95, 1.05)); w = V((x * 2.5, 2.35, 1.3)); fs = [V((x * 3.0, .9, 1.7)), V((x * 2.35, .1, 1.7)), V((x * 1.6, -.4, 1.5))]
-        K.tube(CHEST, [b, e, w], [.16, .13, .09], N2, 'star', seg=8); K.horn(CHEST, w, w + V((x * .2, .5, -.1)), .08, G, 'metal'); [K.tube(CHEST, [w, w.lerp(q, .5) + V((x * .12, .1, 0)), q], [.075, .055, .012], N2, 'star', seg=6) for q in fs]
+        K.tube(WING, [b, e, w], [.16, .13, .09], N2, 'star', seg=8); K.horn(WING, w, w + V((x * .2, .5, -.1)), .08, G, 'metal'); [K.tube(WING, [w, w.lerp(q, .5) + V((x * .12, .1, 0)), q], [.075, .055, .012], N2, 'star', seg=6) for q in fs]
         for a, c, d in ((w, fs[0], fs[1]), (w, fs[1], fs[2]), (w, fs[2], V((x * .5, -.1, .62))), (w, V((x * .5, -.1, .62)), b), (w, b, e)):
-            m = c.lerp(d, .5).lerp(w, .16); bm = bmesh.new(); q = [bm.verts.new(v) for v in (a, c, m, d)]; bm.faces.new(q[:3]); bm.faces.new((q[0], q[2], q[3])); r = bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=.03); K.add(CHEST, bm, lambda c_, n: lerp(rgb('5a3f9c'), rgb('2f7fc0'), .5 + c_.y * .3), 'flame', flat=True)
+            m = c.lerp(d, .5).lerp(w, .16); bm = bmesh.new(); q = [bm.verts.new(v) for v in (a, c, m, d)]; bm.faces.new(q[:3]); bm.faces.new((q[0], q[2], q[3])); r = bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=.03); K.add(WING, bm, lambda c_, n: lerp(rgb('5a3f9c'), rgb('2f7fc0'), .5 + c_.y * .3), 'flame', flat=True)
     hips(K, f, 'star', 1.02, tris=420); TL = [V((0, -.95, .3)), V((0, -1.5, .8)), V((.15, -2.1, 1.3)), V((.05, -2.4, 2.0)), V((-.3, -2.2, 2.6))]; K.tube(HIP, TL, [.36, .3, .22, .14, .03], f, 'star', seg=10); [K.gem(HIP, TL[k].lerp(TL[k + 1], t) + V((0, .16 + .1 * (1 - (k + t) / 4), 0)), (0, 1, .5), .3 - k * .04, .08, G, 'metal') for k in range(4) for t in (.15, .65)]
     arm(K, f, 'star', 1.0, 1.05, tris=520); [K.gem(LA, (1.72, -.05 - i * .24, .16), (.7, .3, .8), .42 - i * .06, .09, G, 'metal') for i in range(3)]; K.ring(LA, (1.5, -.62, 0), .27, .06, G, seg=16); clawhand(K, f, 'star', G, ln=.46, s=1.08, tris=700)
     K.loft(UL, [(-.8, .28, .3, .48, 0), (-1.1, .5, .56, .54, 0), (-1.55, .4, .46, .54, -.06), (-1.94, .22, .24, .5, -.1)], f, 'star'); K.tube(LL, [(.5, -1.8, -.1), (.5, -2.2, .12), (.5, -2.44, .22)], [.26, .25, .19], f, 'star', seg=10); K.tube(LL, [(.5, -2.38, .22), (.5, -2.84, -.02)], [.19, .2], f, 'star', seg=10); K.gem(LL, (.5, -1.9, -.3), (0, .8, -.6), .42, .13, G, 'metal'); K.gem(LL, (.5, -2.36, .34), (0, .2, 1), .4, .1, G, 'metal')

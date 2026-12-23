@@ -290,7 +290,13 @@ T.plantUlt = {
 		K.leaves(p, 12, 11, nil, c[1])
 	end,
 	sig = function(g, p, f, c)
-		K.flower(g + V(0, 9, -5), 13, 0.6)
+		if Theme.now() then -- 進化：巨大な 光る木（EvoFX）の 足もとに さく
+			for s = -1, 1, 2 do
+				K.flower(g + V(s * 7.5, 3, -1.5), 4.5, 0.6)
+			end
+		else
+			K.flower(g + V(0, 9, -5), 13, 0.6)
+		end
 		for i = -4, 4 do
 			if i ~= 0 then
 				K.vine(g + V(i * 2, -0.5, -1), g + V(i * 4, 13 - math.abs(i) * 1.6, -1), r1() * 3, 1.5, 0.12, 0.6, true)
@@ -469,7 +475,7 @@ T.galaxyUlt = {
 		local o = p + V(0, 4, -1)
 		K.blackHole(o, 9, 0.26)
 		task.delay(0.3, function()
-			K.star(o + V(0, 0, 1), 24, c[2], 0.6, 0.5)
+			K.star(o + V(0, 0, 1), Theme.now() and 15 or 24, c[2], 0.6, 0.5)
 			for i = 0, 2 do
 				task.delay(i * 0.07, K.oval, o, 3, 1, 28 - i * 5, 7 - i, i == 1 and WHITE or c[i == 0 and 1 or 2], 0.65, 0.7, 16)
 			end

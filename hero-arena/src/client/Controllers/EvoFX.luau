@@ -1,5 +1,7 @@
 --!strict
 -- 進化アバターだけの 追加エフェクト（見た目だけ。当たりは ノーマルと おなじ）
+--  マグネット … 重力波と 黒い 球／プラント … 光る トゲ・巨大な 光る木／ロック … 溶岩・マグマの 柱／アイス … オーロラ・画面を こおらせて わる
+--  ボルト … 紫の 雷・雷の竜／スライム … 金の つぶ・王冠の キングスライム／ウインド … 黒い 嵐・大竜巻から 竜／ギャラクシー … 星が 生まれて 爆発
 --  ビースト … 空中に のこる ツメあと・巨大な 銀の 狼／フレイム … 青い 火の粉・青い 太陽／シャドウ … 大鎌を 手に とって ふる・巨大な 死神
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -14,7 +16,8 @@ local V, CN, A = Vector3.new, CFrame.new, CFrame.Angles
 local WHITE, NEON = Color3.new(1, 1, 1), Enum.Material.Neon
 local BALL = Enum.PartType.Ball
 local rgb, rnd = Color3.fromRGB, math.random
-local CYAN, VIOLET, PURPLE = rgb(90, 235, 255), rgb(150, 60, 255), rgb(190, 70, 255) -- もとの 色。テーマで 銀・金・紅に かわる
+local CYAN, VIOLET, PURPLE = rgb(90, 235, 255), rgb(150, 60, 255), rgb(190, 70, 255)
+local RED, BLUE, GREEN, YELLOW = rgb(255, 60, 80), rgb(70, 140, 255), rgb(120, 235, 110), rgb(255, 230, 60) -- もとの 色。テーマで 銀・金・紅に かわる
 local function r1(): number
 	return rnd() * 2 - 1
 end
@@ -282,6 +285,285 @@ local function reap(c: Vector3, r: number, a0: number, a1: number, f: number, w:
 	H.crescent(c, r, r * 0.92, 0, a0, a1, w, PURPLE, 0.05, 0.36, rgb(24, 6, 40))
 	task.delay(0.02, H.crescent, c + V(0, 0, 0.15), r * 1.06, r * 0.98, 0, a0, a1, w * 0.2, rgb(255, 60, 140), 0.05, 0.42, WHITE)
 end
+------------------------------------------------------------ 竜（ボルト＝雷の竜、ウインド＝嵐の竜）
+-- path(u) に そって とぶ 長い 竜。頭は 天空竜の かぶとの 形、体は 玉を つなげる
+local function dragon(path: (number) -> Vector3, dur: number, s: number, col: Color3, fin_: Color3, spark: boolean?)
+	local folder = sets("wind2")
+	local head: { { p: BasePart, off: CFrame } } = {}
+	for _, t in folder and folder:GetChildren() or {} do
+		if t:IsA("MeshPart") and t:GetAttribute("Part") == "Head" then
+			local p = clean(t)
+			local shine = t.Material == NEON
+			p.TextureID = ""
+			p.Material = NEON
+			p.Color = if shine then WHITE else Theme.col(col)
+			p.Size = t.Size * s
+			p.CFrame = CN(path(0))
+			p.Parent = H.folder()
+			table.insert(head, { p = p, off = CN((t:GetAttribute("Off") :: Vector3) * s) })
+		end
+	end
+	local N = 26
+	local body = {}
+	for i = 1, N do
+		local d = s * (0.95 * math.sin(math.pi * math.clamp(0.22 + 0.78 * (1 - i / N), 0, 1)) ^ 0.7 + 0.12)
+		local p = H.part(V(d, d, d * 1.5), CN(path(0)), if i % 2 == 0 then col else fin_, BALL)
+		p.Transparency = 0.08
+		local w: BasePart? = nil
+		if i % 2 == 1 and i < N - 3 then
+			w = H.part(V(d * 0.12, d * 0.7, d * 0.34), CN(path(0)), fin_)
+		end
+		body[i] = { p = p, fin = w, d = d }
+	end
+	local t0, nextZ = os.clock(), 0
+	local conn: RBXScriptConnection
+	conn = RunService.Heartbeat:Connect(Theme.bind(function()
+		local u = (os.clock() - t0) / dur
+		if u >= 1 then
+			conn:Disconnect()
+			for _, q in head do
+				H.fade(q.p, 0.25, {})
+			end
+			for _, q in body do
+				H.fade(q.p, 0.25, { Size = q.p.Size * 0.4 })
+				if q.fin then
+					H.fade(q.fin, 0.2, {})
+				end
+			end
+			return
+		end
+		local function at(v: number): CFrame
+			local a, b = path(math.max(v, 0)), path(math.max(v, 0) + 0.02)
+			local dirn = b - a
+			if dirn.Magnitude < 0.01 then
+				dirn = V(1, 0, 0)
+			end
+			return CFrame.lookAt(a, a + dirn, if math.abs(dirn.Unit.Y) > 0.98 then V(1, 0, 0) else V(0, 1, 0))
+		end
+		local hc = at(u)
+		for _, q in head do
+			q.p.CFrame = hc * q.off
+		end
+		for i, q in body do
+			local c = at(u - i * 0.017 - 0.012)
+			q.p.CFrame = c
+			if q.fin then
+				q.fin.CFrame = c * CN(0, q.d * 0.7, 0) * A(math.rad(-30), 0, 0)
+			end
+		end
+		if spark and u >= nextZ then
+			nextZ = u + 0.07
+			local a = body[rnd(N)].p.Position
+			K.zbolt(a, a + V(r1() * 5, r1() * 5, 0.5), YELLOW, 4, 1.2, 0.16, 0.5)
+		end
+	end))
+end
+
+------------------------------------------------------------ 8タイプの 追加エフェクト
+-- かがやく つぶが ふわっと のぼる
+local function motes(c: Vector3, n: number, r: number, col: Color3, up: number, size: number)
+	for _ = 1, n do
+		local s = size * (0.5 + rnd() * 0.9)
+		local p = H.part(V(s, s, s), CN(c + V(r1() * r, r1() * r * 0.7, r1())), rnd() < 0.3 and WHITE or col, BALL)
+		H.fade(p, 0.55 + rnd() * 0.5, { CFrame = p.CFrame + V(r1() * r * 0.6, up * (0.5 + rnd()), 0), Size = V(0.04, 0.04, 0.04) }, Enum.EasingStyle.Sine)
+	end
+end
+-- 重力波：外から 中へ すいこまれる 輪と 黒い 球
+local function gravity(c: Vector3, r: number, t: number)
+	local d = r * 0.7
+	local p = H.part(V(d, d, d), CN(c + V(0, 0, 0.4)), rgb(6, 2, 12), BALL, Enum.Material.SmoothPlastic)
+	task.delay(t, H.fade, p, 0.18, { Size = V(0.1, 0.1, 0.1) })
+	for i = 0, 2 do
+		task.delay(i * t * 0.28, K.oval, c, r * (1.9 - i * 0.2), r * (0.7 + i * 0.45), r * 0.3, r * 0.2, i == 1 and BLUE or RED, t * 0.8, 0.22, i * 34 - 30)
+	end
+	K.scrap(c, math.floor(5 + r * 2), r * 1.7, true, t)
+end
+-- 四方に つき出す 光る トゲ
+local function thorns(c: Vector3, n: number, len: number, hold: number)
+	for i = 1, n do
+		local a = i / n * 360 + r1() * 14
+		K.spike(c + V(math.cos(math.rad(a)), math.sin(math.rad(a)), 0) * len * 0.2, a, len * (0.7 + rnd() * 0.5), len * 0.13, WHITE, NEON, 0.05, hold, i * 0.008)
+	end
+	motes(c, n, len * 0.7, GREEN, 1.6, 0.26)
+end
+local function lava(c: Vector3, n: number, r: number)
+	K.toss(c, n, 0.55, rgb(255, 200, 90), NEON, r * 4, r * 4, 0.6, BALL)
+	K.toss(c, math.floor(n * 0.6), 0.6, rgb(60, 50, 44), Enum.Material.Slate, r * 4, r * 3.4, 0.7)
+	for i = 1, 4 do
+		K.tongue(c + V(r1() * r, -0.3, -0.2), V(r1(), 3 + rnd() * 2, 0), 1.3, K.FIRE[2 + i % 3], 0.3, 0, V(0, 1, 0))
+	end
+end
+-- オーロラの カーテン（ゆらゆら ゆれる 光の おび）
+local AURORA = { rgb(70, 230, 150), rgb(110, 240, 190), rgb(90, 190, 255), rgb(60, 220, 160) }
+local function aurora(c: Vector3, w: number, h: number, hold: number, rows: number)
+	for k = 1, rows do
+		local n = 24
+		for i = 0, n do
+			local x = (i / n - 0.5) * w
+			local y = math.sin(i * 0.34 + k * 1.9) * h * 0.2 + k * h * 0.24
+			local hh = h * (0.6 + 0.16 * math.sin(i * 0.5 + k * 2) + 0.07 * (i % 2))
+			local p = H.part(V(w / n * 0.8, hh, 0.1), CN(c + V(x, y, -k * 0.7)), AURORA[k % 4 + 1]:Lerp(AURORA[(k + 1) % 4 + 1], i / n))
+			p.Transparency = 1
+			TweenService:Create(p, TweenInfo.new(0.3 + i * 0.012), { Transparency = 0.74 }):Play()
+			TweenService:Create(p, TweenInfo.new(hold, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), { CFrame = p.CFrame + V(math.sin(i * 0.7) * 1.4, math.cos(i * 0.6 + k) * h * 0.16, 0) }):Play()
+			task.delay(hold, H.fade, p, 0.4, {})
+		end
+	end
+end
+-- 画面 いっぱいの 氷。hold 秒 たったら いっせいに われて とびちる
+local function freeze(c: Vector3, hold: number)
+	local sx, sy, W_, H_ = 8, 5, 5.4, 5
+	for i = 0, sx - 1 do
+		for j = 0, sy - 1 do
+			local at = c + V((i - (sx - 1) / 2) * W_, (j - (sy - 1) / 2) * H_, r1() * 0.12)
+			local p = H.part(V(W_ * 1.06, H_ * 1.06, 0.18), CN(at) * A(r1() * 0.06, r1() * 0.06, 0), if (i + j) % 2 == 0 then rgb(130, 220, 255) else rgb(205, 244, 255), nil, Enum.Material.Glass)
+			p.Transparency = 1
+			local far = math.abs(i - (sx - 1) / 2) + math.abs(j - (sy - 1) / 2)
+			task.delay(0.02 * (6 - far), function()
+				if p.Parent then
+					TweenService:Create(p, TweenInfo.new(0.1), { Transparency = 0.58 }):Play()
+				end
+			end)
+			task.delay(hold + rnd() * 0.04, function()
+				local d = at - c
+				H.fade(p, 0.5, { CFrame = CN(at + V(d.X * 0.7 + r1() * 3, d.Y * 0.6 - 5 - rnd() * 5, 2 + rnd() * 4)) * A(r1() * 4, r1() * 4, r1() * 4), Size = V(W_ * 0.4, H_ * 0.45, 0.15) })
+			end)
+		end
+	end
+	-- ひび
+	task.delay(hold * 0.62, function()
+		for i = 1, 7 do
+			local a = math.rad(i * 51 + r1() * 12)
+			K.zbolt(c + V(0, 0, 0.3), c + V(math.cos(a) * 20, math.sin(a) * 13, 0.3), WHITE, 6, 1.6, hold * 0.4, 0.3)
+		end
+	end)
+end
+-- 巨大な 光る木：みきが のびて、葉が ひらく
+local function tree(g: Vector3, s: number, hold: number)
+	local function branch(a: Vector3, b: Vector3, w: number, dl: number)
+		local len = (b - a).Magnitude
+		local cf = CFrame.lookAt((a + b) / 2, b, V(0, 0, 1))
+		local p = H.part(V(w, w * 0.8, 0.1), CFrame.lookAt(a, b, V(0, 0, 1)), rgb(230, 190, 130), nil, Enum.Material.SmoothPlastic)
+		p.Transparency = 1
+		task.delay(dl, function()
+			p.Transparency = 0
+			TweenService:Create(p, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { Size = V(w, w * 0.8, len * 1.08), CFrame = cf }):Play()
+			task.delay(hold, H.fade, p, 0.4, {})
+		end)
+	end
+	local top = g + V(0, 9 * s, 0)
+	branch(g - V(0, 1, 0), g + V(0.4, 5 * s, 0), 2.3 * s, 0)
+	branch(g + V(0.4, 4.6 * s, 0), top, 1.6 * s, 0.08)
+	for i, L in { { -6, 3, 0 }, { 6, 3.4, 0 }, { -3.4, 6, 0 }, { 3.6, 6.4, 0 }, { 0, 7.4, 0 }, { -8.4, 0.4, -2 }, { 8.6, 0.8, -2 }, { -2.6, 2.6, 0 }, { 2.8, 2.9, 0 }, { 0.2, 4.4, 0 } } do
+		local tip = top + V(L[1] * s, L[2] * s, 0)
+		branch(g + V(0, (6.4 + L[3]) * s, 0), tip, 0.7 * s, 0.13)
+		task.delay(0.18 + i * 0.015, function()
+			for k = 0, 2 do
+				local d = (5.6 - k * 1.3) * s
+				local p = H.part(V(d, d * 0.8, d * 0.5) * 0.2, CN(tip + V(r1() * 0.8, k * 0.7 * s, k * 0.8 - 1)), ({ rgb(40, 130, 50), rgb(90, 210, 80), rgb(190, 255, 150) })[k + 1], BALL)
+				p.Transparency = 0.12 + k * 0.1
+				TweenService:Create(p, TweenInfo.new(0.22, Enum.EasingStyle.Back), { Size = V(d, d * 0.8, d * 0.5) }):Play()
+				task.delay(hold - 0.1, H.fade, p, 0.5, { Size = V(d, d * 0.8, d * 0.5) * 1.15 })
+			end
+		end)
+	end
+	for i = 0, 5 do
+		task.delay(0.2 + i * hold / 6, motes, top + V(0, 2 * s, 1), 14, 9 * s, GREEN, -5, 0.45)
+	end
+end
+-- 金の 王冠（ひらたい 形。キングスライムと いっしょに うごかす）
+local function royalCrown(c: Vector3, w: number): { BasePart }
+	local o = {}
+	local gold, deep = rgb(255, 215, 90), rgb(214, 150, 40)
+	table.insert(o, H.part(V(w, w * 0.2, w * 0.2), CN(c), gold, nil, Enum.Material.SmoothPlastic))
+	for i = -2, 2 do
+		local h = w * (i % 2 == 0 and 0.34 or 0.24)
+		local at = c + V(i * w * 0.22, w * 0.1, 0)
+		table.insert(o, H.part(V(w * 0.17, w * 0.17, w * 0.14), CN(at) * A(0, 0, math.rad(45)), gold, nil, Enum.Material.SmoothPlastic))
+		table.insert(o, H.part(V(w * 0.07, h, w * 0.1), CN(at + V(0, h * 0.5, 0)), gold, nil, Enum.Material.SmoothPlastic))
+		table.insert(o, H.part(V(w * 0.12, w * 0.12, w * 0.12), CN(at + V(0, h, 0)), rgb(255, 245, 200), BALL))
+		table.insert(o, H.part(V(w * 0.09, w * 0.09, w * 0.1), CN(c + V(i * w * 0.2, 0, w * 0.08)), i == 0 and rgb(110, 230, 60) or deep, BALL))
+	end
+	return o
+end
+-- 黒い 雷雲
+local function stormClouds(c: Vector3, w: number, hold: number)
+	for i = -4, 4 do
+		local d = w * (0.2 + rnd() * 0.09)
+		local p = H.part(V(d, d * 0.6, 3) * 0.3, CN(c + V(i * w / 8, r1() * 1.2, i % 2)), i % 2 == 0 and rgb(22, 24, 40) or rgb(44, 48, 72), BALL, Enum.Material.SmoothPlastic)
+		p.Transparency = 0.05
+		TweenService:Create(p, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Size = V(d, d * 0.6, 3) }):Play()
+		task.delay(hold, H.fade, p, 0.5, {})
+	end
+end
+-- 星が 生まれて（小さな 光が あつまる）→ 大ばくはつ
+local function supernova(o: Vector3, s: number, born: number)
+	for i = 1, 26 do
+		local a = rnd() * math.pi * 2
+		local r = s * (0.7 + rnd() * 0.6)
+		local p = H.part(V(0.35, 0.35, 0.35), CN(o + V(math.cos(a) * r, math.sin(a) * r, 0)), i % 3 == 0 and WHITE or YELLOW, BALL)
+		TweenService:Create(p, TweenInfo.new(born * (0.6 + rnd() * 0.4), Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = CN(o) }):Play()
+		task.delay(born, H.fade, p, 0.05, {})
+	end
+	for i, L in { { 1.5, YELLOW, 0.6 }, { 1, WHITE, 0 } } do
+		local d = s * 0.42 * (L[1] :: number)
+		local p = H.part(V(0.4, 0.4, 0.4), CN(o + V(0, 0, i * 0.3)), L[2] :: Color3, BALL)
+		p.Transparency = L[3] :: number
+		TweenService:Create(p, TweenInfo.new(born, Enum.EasingStyle.Back, Enum.EasingDirection.In), { Size = V(d, d, d) }):Play()
+		task.delay(born, H.fade, p, 0.4, { Size = V(d, d, d) * 3.4 })
+	end
+	task.delay(born, function()
+		K.star(o + V(0, 0, 1.2), s * 1.05, YELLOW, 0.55, 0.3)
+		for i = 0, 2 do
+			task.delay(i * 0.06, K.oval, o, 2, 0.7, s * (2.3 - i * 0.4), s * (0.62 - i * 0.12), i == 1 and WHITE or YELLOW, 0.6, 0.6, 14 + i * 4)
+		end
+		motes(o, 44, s * 1.4, YELLOW, 4, 0.55)
+	end)
+end
+
+local HITS: { [string]: (Vector3, number, boolean, string, number) -> () } = {
+	magnet = function(c, r, heavy)
+		gravity(c, r * (heavy and 1.25 or 0.8), heavy and 0.34 or 0.22)
+	end,
+	plant = function(c, r, heavy)
+		thorns(c, heavy and 12 or 7, r * (heavy and 1.7 or 1.1), heavy and 0.4 or 0.24)
+	end,
+	rock = function(c, r, heavy)
+		lava(c, heavy and 16 or 8, r)
+	end,
+	ice = function(c, r, heavy, _key, f)
+		K.crystals(c - V(f * r * 0.5, 0, 0), 90 - 78 * f, 50, heavy and 7 or 4, r * (heavy and 1.9 or 1.2), heavy and 0.9 or 0.6, heavy and 0.36 or 0.22)
+		aurora(c + V(0, r * 0.2, -1.6), r * (heavy and 4.4 or 2.8), r * (heavy and 2 or 1.3), 0.4, heavy and 2 or 1)
+	end,
+	volt = function(c, r, heavy)
+		if heavy then
+			K.strike(c + V(0, 14, -0.5), c - V(0, 0.6, 0), 1.5)
+		end
+		for i = 1, heavy and 6 or 3 do
+			local a = rnd() * math.pi * 2
+			K.zbolt(c, c + V(math.cos(a), math.sin(a), 0) * r * (heavy and 2.2 or 1.4), i % 2 == 0 and YELLOW or WHITE, 5, 0.9, 0.24, heavy and 0.55 or 0.36)
+		end
+	end,
+	slime = function(c, r, heavy)
+		K.toss(c, heavy and 16 or 8, 0.36, rgb(255, 215, 90), NEON, r * 4, r * 4, 0.6, BALL)
+		H.halo(c, r * 0.5, r * (heavy and 3 or 2), rgb(255, 205, 80), 0.3)
+	end,
+	wind = function(c, r, heavy)
+		for i = 1, heavy and 4 or 2 do
+			K.zbolt(c + V(r1() * r, r * 1.5, 0.3), c + V(r1() * r, -r, 0.3), i % 2 == 0 and WHITE or CYAN, 5, 0.8, 0.22, heavy and 0.5 or 0.34)
+		end
+		if heavy then
+			K.tornado(c - V(0, r + 1, 0.5), r * 3.4, 0.6, r * 1.3, 0.4)
+		end
+		motes(c, heavy and 14 or 7, r, CYAN, 2, 0.24)
+	end,
+	galaxy = function(c, r, heavy)
+		K.star(c + V(0, 0, 0.5), r * (heavy and 2.6 or 1.6), YELLOW, heavy and 0.42 or 0.28, 0.4)
+		K.oval(c, r * 0.4, r * 0.14, r * (heavy and 2.6 or 1.7), r * (heavy and 0.8 or 0.5), YELLOW, 0.36, 0.24, 18)
+		motes(c, heavy and 16 or 8, r, YELLOW, 1, 0.26)
+	end,
+}
+
 local REAP: { [string]: { number } } = { -- 大きさ, はじめ, おわり, ふとさ
 	attack = { 3.6, 140, -45, 1.1 }, attack2 = { 3.7, -75, 110, 1.1 }, attack3 = { 4.2, 170, -80, 1.4 }, side = { 4.3, 200, -20, 1.3 }, up = { 4.2, -60, 150, 1.4 },
 	special = { 4.4, 170, -30, 1.4 }, charge = { 5, 170, -40, 1.7 }, special3 = { 5, 165, -75, 1.9 }, recover = { 3.6, 0, 340, 1 },
@@ -312,16 +594,29 @@ function Evo.swing(m: Model?, job: string, key: string, mv: any, f: number, b: V
 			elseif job == "flame" then
 				blueSparks(c, mv.Heavy and 22 or 11, hit.R)
 				afterfire(c - V(0, 0.6, 0), mv.Heavy and 8 or 4, hit.R * 0.8)
+			elseif HITS[job] then
+				HITS[job](c, hit.R, mv.Heavy == true, key, f)
 			end
 		end)
 	end
 end
 
 -- 巨大な 分身の 色（月や 太陽の まえで シルエットに なる こい色。テーマで かわる まえの 色）
-local SHADE: { [string]: Color3 } = { beast = rgb(30, 80, 190), flame = rgb(120, 24, 6), shadow = rgb(60, 14, 96) }
+local SHADE: { [string]: Color3 } = { beast = rgb(30, 80, 190), flame = rgb(120, 24, 6), shadow = rgb(60, 14, 96), magnet = rgb(150, 20, 40), rock = rgb(255, 160, 60), ice = rgb(90, 200, 255), volt = rgb(190, 150, 20), wind = rgb(30, 130, 110), galaxy = rgb(90, 60, 200) }
 -- 奥義の はじまり：うしろに 巨大な すがたが うかぶ
 function Evo.pre(m: Model?, job: string, b: Vector3, f: number, t: number)
 	local set, col = job .. "2", SHADE[job]
+	if job == "plant" then
+		tree(K.ground(m, b) + V(-f * 1, 0, -6), 1.25, t + 0.9)
+	elseif job == "slime" then
+		for _, q in royalCrown(K.ground(m, b) + V(0, 15.6, -9.4), 9) do
+			task.delay(t + 0.6, H.fade, q, 0.4, {})
+		end
+	elseif job == "ice" then
+		aurora(b + V(0, 5, -7), 46, 13, t + 1, 3)
+	elseif job == "wind" or job == "volt" then
+		stormClouds(b + V(0, 14.5, -6.5), 44, t + 1)
+	end
 	if not col then
 		return
 	end
@@ -350,6 +645,75 @@ function Evo.fin(m: Model?, job: string, b0: Vector3, f: number)
 			end
 			afterfire(g + V(0, 0.6, 0), 16, 13)
 		end)
+	elseif job == "magnet" then
+		-- 巨大な 黒い 球が すいこみ、重力波が ひろがる
+		local o = g + V(f, 5, -0.5)
+		gravity(o, 9, 0.2)
+		spirit("magnet2", b + V(-f * 3, 3.4, -5), 2.8, f, 1.0, SHADE.magnet, function(u)
+			return chop(u), chop(u)
+		end)
+		task.delay(0.22, function()
+			for i = 0, 3 do
+				task.delay(i * 0.08, K.oval, o, 3, 1.4, 24 - i * 3, 9 - i, i % 2 == 0 and RED or BLUE, 0.6, 0.8, i * 26 - 30)
+			end
+			K.scrap(o, 26, 17, false, 0.6)
+		end)
+	elseif job == "plant" then
+		tree(g + V(f * 1, 0, -3), 1.7, 0.85)
+		task.delay(0.16, thorns, g + V(f, 5, 0), 18, 13, 0.4)
+	elseif job == "rock" then
+		spirit("rock2", b + V(-f * 3, 3.4, -5), 2.9, f, 1.0, SHADE.rock, function(u)
+			return chop(u), chop(u)
+		end)
+		task.delay(0.18, function()
+			for i = -5, 5 do
+				task.delay(math.abs(i) * 0.045, function()
+					K.firePillar(g + V(i * 3.4, 0, -1.4), 20 - math.abs(i) * 2.2, 2.6)
+					lava(g + V(i * 3.4, 1.4, 0), 5, 2)
+				end)
+			end
+		end)
+	elseif job == "ice" then
+		aurora(b + V(0, 5, -6), 48, 14, 1.0, 3)
+		freeze(b + V(0, 3, 6.5), 0.44)
+		task.delay(0.46, motes, b + V(0, 3, 3), 40, 16, CYAN, -6, 0.4)
+	elseif job == "volt" then
+		-- 雷の竜が うねりながら とびこみ、天へ のぼる
+		dragon(function(u)
+			local x = -26 + 52 * u
+			return b + V(f * x, 5 + 7 * math.cos(u * math.pi * 2.1) + (if u > 0.75 then (u - 0.75) * 46 else 0), 1.4)
+		end, 0.95, 3.1, rgb(190, 130, 10), rgb(255, 240, 150), true)
+		for i = 1, 5 do
+			task.delay(0.1 + i * 0.1, K.strike, g + V(f * (-14 + i * 5), 30, -1), g + V(f * (-13 + i * 5), 0, -0.6), 1.7)
+		end
+	elseif job == "slime" then
+		-- おちてくる キングスライムの 王冠
+		for _, q in royalCrown(g + V(0, 38.6, -0.4), 8) do
+			local to = q.CFrame - V(0, 26.5, 0)
+			TweenService:Create(q, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = to }):Play()
+			task.delay(0.17, function()
+				TweenService:Create(q, TweenInfo.new(0.22, Enum.EasingStyle.Back), { CFrame = to - V(0, 4.8, 0) }):Play()
+			end)
+			task.delay(0.6, H.fade, q, 0.45, { CFrame = to + V(r1() * 6, 3 + rnd() * 5, 1) })
+		end
+		task.delay(0.18, function()
+			K.toss(g + V(0, 3, 0.5), 40, 0.7, rgb(255, 215, 90), NEON, 22, 15, 1.1, BALL)
+			for i = 0, 1 do
+				task.delay(i * 0.1, K.oval, g + V(0, 1, 0), 3, 0.8, 22, 3.4, rgb(255, 205, 80), 0.5, 0.7, 0)
+			end
+		end)
+	elseif job == "wind" then
+		-- 大竜巻の なかから 竜が うずを まいて のぼる
+		dragon(function(u)
+			local a = u * math.pi * 4.6
+			local w = 3 + 7 * u
+			return g + V(math.cos(a) * w * f, 1 + 25 * u, math.sin(a) * w * 0.35 + 1.5)
+		end, 1.15, 3.1, rgb(40, 160, 130), rgb(200, 255, 235))
+		for i = 1, 6 do
+			task.delay(0.08 + i * 0.09, K.zbolt, g + V(r1() * 5, 25, 1), g + V(r1() * 7, 0, 1), i % 2 == 0 and WHITE or CYAN, 9, 2.4, 0.26, 1.1)
+		end
+	elseif job == "galaxy" then
+		supernova(b + V(f * 1, 5, 0.6), 11, 0.3)
 	elseif job == "shadow" then
 		spirit("shadow2", b + V(-f * 2, 3.2, -3.5), 2.8, f, 1.0, SHADE.shadow, function(u)
 			return chop(u), 40
