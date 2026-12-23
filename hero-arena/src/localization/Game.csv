@@ -592,6 +592,7 @@ Lobiye dönersin"
 ,オーロラを見たいの。じゃまをしないで。,,,I want to see the aurora. Don't get in my way.,,,,,,,,,,,
 ,カイ,,,Kai,Kai,Kai,Kai,Kai,Kai,Kai,Kai,Kai,Kai,Kai,Kai
 ,カギつき！ 開け方：%s,,,Locked! How to open: %s,¡Bloqueado! Cómo abrir: %s,Bloqueado! Como abrir: %s,Terkunci! Cara buka: %s,잠김! 여는 방법: %s,已上鎖！開啟方法：%s,已上锁！开启方法：%s,ล็อกอยู่! วิธีเปิด: %s,Verrouillé ! Pour ouvrir : %s,Gesperrt! So geht es auf: %s,Закрыто! Как открыть: %s,Kilitli! Açmak için: %s
+,カメラ,,,Camera,Cámara,Câmera,Kamera,카메라,鏡頭,镜头,กล้อง,Caméra,Kamera,Камера,Kamera
 ,カードを押すと受け取り・つけ替えができます,,,Tap a card to claim or equip,Toca una carta para recibir o equipar,Toque num cartão para receber ou equipar,Ketuk kartu untuk mengambil atau memakai,카드를 누르면 받기·장착을 할 수 있어요,點擊卡片即可領取或裝備,点击卡片即可领取或装备,แตะการ์ดเพื่อรับหรือสวมใส่,Touche une carte pour prendre ou équiper,Karte antippen zum Abholen oder Anlegen,"Нажми на карту, чтобы забрать или надеть",Almak veya takmak için karta dokun
 ,ガスト ウォール,,,Gust Wall,Gust Wall,Gust Wall,Gust Wall,Gust Wall,Gust Wall,Gust Wall,Gust Wall,Gust Wall,Gust Wall,Gust Wall,Gust Wall
 ,ガスト ブラスト,,,Gust Blast,Gust Blast,Gust Blast,Gust Blast,Gust Blast,Gust Blast,Gust Blast,Gust Blast,Gust Blast,Gust Blast,Gust Blast,Gust Blast
@@ -1407,6 +1408,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,森もビーストも 枯れさせない。ここに種を植えるの！,,,I won't let the forest or Beast wither. I'm planting my seed here!,,,,,,,,,,,
 ,森をぬけろ,,,Through the Forest,,,,,,,,,,,
 ,植物の変異。ツタが長くのびて、はなれた相手もつかまえる,,,A plant mutation. Long vines grab rivals even from far away,,,,,,,,,,,
+,横,,,Side,Lateral,Lateral,Samping,옆,橫向,横向,ด้านข้าง,Côté,Seite,Сбоку,Yan
 ,横をはじいて、すぐ攻撃！ 強いスマッシュが出る,,,"Flick sideways, then attack for a strong smash!",Toque lateral y ataca: ¡un smash fuerte!,Toque para o lado e ataque: smash forte!,Sentil ke samping lalu serang: smash kuat!,옆으로 튕기고 바로 공격! 강한 스매시!,快推左右後立刻攻擊！打出強力重擊,快推左右后立刻攻击！打出强力重击,ปัดข้างแล้วโจมตีทันที! ได้สแมชแรง,Coup sec sur le côté puis attaque : gros smash !,"Kurz zur Seite, dann Angriff: starker Smash!",Резко вбок и сразу атака — мощный удар!,"Yana hızlı it, hemen saldır: güçlü smaç!"
 ,次のボスまで,,,Next boss in,,,,,,,,,,,
 ,次のレベルまで あと%d,,,%d to next level,Faltan %d para el siguiente nivel,Faltam %d para o próximo nível,%d lagi ke level berikutnya,다음 레벨까지 %d,距離下一級還差 %d,距离下一级还差 %d,อีก %d ถึงเลเวลถัดไป,Encore %d avant le niveau suivant,Noch %d bis zur nächsten Stufe,До следующего уровня: %d,Sonraki seviyeye %d

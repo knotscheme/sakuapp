@@ -1408,6 +1408,15 @@ net:on("GuideFriend", function(plr)
 	return { ok = ok }
 end)
 
+net:on("SetCam3D", function(plr, on: boolean)
+	local p = data:get(plr)
+	if p then
+		p.Settings.Cam3D = on
+		data:markDirty(plr)
+	end
+	return { ok = p ~= nil }
+end)
+
 net:on("SetShake", function(plr, on: boolean)
 	local p = data:get(plr)
 	if p then

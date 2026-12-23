@@ -665,6 +665,9 @@ function GachaUI:_bubbles(color: Color3, n: number)
 end
 
 function GachaUI:_shake(t: number, amp: number)
+	if self.ui.ctx.fx.shakeOff then -- 設定「画面のゆれ」OFF
+		return
+	end
 	task.spawn(function()
 		local t0 = os.clock()
 		while os.clock() - t0 < t do

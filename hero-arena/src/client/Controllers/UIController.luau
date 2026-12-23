@@ -2276,7 +2276,7 @@ end
 
 ----------------------------------------------------------------- せってい
 function UI:_buildSettings()
-	local win, body = Style.window(self.gui, "設定", 460, 390, Art.Icon.gear)
+	local win, body = Style.window(self.gui, "設定", 460, 452, Art.Icon.gear)
 	self.setWin = win
 	Style.icon(label(body, { Size = UDim2.fromOffset(180, 36), Position = UDim2.fromOffset(10, 14), Text = "BGM", TextXAlignment = Enum.TextXAlignment.Left }), Art.UI.ic.music)
 	local mb = button(body, "ON", GREEN, { Size = UDim2.fromOffset(150, 50), Position = UDim2.new(1, -160, 0, 8) })
@@ -2293,14 +2293,22 @@ function UI:_buildSettings()
 		self:_call("setShake", self.ctx.fx.shakeOff == true)
 	end)
 	self.shakeBtn = sb
-	local tb = button(body, "チュートリアル", GREEN, { Size = UDim2.new(0.6, -15, 0, 54), Position = UDim2.new(0.4, 5, 0, 140), TextWrapped = false })
+	-- カメラ：横／3D
+	Style.icon(label(body, { Size = UDim2.fromOffset(220, 36), Position = UDim2.fromOffset(10, 142), Text = "カメラ", TextXAlignment = Enum.TextXAlignment.Left }), Art.UI.ic.goggles)
+	local c3 = button(body, "横", PURPLE, { Size = UDim2.fromOffset(150, 50), Position = UDim2.new(1, -160, 0, 136) })
+	c3.Activated:Connect(function()
+		self.ctx.fx:play("click")
+		self:_call("setCam3D", self.ctx.cam.is3D ~= true)
+	end)
+	self.camBtn = c3
+	local tb = button(body, "チュートリアル", GREEN, { Size = UDim2.new(0.6, -15, 0, 54), Position = UDim2.new(0.4, 5, 0, 202), TextWrapped = false })
 	Style.icon(tb, Art.UI.ic.dummy)
 	tb.Activated:Connect(function()
 		self.ctx.fx:play("click")
 		self:closeAll()
 		self:_call("startTutorial")
 	end)
-	local hb = button(body, "遊び方", PURPLE, { Size = UDim2.new(0.4, -15, 0, 54), Position = UDim2.fromOffset(10, 140) })
+	local hb = button(body, "遊び方", PURPLE, { Size = UDim2.new(0.4, -15, 0, 54), Position = UDim2.fromOffset(10, 202) })
 	Style.icon(hb, Art.UI.ic.help)
 	hb.Activated:Connect(function()
 		self.ctx.fx:play("click")
@@ -2308,11 +2316,11 @@ function UI:_buildSettings()
 		self:showTutorial()
 	end)
 	-- コード 入力
-	local box = new("TextBox", { Size = UDim2.new(1, -170, 0, 50), Position = UDim2.fromOffset(10, 210), BackgroundColor3 = Color3.new(1, 1, 1), TextColor3 = INK, PlaceholderText = "コードを入力", PlaceholderColor3 = rgb(140, 130, 160), Text = "", Font = JP2, TextScaled = true, ClearTextOnFocus = false }, body)
+	local box = new("TextBox", { Size = UDim2.new(1, -170, 0, 50), Position = UDim2.fromOffset(10, 272), BackgroundColor3 = Color3.new(1, 1, 1), TextColor3 = INK, PlaceholderText = "コードを入力", PlaceholderColor3 = rgb(140, 130, 160), Text = "", Font = JP2, TextScaled = true, ClearTextOnFocus = false }, body)
 	corner(box, 10)
 	stroke(box, 3)
 	new("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10), PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8) }, box)
-	local cb = button(body, "OK", YELLOW, { Size = UDim2.fromOffset(150, 50), Position = UDim2.new(1, -160, 0, 210) })
+	local cb = button(body, "OK", YELLOW, { Size = UDim2.fromOffset(150, 50), Position = UDim2.new(1, -160, 0, 272) })
 	local busy = false
 	cb.Activated:Connect(function()
 		if busy or box.Text == "" then
@@ -2331,6 +2339,13 @@ function UI:_buildSettings()
 		end
 	end)
 	self.codeBox = box
+end
+
+function UI:setCam3D(on: boolean)
+	if self.camBtn then
+		self.camBtn.Text = on and "3D" or "横"
+		self.camBtn.BackgroundColor3 = on and GREEN or PURPLE
+	end
 end
 
 function UI:setShake(on: boolean)

@@ -1005,7 +1005,7 @@ function FC:_physics(dt: number)
 	end
 	-- すりぬけ足場：下から 通れて、下を おすと おりられる
 	local onSoft = false
-	local feet = p.Y - GameConfig.Body.Low - 0.4
+	local feet = p.Y - FC.legs(hum, root)
 	if now - self.dropReq < 0.15 and not self.launched and hum.FloorMaterial ~= Enum.Material.Air then
 		for _, s in CollectionService:GetTagged("HA_Soft") do
 			local top = s:GetAttribute("Top")
@@ -1020,7 +1020,8 @@ function FC:_physics(dt: number)
 	for _, s in CollectionService:GetTagged("HA_Soft") do
 		local top = s:GetAttribute("Top")
 		if typeof(top) == "number" and s:IsA("BasePart") then
-			local solid = now >= self.dropUntil and feet >= top - 0.6 and v.Y <= 1
+			-- いちど のったら 少し しずんでも 床の まま（着地の いきおいで すりぬけない）
+			local solid = now >= self.dropUntil and feet >= top - (s.CanCollide and 1.4 or 0.6) and v.Y <= 1
 			if s.CanCollide ~= solid then
 				s.CanCollide = solid
 			end
@@ -1040,6 +1041,14 @@ function FC:_physics(dt: number)
 			end
 		end
 	end
+end
+
+-- こしの 中心から 足の うらまで。せの 高さは アバターで ちがう（きめうちに すると 低い 人が 足場に のれない）
+function FC.legs(hum: Humanoid, root: BasePart): number
+	if hum.RigType == Enum.HumanoidRigType.R6 then
+		return hum.HipHeight + root.Size.Y / 2 + 2
+	end
+	return hum.HipHeight + root.Size.Y / 2
 end
 
 ----------------------------------------------------------------- サーバーから

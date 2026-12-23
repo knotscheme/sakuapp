@@ -277,7 +277,7 @@ function IntroUI:_tick(dt: number)
 	local t = os.clock()
 	self.alarm.BackgroundTransparency = self.alarmOn and 0.9 + math.sin(t * 5) * 0.06 or 1
 	self.shake = math.max(0, (self.shake or 0) - dt * 1.4)
-	local a = self.shake * self.shake * 26
+	local a = self.ui.ctx.fx.shakeOff and 0 or self.shake * self.shake * 26
 	-- よこ長の 画面では 上（顔）を 多めに 見せる。えらぶ ときは まん中
 	self.bias += ((self.pickHead.Visible and 0.5 or 0.22) - self.bias) * math.min(1, dt * 6)
 	local h = self.stage.Size.Y.Offset

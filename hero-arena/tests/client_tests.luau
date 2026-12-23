@@ -1120,6 +1120,81 @@ end)
 -- ClientInit を まるごと（起動の じゅんばん バグを みつける）
 local cctx
 try("ClientInit runs", function() cctx = __req("ClientInit") end)
+-- 当たった ときの「止まり」（Anchored）で カメラが 自分を 見うしなわない
+try("camera keeps you during hit stop", function()
+	local Cam = getmetatable(cctx.cam)
+	local c = setmetatable({ ctx = cctx }, Cam)
+	local r = Instance.new("Part")
+	r.Anchored = false
+	assert(c:_live(r), "free")
+	r.Anchored = true
+	assert(c:_live(r), "hit stop")
+	task.wait(1.3)
+	assert(not c:_live(r), "waiting body")
+	-- まるごと：中央から はなれた ところで 止まっても 画面は うごかない
+	local old = __LP.Character
+	local rig = Instance.new("Model")
+	r.Name, r.Anchored, r.Position = "HumanoidRootPart", false, Vector3.new(40, 62, 0)
+	r.Parent = rig
+	__LP.Character = rig
+	c.center, c.mode, c.models, c.blast = Vector3.new(0, 60, 0), "lobby", {}, { X = 100, Top = 90, Bottom = -40 }
+	c:_step(0.016)
+	local x = c.cur.Position.X
+	r.Anchored = true
+	for _ = 1, 8 do c:_step(0.016) end
+	local moved = math.abs(c.cur.Position.X - x)
+	__LP.Character = old
+	assert(moved < 0.05, "camera jumped " .. moved)
+end)
+-- 設定「カメラ」：3D は ななめ上から。背景の 絵は カメラを むき、横に もどすと もとどおり
+try("3D camera", function()
+	local Cam = getmetatable(cctx.cam)
+	local st = workspace:FindFirstChild("Stages") or Instance.new("Folder")
+	st.Name = "Stages"; st.Parent = workspace
+	local bp = Instance.new("Part")
+	bp.Name, bp.Anchored, bp.Size, bp.CFrame = "Backdrop", true, Vector3.new(330, 193, 1), CFrame.new(7000, 82, -75)
+	local room = Instance.new("Folder")
+	room.Name = "TestArena"; room.Parent = st
+	bp.Parent = room
+	local c = setmetatable({ ctx = cctx, center = Vector3.new(7000, 60, 0), mode = "lobby", models = {}, blast = { X = 100, Top = 90, Bottom = -40 } }, Cam)
+	local old = __LP.Character
+	__LP.Character = nil
+	c:_step(0.016)
+	assert(math.abs(c.cur.LookVector.X) < 0.01, "side view")
+	c:set3D(true)
+	for _ = 1, 200 do c:_step(0.016) end
+	local yaw = math.deg(math.atan2(-c.cur.LookVector.X, -c.cur.LookVector.Z))
+	assert(yaw > 12 and yaw < 26, "yaw " .. yaw)
+	assert(bp.Size.X > 400 and bp.CFrame.LookVector:Dot(Vector3.new(c.cur.LookVector.X, 0, c.cur.LookVector.Z).Unit) > 0.999, "backdrop faces the camera")
+	-- 画面の 右＝右（操作は かわらない）
+	assert(c.cur.RightVector.X > 0.8, "right stays right")
+	c:set3D(false)
+	assert(bp.Size.X == 330 and (bp.Position - Vector3.new(7000, 82, -75)).Magnitude < 0.01, "backdrop restored")
+	room:Destroy()
+	__LP.Character = old
+	-- 設定の ボタン
+	cctx:setCam3D(true)
+	assert(cctx.cam.is3D and cctx.ui.camBtn.Text == "3D", "button")
+	cctx:setCam3D(false)
+	assert(not cctx.cam.is3D and cctx.ui.camBtn.Text == "横", "button back")
+end)
+-- 一撃の ズーム：ホームでは うごかない・つづけて よらない・ゆれ OFF なら よらない
+try("camera punch is gentle", function()
+	local Cam = getmetatable(cctx.cam)
+	local c = setmetatable({ ctx = { fx = { shakeOff = false } }, mode = "lobby" }, Cam)
+	c:punch(Vector3.new(5, 0, 0), 0.12)
+	assert(not c.punchT, "no zoom at home")
+	c.mode = "match"
+	c:punch(Vector3.new(5, 0, 0), 0.12)
+	local t1 = c.punchT
+	assert(t1, "zoom in a match")
+	task.wait(0.1)
+	c:punch(Vector3.new(5, 0, 0), 0.12)
+	assert(c.punchT == t1, "no repeat")
+	c.punchLast, c.punchT, c.ctx.fx.shakeOff = nil, nil, true
+	c:punch(Vector3.new(5, 0, 0), 0.12)
+	assert(not c.punchT, "setting off")
+end)
 -- トップメニュー →（HA_Go）→ オープニング：まえから いる 人も 1回だけ
 try("opening from the top menu", function()
 	local old, asked = __fakeNet.invoke, {}
@@ -1301,6 +1376,44 @@ if cctx then
 		fc.controls = nil
 		__LP.Character = old
 		rig:Destroy()
+	end)
+	-- せの 低い・高い アバターでも すりぬけ足場に のれる
+	try("soft platforms fit any height", function()
+		local fc = cctx.fighter
+		local old, c0 = __LP.Character, fc.center
+		local s = Instance.new("Part")
+		s.Anchored, s.Size, s.Position = true, Vector3.new(16, 1, 10), Vector3.new(0, 899.5, 0)
+		s:SetAttribute("Top", 900)
+		s.Parent = workspace
+		game:GetService("CollectionService"):AddTag(s, "HA_Soft")
+		for _, hip in { 0.9, 1.19, 2, 3 } do
+			local rig = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+			local hum, root = rig:FindFirstChildOfClass("Humanoid"), rig.HumanoidRootPart
+			hum.AutomaticScalingEnabled = false
+			hum.HipHeight = hip
+			rig.Parent = workspace
+			__LP.Character = rig
+			fc.center, fc.dropUntil, fc.dropReq, fc.launched = Vector3.new(0, 890, 0), 0, 0, false
+			local low = hip + root.Size.Y / 2
+			local function at(y, vy)
+				root.CFrame = CFrame.new(0, 900 + low + y, 0)
+				root.AssemblyLinearVelocity = Vector3.new(0, vy, 0)
+				fc:_physics(0.016)
+				return s.CanCollide
+			end
+			s.CanCollide = false
+			assert(not at(-3, 30), "pass from below " .. hip)
+			assert(not at(-1.6, 0), "still below " .. hip)
+			assert(at(0.1, -20), "land " .. hip)
+			assert(at(-0.9, -5), "dip " .. hip)
+			assert(at(0, 0), "stand " .. hip)
+			fc.dropUntil = os.clock() + 1
+			assert(not at(0, 0), "drop on purpose " .. hip)
+			rig:Destroy()
+		end
+		s:Destroy()
+		__LP.Character = old
+		fc.center, fc.dropUntil = c0, 0
 	end)
 	try("star step", function()
 		local rig2 = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)

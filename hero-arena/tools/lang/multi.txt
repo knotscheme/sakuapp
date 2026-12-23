@@ -591,3 +591,5 @@ Lv.%dでもらえるよ || Lo consigues en Lv.%d || Você ganha no Lv.%d || Dida
 音楽 || Música || Música || Musik || 음악 || 音樂 || 音乐 || เพลง || Musique || Musik || Музыка || Müzik
 あとで || Luego || Depois || Nanti || 나중에 || 稍後 || 稍后 || ไว้ก่อน || Plus tard || Später || Позже || Sonra
 入りなおすと、はじめての人の流れを試せるよ || Vuelve a entrar para probar el inicio || Entre de novo para testar o início || Masuk lagi untuk mencoba alur pemula || 다시 들어오면 초보자 흐름을 시험할 수 있어 || 重新進入即可體驗新手流程 || 重新进入即可体验新手流程 || เข้าใหม่เพื่อลองโหมดมือใหม่ || Reviens pour essayer le parcours débutant || Tritt neu bei, um den Einstieg zu testen || Перезайди, чтобы пройти путь новичка || Başlangıcı denemek için yeniden gir
+カメラ || Cámara || Câmera || Kamera || 카메라 || 鏡頭 || 镜头 || กล้อง || Caméra || Kamera || Камера || Kamera
+横 || Lateral || Lateral || Samping || 옆 || 橫向 || 横向 || ด้านข้าง || Côté || Seite || Сбоку || Yan

@@ -133,6 +133,11 @@ local function applyProfile(p: any)
 		local sh = p.Settings.Shake ~= false
 		ctx.fx.shakeOff = not sh
 		ui:setShake(sh)
+		local c3 = p.Settings.Cam3D == true
+		if ctx.cam and (ctx.cam.is3D == true) ~= c3 then
+			ctx.cam:set3D(c3)
+		end
+		ui:setCam3D(c3)
 	end
 	if p.Guide then
 		ui.guide:refresh()
@@ -571,6 +576,16 @@ function ctx:gachaEquip(slot: string, id: string)
 	return res
 end
 
+function ctx:setCam3D(on: boolean)
+	if ctx.state.profile and ctx.state.profile.Settings then
+		ctx.state.profile.Settings.Cam3D = on
+	end
+	ctx.cam:set3D(on)
+	ui:setCam3D(on)
+	player:SetAttribute("HA_Cam3D", on)
+	net:invoke("SetCam3D", on)
+end
+
 function ctx:setShake(on: boolean)
 	ctx.fx.shakeOff = not on
 	ui:setShake(on)
@@ -947,7 +962,7 @@ net:on("HitFx", function(info: any)
 		end
 	end)
 	-- つよい 一撃：カメラが 一瞬 グッと よる（じぶんが からむ ときだけ）
-	if (info.attacker == myId or info.victim == myId) and hs >= 0.11 and typeof(info.pos) == "Vector3" then
+	if (info.attacker == myId or info.victim == myId) and hs >= 0.11 and (info.heavy or info.ko or (tonumber(info.power) or 0) >= 60) and typeof(info.pos) == "Vector3" then
 		ctx.cam:punch(info.pos, hs)
 	end
 	if info.attacker == myId and tonumber(info.dmg) then
@@ -1285,6 +1300,11 @@ local function applyTop()
 		s.Shake = sh
 		ctx:setShake(sh)
 	end
+	local c3 = player:GetAttribute("HA_Cam3D")
+	if c3 ~= nil and c3 ~= (s.Cam3D == true) then
+		s.Cam3D = c3
+		ctx:setCam3D(c3)
+	end
 end
 local function topGo()
 	if player:GetAttribute("HA_Go") ~= true then
@@ -1333,12 +1353,16 @@ local function topReady(prof: any)
 	if player:GetAttribute("HA_Music") == nil then
 		player:SetAttribute("HA_Music", s.Music ~= false)
 	end
+	if player:GetAttribute("HA_Cam3D") == nil then
+		player:SetAttribute("HA_Cam3D", s.Cam3D == true)
+	end
 	if player:GetAttribute("HA_Shake") == nil then
 		player:SetAttribute("HA_Shake", s.Shake ~= false)
 	end
 	applyTop()
 	player:GetAttributeChangedSignal("HA_Music"):Connect(applyTop)
 	player:GetAttributeChangedSignal("HA_Shake"):Connect(applyTop)
+	player:GetAttributeChangedSignal("HA_Cam3D"):Connect(applyTop)
 	player:GetAttributeChangedSignal("HA_Go"):Connect(topGo)
 	topGo()
 end

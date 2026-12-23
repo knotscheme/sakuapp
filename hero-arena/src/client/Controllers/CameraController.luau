@@ -26,8 +26,14 @@ function Cam.new(ctx: any)
 	return self
 end
 
--- つよい 一撃：止まって いる あいだ グッと よって、なめらかに もどる
+-- つよい 一撃：止まって いる あいだ すこし よって、なめらかに もどる
+-- よい 防止：しあい中だけ・つづけては よらない（PUNCH_GAP 秒）・設定「画面のゆれ」OFF なら よらない
+local PUNCH_GAP = 1.2
 function Cam:punch(pos: Vector3, hold: number)
+	if self.mode ~= "match" or self.ctx.fx.shakeOff or os.clock() - (self.punchLast or -9) < PUNCH_GAP then
+		return
+	end
+	self.punchLast = os.clock()
 	self.punchAt = pos
 	self.punchT = os.clock()
 	self.punchHold = hold
@@ -46,6 +52,9 @@ function Cam:wide(after: number, t: number)
 end
 
 function Cam:setArena(mode: string, center: Vector3, blast: any)
+	self:_backBack()
+	self.backTry = 0
+	self.yaw = nil
 	self.mode = mode
 	self.center = center
 	self.blast = blast
@@ -76,6 +85,72 @@ function Cam:modelOf(id: number): Model?
 		end
 	end
 	return nil
+end
+
+-- 3Dカメラ（設定「カメラ」）。あそびかた・当たりは 横スクロールの まま、ななめ 上から 立体的に うつす
+-- YAW … よこへ 回りこむ 角度、SWAY … 立って いる 場所で ゆっくり かわる 分、ORBIT … 奥義で 回りこむ 分（ゆれ OFF なら なし）
+local YAW, SWAY, PITCH, ORBIT = 17, 7, 13, 12
+function Cam:set3D(on: boolean)
+	self.is3D = on
+	self.yaw = nil
+	if not on then
+		self:_backBack()
+	end
+end
+
+-- 背景の 絵を もとの いち・大きさへ
+function Cam:_backBack()
+	local b = self.back
+	if b and b.p.Parent then
+		b.p.Size, b.p.CFrame = b.size, b.cf
+	end
+	self.back = nil
+end
+
+-- 背景の 絵は いつも カメラの 正面を むかせる（ななめから 見ても 平らに 見えない・端が 切れない）
+function Cam:_backFace(cf: CFrame, dist: number)
+	local b = self.back
+	if not (b and b.p.Parent) then
+		self.back = nil
+		if os.clock() < (self.backTry or 0) then
+			return
+		end
+		self.backTry = os.clock() + 1
+		local arenas = workspace:FindFirstChild("Stages")
+		for _, m in arenas and arenas:GetChildren() or {} do
+			local p = m:FindFirstChild("Backdrop", true)
+			if p and p:IsA("BasePart") and math.abs(p.Position.X - self.center.X) < 20 and math.abs(p.Position.Z - self.center.Z) < 120 and math.abs(p.Position.Y - self.center.Y) < 80 then
+				b = { p = p, size = p.Size, cf = p.CFrame }
+				self.back = b
+				p.Size = Vector3.new(p.Size.X * 1.4, p.Size.Y * 1.4, p.Size.Z)
+				break
+			end
+		end
+		if not b then
+			return
+		end
+	end
+	local look = Vector3.new(cf.LookVector.X, 0, cf.LookVector.Z).Unit
+	local far = dist + 95
+	-- 歩くと すこしだけ ずれる（遠くに ある 感じ）
+	local side = math.clamp((self.center.X - cf.Position.X) * 0.35, -45, 45)
+	local at = cf.Position + look * far + cf.RightVector * side
+	at = Vector3.new(at.X, b.cf.Position.Y - 12, at.Z)
+	b.p.CFrame = CFrame.lookAt(at, at + look)
+end
+
+-- 追いかけて いい からだ？ Anchored … たおれて まって いる 人は 追わない。
+-- ただし 当たった ときの「手ごたえ」でも 一瞬 Anchored に なる。そこで 目を はなすと 画面が 中央へ とんで 大きく ゆれるので、しばらくは 追いつづける
+local HOLD = 1.2
+function Cam:_live(root: BasePart): boolean
+	local free = self.free or setmetatable({}, { __mode = "k" })
+	self.free = free
+	local now = os.clock()
+	if not root.Anchored then
+		free[root] = now
+		return true
+	end
+	return now - (free[root] or -9) < HOLD
 end
 
 function Cam:_step(dt: number)
@@ -111,7 +186,7 @@ function Cam:_step(dt: number)
 			if not f.dead and not f.out then
 				local m = self:modelOf(f.id)
 				local r = m and m:FindFirstChild("HumanoidRootPart") :: BasePart?
-				if r and not r.Anchored then
+				if r and self:_live(r) then
 					local d = r.Position - c
 					-- 場外の 近くまで 追いかける
 					if math.abs(d.X) < self.blast.X - 6 and d.Y > self.blast.Bottom + 6 and d.Y < self.blast.Top - 6 then
@@ -120,7 +195,7 @@ function Cam:_step(dt: number)
 				end
 			end
 		end
-	elseif me and not me.Anchored then
+	elseif me and self:_live(me) then
 		table.insert(pts, me.Position)
 	end
 	if #pts == 0 then
@@ -137,7 +212,7 @@ function Cam:_step(dt: number)
 	local dist
 	local target
 	if self.mode == "match" then
-		local mp = me and not me.Anchored and me.Position or nil
+		local mp = me and self:_live(me) and me.Position or nil
 		if mp then
 			-- じぶん中心：じぶんの 近く（よこ 34・たて 22 まで）の 相手だけ 画面に 入れる
 			lo, hi = Vector3.new(mp.X, mp.Y, 0), Vector3.new(mp.X, mp.Y, 0)
@@ -173,32 +248,48 @@ function Cam:_step(dt: number)
 		end
 	end
 	local want = CFrame.lookAt(target + Vector3.new(0, dist * 0.12, dist), target)
+	if self.is3D then
+		-- 右に いる ときは 右から、左に いる ときは 左から 少し 多めに。よわない ように とても ゆっくり
+		local k = math.clamp((target.X - c.X) / 45, -1, 1)
+		local yw = YAW + SWAY * k
+		if fm and now < (self.focusUntil or 0) and not self.ctx.fx.shakeOff then
+			yw += ORBIT
+		end
+		self.yaw = self.yaw and self.yaw + (yw - self.yaw) * (1 - math.exp(-1.6 * dt)) or yw
+		local ry, rx = math.rad(self.yaw), math.rad(PITCH)
+		local off = Vector3.new(math.sin(ry) * math.cos(rx), math.sin(rx), math.cos(ry) * math.cos(rx)) * dist * 1.02
+		want = CFrame.lookAt(target + off, target)
+	end
 	if not self.cur then
 		self.cur = want
 	else
 		local k = 1 - math.exp(-6 * dt)
 		self.cur = (self.cur :: CFrame):Lerp(want, k)
 	end
-	local shake = self.ctx.fx:takeShake(dt)
+	-- ホームでは ゆれを ごく 小さく（ほかの 人の わざで よわない ように）
+	local shake = self.ctx.fx:takeShake(dt) * (self.mode == "match" and 1 or 0.25)
 	-- 一撃の ズーム
 	local fov, aim = 50, Vector3.zero
 	local pt = self.punchT
 	if pt then
 		local t = os.clock() - pt
 		local hold = self.punchHold or 0.1
-		local k = t < 0.04 and t / 0.04 or 1 - math.clamp((t - hold) / 0.3, 0, 1)
-		if t > hold + 0.35 then
+		local k = t < 0.1 and t / 0.1 or 1 - math.clamp((t - math.max(hold, 0.1)) / 0.4, 0, 1)
+		if t > math.max(hold, 0.1) + 0.45 then
 			self.punchT = nil
 			k = 0
 		end
 		k = math.clamp(k, 0, 1)
 		k = k * k * (3 - 2 * k)
-		fov -= 7 * k
+		fov -= 3.5 * k
 		local d = (self.punchAt :: Vector3) - (self.cur :: CFrame).Position
-		aim = Vector3.new(math.clamp(d.X, -14, 14), math.clamp(d.Y, -8, 8), 0) * 0.18 * k
+		aim = Vector3.new(math.clamp(d.X, -14, 14) * 0.05 * k, 0, 0)
 	end
 	cam.FieldOfView = fov
 	cam.CFrame = (self.cur :: CFrame) + shake + aim
+	if self.is3D then
+		self:_backFace(self.cur :: CFrame, dist)
+	end
 end
 
 return Cam

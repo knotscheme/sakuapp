@@ -103,28 +103,39 @@ local play, _, playSc = plate(home, "プレイ", B_PLAY, { Size = UDim2.fromOffs
 local setB = plate(home, "設定", B_SET, { Size = UDim2.fromOffset(290, 84), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 378) })
 
 -- 設定（音楽・ゆれ・オープニング）。かえた 分は ClientInit が 保存する
-local set = new("Frame", { Size = UDim2.fromOffset(410, 316), Position = UDim2.fromOffset(5, 220), BackgroundColor3 = Color3.fromRGB(35, 18, 60), BackgroundTransparency = 0.06, Visible = false, ZIndex = 12 }, col)
+local set = new("Frame", { Size = UDim2.fromOffset(410, 284), Position = UDim2.fromOffset(5, 220), BackgroundColor3 = Color3.fromRGB(35, 18, 60), BackgroundTransparency = 0.06, Visible = false, ZIndex = 12 }, col)
 new("UICorner", { CornerRadius = UDim.new(0, 16) }, set)
 new("UIStroke", { Thickness = 4, Color = INK }, set)
-local function row(y: number, text: string, attr: string)
+local function row(y: number, text: string, attr: string, cam: boolean?)
 	local l = new("TextLabel", { Size = UDim2.fromOffset(210, 32), Position = UDim2.fromOffset(20, y + 14), BackgroundTransparency = 1, Text = text, Font = Enum.Font.GothamBlack, TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.new(1, 1, 1), ZIndex = 13 }, set)
 	new("UIStroke", { Thickness = 2, Color = INK }, l)
 	local b, bl = plate(set, "ON", B_PLAY, { Size = UDim2.fromOffset(140, 60), Position = UDim2.fromOffset(254, y) })
 	local function show()
 		local on = player:GetAttribute(attr) ~= false
+		if cam then -- カメラ：横／3D（はじめは 横）
+			on = player:GetAttribute(attr) == true
+			bl.Text = on and "3D" or "横"
+			b.Image = on and B_PLAY or B_SET
+			return
+		end
 		bl.Text = on and "ON" or "OFF"
 		b.Image = on and B_PLAY or B_OFF
 	end
 	show()
 	player:GetAttributeChangedSignal(attr):Connect(show)
 	b.Activated:Connect(function()
-		player:SetAttribute(attr, player:GetAttribute(attr) == false)
+		if cam then
+			player:SetAttribute(attr, player:GetAttribute(attr) ~= true)
+		else
+			player:SetAttribute(attr, player:GetAttribute(attr) == false)
+		end
 	end)
 end
-row(14, "音楽", "HA_Music")
-row(84, "画面のゆれ", "HA_Shake")
-local again = plate(set, "オープニングを見る", B_SET, { Size = UDim2.fromOffset(378, 68), Position = UDim2.fromOffset(16, 158) })
-local back = plate(set, "もどる", B_OFF, { Size = UDim2.fromOffset(200, 60), Position = UDim2.fromOffset(105, 238) })
+row(10, "音楽", "HA_Music")
+row(76, "画面のゆれ", "HA_Shake")
+row(142, "カメラ", "HA_Cam3D", true)
+local again = plate(set, "オープニングを見る", B_SET, { Size = UDim2.fromOffset(256, 60), Position = UDim2.fromOffset(10, 212) })
+local back = plate(set, "もどる", B_OFF, { Size = UDim2.fromOffset(130, 60), Position = UDim2.fromOffset(268, 212) })
 local started = false
 play.Activated:Connect(function()
 	started = true

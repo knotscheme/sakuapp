@@ -266,7 +266,9 @@ function RaidUI:setBoss(row: any?)
 	if k < self.barLast then
 		-- へった ぶんを すこし のこして おいかける
 		TweenService:Create(self.barLag, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 0.25), { Size = UDim2.fromScale(k, 1) }):Play()
-		self.bar.Position = UDim2.new(0.5, math.random(-4, 4), 0, 66 + math.random(-2, 2))
+		if not self.ui.ctx.fx.shakeOff then
+			self.bar.Position = UDim2.new(0.5, math.random(-4, 4), 0, 66 + math.random(-2, 2))
+		end
 		TweenService:Create(self.bar, TweenInfo.new(0.12), { Position = UDim2.new(0.5, 0, 0, 66) }):Play()
 	elseif self.barLast < 0 then
 		self.barLag.Size = UDim2.fromScale(k, 1)
