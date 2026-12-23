@@ -178,7 +178,6 @@ def reaper(K):
     K.loft(UA, [(1.08, .24, .26, 1.5, 0), (.94, .46, .48, 1.54, 0), (.66, .5, .52, 1.58, 0)], BONE, 'metal', seg=16)
     for i in range(3): K.ring(LA, (1.5, -.05 - i * .2, 0), .35 - i * .03, .045, BONE, seg=18)
     K.ball(HIP, (0, -.68, -.5), (.17, .17, .1), BONE, 'metal')
-    scythe(K, .1, .55, 1.0, 1.25, 78)
 
 
 def g_reaper(K):
@@ -198,7 +197,6 @@ def g_reaper(K):
     for x in (1, -1): K.horn(HEAD, (x * .52, 2.02, -.2), (x * .74, 2.72, .3), .15, BONE, 'metal', bend=(x * .2, .06, 0), n=7, seg=7)
     # 黒い マント
     cape(K, .98, 3.25, .62, .8, .07)
-    scythe(K, .1, .6, 1.2, 1.3, 78)
 
 
 EVO = {'evofx': (evofx, 'ff2a3c'), 'beast2': (kingwolf, 'a9dcff'), 'flame2': (bluedemon, '7fe4ff'), 'shadow2': (reaper, 'ff2a3c'), 'g_beast2': (g_kingwolf, 'a9dcff'), 'g_flame2': (g_bluedemon, '7fe4ff'), 'g_shadow2': (g_reaper, 'ff2a3c')}
