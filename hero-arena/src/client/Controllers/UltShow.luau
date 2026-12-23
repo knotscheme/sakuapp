@@ -3,6 +3,8 @@
 -- pre … うしろが 暗くなり、タイプの 決め絵と 光の すじ／wave … だんごとの 大きな 波／fin … とどめの 一発
 -- ぜんぶ 見た目 だけ。キャラより おく（Z が マイナス）に おいて、たたかいは 見えるように する
 local TweenService = game:GetService("TweenService")
+local Theme = require(script.Parent:WaitForChild("FxTheme"))
+local task = Theme.task -- 進化アバターの 色を ひきつぐ task
 -- かたづけ係：Debris は 1000こを こえると 古い ものから 消して しまう（派手な 奥義が とちゅうで 欠ける）ので つかわない
 local Debris = {}
 function Debris:AddItem(x: Instance, t: number)
@@ -138,7 +140,7 @@ local function finale(g: Vector3, p: Vector3, f: number, c: { Color3 })
 	local l = part(V(0.2, 0.2, 0.2), CN(p + V(0, 0, 5)), WHITE)
 	l.Transparency = 1
 	local pl = Instance.new("PointLight")
-	pl.Color, pl.Range, pl.Brightness = c[1], 45, 9
+	pl.Color, pl.Range, pl.Brightness = Theme.col(c[1]), 45, 9
 	pl.Parent = l
 	tw(pl, 0.7, { Brightness = 0 }, ES.Quad)
 	Debris:AddItem(l, 0.8)

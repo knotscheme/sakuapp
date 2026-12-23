@@ -2,6 +2,8 @@
 -- わざごとの 見た目（タイプごとに ちがう 光・火・磁力）と 奥義の 大きな 演出。
 -- 見た目だけ。当たりは サーバーが きめる。
 local TweenService = game:GetService("TweenService")
+local Theme = require(script.Parent:WaitForChild("FxTheme"))
+local task = Theme.task -- 進化アバターの 色を ひきつぐ task
 -- かたづけ係：Debris は 1000こを こえると 古い ものから 消して しまう（派手な 奥義が とちゅうで 欠ける）ので つかわない
 local Debris = {}
 function Debris:AddItem(x: Instance, t: number)
@@ -45,7 +47,7 @@ local function part(size: Vector3, cf: CFrame, color: Color3, shape: Enum.PartTy
 	p.Material = mat or Enum.Material.Neon
 	p.Size = size
 	p.CFrame = cf
-	p.Color = color
+	p.Color = Theme.col(color)
 	if shape then
 		p.Shape = shape
 	end
@@ -89,7 +91,7 @@ local function emit(at: Vector3, opts: { [string]: any }, n: number)
 	p.Transparency = 1
 	local em = Instance.new("ParticleEmitter")
 	em.Texture = opts.texture or "rbxasset://textures/particles/sparkles_main.dds"
-	em.Color = opts.color or ColorSequence.new(Color3.new(1, 1, 1))
+	em.Color = Theme.seq(opts.color or ColorSequence.new(Color3.new(1, 1, 1)))
 	em.LightEmission = opts.light or 1
 	em.Size = opts.size or NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0) })
 	em.Transparency = opts.transparency or NumberSequence.new(0)
@@ -192,7 +194,7 @@ local function glowBall(c: Vector3, d0: number, d1: number, color: Color3, t: nu
 	b.Transparency = tr or 0.1
 	fade(b, t, { Size = Vector3.new(d1, d1, d1) })
 	local l = Instance.new("PointLight")
-	l.Color = color
+	l.Color = Theme.col(color)
 	l.Range = d1 * 2
 	l.Brightness = 3
 	l.Parent = b
@@ -442,7 +444,7 @@ function MoveFX.charge(model: Model?, color: Color3, t: number)
 		Debris:AddItem(s, t + 0.05)
 	end
 	local light = Instance.new("PointLight")
-	light.Color = color
+	light.Color = Theme.col(color)
 	light.Range = 22
 	light.Brightness = 5
 	light.Parent = root
@@ -459,7 +461,7 @@ function MoveFX.ultAura(model: Model?, color: Color3, t: number)
 	local white = Color3.new(1, 1, 1)
 	-- からだが 光る
 	local hl = Instance.new("Highlight")
-	hl.FillColor = color
+	hl.FillColor = Theme.col(color)
 	hl.OutlineColor = white
 	hl.FillTransparency = 0.7
 	hl.OutlineTransparency = 0
@@ -469,7 +471,7 @@ function MoveFX.ultAura(model: Model?, color: Color3, t: number)
 	Debris:AddItem(hl, t + 0.6)
 	-- 立ちのぼる オーラ
 	local pe = Instance.new("ParticleEmitter")
-	pe.Color = ColorSequence.new(white, color)
+	pe.Color = Theme.seq(ColorSequence.new(white, color))
 	pe.LightEmission = 1
 	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 2.2), NumberSequenceKeypoint.new(1, 0) })
 	pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
@@ -503,7 +505,7 @@ function MoveFX.ultAura(model: Model?, color: Color3, t: number)
 		end)
 	end
 	local light = Instance.new("PointLight")
-	light.Color = color
+	light.Color = Theme.col(color)
 	light.Range = 26
 	light.Brightness = 8
 	light.Parent = root
@@ -534,8 +536,8 @@ local ULT: { [string]: (Vector3, Vector3, number, number) -> () } = {
 		local fire = Instance.new("Fire")
 		fire.Size = 14
 		fire.Heat = 20
-		fire.Color = ORANGE
-		fire.SecondaryColor = YELLOW
+		fire.Color = Theme.col(ORANGE)
+		fire.SecondaryColor = Theme.col(YELLOW)
 		fire.Parent = meteor
 		TweenService:Create(meteor, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = CFrame.new(c) }):Play()
 		Debris:AddItem(meteor, 0.2)
@@ -618,7 +620,7 @@ local function chunks(c: Vector3, n: number, size: number, color: Color3, mat: E
 			w.CastShadow = false
 			w.Size = Vector3.new(sz * 0.5, sz * 1.6, sz * 0.5)
 			w.CFrame = CFrame.new(c) * CFrame.Angles(math.random() * 6, math.random() * 6, math.random() * 6)
-			w.Color = color
+			w.Color = Theme.col(color)
 			w.Material = mat
 			w.Parent = folder
 			p = w
@@ -758,7 +760,7 @@ local function wedge(size: Vector3, color: Color3, mat: Enum.Material): WedgePar
 	w.CanTouch = false
 	w.CastShadow = false
 	w.Size = size
-	w.Color = color
+	w.Color = Theme.col(color)
 	w.Material = mat
 	w.Parent = folder
 	return w
@@ -847,8 +849,8 @@ local DIVE: { [string]: Dive } = {
 			local fire = Instance.new("Fire")
 			fire.Size = 13
 			fire.Heat = 25
-			fire.Color = ORANGE
-			fire.SecondaryColor = YELLOW
+			fire.Color = Theme.col(ORANGE)
+			fire.SecondaryColor = Theme.col(YELLOW)
 			fire.Parent = core
 			add(core, CFrame.new(0, -0.8, 0))
 			local tip = part(Vector3.new(3.4, 3.4, 3.4), CFrame.identity, YELLOW, Enum.PartType.Ball)
@@ -1243,13 +1245,13 @@ function MoveFX.dive(name: string, model: Model, facing: number, startup: number
 			end
 		end
 	end
-	conn = game:GetService("RunService").Heartbeat:Connect(function()
+	conn = game:GetService("RunService").Heartbeat:Connect(Theme.bind(function()
 		local ok, err = pcall(step)
 		if not ok then
 			finish(true)
 			warn("[DiveFX] " .. tostring(err))
 		end
-	end)
+	end))
 	step()
 	return function()
 		finish(false)
@@ -1312,7 +1314,7 @@ local function limbTrail(model: Model?, limb: string, half: number, tip: Vector3
 	local tr = Instance.new("Trail")
 	tr.Attachment0 = a0
 	tr.Attachment1 = a1
-	tr.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, WHITE), ColorSequenceKeypoint.new(0.3, color), ColorSequenceKeypoint.new(1, deep or DEEP) })
+	tr.Color = Theme.seq(ColorSequence.new({ ColorSequenceKeypoint.new(0, WHITE), ColorSequenceKeypoint.new(0.3, color), ColorSequenceKeypoint.new(1, deep or DEEP) }))
 	tr.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(1, 1) })
 	tr.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.1) })
 	tr.LightEmission = 1
@@ -1625,7 +1627,7 @@ function MoveFX.roar(m: Model?, f: number, t: number)
 		end
 	end)
 	local light = Instance.new("PointLight")
-	light.Color = CYAN
+	light.Color = Theme.col(CYAN)
 	light.Range = 22
 	light.Brightness = 5
 	light.Parent = root
@@ -1668,7 +1670,7 @@ function MoveFX.afterimage(model: Model?, color: Color3, offset: Vector3, t: num
 					g:ClearAllChildren()
 					g.TextureID = ""
 					g.Material = Enum.Material.Neon
-					g.Color = color
+					g.Color = Theme.col(color)
 					g.Anchored = true
 					g.Transparency = alpha or 0.45
 					g.Parent = folder

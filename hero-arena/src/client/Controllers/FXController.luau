@@ -3,6 +3,8 @@
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
+local Theme = require(script.Parent:WaitForChild("FxTheme"))
+local task = Theme.task -- 進化アバターの 色を ひきつぐ task
 local Debris = game:GetService("Debris")
 local player = game:GetService("Players").LocalPlayer
 
@@ -188,7 +190,7 @@ local function part(size: Vector3, cf: CFrame, color: Color3, shape: Enum.PartTy
 	p.Material = Enum.Material.Neon
 	p.Size = size
 	p.CFrame = cf
-	p.Color = color
+	p.Color = Theme.col(color)
 	if shape then
 		p.Shape = shape
 	end
@@ -201,7 +203,7 @@ local function burst(at: Vector3, color: Color3, n: number, speed: number, size:
 	p.Parent = workspace
 	local em = Instance.new("ParticleEmitter")
 	em.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-	em.Color = ColorSequence.new(color, Color3.new(1, 1, 1))
+	em.Color = ColorSequence.new(Theme.col(color), Color3.new(1, 1, 1))
 	em.LightEmission = 1
 	em.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, size), NumberSequenceKeypoint.new(1, 0) })
 	em.Speed = NumberRange.new(speed * 0.5, speed)
@@ -469,7 +471,7 @@ local function neon(size: Vector3, cf: CFrame, color: Color3, folder: Instance):
 	p.CanTouch = false
 	p.CastShadow = false
 	p.Material = Enum.Material.Neon
-	p.Color = color
+	p.Color = Theme.col(color)
 	p.Size = size
 	p.CFrame = cf
 	p.Parent = folder
@@ -598,7 +600,7 @@ function FX:chargeStart(model: Model?, job: string)
 	end
 	self:chargeEnd(model)
 	local jc = JobConfig.get(job)
-	local col = jc and jc.Color or Color3.new(1, 1, 1)
+	local col = Theme.col(jc and jc.Color or Color3.new(1, 1, 1))
 	local C = JobConfig.Charge
 	local hl = Instance.new("Highlight")
 	hl.FillColor = col
@@ -655,7 +657,7 @@ function FX:shed(model: Model?, job: string)
 		return
 	end
 	local jc = JobConfig.get(job)
-	local col = jc and jc.Color or Color3.new(1, 1, 1)
+	local col = Theme.col(jc and jc.Color or Color3.new(1, 1, 1))
 	local wait_ = JobConfig.Ult.Shed
 	-- 鎧の かけらを さきに うつしておく（サーバーが さきに はずしても だいじょうぶ なように）
 	local bits: { any } = {}
@@ -1247,7 +1249,7 @@ end
 function FX:proj(info: any)
 	if info.kind == "spawn" then
 		local jc = JobConfig.get(info.job)
-		local color = jc and jc.Color or rgb(255, 120, 40)
+		local color = Theme.col(jc and jc.Color or rgb(255, 120, 40))
 		local p = part(Vector3.new(info.r * 1.4, info.r * 1.4, info.r * 1.4), CFrame.new(info.pos), color, Enum.PartType.Ball)
 		p.Transparency = 0.1
 		p.Parent = self.folder
@@ -1286,7 +1288,7 @@ function FX:proj(info: any)
 		fire.Heat = 8
 		fire.Size = info.r * 2.5
 		fire.Color = color
-		fire.SecondaryColor = rgb(255, 230, 90)
+		fire.SecondaryColor = Theme.col(rgb(255, 230, 90))
 		fire.Parent = p
 		local light = Instance.new("PointLight")
 		light.Color = color
@@ -1333,6 +1335,40 @@ function FX:takeShake(dt: number): Vector3
 	local a = (s * s * 0.25 + s * 0.12) * 0.55
 	local t = os.clock() * 18
 	return Vector3.new(math.noise(t, 0.3) * a * 0.5, math.noise(0.7, t) * a, 0)
+end
+
+-- 進化アバター：わざを 出した 人の テーマ色で ぜんぶ えがく
+do
+	local function wrap(name: string, who: (...any) -> string?)
+		local fn = (FX :: any)[name];
+		(FX :: any)[name] = function(self, ...)
+			return Theme.with(who(...), fn, self, ...)
+		end
+	end
+	local function first(m: any): string?
+		return Theme.of(m)
+	end
+	for _, n in { "dash", "hop", "windStep", "starStep", "shadowTrail", "dashTrail", "chargeStart", "chargeEnd", "ultFreeze", "shed" } do
+		wrap(n, first)
+	end
+	wrap("swing", function(_pos, _job, _key, _f, model)
+		return Theme.of(model)
+	end)
+	local function byInfo(info: any): string?
+		return if info.evo and Theme.MAIN[info.job] then info.job else nil
+	end
+	wrap("hit", byInfo)
+	local shot: { [any]: string } = {}
+	wrap("proj", function(info)
+		if info.kind == "spawn" then
+			local n = byInfo(info)
+			shot[info.id] = n :: any
+			return n
+		end
+		local n = shot[info.id]
+		shot[info.id] = nil :: any
+		return n
+	end)
 end
 
 return FX

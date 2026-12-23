@@ -2,6 +2,8 @@
 -- 10タイプの 作りこんだ エフェクト（ビーストは MoveFX の 中）。
 -- 素材ごとの「部品」を 作って、わざに くみあわせる。見た目だけ。
 local TweenService = game:GetService("TweenService")
+local Theme = require(script.Parent:WaitForChild("FxTheme"))
+local task = Theme.task -- 進化アバターの 色を ひきつぐ task
 local RunService = game:GetService("RunService")
 -- かたづけ係：Debris は 1000こを こえると 古い ものから 消して しまう（派手な 奥義が とちゅうで 欠ける）ので つかわない
 local Debris = {}
@@ -159,7 +161,7 @@ local FIRE_COL = {
 	ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(255, 110, 40)), ColorSequenceKeypoint.new(0.35, rgb(205, 38, 14)), ColorSequenceKeypoint.new(1, rgb(60, 10, 8)) }),
 }
 local FIRE_W = { 0.6, 1, 1.6, 2.6, 4.2, 6.6 }
-local pool: { [number]: { at: number, list: { ParticleEmitter } } } = {}
+local pool: { [string]: { at: number, list: { ParticleEmitter } } } = {}
 local poolFolder: Folder? = nil
 local function firePuff(at: Vector3, v: Vector3, w: number, heat: number, t: number, z: number)
 	local wi = #FIRE_W
@@ -177,10 +179,11 @@ local function firePuff(at: Vector3, v: Vector3, w: number, heat: number, t: num
 		poolFolder = pf
 		pool = {}
 	end
-	local slot = pool[heat * 10 + wi]
+	local key = heat .. "/" .. wi .. (Theme.now() or "")
+	local slot = pool[key]
 	if not slot then
 		slot = { at = 0, list = {} }
-		pool[heat * 10 + wi] = slot
+		pool[key] = slot
 	end
 	slot.at = slot.at % 12 + 1 -- おなじ コマで つづけて 出しても 口が ずれない かず
 	local em = slot.list[slot.at]
@@ -193,7 +196,7 @@ local function firePuff(at: Vector3, v: Vector3, w: number, heat: number, t: num
 		p.Parent = pf
 		em = Instance.new("ParticleEmitter")
 		em.Texture = "rbxasset://textures/particles/fire_main.dds"
-		em.Color = FIRE_COL[heat]
+		em.Color = Theme.seq(FIRE_COL[heat])
 		em.LightEmission = 0.75
 		em.LightInfluence = 0
 		em.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, W * 0.7), NumberSequenceKeypoint.new(0.3, W * 1.25), NumberSequenceKeypoint.new(1, W * 0.2) })
@@ -2389,7 +2392,7 @@ function RichFX.proj(job: string, p: BasePart, info: any)
 		end
 	end
 	if job == "flame" then
-		p.Color, p.Material = FIRE[3], MAT.Neon
+		p.Color, p.Material = Theme.col(FIRE[3]), MAT.Neon
 		add(V(r, r, r) * 0.95, CN(f * r * 0.12, 0, 0.35), WHITE, BALL)
 	elseif job == "rock" then
 		p.Color, p.Material = stone(), MAT.Slate

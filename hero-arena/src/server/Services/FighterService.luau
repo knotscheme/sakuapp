@@ -784,6 +784,7 @@ function FighterService:_hitBoss(att: Fighter, vic: Fighter, mv: any, at: Vector
 			job = att.job,
 			dir = dir,
 			skin = (att :: any).look and (att :: any).look.hit or nil,
+			evo = (att :: any).evo or nil,
 			boss = true,
 			dmg = dmg,
 		})
@@ -937,6 +938,7 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 			job = att.job,
 			dir = dir,
 			skin = (att :: any).look and (att :: any).look.hit or nil,
+			evo = (att :: any).evo or nil,
 			combo = combo >= 2 and combo or nil,
 			dmg = dmg,
 		})
@@ -978,7 +980,7 @@ function FighterService:_spawnProj(f: Fighter, mv: any, now: number)
 	local vel = Vector3.new(mv.Proj.Speed * f.facing, 0, 0)
 	self.projs[id] = { id = id, owner = f, move = mv, pos = pos, vel = vel, ends = now + mv.Proj.Life, r = mv.Proj.Radius, facing = f.facing, arena = f.arena }
 	if self.net then
-		self.net:fireList(self:viewers(f.arena), "Proj", { kind = "spawn", id = id, pos = pos, vel = vel, life = mv.Proj.Life, r = mv.Proj.Radius, job = f.job, fx = mv.Fx })
+		self.net:fireList(self:viewers(f.arena), "Proj", { kind = "spawn", id = id, pos = pos, vel = vel, life = mv.Proj.Life, r = mv.Proj.Radius, job = f.job, fx = mv.Fx, evo = (f :: any).evo or nil })
 	end
 end
 

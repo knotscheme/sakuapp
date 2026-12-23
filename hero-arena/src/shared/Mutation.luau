@@ -877,14 +877,14 @@ local function light(p: BasePart, c: Color3, range: number)
 end
 
 -- タイプごとの つぶ（こぶしの 炎・火花・星・影）
-local function aura(m: Model, char: Model, job: string)
+local function aura(m: Model, char: Model, job: string, evo: boolean?)
 	local root = find(char, { "HumanoidRootPart" })
 	local FIRE = "rbxasset://textures/particles/fire_main.dds"
 	local SPARK = "rbxasset://textures/particles/sparkles_main.dds"
 	if job == "flame" or job == "volt" or job == "shadow" then
 		for _, h in hands(char) do
 			if job == "flame" then
-				emitter(m, h, Vector3.new(0, -0.2, 0), "HA_HandFire", { Texture = FIRE, Color = ColorSequence.new(rgb(255, 210, 80), rgb(230, 50, 10)), LightEmission = 0.8, Size = seq(1.3, 0.2), Transparency = seq(0.25, 1), Lifetime = NumberRange.new(0.25, 0.45), Speed = NumberRange.new(2, 5), EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(25, 25), Rate = 26 })
+				emitter(m, h, Vector3.new(0, -0.2, 0), "HA_HandFire", { Texture = FIRE, Color = if evo then ColorSequence.new(rgb(190, 240, 255), rgb(20, 70, 255)) else ColorSequence.new(rgb(255, 210, 80), rgb(230, 50, 10)), LightEmission = 0.8, Size = seq(1.3, 0.2), Transparency = seq(0.25, 1), Lifetime = NumberRange.new(0.25, 0.45), Speed = NumberRange.new(2, 5), EmissionDirection = Enum.NormalId.Top, SpreadAngle = Vector2.new(25, 25), Rate = 26 })
 			elseif job == "volt" then
 				emitter(m, h, Vector3.new(0, -0.2, 0), "HA_HandSpark", { Texture = SPARK, Color = ColorSequence.new(rgb(255, 255, 255), rgb(110, 220, 255)), LightEmission = 1, Size = seq(0.45, 0), Lifetime = NumberRange.new(0.15, 0.35), Speed = NumberRange.new(3, 8), SpreadAngle = Vector2.new(180, 180), Rate = 16 })
 			end
@@ -898,16 +898,43 @@ local function aura(m: Model, char: Model, job: string)
 	elseif job == "wind" then
 		emitter(m, root, Vector3.new(0, -2.4, 0), "HA_Wind", { Color = ColorSequence.new(rgb(235, 255, 250), rgb(110, 255, 205)), LightEmission = 0.6, Size = seq(0.12, 0), Transparency = seq(0.3, 1), Lifetime = NumberRange.new(0.4, 0.7), Speed = NumberRange.new(4, 8), SpreadAngle = Vector2.new(180, 20), Rate = 12 })
 	elseif job == "shadow" then
-		emitter(m, root, Vector3.new(0, -2.6, 0), "HA_ShadowFire", { Texture = FIRE, Color = ColorSequence.new(rgb(150, 60, 230), rgb(20, 0, 40)), LightEmission = 0.2, Size = seq(1.1, 0.2), Transparency = seq(0.2, 1), Lifetime = NumberRange.new(0.35, 0.6), Speed = NumberRange.new(2, 5), SpreadAngle = Vector2.new(30, 30), EmissionDirection = Enum.NormalId.Top, Rate = 30 })
+		emitter(m, root, Vector3.new(0, -2.6, 0), "HA_ShadowFire", { Texture = FIRE, Color = if evo then ColorSequence.new(rgb(230, 20, 40), rgb(24, 0, 4)) else ColorSequence.new(rgb(150, 60, 230), rgb(20, 0, 40)), LightEmission = 0.2, Size = seq(1.1, 0.2), Transparency = seq(0.2, 1), Lifetime = NumberRange.new(0.35, 0.6), Speed = NumberRange.new(2, 5), SpreadAngle = Vector2.new(30, 30), EmissionDirection = Enum.NormalId.Top, Rate = 30 })
 	elseif job == "ice" then
 		emitter(m, root, Vector3.new(0, -1, 0), "HA_Frost", { Texture = SPARK, Color = ColorSequence.new(rgb(235, 250, 255), rgb(150, 220, 255)), LightEmission = 0.5, Size = seq(0.18, 0), Lifetime = NumberRange.new(0.8, 1.3), Speed = NumberRange.new(0.3, 1), Acceleration = Vector3.new(0, -1.5, 0), SpreadAngle = Vector2.new(180, 180), Rate = 6 })
 	end
 end
 
+-- 進化アバター（EvoSets）。名前は ジョブ + 2（全身）・g_ジョブ2（ふだんの 装備）
+local function evoSet(name: string): Instance?
+	local all = script.Parent:FindFirstChild("EvoSets")
+	return all and all:FindFirstChild(name .. "2")
+end
+function Mutation.hasEvo(job: any): boolean
+	return typeof(job) == "string" and evoSet(job) ~= nil and evoSet("g_" .. job) ~= nil
+end
+-- 死神の 大鎌：せなかに せおう。わざの ときは 画面の ほうで 手に もちかえる（EvoFX）
+local function scythe(m: Model, tor: BasePart, k: number, z: number)
+	local all = script.Parent:FindFirstChild("EvoSets")
+	local set = all and all:FindFirstChild("evofx")
+	if not set then
+		return
+	end
+	for _, t in set:GetChildren() do
+		if t:IsA("MeshPart") then
+			local p = t:Clone()
+			p.Name = "HA_Scythe"
+			p.Size = t.Size * k
+			p.Parent = m
+			weld(p, tor, CFrame.new(0.1 * k, 0.32 * k, z * k) * CFrame.Angles(0, math.rad(78), 0) * CFrame.Angles(0, 0, math.rad(16)) * CFrame.new((t:GetAttribute("Off") :: Vector3) * k))
+			p:SetAttribute("K", k)
+		end
+	end
+end
+
 -- コスチュームを きせる。きせられなかったら false（R6 や テンプレートが ない とき）
-local function costume(m: Model, char: Model, job: string, boss: string?): boolean
+local function costume(m: Model, char: Model, job: string, boss: string?, evo: boolean?): boolean
 	local all = script.Parent:FindFirstChild(if boss then "BossSets" else "Costumes")
-	local set = all and all:FindFirstChild(boss or job)
+	local set = if evo then evoSet(job) else all and all:FindFirstChild(boss or job)
 	local tor = find(char, { "UpperTorso" })
 	if not set or not tor then
 		return false
@@ -955,8 +982,11 @@ local function costume(m: Model, char: Model, job: string, boss: string?): boole
 		return false
 	end
 	hideBody(char)
-	aura(m, char, job)
-	local lit = ({ flame = rgb(255, 150, 60), volt = rgb(120, 220, 255) } :: { [string]: Color3 })[job]
+	if evo and job == "shadow" then
+		scythe(m, tor, all1 * 1.2, 0.85)
+	end
+	aura(m, char, job, evo)
+	local lit = ({ flame = if evo then rgb(70, 170, 255) else rgb(255, 150, 60), volt = rgb(120, 220, 255) } :: { [string]: Color3 })[job]
 	if lit then
 		light(tor, lit, 9)
 		extra(m, tor:FindFirstChildOfClass("PointLight") :: Instance)
@@ -1022,9 +1052,9 @@ local function poseFree(char: Model)
 	end
 end
 
-local function gear(m: Model, char: Model, job: string): boolean
+local function gear(m: Model, char: Model, job: string, evo: boolean?): boolean
 	local all = script.Parent:FindFirstChild("GearSets")
-	local set = all and all:FindFirstChild("g_" .. job)
+	local set = if evo then evoSet("g_" .. job) else all and all:FindFirstChild("g_" .. job)
 	local tor = find(char, { "UpperTorso" })
 	if not set or not tor then
 		return false
@@ -1103,7 +1133,10 @@ local function gear(m: Model, char: Model, job: string): boolean
 			end
 		end
 	end
-	aura(m, char, job)
+	if evo and job == "shadow" then
+		scythe(m, tor, k0 * 1.15, 1)
+	end
+	aura(m, char, job, evo)
 	return true
 end
 
@@ -1144,7 +1177,9 @@ end
 
 -- full … 全身の へんしん（奥義の あいだ・NPC）。なければ じぶんの アバターに 装備
 -- boss … レイドの ボスの すがた（BossSets の 名前）
-function Mutation.apply(char: Model, job: string, full: boolean?, boss: string?)
+-- evo … 進化アバター（ない タイプは いつもの すがた）
+function Mutation.apply(char: Model, job: string, full: boolean?, boss: string?, evo: boolean?)
+	evo = evo == true and not boss and Mutation.hasEvo(job)
 	strip(char)
 	unshape(char)
 	local fn = Build[job]
@@ -1156,12 +1191,13 @@ function Mutation.apply(char: Model, job: string, full: boolean?, boss: string?)
 	m.Name = "Mutation"
 	m:SetAttribute("Job", job)
 	m.Parent = char
-	local ok = if full or boss then costume(m, char, job, boss) else gear(m, char, job)
+	local ok = if full or boss then costume(m, char, job, boss, evo) else gear(m, char, job, evo)
 	if not ok then
 		fn(m, char)
 	end
 	m:SetAttribute("Full", full == true or boss ~= nil)
 	m:SetAttribute("Boss", boss)
+	m:SetAttribute("Evo", (evo and ok) or nil)
 	CollectionService:AddTag(char, Mutation.WORN)
 end
 
