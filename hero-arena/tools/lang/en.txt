@@ -1211,3 +1211,20 @@ Dr.ヌルは 氷の中に何かをかくしている… || Dr. Null is hiding so
 止まった時計塔 || Frozen Clock Tower
 時の皇帝 || Emperor of Time
 紺と銅の鎧に、胸の砂時計と砕けた石の輪。奥義で巨大な皇帝が針を振り下ろす || Navy and copper armor with an hourglass on the chest and a shattered stone ring. In the ultimate, a giant emperor swings down a clock hand
+オニ || Oni
+金棒 || Iron Club
+鬼の変異。大きな金棒で地面ごとたたき割る。ダメージを受けるほど怒って攻撃が強くなる || Oni mutation. Smashes the ground with a huge iron club. The more damage it takes, the angrier and stronger it gets
+金棒 ふりおろし || Club Swing
+金棒 ふりあげ || Club Upswing
+鬼くだき || Oni Crusher
+金棒 フルスイング || Full Swing
+かちあげ || Club Uppercut
+鬼太鼓 || Oni Drum
+四股ふみ || Sumo Stomp
+鬼神 大金棒 || Demon God Club
+鬼火のぼり || Demon Fire Rise
+鬼神 百貫落とし || Demon God Slam
+鬼おとし || Oni Drop
+赤い月の鬼ヶ山 || Red Moon Oni Peak
+黄金の鬼神 || Golden Demon God
+金色の体に白い長髪、背中には七つの太鼓。奥義で巨大な鬼神が金棒を振り下ろす || A golden body with long white hair and seven drums on the back. In the ultimate, a giant demon god swings down its club

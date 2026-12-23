@@ -9,6 +9,7 @@ local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"
 local EmoteConfig = require(Shared:WaitForChild("Config"):WaitForChild("EmoteConfig"))
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
 local Combat = require(Shared:WaitForChild("Combat"))
+local Mutation = require(Shared:WaitForChild("Mutation"))
 
 local L = GameConfig.Lag
 local MV = GameConfig.Move
@@ -148,7 +149,12 @@ end
 -- いまの 攻撃力（奥義の あとの へんしん中は 2ばい）
 function FighterService:powerOf(f: Fighter, now: number): number
 	local fa = f :: any
-	return (fa.powerUntil and now >= fa.powerFrom and now < fa.powerUntil) and JobConfig.Ult.PowerMul or 1
+	local k = (fa.powerUntil and now >= fa.powerFrom and now < fa.powerUntil) and JobConfig.Ult.PowerMul or 1
+	local j = JobConfig.get(f.job)
+	if j and j.Rage then
+		k *= 1 + j.Rage * JobConfig.rage(f.job, f.pct) -- 鬼の 怒り
+	end
+	return k
 end
 
 -- へんしんの おわり（時間ぎれ・やられた・会場や タイプが かわった）
@@ -1061,8 +1067,19 @@ function FighterService:step(dt: number)
 	end
 
 	for _, f in self.byPlayer do
-		-- ガードゲージ（かまえて いると へる、といて いると もどる）
 		local fg = f :: any
+		-- 鬼の 怒り：ダメージに あわせて 炎を 4だんかいで 強くする（きせかえた あとも つけなおす）
+		local rj = JobConfig.get(f.job)
+		if rj and rj.Rage then
+			local lv = f.dead and 0 or math.ceil(JobConfig.rage(f.job, f.pct) * 4) / 4
+			local ch = f.player.Character
+			local mu = ch and ch:FindFirstChild("Mutation")
+			if mu and mu:GetAttribute("Rage") ~= lv then
+				mu:SetAttribute("Rage", lv)
+				Mutation.rage(ch, lv)
+			end
+		end
+		-- ガードゲージ（かまえて いると へる、といて いると もどる）
 		if fg.powerUntil and now >= fg.powerUntil then
 			self:_endPower(f, true)
 		end

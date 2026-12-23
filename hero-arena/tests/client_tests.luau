@@ -62,7 +62,7 @@ try("dive transforms", function()
 		local r2 = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
 		r2.Parent = workspace
 		r2.HumanoidRootPart.Anchored = true
-		local x = 3000 + (i - 6) * 15
+		local x = 3000 + (i - 7) * 14
 		r2:PivotTo(CFrame.lookAt(Vector3.new(x, 125, 0), Vector3.new(x + 1, 125, 0)))
 		local n0 = #fx.folder:GetChildren()
 		local landed = 0
@@ -787,8 +787,9 @@ for fxName in Pose._moves do
 		local j = r2.RightUpperArm.RightShoulder :: any
 		local w = r2.UpperTorso.Waist :: any
 		local moved = j.Transform.LookVector:Dot(Vector3.new(0, 0, -1)) < 0.999 or w.Transform.LookVector:Dot(Vector3.new(0, 0, -1)) < 0.999
+		local ok = w.Transform == w.Transform and j.Transform == j.Transform -- 計算できない 数（NaN）に なって いないか
 		r2:Destroy()
-		assert(moved, "joint did not move")
+		assert(moved and ok, "joint did not move")
 	end)
 end
 

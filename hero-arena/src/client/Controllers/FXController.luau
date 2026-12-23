@@ -230,17 +230,17 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 	local elem = jc.Elem
 	-- 音
 	if elem and not isUlt then
-		local snd = ({ goo = "punchSwing", zap = "zap", vine = "claw", ice = "claw", rock = "punchSwing", wind = "swing", cosmic = "magnet", shadow = "claw", clock = "claw" })[elem] or "swing"
+		local snd = ({ goo = "punchSwing", zap = "zap", vine = "claw", ice = "claw", rock = "punchSwing", wind = "swing", cosmic = "magnet", shadow = "claw", clock = "claw", oni = "swing" })[elem] or "swing"
 		task.delay(delayT * 0.6, function()
 			self:play(snd, 0.9 + math.random() * 0.2, 0.8)
-			if mv.Heavy and elem == "rock" then
+			if mv.Heavy and (elem == "rock" or elem == "oni") then
 				self:play("boom", 1.2, 0.5)
 			end
 		end)
 	elseif isUlt then
 		self:play("charge", 1, 1)
 		task.delay(delayT * 0.9, function()
-			local u = ({ magnet = "zap", beast = "claw", zap = "zap", vine = "claw", ice = "claw", wind = "swing", goo = "punchSwing", rock = "boom", cosmic = "zap", shadow = "claw", clock = "claw" })[elem or job] or "fire"
+			local u = ({ magnet = "zap", beast = "claw", zap = "zap", vine = "claw", ice = "claw", wind = "swing", goo = "punchSwing", rock = "boom", cosmic = "zap", shadow = "claw", clock = "claw", oni = "boom" })[elem or job] or "fire"
 			self:play(u, 0.8, 1.2)
 			self:play("bigBoom", 1, 0.9)
 		end)
@@ -315,7 +315,7 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 		local col = jc.Color
 		for i = 0, 2 do
 			task.delay(delayT * 0.7 + i * math.max(0.045, mv.Active / 3), function()
-				MoveFX.afterimage(model, col, Vector3.new(-facing * 0.25, 0, -0.35), 0.24, 0.62 + i * 0.05)
+				MoveFX.afterimage(model, col, Vector3.new(-facing * 0.25, 0, -0.35), 0.24, (key and job == "oni" and 0.82 or 0.62) + i * 0.05)
 			end)
 		end
 	end
@@ -369,7 +369,7 @@ function FX:swing(rootPos: Vector3, job: string, key: string, facing: number, mo
 						end
 						self:play((mv.Fx == "beastUlt" or elem == "shadow") and "claw" or (i % 2 == 0 and "punchSwing" or "swing"), 0.9 + i * 0.06, 0.7)
 						if ud then
-							self:play(({ flame = "fire", volt = "zap", magnet = "zap", rock = "boom", chrono = "click" })[job] or "swing", 0.9 + i * 0.05, 0.5)
+							self:play(({ flame = "fire", volt = "zap", magnet = "zap", rock = "boom", chrono = "click", oni = "boom" })[job] or "swing", 0.9 + i * 0.05, 0.5)
 						end
 						self.shake = math.max(self.shake, 0.3 + i * 0.06)
 						return

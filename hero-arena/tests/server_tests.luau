@@ -1215,6 +1215,37 @@ do
 	check("chrono rewinds", (JobConfig.move("chrono", "recover") :: any).Rewind == 45)
 end
 
+-- オニ：ダメージが たまるほど こうげきが つよくなる。金棒を もっている。まだ お店では 買えない
+do
+	local netO = RR.fake()
+	local fo = FighterService.new({ net = netO, clock = clock, ping = function() return 0 end })
+	local bo = BotService.new({ fighters = fo, folder = folder, clock = clock })
+	local o1 = bo:create("oni"); local o2 = bo:create("rock")
+	local a1 = fo:add(o1, "oni", 1, c1, st1); local a2 = fo:add(o2, "rock", 1, c1, st1)
+	fo:respawn(a1, 1); fo:respawn(a2, 2)
+	local got = {}
+	for _, pct in { 0, 75, 200 } do
+		a1.pct, a2.pct = pct, 0
+		a1.invulnUntil, a2.invulnUntil = 0, 0
+		T += 2
+		fo:step(0.016)
+		fo:_hit(a1, a2, JobConfig.move("oni", "special3"), o2.Character.HumanoidRootPart.Position, 1, T)
+		table.insert(got, a2.pct)
+	end
+	local base = (JobConfig.move("oni", "special3") :: any).Damage
+	check("oni rages with damage", got[1] == base and got[2] > got[1] and math.abs(got[3] - base * 1.4) <= 1, table.concat(got, " "))
+	fo:step(0.016)
+	local mu = o1.Character:FindFirstChild("Mutation")
+	local em = o1.Character:FindFirstChild("HA_Rage", true)
+	check("oni club and rage fire", mu and mu:FindFirstChild("HA_Club") ~= nil and em and em.Rate > 30, em and em.Rate)
+	a1.pct = 0
+	fo:step(0.016)
+	check("oni calms down", em and em.Rate == 0, em and em.Rate)
+	bo:destroy(o1); bo:destroy(o2)
+	local ok, err = require(Shared.Config.EvoConfig).buy({ OwnedEvo = {}, EvoOn = {}, Diamonds = 9999 }, "oni")
+	check("oni evo not on sale yet", not ok and err == "BAD_ITEM", err)
+end
+
 -- 必殺の 連打：0% で 1発目の あと 2発目が とどく（全キャラ）
 do
 	local function reachOf(mv: any): number

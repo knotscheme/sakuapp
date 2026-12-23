@@ -398,6 +398,9 @@ M.diveShadow = divePose({ RS = { -50, 0, 0 }, LS = { -50, 0, 0 }, RE = { 90, 0, 
 -- クロノ：剣を 真下へ むけて、体を まっすぐ（時計の 針）
 M.diveClock = divePose({ RS = { 175, 0, 0 }, LS = { 175, 0, 0 }, RE = { 60, 0, 0 }, LE = { 60, 0, 0 }, W = { 20, 0, 0 }, RH = { 60, 0, 0 }, LH = { 40, 0, 0 }, RK = { -100, 0, 0 }, LK = { -90, 0, 0 } }, { RS = { 40, 0, -8 }, LS = { 40, 0, 8 }, RE = { 10, 0, 0 }, LE = { 10, 0, 0 }, W = { -12, 0, 0 }, RH = { 62, 0, 0 }, LH = { 30, 0, 0 }, RK = { -110, 0, 0 }, LK = { -84, 0, 0 } }, { at = 0.18 })
 
+-- オニ：金棒を 頭の 上から 真下へ
+M.diveClub = divePose({ RS = { 185, 0, 0 }, LS = { 185, 0, 0 }, RE = { 50, 0, 0 }, LE = { 50, 0, 0 }, W = { 26, 0, 0 }, RH = { 70, 0, 0 }, LH = { 50, 0, 0 }, RK = { -110, 0, 0 }, LK = { -100, 0, 0 } }, { RS = { 32, 0, -10 }, LS = { 32, 0, 10 }, RE = { 6, 0, 0 }, LE = { 10, 0, 0 }, W = { -30, 0, 0 }, RH = { 76, 0, 0 }, LH = { 60, 0, 0 }, RK = { -116, 0, 0 }, LK = { -104, 0, 0 } }, {})
+
 -- 奥義の しめ（さいごの 大わざ）
 M.ultBeastFin = {
 	wind = { RS = { 175, 25, 0 }, LS = { 175, -25, 0 }, RE = { 50, 0, 0 }, LE = { 50, 0, 0 }, W = { 25, 0, 0 }, RH = { 40, 0, 0 }, RK = { -70, 0, 0 }, LH = { -10, 0, 0 }, LK = { -30, 0, 0 } },
@@ -1214,6 +1217,11 @@ local function stepIdle(char: Model, it: Idle, now: number)
 				local cur: CFrame = inst.Transform
 				local base = (it.wrote[key] and cur == it.wrote[key]) and it.base[key] or cur
 				local out = if it.def.add then base * CFrame.identity:Lerp(cf, it.w) else base:Lerp(cf, it.w)
+				if it.def.carry and it.def.carry[key] then
+					-- 金棒を かたに かつぐ うでは、走っても とんでも そのまま
+					it.cw = (it.cw or 1) + ((sp > 75 and 0 or 1) - (it.cw or 1)) * math.min(1, dt * 6)
+					out = base:Lerp(cf, it.cw)
+				end
 				if key == "RT" and it.def.add then
 					out = CFrame.Angles(0, math.rad(it.yaw), 0) * out
 				end

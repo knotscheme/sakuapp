@@ -569,6 +569,14 @@ HITS.chrono = function(c, r, heavy)
 	K.gears(c, heavy and 9 or 4, heavy and 1.2 or 0.8, 12, 13, 0.8)
 end
 
+HITS.oni = function(c, r, heavy)
+	K.oniTomoe(c - V(0, 0, 0.6), r * (heavy and 1.7 or 1.1), 0.46, { turn = -240, col = rgb(255, 60, 40) })
+	K.toss(c, heavy and 14 or 7, 0.3, rgb(255, 122, 36), NEON, r * 3.6, r * 3.4, 0.6, BALL)
+	if heavy then
+		K.oniBeat(c, r * 1.8)
+	end
+end
+
 local REAP: { [string]: { number } } = { -- 大きさ, はじめ, おわり, ふとさ
 	attack = { 3.6, 140, -45, 1.1 }, attack2 = { 3.7, -75, 110, 1.1 }, attack3 = { 4.2, 170, -80, 1.4 }, side = { 4.3, 200, -20, 1.3 }, up = { 4.2, -60, 150, 1.4 },
 	special = { 4.4, 170, -30, 1.4 }, charge = { 5, 170, -40, 1.7 }, special3 = { 5, 165, -75, 1.9 }, recover = { 3.6, 0, 340, 1 },
@@ -607,7 +615,7 @@ function Evo.swing(m: Model?, job: string, key: string, mv: any, f: number, b: V
 end
 
 -- 巨大な 分身の 色（月や 太陽の まえで シルエットに なる こい色。テーマで かわる まえの 色）
-local SHADE: { [string]: Color3 } = { beast = rgb(30, 80, 190), flame = rgb(120, 24, 6), shadow = rgb(60, 14, 96), magnet = rgb(150, 20, 40), rock = rgb(255, 160, 60), ice = rgb(90, 200, 255), volt = rgb(190, 150, 20), wind = rgb(30, 130, 110), galaxy = rgb(90, 60, 200), chrono = rgb(40, 150, 200) }
+local SHADE: { [string]: Color3 } = { beast = rgb(30, 80, 190), flame = rgb(120, 24, 6), shadow = rgb(60, 14, 96), magnet = rgb(150, 20, 40), rock = rgb(255, 160, 60), ice = rgb(90, 200, 255), volt = rgb(190, 150, 20), wind = rgb(30, 130, 110), galaxy = rgb(90, 60, 200), chrono = rgb(40, 150, 200), oni = rgb(240, 110, 30) }
 -- 奥義の はじまり：うしろに 巨大な すがたが うかぶ
 function Evo.pre(m: Model?, job: string, b: Vector3, f: number, t: number)
 	local set, col = job .. "2", SHADE[job]
@@ -717,6 +725,22 @@ function Evo.fin(m: Model?, job: string, b0: Vector3, f: number)
 		for i = 1, 6 do
 			task.delay(0.08 + i * 0.09, K.zbolt, g + V(r1() * 5, 25, 1), g + V(r1() * 7, 0, 1), i % 2 == 0 and WHITE or CYAN, 9, 2.4, 0.26, 1.1)
 		end
+	elseif job == "oni" then
+		-- 黄金の 鬼神が うしろに 立ち、太鼓の 輪が なりひびく
+		spirit("oni2", b + V(-f * 3, 3.4, -5), 2.9, f, 1.1, SHADE.oni, function(u)
+			return chop(u), chop(u)
+		end)
+		for i = 0, 6 do
+			local a = math.rad(-15 + i * 35)
+			task.delay(i * 0.03, K.oniDrum, b + V(-f * 3 + math.cos(a) * 13, 8 + math.sin(a) * 11, -7), 2.4, 0.95 - i * 0.03)
+		end
+		task.delay(0.2, function()
+			for i = 0, 5 do
+				task.delay(i * 0.05, K.firePillar, g + V(f * (i * 4 - 3), 0, -1.4), 21 - i * 1.6, 2.6)
+			end
+			K.oniTomoe(g + V(f * 5, 0.5, 1), 15, 1, { tilt = A(math.rad(-74), 0, 0), turn = 200 })
+			K.toss(g + V(f * 4, 3, 0.5), 34, 0.6, rgb(255, 122, 36), NEON, 22, 16, 1.1, BALL)
+		end)
 	elseif job == "chrono" then
 		-- 巨大な 時の皇帝が 針を ふりおろす
 		spirit("chrono2", b + V(-f * 3, 3.4, -5), 2.9, f, 1.0, SHADE.chrono, function(u)

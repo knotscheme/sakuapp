@@ -98,7 +98,7 @@ ui:open(ui.typeWin)
 ui:refreshEvo()
 local sf = ui.typeWin:FindFirstChildWhichIsA("ScrollingFrame", true)
 for _, c in sf:GetChildren() do
-	if c:IsA("GuiObject") and c.LayoutOrder < 10 then c.Visible = false end
+	if c:IsA("GuiObject") and c.LayoutOrder < 11 then c.Visible = false end
 end
 --@shop2
 ui:openShop()

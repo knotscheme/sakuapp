@@ -17,6 +17,7 @@ EvoConfig.List = {
 	{ Id = "galaxy", Name = "超新星", Price = 400, Desc = "黒い鎧に星空と金の惑星の輪。奥義で星が生まれて大爆発する", Color = Color3.fromRGB(255, 214, 110) },
 	{ Id = "shadow", Name = "深紅の死神", Price = 400, Desc = "赤い目だけが光る黒衣の死神。大鎌で切りさく", Color = Color3.fromRGB(255, 60, 74) },
 	{ Id = "chrono", Name = "時の皇帝", Price = 400, Desc = "紺と銅の鎧に、胸の砂時計と砕けた石の輪。奥義で巨大な皇帝が針を振り下ろす", Color = Color3.fromRGB(255, 224, 140), Soon = true },
+	{ Id = "oni", Name = "黄金の鬼神", Price = 400, Desc = "金色の体に白い長髪、背中には七つの太鼓。奥義で巨大な鬼神が金棒を振り下ろす", Color = Color3.fromRGB(255, 190, 60), Soon = true },
 } :: { Evo }
 
 function EvoConfig.get(id: any): Evo?

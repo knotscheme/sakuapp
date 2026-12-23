@@ -534,6 +534,402 @@
      }
     }
    ]
+  },
+  {
+   "Name": "onifx",
+   "ClassName": "Folder",
+   "Children": [
+    {
+     "Name": "Club",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://127323457519317",
+      "InitialSize": [
+       0.37511515617370605,
+       1.2730000019073486,
+       0.37511515617370605
+      ],
+      "Size": [
+       0.37511515617370605,
+       1.2730000019073486,
+       0.37511515617370605
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://106163448547747",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "Club"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        0.3835,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "ClubG",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://91118846004624",
+      "InitialSize": [
+       0.37511515617370605,
+       1.4129999876022339,
+       0.37511515617370605
+      ],
+      "Size": [
+       0.37511515617370605,
+       1.4129999876022339,
+       0.37511515617370605
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://106163448547747",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "ClubG"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        0.4535,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "Drum",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://138517186149443",
+      "InitialSize": [
+       2,
+       1.7599999904632568,
+       1.2599999904632568
+      ],
+      "Size": [
+       2,
+       1.7599999904632568,
+       1.2599999904632568
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://106163448547747",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "Drum"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "Arm",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://92860802124005",
+      "InitialSize": [
+       2.5094518661499023,
+       1.3735566139221191,
+       0.9907828569412231
+      ],
+      "Size": [
+       2.5094518661499023,
+       1.3735566139221191,
+       0.9907828569412231
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://106163448547747",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "Arm"
+      },
+      "Off": {
+       "Vector3": [
+        -0.9583,
+        0.2068,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "Rock",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://119917093368787",
+      "InitialSize": [
+       1.05570650100708,
+       0.8708727359771729,
+       0.8392098546028137
+      ],
+      "Size": [
+       1.05570650100708,
+       0.8708727359771729,
+       0.8392098546028137
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://106163448547747",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "Rock"
+      },
+      "Off": {
+       "Vector3": [
+        0.0003,
+        0.0021,
+        -0.0064
+       ]
+      }
+     }
+    },
+    {
+     "Name": "Slab",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://77253210489214",
+      "InitialSize": [
+       1.8007643222808838,
+       0.4193180203437805,
+       1.0813056230545044
+      ],
+      "Size": [
+       1.8007643222808838,
+       0.4193180203437805,
+       1.0813056230545044
+      ],
+      "Color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Material": "SmoothPlastic",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": true,
+      "CollisionFidelity": "Box",
+      "TextureID": "rbxassetid://106163448547747",
+      "Reflectance": 0
+     },
+     "attributes": {
+      "Part": {
+       "String": "Slab"
+      },
+      "Off": {
+       "Vector3": [
+        -0.0596,
+        0.0186,
+        -0.0197
+       ]
+      }
+     }
+    },
+    {
+     "Name": "Club_N",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://89977280635928",
+      "InitialSize": [
+       0.22005240619182587,
+       0.41971418261528015,
+       0.2204350084066391
+      ],
+      "Size": [
+       0.22005240619182587,
+       0.41971418261528015,
+       0.2204350084066391
+      ],
+      "Color": [
+       1.0,
+       0.47843137254901963,
+       0.1411764705882353
+      ],
+      "Material": "Neon",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": false,
+      "CollisionFidelity": "Box"
+     },
+     "attributes": {
+      "Part": {
+       "String": "Club"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        0.6586,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "Tomoe_N",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://101080963723234",
+      "InitialSize": [
+       2.059999942779541,
+       2.059999942779541,
+       0.07608465105295181
+      ],
+      "Size": [
+       2.059999942779541,
+       2.059999942779541,
+       0.07608465105295181
+      ],
+      "Color": [
+       1.0,
+       0.47843137254901963,
+       0.1411764705882353
+      ],
+      "Material": "Neon",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": false,
+      "CollisionFidelity": "Box"
+     },
+     "attributes": {
+      "Part": {
+       "String": "Tomoe"
+      },
+      "Off": {
+       "Vector3": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    },
+    {
+     "Name": "Arm_N",
+     "ClassName": "MeshPart",
+     "Properties": {
+      "MeshId": "rbxassetid://81405992087344",
+      "InitialSize": [
+       1.0758624076843262,
+       0.36165255308151245,
+       0.16550979018211365
+      ],
+      "Size": [
+       1.0758624076843262,
+       0.36165255308151245,
+       0.16550979018211365
+      ],
+      "Color": [
+       1.0,
+       0.47843137254901963,
+       0.1411764705882353
+      ],
+      "Material": "Neon",
+      "Anchored": false,
+      "CanCollide": false,
+      "CanQuery": false,
+      "CanTouch": false,
+      "Massless": true,
+      "CastShadow": false,
+      "CollisionFidelity": "Box"
+     },
+     "attributes": {
+      "Part": {
+       "String": "Arm"
+      },
+      "Off": {
+       "Vector3": [
+        -1.1815,
+        -0.0481,
+        0.4469
+       ]
+      }
+     }
+    }
+   ]
   }
  ]
 }

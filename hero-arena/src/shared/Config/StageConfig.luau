@@ -170,6 +170,16 @@ StageConfig.List = {
 		Theme = "chrono",
 		Job = "chrono", -- この タイプの ホーム
 	},
+	{
+		Id = "oni",
+		Name = "赤い月の鬼ヶ山",
+		Main = { W = 72, H = 6 },
+		Soft = { { X = -25, Y = 11, W = 17 }, { X = 25, Y = 11, W = 17 } },
+		Blast = { X = 92, Top = 95, Bottom = -45 },
+		Spawns = { Vector2.new(-25, 17), Vector2.new(25, 17), Vector2.new(-8, 8), Vector2.new(8, 8) },
+		Theme = "oni",
+		Job = "oni", -- この タイプの ホーム
+	},
 }
 
 -- ロビー（れんしゅう場）

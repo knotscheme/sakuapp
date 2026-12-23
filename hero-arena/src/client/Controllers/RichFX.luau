@@ -66,6 +66,7 @@ local PAL: { [string]: { Color3 } } = {
 	galaxy = { rgb(170, 130, 255), rgb(255, 225, 130), rgb(50, 20, 120) },
 	shadow = { rgb(190, 70, 255), rgb(255, 60, 140), rgb(24, 6, 40) },
 	chrono = { rgb(90, 225, 255), rgb(255, 205, 100), rgb(30, 110, 200) },
+	oni = { rgb(255, 122, 36), rgb(255, 205, 90), rgb(200, 30, 34) },
 }
 
 ------------------------------------------------------------ 共通の 部品
@@ -2466,7 +2467,7 @@ function RichFX.projEnd(job: string, c: Vector3, r: number): boolean
 end
 
 -- 音は これまでの わざの 名前で えらぶ
-for _, job in { "flame", "magnet", "plant", "rock", "ice", "volt", "slime", "wind", "galaxy", "shadow", "chrono" } do
+for _, job in { "flame", "magnet", "plant", "rock", "ice", "volt", "slime", "wind", "galaxy", "shadow", "chrono", "oni" } do
 	for name, b in ({
 		["1"] = "punch", ["2"] = "punch2", ["3"] = "kick", Side = "smash", Up = "punchUp", Sp1 = "smash", Sp2 = "smash", Sp3 = "smash", Rise = "punchUp",
 	}) do

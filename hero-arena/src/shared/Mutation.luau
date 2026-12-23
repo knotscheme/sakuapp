@@ -372,6 +372,30 @@ function Build.chrono(m: Model, char: Model)
 	end
 end
 
+-- オニ：赤い 顔・2本の 角・太鼓の かた（3Dの 衣装が つかない とき）
+function Build.oni(m: Model, char: Model)
+	local RED, BONE, GOLD = rgb(200, 34, 40), rgb(60, 56, 64), rgb(232, 180, 70)
+	local head = find(char, { "Head" })
+	if head then
+		local sz = head.Size.Y
+		mk(m, head, Vector3.new(1.12 * sz, 1.06 * sz, 1.1 * sz), CFrame.new(0, 0.03 * sz, 0), RED, Enum.Material.SmoothPlastic, Enum.PartType.Ball)
+		for _, s in { -1, 1 } do
+			mk(m, head, Vector3.new(0.22 * sz, 0.9 * sz, 0.22 * sz), CFrame.new(s * 0.42 * sz, 0.75 * sz, 0) * CFrame.Angles(0, 0, math.rad(-18 * s)), BONE, Enum.Material.SmoothPlastic)
+			mk(m, head, Vector3.new(0.2 * sz, 0.1 * sz, 0.12 * sz), CFrame.new(s * 0.22 * sz, 0.12 * sz, -0.54 * sz), rgb(255, 160, 40), Enum.Material.Neon)
+		end
+	end
+	local tor = find(char, { "UpperTorso", "Torso" })
+	if tor then
+		for _, s in { -1, 1 } do
+			mk(m, tor, Vector3.new(1, 1.3, 1.3), CFrame.new(s * (tor.Size.X / 2 + 0.6), tor.Size.Y / 2 + 0.2, 0), RED, Enum.Material.Wood, Enum.PartType.Cylinder)
+			mk(m, tor, Vector3.new(0.16, 1.4, 1.4), CFrame.new(s * (tor.Size.X / 2 + 1.05), tor.Size.Y / 2 + 0.2, 0), GOLD, Enum.Material.Metal, Enum.PartType.Cylinder)
+		end
+	end
+	for _, h in hands(char) do
+		mk(m, h, Vector3.new(0.5, 0.3, 0.5), bottomOf(h), RED, Enum.Material.SmoothPlastic)
+	end
+end
+
 -- ギャラクシー：ほしぞらの よろい・白い バイザー・まわる 3つの わく星
 function Build.galaxy(m: Model, char: Model)
 	local NAVY = rgb(40, 25, 90)
@@ -618,9 +642,15 @@ Mutation.IDLE = {
 		add = true,
 		stand = { RT = { 0, 0, 0 }, W = { 4, 0, 0 }, N = { -2, 0, 0 }, RS = { 22, 0, 22 }, LS = { -14, 0, -16 }, RE = { 44, 0, 0 }, LE = { 30, 0, 0 }, RH = { 10, 0, 8 }, LH = { -12, 0, -8 }, RK = { -14, 0, 0 }, LK = { -8, 0, 0 }, RA = { 4, 0, -8 }, LA = { 20, 0, 8 } },
 	},
+	-- 金棒を かたに かついで どっしり。carry の うでは 走っても かついだ まま
+	oni = {
+		add = true,
+		carry = { RS = true, RE = true },
+		stand = { RT = { -2, 0, 0 }, W = { 4, 0, 0 }, N = { 2, 0, 0 }, RS = { 42, 0, 14 }, LS = { 12, 0, -30 }, RE = { 138, 0, 0 }, LE = { 40, 0, 0 }, RH = { 14, 0, 13 }, LH = { -10, 0, -13 }, RK = { -20, 0, 0 }, LK = { -12, 0, 0 }, RA = { 6, 0, -13 }, LA = { 22, 0, 13 } },
+	},
 } :: { [string]: any }
 -- 体格：ふつうの 人より ひとまわり 大きく（あたり判定は かわらない）
-local BUILD: { [string]: number } = { beast = 1.25, flame = 1.2, magnet = 1.27, plant = 1.21, rock = 1.32, ice = 1.21, volt = 1.17, slime = 1.24, wind = 1.17, galaxy = 1.2, shadow = 1.18, chrono = 1.19 }
+local BUILD: { [string]: number } = { beast = 1.25, flame = 1.2, magnet = 1.27, plant = 1.21, rock = 1.32, ice = 1.21, volt = 1.17, slime = 1.24, wind = 1.17, galaxy = 1.2, shadow = 1.18, chrono = 1.19, oni = 1.3 }
 local KEYS: { [string]: string } = { Root = "RT", Waist = "W", Neck = "N", RightShoulder = "RS", LeftShoulder = "LS", RightElbow = "RE", LeftElbow = "LE", RightWrist = "RW", LeftWrist = "LW", RightHip = "RH", LeftHip = "LH", RightKnee = "RK", LeftKnee = "LK", RightAnkle = "RA", LeftAnkle = "LA" }
 local ROOT_SIZE = Vector3.new(2, 2, 1)
 local HIP_HEIGHT = 2.006
@@ -932,6 +962,10 @@ local function aura(m: Model, char: Model, job: string, evo: boolean?)
 		emitter(m, root, Vector3.zero, "HA_Stars", { Texture = SPARK, Color = ColorSequence.new(rgb(255, 255, 255), if evo then rgb(255, 200, 80) else rgb(180, 140, 255)), LightEmission = 1, Size = seq(0.25, 0), Lifetime = NumberRange.new(0.6, 1), Speed = NumberRange.new(0.5, 1.5), SpreadAngle = Vector2.new(180, 180), Rate = 10 })
 	elseif job == "chrono" then
 		emitter(m, root, Vector3.zero, "HA_Time", { Texture = SPARK, Color = ColorSequence.new(rgb(255, 255, 255), if evo then rgb(255, 205, 100) else rgb(90, 225, 255)), LightEmission = 1, Size = seq(0.22, 0), Lifetime = NumberRange.new(0.6, 1), Speed = NumberRange.new(0.5, 1.5), Acceleration = Vector3.new(0, 1.2, 0), SpreadAngle = Vector2.new(180, 180), Rate = 9 })
+	elseif job == "oni" then
+		emitter(m, root, Vector3.new(0, -1, 0), "HA_Ember", { Texture = SPARK, Color = ColorSequence.new(rgb(255, 230, 150), if evo then rgb(255, 170, 30) else rgb(255, 70, 20)), LightEmission = 1, Size = seq(0.2, 0), Lifetime = NumberRange.new(0.7, 1.2), Speed = NumberRange.new(0.6, 1.8), Acceleration = Vector3.new(0, 2.4, 0), SpreadAngle = Vector2.new(180, 180), Rate = 9 })
+		-- ダメージが たまるほど もえ上がる 怒りの 炎（Mutation.rage で つよさを かえる）
+		emitter(m, root, Vector3.new(0, -1.4, 0.3), "HA_Rage", { Texture = FIRE, Color = if evo then ColorSequence.new(rgb(255, 236, 150), rgb(255, 130, 10)) else ColorSequence.new(rgb(255, 150, 50), rgb(200, 10, 10)), LightEmission = 0.7, Size = seq(2.1, 0.3), Transparency = seq(0.35, 1), Lifetime = NumberRange.new(0.45, 0.8), Speed = NumberRange.new(4, 8), SpreadAngle = Vector2.new(24, 24), EmissionDirection = Enum.NormalId.Top, Rate = 0 })
 	elseif job == "wind" then
 		emitter(m, root, Vector3.new(0, -2.4, 0), "HA_Wind", { Color = ColorSequence.new(rgb(235, 255, 250), if evo then rgb(90, 140, 255) else rgb(110, 255, 205)), LightEmission = 0.6, Size = seq(0.12, 0), Transparency = seq(0.3, 1), Lifetime = NumberRange.new(0.4, 0.7), Speed = NumberRange.new(4, 8), SpreadAngle = Vector2.new(180, 20), Rate = 12 })
 	elseif job == "shadow" then
@@ -970,6 +1004,34 @@ local function scythe(m: Model, tor: BasePart, k: number, z: number)
 			weld(p, tor, CFrame.new(0.05 * k, 0.2 * k, z * k) * CFrame.Angles(0, 0, math.rad(-34)) * CFrame.Angles(0, math.rad(92), 0) * CFrame.new((t:GetAttribute("Off") :: Vector3) * k))
 			p:SetAttribute("K", k)
 		end
+	end
+end
+
+-- 鬼の 金棒：いつも 右手に もつ。うでを 下げると 前ななめ下、かつぐと かたの うしろへ むく
+local function ironClub(m: Model, char: Model, k: number, evo: boolean?)
+	local hand = find(char, { "RightHand" })
+	local all = script.Parent:FindFirstChild("FxMeshes")
+	local set = all and all:FindFirstChild("onifx")
+	if not hand or not set then
+		return
+	end
+	for _, n in if evo then { "ClubG" } else { "Club", "Club_N" } do
+		local t = set:FindFirstChild(n)
+		if t and t:IsA("MeshPart") then
+			local p = t:Clone()
+			p.Name = "HA_Club"
+			p.Size = t.Size * k
+			p.Parent = m
+			weld(p, hand, CFrame.new(0, -0.05 * k, 0) * CFrame.Angles(math.rad(212), 0, 0) * CFrame.Angles(0, math.rad(90), 0) * CFrame.new((t:GetAttribute("Off") :: Vector3) * k))
+		end
+	end
+end
+-- 鬼の 怒り：0（なし）〜 1（全開）
+function Mutation.rage(char: Model?, k: number)
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local e = root and root:FindFirstChild("HA_Rage", true) -- つぶは 体の ほうに ついている
+	if e and e:IsA("ParticleEmitter") then
+		e.Rate = math.floor(k * 46)
 	end
 end
 
@@ -1052,6 +1114,9 @@ local function costume(m: Model, char: Model, job: string, boss: string?, evo: b
 		return false
 	end
 	hideBody(char)
+	if job == "oni" then
+		ironClub(m, char, all1 * 2.9, evo)
+	end
 	if evo and job == "shadow" then
 		scythe(m, tor, all1 * 1.2, 0.85)
 		local head = find(char, { "Head" })
@@ -1209,6 +1274,9 @@ local function gear(m: Model, char: Model, job: string, evo: boolean?): boolean
 				end
 			end
 		end
+	end
+	if job == "oni" then
+		ironClub(m, char, k0 * 3, evo)
 	end
 	if evo and job == "shadow" then
 		scythe(m, tor, k0 * 1.15, 1)

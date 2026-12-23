@@ -42,6 +42,7 @@ export type Job = {
 	Elem: string?, -- 新タイプの エフェクトの 種類（goo / zap / vine / ice / rock / wind）
 	Locked: boolean?, -- ストーリーで かいほう
 	Gacha: boolean?, -- ガチャで 手に入る
+	Rage: number?, -- ダメージが たまるほど つよく なる（さいごは 1 + これ 倍。RagePct の はんいで）
 	Soon: boolean?, -- まだ くばって いない（新ガチャまち）。お店にも ださない
 	AirJumps: number?, -- 空中ジャンプの 回数（なければ GameConfig の MaxAirJumps）
 	AirJumpVel: number?, -- 空中ジャンプの 上むき速度（なければ DoubleJump）
@@ -62,6 +63,7 @@ JobConfig.Styles = {
 	stretch = { Name = "のびる", Color = Color3.fromRGB(240, 110, 190) },
 	kick = { Name = "けり", Color = Color3.fromRGB(60, 200, 170) },
 	star = { Name = "遠距離", Color = Color3.fromRGB(150, 110, 255) },
+	club = { Name = "金棒", Color = Color3.fromRGB(230, 70, 40) },
 	clock = { Name = "時あやつり", Color = Color3.fromRGB(60, 200, 225) },
 	ninja = { Name = "忍び", Color = Color3.fromRGB(130, 60, 200) },
 }
@@ -409,6 +411,35 @@ JobConfig.List = {
 			ult = { Name = "クロノ・ストップ", Startup = 0.4, Active = 1.2, Hits = 6, HitDmg = 2, Recovery = 0.5, Damage = 25, Base = 62, Growth = 118, Angle = 48, Hit = { X = 3.6, Y = 1, R = 8 }, Lunge = 40, Heavy = true, Fx = "chronoUlt" },
 		},
 	},
+	{
+		Id = "oni",
+		Style = "club",
+		Name = "オニ",
+		Icon = "",
+		Desc = "鬼の変異。大きな金棒で地面ごとたたき割る。ダメージを受けるほど怒って攻撃が強くなる",
+		Color = Color3.fromRGB(226, 48, 44),
+		Weight = 122,
+		Speed = 0.9,
+		Stats = { Power = 5, Speed = 2, Weight = 5 },
+		Elem = "oni",
+		Rage = 0.4,
+		Locked = true,
+		Gacha = true,
+		Soon = true,
+		Unlock = "新ガチャで近日登場",
+		Moves = {
+			attack = { Name = "金棒 ふりおろし", Startup = 0.1, Active = 0.1, Recovery = 0.21, Damage = 5, Base = 23, Growth = 16, Angle = 32, Hit = { X = 3.3, Y = 0.5, R = 2.6 }, Fx = "oni1" },
+			attack2 = { Name = "金棒 ふりあげ", Startup = 0.1, Active = 0.1, Recovery = 0.23, Damage = 5, Base = 23, Growth = 17, Angle = 32, Hit = { X = 3.4, Y = 0.6, R = 2.7 }, Fx = "oni2" },
+			attack3 = { Name = "鬼くだき", Startup = 0.14, Active = 0.12, Recovery = 0.36, Damage = 9, Base = 33, Growth = 60, Angle = 48, Hit = { X = 3.4, Y = 0.3, R = 3.2 }, Heavy = true, Fx = "oni3" },
+			side = { Name = "金棒 フルスイング", Startup = 0.25, Active = 0.15, Recovery = 0.44, Damage = 14, Base = 39, Growth = 98, Angle = 34, Hit = { X = 3.4, Y = 0.5, R = 3.4 }, Lunge = 36, Heavy = true, Fx = "oniSide" },
+			up = { Name = "かちあげ", Startup = 0.15, Active = 0.12, Recovery = 0.32, Damage = 10, Base = 34, Growth = 76, Angle = 88, Hit = { X = 1.2, Y = 3.1, R = 3.1 }, Fx = "oniUp" },
+			special = { Name = "鬼太鼓", Startup = 0.19, Active = 0, Recovery = 0.33, Damage = 9, Base = 28, Growth = 40, Angle = 34, Proj = { Speed = 58, Life = 0.95, Radius = 2.1 }, Link = true, Fx = "oniSp1" },
+			special2 = { Name = "四股ふみ", Startup = 0.17, Active = 0.14, Recovery = 0.36, Damage = 11, Base = 35, Growth = 66, Angle = 72, Hit = { X = 2.4, Y = -0.4, R = 3.8 }, Lunge = 22, Heavy = true, Fx = "oniSp2" },
+			special3 = { Name = "鬼神 大金棒", Startup = 0.27, Active = 0.14, Recovery = 0.5, Damage = 17, Base = 45, Growth = 106, Angle = 56, Hit = { X = 4.2, Y = 0, R = 4.4 }, Heavy = true, Fx = "oniSp3" },
+			recover = { Name = "鬼火のぼり", Startup = 0.11, Active = 0.25, Recovery = 0.46, Damage = 7, Base = 28, Growth = 42, Angle = 82, Hit = { X = 0, Y = 1.2, R = 3.2 }, SelfVel = { X = 7, Y = 80 }, Fx = "oniRise" },
+			ult = { Name = "鬼神 百貫落とし", Startup = 0.45, Active = 1.2, Hits = 6, HitDmg = 2, Recovery = 0.55, Damage = 26, Base = 65, Growth = 120, Angle = 56, Hit = { X = 3, Y = 1, R = 9 }, Lunge = 24, Heavy = true, Fx = "oniUlt" },
+		},
+	},
 }
 
 -- ダメージを まとめて 調整（%が すぐ たまりすぎないように）
@@ -471,9 +502,19 @@ JobConfig.Dives = {
 	galaxy = dive({ Name = "プラネットフォール", Startup = 0.26, Active = 0.42, Recovery = 0.48, Damage = 15, Base = 36, Growth = 100, Angle = -85, Hit = { X = 0, Y = -3.2, R = 4 }, Dive = 92, Fx = "divePlanet" }),
 	-- 影に とけて まっさかさまに つらぬく
 	shadow = dive({ Name = "影おとし", Startup = 0.1, Active = 0.34, Recovery = 0.38, Damage = 12, Base = 32, Growth = 90, Angle = -80, Hit = { X = 0.6, Y = -2, R = 3 }, Dive = 140, DiveX = 16, Fx = "diveShadow" }),
+	-- 金棒ごと おちて 地面を わる
+	oni = dive({ Name = "鬼おとし", Startup = 0.24, Active = 0.42, Recovery = 0.52, Damage = 16, Base = 37, Growth = 102, Angle = -86, Hit = { X = 0.4, Y = -2, R = 4 }, Dive = 118, Fx = "diveClub" }),
 	-- 大きな 時計の 針に なって まっすぐ つきささる
 	chrono = dive({ Name = "タイム ドロップ", Startup = 0.18, Active = 0.36, Recovery = 0.4, Damage = 13, Base = 33, Growth = 92, Angle = -84, Hit = { X = 0, Y = -2.8, R = 3.2 }, Dive = 120, Slow = 0.9, Fx = "diveClock" }),
 } :: { [string]: any }
+
+-- 鬼の 怒り：いまの ダメージ％から 0〜1
+JobConfig.RagePct = { 30, 120 }
+function JobConfig.rage(jobId: any, pct: number): number
+	local j = JobConfig.get(jobId)
+	local P = JobConfig.RagePct
+	return j and j.Rage and math.clamp((pct - P[1]) / (P[2] - P[1]), 0, 1) or 0
+end
 
 function JobConfig.move(jobId: any, key: any): Move?
 	local j = JobConfig.get(jobId)

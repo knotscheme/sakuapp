@@ -29,6 +29,7 @@ ThemeStages.LOOK = {
 	galaxy = { top = rgb(62, 56, 120), topMat = M.Marble, trim = rgb(255, 205, 90), under = rgb(36, 34, 78), underMat = M.Metal, soft = rgb(120, 104, 220), softMat = M.Glass, sky = { rgb(10, 8, 36), rgb(60, 28, 110), rgb(24, 16, 60) }, fx = { rgb(255, 240, 200), rgb(190, 160, 255) }, rise = 0.5, skin = "steel" },
 	shadow = { top = rgb(96, 66, 56), topMat = M.WoodPlanks, trim = rgb(170, 80, 255), under = rgb(48, 40, 56), underMat = M.Slate, soft = rgb(60, 48, 78), softMat = M.WoodPlanks, sky = { rgb(12, 8, 28), rgb(46, 24, 78), rgb(22, 14, 38) }, fx = { rgb(190, 110, 255) }, rise = 1.5, skin = "roof" },
 	chrono = { top = rgb(206, 196, 176), topMat = M.Marble, trim = rgb(90, 225, 255), under = rgb(120, 92, 54), underMat = M.Metal, soft = rgb(214, 168, 84), softMat = M.Metal, sky = { rgb(16, 26, 58), rgb(50, 92, 150), rgb(190, 160, 110) }, fx = { rgb(150, 240, 255), rgb(255, 215, 130) }, rise = 1, skin = "steel" },
+	oni = { top = rgb(92, 78, 74), topMat = M.Slate, trim = rgb(255, 96, 40), under = rgb(62, 50, 54), underMat = M.Rock, soft = rgb(186, 48, 40), softMat = M.WoodPlanks, sky = { rgb(14, 12, 26), rgb(70, 24, 38), rgb(40, 20, 30) }, fx = { rgb(255, 170, 70), rgb(255, 80, 30) }, rise = 3, skin = "rock" },
 } :: { [string]: Look }
 
 local function part(f: Instance, name: string, size: Vector3, cf: CFrame, col: Color3, mat: Enum.Material?, shape: Enum.PartType?): BasePart
@@ -497,6 +498,20 @@ THEME.chrono = function(f, c, L, W)
 	ring(f, "ClockRing", CN(c + V(0, 34, -60)), 26, 2, L.trim, M.Neon, 24)
 	part(f, "ClockHand", V(1.6, 20, 0.6), CN(c + V(0, 44, -59)), rgb(255, 255, 255), M.Neon)
 	part(f, "ClockHand", V(14, 1.6, 0.6), CN(c + V(7, 34, -59)), rgb(255, 205, 100), M.Neon)
+end
+
+THEME.oni = function(f, c, L, W)
+	-- 絵が ない ときの かざり：左右の 鳥居と 赤い 月
+	local VERM = rgb(196, 52, 40)
+	for _, s in { -1, 1 } do
+		local o = c + V(s * (W / 2 + 14), 0, -28)
+		for _, x in { -8, 8 } do
+			pole(f, "Torii", o + V(x, -4, 0), 30, 2.4, VERM, M.Wood)
+		end
+		part(f, "ToriiTop", V(26, 2.6, 3), CN(o + V(0, 27, 0)), VERM, M.Wood)
+		part(f, "ToriiBar", V(21, 1.8, 2), CN(o + V(0, 20, 0)), VERM, M.Wood)
+	end
+	part(f, "RedMoon", V(1, 34, 34), CN(c + V(0, 46, -72)) * R(0, 90, 0), rgb(255, 92, 78), M.Neon, Enum.PartType.Cylinder).Transparency = 0.1
 end
 
 -- 足場を その場所らしく（ふちの 岩・氷・はっぱ など）

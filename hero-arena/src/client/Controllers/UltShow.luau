@@ -13,6 +13,7 @@ end
 local MoveFX: any = require(script.Parent:WaitForChild("MoveFX"))
 local _ = require(script.Parent:WaitForChild("RichFX"))
 local _ = require(script.Parent:WaitForChild("ClockFX"))
+require(script.Parent:WaitForChild("OniFX"))
 local H, K = MoveFX._h, MoveFX._r
 local part, fade, disc, halo, impactStar, dust, sparks, chunks = H.part, H.fade, H.disc, H.halo, H.impactStar, H.dust, H.sparks, H.chunks
 local V, CN, A = Vector3.new, CFrame.new, CFrame.Angles
@@ -49,6 +50,7 @@ local C: { [string]: { Color3 } } = {
 	galaxyUlt = { rgb(170, 130, 255), rgb(255, 225, 130), rgb(10, 4, 40) },
 	shadowUlt = { rgb(190, 70, 255), rgb(255, 60, 140), rgb(14, 2, 24) },
 	chronoUlt = { rgb(90, 225, 255), rgb(255, 205, 100), rgb(8, 24, 52) },
+	oniUlt = { rgb(255, 90, 36), rgb(255, 205, 90), rgb(52, 6, 10) },
 }
 
 ------------------------------------------------------------ 共通
@@ -557,6 +559,49 @@ T.chronoUlt = {
 				task.delay(i * 0.07, K.oval, o, 4, 4, 28 - i * 6, 28 - i * 6, i == 1 and WHITE or c[i == 0 and 1 or 2], 0.6, 0.6, 0)
 			end
 			K.toss(o, 20, 0.5, c[2], MAT.Neon, 22, 14, 1)
+		end)
+	end,
+}
+
+-- 太鼓に かこまれた 大きな 三つ巴 → 天から 鬼の 大うでが 金棒を たたきつける
+T.oniUlt = {
+	at = 0.24,
+	emblem = function(p, g, f, t, c)
+		local o = p + V(0, 6, -9)
+		K.oniTomoe(o, 13, t + 0.3, { from = 0.5, turn = -260, alpha = 0.3 })
+		for i = 0, 6 do
+			local a = math.rad(-30 + i * 40)
+			task.delay(i * 0.05, K.oniDrum, o + V(math.cos(a) * 19, math.sin(a) * 15, 0.6), 3, t + 0.2 - i * 0.04)
+		end
+	end,
+	beat = function(p, g, f, i, c)
+		K.oniBeat(p + V(0, 5, -4), 13 + i)
+		for s = -1, 1, 2 do
+			K.oniFlames(g + V(s * (5 + i * 1.9), 0, -1), 5, 1.2, 4.6, 2.2)
+		end
+	end,
+	sig = function(g, p, f, c)
+		local put, ps = K.oniArm(9)
+		-- こぶしを 高く 上げて → 地面へ まっすぐ
+		K.clockAnim(0.24, function(u)
+			local e = u * u
+			local o = g + V(-f * (9 - 6 * e), 27 - 22.4 * e, -2)
+			put(CN(o) * A(0, f > 0 and 0 or math.pi, 0) * A(0, 0, math.rad(30 - 122 * e)))
+		end, function()
+			task.delay(0.42, function()
+				for _, q in ps do
+					fade(q, 0.4, {})
+				end
+			end)
+		end)
+		task.delay(0.24, function()
+			K.oniSmash(g + V(f * 6, 0, 0), 12, f)
+			K.oniSplit(g + V(f * 2, 0, 0), f, 24, 12, 8, 0.6)
+			K.oniSplit(g - V(f * 2, 0, 0), -f, 18, 9, 7, 0.6)
+			K.oniRocks(g + V(f * 6, 2, 0.4), 22, 2.2, 26, 32, 1.3)
+			for i = 0, 2 do
+				task.delay(i * 0.07, K.oval, g + V(f * 6, 1, 0), 4, 1, 30 - i * 6, 5 - i, c[i % 2 + 1], 0.55, 0.7, 0)
+			end
 		end)
 	end,
 }

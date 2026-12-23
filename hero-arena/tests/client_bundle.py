@@ -2,7 +2,7 @@
 LocalPlayer は 偽物に おきかえる。使い方: python3 tests/client_bundle.py tests/client_tests.luau > build/client_bundle.luau"""
 import os, re, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'client', 'Controllers')
-mods = ['Style', 'ArtLoad', 'Portrait', 'FxTheme', 'PoseKeys', 'PoseTypes', 'Pose', 'MoveFX', 'RichFX', 'ClockFX', 'UltShow', 'EvoFX', 'RaidFX', 'DiamondUI', 'AvatarUI', 'DailyUI', 'RaidUI', 'FarmUI', 'PracticeUI', 'TutorialUI', 'SlimeFX', 'FXController', 'CameraController', 'GachaUI', 'UIController', 'FighterController']
+mods = ['Style', 'ArtLoad', 'Portrait', 'FxTheme', 'PoseKeys', 'PoseTypes', 'Pose', 'MoveFX', 'RichFX', 'ClockFX', 'OniFX', 'UltShow', 'EvoFX', 'RaidFX', 'DiamondUI', 'AvatarUI', 'DailyUI', 'RaidUI', 'FarmUI', 'PracticeUI', 'TutorialUI', 'SlimeFX', 'FXController', 'CameraController', 'GachaUI', 'UIController', 'FighterController']
 out = ['local __M, __C = {}, {}', 'local function __noop(...) end',
        'local function __req(n) if __C[n] == nil then __C[n] = __M[n]() end return __C[n] end',
        'local __PG = Instance.new("Folder"); __PG.Name = "PlayerGui"; __PG.Parent = workspace',
@@ -26,4 +26,5 @@ ci = ci.replace('game:GetService("ScriptContext").Error', 'Instance.new("Bindabl
 out.append('local __fakeNet = { handlers = {}, sent = {} }\nfunction __fakeNet:on(n, fn) self.handlers[n] = fn end\nfunction __fakeNet:send(n, ...) table.insert(self.sent, n) end\nfunction __fakeNet:invoke(n, ...) return { ok = false, err = "FAKE" } end')
 out.append(f'__M["ClientInit"] = function()\n{ci}\nreturn ctx\nend')
 out.append(open(sys.argv[1], encoding='utf-8').read())
-print('\n'.join(out))
+# クラウドの 上限（1MB）に おさめる：行ぜんぶが コメントの 行と、行の あたまの 空白を けずる
+print(re.sub(r'(?m)^[ \t]*(--(?!\[).*)?\n', '', re.sub(r'(?m)^[ \t]+', '', '\n'.join(out))))
