@@ -27,7 +27,7 @@ if name.startswith('g_'):
     for p, z in SIZE.items():
         for sd in ((1, -1) if p.startswith('Right') else (1,)):
             q = p if sd > 0 else p.replace('Right', 'Left')
-            if 'Hand' in p or 'Foot' in p or (goo and 'Arm' in p) or (name in ('g_beast', 'g_rock', 'g_plant') and 'LowerArm' in p): continue
+            if 'Hand' in p or 'Foot' in p or (goo and 'Arm' in p) or (name.rstrip('2') in ('g_beast', 'g_rock', 'g_plant') and 'LowerArm' in p): continue
             c = V(CENTER[p]); c.x *= sd; bpy.ops.mesh.primitive_cube_add(size=1); o = bpy.context.object; o.data.materials.append(sh if 'Torso' in p or 'UpperArm' in p else pn if 'Leg' in p else sk)
             b = o.modifiers.new('b', 'BEVEL'); b.width = .28 if p == 'Head' else .05; b.segments = 5; bpy.ops.object.shade_smooth()
             for v in o.data.vertices: v.co = V((v.co.x * z[0], v.co.y * z[1], v.co.z * z[2]))
