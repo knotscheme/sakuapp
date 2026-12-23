@@ -445,3 +445,10 @@ KOすると巨大な金棒が落ちてくる || A giant iron club crashes down o
 ミュータント\nラボ || Laboratorio mutante || Laboratório mutante || Lab Mutan || 뮤턴트 랩 || 變異實驗室 || 变异实验室 || มิวแทนต์แล็บ || Labo mutant || Mutantenlabor || Лаборатория мутантов || Mutant Laboratuvarı
 時と鬼\nの門 || Puerta del tiempo y el oni || Portão do tempo e do oni || Gerbang Waktu & Oni || 시간과 오니의 문 || 時與鬼之門 || 时与鬼之门 || ประตูกาลเวลาและโอนิ || Porte du temps et de l'oni || Tor der Zeit und Oni || Врата времени и они || Zaman ve Oni Kapısı
 変身する || Transformarse || Transformar || Berubah || 변신하기 || 變身 || 变身 || แปลงร่าง || Se transformer || Verwandeln || Превратиться || Dönüş
+最大コンボ || Mejor combo || Melhor combo || Kombo terbaik || 최대 콤보 || 最大連擊 || 最大连击 || คอมโบสูงสุด || Meilleur combo || Beste Kombo || Лучшее комбо || En iyi kombo
+与えたダメージ || Daño infligido || Dano causado || Kerusakan diberikan || 입힌 피해 || 造成傷害 || 造成伤害 || ดาเมจที่ทำได้ || Dégâts infligés || Verursachter Schaden || Нанесённый урон || Verilen hasar
+2対2 || 2 contra 2 || 2 contra 2 || 2 lawan 2 || 2대2 || 2對2 || 2对2 || 2 ต่อ 2 || 2 contre 2 || 2 gegen 2 || 2 на 2 || 2'ye 2
+2対2！ 味方には攻撃が当たらないよ || ¡2 contra 2! Tus golpes no afectan a tu aliado || 2 contra 2! Seus golpes não atingem o aliado || 2 lawan 2! Seranganmu tidak mengenai teman || 2대2! 아군에게는 공격이 맞지 않아요 || 2對2！攻擊不會打中隊友 || 2对2！攻击不会打中队友 || 2 ต่อ 2! การโจมตีไม่โดนเพื่อนร่วมทีม || 2 contre 2 ! Tes coups ne touchent pas ton allié || 2 gegen 2! Deine Angriffe treffen Verbündete nicht || 2 на 2! Твои атаки не задевают союзника || 2'ye 2! Saldırıların takım arkadaşına vurmaz
+味方 || Aliado || Aliado || Teman || 아군 || 隊友 || 队友 || เพื่อน || Allié || Verbündet || Союзник || Müttefik
+押すとこのチームへ || Toca para unirte || Toque para entrar || Ketuk untuk gabung || 눌러서 이 팀으로 || 點擊加入此隊 || 点击加入此队 || แตะเพื่อเข้าทีมนี้ || Touche pour rejoindre || Tippen zum Beitreten || Нажми, чтобы перейти || Katılmak için dokun
+そのチームはいっぱいです || Ese equipo está lleno || Esse time está cheio || Tim itu penuh || 그 팀은 가득 찼어요 || 該隊已滿 || 该队已满 || ทีมนั้นเต็มแล้ว || Cette équipe est complète || Das Team ist voll || Команда заполнена || O takım dolu

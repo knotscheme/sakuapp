@@ -73,7 +73,8 @@ local Defs: { [string]: Def } = {
 	GetProfile = { kind = "function", dir = "c2s", args = {}, rate = { 5, 1 } },
 	SelectJob = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 5, 2 } },
 	-- へや：つくる(へや番号, ステージ, 人数, NPCで うめる) / 入る / ぬける / じゅんび / スタート
-	RoomCreate = { kind = "function", dir = "c2s", args = { A.int(1, 12), A.str(16), A.int(2, 4), A.bool(), A.opt(A.int(1, 3)) }, rate = { 4, 1 } },
+	RoomCreate = { kind = "function", dir = "c2s", args = { A.int(1, 12), A.str(16), A.int(2, 4), A.bool(), A.opt(A.int(1, 3)), A.opt(A.bool()) }, rate = { 4, 1 } },
+	RoomTeam = { kind = "function", dir = "c2s", args = { A.int(1, 2) }, rate = { 6, 2 } }, -- 2対2：赤・青の チームを うつる
 	RoomJoin = { kind = "function", dir = "c2s", args = { A.int(1, 12) }, rate = { 5, 1 } },
 	RoomPeople = { kind = "function", dir = "c2s", args = {}, rate = { 5, 1 } }, -- よべる 人の 一覧
 	RoomInvite = { kind = "function", dir = "c2s", args = { A.int() }, rate = { 8, 1 } }, -- サーバーに いる 人を へやに よぶ

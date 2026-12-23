@@ -128,6 +128,23 @@ ui:setMyRoom(nil)
 ui:setMode("match")
 ui:setFighters({ { id = 1, name = "Tester", job = "beast", pct = 48, stocks = 3, meter = 60 }, { id = 2, name = "さくら", job = "flame", pct = 112, stocks = 3, meter = 100 }, { id = 3, name = "ボルト兵", job = "volt", pct = 23, stocks = 3, meter = 10, bot = true }, { id = 4, name = "Mio", job = "slime", pct = 0, stocks = 3, meter = 0 } })
 ui:setFighters({ { id = 1, name = "Tester", job = "beast", pct = 48, stocks = 3, meter = 60 }, { id = 2, name = "さくら", job = "flame", pct = 112, stocks = 1, meter = 100 }, { id = 3, name = "ボルト兵", job = "volt", pct = 23, stocks = 2, meter = 10, bot = true }, { id = 4, name = "Mio", job = "slime", pct = 0, stocks = 0, meter = 0, out = true } })
+--@mvp
+ui:closeAll()
+ui:setMyRoom(nil)
+ui:setMode("match")
+ui:showResults({ myId = 1, why = "last", stageName = "研究所", mvp = 1, rows = { { rank = 1, id = 1, name = "Tester", job = "oni", kos = 3, falls = 0, coins = 55, dmg = 321, combo = 6 } } })
+task.wait(1.8)
+--@teamroom
+ui:closeAll()
+ui:setMode("lobby")
+ui:setMyRoom({ id = 1, state = "Recruiting", count = 3, max = 4, team = true, stageName = "氷の城", bots = true, hostId = 1, canStart = true, members = { { id = 1, name = "Tester", host = true, team = 1 }, { id = 5, name = "さくら", ready = true, team = 1 }, { id = 7, name = "Mio", ready = true, team = 2 } } })
+--@teamfight
+ui:closeAll()
+ui:setMyRoom(nil)
+ui:setMode("match")
+ui:setFighters({ { id = 1, name = "Tester", job = "beast", pct = 48, stocks = 3, meter = 60, team = "red" }, { id = 2, name = "さくら", job = "flame", pct = 112, stocks = 2, meter = 100, team = "blue" }, { id = 3, name = "ボルト兵", job = "volt", pct = 23, stocks = 2, meter = 10, bot = true, team = "red" }, { id = 4, name = "Mio", job = "slime", pct = 0, stocks = 3, meter = 0, team = "blue" } })
+--@teamres
+ui:showResults({ myId = 1, why = "last", stageName = "氷の城", winTeam = "red", rows = { { rank = 1, team = "red", id = 1, name = "Tester", job = "beast", kos = 4, falls = 1, coins = 80, bp = 25 }, { rank = 1, team = "red", id = 3, name = "ボルト兵", job = "volt", kos = 2, falls = 2, bot = true, coins = 0 }, { rank = 2, team = "blue", id = 2, name = "さくら", job = "flame", kos = 2, falls = 3, coins = 30, bp = -5 }, { rank = 2, team = "blue", id = 4, name = "Mio", job = "slime", kos = 1, falls = 3, coins = 25, bp = -8 } } })
 --@power
 ui:closeAll()
 ui:setMyRoom(nil)

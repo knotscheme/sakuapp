@@ -92,6 +92,17 @@ function Cam:_step(dt: number)
 		cam.CFrame = CFrame.lookAt(at + Vector3.new(0, show.dist * 0.1, show.dist), at) + self.ctx.fx:takeShake(dt)
 		return
 	end
+	-- MVP画面：1位の 人を 画面の 左に 大きく
+	local hero = self.hero
+	local hr = hero and os.clock() < hero.till and hero.model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if hr then
+		local at = hr.Position + Vector3.new(4.6, 0.5, 0)
+		local want = CFrame.lookAt(at + Vector3.new(0, 0.6, 12.5), at)
+		self.cur = self.cur and (self.cur :: CFrame):Lerp(want, 1 - math.exp(-7 * dt)) or want
+		cam.FieldOfView = 50
+		cam.CFrame = self.cur :: CFrame
+		return
+	end
 	local c = self.center
 	local pts = {}
 	local me = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?

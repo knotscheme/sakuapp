@@ -230,7 +230,7 @@ rooms = RoomService.new({
 			return farms:start(room.Members, room.Id, room.Diff) ~= nil and tellNoReward(room.Members, "farm")
 		end
 		-- へや番号 = しあい会場の 番号
-		local m = match:start(room.Members, { slot = room.Id, stageId = room.StageId, size = room.Max, bots = room.Bots, roomId = room.Id })
+		local m = match:start(room.Members, { slot = room.Id, stageId = room.StageId, size = room.Max, bots = room.Bots, roomId = room.Id, teams = room.Team and room.Teams or nil })
 		return m ~= nil
 	end,
 })
@@ -858,14 +858,14 @@ end
 net:on("GetRooms", function()
 	return { ok = true, rooms = rooms:list() }
 end)
-net:on("RoomCreate", roomCall(function(plr, id, stageId, max, useBots, diff)
+net:on("RoomCreate", roomCall(function(plr, id, stageId, max, useBots, diff, team)
 	if busyInMatch(plr) then
 		return false, "IN_MATCH"
 	end
 	raids:leave(plr)
 	farms:leave(plr)
 	match:leaveQueue(plr)
-	local ok, err = rooms:create(plr, id, stageId, max, useBots, diff)
+	local ok, err = rooms:create(plr, id, stageId, max, useBots, diff, team)
 	if ok then
 		practice:leave(plr)
 	end
@@ -922,6 +922,9 @@ net:on("RoomLeave", roomCall(function(plr)
 end))
 net:on("RoomReady", roomCall(function(plr, on)
 	return rooms:setReady(plr, on)
+end))
+net:on("RoomTeam", roomCall(function(plr, t)
+	return rooms:setTeam(plr, t)
 end))
 net:on("RoomStart", roomCall(function(plr)
 	return rooms:start(plr)

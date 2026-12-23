@@ -137,7 +137,7 @@ local fakeFighter = { press = function() end }
 local ctx = {
 	fx = fx, fighter = fakeFighter, state = { job = "beast", fighters = {}, profile = { Coins = 500, OwnedAuras = { none = true, toxic = true }, Aura = "toxic" } },
 	selectJob = function() end, refreshRooms = function() end, roomCreate = function() end, roomJoin = function() end, roomLeave = function() end,
-	roomReady = function() end, roomStart = function() end, buyAura = function() end, equipAura = function() end, setMusic = function() end,
+	roomReady = function() end, roomTeam = function() end, roomStart = function() end, buyAura = function() end, equipAura = function() end, setMusic = function() end,
 	tutorialDone = function() end, updateGates = function() end,
 }
 local ui
@@ -771,6 +771,31 @@ if ui then
 			{ rank = 3, id = 2, name = "B", job = "magnet", kos = 0, falls = 3, coins = 10 },
 		} })
 	end)
+	try("2v2", function()
+		ui:setMyRoom({ id = 1, state = "Recruiting", count = 2, max = 4, team = true, stageName = "x", bots = true, hostId = 1, canStart = false, members = { { id = 1, name = "T", host = true, team = 1 }, { id = 2, name = "B", team = 2 } } })
+		assert(ui.mySlots[1].name.Text == "T" and ui.mySlots[3].name.Text == "B" and ui.myTeam == 1, "team seats")
+		assert(ui.mySlots[4].name.Text ~= ui.mySlots[2].name.Text, "other side can be tapped")
+		ui:setMyRoom(nil)
+		ui:setMode("match")
+		ui:setFighters({ { id = 1, name = "T", job = "beast", pct = 0, stocks = 3, meter = 0, team = "red" }, { id = 2, name = "B", job = "flame", pct = 0, stocks = 3, meter = 0, team = "blue" } })
+		assert(ui.cards[1].slot == 1 and ui.cards[2].slot == 2, "team card colour")
+		ui:showResults({ myId = 1, winTeam = "blue", rows = { { rank = 1, team = "blue", id = 2, name = "B", job = "flame", kos = 1, falls = 0, coins = 5 }, { rank = 2, team = "red", id = 1, name = "T", job = "beast", kos = 0, falls = 3, coins = 5 } } })
+		assert(ui.resTitle.Text == "YOU LOSE", "team lose")
+		ui:setMode("lobby")
+	end)
+	try("mvp", function()
+		ui.results.Visible = false
+		local info = { myId = 2, why = "last", stageName = "研究所", mvp = 1, rows = { { rank = 1, id = 1, name = "Tester", job = "oni", kos = 3, falls = 0, coins = 55, dmg = 321, combo = 6 }, { rank = 2, id = 2, name = "B", job = "flame", kos = 1, falls = 3, coins = 5 } } }
+		ui:showResults(info)
+		assert(ui.mvp.root.Visible and not ui.results.Visible and ui.mvp.name.Text == "Tester", "mvp first")
+		task.wait(1.7)
+		assert(ui.mvp.rows[1].num.Text == "3" and ui.mvp.rows[2].num.Text == "6" and ui.mvp.rows[3].num.Text == "321%", "mvp numbers " .. ui.mvp.rows[3].num.Text)
+		ui.mvp:finish()
+		assert(not ui.mvp.root.Visible and ui.results.Visible and ui.hud.Visible, "then results")
+		ui:showResults({ myId = 1, mvp = 1, rows = { { rank = 1, id = 1, name = "T", job = "beast", kos = 0, falls = 0, coins = 0 } } })
+		ui:setMode("lobby")
+		assert(not ui.mvp.root.Visible and ui.mvp.after == nil, "mvp stops in the lobby")
+	end)
 	try("lobby mode", function() ui:setMode("lobby"); ui:introTitle() end)
 	task.wait(1)
 	table.insert(L, "gui objects: " .. #ui.gui:GetDescendants())
@@ -903,7 +928,7 @@ if cctx then
 	for _, n in { "ProfileChanged", "Fighters", "Swing", "HitFx", "Launch", "Proj", "KO", "Respawn", "MatchState", "Rooms", "MyRoom", "Results", "Notice", "Dbg", "UltFreeze", "PowerEnd", "Emote" } do
 		try("handler " .. n, function() assert(H[n], "missing") end)
 	end
-	for _, m in { "selectJob", "refreshRooms", "roomCreate", "roomJoin", "roomLeave", "roomReady", "roomStart", "buyAura", "equipAura", "setMusic", "tutorialDone", "updateGates", "onUlt", "ultFreeze", "storyStart", "claimQuest", "emote" } do
+	for _, m in { "selectJob", "refreshRooms", "roomCreate", "roomJoin", "roomLeave", "roomReady", "roomTeam", "roomStart", "buyAura", "equipAura", "setMusic", "tutorialDone", "updateGates", "onUlt", "ultFreeze", "storyStart", "claimQuest", "emote" } do
 		try("ctx." .. m, function() assert(type(cctx[m]) == "function", "missing") end)
 	end
 	try("fire HitFx", function() H.HitFx({ pos = Vector3.new(0, 62, 0), victim = -1, attacker = 1, pct = 30, power = 80, heavy = true, fx = "slash", job = "beast", dir = Vector3.new(1, 0.3, 0) }) end)

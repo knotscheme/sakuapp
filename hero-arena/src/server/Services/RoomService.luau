@@ -26,6 +26,8 @@ export type Room = {
 	StageId: string,
 	Bots: boolean,
 	Kind: string, -- "vs" | "raid" | "farm"
+	Team: boolean, -- 2対2（赤・青）
+	Teams: { [any]: number }, -- 1 赤 ／ 2 青
 	Diff: number, -- むずかしさ（レイド・スライム）
 	Index: number, -- しゅるいの 中での 番号
 }
@@ -40,7 +42,7 @@ function RoomService.new(deps: any)
 	-- 1〜4 対戦 ／ 5〜8 レイド ／ 9〜12 スライム・ラッシュ
 	for i = 1, R.Total do
 		local kind, index = GameConfig.roomKind(i)
-		self.rooms[i] = { Id = i, State = "Empty", Members = {}, Ready = {}, Host = nil, Max = 4, StageId = "random", Bots = true, Kind = kind, Index = index, Diff = 1 }
+		self.rooms[i] = { Id = i, State = "Empty", Members = {}, Ready = {}, Host = nil, Max = 4, StageId = "random", Bots = true, Kind = kind, Index = index, Diff = 1, Team = false, Teams = {} }
 	end
 	self.dirty = true
 	return self
@@ -67,6 +69,42 @@ function RoomService:minPlayers(room: Room): number
 	return room.Bots and 1 or 2
 end
 
+-- その チームの 人数
+function RoomService:_teamCount(room: Room, t: number): number
+	local n = 0
+	for _, m in room.Members do
+		if room.Teams[m] == t then
+			n += 1
+		end
+	end
+	return n
+end
+
+-- NPC なしの 2対2 は 両方の チームに 人が いる こと
+function RoomService:_teamsOk(room: Room): boolean
+	return not room.Team or room.Bots or (self:_teamCount(room, 1) > 0 and self:_teamCount(room, 2) > 0)
+end
+
+-- チームを うつる（あいて いれば）
+function RoomService:setTeam(plr: any, t: any): (boolean, string?)
+	local room = self.byPlayer[plr]
+	if not Validate.int(t, 1, 2) then
+		return false, "BAD_INPUT"
+	end
+	if not room then
+		return false, "NOT_IN_ROOM"
+	end
+	if not room.Team or room.State ~= "Recruiting" or room.Teams[plr] == t then
+		return false, "BAD_STATE"
+	end
+	if self:_teamCount(room, t) >= 2 then
+		return false, "TEAM_FULL"
+	end
+	room.Teams[plr] = t
+	self:_changed(room)
+	return true
+end
+
 function RoomService:info(room: Room)
 	local st = StageConfig.get(room.StageId)
 	local stageName = st and st.Name or "ランダム"
@@ -77,7 +115,7 @@ function RoomService:info(room: Room)
 	end
 	local members = {}
 	for _, m in room.Members do
-		table.insert(members, { id = m.UserId, name = m.DisplayName or m.Name, ready = room.Ready[m] == true, host = m == room.Host })
+		table.insert(members, { id = m.UserId, name = m.DisplayName or m.Name, ready = room.Ready[m] == true, host = m == room.Host, team = room.Team and room.Teams[m] or nil })
 	end
 	return {
 		id = room.Id,
@@ -90,10 +128,11 @@ function RoomService:info(room: Room)
 		index = room.Index,
 		diff = room.Diff,
 		bots = room.Bots,
+		team = room.Team or nil,
 		hostId = room.Host and room.Host.UserId or nil,
 		hostName = room.Host and (room.Host.DisplayName or room.Host.Name) or nil,
 		allReady = self:allReady(room),
-		canStart = room.State == "Recruiting" and self:allReady(room) and #room.Members >= self:minPlayers(room),
+		canStart = room.State == "Recruiting" and self:allReady(room) and #room.Members >= self:minPlayers(room) and self:_teamsOk(room),
 		members = members,
 	}
 end
@@ -125,7 +164,7 @@ local function validStage(id: any): boolean
 end
 
 -- 親が あいている へやで ぼしゅうを はじめる
-function RoomService:create(plr: any, roomId: any, stageId: any, max: any, bots: any, diff: any): (boolean, string?)
+function RoomService:create(plr: any, roomId: any, stageId: any, max: any, bots: any, diff: any, team: any): (boolean, string?)
 	if not Validate.int(roomId, 1, #self.rooms) or not validStage(stageId) or not Validate.int(max, 2, 4) or not Validate.boolean(bots) then
 		return false, "BAD_INPUT"
 	end
@@ -151,6 +190,11 @@ function RoomService:create(plr: any, roomId: any, stageId: any, max: any, bots:
 	room.Max = max
 	room.StageId = stageId
 	room.Bots = bots
+	room.Team = room.Kind == "vs" and team == true
+	room.Teams = { [plr] = 1 }
+	if room.Team then
+		room.Max = 4
+	end
 	room.Diff = room.Kind == "vs" and 1 or DiffConfig.id(diff)
 	room.State = "Recruiting"
 	self.byPlayer[plr] = room
@@ -181,6 +225,7 @@ function RoomService:join(plr: any, roomId: any): (boolean, string?)
 			return false, err
 		end
 	end
+	room.Teams[plr] = self:_teamCount(room, 1) <= self:_teamCount(room, 2) and 1 or 2
 	table.insert(room.Members, plr)
 	self.byPlayer[plr] = room
 	self:_changed(room)
@@ -217,6 +262,7 @@ function RoomService:leave(plr: any, force: boolean?): (boolean, string?)
 		table.remove(room.Members, i)
 	end
 	room.Ready[plr] = nil
+	room.Teams[plr] = nil
 	self.byPlayer[plr] = nil
 	if room.Host == plr then
 		room.Host = room.Members[1]
@@ -284,7 +330,7 @@ function RoomService:start(plr: any): (boolean, string?)
 	if room.State ~= "Recruiting" then
 		return false, "BAD_STATE"
 	end
-	if #room.Members < self:minPlayers(room) then
+	if #room.Members < self:minPlayers(room) or not self:_teamsOk(room) then
 		return false, "NEED_PLAYERS"
 	end
 	if not self:allReady(room) then

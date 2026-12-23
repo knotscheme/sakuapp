@@ -25,6 +25,7 @@ local FarmUI = require(script.Parent:WaitForChild("FarmUI"))
 local DiamondUI = require(script.Parent:WaitForChild("DiamondUI"))
 local AvatarUI = require(script.Parent:WaitForChild("AvatarUI"))
 local DailyUI = require(script.Parent:WaitForChild("DailyUI"))
+local MvpUI = require(script.Parent:WaitForChild("MvpUI"))
 local PracticeUI = require(script.Parent:WaitForChild("PracticeUI"))
 local TutorialUI = require(script.Parent:WaitForChild("TutorialUI"))
 local DiffConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiffConfig"))
@@ -57,6 +58,7 @@ local ERR = {
 	TARGET_BUSY = "その人は今、試合中だよ",
 	INVITE_WAIT = "さっき招待したよ。少し待ってね",
 	NO_HOST = "その部屋には まだだれもいないよ",
+	TEAM_FULL = "そのチームはいっぱいです",
 	NOT_READY = "みんなが「準備OK」になるまで待ってね",
 	NEED_PLAYERS = "あと1人必要だよ（NPCでうめるなら1人でもOK）",
 	NO_ARENA = "会場がいっぱい。少し待ってね",
@@ -164,6 +166,7 @@ function UI.new(ctx: any)
 	self:_placeMoney(false)
 	self.avatar = AvatarUI.new(self)
 	self.daily = DailyUI.new(self)
+	self.mvp = MvpUI.new(self)
 	self.dailyWin = self.daily.win
 	self.raid = RaidUI.new(self)
 	self.raidWin = self.raid.win
@@ -1180,7 +1183,7 @@ function UI:_buildRoomWindows()
 	stageRefresh()
 	table.insert(self.createRefresh, stageRefresh)
 	section(198, "人数")
-	table.insert(self.createRefresh, choices(198, { { 2, "2人" }, { 3, "3人" }, { 4, "4人" } }, "max"))
+	table.insert(self.createRefresh, choices(198, { { 2, "2人" }, { 3, "3人" }, { 4, "4人" }, { "team", "2対2" } }, "max"))
 	section(256, "空いた席")
 	table.insert(self.createRefresh, choices(256, { { true, "NPCでうめる" }, { false, "人だけ" } }, "bots"))
 	-- いっしょに よぶ 人（この サーバーに いる 人）
@@ -1202,7 +1205,7 @@ function UI:_buildRoomWindows()
 				table.insert(inv, id)
 			end
 		end
-		self:_call("roomCreate", self.createRoomId or 1, o.stage, o.max, o.bots, inv)
+		self:_call("roomCreate", self.createRoomId or 1, o.stage, o.max == "team" and 4 or o.max, o.bots, inv, nil, o.max == "team")
 	end)
 	self:_buildInvite()
 	self:_buildKindRooms()
@@ -1543,7 +1546,7 @@ function UI:setRooms(list: { any })
 				row.btn.BackgroundColor3 = PURPLE
 				row.btn.Visible = mine == nil
 			else
-				row.info.Text = Lang.f("%s ・ %s", r.stageName, r.bots and "NPCあり" or "人だけ")
+				row.info.Text = Lang.f("%s ・ %s", r.stageName, r.team and "2対2" or r.bots and "NPCあり" or "人だけ")
 				row.count.Text = ("%d/%d"):format(r.count, r.max)
 				row.host.Visible = true
 				row.host.Text = r.hostName or ""
@@ -1611,6 +1614,16 @@ function UI:_buildMyRoom()
 		local chip = new("Frame", { Size = UDim2.fromOffset(84, 24), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -5, 0.5, 0), BackgroundColor3 = GREY, ZIndex = 7 }, row)
 		corner(chip, 12)
 		local chipT = label(chip, { Size = UDim2.new(1, -6, 1, -4), Position = UDim2.fromOffset(3, 2), Text = "", ZIndex = 8 })
+		-- 2対2：あいての チームの 枠を おすと うつる
+		local tap = new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", ZIndex = 10 }, row)
+		tap.Activated:Connect(function()
+			local r = self.myRoom
+			local t = i <= 2 and 1 or 2
+			if r and r.team and r.state ~= "InMatch" and self.myTeam ~= t then
+				self.ctx.fx:play("click")
+				self:_call("roomTeam", t)
+			end
+		end)
 		self.mySlots[i] = { row = row, stroke = rs, face = face, faceImg = faceImg, crown = crown, name = nm, chip = chip, chipText = chipT }
 	end
 	-- 大きい ボタン（親：スタート ／ 子：準備OK）
@@ -1686,6 +1699,9 @@ end
 
 local KIND_ICON = { vs = "vs", raid = "raid", farm = "farm" }
 
+-- 2対2 の チームの 色
+local TEAM_COLOR = { red = rgb(235, 60, 70), blue = rgb(50, 130, 255) }
+
 function UI:setMyRoom(info: any)
 	self.myRoom = info
 	local f = self.myRoomFrame
@@ -1733,8 +1749,21 @@ function UI:setMyRoom(info: any)
 			waiting += 1
 		end
 	end
+	-- 2対2：上の 2枠が 赤、下の 2枠が 青
+	local seats = info.members
+	self.myTeam = nil
+	if info.team then
+		seats = {}
+		for _, m in info.members do
+			local base = m.team == 2 and 2 or 0
+			seats[seats[base + 1] and base + 2 or base + 1] = m
+			if m.id == player.UserId then
+				self.myTeam = m.team
+			end
+		end
+	end
 	for i, sl in self.mySlots do
-		local m = info.members[i]
+		local m = seats[i]
 		sl.row.Visible = i <= info.max
 		if m then
 			local me = m.id == player.UserId
@@ -1769,6 +1798,15 @@ function UI:setMyRoom(info: any)
 			sl.name.TextColor3 = rgb(170, 165, 195)
 			sl.name.Text = Lang.t(info.bots and "空き（NPCが入る）" or "空き（招待しよう）")
 			sl.chip.Visible = false
+		end
+		if info.team then
+			local col = TEAM_COLOR[i <= 2 and "red" or "blue"]
+			sl.row.BackgroundColor3 = col:Lerp(INK, m and 0.35 or 0.6)
+			sl.row.BackgroundTransparency = m and 0 or 0.25
+			sl.stroke.Color = m and m.id == player.UserId and YELLOW or col
+			if not m and self.myTeam ~= (i <= 2 and 1 or 2) then
+				sl.name.Text = Lang.t("押すとこのチームへ")
+			end
 		end
 	end
 	-- いま やること
@@ -3546,6 +3584,9 @@ function UI:_card(f: any)
 	-- 入った じゅんに 色（赤・青・黄・緑）
 	self.slotN = (self.slotN or 0) + 1
 	local slot = (self.slotN - 1) % 4 + 1
+	if TEAM_COLOR[f.team] then
+		slot = f.team == "red" and 1 or 2
+	end
 	local fr = new("Frame", { Size = UDim2.fromOffset(176, 156), BackgroundTransparency = 1 }, self.hud)
 	local art = image(fr, Art.UI.card[slot], { Size = UDim2.fromOffset(176, 113), Position = UDim2.fromOffset(0, 32), ScaleType = Enum.ScaleType.Stretch })
 	-- じぶんの カード：うしろが 黄色く ひかる
@@ -3580,7 +3621,7 @@ function UI:_card(f: any)
 	Style.gauge(mback, 18, { mfill })
 	local you = label(fr, { Size = UDim2.fromOffset(64, 28), Position = UDim2.fromOffset(-2, 32), Text = "YOU", Font = EN, TextColor3 = YELLOW, Visible = false, Rotation = -8, ZIndex = 8 })
 	new("UIStroke", { Thickness = 3, Color = INK }, you)
-	c = { frame = fr, art = art, icon = icon, portrait = face, pct = pct, name = name, pips = pips, sbar = sbar, sline = sline, snum = snum, maxStock = 0, lastStock = -1, mfill = mfill, you = you, mine = mine, slot = slot, last = -1 }
+	c = { frame = fr, art = art, icon = icon, portrait = face, pct = pct, name = name, pips = pips, sbar = sbar, sline = sline, snum = snum, maxStock = 0, lastStock = -1, mfill = mfill, you = you, mine = mine, slot = slot, last = -1, team = TEAM_COLOR[f.team] }
 	self.cards[f.id] = c
 	return c
 end
@@ -3617,11 +3658,31 @@ function UI:_stocks(c: any, n: number, job: string, col: Color3, mine: boolean)
 	c.snum.Visible = many
 	c.snum.Text = "×" .. n
 	-- さいごの 1つ：赤い ふちで しらせる
-	c.sline.Color = n == 1 and rgb(255, 70, 80) or (mine and YELLOW or Color3.new(1, 1, 1))
+	c.sline.Color = c.team or n == 1 and rgb(255, 70, 80) or (mine and YELLOW or Color3.new(1, 1, 1))
 	if lost then
 		c.sbar.BackgroundColor3 = RED
 		TweenService:Create(c.sbar, TweenInfo.new(0.5), { BackgroundColor3 = INK }):Play()
 	end
+end
+
+-- 2対2：頭の 上に チームの 色の しるし（味方は「味方」）
+function UI:_teamMark(f: any)
+	local col = TEAM_COLOR[f.team]
+	local cam = self.ctx.cam
+	if not col or f.id == player.UserId or typeof(cam) ~= "table" then
+		return
+	end
+	local char = cam:modelOf(f.id)
+	local head = char and char:FindFirstChild("Head")
+	if not head or head:FindFirstChild("HA_Team") then
+		return
+	end
+	local bb = new("BillboardGui", { Name = "HA_Team", Size = UDim2.fromOffset(90, 44), StudsOffset = Vector3.new(0, 3.2, 0), AlwaysOnTop = true }, head)
+	local ally = f.team == self.fightTeam
+	local t = label(bb, { Size = UDim2.fromScale(1, 1), Text = ally and Lang.t("味方") .. "\n▼" or "▼", TextColor3 = col:Lerp(Color3.new(1, 1, 1), 0.25), TextStrokeTransparency = 1 })
+	new("UIStroke", { Thickness = 3, Color = INK }, t)
+	self.teamMarks = self.teamMarks or {}
+	table.insert(self.teamMarks, bb)
 end
 
 function UI:setFighters(list: { any })
@@ -3635,6 +3696,7 @@ function UI:setFighters(list: { any })
 		if f.id == myId then
 			myMeter = f.meter or 0
 			myPower = f.power
+			self.fightTeam = f.team
 		end
 		if f.maxHp then
 			bossRow = f
@@ -3648,7 +3710,8 @@ function UI:setFighters(list: { any })
 			end
 			local c = self:_card(f)
 			local jc = JobConfig.get(f.job)
-			c.frame.LayoutOrder = f.id == myId and 0 or i
+			c.frame.LayoutOrder = f.id == myId and 0 or i + (f.team == "blue" and 10 or 0)
+			self:_teamMark(f)
 			c.you.Visible = f.id == myId
 			c.mine.Visible = f.id == myId
 			c.icon.Image = faceOf(f.face, f.job)
@@ -3924,6 +3987,18 @@ function UI:showResults(info: any)
 		self.farm:showResults(info)
 		return
 	end
+	-- ふつうの 対戦：さきに MVP画面
+	if info.mvp and not info.mvpDone then
+		for _, row in info.rows or {} do
+			if row.id == info.mvp then
+				info.mvpDone = true
+				self.mvp:show(row, function()
+					self:showResults(info)
+				end)
+				return
+			end
+		end
+	end
 	local myRank = 0
 	for _, row in info.rows or {} do
 		if row.id == info.myId then
@@ -3935,12 +4010,15 @@ function UI:showResults(info: any)
 		self.resTitle.Text = info.story.won and "STAGE CLEAR!" or "TRY AGAIN"
 	end
 	self.resTitle.TextColor3 = myRank == 1 and YELLOW or GREEN
+	if info.winTeam and myRank ~= 1 then
+		self.resTitle.Text = "YOU LOSE"
+	end
 	local why = info.why == "time" and "タイムアップ" or "決着"
 	self.resSub.Text = Lang.f("%s ・ %s", info.stageName or "", why)
 	local medal = { Art.Icon.crown, "", "", "" }
 	for _, row in info.rows or {} do
 		local me = row.id == info.myId
-		local fr = new("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = me and rgb(80, 40, 130) or Style.ROW, LayoutOrder = row.rank, ZIndex = 31 }, self.resList)
+		local fr = new("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = TEAM_COLOR[row.team] and TEAM_COLOR[row.team]:Lerp(INK, 0.55) or me and rgb(80, 40, 130) or Style.ROW, LayoutOrder = row.rank, ZIndex = 31 }, self.resList)
 		corner(fr, 10)
 		stroke(fr, 2, me and YELLOW or INK)
 		if medal[row.rank] ~= "" then
@@ -3949,8 +4027,8 @@ function UI:showResults(info: any)
 			label(fr, { Size = UDim2.fromOffset(40, 34), Position = UDim2.fromOffset(6, 6), Text = tostring(row.rank), Font = EN, ZIndex = 32 })
 		end
 		image(fr, faceOf(row.face, row.job), { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(52, 6), ZIndex = 32 })
-		label(fr, { Size = UDim2.new(0.5, -96, 0, 30), Position = UDim2.fromOffset(92, 8), Text = row.name, Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 32 })
-		label(fr, { Size = UDim2.new(0.3, 0, 0, 26), Position = UDim2.new(0.5, 0, 0, 10), Text = Lang.f("KO %d ／ 落ち %d", row.kos, row.falls), Font = JP2, ZIndex = 32 })
+		label(fr, { Size = UDim2.new(0.42, -96, 0, 30), Position = UDim2.fromOffset(92, 8), Text = row.name, Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 32 })
+		label(fr, { Size = UDim2.new(0.25, 0, 0, 26), Position = UDim2.new(0.42, 0, 0, 10), Text = Lang.f("KO %d ／ 落ち %d", row.kos, row.falls), Font = JP2, ZIndex = 32 })
 		if not row.bot then
 			label(fr, { Size = UDim2.new(0.2, -10, 0, 26), Position = UDim2.new(0.8, 0, 0, 10), Text = "+" .. row.coins, TextColor3 = YELLOW, ZIndex = 32 })
 			if row.friend then
@@ -3964,7 +4042,7 @@ function UI:showResults(info: any)
 			if row.bp then
 				-- ランク BP の ふえた・へった
 				local up = row.bp >= 0
-				local chip = new("Frame", { Name = "BP", Size = UDim2.fromOffset(84, 20), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -4, 1, -4), BackgroundColor3 = up and rgb(60, 170, 90) or rgb(170, 60, 70), Rotation = -3, ZIndex = 34 }, fr)
+				local chip = new("Frame", { Name = "BP", Size = UDim2.fromOffset(76, 24), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0.81, -2, 0.5, 0), BackgroundColor3 = up and rgb(60, 170, 90) or rgb(170, 60, 70), Rotation = -3, ZIndex = 34 }, fr)
 				corner(chip, 6)
 				stroke(chip, 2)
 				label(chip, { Size = UDim2.fromScale(1, 1), Text = (up and "+" or "") .. row.bp .. " BP", Font = EN, ZIndex = 35 })
@@ -4120,6 +4198,11 @@ function UI:setMode(mode: string)
 		self:setPractice(false)
 	end
 	local lobby = mode == "lobby"
+	self.mvp:stop()
+	for _, bb in self.teamMarks or {} do
+		bb:Destroy()
+	end
+	self.teamMarks = nil
 	self:_syncHud()
 	if self.emotePanel then
 		self.emotePanel.Visible = false

@@ -65,6 +65,8 @@ Pulls are counted separately for each gacha."
 ,1回引く,,,Pull x1,Tirar x1,Girar x1,Tarik x1,1회 뽑기,抽1次,抽1次,สุ่ม x1,Tirer x1,x1 ziehen,Крутить x1,x1 çek
 ,1日1回 無料で引く！,,,Free pull once a day!,¡Tirada gratis diaria!,Giro grátis diário!,Tarikan gratis harian!,하루 1회 무료 뽑기!,每天免費抽1次！,每天免费抽1次！,สุ่มฟรีวันละครั้ง!,Tirage gratuit quotidien !,Täglicher Gratis-Zug!,Бесплатная крутка раз в день!,Günlük ücretsiz çekiliş!
 ,2人,,,2 players,,,,,,,,,,,
+,2対2,,,2 vs 2,2 contra 2,2 contra 2,2 lawan 2,2대2,2對2,2对2,2 ต่อ 2,2 contre 2,2 gegen 2,2 на 2,2'ye 2
+,2対2！ 味方には攻撃が当たらないよ,,,2 vs 2! Your attacks don't hit your teammate,¡2 contra 2! Tus golpes no afectan a tu aliado,2 contra 2! Seus golpes não atingem o aliado,2 lawan 2! Seranganmu tidak mengenai teman,2대2! 아군에게는 공격이 맞지 않아요,2對2！攻擊不會打中隊友,2对2！攻击不会打中队友,2 ต่อ 2! การโจมตีไม่โดนเพื่อนร่วมทีม,2 contre 2 ! Tes coups ne touchent pas ton allié,2 gegen 2! Deine Angriffe treffen Verbündete nicht,2 на 2! Твои атаки не задевают союзника,2'ye 2! Saldırıların takım arkadaşına vurmaz
 ,3人,,,3 players,,,,,,,,,,,
 ,4人,,,4 players,,,,,,,,,,,
 ,4人まで いっしょに挑める（足りない分はNPC）,,,Up to 4 players (NPCs fill empty slots),,,,,,,,,,,
@@ -340,6 +342,7 @@ Lobiye dönersin"
 ,せんぷうげり,,,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick
 ,そのコードは使えないよ,,,That code doesn't work,,,,,,,,,,,
 ,そのステージはないよ,,,That stage doesn't exist,,,,,,,,,,,
+,そのチームはいっぱいです,,,That team is full,Ese equipo está lleno,Esse time está cheio,Tim itu penuh,그 팀은 가득 찼어요,該隊已滿,该队已满,ทีมนั้นเต็มแล้ว,Cette équipe est complète,Das Team ist voll,Команда заполнена,O takım dolu
 ,その人は今、試合中だよ,,,That player is in a match,Ese jugador está en un combate,Esse jogador está em uma partida,Pemain itu sedang bertanding,그 사람은 지금 경기 중이에요,那個人正在比賽,那个人正在比赛,คนนั้นกำลังแข่งอยู่,Ce joueur est en match,Der Spieler ist im Kampf,Этот игрок в бою,O oyuncu şu an maçta
 ,その力は だれのものでもない！,,,That power belongs to no one!,,,,,,,,,,,
 ,その種、ぼくのおやつにする～！,,,That seed is my snack!,,,,,,,,,,,
@@ -906,6 +909,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,上を押しながら必殺！ 落ちそうな時に使う復帰わざ,,,Hold up + special! Use it to get back when falling,¡Arriba + especial! Úsalo para volver al caer,Cima + especial! Use para voltar ao cair,Tahan atas + spesial! Untuk kembali saat jatuh,위를 누르며 필살! 떨어질 때 쓰는 복귀기,按住上＋必殺！快掉下去時的復歸技,按住上＋必杀！快掉下去时的复归技,กดขึ้น + ท่าพิเศษ! ใช้กลับขึ้นมาตอนจะตก,Haut + spécial ! Pour revenir quand tu tombes,Hoch + Spezial! Damit rettest du dich beim Fallen,Вверх + спецприём! Поможет вернуться при падении,Yukarı + özel! Düşerken geri dönmek için
 ,下の「準備OK！」を押してね,,,"Press ""Ready!"" below",Pulsa «¡Listo!» abajo,"Toque em ""Pronto!"" abaixo","Tekan ""Siap!"" di bawah",아래의 '준비 OK!'를 눌러요,請按下面的「準備OK！」,请按下面的“准备OK！”,"กด ""พร้อม!"" ด้านล่าง",Appuie sur « Prêt ! » en bas,Drück unten auf „Bereit!“,Нажми «Готов!» внизу,"Aşağıdaki ""Hazır!""a bas"
 ,下を長おしして、ガード！,,,Hold down to guard!,¡Mantén abajo para cubrirte!,Segure para baixo para defender!,Tahan bawah untuk bertahan!,아래를 길게 눌러 가드!,長按下進行防禦！,长按下进行防御！,กดลงค้างเพื่อป้องกัน!,Maintiens bas pour te protéger !,Halte unten zum Blocken!,Удерживай вниз для защиты!,Korunmak için aşağıyı basılı tut!
+,与えたダメージ,,,Damage dealt,Daño infligido,Dano causado,Kerusakan diberikan,입힌 피해,造成傷害,造成伤害,ดาเมจที่ทำได้,Dégâts infligés,Verursachter Schaden,Нанесённый урон,Verilen hasar
 ,二人がかりでおさえこめ！,,,Hold it down together!,,,,,,,,,,,
 ,二人でかかれ！ 実験体を取り返すのだ！,,,Get them together! Bring back the subject!,,,,,,,,,,,
 ,二人でも負けない！,,,Even two of you won't beat me!,,,,,,,,,,,
@@ -990,6 +994,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,名前の上に称号が出る,,,Shows a title above your name,,,,,,,,,,,
 ,名前の横にバッジがつく,,,Adds a badge next to your name,,,,,,,,,,,
 ,名前の横に水色のバッジがつく,,,A light-blue badge appears by your name,A light-blue badge appears by your name,A light-blue badge appears by your name,A light-blue badge appears by your name,이름 옆에 하늘색 배지가 붙는다,名字旁會有水藍色徽章,名字旁会有水蓝色徽章,มีเข็มสีฟ้าข้างชื่อ,A light-blue badge appears by your name,A light-blue badge appears by your name,Голубой значок рядом с именем,A light-blue badge appears by your name
+,味方,,,Ally,Aliado,Aliado,Teman,아군,隊友,队友,เพื่อน,Allié,Verbündet,Союзник,Müttefik
 ,四股ふみ,,,Sumo Stomp,Sumo Stomp,Sumo Stomp,Sumo Stomp,시코 밟기,四股踏,四股踏,กระทืบซูโม่,Sumo Stomp,Sumo Stomp,Топот сумо,Sumo Stomp
 ,回しげり,,,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick,Spin Kick
 ,回転クロー,,,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw
@@ -1130,6 +1135,7 @@ Hold Special … Charge attack (Flame, Rock, Shadow, Volt)",,,,,,,,,,,
 ,戻らないわ。見たいものがあるの。,,,I'm not going back. There's something I want to see.,,,,,,,,,,,
 ,打ち捨てられた工場,,,Abandoned Factory,,,,,,,,,,,
 ,技の色とエフェクトも変わる・強さは同じ,,,New move colors and effects. Same strength,Nuevos colores y efectos. Misma fuerza,Novas cores e efeitos. Mesma força,Warna dan efek jurus berubah. Kekuatan sama,기술 색과 이펙트도 변경・강함은 동일,招式顏色與特效也會改變，強度相同,招式颜色与特效也会改变，强度相同,สีและเอฟเฟกต์ท่าเปลี่ยน ความแรงเท่าเดิม,Couleurs et effets changés. Même force,Neue Farben und Effekte. Gleiche Stärke,Новые цвета и эффекты. Сила та же,Yeni renk ve efektler. Güç aynı
+,押すとこのチームへ,,,Tap to join this team,Toca para unirte,Toque para entrar,Ketuk untuk gabung,눌러서 이 팀으로,點擊加入此隊,点击加入此队,แตะเพื่อเข้าทีมนี้,Touche pour rejoindre,Tippen zum Beitreten,"Нажми, чтобы перейти",Katılmak için dokun
 ,押すと時間が止まって大技！一発逆転を狙おう,,,Press it to freeze time and unleash a huge move. Turn the match around!,,,,,,,,,,,
 ,招待,,,Invite,Invitar,Convidar,Undang,초대,邀請,邀请,ชวน,Inviter,Einladen,Пригласить,Davet
 ,招待する,,,Invite,Invitar,Convidar,Undang,초대하기,邀請,邀请,ชวน,Inviter,Einladen,Пригласить,Davet Et
@@ -1183,6 +1189,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,暗い森,,,The Dark Forest,,,,,,,,,,,
 ,暗やみでは 速さも役に立たない。,,,Speed is useless in the dark.,,,,,,,,,,,
 ,暴走！,,,RAMPAGE!,,,,,,,,,,,
+,最大コンボ,,,Best combo,Mejor combo,Melhor combo,Kombo terbaik,최대 콤보,最大連擊,最大连击,คอมโบสูงสุด,Meilleur combo,Beste Kombo,Лучшее комбо,En iyi kombo
 ,最後の実験,,,The Final Experiment,,,,,,,,,,,
 ,最後の歯車がそろった。塔へ急ごう。,,,"That's the last gear. Now, to the tower!",,,,,,,,,,,
 ,最後の種だけは守れた。安全な土をさがそう。,,,I saved the last seed. Now to find safe soil.,,,,,,,,,,,

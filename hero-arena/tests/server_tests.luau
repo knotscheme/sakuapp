@@ -562,6 +562,7 @@ check("p2 out", pf2.out == true)
 task.wait(1.6)
 check("results sent", net2:count("Results", p1) == 1, net2:count("Results", p1))
 local res = net2:last("Results", p1)
+check("mvp in results", res.mvp == res.rows[1].id and typeof(res.rows[1].dmg) == "number" and typeof(res.rows[1].combo) == "number")
 check("winner is p1", res and res.rows[1].id == 1)
 check("stays in arena during results", pf.arena ~= "lobby" and pf.frozen == true, tostring(pf.arena))
 task.wait(0.8)
@@ -1252,6 +1253,7 @@ do
 	local v3, s3 = hit("attack3", fv.pct)
 	check("finisher launches", v3.Magnitude > v1.Magnitude * 1.5, tostring(v3))
 	check("combo 3", fv.comboHits == 3)
+	check("mvp stats", fv.comboBy.bestCombo == 3 and fv.comboBy.dealt > 0, fv.comboBy.dealt)
 	-- 高い %：つなぎ技でも とぶ
 	T += 2
 	local vHi = hit("attack", 999)
@@ -1964,6 +1966,63 @@ do
 	check("farm room info", kr:info(kr.rooms[9]).kind == "farm" and kr:info(kr.rooms[9]).stageName == require(Shared.Config.FarmConfig).Name)
 	local d = P(9304)
 	check("vs room solo w/o bots blocked", (kr:create(d, 2, "lab", 2, false)) and select(2, kr:start(d)) == "NEED_PLAYERS")
+end
+
+-- 2対2
+do
+	local tn = RR.fake()
+	local MT, RT
+	local F = FighterService.new({ net = tn, clock = clock, ping = function() return 0 end, onKO = function(f, by) if MT then MT:onKO(f, by) end end })
+	local bf = Instance.new("Folder"); bf.Name = "TeamBots"; bf.Parent = workspace
+	MT = MatchService.new({ net = tn, clock = clock, fighters = F, bots = BotService.new({ fighters = F, folder = bf, clock = clock }), stages = stages })
+	MT.resultsDelay = 0.05
+	local mt
+	RT = RoomService.new({ net = tn, startMatch = function(room)
+		mt = MT:start(room.Members, { slot = 3, stageId = "lab", size = room.Max, bots = room.Bots, teams = room.Team and room.Teams or nil })
+		return mt ~= nil
+	end })
+	local LA, LCc, LSt = FighterService.lobby()
+	local a, b, c = P(9501), P(9502), P(9503)
+	local fa, fb, fc = F:add(a, "beast", LA, LCc, LSt), F:add(b, "flame", LA, LCc, LSt), F:add(c, "rock", LA, LCc, LSt)
+	check("team room", (RT:create(a, 1, "lab", 2, false, nil, true)) and RT.rooms[1].Max == 4 and RT:info(RT.rooms[1]).team == true)
+	check("team solo no npc blocked", select(2, RT:start(a)) == "NEED_PLAYERS")
+	check("team join balances", (RT:join(b, 1)) and RT.rooms[1].Teams[b] == 2)
+	check("team switch", (RT:setTeam(b, 1)) and RT.rooms[1].Teams[b] == 1 and RT:info(RT.rooms[1]).members[2].team == 1)
+	RT:setReady(b, true)
+	check("one side empty blocked", RT:info(RT.rooms[1]).canStart == false and select(2, RT:start(a)) == "NEED_PLAYERS")
+	check("team full", (RT:join(c, 1)) and RT.rooms[1].Teams[c] == 2 and select(2, RT:setTeam(c, 1)) == "TEAM_FULL" and not (RT:setTeam(c, 3)))
+	check("raid room no team", (RT:create(P(9504), 5, "lab", 4, true, nil, true)) and RT.rooms[5].Team == false)
+	RT:setReady(c, true)
+	RT.rooms[1].Bots = true
+	check("team start", (RT:start(a)) and mt.teams == true and #mt.fighters == 4)
+	local reds, blues, npc = 0, 0, nil
+	for _, f in mt.fighters do
+		if f.team == "red" then reds += 1 elseif f.team == "blue" then blues += 1 end
+		if f.isBot then npc = f end
+	end
+	check("team 2v2 fill", reds == 2 and blues == 2 and npc.team == "blue" and fa.team == "red" and fb.team == "red" and fc.team == "blue")
+	T += GameConfig.Match.Countdown + 0.1
+	MT:tick()
+	for _, f in mt.fighters do f.invulnUntil = 0 end
+	check("no friendly fire", F:_canHit(fa, fb, T) == false and F:_canHit(fa, fc, T) == true)
+	fb.stocks, fc.stocks, npc.stocks = 1, 1, 1
+	MT:onKO(fb, fc)
+	task.wait(1.3)
+	check("team goes on", mt.state == "fight" and tn:last("MatchState", b).state == "out" and tn:last("MatchState", b).rank == nil)
+	fa.kos, fa.dealt = 1, 50
+	MT:onKO(fc, fa)
+	task.wait(1.3)
+	check("team one left goes on", mt.state == "fight")
+	MT:onKO(npc, fa)
+	task.wait(1.3)
+	local r = tn:last("Results", b)
+	check("team results", mt.state == "done" and r.winTeam == "red" and r.mvp == fa.id and r.rows[1].rank == 1 and r.rows[2].rank == 1 and r.rows[2].id == b.UserId and r.rows[3].rank == 2 and r.rows[4].rank == 2 and r.rows[4].team == "blue", r)
+	check("team coins", r.rows[2].coins > r.rows[3].coins or r.rows[3].bot or r.rows[2].coins > r.rows[4].coins)
+	task.wait(0.2)
+	check("team cleared in lobby", fa.arena == LA and fa.team == nil)
+	-- 時間ぎれ：ストックの 合計
+	check("time up by stocks", MT:_winTeam({ fighters = { { team = "red", stocks = 1, pct = 0 }, { team = "red", out = true, stocks = 0, pct = 0 }, { team = "blue", stocks = 1, pct = 90 }, { team = "blue", stocks = 1, pct = 90 } } }) == "blue"
+		and MT:_winTeam({ fighters = { { team = "red", stocks = 2, pct = 80 }, { team = "blue", stocks = 2, pct = 30 } } }) == "blue")
 end
 
 -- 退会：その人だけ リザルト → OK で ロビー。あいた 席は NPC

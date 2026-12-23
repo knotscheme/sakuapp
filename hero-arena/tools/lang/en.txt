@@ -1340,3 +1340,10 @@ KOすると巨大な金棒が落ちてくる || A giant iron club crashes down o
 ミュータント\nラボ || Mutant Lab
 時と鬼\nの門 || Gate of Time & Oni
 変身する || Transform
+最大コンボ || Best combo
+与えたダメージ || Damage dealt
+2対2 || 2 vs 2
+2対2！ 味方には攻撃が当たらないよ || 2 vs 2! Your attacks don't hit your teammate
+味方 || Ally
+押すとこのチームへ || Tap to join this team
+そのチームはいっぱいです || That team is full

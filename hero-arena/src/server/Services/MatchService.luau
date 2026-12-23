@@ -25,6 +25,8 @@ export type Match = {
 	startAt: number,
 	endsAt: number,
 	outOrder: { any },
+	teams: boolean?, -- 2対2（赤・青）
+	winTeam: string?,
 	gone: { any }, -- とちゅうで 観戦を やめて ロビーへ もどった 人
 	headcount: number, -- はじまった ときの 人間の 数
 	roomId: number?,
@@ -153,6 +155,7 @@ function MatchService:start(players: { any }, opts: any?): Match?
 		roomId = opts.roomId,
 		diff = opts.diff,
 		story = opts.story,
+		teams = opts.teams ~= nil,
 		raid = opts.raid and { cfg = opts.raid, boss = nil, won = false } or nil,
 		farm = opts.farm and { total = 0, pops = setmetatable({}, { __mode = "k" }), coinsBy = setmetatable({}, { __mode = "k" }) } or nil,
 	}
@@ -165,6 +168,7 @@ function MatchService:start(players: { any }, opts: any?): Match?
 		f.meter = 0
 		f.kos = 0
 		f.falls = 0
+		;(f :: any).dealt, (f :: any).bestCombo = 0, 0
 		f.frozen = true
 		f.spawnIndex = k
 		self.byFighter[f] = m
@@ -178,6 +182,9 @@ function MatchService:start(players: { any }, opts: any?): Match?
 			enter(f)
 			f.stocks = opts.playerStocks or M.Stocks
 			f.team = (opts.raid or opts.farm) and "hero" or nil
+			if opts.teams then
+				f.team = opts.teams[plr] == 2 and "blue" or "red"
+			end
 			f.kbMul = opts.playerLaunch -- ストーリーだけ（ほかの 試合では nil に もどる）
 			if opts.farm then
 				-- スライム・ラッシュ：おちても なんども でなおせる
@@ -265,10 +272,19 @@ function MatchService:start(players: { any }, opts: any?): Match?
 			table.insert(m.bots, bot)
 			local f = self.fighters:add(bot, bot.job, slot, center, stage)
 			enter(f)
+			if opts.teams then
+				-- 人の 少ない チームへ
+				local red, blue = 0, 0
+				for _, o in m.fighters do
+					red += o.team == "red" and 1 or 0
+					blue += o.team == "blue" and 1 or 0
+				end
+				f.team = red <= blue and "red" or "blue"
+			end
 		end
 	end
 	if self.net then
-		self.net:fireList(m.humans, "MatchState", { state = "countdown", t = M.Countdown + (opts.story and (M.StoryIntro or 0) or 0), time = opts.time or M.Time, stageId = stage.Id, stageName = opts.title or stage.Name, center = center, slot = slot, story = opts.story ~= nil, chapter = opts.story and opts.story.chapter or nil, raid = opts.raid and opts.raid.Id or nil, farm = opts.farm and true or nil, diff = opts.diff })
+		self.net:fireList(m.humans, "MatchState", { state = "countdown", t = M.Countdown + (opts.story and (M.StoryIntro or 0) or 0), time = opts.time or M.Time, stageId = stage.Id, stageName = opts.title or stage.Name, center = center, slot = slot, story = opts.story ~= nil, chapter = opts.story and opts.story.chapter or nil, raid = opts.raid and opts.raid.Id or nil, farm = opts.farm and true or nil, teams = m.teams or nil, diff = opts.diff })
 	end
 	self.fighters:markDirty(slot)
 	return m
@@ -299,7 +315,7 @@ function MatchService:onKO(f: any, by: any?)
 		table.insert(m.outOrder, f)
 		-- プレイヤーは その場で 観戦（見えない ところで まつ。ロビーへは「ロビーへ戻る」か 試合の おわりで）
 		if not f.isBot and self.net then
-			self.net:fire(f.player, "MatchState", { state = "out", rank = #m.fighters - #m.outOrder + 1, spectate = true })
+			self.net:fire(f.player, "MatchState", { state = "out", rank = not m.teams and #m.fighters - #m.outOrder + 1 or nil, spectate = true })
 		end
 		-- 人間が ぜんいん やられたら、NPC だけで つづけない（すぐ おわる）
 		if not f.isBot and self:_humansAlive(m) == 0 and m.state == "fight" then
@@ -315,7 +331,7 @@ function MatchService:onKO(f: any, by: any?)
 					self:finish(m, "wipe")
 				end)
 			end
-		elseif self:_alive(m) <= 1 then
+		elseif self:_alive(m) <= 1 or self:_teamDown(m) then
 			task.delay(1.2, function()
 				self:finish(m, "last")
 			end)
@@ -425,6 +441,8 @@ function MatchService:quit(plr: any): boolean
 		if m.raid then
 			nf.team = "hero"
 			nf.dmgMul = RaidConfig.AllyDamage
+		elseif m.teams then
+			nf.team = f.team
 		end
 		nf.frozen = m.state == "countdown"
 		self.byFighter[nf] = m
@@ -447,7 +465,7 @@ function MatchService:quit(plr: any): boolean
 			task.delay(1.2, function()
 				self:finish(m, m.raid and "wipe" or "last")
 			end)
-		elseif not m.raid and not m.farm and self:_alive(m) <= 1 then
+		elseif not m.raid and not m.farm and (self:_alive(m) <= 1 or self:_teamDown(m)) then
 			task.delay(1.2, function()
 				self:finish(m, "last")
 			end)
@@ -518,6 +536,36 @@ function MatchService:_alive(m: Match): number
 		end
 	end
 	return n
+end
+
+-- 2対2：どちらかの チームが ぜんいん おちた
+function MatchService:_teamDown(m: Match): boolean
+	if not m.teams then
+		return false
+	end
+	local left: { [string]: boolean } = {}
+	for _, f in m.fighters do
+		if not f.out and f.team and self.fighters:get(f.player) == f then
+			left[f.team] = true
+		end
+	end
+	return not (left.red and left.blue)
+end
+
+-- 勝った チーム：のこり ストックの 合計が 多い → ％の 合計が 少ない
+function MatchService:_winTeam(m: Match): string
+	local st, pct = { red = 0, blue = 0 }, { red = 0, blue = 0 }
+	for _, f in m.fighters do
+		local t = f.team
+		if st[t] and not f.out then
+			st[t] += f.stocks or 0
+			pct[t] += f.pct
+		end
+	end
+	if st.red ~= st.blue then
+		return st.red > st.blue and "red" or "blue"
+	end
+	return pct.red <= pct.blue and "red" or "blue"
 end
 
 function MatchService:_toLobby(f: any)
@@ -640,7 +688,22 @@ function MatchService:finish(m: Match, why: string)
 	end
 	local rank = self:ranking(m)
 	local rows = {}
-	for i, f in rank do
+	if m.teams then
+		-- 勝った チームを さきに（中の じゅんは KO・ダメージ）
+		m.winTeam = self:_winTeam(m)
+		table.sort(rank, function(a, b)
+			if a.team ~= b.team then
+				return a.team == m.winTeam
+			end
+			if a.kos ~= b.kos then
+				return a.kos > b.kos
+			end
+			return (a.dealt or 0) > (b.dealt or 0)
+		end)
+	end
+	for n, f in rank do
+		-- 2対2 は 勝ち＝1位、負け＝ほうびは 3位 あつかい
+		local i = m.teams and (f.team == m.winTeam and 1 or 3) or n
 		local coins = 0
 		local bp = nil
 		if not f.isBot then
@@ -670,7 +733,7 @@ function MatchService:finish(m: Match, why: string)
 				end
 			end
 		end
-		table.insert(rows, { rank = i, id = f.id, name = f.name, job = f.job, face = (f :: any).face, kos = f.kos, falls = f.falls, bot = f.isBot, coins = coins, bp = bp, friend = (not f.isBot and m.friends and m.friends[f.player]) or nil })
+		table.insert(rows, { rank = m.teams and math.min(i, 2) or i, team = m.teams and f.team or nil, id = f.id, name = f.name, job = f.job, face = (f :: any).face, kos = f.kos, falls = f.falls, bot = f.isBot, coins = coins, bp = bp, dmg = math.floor((f :: any).dealt or 0), combo = (f :: any).bestCombo or 0, friend = (not f.isBot and m.friends and m.friends[f.player]) or nil })
 	end
 	local story = nil
 	if m.story and self.onStory then
@@ -680,7 +743,7 @@ function MatchService:finish(m: Match, why: string)
 	if self.net then
 		for _, plr in m.humans do
 			if plr.Parent then
-				self.net:fire(plr, "Results", { rows = rows, why = why, stageName = m.stage.Name, myId = plr.UserId, story = story })
+				self.net:fire(plr, "Results", { rows = rows, why = why, stageName = m.stage.Name, myId = plr.UserId, story = story, winTeam = m.winTeam, mvp = not m.story and rows[1] and rows[1].id or nil })
 			end
 		end
 	end
@@ -891,7 +954,7 @@ function MatchService:leave(plr: any)
 			if i then
 				table.remove(m.fighters, i)
 			end
-			if m.state == "fight" and not m.raid and not m.farm and self:_alive(m) <= 1 then
+			if m.state == "fight" and not m.raid and not m.farm and (self:_alive(m) <= 1 or self:_teamDown(m)) then
 				task.defer(function()
 					self:finish(m, "last")
 				end)

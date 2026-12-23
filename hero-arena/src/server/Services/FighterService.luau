@@ -827,6 +827,9 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 		dmg = math.max(1, math.floor(dmg * dm + 0.5))
 	end
 	vic.pct = math.min(999, vic.pct + dmg)
+	if att ~= vic then
+		(att :: any).dealt = ((att :: any).dealt or 0) + dmg -- 与えた ダメージ（MVP画面）
+	end
 	local U = JobConfig.Ult
 	if not att.dummy and att.arena ~= nil and not mv.Hits then
 		att.meter = math.min(U.Max, att.meter + mv.Damage * U.PerDamageDealt)
@@ -862,6 +865,7 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 		va.comboHits = 0
 	end
 	va.comboHits += 1
+	;(att :: any).bestCombo = math.max((att :: any).bestCombo or 0, va.comboHits)
 	local decayed = now - va.comboStart > CB.Decay
 	-- 引きよせ わざ：じぶんの すこし 前で とまるように（うしろへ 通りすぎない）
 	local stopX = false

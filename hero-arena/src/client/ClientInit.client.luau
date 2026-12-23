@@ -178,8 +178,8 @@ function ctx:roomInvite(id: number): boolean
 	return call("RoomInvite", id).ok == true
 end
 
-function ctx:roomCreate(id: number, stageId: string, max: number, bots: boolean, invite: { number }?, diff: number?)
-	if call("RoomCreate", id, stageId, max, bots, diff).ok then
+function ctx:roomCreate(id: number, stageId: string, max: number, bots: boolean, invite: { number }?, diff: number?, team: boolean?)
+	if call("RoomCreate", id, stageId, max, bots, diff, team).ok then
 		for _, uid in invite or {} do
 			net:invoke("RoomInvite", uid)
 		end
@@ -275,6 +275,10 @@ end
 
 function ctx:roomReady(on: boolean)
 	call("RoomReady", on)
+end
+
+function ctx:roomTeam(t: number)
+	call("RoomTeam", t)
 end
 
 function ctx:roomStart()
@@ -1020,6 +1024,9 @@ net:on("MatchState", function(info: any)
 		else
 			ui:notice(Lang.name(tostring(info.stageName or "")), Art.UI.ic.stage)
 		end
+		if info.teams then
+			ui:notice("2対2！ 味方には攻撃が当たらないよ", Art.UI.ic.vs)
+		end
 		if (tonumber(info.diff) or 1) > 1 then
 			local d = DiffConfig.get(info.diff)
 			ui:notice(Lang.f("むずかしさ：%s", Lang.t(d.Name)), Art.UI.ic.warn)
@@ -1057,7 +1064,7 @@ net:on("MatchState", function(info: any)
 			end
 		end
 	elseif info.state == "out" then
-		ui:bigText(Lang.f("OUT…  %s位", tostring(info.rank or "")), Color3.fromRGB(200, 200, 220), 1.5)
+		ui:bigText(info.rank and Lang.f("OUT…  %s位", tostring(info.rank)) or "OUT…", Color3.fromRGB(200, 200, 220), 1.5)
 		if info.spectate then
 			task.delay(1.2, function()
 				if ui.mode == "match" then
