@@ -414,3 +414,6 @@ sf.CanvasPosition = Vector2.new(700, 0)
 --@typesevo3
 ui:open(ui.typeWin)
 ui.typeWin:FindFirstChildWhichIsA("ScrollingFrame", true).CanvasPosition = Vector2.new(1500, 0)
+--@typesevo4
+ui:open(ui.typeWin)
+ui.typeWin:FindFirstChildWhichIsA("ScrollingFrame", true).CanvasPosition = Vector2.new(1700, 0)
