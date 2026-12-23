@@ -180,6 +180,16 @@ StageConfig.List = {
 		Theme = "oni",
 		Job = "oni", -- この タイプの ホーム
 	},
+	-- 「月影の章」の 決戦の場（対戦でも えらべる）
+	{
+		Id = "moon",
+		Name = "満月の天守",
+		Main = { W = 68, H = 6 },
+		Soft = { { X = -27, Y = 11, W = 14 }, { X = 27, Y = 11, W = 14 }, { X = -10, Y = 21, W = 12 }, { X = 10, Y = 21, W = 12 } },
+		Blast = { X = 90, Top = 95, Bottom = -45 },
+		Spawns = { Vector2.new(-27, 17), Vector2.new(27, 17), Vector2.new(-9, 8), Vector2.new(9, 8) },
+		Theme = "moon",
+	},
 }
 
 -- ロビー（れんしゅう場）

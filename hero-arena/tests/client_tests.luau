@@ -703,6 +703,34 @@ if ui then
 		for _ = 1, 4 do ui:_talkNext() end
 		ui:closeAll()
 	end)
+	local StoryCfg = require(Shared.Config.StoryConfig)
+	try("moon chapter", function()
+		local keep, keepCh = ui.ownedJobs, ui.storyChapter
+		ui.ownedJobs = { beast = true }
+		ui:setStory({ moon = 2 }, {}, {})
+		ui:openStory()
+		local open = StoryCfg.canPlay(StoryCfg.get("moon"), {})
+		assert(ui.storyTabs.moon.btn.Visible == open, "moon tab")
+		if open then
+			ui.storySel = nil
+			ui:_showChapter("moon")
+			assert(ui.storyNodes[5].btn.Visible and not ui.storyNodes[6].btn.Visible and ui.storyNodes[5].btn.Position.X.Scale > 0.92, "five nodes")
+			assert(ui.storySel == 3 and ui.storyNodes[3].rwText.Text == "+8", "sel " .. tostring(ui.storySel))
+			assert(string.find(ui.storyTabs.moon.prog.Text, "5"), "of five")
+			ui:talkShow("moon", nil, StoryCfg.get("moon").Stages[5].Lines, true)
+			assert(string.find(ui.talk.face.Image, "82559752389849"), "boss face")
+			ui:_talkNext(); ui:_talkNext()
+			assert(ui.talk.face.Image == Art.SkinFace.moon, "my face")
+			ui.talk.root.Visible = false
+			ui:storyResult({ chapter = "moon", stage = 5, won = true, first = true, diamonds = 17, pass = 60 })
+			assert(string.find(ui.storyRes.info.Text, "60"), "pass points")
+			ui.storyRes.root.Visible = false
+			ui:_showChapter("beast")
+			assert(ui.storyNodes[7].btn.Visible and ui.storyNodes[7].btn.Position.X.Scale > 0.92, "seven nodes")
+		end
+		ui.ownedJobs = keep; ui.storyChapter = keepCh; ui.storySel = nil
+		ui:setStory({ beast = 2 }, {}, {}); ui:closeAll()
+	end)
 	try("friend chapters locked until recruited", function()
 		local keep, keepCh = ui.ownedJobs, ui.storyChapter
 		local function own(t) ui.ownedJobs = t; ui:openStory() end

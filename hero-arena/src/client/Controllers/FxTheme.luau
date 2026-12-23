@@ -113,7 +113,7 @@ end
 -- その キャラが 進化アバターなら テーマの 名前
 function Theme.of(model: Instance?): string?
 	local m = model and model:FindFirstChild("Mutation")
-	local job = m and m:GetAttribute("Evo") == true and (m:GetAttribute("Skin") or m:GetAttribute("Job"))
+	local job = m and (m:GetAttribute("Fx") or m:GetAttribute("Evo") == true and (m:GetAttribute("Skin") or m:GetAttribute("Job")))
 	return if typeof(job) == "string" and MAP[job] then job else nil
 end
 

@@ -23,6 +23,7 @@ local Art = {
 		shadow = id(96295978542119),
 		chrono = id(126943233693126),
 		oni = id(136757582460353),
+		moon = id(120423977396947),
 	},
 	PracticeKey = id(117650893379489), -- 練習部屋の 看板
 	Banner = id(116538816389871),
@@ -56,6 +57,7 @@ local Art = {
 		volt = "rbxassetid://131523757098517",
 		slime = "rbxassetid://92801329489626",
 		wind = "rbxassetid://73959754110423",
+		moon = "rbxassetid://99951031646832",
 	} :: { [string]: string },
 	-- キャラの イラスト（ガチャ・えらぶ 画面）
 	Char = {
@@ -303,6 +305,7 @@ Art.Raid = {
 }
 -- シーズンパス：背景と 限定アバターの 絵
 Art.PassBg = "rbxassetid://104395183685194"
+Art.SkinFace = { moon = "rbxassetid://111072281617147" } -- 顔アイコン（まる）
 Art.Skin = { moon = "rbxassetid://136850333484091", moong = "rbxassetid://86261200327125" }
 -- オーラショップの 絵
 Art.Aura = {

@@ -587,7 +587,7 @@ do
 	local StoryConfig = require(Shared.Config.StoryConfig)
 	local okS, whyS = true, ""
 	for _, c in StoryConfig.List do
-		if not JobConfig.get(c.Id) or #c.Stages ~= 7 then okS = false; whyS = c.Id end
+		if not JobConfig.get(StoryConfig.job(c.Id)) or #c.Stages ~= (c.Season and 5 or 7) then okS = false; whyS = c.Id end
 		for at, jid in c.Unlock do
 			local jc = JobConfig.get(jid)
 			if not jc or not jc.Locked or (at ~= 3 and at ~= 7) then okS = false; whyS = jid end
@@ -621,7 +621,7 @@ do
 			for i, st in c.Stages do
 				for _, fo in st.Foes do
 					local md = (fo :: any).Model
-					if (md ~= nil) ~= (i == 7) or (md and (used[md] or not BossConfig.get(md))) then bad ..= c.Id .. i .. " " end
+					if (md ~= nil) ~= (i == #c.Stages) or (md and (used[md] or not BossConfig.get(md))) then bad ..= c.Id .. i .. " " end
 					if md then
 						used[md] = true
 						if not BossConfig.byName(st.Lines[1].Who) or BossConfig.byName(st.Lines[1].Who).Id ~= md then bad ..= "who " .. md .. " " end
@@ -634,7 +634,7 @@ do
 		for _, bc in BossConfig.List do
 			local job = "rock"
 			for _, c in StoryConfig.List do
-				local fo: any = c.Stages[7].Foes[1]
+				local fo: any = c.Stages[#c.Stages].Foes[1]
 				if fo.Model == bc.Id then job = fo.Job end
 			end
 			local bot = botsB:create(job)
@@ -644,13 +644,17 @@ do
 			local want = Shared.StoryBossSets:FindFirstChild(bc.Id)
 			local got, neon = 0, nil
 			for _, d in mm:GetDescendants() do
-				if d:IsA("MeshPart") then got += 1; if d.Material == Enum.Material.Neon then neon = d end end
+				if d:IsA("MeshPart") then got += 1; if d.Material == Enum.Material.Neon and (not neon or d.Name ~= "Head_N") then neon = d end end
 			end
 			local s0 = ch:GetScale()
 			local a1 = Mutation.awaken(ch, true)
 			local s1, c1 = ch:GetScale(), neon and neon.Color:ToHex()
 			local a2 = Mutation.awaken(ch, true) -- 2回目は なにも しない
 			local a3 = Mutation.awaken(ch, false)
+			if bc.Id == "kyubi" then
+				local eye: any = mm:FindFirstChild("Head_N")
+				check("kyubi gold eyes come back, blue fire", eye and eye.Color:ToHex() == "ffc21f" and mm:GetAttribute("Fx") == "flame", eye and eye.Color:ToHex())
+			end
 			local left = ch:FindFirstChild("HA_AwakeAt", true) or ch:FindFirstChild("HA_AwakeLight", true)
 			check("story boss " .. bc.Id, want and got == #want:GetChildren() and math.abs(s0 - BossConfig.Scale) < 0.01 and a1 and not a2 and a3 and math.abs(s1 / s0 - BossConfig.AwakeScale) < 0.01 and c1 == bc.Awake and neon.Color:ToHex() == bc.Main and math.abs(ch:GetScale() - s0) < 0.01 and not left, table.concat({ tostring(got), tostring(s0), tostring(s1), tostring(c1), tostring(left) }, " "))
 			botsB:destroy(bot)
@@ -665,6 +669,16 @@ do
 		check("every mutant has a story and art", miss == "", miss)
 		local pl = StoryConfig.get("plant")
 		check("friend chapter needs the friend", not StoryConfig.canPlay(pl, {}) and StoryConfig.canPlay(pl, { plant = true }) and StoryConfig.canPlay(StoryConfig.get("beast"), {}) and not StoryConfig.canPlay(StoryConfig.get("galaxy"), {}))
+		-- シーズンの 章：期間の あいだ だれでも。おわったら とじる
+		local mo = StoryConfig.get("moon")
+		local jan, feb = os.time({ year = 2027, month = 1, day = 20, hour = 3 }), os.time({ year = 2027, month = 2, day = 3, hour = 3 })
+		check("moon chapter in season only", mo and StoryConfig.canPlay(mo, {}, jan) and not StoryConfig.canPlay(mo, { shadow = true }, feb) and StoryConfig.job("moon") == "shadow" and StoryConfig.job("beast") == "beast" and mo.Stages[5].Stage == "moon")
+		do
+			local ps = Instance.new("Folder")
+			local mst = require(Shared.Config.StageConfig).get("moon")
+			check("moon stage builds", mst and table.find(require(Shared.Config.StageConfig).List, mst) and require(game:GetService("ServerScriptService"):FindFirstChild("ThemeStages", true)).build(ps, Vector3.new(0, 60, 5000), mst, nil) and ps:FindFirstChild("Tile") and ps:FindFirstChild("FoxFire") and ps:FindFirstChild("Moon"), #ps:GetChildren())
+			ps:Destroy()
+		end
 		-- カギは かならず ほかの 章で 開く
 		local by = {}
 		for _, c in StoryConfig.List do for _, jid in c.Unlock do by[jid] = c end end

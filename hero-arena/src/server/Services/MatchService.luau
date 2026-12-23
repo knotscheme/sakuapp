@@ -234,6 +234,8 @@ function MatchService:start(players: { any }, opts: any?): Match?
 			f.face = foe.Model
 			if foe.Model then
 				f.meter = BossConfig.Meter
+				local bc = BossConfig.get(foe.Model)
+				f.evo = bc and bc.Fx or nil -- わざの 色
 			end
 		end
 		useBots = false

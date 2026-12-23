@@ -1201,7 +1201,7 @@ function UI:_buildRoomWindows()
 	for i, st in StageConfig.List do
 		local jc = st.Job and JobConfig.get(st.Job)
 		local bg = (Art.Bg :: any)[st.Theme]
-		card(i, st.Id, st.Name, bg, jc and jc.Color or GREY, (not bg and st.Job) and Art.Type[st.Job] or nil)
+		card(st.Id == "moon" and 1 or i + 1, st.Id, st.Name, bg, jc and jc.Color or GREY, (not bg and st.Job) and Art.Type[st.Job] or nil)
 	end
 	stageRefresh()
 	table.insert(self.createRefresh, stageRefresh)
@@ -2764,13 +2764,17 @@ local StoryConfig = require(Shared:WaitForChild("Config"):WaitForChild("StoryCon
 local SPEAKER_ALIAS = { ["マグネ"] = "magnet" }
 
 -- 話している 人の アイコン
+local function chapterIcon(id: string): string
+	local c = StoryConfig.get(id)
+	return c and c.Skin and Art.SkinFace[c.Skin] or Art.Type[StoryConfig.job(id)] or ""
+end
 local function speakerIcon(who: string, chapter: string): string
 	local boss = BossConfig.byName(who)
 	if boss then
 		return boss.Face
 	end
 	if who == "あなた" then
-		return Art.Type[chapter] or ""
+		return chapterIcon(chapter)
 	end
 	if string.find(who, "Dr", 1, true) then
 		return Art.Icon.bot
@@ -2804,13 +2808,13 @@ function UI:_buildStory()
 	self.storyTabList = tabs
 	self.storyTabs = {}
 	for i, c in StoryConfig.List do
-		local jc = JobConfig.get(c.Id)
-		local t = new("TextButton", { Size = UDim2.new(1, 0, 0, 80), Visible = not c.Gacha, BackgroundColor3 = jc and jc.Color:Lerp(Color3.new(0, 0, 0), 0.5) or PURPLE, Text = "", AutoButtonColor = true, LayoutOrder = i, ZIndex = 43 }, tabs)
+		local jc = JobConfig.get(StoryConfig.job(c.Id))
+		local t = new("TextButton", { Size = UDim2.new(1, 0, 0, 80), Visible = not c.Gacha, BackgroundColor3 = c.Season and rgb(30, 56, 118) or jc and jc.Color:Lerp(Color3.new(0, 0, 0), 0.5) or PURPLE, Text = "", AutoButtonColor = true, LayoutOrder = c.Season and 0 or i, ZIndex = 43 }, tabs)
 		corner(t, 12)
 		local st = stroke(t, 3)
-		local ti = image(t, Art.Type[c.Id] or "", { Size = UDim2.fromOffset(60, 60), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 6, 0.5, 0), ZIndex = 44 })
+		local ti = image(t, chapterIcon(c.Id), { Size = UDim2.fromOffset(60, 60), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 6, 0.5, 0), ZIndex = 44 })
 		label(t, { Size = UDim2.new(1, -76, 0, 30), Position = UDim2.fromOffset(70, 8), Text = c.Title, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 44 })
-		local prog = label(t, { Size = UDim2.new(1, -76, 0, 22), Position = UDim2.fromOffset(70, 38), Text = "クリア 0 / 7", Font = JP2, TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 44 })
+		local prog = label(t, { Size = UDim2.new(1, -76, 0, 22), Position = UDim2.fromOffset(70, 38), Text = "", Font = JP2, TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 44 })
 		-- 進みぐあいの バー
 		local bar = new("Frame", { Size = UDim2.new(1, -76, 0, 18), Position = UDim2.fromOffset(68, 59), ZIndex = 44 }, t)
 		local fill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = GREEN, BorderSizePixel = 0, ZIndex = 45 }, bar)
@@ -2825,13 +2829,17 @@ function UI:_buildStory()
 			self.storySel = nil
 			self:_showChapter(c.Id)
 		end)
-		if c.Gacha then
+		if c.Season then
+			-- シーズンの 章：左上に 小さな 札
+			local tg = label(t, { Name = "Limited", Size = UDim2.fromOffset(50, 20), Position = UDim2.fromOffset(4, 2), Text = "限定", BackgroundTransparency = 0, BackgroundColor3 = Style.RED, ZIndex = 46 })
+			corner(tg, 6)
+		elseif c.Gacha then
 			-- ガチャの 目玉キャラの 章
 			local star = label(t, { Size = UDim2.fromOffset(44, 20), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -4, 0, 4), Text = "★5", Font = EN, TextColor3 = YELLOW, Rotation = 8, ZIndex = 46 })
 			star.TextStrokeTransparency = 0
 		end
 		local lock = image(t, Art.UI.ic.lock, { Name = "Lock", Size = UDim2.fromOffset(30, 30), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 36, 0.5, 0), Visible = false, ZIndex = 46 })
-		self.storyTabs[c.Id] = { btn = t, stroke = st, prog = prog, fill = fill, bar = bar, img = ti, lock = lock, col = t.BackgroundColor3, gacha = c.Gacha }
+		self.storyTabs[c.Id] = { btn = t, stroke = st, prog = prog, fill = fill, bar = bar, img = ti, lock = lock, col = t.BackgroundColor3, gacha = c.Gacha or c.Season, max = #c.Stages }
 	end
 	-- 右：章の なまえ
 	local right = new("Frame", { Size = UDim2.new(1, -226, 1, -16), Position = UDim2.fromOffset(218, 8), BackgroundTransparency = 1, ZIndex = 42 }, body)
@@ -2990,9 +2998,9 @@ function UI:_storyTabState()
 		local open = self:_chapterOpen(id)
 		local d = self.storyProg[id] or 0
 		t.btn.Visible = open or not t.gacha
-		t.prog.Text = open and Lang.f("クリア %d / 7", d) or "仲間にすると遊べる"
+		t.prog.Text = open and Lang.f("クリア %d / %d", d, t.max) or "仲間にすると遊べる"
 		t.prog.TextColor3 = open and YELLOW or rgb(190, 180, 210)
-		t.fill.Size = UDim2.fromScale(d / 7, 1)
+		t.fill.Size = UDim2.fromScale(d / t.max, 1)
 		t.bar.Visible = open
 		t.lock.Visible = not open
 		t.img.ImageColor3 = open and Color3.new(1, 1, 1) or rgb(70, 62, 88)
@@ -3045,7 +3053,9 @@ function UI:_showChapter(id: string)
 		local jc = JobConfig.get(jid)
 		names[at] = jc and jc.Name or jid
 	end
-	if c.Gacha then
+	if c.Season then
+		self.storySub.Text = "期間限定！ 誰でも月影の忍で遊べる。クリアでダイヤとパスのポイント"
+	elseif c.Gacha then
 		local b = c.Bonus or {}
 		self.storySub.Text = Lang.f("★5キャラの特別ストーリー！ ステージ3と7で ダイヤ +%d / +%d", b[3] or 0, b[7] or 0)
 	elseif c.Own then
@@ -3054,9 +3064,18 @@ function UI:_showChapter(id: string)
 	else
 		self.storySub.Text = Lang.f("ステージ3で%s、ステージ7で%sが仲間になる！", names[3] or "?", names[7] or "?")
 	end
-	self.storyRail.Size = UDim2.fromScale(math.clamp(done / 6, 0, 1), 1)
+	local N = #c.Stages
+	self.storyRail.Size = UDim2.fromScale(math.clamp(done / (N - 1), 0, 1), 1)
 	for i = 1, 7 do
 		local n = self.storyNodes[i]
+		n.btn.Visible = i <= N
+		if i > N then
+			n.rw.Visible = false
+			continue
+		end
+		local x = 0.07 + (i - 1) * (0.86 / (N - 1))
+		n.btn.Position = UDim2.new(x, 0, 0, 40)
+		n.rw.Position = UDim2.new(x, 0, 0, 75)
 		local cleared = i <= done
 		local open = self:_stageOpen(c.Id, i)
 		n.pic.Image = Art.UI.part.node[cleared and 1 or (open and 2 or 3)]
@@ -3075,7 +3094,7 @@ function UI:_showChapter(id: string)
 			n.rwText.Text = "+" .. bonus
 		end
 	end
-	self:_selectStage(self.storySel or math.min(7, done + 1), true)
+	self:_selectStage(math.min(self.storySel or done + 1, N), true)
 end
 
 -- ステージを えらぶ（下の 情報を かえる）
@@ -3290,7 +3309,8 @@ function UI:storyResult(r: any)
 		new("UIStroke", { Thickness = 5, Color = INK }, head)
 		local sub = label(f, { Size = UDim2.new(1, -20, 0, 30), Position = UDim2.fromOffset(10, 82), Text = "", ZIndex = 77 })
 		local icon = image(f, "", { Size = UDim2.fromOffset(110, 110), Position = UDim2.fromOffset(30, 124), ZIndex = 77 })
-		local info = label(f, { Size = UDim2.new(1, -180, 0, 110), Position = UDim2.fromOffset(160, 124), Text = "", Font = JP2, TextScaled = false, TextSize = 26, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 77 })
+		local info = label(f, { Size = UDim2.new(1, -180, 0, 110), Position = UDim2.fromOffset(160, 124), Text = "", Font = JP2, TextScaled = true, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 77 })
+		new("UITextSizeConstraint", { MaxTextSize = 26 }, info)
 		local ok = button(f, "次へ", GREEN, { Size = UDim2.fromOffset(220, 56), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14), ZIndex = 78 })
 		self.storyRes = { root = f, scale = sc, head = head, sub = sub, icon = icon, info = info, ok = ok, bg = rbg }
 		f:GetPropertyChangedSignal("Visible"):Connect(function()
@@ -3324,8 +3344,14 @@ function UI:storyResult(r: any)
 		else
 			S.icon.Image = (r.diamonds or 0) > 0 and Art.Dia.one or Art.UI.ic.flag
 		end
+		if r.pass then
+			table.insert(lines, Lang.f("シーズンパスのポイント +%d", r.pass))
+		end
 		-- 最終ステージで 進化した すがたは お店で 手に入る
 		local prof = self.ctx.state.profile or {}
+		if c and c.Season and r.stage == #c.Stages and not (prof.Skins or {})[c.Skin] then
+			table.insert(lines, "月影の忍はシーズンパスで手に入る！")
+		end
 		if c and r.stage == #c.Stages and Mutation.hasEvo(r.chapter) and not (prof.OwnedEvo or {})[r.chapter] then
 			table.insert(lines, "進化アバターはショップで手に入る！")
 		end
@@ -3394,7 +3420,7 @@ function UI:transition(text: string?, hold: number?, chapter: string?)
 	T.char.Image = charArt or ""
 	T.char.ImageTransparency = 1
 	local chc = chapter and StoryConfig.get(chapter)
-	local cjc = chapter and JobConfig.get(chapter)
+	local cjc = chapter and JobConfig.get(StoryConfig.job(chapter))
 	T.chap.Text = chc and chc.Title or ""
 	T.chap.TextColor3 = cjc and cjc.Color or YELLOW
 	T.chap.TextTransparency = 1

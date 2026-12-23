@@ -1,9 +1,9 @@
 --!strict
--- ストーリー ステージ7 せんようの ボス（見た目は StoryBossSets）。わざと 強さは Job の まま。
+-- ストーリー 最終ステージ せんようの ボス（見た目は StoryBossSets）。わざと 強さは Job の まま。
 -- 奥義の あと しばらく 覚醒する：オーラ・色が かわる・すこし 大きく なる（強さは かわらない）
 local BossConfig = {}
 
-export type Boss = { Id: string, Name: string, Short: string, Main: string, Awake: string, Face: string, Float: boolean?, Quiet: boolean? }
+export type Boss = { Id: string, Name: string, Short: string, Main: string, Awake: string, Face: string, Float: boolean?, Quiet: boolean?, Fx: string? }
 
 BossConfig.Scale = 1.12 -- ふだんの 大きさ
 BossConfig.AwakeScale = 1.16 -- 覚醒中は さらに この ばい
@@ -26,7 +26,10 @@ BossConfig.List = {
 	b("nullomega", "ヌル・オメガ", "ヌル・オメガ", "ff2f3a", "9a5cff", "102618653867105"),
 	b("timebell", "時計塔の巨人タイムベル", "タイムベル", "7dffc0", "ff4a3c", "73157712595890"),
 	b("tsuchigumo", "大蜘蛛ツチグモ", "ツチグモ", "c86bff", "ffa02e", "95688000631544"),
+	b("kyubi", "九尾の黒狐", "九尾の黒狐", "4aa0ff", "ff3b2e", "82559752389849"),
 }
+-- Fx … わざの 色（進化アバターの テーマの 名前）。九尾は 青い 狐火
+BossConfig.List[#BossConfig.List].Fx = "flame"
 
 local byId: { [string]: Boss } = {}
 for _, x in BossConfig.List do

@@ -1405,7 +1405,10 @@ function Mutation.awaken(char: Model, on: boolean): boolean
 	local col, main = Color3.fromHex(cfg.Awake), Color3.fromHex(cfg.Main)
 	for _, d in m:GetChildren() do
 		if d:IsA("MeshPart") and d.Material == Enum.Material.Neon then
-			d.Color = on and col or main
+			if on then
+				d:SetAttribute("Base", d.Color) -- 九尾の 目の ように ちがう 色の ところも もとに もどせる ように
+			end
+			d.Color = on and col or d:GetAttribute("Base") or main
 		end
 	end
 	for _, d in char:GetDescendants() do

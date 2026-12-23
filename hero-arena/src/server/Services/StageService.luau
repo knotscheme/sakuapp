@@ -301,6 +301,10 @@ end
 
 -- ストーリーの 扉（金わくの 門。看板は ストーリーの 絵が じゅんばんに かわる）
 local STORY_ART = { "beast", "flame", "magnet", "plant", "rock", "ice", "volt", "slime", "wind", "galaxy", "shadow", "chrono", "oni" }
+local StoryConfig = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("StoryConfig"))
+if StoryConfig.canPlay(StoryConfig.get("moon"), {}) then
+	table.insert(STORY_ART, 1, "moon") -- シーズンの 章は さいしょに 出す
+end
 local function storyGate(f: Folder, base: Vector3)
 	local m = Instance.new("Model")
 	m.Name = "StoryGate"

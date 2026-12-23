@@ -216,6 +216,10 @@ function BotService:dress(bot: Bot, id: string)
 	end
 	rig.Name = "BOSS_" .. cfg.Id
 	Mutation.apply(rig, bot.job, true, cfg.Id)
+	local mu = rig:FindFirstChild("Mutation")
+	if mu then
+		mu:SetAttribute("Fx", cfg.Fx)
+	end
 	pcall(rig.ScaleTo, rig, BossConfig.Scale)
 	for _, d in rig:GetDescendants() do
 		if d:IsA("BasePart") then

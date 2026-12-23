@@ -3,7 +3,7 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 d, name, png = sys.argv[1:4]; bpy.ops.wm.open_mainfile(filepath=f'{d}/{name}.blend'); sc = bpy.context.scene
-Z, W = {'bastion': (1.55, 3.4), 'tesla': (1.75, 3.6), 'tempest': (1.6, 3.2), 'rotwood': (1.9, 4.0), 'scrapking': (1.65, 2.9), 'meltdown': (1.6, 3.4), 'rapidzero': (1.55, 2.6), 'mistral': (1.6, 3.6), 'astral': (1.8, 3.5), 'eclipse': (1.9, 3.7), 'nullomega': (1.75, 3.4), 'timebell': (1.95, 3.1), 'tsuchigumo': (1.7, 3.2)}[name]
+Z, W = {'bastion': (1.55, 3.4), 'tesla': (1.75, 3.6), 'tempest': (1.6, 3.2), 'rotwood': (1.9, 4.0), 'scrapking': (1.65, 2.9), 'meltdown': (1.6, 3.4), 'rapidzero': (1.55, 2.6), 'mistral': (1.6, 3.6), 'astral': (1.8, 3.5), 'eclipse': (1.9, 3.7), 'nullomega': (1.75, 3.4), 'timebell': (1.95, 3.1), 'tsuchigumo': (1.7, 3.2), 'kyubi': (1.75, 3.5)}[name]
 sc.render.engine = 'CYCLES'; sc.cycles.samples = 24; sc.cycles.use_denoising = True; sc.render.threads_mode = 'FIXED'; sc.render.threads = 1; sc.cycles.max_bounces = 3
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.5, .55, .7, 1); w.node_tree.nodes['Background'].inputs[1].default_value = 1.6
 def sun(rot, e, c):

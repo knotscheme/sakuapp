@@ -241,3 +241,19 @@ ctx.state.profile.Number = "clock"
 ctx.state.profile.OwnedAuras = { none = true, chrono = true, oni = true }
 ui:openShop()
 for _, d in ui.shopWin:GetDescendants() do if d:IsA("ScrollingFrame") then d.CanvasPosition = Vector2.new(0, 420) end end
+--@storymoon
+ui:openStory()
+ui:setStory({ beast = 7, moon = 2 }, {}, {})
+ui:_showChapter("moon")
+--@storymoontalk
+local C = require(game:GetService("ReplicatedStorage").Shared.Config.StoryConfig).get("moon")
+ui:talkShow("moon", nil, C.Stages[5].Lines, true)
+ui:_talkNext()
+--@storymoonres
+ui.talk.root.Visible = false
+ui:storyResult({ chapter = "moon", stage = 5, won = true, first = true, diamonds = 17, pass = 60 })
+ui.storyRes.root.Parent = ui.storyWin.Parent
+task.wait(0.5)
+--@createmoon
+ui.storyRes.root.Visible = false
+ui:open(ui.createWin)

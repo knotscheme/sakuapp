@@ -26,7 +26,7 @@ local BOSS = RaidConfig.get(JOB)
 local SB = require(Shared.Config.BossConfig).get(JOB)
 if SB then
 	for _, c in require(Shared.Config.StoryConfig).List do
-		local fo: any = c.Stages[7].Foes[1]
+		local fo: any = c.Stages[#c.Stages].Foes[1]
 		if fo.Model == SB.Id then JOB = fo.Job end
 	end
 end
@@ -49,6 +49,7 @@ local function mk(job, x, f, y)
 		r:PivotTo(CFrame.lookAt(O + Vector3.new(-5, h2, 0), O + Vector3.new(0, h2, 0)))
 	elseif job and SB then
 		Mutation.apply(r, JOB, true, SB.Id)
+		r.Mutation:SetAttribute("Fx", SB.Fx)
 		r:ScaleTo(require(Shared.Config.BossConfig).Scale)
 		local h2 = r.Humanoid.HipHeight + r.HumanoidRootPart.Size.Y / 2
 		r:PivotTo(CFrame.lookAt(O + Vector3.new(x, h2, 0), O + Vector3.new(x + f, h2, 0)))

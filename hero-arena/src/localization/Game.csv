@@ -206,6 +206,8 @@ Boş"
 ,…その勢い、気に入った。糸は氷の滝へ続いている,,,…I like your spirit. The threads lead to the frozen falls.,,,,,,,,,,,
 ,…助かった。いいにおいだ。この森は いっしょに守ろう,,,…You saved me. It smells nice. Let's protect this forest together.,,,,,,,,,,,
 ,…助かった。ヌルの好きにはさせん。力を貸そう,,,…You saved me. Null won't have his way. I'll lend you my strength.,,,,,,,,,,,
+,…夜空から満月が消えた。このにおい、黒狐の一族か。,,,…The full moon vanished from the sky. This scent… the black fox clan.,,,,,,,,,,,
+,…目がさめた。すまない。満月は城のてっぺんだ、急げ,,,"…I'm awake now. Sorry. The moon is at the top of the castle, hurry",,,,,,,,,,,
 ,…静かな風が戻った。ありがとう。わたしも仲間よ,,,…The calm breeze is back. Thank you. I'm on your team now.,,,,,,,,,,,
 ,① 「すぐ遊ぶ」や部屋で対戦 → コインとランクポイント,,,① Battle via Quick Play or rooms → coins and rank points,,,,,,,,,,,
 ,② ストーリーで新しいミュータントを仲間に,,,② Unlock new mutants in Story,,,,,,,,,,,
@@ -304,6 +306,7 @@ Boş"
 ,おれが最速だ。命令なんか待ってられない！,,,I'm the fastest. I can't wait around for orders!,,,,,,,,,,,
 ,おれのかわりは おれだけだ。,,,No one can replace me.,,,,,,,,,,,
 ,おれのツメは風より速い！,,,My claws are faster than the wind!,,,,,,,,,,,
+,おれは、おまえだ。月のない夜に、忍はいらない。,,,I am you. A moonless night has no need for a ninja.,,,,,,,,,,,
 ,おれはもう門番じゃない。仲間を守る岩だ！,,,I'm no gatekeeper now. I'm the rock that protects my friends!,,,,,,,,,,,
 ,おれは門番。ずっとここを守ってきた…何のために？,,,I am the gatekeeper. I've always guarded this place… but why?,,,,,,,,,,,
 ,お住まいの地域では使えない機能です,,,Not available in your region,No disponible en tu región,Indisponível na sua região,Tidak tersedia di wilayahmu,거주 지역에서 사용할 수 없습니다,你所在的地區無法使用此功能,你所在的地区无法使用此功能,ใช้ไม่ได้ในพื้นที่ของคุณ,Indisponible dans ta région,In deiner Region nicht verfügbar,Недоступно в вашем регионе,Bölgende kullanılamaz
@@ -354,6 +357,7 @@ Retour au hall","Diese Stufe zählt nicht als geschafft.
 Zurück in die Lobby","Этап не будет пройден.
 Вернёшься в лобби","Bu aşama geçilmiş sayılmaz.
 Lobiye dönersin"
+,この上が天守…月の光がもれている。,,,The keep is just above… moonlight is spilling out.,,,,,,,,,,,
 ,この先はヌル研究所の本部だ。ふき飛ばしてやる！,,,Null Lab HQ is ahead. I'll blow you away!,,,,,,,,,,,
 ,この力…にげるなら今だ！,,,This power… now's my chance to escape!,,,,,,,,,,,
 ,この力なら どこへでも飛んでいける！,,,"With this power, I can fly anywhere!",,,,,,,,,,,
@@ -440,6 +444,7 @@ Lobiye dönersin"
 ,にじの軌跡,,,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail
 ,ぬける,,,Leave,Salir,Sair,Keluar,나가기,離開,离开,ออก,Quitter,Verlassen,Выйти,Çık
 ,ぬすまれた大太鼓,,,The Stolen Great Drum,,,,,,,,,,,
+,ぬすまれた満月,,,The Stolen Moon,La luna robada,A lua roubada,Bulan yang Dicuri,도둑맞은 보름달,被偷走的滿月,被偷走的满月,จันทร์ที่ถูกขโมย,La lune volée,Der gestohlene Mond,Украденная луна,Çalınan Ay
 ,ぬるぬるタンク,,,Slime Tank,,,,,,,,,,,
 ,ぬるぬる回路,,,The Slimy Circuit,,,,,,,,,,,
 ,ぬれた地下道,,,The Soggy Tunnel,,,,,,,,,,,
@@ -483,6 +488,7 @@ Lobiye dönersin"
 ,まっくらな回ろう,,,Pitch-Dark Corridor,,,,,,,,,,,
 ,まとめて受け取る,,,Claim all,Recibir todo,Receber tudo,Ambil semua,모두 받기,全部領取,全部领取,รับทั้งหมด,Tout prendre,Alles abholen,Забрать всё,Hepsini al
 ,まとめて燃やしてやる！,,,I'll burn you both!,,,,,,,,,,,
+,まぼろしの竹林,,,Bamboo Grove of Illusions,Bambudal de ilusiones,Bambuzal das ilusões,Hutan Bambu Ilusi,환상의 대숲,幻影竹林,幻影竹林,ป่าไผ่มายา,Bambouseraie des illusions,Bambushain der Trugbilder,Бамбуковая роща иллюзий,Yanılsama Bambuluğu
 ,みんなが「準備OK」になるまで待ってね,,,"Wait until everyone is ""Ready""",,,,,,,,,,,
 ,みんなの「準備OK」を待っています（あと%d人）,,,Waiting for everyone to be Ready (%d left),Esperando a que todos estén listos (faltan %d),Esperando todos ficarem prontos (faltam %d),Menunggu semua siap (sisa %d),모두의 준비를 기다리는 중 (남은 %d명),等大家「準備OK」（還有%d人）,等大家“准备OK”（还有%d人）,รอทุกคนพร้อม (เหลือ %d คน),On attend que tous soient prêts (encore %d),"Warte, bis alle bereit sind (noch %d)","Ждём, пока все будут готовы (ещё %d)",Herkesin hazır olması bekleniyor (%d kaldı)
 ,みんなのコイン,,,Team coins,Monedas del equipo,Moedas da equipe,Koin tim,모두의 코인,大家的金幣,大家的金币,เหรียญของทีม,Pièces de l'équipe,Team-Münzen,Монеты команды,Takım altını
@@ -509,6 +515,7 @@ Lobiye dönersin"
 ,やり直す,,,Reset,Reiniciar,Reiniciar,Ulang,다시 하기,重來,重来,เริ่มใหม่,Recommencer,Neustart,Заново,Sıfırla
 ,ゆかがぬるぬるしている…？,,,The floor is slimy…?,,,,,,,,,,,
 ,ゆれるトンネル,,,The Shaking Tunnel,,,,,,,,,,,
+,ようこそ、白い狐よ。この満月をのみこめば、夜は永遠にわらわのもの。,,,"Welcome, white fox. Once I swallow this moon, the night is mine forever.",,,,,,,,,,,
 ,よくやった、バスティオン。その実験体もつぶせ！,,,"Well done, Bastion. Crush that test subject too!",,,,,,,,,,,
 ,よく来たな、No.0。ギャラクシーの星の力で わたしは完成した！,,,"Welcome, No.0. With Galaxy's star power, I am complete!",,,,,,,,,,,
 ,よゆう,,,Too easy,,,,,,,,,,,
@@ -605,6 +612,7 @@ Lobiye dönersin"
 ,クエスト,,,Quests,Misiones,Missões,Misi,퀘스트,任務,任务,เควส,Quêtes,Quests,Задания,Görevler
 ,ククク…太鼓の音にさそわれて、うまそうな鬼がかかったねぇ。,,,"Heh heh heh… Lured by the drum, a tasty oni has stepped into my web.",,,,,,,,,,,
 ,クラシック,,,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic
+,クリア %d / %d,,,Clear %d / %d,Superado %d / %d,Concluído %d / %d,Selesai %d / %d,클리어 %d / %d,通關 %d / %d,通关 %d / %d,ผ่าน %d / %d,Terminé %d / %d,Geschafft %d / %d,Пройдено %d / %d,Tamam %d / %d
 ,クリア %d / 7,,,Cleared %d / 7,Completado %d / 7,Concluído %d / 7,Selesai %d / 7,클리어 %d / 7,通關 %d / 7,通关 %d / 7,ผ่าน %d / 7,Terminé %d / 7,Geschafft %d / 7,Пройдено %d / 7,Bitti %d / 7
 ,クリア 0 / 7,,,Cleared 0 / 7,,,,,,,,,,,
 ,クリアで%sが仲間に！,,,Clear it and %s joins you!,¡Gana y %s se une!,Vença e %s entra no time!,Menang dan %s bergabung!,클리어하면 %s 합류!,通關後%s成為夥伴！,通关后%s成为伙伴！,ผ่านด่านแล้ว %s จะมาเป็นพวก!,Gagne et %s te rejoint !,Gewinne und %s kommt dazu!,Пройдите — и %s присоединится!,"Kazan, %s katılsın!"
@@ -628,6 +636,7 @@ Lobiye dönersin"
 ,グラビティ・クラッシュ,,,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush
 ,グラビティ・コア,,,Gravity Core,Núcleo Gravitatorio,Núcleo Gravitacional,Inti Gravitasi,그래비티 코어,重力核心,重力核心,แกนแรงโน้มถ่วง,Noyau de Gravité,Gravitationskern,Ядро Гравитации,Yerçekimi Çekirdeği
 ,グランド パンチ,,,Ground Punch,Ground Punch,Ground Punch,Ground Punch,Ground Punch,Ground Punch,Ground Punch,Ground Punch,Ground Punch,Ground Punch,Ground Punch,Ground Punch
+,グルル…九尾さまの命令だ。ここから先へは行かせない！,,,Grrr… The Nine-Tails gave the order. You go no further!,,,,,,,,,,,
 ,グレイシャー,,,Glacier,Glacier,Glacier,Glacier,Glacier,Glacier,Glacier,Glacier,Glacier,Glacier,Glacier,Glacier
 ,ゲージ0でブレイク！奥義はガードできない,,,Gauge at 0 = Guard Break! Ultimates can't be guarded,,,,,,,,,,,
 ,"ゲージがMAXで奥義ボタンが光る！
@@ -674,6 +683,7 @@ Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,シャドウ ステップ,,,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step
 ,シャドウ フレイム,,,Shadow Flame,Shadow Flame,Shadow Flame,Shadow Flame,Shadow Flame,Shadow Flame,Shadow Flame,Shadow Flame,Shadow Flame,Shadow Flame,Shadow Flame,Shadow Flame
 ,シャドウ「…いい光だ。ヌルを止めるまで、となりで見ていてやる」,,,"Shadow: ""…Good light. I'll stay by your side until we stop Null.""",,,,,,,,,,,
+,シャドウ「…目がさめた。すまない。満月は城のてっぺんだ、急げ」,,,"Shadow: ""…I'm awake now. Sorry. The moon is at the top of the castle, hurry""",,,,,,,,,,,
 ,シャドウの達人,,,Shadow Expert,,,,,,,,,,,
 ,シャドウマスター,,,Shadow Master,,,,,,,,,,,
 ,シャドウ使い,,,Shadow User,,,,,,,,,,,
@@ -687,6 +697,7 @@ Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,シーズンパス,,,Season Pass,Pase de temporada,Passe de temporada,Season Pass,시즌 패스,賽季通行證,赛季通行证,ซีซันพาส,Passe de saison,Saisonpass,Сезонный пропуск,Sezon Bileti
 ,シーズンパスが Lv.%d に上がった！,,,Season Pass is now Lv.%d!,¡Pase de temporada: Lv.%d!,Passe de temporada: Lv.%d!,Season Pass naik ke Lv.%d!,시즌 패스가 Lv.%d로 올랐다!,賽季通行證升到 Lv.%d！,赛季通行证升到 Lv.%d！,ซีซันพาสขึ้นเป็น Lv.%d!,Passe de saison : Lv.%d !,Saisonpass jetzt Lv.%d!,Сезонный пропуск: Lv.%d!,Sezon Bileti artık Lv.%d!
 ,シーズンパスのLv.30でもらえます,,,Reach Season Pass Lv.30 to get it,Se consigue en Lv.30 del pase,Obtido no Lv.30 do passe,Didapat di Season Pass Lv.30,시즌 패스 Lv.30에서 받을 수 있어요,賽季通行證達到Lv.30即可獲得,赛季通行证达到Lv.30即可获得,ได้รับเมื่อซีซันพาสถึง Lv.30,À obtenir au Lv.30 du passe,Gibt es auf Lv.30 des Saisonpasses,Даётся на Lv.30 сезонного пропуска,Sezon Bileti Lv.30'da verilir
+,シーズンパスのポイント +%d,,,Season Pass points +%d,Puntos del pase +%d,Pontos do passe +%d,Poin Season Pass +%d,시즌 패스 포인트 +%d,賽季通行證點數 +%d,赛季通行证点数 +%d,แต้มซีซันพาส +%d,Points du passe +%d,Saisonpass-Punkte +%d,Очки сезонного пропуска +%d,Sezon Bileti puanı +%d
 ,シーズンパスをダイヤ%dで買いますか？,,,Buy the Season Pass for %d diamonds?,¿Comprar el pase de temporada por %d diamantes?,Comprar o passe de temporada por %d diamantes?,Beli Season Pass seharga %d berlian?,시즌 패스를 다이아 %d개로 살까요?,要用%d鑽石購買賽季通行證嗎？,要用%d钻石购买赛季通行证吗？,ซื้อซีซันพาสด้วย %d เพชรไหม?,Acheter le passe de saison pour %d diamants ?,Saisonpass für %d Diamanten kaufen?,Купить сезонный пропуск за %d алмазов?,Sezon Bileti %d elmasa alınsın mı?
 ,シーズンパスを見る,,,See Season Pass,Ver el pase,Ver o passe,Lihat Season Pass,시즌 패스 보기,查看賽季通行證,查看赛季通行证,ดูซีซันพาส,Voir le passe,Saisonpass ansehen,К сезонному пропуску,Sezon Biletini gör
 ,シーズンパスを買うとすぐに使えます,,,Buy the Season Pass to use it right away,Compra el pase y úsalo al instante,Compre o passe e use na hora,Beli Season Pass dan langsung pakai,시즌 패스를 사면 바로 쓸 수 있어요,購買賽季通行證後即可使用,购买赛季通行证后即可使用,ซื้อซีซันพาสแล้วใช้ได้ทันที,Achète le passe pour l'utiliser tout de suite,Mit dem Saisonpass sofort nutzbar,Доступен сразу после покупки пропуска,"Sezon Biletini al, hemen kullan"
@@ -1019,6 +1030,9 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,下の「準備OK！」を押してね,,,"Press ""Ready!"" below",Pulsa «¡Listo!» abajo,"Toque em ""Pronto!"" abaixo","Tekan ""Siap!"" di bawah",아래의 '준비 OK!'를 눌러요,請按下面的「準備OK！」,请按下面的“准备OK！”,"กด ""พร้อม!"" ด้านล่าง",Appuie sur « Prêt ! » en bas,Drück unten auf „Bereit!“,Нажми «Готов!» внизу,"Aşağıdaki ""Hazır!""a bas"
 ,下を長おしして、ガード！,,,Hold down to guard!,¡Mantén abajo para cubrirte!,Segure para baixo para defender!,Tahan bawah untuk bertahan!,아래를 길게 눌러 가드!,長按下進行防禦！,长按下进行防御！,กดลงค้างเพื่อป้องกัน!,Maintiens bas pour te protéger !,Halte unten zum Blocken!,Удерживай вниз для защиты!,Korunmak için aşağıyı basılı tut!
 ,与えたダメージ,,,Damage dealt,Daño infligido,Dano causado,Kerusakan diberikan,입힌 피해,造成傷害,造成伤害,ดาเมจที่ทำได้,Dégâts infligés,Verursachter Schaden,Нанесённый урон,Verilen hasar
+,九尾さまは月の力で千年の眠りからさめた。もうおそい！,,,The moon's power woke the Nine-Tails from a thousand-year sleep. You're too late!,,,,,,,,,,,
+,九尾の黒狐,,,Nine-Tailed Black Fox,Zorro negro de nueve colas,Raposa negra de nove caudas,Rubah Hitam Ekor Sembilan,구미호 흑여우,九尾黑狐,九尾黑狐,จิ้งจอกดำเก้าหาง,Renard noir à neuf queues,Neunschwänziger Schwarzfuchs,Девятихвостая чёрная лиса,Dokuz Kuyruklu Kara Tilki
+,二人がかりか。では、こちらも本気の刀をぬこう。,,,Two against one? Then I'll draw my blade in earnest.,,,,,,,,,,,
 ,二人がかりでおさえこめ！,,,Hold it down together!,,,,,,,,,,,
 ,二人でかかれ！ 実験体を取り返すのだ！,,,Get them together! Bring back the subject!,,,,,,,,,,,
 ,二人でも負けない！,,,Even two of you won't beat me!,,,,,,,,,,,
@@ -1316,7 +1330,9 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,最高ランク！,,,Top rank!,,,,,,,,,,,
 ,最高レベル！,,,Max level!,¡Nivel máximo!,Nível máximo!,Level maksimal!,최고 레벨!,最高等級！,最高等级！,เลเวลสูงสุด!,Niveau max !,Höchststufe!,Макс. уровень!,En yüksek seviye!
 ,月が光をのみこむ。シャドウも もう わたしの影の中だ。,,,The moon swallows the light. Shadow is already inside my darkness.,,,,,,,,,,,
+,月のない夜,,,A Moonless Night,Noche sin luna,Noite sem lua,Malam Tanpa Bulan,달 없는 밤,無月之夜,无月之夜,คืนไร้จันทร์,Nuit sans lune,Mondlose Nacht,Безлунная ночь,Aysız Gece
 ,月のバッジ,,,Moon Badge,Insignia lunar,Emblema lunar,Lencana Bulan,달 배지,月亮徽章,月亮徽章,เหรียญพระจันทร์,Badge lunaire,Mond-Abzeichen,Лунный значок,Ay Rozeti
+,月はみんなの夜道を照らす光だ。返してもらうぞ、九尾！,,,"The moon lights the way home for everyone. I'm taking it back, Nine-Tails!",,,,,,,,,,,
 ,月を断つ者,,,Moon Cleaver,Cortalunas,Corta-luas,Pembelah Bulan,달을 베는 자,斬月者,斩月者,ผู้ผ่าจันทร์,Tranche-lune,Mondspalter,Рассекающий луну,Ayı Kesen
 ,月下の森王,,,Moonlit Forest King,Rey del Bosque Lunar,Rei da Floresta ao Luar,Raja Hutan Rembulan,달빛 숲의 왕,月下森王,月下森王,ราชาแห่งป่าจันทรา,Roi de la Forêt Lunaire,König des Mondwaldes,Король Лунного Леса,Ay Işığı Orman Kralı
 ,月光,,,Moonlight,Luz de luna,Luar,Cahaya Bulan,달빛,月光,月光,แสงจันทร์,Clair de lune,Mondlicht,Лунный свет,Ay Işığı
@@ -1324,10 +1340,13 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,月夜の森,,,Moonlit Forest,Bosque a la luz de la luna,Floresta enluarada,Hutan Terang Bulan,달밤의 숲,月夜森林,月夜森林,ป่าคืนจันทร์,Forêt au clair de lune,Mondscheinwald,Лунный лес,Ay Işığı Ormanı
 ,月影,,,Moonshade,Sombra lunar,Sombra lunar,Bayang Bulan,월영,月影,月影,เงาจันทร์,Ombre lunaire,Mondschatten,Тень луны,Ay Gölgesi
 ,月影の忍,,,Moonshade Ninja,Ninja de sombra lunar,Ninja da sombra lunar,Ninja Bayang Bulan,월영의 닌자,月影之忍,月影之忍,นินจาเงาจันทร์,Ninja d'ombre lunaire,Mondschatten-Ninja,Ниндзя лунной тени,Ay Gölgesi Ninjası
+,月影の忍はシーズンパスで手に入る！,,,Get the Moonshade Ninja in the Season Pass!,¡Consigue al ninja de sombra lunar en el pase!,Consiga o ninja da sombra lunar no passe!,Dapatkan Ninja Bayang Bulan di Season Pass!,월영의 닌자는 시즌 패스에서 얻을 수 있어요!,月影之忍可從賽季通行證獲得！,月影之忍可从赛季通行证获得！,รับนินจาเงาจันทร์ได้ในซีซันพาส!,Le ninja d'ombre lunaire est dans le passe !,Den Mondschatten-Ninja gibt es im Saisonpass!,Ниндзя лунной тени — в сезонном пропуске!,Ay Gölgesi Ninjası Sezon Biletinde!
 ,月影の忍・黒金,,,Moonshade Ninja: Black Gold,Ninja de sombra lunar: oro negro,Ninja da sombra lunar: ouro negro,Ninja Bayang Bulan: Emas Hitam,월영의 닌자·흑금,月影之忍・黑金,月影之忍・黑金,นินจาเงาจันทร์ ดำทอง,Ninja d'ombre lunaire : or noir,Mondschatten-Ninja: Schwarzgold,Ниндзя лунной тени: чёрное золото,Ay Gölgesi Ninjası: Siyah Altın
+,月影の章,,,Moonshade Chapter,Capítulo Sombra lunar,Capítulo Sombra lunar,Bab Bayang Bulan,월영의 장,月影之章,月影之章,บทเงาจันทร์,Chapitre Ombre lunaire,Mondschatten-Kapitel,Глава лунной тени,Ay Gölgesi Bölümü
 ,月輪の双刀,,,Moon Ring Blades,Espadas del anillo lunar,Espadas do anel lunar,Pedang Kembar Cincin Bulan,월륜의 쌍도,月輪雙刀,月轮双刀,ดาบคู่วงจันทร์,Lames de l'anneau lunaire,Mondring-Klingen,Парные клинки лунного кольца,Ay Halkası Kılıçları
 ,月食の騎士エクリプス,,,Eclipse Knight,Eclipse Knight,Eclipse Knight,Eclipse Knight,Eclipse Knight,Eclipse Knight,Eclipse Knight,Eclipse Knight,Eclipse Knight,Eclipse Knight,Eclipse Knight,Eclipse Knight
 ,月食は いつか終わる。シャドウを返してもらう！,,,Every eclipse ends. I'm taking Shadow back!,,,,,,,,,,,
+,期間限定！ 誰でも月影の忍で遊べる。クリアでダイヤとパスのポイント,,,Limited time! Everyone plays as the Moonshade Ninja. Clear for diamonds and pass points,¡Tiempo limitado! Todos juegan como el ninja de sombra lunar. Gana diamantes y puntos del pase,Tempo limitado! Todos jogam como o ninja da sombra lunar. Ganhe diamantes e pontos do passe,Waktu terbatas! Semua bisa main sebagai Ninja Bayang Bulan. Dapat berlian dan poin pass,기간 한정! 누구나 월영의 닌자로 플레이. 클리어하면 다이아와 패스 포인트,期間限定！人人都能用月影之忍遊玩。通關可得鑽石和通行證點數,限时开放！人人都能用月影之忍游玩。通关可得钻石和通行证点数,เวลาจำกัด! ทุกคนเล่นเป็นนินจาเงาจันทร์ได้ ผ่านแล้วได้เพชรและแต้มพาส,Durée limitée ! Tout le monde joue le ninja d'ombre lunaire. Diamants et points du passe à gagner,Zeitlich begrenzt! Alle spielen als Mondschatten-Ninja. Diamanten und Pass-Punkte winken,Ограниченное время! Каждый играет за ниндзя лунной тени. Награда: алмазы и очки пропуска,Sınırlı süre! Herkes Ay Gölgesi Ninjası ile oynar. Elmas ve bilet puanı kazan
 ,未確認の変異体を検知！,,,Unknown mutant detected!,,,,,,,,,,,
 ,本部の前に大きな石の門番がいる…,,,A huge stone gatekeeper stands before HQ…,,,,,,,,,,,
 ,朽ち木の主ロットウッド,,,"Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay"
@@ -1366,6 +1385,8 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,深紅の死神,,,Crimson Reaper,Segador Carmesí,Ceifador Carmesim,Reaper Merah Tua,진홍의 사신,深紅死神,深红死神,ยมทูตสีเลือด,Faucheur Écarlate,Purpurner Sensenmann,Багровый Жнец,Kızıl Azrail
 ,満員,,,Full,,,,,,,,,,,
 ,満員！,,,Full!,,,,,,,,,,,
+,満月が空へもどっていく。…きれいな夜だ。,,,The full moon returns to the sky. …What a beautiful night.,,,,,,,,,,,
+,満月の天守,,,Full Moon Keep,Torre de luna llena,Torre da lua cheia,Menara Purnama,보름달의 천수각,滿月天守,满月天守,ปราสาทจันทร์เต็มดวง,Donjon de la pleine lune,Vollmond-Turm,Башня полной луны,Dolunay Kulesi
 ,準備OK,,,Ready,Listo,Pronto,Siap,준비 OK,準備OK,准备OK,พร้อม,Prêt,Bereit,Готов,Hazır
 ,準備OK！,,,Ready!,¡Listo!,Pronto!,Siap!,준비 완료!,準備OK！,准备OK！,พร้อม!,Prêt !,Bereit!,Готов!,Hazır!
 ,準備やめる,,,Not ready,No listo,Não pronto,Batal siap,준비 취소,取消準備,取消准备,ยกเลิกพร้อม,Pas prêt,Nicht bereit,Не готов,Hazır değil
@@ -1374,6 +1395,8 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,溶岩の火山,,,Lava Volcano,Volcán de lava,Vulcão de lava,Gunung Lava,용암 화산,熔岩火山,熔岩火山,ภูเขาไฟลาวา,Volcan de lave,Lavavulkan,Лавовый вулкан,Lav Volkanı
 ,溶鉱炉メルトダウン,,,Furnace Meltdown,Furnace Meltdown,Furnace Meltdown,Furnace Meltdown,Furnace Meltdown,Furnace Meltdown,Furnace Meltdown,Furnace Meltdown,Furnace Meltdown,Furnace Meltdown,Furnace Meltdown,Furnace Meltdown
 ,滝のうらに 山ほどの糸だ。こいつは でかい。,,,There's a mountain of thread behind the falls. This thing is huge.,,,,,,,,,,,
+,火は明るいほど、影をくっきり見せてくれる。,,,"The brighter the fire, the sharper the shadow.",,,,,,,,,,,
+,火は竹林の奥へ続いている。わなだろうな。…行くか。,,,"The flames lead into the bamboo grove. A trap, no doubt. …Let's go.",,,,,,,,,,,
 ,火炎キック,,,Blaze Kick,Blaze Kick,Blaze Kick,Blaze Kick,Blaze Kick,Blaze Kick,Blaze Kick,Blaze Kick,Blaze Kick,Blaze Kick,Blaze Kick,Blaze Kick
 ,火花の屋上,,,Sparking Rooftop,,,,,,,,,,,
 ,炎と氷のコンビだ。のがれられまい！,,,A fire and ice combo. You can't escape!,,,,,,,,,,,
@@ -1393,7 +1416,9 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,熱い風,,,The Hot Wind,,,,,,,,,,,
 ,燃える坂道,,,The Burning Slope,,,,,,,,,,,
 ,燃える実験室,,,Burning Lab,,,,,,,,,,,
+,狐の化かしか。ならば自分をこえていくだけだ。,,,"A fox's trick, then. I'll simply surpass myself.",,,,,,,,,,,
 ,狐の目,,,Fox Eye,Ojo de zorro,Olho de raposa,Mata Rubah,여우의 눈,狐之眼,狐之眼,ตาจิ้งจอก,Œil de renard,Fuchsauge,Лисий глаз,Tilki Gözü
+,狐火の山道,,,Foxfire Mountain Path,Senda del fuego de zorro,Trilha do fogo de raposa,Jalan Gunung Api Rubah,여우불 산길,狐火山道,狐火山道,ทางเขาไฟจิ้งจอก,Sentier des feux follets,Fuchsfeuer-Bergpfad,Тропа лисьих огней,Tilki Ateşi Dağ Yolu
 ,町じゅうの時計が止まっている。…動けるのは わたしだけか。,,,Every clock in town has stopped. …Am I the only one who can move?,,,,,,,,,,,
 ,町に明かりが戻った！ …ん？ なにか走ってくる！,,,The town lights are back! …Huh? Something's racing this way!,,,,,,,,,,,
 ,町の明かりがきれい…もっと高い所へ。,,,The city lights are lovely… let's go higher.,,,,,,,,,,,
@@ -1405,6 +1430,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,白銀の獣王,,,Silver Beast King,Rey Bestia Plateado,Rei Fera Prateado,Raja Buas Perak,백은의 수왕,白銀獸王,白银兽王,ราชันอสูรเงิน,Roi Bête d'Argent,Silberner Bestienkönig,Серебряный Король Зверей,Gümüş Canavar Kral
 ,白銀の装甲と金のたてがみ。奥義で巨大な銀の狼が現れる,,,Silver armor and a golden mane. The ultimate calls a giant silver wolf,Armadura plateada y melena dorada. La definitiva invoca un lobo plateado gigante,Armadura prateada e juba dourada. A suprema chama um lobo prateado gigante,Zirah perak dan surai emas. Ultimate memanggil serigala perak raksasa,백은 장갑과 황금 갈기. 궁극기로 거대한 은빛 늑대가 나타난다,白銀裝甲與金色鬃毛。奧義會召喚巨大銀狼,白银装甲与金色鬃毛。奥义会召唤巨大银狼,เกราะเงินและแผงคอทอง อัลติเรียกหมาป่าเงินยักษ์,Armure d'argent et crinière d'or. L'ultime appelle un loup d'argent géant,Silberne Rüstung und goldene Mähne. Die Ultimate ruft einen riesigen Silberwolf,Серебряная броня и золотая грива. Ульта призывает гигантского волка,Gümüş zırh ve altın yele. Ulti dev bir gümüş kurt çağırır
 ,目ざめ,,,Awakening,,,,,,,,,,,
+,目の中に青い火…あやつられていたのか。火のあとを追うぞ。,,,Blue fire in their eyes… They were being controlled. I'll follow the flames.,,,,,,,,,,,
 ,目もとをかくすマスク,,,A mask that hides your eyes,,,,,,,,,,,
 ,真夜中のろうか,,,Midnight Hallway,,,,,,,,,,,
 ,真夜中の影,,,The Midnight Shadow,,,,,,,,,,,
@@ -1594,6 +1620,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,電気の変異。とても速い。いなずまのように飛びこむ。必殺長押しでタメ攻撃,,,"An electric mutation. Super fast, dives in like lightning. Hold Special to charge",,,,,,,,,,,
 ,電気はすべて わしの機械のものだ！,,,All electricity belongs to my machines!,,,,,,,,,,,
 ,電線を守ってるんだ。近づかないで！,,,I'm guarding the power lines. Stay back!,,,,,,,,,,,
+,青い火が見えるか？ 見た者は、もう山から帰れない！,,,See the blue fire? Those who see it never leave the mountain!,,,,,,,,,,,
 ,青白い月の光が立ちのぼる,,,Pale moonlight rises around you,Luz de luna pálida se eleva a tu alrededor,Luar pálido sobe ao seu redor,Cahaya bulan pucat naik di sekitarmu,푸른 달빛이 피어오른다,青白月光緩緩升起,青白月光缓缓升起,แสงจันทร์สีฟ้าลอยขึ้นรอบตัว,Une pâle lueur de lune s'élève autour de toi,Blasses Mondlicht steigt um dich auf,Вокруг поднимается бледный лунный свет,Çevrende soluk ay ışığı yükselir
 ,静かな朝,,,A Quiet Morning,,,,,,,,,,,
 ,頭,,,Head,,,,,,,,,,,
@@ -1628,6 +1655,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,黒い鎧の割れ目から青い炎。奥義で青い太陽を落とす,,,Blue fire burns through black armor. The ultimate drops a blue sun,Fuego azul entre la armadura negra. La definitiva lanza un sol azul,Fogo azul na armadura negra. A suprema derruba um sol azul,Api biru menyala dari zirah hitam. Ultimate menjatuhkan matahari biru,검은 갑옷 틈에서 푸른 불꽃. 궁극기로 푸른 태양을 떨어뜨린다,黑色鎧甲裂縫燃起藍焰。奧義會落下藍色太陽,黑色铠甲裂缝燃起蓝焰。奥义会落下蓝色太阳,ไฟสีฟ้าลุกจากเกราะดำ อัลติทิ้งดวงอาทิตย์สีฟ้า,Des flammes bleues percent l'armure noire. L'ultime fait tomber un soleil bleu,Blaues Feuer bricht aus schwarzer Rüstung. Die Ultimate lässt eine blaue Sonne fallen,Синее пламя в трещинах чёрной брони. Ульта обрушивает синее солнце,Siyah zırhtan mavi alev çıkar. Ulti mavi bir güneş düşürür
 ,黒と紫の軽装と、背中の雷の輪。奥義で雷の竜が走る,,,Light black-and-purple armor with a thunder ring behind. The ultimate unleashes a lightning dragon,Armadura ligera negra y morada con un anillo de truenos. La definitiva desata un dragón de rayos,Armadura leve preta e roxa com um anel de trovões. A suprema solta um dragão de raios,Zirah ringan hitam-ungu dengan cincin petir. Ultimate melepaskan naga petir,검정과 보라의 경장과 등 뒤의 번개 고리. 궁극기로 번개의 용이 질주한다,黑紫輕裝與背後雷環。奧義會放出雷龍,黑紫轻装与背后雷环。奥义会放出雷龙,ชุดเบาดำม่วงพร้อมวงแหวนสายฟ้า อัลติปล่อยมังกรสายฟ้า,"Armure légère noire et violette, anneau de tonnerre. L'ultime libère un dragon de foudre",Leichte schwarz-violette Rüstung mit Donnerring. Die Ultimate entfesselt einen Blitzdrachen,Лёгкая чёрно-фиолетовая броня и кольцо грома. Ульта выпускает дракона молний,Siyah-mor hafif zırh ve arkada şimşek halkası. Ulti bir şimşek ejderhası salar
 ,黒と金の重装甲と、背中に浮く磁石の輪。奥義で小さなブラックホールを生む,,,Heavy black-and-gold armor with magnet rings floating behind. The ultimate creates a small black hole,Armadura pesada negra y dorada con anillos magnéticos flotantes. La definitiva crea un pequeño agujero negro,Armadura pesada preta e dourada com anéis magnéticos flutuantes. A suprema cria um pequeno buraco negro,Zirah berat hitam-emas dengan cincin magnet melayang. Ultimate menciptakan lubang hitam kecil,검정과 금의 중장갑과 등 뒤에 떠 있는 자석 고리. 궁극기로 작은 블랙홀을 만든다,黑金重裝甲與背後漂浮的磁環。奧義會產生小型黑洞,黑金重装甲与背后漂浮的磁环。奥义会产生小型黑洞,เกราะหนักดำทองพร้อมวงแหวนแม่เหล็กลอยด้านหลัง อัลติสร้างหลุมดำขนาดเล็ก,"Armure lourde noire et or, anneaux magnétiques flottants. L'ultime crée un petit trou noir",Schwere schwarz-goldene Rüstung mit schwebenden Magnetringen. Die Ultimate erzeugt ein kleines Schwarzes Loch,Тяжёлая чёрно-золотая броня и парящие магнитные кольца. Ульта создаёт малую чёрную дыру,Siyah-altın ağır zırh ve arkada süzülen mıknatıs halkaları. Ulti küçük bir kara delik yaratır
+,黒狐の城,,,Castle of the Black Fox,Castillo del zorro negro,Castelo da raposa negra,Kastel Rubah Hitam,흑여우의 성,黑狐之城,黑狐之城,ปราสาทจิ้งจอกดำ,Château du renard noir,Burg des Schwarzfuchses,Замок чёрной лисы,Kara Tilki Kalesi
 ,黒金,,,Black Gold,Oro negro,Ouro negro,Emas Hitam,흑금,黑金,黑金,ดำทอง,Or noir,Schwarzgold,Чёрное золото,Siyah Altın
 ,％の数字が小判の金色になる,,,Your % numbers turn coin gold,Your % numbers turn coin gold,Your % numbers turn coin gold,Your % numbers turn coin gold,% 숫자가 금화색으로 바뀐다,％數字變成小判金色,％数字变成小判金色,ตัวเลข % เป็นสีทองเหรียญ,Your % numbers turn coin gold,Your % numbers turn coin gold,Цифры % становятся золотыми,Your % numbers turn coin gold
 ,％の数字が時計ばん風になる,,,Your % numbers look like a clock face,Your % numbers look like a clock face,Your % numbers look like a clock face,Your % numbers look like a clock face,% 숫자가 시계 글자처럼 바뀐다,％數字變成時鐘風格,％数字变成时钟风格,ตัวเลข % เป็นแบบหน้าปัดนาฬิกา,Your % numbers look like a clock face,Your % numbers look like a clock face,Цифры % в стиле циферблата,Your % numbers look like a clock face

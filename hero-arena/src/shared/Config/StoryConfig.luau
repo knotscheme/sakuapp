@@ -7,9 +7,11 @@ local StoryConfig = {}
 export type Line = { Who: string, Text: string }
 export type Foe = { Job: string, Skill: number, Stocks: number, Boss: boolean?, Model: string? }
 export type Stage = { Title: string, Stage: string, Foes: { Foe }, Lines: { Line }, Win: string }
-export type Chapter = { Id: string, Title: string, Sub: string, Unlock: { [number]: string }, Stages: { Stage }, Gacha: boolean?, Own: boolean?, Bonus: { [number]: number }? }
+export type Chapter = { Id: string, Title: string, Sub: string, Unlock: { [number]: string }, Stages: { Stage }, Gacha: boolean?, Own: boolean?, Bonus: { [number]: number }?, Season: number?, Job: string?, Skin: string?, Pass: number? }
 -- Gacha = true … ガチャの 目玉キャラの 章。そのキャラを もっている 人だけ あそべる（Bonus … クリアで もらえる ダイヤ）
 -- Own = true … 仲間の 章。その なかまを もっている 人だけ あそべる（もって いない あいだは カギつきで 見える）
+-- Season = 番号 … その シーズンパスの 期間だけ あそべる 章。だれでも Job＋Skin の すがたを 借りて たたかう（Pass … はじめての クリアで もらえる パスの ポイント）
+local SeasonPassConfig = require(script.Parent:WaitForChild("SeasonPassConfig"))
 
 -- プレイヤーの ストック（たくさん）と、NPC の ダメージ（ひかえめ）
 -- 超かんたん：てきは よわく（ダメージ・うごき）、よく 飛ぶ。じぶんは 飛びにくい
@@ -1064,6 +1066,69 @@ StoryConfig.List = {
 			},
 		},
 	},
+	{
+		Id = "moon",
+		Title = "月影の章",
+		Sub = "ぬすまれた満月",
+		Season = 1,
+		Job = "shadow",
+		Skin = "moon",
+		Pass = 60,
+		Unlock = {},
+		Bonus = { [3] = 8, [5] = 15 },
+		Stages = {
+			{
+				Title = "月のない夜",
+				Stage = "shadow",
+				Foes = { { Job = "beast", Skill = 0.12, Stocks = 1 } },
+				Lines = {
+					{ Who = ME, Text = "…夜空から満月が消えた。このにおい、黒狐の一族か。" },
+					{ Who = "ビースト兵", Text = "グルル…九尾さまの命令だ。ここから先へは行かせない！" },
+				},
+				Win = "目の中に青い火…あやつられていたのか。火のあとを追うぞ。",
+			},
+			{
+				Title = "狐火の山道",
+				Stage = "oni",
+				Foes = { { Job = "flame", Skill = 0.15, Stocks = 1 } },
+				Lines = {
+					{ Who = "フレイム兵", Text = "青い火が見えるか？ 見た者は、もう山から帰れない！" },
+					{ Who = ME, Text = "火は明るいほど、影をくっきり見せてくれる。" },
+				},
+				Win = "火は竹林の奥へ続いている。わなだろうな。…行くか。",
+			},
+			{
+				Title = "まぼろしの竹林",
+				Stage = "plant",
+				Foes = { { Job = "shadow", Skill = 0.18, Stocks = 1, Boss = true } },
+				Lines = {
+					{ Who = "シャドウ", Text = "おれは、おまえだ。月のない夜に、忍はいらない。" },
+					{ Who = ME, Text = "狐の化かしか。ならば自分をこえていくだけだ。" },
+				},
+				Win = "シャドウ「…目がさめた。すまない。満月は城のてっぺんだ、急げ」",
+			},
+			{
+				Title = "黒狐の城",
+				Stage = "shadow",
+				Foes = { { Job = "volt", Skill = 0.2, Stocks = 1 }, { Job = "ice", Skill = 0.15, Stocks = 1 } },
+				Lines = {
+					{ Who = "アイス兵", Text = "九尾さまは月の力で千年の眠りからさめた。もうおそい！" },
+					{ Who = ME, Text = "二人がかりか。では、こちらも本気の刀をぬこう。" },
+				},
+				Win = "この上が天守…月の光がもれている。",
+			},
+			{
+				Title = "九尾の黒狐",
+				Stage = "moon",
+				Foes = { { Job = "flame", Skill = 0.3, Stocks = 2, Boss = true, Model = "kyubi" } },
+				Lines = {
+					{ Who = "九尾の黒狐", Text = "ようこそ、白い狐よ。この満月をのみこめば、夜は永遠にわらわのもの。" },
+					{ Who = ME, Text = "月はみんなの夜道を照らす光だ。返してもらうぞ、九尾！" },
+				},
+				Win = "満月が空へもどっていく。…きれいな夜だ。",
+			},
+		},
+	},
 }
 
 local byId: { [string]: any } = {}
@@ -1078,10 +1143,20 @@ function StoryConfig.get(id: any): Chapter?
 	return byId[id]
 end
 
--- この 章を あそべるか（owned … もっている ミュータント）
-function StoryConfig.canPlay(c: Chapter?, owned: any): boolean
+-- その 章で つかう ミュータント
+function StoryConfig.job(id: any): string
+	local c = StoryConfig.get(id)
+	return c and c.Job or id
+end
+
+-- この 章を あそべるか（owned … もっている ミュータント）。シーズンの 章は 期間の あいだ だれでも
+function StoryConfig.canPlay(c: Chapter?, owned: any, t: number?): boolean
 	if not c then
 		return false
+	end
+	if c.Season then
+		local s = SeasonPassConfig.season(t or os.time())
+		return s ~= nil and s.Id == c.Season
 	end
 	return not (c.Gacha or c.Own) or (owned ~= nil and owned[c.Id] == true)
 end

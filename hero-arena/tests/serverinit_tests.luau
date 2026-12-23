@@ -63,6 +63,21 @@ do
 	local function clear(stage, diff) return match.onStory({ story = { chapter = "beast", stage = stage, player = P, diff = diff } }, { { player = P, out = false } }) end
 	local a, b, c = clear(3, 1), clear(3, 1), clear(1, 3)
 	log((a.diamonds == 7 and a.unlock == "plant" and b.diamonds == 0 and c.diamonds == 5 and prof.Diamonds == 13 and prof.Coins == 10) and "story diamonds good" or "FAIL story diamonds", prof.Diamonds, prof.Coins)
+	-- 月影の章：もって いなくても 忍を 借りる → おわったら じぶんの タイプに もどる
+	do
+		local SP = require(game:GetService("ReplicatedStorage").Shared.Config.SeasonPassConfig)
+		prof.Job, prof.Pass, prof.OwnedJobs.beast = "beast", { Season = 1, Xp = 0, Paid = false, Got = {} }, true
+		fighters:setJob(f, "beast")
+		lend(P, prof, f, "shadow", "moon")
+		local j1, e1, v1 = f.job, f.evo, lent[prof]
+		local mu = P.Character and P.Character:FindFirstChild("Mutation")
+		local s1 = mu and mu:GetAttribute("Skin")
+		unlend(P, f)
+		log((prof.Job == "beast" and j1 == "shadow" and e1 == "moon" and v1 == "shadow" and f.job == "beast" and not f.evo and not lent[prof] and not f.evoForce) and "moon lend good" or "FAIL moon lend", j1, e1, s1, f.job)
+		prof.Story.moon = 4
+		local r = match.onStory({ story = { chapter = "moon", stage = 5, player = P, diff = 1 } }, { { player = P, out = false } })
+		log((r.diamonds == 17 and prof.Story.moon == 5 and (r.pass == 60) and (not SP.season(os.time()) or prof.Pass.Xp == 60)) and "moon reward good" or "FAIL moon reward", r.diamonds, prof.Pass.Xp)
+	end
 	unlockAll(prof)
 	local n = 0
 	for _ in prof.OwnedEvo do n += 1 end

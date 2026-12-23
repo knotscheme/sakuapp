@@ -1493,3 +1493,31 @@ Lv.%dでもらえるよ || You get this at Lv.%d
 称号「月を断つ者」 || Title: Moon Cleaver
 称号「月影」 || Title: Moonshade
 称号「狐の目」 || Title: Fox Eye
+クリア %d / %d || Clear %d / %d
+シーズンパスのポイント +%d || Season Pass points +%d
+期間限定！ 誰でも月影の忍で遊べる。クリアでダイヤとパスのポイント || Limited time! Everyone plays as the Moonshade Ninja. Clear for diamonds and pass points
+月影の忍はシーズンパスで手に入る！ || Get the Moonshade Ninja in the Season Pass!
+月影の章 || Moonshade Chapter
+ぬすまれた満月 || The Stolen Moon
+満月の天守 || Full Moon Keep
+九尾の黒狐 || Nine-Tailed Black Fox
+月のない夜 || A Moonless Night
+狐火の山道 || Foxfire Mountain Path
+まぼろしの竹林 || Bamboo Grove of Illusions
+黒狐の城 || Castle of the Black Fox
+…夜空から満月が消えた。このにおい、黒狐の一族か。 || …The full moon vanished from the sky. This scent… the black fox clan.
+グルル…九尾さまの命令だ。ここから先へは行かせない！ || Grrr… The Nine-Tails gave the order. You go no further!
+目の中に青い火…あやつられていたのか。火のあとを追うぞ。 || Blue fire in their eyes… They were being controlled. I'll follow the flames.
+青い火が見えるか？ 見た者は、もう山から帰れない！ || See the blue fire? Those who see it never leave the mountain!
+火は明るいほど、影をくっきり見せてくれる。 || The brighter the fire, the sharper the shadow.
+火は竹林の奥へ続いている。わなだろうな。…行くか。 || The flames lead into the bamboo grove. A trap, no doubt. …Let's go.
+おれは、おまえだ。月のない夜に、忍はいらない。 || I am you. A moonless night has no need for a ninja.
+狐の化かしか。ならば自分をこえていくだけだ。 || A fox's trick, then. I'll simply surpass myself.
+…目がさめた。すまない。満月は城のてっぺんだ、急げ || …I'm awake now. Sorry. The moon is at the top of the castle, hurry
+シャドウ「…目がさめた。すまない。満月は城のてっぺんだ、急げ」 || Shadow: "…I'm awake now. Sorry. The moon is at the top of the castle, hurry"
+九尾さまは月の力で千年の眠りからさめた。もうおそい！ || The moon's power woke the Nine-Tails from a thousand-year sleep. You're too late!
+二人がかりか。では、こちらも本気の刀をぬこう。 || Two against one? Then I'll draw my blade in earnest.
+この上が天守…月の光がもれている。 || The keep is just above… moonlight is spilling out.
+ようこそ、白い狐よ。この満月をのみこめば、夜は永遠にわらわのもの。 || Welcome, white fox. Once I swallow this moon, the night is mine forever.
+月はみんなの夜道を照らす光だ。返してもらうぞ、九尾！ || The moon lights the way home for everyone. I'm taking it back, Nine-Tails!
+満月が空へもどっていく。…きれいな夜だ。 || The full moon returns to the sky. …What a beautiful night.

@@ -30,6 +30,7 @@ ThemeStages.LOOK = {
 	shadow = { top = rgb(96, 66, 56), topMat = M.WoodPlanks, trim = rgb(170, 80, 255), under = rgb(48, 40, 56), underMat = M.Slate, soft = rgb(60, 48, 78), softMat = M.WoodPlanks, sky = { rgb(12, 8, 28), rgb(46, 24, 78), rgb(22, 14, 38) }, fx = { rgb(190, 110, 255) }, rise = 1.5, skin = "roof" },
 	chrono = { top = rgb(206, 196, 176), topMat = M.Marble, trim = rgb(90, 225, 255), under = rgb(120, 92, 54), underMat = M.Metal, soft = rgb(214, 168, 84), softMat = M.Metal, sky = { rgb(16, 26, 58), rgb(50, 92, 150), rgb(190, 160, 110) }, fx = { rgb(150, 240, 255), rgb(255, 215, 130) }, rise = 1, skin = "steel" },
 	oni = { top = rgb(92, 78, 74), topMat = M.Slate, trim = rgb(255, 96, 40), under = rgb(62, 50, 54), underMat = M.Rock, soft = rgb(186, 48, 40), softMat = M.WoodPlanks, sky = { rgb(14, 12, 26), rgb(70, 24, 38), rgb(40, 20, 30) }, fx = { rgb(255, 170, 70), rgb(255, 80, 30) }, rise = 3, skin = "rock" },
+	moon = { top = rgb(66, 72, 98), topMat = M.Slate, trim = rgb(150, 205, 255), under = rgb(44, 40, 52), underMat = M.Slate, soft = rgb(62, 68, 94), softMat = M.Slate, sky = { rgb(6, 12, 30), rgb(22, 44, 88), rgb(46, 78, 124) }, fx = { rgb(120, 200, 255), rgb(210, 235, 255) }, rise = 1.5, skin = "roof" },
 } :: { [string]: Look }
 
 local function part(f: Instance, name: string, size: Vector3, cf: CFrame, col: Color3, mat: Enum.Material?, shape: Enum.PartType?): BasePart
@@ -514,11 +515,96 @@ THEME.oni = function(f, c, L, W)
 	part(f, "RedMoon", V(1, 34, 34), CN(c + V(0, 46, -72)) * R(0, 90, 0), rgb(255, 92, 78), M.Neon, Enum.PartType.Cylinder).Transparency = 0.1
 end
 
+-- 満月の 城：絵が ない ときの かざり（大きな 満月と 左右の 天守）
+THEME.moon = function(f, c, L, W)
+	local TILE, WALL = rgb(40, 46, 68), rgb(196, 204, 222)
+	local halo = part(f, "MoonHalo", V(1, 64, 64), CN(c + V(0, 42, -73.4)) * R(0, 90, 0), rgb(120, 180, 240), M.Neon, Enum.PartType.Cylinder)
+	halo.Transparency = 0.82
+	part(f, "Moon", V(1, 50, 50), CN(c + V(0, 42, -72)) * R(0, 90, 0), rgb(222, 238, 255), M.Neon, Enum.PartType.Cylinder).Transparency = 0.08
+	for _, m in { { -9, 50, 11 }, { 11, 34, 8 }, { 4, 54, 5 }, { -13, 32, 6 } } do
+		part(f, "MoonMark", V(1, m[3], m[3]), CN(c + V(m[1], m[2], -71.6)) * R(0, 90, 0), rgb(188, 212, 240), M.Neon, Enum.PartType.Cylinder).Transparency = 0.5
+	end
+	for _, s in { -1, 1 } do
+		local b = c + V(s * (W / 2 + 18), -24, -34)
+		for k = 0, 2 do
+			local y, w = k * 19, 32 - k * 7
+			part(f, "Wall", V(w, 14, 16 - k * 3), CN(b + V(0, y + 7, 0)), WALL)
+			for i = -1, 1 do
+				local win = part(f, "Win", V(2.6, 5, 0.4), CN(b + V(i * w * 0.3, y + 7, 8.2 - k * 1.5)), rgb(255, 214, 140), M.Neon)
+				if i == 0 then
+					light(win, rgb(255, 190, 110), 16, 0.8)
+				end
+			end
+			part(f, "Roof", V(w + 4, 2, 23 - k * 4), CN(b + V(0, y + 15, 0)), TILE, M.Slate)
+			for _, x in { -1, 1 } do
+				part(f, "Eave", V(8, 1.8, 23 - k * 4), CN(b + V(x * (w / 2 + 4.6), y + 16, 0)) * R(0, 0, x * 17), TILE, M.Slate)
+			end
+			part(f, "Ridge", V(w * 0.66, 4, 10), CN(b + V(0, y + 17.6, 0)), TILE, M.Slate)
+		end
+		for _, x in { -1, 1 } do -- 金の しゃちほこ
+			rod(f, "Shachi", b + V(x * 6, 56, 0), b + V(x * 8, 61, 0), 1.4, rgb(236, 190, 90), M.Metal)
+		end
+	end
+end
+
+-- 城の 屋根：かわらの すじ・しっくいの かべ・金の かざり・狐火の とうろう
+local function castle(f: Instance, c: Vector3, st: any)
+	local W = st.Main.W
+	local TILE, TILE2, GOLD = rgb(46, 52, 76), rgb(74, 82, 112), rgb(226, 180, 84)
+	local function eaves(o: Vector3, w: number, y: number)
+		local n = math.floor(w / 2.4)
+		for i = 0, n do
+			local x = (i / n - 0.5) * (w - 1.2)
+			part(f, "Tile", V(1.4, 1.5, 1.5), CN(o + V(x, y, 9.1)) * R(0, 90, 0), i % 2 == 0 and TILE2 or TILE, M.Slate, Enum.PartType.Cylinder)
+		end
+		for _, s in { -1, 1 } do -- 反った はし
+			part(f, "EaveTip", V(3.4, 1.1, 3), CN(o + V(s * (w / 2 + 0.9), y + 0.75, 7.6)) * R(0, 0, s * 26), TILE2, M.Slate)
+			ball(f, "EaveGold", o + V(s * (w / 2 + 2.4), y + 1.5, 8.4), 0.9, GOLD, M.Metal)
+		end
+	end
+	eaves(c, W, -1.2)
+	for _, s in st.Soft do
+		eaves(c + V(s.X, s.Y, 0), s.W, -1.1)
+	end
+	-- 天守の 上の かい（足場の 下に つづく）
+	part(f, "Plaster", V(W * 0.76, 13, 9), CN(c + V(0, -12.4, 3)), rgb(188, 196, 216))
+	for i = -5, 5 do
+		part(f, "Beam", V(0.9, 13, 0.5), CN(c + V(i * W * 0.074, -12.4, 7.7)), rgb(44, 34, 38), M.Wood)
+	end
+	for _, y in { -7, -13, -18.4 } do
+		part(f, "Beam", V(W * 0.77, 0.9, 0.6), CN(c + V(0, y, 7.75)), rgb(44, 34, 38), M.Wood)
+	end
+	for _, x in { -3, -1, 1, 3 } do
+		part(f, "Shoji", V(W * 0.062, 4.6, 0.3), CN(c + V(x * W * 0.111, -10, 7.6)), rgb(255, 208, 134), M.Neon).Transparency = 0.12
+	end
+	part(f, "LowRoof", V(W * 0.9, 1.8, 15), CN(c + V(0, -19.8, 1)), TILE, M.Slate)
+	-- 狐火の とうろう（左右の はし。うしろに おいて じゃまを しない）
+	for _, s in { -1, 1 } do
+		local o = c + V(s * (W / 2 - 4), 0, -7.6)
+		part(f, "LampBase", V(2.6, 1, 2.6), CN(o + V(0, 0.5, 0)), rgb(112, 118, 134), M.Slate)
+		pole(f, "LampPole", o + V(0, 1, 0), 3, 1.1, rgb(112, 118, 134), M.Slate)
+		part(f, "LampTop", V(3, 0.7, 3), CN(o + V(0, 4.3, 0)), rgb(112, 118, 134), M.Slate)
+		local fire = ball(f, "FoxFire", o + V(0, 5.6, 0), 1.9, rgb(110, 200, 255), M.Neon)
+		fire.Transparency = 0.15
+		light(fire, rgb(110, 190, 255), 20, 2)
+		part(f, "LampRoof", V(4, 0.8, 4), CN(o + V(0, 7.2, 0)), TILE, M.Slate)
+		local fl = Instance.new("ParticleEmitter")
+		fl.Texture = "rbxasset://textures/particles/fire_main.dds"
+		fl.Color = ColorSequence.new(rgb(190, 235, 255), rgb(60, 130, 255))
+		fl.LightEmission, fl.Rate, fl.Lifetime, fl.Speed = 0.8, 12, NumberRange.new(0.5, 0.9), NumberRange.new(2, 4)
+		fl.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.8), NumberSequenceKeypoint.new(1, 0.2) })
+		fl.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(1, 1) })
+		fl.Parent = fire
+	end
+end
+
 -- 足場を その場所らしく（ふちの 岩・氷・はっぱ など）
 local function dress(f: Instance, c: Vector3, st: any, L: Look)
 	local rnd = Random.new(7)
 	local W, H = st.Main.W, st.Main.H
-	if L.skin == "steel" or L.skin == "stripe" then
+	if st.Theme == "moon" then
+		castle(f, c, st)
+	elseif L.skin == "steel" or L.skin == "stripe" then
 		for i = -3, 3 do
 			part(f, "Girder", V(1.2, H + 1, 0.6), CN(c + V(i * W / 6.6, -H / 2 - 0.4, 9.1)), L.under:Lerp(Color3.new(1, 1, 1), 0.18), M.Metal)
 		end

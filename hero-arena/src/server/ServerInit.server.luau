@@ -139,11 +139,13 @@ match = MatchService.new({
 		if not p then
 			return
 		end
-		local n = MasteryConfig.gain(won, kos)
-		local a, b, coins = MasteryConfig.add(p, job, n)
-		data:markDirty(plr)
-		net:fire(plr, "ProfileChanged", { Mastery = p.Mastery, Coins = p.Coins })
-		net:fire(plr, "MasteryUp", { job = job, gain = n, from = a, to = b, coins = coins })
+		if p.OwnedJobs[job] then -- 借りて いる だけの ミュータントは 上がらない
+			local n = MasteryConfig.gain(won, kos)
+			local a, b, coins = MasteryConfig.add(p, job, n)
+			data:markDirty(plr)
+			net:fire(plr, "ProfileChanged", { Mastery = p.Mastery, Coins = p.Coins })
+			net:fire(plr, "MasteryUp", { job = job, gain = n, from = a, to = b, coins = coins })
+		end
 		passGain(plr, p, SeasonPassConfig.gain(won, kos))
 	end,
 	onStory = function(m, rank)
@@ -174,6 +176,10 @@ match = MatchService.new({
 					res.diamonds += StoryConfig.Reward.Unlock
 				end
 				p.Diamonds += res.diamonds
+				if c.Pass then
+					res.pass = c.Pass
+					passGain(plr, p, c.Pass)
+				end
 				data:markDirty(plr)
 				task.spawn(function()
 					data:save(plr)
@@ -308,6 +314,8 @@ local function evoOn(plr: Player, f: any, job: string?): any
 	end
 	if on == false and f.evoForce == true then
 		on = Mutation.hasEvo(id)
+	elseif typeof(f.evoForce) == "string" and Mutation.hasEvo(id, f.evoForce) then
+		on = f.evoForce -- シーズンの 章：借りて いる 見た目
 	end
 	f.evo = on or nil
 	return on
@@ -325,6 +333,9 @@ local function applyLook(plr: Player)
 	local look = GachaService.look(p)
 	if passes and passes:has(plr, "vip") then
 		look.vip = "1"
+	end
+	if f and (f :: any).lend then
+		look.metal, look.tone = nil, nil -- 色ちがいは じぶんの タイプの もの
 	end
 	if f then
 		(f :: any).look = look
@@ -362,11 +373,44 @@ end
 	Mutation.apply(char, f.job, true, nil, evoOn(plr, f))
 	applyLook(plr)
 end
+-- シーズンの 章だけ、もって いない ミュータントと 見た目を 借りる（きろくの Job は かえない）
+local lent: { [any]: string } = setmetatable({}, { __mode = "k" }) :: any
+local function swapJob(plr: Player, f: any, id: string)
+	fighters:setJob(f, id)
+	local char = plr.Character
+	if char then
+		Mutation.apply(char, id, nil, nil, evoOn(plr, f, id))
+		local hum = char:FindFirstChildOfClass("Humanoid")
+		local job = JobConfig.get(id)
+		if hum and job then
+			hum.WalkSpeed = GameConfig.Move.WalkSpeed * job.Speed
+		end
+	end
+	applyLook(plr)
+	net:fire(plr, "ProfileChanged", { Job = id })
+end
+local function lend(plr: Player, p: any, f: any, id: string, skin: string?)
+	lent[p] = id
+	f.lend, f.evoForce = true, skin or true
+	swapJob(plr, f, id)
+end
+local function unlend(plr: Player, f: any)
+	f.lend, f.evoForce = nil, nil
+	local p = data:get(plr)
+	if p then
+		lent[p] = nil
+		swapJob(plr, f, p.Job)
+	end
+end
 -- 最終ステージだけの 進化：ロビーに もどったら もとの 見た目
 ;(fighters :: any).onArena = function(f: any)
 	if f.evoForce and f.arena == LOBBY then
 		f.evoForce = nil
 		local plr = f.player
+		if f.lend then
+			unlend(plr, f)
+			return
+		end
 		local char = plr and plr.Character
 		if char then
 			Mutation.apply(char, f.job, nil, nil, evoOn(plr, f))
@@ -458,7 +502,7 @@ end
 local function profileView(p: any)
 	MissionConfig.roll(p, os.time())
 	SeasonPassConfig.roll(p, os.time())
-	return { Skins = p.Skins, SkinOn = p.SkinOn, Pass = p.Pass, Mission = p.Mission, Coins = p.Coins, Diamonds = p.Diamonds, Daily = p.Daily, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn, Mastery = p.Mastery }
+	return { Skins = p.Skins, SkinOn = p.SkinOn, Pass = p.Pass, Mission = p.Mission, Coins = p.Coins, Diamonds = p.Diamonds, Daily = p.Daily, Job = lent[p] or p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn, Mastery = p.Mastery }
 end
 
 -- ゲームパス：買ったら すぐ、もっている人は 入ったときに 見た目を わたす
@@ -773,18 +817,7 @@ end)
 applyJob = function(plr: Player, p: any, f: any, id: string)
 	p.Job = id
 	data:markDirty(plr)
-	fighters:setJob(f, id)
-	local char = plr.Character
-	if char then
-		Mutation.apply(char, id, nil, nil, evoOn(plr, f, id))
-		local hum = char:FindFirstChildOfClass("Humanoid")
-		local job = JobConfig.get(id)
-		if hum and job then
-			hum.WalkSpeed = GameConfig.Move.WalkSpeed * job.Speed
-		end
-	end
-	applyLook(plr)
-	net:fire(plr, "ProfileChanged", { Job = id })
+	swapJob(plr, f, id)
 end
 
 net:on("SelectJob", function(plr, id: string)
@@ -884,7 +917,7 @@ net:on("StoryStart", function(plr, chapterId: string, n: number, diffId: number?
 	raids:leave(plr)
 	farms:leave(plr)
 	-- その ミュータントで たたかう
-	if p.Job ~= c.Id and p.OwnedJobs[c.Id] then
+	if not c.Season and p.Job ~= c.Id and p.OwnedJobs[c.Id] then
 		applyJob(plr, p, f, c.Id)
 	end
 	local slot = nil
@@ -911,6 +944,9 @@ net:on("StoryStart", function(plr, chapterId: string, n: number, diffId: number?
 			Name = fo.Boss and nm or (nm .. "兵"),
 		})
 	end
+	if c.Season then
+		lend(plr, p, f, c.Job or c.Id, c.Skin)
+	end
 	local m = match:start({ plr }, {
 		slot = slot,
 		stageId = st.Stage,
@@ -926,10 +962,13 @@ net:on("StoryStart", function(plr, chapterId: string, n: number, diffId: number?
 		diff = diff,
 	})
 	if not m then
+		if f.lend then
+			unlend(plr, f)
+		end
 		return { ok = false, err = "FULL" }
 	end
 	-- 最終ステージ：もって いなくても 進化した すがたで たたかう（強さは おなじ）
-	if n == #c.Stages and Mutation.hasEvo(f.job) then
+	if n == #c.Stages and not c.Season and Mutation.hasEvo(f.job) then
 		f.evoForce = true
 		if plr.Character then
 			Mutation.apply(plr.Character, f.job, nil, nil, evoOn(plr, f))

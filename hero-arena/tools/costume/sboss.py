@@ -459,6 +459,66 @@ def tsuchigumo(K):
     K.slab(HEAD, [(-.3, .06), (0, .26), (.3, .06), (.16, -.08), (0, -.2), (-.16, -.08)], .1, R, 'metal', T(0, 1.92, -.44, 18), bevel=.025); K.ball(HEAD, (0, 1.95, -.52), (.07, .07, .05), 1, u=10, v=7, neon=True); [K.tube(HEAD, [(x, 2.08, .1), (x * 1.4, 2.0, .56), (x * 1.5, 1.2, .8), (x, .6, .72)], [.1, .14, .12, .015], IV, 'fur', seg=6) for x in (-.12, .12)]
 
 
+# ============================================================ 九尾の黒狐：満月を ぬすんだ 化け狐の おさ（目は 金、しっぽの 先は 青い 狐火）
+def kyubi(K):
+    B1, B2, B3 = rgb('1a1c28'), rgb('474c66'), rgb('0a0b12'); S, S2 = rgb('c9d0e2'), rgb('7d86a2'); G, G2 = rgb('dca63a'), rgb('8a6018'); R, R2 = rgb('b3202a'), rgb('6e1018'); RP, RP2 = rgb('dccfa6'), rgb('a08c5c'); f = lambda c, n: lerp(B3, B2, .4 + n.y * .34 - n.z * .3); lac = lambda c, n: lerp(rgb('101118'), rgb('3a3f58'), .4 + n.y * .5 - n.z * .3)
+    def cat(P, m=5):   # なめらかな 線
+        P = [V(p) for p in P]; Q = []
+        for i in range(len(P) - 1):
+            a, b, c, d = P[max(0, i - 1)], P[i], P[i + 1], P[min(len(P) - 1, i + 2)]
+            for j in range(m): t = j / m; Q.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+        return Q + [P[-1]]
+    torso(K, f, 'fur', 1.0, 1.02, tris=1500)
+    # むなげ（銀）
+    for r, (y, w, z, n) in enumerate(((.86, .5, -.42, 6), (.56, .44, -.56, 5), (.26, .32, -.56, 4), (-.02, .2, -.52, 3))):
+        for i in range(n): x = (i / (n - 1) * 2 - 1) * w; K.horn(CHEST, (x, y + .1, z + abs(x) * .22), (x * .82, y - .42, z - .1 + abs(x) * .2), .17, lerp(S2, S, .9 - r * .1 - abs(x) * .5), 'fur', bend=(0, 0, -.12), n=4, seg=6)
+    # しめなわ と 金の すず・しで
+    ro = [V((math.cos(a) * .74, 1.04 - .34 * max(0, -math.sin(a)) + .1 * max(0, math.sin(a)), math.sin(a) * .62 - .04)) for a in [2 * math.pi * i / 40 for i in range(41)]]
+    for ph in (0, math.pi): K.tube(CHEST, [p + V((math.cos(2 * math.pi * i / 40) * math.cos(i * 1.1 + ph), math.sin(i * 1.1 + ph), math.sin(2 * math.pi * i / 40) * math.cos(i * 1.1 + ph))) * .075 for i, p in enumerate(ro)], .1, RP if ph else lerp(RP, RP2, .45), 'cloth', seg=7)
+    K.ball(CHEST, (0, .42, -.86), (.24, .23, .22), G, 'metal', u=18, v=12); K.ring(CHEST, (0, .42, -.86), .235, .03, G2, seg=20); K.box(CHEST, (0, .29, -1.05), (.05, .16, .06), B3, bevel=.01); K.ring(CHEST, (0, .66, -.84), .07, .025, G2, rot=(90, 0, 0), seg=10)
+    [K.slab(CHEST, [(0, 0), (.14, -.08), (.02, -.17), (.14, -.27), (-.01, -.46), (.04, -.27), (-.1, -.18), (.03, -.08)][::1], .025, rgb('f0f0f4'), 'cloth', T(x, .66 + abs(x) * .16, -.8 + abs(x) * .16, 6), bevel=.003, seg=1) for x in (-.36, .32)]
+    # かたの 大そで：黒うるし 4だん、金の ふち
+    for x in (1, -1):
+        K.horn(CHEST, (x * 1.12, 1.12, .1), (x * 1.72, 1.86, .24), .12, G, 'metal', bend=(x * .14, -.06, 0)); K.horn(CHEST, (x * .96, 1.14, .24), (x * 1.24, 1.66, .5), .09, G2, 'metal', bend=(x * .06, 0, 0))
+    # こし：赤い おびと 前だれ、金の かざり
+    hips(K, f, 'fur', 1.0, tris=420); K.loft(HIP, [(-.8, .62, .52), (-.66, .64, .54), (-.5, .6, .5)], R, 'cloth', seg=22); K.ring(HIP, (0, -.66, 0), .63, .04, G, seg=24, ry=1)
+    for a, w, l in ((0, .56, 1.12), (56, .5, .74), (-56, .5, .74), (104, .46, .8), (-104, .46, .8)):
+        m = T(0, 0, 0, 0, a, 0) @ T(0, -.72, -.52, 10); c0 = R if a == 0 else None; K.slab(HIP, [(-w / 2, 0), (w / 2, 0), (w * .6, -l * .8), (0, -l), (-w * .6, -l * .8)], .07, (lambda c, n: lerp(R2, R, .95 + (c.y + .9) * .6)) if c0 else lac, 'cloth' if c0 else 'metal', m, bevel=.02); K.tube(HIP, [m @ V((-w * .6, -l * .8, -.04)), m @ V((0, -l, -.04)), m @ V((w * .6, -l * .8, -.04))], .032, G, 'metal', seg=5)
+    K.slab(HIP, [(math.cos(t) * .2 * (1 if i % 2 else .82), math.sin(t) * .2 * (1 if i % 2 else .82)) for i, t in enumerate([2 * math.pi * i / 16 for i in range(16)])], .07, G, 'metal', T(0, -.66, -.62), bevel=.012, seg=1); K.ball(HIP, (0, -.66, -.66), (.09, .09, .05), R, 'metal')
+    # しっぽ 9本：せなかへ おうぎに ひろがり、先は 狐火
+    for i in range(9):
+        t = (i - 4) / 4; a = R_(t * 98); L = 1.0 - .1 * abs(t) + (.05 if i % 2 else -.04); sx, sy = math.sin(a), math.cos(a); zz = .16 * (i % 2)
+        P = cat([(sx * .14, -.74, .34), (sx * .52, -.72 + sy * .32, .92 + zz), (sx * 1.36 * L, -.6 + sy * 1.4 * L, 1.36 + zz), (sx * 2.2 * L, -.5 + sy * 2.36 * L, 1.24 + zz), (sx * 2.72 * L + t * .2, -.44 + sy * 3.02 * L + .1, .98 + zz), (sx * 2.82 * L + t * .5, -.3 + sy * 3.5 * L + .22, .74 + zz)], 4)
+        n = len(P); rr = lambda u: .1 + .27 * math.sin(math.pi * min(1, u * 1.02) ** 1.25) ** .8; k = 15
+        K.tube(HIP, P[:k + 1], [rr(q / (n - 1)) for q in range(k + 1)], lambda c, nn: lerp(lerp(B3, B2, .34 + nn.y * .3 - nn.z * .22), rgb('6f8fd0'), max(0, (V((c.x, c.y + .7, 0)).length - 1.7) / 1.9) ** 1.6), 'fur', seg=11)
+        for q, sd in ((8, 1), (10, -1), (12, 1), (13, -1)): d = (P[q + 1] - P[q]).normalized(); o = d.cross(V((0, 0, 1))).normalized() * sd; b = P[q] + o * rr(q / (n - 1)) * .78; K.horn(HIP, b, b + d * .52 + o * .16, .1, B1, 'fur', n=4, seg=5)
+        e, d = P[k], (P[k + 1] - P[k - 1]).normalized(); u = d.orthogonal().normalized(); w = d.cross(u)
+        for j in range(6): h = 2 * math.pi * j / 6; o = u * math.cos(h) + w * math.sin(h); K.horn(HIP, e - d * .16 + o * rr(.75) * .72, e + d * .3 + o * rr(.75) * .98, .1, B1, 'fur', n=3, seg=5)
+        K.tube(HIP, [e - d * .1] + P[k:], [.14] + [.27, .25, .2, .13, .07, .01][:n - k], 1, seg=8, neon=True)
+        for sd in (1, -1): o = d.cross(V((0, 0, 1))).normalized() * sd; K.horn(HIP, e + d * .1 + o * .14, e + d * .56 + o * .34, .1, 1, neon=True, bend=tuple(o * .06), n=4, seg=6)
+    # うで・ながい つめ
+    arm(K, f, 'fur', 1.0, 1.05, tris=520); [K.horn(LA, (1.72, -.1 - i * .2, .12), (1.98, -.34 - i * .2, .3), .12, B1, 'fur', n=3) for i in range(3)]; K.loft(LA, [(-.14, .34, .36, 1.5, 0), (-.4, .37, .39, 1.51, 0), (-.78, .29, .3, 1.5, 0)], lac, 'metal', seg=16)
+    for y, r in ((-.14, .35), (-.78, .3)): K.ring(LA, (1.5, y, 0), r, .04, G, seg=18)
+    K.gem(LA, (1.83, -.44, -.06), (1, .2, -.2), .16, .11, R, 'metal', n=6); clawhand(K, f, 'fur', G, ln=.58, s=1.18, tris=700)
+    for j, (sx, sy, rz) in enumerate(((1.5, 1.1, 68), (1.86, .92, 38), (2.0, .66, 14), (2.05, .4, 6))):
+        m = T(sx, sy, 0, 0, 0, rz) @ T(0, 0, 0, 0, 90, 0); w = .5 + j * .03; K.slab(UA, [(-w, .15), (w, .15), (w + .04, -.15), (-w - .04, -.15)], .08, lac, 'metal', m, bevel=.025); K.tube(UA, [m @ V((z, -.15, .02)) for z in (-w - .04, 0, w + .04)], .04, G, 'metal', seg=6); [K.box(UA, tuple(m @ V((z, .02, .05))), (.05, .2, .09), R, 'cloth', rot=(0, 0, rz), bevel=.008) for z in (-.3, 0, .3)]
+    # けものの 足
+    leg(K, f, 'fur', 1.08, 1.0, tris=560); K.loft(LL, [(-1.98, .31, .33, .5, .02), (-2.2, .35, .37, .5, .02), (-2.62, .27, .29, .5, .02)], lac, 'metal', seg=16); K.ring(LL, (.5, -2.0, .02), .32, .04, G, seg=18); K.ring(LL, (.5, -2.62, .02), .28, .04, G, seg=18); K.gem(LL, (.5, -2.04, -.28), (0, 1, -.5), .4, .1, G, 'metal'); [K.horn(LL, (.5 + x, -2.3, .3), (.5 + x * 1.6, -2.0, .62), .1, B1, 'fur', n=3) for x in (-.12, .12)]
+    K.ball(FOOT, (.5, -2.84, -.14), (.32, .19, .46), f, 'fur'); [(K.ball(FOOT, (.5 + i * .19, -2.86, -.5), (.12, .12, .16), f, 'fur', u=10, v=7), K.horn(FOOT, (.5 + i * .2, -2.84, -.6), (.5 + i * .23, -2.97, -.92), .07, G, 'metal', bend=(0, .06, 0))) for i in (-1, 0, 1)]
+    # 顔：とがった 鼻づら・大きな 耳・金の 目・赤い くまどり・金の きば
+    K.ball(HEAD, (0, 1.68, 0), (.52, .47, .5), f, 'fur', u=20, v=14)
+    for x in (1, -1): K.ball(HEAD, (x * .28, 1.52, -.2), (.3, .24, .32), f, 'fur', rot=(0, x * 20, x * 10)); K.tube(HEAD, [(x * .26, 1.86, -.02), (x * .38, 2.24, .02), (x * .5, 2.62, .04)], [.27, .22, .08], f, 'fur', seg=10, flatz=.6)
+    K.tube(HEAD, [(0, 1.62, -.3), (0, 1.55, -.62), (0, 1.5, -.92), (0, 1.5, -1.1)], [.33, .235, .16, .1], f, 'fur', seg=14, flatz=.86); K.fuse(HEAD, 1500, .032, 2)
+    K.ball(HEAD, (0, 1.55, -1.14), (.1, .075, .07), B3, 'metal', u=12, v=8); K.tube(HEAD, [(0, 1.36, -.28), (0, 1.29, -.6), (0, 1.31, -.9)], [.22, .15, .06], S2, 'fur', seg=10, flatz=.55)
+    for x in (1, -1):
+        K.slab(HEAD, [(x * .3, 1.98), (x * .49, 2.02), (x * .5, 2.56)][::x], .04, R2, 'cloth', T(0, 0, -.13, 0), bevel=.008, seg=1); K.horn(HEAD, (x * .47, 2.5, .04), (x * .56, 2.92, .1), .1, B1, 'fur', n=4)
+        K.slab(HEAD, [(x * .08, -.06), (x * .22, -.075), (x * .4, .1), (x * .2, .065)][::x], .1, 1, 'metal', T(0, 1.72, -.44, 0, 0, 0), bevel=.004, seg=1, neon=True)
+        for q in ([(x * .06, 1.88, -.5), (x * .24, 1.88, -.46), (x * .48, 2.02, -.2)], [(x * .3, 1.62, -.46), (x * .44, 1.6, -.34), (x * .6, 1.7, -.08)], [(x * .24, 1.52, -.56), (x * .42, 1.46, -.4), (x * .58, 1.46, -.12)]): K.tube(HEAD, cat(q, 3), [.02, .05, .06, .06, .05, .035, .008], R, 'cloth', seg=6)
+        [K.horn(HEAD, (x * .42, 1.62 - i * .16, -.02 + i * .06), (x * (.94 - i * .08), 1.5 - i * .26, .22 + i * .06), .15, lerp(B1, S2, i * .3), 'fur', bend=(x * .04, .06, 0), n=4) for i in range(3)]
+        K.horn(HEAD, (x * .11, 1.42, -.92), (x * .12, 1.1, -.98), .055, G, 'metal', bend=(0, 0, -.05)); K.horn(HEAD, (x * .16, 1.42, -.7), (x * .17, 1.25, -.72), .04, G, 'metal', n=3)
+    K.slab(HEAD, [(0, .2), (.1, 0), (0, -.17), (-.1, 0)], .06, R, 'metal', T(0, 1.98, -.45, 28), bevel=.012, seg=1); [K.horn(HEAD, (x * .1, 2.02 - i * .06, .2 + i * .14), (x * .22, 1.9 - i * .3, .86 + i * .06), .18, B1, 'fur', bend=(0, .16, 0)) for x in (1, 0, -1) for i in range(3)]
+
+
 SBOSS = {'bastion': (bastion, 'ff9a2e'), 'tesla': (tesla, '8fdcff'), 'tempest': (tempest, '7ff0ff'), 'rotwood': (rotwood, 'c8ff3a'), 'scrapking': (scrapking, 'ffb52e'), 'meltdown': (meltdown, 'ff7a1a'),
          'rapidzero': (rapidzero, '4ff0ff'), 'mistral': (mistral, 'fff27a'), 'astral': (astral, 'a8f0ff'), 'eclipse': (eclipse, 'ffd56a'), 'nullomega': (nullomega, 'ff2f3a'),
-         'timebell': (timebell, '7dffc0'), 'tsuchigumo': (tsuchigumo, 'c86bff')}
+         'timebell': (timebell, '7dffc0'), 'tsuchigumo': (tsuchigumo, 'c86bff'), 'kyubi': (kyubi, '4aa0ff')}
