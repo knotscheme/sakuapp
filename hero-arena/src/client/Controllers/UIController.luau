@@ -12,6 +12,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
+local EvoConfig = require(Shared:WaitForChild("Config"):WaitForChild("EvoConfig"))
 local CosmeticConfig = require(Shared:WaitForChild("Config"):WaitForChild("CosmeticConfig"))
 local GachaConfig = require(Shared:WaitForChild("Config"):WaitForChild("GachaConfig"))
 local Art = require(Shared:WaitForChild("Art"))
@@ -19,6 +20,7 @@ local Lang = require(Shared:WaitForChild("Lang"))
 local Mutation = require(Shared:WaitForChild("Mutation"))
 local Style = require(script.Parent:WaitForChild("Style"))
 local GachaUI = require(script.Parent:WaitForChild("GachaUI"))
+local PassUI = require(script.Parent:WaitForChild("PassUI"))
 local Portrait = require(script.Parent:WaitForChild("Portrait"))
 local RaidUI = require(script.Parent:WaitForChild("RaidUI"))
 local FarmUI = require(script.Parent:WaitForChild("FarmUI"))
@@ -169,6 +171,7 @@ function UI.new(ctx: any)
 	self.daily = DailyUI.new(self)
 	self.mvp = MvpUI.new(self)
 	self.mastery = MasteryUI.new(self)
+	self.pass = PassUI.new(self)
 	self.dailyWin = self.daily.win
 	self.raid = RaidUI.new(self)
 	self.raidWin = self.raid.win
@@ -177,7 +180,7 @@ function UI.new(ctx: any)
 	self.practice = PracticeUI.new(self)
 	self.tutorial = TutorialUI.new(self)
 	-- まどが ひらいて いる あいだは メニュー・クエストを かくす（かさならない）
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.mastery and self.mastery.win, self.rankWin, self.talk.root, self.unlockUi.root } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin, self.talk.root, self.unlockUi.root } do
 		if w then
 			w:GetPropertyChangedSignal("Visible"):Connect(function()
 				self:_syncHud()
@@ -765,7 +768,7 @@ function UI:open(win: Frame)
 	if self.gacha and self.gacha.root.Visible then
 		self.gacha.root.Visible = false
 	end
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.mastery and self.mastery.win, self.rankWin } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin } do
 		if w and w ~= win then
 			w.Visible = false
 		end
@@ -782,7 +785,7 @@ function UI:closeAll()
 		self.gacha.root.Visible = false
 		self.gacha.sub.Visible = false
 	end
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.rankWin, self.mastery and self.mastery.win } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.rankWin, self.mastery and self.mastery.win, self.pass and self.pass.win } do
 		if w then
 			w.Visible = false
 		end
@@ -920,7 +923,7 @@ function UI:_typeCard(parent: Instance, j: any, order: number): any
 		self.ctx.fx:play("click")
 		self.mastery:open(j.Id)
 	end)
-	-- ノーマル／進化の 切りかえ（買っていなければ お店へ）
+	-- ノーマル → 進化 → 限定 の 切りかえ（ひとつも なければ お店へ）
 	local evoBtn = nil
 	if Mutation.hasEvo(j.Id) then
 		sel.Size = UDim2.new(0.5, -12, 0, 34)
@@ -928,10 +931,17 @@ function UI:_typeCard(parent: Instance, j: any, order: number): any
 		evoBtn.Activated:Connect(function()
 			self.ctx.fx:play("click")
 			local p = self.ctx.state.profile or {}
-			if (p.OwnedEvo or {})[j.Id] then
-				self:_call("equipEvo", j.Id, not (p.EvoOn or {})[j.Id])
-			else
+			local ways = EvoConfig.looks(p, j.Id)
+			if #ways == 1 then
 				self:openAvatar(j.Id)
+				return
+			end
+			local now = table.find(ways, EvoConfig.using(p, j.Id)) or 1
+			local nx = ways[now % #ways + 1]
+			if nx then
+				self:_call("equipEvo", nx == true and j.Id or nx, true)
+			else
+				self:_call("equipEvo", ways[now] == true and j.Id or ways[now], false)
 			end
 		end)
 	end
@@ -994,7 +1004,7 @@ function UI:_refreshAvatars()
 				hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 			end
 			local ep = self.ctx.state.profile or {}
-			pcall(Mutation.apply, m, id, nil, nil, (ep.EvoOn or {})[id] == true)
+			pcall(Mutation.apply, m, id, nil, nil, EvoConfig.using(ep, id))
 			for _, d in m:GetDescendants() do
 				if d:IsA("BasePart") then
 					d.Anchored = true
@@ -1020,9 +1030,10 @@ function UI:refreshEvo()
 	for id, c in self.jobCards do
 		local b = c.evoBtn
 		if b then
-			local on = (p.EvoOn or {})[id] == true
-			b.Text = (p.OwnedEvo or {})[id] and (on and "進化中" or "ノーマル") or "進化を見る"
-			b.BackgroundColor3 = on and rgb(255, 170, 30) or PURPLE
+			local on = EvoConfig.using(p, id)
+			local sk: any = EvoConfig.skin(on)
+			b.Text = sk and sk.Short or on and "進化中" or #EvoConfig.looks(p, id) > 1 and "ノーマル" or "進化を見る"
+			b.BackgroundColor3 = sk and rgb(60, 120, 220) or on and rgb(255, 170, 30) or PURPLE
 		end
 	end
 	if self.typeWin.Visible then
@@ -1721,12 +1732,14 @@ function UI:setMyRoom(info: any)
 		f.Visible = false
 		self.feed.Visible = true
 		self.avatarBtn.Visible = true
+		self.pass:refresh()
 		self:setRooms(self.rooms)
 		return
 	end
 	f.Visible = self.mode == "lobby"
 	self.feed.Visible = not f.Visible
 	self.avatarBtn.Visible = not f.Visible -- へやの パネルと おなじ 場所
+	self.pass:refresh()
 	self:_fitMyRoom()
 	local kind = KIND_ICON[info.kind] or "vs"
 	local ks = KIND_STYLE[kind]
@@ -1950,6 +1963,8 @@ local function itemTag(it: any): (string?, Color3)
 	if it.Pass then
 		local pass = PassConfig.get(it.Pass)
 		return (pass and pass.Vip) and "VIP" or "パス", rgb(255, 190, 30)
+	elseif it.Season then
+		return "シーズン限定", rgb(70, 140, 240)
 	elseif it.Medal then
 		return "レイド限定", rgb(220, 50, 80)
 	elseif it.Gacha then
@@ -4154,7 +4169,7 @@ end
 ----------------------------------------------------------------- きりかえ
 function UI:_syncHud()
 	local open = false
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.mastery and self.mastery.win, self.rankWin, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root, self.storyRes and self.storyRes.root } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root, self.storyRes and self.storyRes.root } do
 		if w and w.Visible then
 			open = true
 		end

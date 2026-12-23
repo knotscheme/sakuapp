@@ -2277,6 +2277,9 @@ U.shadowUlt = {
 			end
 		end)
 		task.delay(0.26, function()
+			if Theme.moon() then
+				return
+			end
 			ink(p, 26, 4)
 			impactStar(p, 5, VIO, V(f, 0.4, 0))
 			halo(p, 2, 22, VIO, 0.42)

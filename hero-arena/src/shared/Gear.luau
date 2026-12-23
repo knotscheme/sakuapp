@@ -45,9 +45,9 @@ local function mk(m: Model, att: BasePart, size: Vector3, cf: CFrame, color: Col
 end
 
 -- 3D の そうび（FxMeshes.riftgear）。at … 原点の いち、k … 大きさ
-local function mesh(m: Model, att: BasePart, name: string, at: CFrame, k: number)
-	local all = script.Parent:FindFirstChild("FxMeshes")
-	local set = all and all:FindFirstChild("riftgear")
+local function mesh(m: Model, att: BasePart, name: string, at: CFrame, k: number, pass: string?)
+	local all = script.Parent:FindFirstChild(pass and "PassSets" or "FxMeshes")
+	local set = all and all:FindFirstChild(pass or "riftgear")
 	for _, n in { name, name .. "_N" } do
 		local t = set and set:FindFirstChild(n)
 		if t and t:IsA("MeshPart") then
@@ -108,6 +108,10 @@ BACK.taiko = function(m, tor)
 	mesh(m, tor, "Taiko", CFrame.new(0, 0.35, tor.Size.Z / 2 + 0.45), 1)
 end
 
+BACK.moon = function(m, tor)
+	mesh(m, tor, "Swords", CFrame.new(0, 0.3, tor.Size.Z / 2 + 0.3), 0.95, "moongear")
+end
+
 local HAT: { [string]: (Model, BasePart) -> () } = {
 	helmet = function(m, head)
 		local s = head.Size.Y
@@ -131,6 +135,10 @@ HAT.horns = function(m, head)
 	mesh(m, head, "Horns", CFrame.new(0, 0.02 * head.Size.Y, 0), head.Size.Y / 1.2)
 end
 
+HAT.fox = function(m, head)
+	mesh(m, head, "Fox", CFrame.new(0, 0.02 * head.Size.Y, 0), head.Size.Y / 1.2, "moongear")
+end
+
 local function fade(...: Color3): ColorSequence
 	local cs = { ... }
 	local kps = {}
@@ -142,6 +150,7 @@ end
 local TRAIL: { [string]: { Color: ColorSequence, Life: number, Core: Color3? } } = {
 	rainbow = { Color = fade(rgb(255, 80, 80), rgb(255, 220, 80), rgb(90, 255, 120), rgb(80, 160, 255), rgb(200, 90, 255)), Life = 0.35 },
 	clock = { Color = fade(rgb(200, 250, 255), rgb(80, 215, 255), rgb(255, 200, 80)), Life = 0.45, Core = rgb(255, 235, 170) },
+	moon = { Color = fade(rgb(250, 253, 255), rgb(140, 205, 255), rgb(40, 70, 190)), Life = 0.5, Core = rgb(255, 255, 255) },
 	oni = { Color = fade(rgb(255, 220, 110), rgb(255, 90, 30), rgb(120, 0, 10)), Life = 0.45, Core = rgb(255, 245, 200) },
 }
 
@@ -235,7 +244,7 @@ function Gear.apply(char: Model, look: { [string]: string })
 		t.BackgroundTransparency = 1
 		t.Font = Enum.Font.FredokaOne
 		t.TextScaled = true
-		t.TextColor3 = look.badge == "rift" and rgb(140, 235, 255) or rgb(255, 215, 70)
+		t.TextColor3 = look.badge == "rift" and rgb(140, 235, 255) or look.badge == "moon" and rgb(226, 240, 255) or rgb(255, 215, 70)
 		t.TextStrokeTransparency = 0
 		t.TextStrokeColor3 = rgb(25, 10, 40)
 		t.Text = (look.badge and "◆ " or "") .. (look.title and ("【" .. look.title .. "】") or "ラボ メンバー")

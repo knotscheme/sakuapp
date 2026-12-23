@@ -30,7 +30,7 @@ local function rootPos(m: Model?, b: Vector3): Vector3
 end
 local function sets(name: string): Instance?
 	local all = Shared:FindFirstChild("EvoSets")
-	return all and all:FindFirstChild(name)
+	return all and all:FindFirstChild(name) or Mutation.passSet(name) -- PassSets＝シーズンの 限定アバター
 end
 local function clean(t: MeshPart): MeshPart
 	local p = t:Clone()
@@ -40,7 +40,7 @@ end
 
 ------------------------------------------------------------ 巨大な 分身（コスチュームの 形を 大きく すかして 出す）
 -- c … こしの いち、s … 何ばい、f … むき、life … のこる 時間、arms(u) … 右うで・左うでの かくど（0〜1 の すすみ）
-local function spirit(set: string, c: Vector3, s: number, f: number, life: number, col: Color3, arms: (number) -> (number, number), withScythe: boolean?)
+local function spirit(set: string, c: Vector3, s: number, f: number, life: number, col: Color3, arms: (number) -> (number, number), weapon: string?)
 	local folder = sets(set)
 	if not folder then
 		return
@@ -70,13 +70,15 @@ local function spirit(set: string, c: Vector3, s: number, f: number, life: numbe
 			end
 		end
 	end
-	if withScythe then
-		local sc = sets("evofx")
+	if weapon then
+		local sc = sets(weapon)
+		local scythe = weapon == "evofx"
+		local wk, wy = scythe and 1.35 or 1.5, scythe and 0.8 or 0.68
 		for _, t in sc and sc:GetChildren() or {} do
-			if t:IsA("MeshPart") then
+			if t:IsA("MeshPart") and string.sub(t.Name, 1, 4) ~= "Moon" then
 				-- 右手で もつ（刃は 前へ）
-				add(t, CN(1.5, -0.9, 0) * A(math.rad(-38), 0, 0) * CFrame.fromMatrix(Vector3.zero, V(0, 1, 0), V(0, 0, -1), V(-1, 0, 0)) * CN((t:GetAttribute("Off") :: Vector3) * 1.35 + V(0, 0.8, 0)), 1)
-				list[#list].p.Size = t.Size * 1.35 * s
+				add(t, CN(1.5, -0.9, 0) * A(math.rad(-38), 0, 0) * CFrame.fromMatrix(Vector3.zero, V(0, 1, 0), V(0, 0, -1), V(-1, 0, 0)) * CN((t:GetAttribute("Off") :: Vector3) * wk + V(0, wy, 0)), 1)
+				list[#list].p.Size = t.Size * wk * s
 			end
 		end
 	end
@@ -173,7 +175,8 @@ end
 local function grab(m: Model?, dur: number)
 	local mut = m and m:FindFirstChild("Mutation")
 	local hand = m and (m:FindFirstChild("RightHand") or m:FindFirstChild("Right Arm")) :: BasePart?
-	local set = sets("evofx")
+	local skin = mut and mut:GetAttribute("Skin")
+	local set = sets(skin and skin .. "fx" or "evofx")
 	if not m or not mut or not hand or not set then
 		return
 	end
@@ -196,13 +199,13 @@ local function grab(m: Model?, dur: number)
 			end
 		end
 		for _, t in set:GetChildren() do
-			if t:IsA("MeshPart") then
+			if t:IsA("MeshPart") and string.sub(t.Name, 1, 4) ~= "Moon" then
 				local p = clean(t)
 				local off = t:GetAttribute("Off") :: Vector3
 				p.Name = "HA_Held"
 				p.Massless = true
 				p.Size = t.Size * k
-				p.CFrame = hand.CFrame * GRIP * CN((off + V(0, 0.55, 0)) * k)
+				p.CFrame = hand.CFrame * GRIP * CN((off + V(0, skin and 0.45 or 0.55, 0)) * k)
 				p.Anchored = false
 				p.Parent = mut
 				local w = Instance.new("WeldConstraint")
@@ -521,6 +524,91 @@ local function supernova(o: Vector3, s: number, born: number)
 	end)
 end
 
+------------------------------------------------------------ 月影の忍（シーズンの 限定アバター）
+local CUT = V(0.62, 0.785, 0).Unit -- 月の きれめの むき
+type Moon = { a: BasePart?, b: BasePart?, glow: BasePart, at: Vector3, r: number, offA: Vector3, offB: Vector3 }
+-- 満月が ふわっと のぼる（r … 半径）
+local function moonUp(skin: string, at: Vector3, r: number, t: number): Moon
+	local set = sets(skin .. "fx")
+	local o: any = { at = at, r = r, offA = Vector3.zero, offB = Vector3.zero }
+	local glow = H.part(V(0.2, r, r), CN(at - V(0, 0, r * 0.4)) * A(0, math.rad(90), 0), rgb(170, 90, 255), Enum.PartType.Cylinder)
+	glow.Transparency = 0.72
+	TweenService:Create(glow, TweenInfo.new(t, Enum.EasingStyle.Back), { Size = V(0.2, r * 2.45, r * 2.45) }):Play()
+	o.glow = glow
+	for k, n in { a = "MoonA", b = "MoonB" } do
+		local m = set and set:FindFirstChild(n)
+		if m and m:IsA("MeshPart") then
+			local p = clean(m)
+			local off = m:GetAttribute("Off") :: Vector3
+			p.Size = m.Size * r * 0.4
+			p.CFrame = CN(at - V(0, r * 0.5, 0) + off * r * 0.4)
+			p.Parent = H.folder()
+			TweenService:Create(p, TweenInfo.new(t, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = m.Size * r, CFrame = CN(at + off * r) }):Play()
+			o[k] = p
+			o[k == "a" and "offA" or "offB"] = off
+		end
+	end
+	return o
+end
+-- ひとすじの 光 → 2つに ずれて おちる
+local function moonSplit(o: Moon)
+	local r = o.r
+	local ang = math.atan2(CUT.Y, CUT.X)
+	for i, L in { { 0.34, rgb(190, 70, 255), 0.25 }, { 0.12, WHITE, 0 } } do
+		local p = H.part(V(0.5, r * 0.02, 0.2), CN(o.at + V(0, 0, r * 0.4 + i * 0.1) - CUT * r * 1.5) * A(0, 0, ang), L[2] :: Color3)
+		p.Transparency = L[3] :: number
+		TweenService:Create(p, TweenInfo.new(0.09), { Size = V(r * 3.4, r * 0.3 * (L[1] :: number), 0.2), CFrame = CN(o.at + V(0, 0, r * 0.4 + i * 0.1)) * A(0, 0, ang) }):Play()
+		task.delay(0.16, H.fade, p, 0.34, { Size = V(r * 4, 0.03, 0.2) })
+	end
+	task.delay(0.14, function()
+		local out = V(-CUT.Y, CUT.X, 0)
+		for i, q in { { o.a, 1, o.offA }, { o.b, -1, o.offB } } do
+			local p, sg, off = q[1] :: BasePart?, q[2] :: number, q[3] :: Vector3
+			if p then
+				local to = o.at + off * r + out * sg * r * 0.24 + CUT * sg * r * 0.2
+				TweenService:Create(p, TweenInfo.new(0.5, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { CFrame = CN(to) * A(0, 0, math.rad(7 * sg)) }):Play()
+				task.delay(0.55, H.fade, p, 0.4, { CFrame = CN(to - V(0, r * 0.35, 0)) * A(0, 0, math.rad(16 * sg)) }, Enum.EasingStyle.Sine)
+			end
+			_ = i
+		end
+		H.fade(o.glow, 0.7, { Size = o.glow.Size * 1.25 })
+		-- くだけた 月の かけら
+		for i = 1, 18 do
+			local d = (i / 18 - 0.5) * 2 * r * 0.95
+			local s = r * (0.03 + rnd() * 0.05)
+			local at = o.at + CUT * d + V(0, 0, r * 0.35)
+			local p = H.part(V(s * 1.7, s, s * 0.6), CN(at) * A(rnd() * 6, rnd() * 6, rnd() * 6), i % 3 == 0 and WHITE or rgb(196, 140, 255))
+			H.fade(p, 0.6 + rnd() * 0.4, { CFrame = CN(at + out * (i % 2 == 0 and 1 or -1) * r * (0.3 + rnd() * 0.6) - V(0, r * (0.2 + rnd() * 0.5), 0)) * A(rnd() * 6, rnd() * 6, rnd() * 6), Size = V(0.05, 0.05, 0.05) })
+		end
+	end)
+end
+-- KO演出「月断ち」
+function Evo.koMoon(spot: Vector3)
+	-- だれが つかっても 青白い 月の 色
+	Theme.with("moon", function()
+		local o = moonUp("moon", spot + V(0, 4, -5), 9, 0.26)
+		motes(spot + V(0, 2, 0), 20, 9, rgb(170, 90, 255), 5, 0.4)
+		task.delay(0.46, moonSplit, o)
+	end)
+end
+-- とんで いく 三日月の 刃
+local function wave(c: Vector3, f: number, r: number, dist: number, t: number, tilt: number)
+	local rot = CN(c) * A(0, 0, math.rad(tilt))
+	for i = -5, 5 do
+		local a = math.rad(i * 14)
+		local cf = rot * CN(math.cos(a) * r * f - r * 0.6 * f, math.sin(a) * r, 0) * A(0, 0, a * f)
+		local fat = 0.62 * (1 - (math.abs(i) / 5.6) ^ 2)
+		local len = r * 0.27
+		for _, L in { { 1, PURPLE, 0.3, 0 }, { 0.4, WHITE, 0, 0.12 } } do
+			local p = H.part(V(math.max(0.05, fat * (L[1] :: number)), len, 0.14), cf + V(0, 0, L[4] :: number), L[2] :: Color3)
+			p.Transparency = L[3] :: number
+			TweenService:Create(p, TweenInfo.new(t, Enum.EasingStyle.Linear), { CFrame = p.CFrame + V(f * dist, 0, 0) }):Play()
+			task.delay(t * 0.72, H.fade, p, 0.2, { Size = V(0.03, len, 0.14) })
+		end
+	end
+end
+local risen: { [Model]: Moon } = setmetatable({}, { __mode = "k" }) :: any
+
 local HITS: { [string]: (Vector3, number, boolean, string, number) -> () } = {
 	magnet = function(c, r, heavy)
 		gravity(c, r * (heavy and 1.25 or 0.8), heavy and 0.34 or 0.22)
@@ -589,7 +677,27 @@ function Evo.swing(m: Model?, job: string, key: string, mv: any, f: number, b: V
 	local function center(): Vector3
 		return rootPos(m, b) + V(hit.X * f, hit.Y, 0.9)
 	end
-	if job == "shadow" then
+	if job == "shadow" and Theme.moon() then
+		-- 刀を ぬいて 斬る。必殺2は 三日月の 刃を とばす
+		grab(m, total + (key == "ult" and 0.7 or 0.45))
+		local w = REAP[key]
+		if key == "special2" then
+			for i = 0, 2 do
+				task.delay(mv.Startup + i * 0.09, function()
+					wave(rootPos(m, b) + V(f * 1.6, 0.5, 0.8), f, 2.4 + i * 0.35, 6.5, 0.3, (i - 1) * 16)
+				end)
+			end
+		end
+		if w then
+			task.delay(mv.Startup, function()
+				local c = rootPos(m, b) + V(f * 0.8, 0.5, 0.5)
+				reap(c, w[1] * 1.04, w[2], w[3], f, w[4] * 0.62)
+				-- おくれて もう ひとすじ（月の のこり光）
+				task.delay(0.07, reap, c + V(0, 0.2, -0.3), w[1] * 0.84, w[2] - 12, w[3] + 12, f, w[4] * 0.34)
+				motes(c + V(f * w[1] * 0.5, 0, 0.4), mv.Heavy and 14 or 7, w[1] * 0.6, rgb(200, 120, 255), 2.4, 0.22)
+			end)
+		end
+	elseif job == "shadow" then
 		grab(m, total + (key == "ult" and 0.6 or 0.4))
 		local w = REAP[key]
 		if key == "special2" then
@@ -618,6 +726,22 @@ end
 local SHADE: { [string]: Color3 } = { beast = rgb(30, 80, 190), flame = rgb(120, 24, 6), shadow = rgb(60, 14, 96), magnet = rgb(150, 20, 40), rock = rgb(255, 160, 60), ice = rgb(90, 200, 255), volt = rgb(190, 150, 20), wind = rgb(30, 130, 110), galaxy = rgb(90, 60, 200), chrono = rgb(40, 150, 200), oni = rgb(240, 110, 30) }
 -- 奥義の はじまり：うしろに 巨大な すがたが うかぶ
 function Evo.pre(m: Model?, job: string, b: Vector3, f: number, t: number)
+	local skin = Theme.now() or "moon"
+	if job == "shadow" and Theme.moon() then
+		-- 大きな 満月が のぼり、その まえに 忍の かげ
+		local o = moonUp(skin, b + V(f * 2.5, 8.5, -10), 11.5, math.min(0.5, t))
+		if m then
+			risen[m] = o
+		end
+		task.delay(t + 1.8, function()
+			if m and risen[m] == o then
+				risen[m] = nil :: any
+				moonSplit(o)
+			end
+		end)
+		motes(b + V(0, 4, 0), 26, 12, rgb(170, 90, 255), 5, 0.4)
+		return
+	end
 	local set, col = job .. "2", SHADE[job]
 	if job == "plant" then
 		tree(K.ground(m, b) + V(-f * 1, 0, -6), 1.25, t + 0.9)
@@ -636,7 +760,7 @@ function Evo.pre(m: Model?, job: string, b: Vector3, f: number, t: number)
 	spirit(set, b + V(-f * 1, 3.6, -5), 2.5, f, t + 1.0, col, function(u)
 		local e = math.min(1, u * 2.4)
 		return -20 + 190 * e, -20 + (job == "beast" and 190 or 60) * e
-	end, job == "shadow")
+	end, job == "shadow" and "evofx" or nil)
 end
 function Evo.fin(m: Model?, job: string, b0: Vector3, f: number)
 	local b = rootPos(m, b0)
@@ -645,7 +769,24 @@ function Evo.fin(m: Model?, job: string, b0: Vector3, f: number)
 		local e = math.clamp((u - 0.08) / 0.26, 0, 1)
 		return 195 - 165 * (1 - (1 - e) ^ 3)
 	end
-	if job == "beast" then
+	local skin = Theme.now() or "moon"
+	if job == "shadow" and Theme.moon() then
+		-- 分身が いっせいに 斬り、うしろの 満月ごと まっぷたつ
+		for i = 0, 4 do
+			task.delay(i * 0.05, function()
+				local s = i % 2 == 0 and 1 or -1
+				MoveFX.afterimage(m, PURPLE, V(s * (2.5 + i * 0.9), rnd() * 3.4, -0.6), 0.45, 0.3)
+				wave(b + V(-s * (3 + rnd() * 3), 1 + r1() * 2.4, 0.9), s, 2.6 + rnd(), 7, 0.24, r1() * 40)
+			end)
+		end
+		task.delay(0.14, reap, b + V(f * 1, 4, 0.6), 15, 160, -60, f, 2.4)
+		local o = m and risen[m] or moonUp(skin, b + V(f * 2.5, 8.5, -10), 11.5, 0.1)
+		if m then
+			risen[m] = nil :: any
+		end
+		task.delay(0.6, moonSplit, o)
+		task.delay(0.72, motes, b + V(0, 3, 1), 40, 14, rgb(200, 120, 255), 3, 0.4)
+	elseif job == "beast" then
 		spirit("beast2", b + V(-f * 2, 3.2, -3.5), 2.8, f, 0.95, SHADE.beast, function(u)
 			return chop(u), chop(u - 0.1)
 		end)
@@ -767,7 +908,7 @@ function Evo.fin(m: Model?, job: string, b0: Vector3, f: number)
 	elseif job == "shadow" then
 		spirit("shadow2", b + V(-f * 2, 3.2, -3.5), 2.8, f, 1.0, SHADE.shadow, function(u)
 			return chop(u), 40
-		end, true)
+		end, "evofx")
 		task.delay(0.16, reap, b + V(f * 1, 4, 0.6), 15, 160, -60, f, 4)
 		-- 四方から 紅い 影が いっせいに 斬る
 		for i = 0, 6 do

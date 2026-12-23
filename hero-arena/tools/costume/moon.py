@@ -35,9 +35,18 @@ def mask(K, C, s, o, z):
     K.fuse(HEAD, 1500, .026 * max(1, s), 2); face = K.objs[HEAD][0]; bv = K.surf(HEAD, 0)
     v = lambda *a, r=.03, c=C['ear']: K.vein(HEAD, [p(*t) for t in a], r * s, c, neon=False, bvh=bv, lift=.004, kind='suit')
     for x in (1, -1):
-        v((x * .1, -.06, -.3), (x * .2, .04, -.3), (x * .34, .13, -.25), (x * .46, .24, -.1), r=.062); v((x * .13, -.1, -.3), (x * .26, -.06, -.28), (x * .4, .06, -.2), (x * .47, .2, -.1), r=.045)
+        # 目：切れ長の 形を 面の 上に はりつける（面の むきに あわせる）
+        def almond(L, H, up):   # 目がしら（内）→ 目じり（外）が はね上がる
+            n = 9; T = [i / n for i in range(n + 1)]; mid = lambda t: up * t * t
+            return [(L * (t - .42), mid(t) + H * math.sin(math.pi * t) ** .8 * .62) for t in T] + [(L * (t - .42), mid(t) - H * math.sin(math.pi * t) ** .8 * .5) for t in T[::-1][1:-1]]
+        E = [(almond(.52, .25, .17), .012, C['ear'], False), (almond(.36, .13, .1), .03, 1, True)]
+        for pts, lift, col, ne in E:
+            bm = bmesh.new(); vs = []
+            for a, b in pts + [(0, .02)]:
+                q0 = V(p(x * (.25 + a * .86), .02 + b, -1)); hit = bv.ray_cast(q0, V((0, 0, 1))); h = hit[0] or V(p(x * (.25 + a * .86), .02 + b, -.05)); vs.append(bm.verts.new((q0.x, q0.y, h.z - lift * s)))
+            for i in range(len(pts)): bm.faces.new((vs[i], vs[(i + 1) % len(pts)], vs[-1]))
+            r = bmesh.ops.extrude_face_region(bm, geom=bm.faces[:]); bmesh.ops.translate(bm, verts=[e for e in r['geom'] if isinstance(e, bmesh.types.BMVert)], vec=(0, 0, .06 * s)); K.add(HEAD, bm, col, 'suit', flat=True, neon=ne)
         v((x * .47, -.1, 0), (x * .32, -.18, -.2), r=.03); v((x * .45, -.22, 0), (x * .28, -.29, -.2), r=.026)   # ほほの すじ
-        K.vein(HEAD, [p(x * .15, -.045, -.3), p(x * .24, .025, -.3), p(x * .36, .1, -.25)], 0.056 * s, 1, bvh=bv, lift=.034 * s, seg=6)   # 光る 目
         # 耳
         M = TR(x * .33 * s, o + .46 * s, z + .2 * s, -8, x * -14, x * -13) @ Matrix.Diagonal((s, s, s, 1))
         K.slab(HEAD, [(-.19, -.12), (.19, -.12), (.15, .22), (.05, .78), (-.12, .26)], .15, w, 'metal', M, bevel=.045); K.slab(HEAD, [(-.1, -.04), (.1, -.04), (.08, .18), (.035, .56), (-.06, .2)], .19, C['ear'], 'suit', M, bevel=.02)
@@ -87,12 +96,12 @@ def saya(K, C, k, x, y, z):
     for t in (.42, .56): K.tube(HIP, [p(t - .05), p(t + .05)], .135 * k, C['nv2'] if C is A else C['rim'], 'cloth', seg=8, flatz=.8)
 
 
-SAYA = Matrix(((0, 0, 1), (-.5, -.866, 0), (.866, -.5, 0)))   # 刃さき（+Y）→ うしろ 下、みね → 上
+SAYA = Matrix(((0, 0, 1), (.8, -.6, 0), (.6, .8, 0)))   # 刃さき（+Y）→ うしろ 下、みね → 上
 bend = lambda t: .13 * (max(0, t) / 2.5) ** 2 * 2.4   # そり（みねの ほうへ）
 
 
-def moonfx(K, C):
-    """刀（つばが 原点・さき = +Y・刃 = -X）と、2つに われる 満月"""
+def katana(K, C):
+    """刀（つばが 原点・さき = +Y・刃 = -X）"""
     n = 12; st = lambda c, nn: C['steel']; T = 2.5
     e = [(bend(T * i / n) - .1 * (1 if i < n else 0), T * i / n) for i in range(n)]; b = [(bend(T * i / n) + .07, T * i / n) for i in range(n - 1, -1, -1)]; tip = (bend(T) + .06, T + .16)
     K.slab('Blade', e + [tip] + b, .055, st, 'metal', T4(0, 0, 0), bevel=.012)
@@ -100,6 +109,11 @@ def moonfx(K, C):
     K.tube('Hilt', [(0, -.04, 0), (-.01, -.4, 0), (.0, -.82, 0)], [.085, .078, .085], C['nv'], 'cloth', seg=8, flatz=.72); K.tube('Hilt', [(0, -.8, 0), (.0, -.9, 0)], .1, C['rim'], 'metal', seg=8, flatz=.8)
     for i in range(6): K.box('Hilt', (0, -.16 - i * .115, 0), (.09, .09, .15), C['wh'] if C is A else C['rim'], 'cloth', rot=(0, 0, 45), bevel=.01, seg=1)
     K.tube('Hilt', [(0, -.045, 0), (0, .02, 0)], .2, C['rim'], 'metal', seg=16, flatz=.85)
+
+
+def moonfx(K, C):
+    """刀と、2つに われる 満月"""
+    katana(K, C)
     # 満月（右上と 左下。クレーターの もよう）
     R = random.Random(5); cr = [(math.cos(a) * r, math.sin(a) * r, s) for a, r, s in [(R.random() * 6.28, R.random() ** .5 * .88, .07 + R.random() * .16) for _ in range(17)]]
     def mc(c, nn):
@@ -194,5 +208,22 @@ def g_moon(K, C):
     saya(K, C, .95, -1.24, -.7, -.42)
 
 
+def moongear(K, C):
+    """パスの ごほうび：Swords = せなかの 交差した 双刀と 銀の 三日月の 輪、Fox = 頭の よこに かける 狐の 面"""
+    def take(key):
+        o, n = K.objs.pop(key, []), K.neon.pop(key, []); return o, n
+    def put(dst, L, M):
+        for box, src in ((K.objs, L[0]), (K.neon, L[1])):
+            for o in src: o.data.transform(M); box.setdefault(dst, []).append(o)
+    for sx in (1, -1):
+        katana(K, C); M = TR(sx * .7, 1.0, .2 + sx * .07, 0, 0, sx * -36 + 180) @ Matrix.Scale(.82, 4)
+        if sx < 0: M = M @ Matrix.Rotation(math.pi, 4, 'Y')
+        for k in ('Blade', 'Edge', 'Hilt'): put('Swords', take(k), M)
+    ring = TR(0, .1, -.02); K.slab('Swords', moonpts(1.2, n=28), .1, C['rim'], 'metal', ring, bevel=.02); K.slab('Swords', moonpts(1.05, n=28), .13, 1, 'metal', ring, bevel=0, neon=True)
+    mask(K, C, .84, 0, 0); put('Fox', take(HEAD), TR(-.66, .2, -.12, 0, 66, 0) @ Matrix.Rotation(math.radians(12), 4, 'Z'))
+    K.ring('Fox', (0, .16, 0), .655, .045, C['nv'], 'cloth', seg=30, rot=(0, 0, -8), ry=1.3)
+    for dx in (.0, .16): K.tube('Fox', [(-.5 + dx, .1, .52), (-.62 + dx, -.2, .62), (-.6 + dx, -.52, .6)], [.05, .035, .06], C['nv'], 'cloth', seg=6)
+
+
 g_ = lambda fn, C: (lambda K: fn(K, C))
-MOON = {'moon': (g_(moon, A), 'a9e4ff'), 'g_moon': (g_(g_moon, A), 'a9e4ff'), 'moonfx': (g_(moonfx, A), 'c6eeff'), 'moong': (g_(moon, B), 'ffcf4a'), 'g_moong': (g_(g_moon, B), 'ffcf4a'), 'moongfx': (g_(moonfx, B), 'ffd766')}
+MOON = {'moongear': (g_(moongear, A), 'c6eeff'), 'moon': (g_(moon, A), 'a9e4ff'), 'g_moon': (g_(g_moon, A), 'a9e4ff'), 'moonfx': (g_(moonfx, A), 'c6eeff'), 'moong': (g_(moon, B), 'ffcf4a'), 'g_moong': (g_(g_moon, B), 'ffcf4a'), 'moongfx': (g_(moonfx, B), 'ffd766')}

@@ -211,6 +211,14 @@ local Art = {
 		start = "rbxassetid://138921681855408",
 		ready = "rbxassetid://123418907769503",
 		-- 時と鬼の門（ガチャ）の 景品
+		-- シーズンパス「月影」
+		ps_icon = "rbxassetid://136609656728076",
+		ps_ko = "rbxassetid://82468520506487",
+		ps_aura = "rbxassetid://75052407857047",
+		ps_back = "rbxassetid://102112556558971",
+		ps_hat = "rbxassetid://127511179554459",
+		ps_trail = "rbxassetid://85614668473570",
+		ps_num = "rbxassetid://89533621145446",
 		r_koclock = "rbxassetid://72301209638860",
 		r_koclub = "rbxassetid://82918807800298",
 		r_gear = "rbxassetid://81479761735402",
@@ -293,8 +301,12 @@ Art.Raid = {
 	Medal = "rbxassetid://91938605981528",
 	Gate = "rbxassetid://139043641495221",
 }
+-- シーズンパス：背景と 限定アバターの 絵
+Art.PassBg = "rbxassetid://104395183685194"
+Art.Skin = { moon = "rbxassetid://136850333484091", moong = "rbxassetid://86261200327125" }
 -- オーラショップの 絵
 Art.Aura = {
+	moon = "rbxassetid://75052407857047",
 	none = "rbxassetid://96918407227095",
 	toxic = "rbxassetid://76629791651459",
 	spark = "rbxassetid://117528012932536",

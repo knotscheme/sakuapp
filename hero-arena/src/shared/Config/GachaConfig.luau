@@ -92,6 +92,22 @@ GachaConfig.Banners = {
 -- ぜんぶの ★5（ロビーの ポッドの 見本）
 GachaConfig.Pickup = {} :: { string }
 
+-- シーズンパスの ごほうび（ガチャからは 出ない）
+GachaConfig.Pass = {
+	{ Id = "p_ko", Name = "KO 月断ち", Kind = "ko", Ref = "moon", Rarity = 5, Weight = 0, Desc = "KOすると満月が真っ二つに割れる", Icon = "ps_ko" },
+	{ Id = "p_back", Name = "月輪の双刀", Kind = "back", Ref = "moon", Rarity = 5, Weight = 0, Desc = "背中に交差した双刀と三日月の輪", Icon = "ps_back" },
+	{ Id = "p_aura", Name = "月光オーラ", Kind = "aura", Ref = "moon", Rarity = 4, Weight = 0, Desc = "青白い月の光が立ちのぼる", Icon = "ps_aura" },
+	{ Id = "p_hat", Name = "白狐の面", Kind = "hat", Ref = "fox", Rarity = 4, Weight = 0, Desc = "頭の横にかける白い狐の面", Icon = "ps_hat" },
+	{ Id = "p_trail", Name = "三日月の軌跡", Kind = "trail", Ref = "moon", Rarity = 4, Weight = 0, Desc = "動くと青白い月の光が残る", Icon = "ps_trail" },
+	{ Id = "p_num", Name = "ナンバー「月影」", Kind = "num", Ref = "moon", Rarity = 4, Weight = 0, Desc = "％の数字が白と紺になる", Icon = "ps_num" },
+	{ Id = "p_hit", Name = "三日月ヒット", Kind = "hit", Ref = "moon", Rarity = 4, Weight = 0, Desc = "当てると三日月が飛びちる", Icon = "ps_trail" },
+	{ Id = "p_badge", Name = "月のバッジ", Kind = "badge", Ref = "moon", Rarity = 3, Weight = 0, Desc = "名前の横に白銀のバッジがつく", Icon = "ps_icon" },
+	{ Id = "p_title", Name = "称号「月影」", Kind = "title", Ref = "月影", Rarity = 3, Weight = 0, Desc = "名前の上に称号が出る", Icon = "medal" },
+	{ Id = "p_title2", Name = "称号「月を断つ者」", Kind = "title", Ref = "月を断つ者", Rarity = 4, Weight = 0, Desc = "名前の上に称号が出る", Icon = "medal" },
+	{ Id = "p_novice", Name = "称号「忍び見習い」", Kind = "title", Ref = "忍び見習い", Rarity = 3, Weight = 0, Desc = "名前の上に称号が出る", Icon = "medal" },
+	{ Id = "p_foxeye", Name = "称号「狐の目」", Kind = "title", Ref = "狐の目", Rarity = 3, Weight = 0, Desc = "名前の上に称号が出る", Icon = "medal" },
+} :: { Item }
+
 -- そうびの わく
 GachaConfig.Slots = { "back", "hat", "hit", "ko", "trail", "title", "badge" }
 GachaConfig.SlotName = { back = "背中", hat = "頭", hit = "ヒット", ko = "KO演出", trail = "軌跡", title = "称号", badge = "バッジ" }
@@ -114,6 +130,10 @@ for _, b in GachaConfig.Banners do
 	end
 end
 GachaConfig.Totals = totals
+for _, it in GachaConfig.Pass do
+	it.Banner = "pass"
+	byId[it.Id] = it
+end
 
 -- ガチャの しゅるい（しらない 名前は nil。なにも なければ ラボ）
 function GachaConfig.banner(id: any): Banner?

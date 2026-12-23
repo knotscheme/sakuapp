@@ -57,7 +57,7 @@ function Portrait.copy(char: Model): Model?
 		hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 	end
 	m:SetAttribute("FighterId", nil)
-	pcall(Mutation.apply, m, job :: string, mu:GetAttribute("Full") == true, mu:GetAttribute("Boss") :: any, mu:GetAttribute("Evo") == true)
+	pcall(Mutation.apply, m, job :: string, mu:GetAttribute("Full") == true, mu:GetAttribute("Boss") :: any, mu:GetAttribute("Skin") or mu:GetAttribute("Evo") == true)
 	if mu:GetAttribute("Awake") then
 		pcall(Mutation.awaken, m, true)
 	end

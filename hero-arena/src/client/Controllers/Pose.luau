@@ -1310,7 +1310,10 @@ end
 
 -- 待機の しせいを つける（もう ついて いたら タイプだけ 見なおす）
 function Pose.idle(char: Model, job: string?)
-	if job == "shadow" and Theme.of(char) == "shadow" then
+	local th = job == "shadow" and Theme.of(char)
+	if th and th ~= "shadow" then
+		job = "ninja"
+	elseif th then
 		local mu = char:FindFirstChild("Mutation")
 		job = mu and mu:GetAttribute("Full") and "reaperFull" or "reaper"
 	end
@@ -1396,8 +1399,8 @@ function Pose.play(char: Model?, fx: string, startup: number, active: number, ho
 	if not char then
 		return
 	end
-	-- 進化した シャドウは 大鎌の 動き（速さは おなじ）
-	local rf = string.sub(fx, 1, 6) == "shadow" and Theme.of(char) == "shadow" and M["reaper" .. string.sub(fx, 7)]
+	-- 進化した シャドウは 大鎌・刀の 動き（速さは おなじ）
+	local rf = string.sub(fx, 1, 6) == "shadow" and Theme.of(char) ~= nil and M["reaper" .. string.sub(fx, 7)]
 	local mv = rf or M[fx] or M.punch
 	start(char, mv, math.max(0.06, startup), math.max(0.06, active), math.max(0.15, hold), nil, string.sub(fx, 1, 3) == "ult")
 end

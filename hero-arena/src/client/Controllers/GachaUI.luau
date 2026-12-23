@@ -1069,8 +1069,15 @@ function GachaUI:openSub(kind: string)
 		local cw = math.floor(self.subList.AbsoluteSize.X / 5) - 8
 		new("UIGridLayout", { CellSize = UDim2.fromOffset(cw, math.floor(cw * 1.25)), CellPadding = UDim2.fromOffset(6, 6), SortOrder = Enum.SortOrder.LayoutOrder }, list)
 		local order = 0
+		-- シーズンパスの ものは もっている ときだけ ならべる
+		local all = table.clone(GachaConfig.Items)
+		for _, it in GachaConfig.Pass do
+			if (owned[it.Id] or 0) > 0 then
+				table.insert(all, it)
+			end
+		end
 		for r = 5, 2, -1 do
-			for _, it in GachaConfig.Items do
+			for _, it in all do
 				if it.Rarity == r and it.Kind ~= "coins" then
 					order += 1
 					local has = (owned[it.Id] or 0) > 0

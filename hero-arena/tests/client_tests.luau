@@ -416,7 +416,7 @@ if ui then
 		ui.mode = "lobby"
 		pr.Diamonds, pr.OwnedEvo, pr.EvoOn, pr.OwnedJobs = 10, {}, {}, { beast = true }
 		local A = ui.avatar
-		assert(#A.list == 13, "list " .. #A.list)
+		assert(#A.list == 15, "list " .. #A.list)
 		ui:openShop()
 		A:open("flame")
 		assert(A:isOpen() and not ui.gui.Enabled and ui.ctx.cam.show, "open")
@@ -438,7 +438,7 @@ if ui then
 		assert(ui.jobCards.beast.evoBtn.Text == "進化中" and ui.jobCards.flame.evoBtn.Text == "進化を見る" and ui.jobCards.ice.evoBtn.Text == "進化を見る", "cards")
 		for _, e in A.list do -- 11体 ぜんぶ 着せかえて、進化だけの エフェクトも 出す
 			A:select(e.Id)
-			assert(A.job == e.Id and A.name.Text ~= "", "select " .. e.Id)
+			assert(A.job == ((e :: any).Job or e.Id) and A.name.Text ~= "", "select " .. e.Id)
 		end
 		A:select("beast")
 		if A.model then
@@ -786,6 +786,53 @@ if ui then
 		ui.ctx.state.profile.Mastery = was
 		ui:closeAll()
 		assert(not ui.mastery.win.Visible, "mastery closes")
+	end)
+	try("season pass", function()
+		local pr = ui.ctx.state.profile
+		local keep, calls, oldCam = table.clone(pr), {}, ui.ctx.cam
+		ui.ctx.cam = {}
+		local SP = require(game:GetService("ReplicatedStorage").Shared.Config.SeasonPassConfig)
+		local U = ui.pass
+		ui:closeAll()
+		ui:setMode("lobby")
+		pr.Pass, pr.Skins, pr.SkinOn, pr.Diamonds = SP.defaultState(), {}, {}, 10
+		U:refresh()
+		assert(not U.btn.Visible, "hidden without a season")
+		pr.Pass.Season, pr.Pass.Xp = SP.Seasons[1].Id, 450
+		ui.ctx.passClaim = function(_, lane, i) table.insert(calls, lane .. i) if lane ~= "all" then pr.Pass.Got[lane .. i] = true end return { ok = true } end
+		ui.ctx.passBuy = function() table.insert(calls, "buy") pr.Pass.Paid = true return { ok = true } end
+		U:open()
+		assert(U.win.Visible and U.btn.Visible and U.lv.Text == "5" and U.dot.Visible, "open")
+		assert(#U.cards == SP.Max * 2, "cards " .. #U.cards)
+		assert(U.buy.Text == "500", "price")
+		U:_buy()
+		assert(not U.win.Visible and ui.diaWin.Visible and #calls == 0, "to diamonds")
+		pr.Diamonds = 900
+		U:open()
+		U:_buy()
+		assert(U.ask.Visible and #calls == 0, "ask first")
+		pr.Pass.Paid = true
+		U:refresh()
+		assert(U.buy.Text == "購入済み", "bought")
+		for _, c in U.cards do if c.reward then U:_tap(c) end end
+		assert(#calls > 3 and U.dotText.Text == "0", "claimed " .. #calls)
+		U:_claim("all", 0)
+		assert(calls[#calls] == "all0", "claim all")
+		-- タイプの カード：ノーマル → 月影 → ノーマル
+		pr.OwnedEvo, pr.EvoOn, pr.Skins, pr.SkinOn = { shadow = true }, {}, { moon = true }, { shadow = "moon" }
+		ui:refreshEvo()
+		assert(ui.jobCards.shadow.evoBtn.Text == "月影", "card")
+		ui.avatar:open("moon")
+		assert(ui.avatar.job == "shadow" and ui.avatar.buy.Text == "ノーマルに戻す" and ui.avatar:_look() == "moon", "avatar skin")
+		ui.avatar:select("moong")
+		assert(ui.avatar.buy.Text == "シーズンパスを見る", "locked skin")
+		ui.avatar:_action()
+		assert(not ui.avatar:isOpen() and U.win.Visible, "back to pass")
+		ui:closeAll()
+		assert(not U.win.Visible, "closes")
+		ui.ctx.cam = oldCam
+		table.clear(pr)
+		for k, v in keep do pr[k] = v end
 	end)
 	try("2v2", function()
 		ui:setMyRoom({ id = 1, state = "Recruiting", count = 2, max = 4, team = true, stageName = "x", bots = true, hostId = 1, canStart = false, members = { { id = 1, name = "T", host = true, team = 1 }, { id = 2, name = "B", team = 2 } } })

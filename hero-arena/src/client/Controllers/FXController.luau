@@ -1150,7 +1150,7 @@ function FX:ko(info: any, blast: any)
 end
 
 -- ガチャの ヒット演出（星・ハート・さくらが とびちる）
-local SKIN = { star = { "★", rgb(255, 225, 60) }, heart = { "♥", rgb(255, 90, 160) }, sakura = { "✿", rgb(255, 190, 220) }, gear = { "", Color3.new(1, 1, 1), Art.UI.ic.r_hitgear }, taiko = { "", Color3.new(1, 1, 1), Art.UI.ic.r_hittaiko } } :: { [string]: { any } }
+local SKIN = { star = { "★", rgb(255, 225, 60) }, heart = { "♥", rgb(255, 90, 160) }, sakura = { "✿", rgb(255, 190, 220) }, gear = { "", Color3.new(1, 1, 1), Art.UI.ic.r_hitgear }, moon = { "", Color3.new(1, 1, 1), Art.UI.ic.ps_trail }, taiko = { "", Color3.new(1, 1, 1), Art.UI.ic.r_hittaiko } } :: { [string]: { any } }
 function FX:hitSkin(skin: string, pos: Vector3, heavy: boolean)
 	local s = SKIN[skin]
 	if not s then
@@ -1344,6 +1344,14 @@ function FX:koSkin(kind: string, edge: Vector3, dir: Vector3)
 		self:_koClock(spot)
 	elseif kind == "club" then
 		self:_koClub(spot)
+	elseif kind == "moon" then
+		EvoFX.koMoon(spot)
+		self:play("charge", 1.2, 0.6)
+		task.delay(0.46, function()
+			self:play("claw", 0.7, 1)
+			self:play("bigBoom", 1.3, 0.7)
+			self.shake = math.max(self.shake, 1.8)
+		end)
 	elseif kind == "fireworks" then
 		local cols = { rgb(255, 80, 90), rgb(255, 220, 70), rgb(90, 200, 255), rgb(150, 255, 110), rgb(220, 120, 255) }
 		for i = 1, 5 do
@@ -1536,7 +1544,9 @@ do
 		return Theme.of(model)
 	end)
 	local function byInfo(info: any): string?
-		return if info.evo and Theme.MAIN[info.job] then info.job else nil
+		-- evo … true＝進化 / 文字＝シーズンの 限定アバター
+		local n = if info.evo == true then info.job else info.evo
+		return if n and Theme.MAIN[n] then n else nil
 	end
 	wrap("hit", byInfo)
 	local shot: { [any]: string } = {}

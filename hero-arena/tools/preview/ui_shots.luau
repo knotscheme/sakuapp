@@ -144,6 +144,29 @@ ui.mastery:open("beast")
 ui:closeAll()
 ui.mastery:refresh()
 ui.typeWin.Visible = true
+--@pass
+ui:closeAll()
+ui:setMode("lobby")
+ui:setMyRoom(nil)
+ui.ctx.state.profile.Diamonds = 620
+ui.ctx.state.profile.Pass = { Season = 1, Xp = 640, Paid = false, Got = { f1 = true, f2 = true } }
+ui.pass:open()
+--@passask
+ui.pass:_buy()
+--@passpaid
+ui.ctx.state.profile.Pass = { Season = 1, Xp = 2730, Paid = true, Got = { f1 = true, f2 = true, p1 = true, p3 = true, p5 = true, p10 = true } }
+ui.ctx.state.profile.Skins, ui.ctx.state.profile.SkinOn = { moon = true }, { shadow = "moon" }
+ui.pass:open()
+--@passhome
+ui:closeAll()
+ui.pass:refresh()
+--@passavatar
+rawset(ctx, "cam", {})
+ui.avatar:open("moong")
+--@passtypes
+ui.avatar:close()
+ui:open(ui.typeWin)
+ui:refreshEvo()
 --@teamroom
 ui:closeAll()
 ui:setMode("lobby")

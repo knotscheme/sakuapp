@@ -42,7 +42,61 @@ function EvoConfig.buy(p: any, id: any): (boolean, string?)
 	p.Diamonds -= e.Price
 	p.OwnedEvo[e.Id] = true
 	p.EvoOn[e.Id] = true
+	p.SkinOn[e.Id] = nil
 	return true, nil
+end
+
+-- シーズンパスの 限定アバター（お店では 買えない）。モデルは PassSets の Id・g_Id・Idfx
+export type Skin = { Id: string, Job: string, Name: string, Short: string, Desc: string, Color: Color3 }
+EvoConfig.Skins = {
+	{ Id = "moon", Job = "shadow", Name = "月影の忍", Short = "月影", Desc = "白い狐面の忍。青白く光る刀で切りさき、奥義で満月ごと敵を断つ", Color = Color3.fromRGB(170, 224, 255) },
+	{ Id = "moong", Job = "shadow", Name = "月影の忍・黒金", Short = "黒金", Desc = "黒い鎧に金のふち。金色の月を背負う特別な忍", Color = Color3.fromRGB(255, 206, 84) },
+} :: { Skin }
+function EvoConfig.skin(id: any): Skin?
+	for _, k in EvoConfig.Skins do
+		if k.Id == id then
+			return k
+		end
+	end
+	return nil
+end
+-- いま つかって いる 見た目：false / true（進化）/ スキンの 名前
+function EvoConfig.using(p: any, job: string): any
+	local sk = EvoConfig.skin(((p or {}).SkinOn or {})[job])
+	if sk and sk.Job == job and (p.Skins or {})[sk.Id] then
+		return sk.Id
+	end
+	return ((p or {}).OwnedEvo or {})[job] == true and (p.EvoOn or {})[job] == true
+end
+-- その タイプで えらべる 見た目（false＝ノーマルが いつも 1ばんめ）
+function EvoConfig.looks(p: any, job: string): { any }
+	local out: { any } = { false }
+	if ((p or {}).OwnedEvo or {})[job] then
+		table.insert(out, true)
+	end
+	for _, k in EvoConfig.Skins do
+		if k.Job == job and ((p or {}).Skins or {})[k.Id] then
+			table.insert(out, k.Id)
+		end
+	end
+	return out
+end
+-- つける／はずす（id＝タイプの 名前なら 進化、スキンの 名前なら スキン）
+function EvoConfig.wear(p: any, id: any, on: boolean): boolean
+	local sk = EvoConfig.skin(id)
+	if sk then
+		if not p.Skins[sk.Id] then
+			return false
+		end
+		p.SkinOn[sk.Job] = on and sk.Id or nil
+		p.EvoOn[sk.Job] = nil
+		return true
+	elseif typeof(id) ~= "string" or not p.OwnedEvo[id] then
+		return false
+	end
+	p.EvoOn[id] = on and true or nil
+	p.SkinOn[id] = nil
+	return true
 end
 
 return EvoConfig

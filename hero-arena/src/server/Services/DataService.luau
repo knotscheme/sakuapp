@@ -15,6 +15,8 @@ local QuestConfig = require(Shared:WaitForChild("Config"):WaitForChild("QuestCon
 local RankConfig = require(Shared:WaitForChild("Config"):WaitForChild("RankConfig"))
 local DiamondConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiamondConfig"))
 local MasteryConfig = require(Shared:WaitForChild("Config"):WaitForChild("MasteryConfig"))
+local EvoConfig = require(Shared:WaitForChild("Config"):WaitForChild("EvoConfig"))
+local SeasonPassConfig = require(Shared:WaitForChild("Config"):WaitForChild("SeasonPassConfig"))
 local MissionConfig = require(Shared:WaitForChild("Config"):WaitForChild("MissionConfig"))
 local GachaService = require(script.Parent:WaitForChild("GachaService"))
 
@@ -44,6 +46,9 @@ export type Profile = {
 	OwnedEvo: { [string]: boolean }, -- 進化アバター（もっている）
 	Mastery: any, -- 熟練度（MasteryConfig）
 	EvoOn: { [string]: boolean }, -- 進化アバターを 使っている タイプ
+	Skins: { [string]: boolean }, -- シーズンの 限定アバター（もっている）
+	SkinOn: { [string]: string }, -- タイプ → つかっている 限定アバター
+	Pass: any, -- シーズンパス（SeasonPassConfig）
 	Rank: any, -- ランク戦（シーズン・BP・最高ランク）
 }
 
@@ -95,6 +100,9 @@ function DataService.defaultProfile(): Profile
 		Rank = RankConfig.defaultState(),
 		OwnedEvo = {},
 		EvoOn = {},
+		Skins = {},
+		SkinOn = {},
+		Pass = SeasonPassConfig.defaultState(),
 		Mastery = MasteryConfig.migrate(nil),
 	}
 end
@@ -210,6 +218,17 @@ function DataService.migrate(raw: any): Profile
 			end
 		end
 	end
+	-- シーズンの 限定アバター
+	for _, sk in EvoConfig.Skins do
+		if typeof(raw.Skins) == "table" and raw.Skins[sk.Id] == true then
+			p.Skins[sk.Id] = true
+			p.OwnedJobs[sk.Job] = true
+			if typeof(raw.SkinOn) == "table" and raw.SkinOn[sk.Job] == sk.Id then
+				EvoConfig.wear(p, sk.Id, true)
+			end
+		end
+	end
+	p.Pass = SeasonPassConfig.migrate(raw.Pass)
 	-- ガチャの ★5 を もっているなら つかえる
 	for id, n in p.Gacha.Owned do
 		if n > 0 and string.sub(id, 1, 2) == "j_" and JobConfig.get(string.sub(id, 3)) then
@@ -369,6 +388,9 @@ function DataService:save(plr: any, release: boolean?): boolean
 		snapshot.Farm = table.clone(s.profile.Farm)
 		snapshot.OwnedEvo = table.clone(s.profile.OwnedEvo)
 		snapshot.EvoOn = table.clone(s.profile.EvoOn)
+		snapshot.Skins = table.clone(s.profile.Skins)
+		snapshot.SkinOn = table.clone(s.profile.SkinOn)
+		snapshot.Pass = SeasonPassConfig.migrate(s.profile.Pass)
 		snapshot.Mastery = MasteryConfig.migrate(s.profile.Mastery)
 		snapshot.Daily = DiamondConfig.cloneDaily(s.profile.Daily)
 		snapshot.Mission = MissionConfig.migrate(s.profile.Mission)

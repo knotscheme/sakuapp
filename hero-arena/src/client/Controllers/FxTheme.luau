@@ -38,6 +38,9 @@ local function ramp(list: Ramp, k: number): Color3
 	return list[#list][2]
 end
 
+local MOONLIGHT: Ramp = { { 0, rgb(4, 8, 24) }, { 0.2, rgb(14, 30, 92) }, { 0.38, rgb(76, 138, 236) }, { 0.6, rgb(150, 212, 255) }, { 1, rgb(246, 252, 255) } }
+local BLACKGOLD: Ramp = { { 0, rgb(8, 6, 5) }, { 0.2, rgb(54, 32, 6) }, { 0.4, rgb(214, 138, 24) }, { 0.65, rgb(255, 206, 84) }, { 1, rgb(255, 251, 230) } }
+
 local MAP: { [string]: (number, number) -> Color3 } = {
 	flame = function(_h, k)
 		return ramp(BLUE, k)
@@ -76,6 +79,13 @@ local MAP: { [string]: (number, number) -> Color3 } = {
 	galaxy = function(_h, k)
 		return ramp(NOVA, k)
 	end,
+	-- 月影の忍（シーズン）：青白い 月の光／黒金
+	moon = function(_h, k)
+		return ramp(MOONLIGHT, k)
+	end,
+	moong = function(_h, k)
+		return ramp(BLACKGOLD, k)
+	end,
 	-- 時の皇帝：水色と 金が いれかわる
 	chrono = function(h, k)
 		return ramp(if h > 0.4 and h < 0.72 then CROWN else SKYBLUE, k)
@@ -86,7 +96,7 @@ local MAP: { [string]: (number, number) -> Color3 } = {
 	end,
 }
 -- UI や からだの 光に つかう 代表の 色
-Theme.MAIN = { flame = rgb(70, 180, 255), shadow = rgb(255, 36, 54), beast = rgb(196, 218, 255), magnet = rgb(184, 100, 255), plant = rgb(110, 240, 218), rock = rgb(255, 96, 28), ice = rgb(96, 170, 255), volt = rgb(170, 100, 255), slime = rgb(30, 190, 106), wind = rgb(110, 160, 255), galaxy = rgb(255, 214, 110), chrono = rgb(255, 224, 140), oni = rgb(255, 190, 60) } :: { [string]: Color3 }
+Theme.MAIN = { moon = rgb(150, 214, 255), moong = rgb(255, 200, 70), flame = rgb(70, 180, 255), shadow = rgb(255, 36, 54), beast = rgb(196, 218, 255), magnet = rgb(184, 100, 255), plant = rgb(110, 240, 218), rock = rgb(255, 96, 28), ice = rgb(96, 170, 255), volt = rgb(170, 100, 255), slime = rgb(30, 190, 106), wind = rgb(110, 160, 255), galaxy = rgb(255, 214, 110), chrono = rgb(255, 224, 140), oni = rgb(255, 190, 60) } :: { [string]: Color3 }
 
 local cur: { [thread]: string } = setmetatable({}, { __mode = "k" }) :: any
 
@@ -94,10 +104,16 @@ function Theme.now(): string?
 	return cur[coroutine.running()]
 end
 
+-- 月影の忍（通常・黒金）の わざの 中か
+function Theme.moon(): boolean
+	local n = Theme.now()
+	return n == "moon" or n == "moong"
+end
+
 -- その キャラが 進化アバターなら テーマの 名前
 function Theme.of(model: Instance?): string?
 	local m = model and model:FindFirstChild("Mutation")
-	local job = m and m:GetAttribute("Evo") == true and m:GetAttribute("Job")
+	local job = m and m:GetAttribute("Evo") == true and (m:GetAttribute("Skin") or m:GetAttribute("Job"))
 	return if typeof(job) == "string" and MAP[job] then job else nil
 end
 

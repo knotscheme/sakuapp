@@ -1439,3 +1439,57 @@ KOすると巨大な金棒が落ちてくる || A giant iron club crashes down o
 【オニの達人】 || 【Oni Expert】
 オニマスター || Oni Master
 【オニマスター】 || 【Oni Master】
+%sの限定アバター || Limited %s avatar
+KO 月断ち || KO Moon Slash
+KOすると満月が真っ二つに割れる || The full moon splits in two on a KO
+Lv.%dでもらえるよ || You get this at Lv.%d
+「%s」をつけた！ || Equipped %s!
+「%s」をゲット！もう一度押すとつけられます || Got %s! Tap again to equip
+あと%d日 || %d days left
+このシーズンだけ有効。もらった物はずっと残ります。見た目だけで、強さは変わりません || Valid for this season only. You keep everything you get. Looks only, no extra strength
+ごほうびを受け取った！ || Rewards claimed!
+まとめて受け取る || Claim all
+カードを押すと受け取り・つけ替えができます || Tap a card to claim or equip
+シーズンパス || Season Pass
+シーズンパスが Lv.%d に上がった！ || Season Pass is now Lv.%d!
+シーズンパスのLv.30でもらえます || Reach Season Pass Lv.30 to get it
+シーズンパスをダイヤ%dで買いますか？ || Buy the Season Pass for %d diamonds?
+シーズンパスを見る || See Season Pass
+シーズンパスを買うとすぐに使えます || Buy the Season Pass to use it right away
+シーズンパス限定 || Season Pass only
+シーズン限定 || Season only
+ナンバー「月影」 || Number: Moonshade
+三日月の軌跡 || Crescent Trail
+三日月ヒット || Crescent Hit
+動きを見る || See it move
+動くと青白い月の光が残る || Pale moonlight trails behind you
+名前の横に白銀のバッジがつく || A silver-white badge next to your name
+当てると三日月が飛びちる || Crescents scatter when you hit
+忍び見習い || Ninja Trainee
+月のバッジ || Moon Badge
+月を断つ者 || Moon Cleaver
+月光 || Moonlight
+月光オーラ || Moonlight Aura
+月影 || Moonshade
+月影の忍 || Moonshade Ninja
+月影の忍・黒金 || Moonshade Ninja: Black Gold
+月輪の双刀 || Moon Ring Blades
+無料 || Free
+狐の目 || Fox Eye
+白い狐面の忍。青白く光る刀で切りさき、奥義で満月ごと敵を断つ || A ninja in a white fox mask. Cuts with a glowing pale-blue katana, and the ultimate slashes the enemy along with the full moon
+白狐の面 || White Fox Mask
+背中に交差した双刀と三日月の輪 || Crossed twin blades and a crescent ring on your back
+試合とミッションで上がる || Level up with matches and missions
+買うとすぐ限定アバターが使える || Buy it and use the limited avatar right away
+購入済み || Purchased
+限定 || Limited
+限定アバター「%s」をゲット！ || Got the limited avatar %s!
+青白い月の光が立ちのぼる || Pale moonlight rises around you
+頭の横にかける白い狐の面 || A white fox mask worn on the side of your head
+黒い鎧に金のふち。金色の月を背負う特別な忍 || Black armor with gold trim. A special ninja bearing a golden moon
+黒金 || Black Gold
+％の数字が白と紺になる || Your damage number turns white and navy
+称号「忍び見習い」 || Title: Ninja Trainee
+称号「月を断つ者」 || Title: Moon Cleaver
+称号「月影」 || Title: Moonshade
+称号「狐の目」 || Title: Fox Eye

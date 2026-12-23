@@ -9,6 +9,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local StoryConfig = require(Shared:WaitForChild("Config"):WaitForChild("StoryConfig"))
 local DiffConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiffConfig"))
+local SeasonPassConfig = require(Shared:WaitForChild("Config"):WaitForChild("SeasonPassConfig"))
 local MasteryConfig = require(Shared:WaitForChild("Config"):WaitForChild("MasteryConfig"))
 local MissionConfig = require(Shared:WaitForChild("Config"):WaitForChild("MissionConfig"))
 local QuestConfig = require(Shared:WaitForChild("Config"):WaitForChild("QuestConfig"))
@@ -118,6 +119,14 @@ local function isFriends(a: Player, b: Player): boolean
 	end
 	return friendCache[k]
 end
+-- シーズンパスの ポイント
+local function passGain(plr: Player, p: any, n: number)
+	local a, b = SeasonPassConfig.add(p, n, os.time())
+	if a then
+		net:fire(plr, "ProfileChanged", { Pass = p.Pass })
+		net:fire(plr, "PassUp", { gain = n, from = a, to = b })
+	end
+end
 match = MatchService.new({
 	isFriends = isFriends,
 	net = net,
@@ -135,6 +144,7 @@ match = MatchService.new({
 		data:markDirty(plr)
 		net:fire(plr, "ProfileChanged", { Mastery = p.Mastery, Coins = p.Coins })
 		net:fire(plr, "MasteryUp", { job = job, gain = n, from = a, to = b, coins = coins })
+		passGain(plr, p, SeasonPassConfig.gain(won, kos))
 	end,
 	onStory = function(m, rank)
 		local st = m.story
@@ -289,10 +299,16 @@ do
 end
 
 -- 進化アバター（見た目と エフェクトだけ。強さは おなじ）を 使うか。evoForce … ストーリーの ステージ7
-local function evoOn(plr: Player, f: any, job: string?): boolean
+local function evoOn(plr: Player, f: any, job: string?): any
 	local id = job or f.job
 	local p: any = data:get(plr)
-	local on = Mutation.hasEvo(id) and (f.evoForce == true or (p ~= nil and p.OwnedEvo[id] == true and p.EvoOn[id] == true))
+	local on = EvoConfig.using(p, id)
+	if not Mutation.hasEvo(id, on) then
+		on = false
+	end
+	if on == false and f.evoForce == true then
+		on = Mutation.hasEvo(id)
+	end
 	f.evo = on or nil
 	return on
 end
@@ -441,7 +457,8 @@ end
 
 local function profileView(p: any)
 	MissionConfig.roll(p, os.time())
-	return { Mission = p.Mission, Coins = p.Coins, Diamonds = p.Diamonds, Daily = p.Daily, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn, Mastery = p.Mastery }
+	SeasonPassConfig.roll(p, os.time())
+	return { Skins = p.Skins, SkinOn = p.SkinOn, Pass = p.Pass, Mission = p.Mission, Coins = p.Coins, Diamonds = p.Diamonds, Daily = p.Daily, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn, Mastery = p.Mastery }
 end
 
 -- ゲームパス：買ったら すぐ、もっている人は 入ったときに 見た目を わたす
@@ -504,20 +521,60 @@ net:on("BuyEvo", function(plr, id: string)
 		data:save(plr)
 	end)
 	reEvo(plr, id)
-	return { ok = true, profile = { Diamonds = p.Diamonds, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn } }
+	return { ok = true, profile = { Diamonds = p.Diamonds, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn, SkinOn = p.SkinOn } }
 end)
 net:on("EquipEvo", function(plr, id: string, on: boolean)
 	local p: any = data:get(plr)
 	if not p then
 		return { ok = false, err = "LOADING" }
 	end
-	if not p.OwnedEvo[id] then
+	if not EvoConfig.wear(p, id, on) then
 		return { ok = false, err = "BAD_ITEM" }
 	end
-	p.EvoOn[id] = on and true or nil
 	data:markDirty(plr)
-	reEvo(plr, id)
-	return { ok = true, profile = { OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn } }
+	local sk = EvoConfig.skin(id)
+	reEvo(plr, sk and sk.Job or id)
+	return { ok = true, profile = { OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn, SkinOn = p.SkinOn } }
+end)
+-- シーズンパス
+net:on("PassBuy", function(plr)
+	local p: any = data:get(plr)
+	if not p then
+		return { ok = false, err = "LOADING" }
+	end
+	local ok, err = SeasonPassConfig.buy(p, os.time())
+	if not ok then
+		return { ok = false, err = err }
+	end
+	data:markDirty(plr)
+	task.spawn(function()
+		data:save(plr)
+	end)
+	local sn = SeasonPassConfig.byId(p.Pass.Season)
+	local sk = sn and EvoConfig.skin(sn.Skin)
+	if sk then
+		reEvo(plr, sk.Job)
+	end
+	return { ok = true, profile = profileView(p) }
+end)
+net:on("PassClaim", function(plr, lane: string, tier: number)
+	local p: any = data:get(plr)
+	if not p then
+		return { ok = false, err = "LOADING" }
+	end
+	SeasonPassConfig.roll(p, os.time())
+	if lane == "all" then
+		if #SeasonPassConfig.claimAll(p) == 0 then
+			return { ok = false, err = "NOT_YET" }
+		end
+	else
+		local ok, err = SeasonPassConfig.claim(p, lane, tier, os.time())
+		if not ok then
+			return { ok = false, err = err }
+		end
+	end
+	data:markDirty(plr)
+	return { ok = true, profile = profileView(p) }
 end)
 -- 熟練度：称号・色ちがいを つける（もう つけて いれば はずす）
 net:on("MasteryEquip", function(plr, job: string, kind: string, lv: number)
@@ -611,6 +668,9 @@ local function unlockAll(prof: any)
 		if Mutation.hasEvo(e.Id) then
 			prof.OwnedEvo[e.Id] = true
 		end
+	end
+	for _, sk in EvoConfig.Skins do
+		prof.Skins[sk.Id] = true
 	end
 end
 
@@ -776,6 +836,7 @@ net:on("ClaimDaily", function(plr, id: string)
 		return { ok = false, err = why }
 	end
 	data:markDirty(plr)
+	passGain(plr, p, SeasonPassConfig.Mission)
 	return { ok = true, reward = got, profile = profileView(p) }
 end)
 -- 遊んで いる あいだに 0時を すぎたら、新しい ミッションを しらせる

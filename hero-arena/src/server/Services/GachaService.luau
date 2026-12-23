@@ -201,7 +201,7 @@ end
 function GachaService:claimPity(p: any, id: string): (boolean, any)
 	local g = p.Gacha
 	local it = GachaConfig.get(id)
-	if not it or it.Rarity ~= 5 then
+	if not it or it.Rarity ~= 5 or it.Banner == "pass" then
 		return false, "BAD_ITEM"
 	end
 	local sl = slotOf(g, it.Banner or "lab") -- その キャラの ガチャの 天井だけ つかう

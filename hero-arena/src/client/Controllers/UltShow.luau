@@ -492,6 +492,9 @@ T.galaxyUlt = {
 T.shadowUlt = {
 	at = 0.3,
 	emblem = function(p, g, f, t, c)
+		if Theme.moon() then -- 満月は EvoFX が 出す
+			return
+		end
 		moon(p + V(0, 6, -9), 19, rgb(214, 40, 110), t)
 		linger(disc(p + V(5, 8.5, -8.6), 17, rgb(20, 4, 34), 0), 0, t, V(0.15, 17, 17)).Material = MAT.SmoothPlastic
 		for k = 0, 2 do
@@ -503,6 +506,12 @@ T.shadowUlt = {
 		K.ink(g + V(r1() * 8, 1, -1), 6, 2.6, 3)
 	end,
 	sig = function(g, p, f, c)
+		if Theme.moon() then -- すばやい 3すじ → しずかに なって 月が われる（EvoFX）
+			for i = 0, 2 do
+				task.delay(i * 0.05, bigCut, p + V(r1() * 2, 1 + r1(), 0.5), 44, i * 60 - 40, 0.7, c[1], 0.24)
+			end
+			return
+		end
 		for i = 0, 7 do
 			task.delay(i * 0.03, bigCut, p + V(r1() * 4, 2 + r1() * 3, 0.5), 52, i * 23 + r1() * 6, 1.5, i % 2 == 0 and c[1] or c[2], 0.4)
 		end

@@ -34,12 +34,18 @@ function AvatarUI.new(ui: any)
 	self.evo = true
 	self.token = nil :: any
 	self.list = {} :: { any }
+	for _, k in EvoConfig.Skins do -- シーズン限定（いちばん 上）
+		if Mutation.hasEvo(k.Job, k.Id) then
+			table.insert(self.list, k)
+		end
+	end
 	for _, e in EvoConfig.List do
 		if Mutation.hasEvo(e.Id) and not e.Soon then
 			table.insert(self.list, e)
 		end
 	end
-	self.job = self.list[1] and self.list[1].Id or "beast"
+	self.sel = self.list[1] and self.list[1].Id or "beast" -- えらんで いる 見た目
+	self.job = self.list[1] and self.list[1].Job or self.sel -- その タイプ
 	self:_build()
 	return self
 end
@@ -50,6 +56,15 @@ end
 
 function AvatarUI:_prof(): any
 	return self.ui.ctx.state.profile or {}
+end
+
+-- スキンか 進化アバターの せつめい
+local function entry(id: string): any
+	return EvoConfig.skin(id) or EvoConfig.get(id)
+end
+-- いま 舞台で 見せる すがた（Mutation.apply の evo）
+function AvatarUI:_look(): any
+	return self.evo and (EvoConfig.skin(self.sel) and self.sel or true)
 end
 
 ----------------------------------------------------------------- 画面
@@ -72,11 +87,11 @@ function AvatarUI:_build()
 	new("UIPadding", { PaddingLeft = UDim.new(0, 4), PaddingRight = UDim.new(0, 8), PaddingTop = UDim.new(0, 4) }, sf)
 	self.rows = {}
 	for i, e in self.list do
-		local jc: any = JobConfig.get(e.Id)
+		local jc: any = JobConfig.get(e.Job or e.Id)
 		local r = new("TextButton", { Text = "", AutoButtonColor = false, Size = UDim2.new(1, 0, 0, 74), BackgroundColor3 = Style.ROW, LayoutOrder = i, ZIndex = 3 }, sf)
 		corner(r, 12)
 		local st = stroke(r, 3)
-		image(r, Art.Type[e.Id] or "", { Size = UDim2.fromOffset(58, 58), Position = UDim2.fromOffset(6, 8), ZIndex = 4 })
+		image(r, e.Job and Art.Skin[e.Id] or Art.Type[e.Id] or "", { Size = UDim2.fromOffset(58, 58), Position = UDim2.fromOffset(6, 8), ZIndex = 4 })
 		label(r, { Size = UDim2.new(1, -76, 0, 18), Position = UDim2.fromOffset(70, 6), Text = jc.Name, Font = JP2, TextColor3 = rgb(210, 200, 240), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 })
 		label(r, { Size = UDim2.new(1, -76, 0, 24), Position = UDim2.fromOffset(70, 24), Text = e.Name, TextColor3 = e.Color, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 })
 		local pr = label(r, { Size = UDim2.new(1, -76, 0, 20), Position = UDim2.fromOffset(70, 49), Text = "", Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 })
@@ -187,7 +202,7 @@ function AvatarUI:open(job: string?)
 	end
 	ui:closeAll()
 	if job and self.rows[job] then
-		self.job = job
+		self.sel, self.job = job, entry(job).Job or job
 	end
 	self.evo = true
 	self.ask.Visible = false
@@ -267,10 +282,10 @@ function AvatarUI:close()
 end
 
 function AvatarUI:select(id: string)
-	if self.job == id then
+	if self.sel == id then
 		return
 	end
-	self.job = id
+	self.sel, self.job = id, entry(id).Job or id
 	self.evo = true
 	self.ask.Visible = false
 	self:refresh()
@@ -284,26 +299,41 @@ function AvatarUI:refresh()
 	end
 	local p = self:_prof()
 	local own, on, jobs = p.OwnedEvo or {}, p.EvoOn or {}, p.OwnedJobs or {}
-	local e: any = EvoConfig.get(self.job)
+	local e: any = entry(self.sel)
+	local skins = p.Skins or {}
 	local jc: any = JobConfig.get(self.job)
 	local have = tonumber(p.Diamonds) or 0
 	self.dia.Text = tostring(have)
 	for id, r in self.rows do
-		local it: any = EvoConfig.get(id)
-		Style.mark(r.btn, id == self.job, 34, 4)
-		r.price.Text = own[id] and (on[id] and "使用中" or "持っている") or Lang.f("ダイヤ %d", it.Price)
-		r.price.TextColor3 = own[id] and rgb(140, 255, 150) or YELLOW
+		local it: any = entry(id)
+		local has = it.Job and skins[id] or own[id]
+		local using = EvoConfig.using(p, it.Job or id)
+		Style.mark(r.btn, id == self.sel, 34, 4)
+		r.price.Text = has and ((it.Job and using == id or not it.Job and using == true) and "使用中" or "持っている") or it.Job and "シーズンパス限定" or Lang.f("ダイヤ %d", it.Price)
+		r.price.TextColor3 = has and rgb(140, 255, 150) or it.Job and rgb(170, 224, 255) or YELLOW
 	end
 	self.name.Text = e.Name
 	self.name.TextColor3 = e.Color
-	self.sub.Text = Lang.f("%sの進化アバター", jc.Name)
+	self.sub.Text = Lang.f(e.Job and "%sの限定アバター" or "%sの進化アバター", jc.Name)
 	self.desc.Text = e.Desc
 	for k, b in self.tog do
 		b.BackgroundColor3 = k == self.evo and rgb(255, 200, 40) or rgb(70, 55, 100)
 	end
 	local b = self.buy
 	Style.icon(b, nil)
-	if not own[e.Id] then
+	self.tog[true].Text = e.Job and "限定" or "進化"
+	if e.Job then
+		if skins[e.Id] then
+			local using = EvoConfig.using(p, e.Job) == e.Id
+			b.Text = using and "ノーマルに戻す" or "使う"
+			b.BackgroundColor3 = using and GREY or GREEN
+			self.note.Text = "タイプのカードからも切り替えできます"
+		else
+			b.Text = "シーズンパスを見る"
+			b.BackgroundColor3 = GREEN
+			self.note.Text = e.Id == "moong" and "シーズンパスのLv.30でもらえます" or "シーズンパスを買うとすぐに使えます"
+		end
+	elseif not own[e.Id] then
 		b.Text = tostring(e.Price)
 		Style.icon(b, Art.Dia.one)
 		b.BackgroundColor3 = have >= e.Price and GREEN or rgb(110, 90, 150)
@@ -322,8 +352,18 @@ end
 function AvatarUI:_action()
 	local ui = self.ui
 	local p = self:_prof()
-	local e: any = EvoConfig.get(self.job)
+	local e: any = entry(self.sel)
 	ui.ctx.fx:play("click")
+	if e.Job then
+		if (p.Skins or {})[e.Id] then
+			ui:_call("equipEvo", e.Id, EvoConfig.using(p, e.Job) ~= e.Id)
+			self:refresh()
+		else
+			self:close()
+			ui.pass:open()
+		end
+		return
+	end
 	if (p.OwnedEvo or {})[e.Id] then
 		if (p.OwnedJobs or {})[e.Id] then
 			ui:_call("equipEvo", e.Id, not (p.EvoOn or {})[e.Id])
@@ -451,10 +491,10 @@ function AvatarUI:_dress(demo: boolean?)
 		self:_place()
 		self.model.Parent = self.folder
 	end
-	Mutation.apply(self.model, self.job, nil, nil, self.evo)
+	Mutation.apply(self.model, self.job, nil, nil, self:_look())
 	self:_soft()
 	if self.disc then
-		local e: any = EvoConfig.get(self.job)
+		local e: any = entry(self.sel)
 		local jc: any = JobConfig.get(self.job)
 		self.disc.Color = self.evo and e.Color or jc.Color
 	end
@@ -515,7 +555,7 @@ function AvatarUI:_perform(groups: { { string } })
 	local tk = {}
 	self.token = tk
 	local fx, cam = self.ui.ctx.fx, self.ui.ctx.cam
-	local job, evo = self.job, self.evo
+	local job, evo = self.job, self:_look()
 	local function live(): boolean
 		return self.token == tk and self.root.Visible and m.Parent ~= nil
 	end

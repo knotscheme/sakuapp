@@ -18,6 +18,8 @@ local function capture(JOB, SEQ, AIR)
 local FULL = string.sub(JOB, -1) == "3" -- 3 … 進化アバターの 全身の すがた
 local EVO = FULL or string.sub(JOB, -1) == "2" -- beast2 の ように 2 を つけると 進化アバター
 if EVO then JOB = string.sub(JOB, 1, -2) end
+local SK = ({ ["4"] = "moon", ["5"] = "moon", ["6"] = "moong" })[string.sub(JOB, -1)] -- 4＝月影の 装備、5＝月影の 全身、6＝黒金の 全身
+if SK then FULL = string.sub(JOB, -1) ~= "4"; EVO = SK; JOB = string.sub(JOB, 1, -2) end
 errs = {}
 local BOSS = RaidConfig.get(JOB)
 -- ストーリーの ボス（bastion など）。キー awake … 覚醒
@@ -56,7 +58,7 @@ end
 local A = mk(JOB, -3, 1, AIR)
 if SEQ[1] == "stand" then Mutation.apply(A, JOB, true) end -- stand … 変身（全身）で 立つだけ、gearup … 装備だけ
 local KO = string.match(SEQ[1], "^ko(%a+)$") -- koclock … ガチャの KO演出（ガチャの 背中・ぼうしも つける）
-if KO then require(Shared.Gear).apply(A, { back = KO == "club" and "taiko" or "gear", hat = "horns" }) end
+if KO then require(Shared.Gear).apply(A, if KO == "moon" then { back = "moon", hat = "fox" } else { back = KO == "club" and "taiko" or "gear", hat = "horns" }) end
 local GAP = ({ special = 5, ult = 6.5 })[SEQ[1]] or 2.6
 if JOB == "slime" and (SEQ[1] == "attack" or SEQ[1] == "side") then GAP = 3.8 end
 if (JobConfig.move(JOB, SEQ[1]) or {}).Proj then GAP = 9 end

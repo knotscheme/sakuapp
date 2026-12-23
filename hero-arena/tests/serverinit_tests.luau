@@ -55,7 +55,7 @@ match:quit(P)
 task.wait(0.5)
 -- ストーリーの ほうびは ダイヤ（はじめて だけ）・管理者は アバター ぜんぶ
 do
-	local prof = { Coins = 10, Diamonds = 1, OwnedJobs = {}, OwnedEvo = {}, Story = { beast = 2 }, StoryHard = {}, StoryVH = {} }
+	local prof = { Coins = 10, Diamonds = 1, OwnedJobs = {}, OwnedEvo = {}, Skins = {}, Story = { beast = 2 }, StoryHard = {}, StoryVH = {} }
 	local get0, save0, dirty0 = data.get, data.save, data.markDirty
 	data.get = function(s, p) if p == P then return prof end return get0(s, p) end
 	data.save = function(s, p) if p == P then return true end return save0(s, p) end

@@ -103,7 +103,10 @@ local function applyProfile(p: any)
 	if p.Mastery then
 		ui.mastery:refresh()
 	end
-	if p.OwnedEvo or p.EvoOn then
+	if p.Pass then
+		ui.pass:refresh()
+	end
+	if p.OwnedEvo or p.EvoOn or p.Skins or p.SkinOn then
 		ui:refreshEvo()
 	end
 	if typeof(p.OwnedJobs) == "table" then
@@ -362,6 +365,22 @@ function ctx:buyEvo(id: string)
 	if res.ok then
 		applyProfile(res.profile)
 		ctx.fx:play("cheer", 1.2, 0.7)
+	end
+	return res
+end
+
+-- シーズンパス
+function ctx:passBuy()
+	local res = net:invoke("PassBuy")
+	if res.ok then
+		applyProfile(res.profile)
+	end
+	return res
+end
+function ctx:passClaim(lane: string, tier: number)
+	local res = net:invoke("PassClaim", lane, tier)
+	if res.ok then
+		applyProfile(res.profile)
 	end
 	return res
 end
@@ -773,6 +792,16 @@ net:on("PowerEnd", function(info: any)
 end)
 
 -- 熟練度が ふえた（けっかの あいだに お知らせ）
+-- シーズンパスの ポイント（レベルが 上がった ときだけ しらせる）
+net:on("PassUp", function(info: any)
+	if typeof(info) == "table" and info.to and info.from and info.to > info.from then
+		task.delay(3.6, function()
+			ctx.fx:play("cheer", 1.3, 0.5)
+			ui:notice(Lang.f("シーズンパスが Lv.%d に上がった！", info.to), Art.UI.ic.ps_icon)
+		end)
+	end
+end)
+
 net:on("MasteryUp", function(info: any)
 	local j = typeof(info) == "table" and JobConfig.get(info.job)
 	if not j then

@@ -42,7 +42,7 @@ local function shot(name)
 				for _, u in d:GetChildren() do
 					if u:IsA("UICorner") then e.cr = u.CornerRadius.Offset + u.CornerRadius.Scale * math.min(s.X, s.Y)
 					elseif u:IsA("UIStroke") and u.Enabled then e.sk = { u.Color:ToHex(), u.Thickness, u.Transparency }
-					elseif u:IsA("UIGradient") then e.g = { u.Color.Keypoints[1].Value:ToHex(), u.Color.Keypoints[#u.Color.Keypoints].Value:ToHex(), u.Rotation } end
+					elseif u:IsA("UIGradient") then e.g = { u.Color.Keypoints[1].Value:ToHex(), u.Color.Keypoints[#u.Color.Keypoints].Value:ToHex(), u.Rotation, u.Transparency.Keypoints[1].Value, u.Transparency.Keypoints[#u.Transparency.Keypoints].Value } end
 				end
 				table.insert(list, e)
 				local cl = clip

@@ -1308,7 +1308,7 @@ do
 	check("chrono slows and wears off", math.abs(w1 - w0 * GameConfig.Move.SlowMul) < 0.01 and w2 == w1 and hum.WalkSpeed == w0, ("%g %g %g %g"):format(w0, w1, w2, hum.WalkSpeed))
 	bk:destroy(k1); bk:destroy(k2)
 	local EC = require(Shared.Config.EvoConfig)
-	local ok, err = EC.buy({ OwnedEvo = {}, EvoOn = {}, Diamonds = 9999 }, "chrono")
+	local ok, err = EC.buy({ OwnedEvo = {}, EvoOn = {}, SkinOn = {}, Diamonds = 9999 }, "chrono")
 	check("chrono evo on sale", ok == true, err)
 	check("chrono rewinds", (JobConfig.move("chrono", "recover") :: any).Rewind == 45)
 end
@@ -1340,7 +1340,7 @@ do
 	fo:step(0.016)
 	check("oni calms down", em and em.Rate == 0, em and em.Rate)
 	bo:destroy(o1); bo:destroy(o2)
-	local ok, err = require(Shared.Config.EvoConfig).buy({ OwnedEvo = {}, EvoOn = {}, Diamonds = 9999 }, "oni")
+	local ok, err = require(Shared.Config.EvoConfig).buy({ OwnedEvo = {}, EvoOn = {}, SkinOn = {}, Diamonds = 9999 }, "oni")
 	check("oni evo on sale", ok == true, err)
 end
 
@@ -1998,6 +1998,78 @@ do
 	check("mastery sparkle", rig.HumanoidRootPart:FindFirstChild("HA_Tone") ~= nil and rig.Head:FindFirstChild("HA_Title") ~= nil)
 	require(Shared.Gear).apply(rig, {})
 	check("mastery sparkle off", rig.HumanoidRootPart:FindFirstChild("HA_Tone") == nil)
+	rig:Destroy()
+end
+
+-- シーズンパス
+do
+	local SP, EC, GC, CC = require(Shared.Config.SeasonPassConfig), require(Shared.Config.EvoConfig), require(Shared.Config.GachaConfig), require(Shared.Config.CosmeticConfig)
+	local GS = require(Services.GachaService)
+	local DEC, JAN, FEB = os.time({ year = 2026, month = 12, day = 24, hour = 0 }), os.time({ year = 2027, month = 1, day = 20, hour = 0 }), os.time({ year = 2027, month = 2, day = 10, hour = 0 })
+	local sn = SP.season(DEC)
+	check("pass season", sn and SP.season(JAN) == sn and SP.season(FEB) == nil and SP.endsAt(sn, DEC) > JAN and SP.endsAt(sn, DEC) < FEB)
+	local bad = {}
+	for _, lane in { "f", "p" } do
+		for i = 1, SP.Max do
+			local r: any = SP.reward(sn, lane, i)
+			if r and not (r.Coins or r.Skin and EC.skin(r.Skin) or r.Item and GC.get(r.Item)) then table.insert(bad, lane .. i) end
+		end
+	end
+	check("pass rewards exist", #bad == 0 and SP.reward(sn, "p", 1).Skin == "moon" and SP.reward(sn, "p", 30).Skin == "moong", bad)
+	local function new(): any
+		return { Coins = 0, Diamonds = 0, Pass = SP.defaultState(), Skins = {}, SkinOn = {}, OwnedEvo = {}, EvoOn = {}, OwnedJobs = { beast = true }, OwnedAuras = {}, OwnedNumbers = {}, Gacha = GS.migrate(nil) }
+	end
+	local p = new()
+	check("pass buy needs diamonds", select(2, SP.buy(p, DEC)) == "NO_DIAMONDS" and not p.Pass.Paid)
+	p.Diamonds = 700
+	check("pass buy", (SP.buy(p, DEC)) and p.Diamonds == 200 and p.Skins.moon and p.OwnedJobs.shadow and EC.using(p, "shadow") == "moon" and p.Pass.Got.p1)
+	check("pass buy once", select(2, SP.buy(p, DEC)) == "OWNED" and p.Diamonds == 200)
+	check("pass claim locked", select(2, SP.claim(p, "p", 30, DEC)) == "NOT_YET" and select(2, SP.claim(p, "p", 1, DEC)) == "CLAIMED")
+	check("pass claim bad", select(2, SP.claim(p, "x", 1, DEC)) == "BAD_ITEM" and select(2, SP.claim(p, "p", 0 / 0, DEC)) == "BAD_ITEM" and select(2, SP.claim(p, "p", 1.5, DEC)) == "BAD_ITEM" and select(2, SP.claim(p, "f", 99, DEC)) == "BAD_ITEM")
+	check("pass gain", SP.gain(true, 99) == 70 and SP.gain(false, 0) == 30)
+	local a, b = SP.add(p, 250, DEC)
+	check("pass level", a == 1 and b == 3)
+	SP.add(p, 1e6, DEC)
+	check("pass cap", SP.level(p.Pass.Xp) == 30)
+	local free = new()
+	SP.add(free, 1e6, DEC)
+	SP.claimAll(free)
+	check("pass free lane only", free.Coins > 0 and next(free.Skins) == nil and next(free.OwnedAuras) == nil and SP.waiting(free.Pass) == 0)
+	SP.claimAll(p)
+	check("pass all", p.Skins.moong and p.OwnedAuras.moon and p.OwnedNumbers.moon and (p.Gacha.Owned.p_ko or 0) == 1 and #SP.claimAll(p) == 0)
+	local coins = p.Coins
+	local back = SP.migrate(p.Pass)
+	check("pass save", back.Paid and back.Season == sn.Id and back.Got.p30 and back ~= p.Pass and SP.migrate({ Season = 5, Xp = 1 }).Season == 0 and SP.migrate({ Season = sn.Id, Xp = 0 / 0, Got = { p99 = true } }).Got.p99 == nil)
+	-- シーズンが おわる：もらい わすれは とどく、見た目は のこる
+	local late = new()
+	late.Diamonds = 500
+	SP.buy(late, JAN)
+	SP.add(late, 1e6, JAN)
+	check("pass roll", SP.roll(late, FEB) and late.Pass.Season == 0 and late.Skins.moong and late.OwnedAuras.moon and not late.Pass.Paid and p.Coins == coins)
+	check("pass closed", select(2, SP.buy(late, FEB)) == "BAD_ITEM" and SP.add(late, 50, FEB) == nil)
+	-- 見た目の 切りかえ
+	check("skin looks", #EC.looks(p, "shadow") == 3 and #EC.looks(p, "beast") == 1)
+	check("skin wear", EC.wear(p, "moong", true) and EC.using(p, "shadow") == "moong" and EC.wear(p, "moong", false) and EC.using(p, "shadow") == false and not EC.wear(new(), "moon", true) and not EC.wear(p, "shadow", true))
+	-- ガチャからは 出ない・天井でも 買えない
+	local out = true
+	for _, it in GC.Items do if string.sub(it.Id, 1, 2) == "p_" then out = false end end
+	local g = new()
+	g.Gacha.Pity = 9999
+	check("pass items not in gacha", out and GC.get("p_ko") ~= nil and not (GS.claimPity(g, "p_ko")) and not g.Gacha.Owned.p_ko)
+	-- モデル：月影・黒金とも 通常と 全身が つく
+	local rig = P(9611).Character
+	local Mut = require(Shared.Mutation)
+	local okS = true
+	for _, k in EC.Skins do
+		for _, full in { false, true } do
+			Mut.apply(rig, "shadow", full, nil, k.Id)
+			local m = rig:FindFirstChild("Mutation")
+			okS = okS and m ~= nil and m:GetAttribute("Skin") == k.Id and Mut.hasEvo("shadow", k.Id)
+		end
+	end
+	check("skin models", okS)
+	require(Shared.Gear).apply(rig, { back = "moon", hat = "fox", trail = "moon", badge = "moon", title = "月影" })
+	check("pass gear", rig:FindFirstChild("HA_Gear") ~= nil and #rig.HA_Gear:GetDescendants() > 3)
 	rig:Destroy()
 end
 

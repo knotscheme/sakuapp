@@ -631,6 +631,11 @@ Mutation.IDLE = {
 		add = true,
 		stand = { RT = { -8, 0, 0 }, W = { -12, 0, 0 }, N = { 20, 0, 0 }, RS = { 230, 48, -24 }, LS = { 20, 0, -20 }, RE = { 85, 0, 0 }, LE = { 38, 0, 0 }, RH = { 36, 0, 9 }, LH = { -14, 0, -9 }, RK = { -42, 0, 0 }, LK = { -24, 0, 0 }, RA = { 18, 0, -9 }, LA = { 46, 0, 9 } },
 	},
+	-- 月影の忍：こしを おとし、左手で さや、右手を つかに かけた 居合の かまえ
+	ninja = {
+		add = true,
+		stand = { RT = { -10, -14, 0 }, W = { -14, -10, 0 }, N = { 22, 24, 0 }, RS = { 22, 64, 6 }, LS = { -16, 0, -16 }, RE = { 58, 0, 0 }, LE = { 58, 0, 0 }, RH = { 44, 0, 12 }, LH = { -16, 0, -12 }, RK = { -54, 0, 0 }, LK = { -30, 0, 0 }, RA = { 24, 0, -12 }, LA = { 58, 0, 12 } },
+	},
 	-- ギャラクシー：うでを くんで うく。うごく ときは 前に たおれて すべる
 	galaxy = {
 		float = 0.7,
@@ -954,7 +959,7 @@ local function light(p: BasePart, c: Color3, range: number)
 end
 
 -- タイプごとの つぶ（こぶしの 炎・火花・星・影）
-local function aura(m: Model, char: Model, job: string, evo: boolean?)
+local function aura(m: Model, char: Model, job: string, evo: any)
 	local root = find(char, { "HumanoidRootPart" })
 	local FIRE = "rbxasset://textures/particles/fire_main.dds"
 	local SPARK = "rbxasset://textures/particles/sparkles_main.dds"
@@ -981,7 +986,7 @@ local function aura(m: Model, char: Model, job: string, evo: boolean?)
 	elseif job == "wind" then
 		emitter(m, root, Vector3.new(0, -2.4, 0), "HA_Wind", { Color = ColorSequence.new(rgb(235, 255, 250), if evo then rgb(90, 140, 255) else rgb(110, 255, 205)), LightEmission = 0.6, Size = seq(0.12, 0), Transparency = seq(0.3, 1), Lifetime = NumberRange.new(0.4, 0.7), Speed = NumberRange.new(4, 8), SpreadAngle = Vector2.new(180, 20), Rate = 12 })
 	elseif job == "shadow" then
-		emitter(m, root, Vector3.new(0, -2.6, 0), "HA_ShadowFire", { Texture = FIRE, Color = if evo then ColorSequence.new(rgb(230, 20, 40), rgb(24, 0, 4)) else ColorSequence.new(rgb(150, 60, 230), rgb(20, 0, 40)), LightEmission = 0.2, Size = seq(1.1, 0.2), Transparency = seq(0.2, 1), Lifetime = NumberRange.new(0.35, 0.6), Speed = NumberRange.new(2, 5), SpreadAngle = Vector2.new(30, 30), EmissionDirection = Enum.NormalId.Top, Rate = 30 })
+		emitter(m, root, Vector3.new(0, -2.6, 0), "HA_ShadowFire", { Texture = FIRE, Color = if evo == "moon" then ColorSequence.new(rgb(150, 215, 255), rgb(14, 34, 110)) elseif evo == "moong" then ColorSequence.new(rgb(255, 206, 90), rgb(60, 26, 0)) elseif evo then ColorSequence.new(rgb(230, 20, 40), rgb(24, 0, 4)) else ColorSequence.new(rgb(150, 60, 230), rgb(20, 0, 40)), LightEmission = 0.2, Size = seq(1.1, 0.2), Transparency = seq(0.2, 1), Lifetime = NumberRange.new(0.35, 0.6), Speed = NumberRange.new(2, 5), SpreadAngle = Vector2.new(30, 30), EmissionDirection = Enum.NormalId.Top, Rate = 30 })
 	elseif job == "ice" then
 		emitter(m, root, Vector3.new(0, -1, 0), "HA_Frost", { Texture = SPARK, Color = ColorSequence.new(rgb(235, 250, 255), if evo then rgb(80, 150, 255) else rgb(150, 220, 255)), LightEmission = 0.5, Size = seq(0.18, 0), Lifetime = NumberRange.new(0.8, 1.3), Speed = NumberRange.new(0.3, 1), Acceleration = Vector3.new(0, -1.5, 0), SpreadAngle = Vector2.new(180, 180), Rate = 6 })
 	elseif evo and (job == "magnet" or job == "plant" or job == "rock" or job == "slime") then
@@ -992,13 +997,36 @@ local function aura(m: Model, char: Model, job: string, evo: boolean?)
 	end
 end
 
--- 進化アバター（EvoSets）。名前は ジョブ + 2（全身）・g_ジョブ2（ふだんの 装備）
-local function evoSet(name: string): Instance?
-	local all = script.Parent:FindFirstChild("EvoSets")
-	return all and all:FindFirstChild(name .. "2")
+-- 進化アバター（EvoSets）。名前は ジョブ + 2（全身）・g_ジョブ2（ふだんの 装備）。
+-- skin … シーズンの 限定アバター（PassSets）。名前は スキン・g_スキン・スキンfx
+local function passSet(name: string): Instance?
+	local all = script.Parent:FindFirstChild("PassSets")
+	return all and all:FindFirstChild(name)
 end
-function Mutation.hasEvo(job: any): boolean
-	return typeof(job) == "string" and evoSet(job) ~= nil and evoSet("g_" .. job) ~= nil
+local function evoSet(job: string, skin: any, pre: string?): Instance?
+	if typeof(skin) == "string" then
+		return passSet((pre or "") .. skin)
+	end
+	local all = script.Parent:FindFirstChild("EvoSets")
+	return all and all:FindFirstChild((pre or "") .. job .. "2")
+end
+function Mutation.hasEvo(job: any, skin: any?): boolean
+	return typeof(job) == "string" and evoSet(job, skin) ~= nil and evoSet(job, skin, "g_") ~= nil
+end
+Mutation.passSet = passSet
+-- 忍の 刀：左の こしの さやに おさめた つか。わざの ときは 画面の ほうで ぬく（EvoFX）
+local SAYA = CFrame.fromMatrix(Vector3.zero, Vector3.new(0, 0.8, 0.6), Vector3.new(0, -0.6, 0.8), Vector3.new(1, 0, 0))
+local function sword(m: Model, char: Model, skin: string, at: Vector3, k: number, held: number)
+	local set, hip = passSet(skin .. "fx"), find(char, { "LowerTorso" })
+	local t = set and set:FindFirstChild("Hilt")
+	if hip and t and t:IsA("MeshPart") then
+		local p = t:Clone()
+		p.Name = "HA_Scythe"
+		p.Size = t.Size * k
+		p.Parent = m
+		weld(p, hip, CFrame.new(at) * SAYA * CFrame.new((t:GetAttribute("Off") :: Vector3) * k))
+		p:SetAttribute("K", held)
+	end
 end
 -- 死神の 大鎌：せなかに せおう。わざの ときは 画面の ほうで 手に もちかえる（EvoFX）
 local function scythe(m: Model, tor: BasePart, k: number, z: number)
@@ -1048,7 +1076,9 @@ function Mutation.rage(char: Model?, k: number)
 end
 
 -- 紅い 目の 光：うごくと 線に なって 尾を ひく
-local function eyeTrail(m: Model, head: BasePart, at: (Vector3) -> Vector3)
+local EYE: { [string]: { Color3 } } = { moon = { rgb(236, 249, 255), rgb(120, 200, 255), rgb(30, 70, 200) }, moong = { rgb(255, 246, 200), rgb(255, 196, 60), rgb(170, 90, 0) } }
+local function eyeTrail(m: Model, head: BasePart, skin: any, at: (Vector3) -> Vector3)
+	local ec = EYE[skin] or { rgb(255, 150, 150), rgb(255, 36, 54), rgb(150, 0, 16) }
 	for _, sx in { -1, 1 } do
 		local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
 		a0.Name, a1.Name = "HA_EyeA", "HA_EyeB"
@@ -1058,7 +1088,7 @@ local function eyeTrail(m: Model, head: BasePart, at: (Vector3) -> Vector3)
 		local t = Instance.new("Trail")
 		t.Name = "HA_EyeTrail"
 		t.Attachment0, t.Attachment1 = a0, a1
-		t.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(255, 150, 150)), ColorSequenceKeypoint.new(0.25, rgb(255, 36, 54)), ColorSequenceKeypoint.new(1, rgb(150, 0, 16)) })
+		t.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, ec[1]), ColorSequenceKeypoint.new(0.25, ec[2]), ColorSequenceKeypoint.new(1, ec[3]) })
 		t.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(0.5, 0.4), NumberSequenceKeypoint.new(1, 1) })
 		t.WidthScale = seq(1, 0.15)
 		t.LightEmission = 1
@@ -1073,12 +1103,12 @@ local function eyeTrail(m: Model, head: BasePart, at: (Vector3) -> Vector3)
 end
 
 -- コスチュームを きせる。きせられなかったら false（R6 や テンプレートが ない とき）
-local function costume(m: Model, char: Model, job: string, boss: string?, evo: boolean?): boolean
+local function costume(m: Model, char: Model, job: string, boss: string?, evo: any): boolean
 	local all = script.Parent:FindFirstChild(if boss then "BossSets" else "Costumes")
 	if boss and not (all and all:FindFirstChild(boss)) then
 		all = script.Parent:FindFirstChild("StoryBossSets")
 	end
-	local set = if evo then evoSet(job) else all and all:FindFirstChild(boss or job)
+	local set = if evo then evoSet(job, evo) else all and all:FindFirstChild(boss or job)
 	local tor = find(char, { "UpperTorso" })
 	if not set or not tor then
 		return false
@@ -1131,11 +1161,15 @@ local function costume(m: Model, char: Model, job: string, boss: string?, evo: b
 		ironClub(m, char, all1 * 2.9, evo)
 	end
 	if evo and job == "shadow" then
-		scythe(m, tor, all1 * 1.2, 0.85)
+		if typeof(evo) == "string" then
+			sword(m, char, evo, Vector3.new(-0.86, 0.14, -0.36) * SCALE.LowerTorso[3] * all1, all1 * 0.84, all1 * 1.12)
+		else
+			scythe(m, tor, all1 * 1.2, 0.85)
+		end
 		local head = find(char, { "Head" })
 		local tune = SCALE.Head
 		if head then
-			eyeTrail(m, head, function(off: Vector3): Vector3
+			eyeTrail(m, head, evo, function(off: Vector3): Vector3
 				return (if tune then tune[2] + (off - tune[2]) * tune[1] * tune[3] else off) * all1
 			end)
 		end
@@ -1220,9 +1254,9 @@ local function poseFree(char: Model)
 	end
 end
 
-local function gear(m: Model, char: Model, job: string, evo: boolean?): boolean
+local function gear(m: Model, char: Model, job: string, evo: any): boolean
 	local all = script.Parent:FindFirstChild("GearSets")
-	local set = if evo then evoSet("g_" .. job) else all and all:FindFirstChild("g_" .. job)
+	local set = if evo then evoSet(job, evo, "g_") else all and all:FindFirstChild("g_" .. job)
 	local tor = find(char, { "UpperTorso" })
 	if not set or not tor then
 		return false
@@ -1305,11 +1339,17 @@ local function gear(m: Model, char: Model, job: string, evo: boolean?): boolean
 		ironClub(m, char, k0 * 3, evo)
 	end
 	if evo and job == "shadow" then
-		scythe(m, tor, k0 * 1.15, 1)
+		if typeof(evo) == "string" then
+			local hip = find(char, { "LowerTorso" })
+			local s = if hip then hip.Size / REF.LowerTorso else Vector3.one * k0
+			sword(m, char, evo, Vector3.new(-1.24 * s.X, 0.1 * k0, -0.42 * s.Z), k0 * 0.95, k0 * 1.2)
+		else
+			scythe(m, tor, k0 * 1.15, 1)
+		end
 		local head = find(char, { "Head" })
 		if head then
 			local s = head.Size
-			eyeTrail(m, head, function(off: Vector3): Vector3
+			eyeTrail(m, head, evo, function(off: Vector3): Vector3
 				return Vector3.new(off.X * s.X, (off.Y - 0.04) * s.Y, -s.Z * 0.5)
 			end)
 		end
@@ -1402,9 +1442,11 @@ function Mutation.awaken(char: Model, on: boolean): boolean
 end
 
 -- boss … ボスの すがた（レイド = BossSets / ストーリー = StoryBossSets の 名前）
--- evo … 進化アバター（ない タイプは いつもの すがた）
-function Mutation.apply(char: Model, job: string, full: boolean?, boss: string?, evo: boolean?)
-	evo = evo == true and not boss and Mutation.hasEvo(job)
+-- evo … true＝進化アバター、文字＝シーズンの 限定アバター（ない タイプは いつもの すがた）
+function Mutation.apply(char: Model, job: string, full: boolean?, boss: string?, evo: any)
+	if not evo or boss or not Mutation.hasEvo(job, evo) then
+		evo = false
+	end
 	strip(char)
 	unshape(char)
 	local fn = Build[job]
@@ -1422,7 +1464,8 @@ function Mutation.apply(char: Model, job: string, full: boolean?, boss: string?,
 	end
 	m:SetAttribute("Full", full == true or boss ~= nil)
 	m:SetAttribute("Boss", boss)
-	m:SetAttribute("Evo", (evo and ok) or nil)
+	m:SetAttribute("Evo", (evo and ok and true) or nil)
+	m:SetAttribute("Skin", if ok and typeof(evo) == "string" then evo else nil)
 	CollectionService:AddTag(char, Mutation.WORN)
 end
 
