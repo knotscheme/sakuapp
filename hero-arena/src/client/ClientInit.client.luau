@@ -1160,21 +1160,9 @@ net:on("Results", function(info: any)
 	ctx.fx:playBgm("results")
 	if typeof(info) == "table" and typeof(info.story) == "table" then
 		-- ストーリーは 専用の けっか画面を すぐ 出す
-		ui:storyResult(info.story)
+		ui:storyResult(info.story, info)
 	else
 		ui:showResults(info)
-		-- ランク戦の BP
-		for _, r in (typeof(info) == "table" and typeof(info.rows) == "table") and info.rows or {} do
-			if r.id == Players.LocalPlayer.UserId and typeof(r.bp) == "number" then
-				task.delay(1.2, function()
-					if r.bp >= 0 then
-						ui:notice(Lang.f("ランク BP +%d", r.bp), Art.Icon.trophy)
-					else
-						ui:notice(Lang.f("ランク BP %d", r.bp), Art.Icon.trophy)
-					end
-				end)
-			end
-		end
 	end
 	task.delay(GameConfig.Match.ResultsTime, function()
 		if ui.mode == "lobby" then

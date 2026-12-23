@@ -55,7 +55,7 @@ match:quit(P)
 task.wait(0.5)
 -- ストーリーの ほうびは ダイヤ（はじめて だけ）・管理者は アバター ぜんぶ
 do
-	local prof = { Coins = 10, Diamonds = 1, OwnedJobs = {}, OwnedEvo = {}, Skins = {}, Story = { beast = 2 }, StoryHard = {}, StoryVH = {} }
+	local prof = { Coins = 10, Diamonds = 1, OwnedJobs = {}, OwnedEvo = {}, Skins = {}, Story = { beast = 2 }, StoryHard = {}, StoryVH = {}, Stars = { moon1 = "10300" } }
 	local get0, save0, dirty0 = data.get, data.save, data.markDirty
 	data.get = function(s, p) if p == P then return prof end return get0(s, p) end
 	data.save = function(s, p) if p == P then return true end return save0(s, p) end
@@ -75,8 +75,8 @@ do
 		unlend(P, f)
 		log((prof.Job == "beast" and j1 == "shadow" and e1 == "moon" and v1 == "shadow" and f.job == "beast" and not f.evo and not lent[prof] and not f.evoForce) and "moon lend good" or "FAIL moon lend", j1, e1, s1, f.job)
 		prof.Story.moon = 4
-		local r = match.onStory({ story = { chapter = "moon", stage = 5, player = P, diff = 1 } }, { { player = P, out = false } })
-		log((r.diamonds == 17 and prof.Story.moon == 5 and (r.pass == 60) and (not SP.season(os.time()) or prof.Pass.Xp == 60)) and "moon reward good" or "FAIL moon reward", r.diamonds, prof.Pass.Xp)
+		local r = match.onStory({ story = { chapter = "moon", stage = 5, player = P, diff = 1 } }, { { player = P, out = false, falls = 1, kos = 2 } })
+		log((r.diamonds == 17 and r.stars == 2 and prof.Stars.moon1 == "10302" and prof.Story.moon == 5 and (r.pass == 60) and (not SP.season(os.time()) or prof.Pass.Xp == 60)) and "moon reward good" or "FAIL moon reward", r.diamonds, prof.Pass.Xp)
 	end
 	unlockAll(prof)
 	local n = 0

@@ -166,7 +166,6 @@ local Art = {
 		selectBg = "rbxassetid://97919096651503",
 		meter = "rbxassetid://85584981944669",
 		bg = "rbxassetid://123216551104142",
-		results = "rbxassetid://124045177223210",
 		card = {
 			"rbxassetid://130782888888766", -- 赤
 			"rbxassetid://95620066002091", -- 青
@@ -174,6 +173,25 @@ local Art = {
 			"rbxassetid://102198949491218", -- 緑
 		},
 		loading = "rbxassetid://86682696566211",
+		-- けっか画面の 部品（tools は art/r_*.png）
+		res = {
+			wing = "rbxassetid://138017962644138",
+			wingl = "rbxassetid://96543984344144",
+			wings = "rbxassetid://139374343859039",
+			wingsl = "rbxassetid://113162840758220",
+			wingb = "rbxassetid://127918935888408",
+			wingbl = "rbxassetid://95565098064510",
+			star = "rbxassetid://135187815443942",
+			slot = "rbxassetid://115915406897475",
+			ribwin = "rbxassetid://96652039666537",
+			riblose = "rbxassetid://74900131462478",
+			crown = "rbxassetid://124997234697924",
+			panel = "rbxassetid://86226437053671",
+			orn = "rbxassetid://77765968933538",
+			btn = "rbxassetid://130457538807584",
+			rays = "rbxassetid://92213624176447",
+			feather = "rbxassetid://82618780995543",
+		},
 		wipe = "rbxassetid://125774653468165",
 		-- 絵文字の かわりの 小さな アイコン
 		storyBg = "rbxassetid://78871843160953",

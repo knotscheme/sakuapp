@@ -27,7 +27,7 @@ local FarmUI = require(script.Parent:WaitForChild("FarmUI"))
 local DiamondUI = require(script.Parent:WaitForChild("DiamondUI"))
 local AvatarUI = require(script.Parent:WaitForChild("AvatarUI"))
 local DailyUI = require(script.Parent:WaitForChild("DailyUI"))
-local MvpUI = require(script.Parent:WaitForChild("MvpUI"))
+local ResultUI = require(script.Parent:WaitForChild("ResultUI"))
 local MasteryUI = require(script.Parent:WaitForChild("MasteryUI"))
 local PracticeUI = require(script.Parent:WaitForChild("PracticeUI"))
 local TutorialUI = require(script.Parent:WaitForChild("TutorialUI"))
@@ -169,7 +169,6 @@ function UI.new(ctx: any)
 	self:_placeMoney(false)
 	self.avatar = AvatarUI.new(self)
 	self.daily = DailyUI.new(self)
-	self.mvp = MvpUI.new(self)
 	self.mastery = MasteryUI.new(self)
 	self.pass = PassUI.new(self)
 	self.dailyWin = self.daily.win
@@ -452,6 +451,12 @@ function UI:_placeMoney(open: boolean?)
 end
 
 ----------------------------------------------------------------- ロビーの メニュー（左）
+-- 右の ボタン（メニュー・アバター・パス）は 絵 66・文字 20 で そろえる
+function UI:_menuText(b: Instance, text: string)
+	local t = label(b, { Name = "Text", Size = UDim2.fromOffset(86, 20), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 65), Text = text, TextStrokeTransparency = 1, ZIndex = 2 })
+	new("UIStroke", { Thickness = 2.5, Color = INK }, t)
+end
+
 function UI:_buildMenu()
 	local top = self.top
 	-------------------------------------------------- 右上：スマホの アイコン
@@ -459,17 +464,17 @@ function UI:_buildMenu()
 	local m = new("Frame", { Name = "Menu", Size = UDim2.fromOffset(58, 64), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -18, 0, top - 10), BackgroundTransparency = 1 }, self.gui)
 	autoScale(m, 720, 0.6, 1)
 	self.menu = m
-	local pb = Style.artButton(m, Art.UI.part.phone, { Name = "PhoneBtn", Size = UDim2.fromOffset(76, 76), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, -2, 0, -3) }, { Color3.fromRGB(120, 40, 200) })
+	local pb = Style.artButton(m, Art.UI.part.phone, { Name = "PhoneBtn", Size = UDim2.fromOffset(66, 66), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 0) }, { Color3.fromRGB(120, 40, 200) })
 	-- おしらせの 赤い まる
 	local dot = new("Frame", { Name = "Dot", Size = UDim2.fromOffset(20, 20), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -14, 0, 14), BackgroundColor3 = RED, Visible = false, ZIndex = 3 }, pb)
 	corner(dot, 10)
 	stroke(dot, 2, Color3.new(1, 1, 1))
 	self.phoneDot = dot
+	self:_menuText(pb, "メニュー")
 	-------------------------------------------------- スマホの 下：アバターショップへ すぐ 行く ボタン
-	local ab = new("ImageButton", { Name = "AvatarBtn", Size = UDim2.fromOffset(92, 104), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, -4, 0, 72), BackgroundTransparency = 1, AutoButtonColor = false }, m)
-	image(ab, Art.UI.ic.avatar, { Size = UDim2.fromOffset(92, 92) })
-	local at = label(ab, { Size = UDim2.new(1, 0, 0, 24), Position = UDim2.new(0, 0, 1, -24), Text = "アバター", TextStrokeTransparency = 1, ZIndex = 2 })
-	new("UIStroke", { Thickness = 3, Color = INK }, at)
+	local ab = new("ImageButton", { Name = "AvatarBtn", Size = UDim2.fromOffset(66, 84), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 94), BackgroundTransparency = 1, AutoButtonColor = false }, m)
+	image(ab, Art.UI.ic.avatar, { Size = UDim2.fromOffset(66, 66) })
+	self:_menuText(ab, "アバター")
 	local asc = new("UIScale", {}, ab)
 	ab.MouseButton1Down:Connect(function()
 		asc.Scale = 0.9
@@ -2897,15 +2902,20 @@ function UI:_buildStory()
 		local num = label(n, { Size = UDim2.fromScale(0.54, 0.54), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Text = tostring(i), Font = EN, ZIndex = 45 })
 		local mark = image(n, Art.UI.ic.check, { Size = UDim2.fromOffset(28, 28), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.86, 0.14), ZIndex = 46, Visible = false })
 		-- なかまが ふえる ステージは 下に しるし
-		local rw = new("Frame", { Size = UDim2.fromOffset(74, 34), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(x, 0, 0, 75), BackgroundColor3 = rgb(70, 30, 110), Visible = false, ZIndex = 43 }, row)
+		local rw = new("Frame", { Size = UDim2.fromOffset(74, 27), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(x, 0, 0, 83), BackgroundColor3 = rgb(70, 30, 110), Visible = false, ZIndex = 43 }, row)
 		corner(rw, 8)
 		stroke(rw, 2, YELLOW)
-		local rwImg = image(rw, "", { Size = UDim2.fromOffset(28, 28), Position = UDim2.fromOffset(3, 3), ZIndex = 44 })
-		local rwText = label(rw, { Size = UDim2.new(1, -36, 1, -8), Position = UDim2.fromOffset(33, 4), Text = "仲間", Font = JP2, TextColor3 = YELLOW, ZIndex = 44 })
+		local rwImg = image(rw, "", { Size = UDim2.fromOffset(25, 25), Position = UDim2.fromOffset(4, 1), ZIndex = 44 })
+		local rwText = label(rw, { Size = UDim2.new(1, -36, 1, -6), Position = UDim2.fromOffset(33, 3), Text = "仲間", Font = JP2, TextColor3 = YELLOW, ZIndex = 44 })
 		n.Activated:Connect(function()
 			self:_selectStage(i)
 		end)
-		self.storyNodes[i] = { btn = n, pic = pic, stroke = st, num = num, mark = mark, rw = rw, rwImg = rwImg, rwText = rwText }
+		local sf = new("Frame", { Size = UDim2.fromOffset(74, 26), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, -17), BackgroundTransparency = 1, ZIndex = 46 }, n)
+		local star = {}
+		for k = 1, 3 do
+			star[k] = image(sf, Art.UI.res.slot, { Size = UDim2.fromOffset(25, 24), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(37 + (k - 2) * 22, k == 2 and 14 or 9), ZIndex = 47 })
+		end
+		self.storyNodes[i] = { stars = sf, star = star, btn = n, pic = pic, stroke = st, num = num, mark = mark, rw = rw, rwImg = rwImg, rwText = rwText }
 	end
 	-- えらんだ ステージの くわしい 情報
 	local info = new("Frame", { Size = UDim2.new(1, -8, 0, 164), Position = UDim2.new(0, 4, 1, -166), BackgroundColor3 = rgb(14, 8, 26), BackgroundTransparency = 0.1, ZIndex = 42 }, right)
@@ -3100,11 +3110,16 @@ function UI:_showChapter(id: string)
 		end
 		local x = 0.07 + (i - 1) * (0.86 / (N - 1))
 		n.btn.Position = UDim2.new(x, 0, 0, 40)
-		n.rw.Position = UDim2.new(x, 0, 0, 75)
+		n.rw.Position = UDim2.new(x, 0, 0, 83)
 		local cleared = i <= done
 		local open = self:_stageOpen(c.Id, i)
 		n.pic.Image = Art.UI.part.node[cleared and 1 or (open and 2 or 3)]
-		n.mark.Visible = cleared
+		n.mark.Visible = false
+		local got = cleared and self:_starsOf(c.Id, i) or 0
+		n.stars.Visible = open
+		for k, si in n.star do
+			si.Image = k <= got and Art.UI.res.star or Art.UI.res.slot
+		end
 		n.num.TextTransparency = open and 0 or 0.55
 		local u = c.Unlock[i]
 		local bonus = c.Bonus and c.Bonus[i]
@@ -3171,6 +3186,13 @@ function UI:_selectStage(i: number, quiet: boolean?)
 	if not open then
 		self.storyReward.Text = self:_lockText(c.Id, i)
 	end
+end
+
+-- ステージの 星（きろくが ない むかしの クリアは 1つ）
+function UI:_starsOf(chapter: string, i: number): number
+	local p = self.ctx.state.profile or {}
+	local s = (p.Stars or {})[chapter .. self.storyDiff] or ""
+	return math.max(1, tonumber(string.sub(s, i, i)) or 0)
 end
 
 function UI:_stageOpen(chapter: string, i: number): boolean
@@ -3307,89 +3329,93 @@ end
 
 -- けっかの「次へ」：ここで はじめて ロビーへ もどり、おはなしの つづきへ
 function UI:_storyNext()
-	self.storyRes.root.Visible = false
-	self:_call("resultsOk")
 	local d = self.storyResData
+	self.res:hide()
+	self:_call("resultsOk")
 	self.storyResData = nil
 	if d then
 		self:storyAfter(d)
 	end
 end
 
+-- おなじ ステージを もう一度（ロビーに もどってから すぐ はじめる）
+function UI:_storyAgain(chapter: string, stage: number)
+	local diff = self.storyDiff
+	self.storyResData = nil
+	self:_call("resultsOk")
+	task.spawn(function()
+		for _ = 1, 60 do
+			if self.mode == "lobby" then
+				break
+			end
+			task.wait(0.1)
+		end
+		task.wait(0.3)
+		self:_call("storyStart", chapter, stage, diff)
+	end)
+end
+
 -- ストーリーの けっか（しあいが おわった その場で 出す）
-function UI:storyResult(r: any)
+function UI:storyResult(r: any, info: any?)
 	local c = StoryConfig.get(r.chapter)
 	local st = c and c.Stages[r.stage]
-	if not self.storyRes then
-		local f = new("Frame", { Size = UDim2.fromOffset(560, 330), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = Style.PANEL, Visible = false, ZIndex = 75 }, self.gui)
-		corner(f, 18)
-		stroke(f, 5)
-		Style.panelBg(f, 74)
-		-- その 編の キービジュアルを 背景に（暗くして 文字を 読みやすく）
-		local rbg = image(f, "", { Name = "StoryBg", Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Crop, ImageColor3 = rgb(105, 95, 125), Visible = false, ZIndex = 76 })
-		corner(rbg, 18)
-		new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(1, 0.35) }) }, rbg)
-		local sc = autoScale(f, 480, 0.5, 1.2)
-		local head = label(f, { Size = UDim2.new(1, -20, 0, 70), Position = UDim2.fromOffset(10, 8), Text = "", Font = EN, TextStrokeTransparency = 1, Rotation = -3, ZIndex = 77 })
-		new("UIStroke", { Thickness = 5, Color = INK }, head)
-		local sub = label(f, { Size = UDim2.new(1, -20, 0, 30), Position = UDim2.fromOffset(10, 82), Text = "", ZIndex = 77 })
-		local icon = image(f, "", { Size = UDim2.fromOffset(110, 110), Position = UDim2.fromOffset(30, 124), ZIndex = 77 })
-		local info = label(f, { Size = UDim2.new(1, -180, 0, 110), Position = UDim2.fromOffset(160, 124), Text = "", Font = JP2, TextScaled = true, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 77 })
-		new("UITextSizeConstraint", { MaxTextSize = 26 }, info)
-		local ok = button(f, "次へ", GREEN, { Size = UDim2.fromOffset(220, 56), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14), ZIndex = 78 })
-		self.storyRes = { root = f, scale = sc, head = head, sub = sub, icon = icon, info = info, ok = ok, bg = rbg }
-		f:GetPropertyChangedSignal("Visible"):Connect(function()
-			self:_syncHud()
-		end)
-		ok.Activated:Connect(function()
-			self.ctx.fx:play("click")
-			self:_storyNext()
-		end)
-	end
-	local S = self.storyRes
-	local art = Art.Story[r.chapter]
-	S.bg.Image = art or ""
-	S.bg.Visible = art ~= nil
-	self.results.Visible = false
-	self.storyResData = r
-	S.head.Text = r.won and "STAGE CLEAR!" or "TRY AGAIN"
-	S.head.TextColor3 = r.won and YELLOW or rgb(150, 200, 255)
-	S.sub.Text = st and Lang.f("%s  ステージ %s「%s」", c and c.Title or "", tostring(r.stage), st.Title) or Lang.f("%s  ステージ %s", c and c.Title or "", tostring(r.stage))
-	local lines = {}
-	if r.won then
-		if r.diamonds and r.diamonds > 0 then
-			table.insert(lines, Lang.f("ダイヤ +%d", r.diamonds))
-		else
-			table.insert(lines, "クリア済みのステージ")
+	local won = r.won == true
+	local chips = {}
+	if won then
+		if (r.diamonds or 0) > 0 then
+			table.insert(chips, { img = Art.Dia.one, n = r.diamonds })
+		end
+		if r.pass then
+			table.insert(chips, { img = Art.UI.ic.ps_icon, n = r.pass })
 		end
 		if r.unlock then
 			local jc = JobConfig.get(r.unlock)
-			table.insert(lines, Lang.f("%sが仲間になった！", jc and jc.Name or r.unlock))
-			S.icon.Image = Art.Type[r.unlock] or ""
-		else
-			S.icon.Image = (r.diamonds or 0) > 0 and Art.Dia.one or Art.UI.ic.flag
+			table.insert(chips, { img = Art.Type[r.unlock], text = Lang.f("%sが仲間になった！", jc and jc.Name or r.unlock), w = 170 })
 		end
-		if r.pass then
-			table.insert(lines, Lang.f("シーズンパスのポイント +%d", r.pass))
-		end
-		-- 最終ステージで 進化した すがたは お店で 手に入る
-		local prof = self.ctx.state.profile or {}
-		if c and c.Season and r.stage == #c.Stages and not (prof.Skins or {})[c.Skin] then
-			table.insert(lines, "月影の忍はシーズンパスで手に入る！")
-		end
-		if c and r.stage == #c.Stages and Mutation.hasEvo(r.chapter) and not (prof.OwnedEvo or {})[r.chapter] then
-			table.insert(lines, "進化アバターはショップで手に入る！")
-		end
-	else
-		table.insert(lines, "おしい！ もう一度挑戦しよう")
-		S.icon.Image = Art.Stamp.cry
 	end
-	S.info.Text = table.concat(lines, "\n")
-	S.root.Visible = true
-	local base = S.scale:GetAttribute("Base") or 1
-	S.scale.Scale = base * 0.4
-	TweenService:Create(S.scale, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Scale = base }):Play()
-	self.ctx.fx:play(r.won and "cheer" or "click", 1, 0.8)
+	local prof = self.ctx.state.profile or {}
+	local note = nil
+	if not won then
+		note = "おしい！ もう一度挑戦しよう"
+	elseif c and c.Season and r.stage == #c.Stages and not (prof.Skins or {})[c.Skin] then
+		note = "月影の忍はシーズンパスで手に入る！"
+	elseif c and r.stage == #c.Stages and Mutation.hasEvo(r.chapter) and not (prof.OwnedEvo or {})[r.chapter] then
+		note = "進化アバターはショップで手に入る！"
+	elseif #chips == 0 then
+		note = "クリア済みのステージ"
+	elseif (r.stars or 3) < 3 then
+		note = "落ちずにクリアで星3つ！"
+	end
+	local t = math.floor(r.time or 0)
+	local mine: any = nil
+	for _, row in info and info.rows or {} do
+		if row.id == info.myId then
+			mine = row
+		end
+	end
+	local stars = won and (r.stars or 1) or 0
+	self.storyResData = r
+	self.res:show({
+		title = won and "STAGE CLEAR!" or "TRY AGAIN",
+		win = won,
+		crown = won and st ~= nil and r.stage == #c.Stages,
+		stars = stars,
+		grade = won and ({ "B", "A", "S" })[stars] or nil,
+		sub = st and Lang.f("%s  ステージ %s「%s」", c and c.Title or "", tostring(r.stage), st.Title) or "",
+		stats = { { "KO", r.kos or 0 }, { "落ちた回数", r.falls or 0 }, { "最大コンボ", r.combo or 0 }, { "タイム", ("%d:%02d"):format(t // 60, t % 60) } },
+		chips = chips,
+		note = note,
+		hero = info and info.myId,
+		out = not won,
+		job = r.job or self.ctx.state.job,
+		name = mine and mine.name or player.DisplayName,
+		again = (not won or not r.first) and function()
+			self:_storyAgain(r.chapter, r.stage)
+		end or nil,
+		ok = function()
+			self:_storyNext()
+		end,
+	})
 end
 
 function UI:showUnlock(jobId: string)
@@ -4019,40 +4045,33 @@ end
 
 ----------------------------------------------------------------- 結果
 function UI:_buildResults()
-	local r = new("Frame", { Size = UDim2.fromOffset(620, 400), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = Style.PANEL, Visible = false, ZIndex = 30, ClipsDescendants = true }, self.gui)
-	corner(r, 18)
-	stroke(r, 5)
-	autoScale(r, 490, 0.5, 1.2)
-	-- 表彰台の 背景 ＋ 下を 暗く
-	local bgi = image(r, Art.UI.results, { Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Crop, ZIndex = 30 })
-	corner(bgi, 18)
-	local dim = new("Frame", { Size = UDim2.new(1, -24, 0, 232), Position = UDim2.fromOffset(12, 92), BackgroundColor3 = INK, BackgroundTransparency = 0.25, ZIndex = 30 }, r)
-	corner(dim, 12)
-	self.resTitle = label(r, { Size = UDim2.new(1, -20, 0, 60), Position = UDim2.fromOffset(10, 6), Text = "RESULTS", Font = EN, TextColor3 = GREEN, TextStrokeTransparency = 1, ZIndex = 31 })
-	new("UIStroke", { Thickness = 4, Color = INK }, self.resTitle)
-	self.resSub = label(r, { Size = UDim2.new(1, -20, 0, 22), Position = UDim2.fromOffset(10, 64), Text = "", Font = JP2, ZIndex = 31 })
-	local list = new("Frame", { Size = UDim2.new(1, -40, 0, 216), Position = UDim2.fromOffset(20, 100), BackgroundTransparency = 1, ZIndex = 31 }, r)
-	new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, list)
-	self.resList = list
-	local ok = button(r, "OK", GREEN, { Size = UDim2.fromOffset(160, 48), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -12), ZIndex = 31 })
-	ok.Activated:Connect(function()
-		self.ctx.fx:play("click")
-		r.Visible = false
-		-- OK を おした 人から ロビーへ
+	self.res = ResultUI.new(self)
+	self.results, self.resTitle = self.res.root, self.res.title
+end
+
+-- OK：おした 人から ロビーへ
+function UI:_showRes(o: any)
+	o.okText = "OK"
+	o.ok = function()
 		self:_call("resultsOk")
-	end)
-	self.results = r
+	end
+	self.res:show(o)
+end
+
+-- 人の ならび（したに いる ほど 下の じゅん）
+function UI:_resRows(info: any, text: (any) -> string): ({ any }, any)
+	local list, mine = {}, nil
+	for _, row in info.rows or {} do
+		local me = row.id == info.myId
+		if me then
+			mine = row
+		end
+		table.insert(list, { rank = row.rank, mine = me, team = row.team, face = faceOf(row.face, row.job), name = row.name, bot = row.bot, info = text(row), coins = not row.bot and (row.coins or 0) or nil })
+	end
+	return list, mine
 end
 
 function UI:showResults(info: any)
-	for _, c in self.resList:GetChildren() do
-		if c:IsA("Frame") then
-			c:Destroy()
-		end
-	end
-	if self.resGrade then
-		self.resGrade.Visible = false
-	end
 	if info.quit then
 		self:_quitResults(info)
 		return
@@ -4065,85 +4084,56 @@ function UI:showResults(info: any)
 		self.farm:showResults(info)
 		return
 	end
-	-- ふつうの 対戦：さきに MVP画面
-	if info.mvp and not info.mvpDone then
-		for _, row in info.rows or {} do
-			if row.id == info.mvp then
-				info.mvpDone = true
-				self.mvp:show(row, function()
-					self:showResults(info)
-				end)
-				return
-			end
-		end
-	end
-	local myRank = 0
+	local list, me = self:_resRows(info, function(row)
+		return Lang.f("KO %d ／ 落ち %d", row.kos, row.falls)
+	end)
+	local rank, last, first = me and me.rank or 0, 0, nil
 	for _, row in info.rows or {} do
-		if row.id == info.myId then
-			myRank = row.rank
+		last = math.max(last, row.rank)
+		first = first or row.rank == 1 and row or nil
+	end
+	-- さいごの 順位は 負け。あいだは 銀・銅の つばさ
+	local win = rank == 1 or rank > 1 and rank < last
+	local chips = {}
+	if me then
+		table.insert(chips, { img = Art.UI.ic.star2, n = me.combo or 0, pre = "", post = " COMBO", w = 132, col = Color3.new(1, 1, 1) })
+		if me.bp then
+			table.insert(chips, { img = Art.Icon.trophy, n = me.bp, post = " BP", w = 118, col = me.bp >= 0 and rgb(130, 240, 150) or rgb(255, 130, 130) })
+		end
+		if (me.coins or 0) > 0 then
+			table.insert(chips, { img = Art.Icon.coin, n = me.coins })
 		end
 	end
-	self.resTitle.Text = myRank == 1 and "YOU WIN!" or "RESULTS"
-	if info.story then
-		self.resTitle.Text = info.story.won and "STAGE CLEAR!" or "TRY AGAIN"
-	end
-	self.resTitle.TextColor3 = myRank == 1 and YELLOW or GREEN
-	if info.winTeam and myRank ~= 1 then
-		self.resTitle.Text = "YOU LOSE"
-	end
-	local why = info.why == "time" and "タイムアップ" or "決着"
-	self.resSub.Text = Lang.f("%s ・ %s", info.stageName or "", why)
-	local medal = { Art.Icon.crown, "", "", "" }
-	for _, row in info.rows or {} do
-		local me = row.id == info.myId
-		local fr = new("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = TEAM_COLOR[row.team] and TEAM_COLOR[row.team]:Lerp(INK, 0.55) or me and rgb(80, 40, 130) or Style.ROW, LayoutOrder = row.rank, ZIndex = 31 }, self.resList)
-		corner(fr, 10)
-		stroke(fr, 2, me and YELLOW or INK)
-		if medal[row.rank] ~= "" then
-			image(fr, medal[row.rank], { Size = UDim2.fromOffset(40, 40), Position = UDim2.fromOffset(6, 3), ZIndex = 32 })
-		else
-			label(fr, { Size = UDim2.fromOffset(40, 34), Position = UDim2.fromOffset(6, 6), Text = tostring(row.rank), Font = EN, ZIndex = 32 })
-		end
-		image(fr, faceOf(row.face, row.job), { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(52, 6), ZIndex = 32 })
-		label(fr, { Size = UDim2.new(0.42, -96, 0, 30), Position = UDim2.fromOffset(92, 8), Text = row.name, Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 32 })
-		label(fr, { Size = UDim2.new(0.25, 0, 0, 26), Position = UDim2.new(0.42, 0, 0, 10), Text = Lang.f("KO %d ／ 落ち %d", row.kos, row.falls), Font = JP2, ZIndex = 32 })
-		if not row.bot then
-			label(fr, { Size = UDim2.new(0.2, -10, 0, 26), Position = UDim2.new(0.8, 0, 0, 10), Text = "+" .. row.coins, TextColor3 = YELLOW, ZIndex = 32 })
-			if row.friend then
-				-- 友だちボーナスの しるし
-				local tg = new("Frame", { Size = UDim2.fromOffset(110, 20), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -4, 0, 4), BackgroundColor3 = rgb(40, 140, 220), Rotation = 4, ZIndex = 34 }, fr)
-				corner(tg, 6)
-				stroke(tg, 2)
-				label(tg, { Size = UDim2.fromScale(1, 1), Text = "友だち +25%", ZIndex = 35 })
-			end
-			image(fr, Art.Icon.coin, { Size = UDim2.fromOffset(30, 30), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 8), ZIndex = 33 })
-			if row.bp then
-				-- ランク BP の ふえた・へった
-				local up = row.bp >= 0
-				local chip = new("Frame", { Name = "BP", Size = UDim2.fromOffset(76, 24), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0.81, -2, 0.5, 0), BackgroundColor3 = up and rgb(60, 170, 90) or rgb(170, 60, 70), Rotation = -3, ZIndex = 34 }, fr)
-				corner(chip, 6)
-				stroke(chip, 2)
-				label(chip, { Size = UDim2.fromScale(1, 1), Text = (up and "+" or "") .. row.bp .. " BP", Font = EN, ZIndex = 35 })
-			end
-		end
-	end
-	self.results.Visible = true
-	-- OK を おすまで のこす（サーバーが ResultsMax 秒で ロビーへ もどす）
+	self:_showRes({
+		title = rank == 1 and "YOU WIN!" or info.winTeam and "YOU LOSE" or rank > 1 and (rank .. (rank == 2 and "nd" or rank == 3 and "rd" or "th") .. " PLACE") or "RESULTS",
+		win = win,
+		tier = math.clamp(rank, 1, 3),
+		crown = rank == 1,
+		stars = win and 4 - rank or 0,
+		sub = Lang.f("%s ・ %s", info.stageName or "", info.why == "time" and "タイムアップ" or "決着"),
+		players = list,
+		chips = chips,
+		note = me and me.friend and "友だち +25%" or nil,
+		-- うつるのは いつも 1位の 人
+		hero = first and first.id,
+		job = first and first.job,
+		name = first and first.name,
+		tag = "WINNER",
+	})
 end
 
--- レイドの けっか：ボスへの ダメージじゅん、じぶんの ひょうか（S/A/B）と メダル
-local GRADE_COLOR = { S = rgb(255, 210, 60), A = rgb(120, 220, 255), B = rgb(190, 190, 210) }
+-- レイドの けっか：勝ち負け、メダル、ひょうか（S・A・B）、ダメージじゅん
 function UI:_raidResults(info: any)
 	local rd = info.raid
 	local cfg = RaidConfig.get(rd.boss)
 	local me = rd.me or {}
-	self.resTitle.Text = rd.won and "RAID CLEAR!" or "RAID FAILED"
-	self.resTitle.TextColor3 = rd.won and YELLOW or rgb(255, 110, 110)
+	local won = rd.won == true
+	local list, row = self:_resRows(info, function(q)
+		return Lang.f("ダメージ %d", q.dmg or 0)
+	end)
 	local bits = {}
 	if me.none then
 		table.insert(bits, "今日の報酬は受け取り済み")
-	elseif me.medals then
-		table.insert(bits, Lang.f("+%d メダル", me.medals))
 	end
 	if me.first then
 		table.insert(bits, "今日の初クリア！")
@@ -4151,76 +4141,39 @@ function UI:_raidResults(info: any)
 	if me.week then
 		table.insert(bits, "週のチャレンジ達成！")
 	end
-	if not rd.won then
-		local k = math.floor(100 * (1 - (rd.hp or 0) / math.max(1, rd.maxHp or 1)))
-		table.insert(bits, Lang.f("ボスのHPを%d%%けずった", k))
+	if not won then
+		table.insert(bits, Lang.f("ボスのHPを%d%%けずった", math.floor(100 * (1 - (rd.hp or 0) / math.max(1, rd.maxHp or 1)))))
 	end
-	for bi, bt in bits do
-		bits[bi] = Lang.t(bt)
+	for i, t in bits do
+		bits[i] = Lang.t(t)
 	end
-	self.resSub.Text = Lang.name(cfg and cfg.Name or "") .. " ・ " .. table.concat(bits, " ・ ")
-	-- ひょうかの はんこ
-	if not self.resGrade then
-		local g = new("Frame", { Size = UDim2.fromOffset(84, 84), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -18, 0, 8), BackgroundColor3 = INK, Rotation = 12, ZIndex = 34, Visible = false }, self.results)
-		corner(g, 42)
-		local st = stroke(g, 5, YELLOW)
-		local t = label(g, { Name = "T", Size = UDim2.fromScale(0.9, 0.9), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Text = "S", Font = EN, ZIndex = 35 })
-		self.resGrade = g
-		self.resGradeText = t
-		self.resGradeStroke = st
+	local chips = {}
+	if (me.medals or 0) > 0 then
+		table.insert(chips, { img = Art.UI.ic.medal, n = me.medals })
 	end
-	if me.rank then
-		local col = GRADE_COLOR[me.rank] or Color3.new(1, 1, 1)
-		self.resGrade.Visible = true
-		self.resGradeText.Text = me.rank
-		self.resGradeText.TextColor3 = col
-		self.resGradeStroke.Color = col
-		local sc = self.resGrade:FindFirstChildOfClass("UIScale") or new("UIScale", {}, self.resGrade)
-		sc.Scale = 2.4
-		TweenService:Create(sc, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, 0.5), { Scale = 1 }):Play()
+	if row and (row.coins or 0) > 0 then
+		table.insert(chips, { img = Art.Icon.coin, n = row.coins })
 	end
-	for _, row in info.rows or {} do
-		local mine = row.id == info.myId
-		local fr = new("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = mine and rgb(80, 40, 130) or Style.ROW, LayoutOrder = row.rank, ZIndex = 31 }, self.resList)
-		corner(fr, 10)
-		stroke(fr, 2, mine and YELLOW or INK)
-		label(fr, { Size = UDim2.fromOffset(40, 34), Position = UDim2.fromOffset(6, 6), Text = tostring(row.rank), Font = EN, ZIndex = 32 })
-		image(fr, faceOf(row.face, row.job), { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(52, 6), ZIndex = 32 })
-		-- NPC は 名前の 左に 小さな マーク（文字に かさねない）
-		local nx = 92
-		if row.bot then
-			image(fr, Art.Icon.bot, { Size = UDim2.fromOffset(26, 26), Position = UDim2.fromOffset(92, 10), ZIndex = 32 })
-			nx = 122
-		end
-		label(fr, { Size = UDim2.new(0.45, -nx - 4, 0, 30), Position = UDim2.fromOffset(nx, 8), Text = row.name, Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 32 })
-		label(fr, { Size = UDim2.new(0.3, 0, 0, 26), Position = UDim2.new(0.45, 0, 0, 10), Text = Lang.f("ダメージ %d", row.dmg or 0), Font = JP2, TextColor3 = rgb(255, 200, 160), ZIndex = 32 })
-		if not row.bot then
-			if row.grade then
-				label(fr, { Size = UDim2.fromOffset(30, 30), Position = UDim2.new(0.75, 0, 0, 8), Text = row.grade, Font = EN, TextColor3 = GRADE_COLOR[row.grade] or Color3.new(1, 1, 1), ZIndex = 32 })
-			end
-			label(fr, { Size = UDim2.new(0.2, -40, 0, 26), Position = UDim2.new(0.8, 0, 0, 10), Text = "+" .. row.coins, TextColor3 = YELLOW, ZIndex = 32 })
-			image(fr, Art.Icon.coin, { Size = UDim2.fromOffset(30, 30), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 8), ZIndex = 33 })
-			if row.bp then
-				-- ランク BP の ふえた・へった
-				local up = row.bp >= 0
-				local chip = new("Frame", { Name = "BP", Size = UDim2.fromOffset(84, 20), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -4, 1, -4), BackgroundColor3 = up and rgb(60, 170, 90) or rgb(170, 60, 70), Rotation = -3, ZIndex = 34 }, fr)
-				corner(chip, 6)
-				stroke(chip, 2)
-				label(chip, { Size = UDim2.fromScale(1, 1), Text = (up and "+" or "") .. row.bp .. " BP", Font = EN, ZIndex = 35 })
-			end
-		end
-	end
-	self.results.Visible = true
-	if rd.won then
-		self.ctx.fx:play("cheer", 1, 0.9)
-	end
-	-- OK を おすまで のこす（サーバーが ResultsMax 秒で ロビーへ もどす）
+	self:_showRes({
+		title = won and "RAID CLEAR!" or "RAID FAILED",
+		win = won,
+		crown = me.rank == "S",
+		stars = won and (me.rank == "S" and 3 or me.rank == "A" and 2 or 1) or 0,
+		grade = me.rank,
+		sub = Lang.name(cfg and cfg.Name or ""),
+		players = list,
+		chips = chips,
+		note = table.concat(bits, " ・ "),
+		hero = info.myId,
+		job = row and row.job or self.ctx.state.job,
+		name = row and row.name,
+	})
 end
 
 ----------------------------------------------------------------- きりかえ
 function UI:_syncHud()
 	local open = false
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root, self.storyRes and self.storyRes.root } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root } do
 		if w and w.Visible then
 			open = true
 		end
@@ -4238,12 +4191,15 @@ function UI:_syncHud()
 		self.help.Visible = lobby and not open
 	end
 	if self.emoteBtn then
-		self.emoteBtn.Visible = not open
+		self.emoteBtn.Visible = not open and not self.results.Visible
 	end
 	self.coinFrame.Visible = lobby or open
 	self:_placeMoney(open)
 	if not lobby and self.phone and self.phone.Visible then
 		self.setMenuOpen(false)
+	end
+	if self.ultMeter then
+		self.ultMeter.Visible = not lobby and not self.results.Visible
 	end
 	if self.quickBtn then
 		-- 大きい ボタンは はじめての 人と さがし中だけ（ふだんは スマホの 中）
@@ -4276,7 +4232,9 @@ function UI:setMode(mode: string)
 		self:setPractice(false)
 	end
 	local lobby = mode == "lobby"
-	self.mvp:stop()
+	if mode == "lobby" then
+		self.res:hide()
+	end
 	for _, bb in self.teamMarks or {} do
 		bb:Destroy()
 	end
@@ -4395,24 +4353,15 @@ end
 
 -- 退会した 人だけの リザルト（ほうび なし）
 function UI:_quitResults(info: any)
-	self.resTitle.Text = "QUIT"
-	self.resTitle.TextColor3 = rgb(255, 140, 160)
-	self.resSub.Text = Lang.f("%s ・ %s", info.stageName or "", Lang.t("途中でやめました（報酬なし）"))
-	for _, row in info.rows or {} do
-		local fr = new("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = rgb(80, 40, 130), LayoutOrder = 1, ZIndex = 31 }, self.resList)
-		corner(fr, 10)
-		stroke(fr, 2, YELLOW)
-		image(fr, Art.UI.ic.door, { Size = UDim2.fromOffset(36, 36), Position = UDim2.fromOffset(8, 5), ZIndex = 32 })
-		image(fr, faceOf(row.face, row.job), { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(52, 6), ZIndex = 32 })
-		label(fr, { Size = UDim2.new(0.5, -96, 0, 30), Position = UDim2.fromOffset(92, 8), Text = row.name, Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 32 })
-		label(fr, { Size = UDim2.new(0.3, 0, 0, 26), Position = UDim2.new(0.5, 0, 0, 10), Text = Lang.f("KO %d ／ 落ち %d", row.kos or 0, row.falls or 0), Font = JP2, ZIndex = 32 })
-		label(fr, { Size = UDim2.new(0.2, -10, 0, 26), Position = UDim2.new(0.8, 0, 0, 10), Text = "+0", TextColor3 = rgb(180, 180, 200), ZIndex = 32 })
-		image(fr, Art.Icon.coin, { Size = UDim2.fromOffset(30, 30), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 8), ImageTransparency = 0.5, ZIndex = 33 })
-	end
-	local note = new("Frame", { Size = UDim2.new(1, 0, 0, 60), BackgroundColor3 = Style.ROW, LayoutOrder = 2, ZIndex = 31 }, self.resList)
-	corner(note, 10)
-	label(note, { Size = UDim2.new(1, -20, 1, -10), Position = UDim2.fromOffset(10, 5), Text = "OKを押すとロビーにもどります", Font = JP2, TextWrapped = true, ZIndex = 32 })
-	self.results.Visible = true
+	local row = (info.rows or {})[1] or {}
+	self:_showRes({
+		title = "QUIT",
+		sub = Lang.f("%s ・ %s", info.stageName or "", Lang.t("途中でやめました（報酬なし）")),
+		stats = { { "KO", row.kos or 0 }, { "落ちた回数", row.falls or 0 } },
+		note = "OKを押すとロビーにもどります",
+		job = row.job,
+		name = row.name,
+	})
 end
 
 -- 観戦中（ストックが なくなった あと）：下に 帯 ＋「ロビーへ戻る」

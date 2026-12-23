@@ -700,7 +700,7 @@ if ui then
 		ui:setStory({ beast = 2 })
 		ui:openStory(); assert(ui.storyWin.Visible)
 		ui:_showChapter("beast")
-		assert(ui.storyNodes[1].mark.Visible and not ui.storyNodes[3].mark.Visible)
+		assert((ui.storyNodes[1].star[1].Image == Art.UI.res.star) and not (ui.storyNodes[3].star[1].Image == Art.UI.res.star))
 		ui:_pickStage(5) -- locked
 		assert(ui.storyWin.Visible, "locked stage opened")
 		local went = false
@@ -737,8 +737,9 @@ if ui then
 			assert(ui.talk.face.Image == Art.SkinFace.moon, "my face")
 			ui.talk.root.Visible = false
 			ui:storyResult({ chapter = "moon", stage = 5, won = true, first = true, diamonds = 17, pass = 60 })
-			assert(string.find(ui.storyRes.info.Text, "60"), "pass points")
-			ui.storyRes.root.Visible = false
+			ui.res.at = 0; ui.res:skip()
+			assert(ui.res.chipList[1].t.Text == "+17" and ui.res.chipList[2].t.Text == "+60", "pass points")
+			ui.res:hide()
 			ui:_showChapter("beast")
 			assert(ui.storyNodes[7].btn.Visible and ui.storyNodes[7].btn.Position.X.Scale > 0.92, "seven nodes")
 		end
@@ -885,21 +886,52 @@ if ui then
 		ui:setFighters({ { id = 1, name = "T", job = "beast", pct = 0, stocks = 3, meter = 0, team = "red" }, { id = 2, name = "B", job = "flame", pct = 0, stocks = 3, meter = 0, team = "blue" } })
 		assert(ui.cards[1].slot == 1 and ui.cards[2].slot == 2, "team card colour")
 		ui:showResults({ myId = 1, winTeam = "blue", rows = { { rank = 1, team = "blue", id = 2, name = "B", job = "flame", kos = 1, falls = 0, coins = 5 }, { rank = 2, team = "red", id = 1, name = "T", job = "beast", kos = 0, falls = 3, coins = 5 } } })
-		assert(ui.resTitle.Text == "YOU LOSE", "team lose")
+		assert(ui.resTitle.Text == "YOU LOSE" and ui.res.ribbon.Image == Art.UI.res.riblose and ui.res.wings[1].img.Image == "", "team lose")
 		ui:setMode("lobby")
 	end)
-	try("mvp", function()
-		ui.results.Visible = false
-		local info = { myId = 2, why = "last", stageName = "研究所", mvp = 1, rows = { { rank = 1, id = 1, name = "Tester", job = "oni", kos = 3, falls = 0, coins = 55, dmg = 321, combo = 6 }, { rank = 2, id = 2, name = "B", job = "flame", kos = 1, falls = 3, coins = 5 } } }
-		ui:showResults(info)
-		assert(ui.mvp.root.Visible and not ui.results.Visible and ui.mvp.name.Text == "Tester", "mvp first")
-		task.wait(1.7)
-		assert(ui.mvp.rows[1].num.Text == "3" and ui.mvp.rows[2].num.Text == "6" and ui.mvp.rows[3].num.Text == "321%", "mvp numbers " .. ui.mvp.rows[3].num.Text)
-		ui.mvp:finish()
-		assert(not ui.mvp.root.Visible and ui.results.Visible and ui.hud.Visible, "then results")
-		ui:showResults({ myId = 1, mvp = 1, rows = { { rank = 1, id = 1, name = "T", job = "beast", kos = 0, falls = 0, coins = 0 } } })
+	try("result show", function()
+		ui:setMode("match")
+		local R, said = ui.res, false
+		local rows = { { rank = 1, id = 1, name = "Tester", job = "oni", kos = 3, falls = 0, coins = 55, combo = 6, bp = 12 }, { rank = 2, id = 2, name = "B", job = "flame", kos = 1, falls = 3, coins = 5 }, { rank = 3, id = 3, name = "C", job = "rock", kos = 0, falls = 3, coins = 5 } }
+		ui:showResults({ myId = 1, why = "last", stageName = "研究所", rows = rows })
+		assert(R.root.Visible and not ui.hud.Visible and ui.resTitle.Text == "YOU WIN!", "win")
+		assert(R.wings[1].img.Image == Art.UI.res.wingl and R.wings[1].img.ImageTransparency == 1 and not R.stars[1].on.Visible, "starts folded")
+		R:skip()
+		assert(R.tok, "no skip right away")
+		task.wait(3.6)
+		assert(not R.tok and R.stars[3].on.Visible and R.wings[2].hinge.Rotation == 0 and R.wings[2].img.ImageTransparency == 0, "ends open")
+		assert(R.chipList[1].t.Text == "6 COMBO" and R.chipList[2].t.Text == "+12 BP" and R.chipList[3].t.Text == "+55", "chips")
+		assert(R.panel.Position.X.Offset == -30 and not R.againBtn.Visible, "panel in")
+		-- 2位は 銀・星 2つ、さいごの 順位は 負けの リボン
+		ui:showResults({ myId = 2, rows = rows })
+		R.at = 0; R:skip()
+		assert(ui.resTitle.Text == "2nd PLACE" and R.wings[2].img.Image == Art.UI.res.wings and R.stars[2].on.Visible and not R.stars[3].on.Visible, "silver")
+		ui:showResults({ myId = 3, rows = rows })
+		assert(R.ribbon.Image == Art.UI.res.riblose and R.crown.Image == "", "last place")
+		-- ストーリー：負けたら もう一度、星と ランク
+		ui:storyResult({ chapter = "beast", stage = 2, won = false, kos = 1, falls = 3, time = 75 })
+		assert(R.againBtn.Visible and not R.gradeShown, "again")
+		ui:storyResult({ chapter = "beast", stage = 2, won = true, first = true, stars = 2, kos = 3, falls = 1, time = 75, diamonds = 2 })
+		R.at = 0; R:skip()
+		assert(not R.againBtn.Visible and R.gradeText.Text == "A" and R.grade.Visible and R.stars[2].on.Visible and not R.stars[3].on.Visible, "two stars")
 		ui:setMode("lobby")
-		assert(not ui.mvp.root.Visible and ui.mvp.after == nil, "mvp stops in the lobby")
+		assert(not R.root.Visible and ui.hud.Visible and R.o == nil, "closes in the lobby")
+	end)
+	try("story stars on the stage buttons", function()
+		local pr = ui.ctx.state.profile
+		local was = pr.Stars
+		pr.Stars = { beast1 = "3200000" }
+		ui:setStory({ beast = 3 }, {}, {})
+		ui:openStory(); ui:_showChapter("beast")
+		local function n(i) local k = 0 for _, st in ui.storyNodes[i].star do k += st.Image == Art.UI.res.star and 1 or 0 end return k end
+		assert(n(1) == 3 and n(2) == 2 and n(3) == 1 and n(4) == 0, "stars " .. n(1) .. n(2) .. n(3) .. n(4))
+		pr.Stars = was
+		ui:setStory({}, {}, {}); ui:closeAll()
+	end)
+	try("right buttons are one size", function()
+		local p, a, b = ui.menu.PhoneBtn, ui.avatarBtn, ui.pass.btn
+		assert(p.Size.X.Offset == 66 and a.Size.X.Offset == 66 and b.Size.X.Offset == 66, "same width")
+		assert(b.Position.Y.Offset - a.Position.Y.Offset == a.Position.Y.Offset - p.Position.Y.Offset, "same gap")
 	end)
 	try("lobby mode", function() ui:setMode("lobby"); ui:introTitle() end)
 	task.wait(1)
@@ -1299,8 +1331,8 @@ if cctx then
 			{ rank = 2, id = -3, name = "フレイム兵", job = "flame", kos = 0, falls = 1, bot = true, coins = 0 },
 		}, story = { chapter = "beast", stage = 1, won = true, first = true, coins = 25, line = "あなた「よし」" } })
 		task.wait(0.1)
-		assert(cctx.ui.storyRes and cctx.ui.storyRes.root.Visible, "story result hidden")
-		cctx.ui.storyRes.root.Visible = false
+		assert(cctx.ui.results.Visible, "story result hidden")
+		cctx.ui.res:hide()
 	end)
 	try("fire Profile", function() H.ProfileChanged({ Coins = 10, Job = "flame", Settings = { Music = false }, Tutorial = true, OwnedAuras = { none = true }, Aura = "none" }) end)
 	-- ガチャ
@@ -1494,12 +1526,12 @@ if cctx then
 			{ rank = 2, id = -2, name = "NPC", job = "flame", kos = 0, falls = 1, bot = true, coins = 0, dmg = 200 },
 		}, why = "boss", stageName = "x", myId = 1, raid = { boss = "gigarock", won = true, hp = 0, maxHp = 750, me = { won = true, rank = "S", medals = 16, coins = 360, first = true, week = false } } })
 		assert(cctx.ui.results.Visible and cctx.ui.resTitle.Text == "RAID CLEAR!", cctx.ui.resTitle.Text)
-		assert(cctx.ui.resGrade.Visible and cctx.ui.resGradeText.Text == "S")
+		assert(cctx.ui.res.gradeShown and cctx.ui.res.gradeText.Text == "S")
 		H.Results({ rows = {}, why = "wipe", stageName = "x", myId = 1, raid = { boss = "gigaice", won = false, hp = 300, maxHp = 750, me = { won = false, rank = "B", medals = 1, coins = 40 } } })
 		assert(cctx.ui.resTitle.Text == "RAID FAILED")
 		-- ふつうの しあいでは はんこを けす
 		H.Results({ rows = { { rank = 1, id = 1, name = "Tester", job = "beast", kos = 1, falls = 0, bot = false, coins = 50 } }, why = "time", stageName = "x", myId = 1 })
-		assert(not cctx.ui.resGrade.Visible, "grade stamp should hide")
+		assert(not cctx.ui.res.gradeShown, "grade stamp should hide")
 		local n0 = #__fakeNet.sent
 		cctx.ui:_call("resultsOk")
 		assert(__fakeNet.sent[#__fakeNet.sent] == "ResultsOk" and #__fakeNet.sent == n0 + 1, "ResultsOk not sent")
@@ -1507,12 +1539,11 @@ if cctx then
 		assert(not cctx.ui.results.Visible, "results should close in lobby")
 		-- ストーリーは「次へ」で はじめて ResultsOk
 		cctx.ui:storyResult({ chapter = "beast", stage = 1, won = true, diamonds = 2 })
-		assert(string.find(cctx.ui.storyRes.info.Text, "2") and cctx.ui.storyRes.icon.Image == Art.Dia.one, "story pays diamonds")
+		assert(cctx.ui.res.chipList[1].n == 2, "story pays diamonds")
 		local n1 = #__fakeNet.sent
-		assert(cctx.ui.storyRes.root.Visible and #__fakeNet.sent == n1, "story result waits")
-		assert(cctx.ui.storyRes.bg.Visible and cctx.ui.storyRes.bg.Image ~= "", "story result bg")
+		assert(cctx.ui.results.Visible and #__fakeNet.sent == n1, "story result waits")
 		cctx.ui:_storyNext()
-		assert(__fakeNet.sent[#__fakeNet.sent] == "ResultsOk" and not cctx.ui.storyRes.root.Visible, "story next sends ResultsOk")
+		assert(__fakeNet.sent[#__fakeNet.sent] == "ResultsOk" and not cctx.ui.results.Visible, "story next sends ResultsOk")
 		if cctx.ui.talk and cctx.ui.talk.root then
 			cctx.ui.talk.root.Visible = false
 		end

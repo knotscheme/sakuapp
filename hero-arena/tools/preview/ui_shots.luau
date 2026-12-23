@@ -249,18 +249,91 @@ ui:_showChapter("moon")
 local C = require(game:GetService("ReplicatedStorage").Shared.Config.StoryConfig).get("moon")
 ui:talkShow("moon", nil, C.Stages[5].Lines, true)
 ui:_talkNext()
---@storymoonres
-ui.talk.root.Visible = false
-ui:storyResult({ chapter = "moon", stage = 5, won = true, first = true, diamonds = 17, pass = 60 })
-ui.storyRes.root.Parent = ui.storyWin.Parent
-task.wait(0.5)
 --@createmoon
 ui:open(ui.createWin)
 --@createteam
 ui:open(ui.createWin)
 ui.createOpt.mode = "team"
 for _, fn in ui.createRefresh do fn() end
---@storyresold
-ui:storyResult({ chapter = "beast", stage = 4, won = true, first = false, diamonds = 0 })
-ui.storyRes.root.Parent = ui.storyWin.Parent
-task.wait(0.5)
+--@reswin
+ui:storyResult({ chapter = "moon", stage = 5, won = true, first = true, diamonds = 17, pass = 60, stars = 2, kos = 4, falls = 1, combo = 9, time = 102, job = "shadow" })
+task.wait(4)
+--@reslose
+ui:storyResult({ chapter = "beast", stage = 4, won = false, stars = 0, kos = 2, falls = 3, combo = 5, time = 64, job = "beast" })
+task.wait(4)
+--@resvs
+ui:showResults({ myId = 1, why = "last", stageName = "氷の城", rows = { { rank = 1, id = 1, name = "Tester", job = "flame", kos = 4, falls = 1, coins = 80, bp = 25, combo = 12 }, { rank = 2, id = -3, name = "ボルト兵", job = "volt", kos = 2, falls = 2, bot = true }, { rank = 3, id = 2, name = "さくら", job = "ice", kos = 2, falls = 3, coins = 30, bp = -5 }, { rank = 4, id = 4, name = "Mio", job = "slime", kos = 1, falls = 3, coins = 25, bp = -8 } } })
+task.wait(4)
+--@resraid
+ui:showResults({ rows = { { rank = 1, id = 1, name = "Tester", job = "beast", kos = 0, falls = 0, coins = 360, dmg = 420 }, { rank = 2, id = -2, name = "NPC", job = "flame", kos = 0, falls = 1, bot = true, dmg = 200 } }, why = "boss", myId = 1, raid = { boss = "gigarock", won = true, hp = 0, maxHp = 750, me = { rank = "S", medals = 16, first = true } } })
+task.wait(4)
+--@reswing
+ui:storyResult({ chapter = "moon", stage = 5, won = true, first = true, diamonds = 17, stars = 3, kos = 4, falls = 0, combo = 9, time = 102, job = "shadow" })
+task.wait(0.1)
+--@homebtn
+ui:setMode("lobby")
+ui.pass.btn.Visible = true
+ui.pass.dot.Visible = true
+ui.pass.dotText.Text = "1"
+ui.phoneDot.Visible = true
+--@resanim0
+ui:setMode("match")
+local bgx = Instance.new("ImageLabel")
+bgx.Size, bgx.ZIndex, bgx.ScaleType = UDim2.fromScale(1, 1), 0, Enum.ScaleType.Crop
+bgx.Image = require(Shared.Art).Bg.moon
+bgx.Parent = ui.results.Parent
+for i = 0, 47, 4 do
+	math.randomseed(7)
+	ui:storyResult({ chapter = "moon", stage = 5, won = true, first = true, diamonds = 17, pass = 60, stars = 3, kos = 4, falls = 0, combo = 9, time = 102, job = "shadow" })
+	ui.res.pic.Image = require(Shared.Art).Story.x or ui.res.pic.Image
+	_G.SW = 0.03 + i * 0.075
+	shot(("an%02d"):format(i))
+end
+_G.SW = nil
+--@resanim1
+ui:setMode("match")
+local bgx = Instance.new("ImageLabel")
+bgx.Size, bgx.ZIndex, bgx.ScaleType = UDim2.fromScale(1, 1), 0, Enum.ScaleType.Crop
+bgx.Image = require(Shared.Art).Bg.moon
+bgx.Parent = ui.results.Parent
+for i = 1, 47, 4 do
+	math.randomseed(7)
+	ui:storyResult({ chapter = "moon", stage = 5, won = true, first = true, diamonds = 17, pass = 60, stars = 3, kos = 4, falls = 0, combo = 9, time = 102, job = "shadow" })
+	ui.res.pic.Image = require(Shared.Art).Story.x or ui.res.pic.Image
+	_G.SW = 0.03 + i * 0.075
+	shot(("an%02d"):format(i))
+end
+_G.SW = nil
+--@resanim2
+ui:setMode("match")
+local bgx = Instance.new("ImageLabel")
+bgx.Size, bgx.ZIndex, bgx.ScaleType = UDim2.fromScale(1, 1), 0, Enum.ScaleType.Crop
+bgx.Image = require(Shared.Art).Bg.moon
+bgx.Parent = ui.results.Parent
+for i = 2, 47, 4 do
+	math.randomseed(7)
+	ui:storyResult({ chapter = "moon", stage = 5, won = true, first = true, diamonds = 17, pass = 60, stars = 3, kos = 4, falls = 0, combo = 9, time = 102, job = "shadow" })
+	ui.res.pic.Image = require(Shared.Art).Story.x or ui.res.pic.Image
+	_G.SW = 0.03 + i * 0.075
+	shot(("an%02d"):format(i))
+end
+_G.SW = nil
+--@resanim3
+ui:setMode("match")
+local bgx = Instance.new("ImageLabel")
+bgx.Size, bgx.ZIndex, bgx.ScaleType = UDim2.fromScale(1, 1), 0, Enum.ScaleType.Crop
+bgx.Image = require(Shared.Art).Bg.moon
+bgx.Parent = ui.results.Parent
+for i = 3, 47, 4 do
+	math.randomseed(7)
+	ui:storyResult({ chapter = "moon", stage = 5, won = true, first = true, diamonds = 17, pass = 60, stars = 3, kos = 4, falls = 0, combo = 9, time = 102, job = "shadow" })
+	ui.res.pic.Image = require(Shared.Art).Story.x or ui.res.pic.Image
+	_G.SW = 0.03 + i * 0.075
+	shot(("an%02d"):format(i))
+end
+_G.SW = nil
+--@stars
+ui.ctx.state.profile.Stars = { beast1 = "3210000" }
+ui:setStory({ beast = 3 }, {}, {})
+ui.storyChapter = "beast"
+ui:openStory()

@@ -39,6 +39,7 @@ export type Profile = {
 	Story: { [string]: number }, -- ミュータントごとの クリアした ステージ数（0〜7）
 	StoryHard: { [string]: number }, -- おなじく ハード
 	StoryVH: { [string]: number }, -- おなじく ベリーハード
+	Stars: { [string]: string }, -- 章＋むずかしさ → ステージごとの 星（"3210000"）
 	Quests: { [string]: boolean }, -- ほうしゅうを もらった クエスト
 	Gacha: any, -- ガチャ（天井・もちもの・そうび）
 	Raid: any, -- 日替わりレイド（メダル・クリア日・週の かず）
@@ -93,6 +94,7 @@ function DataService.defaultProfile(): Profile
 		Story = {},
 		StoryHard = {},
 		StoryVH = {},
+		Stars = {},
 		Quests = {},
 		Gacha = GachaService.defaultState(),
 		Raid = RaidConfig.defaultState(),
@@ -185,6 +187,16 @@ function DataService.migrate(raw: any): Profile
 				local n = math.floor(num(raw[key][c.Id], 0, 0, #c.Stages))
 				if n > 0 then
 					p[key][c.Id] = n
+				end
+			end
+		end
+	end
+	if typeof(raw.Stars) == "table" then
+		for _, c in StoryConfig.List do
+			for d = 1, 3 do
+				local v = raw.Stars[c.Id .. d]
+				if typeof(v) == "string" and #v <= 7 and string.match(v, "^[0-3]+$") then
+					p.Stars[c.Id .. d] = v
 				end
 			end
 		end
@@ -382,6 +394,7 @@ function DataService:save(plr: any, release: boolean?): boolean
 		snapshot.Story = table.clone(s.profile.Story)
 		snapshot.StoryHard = table.clone(s.profile.StoryHard)
 		snapshot.StoryVH = table.clone(s.profile.StoryVH)
+		snapshot.Stars = table.clone(s.profile.Stars)
 		snapshot.Quests = table.clone(s.profile.Quests)
 		snapshot.Gacha = GachaService.clone(s.profile.Gacha)
 		snapshot.Raid = table.clone(s.profile.Raid)

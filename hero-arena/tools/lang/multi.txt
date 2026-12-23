@@ -535,3 +535,8 @@ Lv.%dでもらえるよ || Lo consigues en Lv.%d || Você ganha no Lv.%d || Dida
 対戦の種類 || Tipo || Tipo || Jenis || 대전 종류 || 對戰類型 || 对战类型 || ประเภทการต่อสู้ || Type || Kampfart || Тип боя || Maç türü
 マルチ戦 || Todos contra todos || Todos contra todos || Bebas || 개인전 || 混戰 || 混战 || ต่อสู้อิสระ || Chacun pour soi || Jeder gegen jeden || Все против всех || Herkes tek
 チーム戦 || Batalla por equipos || Batalha em equipe || Tarung Tim || 팀전 || 團隊戰 || 团队战 || ต่อสู้แบบทีม || Combat en équipe || Teamkampf || Командный бой || Takım Savaşı
+もう一度 || Reintentar || De novo || Ulangi || 다시 도전 || 再來一次 || 再来一次 || อีกครั้ง || Rejouer || Nochmal || Ещё раз || Tekrar
+落ちた回数 || Caídas || Quedas || Jatuh || 낙사 횟수 || 墜落次數 || 坠落次数 || ตกจากเวที || Chutes || Stürze || Падения || Düşüş
+タイム || Tiempo || Tempo || Waktu || 시간 || 時間 || 时间 || เวลา || Temps || Zeit || Время || Süre
+メニュー || Menú || Menu || Menu || 메뉴 || 選單 || 菜单 || เมนู || Menu || Menü || Меню || Menü
+落ちずにクリアで星3つ！ || ¡Supéralo sin caer y gana 3 estrellas! || Vença sem cair e ganhe 3 estrelas! || Selesaikan tanpa jatuh untuk 3 bintang! || 떨어지지 않고 클리어하면 별 3개! || 不墜落通關可得3星！ || 不坠落通关可得3星！ || ผ่านโดยไม่ตกได้ 3 ดาว! || Réussis sans tomber : 3 étoiles ! || Ohne Sturz schaffen = 3 Sterne! || Пройди без падений — 3 звезды! || Düşmeden bitir, 3 yıldız kazan!

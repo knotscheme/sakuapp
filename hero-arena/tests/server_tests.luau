@@ -2334,6 +2334,8 @@ do
 	check("diff pays more", L1.Story.First < L2.Story.First and L2.Story.First < L3.Story.First and L1.Raid.Reward < L2.Raid.Reward and L2.Raid.Reward < L3.Raid.Reward)
 	local DS = require(Services.DataService)
 	local p = DS.migrate({ Story = { beast = 3 }, StoryHard = { beast = 1, zzz = 4 }, StoryVH = { beast = 99 } })
+	local ps = DS.migrate({ Stars = { beast1 = "3210000", beast2 = "9", zzz1 = "3", moon1 = 5 } }).Stars
+	check("stars saved", ps.beast1 == "3210000" and ps.beast2 == nil and ps.zzz1 == nil and ps.moon1 == nil)
 	check("diff story saved", p.Story.beast == 3 and p.StoryHard.beast == 1 and p.StoryHard.zzz == nil and p.StoryVH.beast == 7)
 	local q = { Story = { beast = 3 }, StoryHard = { beast = 1 }, StoryVH = {} }
 	check("diff open", DiffConfig.storyOpen(q, 1, "beast", 4) and not DiffConfig.storyOpen(q, 1, "beast", 5) and DiffConfig.storyOpen(q, 2, "beast", 2) and not DiffConfig.storyOpen(q, 2, "beast", 3) and DiffConfig.storyOpen(q, 3, "beast", 1) and not DiffConfig.storyOpen(q, 3, "beast", 2) and not DiffConfig.storyOpen(q, 2, "flame", 1))

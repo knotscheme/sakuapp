@@ -2,7 +2,7 @@
 LocalPlayer は 偽物に おきかえる。使い方: python3 tests/client_bundle.py tests/client_tests.luau > build/client_bundle.luau"""
 import os, re, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'client', 'Controllers')
-mods = ['Style', 'ArtLoad', 'Portrait', 'FxTheme', 'PoseKeys', 'PoseTypes', 'Pose', 'MoveFX', 'RichFX', 'ClockFX', 'OniFX', 'UltShow', 'EvoFX', 'RaidFX', 'DiamondUI', 'AvatarUI', 'DailyUI', 'MvpUI', 'MasteryUI', 'RaidUI', 'FarmUI', 'PracticeUI', 'TutorialUI', 'SlimeFX', 'FXController', 'CameraController', 'GachaUI', 'PassUI', 'UIController', 'FighterController']
+mods = ['Style', 'ArtLoad', 'Portrait', 'FxTheme', 'PoseKeys', 'PoseTypes', 'Pose', 'MoveFX', 'RichFX', 'ClockFX', 'OniFX', 'UltShow', 'EvoFX', 'RaidFX', 'DiamondUI', 'AvatarUI', 'DailyUI', 'ResultUI', 'MasteryUI', 'RaidUI', 'FarmUI', 'PracticeUI', 'TutorialUI', 'SlimeFX', 'FXController', 'CameraController', 'GachaUI', 'PassUI', 'UIController', 'FighterController']
 out = ['local __M, __C = {}, {}', 'local function __noop(...) end',
        'local function __req(n) if __C[n] == nil then __C[n] = __M[n]() end return __C[n] end',
        'local __PG = Instance.new("Folder"); __PG.Name = "PlayerGui"; __PG.Parent = workspace',
@@ -27,4 +27,7 @@ out.append('local __fakeNet = { handlers = {}, sent = {} }\nfunction __fakeNet:o
 out.append(f'__M["ClientInit"] = function()\n{ci}\nreturn ctx\nend')
 out.append(open(sys.argv[1], encoding='utf-8').read())
 # クラウドの 上限（1MB）に おさめる：行ぜんぶが コメントの 行と、行の あたまの 空白を けずる
-print(re.sub(r'(?m)^[ \t]*(--(?!\[).*)?\n', '', re.sub(r'(?m)^[ \t]+', '', '\n'.join(out))))
+t = re.sub(r'(?m)^[ \t]*(--(?!\[).*)?\n', '', re.sub(r'(?m)^[ \t]+', '', '\n'.join(out)))
+# 行の うしろの コメントも（まえに 文字列の 印が きちんと とじて いる 行だけ）
+t = re.sub(r'(?m)^([^"\'`\n]*(?:"[^"\\\n]*"[^"\'`\n]*)*?)[ \t]+--(?!\[)[^\n]*$', r'\1', t)
+print(t)

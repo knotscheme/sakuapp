@@ -322,49 +322,21 @@ function FarmUI:showResults(info: any)
 	local ui = self.ui
 	local fd = info.farm
 	local me = fd.me or {}
-	ui.resTitle.Text = "SLIME RUSH!"
-	ui.resTitle.TextColor3 = YELLOW
-	local bits = { Lang.f("みんなの合計 %dコイン", fd.total or 0) }
-	if me.none then
-		table.insert(bits, Lang.t("今日の報酬は受け取り済み"))
-	end
-	if me.best then
-		table.insert(bits, Lang.t("ベスト更新！"))
-	end
-	ui.resSub.Text = table.concat(bits, " ・ ")
-	for _, row in info.rows or {} do
-		local mine = row.id == info.myId
-		local fr = new("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = mine and rgb(80, 40, 130) or Style.ROW, LayoutOrder = row.rank, ZIndex = 31 }, ui.resList)
-		corner(fr, 10)
-		stroke(fr, 2, mine and YELLOW or INK)
-		label(fr, { Size = UDim2.fromOffset(40, 34), Position = UDim2.fromOffset(6, 6), Text = tostring(row.rank), Font = EN, ZIndex = 32 })
-		image(fr, Art.Type[row.job] or "", { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(52, 6), ZIndex = 32 })
-		label(fr, { Size = UDim2.new(0.4, -96, 0, 30), Position = UDim2.fromOffset(92, 8), Text = row.name, Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 32 })
-		-- たおした かず（スライムの しるし）
-		FarmUI.slime(fr, 30, row.rank % 2 == 0 and SLIME_GREEN or SLIME_PURPLE, 32, { Position = UDim2.new(0.4, 0, 0, 10) })
-		label(fr, { Size = UDim2.new(0.2, 0, 0, 26), Position = UDim2.new(0.4, 34, 0, 10), Text = Lang.f("×%d", row.pops or 0), Font = EN, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 32 })
-		label(fr, { Size = UDim2.new(0.2, 0, 0, 20), Position = UDim2.new(0.6, 0, 0, 13), Text = Lang.f("ひろった %d", row.found or 0), Font = JP2, TextColor3 = rgb(220, 210, 255), ZIndex = 32 })
-		label(fr, { Size = UDim2.new(0.2, -40, 0, 26), Position = UDim2.new(0.8, 0, 0, 10), Text = "+" .. (row.coins or 0), TextColor3 = YELLOW, ZIndex = 32 })
-		image(fr, Art.Icon.coin, { Size = UDim2.fromOffset(30, 30), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 8), ZIndex = 33 })
-	end
-	ui.results.Visible = true
-	ui.ctx.fx:play("cheer", 1, 0.7)
-	-- 合計を ジャラジャラ かぞえる
-	local total = tonumber(fd.total) or 0
-	task.spawn(function()
-		if me.none then
-			return
-		end
-		local steps = math.clamp(math.floor(total / 7), 1, 20)
-		for i = 1, steps do
-			if not ui.results.Visible then
-				break
-			end
-			ui.resSub.Text = Lang.f("みんなの合計 %dコイン", math.floor(total * i / steps)) .. (me.best and (" ・ " .. Lang.t("ベスト更新！")) or "")
-			ui.ctx.fx:play("coin", 1 + i * 0.03, 0.25)
-			task.wait(0.05)
-		end
+	local list, row = ui:_resRows(info, function(q)
+		return Lang.f("×%d", q.pops or 0) .. "  " .. Lang.f("ひろった %d", q.found or 0)
 	end)
+	ui:_showRes({
+		title = "SLIME RUSH!",
+		win = true,
+		crown = me.best == true,
+		sub = Lang.f("みんなの合計 %dコイン", fd.total or 0),
+		players = list,
+		chips = row and { { img = Art.Icon.coin, n = row.coins or 0 } } or nil,
+		note = me.none and "今日の報酬は受け取り済み" or me.best and "ベスト更新！" or nil,
+		hero = info.myId,
+		job = row and row.job,
+		name = row and row.name,
+	})
 end
 
 return FarmUI

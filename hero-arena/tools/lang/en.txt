@@ -1524,3 +1524,8 @@ Lv.%dでもらえるよ || You get this at Lv.%d
 対戦の種類 || Match type
 マルチ戦 || Free-for-all
 チーム戦 || Team Battle
+もう一度 || Retry
+落ちた回数 || Falls
+タイム || Time
+メニュー || Menu
+落ちずにクリアで星3つ！ || Clear without falling for 3 stars!

@@ -41,11 +41,10 @@ end
 -- ホームの ボタン（アバターの 下）
 function PassUI:_button()
 	local ui = self.ui
-	local b = new("ImageButton", { Name = "PassBtn", Size = UDim2.fromOffset(92, 104), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, -4, 0, 180), BackgroundTransparency = 1, AutoButtonColor = false, Visible = false }, ui.menu)
-	image(b, Art.UI.ic.ps_icon, { Size = UDim2.fromOffset(88, 88), Position = UDim2.fromOffset(2, 0) })
-	local t = label(b, { Size = UDim2.new(1, 0, 0, 24), Position = UDim2.new(0, 0, 1, -24), Text = "パス", TextStrokeTransparency = 1, ZIndex = 2 })
-	new("UIStroke", { Thickness = 3, Color = INK }, t)
-	local dot = new("Frame", { Name = "Dot", Size = UDim2.fromOffset(28, 28), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -12, 0, 12), BackgroundColor3 = Style.RED, Visible = false, ZIndex = 3 }, b)
+	local b = new("ImageButton", { Name = "PassBtn", Size = UDim2.fromOffset(66, 84), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 188), BackgroundTransparency = 1, AutoButtonColor = false, Visible = false }, ui.menu)
+	image(b, Art.UI.ic.ps_icon, { Size = UDim2.fromOffset(66, 66) })
+	ui:_menuText(b, "パス")
+	local dot = new("Frame", { Name = "Dot", Size = UDim2.fromOffset(24, 24), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -8, 0, 9), BackgroundColor3 = Style.RED, Visible = false, ZIndex = 3 }, b)
 	corner(dot, 14)
 	stroke(dot, 2, WHITE)
 	self.dotText = label(dot, { Size = UDim2.new(1, -6, 1, -6), Position = UDim2.fromOffset(3, 3), Text = "", AutoLocalize = false, Font = EN, ZIndex = 4 })

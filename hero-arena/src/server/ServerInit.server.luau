@@ -156,10 +156,31 @@ match = MatchService.new({
 		local sd = StoryConfig.stage(st.chapter, st.stage)
 		local won = rank[1] ~= nil and rank[1].player == plr and not rank[1].out
 		local res = { chapter = st.chapter, stage = st.stage, won = won, first = false, diamonds = 0, unlock = nil, line = sd and sd.Win or "" }
+		-- せいせき・星（クリア 1、落ちたのが 1回まで 2、0回 3）
+		for _, f in rank do
+			if f.player == plr then
+				res.kos, res.falls, res.combo, res.job = f.kos, f.falls, (f :: any).bestCombo or 0, f.job
+				res.stars = won and (f.falls == 0 and 3 or f.falls == 1 and 2 or 1) or 0
+			end
+		end
+		res.time = math.max(0, os.clock() - (m.startAt or os.clock()))
 		if won and p and c then
 			local diff = DiffConfig.id(st.diff)
 			local prog = p[DiffConfig.StoryKey[diff]]
 			local prev = prog[c.Id] or 0
+			-- 星は いちばん よい きろくを のこす
+			local key = c.Id .. diff
+			local old = p.Stars[key] or ""
+			local new = ""
+			for i = 1, #c.Stages do
+				local n = tonumber(string.sub(old, i, i)) or 0
+				new ..= i == st.stage and math.max(n, res.stars or 1) or n
+			end
+			if new ~= old then
+				p.Stars[key] = new
+				data:markDirty(plr)
+				net:fire(plr, "ProfileChanged", { Stars = p.Stars })
+			end
 			if st.stage > prev then
 				prog[c.Id] = st.stage
 				res.first = true
@@ -502,7 +523,7 @@ end
 local function profileView(p: any)
 	MissionConfig.roll(p, os.time())
 	SeasonPassConfig.roll(p, os.time())
-	return { Skins = p.Skins, SkinOn = p.SkinOn, Pass = p.Pass, Mission = p.Mission, Coins = p.Coins, Diamonds = p.Diamonds, Daily = p.Daily, Job = lent[p] or p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn, Mastery = p.Mastery }
+	return { Skins = p.Skins, SkinOn = p.SkinOn, Pass = p.Pass, Mission = p.Mission, Coins = p.Coins, Diamonds = p.Diamonds, Daily = p.Daily, Job = lent[p] or p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH, Stars = p.Stars, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn, Mastery = p.Mastery }
 end
 
 -- ゲームパス：買ったら すぐ、もっている人は 入ったときに 見た目を わたす

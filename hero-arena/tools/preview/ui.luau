@@ -22,7 +22,7 @@ for _, g in __PG:GetDescendants() do
 	end
 end
 local function shot(name)
-	task.wait(0.5)
+	task.wait(_G.SW or 0.5)
 	local list = {}
 	local function walk(o, clip, z, op)
 		for _, d in o:GetChildren() do
