@@ -813,6 +813,8 @@ if ui then
 		ui:setMode("match")
 		ui:setPractice(true)
 		assert(ui.practice.root.Visible and not ui.timer.Visible and ui.quitBtn.Visible, "practice hud")
+		ui.typeWin.Visible = true; ui:_syncHud(); assert(not ui.quitBtn.Visible, "quit under window")
+		ui.typeWin.Visible = false; ui:_syncHud(); assert(ui.quitBtn.Visible, "quit comes back")
 		ui.practice:hit(8); ui.practice:hit(9)
 		assert(ui.practice.hits == 2 and ui.practice.bestDmg == 17, "record")
 		ui:setMode("lobby")

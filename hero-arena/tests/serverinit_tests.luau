@@ -101,6 +101,30 @@ do
 	for _ in prof.OwnedEvo do n += 1 end
 	for _ in prof.OwnedJobs do nj += 1 end
 	log((not bad.ok and none and res.ok and n == 13 and nj == 13 and prof.Skins.moon and prof.Skins.moong) and "code opens all good" or "FAIL code opens all", n, nj)
+	-- 練習部屋：タイプも 見た目も その場で かわる（へんしん中は へんしんの まま）
+	do
+		local arena, max = f.arena, f.powerUntil
+		local function mu() local m = P.Character:FindFirstChild("Mutation") return m and m:GetAttribute("Job"), m and m:GetAttribute("Evo") == true, m and m:GetAttribute("Full") == true end
+		prof.EvoOn, prof.SkinOn = prof.EvoOn or {}, prof.SkinOn or {}
+		applyJob(P, prof, f, "beast")
+		practice.who[P] = { f = f }
+		f.arena = "practice"
+		EvoConfig.wear(prof, "beast", true); reEvo(P, "beast")
+		local j1, e1 = mu()
+		EvoConfig.wear(prof, "beast", false); reEvo(P, "beast")
+		local _, e2 = mu()
+		applyJob(P, prof, f, "flame")
+		local j3 = mu()
+		f.powerUntil = os.clock() + 9
+		EvoConfig.wear(prof, "flame", true); reEvo(P, "flame")
+		local _, e4, full = mu()
+		f.powerUntil = max
+		practice.who[P] = nil
+		EvoConfig.wear(prof, "flame", false); reEvo(P, "flame")
+		local _, e5 = mu()
+		f.arena = arena
+		log((j1 == "beast" and e1 and not e2 and j3 == "flame" and e4 and full and e5) and "practice look good" or "FAIL practice look", j1, e1, e2, j3, e4, full, e5)
+	end
 	log(n == 13 and "owner avatars good" or "FAIL owner avatars", n)
 	data.get, data.save, data.markDirty = get0, save0, dirty0
 end

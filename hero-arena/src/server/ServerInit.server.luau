@@ -581,11 +581,12 @@ products = ProductService.new({
 	end,
 })
 products:bind()
--- 進化アバター：見た目だけ。ロビーでは すぐ きがえる（しあい中は つぎの 復活から）
+-- 進化アバター：見た目だけ。ロビーと 練習部屋では すぐ きがえる（しあい中は つぎの 復活から）
 local function reEvo(plr: Player, id: string)
 	local f = fighters:get(plr)
-	if f and f.job == id and f.arena == LOBBY and plr.Character then
-		Mutation.apply(plr.Character, id, nil, nil, evoOn(plr, f))
+	if f and f.job == id and (f.arena == LOBBY or practice:has(plr)) and plr.Character then
+		-- 奥義の あとの へんしん中は、へんしんした まま 見た目だけ かえる
+		Mutation.apply(plr.Character, id, (f :: any).powerUntil ~= nil or nil, nil, evoOn(plr, f))
 		applyLook(plr)
 	end
 end

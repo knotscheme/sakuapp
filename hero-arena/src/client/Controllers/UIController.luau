@@ -4223,6 +4223,10 @@ function UI:_syncHud()
 	end
 	local lobby = self.mode == "lobby"
 	local res = self.results.Visible -- けっか画面の うしろには なにも 出さない
+	-- まどの あいだは「ロビーへ・やめる」も しまう（コイン・ダイヤ・×に かさなる）
+	if self.quitBtn then
+		self.quitBtn.Visible = self.quitOn == true and self.mode == "match" and not open and not res
+	end
 	self.menu.Visible = lobby and not open and not res
 	-- まどの うしろは 暗くして、せつめい・スタンプは しまう
 	if self.scrim then
