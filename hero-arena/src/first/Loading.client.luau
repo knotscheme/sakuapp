@@ -77,10 +77,10 @@ task.spawn(function()
 end)
 
 local t0 = os.clock()
-local MIN, MAX = 2.2, 40
+local MIN, MAX = 1, 20
 local shown = 0
 while true do
-	-- 絵も ぜんぶ 読みおわるまで まつ（とちゅうで あらい 絵が 出ない ように）
+	-- ロビーで すぐ 見える 絵だけ まつ（のこりは うしろで 読む。ArtLoad）
 	local artK = tonumber(player:GetAttribute("HA_Art")) or 0
 	local ready = game:IsLoaded() and player:GetAttribute("HA_Ready") == true and artK >= 1
 	local t = os.clock() - t0

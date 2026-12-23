@@ -82,7 +82,7 @@ local function labPod(f: Instance, center: Vector3)
 	bub.Rate = 14
 	bub.Parent = holo
 	-- かんばん
-	local sign = deco(part(m, "PodSign", Vector3.new(16, 4.4, 0.4), CFrame.new(base + Vector3.new(0, 20.6, 0)), rgb(30, 12, 50)))
+	local sign = deco(part(m, "PodSign", Vector3.new(16, 4.4, 0.4), CFrame.new(base + Vector3.new(0, 20.9, 5.6)), rgb(30, 12, 50)))
 	local sg = Instance.new("SurfaceGui")
 	sg.Face = Enum.NormalId.Back
 	sg.CanvasSize = Vector2.new(480, 132)
@@ -102,7 +102,7 @@ local function labPod(f: Instance, center: Vector3)
 	t2.Size = UDim2.fromScale(1, 0.38)
 	t2.Position = UDim2.fromScale(0, 0.62)
 	t2.TextColor3 = rgb(255, 215, 70)
-	t2.Text = "★5 ギャラクシー 出現中！"
+	t2.Text = "★5 ミュータント 出現中！"
 	t2.Parent = sg
 	return m
 end

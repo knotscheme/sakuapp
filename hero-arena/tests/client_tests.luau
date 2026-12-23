@@ -1640,8 +1640,15 @@ try("art preload order", function()
 	end
 	assert(table.find(rest, Art.Story.beast) and #rest < #list, "big art is not held")
 	local held = __req("ArtLoad").hold({ Art.UI.part.close })
-	assert(held[1].Parent.GroupTransparency < 1 and held[1].Parent.GroupTransparency > 0.99, "held art is drawn but unseen")
-	held[1].Parent.Parent:Destroy()
+	assert(not held[1].Parent:IsA("CanvasGroup") and held[1].ImageTransparency > 0.99 and held[1].ImageTransparency < 1 and held[1].AbsoluteSize.X <= 8, "held art must never be seen")
+	held[1].Parent:Destroy()
+	local first, n = __req("ArtLoad").first(), 0
+	for id in first do
+		n += 1
+		assert(at[id], "waits for art that is not held")
+	end
+	assert(n > 15 and n < 60, "loading waits for too much: " .. n)
+	print("loading waits for " .. n .. " of " .. #list)
 	__req("ArtLoad").kick()
 end)
 task.wait(1)

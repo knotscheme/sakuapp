@@ -1225,7 +1225,7 @@ ui:introTitle()
 ctx.cam:setArena("lobby", StageConfig.LobbyCenter, StageConfig.Lobby.Blast)
 ctx.fighter:setCenter(StageConfig.LobbyCenter)
 task.spawn(function()
-	for _ = 1, 10 do
+	for _ = 1, 25 do
 		local res = net:invoke("GetProfile")
 		if res.ok then
 			applyProfile(res.profile)
@@ -1233,7 +1233,7 @@ task.spawn(function()
 			player:SetAttribute("HA_Ready", true)
 			return
 		end
-		task.wait(1)
+		task.wait(0.4)
 	end
 	player:SetAttribute("HA_Ready", true)
 end)

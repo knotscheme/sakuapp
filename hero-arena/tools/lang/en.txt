@@ -208,7 +208,6 @@ KO %d ／ 落ち %d || KO %d ／ Falls %d
 勝ち || Win
 データを読みこみ中です。少し待ってから もう一度入ってね。 || Loading your data. Please wait a moment and join again.
 レイド：%s || Raid: %s
-★5 ギャラクシー 出現中！ || ★5 Galaxy now available!
 日替わり || Daily
 なし || None
 トキシック || Toxic
@@ -1338,3 +1337,4 @@ KOすると巨大な金棒が落ちてくる || A giant iron club crashes down o
 時と鬼の門が開く！ || The Gate of Time & Oni opens!
 %s の提供割合（確率） || %s drop rates
 10連は最後の1回が★3以上を保証。\n★5が%d回出ないと、好きな★5を選んでもらえる（天井）。\n天井の回数はガチャごとに数えます。 || The last pull of a x10 is ★3 or higher.\nIf no ★5 appears in %d pulls, choose any ★5 from that gacha.\nPulls are counted separately for each gacha.
+★5 ミュータント 出現中！ || ★5 mutants available!
