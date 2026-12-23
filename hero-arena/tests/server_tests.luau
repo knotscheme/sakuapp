@@ -1857,5 +1857,84 @@ do
 	pf:Destroy()
 end
 
+-- 監査で 見つけた バグの さいはつ ぼうし
+do
+	local DataService = require(Services.DataService)
+	local LA, LCc, LSt = FighterService.lobby()
+	local id = 9700
+	local function world()
+		local n = RR.fake(); local mt; local prof = {}; local aw = {}
+		local fs = FighterService.new({ net = n, clock = clock, ping = function() return 0 end, onKO = function(f, by) if mt then mt:onKO(f, by) end end })
+		local bf = Instance.new("Folder"); bf.Name = "AuditBots"; bf.Parent = workspace
+		mt = MatchService.new({ net = n, clock = clock, fighters = fs, bots = BotService.new({ fighters = fs, folder = bf, clock = clock }), stages = stages, data = { get = function(_, p) return prof[p] end, markDirty = function() end } })
+		mt.rank = { award = function(_, p, place) table.insert(aw, p.UserId .. ":" .. place) return place == 4 and -5 or 5 end }
+		local function add()
+			id += 1
+			local p = P(id)
+			local f = fs:add(p, "beast", LA, LCc, LSt)
+			prof[p] = { Coins = 0, Stats = { Matches = 0, Wins = 0, KOs = 0 } }
+			return p, f
+		end
+		return n, fs, mt, prof, add, aw
+	end
+	local function go(mt) T += GameConfig.Match.Countdown + 0.1; mt:tick() end
+	do -- 観戦を やめても 1回だけ・ロビーで 止まらない
+		local n, fs, mt, prof, add, aw = world()
+		local p1, f1 = add(); local p2 = add()
+		local m = mt:start({ p1, p2 }, { slot = 1, size = 3 }); go(mt)
+		f1.stocks = 1; mt:onKO(f1, nil); mt:leaveSpectate(p1)
+		mt:finish(m, "time")
+		local c = 0
+		for _, r in n:last("Results", p2).rows do if r.id == p1.UserId then c += 1 end end
+		check("left spectator listed once", c == 1, c)
+		check("left spectator paid once", prof[p1].Stats.Matches == 1 and prof[p1].Coins > 0 and #aw == 2, prof[p1].Stats.Matches)
+		check("left spectator no results popup", n:count("Results", p1) == 0 and n:last("MatchState", p1).state == "lobby")
+		check("left spectator not frozen", not f1.frozen and not f1.out)
+		T += 60; mt:tick()
+		check("match closes after spectator left", mt.matches[1] == nil and not f1.frozen)
+	end
+	do -- さきに OK → 新しい 試合は つづく
+		local n, fs, mt, prof, add = world()
+		local p1 = add(); local p2 = add()
+		local m = mt:start({ p1, p2 }, { slot = 1, size = 2 }); go(mt)
+		mt:finish(m, "time"); mt:ackResults(p1)
+		local m2 = mt:start({ p1 }, { slot = 12, size = 2 }); go(mt)
+		mt:ackResults(p2); T += 0.1; mt:tick(); mt:tick()
+		check("new match survives old end", m2.state == "fight" and mt:matchOf(p1) == m2 and n:last("MatchState", p1).state == "fight", m2.state)
+		check("old match closed", mt.matches[1] == nil)
+	end
+	do -- すぐ遊ぶと へやは べつの 会場
+		local n, fs, mt, prof, add = world()
+		local p1 = add(); local p2 = add()
+		mt:join(p1); T += GameConfig.Match.QueueWait + 0.1; mt:tick()
+		local q = mt:matchOf(p1)
+		check("quick play outside room slots", q and q.slot > GameConfig.Rooms.Count and q.slot <= 10, q and q.slot)
+		check("room starts during quick play", mt:start({ p2 }, { slot = 1, size = 2 }) ~= nil)
+	end
+	do -- とちゅうで ぬけたら BP が へる
+		local n, fs, mt, prof, add, aw = world()
+		local p1 = add(); local p2 = add(); local p3 = add()
+		local m = mt:start({ p1, p2, p3 }, { slot = 1, size = 3 }); go(mt)
+		mt:quit(p1)
+		check("quit loses bp", aw[1] == p1.UserId .. ":4" and #aw == 1 and n:last("Results", p1).rows[1].bp == -5, aw[1])
+		mt:leave(p2)
+		check("disconnect loses bp", aw[2] == p2.UserId .. ":4", aw[2])
+		mt.closing = true; mt:leave(p3)
+		check("shutdown keeps bp", #aw == 2, #aw)
+	end
+	do -- よみこみ中に ぬけたら ロックが のこらない
+		local st = DataService.memoryStore()
+		st.data.u_9790 = { Data = { Coins = 777 } }
+		local d1 = DataService.new({ store = st, jobId = "A", now = function() return 1000 end, wait = function() end, kick = function() end })
+		local pl = { UserId = 9790, Parent = game } :: any
+		d1.store = { UpdateAsync = function(_, k, fn) if not d1.left[pl] then d1:unload(pl) end return st:UpdateAsync(k, fn) end }
+		check("load aborted", d1:load(pl) == nil and next(d1.sessions) == nil)
+		local kicked = false
+		local d2 = DataService.new({ store = st, jobId = "B", now = function() return 1001 end, wait = function() end, kick = function() kicked = true end })
+		local s2 = d2:load({ UserId = 9790, Parent = game })
+		check("rejoin right away", not kicked and s2 ~= nil and s2.profile.Coins == 777)
+	end
+end
+
 table.insert(L, 1, ("fails=%d"):format(fails))
 return table.concat(L, "\n")

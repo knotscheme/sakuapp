@@ -59,7 +59,8 @@ A/D をはじいてすぐ J … スマッシュ
 A/D を2回押す … ダッシュ（スタミナ）
 K / 右クリック … 必殺（連打で3段）
 W を押しながら … 上わざ／復帰
-S … 足場から下りる・速落ち
+S をちょんと … 足場から下りる
+S 長おし … ガード
 L / Q … 奥義（ゲージMAXで）",,,"A / D … Move
 Space … Jump (once more in the air)
 J / Left click … Attack (tap for 3 hits)
@@ -67,7 +68,8 @@ Tap A/D then J … Smash
 A/D twice … Dash (uses stamina)
 K / Right click … Special (tap for 3 hits)
 Hold W … Up move / recovery
-S … Drop through / fast fall
+Tap S … Drop through
+Hold S … Guard
 L / Q … Ultimate (when the gauge is MAX)",,,,,,,,,,,
 ,A / D … 移動　S … 足場を下りる,,,A / D … Move　S … Drop through platforms,,,,,,,,,,,
 ,A / D … 移動　S 長おし … ガード,,,A / D … Move　Hold S … Guard,,,,,,,,,,,
@@ -156,7 +158,7 @@ Boş"
 ,ROOM %d を開く,,,Open ROOM %d,Abrir SALA %d,Abrir SALA %d,Buka ROOM %d,ROOM %d 열기,打開 ROOM %d,打开 ROOM %d,เปิด ROOM %d,Ouvrir SALLE %d,RAUM %d öffnen,Открыть КОМНАТУ %d,ODA %d'i aç
 ,S をちょんと押す … 足場をおりる,,,Tap S … drop through platforms,,,,,,,,,,,
 ,S を長おし … ガード（%がふえない）,,,Hold S … Guard (your % won't rise),,,,,,,,,,,
-,Space / W … ジャンプ（空中でもう1回）,,,Space / W … Jump (once more in the air),,,,,,,,,,,
+,Space … ジャンプ（空中でもう1回）,,,Space … Jump (once more in the air),,,,,,,,,,,
 ,W を押しながら攻撃・必殺 … 上わざ・復帰,,,Hold W + attack/special … up move / recovery,,,,,,,,,,,
 ,…あたたかい花。こおらせるのは もったいないわね,,,…Such a warm flower. It would be a waste to freeze it.,,,,,,,,,,,
 ,…あなた、悪い人じゃないのね。いっしょに行くわ！,,,"…You're not a bad person, are you? I'll come with you!",,,,,,,,,,,
@@ -304,6 +306,7 @@ Yerine NPC girer"
 ,さがし中… %d秒（やめる）,,,Searching… %ds (tap to cancel),Buscando… %d s (cancelar),Procurando… %d s (cancelar),Mencari… %d dtk (batal),찾는 중… %d초 (취소),搜尋中… %d秒（取消）,搜索中… %d秒（取消）,กำลังหา… %d วิ (ยกเลิก),Recherche… %d s (annuler),Suche… %d s (abbrechen),Поиск… %d с (отмена),Aranıyor… %d sn (iptal)
 ,さくら,,,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura,Sakura
 ,さくらヒット,,,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit
+,さっきの試合は %d位！ +%d コイン,,,Your last match: #%d! +%d coins,Tu última partida: ¡%d.º! +%d monedas,Sua última partida: %dº! +%d moedas,Pertandingan tadi: peringkat %d! +%d koin,지난 경기 %d위! +%d 코인,剛才的對戰第%d名！+%d 金幣,刚才的对战第%d名！+%d 金币,แมตช์ที่แล้ว อันดับ %d! +%d เหรียญ,Dernier match : %de ! +%d pièces,Letztes Match: Platz %d! +%d Münzen,Прошлый матч: %d-е место! +%d монет,Son maç: %d. sıra! +%d jeton
 ,さっき招待したよ。少し待ってね,,,Already invited. Wait a moment,Ya lo invitaste. Espera un poco,Você já convidou. Espere um pouco,Sudah diundang. Tunggu sebentar,방금 초대했어요. 잠시 기다려요,剛剛邀請過了，請稍等,刚刚邀请过了，请稍等,เพิ่งชวนไป รอสักครู่นะ,Déjà invité. Attends un peu,Schon eingeladen. Warte kurz,Уже приглашён. Подождите,Az önce davet ettin. Biraz bekle
 ,さむいよ～！ 部屋に戻って～！,,,So cold! Go back to your room!,,,,,,,,,,,
 ,じゃあ ぼくが となりにいるね！,,,Then I'll stay right beside you!,,,,,,,,,,,

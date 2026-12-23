@@ -105,7 +105,7 @@ KO演出 || KO effect
 ガチャ || Gacha
 ショップ || Shop
 設定 || Settings
-A / D … 移動\nSpace … ジャンプ（空中でもう1回）\nJ / 左クリック … 攻撃（連打で3段）\nA/D をはじいてすぐ J … スマッシュ\nA/D を2回押す … ダッシュ（スタミナ）\nK / 右クリック … 必殺（連打で3段）\nW を押しながら … 上わざ／復帰\nS … 足場から下りる・速落ち\nL / Q … 奥義（ゲージMAXで） || A / D … Move\nSpace … Jump (once more in the air)\nJ / Left click … Attack (tap for 3 hits)\nTap A/D then J … Smash\nA/D twice … Dash (uses stamina)\nK / Right click … Special (tap for 3 hits)\nHold W … Up move / recovery\nS … Drop through / fast fall\nL / Q … Ultimate (when the gauge is MAX)
+A / D … 移動\nSpace … ジャンプ（空中でもう1回）\nJ / 左クリック … 攻撃（連打で3段）\nA/D をはじいてすぐ J … スマッシュ\nA/D を2回押す … ダッシュ（スタミナ）\nK / 右クリック … 必殺（連打で3段）\nW を押しながら … 上わざ／復帰\nS をちょんと … 足場から下りる\nS 長おし … ガード\nL / Q … 奥義（ゲージMAXで） || A / D … Move\nSpace … Jump (once more in the air)\nJ / Left click … Attack (tap for 3 hits)\nTap A/D then J … Smash\nA/D twice … Dash (uses stamina)\nK / Right click … Special (tap for 3 hits)\nHold W … Up move / recovery\nTap S … Drop through\nHold S … Guard\nL / Q … Ultimate (when the gauge is MAX)
 変異タイプを選ぶ || Choose your mutation
 あなた || You
 奥義  %s || Ultimate  %s
@@ -798,7 +798,7 @@ MAXになると奥義ボタンが光る || At MAX the Ultimate button glows
 押すと時間が止まって大技！一発逆転を狙おう || Press it to freeze time and unleash a huge move. Turn the match around!
 必殺ボタン長押しでタメ攻撃（一部のキャラ） || Hold Special for a charge attack (some mutants)
 A / D … 移動　S … 足場を下りる || A / D … Move　S … Drop through platforms
-Space / W … ジャンプ（空中でもう1回） || Space / W … Jump (once more in the air)
+Space … ジャンプ（空中でもう1回） || Space … Jump (once more in the air)
 J・左クリック … 攻撃（連打で3段） || J / Left click … Attack (3-hit combo)
 K・右クリック … 必殺（連打で3段） || K / Right click … Special (3 steps)
 W を押しながら攻撃・必殺 … 上わざ・復帰 || Hold W + attack/special … up move / recovery
@@ -1089,3 +1089,4 @@ Dr.ヌルは 氷の中に何かをかくしている… || Dr. Null is hiding so
 ギャラクシー兵 || Galaxy Trooper
 シャドウ兵 || Shadow Trooper
 フレイム兵 || Flame Trooper
+さっきの試合は %d位！ +%d コイン || Your last match: #%d! +%d coins

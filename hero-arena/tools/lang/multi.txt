@@ -274,3 +274,4 @@ OKを押すとロビーにもどります || Pulsa OK para volver al vestíbulo 
 ギャラクシー兵 || Soldado Galaxy || Soldado Galaxy || Prajurit Galaxy || Galaxy 병사 || Galaxy兵 || Galaxy兵 || ทหาร Galaxy || Soldat Galaxy || Galaxy-Soldat || Солдат Galaxy || Galaxy Askeri
 シャドウ兵 || Soldado Shadow || Soldado Shadow || Prajurit Shadow || Shadow 병사 || Shadow兵 || Shadow兵 || ทหาร Shadow || Soldat Shadow || Shadow-Soldat || Солдат Shadow || Shadow Askeri
 フレイム兵 || Soldado Flame || Soldado Flame || Prajurit Flame || Flame 병사 || Flame兵 || Flame兵 || ทหาร Flame || Soldat Flame || Flame-Soldat || Солдат Flame || Flame Askeri
+さっきの試合は %d位！ +%d コイン || Tu última partida: ¡%d.º! +%d monedas || Sua última partida: %dº! +%d moedas || Pertandingan tadi: peringkat %d! +%d koin || 지난 경기 %d위! +%d 코인 || 剛才的對戰第%d名！+%d 金幣 || 刚才的对战第%d名！+%d 金币 || แมตช์ที่แล้ว อันดับ %d! +%d เหรียญ || Dernier match : %de ! +%d pièces || Letztes Match: Platz %d! +%d Münzen || Прошлый матч: %d-е место! +%d монет || Son maç: %d. sıra! +%d jeton
