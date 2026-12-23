@@ -637,6 +637,34 @@ if ui then
 		ui.mode, ui.ctx.fx = oldMode, oldFx
 		ui:closeAll()
 	end)
+	try("events", function()
+		local E, pr = ui.event, ctx.state.profile
+		local oldNow, oldMode, oldFx, oldClaim = E.now, ui.mode, ui.ctx.fx, ui.ctx.claimDaily
+		local function jst(y, m, d) return DateTime.fromUniversalTime(y, m, d, 1).UnixTimestamp - 9 * 3600 end
+		local t, calls = jst(2026, 12, 23), {}
+		E.now = function() return t end
+		ui.mode, ui.ctx.fx = "lobby", { play = function() end }
+		ui.ctx.claimDaily = function(_, id) table.insert(calls, id); pr.NewYear = { Y = 2027, Got = { ["1"] = true } } end
+		pr.NewYear = nil
+		E:tick()
+		assert(not E.nyChip.b.Visible and not E.wkChip.b.Visible and not E.deco, "plain day")
+		t = jst(2026, 12, 26); E:tick()
+		assert(E.nyChip.b.Visible and E.wkChip.b.Visible and not E.deco, "soon + weekend")
+		E:open(); assert(E.win.Visible and E.btn.Text == "1月1日から", "not yet " .. E.btn.Text)
+		E:claim(); assert(not E.win.Visible and #calls == 0, "nothing to claim")
+		t = jst(2027, 1, 1); E:tick()
+		assert(E.deco and E.deco.Parent == workspace and E.nyChip.dot.Visible and not E.wkChip.b.Visible, "new year")
+		for _, d in E.deco:GetDescendants() do if d:IsA("BasePart") then assert(d.Anchored and not d.CanCollide and not d.CanQuery and not d.CanTouch, "deco is only a picture") end end
+		E:open(); assert(E.btn.Text == "もらう", "claim button")
+		E:claim(); assert(calls[1] == "newyear" and E.cards[1].check.Visible and E.btn.Text == "また明日", "claimed")
+		ui.dailyWin.Visible = false; ui:open(ui.dailyWin); assert(not E.win.Visible, "one window")
+		t = jst(2027, 1, 3); E:refresh(); assert(E.btn.Text == "もらう" and E.cards[2].pic.ImageTransparency > 0.6, "missed day")
+		t = jst(2027, 1, 4); E:tick(); assert(not E.deco and not E.nyChip.b.Visible and not workspace:FindFirstChild("NewYearDeco"), "over")
+		E.test = true; E:tick(); assert(E.deco and E.wkChip.b.Visible, "preview"); E.test = false; E:tick(); assert(not E.deco, "preview off")
+		pr.NewYear = nil
+		E.now, ui.mode, ui.ctx.fx, ui.ctx.claimDaily = oldNow, oldMode, oldFx, oldClaim
+		ui:closeAll()
+	end)
 	try("quests panel", function()
 		ctx.state.profile.Stats = { Matches = 3, Wins = 1, KOs = 0 }
 		ctx.state.profile.Quests = { Matches1 = true }

@@ -7,6 +7,7 @@ local PhysicsService = game:GetService("PhysicsService")
 local FarmConfig = require(Shared:WaitForChild("Config"):WaitForChild("FarmConfig"))
 local DiffConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiffConfig"))
 local DiamondConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiamondConfig"))
+local EventConfig = require(Shared:WaitForChild("Config"):WaitForChild("EventConfig"))
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
 local Combat = require(Shared:WaitForChild("Combat"))
 
@@ -540,6 +541,11 @@ function FarmService:reward(m: any): { [any]: any }
 				if not DiamondConfig.use(p.Daily, "farm", os.time()) then
 					got = 0 -- 今日の 報酬は もう おわり（きろくは のこる）
 					res.none = true
+				end
+				local wk = EventConfig.coinMul() -- 週末は 2倍（きろくの コインは そのまま）
+				if wk > 1 and got > 0 then
+					got *= wk
+					res.mul = wk
 				end
 				res.coins = got
 				fs.Plays += 1

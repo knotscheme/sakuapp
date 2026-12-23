@@ -21,6 +21,7 @@ local CosmeticConfig = require(Shared:WaitForChild("Config"):WaitForChild("Cosme
 local GachaConfig = require(Shared:WaitForChild("Config"):WaitForChild("GachaConfig"))
 local GuideConfig = require(Shared:WaitForChild("Config"):WaitForChild("GuideConfig"))
 local DiamondConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiamondConfig"))
+local EventConfig = require(Shared:WaitForChild("Config"):WaitForChild("EventConfig"))
 local EvoConfig = require(Shared:WaitForChild("Config"):WaitForChild("EvoConfig"))
 local Gear = require(Shared:WaitForChild("Gear"))
 
@@ -542,7 +543,7 @@ end
 local function profileView(p: any)
 	MissionConfig.roll(p, os.time())
 	SeasonPassConfig.roll(p, os.time())
-	return { Skins = p.Skins, SkinOn = p.SkinOn, Pass = p.Pass, Mission = p.Mission, Coins = p.Coins, Diamonds = p.Diamonds, Daily = p.Daily, Job = lent[p] or p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Intro = p.Intro, Guide = p.Guide, GuideJob = p.GuideJob, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH, Stars = p.Stars, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn, Mastery = p.Mastery }
+	return { Skins = p.Skins, SkinOn = p.SkinOn, Pass = p.Pass, Mission = p.Mission, Coins = p.Coins, Diamonds = p.Diamonds, NewYear = p.NewYear, Daily = p.Daily, Job = lent[p] or p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Intro = p.Intro, Guide = p.Guide, GuideJob = p.GuideJob, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH, Stars = p.Stars, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn, Mastery = p.Mastery }
 end
 
 -- ゲームパス：買ったら すぐ、もっている人は 入ったときに 見た目を わたす
@@ -903,6 +904,14 @@ net:on("ClaimDaily", function(plr, id: string)
 	local p = data:get(plr)
 	if not p then
 		return { ok = false, err = "LOADING" }
+	end
+	if id == "newyear" then -- お年玉（1月1日〜3日）
+		local dia, err = EventConfig.claim(p, EventConfig.clock())
+		if not dia then
+			return { ok = false, err = err }
+		end
+		data:markDirty(plr)
+		return { ok = true, diamonds = dia, profile = profileView(p) }
 	end
 	local got, why = MissionConfig.claim(p, id, os.time())
 	if not got then
@@ -1438,6 +1447,7 @@ end)
 -- ひみつの コード（サーバーだけが 知っている）。ALL_JOBS = ミュータント ぜんぶ かいほう
 local CODES: { [string]: string } = {
 	["MUTANT-ALL-OPEN"] = "ALL_JOBS",
+	["OSHOGATSU"] = "EVENT", -- 持ち主だけ：お正月と 週末の 見た目を ためす（もらえる ものは ない）
 	["HAJIMETE"] = "GUIDE", -- 持ち主だけ：はじめての 人の ながれを もう一度 ためす
 }
 net:on("RedeemCode", function(plr, code: string)
@@ -1450,6 +1460,9 @@ net:on("RedeemCode", function(plr, code: string)
 	if kind == "GUIDE" and (plr.UserId == game.CreatorId or plr.UserId == 11694137373) then
 		p.Guide, p.GuideJob, p.Intro = 0, "", false
 		data:markDirty(plr)
+		return { ok = true, kind = kind }
+	end
+	if kind == "EVENT" and (plr.UserId == game.CreatorId or plr.UserId == 11694137373) then
 		return { ok = true, kind = kind }
 	end
 	if kind == "ALL_JOBS" then

@@ -27,6 +27,7 @@ local FarmUI = require(script.Parent:WaitForChild("FarmUI"))
 local DiamondUI = require(script.Parent:WaitForChild("DiamondUI"))
 local AvatarUI = require(script.Parent:WaitForChild("AvatarUI"))
 local DailyUI = require(script.Parent:WaitForChild("DailyUI"))
+local EventUI = require(script.Parent:WaitForChild("EventUI"))
 local ResultUI = require(script.Parent:WaitForChild("ResultUI"))
 local MasteryUI = require(script.Parent:WaitForChild("MasteryUI"))
 local PracticeUI = require(script.Parent:WaitForChild("PracticeUI"))
@@ -174,6 +175,7 @@ function UI.new(ctx: any)
 	self.mastery = MasteryUI.new(self)
 	self.pass = PassUI.new(self)
 	self.dailyWin = self.daily.win
+	self.event = EventUI.new(self)
 	self.raid = RaidUI.new(self)
 	self.raidWin = self.raid.win
 	self.farm = FarmUI.new(self)
@@ -183,7 +185,7 @@ function UI.new(ctx: any)
 	self.guide = GuideUI.new(self)
 	self.intro = IntroUI.new(self)
 	-- まどが ひらいて いる あいだは メニュー・クエストを かくす（かさならない）
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.guide and self.guide.win, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin, self.talk.root, self.unlockUi.root } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.event and self.event.win, self.guide and self.guide.win, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin, self.talk.root, self.unlockUi.root } do
 		if w then
 			w:GetPropertyChangedSignal("Visible"):Connect(function()
 				self:_syncHud()
@@ -207,6 +209,7 @@ function UI.new(ctx: any)
 		[self.farmWin] = rgb(120, 240, 110),
 		[self.diaWin] = rgb(190, 170, 255),
 		[self.dailyWin] = rgb(255, 200, 70),
+		[self.event.win] = rgb(255, 70, 70),
 		[self.rankWin] = rgb(255, 220, 80),
 	} do
 		Style.accent(w, col)
@@ -777,7 +780,7 @@ function UI:open(win: Frame)
 	if self.gacha and self.gacha.root.Visible then
 		self.gacha.root.Visible = false
 	end
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.guide and self.guide.win, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.event and self.event.win, self.guide and self.guide.win, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin } do
 		if w and w ~= win then
 			w.Visible = false
 		end
@@ -794,7 +797,7 @@ function UI:closeAll()
 		self.gacha.root.Visible = false
 		self.gacha.sub.Visible = false
 	end
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.guide and self.guide.win, self.rankWin, self.mastery and self.mastery.win, self.pass and self.pass.win } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.event and self.event.win, self.guide and self.guide.win, self.rankWin, self.mastery and self.mastery.win, self.pass and self.pass.win } do
 		if w then
 			w.Visible = false
 		end
@@ -2340,6 +2343,12 @@ function UI:_buildSettings()
 		if res and res.ok then
 			box.Text = ""
 			self.ctx.fx:play("cheer", 1, 0.8)
+			if res.kind == "EVENT" then -- 持ち主の ためし：もう一度 入れると もどる
+				self.event.test = not self.event.test
+				self.event:tick()
+				self:notice(self.event.test and "イベントの見た目を試しています" or "イベントの見た目を元に戻しました", Art.UI.ic.otoshi)
+				return
+			end
 			self:notice(res.kind == "GUIDE" and "入りなおすと、はじめての人の流れを試せるよ" or "ミュータントが全部使えるようになった！", Art.UI.ic.dna)
 		else
 			self:notice(res and res.err == "BAD_CODE" and "そのコードは使えないよ" or "読みこみ中… 少し待ってね")
@@ -4129,7 +4138,7 @@ function UI:showResults(info: any)
 			table.insert(chips, { img = Art.Icon.trophy, n = me.bp, post = " BP", w = 118, col = me.bp >= 0 and rgb(130, 240, 150) or rgb(255, 130, 130) })
 		end
 		if (me.coins or 0) > 0 then
-			table.insert(chips, { img = Art.Icon.coin, n = me.coins })
+			table.insert(chips, { img = Art.Icon.coin, n = me.coins, post = me.mul and " (×2)" or nil, w = me.mul and 144 or nil })
 		end
 	end
 	self:_showRes({
@@ -4180,7 +4189,7 @@ function UI:_raidResults(info: any)
 		table.insert(chips, { img = Art.UI.ic.medal, n = me.medals })
 	end
 	if row and (row.coins or 0) > 0 then
-		table.insert(chips, { img = Art.Icon.coin, n = row.coins })
+		table.insert(chips, { img = Art.Icon.coin, n = row.coins, post = me.mul and " (×2)" or nil, w = me.mul and 144 or nil })
 	end
 	self:_showRes({
 		title = won and "RAID CLEAR!" or "RAID FAILED",
@@ -4201,7 +4210,7 @@ end
 ----------------------------------------------------------------- きりかえ
 function UI:_syncHud()
 	local open = false
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.guide and self.guide.win, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.event and self.event.win, self.guide and self.guide.win, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root } do
 		if w and w.Visible then
 			open = true
 		end

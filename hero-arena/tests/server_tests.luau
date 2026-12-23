@@ -14,6 +14,7 @@ local FighterService = require(Services.FighterService)
 local BotService = require(Services.BotService)
 local MatchService = require(Services.MatchService)
 
+require(Shared.Config.EventConfig).clock = function() return 86400 * 20000 end -- 平日に とめる（週末は コイン 2倍）
 local L, fails = {}, 0
 local function check(n, c, x)
 	if c then table.insert(L, "OK   " .. n) else fails += 1; table.insert(L, "FAIL " .. n .. " " .. tostring(x or "")) end
@@ -722,6 +723,60 @@ do
 	check("quest progress", QuestConfig.progress(prof, "Story") == 4 and QuestConfig.progress(prof, "Jobs") == 4 and QuestConfig.progress(prof, "Matches") == 6)
 	local cur = QuestConfig.current(prof)
 	check("quest current", #cur == 5 and cur[1].Id == "Matches2", cur[1] and cur[1].Id)
+end
+
+-- 期間イベント：週末 コイン2倍・お正月の お年玉（日本時間）
+do
+	local EV = require(Shared.Config.EventConfig)
+	local DS = require(Services.DataService)
+	local FS = require(Services.FarmService)
+	local function jst(y, m, d, h) return DateTime.fromUniversalTime(y, m, d, h or 0).UnixTimestamp - 9 * 3600 end
+	check("weekend starts sat 0:00", not EV.weekend(jst(2027, 1, 2) - 1) and EV.weekend(jst(2027, 1, 2)))
+	check("weekend ends mon 0:00", EV.weekend(jst(2027, 1, 4) - 1) and not EV.weekend(jst(2027, 1, 4)))
+	check("coin mul", EV.coinMul(jst(2027, 1, 3)) == 2 and EV.coinMul(jst(2026, 12, 23)) == 1)
+	check("new year days", EV.newYear(jst(2027, 1, 1) - 1) == nil and EV.newYear(jst(2027, 1, 1)) == 1 and EV.newYear(jst(2027, 1, 3, 23)) == 3 and EV.newYear(jst(2027, 1, 4)) == nil and EV.newYear(jst(2027, 2, 1)) == nil)
+	check("new year soon", EV.soon(jst(2026, 12, 25)) == nil and EV.soon(jst(2026, 12, 26)) == 6 and EV.soon(jst(2026, 12, 31, 23)) == 1 and EV.soon(jst(2027, 1, 1)) == nil)
+	local p = DS.defaultProfile()
+	local d0 = p.Diamonds
+	local g, why = EV.claim(p, jst(2026, 12, 31))
+	check("gift not open", not g and why == "NOT_OPEN")
+	check("gift day 1", EV.claim(p, jst(2027, 1, 1)) == 10 and p.Diamonds == d0 + 10)
+	p = DS.migrate(p)
+	g, why = EV.claim(p, jst(2027, 1, 1, 23))
+	check("gift once a day, kept in save", not g and why == "CLAIMED" and p.Diamonds == d0 + 10)
+	check("gift day 3", EV.claim(p, jst(2027, 1, 3)) == 10 and EV.got(p, 1, 2027) and not EV.got(p, 2, 2027))
+	check("gift next year", EV.claim(p, jst(2028, 1, 1)) == 10 and not EV.got(p, 3, 2028))
+	check("gift bad save", EV.migrate({ Y = 0 / 0, Got = 3 }).Y == 0 and next(EV.migrate({ Y = 2027, Got = { ["9"] = true } }).Got) == nil)
+	-- ほんとうの セーブ（スナップショット）を とおしても のこる
+	local st = DS.memoryStore()
+	local mk = function(id) return DS.new({ store = st, jobId = id, now = function() return 1000 end, wait = function() end, kick = function() end }) end
+	local pl = { UserId = 9791, Parent = game } :: any
+	local a = mk("A")
+	a:load(pl)
+	EV.claim(a:get(pl), jst(2027, 1, 2))
+	a:markDirty(pl)
+	a:unload(pl)
+	local b = mk("B")
+	b:load(pl)
+	check("gift saved", EV.got(b:get(pl), 2, 2027))
+	-- スライムの ほうび：週末だけ 2倍、きろくは そのまま
+	local old = EV.clock
+	local function farm(t)
+		EV.clock = function() return t end
+		local prof = DS.defaultProfile()
+		local f = { player = {}, isBot = false }
+		local fs = setmetatable({ fighters = { get = function() return f end }, data = { get = function() return prof end, markDirty = function() end } }, { __index = FS })
+		local c0 = prof.Coins
+		local r = fs:reward({ farm = { total = 30, pops = { [f] = 3 } }, fighters = { f }, humans = {} })[f]
+		return prof.Coins - c0, r, prof.Farm.Best
+	end
+	local ok, e = pcall(function()
+		local c1, r1, b1 = farm(jst(2026, 12, 23))
+		local c2, r2, b2 = farm(jst(2026, 12, 26))
+		check("farm weekend", c1 > 0 and c2 == c1 * 2 and r2.coins == c2 and r2.mul == 2 and r1.mul == nil and b1 == b2, c1 .. "/" .. c2)
+	end)
+	EV.clock = old
+	check("farm weekend ran", ok, e)
 end
 
 -- ログインボーナス・今日のミッション

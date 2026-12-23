@@ -225,7 +225,11 @@ function ctx:claimDaily(id: string)
 	local res = call("ClaimDaily", id)
 	if res.ok then
 		applyProfile(res.profile)
-		ui:notice(Lang.f("報酬コイン +%d", res.reward or 0), Art.UI.ic.gift)
+		if res.diamonds then
+			ui:notice(Lang.f("ダイヤ +%d", res.diamonds), Art.Dia.one)
+		else
+			ui:notice(Lang.f("報酬コイン +%d", res.reward or 0), Art.UI.ic.gift)
+		end
 		ctx.fx:play("cheer", 1.2, 0.6)
 	end
 	return res

@@ -417,3 +417,12 @@ ui.typeWin:FindFirstChildWhichIsA("ScrollingFrame", true).CanvasPosition = Vecto
 --@typesevo4
 ui:open(ui.typeWin)
 ui.typeWin:FindFirstChildWhichIsA("ScrollingFrame", true).CanvasPosition = Vector2.new(1700, 0)
+--@evchips
+ui:setMode("lobby")
+ui.pass.btn.Visible = true
+ui.event.test = true
+ui.event.now = function() return DateTime.fromUniversalTime(2027, 1, 2, 1).UnixTimestamp end
+ui.event:tick()
+--@evwin
+ui.ctx.state.profile.NewYear = { Y = 2027, Got = { ["1"] = true } }
+ui.event:open()

@@ -7,6 +7,7 @@ local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfi
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
 local DiffConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiffConfig"))
 local DiamondConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiamondConfig"))
+local EventConfig = require(Shared:WaitForChild("Config"):WaitForChild("EventConfig"))
 
 local B = GameConfig.Body
 local AT = RaidConfig.Attacks
@@ -482,6 +483,11 @@ function RaidService:reward(m: any, heroes: { any }): { [any]: any }
 				end
 				res.weekClears = rs.WeekClears
 				rs.Medals += res.medals
+				local wk = EventConfig.coinMul() -- 週末は 2倍
+				if wk > 1 and res.coins > 0 then
+					res.coins *= wk
+					res.mul = wk
+				end
 				p.Coins += res.coins
 				p.Stats.Matches += 1
 				if won then

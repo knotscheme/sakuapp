@@ -3,6 +3,7 @@
 local HttpService = game:GetService("HttpService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
+local EventConfig = require(Shared:WaitForChild("Config"):WaitForChild("EventConfig"))
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
 local BossConfig = require(Shared:WaitForChild("Config"):WaitForChild("BossConfig"))
@@ -750,6 +751,9 @@ function MatchService:finish(m: Match, why: string)
 			if m.friends and m.friends[f.player] then
 				coins = math.floor(coins * (1 + (R.FriendBonus or 0)) + 0.5)
 			end
+			local wk = EventConfig.coinMul() -- 週末は 2倍
+			coins *= wk
+			;(f :: any).coinMul = coins > 0 and wk > 1 and wk or nil
 			-- ランク戦の BP（ストーリーは のぞく）
 			if self.rank and not m.story then
 				bp = self.rank:award(f.player, i, f.kos, m.headcount <= 1)
@@ -771,7 +775,7 @@ function MatchService:finish(m: Match, why: string)
 				end
 			end
 		end
-		table.insert(rows, { rank = m.teams and math.min(i, 2) or i, team = m.teams and f.team or nil, id = f.id, name = f.name, job = f.job, face = (f :: any).face, kos = f.kos, falls = f.falls, bot = f.isBot, coins = coins, bp = bp, dmg = math.floor((f :: any).dealt or 0), combo = (f :: any).bestCombo or 0, friend = (not f.isBot and m.friends and m.friends[f.player]) or nil })
+		table.insert(rows, { rank = m.teams and math.min(i, 2) or i, team = m.teams and f.team or nil, id = f.id, name = f.name, job = f.job, face = (f :: any).face, kos = f.kos, falls = f.falls, bot = f.isBot, coins = coins, mul = not f.isBot and (f :: any).coinMul or nil, bp = bp, dmg = math.floor((f :: any).dealt or 0), combo = (f :: any).bestCombo or 0, friend = (not f.isBot and m.friends and m.friends[f.player]) or nil })
 	end
 	local story = nil
 	if m.story and self.onStory then

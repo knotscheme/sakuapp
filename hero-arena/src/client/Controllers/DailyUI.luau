@@ -118,15 +118,20 @@ function DailyUI:open()
 	self.ui:open(self.win)
 end
 
+-- じどうで まどを ひらいて いいか：チュートリアル・ほかの まど・部屋・ガチャ・アバターを 見て いる ときは じゃまを しない
+function DailyUI:free(): boolean
+	local ui, p = self.ui, self:_prof()
+	if p.Tutorial ~= true or (p.Guide or 8) < 4 or not ui.guide or not ui.guide.live then
+		return false
+	end
+	return ui.mode == "lobby" and not ui.myRoom and not ui.practice.on and not ui.tutorial.on and not ui.tutorial.pending and not ui.quickIn and ui.gui.Enabled and ui.questRoot.Visible
+end
+
 function DailyUI:_auto()
 	local ui, p = self.ui, self:_prof()
 	local s = p.Mission
 	local _, can = MissionConfig.login(p)
-	if not s or not can or self.shownDay == s.Day or p.Tutorial ~= true or (p.Guide or 8) < 4 or not self.ui.guide.live then
-		return
-	end
-	-- ほかの まど・部屋・ガチャ・アバターを 見て いる ときは じゃまを しない
-	if ui.mode ~= "lobby" or ui.myRoom or ui.practice.on or ui.tutorial.on or ui.tutorial.pending or ui.quickIn or not ui.gui.Enabled or not ui.questRoot.Visible then
+	if not s or not can or self.shownDay == s.Day or not self:free() then
 		return
 	end
 	self.shownDay = s.Day

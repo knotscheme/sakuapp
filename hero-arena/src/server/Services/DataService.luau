@@ -15,6 +15,7 @@ local FarmConfig = require(Shared:WaitForChild("Config"):WaitForChild("FarmConfi
 local QuestConfig = require(Shared:WaitForChild("Config"):WaitForChild("QuestConfig"))
 local RankConfig = require(Shared:WaitForChild("Config"):WaitForChild("RankConfig"))
 local DiamondConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiamondConfig"))
+local EventConfig = require(Shared:WaitForChild("Config"):WaitForChild("EventConfig"))
 local MasteryConfig = require(Shared:WaitForChild("Config"):WaitForChild("MasteryConfig"))
 local EvoConfig = require(Shared:WaitForChild("Config"):WaitForChild("EvoConfig"))
 local SeasonPassConfig = require(Shared:WaitForChild("Config"):WaitForChild("SeasonPassConfig"))
@@ -54,6 +55,7 @@ export type Profile = {
 	Skins: { [string]: boolean }, -- シーズンの 限定アバター（もっている）
 	SkinOn: { [string]: string }, -- タイプ → つかっている 限定アバター
 	Pass: any, -- シーズンパス（SeasonPassConfig）
+	NewYear: any, -- お年玉（EventConfig）
 	Rank: any, -- ランク戦（シーズン・BP・最高ランク）
 }
 
@@ -112,6 +114,7 @@ function DataService.defaultProfile(): Profile
 		Skins = {},
 		SkinOn = {},
 		Pass = SeasonPassConfig.defaultState(),
+		NewYear = EventConfig.defaultState(),
 		Mastery = MasteryConfig.migrate(nil),
 	}
 end
@@ -132,6 +135,7 @@ function DataService.migrate(raw: any): Profile
 	p.Coins = math.floor(num(raw.Coins, p.Coins, 0, 1e9))
 	p.Diamonds = math.floor(num(raw.Diamonds, 0, 0, 1e9))
 	p.Daily = DiamondConfig.migrateDaily(raw.Daily)
+	p.NewYear = EventConfig.migrate(raw.NewYear)
 	p.Mission = MissionConfig.migrate(raw.Mission)
 	if typeof(raw.Receipts) == "table" then
 		for _, id in raw.Receipts do
@@ -401,6 +405,7 @@ function DataService:save(plr: any, release: boolean?): boolean
 		local snapshot = table.clone(s.profile)
 		snapshot.OwnedJobs = table.clone(s.profile.OwnedJobs)
 		snapshot.Stats = table.clone(s.profile.Stats)
+		snapshot.NewYear = EventConfig.migrate(s.profile.NewYear)
 		snapshot.Settings = table.clone(s.profile.Settings)
 		snapshot.OwnedAuras = table.clone(s.profile.OwnedAuras)
 		snapshot.OwnedNumbers = table.clone(s.profile.OwnedNumbers)

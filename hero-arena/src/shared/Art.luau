@@ -212,6 +212,7 @@ local Art = {
 			dna = "rbxassetid://136021284089482",
 			flag = "rbxassetid://85179113014627",
 			gift = "rbxassetid://133700758182521",
+			otoshi = "rbxassetid://116975302890474", -- お年玉
 			coins = "rbxassetid://74094377632163",
 			lock = "rbxassetid://106939793269432",
 			star2 = "rbxassetid://109217120770122",

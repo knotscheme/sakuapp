@@ -331,7 +331,7 @@ function FarmUI:showResults(info: any)
 		crown = me.best == true,
 		sub = Lang.f("みんなの合計 %dコイン", fd.total or 0),
 		players = list,
-		chips = row and { { img = Art.Icon.coin, n = row.coins or 0 } } or nil,
+		chips = row and { { img = Art.Icon.coin, n = row.coins or 0, post = me.mul and " (×2)" or nil, w = me.mul and 144 or nil } } or nil,
 		note = me.none and "今日の報酬は受け取り済み" or me.best and "ベスト更新！" or nil,
 		hero = info.myId,
 		job = row and row.job,
