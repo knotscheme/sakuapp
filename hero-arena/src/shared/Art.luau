@@ -157,6 +157,7 @@ local Art = {
 		tut = {
 			move = "rbxassetid://83675607197656",
 			smash = "rbxassetid://126353731843295",
+			low = "rbxassetid://90106714766830",
 			dash = "rbxassetid://130567730945114",
 			guard = "rbxassetid://71025042425301",
 			dive = "rbxassetid://126659449602475",

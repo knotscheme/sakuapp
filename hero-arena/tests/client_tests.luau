@@ -359,7 +359,7 @@ if ui then
 			end
 		end
 		assert(smash and dash and ult and flow, "missing topic")
-		assert(heads["ガード"] and heads["空中の下わざ"], "guard and dive pages")
+		assert(heads["下段攻撃"] and heads["ガード"] and heads["空中の下わざ"], "guard and dive pages")
 		-- 絵は ページごとに ちがう（使いまわさない）
 		local used = {}
 		for _, pg in T.pages do

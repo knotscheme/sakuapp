@@ -2433,8 +2433,11 @@ function UI:_buildTutorial()
 				{ IC.right, "スティックを横・上・下にピッとはじいて…" },
 				{ Art.Icon.attack, "すぐ攻撃ボタン！ → スマッシュ" },
 				{ IC.ko, "ふつうの攻撃より強くふっとばす。%が高い相手にトドメ！" },
+			} },
+			{ img = Art.UI.tut.low, head = "下段攻撃", rows = {
 				{ IC.right, "スティックを下にたおしたまま攻撃 … しゃがんで足元をねらう" },
 				{ Art.Icon.attack, "攻撃は2回、必殺は1回当てると相手が転ぶ" },
+				{ IC.ko, "ダメージは小さめ。転んだすきにスマッシュを決めよう！" },
 			} },
 			{ img = Art.UI.tut.dash, head = "ダッシュ", rows = {
 				{ IC.right, "スティックを同じ向きに2回はじくとダッシュ" },
@@ -2480,8 +2483,11 @@ function UI:_buildTutorial()
 				{ IC.right, "A / D / W / S をトンと短く押して…" },
 				{ Art.Icon.attack, "すぐ J！ → スマッシュ" },
 				{ IC.ko, "ふつうの攻撃より強くふっとばす。%が高い相手にトドメ！" },
+			} },
+			{ img = Art.UI.tut.low, head = "下段攻撃", rows = {
 				{ IC.right, "S を押しながら J / K … しゃがんで足元をねらう" },
 				{ Art.Icon.attack, "攻撃は2回、必殺は1回当てると相手が転ぶ" },
+				{ IC.ko, "ダメージは小さめ。転んだすきにスマッシュを決めよう！" },
 			} },
 			{ img = Art.UI.tut.dash, head = "ダッシュ", rows = {
 				{ IC.right, "A / D を2回すばやく押すとダッシュ" },

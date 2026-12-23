@@ -71,7 +71,7 @@ ui.setMenuOpen(true)
 --@tut4
 ui.setMenuOpen(false)
 ui:showTutorial()
-ui.tut.go(4)
+ui.tut.go(5)
 --@tut6
 ui:showTutorial()
 ui.tut.go(6)
@@ -477,4 +477,4 @@ ui.avatar:open("beast")
 --@tutlow
 ui.avatar:close()
 ui.tutWin.Visible = true
-ui.tut.go(4)
+ui.tut.go(5)
