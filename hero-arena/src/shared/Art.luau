@@ -335,6 +335,12 @@ Art.SkinFace = { moon = "rbxassetid://111072281617147" } -- 顔アイコン（�
 Art.Skin = { moon = "rbxassetid://136850333484091", moong = "rbxassetid://86261200327125" }
 -- 進化アバターの イラスト（タイプ → 絵）。まだ ない タイプは ふつうの 絵の まま
 Art.Evo = {
+	chrono = "rbxassetid://139281697626143",
+	shadow = "rbxassetid://89050439788196",
+	wind = "rbxassetid://133686028380781",
+	slime = "rbxassetid://104392662619830",
+	volt = "rbxassetid://76900847122954",
+	ice = "rbxassetid://137574689259352",
 	beast = "rbxassetid://129110677415935",
 	flame = "rbxassetid://95189293845869",
 	magnet = "rbxassetid://118886816277669",

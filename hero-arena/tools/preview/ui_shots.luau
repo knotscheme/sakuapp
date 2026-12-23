@@ -403,7 +403,7 @@ ui.ctx.state.profile = ui.ctx.state.profile or {}
 do
 	local p = ui.ctx.state.profile
 	p.OwnedEvo, p.EvoOn, p.Skins, p.SkinOn = {}, {}, {}, {}
-	for _, j in { "beast", "flame", "magnet", "plant", "rock" } do p.OwnedEvo[j] = true; p.EvoOn[j] = true end
+	for _, j in { "beast", "flame", "magnet", "plant", "rock", "ice", "volt", "slime", "wind", "galaxy", "shadow", "chrono", "oni" } do p.OwnedEvo[j] = true; p.EvoOn[j] = true end
 end
 ui:refreshEvo()
 ui:open(ui.typeWin)
@@ -411,3 +411,6 @@ ui:open(ui.typeWin)
 ui:open(ui.typeWin)
 local sf = ui.typeWin:FindFirstChildWhichIsA("ScrollingFrame", true)
 sf.CanvasPosition = Vector2.new(700, 0)
+--@typesevo3
+ui:open(ui.typeWin)
+ui.typeWin:FindFirstChildWhichIsA("ScrollingFrame", true).CanvasPosition = Vector2.new(1500, 0)
