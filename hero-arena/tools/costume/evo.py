@@ -46,7 +46,7 @@ def kingwolf(K):
     for x in (1, -1):
         plate(K, CHEST, [(-.34, .2), (.3, .26), (.4, 0), (.1, -.24), (-.3, -.16)][::x] if x > 0 else [(.34, .2), (-.3, .26), (-.4, 0), (-.1, -.24), (.3, -.16)][::-1], Matrix.Translation((x * .46, .55, -.62)) @ Euler((.12, x * -.28, 0)).to_matrix().to_4x4(), .11)
     K.gem(CHEST, (0, .5, -.66), (0, 0, -1), .2, .14, 1, neon=True, n=6)
-    K.loft(UA, [(1.16, .3, .32, 1.5, 0), (1.02, .52, .56, 1.54, 0), (.72, .62, .64, 1.58, 0), (.5, .6, .62, 1.6, 0)], IRON, 'metal', seg=20); K.ring(UA, (1.6, .5, 0), .62, .06, GOLD, seg=24)
+    for i in range(3): y = 1.02 - i * .24; r = .44 + i * .06; K.loft(UA, [(y + .14, r * .72, r * .76, 1.5 + i * .03, 0, 3), (y, r, r * 1.04, 1.53 + i * .03, 0, 3), (y - .14, r * 1.06, r * 1.1, 1.55 + i * .03, 0, 3)], IRON, 'metal', seg=20, sub=2); K.ring(UA, (1.55 + i * .03, y - .14, 0), r * 1.05, .04, GOLD, seg=24)
     for i in range(3): K.horn(UA, (1.75 - i * .1, 1.0 - i * .02, (i - 1) * .3), (2.2 - i * .12, 1.55 - abs(i - 1) * .16, (i - 1) * .46 + .16), .15, GOLD, 'metal', bend=(.08, 0, 0), n=5, seg=6)
     K.loft(LA, [(-.02, .44, .46, 1.5, 0), (-.35, .42, .44, 1.5, 0), (-.66, .34, .36, 1.5, 0)], IRON, 'metal', seg=18); K.ring(LA, (1.5, -.03, 0), .45, .05, GOLD, seg=22); K.ring(LA, (1.5, -.66, 0), .35, .05, GOLD, seg=20)
     for i in range(3): K.horn(LA, (1.62, -.1 - i * .19, .36), (1.72, .06 - i * .2, .9 - i * .1), .11, GOLD, 'metal', n=4, seg=5)
@@ -59,7 +59,7 @@ def kingwolf(K):
 def g_kingwolf(K):
     with swap(SILVER): g_beast(K)
     mane(K, (1.02, .84), .66, 1.12, 11)
-    K.loft(UA, [(1.2, .3, .3, 1.48, 0, 3), (1.05, .6, .6, 1.5, 0, 3), (.75, .7, .7, 1.55, 0, 3.4), (.5, .69, .69, 1.56, 0, 3.6)], IRON, 'metal', seg=24); K.ring(UA, (1.56, .5, 0), .68, .07, GOLD, seg=26)
+    for i in range(3): y = 1.08 - i * .26; r = .54 + i * .055; K.loft(UA, [(y + .16, r * .74, r * .74, 1.48 + i * .03, 0, 4), (y, r, r, 1.5 + i * .03, 0, 4), (y - .15, r * 1.07, r * 1.07, 1.52 + i * .03, 0, 4)], IRON, 'metal', seg=24, sub=2); K.ring(UA, (1.52 + i * .03, y - .15, 0), r * 1.06, .05, GOLD, seg=26)
     for i in range(3): K.horn(UA, (1.78 - i * .08, 1.05, (i - 1) * .36), (2.34 - i * .1, 1.72 - abs(i - 1) * .18, (i - 1) * .55 + .2), .19, GOLD, 'metal', bend=(.1, 0, 0), n=5, seg=6)
     K.loft(LA, [(-.36, .72, .74, 1.52, 0, 3), (-.78, .64, .66, 1.5, 0, 3)], IRON, 'metal', seg=22, sub=2); K.ring(LA, (1.52, -.35, 0), .72, .06, GOLD, seg=26); K.ring(LA, (1.5, -.78, 0), .64, .06, GOLD, seg=26)
     for i in range(3): K.horn(LA, (1.6, .1 - i * .24, .56), (1.7, .34 - i * .24, 1.2 - i * .12), .15, GOLD, 'metal', n=4, seg=5)
@@ -100,7 +100,7 @@ def bluedemon(K):
     K.loft(UA, [(1.12, .26, .28, 1.5, 0), (.98, .5, .52, 1.54, 0), (.72, .58, .58, 1.58, 0), (.52, .54, .55, 1.6, 0)], COAL, 'rock', seg=9, flat=True)
     for i in range(4): a = i * 1.57 + .5; K.gem(UA, (1.6 + math.cos(a) * .3, .88, math.sin(a) * .3), (math.cos(a) * .6 + .35, 1, math.sin(a) * .7), .56, .13, COAL, 'rock')
     for i in range(3): flame(K, UA, (1.62 + (i - 1) * .18, .95, .1), ((i - 1) * .4 + .3, 1, .5), .85 + (i == 1) * .25, .17, BL)
-    K.vein(UA, [(1.2, .95, -.4), (1.6, .78, -.6), (2.0, .62, -.3)], .05, 1); K.vein(CHEST, [(-.5, .95, -.5), (0, .5, -.7), (.5, .95, -.5)], .05, 1)
+    K.vein(UA, [(1.2, .95, -.4), (1.6, .78, -.6), (2.0, .62, -.3)], .05, 1)
     for i in range(3): K.gem(LA, (1.62, -.05 - i * .2, .28), (.25, .5, 1), .55 - i * .08, .13, COAL, 'rock')
     K.loft(HIP, [(-.86, .72, .5), (-.66, .7, .48)], COAL, 'metal', seg=26, sub=1); K.gem(HIP, (0, -.76, -.5), (0, 0, -1), .16, .15, 1, neon=True, n=6)
 
@@ -122,6 +122,20 @@ AKA = {'1a1522': '130c11', '322842': '2b1c23', '7a3cc0': '8e1222', '5a2a86': '4c
 BK, CR = rgb('130c11'), rgb('8e1222')
 
 
+def cape(K, w, L, z0, back, th=.055):
+    """すその やぶれた 1枚の マント"""
+    bm = bmesh.new(); R = []; n, m = 14, 12
+    for i in range(n + 1):
+        t = i / n; row = []
+        for j in range(m + 1):
+            u = j / m * 2 - 1; cut = L * (1 - (.05 + .2 * abs(math.sin(j * 2.3 + .6))) * t ** 3); fold = .07 * math.sin(u * 9 + 1) * (.3 + t)
+            row.append(bm.verts.new((u * w * (1 + .42 * t), 1.0 - cut * t - .1 * u * u * (1 - t), z0 - .22 * u * u * (1 - t) + back * t ** 1.4 + fold)))
+        R.append(row)
+    for a, b in zip(R, R[1:]):
+        for j in range(m): bm.faces.new((a[j], a[j + 1], b[j + 1], b[j]))
+    c = lambda q, nn: lerp(BK, CR, (.3 - q.y) * .5); o = K.add(CHEST, bm, c, 'cloth'); q = o.modifiers.new('s', 'SOLIDIFY'); q.thickness = th; K.apply(o); K.paint(o, c)
+
+
 def scythe(K, x, y, z, sc=1, yaw=62):
     """せなかの 大鎌（よこから 見ても 形が わかる むき）"""
     M = yz(x, y, z, 0, yaw, 0) @ Matrix.Rotation(math.radians(16), 4, 'Z') @ Matrix.Diagonal((sc, sc, sc, 1)); p = lambda a, b: M @ V((a, b, 0))
@@ -137,6 +151,7 @@ def scythe(K, x, y, z, sc=1, yaw=62):
 
 def reaper(K):
     with swap(AKA): shadow(K)
+    K.objs[CHEST] = [o for o in K.objs[CHEST] if not (o['kind'] == 'cloth' and max(v.co.z for v in o.data.vertices) > 1)]   # もとの 長い えりまきは はずす
     # がいこつの 面
     K.slab(HEAD, [(-.3, .34), (0, .42), (.3, .34), (.38, .08), (.3, -.12), (.2, -.16), (.17, -.4), (0, -.46), (-.17, -.4), (-.2, -.16), (-.3, -.12), (-.38, .08)], .16, BONE, 'metal', Matrix.Translation((0, 1.68, -.44)) @ Euler((.06, 0, 0)).to_matrix().to_4x4(), bevel=.05)
     for x in (1, -1): K.slab(HEAD, [(-.13, .02), (.0, .1), (.13, .07), (.1, -.08), (-.06, -.1)][::x], .19, rgb('0a0508'), 'skin', Matrix.Translation((x * .17, 1.7, -.45)) @ Matrix.Diagonal((x, 1, 1, 1)), bevel=.01)
@@ -147,13 +162,7 @@ def reaper(K):
     f = lambda c, n: lerp(BK, rgb('2b1c23'), n.y * .4 + .3)
     K.loft(HEAD, [(1.02, .5, .5, 0, .06), (1.35, .56, .58, 0, .04), (1.75, .56, .6, 0, .02), (2.1, .42, .48, 0, .04), (2.3, .16, .24, 0, .12)], f, 'cloth', seg=22, arc=(125, 415), th=.06)
     K.horn(HEAD, (0, 2.2, .16), (0, 2.2, .86), .2, BK, 'cloth', bend=(0, .1, 0), n=5, seg=7)
-    for x, L in ((.5, 1.9), (.17, 2.35), (-.17, 2.2), (-.5, 1.8)):
-        bm = bmesh.new(); R = []
-        for i in range(12):
-            t = i / 11; w = .24 * (1 - .3 * t) * (1 if i < 11 else .15); R.append([bm.verts.new((x * (1 + t * .5) + s * w + .05 * math.sin(t * 9 + x * 7), .95 - L * t, .46 + .75 * t ** 1.3 + .06 * math.sin(t * 8 + x * 9))) for s in (-1, 0, 1)])
-        for a, b in zip(R, R[1:]):
-            for j in (0, 1): bm.faces.new((a[j], a[j + 1], b[j + 1], b[j]))
-        c = lambda q, n: lerp(BK, CR, (.6 - q.y) * .55); o = K.add(CHEST, bm, c, 'cloth'); m = o.modifiers.new('s', 'SOLIDIFY'); m.thickness = .05; K.apply(o); K.paint(o, c)
+    cape(K, .82, 3.0, .5, .72)
     # ほねの よろい
     for x in (1, -1):
         for i in range(4): y = .62 - i * .2; K.tube(CHEST, [(x * .06, y - .05, -.66 + i * .015), (x * .38, y + .02, -.68 + i * .02), (x * (.72 - i * .05), y + .1, -.44)], [.05, .06, .03], BONE, 'metal', seg=6)
@@ -162,11 +171,13 @@ def reaper(K):
     K.loft(UA, [(1.08, .24, .26, 1.5, 0), (.94, .46, .48, 1.54, 0), (.66, .5, .52, 1.58, 0)], BONE, 'metal', seg=16)
     for i in range(3): K.ring(LA, (1.5, -.05 - i * .2, 0), .35 - i * .03, .045, BONE, seg=18)
     K.ball(HIP, (0, -.68, -.5), (.17, .17, .1), BONE, 'metal')
-    scythe(K, .28, .25, .78, .98)
+    scythe(K, .1, .55, 1.0, 1.25, 78)
 
 
 def g_reaper(K):
+    old = gear.tail; gear.tail = lambda *a, **k: None
     with swap(AKA): g_shadow(K)
+    gear.tail = old
     f = lambda c, n: lerp(BK, rgb('33222a'), n.y * .4 + .3)
     # ほねの 肩（がいこつ）
     K.ball(UA, (1.72, .98, 0), (.4, .34, .42), BONE, 'metal'); K.ball(UA, (1.86, .78, 0), (.3, .2, .3), BONE, 'metal')
@@ -179,14 +190,8 @@ def g_reaper(K):
     # つの と ひたいの がいこつ
     for x in (1, -1): K.horn(HEAD, (x * .52, 2.02, -.2), (x * .74, 2.72, .3), .15, BONE, 'metal', bend=(x * .2, .06, 0), n=7, seg=7)
     # 黒い マント
-    for x, L in ((.68, 2.3), (.23, 2.8), (-.23, 2.65), (-.68, 2.2)):
-        bm = bmesh.new(); R = []
-        for i in range(13):
-            t = i / 12; w = .3 * (1 - .28 * t) * (1 if i < 12 else .15); R.append([bm.verts.new((x * (1 + t * .35) + s * w + .06 * math.sin(t * 9 + x * 7), .98 - L * t, .58 + .85 * t ** 1.3 + .06 * math.sin(t * 8 + x * 9))) for s in (-1, 0, 1)])
-        for a, b in zip(R, R[1:]):
-            for j in (0, 1): bm.faces.new((a[j], a[j + 1], b[j + 1], b[j]))
-        c = lambda q, n: lerp(BK, CR, (.4 - q.y) * .5); o = K.add(CHEST, bm, c, 'cloth'); m = o.modifiers.new('s', 'SOLIDIFY'); m.thickness = .07; K.apply(o); K.paint(o, c)
-    scythe(K, .35, .3, .95, 1.08)
+    cape(K, .98, 3.25, .62, .8, .07)
+    scythe(K, .1, .6, 1.2, 1.3, 78)
 
 
 EVO = {'beast2': (kingwolf, 'a9dcff'), 'flame2': (bluedemon, '7fe4ff'), 'shadow2': (reaper, 'ff2a3c'), 'g_beast2': (g_kingwolf, 'a9dcff'), 'g_flame2': (g_bluedemon, '7fe4ff'), 'g_shadow2': (g_reaper, 'ff2a3c')}
