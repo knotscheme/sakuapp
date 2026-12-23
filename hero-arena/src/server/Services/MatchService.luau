@@ -431,7 +431,7 @@ function MatchService:quit(plr: any): boolean
 		table.insert(m.fighters, nf)
 		self.fighters:respawn(nf, f.spawnIndex or 1)
 		if self.net then
-			self.net:fireList(m.humans, "Notice", { fmt = "%sが退会。NPCが入ったよ", args = { f.name } })
+			self.net:fireList(m.humans, "Notice", { fmt = "%sが抜けた。NPCが入ったよ", args = { f.name } })
 		end
 	end
 	if self.onQuit then

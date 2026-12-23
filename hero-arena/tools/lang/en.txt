@@ -106,7 +106,6 @@ A / D … 移動\nSpace … ジャンプ（空中でもう1回）\nJ / 左クリ
 変異タイプを選ぶ || Choose your mutation
 あなた || You
 奥義  %s || Ultimate  %s
-タップで変身 || Tap to transform
 ★5ガチャで出る！ ▶ || From the ★5 gacha! ▶
 %s で解放！ || Unlock: %s
 まだ使えない || Locked
@@ -706,13 +705,13 @@ J（左クリック）で当てて、相手の%をためよう！ || Hit with J 
 レイド %d || RAID %d
 スライム %d || SLIME %d
 %s ・ %d/%d || %s · %d/%d
-退会する || Quit
-退会する？ || Quit the match?
+試合をやめる || Quit
+試合をやめる？ || Quit the match?
 つづける || Keep playing
 このステージはクリアになりません。\nロビーにもどります || This stage won't be cleared.\nYou'll go back to the lobby
-途中で退会しました（報酬なし） || You quit the match (no rewards)
+途中でやめました（報酬なし） || You quit the match (no rewards)
 OKを押すとロビーにもどります || Press OK to go back to the lobby
-%sが退会。NPCが入ったよ || %s quit. An NPC took their seat
+%sが抜けた。NPCが入ったよ || %s quit. An NPC took their seat
 部屋を作ったよ！ 右の「スタート！」で出発 || Room created! Press "Start!" on the right to go
 部屋に入った！「準備OK」を押してね || You joined the room! Press "Ready"
 仲間を募集中の部屋：%d || Rooms looking for players: %d
@@ -1340,3 +1339,4 @@ KOすると巨大な金棒が落ちてくる || A giant iron club crashes down o
 ★5 ミュータント 出現中！ || ★5 mutants available!
 ミュータント\nラボ || Mutant Lab
 時と鬼\nの門 || Gate of Time & Oni
+変身する || Transform

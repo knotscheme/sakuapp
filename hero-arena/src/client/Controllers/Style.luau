@@ -478,7 +478,18 @@ function Style.window(parent: Instance, title: string, w: number, h: number, ico
 	local win = new("Frame", { Size = UDim2.fromOffset(w, h), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.54), BackgroundColor3 = Style.PANEL, Visible = false, ZIndex = 40 }, parent)
 	Style.corner(win, 14)
 	Style.stroke(win, 5)
-	Style.autoScale(win, h + 110, 0.45, 1.1)
+	-- 見出しの 帯（上に 30 はみ出す）が Roblox の メニューの 下から 始まる 大きさ・場所に
+	local fitS = new("UIScale", {}, win)
+	local function fit()
+		local vp = workspace.CurrentCamera.ViewportSize
+		local top = math.max(game:GetService("GuiService").TopbarInset.Max.Y, 58)
+		local sc = math.clamp(math.min(vp.Y / (h + 110), vp.X / ((h + 110) * 1.9), (vp.Y - top - 6) / (h + 38)), 0.4, 1.1)
+		fitS:SetAttribute("Base", sc)
+		fitS.Scale = sc
+		win.Position = UDim2.new(0.5, 0, 0, math.max(vp.Y * 0.54, top + (h / 2 + 30) * sc))
+	end
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
+	fit()
 	Style.panelBg(win, 40)
 	-- 黒い かげ
 	local sh = new("Frame", { Size = UDim2.fromScale(1, 1), Position = UDim2.fromOffset(8, 8), BackgroundColor3 = Style.INK, BackgroundTransparency = 0.2, ZIndex = 39 }, win)

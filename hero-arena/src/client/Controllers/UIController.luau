@@ -888,7 +888,9 @@ function UI:_typeCard(parent: Instance, j: any, order: number): any
 	corner(ub, 8)
 	Style.cap(label(ub, { Size = UDim2.new(1, -10, 1, -6), Position = UDim2.fromOffset(5, 3), Text = Lang.f("奥義  %s", ult and ult.Name or ""), TextColor3 = YELLOW, ZIndex = Z }), 15)
 	-- えらんでる しるし
-	local sel = label(c, { Size = UDim2.new(1, -16, 0, 30), Position = UDim2.new(0, 8, 1, -36), Text = "タップで変身", Font = JP2, ZIndex = Z })
+	local sel = label(c, { Size = UDim2.new(1, -16, 0, 34), Position = UDim2.new(0, 8, 1, -39), Text = "変身する", BackgroundTransparency = 0, BackgroundColor3 = rgb(40, 150, 70), ZIndex = Z + 1 })
+	corner(sel, 10)
+	new("UIPadding", { PaddingLeft = UDim.new(0, 5), PaddingRight = UDim.new(0, 5) }, sel)
 	Style.cap(sel, 17)
 	local stamp = label(c, { Size = UDim2.fromOffset(120, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 10), Text = "SELECTED", Font = EN, TextColor3 = YELLOW, Rotation = 8, Visible = false, ZIndex = Z + 3 })
 	-- まだ つかえない タイプ（シルエット ＋ かいほう じょうけん）
@@ -906,8 +908,8 @@ function UI:_typeCard(parent: Instance, j: any, order: number): any
 	-- ノーマル／進化の 切りかえ（買っていなければ お店へ）
 	local evoBtn = nil
 	if Mutation.hasEvo(j.Id) then
-		sel.Size = UDim2.new(0.5, -10, 0, 30)
-		evoBtn = Style.roundButton(c, "", PURPLE, { Size = UDim2.new(0.5, -4, 0, 38), Position = UDim2.new(0.5, -4, 1, -40), ZIndex = Z + 1 })
+		sel.Size = UDim2.new(0.5, -12, 0, 34)
+		evoBtn = Style.roundButton(c, "", PURPLE, { Size = UDim2.new(0.5, -12, 0, 34), Position = UDim2.new(0.5, 4, 1, -39), ZIndex = Z + 1 })
 		evoBtn.Activated:Connect(function()
 			self.ctx.fx:play("click")
 			local p = self.ctx.state.profile or {}
@@ -1047,7 +1049,8 @@ function UI:setJob(id: string)
 		local on = jid == id
 		Style.mark(c.btn, on, 60, 8)
 		c.stamp.Visible = on
-		c.sel.Text = on and "今のタイプ" or "タップで変身"
+		c.sel.Text = on and "今のタイプ" or "変身する"
+		c.sel.BackgroundColor3 = on and rgb(58, 48, 78) or rgb(40, 150, 70)
 		c.sel.TextColor3 = on and YELLOW or Color3.new(1, 1, 1)
 	end
 	local img = self.menuType:FindFirstChild("Icon") :: ImageLabel?
@@ -1670,8 +1673,15 @@ function UI:_fitMyRoom()
 		bottom = math.min(bottom, self.touchHolder.AbsolutePosition.Y - 6)
 	end
 	local room = math.max(80, bottom - top)
-	sc = math.max(0.42, math.min(sc, room / MY_H))
-	self.myScale.Scale = sc
+	if room / MY_H < 0.6 and self.touchHolder and vp.Y > 200 then
+		-- スマホ：ボタンの 上では せまいので、ボタンの 左よこに 大きく 出す
+		top = self.top + 4
+		f.Position = UDim2.fromOffset(self.touchHolder.AbsolutePosition.X - 10, top)
+		self.myScale.Scale = math.clamp((vp.Y - 8 - top) / MY_H, 0.42, 0.72)
+		return
+	end
+	f.Position = UDim2.new(1, -12, 0, top)
+	self.myScale.Scale = math.max(0.42, math.min(sc, room / MY_H))
 end
 
 local KIND_ICON = { vs = "vs", raid = "raid", farm = "farm" }
@@ -2761,7 +2771,7 @@ function UI:_buildStory()
 	-- 右：章の なまえ
 	local right = new("Frame", { Size = UDim2.new(1, -226, 1, -16), Position = UDim2.fromOffset(218, 8), BackgroundTransparency = 1, ZIndex = 42 }, body)
 	self.storyDiff = 1
-	self.storyDiffBar = self:_diffBar(right, { Size = UDim2.fromOffset(350, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -4, 0, 2), ZIndex = 43 }, 44, function(d)
+	self.storyDiffBar = self:_diffBar(right, { Size = UDim2.new(1, -8, 0, 38), Position = UDim2.fromOffset(4, 32), ZIndex = 43 }, 44, function(d)
 		self.storyDiff = d
 		self.storyDiffBar.set(d)
 		self.storyProg = self.storyProgs[d]
@@ -2770,10 +2780,10 @@ function UI:_buildStory()
 		self:_showChapter(self.storyChapter)
 	end)
 	self.storyDiffBar.set(1)
-	self.storyHead = label(right, { Size = UDim2.new(1, -368, 0, 36), Position = UDim2.fromOffset(5, 2), Text = "", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
-	self.storySub = label(right, { Size = UDim2.new(1, -10, 0, 22), Position = UDim2.fromOffset(5, 38), Text = "", Font = JP2, TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
+	self.storyHead = label(right, { Size = UDim2.new(1, -10, 0, 28), Position = UDim2.fromOffset(5, 0), Text = "", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
+	self.storySub = label(right, { Size = UDim2.new(1, -10, 0, 20), Position = UDim2.fromOffset(5, 73), Text = "", Font = JP2, TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
 	-- ステージの ならび（まっすぐ 1列）
-	local row = new("Frame", { Size = UDim2.new(1, 0, 0, 120), Position = UDim2.fromOffset(0, 66), BackgroundTransparency = 1, ZIndex = 42 }, right)
+	local row = new("Frame", { Size = UDim2.new(1, 0, 0, 110), Position = UDim2.fromOffset(0, 92), BackgroundTransparency = 1, ZIndex = 42 }, right)
 	local rail = new("Frame", { Size = UDim2.new(0.86, 0, 0, 10), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 40), BackgroundColor3 = rgb(60, 50, 80), BorderSizePixel = 0, ZIndex = 42 }, row)
 	corner(rail, 5)
 	local railFill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = GREEN, BorderSizePixel = 0, ZIndex = 42 }, rail)
@@ -2789,22 +2799,22 @@ function UI:_buildStory()
 		local num = label(n, { Size = UDim2.fromScale(0.54, 0.54), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Text = tostring(i), Font = EN, ZIndex = 45 })
 		local mark = image(n, Art.UI.ic.check, { Size = UDim2.fromOffset(28, 28), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.86, 0.14), ZIndex = 46, Visible = false })
 		-- なかまが ふえる ステージは 下に しるし
-		local rw = new("Frame", { Size = UDim2.fromOffset(78, 42), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(x, 0, 0, 76), BackgroundColor3 = rgb(70, 30, 110), Visible = false, ZIndex = 43 }, row)
+		local rw = new("Frame", { Size = UDim2.fromOffset(74, 34), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(x, 0, 0, 75), BackgroundColor3 = rgb(70, 30, 110), Visible = false, ZIndex = 43 }, row)
 		corner(rw, 8)
 		stroke(rw, 2, YELLOW)
-		local rwImg = image(rw, "", { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(4, 4), ZIndex = 44 })
-		local rwText = label(rw, { Size = UDim2.new(1, -40, 1, -10), Position = UDim2.fromOffset(38, 5), Text = "仲間", Font = JP2, TextColor3 = YELLOW, ZIndex = 44 })
+		local rwImg = image(rw, "", { Size = UDim2.fromOffset(28, 28), Position = UDim2.fromOffset(3, 3), ZIndex = 44 })
+		local rwText = label(rw, { Size = UDim2.new(1, -36, 1, -8), Position = UDim2.fromOffset(33, 4), Text = "仲間", Font = JP2, TextColor3 = YELLOW, ZIndex = 44 })
 		n.Activated:Connect(function()
 			self:_selectStage(i)
 		end)
 		self.storyNodes[i] = { btn = n, pic = pic, stroke = st, num = num, mark = mark, rw = rw, rwImg = rwImg, rwText = rwText }
 	end
 	-- えらんだ ステージの くわしい 情報
-	local info = new("Frame", { Size = UDim2.new(1, -8, 0, 176), Position = UDim2.new(0, 4, 1, -180), BackgroundColor3 = rgb(14, 8, 26), BackgroundTransparency = 0.1, ZIndex = 42 }, right)
+	local info = new("Frame", { Size = UDim2.new(1, -8, 0, 164), Position = UDim2.new(0, 4, 1, -166), BackgroundColor3 = rgb(14, 8, 26), BackgroundTransparency = 0.1, ZIndex = 42 }, right)
 	Style.box(info)
 	self.storyStageName = label(info, { Size = UDim2.new(1, -24, 0, 34), Position = UDim2.fromOffset(12, 10), Text = "", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
-	label(info, { Size = UDim2.fromOffset(70, 24), Position = UDim2.fromOffset(12, 54), Text = "敵", Font = JP2, TextColor3 = rgb(255, 150, 150), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
-	local foes = new("Frame", { Size = UDim2.new(1, -260, 0, 50), Position = UDim2.fromOffset(12, 80), BackgroundTransparency = 1, ZIndex = 43 }, info)
+	label(info, { Size = UDim2.fromOffset(70, 24), Position = UDim2.fromOffset(12, 46), Text = "敵", Font = JP2, TextColor3 = rgb(255, 150, 150), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
+	local foes = new("Frame", { Size = UDim2.new(1, -260, 0, 50), Position = UDim2.fromOffset(12, 72), BackgroundTransparency = 1, ZIndex = 43 }, info)
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, foes)
 	self.storyFoes = foes
 	self.storyReward = label(info, { Size = UDim2.new(1, -260, 0, 26), Position = UDim2.new(0, 12, 1, -36), Text = "", Font = JP2, TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
@@ -3496,7 +3506,7 @@ function UI:_fitHud()
 		return
 	end
 	local vp = workspace.CurrentCamera.ViewportSize
-	local base = math.clamp(math.min(vp.Y / 760, vp.X / 1000), 0.5, 1)
+	local base = math.clamp(math.min(vp.Y / (TOUCH and 600 or 760), vp.X / 1000), 0.5, 1)
 	if vp.X < 300 then
 		-- 画面の 大きさが まだ わからない
 		sc.Scale = base
@@ -3538,11 +3548,15 @@ function UI:_card(f: any)
 	local slot = (self.slotN - 1) % 4 + 1
 	local fr = new("Frame", { Size = UDim2.fromOffset(176, 156), BackgroundTransparency = 1 }, self.hud)
 	local art = image(fr, Art.UI.card[slot], { Size = UDim2.fromOffset(176, 113), Position = UDim2.fromOffset(0, 32), ScaleType = Enum.ScaleType.Stretch })
+	-- じぶんの カード：うしろが 黄色く ひかる
+	local mine = new("Frame", { Name = "Mine", Size = UDim2.new(1, 4, 1, -30), Position = UDim2.fromOffset(-2, 30), BackgroundColor3 = YELLOW, BackgroundTransparency = 0.72, Visible = false, ZIndex = 0 }, fr)
+	corner(mine, 12)
+	stroke(mine, 4, YELLOW)
 	local icon = image(art, faceOf(f.face, f.job), { Size = UDim2.fromScale(0.3, 0.47), Position = UDim2.fromScale(0.115, 0.27) })
 	local face = Portrait.new(art, { Size = UDim2.fromOffset(62, 62), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.245, 0.515), ZIndex = 2 })
 	local pct = label(art, { Size = UDim2.fromScale(0.46, 0.42), Position = UDim2.fromScale(0.46, 0.17), Text = "0%", Font = EN, TextXAlignment = Enum.TextXAlignment.Right, TextStrokeTransparency = 1 })
 	new("UIStroke", { Thickness = 3, Color = INK }, pct)
-	local name = label(art, { Size = UDim2.fromScale(0.46, 0.15), Position = UDim2.fromScale(0.46, 0.58), Text = f.name, Font = JP2, TextXAlignment = Enum.TextXAlignment.Right })
+	local name = label(art, { Size = UDim2.fromScale(0.53, 0.23), Position = UDim2.fromScale(0.39, 0.57), Text = f.name, Font = JP2, TextXAlignment = Enum.TextXAlignment.Right })
 	if f.bot then
 		-- NPC の しるし（名前に かさねない）
 		image(art, Art.Icon.bot, { Size = UDim2.fromScale(0.16, 0.25), Position = UDim2.fromScale(0.3, 0.12), ZIndex = 3 })
@@ -3564,9 +3578,9 @@ function UI:_card(f: any)
 	local mback = new("Frame", { Size = UDim2.new(1, -14, 0, 18), Position = UDim2.new(0, 7, 1, -15), BorderSizePixel = 0 }, fr)
 	local mfill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = YELLOW, BorderSizePixel = 0 }, mback)
 	Style.gauge(mback, 18, { mfill })
-	local you = label(fr, { Size = UDim2.fromOffset(52, 22), Position = UDim2.fromOffset(2, 34), Text = "YOU", Font = EN, TextColor3 = YELLOW, Visible = false, Rotation = -8, ZIndex = 8 })
+	local you = label(fr, { Size = UDim2.fromOffset(64, 28), Position = UDim2.fromOffset(-2, 32), Text = "YOU", Font = EN, TextColor3 = YELLOW, Visible = false, Rotation = -8, ZIndex = 8 })
 	new("UIStroke", { Thickness = 3, Color = INK }, you)
-	c = { frame = fr, art = art, icon = icon, portrait = face, pct = pct, name = name, pips = pips, sbar = sbar, sline = sline, snum = snum, maxStock = 0, lastStock = -1, mfill = mfill, you = you, slot = slot, last = -1 }
+	c = { frame = fr, art = art, icon = icon, portrait = face, pct = pct, name = name, pips = pips, sbar = sbar, sline = sline, snum = snum, maxStock = 0, lastStock = -1, mfill = mfill, you = you, mine = mine, slot = slot, last = -1 }
 	self.cards[f.id] = c
 	return c
 end
@@ -3636,6 +3650,7 @@ function UI:setFighters(list: { any })
 			local jc = JobConfig.get(f.job)
 			c.frame.LayoutOrder = f.id == myId and 0 or i
 			c.you.Visible = f.id == myId
+			c.mine.Visible = f.id == myId
 			c.icon.Image = faceOf(f.face, f.job)
 			c.icon.Visible = not c.portrait:update(f.id)
 			c.portrait.root.GroupColor3 = (f.out or f.dead) and rgb(110, 100, 130) or Color3.new(1, 1, 1)
@@ -4086,7 +4101,7 @@ end
 -- 練習部屋：時間も ストックも なし。出る ボタンは「ロビーへ」
 function UI:setPractice(on: boolean)
 	self.practice:show(on)
-	self.quitText.Text = on and "ロビーへ" or "退会する"
+	self.quitText.Text = on and "ロビーへ" or "試合をやめる"
 	if on then
 		self.matchKind = "practice"
 		self.timer.Visible = false
@@ -4149,7 +4164,7 @@ function UI:_buildQuit()
 	stroke(b, 3, rgb(255, 150, 170))
 	autoScale(b, 720, 0.7, 1)
 	image(b, Art.UI.ic.door, { Size = UDim2.fromOffset(30, 30), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 8, 0.5, 0), ZIndex = 21 })
-	self.quitText = label(b, { Size = UDim2.new(1, -46, 1, -8), Position = UDim2.fromOffset(40, 4), Text = "退会する", ZIndex = 21 })
+	self.quitText = label(b, { Size = UDim2.new(1, -46, 1, -8), Position = UDim2.fromOffset(40, 4), Text = "試合をやめる", ZIndex = 21 })
 	b.Activated:Connect(function()
 		self.ctx.fx:play("click")
 		if self.practice.on then
@@ -4168,10 +4183,10 @@ function UI:_buildQuit()
 	autoScale(box, 520, 0.6, 1.1)
 	local head = new("Frame", { Size = UDim2.new(1, 0, 0, 50), BackgroundColor3 = rgb(170, 50, 80), ZIndex = 62 }, box)
 	corner(head, 18)
-	local ht = label(head, { Size = UDim2.new(1, -20, 1, -10), Position = UDim2.fromOffset(10, 5), Text = "退会する？", ZIndex = 63 })
+	local ht = label(head, { Size = UDim2.new(1, -20, 1, -10), Position = UDim2.fromOffset(10, 5), Text = "試合をやめる？", ZIndex = 63 })
 	Style.icon(ht, Art.UI.ic.door)
 	self.quitAskText = label(box, { Size = UDim2.new(1, -32, 0, 80), Position = UDim2.fromOffset(16, 62), Text = "", Font = JP2, TextWrapped = true, ZIndex = 62 })
-	local yes = button(box, "退会する", rgb(200, 60, 90), { Size = UDim2.new(0.5, -22, 0, 56), Position = UDim2.new(0, 16, 1, -70), ZIndex = 62 })
+	local yes = button(box, "試合をやめる", rgb(200, 60, 90), { Size = UDim2.new(0.5, -22, 0, 56), Position = UDim2.new(0, 16, 1, -70), ZIndex = 62 })
 	local no = button(box, "つづける", GREEN, { Size = UDim2.new(0.5, -22, 0, 56), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 1, -70), ZIndex = 62 })
 	yes.Activated:Connect(function()
 		self.ctx.fx:play("click")
@@ -4221,7 +4236,7 @@ end
 function UI:_quitResults(info: any)
 	self.resTitle.Text = "QUIT"
 	self.resTitle.TextColor3 = rgb(255, 140, 160)
-	self.resSub.Text = Lang.f("%s ・ %s", info.stageName or "", Lang.t("途中で退会しました（報酬なし）"))
+	self.resSub.Text = Lang.f("%s ・ %s", info.stageName or "", Lang.t("途中でやめました（報酬なし）"))
 	for _, row in info.rows or {} do
 		local fr = new("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = rgb(80, 40, 130), LayoutOrder = 1, ZIndex = 31 }, self.resList)
 		corner(fr, 10)

@@ -21,7 +21,7 @@ Key,Source,Context,Example,en,es,pt,id,ko,zh-tw,zh-cn,th,fr,de,ru,tr
 ,%sが%sをKO！,,,%s KO'd %s!,¡%s noqueó a %s!,%s nocauteou %s!,%s meng-KO %s!,"%s, %s KO!",%s KO了%s！,%s KO了%s！,%s KO %s!,%s a mis KO %s !,%s hat %s besiegt!,%s нокаутировал %s!,"%s, %s'i nakavt etti!"
 ,%sが仲間になった！,,,%s joined your team!,¡%s se unió al equipo!,%s entrou no time!,%s bergabung!,%s 합류!,%s成為夥伴了！,%s成为伙伴了！,%s มาเป็นพวกแล้ว!,%s a rejoint l'équipe !,%s ist jetzt im Team!,%s в команде!,%s takıma katıldı!
 ,%sが場外へ…,,,%s fell off the stage…,%s se cayó…,%s caiu…,%s jatuh…,%s 장외로…,%s掉出場外…,%s掉出场外…,%s ตกเวที…,%s est tombé…,%s ist rausgeflogen…,%s вылетел…,%s düştü…
-,%sが退会。NPCが入ったよ,,,%s quit. An NPC took their seat,%s salió. Entró un NPC,%s saiu. Um NPC entrou,%s keluar. NPC masuk,%s 님이 나갔어요. NPC가 들어왔어요,%s退出了，NPC補上了,%s退出了，NPC补上了,%s ออกไป NPC เข้ามาแทน,%s a quitté. Un PNJ le remplace,%s ist raus. Ein NPC springt ein,%s вышел. Вместо него NPC,%s çıktı. Yerine NPC girdi
+,%sが抜けた。NPCが入ったよ,,,%s quit. An NPC took their seat,%s salió. Entró un NPC,%s saiu. Um NPC entrou,%s keluar. NPC masuk,%s 님이 나갔어요. NPC가 들어왔어요,%s退出了，NPC補上了,%s退出了，NPC补上了,%s ออกไป NPC เข้ามาแทน,%s a quitté. Un PNJ le remplace,%s ist raus. Ein NPC springt ein,%s вышел. Вместо него NPC,%s çıktı. Yerine NPC girdi
 ,%sの進化アバター,,,Evolved avatar for %s,Avatar evolucionado de %s,Avatar evoluído de %s,Avatar evolusi %s,%s의 진화 아바타,%s的進化外觀,%s的进化外观,อวตารวิวัฒน์ของ %s,Avatar évolué de %s,Entwickelter Avatar für %s,Эволюция: %s,%s evrim avatarı
 ,%sを仲間にすると使えます,,,Usable once %s joins you,Se usa cuando %s se una,Usável quando %s entrar no time,Bisa dipakai setelah %s bergabung,%s을(를) 동료로 만들면 사용 가능,%s加入後即可使用,%s加入后即可使用,ใช้ได้เมื่อ %s เข้าร่วม,Utilisable quand %s te rejoint,"Nutzbar, sobald %s dabei ist","Доступно, когда %s присоединится",%s katılınca kullanılır
 ,%sを仲間にすると使えます（先に買ってもOK）,,,Usable once %s joins you (you can buy it first),Se usa cuando %s se una (puedes comprarlo antes),Usável quando %s entrar no time (pode comprar antes),Bisa dipakai setelah %s bergabung (boleh beli dulu),%s을(를) 동료로 만들면 사용 가능 (먼저 사도 OK),%s加入後即可使用（可先購買）,%s加入后即可使用（可先购买）,ใช้ได้เมื่อ %s เข้าร่วม (ซื้อก่อนได้),Utilisable quand %s te rejoint (achat possible avant),"Nutzbar, sobald %s dabei ist (Kauf vorher möglich)","Доступно, когда %s присоединится (можно купить заранее)",%s katılınca kullanılır (önceden alabilirsin)
@@ -676,7 +676,6 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,タイム ドロップ,,,Time Drop,Time Drop,Time Drop,Time Drop,타임 드롭,時針墜擊,时针坠击,ไทม์ดรอป,Time Drop,Time Drop,Падение времени,Time Drop
 ,タイムアップ,,,Time up,¡Tiempo!,Tempo esgotado!,Waktu habis!,타임 업,時間到,时间到,หมดเวลา,Temps écoulé,Zeit um,Время вышло,Süre doldu
 ,タイムベル,,,Timebell,Timebell,Timebell,Timebell,Timebell,Timebell,Timebell,Timebell,Timebell,Timebell,Timebell,Timebell
-,タップで変身,,,Tap to transform,,,,,,,,,,,
 ,タップで次へ ▶,,,Tap to continue ▶,,,,,,,,,,,
 ,タンクの外,,,Outside the Tank,,,,,,,,,,,
 ,ダイヤ,,,Diamonds,Diamantes,Diamantes,Berlian,다이아,鑽石,钻石,เพชร,Diamants,Diamanten,Алмазы,Elmas
@@ -1018,6 +1017,7 @@ Yerini bir NPC alır"
 ,報酬コイン +%d,,,Reward coins +%d,Monedas de premio +%d,Moedas de prêmio +%d,Koin hadiah +%d,보상 코인 +%d,獎勵金幣 +%d,奖励金币 +%d,เหรียญรางวัล +%d,Pièces gagnées +%d,Belohnung +%d Münzen,Награда +%d монет,Ödül jetonu +%d
 ,場外へふっとばせ！,,,Launch them off the stage!,,,,,,,,,,,
 ,変異タイプを選ぶ,,,Choose your mutation,,,,,,,,,,,
+,変身する,,,Transform,Transformarse,Transformar,Berubah,변신하기,變身,变身,แปลงร่าง,Se transformer,Verwandeln,Превратиться,Dönüş
 ,変身中！ 攻撃力2倍,,,Transformed! 2x attack,¡Transformado! Ataque x2,Transformado! Ataque x2,Berubah! Serangan x2,변신 중! 공격력 2배,變身中！攻擊力2倍,变身中！攻击力2倍,แปลงร่าง! โจมตี x2,Transformé ! Attaque x2,Verwandelt! Angriff x2,Превращение! Атака x2,Dönüştün! Saldırı x2
 ,夜のビルの上,,,Night Rooftops,,,,,,,,,,,
 ,夜の忍者屋敷,,,Midnight Ninja Manor,Mansión ninja nocturna,Mansão ninja noturna,Rumah Ninja Malam,밤의 닌자 저택,夜之忍者宅邸,夜之忍者宅邸,คฤหาสน์นินจายามค่ำ,Manoir ninja nocturne,Ninja-Villa bei Nacht,Ночная усадьба ниндзя,Gece Ninja Konağı
@@ -1357,6 +1357,8 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,試合が終わるまで見ていよう,,,Watch until the match ends,Mira hasta que termine la partida,Assista até a partida acabar,Tonton sampai pertandingan selesai,경기가 끝날 때까지 지켜보자,看到比賽結束吧,看到比赛结束吧,ดูจนกว่าการแข่งจะจบ,Regarde jusqu'à la fin du match,"Schau zu, bis das Match endet",Смотри до конца матча,Maç bitene kadar izle
 ,試合に出る,,,Play matches,,,,,,,,,,,
 ,試合はもう終わっているよ,,,The match is already over,La partida ya terminó,A partida já acabou,Pertandingan sudah selesai,이미 끝난 경기예요,比賽已經結束了,比赛已经结束了,การแข่งขันจบไปแล้ว,Le match est déjà fini,Das Match ist schon vorbei,Матч уже закончился,Maç zaten bitti
+,試合をやめる,,,Quit,Salir,Sair,Keluar,나가기,退出,退出,ออก,Quitter,Verlassen,Выйти,Çık
+,試合をやめる？,,,Quit the match?,¿Salir de la partida?,Sair da partida?,Keluar dari pertandingan?,경기에서 나갈까요?,要退出比賽嗎？,要退出比赛吗？,ออกจากการแข่งขัน?,Quitter le match ?,Match verlassen?,Выйти из матча?,Maçtan çıkılsın mı?
 ,試合中,,,In match,En combate,Em partida,Bertanding,경기 중,比賽中,比赛中,กำลังแข่ง,En match,Im Kampf,В бою,Maçta
 ,試合中…,,,In a match…,En partida…,Em partida…,Sedang main…,경기 중…,比賽中…,比赛中…,กำลังแข่ง…,En match…,Im Match…,Идёт матч…,Maçta…
 ,試合中はできないよ,,,Can't do that during a match,,,,,,,,,,,
@@ -1378,11 +1380,9 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,転ぶ前に かけぬける！,,,I'll be gone before I slip!,,,,,,,,,,,
 ,輪が切れた。遠くから太鼓の音がする…,,,The loop is broken. I hear drums in the distance…,,,,,,,,,,,
 ,近づいてきたら はじき飛ばそ～！,,,"If you come close, I'll blast you away~!",,,,,,,,,,,
-,退会する,,,Quit,Salir,Sair,Keluar,나가기,退出,退出,ออก,Quitter,Verlassen,Выйти,Çık
-,退会する？,,,Quit the match?,¿Salir de la partida?,Sair da partida?,Keluar dari pertandingan?,경기에서 나갈까요?,要退出比賽嗎？,要退出比赛吗？,ออกจากการแข่งขัน?,Quitter le match ?,Match verlassen?,Выйти из матча?,Maçtan çıkılsın mı?
 ,送った！,,,Sent!,¡Enviado!,Enviado!,Terkirim!,보냈어요!,已送出！,已发送！,ส่งแล้ว!,Envoyé !,Gesendet!,Отправлено!,Gönderildi!
 ,逆手ひっかき,,,Backhand Scratch,Backhand Scratch,Backhand Scratch,Backhand Scratch,Backhand Scratch,Backhand Scratch,Backhand Scratch,Backhand Scratch,Backhand Scratch,Backhand Scratch,Backhand Scratch,Backhand Scratch
-,途中で退会しました（報酬なし）,,,You quit the match (no rewards),Saliste de la partida (sin recompensas),Você saiu da partida (sem recompensas),Kamu keluar (tanpa hadiah),도중에 나갔어요 (보상 없음),中途退出了（沒有獎勵）,中途退出了（没有奖励）,ออกกลางคัน (ไม่มีรางวัล),Tu as quitté le match (sans récompense),Du hast das Match verlassen (keine Belohnung),Ты вышел из матча (без награды),Maçtan çıktın (ödül yok)
+,途中でやめました（報酬なし）,,,You quit the match (no rewards),Saliste de la partida (sin recompensas),Você saiu da partida (sem recompensas),Kamu keluar (tanpa hadiah),도중에 나갔어요 (보상 없음),中途退出了（沒有獎勵）,中途退出了（没有奖励）,ออกกลางคัน (ไม่มีรางวัล),Tu as quitté le match (sans récompense),Du hast das Match verlassen (keine Belohnung),Ты вышел из матча (без награды),Maçtan çıktın (ödül yok)
 ,通信がうまくいかなかった,,,Connection problem,,,,,,,,,,,
 ,速い相手よ！ よく見て！,,,This one's fast! Watch closely!,,,,,,,,,,,
 ,週のチャレンジ  %d / %d,,,Weekly challenge  %d / %d,Reto semanal  %d / %d,Desafio semanal  %d / %d,Tantangan mingguan  %d / %d,주간 챌린지  %d / %d,每週挑戰  %d / %d,每周挑战  %d / %d,ภารกิจรายสัปดาห์  %d / %d,Défi hebdo  %d / %d,Wochen-Challenge  %d / %d,Испытание недели  %d / %d,Haftalık görev  %d / %d
