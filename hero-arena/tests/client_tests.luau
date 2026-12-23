@@ -2034,6 +2034,17 @@ if cctx then
 		A.nameBox.Text = "x"; task.wait(0.1); assert(not A.found, "typing again clears")
 		A:fill({ owner = false, hit = false, list = { { id = "5", name = "Joe" } }, people = { { id = "6", name = "Ann", show = "An" } } })
 		assert(A.rows == 1 and not A.own.Visible, "admin view")
+		A:fill({ owner = true, hit = false, list = { { id = "5", name = "Joe" } }, gifts = { { id = "8", name = "Kay" }, { id = "6", name = "Ann" } }, people = { { id = "6", name = "Ann", show = "An", gift = true }, { id = "7", name = "Bob", show = "Bo" } } })
+		assert(A.rows == 3 and A.tabs.gift.Visible, "admin tab")
+		A.mode = "gift"; A:fill(A.info)
+		assert(A.rows == 3 and not A.head.Visible, "gift tab " .. A.rows)
+		local asked
+		local call0 = u._call
+		u._call = function(_, _, act, id) asked = act .. id; return { ok = true, info = A.info } end
+		A:_give({ id = "7", name = "Bob" })
+		u._call = call0
+		assert(asked == "gift7", "gift sent " .. tostring(asked))
+		A.mode = "admin"
 		H.AdminSay({ n = "P", m = "hello <b>" }); task.wait(0.1)
 		assert(A.band.Visible and A.bandText.Text == "hello <b>", "band")
 		local FX = __req("AdminFX")

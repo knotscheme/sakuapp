@@ -1,6 +1,7 @@
 --!strict
 -- 管理者：だれが 管理者か（ほぞん・ぜんサーバーに つたえる）と、管理者メニューの はたらき
 --  * 足す・外すは 持ち主だけ。持ち主は 外せない
+--  * 全開放の プレゼントも 持ち主だけ（もらった 人は 管理者には ならない）
 --  * 拡声器の 文字は かならず Roblox の フィルターを とおす
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local DropConfig = require(Shared:WaitForChild("Config"):WaitForChild("DropConfig"))
@@ -9,8 +10,10 @@ local AdminService = {}
 AdminService.__index = AdminService
 
 local OWNER = 11694137373
-local TOPIC, KEY = "HA_Admin", "list"
+local TOPIC, KEY, GIFT = "HA_Admin", "list", "gift"
 AdminService.Max = 20
+AdminService.GiftMax = 200
+AdminService.Fresh = 60 -- 人が 入った とき、これより 古い リストは 読みなおす（秒）
 AdminService.SayMax = 80 -- 文字
 AdminService.Wait = { say = 5, coin = DropConfig.RainWait, dia = DropConfig.RainWait, fire = 12, giant = 40 }
 AdminService.GiantTime = 30
@@ -36,6 +39,7 @@ function AdminService.new(deps: any)
 		return game:GetService("Players"):GetNameFromUserIdAsync(id)
 	end
 	self.list = {} :: { [string]: string } -- UserId → なまえ
+	self.gifts = {} :: { [string]: string } -- 全開放を もらった 人
 	self.last = {} :: { [string]: number }
 	self.hit = false -- 攻撃すると コインが おちる
 	self.act = {} :: any -- coin・dia・giant（サーバーの ほうで 入れる）
@@ -51,7 +55,11 @@ function AdminService:is(id: number): boolean
 	return self:isOwner(id) or self.list[tostring(id)] ~= nil
 end
 
-function AdminService:_set(raw: any)
+function AdminService:gifted(id: number): boolean
+	return self.gifts[tostring(id)] ~= nil
+end
+
+function AdminService:_set(raw: any, key: string?)
 	local out = {}
 	if typeof(raw) == "table" then
 		for k, v in raw do
@@ -60,20 +68,36 @@ function AdminService:_set(raw: any)
 			end
 		end
 	end
-	self.list = out
+	if key == GIFT then
+		self.gifts = out
+	else
+		self.list = out
+	end
 	if self.onChange then
 		self.onChange()
 	end
 end
 
 function AdminService:load(): boolean
-	local ok, raw = pcall(function()
-		return self.store:GetAsync(KEY)
-	end)
-	if ok then
-		self:_set(raw)
+	self.loadedAt = self.clock()
+	local good = true
+	for _, key in { KEY, GIFT } do
+		local ok, raw = pcall(function()
+			return self.store:GetAsync(key)
+		end)
+		if ok then
+			self:_set(raw, key)
+		end
+		good = good and ok
 	end
-	return ok
+	return good
+end
+
+-- 人が 入った とき：おしらせを 取りこぼした サーバーでも とどく ように
+function AdminService:refresh()
+	if self.clock() - (self.loadedAt or -1e9) >= AdminService.Fresh then
+		self:load()
+	end
 end
 
 -- はじめ：読みこみ（だめなら くりかえす）と、ほかの サーバーからの おしらせ
@@ -114,34 +138,41 @@ function AdminService:_send(d: any): boolean
 end
 
 function AdminService:info(plr: any): any
-	local list, people = {}, {}
-	for id, name in self.list do
-		table.insert(list, { id = id, name = name })
+	local people = {}
+	local function sorted(t: { [string]: string }): { any }
+		local out = {}
+		for id, name in t do
+			table.insert(out, { id = id, name = name })
+		end
+		table.sort(out, function(a, b)
+			return a.name < b.name
+		end)
+		return out
 	end
-	table.sort(list, function(a, b)
-		return a.name < b.name
-	end)
+	local owner = self:isOwner(plr.UserId)
 	for _, p in self.players() do
 		if not self:is(p.UserId) then
-			table.insert(people, { id = tostring(p.UserId), name = p.Name, show = p.DisplayName })
+			table.insert(people, { id = tostring(p.UserId), name = p.Name, show = p.DisplayName, gift = owner and self:gifted(p.UserId) or nil })
 		end
 	end
-	return { owner = self:isOwner(plr.UserId), list = list, people = people, hit = self.hit }
+	return { owner = owner, list = sorted(self.list), gifts = owner and sorted(self.gifts) or {}, people = people, hit = self.hit }
 end
 
 -- 書きかえて ほぞん。足す＝name、外す＝nil
-function AdminService:_edit(id: string, name: string?): (boolean, string?)
+function AdminService:_edit(id: string, name: string?, key: string?): (boolean, string?)
+	local at = key or KEY
+	local max = at == GIFT and AdminService.GiftMax or AdminService.Max
 	local why, new = nil, nil
 	local ok = pcall(function()
-		self.store:UpdateAsync(KEY, function(old: any)
+		self.store:UpdateAsync(at, function(old: any)
 			local t: any = typeof(old) == "table" and table.clone(old) or {}
 			local n = 0
 			for _ in t do
 				n += 1
 			end
 			why = nil
-			if name and not t[id] and n >= AdminService.Max then
-				why = "FULL_ADMIN"
+			if name and not t[id] and n >= max then
+				why = at == GIFT and "FULL_GIFT" or "FULL_ADMIN"
 				return nil
 			end
 			t[id] = name
@@ -152,7 +183,7 @@ function AdminService:_edit(id: string, name: string?): (boolean, string?)
 	if not ok or why then
 		return false, why or "SAVE_FAIL"
 	end
-	self:_set(new)
+	self:_set(new, at)
 	self:_send({ t = "list" })
 	return true, nil
 end
@@ -167,11 +198,12 @@ function AdminService:run(plr: any, act: string, a: string?, all: boolean?): any
 	end
 	if act == "info" then
 		return info()
-	elseif act == "find" or act == "add" or act == "del" then
+	elseif act == "find" or act == "add" or act == "del" or act == "findg" or act == "gift" or act == "ungift" then
 		if not self:isOwner(plr.UserId) then
 			return { ok = false, err = "NOT_OWNER" }
 		end
-		if act == "find" then
+		local gift = act == "findg" or act == "gift" or act == "ungift"
+		if act == "find" or act == "findg" then
 			local name = string.gsub(a or "", "[%s@]", "")
 			if #name < 3 or #name > 20 then
 				return { ok = false, err = "NO_USER" }
@@ -179,8 +211,8 @@ function AdminService:run(plr: any, act: string, a: string?, all: boolean?): any
 			local ok, id = pcall(self.idOf, name)
 			if not ok or typeof(id) ~= "number" then
 				return { ok = false, err = "NO_USER" }
-			elseif self:is(id) then
-				return { ok = false, err = "ALREADY" }
+			elseif self:is(id) or gift and self:gifted(id) then
+				return { ok = false, err = gift and "ALREADY_ALL" or "ALREADY" }
 			end
 			local ok2, real = pcall(self.nameOf, id)
 			return { ok = true, found = { id = tostring(id), name = ok2 and real or name } }
@@ -190,14 +222,14 @@ function AdminService:run(plr: any, act: string, a: string?, all: boolean?): any
 			return { ok = false, err = "NO_USER" }
 		end
 		local name = nil
-		if act == "add" then
+		if act == "add" or act == "gift" then
 			local ok, real = pcall(self.nameOf, id)
 			if not ok then
 				return { ok = false, err = "NO_USER" }
 			end
 			name = real
 		end
-		local ok, err = self:_edit(string.format("%d", id), name)
+		local ok, err = self:_edit(string.format("%d", id), name, gift and GIFT or nil)
 		if not ok then
 			return { ok = false, err = err }
 		end

@@ -92,6 +92,8 @@ Pulls are counted separately for each gacha."
 ,8時59分,,,8:59,,,,,,,,,,,
 ,9時15分,,,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine
 ,9時の鐘が鳴った。町の朝が、やっと始まる。,,,The bell strikes nine. The town's morning can finally begin.,,,,,,,,,,,
+,@%sにプレゼント,,,Gift to @%s,Gift to @%s,Gift to @%s,Gift to @%s,@%s에게 선물,贈送給 @%s,赠送给 @%s,ให้ @%s,Gift to @%s,Gift to @%s,Подарить @%s,Gift to @%s
+,@%sに全開放をプレゼントしたよ,,,Unlocked everything for @%s,Unlocked everything for @%s,Unlocked everything for @%s,Unlocked everything for @%s,@%s에게 전체 해금을 선물했어요,已為 @%s 解鎖全部,已为 @%s 解锁全部,ปลดล็อกทั้งหมดให้ @%s แล้ว,Unlocked everything for @%s,Unlocked everything for @%s,Всё открыто для @%s,Unlocked everything for @%s
 ,@%sを管理者にしたよ,,,@%s is now an admin,@%s is now an admin,@%s is now an admin,@%s is now an admin,@%s 님이 관리자가 됐어요,@%s已成為管理員,@%s已成为管理员,@%s เป็นแอดมินแล้ว,@%s is now an admin,@%s is now an admin,@%s теперь админ,@%s is now an admin
 ,@%sを追加,,,Add @%s,Add @%s,Add @%s,Add @%s,@%s 추가,新增@%s,添加@%s,เพิ่ม @%s,Add @%s,Add @%s,Добавить @%s,Add @%s
 ,A / D / W / S をトンと短く押して…,,,Tap A / D / W / S quickly…,Toca A / D / W / S rápido…,Toque A / D / W / S rápido…,Ketuk A / D / W / S sebentar…,A / D / W / S를 짧게 톡 누르고…,輕點 A / D / W / S…,轻点 A / D / W / S…,แตะ A / D / W / S สั้นๆ…,Appuie vite sur A / D / W / S…,Tippe kurz A / D / W / S…,Коротко нажми A / D / W / S…,A / D / W / S'ye kısa bas…
@@ -546,6 +548,7 @@ Lobiye dönersin"
 ,そのコードは使えないよ,,,That code doesn't work,,,,,,,,,,,
 ,そのステージはないよ,,,That stage doesn't exist,,,,,,,,,,,
 ,そのチームはいっぱいです,,,That team is full,Ese equipo está lleno,Esse time está cheio,Tim itu penuh,그 팀은 가득 찼어요,該隊已滿,该队已满,ทีมนั้นเต็มแล้ว,Cette équipe est complète,Das Team ist voll,Команда заполнена,O takım dolu
+,その人は、もう全開放されているよ,,,They already have everything,They already have everything,They already have everything,They already have everything,이미 전체 해금된 사람이에요,對方已全部解鎖,对方已全部解锁,ปลดล็อกทั้งหมดแล้ว,They already have everything,They already have everything,У игрока уже всё открыто,They already have everything
 ,その人は、もう管理者だよ,,,Already an admin,Already an admin,Already an admin,Already an admin,이미 관리자예요,這個人已經是管理員,这个人已经是管理员,เป็นแอดมินอยู่แล้ว,Already an admin,Already an admin,Уже админ,Already an admin
 ,その人は今、試合中だよ,,,That player is in a match,Ese jugador está en un combate,Esse jogador está em uma partida,Pemain itu sedang bertanding,그 사람은 지금 경기 중이에요,那個人正在比賽,那个人正在比赛,คนนั้นกำลังแข่งอยู่,Ce joueur est en match,Der Spieler ist im Kampf,Этот игрок в бою,O oyuncu şu an maçta
 ,その力は だれのものでもない！,,,That power belongs to no one!,,,,,,,,,,,
@@ -1107,6 +1110,10 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,プラント編,,,Plant Chapter,,,,,,,,,,,
 ,プリズム,,,Prism,Prism,Prism,Prism,Prism,Prism,Prism,Prism,Prism,Prism,Prism,Prism
 ,プレイ,,,Play,Jugar,Jogar,Main,플레이,開始遊戲,开始游戏,เล่น,Jouer,Spielen,Играть,Oyna
+,プレゼント,,,Gift,Gift,Gift,Gift,선물,贈送,赠送,ให้ของขวัญ,Gift,Gift,Подарок,Gift
+,プレゼントする人のユーザー名,,,Username to gift,Username to gift,Username to gift,Username to gift,선물할 사람의 사용자 이름,要贈送的使用者名稱,要赠送的用户名,ชื่อผู้ใช้ที่จะให้,Username to gift,Username to gift,Имя пользователя для подарка,Username to gift
+,プレゼントは200人までだよ,,,Up to 200 gifts,Up to 200 gifts,Up to 200 gifts,Up to 200 gifts,선물은 200명까지예요,最多贈送200人,最多赠送200人,ให้ได้สูงสุด 200 คน,Up to 200 gifts,Up to 200 gifts,Не больше 200 подарков,Up to 200 gifts
+,プレゼント！ 全キャラと全アバターが使えるようになったよ,,,A gift! All characters and avatars are unlocked,A gift! All characters and avatars are unlocked,A gift! All characters and avatars are unlocked,A gift! All characters and avatars are unlocked,선물! 모든 캐릭터와 아바타가 해금됐어요,禮物！所有角色和造型都已解鎖,礼物！所有角色和造型都已解锁,ของขวัญ! ปลดล็อกตัวละครและอวตารทั้งหมดแล้ว,A gift! All characters and avatars are unlocked,A gift! All characters and avatars are unlocked,Подарок! Все герои и облики открыты,A gift! All characters and avatars are unlocked
 ,ベスト,,,Best,Récord,Recorde,Terbaik,최고,最佳,最佳,ดีที่สุด,Record,Bestwert,Рекорд,En iyi
 ,ベスト更新！,,,New best!,¡Nuevo récord!,Novo recorde!,Rekor baru!,최고 기록 갱신!,刷新最佳！,刷新最佳！,ทำสถิติใหม่!,Nouveau record !,Neuer Bestwert!,Новый рекорд!,Yeni rekor!
 ,ベスト評価：%s,,,Best grade: %s,Mejor nota: %s,Melhor nota: %s,Nilai terbaik: %s,최고 평가: %s,最佳評價：%s,最佳评价：%s,คะแนนดีที่สุด: %s,Meilleure note : %s,Beste Note: %s,Лучшая оценка: %s,En iyi not: %s
@@ -1198,6 +1205,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ランク BP %d,,,Rank BP %d,BP de rango %d,BP de rank %d,BP peringkat %d,랭크 BP %d,段位 BP %d,段位 BP %d,BP แรงก์ %d,BP de rang %d,Rang-BP %d,BP ранга %d,Sıralama BP %d
 ,ランク BP +%d,,,Rank BP +%d,BP de rango +%d,BP de rank +%d,BP peringkat +%d,랭크 BP +%d,段位 BP +%d,段位 BP +%d,BP แรงก์ +%d,BP de rang +%d,Rang-BP +%d,BP ранга +%d,Sıralama BP +%d
 ,ランダム,,,Random,,,,,,,,,,,
+,リストから外したよ。もう開いた分は残るよ,,,Removed. Unlocked items stay,Removed. Unlocked items stay,Removed. Unlocked items stay,Removed. Unlocked items stay,목록에서 뺐어요. 이미 해금된 것은 남아요,已移出名單，已解鎖的會保留,已移出名单，已解锁的会保留,นำออกแล้ว ของที่ปลดล็อกยังอยู่,Removed. Unlocked items stay,Removed. Unlocked items stay,Убрано. Открытое останется,Removed. Unlocked items stay
 ,リリス,,,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith,Lilith
 ,リワインド,,,Rewind,Rewind,Rewind,Rewind,리와인드,時間回溯,时间回溯,รีไวนด์,Rewind,Rewind,Перемотка,Rewind
 ,レア,,,Rare,Raro,Raro,Langka,레어,稀有,稀有,หายาก,Rare,Selten,Редкий,Nadir
@@ -1314,6 +1322,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,入る,,,Join,Entrar,Entrar,Masuk,입장,進入,进入,เข้า,Rejoindre,Beitreten,Войти,Katıl
 ,入室ずみ,,,In your room,En tu sala,Na sua sala,Di ruanganmu,입장함,已進房,已进房,อยู่ในห้องแล้ว,Dans ta salle,In deinem Raum,В вашей комнате,Odanda
 ,全サーバー,,,All servers,All servers,All servers,All servers,모든 서버,所有伺服器,所有服务器,ทุกเซิร์ฟเวอร์,All servers,All servers,Все серверы,All servers
+,全開放をプレゼント,,,Gift everything,Gift everything,Gift everything,Gift everything,전체 해금 선물,贈送全部解鎖,赠送全部解锁,ให้ปลดล็อกทั้งหมด,Gift everything,Gift everything,Подарить всё,Gift everything
 ,冷たい風…上に氷の部屋があるみたい。,,,A cold breeze… there must be an ice room above.,,,,,,,,,,,
 ,冷たい風がふいてくる…冷とう室だ。,,,A cold wind is blowing… it's the freezer room.,,,,,,,,,,,
 ,冷たい風ね。わたしの空で何をしているの？,,,What a chilly wind. What are you doing in my sky?,,,,,,,,,,,

@@ -871,22 +871,38 @@ refreshStats = function(plr: Player)
 end
 
 -- 管理者（ゲームの 持ち主）は ミュータントと 進化アバターを ぜんぶ つかえる
-local function unlockAll(prof: any)
+-- あたらしく 開いた ものが あれば true
+local function unlockAll(prof: any): boolean
+	local new = false
+	local function open(t: any, id: string)
+		if not t[id] then
+			t[id] = true
+			new = true
+		end
+	end
 	for _, j in JobConfig.List do
-		prof.OwnedJobs[j.Id] = true
+		open(prof.OwnedJobs, j.Id)
 	end
 	for _, e in EvoConfig.List do
 		if Mutation.hasEvo(e.Id) then
-			prof.OwnedEvo[e.Id] = true
+			open(prof.OwnedEvo, e.Id)
 		end
 	end
 	for _, sk in EvoConfig.Skins do
-		prof.Skins[sk.Id] = true
+		open(prof.Skins, sk.Id)
 	end
+	return new
 end
 
 -- 管理者の しるし・メニュー・ぜんぶ 解放を つける／はずす（解放した ものは 外しても のこる）
 local function syncAdmin(plr: Player)
+	-- 全開放の プレゼント（持ち主が えらんだ 人。管理者には ならない）
+	local gp = admins:gifted(plr.UserId) and data:get(plr)
+	if gp and unlockAll(gp) then
+		data:markDirty(plr)
+		net:fire(plr, "ProfileChanged", { OwnedJobs = gp.OwnedJobs, OwnedEvo = gp.OwnedEvo, EvoOn = gp.EvoOn, Skins = gp.Skins, SkinOn = gp.SkinOn })
+		net:fire(plr, "Notice", { fmt = "プレゼント！ 全キャラと全アバターが使えるようになったよ", args = {}, icon = "gift" })
+	end
 	local on = isAdmin(plr) or nil
 	if plr:GetAttribute("HA_Admin") == on then
 		return
@@ -929,6 +945,9 @@ local function onPlayerAdded(plr: Player)
 	if plr.Character then
 		task.spawn(setupCharacter, plr, plr.Character)
 	end
+	task.spawn(function()
+		admins:refresh()
+	end)
 	local sess = data:load(plr)
 	if not sess or not plr.Parent then
 		return
@@ -962,6 +981,7 @@ local function onPlayerAdded(plr: Player)
 	plr:SetAttribute("HA_Num", prof.Number)
 	applyLook(plr)
 	net:fire(plr, "ProfileChanged", profileView(prof))
+	task.spawn(syncAdmin, plr) -- 全開放の プレゼントが とどいて いれば わたす
 	task.spawn(settleWeek, plr)
 	if seasonReward then
 		local sid = tostring(seasonReward.season)
@@ -1600,9 +1620,8 @@ net:on("SetMusic", function(plr, on: boolean)
 	return { ok = p ~= nil }
 end)
 
--- ひみつの コード（サーバーだけが 知っている）。ALL_JOBS = ミュータントと アバター（進化・シーズン限定）を ぜんぶ かいほう
+-- ひみつの コード（サーバーだけが 知っている）。全開放は 管理者メニューの プレゼントで わたす
 local CODES: { [string]: string } = {
-	["MUTANT-ALL-OPEN"] = "ALL_JOBS",
 	["OSHOGATSU"] = "EVENT", -- 持ち主だけ：お正月と 週末の 見た目を ためす（もらえる ものは ない）
 	["HAJIMETE"] = "GUIDE", -- 持ち主だけ：はじめての 人の ながれを もう一度 ためす
 }
@@ -1619,12 +1638,6 @@ local function redeem(plr: Player, code: string): any
 		return { ok = true, kind = kind }
 	end
 	if kind == "EVENT" and (isAdmin(plr)) then
-		return { ok = true, kind = kind }
-	end
-	if kind == "ALL_JOBS" then
-		unlockAll(p)
-		data:markDirty(plr)
-		net:fire(plr, "ProfileChanged", { Coins = p.Coins, OwnedJobs = p.OwnedJobs, Story = p.Story, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn, Skins = p.Skins, SkinOn = p.SkinOn })
 		return { ok = true, kind = kind }
 	end
 	return { ok = false, err = "BAD_CODE" }

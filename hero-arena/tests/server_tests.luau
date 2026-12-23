@@ -1922,12 +1922,13 @@ do
 	local DS = require(Services.DropService)
 	local DC = require(Shared.Config.DropConfig)
 	local saved, sent, fired, fail = { ["55"] = "Old" }, {}, {}, false
+	local gifts: any = nil
 	local t = 0
 	local O, A, X = { UserId = 11694137373, Name = "Parefy2", DisplayName = "P" }, { UserId = 55, Name = "Old", DisplayName = "O" }, { UserId = 77, Name = "Joe", DisplayName = "J" }
 	local fnet = { fireAll = function(_, n, d) table.insert(fired, { n, d }) end, fire = function(_, _, n) table.insert(fired, { n }) end }
 	local function make(job)
 		return AS.new({ net = fnet, jobId = job, clock = function() return t end, players = function() return { O, A, X } end,
-			store = { GetAsync = function() return saved end, UpdateAsync = function(_, _, fn) if fail then error("x") end local r = fn(saved) if r then saved = r end return r end },
+			store = { GetAsync = function(_, k) if k == "gift" then return gifts end return saved end, UpdateAsync = function(_, k, fn) if fail then error("x") end if k == "gift" then local g = fn(gifts) if g then gifts = g end return g end local r = fn(saved) if r then saved = r end return r end },
 			msg = { PublishAsync = function(_, _, d) table.insert(sent, d) end },
 			filter = function(_, s) return (string.gsub(s, "bad", "###")) end,
 			idOf = function(n) if n == "Joe" then return 77 end error("none") end, nameOf = function(id) return id == 77 and "Joe" or "Old" end })
@@ -1946,6 +1947,25 @@ do
 	b:_heard(sent[#sent])
 	check("admin other server", b:is(77))
 	check("admin del", a:run(O, "del", "77").ok and not a:is(77) and saved["77"] == nil and a:run(O, "del", tostring(O.UserId)).err == "NO_USER" and a:run(O, "add", "x").err == "NO_USER")
+	-- 全開放の プレゼント：持ち主だけ・管理者には ならない・ほかの サーバーにも とどく
+	check("gift only owner", a:run(A, "gift", "77").err == "NOT_OWNER" and a:run(A, "findg", "Joe").err == "NOT_OWNER" and a:run(A, "ungift", "77").err == "NOT_OWNER" and a:run(X, "gift", "77").err == "NOT_ADMIN" and not a:gifted(77))
+	fail = true
+	check("gift save fail", a:run(O, "gift", "77").err == "SAVE_FAIL" and not a:gifted(77))
+	fail = false
+	local changed = 0
+	b.onChange = function() changed += 1 end
+	check("gift find", a:run(O, "findg", "Joe").found.id == "77")
+	local g = a:run(O, "gift", "77")
+	check("gift given", g.ok and a:gifted(77) and not a:is(77) and gifts["77"] == "Joe" and saved["77"] == nil and #g.info.gifts == 1 and g.info.people[1].gift == true and a:is(55))
+	check("gift twice", a:run(O, "findg", "Joe").err == "ALREADY_ALL")
+	check("gift list hidden from admins", #a:run(A, "info").info.gifts == 0 and a:run(A, "info").info.people[1].gift == nil)
+	b:refresh()
+	check("refresh waits", not b:gifted(77))
+	t += AS.Fresh + 1
+	b:refresh()
+	check("gift reaches a server that missed the message", b:gifted(77) and changed > 0 and b:is(55))
+	check("gift removed", a:run(O, "ungift", "77").ok and not a:gifted(77))
+	t = 0
 	table.clear(fired); table.clear(sent)
 	check("say filtered", a:run(A, "say", "  hi bad\n ").ok and fired[1][1] == "AdminSay" and fired[1][2].m == "hi ###" and #sent == 0, fired[1] and fired[1][2].m)
 	check("say wait", a:run(A, "say", "x").err == "WAIT")

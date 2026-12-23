@@ -16,6 +16,8 @@ local ERR = {
 	NOT_OWNER = "管理者を変えられるのは、ゲームの持ち主だけだよ",
 	NO_USER = "その名前の人が見つからないよ",
 	ALREADY = "その人は、もう管理者だよ",
+	ALREADY_ALL = "その人は、もう全開放されているよ",
+	FULL_GIFT = "プレゼントは200人までだよ",
 	FULL_ADMIN = "管理者は20人までだよ",
 	SAVE_FAIL = "保存できなかった。もう一度試してね",
 	BAD_TEXT = "文字は1〜80文字で入れてね",
@@ -83,6 +85,19 @@ function AdminUI.new(ui: any)
 	-- 管理者の 追加・外す
 	local head = label(body, { Size = UDim2.new(1, -8, 0, 26), Position = UDim2.fromOffset(4, 196), Text = "管理者", TextColor3 = YELLOW, TextXAlignment = LEFT, ZIndex = 43 })
 	new("UIStroke", { Thickness = 2, Color = INK }, head)
+	self.head = head
+	-- 持ち主だけ：下の らんを「管理者」と「全開放をプレゼント」で きりかえる
+	self.mode, self.tabs = "admin", {}
+	for i, t in { { "admin", "管理者" }, { "gift", "全開放をプレゼント" } } do
+		local b = Style.roundButton(body, t[2], GREY, { Size = UDim2.fromOffset(i == 1 and 150 or 250, 32), Position = UDim2.fromOffset(i == 1 and 4 or 162, 192), ZIndex = 43 })
+		b.Activated:Connect(function()
+			ui.ctx.fx:play("click")
+			self.mode = t[1]
+			self.nameBox.Text = ""
+			self:fill(self.info)
+		end)
+		self.tabs[t[1]] = b
+	end
 	local own = new("Frame", { Size = UDim2.new(1, 0, 0, 48), Position = UDim2.fromOffset(0, 226), BackgroundTransparency = 1, ZIndex = 42 }, body)
 	self.own = own
 	local nb = input(own, "追加する人のユーザー名", { Size = UDim2.new(1, -230, 0, 46), Position = UDim2.fromOffset(4, 0) })
@@ -98,11 +113,9 @@ function AdminUI.new(ui: any)
 		if self.found then
 			local who = self.found
 			nb.Text = ""
-			if self:_do("add", who.id) then
-				ui:notice(Lang.f("@%sを管理者にしたよ", who.name), Art.UI.ic.check)
-			end
+			self:_give(who)
 		elseif nb.Text ~= "" then
-			local res = self:_do("find", string.sub(nb.Text, 1, 60))
+			local res = self:_do(self.mode == "gift" and "findg" or "find", string.sub(nb.Text, 1, 60))
 			if res then
 				self:_found(res.found)
 			end
@@ -123,9 +136,17 @@ function AdminUI:_scope()
 end
 
 -- みつけた 人を いちど 見せて から 足す（まちがい ぼうし）
+-- いまの らんに 足す：管理者 か 全開放の プレゼント
+function AdminUI:_give(who: any)
+	local gift = self.mode == "gift"
+	if self:_do(gift and "gift" or "add", who.id) then
+		self.ui:notice(Lang.f(gift and "@%sに全開放をプレゼントしたよ" or "@%sを管理者にしたよ", who.name), Art.UI.ic.check)
+	end
+end
+
 function AdminUI:_found(who: any)
 	self.found = who
-	self.addBtn.Text = who and Lang.f("@%sを追加", who.name) or "さがす"
+	self.addBtn.Text = who and Lang.f(self.mode == "gift" and "@%sにプレゼント" or "@%sを追加", who.name) or "さがす"
 	self.addBtn.BackgroundColor3 = who and rgb(230, 150, 30) or GREEN
 end
 
@@ -151,7 +172,15 @@ function AdminUI:fill(info: any)
 	local h = self.btns.hit
 	h.Text = info.hit and "攻撃でコイン ON" or "攻撃でコイン OFF"
 	h.BackgroundColor3 = info.hit and GREEN or GREY
+	self.info = info
 	self.own.Visible = info.owner
+	self.head.Visible = not info.owner
+	local gift = info.owner and self.mode == "gift"
+	for k, b in self.tabs do
+		b.Visible = info.owner
+		b.BackgroundColor3 = k == self.mode and PURPLE or GREY
+	end
+	self.nameBox.PlaceholderText = gift and "プレゼントする人のユーザー名" or "追加する人のユーザー名"
 	for _, c in self.list:GetChildren() do
 		if c:IsA("Frame") then
 			c:Destroy()
@@ -184,17 +213,21 @@ function AdminUI:fill(info: any)
 			end)
 		end
 	end
-	for _, a in info.list do
+	for _, a in gift and info.gifts or info.list do
 		row("@" .. a.name, info.owner and "外す" or nil, RED, function()
-			self:_do("del", a.id)
+			if self:_do(gift and "ungift" or "del", a.id) and gift then
+				self.ui:notice("リストから外したよ。もう開いた分は残るよ", Art.UI.ic.check)
+			end
 		end)
 	end
 	-- 持ち主には、いま いる 人も ならべる（なまえを うたずに 足せる）
 	if info.owner then
 		for _, p in info.people do
-			row(p.show .. " (@" .. p.name .. ")", "追加", GREEN, function()
-				self:_do("add", p.id)
-			end)
+			if not (gift and p.gift) then
+				row(p.show .. " (@" .. p.name .. ")", gift and "プレゼント" or "追加", GREEN, function()
+					self:_give(p)
+				end)
+			end
 		end
 	end
 	self.rows = n

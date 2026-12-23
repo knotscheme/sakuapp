@@ -96,11 +96,18 @@ do
 	table.clear(prof.OwnedEvo); table.clear(prof.Skins); table.clear(prof.OwnedJobs)
 	local bad = redeem(P, "NOPE")
 	local none = next(prof.OwnedEvo) == nil
-	local res = redeem(P, " mutant-all-open ")
+	local old = redeem(P, " mutant-all-open ") -- やめた コードは もう きかない
+	local shut = not old.ok and next(prof.OwnedEvo) == nil
+	local uid = tostring(P.UserId)
+	admins.gifts[uid] = "P"
+	if typeof(P) == "table" and not rawget(P, "GetAttribute") then P.GetAttribute = function() return nil end end
+	syncAdmin(P)
+	admins.gifts[uid] = nil
+	local res = { ok = shut }
 	local n, nj = 0, 0
 	for _ in prof.OwnedEvo do n += 1 end
 	for _ in prof.OwnedJobs do nj += 1 end
-	log((not bad.ok and none and res.ok and n == 13 and nj == 13 and prof.Skins.moon and prof.Skins.moong) and "code opens all good" or "FAIL code opens all", n, nj)
+	log((not bad.ok and none and res.ok and n == 13 and nj == 13 and prof.Skins.moon and prof.Skins.moong) and "gift opens all good" or "FAIL gift opens all", n, nj)
 	-- 練習部屋：タイプも 見た目も その場で かわる（へんしん中は へんしんの まま）
 	do
 		local arena, max = f.arena, f.powerUntil

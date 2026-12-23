@@ -462,7 +462,11 @@ ui:closeAll()
 ui:setMode("lobby")
 ui:open(ui.admin.win)
 ui.admin:fill({ owner = true, hit = true, list = { { id = "5", name = "sakura_dev" } }, people = { { id = "6", name = "Mio2020", show = "Mio" } } })
+--@admingift
+ui.admin.mode = "gift"
+ui.admin:fill({ owner = true, hit = false, list = {}, gifts = { { id = "5", name = "sakura_dev" } }, people = { { id = "6", name = "Mio2020", show = "Mio" } } })
 --@adminsay
+ui.admin.mode = "admin"
 ui:closeAll()
 ui:setMode("lobby")
 ui.admin:say({ n = "Parefy2", m = "今からロビーでダイヤの雨を降らせます！みんな集まれ！" })

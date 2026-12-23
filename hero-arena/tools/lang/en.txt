@@ -1710,3 +1710,12 @@ A / D … 移動\nSpace … ジャンプ（空中でもう1回）\nJ / 左クリ
 ダメージは小さめ。転んだすきにスマッシュを決めよう！ || Low damage. Land a smash while they are down!
 A / D / W / S をトンと短く押して… || Tap A / D / W / S quickly…
 S を押しながら J / K … しゃがんで足元をねらう || Hold S + J / K … crouch and hit the feet
+全開放をプレゼント || Gift everything
+プレゼント || Gift
+プレゼントする人のユーザー名 || Username to gift
+@%sにプレゼント || Gift to @%s
+@%sに全開放をプレゼントしたよ || Unlocked everything for @%s
+その人は、もう全開放されているよ || They already have everything
+プレゼントは200人までだよ || Up to 200 gifts
+リストから外したよ。もう開いた分は残るよ || Removed. Unlocked items stay
+プレゼント！ 全キャラと全アバターが使えるようになったよ || A gift! All characters and avatars are unlocked
