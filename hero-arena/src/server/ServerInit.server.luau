@@ -9,6 +9,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local StoryConfig = require(Shared:WaitForChild("Config"):WaitForChild("StoryConfig"))
 local DiffConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiffConfig"))
+local MissionConfig = require(Shared:WaitForChild("Config"):WaitForChild("MissionConfig"))
 local QuestConfig = require(Shared:WaitForChild("Config"):WaitForChild("QuestConfig"))
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
 local StageConfig = require(Shared:WaitForChild("Config"):WaitForChild("StageConfig"))
@@ -424,7 +425,8 @@ local function setupCharacter(plr: Player, char: Model)
 end
 
 local function profileView(p: any)
-	return { Coins = p.Coins, Diamonds = p.Diamonds, Daily = p.Daily, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn }
+	MissionConfig.roll(p, os.time())
+	return { Mission = p.Mission, Coins = p.Coins, Diamonds = p.Diamonds, Daily = p.Daily, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn }
 end
 
 -- ゲームパス：買ったら すぐ、もっている人は 入ったときに 見た目を わたす
@@ -711,6 +713,32 @@ net:on("ClaimQuest", function(plr, id: string)
 	p.Coins += q.Reward
 	data:markDirty(plr)
 	return { ok = true, reward = q.Reward, profile = profileView(p) }
+end)
+
+-- ログインボーナス・今日のミッション
+net:on("ClaimDaily", function(plr, id: string)
+	local p = data:get(plr)
+	if not p then
+		return { ok = false, err = "LOADING" }
+	end
+	local got, why = MissionConfig.claim(p, id, os.time())
+	if not got then
+		return { ok = false, err = why }
+	end
+	data:markDirty(plr)
+	return { ok = true, reward = got, profile = profileView(p) }
+end)
+-- 遊んで いる あいだに 0時を すぎたら、新しい ミッションを しらせる
+task.spawn(function()
+	while true do
+		task.wait(15)
+		for _, plr in Players:GetPlayers() do
+			local p = data:get(plr)
+			if p and MissionConfig.roll(p, os.time()) then
+				net:fire(plr, "ProfileChanged", { Mission = p.Mission })
+			end
+		end
+	end
 end)
 
 ----------------------------------------------------------------- ストーリー

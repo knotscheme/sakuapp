@@ -109,6 +109,7 @@ local function applyProfile(p: any)
 		ui:setStory(p.Story, p.StoryHard, p.StoryVH)
 	end
 	ui:refreshQuests()
+	ui.daily:refresh()
 	if typeof(prof.Stats) == "table" then
 		ui:setNewbie((tonumber(prof.Stats.Matches) or 0) == 0)
 	end
@@ -210,6 +211,16 @@ function ctx:claimQuest(id: string)
 		ui:notice(Lang.f("報酬コイン +%d", res.reward or 0), Art.UI.ic.gift)
 		ctx.fx:play("cheer", 1.2, 0.6)
 	end
+end
+
+function ctx:claimDaily(id: string)
+	local res = call("ClaimDaily", id)
+	if res.ok then
+		applyProfile(res.profile)
+		ui:notice(Lang.f("報酬コイン +%d", res.reward or 0), Art.UI.ic.gift)
+		ctx.fx:play("cheer", 1.2, 0.6)
+	end
+	return res
 end
 
 -- ちょうはつ・スタンプ

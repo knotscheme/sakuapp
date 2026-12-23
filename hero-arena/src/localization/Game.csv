@@ -6,6 +6,7 @@ Key,Source,Context,Example,en,es,pt,id,ko,zh-tw,zh-cn,th,fr,de,ru,tr
 ,%d人まで いっしょに（1人でもOK）,,,Up to %d players (solo OK),Hasta %d jugadores (solo también),Até %d jogadores (solo também),Hingga %d pemain (solo juga bisa),최대 %d명 (혼자도 OK),最多%d人（單人也可以）,最多%d人（单人也可以）,สูงสุด %d คน (เล่นคนเดียวได้),Jusqu'à %d joueurs (solo OK),Bis zu %d Spieler (solo OK),До %d игроков (можно соло),En fazla %d oyuncu (tek başına da olur)
 ,%d分 ・ コインかせぎ,,,%d min · Coin rush,%d min · Monedas,%d min · Moedas,%d mnt · Kumpul koin,%d분 · 코인 모으기,%d分・賺金幣,%d分・赚金币,%d นาที · เก็บเหรียญ,%d min · Pièces,%d Min · Münzen,%d мин · Монеты,%d dk · Jeton topla
 ,%d分間 スライムをたおしまくる！,,,Defeat slimes for %d minutes!,¡Derrota slimes durante %d minutos!,Derrote slimes por %d minutos!,Kalahkan slime selama %d menit!,%d분 동안 슬라임을 마구 쓰러뜨려라!,%d分鐘內狂打史萊姆！,%d分钟内狂打史莱姆！,ปราบสไลม์ให้เพียบใน %d นาที!,Bats des slimes pendant %d minutes !,Besiege %d Minuten lang Schleime!,Побеждай слизней %d минуты!,%d dakika boyunca balçıkları yen!
+,%d日目,,,Day %d,Día %d,Dia %d,Hari %d,%d일차,第%d天,第%d天,วันที่ %d,Jour %d,Tag %d,День %d,%d. Gün
 ,%s  ステージ %s,,,%s  Stage %s,%s  Fase %s,%s  Fase %s,%s  Tahap %s,%s  스테이지 %s,%s  第%s關,%s  第%s关,%s  ด่าน %s,%s  Niveau %s,%s  Stufe %s,%s  Этап %s,%s  Aşama %s
 ,%s  ステージ %s「%s」,,,"%s  Stage %s ""%s""","%s  Fase %s ""%s""","%s  Fase %s ""%s""","%s  Tahap %s ""%s""",%s  스테이지 %s 「%s」,%s  第%s關「%s」,%s  第%s关「%s」,"%s  ด่าน %s ""%s""",%s  Niveau %s « %s »,%s  Stufe %s „%s“,%s  Этап %s «%s»,"%s  Aşama %s ""%s"""
 ,%s %s  合計 %.1f%%,,,%s %s  Total %.1f%%,%s %s  Total %.1f%%,%s %s  Total %.1f%%,%s %s  Total %.1f%%,%s %s  합계 %.1f%%,%s %s  合計 %.1f%%,%s %s  合计 %.1f%%,%s %s  รวม %.1f%%,%s %s  Total %.1f%%,%s %s  Gesamt %.1f%%,%s %s  Всего %.1f%%,%s %s  Toplam %.1f%%
@@ -373,6 +374,7 @@ Lobiye dönersin"
 ,ぼくも星が好きなんだ。戦いたくないけど…！,,,"I love stars too. I don't want to fight, but…!",,,,,,,,,,,
 ,まいった、びくともしないな！ 今度かけっこしようぜ,,,"You win, you don't even budge! Let's race sometime.",,,,,,,,,,,
 ,まずは ここ！,,,Start here!,¡Empieza aquí!,Comece aqui!,Mulai di sini!,여기부터!,從這裡開始！,从这里开始！,เริ่มที่นี่!,Commence ici !,Hier starten!,Начните здесь!,Buradan başla!
+,また明日,,,See you tomorrow,Hasta mañana,Até amanhã,Sampai besok,내일 또 만나요,明天見,明天见,แล้วเจอกันพรุ่งนี้,À demain,Bis morgen,До завтра,Yarın görüşürüz
 ,まだだれもいないよ。1位を目指そう！,,,No one yet. Go for #1!,,,,,,,,,,,
 ,まだ今日の報酬が残っているよ,,,You still have rewarded runs today,Aún te quedan premios hoy,Você ainda tem prêmios hoje,Hadiah hari ini masih ada,오늘 보상이 아직 남아 있어요,今天的獎勵次數還有剩,今天的奖励次数还有剩,วันนี้ยังมีรางวัลเหลืออยู่,Il te reste des récompenses aujourd'hui,Du hast heute noch Belohnungen übrig,На сегодня ещё есть награды,Bugün hâlâ ödül hakkın var
 ,まだ使えない,,,Locked,,,,,,,,,,,
@@ -596,6 +598,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,スライムをたおしてコインを集めよう！,,,Defeat slimes and collect coins!,¡Derrota slimes y junta monedas!,Derrote slimes e junte moedas!,Kalahkan slime dan kumpulkan koin!,슬라임을 쓰러뜨리고 코인을 모으자!,打倒史萊姆收集金幣吧！,打倒史莱姆收集金币吧！,ปราบสไลม์แล้วเก็บเหรียญกัน!,Bats des slimes et ramasse des pièces !,Besiege Schleime und sammle Münzen!,Побеждай слизней и собирай монеты!,"Balçıkları yen, altın topla!"
 ,スライム・タイダルウェーブ,,,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave
 ,スライム・ラッシュ,,,Slime Rush,Slime Rush,Slime Rush,Slime Rush,슬라임 러시,史萊姆衝刺,史莱姆冲刺,สไลม์รัช,Slime Rush,Schleim-Rausch,Слизне-раш,Balçık Hücumu
+,スライム・ラッシュで遊ぶ,,,Play Slime Rush,Juega Slime Rush,Jogue Slime Rush,Main Slime Rush,슬라임 러시 플레이,遊玩史萊姆突襲,游玩史莱姆突袭,เล่น Slime Rush,Jouer à Slime Rush,Slime Rush spielen,Сыграть в Slime Rush,Slime Rush oyna
 ,スライム・ラッシュの仲間を待っています…,,,Waiting for Slime Rush teammates…,Esperando compañeros para Slime Rush…,Esperando parceiros para o Slime Rush…,Menunggu rekan Slime Rush…,슬라임 러시 동료를 기다리는 중…,等待史萊姆衝刺的隊友…,等待史莱姆冲刺的队友…,กำลังรอเพื่อนสไลม์รัช…,En attente d'alliés pour Slime Rush…,Warte auf Mitspieler für den Schleim-Rausch…,Ждём союзников для Слизне-раша…,Balçık Hücumu için takım bekleniyor…
 ,スライム・ラッシュの部屋,,,Slime Rush rooms,Salas de Slime Rush,Salas de Slime Rush,Ruang Slime Rush,슬라임 러시 방,史萊姆衝刺房間,史莱姆冲刺房间,ห้อง Slime Rush,Salons Slime Rush,Slime-Rush-Räume,Комнаты Slime Rush,Slime Rush odaları
 ,スライム・ラッシュへ！,,,Go Slime Rush!,¡A Slime Rush!,Ir para Slime Rush!,Ayo Slime Rush!,슬라임 러시로!,前往史萊姆衝刺！,前往史莱姆冲刺！,ไปสไลม์รัช!,Go Slime Rush !,Los zum Schleim-Rausch!,В Слизне-раш!,Balçık Hücumuna!
@@ -796,12 +799,14 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,レイドに挑む！,,,Start raid!,,,,,,,,,,,
 ,レイドの仲間を探しています…,,,Looking for raid teammates…,,,,,,,,,,,
 ,レイドの部屋,,,Raid rooms,Salas de incursión,Salas de raide,Ruang raid,레이드 방,團隊戰房間,团队战房间,ห้องเรด,Salons de raid,Raid-Räume,Комнаты рейда,Baskın odaları
+,レイドボスを倒す,,,Defeat a raid boss,Derrota a un jefe de incursión,Derrote um chefe de raide,Kalahkan bos raid,레이드 보스 처치,擊敗團戰首領,击败团战首领,ปราบบอสเรด,Vaincre un boss de raid,Raid-Boss besiegen,Победить рейд-босса,Baskın patronunu yen
 ,レイドメダルが足りないよ,,,Not enough raid medals,,,,,,,,,,,
 ,レイド限定,,,Raid exclusive,,,,,,,,,,,
 ,レイド：%s,,,Raid: %s,Raid: %s,Raid: %s,Raid: %s,레이드: %s,團隊戰：%s,团队战：%s,เรด: %s,Raid : %s,Raid: %s,Рейд: %s,Baskın: %s
 ,レインボー,,,Rainbow,Rainbow,Rainbow,Rainbow,Rainbow,Rainbow,Rainbow,Rainbow,Rainbow,Rainbow,Rainbow,Rainbow
 ,レジェンド,,,Legend,Legendario,Lendário,Legenda,레전드,傳說,传说,ตำนาน,Légendaire,Legendär,Легендарный,Efsanevi
 ,ロイヤル・エメラルド,,,Royal Emerald,Esmeralda Real,Esmeralda Real,Zamrud Kerajaan,로열 에메랄드,皇家翡翠,皇家翡翠,มรกตหลวง,Émeraude Royale,Königlicher Smaragd,Королевский Изумруд,Kraliyet Zümrüdü
+,ログインボーナス,,,Login Bonus,Bono diario,Bônus de login,Bonus Login,로그인 보너스,登入獎勵,登录奖励,โบนัสล็อกอิน,Bonus de connexion,Login-Bonus,Бонус за вход,Giriş Bonusu
 ,ロック,,,Rock,Rock,Rock,Rock,Rock,Rock,Rock,Rock,Rock,Rock,Rock,Rock
 ,ロック ハンマー,,,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer
 ,ロック「…おもしろいやつだ。友だちか。悪くない」,,,"Rock: ""…You're a funny one. Friends, huh. Not bad.""",,,,,,,,,,,
@@ -843,6 +848,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,今は混んでいるよ。少し待ってね,,,It's busy right now. Please wait a moment,,,,,,,,,,,
 ,今シーズンの トップ10,,,This Season's Top 10,Top 10 de la temporada,Top 10 da temporada,10 Teratas Musim Ini,이번 시즌 TOP 10,本季前10名,本赛季前10名,10 อันดับแรกของซีซัน,Top 10 de la saison,Top 10 der Saison,Топ-10 сезона,Sezonun İlk 10'u
 ,今日のボス,,,Today's boss,,,,,,,,,,,
+,今日のミッションを全部達成,,,Clear all of today's missions,Completa todas las misiones de hoy,Complete todas as missões de hoje,Selesaikan semua misi hari ini,오늘의 미션 모두 달성,完成今日全部任務,完成今日全部任务,ทำภารกิจวันนี้ให้ครบ,Terminer toutes les missions du jour,Alle heutigen Missionen schaffen,Выполнить все задания дня,Bugünün tüm görevlerini bitir
 ,今日の初クリア！,,,First clear today!,,,,,,,,,,,
 ,今日の初クリア：+%dコイン ＋ %dメダル,,,First clear today: +%d coins + %d medals,Primera victoria hoy: +%d monedas + %d medallas,Primeira vitória hoje: +%d moedas + %d medalhas,Menang pertama hari ini: +%d koin + %d medali,오늘 첫 클리어: +%d 코인 + %d 메달,今日首次通關：+%d金幣＋%d獎章,今日首次通关：+%d金币＋%d奖章,ผ่านครั้งแรกวันนี้: +%d เหรียญ + %d เหรียญตรา,1re victoire du jour : +%d pièces + %d médailles,Erster Sieg heute: +%d Münzen + %d Medaillen,Первая победа сегодня: +%d монет + %d медалей,Bugünün ilk zaferi: +%d jeton + %d madalya
 ,今日の報酬 残り %d/%d,,,Rewards left today: %d/%d,Premios de hoy: %d/%d,Prêmios de hoje: %d/%d,Sisa hadiah hari ini: %d/%d,오늘 보상 남은 횟수 %d/%d,今日獎勵剩餘 %d/%d,今日奖励剩余 %d/%d,รางวัลวันนี้เหลือ %d/%d,Récompenses du jour : %d/%d,Belohnungen heute: %d/%d,Наград на сегодня: %d/%d,Bugün kalan ödül: %d/%d
@@ -1097,6 +1103,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,次へ ▶,,,Next ▶,Siguiente ▶,Próximo ▶,Lanjut ▶,다음 ▶,下一步 ▶,下一步 ▶,ถัดไป ▶,Suivant ▶,Weiter ▶,Далее ▶,İleri ▶
 ,止まれって？ もう後ろにいるぜ。,,,Halt? I'm already behind you.,,,,,,,,,,,
 ,止まれ！ ここは通さん！,,,Halt! You shall not pass!,,,,,,,,,,,
+,毎日もらえるよ。休んでも続きからもらえます,,,A gift every day. Miss a day? You continue where you left off,"Un regalo cada día. Si faltas, sigues donde lo dejaste","Um presente por dia. Se faltar, continua de onde parou","Hadiah setiap hari. Jika absen, lanjut dari terakhir",매일 받을 수 있어요. 쉬어도 이어서 받을 수 있어요,每天都能領取。中斷也會從上次繼續,每天都能领取。中断也会从上次继续,รับได้ทุกวัน ขาดไปก็รับต่อจากเดิมได้,"Un cadeau par jour. En cas d'absence, tu reprends où tu en étais",Jeden Tag ein Geschenk. Nach einer Pause geht es einfach weiter,Подарок каждый день. Пропустил — продолжишь с того же места,Her gün hediye. Ara versen de kaldığın yerden devam eder
 ,氷と炎、勝負だ！,,,"Ice versus fire, let's go!",,,,,,,,,,,
 ,氷なんか 一しゅんで水だ！,,,Ice turns to water in an instant!,,,,,,,,,,,
 ,氷の中の星,,,A Star in the Ice,,,,,,,,,,,

@@ -1186,3 +1186,10 @@ Dr.ヌルは 氷の中に何かをかくしている… || Dr. Null is hiding so
 竜の翼と、紺と銀の鎧。奥義で大竜巻から竜が飛び出す || Dragon wings and navy-and-silver armor. In the ultimate a dragon bursts from a giant tornado
 超新星 || Supernova
 黒い鎧に星空と金の惑星の輪。奥義で星が生まれて大爆発する || Black armor with a starry sky and golden planet rings. The ultimate gives birth to a star that explodes
+ログインボーナス || Login Bonus
+%d日目 || Day %d
+また明日 || See you tomorrow
+毎日もらえるよ。休んでも続きからもらえます || A gift every day. Miss a day? You continue where you left off
+スライム・ラッシュで遊ぶ || Play Slime Rush
+レイドボスを倒す || Defeat a raid boss
+今日のミッションを全部達成 || Clear all of today's missions

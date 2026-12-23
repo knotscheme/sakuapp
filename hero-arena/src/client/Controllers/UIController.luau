@@ -23,6 +23,7 @@ local RaidUI = require(script.Parent:WaitForChild("RaidUI"))
 local FarmUI = require(script.Parent:WaitForChild("FarmUI"))
 local DiamondUI = require(script.Parent:WaitForChild("DiamondUI"))
 local AvatarUI = require(script.Parent:WaitForChild("AvatarUI"))
+local DailyUI = require(script.Parent:WaitForChild("DailyUI"))
 local PracticeUI = require(script.Parent:WaitForChild("PracticeUI"))
 local TutorialUI = require(script.Parent:WaitForChild("TutorialUI"))
 local DiffConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiffConfig"))
@@ -160,6 +161,8 @@ function UI.new(ctx: any)
 	self.diamond = DiamondUI.new(self)
 	self.diaWin = self.diamond.win
 	self.avatar = AvatarUI.new(self)
+	self.daily = DailyUI.new(self)
+	self.dailyWin = self.daily.win
 	self.raid = RaidUI.new(self)
 	self.raidWin = self.raid.win
 	self.farm = FarmUI.new(self)
@@ -167,7 +170,7 @@ function UI.new(ctx: any)
 	self.practice = PracticeUI.new(self)
 	self.tutorial = TutorialUI.new(self)
 	-- まどが ひらいて いる あいだは メニュー・クエストを かくす（かさならない）
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.rankWin, self.talk.root, self.unlockUi.root } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.rankWin, self.talk.root, self.unlockUi.root } do
 		if w then
 			w:GetPropertyChangedSignal("Visible"):Connect(function()
 				self:_syncHud()
@@ -190,6 +193,7 @@ function UI.new(ctx: any)
 		[self.raidWin] = rgb(255, 60, 90),
 		[self.farmWin] = rgb(120, 240, 110),
 		[self.diaWin] = rgb(190, 170, 255),
+		[self.dailyWin] = rgb(255, 200, 70),
 		[self.rankWin] = rgb(255, 220, 80),
 	} do
 		Style.accent(w, col)
@@ -738,7 +742,7 @@ function UI:open(win: Frame)
 	if self.gacha and self.gacha.root.Visible then
 		self.gacha.root.Visible = false
 	end
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.rankWin } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.rankWin } do
 		if w and w ~= win then
 			w.Visible = false
 		end
@@ -755,7 +759,7 @@ function UI:closeAll()
 		self.gacha.root.Visible = false
 		self.gacha.sub.Visible = false
 	end
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.rankWin } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.rankWin } do
 		if w then
 			w.Visible = false
 		end
@@ -2410,7 +2414,8 @@ end
 
 ----------------------------------------------------------------- クエスト・実績（左がわ）
 local QuestConfig = require(Shared:WaitForChild("Config"):WaitForChild("QuestConfig"))
-local KIND_ICON = { Matches = "vs", Wins = "trophy2", KOs = "ko", Story = "story", Jobs = "dna" }
+local MissionConfig = require(Shared:WaitForChild("Config"):WaitForChild("MissionConfig"))
+local KIND_ICON = { Matches = "vs", Wins = "trophy2", KOs = "ko", Story = "story", Jobs = "dna", Farm = "stopwatch", Raid = "warn", All = "gift" }
 
 function UI:_buildQuests()
 	local root = new("Frame", { Name = "Quests", Size = UDim2.fromOffset(290, 330), Position = UDim2.fromOffset(12, self.top + 46), BackgroundTransparency = 1 }, self.gui)
@@ -2474,15 +2479,16 @@ function UI:_buildQuests()
 	setOpen(not TOUCH)
 end
 
-function UI:_questRow(q: any, prof: any, order: number)
-	local got = (prof.Quests or {})[q.Id] == true
-	local have = QuestConfig.progress(prof, q.Kind)
+-- daily＝今日のミッション（数えかたと もらいかたが ちがうだけ）
+function UI:_questRow(q: any, prof: any, order: number, daily: boolean?)
+	local got = (daily and (prof.Mission or {}).Got or not daily and prof.Quests or {})[q.Id] == true
+	local have = if daily then MissionConfig.progress(prof, q) else QuestConfig.progress(prof, q.Kind)
 	local done = have >= q.Goal
 	local fr = new("Frame", { Size = UDim2.new(1, -8, 0, 62), BackgroundColor3 = got and rgb(35, 60, 45) or (done and rgb(70, 50, 20) or Style.ROW), LayoutOrder = order }, self.quest.list)
 	corner(fr, 10)
 	stroke(fr, 2, done and not got and YELLOW or INK)
 	image(fr, Art.UI.ic[KIND_ICON[q.Kind]] or Art.UI.ic.star, { Size = UDim2.fromOffset(46, 46), Position = UDim2.fromOffset(4, 8) })
-	label(fr, { Size = UDim2.new(1, -142, 0, 24), Position = UDim2.fromOffset(54, 6), Text = q.Name, Font = JP2, TextXAlignment = Enum.TextXAlignment.Left })
+	label(fr, { Size = UDim2.new(1, -142, 0, 24), Position = UDim2.fromOffset(54, 6), Text = daily and Lang.t(q.Name) or Lang.t(q.Label) .. " ×" .. q.Goal, AutoLocalize = false, Font = JP2, TextXAlignment = Enum.TextXAlignment.Left })
 	local bar = new("Frame", { Size = UDim2.new(1, -142, 0, 12), Position = UDim2.fromOffset(54, 36), BackgroundColor3 = rgb(15, 8, 25) }, fr)
 	corner(bar, 6)
 	local fill = new("Frame", { Size = UDim2.fromScale(math.clamp(have / q.Goal, 0, 1), 1), BackgroundColor3 = done and YELLOW or GREEN, BorderSizePixel = 0 }, bar)
@@ -2494,7 +2500,7 @@ function UI:_questRow(q: any, prof: any, order: number)
 		local b = button(fr, "もらう", GREEN, { Size = UDim2.fromOffset(80, 46), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -6, 0.5, 0) })
 		b.Activated:Connect(function()
 			self.ctx.fx:play("click")
-			self:_call("claimQuest", q.Id)
+			self:_call(daily and "claimDaily" or "claimQuest", q.Id)
 		end)
 	else
 		local rw = new("Frame", { Size = UDim2.fromOffset(78, 46), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -6, 0.5, 0), BackgroundTransparency = 1 }, fr)
@@ -2520,6 +2526,14 @@ function UI:refreshQuests()
 		t.btn.BackgroundColor3 = i == Q.tab and rgb(110, 50, 170) or rgb(50, 30, 80)
 	end
 	local ready = 0
+	-- 今日の ぶん：ログインボーナスと ミッション（クエストの 上）
+	local mission = prof.Mission
+	if mission and Q.tab == 1 then
+		self.daily:row(Q.list, -10)
+		for i, m in MissionConfig.today(mission.Day) do
+			self:_questRow(m, prof, i - 9, true)
+		end
+	end
 	if Q.tab == 1 then
 		for i, q in QuestConfig.current(prof) do
 			if self:_questRow(q, prof, i) then
@@ -2539,6 +2553,15 @@ function UI:refreshQuests()
 		ready = 0
 		for _, q in QuestConfig.current(prof) do
 			if QuestConfig.progress(prof, q.Kind) >= q.Goal then
+				ready += 1
+			end
+		end
+	end
+	if mission then
+		local _, can = MissionConfig.login(prof)
+		ready += can and 1 or 0
+		for _, m in MissionConfig.today(mission.Day) do
+			if not mission.Got[m.Id] and MissionConfig.progress(prof, m) >= m.Goal then
 				ready += 1
 			end
 		end
@@ -3999,7 +4022,7 @@ end
 ----------------------------------------------------------------- きりかえ
 function UI:_syncHud()
 	local open = false
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.rankWin, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root, self.storyRes and self.storyRes.root } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.rankWin, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root, self.storyRes and self.storyRes.root } do
 		if w and w.Visible then
 			open = true
 		end

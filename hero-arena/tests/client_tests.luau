@@ -594,6 +594,41 @@ if ui then
 		assert(lit == 15, "lit " .. lit)
 		ui:setMeter(100); ui:setMeter(0)
 	end)
+	try("daily login and missions", function()
+		local pr = ui.ctx.state.profile
+		local oldMode, oldFx = ui.mode, ui.ctx.fx
+		local calls = {}
+		ui.mode = "lobby"
+		ui.ctx.fx = { play = function() end }
+		local oldClaim = ui.ctx.claimDaily
+		ui.ctx.claimDaily = function(_, id) table.insert(calls, id) end
+		pr.Stats = { Matches = 13, Wins = 1, KOs = 7 }
+		pr.Mission = { Day = 20000, Base = { Matches = 10, KOs = 5, Wins = 1, Farm = 0, Raid = 0 }, Got = {}, Login = 2, LoginDay = 19999 }
+		ui.quest.tab = 1
+		ui:refreshQuests()
+		local n = 0
+		for _, c in ui.quest.list:GetChildren() do if c:IsA("GuiObject") and c.LayoutOrder < 0 then n += 1 end end
+		assert(n == 5, "login + 4 missions " .. n)
+		assert(ui.quest.badge.Visible, "badge")
+		local D = ui.daily
+		D:open()
+		assert(ui.dailyWin.Visible and D.btn.Text == "もらう", "open")
+		assert(D.cards[2].check.Visible and not D.cards[3].check.Visible, "day 3 is next")
+		D:claim()
+		assert(calls[1] == "login", "claim")
+		pr.Mission.Login, pr.Mission.LoginDay = 7, 20000
+		D:refresh()
+		assert(D.btn.Text == "また明日" and D.cards[7].check.Visible and D.cards[1].check.Visible, "all seven")
+		D:claim()
+		assert(not ui.dailyWin.Visible and #calls == 1, "closes")
+		pr.Tutorial, pr.Mission.LoginDay, D.shownDay = false, 0, 0
+		D:_auto()
+		assert(not ui.dailyWin.Visible, "wait for the tutorial")
+		pr.Mission = nil
+		ui.ctx.claimDaily = oldClaim
+		ui.mode, ui.ctx.fx = oldMode, oldFx
+		ui:closeAll()
+	end)
 	try("quests panel", function()
 		ctx.state.profile.Stats = { Matches = 3, Wins = 1, KOs = 0 }
 		ctx.state.profile.Quests = { Matches1 = true }

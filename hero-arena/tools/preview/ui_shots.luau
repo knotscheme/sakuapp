@@ -1,5 +1,5 @@
 --@profile
-{ Coins = 1280, OwnedAuras = { none = true, toxic = true }, Aura = "toxic", Job = "beast", OwnedJobs = { beast = true, flame = true, plant = true, rock = true, magnet = true }, Story = { beast = 3 }, Medals = 40 }
+{ Coins = 1280, OwnedAuras = { none = true, toxic = true }, Aura = "toxic", Job = "beast", OwnedJobs = { beast = true, flame = true, plant = true, rock = true, magnet = true }, Story = { beast = 3 }, Medals = 40, Diamonds = 120, Tutorial = false, Stats = { Matches = 13, Wins = 1, KOs = 7 }, Mission = { Day = 20001, Base = { Matches = 10, KOs = 4, Wins = 1 }, Got = {}, Login = 2, LoginDay = 20000 } }
 --@setup
 local rooms = {
 	{ id = 1, state = "Empty", count = 0, max = 4, stageId = "random", stageName = "ランダム", bots = true, members = {} },
@@ -123,3 +123,10 @@ ui.tutorial:_show()
 ui:setMode("lobby")
 ui:setMode("match")
 ui:closeAll()
+--@daily
+ui:refreshQuests()
+ui.daily:open()
+--@quests
+ui:closeAll()
+ui.setQuestOpen(true)
+ui:refreshQuests()

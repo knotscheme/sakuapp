@@ -14,7 +14,10 @@ GameConfig.Move = {
 	MaxAirJumps = 1,
 	FastFall = 70, -- 下を おすと この速さで おちる
 	HitstunDrag = 1.6, -- 吹っとび中の 横の へり方（1秒あたり）
-	MaxSpeed = 300, -- これより 速いのは おかしい（チェック用）
+	MaxSpeed = 300, -- これより 速い うごきは おさえる（画面の がわ）
+	-- いちの チェック（サーバー）：この 速さで たまる「動いて いい 長さ」より 遠くへ とんだら もとの いちへ もどす。
+	-- わざ・吹っとびの ぶんは べつに 足す。下へ おちるのは しらべない
+	Check = { Rate = 110, Cap = 90, Grace = 1.5 },
 	-- ダッシュ：おなじ むきに 2回 はじく（キーボードは 2回 おす）。スタミナを つかう
 	Dash = {
 		Mul = 1.75, -- あるく速さの 何倍
@@ -127,10 +130,11 @@ function GameConfig.roomFirst(kind: string): number
 end
 
 GameConfig.Rewards = {
-	Play = 10,
-	KO = 5,
-	Win = 30,
-	Second = 10,
+	Play = 40,
+	KO = 20,
+	KOMax = 10, -- コインに なる KOの 数（なかまどうしで かせぎつづけない ように）
+	Win = 120,
+	Second = 50,
 	FriendBonus = 0.25, -- Roblox の 友だちと 同じ 試合なら コイン +25%
 }
 

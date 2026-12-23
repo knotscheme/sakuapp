@@ -698,6 +698,114 @@ do
 	check("quest current", #cur == 5 and cur[1].Id == "Matches2", cur[1] and cur[1].Id)
 end
 
+-- ログインボーナス・今日のミッション
+do
+	local MC = require(Shared.Config.MissionConfig)
+	local GC = require(Shared.Config.GachaConfig)
+	local t0 = 86400 * 20000 + 3600
+	local p = { Coins = 0, Stats = { Matches = 10, Wins = 2, KOs = 30 }, Farm = { Plays = 4 }, Raid = { Clears = 1 }, Mission = MC.defaultState() }
+	local g, why = MC.claim(p, "m_match", t0)
+	check("mission starts at 0", not g and why == "NOT_DONE", why)
+	check("mission day", p.Mission.Day == GC.day(t0) and not MC.roll(p, t0))
+	p.Stats.Matches += 3
+	check("mission claim", MC.claim(p, "m_match", t0) == 40 and p.Coins == 40)
+	g, why = MC.claim(p, "m_match", t0)
+	check("mission claim once", not g and why == "CLAIMED" and p.Coins == 40)
+	g, why = MC.claim(p, "m_all", t0)
+	check("mission all not yet", not g and why == "NOT_DONE")
+	p.Stats.KOs += 5
+	p.Stats.Wins += 1
+	p.Farm.Plays += 1
+	p.Raid.Clears += 1
+	check("mission all", MC.claim(p, "m_all", t0) == 100)
+	g, why = MC.claim(p, "zzz", t0)
+	check("mission bad id", not g and why == "BAD_QUEST")
+	-- 7日 つづけて もらうと 1しゅう。おなじ 日は 1回だけ
+	local sum = 0
+	for d = 0, 6 do
+		local c = MC.claim(p, "login", t0 + 86400 * d * 2) -- 休んでも つづきから
+		check("login day " .. d + 1, c == MC.Login[d + 1], c)
+		sum += c or 0
+		check("login once " .. d + 1, MC.claim(p, "login", t0 + 86400 * d * 2) == nil)
+	end
+	check("login wraps", (MC.login(p)) == 1 and sum == 960)
+	check("mission resets", next(p.Mission.Got) == nil and MC.progress(p, MC.today(p.Mission.Day)[1]) == 0)
+	local kinds = {}
+	for d = 0, 2 do
+		kinds[MC.today(d)[3].Kind] = true
+	end
+	check("mission rotates", kinds.Wins and kinds.Farm and kinds.Raid)
+	local m = MC.migrate({ Day = 5, Base = { KOs = 3 }, Got = { m_ko = true, fake = true }, Login = -4, LoginDay = 0 / 0 })
+	check("mission migrate", m.Day == 5 and m.Base.KOs == 3 and m.Got.m_ko and not m.Got.fake and m.Login == 0 and m.LoginDay == 0)
+	check("mission migrate junk", MC.migrate("x").Day == 0)
+end
+
+-- いちの チェック（瞬間移動）
+do
+	local T = 100
+	local FS = require(Services.FighterService)
+	local GameConfig = require(Shared.Config.GameConfig)
+	local JobConfig = require(Shared.Config.JobConfig)
+	local fs = FS.new({ clock = function() return T end, ping = function() return 0 end })
+	local char = Instance.new("Model")
+	local root = Instance.new("Part")
+	root.Name, root.Anchored, root.Parent = "HumanoidRootPart", false, char
+	local plr = { UserId = 991, Name = "mv", DisplayName = "mv", Character = char }
+	local C0 = Vector3.new(0, 500, 0)
+	local f = fs:add(plr, "beast", 1, C0, nil)
+	local function at(x, y) root.CFrame = CFrame.new(C0 + Vector3.new(x, y, 0)) end
+	local function run(sec, vx, vy)
+		local x, y = root.Position.X, root.Position.Y - C0.Y
+		for _ = 1, math.floor(sec * 60 + 0.5) do
+			T += 1 / 60
+			x += vx / 60
+			y += vy / 60
+			at(x, y)
+			fs:step(1 / 60)
+		end
+		return x
+	end
+	at(0, 0)
+	fs:step(1 / 60)
+	local x = run(4, 24 * 1.75 * 1.3, 40) -- いちばん 速い ダッシュと ジャンプ
+	check("move dash ok", math.abs(root.Position.X - x) < 0.01 and not f.mvBad, f.mvBad)
+	run(0.5, 0, -400)
+	check("move fall ok", not f.mvBad)
+	run(1, 0, 0)
+	T += 0.6 -- 通信が つまって まとめて うごく
+	at(root.Position.X + 60, root.Position.Y - C0.Y)
+	fs:step(1 / 60)
+	check("move lag burst ok", not f.mvBad)
+	run(1.5, 0, 0)
+	local x0 = root.Position.X
+	at(x0 + 160, 0)
+	fs:step(1 / 60)
+	check("move teleport back", f.mvBad == 1 and math.abs(root.Position.X - x0) < 0.01, root.Position.X)
+	f.mvTok += 300 * 2 + 30 -- 吹っとび
+	x = run(1.4, 300, 0)
+	check("move launch ok", math.abs(root.Position.X - x) < 0.01 and f.mvBad == 1, f.mvBad)
+	run(2, 0, 0)
+	for _, j in JobConfig.List do -- ぜんぶの わざの とびだしが ひっかからない
+		for key, mv in j.Moves do
+			if type(mv) == "table" and mv.Startup and (mv.Lunge or mv.SelfVel) then
+				run(1, 0, 0)
+				local bad = f.mvBad
+				f.attack = { key = key, move = mv, t0 = T + 99, facing = 1, hit = {} }
+				local v = mv.SelfVel or Vector3.new(mv.Lunge, 0, 0)
+				run(JobConfig.total(mv), math.abs(v.X), math.max(0, v.Y))
+				f.attack = nil
+				check("move skill " .. j.Id .. " " .. key, f.mvBad == bad)
+			end
+		end
+	end
+	fs:setArena(f, 2, C0, nil)
+	at(5000, 0)
+	fs:step(1 / 60)
+	check("move new arena ok", math.abs(root.Position.X - 5000) < 0.01)
+	fs:remove(plr)
+	char:Destroy()
+end
+
 -- データ
 local DataService = require(Services.DataService)
 local CosmeticConfig = require(Shared.Config.CosmeticConfig)
@@ -1410,7 +1518,7 @@ do
 	end
 	local R = GameConfig.Rewards
 	local idx = myRow and myRow.rank or 0
-	local base = R.Play + R.KO * (myRow and myRow.kos or 0) + (idx == 1 and R.Win or (idx == 2 and R.Second or 0))
+	local base = R.Play + R.KO * math.min(myRow and myRow.kos or 0, R.KOMax) + (idx == 1 and R.Win or (idx == 2 and R.Second or 0))
 	check("match no rank svc ok", myRow and myRow.bp == nil)
 	check("friend bonus coins", myRow and myRow.friend == true and myRow.coins == math.floor(base * (1 + R.FriendBonus) + 0.5), myRow and myRow.coins, base)
 	check("friend bonus bots none", (function()

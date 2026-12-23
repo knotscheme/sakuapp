@@ -174,6 +174,7 @@ function FighterService:setArena(f: Fighter, arena: any, center: Vector3, stage:
 	f.pct = 0
 	f.attack = nil
 	f.hist = {}
+	;(f :: any).mvFree = self.clock() + MV.Check.Grace
 	f.lastHitBy = nil
 	f.out = false
 	self.dirty[arena] = true
@@ -225,6 +226,7 @@ function FighterService:respawn(f: Fighter, k: number?)
 	f.invulnUntil = self.clock() + GameConfig.Match.RespawnInvuln
 	f.hist = {}
 	local fg = f :: any
+	fg.mvFree = self.clock() + MV.Check.Grace
 	if fg.guard then
 		self:_setGuard(f, false)
 	end
@@ -922,6 +924,7 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 		(vic :: any).stopXAt = stopX and (now + stun) or nil
 	elseif self.net then
 		self.net:fire(vic.player, "Launch", { vel = vel, stun = stun, by = att.id, pct = vic.pct, stopX = stopX })
+		;(vic :: any).mvTok = ((vic :: any).mvTok or 0) + vel.Magnitude * 2 + 30
 		-- 真下へ 叩きおとした ときは 地面で 止まるので、うごいた 長さは しらべない
 		if root and not spike then
 			vic.launchCheck = { t = now, p0 = root.Position, v = vel }
@@ -1003,6 +1006,37 @@ function FighterService:_endProj(id: number)
 end
 
 ----------------------------------------------------------------- まいフレーム
+-- 瞬間移動・高速移動の チェック（プレイヤーだけ）。歩き・ジャンプ・わざ・吹っとびの ぶんは「動いて いい 長さ」に 入れて おく。
+-- 通信が つまって まとめて 動いた ぶんは Cap まで ゆるす。こえたら さいごの 正しい いちへ もどすだけ（追い出しは しない）
+function FighterService:_checkMove(f: Fighter, root: BasePart, now: number)
+	local fg, C = f :: any, MV.Check
+	local p = root.Position
+	if f.arena == "lobby" or f.frozen or root.Anchored or not fg.mvP or now < (fg.mvFree or 0) then
+		fg.mvP, fg.mvT, fg.mvTok, fg.mvA = p, now, C.Cap, f.attack
+		return
+	end
+	if fg.mvTok < C.Cap then
+		fg.mvTok = math.min(C.Cap, fg.mvTok + C.Rate * (now - fg.mvT))
+	end
+	fg.mvT = now
+	-- 新しい わざ：とびだす ぶんを 足す
+	local a = f.attack
+	if a and a ~= fg.mvA then
+		local mv = a.move
+		fg.mvTok += ((mv.Lunge or 0) + (mv.SelfVel and mv.SelfVel.Magnitude or 0)) * (JobConfig.total(mv) + 0.3)
+	end
+	fg.mvA = a
+	local d = Vector3.new(p.X - fg.mvP.X, math.max(0, p.Y - fg.mvP.Y), 0).Magnitude
+	if d > fg.mvTok then
+		fg.mvBad = (fg.mvBad or 0) + 1
+		root.CFrame = root.CFrame - p + fg.mvP
+		root.AssemblyLinearVelocity = Vector3.zero
+		return
+	end
+	fg.mvTok -= d
+	fg.mvP = p
+end
+
 function FighterService:step(dt: number)
 	local now = self.clock()
 	-- いちの 記録
@@ -1010,6 +1044,9 @@ function FighterService:step(dt: number)
 		if not f.dead then
 			local r = self:rootOf(f)
 			if r then
+				if not f.isBot then
+					self:_checkMove(f, r, now)
+				end
 				table.insert(f.hist, { t = now, p = r.Position })
 				while #f.hist > 2 and now - f.hist[1].t > L.History do
 					table.remove(f.hist, 1)
@@ -1080,6 +1117,7 @@ function FighterService:step(dt: number)
 			if expect.Magnitude > 12 and moved:Dot(expect.Unit) < expect.Magnitude * 0.25 then
 				-- ほとんど うごいていない：サーバーが とばしなおす
 				local fixed = lc.p0 + expect * 0.6
+				;(f :: any).mvFree = now + 0.5
 				root.CFrame = CFrame.new(Vector3.new(fixed.X, fixed.Y, f.center.Z)) * (root.CFrame - root.Position)
 				root.AssemblyLinearVelocity = lc.v * 0.6
 			end

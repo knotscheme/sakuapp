@@ -14,6 +14,7 @@ local FarmConfig = require(Shared:WaitForChild("Config"):WaitForChild("FarmConfi
 local QuestConfig = require(Shared:WaitForChild("Config"):WaitForChild("QuestConfig"))
 local RankConfig = require(Shared:WaitForChild("Config"):WaitForChild("RankConfig"))
 local DiamondConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiamondConfig"))
+local MissionConfig = require(Shared:WaitForChild("Config"):WaitForChild("MissionConfig"))
 local GachaService = require(script.Parent:WaitForChild("GachaService"))
 
 export type Profile = {
@@ -21,6 +22,7 @@ export type Profile = {
 	Coins: number,
 	Diamonds: number, -- Robux で 買う お金
 	Daily: any, -- 1日の 報酬の 回数（DiamondConfig）
+	Mission: any, -- ログインボーナス・今日のミッション（MissionConfig）
 	Receipts: { string }, -- わたした レシート（2重に わたさない）
 	Job: string,
 	OwnedJobs: { [string]: boolean },
@@ -70,6 +72,7 @@ function DataService.defaultProfile(): Profile
 		Coins = GameConfig.StartingCoins,
 		Diamonds = 0,
 		Daily = DiamondConfig.defaultDaily(),
+		Mission = MissionConfig.defaultState(),
 		Receipts = {},
 		Job = GameConfig.DefaultJob,
 		OwnedJobs = owned,
@@ -109,6 +112,7 @@ function DataService.migrate(raw: any): Profile
 	p.Coins = math.floor(num(raw.Coins, p.Coins, 0, 1e9))
 	p.Diamonds = math.floor(num(raw.Diamonds, 0, 0, 1e9))
 	p.Daily = DiamondConfig.migrateDaily(raw.Daily)
+	p.Mission = MissionConfig.migrate(raw.Mission)
 	if typeof(raw.Receipts) == "table" then
 		for _, id in raw.Receipts do
 			if typeof(id) == "string" then
@@ -362,6 +366,7 @@ function DataService:save(plr: any, release: boolean?): boolean
 		snapshot.OwnedEvo = table.clone(s.profile.OwnedEvo)
 		snapshot.EvoOn = table.clone(s.profile.EvoOn)
 		snapshot.Daily = DiamondConfig.cloneDaily(s.profile.Daily)
+		snapshot.Mission = MissionConfig.migrate(s.profile.Mission)
 		snapshot.Receipts = table.clone(s.profile.Receipts)
 		return snapshot
 	end
