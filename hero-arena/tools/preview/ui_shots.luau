@@ -255,5 +255,12 @@ ui:storyResult({ chapter = "moon", stage = 5, won = true, first = true, diamonds
 ui.storyRes.root.Parent = ui.storyWin.Parent
 task.wait(0.5)
 --@createmoon
-ui.storyRes.root.Visible = false
 ui:open(ui.createWin)
+--@createteam
+ui:open(ui.createWin)
+ui.createOpt.mode = "team"
+for _, fn in ui.createRefresh do fn() end
+--@storyresold
+ui:storyResult({ chapter = "beast", stage = 4, won = true, first = false, diamonds = 0 })
+ui.storyRes.root.Parent = ui.storyWin.Parent
+task.wait(0.5)

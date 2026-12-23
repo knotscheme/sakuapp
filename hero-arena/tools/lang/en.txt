@@ -1521,3 +1521,6 @@ Lv.%dでもらえるよ || You get this at Lv.%d
 ようこそ、白い狐よ。この満月をのみこめば、夜は永遠にわらわのもの。 || Welcome, white fox. Once I swallow this moon, the night is mine forever.
 月はみんなの夜道を照らす光だ。返してもらうぞ、九尾！ || The moon lights the way home for everyone. I'm taking it back, Nine-Tails!
 満月が空へもどっていく。…きれいな夜だ。 || The full moon returns to the sky. …What a beautiful night.
+対戦の種類 || Match type
+マルチ戦 || Free-for-all
+チーム戦 || Team Battle

@@ -681,6 +681,20 @@ if ui then
 		task.wait(2.6); assert(not h:FindFirstChild("HA_Stamp"), "stamp stays")
 		m:Destroy()
 	end)
+	try("create room: mode first, then size", function()
+		local Z = ui.createSizes
+		ui.createOpt.mode = "multi"
+		for _, fn in ui.createRefresh do fn() end
+		assert(Z.multi.Visible and not Z.team.Visible, "multi sizes")
+		local n = 0
+		for _, c in Z.multi:GetChildren() do if c:IsA("GuiButton") then n += 1 end end
+		assert(n == 3, "multi has 3 " .. n)
+		ui.createOpt.mode = "team"
+		for _, fn in ui.createRefresh do fn() end
+		assert(Z.team.Visible and not Z.multi.Visible and ui.createOpt.tmax == 4, "team size")
+		ui.createOpt.mode = "multi"
+		for _, fn in ui.createRefresh do fn() end
+	end)
 	try("story ui", function()
 		ui:setOwnedJobs({ beast = true, flame = true, magnet = true })
 		ui:setStory({ beast = 2 })

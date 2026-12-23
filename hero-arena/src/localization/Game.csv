@@ -791,6 +791,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ダメージ %d,,,Damage %d,Daño %d,Dano %d,Damage %d,대미지 %d,傷害 %d,伤害 %d,ดาเมจ %d,Dégâts %d,Schaden %d,Урон %d,Hasar %d
 ,チュートリアル,,,Tutorial,Tutorial,Tutorial,Tutorial,튜토리얼,教學,教程,สอนเล่น,Tutoriel,Tutorial,Обучение,Eğitim
 ,チュートリアルクリア！ 次は本番だ！,,,Tutorial clear! Now for the real fight!,¡Tutorial completado! ¡Ahora va en serio!,Tutorial concluído! Agora é pra valer!,Tutorial selesai! Sekarang bertarung sungguhan!,튜토리얼 클리어! 이제 실전이다!,教學完成！接下來是實戰！,教程完成！接下来是实战！,ผ่านการสอนแล้ว! ต่อไปของจริง!,Tutoriel terminé ! Place au vrai combat !,Tutorial geschafft! Jetzt wird's ernst!,Обучение пройдено! Теперь настоящий бой!,Eğitim tamam! Sırada gerçek dövüş!
+,チーム戦,,,Team Battle,Batalla por equipos,Batalha em equipe,Tarung Tim,팀전,團隊戰,团队战,ต่อสู้แบบทีม,Combat en équipe,Teamkampf,Командный бой,Takım Savaşı
 ,ツタ アッパー,,,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper
 ,ツタ キャッチ,,,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch
 ,ツタ ムチ,,,Vine Whip,Vine Whip,Vine Whip,Vine Whip,Vine Whip,Vine Whip,Vine Whip,Vine Whip,Vine Whip,Vine Whip,Vine Whip,Vine Whip
@@ -947,6 +948,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,マグマ ジャンプ,,,Magma Jump,Magma Jump,Magma Jump,Magma Jump,Magma Jump,Magma Jump,Magma Jump,Magma Jump,Magma Jump,Magma Jump,Magma Jump,Magma Jump
 ,マグマ・タイタン,,,Magma Titan,Titán de Magma,Titã de Magma,Titan Magma,마그마 타이탄,熔岩泰坦,熔岩泰坦,ไททันแมกมา,Titan de Magma,Magma-Titan,Магмовый Титан,Magma Titanı
 ,マスター,,,Master,Maestro,Mestre,Master,마스터,大師,大师,มาสเตอร์,Maître,Meister,Мастер,Usta
+,マルチ戦,,,Free-for-all,Todos contra todos,Todos contra todos,Bebas,개인전,混戰,混战,ต่อสู้อิสระ,Chacun pour soi,Jeder gegen jeden,Все против всех,Herkes tek
 ,ミストラル,,,Mistral,Mistral,Mistral,Mistral,Mistral,Mistral,Mistral,Mistral,Mistral,Mistral,Mistral,Mistral
 ,ミッドナイト,,,Midnight,Midnight,Midnight,Midnight,미드나이트,午夜十二時,午夜十二时,มิดไนต์,Midnight,Midnight,Полночь,Midnight
 ,ミュウ,,,Myu,Myu,Myu,Myu,Myu,Myu,Myu,Myu,Myu,Myu,Myu,Myu
@@ -1186,6 +1188,7 @@ Yerini bir NPC alır"
 ,実績,,,Achievements,Logros,Conquistas,Pencapaian,업적,成就,成就,ความสำเร็จ,Succès,Erfolge,Достижения,Başarımlar
 ,実験…？ やはりヌルのしわざか。,,,An experiment…? So this is Null's doing.,,,,,,,,,,,
 ,対戦 ・ ROOM %d,,,Battle · ROOM %d,Combate · SALA %d,Batalha · SALA %d,Tarung · RUANG %d,대전 · 방 %d,對戰・ROOM %d,对战・ROOM %d,ต่อสู้ · ห้อง %d,Combat · SALON %d,Kampf · RAUM %d,Бой · КОМНАТА %d,Dövüş · ODA %d
+,対戦の種類,,,Match type,Tipo,Tipo,Jenis,대전 종류,對戰類型,对战类型,ประเภทการต่อสู้,Type,Kampfart,Тип боя,Maç türü
 ,対戦中,,,In battle,,,,,,,,,,,
 ,対戦中…,,,In battle…,,,,,,,,,,,
 ,小さな歯車が回るガチャ限定オーラ,,,Gacha-only aura of tiny spinning gears,Gacha-only aura of tiny spinning gears,Gacha-only aura of tiny spinning gears,Gacha-only aura of tiny spinning gears,작은 톱니바퀴가 도는 뽑기 한정 오라,小齒輪轉動的轉蛋限定光環,小齿轮转动的扭蛋限定光环,ออร่าเฉพาะกาชา เฟืองเล็กหมุนรอบตัว,Gacha-only aura of tiny spinning gears,Gacha-only aura of tiny spinning gears,Аура только из гачи: крошечные шестерни,Gacha-only aura of tiny spinning gears

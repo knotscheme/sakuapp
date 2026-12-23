@@ -1127,13 +1127,13 @@ function UI:_buildRoomWindows()
 	end
 
 	-- つくる まど
-	local cw, cb = Style.window(self.gui, "部屋を作る", 640, 520)
+	local cw, cb = Style.window(self.gui, "部屋を作る", 640, 562)
 	self.createWin = cw
-	self.createOpt = { stage = "random", max = 4, bots = true, invite = {} }
+	self.createOpt = { stage = "random", mode = "multi", max = 4, tmax = 4, bots = true, invite = {} }
 	local function section(y: number, text: string)
 		label(cb, { Size = UDim2.fromOffset(140, 30), Position = UDim2.fromOffset(4, y + 10), Text = text, TextXAlignment = Enum.TextXAlignment.Left })
 	end
-	local function choices(y: number, opts: { { any } }, key: string)
+	local function choices(y: number, opts: { { any } }, key: string, onPick: (() -> ())?)
 		local btns = {}
 		local holder = new("Frame", { Size = UDim2.new(1, -150, 0, 50), Position = UDim2.fromOffset(148, y), BackgroundTransparency = 1 }, cb)
 		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6) }, holder)
@@ -1145,17 +1145,20 @@ function UI:_buildRoomWindows()
 			end
 		end
 		for _, o in opts do
-			local w = math.floor((456 - 6 * (#opts - 1)) / #opts)
+			local w = math.min(225, math.floor((456 - 6 * (#opts - 1)) / #opts))
 			local b = button(holder, o[2], GREY, { Size = UDim2.fromOffset(w, 48) })
 			table.insert(btns, { btn = b, value = o[1] })
 			b.Activated:Connect(function()
 				self.ctx.fx:play("click")
 				self.createOpt[key] = o[1]
 				refresh()
+				if onPick then
+					onPick()
+				end
 			end)
 		end
 		refresh()
-		return refresh
+		return refresh, holder
 	end
 	self.createRefresh = {}
 	-- ステージ：絵の カードから えらぶ（横に スクロール）
@@ -1205,18 +1208,40 @@ function UI:_buildRoomWindows()
 	end
 	stageRefresh()
 	table.insert(self.createRefresh, stageRefresh)
-	section(198, "人数")
-	table.insert(self.createRefresh, choices(198, { { 2, "2人" }, { 3, "3人" }, { 4, "4人" }, { "team", "2対2" } }, "max"))
-	section(256, "空いた席")
-	table.insert(self.createRefresh, choices(256, { { true, "NPCでうめる" }, { false, "人だけ" } }, "bots"))
+	-- 先に 遊び方を えらぶ → それに あう 人数だけ 出す
+	section(192, "対戦の種類")
+	section(244, "人数")
+	local numMulti, rowMulti = choices(244, { { 2, "2人" }, { 3, "3人" }, { 4, "4人" } }, "max")
+	local numTeam, rowTeam = choices(244, { { 4, "2対2" } }, "tmax")
+	self.createSizes = { multi = rowMulti, team = rowTeam }
+	local function showSizes(pop: boolean?)
+		for mode, row in self.createSizes do
+			local on = self.createOpt.mode == mode
+			if pop and on and not row.Visible then
+				local sc = row:FindFirstChildOfClass("UIScale") or new("UIScale", {}, row)
+				sc.Scale = 0.7
+				TweenService:Create(sc, TweenInfo.new(0.22, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+			end
+			row.Visible = on
+		end
+	end
+	local modes = choices(192, { { "multi", "マルチ戦" }, { "team", "チーム戦" } }, "mode", function()
+		showSizes(true)
+	end)
+	for _, fn in { modes, numMulti, numTeam, showSizes } do
+		table.insert(self.createRefresh, fn)
+	end
+	showSizes()
+	section(296, "空いた席")
+	table.insert(self.createRefresh, (choices(296, { { true, "NPCでうめる" }, { false, "人だけ" } }, "bots")))
 	-- いっしょに よぶ 人（この サーバーに いる 人）
-	section(318, "招待する人")
-	local ps = new("ScrollingFrame", { Size = UDim2.new(1, -150, 0, 62), Position = UDim2.fromOffset(148, 314), BackgroundColor3 = Style.INK, BackgroundTransparency = 0.5, BorderSizePixel = 0, ScrollBarThickness = 6, ScrollingDirection = Enum.ScrollingDirection.X, AutomaticCanvasSize = Enum.AutomaticSize.X, CanvasSize = UDim2.new(), ZIndex = 42 }, cb)
+	section(356, "招待する人")
+	local ps = new("ScrollingFrame", { Size = UDim2.new(1, -150, 0, 62), Position = UDim2.fromOffset(148, 352), BackgroundColor3 = Style.INK, BackgroundTransparency = 0.5, BorderSizePixel = 0, ScrollBarThickness = 6, ScrollingDirection = Enum.ScrollingDirection.X, AutomaticCanvasSize = Enum.AutomaticSize.X, CanvasSize = UDim2.new(), ZIndex = 42 }, cb)
 	corner(ps, 10)
 	new("UIPadding", { PaddingLeft = UDim.new(0, 6), PaddingTop = UDim.new(0, 5), PaddingRight = UDim.new(0, 6) }, ps)
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, ps)
 	self.createPeople = ps
-	self.createNoOne = label(cb, { Size = UDim2.new(1, -170, 0, 30), Position = UDim2.fromOffset(158, 328), Text = "今は、よべる人がいないよ", Font = JP2, TextColor3 = rgb(200, 190, 225), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
+	self.createNoOne = label(cb, { Size = UDim2.new(1, -170, 0, 30), Position = UDim2.fromOffset(158, 366), Text = "今は、よべる人がいないよ", Font = JP2, TextColor3 = rgb(200, 190, 225), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
 	local go = button(cb, "この部屋を作る", GREEN, { Size = UDim2.fromOffset(320, 58), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -2) })
 	Style.icon(go, Art.UI.ic.check)
 	go.Activated:Connect(function()
@@ -1228,7 +1253,7 @@ function UI:_buildRoomWindows()
 				table.insert(inv, id)
 			end
 		end
-		self:_call("roomCreate", self.createRoomId or 1, o.stage, o.max == "team" and 4 or o.max, o.bots, inv, nil, o.max == "team")
+		self:_call("roomCreate", self.createRoomId or 1, o.stage, if o.mode == "team" then o.tmax else o.max, o.bots, inv, nil, o.mode == "team")
 	end)
 	self:_buildInvite()
 	self:_buildKindRooms()

@@ -532,3 +532,6 @@ Lv.%dでもらえるよ || Lo consigues en Lv.%d || Você ganha no Lv.%d || Dida
 狐火の山道 || Senda del fuego de zorro || Trilha do fogo de raposa || Jalan Gunung Api Rubah || 여우불 산길 || 狐火山道 || 狐火山道 || ทางเขาไฟจิ้งจอก || Sentier des feux follets || Fuchsfeuer-Bergpfad || Тропа лисьих огней || Tilki Ateşi Dağ Yolu
 まぼろしの竹林 || Bambudal de ilusiones || Bambuzal das ilusões || Hutan Bambu Ilusi || 환상의 대숲 || 幻影竹林 || 幻影竹林 || ป่าไผ่มายา || Bambouseraie des illusions || Bambushain der Trugbilder || Бамбуковая роща иллюзий || Yanılsama Bambuluğu
 黒狐の城 || Castillo del zorro negro || Castelo da raposa negra || Kastel Rubah Hitam || 흑여우의 성 || 黑狐之城 || 黑狐之城 || ปราสาทจิ้งจอกดำ || Château du renard noir || Burg des Schwarzfuchses || Замок чёрной лисы || Kara Tilki Kalesi
+対戦の種類 || Tipo || Tipo || Jenis || 대전 종류 || 對戰類型 || 对战类型 || ประเภทการต่อสู้ || Type || Kampfart || Тип боя || Maç türü
+マルチ戦 || Todos contra todos || Todos contra todos || Bebas || 개인전 || 混戰 || 混战 || ต่อสู้อิสระ || Chacun pour soi || Jeder gegen jeden || Все против всех || Herkes tek
+チーム戦 || Batalla por equipos || Batalha em equipe || Tarung Tim || 팀전 || 團隊戰 || 团队战 || ต่อสู้แบบทีม || Combat en équipe || Teamkampf || Командный бой || Takım Savaşı
