@@ -347,6 +347,13 @@ if ui then
 			end
 		end
 		assert(smash and dash and ult and flow, "missing topic")
+		assert(heads["ガード"] and heads["空中の下わざ"], "guard and dive pages")
+		-- 絵は ページごとに ちがう（使いまわさない）
+		local used = {}
+		for _, pg in T.pages do
+			assert(string.match(pg.img, "^rbxassetid://%d+$") and not used[pg.img] and not pg.fit, "picture " .. pg.head)
+			used[pg.img] = true
+		end
 		assert(heads["スマッシュ攻撃"] and heads["ダッシュ"] and heads["奥義ゲージ"] and heads["遊びかたのながれ"], "missing page")
 		assert(T.next.Text == "すぐ遊ぶ ▶" or string.find(T.next.Text, "Play", 1, true), "last button " .. T.next.Text)
 		ui.tutWin.Visible = false

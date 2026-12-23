@@ -59,7 +59,19 @@ ui:_refreshKindRows()
 --@phone
 ui:closeAll()
 ui.setMenuOpen(true)
+--@tut4
+ui.setMenuOpen(false)
+ui:showTutorial()
+ui.tut.go(4)
+--@tut6
+ui:showTutorial()
+ui.tut.go(6)
+--@tut7
+ui.tut.go(7)
+--@tut9
+ui.tut.go(9)
 --@raid
+ui.tutWin.Visible = false
 ui.setMenuOpen(false)
 ui:open(ui.raidWin)
 --@farm

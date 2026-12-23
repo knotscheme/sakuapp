@@ -2269,31 +2269,33 @@ function UI:_buildTutorial()
 				{ IC.flag, "ストック（●）がなくなるとアウト。最後まで残れば勝ち" },
 				{ Art.Icon.jump, "落ちたら空中ジャンプ＋上わざでステージに戻ろう" },
 			} },
-			{ img = Art.Icon.attack, fit = true, head = "基本の操作", rows = {
+			{ img = Art.UI.tut.move, head = "基本の操作", rows = {
 				{ IC.pad, "左スティック … 移動" },
 				{ Art.Icon.jump, "ジャンプ（空中でもう1回とべる）" },
 				{ Art.Icon.attack, "攻撃 … 連打で3段コンボ" },
 				{ Art.Icon.special, "必殺 … キャラごとの技（連打で3段）" },
 				{ IC.right, "スティックを上にたおして攻撃・必殺 … 上わざ・復帰" },
 			} },
-			{ img = Art.UI.tutorial[1], head = "スマッシュ攻撃", rows = {
+			{ img = Art.UI.tut.smash, head = "スマッシュ攻撃", rows = {
 				{ IC.right, "スティックを横にピッとはじいて…" },
 				{ Art.Icon.attack, "すぐ攻撃ボタン！ → スマッシュ" },
 				{ IC.ko, "ふつうの攻撃より強くふっとばす。%が高い相手にトドメ！" },
 			} },
-			{ img = Art.UI.tutorial[2], head = "ダッシュ", rows = {
+			{ img = Art.UI.tut.dash, head = "ダッシュ", rows = {
 				{ IC.right, "スティックを同じ向きに2回はじくとダッシュ" },
 				{ IC.stopwatch, "走っている間はスタミナを使う" },
 				{ IC.wait, "スタミナは少し待つと回復する" },
 			} },
-			{ img = Art.Icon.shield, fit = true, head = "ガードと空中の下わざ", rows = {
+			{ img = Art.UI.tut.guard, head = "ガード", rows = {
 				{ Art.Icon.shield, "スティックを下に長おし … ガード（%がふえない）" },
 				{ IC.warn, "ゲージ0でブレイク！奥義はガードできない" },
-				{ Art.Icon.jump, "空中でスティック下＋攻撃 … 下げり（下へたたきおとす）" },
-				{ Art.Icon.special, "空中でスティック下＋必殺 … タイプごとの急降下わざ（強い！）" },
 				{ IC.right, "スティックを下にちょんと … 足場をおりる" },
 			} },
-			{ img = Art.UI.tutorial[3], head = "奥義ゲージ", rows = {
+			{ img = Art.UI.tut.dive, head = "空中の下わざ", rows = {
+				{ Art.Icon.jump, "空中でスティック下＋攻撃 … 下げり（下へたたきおとす）" },
+				{ Art.Icon.special, "空中でスティック下＋必殺 … タイプごとの急降下わざ（強い！）" },
+			} },
+			{ img = Art.UI.tut.ult, head = "奥義ゲージ", rows = {
 				{ Art.Icon.burst, "攻撃を当てる・当てられるとゲージがたまる" },
 				{ IC.star, "MAXになると奥義ボタンが光る" },
 				{ Art.Icon.burst, "押すと時間が止まって大技！一発逆転を狙おう" },
@@ -2312,31 +2314,33 @@ function UI:_buildTutorial()
 				{ IC.flag, "ストック（●）がなくなるとアウト。最後まで残れば勝ち" },
 				{ Art.Icon.jump, "落ちたら空中ジャンプ＋上わざでステージに戻ろう" },
 			} },
-			{ img = Art.Icon.attack, fit = true, head = "基本の操作", rows = {
+			{ img = Art.UI.tut.move, head = "基本の操作", rows = {
 				{ IC.pad, "A / D … 移動　S 長おし … ガード" },
 				{ Art.Icon.jump, "Space … ジャンプ（空中でもう1回）" },
 				{ Art.Icon.attack, "J・左クリック … 攻撃（連打で3段）" },
 				{ Art.Icon.special, "K・右クリック … 必殺（連打で3段）" },
 				{ IC.right, "W を押しながら攻撃・必殺 … 上わざ・復帰" },
 			} },
-			{ img = Art.UI.tutorial[1], head = "スマッシュ攻撃", rows = {
+			{ img = Art.UI.tut.smash, head = "スマッシュ攻撃", rows = {
 				{ IC.right, "A / D をトンと短く押して…" },
 				{ Art.Icon.attack, "すぐ J！ → スマッシュ" },
 				{ IC.ko, "ふつうの攻撃より強くふっとばす。%が高い相手にトドメ！" },
 			} },
-			{ img = Art.UI.tutorial[2], head = "ダッシュ", rows = {
+			{ img = Art.UI.tut.dash, head = "ダッシュ", rows = {
 				{ IC.right, "A / D を2回すばやく押すとダッシュ" },
 				{ IC.stopwatch, "走っている間はスタミナを使う" },
 				{ IC.wait, "スタミナは少し待つと回復する" },
 			} },
-			{ img = Art.Icon.shield, fit = true, head = "ガードと空中の下わざ", rows = {
+			{ img = Art.UI.tut.guard, head = "ガード", rows = {
 				{ Art.Icon.shield, "S を長おし … ガード（%がふえない）" },
 				{ IC.warn, "ゲージ0でブレイク！奥義はガードできない" },
-				{ Art.Icon.jump, "空中で S ＋ J … 下げり（下へたたきおとす）" },
-				{ Art.Icon.special, "空中で S ＋ K … タイプごとの急降下わざ（強い！）" },
 				{ IC.right, "S をちょんと押す … 足場をおりる" },
 			} },
-			{ img = Art.UI.tutorial[3], head = "奥義ゲージ", rows = {
+			{ img = Art.UI.tut.dive, head = "空中の下わざ", rows = {
+				{ Art.Icon.jump, "空中で S ＋ J … 下げり（下へたたきおとす）" },
+				{ Art.Icon.special, "空中で S ＋ K … タイプごとの急降下わざ（強い！）" },
+			} },
+			{ img = Art.UI.tut.ult, head = "奥義ゲージ", rows = {
 				{ Art.Icon.burst, "攻撃を当てる・当てられるとゲージがたまる" },
 				{ IC.star, "MAXになったら L / Q で奥義！" },
 				{ Art.Icon.burst, "時間が止まって大技！一発逆転を狙おう" },
@@ -2345,7 +2349,7 @@ function UI:_buildTutorial()
 		}
 	end
 	-- 遊びかたの ながれ（なにを すれば いいか）
-	table.insert(pages, { img = Art.UI.ic.flag, fit = true, head = "遊びかたのながれ", rows = {
+	table.insert(pages, { img = Art.UI.tut.flow, head = "遊びかたのながれ", rows = {
 		{ IC.vs, "① 「すぐ遊ぶ」や部屋で対戦 → コインとランクポイント" },
 		{ IC.story, "② ストーリーで新しいミュータントを仲間に" },
 		{ IC.quest, "③ 左のクエストを達成してボーナスコイン" },

@@ -11,8 +11,8 @@ export type Pack = { Id: number, Amount: number, Price: number, Icon: string, Be
 -- Price は 見せる ため だけ（ほんとうの 値段は Roblox の 商品 ページ）
 DiamondConfig.Packs = {
 	{ Id = 3750315352, Amount = 50, Price = 49, Icon = "small" },
-	{ Id = 3750315364, Amount = 120, Price = 99, Icon = "one" },
-	{ Id = 3750315376, Amount = 300, Price = 229, Icon = "mid" },
+	{ Id = 3750315364, Amount = 120, Price = 99, Icon = "mid" },
+	{ Id = 3750315376, Amount = 300, Price = 229, Icon = "large" },
 	{ Id = 3750315385, Amount = 800, Price = 549, Icon = "huge", Best = true },
 } :: { Pack }
 

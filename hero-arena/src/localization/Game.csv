@@ -467,7 +467,6 @@ Lobiye dönersin"
 ,ガロン,,,Garon,Garon,Garon,Garon,Garon,Garon,Garon,Garon,Garon,Garon,Garon,Garon
 ,ガード,,,Guard,Guardia,Guarda,Tahan,가드,防禦,防御,ป้องกัน,Garde,Block,Блок,Savunma
 ,ガードと下げり,,,Guard & Down Kick,,,,,,,,,,,
-,ガードと空中の下わざ,,,Guard & Air Down Moves,,,,,,,,,,,
 ,ガードゲージが0になるとブレイク！ふらふらになる,,,If the guard gauge hits 0 it breaks and you get dizzy!,,,,,,,,,,,
 ,キャンディ,,,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy,Candy
 ,ギガ・アイス,,,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice,Giga Ice
@@ -1186,6 +1185,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,空中でスティック下＋必殺 … タイプごとの急降下わざ（強い！）,,,"In the air, stick down + Special … your type's own dive attack (strong!)",,,,,,,,,,,
 ,空中でスティック下＋攻撃 … 下げり（下へたたきおとす）,,,"In the air, stick down + Attack … Down Kick (spikes downward)",,,,,,,,,,,
 ,空中で攻撃するとピタッと止まれる,,,Attacking in the air stops you in place,,,,,,,,,,,
+,空中の下わざ,,,Air Down Moves,Golpes aéreos abajo,Golpes aéreos para baixo,Serangan bawah di udara,공중 아래 기술,空中下方招式,空中下方招式,ท่าลงกลางอากาศ,Attaques aériennes bas,Luftangriffe nach unten,Удары вниз в воздухе,Havada aşağı vuruş
 ,立つ,,,Stand,Quieto,Parado,Diam,서기,站立,站立,ยืน,Immobile,Stehen,Стоит,Dur
 ,竜の翼と、紺と銀の鎧。奥義で大竜巻から竜が飛び出す,,,Dragon wings and navy-and-silver armor. In the ultimate a dragon bursts from a giant tornado,Alas de dragón y armadura azul marino y plata. En la definitiva un dragón sale de un tornado gigante,Asas de dragão e armadura azul-marinho e prata. Na suprema um dragão sai de um tornado gigante,"Sayap naga dan zirah biru-perak. Saat ultimate, naga muncul dari tornado raksasa",용의 날개와 남색·은색 갑옷. 궁극기로 거대한 회오리에서 용이 튀어나온다,龍之翼與藏青銀鎧。奧義時巨龍從大龍捲中飛出,龙之翼与藏青银铠。奥义时巨龙从大龙卷中飞出,ปีกมังกรและเกราะกรมท่าเงิน อัลติมีมังกรพุ่งออกจากทอร์นาโดยักษ์,"Ailes de dragon, armure bleu nuit et argent. L'ultime fait surgir un dragon d'une tornade géante",Drachenflügel und Rüstung in Marineblau und Silber. In der Ultimate bricht ein Drache aus einem Riesentornado,Крылья дракона и сине-серебряная броня. В ульте дракон вырывается из гигантского торнадо,Ejderha kanatları ve lacivert-gümüş zırh. Ultide dev hortumdan bir ejderha fırlar
 ,紫電の雷神,,,Violet Thunder God,Dios del Trueno Violeta,Deus do Trovão Violeta,Dewa Petir Ungu,자전의 뇌신,紫電雷神,紫电雷神,เทพสายฟ้าสีม่วง,Dieu du Tonnerre Violet,Violetter Donnergott,Бог Фиолетовых Молний,Mor Şimşek Tanrısı

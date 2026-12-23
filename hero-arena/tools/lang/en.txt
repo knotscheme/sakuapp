@@ -798,7 +798,6 @@ S を長おし … ガード（%がふえない） || Hold S … Guard (your % w
 S をちょんと押す … 足場をおりる || Tap S … drop through platforms
 A / D … 移動　S 長おし … ガード || A / D … Move　Hold S … Guard
 メテオキック || Meteor Kick
-ガードと空中の下わざ || Guard & Air Down Moves
 ゲージ0でブレイク！奥義はガードできない || Gauge at 0 = Guard Break! Ultimates can't be guarded
 空中でスティック下＋必殺 … タイプごとの急降下わざ（強い！） || In the air, stick down + Special … your type's own dive attack (strong!)
 空中で S ＋ K … タイプごとの急降下わざ（強い！） || In the air, S + K … your type's own dive attack (strong!)
@@ -1193,3 +1192,4 @@ Dr.ヌルは 氷の中に何かをかくしている… || Dr. Null is hiding so
 スライム・ラッシュで遊ぶ || Play Slime Rush
 レイドボスを倒す || Defeat a raid boss
 今日のミッションを全部達成 || Clear all of today's missions
+空中の下わざ || Air Down Moves
