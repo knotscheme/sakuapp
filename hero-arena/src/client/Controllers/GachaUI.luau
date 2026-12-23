@@ -195,11 +195,11 @@ function GachaUI:_buildMain()
 	-- ポッドの 中の「あなたの すがた」
 	local podVp, podCam = viewport(stage, { Position = UDim2.fromScale(0.37, 0.2), Size = UDim2.fromScale(0.26, 0.56), ImageTransparency = 0.08, Ambient = rgb(150, 255, 170) })
 	self.podVp, self.podCam = podVp, podCam
-	local podCap = box(stage, 0.425, 0.78, 0.195, 0.06)
+	local podCap = box(stage, 0.42, 0.88, 0.2, 0.05)
 	self.podCap = txt(podCap, "", { Font = JP, TextColor3 = LIME })
 
 	-- 上：タイトル・コイン・とじる
-	local tbox = box(stage, 0.38, 0.03, 0.22, 0.09)
+	local tbox = box(stage, 0.39, 0.03, 0.22, 0.09, { ZIndex = 3 })
 	self.title = txt(tbox, "MUTANT LAB", { Font = EN, TextColor3 = LIME, StrokeT = 4, Rotation = -2 })
 	local cb = box(stage, 0.62, 0.035, 0.2, 0.075, { BackgroundTransparency = 0.25, BackgroundColor3 = INK })
 	corner(cb, 12)
@@ -213,15 +213,15 @@ function GachaUI:_buildMain()
 	end)
 
 	-- 左：ピックアップ（大きな イラスト）
-	local rays = box(stage, 0.0, 0.08, 0.44, 0.82, { ClipsDescendants = true })
-	self.rays = new("Frame", { Size = UDim2.fromScale(1.6, 1.6 * 16 / 9 * 0.44 / 0.82), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1 }, rays)
+	local rays = box(stage, 0.0, 0.0, 0.52, 1, { ClipsDescendants = true })
+	self.rays = new("Frame", { Size = UDim2.fromScale(1.6, 1.6 * 16 / 9 * 0.52 / 1), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1 }, rays)
 	for i = 0, 11 do
 		local r = new("Frame", { Size = UDim2.new(0.06, 0, 1, 0), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Rotation = i * 15, BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0 }, self.rays)
 		new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.82), NumberSequenceKeypoint.new(1, 1) }) }, r)
 	end
-	self.pickImg = image(stage, "", { Position = UDim2.fromScale(0.075, 0.1), Size = UDim2.fromScale(0.4, 0.72), ScaleType = Enum.ScaleType.Fit })
+	self.pickImg = image(stage, "", { Position = UDim2.fromScale(0.015, 0.015), Size = UDim2.fromScale(0.5, 0.89), ScaleType = Enum.ScaleType.Fit })
 	-- 名前の 帯
-	local plate = box(stage, 0.03, 0.75, 0.38, 0.17, { BackgroundColor3 = INK, BackgroundTransparency = 0.15, Rotation = -2 })
+	local plate = box(stage, 0.02, 0.81, 0.35, 0.155, { BackgroundColor3 = INK, BackgroundTransparency = 0.15, Rotation = -2 })
 	corner(plate, 12)
 	stroke(plate, 4, GOLD)
 	local p1 = box(plate, 0.04, 0.04, 0.92, 0.3)
@@ -234,7 +234,7 @@ function GachaUI:_buildMain()
 	self.bannerTabs = {}
 	for i, bn in GachaConfig.Banners do
 		local L = LOOK[bn.Id]
-		local b = Style.artButton(stage, L.tab, { Name = "Banner_" .. bn.Id, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0.004, 0.245 + (i - 1) * 0.17), Size = UDim2.fromScale(0.215, 0.142), ZIndex = 4 })
+		local b = Style.artButton(stage, L.tab, { Name = "Banner_" .. bn.Id, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0.004, 0.225 + (i - 1) * 0.135), Size = UDim2.fromScale(0.19, 0.1255), ZIndex = 4 })
 		local tb = box(b, 0.6, 0.12, 0.35, 0.74, { ZIndex = 5 })
 		local t = txt(tb, bn.Tab, { Font = JP, ZIndex = 6, StrokeT = 2 })
 		b.Activated:Connect(function()
@@ -247,7 +247,7 @@ function GachaUI:_buildMain()
 	self.pickTabs = {}
 	for i, id in self.banner.Pickup do
 		local it = GachaConfig.get(id)
-		local b = new("ImageButton", { Position = UDim2.fromScale(0.305 + (i - 1) * 0.065, 0.685), Size = UDim2.fromScale(0.058, 0.103), BackgroundColor3 = INK, AutoButtonColor = true, Image = it and Art.Type[it.Ref] or "", ZIndex = 4 }, stage)
+		local b = new("ImageButton", { Position = UDim2.fromScale(0.262 + (i - 1) * 0.062, 0.742), Size = UDim2.fromScale(0.058, 0.103), BackgroundColor3 = INK, AutoButtonColor = true, Image = it and Art.Type[it.Ref] or "", ZIndex = 4 }, stage)
 		corner(b, 40)
 		local st = stroke(b, 3, Color3.new(1, 1, 1))
 		b.Activated:Connect(function()
@@ -362,7 +362,7 @@ function GachaUI:setBanner(id: string, pick: number?)
 	for k, t in self.bannerTabs do
 		local on = k == bn.Id
 		-- えらんで いる 方：大きく 明るく
-		tween(t.btn, 0.18, { Size = on and UDim2.fromScale(0.24, 0.1585) or UDim2.fromScale(0.2, 0.132) })
+		tween(t.btn, 0.18, { Size = on and UDim2.fromScale(0.2, 0.132) or UDim2.fromScale(0.165, 0.109) })
 		t.btn.Pic.ImageColor3 = on and Color3.new(1, 1, 1) or rgb(120, 120, 135)
 		t.text.TextColor3 = on and L.col or rgb(190, 185, 205)
 	end
@@ -480,7 +480,7 @@ function GachaUI:_step()
 	local t = os.clock()
 	if self.root.Visible then
 		self.rays.Rotation = (t * 12) % 360
-		self.pickImg.Position = UDim2.fromScale(0.075, 0.1 + math.sin(t * 1.6) * 0.008)
+		self.pickImg.Position = UDim2.fromScale(0.015, 0.015 + math.sin(t * 1.6) * 0.008)
 		-- 6びょうで ★5 を きりかえ
 		if t - (self.pickAt or t) > 6 and not (self.sub and self.sub.Visible) then
 			self.pickAt = t
