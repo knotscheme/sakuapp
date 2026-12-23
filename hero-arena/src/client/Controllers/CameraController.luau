@@ -83,6 +83,15 @@ function Cam:_step(dt: number)
 	if cam.CameraType ~= Enum.CameraType.Scriptable then
 		cam.CameraType = Enum.CameraType.Scriptable
 	end
+	-- アバターショップの 舞台
+	local show = self.show
+	if show then
+		show.dist += (show.want - show.dist) * (1 - math.exp(-5 * dt))
+		local at = show.at + Vector3.new(0, (show.dist - 17) * 0.2, 0)
+		cam.FieldOfView = 50
+		cam.CFrame = CFrame.lookAt(at + Vector3.new(0, show.dist * 0.1, show.dist), at) + self.ctx.fx:takeShake(dt)
+		return
+	end
 	local c = self.center
 	local pts = {}
 	local me = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?

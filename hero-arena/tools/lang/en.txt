@@ -18,7 +18,6 @@ OUT…  %s位 || OUT…  #%s
 確率 || Rates
 図鑑 || Collection
 履歴 || History
-コインだけで引けます（Robuxでは買えません） || Coins only (cannot be bought with Robux)
 ★5  ピックアップ  %.0f%% || ★5  Featured  %.0f%%
 あなたが%sになると… || If you become %s…
 天井まで あと%d回（★5が選べる） || %d more pulls to pity (pick any ★5)
@@ -657,7 +656,6 @@ J（左クリック）で当てて、相手の%をためよう！ || Hit with J 
 ブロンズ || Bronze
 シルバー || Silver
 プラチナ || Platinum
-ダイヤ || Diamond
 マスター || Master
 シーズン %s 終了！ %s の報酬 +%d コイン || Season %s ended! %s reward +%d coins
 シーズン終了まで %d日 || Season ends in %d days
@@ -1104,3 +1102,50 @@ Dr.ヌルは 氷の中に何かをかくしている… || Dr. Null is hiding so
 人形はもうフラフラ！ スマッシュで場外へふっとばせ！ || The dummy is worn out! Smash it out of the arena!
 チュートリアルクリア！ 次は本番だ！ || Tutorial clear! Now for the real fight!
 報酬なし・ランクBP -5 になります。\nあいた席にはNPCが入ります || No rewards and rank BP -5.\nAn NPC will take your place
+%d で +1回 || %d for +1 run
+いちばんお得 || Best value
+お住まいの地域では使えない機能です || Not available in your region
+まだ今日の報酬が残っているよ || You still have rewarded runs today
+ガチャは コインだけで引けます || The gacha uses coins only
+サファイア || Sapphire
+ダイヤ || Diamonds
+ダイヤが足りないよ || Not enough diamonds
+ダイヤを%d個 手に入れた！ || You got %d diamonds!
+今日の報酬 残り %d/%d || Rewards left today: %d/%d
+今日の報酬は受け取り済み || Today's rewards claimed
+今日の報酬は受け取り済み。報酬なしで遊べます || Today's rewards are claimed. You can still play without rewards
+今日の追加はここまで。明日また遊べるよ || No more extra runs today. Come back tomorrow
+報酬つきの回数を +1 || +1 rewarded run
+報酬は明日0時に戻ります（遊ぶのは自由） || Rewards reset at 0:00 JST (you can still play)
+持っている数 || You have
+進化アバターや、報酬つきの追加プレイに使えます。強さは変わりません。 || Use them for evolved avatars and extra rewarded runs. They never change your strength.
+スマッシュ || Smash
+タイプのカードからも切り替えできます || You can also switch on the type card
+ダイヤ %d || %d diamonds
+ノーマルに戻す || Back to normal
+使う || Use
+使用中 || In use
+奥義 || Ultimate
+弱攻撃 || Light attack
+必殺技 || Special
+技の色とエフェクトも変わる・強さは同じ || New move colors and effects. Same strength
+持っている || Owned
+深紅の死神 || Crimson Reaper
+白銀の獣王 || Silver Beast King
+白銀の装甲と金のたてがみ。奥義で巨大な銀の狼が現れる || Silver armor and a golden mane. The ultimate calls a giant silver wolf
+蒼炎の魔人 || Azure Flame Demon
+買う || Buy
+買うとすぐに使えます || Ready to use right after purchase
+赤い目だけが光る黒衣の死神。大鎌で切りさく || A cloaked reaper with glowing red eyes. Slashes with a giant scythe
+進化 || Evolved
+進化を見る || See evolution
+進化アバター || Evolved avatars
+アバター || Avatars
+進化アバターはショップで手に入る！ || Get the evolved avatar in the shop!
+進化アバターをゲット！ || You got an evolved avatar!
+進化中 || Evolved ON
+黒い鎧の割れ目から青い炎。奥義で青い太陽を落とす || Blue fire burns through black armor. The ultimate drops a blue sun
+%sの進化アバター || Evolved avatar for %s
+%sを仲間にすると使えます（先に買ってもOK） || Usable once %s joins you (you can buy it first)
+%sを仲間にすると使えます || Usable once %s joins you
+「%s」をダイヤ%dで買いますか？ || Buy "%s" for %d diamonds?

@@ -380,6 +380,69 @@ if ui then
 	try("myRoom nil", function() ui:setMyRoom(nil) end)
 	try("job", function() ui:setJob("flame") end)
 	try("shop", function() ui:openShop(); ui:refreshShop(); ui:setCoins(1234) end)
+	try("diamond", function()
+		local pr = ui.ctx.state.profile or {}
+		ui.ctx.state.profile = pr
+		local DC = require(Shared.Config.DiamondConfig)
+		pr.Diamonds, pr.Daily = 5, DC.defaultDaily()
+		ui.diamond:refresh()
+		assert(ui.diamond.top.Text == "5", "top")
+		local raidB, farmB = ui.raidWin:FindFirstChild("BuyRun", true), ui.farmWin:FindFirstChild("BuyRun", true)
+		assert(raidB and farmB and not raidB.Visible and not farmB.Visible, "no buy while left")
+		for _ = 1, 3 do DC.use(pr.Daily, "raid", os.time()) end
+		ui.diamond:refresh()
+		assert(raidB.Visible and not farmB.Visible and ui.diamond:left("raid") == 0, "buy shown")
+		assert(#ui.diamond.packs == 4, "packs")
+		ui.diamond:open()
+		assert(ui.diaWin.Visible, "open")
+		ui:closeAll()
+		assert(not ui.diaWin.Visible, "close")
+		pr.Diamonds, pr.Daily = nil, nil
+		ui.diamond:refresh()
+	end)
+	try("avatar shop", function()
+		local pr = ui.ctx.state.profile or {}
+		ui.ctx.state.profile = pr
+		local keep, oldCam, oldMode, oldFx = table.clone(pr), ui.ctx.cam, ui.mode, ui.ctx.fx
+		ui.ctx.cam = {}
+		ui.mode = "lobby"
+		pr.Diamonds, pr.OwnedEvo, pr.EvoOn, pr.OwnedJobs = 10, {}, {}, { beast = true }
+		local A = ui.avatar
+		assert(#A.list == 3, "list " .. #A.list)
+		ui:openShop()
+		A:open("flame")
+		assert(A:isOpen() and not ui.gui.Enabled and ui.ctx.cam.show, "open")
+		assert(not ui.shopWin.Visible, "shop closed")
+		assert(A.buy.Text == "300", "price " .. A.buy.Text)
+		A:select("shadow")
+		assert(A.buy.Text == "400" and A.job == "shadow", "select")
+		A:_action() -- ダイヤが たりない → ダイヤの まど
+		assert(not A:isOpen() and ui.gui.Enabled and ui.diaWin.Visible and ui.ctx.cam.show == nil, "to diamonds")
+		assert(workspace:FindFirstChild("HA_Showcase") == nil, "cleanup")
+		ui:closeAll()
+		pr.Diamonds = 1000
+		A:open("beast")
+		A:_action()
+		assert(A.ask.Visible, "ask")
+		pr.OwnedEvo, pr.EvoOn = { beast = true }, { beast = true }
+		ui:refreshEvo()
+		assert(A.buy.Text == "ノーマルに戻す", "owned")
+		assert(ui.jobCards.beast.evoBtn.Text == "進化中" and ui.jobCards.flame.evoBtn.Text == "進化を見る" and not ui.jobCards.ice.evoBtn, "cards")
+		if A.model then
+			for _, i in { 1, 2, 3, 4 } do
+				A.acting = false
+				A:_perform({ A.moves[i][2] })
+				task.wait(0.3)
+			end
+		end
+		ui:setMode("match")
+		assert(not A:isOpen() and ui.gui.Enabled, "closed by match")
+		ui:setMode("lobby")
+		ui.ctx.cam, ui.mode, ui.ctx.fx = oldCam, oldMode, oldFx
+		table.clear(pr)
+		for k, v in keep do pr[k] = v end
+		ui:refreshEvo()
+	end)
 	try("shop number tab", function()
 		ui:openShop()
 		ui:_shopTab("number")

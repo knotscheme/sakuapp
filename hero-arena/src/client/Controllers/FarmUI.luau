@@ -116,8 +116,9 @@ function FarmUI:_buildWindow()
 	self.best = stat(1, "ベスト")
 	self.plays = stat(2, "遊んだ回数")
 	self.earned = stat(3, "かせいだ合計")
-	self.qText = label(right, { Size = UDim2.new(1, 0, 0, 26), Position = UDim2.fromOffset(0, 246), Text = "", Font = JP2, ZIndex = 42 })
-	local go = button(right, "スライム・ラッシュへ！", GO, { Size = UDim2.new(1, 0, 0, 72), Position = UDim2.new(0, 0, 1, -76), ZIndex = 42 })
+	self.qText = label(right, { Size = UDim2.new(1, 0, 0, 26), Position = UDim2.fromOffset(0, 272), Text = "", Font = JP2, ZIndex = 42 })
+	ui.diamond:daily(right, "farm", 243, { self.qText })
+	local go = button(right, "スライム・ラッシュへ！", GO, { Size = UDim2.new(1, 0, 0, 62), Position = UDim2.new(0, 0, 1, -64), ZIndex = 42 })
 	go.Activated:Connect(function()
 		ui.ctx.fx:play("click")
 		if self.queue and self.queue.inQueue then
@@ -325,6 +326,9 @@ function FarmUI:showResults(info: any)
 	ui.resTitle.Text = "SLIME RUSH!"
 	ui.resTitle.TextColor3 = YELLOW
 	local bits = { Lang.f("みんなの合計 %dコイン", fd.total or 0) }
+	if me.none then
+		table.insert(bits, Lang.t("今日の報酬は受け取り済み"))
+	end
 	if me.best then
 		table.insert(bits, Lang.t("ベスト更新！"))
 	end
@@ -349,6 +353,9 @@ function FarmUI:showResults(info: any)
 	-- 合計を ジャラジャラ かぞえる
 	local total = tonumber(fd.total) or 0
 	task.spawn(function()
+		if me.none then
+			return
+		end
 		local steps = math.clamp(math.floor(total / 7), 1, 20)
 		for i = 1, steps do
 			if not ui.results.Visible then

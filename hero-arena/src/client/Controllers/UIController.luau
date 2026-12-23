@@ -16,10 +16,13 @@ local CosmeticConfig = require(Shared:WaitForChild("Config"):WaitForChild("Cosme
 local GachaConfig = require(Shared:WaitForChild("Config"):WaitForChild("GachaConfig"))
 local Art = require(Shared:WaitForChild("Art"))
 local Lang = require(Shared:WaitForChild("Lang"))
+local Mutation = require(Shared:WaitForChild("Mutation"))
 local Style = require(script.Parent:WaitForChild("Style"))
 local GachaUI = require(script.Parent:WaitForChild("GachaUI"))
 local RaidUI = require(script.Parent:WaitForChild("RaidUI"))
 local FarmUI = require(script.Parent:WaitForChild("FarmUI"))
+local DiamondUI = require(script.Parent:WaitForChild("DiamondUI"))
+local AvatarUI = require(script.Parent:WaitForChild("AvatarUI"))
 local PracticeUI = require(script.Parent:WaitForChild("PracticeUI"))
 local TutorialUI = require(script.Parent:WaitForChild("TutorialUI"))
 local DiffConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiffConfig"))
@@ -55,6 +58,10 @@ local ERR = {
 	NEED_PLAYERS = "あと1人必要だよ（NPCでうめるなら1人でもOK）",
 	NO_ARENA = "会場がいっぱい。少し待ってね",
 	NO_COINS = "コインが足りないよ",
+	NO_DIAMONDS = "ダイヤが足りないよ",
+	RUNS_LEFT = "まだ今日の報酬が残っているよ",
+	BUY_MAX = "今日の追加はここまで。明日また遊べるよ",
+	REGION = "お住まいの地域では使えない機能です",
 	NEED_PASS = "ゲームパスで手に入るよ",
 	NO_MEDALS = "レイドメダルが足りないよ",
 	RATE_LIMITED = "ちょっと待ってね",
@@ -144,6 +151,9 @@ function UI.new(ctx: any)
 		self:_fitHud()
 	end)
 	self.gacha = GachaUI.new(self)
+	self.diamond = DiamondUI.new(self)
+	self.diaWin = self.diamond.win
+	self.avatar = AvatarUI.new(self)
 	self.raid = RaidUI.new(self)
 	self.raidWin = self.raid.win
 	self.farm = FarmUI.new(self)
@@ -151,7 +161,7 @@ function UI.new(ctx: any)
 	self.practice = PracticeUI.new(self)
 	self.tutorial = TutorialUI.new(self)
 	-- まどが ひらいて いる あいだは メニュー・クエストを かくす（かさならない）
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.rankWin, self.talk.root, self.unlockUi.root } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.rankWin, self.talk.root, self.unlockUi.root } do
 		if w then
 			w:GetPropertyChangedSignal("Visible"):Connect(function()
 				self:_syncHud()
@@ -173,6 +183,7 @@ function UI.new(ctx: any)
 		[self.storyWin] = rgb(255, 150, 50),
 		[self.raidWin] = rgb(255, 60, 90),
 		[self.farmWin] = rgb(120, 240, 110),
+		[self.diaWin] = rgb(190, 170, 255),
 		[self.rankWin] = rgb(255, 220, 80),
 	} do
 		Style.accent(w, col)
@@ -621,7 +632,7 @@ function UI:_buildMenu()
 	stroke(fb, 2, Color3.new(1, 1, 1))
 	label(fb, { Size = UDim2.fromScale(1, 1), Text = "FREE", Font = EN, ZIndex = 67 })
 	self.gachaBadge = fb
-	item(6, Art.Icon.gem, "ショップ", rgb(230, 160, 20), function()
+	item(6, Art.UI.ic.shop, "ショップ", rgb(230, 160, 20), function()
 		self:openShop()
 	end)
 	item(7, Art.UI.ic.gift, "招待", rgb(230, 70, 150), function()
@@ -721,7 +732,7 @@ function UI:open(win: Frame)
 	if self.gacha and self.gacha.root.Visible then
 		self.gacha.root.Visible = false
 	end
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.storyWin, self.raidWin, self.farmWin, self.rankWin } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.rankWin } do
 		if w and w ~= win then
 			w.Visible = false
 		end
@@ -731,11 +742,14 @@ function UI:open(win: Frame)
 end
 
 function UI:closeAll()
+	if self.avatar then
+		self.avatar:close()
+	end
 	if self.gacha and not self.gacha.busy then
 		self.gacha.root.Visible = false
 		self.gacha.sub.Visible = false
 	end
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.rankWin } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.rankWin } do
 		if w then
 			w.Visible = false
 		end
@@ -861,7 +875,22 @@ function UI:_typeCard(parent: Instance, j: any, order: number): any
 		stroke(gt, 3)
 		label(gt, { Size = UDim2.new(1, -8, 1, -6), Position = UDim2.fromOffset(4, 3), Text = "★5ガチャで出る！ ▶", ZIndex = Z + 7 })
 	end
-	local card = { btn = c, stroke = st, color = j.Color, vp = vp, cam = cam, model = nil, sel = sel, stamp = stamp, phase = order * 1.7, id = j.Id, art = artImg, lock = lock, locked = false, lockText = lt }
+	-- ノーマル／進化の 切りかえ（買っていなければ お店へ）
+	local evoBtn = nil
+	if Mutation.hasEvo(j.Id) then
+		sel.Size = UDim2.new(0.5, -10, 0, 30)
+		evoBtn = Style.roundButton(c, "", PURPLE, { Size = UDim2.new(0.5, -4, 0, 38), Position = UDim2.new(0.5, -4, 1, -40), ZIndex = Z + 1 })
+		evoBtn.Activated:Connect(function()
+			self.ctx.fx:play("click")
+			local p = self.ctx.state.profile or {}
+			if (p.OwnedEvo or {})[j.Id] then
+				self:_call("equipEvo", j.Id, not (p.EvoOn or {})[j.Id])
+			else
+				self:openAvatar(j.Id)
+			end
+		end)
+	end
+	local card = { evoBtn = evoBtn, btn = c, stroke = st, color = j.Color, vp = vp, cam = cam, model = nil, sel = sel, stamp = stamp, phase = order * 1.7, id = j.Id, art = artImg, lock = lock, locked = false, lockText = lt }
 	c.Activated:Connect(function()
 		if card.locked and j.Gacha then
 			self.ctx.fx:play("click")
@@ -890,7 +919,6 @@ function UI:_refreshAvatars()
 	if not char then
 		return
 	end
-	local Mutation = require(Shared:WaitForChild("Mutation"))
 	for id, c in self.jobCards do
 		if c.model then
 			c.model:Destroy()
@@ -915,7 +943,8 @@ function UI:_refreshAvatars()
 			if hum then
 				hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 			end
-			pcall(Mutation.apply, m, id)
+			local ep = self.ctx.state.profile or {}
+			pcall(Mutation.apply, m, id, nil, nil, (ep.EvoOn or {})[id] == true)
 			for _, d in m:GetDescendants() do
 				if d:IsA("BasePart") then
 					d.Anchored = true
@@ -933,6 +962,23 @@ function UI:_refreshAvatars()
 			c.model = m
 		end
 	end
+end
+
+-- 進化アバターを 買った・切りかえた
+function UI:refreshEvo()
+	local p = self.ctx.state.profile or {}
+	for id, c in self.jobCards do
+		local b = c.evoBtn
+		if b then
+			local on = (p.EvoOn or {})[id] == true
+			b.Text = (p.OwnedEvo or {})[id] and (on and "進化中" or "ノーマル") or "進化を見る"
+			b.BackgroundColor3 = on and rgb(255, 170, 30) or PURPLE
+		end
+	end
+	if self.typeWin.Visible then
+		self:_refreshAvatars()
+	end
+	self.avatar:refresh()
 end
 
 -- もっている タイプ（ほかは ロック）
@@ -1838,6 +1884,13 @@ function UI:_buildShop()
 	-- タブ：オーラ ／ ナンバー（％の 数字）
 	local tabs = new("Frame", { Size = UDim2.new(1, 0, 0, 44), BackgroundTransparency = 1 }, body)
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, tabs)
+	-- 進化アバターは 本物の 動きで 見る 画面へ
+	local av = button(tabs, "アバター", rgb(230, 50, 90), { Size = UDim2.fromOffset(180, 42), LayoutOrder = 0 })
+	Style.icon(av, Art.UI.ic.dna)
+	av.Activated:Connect(function()
+		self.ctx.fx:play("click")
+		self:openAvatar()
+	end)
 	self.shopTabs = {}
 	local pages = {}
 	for i, tb in { { "aura", "オーラ", Art.UI.ic.aura }, { "number", "ナンバー", Art.UI.ic.star2 } } do
@@ -2016,7 +2069,7 @@ end
 -- レイドの しるし（きょう まだ クリアしていない）と 顔
 function UI:refreshRaid()
 	if self.raidBadge then
-		self.raidBadge.Visible = self.raid:needsClear()
+		self.raidBadge.Visible = self.raid:needsClear() and self.diamond:left("raid") > 0
 	end
 	if self.menuRaidIcon then
 		self.menuRaidIcon.Image = Art.Raid.Face[RaidConfig.today(os.time()).Id] or Art.Raid.Gate
@@ -2024,6 +2077,10 @@ function UI:refreshRaid()
 	if self.raidWin.Visible then
 		self.raid:refresh(nil)
 	end
+end
+
+function UI:openAvatar(job: string?)
+	self.avatar:open(job)
 end
 
 function UI:openShop()
@@ -3142,6 +3199,11 @@ function UI:storyResult(r: any)
 		else
 			S.icon.Image = Art.UI.ic.flag
 		end
+		-- 最終ステージで 進化した すがたは お店で 手に入る
+		local prof = self.ctx.state.profile or {}
+		if c and r.stage == #c.Stages and Mutation.hasEvo(r.chapter) and not (prof.OwnedEvo or {})[r.chapter] then
+			table.insert(lines, "進化アバターはショップで手に入る！")
+		end
 	else
 		table.insert(lines, "おしい！ もう一度挑戦しよう")
 		S.icon.Image = Art.Stamp.cry
@@ -3847,7 +3909,9 @@ function UI:_raidResults(info: any)
 	self.resTitle.Text = rd.won and "RAID CLEAR!" or "RAID FAILED"
 	self.resTitle.TextColor3 = rd.won and YELLOW or rgb(255, 110, 110)
 	local bits = {}
-	if me.medals then
+	if me.none then
+		table.insert(bits, "今日の報酬は受け取り済み")
+	elseif me.medals then
 		table.insert(bits, Lang.f("+%d メダル", me.medals))
 	end
 	if me.first then
@@ -3925,7 +3989,7 @@ end
 ----------------------------------------------------------------- きりかえ
 function UI:_syncHud()
 	local open = false
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.rankWin, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root, self.storyRes and self.storyRes.root } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.rankWin, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root, self.storyRes and self.storyRes.root } do
 		if w and w.Visible then
 			open = true
 		end

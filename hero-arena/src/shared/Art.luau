@@ -195,6 +195,15 @@ Art.Stamp = { -- 白ふち ステッカー
 -- VIPパスの しるし（頭の 右上。マゼンタ背景を ぬいた 立体ロゴ）
 Art.Vip = "rbxassetid://139560970548271"
 
+-- ダイヤ（虹色）
+Art.Dia = {
+	one = "rbxassetid://125123541968662",
+	small = "rbxassetid://89258545365005",
+	mid = "rbxassetid://114059805629476",
+	huge = "rbxassetid://128487684056439",
+	ticket = "rbxassetid://110368065908699",
+	banner = "rbxassetid://122775054019110",
+}
 Art.Farm = {
 	Banner = "rbxassetid://110168980221324",
 	Icon = "rbxassetid://119651430516254",

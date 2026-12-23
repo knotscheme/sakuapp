@@ -81,6 +81,9 @@ local Defs: { [string]: Def } = {
 	RoomReady = { kind = "function", dir = "c2s", args = { A.bool() }, rate = { 6, 2 } },
 	RoomStart = { kind = "function", dir = "c2s", args = {}, rate = { 4, 1 } },
 	BuyAura = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 4, 1 } },
+	BuyRun = { kind = "function", dir = "c2s", args = { A.str(8) }, rate = { 3, 1 } }, -- ダイヤで 報酬 +1回
+	BuyEvo = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 3, 1 } }, -- 進化アバター
+	EquipEvo = { kind = "function", dir = "c2s", args = { A.str(16), A.bool() }, rate = { 5, 2 } },
 	EquipAura = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 5, 2 } },
 	BuyNumber = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 4, 1 } },
 	EquipNumber = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 5, 2 } },

@@ -64,6 +64,34 @@ ui.setMenuOpen(false)
 ui:open(ui.raidWin)
 --@farm
 ui:open(ui.farmWin)
+--@diamond
+ctx.state.profile.Diamonds = 340
+ui.diamond:refresh()
+ui.diamond:open()
+--@avatar
+ui:closeAll()
+rawset(ctx, "cam", {})
+ui.avatar:open("shadow")
+--@avatarask
+ctx.state.profile.Diamonds = 900
+ui.avatar:refresh()
+ui.avatar:_action()
+--@types2
+ui.avatar:close()
+ctx.state.profile.OwnedEvo, ctx.state.profile.EvoOn = { beast = true }, { beast = true }
+ui:open(ui.typeWin)
+ui:refreshEvo()
+--@shop2
+ui:openShop()
+--@farm0
+local DC = require(Shared.Config.DiamondConfig)
+ctx.state.profile.Daily = DC.defaultDaily()
+for _ = 1, 5 do DC.use(ctx.state.profile.Daily, "farm", os.time()) end
+for _ = 1, 3 do DC.use(ctx.state.profile.Daily, "raid", os.time()) end
+ui.diamond:refresh()
+ui:open(ui.farmWin)
+--@raid0
+ui:open(ui.raidWin)
 --@rank
 ui:open(ui.rankWin)
 --@match

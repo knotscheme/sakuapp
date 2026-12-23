@@ -6,6 +6,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
 local DiffConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiffConfig"))
+local DiamondConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiamondConfig"))
 
 local B = GameConfig.Body
 local AT = RaidConfig.Attacks
@@ -453,13 +454,19 @@ function RaidService:reward(m: any, heroes: { any }): { [any]: any }
 			if p then
 				local rs = p.Raid
 				RaidConfig.rollWeek(rs, t)
+				local paid = DiamondConfig.use(p.Daily, "raid", t)
+				if not paid then
+					res.none = true -- 今日の 報酬は もう おわり（きろくは のこる）
+					res.coins = 0
+					res.medals = 0
+				end
 				if won then
 					rs.Clears += 1
 					local ORDER = { S = 3, A = 2, B = 1 }
 					if (ORDER[rank] or 0) > (ORDER[rs.Best] or 0) then
 						rs.Best = rank
 					end
-					if rs.Day ~= today then
+					if paid and rs.Day ~= today then
 						rs.Day = today
 						res.first = true
 						res.coins += R.FirstCoins
@@ -484,7 +491,7 @@ function RaidService:reward(m: any, heroes: { any }): { [any]: any }
 				self.data:markDirty(f.player)
 				res.totalMedals = rs.Medals
 				if self.net then
-					self.net:fire(f.player, "ProfileChanged", { Coins = p.Coins, Stats = p.Stats, Raid = rs })
+					self.net:fire(f.player, "ProfileChanged", { Coins = p.Coins, Stats = p.Stats, Raid = rs, Daily = p.Daily })
 				end
 			end
 			out[f] = res

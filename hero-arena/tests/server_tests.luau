@@ -1480,6 +1480,77 @@ do
 		end
 	end
 end
+do
+	local DC = require(Shared.Config.DiamondConfig)
+	local ProductService = require(Services.ProductService)
+	local DS = require(Services.DataService)
+	-- 1日の 回数
+	local t = 1700000000
+	local p = DS.defaultProfile()
+	check("dia default", p.Diamonds == 0 and DC.left(p.Daily, "farm", t) == 5 and DC.left(p.Daily, "raid", t) == 3)
+	for i = 1, 5 do check("dia use " .. i, DC.use(p.Daily, "farm", t)) end
+	check("dia none left", not DC.use(p.Daily, "farm", t) and DC.left(p.Daily, "farm", t) == 0 and DC.left(p.Daily, "raid", t) == 3)
+	check("dia no money", select(2, DC.buy(p, "farm", t)) == "NO_DIAMONDS")
+	p.Diamonds = 1000
+	check("dia raid still left", select(2, DC.buy(p, "raid", t)) == "RUNS_LEFT" and p.Diamonds == 1000)
+	check("dia bad kind", select(2, DC.buy(p, "Day", t)) == "BAD_ITEM")
+	for i = 1, 5 do
+		check("dia buy " .. i, DC.buy(p, "farm", t) and DC.left(p.Daily, "farm", t) == 1)
+		if i < 5 then DC.use(p.Daily, "farm", t) end
+	end
+	check("dia cost", p.Diamonds == 950)
+	-- 使わなかった 追加は あしたも のこる
+	check("dia carry", DC.left(p.Daily, "farm", t + 86400) == 6)
+	DC.use(p.Daily, "farm", t)
+	check("dia max", select(2, DC.buy(p, "farm", t)) == "BUY_MAX" and p.Diamonds == 950)
+	check("dia next day", DC.left(p.Daily, "farm", t + 86400) == 5 and DC.buysLeft(p.Daily, "farm", t + 86400) == 5)
+	local mg = DS.migrate({ Diamonds = -5, Daily = { Day = "x", farm = { Used = 0 / 0, Bought = -1 } }, Receipts = { "a", 3 } })
+	check("dia migrate", mg.Diamonds == 0 and mg.Daily.farm.Used == 0 and mg.Daily.raid.Ticket == 0 and #mg.Receipts == 1)
+	local EC = require(Shared.Config.EvoConfig)
+	local ep = DS.defaultProfile()
+	check("evo no money", select(2, EC.buy(ep, "flame")) == "NO_DIAMONDS" and not ep.OwnedEvo.flame)
+	ep.Diamonds = 450
+	check("evo buy", EC.buy(ep, "shadow") and ep.Diamonds == 50 and ep.OwnedEvo.shadow and ep.EvoOn.shadow)
+	check("evo twice", select(2, EC.buy(ep, "shadow")) == "OWNED" and ep.Diamonds == 50 and select(2, EC.buy(ep, "zzz")) == "BAD_ITEM")
+	for _, e in EC.List do check("evo model " .. e.Id, require(Shared.Mutation).hasEvo(e.Id)) end
+	-- 購入：保存できてから PurchaseGranted、2重に わたさない
+	local store = DS.memoryStore()
+	local ds = DS.new({ store = store, jobId = "J", now = function() return t end, wait = function() end, kick = function() end })
+	local pl = { UserId = 55, Parent = game }
+	local said = 0
+	local ps = ProductService.new({ data = ds, playerOf = function(id) return id == 55 and pl or nil end, onGrant = function() said += 1 end, policy = function() error("down") end })
+	local pack = DC.Packs[2]
+	local info = { ProductId = pack.Id, PlayerId = 55, PurchaseId = "r1" }
+	local OK, LATER = Enum.ProductPurchaseDecision.PurchaseGranted, Enum.ProductPurchaseDecision.NotProcessedYet
+	check("dia not loaded", ps:process(info) == LATER)
+	ds:load(pl)
+	store.failNext = 100
+	check("dia save fails", ps:process(info) == LATER and ds:get(pl).Diamonds == 120)
+	store.failNext = 0
+	check("dia retry once only", ps:process(info) == OK and ds:get(pl).Diamonds == 120 and said == 1)
+	check("dia stored", store.data["u_55"].Data.Diamonds == 120 and store.data["u_55"].Data.Receipts[1] == "r1")
+	ds:unload(pl)
+	pl = { UserId = 55, Parent = game }
+	ds:load(pl)
+	check("dia after rejoin", ps:process(info) == OK and ds:get(pl).Diamonds == 120)
+	info.PurchaseId = "r2"
+	check("dia second", ps:process(info) == OK and ds:get(pl).Diamonds == 240)
+	check("dia unknown product", ps:process({ ProductId = 1, PlayerId = 55, PurchaseId = "r3" }) == LATER)
+	ds:session(pl).saveBlocked = true
+	info.PurchaseId = "r4"
+	check("dia blocked save", ps:process(info) == LATER and ds:get(pl).Diamonds == 240)
+	check("dia policy down = limited", ps:randomLimited(pl))
+	ps.policy = function() return { ArePaidRandomItemsRestricted = false } end
+	check("dia policy ok", not ps:randomLimited(pl))
+	-- やりなおしの 保存は あたらしい データを 書く
+	local ds2w: any = nil
+	local ds2 = DS.new({ store = store, jobId = "J", now = function() return t end, wait = function() ds2w() end, kick = function() end })
+	local pl2 = { UserId = 56, Parent = game }
+	ds2w = function() ds2:get(pl2).Diamonds = 77 end
+	ds2:load(pl2)
+	store.failNext = 1
+	check("dia save retry is fresh", ds2:save(pl2) and store.data["u_56"].Data.Diamonds == 77)
+end
 
 -- ことば（多言語）：翻訳表と Lang
 do

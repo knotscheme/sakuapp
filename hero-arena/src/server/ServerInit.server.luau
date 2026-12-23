@@ -16,6 +16,8 @@ local RemoteRegistry = require(Shared:WaitForChild("Remotes"):WaitForChild("Remo
 local Mutation = require(Shared:WaitForChild("Mutation"))
 local CosmeticConfig = require(Shared:WaitForChild("Config"):WaitForChild("CosmeticConfig"))
 local GachaConfig = require(Shared:WaitForChild("Config"):WaitForChild("GachaConfig"))
+local DiamondConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiamondConfig"))
+local EvoConfig = require(Shared:WaitForChild("Config"):WaitForChild("EvoConfig"))
 local Gear = require(Shared:WaitForChild("Gear"))
 
 local Services = script.Parent:WaitForChild("Services")
@@ -30,6 +32,7 @@ local RaidService = require(Services:WaitForChild("RaidService"))
 local FarmService = require(Services:WaitForChild("FarmService"))
 local PracticeService = require(Services:WaitForChild("PracticeService"))
 local PassService = require(Services:WaitForChild("PassService"))
+local ProductService = require(Services:WaitForChild("ProductService"))
 local RankService = require(Services:WaitForChild("RankService"))
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
 local gacha = GachaService.new()
@@ -198,6 +201,16 @@ game:BindToClose(function()
 	match.closing = true
 	rank:flush()
 end)
+-- 今日の 報酬が もう ない 人に はじまる とき 知らせる
+local function tellNoReward(list: { Player }, kind: string): boolean
+	for _, plr in list do
+		local p = data:get(plr)
+		if p and DiamondConfig.left(p.Daily, kind, os.time()) <= 0 then
+			net:fire(plr, "Notice", "今日の報酬は受け取り済み。報酬なしで遊べます")
+		end
+	end
+	return true
+end
 rooms = RoomService.new({
 	net = net,
 	startMatch = function(room)
@@ -207,9 +220,9 @@ rooms = RoomService.new({
 			match:leaveQueue(plr)
 		end
 		if room.Kind == "raid" then
-			return raids:start(room.Members, nil, room.Id, room.Diff) ~= nil
+			return raids:start(room.Members, nil, room.Id, room.Diff) ~= nil and tellNoReward(room.Members, "raid")
 		elseif room.Kind == "farm" then
-			return farms:start(room.Members, room.Id, room.Diff) ~= nil
+			return farms:start(room.Members, room.Id, room.Diff) ~= nil and tellNoReward(room.Members, "farm")
 		end
 		-- へや番号 = しあい会場の 番号
 		local m = match:start(room.Members, { slot = room.Id, stageId = room.StageId, size = room.Max, bots = room.Bots, roomId = room.Id })
@@ -269,6 +282,7 @@ end
 
 -- ガチャの 見た目そうびを つける（キャラ ＋ わざの 見た目）
 local passes: any = nil -- ゲームパス（下で 作る）
+local products: any = nil
 local function applyLook(plr: Player)
 	local p = data:get(plr)
 	local f = fighters:get(plr)
@@ -392,7 +406,7 @@ local function setupCharacter(plr: Player, char: Model)
 end
 
 local function profileView(p: any)
-	return { Coins = p.Coins, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn }
+	return { Coins = p.Coins, Diamonds = p.Diamonds, Daily = p.Daily, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn }
 end
 
 -- ゲームパス：買ったら すぐ、もっている人は 入ったときに 見た目を わたす
@@ -417,6 +431,77 @@ passes = PassService.new({
 	end,
 })
 passes:bind()
+
+-- ダイヤ：購入 と、報酬つきの 追加プレイ
+products = ProductService.new({
+	data = data,
+	onGrant = function(plr: Player, pack: any)
+		local p = data:get(plr)
+		if p then
+			net:fire(plr, "ProfileChanged", { Diamonds = p.Diamonds })
+			net:fire(plr, "Notice", { fmt = "ダイヤを%d個 手に入れた！", args = { pack.Amount }, icon = "dia" })
+		end
+	end,
+})
+products:bind()
+-- 進化アバター：見た目だけ。ロビーでは すぐ きがえる（しあい中は つぎの 復活から）
+local function reEvo(plr: Player, id: string)
+	local f = fighters:get(plr)
+	if f and f.job == id and f.arena == LOBBY and plr.Character then
+		Mutation.apply(plr.Character, id, nil, nil, evoOn(plr, f))
+		applyLook(plr)
+	end
+end
+net:on("BuyEvo", function(plr, id: string)
+	local p = data:get(plr)
+	if not p then
+		return { ok = false, err = "LOADING" }
+	end
+	if not Mutation.hasEvo(id) then
+		return { ok = false, err = "BAD_ITEM" }
+	end
+	local ok, err = EvoConfig.buy(p, id)
+	if not ok then
+		return { ok = false, err = err }
+	end
+	data:markDirty(plr)
+	task.spawn(function()
+		data:save(plr)
+	end)
+	reEvo(plr, id)
+	return { ok = true, profile = { Diamonds = p.Diamonds, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn } }
+end)
+net:on("EquipEvo", function(plr, id: string, on: boolean)
+	local p: any = data:get(plr)
+	if not p then
+		return { ok = false, err = "LOADING" }
+	end
+	if not p.OwnedEvo[id] then
+		return { ok = false, err = "BAD_ITEM" }
+	end
+	p.EvoOn[id] = on and true or nil
+	data:markDirty(plr)
+	reEvo(plr, id)
+	return { ok = true, profile = { OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn } }
+end)
+net:on("BuyRun", function(plr, kind: string)
+	local p = data:get(plr)
+	if not p then
+		return { ok = false, err = "LOADING" }
+	end
+	if products:randomLimited(plr) then
+		return { ok = false, err = "REGION" }
+	end
+	local ok, err = DiamondConfig.buy(p, kind, os.time())
+	if not ok then
+		return { ok = false, err = err }
+	end
+	data:markDirty(plr)
+	task.spawn(function()
+		data:save(plr)
+	end)
+	return { ok = true, profile = { Diamonds = p.Diamonds, Daily = p.Daily } }
+end)
 
 -- ランキング（プレイヤー一覧の となりに 出る）
 local function setupStats(plr: Player, p: any)

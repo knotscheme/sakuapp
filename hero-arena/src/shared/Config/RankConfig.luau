@@ -14,7 +14,7 @@ RankConfig.Tiers = {
 	{ Id = "silver", Name = "シルバー", Min = 150, Color = rgb(200, 210, 225), Reward = 100 },
 	{ Id = "gold", Name = "ゴールド", Min = 400, Color = rgb(255, 205, 50), Reward = 200 },
 	{ Id = "platinum", Name = "プラチナ", Min = 800, Color = rgb(120, 230, 220), Reward = 350 },
-	{ Id = "diamond", Name = "ダイヤ", Min = 1400, Color = rgb(120, 170, 255), Reward = 500 },
+	{ Id = "diamond", Name = "サファイア", Min = 1400, Color = rgb(120, 170, 255), Reward = 500 },
 	{ Id = "master", Name = "マスター", Min = 2200, Color = rgb(230, 90, 255), Reward = 800 },
 } :: { Tier }
 

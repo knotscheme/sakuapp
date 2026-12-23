@@ -6,6 +6,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local PhysicsService = game:GetService("PhysicsService")
 local FarmConfig = require(Shared:WaitForChild("Config"):WaitForChild("FarmConfig"))
 local DiffConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiffConfig"))
+local DiamondConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiamondConfig"))
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
 local Combat = require(Shared:WaitForChild("Combat"))
 
@@ -535,18 +536,24 @@ function FarmService:reward(m: any): { [any]: any }
 			local p = self.data and self.data:get(f.player)
 			if p then
 				local fs = p.Farm
+				local got = total
+				if not DiamondConfig.use(p.Daily, "farm", os.time()) then
+					got = 0 -- 今日の 報酬は もう おわり（きろくは のこる）
+					res.none = true
+				end
+				res.coins = got
 				fs.Plays += 1
-				fs.Earned += total
+				fs.Earned += got
 				if total > fs.Best then
 					fs.Best = total
 					res.best = total > 0
 				end
 				res.bestTotal = fs.Best
-				p.Coins += total
+				p.Coins += got
 				p.Stats.Matches += 1
 				self.data:markDirty(f.player)
 				if self.net then
-					self.net:fire(f.player, "ProfileChanged", { Coins = p.Coins, Stats = p.Stats, Farm = fs })
+					self.net:fire(f.player, "ProfileChanged", { Coins = p.Coins, Stats = p.Stats, Farm = fs, Daily = p.Daily })
 				end
 			end
 			out[f] = res

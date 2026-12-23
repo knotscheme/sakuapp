@@ -93,6 +93,13 @@ local function applyProfile(p: any)
 		ctx.state.coins = p.Coins
 		ui:setCoins(p.Coins)
 	end
+	if p.Diamonds or p.Daily then
+		ui.diamond:refresh()
+		ui.avatar:refresh()
+	end
+	if p.OwnedEvo or p.EvoOn then
+		ui:refreshEvo()
+	end
 	if typeof(p.OwnedJobs) == "table" then
 		ui:setOwnedJobs(p.OwnedJobs)
 	end
@@ -326,6 +333,36 @@ end
 -- 日替わりレイド
 function ctx:resultsOk()
 	net:send("ResultsOk")
+end
+
+-- 進化アバターを 買う・切りかえる
+function ctx:buyEvo(id: string)
+	local res = call("BuyEvo", id)
+	if res.ok then
+		applyProfile(res.profile)
+		ctx.fx:play("cheer", 1.2, 0.7)
+	end
+	return res
+end
+
+function ctx:equipEvo(id: string, on: boolean)
+	local res = call("EquipEvo", id, on)
+	if res.ok then
+		applyProfile(res.profile)
+		ctx.fx:play("charge", 1.4, 0.6)
+	end
+	return res
+end
+
+-- ダイヤで 今日の 報酬を +1回
+function ctx:buyRun(kind: string)
+	local res = call("BuyRun", kind)
+	if res.ok then
+		applyProfile(res.profile)
+		ctx.fx:play("cheer", 1.2, 0.5)
+		ui:notice("報酬つきの回数を +1", Art.Dia.ticket)
+	end
+	return res
 end
 
 function ctx:raidInfo()
@@ -1069,7 +1106,7 @@ net:on("Notice", function(text: any)
 		-- 名前などが 入る 文（プレイヤーの 言語で）
 		local args = typeof(text.args) == "table" and text.args or {}
 		local ok, s = pcall(Lang.f, text.fmt, table.unpack(args))
-		ui:notice(ok and s or text.fmt, Art.UI.ic.gift)
+		ui:notice(ok and s or text.fmt, text.icon == "dia" and Art.Dia.one or Art.UI.ic.gift)
 	elseif typeof(text) == "table" and typeof(text.text) == "string" then
 		ui:notice(text.text)
 	end

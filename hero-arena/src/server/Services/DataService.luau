@@ -13,11 +13,15 @@ local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfi
 local FarmConfig = require(Shared:WaitForChild("Config"):WaitForChild("FarmConfig"))
 local QuestConfig = require(Shared:WaitForChild("Config"):WaitForChild("QuestConfig"))
 local RankConfig = require(Shared:WaitForChild("Config"):WaitForChild("RankConfig"))
+local DiamondConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiamondConfig"))
 local GachaService = require(script.Parent:WaitForChild("GachaService"))
 
 export type Profile = {
 	SchemaVersion: number,
 	Coins: number,
+	Diamonds: number, -- Robux で 買う お金
+	Daily: any, -- 1日の 報酬の 回数（DiamondConfig）
+	Receipts: { string }, -- わたした レシート（2重に わたさない）
 	Job: string,
 	OwnedJobs: { [string]: boolean },
 	Stats: { Matches: number, Wins: number, KOs: number },
@@ -64,6 +68,9 @@ function DataService.defaultProfile(): Profile
 	return {
 		SchemaVersion = D.SchemaVersion,
 		Coins = GameConfig.StartingCoins,
+		Diamonds = 0,
+		Daily = DiamondConfig.defaultDaily(),
+		Receipts = {},
 		Job = GameConfig.DefaultJob,
 		OwnedJobs = owned,
 		Stats = { Matches = 0, Wins = 0, KOs = 0 },
@@ -100,6 +107,15 @@ function DataService.migrate(raw: any): Profile
 		return p
 	end
 	p.Coins = math.floor(num(raw.Coins, p.Coins, 0, 1e9))
+	p.Diamonds = math.floor(num(raw.Diamonds, 0, 0, 1e9))
+	p.Daily = DiamondConfig.migrateDaily(raw.Daily)
+	if typeof(raw.Receipts) == "table" then
+		for _, id in raw.Receipts do
+			if typeof(id) == "string" then
+				table.insert(p.Receipts, id)
+			end
+		end
+	end
 	if typeof(raw.OwnedJobs) == "table" then
 		for id, v in raw.OwnedJobs do
 			if v == true and JobConfig.get(id) then
@@ -328,21 +344,27 @@ function DataService:save(plr: any, release: boolean?): boolean
 	if s.saveBlocked then
 		return false
 	end
-	local snapshot = table.clone(s.profile)
-	snapshot.OwnedJobs = table.clone(s.profile.OwnedJobs)
-	snapshot.Stats = table.clone(s.profile.Stats)
-	snapshot.Settings = table.clone(s.profile.Settings)
-	snapshot.OwnedAuras = table.clone(s.profile.OwnedAuras)
-	snapshot.OwnedNumbers = table.clone(s.profile.OwnedNumbers)
-	snapshot.Story = table.clone(s.profile.Story)
-	snapshot.StoryHard = table.clone(s.profile.StoryHard)
-	snapshot.StoryVH = table.clone(s.profile.StoryVH)
-	snapshot.Quests = table.clone(s.profile.Quests)
-	snapshot.Gacha = GachaService.clone(s.profile.Gacha)
-	snapshot.Raid = table.clone(s.profile.Raid)
-	snapshot.Farm = table.clone(s.profile.Farm)
-	snapshot.OwnedEvo = table.clone(s.profile.OwnedEvo)
-	snapshot.EvoOn = table.clone(s.profile.EvoOn)
+	-- 書く しゅんかんの データを うつす（やりなおしで 古い データを 上書き しない）
+	local function snap(): any
+		local snapshot = table.clone(s.profile)
+		snapshot.OwnedJobs = table.clone(s.profile.OwnedJobs)
+		snapshot.Stats = table.clone(s.profile.Stats)
+		snapshot.Settings = table.clone(s.profile.Settings)
+		snapshot.OwnedAuras = table.clone(s.profile.OwnedAuras)
+		snapshot.OwnedNumbers = table.clone(s.profile.OwnedNumbers)
+		snapshot.Story = table.clone(s.profile.Story)
+		snapshot.StoryHard = table.clone(s.profile.StoryHard)
+		snapshot.StoryVH = table.clone(s.profile.StoryVH)
+		snapshot.Quests = table.clone(s.profile.Quests)
+		snapshot.Gacha = GachaService.clone(s.profile.Gacha)
+		snapshot.Raid = table.clone(s.profile.Raid)
+		snapshot.Farm = table.clone(s.profile.Farm)
+		snapshot.OwnedEvo = table.clone(s.profile.OwnedEvo)
+		snapshot.EvoOn = table.clone(s.profile.EvoOn)
+		snapshot.Daily = DiamondConfig.cloneDaily(s.profile.Daily)
+		snapshot.Receipts = table.clone(s.profile.Receipts)
+		return snapshot
+	end
 	local lostLock = false
 	for attempt = 1, D.SaveRetries do
 		lostLock = false
@@ -352,7 +374,7 @@ function DataService:save(plr: any, release: boolean?): boolean
 					lostLock = true -- 別サーバーにロックを奪われている：上書きしない
 					return nil
 				end
-				return { Data = snapshot, Lock = (not release) and { JobId = self.jobId, Time = self.now() } or nil }
+				return { Data = snap(), Lock = (not release) and { JobId = self.jobId, Time = self.now() } or nil }
 			end)
 		end)
 		if success then

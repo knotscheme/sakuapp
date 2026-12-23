@@ -95,9 +95,10 @@ function RaidUI:_buildWindow()
 		table.insert(self.pips, p)
 	end
 	self.weekReward = label(wk, { Size = UDim2.new(1, -16, 0, 20), Position = UDim2.fromOffset(8, 60), Text = Lang.f("5日クリアで +%dコイン ＋ %dメダル", RaidConfig.Reward.WeekCoins, RaidConfig.Reward.WeekMedals), TextColor3 = rgb(210, 200, 240), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 43 })
-	self.best = label(right, { Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromOffset(0, 214), Text = "", TextColor3 = rgb(220, 210, 255), ZIndex = 42 })
-	self.qText = label(right, { Size = UDim2.new(1, 0, 0, 26), Position = UDim2.fromOffset(0, 244), Text = "4人まで いっしょに挑める（足りない分はNPC）", Font = JP2, TextColor3 = rgb(200, 255, 200), ZIndex = 42 })
-	local go = button(right, "レイドに挑む！", RED, { Size = UDim2.new(1, 0, 0, 72), Position = UDim2.new(0, 0, 1, -76), ZIndex = 42 })
+	self.best = label(right, { Size = UDim2.new(1, 0, 0, 22), Position = UDim2.fromOffset(0, 212), Text = "", TextColor3 = rgb(220, 210, 255), ZIndex = 42 })
+	self.qText = label(right, { Size = UDim2.new(1, 0, 0, 26), Position = UDim2.fromOffset(0, 272), Text = "4人まで いっしょに挑める（足りない分はNPC）", Font = JP2, TextColor3 = rgb(200, 255, 200), ZIndex = 42 })
+	ui.diamond:daily(right, "raid", 243, { self.qText })
+	local go = button(right, "レイドに挑む！", RED, { Size = UDim2.new(1, 0, 0, 62), Position = UDim2.new(0, 0, 1, -64), ZIndex = 42 })
 	go.Activated:Connect(function()
 		ui.ctx.fx:play("click")
 		if self.queue and self.queue.inQueue then

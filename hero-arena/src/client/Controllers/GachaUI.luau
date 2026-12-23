@@ -318,7 +318,7 @@ function GachaUI:_buildMain()
 		end)
 	end
 	local legal = box(stage, 0.63, 0.88, 0.35, 0.05)
-	txt(legal, "コインだけで引けます（Robuxでは買えません）", { Font = JP2, TextColor3 = rgb(170, 170, 200), StrokeT = 1 })
+	txt(legal, "ガチャは コインだけで引けます", { Font = JP2, TextColor3 = rgb(170, 170, 200), StrokeT = 1 })
 end
 
 function GachaUI:setPick(i: number)
