@@ -1512,6 +1512,101 @@ if cctx then
 		end
 	end)
 end
+try("card portrait follows outfit and transform", function()
+	local Portrait = __req("Portrait")
+	local Mutation = require(Shared.Mutation)
+	local bots = workspace:FindFirstChild("Bots") or Instance.new("Folder")
+	bots.Name = "Bots"
+	bots.Parent = workspace
+	local r2 = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+	r2:SetAttribute("FighterId", -77)
+	r2.Parent = bots
+	local holder = Instance.new("Frame")
+	local p = Portrait.new(holder, { Size = UDim2.fromOffset(62, 62) })
+	assert(not p:update(-77), "no outfit yet")
+	Mutation.apply(r2, "slime")
+	assert(not p:update(-77))
+	task.wait(0.5)
+	assert(p:update(-77) and p.root.Visible, "outfit")
+	local m1 = p.model
+	assert(m1:FindFirstChild("Mutation"):GetAttribute("Full") == false)
+	assert(p:update(-77) and p.model == m1, "kept")
+	Mutation.apply(r2, "slime", true)
+	p:update(-77)
+	task.wait(0.5)
+	assert(p:update(-77) and p.model ~= m1 and m1.Parent == nil, "transformed")
+	assert(p.model:FindFirstChild("Mutation"):GetAttribute("Full") == true)
+	-- 顔が まん中に くる
+	local v = p.cam.CFrame:PointToObjectSpace(p.model.Head.Position)
+	assert(v.Z < -3 and math.abs(v.X) < 0.3 and math.abs(v.Y) < 0.5, tostring(v))
+	Mutation.apply(r2, "beast", nil, nil, true)
+	p:update(-77)
+	task.wait(0.5)
+	assert(p:update(-77) and p.model:FindFirstChild("Mutation"):GetAttribute("Evo") == true, "evolved")
+	r2:Destroy()
+	assert(p:update(-77), "keeps last picture")
+end)
+try("coin and diamond bars top right", function()
+	local u = UI.new(setmetatable({ fx = fx, state = { job = "beast", fighters = {}, profile = {} } }, { __index = function() return function() end end }))
+	u:setMode("lobby")
+	u:closeAll()
+	local s = u.coinScale.Scale
+	assert(u.coinFrame.AnchorPoint.X == 1 and u.coinFrame.Position.X.Scale == 1)
+	-- ダイヤの 右はしが スマホに かからない
+	assert(-u.coinFrame.Position.X.Offset - 194 * s >= 18 + 58 * s, "phone gap")
+	assert(u.diamond.topFrame.Position.X.Offset == 192)
+	u:open(u.diaWin)
+	assert(u.diamond.topFrame.Position.Y.Offset > 42, "stacked")
+	u:closeAll()
+	assert(u.diamond.topFrame.Position.Y.Offset == 0)
+	-- スマホの 下の アバターショップ ボタン（へやに いる ときは パネルに ゆずる）
+	assert(u.avatarBtn.Visible and u.avatarBtn:IsDescendantOf(u.menu) and u.avatarBtn.Position.Y.Offset > 62)
+	-- 変身の 表示が ほかの 表示に かさならない
+	u:setMode("match")
+	u.farm:startMatch()
+	u:setPower(10)
+	assert(u.powerUi.fr.Position.Y.Offset >= 66 + 48 * u.farm.counterScale.Scale, "farm")
+	u.farm:endMatch()
+	u.raid.bar.Visible = true
+	u:_tickPower()
+	assert(u.powerUi.fr.Position.Y.Offset >= 66 + 64 * u.raid.barScale.Scale, "raid")
+	u.raid.bar.Visible = false
+	u:_tickPower()
+	assert(u.powerUi.fr.Position.Y.Offset == 64)
+	-- ストックの ない 遊び
+	u:setFighters({ { id = 1, name = "A", job = "slime", pct = 0 }, { id = 2, name = "B", job = "beast", pct = 0, stocks = 2 } })
+	assert(not u.cards[1].sbar.Visible and u.cards[2].sbar.Visible)
+	u.gui:Destroy()
+end)
+try("shop hides name marks and gives them back", function()
+	local AvatarUI = __req("AvatarUI")
+	local r2 = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+	r2.Parent = workspace
+	local bb, hl = Instance.new("BillboardGui"), Instance.new("Highlight")
+	bb.Parent, hl.Parent = r2, r2
+	local off = Instance.new("BillboardGui")
+	off.Enabled = false
+	off.Parent = r2
+	local h = r2:FindFirstChildOfClass("Humanoid")
+	local was = h.DisplayDistanceType
+	local me = setmetatable({}, AvatarUI)
+	me:_marks(true)
+	me:_marks(true)
+	assert(not bb.Enabled and not hl.Enabled and h.DisplayDistanceType == Enum.HumanoidDisplayDistanceType.None)
+	me:_marks(false)
+	assert(bb.Enabled and hl.Enabled and not off.Enabled and h.DisplayDistanceType == was)
+	r2:Destroy()
+end)
+try("art preload order", function()
+	local list = __req("ArtLoad").list()
+	local at = {}
+	for i, id in list do
+		assert(not at[id], "twice")
+		at[id] = i
+	end
+	assert(at[Art.Type.slime] <= 11 and at[Art.Dia.one] <= 17 and at[Art.UI.ic.power], "first")
+	__req("ArtLoad").kick()
+end)
 task.wait(1)
 for _, m in logErr do
 	fails += 1

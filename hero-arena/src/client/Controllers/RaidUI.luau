@@ -113,7 +113,7 @@ end
 function RaidUI:_buildBar()
 	local ui = self.ui
 	local bar = new("Frame", { Name = "BossBar", Size = UDim2.fromOffset(620, 64), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 66), BackgroundTransparency = 1, Visible = false, ZIndex = 12 }, ui.gui)
-	autoScale(bar, 760, 0.55, 1)
+	self.barScale = autoScale(bar, 760, 0.55, 1)
 	local face = new("Frame", { Size = UDim2.fromOffset(64, 64), BackgroundColor3 = INK, ZIndex = 14 }, bar)
 	corner(face, 32)
 	stroke(face, 4, YELLOW)

@@ -19,6 +19,7 @@ local Lang = require(Shared:WaitForChild("Lang"))
 local Mutation = require(Shared:WaitForChild("Mutation"))
 local Style = require(script.Parent:WaitForChild("Style"))
 local GachaUI = require(script.Parent:WaitForChild("GachaUI"))
+local Portrait = require(script.Parent:WaitForChild("Portrait"))
 local RaidUI = require(script.Parent:WaitForChild("RaidUI"))
 local FarmUI = require(script.Parent:WaitForChild("FarmUI"))
 local DiamondUI = require(script.Parent:WaitForChild("DiamondUI"))
@@ -160,6 +161,7 @@ function UI.new(ctx: any)
 	self.gacha = GachaUI.new(self)
 	self.diamond = DiamondUI.new(self)
 	self.diaWin = self.diamond.win
+	self:_placeMoney(false)
 	self.avatar = AvatarUI.new(self)
 	self.daily = DailyUI.new(self)
 	self.dailyWin = self.daily.win
@@ -380,12 +382,15 @@ end
 ----------------------------------------------------------------- 上
 function UI:_buildTop()
 	local top = self.top
-	local coin = new("Frame", { Size = UDim2.fromOffset(160, 42), Position = UDim2.fromOffset(24, top), BackgroundTransparency = 1 }, self.gui)
+	local coin = new("Frame", { Size = UDim2.fromOffset(160, 42), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -300, 0, top), BackgroundTransparency = 1 }, self.gui)
 	image(coin, Art.UI.btn.purple, { Size = UDim2.new(1, 12, 1, 10), Position = UDim2.fromOffset(-2, -4), ScaleType = Enum.ScaleType.Stretch })
 	image(coin, Art.Icon.coin, { Size = UDim2.fromOffset(46, 46), Position = UDim2.fromOffset(-14, -3) })
 	self.coin = label(coin, { Size = UDim2.new(1, -50, 1, -8), Position = UDim2.fromOffset(38, 4), Text = "0", Font = EN, TextXAlignment = Enum.TextXAlignment.Left })
-	autoScale(coin, 720, 0.6, 1)
+	self.coinScale = autoScale(coin, 720, 0.6, 1)
 	self.coinFrame = coin
+	self.coinScale:GetPropertyChangedSignal("Scale"):Connect(function()
+		self:_placeMoney()
+	end)
 
 	-- タイトル（ロビーに 来た ときだけ 大きく）
 	local title = new("Frame", { Size = UDim2.fromOffset(420, 160), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, top - 14), BackgroundTransparency = 1 }, self.gui)
@@ -421,6 +426,21 @@ function UI:_buildTop()
 	-- 画面 ぜんたいを おおう 演出用（iPhone の はしまで うめる）
 	self.fxGui = new("ScreenGui", { Name = "HeroFx", ResetOnSpawn = false, IgnoreGuiInset = true, ScreenInsets = Enum.ScreenInsets.None, DisplayOrder = 4 }, player:WaitForChild("PlayerGui"))
 	self.flash = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 50, Active = false }, self.fxGui)
+end
+
+-- コインと ダイヤ：右上。ロビーでは スマホの 左に よこ ならび、まどが ひらいて いる ときは 右はしに たて ならび
+function UI:_placeMoney(open: boolean?)
+	if open == nil then
+		open = self.moneyOpen == true
+	end
+	self.moneyOpen = open
+	local s = self.coinScale.Scale
+	local dia = self.diamond and self.diamond.topFrame
+	if dia then
+		dia.Position = open and UDim2.fromOffset(10, 52) or UDim2.fromOffset(192, 0)
+	end
+	-- 18＝画面の はし、74＝スマホと すきま、194＝コインの 右に はみだす ダイヤの ぶん
+	self.coinFrame.Position = UDim2.new(1, open and -(18 + 12 * s) or -(18 + 268 * s), 0, self.top)
 end
 
 ----------------------------------------------------------------- ロビーの メニュー（左）
@@ -459,6 +479,18 @@ function UI:_buildMenu()
 	pb.MouseLeave:Connect(function()
 		psc.Scale = 1
 	end)
+
+	-------------------------------------------------- スマホの 下：アバターショップへ すぐ 行く ボタン
+	local ab = new("ImageButton", { Name = "AvatarBtn", Size = UDim2.fromOffset(68, 72), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 2, 0, 80), BackgroundColor3 = Style.PANEL, AutoButtonColor = true }, m)
+	corner(ab, 14)
+	stroke(ab, 3, rgb(230, 50, 90))
+	image(ab, Art.UI.ic.dna, { Size = UDim2.fromOffset(46, 46), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 3) })
+	label(ab, { Size = UDim2.new(1, -4, 0, 20), Position = UDim2.new(0, 2, 1, -23), Text = "アバター" })
+	ab.Activated:Connect(function()
+		self.ctx.fx:play("click")
+		self:openAvatar()
+	end)
+	self.avatarBtn = ab
 
 	-------------------------------------------------- スマホの 画面（ひらくと 下から すっと 出る）
 	local shade = new("TextButton", { Name = "PhoneShade", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 60 }, self.gui)
@@ -1667,11 +1699,13 @@ function UI:setMyRoom(info: any)
 	if not info then
 		f.Visible = false
 		self.feed.Visible = true
+		self.avatarBtn.Visible = true
 		self:setRooms(self.rooms)
 		return
 	end
 	f.Visible = self.mode == "lobby"
 	self.feed.Visible = not f.Visible
+	self.avatarBtn.Visible = not f.Visible -- へやの パネルと おなじ 場所
 	self:_fitMyRoom()
 	local kind = KIND_ICON[info.kind] or "vs"
 	local ks = KIND_STYLE[kind]
@@ -2418,7 +2452,7 @@ local MissionConfig = require(Shared:WaitForChild("Config"):WaitForChild("Missio
 local KIND_ICON = { Matches = "vs", Wins = "trophy2", KOs = "ko", Story = "story", Jobs = "dna", Farm = "stopwatch", Raid = "warn", All = "gift" }
 
 function UI:_buildQuests()
-	local root = new("Frame", { Name = "Quests", Size = UDim2.fromOffset(290, 330), Position = UDim2.fromOffset(12, self.top + 46), BackgroundTransparency = 1 }, self.gui)
+	local root = new("Frame", { Name = "Quests", Size = UDim2.fromOffset(290, 330), Position = UDim2.fromOffset(12, self.top + 4), BackgroundTransparency = 1 }, self.gui)
 	autoScale(root, 760, 0.55, 1)
 	self.questRoot = root
 	-- たたんだ ときの 小さな ボタン
@@ -3522,6 +3556,7 @@ function UI:_card(f: any)
 	local fr = new("Frame", { Size = UDim2.fromOffset(176, 156), BackgroundTransparency = 1 }, self.hud)
 	local art = image(fr, Art.UI.card[slot], { Size = UDim2.fromOffset(176, 113), Position = UDim2.fromOffset(0, 32), ScaleType = Enum.ScaleType.Stretch })
 	local icon = image(art, faceOf(f.face, f.job), { Size = UDim2.fromScale(0.3, 0.47), Position = UDim2.fromScale(0.115, 0.27) })
+	local face = Portrait.new(art, { Size = UDim2.fromOffset(62, 62), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.245, 0.515), ZIndex = 2 })
 	local pct = label(art, { Size = UDim2.fromScale(0.46, 0.42), Position = UDim2.fromScale(0.46, 0.17), Text = "0%", Font = EN, TextXAlignment = Enum.TextXAlignment.Right, TextStrokeTransparency = 1 })
 	new("UIStroke", { Thickness = 3, Color = INK }, pct)
 	local name = label(art, { Size = UDim2.fromScale(0.46, 0.15), Position = UDim2.fromScale(0.46, 0.58), Text = f.name, Font = JP2, TextXAlignment = Enum.TextXAlignment.Right })
@@ -3550,7 +3585,7 @@ function UI:_card(f: any)
 	corner(mfill, 4)
 	local you = label(fr, { Size = UDim2.fromOffset(52, 22), Position = UDim2.fromOffset(2, 34), Text = "YOU", Font = EN, TextColor3 = YELLOW, Visible = false, Rotation = -8, ZIndex = 8 })
 	new("UIStroke", { Thickness = 3, Color = INK }, you)
-	c = { frame = fr, art = art, icon = icon, pct = pct, name = name, pips = pips, sbar = sbar, sline = sline, snum = snum, maxStock = 0, lastStock = -1, mfill = mfill, you = you, slot = slot, last = -1 }
+	c = { frame = fr, art = art, icon = icon, portrait = face, pct = pct, name = name, pips = pips, sbar = sbar, sline = sline, snum = snum, maxStock = 0, lastStock = -1, mfill = mfill, you = you, slot = slot, last = -1 }
 	self.cards[f.id] = c
 	return c
 end
@@ -3621,6 +3656,8 @@ function UI:setFighters(list: { any })
 			c.frame.LayoutOrder = f.id == myId and 0 or i
 			c.you.Visible = f.id == myId
 			c.icon.Image = faceOf(f.face, f.job)
+			c.icon.Visible = not c.portrait:update(f.id)
+			c.portrait.root.GroupColor3 = (f.out or f.dead) and rgb(110, 100, 130) or Color3.new(1, 1, 1)
 			c.name.Text = f.name
 			local p = math.floor(f.pct)
 			c.pct.Text = (f.out and "OUT") or (f.dead and "—") or (p .. "%")
@@ -3640,7 +3677,7 @@ function UI:setFighters(list: { any })
 				TweenService:Create(c.pct, TweenInfo.new(0.2), { Rotation = 0, Size = UDim2.fromScale(0.46, 0.42) }):Play()
 			end
 			c.last = p
-			c.sbar.Visible = not self.practice.on
+			c.sbar.Visible = not self.practice.on and f.stocks ~= nil -- ストックの ない 遊び（スライム・ラッシュ）では 出さない
 			self:_stocks(c, math.max(0, f.stocks or 0), f.job, jc and jc.Color or Color3.new(1, 1, 1), f.id == myId)
 			local m = math.clamp((f.meter or 0) / 100, 0, 1)
 			c.mfill.Size = UDim2.fromScale(m, 1)
@@ -3700,6 +3737,15 @@ function UI:_tickPower()
 		end
 		return
 	end
+	-- 上の まん中の ほかの 表示（コイン・ボスの 体力）の 下に
+	local y = 64
+	local farm, raid = self.farm, self.raid
+	if farm and farm.counter.Visible then
+		y = 66 + 48 * farm.counterScale.Scale + 10
+	elseif raid and raid.bar.Visible then
+		y = 66 + 64 * raid.barScale.Scale + 10
+	end
+	p.fr.Position = UDim2.new(0.5, 0, 0, y)
 	p.fr.Visible = true
 	p.n.Text = tostring(math.min(JobConfig.Ult.PowerTime, math.ceil(left)))
 	p.bar.Size = UDim2.fromScale(math.clamp(left / JobConfig.Ult.PowerTime, 0, 1), 1)
@@ -4043,6 +4089,7 @@ function UI:_syncHud()
 		self.emoteBtn.Visible = not open
 	end
 	self.coinFrame.Visible = lobby or open
+	self:_placeMoney(open)
 	if not lobby and self.phone and self.phone.Visible then
 		self.setMenuOpen(false)
 	end
@@ -4108,7 +4155,7 @@ function UI:setMode(mode: string)
 	end
 	-- KO の おしらせ：ロビーでは スマホアイコン（右上）の 下に
 	if self.feed then
-		self.feed.Position = UDim2.new(1, -12, 0, lobby and self.top + 70 or self.top)
+		self.feed.Position = UDim2.new(1, -12, 0, lobby and self.top + 156 or self.top)
 	end
 	self:setMyRoom(self.myRoom)
 end

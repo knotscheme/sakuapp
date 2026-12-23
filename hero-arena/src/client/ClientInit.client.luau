@@ -19,6 +19,7 @@ local FX = require(Controllers:WaitForChild("FXController"))
 local Cam = require(Controllers:WaitForChild("CameraController"))
 local FC = require(Controllers:WaitForChild("FighterController"))
 local UI = require(Controllers:WaitForChild("UIController"))
+local ArtLoad = require(Controllers:WaitForChild("ArtLoad"))
 local Pose = require(Controllers:WaitForChild("Pose"))
 local RaidFX = require(Controllers:WaitForChild("RaidFX"))
 local SlimeFX = require(Controllers:WaitForChild("SlimeFX"))
@@ -1214,6 +1215,7 @@ end
 
 ----------------------------------------------------------------- はじめ
 Mutation.watch()
+task.spawn(ArtLoad.run)
 Pose.watchIdle()
 ctx.fx:playBgm("lobby")
 ui:introTitle()

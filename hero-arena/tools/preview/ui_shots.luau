@@ -105,6 +105,19 @@ ui:closeAll()
 ui:setMyRoom(nil)
 ui:setMode("match")
 ui:setFighters({ { id = 1, name = "Tester", job = "beast", pct = 48, stocks = 3, meter = 0, power = 24.6 }, { id = 2, name = "さくら", job = "flame", pct = 112, stocks = 2, meter = 100 } })
+--@powerfarm
+ui:closeAll()
+ui:setMyRoom(nil)
+ui:setMode("match")
+ui.farm:startMatch()
+ui:setFighters({ { id = 1, name = "Tester", job = "slime", pct = 0, meter = 60, power = 10 } })
+--@powerraid
+ui:setMode("lobby")
+ui:setMode("match")
+ui.raid.bar.Visible = true
+ui:setFighters({ { id = 1, name = "Tester", job = "slime", pct = 0, stocks = 3, meter = 60, power = 10 } })
+ui.raid.bar.Visible = true
+ui:_tickPower()
 --@practice
 ui:closeAll()
 ui:setMode("lobby")

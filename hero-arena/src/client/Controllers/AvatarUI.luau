@@ -200,8 +200,43 @@ function AvatarUI:open(job: string?)
 		(GuiService :: any).TouchControlsEnabled = false
 	end)
 	self:_stage()
+	self:_marks(true)
+	-- あとから 来た 人の ぶんも
+	task.spawn(function()
+		while task.wait(1.5) and self.root.Visible do
+			self:_marks(true)
+		end
+	end)
 	self:refresh()
 	self:_dress(true)
+end
+
+-- 頭の 上の 名前・YOU・かこみ線は かべを こえて 見えるので、見せる あいだ 消す
+function AvatarUI:_marks(hide: boolean)
+	if not hide then
+		for d, v in self.hid or {} do
+			if d:IsA("Humanoid") then
+				d.DisplayDistanceType = v
+			else
+				(d :: any).Enabled = v
+			end
+		end
+		self.hid = nil
+		return
+	end
+	local hid = self.hid or {}
+	self.hid = hid
+	for _, d in workspace:GetDescendants() do
+		if hid[d] == nil and not (self.folder and d:IsDescendantOf(self.folder)) then
+			if d:IsA("Humanoid") then
+				hid[d] = d.DisplayDistanceType
+				d.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+			elseif (d:IsA("BillboardGui") or d:IsA("Highlight")) and d.Enabled then
+				hid[d] = true
+				d.Enabled = false
+			end
+		end
+	end
 end
 
 function AvatarUI:close()
@@ -210,6 +245,7 @@ function AvatarUI:close()
 	end
 	self.root.Visible = false
 	self.token = nil
+	self:_marks(false)
 	self.ui.gui.Enabled = true
 	if self.ui.touch then
 		self.ui.touch.Enabled = true
