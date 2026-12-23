@@ -93,9 +93,14 @@ do
 		local r = match.onStory({ story = { chapter = "moon", stage = 5, player = P, diff = 1 } }, { { player = P, out = false, falls = 1, kos = 2 } })
 		log((r.diamonds == 17 and r.stars == 2 and prof.Stars.moon1 == "10302" and prof.Story.moon == 5 and (r.pass == 60) and (not SP.season(os.time()) or prof.Pass.Xp == 60)) and "moon reward good" or "FAIL moon reward", r.diamonds, prof.Pass.Xp)
 	end
-	unlockAll(prof)
-	local n = 0
+	table.clear(prof.OwnedEvo); table.clear(prof.Skins); table.clear(prof.OwnedJobs)
+	local bad = redeem(P, "NOPE")
+	local none = next(prof.OwnedEvo) == nil
+	local res = redeem(P, " mutant-all-open ")
+	local n, nj = 0, 0
 	for _ in prof.OwnedEvo do n += 1 end
+	for _ in prof.OwnedJobs do nj += 1 end
+	log((not bad.ok and none and res.ok and n == 13 and nj == 13 and prof.Skins.moon and prof.Skins.moong) and "code opens all good" or "FAIL code opens all", n, nj)
 	log(n == 13 and "owner avatars good" or "FAIL owner avatars", n)
 	data.get, data.save, data.markDirty = get0, save0, dirty0
 end

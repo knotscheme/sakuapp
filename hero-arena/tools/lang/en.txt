@@ -145,7 +145,7 @@ ROOM %d を開く || Open ROOM %d
 レイド限定 || Raid exclusive
 遊び方 || How to play
 コードを入力 || Enter code
-ミュータントが全部使えるようになった！ || All mutants unlocked!
+キャラとアバターが全部使えるようになった！ || All mutants and avatars unlocked!
 そのコードは使えないよ || That code doesn't work
 左のスティックで移動\nジャンプボタンでジャンプ（空中でもう1回）\n攻撃／必殺ボタン（連打で3段）\nスティックを横にはじいて すぐ攻撃でスマッシュ！\n同じ向きに2回はじくとダッシュ（スタミナを使う）\nスティックを上にたおしながら押すと上わざ・復帰\n必殺ボタンを長押し … タメ攻撃（フレイム・ロック・シャドウ・ボルト） || Left stick to move\nJump button to jump (once more in the air)\nAttack / Special buttons (tap for 3 hits)\nFlick the stick sideways, then attack to Smash!\nFlick twice the same way to dash (uses stamina)\nHold the stick up and press for up moves / recovery\nHold Special … Charge attack (Flame, Rock, Shadow, Volt)
 A / D … 移動　Space … ジャンプ\nJ・左クリック … 攻撃（連打で3段）\nA/D をはじいてすぐ J … スマッシュ\nK・右クリック … 必殺（長押しでタメ攻撃）\nW を押しながら … 上わざ・復帰\nS … 足場を下りる || A / D … Move　Space … Jump\nJ / Left click … Attack (tap for 3 hits)\nTap A/D then J … Smash\nK / Right click … Special (hold to charge)\nHold W … Up move / recovery\nS … Drop through platforms

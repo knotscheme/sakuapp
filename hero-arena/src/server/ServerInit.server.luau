@@ -1444,13 +1444,13 @@ net:on("SetMusic", function(plr, on: boolean)
 	return { ok = p ~= nil }
 end)
 
--- ひみつの コード（サーバーだけが 知っている）。ALL_JOBS = ミュータント ぜんぶ かいほう
+-- ひみつの コード（サーバーだけが 知っている）。ALL_JOBS = ミュータントと アバター（進化・シーズン限定）を ぜんぶ かいほう
 local CODES: { [string]: string } = {
 	["MUTANT-ALL-OPEN"] = "ALL_JOBS",
 	["OSHOGATSU"] = "EVENT", -- 持ち主だけ：お正月と 週末の 見た目を ためす（もらえる ものは ない）
 	["HAJIMETE"] = "GUIDE", -- 持ち主だけ：はじめての 人の ながれを もう一度 ためす
 }
-net:on("RedeemCode", function(plr, code: string)
+local function redeem(plr: Player, code: string): any
 	local p = data:get(plr)
 	if not p then
 		return { ok = false, err = "LOADING" }
@@ -1466,19 +1466,14 @@ net:on("RedeemCode", function(plr, code: string)
 		return { ok = true, kind = kind }
 	end
 	if kind == "ALL_JOBS" then
-		local n = 0
-		for _, j in JobConfig.List do
-			if not p.OwnedJobs[j.Id] and not j.Soon then
-				p.OwnedJobs[j.Id] = true
-				n += 1
-			end
-		end
+		unlockAll(p)
 		data:markDirty(plr)
-		net:fire(plr, "ProfileChanged", { Coins = p.Coins, OwnedJobs = p.OwnedJobs, Story = p.Story })
-		return { ok = true, kind = kind, n = n }
+		net:fire(plr, "ProfileChanged", { Coins = p.Coins, OwnedJobs = p.OwnedJobs, Story = p.Story, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn, Skins = p.Skins, SkinOn = p.SkinOn })
+		return { ok = true, kind = kind }
 	end
 	return { ok = false, err = "BAD_CODE" }
-end)
+end
+net:on("RedeemCode", redeem)
 
 net:on("TutorialDone", function(plr)
 	local p = data:get(plr)

@@ -2352,7 +2352,7 @@ function UI:_buildSettings()
 				self:notice(self.event.test and "イベントの見た目を試しています" or "イベントの見た目を元に戻しました", Art.Event.otoshi)
 				return
 			end
-			self:notice(res.kind == "GUIDE" and "入りなおすと、はじめての人の流れを試せるよ" or "ミュータントが全部使えるようになった！", Art.UI.ic.dna)
+			self:notice(res.kind == "GUIDE" and "入りなおすと、はじめての人の流れを試せるよ" or "キャラとアバターが全部使えるようになった！", Art.UI.ic.dna)
 		else
 			self:notice(res and res.err == "BAD_CODE" and "そのコードは使えないよ" or "読みこみ中… 少し待ってね")
 		end
