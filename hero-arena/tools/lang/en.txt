@@ -1529,3 +1529,53 @@ Lv.%dでもらえるよ || You get this at Lv.%d
 タイム || Time
 メニュー || Menu
 落ちずにクリアで星3つ！ || Clear without falling for 3 stars!
+はじめての道 || First Steps
+ステージ1をクリアしよう || Clear Stage 1
+ガチャを引いてみよう || Try the gacha
+対戦でコインをかせごう || Earn coins in battle
+コインでガチャを引こう || Use coins on the gacha
+ストーリー3をクリアしよう || Clear Story Stage 3
+レイドで遊んでみよう || Try a raid
+友達をさそって対戦しよう || Invite a friend to battle
+ステージ1に挑もう！ || Take on Stage 1!
+研究所から抜け出そう。最初の敵は弱いから大丈夫！ || Escape the lab. The first enemy is weak, so don't worry!
+戦い方のおさらい || How to fight
+攻撃を当てると、相手の%がふえる || Landing hits raises the enemy's %
+%が高い相手ほど、遠くへふっとぶ || The higher the %, the farther they fly
+場外へ落とせばKO！ 落ちたら空中ジャンプで戻ろう || Knock them off the stage for a KO! If you fall, air-jump back
+ガチャを引いてみよう！ || Try the gacha!
+最初の1回は無料。★4以上が必ず出るよ！ || The first pull is free, and ★4 or better is guaranteed!
+対戦でコインをかせごう！ || Earn coins in battle!
+人が足りなくてもNPCとすぐ対戦できる。初めての対戦で100コイン！ || NPCs fill in, so you can battle right away. 100 coins for your first battle!
+コインでガチャを引こう！ || Use coins on the gacha!
+コインをためてガチャを引けば、新しいキャラが仲間になるかも！ || Save coins and pull. A new character may join you!
+ストーリー3をクリアしよう！ || Clear Story Stage 3!
+ストーリーを進めるとダイヤがもらえて、新しい仲間も増えるよ || Story progress gives you diamonds and new allies
+レイドもあるよ！ || There are raids too!
+みんなで巨大ボスに挑戦！ メダルを集めて限定アイテムをゲットしよう || Team up against a giant boss! Collect medals for limited items
+友達をさそって対戦しよう！ || Invite a friend to battle!
+友達と遊ぶとコインが25%ふえるよ || Play with friends for 25% more coins
+はじめての道 クリア！ || First Steps complete!
+ストーリーを進めて仲間を増やし、友達に自慢しよう！ || Play the story, gain allies and show them off to your friends!
+やってみる！ || Let's go!
+称号「脱走者」をゲット！ || You got the title "Escapee"!
+称号「脱走者」 || Title: Escapee
+脱走者 || Escapee
+夜の研究所。つかまった3人が、カプセルの中で眠っていた。 || The lab at night. Three captives lay asleep inside capsules.
+実験は成功だ。もう人間には戻れんぞ！ || The experiment is a success. You'll never be human again!
+さあ、最強の兵器として目を覚ますがいい！ || Now awaken as the ultimate weapons!
+警報！ カプセルを破って、ひとりのミュータントが目を覚ました！ || Alarm! One mutant awoke and shattered its capsule!
+だれの兵器にもならない。逃げるんだ、この力で！ || I'm nobody's weapon. I'll break out with this power!
+だれを目覚めさせる？ || Who will you awaken?
+速くて強い || Fast and strong
+燃やして攻める || Attacks with fire
+引きよせて戦う || Pulls enemies in
+あとで3人とも使えるよ || You can use all three later
+これにする！ || Choose!
+敵に攻撃を3回当てよう || Hit the enemy 3 times
+敵はもうフラフラ！ 横をはじいて攻撃、場外へふっとばせ！ || The enemy is dizzy! Flick sideways and attack to launch it off the stage!
+プレイ || Play
+オープニングを見る || Watch opening
+もどる || Back
+音楽 || Music
+あとで || Later

@@ -132,5 +132,14 @@
  "raid_face_nullmech": "rbxassetid://128682139389169",
  "raid_key_gigarock": "rbxassetid://106059227005920",
  "raid_key_gigaice": "rbxassetid://72135858456442",
- "raid_key_nullmech": "rbxassetid://89912026419413"
+ "raid_key_nullmech": "rbxassetid://89912026419413",
+ "op_top": "rbxassetid://132070418042500",
+ "op_sleep": "rbxassetid://102803457125525",
+ "op_doc": "rbxassetid://92918810411396",
+ "op_brk_beast": "rbxassetid://84725768700474",
+ "op_brk_flame": "rbxassetid://73255093989868",
+ "op_brk_magnet": "rbxassetid://80151373419617",
+ "op_run_beast": "rbxassetid://113329985554543",
+ "op_run_flame": "rbxassetid://81098737791503",
+ "op_run_magnet": "rbxassetid://85009063745126"
 }

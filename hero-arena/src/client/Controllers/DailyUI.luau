@@ -122,7 +122,7 @@ function DailyUI:_auto()
 	local ui, p = self.ui, self:_prof()
 	local s = p.Mission
 	local _, can = MissionConfig.login(p)
-	if not s or not can or self.shownDay == s.Day or p.Tutorial ~= true then
+	if not s or not can or self.shownDay == s.Day or p.Tutorial ~= true or (p.Guide or 8) < 4 or not self.ui.guide.live then
 		return
 	end
 	-- ほかの まど・部屋・ガチャ・アバターを 見て いる ときは じゃまを しない

@@ -337,3 +337,64 @@ ui.ctx.state.profile.Stars = { beast1 = "3210000" }
 ui:setStory({ beast = 3 }, {}, {})
 ui.storyChapter = "beast"
 ui:openStory()
+--@guidechip
+ui.ctx.state.profile.Guide, ui.ctx.state.profile.GuideJob = 3, "flame"
+ui.guide.live, ui.guide.shown = true, 3
+ui.guide:refresh()
+ui.setQuestOpen(false)
+--@guide2
+ui.ctx.state.profile.Guide = 2
+ui.guide:open(true)
+--@guide2b
+ui.guide:open()
+--@guide4
+ui.guide.last = 3
+ui.ctx.state.profile.Guide = 4
+ui.guide:open(true)
+--@guide8
+ui.guide.last = 7
+ui.ctx.state.profile.Guide = 8
+ui.guide:open(true)
+--@introa
+task.spawn(function() ui.intro:play(function() end) end)
+_G.SW = 3.2
+--@introdoc
+_G.SW = 5
+--@intropick
+_G.SW = 0.8
+ui.intro.skipping = true
+task.wait(1)
+--@introbrk
+ui.intro.chosen = "flame"
+_G.SW = 2.6
+--@introrun
+ui.intro.skipping = false
+_G.SW = 5
+--@topmenu
+task.spawn(function() __req("Loading") end)
+task.wait(1)
+local g = __PG:FindFirstChild("HA_Loading")
+local fr = Instance.new("Frame")
+fr.Size, fr.BackgroundTransparency = UDim2.fromOffset(W, H), 1
+for _, c in g:GetChildren() do c.Parent = fr end
+fr.Parent = g
+canvases[fr] = g
+_G.SW = 1.5
+--@topset
+local m = canvases
+for f, g in canvases do
+	if g.Name == "HA_Loading" then
+		for _, d in f:GetDescendants() do
+			if d:IsA("TextLabel") and d.Text == "もどる" then
+				local set = d.Parent.Parent
+				set.Visible = true
+				for _, h in set.Parent:GetChildren() do if h ~= set and h:FindFirstChildWhichIsA("ImageButton") then h.Visible = false end end
+			end
+		end
+	end
+end
+--@fightcard
+ui:setMode("match")
+ui.tutorial:startFight()
+ui.tutorial.step = 5
+ui.tutorial:_show()

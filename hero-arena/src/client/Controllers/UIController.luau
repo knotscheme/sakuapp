@@ -31,6 +31,8 @@ local ResultUI = require(script.Parent:WaitForChild("ResultUI"))
 local MasteryUI = require(script.Parent:WaitForChild("MasteryUI"))
 local PracticeUI = require(script.Parent:WaitForChild("PracticeUI"))
 local TutorialUI = require(script.Parent:WaitForChild("TutorialUI"))
+local GuideUI = require(script.Parent:WaitForChild("GuideUI"))
+local IntroUI = require(script.Parent:WaitForChild("IntroUI"))
 local DiffConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiffConfig"))
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
 local BossConfig = require(Shared:WaitForChild("Config"):WaitForChild("BossConfig"))
@@ -178,8 +180,10 @@ function UI.new(ctx: any)
 	self.farmWin = self.farm.win
 	self.practice = PracticeUI.new(self)
 	self.tutorial = TutorialUI.new(self)
+	self.guide = GuideUI.new(self)
+	self.intro = IntroUI.new(self)
 	-- まどが ひらいて いる あいだは メニュー・クエストを かくす（かさならない）
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin, self.talk.root, self.unlockUi.root } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.guide and self.guide.win, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin, self.talk.root, self.unlockUi.root } do
 		if w then
 			w:GetPropertyChangedSignal("Visible"):Connect(function()
 				self:_syncHud()
@@ -773,7 +777,7 @@ function UI:open(win: Frame)
 	if self.gacha and self.gacha.root.Visible then
 		self.gacha.root.Visible = false
 	end
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.guide and self.guide.win, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin } do
 		if w and w ~= win then
 			w.Visible = false
 		end
@@ -790,7 +794,7 @@ function UI:closeAll()
 		self.gacha.root.Visible = false
 		self.gacha.sub.Visible = false
 	end
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.rankWin, self.mastery and self.mastery.win, self.pass and self.pass.win } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.guide and self.guide.win, self.rankWin, self.mastery and self.mastery.win, self.pass and self.pass.win } do
 		if w then
 			w.Visible = false
 		end
@@ -3316,6 +3320,8 @@ function UI:storyAfter(r: any)
 		self:talkShow(c.Id, nil, lines, false, function()
 			if r.unlock then
 				self:showUnlock(r.unlock)
+			elseif self.guide:active() then
+				self:_syncHud() -- つぎの 案内を 出す（ストーリーの まどは ひらかない）
 			else
 				self:openStory()
 			end
@@ -4173,7 +4179,7 @@ end
 ----------------------------------------------------------------- きりかえ
 function UI:_syncHud()
 	local open = false
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.guide and self.guide.win, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root } do
 		if w and w.Visible then
 			open = true
 		end
@@ -4207,6 +4213,9 @@ function UI:_syncHud()
 	end
 	if self.questRoot then
 		self.questRoot.Visible = lobby and not open
+	end
+	if self.guide then
+		self.guide:sync(lobby and not open)
 	end
 end
 
@@ -4529,6 +4538,7 @@ end
 
 -- はじめての 人だけ「まずは ここ！」
 function UI:setNewbie(on: boolean)
+	on = on and not (self.guide and self.guide:active()) -- はじめての道の あいだは そちらで 案内する
 	self.newbie = on
 	self:_syncHud()
 	if self.quickHint then

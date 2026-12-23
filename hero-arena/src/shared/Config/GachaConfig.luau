@@ -108,6 +108,11 @@ GachaConfig.Pass = {
 	{ Id = "p_foxeye", Name = "称号「狐の目」", Kind = "title", Ref = "狐の目", Rarity = 3, Weight = 0, Desc = "名前の上に称号が出る", Icon = "medal" },
 } :: { Item }
 
+-- はじめての道を おわらせた しるし
+GachaConfig.Extra = {
+	{ Id = "n_escape", Name = "称号「脱走者」", Kind = "title", Ref = "脱走者", Rarity = 3, Weight = 0, Desc = "名前の上に称号が出る", Icon = "medal" },
+} :: { Item }
+
 -- そうびの わく
 GachaConfig.Slots = { "back", "hat", "hit", "ko", "trail", "title", "badge" }
 GachaConfig.SlotName = { back = "背中", hat = "頭", hit = "ヒット", ko = "KO演出", trail = "軌跡", title = "称号", badge = "バッジ" }
@@ -130,9 +135,11 @@ for _, b in GachaConfig.Banners do
 	end
 end
 GachaConfig.Totals = totals
-for _, it in GachaConfig.Pass do
-	it.Banner = "pass"
-	byId[it.Id] = it
+for _, list in { GachaConfig.Pass, GachaConfig.Extra } do
+	for _, it in list do
+		it.Banner = "pass"
+		byId[it.Id] = it
+	end
 end
 
 -- ガチャの しゅるい（しらない 名前は nil。なにも なければ ラボ）

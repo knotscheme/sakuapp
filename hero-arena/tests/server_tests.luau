@@ -2504,6 +2504,36 @@ do
 		mt.closing = true; mt:leave(p3)
 		check("shutdown keeps bp", #aw == 2, #aw)
 	end
+	do -- はじめての道
+		local GC = require(Shared.Config.GuideConfig)
+		local GS = require(game:GetService("ServerScriptService").Services.GachaService)
+		local GaC = require(Shared.Config.GachaConfig)
+		local p = DataService.migrate(nil)
+		check("guide new player", p.Guide == 0 and not p.Tutorial)
+		check("guide old player", DataService.migrate({ Tutorial = true }).Guide == 8 and DataService.migrate({ Stats = { Matches = 2 } }).Guide == 8 and DataService.migrate({ Guide = 3, Tutorial = true }).Guide == 3)
+		check("guide start", not GC.start(p, "oni") and GC.start(p, "flame") and p.Guide == 1 and p.GuideJob == "flame" and p.Tutorial and not GC.start(p, "beast"))
+		check("guide tutor stage", GC.isTutor(p, "flame", 1, 1) and not GC.isTutor(p, "flame", 2, 1) and not GC.isTutor(p, "flame", 1, 2))
+		check("guide waits", not GC.advance(p, "gacha") and not GC.advance(p, "story"))
+		p.Story.flame = 1
+		check("guide story1", GC.advance(p, "story") and p.Guide == 2 and not GC.isTutor(p, "flame", 1, 1))
+		local gs, low = GS.new({ rng = Random.new(3) }), 5
+		for _ = 1, 60 do
+			p.Gacha.FreeDay = -1
+			local ok, r = gs:pull(p, "free", "lab", true)
+			low = math.min(low, ok and GaC.get(r[1].id).Rarity or 0)
+		end
+		check("guide first gacha is good", low >= 4, low)
+		local c0 = p.Coins
+		check("guide gacha", GC.advance(p, "gacha") and p.Guide == 3)
+		check("guide match pays", GC.advance(p, "match") and p.Coins == c0 + 100 and p.Guide == 4)
+		p.Story.flame = 3
+		check("guide skips story3", GC.advance(p, "gacha") and p.Guide == 6)
+		local md = p.Raid.Medals or 0
+		check("guide raid", GC.advance(p, "raid") and p.Raid.Medals == md + 10 and p.Guide == 7)
+		p.Gacha.Equip.title = nil
+		check("guide end", GC.advance(p, "friend") and p.Guide == 8 and p.Gacha.Owned.n_escape == 1 and p.Gacha.Equip.title == "n_escape" and not GC.advance(p, "friend"))
+		check("guide kept", DataService.migrate(p).Gacha.Equip.title == "n_escape" and DataService.migrate(p).Guide == 8)
+	end
 	do -- よみこみ中に ぬけたら ロックが のこらない
 		local st = DataService.memoryStore()
 		st.data.u_9790 = { Data = { Coins = 777 } }

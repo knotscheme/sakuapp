@@ -12,6 +12,7 @@ local R = GameConfig.Rewards
 
 local MatchService = {}
 MatchService.__index = MatchService
+local TUTOR_DMG = 24 -- これだけ 当てたら れんしゅう おわり
 
 export type Match = {
 	id: string,
@@ -30,6 +31,7 @@ export type Match = {
 	gone: { any }, -- とちゅうで 観戦を やめて ロビーへ もどった 人
 	headcount: number, -- はじまった ときの 人間の 数
 	roomId: number?,
+	tutor: boolean?,
 	story: any?, -- { chapter, stage, player }
 	raid: any?, -- { cfg, boss, won }
 	farm: any?, -- { total, pops, coinsBy }
@@ -156,6 +158,7 @@ function MatchService:start(players: { any }, opts: any?): Match?
 		roomId = opts.roomId,
 		diff = opts.diff,
 		story = opts.story,
+		tutor = opts.tutor,
 		teams = opts.teams ~= nil,
 		raid = opts.raid and { cfg = opts.raid, boss = nil, won = false } or nil,
 		farm = opts.farm and { total = 0, pops = setmetatable({}, { __mode = "k" }), coinsBy = setmetatable({}, { __mode = "k" }) } or nil,
@@ -187,7 +190,7 @@ function MatchService:start(players: { any }, opts: any?): Match?
 				f.team = opts.teams[plr] == 2 and "blue" or "red"
 			end
 			f.kbMul = opts.playerLaunch -- ストーリーだけ（ほかの 試合では nil に もどる）
-			if opts.farm then
+			if opts.farm or opts.tutor then
 				-- スライム・ラッシュ：おちても なんども でなおせる
 				f.stocks = nil
 			end
@@ -230,6 +233,10 @@ function MatchService:start(players: { any }, opts: any?): Match?
 			f.stocks = foe.Stocks or 1
 			f.dmgMul = opts.foeDamage
 			f.kbMul = opts.foeLaunch
+			if opts.tutor then
+				bot.ai = "dummy" -- れんしゅうの あいだは 立って いるだけ
+				f.kbMul = 0.4
+			end
 			f.boss = foe.Boss == true
 			f.face = foe.Model
 			if foe.Model then
@@ -287,7 +294,7 @@ function MatchService:start(players: { any }, opts: any?): Match?
 		end
 	end
 	if self.net then
-		self.net:fireList(m.humans, "MatchState", { state = "countdown", t = M.Countdown + (opts.story and (M.StoryIntro or 0) or 0), time = opts.time or M.Time, stageId = stage.Id, stageName = opts.title or stage.Name, center = center, slot = slot, story = opts.story ~= nil, chapter = opts.story and opts.story.chapter or nil, raid = opts.raid and opts.raid.Id or nil, farm = opts.farm and true or nil, teams = m.teams or nil, diff = opts.diff })
+		self.net:fireList(m.humans, "MatchState", { state = "countdown", t = M.Countdown + (opts.story and (M.StoryIntro or 0) or 0), time = opts.time or M.Time, stageId = stage.Id, stageName = opts.title or stage.Name, center = center, slot = slot, story = opts.story ~= nil, tutor = opts.tutor, chapter = opts.story and opts.story.chapter or nil, raid = opts.raid and opts.raid.Id or nil, farm = opts.farm and true or nil, teams = m.teams or nil, diff = opts.diff })
 	end
 	self.fighters:markDirty(slot)
 	return m
@@ -308,8 +315,8 @@ function MatchService:onKO(f: any, by: any?)
 			end)
 		end)
 	end
-	if m.farm then
-		-- スライム・ラッシュ：ストックは へらない（すぐ でなおす）
+	if m.farm or (m.tutor and not f.isBot) then
+		-- スライム・ラッシュ・はじめての ステージ：ストックは へらない（すぐ でなおす）
 		return
 	end
 	f.stocks = math.max(0, (f.stocks or 1) - 1)
@@ -625,11 +632,31 @@ function MatchService:tick()
 				self:_endResults(m)
 			end
 		elseif m.state == "fight" then
+			if m.tutor then
+				self:_tutor(m)
+			end
 			if now >= m.endsAt and not (m.raid and m.raid.won) then
 				self:finish(m, "time")
 			elseif #self:_humansIn(m) == 0 then
 				self:finish(m, "empty")
 			end
+		end
+	end
+end
+
+-- はじめての ステージ：れんしゅうが すむと 敵が うごきだし、どんどん 飛びやすく なる（かならず 勝てる）
+function MatchService:_tutor(m: any)
+	local dealt = 0
+	for _, f in m.fighters do
+		if not f.isBot then
+			dealt = math.max(dealt, f.dealt or 0)
+		end
+	end
+	for _, bot in m.bots do
+		local f = self.fighters:get(bot)
+		if f and dealt >= TUTOR_DMG then
+			bot.ai = nil
+			f.kbMul = 1.6 + dealt / 50
 		end
 	end
 end

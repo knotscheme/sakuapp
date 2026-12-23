@@ -10,6 +10,7 @@ local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"
 local CosmeticConfig = require(Shared:WaitForChild("Config"):WaitForChild("CosmeticConfig"))
 local StoryConfig = require(Shared:WaitForChild("Config"):WaitForChild("StoryConfig"))
 local RaidConfig = require(Shared:WaitForChild("Config"):WaitForChild("RaidConfig"))
+local GuideConfig = require(Shared:WaitForChild("Config"):WaitForChild("GuideConfig"))
 local FarmConfig = require(Shared:WaitForChild("Config"):WaitForChild("FarmConfig"))
 local QuestConfig = require(Shared:WaitForChild("Config"):WaitForChild("QuestConfig"))
 local RankConfig = require(Shared:WaitForChild("Config"):WaitForChild("RankConfig"))
@@ -36,6 +37,8 @@ export type Profile = {
 	Number: string, -- ％の 数字の きせかえ
 	OwnedNumbers: { [string]: boolean },
 	Tutorial: boolean,
+	Guide: number,
+	GuideJob: string,
 	Story: { [string]: number }, -- ミュータントごとの クリアした ステージ数（0〜7）
 	StoryHard: { [string]: number }, -- おなじく ハード
 	StoryVH: { [string]: number }, -- おなじく ベリーハード
@@ -91,6 +94,8 @@ function DataService.defaultProfile(): Profile
 		Number = "classic",
 		OwnedNumbers = { classic = true },
 		Tutorial = false,
+		Guide = 0,
+		GuideJob = "",
 		Story = {},
 		StoryHard = {},
 		StoryVH = {},
@@ -173,7 +178,11 @@ function DataService.migrate(raw: any): Profile
 	if CosmeticConfig.number(raw.Number) and p.OwnedNumbers[raw.Number] then
 		p.Number = raw.Number
 	end
-	p.Tutorial = raw.Tutorial == true
+	-- はじめての道：まえから 遊んで いる 人には 出さない
+	local old = raw.Tutorial == true or p.Stats.Matches > 0
+	p.Guide = math.floor(num(raw.Guide, old and GuideConfig.Done or 0, 0, GuideConfig.Done))
+	p.GuideJob = if typeof(raw.GuideJob) == "string" and JobConfig.get(raw.GuideJob) then raw.GuideJob else ""
+	p.Tutorial = raw.Tutorial == true or p.Guide > 0
 	if typeof(raw.Quests) == "table" then
 		for id, v in raw.Quests do
 			if v == true and QuestConfig.get(id) then

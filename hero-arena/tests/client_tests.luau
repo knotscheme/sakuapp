@@ -830,6 +830,61 @@ if ui then
 		ui:closeAll()
 		assert(not ui.mastery.win.Visible, "mastery closes")
 	end)
+	try("guide", function()
+		local pr, G, calls = ui.ctx.state.profile, ui.guide, {}
+		local keep = table.clone(pr)
+		ui:closeAll(); ui:setMode("lobby")
+		pr.Guide, pr.GuideJob = 3, "flame"
+		G.live, G.shown, G.last = true, 2, 2
+		ui.ctx.quickPlay = function() table.insert(calls, "quick") return { ok = true } end
+		G:refresh()
+		assert(G.chip.Visible and G.count.Text == "3/7" and G:active(), "chip")
+		task.wait(0.8)
+		assert(G.win.Visible and G.shown == 3 and not G.got.Visible, "popup by itself")
+		assert(not G.chip.Visible, "chip hides behind the window")
+		G.last, pr.Guide = 3, 4
+		G:open(true); assert(G.got.Visible and string.find(G.gotText.Text, "100"), "reward shown")
+		pr.Guide = 2; G:open(true)
+		assert(#G.list == 2 and G.rows[3].frame.Visible and not G.later.Visible, "manual first")
+		for n = 1, 8 do pr.Guide = n; G:open(); assert(G.pic.Image ~= "" and G.head.Text ~= "", "page " .. n) end
+		assert(G.go.Text == "OK", "end")
+		ui:closeAll(); assert(not G.win.Visible, "closes")
+		pr.Guide = nil; G:refresh(); assert(not G.chip.Visible and not G:active(), "old players: nothing")
+		G.live = false
+		table.clear(pr); for k, v in keep do pr[k] = v end
+	end)
+	try("intro", function()
+		local I, got = ui.intro, nil
+		task.spawn(function() I:play(function(j) got = j end) end)
+		I.skipping = true
+		local t0 = os.clock()
+		while not I.card.Visible and os.clock() - t0 < 8 do task.wait(0.1) end
+		assert(I.card.Visible and I.zones[1].btn.Visible, "pick screen")
+		I:choose(1); assert(I.cardName.Text == "ビースト", "name")
+		I.chosen = "beast"
+		task.wait(0.3); I.skipping = true
+		t0 = os.clock()
+		while I.on and os.clock() - t0 < 5 do task.wait(0.1) end
+		assert(got == "beast" and not I.on and not I.gui.Enabled, "done " .. tostring(got))
+	end)
+	try("story tutorial", function()
+		local t = ui.tutorial
+		ui:setMode("match")
+		t:startFight()
+		assert(t.on and t.fight and #t.list == 5 and t.root.Visible and not t.dots[6].Visible, "start")
+		t.step = 3; t:_show()
+		for _ = 1, 3 do t:event("hit") end
+		t:tick(0.1); assert(t.okAt, "three hits")
+		t.step = 6; t:_show(); assert(not t.on and not t.root.Visible, "ends quietly")
+		ui:setMode("lobby")
+	end)
+	try("top menu", function()
+		task.spawn(function() __req("Loading") end)
+		task.wait(0.3)
+		local g = __PG:FindFirstChild("HA_Loading")
+		assert(g and g:FindFirstChildWhichIsA("ImageButton", true), "menu")
+		g:Destroy()
+	end)
 	try("season pass", function()
 		local pr = ui.ctx.state.profile
 		local keep, calls, oldCam = table.clone(pr), {}, ui.ctx.cam

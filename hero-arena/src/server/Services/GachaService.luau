@@ -143,7 +143,8 @@ function GachaService:_grant(p: any, it: any)
 end
 
 -- mode: "free" / "one" / "ten"、bannerId: "lab"（なければ これ）/ "rift"。 ok, 結果 or err
-function GachaService:pull(p: any, mode: string, bannerId: string?): (boolean, any)
+-- best … さいしょの 1回だけ ★4 いじょうを 約束する（はじめての道）
+function GachaService:pull(p: any, mode: string, bannerId: string?, best: boolean?): (boolean, any)
 	local g = p.Gacha
 	local bn = GachaConfig.banner(bannerId)
 	if not bn then
@@ -177,7 +178,7 @@ function GachaService:pull(p: any, mode: string, bannerId: string?): (boolean, a
 	local good = false
 	for i = 1, n do
 		-- 10連の さいごは ★3 いじょう ほしょう
-		local minR = (n == 10 and i == n and not good) and 3 or nil
+		local minR = best and 4 or (n == 10 and i == n and not good) and 3 or nil
 		local it = GachaConfig.roll(self.rng, minR, bn.Id)
 		if it.Rarity >= 3 then
 			good = true

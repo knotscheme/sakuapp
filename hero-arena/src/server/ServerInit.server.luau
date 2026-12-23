@@ -19,6 +19,7 @@ local RemoteRegistry = require(Shared:WaitForChild("Remotes"):WaitForChild("Remo
 local Mutation = require(Shared:WaitForChild("Mutation"))
 local CosmeticConfig = require(Shared:WaitForChild("Config"):WaitForChild("CosmeticConfig"))
 local GachaConfig = require(Shared:WaitForChild("Config"):WaitForChild("GachaConfig"))
+local GuideConfig = require(Shared:WaitForChild("Config"):WaitForChild("GuideConfig"))
 local DiamondConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiamondConfig"))
 local EvoConfig = require(Shared:WaitForChild("Config"):WaitForChild("EvoConfig"))
 local Gear = require(Shared:WaitForChild("Gear"))
@@ -127,6 +128,16 @@ local function passGain(plr: Player, p: any, n: number)
 		net:fire(plr, "PassUp", { gain = n, from = a, to = b })
 	end
 end
+-- はじめての道を すすめて、本人に 知らせる
+local function guide(plr: Player, kind: string): boolean
+	local p = data:get(plr)
+	if not p or not GuideConfig.advance(p, kind) then
+		return false
+	end
+	data:markDirty(plr)
+	net:fire(plr, "ProfileChanged", { Guide = p.Guide, Coins = p.Coins, Raid = p.Raid, Gacha = p.Gacha })
+	return true
+end
 match = MatchService.new({
 	isFriends = isFriends,
 	net = net,
@@ -206,6 +217,7 @@ match = MatchService.new({
 					data:save(plr)
 				end)
 				net:fire(plr, "ProfileChanged", { Diamonds = p.Diamonds, OwnedJobs = p.OwnedJobs, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH })
+				guide(plr, "story")
 			end
 		end
 		return res
@@ -224,6 +236,13 @@ match = MatchService.new({
 		end
 	end,
 	onFinish = function(m)
+		if not m.story and not m.farm then
+			for _, list in { m.humans, m.gone } do
+				for _, plr in list do
+					guide(plr, m.raid and "raid" or "match")
+				end
+			end
+		end
 		if raids then
 			raids:ended(m)
 		end
@@ -523,7 +542,7 @@ end
 local function profileView(p: any)
 	MissionConfig.roll(p, os.time())
 	SeasonPassConfig.roll(p, os.time())
-	return { Skins = p.Skins, SkinOn = p.SkinOn, Pass = p.Pass, Mission = p.Mission, Coins = p.Coins, Diamonds = p.Diamonds, Daily = p.Daily, Job = lent[p] or p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH, Stars = p.Stars, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn, Mastery = p.Mastery }
+	return { Skins = p.Skins, SkinOn = p.SkinOn, Pass = p.Pass, Mission = p.Mission, Coins = p.Coins, Diamonds = p.Diamonds, Daily = p.Daily, Job = lent[p] or p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Guide = p.Guide, GuideJob = p.GuideJob, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH, Stars = p.Stars, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn, Mastery = p.Mastery }
 end
 
 -- ゲームパス：買ったら すぐ、もっている人は 入ったときに 見た目を わたす
@@ -968,8 +987,10 @@ net:on("StoryStart", function(plr, chapterId: string, n: number, diffId: number?
 	if c.Season then
 		lend(plr, p, f, c.Job or c.Id, c.Skin)
 	end
+	local tutor = GuideConfig.isTutor(p, c.Id, n, diff) or nil
 	local m = match:start({ plr }, {
 		slot = slot,
+		tutor = tutor,
 		stageId = st.Stage,
 		size = 1 + #foes,
 		foes = foes,
@@ -977,7 +998,7 @@ net:on("StoryStart", function(plr, chapterId: string, n: number, diffId: number?
 		foeDamage = D.FoeDamage,
 		foeLaunch = D.FoeLaunch,
 		playerLaunch = D.PlayerLaunch,
-		time = StoryConfig.Time,
+		time = tutor and 600 or StoryConfig.Time,
 		title = ("%s %d. %s"):format(c.Title, n, st.Title),
 		story = { chapter = c.Id, stage = n, player = plr, diff = diff },
 		diff = diff,
@@ -1321,7 +1342,10 @@ net:on("GachaPull", function(plr, mode: string, banner: string?)
 	if not p then
 		return { ok = false, err = "LOADING" }
 	end
-	local ok, res = gacha:pull(p, mode, banner)
+	local ok, res = gacha:pull(p, mode, banner, p.Guide == 2 and mode == "free")
+	if ok then
+		GuideConfig.advance(p, "gacha")
+	end
 	return gachaReply(plr, p, ok, res)
 end)
 
@@ -1346,6 +1370,32 @@ net:on("GachaEquip", function(plr, slot: string, id: string)
 	data:markDirty(plr)
 	applyLook(plr)
 	return { ok = true, profile = profileView(p) }
+end)
+
+-- はじめての道：オープニングで えらんだ キャラで はじめる
+net:on("GuideStart", function(plr, job: string)
+	local p = data:get(plr)
+	local f = fighters:get(plr)
+	if not p or not f then
+		return { ok = false, err = "LOADING" }
+	end
+	if not GuideConfig.start(p, job) then
+		return { ok = false, err = "BAD_JOB" }
+	end
+	if p.Job ~= job then
+		applyJob(plr, p, f, job)
+	end
+	data:markDirty(plr)
+	return { ok = true, profile = profileView(p) }
+end)
+
+-- さいごの 案内（友だちを さそう 画面を ひらいた）
+net:on("GuideFriend", function(plr)
+	local ok = guide(plr, "friend")
+	if ok then
+		applyLook(plr) -- 称号
+	end
+	return { ok = ok }
 end)
 
 net:on("SetShake", function(plr, on: boolean)

@@ -82,7 +82,6 @@ local ui = ctx.ui
 local UIS = game:GetService("UserInputService")
 local TOUCH = UIS.TouchEnabled and not UIS.KeyboardEnabled
 
-local tutorialShown = false
 local function applyProfile(p: any)
 	if typeof(p) ~= "table" then
 		return
@@ -135,11 +134,8 @@ local function applyProfile(p: any)
 		ctx.fx.shakeOff = not sh
 		ui:setShake(sh)
 	end
-	if p.Tutorial == false and not tutorialShown then
-		tutorialShown = true
-		task.delay(1.5, function()
-			ctx:startTutorial(true)
-		end)
+	if p.Guide then
+		ui.guide:refresh()
 	end
 	ui:refreshShop()
 	ui:refreshGacha()
@@ -312,9 +308,8 @@ function ctx:practice(on: boolean)
 	return call("Practice", on)
 end
 
--- 動かして おぼえる チュートリアル：練習部屋へ 入って はじめる（入れない ときは 絵の 説明）
--- first … はじめての 人（キャラが 出るまで すこし まつ。もう 遊びはじめて いたら 出さない）
-function ctx:startTutorial(first: boolean?)
+-- 動かして おぼえる チュートリアル：練習部屋へ 入って はじめる
+function ctx:startTutorial()
 	local t = ui.tutorial
 	if t.on or t.pending then
 		return
@@ -324,25 +319,10 @@ function ctx:startTutorial(first: boolean?)
 		return
 	end
 	t.pending = true
-	local res: any
-	for _ = 1, first and 8 or 1 do
-		if first and (ui.mode ~= "lobby" or ui.myRoom) then
-			t.pending = false
-			return
-		end
-		res = net:invoke("Practice", true)
-		if res.ok or res.err ~= "LOADING" then
-			break
-		end
-		task.wait(1)
-	end
+	local res = net:invoke("Practice", true)
 	if not res.ok then
 		t.pending = false
-		if first then
-			ui:showTutorial()
-		else
-			ui:error(res.err)
-		end
+		ui:error(res.err)
 	end
 end
 
@@ -605,6 +585,14 @@ end
 
 function ctx:redeemCode(code: string)
 	return net:invoke("RedeemCode", code)
+end
+
+function ctx:guideStart(job: string)
+	return call("GuideStart", job)
+end
+
+function ctx:guideFriend()
+	return net:invoke("GuideFriend")
 end
 
 function ctx:tutorialDone()
@@ -1054,6 +1042,7 @@ net:on("Respawn", function(info: any)
 	end
 end)
 
+local tutorNext = false -- はじめての ストーリー1（れんしゅうの 案内つき）
 net:on("MatchState", function(info: any)
 	if info.state == "countdown" then
 		-- 数字は さいごの 3びょう。ストーリーは その前に 編の 絵と 題名を 見せる（数字に かぶらない）
@@ -1062,6 +1051,7 @@ net:on("MatchState", function(info: any)
 		local lead = math.max(0, cdT - n)
 		ui:transition(Lang.name(tostring(info.stageName or "FIGHT")), lead > 0 and math.max(0.3, lead - 0.5) or 0.5, info.chapter)
 		ui:setMode("match")
+		tutorNext = info.tutor == true
 		ui.matchKind = info.story and "story" or (info.raid and "raid" or (info.farm and "farm" or "vs"))
 		ui:setQuit(true)
 		ctx.fighter:setFrozen(true, (info.t or 3) + 0.6)
@@ -1106,7 +1096,10 @@ net:on("MatchState", function(info: any)
 		-- はじめての 試合だけ、大事な ことを 順に 出す
 		local prof = ctx.state.profile
 		local played = prof and typeof(prof.Stats) == "table" and tonumber(prof.Stats.Matches) or 0
-		if played < 2 and not info.raid and not ui.farm.counter.Visible then
+		if tutorNext then
+			tutorNext = false
+			ui.tutorial:startFight()
+		elseif played < 2 and not info.raid and not ui.farm.counter.Visible then
 			local hints = {
 				{ 2, TOUCH and "攻撃ボタンで当てて、相手の%をためよう！" or "J（左クリック）で当てて、相手の%をためよう！" },
 				{ 9, "%が高い相手ほど、遠くへふっとぶ！" },
@@ -1273,15 +1266,85 @@ Mutation.watch()
 task.spawn(ArtLoad.run)
 Pose.watchIdle()
 ctx.fx:playBgm("lobby")
-ui:introTitle()
 ctx.cam:setArena("lobby", StageConfig.LobbyCenter, StageConfig.Lobby.Blast)
 ctx.fighter:setCenter(StageConfig.LobbyCenter)
+-- トップメニュー（src/first/Loading）と つなぐ：設定・はじめる・オープニング
+--  HA_Music／HA_Shake … 設定の いま（メニューから かえられる）  HA_Go … ゲームへ すすむ  HA_Replay … オープニングを もう一度
+local function applyTop()
+	local prof = ctx.state.profile
+	local s = prof and prof.Settings
+	if not s then
+		return
+	end
+	local mu, sh = player:GetAttribute("HA_Music"), player:GetAttribute("HA_Shake")
+	if mu ~= nil and mu ~= (s.Music ~= false) then
+		s.Music = mu
+		ctx:setMusic(mu)
+	end
+	if sh ~= nil and sh ~= (s.Shake ~= false) then
+		s.Shake = sh
+		ctx:setShake(sh)
+	end
+end
+local function topGo()
+	if player:GetAttribute("HA_Go") ~= true then
+		return
+	end
+	local prof = ctx.state.profile
+	local first = prof ~= nil and prof.Guide == 0
+	if not first and not player:GetAttribute("HA_Replay") then
+		ui:introTitle()
+		ui.guide.live = true
+		ui.guide:refresh()
+		return
+	end
+	if first then
+		ui.guide.shown, ui.guide.last = 1, 1 -- 1ばん目は この まま はじまるので まどは 出さない
+	end
+	ui.intro:play(function(job: string)
+		ui.guide.live = true
+		if not first then
+			ui.guide:refresh()
+			return
+		end
+		-- キャラが まだ 出て いない ときは すこし まって やりなおす
+		for _ = 1, 10 do
+			local res = net:invoke("GuideStart", job)
+			if res.ok then
+				applyProfile(res.profile)
+			end
+			res = net:invoke("StoryStart", job, 1, 1)
+			if res.ok then
+				applyProfile(res.profile)
+				return
+			end
+			task.wait(0.8)
+		end
+		ui.guide:refresh()
+	end)
+end
+local function topReady(prof: any)
+	local s = prof.Settings or {}
+	-- メニューで もう かえて いたら そちらを のこす
+	if player:GetAttribute("HA_Music") == nil then
+		player:SetAttribute("HA_Music", s.Music ~= false)
+	end
+	if player:GetAttribute("HA_Shake") == nil then
+		player:SetAttribute("HA_Shake", s.Shake ~= false)
+	end
+	applyTop()
+	player:GetAttributeChangedSignal("HA_Music"):Connect(applyTop)
+	player:GetAttributeChangedSignal("HA_Shake"):Connect(applyTop)
+	player:GetAttributeChangedSignal("HA_Go"):Connect(topGo)
+	topGo()
+end
 task.spawn(function()
 	for _ = 1, 25 do
 		local res = net:invoke("GetProfile")
 		if res.ok then
 			applyProfile(res.profile)
 			ctx:refreshRooms()
+			topReady(res.profile)
 			player:SetAttribute("HA_Ready", true)
 			return
 		end

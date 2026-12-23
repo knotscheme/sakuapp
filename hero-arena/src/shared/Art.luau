@@ -173,6 +173,14 @@ local Art = {
 			"rbxassetid://102198949491218", -- 緑
 		},
 		loading = "rbxassetid://86682696566211",
+		-- オープニングの 絵（brk … カプセルを やぶる／run … にげる。キャラごと）
+		op = {
+			top = "rbxassetid://132070418042500",
+			sleep = "rbxassetid://102803457125525",
+			doc = "rbxassetid://92918810411396",
+			brk = { beast = "rbxassetid://84725768700474", flame = "rbxassetid://73255093989868", magnet = "rbxassetid://80151373419617" },
+			run = { beast = "rbxassetid://113329985554543", flame = "rbxassetid://81098737791503", magnet = "rbxassetid://85009063745126" },
+		},
 		-- けっか画面の 部品（tools は art/r_*.png）
 		res = {
 			wing = "rbxassetid://138017962644138",

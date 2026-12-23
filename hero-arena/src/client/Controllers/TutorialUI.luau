@@ -59,8 +59,16 @@ TutorialUI.Steps = {
 	{ id = "ko", text = "人形はもうフラフラ！ スマッシュで場外へふっとばせ！", keys = { "A / D", "J" }, touch = { "stick:0", "attack" }, count = 1 },
 }
 
+-- はじめての ストーリー1で たたかいながら（人形の かわりに 弱い 敵）
+local S = TutorialUI.Steps
+TutorialUI.Fight = { S[1], S[2],
+	{ id = "attack", text = "敵に攻撃を3回当てよう", keys = { "J", "J", "J" }, touch = { "attack", "attack", "attack" }, count = 3 },
+	S[5],
+	{ id = "ko", text = "敵はもうフラフラ！ 横をはじいて攻撃、場外へふっとばせ！", keys = { "A / D", "J" }, touch = { "stick:0", "attack" }, count = 1 },
+}
+
 function TutorialUI.new(ui: any)
-	local self = setmetatable({ ui = ui, on = false, pending = false, step = 0, held = 0, n = 0, seq0 = 0, okAt = nil }, TutorialUI) :: any
+	local self = setmetatable({ ui = ui, list = TutorialUI.Steps, fight = false, on = false, pending = false, step = 0, held = 0, n = 0, seq0 = 0, okAt = nil }, TutorialUI) :: any
 	-- ほかの まどと おなじ 枠（もよう・黒い かげ・ななめの 見出し帯）
 	local root = new("Frame", { Name = "TutorialCard", Size = UDim2.fromOffset(580, 158), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, ui.top + 14), BackgroundColor3 = Style.PANEL, Visible = false, ZIndex = 24 }, ui.gui)
 	corner(root, 14)
@@ -100,7 +108,11 @@ function TutorialUI.new(ui: any)
 	self.playBtn = play
 	self.skip.Activated:Connect(function()
 		ui.ctx.fx:play("click")
-		self:leave(false)
+		if self.fight then
+			self:stop()
+		else
+			self:leave(false)
+		end
 	end)
 	lobby.Activated:Connect(function()
 		ui.ctx.fx:play("click")
@@ -130,18 +142,23 @@ function TutorialUI:_cap(i: number, k: string)
 end
 
 function TutorialUI:_show()
-	local st = TutorialUI.Steps[self.step]
+	local st = self.list[self.step]
 	self.held, self.n, self.okAt = 0, 0, nil
 	self.seq0 = self.ui.ctx.fighter and self.ui.ctx.fighter.seq or 0
 	self.okMark.Visible = false
 	self.edge.Color = YELLOW
 	for i, d in self.dots do
+		d.Visible = i <= #self.list
 		d.BackgroundColor3 = i < self.step and GREEN or (i == self.step and YELLOW or rgb(90, 70, 120))
 	end
 	for _, c in self.caps:GetChildren() do
 		if c:IsA("GuiObject") then
 			c:Destroy()
 		end
+	end
+	if not st and self.fight then
+		self:stop()
+		return
 	end
 	self.last.Visible = st == nil
 	self.skip.Visible = st ~= nil
@@ -155,7 +172,9 @@ function TutorialUI:_show()
 	for i, k in TOUCH and st.touch or st.keys do
 		self:_cap(i, k)
 	end
-	if st.id == "ult" then
+	if self.fight then
+		return
+	elseif st.id == "ult" then
 		self.ui:_call("practiceSet", "max", 1)
 	elseif st.id == "ko" then
 		self.ui:_call("practiceSet", "tutor", 3)
@@ -164,6 +183,7 @@ end
 
 -- 練習部屋に 入ったら はじめる
 function TutorialUI:start()
+	self.fight, self.list = false, TutorialUI.Steps
 	self.pending = false
 	self.on = true
 	self.step = 1
@@ -173,12 +193,22 @@ function TutorialUI:start()
 	self:_show()
 end
 
+-- ストーリー1の 中で はじめる
+function TutorialUI:startFight()
+	self.pending, self.on = false, true
+	self.fight, self.list, self.step = true, TutorialUI.Fight, 1
+	self.root.Visible = true
+	self:_show()
+end
+
 -- 画面が かわった（ロビーへ もどった など）
 function TutorialUI:stop()
 	if self.on then
 		self.on = false
 		self.root.Visible = false
-		self.ui:_call("tutorialDone")
+		if not self.fight then
+			self.ui:_call("tutorialDone")
+		end
 	end
 end
 
@@ -192,14 +222,14 @@ end
 
 -- 当てた（"hit"）・ふっとばした（"ko"）
 function TutorialUI:event(kind: string)
-	local st = self.on and TutorialUI.Steps[self.step]
+	local st = self.on and self.list[self.step]
 	if st and st.count and not self.okAt and (st.id == "ko") == (kind == "ko") then
 		self.n += 1
 	end
 end
 
 function TutorialUI:tick(dt: number)
-	local st = self.on and TutorialUI.Steps[self.step]
+	local st = self.on and self.list[self.step]
 	if not st then
 		return
 	end

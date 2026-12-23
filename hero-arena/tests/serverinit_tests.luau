@@ -53,6 +53,21 @@ task.wait(7)
 log("farm vh", m2 and m2.state, "diff", m2 and m2.diff, "err", stepErrN, stepErr)
 match:quit(P)
 task.wait(0.5)
+-- はじめての ストーリー1：立って いる 敵 → 当てると うごく。落ちても 負けない
+do
+	local tm = match:start({ P }, { slot = 30, tutor = true, stageId = "lab", size = 2, foes = { { Job = "flame", Skill = 0.05, Stocks = 1, Name = "x" } }, foeDamage = 0.5, foeLaunch = 1.4, time = 600, story = { chapter = "beast", stage = 1, player = P, diff = 1 } })
+	task.wait(5)
+	local bot = tm.bots[1]
+	local bf = fighters:get(bot)
+	local a0, k0 = bot.ai, bf.kbMul
+	match:onKO(f)
+	log("tutor", a0 == "dummy" and k0 < 1 and f.stocks == nil and not f.out and tm.state == "fight" and "good" or "BAD", a0, k0, f.stocks, f.out, tm.state)
+	f.dealt = 30
+	task.wait(0.3)
+	log("tutor wakes", bot.ai == nil and bf.kbMul > 2 and "good" or "BAD", bot.ai, bf.kbMul)
+	match:quit(P)
+	task.wait(0.5)
+end
 -- ストーリーの ほうびは ダイヤ（はじめて だけ）・管理者は アバター ぜんぶ
 do
 	local prof = { Coins = 10, Diamonds = 1, OwnedJobs = {}, OwnedEvo = {}, Skins = {}, Story = { beast = 2 }, StoryHard = {}, StoryVH = {}, Stars = { moon1 = "10300" } }
