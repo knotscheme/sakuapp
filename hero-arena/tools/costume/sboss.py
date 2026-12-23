@@ -1,4 +1,4 @@
-"""ストーリー ステージ7 せんようの ボス 11体。人の アバターに 見えない 形で つくる（右手・右足だけ。左は うらがえし）"""
+"""ストーリー ステージ7 せんようの ボス 13体。人の アバターに 見えない 形で つくる（右手・右足だけ。左は うらがえし）"""
 from chars import *
 
 R_ = math.radians
@@ -366,5 +366,99 @@ def nullomega(K):
     for x in (1, -1): K.horn(HEAD, (x * .46, 1.66, .06), (x * .98, 2.5, .16), .12, D, 'metal', bend=(x * .22, -.1, 0)); K.tube(HEAD, [(x * .4, 1.36, .1), (x * .62, 1.1, .3), (x * .4, .86, .5)], .06, R, 'cloth')
 
 
+# ============================================================ 時計塔の巨人 タイムベル：ふるい 時計塔＋鐘
+def timebell(K):
+    M1, M2, M3 = rgb('5a2f22'), rgb('7d4630'), rgb('341a14'); V1, V2 = rgb('3f7f70'), rgb('2a574e'); G, G2 = rgb('c99a3c'), rgb('7f5a1e'); IV, D, ST = rgb('e4d6b4'), rgb('15121a'), rgb('8a8494'); f = lambda c, n: lerp(M3, M2, .45 + n.y * .3 - n.z * .3)
+    def disc(p, c, r, h, col, z=True, **k): cyl(K, p, c, r, h, col, rot=(90, 0, 0) if z else (0, 0, 90), seg=k.pop('seg', 28), **k)
+    def gear(p, c, r, col, n=10, th=.12, rot=(90, 0, 0)):
+        m = T(*c, *rot); cyl(K, p, c, r * .82, th, col, rot=rot, seg=22, bevel=.015)
+        for i in range(n): a = 2 * math.pi * i / n; q = m @ T(math.cos(a) * r * .9, 0, math.sin(a) * r * .9, 0, -math.degrees(a), 0); bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); bm.transform(q @ Matrix.Diagonal((r * .3, th, r * .26, 1))); K.add(p, bm, col, 'metal', bevel=.012, seg=1)
+        cyl(K, p, c, r * .3, th * 1.5, G2, rot=rot, seg=12)
+    def bell(p, c, s, col=G, neon=True, tilt=(0, 0, 0)):   # 口が 下の 鐘
+        m = T(*c, *tilt); prof = [(.5, .1), (.46, .26), (.3, .36), (0, .42), (-.28, .5), (-.44, .64), (-.52, .68)]
+        for i in range(len(prof) - 1):
+            (y0, r0), (y1, r1) = prof[i], prof[i + 1]; bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=i == 0, segments=22, radius1=r1 * s, radius2=r0 * s, depth=(y0 - y1) * s); bm.transform(m @ T(0, (y0 + y1) / 2 * s, 0) @ Matrix.Rotation(-math.pi / 2, 4, 'X')); K.add(p, bm, lambda c_, n: lerp(G2, G, .55 + n.y * .3 - n.z * .35), 'metal')
+        o = lambda y: tuple(m @ V((0, y * s, 0))); K.ring(p, o(-.5), .67 * s, .06 * s, G2, rot=tilt, seg=24); K.ring(p, o(.02), .43 * s, .035 * s, G2, rot=tilt, seg=22); cyl(K, p, o(-.47), .6 * s, .03, D, rot=tilt, seg=22, bevel=0)
+        if neon: cyl(K, p, o(-.5), .5 * s, .03, 1, rot=tilt, seg=22, bevel=0, neon=True); K.ball(p, o(-.62), (.2 * s,) * 3, G2, 'metal')
+    # 塔の 体
+    K.box(CHEST, (0, .02, 0), (1.72, 1.9, 1.14), f, 'wood', bevel=.05)
+    for y, w, h in ((-.92, 1.96, .16), (.98, 2.06, .18), (1.12, 1.8, .12)): K.box(CHEST, (0, y, 0), (w, h, w * .68), M1 if h > .13 else G, 'metal', bevel=.035)
+    for x in (1, -1):
+        for z in (1, -1): cyl(K, CHEST, (x * .84, .02, z * .54), .13, 1.76, G, seg=12); [K.ring(CHEST, (x * .84, y, z * .54), .14, .035, G2, seg=12, rs=5) for y in (-.6, 0, .6)]
+        K.box(CHEST, (x * 1.06, .74, 0), (.62, .3, .86), M1, 'wood', rot=(0, 0, x * -10), bevel=.05); K.box(CHEST, (x * 1.12, .94, 0), (.66, .1, .94), G, rot=(0, 0, x * -10), bevel=.025)
+        cyl(K, CHEST, (x * 1.18, 1.32, 0), .36, .66, V1, r2=.03, seg=4, rot=(0, 45, 0), kind='metal', bevel=.02); K.ball(CHEST, (x * 1.18, 1.7, 0), .07, G, 'metal'); [K.box(CHEST, (x * .87, y, -.0), (.03, .34, .3), 1, bevel=.01, seg=1, neon=True) for y in (-.35, .25)]
+    # むねの 大時計
+    disc(CHEST, (0, .16, -.62), .78, .14, G, bevel=.03); disc(CHEST, (0, .16, -.67), .68, .12, IV, bevel=.01); K.ring(CHEST, (0, .16, -.735), .67, .045, G2, rot=(90, 0, 0), seg=30)
+    for i in range(12): a = 2 * math.pi * i / 12; l = .17 if i % 3 == 0 else .1; K.box(CHEST, (math.cos(a) * .53, .16 + math.sin(a) * .53, -.735), (l, .06 if i % 3 == 0 else .04, .03), D, rot=(0, 0, math.degrees(a)), bevel=.004, seg=1)
+    hand = lambda a, l, w: K.slab(CHEST, [(-w, -.1), (w, -.1), (w * 1.2, l * .6), (w * 2.4, l * .7), (0, l), (-w * 2.4, l * .7), (-w * 1.2, l * .6)], .05, 1, 'metal', T(0, .16, -.775, 0, 0, a), bevel=0, seg=1, neon=True)
+    hand(52, .4, .04); hand(-38, .56, .03); disc(CHEST, (0, .16, -.79), .09, .07, G, seg=14)
+    K.tube(CHEST, [(-.5, .62, -.745), (-.28, .42, -.75), (-.36, .24, -.75), (-.12, .02, -.75)], .016, D, 'cloth', seg=4); K.tube(CHEST, [(-.28, .42, -.75), (-.1, .5, -.75)], .012, D, 'cloth', seg=4)   # ひび
+    # せなか：大歯車
+    gear(CHEST, (.5, .5, .78), .95, G2, 14, .16); gear(CHEST, (-.72, -.1, .72), .62, ST, 11, .14); gear(CHEST, (-.62, 1.0, .82), .46, G, 9, .12); K.box(CHEST, (0, .1, .62), (1.1, 1.3, .2), M3, 'wood', bevel=.03)
+    # こし：ふりこの まど
+    K.box(HIP, (0, -.86, 0), (1.2, .66, .84), f, 'wood', bevel=.04); K.box(HIP, (0, -.84, -.42), (.78, .5, .04), D, bevel=.01); K.box(HIP, (0, -1.16, 0), (1.36, .12, .98), G, bevel=.03)
+    for x in (1, -1): K.box(HIP, (x * .42, -.84, -.44), (.07, .56, .07), G, bevel=.012)
+    K.tube(HIP, [(.1, -.6, -.47), (-.1, -.98, -.5)], .025, G, 'metal', seg=6); disc(HIP, (-.12, -1.0, -.5), .17, .06, 1, seg=18, bevel=0, neon=True); K.ring(HIP, (-.12, -1.0, -.51), .18, .03, G, rot=(90, 0, 0), seg=18, rs=5)
+    # うで：くさりと 歯車、手は 大きな 鐘
+    K.box(UA, (1.5, .36, 0), (.4, .92, .4), M3, 'wood', bevel=.05); disc(UA, (1.5, .72, 0), .34, .52, G, False, seg=18); gear(UA, (1.78, .72, 0), .32, G2, 9, .1, (0, 0, 90)); K.box(UA, (1.5, .1, 0), (.5, .1, .5), G, bevel=.02)
+    disc(LA, (1.5, .02, 0), .24, .56, ST, False, seg=16); K.box(LA, (1.5, -.38, 0), (.5, .72, .5), f, 'wood', bevel=.05)
+    for y in (-.12, -.68): K.box(LA, (1.5, y, 0), (.6, .1, .6), G, bevel=.02)
+    K.box(LA, (1.76, -.4, 0), (.04, .34, .26), 1, bevel=.005, seg=1, neon=True); K.tube(LA, [(1.5 + math.cos(a * .8) * .33, -.1 - a * .075, math.sin(a * .8) * .33) for a in range(9)], .04, ST, 'metal', seg=5)
+    disc(HAND, (1.5, -.9, 0), .16, .4, ST, False, seg=12); bell(HAND, (1.5, -1.42, 0), 1.0)
+    # 足：石の 柱
+    K.box(UL, (.52, -1.36, 0), (.46, .86, .5), M3, 'wood', bevel=.05); [K.box(UL, (.52, y, 0), (.56, .1, .6), G, bevel=.02) for y in (-1.12, -1.6)]
+    disc(LL, (.52, -1.88, 0), .27, .54, G, False, seg=18); K.box(LL, (.52, -2.34, 0), (.6, .84, .62), f, 'wood', bevel=.05, taper=.82); K.box(LL, (.52, -2.3, -.33), (.24, .44, .04), 1, bevel=.005, seg=1, neon=True); [K.box(LL, (.52, y, -.345), (.3, .04, .04), G, bevel=.005, seg=1) for y in (-2.08, -2.3, -2.52)]
+    K.box(FOOT, (.54, -2.76, -.06), (.8, .2, .98), M1, 'wood', bevel=.05); K.box(FOOT, (.54, -2.9, -.1), (.94, .16, 1.18), G2, bevel=.04)
+    # 頭：鐘つき堂。鐘の なかで 目が ひかる
+    K.box(HEAD, (0, 1.24, 0), (1.06, .16, 1.0), M1, 'wood', bevel=.04); K.box(HEAD, (0, 1.36, 0), (.94, .1, .9), G, bevel=.02); K.box(HEAD, (0, 1.68, .06), (.74, .62, .6), D, 'cloth', bevel=.05)
+    for x in (1, -1):
+        for z in (1, -1): cyl(K, HEAD, (x * .41, 1.68, z * .38), .075, .6, IV, seg=10, kind='wood')
+        K.slab(HEAD, [(x * .05, -.05), (x * .27, .1), (x * .27, -.06), (x * .12, -.11)][::x], .08, 1, 'metal', T(0, 1.7, -.28), bevel=0, seg=1, neon=True)
+    K.box(HEAD, (0, 2.0, 0), (1.12, .12, 1.06), G, bevel=.03); cyl(K, HEAD, (0, 2.42, 0), .84, .78, lambda c, n: lerp(V2, V1, .55 + n.y * .5 - n.z * .3), r2=.08, seg=4, rot=(0, 45, 0), bevel=.03); K.tube(HEAD, [(0, 2.76, 0), (0, 3.16, 0)], [.06, .015], G, 'metal', seg=6); K.ball(HEAD, (0, 2.84, 0), .1, G, 'metal')
+    for i in range(3): K.box(HEAD, (0, 2.2 + i * .19, -.52 + i * .135), (.98 - i * .3, .035, .05), G2, rot=(38, 0, 0), bevel=.005, seg=1)
+    bell(HEAD, (0, 1.5, -.36), .26, neon=False)
+
+
+# ============================================================ 大蜘蛛の あやかし ツチグモ：せなかから 6本の 足
+def tsuchigumo(K):
+    B1, B2, B3 = rgb('241a34'), rgb('54407a'), rgb('0f0b18'); Y, Y2 = rgb('d9a72a'), rgb('8a6212'); IV, IV2 = rgb('efe2c4'), rgb('a88f66'); R, R2 = rgb('8e1f2e'), rgb('571220'); RP = rgb('d8c79a'); f = lambda c, n: lerp(B3, B2, .42 + n.y * .34 - n.z * .32)
+    torso(K, f, 'suit', 1.02, 1.05, tris=1500)
+    # むねの 甲
+    for i, (y, w) in enumerate(((.62, 1.3), (.28, 1.16), (-.04, .94), (-.34, .78))): K.slab(CHEST, [(-w / 2, .14), (0, .2), (w / 2, .14), (w * .42, -.16), (0, -.24), (-w * .42, -.16)], .13, f, 'metal', T(0, y, -.6 + abs(i - 1) * .025, 6 - i * 6), bevel=.045)
+    K.slab(CHEST, [(0, .26), (.2, 0), (0, -.26), (-.2, 0)], .08, 1, 'metal', T(0, .42, -.73, 5), bevel=.01, seg=1, neon=True); K.tube(CHEST, [(0, .74, -.72), (.27, .42, -.74), (0, .1, -.72), (-.27, .42, -.74), (0, .74, -.72)], .035, Y, 'metal', seg=6)
+    # 大きな はら（せなか）：しまと ひかる もよう
+    ab = V((0, -.12, 1.5)); K.ball(CHEST, ab, (.98, .92, 1.08), lambda c, n: (Y if abs(math.sin((c.z - .5) * 4.6)) > .84 and n.y > -.5 else lerp(B3, B2, .4 + n.y * .3)), 'fur', u=30, v=20); K.ball(CHEST, (0, .1, .6), (.42, .4, .4), f, 'suit')
+    for sx in (1, -1): K.slab(CHEST, [(0, .05 * sx), (.3, .42 * sx), (-.3, .42 * sx)][::sx], .06, 1, 'metal', T(0, .72, 1.75, -78), bevel=0, seg=1, neon=True)
+    [K.ball(CHEST, (x * .6, .52, z), (.13, .1, .13), 1, u=10, v=7, neon=True) for x in (1, -1) for z in (1.0, 1.42, 1.86)]
+    [K.horn(CHEST, (x * .14, -.2, 2.5), (x * .3, -.1, 2.9), .1, B1, 'suit') for x in (1, -1)]
+    # せなかの 足 6本：上へ あがって 前へ おりる
+    for x in (1, -1):
+        for a, b, c, d in (((.36, .72, .5), (1.35, 2.0, .7), (2.2, 2.3, .1), (2.6, 1.0, -.75)), ((.42, .5, .62), (1.7, 1.45, 1.15), (2.7, 1.5, .8), (3.15, .0, .2)), ((.42, .2, .68), (1.6, .75, 1.6), (2.5, .5, 1.7), (2.95, -1.1, 1.3))):
+            P = [V((x * p[0], p[1], p[2])) for p in (a, b, c, d)]
+            K.tube(CHEST, [P[0], P[0].lerp(P[1], .5) + V((0, .06, 0)), P[1]], [.15, .2, .15], f, 'metal', seg=9); K.ball(CHEST, P[1], .17, Y, 'metal', u=12, v=8); K.tube(CHEST, [P[1], P[1].lerp(P[2], .5) + V((0, .06, 0)), P[2]], [.12, .17, .12], f, 'metal', seg=9); K.ball(CHEST, P[2], .14, Y, 'metal', u=12, v=8); K.horn(CHEST, P[2], P[3], .13, B1, 'metal', bend=(x * .16, .1, 0), n=6, seg=7)
+            q = P[2].lerp(P[3], .72) + V((x * .13, .05, 0)); K.horn(CHEST, q, P[3] + V((0, -.16, 0)), .062, 1, neon=True, bend=(x * .04, 0, 0)); [K.horn(CHEST, P[1].lerp(P[2], t), P[1].lerp(P[2], t) + V((x * .06, .32, .05)), .05, Y, 'metal', n=3, seg=5) for t in (.3, .6)]
+    # 肩の 甲・しめなわ・やぶれた 着物
+    for x in (1, -1): K.ball(CHEST, (x * 1.06, .84, 0), (.42, .26, .48), f, 'metal', rot=(0, 0, x * -22)); [K.horn(CHEST, (x * (.9 + i * .16), 1.02 - i * .07, -.2 + i * .18), (x * (1.02 + i * .26), 1.46 - i * .16, -.2 + i * .26), .09, IV, 'metal', bend=(x * .05, 0, 0)) for i in range(3)]
+    hips(K, f, 'suit', 1.02, tris=420); K.ring(HIP, (0, -.62, 0), .62, .11, RP, 'cloth', seg=26); [K.ring(HIP, (math.cos(a) * .62, -.62, math.sin(a) * .62), .115, .03, IV2, 'cloth', rot=(90, -math.degrees(a) + 24, 0), seg=9, rs=4) for a in [2 * math.pi * i / 16 for i in range(16)]]
+    for a, w, l in ((0, .52, 1.0), (52, .5, .86), (-52, .5, .92), (110, .5, .9), (-110, .5, .82), (180, .56, .96)):
+        m = T(0, 0, 0, 0, a, 0) @ T(0, -.7, -.5, 9); K.slab(HIP, [(-w / 2, 0), (w / 2, 0), (w * .62, -l * .86), (w * .3, -l * .7), (w * .1, -l), (-w * .16, -l * .74), (-w * .4, -l * .97), (-w * .58, -l * .7)], .06, lambda c, n: lerp(R2, R, .9 + (c.y + .8) * .6), 'cloth', m, bevel=.012, seg=1)
+    [K.slab(HIP, [(0, 0), (.13, -.08), (.02, -.16), (.13, -.26), (0, -.42), (.04, -.26), (-.09, -.18), (.03, -.08)], .02, IV, 'cloth', T(x, -.72, -.72, 6), bevel=.003, seg=1) for x in (-.26, .22)]
+    # うで：甲と つめ
+    arm(K, f, 'suit', 1.0, 1.02, tris=520); K.loft(LA, [(.02, .3, .3, 1.52, 0), (-.28, .42, .42, 1.55, 0), (-.8, .3, .32, 1.52, 0)], f, 'metal', seg=14); [K.gem(LA, (1.86, -.06 - i * .24, .06), (.8, .45, .3), .4 - i * .06, .09, Y, 'metal') for i in range(3)]; K.ring(LA, (1.52, -.72, 0), .32, .05, Y, seg=16); clawhand(K, f, 'suit', IV, ln=.6, s=1.18, tris=700)
+    # 足
+    K.loft(UL, [(-.8, .28, .3, .48, 0), (-1.15, .48, .52, .54, 0), (-1.6, .36, .4, .53, -.05), (-1.94, .22, .24, .5, -.08)], f, 'metal'); K.ball(LL, (.5, -1.88, -.14), (.24, .22, .22), Y, 'metal'); K.loft(LL, [(-1.76, .22, .24, .5, -.04), (-2.1, .34, .36, .5, .04), (-2.6, .22, .24, .5, .04), (-2.86, .22, .23, .5, 0)], f, 'metal'); K.gem(LL, (.5, -2.0, -.3), (0, 1, -.5), .44, .1, Y, 'metal'); K.ring(LL, (.5, -2.62, .03), .25, .05, RP, 'cloth', seg=16)
+    K.ball(FOOT, (.5, -2.85, -.1), (.32, .2, .44), f, 'suit'); [K.horn(FOOT, (.5 + i * .2, -2.84, -.4), (.5 + i * .27, -2.95, -.92), .1, IV, 'metal', bend=(0, .08, 0)) for i in (-1, 0, 1)]
+    # 顔：クモの 目 8つ・大あご・ひたいの 甲と 白い かみ
+    K.loft(HEAD, [(.92, .3, .3), (1.2, .42, .44), (1.6, .5, .52), (1.96, .42, .46), (2.16, .2, .24)], f, 'suit', seg=20); K.ball(HEAD, (0, 1.36, -.34), (.34, .24, .28), B1, 'suit')
+    for x in (1, -1):
+        K.ball(HEAD, (x * .19, 1.62, -.47), (.135, .12, .08), 1, rot=(0, x * -12, x * 18), neon=True); K.box(HEAD, (x * .22, 1.78, -.46), (.36, .09, .18), Y, rot=(0, x * -16, x * 24), bevel=.025)
+        [K.ball(HEAD, (x * a, y, z), (r, r, .05), 1, u=10, v=7, neon=True) for a, y, z, r in ((.38, 1.7, -.36, .062), (.36, 1.52, -.37, .055), (.1, 1.45, -.56, .045))]
+        K.tube(HEAD, [(x * .2, 1.36, -.44), (x * .36, 1.2, -.64), (x * .3, 1.06, -.78)], [.12, .13, .09], B1, 'metal', seg=8); K.horn(HEAD, (x * .3, 1.08, -.76), (x * .06, .84, -.9), .085, IV, 'metal', bend=(x * .1, -.02, -.04))
+        K.horn(HEAD, (x * .28, 2.0, -.2), (x * .52, 2.76, -.04), .13, Y, 'metal', bend=(x * .16, 0, -.08)); K.horn(HEAD, (x * .44, 1.8, -.06), (x * .94, 2.2, .1), .09, Y2, 'metal', bend=(x * .04, -.1, 0))
+        [K.tube(HEAD, [(x * (.2 + i * .1), 2.02 - i * .12, .1 + i * .05), (x * (.36 + i * .14), 1.9 - i * .14, .5), (x * (.42 + i * .16), 1.3 - i * .1, .72), (x * (.36 + i * .18), .75, .62 + i * .04)], [.1, .13, .1, .015], lerp(IV, IV2, .25 + i * .2), 'fur', seg=6) for i in range(3)]
+    K.slab(HEAD, [(-.3, .06), (0, .26), (.3, .06), (.16, -.08), (0, -.2), (-.16, -.08)], .1, R, 'metal', T(0, 1.92, -.44, 18), bevel=.025); K.ball(HEAD, (0, 1.95, -.52), (.07, .07, .05), 1, u=10, v=7, neon=True); [K.tube(HEAD, [(x, 2.08, .1), (x * 1.4, 2.0, .56), (x * 1.5, 1.2, .8), (x, .6, .72)], [.1, .14, .12, .015], IV, 'fur', seg=6) for x in (-.12, .12)]
+
+
 SBOSS = {'bastion': (bastion, 'ff9a2e'), 'tesla': (tesla, '8fdcff'), 'tempest': (tempest, '7ff0ff'), 'rotwood': (rotwood, 'c8ff3a'), 'scrapking': (scrapking, 'ffb52e'), 'meltdown': (meltdown, 'ff7a1a'),
-         'rapidzero': (rapidzero, '4ff0ff'), 'mistral': (mistral, 'fff27a'), 'astral': (astral, 'a8f0ff'), 'eclipse': (eclipse, 'ffd56a'), 'nullomega': (nullomega, 'ff2f3a')}
+         'rapidzero': (rapidzero, '4ff0ff'), 'mistral': (mistral, 'fff27a'), 'astral': (astral, 'a8f0ff'), 'eclipse': (eclipse, 'ffd56a'), 'nullomega': (nullomega, 'ff2f3a'),
+         'timebell': (timebell, '7dffc0'), 'tsuchigumo': (tsuchigumo, 'c86bff')}

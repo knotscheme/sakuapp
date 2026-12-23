@@ -300,7 +300,7 @@ local function raidGate(f: Folder, base: Vector3)
 end
 
 -- ストーリーの 扉（金わくの 門。看板は ストーリーの 絵が じゅんばんに かわる）
-local STORY_ART = { "beast", "flame", "magnet", "plant", "rock", "ice", "volt", "slime", "wind", "galaxy", "shadow" }
+local STORY_ART = { "beast", "flame", "magnet", "plant", "rock", "ice", "volt", "slime", "wind", "galaxy", "shadow", "chrono", "oni" }
 local function storyGate(f: Folder, base: Vector3)
 	local m = Instance.new("Model")
 	m.Name = "StoryGate"

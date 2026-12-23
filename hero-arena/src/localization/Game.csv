@@ -57,6 +57,8 @@ Ohne ★5 nach %d Zügen wählst du ein ★5.","Последняя крутка 
 ,4人まで（1人でもOK）,,,Up to 4 (solo is OK),Hasta 4 (solo vale),Até 4 (sozinho pode),Hingga 4 (sendiri boleh),최대 4명 (혼자도 OK),最多4人（1人也OK）,最多4人（1人也OK）,สูงสุด 4 คน (เล่นคนเดียวได้),Jusqu'à 4 (solo possible),Bis zu 4 (auch allein),До 4 (можно одному),En fazla 4 (tek başına da olur)
 ,4人まで（足りない分はNPC）,,,Up to 4 (NPCs fill empty seats),Hasta 4 (los NPC llenan),Até 4 (NPCs completam),Hingga 4 (NPC mengisi),최대 4명 (빈자리는 NPC),最多4人（空位由NPC補上）,最多4人（空位由NPC补上）,สูงสุด 4 คน (NPC เติมที่ว่าง),Jusqu'à 4 (des PNJ complètent),Bis zu 4 (NPCs füllen auf),До 4 (пустые места займут NPC),En fazla 4 (boş yerlere NPC)
 ,5日クリアで +%dコイン ＋ %dメダル,,,Clear 5 days: +%d coins + %d medals,5 días: +%d monedas + %d medallas,5 dias: +%d moedas + %d medalhas,5 hari: +%d koin + %d medali,5일 클리어: +%d 코인 + %d 메달,通關5天：+%d金幣＋%d獎章,通关5天：+%d金币＋%d奖章,ผ่าน 5 วัน: +%d เหรียญ + %d เหรียญตรา,5 jours : +%d pièces + %d médailles,5 Tage: +%d Münzen + %d Medaillen,5 дней: +%d монет + %d медалей,5 gün: +%d jeton + %d madalya
+,8時59分,,,8:59,,,,,,,,,,,
+,9時の鐘が鳴った。町の朝が、やっと始まる。,,,The bell strikes nine. The town's morning can finally begin.,,,,,,,,,,,
 ,"A / D … 移動
 Space … ジャンプ（空中でもう1回）
 J / 左クリック … 攻撃（連打で3段）
@@ -172,6 +174,7 @@ Boş"
 ,…おもしろいやつだ。友だちか。悪くない,,,"…You're a funny one. Friends, huh. Not bad.",,,,,,,,,,,
 ,…おれの影が、勝手に動く。,,,…My shadow moves on its own.,,,,,,,,,,,
 ,…ここはどこだ？ 手からツメがのびてる！？,,,…Where am I? Claws are growing from my hands!?,,,,,,,,,,,
+,…その勢い、気に入った。糸は氷の滝へ続いている,,,…I like your spirit. The threads lead to the frozen falls.,,,,,,,,,,,
 ,…助かった。いいにおいだ。この森は いっしょに守ろう,,,…You saved me. It smells nice. Let's protect this forest together.,,,,,,,,,,,
 ,…助かった。ヌルの好きにはさせん。力を貸そう,,,…You saved me. Null won't have his way. I'll lend you my strength.,,,,,,,,,,,
 ,…静かな風が戻った。ありがとう。わたしも仲間よ,,,…The calm breeze is back. Thank you. I'm on your team now.,,,,,,,,,,,
@@ -199,10 +202,12 @@ Boş"
 ,あと %d BP で%s,,,%d BP to %s,%d BP para %s,%d BP para %s,%d BP lagi ke %s,%d BP 더 모으면 %s,再%d BP升到%s,再%d BP升到%s,อีก %d BP ถึง %s,%d BP avant %s,Noch %d BP bis %s,Ещё %d BP до ранга %s,%d BP sonra %s
 ,あと1人必要だよ（NPCでうめるなら1人でもOK）,,,Need 1 more player (or fill with NPCs to play solo),,,,,,,,,,,
 ,あと1人必要！「招待」で友だちをよぼう,,,"Need 1 more! Tap ""Invite"" to call a friend",¡Falta 1! Pulsa «Invitar» para llamar a un amigo,"Falta 1! Toque em ""Convidar"" para chamar um amigo","Kurang 1! Tekan ""Undang"" untuk memanggil teman",1명 더 필요해요! '초대'로 친구를 불러요,還差1人！按「邀請」叫朋友來,还差1人！按“邀请”叫朋友来,"ขาดอีก 1 คน! กด ""ชวน"" เรียกเพื่อน",Il manque 1 joueur ! Appuie sur « Inviter »,Noch 1 fehlt! Tippe auf „Einladen“,Нужен ещё 1! Нажми «Пригласить»,"1 kişi daha lazım! ""Davet""e bas"
+,あと1分ある。わたしには じゅうぶんだ。,,,There's still one minute left. That's plenty for me.,,,,,,,,,,,
 ,あと一本。森の向こうだ！,,,One more line. It's past the forest!,,,,,,,,,,,
 ,あなた,,,You,Tú,Você,Kamu,나,你,你,คุณ,Toi,Du,Вы,Sen
 ,あなたが%sになると…,,,If you become %s…,Si te conviertes en %s…,Se você virar %s…,Jika kamu menjadi %s…,당신이 %s(이)가 되면…,如果你變成%s…,如果你变成%s…,ถ้าคุณกลายเป็น %s…,Si tu deviens %s…,Wenn du zu %s wirst…,Если вы станете %s…,%s olursan…
 ,あなたは%sに変異した！,,,You mutated into %s!,¡Mutaste a %s!,Você virou %s!,Kamu bermutasi menjadi %s!,%s(으)로 변이했다!,你變異成%s了！,你变异成%s了！,คุณกลายพันธุ์เป็น %s!,Tu es devenu %s !,Du bist zu %s mutiert!,Вы мутировали в %s!,%s olarak mutasyona uğradın!
+,あの太鼓の音は 山をゆらす。兵器にすれば 世界はわしのものだ！,,,"That drum can shake mountains. As a weapon, it will win me the world!",,,,,,,,,,,
 ,あらしの前,,,Before the Storm,,,,,,,,,,,
 ,あらしの屋上,,,Stormy Rooftop,,,,,,,,,,,
 ,あらしを起こすのは もう終わり。自由に飛びたい。,,,No more making storms. I want to fly free.,,,,,,,,,,,
@@ -220,6 +225,7 @@ Boş"
 ,いばら スピン,,,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin
 ,いん石なんか おれの岩ではじき返す！,,,I'll knock meteors right back with my rocks!,,,,,,,,,,,
 ,いん石の雨,,,Meteor Shower,,,,,,,,,,,
+,うるせえ！ 祭りは今夜なんだ。力ずくで通る！,,,Quiet! The festival is tonight. I'm forcing my way through!,,,,,,,,,,,
 ,えーん,,,Waah,,,,,,,,,,,
 ,おしい！ もう一度挑戦しよう,,,So close! Try again,,,,,,,,,,,
 ,おそい おそい！,,,"Too slow, too slow!",,,,,,,,,,,
@@ -243,19 +249,24 @@ Boş"
 ,くずれる橋,,,The Crumbling Bridge,,,,,,,,,,,
 ,くっ…負けた。でも次は勝つ！ もう一回挑もう！,,,Ugh… I lost. But I'll win next time! Let's try again!,,,,,,,,,,,
 ,くらやみは おれのなわばりだ！,,,The darkness is my turf!,,,,,,,,,,,
+,くり返すろうか,,,The Looping Hallway,,,,,,,,,,,
 ,くるうのは そっちだ！,,,You're the one who'll get scrambled!,,,,,,,,,,,
 ,ぐにゅっと アッパー,,,Squish Upper,Squish Upper,Squish Upper,Squish Upper,Squish Upper,Squish Upper,Squish Upper,Squish Upper,Squish Upper,Squish Upper,Squish Upper,Squish Upper
 ,ぐるぐる工場,,,The Spinning Factory,,,,,,,,,,,
 ,けむりの中,,,In the Smoke,,,,,,,,,,,
 ,けものの変異。のびるツメでリーチが長く、使いやすい,,,A beast mutation. Long reach with stretching claws. Easy to use,,,,,,,,,,,
 ,けり,,,Kicks,Patadas,Chutes,Tendangan,발차기,踢技,踢技,เตะ,Coups de pied,Tritte,Удары ногами,Tekmeler
+,こおった滝,,,The Frozen Falls,,,,,,,,,,,
 ,こおった花,,,The Frozen Flower,,,,,,,,,,,
 ,こおった電線,,,The Frozen Power Line,,,,,,,,,,,
 ,こおる前に かみついてやる！,,,I'll bite you before I freeze!,,,,,,,,,,,
+,ここで こおって、祭りが終わるまで 待っていなさい。,,,Freeze here and wait until your festival is over.,,,,,,,,,,,
 ,ここのファイルは わたしが守ってるの。帰って！,,,I guard the files here. Go away!,,,,,,,,,,,
 ,ここは岩の谷だ。草一本 生えさせん！,,,This is a valley of rock. Not one blade of grass grows here!,,,,,,,,,,,
 ,ここは星を見る部屋。勝手に入る子は こおらせるわ。,,,This room is for stargazing. I'll freeze anyone who barges in.,,,,,,,,,,,
 ,ここは通さない。ロックも このオリの中だ。,,,You shall not pass. Rock is locked in this cage too.,,,,,,,,,,,
+,ここは通さない！ おれの岩は だれにも割れないぞ！,,,You shall not pass! Nobody can break my rocks!,,,,,,,,,,,
+,ここを通るのは もう3回目だぞ！ なんど来ても同じだ！,,,That's the third time you've come through here! It's the same every time!,,,,,,,,,,,
 ,このサーバーには、ほかの人がいないよ,,,No one else is on this server,No hay nadie más en este servidor,Não há mais ninguém neste servidor,Tidak ada orang lain di server ini,이 서버에는 다른 사람이 없어요,這個伺服器沒有其他人,这个服务器没有其他人,ไม่มีคนอื่นในเซิร์ฟเวอร์นี้,Personne d'autre sur ce serveur,Sonst ist niemand auf diesem Server,На этом сервере больше никого нет,Bu sunucuda başka kimse yok
 ,"このステージはクリアになりません。
 ロビーにもどります",,,"This stage won't be cleared.
@@ -277,6 +288,7 @@ Lobiye dönersin"
 ,この子を兵器になんか させない！,,,I won't let you turn it into a weapon!,,,,,,,,,,,
 ,この星のかけらは わたさない！,,,I won't hand over this star fragment!,,,,,,,,,,,
 ,この森は 朽ちるだけだ。ビーストも 根の下でねむっている。,,,This forest will only rot. Beast sleeps beneath the roots too.,,,,,,,,,,,
+,この歯車は わたさない！ ヌルさまの時計の部品だ！,,,You can't have this gear! It's part of Lord Null's clock!,,,,,,,,,,,
 ,この炎でヌルの計画を燃やしてやる！,,,I'll burn Null's plans with this fire!,,,,,,,,,,,
 ,この空は おれさまの巣だ。ウインドの翼も もらったぞ！,,,This sky is my nest. I've taken Wind's wings too!,,,,,,,,,,,
 ,この空はとかさせない。フレイムも返してもらうわ。,,,You won't melt this sky. And I'm taking Flame back.,,,,,,,,,,,
@@ -292,7 +304,9 @@ Lobiye dönersin"
 ,さくらヒット,,,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit,Sakura Hit
 ,さっきの試合は %d位！ +%d コイン,,,Your last match: #%d! +%d coins,Tu última partida: ¡%d.º! +%d monedas,Sua última partida: %dº! +%d moedas,Pertandingan tadi: peringkat %d! +%d koin,지난 경기 %d위! +%d 코인,剛才的對戰第%d名！+%d 金幣,刚才的对战第%d名！+%d 金币,แมตช์ที่แล้ว อันดับ %d! +%d เหรียญ,Dernier match : %de ! +%d pièces,Letztes Match: Platz %d! +%d Münzen,Прошлый матч: %d-е место! +%d монет,Son maç: %d. sıra! +%d jeton
 ,さっき招待したよ。少し待ってね,,,Already invited. Wait a moment,Ya lo invitaste. Espera un poco,Você já convidou. Espere um pouco,Sudah diundang. Tunggu sebentar,방금 초대했어요. 잠시 기다려요,剛剛邀請過了，請稍等,刚刚邀请过了，请稍等,เพิ่งชวนไป รอสักครู่นะ,Déjà invité. Attends un peu,Schon eingeladen. Warte kurz,Уже приглашён. Подождите,Az önce davet ettin. Biraz bekle
+,さびた歯車,,,The Rusted Gear,,,,,,,,,,,
 ,さむいよ～！ 部屋に戻って～！,,,So cold! Go back to your room!,,,,,,,,,,,
+,さむくねえ！ オレの体は 怒りで もえてるんだ！,,,I'm not cold! My body is burning with rage!,,,,,,,,,,,
 ,じゃあ おれが追いついて、ビーストを取り返す！,,,Then I'll catch up and take Beast back!,,,,,,,,,,,
 ,じゃあ ぼくが となりにいるね！,,,Then I'll stay right beside you!,,,,,,,,,,,
 ,じょう発させてやる！,,,I'll evaporate you!,,,,,,,,,,,
@@ -321,6 +335,7 @@ Lobiye dönersin"
 ,だめ！ これはみんなの未来なの！,,,No! This is everyone's future!,,,,,,,,,,,
 ,だれもいないよ。部屋を作ろう！,,,No one here yet. Create a room!,,,,,,,,,,,
 ,だれ？ わたしのツタにさわったら許さないから！,,,Who's there? Touch my vines and you're in trouble!,,,,,,,,,,,
+,ちがう。わたしは 時間を動かしに来たのだ。,,,No. I'm here to set time moving again.,,,,,,,,,,,
 ,ちょっと待ってね,,,Hold on a moment,,,,,,,,,,,
 ,つかまらないよ～。ぼく、のびるもん！,,,Can't catch me! I'm stretchy!,,,,,,,,,,,
 ,つき,,,Thrust,Estocada,Estocada,Tusukan,찌르기,突刺,突刺,แทง,Estoc,Stoß,Выпад,Hamle
@@ -334,18 +349,23 @@ Lobiye dönersin"
 ,とけても また固まるだけだ。,,,"If I melt, I just harden again.",,,,,,,,,,,
 ,とざされた空,,,The Closed Sky,,,,,,,,,,,
 ,とびかかり,,,Pounce,Pounce,Pounce,Pounce,Pounce,Pounce,Pounce,Pounce,Pounce,Pounce,Pounce,Pounce
+,とまれ。この先は 時間がみだれている。力まかせでは進めない。,,,Halt. Time is disturbed beyond here. Brute force won't get you through.,,,,,,,,,,,
 ,どいてくれ。きみと戦う理由はないんだ！,,,Move aside. I have no reason to fight you!,,,,,,,,,,,
 ,どこかで風がうなっている…,,,Wind is howling somewhere…,,,,,,,,,,,
 ,なし,,,None,Ninguno,Nenhum,Tidak ada,없음,無,无,ไม่มี,Aucun,Keins,Нет,Yok
+,なぜ動ける！？ 時間を止める実験は かんぺきなはずだ！,,,How can you move!? The time-stop experiment was supposed to be perfect!,,,,,,,,,,,
 ,なぞの機械ミュータント,,,A mysterious machine mutant,,,,,,,,,,,
 ,なら おれが明かりになるさ！,,,Then I'll be the light!,,,,,,,,,,,
 ,なら その前に こおらせるだけよ。,,,Then I'll just freeze you first.,,,,,,,,,,,
 ,なら もっと大きい星を落とそうか！,,,Then how about an even bigger star!,,,,,,,,,,,
 ,なら 勝負で しずめてあげる！,,,Then I'll calm you down with a fight!,,,,,,,,,,,
+,なら 森ごと 助けてやる。どいてな！,,,Then I'll save the whole forest. Out of my way!,,,,,,,,,,,
+,なんだ、いいやつじゃねえか！ 悪いのは時計塔だ。行ってこい！,,,"Oh, so you're a good one! It's the clock tower you want. Go get 'em!",,,,,,,,,,,
 ,にがさない！ ツタで地面につないであげる！,,,You won't escape! I'll tie you to the ground with vines!,,,,,,,,,,,
 ,にげてもむだだ。引きよせてやる！,,,Running is useless. I'll pull you in!,,,,,,,,,,,
 ,にじの軌跡,,,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail,Rainbow Trail
 ,ぬける,,,Leave,Salir,Sair,Keluar,나가기,離開,离开,ออก,Quitter,Verlassen,Выйти,Çık
+,ぬすまれた大太鼓,,,The Stolen Great Drum,,,,,,,,,,,
 ,ぬるぬるタンク,,,Slime Tank,,,,,,,,,,,
 ,ぬるぬる回路,,,The Slimy Circuit,,,,,,,,,,,
 ,ぬれた地下道,,,The Soggy Tunnel,,,,,,,,,,,
@@ -363,9 +383,11 @@ Lobiye dönersin"
 ,ふつう,,,Normal,Normal,Normal,Normal,보통,一般,普通,ปกติ,Normal,Normal,Обычно,Normal
 ,ふつうの攻撃より強くふっとばす。%が高い相手にトドメ！,,,Launches harder than normal attacks. Finish off foes with high %!,,,,,,,,,,,
 ,ふまない。守りに来たんだ。,,,I won't step on it. I came to protect it.,,,,,,,,,,,
+,ふもとの岩門,,,The Rock Gate,,,,,,,,,,,
 ,ふわふわ浮いても 風でふき飛ばしてやる！,,,"Float all you want, I'll blow you away!",,,,,,,,,,,
 ,ぷにぷに パンチ,,,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch,Squishy Punch
 ,ぷよぷよしたやつだ。おれに何の用だ？,,,A squishy one. What do you want with me?,,,,,,,,,,,
+,ぷるぷる…し、知らないよ！ 糸なんて見てないもん！,,,Wobble wobble… I d-don't know! I didn't see any threads!,,,,,,,,,,,
 ,ぷるぷるプレス,,,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press
 ,ぷるぷる大冒険,,,The Great Jiggly Adventure,,,,,,,,,,,
 ,ぷるるん！ ここはぼくのタンクだよ。帰って帰って～！,,,"Wobble! This is my tank. Go home, go home~!",,,,,,,,,,,
@@ -374,6 +396,7 @@ Lobiye dönersin"
 ,ぼく、自分で見つけるんだ！,,,I'll find them myself!,,,,,,,,,,,
 ,ぼくも星が好きなんだ。戦いたくないけど…！,,,"I love stars too. I don't want to fight, but…!",,,,,,,,,,,
 ,まいった、びくともしないな！ 今度かけっこしようぜ,,,"You win, you don't even budge! Let's race sometime.",,,,,,,,,,,
+,まき戻し計画,,,The Rewind Plan,,,,,,,,,,,
 ,まずは ここ！,,,Start here!,¡Empieza aquí!,Comece aqui!,Mulai di sini!,여기부터!,從這裡開始！,从这里开始！,เริ่มที่นี่!,Commence ici !,Hier starten!,Начните здесь!,Buradan başla!
 ,また明日,,,See you tomorrow,Hasta mañana,Até amanhã,Sampai besok,내일 또 만나요,明天見,明天见,แล้วเจอกันพรุ่งนี้,À demain,Bis morgen,До завтра,Yarın görüşürüz
 ,まだだれもいないよ。1位を目指そう！,,,No one yet. Go for #1!,,,,,,,,,,,
@@ -398,6 +421,7 @@ Lobiye dönersin"
 ,もう1回（%d）,,,x1 again (%d),x1 otra vez (%d),x1 de novo (%d),x1 lagi (%d),1회 더 (%d),再來1抽（%d）,再来1抽（%d）,x1 อีกครั้ง (%d),x1 encore (%d),Nochmal x1 (%d),Ещё x1 (%d),Tekrar x1 (%d)
 ,もう一度あらしを起こせ！ 町をふき飛ばすのだ！,,,Raise the storm again! Blow the town away!,,,,,,,,,,,
 ,もう命令は聞かん。自分の足で歩く。,,,No more orders. I'll walk my own path.,,,,,,,,,,,
+,もとは みんなの町の時計だ。返してもらう。,,,It belongs to the town's clock. I'm taking it back.,,,,,,,,,,,
 ,もらう,,,Claim,Reclamar,Resgatar,Klaim,받기,領取,领取,รับ,Récupérer,Abholen,Забрать,Al
 ,やってみろ！,,,Try it!,,,,,,,,,,,
 ,やっと外に出られる！ ぼくもいっしょに行く～！,,,Finally I can get out! I'm coming with you~!,,,,,,,,,,,
@@ -426,6 +450,7 @@ Lobiye dönersin"
 ,アイス「…あたたかい花。こおらせるのは もったいないわね」,,,"Ice: ""…Such a warm flower. It would be a waste to freeze it.""",,,,,,,,,,,
 ,アイス「星が好きな人に悪い人はいないわね。道をあけるわ」,,,"Ice: ""No one who loves stars can be bad. I'll let you through.""",,,,,,,,,,,
 ,アイス「熱い人ね…きらいじゃないわ。わたしも手を貸す」,,,"Ice: ""You're a hot-blooded one… I don't mind. I'll help you too.""",,,,,,,,,,,
+,アイス兵,,,Ice Trooper,,,,,,,,,,,
 ,アイス編,,,Ice Chapter,,,,,,,,,,,
 ,アストラル,,,Astral,Astral,Astral,Astral,Astral,Astral,Astral,Astral,Astral,Astral,Astral,Astral
 ,アバター,,,Avatars,Avatares,Avatares,Avatar,아바타,外觀,外观,อวตาร,Avatars,Avatare,Аватары,Avatarlar
@@ -448,6 +473,9 @@ Lobiye dönersin"
 ,エモート,,,Emotes,Gestos,Emotes,Emote,이모트,表情動作,表情动作,อีโมท,Émotes,Emotes,Эмоции,İfadeler
 ,エース,,,Ace,,,,,,,,,,,
 ,オニ,,,Oni,Oni,Oni,Oni,오니,鬼,鬼,โอนิ,Oni,Oni,Они,Oni
+,オニ「なんだ、いいやつじゃねえか！ 悪いのは時計塔だ。行ってこい！」,,,"Oni: ""Oh, so you're a good one! It's the clock tower you want. Go get 'em!""",,,,,,,,,,,
+,オニ編,,,Oni Story,,,,,,,,,,,
+,オレの山で時間を止めたのは おまえか！ 祭りが始められねえ！,,,Are you the one who stopped time on my mountain!? I can't start my festival!,,,,,,,,,,,
 ,オーラ,,,Auras,Auras,Auras,Aura,오라,氣場,气场,ออร่า,Auras,Auren,Ауры,Auralar
 ,オーラをゲット！,,,Aura unlocked!,,,,,,,,,,,
 ,オーラショップ（見た目だけ）,,,Aura Shop (cosmetic only),,,,,,,,,,,
@@ -466,6 +494,7 @@ Lobiye dönersin"
 ,ガチャ限定,,,Gacha only,Solo gacha,Só gacha,Khusus gacha,가챠 한정,扭蛋限定,扭蛋限定,เฉพาะกาชา,Gacha uniquement,Nur Gacha,Только гача,Sadece gacha
 ,ガチャ（★5）で手に入る,,,Get it from the gacha (★5),,,,,,,,,,,
 ,ガッツポーズ,,,Victory pose,,,,,,,,,,,
+,ガハハ！ いい音で割れたな！,,,Gahaha! That cracked with a lovely sound!,,,,,,,,,,,
 ,ガラスの温室,,,Glass Greenhouse,,,,,,,,,,,
 ,ガロン,,,Garon,Garon,Garon,Garon,Garon,Garon,Garon,Garon,Garon,Garon,Garon,Garon
 ,ガード,,,Guard,Guardia,Guarda,Tahan,가드,防禦,防御,ป้องกัน,Garde,Block,Блок,Savunma
@@ -483,6 +512,7 @@ Lobiye dönersin"
 ,ギャラクシー兵,,,Galaxy Trooper,Soldado Galaxy,Soldado Galaxy,Prajurit Galaxy,Galaxy 병사,Galaxy兵,Galaxy兵,ทหาร Galaxy,Soldat Galaxy,Galaxy-Soldat,Солдат Galaxy,Galaxy Askeri
 ,ギャラクシー編,,,Galaxy Chapter,,,,,,,,,,,
 ,クエスト,,,Quests,Misiones,Missões,Misi,퀘스트,任務,任务,เควส,Quêtes,Quests,Задания,Görevler
+,ククク…太鼓の音にさそわれて、うまそうな鬼がかかったねぇ。,,,"Heh heh heh… Lured by the drum, a tasty oni has stepped into my web.",,,,,,,,,,,
 ,クラシック,,,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic,Classic
 ,クリア %d / 7,,,Cleared %d / 7,Completado %d / 7,Concluído %d / 7,Selesai %d / 7,클리어 %d / 7,通關 %d / 7,通关 %d / 7,ผ่าน %d / 7,Terminé %d / 7,Geschafft %d / 7,Пройдено %d / 7,Bitti %d / 7
 ,クリア 0 / 7,,,Cleared 0 / 7,,,,,,,,,,,
@@ -494,7 +524,9 @@ Lobiye dönersin"
 ,クリスタル鉱山,,,Crystal Mine,,,,,,,,,,,
 ,クロック ダーツ,,,Clock Dart,Clock Dart,Clock Dart,Clock Dart,클록 다트,時鐘飛針,时钟飞针,คล็อกดาร์ต,Clock Dart,Clock Dart,Дротик-стрелка,Clock Dart
 ,クロノ,,,Chrono,Chrono,Chrono,Chrono,크로노,克羅諾,克罗诺,โครโน,Chrono,Chrono,Хроно,Chrono
+,クロノ「…その勢い、気に入った。糸は氷の滝へ続いている」,,,"Chrono: ""…I like your spirit. The threads lead to the frozen falls.""",,,,,,,,,,,
 ,クロノ・ストップ,,,Chrono Stop,Chrono Stop,Chrono Stop,Chrono Stop,크로노 스톱,時間停止,时间停止,โครโนสต็อป,Chrono Stop,Chrono Stop,Хроно-стоп,Chrono Stop
+,クロノ編,,,Chrono Story,,,,,,,,,,,
 ,クローアッパー,,,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper
 ,グラビティ ジャンプ,,,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump
 ,グラビティ・クラッシュ,,,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush,Gravity Crush
@@ -535,6 +567,7 @@ Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,コモン,,,Common,Común,Comum,Umum,커먼,普通,普通,ธรรมดา,Commun,Gewöhnlich,Обычный,Yaygın
 ,コードを入力,,,Enter code,,,,,,,,,,,
 ,ゴールド,,,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold
+,ゴーン…。ワレハ 時ヲ シバル 鐘。スベテノ時間ハ ココデ止マル。,,,GONG… I AM THE BELL THAT BINDS TIME. ALL TIME STOPS HERE.,,,,,,,,,,,
 ,サイバー,,,Cyber,Cyber,Cyber,Cyber,Cyber,Cyber,Cyber,Cyber,Cyber,Cyber,Cyber,Cyber
 ,サファイア,,,Sapphire,Zafiro,Safira,Safir,사파이어,藍寶石,蓝宝石,แซฟไฟร์,Saphir,Saphir,Сапфир,Safir
 ,サンダー アッパー,,,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper,Thunder Upper
@@ -621,6 +654,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,タイム スキップ,,,Time Skip,Time Skip,Time Skip,Time Skip,타임 스킵,時間跳躍,时间跳跃,ไทม์สคิป,Time Skip,Time Skip,Скачок времени,Time Skip
 ,タイム ドロップ,,,Time Drop,Time Drop,Time Drop,Time Drop,타임 드롭,時針墜擊,时针坠击,ไทม์ดรอป,Time Drop,Time Drop,Падение времени,Time Drop
 ,タイムアップ,,,Time up,¡Tiempo!,Tempo esgotado!,Waktu habis!,타임 업,時間到,时间到,หมดเวลา,Temps écoulé,Zeit um,Время вышло,Süre doldu
+,タイムベル,,,Timebell,Timebell,Timebell,Timebell,Timebell,Timebell,Timebell,Timebell,Timebell,Timebell,Timebell,Timebell
 ,タップで変身,,,Tap to transform,,,,,,,,,,,
 ,タップで次へ ▶,,,Tap to continue ▶,,,,,,,,,,,
 ,タンクの外,,,Outside the Tank,,,,,,,,,,,
@@ -641,6 +675,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ツタ ロープ,,,Vine Rope,Vine Rope,Vine Rope,Vine Rope,Vine Rope,Vine Rope,Vine Rope,Vine Rope,Vine Rope,Vine Rope,Vine Rope,Vine Rope
 ,ツタでつかまえてあげる！,,,I'll catch you with my vines!,,,,,,,,,,,
 ,ツタムチ・返し,,,Vine Whip Return,Vine Whip Return,Vine Whip Return,Vine Whip Return,Vine Whip Return,Vine Whip Return,Vine Whip Return,Vine Whip Return,Vine Whip Return,Vine Whip Return,Vine Whip Return,Vine Whip Return
+,ツチグモ,,,Tsuchigumo,Tsuchigumo,Tsuchigumo,Tsuchigumo,Tsuchigumo,Tsuchigumo,Tsuchigumo,Tsuchigumo,Tsuchigumo,Tsuchigumo,Tsuchigumo,Tsuchigumo
 ,ツメ,,,Claw,Garra,Garra,Cakar,발톱,利爪,利爪,กรงเล็บ,Griffes,Krallen,Когти,Pençe
 ,ツメでひっかいてやる！,,,I'll scratch you with my claws!,,,,,,,,,,,
 ,テスラ,,,Tesla,Tesla,Tesla,Tesla,Tesla,Tesla,Tesla,Tesla,Tesla,Tesla,Tesla,Tesla
@@ -655,12 +690,14 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,トルネードドリル,,,Tornado Drill,Tornado Drill,Tornado Drill,Tornado Drill,Tornado Drill,Tornado Drill,Tornado Drill,Tornado Drill,Tornado Drill,Tornado Drill,Tornado Drill,Tornado Drill
 ,ドット,,,Pixel,Pixel,Pixel,Pixel,Pixel,Pixel,Pixel,Pixel,Pixel,Pixel,Pixel,Pixel
 ,ドームの下に ひみつのゲートがある…,,,There's a secret gate under the dome…,,,,,,,,,,,
+,ドーン！ 太鼓が鳴った！ さあ、みんなで祭りだ！,,,"BOOM! The drum sounds! Now, everyone, let's celebrate!",,,,,,,,,,,
 ,ナイス！,,,Nice!,,,,,,,,,,,
 ,ナイトメア・パレード,,,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade,Nightmare Parade
 ,ナンバー,,,Numbers,Números,Números,Angka,숫자,數字,数字,ตัวเลข,Chiffres,Zahlen,Цифры,Sayılar
 ,ナンバーをゲット！,,,Got a new number style!,¡Nuevo estilo de números!,Novo estilo de números!,Gaya angka baru!,새 숫자 스타일 획득!,獲得新數字樣式！,获得新数字样式！,ได้สไตล์ตัวเลขใหม่!,Nouveau style de chiffres !,Neuer Zahlenstil!,Новый стиль цифр!,Yeni sayı stili!
 ,ヌルさまの命令だ。植物はぜんぶ燃やす！,,,Dr. Null's orders. Burn every plant!,,,,,,,,,,,
 ,ヌルの冷とう庫,,,Null's Cold Storage,,,,,,,,,,,
+,ヌルの取り引き,,,Null's Deal,,,,,,,,,,,
 ,ヌルの農園,,,Null's Farm,,,,,,,,,,,
 ,ヌル・オメガ,,,Null Omega,Null Omega,Null Omega,Null Omega,Null Omega,Null Omega,Null Omega,Null Omega,Null Omega,Null Omega,Null Omega,Null Omega
 ,ヌル・コア,,,Null Core,Null Core,Null Core,Null Core,Null Core,Null Core,Null Core,Null Core,Null Core,Null Core,Null Core,Null Core
@@ -958,12 +995,16 @@ Yerini bir NPC alır"
 ,夜空に星が一つ、こちらへ落ちてくる…,,,A single star is falling toward us from the night sky…,,,,,,,,,,,
 ,大地さき,,,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter,Earth Splitter
 ,大爆発,,,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast,Big Blast
+,大蜘蛛のうたげ,,,The Great Spider's Feast,,,,,,,,,,,
+,大蜘蛛ツチグモ,,,Great Spider Tsuchigumo,Great Spider Tsuchigumo,Great Spider Tsuchigumo,Great Spider Tsuchigumo,Great Spider Tsuchigumo,Great Spider Tsuchigumo,Great Spider Tsuchigumo,Great Spider Tsuchigumo,Great Spider Tsuchigumo,Great Spider Tsuchigumo,Great Spider Tsuchigumo,Great Spider Tsuchigumo
 ,大輪 ブルーム,,,Grand Bloom,Grand Bloom,Grand Bloom,Grand Bloom,Grand Bloom,Grand Bloom,Grand Bloom,Grand Bloom,Grand Bloom,Grand Bloom,Grand Bloom,Grand Bloom
 ,天井に到達！,,,Pity reached!,,,,,,,,,,,
 ,天井まで あと%d回（★5が選べる）,,,%d more pulls to pity (pick any ★5),Faltan %d tiradas para la garantía (eliges un ★5),Faltam %d giros para a garantia (escolha um ★5),%d tarikan lagi ke jaminan (pilih ★5),천장까지 %d회 (★5 선택 가능),距離保底還有%d抽（可選★5）,距离保底还有%d抽（可选★5）,อีก %d ครั้งถึงการันตี (เลือก ★5 ได้),Encore %d tirages avant la garantie (choisis un ★5),Noch %d Züge bis zur Garantie (★5 wählen),Ещё %d до гарантии (выбор ★5),Garantiye %d çekiliş kaldı (★5 seç)
 ,天井！ ★5を選んでもらう,,,Pity! Pick a ★5,,,,,,,,,,,
 ,天井！ 好きな★5を選ぼう,,,Pity! Pick any ★5,,,,,,,,,,,
 ,天体ドーム,,,Star Dome,,,,,,,,,,,
+,太鼓はな、みんなで笑うために たたくんだよ！,,,"Drums are for making everyone smile, you hear!?",,,,,,,,,,,
+,太鼓は森の巣の中か。待ってろよ！,,,So the drum's in the nest in the forest. Hang on!,,,,,,,,,,,
 ,奥でバチバチと光がはじけている。,,,Sparks are crackling deeper inside.,,,,,,,,,,,
 ,奥義,,,Ultimate,Definitiva,Suprema,Ultimate,궁극기,奧義,奥义,อัลติ,Ultime,Ultimate,Ульта,Ulti
 ,奥義  %s,,,Ultimate  %s,Ultimate  %s,Ultimate  %s,Ultimate  %s,오의  %s,奧義  %s,奥义  %s,ท่าไม้ตาย  %s,Ultime  %s,Ultimate  %s,Ульта  %s,Süper  %s
@@ -980,12 +1021,14 @@ Yerini bir NPC alır"
 ,宇宙ゲート,,,Space Gate,,,,,,,,,,,
 ,宇宙ステーション,,,Space Station,Estación espacial,Estação espacial,Stasiun Luar Angkasa,우주 정거장,太空站,太空站,สถานีอวกาศ,Station spatiale,Raumstation,Космическая станция,Uzay İstasyonu
 ,実績,,,Achievements,Logros,Conquistas,Pencapaian,업적,成就,成就,ความสำเร็จ,Succès,Erfolge,Достижения,Başarımlar
+,実験…？ やはりヌルのしわざか。,,,An experiment…? So this is Null's doing.,,,,,,,,,,,
 ,対戦 ・ ROOM %d,,,Battle · ROOM %d,Combate · SALA %d,Batalha · SALA %d,Tarung · RUANG %d,대전 · 방 %d,對戰・ROOM %d,对战・ROOM %d,ต่อสู้ · ห้อง %d,Combat · SALON %d,Kampf · RAUM %d,Бой · КОМНАТА %d,Dövüş · ODA %d
 ,対戦中,,,In battle,,,,,,,,,,,
 ,対戦中…,,,In battle…,,,,,,,,,,,
 ,履歴,,,History,Historial,Histórico,Riwayat,기록,紀錄,记录,ประวัติ,Historique,Verlauf,История,Geçmiş
 ,履歴（最近30回）,,,History (last 30),,,,,,,,,,,
 ,岩 うらけん,,,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist,Rock Backfist
+,岩か！ ちょうど肩をならしたかったところだ！,,,"Rocks, huh? Perfect, I was just looking for a warm-up!",,,,,,,,,,,
 ,岩だらけの谷,,,Boulder Valley,,,,,,,,,,,
 ,岩つき上げ,,,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut
 ,岩でも とかしてやる！,,,"I'll melt you, rock or not!",,,,,,,,,,,
@@ -1087,11 +1130,19 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,時あやつり,,,Time Bender,Domatiempo,Domador do tempo,Pengendali Waktu,시간 조종,操控時間,操控时间,ผู้คุมเวลา,Maître du temps,Zeitlenker,Повелитель времени,Zaman Bükücü
 ,時の変異。針の剣で斬り、当てた相手の時間をおそくする。上＋強で少し前の場所へ戻る,,,Time mutation. Slashes with a clock-hand sword and slows whoever it hits. Up + Special rewinds to where you just were,Mutación del tiempo. Corta con una espada-aguja y ralentiza al rival. Arriba + fuerte te devuelve a donde estabas,Mutação do tempo. Corta com uma espada-ponteiro e deixa o rival lento. Cima + forte volta para onde você estava,Mutasi waktu. Menebas dengan pedang jarum jam dan memperlambat lawan. Atas + kuat kembali ke posisi tadi,"시간의 변이. 시곗바늘 검으로 베고, 맞은 상대의 시간을 느리게 한다. 위＋강으로 조금 전 위치로 돌아간다",時間的變異。以指針之劍斬擊，讓命中的對手變慢。上＋強可回到片刻前的位置,时间的变异。以指针之剑斩击，让命中的对手变慢。上＋强可回到片刻前的位置,กลายพันธุ์แห่งเวลา ฟันด้วยดาบเข็มนาฬิกาและทำให้ศัตรูช้าลง ขึ้น＋หนักเพื่อย้อนไปที่เดิม,Mutation du temps. Tranche avec une épée-aiguille et ralentit la cible. Haut + fort te ramène où tu étais,Zeitmutation. Schlägt mit einem Uhrzeigerschwert und verlangsamt Gegner. Oben + Stark bringt dich zurück,Мутация времени. Рубит мечом-стрелкой и замедляет цель. Вверх + сильный возвращает на прежнее место,Zaman mutasyonu. Akrep kılıcıyla keser ve rakibi yavaşlatır. Yukarı + güçlü seni az önceki yerine döndürür
 ,時の皇帝,,,Emperor of Time,Emperador del tiempo,Imperador do tempo,Kaisar Waktu,시간의 황제,時之皇帝,时之皇帝,จักรพรรดิแห่งเวลา,Empereur du temps,Kaiser der Zeit,Император времени,Zamanın İmparatoru
+,時計の旅人,,,The Clockwork Traveler,,,,,,,,,,,
+,時計は 進むためにある。もう一度 動いてもらうぞ！,,,Clocks are made to move forward. You're going to tick again!,,,,,,,,,,,
+,時計塔のとびらが開いた。鐘が鳴っている…！,,,The tower door is open. The bell is ringing…!,,,,,,,,,,,
+,時計塔の巨人タイムベル,,,Clock Tower Giant Timebell,Clock Tower Giant Timebell,Clock Tower Giant Timebell,Clock Tower Giant Timebell,Clock Tower Giant Timebell,Clock Tower Giant Timebell,Clock Tower Giant Timebell,Clock Tower Giant Timebell,Clock Tower Giant Timebell,Clock Tower Giant Timebell,Clock Tower Giant Timebell,Clock Tower Giant Timebell
+,時計塔の王,,,King of the Clock Tower,,,,,,,,,,,
 ,時間が止まって大技！一発逆転を狙おう,,,Time freezes for a huge move. Turn the match around!,,,,,,,,,,,
+,時間が輪になっているのか。なら、輪を切るまでだ。,,,So time is running in a loop. Then I'll just cut the loop.,,,,,,,,,,,
+,時間をまき戻せば、わしの負けは ぜんぶ なかったことになる！,,,"If I rewind time, all my defeats will never have happened!",,,,,,,,,,,
 ,暗い森,,,The Dark Forest,,,,,,,,,,,
 ,暗やみでは 速さも役に立たない。,,,Speed is useless in the dark.,,,,,,,,,,,
 ,暴走！,,,RAMPAGE!,,,,,,,,,,,
 ,最後の実験,,,The Final Experiment,,,,,,,,,,,
+,最後の歯車がそろった。塔へ急ごう。,,,"That's the last gear. Now, to the tower!",,,,,,,,,,,
 ,最後の種だけは守れた。安全な土をさがそう。,,,I saved the last seed. Now to find safe soil.,,,,,,,,,,,
 ,最終ステージだけの進化アバター「%s」！,,,Evolved avatar for the final stage: %s!,Avatar evolucionado para la fase final: ¡%s!,Avatar evoluído para a fase final: %s!,Avatar evolusi khusus stage akhir: %s!,마지막 스테이지 전용 진화 아바타 「%s」!,最終關卡限定進化造型「%s」！,最终关卡限定进化造型「%s」！,อวตารวิวัฒนาการเฉพาะด่านสุดท้าย: %s!,Avatar évolué pour l'étape finale : %s !,Entwickelter Avatar für die letzte Stufe: %s!,Эволюционный облик для финала: %s!,Son bölüme özel evrim avatarı: %s!
 ,最速のいなずま,,,The Fastest Lightning,,,,,,,,,,,
@@ -1111,6 +1162,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,根っこは岩だって割れるのよ！,,,Roots can split even rock!,,,,,,,,,,,
 ,森の中では 走れないでしょ？,,,"You can't run in a forest, can you?",,,,,,,,,,,
 ,森の主,,,Lord of the Forest,,,,,,,,,,,
+,森は糸だらけ。だれも帰れないのよ。,,,The forest is full of threads. No one ever gets out.,,,,,,,,,,,
 ,森もビーストも 枯れさせない。ここに種を植えるの！,,,I won't let the forest or Beast wither. I'm planting my seed here!,,,,,,,,,,,
 ,森をぬけろ,,,Through the Forest,,,,,,,,,,,
 ,植物の変異。ツタが長くのびて、はなれた相手もつかまえる,,,A plant mutation. Long vines grab rivals even from far away,,,,,,,,,,,
@@ -1119,9 +1171,11 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,次の電線は 氷の山の上か。,,,The next line is up on the ice mountain.,,,,,,,,,,,
 ,次へ,,,Next,Siguiente,Próximo,Lanjut,다음,下一步,下一步,ถัดไป,Suivant,Weiter,Далее,İleri
 ,次へ ▶,,,Next ▶,Siguiente ▶,Próximo ▶,Lanjut ▶,다음 ▶,下一步 ▶,下一步 ▶,ถัดไป ▶,Suivant ▶,Weiter ▶,Далее ▶,İleri ▶
+,止まった時計,,,The Stopped Clock,,,,,,,,,,,
 ,止まった時計塔,,,Frozen Clock Tower,Torre del reloj detenida,Torre do relógio parada,Menara Jam yang Berhenti,멈춘 시계탑,停止的鐘樓,停止的钟楼,หอนาฬิกาที่หยุดเดิน,Tour de l'horloge figée,Stehengebliebener Uhrturm,Застывшая башня часов,Durmuş Saat Kulesi
 ,止まれって？ もう後ろにいるぜ。,,,Halt? I'm already behind you.,,,,,,,,,,,
 ,止まれ！ ここは通さん！,,,Halt! You shall not pass!,,,,,,,,,,,
+,歯車は取りもどした。あと一つ、足りない。,,,I got the gear back. Just one more to go.,,,,,,,,,,,
 ,毎日もらえるよ。休んでも続きからもらえます,,,A gift every day. Miss a day? You continue where you left off,"Un regalo cada día. Si faltas, sigues donde lo dejaste","Um presente por dia. Se faltar, continua de onde parou","Hadiah setiap hari. Jika absen, lanjut dari terakhir",매일 받을 수 있어요. 쉬어도 이어서 받을 수 있어요,每天都能領取。中斷也會從上次繼續,每天都能领取。中断也会从上次继续,รับได้ทุกวัน ขาดไปก็รับต่อจากเดิมได้,"Un cadeau par jour. En cas d'absence, tu reprends où tu en étais",Jeden Tag ein Geschenk. Nach einer Pause geht es einfach weiter,Подарок каждый день. Пропустил — продолжишь с того же места,Her gün hediye. Ara versen de kaldığın yerden devam eder
 ,氷と炎、勝負だ！,,,"Ice versus fire, let's go!",,,,,,,,,,,
 ,氷なんか 一しゅんで水だ！,,,Ice turns to water in an instant!,,,,,,,,,,,
@@ -1145,6 +1199,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,準備完了！「スタート！」を押そう,,,"All set! Press ""Start!""",¡Todo listo! Pulsa «¡Empezar!»,"Tudo pronto! Toque em ""Começar!""","Semua siap! Tekan ""Mulai!""",준비 완료! '시작!'을 눌러요,準備好了！按「開始！」,准备好了！按“开始！”,"พร้อมแล้ว! กด ""เริ่ม!""",Tout est prêt ! Appuie sur « Go ! »,Alles bereit! Drück „Start!“,Всё готово! Жми «Старт!»,"Her şey hazır! ""Başla!""ya bas"
 ,溶岩の火山,,,Lava Volcano,Volcán de lava,Vulcão de lava,Gunung Lava,용암 화산,熔岩火山,熔岩火山,ภูเขาไฟลาวา,Volcan de lave,Lavavulkan,Лавовый вулкан,Lav Volkanı
 ,溶鉱炉メルトダウン,,,Furnace Meltdown,Furnace Meltdown,Furnace Meltdown,Furnace Meltdown,Furnace Meltdown,Furnace Meltdown,Furnace Meltdown,Furnace Meltdown,Furnace Meltdown,Furnace Meltdown,Furnace Meltdown,Furnace Meltdown
+,滝のうらに 山ほどの糸だ。こいつは でかい。,,,There's a mountain of thread behind the falls. This thing is huge.,,,,,,,,,,,
 ,火炎キック,,,Blaze Kick,Blaze Kick,Blaze Kick,Blaze Kick,Blaze Kick,Blaze Kick,Blaze Kick,Blaze Kick,Blaze Kick,Blaze Kick,Blaze Kick,Blaze Kick
 ,火花の屋上,,,Sparking Rooftop,,,,,,,,,,,
 ,炎と氷のコンビだ。のがれられまい！,,,A fire and ice combo. You can't escape!,,,,,,,,,,,
@@ -1162,6 +1217,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,熱い風,,,The Hot Wind,,,,,,,,,,,
 ,燃える坂道,,,The Burning Slope,,,,,,,,,,,
 ,燃える実験室,,,Burning Lab,,,,,,,,,,,
+,町じゅうの時計が止まっている。…動けるのは わたしだけか。,,,Every clock in town has stopped. …Am I the only one who can move?,,,,,,,,,,,
 ,町に明かりが戻った！ …ん？ なにか走ってくる！,,,The town lights are back! …Huh? Something's racing this way!,,,,,,,,,,,
 ,町の明かりがきれい…もっと高い所へ。,,,The city lights are lovely… let's go higher.,,,,,,,,,,,
 ,町の電気がヌルにうばわれてる。取り返すぞ！,,,Null is stealing the town's power. I'll take it back!,,,,,,,,,,,
@@ -1172,6 +1228,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,目ざめ,,,Awakening,,,,,,,,,,,
 ,目もとをかくすマスク,,,A mask that hides your eyes,,,,,,,,,,,
 ,真夜中のろうか,,,Midnight Hallway,,,,,,,,,,,
+,真夜中の影,,,The Midnight Shadow,,,,,,,,,,,
 ,石の城門,,,The Stone Gate,,,,,,,,,,,
 ,研究所のろうか,,,Lab Hallway,,,,,,,,,,,
 ,研究所の訓練室,,,Lab Training Room,,,,,,,,,,,
@@ -1179,6 +1236,8 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,磁力の変異。相手を引きよせて、はじき飛ばす,,,"A magnetic mutation. Pulls rivals in, then blasts them away",,,,,,,,,,,
 ,磁力の目ざめ,,,Magnetic Awakening,,,,,,,,,,,
 ,磁界の決意,,,Magnetic Resolve,,,,,,,,,,,
+,祭りの夜,,,Festival Night,,,,,,,,,,,
+,祭りの大太鼓がねえ！ どこのどいつが持っていきやがった！,,,The festival's great drum is gone! Who took it!?,,,,,,,,,,,
 ,称号,,,Title,Título,Título,Gelar,칭호,稱號,称号,ฉายา,Titre,Titel,Титул,Unvan
 ,称号「エース」,,,"Title ""Ace""","Título ""Ace""","Título ""Ace""","Gelar ""Ace""","칭호 ""Ace""",稱號「Ace」,称号「Ace」,"ฉายา ""Ace""",Titre « Ace »,Titel „Ace“,Титул «Ace»,"Unvan ""Ace"""
 ,称号「ラッキー」,,,"Title ""Lucky""","Título ""Lucky""","Título ""Lucky""","Gelar ""Lucky""","칭호 ""Lucky""",稱號「Lucky」,称号「Lucky」,"ฉายา ""Lucky""",Titre « Lucky »,Titel „Lucky“,Титул «Lucky»,"Unvan ""Lucky"""
@@ -1208,6 +1267,9 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,空中の下わざ,,,Air Down Moves,Golpes aéreos abajo,Golpes aéreos para baixo,Serangan bawah di udara,공중 아래 기술,空中下方招式,空中下方招式,ท่าลงกลางอากาศ,Attaques aériennes bas,Luftangriffe nach unten,Удары вниз в воздухе,Havada aşağı vuruş
 ,立つ,,,Stand,Quieto,Parado,Diam,서기,站立,站立,ยืน,Immobile,Stehen,Стоит,Dur
 ,竜の翼と、紺と銀の鎧。奥義で大竜巻から竜が飛び出す,,,Dragon wings and navy-and-silver armor. In the ultimate a dragon bursts from a giant tornado,Alas de dragón y armadura azul marino y plata. En la definitiva un dragón sale de un tornado gigante,Asas de dragão e armadura azul-marinho e prata. Na suprema um dragão sai de um tornado gigante,"Sayap naga dan zirah biru-perak. Saat ultimate, naga muncul dari tornado raksasa",용의 날개와 남색·은색 갑옷. 궁극기로 거대한 회오리에서 용이 튀어나온다,龍之翼與藏青銀鎧。奧義時巨龍從大龍捲中飛出,龙之翼与藏青银铠。奥义时巨龙从大龙卷中飞出,ปีกมังกรและเกราะกรมท่าเงิน อัลติมีมังกรพุ่งออกจากทอร์นาโดยักษ์,"Ailes de dragon, armure bleu nuit et argent. L'ultime fait surgir un dragon d'une tornade géante",Drachenflügel und Rüstung in Marineblau und Silber. In der Ultimate bricht ein Drache aus einem Riesentornado,Крылья дракона и сине-серебряная броня. В ульте дракон вырывается из гигантского торнадо,Ejderha kanatları ve lacivert-gümüş zırh. Ultide dev hortumdan bir ejderha fırlar
+,糸…？ 山のふもとまで続いてるぞ。,,,Threads…? They lead all the way down the mountain.,,,,,,,,,,,
+,糸の先は…オレの山のてっぺんじゃねえか！,,,The threads lead to… the top of my own mountain!?,,,,,,,,,,,
+,糸の森,,,The Forest of Threads,,,,,,,,,,,
 ,紫電の雷神,,,Violet Thunder God,Dios del Trueno Violeta,Deus do Trovão Violeta,Dewa Petir Ungu,자전의 뇌신,紫電雷神,紫电雷神,เทพสายฟ้าสีม่วง,Dieu du Tonnerre Violet,Violetter Donnergott,Бог Фиолетовых Молний,Mor Şimşek Tanrısı
 ,紺と銅の鎧に、胸の砂時計と砕けた石の輪。奥義で巨大な皇帝が針を振り下ろす,,,"Navy and copper armor with an hourglass on the chest and a shattered stone ring. In the ultimate, a giant emperor swings down a clock hand","Armadura azul y cobre con un reloj de arena en el pecho y un anillo de piedra roto. En la definitiva, un emperador gigante descarga una aguja","Armadura azul e cobre com uma ampulheta no peito e um anel de pedra quebrado. Na suprema, um imperador gigante desce um ponteiro","Zirah biru tua dan tembaga dengan jam pasir di dada dan cincin batu yang hancur. Pada jurus pamungkas, kaisar raksasa mengayunkan jarum jam",남색과 구리색 갑옷에 가슴의 모래시계와 부서진 돌 고리. 오의에서 거대한 황제가 시곗바늘을 내려친다,深藍與銅色鎧甲，胸前沙漏與碎裂的石環。奧義時巨大皇帝揮下指針,深蓝与铜色铠甲，胸前沙漏与碎裂的石环。奥义时巨大皇帝挥下指针,เกราะน้ำเงินทองแดงพร้อมนาฬิกาทรายที่อกและวงหินแตก ท่าไม้ตายมีจักรพรรดิยักษ์ฟาดเข็มนาฬิกาลงมา,"Armure bleu nuit et cuivre, sablier sur la poitrine et anneau de pierre brisé. En ultime, un empereur géant abat une aiguille",Dunkelblau-kupferne Rüstung mit Sanduhr auf der Brust und zerbrochenem Steinring. In der Ulti schlägt ein riesiger Kaiser mit einem Uhrzeiger zu,Сине-медный доспех с песочными часами на груди и расколотым каменным кольцом. В ульте гигантский император обрушивает стрелку,Göğsünde kum saati ve kırık taş halkası olan lacivert-bakır zırh. Ultide dev bir imparator akrebi indirir
 ,終わりだ、ヌル。影の力、見せてやる。,,,"It's over, Null. I'll show you the power of shadow.",,,,,,,,,,,
@@ -1254,8 +1316,10 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,読みこみ中,,,Loading,Cargando,Carregando,Memuat,불러오는 중,載入中,加载中,กำลังโหลด,Chargement,Lädt,Загрузка,Yükleniyor
 ,読みこみ中…,,,Loading…,,,,,,,,,,,
 ,読みこみ中… 少し待ってね,,,Loading… please wait,,,,,,,,,,,
+,負けた時間も、大事な時間だ。消させはしない。,,,The time you spend losing matters too. I won't let you erase it.,,,,,,,,,,,
 ,買う,,,Buy,Comprar,Comprar,Beli,구매,購買,购买,ซื้อ,Acheter,Kaufen,Купить,Satın al
 ,買うとすぐに使えます,,,Ready to use right after purchase,Listo para usar al comprarlo,Pronto para usar após a compra,Langsung bisa dipakai setelah dibeli,구매하면 바로 사용할 수 있어요,購買後可立即使用,购买后可立即使用,ซื้อแล้วใช้ได้ทันที,Utilisable dès l'achat,Sofort nach dem Kauf nutzbar,Можно использовать сразу после покупки,Aldıktan hemen sonra kullanılır
+,赤い月の鬼,,,Oni of the Red Moon,,,,,,,,,,,
 ,赤い月の鬼ヶ山,,,Red Moon Oni Peak,Pico oni de la luna roja,Pico oni da lua vermelha,Gunung Oni Bulan Merah,붉은 달의 오니산,赤月鬼山,赤月鬼山,ภูเขาโอนิจันทร์สีเลือด,Pic des oni à la lune rouge,Oni-Berg unter rotem Mond,Гора они под красной луной,Kızıl Ay Oni Dağı
 ,赤い目だけが光る黒衣の死神。大鎌で切りさく,,,A cloaked reaper with glowing red eyes. Slashes with a giant scythe,Un segador encapuchado de ojos rojos. Corta con una guadaña gigante,Um ceifador encapuzado de olhos vermelhos. Corta com uma foice gigante,Reaper berjubah bermata merah. Menebas dengan sabit raksasa,붉은 눈만 빛나는 검은 옷의 사신. 거대한 낫으로 벤다,只有紅眼發光的黑衣死神，以巨鐮斬擊,只有红眼发光的黑衣死神，以巨镰斩击,ยมทูตชุดดำตาแดงวาบ ฟันด้วยเคียวยักษ์,Un faucheur encapuchonné aux yeux rouges. Il tranche avec une faux géante,Ein Sensenmann mit glühend roten Augen. Schlägt mit einer Riesensense,Жнец в плаще с горящими красными глазами. Рубит огромной косой,Kızıl gözleri parlayan pelerinli azrail. Dev tırpanla biçer
 ,走っている間はスタミナを使う,,,Dashing uses stamina,,,,,,,,,,,
@@ -1264,6 +1328,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,足もとに気をつけて。もう こおってるわよ。,,,Watch your feet. They're already frozen.,,,,,,,,,,,
 ,軌跡,,,Trail,,,,,,,,,,,
 ,転ぶ前に かけぬける！,,,I'll be gone before I slip!,,,,,,,,,,,
+,輪が切れた。遠くから太鼓の音がする…,,,The loop is broken. I hear drums in the distance…,,,,,,,,,,,
 ,近づいてきたら はじき飛ばそ～！,,,"If you come close, I'll blast you away~!",,,,,,,,,,,
 ,退会する,,,Quit,Salir,Sair,Keluar,나가기,退出,退出,ออก,Quitter,Verlassen,Выйти,Çık
 ,退会する？,,,Quit the match?,¿Salir de la partida?,Sair da partida?,Keluar dari pertandingan?,경기에서 나갈까요?,要退出比賽嗎？,要退出比赛吗？,ออกจากการแข่งขัน?,Quitter le match ?,Match verlassen?,Выйти из матча?,Maçtan çıkılsın mı?
@@ -1307,6 +1372,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,金棒 ふりおろし,,,Club Swing,Club Swing,Club Swing,Club Swing,몽둥이 내려치기,鐵棒下揮,铁棒下挥,ฟาดกระบองลง,Club Swing,Club Swing,Удар палицей,Club Swing
 ,金棒 フルスイング,,,Full Swing,Full Swing,Full Swing,Full Swing,풀 스윙,鐵棒全力揮擊,铁棒全力挥击,ฟูลสวิง,Full Swing,Full Swing,Полный размах,Full Swing
 ,金色の体に白い長髪、背中には七つの太鼓。奥義で巨大な鬼神が金棒を振り下ろす,,,"A golden body with long white hair and seven drums on the back. In the ultimate, a giant demon god swings down its club","Cuerpo dorado, larga melena blanca y siete tambores a la espalda. En la definitiva, un dios demonio gigante descarga su garrote","Corpo dourado, longos cabelos brancos e sete tambores nas costas. Na suprema, um deus demônio gigante desce a clava","Tubuh emas, rambut putih panjang, dan tujuh gendang di punggung. Pada jurus pamungkas, dewa oni raksasa mengayunkan gada","황금빛 몸에 긴 백발, 등에는 일곱 개의 북. 오의에서 거대한 귀신이 몽둥이를 내려친다",金色身軀與白色長髮，背後有七面太鼓。奧義時巨大鬼神揮下鐵棒,金色身躯与白色长发，背后有七面太鼓。奥义时巨大鬼神挥下铁棒,ร่างสีทอง ผมขาวยาว และกลองเจ็ดใบบนหลัง ท่าไม้ตายมีเทพโอนิยักษ์ฟาดกระบองลงมา,"Corps doré, longs cheveux blancs et sept tambours dans le dos. En ultime, un dieu démon géant abat sa massue","Goldener Körper, langes weißes Haar und sieben Trommeln am Rücken. In der Ulti schlägt ein riesiger Dämonengott mit der Keule zu","Золотое тело, длинные белые волосы и семь барабанов за спиной. В ульте гигантский бог-демон обрушивает палицу","Altın beden, uzun beyaz saç ve sırtta yedi davul. Ultide dev bir iblis tanrı topuzunu indirir"
+,針が12時をさせば 朝は二度と来ない。,,,"When the hands strike twelve, morning will never come again.",,,,,,,,,,,
 ,鉄が全部 手にすいついてくる…！,,,All the metal is sticking to my hands…!,,,,,,,,,,,
 ,鉄のおり,,,The Iron Cage,,,,,,,,,,,
 ,鉄の工場,,,Steel Factory,Fábrica de acero,Fábrica de aço,Pabrik Baja,강철 공장,鋼鐵工廠,钢铁工厂,โรงงานเหล็ก,Usine d'acier,Stahlfabrik,Стальной завод,Çelik Fabrikası
@@ -1339,6 +1405,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,風より速く空をかけるさ！,,,I'll race through the sky faster than the wind!,,,,,,,,,,,
 ,風切り,,,Wind Cutter,,,,,,,,,,,
 ,風切り・返し,,,Wind Cutter Return,,,,,,,,,,,
+,食えるもんなら 食ってみろ！ 太鼓は返してもらうぜ！,,,Eat me if you can! I'm taking that drum back!,,,,,,,,,,,
 ,鬼おとし,,,Oni Drop,Oni Drop,Oni Drop,Oni Drop,오니 떨구기,鬼墜,鬼坠,โอนิดรอป,Oni Drop,Oni Drop,Падение они,Oni Drop
 ,鬼くだき,,,Oni Crusher,Oni Crusher,Oni Crusher,Oni Crusher,오니 부수기,鬼碎,鬼碎,โอนิครัชเชอร์,Oni Crusher,Oni Crusher,Сокрушитель они,Oni Crusher
 ,鬼の変異。大きな金棒で地面ごとたたき割る。ダメージを受けるほど怒って攻撃が強くなる,,,"Oni mutation. Smashes the ground with a huge iron club. The more damage it takes, the angrier and stronger it gets","Mutación oni. Destroza el suelo con un enorme garrote. Cuanto más daño recibe, más se enfurece y más fuerte pega","Mutação oni. Esmaga o chão com uma clava enorme. Quanto mais dano recebe, mais furioso e forte fica","Mutasi oni. Menghancurkan tanah dengan gada besi raksasa. Makin banyak terluka, makin marah dan makin kuat",오니의 변이. 거대한 쇠몽둥이로 땅째 부순다. 대미지를 받을수록 분노해 공격이 강해진다,鬼之變異。以巨大鐵棒連地面一起砸碎。受到越多傷害就越憤怒，攻擊越強,鬼之变异。以巨大铁棒连地面一起砸碎。受到越多伤害就越愤怒，攻击越强,กลายพันธุ์ยักษ์โอนิ ทุบพื้นแตกด้วยกระบองยักษ์ ยิ่งโดนดาเมจยิ่งโกรธและโจมตีแรงขึ้น,"Mutation oni. Fracasse le sol avec une énorme massue. Plus il subit de dégâts, plus sa rage le rend fort","Oni-Mutation. Zertrümmert den Boden mit einer riesigen Keule. Je mehr Schaden, desto wütender und stärker","Мутация они. Крушит землю огромной палицей. Чем больше получает урона, тем злее и сильнее бьёт",Oni mutasyonu. Dev topuzuyla yeri parçalar. Hasar aldıkça öfkelenir ve güçlenir

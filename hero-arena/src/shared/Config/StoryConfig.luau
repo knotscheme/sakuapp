@@ -20,7 +20,7 @@ StoryConfig.FoeStocks = 1 -- てきの ストックは この数まで
 StoryConfig.FoeLaunch = 1.6 -- てきが 吹っとぶ つよさ
 StoryConfig.PlayerLaunch = 0.65 -- じぶんが 吹っとぶ つよさ
 StoryConfig.Time = 240
--- ほうびは ダイヤ（Robux でも 買う お金）。はじめての クリアだけ。ぜんぶ クリアで 約940＝アバター 3体ぶん
+-- ほうびは ダイヤ（Robux でも 買う お金）。はじめての クリアだけ。ぜんぶ クリアで 約1130＝アバター 3体ぶん
 StoryConfig.Reward = { First = 2, Unlock = 5 }
 
 local ME = "あなた"
@@ -901,6 +901,166 @@ StoryConfig.List = {
 					{ Who = ME, Text = "終わりだ、ヌル。影の力、見せてやる。" },
 				},
 				Win = "ギャラクシー「すごい…！ 助けてくれてありがとう。きみがいれば もう こわくない！」",
+			},
+		},
+	},
+	{
+		Id = "chrono",
+		Title = "クロノ編",
+		Sub = "止まった時計",
+		Gacha = true,
+		Unlock = {},
+		Bonus = { [3] = 8, [7] = 15 },
+		Stages = {
+			{
+				Title = "8時59分",
+				Stage = "chrono",
+				Foes = { { Job = "flame", Skill = 0.12, Stocks = 1 } },
+				Lines = {
+					{ Who = ME, Text = "町じゅうの時計が止まっている。…動けるのは わたしだけか。" },
+					{ Who = "フレイム兵", Text = "なぜ動ける！？ 時間を止める実験は かんぺきなはずだ！" },
+				},
+				Win = "実験…？ やはりヌルのしわざか。",
+			},
+			{
+				Title = "くり返すろうか",
+				Stage = "lab",
+				Foes = { { Job = "magnet", Skill = 0.15, Stocks = 1 } },
+				Lines = {
+					{ Who = "マグネ兵", Text = "ここを通るのは もう3回目だぞ！ なんど来ても同じだ！" },
+					{ Who = ME, Text = "時間が輪になっているのか。なら、輪を切るまでだ。" },
+				},
+				Win = "輪が切れた。遠くから太鼓の音がする…",
+			},
+			{
+				Title = "赤い月の鬼",
+				Stage = "oni",
+				Foes = { { Job = "oni", Skill = 0.18, Stocks = 1, Boss = true } },
+				Lines = {
+					{ Who = "オニ", Text = "オレの山で時間を止めたのは おまえか！ 祭りが始められねえ！" },
+					{ Who = ME, Text = "ちがう。わたしは 時間を動かしに来たのだ。" },
+				},
+				Win = "オニ「なんだ、いいやつじゃねえか！ 悪いのは時計塔だ。行ってこい！」",
+			},
+			{
+				Title = "さびた歯車",
+				Stage = "mine",
+				Foes = { { Job = "rock", Skill = 0.2, Stocks = 1 } },
+				Lines = {
+					{ Who = "ロック兵", Text = "この歯車は わたさない！ ヌルさまの時計の部品だ！" },
+					{ Who = ME, Text = "もとは みんなの町の時計だ。返してもらう。" },
+				},
+				Win = "歯車は取りもどした。あと一つ、足りない。",
+			},
+			{
+				Title = "まき戻し計画",
+				Stage = "volt",
+				Foes = { { Job = "ice", Skill = 0.2, Stocks = 1 }, { Job = "volt", Skill = 0.15, Stocks = 1 } },
+				Lines = {
+					{ Who = DR, Text = "時間をまき戻せば、わしの負けは ぜんぶ なかったことになる！" },
+					{ Who = ME, Text = "負けた時間も、大事な時間だ。消させはしない。" },
+				},
+				Win = "最後の歯車がそろった。塔へ急ごう。",
+			},
+			{
+				Title = "真夜中の影",
+				Stage = "shadow",
+				Foes = { { Job = "shadow", Skill = 0.22, Stocks = 2 } },
+				Lines = {
+					{ Who = "シャドウ兵", Text = "針が12時をさせば 朝は二度と来ない。" },
+					{ Who = ME, Text = "あと1分ある。わたしには じゅうぶんだ。" },
+				},
+				Win = "時計塔のとびらが開いた。鐘が鳴っている…！",
+			},
+			{
+				Title = "時計塔の王",
+				Stage = "chrono",
+				Foes = { { Job = "chrono", Skill = 0.3, Stocks = 2, Boss = true, Model = "timebell" } },
+				Lines = {
+					{ Who = "タイムベル", Text = "ゴーン…。ワレハ 時ヲ シバル 鐘。スベテノ時間ハ ココデ止マル。" },
+					{ Who = ME, Text = "時計は 進むためにある。もう一度 動いてもらうぞ！" },
+				},
+				Win = "9時の鐘が鳴った。町の朝が、やっと始まる。",
+			},
+		},
+	},
+	{
+		Id = "oni",
+		Title = "オニ編",
+		Sub = "ぬすまれた大太鼓",
+		Gacha = true,
+		Unlock = {},
+		Bonus = { [3] = 8, [7] = 15 },
+		Stages = {
+			{
+				Title = "祭りの夜",
+				Stage = "oni",
+				Foes = { { Job = "slime", Skill = 0.12, Stocks = 1 } },
+				Lines = {
+					{ Who = ME, Text = "祭りの大太鼓がねえ！ どこのどいつが持っていきやがった！" },
+					{ Who = "スライム兵", Text = "ぷるぷる…し、知らないよ！ 糸なんて見てないもん！" },
+				},
+				Win = "糸…？ 山のふもとまで続いてるぞ。",
+			},
+			{
+				Title = "ふもとの岩門",
+				Stage = "rock",
+				Foes = { { Job = "rock", Skill = 0.15, Stocks = 1 } },
+				Lines = {
+					{ Who = "ロック兵", Text = "ここは通さない！ おれの岩は だれにも割れないぞ！" },
+					{ Who = ME, Text = "岩か！ ちょうど肩をならしたかったところだ！" },
+				},
+				Win = "ガハハ！ いい音で割れたな！",
+			},
+			{
+				Title = "時計の旅人",
+				Stage = "chrono",
+				Foes = { { Job = "chrono", Skill = 0.18, Stocks = 1, Boss = true } },
+				Lines = {
+					{ Who = "クロノ", Text = "とまれ。この先は 時間がみだれている。力まかせでは進めない。" },
+					{ Who = ME, Text = "うるせえ！ 祭りは今夜なんだ。力ずくで通る！" },
+				},
+				Win = "クロノ「…その勢い、気に入った。糸は氷の滝へ続いている」",
+			},
+			{
+				Title = "こおった滝",
+				Stage = "ice",
+				Foes = { { Job = "ice", Skill = 0.2, Stocks = 1 } },
+				Lines = {
+					{ Who = "アイス兵", Text = "ここで こおって、祭りが終わるまで 待っていなさい。" },
+					{ Who = ME, Text = "さむくねえ！ オレの体は 怒りで もえてるんだ！" },
+				},
+				Win = "滝のうらに 山ほどの糸だ。こいつは でかい。",
+			},
+			{
+				Title = "ヌルの取り引き",
+				Stage = "flame",
+				Foes = { { Job = "flame", Skill = 0.2, Stocks = 1 }, { Job = "wind", Skill = 0.15, Stocks = 1 } },
+				Lines = {
+					{ Who = DR, Text = "あの太鼓の音は 山をゆらす。兵器にすれば 世界はわしのものだ！" },
+					{ Who = ME, Text = "太鼓はな、みんなで笑うために たたくんだよ！" },
+				},
+				Win = "太鼓は森の巣の中か。待ってろよ！",
+			},
+			{
+				Title = "糸の森",
+				Stage = "plant",
+				Foes = { { Job = "plant", Skill = 0.22, Stocks = 2 } },
+				Lines = {
+					{ Who = "プラント兵", Text = "森は糸だらけ。だれも帰れないのよ。" },
+					{ Who = ME, Text = "なら 森ごと 助けてやる。どいてな！" },
+				},
+				Win = "糸の先は…オレの山のてっぺんじゃねえか！",
+			},
+			{
+				Title = "大蜘蛛のうたげ",
+				Stage = "oni",
+				Foes = { { Job = "beast", Skill = 0.3, Stocks = 2, Boss = true, Model = "tsuchigumo" } },
+				Lines = {
+					{ Who = "ツチグモ", Text = "ククク…太鼓の音にさそわれて、うまそうな鬼がかかったねぇ。" },
+					{ Who = ME, Text = "食えるもんなら 食ってみろ！ 太鼓は返してもらうぜ！" },
+				},
+				Win = "ドーン！ 太鼓が鳴った！ さあ、みんなで祭りだ！",
 			},
 		},
 	},

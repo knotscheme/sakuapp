@@ -43,6 +43,15 @@ ui.storyTabList.CanvasPosition = Vector2.new(0, 230)
 local C = require(game:GetService("ReplicatedStorage").Shared.Config.StoryConfig).get("slime")
 ui:talkShow("slime", nil, C.Stages[3].Lines, true)
 ui:_talkNext()
+--@storynew
+ui:openStory()
+ui.ownedJobs = { chrono = true, oni = true }
+ui:setStory({ beast = 7, chrono = 6 }, {}, {})
+ui:_showChapter("chrono")
+ui.storyTabList.CanvasPosition = Vector2.new(0, 9999)
+--@storynewtalk
+local C = require(game:GetService("ReplicatedStorage").Shared.Config.StoryConfig).get("oni")
+ui:talkShow("oni", nil, C.Stages[7].Lines, true)
 --@storyhard
 ui:openStory()
 ui:setStory({ beast = 7, flame = 3 }, { beast = 2 }, {})

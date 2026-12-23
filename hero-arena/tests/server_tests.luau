@@ -612,7 +612,7 @@ do
 		check("story diamonds total", sum > 300 and sum < all * 0.4, sum, all)
 	end
 	do
-		-- ステージ7：11体の せんよう ボス（見た目・大きさ・覚醒して もどる）
+		-- ステージ7：13体の せんよう ボス（見た目・大きさ・覚醒して もどる）
 		local BossConfig = require(Shared.Config.BossConfig)
 		local Mutation = require(Shared.Mutation)
 		local used, bad = {}, ""
@@ -659,7 +659,7 @@ do
 		local seen, miss = {}, ""
 		for _, c in StoryConfig.List do seen[c.Id] = c end
 		for _, j in JobConfig.List do
-			if (not seen[j.Id] and not j.Soon) or not Art.Story[j.Id] then miss ..= j.Id .. " " end -- 新ガチャまちの キャラは 絵だけ さき
+			if not seen[j.Id] or not Art.Story[j.Id] then miss ..= j.Id .. " " end
 		end
 		check("every mutant has a story and art", miss == "", miss)
 		local pl = StoryConfig.get("plant")
