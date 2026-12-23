@@ -1989,6 +1989,14 @@ if cctx then
 		assert(rows == 2 and not u.rkEmpty.Visible, rows)
 		u:_fillRanking({ bp = 3000, ends = 10, top = {} })
 		assert(u.rkNext.Text == "最高ランク！" and u.rkEmpty.Visible)
+		local w = u.week
+		assert(w.pane.Visible and not w.season.Visible, "week tab first")
+		w:fill({ pts = 120, games = 3, place = 2, people = 4, ends = 86400 * 2, top = { { place = 1, id = 5, name = "A", bp = 200 }, { place = 2, id = 1, name = "Tester", bp = 120 } } })
+		assert(w.place.Text == "2位" and string.find(w.join.Text, "2", 1, true) and string.find(w.note.Text, "半分", 1, true) and not w.empty.Visible, w.place.Text)
+		w:tab(2); assert(w.season.Visible and not w.pane.Visible); w:tab(1)
+		w:showResult({ place = 1, pts = 330, games = 14, dia = 150, coins = 300, half = true, crown = true })
+		assert(w.win.Visible and w.big.Text == "先週は 1位！" and w.prize[1].t.Text == "+150" and w.prize[2].f.Visible, w.big.Text)
+		w.win.Visible = false
 	end)
 	try("quick play button", function()
 		local u = cctx.ui

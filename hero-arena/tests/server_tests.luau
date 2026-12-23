@@ -1828,6 +1828,89 @@ do
 	check("season no reward at 0", rs:touch(p2) == nil and p2.Coins == 0)
 end
 
+-- 週間ランキング
+do
+	local RankService = require(Services.RankService)
+	local WC = require(Shared.Config.WeekConfig)
+	-- 2026-12-28 は 月曜。日本時間 0時 ＝ 27日 15:00 UTC
+	local mon = 1798383600
+	check("week edge", WC.id(mon) == WC.id(mon - 1) + 1 and WC.ends(WC.id(mon - 1)) == mon and WC.id(mon + 7 * 86400 - 1) == WC.id(mon), WC.id(mon))
+	check("week prizes", WC.dia(1, 10) == 300 and WC.dia(1, 9) == 150 and WC.dia(2, 10) == 150 and WC.dia(3, 9) == 40 and WC.dia(10, 50) == 20 and WC.dia(11, 50) == 0 and WC.dia(nil, 50) == 0)
+	local now = mon - 3 * 86400
+	local stores, fail = {}, false
+	local function storeOf(w)
+		stores[w] = stores[w] or {}
+		return {
+			SetAsync = function(_, k, v) if fail then error("x") end stores[w][k] = v end,
+			GetSortedAsync = function()
+				if fail then error("x") end
+				local l = {}
+				for k, v in stores[w] do table.insert(l, { key = k, value = v }) end
+				table.sort(l, function(a, b) return a.value > b.value end)
+				return { GetCurrentPage = function() return l end }
+			end,
+		}
+	end
+	local profs = {}
+	local function P(id) local pl = { UserId = id }; profs[pl] = { Coins = 0, Diamonds = 0 }; return pl, profs[pl] end
+	local clock = 0
+	local rs = RankService.new({ data = { get = function(_, pl) return profs[pl] end, markDirty = function() end }, now = function() return now end, clock = function() clock += 100 return clock end, store = function() return storeOf("bp") end, weekStore = storeOf, nameOf = function(id) return "N" .. id end })
+	local a, pa = P(1)
+	local b, pb = P(2)
+	local c, pc = P(3)
+	rs:award(a, 1, 2, true, {})
+	check("week npc only", pa.Week.Pts == 0 and pa.Week.Games == 1)
+	for _ = 1, 12 do
+		rs:award(a, 1, 0, false, { 2 })
+		rs:award(b, 4, 0, false, { 1 })
+	end
+	check("week same foe cap", pa.Week.Pts == 300 and pa.Week.Games == 13, pa.Week.Pts)
+	check("week never down", pb.Week.Pts == 0 and pb.Week.Games == 12)
+	rs:award(a, 1, 0, false, { 2, 3 })
+	check("week new foe counts", pa.Week.Pts == 330)
+	rs:award(c, 1, 1, false, { 1 }, false)
+	check("week quit no game", pc.Week.Games == 0 and pc.Week.Pts == 32)
+	fail = true; rs:flush(); fail = false; rs:flush()
+	local cur = WC.id(now)
+	check("week saved after retry", stores[cur]["1"] == 330 and stores[cur]["3"] == 32 and stores[cur]["2"] == nil)
+	local wk = rs:info(a).week
+	check("week info", wk.place == 1 and wk.people == 2 and wk.pts == 330 and #wk.top == 2 and wk.top[1].name == "N1" and wk.ends == 3 * 86400, wk.place)
+	check("week not yet", rs:settle(a) == nil and pa.Diamonds == 0)
+	now = mon + 60
+	check("week grace", rs:settle(a) == nil and pa.Week.Prev ~= nil and pa.Week.Pts == 0)
+	now = mon + WC.Grace
+	fail = true
+	check("week store down waits", rs:settle(a) == nil and pa.Week.Prev ~= nil)
+	fail = false
+	local r = rs:settle(a)
+	check("week reward", r and r.place == 1 and r.dia == 150 and r.coins == 300 and r.half and r.crown and pa.Diamonds == 150 and pa.Coins == 300 and WC.crown(pa, now))
+	check("week reward once", rs:settle(a) == nil and pa.Diamonds == 150)
+	local r2, r3 = rs:settle(b), rs:settle(c)
+	check("week join only", r2 and not r2.place and r2.dia == 0 and r2.coins == 300 and pb.Coins == 300)
+	check("week 2nd", r3 and r3.place == 2 and r3.dia == 75 and r3.coins == 0 and not r3.crown)
+	now += 7 * 86400
+	check("week crown ends", not WC.crown(pa, now))
+	-- しめきった あとの 書きこみは すてる・セーブの 形
+	rs:_weekPut(cur, 9, 999); rs:flush()
+	check("week closed", stores[cur]["9"] == nil)
+	local m = WC.migrate({ W = 5, Pts = 0 / 0, Games = 3, Vs = { ["7"] = 2, bad = "x" }, Prev = { W = 4, Pts = 9, Games = 1 }, Crown = 5 })
+	check("week migrate", m.W == 5 and m.Pts == 0 and m.Vs["7"] == 2 and m.Vs.bad == nil and m.Prev.Pts == 9 and m.Crown == 5 and WC.migrate(nil).W == 0)
+	-- 管理者・王冠の しるし（称号と かさならない）
+	local rig = Instance.new("Model")
+	local h = Instance.new("Part"); h.Name = "Head"; h.Parent = rig
+	local Gear = require(Shared.Gear)
+	Gear.apply(rig, { admin = "1", crown = "1", title = "T" })
+	local ad, cr = h:FindFirstChild("HA_Admin"), h:FindFirstChild("HA_Crown")
+	check("admin and crown tags", ad and cr and ad.StudsOffsetWorldSpace.Y > 4 and cr.StudsOffsetWorldSpace.Y > ad.StudsOffsetWorldSpace.Y + 1)
+	Gear.apply(rig, {})
+	check("tags go away", not h:FindFirstChild("HA_Admin") and not h:FindFirstChild("HA_Crown"))
+	rig:Destroy()
+	-- 相手：チーム戦は 相手チームだけ、ぬけた 人も のこる
+	local MS = require(Services.MatchService)
+	local ro = { { id = 1, team = "red" }, { id = 2, team = "red" }, { id = 3, team = "blue" } }
+	check("week foes", #MS._foes(nil, { roster = ro, teams = true }, { id = 1, team = "red" }) == 1 and #MS._foes(nil, { roster = ro }, { id = 1 }) == 2)
+end
+
 -- ゲームパス：見た目だけ（オーラと VIP マーク）
 do
 	local PassService = require(Services.PassService)

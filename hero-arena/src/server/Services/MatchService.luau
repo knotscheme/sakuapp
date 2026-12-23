@@ -197,6 +197,10 @@ function MatchService:start(players: { any }, opts: any?): Match?
 			end
 		end
 	end
+	;(m :: any).roster = {}
+	for _, f in m.fighters do
+		table.insert((m :: any).roster, { id = f.id, team = f.team })
+	end
 	-- 友だちどうし？（Roblox に きくので 別の すじで。おわるまでに わかれば ボーナス）
 	if self.isFriends and #m.humans > 1 then
 		local hs = table.clone(m.humans)
@@ -491,7 +495,18 @@ function MatchService:_quitRank(m: Match, f: any): number?
 		return nil
 	end
 	local at = f.out and table.find(m.outOrder, f)
-	return self.rank:award(f.player, at and #m.fighters - at + 1 or 4, 0, m.headcount <= 1)
+	return self.rank:award(f.player, at and #m.fighters - at + 1 or 4, 0, m.headcount <= 1, self:_foes(m, f), at ~= nil and at ~= false)
+end
+
+-- 相手だった 人間の id（はじまった ときの 顔ぶれ。とちゅうで ぬけた 人も）。チーム戦は 相手チームだけ
+function MatchService:_foes(m: any, f: any): { number }
+	local out = {}
+	for _, r in m.roster or {} do
+		if r.id ~= f.id and not (m.teams and r.team == f.team) then
+			table.insert(out, r.id)
+		end
+	end
+	return out
 end
 
 -- 退会した 人の OK（または 時間ぎれ）→ ロビーへ
@@ -756,7 +771,7 @@ function MatchService:finish(m: Match, why: string)
 			;(f :: any).coinMul = coins > 0 and wk > 1 and wk or nil
 			-- ランク戦の BP（ストーリーは のぞく）
 			if self.rank and not m.story then
-				bp = self.rank:award(f.player, i, f.kos, m.headcount <= 1)
+				bp = self.rank:award(f.player, i, f.kos, m.headcount <= 1, self:_foes(m, f))
 			end
 			local prof = self.data and self.data:get(f.player)
 			if prof then

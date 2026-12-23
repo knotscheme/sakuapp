@@ -141,6 +141,7 @@ local Defs: { [string]: Def } = {
 	Swing = { kind = "event", dir = "s2c" }, -- だれかが わざを だした（見た目用）
 	AirJumpFx = { kind = "event", dir = "s2c" }, -- だれかの 空中ジャンプ（見た目用）
 	PowerEnd = { kind = "event", dir = "s2c" }, -- へんしんの おわり（鎧が われる）
+	WeekResult = { kind = "event", dir = "s2c" }, -- 週間ランキング：前の 週の けっか
 	PassUp = { kind = "event", dir = "s2c" }, -- パスの ポイントが ふえた
 	MasteryUp = { kind = "event", dir = "s2c" }, -- 熟練度が ふえた
 	BossAwake = { kind = "event", dir = "s2c" }, -- ストーリーの ボスが 覚醒した・もどった

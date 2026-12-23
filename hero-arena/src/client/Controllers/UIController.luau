@@ -29,6 +29,7 @@ local AvatarUI = require(script.Parent:WaitForChild("AvatarUI"))
 local DailyUI = require(script.Parent:WaitForChild("DailyUI"))
 local EventUI = require(script.Parent:WaitForChild("EventUI"))
 local ResultUI = require(script.Parent:WaitForChild("ResultUI"))
+local WeekUI = require(script.Parent:WaitForChild("WeekUI"))
 local MasteryUI = require(script.Parent:WaitForChild("MasteryUI"))
 local PracticeUI = require(script.Parent:WaitForChild("PracticeUI"))
 local TutorialUI = require(script.Parent:WaitForChild("TutorialUI"))
@@ -185,7 +186,7 @@ function UI.new(ctx: any)
 	self.guide = GuideUI.new(self)
 	self.intro = IntroUI.new(self)
 	-- まどが ひらいて いる あいだは メニュー・クエストを かくす（かさならない）
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.event and self.event.win, self.guide and self.guide.win, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin, self.talk.root, self.unlockUi.root } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.event and self.event.win, self.guide and self.guide.win, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin, self.week.win, self.talk.root, self.unlockUi.root } do
 		if w then
 			w:GetPropertyChangedSignal("Visible"):Connect(function()
 				self:_syncHud()
@@ -211,6 +212,7 @@ function UI.new(ctx: any)
 		[self.dailyWin] = rgb(255, 200, 70),
 		[self.event.win] = rgb(255, 70, 70),
 		[self.rankWin] = rgb(255, 220, 80),
+		[self.week.win] = rgb(255, 220, 80),
 	} do
 		Style.accent(w, col)
 	end
@@ -247,8 +249,10 @@ function UI:_buildRank()
 	end)
 	self.rankBadge = b
 
-	local win, body = Style.window(self.gui, "ランキング", 620, 470, Art.Icon.trophy)
+	local win, base = Style.window(self.gui, "ランキング", 620, 512, Art.Icon.trophy)
 	self.rankWin = win
+	-- 「今シーズン」タブの 中身（「今週」は WeekUI）
+	local body = new("Frame", { Name = "Season", Size = UDim2.new(1, 0, 1, -42), Position = UDim2.fromOffset(0, 42), BackgroundTransparency = 1, ZIndex = 41 }, base)
 	-- 自分の ランク（ランクの 色の カード）
 	local card = new("Frame", { Size = UDim2.new(1, 0, 0, 120), BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 42 }, body)
 	corner(card, 14)
@@ -296,6 +300,7 @@ function UI:_buildRank()
 	new("UIPadding", { PaddingTop = UDim.new(0, 2), PaddingRight = UDim.new(0, 8) }, list)
 	self.rkList = list
 	self.rkEmpty = label(list, { Size = UDim2.new(1, 0, 0, 44), Text = "読みこみ中…", Font = JP2, LayoutOrder = 0, ZIndex = 43 })
+	self.week = WeekUI.new(self, base, body)
 end
 
 local MEDAL = { Color3.fromRGB(255, 205, 50), Color3.fromRGB(210, 220, 235), Color3.fromRGB(215, 140, 80) }
@@ -330,7 +335,35 @@ function UI:openRanking()
 	end)
 end
 
+-- ランキングの 1行。tt … ランクの ふだ（なければ 出さない）
+function UI:_rankRow(list: any, i: number, e: any, tt: any)
+	local mine = e.id == player.UserId
+	local place = tonumber(e.place) or i
+	local row = new("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = mine and rgb(90, 60, 140) or Style.ROW, LayoutOrder = i, ZIndex = 43 }, list)
+	corner(row, 12)
+	stroke(row, mine and 3 or 2, mine and YELLOW or (MEDAL[place] or INK))
+	-- 順位（1〜3位は メダルの 色の まる ＋ 王冠）
+	local badge = new("Frame", { Size = UDim2.fromOffset(40, 40), Position = UDim2.fromOffset(4, 3), BackgroundColor3 = MEDAL[place] or rgb(60, 45, 85), ZIndex = 44 }, row)
+	corner(badge, 20)
+	stroke(badge, 2)
+	if place == 1 then
+		image(badge, Art.Icon.crown, { Size = UDim2.fromOffset(30, 30), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, 10), ZIndex = 46 })
+	end
+	label(badge, { Size = UDim2.fromScale(0.8, 0.7), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.55), Text = tostring(place), Font = EN, TextColor3 = MEDAL[place] and INK or Color3.new(1, 1, 1), TextStrokeTransparency = MEDAL[place] and 1 or 0, ZIndex = 45 })
+	local nm = label(row, { Size = UDim2.new(0.52, -56, 0, 32), Position = UDim2.fromOffset(54, 7), Text = tostring(e.name or "?"), Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 44 })
+	nm.AutoLocalize = false
+	if tt then
+		-- ランクの 色の ふだ
+		local chip = new("Frame", { Size = UDim2.new(0.22, 0, 0, 28), Position = UDim2.new(0.52, 4, 0, 9), BackgroundColor3 = tt.Color, ZIndex = 44 }, row)
+		corner(chip, 10)
+		stroke(chip, 2)
+		label(chip, { Size = UDim2.new(1, -8, 1, -4), Position = UDim2.fromOffset(4, 2), Text = tt.Name, TextColor3 = INK, TextStrokeTransparency = 1, ZIndex = 45 })
+	end
+	label(row, { Size = UDim2.new(0.26, -14, 0, 32), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 7), Text = tostring(e.bp) .. " BP", Font = EN, TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 44 })
+end
+
 function UI:_fillRanking(info: any)
+	self.week:fill(info and info.week)
 	local bp = info and info.bp or self.myBP or 0
 	local idx = RankConfig.tierIndex(bp)
 	local t = RankConfig.Tiers[idx]
@@ -368,28 +401,7 @@ function UI:_fillRanking(info: any)
 	self.rkEmpty.Visible = top == nil or #top == 0
 	self.rkEmpty.Text = top == nil and "読みこみ中…" or "まだだれもいないよ。1位を目指そう！"
 	for i, e in top or {} do
-		local tt = RankConfig.tier(tonumber(e.bp) or 0)
-		local mine = e.id == player.UserId
-		local place = tonumber(e.place) or i
-		local row = new("Frame", { Size = UDim2.new(1, 0, 0, 46), BackgroundColor3 = mine and rgb(90, 60, 140) or Style.ROW, LayoutOrder = i, ZIndex = 43 }, self.rkList)
-		corner(row, 12)
-		stroke(row, mine and 3 or 2, mine and YELLOW or (MEDAL[place] or INK))
-		-- 順位（1〜3位は メダルの 色の まる ＋ 王冠）
-		local badge = new("Frame", { Size = UDim2.fromOffset(40, 40), Position = UDim2.fromOffset(4, 3), BackgroundColor3 = MEDAL[place] or rgb(60, 45, 85), ZIndex = 44 }, row)
-		corner(badge, 20)
-		stroke(badge, 2)
-		if place == 1 then
-			image(badge, Art.Icon.crown, { Size = UDim2.fromOffset(30, 30), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, 10), ZIndex = 46 })
-		end
-		label(badge, { Size = UDim2.fromScale(0.8, 0.7), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.55), Text = tostring(place), Font = EN, TextColor3 = MEDAL[place] and INK or Color3.new(1, 1, 1), TextStrokeTransparency = MEDAL[place] and 1 or 0, ZIndex = 45 })
-		local nm = label(row, { Size = UDim2.new(0.52, -56, 0, 32), Position = UDim2.fromOffset(54, 7), Text = tostring(e.name or "?"), Font = JP2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 44 })
-		nm.AutoLocalize = false
-		-- ランクの 色の ふだ
-		local chip = new("Frame", { Size = UDim2.new(0.22, 0, 0, 28), Position = UDim2.new(0.52, 4, 0, 9), BackgroundColor3 = tt.Color, ZIndex = 44 }, row)
-		corner(chip, 10)
-		stroke(chip, 2)
-		label(chip, { Size = UDim2.new(1, -8, 1, -4), Position = UDim2.fromOffset(4, 2), Text = tt.Name, TextColor3 = INK, TextStrokeTransparency = 1, ZIndex = 45 })
-		label(row, { Size = UDim2.new(0.26, -14, 0, 32), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 7), Text = tostring(e.bp) .. " BP", Font = EN, TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 44 })
+		self:_rankRow(self.rkList, i, e, RankConfig.tier(tonumber(e.bp) or 0))
 	end
 end
 
@@ -797,7 +809,7 @@ function UI:closeAll()
 		self.gacha.root.Visible = false
 		self.gacha.sub.Visible = false
 	end
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.event and self.event.win, self.guide and self.guide.win, self.rankWin, self.mastery and self.mastery.win, self.pass and self.pass.win } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.event and self.event.win, self.guide and self.guide.win, self.rankWin, self.week.win, self.mastery and self.mastery.win, self.pass and self.pass.win } do
 		if w then
 			w.Visible = false
 		end
@@ -4213,7 +4225,7 @@ end
 ----------------------------------------------------------------- きりかえ
 function UI:_syncHud()
 	local open = false
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.event and self.event.win, self.guide and self.guide.win, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.event and self.event.win, self.guide and self.guide.win, self.mastery and self.mastery.win, self.pass and self.pass.win, self.rankWin, self.week.win, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root } do
 		if w and w.Visible then
 			open = true
 		end

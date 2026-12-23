@@ -22,6 +22,7 @@ local GachaConfig = require(Shared:WaitForChild("Config"):WaitForChild("GachaCon
 local GuideConfig = require(Shared:WaitForChild("Config"):WaitForChild("GuideConfig"))
 local DiamondConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiamondConfig"))
 local EventConfig = require(Shared:WaitForChild("Config"):WaitForChild("EventConfig"))
+local WeekConfig = require(Shared:WaitForChild("Config"):WaitForChild("WeekConfig"))
 local EvoConfig = require(Shared:WaitForChild("Config"):WaitForChild("EvoConfig"))
 local Gear = require(Shared:WaitForChild("Gear"))
 
@@ -89,6 +90,11 @@ local rooms: any
 local raids: any
 local farms: any
 local applyJob: (Player, any, any, string) -> ()
+-- 管理者（ぜんぶ 解放・ADMIN の しるし・じぶん専用コード）。ふやすときは ここに UserId を 足す
+local ADMINS: { [number]: boolean } = { [11694137373] = true }
+local function isAdmin(plr: any): boolean
+	return ADMINS[plr.UserId] == true or plr.UserId == game.CreatorId
+end
 local refreshStats: (Player) -> ()
 local diagLogJoin: ((Player) -> ())? = nil
 local fighters = FighterService.new({
@@ -375,6 +381,12 @@ local function applyLook(plr: Player)
 	if passes and passes:has(plr, "vip") then
 		look.vip = "1"
 	end
+	if isAdmin(plr) then
+		look.admin = "1"
+	end
+	if WeekConfig.crown(p, os.time()) then
+		look.crown = "1"
+	end
 	if f and (f :: any).lend then
 		look.metal, look.tone = nil, nil -- 色ちがいは じぶんの タイプの もの
 	end
@@ -385,6 +397,36 @@ local function applyLook(plr: Player)
 		Gear.apply(plr.Character, look)
 	end
 end
+-- 週間ランキング：前の 週の ほうび（入った とき・遊んで いる あいだに 週が かわった とき）と 王冠の つけはずし
+local crowned: { [any]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+local function settleWeek(plr: Player)
+	local r = rank:settle(plr)
+	local p = data:get(plr)
+	if not p then
+		return
+	end
+	if r then
+		net:fire(plr, "ProfileChanged", { Coins = p.Coins, Diamonds = p.Diamonds })
+		net:fire(plr, "WeekResult", r)
+		task.spawn(function()
+			data:save(plr)
+		end)
+	end
+	local on = WeekConfig.crown(p, os.time())
+	local f = fighters:get(plr)
+	if on ~= (crowned[plr] == true) and f and f.arena == LOBBY then
+		crowned[plr] = on
+		applyLook(plr)
+	end
+end
+task.spawn(function()
+	while true do
+		task.wait(30)
+		for _, plr in Players:GetPlayers() do
+			task.spawn(settleWeek, plr)
+		end
+	end
+end)
 
 -- 奥義で 全身 へんしん → しばらく つづく → おわったら じぶんの アバターに もどる
 local function bossAwake(f: any, on: boolean)
@@ -781,7 +823,7 @@ local function onPlayerAdded(plr: Player)
 		return
 	end
 	local prof = sess.profile
-	if plr.UserId == game.CreatorId or plr.UserId == 11694137373 then
+	if isAdmin(plr) then
 		unlockAll(prof)
 	end
 	-- 新しい シーズン：前の ランクの ほうび
@@ -808,6 +850,7 @@ local function onPlayerAdded(plr: Player)
 	plr:SetAttribute("HA_Num", prof.Number)
 	applyLook(plr)
 	net:fire(plr, "ProfileChanged", profileView(prof))
+	task.spawn(settleWeek, plr)
 	if seasonReward then
 		local sid = tostring(seasonReward.season)
 		net:fire(plr, "Notice", { fmt = "シーズン %s 終了！ %s の報酬 +%d コイン", args = { string.sub(sid, 1, 4) .. "/" .. string.sub(sid, 5), seasonReward.name, seasonReward.coins } })
@@ -1458,12 +1501,12 @@ local function redeem(plr: Player, code: string): any
 	end
 	local key = string.upper((code:gsub("%s", "")))
 	local kind = CODES[key]
-	if kind == "GUIDE" and (plr.UserId == game.CreatorId or plr.UserId == 11694137373) then
+	if kind == "GUIDE" and (isAdmin(plr)) then
 		p.Guide, p.GuideJob, p.Intro = 0, "", false
 		data:markDirty(plr)
 		return { ok = true, kind = kind }
 	end
-	if kind == "EVENT" and (plr.UserId == game.CreatorId or plr.UserId == 11694137373) then
+	if kind == "EVENT" and (isAdmin(plr)) then
 		return { ok = true, kind = kind }
 	end
 	if kind == "ALL_JOBS" then

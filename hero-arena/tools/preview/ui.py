@@ -1,5 +1,6 @@
 """UI の 画面を クラウドで くみたてて 書き出し、絵に する。
 使い方: VER=版 python3 tools/preview/ui.py 出力フォルダ [幅x高さ] 画面…   （画面は ui_shots.luau の --@名前）"""
+import os; os.environ['PREVIEW'] = '1'
 import json, os, re, subprocess, sys, time, urllib.request, urllib.error
 U, P = '10791368739', '96417185238415'; here = os.path.dirname(os.path.abspath(__file__)); root = os.path.join(here, '..', '..')
 out, size, names = sys.argv[1], sys.argv[2], sys.argv[3:]; W, H = size.split('x')

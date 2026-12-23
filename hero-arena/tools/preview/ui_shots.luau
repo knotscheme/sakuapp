@@ -434,3 +434,26 @@ ui.event:tick()
 --@resraid4
 ui:showResults({ rows = { { rank = 1, id = -1, name = "カイ", job = "chrono", kos = 0, falls = 0, dmg = 159, bot = true }, { rank = 2, id = 1, name = "misochan99", job = "chrono", kos = 0, falls = 0, coins = 0, dmg = 156 }, { rank = 3, id = -2, name = "ゼータ", job = "shadow", kos = 0, falls = 1, bot = true, dmg = 153 }, { rank = 4, id = -3, name = "ノヴァ", job = "oni", kos = 0, falls = 1, bot = true, dmg = 132 } }, why = "boss", myId = 1, raid = { boss = "nullmecha", won = true, hp = 0, maxHp = 750, me = { rank = "A", medals = 0, none = true } } })
 task.wait(4)
+--@week
+ui:closeAll()
+ui:setMode("lobby")
+ui:open(ui.rankWin)
+ui.week:fill({ pts = 164, games = 3, place = 2, people = 4, ends = 86400 * 4, top = { { place = 1, id = 5, name = "さくら", bp = 238 }, { place = 2, id = 1, name = "Tester", bp = 164 }, { place = 3, id = 7, name = "Mio", bp = 90 }, { place = 4, id = 8, name = "Leo", bp = 32 } } })
+--@weekres
+ui:closeAll()
+ui:setMode("lobby")
+ui.week:showResult({ place = 1, pts = 330, games = 14, dia = 150, coins = 300, half = true, crown = true })
+--@tags
+ui:closeAll()
+local rig = Instance.new("Model")
+local h = Instance.new("Part"); h.Name = "Head"; h.Parent = rig
+require(Shared.Gear).apply(rig, { admin = "1", crown = "1" })
+for i, n in { "HA_Admin", "HA_Crown" } do
+	local bb = h:FindFirstChild(n) :: any
+	local f = Instance.new("Frame")
+	f.BackgroundTransparency, f.ZIndex = 1, 90
+	f.Size = UDim2.fromOffset(bb.Size.X.Scale * 60, bb.Size.Y.Scale * 60)
+	f.Position = UDim2.fromOffset(320, i == 1 and 260 or 165)
+	f.Parent = ui.gui:FindFirstChild("Canvas") or ui.gui
+	for _, c in bb:GetChildren() do c.ZIndex = 91; for _, d in c:GetDescendants() do if d:IsA("GuiObject") then d.ZIndex = 92 end end; c.Parent = f end
+end

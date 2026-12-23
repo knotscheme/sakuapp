@@ -1,12 +1,16 @@
 Key,Source,Context,Example,en,es,pt,id,ko,zh-tw,zh-cn,th,fr,de,ru,tr
 ,  あと%d秒,,,  %ds left,  %d s,  %d s,  %d dtk,  %d초,  剩%d秒,  剩%d秒,  อีก %d วิ,  %d s,  %d s,  %d с,  %d sn
 ,  達成！,,,  Done!,,,,,,,,,,,
+,%d BP ・ %d試合,,,%d BP - %d matches,%d BP - %d matches,%d BP - %d matches,%d BP - %d matches,%d BP ・ %d경기,%d BP ・ %d場,%d BP ・ %d场,%d BP - %d แมตช์,%d BP - %d matches,%d BP - %d matches,%d BP - матчей: %d,%d BP - %d matches
 ,%d で +1回,,,%d for +1 run,%d por +1 vez,%d por +1 vez,%d untuk +1 kali,%d로 +1회,%d 換 +1次,%d 换 +1次,%d เพิ่ม 1 ครั้ง,%d pour +1 partie,%d für +1 Lauf,%d за +1 раз,%d ile +1 hak
+,%d〜%d位,,,#%d-%d,#%d-%d,#%d-%d,#%d-%d,%d~%d위,第%d〜%d名,第%d〜%d名,อันดับ %d-%d,#%d-%d,#%d-%d,%d–%d места,#%d-%d
 ,%dヒット ・ %d%% ダメージ,,,%d hits ・ %d%% damage,%d golpes ・ %d%% de daño,%d acertos ・ %d%% de dano,%d hit ・ %d%% damage,%d히트 ・ %d%% 대미지,%d連擊 ・ %d%% 傷害,%d连击 ・ %d%% 伤害,%d ฮิต ・ ดาเมจ %d%%,%d coups ・ %d%% de dégâts,%d Treffer ・ %d%% Schaden,%d ударов ・ %d%% урона,%d vuruş ・ %d%% hasar
 ,%d人まで いっしょに（1人でもOK）,,,Up to %d players (solo OK),Hasta %d jugadores (solo también),Até %d jogadores (solo também),Hingga %d pemain (solo juga bisa),최대 %d명 (혼자도 OK),最多%d人（單人也可以）,最多%d人（单人也可以）,สูงสุด %d คน (เล่นคนเดียวได้),Jusqu'à %d joueurs (solo OK),Bis zu %d Spieler (solo OK),До %d игроков (можно соло),En fazla %d oyuncu (tek başına da olur)
+,%d位,,,#%d,#%d,#%d,#%d,%d위,第%d名,第%d名,อันดับ %d,#%d,#%d,%d место,#%d
 ,%d分 ・ コインかせぎ,,,%d min · Coin rush,%d min · Monedas,%d min · Moedas,%d mnt · Kumpul koin,%d분 · 코인 모으기,%d分・賺金幣,%d分・赚金币,%d นาที · เก็บเหรียญ,%d min · Pièces,%d Min · Münzen,%d мин · Монеты,%d dk · Jeton topla
 ,%d分間 スライムをたおしまくる！,,,Defeat slimes for %d minutes!,¡Derrota slimes durante %d minutos!,Derrote slimes por %d minutos!,Kalahkan slime selama %d menit!,%d분 동안 슬라임을 마구 쓰러뜨려라!,%d分鐘內狂打史萊姆！,%d分钟内狂打史莱姆！,ปราบสไลม์ให้เพียบใน %d นาที!,Bats des slimes pendant %d minutes !,Besiege %d Minuten lang Schleime!,Побеждай слизней %d минуты!,%d dakika boyunca balçıkları yen!
 ,%d日目,,,Day %d,Día %d,Dia %d,Hari %d,%d일차,第%d天,第%d天,วันที่ %d,Jour %d,Tag %d,День %d,%d. Gün
+,%d試合で参加賞,,,Play %d matches,Play %d matches,Play %d matches,Play %d matches,%d경기 참가상,%d場參加獎,%d场参与奖,เล่น %d แมตช์,Play %d matches,Play %d matches,За %d матчей,Play %d matches
 ,%s  ステージ %s,,,%s  Stage %s,%s  Fase %s,%s  Fase %s,%s  Tahap %s,%s  스테이지 %s,%s  第%s關,%s  第%s关,%s  ด่าน %s,%s  Niveau %s,%s  Stufe %s,%s  Этап %s,%s  Aşama %s
 ,%s  ステージ %s「%s」,,,"%s  Stage %s ""%s""","%s  Fase %s ""%s""","%s  Fase %s ""%s""","%s  Tahap %s ""%s""",%s  스테이지 %s 「%s」,%s  第%s關「%s」,%s  第%s关「%s」,"%s  ด่าน %s ""%s""",%s  Niveau %s « %s »,%s  Stufe %s „%s“,%s  Этап %s «%s»,"%s  Aşama %s ""%s"""
 ,%s %s  合計 %.1f%%,,,%s %s  Total %.1f%%,%s %s  Total %.1f%%,%s %s  Total %.1f%%,%s %s  Total %.1f%%,%s %s  합계 %.1f%%,%s %s  合計 %.1f%%,%s %s  合计 %.1f%%,%s %s  รวม %.1f%%,%s %s  Total %.1f%%,%s %s  Gesamt %.1f%%,%s %s  Всего %.1f%%,%s %s  Toplam %.1f%%
@@ -74,6 +78,7 @@ Pulls are counted separately for each gacha."
 ,1月%d日,,,Jan %d,%d ene,%d jan,%d Jan,1월 %d일,1月%d日,1月%d日,%d ม.ค.,%d janv.,%d. Jan.,%d января,%d Ocak
 ,1月1日〜3日は、毎日1回お年玉がもらえるよ,,,"From Jan 1 to 3, get a New Year gift once a day","Del 1 al 3 de enero, recibe un regalo de Año Nuevo al día","De 1 a 3 de janeiro, ganhe um presente de Ano Novo por dia","Tanggal 1-3 Januari, dapat hadiah Tahun Baru sekali sehari",1월 1일~3일에는 매일 1번 세뱃돈을 받을 수 있어요,1月1日〜3日，每天可以領取1次紅包,1月1日〜3日，每天可以领取1次红包,1-3 ม.ค. รับของขวัญปีใหม่ได้วันละ 1 ครั้ง,"Du 1er au 3 janvier, un cadeau du Nouvel An chaque jour",Vom 1. bis 3. Januar gibt es täglich ein Neujahrsgeschenk,С 1 по 3 января получай новогодний подарок раз в день,1-3 Ocak arası her gün bir yeni yıl hediyesi al
 ,1月1日から,,,From Jan 1,Desde el 1 ene,A partir de 1 jan,Mulai 1 Jan,1월 1일부터,1月1日開始,1月1日开始,เริ่ม 1 ม.ค.,Dès le 1er janv.,Ab 1. Jan.,С 1 января,1 Ocak'tan itibaren
+,1週間、名前の上に王冠が付くよ！,,,You wear a crown above your name for a week!,You wear a crown above your name for a week!,You wear a crown above your name for a week!,You wear a crown above your name for a week!,1주일 동안 이름 위에 왕관이 붙어요!,名字上方將顯示王冠一週！,名字上方将显示王冠一周！,มงกุฎจะอยู่เหนือชื่อคุณ 1 สัปดาห์!,You wear a crown above your name for a week!,You wear a crown above your name for a week!,Корона над именем на неделю!,You wear a crown above your name for a week!
 ,2人,,,2 players,,,,,,,,,,,
 ,2対2,,,2 vs 2,2 contra 2,2 contra 2,2 lawan 2,2대2,2對2,2对2,2 ต่อ 2,2 contre 2,2 gegen 2,2 на 2,2'ye 2
 ,2対2！ 味方には攻撃が当たらないよ,,,2 vs 2! Your attacks don't hit your teammate,¡2 contra 2! Tus golpes no afectan a tu aliado,2 contra 2! Seus golpes não atingem o aliado,2 lawan 2! Seranganmu tidak mengenai teman,2대2! 아군에게는 공격이 맞지 않아요,2對2！攻擊不會打中隊友,2对2！攻击不会打中队友,2 ต่อ 2! การโจมตีไม่โดนเพื่อนร่วมทีม,2 contre 2 ! Tes coups ne touchent pas ton allié,2 gegen 2! Deine Angriffe treffen Verbündete nicht,2 на 2! Твои атаки не задевают союзника,2'ye 2! Saldırıların takım arkadaşına vurmaz
@@ -277,6 +282,7 @@ Boş"
 ,あちち！ のびて よけちゃえ～！,,,"Hot, hot! I'll stretch out of the way!",,,,,,,,,,,
 ,あと %d BP で%s,,,%d BP to %s,%d BP para %s,%d BP para %s,%d BP lagi ke %s,%d BP 더 모으면 %s,再%d BP升到%s,再%d BP升到%s,อีก %d BP ถึง %s,%d BP avant %s,Noch %d BP bis %s,Ещё %d BP до ранга %s,%d BP sonra %s
 ,あと%d日,,,%d days left,Quedan %d días,Faltam %d dias,Sisa %d hari,%d일 남음,剩餘%d天,剩余%d天,เหลือ %d วัน,%d jours restants,Noch %d Tage,Осталось дней: %d,%d gün kaldı
+,あと%d試合で参加賞,,,%d more matches for the reward,%d more matches for the reward,%d more matches for the reward,%d more matches for the reward,%d경기 더 하면 참가상,再%d場可得參加獎,再%d场可得参与奖,อีก %d แมตช์รับรางวัลร่วมสนุก,%d more matches for the reward,%d more matches for the reward,Ещё матчей до награды: %d,%d more matches for the reward
 ,あと1人必要だよ（NPCでうめるなら1人でもOK）,,,Need 1 more player (or fill with NPCs to play solo),,,,,,,,,,,
 ,あと1人必要！「招待」で友だちをよぼう,,,"Need 1 more! Tap ""Invite"" to call a friend",¡Falta 1! Pulsa «Invitar» para llamar a un amigo,"Falta 1! Toque em ""Convidar"" para chamar um amigo","Kurang 1! Tekan ""Undang"" untuk memanggil teman",1명 더 필요해요! '초대'로 친구를 불러요,還差1人！按「邀請」叫朋友來,还差1人！按“邀请”叫朋友来,"ขาดอีก 1 คน! กด ""ชวน"" เรียกเพื่อน",Il manque 1 joueur ! Appuie sur « Inviter »,Noch 1 fehlt! Tippe auf „Einladen“,Нужен ещё 1! Нажми «Пригласить»,"1 kişi daha lazım! ""Davet""e bas"
 ,あと1分ある。わたしには じゅうぶんだ。,,,There's still one minute left. That's plenty for me.,,,,,,,,,,,
@@ -501,6 +507,7 @@ Lobiye dönersin"
 ,まだ使えない,,,Locked,,,,,,,,,,,
 ,まだ天井じゃないよ,,,Pity not reached yet,,,,,,,,,,,
 ,まだ引いていないよ,,,No pulls yet,,,,,,,,,,,
+,まだ順位なし,,,No rank yet,No rank yet,No rank yet,No rank yet,아직 순위 없음,尚無名次,暂无名次,ยังไม่มีอันดับ,No rank yet,No rank yet,Пока нет места,No rank yet
 ,まっくらな回ろう,,,Pitch-Dark Corridor,,,,,,,,,,,
 ,まとめて受け取る,,,Claim all,Recibir todo,Receber tudo,Ambil semua,모두 받기,全部領取,全部领取,รับทั้งหมด,Tout prendre,Alles abholen,Забрать всё,Hepsini al
 ,まとめて燃やしてやる！,,,I'll burn you both!,,,,,,,,,,,
@@ -1091,11 +1098,14 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,人形はもうフラフラ！ スマッシュで場外へふっとばせ！,,,The dummy is worn out! Smash it out of the arena!,¡El muñeco está agotado! ¡Sácalo con un smash!,O boneco está fraco! Jogue-o para fora com um smash!,Boneka sudah lemah! Lempar keluar dengan smash!,인형은 이미 비틀비틀! 스매시로 장외로 날려!,木偶快不行了！用重擊打飛出場！,木偶快不行了！用重击打飞出场！,หุ่นอ่อนแรงแล้ว! สแมชให้กระเด็นออกนอกสนาม!,Le mannequin vacille ! Éjecte-le avec un smash !,Die Puppe wankt! Schmettere sie aus der Arena!,Манекен еле стоит! Выбей его с арены!,Kukla sersemledi! Smaçla arenadan at!
 ,人形を攻撃してコンボを練習しよう,,,Hit the dummy to practice combos!,¡Golpea al muñeco para practicar combos!,Bata no boneco para treinar combos!,Pukul boneka untuk latihan kombo!,인형을 때려 콤보를 연습하자!,攻擊人偶練習連擊吧！,攻击人偶练习连击吧！,โจมตีหุ่นเพื่อฝึกคอมโบ!,Frappe le mannequin pour t'entraîner aux combos !,Schlag die Puppe und übe Combos!,Бей манекен и тренируй комбо!,Kombo çalışmak için kuklaya vur!
 ,人数,,,Players,,,,,,,,,,,
+,今 %d人が参加中。ダイヤは満額！,,,%d players joined. Full diamond prizes!,%d players joined. Full diamond prizes!,%d players joined. Full diamond prizes!,%d players joined. Full diamond prizes!,%d명 참가 중. 다이아 전액 지급!,目前%d人參加，鑽石全額發放！,目前%d人参加，钻石全额发放！,ผู้เข้าร่วม %d คน ได้เพชรเต็มจำนวน!,%d players joined. Full diamond prizes!,%d players joined. Full diamond prizes!,Участников: %d. Полная награда!,%d players joined. Full diamond prizes!
+,今 %d人が参加中（%d人より少ないとダイヤ半分）,,,%d joined (half diamonds if under %d),%d joined (half diamonds if under %d),%d joined (half diamonds if under %d),%d joined (half diamonds if under %d),%d명 참가 중 (%d명 미만이면 다이아 절반),目前%d人參加（少於%d人鑽石減半）,目前%d人参加（少于%d人钻石减半）,เข้าร่วม %d คน (น้อยกว่า %d คน เพชรครึ่งเดียว),%d joined (half diamonds if under %d),%d joined (half diamonds if under %d),Участников: %d (меньше %d — алмазов вдвое меньше),%d joined (half diamonds if under %d)
 ,今のタイプ,,,Current type,,,,,,,,,,,
 ,今は、よべる人がいないよ,,,No one to invite right now,No hay a quién invitar ahora,Ninguém para convidar agora,Belum ada yang bisa diundang,지금은 초대할 사람이 없어요,現在沒有可以邀請的人,现在没有可以邀请的人,ตอนนี้ไม่มีคนให้ชวน,Personne à inviter pour l'instant,Gerade niemand zum Einladen,Сейчас некого пригласить,Şu an davet edilecek kimse yok
 ,今はやめる,,,Not now,Ahora no,Agora não,Nanti saja,나중에,先不要,先不要,ไว้ก่อน,Pas maintenant,Jetzt nicht,Не сейчас,Şimdi değil
 ,今は招待できないよ,,,You can't send invites right now,,,,,,,,,,,
 ,今は混んでいるよ。少し待ってね,,,It's busy right now. Please wait a moment,,,,,,,,,,,
+,今シーズン,,,This season,This season,This season,This season,이번 시즌,本賽季,本赛季,ซีซันนี้,This season,This season,Этот сезон,This season
 ,今シーズンの トップ10,,,This Season's Top 10,Top 10 de la temporada,Top 10 da temporada,10 Teratas Musim Ini,이번 시즌 TOP 10,本季前10名,本赛季前10名,10 อันดับแรกของซีซัน,Top 10 de la saison,Top 10 der Saison,Топ-10 сезона,Sezonun İlk 10'u
 ,今日のボス,,,Today's boss,,,,,,,,,,,
 ,今日のミッションを全部達成,,,Clear all of today's missions,Completa todas las misiones de hoy,Complete todas as missões de hoje,Selesaikan semua misi hari ini,오늘의 미션 모두 달성,完成今日全部任務,完成今日全部任务,ทำภารกิจวันนี้ให้ครบ,Terminer toutes les missions du jour,Alle heutigen Missionen schaffen,Выполнить все задания дня,Bugünün tüm görevlerini bitir
@@ -1106,6 +1116,10 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,今日の報酬は受け取り済み。報酬なしで遊べます,,,Today's rewards are claimed. You can still play without rewards,Ya recibiste los premios de hoy. Puedes jugar sin premios,Prêmios de hoje já recebidos. Dá para jogar sem prêmios,Hadiah hari ini sudah diambil. Tetap bisa main tanpa hadiah,오늘 보상을 모두 받았어요. 보상 없이 플레이할 수 있어요,今日獎勵已領完，仍可無獎勵遊玩,今日奖励已领完，仍可无奖励游玩,รับรางวัลวันนี้ครบแล้ว ยังเล่นต่อได้แบบไม่มีรางวัล,Récompenses du jour reçues. Tu peux jouer sans récompense,Heutige Belohnungen erhalten. Spielen geht weiter ohne Belohnung,Награды на сегодня получены. Можно играть без наград,Bugünün ödülleri alındı. Ödülsüz oynayabilirsin
 ,今日の追加はここまで。明日また遊べるよ,,,No more extra runs today. Come back tomorrow,No hay más extras hoy. Vuelve mañana,Sem mais extras hoje. Volte amanhã,Tambahan hari ini habis. Kembali besok,오늘 추가는 여기까지. 내일 또 만나요,今天的追加已達上限，明天再來吧,今天的追加已达上限，明天再来吧,วันนี้เพิ่มครบแล้ว พรุ่งนี้มาใหม่นะ,Plus d'extras aujourd'hui. Reviens demain,Heute keine Extras mehr. Komm morgen wieder,На сегодня дополнительных больше нет. Приходи завтра,Bugünlük ek hak bitti. Yarın yine gel
 ,今日はクリア済み！ もう一度挑むとメダルがもらえるよ,,,Cleared today! Play again to earn medals,,,,,,,,,,,
+,今週,,,This week,This week,This week,This week,이번 주,本週,本周,สัปดาห์นี้,This week,This week,Эта неделя,This week
+,今週の順位,,,Your rank this week,Your rank this week,Your rank this week,Your rank this week,이번 주 순위,本週名次,本周名次,อันดับสัปดาห์นี้,Your rank this week,Your rank this week,Место за неделю,Your rank this week
+,今週も上位を目指そう！,,,Aim for the top again this week!,Aim for the top again this week!,Aim for the top again this week!,Aim for the top again this week!,이번 주도 상위를 노리자!,本週也朝前幾名邁進！,本周也朝前几名迈进！,สัปดาห์นี้ลุยขึ้นอันดับต้น ๆ อีก!,Aim for the top again this week!,Aim for the top again this week!,Вперёд к вершине и на этой неделе!,Aim for the top again this week!
+,他の人との対戦で増えたBPの合計（NPC戦は0）,,,BP gained against other players (NPC matches: 0),BP gained against other players (NPC matches: 0),BP gained against other players (NPC matches: 0),BP gained against other players (NPC matches: 0),다른 사람과의 대전에서 얻은 BP 합계(NPC전은 0),與其他玩家對戰獲得的BP總和（NPC戰為0）,与其他玩家对战获得的BP总和（NPC战为0）,BP ที่ได้จากการสู้กับผู้เล่นอื่น (NPC ได้ 0),BP gained against other players (NPC matches: 0),BP gained against other players (NPC matches: 0),BP из боёв с игроками (с NPC — 0),BP gained against other players (NPC matches: 0)
 ,仲間,,,Ally,,,,,,,,,,,
 ,仲間にすると遊べる,,,Recruit to unlock,Recluta para jugar,Recrute para jogar,Rekrut untuk main,동료가 되면 플레이 가능,招募後可遊玩,招募后可游玩,รับเป็นพวกเพื่อเล่น,Recrutez pour jouer,Zum Spielen anwerben,"Наймите, чтобы играть",Oynamak için ekibe kat
 ,仲間のストーリー！ ステージ3と7で ダイヤ +%d / +%d,,,A friend's story! Diamonds at Stages 3 & 7: +%d / +%d,¡Historia de un aliado! Diamantes en las fases 3 y 7: +%d / +%d,História de um aliado! Diamantes nas fases 3 e 7: +%d / +%d,Kisah teman! Berlian di tahap 3 & 7: +%d / +%d,동료의 스토리! 스테이지 3·7 다이아 +%d / +%d,夥伴的故事！第3、7關鑽石 +%d / +%d,伙伴的故事！第3、7关钻石 +%d / +%d,เรื่องราวของเพื่อน! เพชรด่าน 3 และ 7: +%d / +%d,Histoire d'un allié ! Diamants aux niveaux 3 et 7 : +%d / +%d,Geschichte eines Freundes! Diamanten in Stufe 3 & 7: +%d / +%d,История друга! Алмазы на этапах 3 и 7: +%d / +%d,Bir dostun hikâyesi! 3. ve 7. aşamada elmas: +%d / +%d
@@ -1120,6 +1134,8 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,使用中,,,In use,En uso,Em uso,Dipakai,사용 중,使用中,使用中,กำลังใช้,Utilisé,In Benutzung,Используется,Kullanımda
 ,停電の町,,,The Blackout Town,,,,,,,,,,,
 ,先に「%s」でこのステージをクリアしよう,,,Clear this stage on %s first,Primero supera esta fase en %s,Primeiro vença esta fase no %s,Selesaikan stage ini di %s dulu,먼저 %s에서 이 스테이지를 클리어하자,先在「%s」通過這關吧,先在「%s」通过这关吧,ผ่านด่านนี้ในระดับ %s ก่อน,Termine d'abord ce niveau en %s,Schaffe diese Stufe zuerst auf %s,Сначала пройди этап на уровне: %s,Önce bu bölümü %s modunda geç
+,先週のランキング結果,,,Last week's results,Last week's results,Last week's results,Last week's results,지난주 랭킹 결과,上週排行結果,上周排行结果,ผลอันดับสัปดาห์ที่แล้ว,Last week's results,Last week's results,Итоги прошлой недели,Last week's results
+,先週は %d位！,,,#%d last week!,#%d last week!,#%d last week!,#%d last week!,지난주 %d위!,上週第%d名！,上周第%d名！,สัปดาห์ที่แล้วอันดับ %d!,#%d last week!,#%d last week!,%d место за неделю!,#%d last week!
 ,光が強いほど影もこくなる。,,,"The stronger the light, the darker the shadow.",,,,,,,,,,,
 ,入っている,,,Joined,,,,,,,,,,,
 ,入りなおすと、はじめての人の流れを試せるよ,,,Rejoin to try the beginner flow,Vuelve a entrar para probar el inicio,Entre de novo para testar o início,Masuk lagi untuk mencoba alur pemula,다시 들어오면 초보자 흐름을 시험할 수 있어,重新進入即可體驗新手流程,重新进入即可体验新手流程,เข้าใหม่เพื่อลองโหมดมือใหม่,Reviens pour essayer le parcours débutant,"Tritt neu bei, um den Einstieg zu testen","Перезайди, чтобы пройти путь новичка",Başlangıcı denemek için yeniden gir
@@ -1154,6 +1170,9 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,募集中,,,Recruiting,,,,,,,,,,,
 ,北の空に 光のカーテンがゆれてる！,,,A curtain of light is swaying in the northern sky!,,,,,,,,,,,
 ,北へ行くほど 体が軽いわ。,,,"The farther north I go, the lighter I feel.",,,,,,,,,,,
+,参加ありがとう！,,,Thanks for playing!,Thanks for playing!,Thanks for playing!,Thanks for playing!,참가해 줘서 고마워요!,感謝參加！,感谢参加！,ขอบคุณที่ร่วมเล่น!,Thanks for playing!,Thanks for playing!,Спасибо за участие!,Thanks for playing!
+,参加が%d人より少なかったので、ダイヤは半分,,,"Fewer than %d players joined, so diamonds were halved","Fewer than %d players joined, so diamonds were halved","Fewer than %d players joined, so diamonds were halved","Fewer than %d players joined, so diamonds were halved",참가자가 %d명보다 적어 다이아는 절반,參加不足%d人，鑽石減半,参加不足%d人，钻石减半,ผู้เข้าร่วมน้อยกว่า %d คน เพชรจึงเหลือครึ่ง,"Fewer than %d players joined, so diamonds were halved","Fewer than %d players joined, so diamonds were halved","Участников меньше %d, алмазов вдвое меньше","Fewer than %d players joined, so diamonds were halved"
+,参加賞ゲット確定！,,,Participation reward secured!,Participation reward secured!,Participation reward secured!,Participation reward secured!,참가상 확정!,確定獲得參加獎！,确定获得参与奖！,ได้รางวัลร่วมสนุกแน่นอน!,Participation reward secured!,Participation reward secured!,Награда за участие твоя!,Participation reward secured!
 ,友だち +25%,,,Friend +25%,Amigo +25%,Amigo +25%,Teman +25%,친구 +25%,好友 +25%,好友 +25%,เพื่อน +25%,Ami +25%,Freund +25%,Друг +25%,Arkadaş +25%
 ,友だちがほしいか？ 戻れば いくらでも作ってやるぞ。,,,You want friends? Come back and I'll make you as many as you like.,,,,,,,,,,,
 ,友だちなど いらない。影は いつも一人だ。,,,I don't need friends. A shadow is always alone.,,,,,,,,,,,
@@ -1177,6 +1196,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,回転クロー,,,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw,Spinning Claw
 ,図鑑,,,Collection,Colección,Coleção,Koleksi,도감,圖鑑,图鉴,สมุดภาพ,Collection,Sammlung,Коллекция,Koleksiyon
 ,図鑑  %d / %d,,,Collection  %d / %d,Colección  %d / %d,Coleção  %d / %d,Koleksi  %d / %d,도감  %d / %d,圖鑑  %d / %d,图鉴  %d / %d,สมุดภาพ  %d / %d,Collection  %d / %d,Sammlung  %d / %d,Коллекция  %d / %d,Koleksiyon  %d / %d
+,圏外,,,Unranked,Unranked,Unranked,Unranked,순위 밖,榜外,榜外,นอกอันดับ,Unranked,Unranked,Вне топа,Unranked
 ,土日は、試合・レイド・スライムのコインが2倍！,,,"On weekends, matches, raids and slime rush give 2x coins!","¡Los fines de semana, combates, raids y slimes dan el doble de monedas!","Nos fins de semana, partidas, raides e slimes dão o dobro de moedas!","Di akhir pekan, koin dari match, raid, dan slime jadi 2x!",주말에는 시합・레이드・슬라임 코인이 2배!,週末的對戰、突襲、史萊姆金幣都是2倍！,周末的对战、突袭、史莱姆金币都是2倍！,เสาร์อาทิตย์ รับเหรียญ x2 จากการแข่ง เรด และสไลม์!,"Le week-end, matchs, raids et slimes donnent 2x plus de pièces !","Am Wochenende geben Kämpfe, Raids und Slimes doppelte Münzen!","В выходные матчи, рейды и слаймы дают вдвое больше монет!","Hafta sonu maçlar, baskınlar ve slime'lar 2 kat para verir!"
 ,地われ,,,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack
 ,地下の通路,,,Underground Passage,,,,,,,,,,,
@@ -1553,6 +1573,8 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,紫電の雷神,,,Violet Thunder God,Dios del Trueno Violeta,Deus do Trovão Violeta,Dewa Petir Ungu,자전의 뇌신,紫電雷神,紫电雷神,เทพสายฟ้าสีม่วง,Dieu du Tonnerre Violet,Violetter Donnergott,Бог Фиолетовых Молний,Mor Şimşek Tanrısı
 ,紺と銅の鎧に、胸の砂時計と砕けた石の輪。奥義で巨大な皇帝が針を振り下ろす,,,"Navy and copper armor with an hourglass on the chest and a shattered stone ring. In the ultimate, a giant emperor swings down a clock hand","Armadura azul y cobre con un reloj de arena en el pecho y un anillo de piedra roto. En la definitiva, un emperador gigante descarga una aguja","Armadura azul e cobre com uma ampulheta no peito e um anel de pedra quebrado. Na suprema, um imperador gigante desce um ponteiro","Zirah biru tua dan tembaga dengan jam pasir di dada dan cincin batu yang hancur. Pada jurus pamungkas, kaisar raksasa mengayunkan jarum jam",남색과 구리색 갑옷에 가슴의 모래시계와 부서진 돌 고리. 오의에서 거대한 황제가 시곗바늘을 내려친다,深藍與銅色鎧甲，胸前沙漏與碎裂的石環。奧義時巨大皇帝揮下指針,深蓝与铜色铠甲，胸前沙漏与碎裂的石环。奥义时巨大皇帝挥下指针,เกราะน้ำเงินทองแดงพร้อมนาฬิกาทรายที่อกและวงหินแตก ท่าไม้ตายมีจักรพรรดิยักษ์ฟาดเข็มนาฬิกาลงมา,"Armure bleu nuit et cuivre, sablier sur la poitrine et anneau de pierre brisé. En ultime, un empereur géant abat une aiguille",Dunkelblau-kupferne Rüstung mit Sanduhr auf der Brust und zerbrochenem Steinring. In der Ulti schlägt ein riesiger Kaiser mit einem Uhrzeiger zu,Сине-медный доспех с песочными часами на груди и расколотым каменным кольцом. В ульте гигантский император обрушивает стрелку,Göğsünde kum saati ve kırık taş halkası olan lacivert-bakır zırh. Ultide dev bir imparator akrebi indirir
 ,終わりだ、ヌル。影の力、見せてやる。,,,"It's over, Null. I'll show you the power of shadow.",,,,,,,,,,,
+,終了まで %d日,,,Ends in %d days,Ends in %d days,Ends in %d days,Ends in %d days,종료까지 %d일,%d天後結束,%d天后结束,เหลือ %d วัน,Ends in %d days,Ends in %d days,Осталось дней: %d,Ends in %d days
+,終了まで %d時間,,,Ends in %d hours,Ends in %d hours,Ends in %d hours,Ends in %d hours,종료까지 %d시간,%d小時後結束,%d小时后结束,เหลือ %d ชั่วโมง,Ends in %d hours,Ends in %d hours,Осталось часов: %d,Ends in %d hours
 ,緑の約束,,,A Green Promise,,,,,,,,,,,
 ,練習メニュー,,,Practice Menu,Menú de práctica,Menu de treino,Menu Latihan,연습 메뉴,練習選單,练习菜单,เมนูฝึก,Menu d'entraînement,Übungsmenü,Меню тренировки,Antrenman Menüsü
 ,練習中,,,Practicing,Practicando,Treinando,Berlatih,연습 중,練習中,练习中,กำลังฝึก,S'entraîne,Übt,Тренируется,Antrenmanda

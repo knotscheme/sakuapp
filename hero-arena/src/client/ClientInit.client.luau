@@ -1168,6 +1168,15 @@ net:on("MyRoom", function(info: any)
 	ui:setMyRoom(info)
 end)
 
+net:on("WeekResult", function(r: any)
+	ui.week:push(r)
+end)
+task.spawn(function()
+	while true do
+		task.wait(1)
+		ui.week:tick()
+	end
+end)
 net:on("Results", function(info: any)
 	ctx.fx:playBgm("results")
 	if typeof(info) == "table" and typeof(info.story) == "table" then
@@ -1268,7 +1277,15 @@ local function markSelf(char: Model)
 	task.spawn(function()
 		while bb.Parent do
 			local k = math.sin(os.clock() * 5)
-			bb.StudsOffset = Vector3.new(0, 3.6 + k * 0.25, 0)
+			-- 管理者・王冠の しるしが あれば その 上に
+			local y = 3.6
+			for _, n in { "HA_Admin", "HA_Crown" } do
+				local g = head:FindFirstChild(n) :: any
+				if g then
+					y = math.max(y, g.StudsOffsetWorldSpace.Y + 1.5)
+				end
+			end
+			bb.StudsOffset = Vector3.new(0, y + k * 0.25, 0)
 			task.wait()
 		end
 	end)

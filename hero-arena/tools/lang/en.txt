@@ -1595,3 +1595,25 @@ Lv.%dでもらえるよ || You get this at Lv.%d
 イベントの見た目を元に戻しました || Event preview is off
 ドラッグでカメラ回転、2本指でズーム、2回タップで元に戻る || Drag to turn the camera, pinch to zoom, double-tap to reset
 ホイールでズーム、ホイールを押しながら動かすとカメラ回転 || Mouse wheel to zoom, hold the wheel and move to turn the camera
+今週 || This week
+今シーズン || This season
+今週の順位 || Your rank this week
+%d位 || #%d
+%d〜%d位 || #%d-%d
+%d試合で参加賞 || Play %d matches
+他の人との対戦で増えたBPの合計（NPC戦は0） || BP gained against other players (NPC matches: 0)
+圏外 || Unranked
+まだ順位なし || No rank yet
+あと%d試合で参加賞 || %d more matches for the reward
+参加賞ゲット確定！ || Participation reward secured!
+終了まで %d日 || Ends in %d days
+終了まで %d時間 || Ends in %d hours
+今 %d人が参加中。ダイヤは満額！ || %d players joined. Full diamond prizes!
+今 %d人が参加中（%d人より少ないとダイヤ半分） || %d joined (half diamonds if under %d)
+先週のランキング結果 || Last week's results
+先週は %d位！ || #%d last week!
+参加ありがとう！ || Thanks for playing!
+%d BP ・ %d試合 || %d BP - %d matches
+1週間、名前の上に王冠が付くよ！ || You wear a crown above your name for a week!
+参加が%d人より少なかったので、ダイヤは半分 || Fewer than %d players joined, so diamonds were halved
+今週も上位を目指そう！ || Aim for the top again this week!

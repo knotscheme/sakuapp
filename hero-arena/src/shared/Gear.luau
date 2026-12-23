@@ -170,7 +170,7 @@ function Gear.clear(char: Instance)
 	end
 	local head = char:FindFirstChild("Head")
 	if head then
-		for _, n in { "HA_Title", "HA_Vip" } do
+		for _, n in { "HA_Title", "HA_Vip", "HA_Crown", "HA_Admin" } do
 			local t = head:FindFirstChild(n)
 			if t then
 				t:Destroy()
@@ -250,6 +250,66 @@ function Gear.apply(char: Model, look: { [string]: string })
 		t.Text = (look.badge and "◆ " or "") .. (look.title and ("【" .. look.title .. "】") or "ラボ メンバー")
 		t.Parent = bb
 		bb.Parent = head
+	end
+	-- 頭の 上に つむ しるし：称号の 上に、管理者 → 週間 1位の 王冠
+	local up = (look.title or look.badge) and 4.2 or 3
+	local function tag(name: string, w: number, h: number): BillboardGui
+		local bb = Instance.new("BillboardGui")
+		bb.Name = name
+		bb.Size = UDim2.new(w, 0, h, 0)
+		bb.StudsOffsetWorldSpace = Vector3.new(0, up + h / 2, 0)
+		bb.AlwaysOnTop = false
+		bb.MaxDistance = 90
+		bb.LightInfluence = 0
+		bb.Parent = head
+		up += h + 0.15
+		return bb
+	end
+	if look.admin and head then
+		local bb = tag("HA_Admin", 3, 0.86)
+		local f = Instance.new("Frame")
+		f.Size = UDim2.fromScale(0.94, 0.84)
+		f.AnchorPoint = Vector2.new(0.5, 0.5)
+		f.Position = UDim2.fromScale(0.5, 0.5)
+		f.BackgroundColor3 = Color3.new(1, 1, 1)
+		f.Parent = bb
+		local c = Instance.new("UICorner")
+		c.CornerRadius = UDim.new(0.3, 0)
+		c.Parent = f
+		local st = Instance.new("UIStroke")
+		st.Thickness = 2
+		st.Color = rgb(255, 214, 110)
+		st.Parent = f
+		local g = Instance.new("UIGradient")
+		g.Rotation = 90
+		g.Color = ColorSequence.new(rgb(214, 40, 62), rgb(104, 10, 40))
+		g.Parent = f
+		local ic = Instance.new("ImageLabel")
+		ic.Size = UDim2.fromScale(0.24, 0.84)
+		ic.Position = UDim2.fromScale(0.05, 0.08)
+		ic.BackgroundTransparency = 1
+		ic.ScaleType = Enum.ScaleType.Fit
+		ic.Image = require(script.Parent:WaitForChild("Art")).UI.res.star
+		ic.Parent = f
+		local t = Instance.new("TextLabel")
+		t.Size = UDim2.fromScale(0.64, 0.74)
+		t.Position = UDim2.fromScale(0.3, 0.13)
+		t.BackgroundTransparency = 1
+		t.AutoLocalize = false
+		t.Font = Enum.Font.FredokaOne
+		t.TextScaled = true
+		t.TextColor3 = rgb(255, 240, 205)
+		t.Text = "ADMIN"
+		t.Parent = f
+	end
+	if look.crown and head then
+		local bb = tag("HA_Crown", 1.9, 1.37)
+		local ic = Instance.new("ImageLabel")
+		ic.Size = UDim2.fromScale(1, 1)
+		ic.BackgroundTransparency = 1
+		ic.ScaleType = Enum.ScaleType.Fit
+		ic.Image = require(script.Parent:WaitForChild("Art")).UI.res.crown
+		ic.Parent = bb
 	end
 	-- VIPパス：頭の 右上に 立体の「VIP」ロゴ（上の YOU・称号と かさならない）
 	if look.vip and head then
