@@ -1346,6 +1346,9 @@ KOすると巨大な金棒が落ちてくる || A giant iron club crashes down o
 味方 || Ally
 押すとこのチームへ || Tap to join this team
 そのチームはいっぱいです || That team is full
+%s使い || %s User
+%sの達人 || %s Expert
+%sマスター || %s Master
 受け取り済み || Claimed
 熟練度 || Mastery
 シルバーカラー || Silver Color

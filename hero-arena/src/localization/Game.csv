@@ -22,9 +22,14 @@ Key,Source,Context,Example,en,es,pt,id,ko,zh-tw,zh-cn,th,fr,de,ru,tr
 ,%sが仲間になった！,,,%s joined your team!,¡%s se unió al equipo!,%s entrou no time!,%s bergabung!,%s 합류!,%s成為夥伴了！,%s成为伙伴了！,%s มาเป็นพวกแล้ว!,%s a rejoint l'équipe !,%s ist jetzt im Team!,%s в команде!,%s takıma katıldı!
 ,%sが場外へ…,,,%s fell off the stage…,%s se cayó…,%s caiu…,%s jatuh…,%s 장외로…,%s掉出場外…,%s掉出场外…,%s ตกเวที…,%s est tombé…,%s ist rausgeflogen…,%s вылетел…,%s düştü…
 ,%sが抜けた。NPCが入ったよ,,,%s quit. An NPC took their seat,%s salió. Entró un NPC,%s saiu. Um NPC entrou,%s keluar. NPC masuk,%s 님이 나갔어요. NPC가 들어왔어요,%s退出了，NPC補上了,%s退出了，NPC补上了,%s ออกไป NPC เข้ามาแทน,%s a quitté. Un PNJ le remplace,%s ist raus. Ein NPC springt ein,%s вышел. Вместо него NPC,%s çıktı. Yerine NPC girdi
+,%sの熟練度 +%d,,,%s mastery +%d,Maestría de %s +%d,Maestria de %s +%d,Penguasaan %s +%d,%s 숙련도 +%d,%s熟練度 +%d,%s熟练度 +%d,ความชำนาญ %s +%d,Maîtrise %s +%d,%s-Meisterschaft +%d,Мастерство «%s» +%d,%s ustalığı +%d
+,%sの熟練度が Lv.%d に上がった！,,,%s mastery is now Lv.%d!,¡Maestría de %s: Lv.%d!,Maestria de %s: Lv.%d!,Penguasaan %s naik ke Lv.%d!,%s 숙련도가 Lv.%d로 올랐다!,%s熟練度升到 Lv.%d！,%s熟练度升到 Lv.%d！,ความชำนาญ %s ขึ้นเป็น Lv.%d!,Maîtrise %s : Lv.%d !,%s-Meisterschaft: Lv.%d!,Мастерство «%s»: Lv.%d!,%s ustalığı Lv.%d oldu!
 ,%sの進化アバター,,,Evolved avatar for %s,Avatar evolucionado de %s,Avatar evoluído de %s,Avatar evolusi %s,%s의 진화 아바타,%s的進化外觀,%s的进化外观,อวตารวิวัฒน์ของ %s,Avatar évolué de %s,Entwickelter Avatar für %s,Эволюция: %s,%s evrim avatarı
+,%sの達人,,,%s Expert,Experto en %s,Especialista em %s,Ahli %s,%s 달인,%s達人,%s达人,ผู้เชี่ยวชาญ %s,Expert %s,%s-Experte,Эксперт: %s,%s Uzmanı
 ,%sを仲間にすると使えます,,,Usable once %s joins you,Se usa cuando %s se una,Usável quando %s entrar no time,Bisa dipakai setelah %s bergabung,%s을(를) 동료로 만들면 사용 가능,%s加入後即可使用,%s加入后即可使用,ใช้ได้เมื่อ %s เข้าร่วม,Utilisable quand %s te rejoint,"Nutzbar, sobald %s dabei ist","Доступно, когда %s присоединится",%s katılınca kullanılır
 ,%sを仲間にすると使えます（先に買ってもOK）,,,Usable once %s joins you (you can buy it first),Se usa cuando %s se una (puedes comprarlo antes),Usável quando %s entrar no time (pode comprar antes),Bisa dipakai setelah %s bergabung (boleh beli dulu),%s을(를) 동료로 만들면 사용 가능 (먼저 사도 OK),%s加入後即可使用（可先購買）,%s加入后即可使用（可先购买）,ใช้ได้เมื่อ %s เข้าร่วม (ซื้อก่อนได้),Utilisable quand %s te rejoint (achat possible avant),"Nutzbar, sobald %s dabei ist (Kauf vorher möglich)","Доступно, когда %s присоединится (можно купить заранее)",%s katılınca kullanılır (önceden alabilirsin)
+,%sマスター,,,%s Master,Maestro de %s,Mestre de %s,Master %s,%s 마스터,%s大師,%s大师,ปรมาจารย์ %s,Maître %s,%s-Meister,Мастер: %s,%s Ustası
+,%s使い,,,%s User,Usuario de %s,Usuário de %s,Pengguna %s,%s 사용자,%s使者,%s使者,ผู้ใช้ %s,Adepte %s,%s-Kämpfer,Боец: %s,%s Kullanıcısı
 ,%s兵,,,%s Trooper,Soldado %s,Soldado %s,Prajurit %s,%s 병사,%s兵,%s兵,ทหาร %s,Soldat %s,%s-Soldat,Солдат %s,%s Askeri
 ,%が高いほど、遠くまでふっとぶ,,,"The higher the %, the farther they fly",,,,,,,,,,,
 ,%が高いほど遠くへふっとぶ,,,"The higher the %, the farther they fly",,,,,,,,,,,
@@ -215,9 +220,48 @@ Boş"
 ,★5ガチャで出る！ ▶,,,From the ★5 gacha! ▶,,,,,,,,,,,
 ,★5キャラの特別ストーリー！ ステージ3と7で ダイヤ +%d / +%d,,,Special ★5 story! Diamonds at Stages 3 & 7: +%d / +%d,¡Historia especial ★5! Diamantes en las fases 3 y 7: +%d / +%d,História especial ★5! Diamantes nas fases 3 e 7: +%d / +%d,Cerita khusus ★5! Berlian di tahap 3 & 7: +%d / +%d,★5 캐릭터 특별 스토리! 스테이지 3·7 다이아 +%d / +%d,★5角色特別故事！第3、7關鑽石 +%d / +%d,★5角色特别故事！第3、7关钻石 +%d / +%d,เนื้อเรื่องพิเศษ ★5! เพชรด่าน 3 และ 7: +%d / +%d,Histoire spéciale ★5 ! Diamants aux niveaux 3 et 7 : +%d / +%d,★5-Spezialgeschichte! Diamanten in Stufe 3 & 7: +%d / +%d,Особая история ★5! Алмазы на этапах 3 и 7: +%d / +%d,Özel ★5 hikâyesi! 3. ve 7. aşamada elmas: +%d / +%d
 ,「%s」をダイヤ%dで買いますか？,,,"Buy ""%s"" for %d diamonds?","¿Comprar ""%s"" por %d diamantes?","Comprar ""%s"" por %d diamantes?","Beli ""%s"" seharga %d berlian?",「%s」을(를) 다이아 %d개로 구매할까요?,購買「%s」需要%d鑽石，確定嗎？,购买「%s」需要%d钻石，确定吗？,"ซื้อ ""%s"" ด้วยเพชร %d เม็ด?",Acheter « %s » pour %d diamants ?,„%s“ für %d Diamanten kaufen?,Купить «%s» за %d алмазов?,"""%s"" %d elmasa alınsın mı?"
+,【アイスの達人】,,,【Ice Expert】,,,,,,,,,,,
+,【アイスマスター】,,,【Ice Master】,,,,,,,,,,,
+,【アイス使い】,,,【Ice User】,,,,,,,,,,,
+,【ウインドの達人】,,,【Wind Expert】,,,,,,,,,,,
+,【ウインドマスター】,,,【Wind Master】,,,,,,,,,,,
+,【ウインド使い】,,,【Wind User】,,,,,,,,,,,
 ,【エース】,,,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】
+,【オニの達人】,,,【Oni Expert】,,,,,,,,,,,
+,【オニマスター】,,,【Oni Master】,,,,,,,,,,,
+,【オニ使い】,,,【Oni User】,,,,,,,,,,,
+,【ギャラクシーの達人】,,,【Galaxy Expert】,,,,,,,,,,,
+,【ギャラクシーマスター】,,,【Galaxy Master】,,,,,,,,,,,
+,【ギャラクシー使い】,,,【Galaxy User】,,,,,,,,,,,
+,【クロノの達人】,,,【Chrono Expert】,,,,,,,,,,,
+,【クロノマスター】,,,【Chrono Master】,,,,,,,,,,,
+,【クロノ使い】,,,【Chrono User】,,,,,,,,,,,
+,【シャドウの達人】,,,【Shadow Expert】,,,,,,,,,,,
+,【シャドウマスター】,,,【Shadow Master】,,,,,,,,,,,
+,【シャドウ使い】,,,【Shadow User】,,,,,,,,,,,
+,【スライムの達人】,,,【Slime Expert】,,,,,,,,,,,
+,【スライムマスター】,,,【Slime Master】,,,,,,,,,,,
+,【スライム使い】,,,【Slime User】,,,,,,,,,,,
+,【ビーストの達人】,,,【Beast Expert】,,,,,,,,,,,
+,【ビーストマスター】,,,【Beast Master】,,,,,,,,,,,
+,【ビースト使い】,,,【Beast User】,,,,,,,,,,,
+,【フレイムの達人】,,,【Flame Expert】,,,,,,,,,,,
+,【フレイムマスター】,,,【Flame Master】,,,,,,,,,,,
+,【フレイム使い】,,,【Flame User】,,,,,,,,,,,
+,【プラントの達人】,,,【Plant Expert】,,,,,,,,,,,
+,【プラントマスター】,,,【Plant Master】,,,,,,,,,,,
+,【プラント使い】,,,【Plant User】,,,,,,,,,,,
+,【ボルトの達人】,,,【Volt Expert】,,,,,,,,,,,
+,【ボルトマスター】,,,【Volt Master】,,,,,,,,,,,
+,【ボルト使い】,,,【Volt User】,,,,,,,,,,,
+,【マグネットの達人】,,,【Magnet Expert】,,,,,,,,,,,
+,【マグネットマスター】,,,【Magnet Master】,,,,,,,,,,,
+,【マグネット使い】,,,【Magnet User】,,,,,,,,,,,
 ,【ラッキー】,,,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】
 ,【ラボの王】,,,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】,【Lab King】
+,【ロックの達人】,,,【Rock Expert】,,,,,,,,,,,
+,【ロックマスター】,,,【Rock Master】,,,,,,,,,,,
+,【ロック使い】,,,【Rock User】,,,,,,,,,,,
 ,あちち！ のびて よけちゃえ～！,,,"Hot, hot! I'll stretch out of the way!",,,,,,,,,,,
 ,あと %d BP で%s,,,%d BP to %s,%d BP para %s,%d BP para %s,%d BP lagi ke %s,%d BP 더 모으면 %s,再%d BP升到%s,再%d BP升到%s,อีก %d BP ถึง %s,%d BP avant %s,Noch %d BP bis %s,Ещё %d BP до ранга %s,%d BP sonra %s
 ,あと1人必要だよ（NPCでうめるなら1人でもOK）,,,Need 1 more player (or fill with NPCs to play solo),,,,,,,,,,,
@@ -360,7 +404,7 @@ Lobiye dönersin"
 ,ちょっと待ってね,,,Hold on a moment,,,,,,,,,,,
 ,つかまらないよ～。ぼく、のびるもん！,,,Can't catch me! I'm stretchy!,,,,,,,,,,,
 ,つき,,,Thrust,Estocada,Estocada,Tusukan,찌르기,突刺,突刺,แทง,Estoc,Stoß,Выпад,Hamle
-,つける,,,Equip,Equipar,Equipar,Pakai,장착,裝備,装备,สวมใส่,Équiper,Anlegen,Надеть,Kuşan
+,つける,,,Equip,Equipar,Equipar,Pakai,장착,裝備,装备,สวมใส่,Équiper,Anlegen,Надеть,Tak
 ,つづける,,,Keep playing,Seguir jugando,Continuar,Lanjut main,계속하기,繼續,继续,เล่นต่อ,Continuer,Weiterspielen,Продолжить,Devam et
 ,つらら ぎり,,,Icicle Slash,,,,,,,,,,,
 ,つらら つき,,,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab
@@ -394,6 +438,7 @@ Lobiye dönersin"
 ,のびる,,,Stretch,Elástico,Elástico,Elastis,늘어나기,伸縮,伸缩,ยืดหยุ่น,Élastique,Dehnbar,Растяжка,Esnek
 ,のびーる キャッチ,,,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch
 ,はぁ、はぁ…助かった！ おまえ速いな。次は おれと勝負だ！,,,"Huff, huff… You saved me! You're fast. Race me next!",,,,,,,,,,,
+,はずす,,,Remove,Quitar,Remover,Lepas,해제,卸下,卸下,ถอด,Retirer,Ablegen,Снять,Çıkar
 ,ひっかき,,,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch,Scratch
 ,ひとりの影,,,The Lonely Shadow,,,,,,,,,,,
 ,ひのこ,,,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember,Ember
@@ -420,6 +465,7 @@ Lobiye dönersin"
 ,まき戻し計画,,,The Rewind Plan,,,,,,,,,,,
 ,まずは ここ！,,,Start here!,¡Empieza aquí!,Comece aqui!,Mulai di sini!,여기부터!,從這裡開始！,从这里开始！,เริ่มที่นี่!,Commence ici !,Hier starten!,Начните здесь!,Buradan başla!
 ,また明日,,,See you tomorrow,Hasta mañana,Até amanhã,Sampai besok,내일 또 만나요,明天見,明天见,แล้วเจอกันพรุ่งนี้,À demain,Bis morgen,До завтра,Yarın görüşürüz
+,まだ,,,Locked,Bloqueado,Bloqueado,Terkunci,잠김,未解鎖,未解锁,ยังไม่ปลดล็อก,Verrouillé,Gesperrt,Закрыто,Kilitli
 ,まだだれもいないよ。1位を目指そう！,,,No one yet. Go for #1!,,,,,,,,,,,
 ,まだ今日の報酬が残っているよ,,,You still have rewarded runs today,Aún te quedan premios hoy,Você ainda tem prêmios hoje,Hadiah hari ini masih ada,오늘 보상이 아직 남아 있어요,今天的獎勵次數還有剩,今天的奖励次数还有剩,วันนี้ยังมีรางวัลเหลืออยู่,Il te reste des récompenses aujourd'hui,Du hast heute noch Belohnungen übrig,На сегодня ещё есть награды,Bugün hâlâ ödül hakkın var
 ,まだ使えない,,,Locked,,,,,,,,,,,
@@ -471,6 +517,9 @@ Lobiye dönersin"
 ,アイス「…あたたかい花。こおらせるのは もったいないわね」,,,"Ice: ""…Such a warm flower. It would be a waste to freeze it.""",,,,,,,,,,,
 ,アイス「星が好きな人に悪い人はいないわね。道をあけるわ」,,,"Ice: ""No one who loves stars can be bad. I'll let you through.""",,,,,,,,,,,
 ,アイス「熱い人ね…きらいじゃないわ。わたしも手を貸す」,,,"Ice: ""You're a hot-blooded one… I don't mind. I'll help you too.""",,,,,,,,,,,
+,アイスの達人,,,Ice Expert,,,,,,,,,,,
+,アイスマスター,,,Ice Master,,,,,,,,,,,
+,アイス使い,,,Ice User,,,,,,,,,,,
 ,アイス兵,,,Ice Trooper,,,,,,,,,,,
 ,アイス編,,,Ice Chapter,,,,,,,,,,,
 ,アストラル,,,Astral,Astral,Astral,Astral,Astral,Astral,Astral,Astral,Astral,Astral,Astral,Astral
@@ -484,8 +533,11 @@ Lobiye dönersin"
 ,ウインド「…静かな風が戻った。ありがとう。わたしも仲間よ」,,,"Wind: ""…The calm breeze is back. Thank you. I'm on your team now.""",,,,,,,,,,,
 ,ウインド「オーロラなら北の空よ。追い風をあげる」,,,"Wind: ""The aurora is in the northern sky. I'll give you a tailwind.""",,,,,,,,,,,
 ,ウインド「見つけてくれたのね…。ありがとう。友だちになりましょう」,,,"Wind: ""You found me… Thank you. Let's be friends.""",,,,,,,,,,,
+,ウインドの達人,,,Wind Expert,,,,,,,,,,,
 ,ウインドは雲の中だ。この空には だれも入れない。,,,Wind is inside the clouds. No one may enter this sky.,,,,,,,,,,,
 ,ウインドを放せ！ あらしの中心を引きよせる！,,,Let Wind go! I'll pull in the eye of the storm!,,,,,,,,,,,
+,ウインドマスター,,,Wind Master,,,,,,,,,,,
+,ウインド使い,,,Wind User,,,,,,,,,,,
 ,ウインド兵,,,Wind Trooper,Soldado Wind,Soldado Wind,Prajurit Wind,Wind 병사,Wind兵,Wind兵,ทหาร Wind,Soldat Wind,Wind-Soldat,Солдат Wind,Wind Askeri
 ,ウインド編,,,Wind Chapter,,,,,,,,,,,
 ,エア カッター,,,Air Cutter,Air Cutter,Air Cutter,Air Cutter,Air Cutter,Air Cutter,Air Cutter,Air Cutter,Air Cutter,Air Cutter,Air Cutter,Air Cutter
@@ -495,6 +547,9 @@ Lobiye dönersin"
 ,エース,,,Ace,,,,,,,,,,,
 ,オニ,,,Oni,Oni,Oni,Oni,오니,鬼,鬼,โอนิ,Oni,Oni,Они,Oni
 ,オニ「なんだ、いいやつじゃねえか！ 悪いのは時計塔だ。行ってこい！」,,,"Oni: ""Oh, so you're a good one! It's the clock tower you want. Go get 'em!""",,,,,,,,,,,
+,オニの達人,,,Oni Expert,,,,,,,,,,,
+,オニマスター,,,Oni Master,,,,,,,,,,,
+,オニ使い,,,Oni User,,,,,,,,,,,
 ,オニ編,,,Oni Story,,,,,,,,,,,
 ,オレの山で時間を止めたのは おまえか！ 祭りが始められねえ！,,,Are you the one who stopped time on my mountain!? I can't start my festival!,,,,,,,,,,,
 ,オーラ,,,Auras,Auras,Auras,Aura,오라,氣場,气场,ออร่า,Auras,Auren,Ауры,Auralar
@@ -530,7 +585,10 @@ Lobiye dönersin"
 ,ギャラクシー オーラ,,,Galaxy Aura,Galaxy Aura,Galaxy Aura,Galaxy Aura,Galaxy Aura,Galaxy Aura,Galaxy Aura,Galaxy Aura,Galaxy Aura,Galaxy Aura,Galaxy Aura,Galaxy Aura
 ,ギャラクシー「すごい…！ 助けてくれてありがとう。きみがいれば もう こわくない！」,,,"Galaxy: ""Amazing…! Thanks for saving me. With you here, I'm not afraid anymore!""",,,,,,,,,,,
 ,ギャラクシー「助けてくれてありがとう！ 今度は いっしょに星まで飛ぼう」,,,"Galaxy: ""Thanks for saving me! Next time, let's fly to the stars together.""",,,,,,,,,,,
+,ギャラクシーの達人,,,Galaxy Expert,,,,,,,,,,,
 ,ギャラクシーは 星のオリの中だ。ここから先へは飛ばさない。,,,Galaxy is in my cage of stars. You fly no further.,,,,,,,,,,,
+,ギャラクシーマスター,,,Galaxy Master,,,,,,,,,,,
+,ギャラクシー使い,,,Galaxy User,,,,,,,,,,,
 ,ギャラクシー兵,,,Galaxy Trooper,Soldado Galaxy,Soldado Galaxy,Prajurit Galaxy,Galaxy 병사,Galaxy兵,Galaxy兵,ทหาร Galaxy,Soldat Galaxy,Galaxy-Soldat,Солдат Galaxy,Galaxy Askeri
 ,ギャラクシー編,,,Galaxy Chapter,,,,,,,,,,,
 ,クエスト,,,Quests,Misiones,Missões,Misi,퀘스트,任務,任务,เควส,Quêtes,Quests,Задания,Görevler
@@ -549,7 +607,10 @@ Lobiye dönersin"
 ,クロック ダーツ,,,Clock Dart,Clock Dart,Clock Dart,Clock Dart,클록 다트,時鐘飛針,时钟飞针,คล็อกดาร์ต,Clock Dart,Clock Dart,Дротик-стрелка,Clock Dart
 ,クロノ,,,Chrono,Chrono,Chrono,Chrono,크로노,克羅諾,克罗诺,โครโน,Chrono,Chrono,Хроно,Chrono
 ,クロノ「…その勢い、気に入った。糸は氷の滝へ続いている」,,,"Chrono: ""…I like your spirit. The threads lead to the frozen falls.""",,,,,,,,,,,
+,クロノの達人,,,Chrono Expert,,,,,,,,,,,
+,クロノマスター,,,Chrono Master,,,,,,,,,,,
 ,クロノ・ストップ,,,Chrono Stop,Chrono Stop,Chrono Stop,Chrono Stop,크로노 스톱,時間停止,时间停止,โครโนสต็อป,Chrono Stop,Chrono Stop,Хроно-стоп,Chrono Stop
+,クロノ使い,,,Chrono User,,,,,,,,,,,
 ,クロノ編,,,Chrono Story,,,,,,,,,,,
 ,クローアッパー,,,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper,Claw Upper
 ,グラビティ ジャンプ,,,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump,Gravity Jump
@@ -591,6 +652,7 @@ Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,コモン,,,Common,Común,Comum,Umum,커먼,普通,普通,ธรรมดา,Commun,Gewöhnlich,Обычный,Yaygın
 ,コードを入力,,,Enter code,,,,,,,,,,,
 ,ゴールド,,,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold,Gold
+,ゴールドカラー,,,Gold Color,Color oro,Cor ouro,Warna emas,골드 컬러,金色外觀,金色外观,สีทอง,Couleur or,Goldfarbe,Золотой цвет,Altın renk
 ,ゴーン…。ワレハ 時ヲ シバル 鐘。スベテノ時間ハ ココデ止マル。,,,GONG… I AM THE BELL THAT BINDS TIME. ALL TIME STOPS HERE.,,,,,,,,,,,
 ,サイバー,,,Cyber,Cyber,Cyber,Cyber,Cyber,Cyber,Cyber,Cyber,Cyber,Cyber,Cyber,Cyber
 ,サファイア,,,Sapphire,Zafiro,Safira,Safir,사파이어,藍寶石,蓝宝石,แซฟไฟร์,Saphir,Saphir,Сапфир,Safir
@@ -601,11 +663,15 @@ Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,シャドウ ステップ,,,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step,Shadow Step
 ,シャドウ フレイム,,,Shadow Flame,Shadow Flame,Shadow Flame,Shadow Flame,Shadow Flame,Shadow Flame,Shadow Flame,Shadow Flame,Shadow Flame,Shadow Flame,Shadow Flame,Shadow Flame
 ,シャドウ「…いい光だ。ヌルを止めるまで、となりで見ていてやる」,,,"Shadow: ""…Good light. I'll stay by your side until we stop Null.""",,,,,,,,,,,
+,シャドウの達人,,,Shadow Expert,,,,,,,,,,,
+,シャドウマスター,,,Shadow Master,,,,,,,,,,,
+,シャドウ使い,,,Shadow User,,,,,,,,,,,
 ,シャドウ兵,,,Shadow Trooper,Soldado Shadow,Soldado Shadow,Prajurit Shadow,Shadow 병사,Shadow兵,Shadow兵,ทหาร Shadow,Soldat Shadow,Shadow-Soldat,Солдат Shadow,Shadow Askeri
 ,シャドウ編,,,Shadow Chapter,,,,,,,,,,,
 ,ショップ,,,Shop,Tienda,Loja,Toko,상점,商店,商店,ร้านค้า,Boutique,Shop,Магазин,Mağaza
 ,ショップ（見た目だけ）,,,Shop (cosmetic only),Tienda (solo estética),Loja (só visual),Toko (kosmetik saja),상점 (외형 전용),商店（僅外觀）,商店（仅外观）,ร้านค้า (เฉพาะความสวยงาม),Boutique (cosmétique),Shop (nur Optik),Магазин (только внешний вид),Mağaza (sadece görünüm)
 ,シルバー,,,Silver,Plata,Prata,Perak,실버,白銀,白银,ซิลเวอร์,Argent,Silber,Серебро,Gümüş
+,シルバーカラー,,,Silver Color,Color plata,Cor prata,Warna perak,실버 컬러,銀色外觀,银色外观,สีเงิน,Couleur argent,Silberfarbe,Серебряный цвет,Gümüş renk
 ,シーズン %s 終了！ %s の報酬 +%d コイン,,,Season %s ended! %s reward +%d coins,¡Temporada %s terminada! Premio %s +%d monedas,Temporada %s encerrada! Prêmio %s +%d moedas,Musim %s selesai! Hadiah %s +%d koin,시즌 %s 종료! %s 보상 +%d 코인,賽季 %s 結束！%s獎勵 +%d 金幣,赛季 %s 结束！%s奖励 +%d 金币,ซีซัน %s จบแล้ว! รางวัล %s +%d เหรียญ,Saison %s terminée ! Récompense %s +%d pièces,Saison %s beendet! %s-Belohnung +%d Münzen,Сезон %s завершён! Награда «%s» +%d монет,%s sezonu bitti! %s ödülü +%d jeton
 ,シーズン終了まで %d日,,,Season ends in %d days,La temporada termina en %d días,A temporada termina em %d dias,Musim berakhir dalam %d hari,시즌 종료까지 %d일,賽季結束還有%d天,赛季结束还有%d天,ซีซันจบใน %d วัน,Fin de saison dans %d jours,Saison endet in %d Tagen,До конца сезона %d дн.,Sezon %d gün sonra bitiyor
 ,ジェット パック,,,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack,Jetpack
@@ -657,13 +723,16 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,スライム ・ 部屋%d,,,Slime · Room %d,Slime · Sala %d,Slime · Sala %d,Slime · Ruang %d,슬라임 · 방%d,史萊姆・房間%d,史莱姆・房间%d,สไลม์ · ห้อง %d,Slime · Salon %d,Slime · Raum %d,Слаймы · Комната %d,Slime · Oda %d
 ,スライム「やっと外に出られる！ ぼくもいっしょに行く～！」,,,"Slime: ""Finally I can get out! I'm coming with you~!""",,,,,,,,,,,
 ,スライムがにげたぞ！ つかまえろ！,,,The slime escaped! Catch it!,,,,,,,,,,,
+,スライムの達人,,,Slime Expert,,,,,,,,,,,
 ,スライムをたおしてコインを集めよう！,,,Defeat slimes and collect coins!,¡Derrota slimes y junta monedas!,Derrote slimes e junte moedas!,Kalahkan slime dan kumpulkan koin!,슬라임을 쓰러뜨리고 코인을 모으자!,打倒史萊姆收集金幣吧！,打倒史莱姆收集金币吧！,ปราบสไลม์แล้วเก็บเหรียญกัน!,Bats des slimes et ramasse des pièces !,Besiege Schleime und sammle Münzen!,Побеждай слизней и собирай монеты!,"Balçıkları yen, altın topla!"
+,スライムマスター,,,Slime Master,,,,,,,,,,,
 ,スライム・タイダルウェーブ,,,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave,Slime Tidal Wave
 ,スライム・ラッシュ,,,Slime Rush,Slime Rush,Slime Rush,Slime Rush,슬라임 러시,史萊姆衝刺,史莱姆冲刺,สไลม์รัช,Slime Rush,Schleim-Rausch,Слизне-раш,Balçık Hücumu
 ,スライム・ラッシュで遊ぶ,,,Play Slime Rush,Juega Slime Rush,Jogue Slime Rush,Main Slime Rush,슬라임 러시 플레이,遊玩史萊姆突襲,游玩史莱姆突袭,เล่น Slime Rush,Jouer à Slime Rush,Slime Rush spielen,Сыграть в Slime Rush,Slime Rush oyna
 ,スライム・ラッシュの仲間を待っています…,,,Waiting for Slime Rush teammates…,Esperando compañeros para Slime Rush…,Esperando parceiros para o Slime Rush…,Menunggu rekan Slime Rush…,슬라임 러시 동료를 기다리는 중…,等待史萊姆衝刺的隊友…,等待史莱姆冲刺的队友…,กำลังรอเพื่อนสไลม์รัช…,En attente d'alliés pour Slime Rush…,Warte auf Mitspieler für den Schleim-Rausch…,Ждём союзников для Слизне-раша…,Balçık Hücumu için takım bekleniyor…
 ,スライム・ラッシュの部屋,,,Slime Rush rooms,Salas de Slime Rush,Salas de Slime Rush,Ruang Slime Rush,슬라임 러시 방,史萊姆衝刺房間,史莱姆冲刺房间,ห้อง Slime Rush,Salons Slime Rush,Slime-Rush-Räume,Комнаты Slime Rush,Slime Rush odaları
 ,スライム・ラッシュへ！,,,Go Slime Rush!,¡A Slime Rush!,Ir para Slime Rush!,Ayo Slime Rush!,슬라임 러시로!,前往史萊姆衝刺！,前往史莱姆冲刺！,ไปสไลม์รัช!,Go Slime Rush !,Los zum Schleim-Rausch!,В Слизне-раш!,Balçık Hücumuna!
+,スライム使い,,,Slime User,,,,,,,,,,,
 ,スライム兵,,,Slime Trooper,Soldado Slime,Soldado Slime,Prajurit Slime,Slime 병사,Slime兵,Slime兵,ทหาร Slime,Soldat Slime,Slime-Soldat,Солдат Slime,Slime Askeri
 ,スライム編,,,Slime Chapter,,,,,,,,,,,
 ,スロウ ゾーン,,,Slow Zone,Slow Zone,Slow Zone,Slow Zone,슬로 존,遲緩領域,迟缓领域,สโลว์โซน,Slow Zone,Slow Zone,Зона замедления,Slow Zone
@@ -755,7 +824,10 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ビースト「はぁ、はぁ…助かった！ おまえ速いな。次は おれと勝負だ！」,,,"Beast: ""Huff, huff… You saved me! You're fast. Race me next!""",,,,,,,,,,,
 ,ビーストのストーリー3をクリア,,,Clear Beast Story 3,,,,,,,,,,,
 ,ビーストのストーリー7をクリア,,,Clear Beast Story 7,,,,,,,,,,,
+,ビーストの達人,,,Beast Expert,,,,,,,,,,,
+,ビーストマスター,,,Beast Master,,,,,,,,,,,
 ,ビースト・ラッシュ,,,Beast Rush,Beast Rush,Beast Rush,Beast Rush,Beast Rush,Beast Rush,Beast Rush,Beast Rush,Beast Rush,Beast Rush,Beast Rush,Beast Rush
+,ビースト使い,,,Beast User,,,,,,,,,,,
 ,ビースト兵,,,Beast Trooper,Soldado Beast,Soldado Beast,Prajurit Beast,Beast 병사,Beast兵,Beast兵,ทหาร Beast,Soldat Beast,Beast-Soldat,Солдат Beast,Beast Askeri
 ,ビースト編,,,Beast Chapter,,,,,,,,,,,
 ,ファイアボール,,,Fireball,Fireball,Fireball,Fireball,Fireball,Fireball,Fireball,Fireball,Fireball,Fireball,Fireball,Fireball
@@ -771,7 +843,10 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,フレイムのストーリー3をクリア,,,Clear Flame Story 3,,,,,,,,,,,
 ,フレイムのストーリー7をクリア,,,Clear Flame Story 7,,,,,,,,,,,
 ,フレイムの炎で この空をとかしてやる。氷も空も どろどろだ！,,,"I'll melt this sky with Flame's fire. Ice and sky, all to sludge!",,,,,,,,,,,
+,フレイムの達人,,,Flame Expert,,,,,,,,,,,
 ,フレイムバースト,,,Flame Burst,Flame Burst,Flame Burst,Flame Burst,Flame Burst,Flame Burst,Flame Burst,Flame Burst,Flame Burst,Flame Burst,Flame Burst,Flame Burst
+,フレイムマスター,,,Flame Master,,,,,,,,,,,
+,フレイム使い,,,Flame User,,,,,,,,,,,
 ,フレイム兵,,,Flame Trooper,Soldado Flame,Soldado Flame,Prajurit Flame,Flame 병사,Flame兵,Flame兵,ทหาร Flame,Soldat Flame,Flame-Soldat,Солдат Flame,Flame Askeri
 ,フレイム実験体が暴走した！ しずめろ！,,,The Flame subject is out of control! Stop it!,,,,,,,,,,,
 ,フレイム編,,,Flame Chapter,,,,,,,,,,,
@@ -785,6 +860,9 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,プラント,,,Plant,Plant,Plant,Plant,Plant,Plant,Plant,Plant,Plant,Plant,Plant,Plant
 ,プラント「…あなた、悪い人じゃないのね。いっしょに行くわ！」,,,"Plant: ""…You're not a bad person, are you? I'll come with you!""",,,,,,,,,,,
 ,プラント「…あなたも忘れさせられたのね。いっしょに調べましょ」,,,"Plant: ""…They made you forget too. Let's find out together.""",,,,,,,,,,,
+,プラントの達人,,,Plant Expert,,,,,,,,,,,
+,プラントマスター,,,Plant Master,,,,,,,,,,,
+,プラント使い,,,Plant User,,,,,,,,,,,
 ,プラント兵,,,Plant Trooper,Soldado Plant,Soldado Plant,Prajurit Plant,Plant 병사,Plant兵,Plant兵,ทหาร Plant,Soldat Plant,Plant-Soldat,Солдат Plant,Plant Askeri
 ,プラント編,,,Plant Chapter,,,,,,,,,,,
 ,プリズム,,,Prism,Prism,Prism,Prism,Prism,Prism,Prism,Prism,Prism,Prism,Prism,Prism
@@ -807,8 +885,11 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ボルト タックル,,,Volt Tackle,Volt Tackle,Volt Tackle,Volt Tackle,Volt Tackle,Volt Tackle,Volt Tackle,Volt Tackle,Volt Tackle,Volt Tackle,Volt Tackle,Volt Tackle
 ,ボルト「まいった、びくともしないな！ 今度かけっこしようぜ」,,,"Volt: ""You win, you don't even budge! Let's race sometime.""",,,,,,,,,,,
 ,ボルト「助かった！ おまえ、本当に熱いな。おれも仲間に入れてくれ」,,,"Volt: ""Thanks! You're really on fire. Let me join you!""",,,,,,,,,,,
+,ボルトの達人,,,Volt Expert,,,,,,,,,,,
 ,ボルトの電気は わたしがいただいた。次は おまえの炎だ。,,,I took Volt's electricity. Your flame is next.,,,,,,,,,,,
 ,ボルトを返せ！ 炎は雷にも負けない！,,,Give Volt back! Fire won't lose to thunder!,,,,,,,,,,,
+,ボルトマスター,,,Volt Master,,,,,,,,,,,
+,ボルト使い,,,Volt User,,,,,,,,,,,
 ,ボルト兵,,,Volt Trooper,Soldado Volt,Soldado Volt,Prajurit Volt,Volt 병사,Volt兵,Volt兵,ทหาร Volt,Soldat Volt,Volt-Soldat,Солдат Volt,Volt Askeri
 ,ボルト編,,,Volt Chapter,,,,,,,,,,,
 ,ポップ,,,Pop,Pop,Pop,Pop,Pop,Pop,Pop,Pop,Pop,Pop,Pop,Pop
@@ -823,6 +904,9 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,マグネット「助けてくれて ありがとう！ きみがいてくれたら心強いよ」,,,"Magnet: ""Thanks for saving me! I feel safe with you around.""",,,,,,,,,,,
 ,マグネットのストーリー3をクリア,,,Clear Magnet Story 3,,,,,,,,,,,
 ,マグネットのストーリー7をクリア,,,Clear Magnet Story 7,,,,,,,,,,,
+,マグネットの達人,,,Magnet Expert,,,,,,,,,,,
+,マグネットマスター,,,Magnet Master,,,,,,,,,,,
+,マグネット使い,,,Magnet User,,,,,,,,,,,
 ,マグネット実験体、おとなしくケースに戻れ！,,,"Magnet subject, get back in your case!",,,,,,,,,,,
 ,マグネット編,,,Magnet Chapter,,,,,,,,,,,
 ,マグネパンチ,,,Magne Punch,Magne Punch,Magne Punch,Magne Punch,Magne Punch,Magne Punch,Magne Punch,Magne Punch,Magne Punch,Magne Punch,Magne Punch,Magne Punch
@@ -890,8 +974,11 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ロック ハンマー,,,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer,Rock Hammer
 ,ロック「…おもしろいやつだ。友だちか。悪くない」,,,"Rock: ""…You're a funny one. Friends, huh. Not bad.""",,,,,,,,,,,
 ,ロック「…助かった。ヌルの好きにはさせん。力を貸そう」,,,"Rock: ""…You saved me. Null won't have his way. I'll lend you my strength.""",,,,,,,,,,,
+,ロックの達人,,,Rock Expert,,,,,,,,,,,
 ,ロックを返せ！ その門、ぶち破る！,,,Give Rock back! I'll smash that gate!,,,,,,,,,,,
 ,ロックプレス,,,Rock Press,Rock Press,Rock Press,Rock Press,Rock Press,Rock Press,Rock Press,Rock Press,Rock Press,Rock Press,Rock Press,Rock Press
+,ロックマスター,,,Rock Master,,,,,,,,,,,
+,ロック使い,,,Rock User,,,,,,,,,,,
 ,ロック兵,,,Rock Trooper,Soldado Rock,Soldado Rock,Prajurit Rock,Rock 병사,Rock兵,Rock兵,ทหาร Rock,Soldat Rock,Rock-Soldat,Солдат Rock,Rock Askeri
 ,ロック編,,,Rock Chapter,,,,,,,,,,,
 ,ロットウッド,,,Rotwood,Rotwood,Rotwood,Rotwood,Rotwood,Rotwood,Rotwood,Rotwood,Rotwood,Rotwood,Rotwood,Rotwood
@@ -990,6 +1077,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,友だちは 作ってもらうものじゃないよ！,,,Friends aren't something you get made for you!,,,,,,,,,,,
 ,友だちを招待（いっしょに遊ぶとコイン+25%）,,,Invite friends (play together for +25% coins),Invitar amigos (juntos: +25% monedas),Convidar amigos (juntos: +25% moedas),Undang teman (bersama: +25% koin),친구 초대 (함께 하면 코인 +25%),邀請好友（一起玩金幣+25%）,邀请好友（一起玩金币+25%）,ชวนเพื่อน (เล่นด้วยกันเหรียญ +25%),Inviter des amis (ensemble : pièces +25%),Freunde einladen (zusammen: +25% Münzen),Пригласить друзей (вместе: +25% монет),Arkadaş davet et (birlikte: +25% jeton)
 ,反発ブラスト,,,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast,Repel Blast
+,受け取り済み,,,Claimed,Recibido,Recebido,Sudah diambil,받음,已領取,已领取,รับแล้ว,Reçu,Erhalten,Получено,Alındı
 ,同じ向きにすばやく2回で、ダッシュ！,,,Tap the same way twice to dash!,¡Toca 2 veces la misma dirección para correr!,Toque 2 vezes na mesma direção para correr!,Tekan arah sama 2 kali untuk lari cepat!,"같은 방향을 빠르게 2번, 대시!",同方向快按2次衝刺！,同方向快按2次冲刺！,กดทิศเดิมเร็ว ๆ 2 ครั้งเพื่อพุ่ง!,Deux fois la même direction pour foncer !,Zweimal in dieselbe Richtung: Sprint!,Дважды в одну сторону — рывок!,Aynı yöne hızlıca 2 kez: koş!
 ,名前の上に称号が出る,,,Shows a title above your name,,,,,,,,,,,
 ,名前の横にバッジがつく,,,Adds a badge next to your name,,,,,,,,,,,
@@ -1199,6 +1287,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,最速は わたし一人でいい。ビーストは もうつかまえた。,,,Only I may be the fastest. I've already caught Beast.,,,,,,,,,,,
 ,最高 %dヒット ・ %d%%,,,Best: %d hits ・ %d%%,Mejor: %d golpes ・ %d%%,Recorde: %d acertos ・ %d%%,Terbaik: %d hit ・ %d%%,최고 %d히트 ・ %d%%,最高 %d連擊 ・ %d%%,最高 %d连击 ・ %d%%,สูงสุด %d ฮิต ・ %d%%,Record : %d coups ・ %d%%,Rekord: %d Treffer ・ %d%%,Рекорд: %d ударов ・ %d%%,En iyi: %d vuruş ・ %d%%
 ,最高ランク！,,,Top rank!,,,,,,,,,,,
+,最高レベル！,,,Max level!,¡Nivel máximo!,Nível máximo!,Level maksimal!,최고 레벨!,最高等級！,最高等级！,เลเวลสูงสุด!,Niveau max !,Höchststufe!,Макс. уровень!,En yüksek seviye!
 ,月が光をのみこむ。シャドウも もう わたしの影の中だ。,,,The moon swallows the light. Shadow is already inside my darkness.,,,,,,,,,,,
 ,月下の森王,,,Moonlit Forest King,Rey del Bosque Lunar,Rei da Floresta ao Luar,Raja Hutan Rembulan,달빛 숲의 왕,月下森王,月下森王,ราชาแห่งป่าจันทรา,Roi de la Forêt Lunaire,König des Mondwaldes,Король Лунного Леса,Ay Işığı Orman Kralı
 ,月夜の森,,,Moonlit Forest,Bosque a la luz de la luna,Floresta enluarada,Hutan Terang Bulan,달밤의 숲,月夜森林,月夜森林,ป่าคืนจันทร์,Forêt au clair de lune,Mondscheinwald,Лунный лес,Ay Işığı Ormanı
@@ -1217,6 +1306,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,植物の変異。ツタが長くのびて、はなれた相手もつかまえる,,,A plant mutation. Long vines grab rivals even from far away,,,,,,,,,,,
 ,横をはじいて、すぐ攻撃！ 強いスマッシュが出る,,,"Flick sideways, then attack for a strong smash!",Toque lateral y ataca: ¡un smash fuerte!,Toque para o lado e ataque: smash forte!,Sentil ke samping lalu serang: smash kuat!,옆으로 튕기고 바로 공격! 강한 스매시!,快推左右後立刻攻擊！打出強力重擊,快推左右后立刻攻击！打出强力重击,ปัดข้างแล้วโจมตีทันที! ได้สแมชแรง,Coup sec sur le côté puis attaque : gros smash !,"Kurz zur Seite, dann Angriff: starker Smash!",Резко вбок и сразу атака — мощный удар!,"Yana hızlı it, hemen saldır: güçlü smaç!"
 ,次のボスまで,,,Next boss in,,,,,,,,,,,
+,次のレベルまで あと%d,,,%d to next level,Faltan %d para el siguiente nivel,Faltam %d para o próximo nível,%d lagi ke level berikutnya,다음 레벨까지 %d,距離下一級還差 %d,距离下一级还差 %d,อีก %d ถึงเลเวลถัดไป,Encore %d avant le niveau suivant,Noch %d bis zur nächsten Stufe,До следующего уровня: %d,Sonraki seviyeye %d
 ,次の電線は 氷の山の上か。,,,The next line is up on the ice mountain.,,,,,,,,,,,
 ,次へ,,,Next,Siguiente,Próximo,Lanjut,다음,下一步,下一步,ถัดไป,Suivant,Weiter,Далее,İleri
 ,次へ ▶,,,Next ▶,Siguiente ▶,Próximo ▶,Lanjut ▶,다음 ▶,下一步 ▶,下一步 ▶,ถัดไป ▶,Suivant ▶,Weiter ▶,Далее ▶,İleri ▶
@@ -1260,6 +1350,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,無料は また明日,,,Free pull again tomorrow,,,,,,,,,,,
 ,無料は また明日！,,,Next free pull tomorrow!,,,,,,,,,,,
 ,無重力ブロック,,,Zero-G Block,,,,,,,,,,,
+,熟練度,,,Mastery,Maestría,Maestria,Penguasaan,숙련도,熟練度,熟练度,ความชำนาญ,Maîtrise,Meisterschaft,Мастерство,Ustalık
 ,熱い…体が燃えてる！ でも苦しくない！,,,Hot… my body's on fire! But it doesn't hurt!,,,,,,,,,,,
 ,熱い人ね…きらいじゃないわ。わたしも手を貸す,,,You're a hot-blooded one… I don't mind. I'll help you too.,,,,,,,,,,,
 ,熱い道,,,The Hot Road,,,,,,,,,,,
@@ -1362,6 +1453,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,設定,,,Settings,Ajustes,Configurações,Pengaturan,설정,設定,设置,ตั้งค่า,Réglages,Einstellungen,Настройки,Ayarlar
 ,評価は S・A・B（ダメージ・やられた回数）,,,Grades S/A/B (damage and times KO'd),,,,,,,,,,,
 ,試合が終わるまで見ていよう,,,Watch until the match ends,Mira hasta que termine la partida,Assista até a partida acabar,Tonton sampai pertandingan selesai,경기가 끝날 때까지 지켜보자,看到比賽結束吧,看到比赛结束吧,ดูจนกว่าการแข่งจะจบ,Regarde jusqu'à la fin du match,"Schau zu, bis das Match endet",Смотри до конца матча,Maç bitene kadar izle
+,試合で使うほど上がります。強さは変わりません,,,Goes up as you play this type. It never changes your strength,Sube al usar este tipo. No cambia tu fuerza,Sobe ao usar este tipo. Não muda sua força,Naik saat tipe ini dipakai. Kekuatan tidak berubah,경기에서 쓸수록 올라가요. 강함은 변하지 않아요,在對戰中使用就會提升，不影響強度,在对战中使用就会提升，不影响强度,ยิ่งใช้ในแมตช์ยิ่งเพิ่ม ไม่มีผลต่อความแข็งแกร่ง,Augmente en jouant ce type. Ta force ne change pas,"Steigt, wenn du diesen Typ spielst. Deine Stärke bleibt gleich","Растёт, когда ты играешь этим типом. Сила не меняется",Bu tipi oynadıkça artar. Gücün değişmez
 ,試合に出る,,,Play matches,,,,,,,,,,,
 ,試合はもう終わっているよ,,,The match is already over,La partida ya terminó,A partida já acabou,Pertandingan sudah selesai,이미 끝난 경기예요,比賽已經結束了,比赛已经结束了,การแข่งขันจบไปแล้ว,Le match est déjà fini,Das Match ist schon vorbei,Матч уже закончился,Maç zaten bitti
 ,試合をやめる,,,Quit,Salir,Sair,Keluar,나가기,退出,退出,ออก,Quitter,Verlassen,Выйти,Çık

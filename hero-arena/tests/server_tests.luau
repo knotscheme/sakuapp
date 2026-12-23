@@ -1971,6 +1971,7 @@ end
 -- 熟練度
 do
 	local MC = require(Shared.Config.MasteryConfig)
+	local GachaService = require(Services.GachaService)
 	check("mastery table", #MC.Need == 10 and MC.level(0) == 1 and MC.level(60) == 2 and MC.level(99999) == 10 and MC.ratio(30) == 0.5 and MC.ratio(99999) == 1)
 	check("mastery gain", MC.gain(true, 99) == 60 and MC.gain(false, 0) == 20)
 	local p: any = { Coins = 0, Job = "beast", Mastery = MC.migrate(nil), Gacha = GachaService.migrate(nil) }
