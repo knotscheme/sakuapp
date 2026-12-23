@@ -776,7 +776,7 @@ function UI:_buildMenu()
 		new("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8), PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }, help)
 		new("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder }, help)
 		-- 1行ずつ「キーの ふだ ＋ せつめい」
-		local lines = Lang.t("A / D … 移動\nSpace … ジャンプ（空中でもう1回）\nJ / 左クリック … 攻撃（連打で3段）\nA/D をはじいてすぐ J … スマッシュ\nA/D を2回押す … ダッシュ（スタミナ）\nK / 右クリック … 必殺（連打で3段）\nW を押しながら … 上わざ／復帰\nS をちょんと … 足場から下りる\nS 長おし … ガード\nL / Q … 奥義（ゲージMAXで）")
+		local lines = Lang.t("A / D … 移動\nSpace … ジャンプ（空中でもう1回）\nJ / 左クリック … 攻撃（連打で3段）\n横・上・下をはじいてすぐ J … スマッシュ\nS を押しながら J / K … 下段攻撃（転ばせる）\nA/D を2回押す … ダッシュ（スタミナ）\nK / 右クリック … 必殺（連打で3段）\nW を押しながら … 上わざ／復帰\nS をちょんと … 足場から下りる\nS 長おし … ガード\nL / Q … 奥義（ゲージMAXで）")
 		for i, ln in string.split(lines, "\n") do
 			local a, b = string.find(ln, " … ", 1, true)
 			local key = a and string.sub(ln, 1, a - 1) or ""
@@ -2430,9 +2430,11 @@ function UI:_buildTutorial()
 				{ IC.right, "スティックを上にたおして攻撃・必殺 … 上わざ・復帰" },
 			} },
 			{ img = Art.UI.tut.smash, head = "スマッシュ攻撃", rows = {
-				{ IC.right, "スティックを横にピッとはじいて…" },
+				{ IC.right, "スティックを横・上・下にピッとはじいて…" },
 				{ Art.Icon.attack, "すぐ攻撃ボタン！ → スマッシュ" },
 				{ IC.ko, "ふつうの攻撃より強くふっとばす。%が高い相手にトドメ！" },
+				{ IC.right, "スティックを下にたおしたまま攻撃 … しゃがんで足元をねらう" },
+				{ Art.Icon.attack, "攻撃は2回、必殺は1回当てると相手が転ぶ" },
 			} },
 			{ img = Art.UI.tut.dash, head = "ダッシュ", rows = {
 				{ IC.right, "スティックを同じ向きに2回はじくとダッシュ" },
@@ -2475,9 +2477,11 @@ function UI:_buildTutorial()
 				{ IC.right, "W を押しながら攻撃・必殺 … 上わざ・復帰" },
 			} },
 			{ img = Art.UI.tut.smash, head = "スマッシュ攻撃", rows = {
-				{ IC.right, "A / D をトンと短く押して…" },
+				{ IC.right, "A / D / W / S をトンと短く押して…" },
 				{ Art.Icon.attack, "すぐ J！ → スマッシュ" },
 				{ IC.ko, "ふつうの攻撃より強くふっとばす。%が高い相手にトドメ！" },
+				{ IC.right, "S を押しながら J / K … しゃがんで足元をねらう" },
+				{ Art.Icon.attack, "攻撃は2回、必殺は1回当てると相手が転ぶ" },
 			} },
 			{ img = Art.UI.tut.dash, head = "ダッシュ", rows = {
 				{ IC.right, "A / D を2回すばやく押すとダッシュ" },
@@ -2534,7 +2538,7 @@ function UI:_buildTutorial()
 	end
 	-- 下：ページの 点 ＋ もどる ＋ つぎへ
 	local dots = new("Frame", { Size = UDim2.fromOffset(200, 18), Position = UDim2.new(0, 30, 1, -40), BackgroundTransparency = 1, ZIndex = 42 }, body)
-	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), VerticalAlignment = Enum.VerticalAlignment.Center }, dots)
+	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), VerticalAlignment = Enum.VerticalAlignment.Center }, dots)
 	local dotUi = {}
 	for k = 1, #pages do
 		local d = new("Frame", { Size = UDim2.fromOffset(14, 14), BackgroundColor3 = rgb(90, 70, 120), ZIndex = 43 }, dots)

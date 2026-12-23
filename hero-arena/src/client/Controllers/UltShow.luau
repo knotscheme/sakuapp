@@ -15,6 +15,7 @@ local MoveFX: any = require(script.Parent:WaitForChild("MoveFX"))
 local _ = require(script.Parent:WaitForChild("RichFX"))
 local _ = require(script.Parent:WaitForChild("ClockFX"))
 require(script.Parent:WaitForChild("OniFX"))
+require(script.Parent:WaitForChild("LowFX"))
 local H, K = MoveFX._h, MoveFX._r
 local part, fade, disc, halo, impactStar, dust, sparks, chunks = H.part, H.fade, H.disc, H.halo, H.impactStar, H.dust, H.sparks, H.chunks
 local V, CN, A = Vector3.new, CFrame.new, CFrame.Angles

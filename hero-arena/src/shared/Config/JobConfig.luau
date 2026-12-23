@@ -26,6 +26,9 @@ export type Move = {
 	Rewind: number?, -- 出した とき すこし まえに いた ところへ もどる（これより 遠ければ もどらない）
 	Hits: number?, -- れんぞくヒット（奥義）：Active の あいだに この回数 あてる。さいごの 1発で 吹っとばす
 	HitDmg: number?, -- れんぞくヒットの 1発ぶんの ダメージ
+	Trip: number?, -- 下段：ころびやすさ（LowMoves）
+	Low: boolean?,
+	Both: boolean?, -- 両がわに 当たる（じぶんから 外へ とばす）
 	Fx: string,
 	T: number?, -- スロー：何倍 ゆっくりか（JobConfig.Slow）
 	Raw: any, -- スローに する まえの わざ
@@ -70,7 +73,7 @@ JobConfig.Styles = {
 	ninja = { Name = "忍び", Color = Color3.fromRGB(130, 60, 200) },
 }
 
-JobConfig.MoveKeys = { "attack", "attack2", "attack3", "side", "up", "special", "special2", "special3", "recover", "ult" }
+JobConfig.MoveKeys = { "attack", "attack2", "attack3", "side", "up", "special", "special2", "special3", "recover", "ult", "low", "low2", "downSm", "upSm" }
 
 -- れんぞく わざ：まえの わざが おわって すぐ（Window 秒いない）に おなじ ボタンで 次の だんへ
 JobConfig.Chain = {
@@ -446,7 +449,10 @@ JobConfig.List = {
 do
 	local GameConfig = require(script.Parent:WaitForChild("GameConfig"))
 	local k = GameConfig.Knockback.DamageScale or 1
+	local LowMoves = require(script.Parent:WaitForChild("LowMoves"))
+	JobConfig.Trip = LowMoves.Trip
 	for _, j in JobConfig.List do
+		LowMoves.add(j.Id, j.Moves)
 		for _, m in j.Moves do
 			m.Damage = math.max(1, math.floor(m.Damage * k + 0.5))
 		end
@@ -609,7 +615,7 @@ local function slowDown(mv: any, k: number, chain: boolean?)
 	end
 end
 for _, j in JobConfig.List do
-	for _, key in { "special", "special2", "special3", "side", "charge", "downSp" } do
+	for _, key in { "special", "special2", "special3", "side", "charge", "downSp", "low2", "downSm", "upSm" } do
 		slowDown(JobConfig.move(j.Id, key), JobConfig.Slow.Strong, JobConfig.Chain.Next[key] ~= nil)
 	end
 	-- 2・3だんめは 半歩 ふみこむ（ゆっくりに なった ぶん とんだ 相手にも とどく）

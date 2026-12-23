@@ -669,6 +669,7 @@ end
 local REAP: { [string]: { number } } = { -- 大きさ, はじめ, おわり, ふとさ
 	attack = { 3.6, 140, -45, 1.1 }, attack2 = { 3.7, -75, 110, 1.1 }, attack3 = { 4.2, 170, -80, 1.4 }, side = { 4.3, 200, -20, 1.3 }, up = { 4.2, -60, 150, 1.4 },
 	special = { 4.4, 170, -30, 1.4 }, charge = { 5, 170, -40, 1.7 }, special3 = { 5, 165, -75, 1.9 }, recover = { 3.6, 0, 340, 1 },
+	upSm = { 4.8, -60, 170, 1.7 },
 }
 
 ------------------------------------------------------------ 入口（FXController から。もう テーマの 中）
@@ -712,7 +713,7 @@ function Evo.swing(m: Model?, job: string, key: string, mv: any, f: number, b: V
 		task.delay(mv.Startup + mv.Active * 0.5, function()
 			local c = center()
 			if job == "beast" then
-				marks(c, 2.2 + hit.R * (mv.Heavy and 1.3 or 0.95), (key == "attack2" and -48 or key == "up" and 80 or 48) * f, mv.Heavy and 0.55 or 0.34)
+				marks(c, 2.2 + hit.R * (mv.Heavy and 1.3 or 0.95), (key == "attack2" and -48 or (key == "up" or key == "upSm") and 80 or string.sub(key, 1, 3) == "low" and 12 or 48) * f, mv.Heavy and 0.55 or 0.34)
 			elseif job == "flame" then
 				blueSparks(c, mv.Heavy and 22 or 11, hit.R)
 				afterfire(c - V(0, 0.6, 0), mv.Heavy and 8 or 4, hit.R * 0.8)

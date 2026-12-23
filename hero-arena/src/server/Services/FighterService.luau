@@ -808,6 +808,31 @@ function FighterService:_hitBoss(att: Fighter, vic: Fighter, mv: any, at: Vector
 	end
 end
 
+-- 下段で ころぶか：ころぶなら たおれて いる 秒。弱は 2回目（％が 高い・走って いる ときは 1回目）、強は かならず
+function FighterService:_trip(vic: Fighter, mv: any, now: number): number?
+	if not mv.Trip then
+		return nil
+	end
+	local va, P = vic :: any, JobConfig.Trip
+	if now < (va.tripSafe or 0) or not self:_nearGround(vic, 4.6) then
+		return nil
+	end
+	local root = self:rootOf(vic)
+	local n = (now - (va.lowT or -99) <= P.Memory and va.lowN or 0) + mv.Trip
+	if vic.pct >= P.Pct or (root and math.abs(root.AssemblyLinearVelocity.X) > P.Run) then
+		n += 1
+	end
+	va.lowN, va.lowT = n, now
+	if n < 2 then
+		return nil
+	end
+	va.lowN = 0
+	local t = P.Time[mv.Trip] or P.Time[1]
+	va.downUntil = now + t
+	va.tripSafe = now + t + P.Safe
+	return t
+end
+
 function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, facing: number, now: number)
 	if (vic :: any).raidBoss then
 		self:_hitBoss(att, vic, mv, at, facing, now)
@@ -907,6 +932,15 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 			stopX = true
 		end
 	end
+	local trip = self:_trip(vic, mv, now)
+	if trip then
+		vel = Vector3.new(facing * 7, 9, 0)
+		speed, stun, stopX = 30, trip, true
+	elseif now < (va.downUntil or 0) and not mv.Rush then
+		-- たおれて いる 相手は すこし とびにくい
+		vel *= JobConfig.Trip.Kb
+		va.downUntil = 0
+	end
 	vic.hitstunUntil = now + stun
 	local slow = mv.Slow
 	if slow then
@@ -940,7 +974,7 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 		end
 		(vic :: any).stopXAt = stopX and (now + stun) or nil
 	elseif self.net then
-		self.net:fire(vic.player, "Launch", { vel = vel, stun = stun, by = att.id, pct = vic.pct, stopX = stopX, slow = slow })
+		self.net:fire(vic.player, "Launch", { vel = vel, stun = stun, by = att.id, pct = vic.pct, stopX = stopX, slow = slow, trip = trip })
 		;(vic :: any).mvTok = ((vic :: any).mvTok or 0) + vel.Magnitude * 2 + 30
 		-- 真下へ 叩きおとした ときは 地面で 止まるので、うごいた 長さは しらべない
 		if root and not spike then
@@ -964,6 +998,7 @@ function FighterService:_hit(att: Fighter, vic: Fighter, mv: any, at: Vector3, f
 			evo = (att :: any).evo or nil,
 			combo = combo >= 2 and combo or nil,
 			slow = slow and stun + slow or nil,
+			trip = trip,
 			dmg = dmg,
 		})
 	end
@@ -1203,7 +1238,13 @@ function FighterService:step(dt: number)
 						local vp = self:posAt(v, now - rewind)
 						if vp and Combat.touches(c, mv.Hit.R + ((v :: any).hurtR or 0), vp) then
 							a.hit[v] = true
-							self:_hit(f, v, useMv, c, a.facing, now)
+							local face = a.facing
+							local at = c
+							if mv.Both then -- 下スマッシュ：じぶんから 外へ
+								face = vp.X >= root.Position.X and 1 or -1
+								at = Vector3.new((c.X + vp.X) / 2, c.Y, c.Z)
+							end
+							self:_hit(f, v, useMv, at, face, now)
 						end
 					end
 				end

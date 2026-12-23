@@ -317,7 +317,12 @@ while true do
 				if not multi then shift += st end
 				Pose.hold(A, st)
 				fx:hit({ pos = c, job = JOB, heavy = mv.Heavy and not rush, fx = mv.Fx, power = pw, dir = dir, evo = EVO }, false)
-				Pose.hurt(V, c.Y - V.HumanoidRootPart.Position.Y, dir, pw, st)
+				if mv.Trip then
+					Pose.trip(V, mv.Trip == 2 and 0.95 or 0.7, st); fx:trip(V, mv.Trip == 2 and 0.95 or 0.7)
+					link = true
+				else
+					Pose.hurt(V, c.Y - V.HumanoidRootPart.Position.Y, dir, pw, st)
+				end
 				vvel = link and Vector3.new(3, 5, 0) or dir * 48
 				if vvel.Y < 0 then vvel = Vector3.new(vvel.X, -vvel.Y * 0.6, 0) end
 			end

@@ -163,12 +163,13 @@ function AvatarUI:_build()
 		self:close()
 	end)
 	-- 下：技を 見る
-	local bar = new("Frame", { Size = UDim2.fromOffset(560, 60), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -18), BackgroundTransparency = 1, ZIndex = 3 }, root)
+	local bar = new("Frame", { Size = UDim2.fromOffset(700, 60), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -18), BackgroundTransparency = 1, ZIndex = 3 }, root)
 	autoScale(bar, 720, 0.42, 1.1)
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 14), SortOrder = Enum.SortOrder.LayoutOrder }, bar)
 	self.moves = {
 		{ "弱攻撃", { "attack", "attack2", "attack3" }, rgb(60, 130, 230) },
-		{ "スマッシュ", { "side" }, rgb(230, 120, 40) },
+		{ "下段攻撃", { "low", "low2" }, rgb(40, 150, 120) },
+		{ "スマッシュ", { "side", "upSm", "downSm" }, rgb(230, 120, 40) },
 		{ "必殺技", { "special", "special2", "special3" }, PURPLE },
 		{ "奥義", { "ult" }, rgb(220, 40, 70) },
 	}
@@ -503,7 +504,7 @@ function AvatarUI:_dress(demo: boolean?)
 		local tk = self.token
 		task.delay(1.6, function()
 			if self.token == tk then
-				self:_perform({ self.moves[1][2], self.moves[3][2] })
+				self:_perform({ self.moves[1][2], self.moves[4][2] })
 			end
 		end)
 	end

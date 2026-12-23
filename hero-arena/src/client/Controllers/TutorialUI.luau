@@ -45,7 +45,8 @@ TutorialUI.Steps = {
 		return fc.airJumps < JobConfig.airJumps(self.ui.ctx.state.job, GameConfig.Move.MaxAirJumps)
 	end },
 	{ id = "attack", text = "人形に攻撃を3回当てよう", keys = { "J", "J", "J" }, touch = { "attack", "attack", "attack" }, count = 3 },
-	{ id = "smash", text = "横をはじいて、すぐ攻撃！ 強いスマッシュが出る", keys = { "A / D", "J" }, touch = { "stick:0", "attack" }, test = used("side") },
+	{ id = "smash", text = "横をはじいて、すぐ攻撃！ 強いスマッシュが出る（上と下もできる）", keys = { "A / D", "J" }, touch = { "stick:0", "attack" }, test = used("side", "upSm", "downSm") },
+	{ id = "low", text = "下を押しながら攻撃！ しゃがんで足元をねらい、2回当てると転ばせる", keys = { "S", "J" }, touch = { "stick:90", "attack" }, test = used("low", "low2") },
 	{ id = "special", text = "必殺技を使ってみよう", keys = { "K" }, touch = { "special" }, test = used("special", "special2", "special3", "charge") },
 	{ id = "recover", text = "上を押しながら必殺！ 落ちそうな時に使う復帰わざ", keys = { "W", "K" }, touch = { "stick:-90", "special" }, test = used("recover") },
 	{ id = "guard", text = "下を長おしして、ガード！", keys = { "S" }, touch = { "stick:90" }, test = hold(0.7, function(fc)
@@ -63,7 +64,7 @@ TutorialUI.Steps = {
 local S = TutorialUI.Steps
 TutorialUI.Fight = { S[1], S[2],
 	{ id = "attack", text = "敵に攻撃を3回当てよう", keys = { "J", "J", "J" }, touch = { "attack", "attack", "attack" }, count = 3 },
-	S[5],
+	S[6],
 	{ id = "ko", text = "敵はもうフラフラ！ 横をはじいて攻撃、場外へふっとばせ！", keys = { "A / D", "J" }, touch = { "stick:0", "attack" }, count = 1 },
 }
 

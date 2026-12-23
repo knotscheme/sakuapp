@@ -6,6 +6,7 @@ local RunService = game:GetService("RunService")
 
 local PoseKeys = require(script.Parent:WaitForChild("PoseKeys"))
 local PoseTypes = require(script.Parent:WaitForChild("PoseTypes"))
+local PoseLow = require(script.Parent:WaitForChild("PoseLow")) -- 下段・上下スマッシュ（PoseTypes に たす）
 local Theme = require(script.Parent:WaitForChild("FxTheme"))
 local CollectionService = game:GetService("CollectionService")
 local Mutation = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Mutation"))
@@ -1576,6 +1577,24 @@ function Pose.hurt(char: Model?, relY: number, dir: Vector3?, power: number, sto
 		r.shudder = true
 	end
 	-- はじけた ところで 止める
+	task.delay(0.03, function()
+		if running[char] == r then
+			Pose.hold(char, stop)
+		end
+	end)
+end
+
+-- 足を はらわれて ころぶ（dur 秒の うちに たおれて、おきる）
+function Pose.trip(char: Model?, dur: number, stop: number)
+	if not char then
+		return
+	end
+	local l = legsOf(char)
+	start(char, PoseLow.trip(l[1] + l[2]), 0.17, math.max(0.12, dur - 0.17 - 0.32), 0.32)
+	local r = running[char]
+	if r then
+		r.shudder = true
+	end
 	task.delay(0.03, function()
 		if running[char] == r then
 			Pose.hold(char, stop)

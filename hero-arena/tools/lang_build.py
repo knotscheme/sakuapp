@@ -33,6 +33,7 @@ def keep_names():
         for s in found:
             if not s.startswith('コイン'):
                 keys.add(s)
+    keys.update(re.findall(r'\b(?:low2?|down|up) = \{ "([^"]+)"', open('src/shared/Config/LowMoves.luau', encoding='utf-8').read()))   # 下段・上下スマッシュ
     for pair in re.findall(r'\bb\("\w+", "([^"]*)", "([^"]*)"', open('src/shared/Config/BossConfig.luau', encoding='utf-8').read()):
         keys.update(pair)   # ストーリーの ボス
     for t in ('エース', 'ラボの王', 'ラッキー'):

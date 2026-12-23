@@ -18,6 +18,7 @@ local player = Players.LocalPlayer
 local MV = GameConfig.Move
 local GUARD = GameConfig.Guard
 
+local FLICK_Z = 0.18 -- 上下を はじいてから この秒までに 攻撃すると スマッシュ
 local FC = {}
 FC.__index = FC
 
@@ -181,6 +182,14 @@ function FC:_readIntent()
 	-- カメラが 横から なので、W/S（Z）は 上下として あつかう
 	self.up = v.Z < -0.5
 	local down = v.Z > 0.5
+	-- 上下の はじき：まんなか から 一気に たおして すぐ こうげき ＝ 上・下スマッシュ
+	local az = math.abs(v.Z)
+	if az < 0.3 then
+		self.lowTZ = now
+	elseif az >= 0.75 and (self.lastAz or 0) < 0.75 and now - (self.lowTZ or 0) < 0.1 and ax < 0.6 then
+		self.flickTZ = now
+	end
+	self.lastAz = az
 	if down and not self.down then
 		self.downT0 = now
 	elseif not down and self.down and now - self.downT0 < GUARD.Hold then
@@ -214,6 +223,14 @@ function FC:press(kind: string)
 		if self.down and inAir then
 			-- 空中で 下＋攻撃 ＝ 下げり
 			key = "down"
+		elseif (self.up or self.down) and not inAir then
+			-- はじいて すぐ ＝ スマッシュ、おしながら ＝ 上攻撃／しゃがんで 下段
+			local flick = os.clock() - (self.flickTZ or 0) < FLICK_Z
+			key = self.up and (flick and "upSm" or "up") or (flick and "downSm" or "low")
+			self.flickTZ = 0
+			if self.down then
+				self.downT0 = 0 -- わざを 出した ときは 足場を おりない
+			end
 		elseif self.up then
 			key = "up"
 		elseif os.clock() - (self.flickT or 0) < 0.25 and self.flickDir then
@@ -231,6 +248,11 @@ function FC:press(kind: string)
 		if self.down and humS and humS.FloorMaterial == Enum.Material.Air then
 			-- 空中で 下＋必殺 ＝ メテオダイブ
 			self:_tryAttack("downSp")
+			return
+		elseif self.down and humS then
+			-- 地上で 下＋必殺 ＝ しゃがんで 大きな 足ばらい
+			self.downT0 = 0
+			self:_tryAttack("low2")
 			return
 		end
 		key = self.up and "recover" or "special"
@@ -443,7 +465,7 @@ function FC:_tryAttack(key: string)
 end
 
 -- 吸いつき：近くの 相手に むかって すっと よる（当たる 間合いで 止まる。すりぬけない）
-local MAGNET_KEYS = { attack = true, attack2 = true, attack3 = true, side = true, special2 = true }
+local MAGNET_KEYS = { low = true, attack = true, attack2 = true, attack3 = true, side = true, special2 = true }
 function FC:_target(range: number, root: BasePart): (BasePart?, number)
 	local list = self.ctx.state.fighters or {}
 	local myId = player.UserId

@@ -700,6 +700,56 @@ do
 	check("all jobs have all moves", okM, whyS)
 end
 
+-- 下段：しゃがみ わざ・ころぶ・上下スマッシュ
+do
+	local JC = JobConfig
+	local okL, whyL = true, ""
+	for _, j in JC.List do
+		local m = j.Moves :: any
+		if not (m.low.Damage < m.attack.Damage and m.low2.Damage < m.special3.Damage and m.low.Trip == 1 and m.low2.Trip == 2 and m.downSm.Both and m.upSm.Hit.Y > 3) then okL, whyL = false, j.Id end
+		if JC.total(m.low2) > 1.25 or m.low2.Recovery > JC.Trip.Time[2] - 0.15 or m.low.Recovery > JC.Trip.Time[1] - 0.15 then okL, whyL = false, j.Id .. " slow" end
+	end
+	check("low moves weaker", okL, whyL)
+	local netL = RR.fake()
+	local fl = FighterService.new({ net = netL, clock = clock, ping = function() return 0 end })
+	local bl = BotService.new({ fighters = fl, folder = folder, clock = clock })
+	local a, b = bl:create("beast"), bl:create("rock")
+	local fa, fb = fl:add(a, "beast", 1, c1, st1), fl:add(b, "rock", 1, c1, st1)
+	fl:respawn(fa, 1); fl:respawn(fb, 2)
+	fa.invulnUntil, fb.invulnUntil = 0, 0
+	local near = true
+	fl._nearGround = function() return near end
+	local low, low2 = JC.move("beast", "low"), JC.move("beast", "low2")
+	local function still() local r = fl:rootOf(fb); if r then r.AssemblyLinearVelocity = Vector3.zero end end
+	T += 5; still()
+	check("low first hit", fl:_trip(fb, low, T) == nil and (fb :: any).lowN == 1)
+	T += 0.5; still()
+	fl:_hit(fa, fb, low, Vector3.new(0, 0, 0), 1, T)
+	local hx = netL:last("HitFx")
+	check("low second hit trips", (fb :: any).downUntil > T and math.abs(fb.hitstunUntil - T - JC.Trip.Time[1]) < 0.01)
+	T += 1; still()
+	check("no trip loop", fl:_trip(fb, low2, T) == nil)
+	T += 3; still()
+	near = false
+	check("no trip in the air", fl:_trip(fb, low2, T) == nil)
+	near = true
+	check("strong low trips", fl:_trip(fb, low2, T) == JC.Trip.Time[2])
+	T += 5; still(); fb.pct = 90
+	check("high pct trips at once", fl:_trip(fb, low, T) == JC.Trip.Time[1])
+	check("other moves never trip", fl:_trip(fb, JC.move("beast", "attack"), T + 9) == nil)
+	-- 下スマッシュ：うしろの 相手は うしろへ とぶ
+	T += 5; fb.pct = 0; fa.facing = 1
+	local ra, rb = fl:rootOf(fa), fl:rootOf(fb)
+	if ra and rb then
+		rb.CFrame = CFrame.new(ra.Position - Vector3.new(2.5, 0, 0)); fb.hist = {}
+		fa.busyUntil, fa.hitstunUntil, fa.lastSeq = 0, 0, 0
+		check("down smash starts", fl:attack(a, "downSm", 1, 1) == true)
+		T += JC.move("beast", "downSm").Startup + 0.05
+		fl:step(1 / 60)
+		check("down smash hits behind", fb.pct > 0 and rb.AssemblyLinearVelocity.X < 0, fb.pct, rb.AssemblyLinearVelocity.X)
+	end
+end
+
 -- エモート・クエスト
 do
 	local netE = RR.fake()

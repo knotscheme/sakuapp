@@ -1067,6 +1067,8 @@ do
 	}, 1.35)
 end
 
+T.stance = STANCE
+T.K, T.mk = K, mk -- PoseLow（下段・上下スマッシュ）が つかう
 T.moves = M
 T.stop = S
 T.contact = C

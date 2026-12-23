@@ -21,6 +21,7 @@ local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfi
 local Snd = require(Shared:WaitForChild("Snd"))
 local MoveFX = require(script.Parent:WaitForChild("MoveFX"))
 local RichFX = require(script.Parent:WaitForChild("RichFX"))
+local LowFX: any = require(script.Parent:WaitForChild("LowFX"))
 local UltShow = require(script.Parent:WaitForChild("UltShow"))
 local Pose = require(script.Parent:WaitForChild("Pose"))
 local RaidFX = require(script.Parent:WaitForChild("RaidFX"))
@@ -484,6 +485,15 @@ end
 -- 時間を おそく された しるし（クロノの わざ）
 function FX:slowMark(model: Model?, dur: number)
 	(MoveFX :: any)._r.slowMark(model, dur)
+end
+
+-- 下段で ころんだ
+function FX:trip(model: Model?, dur: number)
+	LowFX.trip(model, dur)
+	self:play("swing", 1.5, 0.6)
+	task.delay(0.17, function()
+		self:play("punchSwing", 0.6, 0.8)
+	end)
 end
 
 -- 急降下の とちゅうで なぐられた：変身を とく

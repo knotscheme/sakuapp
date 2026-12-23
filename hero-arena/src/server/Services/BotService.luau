@@ -415,8 +415,14 @@ function BotService:_stepOne(bot: Bot, now: number)
 				end
 			end
 			local pct = tf and tf.pct or 0
+			local r = math.random()
 			if dy > 3 then
-				key = "up"
+				key = grounded and pct > 60 and r < 0.4 and "upSm" or "up"
+			elseif tf and now < ((tf :: any).downUntil or 0) then
+				key = "side" -- ころんだ 相手には スマッシュ
+			elseif grounded and r < 0.16 then
+				-- 足もとを ねらう（ガードや 近づきすぎへの 下スマッシュも）
+				key = pct > 70 and adx < 3.5 and r < 0.05 and "downSm" or (r < 0.07 and "low2" or "low")
 			elseif pct > 80 and math.random() < 0.6 then
 				key = "side"
 			else

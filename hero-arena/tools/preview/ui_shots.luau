@@ -470,3 +470,11 @@ ui.admin:say({ n = "Parefy2", m = "今からロビーでダイヤの雨を降ら
 ui:closeAll()
 ui.adminBtn.Visible = true
 ui:open(ui.setWin)
+--@avatarlow
+ui:closeAll()
+rawset(ctx, "cam", {})
+ui.avatar:open("beast")
+--@tutlow
+ui.avatar:close()
+ui.tutWin.Visible = true
+ui.tut.go(4)

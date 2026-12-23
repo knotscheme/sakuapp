@@ -47,6 +47,17 @@ for _, j in JobConfig.List do
 		fx:hit({ pos = Vector3.new(0, 60, 0), job = j.Id, heavy = false, fx = "fireball", power = 30, pct = 88, num = "neon" }, false)
 	end)
 end
+try("trip", function()
+	Pose.trip(rig, 0.9, 0.05)
+	assert(Pose._running[rig], "trip pose")
+	fx:trip(rig, 0.9)
+	for _, j in JobConfig.List do
+		for _, k in JobConfig.MoveKeys do
+			assert(Pose._moves[JobConfig.move(j.Id, k).Fx], "pose " .. j.Id .. k)
+			assert(k == "ult" or MoveFX.RICH[JobConfig.move(j.Id, k).Fx] or k == "special", "fx " .. j.Id .. k)
+		end
+	end
+end)
 -- 急降下：タイプごとの 変身（出る・ついてくる・着地で きえる）
 try("dive transforms", function()
 	-- 前の テストで 全部の わざを いっぺんに 出した ぶんが きえるのを まつ（時間を はかる テストなので）
@@ -442,7 +453,7 @@ if ui then
 		end
 		A:select("beast")
 		if A.model then
-			for _, i in { 1, 2, 3, 4 } do
+			for _, i in { 1, 2, 3, 4, 5 } do
 				A.acting = false
 				A:_perform({ A.moves[i][2] })
 				task.wait(0.3)
@@ -1362,6 +1373,22 @@ if cctx then
 		fc.flickT = os.clock(); fc.flickDir = -1; fc.moveX = 0
 		fc:press("attack")
 		table.insert(got, fc.lastKey .. ":" .. fc.facing)
+		-- 地上の 下・上：はじいて すぐ ＝ スマッシュ、おしながら ＝ 下段・上攻撃
+		local floor2 = Instance.new("Part"); floor2.Anchored = true; floor2.Size = Vector3.new(40, 2, 40); floor2.Parent = workspace
+		local parts0 = fc.parts
+		fc.parts = function(me) local c, _, r = parts0(me); return c, { FloorMaterial = Enum.Material.Plastic, MoveDirection = Vector3.zero } :: any, r end
+		local low = {}
+		for _, q in { { true, false, "attack", 0 }, { true, false, "attack", 1 }, { false, true, "attack", 0 }, { false, true, "attack", 1 }, { false, true, "special", 0 } } do
+			fc.busyUntil = 0; fc.stunUntil = 0; fc.lastEnd = 0; fc.lastKey = nil
+			fc.up, fc.down, fc.moveX = q[1], q[2], 0
+			fc.flickTZ = q[4] == 1 and os.clock() or 0
+			fc:press(q[3])
+			table.insert(low, tostring(fc.lastKey))
+		end
+		fc.up, fc.down = false, false
+		fc.parts = parts0
+		floor2:Destroy()
+		assert(table.concat(low, ",") == "up,upSm,low,downSm,low2", table.concat(low, ","))
 		local okJ = pcall(function() fc:touchJump() end)
 		table.insert(got, tostring(okJ))
 		__LP.Character = old

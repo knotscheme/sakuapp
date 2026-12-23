@@ -102,7 +102,6 @@ KO演出 || KO effect
 ガチャ || Gacha
 ショップ || Shop
 設定 || Settings
-A / D … 移動\nSpace … ジャンプ（空中でもう1回）\nJ / 左クリック … 攻撃（連打で3段）\nA/D をはじいてすぐ J … スマッシュ\nA/D を2回押す … ダッシュ（スタミナ）\nK / 右クリック … 必殺（連打で3段）\nW を押しながら … 上わざ／復帰\nS をちょんと … 足場から下りる\nS 長おし … ガード\nL / Q … 奥義（ゲージMAXで） || A / D … Move\nSpace … Jump (once more in the air)\nJ / Left click … Attack (tap for 3 hits)\nTap A/D then J … Smash\nA/D twice … Dash (uses stamina)\nK / Right click … Special (tap for 3 hits)\nHold W … Up move / recovery\nTap S … Drop through\nHold S … Guard\nL / Q … Ultimate (when the gauge is MAX)
 変異タイプを選ぶ || Choose your mutation
 あなた || You
 奥義  %s || Ultimate  %s
@@ -749,7 +748,6 @@ OKを押すとロビーにもどります || Press OK to go back to the lobby
 必殺 … キャラごとの技（連打で3段） || Special … each mutant's own move (3 steps)
 スティックを上にたおして攻撃・必殺 … 上わざ・復帰 || Stick up + attack/special … up move / recovery
 スマッシュ攻撃 || Smash attack
-スティックを横にピッとはじいて… || Flick the stick sideways…
 すぐ攻撃ボタン！ → スマッシュ || …then hit Attack right away → Smash!
 ふつうの攻撃より強くふっとばす。%が高い相手にトドメ！ || Launches harder than normal attacks. Finish off foes with high %!
 ダッシュ || Dash
@@ -766,7 +764,6 @@ Space … ジャンプ（空中でもう1回） || Space … Jump (once more in 
 J・左クリック … 攻撃（連打で3段） || J / Left click … Attack (3-hit combo)
 K・右クリック … 必殺（連打で3段） || K / Right click … Special (3 steps)
 W を押しながら攻撃・必殺 … 上わざ・復帰 || Hold W + attack/special … up move / recovery
-A / D をトンと短く押して… || Tap A / D quickly…
 すぐ J！ → スマッシュ || …then J right away → Smash!
 A / D を2回すばやく押すとダッシュ || Double-tap A / D to dash
 MAXになったら L / Q で奥義！ || At MAX, press L / Q for your Ultimate!
@@ -1031,7 +1028,6 @@ Dr.ヌルは 氷の中に何かをかくしている… || Dr. Null is hiding so
 左右に歩いてみよう || Walk left and right
 ジャンプ中に、もう1回ジャンプ！ || Jump again in mid-air!
 人形に攻撃を3回当てよう || Hit the dummy 3 times
-横をはじいて、すぐ攻撃！ 強いスマッシュが出る || Flick sideways, then attack for a strong smash!
 必殺技を使ってみよう || Try your special move
 上を押しながら必殺！ 落ちそうな時に使う復帰わざ || Hold up + special! Use it to get back when falling
 下を長おしして、ガード！ || Hold down to guard!
@@ -1582,6 +1578,58 @@ Lv.%dでもらえるよ || You get this at Lv.%d
 入りなおすと、はじめての人の流れを試せるよ || Rejoin to try the beginner flow
 カメラ || Camera
 横 || Side
+足きりクロー || Ankle Claw
+はいずりクロー || Crawling Claw
+左右さき || Twin Rend
+ビーストファング || Beast Fang
+すすキック || Soot Kick
+ほのおの車輪 || Flame Wheel
+フレアリング || Flare Ring
+ファイアドーム || Fire Dome
+マグネタッチ || Magna Touch
+足もとプル || Foot Pull
+N・Sブラスト || N-S Blast
+スクラップ・リフト || Scrap Lift
+ツタばらい || Vine Sweep
+根っこトラップ || Root Trap
+いばらの輪 || Thorn Ring
+大輪の花 || Great Bloom
+すねくだき || Shin Breaker
+地ならし || Ground Leveler
+ダブルクエイク || Double Quake
+岩石アッパー || Rock Uppercut
+つららづき || Icicle Poke
+アイススライド || Ice Slide
+氷の花びら || Ice Petals
+つららタワー || Icicle Tower
+スパークキック || Spark Kick
+いなずまスライド || Lightning Slide
+ほうでん || Discharge
+ライジングサンダー || Rising Thunder
+のびのび足もと || Stretchy Ankle Grab
+ぬるぬるウェーブ || Slimy Wave
+べちゃっと || Splat
+のびのびバンザイ || Stretchy Cheer
+そよかぜキック || Breeze Kick
+つむじ足ばらい || Whirl Sweep
+かまいたち || Wind Sickle
+たつまきキック || Cyclone Kick
+ながれ星・下 || Low Shooting Star
+重力のわな || Gravity Trap
+ツインプラネット || Twin Planets
+スターゲイザー || Stargazer
+かげきり || Shadow Cut
+かげぬけ || Shadow Dash
+十文字ぎり || Cross Slash
+のぼり三日月 || Rising Crescent
+秒針ばらい || Second Hand Sweep
+文字ばんトラップ || Clock Trap
+9時15分 || Quarter Past Nine
+12時の鐘 || Bell of Twelve
+金棒 すねうち || Club Shin Strike
+金棒 なぎはらい || Club Sweep
+鬼の地ひびき || Oni Rumble
+天つき金棒 || Sky Piercer Club
 コイン2倍 || 2x Coins
 土日は、試合・レイド・スライムのコインが2倍！ || On weekends, matches, raids and slime rush give 2x coins!
 お正月イベント || New Year event
@@ -1652,3 +1700,13 @@ Lv.%dでもらえるよ || You get this at Lv.%d
 ロビーにダイヤの雨！ 拾いに行こう || Diamond rain in the lobby! Go grab some
 ロビーのみんなが巨大化！ || Everyone in the lobby is giant!
 今日拾える分は、もう上限だよ。また明日！ || You reached today's limit. See you tomorrow!
+A / D … 移動\nSpace … ジャンプ（空中でもう1回）\nJ / 左クリック … 攻撃（連打で3段）\n横・上・下をはじいてすぐ J … スマッシュ\nS を押しながら J / K … 下段攻撃（転ばせる）\nA/D を2回押す … ダッシュ（スタミナ）\nK / 右クリック … 必殺（連打で3段）\nW を押しながら … 上わざ／復帰\nS をちょんと … 足場から下りる\nS 長おし … ガード\nL / Q … 奥義（ゲージMAXで） || A / D … Move\nSpace … Jump (once more in the air)\nJ / Left click … Attack (tap for 3 hits)\nTap a direction, then J … Smash\nHold S + J / K … Low attack (trips)\nA/D twice … Dash (uses stamina)\nK / Right click … Special (tap for 3 hits)\nHold W … Up move / recovery\nTap S … Drop through\nHold S … Guard\nL / Q … Ultimate (when the gauge is MAX)
+スティックを横・上・下にピッとはじいて… || Flick the stick sideways, up or down…
+横をはじいて、すぐ攻撃！ 強いスマッシュが出る（上と下もできる） || Flick sideways, then attack for a strong smash! (Up and down work too)
+下を押しながら攻撃！ しゃがんで足元をねらい、2回当てると転ばせる || Hold down and attack! Crouch and hit the feet. 2 hits trip your rival
+下段攻撃 || Low attack
+スティックを下にたおしたまま攻撃 … しゃがんで足元をねらう || Hold the stick down + Attack … crouch and hit the feet
+攻撃は2回、必殺は1回当てると相手が転ぶ || 2 attack hits or 1 special hit trips your rival
+ダメージは小さめ。転んだすきにスマッシュを決めよう！ || Low damage. Land a smash while they are down!
+A / D / W / S をトンと短く押して… || Tap A / D / W / S quickly…
+S を押しながら J / K … しゃがんで足元をねらう || Hold S + J / K … crouch and hit the feet

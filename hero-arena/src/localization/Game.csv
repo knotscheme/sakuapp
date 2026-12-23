@@ -71,6 +71,7 @@ Pulls are counted separately for each gacha.","Последняя из x10 — �
 If no ★5 appears in %d pulls, choose any ★5 from that gacha.
 Pulls are counted separately for each gacha."
 ,10連引く,,,Pull x10,Tirar x10,Girar x10,Tarik x10,10연 뽑기,10連抽,10连抽,สุ่ม x10,Tirer x10,x10 ziehen,Крутить x10,x10 çek
+,12時の鐘,,,Bell of Twelve,Bell of Twelve,Bell of Twelve,Bell of Twelve,Bell of Twelve,Bell of Twelve,Bell of Twelve,Bell of Twelve,Bell of Twelve,Bell of Twelve,Bell of Twelve,Bell of Twelve
 ,1位になる,,,Win 1st place,,,,,,,,,,,
 ,1体で %d〜%dコイン（王冠つきは +%d）,,,%d–%d coins each (crowned: +%d),%d–%d monedas cada uno (con corona: +%d),%d–%d moedas cada (com coroa: +%d),%d–%d koin per slime (bermahkota: +%d),한 마리당 %d~%d코인 (왕관: +%d),每隻%d～%d金幣（戴王冠 +%d）,每只%d～%d金币（戴王冠 +%d）,ตัวละ %d–%d เหรียญ (มีมงกุฎ +%d),%d–%d pièces chacun (couronné : +%d),je %d–%d Münzen (mit Krone: +%d),%d–%d монет за каждого (с короной: +%d),Her biri %d–%d altın (taçlı: +%d)
 ,1回引く,,,Pull x1,Tirar x1,Girar x1,Tarik x1,1회 뽑기,抽1次,抽1次,สุ่ม x1,Tirer x1,x1 ziehen,Крутить x1,x1 çek
@@ -89,13 +90,16 @@ Pulls are counted separately for each gacha."
 ,4人まで（足りない分はNPC）,,,Up to 4 (NPCs fill empty seats),Hasta 4 (los NPC llenan),Até 4 (NPCs completam),Hingga 4 (NPC mengisi),최대 4명 (빈자리는 NPC),最多4人（空位由NPC補上）,最多4人（空位由NPC补上）,สูงสุด 4 คน (NPC เติมที่ว่าง),Jusqu'à 4 (des PNJ complètent),Bis zu 4 (NPCs füllen auf),До 4 (пустые места займут NPC),En fazla 4 (boş yerlere NPC)
 ,5日クリアで +%dコイン ＋ %dメダル,,,Clear 5 days: +%d coins + %d medals,5 días: +%d monedas + %d medallas,5 dias: +%d moedas + %d medalhas,5 hari: +%d koin + %d medali,5일 클리어: +%d 코인 + %d 메달,通關5天：+%d金幣＋%d獎章,通关5天：+%d金币＋%d奖章,ผ่าน 5 วัน: +%d เหรียญ + %d เหรียญตรา,5 jours : +%d pièces + %d médailles,5 Tage: +%d Münzen + %d Medaillen,5 дней: +%d монет + %d медалей,5 gün: +%d jeton + %d madalya
 ,8時59分,,,8:59,,,,,,,,,,,
+,9時15分,,,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine,Quarter Past Nine
 ,9時の鐘が鳴った。町の朝が、やっと始まる。,,,The bell strikes nine. The town's morning can finally begin.,,,,,,,,,,,
 ,@%sを管理者にしたよ,,,@%s is now an admin,@%s is now an admin,@%s is now an admin,@%s is now an admin,@%s 님이 관리자가 됐어요,@%s已成為管理員,@%s已成为管理员,@%s เป็นแอดมินแล้ว,@%s is now an admin,@%s is now an admin,@%s теперь админ,@%s is now an admin
 ,@%sを追加,,,Add @%s,Add @%s,Add @%s,Add @%s,@%s 추가,新增@%s,添加@%s,เพิ่ม @%s,Add @%s,Add @%s,Добавить @%s,Add @%s
+,A / D / W / S をトンと短く押して…,,,Tap A / D / W / S quickly…,Toca A / D / W / S rápido…,Toque A / D / W / S rápido…,Ketuk A / D / W / S sebentar…,A / D / W / S를 짧게 톡 누르고…,輕點 A / D / W / S…,轻点 A / D / W / S…,แตะ A / D / W / S สั้นๆ…,Appuie vite sur A / D / W / S…,Tippe kurz A / D / W / S…,Коротко нажми A / D / W / S…,A / D / W / S'ye kısa bas…
 ,"A / D … 移動
 Space … ジャンプ（空中でもう1回）
 J / 左クリック … 攻撃（連打で3段）
-A/D をはじいてすぐ J … スマッシュ
+横・上・下をはじいてすぐ J … スマッシュ
+S を押しながら J / K … 下段攻撃（転ばせる）
 A/D を2回押す … ダッシュ（スタミナ）
 K / 右クリック … 必殺（連打で3段）
 W を押しながら … 上わざ／復帰
@@ -104,13 +108,124 @@ S 長おし … ガード
 L / Q … 奥義（ゲージMAXで）",,,"A / D … Move
 Space … Jump (once more in the air)
 J / Left click … Attack (tap for 3 hits)
-Tap A/D then J … Smash
+Tap a direction, then J … Smash
+Hold S + J / K … Low attack (trips)
 A/D twice … Dash (uses stamina)
 K / Right click … Special (tap for 3 hits)
 Hold W … Up move / recovery
 Tap S … Drop through
 Hold S … Guard
-L / Q … Ultimate (when the gauge is MAX)",,,,,,,,,,,
+L / Q … Ultimate (when the gauge is MAX)","A / D … Move
+Space … Jump (once more in the air)
+J / Left click … Attack (tap for 3 hits)
+Tap a direction, then J … Smash
+Hold S + J / K … Low attack (trips)
+A/D twice … Dash (uses stamina)
+K / Right click … Special (tap for 3 hits)
+Hold W … Up move / recovery
+Tap S … Drop through
+Hold S … Guard
+L / Q … Ultimate (when the gauge is MAX)","A / D … Move
+Space … Jump (once more in the air)
+J / Left click … Attack (tap for 3 hits)
+Tap a direction, then J … Smash
+Hold S + J / K … Low attack (trips)
+A/D twice … Dash (uses stamina)
+K / Right click … Special (tap for 3 hits)
+Hold W … Up move / recovery
+Tap S … Drop through
+Hold S … Guard
+L / Q … Ultimate (when the gauge is MAX)","A / D … Move
+Space … Jump (once more in the air)
+J / Left click … Attack (tap for 3 hits)
+Tap a direction, then J … Smash
+Hold S + J / K … Low attack (trips)
+A/D twice … Dash (uses stamina)
+K / Right click … Special (tap for 3 hits)
+Hold W … Up move / recovery
+Tap S … Drop through
+Hold S … Guard
+L / Q … Ultimate (when the gauge is MAX)","A / D … Move
+Space … Jump (once more in the air)
+J / Left click … Attack (tap for 3 hits)
+Tap a direction, then J … Smash
+Hold S + J / K … Low attack (trips)
+A/D twice … Dash (uses stamina)
+K / Right click … Special (tap for 3 hits)
+Hold W … Up move / recovery
+Tap S … Drop through
+Hold S … Guard
+L / Q … Ultimate (when the gauge is MAX)","A / D … Move
+Space … Jump (once more in the air)
+J / Left click … Attack (tap for 3 hits)
+Tap a direction, then J … Smash
+Hold S + J / K … Low attack (trips)
+A/D twice … Dash (uses stamina)
+K / Right click … Special (tap for 3 hits)
+Hold W … Up move / recovery
+Tap S … Drop through
+Hold S … Guard
+L / Q … Ultimate (when the gauge is MAX)","A / D … Move
+Space … Jump (once more in the air)
+J / Left click … Attack (tap for 3 hits)
+Tap a direction, then J … Smash
+Hold S + J / K … Low attack (trips)
+A/D twice … Dash (uses stamina)
+K / Right click … Special (tap for 3 hits)
+Hold W … Up move / recovery
+Tap S … Drop through
+Hold S … Guard
+L / Q … Ultimate (when the gauge is MAX)","A / D … Move
+Space … Jump (once more in the air)
+J / Left click … Attack (tap for 3 hits)
+Tap a direction, then J … Smash
+Hold S + J / K … Low attack (trips)
+A/D twice … Dash (uses stamina)
+K / Right click … Special (tap for 3 hits)
+Hold W … Up move / recovery
+Tap S … Drop through
+Hold S … Guard
+L / Q … Ultimate (when the gauge is MAX)","A / D … Move
+Space … Jump (once more in the air)
+J / Left click … Attack (tap for 3 hits)
+Tap a direction, then J … Smash
+Hold S + J / K … Low attack (trips)
+A/D twice … Dash (uses stamina)
+K / Right click … Special (tap for 3 hits)
+Hold W … Up move / recovery
+Tap S … Drop through
+Hold S … Guard
+L / Q … Ultimate (when the gauge is MAX)","A / D … Move
+Space … Jump (once more in the air)
+J / Left click … Attack (tap for 3 hits)
+Tap a direction, then J … Smash
+Hold S + J / K … Low attack (trips)
+A/D twice … Dash (uses stamina)
+K / Right click … Special (tap for 3 hits)
+Hold W … Up move / recovery
+Tap S … Drop through
+Hold S … Guard
+L / Q … Ultimate (when the gauge is MAX)","A / D … Move
+Space … Jump (once more in the air)
+J / Left click … Attack (tap for 3 hits)
+Tap a direction, then J … Smash
+Hold S + J / K … Low attack (trips)
+A/D twice … Dash (uses stamina)
+K / Right click … Special (tap for 3 hits)
+Hold W … Up move / recovery
+Tap S … Drop through
+Hold S … Guard
+L / Q … Ultimate (when the gauge is MAX)","A / D … Move
+Space … Jump (once more in the air)
+J / Left click … Attack (tap for 3 hits)
+Tap a direction, then J … Smash
+Hold S + J / K … Low attack (trips)
+A/D twice … Dash (uses stamina)
+K / Right click … Special (tap for 3 hits)
+Hold W … Up move / recovery
+Tap S … Drop through
+Hold S … Guard
+L / Q … Ultimate (when the gauge is MAX)"
 ,A / D … 移動　S … 足場を下りる,,,A / D … Move　S … Drop through platforms,,,,,,,,,,,
 ,A / D … 移動　S 長おし … ガード,,,A / D … Move　Hold S … Guard,,,,,,,,,,,
 ,"A / D … 移動　Space … ジャンプ
@@ -125,7 +240,6 @@ K / Right click … Special (hold to charge)
 Hold W … Up move / recovery
 S … Drop through platforms",,,,,,,,,,,
 ,A / D を2回すばやく押すとダッシュ,,,Double-tap A / D to dash,,,,,,,,,,,
-,A / D をトンと短く押して…,,,Tap A / D quickly…,,,,,,,,,,,
 ,Dr.ヌル,,,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null,Dr. Null
 ,Dr.ヌルさまの命令だ。にがさないぞ！,,,Orders from Dr. Null. You're not getting away!,,,,,,,,,,,
 ,Dr.ヌルは 氷の中に何かをかくしている…,,,Dr. Null is hiding something in the ice…,,,,,,,,,,,
@@ -155,6 +269,7 @@ S … Drop through platforms",,,,,,,,,,,
 ,NPCあり,,,With NPCs,,,,,,,,,,,
 ,NPCでうめる,,,Fill with NPCs,,,,,,,,,,,
 ,No.0め、思い出したか。もう一度ねむらせてやる！,,,So No.0 remembers. I'll put you back to sleep!,,,,,,,,,,,
+,N・Sブラスト,,,N-S Blast,N-S Blast,N-S Blast,N-S Blast,N-S Blast,N-S Blast,N-S Blast,N-S Blast,N-S Blast,N-S Blast,N-S Blast,N-S Blast
 ,OKを押すとロビーにもどります,,,Press OK to go back to the lobby,Pulsa OK para volver al vestíbulo,Toque em OK para voltar ao saguão,Tekan OK untuk kembali ke lobi,OK를 누르면 로비로 돌아가요,按OK回到大廳,按OK回到大厅,กด OK เพื่อกลับล็อบบี้,Appuie sur OK pour revenir au hall,"OK drücken, um zur Lobby zu gehen","Нажми OK, чтобы вернуться в лобби",Lobiye dönmek için OK'a bas
 ,OUT…  %s位,,,OUT…  #%s,FUERA…  #%s,FORA…  #%s,KELUAR…  #%s,탈락…  %s위,出局…  第%s名,出局…  第%s名,ตกรอบ…  อันดับ %s,ÉLIMINÉ…  #%s,RAUS…  Platz %s,ВЫБЫЛ…  #%s,ELENDİN…  %s.
 ,"ROOM %d
@@ -204,6 +319,7 @@ Boş"
 ,ROOM %d を作る,,,Create ROOM %d,Crear SALA %d,Criar SALA %d,Buat ROOM %d,ROOM %d 만들기,建立 ROOM %d,创建 ROOM %d,สร้าง ROOM %d,Créer SALLE %d,RAUM %d erstellen,Создать КОМНАТУ %d,ODA %d kur
 ,ROOM %d を開く,,,Open ROOM %d,Abrir SALA %d,Abrir SALA %d,Buka ROOM %d,ROOM %d 열기,打開 ROOM %d,打开 ROOM %d,เปิด ROOM %d,Ouvrir SALLE %d,RAUM %d öffnen,Открыть КОМНАТУ %d,ODA %d'i aç
 ,S をちょんと押す … 足場をおりる,,,Tap S … drop through platforms,,,,,,,,,,,
+,S を押しながら J / K … しゃがんで足元をねらう,,,Hold S + J / K … crouch and hit the feet,Mantén S + J / K … golpea los pies,Segure S + J / K … mira nos pés,Tahan S + J / K … incar kaki,S를 누르며 J / K … 앉아서 발을 노려요,按住 S＋J / K … 蹲下瞄準腳,按住 S＋J / K … 蹲下瞄准脚,กด S ค้าง + J / K … ก้มตีที่เท้า,Maintiens S + J / K … vise les pieds,S halten + J / K … ziel auf die Füße,Держи S + J / K … удар по ногам,S basılı + J / K … ayaklara vur
 ,S を長おし … ガード（%がふえない）,,,Hold S … Guard (your % won't rise),,,,,,,,,,,
 ,Space … ジャンプ（空中でもう1回）,,,Space … Jump (once more in the air),,,,,,,,,,,
 ,W を押しながら攻撃・必殺 … 上わざ・復帰,,,Hold W + attack/special … up move / recovery,,,,,,,,,,,
@@ -310,7 +426,9 @@ Boş"
 ,いなずまの中から なにかが来る！,,,Something is coming out of the lightning!,,,,,,,,,,,
 ,いなずまの王,,,Lightning King,,,,,,,,,,,
 ,いなずまの発電所,,,The Lightning Plant,,,,,,,,,,,
+,いなずまスライド,,,Lightning Slide,Lightning Slide,Lightning Slide,Lightning Slide,Lightning Slide,Lightning Slide,Lightning Slide,Lightning Slide,Lightning Slide,Lightning Slide,Lightning Slide,Lightning Slide
 ,いばら スピン,,,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin,Thorn Spin
+,いばらの輪,,,Thorn Ring,Thorn Ring,Thorn Ring,Thorn Ring,Thorn Ring,Thorn Ring,Thorn Ring,Thorn Ring,Thorn Ring,Thorn Ring,Thorn Ring,Thorn Ring
 ,いん石なんか おれの岩ではじき返す！,,,I'll knock meteors right back with my rocks!,,,,,,,,,,,
 ,いん石の雨,,,Meteor Shower,,,,,,,,,,,
 ,うるせえ！ 祭りは今夜なんだ。力ずくで通る！,,,Quiet! The festival is tonight. I'm forcing my way through!,,,,,,,,,,,
@@ -329,8 +447,11 @@ Boş"
 ,お正月まで%d日,,,New Year in %d days,Año Nuevo en %d días,Ano Novo em %d dias,Tahun Baru %d hari lagi,새해까지 %d일,距離新年%d天,距离新年%d天,อีก %d วันถึงปีใหม่,Nouvel An dans %d j,Neujahr in %d Tagen,До Нового года: %d дн.,Yeni yıla %d gün
 ,お正月イベント,,,New Year event,Evento de Año Nuevo,Evento de Ano Novo,Event Tahun Baru,새해 이벤트,新年活動,新年活动,กิจกรรมปีใหม่,Événement du Nouvel An,Neujahrs-Event,Новогоднее событие,Yeni Yıl etkinliği
 ,かかってこい,,,Bring it on,,,,,,,,,,,
+,かげきり,,,Shadow Cut,Shadow Cut,Shadow Cut,Shadow Cut,Shadow Cut,Shadow Cut,Shadow Cut,Shadow Cut,Shadow Cut,Shadow Cut,Shadow Cut,Shadow Cut
+,かげぬけ,,,Shadow Dash,Shadow Dash,Shadow Dash,Shadow Dash,Shadow Dash,Shadow Dash,Shadow Dash,Shadow Dash,Shadow Dash,Shadow Dash,Shadow Dash,Shadow Dash
 ,かせいだ合計,,,Total earned,Total ganado,Total ganho,Total didapat,번 합계,累計賺取,累计赚取,รวมที่ได้,Total gagné,Gesamt verdient,Всего заработано,Toplam kazanç
 ,かちあげ,,,Club Uppercut,Club Uppercut,Club Uppercut,Club Uppercut,쳐올리기,上挑擊,上挑击,งัดขึ้นฟ้า,Club Uppercut,Club Uppercut,Подброс палицей,Club Uppercut
+,かまいたち,,,Wind Sickle,Wind Sickle,Wind Sickle,Wind Sickle,Wind Sickle,Wind Sickle,Wind Sickle,Wind Sickle,Wind Sickle,Wind Sickle,Wind Sickle,Wind Sickle
 ,がけの上に 小さな花がさいている。,,,A little flower blooms on the cliff.,,,,,,,,,,,
 ,がけの花,,,The Cliff Flower,,,,,,,,,,,
 ,がんこな岩,,,The Stubborn Rock,,,,,,,,,,,
@@ -416,7 +537,9 @@ Lobiye dönersin"
 ,すぐ遊ぶ ▶,,,PLAY NOW ▶,JUGAR YA ▶,JOGAR JÁ ▶,MAIN SEKARANG ▶,바로 플레이 ▶,立即遊玩 ▶,立即游玩 ▶,เล่นเลย ▶,JOUER ▶,JETZT SPIELEN ▶,ИГРАТЬ ▶,HEMEN OYNA ▶
 ,すごい…！ 助けてくれてありがとう。きみがいれば もう こわくない！,,,"Amazing…! Thanks for saving me. With you here, I'm not afraid anymore!",,,,,,,,,,,
 ,すごい！,,,Awesome!,,,,,,,,,,,
+,すすキック,,,Soot Kick,Soot Kick,Soot Kick,Soot Kick,Soot Kick,Soot Kick,Soot Kick,Soot Kick,Soot Kick,Soot Kick,Soot Kick,Soot Kick
 ,すずしい所で ひと休みしたいなあ。,,,I want to rest somewhere cool.,,,,,,,,,,,
+,すねくだき,,,Shin Breaker,Shin Breaker,Shin Breaker,Shin Breaker,Shin Breaker,Shin Breaker,Shin Breaker,Shin Breaker,Shin Breaker,Shin Breaker,Shin Breaker,Shin Breaker
 ,すべるろうか,,,The Slippery Hallway,,,,,,,,,,,
 ,ずっと奥からゴゴゴ…と音がする。,,,A rumbling sound comes from deep inside…,,,,,,,,,,,
 ,せんぷうげり,,,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick,Whirlwind Kick
@@ -432,8 +555,10 @@ Lobiye dönersin"
 ,その部屋には まだだれもいないよ,,,Nobody is in that room yet,,,,,,,,,,,
 ,その部屋はもう使われているよ,,,That room is already in use,,,,,,,,,,,
 ,その電気は町のものだ。返してもらう！,,,That power belongs to the town. I'm taking it back!,,,,,,,,,,,
+,そよかぜキック,,,Breeze Kick,Breeze Kick,Breeze Kick,Breeze Kick,Breeze Kick,Breeze Kick,Breeze Kick,Breeze Kick,Breeze Kick,Breeze Kick,Breeze Kick,Breeze Kick
 ,そろったら すぐ スタート,,,Starts as soon as the team is set,Empieza en cuanto esté el equipo,Começa assim que a equipe estiver pronta,Mulai begitu tim siap,모이면 바로 시작,人齊就開始,人齐就开始,ครบแล้วเริ่มทันที,Ça commence dès que l'équipe est prête,"Startet, sobald das Team steht","Старт, как только команда соберётся",Takım hazır olunca başlar
 ,たつまきアッパー,,,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper,Tornado Upper
+,たつまきキック,,,Cyclone Kick,Cyclone Kick,Cyclone Kick,Cyclone Kick,Cyclone Kick,Cyclone Kick,Cyclone Kick,Cyclone Kick,Cyclone Kick,Cyclone Kick,Cyclone Kick,Cyclone Kick
 ,ため岩パンチ,,,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch,Charged Rock Punch
 ,だめ！ これはみんなの未来なの！,,,No! This is everyone's future!,,,,,,,,,,,
 ,だれの兵器にもならない。逃げるんだ、この力で！,,,I'm nobody's weapon. I'll break out with this power!,No soy el arma de nadie. ¡Escaparé con este poder!,Não sou arma de ninguém. Vou fugir com este poder!,Aku bukan senjata siapa pun. Kabur dengan kekuatan ini!,누구의 병기도 되지 않아. 이 힘으로 달아나자!,我不是任何人的兵器。用這股力量逃出去！,我不是任何人的兵器。用这股力量逃出去！,ข้าไม่ใช่อาวุธของใคร หนีไปด้วยพลังนี้!,Je ne suis l'arme de personne. Je m'évade avec ce pouvoir !,Ich bin niemandes Waffe. Mit dieser Kraft breche ich aus!,Я ничьё не оружие. Вырвусь этой силой!,Kimsenin silahı değilim. Bu güçle kaçacağım!
@@ -446,9 +571,12 @@ Lobiye dönersin"
 ,つき,,,Thrust,Estocada,Estocada,Tusukan,찌르기,突刺,突刺,แทง,Estoc,Stoß,Выпад,Hamle
 ,つける,,,Equip,Equipar,Equipar,Pakai,장착,裝備,装备,สวมใส่,Équiper,Anlegen,Надеть,Tak
 ,つづける,,,Keep playing,Seguir jugando,Continuar,Lanjut main,계속하기,繼續,继续,เล่นต่อ,Continuer,Weiterspielen,Продолжить,Devam et
+,つむじ足ばらい,,,Whirl Sweep,Whirl Sweep,Whirl Sweep,Whirl Sweep,Whirl Sweep,Whirl Sweep,Whirl Sweep,Whirl Sweep,Whirl Sweep,Whirl Sweep,Whirl Sweep,Whirl Sweep
 ,つらら ぎり,,,Icicle Slash,,,,,,,,,,,
 ,つらら つき,,,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab,Icicle Jab
 ,つらら つきあげ,,,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab,Icicle Rising Stab
+,つららづき,,,Icicle Poke,Icicle Poke,Icicle Poke,Icicle Poke,Icicle Poke,Icicle Poke,Icicle Poke,Icicle Poke,Icicle Poke,Icicle Poke,Icicle Poke,Icicle Poke
+,つららタワー,,,Icicle Tower,Icicle Tower,Icicle Tower,Icicle Tower,Icicle Tower,Icicle Tower,Icicle Tower,Icicle Tower,Icicle Tower,Icicle Tower,Icicle Tower,Icicle Tower
 ,つららドロップ,,,Icicle Drop,Icicle Drop,Icicle Drop,Icicle Drop,Icicle Drop,Icicle Drop,Icicle Drop,Icicle Drop,Icicle Drop,Icicle Drop,Icicle Drop,Icicle Drop
 ,できなかった,,,Couldn't do that,,,,,,,,,,,
 ,とけても また固まるだけだ。,,,"If I melt, I just harden again.",,,,,,,,,,,
@@ -457,6 +585,7 @@ Lobiye dönersin"
 ,とまれ。この先は 時間がみだれている。力まかせでは進めない。,,,Halt. Time is disturbed beyond here. Brute force won't get you through.,,,,,,,,,,,
 ,どいてくれ。きみと戦う理由はないんだ！,,,Move aside. I have no reason to fight you!,,,,,,,,,,,
 ,どこかで風がうなっている…,,,Wind is howling somewhere…,,,,,,,,,,,
+,ながれ星・下,,,Low Shooting Star,Low Shooting Star,Low Shooting Star,Low Shooting Star,Low Shooting Star,Low Shooting Star,Low Shooting Star,Low Shooting Star,Low Shooting Star,Low Shooting Star,Low Shooting Star,Low Shooting Star
 ,なし,,,None,Ninguno,Nenhum,Tidak ada,없음,無,无,ไม่มี,Aucun,Keins,Нет,Yok
 ,なぜ動ける！？ 時間を止める実験は かんぺきなはずだ！,,,How can you move!? The time-stop experiment was supposed to be perfect!,,,,,,,,,,,
 ,なぞの機械ミュータント,,,A mysterious machine mutant,,,,,,,,,,,
@@ -472,13 +601,18 @@ Lobiye dönersin"
 ,ぬける,,,Leave,Salir,Sair,Keluar,나가기,離開,离开,ออก,Quitter,Verlassen,Выйти,Çık
 ,ぬすまれた大太鼓,,,The Stolen Great Drum,,,,,,,,,,,
 ,ぬすまれた満月,,,The Stolen Moon,La luna robada,A lua roubada,Bulan yang Dicuri,도둑맞은 보름달,被偷走的滿月,被偷走的满月,จันทร์ที่ถูกขโมย,La lune volée,Der gestohlene Mond,Украденная луна,Çalınan Ay
+,ぬるぬるウェーブ,,,Slimy Wave,Slimy Wave,Slimy Wave,Slimy Wave,Slimy Wave,Slimy Wave,Slimy Wave,Slimy Wave,Slimy Wave,Slimy Wave,Slimy Wave,Slimy Wave
 ,ぬるぬるタンク,,,Slime Tank,,,,,,,,,,,
 ,ぬるぬる回路,,,The Slimy Circuit,,,,,,,,,,,
 ,ぬれた地下道,,,The Soggy Tunnel,,,,,,,,,,,
 ,ねばねばの変異。のびる腕でつかまえ、ベトベト玉でぶつける,,,A sticky mutation. Grabs with stretchy arms and throws goo balls,,,,,,,,,,,
+,のびのびバンザイ,,,Stretchy Cheer,Stretchy Cheer,Stretchy Cheer,Stretchy Cheer,Stretchy Cheer,Stretchy Cheer,Stretchy Cheer,Stretchy Cheer,Stretchy Cheer,Stretchy Cheer,Stretchy Cheer,Stretchy Cheer
+,のびのび足もと,,,Stretchy Ankle Grab,Stretchy Ankle Grab,Stretchy Ankle Grab,Stretchy Ankle Grab,Stretchy Ankle Grab,Stretchy Ankle Grab,Stretchy Ankle Grab,Stretchy Ankle Grab,Stretchy Ankle Grab,Stretchy Ankle Grab,Stretchy Ankle Grab,Stretchy Ankle Grab
 ,のびる,,,Stretch,Elástico,Elástico,Elastis,늘어나기,伸縮,伸缩,ยืดหยุ่น,Élastique,Dehnbar,Растяжка,Esnek
 ,のびーる キャッチ,,,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch,Stretch Catch
+,のぼり三日月,,,Rising Crescent,Rising Crescent,Rising Crescent,Rising Crescent,Rising Crescent,Rising Crescent,Rising Crescent,Rising Crescent,Rising Crescent,Rising Crescent,Rising Crescent,Rising Crescent
 ,はぁ、はぁ…助かった！ おまえ速いな。次は おれと勝負だ！,,,"Huff, huff… You saved me! You're fast. Race me next!",,,,,,,,,,,
+,はいずりクロー,,,Crawling Claw,Crawling Claw,Crawling Claw,Crawling Claw,Crawling Claw,Crawling Claw,Crawling Claw,Crawling Claw,Crawling Claw,Crawling Claw,Crawling Claw,Crawling Claw
 ,はじめての道,,,First Steps,Primeros pasos,Primeiros passos,Langkah Pertama,첫걸음,新手之路,新手之路,ก้าวแรก,Premiers pas,Erste Schritte,Первые шаги,İlk Adımlar
 ,はじめての道 クリア！,,,First Steps complete!,¡Primeros pasos completados!,Primeiros passos concluídos!,Langkah Pertama selesai!,첫걸음 클리어!,新手之路完成！,新手之路完成！,ผ่านก้าวแรกแล้ว!,Premiers pas terminés !,Erste Schritte geschafft!,Первые шаги пройдены!,İlk Adımlar tamam!
 ,はずす,,,Remove,Quitar,Remover,Lepas,해제,卸下,卸下,ถอด,Retirer,Ablegen,Снять,Çıkar
@@ -500,7 +634,10 @@ Lobiye dönersin"
 ,ぷるぷるプレス,,,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press,Jiggle Press
 ,ぷるぷる大冒険,,,The Great Jiggly Adventure,,,,,,,,,,,
 ,ぷるるん！ ここはぼくのタンクだよ。帰って帰って～！,,,"Wobble! This is my tank. Go home, go home~!",,,,,,,,,,,
+,べちゃっと,,,Splat,Splat,Splat,Splat,Splat,Splat,Splat,Splat,Splat,Splat,Splat,Splat
 ,ほう、ビースト実験体が目をさましたか。警びのミュータントよ、つかまえろ！,,,"Oh? The Beast subject is awake. Guards, catch it!",,,,,,,,,,,
+,ほうでん,,,Discharge,Discharge,Discharge,Discharge,Discharge,Discharge,Discharge,Discharge,Discharge,Discharge,Discharge,Discharge
+,ほのおの車輪,,,Flame Wheel,Flame Wheel,Flame Wheel,Flame Wheel,Flame Wheel,Flame Wheel,Flame Wheel,Flame Wheel,Flame Wheel,Flame Wheel,Flame Wheel,Flame Wheel
 ,ぼく、だまされてたんだ…。電線をつなぐの手伝うよ！,,,I was tricked… I'll help you reconnect the lines!,,,,,,,,,,,
 ,ぼく、自分で見つけるんだ！,,,I'll find them myself!,,,,,,,,,,,
 ,ぼくも星が好きなんだ。戦いたくないけど…！,,,"I love stars too. I don't want to fight, but…!",,,,,,,,,,,
@@ -573,6 +710,7 @@ Lobiye dönersin"
 ,アイス「星が好きな人に悪い人はいないわね。道をあけるわ」,,,"Ice: ""No one who loves stars can be bad. I'll let you through.""",,,,,,,,,,,
 ,アイス「熱い人ね…きらいじゃないわ。わたしも手を貸す」,,,"Ice: ""You're a hot-blooded one… I don't mind. I'll help you too.""",,,,,,,,,,,
 ,アイスの達人,,,Ice Expert,,,,,,,,,,,
+,アイススライド,,,Ice Slide,Ice Slide,Ice Slide,Ice Slide,Ice Slide,Ice Slide,Ice Slide,Ice Slide,Ice Slide,Ice Slide,Ice Slide,Ice Slide
 ,アイスマスター,,,Ice Master,,,,,,,,,,,
 ,アイス使い,,,Ice User,,,,,,,,,,,
 ,アイス兵,,,Ice Trooper,,,,,,,,,,,
@@ -765,6 +903,7 @@ Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,スキップ ▶▶,,,Skip ▶▶,,,,,,,,,,,
 ,スクラップ・キング,,,Scrap King,Scrap King,Scrap King,Scrap King,Scrap King,Scrap King,Scrap King,Scrap King,Scrap King,Scrap King,Scrap King,Scrap King
 ,スクラップ・キングよ、その岩をこなごなにしろ！,,,"Scrap King, grind that rock to dust!",,,,,,,,,,,
+,スクラップ・リフト,,,Scrap Lift,Scrap Lift,Scrap Lift,Scrap Lift,Scrap Lift,Scrap Lift,Scrap Lift,Scrap Lift,Scrap Lift,Scrap Lift,Scrap Lift,Scrap Lift
 ,スタミナは少し待つと回復する,,,Stamina refills after a short rest,,,,,,,,,,,
 ,スター アッパー,,,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper,Star Upper
 ,スター ストレート,,,Star Straight,,,,,,,,,,,
@@ -772,13 +911,15 @@ Create a room from ""Rooms"" on the left and battle your friends.",,,,,,,,,,,
 ,スター スロー・返し,,,Star Toss Return,Star Toss Return,Star Toss Return,Star Toss Return,Star Toss Return,Star Toss Return,Star Toss Return,Star Toss Return,Star Toss Return,Star Toss Return,Star Toss Return,Star Toss Return
 ,スター パンチ,,,Star Punch,,,,,,,,,,,
 ,スター ヒット,,,Star Hit,Star Hit,Star Hit,Star Hit,Star Hit,Star Hit,Star Hit,Star Hit,Star Hit,Star Hit,Star Hit,Star Hit
+,スターゲイザー,,,Stargazer,Stargazer,Stargazer,Stargazer,Stargazer,Stargazer,Stargazer,Stargazer,Stargazer,Stargazer,Stargazer,Stargazer
 ,スタート！,,,Start!,¡Empezar!,Começar!,Mulai!,시작!,開始！,开始！,เริ่ม!,Démarrer !,Start!,Старт!,Başla!
 ,スティックをはじいて すぐ攻撃でスマッシュ！,,,"Flick the stick, then attack to Smash!",,,,,,,,,,,
 ,スティックを上にたおして攻撃・必殺 … 上わざ・復帰,,,Stick up + attack/special … up move / recovery,,,,,,,,,,,
+,スティックを下にたおしたまま攻撃 … しゃがんで足元をねらう,,,Hold the stick down + Attack … crouch and hit the feet,Stick abajo + Ataque … golpea los pies,Analógico para baixo + Ataque … mira nos pés,Tahan stik ke bawah + Serang … incar kaki,스틱을 아래로 유지하고 공격 … 앉아서 발을 노려요,搖桿保持向下＋攻擊 … 蹲下瞄準腳,摇杆保持向下＋攻击 … 蹲下瞄准脚,กดสติ๊กลงค้าง + โจมตี … ก้มตีที่เท้า,Stick en bas + Attaque … vise les pieds,Stick unten + Angriff … ziel auf die Füße,Стик вниз + атака … удар по ногам,Çubuk aşağı + Saldırı … ayaklara vur
 ,スティックを下にちょんと … 足場をおりる,,,Tap the stick down … drop through platforms,,,,,,,,,,,
 ,スティックを下に長おし … ガード（%がふえない）,,,Hold the stick down … Guard (your % won't rise),,,,,,,,,,,
 ,スティックを同じ向きに2回はじくとダッシュ,,,Flick the stick twice the same way to dash,,,,,,,,,,,
-,スティックを横にピッとはじいて…,,,Flick the stick sideways…,,,,,,,,,,,
+,スティックを横・上・下にピッとはじいて…,,,"Flick the stick sideways, up or down…","Mueve rápido el stick a un lado, arriba o abajo…","Toque o analógico para o lado, cima ou baixo…","Sentil stik ke samping, atas, atau bawah…",스틱을 옆・위・아래로 톡 튕기고…,把搖桿往旁・上・下快推…,把摇杆往旁・上・下快推…,ปัดสติ๊กไปข้าง ขึ้น หรือลง…,"Coup sec du stick sur le côté, en haut ou en bas…","Stick kurz zur Seite, nach oben oder unten…","Резко толкни стик вбок, вверх или вниз…","Çubuğu yana, yukarı ya da aşağı hızlı it…"
 ,ステージ,,,Stage,,,,,,,,,,,
 ,ステージ %d 「%s」,,,"Stage %d ""%s""","Fase %d ""%s""","Fase %d ""%s""","Tahap %d ""%s""",스테이지 %d 「%s」,第%d關「%s」,第%d关「%s」,"ด่าน %d ""%s""",Niveau %d « %s »,Stufe %d „%s“,Этап %d «%s»,"Aşama %d ""%s"""
 ,ステージ %s クリア！,,,Stage %s clear!,¡Fase %s superada!,Fase %s concluída!,Tahap %s selesai!,스테이지 %s 클리어!,第%s關通關！,第%s关通关！,ผ่านด่าน %s!,Niveau %s terminé !,Stufe %s geschafft!,Этап %s пройден!,Aşama %s tamam!
@@ -800,6 +941,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ストーリーを進めるとダイヤがもらえて、新しい仲間も増えるよ,,,Story progress gives you diamonds and new allies,La historia te da diamantes y nuevos aliados,A história dá diamantes e novos aliados,Cerita memberi berlian dan teman baru,스토리를 진행하면 다이아와 새 동료를 얻어,推進劇情可得鑽石和新夥伴,推进剧情可得钻石和新伙伴,เล่นเนื้อเรื่องได้เพชรและเพื่อนใหม่,L'histoire donne des diamants et de nouveaux alliés,Die Story bringt Diamanten und neue Verbündete,За историю дают алмазы и новых союзников,Hikâye elmas ve yeni dostlar kazandırır
 ,スパーク,,,Spark,Spark,Spark,Spark,Spark,Spark,Spark,Spark,Spark,Spark,Spark,Spark
 ,スパーク ダッシュ,,,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash,Spark Dash
+,スパークキック,,,Spark Kick,Spark Kick,Spark Kick,Spark Kick,Spark Kick,Spark Kick,Spark Kick,Spark Kick,Spark Kick,Spark Kick,Spark Kick,Spark Kick
 ,スピード,,,Speed,Velocidad,Velocidade,Kecepatan,스피드,速度,速度,ความเร็ว,Vitesse,Tempo,Скорость,Hız
 ,スマッシュ,,,Smash,Smash,Smash,Smash,스매시,重擊,重击,สแมช,Smash,Smash,Мощный удар,Smaç
 ,スマッシュ攻撃,,,Smash attack,,,,,,,,,,,
@@ -846,15 +988,19 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ダイヤモンド ダスト,,,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust
 ,ダッシュ,,,Dash,,,,,,,,,,,
 ,ダブり → +%d コイン,,,Duplicate → +%d coins,Repetido → +%d monedas,Repetido → +%d moedas,Duplikat → +%d koin,중복 → +%d 코인,重複 → +%d 金幣,重复 → +%d 金币,ซ้ำ → +%d เหรียญ,Doublon → +%d pièces,Doppelt → +%d Münzen,Повтор → +%d монет,Tekrar → +%d jeton
+,ダブルクエイク,,,Double Quake,Double Quake,Double Quake,Double Quake,Double Quake,Double Quake,Double Quake,Double Quake,Double Quake,Double Quake,Double Quake,Double Quake
 ,ダメージ %d,,,Damage %d,Daño %d,Dano %d,Damage %d,대미지 %d,傷害 %d,伤害 %d,ดาเมจ %d,Dégâts %d,Schaden %d,Урон %d,Hasar %d
+,ダメージは小さめ。転んだすきにスマッシュを決めよう！,,,Low damage. Land a smash while they are down!,Poco daño. ¡Remata con un smash mientras está en el suelo!,Pouco dano. Acerte um smash enquanto ele está caído!,Damage kecil. Smash saat lawan jatuh!,대미지는 작아요. 넘어진 틈에 스매시!,傷害較小。趁對手跌倒時使出重擊！,伤害较小。趁对手跌倒时使出重击！,ดาเมจน้อย ใช้สแมชตอนที่ล้ม!,Peu de dégâts. Smash pendant qu'il est à terre !,"Wenig Schaden. Smash, solange er liegt!","Урон мал. Бей мощным ударом, пока враг лежит!",Az hasar. Yerdeyken smaç vur!
 ,チュートリアル,,,Tutorial,Tutorial,Tutorial,Tutorial,튜토리얼,教學,教程,สอนเล่น,Tutoriel,Tutorial,Обучение,Eğitim
 ,チュートリアルクリア！ 次は本番だ！,,,Tutorial clear! Now for the real fight!,¡Tutorial completado! ¡Ahora va en serio!,Tutorial concluído! Agora é pra valer!,Tutorial selesai! Sekarang bertarung sungguhan!,튜토리얼 클리어! 이제 실전이다!,教學完成！接下來是實戰！,教程完成！接下来是实战！,ผ่านการสอนแล้ว! ต่อไปของจริง!,Tutoriel terminé ! Place au vrai combat !,Tutorial geschafft! Jetzt wird's ernst!,Обучение пройдено! Теперь настоящий бой!,Eğitim tamam! Sırada gerçek dövüş!
 ,チーム戦,,,Team Battle,Batalla por equipos,Batalha em equipe,Tarung Tim,팀전,團隊戰,团队战,ต่อสู้แบบทีม,Combat en équipe,Teamkampf,Командный бой,Takım Savaşı
+,ツインプラネット,,,Twin Planets,Twin Planets,Twin Planets,Twin Planets,Twin Planets,Twin Planets,Twin Planets,Twin Planets,Twin Planets,Twin Planets,Twin Planets,Twin Planets
 ,ツタ アッパー,,,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper,Vine Upper
 ,ツタ キャッチ,,,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch,Vine Catch
 ,ツタ ムチ,,,Vine Whip,Vine Whip,Vine Whip,Vine Whip,Vine Whip,Vine Whip,Vine Whip,Vine Whip,Vine Whip,Vine Whip,Vine Whip,Vine Whip
 ,ツタ ロープ,,,Vine Rope,Vine Rope,Vine Rope,Vine Rope,Vine Rope,Vine Rope,Vine Rope,Vine Rope,Vine Rope,Vine Rope,Vine Rope,Vine Rope
 ,ツタでつかまえてあげる！,,,I'll catch you with my vines!,,,,,,,,,,,
+,ツタばらい,,,Vine Sweep,Vine Sweep,Vine Sweep,Vine Sweep,Vine Sweep,Vine Sweep,Vine Sweep,Vine Sweep,Vine Sweep,Vine Sweep,Vine Sweep,Vine Sweep
 ,ツタムチ・返し,,,Vine Whip Return,Vine Whip Return,Vine Whip Return,Vine Whip Return,Vine Whip Return,Vine Whip Return,Vine Whip Return,Vine Whip Return,Vine Whip Return,Vine Whip Return,Vine Whip Return,Vine Whip Return
 ,ツチグモ,,,Tsuchigumo,Tsuchigumo,Tsuchigumo,Tsuchigumo,Tsuchigumo,Tsuchigumo,Tsuchigumo,Tsuchigumo,Tsuchigumo,Tsuchigumo,Tsuchigumo,Tsuchigumo
 ,ツメ,,,Claw,Garra,Garra,Cakar,발톱,利爪,利爪,กรงเล็บ,Griffes,Krallen,Когти,Pençe
@@ -916,17 +1062,20 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,ビーストのストーリー3をクリア,,,Clear Beast Story 3,,,,,,,,,,,
 ,ビーストのストーリー7をクリア,,,Clear Beast Story 7,,,,,,,,,,,
 ,ビーストの達人,,,Beast Expert,,,,,,,,,,,
+,ビーストファング,,,Beast Fang,Beast Fang,Beast Fang,Beast Fang,Beast Fang,Beast Fang,Beast Fang,Beast Fang,Beast Fang,Beast Fang,Beast Fang,Beast Fang
 ,ビーストマスター,,,Beast Master,,,,,,,,,,,
 ,ビースト・ラッシュ,,,Beast Rush,Beast Rush,Beast Rush,Beast Rush,Beast Rush,Beast Rush,Beast Rush,Beast Rush,Beast Rush,Beast Rush,Beast Rush,Beast Rush
 ,ビースト使い,,,Beast User,,,,,,,,,,,
 ,ビースト兵,,,Beast Trooper,Soldado Beast,Soldado Beast,Prajurit Beast,Beast 병사,Beast兵,Beast兵,ทหาร Beast,Soldat Beast,Beast-Soldat,Солдат Beast,Beast Askeri
 ,ビースト編,,,Beast Chapter,,,,,,,,,,,
+,ファイアドーム,,,Fire Dome,Fire Dome,Fire Dome,Fire Dome,Fire Dome,Fire Dome,Fire Dome,Fire Dome,Fire Dome,Fire Dome,Fire Dome,Fire Dome
 ,ファイアボール,,,Fireball,Fireball,Fireball,Fireball,Fireball,Fireball,Fireball,Fireball,Fireball,Fireball,Fireball,Fireball
 ,ファイルには「実験体 No.0」…おれは最初のミュータントだった。,,,"The file says ""Subject No.0""… I was the first mutant.",,,,,,,,,,,
 ,ファイルはわたさない！ 引きよせて とじこめる！,,,You won't get the files! I'll pull you in and lock you up!,,,,,,,,,,,
 ,フォレスト・バインド,,,Forest Bind,Forest Bind,Forest Bind,Forest Bind,Forest Bind,Forest Bind,Forest Bind,Forest Bind,Forest Bind,Forest Bind,Forest Bind,Forest Bind
 ,フル反発,,,Full Repel,Full Repel,Full Repel,Full Repel,Full Repel,Full Repel,Full Repel,Full Repel,Full Repel,Full Repel,Full Repel,Full Repel
 ,フレアコメット,,,Flare Comet,Flare Comet,Flare Comet,Flare Comet,Flare Comet,Flare Comet,Flare Comet,Flare Comet,Flare Comet,Flare Comet,Flare Comet,Flare Comet
+,フレアリング,,,Flare Ring,Flare Ring,Flare Ring,Flare Ring,Flare Ring,Flare Ring,Flare Ring,Flare Ring,Flare Ring,Flare Ring,Flare Ring,Flare Ring
 ,フレア・チャージ,,,Flare Charge,Flare Charge,Flare Charge,Flare Charge,Flare Charge,Flare Charge,Flare Charge,Flare Charge,Flare Charge,Flare Charge,Flare Charge,Flare Charge
 ,フレイム,,,Flame,Flame,Flame,Flame,Flame,Flame,Flame,Flame,Flame,Flame,Flame,Flame
 ,フレイム「ふう、落ち着いた。いい風だな、ありがとう！」,,,"Flame: ""Phew, I've calmed down. Nice wind, thanks!""",,,,,,,,,,,
@@ -992,6 +1141,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,マグネスタンプ,,,Magne Stomp,Magne Stomp,Magne Stomp,Magne Stomp,Magne Stomp,Magne Stomp,Magne Stomp,Magne Stomp,Magne Stomp,Magne Stomp,Magne Stomp,Magne Stomp
 ,マグネストレート,,,Magne Straight,Magne Straight,Magne Straight,Magne Straight,Magne Straight,Magne Straight,Magne Straight,Magne Straight,Magne Straight,Magne Straight,Magne Straight,Magne Straight
 ,マグネスマッシュ,,,Magne Smash,Magne Smash,Magne Smash,Magne Smash,Magne Smash,Magne Smash,Magne Smash,Magne Smash,Magne Smash,Magne Smash,Magne Smash,Magne Smash
+,マグネタッチ,,,Magna Touch,Magna Touch,Magna Touch,Magna Touch,Magna Touch,Magna Touch,Magna Touch,Magna Touch,Magna Touch,Magna Touch,Magna Touch,Magna Touch
 ,マグネット,,,Magnet,Magnet,Magnet,Magnet,Magnet,Magnet,Magnet,Magnet,Magnet,Magnet,Magnet,Magnet
 ,マグネット「ぼく、だまされてたんだ…。電線をつなぐの手伝うよ！」,,,"Magnet: ""I was tricked… I'll help you reconnect the lines!""",,,,,,,,,,,
 ,マグネット「助けてくれて ありがとう！ きみがいてくれたら心強いよ」,,,"Magnet: ""Thanks for saving me! I feel safe with you around.""",,,,,,,,,,,
@@ -1035,6 +1185,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,メテオ・クエイク,,,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake,Meteor Quake
 ,メニュー,,,Menu,Menú,Menu,Menu,메뉴,選單,菜单,เมนู,Menu,Menü,Меню,Menü
 ,メルトダウン,,,Meltdown,Meltdown,Meltdown,Meltdown,Meltdown,Meltdown,Meltdown,Meltdown,Meltdown,Meltdown,Meltdown,Meltdown
+,ライジングサンダー,,,Rising Thunder,Rising Thunder,Rising Thunder,Rising Thunder,Rising Thunder,Rising Thunder,Rising Thunder,Rising Thunder,Rising Thunder,Rising Thunder,Rising Thunder,Rising Thunder
 ,ライトなどいらない。影が道を教えてくれる。,,,I don't need lights. The shadows show me the way.,,,,,,,,,,,
 ,ライトニング ジャンプ,,,Lightning Jump,Lightning Jump,Lightning Jump,Lightning Jump,Lightning Jump,Lightning Jump,Lightning Jump,Lightning Jump,Lightning Jump,Lightning Jump,Lightning Jump,Lightning Jump
 ,ラッキー,,,Lucky,,,,,,,,,,,
@@ -1096,7 +1247,9 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,上へ…あらしの中心へ向かおう。,,,Up… let's head to the eye of the storm.,,,,,,,,,,,
 ,上を押しながら必殺！ 落ちそうな時に使う復帰わざ,,,Hold up + special! Use it to get back when falling,¡Arriba + especial! Úsalo para volver al caer,Cima + especial! Use para voltar ao cair,Tahan atas + spesial! Untuk kembali saat jatuh,위를 누르며 필살! 떨어질 때 쓰는 복귀기,按住上＋必殺！快掉下去時的復歸技,按住上＋必杀！快掉下去时的复归技,กดขึ้น + ท่าพิเศษ! ใช้กลับขึ้นมาตอนจะตก,Haut + spécial ! Pour revenir quand tu tombes,Hoch + Spezial! Damit rettest du dich beim Fallen,Вверх + спецприём! Поможет вернуться при падении,Yukarı + özel! Düşerken geri dönmek için
 ,下の「準備OK！」を押してね,,,"Press ""Ready!"" below",Pulsa «¡Listo!» abajo,"Toque em ""Pronto!"" abaixo","Tekan ""Siap!"" di bawah",아래의 '준비 OK!'를 눌러요,請按下面的「準備OK！」,请按下面的“准备OK！”,"กด ""พร้อม!"" ด้านล่าง",Appuie sur « Prêt ! » en bas,Drück unten auf „Bereit!“,Нажми «Готов!» внизу,"Aşağıdaki ""Hazır!""a bas"
+,下を押しながら攻撃！ しゃがんで足元をねらい、2回当てると転ばせる,,,Hold down and attack! Crouch and hit the feet. 2 hits trip your rival,Mantén abajo y ataca: agáchate y golpea los pies. ¡2 golpes lo derriban!,Segure para baixo e ataque! Agache e mire nos pés: 2 acertos derrubam,"Tahan bawah dan serang! Jongkok, incar kaki. 2 kali kena, lawan jatuh","아래를 누르며 공격! 앉아서 발을 노리고, 2번 맞히면 넘어뜨려요",按住下並攻擊！蹲下瞄準腳，打中2次就會絆倒,按住下并攻击！蹲下瞄准脚，打中2次就会绊倒,กดลงค้างแล้วโจมตี! ก้มตีที่เท้า โดน 2 ครั้งจะล้ม,"Maintiens bas et attaque ! Accroupi, vise les pieds : 2 coups font tomber",Unten halten und angreifen! Ziel auf die Füße: 2 Treffer werfen um,Держи вниз и атакуй! Бей по ногам: 2 удара — и враг падает,Aşağı basılı tut ve saldır! Ayaklara vur: 2 isabet düşürür
 ,下を長おしして、ガード！,,,Hold down to guard!,¡Mantén abajo para cubrirte!,Segure para baixo para defender!,Tahan bawah untuk bertahan!,아래를 길게 눌러 가드!,長按下進行防禦！,长按下进行防御！,กดลงค้างเพื่อป้องกัน!,Maintiens bas pour te protéger !,Halte unten zum Blocken!,Удерживай вниз для защиты!,Korunmak için aşağıyı basılı tut!
+,下段攻撃,,,Low attack,Ataque bajo,Ataque baixo,Serangan bawah,하단 공격,下段攻擊,下段攻击,โจมตีล่าง,Attaque basse,Tiefer Angriff,Нижняя атака,Alçak saldırı
 ,与えたダメージ,,,Damage dealt,Daño infligido,Dano causado,Kerusakan diberikan,입힌 피해,造成傷害,造成伤害,ดาเมจที่ทำได้,Dégâts infligés,Verursachter Schaden,Нанесённый урон,Verilen hasar
 ,九尾さまは月の力で千年の眠りからさめた。もうおそい！,,,The moon's power woke the Nine-Tails from a thousand-year sleep. You're too late!,,,,,,,,,,,
 ,九尾の黒狐,,,Nine-Tailed Black Fox,Zorro negro de nueve colas,Raposa negra de nove caudas,Rubah Hitam Ekor Sembilan,구미호 흑여우,九尾黑狐,九尾黑狐,จิ้งจอกดำเก้าหาง,Renard noir à neuf queues,Neunschwänziger Schwarzfuchs,Девятихвостая чёрная лиса,Dokuz Kuyruklu Kara Tilki
@@ -1190,6 +1343,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,募集中,,,Recruiting,,,,,,,,,,,
 ,北の空に 光のカーテンがゆれてる！,,,A curtain of light is swaying in the northern sky!,,,,,,,,,,,
 ,北へ行くほど 体が軽いわ。,,,"The farther north I go, the lighter I feel.",,,,,,,,,,,
+,十文字ぎり,,,Cross Slash,Cross Slash,Cross Slash,Cross Slash,Cross Slash,Cross Slash,Cross Slash,Cross Slash,Cross Slash,Cross Slash,Cross Slash,Cross Slash
 ,参加ありがとう！,,,Thanks for playing!,Thanks for playing!,Thanks for playing!,Thanks for playing!,참가해 줘서 고마워요!,感謝參加！,感谢参加！,ขอบคุณที่ร่วมเล่น!,Thanks for playing!,Thanks for playing!,Спасибо за участие!,Thanks for playing!
 ,参加が%d人より少なかったので、ダイヤは半分,,,"Fewer than %d players joined, so diamonds were halved","Fewer than %d players joined, so diamonds were halved","Fewer than %d players joined, so diamonds were halved","Fewer than %d players joined, so diamonds were halved",참가자가 %d명보다 적어 다이아는 절반,參加不足%d人，鑽石減半,参加不足%d人，钻石减半,ผู้เข้าร่วมน้อยกว่า %d คน เพชรจึงเหลือครึ่ง,"Fewer than %d players joined, so diamonds were halved","Fewer than %d players joined, so diamonds were halved","Участников меньше %d, алмазов вдвое меньше","Fewer than %d players joined, so diamonds were halved"
 ,参加賞ゲット確定！,,,Participation reward secured!,Participation reward secured!,Participation reward secured!,Participation reward secured!,참가상 확정!,確定獲得參加獎！,确定获得参与奖！,ได้รางวัลร่วมสนุกแน่นอน!,Participation reward secured!,Participation reward secured!,Награда за участие твоя!,Participation reward secured!
@@ -1218,6 +1372,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,図鑑  %d / %d,,,Collection  %d / %d,Colección  %d / %d,Coleção  %d / %d,Koleksi  %d / %d,도감  %d / %d,圖鑑  %d / %d,图鉴  %d / %d,สมุดภาพ  %d / %d,Collection  %d / %d,Sammlung  %d / %d,Коллекция  %d / %d,Koleksiyon  %d / %d
 ,圏外,,,Unranked,Unranked,Unranked,Unranked,순위 밖,榜外,榜外,นอกอันดับ,Unranked,Unranked,Вне топа,Unranked
 ,土日は、試合・レイド・スライムのコインが2倍！,,,"On weekends, matches, raids and slime rush give 2x coins!","¡Los fines de semana, combates, raids y slimes dan el doble de monedas!","Nos fins de semana, partidas, raides e slimes dão o dobro de moedas!","Di akhir pekan, koin dari match, raid, dan slime jadi 2x!",주말에는 시합・레이드・슬라임 코인이 2배!,週末的對戰、突襲、史萊姆金幣都是2倍！,周末的对战、突袭、史莱姆金币都是2倍！,เสาร์อาทิตย์ รับเหรียญ x2 จากการแข่ง เรด และสไลม์!,"Le week-end, matchs, raids et slimes donnent 2x plus de pièces !","Am Wochenende geben Kämpfe, Raids und Slimes doppelte Münzen!","В выходные матчи, рейды и слаймы дают вдвое больше монет!","Hafta sonu maçlar, baskınlar ve slime'lar 2 kat para verir!"
+,地ならし,,,Ground Leveler,Ground Leveler,Ground Leveler,Ground Leveler,Ground Leveler,Ground Leveler,Ground Leveler,Ground Leveler,Ground Leveler,Ground Leveler,Ground Leveler,Ground Leveler
 ,地われ,,,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack,Ground Crack
 ,地下の通路,,,Underground Passage,,,,,,,,,,,
 ,基本の操作,,,Basic controls,,,,,,,,,,,
@@ -1254,6 +1409,8 @@ Yerini bir NPC alır"
 ,大蜘蛛のうたげ,,,The Great Spider's Feast,,,,,,,,,,,
 ,大蜘蛛ツチグモ,,,Great Spider Tsuchigumo,Great Spider Tsuchigumo,Great Spider Tsuchigumo,Great Spider Tsuchigumo,Great Spider Tsuchigumo,Great Spider Tsuchigumo,Great Spider Tsuchigumo,Great Spider Tsuchigumo,Great Spider Tsuchigumo,Great Spider Tsuchigumo,Great Spider Tsuchigumo,Great Spider Tsuchigumo
 ,大輪 ブルーム,,,Grand Bloom,Grand Bloom,Grand Bloom,Grand Bloom,Grand Bloom,Grand Bloom,Grand Bloom,Grand Bloom,Grand Bloom,Grand Bloom,Grand Bloom,Grand Bloom
+,大輪の花,,,Great Bloom,Great Bloom,Great Bloom,Great Bloom,Great Bloom,Great Bloom,Great Bloom,Great Bloom,Great Bloom,Great Bloom,Great Bloom,Great Bloom
+,天つき金棒,,,Sky Piercer Club,Sky Piercer Club,Sky Piercer Club,Sky Piercer Club,Sky Piercer Club,Sky Piercer Club,Sky Piercer Club,Sky Piercer Club,Sky Piercer Club,Sky Piercer Club,Sky Piercer Club,Sky Piercer Club
 ,天井に到達！,,,Pity reached!,,,,,,,,,,,
 ,天井まで あと%d回（★5が選べる）,,,%d more pulls to pity (pick any ★5),Faltan %d tiradas para la garantía (eliges un ★5),Faltam %d giros para a garantia (escolha um ★5),%d tarikan lagi ke jaminan (pilih ★5),천장까지 %d회 (★5 선택 가능),距離保底還有%d抽（可選★5）,距离保底还有%d抽（可选★5）,อีก %d ครั้งถึงการันตี (เลือก ★5 ได้),Encore %d tirages avant la garantie (choisis un ★5),Noch %d Züge bis zur Garantie (★5 wählen),Ещё %d до гарантии (выбор ★5),Garantiye %d çekiliş kaldı (★5 seç)
 ,天井！ ★5を選んでもらう,,,Pity! Pick a ★5,,,,,,,,,,,
@@ -1301,6 +1458,7 @@ Yerini bir NPC alır"
 ,岩パンチ,,,Rock Punch,Rock Punch,Rock Punch,Rock Punch,Rock Punch,Rock Punch,Rock Punch,Rock Punch,Rock Punch,Rock Punch,Rock Punch,Rock Punch
 ,岩山の遺跡,,,Canyon Ruins,Ruinas del cañón,Ruínas do cânion,Reruntuhan Ngarai,바위산 유적,岩山遺跡,岩山遗迹,ซากโบราณหุบผา,Ruines du canyon,Canyon-Ruinen,Руины каньона,Kanyon Harabeleri
 ,岩投げ,,,Rock Throw,Rock Throw,Rock Throw,Rock Throw,Rock Throw,Rock Throw,Rock Throw,Rock Throw,Rock Throw,Rock Throw,Rock Throw,Rock Throw
+,岩石アッパー,,,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut,Rock Uppercut
 ,嵐の天空竜,,,Storm Sky Dragon,Dragón Celeste de la Tormenta,Dragão Celeste da Tempestade,Naga Langit Badai,폭풍의 천공룡,暴風天空龍,暴风天空龙,มังกรฟ้าแห่งพายุ,Dragon Céleste de la Tempête,Sturm-Himmelsdrache,Небесный Дракон Бури,Fırtınanın Gök Ejderi
 ,嵐の怪鳥テンペスト,,,Stormbird Tempest,Stormbird Tempest,Stormbird Tempest,Stormbird Tempest,Stormbird Tempest,Stormbird Tempest,Stormbird Tempest,Stormbird Tempest,Stormbird Tempest,Stormbird Tempest,Stormbird Tempest,Stormbird Tempest
 ,工場の屋上からビリビリ音がする。,,,Crackling sounds from the factory roof.,,,,,,,,,,,
@@ -1318,6 +1476,7 @@ Flick twice the same way to dash (uses stamina)
 Hold the stick up and press for up moves / recovery
 Hold Special … Charge attack (Flame, Rock, Shadow, Volt)",,,,,,,,,,,
 ,左スティック … 移動,,,Left stick … Move,,,,,,,,,,,
+,左右さき,,,Twin Rend,Twin Rend,Twin Rend,Twin Rend,Twin Rend,Twin Rend,Twin Rend,Twin Rend,Twin Rend,Twin Rend,Twin Rend,Twin Rend
 ,左右に歩いてみよう,,,Walk left and right,Camina a izquierda y derecha,Ande para a esquerda e a direita,Jalan ke kiri dan kanan,좌우로 걸어 보자,試著左右走動,试着左右走动,ลองเดินซ้ายขวา,Marche à gauche et à droite,Lauf nach links und rechts,Походи влево и вправо,Sola ve sağa yürü
 ,巨大な植物園,,,Giant Greenhouse,Invernadero gigante,Estufa gigante,Rumah Kaca Raksasa,거대한 식물원,巨大植物園,巨大植物园,เรือนกระจกยักษ์,Serre géante,Riesiges Gewächshaus,Гигантская оранжерея,Dev Sera
 ,平気だよ！ ぼく、のびて助けに行くから！,,,No problem! I'll stretch up and save her!,,,,,,,,,,,
@@ -1375,6 +1534,7 @@ Hold Special … Charge attack (Flame, Rock, Shadow, Volt)",,,,,,,,,,,
 ,攻撃 … 連打で3段コンボ,,,Attack … tap for a 3-hit combo,,,,,,,,,,,
 ,攻撃でコイン OFF,,,Hit for coins: OFF,Hit for coins: OFF,Hit for coins: OFF,Hit for coins: OFF,공격하면 코인 OFF,攻擊掉金幣 OFF,攻击掉金币 OFF,ตีได้เหรียญ OFF,Hit for coins: OFF,Hit for coins: OFF,Монеты за удар: ВЫКЛ,Hit for coins: OFF
 ,攻撃でコイン ON,,,Hit for coins: ON,Hit for coins: ON,Hit for coins: ON,Hit for coins: ON,공격하면 코인 ON,攻擊掉金幣 ON,攻击掉金币 ON,ตีได้เหรียญ ON,Hit for coins: ON,Hit for coins: ON,Монеты за удар: ВКЛ,Hit for coins: ON
+,攻撃は2回、必殺は1回当てると相手が転ぶ,,,2 attack hits or 1 special hit trips your rival,2 ataques o 1 especial derriban al rival,2 ataques ou 1 especial derrubam o rival,2 serangan atau 1 jurus membuat lawan jatuh,"공격은 2번, 필살기는 1번 맞히면 넘어져요",攻擊打中2次、必殺打中1次就會絆倒,攻击打中2次、必杀打中1次就会绊倒,โจมตีโดน 2 ครั้ง หรือท่าพิเศษ 1 ครั้ง ศัตรูจะล้ม,2 attaques ou 1 spécial font tomber,2 Angriffe oder 1 Spezial werfen um,2 обычных удара или 1 спецприём — и враг падает,2 saldırı ya da 1 özel hareket düşürür
 ,攻撃を当てると、相手の%がたまる,,,Land hits to raise your foe's %,,,,,,,,,,,
 ,攻撃を当てると、相手の%がふえる,,,Landing hits raises the enemy's %,Los golpes suben el % rival,Acertar golpes aumenta o % rival,Serangan menaikkan % lawan,공격을 맞히면 상대의 %가 오른다,命中攻擊會提高對手的%,命中攻击会提高对手的%,โจมตีโดน % ของศัตรูจะเพิ่ม,Tes coups font monter le % adverse,Treffer erhöhen den %-Wert des Gegners,Удары повышают % врага,Vuruşlar rakibin %'sini artırır
 ,"攻撃を当てると相手の%がたまる。
@@ -1388,6 +1548,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,敵に攻撃を3回当てよう,,,Hit the enemy 3 times,Golpea al enemigo 3 veces,Acerte o inimigo 3 vezes,Serang musuh 3 kali,적을 3번 공격하자,攻擊敵人3次,攻击敌人3次,โจมตีศัตรู 3 ครั้ง,Frappe l'ennemi 3 fois,Triff den Gegner 3-mal,Ударь врага 3 раза,Düşmana 3 kez vur
 ,敵はもうフラフラ！ 横をはじいて攻撃、場外へふっとばせ！,,,The enemy is dizzy! Flick sideways and attack to launch it off the stage!,¡El enemigo se tambalea! Mueve rápido al lado y ataca para sacarlo.,O inimigo está tonto! Toque para o lado e ataque para lançá-lo!,"Musuh pusing! Sentak ke samping lalu serang, lempar dari arena!",적이 비틀거려! 옆으로 튕기고 공격해 장외로 날려라!,敵人搖搖晃晃了！輕撥側向並攻擊，打出場外！,敌人摇摇晃晃了！轻拨侧向并攻击，打出场外！,ศัตรูมึนแล้ว! สะบัดด้านข้างแล้วโจมตีให้กระเด็นตกเวที!,L'ennemi vacille ! Un coup sec sur le côté et attaque pour l'éjecter !,"Der Gegner wankt! Seitlich schnippen und angreifen, raus mit ihm!",Враг шатается! Рывок вбок и удар — выбей его с арены!,"Düşman sersem! Yana hızlı it ve saldır, sahneden at!"
 ,文字は1〜80文字で入れてね,,,Use 1 to 80 characters,Use 1 to 80 characters,Use 1 to 80 characters,Use 1 to 80 characters,1~80자로 입력해 주세요,請輸入1〜80個字,请输入1〜80个字,ใส่ 1-80 ตัวอักษร,Use 1 to 80 characters,Use 1 to 80 characters,От 1 до 80 символов,Use 1 to 80 characters
+,文字ばんトラップ,,,Clock Trap,Clock Trap,Clock Trap,Clock Trap,Clock Trap,Clock Trap,Clock Trap,Clock Trap,Clock Trap,Clock Trap,Clock Trap,Clock Trap
 ,日替わり,,,Daily,,,,,,,,,,,
 ,日替わりレイド,,,Daily Raid,,,,,,,,,,,
 ,明日：%s,,,Tomorrow: %s,Mañana: %s,Amanhã: %s,Besok: %s,내일: %s,明天：%s,明天：%s,พรุ่งนี้: %s,Demain : %s,Morgen: %s,Завтра: %s,Yarın: %s
@@ -1460,6 +1621,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,朽ち木の主ロットウッド,,,"Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay","Rotwood, Lord of Decay"
 ,枯れた温室,,,The Withered Greenhouse,,,,,,,,,,,
 ,根っこは岩だって割れるのよ！,,,Roots can split even rock!,,,,,,,,,,,
+,根っこトラップ,,,Root Trap,Root Trap,Root Trap,Root Trap,Root Trap,Root Trap,Root Trap,Root Trap,Root Trap,Root Trap,Root Trap,Root Trap
 ,森の中では 走れないでしょ？,,,"You can't run in a forest, can you?",,,,,,,,,,,
 ,森の主,,,Lord of the Forest,,,,,,,,,,,
 ,森は糸だらけ。だれも帰れないのよ。,,,The forest is full of threads. No one ever gets out.,,,,,,,,,,,
@@ -1467,7 +1629,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,森をぬけろ,,,Through the Forest,,,,,,,,,,,
 ,植物の変異。ツタが長くのびて、はなれた相手もつかまえる,,,A plant mutation. Long vines grab rivals even from far away,,,,,,,,,,,
 ,横,,,Side,Lateral,Lateral,Samping,옆,橫向,横向,ด้านข้าง,Côté,Seite,Сбоку,Yan
-,横をはじいて、すぐ攻撃！ 強いスマッシュが出る,,,"Flick sideways, then attack for a strong smash!",Toque lateral y ataca: ¡un smash fuerte!,Toque para o lado e ataque: smash forte!,Sentil ke samping lalu serang: smash kuat!,옆으로 튕기고 바로 공격! 강한 스매시!,快推左右後立刻攻擊！打出強力重擊,快推左右后立刻攻击！打出强力重击,ปัดข้างแล้วโจมตีทันที! ได้สแมชแรง,Coup sec sur le côté puis attaque : gros smash !,"Kurz zur Seite, dann Angriff: starker Smash!",Резко вбок и сразу атака — мощный удар!,"Yana hızlı it, hemen saldır: güçlü smaç!"
+,横をはじいて、すぐ攻撃！ 強いスマッシュが出る（上と下もできる）,,,"Flick sideways, then attack for a strong smash! (Up and down work too)",Toque lateral y ataca: ¡un smash fuerte! (También arriba y abajo),Toque para o lado e ataque: smash forte! (Cima e baixo também),Sentil ke samping lalu serang: smash kuat! (Atas dan bawah juga),옆으로 튕기고 바로 공격! 강한 스매시! (위・아래도 가능),快推左右後立刻攻擊！打出強力重擊（上下也可以）,快推左右后立刻攻击！打出强力重击（上下也可以）,ปัดข้างแล้วโจมตีทันที! ได้สแมชแรง (ขึ้นและลงก็ได้),Coup sec sur le côté puis attaque : gros smash ! (Haut et bas aussi),"Kurz zur Seite, dann Angriff: starker Smash! (Auch oben und unten)",Резко вбок и сразу атака — мощный удар! (Вверх и вниз тоже),"Yana hızlı it, hemen saldır: güçlü smaç! (Yukarı ve aşağı da olur)"
 ,次のボスまで,,,Next boss in,,,,,,,,,,,
 ,次のレベルまで あと%d,,,%d to next level,Faltan %d para el siguiente nivel,Faltam %d para o próximo nível,%d lagi ke level berikutnya,다음 레벨까지 %d,距離下一級還差 %d,距离下一级还差 %d,อีก %d ถึงเลเวลถัดไป,Encore %d avant le niveau suivant,Noch %d bis zur nächsten Stufe,До следующего уровня: %d,Sonraki seviyeye %d
 ,次の電線は 氷の山の上か。,,,The next line is up on the ice mountain.,,,,,,,,,,,
@@ -1486,6 +1648,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,氷の変異。とがった氷を飛ばす。遠くからじわじわ攻める,,,An ice mutation. Shoots sharp ice and wears rivals down from afar,,,,,,,,,,,
 ,氷の女王,,,Ice Queen,,,,,,,,,,,
 ,氷の柱,,,Ice Pillar,Ice Pillar,Ice Pillar,Ice Pillar,Ice Pillar,Ice Pillar,Ice Pillar,Ice Pillar,Ice Pillar,Ice Pillar,Ice Pillar,Ice Pillar
+,氷の花びら,,,Ice Petals,Ice Petals,Ice Petals,Ice Petals,Ice Petals,Ice Petals,Ice Petals,Ice Petals,Ice Petals,Ice Petals,Ice Petals,Ice Petals
 ,氷河の皇帝,,,Glacier Emperor,Emperador Glaciar,Imperador Glacial,Kaisar Gletser,빙하의 황제,冰川皇帝,冰川皇帝,จักรพรรดิธารน้ำแข็ง,Empereur des Glaces,Gletscherkaiser,Император Ледника,Buzul İmparatoru
 ,氷河ブラスト,,,Glacier Blast,Glacier Blast,Glacier Blast,Glacier Blast,Glacier Blast,Glacier Blast,Glacier Blast,Glacier Blast,Glacier Blast,Glacier Blast,Glacier Blast,Glacier Blast
 ,決着,,,Finished,Fin,Fim,Selesai,결착,勝負已分,胜负已分,จบการต่อสู้,Terminé,Entschieden,Финал,Bitti
@@ -1554,6 +1717,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,磁界の決意,,,Magnetic Resolve,,,,,,,,,,,
 ,祭りの夜,,,Festival Night,,,,,,,,,,,
 ,祭りの大太鼓がねえ！ どこのどいつが持っていきやがった！,,,The festival's great drum is gone! Who took it!?,,,,,,,,,,,
+,秒針ばらい,,,Second Hand Sweep,Second Hand Sweep,Second Hand Sweep,Second Hand Sweep,Second Hand Sweep,Second Hand Sweep,Second Hand Sweep,Second Hand Sweep,Second Hand Sweep,Second Hand Sweep,Second Hand Sweep,Second Hand Sweep
 ,称号,,,Title,Título,Título,Gelar,칭호,稱號,称号,ฉายา,Titre,Titel,Титул,Unvan
 ,称号「エース」,,,"Title ""Ace""","Título ""Ace""","Título ""Ace""","Gelar ""Ace""","칭호 ""Ace""",稱號「Ace」,称号「Ace」,"ฉายา ""Ace""",Titre « Ace »,Titel „Ace“,Титул «Ace»,"Unvan ""Ace"""
 ,称号「ラッキー」,,,"Title ""Lucky""","Título ""Lucky""","Título ""Lucky""","Gelar ""Lucky""","칭호 ""Lucky""",稱號「Lucky」,称号「Lucky」,"ฉายา ""Lucky""",Titre « Lucky »,Titel „Lucky“,Титул «Lucky»,"Unvan ""Lucky"""
@@ -1672,8 +1836,10 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,赤い鬼火が燃え上がるガチャ限定オーラ,,,Gacha-only aura of blazing red demon fire,Gacha-only aura of blazing red demon fire,Gacha-only aura of blazing red demon fire,Gacha-only aura of blazing red demon fire,붉은 도깨비불이 타오르는 뽑기 한정 오라,紅色鬼火燃燒的轉蛋限定光環,红色鬼火燃烧的扭蛋限定光环,ออร่าเฉพาะกาชา เพลิงโอนิสีแดงลุกโชน,Gacha-only aura of blazing red demon fire,Gacha-only aura of blazing red demon fire,Аура только из гачи: алый огонь они,Gacha-only aura of blazing red demon fire
 ,走っている間はスタミナを使う,,,Dashing uses stamina,,,,,,,,,,,
 ,超新星,,,Supernova,Supernova,Supernova,Supernova,초신성,超新星,超新星,ซูเปอร์โนวา,Supernova,Supernova,Сверхновая,Süpernova
+,足きりクロー,,,Ankle Claw,Ankle Claw,Ankle Claw,Ankle Claw,Ankle Claw,Ankle Claw,Ankle Claw,Ankle Claw,Ankle Claw,Ankle Claw,Ankle Claw,Ankle Claw
 ,足もとから氷のトゲ！ 赤い地面からはなれよう,,,Ice spikes from below! Stay off the red ground,,,,,,,,,,,
 ,足もとに気をつけて。もう こおってるわよ。,,,Watch your feet. They're already frozen.,,,,,,,,,,,
+,足もとプル,,,Foot Pull,Foot Pull,Foot Pull,Foot Pull,Foot Pull,Foot Pull,Foot Pull,Foot Pull,Foot Pull,Foot Pull,Foot Pull,Foot Pull
 ,軌跡,,,Trail,,,,,,,,,,,
 ,転ぶ前に かけぬける！,,,I'll be gone before I slip!,,,,,,,,,,,
 ,輪が切れた。遠くから太鼓の音がする…,,,The loop is broken. I hear drums in the distance…,,,,,,,,,,,
@@ -1715,10 +1881,13 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,部屋を選ぶ,,,Choose a room,Elige una sala,Escolha uma sala,Pilih ruang,방 선택,選擇房間,选择房间,เลือกห้อง,Choisis une salle,Raum wählen,Выберите комнату,Oda seç
 ,重い一発をくらえ！,,,Take this heavy blow!,,,,,,,,,,,
 ,重い岩め、鉄のくさりで しばってやる！,,,"You heavy rock, I'll bind you in iron chains!",,,,,,,,,,,
+,重力のわな,,,Gravity Trap,Gravity Trap,Gravity Trap,Gravity Trap,Gravity Trap,Gravity Trap,Gravity Trap,Gravity Trap,Gravity Trap,Gravity Trap,Gravity Trap,Gravity Trap
 ,野生の目ざめ,,,Wild Awakening,,,,,,,,,,,
 ,金のひたいあてに黒い角,,,A golden brow guard with black horns,A golden brow guard with black horns,A golden brow guard with black horns,A golden brow guard with black horns,금빛 이마 장식과 검은 뿔,金色額飾與黑角,金色额饰与黑角,คาดหน้าผากทองกับเขาดำ,A golden brow guard with black horns,A golden brow guard with black horns,Золотой налобник с чёрными рогами,A golden brow guard with black horns
 ,金の粒が光る深い緑の体と金の王冠。奥義で王様スライムが落ちてくる,,,A deep green body with golden specks and a golden crown. The ultimate drops a king slime,Cuerpo verde profundo con motas de oro y corona dorada. La definitiva deja caer un rey slime,Corpo verde-escuro com pontos de ouro e coroa dourada. A suprema derruba um rei slime,Tubuh hijau tua berbintik emas dan mahkota emas. Ultimate menjatuhkan raja slime,금빛 알갱이가 빛나는 짙은 녹색 몸과 황금 왕관. 궁극기로 킹 슬라임이 떨어진다,閃著金粒的深綠身體與黃金王冠。奧義會落下史萊姆王,闪着金粒的深绿身体与黄金王冠。奥义会落下史莱姆王,ร่างเขียวเข้มประกายทองและมงกุฎทอง อัลติทิ้งราชาสไลม์ลงมา,Corps vert profond pailleté d'or et couronne dorée. L'ultime fait tomber un roi slime,Tiefgrüner Körper mit Goldsprenkeln und Goldkrone. Die Ultimate lässt einen König-Schleim fallen,Тёмно-зелёное тело с золотыми искрами и корона. Ульта обрушивает короля слаймов,Altın benekli koyu yeşil gövde ve altın taç. Ulti bir kral slime düşürür
 ,金棒,,,Iron Club,Garrote de hierro,Clava de ferro,Gada Besi,쇠몽둥이,鐵棒,铁棒,กระบองเหล็ก,Massue de fer,Eisenkeule,Железная палица,Demir Topuz
+,金棒 すねうち,,,Club Shin Strike,Club Shin Strike,Club Shin Strike,Club Shin Strike,Club Shin Strike,Club Shin Strike,Club Shin Strike,Club Shin Strike,Club Shin Strike,Club Shin Strike,Club Shin Strike,Club Shin Strike
+,金棒 なぎはらい,,,Club Sweep,Club Sweep,Club Sweep,Club Sweep,Club Sweep,Club Sweep,Club Sweep,Club Sweep,Club Sweep,Club Sweep,Club Sweep,Club Sweep
 ,金棒 ふりあげ,,,Club Upswing,Club Upswing,Club Upswing,Club Upswing,몽둥이 올려치기,鐵棒上揮,铁棒上挥,ฟาดกระบองขึ้น,Club Upswing,Club Upswing,Взмах палицей,Club Upswing
 ,金棒 ふりおろし,,,Club Swing,Club Swing,Club Swing,Club Swing,몽둥이 내려치기,鐵棒下揮,铁棒下挥,ฟาดกระบองลง,Club Swing,Club Swing,Удар палицей,Club Swing
 ,金棒 フルスイング,,,Full Swing,Full Swing,Full Swing,Full Swing,풀 스윙,鐵棒全力揮擊,铁棒全力挥击,ฟูลสวิง,Full Swing,Full Swing,Полный размах,Full Swing
@@ -1767,6 +1936,7 @@ The higher the %, the farther they fly!",,,,,,,,,,,
 ,食えるもんなら 食ってみろ！ 太鼓は返してもらうぜ！,,,Eat me if you can! I'm taking that drum back!,,,,,,,,,,,
 ,鬼おとし,,,Oni Drop,Oni Drop,Oni Drop,Oni Drop,오니 떨구기,鬼墜,鬼坠,โอนิดรอป,Oni Drop,Oni Drop,Падение они,Oni Drop
 ,鬼くだき,,,Oni Crusher,Oni Crusher,Oni Crusher,Oni Crusher,오니 부수기,鬼碎,鬼碎,โอนิครัชเชอร์,Oni Crusher,Oni Crusher,Сокрушитель они,Oni Crusher
+,鬼の地ひびき,,,Oni Rumble,Oni Rumble,Oni Rumble,Oni Rumble,Oni Rumble,Oni Rumble,Oni Rumble,Oni Rumble,Oni Rumble,Oni Rumble,Oni Rumble,Oni Rumble
 ,鬼の変異。大きな金棒で地面ごとたたき割る。ダメージを受けるほど怒って攻撃が強くなる,,,"Oni mutation. Smashes the ground with a huge iron club. The more damage it takes, the angrier and stronger it gets","Mutación oni. Destroza el suelo con un enorme garrote. Cuanto más daño recibe, más se enfurece y más fuerte pega","Mutação oni. Esmaga o chão com uma clava enorme. Quanto mais dano recebe, mais furioso e forte fica","Mutasi oni. Menghancurkan tanah dengan gada besi raksasa. Makin banyak terluka, makin marah dan makin kuat",오니의 변이. 거대한 쇠몽둥이로 땅째 부순다. 대미지를 받을수록 분노해 공격이 강해진다,鬼之變異。以巨大鐵棒連地面一起砸碎。受到越多傷害就越憤怒，攻擊越強,鬼之变异。以巨大铁棒连地面一起砸碎。受到越多伤害就越愤怒，攻击越强,กลายพันธุ์ยักษ์โอนิ ทุบพื้นแตกด้วยกระบองยักษ์ ยิ่งโดนดาเมจยิ่งโกรธและโจมตีแรงขึ้น,"Mutation oni. Fracasse le sol avec une énorme massue. Plus il subit de dégâts, plus sa rage le rend fort","Oni-Mutation. Zertrümmert den Boden mit einer riesigen Keule. Je mehr Schaden, desto wütender und stärker","Мутация они. Крушит землю огромной палицей. Чем больше получает урона, тем злее и сильнее бьёт",Oni mutasyonu. Dev topuzuyla yeri parçalar. Hasar aldıkça öfkelenir ve güçlenir
 ,鬼の変異。怒るほど強くなる金棒使い,,,Oni mutation. A club fighter who grows stronger with rage,Mutación oni. Luchador de garrote que se fortalece con la ira,Mutação oni. Lutador de clava que fica mais forte com a raiva,Mutasi oni. Petarung gada yang makin kuat saat marah,오니의 변이. 분노할수록 강해지는 몽둥이 전사,鬼之變異。越憤怒越強的鐵棒戰士,鬼之变异。越愤怒越强的铁棒战士,กลายพันธุ์โอนิ นักสู้กระบองที่ยิ่งโกรธยิ่งแกร่ง,Mutation oni. Un guerrier à la massue que la rage renforce,"Oni-Mutation. Ein Keulenkämpfer, den Wut stärker macht","Мутация они. Боец с палицей: чем злее, тем сильнее",Oni mutasyonu. Öfkelendikçe güçlenen topuzcu
 ,鬼の角,,,Oni Horns,Oni Horns,Oni Horns,Oni Horns,오니의 뿔,鬼之角,鬼之角,เขาโอนิ,Oni Horns,Oni Horns,Рога они,Oni Horns

@@ -965,7 +965,10 @@ net:on("HitFx", function(info: any)
 			end
 			-- なぐられた 場所と むきで のけぞりかたが かわる
 			local vr = vm:FindFirstChild("HumanoidRootPart") :: BasePart?
-			if vr and not info.boss and typeof(info.pos) == "Vector3" then
+			if vr and typeof(info.trip) == "number" then
+				Pose.trip(vm, info.trip, hs)
+				ctx.fx:trip(vm, info.trip)
+			elseif vr and not info.boss and typeof(info.pos) == "Vector3" then
 				Pose.hurt(vm, info.pos.Y - vr.Position.Y, info.dir, tonumber(info.power) or 30, hs)
 			end
 		end
