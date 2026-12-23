@@ -61,33 +61,40 @@ TutorialUI.Steps = {
 
 function TutorialUI.new(ui: any)
 	local self = setmetatable({ ui = ui, on = false, pending = false, step = 0, held = 0, n = 0, seq0 = 0, okAt = nil }, TutorialUI) :: any
-	local root = new("Frame", { Name = "TutorialCard", Size = UDim2.fromOffset(560, 150), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, ui.top + 4), BackgroundColor3 = Style.PANEL, BackgroundTransparency = 0.06, Visible = false, ZIndex = 24 }, ui.gui)
-	corner(root, 16)
-	self.edge = stroke(root, 4, YELLOW)
+	-- ほかの まどと おなじ 枠（もよう・黒い かげ・ななめの 見出し帯）
+	local root = new("Frame", { Name = "TutorialCard", Size = UDim2.fromOffset(580, 158), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, ui.top + 14), BackgroundColor3 = Style.PANEL, Visible = false, ZIndex = 24 }, ui.gui)
+	corner(root, 14)
+	stroke(root, 5)
 	Style.autoScale(root, 760, 0.62, 1)
+	Style.panelBg(root, 24)
+	local sh = new("Frame", { Size = UDim2.fromScale(1, 1), Position = UDim2.fromOffset(7, 7), BackgroundColor3 = INK, BackgroundTransparency = 0.2, ZIndex = 23 }, root)
+	corner(sh, 14)
+	local rim = new("Frame", { Name = "Rim", Size = UDim2.new(1, -8, 1, -8), Position = UDim2.fromOffset(4, 4), BackgroundTransparency = 1, ZIndex = 24 }, root)
+	corner(rim, 11)
+	self.edge = stroke(rim, 2, YELLOW)
 	self.root = root
-	self.head = label(root, { Size = UDim2.fromOffset(210, 24), Position = UDim2.fromOffset(16, 8), Text = "チュートリアル", TextColor3 = YELLOW, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 25 })
+	local head = image(root, Art.UI.header, { Name = "Head", Size = UDim2.new(1, 24, 0, 56), Position = UDim2.fromOffset(-18, -20), ScaleType = Enum.ScaleType.Stretch, ZIndex = 25 })
+	image(head, Art.UI.ic.dummy, { Size = UDim2.fromOffset(44, 44), Position = UDim2.fromOffset(14, 4), ZIndex = 26 })
+	self.head = label(head, { Size = UDim2.fromOffset(180, 26), Position = UDim2.fromOffset(78, 12), Text = "チュートリアル", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 26 })
 	-- すすみぐあい（点）
-	local dots = new("Frame", { Size = UDim2.new(1, -350, 0, 24), Position = UDim2.fromOffset(232, 8), BackgroundTransparency = 1, ZIndex = 25 }, root)
+	local dots = new("Frame", { Size = UDim2.fromOffset(200, 24), Position = UDim2.fromOffset(268, 13), BackgroundTransparency = 1, ZIndex = 26 }, head)
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 5), VerticalAlignment = Enum.VerticalAlignment.Center }, dots)
 	self.dots = {}
 	for i = 1, #TutorialUI.Steps do
-		local d = new("Frame", { Size = UDim2.fromOffset(12, 12), BackgroundColor3 = rgb(90, 70, 120), LayoutOrder = i, ZIndex = 25 }, dots)
+		local d = new("Frame", { Size = UDim2.fromOffset(12, 12), BackgroundColor3 = rgb(90, 70, 120), LayoutOrder = i, ZIndex = 26 }, dots)
 		corner(d, 6)
+		stroke(d, 2)
 		self.dots[i] = d
 	end
-	self.skip = new("TextButton", { Name = "Skip", Size = UDim2.fromOffset(100, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 6), BackgroundColor3 = rgb(70, 54, 100), Text = "", AutoButtonColor = true, ZIndex = 25 }, root)
-	corner(self.skip, 10)
-	stroke(self.skip, 2)
-	label(self.skip, { Size = UDim2.new(1, -12, 1, -12), Position = UDim2.fromOffset(6, 6), Text = "スキップ", Font = JP2, ZIndex = 26 })
-	self.text = label(root, { Size = UDim2.new(1, -32, 0, 34), Position = UDim2.fromOffset(16, 46), Text = "", ZIndex = 25 })
+	self.skip = button(root, "スキップ", Style.GREY, { Name = "Skip", Size = UDim2.fromOffset(112, 40), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 4, 0, -16), ZIndex = 27 })
+	self.text = label(root, { Size = UDim2.new(1, -32, 0, 34), Position = UDim2.fromOffset(16, 48), Text = "", ZIndex = 25 })
 	-- キーの ふだ
-	self.caps = new("Frame", { Size = UDim2.new(1, -32, 0, 50), Position = UDim2.fromOffset(16, 88), BackgroundTransparency = 1, ZIndex = 25 }, root)
+	self.caps = new("Frame", { Size = UDim2.new(1, -32, 0, 50), Position = UDim2.fromOffset(16, 94), BackgroundTransparency = 1, ZIndex = 25 }, root)
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10), HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }, self.caps)
 	-- できた！ の しるし
 	self.okMark = image(root, Art.UI.ic.check, { Size = UDim2.fromOffset(56, 56), AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -14, 1, -8), Visible = false, ZIndex = 27 })
 	-- さいご：つぎに どうするか
-	self.last = new("Frame", { Size = UDim2.new(1, -32, 0, 54), Position = UDim2.fromOffset(16, 86), BackgroundTransparency = 1, Visible = false, ZIndex = 25 }, root)
+	self.last = new("Frame", { Size = UDim2.new(1, -32, 0, 54), Position = UDim2.fromOffset(16, 90), BackgroundTransparency = 1, Visible = false, ZIndex = 25 }, root)
 	local lobby = button(self.last, "ロビーへ", Style.GREY, { Size = UDim2.new(0.42, -6, 1, 0), ZIndex = 25 })
 	local play = button(self.last, "すぐ遊ぶ ▶", GREEN, { Size = UDim2.new(0.58, -6, 1, 0), AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), ZIndex = 25 })
 	self.playBtn = play
@@ -110,20 +117,15 @@ function TutorialUI.new(ui: any)
 end
 
 function TutorialUI:_cap(i: number, k: string)
-	local box = new("Frame", { Size = UDim2.fromOffset(TOUCH and 50 or 50, 48), BackgroundColor3 = rgb(70, 54, 112), LayoutOrder = i, ZIndex = 25 }, self.caps)
-	corner(box, 11)
-	stroke(box, 3)
+	local box = new("Frame", { Size = UDim2.fromOffset(56, 50), BackgroundTransparency = 1, LayoutOrder = i, ZIndex = 25 }, self.caps)
+	image(box, Art.UI.btn.purple, { Size = UDim2.new(1, 8, 1, 6), Position = UDim2.fromOffset(-4, -2), ScaleType = Enum.ScaleType.Stretch, ZIndex = 25 })
 	if not TOUCH then
-		box.Size = UDim2.fromOffset(math.max(50, 22 + #k * 14), 48)
+		box.Size = UDim2.fromOffset(math.max(56, 28 + #k * 14), 50)
 		label(box, { Size = UDim2.new(1, -12, 1, -16), Position = UDim2.fromOffset(6, 8), Text = k, Font = JP2, TextColor3 = YELLOW, AutoLocalize = false, ZIndex = 26 })
 		return
 	end
 	local rot = string.match(k, "^stick:(%-?%d+)$")
 	local img = rot and Art.UI.ic.right or (Art.Icon :: any)[k]
-	if rot then
-		-- スティック：まるい 台の 中に むきの 矢じるし
-		corner(box, 24)
-	end
 	image(box, img, { Size = UDim2.fromOffset(38, 38), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Rotation = rot and tonumber(rot) or 0, ZIndex = 26 })
 end
 

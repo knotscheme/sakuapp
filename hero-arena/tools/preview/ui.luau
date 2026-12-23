@@ -30,6 +30,7 @@ local function shot(name)
 				local p, s = d.AbsolutePosition, d.AbsoluteSize
 				local e = { t = d.ClassName, n = d.Name, x = math.round(p.X * 10) / 10, y = math.round(p.Y * 10) / 10, w = math.round(s.X * 10) / 10, h = math.round(s.Y * 10) / 10, r = d.AbsoluteRotation, c = d.BackgroundColor3:ToHex(), a = d.BackgroundTransparency, clip = clip, z = z .. string.format("%04d", d.ZIndex) .. string.format("%04d", #list) }
 				if d:IsA("ImageLabel") or d:IsA("ImageButton") then
+					e.fit = d.ScaleType.Name
 					e.img, e.ia, e.ic = d.Image, d.ImageTransparency, d.ImageColor3:ToHex()
 				end
 				if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then
