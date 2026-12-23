@@ -100,6 +100,9 @@ local function applyProfile(p: any)
 		ui.diamond:refresh()
 		ui.avatar:refresh()
 	end
+	if p.Mastery then
+		ui.mastery:refresh()
+	end
 	if p.OwnedEvo or p.EvoOn then
 		ui:refreshEvo()
 	end
@@ -359,6 +362,15 @@ function ctx:buyEvo(id: string)
 	if res.ok then
 		applyProfile(res.profile)
 		ctx.fx:play("cheer", 1.2, 0.7)
+	end
+	return res
+end
+
+function ctx:masteryEquip(job: string, kind: string, lv: number)
+	local res = call("MasteryEquip", job, kind, lv)
+	if res.ok then
+		applyProfile(res.profile)
+		ctx.fx:play("charge", 1.4, 0.6)
 	end
 	return res
 end
@@ -758,6 +770,22 @@ net:on("PowerEnd", function(info: any)
 	if typeof(info) == "table" then
 		ctx.fx:shed(ctx.cam:modelOf(info.id), info.job)
 	end
+end)
+
+-- 熟練度が ふえた（けっかの あいだに お知らせ）
+net:on("MasteryUp", function(info: any)
+	local j = typeof(info) == "table" and JobConfig.get(info.job)
+	if not j then
+		return
+	end
+	task.delay(1, function()
+		if info.to > info.from then
+			ctx.fx:play("cheer", 1.2, 0.5)
+			ui:notice(Lang.f("%sの熟練度が Lv.%d に上がった！", Lang.t(j.Name), info.to), Art.Type[info.job])
+		else
+			ui:notice(Lang.f("%sの熟練度 +%d", Lang.t(j.Name), info.gain), Art.Type[info.job])
+		end
+	end)
 end)
 
 -- ストーリーの ボス：奥義の あと 覚醒

@@ -1968,14 +1968,48 @@ do
 	check("vs room solo w/o bots blocked", (kr:create(d, 2, "lab", 2, false)) and select(2, kr:start(d)) == "NEED_PLAYERS")
 end
 
+-- 熟練度
+do
+	local MC = require(Shared.Config.MasteryConfig)
+	check("mastery table", #MC.Need == 10 and MC.level(0) == 1 and MC.level(60) == 2 and MC.level(99999) == 10 and MC.ratio(30) == 0.5 and MC.ratio(99999) == 1)
+	check("mastery gain", MC.gain(true, 99) == 60 and MC.gain(false, 0) == 20)
+	local p: any = { Coins = 0, Job = "beast", Mastery = MC.migrate(nil), Gacha = GachaService.migrate(nil) }
+	local a, b, c = MC.add(p, "beast", 300)
+	check("mastery add", a == 1 and b == 4 and c == 150 and p.Coins == 150)
+	local a2, b2, c2 = MC.add(p, "beast", 1)
+	check("mastery coins once", a2 == 4 and b2 == 4 and c2 == 0 and p.Coins == 150)
+	check("mastery title", MC.canTitle(p.Mastery, "beast", 3) and not MC.canTitle(p.Mastery, "beast", 7) and not MC.canTitle(p.Mastery, "flame", 3) and not MC.canTitle(p.Mastery, "beast", 4) and not MC.canTitle(p.Mastery, "nope", 3))
+	check("mastery color locked", not MC.canColor(p.Mastery, "beast", "silver"))
+	MC.add(p, "beast", 200)
+	check("mastery color", MC.canColor(p.Mastery, "beast", "silver") and not MC.canColor(p.Mastery, "beast", "gold") and not MC.canColor(p.Mastery, "beast", 5))
+	p.Mastery.Title = { Job = "beast", Lv = 3 }
+	p.Mastery.Color.beast = "silver"
+	local lk = GachaService.look(p)
+	check("mastery look", lk.title == "ビースト使い" and lk.metal == "beast" and lk.tone == "silver", lk)
+	local back = MC.migrate(p.Mastery)
+	check("mastery save", back.XP.beast == 501 and back.Title.Lv == 3 and back.Color.beast == "silver" and back ~= p.Mastery)
+	local bad = MC.migrate({ XP = { beast = 0 / 0, nope = 5, flame = -3 }, Title = { Job = "beast", Lv = 10 }, Color = { beast = "gold" } })
+	check("mastery bad data", next(bad.XP) == nil and bad.Title == nil and next(bad.Color) == nil)
+	local rig = P(9601).Character
+	local Mut = require(Shared.Mutation)
+	Mut.apply(rig, "beast")
+	require(Shared.Gear).apply(rig, lk)
+	check("mastery sparkle", rig.HumanoidRootPart:FindFirstChild("HA_Tone") ~= nil and rig.Head:FindFirstChild("HA_Title") ~= nil)
+	require(Shared.Gear).apply(rig, {})
+	check("mastery sparkle off", rig.HumanoidRootPart:FindFirstChild("HA_Tone") == nil)
+	rig:Destroy()
+end
+
 -- 2対2
 do
+	local gains = {}
 	local tn = RR.fake()
 	local MT, RT
 	local F = FighterService.new({ net = tn, clock = clock, ping = function() return 0 end, onKO = function(f, by) if MT then MT:onKO(f, by) end end })
 	local bf = Instance.new("Folder"); bf.Name = "TeamBots"; bf.Parent = workspace
 	MT = MatchService.new({ net = tn, clock = clock, fighters = F, bots = BotService.new({ fighters = F, folder = bf, clock = clock }), stages = stages })
 	MT.resultsDelay = 0.05
+	MT.onMastery = function(pl, job, won, kos) gains[pl] = { job, won, kos } end
 	local mt
 	RT = RoomService.new({ net = tn, startMatch = function(room)
 		mt = MT:start(room.Members, { slot = 3, stageId = "lab", size = room.Max, bots = room.Bots, teams = room.Team and room.Teams or nil })
@@ -2017,6 +2051,7 @@ do
 	task.wait(1.3)
 	local r = tn:last("Results", b)
 	check("team results", mt.state == "done" and r.winTeam == "red" and r.mvp == fa.id and r.rows[1].rank == 1 and r.rows[2].rank == 1 and r.rows[2].id == b.UserId and r.rows[3].rank == 2 and r.rows[4].rank == 2 and r.rows[4].team == "blue", r)
+	check("team mastery", gains[a] and gains[a][1] == "beast" and gains[a][2] == true and gains[b][2] == true and gains[c][2] == false)
 	check("team coins", r.rows[2].coins > r.rows[3].coins or r.rows[3].bot or r.rows[2].coins > r.rows[4].coins)
 	task.wait(0.2)
 	check("team cleared in lobby", fa.arena == LA and fa.team == nil)

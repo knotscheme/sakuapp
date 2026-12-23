@@ -143,7 +143,6 @@ NPCあり || With NPCs
 ROOM %d を開く || Open ROOM %d
 オーラショップ（見た目だけ） || Aura Shop (cosmetic only)
 レイド限定 || Raid exclusive
-つける || Equip
 遊び方 || How to play
 コードを入力 || Enter code
 ミュータントが全部使えるようになった！ || All mutants unlocked!
@@ -1347,3 +1346,92 @@ KOすると巨大な金棒が落ちてくる || A giant iron club crashes down o
 味方 || Ally
 押すとこのチームへ || Tap to join this team
 そのチームはいっぱいです || That team is full
+熟練度 || Mastery
+シルバーカラー || Silver Color
+ゴールドカラー || Gold Color
+まだ || Locked
+つける || Equip
+はずす || Remove
+次のレベルまで あと%d || %d to next level
+最高レベル！ || Max level!
+試合で使うほど上がります。強さは変わりません || Goes up as you play this type. It never changes your strength
+%sの熟練度が Lv.%d に上がった！ || %s mastery is now Lv.%d!
+%sの熟練度 +%d || %s mastery +%d
+ビースト使い || Beast User
+【ビースト使い】 || 【Beast User】
+ビーストの達人 || Beast Expert
+【ビーストの達人】 || 【Beast Expert】
+ビーストマスター || Beast Master
+【ビーストマスター】 || 【Beast Master】
+フレイム使い || Flame User
+【フレイム使い】 || 【Flame User】
+フレイムの達人 || Flame Expert
+【フレイムの達人】 || 【Flame Expert】
+フレイムマスター || Flame Master
+【フレイムマスター】 || 【Flame Master】
+マグネット使い || Magnet User
+【マグネット使い】 || 【Magnet User】
+マグネットの達人 || Magnet Expert
+【マグネットの達人】 || 【Magnet Expert】
+マグネットマスター || Magnet Master
+【マグネットマスター】 || 【Magnet Master】
+プラント使い || Plant User
+【プラント使い】 || 【Plant User】
+プラントの達人 || Plant Expert
+【プラントの達人】 || 【Plant Expert】
+プラントマスター || Plant Master
+【プラントマスター】 || 【Plant Master】
+ロック使い || Rock User
+【ロック使い】 || 【Rock User】
+ロックの達人 || Rock Expert
+【ロックの達人】 || 【Rock Expert】
+ロックマスター || Rock Master
+【ロックマスター】 || 【Rock Master】
+アイス使い || Ice User
+【アイス使い】 || 【Ice User】
+アイスの達人 || Ice Expert
+【アイスの達人】 || 【Ice Expert】
+アイスマスター || Ice Master
+【アイスマスター】 || 【Ice Master】
+ボルト使い || Volt User
+【ボルト使い】 || 【Volt User】
+ボルトの達人 || Volt Expert
+【ボルトの達人】 || 【Volt Expert】
+ボルトマスター || Volt Master
+【ボルトマスター】 || 【Volt Master】
+スライム使い || Slime User
+【スライム使い】 || 【Slime User】
+スライムの達人 || Slime Expert
+【スライムの達人】 || 【Slime Expert】
+スライムマスター || Slime Master
+【スライムマスター】 || 【Slime Master】
+ウインド使い || Wind User
+【ウインド使い】 || 【Wind User】
+ウインドの達人 || Wind Expert
+【ウインドの達人】 || 【Wind Expert】
+ウインドマスター || Wind Master
+【ウインドマスター】 || 【Wind Master】
+ギャラクシー使い || Galaxy User
+【ギャラクシー使い】 || 【Galaxy User】
+ギャラクシーの達人 || Galaxy Expert
+【ギャラクシーの達人】 || 【Galaxy Expert】
+ギャラクシーマスター || Galaxy Master
+【ギャラクシーマスター】 || 【Galaxy Master】
+シャドウ使い || Shadow User
+【シャドウ使い】 || 【Shadow User】
+シャドウの達人 || Shadow Expert
+【シャドウの達人】 || 【Shadow Expert】
+シャドウマスター || Shadow Master
+【シャドウマスター】 || 【Shadow Master】
+クロノ使い || Chrono User
+【クロノ使い】 || 【Chrono User】
+クロノの達人 || Chrono Expert
+【クロノの達人】 || 【Chrono Expert】
+クロノマスター || Chrono Master
+【クロノマスター】 || 【Chrono Master】
+オニ使い || Oni User
+【オニ使い】 || 【Oni User】
+オニの達人 || Oni Expert
+【オニの達人】 || 【Oni Expert】
+オニマスター || Oni Master
+【オニマスター】 || 【Oni Master】

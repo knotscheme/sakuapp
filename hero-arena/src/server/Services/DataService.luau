@@ -14,6 +14,7 @@ local FarmConfig = require(Shared:WaitForChild("Config"):WaitForChild("FarmConfi
 local QuestConfig = require(Shared:WaitForChild("Config"):WaitForChild("QuestConfig"))
 local RankConfig = require(Shared:WaitForChild("Config"):WaitForChild("RankConfig"))
 local DiamondConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiamondConfig"))
+local MasteryConfig = require(Shared:WaitForChild("Config"):WaitForChild("MasteryConfig"))
 local MissionConfig = require(Shared:WaitForChild("Config"):WaitForChild("MissionConfig"))
 local GachaService = require(script.Parent:WaitForChild("GachaService"))
 
@@ -41,6 +42,7 @@ export type Profile = {
 	Raid: any, -- 日替わりレイド（メダル・クリア日・週の かず）
 	Farm: any, -- スライム・ラッシュ（ベスト・回数・かせいだ合計）
 	OwnedEvo: { [string]: boolean }, -- 進化アバター（もっている）
+	Mastery: any, -- 熟練度（MasteryConfig）
 	EvoOn: { [string]: boolean }, -- 進化アバターを 使っている タイプ
 	Rank: any, -- ランク戦（シーズン・BP・最高ランク）
 }
@@ -93,6 +95,7 @@ function DataService.defaultProfile(): Profile
 		Rank = RankConfig.defaultState(),
 		OwnedEvo = {},
 		EvoOn = {},
+		Mastery = MasteryConfig.migrate(nil),
 	}
 end
 
@@ -196,6 +199,7 @@ function DataService.migrate(raw: any): Profile
 	p.Raid = RaidConfig.migrate(raw.Raid)
 	p.Farm = FarmConfig.migrate(raw.Farm)
 	p.Rank = RankConfig.migrate(raw.Rank)
+	p.Mastery = MasteryConfig.migrate(raw.Mastery)
 	-- 進化アバター（もっている・使っている）
 	for _, key in { "OwnedEvo", "EvoOn" } do
 		if typeof(raw[key]) == "table" then
@@ -365,6 +369,7 @@ function DataService:save(plr: any, release: boolean?): boolean
 		snapshot.Farm = table.clone(s.profile.Farm)
 		snapshot.OwnedEvo = table.clone(s.profile.OwnedEvo)
 		snapshot.EvoOn = table.clone(s.profile.EvoOn)
+		snapshot.Mastery = MasteryConfig.migrate(s.profile.Mastery)
 		snapshot.Daily = DiamondConfig.cloneDaily(s.profile.Daily)
 		snapshot.Mission = MissionConfig.migrate(s.profile.Mission)
 		snapshot.Receipts = table.clone(s.profile.Receipts)

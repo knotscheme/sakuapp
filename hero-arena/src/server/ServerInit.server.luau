@@ -9,6 +9,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("Config"):WaitForChild("GameConfig"))
 local StoryConfig = require(Shared:WaitForChild("Config"):WaitForChild("StoryConfig"))
 local DiffConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiffConfig"))
+local MasteryConfig = require(Shared:WaitForChild("Config"):WaitForChild("MasteryConfig"))
 local MissionConfig = require(Shared:WaitForChild("Config"):WaitForChild("MissionConfig"))
 local QuestConfig = require(Shared:WaitForChild("Config"):WaitForChild("QuestConfig"))
 local JobConfig = require(Shared:WaitForChild("Config"):WaitForChild("JobConfig"))
@@ -124,6 +125,17 @@ match = MatchService.new({
 	bots = bots,
 	stages = stages,
 	data = data,
+	onMastery = function(plr, job, won, kos)
+		local p: any = data:get(plr)
+		if not p then
+			return
+		end
+		local n = MasteryConfig.gain(won, kos)
+		local a, b, coins = MasteryConfig.add(p, job, n)
+		data:markDirty(plr)
+		net:fire(plr, "ProfileChanged", { Mastery = p.Mastery, Coins = p.Coins })
+		net:fire(plr, "MasteryUp", { job = job, gain = n, from = a, to = b, coins = coins })
+	end,
 	onStory = function(m, rank)
 		local st = m.story
 		local plr = st.player
@@ -429,7 +441,7 @@ end
 
 local function profileView(p: any)
 	MissionConfig.roll(p, os.time())
-	return { Mission = p.Mission, Coins = p.Coins, Diamonds = p.Diamonds, Daily = p.Daily, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn }
+	return { Mission = p.Mission, Coins = p.Coins, Diamonds = p.Diamonds, Daily = p.Daily, Job = p.Job, OwnedJobs = p.OwnedJobs, Stats = p.Stats, Aura = p.Aura, OwnedAuras = p.OwnedAuras, Number = p.Number, OwnedNumbers = p.OwnedNumbers, Settings = p.Settings, Tutorial = p.Tutorial, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH, Quests = p.Quests, Gacha = p.Gacha, GachaDay = GachaConfig.day(os.time()), Raid = p.Raid, Farm = p.Farm, Rank = p.Rank, OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn, Mastery = p.Mastery }
 end
 
 -- ゲームパス：買ったら すぐ、もっている人は 入ったときに 見た目を わたす
@@ -506,6 +518,32 @@ net:on("EquipEvo", function(plr, id: string, on: boolean)
 	data:markDirty(plr)
 	reEvo(plr, id)
 	return { ok = true, profile = { OwnedEvo = p.OwnedEvo, EvoOn = p.EvoOn } }
+end)
+-- 熟練度：称号・色ちがいを つける（もう つけて いれば はずす）
+net:on("MasteryEquip", function(plr, job: string, kind: string, lv: number)
+	local p: any = data:get(plr)
+	if not p then
+		return { ok = false, err = "LOADING" }
+	end
+	local s = p.Mastery
+	if kind == "Title" and MasteryConfig.canTitle(s, job, lv) then
+		local on = s.Title and s.Title.Job == job and s.Title.Lv == lv
+		s.Title = not on and { Job = job, Lv = lv } or nil
+	else
+		local c = kind == "Color" and MasteryConfig.Reward[lv] and MasteryConfig.Reward[lv].Color
+		if not c or not MasteryConfig.canColor(s, job, c) then
+			return { ok = false, err = "BAD_ITEM" }
+		end
+		s.Color[job] = s.Color[job] ~= c and c or nil
+	end
+	data:markDirty(plr)
+	local f = fighters:get(plr)
+	if kind == "Color" and f and f.job == job and f.arena == LOBBY and plr.Character then
+		-- 色を もとに もどしてから つけなおす
+		Mutation.apply(plr.Character, job, nil, nil, evoOn(plr, f, job))
+	end
+	applyLook(plr)
+	return { ok = true, profile = { Mastery = s } }
 end)
 net:on("BuyRun", function(plr, kind: string)
 	local p = data:get(plr)

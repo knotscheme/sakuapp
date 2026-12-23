@@ -84,6 +84,7 @@ local Defs: { [string]: Def } = {
 	BuyAura = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 4, 1 } },
 	BuyRun = { kind = "function", dir = "c2s", args = { A.str(8) }, rate = { 3, 1 } }, -- ダイヤで 報酬 +1回
 	BuyEvo = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 3, 1 } }, -- 進化アバター
+	MasteryEquip = { kind = "function", dir = "c2s", args = { A.str(16), A.str(8), A.int(2, 10) }, rate = { 6, 2 } }, -- 熟練度の 称号・色ちがいを つける／はずす
 	EquipEvo = { kind = "function", dir = "c2s", args = { A.str(16), A.bool() }, rate = { 5, 2 } },
 	EquipAura = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 5, 2 } },
 	BuyNumber = { kind = "function", dir = "c2s", args = { A.str(16) }, rate = { 4, 1 } },
@@ -134,6 +135,7 @@ local Defs: { [string]: Def } = {
 	Swing = { kind = "event", dir = "s2c" }, -- だれかが わざを だした（見た目用）
 	AirJumpFx = { kind = "event", dir = "s2c" }, -- だれかの 空中ジャンプ（見た目用）
 	PowerEnd = { kind = "event", dir = "s2c" }, -- へんしんの おわり（鎧が われる）
+	MasteryUp = { kind = "event", dir = "s2c" }, -- 熟練度が ふえた
 	BossAwake = { kind = "event", dir = "s2c" }, -- ストーリーの ボスが 覚醒した・もどった
 	EvoIntro = { kind = "event", dir = "s2c" }, -- 最終ステージ：進化した すがたで たたかう
 	UltFreeze = { kind = "event", dir = "s2c" }, -- 奥義の 時間停止

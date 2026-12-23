@@ -152,7 +152,7 @@ function Gear.clear(char: Instance)
 	end
 	local root = char:FindFirstChild("HumanoidRootPart")
 	if root then
-		for _, n in { "HA_Trail", "HA_T0", "HA_T1", "HA_Trail2", "HA_T2", "HA_T3" } do
+		for _, n in { "HA_Trail", "HA_T0", "HA_T1", "HA_Trail2", "HA_T2", "HA_T3", "HA_Tone" } do
 			local x = root:FindFirstChild(n)
 			if x then
 				x:Destroy()
@@ -261,6 +261,24 @@ function Gear.apply(char: Model, look: { [string]: string })
 		ic.Parent = bb
 		bb.Parent = head
 	end
+	-- 熟練度の 色ちがい：足もとから キラキラ
+	local tone = look.tone and (look.tone == "gold" and rgb(255, 205, 70) or rgb(205, 225, 255)) or nil
+	if tone and root then
+		local at = Instance.new("Attachment")
+		at.Name = "HA_Tone"
+		at.Position = Vector3.new(0, -1, 0)
+		at.Parent = root
+		local pe = Instance.new("ParticleEmitter")
+		pe.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		pe.Color = ColorSequence.new(tone)
+		pe.LightEmission = 0.9
+		pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 0.34), NumberSequenceKeypoint.new(1, 0) })
+		pe.Rate = look.tone == "gold" and 14 or 8
+		pe.Lifetime = NumberRange.new(0.7, 1.2)
+		pe.Speed = NumberRange.new(1.5, 3)
+		pe.SpreadAngle = Vector2.new(50, 50)
+		pe.Parent = at
+	end
 	-- 2体目の ★5：メタリック カラー（変異パーツが 金ぞくの 光に）
 	if look.metal then
 		local mut = char:FindFirstChild("Mutation")
@@ -269,14 +287,14 @@ function Gear.apply(char: Model, look: { [string]: string })
 				if d:IsA("MeshPart") then
 					-- 3D コスチューム：もようを のこして 金ぞくの つや、光る ところは 金いろ
 					if d.Material == Enum.Material.Neon then
-						d.Color = rgb(255, 205, 70)
+						d.Color = tone or rgb(255, 205, 70)
 					else
 						d.Material = Enum.Material.Foil
 						d.Reflectance = 0.28
 					end
 				elseif d:IsA("BasePart") and d.Material ~= Enum.Material.Neon then
 					d.Material = Enum.Material.Foil
-					d.Color = d.Color:Lerp(rgb(255, 210, 90), 0.45)
+					d.Color = d.Color:Lerp(tone or rgb(255, 210, 90), tone and 0.65 or 0.45)
 					d.Reflectance = 0.25
 				end
 			end

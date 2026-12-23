@@ -771,6 +771,22 @@ if ui then
 			{ rank = 3, id = 2, name = "B", job = "magnet", kos = 0, falls = 3, coins = 10 },
 		} })
 	end)
+	try("mastery", function()
+		ui.ctx.state.profile = ui.ctx.state.profile or {}
+		local was = ui.ctx.state.profile.Mastery
+		ui.ctx.state.profile.Mastery = { XP = { beast = 510 }, Title = { Job = "beast", Lv = 3 }, Color = {} }
+		ui.mastery:open("beast")
+		assert(ui.mastery.win.Visible and ui.mastery.lv.Text == "Lv.5" and ui.jobCards.beast.mastery.Text == "Lv.5" and ui.jobCards.flame.mastery.Text == "Lv.1", "mastery level")
+		assert(#ui.mastery.rows == 10, "rows " .. #ui.mastery.rows)
+		local on = 0
+		for _, r in ui.mastery.rows do on += r.on and 1 or 0 end
+		assert(on == 1 and ui.mastery.rows[2].text.Text == "ビースト使い", "mastery title on")
+		ui.mastery:open("oni")
+		assert(ui.mastery.lv.Text == "Lv.1", "other type")
+		ui.ctx.state.profile.Mastery = was
+		ui:closeAll()
+		assert(not ui.mastery.win.Visible, "mastery closes")
+	end)
 	try("2v2", function()
 		ui:setMyRoom({ id = 1, state = "Recruiting", count = 2, max = 4, team = true, stageName = "x", bots = true, hostId = 1, canStart = false, members = { { id = 1, name = "T", host = true, team = 1 }, { id = 2, name = "B", team = 2 } } })
 		assert(ui.mySlots[1].name.Text == "T" and ui.mySlots[3].name.Text == "B" and ui.myTeam == 1, "team seats")
@@ -928,7 +944,7 @@ if cctx then
 	for _, n in { "ProfileChanged", "Fighters", "Swing", "HitFx", "Launch", "Proj", "KO", "Respawn", "MatchState", "Rooms", "MyRoom", "Results", "Notice", "Dbg", "UltFreeze", "PowerEnd", "Emote" } do
 		try("handler " .. n, function() assert(H[n], "missing") end)
 	end
-	for _, m in { "selectJob", "refreshRooms", "roomCreate", "roomJoin", "roomLeave", "roomReady", "roomTeam", "roomStart", "buyAura", "equipAura", "setMusic", "tutorialDone", "updateGates", "onUlt", "ultFreeze", "storyStart", "claimQuest", "emote" } do
+	for _, m in { "selectJob", "refreshRooms", "roomCreate", "roomJoin", "roomLeave", "roomReady", "roomTeam", "roomStart", "buyAura", "equipAura", "setMusic", "tutorialDone", "updateGates", "onUlt", "ultFreeze", "storyStart", "claimQuest", "emote", "masteryEquip" } do
 		try("ctx." .. m, function() assert(type(cctx[m]) == "function", "missing") end)
 	end
 	try("fire HitFx", function() H.HitFx({ pos = Vector3.new(0, 62, 0), victim = -1, attacker = 1, pct = 30, power = 80, heavy = true, fx = "slash", job = "beast", dir = Vector3.new(1, 0.3, 0) }) end)

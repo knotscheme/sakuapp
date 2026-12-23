@@ -1,6 +1,7 @@
 --!strict
 -- ガチャの しくみ（サーバーだけが ひく。結果は サーバーの 乱数で きまる）
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local MasteryConfig = require(Shared:WaitForChild("Config"):WaitForChild("MasteryConfig"))
 local GachaConfig = require(Shared:WaitForChild("Config"):WaitForChild("GachaConfig"))
 local CosmeticConfig = require(Shared:WaitForChild("Config"):WaitForChild("CosmeticConfig"))
 
@@ -249,6 +250,15 @@ function GachaService.look(p: any): { [string]: string }
 	end
 	if p.Job and g.Metal[p.Job] and g.UseMetal ~= false then
 		out.metal = p.Job
+	end
+	-- 熟練度：称号は ガチャの 称号より 優先、色ちがいは つかっている タイプだけ
+	local ms = p.Mastery
+	if ms then
+		out.title = ms.Title and MasteryConfig.titleOf(ms.Title.Job, ms.Title.Lv) or out.title
+		if p.Job and ms.Color[p.Job] then
+			out.metal = p.Job
+			out.tone = ms.Color[p.Job]
+		end
 	end
 	return out
 end

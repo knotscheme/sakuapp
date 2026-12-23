@@ -26,6 +26,7 @@ local DiamondUI = require(script.Parent:WaitForChild("DiamondUI"))
 local AvatarUI = require(script.Parent:WaitForChild("AvatarUI"))
 local DailyUI = require(script.Parent:WaitForChild("DailyUI"))
 local MvpUI = require(script.Parent:WaitForChild("MvpUI"))
+local MasteryUI = require(script.Parent:WaitForChild("MasteryUI"))
 local PracticeUI = require(script.Parent:WaitForChild("PracticeUI"))
 local TutorialUI = require(script.Parent:WaitForChild("TutorialUI"))
 local DiffConfig = require(Shared:WaitForChild("Config"):WaitForChild("DiffConfig"))
@@ -167,6 +168,7 @@ function UI.new(ctx: any)
 	self.avatar = AvatarUI.new(self)
 	self.daily = DailyUI.new(self)
 	self.mvp = MvpUI.new(self)
+	self.mastery = MasteryUI.new(self)
 	self.dailyWin = self.daily.win
 	self.raid = RaidUI.new(self)
 	self.raidWin = self.raid.win
@@ -175,7 +177,7 @@ function UI.new(ctx: any)
 	self.practice = PracticeUI.new(self)
 	self.tutorial = TutorialUI.new(self)
 	-- まどが ひらいて いる あいだは メニュー・クエストを かくす（かさならない）
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.rankWin, self.talk.root, self.unlockUi.root } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.mastery and self.mastery.win, self.rankWin, self.talk.root, self.unlockUi.root } do
 		if w then
 			w:GetPropertyChangedSignal("Visible"):Connect(function()
 				self:_syncHud()
@@ -763,7 +765,7 @@ function UI:open(win: Frame)
 	if self.gacha and self.gacha.root.Visible then
 		self.gacha.root.Visible = false
 	end
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.rankWin } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.mastery and self.mastery.win, self.rankWin } do
 		if w and w ~= win then
 			w.Visible = false
 		end
@@ -780,7 +782,7 @@ function UI:closeAll()
 		self.gacha.root.Visible = false
 		self.gacha.sub.Visible = false
 	end
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.rankWin } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.rankWin, self.mastery and self.mastery.win } do
 		if w then
 			w.Visible = false
 		end
@@ -895,7 +897,7 @@ function UI:_typeCard(parent: Instance, j: any, order: number): any
 	corner(sel, 10)
 	new("UIPadding", { PaddingLeft = UDim.new(0, 5), PaddingRight = UDim.new(0, 5) }, sel)
 	Style.cap(sel, 17)
-	local stamp = label(c, { Size = UDim2.fromOffset(120, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 10), Text = "SELECTED", Font = EN, TextColor3 = YELLOW, Rotation = 8, Visible = false, ZIndex = Z + 3 })
+	local stamp = label(c, { Size = UDim2.fromOffset(120, 34), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 42), Text = "SELECTED", Font = EN, TextColor3 = YELLOW, Rotation = 8, Visible = false, ZIndex = Z + 3 })
 	-- まだ つかえない タイプ（シルエット ＋ かいほう じょうけん）
 	local lock = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(10, 5, 20), BackgroundTransparency = 0.35, Visible = false, ZIndex = Z + 4 }, c)
 	corner(lock, 14)
@@ -908,6 +910,16 @@ function UI:_typeCard(parent: Instance, j: any, order: number): any
 		stroke(gt, 3)
 		label(gt, { Size = UDim2.new(1, -8, 1, -6), Position = UDim2.fromOffset(4, 3), Text = "★5ガチャで出る！ ▶", ZIndex = Z + 7 })
 	end
+	-- 熟練度（おすと くわしく）
+	local ms = new("TextButton", { Name = "Mastery", Size = UDim2.fromOffset(82, 32), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 6), BackgroundColor3 = rgb(40, 24, 66), AutoButtonColor = true, Text = "", ZIndex = Z + 8 }, c)
+	corner(ms, 10)
+	stroke(ms, 2.5, YELLOW)
+	image(ms, Art.UI.ic.medal, { Size = UDim2.fromOffset(28, 28), Position = UDim2.fromOffset(3, 2), ZIndex = Z + 9 })
+	local mt = label(ms, { Size = UDim2.new(1, -36, 1, -8), Position = UDim2.fromOffset(32, 4), Text = "Lv.1", AutoLocalize = false, Font = EN, TextColor3 = YELLOW, ZIndex = Z + 9 })
+	ms.Activated:Connect(function()
+		self.ctx.fx:play("click")
+		self.mastery:open(j.Id)
+	end)
 	-- ノーマル／進化の 切りかえ（買っていなければ お店へ）
 	local evoBtn = nil
 	if Mutation.hasEvo(j.Id) then
@@ -923,7 +935,7 @@ function UI:_typeCard(parent: Instance, j: any, order: number): any
 			end
 		end)
 	end
-	local card = { evoBtn = evoBtn, btn = c, stroke = st, color = j.Color, vp = vp, cam = cam, model = nil, sel = sel, stamp = stamp, phase = order * 1.7, id = j.Id, art = artImg, lock = lock, locked = false, lockText = lt }
+	local card = { mastery = mt, evoBtn = evoBtn, btn = c, stroke = st, color = j.Color, vp = vp, cam = cam, model = nil, sel = sel, stamp = stamp, phase = order * 1.7, id = j.Id, art = artImg, lock = lock, locked = false, lockText = lt }
 	c.Activated:Connect(function()
 		if card.locked and j.Soon then
 			self.ctx.fx:play("click", 0.7)
@@ -4142,7 +4154,7 @@ end
 ----------------------------------------------------------------- きりかえ
 function UI:_syncHud()
 	local open = false
-	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.rankWin, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root, self.storyRes and self.storyRes.root } do
+	for _, w in { self.typeWin, self.roomsWin, self.createWin, self.inviteWin, self.kindWin, self.shopWin, self.setWin, self.tutWin, self.storyWin, self.raidWin, self.farmWin, self.diaWin, self.dailyWin, self.mastery and self.mastery.win, self.rankWin, self.talk and self.talk.root, self.unlockUi and self.unlockUi.root, self.storyRes and self.storyRes.root } do
 		if w and w.Visible then
 			open = true
 		end

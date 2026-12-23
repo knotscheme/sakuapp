@@ -134,6 +134,16 @@ ui:setMyRoom(nil)
 ui:setMode("match")
 ui:showResults({ myId = 1, why = "last", stageName = "研究所", mvp = 1, rows = { { rank = 1, id = 1, name = "Tester", job = "oni", kos = 3, falls = 0, coins = 55, dmg = 321, combo = 6 } } })
 task.wait(1.8)
+--@mastery
+ui:closeAll()
+ui:setMode("lobby")
+ui:setMyRoom(nil)
+ui.ctx.state.profile = { Mastery = { XP = { beast = 1200, flame = 210, magnet = 40 }, Title = { Job = "beast", Lv = 7 }, Color = {} } }
+ui.mastery:open("beast")
+--@mastypes
+ui:closeAll()
+ui.mastery:refresh()
+ui.typeWin.Visible = true
 --@teamroom
 ui:closeAll()
 ui:setMode("lobby")

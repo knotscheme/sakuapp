@@ -96,7 +96,6 @@ Dr.ヌル || Dr. Null || Dr. Null || Dr. Null || Dr. Null || Dr. Null || Dr. Nul
 準備OK！ || ¡Listo! || Pronto! || Siap! || 준비 완료! || 準備OK！ || 准备OK！ || พร้อม! || Prêt ! || Bereit! || Готов! || Hazır!
 準備やめる || No listo || Não pronto || Batal siap || 준비 취소 || 取消準備 || 取消准备 || ยกเลิกพร้อม || Pas prêt || Nicht bereit || Не готов || Hazır değil
 やめる || Cancelar || Cancelar || Batal || 그만두기 || 取消 || 取消 || ยกเลิก || Annuler || Abbrechen || Отмена || İptal
-つける || Equipar || Equipar || Pakai || 장착 || 裝備 || 装备 || สวมใส่ || Équiper || Anlegen || Надеть || Kuşan
 装備中 || Equipado || Equipado || Dipakai || 장착 중 || 裝備中 || 装备中 || สวมอยู่ || Équipé || Angelegt || Надето || Kuşanıldı
 1回引く || Tirar x1 || Girar x1 || Tarik x1 || 1회 뽑기 || 抽1次 || 抽1次 || สุ่ม x1 || Tirer x1 || x1 ziehen || Крутить x1 || x1 çek
 10連引く || Tirar x10 || Girar x10 || Tarik x10 || 10연 뽑기 || 10連抽 || 10连抽 || สุ่ม x10 || Tirer x10 || x10 ziehen || Крутить x10 || x10 çek
@@ -452,3 +451,14 @@ KOすると巨大な金棒が落ちてくる || A giant iron club crashes down o
 味方 || Aliado || Aliado || Teman || 아군 || 隊友 || 队友 || เพื่อน || Allié || Verbündet || Союзник || Müttefik
 押すとこのチームへ || Toca para unirte || Toque para entrar || Ketuk untuk gabung || 눌러서 이 팀으로 || 點擊加入此隊 || 点击加入此队 || แตะเพื่อเข้าทีมนี้ || Touche pour rejoindre || Tippen zum Beitreten || Нажми, чтобы перейти || Katılmak için dokun
 そのチームはいっぱいです || Ese equipo está lleno || Esse time está cheio || Tim itu penuh || 그 팀은 가득 찼어요 || 該隊已滿 || 该队已满 || ทีมนั้นเต็มแล้ว || Cette équipe est complète || Das Team ist voll || Команда заполнена || O takım dolu
+熟練度 || Maestría || Maestria || Penguasaan || 숙련도 || 熟練度 || 熟练度 || ความชำนาญ || Maîtrise || Meisterschaft || Мастерство || Ustalık
+シルバーカラー || Color plata || Cor prata || Warna perak || 실버 컬러 || 銀色外觀 || 银色外观 || สีเงิน || Couleur argent || Silberfarbe || Серебряный цвет || Gümüş renk
+ゴールドカラー || Color oro || Cor ouro || Warna emas || 골드 컬러 || 金色外觀 || 金色外观 || สีทอง || Couleur or || Goldfarbe || Золотой цвет || Altın renk
+まだ || Bloqueado || Bloqueado || Terkunci || 잠김 || 未解鎖 || 未解锁 || ยังไม่ปลดล็อก || Verrouillé || Gesperrt || Закрыто || Kilitli
+つける || Equipar || Equipar || Pakai || 장착 || 裝備 || 装备 || สวมใส่ || Équiper || Anlegen || Надеть || Tak
+はずす || Quitar || Remover || Lepas || 해제 || 卸下 || 卸下 || ถอด || Retirer || Ablegen || Снять || Çıkar
+次のレベルまで あと%d || Faltan %d para el siguiente nivel || Faltam %d para o próximo nível || %d lagi ke level berikutnya || 다음 레벨까지 %d || 距離下一級還差 %d || 距离下一级还差 %d || อีก %d ถึงเลเวลถัดไป || Encore %d avant le niveau suivant || Noch %d bis zur nächsten Stufe || До следующего уровня: %d || Sonraki seviyeye %d
+最高レベル！ || ¡Nivel máximo! || Nível máximo! || Level maksimal! || 최고 레벨! || 最高等級！ || 最高等级！ || เลเวลสูงสุด! || Niveau max ! || Höchststufe! || Макс. уровень! || En yüksek seviye!
+試合で使うほど上がります。強さは変わりません || Sube al usar este tipo. No cambia tu fuerza || Sobe ao usar este tipo. Não muda sua força || Naik saat tipe ini dipakai. Kekuatan tidak berubah || 경기에서 쓸수록 올라가요. 강함은 변하지 않아요 || 在對戰中使用就會提升，不影響強度 || 在对战中使用就会提升，不影响强度 || ยิ่งใช้ในแมตช์ยิ่งเพิ่ม ไม่มีผลต่อความแข็งแกร่ง || Augmente en jouant ce type. Ta force ne change pas || Steigt, wenn du diesen Typ spielst. Deine Stärke bleibt gleich || Растёт, когда ты играешь этим типом. Сила не меняется || Bu tipi oynadıkça artar. Gücün değişmez
+%sの熟練度が Lv.%d に上がった！ || ¡Maestría de %s: Lv.%d! || Maestria de %s: Lv.%d! || Penguasaan %s naik ke Lv.%d! || %s 숙련도가 Lv.%d로 올랐다! || %s熟練度升到 Lv.%d！ || %s熟练度升到 Lv.%d！ || ความชำนาญ %s ขึ้นเป็น Lv.%d! || Maîtrise %s : Lv.%d ! || %s-Meisterschaft: Lv.%d! || Мастерство «%s»: Lv.%d! || %s ustalığı Lv.%d oldu!
+%sの熟練度 +%d || Maestría de %s +%d || Maestria de %s +%d || Penguasaan %s +%d || %s 숙련도 +%d || %s熟練度 +%d || %s熟练度 +%d || ความชำนาญ %s +%d || Maîtrise %s +%d || %s-Meisterschaft +%d || Мастерство «%s» +%d || %s ustalığı +%d

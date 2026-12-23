@@ -47,6 +47,7 @@ function MatchService.new(deps: any)
 	self.onReturn = deps.onReturn
 	self.onFinish = deps.onFinish
 	self.onStory = deps.onStory
+	self.onMastery = deps.onMastery
 	self.onRaid = deps.onRaid
 	self.onFarm = deps.onFarm
 	self.onQuit = deps.onQuit
@@ -673,6 +674,13 @@ function MatchService:ranking(m: Match): { any }
 	return rank
 end
 
+-- つかった タイプの 熟練度（ひとりぶん）
+function MatchService:_mastery(f: any, won: boolean, kos: number)
+	if self.onMastery and not f.isBot then
+		pcall(self.onMastery, f.player, f.job, won, kos)
+	end
+end
+
 function MatchService:finish(m: Match, why: string)
 	if m.state == "done" then
 		return
@@ -702,6 +710,7 @@ function MatchService:finish(m: Match, why: string)
 		end)
 	end
 	for n, f in rank do
+		self:_mastery(f, m.teams and f.team == m.winTeam or not m.teams and n == 1 and not f.out, f.kos)
 		-- 2対2 は 勝ち＝1位、負け＝ほうびは 3位 あつかい
 		local i = m.teams and (f.team == m.winTeam and 1 or 3) or n
 		local coins = 0
@@ -783,6 +792,7 @@ function MatchService:_finishRaid(m: Match, why: string)
 	local rows = {}
 	for i, f in heroes do
 		local r = res[f]
+		self:_mastery(f, m.raid.won == true, 0)
 		table.insert(rows, { rank = i, id = f.id, name = f.name, job = f.job, kos = f.kos, falls = f.falls, bot = f.isBot, coins = r and r.coins or 0, dmg = dmgOf(f), grade = r and r.rank or nil })
 	end
 	if self.net then
@@ -832,6 +842,7 @@ function MatchService:_finishFarm(m: Match, why: string)
 	local rows = {}
 	for i, f in list do
 		local r = res[f]
+		self:_mastery(f, false, 0)
 		table.insert(rows, { rank = i, id = f.id, name = f.name, job = f.job, pops = fm.pops[f] or 0, found = fm.coinsBy[f] or 0, coins = r and r.coins or 0, kos = f.kos, falls = f.falls })
 	end
 	if self.net then
