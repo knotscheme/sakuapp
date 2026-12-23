@@ -1338,3 +1338,5 @@ KOすると巨大な金棒が落ちてくる || A giant iron club crashes down o
 %s の提供割合（確率） || %s drop rates
 10連は最後の1回が★3以上を保証。\n★5が%d回出ないと、好きな★5を選んでもらえる（天井）。\n天井の回数はガチャごとに数えます。 || The last pull of a x10 is ★3 or higher.\nIf no ★5 appears in %d pulls, choose any ★5 from that gacha.\nPulls are counted separately for each gacha.
 ★5 ミュータント 出現中！ || ★5 mutants available!
+ミュータント\nラボ || Mutant Lab
+時と鬼\nの門 || Gate of Time & Oni

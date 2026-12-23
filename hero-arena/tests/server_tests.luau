@@ -1091,6 +1091,30 @@ do
 			end
 		end
 	end
+	do -- 見本（うく タイプ）：髪は つなぎの しゅるいに かかわらず 頭に ついて いく
+		local Mutation = require(Shared:WaitForChild("Mutation"))
+		for _, how in { "Weld", "none" } do
+			local r = game:GetService("Players"):CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+			local ac = Instance.new("Accessory")
+			local h = Instance.new("Part")
+			h.Name = "Handle"
+			local at = Instance.new("Attachment")
+			at.Name = "HatAttachment"
+			at.Parent = h
+			h.CFrame = r.Head.CFrame * CFrame.new(0, 0.6, 0)
+			h.Parent = ac
+			if how == "Weld" then
+				local w = Instance.new("Weld")
+				w.Name, w.Part0, w.Part1 = "AccessoryWeld", h, r.Head
+				w.Parent = h
+			end
+			ac.Parent = r
+			Mutation.apply(r, "galaxy")
+			local d = r.Head.CFrame:PointToObjectSpace(h.Position)
+			check("hair follows the head " .. how, (d - Vector3.new(0, 0.6, 0)).Magnitude < 0.05, tostring(d))
+			r:Destroy()
+		end
+	end
 	do -- 変身した ときの 手足は、ふつうの アバター（手 約1.0・足 約1.0）より 小さく ならない
 		local Pl = game:GetService("Players")
 		local Mutation = require(Shared:WaitForChild("Mutation"))

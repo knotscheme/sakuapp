@@ -25,8 +25,8 @@ local LIME = rgb(120, 255, 110)
 
 -- ガチャごとの 見た目：背景・色・ポッドの いち・おちる カプセルの 絵
 local LOOK: { [string]: any } = {
-	lab = { bg = Art.Gacha.bg, col = LIME, pod = { 0.415, 0.2, 0.17, 0.56 }, cap = Art.Stamp.dna or Art.UI.ic.dna, line = "未確認の変異体を検知！" },
-	rift = { bg = Art.Gacha.bg2, col = rgb(90, 225, 255), pod = { 0.437, 0.27, 0.126, 0.42 }, cap = Art.UI.ic.r_gear, line = "時と鬼の門が開く！" },
+	lab = { tab = Art.UI.gacha.lab, bg = Art.Gacha.bg, col = LIME, pod = { 0.415, 0.2, 0.17, 0.56 }, cap = Art.Stamp.dna or Art.UI.ic.dna, line = "未確認の変異体を検知！" },
+	rift = { tab = Art.UI.gacha.rift, bg = Art.Gacha.bg2, col = rgb(90, 225, 255), pod = { 0.437, 0.27, 0.126, 0.42 }, cap = Art.UI.ic.r_gear, line = "時と鬼の門が開く！" },
 }
 
 local GachaUI = {}
@@ -219,7 +219,7 @@ function GachaUI:_buildMain()
 		local r = new("Frame", { Size = UDim2.new(0.06, 0, 1, 0), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Rotation = i * 15, BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0 }, self.rays)
 		new("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.82), NumberSequenceKeypoint.new(1, 1) }) }, r)
 	end
-	self.pickImg = image(stage, "", { Position = UDim2.fromScale(0.03, 0.1), Size = UDim2.fromScale(0.4, 0.72), ScaleType = Enum.ScaleType.Fit })
+	self.pickImg = image(stage, "", { Position = UDim2.fromScale(0.075, 0.1), Size = UDim2.fromScale(0.4, 0.72), ScaleType = Enum.ScaleType.Fit })
 	-- 名前の 帯
 	local plate = box(stage, 0.03, 0.75, 0.38, 0.17, { BackgroundColor3 = INK, BackgroundTransparency = 0.15, Rotation = -2 })
 	corner(plate, 12)
@@ -230,27 +230,24 @@ function GachaUI:_buildMain()
 	self.pickName = txt(p2, "", { Font = EN, TextColor3 = Color3.new(1, 1, 1), TextXAlignment = Enum.TextXAlignment.Left, StrokeT = 3 })
 	local p3 = box(plate, 0.04, 0.72, 0.92, 0.24)
 	self.pickDesc = txt(p3, "", { Font = JP2, TextColor3 = rgb(220, 210, 240), TextXAlignment = Enum.TextXAlignment.Left, StrokeT = 1.5 })
-	-- ガチャの しゅるい
+	-- ガチャの しゅるい：左はしに 絵つきの バナーを たてに（上の 角は Roblox の メニューが あるので あける）
 	self.bannerTabs = {}
 	for i, bn in GachaConfig.Banners do
-		local b = new("TextButton", { Position = UDim2.fromScale(0.03 + (i - 1) * 0.178, 0.02), Size = UDim2.fromScale(0.17, 0.085), BackgroundColor3 = rgb(45, 35, 70), Text = "", AutoButtonColor = true, ZIndex = 3 }, stage)
-		corner(b, 10)
-		local st = stroke(b, 3)
-		local top = GachaConfig.get(bn.Pickup[1])
-		image(b, top and Art.Type[top.Ref] or "", { Size = UDim2.fromScale(0.26, 1.1), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(-0.03, 0.5), ScaleType = Enum.ScaleType.Fit, ZIndex = 4 })
-		local tb = box(b, 0.24, 0.16, 0.73, 0.68, { ZIndex = 4 })
-		txt(tb, bn.Name, { Font = JP, TextWrapped = false, ZIndex = 5 })
+		local L = LOOK[bn.Id]
+		local b = Style.artButton(stage, L.tab, { Name = "Banner_" .. bn.Id, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0.004, 0.245 + (i - 1) * 0.17), Size = UDim2.fromScale(0.215, 0.142), ZIndex = 4 })
+		local tb = box(b, 0.6, 0.12, 0.35, 0.74, { ZIndex = 5 })
+		local t = txt(tb, bn.Tab, { Font = JP, ZIndex = 6, StrokeT = 2 })
 		b.Activated:Connect(function()
 			self.ctx.fx:play("click")
 			self:setBanner(bn.Id)
 		end)
-		self.bannerTabs[bn.Id] = { btn = b, stroke = st }
+		self.bannerTabs[bn.Id] = { btn = b, text = t }
 	end
-	-- ★5 の きりかえ
+	-- ★5 の きりかえ（名前の 帯の 右上）
 	self.pickTabs = {}
 	for i, id in self.banner.Pickup do
 		local it = GachaConfig.get(id)
-		local b = new("ImageButton", { Position = UDim2.fromScale(0.03 + (i - 1) * 0.07, 0.16), Size = UDim2.fromScale(0.06, 0.106), BackgroundColor3 = INK, AutoButtonColor = true, Image = it and Art.Type[it.Ref] or "" }, stage)
+		local b = new("ImageButton", { Position = UDim2.fromScale(0.305 + (i - 1) * 0.065, 0.685), Size = UDim2.fromScale(0.058, 0.103), BackgroundColor3 = INK, AutoButtonColor = true, Image = it and Art.Type[it.Ref] or "", ZIndex = 4 }, stage)
 		corner(b, 40)
 		local st = stroke(b, 3, Color3.new(1, 1, 1))
 		b.Activated:Connect(function()
@@ -282,66 +279,60 @@ function GachaUI:_buildMain()
 	end)
 
 	-- むりょう・1回・10連
-	local function bigBtn(x: number, y: number, w: number, h: number, color: Color3): TextButton
-		local b = new("TextButton", { Position = UDim2.fromScale(x, y), Size = UDim2.fromScale(w, h), BackgroundColor3 = color, Text = "", AutoButtonColor = true }, stage)
-		corner(b, 16)
-		stroke(b, 4)
-		new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), rgb(170, 170, 190)) }, b)
+	local function bigBtn(img: string, x: number, y: number, w: number, h: number): TextButton
+		local b = Style.artButton(stage, img, { Position = UDim2.fromScale(x, y), Size = UDim2.fromScale(w, h) })
+		local pic = b:FindFirstChild("Pic") :: ImageLabel
+		pic.ScaleType = Enum.ScaleType.Stretch
 		return b
 	end
-	self.freeBtn = bigBtn(0.63, 0.32, 0.35, 0.11, GOLD)
-	local fb = box(self.freeBtn, 0.04, 0.08, 0.92, 0.84)
-	self.freeText = txt(fb, "", { Font = JP, TextColor3 = Color3.new(1, 1, 1), StrokeT = 3 })
+	local function price(b: TextButton, x: number, y: number, w: number, h: number, n: number): TextLabel
+		local r = box(b, x, y, w, h, { ZIndex = 2 })
+		image(r, Art.Icon.coin, { Size = UDim2.fromScale(0.36, 1), ScaleType = Enum.ScaleType.Fit, ZIndex = 3 })
+		return txt(box(r, 0.38, 0.05, 0.62, 0.9, { ZIndex = 3 }), tostring(n), { Font = EN, TextColor3 = YELLOW, StrokeT = 3, ZIndex = 4, TextXAlignment = Enum.TextXAlignment.Left })
+	end
+	self.freeBtn = bigBtn(Art.UI.gacha.green, 0.63, 0.292, 0.35, 0.118)
+	self.freeText = txt(box(self.freeBtn, 0.1, 0.17, 0.8, 0.62, { ZIndex = 2 }), "", { Font = JP, StrokeT = 3, ZIndex = 3 })
 	self.freeBtn.Activated:Connect(function()
 		self:pull("free")
 	end)
-	self.oneBtn = bigBtn(0.63, 0.49, 0.165, 0.19, rgb(70, 150, 255))
+	-- 10連 … いちばん 大きく 金色
+	self.tenBtn = bigBtn(Art.UI.gacha.gold, 0.625, 0.425, 0.36, 0.2)
+	txt(box(self.tenBtn, 0.11, 0.24, 0.45, 0.5, { ZIndex = 2 }), "10連引く", { Font = JP, StrokeT = 3.5, ZIndex = 3 })
+	self.tenCost = price(self.tenBtn, 0.59, 0.27, 0.32, 0.44, GachaConfig.Cost.Ten)
 	do
-		local a = box(self.oneBtn, 0.05, 0.06, 0.9, 0.48)
-		txt(a, "1回引く", { Font = JP, StrokeT = 3 })
-		local b = box(self.oneBtn, 0.12, 0.56, 0.8, 0.36)
-		image(b, Art.Icon.coin, { Size = UDim2.fromScale(0.3, 1), ScaleType = Enum.ScaleType.Fit })
-		local c = box(b, 0.3, 0, 0.7, 1)
-		txt(c, tostring(GachaConfig.Cost.One), { Font = EN, TextColor3 = YELLOW })
-	end
-	self.oneBtn.Activated:Connect(function()
-		self:pull("one")
-	end)
-	self.tenBtn = bigBtn(0.815, 0.49, 0.165, 0.19, rgb(190, 80, 255))
-	do
-		local a = box(self.tenBtn, 0.05, 0.06, 0.9, 0.48)
-		txt(a, "10連引く", { Font = JP, StrokeT = 3 })
-		local b = box(self.tenBtn, 0.12, 0.56, 0.8, 0.36)
-		image(b, Art.Icon.coin, { Size = UDim2.fromScale(0.3, 1), ScaleType = Enum.ScaleType.Fit })
-		local c = box(b, 0.3, 0, 0.7, 1)
-		self.tenCost = txt(c, tostring(GachaConfig.Cost.Ten), { Font = EN, TextColor3 = YELLOW })
-		-- リボン
-		local rib = box(self.tenBtn, 0.1, -0.2, 0.8, 0.24, { BackgroundTransparency = 0, BackgroundColor3 = Style.RED, Rotation = 4, ZIndex = 3 })
-		corner(rib, 8)
+		local rib = box(self.tenBtn, 0.56, -0.1, 0.38, 0.27, { BackgroundTransparency = 0, BackgroundColor3 = Style.RED, Rotation = 3, ZIndex = 4 })
+		corner(rib, 6)
 		stroke(rib, 2)
-		self.tenRibbon = txt(rib, "", { Font = JP, ZIndex = 4, StrokeT = 2 })
+		self.tenRibbon = txt(box(rib, 0.05, 0.1, 0.9, 0.8, { ZIndex = 5 }), "", { Font = JP, ZIndex = 6, StrokeT = 2 })
 	end
 	self.tenBtn.Activated:Connect(function()
 		self:pull("ten")
 	end)
-	local note = box(stage, 0.63, 0.69, 0.35, 0.05)
+	self.oneBtn = bigBtn(Art.UI.gacha.blue, 0.665, 0.637, 0.28, 0.135)
+	txt(box(self.oneBtn, 0.12, 0.2, 0.42, 0.56, { ZIndex = 2 }), "1回引く", { Font = JP, StrokeT = 3, ZIndex = 3 })
+	price(self.oneBtn, 0.58, 0.23, 0.32, 0.5, GachaConfig.Cost.One)
+	self.oneBtn.Activated:Connect(function()
+		self:pull("one")
+	end)
+	local note = box(stage, 0.63, 0.777, 0.35, 0.04)
 	txt(note, "10連は★3以上が1つ必ず出る", { Font = JP2, TextColor3 = rgb(220, 220, 240), StrokeT = 1.5 })
 
 	-- 下の タブ
-	local tabs = box(stage, 0.63, 0.76, 0.35, 0.1)
+	local tabs = box(stage, 0.63, 0.825, 0.35, 0.1)
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0.02, 0), SortOrder = Enum.SortOrder.LayoutOrder }, tabs)
-	for i, t in { { "確率", "odds" }, { "図鑑", "coll" }, { "履歴", "hist" } } do
+	for i, t in { { "確率", "odds", Art.UI.ic.odds }, { "図鑑", "coll", Art.UI.ic.book }, { "履歴", "hist", Art.UI.ic.hist } } do
 		local b = new("TextButton", { Size = UDim2.fromScale(0.32, 1), BackgroundColor3 = rgb(45, 35, 70), Text = "", LayoutOrder = i, AutoButtonColor = true }, tabs)
 		corner(b, 10)
 		stroke(b, 3)
-		local tb = box(b, 0.1, 0.12, 0.8, 0.76)
+		image(b, t[3], { Size = UDim2.fromScale(0.42, 1.02), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0.02, 0.48), ScaleType = Enum.ScaleType.Fit })
+		local tb = box(b, 0.45, 0.2, 0.5, 0.6)
 		txt(tb, t[1], { Font = JP })
 		b.Activated:Connect(function()
 			self.ctx.fx:play("click")
 			self:openSub(t[2])
 		end)
 	end
-	local legal = box(stage, 0.63, 0.88, 0.35, 0.05)
+	local legal = box(stage, 0.63, 0.94, 0.35, 0.04)
 	txt(legal, "ガチャは コインだけで引けます", { Font = JP2, TextColor3 = rgb(170, 170, 200), StrokeT = 1 })
 end
 
@@ -370,8 +361,10 @@ function GachaUI:setBanner(id: string, pick: number?)
 	self.subStroke.Color = L.col
 	for k, t in self.bannerTabs do
 		local on = k == bn.Id
-		t.btn.BackgroundColor3 = on and rgb(255, 200, 40) or rgb(45, 35, 70)
-		t.stroke.Color = on and Color3.new(1, 1, 1) or INK
+		-- えらんで いる 方：大きく 明るく
+		tween(t.btn, 0.18, { Size = on and UDim2.fromScale(0.24, 0.1585) or UDim2.fromScale(0.2, 0.132) })
+		t.btn.Pic.ImageColor3 = on and Color3.new(1, 1, 1) or rgb(120, 120, 135)
+		t.text.TextColor3 = on and L.col or rgb(190, 185, 205)
 	end
 	for i, t in self.pickTabs do
 		local it = GachaConfig.get(bn.Pickup[i])
@@ -429,12 +422,14 @@ function GachaUI:refresh()
 	local freeOk = g.FreeDay ~= prof.GachaDay
 	self.freeOk = freeOk
 	self.freeText.Text = freeOk and "1日1回 無料で引く！" or "無料は また明日"
-	self.freeBtn.BackgroundColor3 = freeOk and GOLD or rgb(90, 90, 110)
+	local OFF, ON = rgb(105, 105, 115), Color3.new(1, 1, 1);
+	(self.freeBtn :: any).Pic.ImageColor3 = freeOk and ON or OFF
 	local tenCost = sl.FirstTen and GachaConfig.Cost.Ten or GachaConfig.Cost.FirstTen
 	self.tenCost.Text = tostring(tenCost)
 	self.tenRibbon.Text = sl.FirstTen and "★3以上 確定" or "初回半額！"
-	self.oneBtn.BackgroundColor3 = coins >= GachaConfig.Cost.One and rgb(70, 150, 255) or rgb(80, 80, 100)
-	self.tenBtn.BackgroundColor3 = coins >= tenCost and rgb(190, 80, 255) or rgb(80, 80, 100)
+	for _, e in { { self.oneBtn, GachaConfig.Cost.One }, { self.tenBtn, tenCost } } :: { any } do
+		e[1].Pic.ImageColor3 = coins >= e[2] and ON or OFF
+	end
 	if self.sub and self.sub.Visible and self.subKind then
 		self:openSub(self.subKind)
 	end
@@ -445,6 +440,20 @@ function GachaUI:open()
 		return
 	end
 	self.root.Visible = true
+	-- この 画面の 絵を さきに 読む（うしろの 読みこみの じゅん番を またない）
+	task.spawn(function()
+		local list: { any } = {}
+		for _, bn in GachaConfig.Banners do
+			table.insert(list, LOOK[bn.Id].bg)
+			for _, id in bn.Pickup do
+				local it = GachaConfig.get(id)
+				table.insert(list, it and Art.Char[it.Ref])
+			end
+		end
+		pcall(function()
+			game:GetService("ContentProvider"):PreloadAsync(list)
+		end)
+	end)
 	self.pickAt = os.clock()
 	self:setBanner(self.banner.Id, self.pick)
 	self.stage.Position = UDim2.fromScale(0.5, 0.56)
@@ -471,7 +480,7 @@ function GachaUI:_step()
 	local t = os.clock()
 	if self.root.Visible then
 		self.rays.Rotation = (t * 12) % 360
-		self.pickImg.Position = UDim2.fromScale(0.03, 0.1 + math.sin(t * 1.6) * 0.008)
+		self.pickImg.Position = UDim2.fromScale(0.075, 0.1 + math.sin(t * 1.6) * 0.008)
 		-- 6びょうで ★5 を きりかえ
 		if t - (self.pickAt or t) > 6 and not (self.sub and self.sub.Visible) then
 			self.pickAt = t
@@ -481,11 +490,10 @@ function GachaUI:_step()
 			self.podModel:PivotTo(CFrame.new(0, math.sin(t * 1.3) * 0.25, 0) * CFrame.Angles(0, math.rad(180 + t * 40), 0))
 		end
 		if self.freeOk then
-			local k = (math.sin(t * 5) + 1) / 2
-			self.freeBtn.Rotation = math.sin(t * 5) * 1.5
-			self.freeBtn.BackgroundColor3 = GOLD:Lerp(Color3.new(1, 1, 1), k * 0.3)
+			-- ひける 日だけ 文字が ひかる
+			self.freeText.TextColor3 = Color3.new(1, 1, 1):Lerp(rgb(255, 235, 110), (math.sin(t * 5) + 1) / 2)
 		else
-			self.freeBtn.Rotation = 0
+			self.freeText.TextColor3 = rgb(190, 190, 200)
 		end
 	end
 	if self.show.Visible and self.showModel and self.showModel.Parent then

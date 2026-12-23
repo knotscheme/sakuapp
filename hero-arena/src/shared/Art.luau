@@ -121,6 +121,14 @@ local Art = {
 			node = { "rbxassetid://129020585819711", "rbxassetid://77781452749768", "rbxassetid://133979248715001" }, -- クリア・いどめる・まだ
 			diff = { "rbxassetid://128688064761757", "rbxassetid://97500853069391", "rbxassetid://106511737941166" },
 		},
+		-- ガチャの ボタンと バナー
+		gacha = {
+			gold = "rbxassetid://110678425770537",
+			blue = "rbxassetid://119256174715253",
+			green = "rbxassetid://85703138402760",
+			lab = "rbxassetid://114590930276390",
+			rift = "rbxassetid://111191165525017",
+		},
 		header = "rbxassetid://82056881249344",
 		-- タイプ名の 帯（ない タイプは グレーの ボタン台を タイプ色で ぬる）
 		plate = {
@@ -213,6 +221,9 @@ local Art = {
 		r_hittaiko = "rbxassetid://83505790285713",
 		r_trailoni = "rbxassetid://125232338073631",
 		r_num = "rbxassetid://97799856111972",
+		odds = "rbxassetid://108600836620972",
+		book = "rbxassetid://99917620109896",
+		hist = "rbxassetid://88893104403865",
 		r_title = "rbxassetid://73316743672545",
 		},
 		mark = {

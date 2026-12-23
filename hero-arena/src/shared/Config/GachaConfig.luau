@@ -23,7 +23,7 @@ GachaConfig.Rarity = {
 
 -- Kind: job / aura / num（％の数字）/ ko / back / hit / trail / hat / title / coins / badge
 export type Item = { Id: string, Name: string, Kind: string, Rarity: number, Weight: number, Ref: string?, Amount: number?, Desc: string, Icon: string?, Banner: string? }
-export type Banner = { Id: string, Name: string, Title: string, Color: Color3, Items: { Item }, Pickup: { string } }
+export type Banner = { Id: string, Name: string, Tab: string, Title: string, Color: Color3, Items: { Item }, Pickup: { string } }
 
 local LAB = {
 	-- ★5（合計 3%）
@@ -86,8 +86,8 @@ local RIFT = {
 
 -- Pickup … 画面の 大きな 絵・天井で えらべる ★5
 GachaConfig.Banners = {
-	{ Id = "lab", Name = "ミュータント・ラボ", Title = "MUTANT LAB", Color = rgb(120, 255, 110), Items = LAB, Pickup = { "j_galaxy", "j_shadow" } },
-	{ Id = "rift", Name = "時と鬼の門", Title = "TIME & ONI", Color = rgb(90, 225, 255), Items = RIFT, Pickup = { "j_chrono", "j_oni" } },
+	{ Id = "lab", Name = "ミュータント・ラボ", Tab = "ミュータント\nラボ", Title = "MUTANT LAB", Color = rgb(120, 255, 110), Items = LAB, Pickup = { "j_galaxy", "j_shadow" } },
+	{ Id = "rift", Name = "時と鬼の門", Tab = "時と鬼\nの門", Title = "TIME & ONI", Color = rgb(90, 225, 255), Items = RIFT, Pickup = { "j_chrono", "j_oni" } },
 } :: { Banner }
 -- ぜんぶの ★5（ロビーの ポッドの 見本）
 GachaConfig.Pickup = {} :: { string }

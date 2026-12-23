@@ -1199,7 +1199,20 @@ local function poseFree(char: Model)
 		if c:IsA("Accessory") then
 			local h = c:FindFirstChild("Handle")
 			local w = h and (h:FindFirstChild("AccessoryWeld") or h:FindFirstChildOfClass("Weld"))
-			local p = w and (w :: Weld).Part1
+			local p: any = w and (if (w :: Weld).Part1 == h then (w :: Weld).Part0 else (w :: Weld).Part1)
+			if h and not p then
+				-- つなぎが Weld でない アバターも ある：おなじ 名前の 取りつけ点を もつ 体の 部分を さがす
+				for _, at in h:GetChildren() do
+					if at:IsA("Attachment") and not p then
+						for b in was do
+							if b:FindFirstChild(at.Name) then
+								p = b
+								break
+							end
+						end
+					end
+				end
+			end
 			if h and h:IsA("BasePart") and p and was[p] then
 				h.CFrame = p.CFrame * (was[p]:Inverse() * h.CFrame)
 			end
