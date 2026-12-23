@@ -53,6 +53,22 @@ task.wait(7)
 log("farm vh", m2 and m2.state, "diff", m2 and m2.diff, "err", stepErrN, stepErr)
 match:quit(P)
 task.wait(0.5)
+-- ストーリーの ほうびは ダイヤ（はじめて だけ）・管理者は アバター ぜんぶ
+do
+	local prof = { Coins = 10, Diamonds = 1, OwnedJobs = {}, OwnedEvo = {}, Story = { beast = 2 }, StoryHard = {}, StoryVH = {} }
+	local get0, save0, dirty0 = data.get, data.save, data.markDirty
+	data.get = function(s, p) if p == P then return prof end return get0(s, p) end
+	data.save = function(s, p) if p == P then return true end return save0(s, p) end
+	data.markDirty = function(s, p) if p ~= P then return dirty0(s, p) end end
+	local function clear(stage, diff) return match.onStory({ story = { chapter = "beast", stage = stage, player = P, diff = diff } }, { { player = P, out = false } }) end
+	local a, b, c = clear(3, 1), clear(3, 1), clear(1, 3)
+	log((a.diamonds == 7 and a.unlock == "plant" and b.diamonds == 0 and c.diamonds == 5 and prof.Diamonds == 13 and prof.Coins == 10) and "story diamonds good" or "FAIL story diamonds", prof.Diamonds, prof.Coins)
+	unlockAll(prof)
+	local n = 0
+	for _ in prof.OwnedEvo do n += 1 end
+	log(n == 11 and "owner avatars good" or "FAIL owner avatars", n)
+	data.get, data.save, data.markDirty = get0, save0, dirty0
+end
 -- ストーリーの ボス：奥義の あと 覚醒 → 時間で もどる
 do
 	local m3 = match:start({ P }, { slot = 11, stageId = "rock", size = 2, foes = { { Job = "rock", Skill = 0.1, Stocks = 1, Boss = true, Model = "bastion", Name = "B" } }, playerStocks = 5, time = 240, story = { chapter = "beast", stage = 7, player = P, diff = 1 } })

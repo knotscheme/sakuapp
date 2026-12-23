@@ -8,7 +8,7 @@ export type Line = { Who: string, Text: string }
 export type Foe = { Job: string, Skill: number, Stocks: number, Boss: boolean?, Model: string? }
 export type Stage = { Title: string, Stage: string, Foes: { Foe }, Lines: { Line }, Win: string }
 export type Chapter = { Id: string, Title: string, Sub: string, Unlock: { [number]: string }, Stages: { Stage }, Gacha: boolean?, Own: boolean?, Bonus: { [number]: number }? }
--- Gacha = true … ガチャの 目玉キャラの 章。そのキャラを もっている 人だけ あそべる（Bonus … クリアで もらえる コイン）
+-- Gacha = true … ガチャの 目玉キャラの 章。そのキャラを もっている 人だけ あそべる（Bonus … クリアで もらえる ダイヤ）
 -- Own = true … 仲間の 章。その なかまを もっている 人だけ あそべる（もって いない あいだは カギつきで 見える）
 
 -- プレイヤーの ストック（たくさん）と、NPC の ダメージ（ひかえめ）
@@ -20,7 +20,8 @@ StoryConfig.FoeStocks = 1 -- てきの ストックは この数まで
 StoryConfig.FoeLaunch = 1.6 -- てきが 吹っとぶ つよさ
 StoryConfig.PlayerLaunch = 0.65 -- じぶんが 吹っとぶ つよさ
 StoryConfig.Time = 240
-StoryConfig.Reward = { First = 25, Unlock = 80 }
+-- ほうびは ダイヤ（Robux でも 買う お金）。はじめての クリアだけ。ぜんぶ クリアで 約940＝アバター 3体ぶん
+StoryConfig.Reward = { First = 2, Unlock = 5 }
 
 local ME = "あなた"
 local DR = "Dr.ヌル"
@@ -268,7 +269,7 @@ StoryConfig.List = {
 		Sub = "緑の約束",
 		Own = true,
 		Unlock = {},
-		Bonus = { [3] = 40, [7] = 100 },
+		Bonus = { [3] = 5, [7] = 10 },
 		Stages = {
 			{
 				Title = "枯れた温室",
@@ -348,7 +349,7 @@ StoryConfig.List = {
 		Sub = "心ある岩",
 		Own = true,
 		Unlock = {},
-		Bonus = { [3] = 40, [7] = 100 },
+		Bonus = { [3] = 5, [7] = 10 },
 		Stages = {
 			{
 				Title = "動かない門番",
@@ -429,7 +430,7 @@ StoryConfig.List = {
 		Sub = "オーロラの空へ",
 		Own = true,
 		Unlock = {},
-		Bonus = { [3] = 40, [7] = 100 },
+		Bonus = { [3] = 5, [7] = 10 },
 		Stages = {
 			{
 				Title = "冷とう室の外へ",
@@ -509,7 +510,7 @@ StoryConfig.List = {
 		Sub = "最速のいなずま",
 		Own = true,
 		Unlock = {},
-		Bonus = { [3] = 40, [7] = 100 },
+		Bonus = { [3] = 5, [7] = 10 },
 		Stages = {
 			{
 				Title = "放電開始",
@@ -589,7 +590,7 @@ StoryConfig.List = {
 		Sub = "ぷるぷる大冒険",
 		Own = true,
 		Unlock = {},
-		Bonus = { [3] = 40, [7] = 100 },
+		Bonus = { [3] = 5, [7] = 10 },
 		Stages = {
 			{
 				Title = "タンクの外",
@@ -669,7 +670,7 @@ StoryConfig.List = {
 		Sub = "自由の空",
 		Own = true,
 		Unlock = {},
-		Bonus = { [3] = 40, [7] = 100 },
+		Bonus = { [3] = 5, [7] = 10 },
 		Stages = {
 			{
 				Title = "静かな朝",
@@ -749,7 +750,7 @@ StoryConfig.List = {
 		Sub = "星くずの目ざめ",
 		Gacha = true,
 		Unlock = {},
-		Bonus = { [3] = 60, [7] = 150 },
+		Bonus = { [3] = 8, [7] = 15 },
 		Stages = {
 			{
 				Title = "星を呼ぶ実験",
@@ -829,7 +830,7 @@ StoryConfig.List = {
 		Sub = "影の真実",
 		Gacha = true,
 		Unlock = {},
-		Bonus = { [3] = 60, [7] = 150 },
+		Bonus = { [3] = 8, [7] = 15 },
 		Stages = {
 			{
 				Title = "影から生まれた",

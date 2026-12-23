@@ -24,7 +24,7 @@ DiffConfig.List = {
 	{
 		Name = "ハード",
 		Color = Color3.fromRGB(255, 140, 30),
-		Story = { FoeDamage = 0.7, SkillMul = 1, SkillAdd = 0.28, FoeStocks = 2, FoeLaunch = 1.15, PlayerLaunch = 0.9, PlayerStocks = 3, First = 50 },
+		Story = { FoeDamage = 0.7, SkillMul = 1, SkillAdd = 0.28, FoeStocks = 2, FoeLaunch = 1.15, PlayerLaunch = 0.9, PlayerStocks = 3, First = 3 },
 		-- HP が 半分で ぼうそうする
 		Raid = { Hp = 1.6, Damage = 1.4, Warn = 0.88, Cooldown = 0.85, Reward = 1.5, Enrage = 0.5 },
 		Farm = { Hp = 1.8, Coins = 1.5, BumpEvery = 3.5, BumpChance = 0.45, BumpDamage = 5 },
@@ -32,7 +32,7 @@ DiffConfig.List = {
 	{
 		Name = "ベリーハード",
 		Color = Color3.fromRGB(225, 40, 70),
-		Story = { FoeDamage = 1.05, SkillMul = 1, SkillAdd = 0.55, FoeStocks = 3, FoeLaunch = 1, PlayerLaunch = 1.05, PlayerStocks = 3, First = 100 },
+		Story = { FoeDamage = 1.05, SkillMul = 1, SkillAdd = 0.55, FoeStocks = 3, FoeLaunch = 1, PlayerLaunch = 1.05, PlayerStocks = 3, First = 5 },
 		Raid = { Hp = 2.4, Damage = 1.8, Warn = 0.76, Cooldown = 0.7, Reward = 2.5, Enrage = 0.7 },
 		Farm = { Hp = 3, Coins = 2.4, BumpEvery = 2.2, BumpChance = 0.7, BumpDamage = 9 },
 	},

@@ -3001,10 +3001,10 @@ function UI:_showChapter(id: string)
 	end
 	if c.Gacha then
 		local b = c.Bonus or {}
-		self.storySub.Text = Lang.f("★5キャラの特別ストーリー！ ステージ3で +%d、ステージ7で +%d コイン", b[3] or 0, b[7] or 0)
+		self.storySub.Text = Lang.f("★5キャラの特別ストーリー！ ステージ3と7で ダイヤ +%d / +%d", b[3] or 0, b[7] or 0)
 	elseif c.Own then
 		local b = c.Bonus or {}
-		self.storySub.Text = Lang.f("仲間のストーリー！ ステージ3で +%d、ステージ7で +%d コイン", b[3] or 0, b[7] or 0)
+		self.storySub.Text = Lang.f("仲間のストーリー！ ステージ3と7で ダイヤ +%d / +%d", b[3] or 0, b[7] or 0)
 	else
 		self.storySub.Text = Lang.f("ステージ3で%s、ステージ7で%sが仲間になる！", names[3] or "?", names[7] or "?")
 	end
@@ -3024,7 +3024,7 @@ function UI:_showChapter(id: string)
 			n.rwImg.ImageColor3 = cleared and Color3.new(1, 1, 1) or rgb(40, 35, 55)
 			n.rwText.Text = "仲間"
 		elseif bonus then
-			n.rwImg.Image = Art.Icon.coin
+			n.rwImg.Image = Art.Dia.one
 			n.rwImg.ImageColor3 = cleared and rgb(120, 110, 140) or Color3.new(1, 1, 1)
 			n.rwText.Text = "+" .. bonus
 		end
@@ -3070,13 +3070,13 @@ function UI:_selectStage(i: number, quiet: boolean?)
 	if i <= done then
 		self.storyReward.Text = "クリア済み（もう一度遊べるよ）"
 	elseif self.storyDiff > 1 then
-		self.storyReward.Text = Lang.f("初めてのクリアで +%d コイン", DiffConfig.get(self.storyDiff).Story.First)
+		self.storyReward.Text = Lang.f("初めてのクリアで ダイヤ +%d", DiffConfig.get(self.storyDiff).Story.First)
 	elseif uj then
 		self.storyReward.Text = Lang.f("クリアで%sが仲間に！", uj.Name)
 	elseif c.Bonus and c.Bonus[i] then
-		self.storyReward.Text = Lang.f("クリアでボーナス +%d コイン！", c.Bonus[i] + StoryConfig.Reward.First)
+		self.storyReward.Text = Lang.f("クリアでボーナス ダイヤ +%d！", c.Bonus[i] + StoryConfig.Reward.First)
 	else
-		self.storyReward.Text = "初めてのクリアでコイン"
+		self.storyReward.Text = Lang.f("初めてのクリアで ダイヤ +%d", StoryConfig.Reward.First)
 	end
 	self.storyGo.Visible = open
 	if not open then
@@ -3267,8 +3267,8 @@ function UI:storyResult(r: any)
 	S.sub.Text = st and Lang.f("%s  ステージ %s「%s」", c and c.Title or "", tostring(r.stage), st.Title) or Lang.f("%s  ステージ %s", c and c.Title or "", tostring(r.stage))
 	local lines = {}
 	if r.won then
-		if r.coins and r.coins > 0 then
-			table.insert(lines, Lang.f("コイン +%d", r.coins))
+		if r.diamonds and r.diamonds > 0 then
+			table.insert(lines, Lang.f("ダイヤ +%d", r.diamonds))
 		else
 			table.insert(lines, "クリア済みのステージ")
 		end
@@ -3277,7 +3277,7 @@ function UI:storyResult(r: any)
 			table.insert(lines, Lang.f("%sが仲間になった！", jc and jc.Name or r.unlock))
 			S.icon.Image = Art.Type[r.unlock] or ""
 		else
-			S.icon.Image = Art.UI.ic.flag
+			S.icon.Image = (r.diamonds or 0) > 0 and Art.Dia.one or Art.UI.ic.flag
 		end
 		-- 最終ステージで 進化した すがたは お店で 手に入る
 		local prof = self.ctx.state.profile or {}

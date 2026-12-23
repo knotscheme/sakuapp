@@ -131,7 +131,7 @@ match = MatchService.new({
 		local c = StoryConfig.get(st.chapter)
 		local sd = StoryConfig.stage(st.chapter, st.stage)
 		local won = rank[1] ~= nil and rank[1].player == plr and not rank[1].out
-		local res = { chapter = st.chapter, stage = st.stage, won = won, first = false, coins = 0, unlock = nil, line = sd and sd.Win or "" }
+		local res = { chapter = st.chapter, stage = st.stage, won = won, first = false, diamonds = 0, unlock = nil, line = sd and sd.Win or "" }
 		if won and p and c then
 			local diff = DiffConfig.id(st.diff)
 			local prog = p[DiffConfig.StoryKey[diff]]
@@ -139,21 +139,24 @@ match = MatchService.new({
 			if st.stage > prev then
 				prog[c.Id] = st.stage
 				res.first = true
-				res.coins += DiffConfig.get(diff).Story.First
+				res.diamonds += DiffConfig.get(diff).Story.First
 				local bonus = diff == 1 and c.Bonus and c.Bonus[st.stage]
 				if bonus then
-					res.coins += bonus
+					res.diamonds += bonus
 					res.bonus = bonus
 				end
 				local u = c.Unlock[st.stage]
 				if u and not p.OwnedJobs[u] then
 					p.OwnedJobs[u] = true
 					res.unlock = u
-					res.coins += StoryConfig.Reward.Unlock
+					res.diamonds += StoryConfig.Reward.Unlock
 				end
-				p.Coins += res.coins
+				p.Diamonds += res.diamonds
 				data:markDirty(plr)
-				net:fire(plr, "ProfileChanged", { Coins = p.Coins, OwnedJobs = p.OwnedJobs, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH })
+				task.spawn(function()
+					data:save(plr)
+				end)
+				net:fire(plr, "ProfileChanged", { Diamonds = p.Diamonds, OwnedJobs = p.OwnedJobs, Story = p.Story, StoryHard = p.StoryHard, StoryVH = p.StoryVH })
 			end
 		end
 		return res
@@ -561,6 +564,18 @@ refreshStats = function(plr: Player)
 	end
 end
 
+-- 管理者（ゲームの 持ち主）は ミュータントと 進化アバターを ぜんぶ つかえる
+local function unlockAll(prof: any)
+	for _, j in JobConfig.List do
+		prof.OwnedJobs[j.Id] = true
+	end
+	for _, e in EvoConfig.List do
+		if Mutation.hasEvo(e.Id) then
+			prof.OwnedEvo[e.Id] = true
+		end
+	end
+end
+
 local function onPlayerAdded(plr: Player)
 	if fighters:get(plr) then
 		return
@@ -582,11 +597,8 @@ local function onPlayerAdded(plr: Player)
 		return
 	end
 	local prof = sess.profile
-	-- 開発者（ゲームの 持ち主）は ミュータントを ぜんぶ つかえる
 	if plr.UserId == game.CreatorId or plr.UserId == 11694137373 then
-		for _, j in JobConfig.List do
-			prof.OwnedJobs[j.Id] = true
-		end
+		unlockAll(prof)
 	end
 	-- 新しい シーズン：前の ランクの ほうび
 	local seasonReward = rank:touch(prof)

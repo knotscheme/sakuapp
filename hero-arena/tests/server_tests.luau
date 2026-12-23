@@ -600,6 +600,17 @@ do
 		end
 	end
 	check("story config sane", okS, whyS)
+	do -- ストーリーの ダイヤ：ぜんぶ クリアしても 進化アバター ぜんぶは 買えない
+		local DC, EC = require(Shared.Config.DiffConfig), require(Shared.Config.EvoConfig)
+		local sum, all = 0, 0
+		for _, c in StoryConfig.List do
+			for d = 1, 3 do sum += #c.Stages * DC.get(d).Story.First end
+			for _ in c.Unlock do sum += StoryConfig.Reward.Unlock end
+			for _, v in c.Bonus or {} do sum += v end
+		end
+		for _, e in EC.List do all += e.Price end
+		check("story diamonds total", sum > 300 and sum < all * 0.4, sum, all)
+	end
 	do
 		-- ステージ7：11体の せんよう ボス（見た目・大きさ・覚醒して もどる）
 		local BossConfig = require(Shared.Config.BossConfig)

@@ -716,7 +716,7 @@ if ui then
 		assert(not pl.lock.Visible and pl.bar.Visible and gx.btn.Visible, "plant opens")
 		for _, id in { "plant", "rock", "ice", "volt", "slime", "wind" } do
 			ui:_showChapter(id)
-			assert(ui.storyChapter == id and ui.storyNodes[3].rw.Visible and ui.storyNodes[3].rwText.Text == "+40", "chapter " .. id)
+			assert(ui.storyChapter == id and ui.storyNodes[3].rw.Visible and ui.storyNodes[3].rwText.Text == "+5" and ui.storyNodes[3].rwImg.Image == Art.Dia.one, "chapter " .. id)
 			for i = 1, 7 do ui:_selectStage(i, true) end
 		end
 		ui.ownedJobs = keep; ui.storyChapter = keepCh; ui.storySel = nil; ui:openStory()
@@ -1358,7 +1358,8 @@ if cctx then
 		H.MatchState({ state = "lobby" })
 		assert(not cctx.ui.results.Visible, "results should close in lobby")
 		-- ストーリーは「次へ」で はじめて ResultsOk
-		cctx.ui:storyResult({ chapter = "beast", stage = 1, won = true, coins = 25 })
+		cctx.ui:storyResult({ chapter = "beast", stage = 1, won = true, diamonds = 2 })
+		assert(string.find(cctx.ui.storyRes.info.Text, "2") and cctx.ui.storyRes.icon.Image == Art.Dia.one, "story pays diamonds")
 		local n1 = #__fakeNet.sent
 		assert(cctx.ui.storyRes.root.Visible and #__fakeNet.sent == n1, "story result waits")
 		assert(cctx.ui.storyRes.bg.Visible and cctx.ui.storyRes.bg.Image ~= "", "story result bg")

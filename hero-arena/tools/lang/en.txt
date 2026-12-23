@@ -175,13 +175,10 @@ A / D … 移動　Space … ジャンプ\nJ・左クリック … 攻撃（連�
 戦う！ || Fight!
 タイプを見る || View type
 クリア %d / 7 || Cleared %d / 7
-★5キャラの特別ストーリー！ ステージ3で +%d、ステージ7で +%d コイン || Special ★5 story! +%d coins at Stage 3, +%d coins at Stage 7
 ステージ3で%s、ステージ7で%sが仲間になる！ || %s joins at Stage 3, %s joins at Stage 7!
 ステージ %d 「%s」 || Stage %d "%s"
 クリア済み（もう一度遊べるよ） || Cleared (you can play again)
 クリアで%sが仲間に！ || Clear it and %s joins you!
-クリアでボーナス +%d コイン！ || Clear bonus +%d coins!
-初めてのクリアでコイン || Coins for your first clear
 ステージ %s クリア！ || Stage %s clear!
 コイン +%d ゲット！ || Got +%d coins!
 くっ…負けた。でも次は勝つ！ もう一回挑もう！ || Ugh… I lost. But I'll win next time! Let's try again!
@@ -853,7 +850,6 @@ A / D … 移動　S 長おし … ガード || A / D … Move　Hold S … Guar
 人形の動き || Dummy action
 人形を攻撃してコンボを練習しよう || Hit the dummy to practice combos!
 先に「%s」でこのステージをクリアしよう || Clear this stage on %s first
-初めてのクリアで +%d コイン || First clear: +%d coins
 戦う || Fight
 立つ || Stand
 練習メニュー || Practice Menu
@@ -1030,7 +1026,6 @@ Dr.ヌルは 氷の中に何かをかくしている… || Dr. Null is hiding so
 雲の向こうが 星でいっぱい！ || Beyond the clouds, it's full of stars!
 星の高さまで || As High as the Stars
 仲間にすると遊べる || Recruit to unlock
-仲間のストーリー！ ステージ3で +%d、ステージ7で +%d コイン || A friend's story! Stage 3: +%d, Stage 7: +%d coins
 カギつき！ 開け方：%s || Locked! How to open: %s
 ギャラクシー兵 || Galaxy Trooper
 シャドウ兵 || Shadow Trooper
@@ -1193,3 +1188,8 @@ Dr.ヌルは 氷の中に何かをかくしている… || Dr. Null is hiding so
 レイドボスを倒す || Defeat a raid boss
 今日のミッションを全部達成 || Clear all of today's missions
 空中の下わざ || Air Down Moves
+★5キャラの特別ストーリー！ ステージ3と7で ダイヤ +%d / +%d || Special ★5 story! Diamonds at Stages 3 & 7: +%d / +%d
+仲間のストーリー！ ステージ3と7で ダイヤ +%d / +%d || A friend's story! Diamonds at Stages 3 & 7: +%d / +%d
+初めてのクリアで ダイヤ +%d || First clear: +%d diamonds
+クリアでボーナス ダイヤ +%d！ || Clear bonus: +%d diamonds!
+ダイヤ +%d || Diamonds +%d

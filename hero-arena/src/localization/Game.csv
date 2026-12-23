@@ -190,7 +190,7 @@ Boş"
 ,★5  ピックアップ  %.0f%%,,,★5  Featured  %.0f%%,★5  Destacado  %.0f%%,★5  Destaque  %.0f%%,★5  Unggulan  %.0f%%,★5  픽업  %.0f%%,★5  機率提升  %.0f%%,★5  概率提升  %.0f%%,★5  แนะนำ  %.0f%%,★5  À l'affiche  %.0f%%,★5  Highlight  %.0f%%,★5  Особый  %.0f%%,★5  Öne çıkan  %.0f%%
 ,★5 ギャラクシー 出現中！,,,★5 Galaxy now available!,,,,,,,,,,,
 ,★5ガチャで出る！ ▶,,,From the ★5 gacha! ▶,,,,,,,,,,,
-,★5キャラの特別ストーリー！ ステージ3で +%d、ステージ7で +%d コイン,,,"Special ★5 story! +%d coins at Stage 3, +%d coins at Stage 7","¡Historia especial ★5! +%d monedas en la fase 3, +%d en la fase 7","História especial ★5! +%d moedas na fase 3, +%d na fase 7","Cerita khusus ★5! +%d koin di tahap 3, +%d di tahap 7","★5 캐릭터 특별 스토리! 스테이지3 +%d, 스테이지7 +%d 코인",★5角色特別故事！第3關 +%d、第7關 +%d 金幣,★5角色特别故事！第3关 +%d、第7关 +%d 金币,"เนื้อเรื่องพิเศษ ★5! ด่าน 3 +%d, ด่าน 7 +%d เหรียญ","Histoire spéciale ★5 ! +%d pièces au niveau 3, +%d au niveau 7","★5-Spezialstory! +%d Münzen in Stufe 3, +%d in Stufe 7","Особая история ★5! +%d монет на этапе 3, +%d на этапе 7","Özel ★5 hikayesi! 3. aşamada +%d, 7. aşamada +%d jeton"
+,★5キャラの特別ストーリー！ ステージ3と7で ダイヤ +%d / +%d,,,Special ★5 story! Diamonds at Stages 3 & 7: +%d / +%d,¡Historia especial ★5! Diamantes en las fases 3 y 7: +%d / +%d,História especial ★5! Diamantes nas fases 3 e 7: +%d / +%d,Cerita khusus ★5! Berlian di tahap 3 & 7: +%d / +%d,★5 캐릭터 특별 스토리! 스테이지 3·7 다이아 +%d / +%d,★5角色特別故事！第3、7關鑽石 +%d / +%d,★5角色特别故事！第3、7关钻石 +%d / +%d,เนื้อเรื่องพิเศษ ★5! เพชรด่าน 3 และ 7: +%d / +%d,Histoire spéciale ★5 ! Diamants aux niveaux 3 et 7 : +%d / +%d,★5-Spezialgeschichte! Diamanten in Stufe 3 & 7: +%d / +%d,Особая история ★5! Алмазы на этапах 3 и 7: +%d / +%d,Özel ★5 hikâyesi! 3. ve 7. aşamada elmas: +%d / +%d
 ,「%s」をダイヤ%dで買いますか？,,,"Buy ""%s"" for %d diamonds?","¿Comprar ""%s"" por %d diamantes?","Comprar ""%s"" por %d diamantes?","Beli ""%s"" seharga %d berlian?",「%s」을(를) 다이아 %d개로 구매할까요?,購買「%s」需要%d鑽石，確定嗎？,购买「%s」需要%d钻石，确定吗？,"ซื้อ ""%s"" ด้วยเพชร %d เม็ด?",Acheter « %s » pour %d diamants ?,„%s“ für %d Diamanten kaufen?,Купить «%s» за %d алмазов?,"""%s"" %d elmasa alınsın mı?"
 ,【エース】,,,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】,【Ace】
 ,【ラッキー】,,,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】,【Lucky】
@@ -484,7 +484,7 @@ Lobiye dönersin"
 ,クリア %d / 7,,,Cleared %d / 7,Completado %d / 7,Concluído %d / 7,Selesai %d / 7,클리어 %d / 7,通關 %d / 7,通关 %d / 7,ผ่าน %d / 7,Terminé %d / 7,Geschafft %d / 7,Пройдено %d / 7,Bitti %d / 7
 ,クリア 0 / 7,,,Cleared 0 / 7,,,,,,,,,,,
 ,クリアで%sが仲間に！,,,Clear it and %s joins you!,¡Gana y %s se une!,Vença e %s entra no time!,Menang dan %s bergabung!,클리어하면 %s 합류!,通關後%s成為夥伴！,通关后%s成为伙伴！,ผ่านด่านแล้ว %s จะมาเป็นพวก!,Gagne et %s te rejoint !,Gewinne und %s kommt dazu!,Пройдите — и %s присоединится!,"Kazan, %s katılsın!"
-,クリアでボーナス +%d コイン！,,,Clear bonus +%d coins!,¡Bonus al ganar +%d monedas!,Bônus ao vencer +%d moedas!,Bonus menang +%d koin!,클리어 보너스 +%d 코인!,通關獎勵 +%d 金幣！,通关奖励 +%d 金币！,โบนัสผ่านด่าน +%d เหรียญ!,Bonus de victoire +%d pièces !,Sieg-Bonus +%d Münzen!,Бонус за победу +%d монет!,Kazanma bonusu +%d jeton!
+,クリアでボーナス ダイヤ +%d！,,,Clear bonus: +%d diamonds!,¡Bonus al ganar: +%d diamantes!,Bônus ao vencer: +%d diamantes!,Bonus menang: +%d berlian!,클리어 보너스 다이아 +%d!,通關獎勵 鑽石 +%d！,通关奖励 钻石 +%d！,โบนัสผ่านด่าน เพชร +%d!,Bonus de victoire : +%d diamants !,Sieg-Bonus: +%d Diamanten!,Бонус за победу: алмазы +%d!,Kazanma bonusu: +%d elmas!
 ,クリア済みのステージ,,,Cleared stage,,,,,,,,,,,
 ,クリア済み（もう一度遊べるよ）,,,Cleared (you can play again),,,,,,,,,,,
 ,クリスタル,,,Crystal,Crystal,Crystal,Crystal,Crystal,Crystal,Crystal,Crystal,Crystal,Crystal,Crystal,Crystal
@@ -615,6 +615,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,タンクの外,,,Outside the Tank,,,,,,,,,,,
 ,ダイヤ,,,Diamonds,Diamantes,Diamantes,Berlian,다이아,鑽石,钻石,เพชร,Diamants,Diamanten,Алмазы,Elmas
 ,ダイヤ %d,,,%d diamonds,%d diamantes,%d diamantes,%d berlian,다이아 %d,%d 鑽石,%d 钻石,เพชร %d,%d diamants,%d Diamanten,%d алмазов,%d elmas
+,ダイヤ +%d,,,Diamonds +%d,Diamantes +%d,Diamantes +%d,Berlian +%d,다이아 +%d,鑽石 +%d,钻石 +%d,เพชร +%d,Diamants +%d,Diamanten +%d,Алмазы +%d,Elmas +%d
 ,ダイヤが足りないよ,,,Not enough diamonds,No tienes suficientes diamantes,Diamantes insuficientes,Berlian tidak cukup,다이아가 부족해요,鑽石不足,钻石不足,เพชรไม่พอ,Pas assez de diamants,Nicht genug Diamanten,Не хватает алмазов,Yeterli elmas yok
 ,ダイヤを%d個 手に入れた！,,,You got %d diamonds!,¡Has conseguido %d diamantes!,Você ganhou %d diamantes!,Kamu mendapat %d berlian!,다이아 %d개를 얻었다!,獲得了%d顆鑽石！,获得了%d颗钻石！,ได้รับเพชร %d เม็ด!,Tu as obtenu %d diamants !,Du hast %d Diamanten erhalten!,Получено алмазов: %d!,%d elmas kazandın!
 ,ダイヤモンド ダスト,,,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust,Diamond Dust
@@ -857,7 +858,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,今日はクリア済み！ もう一度挑むとメダルがもらえるよ,,,Cleared today! Play again to earn medals,,,,,,,,,,,
 ,仲間,,,Ally,,,,,,,,,,,
 ,仲間にすると遊べる,,,Recruit to unlock,Recluta para jugar,Recrute para jogar,Rekrut untuk main,동료가 되면 플레이 가능,招募後可遊玩,招募后可游玩,รับเป็นพวกเพื่อเล่น,Recrutez pour jouer,Zum Spielen anwerben,"Наймите, чтобы играть",Oynamak için ekibe kat
-,仲間のストーリー！ ステージ3で +%d、ステージ7で +%d コイン,,,"A friend's story! Stage 3: +%d, Stage 7: +%d coins","¡Historia de un aliado! Fase 3: +%d, fase 7: +%d monedas","História de um aliado! Fase 3: +%d, fase 7: +%d moedas","Kisah teman! Stage 3: +%d, stage 7: +%d koin","동료의 스토리! 스테이지 3: +%d, 스테이지 7: +%d 코인",夥伴的故事！第3關 +%d、第7關 +%d 金幣,伙伴的故事！第3关 +%d、第7关 +%d 金币,"เรื่องราวของเพื่อน! ด่าน 3: +%d, ด่าน 7: +%d เหรียญ","L'histoire d'un allié ! Niveau 3 : +%d, niveau 7 : +%d pièces","Geschichte eines Freundes! Level 3: +%d, Level 7: +%d Münzen","История друга! Этап 3: +%d, этап 7: +%d монет","Bir dostun hikâyesi! Bölüm 3: +%d, bölüm 7: +%d jeton"
+,仲間のストーリー！ ステージ3と7で ダイヤ +%d / +%d,,,A friend's story! Diamonds at Stages 3 & 7: +%d / +%d,¡Historia de un aliado! Diamantes en las fases 3 y 7: +%d / +%d,História de um aliado! Diamantes nas fases 3 e 7: +%d / +%d,Kisah teman! Berlian di tahap 3 & 7: +%d / +%d,동료의 스토리! 스테이지 3·7 다이아 +%d / +%d,夥伴的故事！第3、7關鑽石 +%d / +%d,伙伴的故事！第3、7关钻石 +%d / +%d,เรื่องราวของเพื่อน! เพชรด่าน 3 และ 7: +%d / +%d,Histoire d'un allié ! Diamants aux niveaux 3 et 7 : +%d / +%d,Geschichte eines Freundes! Diamanten in Stufe 3 & 7: +%d / +%d,История друга! Алмазы на этапах 3 и 7: +%d / +%d,Bir dostun hikâyesi! 3. ve 7. aşamada elmas: +%d / +%d
 ,仲間を募集中の部屋：%d,,,Rooms looking for players: %d,Salas buscando jugadores: %d,Salas procurando jogadores: %d,Ruang mencari pemain: %d,모집 중인 방: %d,招募中的房間：%d,招募中的房间：%d,ห้องที่หาคน: %d,Salons qui cherchent des joueurs : %d,Räume suchen Spieler: %d,Комнат ищут игроков: %d,Oyuncu arayan odalar: %d
 ,仲間を待っています… %d/%d,,,Waiting for teammates… %d/%d,Esperando compañeros… %d/%d,Esperando parceiros… %d/%d,Menunggu rekan… %d/%d,동료를 기다리는 중… %d/%d,等待隊友中… %d/%d,等待队友中… %d/%d,กำลังรอเพื่อนร่วมทีม… %d/%d,En attente d'alliés… %d/%d,Warte auf Mitspieler… %d/%d,Ждём союзников… %d/%d,Takım arkadaşları bekleniyor… %d/%d
 ,仲間を探しています… %d/%d,,,Finding teammates… %d/%d,Buscando compañeros… %d/%d,Procurando parceiros… %d/%d,Mencari rekan… %d/%d,동료를 찾는 중… %d/%d,尋找隊友中… %d/%d,寻找队友中… %d/%d,กำลังหาเพื่อนร่วมทีม… %d/%d,Recherche d'alliés… %d/%d,Suche Mitspieler… %d/%d,Поиск союзников… %d/%d,Takım arkadaşı aranıyor… %d/%d
@@ -882,8 +883,7 @@ Use your air jump to get back so you don't fall.",,,,,,,,,,,
 ,冷とう室を出たのは初めて。外は こんなに広いのね。,,,My first time out of the freezer. The world is so big.,,,,,,,,,,,
 ,出口はこの先の温室だ！,,,The exit is through the greenhouse ahead!,,,,,,,,,,,
 ,分身スピン,,,Clone Spin,Clone Spin,Clone Spin,Clone Spin,Clone Spin,Clone Spin,Clone Spin,Clone Spin,Clone Spin,Clone Spin,Clone Spin,Clone Spin
-,初めてのクリアで +%d コイン,,,First clear: +%d coins,Primera victoria: +%d monedas,Primeira vitória: +%d moedas,Selesai pertama: +%d koin,첫 클리어 시 +%d 코인,首次通關 +%d 金幣,首次通关 +%d 金币,ผ่านครั้งแรก +%d เหรียญ,Première victoire : +%d pièces,Erster Sieg: +%d Münzen,Первая победа: +%d монет,İlk geçiş: +%d jeton
-,初めてのクリアでコイン,,,Coins for your first clear,,,,,,,,,,,
+,初めてのクリアで ダイヤ +%d,,,First clear: +%d diamonds,Primera victoria: +%d diamantes,Primeira vitória: +%d diamantes,Selesai pertama: +%d berlian,첫 클리어 시 다이아 +%d,首次通關 鑽石 +%d,首次通关 钻石 +%d,ผ่านครั้งแรก เพชร +%d,Première victoire : +%d diamants,Erster Sieg: +%d Diamanten,Первая победа: алмазы +%d,İlk geçiş: +%d elmas
 ,初回半額！,,,First time half price!,,,,,,,,,,,
 ,別の部屋,,,Other room,Otra sala,Outra sala,Ruangan lain,다른 방,其他房間,其他房间,ห้องอื่น,Autre salle,Anderer Raum,Другая комната,Başka oda
 ,前のステージをクリアしよう,,,Clear the previous stage first,,,,,,,,,,,
